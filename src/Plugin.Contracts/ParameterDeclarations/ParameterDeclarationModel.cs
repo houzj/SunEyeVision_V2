@@ -121,6 +121,8 @@ public sealed record RangeDeclarationElement(DeclarationCommon Common) : Paramet
 {
     public required string RangeKind { get; init; }
     public string? DefaultValue { get; init; }
+    public string? MinValue { get; init; }
+    public string? MaxValue { get; init; }
     public IReadOnlyList<ParameterDeclarationElement> Bounds { get; init; } = Array.Empty<ParameterDeclarationElement>();
     public override string ElementKind => RangeKind;
 }

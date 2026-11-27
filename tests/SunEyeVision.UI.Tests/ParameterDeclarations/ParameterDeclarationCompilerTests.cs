@@ -1,0 +1,110 @@
+using SunEyeVision.Plugin.Contracts;
+using SunEyeVision.Plugin.Contracts.ParameterDeclarations;
+using Xunit;
+
+namespace SunEyeVision.UI.Tests.ParameterDeclarations;
+
+/// <summary>
+/// 声明 → 设置契约/呈现声明的编译验证（S1-c/d）。
+/// 目标：只用原厂声明资产就能得到三页签、字段身份、默认值与区间配对，
+/// 且折叠容器、显示行、触发器动作都有留痕，不被静默丢弃。
+/// </summary>
+[Trait("Scope", "Framework")]
+public sealed class ParameterDeclarationCompilerTests
+{
+    private static string Asset(string name)
+        => System.IO.Path.Combine(AppContext.BaseDirectory, "ParameterDeclarations", "Assets", name);
+
+    private static CompiledParameterPage CompileBlob()
+    {
+        var file = ParameterDeclarationParser.ParseFile(Asset("blob-analysis.parameter-tab.xml"));
+        var groups = ParameterDeclarationParser.ParseGroupsFile(Asset("shared-groups.xml"));
+        var defaults = ParameterDeclarationParser.ParseParameterDefaultsFile(Asset("blob-analysis.parameters.xml"));
+        return ParameterDeclarationCompiler.Compile(ParameterGroupLibrary.Expand(file, groups), declaredDefaults: defaults);
+    }
+
+    [Fact]
+    public void Compiling_the_declaration_produces_the_three_declared_pages()
+    {
+        var compiled = CompileBlob();
+        var tree = ParameterPresentationTree.Create(compiled.Presentation.Fields);
+
+        Assert.Equal(
+            new[] { "Tab_Basic Params", "Tab_Run Params", "ResultShow" },
+            tree.Pages.Select(page => page.Key));
+    }
+
+    [Fact]
+    public void Every_presentation_field_has_a_uniquely_declared_port_and_a_name()
+    {
+        var compiled = CompileBlob();
+        var portIds = compiled.Schema.Inputs.Select(port => port.Id).ToHashSet(StringComparer.Ordinal);
+
+        Assert.True(compiled.Presentation.Fields.Count >= 60);
+        Assert.All(compiled.Presentation.Fields, field =>
+        {
+            Assert.Contains(field.FieldId, portIds);
+            Assert.False(string.IsNullOrWhiteSpace(field.DisplayName));
+            Assert.False(string.IsNullOrWhiteSpace(field.Layout?.Page));
+            Assert.NotNull(field.DisplayType);
+        });
+    }
+
+    [Fact]
+    public void Hexadecimal_literals_are_normalized_into_declared_choices()
+    {
+        var compiled = CompileBlob();
+        var threshold = compiled.Schema.Inputs.Single(port => port.Id == "ThresholdType");
+
+        Assert.Equal(new[] { "1", "2", "3", "4", "5", "6" }, threshold.Choices?.Keys);
+        var field = compiled.Presentation.Fields.Single(item => item.FieldId == "ThresholdType");
+        Assert.Equal(DeclaredFieldTemplateKey.Enumeration, field.DisplayType);
+        // 未加载语言资源时显示名保留原键，不返回空串。
+        Assert.Equal("RunParam_Threshold Mode", field.DisplayName);
+    }
+
+    [Fact]
+    public void Range_compiles_into_a_paired_layout_with_the_container_title()
+    {
+        var compiled = CompileBlob();
+        var lower = compiled.Presentation.Fields.Single(field => field.FieldId == "MinArea");
+        var upper = compiled.Presentation.Fields.Single(field => field.FieldId == "MaxArea");
+
+        Assert.Equal("MaxArea", lower.Layout?.PairWith);
+        Assert.Equal("RunParam_Area Range", lower.Layout?.PairDisplayName);
+        Assert.Equal(DeclaredFieldTemplateKey.IntegerBettween, lower.DisplayType);
+        Assert.Equal(DeclaredFieldTemplateKey.Integer, upper.DisplayType);
+        Assert.Equal(0, lower.Layout?.DecimalPlaces);
+        Assert.NotNull(lower.Layout?.PairMinimum);
+        Assert.NotNull(lower.Layout?.PairMaximum);
+    }
+
+    [Fact]
+    public void Container_and_display_controls_are_deferred_instead_of_dropped()
+    {
+        var compiled = CompileBlob();
+
+        Assert.Equal(2, compiled.Deferred.OfType<ExpandDeclarationElement>().Count());
+        Assert.Equal(9, compiled.Deferred.OfType<ImageViewDeclarationElement>().Count());
+        Assert.DoesNotContain(compiled.Deferred, element => element is GroupReferenceElement);
+    }
+
+    [Fact]
+    public void Trigger_operations_are_recorded_for_the_trigger_stage()
+    {
+        var compiled = CompileBlob();
+
+        Assert.Contains(compiled.DeferredOperations, setter => setter.OperationName == "VisibleOperation");
+        Assert.Contains(compiled.DeferredOperations, setter => setter.OperationName == "SetValueNullOperaion");
+        Assert.True(compiled.DeferredOperations.Count > 50);
+    }
+
+    [Fact]
+    public void Declared_defaults_are_carried_through_untouched()
+    {
+        var compiled = CompileBlob();
+
+        Assert.Equal("2", compiled.DeclaredDefaults["ThresholdType"]);
+        Assert.Contains("MinArea", compiled.DeclaredDefaults.Keys);
+    }
+}

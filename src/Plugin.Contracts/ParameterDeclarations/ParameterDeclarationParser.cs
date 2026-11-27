@@ -244,6 +244,8 @@ public static class ParameterDeclarationParser
             {
                 RangeKind = kind,
                 DefaultValue = Text(element, "DefaultValue"),
+                MinValue = Text(element, "MinValue"),
+                MaxValue = Text(element, "MaxValue"),
                 Bounds = bounds is null
                     ? Array.Empty<ParameterDeclarationElement>()
                     : bounds.Elements().Select(item => ParseElement(item)).OfType<ParameterDeclarationElement>().ToArray()

@@ -452,6 +452,10 @@ blockquote{border-left:4px solid #e2b13c;background:#fffaf0;margin:12px 0;paddin
 <p><strong>验证</strong>：全量 Release 0 错误；ROI 投影/形状行 <strong>9/9</strong>（新增圆卡尺默认值往返；未迁移守卫改用 UroBox 验证）。</p>
 <p><strong>未验</strong>：真实会话拖拽圆卡尺并写回；SectorCaliper、PolygonCaliper 未接。</p>
 
+<h3>6.26 SectorCaliper 取证：几何与默认值（#38 Wave B，2026-11-28）</h3>
+<p>原厂 <code>SectorCaliperROI.cs:430-450</code>：完成时写 StartPoint/EndPoint/Radius，<code>CaliperNum=6</code>、<code>CaliperHeight=Radius/4</code>、<code>CaliperWidth=5</code>；<code>IsLargeArc/IsClockwise</code> 未赋值，保持默认 false。<code>ROISectorCaliper</code> payload 没有中心点，中心由两端点与半径推导（两解由 IsClockwise 决定）。</p>
+<p><strong>结论</strong>：SectorCaliper 不能照 Line/Circle 直接映射；需要在中性几何里新增“两端点+半径+大弧/顺时针”并实现中心推导，属于新的几何契约。PolygonCaliper 同样需要独立 payload 取证。两者在本轮不写半成品。</p>
+
 <h2>七、阶段计划与门禁</h2>
 <table>
 <tr><th>阶段</th><th>内容</th><th>准出门（全部满足才进下一阶段）</th></tr>

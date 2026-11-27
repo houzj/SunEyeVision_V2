@@ -38,7 +38,17 @@ public sealed class FrameMeanPresentationTests
                     tabs.Items.Cast<TabItem>().Select(item => item.Header?.ToString()).ToArray());
                 tabs.SelectedIndex = 1;
                 window.UpdateLayout();
-                Assert.Single(Visuals<NativeCommandSelector>(editor));
+                var selector = Assert.Single(Visuals<NativeCommandSelector>(editor));
+                // 原厂 CommandSelecter.LangCurrentImageWidth：中文 116、English 150；按钮按该固定宽排列，不随面板拉伸。
+                var expected = SunEyeVision.Plugin.Wpf.Native.Common.Localization.AppLocalizationService
+                    .GetLang("Language") == "English" ? 150 : 116;
+                Assert.Equal(expected, selector.CommandButtonWidth);
+                var commandWidths = Visuals<RadioButton>(selector)
+                    .Select(button => button.ActualWidth)
+                    .Where(width => width > 40)
+                    .ToArray();
+                Assert.Equal(2, commandWidths.Length);
+                Assert.All(commandWidths, width => Assert.Equal(expected, width, 0));
             }
             finally { window.Close(); }
         });

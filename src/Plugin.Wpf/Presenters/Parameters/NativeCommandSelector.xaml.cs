@@ -28,6 +28,13 @@ public sealed partial class NativeCommandSelector : UserControl
     private string _countLabelKey = string.Empty;
     private bool _loading;
 
+    /// <summary>
+    /// 命令按钮列宽：对齐原厂 <c>CommandSelecter.LangCurrentImageWidth</c>
+    /// （中文 116、English 150）。原厂按钮按该固定宽度排列，不随面板拉伸。
+    /// </summary>
+    public int CommandButtonWidth { get; } =
+        SunEyeVision.Plugin.Wpf.Native.Common.Localization.AppLocalizationService.GetLang("Language") == "English" ? 150 : 116;
+
     public NativeCommandSelector()
     {
         InitializeComponent();

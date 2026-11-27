@@ -19,9 +19,10 @@
     </Grid.RowDefinitions>
     <Grid Grid.Row="0" Margin="0,2,0,2">
       <Grid.ColumnDefinitions>
-        <ColumnDefinition Width="*" />
+        <!-- 原厂 CommandSelecter_Frame：两枚按钮按 LangCurrentImageWidth 固定宽（中文 116 / English 150），中间 46。 -->
+        <ColumnDefinition Width="{Binding CommandButtonWidth, RelativeSource={RelativeSource AncestorType=UserControl}}" />
         <ColumnDefinition Width="46" />
-        <ColumnDefinition Width="*" />
+        <ColumnDefinition Width="{Binding CommandButtonWidth, RelativeSource={RelativeSource AncestorType=UserControl}}" />
       </Grid.ColumnDefinitions>
       <RadioButton x:Name="FirstCommand" Grid.Column="0" Focusable="True" IsThreeState="False"
                    HorizontalAlignment="Stretch" Style="{StaticResource CmdTypeRadioButtonStyle}" />

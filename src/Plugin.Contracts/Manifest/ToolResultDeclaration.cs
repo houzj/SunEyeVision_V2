@@ -297,7 +297,10 @@ public sealed record ToolResultDeclaration
         var declaredColumns = (columns ?? Array.Empty<ToolResultColumn>()).ToArray();
         if (declaredColumns.Any(column => column is null || !ids.Contains(column.FieldId)))
             throw new ArgumentException("结果列必须引用已声明的结果字段。", nameof(columns));
-        if (declaredColumns.Select(column => column.FieldId).Distinct(StringComparer.Ordinal).Count()
+        // 列身份是 Key（默认等于字段名）：同一个记录字段可以按不同 memberPath 出多列
+        // （原厂 Result List 的 MatchBoxCenterX / MatchBoxCenterY 都取自匹配框记录），
+        // 因此唯一性判据不能用 FieldId。
+        if (declaredColumns.Select(column => column.Key).Distinct(StringComparer.Ordinal).Count()
             != declaredColumns.Length)
             throw new ArgumentException("结果列身份重复。", nameof(columns));
         if (kind == ResultProjectionKind.Renderer && string.IsNullOrWhiteSpace(rendererKey))

@@ -113,9 +113,13 @@ internal static class BlobLabelsManifest
             },
             slots: new ToolResultSlots("element-id", "oriented-bounds", "region", "area",
                 "judgment-passed", centroid: "centroid"),
+            // 原厂 IMVSBlobFindLabelsModu Display.xml 的 Result List：Colume=
+            // "ClassLabel,LabelValue,Area,Perimeter,CentroidX,CentroidY,Angle,LongAxis,ShortAxis,Circularity,Rectangularity"。
+            // 本方只有单一 label（原厂分 ClassLabel/LabelValue 两列），先出「标签值」，ClassLabel 缺项已登记。
             columns: new[]
             {
-                new ToolResultColumn("element-id", "序号", 0, key: "element-id"),
+                new ToolResultColumn("label", "标签值", 0, key: "label-value",
+                    geometryMember: "centroid", geometrySourceMember: "region"),
                 new ToolResultColumn("area", "面积", 2, key: "area",
                     geometryMember: "centroid", geometrySourceMember: "region"),
                 new ToolResultColumn("perimeter", "周长", 2, key: "perimeter",
@@ -124,19 +128,18 @@ internal static class BlobLabelsManifest
                     geometryMember: "centroid", geometrySourceMember: "region"),
                 new ToolResultColumn("centroid-y", "质心Y", 2, key: "centroid-y",
                     geometryMember: "centroid", geometrySourceMember: "region"),
-                new ToolResultColumn("circularity", "圆形度", 2, key: "circularity",
-                    geometryMember: "centroid", geometrySourceMember: "region"),
-                new ToolResultColumn("rectangularity", "矩形度", 2, key: "rectangularity",
-                    geometryMember: "centroid", geometrySourceMember: "region"),
+                // 嵌套列：角度取自最小外接矩形（原厂 Colume 的 Angle）。
+                new ToolResultColumn("oriented-bounds", "角度", 2, key: "angle",
+                    geometryMember: "centroid", geometrySourceMember: "region",
+                    memberPath: new[] { "oriented-bounds", "angle-degrees" }),
                 new ToolResultColumn("long-axis", "长轴", 2, key: "long-axis",
                     geometryMember: "centroid", geometrySourceMember: "region"),
                 new ToolResultColumn("short-axis", "短轴", 2, key: "short-axis",
                     geometryMember: "centroid", geometrySourceMember: "region"),
-                // 嵌套列：角度取自最小外接矩形。
-                new ToolResultColumn("oriented-bounds", "Box角度", 2, key: "angle",
-                    geometryMember: "centroid", geometrySourceMember: "region",
-                    memberPath: new[] { "oriented-bounds", "angle-degrees" }),
-                new ToolResultColumn("judgment-passed", "判定", key: "judgment")
+                new ToolResultColumn("circularity", "圆形度", 2, key: "circularity",
+                    geometryMember: "centroid", geometrySourceMember: "region"),
+                new ToolResultColumn("rectangularity", "矩形度", 2, key: "rectangularity",
+                    geometryMember: "centroid", geometrySourceMember: "region")
             },
             kind: ResultProjectionKind.StandardTable,
             selectedRectangleColor: new ResultDisplayColor(0, 0, 255),

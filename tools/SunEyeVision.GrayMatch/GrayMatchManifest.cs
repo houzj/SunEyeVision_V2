@@ -88,18 +88,25 @@ internal static class GrayMatchManifest
             },
             slots: new ToolResultSlots("element-id", "box", "region", "score", "judgment-passed",
                 centroid: "match-point"),
+            // 原厂 IMVSGrayMatchModuVA Display.xml 的 Result List：
+            // Colume="MatchBoxCenterX,MatchBoxCenterY,MatchPointX,MatchPointY,MatchBoxAngle,MatchScore"，
+            // 即「匹配框中心/匹配点/框角度/分数」六列，序号与判定都不是表列。
             columns: new[]
             {
-                new ToolResultColumn("element-id", "序号", 0, key: "element-id"),
+                new ToolResultColumn("box", "匹配框中心X", 2, key: "box-center-x",
+                    geometryMember: "match-point", geometrySourceMember: "region",
+                    memberPath: new[] { "box", "center", "x" }),
+                new ToolResultColumn("box", "匹配框中心Y", 2, key: "box-center-y",
+                    geometryMember: "match-point", geometrySourceMember: "region",
+                    memberPath: new[] { "box", "center", "y" }),
                 new ToolResultColumn("center-x", "匹配点X", 2, key: "center-x",
                     geometryMember: "match-point", geometrySourceMember: "region"),
                 new ToolResultColumn("center-y", "匹配点Y", 2, key: "center-y",
                     geometryMember: "match-point", geometrySourceMember: "region"),
-                new ToolResultColumn("angle-degrees", "角度", 2, key: "angle",
-                    geometryMember: "match-point", geometrySourceMember: "region"),
+                new ToolResultColumn("box", "匹配框角度", 2, key: "box-angle",
+                    memberPath: new[] { "box", "angle-degrees" }),
                 new ToolResultColumn("score", "匹配分数", 2, key: "score",
-                    geometryMember: "match-point", geometrySourceMember: "region"),
-                new ToolResultColumn("judgment-passed", "判定", key: "judgment")
+                    geometryMember: "match-point", geometrySourceMember: "region")
             },
             kind: ResultProjectionKind.StandardTable,
             selectedRectangleColor: new ResultDisplayColor(0, 0, 255),

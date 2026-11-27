@@ -125,18 +125,27 @@ internal static class MarkFindManifest
             },
             slots: new ToolResultSlots("element-id", "box", "region", "score", "judgment-passed",
                 centroid: "match-point"),
+            // 原厂 IMVSMarkFindModu Display.xml 的 Result List：
+            // Colume="MatchBoxCenterX,MatchBoxCenterY,MatchPointX,MatchPointY,MatchBoxAngle,MatchScaleX,MatchScaleY,MatchScore"。
+            // 本方目前只有各向同性 scale（原厂分 X/Y 两列），先出一列「缩放」，缺项已登记。
             columns: new[]
             {
-                new ToolResultColumn("element-id", "序号", 0, key: "element-id"),
+                new ToolResultColumn("box", "匹配框中心X", 2, key: "box-center-x",
+                    geometryMember: "match-point", geometrySourceMember: "region",
+                    memberPath: new[] { "box", "center", "x" }),
+                new ToolResultColumn("box", "匹配框中心Y", 2, key: "box-center-y",
+                    geometryMember: "match-point", geometrySourceMember: "region",
+                    memberPath: new[] { "box", "center", "y" }),
                 new ToolResultColumn("center-x", "匹配点X", 2, key: "center-x",
                     geometryMember: "match-point", geometrySourceMember: "region"),
                 new ToolResultColumn("center-y", "匹配点Y", 2, key: "center-y",
                     geometryMember: "match-point", geometrySourceMember: "region"),
-                new ToolResultColumn("angle-degrees", "角度", 2, key: "angle",
+                new ToolResultColumn("box", "匹配框角度", 2, key: "box-angle",
+                    memberPath: new[] { "box", "angle-degrees" }),
+                new ToolResultColumn("scale", "缩放", 3, key: "scale",
                     geometryMember: "match-point", geometrySourceMember: "region"),
                 new ToolResultColumn("score", "匹配分数", 2, key: "score",
-                    geometryMember: "match-point", geometrySourceMember: "region"),
-                new ToolResultColumn("judgment-passed", "判定", key: "judgment")
+                    geometryMember: "match-point", geometrySourceMember: "region")
             },
             kind: ResultProjectionKind.StandardTable,
             // 选中行的高亮色（原厂属性列表选中框为蓝）。

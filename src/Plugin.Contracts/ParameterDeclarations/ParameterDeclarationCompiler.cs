@@ -365,7 +365,8 @@ public static class ParameterDeclarationCompiler
             throw new InvalidOperationException($"区间 {range.Name} 的两个端点类型不一致。");
 
         var isInteger = lower.NumericKind == "Integer";
-        // 区间端点各自可订阅（原厂端点实现 ISubChild/ISubInfoCollection）。
+        // 原厂 ValueBettween 是 ISubChild 容器，真正参与订阅的是它暴露的 SubChildren（两个 Integer/Float）。
+        // 本方为这两个子项各建一个端口，等价于原厂的子项身份；容器只提供 DisplayName/PairTitle 分组。
         AddPort(ports, portTypes, lower.Name, type, choices: null, editModes: EditModesOf(lower));
         AddPort(ports, portTypes, upper.Name, type, choices: null, editModes: EditModesOf(upper));
 

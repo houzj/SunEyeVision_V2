@@ -517,6 +517,10 @@ blockquote{border-left:4px solid #e2b13c;background:#fffaf0;margin:12px 0;paddin
 <p>本方 <code>ParameterDeclarationCompiler.cs:353-388</code> 当前建两个独立端口，且注释“原厂端点实现 ISubChild”错误。改为容器记录端口会连带改 <code>Port</code>/<code>FieldPresentation</code>/订阅选择器/区间 UI 与现有工具字段 id，属契约级变更；未在证据与消费者清单齐备前动工。</p>
 <p><strong>下一步</strong>：先盘点所有使用 <code>PairWith</code>/区间端点 id 的工具与测试，确定迁移映射，再一次性改编译器与消费端。</p>
 
+<h3>6.36 区间容器结论：容器分组、子项即订阅单位（#35，2026-11-28）</h3>
+<p><code>ValueBettween</code> 是 <code>ISubChild</code> 容器，<code>SubChildren</code> 才是两个 <code>Integer/Float</code> 子项；订阅与触发器遍历的是子项（<code>AlgorithmTabRoot</code> 对 <code>ISubInfoCollection.SubChildren</code> 展开处理）。本方为这两个子项各建端口，等价于原厂子项身份；容器身份由 <code>PairTitle</code>（容器 DisplayName）承载。</p>
+<p><strong>结论</strong>：不新增“容器记录端口”，避免重复身份；仅修正编译器里“端点实现 ISubChild”的错误注释。真实订阅弹窗是否把容器单独列为一项，待实机确认；若确认需要容器级订阅，再按 6.35 的四步迁移。</p>
+
 <h2>七、阶段计划与门禁</h2>
 <table>
 <tr><th>阶段</th><th>内容</th><th>准出门（全部满足才进下一阶段）</th></tr>

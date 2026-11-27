@@ -1,6 +1,7 @@
 using System.IO;
 using System.Reflection;
 using System.Runtime.ExceptionServices;
+using System.Text.Json;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
@@ -67,6 +68,30 @@ internal static class UiRuntime
         => Environment.GetEnvironmentVariable("SUNEYE_TEST_CASES") is { Length: > 0 } configured
             ? Path.GetFullPath(configured)
             : Path.GetFullPath(Path.Combine(ProductRoot,"..","..","_validation","UiSessionTests"));
+
+    /// <summary>
+    /// 载荷过期诊断：源码已变而 <c>Release/</c> 正式载荷未重建时，准入会报 SHA 不匹配，
+    /// 表现为大批用例同时失败。此处把它翻译成可操作的提示，避免被误读成代码故障。
+    /// </summary>
+    private static string DescribeStalePayload(string admissionError)
+    {
+        if(!admissionError.Contains("SHA mismatch",StringComparison.OrdinalIgnoreCase))return admissionError;
+        var payload=Path.Combine(ProductRoot,"release-payload.json");
+        string commit="（未找到 release-payload.json）";
+        if(File.Exists(payload))
+        {
+            try
+            {
+                using var document=JsonDocument.Parse(File.ReadAllBytes(payload));
+                commit=document.RootElement.TryGetProperty("sourceCommit",out var value)?value.GetString()??commit:commit;
+            }
+            catch(Exception error){commit="（读取失败："+error.Message+"）";}
+        }
+        return "正式载荷已过期：Release 目录里的程序集与载荷清单记录的源码提交（"+commit+"）不一致，"
+            +"通常是改动过源码后没有重新构建载荷。请先执行 dotnet build SunEyeVision.slnx -c Release -t:Rebuild 再运行测试。"
+            +"（原始准入错误："+admissionError+"）";
+    }
+
     internal static DesktopToolAdmission Admission
     {
         get
@@ -77,12 +102,15 @@ internal static class UiRuntime
                 InstallDialogAutoRespond();
                 AppContext.SetData("APP_CONTEXT_BASE_DIRECTORY",ProductRoot);
                 _plugins=new PluginManager();_plugins.LoadPluginsAsync().GetAwaiter().GetResult();
-                if(_plugins.LastAdmissionError is {} error)throw new InvalidOperationException(error);
+                if(_plugins.LastAdmissionError is {} error)throw new InvalidOperationException(DescribeStalePayload(error));
                 _desktop=_plugins.PinDesktopHost();
                 var paths=ApplicationDataPaths.Open(Path.Combine(Cases,"Data"));
                 ServiceInitializer.ConfigureDataPaths(paths);ServiceInitializer.InitializeServices();ServiceInitializer.InitializeSolutionManager(paths,_plugins.DesktopAdmission!.Runtime);
             }
-            return _plugins.DesktopAdmission??throw new InvalidOperationException("本树正式桌面目录未准入。");
+            return _plugins.DesktopAdmission??throw new InvalidOperationException(
+                "本树正式桌面目录未准入：Release 目录的载荷未能完成准入。"
+                +"通常是改动过源码后没有重新构建载荷，请先执行 dotnet build SunEyeVision.slnx -c Release -t:Rebuild 再运行测试。"
+                +(_plugins.LastAdmissionError is {} reason?"（原始原因："+reason+"）":""));
         }
     }
     internal static void Run(Action action)=>SunEyeVision.TestShared.WpfTestDispatcher.Invoke(action);

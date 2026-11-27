@@ -418,12 +418,12 @@ blockquote{border-left:4px solid #e2b13c;background:#fffaf0;margin:12px 0;paddin
 <tr><th>能力</th><th>原厂证据</th><th>我方现状</th><th>消费者</th><th>处置</th></tr>
 <tr><td><code>BottomCommandGroup</code></td><td>Group.xml（待逐项取行号）</td><td class="part">部分（各工具自带命令条）</td><td>123 模块</td><td>1:1 迁移 + 统一宿主</td></tr>
 <tr><td><code>ImageSourceGroup</code></td><td>Group.xml</td><td class="ok">已有（输入区）</td><td>92</td><td>核对后固化</td></tr>
-<tr><td><code>TextDisplayGroup</code></td><td>Group.xml</td><td class="part">部分（各工具手写文本七行）</td><td>82</td><td>1:1 迁移</td></tr>
+<tr><td><code>TextDisplayGroup</code></td><td><code>Group.xml:2767+</code>（Content/OKColor/NGColor/CharacterSize/Transparency，另有 PositionX/PositionY）</td><td class="ok">已有：<code>DisplayOptionsFactory</code> + <code>IDisplayDeclaration</code>（content/ok/ng/size/opacity/x/y），Blob 等工具生成同组文本行</td><td>82</td><td class="part">行为对齐；XML 直接生成待 #36</td></tr>
 <tr><td><code>AssistGroup</code></td><td>Group.xml:245-357（已取证）</td><td class="ok">已有（含清空语义）</td><td>66</td><td>核对后固化</td></tr>
 <tr><td><code>RoiSelectGroup</code></td><td>Group.xml（绘制/继承）</td><td class="ok">已有</td><td>58</td><td>核对后固化</td></tr>
 <tr><td><code>InheritWayGroup</code></td><td>Group.xml</td><td class="ok">已有</td><td>35</td><td>核对后固化</td></tr>
-<tr><td><code>ExternROITypeGroup</code></td><td>Group.xml</td><td class="part">部分</td><td>33</td><td>1:1 迁移</td></tr>
-<tr><td><code>OutputMaskImageGroup</code></td><td>Group.xml</td><td class="part">部分</td><td>27</td><td>1:1 迁移</td></tr>
+<tr><td><code>ExternROITypeGroup</code></td><td><code>Group.xml:2489-2530</code>：<code>ExternRoiSelect</code>（Draw=0 / Inherit=1）与 <code>RoiDisplayOperation</code></td><td class="ok">已有：<code>NativeRoiUiDraftControls.cs:78</code> 的 ExternROI Creation 两档单选 + 掩膜形状切换</td><td>33</td><td class="part">行为对齐；声明化待 #36</td></tr>
+<tr><td><code>OutputMaskImageGroup</code></td><td><code>Group.xml:2605-2617</code>：单个 RW Boolean <code>OutputMaskImage</code>，默认 False</td><td class="ok">已有：<code>BlobRoi.cs:32-41</code> 的 Boolean 端口，无置空分支，默认 False</td><td>27</td><td class="part">行为对齐；声明化待 #36</td></tr>
 <tr><td><code>InputMaskImageGroup</code></td><td>Group.xml:2623-2690（已取证）</td><td class="ok">已有</td><td>25</td><td>核对后固化</td></tr>
 <tr><td><code>InheritWayGroup2</code></td><td>Group.xml:1308-1333（已取证）</td><td class="ok">已有（四档）</td><td>20</td><td>核对后固化</td></tr>
 </table>

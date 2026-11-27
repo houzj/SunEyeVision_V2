@@ -560,6 +560,10 @@ blockquote{border-left:4px solid #e2b13c;background:#fffaf0;margin:12px 0;paddin
 <p>反查原厂 <code>IMVSBlobFindModuAlgorithmTab.xml:330-341</code>：这些值叫 <code>LowSoftThreshold</code>/<code>HightSoftThreshold</code>；本方 <code>BlobParameters.xml:26-29</code> 的内部属性叫 <code>FixedSoftLowerThreshold</code> 等，并通过 <code>bindingName</code> 指回原厂名。也就是说编译产物有这些控件，只是与 <code>BlobSettings</code> 属性名不同。</p>
 <p><strong>结论</strong>：切换 <code>SettingsSchema</code> 不能按 id 直接等价，必须走 <code>bindingName</code> 反向映射（原厂控件名 → 本方属性/字段）。这层映射已有数据源（<code>BlobParameterDefinition.ParameterBindingNames</code>），下一片实现映射后再切，不会丢字段。</p>
 
+<h3>6.44 Blob 映射覆盖仍不足（#31，2026-11-28）</h3>
+<p>按 <code>bindingName</code> 反向映射后检查 <code>BlobSettings</code>：仍有 <code>SegmentationMode</code>、<code>Type</code>、<code>IsAreaFilterEnabled</code>、<code>IsCircularityFilterEnabled</code>、<code>IsRectangularityFilterEnabled</code> 等设置属性找不到对应编译端口。说明原厂完整 AlgorithmTab 与现有设置模型之间不只是名称差异，还存在“本方设置模型有、原厂界面没有”的字段。</p>
+<p><strong>结论</strong>：Blob 切换前必须先逐项裁定这些字段：是界面派生（由其他控件组合/触发器产生，应移除独立控件）、还是原厂在其他 XML/被注释段落里。未裁定前不切换 <code>SettingsSchema</code>，诊断用例未入库。</p>
+
 <h2>七、阶段计划与门禁</h2>
 <table>
 <tr><th>阶段</th><th>内容</th><th>准出门（全部满足才进下一阶段）</th></tr>

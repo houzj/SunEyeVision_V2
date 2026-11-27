@@ -147,4 +147,13 @@ public sealed class ContourMatchDisplayContractTests
         Assert.Equal(new[] { "region" }, score.GeometrySource!.MemberFieldPath);
         Assert.Equal(new[] { "match-point" }, score.Geometry!.MemberFieldPath);
     }
+
+    [Fact]
+    public void History_record_matches_the_original_datarecord_template()
+    {
+        // 原厂 datarecord：Content="ModuleStatus:{0}MatchNum:{1} " Mapping="ModuStatus,MatchNum"。
+        var record = Assert.Single(new ContourMatchTool().ResultSchema.ResultRecords);
+        Assert.Equal("ModuleStatus:{0}MatchNum:{1} ", record.Content);
+        Assert.Equal(new[] { ContourMatchSchema.Status, ContourMatchSchema.Count }, record.Mapping);
+    }
 }

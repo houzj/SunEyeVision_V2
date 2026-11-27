@@ -52,6 +52,14 @@ public sealed class BlobTool : IToolDefinition<BlobSettings, BlobOutput>, IToolR
             new ToolResultImageObject(BlobSchema.Field(5),"显示Blob图像"),
             new ToolResultImageObject(BlobSchema.Field(6),"显示二值化图像"),
             new ToolResultImageObject(BlobSchema.MaskImagePort,"输出掩膜",isMask:true)
+        },
+        // 原厂 Data Record：Content="Module Status:{0}Blob Numer{1}Total Area{2}"
+        // Mapping="ModuStatus,BlobNum,TotalArea"（IMVSBlobFindModuDisplay.xml 的 datarecord；
+        // 逐 Blob 记录走原厂 ArrayMatch，另批实现）。
+        resultRecords:new[]
+        {
+            new ToolResultRecord("Module Status:{0}Blob Numer{1}Total Area{2}",
+                new[]{ BlobSchema.ModuleStatusPort, BlobSchema.Field(11), BlobSchema.Field(12) })
         });
     private static readonly ToolSchema ExecutionSchema = BuildExecutionSchema();
     public ResultProjectionDescriptor ResultProjection => BlobDisplayDefinition.Instance.Table;

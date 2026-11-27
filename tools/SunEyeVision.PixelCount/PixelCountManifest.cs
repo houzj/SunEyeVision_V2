@@ -51,7 +51,14 @@ internal static class PixelCountManifest
                 new ToolResultColumn(PixelCountOutput.RangeRatio, "比率", 4),
                 new ToolResultColumn(PixelCountOutput.JudgmentPassed, "判定", key: "judgment")
             },
-            selectedRectangleColor: new ResultDisplayColor(0, 0, 255)),
+            selectedRectangleColor: new ResultDisplayColor(0, 0, 255),
+            // 原厂 Data Record：Content="ModuleStatus:{0}PixelNum:{1} ,Rate{2}"
+            // Mapping="ModuStatus,Count,Ratio"（IMVSPixelCountModuDisplay.xml 的 datarecord）。
+            records: new[]
+            {
+                new ToolResultRecord("ModuleStatus:{0}PixelNum:{1} ,Rate{2}",
+                    new[] { PixelCountOutput.Status, PixelCountOutput.Count, PixelCountOutput.Ratio })
+            }),
         new ToolDisplayDeclaration(new[]
         {
             // 原厂 ImageViewConfig 顺序：CheckZone、FixtureInitPoint、FixtureRunPoint、ResutlText。

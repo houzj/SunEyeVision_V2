@@ -77,7 +77,8 @@ public sealed class PixelCountDeclarationTests
     public void Display_settings_declare_one_row_per_field_and_capture_defaults()
     {
         var schema = Tool.DisplaySettingsSchema;
-        Assert.Equal(23, schema.Inputs.Count);
+        // 4 个图形组（检测区域/基准点/运行点/扇环）× 5 角色 + 文本组 8 项 = 28。
+        Assert.Equal(28, schema.Inputs.Count);
         Assert.Equal(schema.Inputs.Count, schema.Presentation!.Fields.Count);
         Assert.All(schema.Inputs, port => Assert.Single(schema.Presentation!.Fields, field => field.FieldId == port.Id));
         var displayIdentities = schema.Inputs.Select(port => port.Id).ToHashSet(StringComparer.Ordinal);
@@ -245,5 +246,16 @@ public sealed class PixelCountDeclarationTests
         Assert.Equal("像素统计", Tool.Catalog.DisplayName);
         Assert.Equal("测量", Tool.Catalog.Category);
         Assert.Equal("halcon", Assert.Single(Tool.Capabilities().ResourceKeys));
+    }
+
+    [Fact]
+    public void History_record_matches_the_original_datarecord_template()
+    {
+        // 原厂 datarecord：Content="ModuleStatus:{0}PixelNum:{1} ,Rate{2}"
+        // Mapping="ModuStatus,Count,Ratio"；行表形态的通道取自附加输出端口。
+        var record = Assert.Single(new PixelCountTool().ResultSchema.ResultRecords);
+        Assert.Equal("ModuleStatus:{0}PixelNum:{1} ,Rate{2}", record.Content);
+        Assert.Equal(new[] { PixelCountOutput.Status, PixelCountOutput.Count, PixelCountOutput.Ratio },
+            record.Mapping);
     }
 }

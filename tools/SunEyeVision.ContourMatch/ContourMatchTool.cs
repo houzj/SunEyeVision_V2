@@ -1,5 +1,6 @@
 using SunEyeVision.HalAdapter;
 using SunEyeVision.Plugin.Contracts;
+using SunEyeVision.Plugin.Contracts.Manifest;
 using SunEyeVision.Plugin.Contracts.Results.Presentation;
 
 namespace SunEyeVision.Tool.ContourMatch.Runtime;
@@ -28,7 +29,14 @@ public sealed class ContourMatchTool : IToolDefinition<ContourMatchSettings, Con
     public IReadOnlyDictionary<string, string> ParameterBindingNames => ContourMatchFields.BindingNames;
     /// <summary>本工具没有图像/文件路径类设置：模板数据随设置内联，搜索区域以输入端口引用承载。</summary>
     public IReadOnlyList<ResourceFieldDeclaration> ResourceFields { get; } = Array.Empty<ResourceFieldDeclaration>();
-    public ToolSchema ResultSchema { get; } = new(Array.Empty<Port>(), ContourMatchSchema.Outputs, outputDisplay: ContourMatchSchema.OutputDisplay);
+    public ToolSchema ResultSchema { get; } = new(Array.Empty<Port>(), ContourMatchSchema.Outputs, outputDisplay: ContourMatchSchema.OutputDisplay,
+        // 原厂 Data Record：Content="ModuleStatus:{0}MatchNum:{1} " Mapping="ModuStatus,MatchNum"
+        // （IMVSContourMatchModuDisplay.xml 的 datarecord；逐目标记录走原厂 ArrayMatch，另批实现）。
+        resultRecords: new[]
+        {
+            new ToolResultRecord("ModuleStatus:{0}MatchNum:{1} ",
+                new[] { ContourMatchSchema.Status, ContourMatchSchema.Count })
+        });
     public ToolSchema DisplaySettingsSchema => ContourMatchResultDisplay.Schema;
     public ResultProjectionDescriptor ResultProjection => Projection;
     public ResultDisplayDescriptor ResultDisplay => ContourMatchResultDisplay.Descriptor;

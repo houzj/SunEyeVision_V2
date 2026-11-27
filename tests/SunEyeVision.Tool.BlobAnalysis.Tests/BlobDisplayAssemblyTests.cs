@@ -72,4 +72,14 @@ public sealed class BlobDisplayAssemblyTests
         }, objects.Select(item => (item.PortId, item.ObjectName, item.IsMask)));
         Assert.True(objects[^1].IsMask);
     }
+
+    /// <summary>原厂 datarecord 的标量汇总行（逐 Blob 记录走 ArrayMatch，另批实现）。</summary>
+    [Fact]
+    public void History_record_matches_the_original_datarecord_template()
+    {
+        var record = Assert.Single(new BlobTool().ResultSchema.ResultRecords);
+        Assert.Equal("Module Status:{0}Blob Numer{1}Total Area{2}", record.Content);
+        Assert.Equal(new[] { BlobSchema.ModuleStatusPort, BlobSchema.Field(11), BlobSchema.Field(12) },
+            record.Mapping);
+    }
 }

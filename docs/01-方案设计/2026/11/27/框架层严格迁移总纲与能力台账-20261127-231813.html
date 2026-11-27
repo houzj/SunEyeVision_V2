@@ -143,8 +143,8 @@ blockquote{border-left:4px solid #e2b13c;background:#fffaf0;margin:12px 0;paddin
 <table>
 <tr><th>#</th><th>决策</th><th>选项</th><th>当前状态</th><th>默认假设（待用户裁定）</th></tr>
 <tr><td>1</td><td>方案文件格式</td><td>跟原厂参数快照 / 保留现有 JSON + <code>schemaVersion</code></td><td class="ok">已定：保留 JSON</td><td>样本实测原厂为 ZIP + 明文方案骨架 XML + 二进制模块参数 mdata（见 6.1），不原样迁移；XML 作唯一声明源，JSON 只做值容器，参数键必须等于原厂控件 <code>Name</code></td></tr>
-<tr><td>2</td><td><code>Group.xml</code> 与 <code>Lang</code> 迁移范围</td><td>整份迁 / 按 20 个工具裁剪</td><td class="todo">未定</td><td>按消费者裁剪，保留原始键名与文件结构，缺失键从语言包按需摘录</td></tr>
-<tr><td>3</td><td><code>AlgorithmIndex</code> 到 Halcon 的映射位置</td><td>工具内映射表 / 共享 Adapter</td><td class="todo">未定</td><td>共享 Adapter（统一 <code>AlgorithmIndex → Halcon 参数</code>），工具只声明</td></tr>
+<tr><td>2</td><td><code>Group.xml</code> 与 <code>Lang</code> 迁移范围</td><td>整份迁 / 按 20 个工具裁剪</td><td class="ok">已定：整份迁移</td><td>用户裁定整份迁移；实测 <code>Group.xml</code> 5,607 行 / 34 个组，仅用到 10 类控件 + 5 类底部命令 + 触发器体系（见 6.2），范围被证据固定；<code>Lang</code> zh-cn 11,713 行 821 KB、en-us 11,549 行 848 KB</td></tr>
+<tr><td>3</td><td><code>AlgorithmIndex</code> 到 Halcon 的映射位置</td><td>工具内映射表 / 共享 Adapter</td><td class="ok">已定：不建映射层</td><td>实测全部 <code>*Algorithm.xml</code> <strong>零处</strong> <code>AlgorithmIndex</code>，算法声明只有 <code>Name</code>+<code>DefaultValue</code>；控件 <code>Name</code> 与算法参数同名。故以 <code>Name</code> 为唯一键，<code>AlgorithmIndex</code> 原样留在 XML 供追溯，不参与运行时（见 6.3）</td></tr>
 </table>
 <p><strong>为什么必须先定 1</strong>：若方案格式跟原厂走，持久化层要整体迁移，工具声明化会顺带完成；若保留 JSON，则 XML 资产只用于界面，持久化仍需一份"XML → JSON"映射，这会成为新的自研层。</p>
 
@@ -165,6 +165,33 @@ blockquote{border-left:4px solid #e2b13c;background:#fffaf0;margin:12px 0;paddin
 <li>约束条件（必须写入实现规范）：JSON 中的参数键<strong>必须等于原厂 XML 里控件的 <code>Name</code></strong>，否则就退回"双份声明"的老问题。</li>
 </ol>
 <p><strong>遗留待证</strong>：密码对哪一层加密（<code>VmServer.xml</code> 无痕迹）；<code>MoudleFrame</code> 的完整二进制布局；旧 <code>.sol</code>/<code>.gro</code>/<code>.pro</code> 迁移规则（<code>CompatibleTool</code>）。均不影响本决策。</p>
+
+<h3>6.2 决策 2 取证：整份迁移的实际范围（已闭合）</h3>
+<p><code>Applications/Module(sp)/Group.xml</code> 实测 5,607 行、<strong>34 个 <code>GroupInfoItem</code></strong>。整份迁移的代价不在行数，而在它用到的控件族——去重后只有这些：</p>
+<table>
+<tr><th>类别</th><th>需要实现的内容</th></tr>
+<tr><td>控件（10 类）</td><td><code>Boolean</code>、<code>ButtonSelecter</code>（95 处）、<code>ColorConfig</code>、<code>EnumerationG</code>、<code>FloatConfig</code>、<code>ROISelecter_Extern</code>、<code>RadioSelecter</code>、<code>RadioSelecter3</code>、<code>RadioSelecterEx2</code>、<code>StringConfig</code></td></tr>
+<tr><td>底部命令（5 类）</td><td><code>BottomCommand</code>、<code>CommandSetter</code>、<code>ContinuousExecuteBottomCommand</code>、<code>ExecuteOnceBottomCommand</code>、<code>StopExecuteBottomCommand</code></td></tr>
+<tr><td>触发器体系</td><td><code>Trigger</code>、<code>MultiTrigger</code>（含 <code>LogicCondition</code>）、<code>Condition(s)</code>、<code>Setter(s)</code>、<code>Initers</code>、<code>DropOpenSetter</code>；操作名 <code>VisibleOperation</code>/<code>HiddenOperation</code>/<code>SetValueNullOperaion</code>/<code>GetDisplayObjectOperation</code>/<code>SetDisplayObjectPropertyOperation</code></td></tr>
+<tr><td>属性</td><td><code>AccessMode</code>、<code>CurValue</code>、<code>DefaultValue</code>、<code>MinValue</code>/<code>MaxValue</code>/<code>IncValue</code>、<code>Visibility</code>、<code>CustomVisible</code>、<code>FullScreenEnable</code>、<code>ROISelection</code>、<code>SelectType</code>、<code>AlgorithmIndex</code>、<code>LogicCondition</code></td></tr>
+</table>
+<p><strong>结论</strong>：整份迁移可行，且 S2/S3 的能力清单由此被证据固定为「10 类控件 + 5 类命令 + 触发器 6 种元素」，不再需要猜。语言包整份迁为资源字典（zh-cn / en-us 各约 82 万字符），按原键名保留，禁止改写键。</p>
+
+<h3>6.3 决策 3 取证：不需要 <code>AlgorithmIndex</code> 映射（已闭合）</h3>
+<table>
+<tr><th>事实</th><th>证据</th></tr>
+<tr><td>全部模块的 <code>*Algorithm.xml</code> 中 <code>AlgorithmIndex</code> 出现文件数为 <strong>0</strong></td><td><code>grep -rl "AlgorithmIndex" --include="*Algorithm.xml"</code> 于 <code>Module(sp)/x64</code> 全库</td></tr>
+<tr><td>算法声明只有名称与默认值，<strong>按名寻址</strong></td><td><code>IMVSBlobFindModuAlgorithm.xml</code>：<code>&lt;ParamItem&gt;&lt;Name&gt;ThresholdType&lt;/Name&gt;&lt;DefaultValue&gt;2&lt;/DefaultValue&gt;</code></td></tr>
+<tr><td>界面控件 <code>Name</code> 与算法参数同名</td><td><code>IMVSBlobFindModuAlgorithmTab.xml:128</code> <code>&lt;Enumeration Name="ThresholdType"&gt;</code>；触发器 <code>TargetName</code> 亦为 <code>Polarity</code>/<code>LowThreshold</code>/<code>HightThreshold</code>，与 Algorithm.xml 同名</td></tr>
+<tr><td><code>AlgorithmIndex</code> 只出现在 UI 声明（<code>AlgorithmTab.xml</code>/<code>Group.xml</code>），是原生 SDK 的槽位编号</td><td>同上两文件；<code>Algorithm.xml</code> 无此字段</td></tr>
+</table>
+<p><strong>结论</strong>：算法接口本来按名，<code>AlgorithmIndex</code> 只是连接原生 C++ 的槽位号。我们的 Halcon 实现同样按名取值，因此<strong>不需要共享 Adapter，也不需要工具内映射表</strong>：</p>
+<ul>
+<li>唯一键 = XML 控件 <code>Name</code>（同时是 JSON 值容器的键，见 6.1 约束）；</li>
+<li><code>AlgorithmIndex</code> 原样保留在 XML 资产里，仅供追溯原厂槽位，不参与运行时；</li>
+<li>若个别模块的控件名与算法参数名不一致，才在该工具声明里加一条显式 <code>mapsTo</code>（工具内，不进共享层），并且必须有该模块的证据。</li>
+<li><code>Algorithm.xml</code> 可能包含界面未暴露的参数（取默认值），这不构成映射问题。</li>
+</ul>
 
 <h2>七、阶段计划与门禁</h2>
 <table>
@@ -335,7 +362,7 @@ TextDisplayGroup   │  ●        ○          ●          ●          ●   
 </ul>
 <h3>未做</h3>
 <ul>
-<li>S0 决策 1 已闭合（方案格式保留 JSON，原厂 ZIP + mdata 二进制不迁）；决策 2、3 未裁定。</li>
+<li>S0 三条边界已全部闭合：①方案格式保留 JSON（6.1）②<code>Group.xml</code> 与语言包整份迁移（6.2）③不建 <code>AlgorithmIndex</code> 映射、以控件 <code>Name</code> 为唯一键（6.3）。</li>
 <li>XML 解析同构模型、控件模板映射、DataTemplate 分发均未开始。</li>
 <li>台账 A 的组证据行号仅部分取得；台账 C 矩阵未按模块逐条填实。</li>
 <li>工具侧 <code>*Fields.cs</code>/<code>*ResultDisplay.cs</code> 未开始删除。</li>

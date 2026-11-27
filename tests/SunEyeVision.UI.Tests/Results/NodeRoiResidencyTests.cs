@@ -30,6 +30,20 @@ public sealed class NodeRoiResidencyTests
     }
 
     [Fact]
+    public void Over_sector_keeps_min_radius_and_angle_range()
+    {
+        // 原厂 OverSectorROI.cs:273-288：半径=拖拽距离、AngleRange=90°、IsClockwise 默认 false。
+        var geometry = RoiGeometryEditing.Create("over-sector", new Point2(10, 10), new Point2(40, 10));
+        var item = new RoiEditItem(RoiDocumentValue.Inspection, Guid.NewGuid(), "超扇形", geometry, true, true);
+        var projection = Assert.IsType<NativeOverSectorRoiProjection>(NativeRoiProjection.CreateResident(item, 64, 64));
+        Assert.Equal(30d / 64, projection.Radius, 6);
+        Assert.Equal(0d, projection.MinRadius, 6);
+        Assert.Equal(Math.PI / 2, projection.AngleRange, 6);
+        Assert.False(projection.IsClockwise);
+        Assert.Equal("over-sector", projection.Prepare().Get<string>("kind"));
+    }
+
+    [Fact]
     public void Rect_variants_use_rect_geometry()
     {
         // 原厂 IUroRectROI/ILineRectROI/ISeqRectROI 都是矩形语义。

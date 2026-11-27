@@ -28,6 +28,7 @@ public sealed class NativeRoiShapeRow : ContentControl, IDisposable
         ("Sector", "sector", "SectorRoiBtnStyle"),
         ("Box", "rectangle", "BoxRoiBtnStyle"),
         ("Polygon", "polygon", "PolygonRoiBtnStyle"),
+        ("OverSector", "over-sector", "OverSectorRoiBtnStyle"),
         ("UroBox", "uro-box", "UroBoxRoiBtnStyle"),
         ("LineBox", "line-box", "LineBoxRoiBtnStyle"),
         ("SeqBox", "seq-box", "LineBoxRoiBtnStyle"),

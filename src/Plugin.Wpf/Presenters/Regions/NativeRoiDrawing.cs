@@ -46,6 +46,7 @@ internal sealed class NativeRoiDrawing : IDisposable
         Substitute=request.Kind switch
         {
             "rectangle"=>new RectROISubstitute{SubstituteRect=new Rect(start,new Size(0,0))},
+            "over-sector"=>new SectorROISubstitute{CenterPoint=start,Radius=0,StartAngle=0},
             "uro-box"=>new RectROISubstitute{SubstituteRect=new Rect(start,new Size(0,0))},
             "line-box"=>new RectROISubstitute{SubstituteRect=new Rect(start,new Size(0,0))},
             "seq-box"=>new RectROISubstitute{SubstituteRect=new Rect(start,new Size(0,0))},
@@ -134,7 +135,7 @@ internal sealed class NativeRoiDrawing : IDisposable
             case CircleCaliperROISubstitute circleCaliper:circleCaliper.Radius=(point-_start).Length;break;
             case SectorCaliperROISubstitute sectorCaliper:sectorCaliper.End=point;sectorCaliper.Radius=(point-_start).Length;break;
             case CircleROISubstitute circle:circle.Radius=(point-_start).Length;break;
-            case SectorROISubstitute sector:sector.Radius=(point-_start).Length;break;
+            case SectorROISubstitute sector:sector.Radius=(point-_start).Length;sector.StartAngle=Math.Atan2(point.Y-_start.Y,point.X-_start.X)*180/Math.PI-45;break;
             case PolygonROISubstitute polygon:polygon.Points[polygon.Points.Count-1]=point;break;
         }
     }
@@ -197,7 +198,17 @@ internal sealed class NativeRoiDrawing : IDisposable
         try
         {
             Point2 Pixel(Point point)=>new(point.X/_ratio,point.Y/_ratio);
-            if(_request.Kind is "uro-box" or "line-box" or "seq-box" && Substitute is RectROISubstitute rectVariant)
+            if(_request.Kind=="over-sector"&&Substitute is SectorROISubstitute overSector)
+            {
+                var center=Pixel(overSector.CenterPoint);
+                var radius=overSector.Radius/_ratio;
+                var startRad=overSector.StartAngle*Math.PI/180;
+                var values=new Dictionary<string,object?>{{"kind","over-sector"},{"center",RoiGeometryEditing.Point(center)},
+                    {"radius",radius},{"inner-radius",0d},{"start-radians",startRad},{"end-radians",startRad+Math.PI/2},
+                    {"major-arc",false},{"clockwise",false}};
+                geometry=RoiGeometryEditing.Checked(values);
+            }
+            else if(_request.Kind is "uro-box" or "line-box" or "seq-box" && Substitute is RectROISubstitute rectVariant)
             {
                 var rect=rectVariant.SubstituteRect;
                 geometry=RoiGeometryEditing.Create(_request.Kind,Pixel(rect.TopLeft),Pixel(rect.BottomRight));

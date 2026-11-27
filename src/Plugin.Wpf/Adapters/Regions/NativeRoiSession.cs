@@ -68,6 +68,8 @@ public sealed partial class NativeRoiSession : INotifyPropertyChanged,IDisposabl
     public bool SectorA {get=>ActiveDraw is {} draw?draw.Kind=="sector":SectorEnable_ModuleEnableA;set{}}
     public bool SectorRingEnable_ModuleEnableA=>SelectedInDrawingGroup&&_selected is NativeRingRoiProjection;
     public bool SectorRingA {get=>ActiveDraw is {} draw?draw.Kind=="annulus":SectorRingEnable_ModuleEnableA;set{}}
+    public bool OverSectorEnable_ModuleEnableA=>SelectedInDrawingGroup&&_selected is NativeOverSectorRoiProjection;
+    public bool OverSectorA {get=>ActiveDraw is {} draw?draw.Kind=="over-sector":OverSectorEnable_ModuleEnableA;set{}}
     public bool RectVariantEnable_ModuleEnableA=>SelectedInDrawingGroup&&_selected is NativeRectVariantRoiProjection;
     public bool UroBoxA {get=>ActiveDraw is {} draw?draw.Kind=="uro-box":RectVariantEnable_ModuleEnableA;set{}}
     public bool LineBoxA {get=>ActiveDraw is {} draw?draw.Kind=="line-box":RectVariantEnable_ModuleEnableA;set{}}
@@ -138,6 +140,7 @@ public sealed partial class NativeRoiSession : INotifyPropertyChanged,IDisposabl
                 Native.Dependencies.ParameterSchema.ParamTab.RoiType.Box=>"rectangle",
                 Native.Dependencies.ParameterSchema.ParamTab.RoiType.SectorRing=>"annulus",
                 Native.Dependencies.ParameterSchema.ParamTab.RoiType.Sector=>"sector",
+                Native.Dependencies.ParameterSchema.ParamTab.RoiType.OverSector=>"over-sector",
                 Native.Dependencies.ParameterSchema.ParamTab.RoiType.UroBox=>"uro-box",
                 Native.Dependencies.ParameterSchema.ParamTab.RoiType.LineBox=>"line-box",
                 Native.Dependencies.ParameterSchema.ParamTab.RoiType.SeqBox=>"seq-box",
@@ -337,7 +340,7 @@ public sealed partial class NativeRoiSession : INotifyPropertyChanged,IDisposabl
     public RoiDrawRequest? BeginDraw(string kind)
     {
         if(!IsCurrent||_committing||_refreshing||_reading||_selecting||_requesting)return null;
-        if(kind is not ("rectangle" or "annulus" or "sector" or "point" or "line" or "line-caliper" or "circle-caliper" or "sector-caliper" or "polygon-caliper" or "uro-box" or "line-box" or "seq-box" or "circle" or "polygon"))throw new NotSupportedException("需要该形状的原绘制入口。");
+        if(kind is not ("rectangle" or "annulus" or "sector" or "point" or "line" or "line-caliper" or "circle-caliper" or "sector-caliper" or "polygon-caliper" or "uro-box" or "line-box" or "seq-box" or "over-sector" or "circle" or "polygon"))throw new NotSupportedException("需要该形状的原绘制入口。");
         var handlers=DrawRequested?.GetInvocationList().Cast<Action<RoiDrawRequest>>().ToArray()??[];
         if(handlers.Length!=1){Error="绘制需要一份明确的视口接收器。";Notify();return null;}
         _requesting=true;var group=DrawingGroup;var groupGeneration=_groupGeneration;

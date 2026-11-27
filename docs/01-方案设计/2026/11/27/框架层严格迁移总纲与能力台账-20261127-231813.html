@@ -492,6 +492,15 @@ blockquote{border-left:4px solid #e2b13c;background:#fffaf0;margin:12px 0;paddin
 <p><strong>验证</strong>：全量 Release 0 错误；ROI 投影/形状行 <strong>12/12</strong>；未迁移守卫改用 MatrixCircle。</p>
 <p><strong>未验</strong>：真实拖拽与写回；OverSector/MatrixCircle/Coordinate 未接（后两者无当前消费者证据）。</p>
 
+<h3>6.32 OverSector 超扇形接通（#38，2026-11-28）</h3>
+<p>原厂 <code>OverSectorROI.cs:237-288</code> 复用 <code>SectorROISubstitute</code>：拖拽时半径=距离、起始角=方向角-45°，完成时写中心/半径/起始角、<code>AngleRange=90</code>，内半径/顺时针默认 0/false。本方视口已有 <code>OverSectorROI</code> 与 <code>NormalizedOverSectorROI</code>，无需新控件。</p>
+<ul>
+<li>几何新增 <code>over-sector</code>（center/radius/inner-radius/start/end/major-arc/clockwise）；投影 <code>NativeOverSectorRoiProjection</code>（IOverSectorROI）实现六个属性。</li>
+<li>会话/编辑器映射 <code>RoiType.OverSector→"over-sector"</code>；绘制复用 <code>SectorROISubstitute</code> 并计算起始角；形状行纳入 OverSector。</li>
+</ul>
+<p><strong>验证</strong>：全量 Release 0 错误；ROI 投影/形状行 <strong>13/13</strong>。</p>
+<p><strong>未做</strong>：MatrixCircle、Coordinate 有绘制模型但当前工具无消费者证据，按台账不建；Box3D 属 3D 视口，未接。</p>
+
 <h2>七、阶段计划与门禁</h2>
 <table>
 <tr><th>阶段</th><th>内容</th><th>准出门（全部满足才进下一阶段）</th></tr>

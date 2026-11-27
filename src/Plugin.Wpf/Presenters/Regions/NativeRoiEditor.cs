@@ -115,6 +115,7 @@ public sealed class NativeRoiEditor : Decorator,IDisposable
         "rectangle"=>Native.Dependencies.ParameterSchema.ParamTab.RoiType.Box,
         "annulus"=>Native.Dependencies.ParameterSchema.ParamTab.RoiType.SectorRing,
         "sector"=>Native.Dependencies.ParameterSchema.ParamTab.RoiType.Sector,
+        "over-sector"=>Native.Dependencies.ParameterSchema.ParamTab.RoiType.OverSector,
         "uro-box"=>Native.Dependencies.ParameterSchema.ParamTab.RoiType.UroBox,
         "line-box"=>Native.Dependencies.ParameterSchema.ParamTab.RoiType.LineBox,
         "seq-box"=>Native.Dependencies.ParameterSchema.ParamTab.RoiType.SeqBox,
@@ -445,6 +446,7 @@ public sealed class NativeRoiEditor : Decorator,IDisposable
         // kind 取值与 session 侧 ActiveDraw.Kind 一致。
         public bool BoxA {get=>_owner.UnboundShape=="rectangle";set=>SetShape("rectangle",value);}
         public bool SectorA {get=>_owner.UnboundShape=="sector";set=>SetShape("sector",value);}
+        public bool OverSectorA {get=>_owner.UnboundShape=="over-sector";set=>SetShape("over-sector",value);}
         public bool UroBoxA {get=>_owner.UnboundShape=="uro-box";set=>SetShape("uro-box",value);}
         public bool LineBoxA {get=>_owner.UnboundShape=="line-box";set=>SetShape("line-box",value);}
         public bool SeqBoxA {get=>_owner.UnboundShape=="seq-box";set=>SetShape("seq-box",value);}
@@ -507,6 +509,7 @@ public sealed class NativeRoiEditor : Decorator,IDisposable
         public bool SectorA {get=>_session.SectorA;set=>_session.SectorA=value;}
         public bool SectorRingEnable_ModuleEnableA=>_session.SectorRingEnable_ModuleEnableA;
         public bool SectorRingA {get=>_session.SectorRingA;set=>_session.SectorRingA=value;}
+        public bool OverSectorA {get=>_session.OverSectorA;set=>_session.OverSectorA=value;}
         public bool UroBoxA {get=>_session.UroBoxA;set=>_session.UroBoxA=value;}
         public bool LineBoxA {get=>_session.LineBoxA;set=>_session.LineBoxA=value;}
         public bool SeqBoxA {get=>_session.SeqBoxA;set=>_session.SeqBoxA=value;}

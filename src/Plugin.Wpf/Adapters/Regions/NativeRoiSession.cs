@@ -93,6 +93,18 @@ public sealed partial class NativeRoiSession : INotifyPropertyChanged,IDisposabl
     public bool FullScreenEnableA=>CanSetGroupCoverage(DrawingGroup)&&_groups.Single(group=>group.Group==DrawingGroup).EmptyCoverage!=RoiCoverage.Explicit;
     public bool FullScreen_ModuleEnableA=>IsCurrent&&_groups.Any(group=>group.Group==DrawingGroup&&group.EmptyCoverage!=RoiCoverage.Explicit&&group.Coverage==group.EmptyCoverage);
     public bool FullScreenA {get=>FullScreen_ModuleEnableA&&ActiveDraw is null;set{}}
+    // 原厂样式绑定名（*_ModuleEnableA）；内部属性名不带下划线，这里加别名避免绑定落空。
+    public bool Line_ModuleEnableA=>LineEnable_ModuleEnableA;
+    public bool Point_ModuleEnableA=>PointEnable_ModuleEnableA;
+    public bool CircleMes_ModuleEnableA=>CircleMesEnable_ModuleEnableA;
+    public bool LineCaliper_ModuleEnableA=>LineCaliperEnable_ModuleEnableA;
+    public bool CircleCaliper_ModuleEnableA=>CircleCaliperEnable_ModuleEnableA;
+    public bool SectorCaliper_ModuleEnableA=>SectorCaliperEnable_ModuleEnableA;
+    public bool PolygonCaliper_ModuleEnableA=>PolygonCaliperEnable_ModuleEnableA;
+    public bool OverSector_ModuleEnableA=>OverSectorEnable_ModuleEnableA;
+    public bool UroBox_ModuleEnableA=>RectVariantEnable_ModuleEnableA&&_selected?.Kind=="uro-box";
+    public bool LineBox_ModuleEnableA=>RectVariantEnable_ModuleEnableA&&_selected?.Kind=="line-box";
+    public bool SeqBox_ModuleEnableA=>RectVariantEnable_ModuleEnableA&&_selected?.Kind=="seq-box";
     public bool IsAvoid {get;}
     public bool Is3DROI=>false;
     public string ROISelectionA=>"Box SectorRing Sector Polygon";

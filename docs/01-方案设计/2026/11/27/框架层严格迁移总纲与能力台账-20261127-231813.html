@@ -501,6 +501,12 @@ blockquote{border-left:4px solid #e2b13c;background:#fffaf0;margin:12px 0;paddin
 <p><strong>验证</strong>：全量 Release 0 错误；ROI 投影/形状行 <strong>13/13</strong>。</p>
 <p><strong>未做</strong>：MatrixCircle、Coordinate 有绘制模型但当前工具无消费者证据，按台账不建；Box3D 属 3D 视口，未接。</p>
 
+<h3>6.33 ROISelecter 绑定名与隐藏停绘（#34，2026-11-28）</h3>
+<p>原厂样式绑定名是 <code>Line_ModuleEnableA</code>、<code>CircleMes_ModuleEnableA</code>、<code>UroBox_ModuleEnableA</code> 等带下划线的形式；本方内部属性此前用了 <code>LineEnable_ModuleEnableA</code> 等，样式绑定会落空，按钮点击态不亮。已在本方 session/Context 增同名别名，覆盖 Line/Point/CircleMes/四卡尺/OverSector/Uro/LineBox/SeqBox。</p>
+<p>同时按 <code>ROISelecter.cs:214-227</code> 实现 <code>CustomVisible=false → CancelDraw()</code>：<code>NativeRoiEditor.IsVisibleChanged</code> 时若不可见则取消当前绘制，不再只是折叠行。</p>
+<p><strong>验证</strong>：全量 Release 0 错误；ROI 投影/形状行 <strong>13/13</strong>。</p>
+<p><strong>未做</strong>：<code>byte[] CurValue</code> 的持久化映射仍是原厂参数存储格式，本方以方案 JSON + geometry 记录承载，未做字节协议等价；真实按钮点亮与隐藏停绘待人工验。</p>
+
 <h2>七、阶段计划与门禁</h2>
 <table>
 <tr><th>阶段</th><th>内容</th><th>准出门（全部满足才进下一阶段）</th></tr>

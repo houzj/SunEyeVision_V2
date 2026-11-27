@@ -148,6 +148,8 @@ public sealed class NativeRoiEditor : Decorator,IDisposable
         _polygon=new(NativeView,()=>!_disposed&&!_projecting&&!_suspended&&(IsLoaded||System.ComponentModel.DesignerProperties.GetIsInDesignMode(this)));
         Language=XmlLanguage.GetLanguage("en-US");Child=NativeView;
         NativeView.LayoutUpdated+=OnLayout;PreviewKeyDown+=OnKey;Loaded+=OnLoaded;Unloaded+=OnUnloaded;
+        // 原厂 ROISelecter.cs:214-227：CustomVisible=false 时停止绘制，不是只把行收起。
+        IsVisibleChanged+=(_,_)=>{if(!IsVisible)_session?.CancelDraw();};
     }
     public void Bind(NativeRoiSession? session)
     {
@@ -532,6 +534,17 @@ public sealed class NativeRoiEditor : Decorator,IDisposable
         public bool FullScreenEnableA=>!_owner.PolygonOnly&&_session.FullScreenEnableA;
         public bool FullScreen_ModuleEnableA=>_session.FullScreen_ModuleEnableA;
         public bool FullScreenA {get=>_session.FullScreenA;set=>_session.FullScreenA=value;}
+        public bool Line_ModuleEnableA=>_session.Line_ModuleEnableA;
+        public bool Point_ModuleEnableA=>_session.Point_ModuleEnableA;
+        public bool CircleMes_ModuleEnableA=>_session.CircleMes_ModuleEnableA;
+        public bool LineCaliper_ModuleEnableA=>_session.LineCaliper_ModuleEnableA;
+        public bool CircleCaliper_ModuleEnableA=>_session.CircleCaliper_ModuleEnableA;
+        public bool SectorCaliper_ModuleEnableA=>_session.SectorCaliper_ModuleEnableA;
+        public bool PolygonCaliper_ModuleEnableA=>_session.PolygonCaliper_ModuleEnableA;
+        public bool OverSector_ModuleEnableA=>_session.OverSector_ModuleEnableA;
+        public bool UroBox_ModuleEnableA=>_session.UroBox_ModuleEnableA;
+        public bool LineBox_ModuleEnableA=>_session.LineBox_ModuleEnableA;
+        public bool SeqBox_ModuleEnableA=>_session.SeqBox_ModuleEnableA;
         public bool IsAvoid=>_session.IsAvoid;
         public bool Is3DROI=>false;
         public string ROISelectionA=>_owner.AvailableShapes.Count!=0

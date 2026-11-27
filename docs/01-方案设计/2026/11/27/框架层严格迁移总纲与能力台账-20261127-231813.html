@@ -198,7 +198,7 @@ blockquote{border-left:4px solid #e2b13c;background:#fffaf0;margin:12px 0;paddin
 <table>
 <tr><th>缺口</th><th>现状</th><th>门禁</th></tr>
 <tr><td>解析规则未对照原厂解析实现</td><td><code>ParameterDeclarationParser</code> 的规则由我方自定；原厂解析层在 <code>decompiled/XmlParser/Apps.XmlParser/Apps.XmlParser.ParamTab/</code>（<strong>313 个类，一类一控件</strong>），未逐条对照</td><td class="miss">S3 开工前完成对照，逐控件给出「原厂类 → 我方解析 → 一致/差异」</td></tr>
-<tr><td>触发器求值未取证</td><td><code>MultiTrigger</code> 的 <code>LogicCondition</code> 优先级、多规则同时命中时的结算顺序，均未查原厂实现</td><td class="miss">S3 接触发器前必须先取这条证，否则触发器语义属无依据设计</td></tr>
+<tr><td>触发器求值</td><td class="ok">已闭合（2026-11-28）：求值就在 <code>Apps.XmlParser.ParamTab/NameValueItem.cs:652-690</code>（<code>TriggerBusiness</code>）与 <code>Trigger.cs</code>/<code>MultiTrigger.cs</code>，详见 6.7。<strong>更正</strong>：此前"求值引擎不在反编译集"的判断来自字符串检索，属误判</td><td class="ok">S3 可按源码实现，不再阻塞</td></tr>
 </table>
 <p><strong>三条"我方自定"的规则，逐条标注依据强度：</strong></p>
 <table>
@@ -248,13 +248,27 @@ blockquote{border-left:4px solid #e2b13c;background:#fffaf0;margin:12px 0;paddin
 </table>
 <p><strong>本批新增必改项</strong>：①<code>ButtonSelecter</code> 取值必须保持不透明字符串（已在模型中注明）；②<code>PanVisible</code> 缺省 true（已改）；③形状开关 14 项 + 显示选项 5 项已建模（<code>ShapeModuleEnable</code>/<code>IsCurRoi</code>/<code>IsDisplaySeq</code>/<code>IsListenResultView</code>/<code>IsShowCaliperParam</code>/<code>IsDisplayLabel</code>/<code>DisplayLabel</code>/<code>IsAvoid</code>），行控件仍待 S3；④底部命令项已解析（含无 Name 命令用动作参数构成身份，我方约定）；⑤单选按钮宽度按语言取值（S3）。</p>
 
+<h3>6.7 触发器求值语义（源码取证，2026-11-28）</h3>
+<table>
+<tr><th>环节</th><th>原厂实现（文件:行）</th><th>语义</th></tr>
+<tr><td>求值入口</td><td><code>NameValueItem.cs:652-690</code> <code>TriggerBusiness(proName)</code></td><td><strong>两阶段结算</strong>：第一轮对所有命中规则调 <code>ReOnTrigger()</code>（回滚），第二轮再对所有命中规则调 <code>OnTrigger(this)</code>（应用）；轮内顺序 = <code>Triggers</code> 声明顺序。结束时 <code>FilterPreRun==0 && FilterPreRunSub&gt;0</code> 触发 <code>PreExecuteRun()</code></td></tr>
+<tr><td>单条件匹配</td><td><code>Trigger.cs:90-95</code> <code>CheckProperty</code></td><td>只比较属性名：<code>Property + "A" == proName</code>（即"哪个属性变了"）</td></tr>
+<tr><td>单条件应用</td><td><code>Trigger.cs:106-…</code> <code>OnTrigger</code></td><td>读当前值，<code>GetValue</code> 解析期望值（<code>Value</code> 支持 <code>|</code> 分隔多值）；不匹配直接返回；匹配则逐个 <code>Setter.Operate</code></td></tr>
+<tr><td>多条件组合</td><td><code>MultiTrigger.cs:102-160</code> <code>OnTrigger</code></td><td><code>Condition.Property</code> 支持 <code>名字.属性</code>（跨节点，<code>GetNameValueItemByPropertyName</code>）；<code>LogicCondition</code> 为空或 <code>and</code> → 全匹配才算（短路失败）；<code>or</code> → 任一匹配即成功（短路）；<code>or</code> 全不匹配 → 不触发。匹配后逐个 <code>Setter.Operate</code>（<code>needThrowException:true</code>）</td></tr>
+<tr><td>回滚</td><td><code>Trigger.cs:95-104</code> <code>ReOnTrigger</code></td><td>只对 <code>Operation.Working</code>（正在生效）的操作调 <code>ReOperate()</code>；动作类自己记录原值</td></tr>
+<tr><td>动作执行</td><td><code>Setter.cs:97-117</code> <code>Operate</code></td><td>①若有 <code>Operation</code>：<code>Operation.Operate(params, OperationParams.Split(';'))</code>；②若 <code>PropertyName</code> 非空且目标已解析：<code>SetPropertyValueByName(PropertyName + "A", Value)</code>。即<strong>一个 Setter 可同时做"操作"与"属性赋值"</strong></td></tr>
+<tr><td>动作类工厂</td><td><code>OperationManager.cs:9-27</code></td><td><code>OperationName</code> 直接映射类型 <code>Apps.XmlParser.ParamTab.&lt;OperationName&gt;</code>，反射构造（参数 = <code>TargetName</code>）；未知名字默认抛异常（<code>IgnoreUnknown</code> 为假时）</td></tr>
+<tr><td>可见性动作</td><td><code>VisibleOperation.cs:19-40</code></td><td>置 <code>TargetObj.CustomVisibleA = true</code>，首次记录原值，<code>ReOperate</code> 时还原</td></tr>
+</table>
+<p><strong>由此确定的实现口径</strong>：①可见性状态就是 <code>CustomVisible</code>，触发器翻转它，回滚靠操作类自记原值；②多规则不是"逐条 apply/revert"，而是"先全回滚、再全应用"；③<code>and</code> 是短路与、<code>or</code> 是短路或，空 <code>LogicCondition</code> 等同 <code>and</code>；④<code>OperationParams</code> 以 <code>;</code> 分段；⑤一个 Setter 可同时执行操作与属性赋值。</p>
+
 <h2>七、阶段计划与门禁</h2>
 <table>
 <tr><th>阶段</th><th>内容</th><th>准出门（全部满足才进下一阶段）</th></tr>
 <tr><td><strong>S0 决策冻结</strong></td><td>三条边界书面结论</td><td>每条有证据与结论；无"待定"项</td></tr>
 <tr><td><strong>S1 资产骨架</strong></td><td>XML 解析同构模型 + 一个组的 DataTemplate 映射 + 帧平均参数页端到端</td><td>页签/分组/行/文案/默认值/范围与原件逐条一致；工具侧无新增 C# 声明</td></tr>
 <tr><td><strong>S2 共享组迁移</strong></td><td>10 个 hub 组，按引用次数降序</td><td>每组有≥1 个真实工具消费；触发器（显示/隐藏/清空/启用）逐条可验</td></tr>
-<tr><td><strong>S3 控件族迁移</strong></td><td><code>Expand</code>、成对区间、<code>RadioSelecter*</code>、<code>ButtonSelecter*</code>、<code>ImageViewConfig</code>、<code>Command*</code>；触发器求值语义</td><td>每个控件有消费者 + 一条交互断言；<strong>且 S3 开工前必须完成</strong>：①解析器与原厂 <code>Apps.XmlParser.ParamTab</code> 逐控件对照（6.4）②<code>MultiTrigger</code> 的 <code>LogicCondition</code> 优先级与多规则结算顺序取证</td></tr>
+<tr><td><strong>S3 控件族迁移</strong></td><td><code>Expand</code>、成对区间、<code>RadioSelecter*</code>、<code>ButtonSelecter*</code>、<code>ImageViewConfig</code>、<code>Command*</code>；触发器求值语义</td><td>每个控件有消费者 + 一条交互断言；<strong>且 S3 开工前必须完成</strong>：①解析器与原厂 <code>Apps.XmlParser.ParamTab</code> 逐控件对照（6.4）②<code>MultiTrigger</code> 求值语义（已闭合，见 6.7）</td></tr>
 <tr><td><strong>S4 显示对象</strong></td><td>19 类中当前工具所需（<code>micropoint</code>/<code>outlinepoint</code>/<code>ellipse</code>/<code>path</code>/<code>coordinate</code>/<code>shepematrix</code>…）</td><td>结果区能画出并与原件对照；未实现的明确报错而非静默</td></tr>
 <tr><td><strong>S5 结果区联动</strong></td><td><code>ModuleSource → Decorator → RenderDataCenter → ExecuteCount</code> 重建</td><td>6 个实机场景通过：选中未执行节点、运行中切换、跑完不选中、开调试窗口、关调试窗口、连续运行切换</td></tr>
 <tr><td><strong>S6 工具收薄</strong></td><td>逐工具删除 <code>*Fields.cs</code>/<code>*ResultDisplay.cs</code>/<code>*ParameterEditor.cs</code>/<code>*Roi.cs</code>，改挂 XML</td><td>工具目录只剩 XML + Settings + 算法；页面与原件一致；定向用例过</td></tr>

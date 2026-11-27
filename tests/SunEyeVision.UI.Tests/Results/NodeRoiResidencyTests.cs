@@ -30,6 +30,21 @@ public sealed class NodeRoiResidencyTests
     }
 
     [Fact]
+    public void Rect_variants_use_rect_geometry()
+    {
+        // 原厂 IUroRectROI/ILineRectROI/ISeqRectROI 都是矩形语义。
+        foreach (var kind in new[] { "uro-box", "line-box", "seq-box" })
+        {
+            var geometry = RoiGeometryEditing.Create(kind, new Point2(2, 4), new Point2(22, 14));
+            var item = new RoiEditItem(RoiDocumentValue.Inspection, Guid.NewGuid(), kind, geometry, true, true);
+            var projection = Assert.IsType<NativeRectVariantRoiProjection>(NativeRoiProjection.CreateResident(item, 64, 64));
+            Assert.Equal(20d, projection.Width, 6);
+            Assert.Equal(10d, projection.Height, 6);
+            Assert.Equal(kind, projection.Prepare().Get<string>("kind"));
+        }
+    }
+
+    [Fact]
     public void Polygon_caliper_uses_rect_geometry()
     {
         // 原厂 IPolygonCaliperROI : IRectROI，没有额外卡尺参数。

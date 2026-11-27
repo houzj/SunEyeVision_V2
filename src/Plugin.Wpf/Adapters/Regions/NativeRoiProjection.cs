@@ -45,7 +45,7 @@ public abstract class NativeRoiProjection : IROI,IROIVisible
         Accepted=item;ImageWidth=imageWidth;ImageHeight=imageHeight;DataChangedCommand=new CommitCommand(this);
     }
     internal static Type ProjectionType(RoiEditItem item)=>item.Geometry.Get<string>("kind") switch
-    {"rectangle"=>typeof(NativeBoxRoiProjection),"sector"=>typeof(NativeSectorRoiProjection),"annulus" when !item.Enabled=>typeof(NativeInheritedAnnulusProjection),"annulus" when !IsFullAnnulus(item.Geometry)=>typeof(NativeSectorRoiProjection),"annulus"=>typeof(NativeRingRoiProjection),"circle"=>typeof(NativeCircleMesRoiProjection),"polygon-caliper"=>typeof(NativePolygonCaliperRoiProjection),"sector-caliper"=>typeof(NativeSectorCaliperRoiProjection),"circle-caliper"=>typeof(NativeCircleCaliperRoiProjection),"line-caliper"=>typeof(NativeLineCaliperRoiProjection),"line"=>typeof(NativeLineRoiProjection),"point"=>typeof(NativePointRoiProjection),"polygon"=>typeof(NativePolygonRoiProjection),_=>throw new NotSupportedException()};
+    {"rectangle"=>typeof(NativeBoxRoiProjection),"sector"=>typeof(NativeSectorRoiProjection),"annulus" when !item.Enabled=>typeof(NativeInheritedAnnulusProjection),"annulus" when !IsFullAnnulus(item.Geometry)=>typeof(NativeSectorRoiProjection),"annulus"=>typeof(NativeRingRoiProjection),"circle"=>typeof(NativeCircleMesRoiProjection),"uro-box"=>typeof(NativeRectVariantRoiProjection),"line-box"=>typeof(NativeRectVariantRoiProjection),"seq-box"=>typeof(NativeRectVariantRoiProjection),"polygon-caliper"=>typeof(NativePolygonCaliperRoiProjection),"sector-caliper"=>typeof(NativeSectorCaliperRoiProjection),"circle-caliper"=>typeof(NativeCircleCaliperRoiProjection),"line-caliper"=>typeof(NativeLineCaliperRoiProjection),"line"=>typeof(NativeLineRoiProjection),"point"=>typeof(NativePointRoiProjection),"polygon"=>typeof(NativePolygonRoiProjection),_=>throw new NotSupportedException()};
     internal static bool IsFullAnnulus(RecordValue geometry)=>Math.Abs(Math.Abs(geometry.Get<double>("end-radians")-geometry.Get<double>("start-radians"))-2*Math.PI)<=1e-9;
     internal static NativeRoiProjection Create(NativeRoiSession scope,RoiEditItem item)=>ProjectionType(item) switch
     {
@@ -59,6 +59,7 @@ public abstract class NativeRoiProjection : IROI,IROIVisible
         var type when type==typeof(NativeCircleCaliperRoiProjection)=>new NativeCircleCaliperRoiProjection(scope,item),
         var type when type==typeof(NativeSectorCaliperRoiProjection)=>new NativeSectorCaliperRoiProjection(scope,item),
         var type when type==typeof(NativePolygonCaliperRoiProjection)=>new NativePolygonCaliperRoiProjection(scope,item),
+        var type when type==typeof(NativeRectVariantRoiProjection)=>new NativeRectVariantRoiProjection(scope,item),
         var type when type==typeof(NativePointRoiProjection)=>new NativePointRoiProjection(scope,item),
         _=>new NativePolygonRoiProjection(scope,item)
     };
@@ -76,6 +77,7 @@ public abstract class NativeRoiProjection : IROI,IROIVisible
             var type when type==typeof(NativeCircleCaliperRoiProjection)=>new NativeCircleCaliperRoiProjection(item,imageWidth,imageHeight),
             var type when type==typeof(NativeSectorCaliperRoiProjection)=>new NativeSectorCaliperRoiProjection(item,imageWidth,imageHeight),
             var type when type==typeof(NativePolygonCaliperRoiProjection)=>new NativePolygonCaliperRoiProjection(item,imageWidth,imageHeight),
+            var type when type==typeof(NativeRectVariantRoiProjection)=>new NativeRectVariantRoiProjection(item,imageWidth,imageHeight),
             var type when type==typeof(NativePointRoiProjection)=>new NativePointRoiProjection(item,imageWidth,imageHeight),
             _=>new NativePolygonRoiProjection(item,imageWidth,imageHeight)
         };
@@ -303,6 +305,22 @@ public sealed class NativePointRoiProjection : NativeRoiProjection,IPointROI
     protected override IEnumerable<string> GeometryKeys=>Array.Empty<string>();
     protected override double AcceptedValue(string key)=>key switch
     {"x"=>RoiGeometryEditing.Center(Accepted.Geometry).X,"y"=>RoiGeometryEditing.Center(Accepted.Geometry).Y,_=>Accepted.Geometry.Get<double>(key)};
+    internal override RecordValue Prepare()=>RoiGeometryEditing.Checked(PrepareCenter());
+}
+
+/// <summary>原厂 UroBox/LineBox/SeqBox 都是矩形语义（IUroRectROI / ILineRectROI / ISeqRectROI）；Uro 无角度字段，统一按 0 保存。</summary>
+public sealed class NativeRectVariantRoiProjection : NativeRoiProjection,IUroRectROI,ILineRectROI,ISeqRectROI
+{
+    internal NativeRectVariantRoiProjection(NativeRoiSession scope,RoiEditItem item):base(scope,item){}
+    internal NativeRectVariantRoiProjection(RoiEditItem item,int imageWidth,int imageHeight):base(item,imageWidth,imageHeight){}
+    internal override IReadOnlyList<NativeRoiField> Fields {get;}=new NativeRoiField[]{new("x",true),new("y",true),new("width",true),new("height",true),new("angle-degrees",true)};
+    protected override IEnumerable<string> PropertyNames=>new[]{nameof(Width),nameof(Height)};
+    protected override IEnumerable<string> GeometryKeys=>new[]{"width","height","angle-degrees"};
+    protected override double AcceptedValue(string key)=>key switch
+    {"x"=>RoiGeometryEditing.Center(Accepted.Geometry).X,"y"=>RoiGeometryEditing.Center(Accepted.Geometry).Y,_=>Accepted.Geometry.Get<double>(key)};
+    public double Width {get=>Value("width");set=>Stage("width",value);}
+    public double Height {get=>Value("height");set=>Stage("height",value);}
+    public double Angle {get=>Value("angle-degrees");set=>Stage("angle-degrees",value);}
     internal override RecordValue Prepare()=>RoiGeometryEditing.Checked(PrepareCenter());
 }
 

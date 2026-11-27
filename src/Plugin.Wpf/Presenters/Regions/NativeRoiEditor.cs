@@ -115,6 +115,9 @@ public sealed class NativeRoiEditor : Decorator,IDisposable
         "rectangle"=>Native.Dependencies.ParameterSchema.ParamTab.RoiType.Box,
         "annulus"=>Native.Dependencies.ParameterSchema.ParamTab.RoiType.SectorRing,
         "sector"=>Native.Dependencies.ParameterSchema.ParamTab.RoiType.Sector,
+        "uro-box"=>Native.Dependencies.ParameterSchema.ParamTab.RoiType.UroBox,
+        "line-box"=>Native.Dependencies.ParameterSchema.ParamTab.RoiType.LineBox,
+        "seq-box"=>Native.Dependencies.ParameterSchema.ParamTab.RoiType.SeqBox,
         "polygon-caliper"=>Native.Dependencies.ParameterSchema.ParamTab.RoiType.PolygonCaliper,
         "sector-caliper"=>Native.Dependencies.ParameterSchema.ParamTab.RoiType.SectorCaliper,
         "circle-caliper"=>Native.Dependencies.ParameterSchema.ParamTab.RoiType.CircleCaliper,
@@ -442,6 +445,9 @@ public sealed class NativeRoiEditor : Decorator,IDisposable
         // kind 取值与 session 侧 ActiveDraw.Kind 一致。
         public bool BoxA {get=>_owner.UnboundShape=="rectangle";set=>SetShape("rectangle",value);}
         public bool SectorA {get=>_owner.UnboundShape=="sector";set=>SetShape("sector",value);}
+        public bool UroBoxA {get=>_owner.UnboundShape=="uro-box";set=>SetShape("uro-box",value);}
+        public bool LineBoxA {get=>_owner.UnboundShape=="line-box";set=>SetShape("line-box",value);}
+        public bool SeqBoxA {get=>_owner.UnboundShape=="seq-box";set=>SetShape("seq-box",value);}
         public bool PolygonCaliperA {get=>_owner.UnboundShape=="polygon-caliper";set=>SetShape("polygon-caliper",value);}
         public bool SectorCaliperA {get=>_owner.UnboundShape=="sector-caliper";set=>SetShape("sector-caliper",value);}
         public bool CircleCaliperA {get=>_owner.UnboundShape=="circle-caliper";set=>SetShape("circle-caliper",value);}
@@ -477,7 +483,7 @@ public sealed class NativeRoiEditor : Decorator,IDisposable
         public event System.ComponentModel.PropertyChangedEventHandler? PropertyChanged;
         internal void RefreshTools()
         {
-            foreach(var name in new[]{nameof(FullScreenA),nameof(BoxA),nameof(SectorRingA),nameof(PolygonA),nameof(SectorA),nameof(PolygonCaliperA),nameof(SectorCaliperA),nameof(CircleCaliperA),nameof(LineCaliperA),nameof(PointA),nameof(LineA),nameof(CircleMesA)})
+            foreach(var name in new[]{nameof(FullScreenA),nameof(BoxA),nameof(SectorRingA),nameof(PolygonA),nameof(SectorA),nameof(UroBoxA),nameof(LineBoxA),nameof(SeqBoxA),nameof(PolygonCaliperA),nameof(SectorCaliperA),nameof(CircleCaliperA),nameof(LineCaliperA),nameof(PointA),nameof(LineA),nameof(CircleMesA)})
                 PropertyChanged?.Invoke(this,new(name));
         }
         public Context(NativeRoiEditor owner,NativeRoiSession session,long generation,NativeRoiProjection? item)
@@ -501,6 +507,9 @@ public sealed class NativeRoiEditor : Decorator,IDisposable
         public bool SectorA {get=>_session.SectorA;set=>_session.SectorA=value;}
         public bool SectorRingEnable_ModuleEnableA=>_session.SectorRingEnable_ModuleEnableA;
         public bool SectorRingA {get=>_session.SectorRingA;set=>_session.SectorRingA=value;}
+        public bool UroBoxA {get=>_session.UroBoxA;set=>_session.UroBoxA=value;}
+        public bool LineBoxA {get=>_session.LineBoxA;set=>_session.LineBoxA=value;}
+        public bool SeqBoxA {get=>_session.SeqBoxA;set=>_session.SeqBoxA=value;}
         public bool PolygonCaliperEnable_ModuleEnableA=>_session.PolygonCaliperEnable_ModuleEnableA;
         public bool PolygonCaliperA {get=>_session.PolygonCaliperA;set=>_session.PolygonCaliperA=value;}
         public bool SectorCaliperEnable_ModuleEnableA=>_session.SectorCaliperEnable_ModuleEnableA;

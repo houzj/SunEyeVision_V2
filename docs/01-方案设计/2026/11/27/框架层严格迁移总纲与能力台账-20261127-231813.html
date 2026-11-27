@@ -483,6 +483,15 @@ blockquote{border-left:4px solid #e2b13c;background:#fffaf0;margin:12px 0;paddin
 <p><strong>结论</strong>：DoubleBox/QuadraBox 的按钮只是把参数置成“Default/空”，并不产生可绘制几何；真正的默认框由参数/算法侧在执行前生成，不属于 ROI 编辑器的拖拽形状。因此它们不应进入 #38 的“20 个形状全部可绘制”清单；本方的形状行也不应给它们接绘制入口。</p>
 <p>OverSector/MatrixCircle/Coordinate 仍按各自 payload 与 <code>GetRoiModelType</code> 的映射评估；不为无绘制模型的按钮造几何。</p>
 
+<h3>6.31 Wave C：UroBox/LineBox/SeqBox 按矩形接口接通（#38，2026-11-28）</h3>
+<p>原厂接口证据：<code>IUroRectROI</code>（Center/Width/Height）、<code>ILineRectROI : IRectROI</code>、<code>ISeqRectROI : IRectROI</code>，三者均为矩形语义；<code>RoiSelectControl.xaml:35-44</code> 中 SeqBox 与 LineBox 共用 <code>LineBoxRoiBtnStyle</code>。</p>
+<ul>
+<li>几何新增 <code>uro-box</code>/<code>line-box</code>/<code>seq-box</code>（center/width/height/angle）；投影合并为 <code>NativeRectVariantRoiProjection</code>（实现三个接口），Uro 无独立角度字段，按 0 保存。</li>
+<li>会话/编辑器映射对应 RoiType；绘制复用 <code>RectROISubstitute</code>；形状行纳入三项，SeqBox 使用 LineBox 样式。</li>
+</ul>
+<p><strong>验证</strong>：全量 Release 0 错误；ROI 投影/形状行 <strong>12/12</strong>；未迁移守卫改用 MatrixCircle。</p>
+<p><strong>未验</strong>：真实拖拽与写回；OverSector/MatrixCircle/Coordinate 未接（后两者无当前消费者证据）。</p>
+
 <h2>七、阶段计划与门禁</h2>
 <table>
 <tr><th>阶段</th><th>内容</th><th>准出门（全部满足才进下一阶段）</th></tr>

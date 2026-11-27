@@ -37,16 +37,28 @@ blockquote{border-left:4px solid #e2b13c;background:#fffaf0;margin:12px 0;paddin
 <tr><th>职责</th><th>行数</th><th>归属判定</th></tr>
 <tr><td>算法（<code>*/Algorithms/*</code>、<code>*Session.cs</code>）</td><td>7,232</td><td class="ok">工具（合理）</td></tr>
 <tr><td>清单声明（<code>*Manifest.cs</code>）</td><td>1,504</td><td class="part">工具（应为 XML 资产，UI 部分待迁走）</td></tr>
-<tr><td>手写参数声明（<code>*Fields.cs</code>）</td><td>3,093</td><td class="miss">应删：由 XML 解析生成</td></tr>
-<tr><td>结果显示类（<code>*ResultDisplay.cs</code>）</td><td>1,367</td><td class="miss">应删：由 Display.xml 生成</td></tr>
-<tr><td>参数页编辑器（<code>*ParameterEditor.cs</code>）</td><td>1,562</td><td class="miss">应删：走统一页组装器</td></tr>
-<tr><td>ROI 组合（<code>*Roi.cs</code>）</td><td>1,572</td><td class="miss">应删：由 roiGroups/Group 声明表达</td></tr>
+<tr><td>手写参数声明（<code>*Fields.cs</code>）</td><td>3,093</td><td class="part">混合：参数行/默认值/范围/显隐应改由 XML 生成；工具专属控件引用保留</td></tr>
+<tr><td>结果显示类（<code>*ResultDisplay.cs</code>）</td><td>1,367</td><td class="part">样式应改由 Display.xml 生成；专属结果视图需逐个确认后再定</td></tr>
+<tr><td>参数页编辑器（<code>*ParameterEditor.cs</code>）</td><td>1,562</td><td class="part">整页组装应走统一组装器；专属槽改迁为专属控件</td></tr>
+<tr><td>ROI 组合（<code>*Roi.cs</code>）</td><td>1,572</td><td class="part">应有组声明表达；专属 ROI 面板逐个确认后再定</td></tr>
 <tr><td>结果/输出模型（<code>*Result.cs</code>/<code>*Output.cs</code>）</td><td>2,874</td><td class="ok">工具（算法产物）</td></tr>
 <tr><td>设置对象（<code>*Settings.cs</code>）</td><td>1,635</td><td class="ok">工具</td></tr>
 <tr><td>视图 code-behind（<code>*.xaml.cs</code>）</td><td>2,517</td><td class="part">大部分应迁为公共控件（轮廓匹配模板窗口 3,450 行是纯自研）</td></tr>
 <tr><td>其余（Tool/Output/Roi 交叉等）</td><td>约 8,900</td><td class="part">装配代码，随声明化收缩</td></tr>
 <tr><td><strong>合计</strong></td><td><strong>32,339</strong></td><td></td></tr>
 </table>
+
+<h3>2.1.1 这四类为什么不是一句"应删"（2026-11-27 修正）</h3>
+<p>用户追问后复核：上表初版把"事实"和"处置建议"混在一格。原厂工具<strong>确实自带 C# 界面代码</strong>，证据：<code>decompiled/ModuleControls/IMVSFrameMeanModuControl/</code> 下存在 <code>Apps.XmlParser.ParamTab/CommandSelecter.cs</code>、<code>CommandSelecter_Frame.cs</code>、<code>Command_EnumEntry.cs</code>、<code>FrameMeanData.cs</code> 与自带的 <code>datatemplate/paramusercontroldatatemplate.xaml</code>。因此"工具不该有 C# 界面代码"是错的，正确的是"<strong>参数行声明不该在 C# 里，专属控件可以且应该在工具里</strong>"。</p>
+<table>
+<tr><th>文件族</th><th>原厂对应物</th><th>当前证据</th><th>结论性质</th></tr>
+<tr><td><code>*Fields.cs</code> 的参数行/默认值/范围/枚举/显隐</td><td><code>AlgorithmTab.xml</code> + <code>Group.xml</code></td><td><code>ParamsConfigControlBase.xaml.cs:211-223</code>（DataContext = <code>AlgorithmTabRoot</code>）、<code>ModuleResultView.xaml.cs:1149</code>、<code>ModuleResultView.xaml:119-133</code></td><td class="ok">事实级：原厂这些声明不在 C#</td></tr>
+<tr><td><code>*Fields.cs</code>/<code>*ParameterEditor.cs</code> 里的专属控件与专属模板</td><td>工具 Control 程序集自带（上列 4 个 .cs + 模板 xaml）</td><td>帧平均控制程序集目录清单</td><td class="ok">事实级：原厂工具自带，应 1:1 迁移<strong>不是删</strong></td></tr>
+<tr><td><code>*ResultDisplay.cs</code></td><td><code>Display.xml</code> 的 <code>Object</code>/<code>Feature</code>/<code>ImageViewConfig</code></td><td>各模块 Display.xml 逐项（已用于结果列/记录/图表声明）</td><td class="part">事实级（样式在 XML）+ 推论级（我方可整体改由声明生成）</td></tr>
+<tr><td><code>*ParameterEditor.cs</code> 的整页组装</td><td>无整页编辑器；页面由 <code>ParamsConfigControlBase</code> 统一组装</td><td>同上；原厂模块目录无"整页编辑器"类</td><td class="part">推论级：需逐工具确认专属槽</td></tr>
+<tr><td><code>*Roi.cs</code></td><td><code>GroupLinkItem</code> → <code>RoiSelectGroup</code>/<code>InheritWay*</code>/<code>ExternROITypeGroup</code>/<code>AssistGroup</code></td><td><code>Group.xml</code> + 10 组引用统计</td><td class="part">推论级：ROI 组合由声明表达；专属 ROI 面板待逐工具确认</td></tr>
+</table>
+<p><strong>因此正确的处置口径</strong>：① 先逐工具核对原厂 Control 程序集里到底有哪些类（这是"专属控件"边界）；② 属于声明的部分改由 XML/公共组驱动；③ 属于专属控件的部分按 1:1 迁移；④ 只有既非声明、又无原厂对应物的才删。<strong>在等价能力就位前不做删除</strong>，否则 20 个工具会同时中断。</p>
 
 <h3>2.2 共享组引用次数（162 个参数页声明）</h3>
 <table>

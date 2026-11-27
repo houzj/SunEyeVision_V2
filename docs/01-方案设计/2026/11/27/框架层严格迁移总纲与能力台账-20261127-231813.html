@@ -526,6 +526,16 @@ blockquote{border-left:4px solid #e2b13c;background:#fffaf0;margin:12px 0;paddin
 <p>真正缺的是：<b><code>CompiledParameterPage</code> 目前没有工具消费者</b>——工具参数页仍由各工具的 Manifest/Fields 手写组装，<code>InitiallyHidden/VisibilityGates/ParentConditions</code> 没有入口传进 <code>ToolSettingsViewOptions</code>。因此 #36 的前置是 #31（工具收薄、改挂 XML 资产），不是再造触发器状态机。</p>
 <p><strong>处置</strong>：#36 由 #31 阻塞；#31 开始后，以第一个工具（Blob）为样板把编译产物接进 <code>DeclaredSettingsView</code>，同时带上这三个集合，再验证显隐。</p>
 
+<h3>6.38 #31 S6 第一片范围：Blob 参数页改挂编译产物（2026-11-28）</h3>
+<p>目标：让 Blob 参数页不再手工拼 Manifest/Fields，而是消费 <code>ParameterDeclarationParser</code> + <code>ParameterGroupLibrary.Expand</code> + <code>ParameterDeclarationCompiler</code> 的产物；这是 #36 显隐接线的实际入口。</p>
+<ol>
+<li>在 Plugin.Wpf 增加一个适配层：把 <code>CompiledParameterPage</code> 的 <code>Schema.Inputs</code>/<code>Presentation.Fields</code>/<code>InitiallyHidden</code>/<code>VisibilityGates</code>/默认值转成 <code>DeclaredFieldsView</code> 可用的字段三元素。</li>
+<li>Blob 的 <code>BlobParameters</code> 先保留现有公开静态成员与测试入口，内部改为调用该适配层；其它工具不动。</li>
+<li><code>ToolSettingsViewOptions</code> 增 <code>InitiallyHiddenFields</code>/<code>VisibilityGates</code> 并传入 <code>DeclaredFieldsView</code>，先用 Blob 验证显隐（AssistGroup/Expand 触发器）。</li>
+<li>定向回归：Blob 三页签、参数页交互、结果页；确认字段 id 与现有 draft 兼容。</li>
+</ol>
+<p><strong>边界</strong>：只改 Blob 一个工具；失败可回退该工具，不扩散到其它工具。此片完成后 #36 才能继续。</p>
+
 <h2>七、阶段计划与门禁</h2>
 <table>
 <tr><th>阶段</th><th>内容</th><th>准出门（全部满足才进下一阶段）</th></tr>

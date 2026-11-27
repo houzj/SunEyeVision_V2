@@ -193,6 +193,26 @@ public sealed record CategoryDeclarationElement(DeclarationCommon Common) : Para
     public override string ElementKind => "Category";
 }
 
+/// <summary>
+/// 底部执行命令（原厂 <c>BottomCommand : Command : NameValueItem</c> 及其子类
+/// <c>ExecuteOnceBottomCommand/ContinuousExecuteBottomCommand/StopExecuteBottomCommand</c>）。
+/// 命令自身是一个参数项（有名字/显隐/触发器），并通过 <c>CommandSetter</c> 指定执行动作。
+/// </summary>
+public sealed record CommandDeclarationElement(DeclarationCommon Common) : ParameterDeclarationElement(Common)
+{
+    public required string CommandKind { get; init; }
+    public string? DefaultValue { get; init; }
+    public string? CurValue { get; init; }
+    public bool NeedPopTip { get; init; }
+    public string? ToolTipMessage { get; init; }
+    public string? MaxWidth { get; init; }
+    /// <summary>命令动作（<c>CommandSetter/OperationName</c>）。</summary>
+    public string? Operation { get; init; }
+    /// <summary>命令动作参数（<c>CommandSetter/OperationParams</c>）。</summary>
+    public string? OperationParameters { get; init; }
+    public override string ElementKind => CommandKind;
+}
+
 /// <summary>未建模的声明元素；保留原文以便后续逐项迁移，不静默丢弃。</summary>
 public sealed record UnmodelledDeclarationElement(DeclarationCommon Common) : ParameterDeclarationElement(Common)
 {
@@ -251,10 +271,10 @@ public sealed record ParameterDeclarationCategory(
     bool SubscribeVisible,
     IReadOnlyList<ParameterDeclarationElement> Elements);
 
-/// <summary>底部执行区声明。</summary>
+/// <summary>底部执行区声明：左侧按钮与右侧命令，均由声明项承载。</summary>
 public sealed record ParameterExecutionBottom(
-    IReadOnlyList<string> LeftButtons,
-    IReadOnlyList<string> CommandGroups);
+    IReadOnlyList<ParameterDeclarationElement> LeftButtons,
+    IReadOnlyList<ParameterDeclarationElement> Commands);
 
 /// <summary>一份参数页声明的解析结果。</summary>
 public sealed record ParameterDeclarationFile(

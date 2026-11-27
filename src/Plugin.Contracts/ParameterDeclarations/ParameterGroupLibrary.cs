@@ -30,7 +30,11 @@ public static class ParameterGroupLibrary
                     .Select(category => category with { Elements = Expand(category.Elements, groups) })
                     .ToArray()))
             .ToArray();
-        return file with { Tabs = tabs };
+        // 底部命令同样可以用 GroupLinkItem 引用公共命令组，按同一规则展开。
+        var bottom = new ParameterExecutionBottom(
+            Expand(file.Bottom.LeftButtons, groups),
+            Expand(file.Bottom.Commands, groups));
+        return file with { Tabs = tabs, Bottom = bottom };
     }
 
     /// <summary>按声明顺序摊平分类边界，得到叶子元素序列（组内 Category 只作分节标题）。</summary>

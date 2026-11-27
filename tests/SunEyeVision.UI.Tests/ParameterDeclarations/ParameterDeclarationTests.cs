@@ -190,6 +190,23 @@ public sealed class ParameterDeclarationTests
     }
 
     [Fact]
+    public void Bottom_commands_expand_into_named_items_with_their_action()
+    {
+        var expanded = ParameterGroupLibrary.Expand(LoadBlob(), LoadGroups());
+        var commands = expanded.Bottom.Commands.OfType<CommandDeclarationElement>().ToArray();
+
+        Assert.Contains(commands, item => item.Name == "Execute" && item.OperationParameters == "SelfExcuteModule");
+        Assert.Contains(commands, item => item.Name == "ContinuousExecute" && item.OperationParameters == "ContinuousSelfExcuteModule");
+        Assert.Contains(commands, item => item.Name == "StopExecute" && item.OperationParameters == "StopSelfExcuteModule");
+        // 无 Name 的确认命令用动作参数构成身份，不静默丢弃。
+        Assert.Contains(commands, item =>
+            item.OperationParameters == "CloseParamsTabControl" && item.Name.StartsWith("@BottomCommand", StringComparison.Ordinal));
+        // 命令自身也是参数项：停流命令初始隐藏。
+        Assert.Contains(commands, item => item.Name == "StopExecute" && !item.CustomVisible);
+        Assert.Empty(expanded.Bottom.Commands.OfType<GroupReferenceElement>());
+    }
+
+    [Fact]
     public void Shape_selector_keeps_module_switches_display_options_and_avoid_mode()
     {
         const string declaration = """

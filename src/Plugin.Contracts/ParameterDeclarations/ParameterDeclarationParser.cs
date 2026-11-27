@@ -37,6 +37,13 @@ public static class ParameterDeclarationParser
 
     private static readonly HashSet<string> NumericKinds = new(StringComparer.Ordinal) { "Integer", "Float" };
 
+    private static readonly HashSet<string> CommandKinds = new(StringComparer.Ordinal)
+    {
+        "BottomCommand", "BottomButton", "Command", "ExecuteOnceBottomCommand",
+        "ContinuousExecuteBottomCommand", "StopExecuteBottomCommand",
+        "Button_ResetAlgoParams", "Button", "CommandWithTip"
+    };
+
     /// <summary>解析一份参数页声明文件。</summary>
     public static ParameterDeclarationFile ParseFile(string path)
     {
@@ -297,6 +304,22 @@ public static class ParameterDeclarationParser
             return new CategoryDeclarationElement(common) { Elements = ParseItems(element) };
         }
 
+        if (CommandKinds.Contains(kind))
+        {
+            var commandSetter = element.Element("CommandSetter");
+            return new CommandDeclarationElement(common)
+            {
+                CommandKind = kind,
+                DefaultValue = Text(element, "DefaultValue"),
+                CurValue = Text(element, "CurValue"),
+                NeedPopTip = IsTrue(Text(element, "NeedPopTip")),
+                ToolTipMessage = Text(element, "ToolTipMessage"),
+                MaxWidth = Text(element, "MaxWidth"),
+                Operation = Text(commandSetter, "OperationName"),
+                OperationParameters = Text(commandSetter, "OperationParams")
+            };
+        }
+
         return new UnmodelledDeclarationElement(common) { DeclaredKind = kind };
     }
 
@@ -408,12 +431,32 @@ public static class ParameterDeclarationParser
 
     private static ParameterExecutionBottom ParseBottom(XElement root)
     {
-        var left = root.Element("BottomExcuteButtonsLeft")?.Elements().Select(item => item.Name.LocalName).ToArray()
-            ?? Array.Empty<string>();
-        var groups = root.Element("BottomExcuteButtons")?.Elements("GroupLinkItem")
-            .Select(item => Text(item, "LinkName") ?? throw new InvalidDataException("底部命令组缺少 LinkName。"))
-            .ToArray() ?? Array.Empty<string>();
-        return new ParameterExecutionBottom(left, groups);
+        var left = ParseBottomItems(root.Element("BottomExcuteButtonsLeft"));
+        var commands = ParseBottomItems(root.Element("BottomExcuteButtons"));
+        return new ParameterExecutionBottom(left, commands);
+    }
+
+    private static IReadOnlyList<ParameterDeclarationElement> ParseBottomItems(XElement? owner)
+    {
+        if (owner is null) return Array.Empty<ParameterDeclarationElement>();
+
+        var result = new List<ParameterDeclarationElement>();
+        var index = 0;
+        foreach (var child in owner.Elements())
+        {
+            var parsed = ParseElement(child) ?? ParseElement(child, AnonymousName(child, index));
+            if (parsed is not null) result.Add(parsed);
+            index++;
+        }
+        return result.AsReadOnly();
+    }
+
+    /// <summary>底部命令常常没有 Name，用动作参数或序号构成确定性身份（我方约定）。</summary>
+    private static string AnonymousName(XElement element, int index)
+    {
+        var operationParams = Text(element.Element("CommandSetter"), "OperationParams");
+        var kind = element.Name.LocalName;
+        return string.IsNullOrWhiteSpace(operationParams) ? $"@{kind}#{index}" : $"@{kind}:{operationParams}";
     }
 
     private static string? Text(XElement? element, string child)

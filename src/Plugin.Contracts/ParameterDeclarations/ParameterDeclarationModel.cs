@@ -31,7 +31,8 @@ public sealed record DeclarationCommon
     public bool SupportCommTrigger { get; init; }
     public string? StayName { get; init; }
     public bool GroupRunParamEnable { get; init; } = true;
-    public bool? PanVisible { get; init; }
+    /// <summary>面板可见性；原厂 <c>ImageViewConfig.PanVisible</c> 缺省为 true。</summary>
+    public bool PanVisible { get; init; } = true;
     public string? AlgorithmIndex { get; init; }
     public DeclarationTriggers Triggers { get; init; } = DeclarationTriggers.Empty;
 }
@@ -50,7 +51,7 @@ public abstract record ParameterDeclarationElement(DeclarationCommon Common)
     public string? StayName => Common.StayName;
     public bool GroupRunParamEnable => Common.GroupRunParamEnable;
     public string? NameSpace => Common.NameSpace;
-    public bool? PanVisible => Common.PanVisible;
+    public bool PanVisible => Common.PanVisible;
     public string? AlgorithmIndex => Common.AlgorithmIndex;
     public DeclarationTriggers Triggers => Common.Triggers;
 
@@ -115,7 +116,12 @@ public sealed record SelectorDeclarationEntry(
     string? Description,
     bool IsImplemented);
 
-/// <summary>选择器族（形状选择、单选框、按钮选择等）。</summary>
+/// <summary>
+/// 选择器族（形状选择、单选框、按钮选择等）。
+/// 取值语义按原厂类区分：<c>RadioSelecter.CurValue</c> 是 <c>int</c>（ParamTab/RadioSelecter.cs），
+/// 而 <c>ButtonSelecter.CurValue</c> 是 <c>string</c>（ParamTab/ButtonSelecter.cs），
+/// 后者只能当不透明字符串，不得做数值归一。
+/// </summary>
 public sealed record SelectorDeclarationElement(DeclarationCommon Common) : ParameterDeclarationElement(Common)
 {
     public required string SelectorKind { get; init; }

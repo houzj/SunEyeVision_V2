@@ -307,7 +307,7 @@ public static class ParameterDeclarationParser
             SupportCommTrigger = IsTrue(Text(element, "SupportCommTrigger")),
             StayName = Text(element, "StayName"),
             GroupRunParamEnable = NullableBool(Text(element, "GroupRunParamEnable")) ?? true,
-            PanVisible = NullableBool(Text(element, "PanVisible")),
+            PanVisible = NullableBool(Text(element, "PanVisible")) ?? true,
             AlgorithmIndex = Text(element, "AlgorithmIndex"),
             Triggers = ParseTriggers(element)
         };

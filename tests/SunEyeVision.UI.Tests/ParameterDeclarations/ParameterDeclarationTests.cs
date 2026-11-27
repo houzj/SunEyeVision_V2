@@ -190,6 +190,39 @@ public sealed class ParameterDeclarationTests
     }
 
     [Fact]
+    public void Image_view_rows_default_to_pan_visible_and_keep_the_bridge_object()
+    {
+        const string declaration = """
+            <AlgorithmTabRoot>
+              <Tabs>
+                <Tab Name="P">
+                  <Categorys>
+                    <Category Name="C">
+                      <Items>
+                        <ImageViewConfig Name="BlobFiled">
+                          <DisplayName>Blob</DisplayName>
+                          <BrigdgeSetter>
+                            <OperationName>GetDisplayObjectOperation</OperationName>
+                            <OperationParams>Blob</OperationParams>
+                          </BrigdgeSetter>
+                        </ImageViewConfig>
+                      </Items>
+                    </Category>
+                  </Categorys>
+                </Tab>
+              </Tabs>
+            </AlgorithmTabRoot>
+            """;
+        using var stream = new System.IO.MemoryStream(System.Text.Encoding.UTF8.GetBytes(declaration));
+        var item = Assert.IsType<ImageViewDeclarationElement>(
+            ParameterDeclarationParser.Parse(stream).Tabs.Single().Categories.Single().Elements.Single());
+
+        // 原厂 ImageViewConfig.PanVisible 缺省为 true（ParamTab/ImageViewConfig.cs）。
+        Assert.True(item.PanVisible);
+        Assert.Equal("Blob", item.BoundDisplayObject);
+    }
+
+    [Fact]
     public void Display_name_keys_resolve_to_text_and_never_fall_back_to_empty()
     {
         const string resource = """

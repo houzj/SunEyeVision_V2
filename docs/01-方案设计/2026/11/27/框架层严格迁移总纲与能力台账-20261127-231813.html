@@ -250,6 +250,31 @@ blockquote{border-left:4px solid #e2b13c;background:#fffaf0;margin:12px 0;paddin
 <p><strong>两侧结构对比</strong>：原厂 = 393 行 XML（数据）+ 564 行 C#（其中 434 是专属控件）；我方 = 673 行 C#（算法 218 + 声明 156 + 组装 132 + 专属 66 + 设置输出 101），XML 为 0。</p>
 <p><strong>结论</strong>：帧平均的行数其实比原厂少，但<strong>"薄"的方向反了</strong>——原厂是"数据多、代码少"，我方是"把数据写成代码"。严格迁移后应变成：393 行 XML + 约 430 行 C#（专属 66 + 算法 218 + 设置输出 101 + 最小工厂）。<strong>用帧平均证明不了"能薄多少"</strong>，因为它的声明只有 1 个参数；真正的试金石是 <code>BlobAnalysis</code>（3,941 行，其中手写 <code>BlobParameters.cs</code> 1,323 行）与 <code>ContourMatch</code>（8,756 行，其中自研模板窗口约 3,450 行）。下一张拆分表应做 Blob。</p>
 
+<h3>9.2 Blob 分析逐段拆分（"能薄多少"的试金石）</h3>
+<p>关键事实：<strong>原厂 <code>IMVSBlobFindModu</code> 模块目录里没有任何 Control 程序集</strong>，只有 <code>IMVSBlobFindModu.dll</code>（算法）、<code>IMVSBlobFindModuCs.dll</code>（托管壳）、6 份 XML 与图标。也就是说 <strong>BlobFind 的界面代码是 0 行，全部由 4,538 行 XML + 公共组 + 公共控件渲染</strong>。对照 <code>decompiled/ModuleControls/</code> 只有 <code>IMVSBlobFindLabelsModuControl</code>（Blob 标签工具），没有 BlobFind 的控制程序集。</p>
+<p>原厂 XML 构成：<code>AlgorithmTab.xml</code> 2,732（其中 <code>Tab_Run Params</code> 独占约 1,360 行，是阈值/特征筛选的声明主体）、<code>Cs.xml</code> 949、<code>Algorithm.xml</code> 434、<code>Modu.xml</code> 271、<code>Display.xml</code> 146、<code>ToolItemInfo.xml</code> 6。</p>
+<table>
+<tr><th>我方位置（行区间）</th><th>行数</th><th>内容</th><th>原厂对应物</th><th>判定</th><th>处置</th></tr>
+<tr><td><code>BlobFindParameters</code>(27-175)</td><td>149</td><td>算法输入快照</td><td><code>Cs.dll</code> 的 <code>BlobFindParam</code></td><td class="ok">算法</td><td>保留</td></tr>
+<tr><td><code>BlobFixtureInputs</code>(178-298)</td><td>121</td><td>位置修正 10 个叶子与投影/展开</td><td><code>AssistGroup</code>（Group.xml）</td><td class="part">接缝</td><td>并入共享 Assist 组，工具不再自建</td></tr>
+<tr><td><code>BlobInput</code>/<code>Read</code>(300-340)</td><td>41</td><td>输入装配读取</td><td>无</td><td class="part">接缝</td><td>保留</td></tr>
+<tr><td><code>BlobParameterDefinition</code>(343-486)</td><td>144</td><td>字段身份、类型映射、读写转换</td><td><code>AlgorithmTab.xml</code> 字段声明</td><td class="ok">声明</td><td>由 XML 生成</td></tr>
+<tr><td><code>BlobSettings</code>(498-641)</td><td>144</td><td>设置对象</td><td><code>Cs.dll</code> Param</td><td class="ok">工具</td><td>保留</td></tr>
+<tr><td><code>BlobThresholdCapabilities</code>(644-668)</td><td>25</td><td>阈值模式能力判定</td><td><code>Algorithm.xml</code> 的 <code>IsImplemented</code></td><td class="part">声明可表达</td><td>优先由声明驱动</td></tr>
+<tr><td><code>BlobDisplayDeclaration</code>(671-718)</td><td>48</td><td>显示组名与角色</td><td><code>Display.xml</code></td><td class="ok">声明</td><td>移入 XML</td></tr>
+<tr><td><code>BlobUiComposition</code>(731-1047)</td><td>317</td><td><strong>页面组装</strong>（页签/分组/行/槽位）</td><td>无（原厂 <code>ParamsConfigControlBase</code> 统一组装）</td><td class="miss">自研组装</td><td>下沉框架后删除</td></tr>
+<tr><td><code>BlobSupportedWindowState</code>(1052-1185)</td><td>134</td><td>阈值模式下的行显隐联动</td><td><code>AlgorithmTab.xml</code> 的 Trigger/<code>IsThresholdFieldActive</code></td><td class="miss">自研（触发器可表达）</td><td>改由触发器声明</td></tr>
+<tr><td><code>BlobRunUi</code>(1197-1229)</td><td>33</td><td>运行参数页构造</td><td><code>Tab_Run Params</code> XML</td><td class="ok">声明</td><td>移入 XML</td></tr>
+<tr><td><code>BlobParameterEditor</code>(1234-1288)</td><td>55</td><td>整页编辑器</td><td>无整页编辑器</td><td class="miss">自研</td><td>删除</td></tr>
+<tr><td><code>BlobDisplayUi</code>(1291-1322)</td><td>32</td><td>显示声明适配</td><td>无</td><td class="miss">自研</td><td>删除</td></tr>
+<tr><td><code>Parameters/BlobRoi.cs</code></td><td>294</td><td>ROI 组合（图像 ROI/本地 ROI/掩膜继承/声明/UI）</td><td><code>OutputMaskImageGroup</code>+<code>InputMaskImageGroup</code>+<code>RoiSelectGroup</code>+<code>InheritWayGroup2</code>+<code>ExternROITypeGroup</code>+<code>AssistGroup</code></td><td class="part">声明</td><td>由组声明 + 框架表达</td></tr>
+<tr><td><code>Results/BlobResult.cs</code></td><td>846</td><td>结果模型、投影、显示、Schema</td><td><code>Display.xml</code>(146) + <code>Cs</code> 结果</td><td class="ok">工具（算法产物）</td><td>保留模型；显示部分移 XML</td></tr>
+<tr><td><code>BlobTool.cs</code></td><td>260</td><td>工具装配、端口、工厂</td><td>算法入口 + <code>IToolPresentationFactory</code></td><td class="part">接缝</td><td>保留（随框架统一收缩）</td></tr>
+<tr><td><code>Algorithms/BlobAlgorithm.cs</code></td><td>1,218</td><td>Halcon 算法实现</td><td><code>IMVSBlobFindModu.dll</code></td><td class="part">语义替换</td><td>保留</td></tr>
+</table>
+<p><strong>可归零的 UI 代码</strong>（按上表"自研/声明"合计）：<code>BlobUiComposition</code> 317 + <code>BlobSupportedWindowState</code> 134 + <code>BlobRunUi</code> 33 + <code>BlobParameterEditor</code> 55 + <code>BlobDisplayUi</code> 32 + <code>BlobParameterDefinition</code> 144 + <code>BlobDisplayDeclaration</code> 48 + <code>BlobRoi</code> 294 = <strong>约 1,057 行</strong>；再加 <code>BlobFixtureInputs</code> 121 并入共享组，合计约 <strong>1,178 行</strong>。</p>
+<p><strong>结论</strong>：Blob 的原厂形态是"<strong>0 行专属 UI + 4,538 行 XML</strong>"，所以"和原厂一样薄"对它是可达的：工具侧最终只剩算法 + 设置/输出模型 + XML 资产。<strong>能薄多少的答案 = 现在 3,941 行里约 1,178 行是纯替代品</strong>；而原厂为这些内容付的代价是 1,360 行 <code>Tab_Run Params</code> 声明——数据换代码，不是凭空消失。</p>
+
 <h2>十、台账 C · 关联矩阵与使用规则</h2>
 <pre>
 组/能力  ──┬── 帧平均 ── 划片拆分 ── 颜色提取 ── 像素统计 ── 圆查找 ── … ── 轮廓匹配

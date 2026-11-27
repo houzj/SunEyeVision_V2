@@ -541,6 +541,11 @@ blockquote{border-left:4px solid #e2b13c;background:#fffaf0;margin:12px 0;paddin
 <p><strong>验证</strong>：全量 Release 0 错误；参数页相关用例 <strong>39/39</strong>（ParameterTemplateInteraction + Blob 三页签）。</p>
 <p><strong>未做</strong>：还没有工具把 <code>CompiledParameterPage.VisibilityGates</code> 真正传入；#31 的 Blob 适配层接上后此入口才生效。<code>InitiallyHidden</code> 仍待触发器运行期状态。</p>
 
+<h3>6.40 #31 第一片：编译产物绑定器（2026-11-28）</h3>
+<p>新增 <code>CompiledPageBinder</code>：把 <code>CompiledParameterPage</code> 的 Schema 输入、Presentation 字段与 <code>DeclaredDefaults</code> 折成 <code>DeclaredFieldsView</code> 需要的三元组；缺省值缺失时给 <code>UnsetSetting</code>，不猜默认。支持布尔/整数（含 0x 十六进制）/小数/文本。</p>
+<p><strong>验证</strong>：全量 Release 0 错误；新增 <code>Compiled_page_binds_to_declared_field_triples</code> 1/1（Blob 编译产物的字段数/字段 id 对齐，FindNum 为 ConstantSetting）。</p>
+<p><strong>未做</strong>：Blob 参数页尚未切换到该绑定器；<code>InitiallyHidden</code> 触发器运行期状态未接。</p>
+
 <h2>七、阶段计划与门禁</h2>
 <table>
 <tr><th>阶段</th><th>内容</th><th>准出门（全部满足才进下一阶段）</th></tr>

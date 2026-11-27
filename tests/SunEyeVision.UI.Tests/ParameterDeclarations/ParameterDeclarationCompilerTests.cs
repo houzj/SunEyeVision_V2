@@ -238,6 +238,17 @@ public sealed class ParameterDeclarationCompilerTests
     }
 
     [Fact]
+    public void Compiled_page_binds_to_declared_field_triples()
+    {
+        var compiled = CompileBlob();
+        var bound = SunEyeVision.Plugin.Wpf.Presenters.Parameters.CompiledPageBinder.Bind(compiled);
+        Assert.Equal(compiled.Schema.Inputs.Count, bound.Count);
+        Assert.All(bound, item => Assert.Equal(item.Port.Id, item.Presentation.FieldId));
+        var find = bound.Single(item => item.Port.Id == "FindNum");
+        Assert.IsType<ConstantSetting>(find.Value);
+    }
+
+    [Fact]
     public void Bottom_command_group_expands_into_declared_commands()
     {
         var compiled = CompileBlob();

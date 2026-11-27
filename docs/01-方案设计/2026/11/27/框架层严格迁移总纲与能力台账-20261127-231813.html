@@ -377,6 +377,16 @@ blockquote{border-left:4px solid #e2b13c;background:#fffaf0;margin:12px 0;paddin
 <p><strong>验证</strong>：全量 Release 0 错误；ROI 常驻投影与形状行 <strong>6/6</strong>（新增直线端点往返）；<code>VariableValue.Runtime.Tests --filter ComplexV5</code> <strong>11/11</strong>（可选字段未破坏既有 SDK line 变量）。</p>
 <p><strong>未做</strong>：真实会话里拖出直线并写回参数未验；Point 按 6.14 的契约（ROIPoint.X/Y ↔ center）可接，尚未实施；其余 caliper/box 族未动。#38 保持进行中。</p>
 
+<h3>6.16 BottomCommandGroup 声明化（/goal #41，2026-11-28）</h3>
+<table>
+<tr><th>环节</th><th>原厂证据</th><th>实现</th><th>判定</th></tr>
+<tr><td>组内容</td><td><code>Groups/Group.xml:2938-2979</code>：连续执行/停止/单次/Confirm，动作均 <code>ExcuteMethodOperation</code>，参数 <code>ContinuousSelfExcuteModule</code>/<code>StopSelfExcuteModule</code>/<code>SelfExcuteModule</code>/<code>CloseParamsTabControl</code>；Stop <code>CustomVisible=False</code></td><td><code>CompiledParameterPage.BottomCommands</code>（<code>DeclaredBottomCommand</code>）按展开后的底部命令编译，保留模板键/名称/动作/初始隐藏</td><td class="ok">数据层一致</td></tr>
+<tr><td>展开</td><td>底部 <code>BottomExcuteButtons</code> 里是 <code>GroupLinkItem</code></td><td><code>ParameterGroupLibrary.Expand(file,groups)</code> 已展开 Bottom.LeftButtons/Commands；编译器遇到未展开的组引用直接报错</td><td class="ok">一致</td></tr>
+<tr><td>渲染/执行</td><td>四类按钮模板 <code>BottomCommands.xaml:67-140</code></td><td><code>NativeToolCommandPresenter</code> 由声明项生成（模板键/文案/初始隐藏），按动作参数映射到宿主四个命令；未知动作直接抛 <code>NotSupportedException</code>；未提供声明时保持默认四项</td><td class="part">已接线；真实工具尚未传声明</td></tr>
+</table>
+<p><strong>验证</strong>：全量 Release 0 错误；声明编译 <strong>16/16</strong>（新增 BottomCommandGroup 四项/动作/Stop 初始隐藏断言）；底部命令渲染 <strong>1/1</strong>（声明两项投影到 footer）；连续执行回归 <strong>12/12</strong>。</p>
+<p><strong>未做</strong>：真实工具尚未把 <code>compiled.BottomCommands</code> 传给 <code>BindCommands</code>（工具仍走默认四项）；<code>BottomCommandGroup2</code>、<code>BottomButton</code> 变体与未知动作未接，遇到时按报错登记。</p>
+
 <h2>七、阶段计划与门禁</h2>
 <table>
 <tr><th>阶段</th><th>内容</th><th>准出门（全部满足才进下一阶段）</th></tr>

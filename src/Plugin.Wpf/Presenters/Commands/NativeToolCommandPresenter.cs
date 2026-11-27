@@ -1,6 +1,7 @@
 using System.ComponentModel;
 using System.Windows.Input;
 using System.Windows.Threading;
+using SunEyeVision.Plugin.Contracts.ParameterDeclarations;
 using SunEyeVision.Plugin.Wpf.Native.Common.Localization;
 
 namespace SunEyeVision.Plugin.Wpf.Presenters.Commands;
@@ -37,18 +38,39 @@ internal sealed class NativeToolCommandPresenter : IDisposable
     private bool _refreshing;
 
     internal NativeToolCommandPresenter(Dispatcher dispatcher, INativeToolCommands source, Func<bool> ownsSlot,
-        Action<IReadOnlyList<NativeToolCommandItem>> present, NativeToolCommandLabels labels)
+        Action<IReadOnlyList<NativeToolCommandItem>> present, NativeToolCommandLabels labels,
+        IReadOnlyList<DeclaredBottomCommand>? commands=null)
     {
         _dispatcher=dispatcher;_source=source;_ownsSlot=ownsSlot;_present=present;
         _commands=Enumerable.Range(0,4).Select(index=>new GuardedCommand(this,index)).ToArray();
-        _items=Array.AsReadOnly(new[]
+        // 原厂底部命令组按声明生成；未提供声明时保持既有四项（工具尚未声明化）。
+        var declared=commands??DefaultCommands(labels);
+        var items=new List<NativeToolCommandItem>(declared.Count);
+        var slots=new int[declared.Count];
+        for(var index=0;index<declared.Count;index++)
         {
-            new NativeToolCommandItem("ContinuousExecuteBottomCommand",labels.Continuous,_commands[0]),
-            new NativeToolCommandItem("StopExecuteBottomCommand",labels.Stop,_commands[1]),
-            new NativeToolCommandItem("ExecuteOnceBottomCommand",labels.ExecuteOnce,_commands[2]),
-            new NativeToolCommandItem("BottomCommand",labels.Confirm,_commands[3])
-        });
+            var command=declared[index];var slot=CommandSlot(command);
+            slots[index]=slot;
+            items.Add(new NativeToolCommandItem(command.TemplateKey,command.DisplayName,_commands[slot],command.InitiallyHidden));
+        }
+        _slots=slots;_items=items.AsReadOnly();
     }
+    private readonly int[] _slots;
+    private static IReadOnlyList<DeclaredBottomCommand> DefaultCommands(NativeToolCommandLabels labels)=>Array.AsReadOnly(new[]
+    {
+        new DeclaredBottomCommand("ContinuousExecuteBottomCommand","ContinuousExecute",labels.Continuous,"ExcuteMethodOperation","ContinuousSelfExcuteModule",false),
+        new DeclaredBottomCommand("StopExecuteBottomCommand","StopExecute",labels.Stop,"ExcuteMethodOperation","StopSelfExcuteModule",true),
+        new DeclaredBottomCommand("ExecuteOnceBottomCommand","Execute",labels.ExecuteOnce,"ExcuteMethodOperation","SelfExcuteModule",false),
+        new DeclaredBottomCommand("BottomCommand","Confirm",labels.Confirm,"ExcuteMethodOperation","CloseParamsTabControl",false)
+    });
+    private static int CommandSlot(DeclaredBottomCommand command)=>command.TemplateKey switch
+    {
+        "ContinuousExecuteBottomCommand"=>0,
+        "StopExecuteBottomCommand"=>1,
+        "ExecuteOnceBottomCommand"=>2,
+        "BottomCommand" when string.Equals(command.OperationParameters,"CloseParamsTabControl",StringComparison.Ordinal)=>3,
+        _=>throw new NotSupportedException($"底部命令 {command.TemplateKey}（{command.OperationParameters}）尚未接入宿主执行。")
+    };
     private bool LocalCurrent=>!_disposed&&_ownsSlot();
     private bool Current(long request)=>LocalCurrent&&request==Interlocked.Read(ref _refresh);
     internal void Initialize()
@@ -88,7 +110,7 @@ internal sealed class NativeToolCommandPresenter : IDisposable
         for(var index=0;index<_items.Count;index++)
         {
             if(!Current(request))return;
-            _items[index].Project(valid&&(index!=3||state.ConfirmVisible),state);
+            _items[index].Project(valid&&(_slots[index]!=3||state.ConfirmVisible),state);
         }
         if(!Current(request))return;
         if(!_installed){_installed=true;_present(_items);}
@@ -187,10 +209,12 @@ internal sealed class NativeToolCommandPresenter : IDisposable
     }
 }
 
-internal sealed class NativeToolCommandItem(string templateKey,string displayName,ICommand command) : INotifyPropertyChanged
+internal sealed class NativeToolCommandItem(string templateKey,string displayName,ICommand command,bool initiallyHidden=false) : INotifyPropertyChanged
 {
     private NativeToolCommandState _state;
     public string TemplateKey {get;}=templateKey;
+    /// <summary>声明期 CustomVisible=false（如 StopExecute），由模板状态触发器决定实际出现时机。</summary>
+    public bool InitiallyHidden {get;}=initiallyHidden;
     public string DisplayNameA {get;}=displayName;
     public string AutomationNameA=>AppLocalizationService.GetLang(DisplayNameA,DisplayNameA);
     public ICommand ClickCommand {get;}=command;

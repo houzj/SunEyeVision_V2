@@ -28,7 +28,18 @@ public sealed record CompiledParameterPage(
     /// （<c>NameValueItem.DisplayType =&gt; GetType().Name</c>，NameValueItem.cs:315-321），
     /// 因此槽位由声明类型决定、不按选项个数推导（<c>RadioSelecter3</c> 只有 2 个选项时仍是 5 槽模板）。
     /// </summary>
-    IReadOnlyDictionary<string, DeclaredIntegerRadios> IntegerRadios);
+    IReadOnlyDictionary<string, DeclaredIntegerRadios> IntegerRadios,
+    /// <summary>原厂底部命令组（Group.xml:2938-2979）：模板键即元素名，动作来自 CommandSetter。</summary>
+    IReadOnlyList<DeclaredBottomCommand> BottomCommands);
+
+/// <summary>底部命令项：原厂 CommandDeclarationElement 的呈现投影。</summary>
+public sealed record DeclaredBottomCommand(
+    string TemplateKey,
+    string Name,
+    string DisplayName,
+    string? Operation,
+    string? OperationParameters,
+    bool InitiallyHidden);
 
 /// <summary>整数单选行的一个选项：原厂 <c>EnumEntry.Value</c> 为 <c>int</c>，标签是显示名。</summary>
 public sealed record DeclaredIntegerChoice(int Value, string Label);
@@ -171,7 +182,28 @@ public static class ParameterDeclarationCompiler
             declaredDefaults ?? new Dictionary<string, string?>(StringComparer.Ordinal),
             initiallyHidden,
             gates,
-            radios);
+            radios,
+            CompileBottom(file.Bottom, texts));
+    }
+
+    private static IReadOnlyList<DeclaredBottomCommand> CompileBottom(ParameterExecutionBottom bottom, ParameterLocalization texts)
+    {
+        if (bottom.Commands.OfType<GroupReferenceElement>().Any())
+            throw new InvalidOperationException("底部命令组尚未展开，不能编译。");
+        var commands = new List<DeclaredBottomCommand>(bottom.Commands.Count);
+        foreach (var element in bottom.Commands)
+        {
+            if (element is not CommandDeclarationElement command)
+                throw new NotSupportedException($"底部命令 {element.Name}（{element.ElementKind}）尚未建模，不能编译成命令项。");
+            commands.Add(new DeclaredBottomCommand(
+                command.CommandKind,
+                command.Name,
+                texts.Resolve(command.DisplayName, command.Name),
+                command.Operation,
+                command.OperationParameters,
+                !command.Common.CustomVisible));
+        }
+        return commands.AsReadOnly();
     }
 
     /// <summary>声明里以"取前置参数项 + IMAGE"注入候选的选择器，就是图像源行。</summary>

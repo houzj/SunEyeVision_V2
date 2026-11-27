@@ -34,7 +34,8 @@ public partial class NativeToolEditorFrame:UserControl,IDisposable
         BottomCommands.ItemTemplateSelector=new CommandTemplates(this);
         Unloaded+=(_,_)=>RetireCommands();
     }
-    public IDisposable BindCommands(INativeToolCommands source,NativeToolCommandLabels? labels=null)
+    public IDisposable BindCommands(INativeToolCommands source,NativeToolCommandLabels? labels=null,
+        IReadOnlyList<SunEyeVision.Plugin.Contracts.ParameterDeclarations.DeclaredBottomCommand>? commands=null)
     {
         VerifyAccess();ObjectDisposedException.ThrowIf(_disposed,this);ArgumentNullException.ThrowIfNull(source);
         var request=++_request;var previous=_commands;_commands=null;
@@ -48,7 +49,7 @@ public partial class NativeToolEditorFrame:UserControl,IDisposable
         if(_disposed||request!=_request)throw new InvalidOperationException("Editor command binding was superseded.");
         NativeToolCommandPresenter? candidate=null;
         bool Owns()=>!_disposed&&request==_request&&ReferenceEquals(_commands,candidate);
-        candidate=new(Dispatcher,source,Owns,items=>{if(Owns())BottomCommands.ItemsSource=items;},labels??new());
+        candidate=new(Dispatcher,source,Owns,items=>{if(Owns())BottomCommands.ItemsSource=items;},labels??new(),commands);
         _commands=candidate;
         try{candidate.Initialize();return new CommandLease(this,candidate,request);}
         catch(Exception failure)

@@ -238,6 +238,23 @@ public sealed class ParameterDeclarationCompilerTests
     }
 
     [Fact]
+    public void Bottom_command_group_expands_into_declared_commands()
+    {
+        var compiled = CompileBlob();
+
+        // 原厂 Group.xml:2938-2979 的 BottomCommandGroup：连续执行 / 停止 / 单次 / Confirm。
+        Assert.Equal(
+            new[] { "ContinuousExecuteBottomCommand", "StopExecuteBottomCommand", "ExecuteOnceBottomCommand", "BottomCommand" },
+            compiled.BottomCommands.Select(command => command.TemplateKey));
+        Assert.Equal("ContinuousSelfExcuteModule", compiled.BottomCommands[0].OperationParameters);
+        Assert.Equal("StopSelfExcuteModule", compiled.BottomCommands[1].OperationParameters);
+        Assert.Equal("SelfExcuteModule", compiled.BottomCommands[2].OperationParameters);
+        Assert.Equal("CloseParamsTabControl", compiled.BottomCommands[3].OperationParameters);
+        Assert.True(compiled.BottomCommands[1].InitiallyHidden);
+        Assert.All(compiled.BottomCommands, command => Assert.Equal("ExcuteMethodOperation", command.Operation));
+    }
+
+    [Fact]
     public void Custom_visible_gate_keeps_the_controller_visible_requirement()
     {
         // 原厂 MultiTrigger：CurValue=True 且 CustomVisible=True → 显示从属字段（MultiTrigger.cs:137-140）。

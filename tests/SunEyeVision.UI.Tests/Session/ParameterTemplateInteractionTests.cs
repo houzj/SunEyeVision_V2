@@ -106,6 +106,56 @@ public sealed class ParameterTemplateInteractionTests
         });
     }
 
+    [Fact]
+    public void Declared_bottom_commands_project_into_the_footer()
+    {
+        if (System.Windows.Application.Current is null) SunEyeVision.TestShared.WpfTestDispatcher.RequireHiddenDesktop();
+        UiRuntime.Run(() =>
+        {
+            using var frame = new SunEyeVision.Plugin.Wpf.Native.Composition.Parameters.NativeToolEditorFrame
+                { EditorContent = new TextBlock { Text = "正式编辑器" } };
+            var source = new DeclaredCommandSource();
+            var declared = new[]
+            {
+                new SunEyeVision.Plugin.Contracts.ParameterDeclarations.DeclaredBottomCommand(
+                    "ExecuteOnceBottomCommand", "Execute", "单次执行", "ExcuteMethodOperation", "SelfExcuteModule", false),
+                new SunEyeVision.Plugin.Contracts.ParameterDeclarations.DeclaredBottomCommand(
+                    "BottomCommand", "Confirm", "确认", "ExcuteMethodOperation", "CloseParamsTabControl", false)
+            };
+            using var lease = frame.BindCommands(source, null, declared);
+            var window = new Window { Content = frame, Width = 480, Height = 500, ShowInTaskbar = false };
+            window.Resources.MergedDictionaries.Add(EditorResources.Shared);
+            try
+            {
+                window.Show(); window.UpdateLayout(); UiRuntime.Pump();
+                var footer = Assert.IsType<ItemsControl>(frame.FindName("BottomCommands"));
+                Assert.Equal(2, footer.Items.Count);
+                var buttons = UiRuntime.Visuals<Button>(footer).Where(button => button.IsVisible).ToArray();
+                Assert.Equal(new[] { "单次执行", "确认" }, buttons.Select(button => button.Content as string));
+            }
+            finally { window.Close(); UiRuntime.Pump(); }
+        });
+    }
+
+    private sealed class DeclaredCommandSource : SunEyeVision.Plugin.Wpf.Presenters.Commands.INativeToolCommands
+    {
+        private readonly TestCommand _command = new();
+        public SunEyeVision.Plugin.Wpf.Presenters.Commands.NativeToolCommandState State => new(false, false, true, true);
+        public bool IsCurrent => true;
+        public System.Windows.Input.ICommand StartContinuous => _command;
+        public System.Windows.Input.ICommand Stop => _command;
+        public System.Windows.Input.ICommand ExecuteOnce => _command;
+        public System.Windows.Input.ICommand Confirm => _command;
+        public event EventHandler? Changed { add { } remove { } }
+    }
+
+    private sealed class TestCommand : System.Windows.Input.ICommand
+    {
+        public bool CanExecute(object? parameter) => true;
+        public void Execute(object? parameter) { }
+        public event EventHandler? CanExecuteChanged { add { } remove { } }
+    }
+
     private sealed class FieldRowModelTestCommand : System.Windows.Input.ICommand
     {
         public bool CanExecute(object? parameter)=>true;

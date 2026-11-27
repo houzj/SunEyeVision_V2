@@ -1,0 +1,285 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>框架层严格迁移总纲与能力台账 · 20261127</title><style>
+body{font-family:Segoe UI,Microsoft YaHei,sans-serif;line-height:1.7;margin:32px;color:#18212b;max-width:1240px}
+h1{border-bottom:2px solid #2f6feb;padding-bottom:12px}
+h2{margin-top:30px;color:#174a7e;border-left:4px solid #2f6feb;padding-left:10px}
+h3{margin-top:22px;color:#1f3b57}
+table{border-collapse:collapse;width:100%;margin:12px 0;font-size:14px}
+th,td{border:1px solid #cbd5e1;padding:7px 9px;vertical-align:top}
+th{background:#eef3f8;text-align:left}
+code{background:#f3f5f8;padding:1px 4px;border-radius:3px;font-size:13px}
+.meta{color:#52606d}
+.ok{color:#176b3a;font-weight:700}
+.part{color:#8a5a00;font-weight:700}
+.miss{color:#a40000;font-weight:700}
+.todo{color:#a40000;font-weight:700}
+pre{background:#f7f9fb;border:1px solid #dbe3ec;padding:12px;overflow:auto;font-size:13px;line-height:1.5}
+blockquote{border-left:4px solid #e2b13c;background:#fffaf0;margin:12px 0;padding:8px 14px}
+</style></head><body>
+
+<h1>框架层严格迁移总纲与能力台账</h1>
+<p class="meta">状态：S0 决策稿（三条边界待用户裁定，其余按默认假设推进）　|　代码基线：<code>c452e2867</code>　|　日期：2026-11-27 23:18</p>
+
+<blockquote>
+本文是<strong>阶段性执行清单</strong>，不是新的架构结论。架构结论仍以
+<a href="../../09-现行文档/框架架构总览.html">框架架构总览</a> 的「VM 静态组装链」为准；
+该页早已记录 <code>IToolPresentationFactory → ModuleParam/AlgorithmTabRoot → ParamsConfigControlBase → ParamsTabUserControl → ParamListView/ParamUserControl → UserTempConverter + paramusercontroldatatemplate.xaml</code> 与「202 类参数到 DataTemplate 的声明分发」。
+本文解决的是：<strong>为什么实现没按这条链走，以及怎么逐批改回来。</strong>
+</blockquote>
+
+<h2>一、一句话结论</h2>
+<p>工具侧 <strong>32,339 行</strong>代码里，算法只有约 <strong>7,200 行</strong>；约 <strong>7,600～11,000 行</strong>是把原厂 <code>AlgorithmTab.xml / Display.xml / Group.xml</code> 这类数据资产，手工翻译成 C# 声明与页面组装的产物。这不是"共享层没做完"，而是<strong>做法偏离了原厂的数据驱动组装</strong>。严格迁移的目标形态只有一句：</p>
+<blockquote><strong>工具 = 原厂 XML 资产 + Settings + 算法；框架 = XML 解析 + 控件模板映射 + 页面组装 + 结果渲染 + ROI 命令宿主 + 执行/资源。</strong></blockquote>
+
+<h2>二、现状数据（实测，2026-11-27）</h2>
+
+<h3>2.1 工具侧代码构成</h3>
+<table>
+<tr><th>职责</th><th>行数</th><th>归属判定</th></tr>
+<tr><td>算法（<code>*/Algorithms/*</code>、<code>*Session.cs</code>）</td><td>7,232</td><td class="ok">工具（合理）</td></tr>
+<tr><td>清单声明（<code>*Manifest.cs</code>）</td><td>1,504</td><td class="part">工具（应为 XML 资产，UI 部分待迁走）</td></tr>
+<tr><td>手写参数声明（<code>*Fields.cs</code>）</td><td>3,093</td><td class="miss">应删：由 XML 解析生成</td></tr>
+<tr><td>结果显示类（<code>*ResultDisplay.cs</code>）</td><td>1,367</td><td class="miss">应删：由 Display.xml 生成</td></tr>
+<tr><td>参数页编辑器（<code>*ParameterEditor.cs</code>）</td><td>1,562</td><td class="miss">应删：走统一页组装器</td></tr>
+<tr><td>ROI 组合（<code>*Roi.cs</code>）</td><td>1,572</td><td class="miss">应删：由 roiGroups/Group 声明表达</td></tr>
+<tr><td>结果/输出模型（<code>*Result.cs</code>/<code>*Output.cs</code>）</td><td>2,874</td><td class="ok">工具（算法产物）</td></tr>
+<tr><td>设置对象（<code>*Settings.cs</code>）</td><td>1,635</td><td class="ok">工具</td></tr>
+<tr><td>视图 code-behind（<code>*.xaml.cs</code>）</td><td>2,517</td><td class="part">大部分应迁为公共控件（轮廓匹配模板窗口 3,450 行是纯自研）</td></tr>
+<tr><td>其余（Tool/Output/Roi 交叉等）</td><td>约 8,900</td><td class="part">装配代码，随声明化收缩</td></tr>
+<tr><td><strong>合计</strong></td><td><strong>32,339</strong></td><td></td></tr>
+</table>
+
+<h3>2.2 共享组引用次数（162 个参数页声明）</h3>
+<table>
+<tr><th>组</th><th>被引用模块数</th><th>含义</th></tr>
+<tr><td><code>BottomCommandGroup</code></td><td>123</td><td>底部命令（执行/调试/重置）</td></tr>
+<tr><td><code>ImageSourceGroup</code></td><td>92</td><td>图像源输入</td></tr>
+<tr><td><code>TextDisplayGroup</code></td><td>82</td><td>文本显示样式</td></tr>
+<tr><td><code>AssistGroup</code></td><td>66</td><td>位置修正（Assist0）</td></tr>
+<tr><td><code>RoiSelectGroup</code></td><td>58</td><td>绘制 / 继承</td></tr>
+<tr><td><code>InheritWayGroup</code></td><td>35</td><td>继承方式（两档）</td></tr>
+<tr><td><code>ExternROITypeGroup</code></td><td>33</td><td>外部 ROI 类型 / 盲区</td></tr>
+<tr><td><code>OutputMaskImageGroup</code></td><td>27</td><td>输出掩膜图像</td></tr>
+<tr><td><code>InputMaskImageGroup</code></td><td>25</td><td>输入掩膜 / 区域类型</td></tr>
+<tr><td><code>InheritWayGroup2</code></td><td>20</td><td>继承方式（四档）</td></tr>
+</table>
+<p>这 10 个组构成参数页骨架；其余组多为单模块专用。<strong>先把 hub 做对，收益最大、返工最少</strong>。</p>
+
+<h3>2.3 显示对象类型分布（全部 Display.xml）</h3>
+<table>
+<tr><th>类型</th><th>出现次数</th><th>类型</th><th>出现次数</th></tr>
+<tr><td><code>datarecord</code></td><td>207</td><td><code>polygon</code></td><td>34</td></tr>
+<tr><td><code>image</code></td><td>205</td><td><code>annularsector</code></td><td>24</td></tr>
+<tr><td><code>point</code></td><td>189</td><td><code>micropoint</code></td><td>18</td></tr>
+<tr><td><code>rect</code></td><td>125</td><td><code>circle</code></td><td>13</td></tr>
+<tr><td><code>text</code></td><td>93</td><td><code>shepematrix</code> / <code>outlinepoint</code> / <code>datachart</code></td><td>各 6</td></tr>
+<tr><td><code>datalist</code></td><td>90</td><td><code>path</code> / <code>ellipse</code> / <code>coordinate</code></td><td>各 3</td></tr>
+<tr><td><code>line</code></td><td>73</td><td><code>simplerect</code> / <code>hsilist</code></td><td>各 1</td></tr>
+</table>
+
+<h3>2.4 共享层规模</h3>
+<table>
+<tr><th>工程</th><th>行数</th><th>说明</th></tr>
+<tr><td><code>src/Plugin.Wpf</code></td><td>102,731</td><td>公共控件 + 呈现层；含大量逆向迁移控件，需按台账核对是否仍有自研类型</td></tr>
+<tr><td><code>src/Plugin.Editing.Wpf</code></td><td>17,753</td><td>编辑宿主（原名 Plugin.SDK 侧）</td></tr>
+<tr><td><code>src/Plugin.Contracts</code></td><td>7,164</td><td>声明与执行契约</td></tr>
+<tr><td><code>src/Plugin.Tooling</code></td><td>1,581</td><td>工具装载/清单</td></tr>
+</table>
+
+<h2>三、迁移判据（唯一标准）</h2>
+<table>
+<tr><th>档位</th><th>适用</th><th>判定方法</th></tr>
+<tr><td class="ok">1:1 迁移</td><td>参数页、控件、DataTemplate、结果页、交互、显隐/触发器、语言键、组结构</td><td>原厂本身就是 WPF/XAML，<strong>"技术栈不同"不成立</strong>；找得到原文件就逐模板搬</td></tr>
+<tr><td class="part">语义等价替换</td><td>仅算法层：原厂原生视觉算子 → Halcon</td><td>输入/输出/参数语义、默认值、判定规则保持一致；数值差异需给出原因</td></tr>
+<tr><td class="part">最小宿主接缝</td><td>节点身份、执行接口、持久化、资源释放</td><td>必须有"原厂无对应物"说明；不得借接缝扩展功能</td></tr>
+<tr><td class="miss">必须删除</td><td>原厂无对应物的自研类/属性/行为</td><td>代码有、原件找不到 → 删；确需保留则降级为接缝并登记理由</td></tr>
+</table>
+
+<h2>四、目标形态</h2>
+<pre>
+工具目录
+├─ AlgorithmTab.xml        页签/分组/行/默认值/触发器（原厂资产）
+├─ Algorithm.xml           端口与算法参数（原厂资产）
+├─ Display.xml             显示对象/结果列/记录/图表（原厂资产）
+├─ Settings.cs             算法输入参数对象
+└─ Session.cs / Algorithms  Halcon 算法实现
+
+框架（Plugin.Contracts + Plugin.Wpf + 宿主）
+├─ XML 解析（AlgorithmTabRoot 同构模型 + Group 链接展开 + 语言键解析）
+├─ 控件模板映射（每类控件一个 DataTemplate，来自 paramusercontroldatatemplate.xaml）
+├─ 页面组装（页签按需构建、缓存、页签索引记忆）
+├─ 结果渲染（ModuleSource → ModuleDisplayDecorator → RenderDataCenter → ExecuteCount）
+├─ ROI 命令宿主（SelectedROI.* 绑定到 ImageViewBox）
+└─ 执行/资源（快照、租约、释放）
+</pre>
+
+<h2>五、关键证据（本次核对）</h2>
+<table>
+<tr><th>结论</th><th>证据（文件:行号）</th></tr>
+<tr><td>参数页的 DataContext 就是 XML 解析出的 <code>AlgorithmTabRoot</code></td><td><code>decompiled/WpfControls/VMControls.WPF/ParamsConfigControlBase.xaml.cs:211-223</code></td></tr>
+<tr><td>结果视图从模块参数直接构造同一模型</td><td><code>ModuleResultView.xaml.cs:1149</code></td></tr>
+<tr><td>ROI 绘制/删除/复制命令全部绑 <code>AlgorithmItems.SelectedROI.*</code></td><td><code>ModuleResultView.xaml:119-133</code></td></tr>
+<tr><td>选中节点只抛 <code>SelectionChanged</code>，由结果视图接管</td><td><code>MainViewControl.xaml.cs:34</code>、<code>:336-343</code></td></tr>
+<tr><td>切换节点 = 旧装饰器 Dispose → ClearDataStore → 新装饰器 Init → 重设 DataContext</td><td><code>ModuleResultView.xaml.cs:441-467</code></td></tr>
+<tr><td>运行完成按 <code>AsyncWorkStatusCallBack</code> + <code>ExecuteCount</code> 驱动渲染</td><td><code>ModuleResultView.xaml.cs:622-674</code></td></tr>
+<tr><td>渲染经 <code>RenderDataCenter</code> 双缓冲交换，忙时置 <code>needRenderSignal</code></td><td><code>RenderDataCenter.cs:55-70,221-252</code>、<code>ModuleResultView.xaml.cs:920-922</code></td></tr>
+<tr><td>每模块装饰器持有 <code>curTabIndex</code>、<code>RenderDataCenter</code>、图像/形状列表</td><td><code>ModuleDisplayDecorator.cs:40,46,48</code></td></tr>
+<tr><td>「当前结果」页签仅在声明了 <code>datalist</code> 时可见</td><td><code>ModuleResultView.xaml.cs:1073-1090</code></td></tr>
+<tr><td>位置修正关闭时清空 13 个目标（含 CorrectInfo）</td><td><code>Groups/Group.xml:245-357</code></td></tr>
+</table>
+
+<h2>六、S0 决策（前置，未定则后续全返工）</h2>
+<table>
+<tr><th>#</th><th>决策</th><th>选项</th><th>当前状态</th><th>默认假设（待用户裁定）</th></tr>
+<tr><td>1</td><td>方案文件格式</td><td>跟原厂参数快照 / 保留现有 JSON + <code>schemaVersion</code></td><td class="todo">未定</td><td>保留现有格式；<strong>需先取原厂方案存储格式证据</strong>再判是否可迁</td></tr>
+<tr><td>2</td><td><code>Group.xml</code> 与 <code>Lang</code> 迁移范围</td><td>整份迁 / 按 20 个工具裁剪</td><td class="todo">未定</td><td>按消费者裁剪，保留原始键名与文件结构，缺失键从语言包按需摘录</td></tr>
+<tr><td>3</td><td><code>AlgorithmIndex</code> 到 Halcon 的映射位置</td><td>工具内映射表 / 共享 Adapter</td><td class="todo">未定</td><td>共享 Adapter（统一 <code>AlgorithmIndex → Halcon 参数</code>），工具只声明</td></tr>
+</table>
+<p><strong>为什么必须先定 1</strong>：若方案格式跟原厂走，持久化层要整体迁移，工具声明化会顺带完成；若保留 JSON，则 XML 资产只用于界面，持久化仍需一份"XML → JSON"映射，这会成为新的自研层。</p>
+
+<h2>七、阶段计划与门禁</h2>
+<table>
+<tr><th>阶段</th><th>内容</th><th>准出门（全部满足才进下一阶段）</th></tr>
+<tr><td><strong>S0 决策冻结</strong></td><td>三条边界书面结论</td><td>每条有证据与结论；无"待定"项</td></tr>
+<tr><td><strong>S1 资产骨架</strong></td><td>XML 解析同构模型 + 一个组的 DataTemplate 映射 + 帧平均参数页端到端</td><td>页签/分组/行/文案/默认值/范围与原件逐条一致；工具侧无新增 C# 声明</td></tr>
+<tr><td><strong>S2 共享组迁移</strong></td><td>10 个 hub 组，按引用次数降序</td><td>每组有≥1 个真实工具消费；触发器（显示/隐藏/清空/启用）逐条可验</td></tr>
+<tr><td><strong>S3 控件族迁移</strong></td><td><code>Expand</code>、成对区间、<code>RadioSelecter*</code>、<code>ButtonSelecter*</code>、<code>ImageViewConfig</code>、<code>Command*</code></td><td>每个控件有消费者 + 一条交互断言（不只验结构）</td></tr>
+<tr><td><strong>S4 显示对象</strong></td><td>19 类中当前工具所需（<code>micropoint</code>/<code>outlinepoint</code>/<code>ellipse</code>/<code>path</code>/<code>coordinate</code>/<code>shepematrix</code>…）</td><td>结果区能画出并与原件对照；未实现的明确报错而非静默</td></tr>
+<tr><td><strong>S5 结果区联动</strong></td><td><code>ModuleSource → Decorator → RenderDataCenter → ExecuteCount</code> 重建</td><td>6 个实机场景通过：选中未执行节点、运行中切换、跑完不选中、开调试窗口、关调试窗口、连续运行切换</td></tr>
+<tr><td><strong>S6 工具收薄</strong></td><td>逐工具删除 <code>*Fields.cs</code>/<code>*ResultDisplay.cs</code>/<code>*ParameterEditor.cs</code>/<code>*Roi.cs</code>，改挂 XML</td><td>工具目录只剩 XML + Settings + 算法；页面与原件一致；定向用例过</td></tr>
+<tr><td><strong>S7 算法对齐</strong></td><td>Halcon 语义对齐原厂自研算法</td><td>同图同参同结果；差异有书面原因</td></tr>
+</table>
+
+<h2>八、台账 A · 框架能力台账</h2>
+<p>字段：能力 / 原厂证据 / 我方现状 / 消费者 / 处置档 / 状态。状态三分：<span class="ok">已有</span>、<span class="part">部分</span>、<span class="miss">缺</span>。</p>
+
+<h3>8.1 共享组（S2 范围）</h3>
+<table>
+<tr><th>能力</th><th>原厂证据</th><th>我方现状</th><th>消费者</th><th>处置</th></tr>
+<tr><td><code>BottomCommandGroup</code></td><td>Group.xml（待逐项取行号）</td><td class="part">部分（各工具自带命令条）</td><td>123 模块</td><td>1:1 迁移 + 统一宿主</td></tr>
+<tr><td><code>ImageSourceGroup</code></td><td>Group.xml</td><td class="ok">已有（输入区）</td><td>92</td><td>核对后固化</td></tr>
+<tr><td><code>TextDisplayGroup</code></td><td>Group.xml</td><td class="part">部分（各工具手写文本七行）</td><td>82</td><td>1:1 迁移</td></tr>
+<tr><td><code>AssistGroup</code></td><td>Group.xml:245-357（已取证）</td><td class="ok">已有（含清空语义）</td><td>66</td><td>核对后固化</td></tr>
+<tr><td><code>RoiSelectGroup</code></td><td>Group.xml（绘制/继承）</td><td class="ok">已有</td><td>58</td><td>核对后固化</td></tr>
+<tr><td><code>InheritWayGroup</code></td><td>Group.xml</td><td class="ok">已有</td><td>35</td><td>核对后固化</td></tr>
+<tr><td><code>ExternROITypeGroup</code></td><td>Group.xml</td><td class="part">部分</td><td>33</td><td>1:1 迁移</td></tr>
+<tr><td><code>OutputMaskImageGroup</code></td><td>Group.xml</td><td class="part">部分</td><td>27</td><td>1:1 迁移</td></tr>
+<tr><td><code>InputMaskImageGroup</code></td><td>Group.xml:2623-2690（已取证）</td><td class="ok">已有</td><td>25</td><td>核对后固化</td></tr>
+<tr><td><code>InheritWayGroup2</code></td><td>Group.xml:1308-1333（已取证）</td><td class="ok">已有（四档）</td><td>20</td><td>核对后固化</td></tr>
+</table>
+
+<h3>8.2 控件族（S3 范围）</h3>
+<table>
+<tr><th>能力</th><th>原厂证据</th><th>我方现状</th><th>引用量</th><th>处置</th></tr>
+<tr><td><code>Integer</code>/<code>Float</code>/<code>Boolean</code>/<code>Enumeration</code></td><td>162 个 AlgorithmTab</td><td class="ok">已有</td><td>数百</td><td>核对后固化</td></tr>
+<tr><td>成对区间（<code>IntegerBettween</code>/<code>FloatBettween</code> 及子类型）</td><td>圆查找 <code>RangRadius</code>、<code>RangRadiusLimit</code></td><td class="part">部分（工具手搓两行 + PairWith）</td><td>213+</td><td>1:1 迁移为独立控件</td></tr>
+<tr><td><code>Expand</code>（更多折叠）</td><td>圆查找 <code>:228-274</code></td><td class="miss">缺</td><td>多工具</td><td>1:1 迁移</td></tr>
+<tr><td><code>RadioSelecter</code>/<code>RadioSelecterEx2/3</code></td><td>Group.xml 继承方式</td><td class="part">部分</td><td>多</td><td>核对补齐</td></tr>
+<tr><td><code>ButtonSelecter*</code> 系列</td><td>553 处引用</td><td class="miss">多数缺</td><td>553</td><td>按消费者逐个迁</td></tr>
+<tr><td><code>ImageViewConfig</code></td><td>514 处</td><td class="part">部分（各工具手写显示行）</td><td>514</td><td>1:1 迁移 + 声明驱动</td></tr>
+<tr><td><code>Command*</code>（含 <code>Button_ResetAlgoParams</code>）</td><td>AlgorithmTab 底部</td><td class="part">部分</td><td>多</td><td>1:1 迁移</td></tr>
+<tr><td><code>EnumerationG</code>/<code>EnumerationCamera*</code> 等专用枚举</td><td>单模块</td><td class="miss">按需</td><td>单模块</td><td>归属工具，不进框架</td></tr>
+</table>
+
+<h3>8.3 显示对象（S4 范围）</h3>
+<table>
+<tr><th>类型</th><th>我方现状</th><th>处置</th></tr>
+<tr><td><code>image</code>/<code>rect</code>/<code>point</code>/<code>line</code>/<code>circle</code>/<code>polygon</code>/<code>annularsector</code>/<code>text</code>/<code>datarecord</code>/<code>datalist</code>/<code>datachart</code></td><td class="ok">已有</td><td>核对样式键</td></tr>
+<tr><td><code>micropoint</code>/<code>outlinepoint</code>/<code>ellipse</code>/<code>path</code>/<code>coordinate</code>/<code>shepematrix</code>/<code>hsilist</code>/<code>simplerect</code></td><td class="miss">缺</td><td>按消费者补齐；无消费者不建</td></tr>
+</table>
+
+<h3>8.4 机制类（S5 范围）</h3>
+<table>
+<tr><th>能力</th><th>原厂证据</th><th>我方现状</th><th>处置</th></tr>
+<tr><td>结果视图与节点绑定</td><td><code>ModuleResultView.xaml.cs:152,416-467</code></td><td class="part">自研（SelectedNode + 归属键比较）</td><td>按原厂重建</td></tr>
+<tr><td>渲染双缓冲与节流</td><td><code>RenderDataCenter.cs:55-70,221-252</code></td><td class="miss">无等价物</td><td>1:1 迁移</td></tr>
+<tr><td>执行计数驱动刷新</td><td><code>ModuleResultView.xaml.cs:622-674</code></td><td class="miss">事件/快照驱动</td><td>按原厂重建（接执行层需授权）</td></tr>
+<tr><td>「当前结果」页签可见性</td><td><code>:1073-1090</code></td><td class="part">按内容非空判断</td><td>改按 <code>datalist</code> 声明</td></tr>
+<tr><td>页签索引记忆</td><td><code>ModuleDisplayDecorator.cs:40</code></td><td class="miss">无</td><td>迁移 + 实机确认跨节点行为</td></tr>
+</table>
+
+<h2>九、台账 B · 工具台账</h2>
+<p>行数含工具全部 .cs（不含 bin/obj）。"原件模块"未标注者为<strong>待确认</strong>。</p>
+<table>
+<tr><th>工具</th><th>原件模块</th><th>代码量</th><th>声明方式</th><th>状态</th></tr>
+<tr><td>帧平均</td><td><code>IMVSFrameMeanModu</code></td><td>663</td><td>Manifest + Fields</td><td class="ok">人工复核通过（样板候选）</td></tr>
+<tr><td>划片拆分</td><td><code>IMVSDivideImageModu</code></td><td>872</td><td>Manifest + Fields</td><td class="ok">人工复核通过</td></tr>
+<tr><td>颜色提取</td><td><code>IMVSColorExtractModu</code></td><td>1,357</td><td>Manifest + Fields</td><td class="part">已实现待复核</td></tr>
+<tr><td>像素统计</td><td><code>IMVSPixelCountModuVA</code></td><td>1,564</td><td>Manifest + Fields</td><td class="part">已实现待复核</td></tr>
+<tr><td>灰度匹配</td><td><code>IMVSGrayMatchModuVA</code></td><td>2,360</td><td>Manifest + Fields</td><td class="part">结果列待复核</td></tr>
+<tr><td>标记查找</td><td><code>IMVSMarkFindModu</code></td><td>2,531</td><td>Manifest + Fields</td><td class="part">结果列待复核</td></tr>
+<tr><td>Blob 标签</td><td><code>IMVSBlobFindLabelsModu</code></td><td>2,987</td><td>Manifest + Fields</td><td class="part">结果列待复核</td></tr>
+<tr><td>亮度测量</td><td><code>IMVSIntensityMeasureModu</code></td><td>1,359</td><td>Manifest + Fields</td><td class="part">前序已对齐待复核</td></tr>
+<tr><td>圆查找</td><td><code>IMVSCircleFindModu</code></td><td>927</td><td>Fields 手写</td><td class="miss">未对齐（六项差异已取证）</td></tr>
+<tr><td>直线查找</td><td><code>IMVSLineFindModu</code></td><td>887</td><td>Fields 手写</td><td class="miss">未取证</td></tr>
+<tr><td>圆圆测量</td><td><code>IMVSC2CMeasureModu</code></td><td>815</td><td>Fields 手写</td><td class="miss">未取证</td></tr>
+<tr><td>点点测量</td><td><code>IMVSP2PMeasureModu</code></td><td>700</td><td>Fields 手写</td><td class="miss">结果列已对齐，判定未做</td></tr>
+<tr><td>轮廓匹配</td><td><code>IMVSContourMatchModu</code></td><td>8,756</td><td>Fields + 自研模板窗口</td><td class="miss">未取证（模板窗口 3,450 行为纯自研）</td></tr>
+<tr><td>Blob 分析</td><td><code>IMVSBlobFindModu</code></td><td>3,941</td><td>手写 Parameter</td><td class="miss">未按 AlgorithmTab 对照</td></tr>
+<tr><td>条件分支</td><td><code>IfModule</code></td><td>937</td><td>Fields 手写</td><td class="miss">缺结果显示页与文本项</td></tr>
+<tr><td>图像源</td><td><code>ImageSourceModule</code></td><td>898</td><td>Fields 手写</td><td class="miss">缺「触发」「订阅文件」两组</td></tr>
+<tr><td>数据分类</td><td>待确认</td><td>308</td><td>Fields 手写</td><td class="miss">未取证</td></tr>
+<tr><td>机器学习分类</td><td>待确认</td><td>477</td><td>Fields 手写</td><td class="miss">未取证</td></tr>
+</table>
+
+<h2>十、台账 C · 关联矩阵与使用规则</h2>
+<pre>
+组/能力  ──┬── 帧平均 ── 划片拆分 ── 颜色提取 ── 像素统计 ── 圆查找 ── … ── 轮廓匹配
+BottomCommandGroup │  ●        ●          ●          ●          ●             ●
+ImageSourceGroup   │  ●        ●          ●          ●          ●             ●
+AssistGroup        │  ○        ●          ●          ●          ●             ●
+RoiSelectGroup     │  ○        ●          ●          ●          ●             ●
+ExternROITypeGroup │  ○        ○          ○          ●          ●             ●
+TextDisplayGroup   │  ●        ○          ●          ●          ●             ●
+（●=消费，○=不消费；矩阵需按 AlgorithmTab 的 GroupLinkItem 逐条填实）
+</pre>
+<table>
+<tr><th>规则</th><th>内容</th></tr>
+<tr><td>准入</td><td>改某个组/控件前，先查矩阵确定受影响工具清单，只跑这些工具的定向用例</td></tr>
+<tr><td>不影响项</td><td>矩阵未点亮的工具不在本批验证范围，也不得顺手改</td></tr>
+<tr><td>hub 优先</td><td>按引用次数降序推进；同一批不并行两个 hub 组</td></tr>
+<tr><td>写者</td><td>同一工作目录同时只允许一个 AI 改码（rule-021）</td></tr>
+<tr><td>全量门槛</td><td>仅「用户要求 / 发布前 / 契约或序列化边界 / 合并集成」跑全量（rule-024 §3）</td></tr>
+</table>
+
+<h2>十一、台账 D · 总计划与风险</h2>
+<table>
+<tr><th>风险</th><th>影响</th><th>缓解</th></tr>
+<tr><td>原厂 XML 深度耦合原厂程序集类型（<code>Apps.XmlParser</code> 模型、<code>IVmModule</code>）</td><td>S1 解析层工作量被低估</td><td>先只迁"数据形状"，不迁原厂类型层次；用最小同构模型 + 映射</td></tr>
+<tr><td>方案格式决策拖后</td><td>持久化与声明化返工</td><td>S0 先取证原厂方案存储格式再定</td></tr>
+<tr><td>执行层为禁区</td><td>S5 无法闭环</td><td>先做 UI 侧，执行事件出交接单给 Codex</td></tr>
+<tr><td>共享层改动面大</td><td>回归成本高</td><td>关联矩阵 + 定向用例；每阶段只放开被点亮工具</td></tr>
+<tr><td>工具同时存在 Manifest 与 Fields 双轨</td><td>声明来源不一致</td><td>按 rule-008 一次性替换，不做兼容</td></tr>
+<tr><td>轮廓匹配等自研窗口体量大</td><td>最后收口时集中爆发</td><td>提前把模板/配置窗口列为 S3 独立能力项</td></tr>
+</table>
+
+<h2>十二、实施与验证状态</h2>
+<h3>已做</h3>
+<ul>
+<li>工具侧代码按职责统计（32,339 行拆分）；共享层规模统计。</li>
+<li>162 个参数页的控件词表、共享组引用次数、19 类显示对象分布统计。</li>
+<li>结果区联动链原厂实现取证（<code>ModuleSource/Decorator/RenderDataCenter/ExecuteCount</code>）。</li>
+<li>圆查找六项差异取证（写入 <code>docs/collaboration/CURRENT_TASK.md</code>）。</li>
+<li>位置修正清空语义按 <code>Group.xml:245-357</code> 实施并定向验证（提交 <code>074606507</code>）。</li>
+</ul>
+<h3>未做</h3>
+<ul>
+<li>S0 三条边界未裁定。</li>
+<li>XML 解析同构模型、控件模板映射、DataTemplate 分发均未开始。</li>
+<li>台账 A 的组证据行号仅部分取得；台账 C 矩阵未按模块逐条填实。</li>
+<li>工具侧 <code>*Fields.cs</code>/<code>*ResultDisplay.cs</code> 未开始删除。</li>
+</ul>
+<h3>未验</h3>
+<ul>
+<li>结果区 6 个实机场景（选中未执行节点、运行中切换、跑完不选中、开关调试窗口、连续运行切换）——需原厂实机取证。</li>
+<li>页签索引是否跨节点保留——代码上看每次切节点会新建装饰器，需实机确认。</li>
+<li>原厂方案文件存储格式——未取证。</li>
+</ul>
+
+<h2>十三、下一步</h2>
+<ol>
+<li>用户裁定 S0 三条边界（尤其方案文件格式）。</li>
+<li>补证：原厂方案存储格式；<code>BottomCommandGroup</code>/<code>TextDisplayGroup</code> 的组定义行号；结果区 6 场景实机观察。</li>
+<li>S1：帧平均 XML 资产端到端跑通（页签/行/文案/默认值/显隐/命令按钮宽度逐条对照）。</li>
+</ol>
+
+</body></html>

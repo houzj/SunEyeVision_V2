@@ -546,6 +546,11 @@ blockquote{border-left:4px solid #e2b13c;background:#fffaf0;margin:12px 0;paddin
 <p><strong>验证</strong>：全量 Release 0 错误；新增 <code>Compiled_page_binds_to_declared_field_triples</code> 1/1（Blob 编译产物的字段数/字段 id 对齐，FindNum 为 ConstantSetting）。</p>
 <p><strong>未做</strong>：Blob 参数页尚未切换到该绑定器；<code>InitiallyHidden</code> 触发器运行期状态未接。</p>
 
+<h3>6.41 Blob 原厂 XML 入包并运行时编译（#46，2026-11-28）</h3>
+<p>按用户裁定使用<strong>原厂完整 XML</strong>：<code>IMVSBlobFindModuAlgorithmTab.xml</code> 与 <code>Groups/Group.xml</code> 以 <code>EmbeddedResource</code> 随 Blob 运行时程序集发布（LogicalName 固定），<code>BlobDeclarations</code> 运行时解析→组展开→编译，缓存 <code>CompiledParameterPage</code>。</p>
+<p><strong>验证</strong>：Blob Runtime 项目 0 错误；<code>BlobDeclarationsTests.Original_assets_compile_into_a_parameter_page</code> 1/1（字段/呈现/底部命令非空且含 ExecuteOnceBottomCommand）。说明完整原厂声明能被现有编译器整体吃下。</p>
+<p><strong>未做</strong>：Blob 的 <code>SettingsSchema</code>/draft 尚未切到该编译产物；切换是 #31 下一片。</p>
+
 <h2>七、阶段计划与门禁</h2>
 <table>
 <tr><th>阶段</th><th>内容</th><th>准出门（全部满足才进下一阶段）</th></tr>

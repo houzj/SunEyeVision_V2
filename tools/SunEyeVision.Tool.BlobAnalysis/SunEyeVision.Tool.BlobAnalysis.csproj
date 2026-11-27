@@ -15,6 +15,9 @@
   <ItemGroup>
     <EmbeddedResource Include="Resources/BlobParameters.xml" LogicalName="BlobAnalysis.BlobParameters.xml" />
     <EmbeddedResource Include="Resources/BlobDisplay.xml" LogicalName="BlobAnalysis.BlobDisplay.xml" />
+    <!-- 原厂完整声明资产（用户裁定：不裁剪），运行时编译成 CompiledParameterPage。 -->
+    <EmbeddedResource Include="../../docs/evidence/original-release-units/BlobAnalysis/IMVSBlobFindModuAlgorithmTab.xml" LogicalName="BlobAnalysis.AlgorithmTab.xml" />
+    <EmbeddedResource Include="../../docs/07-工具逆向/decompiled/Groups/Group.xml" LogicalName="BlobAnalysis.Group.xml" />
     <ProjectReference Include="../../src/Plugin.Contracts/SunEyeVision.Plugin.Contracts.csproj" />
     <ProjectReference Include="../../src/Plugin.Wpf/SunEyeVision.Plugin.Wpf.csproj"><Private>false</Private></ProjectReference>
     <ProjectReference Include="../../src/SunEyeVision.HalAdapter/Runtime/SunEyeVision.HalAdapter.Runtime.csproj" />

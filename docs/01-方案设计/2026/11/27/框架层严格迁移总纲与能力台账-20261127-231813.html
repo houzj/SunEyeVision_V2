@@ -233,6 +233,23 @@ blockquote{border-left:4px solid #e2b13c;background:#fffaf0;margin:12px 0;paddin
 <tr><td>机器学习分类</td><td>待确认</td><td>477</td><td>Fields 手写</td><td class="miss">未取证</td></tr>
 </table>
 
+<h3>9.1 帧平均逐段拆分（"和原厂一样薄"的基准校准）</h3>
+<p>两侧实测：原厂模块目录 <code>ImageProcessing/IMVSFrameMeanModu/</code> 共 6 份 XML、393 行；<code>decompiled/ModuleControls/IMVSFrameMeanModuControl/</code> 共 564 行（专属控件 434 + 模板 107 + AssemblyInfo 17 + 数据类 6）。我方 <code>tools/SunEyeVision.FrameMean</code> 共 673 行。</p>
+<table>
+<tr><th>我方位置</th><th>行数</th><th>内容</th><th>原厂对应物</th><th>判定</th><th>处置</th></tr>
+<tr><td><code>Parameters/FrameMeanFields.cs</code></td><td>15</td><td>三个命令的码值与中文文案</td><td><code>AlgorithmTab.xml</code> 的 <code>CommandSelecter</code> 条目</td><td class="ok">声明</td><td>移入 XML 资产</td></tr>
+<tr><td><code>FrameMeanManifest.cs</code></td><td>90</td><td>1 个参数 + 4 个结果字段/3 列/1 条记录 + 1 个显示项 + 1 个输入行</td><td><code>AlgorithmTab.xml</code>(182) + <code>Algorithm.xml</code>(10) + <code>Display.xml</code>(41) + <code>Modu.xml</code>(70)</td><td class="ok">声明</td><td>拆成 4 份 XML 资产</td></tr>
+<tr><td><code>Results/FrameMeanResultDisplay.cs</code></td><td>51</td><td>CheckZone 五行样式 schema</td><td><code>AlgorithmTab.xml</code> 的 <code>ImageViewConfig</code> + <code>Display.xml</code> 的 ROI 对象</td><td class="ok">声明</td><td>移入 XML 资产</td></tr>
+<tr><td><code>Editor/Views/FrameMeanCommandPanel.cs</code></td><td>66</td><td>命令条 + 已统计数量回写</td><td><code>CommandSelecter.cs</code>(125) + <code>CommandSelecter_Frame.cs</code>(106) + <code>Command_EnumEntry.cs</code>(203)</td><td class="part">专属控件（<strong>已被合并</strong>为共享 <code>NativeCommandSelector</code>）</td><td>先按引用者清单核证"原厂各工具是否同一实现"；成立则保留并登记为合并决策，不成立则拆回每工具专属</td></tr>
+<tr><td><code>Editor/Views/FrameMeanParameterEditor.xaml(.cs)</code></td><td>10+79</td><td>整页与锚定、页集合</td><td>无整页编辑器（页面由 <code>ParamsConfigControlBase</code> 统一组装）；专属模板 <code>paramusercontroldatatemplate.xaml</code>(107)</td><td class="miss">自研组装</td><td>页组装下沉框架；专属槽迁为专属控件</td></tr>
+<tr><td><code>Editor/Views/FrameMeanDisplayUi.cs</code></td><td>24</td><td>显示声明适配器</td><td>无对应物</td><td class="miss">自研适配</td><td>改由 XML 声明生成后删除</td></tr>
+<tr><td><code>Editor/FrameMeanEditorFactory.cs</code></td><td>19</td><td>视图工厂</td><td><code>IToolPresentationFactory</code></td><td class="part">宿主接缝</td><td>保留（框架统一提供）</td></tr>
+<tr><td><code>Algorithms/*</code></td><td>218</td><td>帧平均算法 + 运行状态</td><td><code>IMVSFrameMeanModu.dll</code> / <code>IMVSFrameMeanModuCs.dll</code></td><td class="part">语义等价替换</td><td>保留</td></tr>
+<tr><td><code>Settings</code>/<code>Output</code>/<code>Tool</code></td><td>101</td><td>设置对象、输出、装配</td><td><code>Cs.dll</code> 的 Param/Data 类</td><td class="ok">工具</td><td>保留</td></tr>
+</table>
+<p><strong>两侧结构对比</strong>：原厂 = 393 行 XML（数据）+ 564 行 C#（其中 434 是专属控件）；我方 = 673 行 C#（算法 218 + 声明 156 + 组装 132 + 专属 66 + 设置输出 101），XML 为 0。</p>
+<p><strong>结论</strong>：帧平均的行数其实比原厂少，但<strong>"薄"的方向反了</strong>——原厂是"数据多、代码少"，我方是"把数据写成代码"。严格迁移后应变成：393 行 XML + 约 430 行 C#（专属 66 + 算法 218 + 设置输出 101 + 最小工厂）。<strong>用帧平均证明不了"能薄多少"</strong>，因为它的声明只有 1 个参数；真正的试金石是 <code>BlobAnalysis</code>（3,941 行，其中手写 <code>BlobParameters.cs</code> 1,323 行）与 <code>ContourMatch</code>（8,756 行，其中自研模板窗口约 3,450 行）。下一张拆分表应做 Blob。</p>
+
 <h2>十、台账 C · 关联矩阵与使用规则</h2>
 <pre>
 组/能力  ──┬── 帧平均 ── 划片拆分 ── 颜色提取 ── 像素统计 ── 圆查找 ── … ── 轮廓匹配

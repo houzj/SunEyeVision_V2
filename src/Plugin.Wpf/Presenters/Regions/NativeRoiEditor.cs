@@ -115,6 +115,7 @@ public sealed class NativeRoiEditor : Decorator,IDisposable
         "rectangle"=>Native.Dependencies.ParameterSchema.ParamTab.RoiType.Box,
         "annulus"=>Native.Dependencies.ParameterSchema.ParamTab.RoiType.SectorRing,
         "sector"=>Native.Dependencies.ParameterSchema.ParamTab.RoiType.Sector,
+        "sector-caliper"=>Native.Dependencies.ParameterSchema.ParamTab.RoiType.SectorCaliper,
         "circle-caliper"=>Native.Dependencies.ParameterSchema.ParamTab.RoiType.CircleCaliper,
         "line-caliper"=>Native.Dependencies.ParameterSchema.ParamTab.RoiType.LineCaliper,
         "point"=>Native.Dependencies.ParameterSchema.ParamTab.RoiType.Point,
@@ -440,6 +441,7 @@ public sealed class NativeRoiEditor : Decorator,IDisposable
         // kind 取值与 session 侧 ActiveDraw.Kind 一致。
         public bool BoxA {get=>_owner.UnboundShape=="rectangle";set=>SetShape("rectangle",value);}
         public bool SectorA {get=>_owner.UnboundShape=="sector";set=>SetShape("sector",value);}
+        public bool SectorCaliperA {get=>_owner.UnboundShape=="sector-caliper";set=>SetShape("sector-caliper",value);}
         public bool CircleCaliperA {get=>_owner.UnboundShape=="circle-caliper";set=>SetShape("circle-caliper",value);}
         public bool LineCaliperA {get=>_owner.UnboundShape=="line-caliper";set=>SetShape("line-caliper",value);}
         public bool PointA {get=>_owner.UnboundShape=="point";set=>SetShape("point",value);}
@@ -473,7 +475,7 @@ public sealed class NativeRoiEditor : Decorator,IDisposable
         public event System.ComponentModel.PropertyChangedEventHandler? PropertyChanged;
         internal void RefreshTools()
         {
-            foreach(var name in new[]{nameof(FullScreenA),nameof(BoxA),nameof(SectorRingA),nameof(PolygonA),nameof(SectorA),nameof(CircleCaliperA),nameof(LineCaliperA),nameof(PointA),nameof(LineA),nameof(CircleMesA)})
+            foreach(var name in new[]{nameof(FullScreenA),nameof(BoxA),nameof(SectorRingA),nameof(PolygonA),nameof(SectorA),nameof(SectorCaliperA),nameof(CircleCaliperA),nameof(LineCaliperA),nameof(PointA),nameof(LineA),nameof(CircleMesA)})
                 PropertyChanged?.Invoke(this,new(name));
         }
         public Context(NativeRoiEditor owner,NativeRoiSession session,long generation,NativeRoiProjection? item)
@@ -497,6 +499,8 @@ public sealed class NativeRoiEditor : Decorator,IDisposable
         public bool SectorA {get=>_session.SectorA;set=>_session.SectorA=value;}
         public bool SectorRingEnable_ModuleEnableA=>_session.SectorRingEnable_ModuleEnableA;
         public bool SectorRingA {get=>_session.SectorRingA;set=>_session.SectorRingA=value;}
+        public bool SectorCaliperEnable_ModuleEnableA=>_session.SectorCaliperEnable_ModuleEnableA;
+        public bool SectorCaliperA {get=>_session.SectorCaliperA;set=>_session.SectorCaliperA=value;}
         public bool CircleCaliperEnable_ModuleEnableA=>_session.CircleCaliperEnable_ModuleEnableA;
         public bool CircleCaliperA {get=>_session.CircleCaliperA;set=>_session.CircleCaliperA=value;}
         public bool LineCaliperEnable_ModuleEnableA=>_session.LineCaliperEnable_ModuleEnableA;

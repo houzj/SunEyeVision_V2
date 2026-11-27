@@ -46,6 +46,7 @@ internal sealed class NativeRoiDrawing : IDisposable
         Substitute=request.Kind switch
         {
             "rectangle"=>new RectROISubstitute{SubstituteRect=new Rect(start,new Size(0,0))},
+            "sector-caliper"=>new SectorCaliperROISubstitute{Start=start,End=start,Radius=0},
             "circle-caliper"=>new CircleCaliperROISubstitute{CenterPoint=start,Radius=0},
             "line-caliper"=>new LineCaliperROISubstitute{StartPoint=start,EndPoint=start},
             "point"=>new LineROISubstitute{StartPoint=start,EndPoint=start},
@@ -127,6 +128,7 @@ internal sealed class NativeRoiDrawing : IDisposable
             case LineROISubstitute line:line.EndPoint=point;break;
             case LineCaliperROISubstitute lineCaliper:lineCaliper.EndPoint=point;break;
             case CircleCaliperROISubstitute circleCaliper:circleCaliper.Radius=(point-_start).Length;break;
+            case SectorCaliperROISubstitute sectorCaliper:sectorCaliper.End=point;sectorCaliper.Radius=(point-_start).Length;break;
             case CircleROISubstitute circle:circle.Radius=(point-_start).Length;break;
             case SectorROISubstitute sector:sector.Radius=(point-_start).Length;break;
             case PolygonROISubstitute polygon:polygon.Points[polygon.Points.Count-1]=point;break;
@@ -191,7 +193,11 @@ internal sealed class NativeRoiDrawing : IDisposable
         try
         {
             Point2 Pixel(Point point)=>new(point.X/_ratio,point.Y/_ratio);
-            if(_request.Kind=="circle-caliper"&&Substitute is CircleCaliperROISubstitute circleCaliper)
+            if(_request.Kind=="sector-caliper"&&Substitute is SectorCaliperROISubstitute sectorCaliper)
+            {
+                geometry=RoiGeometryEditing.Create("sector-caliper",Pixel(sectorCaliper.Start),Pixel(sectorCaliper.End));
+            }
+            else if(_request.Kind=="circle-caliper"&&Substitute is CircleCaliperROISubstitute circleCaliper)
             {
                 var center=Pixel(_start);
                 geometry=RoiGeometryEditing.Create("circle-caliper",center,new(center.X+circleCaliper.Radius/_ratio,center.Y));

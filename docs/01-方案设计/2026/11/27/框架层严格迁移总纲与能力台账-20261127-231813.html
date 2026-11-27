@@ -456,6 +456,16 @@ blockquote{border-left:4px solid #e2b13c;background:#fffaf0;margin:12px 0;paddin
 <p>原厂 <code>SectorCaliperROI.cs:430-450</code>：完成时写 StartPoint/EndPoint/Radius，<code>CaliperNum=6</code>、<code>CaliperHeight=Radius/4</code>、<code>CaliperWidth=5</code>；<code>IsLargeArc/IsClockwise</code> 未赋值，保持默认 false。<code>ROISectorCaliper</code> payload 没有中心点，中心由两端点与半径推导（两解由 IsClockwise 决定）。</p>
 <p><strong>结论</strong>：SectorCaliper 不能照 Line/Circle 直接映射；需要在中性几何里新增“两端点+半径+大弧/顺时针”并实现中心推导，属于新的几何契约。PolygonCaliper 同样需要独立 payload 取证。两者在本轮不写半成品。</p>
 
+<h3>6.27 Wave B 第三项：SectorCaliper 扇区卡尺（#38，2026-11-28）</h3>
+<p>按 <code>SectorCaliperROI.cs:405-450</code>：拖拽时 <code>End=当前点</code>、<code>Radius=两点距离</code>；完成时写两端点/半径，数量 6、高=半径/4、宽 5，<code>IsLargeArc/IsClockwise</code> 默认 false。</p>
+<ul>
+<li>几何新增 <code>sector-caliper</code>（两端点、半径、major-arc、clockwise、卡尺字段）与校验；Shape 增可选 <code>clockwise</code>。</li>
+<li>投影 <code>NativeSectorCaliperRoiProjection</code>（ISectorCaliperROI）实现两端点/半径/大弧/顺时针/卡尺字段。</li>
+<li>会话/编辑器映射 <code>RoiType.SectorCaliper→"sector-caliper"</code>、BeginDraw 放行；绘制用 <code>SectorCaliperROISubstitute</code>；形状行纳入。</li>
+</ul>
+<p><strong>验证</strong>：全量 Release 0 错误；ROI 投影/形状行 <strong>10/10</strong>。</p>
+<p><strong>未验</strong>：真实拖拽与写回；PolygonCaliper 尚未接（缺独立 payload 证据）。</p>
+
 <h2>七、阶段计划与门禁</h2>
 <table>
 <tr><th>阶段</th><th>内容</th><th>准出门（全部满足才进下一阶段）</th></tr>

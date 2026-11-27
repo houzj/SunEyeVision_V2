@@ -30,6 +30,22 @@ public sealed class NodeRoiResidencyTests
     }
 
     [Fact]
+    public void Sector_caliper_keeps_endpoints_radius_and_defaults()
+    {
+        // 原厂 SectorCaliperROI.cs:430-450：半径=拖拽距离，数量6、高=半径/4、宽5。
+        var geometry = RoiGeometryEditing.Create("sector-caliper", new Point2(10, 10), new Point2(40, 10));
+        var item = new RoiEditItem(RoiDocumentValue.Inspection, Guid.NewGuid(), "扇区卡尺", geometry, true, true);
+        var projection = Assert.IsType<NativeSectorCaliperRoiProjection>(NativeRoiProjection.CreateResident(item, 64, 64));
+        Assert.Equal(6u, projection.CaliperNum);
+        Assert.Equal(30d / 64, projection.Radius, 6);
+        Assert.False(projection.IsLargeArc);
+        Assert.False(projection.IsClockwise);
+        var prepared = projection.Prepare();
+        Assert.Equal("sector-caliper", prepared.Get<string>("kind"));
+        Assert.Equal(30d, prepared.Get<double>("radius"), 6);
+    }
+
+    [Fact]
     public void Circle_caliper_uses_original_defaults()
     {
         // 原厂 CircleCaliperROI.cs:249-260：数量 30、高=半径/3、宽=5。

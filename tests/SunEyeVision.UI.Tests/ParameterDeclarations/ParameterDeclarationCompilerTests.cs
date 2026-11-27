@@ -221,6 +221,23 @@ public sealed class ParameterDeclarationCompilerTests
     }
 
     [Fact]
+    public void Button_selecter_rows_compile_as_opaque_string_reference_rows()
+    {
+        var compiled = CompileBlob();
+
+        // 原厂 ButtonSelecter.CurValue 是不透明字符串（ButtonSelecter.cs:32,84），取值由弹窗树运行期给出；
+        // 平台对应「常量|订阅」引用行（FieldPresentation.cs 的 FieldEditorKind.Reference）。
+        var field = compiled.Presentation.Fields.Single(item => item.FieldId == "CorrectInfo");
+        var port = compiled.Schema.Inputs.Single(item => item.Id == "CorrectInfo");
+        Assert.Equal(FieldEditorKind.Reference, field.Editor);
+        Assert.Equal(DeclaredFieldTemplateKey.Reference, field.DisplayType);
+        Assert.Equal(TypeRef.ScalarOf(ScalarKind.Text), port.Type);
+        Assert.Null(port.Choices);
+        Assert.Equal(FieldEditModes.Constant | FieldEditModes.Reference, port.EditModes);
+        Assert.DoesNotContain(compiled.Deferred, element => element.Name == "CorrectInfo");
+    }
+
+    [Fact]
     public void Custom_visible_gate_keeps_the_controller_visible_requirement()
     {
         // 原厂 MultiTrigger：CurValue=True 且 CustomVisible=True → 显示从属字段（MultiTrigger.cs:137-140）。

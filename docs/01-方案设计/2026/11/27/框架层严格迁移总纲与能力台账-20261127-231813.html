@@ -297,7 +297,22 @@ blockquote{border-left:4px solid #e2b13c;background:#fffaf0;margin:12px 0;paddin
 </table>
 <p><strong>已实现</strong>：<code>ParameterDeclarationCompiler.CompileRadio</code> 产出 Int64 端口 + 字段（模板键 <code>RadioSelecter</code>/<code>RadioSelecter3</code>），并在 <code>CompiledParameterPage.IntegerRadios</code> 给出选项与槽位；宿主按该结果构造 <code>NativeIntegerRadioOptions</code> 即可渲染。Blob 声明里的 <code>RoiSelect</code>（2 项）与 <code>InheritWay</code>（4 项，5 槽模板）已不再留痕，`Deferred` 中不再出现。</p>
 <p><strong>验证</strong>：<code>--filter "FullyQualifiedName~Parameter"</code> <strong>93/93</strong>；<code>--filter "Tool=PixelCount|Tool=BlobAnalysis"</code> <strong>13/13</strong>。新增断言：编译期槽位/取值/端口类型，渲染期真实点选（执行 <code>ValueChangedCommand</code> 后草稿值由 0 变 1）。</p>
-<p><strong>未做</strong>：<code>ButtonSelecter</code>（644 行 + 弹层/文本框/树模板，<code>CurValue</code> 是不透明字符串）与 <code>ROISelecter</code>（形状按钮 + 14 个形状开关 + 5 个显示选项）仍是留痕项，属 S3 第 4 项剩余部分；<code>RadioSelecter</code> 的 <code>Initers</code>（如 <code>GetSelectedCombinationOperation</code>）与 <code>ValueChangedCommand</code> 的取值后处理（<code>SetParamUnit/PreExecuteRun</code>）尚未接。</p>
+<p><strong>未做</strong>：<code>ROISelecter</code>（形状按钮 + 14 个形状开关 + 5 个显示选项）仍是留痕项，<code>ButtonSelecter</code> 已按 6.10 接入；<code>RadioSelecter</code> 的 <code>Initers</code>（如 <code>GetSelectedCombinationOperation</code>）与 <code>ValueChangedCommand</code> 的取值后处理（<code>SetParamUnit/PreExecuteRun</code>）尚未接。</p>
+
+
+<h3>6.10 按钮选择行（S3 第 4 项·第二段，2026-11-28）</h3>
+<table>
+<tr><th>#</th><th>项</th><th>原厂（文件:行）</th><th>原厂值/语义</th><th>我方结果</th><th>判定</th></tr>
+<tr><td>1</td><td>取值类型</td><td><code>ButtonSelecter.cs:32,84</code></td><td><code>CurValue</code> 是不透明字符串，<code>Value =&gt; CurValueA</code>，不得数值归一</td><td>端口声明为 Text，且不带闭合取值集合</td><td class="ok">一致</td></tr>
+<tr><td>2</td><td>订阅能力</td><td><code>ButtonSelecter.cs:59</code>；模板 <code>paramusercontroldatatemplate.xaml:1545</code></td><td><code>SubscribeInPopWindowEnable</code> 缺省 true；原 <code>ButtonSelecter_sub</code> 即「常量|订阅」行</td><td>编译成 <code>FieldEditorKind.Reference</code> + <code>Constant|Reference</code>，复用本方同名迁移模板（<code>ReferenceField.xaml:40</code>）</td><td class="ok">一致</td></tr>
+<tr><td>3</td><td>候选取值来源</td><td><code>ButtonSelecter.cs:28-41</code></td><td><code>DropOpenSetter/IndexOpenSetter</code> 在运行期从前置节点/变量树取候选，XML 侧没有固定枚举</td><td>端口不写 <code>Choices</code>；弹窗数据源仍由宿主选项提供</td><td class="part">声明一致；弹窗取数未接</td></tr>
+<tr><td>4</td><td>只读/关订阅</td><td><code>ButtonSelecter.cs:30,59</code></td><td><code>ReadOnly</code>、<code>SubscribeInPopWindowEnable=false</code> 会改变行的可编辑性</td><td>模型与解析已补这三个字段（<code>ReadOnly</code>/<code>SubscribeInPopWindowEnable</code>/<code>ButtonParam</code>）；非缺省值直接报错，不静默降级</td><td class="part">已登记未实现</td></tr>
+<tr><td>5</td><td>分析模块子类</td><td><code>ButtonSelecterAnaly.cs:1-5</code>；<code>DataAnalysisModuleControl/datatemplate/paramusercontroldatatemplate.xaml:58</code></td><td>空子类，但绑定专用 <code>ButtonSelecterAnaly</code> 模板，不是同一个行</td><td>仍留痕，不按普通 ButtonSelecter 编译</td><td class="ok">一致（未冒充）</td></tr>
+</table>
+<p><strong>已实现</strong>：<code>CompileButtonSelecter</code> 只处理 <code>ButtonSelecter</code>（Blob 声明里的 <code>CorrectInfo</code>、<code>Region</code>、<code>InputBlindPolygonString</code> 等 27 项），产出 Text 引用行；<code>ROISelecter</code>/<code>ButtonSelecterAnaly</code> 继续留痕。修掉一处分支顺序错误：原先「Entries.Count==0 的选择器先留痕」把没有 XML 候选的 ButtonSelecter 全部截住，现把已建模的类型放到该分支之前。</p>
+<p><strong>验证</strong>：<code>--filter "FullyQualifiedName~Parameter"</code> <strong>94/94</strong>；<code>--filter "Tool=PixelCount|Tool=BlobAnalysis"</code> <strong>13/13</strong>。新增断言：<code>CorrectInfo</code> 的编辑器为 Reference、端口为无取值约束的 Text、编辑模式 Constant|Reference、不再留在 Deferred。</p>
+<p><strong>环境事故</strong>：本轮曾对 UI.Tests 单独执行 <code>-t:Rebuild</code>，它连带清空并重建了 Release 载荷，导致其他项目出现「Product component set is missing or incomplete.」7 处错误；随后用 <code>dotnet build SunEyeVision.slnx -c Release --no-restore</code> 全量恢复（0 错误）。教训：<strong>不要对测试项目单独 Rebuild</strong>，与 rule-024 的载荷过期处置一致。</p>
+<p><strong>未做</strong>：<code>ROISelecter</code> 家族（形状按钮 + 14 个形状开关 + 5 个显示选项）、<code>ButtonSelecterAnaly</code> 专用模板、弹窗取数动作、<code>ReadOnly</code>/关订阅形态；均不算已对齐。</p>
 
 <h2>七、阶段计划与门禁</h2>
 <table>
@@ -490,7 +505,7 @@ TextDisplayGroup   │  ●        ○          ●          ●          ●   
 <h2>十三、下一步</h2>
 <ol>
 <li><strong>解释器层对照</strong>：以 <code>Apps.XmlParser.ParamTab</code> 为基准，逐控件给出「原厂类 → 我方解析 → 一致/差异」，补齐 6.4 门禁。</li>
-<li><strong>S3 第 4 项（剩余）</strong>：<code>ButtonSelecter</code>（644 行类 + 弹层/文本框/树模板，<code>CurValue</code> 为不透明字符串、不得数值归一）与 <code>ROISelecter</code>（形状按钮 + 14 个形状开关 + 5 个显示选项）；整数单选已完成（6.9）。接线后 6.8 第 11 项的未覆盖控制器即可补齐。</li>
+<li><strong>S3 第 4 项（剩余）</strong>：<code>ROISelecter</code>（形状按钮 + 14 个形状开关 + 5 个显示选项）、<code>ButtonSelecterAnaly</code> 专用模板与 <code>ButtonSelecter</code> 的弹窗取数/只读形态；整数单选（6.9）与普通按钮选择行（6.10）已完成。接线后 6.8 第 11 项的未覆盖控制器即可补齐。</li>
 <li><strong>S3 第 5 项</strong>：区间容器是否自建端口、端点订阅契约（6.5 第 5 项）。</li>
 <li>继续 S2：<code>BottomCommandGroup</code> 之后的共享组，每组出原件对照表。</li>
 </ol>

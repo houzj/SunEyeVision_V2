@@ -263,7 +263,10 @@ public static class ParameterDeclarationParser
                 IsShowCaliperParam = NullableBool(Text(element, "IsShowCaliperParam")) ?? true,
                 IsDisplayLabel = IsTrue(Text(element, "IsDisplayLabel")),
                 DisplayLabel = Text(element, "DisplayLabel"),
-                Entries = ParseSelectorEntries(element)
+                Entries = ParseSelectorEntries(element),
+                ReadOnly = IsTrue(Text(element, "ReadOnly")),
+                SubscribeInPopWindowEnable = NullableBool(Text(element, "SubscribeInPopWindowEnable")) ?? true,
+                ButtonParam = Text(element, "ButtonParam")
             };
         }
 

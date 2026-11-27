@@ -148,6 +148,12 @@ public sealed record SelectorDeclarationElement(DeclarationCommon Common) : Para
     /// <summary>原厂 <c>IsAvoid</c>：<c>SelectType == "Avoid"</c>。</summary>
     public bool IsAvoid => string.Equals(SelectType, "Avoid", StringComparison.OrdinalIgnoreCase);
     public IReadOnlyList<SelectorDeclarationEntry> Entries { get; init; } = Array.Empty<SelectorDeclarationEntry>();
+    /// <summary>原厂 <c>ButtonSelecter.ReadOnly</c>（ButtonSelecter.cs:30）：文本框只读。</summary>
+    public bool ReadOnly { get; init; }
+    /// <summary>原厂 <c>ButtonSelecter.SubscribeInPopWindowEnable</c>（ButtonSelecter.cs:59），缺省 true。</summary>
+    public bool SubscribeInPopWindowEnable { get; init; } = true;
+    /// <summary>原厂 <c>ButtonSelecter.ButtonParam</c>（ButtonSelecter.cs:43）。</summary>
+    public string? ButtonParam { get; init; }
     public override string ElementKind => SelectorKind;
 }
 

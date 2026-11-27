@@ -97,10 +97,6 @@ public static class ParameterDeclarationCompiler
                             deferred.Add(dynamicEnumeration);
                             break;
 
-                        case SelectorDeclarationElement { Entries.Count: 0 } dynamicSelector:
-                            deferred.Add(dynamicSelector);
-                            break;
-
                         case RangeDeclarationElement range:
                             CompileRange(range, page, section, texts, visibility, ports, portTypes, fields, ref order);
                             break;
@@ -121,6 +117,20 @@ public static class ParameterDeclarationCompiler
                         // 按声明编译成 Int64 字段 + 选项；形状/按钮选择器仍需按钮式行控件，本阶段留痕。
                         case SelectorDeclarationElement radio when RadioTemplateKey(radio.SelectorKind) is { } template:
                             CompileRadio(radio, template, page, section, texts, visibility, radios, ports, portTypes, fields, ref order);
+                            break;
+
+                        // 原厂 ButtonSelecter 是不透明字符串的「常量|订阅」行（ButtonSelecter.cs:32,84,59；
+                        // FieldPresentation.cs 的 FieldEditorKind.Reference 即该形态），按引用行编译。
+                        // ButtonSelecterAnaly 是另一个子类，绑定数据分析模块专用模板
+                        // （DataAnalysisModuleControl/datatemplate/paramusercontroldatatemplate.xaml:58），
+                        // 平台尚无该行模板，继续留痕，不冒充同类。
+                        case SelectorDeclarationElement button when button.SelectorKind is "ButtonSelecter":
+                            CompileButtonSelecter(button, page, section, texts, visibility, ports, portTypes, fields, ref order);
+                            break;
+
+                        // 剩余选择器（形状/继承绘制控件、运行期候选为空的形态）留痕。
+                        case SelectorDeclarationElement { Entries.Count: 0 } dynamicSelector:
+                            deferred.Add(dynamicSelector);
                             break;
 
                         case SelectorDeclarationElement selector:
@@ -282,6 +292,30 @@ public static class ParameterDeclarationCompiler
             element, page, section, texts, FieldEditorKind.Scalar, template,
             order++, type, visible: visibility.GetValueOrDefault(element.Name)));
         radios[element.Name] = new DeclaredIntegerRadios(choices.AsReadOnly(), useFiveSlot);
+    }
+
+    private static void CompileButtonSelecter(
+        SelectorDeclarationElement element, string page, string section, ParameterLocalization texts,
+        IReadOnlyDictionary<string, FieldVisibilityHint> visibility, List<Port> ports, Dictionary<string, TypeRef> portTypes,
+        List<FieldPresentation> fields, ref int order)
+    {
+        // 原厂 CurValue 是不透明字符串（ButtonSelecter.cs:32,84），在这里不做数值归一。
+        // 取值列表由弹窗在运行期从前置节点/变量树取（IndexOpenSetter，ButtonSelecter.cs:36-41），
+        // 因此端口不声明闭合取值集合。
+        if (element.ReadOnly)
+            throw new NotSupportedException(
+                $"按钮选择器 {element.Name} 声明了 ReadOnly（ButtonSelecter.cs:30），当前平台行不支持只读文本，未接入。");
+        if (!element.SubscribeInPopWindowEnable)
+            throw new NotSupportedException(
+                $"按钮选择器 {element.Name} 关闭了弹窗订阅（ButtonSelecter.cs:59），当前平台行不支持该形态，未接入。");
+
+        var type = TypeRef.ScalarOf(ScalarKind.Text);
+        AddPort(ports, portTypes, element.Name, type, choices: null,
+            editModes: FieldEditModes.Constant | FieldEditModes.Reference);
+        fields.Add(Presentation(
+            element, page, section, texts, FieldEditorKind.Reference,
+            DeclaredFieldTemplateKey.Reference, order++, type,
+            visible: visibility.GetValueOrDefault(element.Name)));
     }
 
     private static void CompileRange(

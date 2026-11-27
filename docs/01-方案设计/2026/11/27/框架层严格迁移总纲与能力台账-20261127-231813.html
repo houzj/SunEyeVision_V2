@@ -229,7 +229,7 @@ blockquote{border-left:4px solid #e2b13c;background:#fffaf0;margin:12px 0;paddin
 <table>
 <tr><th>#</th><th>必改项</th><th>状态</th></tr>
 <tr><td>1</td><td><code>CustomVisible</code> 不再当 <code>Abandon</code></td><td class="ok">已改：改为 <code>CompiledParameterPage.InitiallyHidden</code> 清单，<code>Abandon</code> 恒为 false；断言"Polarity/LowThreshold 属初始隐藏"</td></tr>
-<tr><td>2</td><td>字段编辑模式由 <code>SubscribeVisible</code> 决定是否带引用通道</td><td class="miss">待 S3（改契约与行行为，需配验收断言）</td></tr>
+<tr><td>2</td><td>字段编辑模式由 <code>SubscribeVisible</code> 决定是否带引用通道</td><td class="ok">已改：<code>EditModesOf</code> 按行级 <code>SubscribeVisible</code> 追加 <code>Reference</code>；区间端点按各自声明取值；断言含"声明禁用订阅的字段只有 Constant"</td></tr>
 <tr><td>3</td><td><code>Setter</code> 补 <code>PropertyName/Value</code></td><td class="ok">已补：解析与模型一致，断言 <code>PropertyName=Text</code>/<code>Value=abc</code></td></tr>
 <tr><td>4</td><td>补 <code>ExternIniters/DeIniters</code> 及 <code>SubscribeVisible/SupportCommTrigger/StayName/GroupRunParamEnable/NameSpace</code></td><td class="ok">已补：模型 + 解析 + 断言</td></tr>
 <tr><td>5</td><td>区间容器与端点各自的身份与订阅语义</td><td class="miss">待 S3（容器是否建端口需先定契约）</td></tr>
@@ -246,7 +246,7 @@ blockquote{border-left:4px solid #e2b13c;background:#fffaf0;margin:12px 0;paddin
 <tr><td>底部命令</td><td><code>BottomCommand : Command : NameValueItem</code>：<code>CurValue/DefaultValue</code> 字符串、<code>MaxWidth</code>；<code>BottomCommand</code> 另有 <code>NeedPopTip/ToolTipMessage</code>；<code>BottomButton</code> 独立类</td><td>只保存 <code>GroupLinkItem</code> 的 <code>LinkName</code> 字符串，未解析命令项</td><td class="miss">命令项字段全部缺失</td></tr>
 <tr><td>显示行</td><td><code>ImageViewConfig : BridgeItemBase</code>：<code>PanVisible</code> 缺省 <strong>true</strong>；<code>BridgeItemBase.PropertyName</code> 由 <code>GetDisplayObjectOperation</code> 运行期写入，XML 侧是 <code>BrigdgeSetter.OperationParams</code></td><td>读取 <code>BrigdgeSetter.OperationParams</code> 作为绑定对象名；<code>PanVisible</code> 已改缺省 true</td><td class="part">绑定读取方式正确；<code>PropertyName</code> 的运行期语义未实现</td></tr>
 </table>
-<p><strong>本批新增必改项</strong>：①<code>ButtonSelecter</code> 取值必须保持不透明字符串（已在模型中注明）；②<code>PanVisible</code> 缺省 true（已改）；③形状开关 14 项 + 显示选项 5 项（S3）；④底部命令项需完整解析（S3）；⑤单选按钮宽度按语言取值（S3）。</p>
+<p><strong>本批新增必改项</strong>：①<code>ButtonSelecter</code> 取值必须保持不透明字符串（已在模型中注明）；②<code>PanVisible</code> 缺省 true（已改）；③形状开关 14 项 + 显示选项 5 项已建模（<code>ShapeModuleEnable</code>/<code>IsCurRoi</code>/<code>IsDisplaySeq</code>/<code>IsListenResultView</code>/<code>IsShowCaliperParam</code>/<code>IsDisplayLabel</code>/<code>DisplayLabel</code>/<code>IsAvoid</code>），行控件仍待 S3；④底部命令项需完整解析（S3）；⑤单选按钮宽度按语言取值（S3）。</p>
 
 <h2>七、阶段计划与门禁</h2>
 <table>

@@ -249,6 +249,13 @@ public static class ParameterDeclarationParser
                 SelectType = Text(element, "SelectType"),
                 FullScreenEnable = NullableBool(Text(element, "FullScreenEnable")),
                 RoiMaxNum = Text(element, "RoiMaxNum"),
+                ShapeModuleEnable = ParseShapeModuleEnable(element),
+                IsCurRoi = NullableBool(Text(element, "IsCurROI")) ?? true,
+                IsDisplaySeq = IsTrue(Text(element, "IsDisplaySeq")),
+                IsListenResultView = IsTrue(Text(element, "IsListenResultView")),
+                IsShowCaliperParam = NullableBool(Text(element, "IsShowCaliperParam")) ?? true,
+                IsDisplayLabel = IsTrue(Text(element, "IsDisplayLabel")),
+                DisplayLabel = Text(element, "DisplayLabel"),
                 Entries = ParseSelectorEntries(element)
             };
         }
@@ -376,6 +383,18 @@ public static class ParameterDeclarationParser
                 Text(entry, "Description"),
                 IsTrue(Text(entry, "IsImplemented"))))
             .ToArray() ?? Array.Empty<EnumerationDeclarationEntry>();
+
+    /// <summary>形状模块开关：元素名以 <c>_ModuleEnable</c> 结尾的布尔子节点。</summary>
+    private static IReadOnlyDictionary<string, bool> ParseShapeModuleEnable(XElement element)
+    {
+        var result = new Dictionary<string, bool>(StringComparer.Ordinal);
+        foreach (var child in element.Elements())
+        {
+            if (!child.Name.LocalName.EndsWith("_ModuleEnable", StringComparison.Ordinal)) continue;
+            result[child.Name.LocalName] = NullableBool(child.Value) ?? false;
+        }
+        return result;
+    }
 
     private static IReadOnlyList<SelectorDeclarationEntry> ParseSelectorEntries(XElement element)
         => element.Element("EnumEntrys")?.Elements()

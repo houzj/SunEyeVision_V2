@@ -156,7 +156,7 @@ public static class ParameterDeclarationCompiler
         List<Port> ports, HashSet<string> portIds, List<FieldPresentation> fields, ref int order)
     {
         var type = NumberType(element.NumericKind);
-        AddPort(ports, portIds, element.Name, type, choices: null);
+        AddPort(ports, portIds, element.Name, type, choices: null, editModes: EditModesOf(element));
         fields.Add(Presentation(
             element, page, section, texts, FieldEditorKind.Scalar,
             element.NumericKind == "Integer" ? DeclaredFieldTemplateKey.Integer : DeclaredFieldTemplateKey.Float,
@@ -168,7 +168,7 @@ public static class ParameterDeclarationCompiler
         List<Port> ports, HashSet<string> portIds, List<FieldPresentation> fields, ref int order)
     {
         var type = TypeRef.ScalarOf(ScalarKind.Boolean);
-        AddPort(ports, portIds, element.Name, type, choices: null);
+        AddPort(ports, portIds, element.Name, type, choices: null, editModes: EditModesOf(element));
         var tips = element.SelectedTips is null && element.UnselectedTips is null
             ? null
             : new BooleanStateTips(
@@ -191,7 +191,8 @@ public static class ParameterDeclarationCompiler
             .ToArray();
         var choices = RequireChoices(element.Name, entries.Select(entry => entry.Code).ToArray());
 
-        AddPort(ports, portIds, element.Name, TypeRef.ScalarOf(ScalarKind.Text), new TextChoiceConstraint(choices));
+        AddPort(ports, portIds, element.Name, TypeRef.ScalarOf(ScalarKind.Text), new TextChoiceConstraint(choices),
+            editModes: EditModesOf(element));
         fields.Add(Presentation(
             element, page, section, texts, FieldEditorKind.Choice,
             element.ElementKind == "EnumerationG" ? DeclaredFieldTemplateKey.ImageSource : DeclaredFieldTemplateKey.Enumeration,
@@ -213,8 +214,9 @@ public static class ParameterDeclarationCompiler
             throw new InvalidOperationException($"区间 {range.Name} 的两个端点类型不一致。");
 
         var isInteger = lower.NumericKind == "Integer";
-        AddPort(ports, portIds, lower.Name, type, choices: null);
-        AddPort(ports, portIds, upper.Name, type, choices: null);
+        // 区间端点各自可订阅（原厂端点实现 ISubChild/ISubInfoCollection）。
+        AddPort(ports, portIds, lower.Name, type, choices: null, editModes: EditModesOf(lower));
+        AddPort(ports, portIds, upper.Name, type, choices: null, editModes: EditModesOf(upper));
 
         var pairMinimum = ParseNumber(range.MinValue) ?? ParseNumber(lower.MinValue);
         var pairMaximum = ParseNumber(range.MaxValue) ?? ParseNumber(upper.MaxValue);
@@ -295,6 +297,15 @@ public static class ParameterDeclarationCompiler
             throw new InvalidOperationException($"字段 {field} 的取值重复：{string.Join(",", codes)}。");
         return codes;
     }
+
+    /// <summary>
+    /// 行级编辑模式：原厂 <c>NameValueItem.SubscribeVisible</c> 缺省 true，
+    /// 由 <c>ValueBase.IsSub</c> 提供"常量/订阅"切换；为 false 时该行不可订阅。
+    /// </summary>
+    private static FieldEditModes EditModesOf(ParameterDeclarationElement element)
+        => element.SubscribeVisible
+            ? FieldEditModes.Constant | FieldEditModes.Reference
+            : FieldEditModes.Constant;
 
     private static TypeRef NumberType(string kind) => kind == "Integer"
         ? TypeRef.ScalarOf(ScalarKind.Int64)

@@ -190,6 +190,43 @@ public sealed class ParameterDeclarationTests
     }
 
     [Fact]
+    public void Shape_selector_keeps_module_switches_display_options_and_avoid_mode()
+    {
+        const string declaration = """
+            <AlgorithmTabRoot>
+              <Tabs><Tab Name="P"><Categorys><Category Name="C"><Items>
+                <ROISelecter Name="RoiType">
+                  <SelectType>Avoid</SelectType>
+                  <RoiMaxNum>4</RoiMaxNum>
+                  <ROISelection>Box Polygon</ROISelection>
+                  <Box_ModuleEnable>True</Box_ModuleEnable>
+                  <Polygon_ModuleEnable>False</Polygon_ModuleEnable>
+                  <IsCurROI>False</IsCurROI>
+                  <IsDisplaySeq>True</IsDisplaySeq>
+                  <IsShowCaliperParam>False</IsShowCaliperParam>
+                  <IsDisplayLabel>True</IsDisplayLabel>
+                  <DisplayLabel>标签</DisplayLabel>
+                </ROISelecter>
+              </Items></Category></Categorys></Tab></Tabs>
+            </AlgorithmTabRoot>
+            """;
+        using var stream = new System.IO.MemoryStream(System.Text.Encoding.UTF8.GetBytes(declaration));
+        var selector = Assert.IsType<SelectorDeclarationElement>(
+            ParameterDeclarationParser.Parse(stream).Tabs.Single().Categories.Single().Elements.Single());
+
+        Assert.Equal("4", selector.RoiMaxNum);
+        Assert.True(selector.IsAvoid);
+        Assert.True(selector.ShapeModuleEnable["Box_ModuleEnable"]);
+        Assert.False(selector.ShapeModuleEnable["Polygon_ModuleEnable"]);
+        Assert.Equal(2, selector.ShapeModuleEnable.Count);
+        Assert.False(selector.IsCurRoi);
+        Assert.True(selector.IsDisplaySeq);
+        Assert.False(selector.IsShowCaliperParam);
+        Assert.True(selector.IsDisplayLabel);
+        Assert.Equal("标签", selector.DisplayLabel);
+    }
+
+    [Fact]
     public void Image_view_rows_default_to_pan_visible_and_keep_the_bridge_object()
     {
         const string declaration = """

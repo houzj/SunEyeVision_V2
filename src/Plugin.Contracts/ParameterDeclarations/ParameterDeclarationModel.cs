@@ -133,6 +133,20 @@ public sealed record SelectorDeclarationElement(DeclarationCommon Common) : Para
     public string? SelectType { get; init; }
     public bool? FullScreenEnable { get; init; }
     public string? RoiMaxNum { get; init; }
+    /// <summary>
+    /// 形状模块开关：原厂 <c>ROISelecter</c> 的 <c>Box_ModuleEnable</c> 等 14 个布尔，
+    /// 决定该形状是否可选（比 <see cref="ShapeSelection"/> 更细的运行时开关）。
+    /// </summary>
+    public IReadOnlyDictionary<string, bool> ShapeModuleEnable { get; init; } =
+        new Dictionary<string, bool>(StringComparer.Ordinal);
+    public bool IsCurRoi { get; init; } = true;
+    public bool IsDisplaySeq { get; init; }
+    public bool IsListenResultView { get; init; }
+    public bool IsShowCaliperParam { get; init; } = true;
+    public bool IsDisplayLabel { get; init; }
+    public string? DisplayLabel { get; init; }
+    /// <summary>原厂 <c>IsAvoid</c>：<c>SelectType == "Avoid"</c>。</summary>
+    public bool IsAvoid => string.Equals(SelectType, "Avoid", StringComparison.OrdinalIgnoreCase);
     public IReadOnlyList<SelectorDeclarationEntry> Entries { get; init; } = Array.Empty<SelectorDeclarationEntry>();
     public override string ElementKind => SelectorKind;
 }

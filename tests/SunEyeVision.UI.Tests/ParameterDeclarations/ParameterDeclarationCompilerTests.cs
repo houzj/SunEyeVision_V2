@@ -127,6 +127,32 @@ public sealed class ParameterDeclarationCompilerTests
     }
 
     [Fact]
+    public void Rows_accept_a_reference_branch_unless_the_declaration_forbids_it()
+    {
+        var compiled = CompileBlob();
+
+        // 原厂 NameValueItem.SubscribeVisible 缺省 true，行可切到订阅态。
+        Assert.True(compiled.Schema.Inputs.Single(port => port.Id == "ThresholdType")
+            .EditModes.HasFlag(FieldEditModes.Reference));
+        Assert.True(compiled.Schema.Inputs.Single(port => port.Id == "MinArea")
+            .EditModes.HasFlag(FieldEditModes.Reference));
+
+        const string declaration = """
+            <AlgorithmTabRoot>
+              <Tabs><Tab Name="P"><Categorys><Category Name="C"><Items>
+                <Integer Name="Fixed">
+                  <SubscribeVisible>False</SubscribeVisible>
+                </Integer>
+              </Items></Category></Categorys></Tab></Tabs>
+            </AlgorithmTabRoot>
+            """;
+        using var stream = new System.IO.MemoryStream(System.Text.Encoding.UTF8.GetBytes(declaration));
+        var restricted = ParameterDeclarationCompiler.Compile(ParameterDeclarationParser.Parse(stream));
+
+        Assert.Equal(FieldEditModes.Constant, restricted.Schema.Inputs.Single().EditModes);
+    }
+
+    [Fact]
     public void Custom_visible_false_is_initial_hidden_not_permanently_abandoned()
     {
         var compiled = CompileBlob();

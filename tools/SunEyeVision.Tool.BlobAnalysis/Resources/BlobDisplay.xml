@@ -4,7 +4,6 @@
      端口身份用 field:<序号> 简写，加载时由 BlobSchema.Field 展开为完整身份。 -->
 <BlobDisplay schemaVersion="1">
   <Table port="field:8ca10000000040008000000000000100" identity="element-id">
-    <Column key="label" label="序号" labelResource="Number" member="label" />
     <Column key="area" label="面积" labelResource="Area" member="area" numericFormat="float32" />
     <Column key="perimeter" label="周长" labelResource="Perimeter" member="perimeter" numericFormat="float32" />
     <Column key="centroid-x" label="质心X" labelResource="CentroidX" member="centroid-x" numericFormat="float32" />

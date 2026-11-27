@@ -55,14 +55,12 @@ public sealed class CircleFindTool : IToolDefinition<CircleFindSettings, CircleF
         ResultFieldPath Cell(params string[] member) => new(CircleFindSchema.Rows, member);
         var columns = new[]
         {
-            new ResultColumnDescriptor("element-id", "序号", Cell("element-id"), DecimalPlaces: 0,
+            new ResultColumnDescriptor("center-x", "圆心X", Cell("center-x"), DecimalPlaces: 2,
                 Geometry: new(CircleFindSchema.Rows, new[] { "circle" }),
                 GeometrySource: new(CircleFindSchema.Rows, new[] { "region" })),
-            new ResultColumnDescriptor("center-x", "圆心X", Cell("center-x"), DecimalPlaces: 2),
             new ResultColumnDescriptor("center-y", "圆心Y", Cell("center-y"), DecimalPlaces: 2),
             new ResultColumnDescriptor("radius", "半径", Cell("radius"), DecimalPlaces: 2),
-            new ResultColumnDescriptor("fit-error", "拟合误差", Cell("fit-error"), DecimalPlaces: 2),
-            new ResultColumnDescriptor("judgment", "判定", Cell("judgment-passed"))
+            new ResultColumnDescriptor("fit-error", "拟合误差", Cell("fit-error"), DecimalPlaces: 2)
         };
         var projection = new ResultProjectionDescriptor(ResultProjectionKind.StandardTable, ResultCardinality.Many,
             columns, new ResultFieldPath(CircleFindSchema.Rows), "element-id");

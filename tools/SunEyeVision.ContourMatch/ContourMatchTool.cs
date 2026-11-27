@@ -57,7 +57,10 @@ public sealed class ContourMatchTool : IToolDefinition<ContourMatchSettings, Con
                 toolOwnedInputFields: ContourMatchSearchRois.Ports.Select(port => port.Id)
                     .Concat(ContourMatchRoi.Ports.Select(port => port.Id))
                     .Concat(ContourMatchFixtureControl.Ports.Select(port => port.Id))),
-            workflowImageInputId: ContourMatchSchema.ImageInput, outputDisplay: ContourMatchSchema.OutputDisplay);
+            workflowImageInputId: ContourMatchSchema.ImageInput, outputDisplay: ContourMatchSchema.OutputDisplay,
+            // 原件 IMVSContourMatchModuAlgorithmTab.xml 的 Tab_ROI Area 是一个 Category，
+            // 声明出来平台才能把它当参数页分组（原厂 Category 与参数行同源）。
+            roiGroups: new[] { ContourMatchRoi.Group });
 
     /// <summary>
     /// 按搜索区域来源二选一：Local 激活本地 ROI 文档字段，Inherited 优先使用上游 RoiInput；
@@ -88,10 +91,13 @@ public sealed class ContourMatchTool : IToolDefinition<ContourMatchSettings, Con
     private static IReadOnlyList<FieldPresentation> ExecutionInputPresentations()
         => new FieldPresentation[]
         {
-            new(ContourMatchSchema.ImageInput, "输入图像", ContourMatchFields.ImageInputSection, 0, FieldEditorKind.Image, null, null, DeclaredFieldTemplateKey.ComposedSlot)
+            // 引用型资源输入走引用行（DeclaredParameterSchema.cs:293-295 的规则）：
+            // 未设置时由引用态占位，不进组合槽；原件该行是 EnumerationG（图像源下拉），
+            // 由 DeclaredInputFieldsView 的 UseImageSourceSelector 按 WorkflowImageInputId 挂载。
+            // 此前用 ComposedSlot + AllowReference 让它渲染成「常量|引用」内联切换（多行文本框）。
+            new(ContourMatchSchema.ImageInput, "输入图像", ContourMatchFields.ImageInputSection, 0, FieldEditorKind.Image, null, null, DeclaredFieldTemplateKey.Reference)
             {
-                Layout = new FieldLayout(ContourMatchFields.BasicPage, ContourMatchFields.ImageInputSection,
-                    AllowReference: true)
+                Layout = new FieldLayout(ContourMatchFields.BasicPage, ContourMatchFields.ImageInputSection)
             },
             // 输入ROI区域、位置修正均不在参数页单独成行：
             // 原厂基本页只有一组"ROI区域"（RoiSelectGroup/InheritWayGroup+AssistGroup），
@@ -133,14 +139,20 @@ public sealed class ContourMatchTool : IToolDefinition<ContourMatchSettings, Con
             => new(key, label, new ResultFieldPath(ContourMatchSchema.Rows, member), DecimalPlaces: member[0] == "element-id" ? 0 : 2,
                 Geometry: new(ContourMatchSchema.Rows, new[] { "match-point" }),
                 GeometrySource: new(ContourMatchSchema.Rows, new[] { "region" }));
+        // 原厂 IMVSContourMatchModu Display.xml 的 Result List：
+        // Colume="MatchBoxCenterX,MatchBoxCenterY,MatchPointX,MatchPointY,MatchBoxAngle,
+        //         MatchScale,MatchScaleX,MatchScaleY,MatchScore,MatchModelName"。
+        // 本方行内目前只有 scale（各向同性）、没有 scale-x/scale-y 与模型名，
+        // 先出可用的七列；缺项已登记在任务卡。
         var columns = new[]
         {
-            Column("element-id", "序号", "element-id"),
+            Column("box-center-x", "匹配框中心X", "box", "center", "x"),
+            Column("box-center-y", "匹配框中心Y", "box", "center", "y"),
             Column("center-x", "匹配点X", "center-x"),
             Column("center-y", "匹配点Y", "center-y"),
-            Column("angle", "角度", "angle-degrees"),
-            Column("score", "匹配分数", "score"),
-            Column("judgment", "判定", "judgment-passed")
+            Column("box-angle", "匹配框角度", "box", "angle-degrees"),
+            Column("scale", "缩放", "scale"),
+            Column("score", "匹配分数", "score")
         };
         var projection = new ResultProjectionDescriptor(ResultProjectionKind.StandardTable, ResultCardinality.Many,
             columns, new ResultFieldPath(ContourMatchSchema.Rows), "element-id");

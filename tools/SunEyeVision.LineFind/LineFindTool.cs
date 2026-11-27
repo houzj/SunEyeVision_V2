@@ -52,16 +52,14 @@ public sealed class LineFindTool : IToolDefinition<LineFindSettings, LineFindOut
         ResultFieldPath Cell(params string[] member) => new(LineFindSchema.Rows, member);
         var columns = new[]
         {
-            new ResultColumnDescriptor("element-id", "序号", Cell("element-id"), DecimalPlaces: 0,
+            new ResultColumnDescriptor("start-x", "起点X", Cell("start-x"), DecimalPlaces: 2,
                 Geometry: new(LineFindSchema.Rows, new[] { "line" }),
                 GeometrySource: new(LineFindSchema.Rows, new[] { "region" })),
-            new ResultColumnDescriptor("start-x", "起点X", Cell("start-x"), DecimalPlaces: 2),
             new ResultColumnDescriptor("start-y", "起点Y", Cell("start-y"), DecimalPlaces: 2),
             new ResultColumnDescriptor("end-x", "终点X", Cell("end-x"), DecimalPlaces: 2),
             new ResultColumnDescriptor("end-y", "终点Y", Cell("end-y"), DecimalPlaces: 2),
             new ResultColumnDescriptor("angle", "角度", Cell("angle-degrees"), DecimalPlaces: 2),
-            new ResultColumnDescriptor("fit-error", "拟合误差", Cell("fit-error"), DecimalPlaces: 2),
-            new ResultColumnDescriptor("judgment", "判定", Cell("judgment-passed"))
+            new ResultColumnDescriptor("fit-error", "拟合误差", Cell("fit-error"), DecimalPlaces: 2)
         };
         var projection = new ResultProjectionDescriptor(ResultProjectionKind.StandardTable, ResultCardinality.Many,
             columns, new ResultFieldPath(LineFindSchema.Rows), "element-id");

@@ -59,15 +59,20 @@ public sealed class CircleCircleMeasureTool : IToolDefinition<CircleCircleMeasur
     {
         var columns = new[]
         {
-            new ResultColumnDescriptor("module-status", "模块状态", new(CircleCircleMeasureOutput.Status)),
-            new ResultColumnDescriptor("module-time", "模块耗时", new(CircleCircleMeasureOutput.RunTime), "ms", DecimalPlaces: 3),
+            // 原厂 IMVSC2CMeasureModu Display.xml 的 Result List：
+            // Colume="Angle,Dist,PointInter1x,PointInter1y,PointInter2x,PointInter2y,C2CType"。
+            // 模块状态/耗时与「测量圆1/2」不是原厂表列，交点按 X/Y 两个标量列展开。
             new ResultColumnDescriptor("angle", "角度", new(CircleCircleMeasureOutput.Angle), "deg", DecimalPlaces: 3),
             new ResultColumnDescriptor("dist", "距离", new(CircleCircleMeasureOutput.Dist), DecimalPlaces: 3),
-            new ResultColumnDescriptor("c2c-type", "圆圆类型", new(CircleCircleMeasureOutput.C2cType)),
-            new ResultColumnDescriptor("circle-1", "测量圆1", new(CircleCircleMeasureOutput.Rows, new[] { CircleCircleMeasureOutput.Circle1 })),
-            new ResultColumnDescriptor("circle-2", "测量圆2", new(CircleCircleMeasureOutput.Rows, new[] { CircleCircleMeasureOutput.Circle2 })),
-            new ResultColumnDescriptor("intersection-1", "交点1", new(CircleCircleMeasureOutput.Rows, new[] { CircleCircleMeasureOutput.Intersection1 })),
-            new ResultColumnDescriptor("intersection-2", "交点2", new(CircleCircleMeasureOutput.Rows, new[] { CircleCircleMeasureOutput.Intersection2 }))
+            new ResultColumnDescriptor("intersection-1-x", "交点1X",
+                new(CircleCircleMeasureOutput.Intersection1, new[] { "x" }), DecimalPlaces: 3),
+            new ResultColumnDescriptor("intersection-1-y", "交点1Y",
+                new(CircleCircleMeasureOutput.Intersection1, new[] { "y" }), DecimalPlaces: 3),
+            new ResultColumnDescriptor("intersection-2-x", "交点2X",
+                new(CircleCircleMeasureOutput.Intersection2, new[] { "x" }), DecimalPlaces: 3),
+            new ResultColumnDescriptor("intersection-2-y", "交点2Y",
+                new(CircleCircleMeasureOutput.Intersection2, new[] { "y" }), DecimalPlaces: 3),
+            new ResultColumnDescriptor("c2c-type", "圆圆类型", new(CircleCircleMeasureOutput.C2cType))
         };
         var projection = new ResultProjectionDescriptor(ResultProjectionKind.PropertyList, ResultCardinality.One, columns);
         var errors = projection.Validate(new CircleCircleMeasureTool().ResultSchema);

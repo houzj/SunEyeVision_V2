@@ -435,7 +435,8 @@ blockquote{border-left:4px solid #e2b13c;background:#fffaf0;margin:12px 0;paddin
 <table>
 <tr><th>类型</th><th>我方现状</th><th>处置</th></tr>
 <tr><td><code>image</code>/<code>rect</code>/<code>point</code>/<code>line</code>/<code>circle</code>/<code>polygon</code>/<code>annularsector</code>/<code>text</code>/<code>datarecord</code>/<code>datalist</code>/<code>datachart</code></td><td class="ok">已有</td><td>核对样式键</td></tr>
-<tr><td><code>micropoint</code>/<code>outlinepoint</code>/<code>ellipse</code>/<code>path</code>/<code>coordinate</code>/<code>shepematrix</code>/<code>hsilist</code>/<code>simplerect</code></td><td class="miss">缺</td><td>按消费者补齐；无消费者不建</td></tr>
+<tr><td><code>outlinepoint</code></td><td class="ok">已有（<code>ResultOutlineSet</code>、<code>NativeShapeProjection.Outlines.cs</code>、<code>MultiPointShape</code>）</td><td>Blob 的 <code>IMVSBlobFindModuDisplay.xml</code> 已消费；核对样式键</td></tr>
+<tr><td><code>micropoint</code>/<code>ellipse</code>/<code>path</code>/<code>coordinate</code>/<code>shepematrix</code>/<code>hsilist</code>/<code>simplerect</code></td><td class="ok">无消费者</td><td>按原台账“无消费者不建”关闭；证据：<code>docs/evidence/original-release-units</code> 全部 Display.xml 的 <code>Type=</code> 统计未出现这些类型（2026-11-28）</td></tr>
 </table>
 
 <h3>8.4 机制类（S5 范围）</h3>

@@ -45,7 +45,7 @@ public abstract class NativeRoiProjection : IROI,IROIVisible
         Accepted=item;ImageWidth=imageWidth;ImageHeight=imageHeight;DataChangedCommand=new CommitCommand(this);
     }
     internal static Type ProjectionType(RoiEditItem item)=>item.Geometry.Get<string>("kind") switch
-    {"rectangle"=>typeof(NativeBoxRoiProjection),"sector"=>typeof(NativeSectorRoiProjection),"annulus" when !item.Enabled=>typeof(NativeInheritedAnnulusProjection),"annulus" when !IsFullAnnulus(item.Geometry)=>typeof(NativeSectorRoiProjection),"annulus"=>typeof(NativeRingRoiProjection),"circle"=>typeof(NativeCircleMesRoiProjection),"line"=>typeof(NativeLineRoiProjection),"polygon"=>typeof(NativePolygonRoiProjection),_=>throw new NotSupportedException()};
+    {"rectangle"=>typeof(NativeBoxRoiProjection),"sector"=>typeof(NativeSectorRoiProjection),"annulus" when !item.Enabled=>typeof(NativeInheritedAnnulusProjection),"annulus" when !IsFullAnnulus(item.Geometry)=>typeof(NativeSectorRoiProjection),"annulus"=>typeof(NativeRingRoiProjection),"circle"=>typeof(NativeCircleMesRoiProjection),"line"=>typeof(NativeLineRoiProjection),"point"=>typeof(NativePointRoiProjection),"polygon"=>typeof(NativePolygonRoiProjection),_=>throw new NotSupportedException()};
     internal static bool IsFullAnnulus(RecordValue geometry)=>Math.Abs(Math.Abs(geometry.Get<double>("end-radians")-geometry.Get<double>("start-radians"))-2*Math.PI)<=1e-9;
     internal static NativeRoiProjection Create(NativeRoiSession scope,RoiEditItem item)=>ProjectionType(item) switch
     {
@@ -55,6 +55,7 @@ public abstract class NativeRoiProjection : IROI,IROIVisible
         var type when type==typeof(NativeRingRoiProjection)=>new NativeRingRoiProjection(scope,item),
         var type when type==typeof(NativeCircleMesRoiProjection)=>new NativeCircleMesRoiProjection(scope,item),
         var type when type==typeof(NativeLineRoiProjection)=>new NativeLineRoiProjection(scope,item),
+        var type when type==typeof(NativePointRoiProjection)=>new NativePointRoiProjection(scope,item),
         _=>new NativePolygonRoiProjection(scope,item)
     };
     /// <summary>节点级常驻投影工厂；无会话，编辑时再挂载。</summary>
@@ -67,6 +68,7 @@ public abstract class NativeRoiProjection : IROI,IROIVisible
             var type when type==typeof(NativeRingRoiProjection)=>new NativeRingRoiProjection(item,imageWidth,imageHeight),
             var type when type==typeof(NativeCircleMesRoiProjection)=>new NativeCircleMesRoiProjection(item,imageWidth,imageHeight),
             var type when type==typeof(NativeLineRoiProjection)=>new NativeLineRoiProjection(item,imageWidth,imageHeight),
+            var type when type==typeof(NativePointRoiProjection)=>new NativePointRoiProjection(item,imageWidth,imageHeight),
             _=>new NativePolygonRoiProjection(item,imageWidth,imageHeight)
         };
     protected bool CanStage=>_scope is {} scope&&scope.CanEdit(this);
@@ -281,6 +283,19 @@ public sealed class NativeCircleMesRoiProjection : NativeRoiProjection,ICircleMe
         if(!double.IsFinite(radius)||radius<=0||radius>10000)throw new ArgumentException("圆测量半径超出原参数范围。");
         var values=PrepareCenter();values["radius"]=radius;return RoiGeometryEditing.Checked(values);
     }
+}
+
+/// <summary>原厂点 ROI（ROIPoint.cs:5-27）：只有归一化 X/Y，对应中性几何的 center。</summary>
+public sealed class NativePointRoiProjection : NativeRoiProjection,IPointROI
+{
+    internal NativePointRoiProjection(NativeRoiSession scope,RoiEditItem item):base(scope,item){}
+    internal NativePointRoiProjection(RoiEditItem item,int imageWidth,int imageHeight):base(item,imageWidth,imageHeight){}
+    internal override IReadOnlyList<NativeRoiField> Fields {get;}=new NativeRoiField[]{new("x",true),new("y",true)};
+    protected override IEnumerable<string> PropertyNames=>Array.Empty<string>();
+    protected override IEnumerable<string> GeometryKeys=>Array.Empty<string>();
+    protected override double AcceptedValue(string key)=>key switch
+    {"x"=>RoiGeometryEditing.Center(Accepted.Geometry).X,"y"=>RoiGeometryEditing.Center(Accepted.Geometry).Y,_=>Accepted.Geometry.Get<double>(key)};
+    internal override RecordValue Prepare()=>RoiGeometryEditing.Checked(PrepareCenter());
 }
 
 /// <summary>

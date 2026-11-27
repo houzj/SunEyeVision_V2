@@ -30,6 +30,21 @@ public sealed class NodeRoiResidencyTests
     }
 
     [Fact]
+    public void Point_uses_the_single_center_geometry()
+    {
+        // 原厂 ROIPoint.cs:5-27：只有归一化 X/Y；不得引入半径或方向。
+        var geometry = RoiGeometryEditing.Create("point", new Point2(7, 9), new Point2(7, 9));
+        var item = new RoiEditItem(RoiDocumentValue.Inspection, Guid.NewGuid(), "点", geometry, true, true);
+
+        var projection = Assert.IsType<NativePointRoiProjection>(
+            NativeRoiProjection.CreateResident(item, 64, 64));
+        Assert.Equal(new System.Windows.Point(7d / 64, 9d / 64), projection.CenterPoint);
+        var prepared = projection.Prepare();
+        Assert.Equal("point", prepared.Get<string>("kind"));
+        Assert.Equal(new Point2(7, 9), RoiGeometryEditing.Center(prepared));
+    }
+
+    [Fact]
     public void Line_uses_original_endpoint_geometry()
     {
         // 原厂 ROILine.cs:5-31 的 StartX/Y/EndX/Y 是权威几何，不能从方向反推。

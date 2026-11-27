@@ -402,6 +402,16 @@ blockquote{border-left:4px solid #e2b13c;background:#fffaf0;margin:12px 0;paddin
 <p><strong>验证</strong>：全量 Release 0 错误；新增 <code>All_original_roi_button_styles_are_migrated</code> 1/1，断言 22 个模板键都能从资源字典解析。</p>
 <p><strong>边界</strong>：这一层只证明“按钮外观”齐备，不代表形状可用；缺几何契约/投影/绘制入口的族仍由现有 <code>NotSupportedException</code> 守卫阻断，不冒充已实现。第 2 层按几何契约逐族接投影、会话、绘制与写回。</p>
 
+<h3>6.19 全族实施·Wave A 首项：Point 点 ROI（#38，2026-11-28）</h3>
+<p>原厂 <code>ROIPoint.cs:5-27</code> 只有归一化 X/Y，对应中性几何 <code>point</code> 的 <code>center</code>；接口 <code>IPointROI</code> 与样式 <code>pointroistyle.xaml</code> 已迁移。</p>
+<ul>
+<li><code>NativePointRoiProjection</code>（IPointROI）：字段 x/y，<code>Prepare</code> 走 <code>PrepareCenter</code>，不引入半径/方向。</li>
+<li><code>NativeRoiSession</code> 增 PointA/PointEnable_ModuleEnableA、<code>RoiType.Point→"point"</code>、BeginDraw 放行 point；<code>NativeRoiEditor</code> 同步映射；<code>NativeRoiShapeRow</code> 目录纳入 Point（样式用第 1 层迁入的 <code>PointRoiBtnStyle</code>）。</li>
+<li>绘制：<code>NativeRoiDrawing</code> 用零长 <code>LineROISubstitute</code> 作落点反馈，完成时按 <code>_start</code> 写 point 几何。</li>
+</ul>
+<p><strong>验证</strong>：全量 Release 0 错误；ROI 常驻投影/形状行 <strong>7/7</strong>（新增 Point 几何往返）。</p>
+<p><strong>未验</strong>：真实会话单击落点的视觉反馈（零长线替代原厂 X 十字）尚未人工确认；Ellipse/OverSector 与卡尺/Box 族仍未实施。#38 保持进行中。</p>
+
 <h2>七、阶段计划与门禁</h2>
 <table>
 <tr><th>阶段</th><th>内容</th><th>准出门（全部满足才进下一阶段）</th></tr>

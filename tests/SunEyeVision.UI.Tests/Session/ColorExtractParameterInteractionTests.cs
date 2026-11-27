@@ -88,7 +88,7 @@ public sealed class ColorExtractParameterInteractionTests
     {
         // 原厂 RoiSelectControl.xaml:23-83 有 20 个形状按钮，本方行模板只有 4 个
         // （NativeRoiShapeRow.cs:25-31）；声明里出现未迁移的形状必须报错，不能静默少画。
-        NativeRoiShapeRow.ValidateDeclaredShapes(new[] { "Box", "SectorRing", "Sector", "Polygon", "Line", "CircleMes" });
+        NativeRoiShapeRow.ValidateDeclaredShapes(new[] { "Box", "SectorRing", "Sector", "Polygon", "Point", "Line", "CircleMes" });
         var failure = Assert.Throws<NotSupportedException>(
             () => NativeRoiShapeRow.ValidateDeclaredShapes(new[] { "Box", "CircleCaliper" }));
         Assert.Contains("CircleCaliper", failure.Message);

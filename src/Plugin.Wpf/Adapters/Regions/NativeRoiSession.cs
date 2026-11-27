@@ -68,6 +68,8 @@ public sealed partial class NativeRoiSession : INotifyPropertyChanged,IDisposabl
     public bool SectorA {get=>ActiveDraw is {} draw?draw.Kind=="sector":SectorEnable_ModuleEnableA;set{}}
     public bool SectorRingEnable_ModuleEnableA=>SelectedInDrawingGroup&&_selected is NativeRingRoiProjection;
     public bool SectorRingA {get=>ActiveDraw is {} draw?draw.Kind=="annulus":SectorRingEnable_ModuleEnableA;set{}}
+    public bool PointEnable_ModuleEnableA=>SelectedInDrawingGroup&&_selected is NativePointRoiProjection;
+    public bool PointA {get=>ActiveDraw is {} draw?draw.Kind=="point":PointEnable_ModuleEnableA;set{}}
     public bool LineEnable_ModuleEnableA=>SelectedInDrawingGroup&&_selected is NativeLineRoiProjection;
     public bool LineA {get=>ActiveDraw is {} draw?draw.Kind=="line":LineEnable_ModuleEnableA;set{}}
     public bool CircleMesEnable_ModuleEnableA=>SelectedInDrawingGroup&&_selected is NativeCircleMesRoiProjection;
@@ -124,6 +126,7 @@ public sealed partial class NativeRoiSession : INotifyPropertyChanged,IDisposabl
                 Native.Dependencies.ParameterSchema.ParamTab.RoiType.Box=>"rectangle",
                 Native.Dependencies.ParameterSchema.ParamTab.RoiType.SectorRing=>"annulus",
                 Native.Dependencies.ParameterSchema.ParamTab.RoiType.Sector=>"sector",
+                Native.Dependencies.ParameterSchema.ParamTab.RoiType.Point=>"point",
                 Native.Dependencies.ParameterSchema.ParamTab.RoiType.Line=>"line",
                 Native.Dependencies.ParameterSchema.ParamTab.RoiType.CircleMes=>"circle",
                 Native.Dependencies.ParameterSchema.ParamTab.RoiType.Polygon=>"polygon",
@@ -315,7 +318,7 @@ public sealed partial class NativeRoiSession : INotifyPropertyChanged,IDisposabl
     public RoiDrawRequest? BeginDraw(string kind)
     {
         if(!IsCurrent||_committing||_refreshing||_reading||_selecting||_requesting)return null;
-        if(kind is not ("rectangle" or "annulus" or "sector" or "line" or "circle" or "polygon"))throw new NotSupportedException("需要该形状的原绘制入口。");
+        if(kind is not ("rectangle" or "annulus" or "sector" or "point" or "line" or "circle" or "polygon"))throw new NotSupportedException("需要该形状的原绘制入口。");
         var handlers=DrawRequested?.GetInvocationList().Cast<Action<RoiDrawRequest>>().ToArray()??[];
         if(handlers.Length!=1){Error="绘制需要一份明确的视口接收器。";Notify();return null;}
         _requesting=true;var group=DrawingGroup;var groupGeneration=_groupGeneration;

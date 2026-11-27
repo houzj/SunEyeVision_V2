@@ -46,6 +46,7 @@ internal sealed class NativeRoiDrawing : IDisposable
         Substitute=request.Kind switch
         {
             "rectangle"=>new RectROISubstitute{SubstituteRect=new Rect(start,new Size(0,0))},
+            "point"=>new LineROISubstitute{StartPoint=start,EndPoint=start},
             "line"=>new LineROISubstitute{StartPoint=start,EndPoint=start},
             "circle"=>new CircleROISubstitute{CenterPoint=start,Radius=0},
             "annulus"=>new CircleROISubstitute{CenterPoint=start,Radius=0},
@@ -186,7 +187,12 @@ internal sealed class NativeRoiDrawing : IDisposable
         try
         {
             Point2 Pixel(Point point)=>new(point.X/_ratio,point.Y/_ratio);
-            if(_request.Kind=="line"&&Substitute is LineROISubstitute line)
+            if(_request.Kind=="point")
+            {
+                var point=Pixel(_start);
+                geometry=RoiGeometryEditing.Create("point",point,point);
+            }
+            else if(_request.Kind=="line"&&Substitute is LineROISubstitute line)
             {
                 geometry=RoiGeometryEditing.Create("line",Pixel(line.StartPoint),Pixel(line.EndPoint));
             }

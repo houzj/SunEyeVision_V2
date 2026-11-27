@@ -346,6 +346,17 @@ blockquote{border-left:4px solid #e2b13c;background:#fffaf0;margin:12px 0;paddin
 <p><strong>实施顺序</strong>：先 point/line/circle（数据几何、接口、substitute、图标已齐），再 circle/line caliper（substitute 已迁），最后 UroBox/SeqBox/MatrixCircle/Coordinate/Box3D 等缺图标或专用逻辑的形状。每完成一族必须同时打通①③④⑤并补真实绘制与写回用例，不能只加按钮。</p>
 <p><strong>当前状态</strong>：#38 保持进行中；本轮只完成分层取证与设计，未改代码、未把任何新形状计为已实现。</p>
 
+<h3>6.13 ROI 绘制引擎第一族：CircleMes 圆测量（/goal #38，2026-11-28）</h3>
+<table>
+<tr><th>项</th><th>原厂（文件:行）</th><th>我方实现</th><th>判定</th></tr>
+<tr><td>几何语义</td><td><code>CircleMesROI.cs</code>、<code>ICircleMesROI.cs:6-10</code>（单半径圆：CenterPoint + Radius）</td><td>新增 <code>NativeCircleMesRoiProjection</code>（NativeRoiProjection.cs:264-280），字段 x/y/radius；几何走 <code>RoiGeometryEditing</code> 的 "circle"</td><td class="ok">一致</td></tr>
+<tr><td>会话与入口</td><td><code>RoiSelectControl.xaml:74</code> CircleMes 按钮</td><td><code>NativeRoiSession.cs</code> 增 CircleMesA/CircleMesEnable_ModuleEnableA 状态、RoiType.CircleMes→"circle" 映射、BeginDraw 放行 circle</td><td class="ok">一致（未做真实鼠标绘制验证）</td></tr>
+<tr><td>视口绘制</td><td><code>CircleROISubstitute</code>（已迁移）+ <code>CircleMesROI.cs</code></td><td><code>NativeRoiDrawing.cs</code> circle 分支用 CircleROISubstitute，完成时写半径几何；鼠标拖动改半径分支复用既有代码</td><td class="part">实现已接；交互未人工验</td></tr>
+<tr><td>编辑器映射</td><td><code>RoiSelectControl.xaml:74</code>、<code>ToggleButtonStyle.xaml:1992-2018</code></td><td><code>NativeRoiEditor</code> 的 ToRoiType/Context/UnboundContext 支持 circle；<code>RoiResources.xaml</code> 按原件复制 CircleMesRoiBtnStyle（图标已在仓库）；<code>NativeRoiShapeRow</code> 目录纳入 CircleMes</td><td class="ok">一致</td></tr>
+</table>
+<p><strong>验证</strong>：全量 Release 0 错误；<code>--filter "FullyQualifiedName~NodeRoiResidencyTests|Unmigrated_shape_buttons_are_rejected"</code> <strong>5/5</strong>（圆投影身份/几何往返、CircleMes 不再被形状行拒绝）；<code>--filter "Tool=ColorExtract|Tool=PixelCount|Tool=BlobAnalysis"</code> <strong>19/19</strong>。</p>
+<p><strong>未做</strong>：真实会话里点 CircleMes 按钮拖出圆并写回参数尚未验证（当前只验证了数据/映射/常驻投影）；point/line/caliper 等其余 15 种形状仍未接入，#38 保持进行中。下一步按同一模式做 point/line（几何与 substitute 已齐），再补真实绘制会话用例。</p>
+
 <h2>七、阶段计划与门禁</h2>
 <table>
 <tr><th>阶段</th><th>内容</th><th>准出门（全部满足才进下一阶段）</th></tr>

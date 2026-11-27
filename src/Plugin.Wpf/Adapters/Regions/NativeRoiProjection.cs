@@ -45,7 +45,7 @@ public abstract class NativeRoiProjection : IROI,IROIVisible
         Accepted=item;ImageWidth=imageWidth;ImageHeight=imageHeight;DataChangedCommand=new CommitCommand(this);
     }
     internal static Type ProjectionType(RoiEditItem item)=>item.Geometry.Get<string>("kind") switch
-    {"rectangle"=>typeof(NativeBoxRoiProjection),"sector"=>typeof(NativeSectorRoiProjection),"annulus" when !item.Enabled=>typeof(NativeInheritedAnnulusProjection),"annulus" when !IsFullAnnulus(item.Geometry)=>typeof(NativeSectorRoiProjection),"annulus"=>typeof(NativeRingRoiProjection),"polygon"=>typeof(NativePolygonRoiProjection),_=>throw new NotSupportedException()};
+    {"rectangle"=>typeof(NativeBoxRoiProjection),"sector"=>typeof(NativeSectorRoiProjection),"annulus" when !item.Enabled=>typeof(NativeInheritedAnnulusProjection),"annulus" when !IsFullAnnulus(item.Geometry)=>typeof(NativeSectorRoiProjection),"annulus"=>typeof(NativeRingRoiProjection),"circle"=>typeof(NativeCircleMesRoiProjection),"polygon"=>typeof(NativePolygonRoiProjection),_=>throw new NotSupportedException()};
     internal static bool IsFullAnnulus(RecordValue geometry)=>Math.Abs(Math.Abs(geometry.Get<double>("end-radians")-geometry.Get<double>("start-radians"))-2*Math.PI)<=1e-9;
     internal static NativeRoiProjection Create(NativeRoiSession scope,RoiEditItem item)=>ProjectionType(item) switch
     {
@@ -53,6 +53,7 @@ public abstract class NativeRoiProjection : IROI,IROIVisible
         var type when type==typeof(NativeSectorRoiProjection)=>new NativeSectorRoiProjection(scope,item),
         var type when type==typeof(NativeInheritedAnnulusProjection)=>new NativeInheritedAnnulusProjection(scope,item),
         var type when type==typeof(NativeRingRoiProjection)=>new NativeRingRoiProjection(scope,item),
+        var type when type==typeof(NativeCircleMesRoiProjection)=>new NativeCircleMesRoiProjection(scope,item),
         _=>new NativePolygonRoiProjection(scope,item)
     };
     /// <summary>节点级常驻投影工厂；无会话，编辑时再挂载。</summary>
@@ -63,6 +64,7 @@ public abstract class NativeRoiProjection : IROI,IROIVisible
             var type when type==typeof(NativeSectorRoiProjection)=>new NativeSectorRoiProjection(item,imageWidth,imageHeight),
             var type when type==typeof(NativeInheritedAnnulusProjection)=>new NativeInheritedAnnulusProjection(item,imageWidth,imageHeight),
             var type when type==typeof(NativeRingRoiProjection)=>new NativeRingRoiProjection(item,imageWidth,imageHeight),
+            var type when type==typeof(NativeCircleMesRoiProjection)=>new NativeCircleMesRoiProjection(item,imageWidth,imageHeight),
             _=>new NativePolygonRoiProjection(item,imageWidth,imageHeight)
         };
     protected bool CanStage=>_scope is {} scope&&scope.CanEdit(this);
@@ -252,6 +254,28 @@ public sealed class NativeRingRoiProjection : NativeRoiProjection,INormalizedCir
         var values=PrepareCenter();values["outer-radius"]=outer;values["inner-radius"]=inner;
         // The four-field editor does not reinterpret, round or replace the accepted full-circle angles.
         return RoiGeometryEditing.Checked(values);
+    }
+}
+
+/// <summary>
+/// 原厂 CircleMes 圆测量：单半径圆，几何由 RoiGeometryEditing 的 "circle" 承载
+/// （原厂 CircleMesROI.cs / ICircleMesROI）。
+/// </summary>
+public sealed class NativeCircleMesRoiProjection : NativeRoiProjection,ICircleMesROI
+{
+    internal NativeCircleMesRoiProjection(NativeRoiSession scope,RoiEditItem item):base(scope,item){}
+    internal NativeCircleMesRoiProjection(RoiEditItem item,int imageWidth,int imageHeight):base(item,imageWidth,imageHeight){}
+    internal override IReadOnlyList<NativeRoiField> Fields {get;}=new NativeRoiField[]{new("x",true),new("y",true),new("radius",true)};
+    protected override IEnumerable<string> PropertyNames=>new[]{nameof(Radius)};
+    protected override IEnumerable<string> GeometryKeys=>new[]{"radius"};
+    protected override double AcceptedValue(string key)=>key switch
+    {"x"=>RoiGeometryEditing.Center(Accepted.Geometry).X,"y"=>RoiGeometryEditing.Center(Accepted.Geometry).Y,_=>Accepted.Geometry.Get<double>(key)};
+    public double Radius {get=>Value("radius")/ImageWidth;set=>Stage("radius",value*ImageWidth);}
+    internal override RecordValue Prepare()
+    {
+        var radius=Value("radius");
+        if(!double.IsFinite(radius)||radius<=0||radius>10000)throw new ArgumentException("圆测量半径超出原参数范围。");
+        var values=PrepareCenter();values["radius"]=radius;return RoiGeometryEditing.Checked(values);
     }
 }
 

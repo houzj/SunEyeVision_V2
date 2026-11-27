@@ -30,6 +30,24 @@ public sealed class NodeRoiResidencyTests
     }
 
     [Fact]
+    public void Circle_measurement_uses_its_own_resident_projection()
+    {
+        // 原厂 CircleMes 是单半径圆（CircleMesROI.cs / ICircleMesROI），不能落回圆环投影。
+        var geometry = RoiGeometryEditing.Create("circle", new Point2(10, 10), new Point2(30, 10));
+        var item = new RoiEditItem(RoiDocumentValue.Inspection, Guid.NewGuid(), "圆测量", geometry, true, true);
+
+        var projection = Assert.IsType<NativeCircleMesRoiProjection>(
+            NativeRoiProjection.CreateResident(item, 64, 64));
+        Assert.Equal(20d / 64, projection.Radius, 6);
+        Assert.Equal(new System.Windows.Point(10d / 64, 10d / 64), projection.CenterPoint);
+
+        // 常驻投影无会话，不能暂存编辑；只验证几何原样往返。
+        var prepared = projection.Prepare();
+        Assert.Equal("circle", prepared.Get<string>("kind"));
+        Assert.Equal(20d, prepared.Get<double>("radius"), 6);
+    }
+
+    [Fact]
     public void Resident_projection_rejects_invalid_dimensions()
     {
         Assert.Throws<ArgumentException>(() => NativeRoiProjection.CreateResident(RectItem(), 0, 64));

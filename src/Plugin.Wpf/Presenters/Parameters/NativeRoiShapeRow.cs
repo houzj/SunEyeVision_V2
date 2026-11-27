@@ -27,7 +27,8 @@ public sealed class NativeRoiShapeRow : ContentControl, IDisposable
         ("SectorRing", "annulus", "RingRoiBtnStyle"),
         ("Sector", "sector", "SectorRoiBtnStyle"),
         ("Box", "rectangle", "BoxRoiBtnStyle"),
-        ("Polygon", "polygon", "PolygonRoiBtnStyle")
+        ("Polygon", "polygon", "PolygonRoiBtnStyle"),
+        ("CircleMes", "circle", "CircleMesRoiBtnStyle")
     };
 
     private readonly NativeRoiEditHost _host;

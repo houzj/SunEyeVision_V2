@@ -19,8 +19,12 @@ namespace SunEyeVision.UI.Tests.ParameterDeclarations;
 [Trait("Scope", "Framework")]
 public sealed class ParameterDeclarationRenderTests
 {
+    // 注意：合并运行时 AppContext.BaseDirectory 会指向产品 Release 目录，
+    // 夹具必须按测试程序集位置定位，不能依赖进程基础目录。
     private static string Asset(string name)
-        => System.IO.Path.Combine(AppContext.BaseDirectory, "ParameterDeclarations", "Assets", name);
+        => System.IO.Path.Combine(
+            System.IO.Path.GetDirectoryName(typeof(ParameterDeclarationTests).Assembly.Location)!,
+            "ParameterDeclarations", "Assets", name);
 
     private static CompiledParameterPage CompileBlob()
     {

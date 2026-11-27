@@ -261,6 +261,8 @@ blockquote{border-left:4px solid #e2b13c;background:#fffaf0;margin:12px 0;paddin
 <tr><td>可见性动作</td><td><code>VisibleOperation.cs:19-40</code></td><td>置 <code>TargetObj.CustomVisibleA = true</code>，首次记录原值，<code>ReOperate</code> 时还原</td></tr>
 </table>
 <p><strong>由此确定的实现口径</strong>：①可见性状态就是 <code>CustomVisible</code>，触发器翻转它，回滚靠操作类自记原值；②多规则不是"逐条 apply/revert"，而是"先全回滚、再全应用"；③<code>and</code> 是短路与、<code>or</code> 是短路或，空 <code>LogicCondition</code> 等同 <code>and</code>；④<code>OperationParams</code> 以 <code>;</code> 分段；⑤一个 Setter 可同时执行操作与属性赋值。</p>
+<p><strong>已实现（2026-11-28）</strong>：<code>ParameterTriggerEngine</code> 按上表实现可见性动作：初始可见性取声明 <code>CustomVisible</code>，<code>SetValue</code> 触发两阶段结算，动作自记原值以支持回滚；<code>VisibleOperation</code>/<code>HiddenOperation</code> 之外的动作用 <code>UnsupportedOperations</code> 登记不执行（含位置修正组的 <code>SetValueNullOperaion</code>）。验收断言 5 项：初始可见性、六档阈值的目标集合、跨规则回滚、回到初始值、未实现动作留痕。<strong>未实现</strong>：跨节点条件（<code>名字.属性</code>）直接报错不静默；属性赋值类动作（<code>PropertyName/Value</code>）尚未执行。</p>
+<p><strong>附带修正</strong>：测试夹具原用 <code>AppContext.BaseDirectory</code> 定位资产，合并运行时会指向产品 Release 目录导致全部失败；已改为按测试程序集位置定位（89/89 通过）。</p>
 
 <h2>七、阶段计划与门禁</h2>
 <table>

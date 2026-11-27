@@ -1,6 +1,7 @@
 using System.Windows;
 using SunEyeVision.Plugin.Contracts;
 using SunEyeVision.Plugin.Wpf.Fields;
+using SunEyeVision.Plugin.Wpf.Presenters.Regions;
 using Xunit;
 
 namespace SunEyeVision.UI.Tests;
@@ -108,6 +109,40 @@ public sealed class PixelCountParameterInteractionTests
             Assert.Contains("文本", labels);
             Assert.DoesNotContain("基准点", labels);
             Assert.DoesNotContain("运行点", labels);
+        });
+
+    /// <summary>
+    /// 原厂 <c>Assist0</c> 的第二条 MultiTrigger（Group.xml:282-357，or 逻辑：
+    /// <c>CurValue==False</c> 或 <c>CustomVisible==False</c>）要求清空修正信息与各修正点来源，
+    /// 不是只把界面折叠。此处验证 ClearValues 真的把已有取值写回为空。
+    /// </summary>
+    [Fact]
+    public void Position_correction_clear_nulls_information_and_assist_sources()
+        => UiRuntime.Run(() =>
+        {
+            var writes = new Dictionary<string, ParameterSetting>(StringComparer.Ordinal);
+
+            DeclaredFieldRow Source(string id, string label) => new(
+                new Port(id, DataType.Text, Required: false, EditModes: FieldEditModes.Reference),
+                label, new ConstantSetting("已绑定"), setting => writes[id] = setting);
+
+            var mode = new DeclaredFieldRow(
+                new Port("pose.mode", DataType.Integer, Required: false, EditModes: FieldEditModes.Constant),
+                "选择方式", new ConstantSetting(1L), _ => { });
+            var information = Source("pose.info", "修正信息");
+            using var assist = new NativeAssistUiDraftControls(mode, information,
+                new (int Mode, Func<DeclaredFieldRow> Create)[] { (1, () => Source("pose.base", "基准点")) });
+
+            var basePoint = Assert.Single(
+                UiRuntime.Visuals<DeclaredFieldRow>(assist).Where(row => row.FieldId == "pose.base"));
+            Assert.IsType<ConstantSetting>(information.Setting);
+
+            assist.SetPositionCorrectionEnabled(false);
+            assist.ClearValues();
+
+            Assert.IsType<UnsetSetting>(information.Setting);
+            Assert.IsType<UnsetSetting>(basePoint.Setting);
+            Assert.Equal(typeof(UnsetSetting), writes["pose.info"].GetType());
         });
 
     [Fact]

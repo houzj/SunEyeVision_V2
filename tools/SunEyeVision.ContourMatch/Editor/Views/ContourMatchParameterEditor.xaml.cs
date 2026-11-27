@@ -138,6 +138,9 @@ public partial class ContourMatchParameterEditor : UserControl, IToolSettingsVie
         if (_fixtureAssist is null || _fixtureSwitch is null) return;
         var enabled = _fixtureSwitch.Setting is ConstantSetting { Value: bool value } && value;
         _fixtureAssist.SetPositionCorrectionEnabled(enabled);
+        // 原厂 Assist0 的 or 分支（Group.xml:282-357）：位置修正关闭时清空
+        // 修正信息与各修正点来源，不是只折叠界面。
+        if (!enabled) _fixtureAssist.ClearValues();
     }
 
     public FrameworkElement View => this;

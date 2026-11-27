@@ -67,6 +67,20 @@ public sealed class NativeAssistUiDraftControls : StackPanel, IDisposable
         foreach (var child in Children.OfType<UIElement>()) child.Visibility = Visibility.Visible;
         ProjectVisibility();
     }
+
+    /// <summary>
+    /// 原厂 <c>Assist0</c> 的第二条 MultiTrigger（Group.xml:282-357，<c>LogicCondition=or</c>：
+    /// <c>CurValue==False</c> 或 <c>CustomVisible==False</c>）对修正信息与各修正点执行
+    /// <c>SetValueNullOperaion</c>——位置修正关闭或被隐藏时，这些来源必须清空，不是只折叠界面。
+    /// 覆盖 CorrectInfo（修正信息）与基准点/运行点的坐标、角度、尺度各行。
+    /// </summary>
+    public void ClearValues()
+    {
+        if (_disposed) return;
+        ParameterCleanup.Run(new Action[] { () => _information.TryClear() }
+            .Concat(_rows.Where(row => row.Editor is not null)
+                .Select(row => (Action)(() => row.Editor!.TryClear()))));
+    }
     private void OnUiChanged(){if(!_disposed)Changed?.Invoke();}
     public bool TrySetMode(long mode)=>!_disposed&&_mode.TrySetConstant(mode);
     private IEnumerable<DeclaredFieldRow> ActiveSources => _rows.Select(row => row.Editor).OfType<DeclaredFieldRow>()

@@ -64,7 +64,6 @@ public sealed class NativeStandardBasicPage : IDisposable
         if (_positionCorrectionRow is not null)
             _positionCorrectionRow.Changed += _positionCorrectionChanged;
         _roi.Changed += _roiChanged;
-        ApplyPositionCorrection(ReadPositionCorrectionEnabled());
         ApplyPositionCorrectionVisibility();
     }
 
@@ -138,14 +137,18 @@ public sealed class NativeStandardBasicPage : IDisposable
         // 对应原厂隐藏 Assist0 后其选择方式/基准点子行不再呈现。
         if (_positionCorrectionRow is not null)
             _fields.SetFieldRowsVisibility(new[] { _positionCorrectionFieldId }, !_imageArea);
-        _assist.SetPositionCorrectionEnabled(ReadPositionCorrectionEnabled() && !_imageArea);
+        ApplyPositionCorrection(ReadPositionCorrectionEnabled());
     }
 
     private void ApplyPositionCorrection(bool enabled)
     {
         if (_disposed) return;
+        var effective = enabled && !_imageArea;
         _roi.SetPositionCorrectionEnabled(enabled);
-        _assist.SetPositionCorrectionEnabled(enabled && !_imageArea);
+        _assist.SetPositionCorrectionEnabled(effective);
+        // 原厂 Assist0 的 or 分支（Group.xml:282-357）：CurValue=False 或 CustomVisible=False
+        // 时清空修正信息与各修正点来源。隐藏不等于仅折叠，取值必须一并清空。
+        if (!effective) _assist.ClearValues();
     }
 
     public void Dispose()

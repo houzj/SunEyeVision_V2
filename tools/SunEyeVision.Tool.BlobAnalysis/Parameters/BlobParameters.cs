@@ -812,7 +812,13 @@ internal sealed class BlobUiComposition : IDisposable
         _roiUi?.SetPositionCorrectionEnabled(state.Enabled);
         ProjectRoiInputVisibility(state.Enabled);
         _assistPointVisibility.Visibility=state.Enabled?Visibility.Visible:Visibility.Collapsed;
-        if(_assistUi is {} assist)assist.SetPositionCorrectionEnabled(state.Enabled);
+        if(_assistUi is {} assist)
+        {
+            assist.SetPositionCorrectionEnabled(state.Enabled);
+            // 原厂 Assist0 的 or 分支（Group.xml:282-357）：位置修正关闭或被隐藏时
+            // 清空修正信息与各修正点来源，不是只折叠界面。
+            if(!state.Enabled)assist.ClearValues();
+        }
     }
     private void OnInputChanged(){RefreshSupported();Notify();}
     private bool ReadPositionCorrectionEnabled()

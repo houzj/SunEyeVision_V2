@@ -29,7 +29,7 @@ public sealed class DeclaredOutputSnapshot : IDisposable
         _valueResources=resources;_resources=resources is null?null:new ResultResourceOwner(resources.Dispose);
         ExecutionIdentity=executionIdentity;Judgment=judgment;ExecutionTimeMs=elapsed;Output=output;
         Diagnostics=Array.AsReadOnly(diagnostics.ToArray());
-        ResultRecords = ResultHistoryBuffer.Freeze(this);
+        ResultRecords = ResultHistoryBuffer.Freeze(this,_values);
         Fields=new System.Collections.ObjectModel.ReadOnlyDictionary<string,DeclaredOutputField>(
             fields is null?schema.Outputs.ToDictionary(port=>port.Id,port=>new DeclaredOutputField(port.Id,schema.FindOutputDisplay(port.Id)?.DisplayName??port.Id,"",null,null,null,schema.FindOutputDisplay(port.Id)?.DisplayInResultPanel??true))
                 :fields.ToDictionary(item=>item.Key,item=>schema.FindOutputDisplay(item.Key) is {} display
@@ -76,7 +76,8 @@ public sealed class DeclaredOutputSnapshot : IDisposable
             var status=outcome.Success?ExecutionStatus.Success:
                 executionIdentity.CancellationToken.IsCancellationRequested?ExecutionStatus.Cancelled:
                 outcome.Suppressed?ExecutionStatus.NotExecuted:ExecutionStatus.Failed;
-            var outputSchema=new ToolSchema(Array.Empty<Port>(),schema.Outputs,outputDisplay:schema.OutputDisplay);
+            var outputSchema=new ToolSchema(Array.Empty<Port>(),schema.Outputs,outputDisplay:schema.OutputDisplay,
+                resultRecords:schema.ResultRecords);
             var values=outcome.Success?new InputValues(outputSchema.Outputs,
                 outcome.Output?.ToValues()??throw new ArgumentException("A successful invocation has no output.")):
                 status==ExecutionStatus.Failed&&outcome.Output is not null

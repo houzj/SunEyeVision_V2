@@ -14,8 +14,10 @@ public sealed class FrameMeanDeclarationTests
     {
         var tool=new FrameMeanTool();
         Assert.Equal("FrameMean",tool.ToolId);
-        Assert.Equal("帧均值",tool.Catalog.DisplayName);
+        Assert.Equal("帧平均",tool.Catalog.DisplayName);
         Assert.Equal("图像处理",tool.Catalog.Category);
+        // 原厂 ToolItemInfo.xml priority=19。
+        Assert.Equal(19,tool.Catalog.Order);
         Assert.False(string.IsNullOrWhiteSpace(tool.Catalog.Description));
         var components=typeof(FrameMeanTool).Assembly.GetCustomAttributes<ToolComponentAttribute>().ToArray();
         Assert.Equal(2,components.Length);
@@ -33,11 +35,12 @@ public sealed class FrameMeanDeclarationTests
     }
 
     [Fact]
-    public void Describe_declares_one_image_reference_input_and_all_output_ports()
+    public void Describe_declares_the_original_image_input_parameter_and_all_output_ports()
     {
         var schema=FrameMeanTool.Schema;
-        var input=Assert.Single(schema.Inputs);
-        Assert.Equal(FrameMeanTool.ImageInput,input.Id);
+        // 原厂 Algorithm.xml 声明输入，AlgorithmTab.xml 声明 ProcStep；执行 Schema 两者合并。
+        Assert.Equal(new[]{FrameMeanTool.ImageInput,FrameMeanFields.ProcStep},schema.Inputs.Select(port=>port.Id));
+        var input=schema.Inputs.Single(port=>port.Id==FrameMeanTool.ImageInput);
         Assert.Equal(TypeRef.ResourceOf(ResourceKind.Image),input.Type);
         Assert.True(input.Required);
         Assert.Equal(FieldEditModes.Reference,input.EditModes);
@@ -64,7 +67,7 @@ public sealed class FrameMeanDeclarationTests
         }
         Assert.Equal(NumericStorage.Int32,FrameMeanOutput.Ports.Single(port=>port.Id==FrameMeanOutput.ImageCount).Storage);
         Assert.Equal(NumericStorage.Float32,FrameMeanOutput.Ports.Single(port=>port.Id==FrameMeanOutput.ModuleRunTime).Storage);
-        var schema=FrameMeanTool.Schema;
+        var schema=new FrameMeanTool().ResultSchema;
         Assert.False(schema.FindOutputDisplay(FrameMeanOutput.ModuleStatus)!.DisplayInResultPanel);
         foreach(var portId in expected.Keys)
             Assert.NotNull(schema.FindOutputDisplay(portId));
@@ -130,5 +133,10 @@ public sealed class FrameMeanDeclarationTests
             if(portId==FrameMeanOutput.Image)
                 Assert.All(new[]{"data","width","height","pixel-format"},member=>Assert.NotNull(node!.Children.SingleOrDefault(child=>child.FieldId==member)));
         }
+        // 原厂 Data Record：Content="ModuleStatus:{0},Image Num:{1} " Mapping="ModuStatus,ImgCount"
+        // （IMVSFrameMeanModuDisplay.xml:33-38）。
+        var record=Assert.Single(tool.ResultSchema.ResultRecords);
+        Assert.Equal("ModuleStatus:{0},Image Num:{1} ",record.Content);
+        Assert.Equal(new[]{FrameMeanOutput.ModuleStatus,FrameMeanOutput.ImageCount},record.Mapping);
     }
 }

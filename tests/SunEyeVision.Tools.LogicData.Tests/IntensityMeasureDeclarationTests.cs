@@ -90,6 +90,15 @@ public sealed class IntensityMeasureDeclarationTests
         Assert.Equal(IntensityMeasureOutput.Histogram, chart.Values.PortId);
         Assert.Empty(chart.Values.MemberFieldPath);
         Assert.Equal(0, chart.Width);
+        // 原厂 Data Record 的模板与通道顺序（IMVSIntensityMeasureModuDisplay.xml:51-56）。
+        var record = Assert.Single(Tool.ResultSchema.ResultRecords);
+        Assert.Equal("ModuleStatus:{0}MinValue:{1} MaxValue:{2} AvgValue:{3} StdValue:{4} Contrast:{5}",
+            record.Content);
+        Assert.Equal(new[]
+        {
+            IntensityMeasureOutput.Status, IntensityMeasureOutput.LumMin, IntensityMeasureOutput.LumMax,
+            IntensityMeasureOutput.LumMean, IntensityMeasureOutput.LumStd, IntensityMeasureOutput.HistContrast
+        }, record.Mapping);
         Assert.Equal(IntensityMeasureOutput.Rows, Tool.ResultDisplay.Rows.PortId);
         Assert.Equal(IntensityMeasureOutput.Rows, Tool.ResultDisplay.GeometrySource.PortId);
         Assert.Equal(IntensityMeasureOutput.Region, Tool.ResultDisplay.GeometrySource.MemberFieldPath.Single());

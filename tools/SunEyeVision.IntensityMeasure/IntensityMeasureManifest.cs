@@ -125,7 +125,20 @@ internal static class IntensityMeasureManifest
             // 原厂 LumHistogram 是独立的 datachart 对象：
             // VerticalAxis Mapping="LumHistogram"，未声明 Width（图表与结果表并存）
             // （IMVSIntensityMeasureModuDisplay.xml:63-67）。
-            chart: new ToolResultChart(IntensityMeasureOutput.Histogram, "LumHistogram")),
+            chart: new ToolResultChart(IntensityMeasureOutput.Histogram, "LumHistogram"),
+            // 原厂 Data Record：Content="ModuleStatus:{0}MinValue:{1} MaxValue:{2} AvgValue:{3} StdValue:{4} Contrast:{5}"
+            // Mapping="ModuStatus,LumMin,LumMax,LumMean,LumStd,HistContrast"
+            // （IMVSIntensityMeasureModuDisplay.xml:51-56）。
+            records: new[]
+            {
+                new ToolResultRecord(
+                    "ModuleStatus:{0}MinValue:{1} MaxValue:{2} AvgValue:{3} StdValue:{4} Contrast:{5}",
+                    new[]
+                    {
+                        IntensityMeasureOutput.Status, IntensityMeasureOutput.LumMin, IntensityMeasureOutput.LumMax,
+                        IntensityMeasureOutput.LumMean, IntensityMeasureOutput.LumStd, IntensityMeasureOutput.HistContrast
+                    })
+            }),
         new ToolDisplayDeclaration(new[]
         {
             // 原厂 Display.xml 的 Result List 主图形样式；结果页不显示该行。

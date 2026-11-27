@@ -251,4 +251,29 @@ public sealed class IntensityMeasureExecutionTests
         // 输出作用域释放后输入仍然可用，说明资源所有权没有越界。
         Assert.Equal(Size * Size, image.CopyPixels().Length);
     }
+
+    /// <summary>
+    /// 历史结果“模块数据”按原厂 datarecord 的 Content 模板与 Mapping 通道顺序生成
+    /// （IMVSIntensityMeasureModuDisplay.xml:51-56）。
+    /// </summary>
+    [Fact]
+    public async Task History_record_follows_the_original_datarecord_template_and_channel_order()
+    {
+        var resources = new FrozenOutputResources();
+        var image = resources.CreateGray8(Size, Size, Gradient());
+        var outcome = await RunAsync(Inputs(image), resources: resources);
+        var output = Succeed(outcome);
+        var owner = new ToolExecutionOwner();
+        var identity = owner.Begin("history-node", Guid.NewGuid(), "intensity-measure-test");
+        // 输出与资源所有权转给快照，由快照统一释放。
+        using var snapshot = DeclaredOutputSnapshot.Capture(new IntensityMeasureTool().ResultSchema, 0, identity,
+            "history-node", new ToolOutcome(true, output, BusinessJudgment.NotEvaluated, Array.Empty<Diagnostic>()),
+            resources, 0);
+        var text = Assert.Single(snapshot.ResultRecords);
+        Assert.StartsWith("ModuleStatus:1MinValue:0 MaxValue:15 AvgValue:7.5", text, StringComparison.Ordinal);
+        Assert.Contains("StdValue:4.6097", text, StringComparison.Ordinal);
+        Assert.EndsWith("Contrast:15", text, StringComparison.Ordinal);
+        // 模板占位必须全部替换，不允许把 {0} 之类的原文带进历史。
+        Assert.DoesNotContain('{', text);
+    }
 }

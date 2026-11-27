@@ -119,6 +119,46 @@ public sealed record ToolResultSlots
 }
 
 /// <summary>
+/// 历史结果里的一条记录：对应原件 Display.xml 的 <c>&lt;Object Type="datarecord"&gt;</c>。
+/// <para>
+/// 原件在每次执行后按 <c>Content</c> 模板 + <c>Mapping</c> 通道列表生成文本
+/// （<c>IMVSFrameMeanModuDisplay.xml:33-38</c>、<c>IMVSIntensityMeasureModuDisplay.xml:51-56</c>），
+/// 由历史页签显示在“模块数据”列（<c>ModuleResultView.xaml:303-322</c>）；
+/// 所有通道都取不到值时该行不出现（<c>Object.cs:1081-1087</c>、<c>ModuleDisplayDecorator.cs:793-800</c>）。
+/// </para>
+/// </summary>
+public sealed record ToolResultRecord
+{
+    private static readonly System.Text.RegularExpressions.Regex Placeholder =
+        new(@"\{([^{}]*)\}", System.Text.RegularExpressions.RegexOptions.CultureInvariant);
+
+    public ToolResultRecord(string content, IEnumerable<string> mapping)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(content);
+        var channels = (mapping ?? throw new ArgumentNullException(nameof(mapping))).ToArray();
+        if (channels.Length == 0) throw new ArgumentException("历史记录至少需要一个映射通道。", nameof(mapping));
+        if (channels.Any(string.IsNullOrWhiteSpace))
+            throw new ArgumentException("历史记录映射通道不能为空。", nameof(mapping));
+        // 原件模板只用 {0}/{1} 序号占位；具名占位（原厂按数组展开时才用 {ID}）不在本批语义内，
+        // 声明期直接拒绝，避免运行期静默输出未替换的原文。
+        foreach (System.Text.RegularExpressions.Match match in Placeholder.Matches(content))
+        {
+            var index = match.Groups[1].Value;
+            if (!int.TryParse(index, System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out var position)
+                || position >= channels.Length)
+                throw new ArgumentException($"历史记录模板占位 {{{index}}} 没有对应的映射通道。", nameof(content));
+        }
+        Content = content;
+        Mapping = Array.AsReadOnly(channels);
+    }
+
+    /// <summary>原件 datarecord 的 <c>Content</c> 模板（<c>{0}</c> 按 <see cref="Mapping"/> 顺序取值）。</summary>
+    public string Content { get; }
+    /// <summary>原件 datarecord 的 <c>Mapping</c>：按顺序取值的已声明结果字段。</summary>
+    public IReadOnlyList<string> Mapping { get; }
+}
+
+/// <summary>
 /// 结果图表对象：对应原件 Display.xml 的 <c>&lt;Object Type="datachart"&gt;</c>。
 /// <para>
 /// 原件把图表与结果表分成两个显示对象（<c>IMVSIntensityMeasureModuDisplay.xml:57-67</c>：
@@ -158,7 +198,7 @@ public sealed record ToolResultDeclaration
         ToolResultSlots? slots = null, IReadOnlyList<ToolResultColumn>? columns = null,
         ResultProjectionKind kind = ResultProjectionKind.StandardTable, string? rendererKey = null,
         ResultDisplayColor? selectedRectangleColor = null, ToolResultShape shape = ToolResultShape.Rows,
-        ToolResultChart? chart = null)
+        ToolResultChart? chart = null, IEnumerable<ToolResultRecord>? records = null)
     {
         ArgumentNullException.ThrowIfNull(fields);
         if (fields.Count == 0) throw new ArgumentException("结果声明至少需要一个字段。", nameof(fields));
@@ -194,6 +234,16 @@ public sealed record ToolResultDeclaration
             throw new ArgumentException("Renderer 投影必须声明渲染键。", nameof(rendererKey));
         if (chart is not null && !ids.Contains(chart.FieldId))
             throw new ArgumentException("结果图表必须引用已声明的结果字段。", nameof(chart));
+        var declaredRecords = (records ?? Array.Empty<ToolResultRecord>()).ToArray();
+        if (declaredRecords.Any(record => record is null))
+            throw new ArgumentException("历史记录声明不能包含空项。", nameof(records));
+        if (declaredRecords.Length != 0 && shape != ToolResultShape.PropertyList)
+            // 行表形态的通道是行内成员，需要按行展开；本批只实现“每个通道一个输出端口”的属性列形态。
+            throw new ArgumentException("历史记录通道目前只支持属性列形态的结果输出端口。", nameof(records));
+        foreach (var record in declaredRecords)
+            foreach (var channel in record.Mapping)
+                if (!ids.Contains(channel))
+                    throw new ArgumentException($"历史记录映射引用了未声明的结果字段：{channel}。", nameof(records));
         RowsPortId = rowsPortId;
         Fields = Array.AsReadOnly(fields.ToArray());
         Slots = slots;
@@ -203,6 +253,7 @@ public sealed record ToolResultDeclaration
         SelectedRectangleColor = selectedRectangleColor;
         Shape = shape;
         Chart = chart;
+        Records = Array.AsReadOnly(declaredRecords);
     }
 
     /// <summary>行表形态的行端口身份；属性列形态为 null。</summary>
@@ -216,6 +267,8 @@ public sealed record ToolResultDeclaration
     public string? RendererKey { get; }
     /// <summary>原件 Display.xml 的 datachart 对象；为空表示该工具没有图表。</summary>
     public ToolResultChart? Chart { get; }
+    /// <summary>原件 Display.xml 的 datarecord 对象：历史结果“模块数据”列的行文本。</summary>
+    public IReadOnlyList<ToolResultRecord> Records { get; }
     /// <summary>选中匹配框颜色（原件 SelectedRectangleColor）；为空表示用系统默认。</summary>
     public ResultDisplayColor? SelectedRectangleColor { get; }
 }

@@ -15,7 +15,7 @@ public sealed class ToolSchema
     public ToolSchema(IEnumerable<Port> inputs, IEnumerable<Port> outputs,ToolPresentation? presentation=null,string? workflowImageInputId=null,
         IEnumerable<OutputDisplayNode>? outputDisplay=null, IEnumerable<ControlOutput>? controlOutputs=null,
         IEnumerable<RoiGroupDeclaration>? roiGroups=null, IEnumerable<RoiAssistDeclaration>? assistGroups=null,
-        IEnumerable<Port>? externalInputs=null)
+        IEnumerable<Port>? externalInputs=null, IEnumerable<Manifest.ToolResultRecord>? resultRecords=null)
     {
         RoiGroups=Array.AsReadOnly((roiGroups??Array.Empty<RoiGroupDeclaration>()).ToArray());
         AssistGroups=Array.AsReadOnly((assistGroups??Array.Empty<RoiAssistDeclaration>()).ToArray());
@@ -45,6 +45,13 @@ public sealed class ToolSchema
         presentation?.Validate(Inputs, ExternalInputs);Presentation=presentation;
         OutputDisplay=OutputDisplayNode.Freeze(outputDisplay??Array.Empty<OutputDisplayNode>());
         OutputDisplayNode.Validate(OutputDisplay,Outputs);
+        // 原厂 datarecord 的映射通道是结果输出通道（Object.cs:1075-1079 按通道名取结果值），
+        // 因此这里要求每个通道都是已声明的输出端口。
+        ResultRecords=Array.AsReadOnly((resultRecords??Array.Empty<Manifest.ToolResultRecord>()).ToArray());
+        foreach(var record in ResultRecords)
+            foreach(var channel in record.Mapping)
+                if(!Outputs.Any(port=>port.Id==channel))
+                    throw new ArgumentException("历史记录映射必须指向已声明的结果输出端口："+channel);
         ControlOutputs=Array.AsReadOnly((controlOutputs??Array.Empty<ControlOutput>()).ToArray());
         if (ControlOutputs.Any(item => item is null || string.IsNullOrWhiteSpace(item.Id) || string.IsNullOrWhiteSpace(item.DisplayName))
             || ControlOutputs.Select(item => item.Id).Distinct(StringComparer.Ordinal).Count() != ControlOutputs.Count)
@@ -89,6 +96,8 @@ public sealed class ToolSchema
     public IReadOnlyList<Port> Outputs { get; }
     public ToolPresentation? Presentation { get; }
     public IReadOnlyList<OutputDisplayNode> OutputDisplay {get;}
+    /// <summary>历史结果“模块数据”列的行声明（原厂 datarecord）；空表示该工具不产生历史文本。</summary>
+    public IReadOnlyList<Manifest.ToolResultRecord> ResultRecords {get;}
     /// <summary>Declared control-flow outputs; empty for tools that cannot branch. Their order
     /// defines the branch indexes a run reports, which the host maps to outgoing edges.</summary>
     public IReadOnlyList<ControlOutput> ControlOutputs {get;}

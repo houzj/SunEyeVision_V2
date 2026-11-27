@@ -5,7 +5,7 @@ using SunEyeVision.Plugin.Contracts.Results.Presentation;
 namespace SunEyeVision.Tool.FrameMean.Runtime;
 
 /// <summary>
-/// 帧均值的声明唯一真源（原厂 <c>IMVSFrameMeanModuAlgorithm.xml</c> +
+/// 帧平均的声明唯一真源（原厂 <c>IMVSFrameMeanModuAlgorithm.xml</c> +
 /// <c>IMVSFrameMeanModuAlgorithmTab.xml</c> + <c>IMVSFrameMeanModuDisplay.xml</c>）。
 /// 参数页、输入行、结果树、属性列投影与显示配置全部由这里生成。
 /// </summary>
@@ -28,7 +28,7 @@ internal static class FrameMeanManifest
     });
 
     private static ToolManifest Build() => new(
-        "FrameMean", "帧均值", "多帧图像统计平均，输出累计均值图像", "frame-mean", "图像处理", 10,
+        "FrameMean", "帧平均", "多帧图像统计平均，输出累计平均图像", "frame-mean", "图像处理", 19,
         new[]
         {
             // 原厂 ProcStep：文本枚举，取值 1/2/3，默认统计当前图像。
@@ -66,10 +66,19 @@ internal static class FrameMeanManifest
                 new ToolResultColumn(ModuleTime, "模块耗时", key: "time")
             },
             kind: ResultProjectionKind.PropertyList,
-            shape: ToolResultShape.PropertyList),
+            shape: ToolResultShape.PropertyList,
+            // 原厂 Data Record：Content="ModuleStatus:{0},Image Num:{1} "
+            // Mapping="ModuStatus,ImgCount"（IMVSFrameMeanModuDisplay.xml:33-38）。
+            records: new[]
+            {
+                new ToolResultRecord("ModuleStatus:{0},Image Num:{1} ",
+                    new[] { ModuleStatus, ImageCount })
+            }),
         new ToolDisplayDeclaration(new[]
         {
-            // 原厂 Display.xml 只有一个 CheckZone 对象：ok=#0000ff、ng=#ff0000、linewidth=2。
+            // 原厂 Display.xml 另有 InImage/OutImage/Data Record；ResultShow 页只把
+            // ROI(CheckZone) 暴露为可配置图形行，因此当前清单只声明这一行：
+            // ok=#0000ff、ng=#ff0000、linewidth=2。
             new ToolDisplayItem(ToolDisplayRole.Inspection, "检测区域", groupKey: "check-zone",
                 ok: new ResultDisplayColor(0, 0, 255), ng: new ResultDisplayColor(255, 0, 0), width: 2)
         }),

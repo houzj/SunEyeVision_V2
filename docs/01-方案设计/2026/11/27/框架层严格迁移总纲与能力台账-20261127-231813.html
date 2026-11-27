@@ -556,6 +556,10 @@ blockquote{border-left:4px solid #e2b13c;background:#fffaf0;margin:12px 0;paddin
 <p>说明原厂完整 AlgorithmTab 与现有 <code>BlobSettings</code> 不是同一份字段集合（可能来自被注释的页、未展开的组或命名差异）。在这些字段补齐映射前，直接把 <code>SettingsSchema</code> 切到编译产物会让设置模型丢字段，属不可接受回归。</p>
 <p><strong>结论</strong>：#31 的 Blob 切换暂缓；下一步先逐项定位缺失字段在原厂 XML 中的位置（或被注释原因），确定是编译器漏收还是应当从设置模型移除，再切换。诊断用例未入库，避免失败用例干扰。</p>
 
+<h3>6.43 缺口定性：不是字段缺失，是名称映射（#31，2026-11-28）</h3>
+<p>反查原厂 <code>IMVSBlobFindModuAlgorithmTab.xml:330-341</code>：这些值叫 <code>LowSoftThreshold</code>/<code>HightSoftThreshold</code>；本方 <code>BlobParameters.xml:26-29</code> 的内部属性叫 <code>FixedSoftLowerThreshold</code> 等，并通过 <code>bindingName</code> 指回原厂名。也就是说编译产物有这些控件，只是与 <code>BlobSettings</code> 属性名不同。</p>
+<p><strong>结论</strong>：切换 <code>SettingsSchema</code> 不能按 id 直接等价，必须走 <code>bindingName</code> 反向映射（原厂控件名 → 本方属性/字段）。这层映射已有数据源（<code>BlobParameterDefinition.ParameterBindingNames</code>），下一片实现映射后再切，不会丢字段。</p>
+
 <h2>七、阶段计划与门禁</h2>
 <table>
 <tr><th>阶段</th><th>内容</th><th>准出门（全部满足才进下一阶段）</th></tr>

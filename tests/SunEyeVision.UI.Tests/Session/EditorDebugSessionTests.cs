@@ -182,6 +182,20 @@ public sealed class EditorDebugSessionTests
   Assert.Equal(2, fixture.Main.ResultHistory.Count);
  });
 
+ [Fact] public void Current_result_tab_is_visible_before_first_run_for_datalist_tools()=>UiRuntime.Run(()=>
+ {
+  using var fixture = new DocumentUiFixture();
+  var source = fixture.Add();
+  var blob = fixture.Add("BlobAnalysis", 350, 240);
+  fixture.ConfigureImage(source, fixture.Image());
+  fixture.Connect(source, blob);
+  fixture.Main.SelectedNode = blob;
+  UiRuntime.Pump();
+  var shell = Assert.Single(UiRuntime.Visuals<ResultWorkspaceShell>(fixture.Results));
+  var currentTab = Assert.IsType<TabItem>(shell.FindName("CurrentResultTab"));
+  Assert.True(shell.HasDataList);
+  Assert.Equal(Visibility.Visible, currentTab.Visibility);
+ });
  [Fact] public void Hidden_current_result_table_reads_latest_publication_when_selected_again()=>UiRuntime.Run(()=>
  {
   using var fixture = new DocumentUiFixture();

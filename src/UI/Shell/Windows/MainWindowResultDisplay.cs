@@ -48,6 +48,17 @@ public partial class MainWindowViewModel
   control.ResultDisplayEdited+=next.Edited;control.ResultDisplayBound+=next.Bound;control.Loaded+=next.Loaded;control.IsVisibleChanged+=next.Visibility;
   NotifyResultDisplayChanged();return next;
  }
+ /// <summary>
+ /// 原厂 ModuleResultView 的页签可见性只看声明，不依赖已有执行结果；
+ /// 节点/文档切换的过渡态返回 null，由调用方退回最近一次状态。
+ /// </summary>
+ internal bool? SelectedNodeDeclaresDataList()
+ {
+  var session=DocumentManager.CurrentSession;var node=SelectedNode;var workflowId=WorkflowTabViewModel.SelectedTab?.CurrentWorkflowId;
+  if(session is null||node is null||workflowId is null)return null;
+  try{return session.GetNodeResultPresentation(workflowId,node).Display is not null;}
+  catch(InvalidOperationException){return null;}
+ }
  internal ResultDisplayState? CaptureCurrentResultDisplay(IResultPublication expectedPublication)
  {
   var session=DocumentManager.CurrentSession;var node=SelectedNode;var workflowId=WorkflowTabViewModel.SelectedTab?.CurrentWorkflowId;

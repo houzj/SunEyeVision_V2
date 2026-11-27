@@ -394,7 +394,8 @@ blockquote{border-left:4px solid #e2b13c;background:#fffaf0;margin:12px 0;paddin
 <li><code>ResultWorkspacePresenter.Display.cs</code> 在结果显示刷新时用 <code>ResultDisplayState.Descriptor != null</code> 写 <code>HasDataList</code>，不再由内容是否为空推断。</li>
 </ul>
 <p><strong>验证</strong>：全量 Release 0 错误；新增 <code>Current_result_tab_visibility_follows_datalist_declaration</code> 1/1；<code>Hidden_current_result_table_reads_latest_publication_when_selected_again</code> 1/1；Blob 三页签 4/4。</p>
-<p><strong>未做/未验</strong>：<code>CaptureCurrentResultDisplay</code> 需要已有发布/快照，因此“首次运行前”的页签可见性仍按无声明处理；要完全对齐需从节点工具定义直接读 <code>ResultDisplayDescriptor</code>（不依赖发布），留待 #30 后续片。双缓冲、执行计数刷新、节点绑定三项未动。</p>
+<p><strong>首次运行前</strong>：新增 <code>MainWindowViewModel.SelectedNodeDeclaresDataList()</code>，直接向 <code>DocumentSession.GetNodeResultPresentation</code> 取 <code>ResultDisplayDescriptor</code>（不依赖发布/快照），presenter 优先用它、过渡态再退回最近状态。新增用例 <code>Current_result_tab_is_visible_before_first_run_for_datalist_tools</code> 断言 Blob 未执行时页签已可见。</p>
+<p><strong>未做</strong>：双缓冲、执行计数刷新、节点绑定三项未动。</p>
 
 <h2>七、阶段计划与门禁</h2>
 <table>

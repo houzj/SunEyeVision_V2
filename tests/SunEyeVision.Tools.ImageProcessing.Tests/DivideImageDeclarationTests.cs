@@ -322,4 +322,13 @@ public sealed class DivideImageDeclarationTests
             Assert.True(span.Start + span.Size <= extent + 0.00001d);
         });
     }
+
+    [Fact]
+    public void History_record_matches_the_original_datarecord_template()
+    {
+        // 原厂 datarecord：Content="Module Status:{0} " Mapping="ModuStatus"。
+        var record = Assert.Single(new DivideImageTool().ResultSchema.ResultRecords);
+        Assert.Equal("Module Status:{0} ", record.Content);
+        Assert.Equal(new[] { DivideImageOutput.ModuleStatus }, record.Mapping);
+    }
 }

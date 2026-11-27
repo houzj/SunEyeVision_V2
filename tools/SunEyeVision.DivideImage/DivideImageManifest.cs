@@ -44,23 +44,24 @@ internal static class DivideImageManifest
                 "ROI区域", DataType.Boolean, false,
                 propertyName: nameof(DivideImageSettings.PositionCorrectionEnabled),
                 displayType: DeclaredFieldTemplateKey.Boolean),
-            new ToolParameterDeclaration(DivideImageFields.Columns, "X方向划片数量",
+            // 标签取原件 zh-cn（RunParam_NumX = X方向划片数），不加自拟后缀。
+            new ToolParameterDeclaration(DivideImageFields.Columns, "X方向划片数",
                 DivideImageFields.Section, DataType.Integer, 1L,
                 minimum: 1, maximum: DivideImageFields.MaximumDivisionsPerAxis, step: 1, decimals: 0,
                 storage: NumericStorage.Int32, propertyName: nameof(DivideImageSettings.Columns),
                 displayType: DeclaredFieldTemplateKey.Integer),
-            new ToolParameterDeclaration(DivideImageFields.Rows, "Y方向划片数量",
+            new ToolParameterDeclaration(DivideImageFields.Rows, "Y方向划片数",
                 DivideImageFields.Section, DataType.Integer, 1L,
                 minimum: 1, maximum: DivideImageFields.MaximumDivisionsPerAxis, step: 1, decimals: 0,
                 storage: NumericStorage.Int32, propertyName: nameof(DivideImageSettings.Rows),
                 displayType: DeclaredFieldTemplateKey.Integer),
-            new ToolParameterDeclaration(DivideImageFields.OverlapX, "X方向重叠率 (%)",
+            new ToolParameterDeclaration(DivideImageFields.OverlapX, "X方向重叠率",
                 DivideImageFields.Section, DataType.Integer, 0L,
                 minimum: DivideImageFields.MinimumOverlapPercent,
                 maximum: DivideImageFields.MaximumOverlapPercent, step: 1, decimals: 0,
                 storage: NumericStorage.Int32, propertyName: nameof(DivideImageSettings.OverlapX),
                 displayType: DeclaredFieldTemplateKey.Integer),
-            new ToolParameterDeclaration(DivideImageFields.OverlapY, "Y方向重叠率 (%)",
+            new ToolParameterDeclaration(DivideImageFields.OverlapY, "Y方向重叠率",
                 DivideImageFields.Section, DataType.Integer, 0L,
                 minimum: DivideImageFields.MinimumOverlapPercent,
                 maximum: DivideImageFields.MaximumOverlapPercent, step: 1, decimals: 0,
@@ -91,8 +92,20 @@ internal static class DivideImageManifest
                 new ToolResultColumn(DivideImageOutput.ModuleRunTime, "模块耗时", 3, "ms", key: "time")
             },
             kind: ResultProjectionKind.PropertyList,
-            shape: ToolResultShape.PropertyList),
-        // 本工具没有 ImageViewConfig：结果树直接由结果字段生成，显示配置为空。
+            shape: ToolResultShape.PropertyList,
+            // 原厂 Data Record：Content="Module Status:{0} " Mapping="ModuStatus"
+            // （IMVSDivideImageModuDisplay.xml 的 datarecord）。
+            records: new[]
+            {
+                new ToolResultRecord("Module Status:{0} ", new[] { DivideImageOutput.ModuleStatus })
+            }),
+        // 原件 Display.xml 确实没有 ImageViewConfig（结果树由结果字段生成），但另有一个独立的
+        // <Object Name="OutputBox" Type="rect" okcolor="#0000ff" ngcolor="#ff0000" linewidth="2">
+        // 用于叠加分片矩形（数据源 DivideRectCenterX/Y、DivideRectWidth/Height）。
+        // 「没有 ImageViewConfig」推不出「显示配置为空」——两者在原厂是不同机制。
+        // 本工具的投影是 PropertyList，不支持行式叠加（ResultDisplayDescriptor 需要
+        // rows/identity/rectangle/geometrySource/textValue/passed 这套行路径），故 OutputBox 未渲染。
+        // 要补它需先把投影改为 Rows，而不是只加一个显示组。
         new ToolDisplayDeclaration(Array.Empty<ToolDisplayItem>()),
         ToolInputTemplate.Image,
         nodeDisplayType: "IMAGE",

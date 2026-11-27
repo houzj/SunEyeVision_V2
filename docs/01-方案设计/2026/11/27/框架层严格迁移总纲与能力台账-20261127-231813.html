@@ -478,6 +478,11 @@ blockquote{border-left:4px solid #e2b13c;background:#fffaf0;margin:12px 0;paddin
 <p>复核原厂 <code>ROISelecter.cs:1833-1836</code>：DoubleBox 走 <code>SetDefault()</code>，不进 <code>DrawROIType</code>；<code>:2159-2167</code> 只把 <code>CurValueA</code> 设为 <code>{255,0}</code> 并 <code>SetParamUnit</code>。<code>GetRoiModelType</code>（:1857-1900）也没有 DoubleBox/QuadraBox 分支。说明它们不是“一次拖拽完成多个 ROI”，而是写默认参数值，由参数/算法侧生成。</p>
 <p><strong>结论</strong>：6.28 之后设想的“扩展 CompleteDraw 为多结果”是<strong>本方推断，不是原厂方式</strong>，已撤回该前提。下一步先取证 <code>CurValueA={255,0}</code> 的二进制语义与 <code>GetParamUnit/PreExecuteRun</code> 如何生成默认框，再决定本方实现；不按自研多结果合同硬做。</p>
 
+<h3>6.30 DoubleBox/QuadraBox 的二进制语义（#38，2026-11-28）</h3>
+<p>原厂 <code>ROISelecter.cs:1140-1160</code> 的 ROI 二进制协议：首字节 <code>ROIType</code>、次字节数量，随后按类型读取 payload；<code>SetDefault</code> 写入 <code>{255,0}</code> 即 <code>ROIType=Default(255)</code>、数量 0。</p>
+<p><strong>结论</strong>：DoubleBox/QuadraBox 的按钮只是把参数置成“Default/空”，并不产生可绘制几何；真正的默认框由参数/算法侧在执行前生成，不属于 ROI 编辑器的拖拽形状。因此它们不应进入 #38 的“20 个形状全部可绘制”清单；本方的形状行也不应给它们接绘制入口。</p>
+<p>OverSector/MatrixCircle/Coordinate 仍按各自 payload 与 <code>GetRoiModelType</code> 的映射评估；不为无绘制模型的按钮造几何。</p>
+
 <h2>七、阶段计划与门禁</h2>
 <table>
 <tr><th>阶段</th><th>内容</th><th>准出门（全部满足才进下一阶段）</th></tr>

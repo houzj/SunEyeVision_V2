@@ -60,6 +60,15 @@ public sealed class BlobTool : IToolDefinition<BlobSettings, BlobOutput>, IToolR
         {
             new ToolResultRecord("Module Status:{0}Blob Numer{1}Total Area{2}",
                 new[]{ BlobSchema.ModuleStatusPort, BlobSchema.Field(11), BlobSchema.Field(12) })
+        },
+        // 原厂第二条 datarecord（ArrayMatch="true"）：每个 Blob 一行，
+        // Content="BlobInfo{ID}:Area{0},Circumference{1},CentroidX{2},CentroidY{3},Angle{4}"
+        // Mapping="Area,Perimeter,CentroidX,CentroidY,Angle"。
+        rowRecords:new[]
+        {
+            new ToolResultRowRecord("BlobInfo{ID}:Area{0},Circumference{1},CentroidX{2},CentroidY{3},Angle{4}",
+                BlobSchema.BlobsPort,
+                new[]{ "area", "perimeter", "centroid-x", "centroid-y", "oriented-bounds/angle-degrees" })
         });
     private static readonly ToolSchema ExecutionSchema = BuildExecutionSchema();
     public ResultProjectionDescriptor ResultProjection => BlobDisplayDefinition.Instance.Table;

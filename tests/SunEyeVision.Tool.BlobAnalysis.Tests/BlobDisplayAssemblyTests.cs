@@ -73,13 +73,20 @@ public sealed class BlobDisplayAssemblyTests
         Assert.True(objects[^1].IsMask);
     }
 
-    /// <summary>原厂 datarecord 的标量汇总行（逐 Blob 记录走 ArrayMatch，另批实现）。</summary>
+    /// <summary>原厂 datarecord 的标量汇总行与逐 Blob 行。</summary>
     [Fact]
     public void History_record_matches_the_original_datarecord_template()
     {
-        var record = Assert.Single(new BlobTool().ResultSchema.ResultRecords);
+        var schema = new BlobTool().ResultSchema;
+        var record = Assert.Single(schema.ResultRecords);
         Assert.Equal("Module Status:{0}Blob Numer{1}Total Area{2}", record.Content);
         Assert.Equal(new[] { BlobSchema.ModuleStatusPort, BlobSchema.Field(11), BlobSchema.Field(12) },
             record.Mapping);
+        // 原厂第二条（ArrayMatch）：每个 Blob 一行。
+        var perInstance = Assert.Single(schema.RowRecords);
+        Assert.Equal("BlobInfo{ID}:Area{0},Circumference{1},CentroidX{2},CentroidY{3},Angle{4}",
+            perInstance.Content);
+        Assert.Equal(new[] { "area", "perimeter", "centroid-x", "centroid-y", "oriented-bounds/angle-degrees" },
+            perInstance.Members);
     }
 }

@@ -6,42 +6,42 @@
   </Inputs>
   <Group page="基本参数" section="ROI区域" vmCategory="Tab_ROI Area">
     <!-- ROI inputs are mounted by NativeRoiGroupComposer from BlobRoiInheritance.Ports. -->
-    <Parameter id="IsPositionCorrectionEnabled" type="Boolean" default="false" label="位置修正" fieldId="field:c95f3a26edf55097863a7ec47d17cce5" allowReference="false" />
+    <Parameter id="Assist0" type="Boolean" default="false" label="位置修正" fieldId="field:c95f3a26edf55097863a7ec47d17cce5" allowReference="false" />
   </Group>
   <Group page="运行参数" section="运行参数" vmCategory="Tab_Run Params">
-    <Parameter id="SegmentationMode" type="Enum" default="SingleThreshold" label="阈值方式" fieldId="field:8ca20000000040008000000000000001" allowReference="false">
-      <Choice key="None" label="不进行二值化" />
+    <Parameter id="ThresholdType" type="Enum" default="SingleThreshold" label="阈值方式" fieldId="field:8ca20000000040008000000000000001" allowReference="false">
+      <Choice key="BinaryImage" label="不进行二值化" />
       <Choice key="SingleThreshold" label="单阈值" />
       <Choice key="DoubleThreshold" label="双阈值" />
       <Choice key="AutoThreshold" label="自动阈值" />
       <Choice key="FixedSoftThreshold" label="软阈值（固定）" />
       <Choice key="RelativeSoftThreshold" label="软阈值（相对）" />
     </Parameter>
-    <Parameter id="Type" type="Enum" default="Binary" label="极性" fieldId="field:88b45ab61b965761b901670fd587903f" allowReference="false" visibleWhen="SegmentationMode" visibleValue="DoubleThreshold" visibleNegate="true">
+    <Parameter id="Polarity" type="Enum" default="Binary" label="极性" fieldId="field:88b45ab61b965761b901670fd587903f" allowReference="false" visibleWhen="ThresholdType" visibleValue="DoubleThreshold" visibleNegate="true">
       <Choice key="Binary" label="亮于背景" />
       <Choice key="BinaryInv" label="暗于背景" />
     </Parameter>
-    <Parameter id="Threshold" bindingName="LowThreshold" type="Integer" default="100" label="低阈值" minimum="0" maximum="255" decimals="0" increment="1" fieldId="field:43bda03261df55b88f963bd18f2ba4d9" allowReference="true" visibleWhen="SegmentationMode" visibleValue="None" visibleNegate="true" />
-    <Parameter id="UpperThreshold" bindingName="HightThreshold" type="Integer" default="150" label="高阈值" minimum="0" maximum="255" decimals="0" increment="1" fieldId="field:8ca20000000040008000000000000002" allowReference="true" visibleWhen="SegmentationMode" visibleValue="DoubleThreshold" />
-    <Parameter id="FixedSoftLowerThreshold" bindingName="LowSoftThreshold" type="Integer" default="100" label="软阈值低阈值（固定）" pairLabel="阈值范围" minimum="1" maximum="255" decimals="0" increment="1" fieldId="field:8ca20000000040008000000000000010" allowReference="true" visibleWhen="SegmentationMode" visibleValue="FixedSoftThreshold" pairWith="FixedSoftUpperThreshold" pairMinimum="0" pairMaximum="255" />
-    <Parameter id="FixedSoftUpperThreshold" bindingName="HightSoftThreshold" type="Integer" default="150" label="软阈值高阈值（固定）" minimum="0" maximum="255" decimals="0" increment="1" fieldId="field:8ca20000000040008000000000000011" allowReference="true" visibleWhen="SegmentationMode" visibleValue="FixedSoftThreshold" />
-    <Parameter id="ThresholdSoftness" bindingName="Softness" type="Integer" default="254" label="软阈值柔和度" minimum="0" maximum="254" decimals="0" increment="1" fieldId="field:8ca20000000040008000000000000012" allowReference="true" />
-    <Parameter id="RelativeLeftRatio" bindingName="SoftLeftRatio" type="Integer" default="5" label="低尾部比例" minimum="0" maximum="100" decimals="0" increment="1" fieldId="field:8ca20000000040008000000000000013" allowReference="true" visibleWhen="SegmentationMode" visibleValue="RelativeSoftThreshold" />
-    <Parameter id="RelativeRightRatio" bindingName="SoftRightRatio" type="Integer" default="5" label="高尾部比例" minimum="0" maximum="100" decimals="0" increment="1" fieldId="field:8ca20000000040008000000000000014" allowReference="true" visibleWhen="SegmentationMode" visibleValue="RelativeSoftThreshold" />
-    <Parameter id="RelativeLowerRatio" bindingName="SoftLowRatio" type="Integer" default="40" label="低阈值比例" minimum="0" maximum="100" decimals="0" increment="1" fieldId="field:8ca20000000040008000000000000015" allowReference="true" visibleWhen="SegmentationMode" visibleValue="RelativeSoftThreshold" />
-    <Parameter id="RelativeUpperRatio" bindingName="SoftHighRatio" type="Integer" default="60" label="高阈值比例" minimum="0" maximum="100" decimals="0" increment="1" fieldId="field:8ca20000000040008000000000000016" allowReference="true" visibleWhen="SegmentationMode" visibleValue="RelativeSoftThreshold" />
-    <Parameter id="BlobCountLimit" bindingName="FindNum" type="Integer" default="100" label="查找个数" minimum="1" maximum="20000" decimals="0" increment="1" fieldId="field:e748553b7cb45d1a8003c2b345b1d98f" allowReference="true" />
+    <Parameter id="LowThreshold" bindingName="LowThreshold" type="Integer" default="100" label="低阈值" minimum="0" maximum="255" decimals="0" increment="1" fieldId="field:43bda03261df55b88f963bd18f2ba4d9" allowReference="true" visibleWhen="ThresholdType" visibleValue="BinaryImage" visibleNegate="true" />
+    <Parameter id="HightThreshold" bindingName="HightThreshold" type="Integer" default="150" label="高阈值" minimum="0" maximum="255" decimals="0" increment="1" fieldId="field:8ca20000000040008000000000000002" allowReference="true" visibleWhen="ThresholdType" visibleValue="DoubleThreshold" />
+    <Parameter id="LowSoftThreshold" bindingName="LowSoftThreshold" type="Integer" default="100" label="软阈值低阈值（固定）" pairLabel="阈值范围" minimum="1" maximum="255" decimals="0" increment="1" fieldId="field:8ca20000000040008000000000000010" allowReference="true" visibleWhen="ThresholdType" visibleValue="FixedSoftThreshold" pairWith="HightSoftThreshold" pairMinimum="0" pairMaximum="255" />
+    <Parameter id="HightSoftThreshold" bindingName="HightSoftThreshold" type="Integer" default="150" label="软阈值高阈值（固定）" minimum="0" maximum="255" decimals="0" increment="1" fieldId="field:8ca20000000040008000000000000011" allowReference="true" visibleWhen="ThresholdType" visibleValue="FixedSoftThreshold" />
+    <Parameter id="Softness" bindingName="Softness" type="Integer" default="254" label="软阈值柔和度" minimum="0" maximum="254" decimals="0" increment="1" fieldId="field:8ca20000000040008000000000000012" allowReference="true" />
+    <Parameter id="SoftLeftRatio" bindingName="SoftLeftRatio" type="Integer" default="5" label="低尾部比例" minimum="0" maximum="100" decimals="0" increment="1" fieldId="field:8ca20000000040008000000000000013" allowReference="true" visibleWhen="ThresholdType" visibleValue="RelativeSoftThreshold" />
+    <Parameter id="SoftRightRatio" bindingName="SoftRightRatio" type="Integer" default="5" label="高尾部比例" minimum="0" maximum="100" decimals="0" increment="1" fieldId="field:8ca20000000040008000000000000014" allowReference="true" visibleWhen="ThresholdType" visibleValue="RelativeSoftThreshold" />
+    <Parameter id="SoftLowRatio" bindingName="SoftLowRatio" type="Integer" default="40" label="低阈值比例" minimum="0" maximum="100" decimals="0" increment="1" fieldId="field:8ca20000000040008000000000000015" allowReference="true" visibleWhen="ThresholdType" visibleValue="RelativeSoftThreshold" />
+    <Parameter id="SoftHighRatio" bindingName="SoftHighRatio" type="Integer" default="60" label="高阈值比例" minimum="0" maximum="100" decimals="0" increment="1" fieldId="field:8ca20000000040008000000000000016" allowReference="true" visibleWhen="ThresholdType" visibleValue="RelativeSoftThreshold" />
+    <Parameter id="FindNum" bindingName="FindNum" type="Integer" default="100" label="查找个数" minimum="1" maximum="20000" decimals="0" increment="1" fieldId="field:e748553b7cb45d1a8003c2b345b1d98f" allowReference="true" />
     <Parameter id="HoleMinArea" type="Integer" default="0" label="填充面积阈值" minimum="0" maximum="999999999" decimals="0" increment="1" fieldId="field:175c8d2f58d24bf7b1f481e226c9406c" allowReference="true" bindingName="HoleMinArea" />
-    <Parameter id="IsAreaFilterEnabled" type="Boolean" default="true" label="面积使能" fieldId="field:e9845ab7a46e5ee9b42310bef5a11c19" allowReference="false" />
-    <Parameter id="FilterAreaMin" bindingName="MinArea" type="Integer" default="10" label="最小面积" pairLabel="面积范围" minimum="1" maximum="999999999" decimals="0" increment="1" fieldId="field:fcdb01b095c25c6ea22384f993450aac" allowReference="true" pairWith="FilterAreaMax" visibleWhen="IsAreaFilterEnabled" visibleValue="true" pairMinimum="1" pairMaximum="999999999" />
-    <Parameter id="FilterAreaMax" bindingName="MaxArea" type="Integer" default="999999999" label="最大面积" minimum="1" maximum="999999999" decimals="0" increment="1" fieldId="field:cdce3e942b555fa58489e08eeb39236f" allowReference="true" visibleWhen="IsAreaFilterEnabled" visibleValue="true" />
+    <Parameter id="SelectByArea" type="Boolean" default="true" label="面积使能" fieldId="field:e9845ab7a46e5ee9b42310bef5a11c19" allowReference="false" />
+    <Parameter id="MinArea" bindingName="MinArea" type="Integer" default="10" label="最小面积" pairLabel="面积范围" minimum="1" maximum="999999999" decimals="0" increment="1" fieldId="field:fcdb01b095c25c6ea22384f993450aac" allowReference="true" pairWith="MaxArea" visibleWhen="SelectByArea" visibleValue="true" pairMinimum="1" pairMaximum="999999999" />
+    <Parameter id="MaxArea" bindingName="MaxArea" type="Integer" default="999999999" label="最大面积" minimum="1" maximum="999999999" decimals="0" increment="1" fieldId="field:cdce3e942b555fa58489e08eeb39236f" allowReference="true" visibleWhen="SelectByArea" visibleValue="true" />
     <Parameter id="BlobContourType" type="Enum" default="NoneContour" label="输出轮廓类型" fieldId="field:8592aa1bb7394e81b462a917de7d3d76" allowReference="false">
       <Choice key="NoneContour" label="不输出轮廓" />
       <Choice key="NoneSequentialContour" label="输出无序轮廓" />
       <Choice key="SequentialContour" label="输出有序轮廓" />
     </Parameter>
-    <Parameter id="OutputBlobImage" type="Boolean" default="true" label="Blob图像输出" fieldId="field:2fff619e51a359a6a9af286c5e8fef65" allowReference="false" />
-    <Parameter id="OutputBinaryImage" type="Boolean" default="true" label="二值化图输出" fieldId="field:73f2c01e7b385e0ab2d35f739a88e718" allowReference="false" />
+    <Parameter id="BolbImageEnable" type="Boolean" default="true" label="Blob图像输出" fieldId="field:2fff619e51a359a6a9af286c5e8fef65" allowReference="false" />
+    <Parameter id="BinaryImageEnable" type="Boolean" default="true" label="二值化图输出" fieldId="field:73f2c01e7b385e0ab2d35f739a88e718" allowReference="false" />
   </Group>
   <Group page="运行参数" section="高级" advanced="true" vmCategory="Tab_Run Params">
     <Parameter id="SelectByHistInfo" type="Boolean" default="false" label="直方图信息输出" fieldId="field:e3d31765426f499e9dbcaa477d973bb1" allowReference="false" />
@@ -63,12 +63,12 @@
     <Parameter id="SelectByLongAxis" type="Boolean" default="false" label="长轴使能" fieldId="field:fa92c2bdb6684bbca34b1ea1d1beef30" allowReference="false" />
     <Parameter id="MinLongAxis" type="Integer" default="10" label="最小长轴" pairLabel="长轴范围" minimum="1" maximum="999999999" decimals="0" increment="1" visibleWhen="SelectByLongAxis" visibleValue="true" pairWith="MaxLongAxis" fieldId="field:02bccae0e36840f4b14f5a6ab17163c8" allowReference="true" bindingName="MinLongAxis" pairMinimum="1" pairMaximum="999999999" />
     <Parameter id="MaxLongAxis" type="Integer" default="999999999" label="最大长轴" minimum="1" maximum="999999999" decimals="0" increment="1" visibleWhen="SelectByLongAxis" visibleValue="true" fieldId="field:a680c5dae07747cfa48324e0254c9d52" allowReference="true" bindingName="MaxLongAxis" />
-    <Parameter id="IsCircularityFilterEnabled" type="Boolean" default="false" label="圆形度使能" fieldId="field:7d59f57f71c65911b88bae5f90d994d9" allowReference="false" />
-    <Parameter id="FilterCircularityMin" bindingName="MinCircularity" type="Number" default="0.1" label="最小圆形度" pairLabel="圆形度范围" minimum="0" maximum="1" decimals="2" increment="0.01" fieldId="field:da4d70261e23551e9a5bd832b2a686d1" allowReference="true" pairWith="FilterCircularityMax" visibleWhen="IsCircularityFilterEnabled" visibleValue="true" pairMinimum="0" pairMaximum="1" />
-    <Parameter id="FilterCircularityMax" bindingName="MaxCircularity" type="Number" default="1" label="最大圆形度" minimum="0" maximum="1" decimals="2" increment="0.01" fieldId="field:1a8be75176b350f09f3cd64506c136da" allowReference="true" visibleWhen="IsCircularityFilterEnabled" visibleValue="true" />
-    <Parameter id="IsRectangularityFilterEnabled" type="Boolean" default="false" label="矩形度使能" fieldId="field:34886e8b5b765d49b8662bb061b02bf7" allowReference="false" />
-    <Parameter id="FilterRectangularityMin" bindingName="MinRectangularity" type="Number" default="0.1" label="最小矩形度" pairLabel="矩形度范围" minimum="0" maximum="1" decimals="2" increment="0.01" fieldId="field:13d8c5e0c7445f1087497a21f4103a5e" allowReference="true" pairWith="FilterRectangularityMax" visibleWhen="IsRectangularityFilterEnabled" visibleValue="true" pairMinimum="0" pairMaximum="1" />
-    <Parameter id="FilterRectangularityMax" bindingName="MaxRectangularity" type="Number" default="1" label="最大矩形度" minimum="0" maximum="1" decimals="2" increment="0.01" fieldId="field:c38989cfdf9e51799d27e0eeee34e726" allowReference="true" visibleWhen="IsRectangularityFilterEnabled" visibleValue="true" />
+    <Parameter id="SelectByCircularuty" type="Boolean" default="false" label="圆形度使能" fieldId="field:7d59f57f71c65911b88bae5f90d994d9" allowReference="false" />
+    <Parameter id="MinCircularity" bindingName="MinCircularity" type="Number" default="0.1" label="最小圆形度" pairLabel="圆形度范围" minimum="0" maximum="1" decimals="2" increment="0.01" fieldId="field:da4d70261e23551e9a5bd832b2a686d1" allowReference="true" pairWith="MaxCircularity" visibleWhen="SelectByCircularuty" visibleValue="true" pairMinimum="0" pairMaximum="1" />
+    <Parameter id="MaxCircularity" bindingName="MaxCircularity" type="Number" default="1" label="最大圆形度" minimum="0" maximum="1" decimals="2" increment="0.01" fieldId="field:1a8be75176b350f09f3cd64506c136da" allowReference="true" visibleWhen="SelectByCircularuty" visibleValue="true" />
+    <Parameter id="SelectByRectangularity" type="Boolean" default="false" label="矩形度使能" fieldId="field:34886e8b5b765d49b8662bb061b02bf7" allowReference="false" />
+    <Parameter id="MinRectangularity" bindingName="MinRectangularity" type="Number" default="0.1" label="最小矩形度" pairLabel="矩形度范围" minimum="0" maximum="1" decimals="2" increment="0.01" fieldId="field:13d8c5e0c7445f1087497a21f4103a5e" allowReference="true" pairWith="MaxRectangularity" visibleWhen="SelectByRectangularity" visibleValue="true" pairMinimum="0" pairMaximum="1" />
+    <Parameter id="MaxRectangularity" bindingName="MaxRectangularity" type="Number" default="1" label="最大矩形度" minimum="0" maximum="1" decimals="2" increment="0.01" fieldId="field:c38989cfdf9e51799d27e0eeee34e726" allowReference="true" visibleWhen="SelectByRectangularity" visibleValue="true" />
     <Parameter id="SelectByCentraBias" type="Boolean" default="false" label="质心偏移使能" fieldId="field:17f4a3db699945919a9b89694bd18186" allowReference="false" />
     <Parameter id="MinCenterBias" type="Number" default="0" label="最小质心偏移" pairLabel="质心偏移范围" minimum="0" maximum="9999999.99" decimals="2" increment="0.01" visibleWhen="SelectByCentraBias" visibleValue="true" pairWith="MaxCenterBias" fieldId="field:2a2f4521a84447b5b9e3a77e71d34aa5" allowReference="true" bindingName="MinCenterBias" pairMinimum="0" pairMaximum="9999999.99" />
     <Parameter id="MaxCenterBias" type="Number" default="9999999.99" label="最大质心偏移" minimum="0" maximum="9999999.99" decimals="2" increment="0.01" visibleWhen="SelectByCentraBias" visibleValue="true" fieldId="field:ba75154dc5364e8ca6119b17da7bbc3d" allowReference="true" bindingName="MaxCenterBias" />
@@ -95,7 +95,7 @@
       <Choice key="SortModeDecend" label="降序" />
       <Choice key="SortModeNotSort" label="不排序" />
     </Parameter>
-    <Parameter id="Connectivity" type="Enum" default="Connected_8" label="连通性" fieldId="field:8ca20000000040008000000000000003" allowReference="false">
+    <Parameter id="connectivity" type="Enum" default="Connected_8" label="连通性" fieldId="field:8ca20000000040008000000000000003" allowReference="false">
       <Choice key="Connected_8" label="8连通" />
       <Choice key="Connected_4" label="4连通" />
     </Parameter>

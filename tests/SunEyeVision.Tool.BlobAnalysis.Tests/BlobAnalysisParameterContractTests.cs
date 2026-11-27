@@ -110,7 +110,7 @@ public sealed class BlobAnalysisParameterContractTests
     public void Inactive_position_correction_clears_the_source_as_part_of_the_trigger(bool changeRoiType)
     {
         var tool = new BlobTool();
-        var enabled = BlobParameterDefinition.Instance.SettingsFieldId(nameof(BlobSettings.IsPositionCorrectionEnabled));
+        var enabled = BlobParameterDefinition.Instance.SettingsFieldId(nameof(BlobSettings.Assist0));
         var position = new Dictionary<string, object?>
         {
             ["point"] = new Dictionary<string, object?> { ["x"] = 0d, ["y"] = 0d },
@@ -139,7 +139,7 @@ public sealed class BlobAnalysisParameterContractTests
     public void Fixture_and_point_projections_expand_one_subscription_and_preserve_index()
     {
         var tool=new BlobTool();
-        var enabled=BlobParameterDefinition.Instance.SettingsFieldId(nameof(BlobSettings.IsPositionCorrectionEnabled));
+        var enabled=BlobParameterDefinition.Instance.SettingsFieldId(nameof(BlobSettings.Assist0));
         var fields=new FieldSettings(tool.Describe().Inputs.Concat(tool.SettingsSchema.Inputs),
             new Dictionary<string,ParameterSetting> { [enabled]=new ConstantSetting(true) });
         var index=new BindingSelection.AtConstant(2);
@@ -170,10 +170,10 @@ public sealed class BlobAnalysisParameterContractTests
         Assert.Equal(0d,Layout("MaxAxisRatio").Minimum);
         Assert.Equal(1d,Layout("BlobNumLimitLow").PairMinimum);
         Assert.Equal(0d,Layout("BlobNumLimitHigh").Minimum);
-        Assert.Equal(0d,Layout("FixedSoftLowerThreshold").PairMinimum);
-        Assert.Equal(1d,Layout("FixedSoftLowerThreshold").Minimum);
-        Assert.Equal("面积范围",Layout("FilterAreaMin").PairDisplayName);
-        Assert.Equal("最小面积",definition.Label("FilterAreaMin"));
+        Assert.Equal(0d,Layout("LowSoftThreshold").PairMinimum);
+        Assert.Equal(1d,Layout("LowSoftThreshold").Minimum);
+        Assert.Equal("面积范围",Layout("MinArea").PairDisplayName);
+        Assert.Equal("最小面积",definition.Label("MinArea"));
         Assert.Equal("RECT宽范围",Layout("MinRectWidth").PairDisplayName);
         Assert.Equal("最小RECT宽",definition.Label("MinRectWidth"));
         Assert.Equal("RECT宽使能",definition.Label("SelectByRectWidth"));
@@ -217,21 +217,21 @@ public sealed class BlobAnalysisParameterContractTests
     {
         var definition=BlobParameterDefinition.Instance;
         foreach(var name in new[]{"SelectByHistInfo","SelectByBoxAngle","SelectByRectWidth","SelectByRectHeight",
-            "SelectByPerimeter","SelectByShortAxis","SelectByLongAxis","IsCircularityFilterEnabled",
-            "IsRectangularityFilterEnabled","SelectByCentraBias","AxisRatioEnable","SortFeature","SortMode","Connectivity",
+            "SelectByPerimeter","SelectByShortAxis","SelectByLongAxis","SelectByCircularuty",
+            "SelectByRectangularity","SelectByCentraBias","AxisRatioEnable","SortFeature","SortMode","connectivity",
             "CentroidXLimitEnable","CentroidYLimitEnable","AngleLimitEnable","CenterXLimitEnable","CenterYLimitEnable",
             "BoxHeightLimitEnable","BoxWidthLimitEnable","PerimeterLimitEnable","LongAxisLimitEnable","ShortAxisLimitEnable",
             "CircularityLimitEnable","RectangularityLimitEnable"})
             Assert.True(definition.Advanced(name),name);
-        foreach(var name in new[]{"HoleMinArea","BlobContourType","OutputBlobImage","OutputBinaryImage",
+        foreach(var name in new[]{"HoleMinArea","BlobContourType","BolbImageEnable","BinaryImageEnable",
             "OKWhenNumIsZero","BlobNumLimitEnable","BlobAreaLimitEnable","BlobTotalAreaLimitEnable"})
             Assert.False(definition.Advanced(name),name);
         var fields=definition.SettingsSchema.Presentation!.Fields.Select(field=>field.FieldId).ToArray();
         void Before(string first,string second)=>Assert.True(Array.IndexOf(fields,definition.SettingsFieldId(first))
             <Array.IndexOf(fields,definition.SettingsFieldId(second)),first+" → "+second);
-        Before("BlobCountLimit","HoleMinArea");Before("HoleMinArea","IsAreaFilterEnabled");
-        Before("FilterAreaMax","BlobContourType");Before("BlobContourType","OutputBlobImage");
-        Before("SelectByLongAxis","IsCircularityFilterEnabled");Before("IsRectangularityFilterEnabled","SelectByCentraBias");
+        Before("FindNum","HoleMinArea");Before("HoleMinArea","SelectByArea");
+        Before("MaxArea","BlobContourType");Before("BlobContourType","BolbImageEnable");
+        Before("SelectByLongAxis","SelectByCircularuty");Before("SelectByRectangularity","SelectByCentraBias");
     }
 
     [Fact]
@@ -266,7 +266,7 @@ public sealed class BlobAnalysisParameterContractTests
             "input.roi.annulus.center-x","input.roi.annulus.center-y","input.roi.annulus.inner-radius","input.roi.annulus.outer-radius","input.roi.annulus.start-degrees","input.roi.annulus.sweep-degrees",BlobImageRoi.ModeId,BlobImageRoi.ImageId,BlobImageRoi.OutputEnabledId}
             .Concat(BlobFixtureInputs.Ports.Select(port=>port.Id)).Concat(BlobMaskInheritance.Ports.Select(port=>port.Id)),tool.Describe().Inputs.Select(port=>port.Id));
         Assert.Equal(104,tool.SettingsSchema.Inputs.Count);
-        Assert.Contains(tool.SettingsSchema.Presentation!.Fields,field=>field.DisplayName==BlobParameterDefinition.Instance.Label(nameof(BlobSettings.FilterAreaMin)));
+        Assert.Contains(tool.SettingsSchema.Presentation!.Fields,field=>field.DisplayName==BlobParameterDefinition.Instance.Label(nameof(BlobSettings.MinArea)));
         Assert.Equal(new[]{"input.image","input.pose"},
             tool.Describe().Presentation!.Fields.Select(field=>field.FieldId));
         // 单项目迁移后 Runtime 与 Editor 同程序集，编辑器必须引用 WPF；
@@ -279,22 +279,22 @@ public sealed class BlobAnalysisParameterContractTests
     public void Six_declared_modes_preserve_formal_identity_and_are_admitted()
     {
         var tool=new BlobTool();
-        foreach(var mode in Enum.GetValues<BlobSegmentationMode>())
+        foreach(var mode in Enum.GetValues<BlobThresholdType>())
         {
             var fields=new FieldSettings(tool.SettingsSchema.Inputs,
-                tool.ReadSettings(new BlobSettings { SegmentationMode=mode }).CopyValues()
+                tool.ReadSettings(new BlobSettings { ThresholdType=mode }).CopyValues()
                     .ToDictionary(pair=>pair.Key,pair=>(ParameterSetting)new ConstantSetting(pair.Value)));
             Assert.DoesNotContain(tool.ValidateKnownSettings(fields),issue=>issue.Code=="BLOB_MODE_NOT_READY");
-            Assert.Equal(mode,((BlobSettings)tool.MaterializeSettings(fields.Materialize(new Dictionary<string,object?>()))).SegmentationMode);
+            Assert.Equal(mode,((BlobSettings)tool.MaterializeSettings(fields.Materialize(new Dictionary<string,object?>()))).ThresholdType);
         }
     }
     [Fact]
     public void Double_threshold_accepts_reversed_endpoints_without_rewriting_settings()
     {
-        var settings=new BlobSettings{Threshold=100,SegmentationMode=BlobSegmentationMode.DoubleThreshold,UpperThreshold=30};
+        var settings=new BlobSettings{LowThreshold=100,ThresholdType=BlobThresholdType.DoubleThreshold,HightThreshold=30};
         Assert.Empty(settings.Validate());
-        Assert.True(BlobThresholdCapabilities.IsSupported(settings.SegmentationMode));
-        Assert.Equal(100,settings.Threshold);
-        Assert.Equal(30,settings.UpperThreshold);
+        Assert.True(BlobThresholdCapabilities.IsSupported(settings.ThresholdType));
+        Assert.Equal(100,settings.LowThreshold);
+        Assert.Equal(30,settings.HightThreshold);
     }
 }

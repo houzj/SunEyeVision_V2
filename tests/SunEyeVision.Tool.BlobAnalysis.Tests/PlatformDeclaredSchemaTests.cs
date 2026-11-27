@@ -45,12 +45,12 @@ public sealed class PlatformDeclaredSchemaTests
             typeof(BlobFindParameters));
         var tool = BlobParameterDefinition.Instance;
 
-        Assert.Equal(tool.Default<int>("Threshold"), platform.Default<int>("Threshold"));
-        Assert.Equal(tool.Default<int>("UpperThreshold"), platform.Default<int>("UpperThreshold"));
-        Assert.Equal(tool.Default<BlobSegmentationMode>("SegmentationMode"), platform.Default<BlobSegmentationMode>("SegmentationMode"));
-        Assert.Equal(tool.Default<BlobThresholdMode>("Type"), platform.Default<BlobThresholdMode>("Type"));
+        Assert.Equal(tool.Default<int>("LowThreshold"), platform.Default<int>("LowThreshold"));
+        Assert.Equal(tool.Default<int>("HightThreshold"), platform.Default<int>("HightThreshold"));
+        Assert.Equal(tool.Default<BlobThresholdType>("ThresholdType"), platform.Default<BlobThresholdType>("ThresholdType"));
+        Assert.Equal(tool.Default<BlobThresholdMode>("Polarity"), platform.Default<BlobThresholdMode>("Polarity"));
 
-        foreach (var id in new[] { "Threshold", "UpperThreshold", "SegmentationMode", "Type" })
+        foreach (var id in new[] { "LowThreshold", "HightThreshold", "ThresholdType", "Polarity" })
         {
             Assert.Equal(tool.Label(id), platform.Label(id));
             Assert.Equal(tool.Page(id), platform.Page(id));

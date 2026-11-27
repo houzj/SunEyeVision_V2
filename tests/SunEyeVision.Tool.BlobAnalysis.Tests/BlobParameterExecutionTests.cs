@@ -106,7 +106,7 @@ public sealed class BlobParameterExecutionTests
         maskPixels[excluded]=0;
         var image=resources.CreateGray8(Size,Size,pixels);
         var mask=resources.CreateGray8(Size,Size,maskPixels);
-        using var result=session.Execute(WithHoleMinArea(2) with { OutputBinaryImage=true, OutputBlobImage=true },
+        using var result=session.Execute(WithHoleMinArea(2) with { BinaryImageEnable=true, BolbImageEnable=true },
             new BlobInput(image,null,null,null,ImageMask:mask),resources);
         var expectedBinary=pixels.ToArray();
         expectedBinary[excluded]=0;
@@ -166,7 +166,7 @@ public sealed class BlobParameterExecutionTests
         for (var y = 2; y <= 6; y++) pixels[y * Size + 8] = 255;
         var settings = new BlobSettings
         {
-            IsAreaFilterEnabled = false,
+            SelectByArea = false,
             SortMode = BlobSortMode.SortModeAscend,
             FindParameters = new BlobFindParameters { MaxAreaInnerRectNum = 1 }
         };
@@ -257,7 +257,7 @@ public sealed class BlobParameterExecutionTests
         var mask = boundary == "mask" ? resources.CreateGray8(width, height,
             Enumerable.Range(0, pixels.Length).Select(index => index % width >= left ? (byte)255 : (byte)0).ToArray()) : null;
         var input = new BlobInput(image, inspection, null, null, ImageMask: mask);
-        var settings = new BlobSettings { IsAreaFilterEnabled = false, OutputBlobImage = true, OutputBinaryImage = true };
+        var settings = new BlobSettings { SelectByArea = false, BolbImageEnable = true, BinaryImageEnable = true };
         foreach (var (enabled, limit, remove) in new[] { (false, 0, false), (true, 0, true), (true, 1, true), (true, 2, false) })
         {
             using var output = session.Execute(settings with

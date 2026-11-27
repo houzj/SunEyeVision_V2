@@ -81,9 +81,9 @@ public sealed class BlobTool : IToolDefinition<BlobSettings, BlobOutput>, IToolR
     public object MaterializeSettings(InputValues values)=>BlobParameterDefinition.Instance.MaterializeSettings(values);
     public IReadOnlyDictionary<string,ParameterReferenceBehavior> ParameterReferenceBehaviors {get;}
         =new System.Collections.ObjectModel.ReadOnlyDictionary<string,ParameterReferenceBehavior>(
-            new[]{nameof(BlobSettings.Threshold),nameof(BlobSettings.UpperThreshold),nameof(BlobSettings.BlobCountLimit),nameof(BlobSettings.FilterAreaMin),nameof(BlobSettings.FilterAreaMax),
-                nameof(BlobSettings.FixedSoftLowerThreshold),nameof(BlobSettings.FixedSoftUpperThreshold),nameof(BlobSettings.ThresholdSoftness),
-                nameof(BlobSettings.RelativeLeftRatio),nameof(BlobSettings.RelativeRightRatio),nameof(BlobSettings.RelativeLowerRatio),nameof(BlobSettings.RelativeUpperRatio)}
+            new[]{nameof(BlobSettings.LowThreshold),nameof(BlobSettings.HightThreshold),nameof(BlobSettings.FindNum),nameof(BlobSettings.MinArea),nameof(BlobSettings.MaxArea),
+                nameof(BlobSettings.LowSoftThreshold),nameof(BlobSettings.HightSoftThreshold),nameof(BlobSettings.Softness),
+                nameof(BlobSettings.SoftLeftRatio),nameof(BlobSettings.SoftRightRatio),nameof(BlobSettings.SoftLowRatio),nameof(BlobSettings.SoftHighRatio)}
                 .ToDictionary(name=>BlobParameterDefinition.Instance.SettingsFieldId(name),_=>ParameterReferenceBehavior.FirstItemWithIndexReadZeroFallback));
     public ToolSchema Describe()
         => ExecutionSchema;
@@ -107,7 +107,7 @@ public sealed class BlobTool : IToolDefinition<BlobSettings, BlobOutput>, IToolR
                 && (port.Id != BlobMaskInheritance.SourceId || BlobMaskInheritance.IsInherited(configuration.Read(BlobMaskInheritance.ModeId)))
                 && !BlobFixtureInputs.IsProjection(port.Id) && (!BlobFixtureInputs.LeafIds.Contains(port.Id) || IsPositionCorrectionActive(configuration))));
 
-    private static string CorrectionEnabledId => BlobParameterDefinition.Instance.SettingsFieldId(nameof(BlobSettings.IsPositionCorrectionEnabled));
+    private static string CorrectionEnabledId => BlobParameterDefinition.Instance.SettingsFieldId(nameof(BlobSettings.Assist0));
     private static bool IsPositionCorrectionActive(FieldSettings configuration)
         => configuration.Declarations.ContainsKey(CorrectionEnabledId)
             && configuration.Read(CorrectionEnabledId) is ConstantSetting { Value:true };
@@ -185,7 +185,7 @@ public sealed class BlobTool : IToolDefinition<BlobSettings, BlobOutput>, IToolR
     public IReadOnlyDictionary<string, ConstantSetting> SelectDormantParameterDefaults(FieldSettings configuration)
     {
         var definition = BlobParameterDefinition.Instance;
-        var selected = configuration.Read(definition.SettingsFieldId(nameof(BlobSettings.SegmentationMode))) as ConstantSetting;
+        var selected = configuration.Read(definition.SettingsFieldId(nameof(BlobSettings.ThresholdType))) as ConstantSetting;
         var result = new Dictionary<string, ConstantSetting>(StringComparer.Ordinal);
         var outsidePixelLimit = definition.SettingsFieldId(nameof(BlobFindParameters.MaxOutPixelNum));
         var outsidePixelEnabled = definition.SettingsFieldId(nameof(BlobFindParameters.MaxOutPixelNumEnable));
@@ -196,7 +196,7 @@ public sealed class BlobTool : IToolDefinition<BlobSettings, BlobOutput>, IToolR
             // fallback in that representation so FieldSettings does not reject it
             // while the source is intentionally unresolved.
             result.Add(outsidePixelLimit, new ConstantSetting((long)definition.Default<int>(nameof(BlobFindParameters.MaxOutPixelNum))));
-        if (selected?.Value is not string name || !Enum.TryParse<BlobSegmentationMode>(name, out var mode)) return result;
+        if (selected?.Value is not string name || !Enum.TryParse<BlobThresholdType>(name, out var mode)) return result;
         foreach (var property in BlobThresholdCapabilities.ControlledFields)
         {
             var id = definition.SettingsFieldId(property);
@@ -225,17 +225,17 @@ public sealed class BlobTool : IToolDefinition<BlobSettings, BlobOutput>, IToolR
         }
         void Range(string enabled,string minimum,string maximum)
         {
-            if(Constant(enabled) is not true||minimum==nameof(BlobSettings.FilterAreaMin))return;
+            if(Constant(enabled) is not true||minimum==nameof(BlobSettings.MinArea))return;
             var lower=Constant(minimum);var upper=Constant(maximum);
             if(lower is long or double && upper is long or double &&
                Convert.ToDouble(lower,System.Globalization.CultureInfo.InvariantCulture)>Convert.ToDouble(upper,System.Globalization.CultureInfo.InvariantCulture))
                 errors.Add(new("BLOB_SETTINGS_INVALID","筛选下限不能超过上限。",definition.SettingsFieldId(minimum)));
         }
-        if(!BlobThresholdCapabilities.IsSupported(Constant(nameof(BlobSettings.SegmentationMode)) as string))
-            errors.Add(new("BLOB_MODE_NOT_READY","该阈值模式尚未完成原厂语义对齐。",definition.SettingsFieldId(nameof(BlobSettings.SegmentationMode))));
-        Range(nameof(BlobSettings.IsAreaFilterEnabled),nameof(BlobSettings.FilterAreaMin),nameof(BlobSettings.FilterAreaMax));
-        Range(nameof(BlobSettings.IsCircularityFilterEnabled),nameof(BlobSettings.FilterCircularityMin),nameof(BlobSettings.FilterCircularityMax));
-        Range(nameof(BlobSettings.IsRectangularityFilterEnabled),nameof(BlobSettings.FilterRectangularityMin),nameof(BlobSettings.FilterRectangularityMax));
+        if(!BlobThresholdCapabilities.IsSupported(Constant(nameof(BlobSettings.ThresholdType)) as string))
+            errors.Add(new("BLOB_MODE_NOT_READY","该阈值模式尚未完成原厂语义对齐。",definition.SettingsFieldId(nameof(BlobSettings.ThresholdType))));
+        Range(nameof(BlobSettings.SelectByArea),nameof(BlobSettings.MinArea),nameof(BlobSettings.MaxArea));
+        Range(nameof(BlobSettings.SelectByCircularuty),nameof(BlobSettings.MinCircularity),nameof(BlobSettings.MaxCircularity));
+        Range(nameof(BlobSettings.SelectByRectangularity),nameof(BlobSettings.MinRectangularity),nameof(BlobSettings.MaxRectangularity));
         return errors.AsReadOnly();
     }
     public IReadOnlyList<Diagnostic> Validate(BlobSettings settings) => settings.Validate();

@@ -112,7 +112,7 @@ public sealed class BlobOutput : IToolOutput, IDisposable, IToolResultGeometryOu
         ThresholdExecution=threshold;ExecutionDiagnostics=Array.AsReadOnly(diagnostics.ToArray());
         SelectionExecution=Array.AsReadOnly(selection.ToArray());
         ThresholdMinUsed=threshold.Lower;ThresholdMaxUsed=threshold.Upper;TypeUsed=threshold.Polarity;
-        SegmentationModeUsed=settings.SegmentationMode.ToString();
+        ThresholdTypeUsed=settings.ThresholdType.ToString();
         Measurements = Array.AsReadOnly(measurements.ToArray()); BlobImage = blobImage; BinaryImage = binary;
         MaskImage = maskImage;
         ResultProjection = BlobResultProjection.Create(Measurements,binary,blobImage,resultGeometry,maskPolygons,maskImage,
@@ -154,7 +154,7 @@ public sealed class BlobOutput : IToolOutput, IDisposable, IToolResultGeometryOu
     public int? ThresholdMinUsed { get; }
     public int? ThresholdMaxUsed { get; }
     public string TypeUsed { get; }
-    public string SegmentationModeUsed { get; }
+    public string ThresholdTypeUsed { get; }
     public IReadOnlyImage? BlobImage { get; }
     public IReadOnlyImage? BinaryImage { get; }
     public IReadOnlyImage? MaskImage { get; }
@@ -220,7 +220,7 @@ public sealed class BlobOutput : IToolOutput, IDisposable, IToolResultGeometryOu
             [BlobSchema.MaxGrayValuesPort] = NumericSequence(ResultProjection.MaxGrayValue),
             [BlobSchema.GrayContrastsPort] = NumericSequence(ResultProjection.GrayContrast),
             [BlobSchema.PrincipalAnglesPort] = NumericSequence(ResultProjection.BlobAngle),
-            [BlobSchema.Field(8)] = ThresholdMinUsed is int lower ? (object)(long)lower : null, [BlobSchema.Field(9)] = ThresholdMaxUsed is int upper ? (object)(long)upper : null, [BlobSchema.Field(10)] = TypeUsed, [BlobSchema.Field(102)] = SegmentationModeUsed,
+            [BlobSchema.Field(8)] = ThresholdMinUsed is int lower ? (object)(long)lower : null, [BlobSchema.Field(9)] = ThresholdMaxUsed is int upper ? (object)(long)upper : null, [BlobSchema.Field(10)] = TypeUsed, [BlobSchema.Field(102)] = ThresholdTypeUsed,
             [BlobSchema.Field(11)] = (long)ResultProjection.BlobNum, [BlobSchema.Field(12)] = TotalArea,
             [BlobSchema.Field(13)] = AverageArea, [BlobSchema.Field(16)] = WhitePixelRatio,
             [BlobSchema.Field(30)] = MinimumArea, [BlobSchema.Field(31)] = MaximumArea,
@@ -775,72 +775,4 @@ public static class BlobSchema
         }
         return new(BlobType, values);
     }
-}
-
-/// <summary>Finite Blob presentation roles; no WPF, live parameters, reflection or scheduling.</summary>
-public static class BlobPresentation
-{
- public static FieldLayout Layout(string key, IReadOnlyDictionary<string,string> ids)
- {
-  var basic=key.StartsWith("input.")||key=="setting.pose-enabled";
-  var result=key.StartsWith("presentation.");
-  var page=basic?"基本参数":result?"结果显示":"运行参数";
-  var section=basic?"ROI区域":key.StartsWith("presentation.judgments.")?"结果判断":key.StartsWith("presentation.graphics.")?"图像显示":key.StartsWith("presentation.texts.")?"文本显示":"运行参数";
-  FieldCondition? condition=null;string? paired=null;
-  var minimum=default(double?);var maximum=default(double?);var decimals=2;var increment=1d;
-  var advanced=false;var allowReference=!key.EndsWith("Enabled")&&!key.EndsWith("IsVisible")&&!key.EndsWith("IsBold");
-  if(key is "setting.pose-enabled" or "setting.SegmentationMode")allowReference=false;
-  string? Id(string logical)=>ids.TryGetValue(logical,out var id)?id:null;
-  void When(string logical,object value){if(Id(logical) is {} id)condition=new(id,value);}
-  if(key is "setting.Threshold" or "setting.UpperThreshold"){minimum=0;maximum=255;decimals=0;}
-  // 证据 IMVSBlobFindModuAlgorithmTab.xml 的 ThresholdType（EnumEntry 的 Value）：
-  //   1=BinaryImage 2=SingleThreshold 3=DoubleThreshold 4=AutoThreshold
-  //   5=FixedSoftThreshold 6=RelativeSoftThreshold
-  // 同一控件在多个类型下都显示（原厂 MultiTrigger），故用多值条件。
-  var segmentation=ids["setting.SegmentationMode"];
-  if(key=="setting.Threshold")
-      condition=new(segmentation,new object?[]{"SingleThreshold","DoubleThreshold","AutoThreshold"});
-  if(key=="setting.UpperThreshold")
-      condition=new(segmentation,new object?[]{"DoubleThreshold","AutoThreshold"});
-  // 极性：AutoThreshold 由算法自定极性（原厂 0x4 无 Polarity），其余类型都显示。
-  if(key=="setting.Type")condition=new(segmentation,"AutoThreshold",true);
-  if(key.StartsWith("setting.Filter"))
-  {
-   section="Blob筛选";
-   var family=key.Contains("Circularity")?"Circularity":key.Contains("Rectangularity")?"Rectangularity":"Area";
-   When("setting.Is"+family+"FilterEnabled",true);
-   minimum=0;maximum=family=="Area"?9999999:1;
-   if(family=="Area")decimals=0;else increment=.01;
-   if(key.EndsWith("Min"))paired=Id(key[..^3]+"Max");
-  }
-  if(key is "setting.IsAreaFilterEnabled" or "setting.IsCircularityFilterEnabled" or "setting.IsRectangularityFilterEnabled" or "setting.SortMode" or "setting.BlobCountLimit")section="Blob筛选";
-  if(key=="setting.BlobCountLimit"){minimum=1;maximum=20000;decimals=0;}
-  if(key.StartsWith("setting.Output"))section="输出";
-  if(key.StartsWith("presentation.judgments."))
-  {
-   allowReference=false;var prefix=key[..key.LastIndexOf('.')];
-   if(key.EndsWith(".Min")||key.EndsWith(".Max")){When(prefix+".Enabled",true);if(key.EndsWith(".Min"))paired=Id(prefix+".Max");}
-   advanced=!key.Contains("output-not-empty")&&!key.Contains("blob-count")&&!key.Contains("total-area");
-  }
-  string? dialog=null,title=null;var primary=false;
-  if(key.StartsWith("presentation.graphics."))
-  {
-   dialog=key[..key.IndexOf('.',"presentation.graphics.".Length)];primary=key.EndsWith(".IsVisible");
-   title=dialog["presentation.graphics.".Length..] switch {"blobs"=>"Blob","contours"=>"轮廓","inspection-roi"=>"检测区域","mask-roi"=>"屏蔽区域",_=>throw new ArgumentException("Unknown declared Blob display group.")};
-  }
-  // Original ImageViewConfig_subContent bounds, enforced by the real numeric composition.
-  if(key.StartsWith("presentation.")&&key.EndsWith(".Style.Opacity")){minimum=0;maximum=1;increment=.01;}
-  if(key.StartsWith("presentation.graphics.")&&key.EndsWith(".Style.LineWidth")){minimum=1;maximum=10;}
-  if(key.StartsWith("setting.")&&BlobParameterDefinition.Instance.Contains(key[8..]))
-  {
-   var id=key[8..];var definition=BlobParameterDefinition.Instance;
-   page=definition.Page(id);section=definition.Section(id);minimum=definition.Minimum(id);maximum=definition.Maximum(id);
-   decimals=definition.DecimalPlaces(id);increment=definition.Increment(id);
-  }
-  // 证据 IMVSBlobAnalysisModuAlgorithmTab.xml：Tab_ROI Area / Tab_Run Params / Tab_Check Result
-  // 三个 Category 标 CanTriggerRun="TRUE"；本函数产出的页与之逐一对应，故三页均标可触发运行。
-  var canTriggerRun=page is "基本参数" or "运行参数" or "结果显示";
-  return new(page,section,condition,paired,advanced,minimum,maximum,decimals,allowReference,dialog,title,primary,increment,
-      CanTriggerRun:canTriggerRun);
- }
 }

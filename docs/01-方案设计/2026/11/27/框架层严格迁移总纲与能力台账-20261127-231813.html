@@ -569,6 +569,15 @@ blockquote{border-left:4px solid #e2b13c;background:#fffaf0;margin:12px 0;paddin
 <p><strong>验证</strong>：Blob Runtime 0 错误；<code>Every_settings_property_maps_to_a_compiled_control</code> 通过（所有 <code>BlobSettings</code> 属性都能映射到编译产物端口），共 2/2。</p>
 <p><strong>下一步</strong>：用该映射把编译产物的端口 id 改写成设置属性 id，构建切换用的 ToolSchema，再替换 <code>SettingsSchema</code> 并跑三页签回归。</p>
 
+<h3>6.46 按原厂方式改用控件名并删除映射层（#31，2026-11-28）</h3>
+<p><strong>改前</strong>：<code>BlobSettings</code> 用语义化属性名（<code>SegmentationMode</code>、<code>IsAreaFilterEnabled</code>、<code>FilterAreaMin</code>…），另用 <code>ControlNames</code> + <code>ControlNameForSettings</code> 在运行期翻译成原厂控件名。该翻译层是自研适配，原厂并不存在第二套命名。</p>
+<p><strong>取证</strong>：控件名逐一取自原厂证据。<code>docs/evidence/original-release-units/BlobAnalysis/IMVSBlobFindModuAlgorithmTab.xml</code> 的 <code>Name=</code> 给出 <code>ThresholdType</code>、<code>Polarity</code>、<code>LowThreshold</code>、<code>HightThreshold</code>、<code>LowSoftThreshold</code>、<code>HightSoftThreshold</code>、<code>Softness</code>、<code>SoftLeftRatio</code>/<code>SoftRightRatio</code>/<code>SoftLowRatio</code>/<code>SoftHighRatio</code>、<code>FindNum</code>、<code>SelectByArea</code>、<code>MinArea</code>/<code>MaxArea</code>、<code>SelectByCircularuty</code>、<code>MinCircularity</code>/<code>MaxCircularity</code>、<code>SelectByRectangularity</code>、<code>MinRectangularity</code>/<code>MaxRectangularity</code>、<code>BolbImageEnable</code>、<code>BinaryImageEnable</code>、<code>connectivity</code>。<code>Assist0</code> 取自 <code>docs/07-工具逆向/decompiled/Groups/Group.xml:245</code>（<code>GroupInfoItem Name="AssistGroup"</code> 内的 <code>&lt;Boolean Name="Assist0"&gt;</code>，DisplayName <code>Fixture</code>）。</p>
+<p><strong>改后</strong>：24 个设置属性与 <code>BlobParameters.xml</code> 的 <code>id</code> 全部改为原厂控件名，删除 <code>ControlNames</code> 与 <code>ControlNameForSettings</code>；覆盖用例改为断言属性名直接等于编译产物端口 id，不再经过任何翻译。阈值枚举合并为同一个 <code>BlobThresholdType</code>：原厂 <code>EnumEntry</code> 里没有 <code>None</code>，<code>0x1</code> 就叫 <code>BinaryImage</code>（Description “Already binarized”，DisplayName “RunParam_No Binarization”），故本方 <code>None</code> 统一为 <code>BinaryImage</code>，<code>FromSettings</code>/<code>ApplyTo</code> 的阈值分支随之删除。</p>
+<p><strong>顺带清理</strong>：<code>BlobPresentation.Layout</code> 是按字符串键拼参数页的旧实现，已被编译产物页取代且无任何消费者，随本次命名统一删除。</p>
+<p><strong>验证</strong>：Blob Runtime 与全量 Release 构建 0 错误；<code>SunEyeVision.Tool.BlobAnalysis.Tests</code> 156/156；<code>Tool=BlobAnalysis</code> 4/4；<code>ParameterDeclaration*</code> 36/36。</p>
+<p><strong>已知影响</strong>：属性名与阈值取值进入设置 JSON，改名后旧的 Blob 方案文件会因 <code>[JsonRequired]</code> 缺字段直接报错（不静默降级）；方案格式仍为 V5，本次未提供迁移器。</p>
+<p><strong>未做</strong>：<code>Polarity</code> 的取值仍是本方 <code>Binary</code>/<code>BinaryInv</code>，原厂为 <code>DarkOnBright</code>/<code>BrightOnDark</code>；两者对应关系需按 HALCON 阈值方向取证后再统一，避免把明暗语义改反。<code>SettingsSchema</code> 仍未切到编译产物。</p>
+
 <h2>七、阶段计划与门禁</h2>
 <table>
 <tr><th>阶段</th><th>内容</th><th>准出门（全部满足才进下一阶段）</th></tr>

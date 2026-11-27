@@ -36,7 +36,7 @@ public sealed class BlobAlgorithmChainRegressionTests
         {
             [BlobTool.ImageInput] = image, [BlobLocalRoi.InputId] = roi
         });
-        var settings = Base(BlobSegmentationMode.SingleThreshold);
+        var settings = Base(BlobThresholdType.SingleThreshold);
         var drawn = LocalMask(8);
         using var local = session.Execute(settings, BlobInput.Read(LocalInput(drawn)), resources);
 
@@ -73,7 +73,7 @@ public sealed class BlobAlgorithmChainRegressionTests
         await using var session = new BlobAlgorithm();
         var image = inputs.CreateGray8(side, side, Enumerable.Repeat((byte)200, side * side).ToArray());
         var white = Enumerable.Repeat((byte)255, side * side).ToArray();
-        var settings = Base(BlobSegmentationMode.SingleThreshold) with { Threshold = 100, Type = BlobThresholdMode.Binary };
+        var settings = Base(BlobThresholdType.SingleThreshold) with { LowThreshold = 100, Polarity = BlobThresholdMode.Binary };
         var values = new Dictionary<string, object?>
         {
             [BlobTool.ImageInput] = image,
@@ -139,7 +139,7 @@ public sealed class BlobAlgorithmChainRegressionTests
         var roi = RoiDocumentValue.Root(RoiDocumentValue.Group(RoiDocumentValue.Explicit, new[] { RoiDocumentValue.Item(Guid.NewGuid(), "扇环", ring) }),
             RoiDocumentValue.Group(RoiDocumentValue.None, Array.Empty<RecordValue>()));
         var ports = new BlobTool().Describe().Inputs;
-        var settings = Base(BlobSegmentationMode.SingleThreshold);
+        var settings = Base(BlobThresholdType.SingleThreshold);
         using var producer = session.Execute(settings, BlobInput.Read(new InputValues(ports, new Dictionary<string, object?>
         {
             [BlobTool.ImageInput] = image, [BlobLocalRoi.InputId] = roi
@@ -183,14 +183,14 @@ public sealed class BlobAlgorithmChainRegressionTests
         {
             ["reference"]=FixturePose(0,0,0,1,1),["run"]=FixturePose(6,0,0,1,1)
         });
-        var enabled=BlobParameterDefinition.Instance.SettingsFieldId(nameof(BlobSettings.IsPositionCorrectionEnabled));
+        var enabled=BlobParameterDefinition.Instance.SettingsFieldId(nameof(BlobSettings.Assist0));
         var fields=new FieldSettings(descriptor.Inputs.Concat(tool.SettingsSchema.Inputs),
             new Dictionary<string,ParameterSetting> { [enabled]=new ConstantSetting(true) });
         var bindings=tool.ExpandChanges(fields,new Dictionary<string,ParameterSetting> { [BlobTool.PoseInput]=new ConstantSetting(fixture) });
         var inputValues=bindings.ToDictionary(pair=>pair.Key,pair=>((ConstantSetting)pair.Value).Value);
         inputValues.Add(BlobTool.ImageInput,image);inputValues.Add(BlobLocalRoi.InputId,roi);
         var values=new InputValues(descriptor.Inputs,inputValues);
-        using var output=session.Execute(Base(BlobSegmentationMode.SingleThreshold) with{IsPositionCorrectionEnabled=true},
+        using var output=session.Execute(Base(BlobThresholdType.SingleThreshold) with{Assist0=true},
             BlobInput.Read(values),outputs);
         var measurement=Assert.Single(output.Measurements);
         Assert.Equal(3d,measurement.CentroidX);
@@ -242,7 +242,7 @@ public sealed class BlobAlgorithmChainRegressionTests
             ["m11"] = 0d, ["m12"] = 2d, ["m21"] = uniform ? -2d : -1d, ["m22"] = 0d,
             ["offset-x"] = 16d, ["offset-y"] = 4d
         });
-        using var output = session.Execute(Base(BlobSegmentationMode.SingleThreshold) with { IsPositionCorrectionEnabled = true },
+        using var output = session.Execute(Base(BlobThresholdType.SingleThreshold) with { Assist0 = true },
             image, resources, pose: pose, localRoi: roi);
         var annulus = output.ResultGeometry.Groups.Single(group => group.Role == ResultGeometryRole.Annulus);
         Assert.Equal(!uniform, annulus.OutlineOnly);
@@ -287,7 +287,7 @@ public sealed class BlobAlgorithmChainRegressionTests
         using var outputs=new FrozenOutputResources();
         await using var session=new BlobAlgorithm();
         var image=inputs.CreateGray8(4,4,Enumerable.Repeat((byte)200,16).ToArray());
-        var settings=Base(BlobSegmentationMode.SingleThreshold) with {FindParameters=new BlobFindParameters {BlobContourType=mode}};
+        var settings=Base(BlobThresholdType.SingleThreshold) with {FindParameters=new BlobFindParameters {BlobContourType=mode}};
         using var output=session.Execute(settings,image,outputs);
         var measurement=Assert.Single(output.Measurements);
         var row=BlobSchema.Freeze(measurement);
@@ -339,7 +339,7 @@ public sealed class BlobAlgorithmChainRegressionTests
         var image=inputs.CreateGray8(4,4,pixels);
         var maskPixels=new byte[]{0,0,0,0,0,1,127,0,0,255,1,0,0,0,0,0};
         var mask=inputs.CreateGray8(4,4,maskPixels);
-        using var output=session.Execute(Base(BlobSegmentationMode.SingleThreshold),
+        using var output=session.Execute(Base(BlobThresholdType.SingleThreshold),
             new BlobInput(image,null,null,null,ImageMask:mask,OutputMask:outputMask),outputs);
         Assert.Equal(3d,Assert.Single(output.Measurements).Area);
         var detection=output.ResultGeometry.Groups.Single(group=>group.Role==ResultGeometryRole.Inspection);
@@ -377,7 +377,7 @@ public sealed class BlobAlgorithmChainRegressionTests
             for(var x=1;x<=4;x++)
                 if(y is 1 or 4 || x is 1 or 4) pixels[y*6+x]=255;
         var mask=inputs.CreateGray8(6,6,pixels);
-        using var output=session.Execute(Base(BlobSegmentationMode.SingleThreshold),
+        using var output=session.Execute(Base(BlobThresholdType.SingleThreshold),
             new BlobInput(image,null,null,null,ImageMask:mask),outputs);
         Assert.Equal(12d,Assert.Single(output.Measurements).Area);
         var detection=output.ResultGeometry.Groups.Single(group=>group.Role==ResultGeometryRole.Inspection);
@@ -397,7 +397,7 @@ public sealed class BlobAlgorithmChainRegressionTests
         var polygon=new RecordValue(RoiDocumentValue.ShapeType,new Dictionary<string,object?> {["kind"]="polygon",["vertices"]=vertices});
         var root=RoiDocumentValue.Root(RoiDocumentValue.Group(RoiDocumentValue.FullDomain,Array.Empty<RecordValue>()),
             RoiDocumentValue.Group(RoiDocumentValue.Explicit,new[]{RoiDocumentValue.Item(Guid.NewGuid(),"屏蔽区",polygon)}));
-        var settings=Base(BlobSegmentationMode.SingleThreshold);
+        var settings=Base(BlobThresholdType.SingleThreshold);
         using var producer=session.Execute(settings,image,resources,localRoi:root);
         Assert.Equal(55d,Assert.Single(producer.Measurements).Area);
         var published=Assert.IsType<string[]>(producer.ToValues()[BlobSchema.MaskPolygonStringsPort]);
@@ -431,7 +431,7 @@ public sealed class BlobAlgorithmChainRegressionTests
     [Fact]
     public void Disabled_outside_pixel_filter_preserves_its_binding_without_requiring_the_source()
     {
-        using var host = new Host(Base(BlobSegmentationMode.SingleThreshold), new byte[32 * 32], 32, 32);
+        using var host = new Host(Base(BlobThresholdType.SingleThreshold), new byte[32 * 32], 32, 32);
         var definition = BlobParameterDefinition.Instance;
         var limit = definition.SettingsFieldId(nameof(BlobFindParameters.MaxOutPixelNum));
         var enable = definition.SettingsFieldId(nameof(BlobFindParameters.MaxOutPixelNumEnable));
@@ -459,10 +459,10 @@ public sealed class BlobAlgorithmChainRegressionTests
     [Fact]
     public void Dormant_high_threshold_binding_is_saved_in_configuration_but_not_resolved_until_active()
     {
-        using var host=new Host(Base(BlobSegmentationMode.SingleThreshold),new byte[32*32],32,32);
+        using var host=new Host(Base(BlobThresholdType.SingleThreshold),new byte[32*32],32,32);
         var definition=BlobParameterDefinition.Instance;
-        var upper=definition.SettingsFieldId(nameof(BlobSettings.UpperThreshold));
-        var mode=definition.SettingsFieldId(nameof(BlobSettings.SegmentationMode));
+        var upper=definition.SettingsFieldId(nameof(BlobSettings.HightThreshold));
+        var mode=definition.SettingsFieldId(nameof(BlobSettings.ThresholdType));
         var binding=new ReferenceSetting(new OutputReference("missing","upper",DataType.Integer,scopeId:host.Flow.Id));
         var draft=host.Session.Editing.Host.BeginEdit(host.Flow.Id,host.Node.Id);
         draft.ApplyFields(new Dictionary<string,ParameterSetting>{{upper,binding}});
@@ -488,7 +488,7 @@ public sealed class BlobAlgorithmChainRegressionTests
         var pixels=new byte[32*32];
         for(var row=4;row<8;row++)pixels[row*32]=200;
         var vm=new BlobFindParameters {CentroidXLimitEnable=true,CentroidXLimitLow=minimum,CentroidXLimitHigh=1};
-        using var host=new Host(Base(BlobSegmentationMode.None) with{FindParameters=vm},pixels,32,32);
+        using var host=new Host(Base(BlobThresholdType.BinaryImage) with{FindParameters=vm},pixels,32,32);
         var execution=host.Execute();using var batch=execution.Batch;using var result=execution.Result;
         Assert.True(execution.Run.Success,string.Join(";",execution.Run.Errors));
         var output=Assert.IsType<BlobOutput>(execution.Run.NodeResults[host.Node.Id].Result!.Output);
@@ -516,7 +516,7 @@ public sealed class BlobAlgorithmChainRegressionTests
         var vm=new BlobFindParameters {OKWhenNumIsZero=zeroMode,
             BlobNumLimitEnable=failedLimit==1,BlobNumLimitLow=2,BlobNumLimitHigh=3,
             BlobTotalAreaLimitEnable=failedLimit==2,BlobTotalAreaLimitLow=100,BlobTotalAreaLimitHigh=200};
-        using var host=new Host(Base(BlobSegmentationMode.None) with{FindParameters=vm},pixels,32,32);
+        using var host=new Host(Base(BlobThresholdType.BinaryImage) with{FindParameters=vm},pixels,32,32);
         var execution=host.Execute();using var batch=execution.Batch;using var result=execution.Result;
         Assert.True(execution.Run.Success,string.Join(";",execution.Run.Errors));
         var output=Assert.IsType<BlobOutput>(execution.Run.NodeResults[host.Node.Id].Result!.Output);
@@ -571,23 +571,23 @@ public sealed class BlobAlgorithmChainRegressionTests
         public void Dispose() { Manager.Dispose(); _inputs.Dispose(); }
     }
 
-    private static BlobSettings Base(BlobSegmentationMode mode) => new()
-    { SegmentationMode = mode, IsAreaFilterEnabled = false, OutputBlobImage = true,
-      OutputBinaryImage = true, BlobCountLimit = 20000 };
+    private static BlobSettings Base(BlobThresholdType mode) => new()
+    { ThresholdType = mode, SelectByArea = false, BolbImageEnable = true,
+      BinaryImageEnable = true, FindNum = 20000 };
 
     public static IEnumerable<object[]> Modes()
     {
-        yield return new object[] { Base(BlobSegmentationMode.SingleThreshold) with { Threshold = 100 }, new byte[] {0,99,100,150,200,255}, new byte[] {0,0,255,255,255,255} };
-        yield return new object[] { Base(BlobSegmentationMode.SingleThreshold) with { Threshold = 100, Type = BlobThresholdMode.BinaryInv }, new byte[] {0,99,100,255}, new byte[] {255,255,0,0} };
-        yield return new object[] { Base(BlobSegmentationMode.SingleThreshold) with { Threshold = 0, Type = BlobThresholdMode.BinaryInv }, new byte[] {0,1,255}, new byte[] {0,0,0} };
-        yield return new object[] { Base(BlobSegmentationMode.DoubleThreshold) with { Threshold = 100, UpperThreshold = 150 }, new byte[] {99,100,150,151}, new byte[] {0,255,255,0} };
-        yield return new object[] { Base(BlobSegmentationMode.DoubleThreshold) with { Threshold = 150, UpperThreshold = 150 }, new byte[] {149,150,151}, new byte[] {0,255,0} };
-        yield return new object[] { Base(BlobSegmentationMode.DoubleThreshold) with { Threshold = 150, UpperThreshold = 100 }, new byte[] {0,99,100,150,200,255}, new byte[] {255,255,0,0,255,255} };
-        yield return new object[] { Base(BlobSegmentationMode.DoubleThreshold) with { Threshold = 255, UpperThreshold = 0 }, new byte[] {0,1,254,255}, new byte[] {0,0,0,0} };
-        yield return new object[] { Base(BlobSegmentationMode.None), new byte[] {0,1,127,255}, new byte[] {0,1,127,255} };
-        yield return new object[] { Base(BlobSegmentationMode.AutoThreshold), new byte[] {0,255}, new byte[] {255,255} };
-        yield return new object[] { Base(BlobSegmentationMode.FixedSoftThreshold) with { FixedSoftLowerThreshold=150, FixedSoftUpperThreshold=100, ThresholdSoftness=254, Type=BlobThresholdMode.BinaryInv }, new byte[] {99,100,150,151,255}, new byte[] {255,255,255,0,0} };
-        yield return new object[] { Base(BlobSegmentationMode.RelativeSoftThreshold) with { RelativeLeftRatio=0, RelativeRightRatio=0, RelativeLowerRatio=40, RelativeUpperRatio=60, Type=BlobThresholdMode.BinaryInv }, Enumerable.Range(0,256).Select(i=>(byte)i).ToArray(), Array.Empty<byte>() };
+        yield return new object[] { Base(BlobThresholdType.SingleThreshold) with { LowThreshold = 100 }, new byte[] {0,99,100,150,200,255}, new byte[] {0,0,255,255,255,255} };
+        yield return new object[] { Base(BlobThresholdType.SingleThreshold) with { LowThreshold = 100, Polarity = BlobThresholdMode.BinaryInv }, new byte[] {0,99,100,255}, new byte[] {255,255,0,0} };
+        yield return new object[] { Base(BlobThresholdType.SingleThreshold) with { LowThreshold = 0, Polarity = BlobThresholdMode.BinaryInv }, new byte[] {0,1,255}, new byte[] {0,0,0} };
+        yield return new object[] { Base(BlobThresholdType.DoubleThreshold) with { LowThreshold = 100, HightThreshold = 150 }, new byte[] {99,100,150,151}, new byte[] {0,255,255,0} };
+        yield return new object[] { Base(BlobThresholdType.DoubleThreshold) with { LowThreshold = 150, HightThreshold = 150 }, new byte[] {149,150,151}, new byte[] {0,255,0} };
+        yield return new object[] { Base(BlobThresholdType.DoubleThreshold) with { LowThreshold = 150, HightThreshold = 100 }, new byte[] {0,99,100,150,200,255}, new byte[] {255,255,0,0,255,255} };
+        yield return new object[] { Base(BlobThresholdType.DoubleThreshold) with { LowThreshold = 255, HightThreshold = 0 }, new byte[] {0,1,254,255}, new byte[] {0,0,0,0} };
+        yield return new object[] { Base(BlobThresholdType.BinaryImage), new byte[] {0,1,127,255}, new byte[] {0,1,127,255} };
+        yield return new object[] { Base(BlobThresholdType.AutoThreshold), new byte[] {0,255}, new byte[] {255,255} };
+        yield return new object[] { Base(BlobThresholdType.FixedSoftThreshold) with { LowSoftThreshold=150, HightSoftThreshold=100, Softness=254, Polarity=BlobThresholdMode.BinaryInv }, new byte[] {99,100,150,151,255}, new byte[] {255,255,255,0,0} };
+        yield return new object[] { Base(BlobThresholdType.RelativeSoftThreshold) with { SoftLeftRatio=0, SoftRightRatio=0, SoftLowRatio=40, SoftHighRatio=60, Polarity=BlobThresholdMode.BinaryInv }, Enumerable.Range(0,256).Select(i=>(byte)i).ToArray(), Array.Empty<byte>() };
     }
 
     [Theory, MemberData(nameof(Modes))]
@@ -599,13 +599,13 @@ public sealed class BlobAlgorithmChainRegressionTests
         using var reader = execution.Run.AcquireDeclaredOutput(Assert.Single(execution.Run.DeclaredOutputs).Identity);
         var binary = reader.Values!.Get<RecordValue>(BlobSchema.Field(6)).Get<IReadOnlyImage>("data");
         var actual = binary.CopyPixels();
-        if (settings.SegmentationMode == BlobSegmentationMode.RelativeSoftThreshold)
+        if (settings.ThresholdType == BlobThresholdType.RelativeSoftThreshold)
         {
             Assert.Equal((byte)255, actual[0]); Assert.Equal((byte)255, actual[101]);
             Assert.Equal((byte)0, actual[152]); Assert.Equal((byte)0, actual[255]);
         }
         else Assert.Equal(expected, actual);
-        if (settings.SegmentationMode is BlobSegmentationMode.SingleThreshold or BlobSegmentationMode.DoubleThreshold)
+        if (settings.ThresholdType is BlobThresholdType.SingleThreshold or BlobThresholdType.DoubleThreshold)
         {
             var blobImage = reader.Values.Get<RecordValue>(BlobSchema.Field(5)).Get<IReadOnlyImage>("data");
             Assert.Equal(expected, blobImage.CopyPixels());
@@ -619,14 +619,14 @@ public sealed class BlobAlgorithmChainRegressionTests
             Assert.Equal((long)image.Height, imageRecord.Get<long>("height"));
             Assert.Equal(17301505L, imageRecord.Get<long>("pixel-format"));
         }
-        Assert.Equal(settings.SegmentationMode.ToString(), reader.Values.Get<string>(BlobSchema.Field(102)));
+        Assert.Equal(settings.ThresholdType.ToString(), reader.Values.Get<string>(BlobSchema.Field(102)));
     }
 
     [Theory]
-    [InlineData(BlobSegmentationMode.AutoThreshold, 100, 100, 0, 255, 255, 255)]
-    [InlineData(BlobSegmentationMode.RelativeSoftThreshold, 60, 160, 255, 139, 23, 0)]
+    [InlineData(BlobThresholdType.AutoThreshold, 100, 100, 0, 255, 255, 255)]
+    [InlineData(BlobThresholdType.RelativeSoftThreshold, 60, 160, 255, 139, 23, 0)]
     public async Task Histogram_thresholds_ignore_pixels_outside_the_mask_and_publish_the_work_image(
-        BlobSegmentationMode mode, int lower, int upper, int first, int second, int third, int fourth)
+        BlobThresholdType mode, int lower, int upper, int first, int second, int third, int fourth)
     {
         using var inputs = new FrozenOutputResources();
         using var outputs = new FrozenOutputResources();
@@ -634,9 +634,9 @@ public sealed class BlobAlgorithmChainRegressionTests
         var mask = inputs.CreateGray8(3, 3, new byte[] { 0, 255, 0, 255, 0, 255, 0, 255, 0 });
         var settings = Base(mode) with
         {
-            Type = mode == BlobSegmentationMode.AutoThreshold ? BlobThresholdMode.Binary : BlobThresholdMode.BinaryInv,
-            RelativeLeftRatio = 25, RelativeRightRatio = 25,
-            RelativeLowerRatio = 25, RelativeUpperRatio = 75, ThresholdSoftness = 10
+            Polarity = mode == BlobThresholdType.AutoThreshold ? BlobThresholdMode.Binary : BlobThresholdMode.BinaryInv,
+            SoftLeftRatio = 25, SoftRightRatio = 25,
+            SoftLowRatio = 25, SoftHighRatio = 75, Softness = 10
         };
         var expected = new byte[] { 0, (byte)first, 0, (byte)second, 0, (byte)third, 0, (byte)fourth, 0 };
         foreach (var outside in new byte[] { 0, 255 })
@@ -653,7 +653,7 @@ public sealed class BlobAlgorithmChainRegressionTests
     [Fact]
     public void Disabled_image_outputs_have_no_record_without_a_consumer()
     {
-        var settings=Base(BlobSegmentationMode.SingleThreshold) with { OutputBlobImage=false, OutputBinaryImage=false };
+        var settings=Base(BlobThresholdType.SingleThreshold) with { BolbImageEnable=false, BinaryImageEnable=false };
         using var host=new Host(settings,new byte[]{0,255},2,1);
         var execution=host.Execute();using var batch=execution.Batch;using var result=execution.Result;
         Assert.True(execution.Run.Success,string.Join(";",execution.Run.Errors));
@@ -667,7 +667,7 @@ public sealed class BlobAlgorithmChainRegressionTests
     [InlineData(6,5)]
     public void Image_reference_obeys_the_producer_output_switch(int requestedField,int otherField)
     {
-        var settings=Base(BlobSegmentationMode.SingleThreshold) with { OutputBlobImage=false, OutputBinaryImage=false };
+        var settings=Base(BlobThresholdType.SingleThreshold) with { BolbImageEnable=false, BinaryImageEnable=false };
         using var host=new Host(settings,new byte[]{0,255,255,0},4,1);
         var graph=host.Session.PrepareGraphEdit(host.Flow.Id);
         var consumer=host.Session.CreateNode(graph,BlobTool.Id,new CanvasPoint(220,0));
@@ -690,7 +690,7 @@ public sealed class BlobAlgorithmChainRegressionTests
             Assert.False(disabled.Run.NodeResults[consumer.Id].Success);
         }
 
-        var property=requestedField==5?nameof(BlobSettings.OutputBlobImage):nameof(BlobSettings.OutputBinaryImage);
+        var property=requestedField==5?nameof(BlobSettings.BolbImageEnable):nameof(BlobSettings.BinaryImageEnable);
         var field=BlobParameterDefinition.Instance.SettingsFieldId(property);
         var enable=host.Session.Editing.Host.BeginEdit(host.Flow.Id,host.Node.Id);
         enable.ApplyFields(new Dictionary<string,ParameterSetting> { [field]=new ConstantSetting(true) });
@@ -709,17 +709,17 @@ public sealed class BlobAlgorithmChainRegressionTests
     [Fact]
     public void Fixed_soft_reverse_lut_has_independent_exact_anchors()
     {
-        var settings = Base(BlobSegmentationMode.FixedSoftThreshold) with
-        { FixedSoftLowerThreshold=100, FixedSoftUpperThreshold=150, ThresholdSoftness=254, Type=BlobThresholdMode.BinaryInv };
+        var settings = Base(BlobThresholdType.FixedSoftThreshold) with
+        { LowSoftThreshold=100, HightSoftThreshold=150, Softness=254, Polarity=BlobThresholdMode.BinaryInv };
         var pixels = Enumerable.Range(0,256).Select(i=>(byte)i).ToArray();
         using var host = new Host(settings,pixels,256,1);
-        var softnessId=BlobParameterDefinition.Instance.SettingsFieldId(nameof(BlobSettings.ThresholdSoftness));
+        var softnessId=BlobParameterDefinition.Instance.SettingsFieldId(nameof(BlobSettings.Softness));
         Assert.Equal(254L,Assert.IsType<ConstantSetting>(host.Node.Configuration.Fields.Read(softnessId)).Value);
         var tool = new BlobTool();
         var settingIds = tool.SettingsSchema.Inputs.Select(port => port.Id).ToHashSet(StringComparer.Ordinal);
         var onlySettings = new FieldSettings(tool.SettingsSchema.Inputs, host.Node.Configuration.Fields.Capture().Where(item => settingIds.Contains(item.Key)).ToDictionary(item => item.Key, item => item.Value));
         var materialized=Assert.IsType<BlobSettings>(tool.MaterializeSettings(onlySettings.Materialize(new Dictionary<string,object?>())));
-        Assert.Equal(254,materialized.ThresholdSoftness);
+        Assert.Equal(254,materialized.Softness);
         var execution=host.Execute(); using var batch=execution.Batch; using var result=execution.Result;
         Assert.True(execution.Run.Success,string.Join(";",execution.Run.Errors));
         using var reader=execution.Run.AcquireDeclaredOutput(Assert.Single(execution.Run.DeclaredOutputs).Identity);
@@ -744,7 +744,7 @@ public sealed class BlobAlgorithmChainRegressionTests
             $"input149={inputPixels[149]}; output={string.Join(',',outputAnchors)}; field={string.Join(',',new[]{actual[100],actual[101],actual[102],actual[149],actual[150]})}; " +
             $"outputSha={Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(outputPixels))}; fieldSha={Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(actual))}; " +
             $"inputLayout={host.Input.Layout}; outputLayout={outputImage.Layout}; fieldLayout={readerImage.Layout}; sameImage={ReferenceEquals(outputImage,readerImage)}; " +
-            $"used={actualOutput.ThresholdMinUsed}/{actualOutput.ThresholdMaxUsed}/{actualOutput.TypeUsed}/{actualOutput.SegmentationModeUsed}; diag={diagnostics}");
+            $"used={actualOutput.ThresholdMinUsed}/{actualOutput.ThresholdMaxUsed}/{actualOutput.TypeUsed}/{actualOutput.ThresholdTypeUsed}; diag={diagnostics}");
         Assert.Equal(expectedTable,actual);
     }
 
@@ -752,7 +752,7 @@ public sealed class BlobAlgorithmChainRegressionTests
     public void Blob_result_projection_publishes_gray_statistics_for_each_retained_region()
     {
         var pixels=Enumerable.Range(0,256).Select(i=>(byte)i).ToArray();
-        using var host=new Host(Base(BlobSegmentationMode.None),pixels,256,1);
+        using var host=new Host(Base(BlobThresholdType.BinaryImage),pixels,256,1);
         var execution=host.Execute();
         using var batch=execution.Batch;
         using var workflowResult=execution.Result;
@@ -798,7 +798,7 @@ public sealed class BlobAlgorithmChainRegressionTests
         await using var session=new BlobAlgorithm();
         var pixels=Enumerable.Repeat((byte)140,16).ToArray();
         var input=resources.CreateGray8(4,4,pixels);
-        using var output=session.Execute(Base(BlobSegmentationMode.None),input,resources);
+        using var output=session.Execute(Base(BlobThresholdType.BinaryImage),input,resources);
         var result=Assert.Single(output.Measurements);
         Assert.Equal(140d,result.MinGrayValue);
         Assert.Equal(140d,result.MaxGrayValue);
@@ -815,7 +815,7 @@ public sealed class BlobAlgorithmChainRegressionTests
             pixels[point*side+point]=255;
             pixels[point*side+point+1]=255;
         }
-        using var host=new Host(Base(BlobSegmentationMode.None) with {Connectivity=BlobConnectivity.Connected_8},pixels,side,side);
+        using var host=new Host(Base(BlobThresholdType.BinaryImage) with {connectivity=BlobConnectivity.Connected_8},pixels,side,side);
         var execution=host.Execute();
         using var batch=execution.Batch;
         using var workflowResult=execution.Result;
@@ -863,7 +863,7 @@ public sealed class BlobAlgorithmChainRegressionTests
         for(var i=0;i<areas.Length;i++) for(var x=1;x<=areas[i];x++) pixels[(i*2+1)*width+x]=200;
         foreach(var mode in Enum.GetValues<BlobSortMode>())
         {
-            using var host=new Host(Base(BlobSegmentationMode.None) with { SortFeature=feature,SortMode=mode,BlobCountLimit=2,FindParameters=new BlobFindParameters { BlobContourType=BlobContourType.SequentialContour } },pixels,width,height);
+            using var host=new Host(Base(BlobThresholdType.BinaryImage) with { SortFeature=feature,SortMode=mode,FindNum=2,FindParameters=new BlobFindParameters { BlobContourType=BlobContourType.SequentialContour } },pixels,width,height);
             var execution=host.Execute(); using var batch=execution.Batch; using var result=execution.Result;
             Assert.True(execution.Run.Success,string.Join(";",execution.Run.Errors));
             var output=Assert.IsType<BlobOutput>(execution.Run.NodeResults[host.Node.Id].Result!.Output);
@@ -918,7 +918,7 @@ public sealed class BlobAlgorithmChainRegressionTests
         }
         double[] Run(BlobSortMode mode,int count)
         {
-            using var host=new Host(Base(BlobSegmentationMode.None) with {SortFeature=feature,SortMode=mode,BlobCountLimit=count},pixels,width,height);
+            using var host=new Host(Base(BlobThresholdType.BinaryImage) with {SortFeature=feature,SortMode=mode,FindNum=count},pixels,width,height);
             var execution=host.Execute();using var batch=execution.Batch;using var result=execution.Result;
             Assert.True(execution.Run.Success,string.Join(";",execution.Run.Errors));
             var output=Assert.IsType<BlobOutput>(execution.Run.NodeResults[host.Node.Id].Result!.Output);
@@ -937,7 +937,7 @@ public sealed class BlobAlgorithmChainRegressionTests
     {
         const int width=9,height=11;var pixels=new byte[width*height];var areas=new[]{1,2,3,5,6};
         for(var i=0;i<areas.Length;i++)for(var x=1;x<=areas[i];x++)pixels[(2*i+1)*width+x]=200;
-        using var host=new Host(Base(BlobSegmentationMode.None) with { IsAreaFilterEnabled=true,FilterAreaMin=5,FilterAreaMax=2,BlobCountLimit=10 },pixels,width,height);
+        using var host=new Host(Base(BlobThresholdType.BinaryImage) with { SelectByArea=true,MinArea=5,MaxArea=2,FindNum=10 },pixels,width,height);
         var execution=host.Execute();using var batch=execution.Batch;using var result=execution.Result;
         Assert.True(execution.Run.Success,string.Join(";",execution.Run.Errors));
         var output=Assert.IsType<BlobOutput>(execution.Run.NodeResults[host.Node.Id].Result!.Output);
@@ -946,8 +946,8 @@ public sealed class BlobAlgorithmChainRegressionTests
     [Fact]
     public void Fixed_soft_two_row_formal_session_preserves_soft_anchor()
     {
-        var settings=Base(BlobSegmentationMode.FixedSoftThreshold) with
-        { FixedSoftLowerThreshold=100, FixedSoftUpperThreshold=150, ThresholdSoftness=254, Type=BlobThresholdMode.BinaryInv };
+        var settings=Base(BlobThresholdType.FixedSoftThreshold) with
+        { LowSoftThreshold=100, HightSoftThreshold=150, Softness=254, Polarity=BlobThresholdMode.BinaryInv };
         var pixels=Enumerable.Range(0,512).Select(i=>(byte)(i%256)).ToArray();
         using var host=new Host(settings,pixels,256,2);
         var execution=host.Execute();using var batch=execution.Batch;using var result=execution.Result;
@@ -959,8 +959,8 @@ public sealed class BlobAlgorithmChainRegressionTests
     [Fact]
     public void Boundary_demand_preserves_fixed_soft_image_in_direct_and_invocation_paths()
     {
-        var settings=Base(BlobSegmentationMode.FixedSoftThreshold) with
-        { FixedSoftLowerThreshold=100, FixedSoftUpperThreshold=150, ThresholdSoftness=254, Type=BlobThresholdMode.BinaryInv };
+        var settings=Base(BlobThresholdType.FixedSoftThreshold) with
+        { LowSoftThreshold=100, HightSoftThreshold=150, Softness=254, Polarity=BlobThresholdMode.BinaryInv };
         var pixels=Enumerable.Range(0,256).Select(i=>(byte)i).ToArray();
         using var inputOwner=new FrozenOutputResources();
         var input=inputOwner.CreateGray8(256,1,pixels);
@@ -1068,7 +1068,7 @@ public sealed class BlobAlgorithmChainRegressionTests
     public void Unavailable_required_blob_image_clears_publication_and_reader_outlives_owner()
     {
         var pixels=new byte[]{0,200,200,0,200};
-        using var host=new Host(Base(BlobSegmentationMode.None),pixels,5,1);
+        using var host=new Host(Base(BlobThresholdType.BinaryImage),pixels,5,1);
         var graph=host.Session.PrepareGraphEdit(host.Flow.Id);
         var consumer=host.Session.CreateNode(graph,BlobTool.Id,new CanvasPoint(220,0));
         graph.AddConnection(new ConnectionDefinition("required-image",host.Node.Id,consumer.Id,BlobSchema.Field(5),BlobTool.ImageInput));
@@ -1090,7 +1090,7 @@ public sealed class BlobAlgorithmChainRegressionTests
         }
         finally { first.Result.Dispose();first.Batch.Dispose(); }
         var disable=host.Session.Editing.Host.BeginEdit(host.Flow.Id,host.Node.Id);
-        var field=BlobParameterDefinition.Instance.SettingsFieldId(nameof(BlobSettings.IsCircularityFilterEnabled));
+        var field=BlobParameterDefinition.Instance.SettingsFieldId(nameof(BlobSettings.SelectByCircularuty));
         disable.ApplyFields(new Dictionary<string,ParameterSetting>{{field,new ConstantSetting(true)}});
         host.Session.CommitEdit(DocumentEditProposal.Prepare(host.Session.Editing.Host,nodes:new[]{disable}));
         Assert.Null(host.Session.AcquirePublishedResult(host.Flow.Id,host.Node.Id));
@@ -1113,13 +1113,13 @@ public sealed class BlobAlgorithmChainRegressionTests
     [Fact]
     public void Seven_soft_fields_survive_real_copy_and_v4_save_reopen()
     {
-        var settings=Base(BlobSegmentationMode.FixedSoftThreshold) with
-        { FixedSoftLowerThreshold=22, FixedSoftUpperThreshold=199, ThresholdSoftness=41,
-          RelativeLeftRatio=4, RelativeRightRatio=7, RelativeLowerRatio=23, RelativeUpperRatio=87 };
+        var settings=Base(BlobThresholdType.FixedSoftThreshold) with
+        { LowSoftThreshold=22, HightSoftThreshold=199, Softness=41,
+          SoftLeftRatio=4, SoftRightRatio=7, SoftLowRatio=23, SoftHighRatio=87 };
         using var host=new Host(settings,new byte[]{0,22,80,199,255},5,1);
-        var names=new[]{nameof(BlobSettings.FixedSoftLowerThreshold),nameof(BlobSettings.FixedSoftUpperThreshold),
-            nameof(BlobSettings.ThresholdSoftness),nameof(BlobSettings.RelativeLeftRatio),nameof(BlobSettings.RelativeRightRatio),
-            nameof(BlobSettings.RelativeLowerRatio),nameof(BlobSettings.RelativeUpperRatio)};
+        var names=new[]{nameof(BlobSettings.LowSoftThreshold),nameof(BlobSettings.HightSoftThreshold),
+            nameof(BlobSettings.Softness),nameof(BlobSettings.SoftLeftRatio),nameof(BlobSettings.SoftRightRatio),
+            nameof(BlobSettings.SoftLowRatio),nameof(BlobSettings.SoftHighRatio)};
         var values=new long[]{22,199,41,4,7,23,87};
         void Check(NodeDefinition node)
         {
@@ -1201,8 +1201,8 @@ public sealed class BlobAlgorithmChainRegressionTests
                 HalconDotNet.HOperatorSet.GetSystem("width",out var width);
                 using(width)Assert.True(width.I>=128);
                 var input=Enumerable.Range(0,512).Select(i=>(byte)(i%256)).ToArray();
-                var settings=Base(BlobSegmentationMode.FixedSoftThreshold) with
-                { FixedSoftLowerThreshold=100,FixedSoftUpperThreshold=150,ThresholdSoftness=254,Type=BlobThresholdMode.BinaryInv };
+                var settings=Base(BlobThresholdType.FixedSoftThreshold) with
+                { LowSoftThreshold=100,HightSoftThreshold=150,Softness=254,Polarity=BlobThresholdMode.BinaryInv };
                 using var host=new Host(settings,input,512,1);
                 var execution=host.Execute();using var batch=execution.Batch;using var result=execution.Result;
                 Assert.True(execution.Run.Success,string.Join(";",execution.Run.Errors));

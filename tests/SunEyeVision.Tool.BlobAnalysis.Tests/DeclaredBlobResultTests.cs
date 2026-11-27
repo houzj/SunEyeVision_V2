@@ -51,7 +51,7 @@ public sealed class DeclaredBlobResultTests
         var pixels=new byte[64*64];
         foreach(var box in new[]{(X:2,Y:2,W:3,H:3),(X:22,Y:7,W:4,H:5),(X:8,Y:28,W:6,H:7)})
             for(var y=0;y<box.H;y++)for(var x=0;x<box.W;x++)pixels[(box.Y+y)*64+box.X+x]=255;
-        using var host = new Host(new BlobSettings { IsAreaFilterEnabled=true,FilterAreaMin=10,FilterAreaMax=100,SortMode=BlobSortMode.SortModeDecend,FindParameters=new BlobFindParameters { BlobContourType=BlobContourType.SequentialContour } }, pixels,64,64);
+        using var host = new Host(new BlobSettings { SelectByArea=true,MinArea=10,MaxArea=100,SortMode=BlobSortMode.SortModeDecend,FindParameters=new BlobFindParameters { BlobContourType=BlobContourType.SequentialContour } }, pixels,64,64);
         var run=host.Run(); Assert.True(run.Success,string.Join(";",run.Errors));
         var output=(BlobOutput)run.NodeResults[host.Node.Id].Result!.Output!;
         using var reader=run.AcquireDeclaredOutput(Assert.Single(run.DeclaredOutputs).Identity);
@@ -90,7 +90,7 @@ public sealed class DeclaredBlobResultTests
         var pixels=new byte[32*32];
         for(var i=0;i<count;i++)for(var y=0;y<4;y++)for(var x=0;x<4;x++)pixels[(2+(i==2?16:0)+y)*32+2+i*10+x]=255;
 
-        using var host=new Host(new BlobSettings{IsAreaFilterEnabled=false,OutputBlobImage=true,OutputBinaryImage=true,FindParameters=new BlobFindParameters { BlobContourType=BlobContourType.SequentialContour }},pixels,32,32);
+        using var host=new Host(new BlobSettings{SelectByArea=false,BolbImageEnable=true,BinaryImageEnable=true,FindParameters=new BlobFindParameters { BlobContourType=BlobContourType.SequentialContour }},pixels,32,32);
         var run=host.Run(); Assert.True(run.Success,string.Join(";",run.Errors));
 
         var publication=Assert.Single(run.DeclaredOutputs);Assert.Equal(BlobSchema.Outputs.Count,publication.Schema.Outputs.Count);

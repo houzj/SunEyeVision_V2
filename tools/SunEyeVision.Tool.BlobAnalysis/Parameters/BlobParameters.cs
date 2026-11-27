@@ -82,7 +82,7 @@ public sealed record BlobFindParameters
     public double MaxAxisRatio { get; init; } = 1d;
     public BlobSortFeature SortFeature { get; init; } = BlobSortFeature.SortFeatureArea;
     public BlobSortMode SortMode { get; init; } = BlobSortMode.SortModeDecend;
-    public BlobConnectivity Connectivity { get; init; } = BlobConnectivity.Connected_8;
+    public BlobConnectivity connectivity { get; init; } = BlobConnectivity.Connected_8;
     public int MaxAreaInnerRectNum { get; init; } = 0;
     public int OverlapRatio { get; init; } = 0;
     public bool MaxOutPixelNumEnable { get; init; } = false;
@@ -140,18 +140,19 @@ public sealed record BlobFindParameters
         var vm = settings.FindParameters ?? new BlobFindParameters();
         // The active original window declares only the three-valued contour mode.
         // Keep that mode unchanged through host projection and Freeze.
+        // 设置模型已按原厂控件名命名，阈值、软阈值、筛选与输出字段与 BlobFindParam 同名，直接透传。
         return vm with
         {
-            ThresholdType = settings.SegmentationMode switch { BlobSegmentationMode.None => BlobThresholdType.BinaryImage, BlobSegmentationMode.DoubleThreshold => BlobThresholdType.DoubleThreshold, BlobSegmentationMode.AutoThreshold => BlobThresholdType.AutoThreshold, BlobSegmentationMode.FixedSoftThreshold => BlobThresholdType.FixedSoftThreshold, BlobSegmentationMode.RelativeSoftThreshold => BlobThresholdType.RelativeSoftThreshold, _ => BlobThresholdType.SingleThreshold },
-            Polarity = settings.Type == BlobThresholdMode.BinaryInv ? BlobPolarity.BrightOnDark : BlobPolarity.DarkOnBright,
-            LowThreshold = settings.Threshold, HightThreshold = settings.UpperThreshold,
-            LowSoftThreshold = settings.FixedSoftLowerThreshold, HightSoftThreshold = settings.FixedSoftUpperThreshold, Softness = settings.ThresholdSoftness,
-            SoftLeftRatio = settings.RelativeLeftRatio, SoftRightRatio = settings.RelativeRightRatio, SoftLowRatio = settings.RelativeLowerRatio, SoftHighRatio = settings.RelativeUpperRatio,
-            FindNum = settings.BlobCountLimit, SelectByArea = settings.IsAreaFilterEnabled, MinArea = settings.FilterAreaMin, MaxArea = settings.FilterAreaMax,
-            BolbImageEnable = settings.OutputBlobImage, BinaryImageEnable = settings.OutputBinaryImage,
-            SelectByCircularuty = settings.IsCircularityFilterEnabled, MinCircularity = settings.FilterCircularityMin, MaxCircularity = settings.FilterCircularityMax,
-            SelectByRectangularity = settings.IsRectangularityFilterEnabled, MinRectangularity = settings.FilterRectangularityMin, MaxRectangularity = settings.FilterRectangularityMax,
-            SortFeature = (BlobSortFeature)(int)settings.SortFeature, SortMode = (BlobSortMode)(int)settings.SortMode, Connectivity = (BlobConnectivity)(int)settings.Connectivity
+            ThresholdType = settings.ThresholdType,
+            Polarity = settings.Polarity == BlobThresholdMode.BinaryInv ? BlobPolarity.BrightOnDark : BlobPolarity.DarkOnBright,
+            LowThreshold = settings.LowThreshold, HightThreshold = settings.HightThreshold,
+            LowSoftThreshold = settings.LowSoftThreshold, HightSoftThreshold = settings.HightSoftThreshold, Softness = settings.Softness,
+            SoftLeftRatio = settings.SoftLeftRatio, SoftRightRatio = settings.SoftRightRatio, SoftLowRatio = settings.SoftLowRatio, SoftHighRatio = settings.SoftHighRatio,
+            FindNum = settings.FindNum, SelectByArea = settings.SelectByArea, MinArea = settings.MinArea, MaxArea = settings.MaxArea,
+            BolbImageEnable = settings.BolbImageEnable, BinaryImageEnable = settings.BinaryImageEnable,
+            SelectByCircularuty = settings.SelectByCircularuty, MinCircularity = settings.MinCircularity, MaxCircularity = settings.MaxCircularity,
+            SelectByRectangularity = settings.SelectByRectangularity, MinRectangularity = settings.MinRectangularity, MaxRectangularity = settings.MaxRectangularity,
+            SortFeature = settings.SortFeature, SortMode = settings.SortMode, connectivity = settings.connectivity
         };
     }
 
@@ -160,13 +161,13 @@ public sealed record BlobFindParameters
         ArgumentNullException.ThrowIfNull(settings);
         var result = settings with
         {
-            SegmentationMode = ThresholdType switch { BlobThresholdType.BinaryImage => BlobSegmentationMode.None, BlobThresholdType.DoubleThreshold => BlobSegmentationMode.DoubleThreshold, BlobThresholdType.AutoThreshold => BlobSegmentationMode.AutoThreshold, BlobThresholdType.FixedSoftThreshold => BlobSegmentationMode.FixedSoftThreshold, BlobThresholdType.RelativeSoftThreshold => BlobSegmentationMode.RelativeSoftThreshold, _ => BlobSegmentationMode.SingleThreshold },
-            Type = Polarity == BlobPolarity.BrightOnDark ? BlobThresholdMode.BinaryInv : BlobThresholdMode.Binary,
-            Threshold = LowThreshold, UpperThreshold = HightThreshold, FixedSoftLowerThreshold = LowSoftThreshold, FixedSoftUpperThreshold = HightSoftThreshold, ThresholdSoftness = Softness,
-            RelativeLeftRatio = SoftLeftRatio, RelativeRightRatio = SoftRightRatio, RelativeLowerRatio = SoftLowRatio, RelativeUpperRatio = SoftHighRatio, BlobCountLimit = FindNum,
-            IsAreaFilterEnabled = SelectByArea, FilterAreaMin = MinArea, FilterAreaMax = MaxArea, OutputBlobImage = BolbImageEnable, OutputBinaryImage = BinaryImageEnable,
-            IsCircularityFilterEnabled = SelectByCircularuty, FilterCircularityMin = MinCircularity, FilterCircularityMax = MaxCircularity, IsRectangularityFilterEnabled = SelectByRectangularity, FilterRectangularityMin = MinRectangularity, FilterRectangularityMax = MaxRectangularity,
-            SortFeature = (BlobSortFeature)(int)SortFeature, SortMode = (BlobSortMode)(int)SortMode, Connectivity = (BlobConnectivity)(int)Connectivity, FindParameters = this
+            ThresholdType = this.ThresholdType,
+            Polarity = this.Polarity == BlobPolarity.BrightOnDark ? BlobThresholdMode.BinaryInv : BlobThresholdMode.Binary,
+            LowThreshold = this.LowThreshold, HightThreshold = this.HightThreshold, LowSoftThreshold = this.LowSoftThreshold, HightSoftThreshold = this.HightSoftThreshold, Softness = this.Softness,
+            SoftLeftRatio = this.SoftLeftRatio, SoftRightRatio = this.SoftRightRatio, SoftLowRatio = this.SoftLowRatio, SoftHighRatio = this.SoftHighRatio, FindNum = this.FindNum,
+            SelectByArea = this.SelectByArea, MinArea = this.MinArea, MaxArea = this.MaxArea, BolbImageEnable = this.BolbImageEnable, BinaryImageEnable = this.BinaryImageEnable,
+            SelectByCircularuty = this.SelectByCircularuty, MinCircularity = this.MinCircularity, MaxCircularity = this.MaxCircularity, SelectByRectangularity = this.SelectByRectangularity, MinRectangularity = this.MinRectangularity, MaxRectangularity = this.MaxRectangularity,
+            SortFeature = this.SortFeature, SortMode = this.SortMode, connectivity = this.connectivity, FindParameters = this
         };
         return result;
     }
@@ -389,27 +390,6 @@ public sealed partial class BlobParameterDefinition
         :throw new InvalidDataException("Unknown Blob parameter: "+id);
     private double? Number(string id,string attribute)=>_fields[id].Attribute(attribute) is not {} item?null:Finite(_fields[id],attribute);
     public bool Contains(string id)=>_schema.Contains(id);
-    /// <summary>本方设置属性名 → 原厂 AlgorithmTab 控件名；未列出的同名字段直接同名。</summary>
-    private static readonly Dictionary<string,string> ControlNames=new(StringComparer.Ordinal)
-    {
-        ["SegmentationMode"]="ThresholdType",
-        ["Type"]="Polarity",
-        ["ThresholdSoftness"]="Softness",
-        ["IsAreaFilterEnabled"]="SelectByArea",
-        ["IsCircularityFilterEnabled"]="SelectByCircularuty",
-        ["IsRectangularityFilterEnabled"]="SelectByRectangularity",
-        ["OutputBlobImage"]="BolbImageEnable",
-        ["OutputBinaryImage"]="BinaryImageEnable",
-        ["Connectivity"]="connectivity",
-        ["IsPositionCorrectionEnabled"]="Assist0",
-    };
-    public string ControlNameForSettings(string property)
-    {
-        if(ControlNames.TryGetValue(property,out var alias))return alias;
-        if(_fields.TryGetValue(property,out var field)&&(string?)field.Attribute("bindingName") is {} binding)
-            return binding;
-        return property;
-    }
     public string WorkflowImageInputId=>_schema.WorkflowImageInputId;
     public FieldPresentation InputPresentation(Port port,int order)=>_schema.InputPresentation(port,order);
     public string Label(string id)=>_schema.Label(id);
@@ -513,7 +493,6 @@ public enum BlobConnectivity { Connected_8 = 8, Connected_4 = 4 }
 public enum BlobThresholdMode { Binary, BinaryInv }
 public enum BlobSortFeature { SortFeatureArea = 1, SortFeaturePerimeter = 2, SortFeatureCircularity = 3, SortFeatureRect = 4, SortFeatureCentroidX = 5, SortFeatureCentroidY = 6, SortFeatureBoxAngle = 7, SortFeatureBoxWidth = 8, SortFeatureBoxHeight = 9, SortFeatureRectX = 10, SortFeatureRectY = 11, SortFeatureAxisAngle = 12, SortFeatureAxisRatio = 13 }
 public enum BlobSortMode { SortModeAscend = 1, SortModeDecend = 2, SortModeNotSort = 3 }
-public enum BlobSegmentationMode { SingleThreshold, DoubleThreshold, None, AutoThreshold, FixedSoftThreshold, RelativeSoftThreshold }
 
 /// <summary>Business settings only: no bindings, brushes, view state, backend handles or writable globals.</summary>
 public sealed record BlobSettings : IToolSettings<BlobSettings>
@@ -523,90 +502,90 @@ public sealed record BlobSettings : IToolSettings<BlobSettings>
     {
         if (!initializeDefaults) return;
         var definition=BlobParameterDefinition.Instance;
-        FixedSoftLowerThreshold=definition.Default<int>(nameof(FixedSoftLowerThreshold));
-        FixedSoftUpperThreshold=definition.Default<int>(nameof(FixedSoftUpperThreshold));
-        ThresholdSoftness=definition.Default<int>(nameof(ThresholdSoftness));
-        RelativeLeftRatio=definition.Default<int>(nameof(RelativeLeftRatio));
-        RelativeRightRatio=definition.Default<int>(nameof(RelativeRightRatio));
-        RelativeLowerRatio=definition.Default<int>(nameof(RelativeLowerRatio));
-        RelativeUpperRatio=definition.Default<int>(nameof(RelativeUpperRatio));
-        Threshold=definition.Default<int>(nameof(Threshold));
-        UpperThreshold=definition.Default<int>(nameof(UpperThreshold));
-        SegmentationMode=definition.Default<BlobSegmentationMode>(nameof(SegmentationMode));
-        Type=definition.Default<BlobThresholdMode>(nameof(Type));
-        IsPositionCorrectionEnabled=definition.Default<bool>(nameof(IsPositionCorrectionEnabled));
-        IsAreaFilterEnabled=definition.Default<bool>(nameof(IsAreaFilterEnabled));
-        FilterAreaMin=definition.Default<int>(nameof(FilterAreaMin));
-        FilterAreaMax=definition.Default<int>(nameof(FilterAreaMax));
-        IsCircularityFilterEnabled=definition.Default<bool>(nameof(IsCircularityFilterEnabled));
-        FilterCircularityMin=definition.Default<double>(nameof(FilterCircularityMin));
-        FilterCircularityMax=definition.Default<double>(nameof(FilterCircularityMax));
-        IsRectangularityFilterEnabled=definition.Default<bool>(nameof(IsRectangularityFilterEnabled));
-        FilterRectangularityMin=definition.Default<double>(nameof(FilterRectangularityMin));
-        FilterRectangularityMax=definition.Default<double>(nameof(FilterRectangularityMax));
-        BlobCountLimit=definition.Default<int>(nameof(BlobCountLimit));
-        OutputBlobImage=definition.Default<bool>(nameof(OutputBlobImage));
-        OutputBinaryImage=definition.Default<bool>(nameof(OutputBinaryImage));
+        LowSoftThreshold=definition.Default<int>(nameof(LowSoftThreshold));
+        HightSoftThreshold=definition.Default<int>(nameof(HightSoftThreshold));
+        Softness=definition.Default<int>(nameof(Softness));
+        SoftLeftRatio=definition.Default<int>(nameof(SoftLeftRatio));
+        SoftRightRatio=definition.Default<int>(nameof(SoftRightRatio));
+        SoftLowRatio=definition.Default<int>(nameof(SoftLowRatio));
+        SoftHighRatio=definition.Default<int>(nameof(SoftHighRatio));
+        LowThreshold=definition.Default<int>(nameof(LowThreshold));
+        HightThreshold=definition.Default<int>(nameof(HightThreshold));
+        ThresholdType=definition.Default<BlobThresholdType>(nameof(ThresholdType));
+        Polarity=definition.Default<BlobThresholdMode>(nameof(Polarity));
+        Assist0=definition.Default<bool>(nameof(Assist0));
+        SelectByArea=definition.Default<bool>(nameof(SelectByArea));
+        MinArea=definition.Default<int>(nameof(MinArea));
+        MaxArea=definition.Default<int>(nameof(MaxArea));
+        SelectByCircularuty=definition.Default<bool>(nameof(SelectByCircularuty));
+        MinCircularity=definition.Default<double>(nameof(MinCircularity));
+        MaxCircularity=definition.Default<double>(nameof(MaxCircularity));
+        SelectByRectangularity=definition.Default<bool>(nameof(SelectByRectangularity));
+        MinRectangularity=definition.Default<double>(nameof(MinRectangularity));
+        MaxRectangularity=definition.Default<double>(nameof(MaxRectangularity));
+        FindNum=definition.Default<int>(nameof(FindNum));
+        BolbImageEnable=definition.Default<bool>(nameof(BolbImageEnable));
+        BinaryImageEnable=definition.Default<bool>(nameof(BinaryImageEnable));
         SortMode=definition.Default<BlobSortMode>(nameof(SortMode));
         SortFeature=definition.Default<BlobSortFeature>(nameof(SortFeature));
-        Connectivity=definition.Default<BlobConnectivity>(nameof(Connectivity));
+        connectivity=definition.Default<BlobConnectivity>(nameof(connectivity));
     }
 
     [JsonRequired]
-    public int Threshold { get; init; }
+    public int LowThreshold { get; init; }
     [JsonRequired]
-    public int FixedSoftLowerThreshold { get; init; }
+    public int LowSoftThreshold { get; init; }
     [JsonRequired]
-    public int FixedSoftUpperThreshold { get; init; }
+    public int HightSoftThreshold { get; init; }
     [JsonRequired]
-    public int ThresholdSoftness { get; init; }
+    public int Softness { get; init; }
     [JsonRequired]
-    public int RelativeLeftRatio { get; init; }
+    public int SoftLeftRatio { get; init; }
     [JsonRequired]
-    public int RelativeRightRatio { get; init; }
+    public int SoftRightRatio { get; init; }
     [JsonRequired]
-    public int RelativeLowerRatio { get; init; }
+    public int SoftLowRatio { get; init; }
     [JsonRequired]
-    public int RelativeUpperRatio { get; init; }
+    public int SoftHighRatio { get; init; }
     [JsonRequired]
-    public int UpperThreshold { get; init; }
+    public int HightThreshold { get; init; }
     [JsonRequired]
-    public BlobSegmentationMode SegmentationMode { get; init; }
+    public BlobThresholdType ThresholdType { get; init; }
     [JsonRequired]
-    public BlobThresholdMode Type { get; init; }
+    public BlobThresholdMode Polarity { get; init; }
     [JsonRequired]
-    public bool IsAreaFilterEnabled { get; init; }
+    public bool SelectByArea { get; init; }
     [JsonRequired]
-    public int FilterAreaMin { get; init; }
+    public int MinArea { get; init; }
     [JsonRequired]
-    public int FilterAreaMax { get; init; }
+    public int MaxArea { get; init; }
     [JsonRequired]
-    public bool IsCircularityFilterEnabled { get; init; }
+    public bool SelectByCircularuty { get; init; }
     [JsonRequired]
-    public double FilterCircularityMin { get; init; }
+    public double MinCircularity { get; init; }
     [JsonRequired]
-    public double FilterCircularityMax { get; init; }
+    public double MaxCircularity { get; init; }
     [JsonRequired]
-    public bool IsRectangularityFilterEnabled { get; init; }
+    public bool SelectByRectangularity { get; init; }
     [JsonRequired]
-    public double FilterRectangularityMin { get; init; }
+    public double MinRectangularity { get; init; }
     [JsonRequired]
-    public double FilterRectangularityMax { get; init; }
+    public double MaxRectangularity { get; init; }
 
     [JsonRequired]
-    public int BlobCountLimit { get; init; }
+    public int FindNum { get; init; }
     [JsonRequired]
-    public bool OutputBlobImage { get; init; }
+    public bool BolbImageEnable { get; init; }
     [JsonRequired]
-    public bool OutputBinaryImage { get; init; }
+    public bool BinaryImageEnable { get; init; }
     [JsonRequired]
     public BlobSortMode SortMode { get; init; }
     [JsonRequired]
     public BlobSortFeature SortFeature { get; init; }
     [JsonRequired]
-    public BlobConnectivity Connectivity { get; init; }
+    public BlobConnectivity connectivity { get; init; }
     [JsonRequired]
-    public bool IsPositionCorrectionEnabled { get; init; }
+    public bool Assist0 { get; init; }
 
     /// <summary>
     /// 完整 VM 参数闭包。现有 XML 字段是宿主的稳定字段合同，闭包保存 VM 已确认但尚未全部开放到公共字段树的成员。
@@ -629,20 +608,20 @@ public sealed record BlobSettings : IToolSettings<BlobSettings>
             if (!valid) errors.Add(new("BLOB_SETTINGS_INVALID", $"{definition.Label(field)}必须在{definition.Minimum(field)}至{definition.Maximum(field)}之间。", field));
             return valid;
         }
-        Check(Enum.IsDefined(SegmentationMode) && Enum.IsDefined(Type) && Enum.IsDefined(SortMode) && Enum.IsDefined(SortFeature) && Enum.IsDefined(Connectivity), "不支持的Blob分割、极性或排序模式。");
-        if (SegmentationMode != BlobSegmentationMode.None) Number(nameof(Threshold), Threshold);
-        if (SegmentationMode == BlobSegmentationMode.DoubleThreshold)
+        Check(Enum.IsDefined(ThresholdType) && Enum.IsDefined(Polarity) && Enum.IsDefined(SortMode) && Enum.IsDefined(SortFeature) && Enum.IsDefined(connectivity), "不支持的Blob分割、极性或排序模式。");
+        if (ThresholdType != BlobThresholdType.BinaryImage) Number(nameof(LowThreshold), LowThreshold);
+        if (ThresholdType == BlobThresholdType.DoubleThreshold)
         {
-            Number(nameof(UpperThreshold), UpperThreshold);
+            Number(nameof(HightThreshold), HightThreshold);
         }
-        Number(nameof(FixedSoftLowerThreshold),FixedSoftLowerThreshold);
-        Number(nameof(FixedSoftUpperThreshold),FixedSoftUpperThreshold);
-        Number(nameof(ThresholdSoftness),ThresholdSoftness);
-        Number(nameof(RelativeLeftRatio),RelativeLeftRatio);
-        Number(nameof(RelativeRightRatio),RelativeRightRatio);
-        Number(nameof(RelativeLowerRatio),RelativeLowerRatio);
-        Number(nameof(RelativeUpperRatio),RelativeUpperRatio);
-        Number(nameof(BlobCountLimit), BlobCountLimit);
+        Number(nameof(LowSoftThreshold),LowSoftThreshold);
+        Number(nameof(HightSoftThreshold),HightSoftThreshold);
+        Number(nameof(Softness),Softness);
+        Number(nameof(SoftLeftRatio),SoftLeftRatio);
+        Number(nameof(SoftRightRatio),SoftRightRatio);
+        Number(nameof(SoftLowRatio),SoftLowRatio);
+        Number(nameof(SoftHighRatio),SoftHighRatio);
+        Number(nameof(FindNum), FindNum);
         // 仅存在于VM闭包的四项参数（填充面积阈值、最大内接矩形数量、最小重叠率、最大超界像素）同样受XML上下限约束。
         var closure = FindParameters ?? new BlobFindParameters();
         Number("HoleMinArea", closure.HoleMinArea);
@@ -652,11 +631,11 @@ public sealed record BlobSettings : IToolSettings<BlobSettings>
         void Range(bool enabled, string minField, double min, string maxField, double max)
         {
             Number(minField, min); Number(maxField, max);
-            if(enabled&&minField!=nameof(FilterAreaMin))Check(min <= max, "筛选下限不能超过上限。");
+            if(enabled&&minField!=nameof(MinArea))Check(min <= max, "筛选下限不能超过上限。");
         }
-        Range(IsAreaFilterEnabled, nameof(FilterAreaMin), FilterAreaMin, nameof(FilterAreaMax), FilterAreaMax);
-        Range(IsCircularityFilterEnabled, nameof(FilterCircularityMin), FilterCircularityMin, nameof(FilterCircularityMax), FilterCircularityMax);
-        Range(IsRectangularityFilterEnabled, nameof(FilterRectangularityMin), FilterRectangularityMin, nameof(FilterRectangularityMax), FilterRectangularityMax);
+        Range(SelectByArea, nameof(MinArea), MinArea, nameof(MaxArea), MaxArea);
+        Range(SelectByCircularuty, nameof(MinCircularity), MinCircularity, nameof(MaxCircularity), MaxCircularity);
+        Range(SelectByRectangularity, nameof(MinRectangularity), MinRectangularity, nameof(MaxRectangularity), MaxRectangularity);
         return errors;
     }
 }
@@ -666,24 +645,24 @@ public static class BlobThresholdCapabilities
 {
     public static IReadOnlyList<string> ControlledFields { get; } = Array.AsReadOnly(new[]
     {
-        nameof(BlobSettings.Threshold), nameof(BlobSettings.UpperThreshold), nameof(BlobSettings.FixedSoftLowerThreshold),
-        nameof(BlobSettings.FixedSoftUpperThreshold), nameof(BlobSettings.ThresholdSoftness), nameof(BlobSettings.RelativeLeftRatio),
-        nameof(BlobSettings.RelativeRightRatio), nameof(BlobSettings.RelativeLowerRatio), nameof(BlobSettings.RelativeUpperRatio)
+        nameof(BlobSettings.LowThreshold), nameof(BlobSettings.HightThreshold), nameof(BlobSettings.LowSoftThreshold),
+        nameof(BlobSettings.HightSoftThreshold), nameof(BlobSettings.Softness), nameof(BlobSettings.SoftLeftRatio),
+        nameof(BlobSettings.SoftRightRatio), nameof(BlobSettings.SoftLowRatio), nameof(BlobSettings.SoftHighRatio)
     });
 
-    public static bool IsSupported(BlobSegmentationMode mode)=>mode is BlobSegmentationMode.SingleThreshold or BlobSegmentationMode.DoubleThreshold
-        or BlobSegmentationMode.AutoThreshold or BlobSegmentationMode.FixedSoftThreshold or BlobSegmentationMode.RelativeSoftThreshold or BlobSegmentationMode.None;
-    public static bool IsSupported(string? mode)=>mode=="BinaryImage"||Enum.TryParse<BlobSegmentationMode>(mode,out var parsed)&&IsSupported(parsed);
-    // Native mode 3 overwrites its local polarity from endpoint order; the saved Type is retained but ignored.
-    internal static bool IsInverse(BlobSettings settings)=>settings.SegmentationMode==BlobSegmentationMode.DoubleThreshold
-        ?settings.Threshold>settings.UpperThreshold:settings.Type==BlobThresholdMode.BinaryInv;
-    public static bool IsThresholdFieldActive(BlobSegmentationMode mode,string property)=>property switch
+    public static bool IsSupported(BlobThresholdType mode)=>mode is BlobThresholdType.SingleThreshold or BlobThresholdType.DoubleThreshold
+        or BlobThresholdType.AutoThreshold or BlobThresholdType.FixedSoftThreshold or BlobThresholdType.RelativeSoftThreshold or BlobThresholdType.BinaryImage;
+    public static bool IsSupported(string? mode)=>Enum.TryParse<BlobThresholdType>(mode,out var parsed)&&IsSupported(parsed);
+    // Native mode 3 overwrites its local polarity from endpoint order; the saved Polarity is retained but ignored.
+    internal static bool IsInverse(BlobSettings settings)=>settings.ThresholdType==BlobThresholdType.DoubleThreshold
+        ?settings.LowThreshold>settings.HightThreshold:settings.Polarity==BlobThresholdMode.BinaryInv;
+    public static bool IsThresholdFieldActive(BlobThresholdType mode,string property)=>property switch
     {
-        nameof(BlobSettings.Threshold)=>mode is BlobSegmentationMode.SingleThreshold or BlobSegmentationMode.DoubleThreshold,
-        nameof(BlobSettings.UpperThreshold)=>mode==BlobSegmentationMode.DoubleThreshold,
-        nameof(BlobSettings.FixedSoftLowerThreshold) or nameof(BlobSettings.FixedSoftUpperThreshold)=>mode==BlobSegmentationMode.FixedSoftThreshold,
-        nameof(BlobSettings.ThresholdSoftness)=>mode is BlobSegmentationMode.FixedSoftThreshold or BlobSegmentationMode.RelativeSoftThreshold,
-        nameof(BlobSettings.RelativeLeftRatio) or nameof(BlobSettings.RelativeRightRatio) or nameof(BlobSettings.RelativeLowerRatio) or nameof(BlobSettings.RelativeUpperRatio)=>mode==BlobSegmentationMode.RelativeSoftThreshold,
+        nameof(BlobSettings.LowThreshold)=>mode is BlobThresholdType.SingleThreshold or BlobThresholdType.DoubleThreshold,
+        nameof(BlobSettings.HightThreshold)=>mode==BlobThresholdType.DoubleThreshold,
+        nameof(BlobSettings.LowSoftThreshold) or nameof(BlobSettings.HightSoftThreshold)=>mode==BlobThresholdType.FixedSoftThreshold,
+        nameof(BlobSettings.Softness)=>mode is BlobThresholdType.FixedSoftThreshold or BlobThresholdType.RelativeSoftThreshold,
+        nameof(BlobSettings.SoftLeftRatio) or nameof(BlobSettings.SoftRightRatio) or nameof(BlobSettings.SoftLowRatio) or nameof(BlobSettings.SoftHighRatio)=>mode==BlobThresholdType.RelativeSoftThreshold,
         _=>false
     };
 }
@@ -846,7 +825,7 @@ internal sealed class BlobUiComposition : IDisposable
     {
         if (_positionCorrectionRow?.Setting is ConstantSetting { Value: true }) return true;
         if (_positionCorrectionRow?.Setting is ConstantSetting { Value: false }) return false;
-        var id=BlobParameterDefinition.Instance.SettingsFieldId(nameof(BlobSettings.IsPositionCorrectionEnabled));
+        var id=BlobParameterDefinition.Instance.SettingsFieldId(nameof(BlobSettings.Assist0));
         return Draft.CaptureFields().Read(id) is ConstantSetting { Value: true };
     }
     private void OnPositionCorrectionChanged()
@@ -895,10 +874,10 @@ internal sealed class BlobUiComposition : IDisposable
         var fields=Draft.CaptureFields();
         string Id(string property)=>BlobParameterDefinition.Instance.SettingsFieldId(property);
         var pairs=new List<(string Low,string High,string Name)>();
-        if(fields.Read(Id(nameof(BlobSettings.SegmentationMode))) is ConstantSetting{Value:"FixedSoftThreshold"})
-            pairs.Add((Id(nameof(BlobSettings.FixedSoftLowerThreshold)),Id(nameof(BlobSettings.FixedSoftUpperThreshold)),"固定软阈值"));
-        if(fields.Read(Id(nameof(BlobSettings.IsAreaFilterEnabled))) is ConstantSetting{Value:true})
-            pairs.Add((Id(nameof(BlobSettings.FilterAreaMin)),Id(nameof(BlobSettings.FilterAreaMax)),"面积"));
+        if(fields.Read(Id(nameof(BlobSettings.ThresholdType))) is ConstantSetting{Value:"FixedSoftThreshold"})
+            pairs.Add((Id(nameof(BlobSettings.LowSoftThreshold)),Id(nameof(BlobSettings.HightSoftThreshold)),"固定软阈值"));
+        if(fields.Read(Id(nameof(BlobSettings.SelectByArea))) is ConstantSetting{Value:true})
+            pairs.Add((Id(nameof(BlobSettings.MinArea)),Id(nameof(BlobSettings.MaxArea)),"面积"));
         foreach(var pair in pairs)
         {
             // Subscription values are resolved by the invocation. Last accepted current values
@@ -1079,7 +1058,7 @@ internal sealed class BlobSupportedWindowState : IDisposable
     internal BlobSupportedWindowState(IToolSettingsDraft draft,DeclaredInputFieldsView inputs,NativeAssistUiDraftControls? assist)
     {
         _draft=draft;_inputs=inputs;_assist=assist;
-        _correctionEnabled = draft.CaptureFields().Read(Id(nameof(BlobSettings.IsPositionCorrectionEnabled))) is ConstantSetting { Value:true };
+        _correctionEnabled = draft.CaptureFields().Read(Id(nameof(BlobSettings.Assist0))) is ConstantSetting { Value:true };
         foreach(var field in inputs.Fields)field.Changed+=Refresh;
         Refresh();
     }
@@ -1115,7 +1094,7 @@ internal sealed class BlobSupportedWindowState : IDisposable
             if (mask.Setting is UnsetSetting) return "请选择继承屏蔽区来源。";
             if (!mask.TryCommitPending()) return mask.Error;
         }
-        var correction = draft.CaptureFields().Read(Id(nameof(BlobSettings.IsPositionCorrectionEnabled))) is ConstantSetting { Value:true };
+        var correction = draft.CaptureFields().Read(Id(nameof(BlobSettings.Assist0))) is ConstantSetting { Value:true };
         if (correction && BlobFixtureInputs.LeafIds.Any(id => inputs.ReadInputProjection(id) is UnsetSetting))
             return "请选择完整的位置修正来源。";
         return null;
@@ -1124,7 +1103,7 @@ internal sealed class BlobSupportedWindowState : IDisposable
     internal static string? ValidateSettings(IToolSettingsDraft draft)
     {
         var values=draft.CaptureFields();
-        if(!BlobThresholdCapabilities.IsSupported((values.Read(Id(nameof(BlobSettings.SegmentationMode))) as ConstantSetting)?.Value as string))
+        if(!BlobThresholdCapabilities.IsSupported((values.Read(Id(nameof(BlobSettings.ThresholdType))) as ConstantSetting)?.Value as string))
             return "当前阈值模式尚未就绪；原设置保留，不能确认或执行。";
         // Result judgments and boundary output are formal settings consumed by
         // BlobAlgorithm. Their enabled state is not an unsupported UI capability.
@@ -1136,7 +1115,7 @@ internal sealed class BlobSupportedWindowState : IDisposable
         _refreshing = true;
         try
         {
-            var enabled = _draft.CaptureFields().Read(Id(nameof(BlobSettings.IsPositionCorrectionEnabled))) is ConstantSetting { Value:true };
+            var enabled = _draft.CaptureFields().Read(Id(nameof(BlobSettings.Assist0))) is ConstantSetting { Value:true };
             if (_correctionEnabled && !enabled)
             {
                 var pose = _assist?.Children.OfType<SunEyeVision.Plugin.Wpf.Fields.DeclaredFieldRow>()
@@ -1220,7 +1199,7 @@ internal static class BlobRunUi
     internal static ToolSettingsViewOptions Configure(ToolSettingsViewOptions options)
     {
         var definition=BlobParameterDefinition.Instance;
-        var controller=definition.SettingsFieldId(nameof(BlobSettings.SegmentationMode));
+        var controller=definition.SettingsFieldId(nameof(BlobSettings.ThresholdType));
         var conditions=options.ParentConditions?.ToDictionary(pair=>pair.Key,pair=>pair.Value,StringComparer.Ordinal)
             ??new Dictionary<string,IReadOnlyList<FieldCondition>>(StringComparer.Ordinal);
         // Original ThresholdType triggers select the active controls. Apply the
@@ -1228,7 +1207,7 @@ internal static class BlobRunUi
         foreach(var property in BlobThresholdCapabilities.ControlledFields)
         {
             var id=definition.SettingsFieldId(property);
-            var hidden=Enum.GetValues<BlobSegmentationMode>()
+            var hidden=Enum.GetValues<BlobThresholdType>()
                 .Where(mode=>!BlobThresholdCapabilities.IsThresholdFieldActive(mode,property))
                 .Select(mode=>new FieldCondition(controller,mode.ToString(),true));
             conditions[id]=(conditions.GetValueOrDefault(id)??Array.Empty<FieldCondition>()).Concat(hidden).Distinct().ToArray();
@@ -1236,9 +1215,9 @@ internal static class BlobRunUi
         // 原件 0x3 双阈值 Trigger（IMVSBlobFindModuAlgorithmTab.xml:160-173）只显示
         // LowThreshold/HightThreshold，隐藏 Polarity 行——极性由端点顺序决定
         // （BlobThresholdCapabilities.IsInverse 同源约定）。
-        var polarityId=definition.SettingsFieldId(nameof(BlobSettings.Type));
+        var polarityId=definition.SettingsFieldId(nameof(BlobSettings.Polarity));
         conditions[polarityId]=(conditions.GetValueOrDefault(polarityId)??Array.Empty<FieldCondition>())
-            .Append(new FieldCondition(controller,BlobSegmentationMode.DoubleThreshold.ToString(),true)).Distinct().ToArray();
+            .Append(new FieldCondition(controller,BlobThresholdType.DoubleThreshold.ToString(),true)).Distinct().ToArray();
         // The original advanced expander never exposes OverlapRatio.
         var suppressed = new HashSet<string>(options.SuppressedFieldRows ?? Enumerable.Empty<string>(), StringComparer.Ordinal)
         {

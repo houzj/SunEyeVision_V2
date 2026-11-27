@@ -3,18 +3,17 @@ using Xunit;
 
 namespace SunEyeVision.Tool.BlobAnalysis.Tests;
 
-/// <summary>原厂完整 XML 随工具发布后，运行时必须能解析、展开并编译成参数页契约。</summary>
+/// <summary>设置属性名即原厂控件名：完整 XML 随工具发布后必须能解析、展开并编译成参数页契约。</summary>
 public sealed class BlobDeclarationsTests
 {
     [Fact]
     public void Every_settings_property_maps_to_a_compiled_control()
     {
         var controls = BlobDeclarations.Page.Schema.Inputs.Select(port => port.Id).ToHashSet(StringComparer.Ordinal);
-        var definition = SunEyeVision.Tool.BlobAnalysis.Runtime.BlobParameterDefinition.Instance;
         var missing = typeof(BlobSettings).GetProperties(System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Instance)
             .Where(property => !property.GetCustomAttributes(true).Any(attribute => attribute.GetType().Name == "BlobNonFieldAttribute"))
             .Select(property => property.Name)
-            .Where(name => !controls.Contains(definition.ControlNameForSettings(name)))
+            .Where(name => !controls.Contains(name))
             .ToArray();
         Assert.Empty(missing);
     }

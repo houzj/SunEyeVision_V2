@@ -125,7 +125,7 @@ public sealed partial class BlobAlgorithm : IToolSession<BlobSettings, BlobOutpu
         try
         {
             ObjectDisposedException.ThrowIf(Volatile.Read(ref _disposed)!=0,this);
-            if(!BlobThresholdCapabilities.IsSupported(invocation.Settings.SegmentationMode))
+            if(!BlobThresholdCapabilities.IsSupported(invocation.Settings.ThresholdType))
                 return ValueTask.FromResult(ToolOutcome<BlobOutput>.Failed("BLOB_MODE_NOT_READY","该阈值模式尚未完成原厂语义对齐。"));
             var schema=new BlobTool().Describe();
             var requested=BlobOutputRequest.None;
@@ -170,14 +170,14 @@ public sealed partial class BlobAlgorithm : IToolSession<BlobSettings, BlobOutpu
         {
             if (inspection is not null || mask is not null || pose is not null || localRoi is not null)
                 throw new ArgumentException("图像区域类型不能混用几何区域或位置修正输入。");
-            settings = settings with { IsPositionCorrectionEnabled = false };
+            settings = settings with { Assist0 = false };
         }
         // The VM parameter object is the single execution snapshot. The public
         // host fields are projected into it by Freeze, so execution never reads
         // a partially updated editor model.
         var vm = settings.ToFindParameters();
         timing.Mark("vm-parameters-built");
-        if (!BlobThresholdCapabilities.IsSupported(settings.SegmentationMode))
+        if (!BlobThresholdCapabilities.IsSupported(settings.ThresholdType))
             throw new InvalidOperationException("BLOB_MODE_NOT_READY: 该阈值模式尚未完成原厂语义对齐。");
         var errors = settings.Validate();
         timing.Mark("settings-validated");
@@ -194,7 +194,7 @@ public sealed partial class BlobAlgorithm : IToolSession<BlobSettings, BlobOutpu
                 throw new ArgumentException("本地几何不能与像素区域同时执行。");
         }
         timing.Mark("input-contract-validated");
-        using var algorithmContext = new HalconBlobAlgorithmContext(settings.Connectivity);
+        using var algorithmContext = new HalconBlobAlgorithmContext(settings.connectivity);
         timing.Mark("halcon-scope-init");
         using var image = HalconResourceBridge.CopyImage(input);
         timing.Mark("image-copy");
@@ -204,7 +204,7 @@ public sealed partial class BlobAlgorithm : IToolSession<BlobSettings, BlobOutpu
         timing.Mark("image-size-read");
         // Capture the same frozen input frame for every output and ROI reader admission.
         var frame = input.Frame;
-        if (!settings.IsPositionCorrectionEnabled) pose = null;
+        if (!settings.Assist0) pose = null;
         else
         {
             if (pose is null) throw new ArgumentException("Position correction is enabled but its source is missing.");
@@ -232,7 +232,7 @@ public sealed partial class BlobAlgorithm : IToolSession<BlobSettings, BlobOutpu
         // The C03 direct-SDK comparison removes threshold foreground on the top row and left column.
         // Keep the geometric ROI and generated output mask on the nominal domain.
         using var directRectangleInterior = width > 2 && height > 2 && pose is null && localRoi is not null
-            && settings.SegmentationMode == BlobSegmentationMode.SingleThreshold && settings.Type == BlobThresholdMode.Binary
+            && settings.ThresholdType == BlobThresholdType.SingleThreshold && settings.Polarity == BlobThresholdMode.Binary
             && RoiDocumentRasterizer.IsDirectFullFrameRectangle(localRoi, width, height)
                 ? HalconResourceBridge.CreateWithoutImplicitClipping(() => new HRegion(1d, 1d, height - 1d, width - 1d))
                 : null;
@@ -275,7 +275,7 @@ public sealed partial class BlobAlgorithm : IToolSession<BlobSettings, BlobOutpu
             var candidates=FilterCandidates(connected,extracted,vm,width,height,contactBoundary,cancellation);
             timing.Mark("candidate-count=" + candidates.Length);
             Func<Candidate,int>? integerKey=settings.SortFeature is BlobSortFeature.SortFeatureRectX or BlobSortFeature.SortFeatureRectY?value=>SortIntegerKey(value,settings.SortFeature):null;
-            var retained=BlobCandidateSelection.SelectSlots(candidates,settings.BlobCountLimit,settings.SortFeature,settings.SortMode,value=>(float)value.Area,value=>SortFloatKey(value,settings.SortFeature),integerKey,cancellation);
+            var retained=BlobCandidateSelection.SelectSlots(candidates,settings.FindNum,settings.SortFeature,settings.SortMode,value=>(float)value.Area,value=>SortFloatKey(value,settings.SortFeature),integerKey,cancellation);
             timing.Mark("retained-count=" + retained.Count());
             if(transformed.Receipt.Provenance=="LocalScalarFormulaCalculation")
                 executionDiagnostics.Add(new("BLOB_THRESHOLD_LOCAL_CALCULATION","本轮阈值由本方按已核原标量公式计算；原厂动态阈值对外发布接口尚未证实。",BlobSchema.Field(8)));
@@ -327,7 +327,7 @@ public sealed partial class BlobAlgorithm : IToolSession<BlobSettings, BlobOutpu
             finalRegionClock.Stop();
             IReadOnlyImage? blobImage=null;
             var blobImageClock = Stopwatch.StartNew();
-            if(settings.OutputBlobImage)
+            if(settings.BolbImageEnable)
             {
                 using var candidateImage=BlobThresholdTransform.RegionImage(finalRegions,width,height);
                 blobImage=HalImageSnapshotSource.Capture(candidateImage,frame,BlobSchema.ImageFrame,outputResources);
@@ -975,7 +975,7 @@ internal static class BlobResultGeometry
 }
 
 /// <summary>Immutable receipt of this invocation, not an assertion about a native result getter.</summary>
-public sealed record BlobThresholdExecutionSnapshot(BlobSegmentationMode Mode,int? Lower,int? Upper,string Polarity,string Provenance);
+public sealed record BlobThresholdExecutionSnapshot(BlobThresholdType Mode,int? Lower,int? Upper,string Polarity,string Provenance);
 
 /// <summary>Reconstruction of the evidenced byte scalar operations; HALCON owns image/domain resources.</summary>
 internal static class BlobThresholdTransform
@@ -984,28 +984,28 @@ internal static class BlobThresholdTransform
         BlobSettings settings,int width,int height,CancellationToken cancellation)
     {
         cancellation.ThrowIfCancellationRequested();
-        if(settings.SegmentationMode is BlobSegmentationMode.SingleThreshold or BlobSegmentationMode.DoubleThreshold)
+        if(settings.ThresholdType is BlobThresholdType.SingleThreshold or BlobThresholdType.DoubleThreshold)
             return ApplyHardThreshold(gray,effectiveDomain,settings,width,height,cancellation);
         var pixels=ReadBytes(gray,width,height);
         using var domainImage=RegionImage(effectiveDomain,width,height);
         var domain=ReadBytes(domainImage,width,height);
-        int low=settings.Threshold,high=settings.UpperThreshold;
+        int low=settings.LowThreshold,high=settings.HightThreshold;
         byte[]? table=null;
         string provenance="ConsumedInputEndpoints";
-        switch(settings.SegmentationMode)
+        switch(settings.ThresholdType)
         {
-            case BlobSegmentationMode.AutoThreshold:
+            case BlobThresholdType.AutoThreshold:
                 low=high=AutoThreshold(pixels,domain,cancellation);provenance="LocalScalarFormulaCalculation";break;
-            case BlobSegmentationMode.FixedSoftThreshold:
-                low=settings.FixedSoftLowerThreshold;high=settings.FixedSoftUpperThreshold;
-                table=SoftTable(low,high,settings.ThresholdSoftness);break;
-            case BlobSegmentationMode.RelativeSoftThreshold:
+            case BlobThresholdType.FixedSoftThreshold:
+                low=settings.LowSoftThreshold;high=settings.HightSoftThreshold;
+                table=SoftTable(low,high,settings.Softness);break;
+            case BlobThresholdType.RelativeSoftThreshold:
                 (low,high)=RelativeThresholds(pixels,domain,settings,cancellation);
-                table=SoftTable(low,high,settings.ThresholdSoftness);provenance="LocalScalarFormulaCalculation";break;
-            case BlobSegmentationMode.None: break;
+                table=SoftTable(low,high,settings.Softness);provenance="LocalScalarFormulaCalculation";break;
+            case BlobThresholdType.BinaryImage: break;
             default: throw new BlobCapabilityException("BLOB_MODE_NOT_READY","该阈值模式未接入工作图。");
         }
-        bool dark=settings.Type==BlobThresholdMode.BinaryInv;
+        bool dark=settings.Polarity==BlobThresholdMode.BinaryInv;
         for(int y=0;y<height;y++)
         {
             cancellation.ThrowIfCancellationRequested();
@@ -1014,7 +1014,7 @@ internal static class BlobThresholdTransform
                 int i=y*width+x;
                 if(domain[i]==0){pixels[i]=0;continue;}
                 int p=pixels[i];
-                if(settings.SegmentationMode==BlobSegmentationMode.None)pixels[i]=dark?(byte)(255-p):(byte)p;
+                if(settings.ThresholdType==BlobThresholdType.BinaryImage)pixels[i]=dark?(byte)(255-p):(byte)p;
                 else if(table is not null)pixels[i]=dark?table[p]:(byte)(255-table[p]);
                 else
                 {
@@ -1024,18 +1024,18 @@ internal static class BlobThresholdTransform
             }
         }
         cancellation.ThrowIfCancellationRequested();
-        return CaptureForeground(CreateImage(pixels,width,height),settings,new(settings.SegmentationMode,
-            settings.SegmentationMode==BlobSegmentationMode.None?null:low,settings.SegmentationMode==BlobSegmentationMode.None?null:high,
-            settings.Type.ToString(),provenance),cancellation);
+        return CaptureForeground(CreateImage(pixels,width,height),settings,new(settings.ThresholdType,
+            settings.ThresholdType==BlobThresholdType.BinaryImage?null:low,settings.ThresholdType==BlobThresholdType.BinaryImage?null:high,
+            settings.Polarity.ToString(),provenance),cancellation);
     }
 
     private static (HRegion Foreground,HImage? Work,BlobThresholdExecutionSnapshot Receipt) ApplyHardThreshold(
         HImage gray,HRegion effectiveDomain,BlobSettings settings,int width,int height,CancellationToken cancellation)
     {
-        var mode=settings.SegmentationMode;
-        var low=settings.Threshold;
-        var high=mode==BlobSegmentationMode.SingleThreshold?255:settings.UpperThreshold;
-        var polarity=mode==BlobSegmentationMode.SingleThreshold?settings.Type:
+        var mode=settings.ThresholdType;
+        var low=settings.LowThreshold;
+        var high=mode==BlobThresholdType.SingleThreshold?255:settings.HightThreshold;
+        var polarity=mode==BlobThresholdType.SingleThreshold?settings.Polarity:
             low>high?BlobThresholdMode.BinaryInv:BlobThresholdMode.Binary;
         using var reduced=gray.ReduceDomain(effectiveDomain);
         HRegion Band(int from,int through)
@@ -1047,7 +1047,7 @@ internal static class BlobThresholdTransform
         }
         HRegion Select()
         {
-            if(mode==BlobSegmentationMode.SingleThreshold)
+            if(mode==BlobThresholdType.SingleThreshold)
                 return polarity==BlobThresholdMode.BinaryInv?Band(0,low-1):Band(low,255);
             if(low<=high)return Band(low,high);
             using var below=Band(0,high-1);
@@ -1058,7 +1058,7 @@ internal static class BlobThresholdTransform
         try
         {
             cancellation.ThrowIfCancellationRequested();
-            var work=settings.OutputBinaryImage?RegionImage(foreground,width,height):null;
+            var work=settings.BinaryImageEnable?RegionImage(foreground,width,height):null;
             return (foreground,work,new(mode,low,high,polarity.ToString(),"ConsumedInputEndpoints"));
         }
         catch { foreground.Dispose(); throw; }
@@ -1072,7 +1072,7 @@ internal static class BlobThresholdTransform
         {
             cancellation.ThrowIfCancellationRequested();
             foreground=work.Threshold(1d,255d);
-            if(settings.OutputBinaryImage)return (foreground,work,receipt);
+            if(settings.BinaryImageEnable)return (foreground,work,receipt);
         }
         catch { work.Dispose(); throw; }
         try { work.Dispose(); }
@@ -1146,13 +1146,13 @@ internal static class BlobThresholdTransform
             count++;
         }
         RequireHistogramPixels(count);
-        int left=(int)(((float)settings.RelativeLeftRatio*0.01f)*(float)count);
-        int right=(int)(((float)settings.RelativeRightRatio*0.01f)*(float)count);
+        int left=(int)(((float)settings.SoftLeftRatio*0.01f)*(float)count);
+        int right=(int)(((float)settings.SoftRightRatio*0.01f)*(float)count);
         int a=0,b=255;
         if(left>0){int sum=0;for(int i=0;i<256;i++){sum+=histogram[i];a=i;if(sum>=left)break;}}
         if(right>0){int sum=0;for(int i=255;i>=0;i--){sum+=histogram[i];b=i;if(sum>=right)break;}}
-        int low=a+(int)((float)(b-a)*((float)settings.RelativeLowerRatio*0.01f));
-        int high=a+(int)((float)(b-a)*((float)settings.RelativeUpperRatio*0.01f));
+        int low=a+(int)((float)(b-a)*((float)settings.SoftLowRatio*0.01f));
+        int high=a+(int)((float)(b-a)*((float)settings.SoftHighRatio*0.01f));
         return(Math.Min(low,high),Math.Max(low,high));
     }
     private static void RequireHistogramPixels(int count)

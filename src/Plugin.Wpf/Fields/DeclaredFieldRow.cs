@@ -277,7 +277,10 @@ public sealed partial class DeclaredFieldRow : ContentControl, IDisposable, IPar
                 break;
             case DeclaredFieldTemplateRegistry.IntegerRadio:
                 radioWidth = Native.Common.Localization.AppLocalizationService.GetLang("Language") == "English" ? 165 : 89;
-                entries = _integerRadioOptions!.Choices.Select(choice => new FieldRowModel.Entry(choice.Label, (int)choice.Value)).ToList();
+                // 原厂单选行的选项来自声明；宿主没按声明传选项时直接失败，不渲染空行。
+                if (_integerRadioOptions is null)
+                    throw new InvalidOperationException($"字段 {_port.Id} 声明为原整数单选行，但宿主未提供选项。");
+                entries = _integerRadioOptions.Choices.Select(choice => new FieldRowModel.Entry(choice.Label, (int)choice.Value)).ToList();
                 break;
             case DeclaredFieldTemplateRegistry.Enumeration:
                 entries = BuildChoiceEntries();

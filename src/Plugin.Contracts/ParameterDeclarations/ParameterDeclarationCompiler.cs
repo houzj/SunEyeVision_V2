@@ -21,7 +21,20 @@ public sealed record CompiledParameterPage(
     /// <c>CustomVisible=True</c> 门条件）：目标字段还要在其控制器本身可见时才可见。
     /// 平台层由 <c>DeclaredFieldsView</c> 的父条件承载，宿主组装参数页时按字段转发。
     /// </summary>
-    IReadOnlyDictionary<string, IReadOnlyList<FieldCondition>> VisibilityGates);
+    IReadOnlyDictionary<string, IReadOnlyList<FieldCondition>> VisibilityGates,
+    /// <summary>
+    /// 原厂整数单选行（<c>RadioSelecter</c>/<c>RadioSelecter3</c>）的选项与槽位模板。
+    /// 原厂 <c>CurValue</c> 是 <c>int</c>（ParamTab/RadioSelecter.cs:13-15），模板键来自类名
+    /// （<c>NameValueItem.DisplayType =&gt; GetType().Name</c>，NameValueItem.cs:315-321），
+    /// 因此槽位由声明类型决定、不按选项个数推导（<c>RadioSelecter3</c> 只有 2 个选项时仍是 5 槽模板）。
+    /// </summary>
+    IReadOnlyDictionary<string, DeclaredIntegerRadios> IntegerRadios);
+
+/// <summary>整数单选行的一个选项：原厂 <c>EnumEntry.Value</c> 为 <c>int</c>，标签是显示名。</summary>
+public sealed record DeclaredIntegerChoice(int Value, string Label);
+
+/// <summary>整数单选行的编译结果：选项 + 是否 5 槽模板（原厂 <c>RadioSelecter3</c>）。</summary>
+public sealed record DeclaredIntegerRadios(IReadOnlyList<DeclaredIntegerChoice> Choices, bool UseFiveSlotTemplate);
 
 /// <summary>
 /// 把参数页声明编译成 <see cref="ToolSchema"/> + <see cref="ToolPresentation"/>。
@@ -46,6 +59,7 @@ public static class ParameterDeclarationCompiler
         var deferredOperations = new List<DeclarationSetter>();
         var initiallyHidden = new HashSet<string>(StringComparer.Ordinal);
         var portTypes = new Dictionary<string, TypeRef>(StringComparer.Ordinal);
+        var radios = new Dictionary<string, DeclaredIntegerRadios>(StringComparer.Ordinal);
         var order = 0;
         var visibility = CollectVisibility(file);
 
@@ -103,8 +117,12 @@ public static class ParameterDeclarationCompiler
                             CompileEnumeration(enumeration, page, section, texts, visibility, ports, portTypes, fields, ref order);
                             break;
 
-                        // 形状/继承选择器需要原厂按钮式行控件，由控件族阶段接入，
-                        // 本阶段留痕，不构造缺选项的半成品行。
+                        // 整数单选框有现成的原厂行模板（2 槽 RadioSelecter / 5 槽 RadioSelecter3），
+                        // 按声明编译成 Int64 字段 + 选项；形状/按钮选择器仍需按钮式行控件，本阶段留痕。
+                        case SelectorDeclarationElement radio when RadioTemplateKey(radio.SelectorKind) is { } template:
+                            CompileRadio(radio, template, page, section, texts, visibility, radios, ports, portTypes, fields, ref order);
+                            break;
+
                         case SelectorDeclarationElement selector:
                             deferred.Add(selector);
                             break;
@@ -142,7 +160,8 @@ public static class ParameterDeclarationCompiler
             deferredOperations.AsReadOnly(),
             declaredDefaults ?? new Dictionary<string, string?>(StringComparer.Ordinal),
             initiallyHidden,
-            gates);
+            gates,
+            radios);
     }
 
     /// <summary>声明里以"取前置参数项 + IMAGE"注入候选的选择器，就是图像源行。</summary>
@@ -211,6 +230,58 @@ public static class ParameterDeclarationCompiler
             element.ElementKind == "EnumerationG" ? DeclaredFieldTemplateKey.ImageSource : DeclaredFieldTemplateKey.Enumeration,
             order++, TypeRef.ScalarOf(ScalarKind.Text), choices: choices, choiceLabels: Labels(entries),
             visible: visibility.GetValueOrDefault(element.Name)));
+    }
+
+    /// <summary>
+    /// 原厂单选框的模板键 = 类名（<c>NameValueItem.DisplayType =&gt; GetType().Name</c>，NameValueItem.cs:315-321；
+    /// <c>RadioSelecterEx2</c>/<c>RadioSelecterEx3</c> 显式覆写为对应模板，RadioSelecterEx2.cs:12、
+    /// RadioSelecterEx3.cs:12）。模板槽位固定：RadioSelecter 2 槽、RadioSelecter3 5 槽
+    /// （paramusercontroldatatemplate.xaml:1336-1372 / 1373-1852）。
+    /// </summary>
+    private static string? RadioTemplateKey(string selectorKind) => selectorKind switch
+    {
+        "RadioSelecter" or "RadioSelecterEx2" => "RadioSelecter",
+        "RadioSelecter3" or "RadioSelecterEx3" => "RadioSelecter3",
+        _ => null
+    };
+
+    private static void CompileRadio(
+        SelectorDeclarationElement element, string template, string page, string section, ParameterLocalization texts,
+        IReadOnlyDictionary<string, FieldVisibilityHint> visibility,
+        Dictionary<string, DeclaredIntegerRadios> radios,
+        List<Port> ports, Dictionary<string, TypeRef> portTypes, List<FieldPresentation> fields, ref int order)
+    {
+        var useFiveSlot = string.Equals(template, "RadioSelecter3", StringComparison.Ordinal);
+        var slots = useFiveSlot ? 5 : 2;
+        if (element.Entries.Count == 0)
+            throw new InvalidOperationException($"单选框 {element.Name} 没有声明任何选项。");
+        if (element.Entries.Count > slots)
+            throw new InvalidOperationException(
+                $"单选框 {element.Name} 声明了 {element.Entries.Count} 个选项，超出原厂 {template} 的 {slots} 个槽位。");
+
+        var choices = new List<DeclaredIntegerChoice>(element.Entries.Count);
+        foreach (var entry in element.Entries)
+        {
+            // 原厂 RadioSelecter.CurValue 是 int（RadioSelecter.cs:13-15），选项取值同样按 32 位整数折算。
+            var parsed = ParseNumber(entry.Value)
+                ?? throw new InvalidOperationException($"单选框 {element.Name} 的选项取值 {entry.Value} 不是整数。");
+            if (parsed != Math.Truncate(parsed) || parsed < int.MinValue || parsed > int.MaxValue)
+                throw new InvalidOperationException($"单选框 {element.Name} 的选项取值 {entry.Value} 不是 32 位整数。");
+            choices.Add(new DeclaredIntegerChoice(
+                (int)parsed,
+                texts.Resolve(entry.DisplayName, entry.Name ?? entry.Value ?? element.Name)));
+        }
+        if (choices.Select(choice => choice.Value).Distinct().Count() != choices.Count)
+            throw new InvalidOperationException($"单选框 {element.Name} 的选项取值重复。");
+
+        var type = TypeRef.ScalarOf(ScalarKind.Int64);
+        // 原厂单选行模板只有单选按钮，没有订阅分支（paramusercontroldatatemplate.xaml:1336-1372），
+        // 因此该字段只声明常量编辑，不因 SubscribeVisible 缺省而带引用通道。
+        AddPort(ports, portTypes, element.Name, type, choices: null, editModes: FieldEditModes.Constant);
+        fields.Add(Presentation(
+            element, page, section, texts, FieldEditorKind.Scalar, template,
+            order++, type, visible: visibility.GetValueOrDefault(element.Name)));
+        radios[element.Name] = new DeclaredIntegerRadios(choices.AsReadOnly(), useFiveSlot);
     }
 
     private static void CompileRange(

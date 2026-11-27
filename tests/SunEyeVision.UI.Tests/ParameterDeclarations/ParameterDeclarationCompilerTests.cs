@@ -197,6 +197,30 @@ public sealed class ParameterDeclarationCompilerTests
     }
 
     [Fact]
+    public void Integer_radio_rows_compile_with_original_slot_templates()
+    {
+        var compiled = CompileBlob();
+
+        // 原厂槽位由类名决定：RoiSelect 是 RadioSelecter（2 槽），InheritWay 是 RadioSelecter3（5 槽，
+        // 即便只有 4 个选项也仍是 5 槽模板；NameValueItem.cs:315-321、RadioSelecterEx2.cs:12）。
+        var roi = compiled.IntegerRadios["RoiSelect"];
+        Assert.False(roi.UseFiveSlotTemplate);
+        Assert.Equal(new[] { 0, 1 }, roi.Choices.Select(choice => choice.Value));
+        var inherit = compiled.IntegerRadios["InheritWay"];
+        Assert.True(inherit.UseFiveSlotTemplate);
+        Assert.Equal(new[] { 0, 1, 2, 3 }, inherit.Choices.Select(choice => choice.Value));
+
+        // 原厂 CurValue 是 int（RadioSelecter.cs:13-15），端口按 Int64 常量字段声明，不带文本枚举约束。
+        var port = compiled.Schema.Inputs.Single(item => item.Id == "RoiSelect");
+        Assert.Equal(TypeRef.ScalarOf(ScalarKind.Int64), port.Type);
+        Assert.Equal(FieldEditModes.Constant, port.EditModes);
+        Assert.Null(port.Choices);
+        Assert.Equal("RadioSelecter", compiled.Presentation.Fields.Single(field => field.FieldId == "RoiSelect").DisplayType);
+        Assert.Equal("RadioSelecter3", compiled.Presentation.Fields.Single(field => field.FieldId == "InheritWay").DisplayType);
+        Assert.DoesNotContain(compiled.Deferred, element => element.Name is "RoiSelect" or "InheritWay");
+    }
+
+    [Fact]
     public void Custom_visible_gate_keeps_the_controller_visible_requirement()
     {
         // 原厂 MultiTrigger：CurValue=True 且 CustomVisible=True → 显示从属字段（MultiTrigger.cs:137-140）。

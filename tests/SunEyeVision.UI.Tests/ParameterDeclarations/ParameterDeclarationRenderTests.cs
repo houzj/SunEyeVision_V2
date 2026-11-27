@@ -44,13 +44,22 @@ public sealed class ParameterDeclarationRenderTests
         // （HiddenOperation/VisibleOperation），这里把它们置成"启用"再验证行与区间行的组装。
         var settings = new Dictionary<string, ParameterSetting>(StringComparer.Ordinal)
         {
-            ["ThresholdType"] = new ConstantSetting(compiled.DeclaredDefaults["ThresholdType"])
+            ["ThresholdType"] = new ConstantSetting(compiled.DeclaredDefaults["ThresholdType"]),
+            // 原厂单选行要求当前值落在声明选项内（NativeIntegerRadioOptions.Validate）。
+            ["RoiSelect"] = new ConstantSetting(0L)
         };
         foreach (var port in compiled.Schema.Inputs)
         {
             if (port.Id.StartsWith("SelectBy", StringComparison.Ordinal) && port.Type == TypeRef.ScalarOf(ScalarKind.Boolean))
                 settings[port.Id] = new ConstantSetting(true);
         }
+        // 声明里的整数单选（原厂 RadioSelecter/RadioSelecter3）由宿主按编译结果提供行选项。
+        var radios = compiled.IntegerRadios.ToDictionary(
+            pair => pair.Key,
+            pair => new NativeIntegerRadioOptions(
+                pair.Value.Choices.Select(choice => new NativeIntegerRadioChoice(choice.Value, choice.Label)),
+                pair.Value.UseFiveSlotTemplate),
+            StringComparer.Ordinal);
         var draft = new FieldSettingsDraft(
             compiled.Schema,
             new FieldSettings(compiled.Schema.Inputs, settings));
@@ -58,7 +67,7 @@ public sealed class ParameterDeclarationRenderTests
         UiRuntime.Run(() =>
         {
             using var view = new DeclaredSettingsView { SelectedPageIndex = 0 };
-            view.Bind(draft, new ToolSettingsViewOptions());
+            view.Bind(draft, new ToolSettingsViewOptions(IntegerRadios: radios));
             var window = new Window { Content = view, Width = 960, Height = 720, ShowInTaskbar = false };
             window.Resources.MergedDictionaries.Add(EditorResources.Shared);
             try
@@ -75,14 +84,17 @@ public sealed class ParameterDeclarationRenderTests
                 var tabControl = UiRuntime.Visuals<TabControl>(view).First(control => control.Items.Count >= 3);
                 var runPageIds = Array.Empty<string>();
                 var allIds = new HashSet<string>(StringComparer.Ordinal);
+                var rowsById = new Dictionary<string, DeclaredFieldRow>(StringComparer.Ordinal);
                 var rangeRows = new List<DeclaredRangeRow>();
                 for (var page = 0; page < tabControl.Items.Count; page++)
                 {
                     tabControl.SelectedIndex = page;
                     window.UpdateLayout();
                     UiRuntime.Pump(DispatcherPriority.SystemIdle);
-                    var ids = UiRuntime.Visuals<DeclaredFieldRow>(view).Select(row => row.FieldId).ToArray();
+                    var rows = UiRuntime.Visuals<DeclaredFieldRow>(view);
+                    var ids = rows.Select(row => row.FieldId).ToArray();
                     allIds.UnionWith(ids);
+                    foreach (var row in rows) rowsById[row.FieldId] = row;
                     if (page == 1) runPageIds = ids;
                     rangeRows.AddRange(UiRuntime.Visuals<DeclaredRangeRow>(view));
                 }
@@ -102,6 +114,18 @@ public sealed class ParameterDeclarationRenderTests
                 Assert.Contains(rangeRows, row => row.ContainsField("MinArea"));
                 Assert.Contains(rangeRows, row => row.ContainsField("MaxArea"));
                 Assert.True(rangeRows.Count >= 10, $"只生成了 {rangeRows.Count} 个区间行。");
+
+                // 整数单选行（原厂 RadioSelecter）：2 个选项、2 槽模板，点选真实写回设置。
+                // 模板命令受 IsLoaded/IsVisible 约束，先切回基本参数页让该行重新可见。
+                tabControl.SelectedIndex = 0;
+                window.UpdateLayout();
+                UiRuntime.Pump(DispatcherPriority.SystemIdle);
+                var radioRow = rowsById["RoiSelect"];
+                var radio = Assert.IsType<FieldRowModel>(radioRow.Content);
+                Assert.Equal("RadioSelecter", radio.TemplateKey);
+                Assert.Equal(new object[] { 0, 1 }, radio.EnumEntrysA.Select(entry => entry.ValueA));
+                radio.ValueChangedCommand.Execute(radio.EnumEntrysA[1].ValueA);
+                Assert.Equal(1L, Assert.IsType<ConstantSetting>(draft.CaptureFields().Read("RoiSelect")).Value);
             }
             finally
             {

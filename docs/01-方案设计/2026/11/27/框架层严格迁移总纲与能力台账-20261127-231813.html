@@ -240,13 +240,13 @@ blockquote{border-left:4px solid #e2b13c;background:#fffaf0;margin:12px 0;paddin
 <table>
 <tr><th>项</th><th>原厂（文件:行）</th><th>我方</th><th>判定</th></tr>
 <tr><td>形状选择器</td><td><code>ROISelecter</code>：<code>SelectType</code> 缺省 <code>"Mul"</code>、<code>RoiMaxNum</code> 缺省 8、<code>FullScreenEnable</code> 缺省 true；另有 14 个形状开关（<code>Box_ModuleEnable</code> 等）、<code>IsCurROI/IsDisplaySeq/IsListenResultView/IsShowCaliperParam/IsDisplayLabel</code>；<code>IsAvoid = SelectType=="Avoid"</code></td><td>只读 <code>ROISelection/SelectType/FullScreenEnable/RoiMaxNum</code></td><td class="miss">缺 14 个形状开关与 5 个显示选项；<code>Avoid</code> 语义未建模</td></tr>
-<tr><td>单选框</td><td><code>RadioSelecter</code>：<code>CurValue/DefaultValue</code> 为 <code>int</code>；<code>LangRadioSelecterWidth</code> 控制中文 89／英文 165 的按钮宽度</td><td>条目取值已读取；无语言宽度</td><td class="part">取值一致；宽度缺失</td></tr>
+<tr><td>单选框</td><td><code>RadioSelecter</code>：<code>CurValue/DefaultValue</code> 为 <code>int</code>；<code>LangRadioSelecterWidth</code> 是<strong>行左侧标签列宽</strong>（中文 89／英文 165，绑到 <code>LeftRightControl.ChildLeftWidth</code>），不是按钮宽度</td><td>已编译成 Int64 常量字段 + 选项（见 6.9）；行控件与语言宽度为已有能力（<code>FieldRowModel.LangRadioSelecterWidth</code>）</td><td class="ok">一致</td></tr>
 <tr><td>按钮选择器</td><td><code>ButtonSelecter</code>：<code>CurValue</code> 是 <strong>string</strong>，另有 <code>ButtonParam/ReadOnly/SubscribeInPopWindowEnable/Type/OldCurValue</code></td><td>选择器整类留痕未编译</td><td class="miss">将来接入时<strong>不得对取值做数值归一</strong>（与枚举不同）</td></tr>
 <tr><td>组引用</td><td>类名 <code>LinkItem</code>（XML 元素 <code>GroupLinkItem</code>），字段仅 <code>LinkName</code> + <code>CustomVisible</code></td><td><code>GroupReferenceElement.GroupName</code> + 继承的 <code>CustomVisible</code></td><td class="ok">一致</td></tr>
 <tr><td>底部命令</td><td><code>BottomCommand : Command : NameValueItem</code>：<code>CurValue/DefaultValue</code> 字符串、<code>MaxWidth</code>；<code>BottomCommand</code> 另有 <code>NeedPopTip/ToolTipMessage</code>；<code>BottomButton</code> 独立类</td><td>已解析为命令项：类型、动作（<code>CommandSetter</code>）、显隐、提示；底部命令组按同一套组展开规则展开</td><td class="part">数据层已对齐；命令控件与执行接线待 S3</td></tr>
 <tr><td>显示行</td><td><code>ImageViewConfig : BridgeItemBase</code>：<code>PanVisible</code> 缺省 <strong>true</strong>；<code>BridgeItemBase.PropertyName</code> 由 <code>GetDisplayObjectOperation</code> 运行期写入，XML 侧是 <code>BrigdgeSetter.OperationParams</code></td><td>读取 <code>BrigdgeSetter.OperationParams</code> 作为绑定对象名；<code>PanVisible</code> 已改缺省 true</td><td class="part">绑定读取方式正确；<code>PropertyName</code> 的运行期语义未实现</td></tr>
 </table>
-<p><strong>本批新增必改项</strong>：①<code>ButtonSelecter</code> 取值必须保持不透明字符串（已在模型中注明）；②<code>PanVisible</code> 缺省 true（已改）；③形状开关 14 项 + 显示选项 5 项已建模（<code>ShapeModuleEnable</code>/<code>IsCurRoi</code>/<code>IsDisplaySeq</code>/<code>IsListenResultView</code>/<code>IsShowCaliperParam</code>/<code>IsDisplayLabel</code>/<code>DisplayLabel</code>/<code>IsAvoid</code>），行控件仍待 S3；④底部命令项已解析（含无 Name 命令用动作参数构成身份，我方约定）；⑤单选按钮宽度按语言取值（S3）。</p>
+<p><strong>本批新增必改项</strong>：①<code>ButtonSelecter</code> 取值必须保持不透明字符串（已在模型中注明）；②<code>PanVisible</code> 缺省 true（已改）；③形状开关 14 项 + 显示选项 5 项已建模（<code>ShapeModuleEnable</code>/<code>IsCurRoi</code>/<code>IsDisplaySeq</code>/<code>IsListenResultView</code>/<code>IsShowCaliperParam</code>/<code>IsDisplayLabel</code>/<code>DisplayLabel</code>/<code>IsAvoid</code>），行控件仍待 S3；④底部命令项已解析（含无 Name 命令用动作参数构成身份，我方约定）；⑤单选行语言宽度是左侧标签列宽而非按钮宽度，已按原件模板绑定（见 6.9）。</p>
 
 <h3>6.7 触发器求值语义（源码取证，2026-11-28）</h3>
 <table>
@@ -283,6 +283,21 @@ blockquote{border-left:4px solid #e2b13c;background:#fffaf0;margin:12px 0;paddin
 <p><strong>契约补强</strong>：<code>ToolPresentation.Validate</code> 原先对条件取值直接 <code>ValueRules.Freeze</code>，多值条件（<code>object[]</code>）会被判成"非法文本取值"；现按逐项校验，与界面层 <code>Meets</code> 的多值判定一致。</p>
 <p><strong>验证</strong>：<code>dotnet test tests/SunEyeVision.UI.Tests --filter "FullyQualifiedName~Parameter"</code> → <strong>92/92 通过</strong>（新增 3 条：阈值六档取值合并、<code>RangArea</code> 容器条件落到两端、<code>CustomVisible</code> 门条件与控制器可见性相与）。渲染用例改为按原厂语义先落初值（<code>ThresholdType</code> 取声明默认值、<code>SelectBy*</code> 置启用）再断言行与区间行，因为原厂默认状态本就是"未钩选的筛选区间不显示"。</p>
 <p><strong>未覆盖</strong>：<code>or</code> 组合、跨节点条件（<code>名字.属性</code>）、<code>CustomVisible=False</code> 条件（要求控制器处于隐藏态）、无条件隐藏、控制器为折叠容器/选择器的门条件链；全部记在 6.8 第 8/11 项与 S3 待办，不当作已对齐。</p>
+
+<h3>6.9 整数单选行（S3 第 4 项·第一段，2026-11-28）</h3>
+<p>原厂单选框是一类独立控件（<code>RadioSelecter</code> 族），与本方"枚举行"不同：值按 <code>int</code> 存、行模板按类名定槽位。逐项对照：</p>
+<table>
+<tr><th>#</th><th>项</th><th>原厂（文件:行）</th><th>原厂值/语义</th><th>我方结果</th><th>判定</th></tr>
+<tr><td>1</td><td>取值类型</td><td><code>RadioSelecter.cs:13-15,70-84</code></td><td><code>CurValue/DefaultValue</code> 是 <code>int</code>；<code>Value</code> 是它的字符串形式</td><td>端口声明为 Int64 常量字段；选项值折成 32 位整数（越界/非整数/重复直接报错）</td><td class="ok">一致</td></tr>
+<tr><td>2</td><td>模板键来源</td><td><code>NameValueItem.cs:315-321</code>；<code>RadioSelecterEx2.cs:12</code>、<code>RadioSelecterEx3.cs:12</code></td><td><code>DisplayType = GetType().Name</code>：<code>RadioSelecter</code>/<code>Ex2</code> → 2 槽；<code>RadioSelecter3</code>/<code>Ex3</code> → 5 槽</td><td>按声明类名定槽位，不按选项个数推导（<code>RadioSelecter3</code> 只有 2 个选项时仍是 5 槽）</td><td class="ok">一致</td></tr>
+<tr><td>3</td><td>槽位数</td><td><code>paramusercontroldatatemplate.xaml:1336-1372 / 1373-1852</code></td><td><code>RadioSelecter</code> 2 个 <code>RadioButton</code>；<code>RadioSelecter3</code> 5 个；<code>Content</code> 为空时按钮 <code>Collapsed</code>（<code>AppsStyle/radiobuttonstyle/radiobuttonstyle.xaml:34-36</code>）</td><td>选项数 &gt; 槽位数直接报错；少于槽位由模板的空内容触发器收起空按钮（与原厂同法）</td><td class="ok">一致</td></tr>
+<tr><td>4</td><td>行左侧宽度</td><td><code>RadioSelecter.cs:25-35</code> + 模板 <code>ChildLeftWidth="{Binding LangRadioSelecterWidth}"</code></td><td><strong>左侧标签列宽</strong>：中文 89、英文 165<br>（此前台账写作"按钮宽度"，已更正）</td><td><code>FieldRowModel.LangRadioSelecterWidth</code> 同规则取 89/165，模板已绑定</td><td class="ok">一致</td></tr>
+<tr><td>5</td><td>订阅分支</td><td>模板 <code>1336-1372</code> 只有单选按钮，无订阅按钮；<code>RadioSelecter</code> 类无 <code>IsSub</code></td><td>单选行是纯常量编辑</td><td>该字段固定 <code>FieldEditModes.Constant</code>，不因 <code>SubscribeVisible</code> 缺省带引用通道</td><td class="ok">一致</td></tr>
+<tr><td>6</td><td>宿主缺选项时</td><td>原厂选项来自声明（<code>EnumEntrysA</code>）</td><td>无选项即不可渲染</td><td><code>DeclaredFieldRow</code> 抛出「声明为原整数单选行，但宿主未提供选项」，不再空引用</td><td class="ok">改进（报错替代 NRE）</td></tr>
+</table>
+<p><strong>已实现</strong>：<code>ParameterDeclarationCompiler.CompileRadio</code> 产出 Int64 端口 + 字段（模板键 <code>RadioSelecter</code>/<code>RadioSelecter3</code>），并在 <code>CompiledParameterPage.IntegerRadios</code> 给出选项与槽位；宿主按该结果构造 <code>NativeIntegerRadioOptions</code> 即可渲染。Blob 声明里的 <code>RoiSelect</code>（2 项）与 <code>InheritWay</code>（4 项，5 槽模板）已不再留痕，`Deferred` 中不再出现。</p>
+<p><strong>验证</strong>：<code>--filter "FullyQualifiedName~Parameter"</code> <strong>93/93</strong>；<code>--filter "Tool=PixelCount|Tool=BlobAnalysis"</code> <strong>13/13</strong>。新增断言：编译期槽位/取值/端口类型，渲染期真实点选（执行 <code>ValueChangedCommand</code> 后草稿值由 0 变 1）。</p>
+<p><strong>未做</strong>：<code>ButtonSelecter</code>（644 行 + 弹层/文本框/树模板，<code>CurValue</code> 是不透明字符串）与 <code>ROISelecter</code>（形状按钮 + 14 个形状开关 + 5 个显示选项）仍是留痕项，属 S3 第 4 项剩余部分；<code>RadioSelecter</code> 的 <code>Initers</code>（如 <code>GetSelectedCombinationOperation</code>）与 <code>ValueChangedCommand</code> 的取值后处理（<code>SetParamUnit/PreExecuteRun</code>）尚未接。</p>
 
 <h2>七、阶段计划与门禁</h2>
 <table>
@@ -459,7 +474,7 @@ TextDisplayGroup   │  ●        ○          ●          ●          ●   
 <li class="miss">解释器层与原厂 <code>Apps.XmlParser.ParamTab</code>（313 个类）逐控件对照——S3 门禁。</li>
 <li class="ok"><code>MultiTrigger</code> 求值语义已取证并对接（6.7 求值、6.8 编译期可见性）；<code>or</code> 组合与跨节点条件仍报错未实现。</li>
 <li class="part">触发器语义：可见性（含 <code>HiddenOperation</code>、<code>CustomVisible</code> 门条件）已编译进呈现声明；清空/禁用/赋值/初始化仍留痕在 <code>DeferredOperations</code>。</li>
-<li>其余 9 个共享组（<code>BottomCommandGroup</code> 123、<code>TextDisplayGroup</code> 82、<code>RoiSelectGroup</code> 58 等）与形状/继承选择器行控件。</li>
+<li>其余 9 个共享组（<code>BottomCommandGroup</code> 123、<code>TextDisplayGroup</code> 82、<code>RoiSelectGroup</code> 58 等）；<code>RoiSelectGroup</code>/<code>InheritWayGroup2</code> 的整数单选已完成（6.9），形状/按钮选择器行控件仍缺。</li>
 <li>控件族（<code>Expand</code>、成对区间样式、<code>ButtonSelecter*</code>、<code>Command*</code>）与显示对象补齐。</li>
 <li>结果区联动重建（S5）、工具收薄（S6）、语言包整份资产入库（S6）。</li>
 </ul>
@@ -475,7 +490,7 @@ TextDisplayGroup   │  ●        ○          ●          ●          ●   
 <h2>十三、下一步</h2>
 <ol>
 <li><strong>解释器层对照</strong>：以 <code>Apps.XmlParser.ParamTab</code> 为基准，逐控件给出「原厂类 → 我方解析 → 一致/差异」，补齐 6.4 门禁。</li>
-<li><strong>S3 第 4 项</strong>：选择器行控件（<code>RadioSelecter*</code>/<code>ButtonSelecter*</code>，含单选语言宽度 89/165 与 <code>ButtonSelecter</code> 字符串取值不归一），接线后 6.8 第 11 项的未覆盖控制器即可补齐。</li>
+<li><strong>S3 第 4 项（剩余）</strong>：<code>ButtonSelecter</code>（644 行类 + 弹层/文本框/树模板，<code>CurValue</code> 为不透明字符串、不得数值归一）与 <code>ROISelecter</code>（形状按钮 + 14 个形状开关 + 5 个显示选项）；整数单选已完成（6.9）。接线后 6.8 第 11 项的未覆盖控制器即可补齐。</li>
 <li><strong>S3 第 5 项</strong>：区间容器是否自建端口、端点订阅契约（6.5 第 5 项）。</li>
 <li>继续 S2：<code>BottomCommandGroup</code> 之后的共享组，每组出原件对照表。</li>
 </ol>

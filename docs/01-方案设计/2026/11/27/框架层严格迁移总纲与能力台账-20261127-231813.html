@@ -507,6 +507,11 @@ blockquote{border-left:4px solid #e2b13c;background:#fffaf0;margin:12px 0;paddin
 <p><strong>验证</strong>：全量 Release 0 错误；ROI 投影/形状行 <strong>13/13</strong>。</p>
 <p><strong>未做</strong>：<code>byte[] CurValue</code> 的持久化映射仍是原厂参数存储格式，本方以方案 JSON + geometry 记录承载，未做字节协议等价；真实按钮点亮与隐藏停绘待人工验。</p>
 
+<h3>6.34 ROISelecter 的 byte[] CurValue 处理决策（#34，2026-11-28）</h3>
+<p>原厂 <code>ROISelecter.cs:1140-1160</code> 的 <code>CurValueA</code> 是「ROIType + 数量 + 各类型 payload」的私有二进制参数存储，通过 <code>SetBinaryData/GetBinaryData</code> 与 SDK 参数打交道；它同时承载双框/四框这类“无绘制几何”的默认值（6.30 已证明 <code>{255,0}</code>=Default/空）。</p>
+<p><strong>本方决策</strong>：不复制该字节协议。本方以方案 JSON + 中性 geometry 记录持久化同一语义；ROI 形状选择与端点/半径/卡尺字段均已落到 geometry。再实现一套 byte[] 编解码只会造出第二份存储（违反零兼容/单一真源），且双框/四框的值本就由参数/算法侧生成，不属于 ROI 编辑器。</p>
+<p><strong>#34 收口范围</strong>：绘制形状与按钮目录按原厂接通；按钮显隐用声明过滤；隐藏停绘已实现；byte[] 以等价的中性几何 + JSON 承载，不做字节层兼容。真实按钮点亮/拖拽写回待人工验。</p>
+
 <h2>七、阶段计划与门禁</h2>
 <table>
 <tr><th>阶段</th><th>内容</th><th>准出门（全部满足才进下一阶段）</th></tr>

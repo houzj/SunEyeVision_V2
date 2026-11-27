@@ -30,6 +30,19 @@ public sealed class NodeRoiResidencyTests
     }
 
     [Fact]
+    public void Polygon_caliper_uses_rect_geometry()
+    {
+        // 原厂 IPolygonCaliperROI : IRectROI，没有额外卡尺参数。
+        var geometry = RoiGeometryEditing.Create("polygon-caliper", new Point2(2, 4), new Point2(22, 14));
+        var item = new RoiEditItem(RoiDocumentValue.Inspection, Guid.NewGuid(), "多边形卡尺", geometry, true, true);
+        var projection = Assert.IsType<NativePolygonCaliperRoiProjection>(NativeRoiProjection.CreateResident(item, 64, 64));
+        Assert.Equal(20d, projection.Width, 6);
+        Assert.Equal(10d, projection.Height, 6);
+        var prepared = projection.Prepare();
+        Assert.Equal("polygon-caliper", prepared.Get<string>("kind"));
+    }
+
+    [Fact]
     public void Sector_caliper_keeps_endpoints_radius_and_defaults()
     {
         // 原厂 SectorCaliperROI.cs:430-450：半径=拖拽距离，数量6、高=半径/4、宽5。

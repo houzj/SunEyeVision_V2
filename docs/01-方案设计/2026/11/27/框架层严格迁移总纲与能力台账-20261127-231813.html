@@ -466,6 +466,14 @@ blockquote{border-left:4px solid #e2b13c;background:#fffaf0;margin:12px 0;paddin
 <p><strong>验证</strong>：全量 Release 0 错误；ROI 投影/形状行 <strong>10/10</strong>。</p>
 <p><strong>未验</strong>：真实拖拽与写回；PolygonCaliper 尚未接（缺独立 payload 证据）。</p>
 
+<h3>6.28 Wave B 完成：PolygonCaliper 多边形卡尺（#38，2026-11-28）</h3>
+<p>原厂 <code>PolygonCaliperROI.cs:6</code> 继承 <code>RectROI</code>，接口 <code>IPolygonCaliperROI : IRectROI</code>，没有额外卡尺参数；因此几何按旋转矩形（center/width/height/angle）落地，不复制无效的卡尺字段。</p>
+<ul>
+<li>新增 <code>polygon-caliper</code> 几何与 <code>NativePolygonCaliperRoiProjection</code>（IPolygonCaliperROI）；会话/编辑器映射；绘制复用 <code>RectROISubstitute</code>；形状行纳入。</li>
+</ul>
+<p><strong>验证</strong>：全量 Release 0 错误；ROI 投影/形状行 <strong>11/11</strong>。</p>
+<p><strong>Wave B 汇总</strong>：LineCaliper（6.24）、CircleCaliper（6.25）、SectorCaliper（6.27）、PolygonCaliper（本条）四个卡尺族全部接通；真实拖拽与写回仍待人工验。下一波为 Box 变体，需先设计“一次完成多个 ROI”的合同。</p>
+
 <h2>七、阶段计划与门禁</h2>
 <table>
 <tr><th>阶段</th><th>内容</th><th>准出门（全部满足才进下一阶段）</th></tr>

@@ -46,6 +46,7 @@ internal sealed class NativeRoiDrawing : IDisposable
         Substitute=request.Kind switch
         {
             "rectangle"=>new RectROISubstitute{SubstituteRect=new Rect(start,new Size(0,0))},
+            "polygon-caliper"=>new RectROISubstitute{SubstituteRect=new Rect(start,new Size(0,0))},
             "sector-caliper"=>new SectorCaliperROISubstitute{Start=start,End=start,Radius=0},
             "circle-caliper"=>new CircleCaliperROISubstitute{CenterPoint=start,Radius=0},
             "line-caliper"=>new LineCaliperROISubstitute{StartPoint=start,EndPoint=start},
@@ -193,7 +194,12 @@ internal sealed class NativeRoiDrawing : IDisposable
         try
         {
             Point2 Pixel(Point point)=>new(point.X/_ratio,point.Y/_ratio);
-            if(_request.Kind=="sector-caliper"&&Substitute is SectorCaliperROISubstitute sectorCaliper)
+            if(_request.Kind=="polygon-caliper"&&Substitute is RectROISubstitute polygonCaliper)
+            {
+                var rect=polygonCaliper.SubstituteRect;
+                geometry=RoiGeometryEditing.Create("polygon-caliper",Pixel(rect.TopLeft),Pixel(rect.BottomRight));
+            }
+            else if(_request.Kind=="sector-caliper"&&Substitute is SectorCaliperROISubstitute sectorCaliper)
             {
                 geometry=RoiGeometryEditing.Create("sector-caliper",Pixel(sectorCaliper.Start),Pixel(sectorCaliper.End));
             }

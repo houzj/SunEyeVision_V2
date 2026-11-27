@@ -68,6 +68,8 @@ public sealed partial class NativeRoiSession : INotifyPropertyChanged,IDisposabl
     public bool SectorA {get=>ActiveDraw is {} draw?draw.Kind=="sector":SectorEnable_ModuleEnableA;set{}}
     public bool SectorRingEnable_ModuleEnableA=>SelectedInDrawingGroup&&_selected is NativeRingRoiProjection;
     public bool SectorRingA {get=>ActiveDraw is {} draw?draw.Kind=="annulus":SectorRingEnable_ModuleEnableA;set{}}
+    public bool PolygonCaliperEnable_ModuleEnableA=>SelectedInDrawingGroup&&_selected is NativePolygonCaliperRoiProjection;
+    public bool PolygonCaliperA {get=>ActiveDraw is {} draw?draw.Kind=="polygon-caliper":PolygonCaliperEnable_ModuleEnableA;set{}}
     public bool SectorCaliperEnable_ModuleEnableA=>SelectedInDrawingGroup&&_selected is NativeSectorCaliperRoiProjection;
     public bool SectorCaliperA {get=>ActiveDraw is {} draw?draw.Kind=="sector-caliper":SectorCaliperEnable_ModuleEnableA;set{}}
     public bool CircleCaliperEnable_ModuleEnableA=>SelectedInDrawingGroup&&_selected is NativeCircleCaliperRoiProjection;
@@ -132,6 +134,7 @@ public sealed partial class NativeRoiSession : INotifyPropertyChanged,IDisposabl
                 Native.Dependencies.ParameterSchema.ParamTab.RoiType.Box=>"rectangle",
                 Native.Dependencies.ParameterSchema.ParamTab.RoiType.SectorRing=>"annulus",
                 Native.Dependencies.ParameterSchema.ParamTab.RoiType.Sector=>"sector",
+                Native.Dependencies.ParameterSchema.ParamTab.RoiType.PolygonCaliper=>"polygon-caliper",
                 Native.Dependencies.ParameterSchema.ParamTab.RoiType.SectorCaliper=>"sector-caliper",
                 Native.Dependencies.ParameterSchema.ParamTab.RoiType.CircleCaliper=>"circle-caliper",
                 Native.Dependencies.ParameterSchema.ParamTab.RoiType.LineCaliper=>"line-caliper",
@@ -327,7 +330,7 @@ public sealed partial class NativeRoiSession : INotifyPropertyChanged,IDisposabl
     public RoiDrawRequest? BeginDraw(string kind)
     {
         if(!IsCurrent||_committing||_refreshing||_reading||_selecting||_requesting)return null;
-        if(kind is not ("rectangle" or "annulus" or "sector" or "point" or "line" or "line-caliper" or "circle-caliper" or "sector-caliper" or "circle" or "polygon"))throw new NotSupportedException("需要该形状的原绘制入口。");
+        if(kind is not ("rectangle" or "annulus" or "sector" or "point" or "line" or "line-caliper" or "circle-caliper" or "sector-caliper" or "polygon-caliper" or "circle" or "polygon"))throw new NotSupportedException("需要该形状的原绘制入口。");
         var handlers=DrawRequested?.GetInvocationList().Cast<Action<RoiDrawRequest>>().ToArray()??[];
         if(handlers.Length!=1){Error="绘制需要一份明确的视口接收器。";Notify();return null;}
         _requesting=true;var group=DrawingGroup;var groupGeneration=_groupGeneration;

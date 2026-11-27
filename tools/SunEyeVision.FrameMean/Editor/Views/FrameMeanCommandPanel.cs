@@ -8,7 +8,7 @@ using SunEyeVision.Plugin.Wpf.Presenters.Parameters;
 namespace SunEyeVision.Tool.FrameMean.Wpf.Views;
 
 /// <summary>
-/// 帧均值运行参数接缝：命令语义、运行数量读取与回写由工具提供，
+/// 帧平均运行参数接缝：命令语义、运行数量读取与回写由工具提供，
 /// 按钮组合、样式与布局使用共享 <see cref="NativeCommandSelector"/>（原厂 CommandSelecter_Frame）。
 /// </summary>
 internal sealed class FrameMeanCommandPanel : UserControl, IToolSettingsRuntimeState

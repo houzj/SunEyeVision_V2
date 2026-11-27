@@ -6,7 +6,7 @@ using Xunit;
 
 namespace SunEyeVision.Tools.ImageProcessing.Tests;
 
-/// <summary>帧均值执行语义：正常输出、边界/空输入、参数校验失败与会话累计行为。</summary>
+/// <summary>帧平均执行语义：正常输出、边界/空输入、参数校验失败与会话累计行为。</summary>
 public sealed class FrameMeanExecutionTests
 {
     private const int Size = 4;

@@ -14,7 +14,10 @@ public static class PixelCountRoi
     public const string ModeId = "input.roi.inheritance-mode";
     public const string Local = "Local";
     public const string Rectangle = "Rectangle";
+    /// <summary>原厂 InheritWayGroup2 的四档：按矩形区域 / 按矩形参数 / 按圆形区域 / 按圆形参数（0x0..0x3）。</summary>
+    public const string RectangleParameters = "RectangleParameters";
     public const string Annulus = "Annulus";
+    public const string AnnulusParameters = "AnnulusParameters";
     public const string RectangleSource = "input.roi.rectangle";
     public const string AnnulusSource = "input.roi.annulus";
     public const string AreaType = "input.roi.area-type";
@@ -69,7 +72,11 @@ public static class PixelCountRoi
         {
             ModeFieldId = ModeId,
             LocalModeValue = Local,
-            InheritedModes = new[] { Rectangle, Annulus },
+            // 原厂 InheritWayGroup2 是全局分组（Group.xml:1308-1333），固定四档 0x0..0x3：
+            // 按矩形区域 / 按矩形参数 / 按圆形区域 / 按圆形参数。
+            // 只声明两档时，控件仍按默认四档渲染，选第三、四档会按索引越界取不到模式值。
+            InheritedModes = new[] { Rectangle, RectangleParameters, Annulus, AnnulusParameters },
+            InheritedModeLabels = new[] { "按矩形区域", "按矩形参数", "按圆形区域", "按圆形参数" },
             RectangleSourceFieldId = RectangleSource,
             AnnulusSourceFieldId = AnnulusSource,
             RectangleParameterRows = rectangleRows,
@@ -78,7 +85,9 @@ public static class PixelCountRoi
             AreaTypeLabel = "ROI区域类型",
             AreaTypeChoices = new[] { new NativeIntegerRadioChoice(0, "图形类型"), new NativeIntegerRadioChoice(1, "图像类型") },
             MaskImageFieldId = MaskImage,
-            MaskImageLabel = "输入掩膜",
+            // 原厂 Group.xml:2651-2660 的 EnumerationG Name="MaskImage"（DisplayName="Mask Image"，
+            // zh-cn「掩膜图像」，CustomVisible=False，ROIAreaType=图像类型 时才显示）。
+            MaskImageLabel = "掩膜图像",
             OutputMaskFieldId = OutputMask,
             OutputMaskLabel = "输出掩膜",
             MaskSourceFieldId = MaskSource,

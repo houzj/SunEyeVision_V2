@@ -96,6 +96,7 @@ public sealed class ResultViewportFullscreenScopeTests
     [InlineData(true, 8)]
     public void Roi_toolbar_toggles_drawing_and_closes_its_limit_warning_on_rebind(bool mask, int limit) => Sta(() =>
     {
+        using var nativeDialog = UiRuntime.SuppressNativeDialogAutoRespond();
         using var fixture = new Scene("panel");
         using var image = Assert.IsType<ResultViewportImageLease>(fixture.Pane.BorrowCurrentImage());
         var stamp = new RoiEditStamp(Guid.NewGuid(), 0, image.Image.Frame);

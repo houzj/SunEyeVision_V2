@@ -36,9 +36,10 @@ public sealed class DivideImageTool : ToolDefinition<DivideImageSettings, Divide
     {
         ArgumentNullException.ThrowIfNull(settings);
         var errors = new List<Diagnostic>();
-        CheckInteger(settings, DivideImageFields.Columns, "X方向划片数量", 1,
+        // 文案取原件 zh-cn（RunParam_NumX/Y = X/Y方向划片数）。
+        CheckInteger(settings, DivideImageFields.Columns, "X方向划片数", 1,
             DivideImageFields.MaximumDivisionsPerAxis, "DIVIDE_IMAGE_COLUMNS", errors);
-        CheckInteger(settings, DivideImageFields.Rows, "Y方向划片数量", 1,
+        CheckInteger(settings, DivideImageFields.Rows, "Y方向划片数", 1,
             DivideImageFields.MaximumDivisionsPerAxis, "DIVIDE_IMAGE_ROWS", errors);
         CheckInteger(settings, DivideImageFields.OverlapX, "X方向重叠率",
             DivideImageFields.MinimumOverlapPercent, DivideImageFields.MaximumOverlapPercent,

@@ -69,7 +69,8 @@ public sealed class ContourMatchParameterContractTests
         Assert.Equal(0d, ContourMatchFields.SpecByVmName("BoxPointXLimitLow").Default);
         Assert.Equal(true, ContourMatchFields.SpecByVmName("OutLineEnable").Default);
         Assert.Equal(false, ContourMatchFields.SpecByVmName("OutLinePointEnable").Default);
-        Assert.Equal(ContourMatchRangeScaleType.Range, ContourMatchFields.SpecByVmName("RangeScaleType").Default);
+        // 原件 RangeScaleType 是整数 + EnumEntry（RadioSelecterEx2），0=尺度范围。
+        Assert.Equal(0, ContourMatchFields.SpecByVmName("RangeScaleType").Default);
 
         // HALCON 创建/匹配参数默认值
         Assert.Equal(ContourMatchPyramidMode.Auto, ContourMatchFields.SpecByVmName("PyramidScaleFlag").Default);

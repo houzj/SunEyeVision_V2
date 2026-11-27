@@ -25,7 +25,11 @@ public static class DeclaredFieldTemplateKey
     public const string Enumeration = "Enumeration";
     public const string IntegerBettween = "IntegerBettween";
     public const string FloatBettween = "FloatBettween";
-    public const string IntegerRadio = "IntegerRadio";
+    // 模板键必须等于实际资源键：单选组模板定义在
+    // Themes/Native/Composition/IntegerRadioResources.xaml 的 x:Key="RadioSelecter"
+    // （经 ParamRowDataTemplates.xaml 合并）。写 "IntegerRadio" 会在建行时抛
+    // 「未声明的原参数行模板」，表现为参数页打不开。
+    public const string IntegerRadio = "RadioSelecter";
     /// <summary>引用/订阅行（原厂订阅链接形态）。</summary>
     public const string Reference = "Reference";
     /// <summary>图像来源选择（原厂 <c>EnumerationG</c>）。</summary>

@@ -167,14 +167,17 @@ internal sealed class ImageSourceProjectionBinding : IDisposable
  }
  private static InputValues MaterializeProjectionFields(FieldSettings fields)
  {
-  var configured = fields.Capture();
-  var unresolved = configured
+  var unresolvedIds = fields.Capture()
    .Where(pair => pair.Value is ReferenceSetting or VariableSetting)
-   .ToDictionary(pair => pair.Key, _ => (object?)null, StringComparer.Ordinal);
+   .Select(pair => pair.Key)
+   .ToHashSet(StringComparer.Ordinal);
   // The projection only consumes persistent source settings. Reference-backed
   // fields such as stitch.clear-value are resolved by execution and must not
   // prevent the projection from reading folder, format, and subscription state.
-  return fields.Materialize(unresolved);
+  // Exclude them instead of materializing null: non-nullable ports reject null
+  // before the projection ever sees the persistent settings it needs.
+  var persistent = fields.Select(fields.Declarations.Values.Where(port => !unresolvedIds.Contains(port.Id)));
+  return persistent.Materialize(new Dictionary<string,object?>());
  }
  private void AcceptEdit(ImageSourceEditProposal proposal)
  {

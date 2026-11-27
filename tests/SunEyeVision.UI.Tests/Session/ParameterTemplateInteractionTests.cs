@@ -10,6 +10,7 @@ using Xunit;
 namespace SunEyeVision.UI.Tests;
 
 [Collection("Editor commit UI")]
+[Trait("Scope", "Framework")]
 public sealed class ParameterTemplateInteractionTests
 {
     [Fact]
@@ -19,10 +20,14 @@ public sealed class ParameterTemplateInteractionTests
         UiRuntime.Run(() =>
         {
             var writes = new List<ParameterSetting>();
+            var choiceLabels = new Dictionary<string,string> { ["Binary"]="亮于背景", ["BinaryInv"]="暗于背景" };
             using var row = new DeclaredFieldRow(new Port("polarity", DataType.Text,
                 EditModes:FieldEditModes.Constant, Choices:new TextChoiceConstraint(new[] { "Binary", "BinaryInv" })),
                 "极性", new ConstantSetting("Binary"), writes.Add,
-                choiceLabels:new Dictionary<string,string> { ["Binary"]="亮于背景", ["BinaryInv"]="暗于背景" });
+                choiceLabels:choiceLabels,
+                presentation:new FieldPresentation("polarity", "极性", "测试", 0, FieldEditorKind.Choice,
+                    choiceKeys:new[] { "Binary", "BinaryInv" }, choiceLabels:choiceLabels,
+                    displayType: DeclaredFieldTemplateKey.Enumeration));
             var window = new Window { Content=row, Width=420, Height=240, ShowInTaskbar=false };
             window.Resources.MergedDictionaries.Add(EditorResources.Shared);
             // Model the actual host override: its presenter prints raw Content,
@@ -37,11 +42,30 @@ public sealed class ParameterTemplateInteractionTests
             {
                 window.Show(); window.UpdateLayout(); UiRuntime.Pump();
                 var combo = Assert.Single(UiRuntime.Visuals<ComboBox>(row));
-                combo.IsDropDownOpen=true; window.UpdateLayout(); UiRuntime.Pump();
+                combo.ApplyTemplate();
+                combo.IsDropDownOpen=true;
+                combo.UpdateLayout(); window.UpdateLayout();
+                UiRuntime.Pump(System.Windows.Threading.DispatcherPriority.SystemIdle);
                 var expected = new[] { "亮于背景", "暗于背景" };
+                Assert.Equal(expected.Length, combo.Items.Count);
+                ComboBoxItem Container(int index)
+                {
+                    var deadline = System.DateTime.UtcNow.AddSeconds(2);
+                    while (System.DateTime.UtcNow < deadline)
+                    {
+                        combo.UpdateLayout();
+                        if (combo.ItemContainerGenerator.ContainerFromIndex(index) is ComboBoxItem item)
+                            return item;
+                        UiRuntime.Pump(System.Windows.Threading.DispatcherPriority.SystemIdle);
+                    }
+                    var missed = combo.ItemContainerGenerator.ContainerFromIndex(index);
+                    Assert.True(missed is ComboBoxItem,
+                        $"下拉容器未生成：index={index}, open={combo.IsDropDownOpen}, items={combo.Items.Count}, status={combo.ItemContainerGenerator.Status}");
+                    return (ComboBoxItem)missed!;
+                }
                 for (var index=0; index<expected.Length; index++)
                 {
-                    var item = Assert.IsType<ComboBoxItem>(combo.ItemContainerGenerator.ContainerFromIndex(index));
+                    var item = Container(index);
                     var labels = UiRuntime.Visuals<TextBlock>(item).Select(text=>text.Text).ToArray();
                     Assert.Contains(expected[index], labels);
                     Assert.DoesNotContain(labels, label=>label.StartsWith("Entry {", StringComparison.Ordinal));
@@ -99,7 +123,8 @@ public sealed class ParameterTemplateInteractionTests
         {
             var port = new Port("stitch.height", DataType.Integer, Storage:NumericStorage.Int32,
                 EditModes:FieldEditModes.Constant);
-            var presentation = new FieldPresentation("stitch.height","拼接高度","基本参数",82,FieldEditorKind.Scalar)
+            var presentation = new FieldPresentation("stitch.height","拼接高度","基本参数",82,FieldEditorKind.Scalar,
+                displayType: DeclaredFieldTemplateKey.Integer)
             {
                 Layout=new("基本参数","基本参数",Minimum:0,Maximum:20000,DecimalPlaces:0,AllowReference:false)
             };
@@ -152,13 +177,26 @@ public sealed class ParameterTemplateInteractionTests
             Assert.IsType<UnsetSetting>(accepted);
             Assert.Equal(0, writes);
             Assert.False(port.Required);
-            Assert.IsType<FieldRowModel>(row.Content).CurValueA = 1;
-            Assert.Equal(1L, Assert.IsType<ConstantSetting>(accepted).Value);
-            Assert.Equal(1, writes);
-            accepted = new UnsetSetting();
-            inputs.RefreshInputProjection("area", new ConstantSetting(0L));
-            Assert.Equal(0L, Assert.IsType<ConstantSetting>(row.Setting).Value);
-            Assert.Equal(1, writes);
+            // 单选写回受 CurrentTemplateGate 约束（IsLoaded && IsVisible）：未挂树的行会
+            // 安全忽略模板命令。真实写回路径是单选按钮 Checked → ValueChangedCommand
+            // （原厂 InvokeCommandAction），因此必须先真实显示该行再执行命令。
+            var window = new Window { Content = row, Width = 420, Height = 160, ShowInTaskbar = false };
+            window.Resources.MergedDictionaries.Add(EditorResources.Shared);
+            try
+            {
+                window.Show(); window.UpdateLayout(); UiRuntime.Pump();
+                var model = Assert.IsType<FieldRowModel>(row.Content);
+                // 原厂模板把 EnumEntrysA[i].ValueA 直接作为 InvokeCommandAction 参数：
+                // RadioSelecter.cs:126 以 int 接收，EqualConverter.cs:14-18 也只比较 int。
+                model.ValueChangedCommand.Execute(model.EnumEntrysA[1].ValueA);
+                Assert.Equal(1L, Assert.IsType<ConstantSetting>(accepted).Value);
+                Assert.Equal(1, writes);
+                accepted = new UnsetSetting();
+                inputs.RefreshInputProjection("area", new ConstantSetting(0L));
+                Assert.Equal(0L, Assert.IsType<ConstantSetting>(row.Setting).Value);
+                Assert.Equal(1, writes);
+            }
+            finally { window.Close(); UiRuntime.Pump(); }
         });
     }
 
@@ -187,7 +225,9 @@ public sealed class ParameterTemplateInteractionTests
         {
             var writes=new List<bool>();var reject=false;
             var port=new Port("save",DataType.Boolean,EditModes:FieldEditModes.Constant);
-            var presentation=new FieldPresentation("save","保存图像","基本参数",0,FieldEditorKind.Scalar)
+            // 有 BooleanTips 的声明必须给 BooleanTips 键；否则普通 Boolean 行。
+            var presentation=new FieldPresentation("save","保存图像","基本参数",0,FieldEditorKind.Scalar,
+                    displayType:withTips?DeclaredFieldTemplateKey.BooleanTips:DeclaredFieldTemplateKey.Boolean)
                 {Layout=new("基本参数","基本参数",BooleanTips:withTips?new("最大保存120张图片","只保存路径"):null)};
             using var row=new DeclaredFieldRow(port,"保存图像",new ConstantSetting(initial),setting=>
             {if(reject)throw new InvalidOperationException("拒绝本次修改");writes.Add((bool)((ConstantSetting)setting).Value!);},presentation:presentation);
@@ -346,7 +386,8 @@ public sealed class ParameterTemplateInteractionTests
         {
             var ports = Enumerable.Range(0, pageCount).Select(index => new Port($"field{index}", DataType.Boolean)).ToArray();
             var presentation = new ToolPresentation(ports.Select((port, index) =>
-                new FieldPresentation(port.Id, port.Id, $"页{index}", index, FieldEditorKind.Scalar)).ToArray());
+                new FieldPresentation(port.Id, port.Id, $"页{index}", index, FieldEditorKind.Scalar,
+                    displayType: DeclaredFieldTemplateKey.Boolean)).ToArray());
             var schema = new ToolSchema(ports, Array.Empty<Port>(), presentation);
             var values = ports.ToDictionary(port => port.Id, _ => (ParameterSetting)new ConstantSetting(false));
             using var view = new DeclaredSettingsView(new FieldSettingsDraft(schema, new FieldSettings(ports, values)));
@@ -476,10 +517,13 @@ public sealed class ParameterTemplateInteractionTests
             var ports = new[] { new Port("enabled", DataType.Boolean), new Port("low", DataType.Integer), new Port("high", DataType.Integer) };
             var presentation = new ToolPresentation(new[]
             {
-                new FieldPresentation("enabled", "启用", "运行参数", 0, FieldEditorKind.Scalar),
-                new FieldPresentation("low", "下限", "高级", 1, FieldEditorKind.Scalar)
+                new FieldPresentation("enabled", "启用", "运行参数", 0, FieldEditorKind.Scalar,
+                    displayType: DeclaredFieldTemplateKey.Boolean),
+                new FieldPresentation("low", "下限", "高级", 1, FieldEditorKind.Scalar,
+                    displayType: DeclaredFieldTemplateKey.IntegerBettween)
                     { Layout = new("运行参数", "高级", Advanced: true, PairWith: "high", Minimum: 1, Maximum: 100) },
-                new FieldPresentation("high", "上限", "高级", 2, FieldEditorKind.Scalar)
+                new FieldPresentation("high", "上限", "高级", 2, FieldEditorKind.Scalar,
+                    displayType: DeclaredFieldTemplateKey.IntegerBettween)
                     { Layout = new("运行参数", "高级", Advanced: true, Minimum: 1, Maximum: 100) }
             });
             var schema = new ToolSchema(ports, Array.Empty<Port>(), presentation);
@@ -508,7 +552,8 @@ public sealed class ParameterTemplateInteractionTests
         {
             var port = new Port("threshold", DataType.Integer);
             var schema = new ToolSchema(new[] { port }, Array.Empty<Port>(),
-                new ToolPresentation(new[] { new FieldPresentation(port.Id, "阈值", "运行参数", 0, FieldEditorKind.Scalar) }));
+                new ToolPresentation(new[] { new FieldPresentation(port.Id, "阈值", "运行参数", 0, FieldEditorKind.Scalar,
+                    displayType: DeclaredFieldTemplateKey.Integer) }));
             var draft = new FieldSettingsDraft(schema,
                 new FieldSettings(schema.Inputs, new Dictionary<string, ParameterSetting> { [port.Id] = new ConstantSetting(10L) }));
             var calls = 0;
@@ -542,8 +587,8 @@ public sealed class ParameterTemplateInteractionTests
             var ports = new[] { new Port("low", DataType.Integer), new Port("high", DataType.Integer) };
             var presentation = new ToolPresentation(new[]
             {
-                new FieldPresentation("low", "下限", "范围", 0, FieldEditorKind.Scalar) { Layout = new("运行参数", "范围", PairWith: "high", Minimum: 1, Maximum: 100) },
-                new FieldPresentation("high", "上限", "范围", 1, FieldEditorKind.Scalar) { Layout = new("运行参数", "范围", Minimum: 1, Maximum: 100) }
+                new FieldPresentation("low", "下限", "范围", 0, FieldEditorKind.Scalar, displayType: DeclaredFieldTemplateKey.IntegerBettween) { Layout = new("运行参数", "范围", PairWith: "high", Minimum: 1, Maximum: 100) },
+                new FieldPresentation("high", "上限", "范围", 1, FieldEditorKind.Scalar, displayType: DeclaredFieldTemplateKey.IntegerBettween) { Layout = new("运行参数", "范围", Minimum: 1, Maximum: 100) }
             });
             var schema = new ToolSchema(ports, Array.Empty<Port>(), presentation);
             var draft = new FieldSettingsDraft(schema, new FieldSettings(ports, new Dictionary<string, ParameterSetting>
@@ -551,27 +596,35 @@ public sealed class ParameterTemplateInteractionTests
                 ["low"] = new ConstantSetting(10L), ["high"] = new ConstantSetting(20L)
             }));
             long low = 30, high = 40;
+            var batchedReads = 0;
             var options = ReferenceFieldOptions.Empty with
             {
-                ReadCurrentValues = () => new Dictionary<string, ConstantSetting?>
+                ReadCurrentValues = () =>
                 {
-                    ["low"] = new(low), ["high"] = new(high)
+                    batchedReads++;
+                    return new Dictionary<string, ConstantSetting?>
+                    {
+                        ["low"] = new(low), ["high"] = new(high)
+                    };
                 }
             };
             using var view = new DeclaredSettingsView(draft, new(ReferenceOptions: options));
-            void Check(NumericModelReadStatus expected)
+            void Check(NumericModelReadStatus expected, int expectedBatchedReads)
             {
                 var result = view.ReadNumericModels(NumericModelReadScope.All);
+                Assert.True(batchedReads == expectedBatchedReads,
+                    $"批量回执调用次数应为 {expectedBatchedReads}，实际 {batchedReads}");
                 Assert.Equal(new[] { "low", "high" }, result.Select(item => item.FieldId));
-                Assert.All(result, item => Assert.Equal(expected, item.Status));
+                Assert.All(result, item => Assert.True(item.Status == expected,
+                    $"{item.FieldId}: 期望 {expected}，实际 {item.Status}，错误={item.Error ?? "无"}"));
             }
-            Check(NumericModelReadStatus.Updated);
+            Check(NumericModelReadStatus.Updated, 1);
             low = 60; high = 50;
-            Check(NumericModelReadStatus.Failed);
+            Check(NumericModelReadStatus.Failed, 2);
             low = 30; high = 40;
-            Check(NumericModelReadStatus.Unchanged);
+            Check(NumericModelReadStatus.Unchanged, 3);
             low = 5; high = 8;
-            Check(NumericModelReadStatus.Updated);
+            Check(NumericModelReadStatus.Updated, 4);
             Assert.Equal(10L, draft.CaptureFields().Get<long>("low"));
             Assert.Equal(20L, draft.CaptureFields().Get<long>("high"));
         });
@@ -756,16 +809,19 @@ public sealed class ParameterTemplateInteractionTests
             var threshold = new Port("threshold", DataType.Integer, EditModes: FieldEditModes.Constant);
             var settingsSchema = new ToolSchema(new[] { settingAnchor, threshold }, Array.Empty<Port>(), new ToolPresentation(new[]
             {
-                new FieldPresentation(settingAnchor.Id, "输入锚点", "输入", 0, FieldEditorKind.Scalar)
+                new FieldPresentation(settingAnchor.Id, "输入锚点", "输入", 0, FieldEditorKind.Scalar,
+                        displayType: DeclaredFieldTemplateKey.String)
                     { Layout = new("基本参数", "输入") },
-                new FieldPresentation(threshold.Id, "阈值", "设置", 0, FieldEditorKind.Scalar)
+                new FieldPresentation(threshold.Id, "阈值", "设置", 0, FieldEditorKind.Scalar,
+                        displayType: DeclaredFieldTemplateKey.Integer)
                     { Layout = new("基本参数", "设置") }
             }));
             var input = new Port("image", TypeRef.ResourceOf(ResourceKind.Image), Required: false, Nullable: true,
                 EditModes: FieldEditModes.Reference);
             var inputSchema = new ToolSchema(new[] { input }, Array.Empty<Port>(), new ToolPresentation(new[]
             {
-                new FieldPresentation(input.Id, "输入图像", "输入", 0, FieldEditorKind.Image)
+                new FieldPresentation(input.Id, "输入图像", "输入", 0, FieldEditorKind.Image,
+                        displayType: DeclaredFieldTemplateKey.Reference)
                     { Layout = new("基本参数", "输入") }
             }), workflowImageInputId: input.Id);
             ParameterSetting acceptedInput = new UnsetSetting();
@@ -783,6 +839,10 @@ public sealed class ParameterTemplateInteractionTests
                     (_, setting) => { acceptedInput = setting; inputWrites++; },
                     ReferenceFieldOptions.Empty),
                 SuppressedFieldRows: new HashSet<string> { settingAnchor.Id },
+                // FlatNative 把输入行移入设置页时必须知道原厂 page/section 归属，
+                // 缺这份映射 DeclaredSettingsView 会直接拒绝组装。
+                InputPlacements: SunEyeVision.Plugin.Wpf.Presenters.Parameters.NativeInputPlacementMap
+                    .FromSchemas(inputSchema, settingsSchema),
                 CompositionMode: InputCompositionMode.FlatNative);
             using var view = new DeclaredSettingsView(draft, options);
             var window = new Window { Content = view, Width = 520, Height = 360, ShowInTaskbar = false };
@@ -810,15 +870,17 @@ public sealed class ParameterTemplateInteractionTests
             var threshold = new Port("threshold", DataType.Integer, EditModes: FieldEditModes.Constant);
             var settingsSchema = new ToolSchema(new[] { threshold }, Array.Empty<Port>(), new ToolPresentation(new[]
             {
-                new FieldPresentation(threshold.Id, "阈值", "设置", 0, FieldEditorKind.Scalar)
-                { Layout = new("基本参数", "设置") }
+                new FieldPresentation(threshold.Id, "阈值", "设置", 0, FieldEditorKind.Scalar,
+                        displayType: DeclaredFieldTemplateKey.Integer)
+                    { Layout = new("基本参数", "设置") }
             }));
             var input = new Port("image", TypeRef.ResourceOf(ResourceKind.Image), Required: false, Nullable: true,
                 EditModes: FieldEditModes.Reference);
             var inputSchema = new ToolSchema(new[] { input }, Array.Empty<Port>(), new ToolPresentation(new[]
             {
-                new FieldPresentation(input.Id, "输入图像", "图像输入", 0, FieldEditorKind.Image)
-                { Layout = new("基本参数", "图像输入") }
+                new FieldPresentation(input.Id, "输入图像", "图像输入", 0, FieldEditorKind.Image,
+                        displayType: DeclaredFieldTemplateKey.Reference)
+                    { Layout = new("基本参数", "图像输入") }
             }), workflowImageInputId: input.Id);
             ParameterSetting acceptedInput = new UnsetSetting();
             var draft = new FieldSettingsDraft(settingsSchema, new FieldSettings(settingsSchema.Inputs,
@@ -829,6 +891,9 @@ public sealed class ParameterTemplateInteractionTests
                     (_, setting) => acceptedInput = setting,
                     ReferenceFieldOptions.Empty),
                 InputSection: "基本参数",
+                // FlatNative 需要原厂 page/section 归属才能把输入行移入设置页。
+                InputPlacements: SunEyeVision.Plugin.Wpf.Presenters.Parameters.NativeInputPlacementMap
+                    .FromSchemas(inputSchema, settingsSchema),
                 CompositionMode: InputCompositionMode.FlatNative);
             using var view = new DeclaredSettingsView(draft, options);
             var window = new Window { Content = view, Width = 520, Height = 360, ShowInTaskbar = false };

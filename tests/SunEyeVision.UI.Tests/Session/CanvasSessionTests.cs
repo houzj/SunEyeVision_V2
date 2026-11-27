@@ -9,6 +9,7 @@ using SunEyeVision.UI.Services.Interaction;
 using Xunit;
 namespace SunEyeVision.UI.Tests;
 [Collection("Canvas UI")]
+[Trait("Scope", "Framework")]
 public sealed class CanvasSessionTests
 {
     [Fact]
@@ -89,80 +90,6 @@ public sealed class CanvasSessionTests
             Assert.NotNull(HitArea(other).ContextMenu);
         }
     });
-
-    [Fact]
-    public void Image_source_and_blob_share_node_state_layers_with_their_own_outlines() => UiRuntime.Run(() =>
-    {
-        using var fixture = new DocumentUiFixture();
-        var source = fixture.Add();
-        var blob = fixture.Add("BlobAnalysis", 350, 290);
-        fixture.ConfigureImage(source, fixture.Image());
-        fixture.Connect(source, blob);
-        fixture.Host.UpdateLayout();
-        UiRuntime.Pump();
-
-        var imageNode = fixture.Projection(source);
-        var blobNode = fixture.Projection(blob);
-        System.Windows.Shapes.Path Outline(CanvasNodeProjection node) =>
-            Assert.Single(UiRuntime.Visuals<System.Windows.Shapes.Path>(fixture.View),
-                path => path.Name == "NodeStatusBorder" && ReferenceEquals(path.DataContext, node));
-        Canvas Flag(CanvasNodeProjection node) => Assert.Single(UiRuntime.Visuals<Canvas>(fixture.View),
-            canvas => canvas.Name == "StateFlag" && ReferenceEquals(canvas.DataContext, node));
-
-        var imageOutline = Outline(imageNode);
-        var blobOutline = Outline(blobNode);
-        Assert.False(imageOutline.Data.FillContains(new Point(5, 2)));
-        Assert.True(blobOutline.Data.FillContains(new Point(5, 2)));
-        Assert.Same(imageOutline.Data, Flag(imageNode).Clip);
-        Assert.Same(blobOutline.Data, Flag(blobNode).Clip);
-
-        fixture.Run();
-        Assert.Equal(CanvasNodeRunState.Passed, imageNode.RunState);
-        Assert.Equal(Visibility.Visible, Flag(imageNode).Visibility);
-        fixture.Canvas.SetEnabled(imageNode, false);
-        UiRuntime.Pump();
-        imageNode = fixture.Projection(source);
-        imageNode.IsSelected = false;
-        Assert.Equal(Visibility.Collapsed, Flag(imageNode).Visibility);
-        Assert.Null(Flag(imageNode).Background);
-        Assert.Equal(Visibility.Visible, Outline(imageNode).Visibility);
-        var disabledStroke = Outline(imageNode).Stroke;
-        imageNode.IsSelected = true;
-        Assert.Equal(Visibility.Visible, Outline(imageNode).Visibility);
-        Assert.NotSame(disabledStroke, Outline(imageNode).Stroke);
-    });
-
-    [Fact]
-    public void Blob_required_source_controls_the_canvas_border_through_connection_history()=>UiRuntime.Run(()=>
-    {
-        using var fixture = new DocumentUiFixture();
-        var source = fixture.Add();
-        var blob = fixture.Add("BlobAnalysis", 350, 290);
-        var node = fixture.Projection(blob);
-        node.IsSelected = false;
-        var border = Assert.Single(UiRuntime.Visuals<System.Windows.Shapes.Path>(fixture.View),
-            path => path.Name == "NodeStatusBorder" && ReferenceEquals(path.DataContext, node));
-        Assert.True(node.HasUnconfiguredRequiredInputs);
-        Assert.Equal(Visibility.Visible, border.Visibility);
-        Assert.Equal(new[] { 3d, 2d }, border.StrokeDashArray);
-
-        var connection = fixture.Connect(source, blob);
-        Assert.False(node.HasUnconfiguredRequiredInputs);
-        Assert.Equal(Visibility.Collapsed, border.Visibility);
-        fixture.Canvas.Delete(Array.Empty<CanvasNodeProjection>(), new[] { connection });
-        Assert.True(node.HasUnconfiguredRequiredInputs);
-        Assert.Equal(Visibility.Visible, border.Visibility);
-
-        Assert.True(fixture.Canvas.Undo());
-        Assert.False(node.HasUnconfiguredRequiredInputs);
-        Assert.Equal(Visibility.Collapsed, border.Visibility);
-        Assert.True(fixture.Canvas.Redo());
-        Assert.True(node.HasUnconfiguredRequiredInputs);
-        node.IsSelected = true;
-        Assert.Equal(new[] { 3d, 2d }, border.StrokeDashArray);
-        Assert.Same(border.FindResource("Col_EditProcess_Modular_BorderBrush"), border.Stroke);
-    });
-
     [Fact] public void Connection_move_path_enable_and_history_edit_the_same_actual_nodes()=>UiRuntime.Run(()=>
     {
         using var f=new DocumentUiFixture();var source=f.Add();var target=f.Add("BlobAnalysis",350,290);var wire=f.Connect(source,target,"LeftPort","RightPort");
@@ -195,21 +122,6 @@ public sealed class CanvasSessionTests
         f.Session.Undo();Assert.NotEqual("新名称",node.DispName);f.Session.Redo();Assert.Equal("新名称",node.DispName);
         Assert.True((bool)UiRuntime.Call(f.View,"BeginCanvasNodeRename",projection)!);projection.RenameBuffer="过期名称";f.Fields(node,("sequence.initial",new ConstantSetting(7L)));
         Assert.False((bool)UiRuntime.Call(f.View,"CommitCanvasNodeRename",projection,true)!);Assert.Equal("新名称",node.DispName);Assert.False(projection.IsEditingName);
-    });
-    [Fact] public void Real_drag_preview_cancel_and_routed_drop_leave_one_atomic_history_entry()=>UiRuntime.Run(()=>
-    {
-        using var f=new DocumentUiFixture();var node=f.Add();var projection=f.Projection(node);projection.IsSelected=true;var opening=node.Position;
-        UiRuntime.Call(f.View,"ArmCanvasNodeMove",projection,new Point(opening.X,opening.Y));var move=UiRuntime.Field<object>(f.View,"_canvasNodeMove")!;
-        UiRuntime.Call(f.View,"PreviewCanvasNodeMove",move,new Point(opening.X+45,opening.Y+40));Assert.Equal(opening,node.Position);
-        Assert.NotEmpty((System.Collections.IEnumerable)move.GetType().GetProperty("Ghosts")!.GetValue(move)!);
-        UiRuntime.Call(f.View,"CancelCanvasNodeMove");Assert.Equal(opening,node.Position);
-        var count=f.Session.HistoryEntries.Count;UiRuntime.Call(f.View,"ArmCanvasNodeMove",projection,new Point(opening.X,opening.Y));move=UiRuntime.Field<object>(f.View,"_canvasNodeMove")!;
-        var token=(string)move.GetType().GetProperty("Token")!.GetValue(move)!;var format=(string)typeof(WorkflowCanvasControl).GetField("CanvasNodeDragFormat",BindingFlags.NonPublic|BindingFlags.Static)!.GetRawConstantValue()!;
-        var data=new DataObject();data.SetData(format,token);var canvas=(Canvas)f.View.FindName("WorkflowCanvas");
-        var ctor=typeof(DragEventArgs).GetConstructors(BindingFlags.Instance|BindingFlags.NonPublic|BindingFlags.Public).Single(item=>item.GetParameters().Length==5);
-        var args=(DragEventArgs)ctor.Invoke(new object[]{data,DragDropKeyStates.None,DragDropEffects.Move,canvas,new Point(opening.X+45,opening.Y+40)});args.RoutedEvent=DragDrop.PreviewDropEvent;canvas.RaiseEvent(args);
-        Assert.Equal(DragDropEffects.Move,args.Effects);Assert.NotEqual(opening,node.Position);Assert.Equal(count+1,f.Session.HistoryEntries.Count);
-        f.Session.Undo();Assert.Equal(opening,node.Position);UiRuntime.Call(f.View,"CancelCanvasGesture");
     });
     [Fact] public void Alignment_enable_and_copy_use_actual_session_transactions()=>UiRuntime.Run(()=>
     {

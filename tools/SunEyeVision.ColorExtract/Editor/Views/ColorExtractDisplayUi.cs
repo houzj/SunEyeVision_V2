@@ -26,5 +26,13 @@ internal static class ColorExtractDisplayUi
     private static readonly IDisplayDeclaration Display = new Declaration();
 
     internal static ToolSettingsViewOptions Configure(ToolSettingsViewOptions options)
-        => DisplayOptionsFactory.Apply(options, Display);
+    {
+        var suppressed = new HashSet<string>(options.SuppressedFieldRows ?? new HashSet<string>(), StringComparer.Ordinal);
+        // 原厂 FixtureInitPoint / FixtureRunPoint 标 CustomVisible="False"：
+        // 参数页不出这两行；显示对象仍在 Display.xml 里（结果区照常绘制）。
+        foreach (var group in new[] { ColorExtractResultDisplay.FixtureInitPoint, ColorExtractResultDisplay.FixtureRunPoint })
+            foreach (var role in new[] { "visible", "ok", "ng", "opacity", "width" })
+                suppressed.Add(group + "." + role);
+        return DisplayOptionsFactory.Apply(options with { SuppressedFieldRows = suppressed }, Display);
+    }
 }

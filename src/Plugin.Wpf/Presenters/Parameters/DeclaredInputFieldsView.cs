@@ -45,6 +45,13 @@ public sealed class DeclaredInputFieldsView : NativeHost, INativeInputCompositio
         ObjectDisposedException.ThrowIf(_disposed,this);
         foreach(var id in fieldIds) _externallyValidatedFields.Add(id);
     }
+    /// <summary>
+    /// 当前输入视图是否声明了该字段。
+    /// 未连接上游时 schema 里可能没有图像输入行（如原件允许空节点先配置），
+    /// 工具装配前必须先判断，避免用不存在的行做锚点。
+    /// </summary>
+    public bool ContainsField(string fieldId) => _fieldRows.ContainsKey(fieldId);
+
     public bool HasInvalidInput=>_fields.Any(field=>IsActive(field)&&field.HasInvalidText);
     public string? InvalidInputDiagnostic=>_fields.FirstOrDefault(field=>IsActive(field)&&field.HasInvalidText)?.Error;
     public string InvalidInputFieldIds=>string.Join(",",_fields.Where(field=>IsActive(field)&&field.HasInvalidText).Select(field=>field.FieldId));

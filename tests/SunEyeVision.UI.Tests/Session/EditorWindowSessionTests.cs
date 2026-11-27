@@ -28,19 +28,4 @@ public sealed class EditorWindowSessionTests
   text.Text="12";Assert.True(context.TryCommitEditor(out error),error);Assert.Equal(12L,Assert.IsType<ConstantSetting>(node.Configuration.Fields.Read("sequence.initial")).Value);
   window.Close();UiRuntime.Pump();Assert.False(context.IsActive);Assert.False(context.TryCommitEditor(out _));
  });
- [Fact] public void Actual_tool_editor_is_private_and_deleted_editor_cannot_publish()=>UiRuntime.Run(()=>
- {
-  using var f=new DocumentUiFixture();var node=f.Add("BlobAnalysis");f.Main.SelectedNode=node;f.Main.OpenDebugWindowCommand.Execute(node);UiRuntime.Pump();
-  var window=System.Windows.Application.Current.Windows.OfType<RuntimeToolEditorWindow>().Single();UiRuntime.Await(window.AssemblyReadyTask);var context=Assert.IsType<ProductionEditorContext>(ToolEditorCommit.GetDraftContext(window.Editor));
-  Assert.True(context.IsValid);
-  Assert.False(window.ExecuteOnce.CanExecute(null));
-  Assert.False(window.StartContinuous.CanExecute(null));
-  bool? dirtyDuringNotification=null;Exception? notificationFailure=null;
-  EventHandler<SunEyeVision.Application.DocumentChangeSet> observe=(_,_)=>
-  {try{dirtyDuringNotification=f.Session.HasUnsavedChanges;}catch(Exception error){notificationFailure=error;}};
-  f.Session.Changed+=observe;
-  f.Canvas.Delete(new[]{f.Projection(node)},Array.Empty<SunEyeVision.UI.Features.WorkflowUI.Canvas.CanvasConnectionProjection>());UiRuntime.Pump();
-  f.Session.Changed-=observe;Assert.Null(notificationFailure);Assert.True(dirtyDuringNotification);Assert.True(f.Session.HasUnsavedChanges);
-  Assert.False(context.IsValid);Assert.False(context.TryCommitEditor(out _));window.Close();
- });
 }

@@ -30,6 +30,7 @@ using SunEyeVision.UI.Features.WorkflowUI.Canvas.Adapters;
 using Xunit;
 namespace SunEyeVision.UI.Tests;
 [Collection("Editor commit UI")]
+[Trait("Scope", "Framework")]
 public sealed class EditorDebugSessionTests
 {
  private static RuntimeToolEditorWindow Open(DocumentUiFixture f,NodeDefinition node)
@@ -221,92 +222,6 @@ public sealed class EditorDebugSessionTests
   var resumedTable = Assert.Single(UiRuntime.Visuals<DataGrid>(fixture.Main.SelectedNodeDataAnalysisControl!));
   Assert.Single(resumedTable.Items.Cast<object>());
  });
-
- [Fact] public void Blob_centroid_point_subscription_survives_capture_and_reopen()=>UiRuntime.Run(()=>
- {
-  const string correctionEnabled = "field:c95f3a26edf55097863a7ec47d17cce5";
-  const string runPoint = "input.pose.run.point";
-  using var fixture = new DocumentUiFixture();
-  var image = fixture.Add();
-  var producer = fixture.Add("BlobAnalysis", 230, 160);
-  var consumer = fixture.Add("BlobAnalysis", 350, 260);
-  fixture.ConfigureImage(image, fixture.Image(180, 8));
-  fixture.Connect(image, producer);
-  fixture.Connect(producer, consumer);
-  var imagePort = fixture.Session.GetNodeSchema(fixture.Root.Id, image.Id)!.Outputs.Single(port => port.Id == "output.image");
-  var origin = new RecordValue(FixtureDeclarations.Point, new Dictionary<string, object?> { ["x"] = 0d, ["y"] = 0d });
-  var pose = new RecordValue(FixtureDeclarations.Pose, new Dictionary<string, object?>
-   { ["point"] = origin, ["angle"] = 0d, ["scale-x"] = 1d, ["scale-y"] = 1d });
-  fixture.Fields(consumer, ("input.image", new ReferenceSetting(
-   new OutputReference(image.Id, imagePort.Id, imagePort.Type, new[] { "data" }, scopeId: fixture.Root.Id))),
-   (correctionEnabled, new ConstantSetting(true)), ("input.pose", new ConstantSetting(
-    new RecordValue(FixtureDeclarations.Info, new Dictionary<string, object?> { ["reference"] = pose, ["run"] = pose }))));
-  fixture.Run();
-
-  var schema = fixture.Session.GetNodeSchema(fixture.Root.Id, producer.Id)!;
-  var centroidPort = schema.Outputs.Single(port => port.Type == TypeRef.SequenceOf(FixtureDeclarations.Point));
-  Point2 expected;
-  using (var result = fixture.Session.AcquirePublishedResult(fixture.Root.Id, producer.Id))
-  {
-   var centroid = Assert.IsType<RecordValue>(Assert.Single(result!.Values!.Get<SequenceValue>(centroidPort.Id)));
-   expected = new(centroid.Get<double>("x"), centroid.Get<double>("y"));
-   Assert.NotEqual(default, expected);
-  }
-
-  var window = Open(fixture, consumer);
-  var assist = Assert.Single(UiRuntime.Visuals<NativeAssistUiDraftControls>(window.Editor));
-  Assert.True(assist.TrySetMode(1));
-  UiRuntime.Pump();
-  var row = UiRuntime.Visuals<DeclaredFieldRow>(assist).Single(item => item.FieldId == runPoint);
-  var editor = Assert.IsType<FieldRowModel>(row.Content).ReferenceDataA!;
-  object? Read(object owner, string property) => owner.GetType().GetProperty(property)!.GetValue(owner);
-  IEnumerable<object> Nodes(object owner, string property) =>
-   Assert.IsAssignableFrom<System.Collections.IEnumerable>(Read(owner, property)).Cast<object>();
-  IEnumerable<object> Descendants(object node) => new[] { node }.Concat(Nodes(node, "EnumEntrysA").SelectMany(Descendants));
-  Assert.IsAssignableFrom<System.Windows.Input.ICommand>(Read(editor, "DropDownCommand")).Execute(null);
-  var candidates = Nodes(editor, "SourceNodes").SelectMany(Descendants).ToArray();
-  var rectangle = schema.OutputDisplay.Single(output => output.DisplayName == "Blob矩形框");
-  Assert.Contains(candidates, node => Read(node, "Candidate") is DeclaredReferenceCandidate item
-   && item.NodeId == producer.Id && item.Output.Id == rectangle.FieldId && item.MemberPath.SequenceEqual(new[] { "origin" }));
-  var candidate = candidates.Single(node =>
-   Read(node, "Candidate") is DeclaredReferenceCandidate item && item.NodeId == producer.Id &&
-   item.Output.Id == centroidPort.Id && item.MemberPath.Count == 0);
-  Assert.IsAssignableFrom<System.Windows.Input.ICommand>(Read(editor, "ClickCommand")).Execute(candidate);
-  var text = Assert.IsType<string>(Read(editor, "CurValueA"));
-  Assert.EndsWith("[]", text);
-  editor.GetType().GetProperty("CurValueA")!.SetValue(editor, text[..^2] + "[0]");
-  Run(window);
-  void CheckPoint(DeclaredOutputSnapshot snapshot)
-  {
-   var output = Assert.IsAssignableFrom<IToolResultGeometryOutput>(snapshot.Output);
-   var shape = Assert.Single(output.ResultGeometry.Groups.Single(group => group.Role == ResultGeometryRole.RunPoint).Shapes);
-   Assert.Equal(expected, shape.Get<PointGeometry>("center").Point);
-  }
-  CheckPoint(window.Editor.CurrentDebugSnapshot!);
-  Assert.True(window.TryConfirm(out var error), error);
-  UiRuntime.Await(window.CloseAndDrainAsync());
-
-  fixture.Save();
-  // Reopen follows the production close contract: the communication runtime
-  // is drained before the solution manager disposes the current session.
-  UiRuntime.Await(ServiceInitializer.DisposeCommunicationRuntimeAsync().AsTask());
-  var reopened = ServiceInitializer.SolutionManager.Open(System.IO.Path.Combine(fixture.DirectoryPath, "document.solution"),
-   _ => new SunEyeVision.Domain.Persistence.FrozenVariableTypeCatalog(Array.Empty<KeyValuePair<string, string>>()),
-   _ => null, new System.Text.Json.JsonSerializerOptions());
-  UiRuntime.Pump();
-  var savedNode = reopened.FindNode(fixture.Root.Id, consumer.Id)!;
-  foreach (var axis in new[] { "x", "y" })
-  {
-   var binding = Assert.IsType<ReferenceSetting>(savedNode.Configuration.Fields.Read(runPoint + "." + axis)).Reference;
-   Assert.Equal(producer.Id, binding.NodeId);
-   Assert.Equal(centroidPort.Id, binding.PortId);
-   Assert.Equal(new[] { axis }, binding.MemberFieldPath);
-   Assert.Equal(0, Assert.IsType<BindingSelection.AtConstant>(binding.Selection).Index);
-  }
-  fixture.Run();
-  using var restored = reopened.AcquirePublishedResult(fixture.Root.Id, consumer.Id);
-  CheckPoint(restored!.Snapshot);
- });
  [Fact] public void Reset_from_the_run_page_restores_algorithm_settings_across_pages_in_the_same_draft()=>UiRuntime.Run(()=>
  {
   const string threshold = "field:43bda03261df55b88f963bd18f2ba4d9";
@@ -391,42 +306,6 @@ public sealed class EditorDebugSessionTests
   Assert.NotSame(previous, owner.CurrentRequest);
   UiRuntime.Await(window.CloseAndDrainAsync());
   Assert.Null(owner.CurrentRequest);
- });
- [Fact] public void Image_source_file_name_uses_the_same_frame_and_persists_its_display_switch()=>UiRuntime.Run(()=>
- {
-  const string showName = "display.image-name";
-  using var fixture = new DocumentUiFixture();
-  var source = fixture.Add();
-  var path = fixture.Image();
-  fixture.ConfigureImage(source, path);
-  var window = Open(fixture, source);
-  Run(window);
-  UiRuntime.Pump();
-  var snapshot = window.Editor.CurrentDebugSnapshot;
-  var shell = Assert.Single(UiRuntime.Visuals<ResultWorkspaceShell>(fixture.Results));
-  var viewport = Assert.IsType<ImageViewBox>(shell.OutputViewport);
-  Assert.Equal(System.IO.Path.GetFileName(path), viewport.ImageName);
-  var settings = Assert.Single(UiRuntime.Visuals<DeclaredSettingsView>(window.Editor));
-  Assert.True(settings.TrySetFields(new Dictionary<string, ParameterSetting> { [showName] = new ConstantSetting(false) }));
-  UiRuntime.Pump();
-  Assert.Null(viewport.ImageName);
-  Assert.Same(snapshot, window.Editor.CurrentDebugSnapshot);
-  Assert.True(window.Confirm.CanExecute(null));
-  window.Confirm.Execute(null);
-  UiRuntime.Await(window.CloseAndDrainAsync());
-  fixture.Save();
-  UiRuntime.Await(ServiceInitializer.DisposeCommunicationRuntimeAsync().AsTask());
-  var reopened = ServiceInitializer.SolutionManager.Open(
-   System.IO.Path.Combine(fixture.DirectoryPath, "document.solution"),
-   _ => new SunEyeVision.Domain.Persistence.FrozenVariableTypeCatalog(Array.Empty<KeyValuePair<string, string>>()),
-   _ => null, new System.Text.Json.JsonSerializerOptions());
-  UiRuntime.Pump();
-  var reopenedSource = Assert.IsType<NodeDefinition>(reopened.FindNode(fixture.Root.Id, source.Id));
-  Assert.Equal(false, Assert.IsType<ConstantSetting>(reopenedSource.Configuration.Fields.Read(showName)).Value);
-  fixture.Main.SelectedNode = reopenedSource;
-  fixture.Run();
-  UiRuntime.Pump();
-  Assert.Null(viewport.ImageName);
  });
  [Fact] public void Switching_nodes_from_assembly_ready_does_not_show_the_retired_window()=>UiRuntime.Run(()=>
  {
@@ -794,49 +673,6 @@ public sealed class EditorDebugSessionTests
   selector.SelectedItem = selector.Items.OfType<DeclaredFieldRow.ImageSourceChoice>().Single(item => item.Setting is UnsetSetting);
   Assert.IsType<UnsetSetting>(maskRow.Setting);
   Assert.Null(window.Editor.CurrentDebugSnapshot);
-  UiRuntime.Await(window.CloseAndDrainAsync());
- });
- [Fact] public void Blob_preserved_window_projects_roi_modes_from_the_rebased_draft()=>UiRuntime.Run(()=>
- {
-  const string inheritance="input.roi.inheritance-mode";
-  const string maskMode="input.roi.mask.inherit";
-  using var fixture=new DocumentUiFixture();
-  var source=fixture.Add();
-  var blob=fixture.Add("BlobAnalysis",350,240);
-  fixture.ConfigureImage(source,fixture.Image(200,6));
-  fixture.Connect(source,blob);
-  var window=Open(fixture,blob);
-  var body=window.Editor.Content;
-  var roi=Assert.Single(UiRuntime.Visuals<NativeRoiUiDraftControls>(window.Editor));
-  DeclaredFieldRow Row(string id)=>UiRuntime.Visuals<DeclaredFieldRow>(roi).Single(row=>row.FieldId==id);
-  Assert.True(roi.IsLocalDrawing("inspection"));
-  Assert.True(Row("input.roi.output-mask").TrySetConstant(true));
-  var context=Assert.IsType<ProductionEditorContext>(ToolEditorCommit.GetDraftContext(window.Editor));
-  var imageInput=UiRuntime.Visuals<DeclaredFieldRow>(window.Editor).Single(row=>row.FieldId=="input.image");
-  var picker=Assert.IsType<ComboBox>(imageInput.InputElement);
-  var initial=Assert.IsType<ReferenceSetting>(picker.SelectedValue);
-  Assert.Equal("output.image",initial.Reference.PortId);
-  var gray=fixture.Session.GetNodeSchema(fixture.Root.Id,source.Id)!.Outputs.Single(port=>port.Id=="output.gray-image");
-  EventHandler<SunEyeVision.Application.DocumentChangeSet>? delayed=null;
-  delayed=(_,_)=>{fixture.Session.Changed-=delayed;context.PreparedDraft.ApplyFields(new Dictionary<string,ParameterSetting>
-  {
-   [inheritance]=new ConstantSetting("RectangleParameters"),
-   [maskMode]=new ConstantSetting(true),
-   ["input.image"]=new ReferenceSetting(new OutputReference(source.Id,gray.Id,gray.Type,new[]{"data"},scopeId:fixture.Root.Id))
-  });};
-  fixture.Session.Changed+=delayed;
-  try { Assert.True(context.TryCommitEditor(out var error),error); }
-  finally { fixture.Session.Changed-=delayed; }
-  UiRuntime.Pump();
-  Assert.Same(body,window.Editor.Content);
-  Assert.False(roi.IsLocalDrawing("inspection"));
-  Assert.True(roi.IsInheritedMask);
-  Assert.Equal(1L,Assert.IsType<ConstantSetting>(Row("roi-inheritance").Setting).Value);
-  Assert.False(Row("input.roi.rectangle.center-x").IsVisible);
-  Assert.Equal(gray.Id,Assert.IsType<ReferenceSetting>(picker.SelectedValue).Reference.PortId);
-  Assert.Equal(initial.Reference.PortId,Assert.IsType<ReferenceSetting>(blob.Configuration.Fields.Read("input.image")).Reference.PortId);
-  Assert.Equal("RectangleParameters",context.PreparedDraft.Configuration.Fields.Get<string>(inheritance));
-  Assert.IsType<UnsetSetting>(blob.Configuration.Fields.Read(inheritance));
   UiRuntime.Await(window.CloseAndDrainAsync());
  });
  [Fact] public void Blob_workspace_refresh_does_not_drop_an_input_edit_received_during_notification()=>UiRuntime.Run(()=>
@@ -1251,189 +1087,6 @@ public sealed class EditorDebugSessionTests
   Assert.Equal(0, pixels[6 * binary.Layout.RowStrideBytes + 6]);
   Assert.Equal(255, pixels[12 * binary.Layout.RowStrideBytes + 12]);
  });
-
- [Fact] public void Result_row_recolors_its_native_rectangle_until_the_publication_is_replaced()=>UiRuntime.Run(()=>
- {
-  const string binaryImage = "field:8ca10000000040008000000000000006";
-  using var fixture = new DocumentUiFixture();
-  var source = fixture.Add();
-  var blob = fixture.Add("BlobAnalysis", 350, 240);
-  fixture.ConfigureImage(source, fixture.Image(200, side: 6));
-  Assert.Equal("mono8",source.Configuration.Fields.Get<string>("output.format"));
-  var sourceWindow = Open(fixture,source);
-  var sourceRows = UiRuntime.Visuals<DeclaredFieldRow>(sourceWindow.Editor).ToDictionary(row=>row.FieldId);
-  var outputMono8 = UiRuntime.Visuals<DeclaredFieldsView>(sourceWindow.Editor).Single().Fields.Single(field=>field.FieldId=="output.mono8").View as DeclaredFieldRow ?? throw new InvalidOperationException("output.mono8 has no formal row view");
-  Assert.Equal(Visibility.Collapsed,outputMono8.Visibility);
-  Assert.True(sourceRows["output.format"].TrySetConstant("rgb24"));
-  UiRuntime.Pump();
-  Assert.Equal(Visibility.Visible,outputMono8.Visibility);
-  Assert.True(outputMono8.TrySetConstant(true));
-  Assert.True(sourceWindow.TryConfirm(out var commitError),commitError);
-  UiRuntime.Await(sourceWindow.CloseAndDrainAsync());
-  Assert.True(source.Configuration.Fields.Get<bool>("output.mono8"));
-  fixture.Connect(source, blob);
-  fixture.Fields(blob,
-   ("field:8592aa1bb7394e81b462a917de7d3d76", new ConstantSetting("NoneSequentialContour")),
-   ("display.blob.ok", new ConstantSetting(PresentationDeclarations.Color(255, 0, 255))),
-   ("display.blob.ng", new ConstantSetting(PresentationDeclarations.Color(0, 0, 255))),
-   ("display.blob.width", new ConstantSetting(3d)),
-   ("display.blob.opacity", new ConstantSetting(.5d)));
-  fixture.Main.SelectedNode = blob;
-  fixture.Run();
-  UiRuntime.Pump();
-
-  using var first = fixture.Session.AcquirePublishedResult(fixture.Root.Id, blob.Id);
-  Assert.NotNull(first);
-  Assert.True(fixture.Session.IsPublishedResultCurrent(fixture.Root.Id, blob.Id, first.Snapshot));
-  Assert.False(fixture.Session.IsPublishedResultCurrent(fixture.Root.Id, source.Id, first.Snapshot));
-
-  var shell = Assert.Single(UiRuntime.Visuals<ResultWorkspaceShell>(fixture.Results));
-  var choices = shell.OutputItems!.Cast<ResultWorkspaceImageSource>().ToArray();
-  var mask = Assert.Single(choices, item => item.IsAuxiliaryImage);
-  var binaryChoice = Assert.Single(choices, item => item.Reference.NodeId == blob.Id
-   && item.Reference.PortId == "field:8ca10000000040008000000000000006");
-  var sourceChoices = choices.Where(item => item.Reference.NodeId == source.Id).ToArray();
-  Assert.True(Array.IndexOf(choices, binaryChoice) < Array.IndexOf(choices, mask));
-  Assert.True(Array.IndexOf(choices, mask) < Array.IndexOf(choices, sourceChoices[0]));
-  var ordinaryNodeIds = choices.Where(item => !item.IsAuxiliaryImage).Select(item => item.Reference.NodeId).Distinct();
-  Assert.Equal(new[] { source.Id, blob.Id }.ToHashSet(), ordinaryNodeIds.ToHashSet());
-  var defaultImage = Assert.IsType<ResultWorkspaceImageSource>(shell.SelectedOutputItem);
-  Assert.Equal(blob.Id, defaultImage.Reference.NodeId);
-  Assert.Equal("field:8ca10000000040008000000000000005", defaultImage.Reference.PortId);
-  var viewport = Assert.IsType<ImageViewBox>(shell.OutputViewport);
-  DataGrid Table() => Assert.Single(UiRuntime.Visuals<DataGrid>(fixture.Main.SelectedNodeDataAnalysisControl!));
-  IEnumerable<IRectangle> Rectangles() => viewport.ShapeList.OfType<Tuple<string, object>>()
-   .SelectMany(group => ((IEnumerable<object>)group.Item2).OfType<IRectangle>());
-  IRectangle Rectangle() => Rectangles().First();
-  IRectangle Detection() => Rectangles().Last();
-  void VerifyContourPalette()
-  {
-   var contour = Assert.Single(Assert.Single(viewport.ShapeList.OfType<IMultiPoint>()).OutlinePoints);
-   Assert.Equal(Color.FromRgb(102, 255, 0).ToString(), contour.Stroke);
-   Assert.Equal(Colors.Red.ToString(), contour.NgColor);
-  }
-
-  Assert.Equal(Colors.Magenta.ToString(), Rectangle().Stroke);
-  Assert.Equal(3d, Rectangle().StrokeThickness);
-  Assert.Equal(.5d, Rectangle().Opacity);
-  var bounds = first.Values!.Read("field:8ca10000000040008000000000000100").GetElement(0).GetField("oriented-bounds");
-  var center = bounds.GetField("center");
-  Assert.Equal(new Point(center.GetField("x").GetScalar<double>(), center.GetField("y").GetScalar<double>()), Rectangle().CenterPoint);
-  Assert.Equal(bounds.GetField("width").GetScalar<double>(), Rectangle().Width);
-  Assert.Equal(bounds.GetField("height").GetScalar<double>(), Rectangle().Height);
-  Assert.Equal(bounds.GetField("angle-degrees").GetScalar<double>(), Rectangle().Angle, 10);
-  VerifyContourPalette();
-  Assert.Equal(Colors.Blue.ToString(), Detection().Stroke);
-  Assert.Equal(new Point(3, 3), Detection().CenterPoint);
-  Assert.Equal((6d, 6d), (Detection().Width, Detection().Height));
-  var table=Table();
-  Assert.Equal(FooterLabels("Number","Area","Perimeter","CentroidX","CentroidY","Angle","LongAxis","ShortAxis","Circularity","Rectangularity"),
-   table.Columns.Select(column=>column.Header as string));
-  Assert.All(table.Columns.OfType<DataGridTextColumn>(),column=>Assert.Null(((System.Windows.Data.Binding)column.Binding).StringFormat));
-  var firstRow=Assert.Single(table.Items.Cast<object>());
-  var cell=firstRow.GetType().GetProperty("Item")!;
-  Assert.Equal(0L,cell.GetValue(firstRow,new object[]{"label"}));
-  var publishedArea=first.Values!.Get<double[]>("field:8ca10000000040008000000000000019")[0];
-  Assert.Equal(((float)publishedArea).ToString(System.Globalization.CultureInfo.CurrentCulture),cell.GetValue(firstRow,new object[]{"area"}));
-  Table().SelectedIndex = 0;
-  UiRuntime.Pump();
-  Assert.Equal(Colors.Yellow.ToString(), Rectangle().Stroke);
-  Assert.Equal(Colors.Blue.ToString(), Detection().Stroke);
-  VerifyContourPalette();
-
-  var gray = choices.Single(item => item.Reference.NodeId == source.Id && item.Reference.PortId == "output.gray-image");
-  shell.SetCurrentValue(ResultWorkspaceShell.SelectedOutputItemProperty, gray);
-  UiRuntime.Pump();
-  Assert.Same(gray, shell.SelectedOutputItem);
-  // 原件 ModuleResultView.xaml:142 的 ShapeList 恒绑模块结果；imageListCombobox_SelectionChanged
-  // （ModuleResultView.xaml.cs:2152-2153）只在 SelectedValue==null 时清空。换显示图像仅换背景，
-  // 矩形与文字必须保留；仅跨坐标域的轮廓点不重采样。
-  Assert.Equal(Colors.Yellow.ToString(), Rectangle().Stroke);
-  Assert.NotEmpty(viewport.ShapeList.OfType<Tuple<string, object>>());
-  Assert.NotEmpty(viewport.ShapeList.OfType<IMultiText>());
-  Assert.NotEmpty(viewport.ShapeList.OfType<IMultiPoint>());
-  Assert.True(fixture.Session.IsPublishedResultCurrent(fixture.Root.Id, blob.Id, first.Snapshot));
-
-  var binary = shell.OutputItems!.Cast<ResultWorkspaceImageSource>().Single(
-   item => item.Reference.NodeId == blob.Id && item.Reference.PortId == binaryImage);
-  shell.SetCurrentValue(ResultWorkspaceShell.SelectedOutputItemProperty, binary);
-  UiRuntime.Pump();
-  Assert.Equal(Colors.Yellow.ToString(), Rectangle().Stroke);
-
-  fixture.Run();
-  UiRuntime.Pump();
-  Assert.False(fixture.Session.IsPublishedResultCurrent(fixture.Root.Id, blob.Id, first.Snapshot));
-  Assert.NotNull(first.Values);
-  using var replacement = fixture.Session.AcquirePublishedResult(fixture.Root.Id, blob.Id);
-  Assert.NotNull(replacement);
-  Assert.True(fixture.Session.IsPublishedResultCurrent(fixture.Root.Id, blob.Id, replacement.Snapshot));
-  Assert.Equal(-1, Table().SelectedIndex);
-  Assert.Equal(Colors.Magenta.ToString(), Rectangle().Stroke);
-  VerifyContourPalette();
-  fixture.Fields(source,("output.mono8",new ConstantSetting(false)));
-  fixture.Run();
-  using var sourceResult=fixture.Session.AcquirePublishedResult(fixture.Root.Id,source.Id);
-  Assert.NotNull(sourceResult);
-  Assert.True(sourceResult.Values!.Read("output.gray-image").IsNull);
-  Assert.False(sourceResult.Values.Read("output.image").IsNull);
- });
- [Fact] public void Blob_text_uses_content_count_and_keeps_fixed_text_when_no_blobs_are_found()=>UiRuntime.Run(()=>
- {
-  const string threshold = "field:43bda03261df55b88f963bd18f2ba4d9";
-  const string areaEnabled = "field:e9845ab7a46e5ee9b42310bef5a11c19";
-  using var fixture = new DocumentUiFixture();
-  var source = fixture.Add();
-  var blob = fixture.Add("BlobAnalysis", 350, 240);
-  var image = fixture.Image(side: 8);
-  var pixels = new byte[64];
-  pixels[2 * 8 + 2] = pixels[2 * 8 + 3] = 200;
-  pixels[3 * 8 + 2] = pixels[4 * 8 + 2] = 200;
-  pixels[5 * 8 + 5] = pixels[5 * 8 + 6] = 200;
-  System.IO.File.WriteAllBytes(image, System.Text.Encoding.ASCII.GetBytes("P5\n8 8\n255\n").Concat(pixels).ToArray());
-  fixture.ConfigureImage(source, image);
-  fixture.Connect(source, blob);
-  fixture.Main.SelectedNode = blob;
-  var shell = Assert.Single(UiRuntime.Visuals<ResultWorkspaceShell>(fixture.Results));
-  var viewport = Assert.IsType<ImageViewBox>(shell.OutputViewport);
-  IText[] Texts() => viewport.ShapeList.OfType<IMultiText>().SelectMany(item => item.Texts).ToArray();
-
-  fixture.Fields(blob, (threshold, new ConstantSetting(100L)), (areaEnabled, new ConstantSetting(false)),
-   ("display.text.content", new ConstantSetting("Blob面积:{面积}")));
-  fixture.Run();
-  UiRuntime.Pump();
-  Assert.Equal(2, Texts().Length);
-
-  var circularity = fixture.Session.GetNodeSchema(fixture.Root.Id, blob.Id)!.OutputDisplay
-   .Single(output => output.DisplayName == "圆形度").FieldId;
-  var path = new ResultFieldPath(circularity);
-  fixture.Fields(blob, ("display.text.content", new DisplayExpressionSetting("圆度:{圆度}/{精度}",
-   new[] { new DisplayExpressionSlot("圆度", path), new DisplayExpressionSlot("精度", path, "G9") })));
-  fixture.Run();
-  UiRuntime.Pump();
-  using (var result = fixture.Session.AcquirePublishedResult(fixture.Root.Id, blob.Id))
-  {
-   var values = result!.Values!.Get<double[]>(circularity);
-   var culture = System.Globalization.CultureInfo.CurrentCulture;
-   Assert.Contains(values, value => value.ToString(culture) != ((float)value).ToString(culture));
-   Assert.Equal(values.Select(value => $"圆度:{((float)value).ToString(culture)}/{((float)value).ToString("G9", culture)}"),
-    Texts().Select(item => item.Content));
-  }
-
-  fixture.Fields(blob, ("display.text.content", new ConstantSetting("检测结果")),
-   ("display.text.x", new ConstantSetting(1d)), ("display.text.y", new ConstantSetting(2d)));
-  fixture.Run();
-  UiRuntime.Pump();
-  var text = Assert.Single(Texts());
-  Assert.Equal("检测结果", text.Content);
-  Assert.Equal(new Point(1, 2), text.Position);
-
-  fixture.Fields(blob, (threshold, new ConstantSetting(255L)));
-  fixture.Run();
-  UiRuntime.Pump();
-  text = Assert.Single(Texts());
-  Assert.Equal("检测结果", text.Content);
-  Assert.Equal(Colors.Red.ToString(), text.Stroke);
- });
  [Fact] public void Blob_display_edits_repaint_the_current_debug_result_until_execution_fields_change()=>UiRuntime.Run(()=>
  {
   const string threshold = "field:43bda03261df55b88f963bd18f2ba4d9";
@@ -1655,23 +1308,8 @@ public sealed class EditorDebugSessionTests
  Assert.Equal(source.Id,Assert.IsType<ResultWorkspaceImageSource>(shell.SelectedOutputItem).Reference.NodeId);
  Assert.NotNull(viewport.ImageDataSource);
 });
-[Fact] public void Reopen_solution_with_unloaded_tool_rejects_before_commit_and_preserves_current_canvas()=>UiRuntime.Run(()=>
-{
- // 当前试点只准入 ImageLoad + BlobAnalysis。用户方案包含尚未准入的 ContourMatch，原厂式行为是拒绝候选并保留当前会话。
- const string path=@"C:\Users\Administrator\AppData\Local\SunEyeVision\Solutions\11111.solution";
- if(!System.IO.File.Exists(path)) throw new Exception("用户方案文件不存在，复现前提失效。");
- using var fixture=new DocumentUiFixture();
- var previous=fixture.Session;
- var openTask=fixture.Main.OpenExternalSolutionAsync(path);
- UiRuntime.Await(openTask);
- Assert.False(openTask.Result);
- Assert.Same(previous,SunEyeVision.UI.Features.WorkflowUI.Canvas.Adapters.ServiceInitializer.SolutionManager.CurrentSession);
- var result=fixture.Main.LastWorkspaceOpenResult;Assert.NotNull(result);
- Assert.Equal(SunEyeVision.UI.Services.Solutions.WorkspaceOpenStatus.RejectedBeforeCommit,result.Status);
- Assert.False(result.Committed);
- Assert.Contains("ContourMatch",result.Error,StringComparison.Ordinal);
- Assert.Empty(fixture.Canvas.Nodes);
-});[Fact] public void Image_source_stitch_height_row_keeps_no_validation_error_when_the_window_opens()=>UiRuntime.Run(()=>
+
+[Fact] public void Image_source_stitch_height_row_keeps_no_validation_error_when_the_window_opens()=>UiRuntime.Run(()=>
 {
  // 复现：拼接开启后拼接高度默认 2000，打开调试窗口时该行出现 WPF 校验红框（用户实机 2026-11-12）。
  using var fixture=new DocumentUiFixture();

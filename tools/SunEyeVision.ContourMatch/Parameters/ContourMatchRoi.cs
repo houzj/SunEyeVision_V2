@@ -56,6 +56,34 @@ public static class ContourMatchRoi
         Inheritance: Inheritance,
         MaskInheritance: new RoiMaskInheritanceDeclaration(MaskInherited, MaskSource, MaximumInherited),
         ItemNames: new[] { "检测区域", "屏蔽区域" });
+
+    /// <summary>
+    /// 原件 IMVSContourMatchModuAlgorithmTab.xml 的 Tab_ROI Area（一个 Category）的声明：
+    /// ROISelecter（区域类型/创建方式/形状）+ 三个 GroupLinkItem（输出掩膜 / 输入掩膜 / 屏蔽区）。
+    /// 平台按它把该分组注册成参数页分组（原厂 Category 与参数行同源），工具不再用锚点造组。
+    /// </summary>
+    public static RoiGroupDeclaration Group { get; } = new(
+        ContourMatchFields.RoiInputSection,
+        ModeId, Local,
+        new[] { Rectangle, RectangleParameters },
+        RectangleSource, AnnulusSource,
+        new[]
+        {
+            new RoiParameterRowDeclaration(RectangleSource + ".center-x", "ROI中心点X"),
+            new RoiParameterRowDeclaration(RectangleSource + ".center-y", "ROI中心点Y"),
+            new RoiParameterRowDeclaration(RectangleSource + ".width", "ROI宽度"),
+            new RoiParameterRowDeclaration(RectangleSource + ".height", "ROI高度"),
+            new RoiParameterRowDeclaration(RectangleSource + ".angle-degrees", "ROI角度")
+        },
+        Array.Empty<RoiParameterRowDeclaration>(),
+        AreaType, "ROI区域类型",
+        new[] { new RoiChoiceDeclaration(0, "图形类型"), new RoiChoiceDeclaration(1, "图像类型") },
+        MaskImage, "输入掩膜",
+        OutputMask, "输出掩膜",
+        MaskSource, "屏蔽区",
+        MaskInherited)
+    { Page = ContourMatchFields.BasicPage };
+
     private static readonly Guid InheritedItemId = new("c8a845d3-1695-4761-ac6b-165fe86dc248");
 
     public static TypeRef RectangleType { get; } = TypeRef.RecordOf("contourmatch.roi.rectangle", new[]

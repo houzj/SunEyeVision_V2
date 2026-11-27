@@ -77,8 +77,9 @@ public sealed class PixelCountDeclarationTests
     public void Display_settings_declare_one_row_per_field_and_capture_defaults()
     {
         var schema = Tool.DisplaySettingsSchema;
-        // 3 个图形组（检测区域/基准点/运行点）× 5 角色 + 文本组 7 项（原厂 ResutlText 标 PanVisible=False，不出总开关行）= 22。
-        Assert.Equal(22, schema.Inputs.Count);
+        // 3 个图形组（检测区域/基准点/运行点）× 5 角色 + 文本组 7 行样式 + 文本眼睛行 1
+        // （原厂 ResutlText 标 PanVisible="False"：行在、只出眼睛不出样式画笔）= 23。
+        Assert.Equal(23, schema.Inputs.Count);
         Assert.Equal(schema.Inputs.Count, schema.Presentation!.Fields.Count);
         Assert.All(schema.Inputs, port => Assert.Single(schema.Presentation!.Fields, field => field.FieldId == port.Id));
         var displayIdentities = schema.Inputs.Select(port => port.Id).ToHashSet(StringComparer.Ordinal);

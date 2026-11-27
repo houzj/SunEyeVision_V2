@@ -678,14 +678,16 @@ public static class BlobDisplayDeclaration
         BlobResultDisplay.ReferencePoint,
         BlobResultDisplay.RunPoint,
         BlobResultDisplay.Mask,
-        BlobResultDisplay.Annulus
-    });
-
-    public static IReadOnlyList<string> VisibilityGroups{get;}=Array.AsReadOnly(new[]
-    {
-        BlobResultDisplay.Text,
+        BlobResultDisplay.Annulus,
+        // 原件 IMVSBlobFindModuDisplay.xml 的 Contour Point 是 outlinepoint，
+        // 带 okcolor/ngcolor/opacity/linewidth，属于图形组而不是纯可见性项。
         BlobResultDisplay.Outline
-    });
+        });
+
+        public static IReadOnlyList<string> VisibilityGroups{get;}=Array.AsReadOnly(new[]
+        {
+        BlobResultDisplay.Text
+        });
 
     public static string TextGroup=>BlobResultDisplay.Text;
 

@@ -71,35 +71,64 @@ public partial class ContourMatchParameterEditor : UserControl, IToolSettingsVie
         {
             // 输入区必须落在已声明的分组上。ModelData 是隐藏的基本页锚点，承载原厂图像输入和 ROI 区域。
             InputSection = options.InputSection ?? ContourMatchFields.ImageInputSection,
+            // 原件 AlgorithmTab.xml 的 RangeScaleType 是 RadioSelecterEx2（两项横排单选），
+            // 平台对应 IntegerRadio 模板；选项值即整数取值（0=尺度范围 / 1=尺度范围XY）。
+            IntegerRadios = MergeIntegerRadios(options.IntegerRadios),
             SuppressedFieldRows = suppressed,
             PageContents = pageContents,
             PageBuilt = (page, fields, input) =>
             {
                 previousPageBuilt?.Invoke(page, fields, input);
-                if (page == ContourMatchFields.BasicPage && input is DeclaredInputFieldsView inputs && options.RoiFrames is not null)
+                // 原件允许节点未连接上游时打开参数页，且 ROI 区域整组照常显示：
+                // ROI 是节点自有的本地文档，与上游图像行无关，只是未连接时不能绘制。
+                // 未连接时宿主传入的输入 schema 不含 input.image 端口（日志实测 hasImageRow=False），
+                // 因此这里不能再以输入行存在为条件，否则整组 ROI 消失。
+                if (page == ContourMatchFields.BasicPage && input is DeclaredInputFieldsView inputs)
                 {
-                    // 原厂 Tab_ROI Area 单组：ROI 控件 + AssistGroup（位置修正）放进同一容器，一次插入，只生成一个组头。
-                    var roiArea = new StackPanel();
-                    // 原厂顺序：ROI 组合（绘制/继承/形状/掩膜）在前。
-                    var roi = ContourMatchRoiComposer.Add(inputs, (fieldId, content, group) => roiArea.Children.Add(content));
+                    // 原件 Tab_ROI Area 是独立 Category，组内是 7 个独立控件行（ROISelecter +
+                    // 三个 GroupLinkItem + AssistGroup），不是一个整块容器。这里同样逐行归组：
+                    // 分组键由 ToolSchema.RoiGroups 声明（ContourMatchTool.BuildRoiGroup），
+                    // 框架在 DeclaredFieldsView 里按声明注册，AddToGroup 不依赖任何锚点。
+                    var roiGroup = ContourMatchFields.RoiInputSection;
+                    // 原厂顺序：ROI 组合（ROI区域类型 / ROI创建 / 形状 / 输出掩膜 / 输入掩膜 / 屏蔽区创建 / 屏蔽区）在前。
+                    // 组合器传入的 group 是显示名（"ROI区域"），分组键是声明里的 Tab_ROI Area，故统一取声明键。
+                    var roi = ContourMatchRoiComposer.Add(inputs, (fieldId, content, group) => fields.AddToGroup(roiGroup, content));
                     _roiDocument = ContourMatchRoiComposer.CreateDocument(inputs);
                     // 原厂 IMVSContourMatchModuAlgorithmTab.xml:29 <ROISelection>Box Polygon</ROISelection>：
                     // 轮廓匹配只支持矩形与多边形，按此声明收敛形状按钮（平台默认是 Box/SectorRing/Sector/Polygon 四种）。
                     _roiHost = new NativeRoiEditHost(inputs, roi, options.RoiFrames, _roiDocument,
                         options.RoiDrawBlockReason, new[] { "Box", "Polygon" });
-                    // AssistGroup（位置修正）在 ROI 区域内末尾：开关行 + 选择方式/输入行（原厂四状态截图）。
+                    // AssistGroup（位置修正）固定在 ROI 组末尾：开关行 + 选择方式/输入行（原厂四状态截图）。
                     _fixtureSwitch = ContourMatchFixtureComposer.ComposeSwitch(inputs);
-                    roiArea.Children.Add(_fixtureSwitch);
-                    _fixtureAssist = ContourMatchFixtureComposer.Add(inputs, content => roiArea.Children.Add(content));
+                    fields.AddToGroup(roiGroup, _fixtureSwitch);
+                    _fixtureAssist = ContourMatchFixtureComposer.Add(inputs, content => fields.AddToGroup(roiGroup, content));
                     _fixtureSwitch.Changed += OnFixtureSwitchChanged;
                     ApplyFixtureEnabled();
-                    fields.AddAfterField(ContourMatchSchema.ImageInput, roiArea, groupOverride: ContourMatchFields.RoiInputSection);
                 }
             }
         };
         Editor.Bind(draft, composed);
         // _templatePanel 指向业务宿主（需 Dispose）；共用面板本身不持有资源。
         _templatePanel = host;
+    }
+
+    /// <summary>
+    /// 保留调用方已有的单选组，并补上本工具用 IntegerRadio 模板声明的字段。
+    /// 原件 RadioSelecterEx2 的选项在 IMVSContourMatchModuAlgorithmTab.xml 的 EnumEntry 里，
+    /// 取值即整数（0=尺度范围 / 1=尺度范围XY）。
+    /// </summary>
+    private static IReadOnlyDictionary<string, NativeIntegerRadioOptions> MergeIntegerRadios(
+        IReadOnlyDictionary<string, NativeIntegerRadioOptions>? existing)
+    {
+        var radios = existing is null
+            ? new Dictionary<string, NativeIntegerRadioOptions>(StringComparer.Ordinal)
+            : new Dictionary<string, NativeIntegerRadioOptions>(existing, StringComparer.Ordinal);
+        radios[ContourMatchFields.RangeScaleType] = new NativeIntegerRadioOptions(new[]
+        {
+            new NativeIntegerRadioChoice(0, "尺度范围"),
+            new NativeIntegerRadioChoice(1, "尺度范围XY")
+        });
+        return radios;
     }
 
     private void OnFixtureSwitchChanged() => ApplyFixtureEnabled();

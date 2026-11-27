@@ -36,6 +36,38 @@ public sealed class GrayMatchPresentationViewTests
         });
     }
 
+    /// <summary>
+    /// 参数页 UI 结构必须与原厂 IMVSGrayMatchModuAlgorithmTab.xml 一致。
+    /// 旧断言只查「构造不抛异常」，漏掉整组缺失、控件类型退化、分组标题重复。
+    /// </summary>
+    [Fact]
+    public void Parameter_view_structure_matches_original_categories()
+    {
+        OnSta(() =>
+        {
+            var context = EditorFixture.GrayMatch();
+            var editor = new GrayMatchParameterEditor(context.Draft, context.Options);
+            try
+            {
+                WpfVisualTree.Realize(editor.View);
+                var tabs = WpfVisualTree.Tabs(editor.View);
+                // 原件 4 个 Tab：Basic Params / Gray Scale Template / Run Params / ResultShow。
+                Assert.Equal(4, tabs.Items.Count);
+                Assert.Equal(new[] { "基本参数", "灰度模板", "运行参数", "结果显示" },
+                    WpfVisualTree.TabHeaders(tabs));
+                // 输入源必须是图像源下拉（原件 EnumerationG），不是只读文本框。
+                Assert.True(WpfVisualTree.Descendants(editor.View).OfType<System.Windows.Controls.ComboBox>().Any(),
+                    "参数页缺少图像源选择器（原件该行是 EnumerationG 下拉）。");
+                // 分组标题不得重复：组装层找不到分组元数据会新建组，标题会重复渲染。
+                Assert.Equal(1, WpfVisualTree.CountText(editor.View, "灰度模板"));
+            }
+            finally
+            {
+                editor.Dispose();
+            }
+        });
+    }
+
     [Fact]
     public void Parameter_view_composes_every_page_when_all_pages_are_requested()
     {

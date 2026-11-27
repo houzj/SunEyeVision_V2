@@ -18,7 +18,9 @@ public sealed partial class NativeRoiEditHost : IDisposable
     private readonly INativeRoiControls _controls;
     private readonly FrameworkElement _controlsVisual;
     private readonly NativeRoiFrameSource? _source;
-    private readonly SunEyeVision.Plugin.Wpf.Fields.DeclaredFieldRow _imageField;
+    // 图像输入行可缺失：原件允许节点未连接上游时配置 ROI（本地文档），
+    // 此时只是不能绘制，不是装配失败。
+    private readonly SunEyeVision.Plugin.Wpf.Fields.DeclaredFieldRow? _imageField;
     private readonly Dictionary<string,NativeRoiEditor> _editors=new();
     private readonly Dictionary<string,NativeRoiSession> _sessions=new();
     private readonly Dictionary<string,Guid> _selectedRoiIds=new();
@@ -46,13 +48,38 @@ public sealed partial class NativeRoiEditHost : IDisposable
     private bool UnacceptedGesture=>_sessions.Values.Any(session=>session.ActiveDraw is not null||session.Items.Any(item=>item.HasPending))||_interaction?.HasPendingGesture==true;
     public bool HasPending=>_unrestoredInput is not null||_pending.Count>0||_editors.Values.Any(editor=>editor.HasPendingEdits)||UnacceptedGesture;
     public event Action? Changed;
+    /// <summary>
+    /// 主绘制组的形状选中态与白名单。原厂同一份 RoiSelecter 在基本参数页与
+    /// 运行参数模板里各出现一次（ColorExtractList 重挂载），两处读同一状态。
+    /// </summary>
+    public string? Shape=>_editors.TryGetValue(_primaryGroup,out var editor)?editor.ActiveShape:null;
+    public IReadOnlyList<string> Shapes=>_editors.TryGetValue(_primaryGroup,out var editor)?editor.AvailableShapes:Array.Empty<string>();
+    /// <summary>形状状态变化（点形状按钮或会话开始/结束绘制）。</summary>
+    public event Action? ShapeChanged;
+    /// <summary>
+    /// 原厂 RoiSelecter 点击：优先激活主绘制组再切换形状；激活不了（例如当前不在输入图上）
+    /// 只切选中样式，等图像落定时按选中形状起画。
+    /// </summary>
+    public bool ToggleShape(string kind)
+    {
+        if(_disposed||!Enum.IsDefined(typeof(KnownShape),kind))return false;
+        if(_editors.TryGetValue(_primaryGroup,out var editor)&&!_controls.IsLocalDrawing(_primaryGroup))return false;
+        Activate(_primaryGroup);
+        if(_disposed)return false;
+        if(!_editors.TryGetValue(_primaryGroup,out editor))return false;
+        if(!editor.ToggleShape(kind))return false;
+        ShapeChanged?.Invoke();
+        return true;
+    }
+    /// <summary>形状种类白名单，避免把未接入的绘制类型交给会话。</summary>
+    private enum KnownShape{rectangle,annulus,sector,polygon}
     public NativeRoiEditHost(DeclaredInputFieldsView inputs,NativeRoiUiDraftControls controls,NativeRoiFrameSource? source,INativeRoiEditDocument document,Func<string?>? drawBlockReason=null,IReadOnlyList<string>? availableShapes=null)
     {
         _inputs=inputs;_controls=controls;_controlsVisual=controls;_source=source;_drawBlockReason=drawBlockReason;_document=document;_observed=Read();
         _primaryGroup=document.Groups[0].Name;_secondaryGroup=document.Groups[1].Name;_localMode=document.LocalModeValue;
         _primaryMaximum=document.Groups[0].MaximumItems;_secondaryMaximum=document.Groups[1].MaximumItems;
         _scopes=new(){{_primaryGroup,Guid.NewGuid()},{_secondaryGroup,Guid.NewGuid()}};
-        _imageField=inputs.Fields.Single(field=>field.FieldId==_document.ImageInputFieldId);
+        _imageField=inputs.Fields.SingleOrDefault(field=>field.FieldId==_document.ImageInputFieldId);
         try
         {
             foreach(var group in new[]{_primaryGroup,_secondaryGroup})
@@ -61,11 +88,11 @@ public sealed partial class NativeRoiEditHost : IDisposable
                     ToolTip="先运行图像来源，再编辑区域。"};
                 if (availableShapes is not null && group==_primaryGroup)
                     editor.SetAvailableShapes(availableShapes);
-                editor.PrepareInteraction=()=>Activate(group);editor.InteractionFailureText=()=>_drawBlockReason?.Invoke()??(string.IsNullOrWhiteSpace(Error)?null:Error);editor.AllowUnboundFullDomain=group==_primaryGroup;editor.UnboundFullDomain=_document.Coverage(_observed,group)==RoiDocumentValue.FullDomain;editor.PendingChanged+=Notify;_editors.Add(group,editor);editor.Bind(null);
+                editor.PrepareInteraction=()=>Activate(group);editor.InteractionFailureText=()=>_drawBlockReason?.Invoke()??(string.IsNullOrWhiteSpace(Error)?null:Error);editor.AllowUnboundFullDomain=group==_primaryGroup;editor.UnboundFullDomain=_document.Coverage(_observed,group)==RoiDocumentValue.FullDomain;editor.PendingChanged+=Notify;editor.ShapeChanged+=OnShapeChanged;_editors.Add(group,editor);editor.Bind(null);
             }
             controls.BindLocalEditors(_editors[_primaryGroup],_editors[_secondaryGroup]);
             controls.Changed+=OnModesChanged;
-            _imageField.Changed+=RefreshFrame;
+            if(_imageField is not null)_imageField.Changed+=RefreshFrame;
             if(source is not null){source.Changed+=RefreshFrame;source.FrameReplaced+=RebindCurrentFrame;}
             if(source is not null)source.InputViewportClicked+=OnInputViewportClicked;
             _localInspection=_controls.IsLocalDrawing(_primaryGroup);_localMask=_controls.IsLocalDrawing(_secondaryGroup);
@@ -80,6 +107,7 @@ public sealed partial class NativeRoiEditHost : IDisposable
     }
 
     private void Notify(){if(!_disposed)Changed?.Invoke();}
+    private void OnShapeChanged(){if(!_disposed)ShapeChanged?.Invoke();}
     private RecordValue Read()=>_document.Read();
     private RoiEditSnapshot Snapshot(string editableGroup)
     {
@@ -397,7 +425,7 @@ public sealed partial class NativeRoiEditHost : IDisposable
     public void Dispose()
     {
         if(_disposed)return;_disposed=true;_pendingActivate=null;_controls.Changed-=OnModesChanged;
-        _imageField.Changed-=RefreshFrame;if(_source is not null){_source.Changed-=RefreshFrame;_source.FrameReplaced-=RebindCurrentFrame;_source.InputViewportClicked-=OnInputViewportClicked;}Changed=null;
+        if(_imageField is not null)_imageField.Changed-=RefreshFrame;if(_source is not null){_source.Changed-=RefreshFrame;_source.FrameReplaced-=RebindCurrentFrame;_source.InputViewportClicked-=OnInputViewportClicked;}Changed=null;
         Run(new Action[]{DisposePreview,()=>RetireFrame(false)}.Concat(_editors.Values.Select(editor=>(Action)(()=>{editor.PendingChanged-=Notify;editor.Dispose();}))));
     }
 }

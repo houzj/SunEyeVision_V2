@@ -234,9 +234,17 @@ internal sealed class AdmittedToolConfiguration
         DisplaySchema = ResultDisplayFields.Schema(definition);
         HostDeclarations = ToolHostDeclarationRules.Capture(definition);
         ManualReferenceSources = CaptureManualSources(definition);
-        var targets = Schema.Inputs.Concat(SettingsSchema.Inputs).Concat(DisplaySchema.Inputs).ToArray();
-        if (targets.Select(port => port.Id).Distinct(StringComparer.Ordinal).Count() != targets.Length)
-            throw new ArgumentException("输入、参数及显示字段身份必须互不重复。");
+        // 执行契约（Algorithm.xml）与设置契约（AlgorithmTab.xml）是两份声明，同一参数在两边
+        // 各出现一次是原厂形态（ManifestCompiler 也把参数端口并入执行契约的可选输入）。
+        // 合并成字段身份时按 id 去重；真正需要拦截的是“显示字段与执行/参数身份冲突”。
+        var targets = Schema.Inputs.Concat(SettingsSchema.Inputs).Concat(DisplaySchema.Inputs)
+            .DistinctBy(port => port.Id, StringComparer.Ordinal).ToArray();
+        var conflicting = DisplaySchema.Inputs
+            .Select(port => port.Id)
+            .Intersect(Schema.Inputs.Concat(SettingsSchema.Inputs).Select(port => port.Id), StringComparer.Ordinal)
+            .ToArray();
+        if (conflicting.Length != 0)
+            throw new ArgumentException("显示字段不得与输入或参数身份重复：" + string.Join(",", conflicting));
         var declared = targets.ToDictionary(port => port.Id, StringComparer.Ordinal);
         if (!declared.Keys.ToHashSet(StringComparer.Ordinal).SetEquals(configuration.Fields.Declarations.Keys) ||
             configuration.Fields.Declarations.Any(pair => !Equals(pair.Value, declared[pair.Key])))

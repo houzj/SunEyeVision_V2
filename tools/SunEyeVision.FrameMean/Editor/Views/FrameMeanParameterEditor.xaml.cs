@@ -51,7 +51,7 @@ public partial class FrameMeanParameterEditor : UserControl, IToolSettingsView, 
             SuppressedFieldRows=suppressed,
             AdditionalAnchoredContents=anchored
         });
-        if(generation!=_generation||_disposed)throw new InvalidOperationException("帧均值参数组合已重新绑定或关闭。");
+        if(generation!=_generation||_disposed)throw new InvalidOperationException("帧平均参数组合已重新绑定或关闭。");
         _commandPanel=panel;
         Editor.Changed+=OnFieldsChanged;
     }

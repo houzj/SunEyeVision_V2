@@ -11,6 +11,7 @@ namespace SunEyeVision.UI.Tests;
 /// 这些都在真实节点会话里装配与操作，结构断言无法替代。
 /// </summary>
 [Collection("Editor commit UI")]
+[Trait("Tool", "DivideImage")]
 public sealed class DivideImageParameterInteractionTests
 {
     [Fact]

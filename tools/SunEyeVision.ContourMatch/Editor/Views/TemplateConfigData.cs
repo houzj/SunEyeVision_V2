@@ -858,9 +858,15 @@ public sealed class TemplateConfigData : INotifyPropertyChanged
             }
         }
         }
-        catch (InvalidOperationException)
+        catch (Exception)
         {
-            // 输入预览尚未就绪时回退到当前可见帧借用；保持窗口可打开并等待宿主后续刷新。
+        // 输入预览尚未就绪（未连接上游 / 上游尚未执行）时回退到当前可见帧借用；
+        // 保持窗口可打开并等待宿主后续刷新。
+        // 必须捕获 Exception 而非只捕 InvalidOperationException：宿主经 InputValues 捕获
+        // 必填端口缺失时抛的是 ArgumentException（"Missing required port input.image"，
+        // Values.cs:139），漏捕会让未连接节点点「创建」直接崩到 UI。
+        // 原件同位置是 catch (Exception) 后由 HikMessageBox 提示
+        // （FeaturepatMatchConfigPanalData.cs:273-286）。
         }
         // 输入捕获不可用时保留当前帧借用回退；它仍会遵守宿主的当前帧/生命周期证明。
         using var lease = _frames.Borrow(ContourMatchSchema.ImageInput, interactive: false);

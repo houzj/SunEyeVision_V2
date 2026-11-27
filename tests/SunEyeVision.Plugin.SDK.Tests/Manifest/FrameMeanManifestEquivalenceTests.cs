@@ -27,7 +27,7 @@ public sealed class FrameMeanManifestEquivalenceTests
     });
 
     private static ToolManifest FrameMean() => new(
-        "FrameMean", "帧均值", "多帧图像统计平均，输出累计均值图像", "frame-mean", "图像处理", 10,
+        "FrameMean", "帧平均", "多帧图像统计平均，输出累计平均图像", "frame-mean", "图像处理", 19,
         new[]
         {
             new ToolParameterDeclaration("proc.step", "处理步骤", "运行参数", DataType.Text, "1",

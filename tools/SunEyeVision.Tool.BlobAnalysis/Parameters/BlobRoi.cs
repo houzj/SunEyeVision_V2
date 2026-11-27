@@ -124,6 +124,19 @@ public static class BlobRoiInheritance
         new(Rectangle,RectangleParameters,RectangleSource,RectangleMembers,"rectangle"),
         new(Annulus,AnnulusParameters,AnnulusSource,AnnulusMembers,"annulus"),
         64);
+    public static RoiEditDeclaration Declaration { get; } = new(
+        BlobLocalRoi.InputId, BlobTool.ImageInput,
+        new[]
+        {
+            new RoiEditGroupDeclaration(RoiDocumentValue.Inspection, "形状", false,
+                BlobLocalRoi.MaximumLocalInspectionCount, RoiDocumentValue.FullDomain),
+            new RoiEditGroupDeclaration(RoiDocumentValue.Mask, "屏蔽区", true,
+                BlobLocalRoi.MaximumLocalMaskCount, RoiDocumentValue.None)
+        },
+        Inheritance: Spec,
+        MaskInheritance: new RoiMaskInheritanceDeclaration(BlobMaskInheritance.ModeId,
+            BlobMaskInheritance.SourceId, BlobLocalRoi.MaximumInheritedCount),
+        ItemNames: new[] { "检测区域", "屏蔽区域" });
     public static string Leaf(string mode,string member)
         =>mode==RectangleParameters?RoiInheritanceMaterializer.LeafId(Spec.Rectangle,member)
         :mode==AnnulusParameters?RoiInheritanceMaterializer.LeafId(Spec.Annulus,member)

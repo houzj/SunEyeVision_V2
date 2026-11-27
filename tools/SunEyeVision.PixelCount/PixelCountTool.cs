@@ -38,11 +38,15 @@ public sealed class PixelCountTool : ToolDefinition<PixelCountSettings, PixelCou
 
     // ---------------- 32 组区间槽位（原厂 IDynamicChild 的静态等价） ----------------
 
-    protected override ToolSchema ExtendSettings(ToolSchema schema) => WithRangeSlots(schema);
+    protected override ToolSchema ExtendSettings(ToolSchema schema) => WithRangeSlots(schema, includePresentations: true);
 
-    protected override ToolSchema ExtendExecution(ToolSchema schema) => WithRangeSlots(schema);
+    // 原件 Algorithm.xml（IO 声明）与 AlgorithmTab.xml（界面）是两份：执行 schema 只声明端口，
+    // 参数行呈现归 SettingsSchema（ManifestCompiler.cs:215-216 的原则）。
+    // 此前这里也加了 presentation，导致执行 schema 的呈现里混入「运行参数」页的设置行，
+    // 与图像输入的「基本参数」页冲突，FlatNative 拒绝组装（输入必须同页）。
+    protected override ToolSchema ExtendExecution(ToolSchema schema) => WithRangeSlots(schema, includePresentations: false);
 
-    private static ToolSchema WithRangeSlots(ToolSchema schema)
+    private static ToolSchema WithRangeSlots(ToolSchema schema, bool includePresentations)
     {
         var ports = new List<Port>(schema.Inputs);
         var presentations = new List<FieldPresentation>(
@@ -75,7 +79,8 @@ public sealed class PixelCountTool : ToolDefinition<PixelCountSettings, PixelCou
                     DecimalPlaces: 0, AllowReference: true, Increment: 1)
             });
         }
-        return new ToolSchema(ports, schema.Outputs, new ToolPresentation(presentations),
+        return new ToolSchema(ports, schema.Outputs,
+            includePresentations ? new ToolPresentation(presentations) : schema.Presentation,
             schema.WorkflowImageInputId, schema.OutputDisplay, schema.ControlOutputs,
             schema.RoiGroups, schema.AssistGroups, schema.ExternalInputs);
     }

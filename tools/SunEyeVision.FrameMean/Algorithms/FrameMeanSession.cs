@@ -13,7 +13,7 @@ internal sealed class FrameMeanSession : IToolSession<FrameMeanSettings,FrameMea
     public ValueTask<ToolOutcome<FrameMeanOutput>> ExecuteAsync(ToolInvocation<FrameMeanSettings> invocation)
     {
         ObjectDisposedException.ThrowIf(Volatile.Read(ref _disposed)!=0,this);
-        if(Interlocked.Exchange(ref _executing,1)!=0)throw new InvalidOperationException("同一帧均值会话不能并发执行。");
+        if(Interlocked.Exchange(ref _executing,1)!=0)throw new InvalidOperationException("同一帧平均会话不能并发执行。");
         try
         {
             lock(_lifetimeGate)
@@ -49,7 +49,7 @@ internal sealed class FrameMeanSession : IToolSession<FrameMeanSettings,FrameMea
             int channels=channelsTuple.I;
             cancellation.ThrowIfCancellationRequested();
             if(channels is not (1 or 3 or 4))
-                return ToolOutcome<FrameMeanOutput>.Failed("FRAME_MEAN_PIXEL_FORMAT","帧均值仅支持单通道或三/四通道图像。");
+                return ToolOutcome<FrameMeanOutput>.Failed("FRAME_MEAN_PIXEL_FORMAT","帧平均仅支持单通道或三/四通道图像。");
             resources=invocation.Context.Resources.CreateScope();
             switch(settings.ProcStep)
             {

@@ -6,6 +6,8 @@ using System.Windows.Data;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Threading;
+using System.Diagnostics;
+using System.IO;
 using SunEyeVision.Plugin.Contracts;
 using SunEyeVision.Plugin.Wpf.Adapters.Display;
 using SunEyeVision.Plugin.Wpf.Adapters.Fields;
@@ -18,6 +20,17 @@ public sealed record NativeResultFrameReceipt(Guid OwnerId, long Epoch, ImageFra
 /// <summary>Single owner of an original image view and its raster layers.</summary>
 public sealed partial class NativeResultViewport : IDisposable
 {
+    private static readonly string RenderTimingLog = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "SunEyeVision", "Logs", "result-render-timing.log");
+    internal static void WriteRenderTiming(string stage, NativeResultFrameReceipt? receipt, long? revision = null, long? elapsedMs = null)
+    {
+        try
+        {
+            var line = $"{DateTime.Now:O} stage={stage} frame={receipt?.Frame.FrameId} epoch={receipt?.Epoch} revision={revision} elapsedMs={elapsedMs}{Environment.NewLine}";
+            Directory.CreateDirectory(Path.GetDirectoryName(RenderTimingLog)!);
+            File.AppendAllText(RenderTimingLog, line);
+        }
+        catch { }
+    }
     private static readonly ConditionalWeakTable<FrameworkElement, NativeResultViewport> Owners = new();
     private readonly ImageViewBox _view;
     private readonly NativeResultRasterLimits _limits;
@@ -148,6 +161,7 @@ public sealed partial class NativeResultViewport : IDisposable
                 if (Owns(epoch, candidate) && !preserveShapeLayers) RetireShapes(() => Owns(epoch, candidate));
                 if (Owns(epoch, candidate)) _view.ImageName = null;
                 if (Owns(epoch, candidate)) _view.ImageDataSource = candidate;
+                if (Owns(epoch, candidate)) WriteRenderTiming("image-bound", new(_ownerId, epoch, candidate.Frame, candidate.Coordinates));
                 if (Owns(epoch, candidate))
                     foreach (var cross in _shapeLayers.OfType<CrosshairLayer>().ToArray())
                     { if (!Owns(epoch, candidate)) break; cross.AttachFrame(new(_ownerId, epoch, candidate.Frame, candidate.Coordinates)); }
@@ -168,7 +182,8 @@ public sealed partial class NativeResultViewport : IDisposable
             if (attached && Owns(epoch, candidate)) Clean(() => Retire());
             System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(failure).Throw();
         }
-        if (valid) QueueRefresh(); else if (Owns(epoch, candidate)) Retire();
+        // 原厂图像变更路径（RenderControlBase.xaml.cs:944-953）设完图像就 return，不装形状。
+        if (valid) QueueRefresh(includeShapes: false); else if (Owns(epoch, candidate)) Retire();
         return valid;
     }
 
@@ -187,38 +202,50 @@ public sealed partial class NativeResultViewport : IDisposable
     }
     private void Loaded(object sender, RoutedEventArgs args) { if (ReferenceEquals(args.OriginalSource, _view)) QueueRefresh(); }
     private void TemplateChanged(object? sender, EventArgs args) => QueueRefresh();
-    private void QueueRefresh()
+    /// <summary>
+    /// 刷新入口。<paramref name="includeShapes"/> 对应原厂两条路径的差别：
+    /// 图像变更路径（UpdateRender，RenderControlBase.xaml.cs:944-953）设完图像就 return，
+    /// 不装配形状；形状装配只由 imageView_OnSetImageEnd（:1008）同步触发一次。
+    /// </summary>
+    private void QueueRefresh(bool includeShapes = true)
     {
-        if (_disposed || _refresh is not null) return;
-        DispatcherOperation? operation = null;
-        operation = _view.Dispatcher.BeginInvoke(DispatcherPriority.Loaded, new Action(() =>
+        if (_disposed) return;
+        RefreshCore(includeShapes);
+    }
+
+
+
+    private void RefreshCore(bool includeShapes)
+    {
+        var started = Stopwatch.GetTimestamp();
+        // 原件 RenderControlBase.UpdateShapesWithCallBackData（:1028-1057）在同一调用栈内完成
+        // ClearExternShapes / ShapeList.Clear / ShapeList.Add 与 NeedRefreshShapes 通知，
+        // 不做 Dispatcher 排队。排队会把形状装配推迟到图像渲染之后的下一帧，
+        // 视觉上就是「图像先变、图形随后追过去」。
+        _refresh = null;
+        var receipt = CurrentFrame;
+        if (receipt is null || !Current(receipt) || !_view.IsLoaded) return;
+        _view.ApplyTemplate();
+        if (!Current(receipt)) return;
+        if (_view.Source is null) _view.Init();
+        if (!Current(receipt)) return;
+        var failures = new List<Exception>();
+        foreach (var layer in _layers.ToArray())
         {
-            if (!ReferenceEquals(_refresh, operation)) return;
-            _refresh = null; var receipt = CurrentFrame;
-            if (receipt is null || !Current(receipt) || !_view.IsLoaded) return;
-            _view.ApplyTemplate(); _view.UpdateLayout();
-            if (!Current(receipt)) return;
-            if (_view.Source is null) _view.Init();
-            if (!Current(receipt)) return;
-            var failures = new List<Exception>();
-            foreach (var layer in _layers.ToArray())
+            if (!Current(receipt)) break;
+            try { layer.Install(); } catch (Exception failure) { failures.Add(failure); }
+        }
+        if (includeShapes && Current(receipt)) try { InstallShapes(true); } catch (Exception failure) { failures.Add(failure); }
+        if (Current(receipt))
+            try
             {
-                if (!Current(receipt)) break;
-                try { layer.Install(); } catch (Exception failure) { failures.Add(failure); }
+                foreach (var cross in _shapeLayers.OfType<CrosshairLayer>().ToArray())
+                { if (!Current(receipt)) break; cross.RefreshInteractions(); }
             }
-            if (Current(receipt)) try { InstallShapes(true); } catch (Exception failure) { failures.Add(failure); }
-            if (Current(receipt))
-                try
-                {
-                    _view.UpdateLayout();
-                    foreach (var cross in _shapeLayers.OfType<CrosshairLayer>().ToArray())
-                    { if (!Current(receipt)) break; cross.RefreshInteractions(); }
-                }
-                catch (Exception failure) { failures.Add(failure); }
-            if (Current(receipt)) try { _roiAttachment?.RefreshProjection(); } catch (Exception failure) { failures.Add(failure); }
-            if (failures.Count != 0) throw new AggregateException("结果图层重装失败。", failures);
-        }));
-        _refresh = operation;
+            catch (Exception failure) { failures.Add(failure); }
+        if (Current(receipt)) try { _roiAttachment?.RefreshProjection(); } catch (Exception failure) { failures.Add(failure); }
+        if (failures.Count != 0) throw new AggregateException("结果图层重装失败。", failures);
+        WriteRenderTiming(includeShapes ? "refresh-with-shapes" : "refresh-image-only", receipt, elapsedMs: (long)Stopwatch.GetElapsedTime(started).TotalMilliseconds);
     }
     public void RefreshCurrentness()
     {
@@ -320,7 +347,7 @@ public sealed partial class NativeResultViewport : IDisposable
                 if (!Current()) return false;
                 _receipt = receipt; _current = isCurrent; _revision = revision; _image.Source = source;
                 if (!Current()) { if (attempt == _attempt) RetireFrame(); return false; }
-                Install(); owner.QueueRefresh(); return Current();
+                Install(); owner.QueueRefresh(includeShapes: false); return Current();
             }
             catch (NativeProjectionRetiredException) { return false; }
             catch (Exception failure)

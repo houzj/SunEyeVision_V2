@@ -310,10 +310,20 @@ LogTimestamp("Drop", "▶ Canvas_Drop 开始执行");
             }
             catch (Exception ex)
             {
-#if DEBUG
+            #if DEBUG
                 LogTimestamp("Drop", $"✗✗✗ 异常: {ex.Message}");
-#endif
-                ThemeMessageDialog.Show($"拖放节点失败: {ex.Message}\n\n类型: {ex.GetType().Name}", "错误",
+            #endif
+                // 原件在同类失败处同时写日志与弹框（HikMessageBox.Show + LogHelper.Error）。
+                // 只显示 ex.Message 会丢掉定位信息：像 "An item with the same key" 这类
+                // .NET 原生消息无法判断是哪个组件的字典，必须带上抛出点。
+                SunEyeVision.Foundation.Logging.PluginLogger.Error("拖放节点失败：" + ex, "DragDropHandler");
+                var origin = ex.TargetSite is { } site
+                    ? $"\n\n抛出点: {site.DeclaringType?.FullName}.{site.Name}"
+                    : string.Empty;
+                var inner = ex.InnerException is { } innerException
+                    ? $"\n\n内部异常: {innerException.GetType().Name}: {innerException.Message}"
+                    : string.Empty;
+                ThemeMessageDialog.Show($"拖放节点失败: {ex.Message}\n\n类型: {ex.GetType().Name}{origin}{inner}", "错误",
                     MessageBoxButton.OK, ThemeMessageDialog.MessageIcon.Error,
                     Window.GetWindow(_canvasControl));
             }

@@ -312,7 +312,10 @@ public static class BlobResultDisplay
         GraphicFields(Graphic,"Blob",ok);
         GraphicFields(InnerRectangle,"最大内接矩形",ok);
         GraphicFields(Inspection,"检测区域",PresentationDeclarations.Color(0,0,255));
-        Add(Field(Outline,"visible"),"轮廓点","图像显示",DataType.Boolean,true);
+        // 证据 IMVSBlobFindModuDisplay.xml 的 <Object Name="Contour Point" Type="outlinepoint"
+        // okcolor="#66ff00" ngcolor="#ff0000" opacity="1" linewidth="2">：
+        // 轮廓点属于图形组，此前只声明了眼睛开关，颜色硬编码。
+        GraphicFields(Outline,"轮廓点",ok,width:2);
         GraphicFields(ReferencePoint,"基准点",ok,width:1);
         GraphicFields(RunPoint,"运行点",ng,width:1);
         Add(Field(Text,"visible"),"文本","图像显示",DataType.Boolean,true);
@@ -352,7 +355,8 @@ public static class BlobResultDisplay
             Style(Inspection) with { ShowMeasurements = true },
             Style(Mask) with { Fill = new(255,84,0) },
             Style(Annulus) with { ShowMeasurements = true },
-            new(Read<bool>(Field(Outline,"visible")),new(102,255,0),new(255,0,0)),Style(InnerRectangle),
+            new(Read<bool>(Field(Outline,"visible")),Color(Outline,"ok"),Color(Outline,"ng"),
+                Number(Outline,"opacity"),Number(Outline,"width")),Style(InnerRectangle),
             Style(ReferencePoint) with { FixedJudgment = true, PointLabel = "Fixture BasePoint" },
             Style(RunPoint) with { FixedJudgment = true, PointLabel = "Fixture RunPoint" });
     }

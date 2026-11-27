@@ -163,6 +163,11 @@ public sealed partial class DeclaredFieldRow : ContentControl, IDisposable, IPar
             }
             else
             {
+                // 模板字典必须自带：模板选择器在 Content 赋值时立即求值，
+                // 依赖父级 DeclaredFieldsView 提供资源会让单独使用的行直接抛
+                // 「未声明的原参数行模板」。原件模板是应用级全局资源，不依赖父级
+                // （DeclaredRangeRow.cs:93-95 同样是行内自带）。
+                Resources.MergedDictionaries.Add(EditorResources.Shared);
                 Content = _model;
                 ContentTemplateSelector = ParameterRowTemplateSelector.Instance;
                 Loaded += ApplyLabelWidthWhenRealized;
@@ -315,8 +320,11 @@ public sealed partial class DeclaredFieldRow : ContentControl, IDisposable, IPar
             return null;
         if (_setting is ReferenceSetting or VariableSetting)
             return null;
+        // 未设置（如新节点尚未连接上游图像）时保持空槽，不构造内容。
+        // 原件在同状态下打开参数页显示的是空输入框，节点可先配置后连接；
+        // 抛异常会让整个参数页组装失败，节点变成完全打不开。
         if (_setting is UnsetSetting)
-            throw new NotSupportedException($"原件组合字段尚未提供未设置模板：{_port.Id}");
+            return null;
 
         var value = _setting switch
         {

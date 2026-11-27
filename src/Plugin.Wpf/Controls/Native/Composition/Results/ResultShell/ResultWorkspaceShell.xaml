@@ -27,7 +27,7 @@
         <RowDefinition Height="Auto" />
       </Grid.RowDefinitions>
       <TabControl SelectedIndex="{Binding SelectedResultTabIndex, ElementName=View, Mode=TwoWay}" Background="{DynamicResource Results.Shell.Col_DisplayImage_Background}" BorderBrush="{DynamicResource Results.Shell.Col_DisplayImage_BorderBrush}">
-        <TabItem Header="图像结果" Height="38" FontSize="14" Style="{StaticResource Results.Shell.FrequentTab}">
+        <TabItem Header="图像" Height="38" FontSize="14" Style="{StaticResource Results.Shell.FrequentTab}">
           <Grid Name="imageUnion">
             <Grid.RowDefinitions>
               <RowDefinition Height="40" />

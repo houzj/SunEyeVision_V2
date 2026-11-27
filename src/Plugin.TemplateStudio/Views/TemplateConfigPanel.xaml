@@ -18,6 +18,9 @@
         <ResourceDictionary>
             <ResourceDictionary.MergedDictionaries>
                 <ResourceDictionary Source="/SunEyeVision.Plugin.Wpf;component/Themes/Native/Composition/Commands/BottomCommands.xaml" />
+                <!-- 行内勾选：原厂 NormalCheckBoxStyle（橙色勾选框）。必须在 XAML 内合并，
+                     放到构造函数里会晚于 InitializeComponent，StaticResource 解析不到。 -->
+                <ResourceDictionary Source="/SunEyeVision.Plugin.Wpf;component/Themes/Native/Composition/SharedStyles/checkboxstyle/checkboxstyle.xaml" />
             </ResourceDictionary.MergedDictionaries>
 
             <Style x:Key="PanelIconButton" TargetType="Button">
@@ -102,10 +105,31 @@
                                   ItemsSource="{Binding Models}"
                                   SelectedIndex="{Binding SelectedIndex, Mode=TwoWay}">
                             <ListView.ItemContainerStyle>
+                                <!-- 证据 featurematchconfigpanal.xaml:180-204：容器模板只有两处状态—
+                                     选中 = 背景 #FFF2F4F7（无边框、无虚线焦点框），默认 = #FFFFFF，行高 30。
+                                     （原厂另有 IsCorrect=false → 1px 红边，本框架暂无该字段。） -->
                                 <Style TargetType="ListViewItem">
                                     <Setter Property="Height" Value="30" />
                                     <Setter Property="HorizontalContentAlignment" Value="Stretch" />
                                     <Setter Property="Padding" Value="0" />
+                                    <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+                                    <Setter Property="Template">
+                                        <Setter.Value>
+                                            <ControlTemplate TargetType="ListViewItem">
+                                                <Border Name="bd" BorderThickness="0" SnapsToDevicePixels="True"
+                                                        Background="#FFFFFFFF" Height="30">
+                                                    <ContentPresenter HorizontalAlignment="Stretch"
+                                                                      VerticalAlignment="Center" />
+                                                </Border>
+                                                <ControlTemplate.Triggers>
+                                                    <Trigger Property="ListBoxItem.IsSelected" Value="True">
+                                                        <Setter TargetName="bd" Property="Border.Background"
+                                                                Value="#FFF2F4F7" />
+                                                    </Trigger>
+                                                </ControlTemplate.Triggers>
+                                            </ControlTemplate>
+                                        </Setter.Value>
+                                    </Setter>
                                 </Style>
                             </ListView.ItemContainerStyle>
                             <ListView.ItemTemplate>
@@ -156,6 +180,7 @@
                                             </Button>
                                             <!-- 原厂 select：勾选后加入搜索列表（IsSelected），与眼睛可见性不同。 -->
                                             <CheckBox Grid.Column="7" Height="24" Background="#00FFFFFF"
+                              Style="{StaticResource NormalCheckBoxStyle}"
                                                       VerticalAlignment="Center" ToolTip="加入搜索列表"
                                                       IsChecked="{Binding Selected, Mode=TwoWay}"
                                                       Command="{Binding DataContext.SelectedCommand, RelativeSource={RelativeSource AncestorType=ListView}}"

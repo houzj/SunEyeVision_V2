@@ -35,6 +35,7 @@ public sealed partial class NativeColorRangeList : UserControl
         new(ColorRangeSpace.Hsi, "HSI")
     };
     private bool _loading;
+    private FrameworkElement? _roiRow;
 
     public NativeColorRangeList()
     {
@@ -53,6 +54,19 @@ public sealed partial class NativeColorRangeList : UserControl
 
     /// <summary>任一区间值变化（勾选、滑条、色彩空间、反转、增删）后触发，消费者负责持久化。</summary>
     public event EventHandler? RangesChanged;
+
+    /// <summary>
+    /// 在「颜色空间」之后、「通道一」之前插入工具声明的 ROI 选择行。
+    /// 证据：原厂 <c>IMVSColorExtractModuControl/datatemplate/paramusercontroldatatemplate.xaml:93</c>
+    /// 在该位置重挂了一份 <c>RoiSelectControl</c>；行本身由工具按自己的 ROI 宿主组装。
+    /// </summary>
+    public void SetRoiRow(FrameworkElement? row)
+    {
+        if (ReferenceEquals(_roiRow, row)) return;
+        if (_roiRow is not null) DetailStack.Children.Remove(_roiRow);
+        _roiRow = row;
+        if (row is not null) DetailStack.Children.Insert(Math.Min(1, DetailStack.Children.Count), row);
+    }
 
     /// <summary>达到原厂最大区间数，或删除到只剩一项时被拒绝。</summary>
     public event EventHandler<ColorRangeRejectedEventArgs>? Rejected;

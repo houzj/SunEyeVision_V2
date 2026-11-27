@@ -167,6 +167,10 @@ public sealed class RuntimeToolEditorWindow : BaseWindow, INativeToolCommands
         if (_closed) return;
         _assemblyCompletion.TrySetException(error);
         Notify();
+        // 原件在模块加载失败（DiagramArea.xaml.cs:353-356）与模块 XML 缺失
+        // （ProcedureConfigControl.xaml.cs:718-722）时都用 HikMessageBox 弹出警告，
+        // 而不是只留一行状态栏文字；否则用户看到的是「双击了没反应」。
+        ShowDiagnostic(error.Message);
     }
     internal void RefreshRunAvailability() { if (!_closed) Notify(); }
     private async Task RunOnceAsync()

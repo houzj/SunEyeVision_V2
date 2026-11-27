@@ -18,6 +18,7 @@ public sealed partial class NativeResultViewport
             IReadOnlyList<NativeMeasuredRectangle>? rectangles=null)
             =>Present(receipt,revision,isCurrent,(owner,current)=>
             {
+                WriteRenderTiming("scene-present", receipt, revision);
                 if(texts.Sum(text=>(long)(text.Content?.Length??0))>1_000_000)throw new ArgumentException("text-budget: 场景文字超过资源预算。");
                 var shapes=NativeShapeProjection.Geometry(receipt,geometry,owner.ShapeBudget,owner._shapeLimits.MaximumPolygonVertices,current);
                 if(!current())throw new NativeProjectionRetiredException();

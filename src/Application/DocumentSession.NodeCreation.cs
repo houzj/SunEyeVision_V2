@@ -29,8 +29,13 @@ public sealed partial class DocumentSession
                     .ToDictionary(pair => pair.Key, pair => (ParameterSetting)new ConstantSetting(pair.Value), StringComparer.Ordinal);
                 if (definition is IToolDisplaySettingsProvider display)
                     foreach (var pair in display.CreateDisplaySettings().CopyValues()) defaults.Add(pair.Key, new ConstantSetting(pair.Value));
+                // 执行契约与设置契约是两份声明（原厂 Algorithm.xml / AlgorithmTab.xml）：
+                // ManifestCompiler 会把参数端口以“可选输入”并入执行契约，因此两者同 id 是正常的，
+                // 合并成一份字段身份时必须去重——否则 FieldSettings 的 ToDictionary 会抛
+                // "An item with the same key has already been added"。
                 var declarations = definition.Describe().Inputs.Concat(settings.SettingsSchema.Inputs)
-                    .Concat(ResultDisplayFields.Schema(definition).Inputs).ToArray();
+                    .Concat(ResultDisplayFields.Schema(definition).Inputs)
+                    .DistinctBy(port => port.Id, StringComparer.Ordinal).ToArray();
                 var declaredFields = new FieldSettings(declarations, defaults);
                 if (definition is IToolDynamicSettings dynamicSettings)
                 {

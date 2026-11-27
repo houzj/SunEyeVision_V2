@@ -67,12 +67,14 @@ internal static class PixelCountManifest
                 width: 1, fixedJudgment: true, pointLabel: "Fixture BasePoint"),
             new ToolDisplayItem(ToolDisplayRole.RunPoint, "运行点", groupKey: "run-point",
                 width: 1, fixedJudgment: true, pointLabel: "Fixture RunPoint"),
-            // 原厂 VA 的 ResultShow 只有 CheckZone / Fixtured Point / Unfixtured Point / ResutlText
-            // 四个 ImageViewConfig，Display.xml 也没有 Annular 对象，故不声明扇环显示行
-            // （VA 的 ROI 形状仍可选 SectorRing，但没有独立扇环回显对象）。
-            // 原厂 ResutlText 标 PanVisible="False"：文本仍绘制，但结果页不出这一行。
+            // 原厂 VA 的 ResultShow 图像显示只有 CheckZone / FixtureInitPoint(CustomVisible=False) /
+            // FixtureRunPoint(CustomVisible=False) / ResutlText(PanVisible=False) 四项：
+            //   · ResutlText 行在「图像显示」里但只出眼睛开关（不出样式画笔）；
+            //     文本的七行样式在 TextDisplayGroup（文本显示）里。
+            //   · FixtureInitPoint / FixtureRunPoint 标 CustomVisible="False"，参数页不出这两行
+            //     （显示对象仍在 Display.xml 里，结果区照常绘制）——行抑制由显示声明层负责。
             new ToolDisplayItem(ToolDisplayRole.Text, "文本", groupKey: "text",
-                textContent: TextContent, showVisible: false)
+                textContent: TextContent)
         }),
         ToolInputTemplate.ImageRoiMask,
         sections: new[]
@@ -126,9 +128,11 @@ internal static class PixelCountManifest
                 displayType: "Boolean", propertyName: nameof(PixelCountSettings.OutputMaskEnabled)),
             new("roi.position-correction", "位置修正", "ROI区域", DataType.Boolean, false,
                 displayType: "Boolean", propertyName: nameof(PixelCountSettings.PositionCorrectionEnabled)),
+            // 原厂运行参数页没有“区间数量”这一行：条数由底部命令条读写（RangeConfigListPanel.xaml:26-39），
+            // 行本身不显示（编辑期抑制），值仍随方案持久化。
             new("range.count", "区间数量", "阈值范围", DataType.Integer, 1L,
                 minimum: 1, maximum: 32, step: 1, decimals: 0, storage: NumericStorage.Int32,
-                displayType: "PixelCountRangeList", propertyName: nameof(PixelCountSettings.RangeCount)),
+                displayType: "Integer", propertyName: nameof(PixelCountSettings.RangeCount)),
             new("limit.count.enabled", "数量判断", "结果判定", DataType.Boolean, false,
                 displayType: "Boolean",
                 propertyName: nameof(PixelCountSettings.CountLimitEnabled)),
@@ -179,7 +183,8 @@ internal static class PixelCountManifest
         "ROI区域",
         "input.roi.inheritance-mode",
         "Local",
-        new[] { "Rectangle", "Annulus" },
+        // 原厂 InheritWayGroup2 固定四档（Group.xml:1308-1333）：按矩形区域 / 按矩形参数 / 按圆形区域 / 按圆形参数。
+        new[] { "Rectangle", "RectangleParameters", "Annulus", "AnnulusParameters" },
         "input.roi.rectangle",
         "input.roi.annulus",
         new[]
@@ -207,7 +212,9 @@ internal static class PixelCountManifest
             new RoiChoiceDeclaration(1, "图像类型")
         },
         "input.roi.mask-image",
-        "输入掩膜",
+        // 原厂 Group.xml 的 EnumerationG Name="MaskImage"（DisplayName="Mask Image"，
+        // zh-cn「掩膜图像」）。声明层与 ROI 组装配层保持同一文案。
+        "掩膜图像",
         "input.roi.output-mask",
         "输出掩膜",
         "input.roi.mask-source",

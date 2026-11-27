@@ -286,7 +286,8 @@ internal sealed class DeclaredRangeRow : ContentControl, IDisposable, IParameter
     {
         if (_disposed || _syncing || _committing)
             return;
-        NativeView.RetireBorrowedInteractions();
+        // 未物化的范围行没有借用交互可退役；隐藏页/构造期批量回读仍可安全更新模型。
+        _nativeView?.RetireBorrowedInteractions();
         Project(false);
     }
 

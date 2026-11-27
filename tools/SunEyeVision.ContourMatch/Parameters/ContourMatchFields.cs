@@ -31,6 +31,13 @@ public sealed class ContourMatchFieldSpec
     public double Increment { get; init; } = 1;
     public IReadOnlyList<string> Choices { get; init; } = Array.Empty<string>();
     public IReadOnlyDictionary<string, string> ChoiceLabels { get; init; } = new Dictionary<string, string>();
+
+    /// <summary>
+    /// 模板键覆盖；为空时按类型走默认模板。
+    /// 原件 <c>RadioSelecterEx2</c> 的整数单选字段用
+    /// <see cref="DeclaredFieldTemplateKey.IntegerRadio"/>，而不是下拉框。
+    /// </summary>
+    public string? TemplateKey { get; init; }
 }
 
 /// <summary>
@@ -158,13 +165,14 @@ public static class ContourMatchFields
 
     private static ContourMatchFieldSpec I(string vm, string name, string label, string section, int value, double minimum, double maximum,
         string? when = null, string? pair = null, string? pairLabel = null, bool advanced = false, bool reference = true,
-        string? page = null)
+        string? page = null, string? templateKey = null)
         => new()
         {
             VirtualMachineName = vm, Name = name, Id = StableId(name), Type = typeof(int), Default = value,
             Label = label, Page = page ?? (section == JudgeSection ? ResultPage : RunPage), Section = section, VisibleWhen = when, PairWith = pair, PairLabel = pairLabel,
             Advanced = advanced, AllowReference = reference, Minimum = minimum, Maximum = maximum,
             PairMinimum = pair is null ? null : minimum, PairMaximum = pair is null ? null : maximum, DecimalPlaces = 0, Increment = 1,
+            TemplateKey = templateKey,
             DefaultPresence = FieldDefaultPresence.UseDeclaredDefault
         };
 
@@ -251,23 +259,25 @@ public static class ContourMatchFields
             I("AngleStart", nameof(ContourMatchSettings.AngleStart), "角度下限", RunSection, -45, -180, 180,
                 pair: nameof(ContourMatchSettings.AngleEnd), pairLabel: "角度范围"),
             I("AngleEnd", nameof(ContourMatchSettings.AngleEnd), "角度上限", RunSection, 45, -180, 180),
-            // 原厂 AlgorithmTab.xml RangeScaleType：EnumEntrys 尺度范围/尺度范围XY，=XY 时显示 X/Y 尺度范围。
-            E("RangeScaleType", nameof(ContourMatchSettings.RangeScaleType), "尺度范围类型", RunSection,
-                typeof(ContourMatchRangeScaleType), 0, Enum.GetNames<ContourMatchRangeScaleType>(), new[] { "尺度范围", "尺度范围XY" }),
+            // 原件 AlgorithmTab.xml 的 RangeScaleType 是 RadioSelecterEx2（整数 + EnumEntry，
+            // 0=RunParam_ScaleRange / 1=RunParam_ScaleRangeXY），对应平台 IntegerRadio 模板；
+            // NativeIntegerRadioOptions.ValidatePort 要求必填、常量编辑的 Int64 字段，故不参引用。
+            I("RangeScaleType", nameof(ContourMatchSettings.RangeScaleType), "尺度范围类型", RunSection, 0, 0, 1,
+                reference: false, templateKey: DeclaredFieldTemplateKey.IntegerRadio),
             N("ScaleStart", nameof(ContourMatchSettings.ScaleStart), "尺度下限", RunSection, 1, 0.1, 10,
                 pair: nameof(ContourMatchSettings.ScaleEnd), pairLabel: "尺度范围"),
             N("ScaleEnd", nameof(ContourMatchSettings.ScaleEnd), "尺度上限", RunSection, 1, 0.1, 10),
             // 原厂 AlgorithmTab.xml：RangScaleX/Y 默认 CustomVisible=False，由 RangeScaleType=XY 触发显示。
             N("ScaleXStart", nameof(ContourMatchSettings.ScaleXStart), "X尺度下限", RunSection, 1, 0.1, 10,
-                when: nameof(ContourMatchSettings.RangeScaleType) + "=XY",
+                when: nameof(ContourMatchSettings.RangeScaleType) + "=1",
                 pair: nameof(ContourMatchSettings.ScaleXEnd), pairLabel: "X尺度范围", advanced: false),
             N("ScaleXEnd", nameof(ContourMatchSettings.ScaleXEnd), "X尺度上限", RunSection, 1, 0.1, 10,
-                when: nameof(ContourMatchSettings.RangeScaleType) + "=XY", advanced: false),
+                when: nameof(ContourMatchSettings.RangeScaleType) + "=1", advanced: false),
             N("ScaleYStart", nameof(ContourMatchSettings.ScaleYStart), "Y尺度下限", RunSection, 1, 0.1, 10,
-                when: nameof(ContourMatchSettings.RangeScaleType) + "=XY",
+                when: nameof(ContourMatchSettings.RangeScaleType) + "=1",
                 pair: nameof(ContourMatchSettings.ScaleYEnd), pairLabel: "Y尺度范围", advanced: false),
             N("ScaleYEnd", nameof(ContourMatchSettings.ScaleYEnd), "Y尺度上限", RunSection, 1, 0.1, 10,
-                when: nameof(ContourMatchSettings.RangeScaleType) + "=XY", advanced: false),
+                when: nameof(ContourMatchSettings.RangeScaleType) + "=1", advanced: false),
             // 横切角度（SkewX）在 HALCON 形状模板中无对应语义，已移除。
             I("MaxOverlap", nameof(ContourMatchSettings.MaxOverlap), "最大重叠率", RunSection, 50, 0, 100, advanced: true),
             E("SortType", nameof(ContourMatchSettings.SortType), "排序类型", RunSection, typeof(ContourMatchSortType), 2,
@@ -399,20 +409,27 @@ public static class ContourMatchFields
             // 结果显示页的判定行排在图像显示之前（显示行固定 10000+，见 ContourMatchResultDisplay.Build），
             // 对齐原厂 ResultShow 先「结果判断」后「图像显示」的分组顺序。
             var presentationOrder = index;
-            var editor = field.Type == typeof(RecordValue) ? FieldEditorKind.Record
+            // 整数单选（原件 RadioSelecterEx2）：编辑器按标量处理，选项由 integerRadios 提供，
+            // 不占用 Choices——那是下拉框的数据源。
+            var isRadio = field.TemplateKey == DeclaredFieldTemplateKey.IntegerRadio;
+            var editor = isRadio ? FieldEditorKind.Scalar
+                : field.Type == typeof(RecordValue) ? FieldEditorKind.Record
                 : field.Choices.Count == 0 ? FieldEditorKind.Scalar : FieldEditorKind.Choice;
                         // 原厂 DisplayType：记录→组合槽；选项→Enumeration；成对→Bettween；布尔→Boolean；文本→String；整数/浮点→Integer/Float。
-            var displayType = field.Type == typeof(RecordValue) ? DeclaredFieldTemplateKey.ComposedSlot
+            var displayType = field.TemplateKey ?? (field.Type == typeof(RecordValue) ? DeclaredFieldTemplateKey.ComposedSlot
                 : field.Choices.Count != 0 ? DeclaredFieldTemplateKey.Enumeration
                 : field.PairWith is not null
                     ? field.Type == typeof(int) ? DeclaredFieldTemplateKey.IntegerBettween : DeclaredFieldTemplateKey.FloatBettween
                 : field.Type == typeof(bool) ? DeclaredFieldTemplateKey.Boolean
                 : field.Type == typeof(string) ? DeclaredFieldTemplateKey.String
                 : field.Type == typeof(int) ? DeclaredFieldTemplateKey.Integer
-                : DeclaredFieldTemplateKey.Float;presentations.Add(new FieldPresentation(field.Id, field.Label, field.Section, presentationOrder,
-                editor, field.Choices, field.ChoiceLabels, displayType) { Layout = layout });
+                : DeclaredFieldTemplateKey.Float);presentations.Add(new FieldPresentation(field.Id, field.Label, field.Section, presentationOrder,
+                editor, isRadio ? null : field.Choices, isRadio ? null : field.ChoiceLabels, displayType) { Layout = layout });
         }
-        return new ToolSchema(ports, Array.Empty<Port>(), new ToolPresentation(presentations));
+        // 设置 schema 同样声明 ROI 分组：DeclaredSettingsView 从这里取分组页归属，
+        // 使 AddToGroup 的分组校验与原厂 Category（与参数行同源）一致。
+        return new ToolSchema(ports, Array.Empty<Port>(), new ToolPresentation(presentations),
+            roiGroups: new[] { ContourMatchRoi.Group });
     }
 
     /// <summary>

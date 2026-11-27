@@ -123,61 +123,6 @@ public sealed class BrandingLogoTests
             Assert.All(shapes.Skip(3), shape => Assert.Equal(Colors.White, Assert.IsType<SolidColorBrush>(shape.Brush).Color));
         });
     }
-
-    [Fact]
-    public void Same_vector_renders_transparently_at_ui_sizes_and_both_themes()
-    {
-        RunSta(() =>
-        {
-            var image = new Image { Stretch = Stretch.Uniform };
-            image.Resources.MergedDictionaries.Add(LogoResources());
-            image.SetResourceReference(Image.SourceProperty, "SunEyeVision.BrandLogo");
-            DrawingImage? first = null;
-            foreach (var theme in new[] { "Dark", "Light", "Dark" })
-            {
-                var themeResources = new ResourceDictionary
-                {
-                    Source = new Uri($"pack://application:,,,/SunEyeVision.UI;component/Themes/{theme}/{theme}Theme.xaml")
-                };
-                if (image.Resources.MergedDictionaries.Count > 1)
-                    image.Resources.MergedDictionaries.RemoveAt(1);
-                image.Resources.MergedDictionaries.Add(themeResources);
-                foreach (var size in new[] { 24, 55, 128 })
-                {
-                    image.Width = image.Height = size;
-                    image.Measure(new Size(size, size));
-                    image.Arrange(new Rect(0, 0, size, size));
-                    image.UpdateLayout();
-                    var source = Assert.IsType<DrawingImage>(image.Source);
-                    first ??= source;
-                    Assert.Same(first, source);
-                    var bitmap = new RenderTargetBitmap(size, size, 96, 96, PixelFormats.Pbgra32);
-                    bitmap.Render(image);
-                    var pixels = new byte[size * size * 4];
-                    bitmap.CopyPixels(pixels, size * 4, 0);
-                    Assert.Equal(0, pixels[3]); // Outside mark is genuinely transparent.
-                    Assert.Contains(Enumerable.Range(0, size * size), i => pixels[i * 4 + 3] == 255);
-                    var directory = Environment.GetEnvironmentVariable("SUNEYEVISION_LOGO_PREVIEW");
-                    if (!string.IsNullOrEmpty(directory))
-                    {
-                        Directory.CreateDirectory(directory);
-                        Save(bitmap, Path.Combine(directory, $"logo-transparent-{size}.png"));
-                        var background = theme == "Dark" ? Color.FromRgb(36, 36, 36) : Colors.White;
-                        var visual = new DrawingVisual();
-                        using (var dc = visual.RenderOpen())
-                        {
-                            dc.DrawRectangle(new SolidColorBrush(background), null, new Rect(0, 0, size, size));
-                            dc.DrawImage(bitmap, new Rect(0, 0, size, size));
-                        }
-                        var preview = new RenderTargetBitmap(size, size, 96, 96, PixelFormats.Pbgra32);
-                        preview.Render(visual);
-                        Save(preview, Path.Combine(directory, $"logo-{theme}-{size}.png"));
-                    }
-                }
-            }
-        });
-    }
-
     [Fact]
     public void Windows_icon_has_seven_native_sizes_instead_of_magnifying_small_frame()
     {

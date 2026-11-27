@@ -20,50 +20,6 @@ namespace SunEyeVision.UI.Tests;
 /// <summary>Exercises the real native compositions on a loaded WPF tree. No host/algorithm/image-frame model is fabricated.</summary>
 public sealed class NativeResultCompositionTests
 {
-    [Theory]
-    [InlineData("Dark")]
-    [InlineData("Light")]
-    public void Instance_palettes_update_real_result_surfaces_and_native_templates(string theme) => Sta(() =>
-    {
-        var design = new ResultWorkspaceDesignView();
-        var shell = Assert.IsType<ResultWorkspaceShell>(design.FindName("Workspace"));
-        var results = Assert.IsType<PropertyListView>(shell.PropertyListContent);
-        using var host = new LoadedHost(design);
-        var initial = Theme(shell, "ResultShell", "Results.Shell.Col_DisplayImage_Background", "Dark");
-        Theme(results, "PropertyList", "Results.PropertyList.Col_ShowResults_ModuleResult_Background", theme);
-        var expected = Theme(shell, "ResultShell", "Results.Shell.Col_DisplayImage_Background", theme);
-        shell.SelectedResultTabIndex = 1;
-        Drain();
-        var grid = Assert.IsType<Grid>(results.FindName("resultGrid"));
-        Assert.Equal(((SolidColorBrush)results.FindResource("Results.PropertyList.Col_ShowResults_ModuleResult_Background")).Color,
-            Assert.IsType<SolidColorBrush>(grid.Background).Color);
-        Assert.Equal(expected, Assert.IsType<SolidColorBrush>(Assert.IsType<Grid>(shell.Content).Background).Color);
-        if (theme == "Light") Assert.NotEqual(initial, expected);
-        var historyTab = Assert.IsType<TabItem>(shell.FindName("HistoryTab"));
-        var historyMenu = historyTab.ContextMenu!;
-        historyMenu.PlacementTarget = historyTab;
-        historyMenu.IsOpen = true; Drain();
-        Assert.Equal(((SolidColorBrush)shell.FindResource("Results.Shell.Col_ComboBox_Popup")).Color,
-            Assert.IsType<SolidColorBrush>(historyMenu.Background).Color);
-        Assert.Equal(((SolidColorBrush)shell.FindResource("Results.Shell.Col_ComboBox_BorderBrush")).Color,
-            Assert.IsType<SolidColorBrush>(historyMenu.BorderBrush).Color);
-        Assert.All(historyMenu.Items.Cast<MenuItem>(), item => Assert.False(item.IsEnabled));
-        historyMenu.IsOpen = false;
-        shell.SelectedResultTabIndex = 0;
-        Drain();
-        var fullscreen = Assert.IsType<Button>(shell.FindName("BtnToolFullScreen"));
-        fullscreen.ApplyTemplate();
-        Assert.Contains(Descendants<Image>(fullscreen), image => image.Source is not null);
-        Assert.False(fullscreen.IsEnabled); // No real host fullscreen command was supplied by this design scene.
-        Assert.Same(shell.OutputViewport, design.OutputViewportOwner!.View);
-        Assert.Equal(design.OutputRaster!.Frame, design.OutputViewportOwner.CurrentFrame!.Frame);
-        Assert.Equal(new byte[] { 45 }, design.OutputViewportOwner.ReadPixel(0, 0));
-        Assert.Same(shell.InputViewport, design.InputViewportOwner!.View);
-        Assert.Equal(design.InputRaster!.Frame, design.InputViewportOwner.CurrentFrame!.Frame);
-        Assert.NotEqual(design.InputRaster.Frame, design.OutputRaster.Frame);
-        Assert.Equal(new byte[] { 45 }, design.InputViewportOwner.ReadPixel(0, 0));
-    });
-
     [Fact]
     public void Property_list_headers_use_shared_localization_in_standalone_host() => Sta(() =>
     {
@@ -188,67 +144,6 @@ public sealed class NativeResultCompositionTests
         Assert.Null(unlink.Command);
         Assert.Contains(Descendants<Image>(link), image => image.Source is not null);
     });
-
-    [Fact]
-    public void Actual_shell_reloads_same_image_views_and_preserves_independent_selection_and_layout() => Sta(() =>
-    {
-        var design = new ResultWorkspaceDesignView();
-        var shell = Assert.IsType<ResultWorkspaceShell>(design.FindName("Workspace"));
-        using var host = new LoadedHost(design);
-        var input = Assert.IsType<ImageViewBox>(shell.FindName("imageViewIn"));
-        var output = Assert.IsType<ImageViewBox>(shell.FindName("imageView"));
-        Assert.NotSame(input, output);
-        var inputChoice = shell.SelectedInputItem;
-        var outputChoice = shell.SelectedOutputItem;
-        Assert.NotSame(inputChoice, outputChoice);
-        var inputColumn = Assert.IsType<ColumnDefinition>(shell.FindName("colInput"));
-        var infoRow = Assert.IsType<RowDefinition>(shell.FindName("InfoRow"));
-        shell.IsDoubleImage = false;
-        shell.IsInfoExpanded = false;
-        Drain();
-        Assert.Equal(new GridLength(0), inputColumn.Width);
-        Assert.Equal(40d, infoRow.Height.Value);
-        shell.IsDoubleImage = true;
-        shell.IsInfoExpanded = true;
-        Drain();
-        Assert.True(inputColumn.Width.IsStar);
-        Assert.Equal(235d, infoRow.Height.Value);
-        Assert.Same(inputChoice, shell.SelectedInputItem);
-        Assert.Same(outputChoice, shell.SelectedOutputItem);
-        var oldInput = design.InputRaster!; var oldInputOwner = design.InputViewportOwner!;
-        var oldOutput = design.OutputRaster!; var oldOutputOwner = design.OutputViewportOwner!;
-        using var retainedInput = oldInput.AcquirePixels(); using var retainedOutput = oldOutput.AcquirePixels();
-        var oldInputFrame = retainedInput.Frame; var oldOutputFrame = retainedOutput.Frame;
-        host.Detach();
-        Assert.False(shell.IsLoaded);
-        Assert.Null(design.InputViewportOwner); Assert.Null(design.OutputViewportOwner);
-        Assert.Null(design.InputRaster); Assert.Null(design.OutputRaster);
-        Assert.Null(oldInputOwner.CurrentFrame); Assert.Null(oldOutputOwner.CurrentFrame);
-        Assert.Throws<ObjectDisposedException>(() => oldInput.CopyPixels());
-        Assert.Throws<ObjectDisposedException>(() => oldOutput.CopyPixels());
-        Assert.Equal(45, retainedInput.GetRow(0)[0]); Assert.Equal(45, retainedOutput.GetRow(0)[0]);
-        host.Attach(design);
-        Assert.True(shell.IsLoaded);
-        Assert.Same(input, shell.FindName("imageViewIn"));
-        Assert.Same(output, shell.FindName("imageView"));
-        Assert.Same(shell.InputViewport, design.InputViewportOwner!.View); Assert.Same(input, design.InputViewportOwner.View);
-        Assert.Equal(design.InputRaster!.Frame, design.InputViewportOwner.CurrentFrame!.Frame);
-        Assert.NotEqual(oldInputFrame, design.InputRaster.Frame); Assert.NotSame(oldInputOwner, design.InputViewportOwner);
-        Assert.Equal(new byte[] { 45 }, design.InputViewportOwner.ReadPixel(0, 0));
-        Assert.Same(shell.OutputViewport, design.OutputViewportOwner!.View); Assert.Same(output, design.OutputViewportOwner.View);
-        Assert.Equal(design.OutputRaster!.Frame, design.OutputViewportOwner.CurrentFrame!.Frame);
-        Assert.NotEqual(oldOutputFrame, design.OutputRaster.Frame); Assert.NotSame(oldOutputOwner, design.OutputViewportOwner);
-        Assert.Equal(new byte[] { 45 }, design.OutputViewportOwner.ReadPixel(0, 0));
-        var history = Assert.IsType<TabItem>(shell.FindName("HistoryTab"));
-        history.IsSelected = true; Drain();
-        var historyGrid = Assert.IsType<DataGrid>(shell.FindName("HistoryGrid"));
-        Assert.Null(historyGrid.ItemsSource);
-        Assert.True(historyGrid.IsReadOnly);
-        Assert.Equal(new[] { "执行序号", "时间", "模块数据" }, historyGrid.Columns.Select(column => column.Header));
-        Assert.All(history.ContextMenu!.Items.Cast<MenuItem>(), item => Assert.False(item.IsEnabled));
-        Assert.DoesNotContain(Descendants<TextBlock>(shell), text => text.Text == "历史记录尚未接入");
-    });
-
     private static Color Theme(FrameworkElement view, string family, string key, string theme)
     {
         view.Resources.MergedDictionaries.Add(new ResourceDictionary

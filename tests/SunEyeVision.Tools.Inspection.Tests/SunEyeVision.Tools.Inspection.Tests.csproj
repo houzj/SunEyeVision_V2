@@ -37,6 +37,18 @@
     <ProjectReference Include="../../tools/SunEyeVision.ContourMatch/SunEyeVision.Tool.ContourMatch.csproj">
       <Private>false</Private>
     </ProjectReference>
+    <ProjectReference Include="../../tools/SunEyeVision.DivideImage/SunEyeVision.Tool.DivideImage.csproj">
+      <Private>false</Private>
+    </ProjectReference>
+    <ProjectReference Include="../../tools/SunEyeVision.PixelCount/SunEyeVision.Tool.PixelCount.csproj">
+      <Private>false</Private>
+    </ProjectReference>
+    <ProjectReference Include="../../tools/SunEyeVision.IntensityMeasure/SunEyeVision.Tool.IntensityMeasure.csproj">
+      <Private>false</Private>
+    </ProjectReference>
+    <ProjectReference Include="../../tools/SunEyeVision.ColorExtract/SunEyeVision.Tool.ColorExtract.csproj">
+      <Private>false</Private>
+    </ProjectReference>
     <ProjectReference Include="../../tools/SunEyeVision.GrayMatch/SunEyeVision.Tool.GrayMatch.csproj">
       <Private>false</Private>
     </ProjectReference>

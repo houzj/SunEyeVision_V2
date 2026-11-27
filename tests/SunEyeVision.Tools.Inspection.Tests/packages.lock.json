@@ -298,6 +298,14 @@
           "SunEyeVision.Plugin.Wpf": "[2.0.0-alpha.8, )"
         }
       },
+      "SunEyeVision.Tool.ColorExtract.Runtime": {
+        "type": "Project",
+        "dependencies": {
+          "SunEyeVision.HalAdapter.Runtime": "[2.0.0-alpha.8, )",
+          "SunEyeVision.Plugin.Contracts": "[2.0.0-alpha.8, )",
+          "SunEyeVision.Plugin.Wpf": "[2.0.0-alpha.8, )"
+        }
+      },
       "SunEyeVision.Tool.ContourMatch.Runtime": {
         "type": "Project",
         "dependencies": {
@@ -305,6 +313,13 @@
           "SunEyeVision.HalAdapter.Runtime": "[2.0.0-alpha.8, )",
           "SunEyeVision.Plugin.Contracts": "[2.0.0-alpha.8, )",
           "SunEyeVision.Plugin.TemplateStudio": "[2.0.0-alpha.8, )",
+          "SunEyeVision.Plugin.Wpf": "[2.0.0-alpha.8, )"
+        }
+      },
+      "SunEyeVision.Tool.DivideImage.Runtime": {
+        "type": "Project",
+        "dependencies": {
+          "SunEyeVision.Plugin.Contracts": "[2.0.0-alpha.8, )",
           "SunEyeVision.Plugin.Wpf": "[2.0.0-alpha.8, )"
         }
       },
@@ -316,7 +331,23 @@
           "SunEyeVision.Plugin.Wpf": "[2.0.0-alpha.8, )"
         }
       },
+      "SunEyeVision.Tool.IntensityMeasure.Runtime": {
+        "type": "Project",
+        "dependencies": {
+          "SunEyeVision.HalAdapter.Runtime": "[2.0.0-alpha.8, )",
+          "SunEyeVision.Plugin.Contracts": "[2.0.0-alpha.8, )",
+          "SunEyeVision.Plugin.Wpf": "[2.0.0-alpha.8, )"
+        }
+      },
       "SunEyeVision.Tool.MarkFind.Runtime": {
+        "type": "Project",
+        "dependencies": {
+          "SunEyeVision.HalAdapter.Runtime": "[2.0.0-alpha.8, )",
+          "SunEyeVision.Plugin.Contracts": "[2.0.0-alpha.8, )",
+          "SunEyeVision.Plugin.Wpf": "[2.0.0-alpha.8, )"
+        }
+      },
+      "SunEyeVision.Tool.PixelCount.Runtime": {
         "type": "Project",
         "dependencies": {
           "SunEyeVision.HalAdapter.Runtime": "[2.0.0-alpha.8, )",

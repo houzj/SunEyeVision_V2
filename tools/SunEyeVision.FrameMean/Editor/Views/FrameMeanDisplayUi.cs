@@ -4,7 +4,7 @@ using SunEyeVision.Tool.FrameMean.Runtime;
 
 namespace SunEyeVision.Tool.FrameMean.Wpf;
 
-/// <summary>帧均值结果页显示声明：只有原厂 ResultShow 页的 CheckZone 一行。</summary>
+/// <summary>帧平均结果页显示声明：只有原厂 ResultShow 页的 CheckZone 一行。</summary>
 internal static class FrameMeanDisplayUi
 {
     private sealed class Declaration : IDisplayDeclaration

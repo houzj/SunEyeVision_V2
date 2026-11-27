@@ -12,6 +12,15 @@ namespace SunEyeVision.Tool.MarkFind.Runtime;
 /// 原件把「匹配结果」与「直线域」分成两项，但两者画的是同一组匹配框线
 /// （<c>MarkFindDialogUI.xaml.cs:903 DrawLinesAndPoints</c>）；本框架的外观槽位只有一个匹配框组，
 /// 故合并为「匹配结果」一项，差异记录在交接单。
+///
+/// <para>
+/// <b>能力边界</b>：原件 <c>IMVSMarkFindModuDisplay.xml</c> 还有一个
+/// <c>&lt;Object Name="Line Result" Type="line"&gt;</c>，其数据来自
+/// <c>LineStartPointX</c> / <c>LineStartPointY</c> / <c>LineEndPointX</c> / <c>LineEndPointY</c>
+/// ——即原件支持「线标记」查找。本工具目前只实现轮廓标记（<c>OutlinePoints</c>），
+/// 线标记与其显示组<b>均未迁移</b>，也未列入 <see cref="MarkFindResult.Unavailable"/>。
+/// 需要线标记能力时要连同这四个输出一起补，而不是只补一个显示组。
+/// </para>
 /// </remarks>
 public static class MarkFindResultDisplay
 {
@@ -64,7 +73,9 @@ public static class MarkFindResultDisplay
                 type.Shape == ValueShape.Record ? FieldEditorKind.Record : FieldEditorKind.Scalar, null, null, DeclaredFieldTemplateKey.FromPort(type, type.Shape == ValueShape.Record ? FieldEditorKind.Record : FieldEditorKind.Scalar))
             {
                 Layout = new FieldLayout("结果显示", section, Minimum: minimum, Maximum: maximum,
-                    Increment: increment ?? 1, DecimalPlaces: type == DataType.Number ? decimals : 0)
+                    // 原件没写精度时用契约默认 2；传 null 会被判为「无限定小数位」，
+            // 只允许内联常量/文本坐标，普通数值行会直接抛错。
+            Increment: increment ?? 1, DecimalPlaces: type == DataType.Number ? decimals ?? 2 : 0)
             }, value));
         }
         var ok = PresentationDeclarations.Color(102, 255, 0);

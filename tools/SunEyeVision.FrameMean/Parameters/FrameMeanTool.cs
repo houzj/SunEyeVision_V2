@@ -5,7 +5,7 @@ using SunEyeVision.Plugin.Contracts.Manifest;
 namespace SunEyeVision.Tool.FrameMean.Runtime;
 
 /// <summary>
-/// 帧均值 Runtime 入口（原厂 <c>IMVSFrameMeanModuVA</c>）。
+/// 帧平均 Runtime 入口（原厂 <c>IMVSFrameMeanModuVA</c>）。
 /// 声明与契约生成全部由 <see cref="ToolDefinition{TSettings,TOutput}"/> 承担，
 /// 本类只保留：声明来源、算法会话与运行期初始化。
 /// </summary>

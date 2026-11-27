@@ -253,6 +253,14 @@
           "SunEyeVision.Plugin.Wpf": "[2.0.0-alpha.8, )"
         }
       },
+      "SunEyeVision.Tool.IntensityMeasure.Runtime": {
+        "type": "Project",
+        "dependencies": {
+          "SunEyeVision.HalAdapter.Runtime": "[2.0.0-alpha.8, )",
+          "SunEyeVision.Plugin.Contracts": "[2.0.0-alpha.8, )",
+          "SunEyeVision.Plugin.Wpf": "[2.0.0-alpha.8, )"
+        }
+      },
       "SunEyeVision.Tool.PointPointMeasure.Runtime": {
         "type": "Project",
         "dependencies": {

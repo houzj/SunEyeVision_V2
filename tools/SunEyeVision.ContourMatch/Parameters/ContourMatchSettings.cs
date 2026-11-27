@@ -133,8 +133,12 @@ public sealed record ContourMatchSettings : IToolSettings<ContourMatchSettings>
     public bool OutlinePointsEnabled { get; init; }
     /// <summary>原件 UseMatchAllMode：全部搜索模式，默认 False；开启后参与搜索的模板集合扩展为全部模板。</summary>
     public bool UseMatchAllMode { get; init; }
-    /// <summary>原件 RangeScaleType：尺度范围类型，0=等比、1=X/Y 独立（走 HALCON 各向异性模型）。</summary>
-    public ContourMatchRangeScaleType RangeScaleType { get; init; }
+    /// <summary>
+    /// 原件 RangeScaleType：尺度范围类型，0=尺度范围、1=尺度范围XY（走 HALCON 各向异性模型）。
+    /// 原件该控件是 <c>RadioSelecterEx2</c>（整数 + EnumEntry，见 IMVSContourMatchModuAlgorithmTab.xml），
+    /// 平台对应 <c>DeclaredFieldTemplateKey.IntegerRadio</c>，要求 Int64 常量字段，故用 int 而非枚举。
+    /// </summary>
+    public int RangeScaleType { get; init; }
     /// <summary>原件 OKWhenNumIsZero：匹配个数为 0 时判定 OK，默认 False。</summary>
     public bool OkWhenCountIsZero { get; init; }
 

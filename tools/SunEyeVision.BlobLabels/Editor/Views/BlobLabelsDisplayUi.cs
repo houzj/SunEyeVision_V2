@@ -40,18 +40,20 @@ internal static class BlobLabelsDisplayUi
         {
             TextExpressions = expressions,
             GraphicDisplays = new[]
-                {
-                    BlobLabelsResultDisplay.Graphic, BlobLabelsResultDisplay.Inspection,
-                    BlobLabelsResultDisplay.ReferencePoint, BlobLabelsResultDisplay.RunPoint, BlobLabelsResultDisplay.Mask,
-                    BlobLabelsResultDisplay.Annulus
-                }
+            {
+                BlobLabelsResultDisplay.Graphic, BlobLabelsResultDisplay.Inspection,
+                // 原厂 Display.xml 的 Contour Point 是 outlinepoint（带 okcolor/ngcolor/opacity/linewidth），
+                // 属于图形组，不是纯可见性项。
+                BlobLabelsResultDisplay.Outline,
+                BlobLabelsResultDisplay.ReferencePoint, BlobLabelsResultDisplay.RunPoint, BlobLabelsResultDisplay.Mask,
+                BlobLabelsResultDisplay.Annulus
+            }
                 .Select(group => new SunEyeVision.Plugin.Wpf.Fields.NativeGraphicDisplayOptions(
                     group, Id(group, "visible"), Id(group, "ok"), Id(group, "ng"), Id(group, "opacity"), Id(group, "width")))
                 .ToArray(),
             VisibilityDisplays = new[]
             {
-                new SunEyeVision.Plugin.Wpf.Fields.NativeVisibilityDisplayOptions(Id(BlobLabelsResultDisplay.Text, "visible")),
-                new SunEyeVision.Plugin.Wpf.Fields.NativeVisibilityDisplayOptions(Id(BlobLabelsResultDisplay.Outline, "visible"))
+                new SunEyeVision.Plugin.Wpf.Fields.NativeVisibilityDisplayOptions(Id(BlobLabelsResultDisplay.Text, "visible"))
             },
             TextDisplays = new[]
             {

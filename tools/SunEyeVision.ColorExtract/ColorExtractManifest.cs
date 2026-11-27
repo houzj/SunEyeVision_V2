@@ -130,8 +130,11 @@ internal static class ColorExtractManifest
                 groupKey: "check-zone-annular",
                 ok: new ResultDisplayColor(0, 0, 255), ng: new ResultDisplayColor(255, 0, 0), width: 2),
             // 原件 Display.xml 的 Show Text：Content="Result:{0}" 绑定 ModuStatus。
+            // 原厂 Tab_Image Display 只有 CheckZone / FixtureInitPoint(CustomVisible=False) /
+            // FixtureRunPoint(CustomVisible=False) / CheckZoneAnnular 四项，没有 ResutlText，
+            // 所以「图像显示」里不该出现文本开关行；文本只在 TextDisplayGroup（文本显示）里配置。
             new ToolDisplayItem(ToolDisplayRole.Text, "文本",
-                groupKey: "text", textContent: ColorExtractResultDisplay.TextContent)
+                groupKey: "text", textContent: ColorExtractResultDisplay.TextContent, showVisible: false)
         }),
         ToolInputTemplate.Image,
         sections: new[]

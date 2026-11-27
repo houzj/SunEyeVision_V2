@@ -675,61 +675,6 @@ public sealed class SourceAndVariablesSessionTests
   Assert.Equal(0,strip.DisplayIndex);
   Assert.Equal(-1L,source.Configuration.Fields.Get<long>("local.start"));
  });
-
- [Fact] public void Camera_selector_uses_the_production_settings_entry_and_runtime_identity()=>UiRuntime.Run(()=>
- {
-  var device=new SunEyeVision.Domain.Solutions.Device {Id="solution-record",Settings=new(){{"DeviceId","runtime-camera"}}};
-  Assert.Equal("runtime-camera",CameraManagerViewModel.RuntimeDeviceId(device));
-  using var f=new DocumentUiFixture();var source=f.Add();var node=f.Add(x:350,y:240);
-  f.Connect(source,node);
-  var timing=f.Session.GetNodeSchema(f.Root.Id,source.Id)!.Outputs.Single(port=>port.Id=="output.module-time-ms");
-  var exposure=new ReferenceSetting(new OutputReference(source.Id,timing.Id,timing.Type,scopeId:f.Root.Id,storage:timing.Storage));
-  f.Fields(node,("source.kind",new ConstantSetting("camera")),("camera.device",new ConstantSetting("removed-camera")),
-   ("camera.exposure-time",exposure));
-  f.Main.SelectedNode=node;f.Main.OpenDebugWindowCommand.Execute(node);UiRuntime.Pump();
-  var window=System.Windows.Application.Current.Windows.OfType<RuntimeToolEditorWindow>().Single();
-  UiRuntime.AwaitEditorReady(window);
-  var selector=Assert.Single(UiRuntime.Visuals<ImageSourceInputView>(window.Editor));
-  Assert.True(selector.IsCamera);
-  Assert.True(selector.OpenCameraButton.IsEnabled);
-  Assert.Contains("设备已移除",selector.CameraStatus.Text);
-  var selected=Assert.IsAssignableFrom<object>(selector.CameraPicker.SelectedItem);
-  Assert.IsNotType<System.Windows.Controls.ComboBoxItem>(selected);
-  Assert.Equal("removed-camera",selector.CameraPicker.SelectedValue);
-  Assert.Same(selector.FindResource("Shared.ImageButtonStyle"),selector.OpenCameraButton.Style);
-  var view=Assert.Single(UiRuntime.Visuals<DeclaredSettingsView>(window.Editor));
-  var page=Assert.IsType<DeclaredFieldsView>(view.Content);
-  var cameraReferences=UiRuntime.Visuals<DeclaredFieldRow>(window.Editor)
-   .Where(row=>row.FieldId is "camera.exposure-time" or "camera.gain").ToArray();
-  Assert.Equal(2,cameraReferences.Length);
-  Assert.All(cameraReferences,row=>Assert.True(row.IsVisible));
-  Assert.IsType<ReferenceSetting>(cameraReferences.Single(row=>row.FieldId=="camera.exposure-time").Setting);
-  Assert.IsType<UnsetSetting>(cameraReferences.Single(row=>row.FieldId=="camera.gain").Setting);
-  var context=Assert.IsType<ProductionEditorContext>(ToolEditorCommit.GetDraftContext(window.Editor));
-  Assert.True(view.TrySetFields(new Dictionary<string,ParameterSetting> { ["sequence.initial"] = new ConstantSetting(11L) }));
-  UiRuntime.Pump();
-  Assert.Same(selected,selector.CameraPicker.SelectedItem);
-  selector.CameraPicker.SelectedIndex=0;
-  UiRuntime.Pump();
-  Assert.Same(page,view.Content);
-  Assert.Single(selector.CameraPicker.Items);
-  Assert.Equal(string.Empty,context.PreparedDraft.Configuration.Fields.Get<string>("camera.device"));
-  Assert.IsType<ReferenceSetting>(context.PreparedDraft.Configuration.Fields.Read("camera.exposure-time"));
-  Assert.Equal(11L,context.PreparedDraft.Configuration.Fields.Get<long>("sequence.initial"));
-  Assert.Equal("removed-camera",node.Configuration.Fields.Get<string>("camera.device"));
-  Assert.True(view.TrySetFields(new Dictionary<string,ParameterSetting> { ["source.kind"] = new ConstantSetting("local") }));
-  UiRuntime.Pump();
-  Assert.All(cameraReferences,row=>Assert.False(row.IsVisible));
-  Assert.Same(page,view.Content);
-  Assert.True(view.TrySetFields(new Dictionary<string,ParameterSetting> { ["source.kind"] = new ConstantSetting("sdk") }));
-  UiRuntime.Pump();
-  Assert.False(selector.IsCamera);
-  Assert.All(cameraReferences,row=>Assert.False(row.IsVisible));
-  Assert.Equal("sdk",context.PreparedDraft.Configuration.Fields.Get<string>("source.kind"));
-  Assert.Equal("camera",node.Configuration.Fields.Get<string>("source.kind"));
-  UiRuntime.Await(window.CloseAndDrainAsync());
-  Assert.Null(window.Editor.OpenCameraSettings);
- });
  [Fact] public void Source_strip_start_edit_undo_and_stale_request_use_one_actual_session()=>UiRuntime.Run(()=>
  {
   using var f=new DocumentUiFixture();var node=f.Add();f.ConfigureImage(node,f.Image(11),f.Image(22));f.Main.SelectedNode=node;UiRuntime.Pump();

@@ -220,7 +220,6 @@ public partial class ImageViewBox : Control, INotifyPropertyChanged, IComponentC
 	// pointsImage is an external bitmap overlay in mapcanvas coordinates. It
 	// must be rebuilt after WPF applies the Viewbox scale/offset/layout change.
 	// This mirrors the original HikImageView.needFlashPoint path.
-	private bool needFlashPoints = false;
 
 	public bool needFlash = false;
 
@@ -1456,20 +1455,6 @@ public partial class ImageViewBox : Control, INotifyPropertyChanged, IComponentC
 	{
 		ImageViewBox imageViewBox = d as ImageViewBox;
 		imageViewBox.OnPropertyChanged("ThicknessScale");
-		imageViewBox.RequestExternalShapeRefresh();
-	}
-
-	private void RequestExternalShapeRefresh()
-	{
-		needFlashPoints = true;
-	}
-
-	private void RefreshExternalShapes()
-	{
-		if (Template?.FindName("mShapeView", this) is ShapeItemsPage page)
-		{
-			page.RefreshMultiPointShapes();
-		}
 	}
 
 	private static void ImageSourceChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
@@ -1787,7 +1772,6 @@ public partial class ImageViewBox : Control, INotifyPropertyChanged, IComponentC
 			ClipImage();
 			needFlash = true;
 			needFlashExtern = true;
-			RequestExternalShapeRefresh();
 		}
 	}
 
@@ -1999,7 +1983,6 @@ public partial class ImageViewBox : Control, INotifyPropertyChanged, IComponentC
 	private void sfr_Changed(object sender, EventArgs e)
 	{
 		SetImageSource(isDirect: false, isInner: true);
-		RequestExternalShapeRefresh();
 		EnableZoomIn = ImageScale > 0.3;
 		double num = viewbox.ActualWidth * ImageScale;
 		double num2 = num / (double)ImageSourceWidth;
@@ -2061,7 +2044,6 @@ public partial class ImageViewBox : Control, INotifyPropertyChanged, IComponentC
 			viewbox.SetValue(Canvas.LeftProperty, position.X - mouseOffset.X + theLeft);
 			ClipImage();
 			needFlash = true;
-			RequestExternalShapeRefresh();
 			if (OnFreshExtendContent != null)
 			{
 				OnFreshExtendContent(this, null);
@@ -2228,7 +2210,6 @@ public partial class ImageViewBox : Control, INotifyPropertyChanged, IComponentC
 	{
 		OnPropertyChanged("ViewBoxScale");
 		OnPropertyChanged("ThicknessScale");
-		RequestExternalShapeRefresh();
 	}
 
 	private void mainGrid_SizeChanged(object sender, SizeChangedEventArgs e)
@@ -2246,7 +2227,6 @@ public partial class ImageViewBox : Control, INotifyPropertyChanged, IComponentC
 		InitClipImage();
 		SetImageSource();
 		needFlashExtern = true;
-		RequestExternalShapeRefresh();
 	}
 
 	private void InitClipImage()
@@ -2265,13 +2245,6 @@ public partial class ImageViewBox : Control, INotifyPropertyChanged, IComponentC
 			needFlash = false;
 			SetAboveCanvas();
 			NeedRefreshShapes = true;
-			RefreshExternalShapes();
-		}
-		if (needFlashPoints)
-		{
-			needFlashPoints = false;
-			NeedRefreshShapes = true;
-			RefreshExternalShapes();
 		}
 		if (needFlashExtern)
 		{

@@ -27,6 +27,23 @@ public static class DesktopToolPresentation
             var draft=new ToolSettingsEditSession(admission.Definition,fields);
             var editor=admission.EditorEntryType;
             options??=new();
+            // 框架按声明建 ROI 组需要工具的两份声明：schema.RoiGroups（组结构）与 RoiEdit（文档定义）。
+            // 后者只存在于 IToolDefinition 上，宿主在这里注入，工具不再自行组装。
+            if(options.RoiEdit is null && admission.Definition.RoiEdit is {} roiEdit)
+                options=options with { RoiEdit = roiEdit };
+            // 原厂 Category 与参数行同源：ROI/位置修正分组即使组内没有设置字段也要登记成参数页分组。
+            // 声明在工具的契约里（执行契约的 RoiGroups/AssistGroups），由框架注入，工具不自建。
+            if(options.ExtraSections is null && admission.Definition is IToolDefinition definition)
+            {
+                var sections = definition.Describe().RoiGroups
+                    .Select(group => (group.Page, group.Section))
+                    .Concat(definition.Describe().AssistGroups.Select(group => (group.Page, group.Section)))
+                    .Where(item => item.Page is not null)
+                    .Select(item => (item.Page!, item.Section))
+                    .Distinct()
+                    .ToArray();
+                if(sections.Length != 0) options = options with { ExtraSections = sections };
+            }
             inner=editor is null ? new DeclaredSettingsView(draft,options) :
                 (CreateFactory(editor)).CreateSettingsView(draft,options)
                 ??throw new InvalidOperationException("Settings view factory returned null.");

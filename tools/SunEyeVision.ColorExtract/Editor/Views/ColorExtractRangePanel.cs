@@ -37,6 +37,12 @@ public sealed class ColorExtractRangePanel : UserControl
 
     public bool HasPendingEdits { get; private set; }
 
+    /// <summary>
+    /// 原厂运行参数模板在颜色空间与通道一之间的「颜色区域选择」行
+    /// （<c>paramusercontroldatatemplate.xaml:93</c> 重挂的 RoiSelectControl）。
+    /// </summary>
+    public void SetRoiRow(System.Windows.FrameworkElement? row) => _list.SetRoiRow(row);
+
     private void Reload()
     {
         _loading = true;

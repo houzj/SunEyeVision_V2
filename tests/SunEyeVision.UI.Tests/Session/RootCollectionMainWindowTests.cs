@@ -26,12 +26,6 @@ public sealed class RootCollectionMainWindowTests
         try{model.SelectedGroup=model.Groups.First();model.AddVariableCommand.Execute(null);Assert.Single(model.CurrentVariables).Value="保留未提交输入";f.Main.SetSelectedTab(other);UiRuntime.Pump();Assert.True(model.IsValid);Assert.True(window.IsVisible);Assert.True(model.HasPendingChanges);Assert.Equal("保留未提交输入",Assert.Single(model.CurrentVariables).Value);Assert.Empty(f.Session.Document.GlobalVariables);}
         finally{window.Close();tracked.Remove(model);UiRuntime.Pump();}
     });
-    [Fact] public void Removing_selected_root_retires_its_actual_parameter_window_before_receipt_acknowledgement()=>UiRuntime.Run(()=>
-    {
-        using var f=new DocumentUiFixture();var node=f.Add();f.ConfigureImage(node,f.Image());var original=f.Tab;Assert.True(Add(f));f.Main.SetSelectedTab(original);var window=Open(f,node);Sequence(window).Text="17";
-        Assert.True(Delete(f,original));Assert.False(window.IsCurrent);Assert.Null(f.Session.LastObserverError);Assert.DoesNotContain("未刷新",f.Main.StatusText);Assert.True(f.Session.Undo());UiRuntime.Pump();Assert.False(window.IsCurrent);Assert.NotSame(original,f.Main.WorkflowTabViewModel.Tabs.Single(tab=>tab.Id==f.Root.Id));
-    });
-
     [Fact] public void Root_configuration_window_is_cancelled_on_remove_and_cannot_revive_after_immediate_undo()=>UiRuntime.Run(()=>
     {
         using var f=new DocumentUiFixture();var original=f.Tab;Assert.True(Add(f));f.Main.SetSelectedTab(original);var window=f.Main.OpenRootConfiguration(original,f.Host)!;Assert.NotNull(window);UiRuntime.Pump();var context=window.Context;

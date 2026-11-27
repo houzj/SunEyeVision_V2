@@ -1,58 +1,57 @@
+using System;
 using System.Windows;
+using System.Windows.Automation;
 using System.Windows.Controls;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
-using SunEyeVision.Plugin.Wpf.Fields;
 
 namespace SunEyeVision.Tool.PixelCount.Wpf.Views;
 
 /// <summary>
-/// 原厂 <c>PixelModuRangeConfigList</c> 的命令条：只负责增减有效区间数量。
-/// 与旧版的关键差别——**不持有草稿**：DataContext 就是区间数量那一行（<see cref="FieldRowModel"/>），
-/// 增减经 <see cref="FieldRowModel.StepCommand"/> 走宿主的校验与提交通道。
-/// 错误提示由平台行模板按 <see cref="FieldRowModel.HasErrorA"/> 显示，工具不绘制任何行内文案。
-/// 区间行本身仍是声明字段（32 组固定槽位），工具层不创建任何输入控件。
+/// 原厂 <c>RangeConfigListPanel</c> 的命令条（decompiled/…/IMVSPixelCountModuVAControl.UI/RangeConfigListPanel.xaml:26-39）：
+/// 标题「阈值范围」→ 区间行列表 → 底部一排「＋」（加一条）与「⊗」（删一条，DelEnable 才显示）。
+/// 命令条自己不带草稿：条数由工具经宿主通道读写（<c>range.count</c>），
+/// 可见区间行数由工具按条数切换槽位行显隐。
 /// </summary>
 public sealed class PixelCountRangeCommands : UserControl
 {
+    private readonly Func<long> _readCount;
+    private readonly Action<long> _applyCount;
     private readonly Button _delete;
+    private long _lastCount = -1;
 
-    public PixelCountRangeCommands()
+    public PixelCountRangeCommands(Func<long> readCount, Action<long> applyCount)
     {
-        var add = IconButton("add_normal.png", new Thickness(7, 6, 0, 0));
+        _readCount = readCount ?? throw new ArgumentNullException(nameof(readCount));
+        _applyCount = applyCount ?? throw new ArgumentNullException(nameof(applyCount));
+        var add = IconButton("add_normal.png", new Thickness(7, 6, 0, 0), 20);
         add.Click += (_, _) => Step(1);
-        _delete = IconButton("delete_normal.png", new Thickness(4, 4, 0, 0));
+        AutomationProperties.SetName(add, "增加阈值区间");
+        _delete = IconButton("delete_normal.png", new Thickness(4, 4, 0, 0), 24);
         _delete.Click += (_, _) => Step(-1);
+        AutomationProperties.SetName(_delete, "删除阈值区间");
         var commands = new StackPanel { Orientation = Orientation.Horizontal };
         commands.Children.Add(add);
         commands.Children.Add(_delete);
         Content = new StackPanel { Margin = new Thickness(0, 4, 0, 4), Children = { commands } };
-        DataContextChanged += (_, _) => Refresh();
-    }
-
-    private FieldRowModel? Model => DataContext as FieldRowModel;
-
-    private void Step(int delta)
-    {
-        if (Model is not { } model) return;
-        model.StepCommand.Execute(delta);
         Refresh();
     }
 
-    private void Refresh()
+    private void Step(int delta)
     {
-        if (Model is not { } model)
-        {
-            _delete.Visibility = Visibility.Collapsed;
-            return;
-        }
-        var count = model.CurValueA switch
-        {
-            long value => value,
-            int value => value,
-            _ => 1L
-        };
-        // 原厂 DelEnable：只剩一条时删除按钮不可用。
+        var current = _readCount();
+        var next = current + delta;
+        // 原厂 DelEnable：只剩一条时删除按钮不可用（命令条自身不出错态）。
+        if (next < 1) return;
+        _applyCount(next);
+        Refresh();
+    }
+
+    /// <summary>按当前条数刷新删除按钮可见性（原厂 DelEnable）。</summary>
+    public void Refresh()
+    {
+        var count = _readCount();
+        _lastCount = count;
         _delete.Visibility = count > 1 ? Visibility.Visible : Visibility.Collapsed;
     }
 
@@ -60,10 +59,12 @@ public sealed class PixelCountRangeCommands : UserControl
     /// 图标命令按钮：外观取自公共层 <c>IconCommandButtonStyle</c>，图标资源同样来自平台；
     /// 工具只决定“用哪个图标、放在哪”，不自绘按钮样式（原厂规则）。
     /// </summary>
-    private static Button IconButton(string name, Thickness margin) => new()
+    private static Button IconButton(string name, Thickness margin, double size) => new()
     {
         Style = Application.Current?.TryFindResource("IconCommandButtonStyle") as Style,
         Margin = margin,
+        Width = size,
+        Height = size,
         Content = new Image
         {
             Stretch = Stretch.None,

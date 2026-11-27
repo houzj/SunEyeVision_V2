@@ -8,6 +8,7 @@ using SunEyeVision.Plugin.Wpf.Adapters.Display;
 using SunEyeVision.Plugin.Wpf.Adapters.Fields;
 using SunEyeVision.Plugin.Wpf.Native.Dependencies.PresentationControls.RenderInterface;
 using SunEyeVision.Plugin.Wpf.Native.Display.ImageViewport.Base.ImageView;
+using System.Diagnostics;
 
 namespace SunEyeVision.Plugin.Wpf.Presenters.Display;
 
@@ -28,6 +29,13 @@ public sealed partial class NativeResultViewport
 {
     private readonly NativeResultShapeLimits _shapeLimits;
     private readonly List<ShapeLayer> _shapeLayers = new();
+
+    /// <summary>
+    /// 持久的形状集合。原件 RenderControlBase.UpdateShapesWithCallBackData 只 ShapeList.Clear()
+    /// 再 Add（RenderControlBase.xaml.cs:1032/1076/1092），集合实例始终唯一；
+    /// 换实例会让 ShapeItemsPage 重绑 ItemsSource，原有可视元素全部丢弃。
+    /// </summary>
+    private ObservableCollection<object>? _shapeCollection;
     private long _shapeVersion, _installedShapeVersion = -1;
     private bool _installingShapes, _shapeDirty;
     private object? _installedShapeCollection;
@@ -60,9 +68,11 @@ public sealed partial class NativeResultViewport
         _view.Dispatcher.VerifyAccess(); ObjectDisposedException.ThrowIf(_disposed, this);
         var layer = new TextLayer(this, order); _shapeLayers.Add(layer); return layer;
     }
-    private void SizeChanged(object sender, SizeChangedEventArgs args) => QueueRefresh();
-    private void ViewChanged(object? sender, PropertyChangedEventArgs args)
-    { if (args.PropertyName is "ControlToImageRadio" or "NeedRefreshShapes") QueueRefresh(); }
+    // 尺寸与比例变化不重装 ShapeList：原件 ImageViewBox.xaml:37 把 ControlToImageRadio /
+    // ImageSourceWidth / ImageSourceHeight 全部绑定到 ShapeItemsPage 的同名 DP，
+    // 各形状控件随 DP 变化自行重算几何，宿主无需重新装配。
+    private void SizeChanged(object sender, SizeChangedEventArgs args) { }
+    private void ViewChanged(object? sender, PropertyChangedEventArgs args) { }
     private static IEnumerable<T> Descendants<T>(DependencyObject root) where T : DependencyObject
     {
         for (var i = 0; i < VisualTreeHelper.GetChildrenCount(root); i++)
@@ -88,8 +98,16 @@ public sealed partial class NativeResultViewport
         if (failures.Count != 0) throw new AggregateException("原结果提示退场失败。", failures);
         return current();
     }
+    /// <summary>
+    /// 形状层变化后必须同步装配。
+    /// 原件 RenderControlBase.xaml.cs:992 的 Dispatcher.BeginInvoke 之所以能异步，
+    /// 是因为它还有 imageView_OnSetImageEnd（:1008）在图像设置完成时同步兜底装配；
+    /// 本方的图像绑定（ResultImagePane.TryPresent）与几何提交（RefreshResultDisplayCore）
+    /// 分属两个阶段，Present 之后形状才就绪，没有另一条同步路径兜底，
+    /// 若在此排队就会跨帧，表现为「图像先变、图形随后追过去」。
+    /// </summary>
     private void ShapesChanged()
-    { ++_shapeVersion; InstallShapes(false); QueueRefresh(); }
+    { ++_shapeVersion; WriteRenderTiming("shapes-changed", CurrentFrame, _shapeVersion); InstallShapes(false); }
     private void MutableShapeChanged()
     {
         var previous = _shapeVersion++;
@@ -101,6 +119,7 @@ public sealed partial class NativeResultViewport
     }
     private void InstallShapes(bool layoutRefresh)
     {
+        var started = Stopwatch.GetTimestamp();
         if (_installingShapes) { _shapeDirty = true; return; }
         var receipt = CurrentFrame; if (receipt is null || !Current(receipt)) return;
         _installingShapes = true; _shapeDirty = false;
@@ -133,10 +152,15 @@ public sealed partial class NativeResultViewport
             var values = NativeShapeProjection.MergePointBatches(active.SelectMany(shape => shape.PresentationItems ?? shape.Items).ToArray());
             // Point pixels are separate from Canvas; rebuild the complete owned aggregate.
             _view.ClearExternShapes();
-            _view.ShapeList = values.Length == 0 ? null : new ObservableCollection<object>(values);
+            // 原件形态：ShapeList 实例唯一，只 Clear 再填充（RenderControlBase.xaml.cs:1032）。
+            _shapeCollection ??= new ObservableCollection<object>();
+            if (!ReferenceEquals(_view.ShapeList, _shapeCollection)) _view.ShapeList = _shapeCollection;
+            _shapeCollection.Clear();
+            foreach (var value in values) _shapeCollection.Add(value);
             if (!Still()) return;
-            _installedShapeCollection = _view.ShapeList;
+            _installedShapeCollection = _shapeCollection;
             _shapePage = page; _shapeContext = context; _installedShapeVersion = version;
+            WriteRenderTiming("shapes-installed", receipt, version, (long)Stopwatch.GetElapsedTime(started).TotalMilliseconds);
         }
         finally
         {

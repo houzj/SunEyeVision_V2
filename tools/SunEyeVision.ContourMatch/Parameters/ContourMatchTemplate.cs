@@ -249,7 +249,7 @@ public sealed class ContourMatchTemplate
         using var scaleMax = new HTuple(scaleUpper);
         using var scaleStep = new HTuple("auto");
         // 原厂「尺度范围XY」：X/Y 尺度独立 → HALCON 各向异性形状模板（行列方向各自尺度范围）。
-        var anisotropic = settings.RangeScaleType == ContourMatchRangeScaleType.XY;
+        var anisotropic = settings.RangeScaleType == 1;
         HTuple modelId;
         if (anisotropic)
         {
@@ -320,7 +320,7 @@ public sealed class ContourMatchTemplate
         using var numLevels = new HTuple(0);
         using var greediness = new HTuple(0.9);
         HTuple rows, columns, angles, scores, scaleRows, scaleColumns;
-        if (settings.RangeScaleType == ContourMatchRangeScaleType.XY)
+        if (settings.RangeScaleType == 1)
         {
             using var rowMin = new HTuple(Math.Clamp(Math.Min(settings.ScaleYStart, 0.5) * 0.9, 0.1, 10));
             using var rowMax = new HTuple(Math.Clamp(Math.Max(settings.ScaleYEnd, 2.0) * 1.1, 0.1, 10));

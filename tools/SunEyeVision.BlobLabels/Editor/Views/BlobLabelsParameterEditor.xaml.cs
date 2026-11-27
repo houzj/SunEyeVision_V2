@@ -63,7 +63,7 @@ public partial class BlobLabelsParameterEditor : UserControl, IToolSettingsView,
         var displayOptions = BlobLabelsDisplayUi.Configure(options);
         var composed = displayOptions with
         {
-            InputSection = options.InputSection ?? "鍩烘湰鍙傛暟",
+            InputSection = options.InputSection ?? "基本参数",
             PageOnlyPages = (options.PageOnlyPages ?? Array.Empty<string>())
                 .Concat(new[] { "基本参数", "运行参数", "结果显示" })
                 .Distinct(StringComparer.Ordinal)

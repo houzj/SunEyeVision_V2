@@ -87,6 +87,46 @@ public sealed class NativeRoiEditor : Decorator,IDisposable
     // 原厂两段式：阻断态（无 session）点形状按钮仍呈现选中样式（用户实机对照）。
     // UnboundContext 每次 Bind(null) 都会重建，选中态必须落在 owner 上才能跨重建保持。
     internal string? UnboundShape {get;set;}
+    /// <summary>
+    /// 原厂 RoiSelecter 的选中形状：有绘制会话时取当前绘制种类，无会话时取阻断态选中项。
+    /// 供运行参数页的「颜色区域选择」行与基本参数页的 ROI 行共用同一份状态。
+    /// </summary>
+    public string? ActiveShape=>_session is {} session?session.ActiveDraw?.Kind:UnboundShape;
+    /// <summary>形状状态变化（点按钮或会话开始/结束绘制）。</summary>
+    public event Action? ShapeChanged;
+    /// <summary>
+    /// 原厂 RoiSelecter 的点击语义：同一形状再点取消，其余开始绘制该形状；
+    /// 无会话时只改选中样式（两段式，等图像落定时按选中形状起画）。
+    /// </summary>
+    public bool ToggleShape(string kind)
+    {
+        if(_disposed||string.IsNullOrWhiteSpace(kind))return false;
+        if(_session is not {} session||!session.IsCurrent)
+        {
+            var next=string.Equals(UnboundShape,kind,StringComparison.Ordinal)?null:kind;
+            if(string.Equals(UnboundShape,next,StringComparison.Ordinal))return false;
+            UnboundShape=next;RaiseShapeChanged();return true;
+        }
+        session.ValueChangedCommand.Execute(ToRoiType(kind));
+        RaiseShapeChanged();return true;
+    }
+    private static Native.Dependencies.ParameterSchema.ParamTab.RoiType ToRoiType(string kind)=>kind switch
+    {
+        "rectangle"=>Native.Dependencies.ParameterSchema.ParamTab.RoiType.Box,
+        "annulus"=>Native.Dependencies.ParameterSchema.ParamTab.RoiType.SectorRing,
+        "sector"=>Native.Dependencies.ParameterSchema.ParamTab.RoiType.Sector,
+        "polygon"=>Native.Dependencies.ParameterSchema.ParamTab.RoiType.Polygon,
+        _=>throw new NotSupportedException("该原绘制类型尚未接入："+kind)
+    };
+    private void RaiseShapeChanged()
+    {
+        ShapeChanged?.Invoke();
+        switch(NativeView.DataContext)
+        {
+            case UnboundContext unbound:unbound.RaiseShapesChanged();break;
+            case Context bound:bound.RaiseShapesChanged();break;
+        }
+    }
     public event Action? PendingChanged;
     private void OnPendingChanged(object sender,TextChangedEventArgs args)
     {if(!_disposed&&!_projecting&&!_committing&&!_suspended)PendingChanged?.Invoke();}
@@ -162,7 +202,13 @@ public sealed class NativeRoiEditor : Decorator,IDisposable
     }
     private void Project()=>Project(false);
     private void OnDrawStateChanged(object? sender,System.ComponentModel.PropertyChangedEventArgs args)
-    {if(!_disposed&&args.PropertyName==nameof(NativeRoiSession.ActiveDraw)&&ReferenceEquals(sender,_session)&&NativeView.DataContext is Context context)context.RefreshTools();}
+    {
+        if(_disposed||!ReferenceEquals(sender,_session))return;
+        if(args.PropertyName!=nameof(NativeRoiSession.ActiveDraw))return;
+        if(NativeView.DataContext is Context context)context.RefreshTools();
+        // 绘制开始/结束都会改变选中形状，运行参数页的形状行要跟着走。
+        ShapeChanged?.Invoke();
+    }
     private void Project(bool force)
     {
         if(_disposed)return;

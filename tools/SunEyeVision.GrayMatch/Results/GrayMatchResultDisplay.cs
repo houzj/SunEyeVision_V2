@@ -61,7 +61,9 @@ public static class GrayMatchResultDisplay
                 type.Shape == ValueShape.Record ? FieldEditorKind.Record : FieldEditorKind.Scalar, null, null, DeclaredFieldTemplateKey.FromPort(type, type.Shape == ValueShape.Record ? FieldEditorKind.Record : FieldEditorKind.Scalar))
             {
                 Layout = new FieldLayout("结果显示", section, Minimum: minimum, Maximum: maximum,
-                    Increment: increment ?? 1, DecimalPlaces: type == DataType.Number ? decimals : 0,
+                    // 原件没写精度时用契约默认 2；传 null 会被判为「无限定小数位」，
+            // 只允许内联常量/文本坐标，普通数值行会直接抛错。
+            Increment: increment ?? 1, DecimalPlaces: type == DataType.Number ? decimals ?? 2 : 0,
                     DialogGroup: dialog, DialogTitle: dialogTitle, DialogPrimary: primary)
             }, value));
         }

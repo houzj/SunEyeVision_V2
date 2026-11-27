@@ -94,8 +94,17 @@ public static class ResultDisplayFields
         // ROI/位置修正分组声明同样要透传：它们是参数页的合法分组键（原厂 Category 与参数行同源），
         // 此前合并时丢弃，导致 DeclaredSettingsView 读 draft.Schema.RoiGroups 恒为空，
         // 工具按声明归组时抛「Unknown declared presentation group.」。
+        // 显示行必须排在参数字段之后：DisplaySchema 自己的 Order 从 0 起，
+        // 直接拼接会让「图像显示」抢到「结果判断」前面（原厂 ResultShow 是
+        // 结果判断 → 图像显示 → 文本显示）。这里把显示行整体平移到参数最大序号之后。
+        var algorithmFields=algorithm.Presentation?.Fields??Array.Empty<FieldPresentation>();
+        var firstDisplayOrder=algorithmFields.Count==0?0:algorithmFields.Max(item=>item.Order)+1;
+        var displayFields=(display.Presentation?.Fields??Array.Empty<FieldPresentation>())
+            .Select((field,index)=>new FieldPresentation(field.FieldId,field.DisplayName,field.Group,firstDisplayOrder+index,field.Editor,
+                field.ChoiceKeys,field.ChoiceLabels,field.DisplayType){Layout=field.Layout})
+            .ToArray();
         return display.Inputs.Count==0?algorithm:new ToolSchema(algorithm.Inputs.Concat(display.Inputs),Array.Empty<Port>(),
-            new ToolPresentation((algorithm.Presentation?.Fields??Array.Empty<FieldPresentation>()).Concat(display.Presentation?.Fields??Array.Empty<FieldPresentation>())),
+            new ToolPresentation(algorithmFields.Concat(displayFields)),
             roiGroups: algorithm.RoiGroups, assistGroups: algorithm.AssistGroups,
             externalInputs: algorithm.ExternalInputs);
     }

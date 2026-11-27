@@ -190,13 +190,10 @@ static T? FindChild<T>(System.Windows.DependencyObject root) where T : System.Wi
     settings.View.Measure(new Size(680,800));settings.View.Arrange(new Rect(0,0,680,800));
     var pixelEditor=settings.View as SunEyeVision.Tool.PixelCount.Wpf.Views.PixelCountParameterEditor
         ?? FindDescendant<SunEyeVision.Tool.PixelCount.Wpf.Views.PixelCountParameterEditor>(settings.View);
-    if(!SunEyeVision.Plugin.Wpf.Fields.ParameterTemplateResources.IsRegistered("PixelCountRangeList"))
-     throw new Exception("PixelCount 未登记参数行模板 PixelCountRangeList。");
-    // 未选中页签的内容不进视觉树，因此这里验证「键可解析 + 承载控件可构造」，
-    // 而不是在视觉树里找实例。
-    if(SunEyeVision.Plugin.Wpf.Fields.ParameterTemplateResources.Find("PixelCountRangeList") is null)
-     throw new Exception("PixelCount 模板键无法解析。");
-    _ = new SunEyeVision.Tool.PixelCount.Wpf.Views.PixelCountRangeCommands();
+    // 原厂运行参数页的命令条不再是「区间数量」行的参数行模板：
+    // 它是区间列表下方的独立命令条（原厂 RangeConfigListPanel.xaml:26-39），
+    // 条数经宿主通道读写 range.count。
+    _ = new SunEyeVision.Tool.PixelCount.Wpf.Views.PixelCountRangeCommands(() => 1L, _ => { });
     mappedPages.SelectedPageIndex=0;
     Console.WriteLine("PASS: PixelCount 原厂范围列表命令条已按模板物化");
    }

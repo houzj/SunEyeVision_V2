@@ -31,13 +31,13 @@ public sealed class PixelCountParameterEditor : UserControl, IToolSettingsView, 
     private NativeStandardBasicPage? _basicPage;
     private DeclaredFieldsView? _settingsFields;
     private IToolSettingsDraft? _draft;
+    private Action<FieldSettings>? _acceptCandidate;
+    private PixelCountRangeCommands? _rangeCommands;
     private long _lastRangeCount = -1;
     private bool _disposed;
 
     public PixelCountParameterEditor()
     {
-        // 工具贡献的参数行模板（原厂合并 ResourceDictionary）；没有自定义模板时返回 false，不是错误。
-        ParameterTemplateResources.RegisterFromAssembly(typeof(PixelCountParameterEditor).Assembly);
         _editor = new DeclaredSettingsView { SelectedPageIndex = 0 };
         Content = _editor;
     }
@@ -51,21 +51,31 @@ public sealed class PixelCountParameterEditor : UserControl, IToolSettingsView, 
         ArgumentNullException.ThrowIfNull(draft);
         ArgumentNullException.ThrowIfNull(options);
         _draft = draft;
-        // 区间数量不再抑制：它由工具模板 PixelCountRangeList 渲染成原厂命令条，
-        // 行本身就落在“区间数量”声明的顺序位上（原厂命令条在区间列表上方）。
-        var suppressed = new HashSet<string>(options.SuppressedFieldRows ?? new HashSet<string>(), StringComparer.Ordinal)
-        {
-            PixelCountFields.RoiAreaType,
-            PixelCountFields.OutputMaskEnabled
-        };
+        _acceptCandidate = options.AcceptCandidate;
+        // 区间数量行本身不显示（原厂运行参数页只有「阈值范围」标题、区间行列表和底部命令条，
+        // 见 IMVSPixelCountModuVAControl.UI/RangeConfigListPanel.xaml:17-39）；
+        // 条数由底部命令条经宿主通道读写，行显隐由本类按条数切换。
         var previousPageBuilt = options.PageBuilt;
         var displayOptions = PixelCountDisplayUi.Configure(options);
+        // 抑制集合要合并：显示声明层（基准点/运行点）与本类（区域类型/输出掩膜/区间数量）各自加项，
+        // 覆盖会丢前者。
+        var suppressed = new HashSet<string>(displayOptions.SuppressedFieldRows ?? new HashSet<string>(), StringComparer.Ordinal)
+        {
+            PixelCountFields.RoiAreaType,
+            PixelCountFields.OutputMaskEnabled,
+            PixelCountFields.RangeCount
+        };
+        // 原厂命令条在区间列表下方：锚到最后一条槽位行之后（隐藏槽位折叠后即视觉上的最后一行之下）。
+        _rangeCommands = new PixelCountRangeCommands(ReadRangeCount, ApplyRangeCount);
+        var anchored = (options.AdditionalAnchoredContents ?? Array.Empty<AnchoredSettingsContent>()).ToList();
+        anchored.Add(new AnchoredSettingsContent(PixelCountFields.RangeMaximum(PixelCountRanges.MaximumCount - 1),
+            _rangeCommands, FollowAnchorVisibility: false));
         _editor.Bind(draft, displayOptions with
         {
             InputSection = options.InputSection ?? "基本参数",
             PageOnlyPages = (options.PageOnlyPages ?? Array.Empty<string>()).Concat(new[] { "基本参数", "运行参数", "结果显示" }).Distinct(StringComparer.Ordinal).ToArray(),
             SuppressedFieldRows = suppressed,
-            AdditionalAnchoredContents = options.AdditionalAnchoredContents,
+            AdditionalAnchoredContents = anchored,
             PageBuilt = (page, fields, input) =>
             {
                 previousPageBuilt?.Invoke(page, fields, input);
@@ -92,6 +102,34 @@ public sealed class PixelCountParameterEditor : UserControl, IToolSettingsView, 
             : 1;
 
     /// <summary>
+    /// 原厂命令条改条数：写 <c>range.count</c> 并立即切换槽位行显隐。
+    /// 写入走宿主通道（草稿候选 + 接受回调），与其它参数行同一套校验与提交。
+    /// </summary>
+    private void ApplyRangeCount(long count)
+    {
+        if (_disposed || _draft is null) return;
+        var clamped = Math.Clamp(count, 1, PixelCountRanges.MaximumCount);
+        try
+        {
+            _draft.ApplyFields(
+                new Dictionary<string, ParameterSetting>(StringComparer.Ordinal)
+                {
+                    [PixelCountFields.RangeCount] = new ConstantSetting(clamped)
+                },
+                candidate => _acceptCandidate?.Invoke(candidate));
+        }
+        catch (ArgumentException error)
+        {
+            // 宿主拒绝（越界或校验失败）：保持原条数，错误由行状态投影。
+            _lastRangeCount = ReadRangeCount();
+            return;
+        }
+        _lastRangeCount = clamped;
+        RefreshRangeVisibility();
+        _rangeCommands?.Refresh();
+    }
+
+    /// <summary>
     /// 区间数量经模板命令条写入后刷新槽位行显隐。原来由面板回调触发，
     /// 现在行值走统一的 Changed 事件，这里只在条数真的变化时重算。
     /// </summary>
@@ -99,6 +137,7 @@ public sealed class PixelCountParameterEditor : UserControl, IToolSettingsView, 
     {
         if (_disposed || _settingsFields is null || _draft is null) return;
         var count = ReadRangeCount();
+        _rangeCommands?.Refresh();
         if (count == _lastRangeCount) return;
         _lastRangeCount = count;
         RefreshRangeVisibility();
@@ -153,6 +192,8 @@ public sealed class PixelCountParameterEditor : UserControl, IToolSettingsView, 
         _editor.Changed -= OnEditorChanged;
         _settingsFields = null;
         _draft = null;
+        _acceptCandidate = null;
+        _rangeCommands = null;
         _basicPage?.Dispose();
         _basicPage = null;
         _editor.Dispose();

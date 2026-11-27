@@ -128,13 +128,28 @@ public sealed class ContourMatchTemplatePanel : IDisposable, ITemplatePanelHost
             return;
         }
         // 按原厂 xaml 逐字重写的新窗口（TemplateConfigWindow.xaml），替换原手写近似壳。
-        var window = new TemplateConfigWindow(
-            _draft, _acceptCandidate, () => { }, ExportTemplate, ImportTemplate,
-            AcceptTrainingRois, initial, _frames, templateIndex: Math.Max(_editIndex, 0),
-             matchPointLock: requireStoredImage,
-             createTemplateWithMasks: CreateTemplateFromWindow,
-             commitTemplate: CommitTemplateFromWindow)
-        { };
+        // 原件在打开窗口前先取当前帧，失败时弹框并放弃打开（FeaturepatMatchConfigPanalData.cs:273-286
+        // 的 try/catch → HikMessageBox → return null）。这里同样兜底：任何构造期异常
+        // （如未连接上游导致输入捕获失败）都转成可读提示，不允许冒到 UI 线程。
+        TemplateConfigWindow window;
+        try
+        {
+            window = new TemplateConfigWindow(
+                _draft, _acceptCandidate, () => { }, ExportTemplate, ImportTemplate,
+                AcceptTrainingRois, initial, _frames, templateIndex: Math.Max(_editIndex, 0),
+                matchPointLock: requireStoredImage,
+                createTemplateWithMasks: CreateTemplateFromWindow,
+                commitTemplate: CommitTemplateFromWindow)
+            { };
+        }
+        catch (Exception error)
+        {
+            _error = error.Message;
+            // 与 TemplateConfigData 的既有提示写法一致（原件此处是 HikMessageBox.Show + return null）。
+            System.Windows.MessageBox.Show(error.Message, "特征模板",
+                System.Windows.MessageBoxButton.OK, System.Windows.MessageBoxImage.Error);
+            return;
+        }
         window.ShowDialog();
     }
 
@@ -412,12 +427,35 @@ public sealed class ContourMatchTemplatePanel : IDisposable, ITemplatePanelHost
         if (payload.Length == 0) return new();
         try
         {
-            return ContourMatchTemplateSet.DecodeModels(payload);
+            var models = ContourMatchTemplateSet.DecodeModels(payload);
+            foreach (var item in models.Items)
+                if (item is TemplateModelItem<ContourMatchTemplate> { Model: { } template })
+                    item.Thumbnail = BuildThumbnail(template, item.Training);
+            return models;
         }
         catch (Exception error) when (error is ContourMatchCapabilityException or ArgumentException)
         {
             _error = "模板数据无法解析：" + error.Message;
             return new();
+        }
+    }
+
+    /// <summary>
+    /// 生成列表预览图。原厂右侧 98×98 ImageSource 来自 ModelImageData（训练图像叠加模型轮廓），
+    /// 不是裸的 CurImageDataA；无训练图像时返回 null，面板显示默认图。
+    /// </summary>
+    private static BitmapSource? BuildThumbnail(ContourMatchTemplate template, string? training)
+    {
+        if (template.Image is not { Length: > 0 } pixels || template.ImageWidth <= 0 || template.ImageHeight <= 0)
+            return null;
+        try
+        {
+            return ContourMatchTemplatePreview.Build(template, pixels,
+                ContourMatchTemplatePreview.TrainingCenter(training ?? "", template.ImageWidth, template.ImageHeight));
+        }
+        catch (ArgumentException)
+        {
+            return null;
         }
     }
 

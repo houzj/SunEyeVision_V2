@@ -45,14 +45,13 @@ public sealed class TemplateConfigPanelModel : ObservableObject
 {
     private readonly ITemplatePanelHost _host;
     private int _selectedIndex = -1;
-    private object? _preview;
     private string? _error;
 
     public TemplateConfigPanelModel(ITemplatePanelHost host)
     {
         _host = host ?? throw new ArgumentNullException(nameof(host));
         _host.Items.Changed += (_, _) => Refresh();
-        CreateCommand = new RelayCommand(_ => Execute(Create));
+        CreateCommand = new RelayCommand(_ => Execute(Create, selectLast: true));
         LoadCommand = new RelayCommand(_ => Execute(Load));
         EditCommand = new RelayCommand(_ => Execute(Edit), _ => _selectedIndex >= 0);
         DeleteAllCommand = new RelayCommand(_ => Execute(DeleteAll), _ => Models.Count > 0);
@@ -83,17 +82,45 @@ public sealed class TemplateConfigPanelModel : ObservableObject
             _selectedIndex = value;
             Raise();
             Raise(nameof(CanEdit));
+            Raise(nameof(Preview));
         }
     }
 
     public bool CanEdit => _selectedIndex >= 0;
 
-    /// <summary>预览图（原厂 98×98 imageView）。由工具在选中变化时提供。</summary>
+    /// <summary>
+    /// 预览图（原厂 98×98 imageView）。取当前选中项的缩略图；
+    /// 缩略图由工具生成并写入 <see cref="TemplateModelItem.Thumbnail"/>。
+    /// 无缩略图（如新建但尚未训练）时回退到原厂占位图。
+    /// </summary>
     public object? Preview
+        => _selectedIndex >= 0 && _selectedIndex < Models.Count
+            && Models[_selectedIndex].Thumbnail is { } thumbnail
+            ? thumbnail
+            : DefaultPreview.Value;
+
+    /// <summary>
+    /// 原厂占位图 <c>特征模板_image.png</c>：新建但未训练时右侧显示的默认图。
+    /// 资源缺失时返回 null（面板留空），不影响面板其余功能。
+    /// </summary>
+    private static readonly Lazy<object?> DefaultPreview = new(() =>
     {
-        get => _preview;
-        set { _preview = value; Raise(); }
-    }
+        try
+        {
+            var image = new System.Windows.Media.Imaging.BitmapImage();
+            image.BeginInit();
+            image.UriSource = new Uri(
+                "pack://application:,,,/SunEyeVision.Plugin.Wpf;component/Themes/Assets/Native/Composition/ParameterPresentation/resources/特征模板_image.png");
+            image.CacheOption = System.Windows.Media.Imaging.BitmapCacheOption.OnLoad;
+            image.EndInit();
+            image.Freeze();
+            return image;
+        }
+        catch (Exception)
+        {
+            return null;
+        }
+    }, LazyThreadSafetyMode.ExecutionAndPublication);
 
     /// <summary>最近一次操作的错误文案。</summary>
     public string? Error
@@ -131,19 +158,32 @@ public sealed class TemplateConfigPanelModel : ObservableObject
         Refresh();
     }
 
-    private void Execute(Func<(bool Ok, string? Error)> action)
+    private void Execute(Func<(bool Ok, string? Error)> action, bool selectLast = false)
     {
         var (ok, error) = action();
         Error = ok ? null : error;
         Refresh();
+        // 原厂 AddModel（Decorate:334-339）新建后选中该模型：SelectedModel = modelItem。
+        if (ok && selectLast && Models.Count > 0) SelectedIndex = Models.Count - 1;
     }
 
     private (bool Ok, string? Error) Create() => _host.Create();
 
-    private (bool Ok, string? Error) Load() => _host.Load();
+    private (bool Ok, string? Error) Load()
+    {
+        var result = _host.Load();
+        if (result.Ok) SelectedIndex = Models.Count > 0 ? Models.Count - 1 : -1;
+        return result;
+    }
 
     private (bool Ok, string? Error) Edit()
         => _selectedIndex >= 0 ? _host.Edit(_selectedIndex) : (false, "请先选择模板。");
 
-    private (bool Ok, string? Error) DeleteAll() => _host.DeleteAll();
+    private (bool Ok, string? Error) DeleteAll()
+    {
+        var result = _host.DeleteAll();
+        // 原厂删除全部后集合为空，选中项一并清空（预览回退占位图）。
+        if (result.Ok) SelectedIndex = -1;
+        return result;
+    }
 }

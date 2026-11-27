@@ -78,6 +78,12 @@ public class TemplateModelItem : INotifyPropertyChanged
     /// <summary>模板样本（原厂 modelData.ItemsData），按工具既有格式保存。</summary>
     public string? Training { get; set; }
 
+    /// <summary>
+    /// 列表预览图。由工具生成（原厂 ModelImageData：训练图像叠加模型轮廓），
+    /// 共用层只当不透明对象持有，避免依赖具体图像类型或 HALCON。
+    /// </summary>
+    public object? Thumbnail { get; set; }
+
     public event PropertyChangedEventHandler? PropertyChanged;
 
     protected void Raise(string property) => PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(property));

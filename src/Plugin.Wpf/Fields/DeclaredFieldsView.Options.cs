@@ -31,7 +31,8 @@ public sealed partial class DeclaredFieldsView
         }
         foreach(var field in declarations.Values)
             if(!_inlineConstants.Contains(field.Port.Id)&&textCoordinates?.Contains(field.Port.Id)!=true&&rawReferences?.Contains(field.Port.Id)!=true&&field.Presentation.Layout is {DecimalPlaces:null})
-                throw new ArgumentException("不限固定小数位仅适用于原订阅同槽数值文本。");
+                throw new ArgumentException(
+                    "不限固定小数位仅适用于原订阅同槽数值文本（字段 " + field.Port.Id + "）。");
         foreach(var id in textCoordinates??new HashSet<string>())
         {
             if(!declarations.TryGetValue(id,out var field))

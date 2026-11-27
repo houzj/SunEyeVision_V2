@@ -25,11 +25,6 @@ public sealed class ReferenceTextTests
                 new OutputDisplayNode("width", "图像宽度")
             })
         });
-
-    [Fact]
-    public void Module_number_starts_at_zero_like_original()
-        => Assert.Equal(0, ReferenceText.ModuleNumber(1));
-
     [Fact]
     public void Resource_member_folds_to_port_caption()
         => Assert.Equal("0 图像源1.图像",

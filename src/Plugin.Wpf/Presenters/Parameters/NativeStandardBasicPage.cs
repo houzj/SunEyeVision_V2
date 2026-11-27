@@ -37,19 +37,35 @@ public sealed class NativeStandardBasicPage : IDisposable
     private readonly NativeRoiUiDraftControls _roi;
     private readonly DeclaredFieldAccess? _positionCorrectionRow;
     private readonly Action _positionCorrectionChanged;
+    private readonly Action _roiChanged;
+    private readonly DeclaredFieldsView _fields;
+    private readonly string _positionCorrectionFieldId;
+    private bool _imageArea;
     private bool _disposed;
 
+    /// <summary>
+    /// 本页的 ROI 编辑宿主：运行参数模板里重挂的 ROI 选择行（原厂 RoiSelectControl）
+    /// 读同一份形状状态，所以工具需要拿它组装那一行。
+    /// </summary>
+    public NativeRoiEditHost RoiHost => _roiHost;
+
     private NativeStandardBasicPage(NativeRoiEditHost roiHost, NativeAssistUiDraftControls assist,
-        NativeRoiUiDraftControls roi, DeclaredFieldAccess? positionCorrectionRow)
+        NativeRoiUiDraftControls roi, DeclaredFieldAccess? positionCorrectionRow,
+        DeclaredFieldsView fields, string positionCorrectionFieldId)
     {
         _roiHost = roiHost;
         _assist = assist;
         _roi = roi;
         _positionCorrectionRow = positionCorrectionRow;
         _positionCorrectionChanged = OnPositionCorrectionChanged;
+        _roiChanged = OnRoiChanged;
+        _fields = fields;
+        _positionCorrectionFieldId = positionCorrectionFieldId;
         if (_positionCorrectionRow is not null)
             _positionCorrectionRow.Changed += _positionCorrectionChanged;
+        _roi.Changed += _roiChanged;
         ApplyPositionCorrection(ReadPositionCorrectionEnabled());
+        ApplyPositionCorrectionVisibility();
     }
 
     public static NativeStandardBasicPage Compose(DeclaredInputFieldsView inputs, DeclaredFieldsView fields,
@@ -86,7 +102,7 @@ public sealed class NativeStandardBasicPage : IDisposable
                     followAnchorVisibility: false));
             var row = fields.Fields.FirstOrDefault(field =>
                 string.Equals(field.FieldId, spec.PositionCorrectionFieldId, StringComparison.Ordinal));
-            return new NativeStandardBasicPage(host, assist, roiControls, row);
+            return new NativeStandardBasicPage(host, assist, roiControls, row, fields, spec.PositionCorrectionFieldId);
         }
         catch
         {
@@ -101,11 +117,35 @@ public sealed class NativeStandardBasicPage : IDisposable
     private void OnPositionCorrectionChanged()
         => ApplyPositionCorrection(ReadPositionCorrectionEnabled());
 
+    /// <summary>
+    /// 原厂 <c>InputMaskImageGroup</c> 的 <c>ROIAreaType</c> 触发器（Group.xml:2660-2670）：
+    /// 区域类型取「图像类型」时，ROI 选择与位置修正一并隐藏。
+    /// 本方 ROI 组已按同一触发器收起 ROI 选择与屏蔽区，此处补齐位置修正行与 Assist 组。
+    /// </summary>
+    private void OnRoiChanged()
+    {
+        if (_disposed) return;
+        var imageArea = _roi.IsImageArea;
+        if (imageArea == _imageArea) return;
+        _imageArea = imageArea;
+        ApplyPositionCorrectionVisibility();
+    }
+
+    private void ApplyPositionCorrectionVisibility()
+    {
+        if (_disposed) return;
+        // 位置修正是「ROI区域」分组里的正式声明行，可恢复隐藏；隐藏后 Assist 组同步收起，
+        // 对应原厂隐藏 Assist0 后其选择方式/基准点子行不再呈现。
+        if (_positionCorrectionRow is not null)
+            _fields.SetFieldRowsVisibility(new[] { _positionCorrectionFieldId }, !_imageArea);
+        _assist.SetPositionCorrectionEnabled(ReadPositionCorrectionEnabled() && !_imageArea);
+    }
+
     private void ApplyPositionCorrection(bool enabled)
     {
         if (_disposed) return;
         _roi.SetPositionCorrectionEnabled(enabled);
-        _assist.SetPositionCorrectionEnabled(enabled);
+        _assist.SetPositionCorrectionEnabled(enabled && !_imageArea);
     }
 
     public void Dispose()
@@ -114,6 +154,7 @@ public sealed class NativeStandardBasicPage : IDisposable
         _disposed = true;
         if (_positionCorrectionRow is not null)
             _positionCorrectionRow.Changed -= _positionCorrectionChanged;
+        _roi.Changed -= _roiChanged;
         _roiHost.Dispose();
         _assist.Dispose();
     }

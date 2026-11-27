@@ -44,25 +44,6 @@ internal class ShapeItemsPage : ImageViewItemsPage
 
 	private int shapeCount = 0;
 
-	/// <summary>
-	/// Repaints the external point bitmap using the current ImageViewBox
-	/// scale/offset.  The original HikImageView calls CreatPointK directly
-	/// after a viewport change; dynamic MultiPointShape instances cannot rely
-	/// on a one-shot style binding pulse for that lifecycle event.
-	/// </summary>
-	internal void RefreshMultiPointShapes()
-	{
-		if (maincanvas is null)
-		{
-			return;
-		}
-
-		foreach (var shape in maincanvas.Children.OfType<MultiPointShape>())
-		{
-			shape.CreatPointK();
-		}
-	}
-
 	public int ImageSourceWidth
 	{
 		get

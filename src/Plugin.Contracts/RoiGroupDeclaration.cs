@@ -38,15 +38,26 @@ public sealed record RoiGroupDeclaration(
     // 原厂 ROISelecter 的四个属性属于同一 ROI 组，不是独立节点。
     RoiSelectDeclaration? Selection = null)
 {
+    /// <summary>
+    /// 所属参数页（原厂 Category 所在的 Tab）。原厂的 Category 与参数行同源，
+    /// 框架按它建分组；缺省时由工具在声明里显式给出。
+    /// </summary>
+    public string? Page { get; init; }
+
     /// <summary>解析 &lt;RoiGroup&gt; 段；分组归属由所在 &lt;Group&gt; 决定，与原厂 GroupLinkItem 一致。</summary>
     public static IReadOnlyList<RoiGroupDeclaration> Load(XElement? root)
     {
         if (root is null) return Array.Empty<RoiGroupDeclaration>();
         return root.Elements("Group")
             .SelectMany(group => group.Elements("RoiGroup")
-                .Select(item => Parse(item, Required(group, "section"))))
+                .Select(item => Parse(item, Required(group, "section")) with { Page = Optional(group, "page") }))
             .ToArray();
     }
+
+    private static string? Optional(XElement element, string name)
+        => element.Attribute(name) is { } attribute && !string.IsNullOrWhiteSpace(attribute.Value)
+            ? attribute.Value
+            : null;
 
     private static RoiGroupDeclaration Parse(XElement element, string section)
     {
@@ -103,15 +114,23 @@ public sealed record RoiAssistDeclaration(
     IReadOnlyList<RoiChoiceDeclaration> ModeChoices,
     IReadOnlyList<RoiAssistSourceDeclaration> Sources)
 {
+    /// <summary>所属参数页（原厂 Category 所在的 Tab）。</summary>
+    public string? Page { get; init; }
+
     /// <summary>解析 &lt;AssistGroup&gt; 段；分组归属由所在 &lt;Group&gt; 决定。</summary>
     public static IReadOnlyList<RoiAssistDeclaration> Load(XElement? root)
     {
         if (root is null) return Array.Empty<RoiAssistDeclaration>();
         return root.Elements("Group")
             .SelectMany(group => group.Elements("AssistGroup")
-                .Select(item => Parse(item, Required(group, "section"))))
+                .Select(item => Parse(item, Required(group, "section")) with { Page = Optional(group, "page") }))
             .ToArray();
     }
+
+    private static string? Optional(XElement element, string name)
+        => element.Attribute(name) is { } attribute && !string.IsNullOrWhiteSpace(attribute.Value)
+            ? attribute.Value
+            : null;
 
     private static RoiAssistDeclaration Parse(XElement element, string section)
     {

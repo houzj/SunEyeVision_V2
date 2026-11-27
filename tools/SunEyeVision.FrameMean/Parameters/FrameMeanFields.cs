@@ -1,7 +1,7 @@
 namespace SunEyeVision.Tool.FrameMean.Runtime;
 
 /// <summary>
-/// 帧均值的稳定字段身份与枚举取值（工具内共享）。
+/// 帧平均的稳定字段身份与枚举取值（工具内共享）。
 /// 参数页、结果、投影的声明在 <see cref="FrameMeanManifest"/>；
 /// 这里只放被设置校验、编辑器与清单共同引用的常量，不再自带 Schema/读写。
 /// </summary>

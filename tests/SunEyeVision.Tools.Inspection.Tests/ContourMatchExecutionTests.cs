@@ -626,7 +626,8 @@ public sealed class ContourMatchExecutionTests
         var baseSettings = new ContourMatchSettings
         {
             MinScore = 0.3,
-            RangeScaleType = ContourMatchRangeScaleType.XY,
+            // 原件 RangeScaleType 是整数（1=尺度范围XY），与 AlgorithmTab.xml 的 RadioSelecterEx2 一致。
+            RangeScaleType = 1,
             ScaleXStart = 0.9, ScaleXEnd = 1.1,
             ScaleYStart = 0.9, ScaleYEnd = 1.1
         };
@@ -688,7 +689,7 @@ public sealed class ContourMatchExecutionTests
         var tool = new ContourMatchTool();
         var settings = new ContourMatchSettings
         {
-            RangeScaleType = ContourMatchRangeScaleType.XY,
+            RangeScaleType = 1,
             Optimization = ContourMatchOptimization.PointReductionMedium,
             SubPixel = ContourMatchSubPixel.Interpolation,
             MinContrast = 12,
@@ -697,7 +698,7 @@ public sealed class ContourMatchExecutionTests
             EdgeThresholdMode = ContourMatchThresholdMode.Manual
         };
         var values = tool.ReadSettings(settings);
-        Assert.Equal(nameof(ContourMatchRangeScaleType.XY), values.Get<string>(ContourMatchFields.RangeScaleType));
+        Assert.Equal(1L, values.Get<long>(ContourMatchFields.RangeScaleType));
         Assert.Equal(nameof(ContourMatchOptimization.PointReductionMedium), values.Get<string>(ContourMatchFields.Optimization));
         Assert.Equal(nameof(ContourMatchSubPixel.Interpolation), values.Get<string>(ContourMatchFields.SubPixel));
         var materialized = (ContourMatchSettings)tool.MaterializeSettings(values);

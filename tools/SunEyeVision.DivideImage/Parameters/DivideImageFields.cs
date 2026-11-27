@@ -18,7 +18,11 @@ public static class DivideImageFields
 
     /// <summary>原件 AlgorithmTab 把四个划片数值控件放在 <c>Tab_Run Params</c>。</summary>
     public const string Page = "运行参数";
-    public const string Section = "划片参数";
+    /// <summary>
+    /// 原件 <c>Category Name="Tab_Run Params"</c>（zh-cn: 运行参数）与所属 Tab 同名。
+    /// 此前写成「划片参数」是自拟分组名，与原厂 Category 不一致。
+    /// </summary>
+    public const string Section = "运行参数";
     /// <summary>原厂 AssistGroup 开关，位于基本参数/ROI区域末尾。</summary>
     public const string PositionCorrectionEnabled = "roi.position-correction";
 

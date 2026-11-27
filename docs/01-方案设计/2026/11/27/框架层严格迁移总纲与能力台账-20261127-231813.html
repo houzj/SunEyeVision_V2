@@ -422,6 +422,11 @@ blockquote{border-left:4px solid #e2b13c;background:#fffaf0;margin:12px 0;paddin
 <p><strong>关键时序</strong>：保存旧节点索引必须发生在改写 <code>HasDataList</code> 之前，否则新节点的 History 选择会被记到旧节点名下（上一轮失败原因）。修正后 <code>Hidden_current_result_table_reads_latest_publication_when_selected_again</code> 通过。</p>
 <p><strong>验证</strong>：全量 Release 0 错误；页签相关用例 <strong>8/8</strong>（含切换无 datalist 节点再返回 Blob 恢复「当前结果」）。</p>
 
+<h3>6.22 S5 剩余两项的边界（#30，2026-11-28）</h3>
+<p>执行计数驱动刷新：原厂 <code>ModuleResultView.xaml.cs:622-674</code> 依赖 <code>IVmProcedure</code> 的 <code>AsyncWorkStatusCallBack</code> 与 <code>ExecuteCount</code>；本方执行层按发布快照/事件驱动。要 1:1 对齐必须改执行链并暴露执行计数回调，属禁区，已单列 #45 并等待授权，不在 #30 内偷偷改。</p>
+<p>渲染双缓冲/节流：原厂 <code>RenderDataCenter.cs:55-70,221-252</code>；本方结果视口已有自己的场景替换与取消，但尚无同构的固定执行计数/忙时合并逻辑，待执行计数契约确定后再做。</p>
+<p><strong>结论</strong>：#30 已完成页签显隐与页签记忆两项；剩余两项由 #45 阻塞。</p>
+
 <h2>七、阶段计划与门禁</h2>
 <table>
 <tr><th>阶段</th><th>内容</th><th>准出门（全部满足才进下一阶段）</th></tr>

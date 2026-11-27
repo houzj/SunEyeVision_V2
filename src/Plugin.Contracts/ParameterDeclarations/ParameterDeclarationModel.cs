@@ -1,0 +1,199 @@
+namespace SunEyeVision.Plugin.Contracts.ParameterDeclarations;
+
+/// <summary>
+/// 参数页声明文件（原厂模块目录下的参数页描述）与公共组定义的同构数据形状。
+/// 只承载"声明里写了什么"，不做类型推导、不持运行时状态；控件到字段的映射由
+/// <c>ParameterDeclarationCompiler</c> 完成。属性名与声明标签同名，便于逐条对照证据。
+/// </summary>
+/// <param name="Name">声明里的控件名；同时是字段身份（决策：控件名即唯一键）。</param>
+/// <param name="DisplayName">显示名，可能是语言键（如 <c>RunParam_Threshold Mode</c>）或英文原文。</param>
+/// <param name="AccessMode">访问模式：<c>RW</c>/<c>RO</c>/<c>O</c>/<c>R</c>。</param>
+/// <param name="CustomVisible">自定义可见性；声明缺省时为可见。</param>
+/// <param name="PanVisible">面板可见性；显示对象使用。</param>
+/// <param name="AlgorithmIndex">算法槽位索引原样保留（只作追溯，不参与运行时）。</param>
+public sealed record DeclarationCommon
+{
+    public required string Name { get; init; }
+    public string? DisplayName { get; init; }
+    public string? Description { get; init; }
+    public string? AccessMode { get; init; }
+    public string? Visibility { get; init; }
+    public bool CustomVisible { get; init; } = true;
+    public bool? PanVisible { get; init; }
+    public string? AlgorithmIndex { get; init; }
+    public DeclarationTriggers Triggers { get; init; } = DeclarationTriggers.Empty;
+}
+
+/// <summary>声明元素基类：公共属性集中在 <see cref="Common"/>。</summary>
+public abstract record ParameterDeclarationElement(DeclarationCommon Common)
+{
+    public string Name => Common.Name;
+    public string? DisplayName => Common.DisplayName;
+    public string? Description => Common.Description;
+    public string? AccessMode => Common.AccessMode;
+    public string? Visibility => Common.Visibility;
+    public bool CustomVisible => Common.CustomVisible;
+    public bool? PanVisible => Common.PanVisible;
+    public string? AlgorithmIndex => Common.AlgorithmIndex;
+    public DeclarationTriggers Triggers => Common.Triggers;
+
+    /// <summary>声明元素名（控件类型），如 <c>Integer</c>、<c>Enumeration</c>、<c>ROISelecter</c>。</summary>
+    public abstract string ElementKind { get; }
+}
+
+/// <summary>单值数值控件（<c>Integer</c>/<c>Float</c>）。</summary>
+public sealed record NumberDeclarationElement(DeclarationCommon Common) : ParameterDeclarationElement(Common)
+{
+    /// <summary>元素名：<c>Integer</c> 或 <c>Float</c>。</summary>
+    public required string NumericKind { get; init; }
+    public string? DefaultValue { get; init; }
+    public string? CurValue { get; init; }
+    public string? MinValue { get; init; }
+    public string? MaxValue { get; init; }
+    public string? IncValue { get; init; }
+    public string? Unit { get; init; }
+    public override string ElementKind => NumericKind;
+}
+
+/// <summary>开关控件（<c>Boolean</c>）。</summary>
+public sealed record BooleanDeclarationElement(DeclarationCommon Common) : ParameterDeclarationElement(Common)
+{
+    public string? DefaultValue { get; init; }
+    public string? CurValue { get; init; }
+    /// <summary>选中/未选中提示文案。</summary>
+    public string? SelectedTips { get; init; }
+    public string? UnselectedTips { get; init; }
+    public override string ElementKind => "Boolean";
+}
+
+/// <summary>枚举条目。</summary>
+public sealed record EnumerationDeclarationEntry(
+    string? Name,
+    string? Value,
+    string? DisplayName,
+    string? Description,
+    bool IsImplemented);
+
+/// <summary>下拉枚举（<c>Enumeration</c>/<c>EnumerationG</c>/<c>EnumerationObj_sub</c> 等）。</summary>
+public sealed record EnumerationDeclarationElement(DeclarationCommon Common) : ParameterDeclarationElement(Common)
+{
+    public required string EnumerationKind { get; init; }
+    public string? DefaultValue { get; init; }
+    public string? CurValue { get; init; }
+    public IReadOnlyList<EnumerationDeclarationEntry> Entries { get; init; } = Array.Empty<EnumerationDeclarationEntry>();
+    public override string ElementKind => EnumerationKind;
+}
+
+/// <summary>选择器条目（单选/多选/形状选择共用）。</summary>
+public sealed record SelectorDeclarationEntry(
+    string? Name,
+    string? Value,
+    string? DisplayName,
+    string? Description,
+    bool IsImplemented);
+
+/// <summary>选择器族（形状选择、单选框、按钮选择等）。</summary>
+public sealed record SelectorDeclarationElement(DeclarationCommon Common) : ParameterDeclarationElement(Common)
+{
+    public required string SelectorKind { get; init; }
+    public string? DefaultValue { get; init; }
+    public string? CurValue { get; init; }
+    /// <summary>形状白名单（空格分隔），仅形状选择器使用。</summary>
+    public string? ShapeSelection { get; init; }
+    /// <summary>选择模式（Single/Multi）。</summary>
+    public string? SelectType { get; init; }
+    public bool? FullScreenEnable { get; init; }
+    public string? RoiMaxNum { get; init; }
+    public IReadOnlyList<SelectorDeclarationEntry> Entries { get; init; } = Array.Empty<SelectorDeclarationEntry>();
+    public override string ElementKind => SelectorKind;
+}
+
+/// <summary>公共组引用（<c>GroupLinkItem</c>）。</summary>
+public sealed record GroupReferenceElement(DeclarationCommon Common) : ParameterDeclarationElement(Common)
+{
+    /// <summary>指向公共组定义里的组名。</summary>
+    public required string GroupName { get; init; }
+    public override string ElementKind => "GroupLinkItem";
+}
+
+/// <summary>成对区间容器（整数/浮点区间），子项为上下限。</summary>
+public sealed record RangeDeclarationElement(DeclarationCommon Common) : ParameterDeclarationElement(Common)
+{
+    public required string RangeKind { get; init; }
+    public string? DefaultValue { get; init; }
+    public IReadOnlyList<ParameterDeclarationElement> Bounds { get; init; } = Array.Empty<ParameterDeclarationElement>();
+    public override string ElementKind => RangeKind;
+}
+
+/// <summary>折叠容器（"更多"），自身无字段。</summary>
+public sealed record ExpandDeclarationElement(DeclarationCommon Common) : ParameterDeclarationElement(Common)
+{
+    public string? DefaultValue { get; init; }
+    public string? CurValue { get; init; }
+    public override string ElementKind => "Expand";
+}
+
+/// <summary>结果显示页的图像显示行。</summary>
+public sealed record ImageViewDeclarationElement(DeclarationCommon Common) : ParameterDeclarationElement(Common)
+{
+    /// <summary>绑定的显示对象名（来自声明里的显示桥接参数）。</summary>
+    public string? BoundDisplayObject { get; init; }
+    public override string ElementKind => "ImageViewConfig";
+}
+
+/// <summary>组内的分类边界（公共组用 Category 包装子项，作为分组标题）。</summary>
+public sealed record CategoryDeclarationElement(DeclarationCommon Common) : ParameterDeclarationElement(Common)
+{
+    public IReadOnlyList<ParameterDeclarationElement> Elements { get; init; } = Array.Empty<ParameterDeclarationElement>();
+    public override string ElementKind => "Category";
+}
+
+/// <summary>未建模的声明元素；保留原文以便后续逐项迁移，不静默丢弃。</summary>
+public sealed record UnmodelledDeclarationElement(DeclarationCommon Common) : ParameterDeclarationElement(Common)
+{
+    public required string DeclaredKind { get; init; }
+    public override string ElementKind => DeclaredKind;
+}
+
+/// <summary>触发条件：属性名 + 期望值（值缺省表示"任意"）。</summary>
+public sealed record DeclarationCondition(string Property, string? Value);
+
+/// <summary>触发动作：目标名 + 操作名 + 参数。</summary>
+public sealed record DeclarationSetter(string? TargetName, string OperationName, string? OperationParams);
+
+/// <summary>一条触发规则（单条件或多条件）。</summary>
+public sealed record DeclarationTriggerRule(
+    IReadOnlyList<DeclarationCondition> Conditions,
+    /// <summary>多条件组合方式；null 视为 and，取值 <c>or</c>/<c>and</c>。</summary>
+    string? LogicCondition,
+    IReadOnlyList<DeclarationSetter> Setters);
+
+/// <summary>触发规则与初始动作集合。</summary>
+public sealed record DeclarationTriggers(
+    IReadOnlyList<DeclarationTriggerRule> Rules,
+    IReadOnlyList<DeclarationSetter> Initers)
+{
+    public static DeclarationTriggers Empty { get; } = new(Array.Empty<DeclarationTriggerRule>(), Array.Empty<DeclarationSetter>());
+}
+
+/// <summary>一个页签。</summary>
+public sealed record ParameterDeclarationTab(string Name, IReadOnlyList<ParameterDeclarationCategory> Categories);
+
+/// <summary>一个分类（原厂 Category），可带触发运行与订阅可见性。</summary>
+public sealed record ParameterDeclarationCategory(
+    string Name,
+    string? DisplayName,
+    bool CanTriggerRun,
+    bool NoHeader,
+    bool SubscribeVisible,
+    IReadOnlyList<ParameterDeclarationElement> Elements);
+
+/// <summary>底部执行区声明。</summary>
+public sealed record ParameterExecutionBottom(
+    IReadOnlyList<string> LeftButtons,
+    IReadOnlyList<string> CommandGroups);
+
+/// <summary>一份参数页声明的解析结果。</summary>
+public sealed record ParameterDeclarationFile(
+    IReadOnlyList<ParameterDeclarationTab> Tabs,
+    ParameterExecutionBottom Bottom);

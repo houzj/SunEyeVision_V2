@@ -1,0 +1,390 @@
+using System.Xml.Linq;
+
+namespace SunEyeVision.Plugin.Contracts.ParameterDeclarations;
+
+/// <summary>
+/// 参数页声明与公共组定义的只读解析器。
+/// 规则：只读数据形状，不解释数值语义；未建模的控件保留为
+/// <see cref="UnmodelledDeclarationElement"/>，不做静默丢弃（报错优先）。
+/// </summary>
+public static class ParameterDeclarationParser
+{
+    private static readonly HashSet<string> EnumerationKinds = new(StringComparer.Ordinal)
+    {
+        "Enumeration", "EnumerationG", "EnumerationObj_sub", "EnumerationBx", "EnumerationLx"
+    };
+
+    private static readonly HashSet<string> SelectorKinds = new(StringComparer.Ordinal)
+    {
+        "ROISelecter", "ROISelecter_Extern", "RadioSelecter", "RadioSelecter3",
+        "RadioSelecterEx2", "RadioSelecterEx3", "ButtonSelecter", "ButtonSelecterAnaly"
+    };
+
+    private static readonly HashSet<string> RangeKinds = new(StringComparer.Ordinal)
+    {
+        "IntegerBettween", "FloatBettween"
+    };
+
+    private static readonly HashSet<string> NumericKinds = new(StringComparer.Ordinal) { "Integer", "Float" };
+
+    /// <summary>解析一份参数页声明文件。</summary>
+    public static ParameterDeclarationFile ParseFile(string path)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(path);
+        using var stream = File.OpenRead(path);
+        return Parse(stream, path);
+    }
+
+    /// <summary>解析参数页声明流（测试与打包资产共用）。</summary>
+    public static ParameterDeclarationFile Parse(Stream stream, string? source = null)
+    {
+        ArgumentNullException.ThrowIfNull(stream);
+        var root = XDocument.Load(stream, LoadOptions.None).Root
+            ?? throw new InvalidDataException($"参数页声明缺少根元素：{source ?? "<stream>"}。");
+
+        var tabs = new List<ParameterDeclarationTab>();
+        foreach (var tabElement in root.Element("Tabs")?.Elements("Tab") ?? Enumerable.Empty<XElement>())
+        {
+            var tabName = (string?)tabElement.Attribute("Name");
+            if (string.IsNullOrWhiteSpace(tabName))
+                throw new InvalidDataException($"参数页签缺少 Name：{source ?? "<stream>"}。");
+
+            var categories = new List<ParameterDeclarationCategory>();
+            foreach (var entry in tabElement.Element("Categorys")?.Elements() ?? Enumerable.Empty<XElement>())
+            {
+                if (string.Equals(entry.Name.LocalName, "GroupLinkItem", StringComparison.Ordinal))
+                {
+                    var link = ParseElement(entry)
+                        ?? throw new InvalidDataException($"页签 {tabName} 的组引用无法解析：{source ?? "<stream>"}。");
+                    categories.Add(new ParameterDeclarationCategory(
+                        ((GroupReferenceElement)link).GroupName, null, CanTriggerRun: false, NoHeader: true,
+                        SubscribeVisible: true, new[] { link }));
+                    continue;
+                }
+
+                if (string.Equals(entry.Name.LocalName, "Category", StringComparison.Ordinal))
+                {
+                    categories.Add(ParseCategory(entry, source));
+                    continue;
+                }
+
+                throw new InvalidDataException(
+                    $"页签 {tabName} 下出现未支持的分类元素 {entry.Name.LocalName}：{source ?? "<stream>"}。");
+            }
+
+            tabs.Add(new ParameterDeclarationTab(tabName, categories.AsReadOnly()));
+        }
+
+        return new ParameterDeclarationFile(tabs.AsReadOnly(), ParseBottom(root));
+    }
+
+    /// <summary>解析公共组定义（组名 → 元素清单）。</summary>
+    public static IReadOnlyDictionary<string, IReadOnlyList<ParameterDeclarationElement>> ParseGroupsFile(string path)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(path);
+        using var stream = File.OpenRead(path);
+        return ParseGroups(stream, path);
+    }
+
+    /// <summary>解析公共组定义流。</summary>
+    public static IReadOnlyDictionary<string, IReadOnlyList<ParameterDeclarationElement>> ParseGroups(Stream stream, string? source = null)
+    {
+        ArgumentNullException.ThrowIfNull(stream);
+        var root = XDocument.Load(stream, LoadOptions.None).Root
+            ?? throw new InvalidDataException($"公共组定义缺少根元素：{source ?? "<stream>"}。");
+
+        var groups = new Dictionary<string, IReadOnlyList<ParameterDeclarationElement>>(StringComparer.Ordinal);
+        var groupElements = root.Element("Items")?.Elements("GroupInfoItem") ?? root.Elements("GroupInfoItem");
+        foreach (var groupElement in groupElements)
+        {
+            var name = (string?)groupElement.Attribute("Name");
+            if (string.IsNullOrWhiteSpace(name))
+                throw new InvalidDataException($"公共组缺少 Name：{source ?? "<stream>"}。");
+            if (groups.ContainsKey(name))
+                throw new InvalidDataException($"公共组名重复：{name}（{source ?? "<stream>"}）。");
+
+            groups[name] = ParseItems(groupElement);
+        }
+
+        return groups;
+    }
+
+    /// <summary>解析算法参数默认值声明（参数名 → 默认值）。决策：名称即键，不需要槽位索引。</summary>
+    public static IReadOnlyDictionary<string, string?> ParseParameterDefaultsFile(string path)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(path);
+        using var stream = File.OpenRead(path);
+        return ParseParameterDefaults(stream, path);
+    }
+
+    /// <summary>解析算法参数默认值声明流。</summary>
+    public static IReadOnlyDictionary<string, string?> ParseParameterDefaults(Stream stream, string? source = null)
+    {
+        ArgumentNullException.ThrowIfNull(stream);
+        var root = XDocument.Load(stream, LoadOptions.None).Root
+            ?? throw new InvalidDataException($"参数默认值声明缺少根元素：{source ?? "<stream>"}。");
+
+        var defaults = new Dictionary<string, string?>(StringComparer.Ordinal);
+        foreach (var item in root.Elements("ParamItem"))
+        {
+            var name = Text(item, "Name")
+                ?? throw new InvalidDataException($"参数默认值项缺少 Name：{source ?? "<stream>"}。");
+            if (!defaults.TryAdd(name, Text(item, "DefaultValue")))
+                throw new InvalidDataException($"参数默认值项名称重复：{name}（{source ?? "<stream>"}）。");
+        }
+        return defaults;
+    }
+
+    private static ParameterDeclarationCategory ParseCategory(XElement element, string? source)    {
+        var name = (string?)element.Attribute("Name");
+        if (string.IsNullOrWhiteSpace(name))
+            throw new InvalidDataException($"参数分类缺少 Name：{source ?? "<stream>"}。");
+
+        return new ParameterDeclarationCategory(
+            name,
+            Text(element, "DisplayName"),
+            CanTriggerRun: IsTrue((string?)element.Attribute("CanTriggerRun")),
+            NoHeader: IsTrue((string?)element.Attribute("NoHeader")),
+            SubscribeVisible: !IsFalse((string?)element.Attribute("SubscribeVisible")),
+            ParseItems(element));
+    }
+
+    private static IReadOnlyList<ParameterDeclarationElement> ParseItems(XElement owner)
+    {
+        var items = owner.Element("Items");
+        if (items is null) return Array.Empty<ParameterDeclarationElement>();
+
+        var result = new List<ParameterDeclarationElement>();
+        var index = 0;
+        foreach (var child in items.Elements())
+        {
+            var parsed = ParseElement(child);
+            if (parsed is null)
+            {
+                // 匿名容器（原厂折叠容器没有 Name）给确定性合成身份，避免静默丢弃。
+                parsed = ParseElement(child, $"@{child.Name.LocalName}#{index}");
+            }
+            if (parsed is not null) result.Add(parsed);
+            index++;
+        }
+        return result.AsReadOnly();
+    }
+
+    private static ParameterDeclarationElement? ParseElement(XElement element, string? fallbackName = null)
+    {
+        var name = (string?)element.Attribute("Name") ?? fallbackName;
+        // 容器元素（Integers/Floats/EnumEntrys 等）没有 Name，由父元素读取。
+        if (string.IsNullOrWhiteSpace(name)) return null;
+
+        var common = ParseCommon(element, name);
+        var kind = element.Name.LocalName;
+
+        if (string.Equals(kind, "GroupLinkItem", StringComparison.Ordinal))
+        {
+            var groupName = Text(element, "LinkName")
+                ?? throw new InvalidDataException($"组引用 {name} 缺少 LinkName。");
+            return new GroupReferenceElement(common) { GroupName = groupName };
+        }
+
+        if (NumericKinds.Contains(kind))
+        {
+            return new NumberDeclarationElement(common)
+            {
+                NumericKind = kind,
+                DefaultValue = Text(element, "DefaultValue"),
+                CurValue = Text(element, "CurValue"),
+                MinValue = Text(element, "MinValue"),
+                MaxValue = Text(element, "MaxValue"),
+                IncValue = Text(element, "IncValue"),
+                Unit = Text(element, "Unit")
+            };
+        }
+
+        if (string.Equals(kind, "Boolean", StringComparison.Ordinal))
+        {
+            return new BooleanDeclarationElement(common)
+            {
+                DefaultValue = Text(element, "DefaultValue"),
+                CurValue = Text(element, "CurValue"),
+                SelectedTips = Text(element, "SelecetedTips"),
+                UnselectedTips = Text(element, "UnSelecetedTips")
+            };
+        }
+
+        if (EnumerationKinds.Contains(kind))
+        {
+            return new EnumerationDeclarationElement(common)
+            {
+                EnumerationKind = kind,
+                DefaultValue = Text(element, "DefaultValue"),
+                CurValue = Text(element, "CurValue"),
+                Entries = ParseEnumerationEntries(element)
+            };
+        }
+
+        if (SelectorKinds.Contains(kind))
+        {
+            return new SelectorDeclarationElement(common)
+            {
+                SelectorKind = kind,
+                DefaultValue = Text(element, "DefaultValue"),
+                CurValue = Text(element, "CurValue"),
+                ShapeSelection = Text(element, "ROISelection"),
+                SelectType = Text(element, "SelectType"),
+                FullScreenEnable = NullableBool(Text(element, "FullScreenEnable")),
+                RoiMaxNum = Text(element, "RoiMaxNum"),
+                Entries = ParseSelectorEntries(element)
+            };
+        }
+
+        if (RangeKinds.Contains(kind))
+        {
+            var bounds = element.Element("Integers") ?? element.Element("Floats");
+            return new RangeDeclarationElement(common)
+            {
+                RangeKind = kind,
+                DefaultValue = Text(element, "DefaultValue"),
+                Bounds = bounds is null
+                    ? Array.Empty<ParameterDeclarationElement>()
+                    : bounds.Elements().Select(item => ParseElement(item)).OfType<ParameterDeclarationElement>().ToArray()
+            };
+        }
+
+        if (string.Equals(kind, "Expand", StringComparison.Ordinal))
+        {
+            return new ExpandDeclarationElement(common)
+            {
+                DefaultValue = Text(element, "DefaultValue"),
+                CurValue = Text(element, "CurValue")
+            };
+        }
+
+        if (string.Equals(kind, "ImageViewConfig", StringComparison.Ordinal))
+        {
+            return new ImageViewDeclarationElement(common)
+            {
+                BoundDisplayObject = Text(element.Element("BrigdgeSetter"), "OperationParams")
+            };
+        }
+
+        if (string.Equals(kind, "Category", StringComparison.Ordinal))
+        {
+            return new CategoryDeclarationElement(common) { Elements = ParseItems(element) };
+        }
+
+        return new UnmodelledDeclarationElement(common) { DeclaredKind = kind };
+    }
+
+    private static DeclarationCommon ParseCommon(XElement element, string name)
+        => new()
+        {
+            Name = name,
+            DisplayName = Text(element, "DisplayName"),
+            Description = Text(element, "Description"),
+            AccessMode = Text(element, "AccessMode"),
+            Visibility = Text(element, "Visibility"),
+            CustomVisible = NullableBool(Text(element, "CustomVisible")) ?? true,
+            PanVisible = NullableBool(Text(element, "PanVisible")),
+            AlgorithmIndex = Text(element, "AlgorithmIndex"),
+            Triggers = ParseTriggers(element)
+        };
+
+    private static DeclarationTriggers ParseTriggers(XElement element)
+    {
+        var rules = new List<DeclarationTriggerRule>();
+        foreach (var trigger in element.Element("Triggers")?.Elements() ?? Enumerable.Empty<XElement>())
+        {
+            var kind = trigger.Name.LocalName;
+            if (string.Equals(kind, "Trigger", StringComparison.Ordinal))
+            {
+                var property = Text(trigger, "Property");
+                var conditions = string.IsNullOrWhiteSpace(property)
+                    ? Array.Empty<DeclarationCondition>()
+                    : new[] { new DeclarationCondition(property, Text(trigger, "Value")) };
+                rules.Add(new DeclarationTriggerRule(conditions, null, ParseSetters(trigger)));
+                continue;
+            }
+
+            if (string.Equals(kind, "MultiTrigger", StringComparison.Ordinal))
+            {
+                var conditions = trigger.Element("Conditions")?.Elements("Condition")
+                    .Select(condition => new DeclarationCondition(
+                        Text(condition, "Property") ?? throw new InvalidDataException("触发条件缺少 Property。"),
+                        Text(condition, "Value")))
+                    .ToArray() ?? Array.Empty<DeclarationCondition>();
+                rules.Add(new DeclarationTriggerRule(conditions, (string?)trigger.Attribute("LogicCondition"), ParseSetters(trigger)));
+                continue;
+            }
+
+            throw new InvalidDataException($"未支持的触发元素：{kind}。");
+        }
+
+        var initers = element.Element("Initers")?.Elements("Setter").Select(ParseSetter).ToArray()
+            ?? Array.Empty<DeclarationSetter>();
+
+        return rules.Count == 0 && initers.Length == 0
+            ? DeclarationTriggers.Empty
+            : new DeclarationTriggers(rules.AsReadOnly(), initers);
+    }
+
+    private static IReadOnlyList<DeclarationSetter> ParseSetters(XElement trigger)
+        => trigger.Element("Setters")?.Elements("Setter").Select(ParseSetter).ToArray()
+           ?? Array.Empty<DeclarationSetter>();
+
+    private static DeclarationSetter ParseSetter(XElement setter)
+        => new(
+            Text(setter, "TargetName"),
+            Text(setter, "OperationName") ?? throw new InvalidDataException("触发动作缺少 OperationName。"),
+            Text(setter, "OperationParams"));
+
+    private static IReadOnlyList<EnumerationDeclarationEntry> ParseEnumerationEntries(XElement element)
+        => element.Element("EnumEntrys")?.Elements()
+            .Select(entry => new EnumerationDeclarationEntry(
+                (string?)entry.Attribute("Name"),
+                Text(entry, "Value"),
+                Text(entry, "DisplayName"),
+                Text(entry, "Description"),
+                IsTrue(Text(entry, "IsImplemented"))))
+            .ToArray() ?? Array.Empty<EnumerationDeclarationEntry>();
+
+    private static IReadOnlyList<SelectorDeclarationEntry> ParseSelectorEntries(XElement element)
+        => element.Element("EnumEntrys")?.Elements()
+            .Select(entry => new SelectorDeclarationEntry(
+                (string?)entry.Attribute("Name"),
+                Text(entry, "Value"),
+                Text(entry, "DisplayName"),
+                Text(entry, "Description"),
+                IsTrue(Text(entry, "IsImplemented"))))
+            .ToArray() ?? Array.Empty<SelectorDeclarationEntry>();
+
+    private static ParameterExecutionBottom ParseBottom(XElement root)
+    {
+        var left = root.Element("BottomExcuteButtonsLeft")?.Elements().Select(item => item.Name.LocalName).ToArray()
+            ?? Array.Empty<string>();
+        var groups = root.Element("BottomExcuteButtons")?.Elements("GroupLinkItem")
+            .Select(item => Text(item, "LinkName") ?? throw new InvalidDataException("底部命令组缺少 LinkName。"))
+            .ToArray() ?? Array.Empty<string>();
+        return new ParameterExecutionBottom(left, groups);
+    }
+
+    private static string? Text(XElement? element, string child)
+        => string.IsNullOrWhiteSpace(child) ? null : Text(element?.Element(child));
+
+    private static string? Text(XElement? element)
+    {
+        var value = element?.Value.Trim();
+        return string.IsNullOrEmpty(value) ? null : value;
+    }
+
+    private static bool? NullableBool(string? value) => value?.Trim().ToLowerInvariant() switch
+    {
+        null or "" => null,
+        "true" or "1" => true,
+        "false" or "0" => false,
+        _ => null
+    };
+
+    private static bool IsTrue(string? value) => NullableBool(value) == true;
+
+    private static bool IsFalse(string? value) => NullableBool(value) == false;
+}

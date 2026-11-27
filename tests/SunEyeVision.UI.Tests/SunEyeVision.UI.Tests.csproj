@@ -35,6 +35,9 @@
 
   </ItemGroup>
   <ItemGroup>
+    <None Update="ParameterDeclarations\Assets\*.xml" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+  <ItemGroup>
     <Compile Remove="Session/WpfTestDispatcher.cs" />
     <Compile Include="../_shared/WpfTestDispatcher.cs" Link="Session/WpfTestDispatcher.cs" />
   </ItemGroup>

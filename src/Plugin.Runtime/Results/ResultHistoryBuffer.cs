@@ -26,7 +26,7 @@ public sealed class ResultHistoryBuffer
             return Array.AsReadOnly(new[] { $"Status:0 {result.ErrorMessage}" });
         if (!result.IsSuccess)
             return Array.Empty<string>();
-        if (result.Schema.ResultRecords.Count != 0)
+        if (result.Schema.ResultRecords.Count != 0 || result.Schema.RowRecords.Count != 0)
         {
             var lines = new List<string>();
             foreach (var record in result.Schema.ResultRecords)
@@ -35,8 +35,26 @@ public sealed class ResultHistoryBuffer
                     values is not null && values.Contains(channel) ? values.Get<object?>(channel) : null).ToArray();
                 if (cells.All(cell => cell is null)) continue;
                 lines.Add(string.Format(System.Globalization.CultureInfo.InvariantCulture, record.Content, cells!));
-                if (lines.Count >= Capacity) break;
+                if (lines.Count >= Capacity) return lines.AsReadOnly();
             }
+            // 原件 ArrayMatch：每个实例一行，{ID} 是实例序号（Object.cs:1051-1087）。
+            if (values is not null)
+                foreach (var record in result.Schema.RowRecords)
+                {
+                    if (!values.Contains(record.RowsPortId)) continue;
+                    if (values.Get<object?>(record.RowsPortId) is not SequenceValue rows) continue;
+                    for (var index = 0; index < rows.Count; index++)
+                    {
+                        if (rows[index] is not RecordValue row)
+                            throw new ArgumentException("逐行历史记录的来源必须是记录序列。" + record.RowsPortId);
+                        var cells = record.Members.Select(member => ReadMember(row, member)).ToArray();
+                        if (cells.All(cell => cell is null)) continue;
+                        var template = record.Content.Replace("{ID}",
+                            (index + 1).ToString(System.Globalization.CultureInfo.InvariantCulture), StringComparison.Ordinal);
+                        lines.Add(string.Format(System.Globalization.CultureInfo.InvariantCulture, template, cells!));
+                        if (lines.Count >= Capacity) return lines.AsReadOnly();
+                    }
+                }
             return lines.AsReadOnly();
         }
         if (result.Output is not IToolResultRecordOutput output)
@@ -50,6 +68,18 @@ public sealed class ResultHistoryBuffer
         {
             return Array.AsReadOnly(new[] { $"历史记录生成失败：{error.Message}" });
         }
+    }
+
+    /// <summary>按 <c>a/b</c> 路径读取行记录成员；任一级缺失返回 null（原件同样跳过取不到值的行）。</summary>
+    private static object? ReadMember(RecordValue row, string member)
+    {
+        object? value = row;
+        foreach (var segment in member.Split('/'))
+        {
+            if (value is not RecordValue record || !record.Contains(segment)) return null;
+            value = record.Get<object?>(segment);
+        }
+        return value;
     }
 
     public void Append(IReadOnlyList<string> records, DateTimeOffset completed)

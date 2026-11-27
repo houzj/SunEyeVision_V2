@@ -77,7 +77,7 @@ public sealed class DeclaredOutputSnapshot : IDisposable
                 executionIdentity.CancellationToken.IsCancellationRequested?ExecutionStatus.Cancelled:
                 outcome.Suppressed?ExecutionStatus.NotExecuted:ExecutionStatus.Failed;
             var outputSchema=new ToolSchema(Array.Empty<Port>(),schema.Outputs,outputDisplay:schema.OutputDisplay,
-                resultRecords:schema.ResultRecords,imageObjects:schema.ImageObjects);
+                resultRecords:schema.ResultRecords,imageObjects:schema.ImageObjects,rowRecords:schema.RowRecords);
             var values=outcome.Success?new InputValues(outputSchema.Outputs,
                 outcome.Output?.ToValues()??throw new ArgumentException("A successful invocation has no output.")):
                 status==ExecutionStatus.Failed&&outcome.Output is not null

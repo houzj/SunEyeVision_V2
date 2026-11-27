@@ -138,8 +138,15 @@ public sealed class GrayMatchDisplayContractTests
     public void History_record_matches_the_original_datarecord_template()
     {
         // 原厂 datarecord：Content="ModuleStatus:{0}MatchNum:{1} " Mapping="ModuStatus,MatchNum"。
-        var record = Assert.Single(new GrayMatchTool().ResultSchema.ResultRecords);
+        var schema = new GrayMatchTool().ResultSchema;
+        var record = Assert.Single(schema.ResultRecords);
         Assert.Equal("ModuleStatus:{0}MatchNum:{1} ", record.Content);
         Assert.Equal(new[] { GrayMatchSchema.Status, GrayMatchSchema.Count }, record.Mapping);
+        // 原厂第二条（ArrayMatch）：每个匹配目标一行。
+        var perInstance = Assert.Single(schema.RowRecords);
+        Assert.Equal("MatchResult{ID}:CenterPoint({0},{1}) MatchPoint({2},{3}) Angle = {4} Score = {5}",
+            perInstance.Content);
+        Assert.Equal(new[] { "box/center/x", "box/center/y", "center-x", "center-y", "box/angle-degrees", "score" },
+            perInstance.Members);
     }
 }

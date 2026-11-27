@@ -159,6 +159,48 @@ public sealed record ToolResultRecord
 }
 
 /// <summary>
+/// 逐行历史记录：对应原件 datarecord 的 <c>ArrayMatch="true"</c>（每个实例一行）。
+/// <para>
+/// 原件每条记录按实例数组展开，模板里的 <c>{ID}</c> 是实例序号、<c>{i}</c> 按 <see cref="Members"/> 顺序取值
+/// （<c>Object.cs:1051-1087</c>、<c>ModuleDisplayDecorator.cs:784-805</c>）。
+/// 成员可以写记录内路径（<c>box/center/x</c>），因为原厂通道本身就是结果对象的成员。
+/// </para>
+/// </summary>
+public sealed record ToolResultRowRecord
+{
+    private static readonly System.Text.RegularExpressions.Regex Placeholder =
+        new(@"\{([^{}]*)\}", System.Text.RegularExpressions.RegexOptions.CultureInvariant);
+
+    public ToolResultRowRecord(string content, string rowsPortId, IEnumerable<string> members)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(content);
+        ArgumentException.ThrowIfNullOrWhiteSpace(rowsPortId);
+        var channels = (members ?? throw new ArgumentNullException(nameof(members))).ToArray();
+        if (channels.Length == 0) throw new ArgumentException("逐行历史记录至少需要一个成员通道。", nameof(members));
+        if (channels.Any(string.IsNullOrWhiteSpace))
+            throw new ArgumentException("逐行历史记录的成员通道不能为空。", nameof(members));
+        foreach (System.Text.RegularExpressions.Match match in Placeholder.Matches(content))
+        {
+            var index = match.Groups[1].Value;
+            if (index == "ID") continue;
+            if (!int.TryParse(index, System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out var position)
+                || position >= channels.Length)
+                throw new ArgumentException($"逐行历史记录模板占位 {{{index}}} 没有对应的成员通道。", nameof(content));
+        }
+        Content = content;
+        RowsPortId = rowsPortId;
+        Members = Array.AsReadOnly(channels);
+    }
+
+    /// <summary>原件 datarecord 的 Content 模板；<c>{ID}</c> 为实例序号（从 1 起）。</summary>
+    public string Content { get; }
+    /// <summary>行序列输出端口。</summary>
+    public string RowsPortId { get; }
+    /// <summary>相对行记录的成员通道，按模板占位顺序取值；支持 <c>a/b</c> 形式的记录内路径。</summary>
+    public IReadOnlyList<string> Members { get; }
+}
+
+/// <summary>
 /// 图像对象：对应原件 Display.xml 的 <c>&lt;Object Type="image"&gt;</c> / <c>pixelinfoimage</c>。
 /// <para>
 /// 原件的结果工作区图像下拉由这些对象生成，条目名 = <c>模块名 + . + 本地化(对象名)</c>，
@@ -226,7 +268,7 @@ public sealed record ToolResultDeclaration
         ResultProjectionKind kind = ResultProjectionKind.StandardTable, string? rendererKey = null,
         ResultDisplayColor? selectedRectangleColor = null, ToolResultShape shape = ToolResultShape.Rows,
         ToolResultChart? chart = null, IEnumerable<ToolResultRecord>? records = null,
-        IEnumerable<ToolResultImageObject>? imageObjects = null)
+        IEnumerable<ToolResultImageObject>? imageObjects = null, IEnumerable<ToolResultRowRecord>? rowRecords = null)
     {
         ArgumentNullException.ThrowIfNull(fields);
         if (fields.Count == 0) throw new ArgumentException("结果声明至少需要一个字段。", nameof(fields));
@@ -280,6 +322,22 @@ public sealed record ToolResultDeclaration
             foreach (var item in declaredImages)
                 if (!ids.Contains(item.PortId))
                     throw new ArgumentException($"图像对象引用了未声明的结果字段：{item.PortId}。", nameof(imageObjects));
+        var declaredRowRecords = (rowRecords ?? Array.Empty<ToolResultRowRecord>()).ToArray();
+        if (declaredRowRecords.Any(item => item is null))
+            throw new ArgumentException("逐行历史记录声明不能包含空项。", nameof(rowRecords));
+        if (declaredRowRecords.Length != 0)
+        {
+            if (shape != ToolResultShape.Rows)
+                throw new ArgumentException("逐行历史记录只适用于行表形态的结果。", nameof(rowRecords));
+            foreach (var record in declaredRowRecords)
+            {
+                if (!string.Equals(record.RowsPortId, rowsPortId, StringComparison.Ordinal))
+                    throw new ArgumentException($"逐行历史记录必须引用本声明的行端口：{rowsPortId}。", nameof(rowRecords));
+                foreach (var member in record.Members)
+                    if (!ids.Contains(member.Split('/')[0]))
+                        throw new ArgumentException($"逐行历史记录引用了未声明的行成员：{member}。", nameof(rowRecords));
+            }
+        }
         RowsPortId = rowsPortId;
         Fields = Array.AsReadOnly(fields.ToArray());
         Slots = slots;
@@ -291,6 +349,7 @@ public sealed record ToolResultDeclaration
         Chart = chart;
         Records = Array.AsReadOnly(declaredRecords);
         ImageObjects = Array.AsReadOnly(declaredImages);
+        RowRecords = Array.AsReadOnly(declaredRowRecords);
     }
 
     /// <summary>行表形态的行端口身份；属性列形态为 null。</summary>
@@ -308,6 +367,8 @@ public sealed record ToolResultDeclaration
     public IReadOnlyList<ToolResultRecord> Records { get; }
     /// <summary>原件 Display.xml 的 image/pixelinfoimage 对象：结果区图像下拉的条目名与顺序。</summary>
     public IReadOnlyList<ToolResultImageObject> ImageObjects { get; }
+    /// <summary>原件 datarecord 的 ArrayMatch 对象：每个实例一行。</summary>
+    public IReadOnlyList<ToolResultRowRecord> RowRecords { get; }
     /// <summary>选中匹配框颜色（原件 SelectedRectangleColor）；为空表示用系统默认。</summary>
     public ResultDisplayColor? SelectedRectangleColor { get; }
 }

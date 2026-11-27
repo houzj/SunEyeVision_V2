@@ -16,7 +16,8 @@ public sealed class ToolSchema
         IEnumerable<OutputDisplayNode>? outputDisplay=null, IEnumerable<ControlOutput>? controlOutputs=null,
         IEnumerable<RoiGroupDeclaration>? roiGroups=null, IEnumerable<RoiAssistDeclaration>? assistGroups=null,
         IEnumerable<Port>? externalInputs=null, IEnumerable<Manifest.ToolResultRecord>? resultRecords=null,
-        IEnumerable<Manifest.ToolResultImageObject>? imageObjects=null)
+        IEnumerable<Manifest.ToolResultImageObject>? imageObjects=null,
+        IEnumerable<Manifest.ToolResultRowRecord>? rowRecords=null)
     {
         RoiGroups=Array.AsReadOnly((roiGroups??Array.Empty<RoiGroupDeclaration>()).ToArray());
         AssistGroups=Array.AsReadOnly((assistGroups??Array.Empty<RoiAssistDeclaration>()).ToArray());
@@ -61,6 +62,21 @@ public sealed class ToolSchema
         foreach(var item in ImageObjects)
             if(!Outputs.Any(port=>port.Id==item.PortId))
                 throw new ArgumentException("图像对象必须指向已声明的结果输出端口："+item.PortId);
+        // 逐行记录（原厂 ArrayMatch）按行序列展开，成员相对行记录逐级解析。
+        RowRecords=Array.AsReadOnly((rowRecords??Array.Empty<Manifest.ToolResultRowRecord>()).ToArray());
+        foreach(var record in RowRecords)
+        {
+            var rowsPort=Outputs.SingleOrDefault(port=>port.Id==record.RowsPortId)
+                ??throw new ArgumentException("逐行历史记录必须指向已声明的行端口："+record.RowsPortId);
+            if(rowsPort.Type.Shape!=ValueShape.Sequence||rowsPort.Type.Element!.Shape!=ValueShape.Record)
+                throw new ArgumentException("逐行历史记录的行端口必须是记录序列："+record.RowsPortId);
+            foreach(var member in record.Members)
+            {
+                var type=rowsPort.Type.Element!;
+                foreach(var segment in member.Split('/'))
+                    type=OutputDisplayNode.ResolveMember(type,segment);
+            }
+        }
         ControlOutputs=Array.AsReadOnly((controlOutputs??Array.Empty<ControlOutput>()).ToArray());
         if (ControlOutputs.Any(item => item is null || string.IsNullOrWhiteSpace(item.Id) || string.IsNullOrWhiteSpace(item.DisplayName))
             || ControlOutputs.Select(item => item.Id).Distinct(StringComparer.Ordinal).Count() != ControlOutputs.Count)
@@ -109,6 +125,8 @@ public sealed class ToolSchema
     public IReadOnlyList<Manifest.ToolResultRecord> ResultRecords {get;}
     /// <summary>结果区图像下拉的图像对象声明（原厂 Display.xml 的 image/pixelinfoimage）。</summary>
     public IReadOnlyList<Manifest.ToolResultImageObject> ImageObjects {get;}
+    /// <summary>逐行历史记录声明（原厂 datarecord 的 ArrayMatch）；空表示没有逐实例记录。</summary>
+    public IReadOnlyList<Manifest.ToolResultRowRecord> RowRecords {get;}
     /// <summary>Declared control-flow outputs; empty for tools that cannot branch. Their order
     /// defines the branch indexes a run reports, which the host maps to outgoing edges.</summary>
     public IReadOnlyList<ControlOutput> ControlOutputs {get;}

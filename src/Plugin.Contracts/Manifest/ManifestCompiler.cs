@@ -233,7 +233,8 @@ public static class ManifestCompiler
             return new ToolSchema(Array.Empty<Port>(), outputs,
                 outputDisplay: declaration.Fields.Select(ToDisplayNode).ToArray(),
                 resultRecords: declaration.Records,
-                imageObjects: declaration.ImageObjects);
+                imageObjects: declaration.ImageObjects,
+                rowRecords: declaration.RowRecords);
         }
         // 行表：行端口 + 附加输出（原厂 Output 段的标量/图像/区域输出）；行内字段不是输出端口。
         var rowType = TypeRef.RecordOf(declaration.RowsPortId + ".row",
@@ -241,7 +242,8 @@ public static class ManifestCompiler
         var rows = new Port(declaration.RowsPortId!, TypeRef.SequenceOf(rowType));
         // 行端口保持最后一位，与既有工具的输出端口顺序一致。
         return new ToolSchema(Array.Empty<Port>(), manifest.ExtraOutputs.Concat(new[] { rows }).ToArray(),
-            resultRecords: declaration.Records, imageObjects: declaration.ImageObjects);
+            resultRecords: declaration.Records, imageObjects: declaration.ImageObjects,
+            rowRecords: declaration.RowRecords);
     }
 
     private static Port ToPort(ToolResultField field)

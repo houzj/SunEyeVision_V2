@@ -110,6 +110,16 @@ internal static class GrayMatchManifest
             {
                 new ToolResultRecord("ModuleStatus:{0}MatchNum:{1} ",
                     new[] { GrayMatchSchema.Status, GrayMatchSchema.Count })
+            },
+            // 原厂第二条 datarecord（ArrayMatch="true"）：每个匹配目标一行，
+            // Content="MatchResult{ID}:CenterPoint({0},{1}) MatchPoint({2},{3}) Angle = {4} Score = {5}"
+            // Mapping="MatchBoxCenterX,MatchBoxCenterY,MatchPointX,MatchPointY,MatchBoxAngle,MatchScore"。
+            rowRecords: new[]
+            {
+                new ToolResultRowRecord(
+                    "MatchResult{ID}:CenterPoint({0},{1}) MatchPoint({2},{3}) Angle = {4} Score = {5}",
+                    GrayMatchSchema.Rows,
+                    new[] { "box/center/x", "box/center/y", "center-x", "center-y", "box/angle-degrees", "score" })
             }),
         new ToolDisplayDeclaration(new[]
         {

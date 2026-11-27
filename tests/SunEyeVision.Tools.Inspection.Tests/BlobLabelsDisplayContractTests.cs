@@ -97,9 +97,17 @@ public sealed class BlobLabelsDisplayContractTests
     {
         // 原厂 datarecord：Content="Module Status:{0}Blob Numer{1}Total Area{2}"
         // Mapping="ModuStatus,BlobNum,TotalArea"。
-        var record = Assert.Single(new BlobLabelsTool().ResultSchema.ResultRecords);
+        var schema = new BlobLabelsTool().ResultSchema;
+        var record = Assert.Single(schema.ResultRecords);
         Assert.Equal("Module Status:{0}Blob Numer{1}Total Area{2}", record.Content);
         Assert.Equal(new[] { BlobLabelsSchema.Status, BlobLabelsSchema.Count, BlobLabelsSchema.TotalArea },
             record.Mapping);
+        // 原厂第二条（ArrayMatch）：每个 Blob 一行。
+        var perInstance = Assert.Single(schema.RowRecords);
+        Assert.Equal("BlobInfo{ID}:Label{0},Area{1},Circumference{2},CentroidX{3},CentroidY{4},Angle{5}",
+            perInstance.Content);
+        Assert.Equal(
+            new[] { "label", "area", "perimeter", "centroid-x", "centroid-y", "oriented-bounds/angle-degrees" },
+            perInstance.Members);
     }
 }

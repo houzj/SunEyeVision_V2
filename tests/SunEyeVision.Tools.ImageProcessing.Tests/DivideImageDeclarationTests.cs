@@ -89,6 +89,28 @@ public sealed class DivideImageDeclarationTests
         }
     }
 
+    /// <summary>
+    /// 原厂 Tab_Run Params 的 Category 未标 SubscribeVisible="False"（颜色提取的 Tab_Check Result 显式标了），
+    /// 即四个运行参数默认允许绑定：行上必须有订阅入口，不能只是普通数值框。
+    /// </summary>
+    [Fact]
+    public void Run_parameters_keep_the_original_binding_entry()
+    {
+        var tool = new DivideImageTool();
+        var schema = tool.SettingsSchema;
+        var presentations = schema.Presentation!.Fields.ToDictionary(field => field.FieldId, StringComparer.Ordinal);
+        foreach (var id in new[]
+                 {
+                     DivideImageFields.Columns, DivideImageFields.Rows,
+                     DivideImageFields.OverlapX, DivideImageFields.OverlapY
+                 })
+        {
+            var port = schema.Inputs.Single(item => item.Id == id);
+            Assert.True(port.EditModes.HasFlag(FieldEditModes.Reference), id + " 缺少订阅能力");
+            Assert.True(presentations[id].Layout!.AllowReference, id + " 的参数行未开放绑定入口");
+        }
+    }
+
     [Fact]
     public void Settings_declare_the_four_original_algorithm_parameters_with_original_defaults()
     {
@@ -125,7 +147,8 @@ public sealed class DivideImageDeclarationTests
         {
             Assert.Equal(DivideImageFields.Page, field.Layout!.Page);
             Assert.Equal(DivideImageFields.Section, field.Group);
-            Assert.False(field.Layout.AllowReference);
+            // 原厂 Tab_Run Params 未标 SubscribeVisible="False"：四个运行参数行带绑定入口。
+            Assert.True(field.Layout.AllowReference);
             Assert.Equal(0, field.Layout.DecimalPlaces!.Value);
         });
         Assert.Equal(1d, fields[DivideImageFields.Columns].Layout!.Minimum!.Value);

@@ -1,4 +1,5 @@
 using SunEyeVision.Plugin.Contracts;
+using SunEyeVision.Plugin.Wpf.Fields;
 using Xunit;
 
 namespace SunEyeVision.UI.Tests;
@@ -31,6 +32,20 @@ public sealed class DivideImageParameterInteractionTests
             Assert.True(session.Row("roi-inheritance").IsVisible);
             // 原厂继承方式 = 按区域（Group.xml InheritWayGroup CurValue=0）时显示区域来源行。
             Assert.True(session.Row("input.roi.rectangle").IsVisible);
+        });
+
+    [Fact]
+    public void Run_parameters_expose_the_original_binding_entry()
+        => ParameterPageProbe.WithParameters("DivideImage", session =>
+        {
+            session.SelectPage(1);
+            foreach (var id in new[] { "proc.num-x", "proc.num-y", "proc.overlap-rate-x", "proc.overlap-rate-y" })
+            {
+                var row = session.Row(id);
+                // 原厂运行参数行带订阅入口（Category 未标 SubscribeVisible="False"）：
+                // 行模型必须挂上引用会话，模板才会渲染绑定按钮。
+                Assert.NotNull(Assert.IsType<FieldRowModel>(row.Content).ReferenceDataA);
+            }
         });
 
     [Fact]

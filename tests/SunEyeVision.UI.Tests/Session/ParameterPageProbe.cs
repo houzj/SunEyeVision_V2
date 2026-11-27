@@ -25,7 +25,9 @@ internal static class ParameterPageProbe
             fixture.Main.SelectedNode = node;
             fixture.Main.OpenDebugWindowCommand.Execute(node);
             UiRuntime.Pump();
-            var window = System.Windows.Application.Current.Windows.OfType<RuntimeToolEditorWindow>().Single();
+            var window = System.Windows.Application.Current.Windows.OfType<RuntimeToolEditorWindow>().SingleOrDefault()
+                ?? throw new InvalidOperationException(
+                    $"{toolType} 调试窗口未创建；状态={fixture.Main.StatusText}");
             try
             {
                 UiRuntime.AwaitEditorReady(window);

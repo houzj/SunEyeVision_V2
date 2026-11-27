@@ -35,11 +35,14 @@ public sealed partial class DocumentSession
             if (!ReferenceEquals(targetView.Node, target))
                 throw new InvalidOperationException("目标节点不属于当前方案会话或已被替换。");
             var targetConfiguration = target.Configuration;
-            var matches = targetView.Configuration.Schema.Inputs.Select(port => (port, ReferenceSelectionFieldKind.Input))
-                .Concat(targetView.Configuration.SettingsSchema.Inputs.Select(port => (port, ReferenceSelectionFieldKind.Settings)))
+            // 同一个参数 id 会同时出现在执行契约（参数的可选副本，ManifestCompiler.ExecutionSchema:207-214）
+            // 与设置契约里，因此不能要求唯一命中；按“最具体的声明”取：
+            // 设置契约（参数行实际编辑的那份）→ 显示契约 → 执行契约（输入端口）。
+            var matches = targetView.Configuration.SettingsSchema.Inputs.Select(port => (port, ReferenceSelectionFieldKind.Settings))
                 .Concat(targetView.Configuration.DisplaySchema.Inputs.Select(port => (port, ReferenceSelectionFieldKind.Display)))
+                .Concat(targetView.Configuration.Schema.Inputs.Select(port => (port, ReferenceSelectionFieldKind.Input)))
                 .Where(item => item.port.Id == fieldId).ToArray();
-            if (matches.Length != 1) throw new InvalidOperationException("目标字段缺失或正式声明身份不唯一。");
+            if (matches.Length == 0) throw new InvalidOperationException("目标字段缺失或正式声明身份不唯一。");
             var (port, kind) = matches[0];
             if ((port.EditModes & FieldEditModes.Reference) == 0 &&
                 !(kind == ReferenceSelectionFieldKind.Display && (port.EditModes & FieldEditModes.DisplayExpression) != 0))

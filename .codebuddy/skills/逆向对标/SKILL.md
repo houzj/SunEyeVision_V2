@@ -143,7 +143,7 @@ Select-String -Path docs/07-工具逆向/decompiled/Lang/zh-cn.xaml -Pattern 'Ta
 | **用隐藏行当挂载锚点** | 用 `SuppressedFieldRows` 里的行做 `AddAfterField` 锚点，内容跟着锚点一起 `Collapsed`（`followAnchorVisibility` 默认 true），表现为「整组 ROI 消失」 | 内容不应依赖锚点：原厂 `Category` 与参数行同源，组按声明归位。必须用锚点时显式 `followAnchorVisibility: false`（平台先例 `BlobUiComposition.cs:950`） |
 | **把 `PageOnlyPages` 当成页过滤器** | 参数名像“只显示这些页”，实际 `ParameterPresentationTree.Create:37-46` **只做排序 + 补空页**；而显示行固定落在 `FieldLayout("结果显示", …)`（`ManifestCompiler.DisplaySchema:350`），于是原厂整段注释掉的 Tab 又冒出来（划片拆分多出第三页签） | **API 名字不算证据，读实现再信**。原厂整段注释的 Tab 用 `ToolSettingsViewOptions.HiddenPages`：命中页不建 `TabItem`、不组装内容，分组与字段取值保留（等同原厂参数仍在配置文件里） |
 | **参数页只验结构不验操作** | 页签数、行集合、模板键、`displayType` 全绿，但真实程序里单选点不动、开关一点就红框——因为宿主写入链在抛异常并被转成行级 `EditError` | 参数页/结果页的**可操作项必须在真实节点会话里点一遍**（`DivideImageParameterInteractionTests` / `ParameterPageProbe` 模式）。结构断言只能证明“画出来了”，不能证明“能用” |
-| **同一 id 出现在多份 Schema 就按 `Single` 取** | `CandidateInputValidation` 用 `Single` 跨「执行 + 设置 + 显示」三份 Schema 解析端口，而执行契约**故意**把参数以可选副本写进去（`ManifestCompiler.ExecutionSchema:207-214`），于是任何 manifest 工具的任何参数写入都抛 `Sequence contains more than one matching element`，表现为“控件坏了”（点不动/红框），实际是宿主校验 | 多份声明是设计不是脏数据。按**最具体的声明**取：设置契约（参数行实际编辑的那份）→ 显示契约 → 执行契约（输入端口）；禁用 `Single` 做跨 Schema 解析 |
+| **同一 id 出现在多份 Schema 就按 `Single` 取** | 已知两处同源缺陷：`CandidateInputValidation:41-42`（编辑期校验）与 `DocumentSession.ReferenceSelections:38-42`（打开绑定/订阅时的来源查询），都用 `Single` 跨「执行 + 设置 + 显示」三份 Schema 解析端口，而执行契约**故意**把参数以可选副本写进去（`ManifestCompiler.ExecutionSchema:207-214`）。表现分别是“任何参数写入都抛 `Sequence contains more than one matching element`（点不动/红框）”和“点绑定就报‘目标字段缺失或正式声明身份不唯一’” | 多份声明是设计不是脏数据。按**最具体的声明**取：设置契约（参数行实际编辑的那份）→ 显示契约 → 执行契约（输入端口）；禁用 `Single` 做跨 Schema 解析。凡新增“按字段 id 找端口”的调用点，都按这条写 |
 
 ## 8 交付物格式
 

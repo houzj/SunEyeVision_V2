@@ -551,6 +551,11 @@ blockquote{border-left:4px solid #e2b13c;background:#fffaf0;margin:12px 0;paddin
 <p><strong>验证</strong>：Blob Runtime 项目 0 错误；<code>BlobDeclarationsTests.Original_assets_compile_into_a_parameter_page</code> 1/1（字段/呈现/底部命令非空且含 ExecuteOnceBottomCommand）。说明完整原厂声明能被现有编译器整体吃下。</p>
 <p><strong>未做</strong>：Blob 的 <code>SettingsSchema</code>/draft 尚未切到该编译产物；切换是 #31 下一片。</p>
 
+<h3>6.42 Blob 全量 XML 与设置模型不重合（#31 切换前置，2026-11-28）</h3>
+<p>对 <code>BlobDeclarations.Page.Schema.Inputs</code> 与 <code>BlobSettings</code> 属性做覆盖检查：<code>Threshold</code>、<code>FixedSoftLowerThreshold</code>、<code>FixedSoftUpperThreshold</code>、<code>ThresholdSoftness</code>、<code>RelativeLeftRatio</code> 等设置字段<strong>不在编译产物端口里</strong>。</p>
+<p>说明原厂完整 AlgorithmTab 与现有 <code>BlobSettings</code> 不是同一份字段集合（可能来自被注释的页、未展开的组或命名差异）。在这些字段补齐映射前，直接把 <code>SettingsSchema</code> 切到编译产物会让设置模型丢字段，属不可接受回归。</p>
+<p><strong>结论</strong>：#31 的 Blob 切换暂缓；下一步先逐项定位缺失字段在原厂 XML 中的位置（或被注释原因），确定是编译器漏收还是应当从设置模型移除，再切换。诊断用例未入库，避免失败用例干扰。</p>
+
 <h2>七、阶段计划与门禁</h2>
 <table>
 <tr><th>阶段</th><th>内容</th><th>准出门（全部满足才进下一阶段）</th></tr>

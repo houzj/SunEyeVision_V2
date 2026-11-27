@@ -412,6 +412,11 @@ blockquote{border-left:4px solid #e2b13c;background:#fffaf0;margin:12px 0;paddin
 <p><strong>验证</strong>：全量 Release 0 错误；ROI 常驻投影/形状行 <strong>7/7</strong>（新增 Point 几何往返）。</p>
 <p><strong>未验</strong>：真实会话单击落点的视觉反馈（零长线替代原厂 X 十字）尚未人工确认；Ellipse/OverSector 与卡尺/Box 族仍未实施。#38 保持进行中。</p>
 
+<h3>6.20 全族实施·Wave A 修正：Ellipse 不是 ROI 选择器形状（#38，2026-11-28）</h3>
+<p>复核原厂 <code>RoiSelectControl.xaml:23-83</code> 的按钮清单：没有 Ellipse；<code>EllipseRoiBtnStyle</code> 与 <code>EllipseROI</code> 存在于显示/属性层，但不属于 ROI 选择器。计划中“Wave A 的 Ellipse 直接闭环”<strong>假设不成立</strong>，不实施，避免造出原厂没有的按钮。</p>
+<p>OverSector 虽在按钮清单中，但原厂 <code>RoiType.OverSector</code> 的 sweep/major-arc 语义尚未取证；现有 <code>RoiGeometryEditing</code> 的 sector 校验只允许 (0, 2π]，不能仅凭名字映射成 Sector。保持未实现，先补 payload/模型证据。</p>
+<p><strong>结论</strong>：Wave A 只确认 Point 已闭环；其余按 Wave B（卡尺族）继续，Ellipse 从计划移除。</p>
+
 <h2>七、阶段计划与门禁</h2>
 <table>
 <tr><th>阶段</th><th>内容</th><th>准出门（全部满足才进下一阶段）</th></tr>

@@ -84,6 +84,18 @@ public sealed class ColorExtractParameterInteractionTests
         });
 
     [Fact]
+    public void Unmigrated_shape_buttons_are_rejected_instead_of_dropped()
+    {
+        // 原厂 RoiSelectControl.xaml:23-83 有 20 个形状按钮，本方行模板只有 4 个
+        // （NativeRoiShapeRow.cs:25-31）；声明里出现未迁移的形状必须报错，不能静默少画。
+        NativeRoiShapeRow.ValidateDeclaredShapes(new[] { "Box", "SectorRing", "Sector", "Polygon" });
+        var failure = Assert.Throws<NotSupportedException>(
+            () => NativeRoiShapeRow.ValidateDeclaredShapes(new[] { "Box", "CircleCaliper" }));
+        Assert.Contains("CircleCaliper", failure.Message);
+        Assert.Contains("RoiSelectControl.xaml:23-83", failure.Message);
+    }
+
+    [Fact]
     public void Position_correction_toggles_and_reveals_the_assist_rows()
         => ParameterPageProbe.WithParameters("ColorExtract", session =>
         {

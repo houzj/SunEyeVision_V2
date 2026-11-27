@@ -73,6 +73,7 @@ public sealed class NativeRoiShapeRow : ContentControl, IDisposable
 
     private FrameworkElement Compose(IReadOnlyList<string> declaredShapes, string displayNameKey)
     {
+        ValidateDeclaredShapes(declaredShapes);
         var allowed = declaredShapes.Select(Declaration).Where(key => key.Length != 0)
             .ToHashSet(StringComparer.Ordinal);
         var shapes = Catalog.Where(entry => allowed.Count == 0 || allowed.Contains(entry.Declared)).ToArray();
@@ -111,6 +112,21 @@ public sealed class NativeRoiShapeRow : ContentControl, IDisposable
     private void OnShapeChanged()
     {
         if (!_disposed) Refresh();
+    }
+
+    /// <summary>
+    /// 原厂 <c>RoiSelectControl.xaml:23-83</c> 有 20 个形状按钮，本行只迁移了 Catalog 的 4 个。
+    /// 声明里出现尚未迁移的形状时直接报错，不能静默少画按钮（其他形状开关见 6.11 台账）。
+    /// </summary>
+    internal static void ValidateDeclaredShapes(IReadOnlyList<string> declaredShapes)
+    {
+        ArgumentNullException.ThrowIfNull(declaredShapes);
+        var unknown = declaredShapes
+            .Where(item => !string.IsNullOrWhiteSpace(item) && Declaration(item).Length == 0)
+            .ToArray();
+        if (unknown.Length > 0)
+            throw new NotSupportedException(
+                $"原厂形状 {string.Join(",", unknown)} 的行按钮样式尚未迁移（RoiSelectControl.xaml:23-83），不能渲染不完整的形状行。");
     }
 
     /// <summary>声明名归一到 Catalog 的声明名；也接受绘制名，便于工具直接写 kind。</summary>

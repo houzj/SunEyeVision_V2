@@ -314,6 +314,23 @@ blockquote{border-left:4px solid #e2b13c;background:#fffaf0;margin:12px 0;paddin
 <p><strong>环境事故</strong>：本轮曾对 UI.Tests 单独执行 <code>-t:Rebuild</code>，它连带清空并重建了 Release 载荷，导致其他项目出现「Product component set is missing or incomplete.」7 处错误；随后用 <code>dotnet build SunEyeVision.slnx -c Release --no-restore</code> 全量恢复（0 错误）。教训：<strong>不要对测试项目单独 Rebuild</strong>，与 rule-024 的载荷过期处置一致。</p>
 <p><strong>未做</strong>：<code>ROISelecter</code> 家族（形状按钮 + 14 个形状开关 + 5 个显示选项）、<code>ButtonSelecterAnaly</code> 专用模板、弹窗取数动作、<code>ReadOnly</code>/关订阅形态；均不算已对齐。</p>
 
+
+<h3>6.11 形状选择行 ROISelecter（S3 第 4 项·取证与阻断，2026-11-28）</h3>
+<p>本轮只取证并加"不许静默 approximation"的阻断，<strong>没有迁移完整行控件，也没有接入声明编译</strong>；未迁移项不计入已对齐。</p>
+<table>
+<tr><th>#</th><th>项</th><th>原厂（文件:行）</th><th>原厂值/语义</th><th>我方结果</th><th>判定</th></tr>
+<tr><td>1</td><td>行控件本体</td><td><code>paramusercontroldatatemplate.xaml:853-858</code></td><td><code>ROISelecter</code>/<code>ROISelecter_Com</code> 模板直接挂 <code>RoiSelectControl</code>/<code>RoiSelecterCombine</code>，并绑 <code>CurImageWidth/CurImageHeight/CanUpdateROI</code></td><td>本方 <code>NativeRoiShapeRow</code> 是按颜色提取单个用例组装的行，不带图像尺寸/绘制状态耦合</td><td class="miss">部分实现，不是完整迁移</td></tr>
+<tr><td>2</td><td>形状按钮集合</td><td><code>RoiSelectControl.xaml:23-83</code></td><td>20 个形状按钮：FullScreen/SectorRing/Sector/OverSector/Box/UroBox/LineBox/SeqBox/DoubleBox/QuadraBox/Polygon/LineCaliper/CircleCaliper/SectorCaliper/PolygonCaliper/Point/Line/CircleMes/MatrixCircle/Coordinate/Box3D；对应样式在 <code>AppsStyle/ButtonStyle/ToggleButtonStyle.xaml</code>（22 个 <code>*RoiBtnStyle</code>）</td><td><code>NativeRoiShapeRow.cs:25-31</code> 仅 4 个（SectorRing/Sector/Box/Polygon），<code>RoiResources.xaml</code> 也只有 5 个样式；声明出现未迁移形状现在直接抛错，不再静默少画</td><td class="miss">严重缺口（已阻断）</td></tr>
+<tr><td>3</td><td>ROISelection 过滤</td><td><code>RoiSelectControl.xaml:102-119</code>、<code>ROISelecter.cs:232-244</code></td><td>每个形状的 ContentPresenter 用 <code>ROISelectionA</code> + <code>ROIDefaultValueToVisibilityConvert</code> 决定显隐；按钮由 <code>ValueChangedCommand</code> 切形态</td><td>按声明字符串过滤按钮，但只认 Catalog 的 4 个；已加显式失败</td><td class="part">语义一致，覆盖范围不足</td></tr>
+<tr><td>4</td><td>取值类型</td><td><code>ROISelecter.cs:170-181</code></td><td><code>CurValueA</code> 是 <code>byte[]</code>，不是字符串/整数</td><td>声明模型把 <code>CurValue</code> 当文本保存；本行选中态由 ROI 宿主的字符串 kind 承载</td><td class="miss">未对齐</td></tr>
+<tr><td>5</td><td>缺省语义</td><td><code>ROISelecter.cs:34-62</code></td><td><code>SelectType="Mul"</code>、<code>RoiMaxNum=8</code>、<code>FullScreenEnable=true</code>、<code>IsCurROI=true</code>、<code>IsDisplaySeq=false</code>、<code>IsListenResultView=false</code>、<code>IsShowCaliperParam=true</code>、<code>IsDisplayLabel=false</code>、<code>DisplayLabel</code>、<code>ROISelection</code>；<code>IsAvoid = SelectType=="Avoid"</code>（:230）</td><td>声明模型与解析器已按这些缺省值读取（<code>SelectorDeclarationElement</code>），数据层一致</td><td class="ok">数据层一致</td></tr>
+<tr><td>6</td><td>形状模块开关</td><td><code>ROISelecter.cs:108-144,212</code></td><td>18 个 <code>*_ModuleEnable</code> 字段；<code>IsHaveData</code> 取其中 14 个的或</td><td>解析器按 <code>*_ModuleEnable</code> 后缀动态收录，数量不限；<code>IsHaveData</code> 的 14 项判据未实现</td><td class="part">字段齐；判据缺</td></tr>
+<tr><td>7</td><td>隐藏时停止绘制</td><td><code>ROISelecter.cs:214-227</code></td><td><code>CustomVisibleA=false</code> 时调 <code>StopDrawROI()</code>，不是只把行收起</td><td>本方行折叠只改可见性，未调宿主停止绘制</td><td class="miss">未实现（生命周期缺口）</td></tr>
+</table>
+<p><strong>本轮改动</strong>：<code>NativeRoiShapeRow.ValidateDeclaredShapes</code> 在组装前核对声明形状，未迁移形状抛 <code>NotSupportedException</code> 并给出原件行号；现有唯一消费者 ColorExtract 声明 <code>Box</code>，不受影响。</p>
+<p><strong>验证</strong>：全量 Release 0 错误；<code>--filter "Tool=ColorExtract|Tool=PixelCount|Tool=BlobAnalysis"</code> <strong>19/19</strong>（新增 <code>Unmigrated_shape_buttons_are_rejected_instead_of_dropped</code>）。</p>
+<p><strong>下一步</strong>：迁移 20 个形状按钮样式（含缺的 17 个 <code>*RoiBtnStyle</code>）、把 <code>byte[] CurValue</code> 与 18 个开关接进声明编译、实现 <code>CustomVisible=false → StopDrawROI</code> 生命周期；在此之前 <code>ROISelecter</code> 继续留痕，不接入参数页。</p>
+
 <h2>七、阶段计划与门禁</h2>
 <table>
 <tr><th>阶段</th><th>内容</th><th>准出门（全部满足才进下一阶段）</th></tr>
@@ -505,7 +522,7 @@ TextDisplayGroup   │  ●        ○          ●          ●          ●   
 <h2>十三、下一步</h2>
 <ol>
 <li><strong>解释器层对照</strong>：以 <code>Apps.XmlParser.ParamTab</code> 为基准，逐控件给出「原厂类 → 我方解析 → 一致/差异」，补齐 6.4 门禁。</li>
-<li><strong>S3 第 4 项（剩余）</strong>：<code>ROISelecter</code>（形状按钮 + 14 个形状开关 + 5 个显示选项）、<code>ButtonSelecterAnaly</code> 专用模板与 <code>ButtonSelecter</code> 的弹窗取数/只读形态；整数单选（6.9）与普通按钮选择行（6.10）已完成。接线后 6.8 第 11 项的未覆盖控制器即可补齐。</li>
+<li><strong>S3 第 4 项（剩余）</strong>：<code>ROISelecter</code> 全量迁移（20 个形状按钮样式、<code>byte[] CurValue</code>、18 个模块开关、隐藏时停止绘制；见 6.11）、<code>ButtonSelecterAnaly</code> 专用模板与 <code>ButtonSelecter</code> 的弹窗取数/只读形态；整数单选（6.9）与普通按钮选择行（6.10）已完成。</li>
 <li><strong>S3 第 5 项</strong>：区间容器是否自建端口、端点订阅契约（6.5 第 5 项）。</li>
 <li>继续 S2：<code>BottomCommandGroup</code> 之后的共享组，每组出原件对照表。</li>
 </ol>

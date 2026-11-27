@@ -260,7 +260,20 @@ public sealed class DeclaredSettingsView : ContentControl,IToolSettingsView
                 options.PageBuilt?.Invoke(page,built,pageInput);
             },SelectedPageIndex,eagerlyComposePages:options.EagerlyComposePages,cameraSources:options.CameraSources,
             pageOnlyPages:options.PageOnlyPages,
-            pageContents:pageContents.Length==0?null:pageContents.ToDictionary(entry=>entry.Key,entry=>entry.Value,StringComparer.Ordinal));
+            hiddenPages:options.HiddenPages,
+            pageContents:pageContents.Length==0?null:pageContents.ToDictionary(entry=>entry.Key,entry=>entry.Value,StringComparer.Ordinal),
+            // 原厂 Category 与参数行同源：RoiGroups/AssistGroups 声明的分组同样是参数页分组，
+            // 由声明决定归属页；缺了这份注册，工具 AddToGroup 会抛「Unknown declared presentation group.」。
+            // 额外分组（ROI/位置修正）：原厂 Category 与参数行同源，这些分组组内没有设置字段，
+            // 但必须是参数页的合法分组键（工具按声明归组）。
+            // 两个来源合并：宿主注入的 options.ExtraSections，以及设置契约自带的 RoiGroups/AssistGroups。
+            extraSections:(options.ExtraSections??Array.Empty<(string Page,string Section)>())
+                .Concat(draft.Schema.RoiGroups.Select(group=>(group.Page,group.Section)))
+                .Concat(draft.Schema.AssistGroups.Select(group=>(group.Page,group.Section)))
+                .Where(item=>item.Page is not null)
+                .Select(item=>(item.Page!,item.Section))
+                .Distinct()
+                .ToArray());
 
             if(!Current()){candidate.Dispose();return;}
             if(nextInput is not null)

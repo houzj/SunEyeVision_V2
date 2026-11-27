@@ -38,8 +38,13 @@ internal static class CandidateInputValidation
             var qualification = new ManualReferenceQualification(workflowId, graph, item.Node.Id, admit);
             foreach (var (fieldId, setting) in configuration.Configuration.Fields.Capture())
             {
-                var target = configuration.Schema.Inputs.Concat(configuration.SettingsSchema.Inputs)
-                    .Concat(configuration.DisplaySchema.Inputs).Single(port => port.Id == fieldId);
+                // 同一个参数 id 会同时出现在执行契约（参数的可选副本，ManifestCompiler.ExecutionSchema:207-214）
+                // 与设置契约里，因此不能按 id 取 Single；按“最具体的声明”取：
+                // 设置契约（参数行实际编辑的那份）→ 显示契约 → 执行契约（输入端口）。
+                var target = configuration.SettingsSchema.Inputs.FirstOrDefault(port => port.Id == fieldId)
+                    ?? configuration.DisplaySchema.Inputs.FirstOrDefault(port => port.Id == fieldId)
+                    ?? configuration.Schema.Inputs.FirstOrDefault(port => port.Id == fieldId)
+                    ?? throw new InvalidOperationException("字段未出现在任何声明中：" + fieldId);
                 var behavior = configuration.ReferenceBehaviors.GetValueOrDefault(fieldId, ParameterReferenceBehavior.StrictExactlyOne);
                 var numericParameter = configuration.SettingsSchema.Inputs.Any(port => port.Id == fieldId &&
                     port.Type.Shape == ValueShape.Scalar && port.Type.Scalar is ScalarKind.Int64 or ScalarKind.Float64);

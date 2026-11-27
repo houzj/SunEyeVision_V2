@@ -368,7 +368,16 @@ public void SuppressFieldRows(IEnumerable<string> fieldIds)
   Action<string,DeclaredFieldsView>? pageBuilt=null,int selectedPageIndex=0,bool eagerlyComposePages=false,
         IReadOnlyDictionary<string,ICameraSelectionSource>? cameraSources=null,
         IReadOnlyList<string>? pageOnlyPages=null,
-        IReadOnlyDictionary<string,FrameworkElement>? pageContents=null)
+        /// <summary>
+        /// 不呈现的页：原厂整个 Tab 被注释掉时该页不建页签、不组装内容；
+        /// 字段与取值仍按契约保留（<see cref="ToolSettingsViewOptions.HiddenPages"/>）。
+        /// </summary>
+        IReadOnlyList<string>? hiddenPages=null,
+        IReadOnlyDictionary<string,FrameworkElement>? pageContents=null,
+        // 原厂 Category 与参数行同源：RoiGroups/AssistGroups 声明的分组即使组内没有设置字段，
+        // 也是参数页的合法分组（ROI 字段是 toolOwnedInputFields，不进 fields）。
+        // 缺了这份注册，工具调用 AddToGroup("Tab_ROI Area") 会抛「Unknown declared presentation group.」。
+        IReadOnlyList<(string Page,string Section)>? extraSections=null)
  {
   ArgumentNullException.ThrowIfNull(writeDraft);
   _pageBuilt=pageBuilt;_pageContents=pageContents;
@@ -503,6 +512,16 @@ public void SuppressFieldRows(IEnumerable<string> fieldIds)
     var pageRows=new NativeParameterPage();_groups[pageNode.Key]=pageRows;
     _groupPageKeys[pageNode.Key]=pageNode.Key;
     foreach(var section in pageNode.Sections){_groups.TryAdd(section.Key,pageRows);_groupPageKeys.TryAdd(section.Key,pageNode.Key);}
+   foreach(var extra in extraSections??Array.Empty<(string Page,string Section)>())
+    if(StringComparer.Ordinal.Equals(extra.Page,pageNode.Key))
+     {
+      _groups.TryAdd(extra.Section,pageRows);_groupPageKeys.TryAdd(extra.Section,pageNode.Key);
+      // 分组元数据必须与分组键一同注册：AddToGroupCore（:236）找不到元数据就
+      // new NativeParameterGroup(key)，同一分组的每个控件会各自成组、标题重复渲染。
+      _groupMetadata.TryAdd(extra.Section,new NativeParameterGroup(extra.Section));
+     }
+    // 原厂整段注释掉的 Tab 不建页签、不组装内容；分组仍已登记，工具按声明归组时不报未知分组。
+    if(hiddenPages?.Contains(pageNode.Key,StringComparer.Ordinal)==true)continue;
     var tab=new TabItem{Header=pageNode.Key};_numericTabPages.Add(tab,pageNode.Key);tab.SetResourceReference(StyleProperty,"TopTabItemStyle");tabs.Items.Add(tab);
     _pageBuilders.Add(pageNode.Key,() =>
     {

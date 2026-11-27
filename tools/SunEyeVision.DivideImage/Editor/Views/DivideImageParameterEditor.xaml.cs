@@ -48,6 +48,13 @@ public partial class DivideImageParameterEditor : UserControl, IToolSettingsView
                 .Concat(new[] { "基本参数", "运行参数" })
                 .Distinct(StringComparer.Ordinal)
                 .ToArray(),
+            // 原厂 IMVSDivideImageModuAlgorithmTab.xml:85-103 把整个 ResultShow Tab 注释掉，
+            // 参数页只有「基本参数 / 运行参数」两页；显示字段仍按 OutputBox 声明保留
+            // （只供叠加取色），但不生成第三条页签。
+            HiddenPages = (options.HiddenPages ?? Array.Empty<string>())
+                .Concat(new[] { "结果显示" })
+                .Distinct(StringComparer.Ordinal)
+                .ToArray(),
             PageBuilt = (page, fields, input) =>
             {
                 previousPageBuilt?.Invoke(page, fields, input);

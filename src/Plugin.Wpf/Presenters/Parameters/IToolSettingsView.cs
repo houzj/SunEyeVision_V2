@@ -43,6 +43,20 @@ IReadOnlyDictionary<string,ICameraSelectionSource>? CameraSources=null,
     IReadOnlyDictionary<string,DeclaredChoiceDisplayOptions>? ChoiceDisplays=null,
     SunEyeVision.Plugin.Wpf.Adapters.Regions.NativeRoiFrameSource? RoiFrames=null,
     Func<string?>? RoiDrawBlockReason=null,
+    /// <summary>
+    /// 工具的 ROI 编辑声明。与 <see cref="ToolSchema.RoiGroups"/>（参数页组结构）配对使用：
+    /// 原件由框架按 AlgorithmTab.xml 的 ROISelecter/GroupLinkItem 直接建控件
+    /// （RoiGroupDeclaration.cs:16-18「平台据此在分组内直接创建控件，工具不再于运行时挂接」），
+    /// 本参数就是框架建控件所需的那份声明。
+    /// </summary>
+    RoiEditDeclaration? RoiEdit=null,
+    /// <summary>
+    /// 额外的参数页分组声明（(页, 分组)）。原厂 Category 与参数行同源，
+    /// ROI/位置修正这类组内没有设置字段的分组也必须登记，否则工具按声明归组时
+    /// DeclaredFieldsView 会抛「Unknown declared presentation group.」。
+    /// 由宿主从工具的执行契约注入，工具不再自己造组。
+    /// </summary>
+    IReadOnlyList<(string Page,string Section)>? ExtraSections=null,
     IReadOnlyList<NativeVisibilityDisplayOptions>? VisibilityDisplays=null,
     Action<string,DeclaredFieldsView,FrameworkElement?>? PageBuilt=null,
     Func<DeclaredFieldsView,FrameworkElement>? InputContentFactory=null,
@@ -51,6 +65,13 @@ IReadOnlyDictionary<string,ICameraSelectionSource>? CameraSources=null,
     IReadOnlyDictionary<string,NativeInputPlacement>? InputPlacements=null,
     IReadOnlySet<string>? ToolOwnedInputFields=null,
     IReadOnlyList<string>? PageOnlyPages=null,
+    /// <summary>
+    /// 不呈现的页签：原厂 AlgorithmTab 把整个 Tab 注释掉时（如划片拆分的 ResultShow，
+    /// IMVSDivideImageModuAlgorithmTab.xml:85-103），对应设置页不建页签、不组装内容，
+    /// 字段与取值仍保留在契约里（原厂参数仍在配置文件中）。
+    /// 与 <see cref="PageOnlyPages"/> 不同：后者只决定页顺序，不隐藏页面。
+    /// </summary>
+    IReadOnlyList<string>? HiddenPages=null,
     InputCompositionMode CompositionMode=InputCompositionMode.NestedLegacy,
     // 引用式呈现字段（原厂 ButtonSelecter 一类）的端口来源：它们的端口由工具执行契约声明，
     // 不进设置契约，参数页据此为这些字段建行。

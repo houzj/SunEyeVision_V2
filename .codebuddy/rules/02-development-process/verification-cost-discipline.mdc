@@ -1,0 +1,123 @@
+---
+id: rule-024
+title: 验证成本纪律（定向优先、收口全量、构建与测试串行）
+description: 改动中只跑受影响用例，批次收口才跑全量；构建与测试不并发；失败先排除载荷过期假象再重跑
+category: development-process
+priority: high
+alwaysApply: true
+enabled: true
+version: "1.0"
+updatedAt: 2026-11-27
+---
+
+# rule-024: 验证成本纪律
+
+## 目的
+
+实测数据（2026-11-27，UI.Tests 382 项）：
+
+| 验证方式 | 耗时 | 说明 |
+|---|---|---|
+| 全量 `SunEyeVision.UI.Tests` | 4 分 12 秒 | 每次改动都跑，会拖垮迭代 |
+| `--filter "Tool=PixelCount"` | 15 秒 | 只跑该工具参数页用例 |
+| `--filter "Tool=X\|Tool=Y\|Tool=Z"` | 22 秒 | 多工具组合 |
+| 全量 Rebuild | 1.5～4 分钟 | 改共享程序集后必须做 |
+
+开发一个工具的有效改动往往只有几百行，却要付出「Rebuild + 全量 4 分半」的固定成本，
+必然诱发两种浪费：**怕漏测而重复跑全量**、**嫌慢而不验证**。本规则固定正确的验证节奏。
+
+## 触发条件
+
+- 任何改动代码后需要运行测试或构建时
+- 判断「这次改动要跑哪些用例」时
+- 测试出现批量失败、需要判断是否为真实缺陷时
+
+## 硬性约束
+
+### 1. 改动中：只跑定向，不跑全量
+
+改哪个工具，就只跑该工具的用例：
+
+```bash
+# 单个工具（约 15 秒）
+dotnet test tests/SunEyeVision.UI.Tests/SunEyeVision.UI.Tests.csproj -c Release --no-build --filter "Tool=PixelCount"
+
+# 多个工具
+dotnet test tests/SunEyeVision.UI.Tests/SunEyeVision.UI.Tests.csproj -c Release --no-build --filter "Tool=PixelCount|Tool=ColorExtract|Tool=DivideImage"
+
+# 按类名（无 Trait 的工具/框架用例）
+dotnet test tests/SunEyeVision.UI.Tests/SunEyeVision.UI.Tests.csproj -c Release --no-build --filter "FullyQualifiedName~DivideImageParameterInteractionTests"
+```
+
+**禁止**在单点改动后跑全量套件。全量只用于批次收口与集成验收。
+
+### 2. Trait 划分口径（新增用例必须遵守）
+
+| Trait | 含义 | 打在哪 |
+|---|---|---|
+| `Tool=<工具名>` | 该工具**专属**的参数页/结果页用例 | 工具专属测试类（如 `PixelCountParameterInteractionTests`） |
+| `Scope=Framework` | 测**宿主/参数页框架/画布**本身，工具只是载体 | `EditorDebugSessionTests`、`ParameterTemplateInteractionTests`、`CanvasSessionTests` |
+
+判定要点：**用例失败时，需要改哪个文件才能修好？**
+- 只需改该工具的 manifest/编辑器 → `Tool=` 标签
+- 需要改 `Plugin.Wpf`/宿主/契约等共享层 → `Scope=Framework` 标签
+
+一个类可以同时带两个标签（既是某工具专属、又覆盖框架行为）。
+
+### 3. 批次收口：一次 Rebuild + 一次全量
+
+改完一批、准备交人工验收时：
+
+```bash
+dotnet build SunEyeVision.slnx -c Release -t:Rebuild --no-restore
+dotnet test tests/SunEyeVision.UI.Tests/SunEyeVision.UI.Tests.csproj -c Release --no-build
+```
+
+只跑**一次**。已通过的全量结果不必因「求安心」再跑第二遍。
+
+### 4. 构建与测试必须串行
+
+两者争用同一 `Release/` 载荷目录，并发会触发 `MSB3027/MSB3021` 文件锁错误，
+并让测试读到半更新的程序集。**禁止**在测试运行期间启动构建，反之亦然。
+需要后台跑测试时，先确认路径正确再用，否则会空转。
+
+### 5. 批量失败先排除「载荷过期」假象
+
+若一条命令下**大批用例同时失败**，且错误含 `Payload SHA mismatch` 或
+`本树正式桌面目录未准入`，说明源码已改但 `Release/` 载荷未重建——**不是代码缺陷**。
+
+处置：先 `-t:Rebuild`，再重跑受影响的**那一个**套件；不要逐条怀疑用例，也不要全量重跑。
+
+### 6. 失败后只重跑受影响项
+
+出现失败时先判断影响面：
+
+- 环境/载荷问题 → Rebuild 后重跑受影响套件
+- 单个用例真实失败 → 只重跑该用例（`--filter "FullyQualifiedName~方法名"`）
+- 共享层改动引发多处失败 → 才跑全量
+
+**禁止**把「跑一遍全量确认没问题」当成失败的默认反应。
+
+## 判断速查
+
+```
+改了单个工具的参数页/结果页？
+  → --filter "Tool=<该工具>"          （15 秒）
+
+改了 Plugin.Wpf / 宿主 / 契约等共享层？
+  → 定向跑受影响的工具 + Scope=Framework
+  → 收口时一次全量
+
+改完了，要交人工验收？
+  → 一次 -t:Rebuild + 一次全量
+
+大批用例同时红、错误含 Payload SHA mismatch？
+  → 载荷过期，Rebuild 后重跑，不是代码问题
+```
+
+## 与既有规则的关系
+
+- 强化 `AGENTS.md`「仅新变更、新失败或未解决风险需要补测时才重复检查」
+- 与 rule-021（双 AI 协作边界）的「构建与验收」一致：涉及插件/发布规则时必须全量 Release，
+  但那是**收口**要求，不是每次单点改动都全量
+- `Plugin.SDK` 等共享程序集改动后必须 `-t:Rebuild` 再交人工验收（见 `CURRENT_TASK.md` 既有教训）

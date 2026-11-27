@@ -29,7 +29,8 @@ provider:
 │   ├── parameter-system-constraints.mdc      # rule-012 参数系统
 │   ├── solution-plain-language.mdc           # rule-019 方案与回复说人话
 │   ├── plan-task-classify.mdc                # rule-020 计划任务归类
-│   └── ai-collaboration-boundaries.mdc       # rule-021 双 AI 协作写入边界
+│   ├── ai-collaboration-boundaries.mdc       # rule-021 双 AI 协作写入边界
+│   └── verification-cost-discipline.mdc      # rule-024 验证成本纪律
 ├── 04-workflow-guidance/
 │   ├── implementation-approval.mdc   # rule-005 实施审批
 │   └── documentation-policy.mdc      # rule-006 文档管理
@@ -61,3 +62,4 @@ provider:
 | 020 | 计划任务归类 | 按语义归类提交，不依赖 hook 机械匹配 |
 | 021 | 双 AI 协作边界 | 同一目录单写者；禁区（执行链/SDK/主题/插件加载/发布）停止并转交 Codex；任务卡必读必更；代执行需明示 |
 | 022 | 版本号单一真源 | 版本只写 `version.json`；禁止硬编码版本号；发布必须走 `Pack-Release.ps1`；方案格式版本与产品版本解耦；界面读 `AppVersionInfo` |
+| 024 | 验证成本纪律 | 改动中只跑 `--filter "Tool=X"` 定向；批次收口才跑全量；构建与测试不并发；大批失败先排除载荷过期假象 |

@@ -512,6 +512,11 @@ blockquote{border-left:4px solid #e2b13c;background:#fffaf0;margin:12px 0;paddin
 <p><strong>本方决策</strong>：不复制该字节协议。本方以方案 JSON + 中性 geometry 记录持久化同一语义；ROI 形状选择与端点/半径/卡尺字段均已落到 geometry。再实现一套 byte[] 编解码只会造出第二份存储（违反零兼容/单一真源），且双框/四框的值本就由参数/算法侧生成，不属于 ROI 编辑器。</p>
 <p><strong>#34 收口范围</strong>：绘制形状与按钮目录按原厂接通；按钮显隐用声明过滤；隐藏停绘已实现；byte[] 以等价的中性几何 + JSON 承载，不做字节层兼容。真实按钮点亮/拖拽写回待人工验。</p>
 
+<h3>6.35 区间容器契约取证（#35，2026-11-28）</h3>
+<p>原厂 <code>ValueBettween.cs:9</code> 实现 <code>ISubChild/ISubInfoCollection</code>：容器本身是 <code>NameValueItem</code>，<code>SubChildren</code> 是两个 <code>Integer/Float</code> 子项（<code>IntegerBettween.cs:70-84</code>）。订阅与参数单位以容器 <code>Name</code> 为身份，端点不是顶层端口。</p>
+<p>本方 <code>ParameterDeclarationCompiler.cs:353-388</code> 当前建两个独立端口，且注释“原厂端点实现 ISubChild”错误。改为容器记录端口会连带改 <code>Port</code>/<code>FieldPresentation</code>/订阅选择器/区间 UI 与现有工具字段 id，属契约级变更；未在证据与消费者清单齐备前动工。</p>
+<p><strong>下一步</strong>：先盘点所有使用 <code>PairWith</code>/区间端点 id 的工具与测试，确定迁移映射，再一次性改编译器与消费端。</p>
+
 <h2>七、阶段计划与门禁</h2>
 <table>
 <tr><th>阶段</th><th>内容</th><th>准出门（全部满足才进下一阶段）</th></tr>

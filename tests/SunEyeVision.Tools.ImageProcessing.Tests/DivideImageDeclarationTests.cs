@@ -258,10 +258,11 @@ public sealed class DivideImageDeclarationTests
         var tool = new DivideImageTool();
         var schema = ResultDisplayFields.EditorSchema(tool);
         var defaults = ((IToolSettingsFields)tool).ReadSettings(new DivideImageSettings()).CopyValues()
+            .Concat(tool.CreateDisplaySettings().CopyValues())
             .ToDictionary(pair => pair.Key, pair => (ParameterSetting)new ConstantSetting(pair.Value), StringComparer.Ordinal);
         var session = new ToolSettingsEditSession(tool, new FieldSettings(schema.Inputs, defaults));
         var captured = session.CaptureValidatedFields();
-        Assert.Equal(5, captured.Declarations.Count);
+        Assert.Equal(schema.Inputs.Count, captured.Declarations.Count);
         session.ApplyFields(new Dictionary<string, ParameterSetting>
         {
             [DivideImageFields.Columns] = new ConstantSetting(4L),
@@ -321,6 +322,28 @@ public sealed class DivideImageDeclarationTests
             Assert.InRange(span.Start, 0d, extent);
             Assert.True(span.Start + span.Size <= extent + 0.00001d);
         });
+    }
+
+    /// <summary>
+    /// 原厂有 OutputBox 但 ResultShow 整段被注释：没有行显示合同，只有固定外观 + 分片几何。
+    /// </summary>
+    [Fact]
+    public void Display_without_row_contract_carries_the_fixed_split_box_style_only()
+    {
+        var tool = new DivideImageTool();
+        Assert.Null(tool.ResultDisplay);
+        var schema = ResultDisplayFields.EditorSchema(tool);
+        var fields = new FieldSettings(schema.Inputs,
+            ((IToolSettingsFields)tool).ReadSettings(new DivideImageSettings()).CopyValues()
+                .Concat(tool.CreateDisplaySettings().CopyValues())
+                .ToDictionary(pair => pair.Key, pair => (ParameterSetting)new ConstantSetting(pair.Value),
+                    StringComparer.Ordinal));
+        var appearance = tool.CaptureResultDisplay(fields);
+        var inspection = Assert.IsType<ResultGraphicAppearance>(appearance.Inspection);
+        Assert.True(inspection.Visible);
+        Assert.Equal(new ResultDisplayColor(0, 0, 255), inspection.Ok);
+        Assert.Equal(new ResultDisplayColor(255, 0, 0), inspection.Ng);
+        Assert.Equal(2d, inspection.Width);
     }
 
     [Fact]

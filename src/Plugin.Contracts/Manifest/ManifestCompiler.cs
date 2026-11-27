@@ -260,15 +260,16 @@ public static class ManifestCompiler
     /// 结果声明 → 显示合同。只给路径，不带渲染实现；
     /// 轮廓点等系统类型由宿主按 <c>IToolResultOutlineDeclaration</c> 统一请求，不在此声明。
     /// </summary>
-    public static ResultDisplayDescriptor Descriptor(ToolManifest manifest)
+    public static ResultDisplayDescriptor? Descriptor(ToolManifest manifest)
     {
         ArgumentNullException.ThrowIfNull(manifest);
         var declaration = manifest.Result;
         // 显示合同只看是否声明了行端口与行槽位，与结果形态无关
         // （原厂 Display.xml 引用哪个端口由声明给出，不由结果形态决定）。
+        // 没有行显示合同（原厂该工具没有 datalist 落点几何）时返回空：
+        // 结果仍按外观槽位与输出几何组绘制，不需要伪造行路径。
         if (declaration.RowsPortId is null || declaration.Slots is null)
-            throw new InvalidOperationException(
-                "该结果没有行显示合同；请声明行端口与行槽位，或改用 IToolDisplaySettingsProvider。");
+            return null;
         var rows = new ResultFieldPath(declaration.RowsPortId);
         var slots = declaration.Slots;
         return new ResultDisplayDescriptor(

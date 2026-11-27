@@ -1,4 +1,4 @@
-﻿using System.Globalization;
+using System.Globalization;
 using System.Windows;
 using System.Windows.Media;
 using System.Windows.Threading;
@@ -126,11 +126,15 @@ internal sealed partial class ResultWorkspacePresenter
             // 声明坐标域（如参数合同的 "image:input"）是合同标签，与显示帧实际来源 id 无关；
             // 绑定与重声明一律使用当前显示帧的物理帧与坐标域，不做逻辑域相等比较。
             var appearance = state.Appearance;
-            var innerPath = appearance.InnerRectangle is { Visible: true } ? state.Descriptor.InnerRectangle : null;
-            var centroidPath = appearance.Centroids is { Visible: true } ? state.Descriptor.Centroid : null;
+            // 没有行显示合同时（原厂该工具没有 datalist），只按外观槽位与输出几何组绘制。
+            var descriptor = state.Descriptor;
+            var innerPath = descriptor is not null && appearance.InnerRectangle is { Visible: true } ? descriptor.InnerRectangle : null;
+            var centroidPath = descriptor is not null && appearance.Centroids is { Visible: true } ? descriptor.Centroid : null;
             // 轮廓点是系统类型：显示只受「轮廓点」显示项开关与工具是否产出点集控制。
             var showOutline = appearance.Outline is { Visible: true } && state.Outline is not null;
-            var showRows = appearance.Graphic.Visible || centroidPath is not null || innerPath is not null || showOutline;
+            var showRows = descriptor is not null
+                && (appearance.Graphic.Visible || centroidPath is not null || innerPath is not null || showOutline);
+            var showText = descriptor is not null && appearance.Text.Visible;
             var roiGroups = frozen?.Groups
                 .Where(group => group.Coverage == ResultGeometryCoverage.Explicit && group.Shapes.Count != 0)
                 .Select(group => (Group:group, Style:RoiStyle(appearance,group.Role)))
@@ -144,18 +148,18 @@ internal sealed partial class ResultWorkspacePresenter
                         ?$"visible={inspection.Visible},width={inspection.Width},fill={(inspection.Fill is null?"无":"有")}"
                         :"未声明"));
             }
-            if (!showRows && !appearance.Text.Visible && roiGroups.Length == 0)
+            if (!showRows && !showText && roiGroups.Length == 0)
             {ClearOriginal();continue;}
             IResultValueLease? values=null;DisplayScene? candidate=null;SunEyeVision.Plugin.Runtime.ResultDisplayTextLease? textLease=null;
             try
             {
                 DeclaredValueReader? rows = null;
-                if (showRows || appearance.Text.Visible)
+                if (showRows || showText)
                 {
-                    state.Descriptor.Validate(publication.Schema);values=publication.Borrow();
+                    descriptor!.Validate(publication.Schema);values=publication.Borrow();
                     if(values.Values is null||values.Stamp!=publication.Stamp||!Current()){values.Dispose();values=null;ClearOriginal();continue;}
-                    rows=values.Values.Read(state.Descriptor.Rows.PortId);
-                    foreach(var member in state.Descriptor.Rows.MemberFieldPath)rows=rows.GetField(member);
+                    rows=values.Values.Read(descriptor!.Rows.PortId);
+                    foreach(var member in descriptor!.Rows.MemberFieldPath)rows=rows.GetField(member);
                 }
                 if(appearance.Text.Visible)
                 {
@@ -201,20 +205,20 @@ internal sealed partial class ResultWorkspacePresenter
                 for(var i=0;i<rowCount;i++)
                 {
                     if(!Current())throw new InvalidOperationException("显示准备期间结果或样式已失效。");
-                    var row=rows!.GetElement(i);var id=Member(row,state.Descriptor.Identity).GetScalar<long>();
+                    var row=rows!.GetElement(i);var id=Member(row,descriptor!.Identity).GetScalar<long>();
                     if(!ids.Add(id))throw new InvalidOperationException("结果显示对象身份重复。");
-                    using var region=Member(row,state.Descriptor.GeometrySource).AcquireRegionReader();
+                    using var region=Member(row,descriptor!.GeometrySource).AcquireRegionReader();
                     // 形状按像素坐标绘制到当前背景上（原件同义），源帧取当前显示帧。
                     var shapeFrame=receipt.Frame;
-                    var passed=Member(row,state.Descriptor.Passed).GetScalar<bool>();
+                    var passed=Member(row,descriptor!.Passed).GetScalar<bool>();
                     var selected = id == selectedId;
-                    var selectedColor = selected ? state.Descriptor.SelectedRectangleColor : null;
+                    var selectedColor = selected ? descriptor!.SelectedRectangleColor : null;
                     // 保留原厂黄色选中语义，同时提高线宽，避免在绿色正常结果
                     // 和复杂背景上难以辨认当前结果行。
                     var selectedWidth = selected ? Math.Max(appearance.Graphic.Width + 1, 3) : appearance.Graphic.Width;
                     if(appearance.Graphic.Visible)
                     {
-                        var bounds=Member(row,state.Descriptor.Rectangle);
+                        var bounds=Member(row,descriptor!.Rectangle);
                         var center=bounds.GetField("center");
                         rectangles.Add(new(shapeFrame,
                             new(center.GetField("x").GetScalar<double>(),center.GetField("y").GetScalar<double>()),
@@ -255,7 +259,7 @@ internal sealed partial class ResultWorkspacePresenter
                     {
                         var resultIndex = group.Index;
                         var passed = resultIndex >= 0 && resultIndex < rowCount
-                            && Member(rows!.GetElement(resultIndex), state.Descriptor.Passed).GetScalar<bool>();
+                            && Member(rows!.GetElement(resultIndex), descriptor!.Passed).GetScalar<bool>();
                         outlines.Add(new(receipt.Frame, receipt.Coordinates, group.Points, resultIndex, passed,
                             Color(outlineStyle.Ok), Color(outlineStyle.Ng), group.Scores,
                             outlineStyle.Opacity, outlineStyle.Width));
@@ -274,7 +278,7 @@ internal sealed partial class ResultWorkspacePresenter
                         if(content.Length==0)continue;
                         textCharacters+=content.Length;
                         if(textCharacters>1_000_000)throw new ArgumentException("text-budget: 场景文字超过资源预算。");
-                        var passed=statusCount!=0&&Member(rows.GetElement(i<statusCount?i:0),state.Descriptor.Passed).GetScalar<bool>();
+                        var passed=statusCount!=0&&Member(rows.GetElement(i<statusCount?i:0),descriptor!.Passed).GetScalar<bool>();
                         texts.Add(new(content,new Point(evaluated.X,evaluated.Y),
                             checked((int)textStyle.FontSize),Color(passed?textStyle.Ok:textStyle.Ng),textStyle.Opacity));
                     }

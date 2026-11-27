@@ -25,7 +25,7 @@ public sealed class LineFindTool : IToolDefinition<LineFindSettings, LineFindOut
         outputDisplay: LineFindSchema.OutputDisplay);
     public ToolSchema DisplaySettingsSchema => LineFindResultDisplay.Schema;
     public ResultProjectionDescriptor ResultProjection => Projection;
-    public ResultDisplayDescriptor ResultDisplay => LineFindResultDisplay.Descriptor;
+    public ResultDisplayDescriptor? ResultDisplay => LineFindResultDisplay.Descriptor;
     public IReadOnlyList<ManualReferenceSource> ManualReferenceSources { get; } = Array.AsReadOnly(new[]
     {
         new ManualReferenceSource(LineFindSchema.Status),

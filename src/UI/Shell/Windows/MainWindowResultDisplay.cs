@@ -9,7 +9,7 @@ using SunEyeVision.UI.Services.Editing;
 namespace SunEyeVision.UI.Shell.Windows;
 public partial class MainWindowViewModel
 {
- internal sealed record ResultDisplayState(ResultDisplayDescriptor Descriptor,ResultDisplayAppearance Appearance,long Revision,Func<bool> IsCurrent,ResultGeometrySnapshot? Geometry,Func<ResultDisplayTextLease> BorrowText,ResultOutlineSet? Outline=null);
+ internal sealed record ResultDisplayState(ResultDisplayDescriptor? Descriptor,ResultDisplayAppearance Appearance,long Revision,Func<bool> IsCurrent,ResultGeometrySnapshot? Geometry,Func<ResultDisplayTextLease> BorrowText,ResultOutlineSet? Outline=null);
  private sealed class DisplayPreview : IDisposable
  {
   internal required MainWindowViewModel Main;
@@ -69,8 +69,10 @@ public partial class MainWindowViewModel
   var draft=liveDebug&&preview?.Current==true?preview.Context.PreparedDraft:null;
   var configuration=draft?.Configuration??node.Configuration;
   var presentation=session.GetNodeResultPresentation(workflowId,node,draft);
-  if(presentation.Display is not {} descriptor||presentation.Appearance is not {} appearance)return null;
-  try{descriptor.Validate(snapshot.Schema);}catch(ArgumentException){return null;}
+  // 没有行显示合同（原厂该工具没有 datalist）时描述符为空：结果仍按外观与输出几何组绘制。
+  if(presentation.Appearance is not {} appearance)return null;
+  var descriptor=presentation.Display;
+  if(descriptor is not null)try{descriptor.Validate(snapshot.Schema);}catch(ArgumentException){return null;}
   bool Current()
   {
    // 显示合同按"同一发布对象+会话/节点/选择/显示配置版本不变"判定；

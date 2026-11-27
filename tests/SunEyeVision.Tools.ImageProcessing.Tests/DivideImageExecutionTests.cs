@@ -83,6 +83,18 @@ public sealed class DivideImageExecutionTests
         Assert.Equal(6d, boxes[^1].Y + boxes[^1].Height / 2);
         // 原件 ROI 输出与分片无关，仍是整幅输入。
         Assert.Equal((4d, 3d, 8d, 6d), ReadRect(Assert.IsType<RecordValue>(values[DivideImageOutput.Roi])));
+        // 原厂 OutputBox（ArrayMatch）把分片数组展开成同组 N 个矩形：个数与每个分片一致。
+        var geometry = Assert.Single(output.ResultGeometry.Groups);
+        Assert.Equal(SunEyeVision.Plugin.Contracts.Results.Presentation.ResultGeometryRole.Inspection, geometry.Role);
+        Assert.Equal(SunEyeVision.Plugin.Contracts.Results.Presentation.ResultGeometryCoverage.Explicit, geometry.Coverage);
+        Assert.Equal(6, geometry.Shapes.Count);
+        Assert.All(geometry.Shapes, shape =>
+        {
+            Assert.Equal("rectangle", shape.Get<string>("kind"));
+            Assert.Equal(4d, shape.Get<double>("width"), 3);
+            Assert.Equal(2d, shape.Get<double>("height"), 3);
+        });
+        Assert.Equal(output.ResultGeometry.SourceFrame, image.Frame);
     }
 
     [Fact]

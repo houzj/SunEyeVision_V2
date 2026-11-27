@@ -73,7 +73,7 @@ internal sealed class DivideImageSession : IToolSession<DivideImageSettings, Div
                 [DivideImageOutput.ModuleRunTime] =
                     (double)(float)Stopwatch.GetElapsedTime(started).TotalMilliseconds
             };
-            var output = new DivideImageOutput(values);
+            var output = new DivideImageOutput(values, image.Frame);
             cancellation.ThrowIfCancellationRequested();
             return ToolOutcome<DivideImageOutput>.Completed(output);
         }

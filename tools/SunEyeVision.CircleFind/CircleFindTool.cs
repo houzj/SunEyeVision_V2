@@ -26,7 +26,7 @@ public sealed class CircleFindTool : IToolDefinition<CircleFindSettings, CircleF
         outputDisplay: CircleFindSchema.OutputDisplay);
     public ToolSchema DisplaySettingsSchema => CircleFindResultDisplay.Schema;
     public ResultProjectionDescriptor ResultProjection => Projection;
-    public ResultDisplayDescriptor ResultDisplay => CircleFindResultDisplay.Descriptor;
+    public ResultDisplayDescriptor? ResultDisplay => CircleFindResultDisplay.Descriptor;
     public IReadOnlyList<ManualReferenceSource> ManualReferenceSources { get; } = Array.AsReadOnly(new[]
     {
         new ManualReferenceSource(CircleFindSchema.Status),

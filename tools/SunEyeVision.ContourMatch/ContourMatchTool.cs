@@ -39,7 +39,7 @@ public sealed class ContourMatchTool : IToolDefinition<ContourMatchSettings, Con
         });
     public ToolSchema DisplaySettingsSchema => ContourMatchResultDisplay.Schema;
     public ResultProjectionDescriptor ResultProjection => Projection;
-    public ResultDisplayDescriptor ResultDisplay => ContourMatchResultDisplay.Descriptor;
+    public ResultDisplayDescriptor? ResultDisplay => ContourMatchResultDisplay.Descriptor;
     public IReadOnlyList<ManualReferenceSource> ManualReferenceSources { get; } = BuildManualReferenceSources();
 
     public ToolSchema Describe() => ExecutionSchema;

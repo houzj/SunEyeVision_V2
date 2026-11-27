@@ -1,11 +1,12 @@
 using SunEyeVision.Plugin.Contracts;
+using SunEyeVision.Plugin.Contracts.Results.Presentation;
 
 namespace SunEyeVision.Tool.DivideImage.Runtime;
 
 /// <summary>
 /// 不可变声明值。本工具不产出图像/区域资源，因此输出不持有任何需要释放的子资源。
 /// </summary>
-public sealed class DivideImageOutput : IToolOutput, IDisposable
+public sealed class DivideImageOutput : IToolOutput, IDisposable, IToolResultGeometryOutput
 {
     /// <summary>原件输出 <c>ROI</c>（ROIBOX：DetectCenterX/Y、DetectWidth/Height/Angle）。</summary>
     public const string Roi = "output.roi";
@@ -73,8 +74,41 @@ public sealed class DivideImageOutput : IToolOutput, IDisposable
     private readonly InputValues _values;
     private int _disposed;
 
-    internal DivideImageOutput(IReadOnlyDictionary<string, object?> values)
-        => _values = new(Ports, values);
+    internal DivideImageOutput(IReadOnlyDictionary<string, object?> values, ImageFrameAddress sourceFrame)
+    {
+        _values = new(Ports, values);
+        ResultGeometry = BuildGeometry(_values, sourceFrame);
+    }
+
+    /// <summary>
+    /// 原厂 <c>OutputBox</c>（rect，ArrayMatch）：每个分片一个矩形，作为检测区叠加显示。
+    /// 这里把分片矩形数组展开成同组的 N 个形状，颜色/线宽仍由显示声明的 Inspection 槽位提供。
+    /// </summary>
+    public ResultGeometrySnapshot ResultGeometry { get; }
+
+    private static ResultGeometrySnapshot BuildGeometry(InputValues values, ImageFrameAddress sourceFrame)
+    {
+        var shapes = new List<RecordValue>();
+        if (values.Contains(Rects) && values.Get<object?>(Rects) is SequenceValue rects)
+            foreach (var item in rects)
+            {
+                if (item is not RecordValue rect)
+                    throw new ArgumentException("分片矩形必须是已声明的矩形记录。");
+                var center = rect.Get<PointGeometry>(RectCenter);
+                shapes.Add(new RecordValue(RoiDeclarations.Shape, new Dictionary<string, object?>
+                {
+                    ["kind"] = "rectangle",
+                    ["center"] = center,
+                    ["width"] = rect.Get<double>(RectWidth),
+                    ["height"] = rect.Get<double>(RectHeight),
+                    ["angle-degrees"] = rect.Get<double>(RectAngle)
+                }));
+            }
+        var passed = values.Contains(ModuleStatus) && values.Get<long>(ModuleStatus) == 1L;
+        var group = new ResultGeometryGroup(ResultGeometryRole.Inspection,
+            shapes.Count == 0 ? ResultGeometryCoverage.Unavailable : ResultGeometryCoverage.Explicit, shapes);
+        return new ResultGeometrySnapshot(sourceFrame, RoiDeclarations.ImageFrame, passed, new[] { group });
+    }
 
     public IReadOnlyDictionary<string, object?> ToValues()
     {

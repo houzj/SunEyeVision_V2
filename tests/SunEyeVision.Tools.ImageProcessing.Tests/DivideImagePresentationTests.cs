@@ -31,11 +31,12 @@ public sealed class DivideImagePresentationTests
             var ready = Assert.IsAssignableFrom<IToolSettingsViewReady>(editor);
             Assert.True(ready.ReadyTask.IsCompletedSuccessfully);
             Assert.False(editor.HasInvalidInput);
+            // 参数行在前；其后的 display.* 行是原厂 OutputBox 的样式声明（页面不显示，只供叠加取色）。
             Assert.Equal(new[]
             {
                 DivideImageFields.PositionCorrectionEnabled,
                 DivideImageFields.Columns, DivideImageFields.Rows, DivideImageFields.OverlapX, DivideImageFields.OverlapY
-            }, editor.CaptureAcceptedFields().Declarations.Keys.ToArray());
+            }, editor.CaptureAcceptedFields().Declarations.Keys.Take(5).ToArray());
         });
     }
 
@@ -50,7 +51,8 @@ public sealed class DivideImagePresentationTests
                 InputContentFactory = _ => new Border()
             });
             Assert.False(editor.HasInvalidInput);
-            Assert.Equal(5, editor.CaptureAcceptedFields().Declarations.Count);
+            Assert.Equal(ResultDisplayFields.EditorSchema(new DivideImageTool()).Inputs.Count,
+                editor.CaptureAcceptedFields().Declarations.Count);
         });
     }
 
@@ -71,7 +73,9 @@ public sealed class DivideImagePresentationTests
     {
         var tool = new DivideImageTool();
         var schema = ResultDisplayFields.EditorSchema(tool);
+        // 节点字段 = 参数默认值 + 显示默认值（宿主创建节点时同样合并两份声明）。
         var defaults = ((IToolSettingsFields)tool).ReadSettings(new DivideImageSettings()).CopyValues()
+            .Concat(tool.CreateDisplaySettings().CopyValues())
             .ToDictionary(pair => pair.Key, pair => (ParameterSetting)new ConstantSetting(pair.Value),
                 StringComparer.Ordinal);
         return new FieldSettingsDraft(schema, new FieldSettings(schema.Inputs, defaults));

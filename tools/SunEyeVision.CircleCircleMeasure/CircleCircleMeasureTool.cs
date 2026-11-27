@@ -29,7 +29,7 @@ public sealed class CircleCircleMeasureTool : IToolDefinition<CircleCircleMeasur
         outputDisplay: CircleCircleMeasureOutput.Display);
     public ToolSchema DisplaySettingsSchema => CircleCircleMeasureResultDisplay.Schema;
     public ResultProjectionDescriptor ResultProjection => Projection;
-    public ResultDisplayDescriptor ResultDisplay => CircleCircleMeasureResultDisplay.Descriptor;
+    public ResultDisplayDescriptor? ResultDisplay => CircleCircleMeasureResultDisplay.Descriptor;
     public IReadOnlyList<ManualReferenceSource> ManualReferenceSources { get; } = Array.AsReadOnly(new[]
     {
         new ManualReferenceSource(CircleCircleMeasureOutput.Status),

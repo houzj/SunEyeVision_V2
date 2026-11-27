@@ -1,4 +1,4 @@
-﻿namespace SunEyeVision.Plugin.Contracts.Results.Presentation;
+namespace SunEyeVision.Plugin.Contracts.Results.Presentation;
 
 /// <summary>Presentation-only fields: persisted with the tool, never invocation inputs or algorithm parameters.</summary>
 public interface IToolDisplaySettingsProvider
@@ -9,7 +9,11 @@ public interface IToolDisplaySettingsProvider
 
 public interface IToolResultDisplayProvider : IToolDisplaySettingsProvider
 {
-    ResultDisplayDescriptor ResultDisplay { get; }
+    /// <summary>
+    /// 行式显示合同。为空表示该工具没有行显示（原厂该工具没有 datalist/落点几何），
+    /// 其结果仍可通过外观槽位与 <see cref="IToolResultGeometryOutput"/> 的几何组绘制。
+    /// </summary>
+    ResultDisplayDescriptor? ResultDisplay { get; }
     ResultDisplayAppearance CaptureResultDisplay(FieldSettings displayFields);
 }
 
@@ -87,8 +91,12 @@ public static class ResultDisplayFields
             ||display.Inputs.Select(port=>port.Id).Intersect(algorithm.Inputs.Concat(definition.Describe().Inputs).Select(port=>port.Id),StringComparer.Ordinal).Any())
             throw new ArgumentException("Display fields must have unique presentation-only identities.");
         // 合并契约时带上设置契约的外部端口：呈现行可能引用执行契约的端口（原厂 AlgorithmTab 引用 Algorithm 端口）。
+        // ROI/位置修正分组声明同样要透传：它们是参数页的合法分组键（原厂 Category 与参数行同源），
+        // 此前合并时丢弃，导致 DeclaredSettingsView 读 draft.Schema.RoiGroups 恒为空，
+        // 工具按声明归组时抛「Unknown declared presentation group.」。
         return display.Inputs.Count==0?algorithm:new ToolSchema(algorithm.Inputs.Concat(display.Inputs),Array.Empty<Port>(),
             new ToolPresentation((algorithm.Presentation?.Fields??Array.Empty<FieldPresentation>()).Concat(display.Presentation?.Fields??Array.Empty<FieldPresentation>())),
+            roiGroups: algorithm.RoiGroups, assistGroups: algorithm.AssistGroups,
             externalInputs: algorithm.ExternalInputs);
     }
     public static ResultDisplayAppearance? Capture(IToolDefinition definition,FieldSettings fields)

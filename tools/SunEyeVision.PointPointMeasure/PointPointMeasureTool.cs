@@ -28,7 +28,7 @@ public sealed class PointPointMeasureTool : IToolDefinition<PointPointMeasureSet
         outputDisplay: PointPointMeasureOutput.Display);
     public ToolSchema DisplaySettingsSchema => PointPointMeasureResultDisplay.Schema;
     public ResultProjectionDescriptor ResultProjection => Projection;
-    public ResultDisplayDescriptor ResultDisplay => PointPointMeasureResultDisplay.Descriptor;
+    public ResultDisplayDescriptor? ResultDisplay => PointPointMeasureResultDisplay.Descriptor;
     public IReadOnlyList<ManualReferenceSource> ManualReferenceSources { get; } = Array.AsReadOnly(new[]
     {
         new ManualReferenceSource(PointPointMeasureOutput.Status),

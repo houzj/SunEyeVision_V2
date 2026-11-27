@@ -99,14 +99,17 @@ internal static class DivideImageManifest
             {
                 new ToolResultRecord("Module Status:{0} ", new[] { DivideImageOutput.ModuleStatus })
             }),
-        // 原件 Display.xml 确实没有 ImageViewConfig（结果树由结果字段生成），但另有一个独立的
-        // <Object Name="OutputBox" Type="rect" okcolor="#0000ff" ngcolor="#ff0000" linewidth="2">
-        // 用于叠加分片矩形（数据源 DivideRectCenterX/Y、DivideRectWidth/Height）。
-        // 「没有 ImageViewConfig」推不出「显示配置为空」——两者在原厂是不同机制。
-        // 本工具的投影是 PropertyList，不支持行式叠加（ResultDisplayDescriptor 需要
-        // rows/identity/rectangle/geometrySource/textValue/passed 这套行路径），故 OutputBox 未渲染。
-        // 要补它需先把投影改为 Rows，而不是只加一个显示组。
-        new ToolDisplayDeclaration(Array.Empty<ToolDisplayItem>()),
+        // 原件 Display.xml 的 <Object Name="OutputBox" Type="rect" okcolor="#0000ff" ngcolor="#ff0000"
+        // linewidth="2" IsLowQuality="true">：每个分片一个矩形（数组通道）。
+        // 画面上由输出几何把分片数组展开成同一 Inspection 组的 N 个矩形；
+        // 色值/线宽来自这条显示声明。原厂没有 ResultShow 页（AlgorithmTab 该 Tab 被注释），
+        // 参数页由编辑器限定为“基本参数/运行参数”，因此这条声明不产生结果页。
+        new ToolDisplayDeclaration(new[]
+        {
+            new ToolDisplayItem(ToolDisplayRole.Inspection, "分片框", groupKey: "output-box",
+                ok: new ResultDisplayColor(0, 0, 255), ng: new ResultDisplayColor(255, 0, 0),
+                width: 2, styleDialog: false)
+        }),
         ToolInputTemplate.Image,
         nodeDisplayType: "IMAGE",
         sections: new[]

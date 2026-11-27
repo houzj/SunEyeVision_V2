@@ -75,7 +75,7 @@ public sealed class BlobTool : IToolDefinition<BlobSettings, BlobOutput>, IToolR
     public ToolSchema SettingsSchema=>BlobParameterDefinition.Instance.SettingsSchema;
     public ToolSchema DisplaySettingsSchema=>BlobResultDisplay.Schema;
     public InputValues CreateDisplaySettings()=>BlobResultDisplay.Defaults();
-    public ResultDisplayDescriptor ResultDisplay=>BlobResultDisplay.Descriptor;
+    public ResultDisplayDescriptor? ResultDisplay=>BlobResultDisplay.Descriptor;
     public ResultDisplayAppearance CaptureResultDisplay(FieldSettings fields)=>BlobResultDisplay.Capture(fields);
     public IReadOnlyDictionary<string,string> ParameterBindingNames=>BlobParameterDefinition.Instance.ParameterBindingNames;
     public InputValues ReadSettings(object settings)=>BlobParameterDefinition.Instance.ReadSettings(settings as BlobSettings??throw new ArgumentException("BlobSettings is required."));

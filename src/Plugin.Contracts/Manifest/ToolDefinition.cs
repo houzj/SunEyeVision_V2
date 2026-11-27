@@ -25,7 +25,7 @@ public abstract class ToolDefinition<TSettings, TOutput> :
     private readonly Lazy<ToolSchema> _execution;
     private readonly Lazy<ToolSchema> _result;
     private readonly Lazy<ToolSchema> _display;
-    private readonly Lazy<ResultDisplayDescriptor> _descriptor;
+    private readonly Lazy<ResultDisplayDescriptor?> _descriptor;
     private readonly Lazy<ResultProjectionDescriptor> _projection;
     private readonly Lazy<ToolCatalogDescriptor> _catalog;
     private readonly Lazy<IReadOnlyList<ManualReferenceSource>> _references;
@@ -68,7 +68,7 @@ public abstract class ToolDefinition<TSettings, TOutput> :
     public ToolSchema SettingsSchema => _settings.Value;
     public ToolSchema ResultSchema => _result.Value;
     public ToolSchema DisplaySettingsSchema => _display.Value;
-    public ResultDisplayDescriptor ResultDisplay => _descriptor.Value;
+    public ResultDisplayDescriptor? ResultDisplay => _descriptor.Value;
     public ResultProjectionDescriptor ResultProjection => _projection.Value;
     public ToolCatalogDescriptor Catalog => _catalog.Value;
     public IReadOnlyList<ManualReferenceSource> ManualReferenceSources => _references.Value;

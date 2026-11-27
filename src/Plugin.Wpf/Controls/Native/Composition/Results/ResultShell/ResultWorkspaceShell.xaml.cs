@@ -34,6 +34,9 @@ public partial class ResultWorkspaceShell : UserControl
     public object? SourceStripContent { get => (object?)GetValue(SourceStripContentProperty); set => SetValue(SourceStripContentProperty, value); }
     public static readonly DependencyProperty PropertyListContentProperty = DependencyProperty.Register(nameof(PropertyListContent), typeof(object), typeof(ResultWorkspaceShell), new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.BindsTwoWayByDefault));
     public object? PropertyListContent { get => (object?)GetValue(PropertyListContentProperty); set => SetValue(PropertyListContentProperty, value); }
+    /// <summary>原厂 ModuleDisplayDecorator.cs:40 的 curTabIndex：按节点记忆信息页签。</summary>
+    public static readonly DependencyProperty SelectedInfoTabIndexProperty = DependencyProperty.Register(nameof(SelectedInfoTabIndex), typeof(int), typeof(ResultWorkspaceShell), new FrameworkPropertyMetadata(0, FrameworkPropertyMetadataOptions.BindsTwoWayByDefault));
+    public int SelectedInfoTabIndex { get => (int)GetValue(SelectedInfoTabIndexProperty); set => SetValue(SelectedInfoTabIndexProperty, value); }
     /// <summary>原厂 ModuleResultView.xaml.cs:1073-1090：只有声明了 datalist 才显示「当前结果」页签。</summary>
     public static readonly DependencyProperty HasDataListProperty = DependencyProperty.Register(nameof(HasDataList), typeof(bool), typeof(ResultWorkspaceShell), new FrameworkPropertyMetadata(false, FrameworkPropertyMetadataOptions.BindsTwoWayByDefault, HasDataListChanged));
     public bool HasDataList { get => (bool)GetValue(HasDataListProperty); set => SetValue(HasDataListProperty, value); }

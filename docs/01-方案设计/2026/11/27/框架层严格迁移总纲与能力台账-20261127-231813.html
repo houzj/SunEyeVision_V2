@@ -417,6 +417,11 @@ blockquote{border-left:4px solid #e2b13c;background:#fffaf0;margin:12px 0;paddin
 <p>OverSector 虽在按钮清单中，但原厂 <code>RoiType.OverSector</code> 的 sweep/major-arc 语义尚未取证；现有 <code>RoiGeometryEditing</code> 的 sector 校验只允许 (0, 2π]，不能仅凭名字映射成 Sector。保持未实现，先补 payload/模型证据。</p>
 <p><strong>结论</strong>：Wave A 只确认 Point 已闭环；其余按 Wave B（卡尺族）继续，Ellipse 从计划移除。</p>
 
+<h3>6.21 S5 页签索引记忆按节点落地（#30，2026-11-28）</h3>
+<p>原厂 <code>ModuleDisplayDecorator.cs:40</code> 的 <code>curTabIndex</code> 在 <code>ModuleResultView.xaml.cs:1088-1090</code> 用于恢复信息页签，<code>:1320-1325</code> 在 <code>SetFirstVisibleTab</code> 时写回。本方新增 <code>ResultWorkspaceShell.SelectedInfoTabIndex</code> 绑定 <code>InfoTab.SelectedIndex</code>，presenter 按节点 id 记忆。</p>
+<p><strong>关键时序</strong>：保存旧节点索引必须发生在改写 <code>HasDataList</code> 之前，否则新节点的 History 选择会被记到旧节点名下（上一轮失败原因）。修正后 <code>Hidden_current_result_table_reads_latest_publication_when_selected_again</code> 通过。</p>
+<p><strong>验证</strong>：全量 Release 0 错误；页签相关用例 <strong>8/8</strong>（含切换无 datalist 节点再返回 Blob 恢复「当前结果」）。</p>
+
 <h2>七、阶段计划与门禁</h2>
 <table>
 <tr><th>阶段</th><th>内容</th><th>准出门（全部满足才进下一阶段）</th></tr>

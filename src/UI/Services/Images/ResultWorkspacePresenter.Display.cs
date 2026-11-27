@@ -17,6 +17,19 @@ namespace SunEyeVision.UI.Services.Images;
 internal sealed partial class ResultWorkspacePresenter
 {
     private sealed record OutlineGroup(int Index, Point2[] Points, float[] Scores);
+    private readonly Dictionary<string,int> _infoTabByNode=new();
+    private string? _infoTabNode;
+    // 必须在改写 HasDataList 之前保存：否则新节点已把选择改成 History，旧节点记成 1。
+    private void SyncInfoTabMemory()
+    {
+        var node=_main.SelectedNode;
+        if(node is null)return;
+        if(_infoTabNode==node.Id)return;
+        if(_infoTabNode is { } previous)_infoTabByNode[previous]=_shell.SelectedInfoTabIndex;
+        _infoTabNode=node.Id;
+        if(_infoTabByNode.TryGetValue(node.Id,out var index))
+            _shell.SetCurrentValue(ResultWorkspaceShell.SelectedInfoTabIndexProperty,index);
+    }
 
     /// <summary>系统级轮廓点按归属结果序号分组；同组点共用一份 Ok/Ng 颜色。</summary>
     private static IReadOnlyList<OutlineGroup> GroupOutline(ResultOutlineSet set)
@@ -99,6 +112,7 @@ internal sealed partial class ResultWorkspacePresenter
         var publication=_main.CurrentResultPublication;var epoch=_epoch;var request=_displayRequest;
         var state=publication is null?null:_main.CaptureCurrentResultDisplay(publication);
         // 原厂 ModuleResultView.xaml.cs:1073-1090：页签可见性只看是否声明 datalist，与当前内容是否为空无关。
+        SyncInfoTabMemory();
         _shell.SetCurrentValue(ResultWorkspaceShell.HasDataListProperty,
             _main.SelectedNodeDeclaresDataList()??state?.Descriptor is not null);
         // 场景按"同一发布对象+同一显示合同"判定存活；publication 的执行域当前性不参与。

@@ -166,7 +166,7 @@
     <Grid Grid.Row="2">
       <Border BorderBrush="{DynamicResource Results.Shell.Col_DisplayImage_BorderBrush}" BorderThickness="0,1,0,1">
         <Grid>
-          <TabControl x:Name="InfoTab" SelectionChanged="InfoTabSelectionChanged" Style="{StaticResource Results.Shell.ModuleViewTabControl}" Background="{DynamicResource Results.Shell.Col_DisplayImage_Background}" BorderBrush="{DynamicResource Results.Shell.Col_DisplayImage_BorderBrush}">
+          <TabControl x:Name="InfoTab" SelectedIndex="{Binding SelectedInfoTabIndex, ElementName=View, Mode=TwoWay}" SelectionChanged="InfoTabSelectionChanged" Style="{StaticResource Results.Shell.ModuleViewTabControl}" Background="{DynamicResource Results.Shell.Col_DisplayImage_Background}" BorderBrush="{DynamicResource Results.Shell.Col_DisplayImage_BorderBrush}">
             <TabItem x:Name="CurrentResultTab" Header="当前结果" Height="40" FontSize="14">
               <TabItem.Style>
                 <Style TargetType="TabItem" BasedOn="{StaticResource Results.Shell.FrequentTab}">

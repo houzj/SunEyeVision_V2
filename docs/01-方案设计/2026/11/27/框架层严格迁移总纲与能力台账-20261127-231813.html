@@ -142,28 +142,29 @@ blockquote{border-left:4px solid #e2b13c;background:#fffaf0;margin:12px 0;paddin
 <h2>六、S0 决策（前置，未定则后续全返工）</h2>
 <table>
 <tr><th>#</th><th>决策</th><th>选项</th><th>当前状态</th><th>默认假设（待用户裁定）</th></tr>
-<tr><td>1</td><td>方案文件格式</td><td>跟原厂参数快照 / 保留现有 JSON + <code>schemaVersion</code></td><td class="todo">未定</td><td>保留现有格式；<strong>需先取原厂方案存储格式证据</strong>再判是否可迁</td></tr>
+<tr><td>1</td><td>方案文件格式</td><td>跟原厂参数快照 / 保留现有 JSON + <code>schemaVersion</code></td><td class="ok">已定：保留 JSON</td><td>样本实测原厂为 ZIP + 明文方案骨架 XML + 二进制模块参数 mdata（见 6.1），不原样迁移；XML 作唯一声明源，JSON 只做值容器，参数键必须等于原厂控件 <code>Name</code></td></tr>
 <tr><td>2</td><td><code>Group.xml</code> 与 <code>Lang</code> 迁移范围</td><td>整份迁 / 按 20 个工具裁剪</td><td class="todo">未定</td><td>按消费者裁剪，保留原始键名与文件结构，缺失键从语言包按需摘录</td></tr>
 <tr><td>3</td><td><code>AlgorithmIndex</code> 到 Halcon 的映射位置</td><td>工具内映射表 / 共享 Adapter</td><td class="todo">未定</td><td>共享 Adapter（统一 <code>AlgorithmIndex → Halcon 参数</code>），工具只声明</td></tr>
 </table>
 <p><strong>为什么必须先定 1</strong>：若方案格式跟原厂走，持久化层要整体迁移，工具声明化会顺带完成；若保留 JSON，则 XML 资产只用于界面，持久化仍需一份"XML → JSON"映射，这会成为新的自研层。</p>
 
-<h3>6.1 决策 1 的取证进展（2026-11-27，未闭合）</h3>
+<h3>6.1 决策 1 取证结论（2026-11-27，样本实测，已闭合）</h3>
+<p><strong>样本</strong>：原厂 4.4.0 保存三份到桌面——<code>空.sol</code> 8,697 B、<code>节点1.sol</code> 36,852 B（图像源 1 个节点）、<code>节点1加密.sol</code> 40,685 B（设了密码）。三份文件头均为 <code>50 4B 03 04</code>（ZIP）。</p>
 <table>
-<tr><th>已查明</th><th>证据</th></tr>
-<tr><td>扩展名为 <code>.solx</code>；旧格式 <code>.sol</code>，另有 <code>.gro</code>/<code>.pro</code> 由兼容工具迁移</td><td><code>HostShell/ExeEntry/VisionMaster.Project/ProjectManager.cs:310,540</code>（<code>Filter="...|*.solx"</code>、<code>AppFileExtension.Solution</code>）；<code>docs/07-工具逆向/历史-REA逆向测试/FRAMEWORK-REVERSE-MASTER-PLAN.md:110</code> 记 F-19/D04「sol/solx/gro/pro 加载与迁移」</td></tr>
-<tr><td>保存调用链：<code>ProjectManager.SaveSolution → VmSolution.Export(path, password)</code>；另有 <code>AnotherSaveSolution</code> 走保存对话框</td><td><code>ProjectManager.cs:166-215</code>、<code>:218-256</code></td></tr>
-<tr><td>支持方案密码：<code>VmSolution.Instance.IsHasPassword</code> + <code>Decryption</code> 对话框</td><td><code>ProjectManager.cs:197-218</code></td></tr>
-<tr><td><code>VmSolution</code> 实现不在已反编译集内，位于 <code>iMVS-6000PlatformSDK.dll</code>（13.4 MB，混合 native）</td><td>全目录字符串检索仅该文件命中 <code>VmSolution</code></td></tr>
-<tr><td>该程序集出现 <code>AES</code>(6)、<code>zip</code>(2)、<code>7z</code>(10)、<code>Compress</code>(4) 等字样；安装目录同层存在 <code>7za.exe</code> 与 <code>CompatibleTool.exe</code></td><td>二进制字符串检索（<strong>弱证据</strong>，不能据此判定容器或加密方式）</td></tr>
-<tr><td>现有文档已登记该项为未闭合：F-19 要求「每格式/版本/密码组合有样本和运行记录」，当前缺样本</td><td><code>FRAMEWORK-REVERSE-MASTER-PLAN.md:110</code></td></tr>
+<tr><th>ZIP 内条目</th><th>性质</th><th>证据</th></tr>
+<tr><td><code>SolutionFile/VmServer.xml</code>（1.2–1.5 KB）</td><td class="ok">明文 XML：方案骨架</td><td>含 <code>SoftVersion CurrentVersion="V4.4.0"</code>、<code>SolutionInfo/Solution SolutionName</code>、<code>ModulesInfo/Module Index Name Type Guid DisplayName EnableModule</code>、<code>ProceduresInfo/Procedure Index DisplayName ContinueExecuteTimGap RunTimeout StopWhenNG</code></td></tr>
+<tr><td><code>SolutionFile/MoudleFrame</code>（2.6 KB 空方案 / 34 KB 单节点）</td><td class="miss">二进制参数包</td><td>无 <code>&lt;?xml</code>；内含 <code>0-ImageSourceModule.mdata</code> 与属性名（<code>PixelFormat</code>/<code>Interval</code>/<code>AutoPlay</code>/<code>ShowImageName</code>/<code>CurrentImagePath</code>/<code>ImageSourceType</code>/<code>CameraID</code>…），大段零填充</td></tr>
+<tr><td><code>SolutionFile/UiParamData/_&lt;模块Index&gt;+&lt;序号&gt;+&lt;ModuleName&gt;</code></td><td class="miss">二进制 UI 状态</td><td>字段名明文但非 XML：<code>GUID</code>/<code>IsReady</code>/<code>Position</code>/<code>CheckItemParamReady</code>（长度前缀二进制）</td></tr>
+<tr><td><code>SolutionFile/GlobalScript_0</code></td><td class="part">脚本</td><td>空方案 3,938 B；单节点 80 B</td></tr>
 </table>
-<p><strong>结论：方案文件格式（容器/序列化/加密）尚未取证，不足以支撑决策 1。</strong>两条取证路径：</p>
+<p><strong>密码语义未能从样本判定</strong>：三份 <code>VmServer.xml</code> 无任何密码字段，差异仅为方案名/时间/GUID；<code>MoudleFrame</code> 在明文与设密样本中同为 34,008 B。因此"密码做了什么"仍需单独取证，但与本决策无关。</p>
+<p><strong>结论：原厂方案不是"参数 XML 快照"，而是「ZIP 容器 + 明文方案骨架 XML + 二进制模块参数 mdata + 二进制 UI 状态」。决策 1 选"保留 JSON + <code>schemaVersion</code>"。</strong>理由：</p>
 <ol>
-<li><strong>样本判定（推荐，成本最低）</strong>：用原厂保存三份样本——①空方案 ②一个节点 ③一个节点且设密码。对每份做：文件头十六进制、<code>7za l</code> 尝试列目录、明文 XML 片段检索。若可解容器或明文 → 判定为"参数快照"，可跟原厂；若加密二进制 → 判定不可迁。</li>
-<li><strong>反编译判定</strong>：解 <code>iMVS-6000PlatformSDK.dll</code> 的 <code>VmSolution.Export</code>（13.4 MB 混合程序集，成本高，仅在样本判定不足时做）。</li>
+<li>模块参数是每模块一套的私有二进制布局（<code>*.mdata</code>），迁它等于逆向全部模块的二进制序列化，成本与脆弱性都不可接受，且与本轮"界面严格迁移"目标无关。</li>
+<li>原厂界面渲染并不读 mdata，读的是 <code>AlgorithmTab.xml</code> 静态声明；参数值反序列化后与声明合并。因此我们可以让 <strong>XML 成为唯一声明源、JSON 只做值容器</strong>，界面侧仍是严格迁移。</li>
+<li>约束条件（必须写入实现规范）：JSON 中的参数键<strong>必须等于原厂 XML 里控件的 <code>Name</code></strong>，否则就退回"双份声明"的老问题。</li>
 </ol>
-<p><strong>预设判定规则（避免反复）</strong>：容器可解且参数为明文/可映射 → 决策 1 选"跟原厂"；不可解或强加密 → 保留现有 JSON + <code>schemaVersion</code>，并把"XML 资产 → JSON"映射层计入自研清单与工作量。该规则需用户认可后再执行。</p>
+<p><strong>遗留待证</strong>：密码对哪一层加密（<code>VmServer.xml</code> 无痕迹）；<code>MoudleFrame</code> 的完整二进制布局；旧 <code>.sol</code>/<code>.gro</code>/<code>.pro</code> 迁移规则（<code>CompatibleTool</code>）。均不影响本决策。</p>
 
 <h2>七、阶段计划与门禁</h2>
 <table>
@@ -334,7 +335,7 @@ TextDisplayGroup   │  ●        ○          ●          ●          ●   
 </ul>
 <h3>未做</h3>
 <ul>
-<li>S0 三条边界未裁定。</li>
+<li>S0 决策 1 已闭合（方案格式保留 JSON，原厂 ZIP + mdata 二进制不迁）；决策 2、3 未裁定。</li>
 <li>XML 解析同构模型、控件模板映射、DataTemplate 分发均未开始。</li>
 <li>台账 A 的组证据行号仅部分取得；台账 C 矩阵未按模块逐条填实。</li>
 <li>工具侧 <code>*Fields.cs</code>/<code>*ResultDisplay.cs</code> 未开始删除。</li>

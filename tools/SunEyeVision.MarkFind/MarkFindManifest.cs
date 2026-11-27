@@ -141,7 +141,14 @@ internal static class MarkFindManifest
             kind: ResultProjectionKind.StandardTable,
             // 选中行的高亮色（原厂属性列表选中框为蓝）。
             selectedRectangleColor: new ResultDisplayColor(0, 0, 255),
-            shape: ToolResultShape.Rows),
+            shape: ToolResultShape.Rows,
+            // 原厂 Data Record：Content="ModuleStatus:{0}MatchNum:{1} " Mapping="ModuStatus,MatchNum"
+            // （IMVSMarkFindModuDisplay.xml 的 datarecord；逐目标记录走原厂 ArrayMatch，另批实现）。
+            records: new[]
+            {
+                new ToolResultRecord("ModuleStatus:{0}MatchNum:{1} ",
+                    new[] { MarkFindSchema.Status, MarkFindSchema.Count })
+            }),
         new ToolDisplayDeclaration(new[]
         {
             // 原厂 Display.xml：匹配结果/匹配位置/传感器区域/轮廓/基准点/运行点/盲区 + 文本。
@@ -170,8 +177,13 @@ internal static class MarkFindManifest
                 width: 2, opacity: 0.5),
             new ToolDisplayItem(ToolDisplayRole.Text, "文本", groupKey: "text")
         }),
-        // 参数页没有独立输入行（由 ROI 组与 Assist 组承载），但执行 Schema 必须声明三个输入端口。
+        // 原件 IMVSMarkFindModuAlgorithmTab.xml 的 Tab_Image Input 分组有 EnumerationG「输入源」行：
+        // 图像输入是参数页上的一行，不是只存在于执行端口里。缺这条声明会让输入行渲染不出来。
         ToolInputTemplate.Image,
+        inputPresentations: new[]
+        {
+            new ToolInputPresentation(MarkFindSchema.ImageInput, "输入源", "基本参数", "图像输入")
+        },
         extraInputs: new[]
         {
             new Port(MarkFindSchema.RoiInput, TypeRef.ResourceOf(ResourceKind.Region),

@@ -140,7 +140,15 @@ internal static class BlobLabelsManifest
             },
             kind: ResultProjectionKind.StandardTable,
             selectedRectangleColor: new ResultDisplayColor(0, 0, 255),
-            shape: ToolResultShape.Rows),
+            shape: ToolResultShape.Rows,
+            // 原厂 Data Record：Content="Module Status:{0}Blob Numer{1}Total Area{2}"
+            // Mapping="ModuStatus,BlobNum,TotalArea"（IMVSBlobFindLabelsModuDisplay.xml 的 datarecord；
+            // 逐标签记录走原厂 ArrayMatch，另批实现）。
+            records: new[]
+            {
+                new ToolResultRecord("Module Status:{0}Blob Numer{1}Total Area{2}",
+                    new[] { BlobLabelsSchema.Status, BlobLabelsSchema.Count, BlobLabelsSchema.TotalArea })
+            }),
         new ToolDisplayDeclaration(new[]
         {
             // 原厂 Display.xml：Blob/检测区域/轮廓点/基准点/运行点/屏蔽区多边形/扇环检测区域 + 文本。
@@ -148,10 +156,12 @@ internal static class BlobLabelsManifest
                 ok: new ResultDisplayColor(102, 255, 0), ng: new ResultDisplayColor(255, 0, 0), width: 2),
             new ToolDisplayItem(ToolDisplayRole.Inspection, "检测区域", groupKey: "inspection",
                 ok: new ResultDisplayColor(0, 0, 255), ng: new ResultDisplayColor(255, 0, 0), width: 2),
-            // 轮廓点是系统类型：只有可见/OK/NG 三色，不产图形对话框分组。
+            // 证据 IMVSBlobFindLabelsModuDisplay.xml 的 <Object Name="Contour Point"
+            // Type="outlinepoint" okcolor="#66ff00" ngcolor="#ff0000" opacity="1" linewidth="2">。
+            // 此前用 styleDialog:false 跳过了透明度与线宽，与原厂不一致。
             new ToolDisplayItem(ToolDisplayRole.Outline, "轮廓点", groupKey: "outline",
                 ok: new ResultDisplayColor(102, 255, 0), ng: new ResultDisplayColor(255, 0, 0),
-                styleDialog: false),
+                width: 2, opacity: 1),
             new ToolDisplayItem(ToolDisplayRole.ReferencePoint, "基准点", groupKey: "reference-point",
                 ok: new ResultDisplayColor(102, 255, 0), ng: new ResultDisplayColor(255, 0, 0), width: 1),
             new ToolDisplayItem(ToolDisplayRole.RunPoint, "运行点", groupKey: "run-point",

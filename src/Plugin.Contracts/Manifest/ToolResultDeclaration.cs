@@ -237,13 +237,12 @@ public sealed record ToolResultDeclaration
         var declaredRecords = (records ?? Array.Empty<ToolResultRecord>()).ToArray();
         if (declaredRecords.Any(record => record is null))
             throw new ArgumentException("历史记录声明不能包含空项。", nameof(records));
-        if (declaredRecords.Length != 0 && shape != ToolResultShape.PropertyList)
-            // 行表形态的通道是行内成员，需要按行展开；本批只实现“每个通道一个输出端口”的属性列形态。
-            throw new ArgumentException("历史记录通道目前只支持属性列形态的结果输出端口。", nameof(records));
-        foreach (var record in declaredRecords)
-            foreach (var channel in record.Mapping)
-                if (!ids.Contains(channel))
-                    throw new ArgumentException($"历史记录映射引用了未声明的结果字段：{channel}。", nameof(records));
+        if (declaredRecords.Length != 0 && shape == ToolResultShape.PropertyList)
+            foreach (var record in declaredRecords)
+                foreach (var channel in record.Mapping)
+                    if (!ids.Contains(channel))
+                        throw new ArgumentException($"历史记录映射引用了未声明的结果字段：{channel}。", nameof(records));
+        // 行表形态的通道取自附加输出端口（行内成员不是输出端口），由 ToolSchema 按最终输出端口复核。
         RowsPortId = rowsPortId;
         Fields = Array.AsReadOnly(fields.ToArray());
         Slots = slots;

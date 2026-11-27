@@ -91,4 +91,15 @@ public sealed class BlobLabelsDisplayContractTests
         Assert.NotNull(appearance.ReferencePoint);
         Assert.NotNull(appearance.RunPoint);
     }
+
+    [Fact]
+    public void History_record_matches_the_original_datarecord_template()
+    {
+        // 原厂 datarecord：Content="Module Status:{0}Blob Numer{1}Total Area{2}"
+        // Mapping="ModuStatus,BlobNum,TotalArea"。
+        var record = Assert.Single(new BlobLabelsTool().ResultSchema.ResultRecords);
+        Assert.Equal("Module Status:{0}Blob Numer{1}Total Area{2}", record.Content);
+        Assert.Equal(new[] { BlobLabelsSchema.Status, BlobLabelsSchema.Count, BlobLabelsSchema.TotalArea },
+            record.Mapping);
+    }
 }

@@ -174,4 +174,13 @@ public sealed class MarkFindDisplayContractTests
         Assert.All(expected, id => Assert.Contains(id, actual));
         Assert.All(actual, id => Assert.Contains(id, expected));
     }
+
+    [Fact]
+    public void History_record_matches_the_original_datarecord_template()
+    {
+        // 原厂 datarecord：Content="ModuleStatus:{0}MatchNum:{1} " Mapping="ModuStatus,MatchNum"。
+        var record = Assert.Single(new MarkFindTool().ResultSchema.ResultRecords);
+        Assert.Equal("ModuleStatus:{0}MatchNum:{1} ", record.Content);
+        Assert.Equal(new[] { MarkFindSchema.Status, MarkFindSchema.Count }, record.Mapping);
+    }
 }

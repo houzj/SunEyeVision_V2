@@ -103,7 +103,14 @@ internal static class GrayMatchManifest
             },
             kind: ResultProjectionKind.StandardTable,
             selectedRectangleColor: new ResultDisplayColor(0, 0, 255),
-            shape: ToolResultShape.Rows),
+            shape: ToolResultShape.Rows,
+            // 原厂 Data Record：Content="ModuleStatus:{0}MatchNum:{1} " Mapping="ModuStatus,MatchNum"
+            // （IMVSGrayMatchModuDisplay.xml 的 datarecord；逐目标记录走原厂 ArrayMatch，另批实现）。
+            records: new[]
+            {
+                new ToolResultRecord("ModuleStatus:{0}MatchNum:{1} ",
+                    new[] { GrayMatchSchema.Status, GrayMatchSchema.Count })
+            }),
         new ToolDisplayDeclaration(new[]
         {
             // 原厂 Display.xml：匹配结果/匹配位置/检测区域/基准点/运行点 + 文本。
@@ -120,8 +127,13 @@ internal static class GrayMatchManifest
             new ToolDisplayItem(ToolDisplayRole.Text, "文本", groupKey: "text",
                 textContent: "匹配分数:{分数}")
         }),
-        // 参数页没有独立输入行（由 ROI 组与 Assist 组承载），执行 Schema 仍声明三个输入端口。
+        // 原件 IMVSGrayMatchModuAlgorithmTab.xml 的 Tab_Image Input 分组有 EnumerationG「输入源」行：
+        // 图像输入是参数页上的一行，不是只存在于执行端口里。缺这条声明会让输入行渲染不出来。
         ToolInputTemplate.Image,
+        inputPresentations: new[]
+        {
+            new ToolInputPresentation(GrayMatchSchema.ImageInput, "输入源", "基本参数", "图像输入")
+        },
         extraInputs: new[]
         {
             new Port(GrayMatchSchema.RoiInput, TypeRef.ResourceOf(ResourceKind.Region),

@@ -239,7 +239,8 @@ public static class ManifestCompiler
             declaration.Fields.Select(ToPort));
         var rows = new Port(declaration.RowsPortId!, TypeRef.SequenceOf(rowType));
         // 行端口保持最后一位，与既有工具的输出端口顺序一致。
-        return new ToolSchema(Array.Empty<Port>(), manifest.ExtraOutputs.Concat(new[] { rows }).ToArray());
+        return new ToolSchema(Array.Empty<Port>(), manifest.ExtraOutputs.Concat(new[] { rows }).ToArray(),
+            resultRecords: declaration.Records);
     }
 
     private static Port ToPort(ToolResultField field)

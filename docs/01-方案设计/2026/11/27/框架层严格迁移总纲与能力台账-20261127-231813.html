@@ -367,6 +367,16 @@ blockquote{border-left:4px solid #e2b13c;background:#fffaf0;margin:12px 0;paddin
 </table>
 <p><strong>决策</strong>：#39 只做取证与契约结论，不改 SDK 变量契约。Point 可先实施；Line 需新增「ROI 端点几何」与 SDK line 的显式映射（属于契约扩展，另立任务），不能在 #38 里顺手猜端点长度。</p>
 
+<h3>6.15 直线 ROI 端点契约与接入（/goal #40 → #38，2026-11-28）</h3>
+<p>按 6.14 的取证结论落地：原厂 <code>ROILine.cs:5-31</code> 的四个归一化端点成为 ROI 编辑的权威几何，SDK line 的 <code>center+direction</code> 保留给变量契约，两者显式互算，不猜测端点长度。</p>
+<ul>
+<li><code>RoiDeclarations.cs</code>：Shape 增加可选 <code>line-start</code>/<code>line-end</code> 两个点端口；<code>RoiGeometryEditing.Create("line")</code> 同时写端点，<code>Validate</code> 要求端点存在且不重合，新增 <code>Line(shape)</code> 读取器。</li>
+<li><code>NativeLineRoiProjection</code>（ILineROI）：StartPoint/EndPoint 按图像尺寸归一化；<code>Prepare()</code> 用端点反算 center+direction 并写回两端；<code>MatchesGeometry</code> 对 line 比对端点。</li>
+<li><code>NativeRoiSession</code>：LineA / LineEnable_ModuleEnableA、RoiType.Line→"line"、BeginDraw 放行；<code>NativeRoiEditor</code> ToRoiType/Context 支持 line；<code>NativeRoiDrawing</code> 用 LineROISubstitute 拖出直线并按端点建几何；<code>RoiResources.xaml</code> 按 <code>ToggleButtonStyle.xaml:1965-1991</code> 复制 LineRoiBtnStyle；形状行目录纳入 Line。</li>
+</ul>
+<p><strong>验证</strong>：全量 Release 0 错误；ROI 常驻投影与形状行 <strong>6/6</strong>（新增直线端点往返）；<code>VariableValue.Runtime.Tests --filter ComplexV5</code> <strong>11/11</strong>（可选字段未破坏既有 SDK line 变量）。</p>
+<p><strong>未做</strong>：真实会话里拖出直线并写回参数未验；Point 按 6.14 的契约（ROIPoint.X/Y ↔ center）可接，尚未实施；其余 caliper/box 族未动。#38 保持进行中。</p>
+
 <h2>七、阶段计划与门禁</h2>
 <table>
 <tr><th>阶段</th><th>内容</th><th>准出门（全部满足才进下一阶段）</th></tr>

@@ -45,7 +45,7 @@ public abstract class NativeRoiProjection : IROI,IROIVisible
         Accepted=item;ImageWidth=imageWidth;ImageHeight=imageHeight;DataChangedCommand=new CommitCommand(this);
     }
     internal static Type ProjectionType(RoiEditItem item)=>item.Geometry.Get<string>("kind") switch
-    {"rectangle"=>typeof(NativeBoxRoiProjection),"sector"=>typeof(NativeSectorRoiProjection),"annulus" when !item.Enabled=>typeof(NativeInheritedAnnulusProjection),"annulus" when !IsFullAnnulus(item.Geometry)=>typeof(NativeSectorRoiProjection),"annulus"=>typeof(NativeRingRoiProjection),"circle"=>typeof(NativeCircleMesRoiProjection),"polygon"=>typeof(NativePolygonRoiProjection),_=>throw new NotSupportedException()};
+    {"rectangle"=>typeof(NativeBoxRoiProjection),"sector"=>typeof(NativeSectorRoiProjection),"annulus" when !item.Enabled=>typeof(NativeInheritedAnnulusProjection),"annulus" when !IsFullAnnulus(item.Geometry)=>typeof(NativeSectorRoiProjection),"annulus"=>typeof(NativeRingRoiProjection),"circle"=>typeof(NativeCircleMesRoiProjection),"line"=>typeof(NativeLineRoiProjection),"polygon"=>typeof(NativePolygonRoiProjection),_=>throw new NotSupportedException()};
     internal static bool IsFullAnnulus(RecordValue geometry)=>Math.Abs(Math.Abs(geometry.Get<double>("end-radians")-geometry.Get<double>("start-radians"))-2*Math.PI)<=1e-9;
     internal static NativeRoiProjection Create(NativeRoiSession scope,RoiEditItem item)=>ProjectionType(item) switch
     {
@@ -54,6 +54,7 @@ public abstract class NativeRoiProjection : IROI,IROIVisible
         var type when type==typeof(NativeInheritedAnnulusProjection)=>new NativeInheritedAnnulusProjection(scope,item),
         var type when type==typeof(NativeRingRoiProjection)=>new NativeRingRoiProjection(scope,item),
         var type when type==typeof(NativeCircleMesRoiProjection)=>new NativeCircleMesRoiProjection(scope,item),
+        var type when type==typeof(NativeLineRoiProjection)=>new NativeLineRoiProjection(scope,item),
         _=>new NativePolygonRoiProjection(scope,item)
     };
     /// <summary>节点级常驻投影工厂；无会话，编辑时再挂载。</summary>
@@ -65,6 +66,7 @@ public abstract class NativeRoiProjection : IROI,IROIVisible
             var type when type==typeof(NativeInheritedAnnulusProjection)=>new NativeInheritedAnnulusProjection(item,imageWidth,imageHeight),
             var type when type==typeof(NativeRingRoiProjection)=>new NativeRingRoiProjection(item,imageWidth,imageHeight),
             var type when type==typeof(NativeCircleMesRoiProjection)=>new NativeCircleMesRoiProjection(item,imageWidth,imageHeight),
+            var type when type==typeof(NativeLineRoiProjection)=>new NativeLineRoiProjection(item,imageWidth,imageHeight),
             _=>new NativePolygonRoiProjection(item,imageWidth,imageHeight)
         };
     protected bool CanStage=>_scope is {} scope&&scope.CanEdit(this);
@@ -93,6 +95,8 @@ public abstract class NativeRoiProjection : IROI,IROIVisible
         var kind=left.Get<string>("kind");
         if(kind!=right.Get<string>("kind"))return false;
         if(kind=="polygon")return RoiGeometryEditing.Vertices(left).SequenceEqual(RoiGeometryEditing.Vertices(right));
+        if(kind=="line")return RoiGeometryEditing.Line(left)==RoiGeometryEditing.Line(right)
+            &&GeometryKeys.All(key=>left.Get<double>(key)==right.Get<double>(key));
         return RoiGeometryEditing.Center(left)==RoiGeometryEditing.Center(right)&&GeometryKeys.All(key=>left.Get<double>(key)==right.Get<double>(key));
     }
     protected abstract IEnumerable<string> GeometryKeys {get;}
@@ -276,6 +280,45 @@ public sealed class NativeCircleMesRoiProjection : NativeRoiProjection,ICircleMe
         var radius=Value("radius");
         if(!double.IsFinite(radius)||radius<=0||radius>10000)throw new ArgumentException("圆测量半径超出原参数范围。");
         var values=PrepareCenter();values["radius"]=radius;return RoiGeometryEditing.Checked(values);
+    }
+}
+
+/// <summary>
+/// 原厂直线 ROI：ROILine.cs:5-31 的 StartX/Y/EndX/Y 是权威几何，
+/// SDK line 的 center+direction 仍保留给变量契约，两者在此显式互算。
+/// </summary>
+public sealed class NativeLineRoiProjection : NativeRoiProjection,ILineROI
+{
+    internal NativeLineRoiProjection(NativeRoiSession scope,RoiEditItem item):base(scope,item){}
+    internal NativeLineRoiProjection(RoiEditItem item,int imageWidth,int imageHeight):base(item,imageWidth,imageHeight){}
+    internal override IReadOnlyList<NativeRoiField> Fields {get;}=new NativeRoiField[]{new("start-x",true),new("start-y",true),new("end-x",true),new("end-y",true)};
+    protected override IEnumerable<string> PropertyNames=>new[]{nameof(StartPoint),nameof(EndPoint)};
+    protected override IEnumerable<string> GeometryKeys=>new[]{"direction-x","direction-y"};
+    protected override double AcceptedValue(string key)
+    {
+        var (start,end)=RoiGeometryEditing.Line(Accepted.Geometry);
+        return key switch
+        {
+            "start-x"=>start.X,"start-y"=>start.Y,"end-x"=>end.X,"end-y"=>end.Y,
+            "x"=>RoiGeometryEditing.Center(Accepted.Geometry).X,"y"=>RoiGeometryEditing.Center(Accepted.Geometry).Y,
+            _=>Accepted.Geometry.Get<double>(key)
+        };
+    }
+    public Point StartPoint {get=>new(Value("start-x")/ImageWidth,Value("start-y")/ImageHeight);set{Stage("start-x",value.X*ImageWidth);Stage("start-y",value.Y*ImageHeight);}}
+    public Point EndPoint {get=>new(Value("end-x")/ImageWidth,Value("end-y")/ImageHeight);set{Stage("end-x",value.X*ImageWidth);Stage("end-y",value.Y*ImageHeight);}}
+    internal override RecordValue Prepare()
+    {
+        var start=new Point2(Value("start-x"),Value("start-y"));var end=new Point2(Value("end-x"),Value("end-y"));
+        if(!double.IsFinite(start.X)||!double.IsFinite(start.Y)||!double.IsFinite(end.X)||!double.IsFinite(end.Y)
+            ||start.X is < -30000 or >30000||start.Y is < -30000 or >30000||end.X is < -30000 or >30000||end.Y is < -30000 or >30000)
+            throw new ArgumentException("直线端点超出原区域控件范围。");
+        var dx=end.X-start.X;var dy=end.Y-start.Y;var length=Math.Sqrt(dx*dx+dy*dy);
+        if(length<1e-12)throw new ArgumentException("直线端点不能重合。");
+        var values=RoiGeometryEditing.Values(Accepted.Geometry);
+        values["center"]=RoiGeometryEditing.Point(new((start.X+end.X)/2,(start.Y+end.Y)/2));
+        values["direction-x"]=dx/length;values["direction-y"]=dy/length;
+        values["line-start"]=RoiGeometryEditing.Point(start);values["line-end"]=RoiGeometryEditing.Point(end);
+        return RoiGeometryEditing.Checked(values);
     }
 }
 

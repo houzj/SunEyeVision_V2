@@ -115,6 +115,7 @@ public sealed class NativeRoiEditor : Decorator,IDisposable
         "rectangle"=>Native.Dependencies.ParameterSchema.ParamTab.RoiType.Box,
         "annulus"=>Native.Dependencies.ParameterSchema.ParamTab.RoiType.SectorRing,
         "sector"=>Native.Dependencies.ParameterSchema.ParamTab.RoiType.Sector,
+        "line"=>Native.Dependencies.ParameterSchema.ParamTab.RoiType.Line,
         "circle"=>Native.Dependencies.ParameterSchema.ParamTab.RoiType.CircleMes,
         "polygon"=>Native.Dependencies.ParameterSchema.ParamTab.RoiType.Polygon,
         _=>throw new NotSupportedException("该原绘制类型尚未接入："+kind)
@@ -436,6 +437,7 @@ public sealed class NativeRoiEditor : Decorator,IDisposable
         // kind 取值与 session 侧 ActiveDraw.Kind 一致。
         public bool BoxA {get=>_owner.UnboundShape=="rectangle";set=>SetShape("rectangle",value);}
         public bool SectorA {get=>_owner.UnboundShape=="sector";set=>SetShape("sector",value);}
+        public bool LineA {get=>_owner.UnboundShape=="line";set=>SetShape("line",value);}
         public bool CircleMesA {get=>_owner.UnboundShape=="circle";set=>SetShape("circle",value);}
         public bool SectorRingA {get=>_owner.UnboundShape=="annulus";set=>SetShape("annulus",value);}
         public bool PolygonA {get=>_owner.UnboundShape=="polygon";set=>SetShape("polygon",value);}
@@ -465,7 +467,7 @@ public sealed class NativeRoiEditor : Decorator,IDisposable
         public event System.ComponentModel.PropertyChangedEventHandler? PropertyChanged;
         internal void RefreshTools()
         {
-            foreach(var name in new[]{nameof(FullScreenA),nameof(BoxA),nameof(SectorRingA),nameof(PolygonA),nameof(SectorA),nameof(CircleMesA)})
+            foreach(var name in new[]{nameof(FullScreenA),nameof(BoxA),nameof(SectorRingA),nameof(PolygonA),nameof(SectorA),nameof(LineA),nameof(CircleMesA)})
                 PropertyChanged?.Invoke(this,new(name));
         }
         public Context(NativeRoiEditor owner,NativeRoiSession session,long generation,NativeRoiProjection? item)
@@ -489,6 +491,8 @@ public sealed class NativeRoiEditor : Decorator,IDisposable
         public bool SectorA {get=>_session.SectorA;set=>_session.SectorA=value;}
         public bool SectorRingEnable_ModuleEnableA=>_session.SectorRingEnable_ModuleEnableA;
         public bool SectorRingA {get=>_session.SectorRingA;set=>_session.SectorRingA=value;}
+        public bool LineEnable_ModuleEnableA=>_session.LineEnable_ModuleEnableA;
+        public bool LineA {get=>_session.LineA;set=>_session.LineA=value;}
         public bool CircleMesEnable_ModuleEnableA=>_session.CircleMesEnable_ModuleEnableA;
         public bool CircleMesA {get=>_session.CircleMesA;set=>_session.CircleMesA=value;}
         public bool PolygonEnable_ModuleEnableA=>_session.PolygonEnable_ModuleEnableA;

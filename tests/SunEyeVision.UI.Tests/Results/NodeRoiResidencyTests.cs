@@ -30,6 +30,25 @@ public sealed class NodeRoiResidencyTests
     }
 
     [Fact]
+    public void Line_uses_original_endpoint_geometry()
+    {
+        // 原厂 ROILine.cs:5-31 的 StartX/Y/EndX/Y 是权威几何，不能从方向反推。
+        var geometry = RoiGeometryEditing.Create("line", new Point2(4, 6), new Point2(20, 30));
+        var item = new RoiEditItem(RoiDocumentValue.Inspection, Guid.NewGuid(), "直线", geometry, true, true);
+
+        var projection = Assert.IsType<NativeLineRoiProjection>(
+            NativeRoiProjection.CreateResident(item, 64, 64));
+        Assert.Equal(new System.Windows.Point(4d / 64, 6d / 64), projection.StartPoint);
+        Assert.Equal(new System.Windows.Point(20d / 64, 30d / 64), projection.EndPoint);
+
+        var prepared = projection.Prepare();
+        var (start, end) = RoiGeometryEditing.Line(prepared);
+        Assert.Equal(new Point2(4, 6), start);
+        Assert.Equal(new Point2(20, 30), end);
+        Assert.Equal("line", prepared.Get<string>("kind"));
+    }
+
+    [Fact]
     public void Circle_measurement_uses_its_own_resident_projection()
     {
         // 原厂 CircleMes 是单半径圆（CircleMesROI.cs / ICircleMesROI），不能落回圆环投影。

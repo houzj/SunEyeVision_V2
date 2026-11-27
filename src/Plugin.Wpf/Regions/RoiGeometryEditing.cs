@@ -16,6 +16,9 @@ public static class RoiGeometryEditing
     }
     public static Point2[] Vertices(RecordValue shape)=>shape.Get<SequenceValue>("vertices").Cast<PointGeometry>().Select(point=>point.Point).ToArray();
     public static PointGeometry Point(Point2 point)=>new(RoiDeclarations.ImageFrame,point);
+    /// <summary>原厂 ROILine.cs:5-31 的归一化端点，ROI 编辑以此为准。</summary>
+    public static (Point2 Start,Point2 End) Line(RecordValue shape)
+        => (shape.Get<PointGeometry>("line-start").Point,shape.Get<PointGeometry>("line-end").Point);
     public static double ArcSweep(RecordValue shape)
     {
         var delta=shape.Get<double>("end-radians")-shape.Get<double>("start-radians");
@@ -30,7 +33,11 @@ public static class RoiGeometryEditing
         switch(kind)
         {
             case "point":break;
-            case "line":values["direction-x"]=dx/distance;values["direction-y"]=dy/distance;break;
+            case "line":
+                values["direction-x"]=dx/distance;values["direction-y"]=dy/distance;
+                // 原厂 ROILine.cs:5-31 的四个归一化端点，作为 ROI 编辑的权威几何；SDK line 的 center+direction 保留给变量契约。
+                values["line-start"]=Point(start);values["line-end"]=Point(end);
+                break;
             case "circle":values["radius"]=distance;break;
             case "rectangle":values["center"]=Point(new((start.X+end.X)/2,(start.Y+end.Y)/2));values["width"]=Math.Abs(dx);values["height"]=Math.Abs(dy);values["angle-degrees"]=0d;break;
             case "arc":values["radius"]=distance;values["start-radians"]=0d;values["end-radians"]=Math.PI;values["major-arc"]=false;break;
@@ -58,7 +65,13 @@ public static class RoiGeometryEditing
             return;
         }
         _=Center(shape);
-        if(kind=="line"&&Math.Abs(Number("direction-x"))+Math.Abs(Number("direction-y"))<1e-12)throw new ArgumentException("直线方向不能为零。");
+        if(kind=="line")
+        {
+            if(Math.Abs(Number("direction-x"))+Math.Abs(Number("direction-y"))<1e-12)throw new ArgumentException("直线方向不能为零。");
+            if(!shape.Contains("line-start")||!shape.Contains("line-end"))throw new ArgumentException("直线缺少原厂端点几何。");
+            var (start,end)=Line(shape);
+            if(Math.Abs(start.X-end.X)+Math.Abs(start.Y-end.Y)<1e-12)throw new ArgumentException("直线端点不能重合。");
+        }
         if(kind is "circle" or "arc")Positive("radius");
         if(kind=="rectangle"){Positive("width");Positive("height");}
         if(kind is "annulus" or "sector")

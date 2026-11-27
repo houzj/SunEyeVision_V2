@@ -521,6 +521,11 @@ blockquote{border-left:4px solid #e2b13c;background:#fffaf0;margin:12px 0;paddin
 <p><code>ValueBettween</code> 是 <code>ISubChild</code> 容器，<code>SubChildren</code> 才是两个 <code>Integer/Float</code> 子项；订阅与触发器遍历的是子项（<code>AlgorithmTabRoot</code> 对 <code>ISubInfoCollection.SubChildren</code> 展开处理）。本方为这两个子项各建端口，等价于原厂子项身份；容器身份由 <code>PairTitle</code>（容器 DisplayName）承载。</p>
 <p><strong>结论</strong>：不新增“容器记录端口”，避免重复身份；仅修正编译器里“端点实现 ISubChild”的错误注释。真实订阅弹窗是否把容器单独列为一项，待实机确认；若确认需要容器级订阅，再按 6.35 的四步迁移。</p>
 
+<h3>6.37 #36 的真实前置：编译产物没有消费者（2026-11-28）</h3>
+<p>核对 <code>DeclaredFieldsView</code>：<code>Layout.VisibleWhen/OrVisibleWhen</code> 已在 <code>DeclaredFieldsView.cs:491-492</code> 转成字段条件，<code>_parentConditions</code> 在 <code>:689</code> 做 AND 判定；触发器的“显示/隐藏”链已在编译器里折成 <code>VisibleWhen</code>/<code>VisibilityGates</code>。也就是说字段视图本身能消费这些产物。</p>
+<p>真正缺的是：<b><code>CompiledParameterPage</code> 目前没有工具消费者</b>——工具参数页仍由各工具的 Manifest/Fields 手写组装，<code>InitiallyHidden/VisibilityGates/ParentConditions</code> 没有入口传进 <code>ToolSettingsViewOptions</code>。因此 #36 的前置是 #31（工具收薄、改挂 XML 资产），不是再造触发器状态机。</p>
+<p><strong>处置</strong>：#36 由 #31 阻塞；#31 开始后，以第一个工具（Blob）为样板把编译产物接进 <code>DeclaredSettingsView</code>，同时带上这三个集合，再验证显隐。</p>
+
 <h2>七、阶段计划与门禁</h2>
 <table>
 <tr><th>阶段</th><th>内容</th><th>准出门（全部满足才进下一阶段）</th></tr>

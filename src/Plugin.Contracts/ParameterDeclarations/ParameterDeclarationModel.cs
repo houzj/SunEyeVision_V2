@@ -164,7 +164,11 @@ public sealed record UnmodelledDeclarationElement(DeclarationCommon Common) : Pa
 /// <summary>触发条件：属性名 + 期望值（值缺省表示"任意"）。</summary>
 public sealed record DeclarationCondition(string Property, string? Value);
 
-/// <summary>触发动作：目标名 + 操作名 + 参数。</summary>
+/// <summary>
+/// 触发动作：目标名 + 操作名 + 参数。
+/// 原厂 <c>Setter</c> 还有 <c>PropertyName</c> 与 <c>Value</c>（ParamTab/Setter.cs:3-9），
+/// 这两项尚未读取，属已登记的缺口，S3 接触发器前补齐。
+/// </summary>
 public sealed record DeclarationSetter(string? TargetName, string OperationName, string? OperationParams);
 
 /// <summary>一条触发规则（单条件或多条件）。</summary>

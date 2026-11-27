@@ -211,6 +211,22 @@ blockquote{border-left:4px solid #e2b13c;background:#fffaf0;margin:12px 0;paddin
 <pre>原厂 XML 路径:行号 | 原厂值 | 我方渲染结果 | 判定（一致 / 缺失 / 不一致 + 原因）</pre>
 <p>允许写"未取证"，但<strong>未取证项不得作为已验证项用于交付判定</strong>。据此，S1 当前结论修正为：<strong>数据层与编译层结构化通过（18 项断言），解释器层与原厂对照未完成，触发器求值未取证</strong>。</p>
 
+<h3>6.5 解释器层对照（首批：已实现的 8 类声明控件，2026-11-28）</h3>
+<p>基准：<code>decompiled/XmlParser/Apps.XmlParser/Apps.XmlParser.ParamTab/</code>（313 个类，一类一控件）。逐项对照我方 <code>ParameterDeclarations</code> 的读法。</p>
+<table>
+<tr><th>项</th><th>原厂（文件:行）</th><th>我方</th><th>判定</th></tr>
+<tr><td>公共字段</td><td><code>NameValueItem</code>：<code>Name/NameSpace/AlgorithmIndex/Description/DisplayName/Visibility/AccessMode/Triggers/Initers/ExternIniters/DeIniters/CustomVisible/SubscribeVisible/SupportCommTrigger/StayName/GroupRunParamEnable</code></td><td>只读 <code>Name/DisplayName/Description/AccessMode/Visibility/CustomVisible/PanVisible/AlgorithmIndex/Triggers/Initers</code></td><td class="miss">缺 <code>ExternIniters</code>、<code>DeIniters</code>、行级 <code>SubscribeVisible</code>、<code>SupportCommTrigger</code>、<code>StayName</code>、<code>GroupRunParamEnable</code>、<code>NameSpace</code></td></tr>
+<tr><td>行级订阅</td><td><code>ValueBase</code> 有 <code>IsSub</code> 与 <code>_SubData</code>（<code>ButtonSelecter</code>），<code>SubscribeVisible</code> 默认 <code>true</code></td><td>编译期一律 <code>FieldEditModes.Constant</code>，不产生引用通道</td><td class="miss">不一致：原厂大多数字段默认可切订阅态</td></tr>
+<tr><td>数值字段</td><td><code>Integer.CurValue/DefaultValue/MinValue/MaxValue/IncValue</code> 为 <code>int</code>；<code>Float</code> 同类；<code>Unit</code> 字符串</td><td>保留原始字面量，编译期解析为数值</td><td class="part">等价（基数转换实现未取证）</td></tr>
+<tr><td>枚举字段</td><td><code>Enumeration.CurValue/DefaultValue</code> 为 <code>int</code>；<code>strChoice="Lang_PlzChoose"</code> 未选中占位</td><td>保留字面量；无占位文案</td><td class="miss">缺"请选择"占位语义</td></tr>
+<tr><td>成对区间</td><td><code>ValueBettween : NameValueItem</code>（容器本身也有 Name/AlgorithmIndex/触发器），端点实现 <code>ISubChild</code>/<code>ISubInfoCollection</code>（端点可各自订阅）</td><td>容器不建端口；端点无独立引用通道</td><td class="miss">不一致</td></tr>
+<tr><td>折叠容器</td><td><code>Expand : NameValueItem</code>，有 Name 与触发器</td><td>不建字段；匿名时用合成身份</td><td class="miss">不一致（已知约定）</td></tr>
+<tr><td>可见性语义</td><td><code>VisibleOperation.Operate</code> 直接把 <code>TargetObj.CustomVisibleA</code> 置真，并记录 <code>OriginalValue</code> 供 <code>ReOperate</code> 还原</td><td><code>CustomVisible=false</code> 映射为 <code>Abandon</code>（永不渲染）</td><td class="miss"><strong>语义不同</strong>：原厂是"初始不可见 + 触发器可翻回"，不是永久隐藏</td></tr>
+<tr><td>触发动作字段</td><td><code>Setter</code>：<code>TargetName/OperationName/OperationParams/PropertyName/Value</code></td><td>只读前三个</td><td class="miss">缺 <code>PropertyName</code>、<code>Value</code></td></tr>
+<tr><td>多条件求值</td><td><code>MultiTrigger</code> 只有数据（<code>LogicCondition/Conditions/Setters</code>）；<strong>求值引擎不在反编译集内</strong>（全库检索 <code>LogicCondition</code> 仅此一处声明）</td><td>未实现</td><td class="miss">未取证（S3 门禁）</td></tr>
+</table>
+<p><strong>本轮对照得出的必改项（S3 前）</strong>：①<code>CustomVisible</code> 不能再当 <code>Abandon</code>；②字段编辑模式必须由 <code>SubscribeVisible</code> 决定是否带引用通道；③<code>Setter</code> 需补 <code>PropertyName/Value</code>；④补 <code>ExternIniters/DeIniters</code>；⑤区间容器与端点各自的身份与订阅语义；⑥枚举"请选择"占位。</p>
+
 <h2>七、阶段计划与门禁</h2>
 <table>
 <tr><th>阶段</th><th>内容</th><th>准出门（全部满足才进下一阶段）</th></tr>

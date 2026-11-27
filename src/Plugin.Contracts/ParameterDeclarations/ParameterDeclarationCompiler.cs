@@ -246,6 +246,9 @@ public static class ParameterDeclarationCompiler
             PairMaximum: pairMaximum,
             BooleanTips: booleanTips,
             PairDisplayName: pairTitle,
+            // 临时映射（S3 必改）：原厂 CustomVisible 是"初始可见性"，由 VisibleOperation
+            // 直接改 CustomVisibleA 并可 ReOperate 还原（ParamTab/VisibleOperation.cs:25-35），
+            // 不是永久隐藏，因此不能当 Abandon 用于交付判定。
             Abandon: !element.CustomVisible);
 
         return new FieldPresentation(

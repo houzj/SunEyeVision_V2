@@ -42,6 +42,8 @@
   </ItemGroup>
   <ItemGroup>
     <Compile Include="..\_shared\ProductRuntimeTestHost.cs" Link="_shared\ProductRuntimeTestHost.cs" />
+    <!-- 与其它 WPF 测试项目共用同一个测试自有 STA 调度器：同进程多个 UI 线程会让 WPF 静态资源缓存跨线程失效。 -->
+    <Compile Include="..\_shared\WpfTestDispatcher.cs" Link="_shared\WpfTestDispatcher.cs" />
   </ItemGroup>
   <Target Name="UseFormalProductAssemblies" BeforeTargets="_CopyFilesMarkedCopyLocal">
     <ItemGroup>

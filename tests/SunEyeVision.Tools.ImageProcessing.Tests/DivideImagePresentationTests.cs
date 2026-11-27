@@ -13,6 +13,7 @@ namespace SunEyeVision.Tools.ImageProcessing.Tests;
 /// 呈现层契约（P1/P2/P5）：参数页必须实现就绪信号、绑定前自行声明输入区、关闭走组合式释放。
 /// 这些是宿主运行期的真实调用路径，缺一项会在打开参数页时抛异常。
 /// </summary>
+[Collection("Tool WPF")]
 public sealed class DivideImagePresentationTests
 {
     [Fact]
@@ -77,16 +78,5 @@ public sealed class DivideImagePresentationTests
     }
 
     private static void RunSta(Action action)
-    {
-        Exception? failure = null;
-        var thread = new Thread(() =>
-        {
-            try { action(); }
-            catch (Exception error) { failure = error; }
-        });
-        thread.SetApartmentState(ApartmentState.STA);
-        thread.Start();
-        thread.Join();
-        if (failure is not null) throw new Xunit.Sdk.XunitException(failure.ToString());
-    }
+        => SunEyeVision.TestShared.WpfTestDispatcher.Invoke(action, loadShellResources: false);
 }

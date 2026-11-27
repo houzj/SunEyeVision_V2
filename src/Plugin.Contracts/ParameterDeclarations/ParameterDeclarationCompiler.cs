@@ -85,8 +85,10 @@ public static class ParameterDeclarationCompiler
                             CompileEnumeration(enumeration, page, section, texts, ports, portIds, fields, ref order);
                             break;
 
+                        // 形状/继承选择器需要原厂按钮式行控件，由控件族阶段接入，
+                        // 本阶段留痕，不构造缺选项的半成品行。
                         case SelectorDeclarationElement selector:
-                            CompileSelector(selector, page, section, texts, ports, portIds, fields, ref order);
+                            deferred.Add(selector);
                             break;
 
                         case CategoryDeclarationElement:
@@ -163,24 +165,6 @@ public static class ParameterDeclarationCompiler
         fields.Add(Presentation(
             element, page, section, texts, FieldEditorKind.Choice,
             element.ElementKind == "EnumerationG" ? DeclaredFieldTemplateKey.ImageSource : DeclaredFieldTemplateKey.Enumeration,
-            order++, TypeRef.ScalarOf(ScalarKind.Text), choices: choices, choiceLabels: Labels(entries)));
-    }
-
-    private static void CompileSelector(
-        SelectorDeclarationElement element, string page, string section, ParameterLocalization texts,
-        List<Port> ports, HashSet<string> portIds, List<FieldPresentation> fields, ref int order)
-    {
-        var entries = element.Entries
-            .Select(entry => (
-                Code: NormalizeCode(entry.Value ?? entry.Name),
-                Label: texts.Resolve(entry.DisplayName, entry.Name ?? entry.Value)))
-            .ToArray();
-        var choices = RequireChoices(element.Name, entries.Select(entry => entry.Code).ToArray());
-
-        AddPort(ports, portIds, element.Name, TypeRef.ScalarOf(ScalarKind.Text), new TextChoiceConstraint(choices));
-        fields.Add(Presentation(
-            element, page, section, texts, FieldEditorKind.Choice,
-            SelectorTemplate(element.SelectorKind),
             order++, TypeRef.ScalarOf(ScalarKind.Text), choices: choices, choiceLabels: Labels(entries)));
     }
 
@@ -281,13 +265,6 @@ public static class ParameterDeclarationCompiler
     private static TypeRef NumberType(string kind) => kind == "Integer"
         ? TypeRef.ScalarOf(ScalarKind.Int64)
         : TypeRef.ScalarOf(ScalarKind.Float64);
-
-    private static string SelectorTemplate(string kind) => kind switch
-    {
-        "ROISelecter" or "ROISelecter_Extern" => DeclaredFieldTemplateKey.IntegerRadio,
-        "RadioSelecter" or "RadioSelecter3" or "RadioSelecterEx2" or "RadioSelecterEx3" => DeclaredFieldTemplateKey.IntegerRadio,
-        _ => DeclaredFieldTemplateKey.ComposedSlot
-    };
 
     /// <summary>原厂取值字面量混用十六进制与十进制，这里统一折成不变文化数字串。</summary>
     internal static string NormalizeCode(string? literal)

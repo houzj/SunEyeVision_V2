@@ -1,0 +1,89 @@
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Threading;
+using SunEyeVision.Plugin.Contracts;
+using SunEyeVision.Plugin.Contracts.ParameterDeclarations;
+using SunEyeVision.Plugin.Wpf;
+using SunEyeVision.Plugin.Wpf.Fields;
+using SunEyeVision.Plugin.Wpf.Presenters.Parameters;
+using Xunit;
+
+namespace SunEyeVision.UI.Tests.ParameterDeclarations;
+
+/// <summary>
+/// 编译产物在真实 WPF 组装链里的渲染验证（S1-d）。
+/// 目的：证明只用声明资产就能让现有参数页控件生成页签、普通行与区间行，
+/// 不依赖任何工具自写编辑器。
+/// </summary>
+[Collection("Editor commit UI")]
+[Trait("Scope", "Framework")]
+public sealed class ParameterDeclarationRenderTests
+{
+    private static string Asset(string name)
+        => System.IO.Path.Combine(AppContext.BaseDirectory, "ParameterDeclarations", "Assets", name);
+
+    private static CompiledParameterPage CompileBlob()
+    {
+        var file = ParameterDeclarationParser.ParseFile(Asset("blob-analysis.parameter-tab.xml"));
+        var groups = ParameterDeclarationParser.ParseGroupsFile(Asset("shared-groups.xml"));
+        var defaults = ParameterDeclarationParser.ParseParameterDefaultsFile(Asset("blob-analysis.parameters.xml"));
+        return ParameterDeclarationCompiler.Compile(ParameterGroupLibrary.Expand(file, groups), declaredDefaults: defaults);
+    }
+
+    [Fact]
+    public void Compiled_declaration_renders_declared_tabs_rows_and_ranges()
+    {
+        if (System.Windows.Application.Current is null) SunEyeVision.TestShared.WpfTestDispatcher.RequireHiddenDesktop();
+
+        var compiled = CompileBlob();
+        var draft = new FieldSettingsDraft(
+            compiled.Schema,
+            new FieldSettings(compiled.Schema.Inputs, new Dictionary<string, ParameterSetting>(StringComparer.Ordinal)));
+
+        UiRuntime.Run(() =>
+        {
+            using var view = new DeclaredSettingsView { SelectedPageIndex = 0 };
+            view.Bind(draft, new ToolSettingsViewOptions());
+            var window = new Window { Content = view, Width = 960, Height = 720, ShowInTaskbar = false };
+            window.Resources.MergedDictionaries.Add(EditorResources.Shared);
+            try
+            {
+                window.Show();
+                window.UpdateLayout();
+                UiRuntime.Pump(DispatcherPriority.SystemIdle);
+
+                var headers = UiRuntime.Visuals<TabItem>(view).Select(tab => (string)tab.Header).ToArray();
+                Assert.Contains("Tab_Basic Params", headers);
+                Assert.Contains("Tab_Run Params", headers);
+                Assert.Contains("ResultShow", headers);
+
+                var tabControl = UiRuntime.Visuals<TabControl>(view).First(control => control.Items.Count >= 3);
+                var runPageIds = Array.Empty<string>();
+                var rangeRows = new List<DeclaredRangeRow>();
+                for (var page = 0; page < tabControl.Items.Count; page++)
+                {
+                    tabControl.SelectedIndex = page;
+                    window.UpdateLayout();
+                    UiRuntime.Pump(DispatcherPriority.SystemIdle);
+                    var ids = UiRuntime.Visuals<DeclaredFieldRow>(view).Select(row => row.FieldId).ToArray();
+                    if (page == 1) runPageIds = ids;
+                    rangeRows.AddRange(UiRuntime.Visuals<DeclaredRangeRow>(view));
+                }
+
+                // 普通行：运行参数页按声明顺序生成，阈值与极性都在。
+                Assert.Contains("ThresholdType", runPageIds);
+                Assert.Contains("Polarity", runPageIds);
+                Assert.True(runPageIds.Length >= 20, $"运行参数页只生成了 {runPageIds.Length} 行。");
+
+                // 区间行：成对端点在同一个区间行里承载，不是两条独立行。
+                Assert.Contains(rangeRows, row => row.ContainsField("MinArea"));
+                Assert.Contains(rangeRows, row => row.ContainsField("MaxArea"));
+                Assert.True(rangeRows.Count >= 10, $"只生成了 {rangeRows.Count} 个区间行。");
+            }
+            finally
+            {
+                window.Close();
+            }
+        });
+    }
+}

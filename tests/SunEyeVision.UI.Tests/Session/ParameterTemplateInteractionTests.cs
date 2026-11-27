@@ -107,6 +107,29 @@ public sealed class ParameterTemplateInteractionTests
     }
 
     [Fact]
+    public void Current_result_tab_visibility_follows_datalist_declaration()
+    {
+        if (System.Windows.Application.Current is null) SunEyeVision.TestShared.WpfTestDispatcher.RequireHiddenDesktop();
+        UiRuntime.Run(() =>
+        {
+            var shell = new SunEyeVision.Plugin.Wpf.Controls.Native.Composition.Results.ResultShell.ResultWorkspaceShell();
+            var window = new Window { Content = shell, Width = 640, Height = 480, ShowInTaskbar = false };
+            window.Resources.MergedDictionaries.Add(EditorResources.Shared);
+            try
+            {
+                window.Show(); window.UpdateLayout(); UiRuntime.Pump();
+                var tab = Assert.IsType<TabItem>(shell.FindName("CurrentResultTab"));
+                Assert.Equal(Visibility.Collapsed, tab.Visibility);
+                shell.HasDataList = true; UiRuntime.Pump();
+                Assert.Equal(Visibility.Visible, tab.Visibility);
+                shell.HasDataList = false; UiRuntime.Pump();
+                Assert.Equal(Visibility.Collapsed, tab.Visibility);
+            }
+            finally { window.Close(); UiRuntime.Pump(); }
+        });
+    }
+
+    [Fact]
     public void Declared_bottom_commands_project_into_the_footer()
     {
         if (System.Windows.Application.Current is null) SunEyeVision.TestShared.WpfTestDispatcher.RequireHiddenDesktop();

@@ -5,6 +5,7 @@ using System.Windows.Threading;
 using SunEyeVision.Plugin.Contracts;
 using SunEyeVision.Plugin.Contracts.Results.Presentation;
 using SunEyeVision.Plugin.Wpf.Adapters.Regions;
+using SunEyeVision.Plugin.Wpf.Controls.Native.Composition.Results.ResultShell;
 using SunEyeVision.Plugin.Wpf.Presenters.Display;
 using SunEyeVision.Plugin.Wpf.Regions;
 using SunEyeVision.Plugin.Wpf.Presenters.Results;
@@ -97,6 +98,8 @@ internal sealed partial class ResultWorkspacePresenter
         var attempt=_displayAttempt;
         var publication=_main.CurrentResultPublication;var epoch=_epoch;var request=_displayRequest;
         var state=publication is null?null:_main.CaptureCurrentResultDisplay(publication);
+        // 原厂 ModuleResultView.xaml.cs:1073-1090：页签可见性只看是否声明 datalist，与当前内容是否为空无关。
+        _shell.SetCurrentValue(ResultWorkspaceShell.HasDataListProperty,state?.Descriptor is not null);
         // 场景按"同一发布对象+同一显示合同"判定存活；publication 的执行域当前性不参与。
         // 配置编辑使发布陈旧后重入不重建不清理（原件 UpdateModuleViewResultShow 用旧数据保持显示），
         // 只有新执行产生新发布对象才走场景替换。

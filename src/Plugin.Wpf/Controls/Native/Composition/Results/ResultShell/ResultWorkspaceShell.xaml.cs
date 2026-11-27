@@ -34,6 +34,9 @@ public partial class ResultWorkspaceShell : UserControl
     public object? SourceStripContent { get => (object?)GetValue(SourceStripContentProperty); set => SetValue(SourceStripContentProperty, value); }
     public static readonly DependencyProperty PropertyListContentProperty = DependencyProperty.Register(nameof(PropertyListContent), typeof(object), typeof(ResultWorkspaceShell), new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.BindsTwoWayByDefault));
     public object? PropertyListContent { get => (object?)GetValue(PropertyListContentProperty); set => SetValue(PropertyListContentProperty, value); }
+    /// <summary>原厂 ModuleResultView.xaml.cs:1073-1090：只有声明了 datalist 才显示「当前结果」页签。</summary>
+    public static readonly DependencyProperty HasDataListProperty = DependencyProperty.Register(nameof(HasDataList), typeof(bool), typeof(ResultWorkspaceShell), new FrameworkPropertyMetadata(false, FrameworkPropertyMetadataOptions.BindsTwoWayByDefault, HasDataListChanged));
+    public bool HasDataList { get => (bool)GetValue(HasDataListProperty); set => SetValue(HasDataListProperty, value); }
     public static readonly DependencyProperty CurrentResultContentProperty = DependencyProperty.Register(nameof(CurrentResultContent), typeof(object), typeof(ResultWorkspaceShell), new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.BindsTwoWayByDefault, CurrentResultChanged));
     public object? CurrentResultContent { get => (object?)GetValue(CurrentResultContentProperty); set => SetValue(CurrentResultContentProperty, value); }
     public static readonly DependencyProperty HelpContentProperty = DependencyProperty.Register(nameof(HelpContent), typeof(string), typeof(ResultWorkspaceShell), new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.BindsTwoWayByDefault));
@@ -63,7 +66,7 @@ public partial class ResultWorkspaceShell : UserControl
         Loaded += (_, _) =>
         {
             ApplyLayout();
-            if (InfoTab.SelectedItem is null || (CurrentResultContent is null && CurrentResultTab.IsSelected))
+            if (InfoTab.SelectedItem is null || (!HasDataList && CurrentResultTab.IsSelected))
                 SelectDefaultInfoTab();
         };
     }
@@ -75,9 +78,12 @@ public partial class ResultWorkspaceShell : UserControl
     }
     private static void ResultTabIndexChanged(DependencyObject sender,DependencyPropertyChangedEventArgs args)
         =>((ResultWorkspaceShell)sender).ResultTabSelectionChanged?.Invoke(sender,EventArgs.Empty);
+    private static void HasDataListChanged(DependencyObject sender,DependencyPropertyChangedEventArgs args)
+        =>((ResultWorkspaceShell)sender).SelectDefaultInfoTab();
     private void SelectDefaultInfoTab()
     {
-        var firstAvailable = CurrentResultContent is null ? HistoryTab : CurrentResultTab;
+        // 原厂按 datalist 声明决定页签可见性；内容为空不影响页签存在。
+        var firstAvailable = HasDataList ? CurrentResultTab : HistoryTab;
         if (firstAvailable is not null) firstAvailable.SetCurrentValue(TabItem.IsSelectedProperty, true);
     }
     private void InfoTabSelectionChanged(object sender, SelectionChangedEventArgs e)

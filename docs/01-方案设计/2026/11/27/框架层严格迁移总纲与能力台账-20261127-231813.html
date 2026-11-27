@@ -387,6 +387,15 @@ blockquote{border-left:4px solid #e2b13c;background:#fffaf0;margin:12px 0;paddin
 <p><strong>验证</strong>：全量 Release 0 错误；声明编译 <strong>16/16</strong>（新增 BottomCommandGroup 四项/动作/Stop 初始隐藏断言）；底部命令渲染 <strong>1/1</strong>（声明两项投影到 footer）；连续执行回归 <strong>12/12</strong>。</p>
 <p><strong>未做</strong>：真实工具尚未把 <code>compiled.BottomCommands</code> 传给 <code>BindCommands</code>（工具仍走默认四项）；<code>BottomCommandGroup2</code>、<code>BottomButton</code> 变体与未知动作未接，遇到时按报错登记。</p>
 
+<h3>6.17 S5 第一片：「当前结果」页签按 datalist 声明显隐（#30，2026-11-28）</h3>
+<p>原厂 <code>WpfControls/VMControls.WPF/ModuleResultView.xaml.cs:1073-1090</code>：<code>SetCommonModuleView</code> 取 <code>ModuleParams.GetDisplayList()</code>，任一 Object 的 <code>Type=="datalist"</code> 才让 <code>CurResultTabItem</code> 可见，否则折叠；随后恢复可见的 <code>curTabIndex</code>，不可见则选第一个可见页签。</p>
+<ul>
+<li><code>ResultWorkspaceShell</code> 新增 <code>HasDataList</code> DP；XAML 的折叠触发器从 <code>CurrentResultContent==null</code> 改为 <code>HasDataList==false</code>；<code>SelectDefaultInfoTab</code> 按该声明选默认页签。</li>
+<li><code>ResultWorkspacePresenter.Display.cs</code> 在结果显示刷新时用 <code>ResultDisplayState.Descriptor != null</code> 写 <code>HasDataList</code>，不再由内容是否为空推断。</li>
+</ul>
+<p><strong>验证</strong>：全量 Release 0 错误；新增 <code>Current_result_tab_visibility_follows_datalist_declaration</code> 1/1；<code>Hidden_current_result_table_reads_latest_publication_when_selected_again</code> 1/1；Blob 三页签 4/4。</p>
+<p><strong>未做/未验</strong>：<code>CaptureCurrentResultDisplay</code> 需要已有发布/快照，因此“首次运行前”的页签可见性仍按无声明处理；要完全对齐需从节点工具定义直接读 <code>ResultDisplayDescriptor</code>（不依赖发布），留待 #30 后续片。双缓冲、执行计数刷新、节点绑定三项未动。</p>
+
 <h2>七、阶段计划与门禁</h2>
 <table>
 <tr><th>阶段</th><th>内容</th><th>准出门（全部满足才进下一阶段）</th></tr>

@@ -49,7 +49,7 @@ dotnet test tests/SunEyeVision.UI.Tests/SunEyeVision.UI.Tests.csproj -c Release 
 dotnet test tests/SunEyeVision.UI.Tests/SunEyeVision.UI.Tests.csproj -c Release --no-build --filter "FullyQualifiedName~DivideImageParameterInteractionTests"
 ```
 
-**禁止**在单点改动后跑全量套件。全量只用于批次收口与集成验收。
+**禁止**在单点改动后跑全量套件。全量仅按 §3 的准入清单执行。
 
 ### 2. Trait 划分口径（新增用例必须遵守）
 
@@ -64,16 +64,35 @@ dotnet test tests/SunEyeVision.UI.Tests/SunEyeVision.UI.Tests.csproj -c Release 
 
 一个类可以同时带两个标签（既是某工具专属、又覆盖框架行为）。
 
-### 3. 批次收口：一次 Rebuild + 一次全量
+### 3. 全量的准入门槛（默认不跑）
 
-改完一批、准备交人工验收时：
+**共享层改动不构成跑全量的理由。** 改 `Plugin.Wpf`/宿主/参数页框架后，
+默认只做「定向构建 + 定向用例」，与单工具改动同一节奏：
 
 ```bash
-dotnet build SunEyeVision.slnx -c Release -t:Rebuild --no-restore
-dotnet test tests/SunEyeVision.UI.Tests/SunEyeVision.UI.Tests.csproj -c Release --no-build
+# 1. 只构建受影响项目，不构建整个 slnx
+dotnet build tests/SunEyeVision.UI.Tests/SunEyeVision.UI.Tests.csproj -c Release --no-restore
+dotnet build tools/<改动工具>/<改动工具>.csproj -c Release --no-restore
+
+# 2. 只跑受影响标签（框架面 + 用同一分组的工具）
+dotnet test tests/SunEyeVision.UI.Tests/SunEyeVision.UI.Tests.csproj -c Release --no-build \
+  --filter "Scope=Framework|Tool=<受影响工具>"
+
+# 3. 若改动工具另有独立运行时测试项目，跑该项目一次
+dotnet test tests/SunEyeVision.Tool.<工具>.Tests/SunEyeVision.Tool.<工具>.Tests.csproj -c Release --no-build
 ```
 
-只跑**一次**。已通过的全量结果不必因「求安心」再跑第二遍。
+只有下列情形才跑全量，且每次只跑**一次**：
+
+| 准入门槛 | 说明 |
+|---|---|
+| 用户明确要求 | 用户说「跑全量/全面回归」时才跑 |
+| 发布前 | `installer/Pack-Release.ps1` 交付前 |
+| 契约/序列化边界改动 | 改了 `Plugin.Contracts`、方案文件 `schemaVersion`、插件加载合同 |
+| 主人线合并集成 | 分支合并回主仓后的集成验收 |
+
+单纯「共享层加了一处语义」不属于以上任一条，**禁止**顺手全量。
+已通过的全量结果不必因「求安心」再跑第二遍。
 
 ### 4. 构建与测试必须串行
 
@@ -104,12 +123,13 @@ dotnet test tests/SunEyeVision.UI.Tests/SunEyeVision.UI.Tests.csproj -c Release 
 改了单个工具的参数页/结果页？
   → --filter "Tool=<该工具>"          （15 秒）
 
-改了 Plugin.Wpf / 宿主 / 契约等共享层？
-  → 定向跑受影响的工具 + Scope=Framework
-  → 收口时一次全量
+改了 Plugin.Wpf / 宿主 / 参数页框架等共享层？
+  → 只构建受影响项目 + --filter "Scope=Framework|Tool=<受影响工具>"
+  → 不跑全量（共享层改动不是全量准入理由）
 
-改完了，要交人工验收？
-  → 一次 -t:Rebuild + 一次全量
+改完一批，要交人工验收？
+  → 定向构建 + 定向用例即可交
+  → 全量只在用户要求 / 发布前 / 契约或序列化边界改动 / 主人线合并集成时跑
 
 大批用例同时红、错误含 Payload SHA mismatch？
   → 载荷过期，Rebuild 后重跑，不是代码问题
@@ -118,6 +138,6 @@ dotnet test tests/SunEyeVision.UI.Tests/SunEyeVision.UI.Tests.csproj -c Release 
 ## 与既有规则的关系
 
 - 强化 `AGENTS.md`「仅新变更、新失败或未解决风险需要补测时才重复检查」
-- 与 rule-021（双 AI 协作边界）的「构建与验收」一致：涉及插件/发布规则时必须全量 Release，
-  但那是**收口**要求，不是每次单点改动都全量
-- `Plugin.SDK` 等共享程序集改动后必须 `-t:Rebuild` 再交人工验收（见 `CURRENT_TASK.md` 既有教训）
+- 与 rule-021（双 AI 协作边界）的「构建与验收」一致：涉及插件/发布规则的**全量 Release**
+  是全量准入门槛之一（发布前），不是每次单点改动都全量
+- 共享程序集改动后若测试报载荷过期（§5），用 `-t:Rebuild` 修一次载荷，不是每改一次都 Rebuild

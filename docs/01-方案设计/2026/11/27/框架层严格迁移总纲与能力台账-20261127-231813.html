@@ -148,6 +148,23 @@ blockquote{border-left:4px solid #e2b13c;background:#fffaf0;margin:12px 0;paddin
 </table>
 <p><strong>为什么必须先定 1</strong>：若方案格式跟原厂走，持久化层要整体迁移，工具声明化会顺带完成；若保留 JSON，则 XML 资产只用于界面，持久化仍需一份"XML → JSON"映射，这会成为新的自研层。</p>
 
+<h3>6.1 决策 1 的取证进展（2026-11-27，未闭合）</h3>
+<table>
+<tr><th>已查明</th><th>证据</th></tr>
+<tr><td>扩展名为 <code>.solx</code>；旧格式 <code>.sol</code>，另有 <code>.gro</code>/<code>.pro</code> 由兼容工具迁移</td><td><code>HostShell/ExeEntry/VisionMaster.Project/ProjectManager.cs:310,540</code>（<code>Filter="...|*.solx"</code>、<code>AppFileExtension.Solution</code>）；<code>docs/07-工具逆向/历史-REA逆向测试/FRAMEWORK-REVERSE-MASTER-PLAN.md:110</code> 记 F-19/D04「sol/solx/gro/pro 加载与迁移」</td></tr>
+<tr><td>保存调用链：<code>ProjectManager.SaveSolution → VmSolution.Export(path, password)</code>；另有 <code>AnotherSaveSolution</code> 走保存对话框</td><td><code>ProjectManager.cs:166-215</code>、<code>:218-256</code></td></tr>
+<tr><td>支持方案密码：<code>VmSolution.Instance.IsHasPassword</code> + <code>Decryption</code> 对话框</td><td><code>ProjectManager.cs:197-218</code></td></tr>
+<tr><td><code>VmSolution</code> 实现不在已反编译集内，位于 <code>iMVS-6000PlatformSDK.dll</code>（13.4 MB，混合 native）</td><td>全目录字符串检索仅该文件命中 <code>VmSolution</code></td></tr>
+<tr><td>该程序集出现 <code>AES</code>(6)、<code>zip</code>(2)、<code>7z</code>(10)、<code>Compress</code>(4) 等字样；安装目录同层存在 <code>7za.exe</code> 与 <code>CompatibleTool.exe</code></td><td>二进制字符串检索（<strong>弱证据</strong>，不能据此判定容器或加密方式）</td></tr>
+<tr><td>现有文档已登记该项为未闭合：F-19 要求「每格式/版本/密码组合有样本和运行记录」，当前缺样本</td><td><code>FRAMEWORK-REVERSE-MASTER-PLAN.md:110</code></td></tr>
+</table>
+<p><strong>结论：方案文件格式（容器/序列化/加密）尚未取证，不足以支撑决策 1。</strong>两条取证路径：</p>
+<ol>
+<li><strong>样本判定（推荐，成本最低）</strong>：用原厂保存三份样本——①空方案 ②一个节点 ③一个节点且设密码。对每份做：文件头十六进制、<code>7za l</code> 尝试列目录、明文 XML 片段检索。若可解容器或明文 → 判定为"参数快照"，可跟原厂；若加密二进制 → 判定不可迁。</li>
+<li><strong>反编译判定</strong>：解 <code>iMVS-6000PlatformSDK.dll</code> 的 <code>VmSolution.Export</code>（13.4 MB 混合程序集，成本高，仅在样本判定不足时做）。</li>
+</ol>
+<p><strong>预设判定规则（避免反复）</strong>：容器可解且参数为明文/可映射 → 决策 1 选"跟原厂"；不可解或强加密 → 保留现有 JSON + <code>schemaVersion</code>，并把"XML 资产 → JSON"映射层计入自研清单与工作量。该规则需用户认可后再执行。</p>
+
 <h2>七、阶段计划与门禁</h2>
 <table>
 <tr><th>阶段</th><th>内容</th><th>准出门（全部满足才进下一阶段）</th></tr>

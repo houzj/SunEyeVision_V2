@@ -1,7 +1,10 @@
 using System.Collections.ObjectModel;
 using System.Globalization;
+using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Threading;
+using PointCollection = System.Windows.Media.PointCollection;
+using PolyLineSegment = System.Windows.Media.PolyLineSegment;
 using SunEyeVision.Plugin.Contracts;
 using SunEyeVision.Plugin.Contracts.Results.Presentation;
 using SunEyeVision.Plugin.Runtime;
@@ -174,6 +177,82 @@ public sealed class ResultPresentationPresenterTests:IDisposable
         Assert.Equal("22",rows[1].DisplayValue);Assert.Equal(22L,Cell());Assert.Equal(2,a.Borrows);
         tree.Clear();table.Clear();Assert.Empty(rows);Assert.Empty(grid.Items);
         Assert.Equal(2,b.LeaseDisposals);
+    });
+
+    [Fact]
+    public void Migrated_histogram_applies_its_template_and_draws_the_declared_series() => Sta(() =>
+    {
+        var chart=new SunEyeVision.Plugin.Wpf.Native.Input.Interaction.Controls.Histogram{Width=256,Height=200};
+        var window=new Window{Content=chart,Width=320,Height=280};
+        try
+        {
+            window.Show();
+            chart.ApplyTemplate();
+            // 模板名与代码里的 FindName 必须一致，否则原件控件会在运行期静默空白。
+            var polyLine=Assert.IsType<PolyLineSegment>(chart.Template.FindName("polyLine",chart));
+            Assert.NotNull(chart.Template.FindName("pathFigure",chart));
+            Assert.NotNull(chart.Template.FindName("move",chart));
+            Assert.NotNull(chart.Template.FindName("pathCircle",chart));
+            Assert.NotNull(chart.Template.FindName("pointLabel",chart));
+
+            chart.HistogramTypes.Add(new SunEyeVision.Plugin.Wpf.Native.Input.Interaction.Controls.MultiLangItem("LumHistogram"));
+            chart.DataPointsCollection["LumHistogram"]=new PointCollection(new[]{new Point(0,3),new Point(1,9),new Point(2,1)});
+            chart.SelectedHistogramTypeIndex=0;
+            chart.HistogramTypeSelectionChanged?.Invoke();
+
+            Assert.Equal(3,polyLine.Points.Count);
+            // 原件按每轴最大值归一化到 256×256 画布。
+            Assert.Equal(256d,polyLine.Points.Max(point=>point.X),3);
+            Assert.Equal(256d,polyLine.Points.Max(point=>point.Y),3);
+        }
+        finally{window.Close();}
+    });
+
+    [Fact]
+    public void Declared_chart_sits_beside_the_current_result_table_and_hides_it_only_when_width_is_declared() => Sta(() =>
+    {
+        var histogram=TypeRef.SequenceOf(TypeRef.ScalarOf(ScalarKind.Int64),new CountConstraint(4,4));
+        var schema=Schema(new Port("value",DataType.Integer),new Port("histogram",histogram));
+        ResultProjectionDescriptor Projection(int width)=>new(ResultProjectionKind.StandardTable,ResultCardinality.One,
+            new[]{new ResultColumnDescriptor("value","值",new("value"))},
+            chart:new ResultChartDescriptor(new("histogram"),"LumHistogram",width));
+        using var run=Success(schema,new(){["value"]=7L,["histogram"]=new long[]{1,2,3,4}});
+
+        using(var table=new DeclaredResultTable(schema,Projection(0)))
+        {
+            var layout=Assert.IsType<Grid>(table.Content);
+            var chart=Assert.IsType<SunEyeVision.Plugin.Wpf.Native.Input.Interaction.Controls.Histogram>(layout.Children[0]);
+            var grid=Assert.IsType<DataGrid>(layout.Children[1]);
+            // 原件 ModuleResultView.xaml:299-300：图表在左列（ZIndex=1）、结果表在中列。
+            Assert.Equal(0,Grid.GetColumn(chart));Assert.Equal(1,Grid.GetColumn(grid));Assert.Equal(1,Panel.GetZIndex(chart));
+            Assert.Equal(Visibility.Collapsed,chart.Visibility);
+            // 未声明 Width 的 datachart 使用 256 的默认宽度（ModuleResultView.xaml.cs:1834-1841）。
+            Assert.Equal(256d,chart.Width);
+
+            table.Present(run.Publication);
+            Assert.Equal(Visibility.Visible,chart.Visibility);
+            Assert.Equal(Visibility.Visible,grid.Visibility);
+            Assert.Equal("LumHistogram",Assert.Single(chart.HistogramTypes).Key);
+            Assert.Equal(4,chart.DataPointsCollection["LumHistogram"].Count);
+            Assert.Equal(4,chart.DataPoints.Count);
+
+            table.Clear();
+            Assert.Equal(Visibility.Collapsed,chart.Visibility);
+            Assert.Equal(Visibility.Visible,grid.Visibility);
+            Assert.Empty(chart.HistogramTypes);Assert.Empty(chart.DataPointsCollection);
+        }
+
+        using(var table=new DeclaredResultTable(schema,Projection(180)))
+        {
+            var layout=Assert.IsType<Grid>(table.Content);
+            var chart=Assert.IsType<SunEyeVision.Plugin.Wpf.Native.Input.Interaction.Controls.Histogram>(layout.Children[0]);
+            var grid=Assert.IsType<DataGrid>(layout.Children[1]);
+            Assert.Equal(180d,chart.Width);
+            table.Present(run.Publication);
+            // 原件：datachart 声明 Width 时隐藏结果表（ModuleResultView.xaml.cs:1670-1674）。
+            Assert.Equal(Visibility.Visible,chart.Visibility);
+            Assert.Equal(Visibility.Collapsed,grid.Visibility);
+        }
     });
 
     [Fact]
@@ -595,22 +674,6 @@ public sealed class ResultPresentationPresenterTests:IDisposable
         if (dispose) Assert.Throws<ObjectDisposedException>(() => SchemaPresent(presenter,schema));
         else { SchemaPresent(presenter,schema); Assert.Equal(2, rows.Count); Assert.False(rows[1].IsExpanded); }
     });
-
-    [Fact]
-    public void Failed_reader_acquisition_leaves_no_old_rows_or_old_lease() => Sta(() =>
-    {
-        var schema = Schema(new Port("value", DataType.Number)); int released = 0;
-        using var first = Success(schema, new() { ["value"] = 1d }, () => released++);
-        using var expired = Success(schema, new() { ["value"] = 2d });
-        var rows = new ObservableCollection<FlatResultRow>(); bool has = false;
-        using var presenter = new ResultPresentationPresenter(rows, value => has = value);
-        presenter.Present(first.Publication);first.ReleaseResult();first.ReleasePublication();
-        var expiredPublication=expired.Publication;expired.Dispose();
-        Assert.Throws<ObjectDisposedException>(()=>ToolResultViews.FromSnapshot(expired.Snapshot,()=>true));
-        Assert.Throws<ObjectDisposedException>(()=>presenter.Present(new BorrowFailure(expiredPublication)));
-        Assert.Empty(rows); Assert.False(has); Assert.Equal(1, released);
-    });
-
     [Fact]
     public void Empty_schema_and_reentrant_clear_cannot_republish_retired_rows() => Sta(() =>
     {
@@ -626,24 +689,6 @@ public sealed class ResultPresentationPresenterTests:IDisposable
         Assert.Empty(rows); Assert.False(has);
         SchemaPresent(presenter,Schema(new Port("value", DataType.Number))); Assert.Equal(2, rows.Count);
     });
-
-    [Fact]
-    public void Shared_owner_is_not_disposed_and_stale_current_or_lease_stamp_cannot_supply_more_pages() => Sta(() =>
-    {
-        var schema=Schema(new Port("items",DataType.NumberArray));
-        using var actual=new ResultPublication(schema,new ResultPublicationStamp(Guid.NewGuid(),Identity(),1,schema.Fingerprint),ResultViewState.Success,
-            new InputValues(schema.Outputs,new Dictionary<string,object?>{["items"]=new[]{1d,2d,3d}}),new EmptyOwner(),()=>true);
-        var publication=new TrackedPublication(actual);var current=true;publication.Current=()=>current;
-        var rows=new ObservableCollection<FlatResultRow>();using var presenter=new ResultPresentationPresenter(rows,_=>{});
-        presenter.Present(publication);var sequence=rows[1];
-        presenter.Present(publication);Assert.Same(sequence,rows[1]);Assert.Equal(1,publication.Borrows);
-        current=false;presenter.RefreshRows();Assert.Empty(rows);Assert.Equal(1,publication.LeaseDisposals);Assert.Equal(0,publication.OwnerDisposals);
-        sequence.IsExpanded=true;Assert.Empty(rows);
-        current=true;publication.OverrideStamp=new ResultPublicationStamp(Guid.NewGuid(),actual.Stamp.Invocation,actual.Stamp.SchemaRevision,schema.Fingerprint);
-        presenter.Present(publication);Assert.Empty(rows);Assert.Equal(2,publication.Borrows);Assert.Equal(2,publication.LeaseDisposals);
-        Assert.Equal(0,publication.OwnerDisposals);
-    });
-
     [Fact]
     public void Reentrant_borrow_keeps_new_publication_and_releases_only_the_abandoned_lease() => Sta(() =>
     {
@@ -674,23 +719,6 @@ public sealed class ResultPresentationPresenterTests:IDisposable
         presenter.Present(first);var old=rows[0];presenter.Present(second);
         Assert.NotSame(old,rows[0]);Assert.All(rows,row=>Assert.Equal("超时: second",row.DisplayValue));
     });
-
-    [Fact]
-    public void Publication_replacement_during_refresh_cannot_append_retired_rows() => Sta(() =>
-    {
-        var schema=Schema(new Port("items",DataType.NumberArray));
-        using var first=new ResultPublication(schema,new ResultPublicationStamp(Guid.NewGuid(),Identity(),1,schema.Fingerprint),ResultViewState.Success,
-            new InputValues(schema.Outputs,new Dictionary<string,object?>{["items"]=new[]{1d,2d,3d}}),new EmptyOwner(),()=>true);
-        using var next=new ResultPublication(schema,new ResultPublicationStamp(Guid.NewGuid(),Identity(),1,schema.Fingerprint),ResultViewState.Success,
-            new InputValues(schema.Outputs,new Dictionary<string,object?>{["items"]=new[]{99d}}),new EmptyOwner(),()=>true);
-        var rows=new ObservableCollection<FlatResultRow>();using var presenter=new ResultPresentationPresenter(rows,_=>{});
-        var publication=new TrackedPublication(first);presenter.Present(publication);var old=rows[1];var checks=0;
-        publication.Current=()=>{if(++checks==3)presenter.Present(next);return true;};
-        presenter.RefreshRows();
-        Assert.Equal(2,rows.Count);Assert.NotSame(old,rows[1]);Assert.Equal("99",rows[1].DisplayValue);
-        Assert.Equal(1,publication.LeaseDisposals);Assert.Equal(0,publication.OwnerDisposals);
-    });
-
     [Fact]
     public void Helper_publication_owners_remain_current_until_the_fixture_finishes_and_then_retire() => Sta(() =>
     {

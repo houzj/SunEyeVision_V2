@@ -11,6 +11,15 @@ public sealed class IntensityMeasureDeclarationTests
     private static readonly IntensityMeasureTool Tool = new();
 
     [Fact]
+    public void Catalog_matches_original_name_priority_and_category()
+    {
+        Assert.Equal("亮度测量", Tool.Catalog.DisplayName);
+        Assert.Equal("测量", Tool.Catalog.Category);
+        // 原厂 ToolItemInfo.xml priority=8。
+        Assert.Equal(8, Tool.Catalog.Order);
+    }
+
+    [Fact]
     public void Declares_image_roi_and_mask_inputs_without_branch_outputs()
     {
         var schema = Tool.Describe();
@@ -66,13 +75,21 @@ public sealed class IntensityMeasureDeclarationTests
         var schema = Tool.ResultSchema;
         Assert.Empty(Tool.ResultProjection.Validate(schema));
         Tool.ResultDisplay.Validate(schema);
-        Assert.Equal(ResultProjectionKind.PropertyList, Tool.ResultProjection.Kind);
+        // 原厂 Result List（datalist）承载「当前结果」表，只有五项统计列
+        // （IMVSIntensityMeasureModuDisplay.xml:57-62）。
+        Assert.Equal(ResultProjectionKind.StandardTable, Tool.ResultProjection.Kind);
         Assert.Equal(ResultCardinality.One, Tool.ResultProjection.Cardinality);
         Assert.Equal(new[]
         {
-            "module-status", "module-time", "lum-min", "lum-max", "lum-mean", "lum-std", "hist-contrast",
-            "lum-histogram", "roi", "mask"
+            "lum-min", "lum-max", "lum-mean", "lum-std", "hist-contrast"
         }, Tool.ResultProjection.Columns.Select(column => column.Key));
+        // 原厂 LumHistogram（datachart）是独立图表对象，未声明 Width，与结果表并存
+        // （IMVSIntensityMeasureModuDisplay.xml:63-67）。
+        var chart = Assert.IsType<ResultChartDescriptor>(Tool.ResultProjection.Chart);
+        Assert.Equal("LumHistogram", chart.Label);
+        Assert.Equal(IntensityMeasureOutput.Histogram, chart.Values.PortId);
+        Assert.Empty(chart.Values.MemberFieldPath);
+        Assert.Equal(0, chart.Width);
         Assert.Equal(IntensityMeasureOutput.Rows, Tool.ResultDisplay.Rows.PortId);
         Assert.Equal(IntensityMeasureOutput.Rows, Tool.ResultDisplay.GeometrySource.PortId);
         Assert.Equal(IntensityMeasureOutput.Region, Tool.ResultDisplay.GeometrySource.MemberFieldPath.Single());
@@ -110,7 +127,7 @@ public sealed class IntensityMeasureDeclarationTests
             .Where(field => field.Layout?.DialogGroup is not null)
             .GroupBy(field => field.Layout!.DialogGroup!, StringComparer.Ordinal)
             .ToDictionary(group => group.Key, group => group.ToArray(), StringComparer.Ordinal);
-        Assert.Equal(new[] { IntensityMeasureResultDisplay.Region, IntensityMeasureResultDisplay.Roi,
+        Assert.Equal(new[] { IntensityMeasureResultDisplay.ResultList, IntensityMeasureResultDisplay.Roi,
             IntensityMeasureResultDisplay.ReferencePoint, IntensityMeasureResultDisplay.RunPoint,
             IntensityMeasureResultDisplay.Annulus }, groups.Keys);
         foreach (var (id, fields) in groups)

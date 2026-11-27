@@ -31,14 +31,23 @@ public sealed record ResultColumnDescriptor(string Key,string DisplayName,Result
     string Unit="",int? DecimalPlaces=null,ResultFieldPath? ValidWhen=null,ResultFieldPath? Geometry=null,
     ResultFieldPath? GeometrySource=null,string? UnavailableReason=null,bool UseSinglePrecision=false,string? DisplayNameResourceKey=null);
 
+/// <summary>
+/// 图表源（原件 Display.xml 的 datachart 对象）：一条已发布数值序列 + 系列名，
+/// 以及原件 <c>Width</c> 特性（0 = 未声明，图表与结果表并存）。
+/// </summary>
+public sealed record ResultChartDescriptor(ResultFieldPath Values,string Label,int Width=0);
+
 /// <summary>Bounded display declaration. Reads a published snapshot; never runs an algorithm or recomputes judgments.</summary>
 public sealed class ResultProjectionDescriptor
 {
     public ResultProjectionDescriptor(ResultProjectionKind kind,ResultCardinality cardinality,
-        IEnumerable<ResultColumnDescriptor>? columns=null,ResultFieldPath? rows=null,string? elementIdentityFieldId=null,string? rendererKey=null)
+        IEnumerable<ResultColumnDescriptor>? columns=null,ResultFieldPath? rows=null,string? elementIdentityFieldId=null,string? rendererKey=null,
+        ResultChartDescriptor? chart=null)
     {
         if(!Enum.IsDefined(kind)||!Enum.IsDefined(cardinality))throw new ArgumentException("Unknown projection kind or cardinality.");
-        Kind=kind;Cardinality=cardinality;Rows=rows;ElementIdentityFieldId=elementIdentityFieldId;RendererKey=rendererKey;
+        Kind=kind;Cardinality=cardinality;Rows=rows;ElementIdentityFieldId=elementIdentityFieldId;RendererKey=rendererKey;Chart=chart;
+        if(chart is not null&&(string.IsNullOrWhiteSpace(chart.Label)||chart.Width<0))
+            throw new ArgumentException("A chart requires a series caption and a nonnegative width.");
         Columns=Array.AsReadOnly((columns??Array.Empty<ResultColumnDescriptor>()).ToArray());
         if(Columns.Any(column=>column is null||string.IsNullOrWhiteSpace(column.Key)||column.DisplayName is null||column.Unit is null
             ||(column.Value is null?(string.IsNullOrWhiteSpace(column.UnavailableReason)||column.ValidWhen is not null||column.Geometry is not null||column.GeometrySource is not null||column.DecimalPlaces is not null||column.Unit.Length!=0):column.UnavailableReason is not null)
@@ -46,7 +55,7 @@ public sealed class ResultProjectionDescriptor
             ||Columns.Select(column=>column.Key).Distinct(StringComparer.Ordinal).Count()!=Columns.Count)
             throw new ArgumentException("Columns require unique keys, declared values and bounded formatting.");
         if(Columns.Any(column=>column.Value is null)&&kind!=ResultProjectionKind.StandardTable)throw new ArgumentException("Display-only unavailable columns require a standard table.");
-        if(kind==ResultProjectionKind.None&&(Columns.Count!=0||rows is not null||elementIdentityFieldId is not null||rendererKey is not null))
+        if(kind==ResultProjectionKind.None&&(Columns.Count!=0||rows is not null||elementIdentityFieldId is not null||rendererKey is not null||chart is not null))
             throw new ArgumentException("None has no display sources.");
         if(kind!=ResultProjectionKind.None&&cardinality==ResultCardinality.Many&&(rows is null||string.IsNullOrWhiteSpace(elementIdentityFieldId)))
             throw new ArgumentException("Collection rows require an explicit declared source and stable element identity.");
@@ -55,11 +64,20 @@ public sealed class ResultProjectionDescriptor
     }
     public ResultProjectionKind Kind{get;} public ResultCardinality Cardinality{get;} public IReadOnlyList<ResultColumnDescriptor> Columns{get;}
     public ResultFieldPath? Rows{get;} public string? ElementIdentityFieldId{get;} public string? RendererKey{get;}
+    /// <summary>原件 datachart 图表源；为空表示该工具的结果区没有图表。</summary>
+    public ResultChartDescriptor? Chart{get;}
     public IReadOnlyList<Diagnostic> Validate(ToolSchema schema)
     {
         var issues=new List<Diagnostic>();
         try
         {
+            if(Chart is {} chart)
+            {
+                var values=chart.Values.Resolve(schema);
+                if(values.Shape!=ValueShape.Sequence||values.Element!.Shape!=ValueShape.Scalar
+                    ||values.Element.Scalar is not (ScalarKind.Int64 or ScalarKind.Float64))
+                    throw new ArgumentException("A chart source must be a declared sequence of numbers.");
+            }
             if(Rows is not null)
             {
                 var rows=Rows.Resolve(schema);

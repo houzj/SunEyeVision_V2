@@ -185,11 +185,22 @@ public abstract class ToolDefinition<TSettings, TOutput> :
     {
         var declaration = Manifest.Result;
         // 属性列：每列直接引用一个输出端口，单行呈现（原厂 PropertyList）。
+        // 列几何声明同样要接线：行式分支下面会传 Geometry/GeometrySource，属性列分支此前漏传，
+        // 导致 ToolResultColumn.geometryMember 声明后 ResultColumnDescriptor.Geometry 恒为 null。
         if (declaration.Shape == ToolResultShape.PropertyList)
+        {
+            // 属性列的几何成员在该列自己的端口内（每列是独立输出端口，没有公共行端口）。
+            ResultFieldPath? ColumnMember(ToolResultColumn column, string? member) => member is null
+                ? null
+                : new ResultFieldPath(column.FieldId, new[] { member });
             return new ResultProjectionDescriptor(declaration.Kind, ResultCardinality.One,
                 declaration.Columns.Select(column => new ResultColumnDescriptor(column.Key, column.Label,
-                    new ResultFieldPath(column.FieldId), column.Unit, column.DecimalPlaces)).ToArray(),
-                rendererKey: declaration.RendererKey);
+                    new ResultFieldPath(column.FieldId), column.Unit, column.DecimalPlaces,
+                    Geometry: ColumnMember(column, column.GeometryMember),
+                    GeometrySource: ColumnMember(column, column.GeometrySourceMember))).ToArray(),
+                rendererKey: declaration.RendererKey,
+                chart: Chart(declaration));
+        }
         // 行端口按声明身份查找：结果 Schema 可能还有附加输出端口（原厂 Output 段）。
         var rowsPort = _result.Value.Outputs
             .FirstOrDefault(port => string.Equals(port.Id, declaration.RowsPortId, StringComparison.Ordinal))
@@ -212,6 +223,13 @@ public abstract class ToolDefinition<TSettings, TOutput> :
             columns,
             rows: many ? new ResultFieldPath(declaration.RowsPortId!) : null,
             elementIdentityFieldId: many ? declaration.Slots!.Identity : null,
-            rendererKey: declaration.RendererKey);
+            rendererKey: declaration.RendererKey,
+            chart: Chart(declaration));
     }
+
+    /// <summary>原件 Display.xml 的 datachart 对象 → 图表源（VerticalAxis 映射的已声明字段）。</summary>
+    private static ResultChartDescriptor? Chart(ToolResultDeclaration declaration)
+        => declaration.Chart is {} chart
+            ? new ResultChartDescriptor(new ResultFieldPath(chart.FieldId), chart.Label, chart.Width)
+            : null;
 }

@@ -66,7 +66,7 @@ internal static class IntensityMeasureManifest
     private static ToolManifest Build() => new(
         IntensityMeasureTool.Id, "亮度测量",
         "统计检测区域内灰度的最小值、最大值、均值、标准差与直方图对比度，并按上下限判定",
-        "intensity-measure", "测量", 9,
+        "intensity-measure", "测量", 8,
         Limits()
             .Concat(new[]
             {
@@ -108,27 +108,30 @@ internal static class IntensityMeasureManifest
                 IntensityMeasureOutput.JudgmentPassed),
             columns: new[]
             {
-                new ToolResultColumn(IntensityMeasureOutput.Status, "模块状态", key: "module-status"),
-                new ToolResultColumn(IntensityMeasureOutput.RunTime, "模块耗时", 3, "ms", key: "module-time"),
+                // 原厂 Display.xml 的 Result List（datarecord/datalist 的列声明）：
+                // Colume="LumMin,LumMax,LumMean,LumStd,HistContrast"
+                // （IMVSIntensityMeasureModuDisplay.xml:57-62）。模块状态/耗时/直方图/
+                // 检测区域/输出掩膜属于结果树与图表对象，不是当前结果表的列。
                 new ToolResultColumn(IntensityMeasureOutput.LumMin, "亮度最小值", 0, key: "lum-min"),
                 new ToolResultColumn(IntensityMeasureOutput.LumMax, "亮度最大值", 0, key: "lum-max"),
                 new ToolResultColumn(IntensityMeasureOutput.LumMean, "亮度均值", 3, key: "lum-mean"),
                 new ToolResultColumn(IntensityMeasureOutput.LumStd, "亮度标准差", 3, key: "lum-std"),
-                new ToolResultColumn(IntensityMeasureOutput.HistContrast, "直方图对比度", 3, key: "hist-contrast"),
-                new ToolResultColumn(IntensityMeasureOutput.Histogram, "灰度直方图", key: "lum-histogram"),
-                new ToolResultColumn(IntensityMeasureOutput.Roi, "检测区域", key: "roi"),
-                new ToolResultColumn(IntensityMeasureOutput.Mask, "输出掩膜", key: "mask")
+                new ToolResultColumn(IntensityMeasureOutput.HistContrast, "直方图对比度", 3, key: "hist-contrast")
             },
-            kind: ResultProjectionKind.PropertyList,
+            // 原厂「当前结果」由 datalist 生成结果表（ModuleResultView.xaml:292-301）。
+            kind: ResultProjectionKind.StandardTable,
             selectedRectangleColor: new ResultDisplayColor(0, 0, 255),
-            shape: ToolResultShape.PropertyList),
+            shape: ToolResultShape.PropertyList,
+            // 原厂 LumHistogram 是独立的 datachart 对象：
+            // VerticalAxis Mapping="LumHistogram"，未声明 Width（图表与结果表并存）
+            // （IMVSIntensityMeasureModuDisplay.xml:63-67）。
+            chart: new ToolResultChart(IntensityMeasureOutput.Histogram, "LumHistogram")),
         new ToolDisplayDeclaration(new[]
         {
-            // 原厂 Display.xml：亮度区域/检测区域/基准点/运行点/扇环区域五个图形项，
-            // 外加「图像显示 → 文本」的纯可见性开关。
-            // 亮度区域是主图形；检测区域（roi）才是 Inspection，扇环走 Annulus。
-            new ToolDisplayItem(ToolDisplayRole.Graphic, IntensityMeasureResultDisplay.RegionTitle,
-                groupKey: "lum-region",
+            // 原厂 Display.xml 的 Result List 主图形样式；结果页不显示该行。
+            // 检测区域(ROI)、扇环(Annular)与文本(Show Text)才是 ResultShow 的可配置项。
+            new ToolDisplayItem(ToolDisplayRole.Graphic, IntensityMeasureResultDisplay.ResultListTitle,
+                groupKey: "result-list",
                 ok: new ResultDisplayColor(102, 255, 0), ng: new ResultDisplayColor(255, 0, 0), width: 2),
             new ToolDisplayItem(ToolDisplayRole.Inspection, IntensityMeasureResultDisplay.RoiTitle,
                 groupKey: "roi",
@@ -139,13 +142,14 @@ internal static class IntensityMeasureManifest
             new ToolDisplayItem(ToolDisplayRole.RunPoint, "运行点",
                 groupKey: "run-point",
                 ok: new ResultDisplayColor(255, 0, 0), ng: new ResultDisplayColor(255, 0, 0), width: 2),
-            new ToolDisplayItem(ToolDisplayRole.Annulus, "扇环检测区域",
-                groupKey: "annulus",
-                ok: new ResultDisplayColor(0, 0, 255), ng: new ResultDisplayColor(255, 0, 0), width: 2),
-            // 原厂该工具文本组没有总开关行；可见性由独立的 text-overlay 项承载。
+            // 原厂 Show Text 的默认样式保留给结果渲染，不在结果页形成“文本显示”组。
             new ToolDisplayItem(ToolDisplayRole.Text, "文本", groupKey: "text", showVisible: false,
                 textContent: IntensityMeasureResultDisplay.DefaultTextContent),
-            new ToolDisplayItem(ToolDisplayRole.Text, "文本", groupKey: "text-overlay", visibleOnly: true)
+            // ResultShow 的“文本”只有眼睛行，按原厂顺序位于检测区域之后、扇环之前。
+            new ToolDisplayItem(ToolDisplayRole.Text, "文本", groupKey: "text-overlay", visibleOnly: true),
+            new ToolDisplayItem(ToolDisplayRole.Annulus, "扇环检测区域",
+                groupKey: "annulus",
+                ok: new ResultDisplayColor(0, 0, 255), ng: new ResultDisplayColor(255, 0, 0), width: 2)
         }),
         ToolInputTemplate.ImageRoiMask,
         sections: new[]

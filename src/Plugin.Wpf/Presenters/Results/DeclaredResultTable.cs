@@ -4,11 +4,13 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Data;
 using System.Windows.Input;
+using System.Windows.Media;
 using System.Collections.Specialized;
 using System.ComponentModel;
 using SunEyeVision.Plugin.Contracts;
 using SunEyeVision.Plugin.Contracts.Results.Presentation;
 using SunEyeVision.Plugin.Wpf.Native.Common.Localization;
+using SunEyeVision.Plugin.Wpf.Native.Input.Interaction.Controls;
 
 namespace SunEyeVision.Plugin.Wpf.Presenters.Results;
 
@@ -26,6 +28,9 @@ public sealed class DeclaredResultTable : UserControl, IToolResultView
     private int _publishing;
     private readonly bool _hasHighlight;
     private readonly DataGrid _table;
+    private readonly Histogram _chart;
+    private readonly string _chartLabel;
+    private readonly int _chartWidth;
     private int[] _columnTextLengths;
     private bool _disposed;
     public FrameworkElement View=>this;
@@ -49,7 +54,8 @@ public sealed class DeclaredResultTable : UserControl, IToolResultView
         }
         _schemaFingerprint=new ToolSchema(Array.Empty<Port>(),schema.Outputs).Fingerprint;
         var sourceIds=projection.Columns.SelectMany(column=>new[]{column.Value,column.ValidWhen,column.Geometry,column.GeometrySource}).Where(path=>path is not null)
-            .Select(path=>path!.PortId).Concat(projection.Rows is {} rows?new[]{rows.PortId}:Array.Empty<string>()).ToHashSet(StringComparer.Ordinal);
+            .Select(path=>path!.PortId).Concat(projection.Rows is {} rows?new[]{rows.PortId}:Array.Empty<string>())
+            .Concat(projection.Chart is {} chartSource?new[]{chartSource.Values.PortId}:Array.Empty<string>()).ToHashSet(StringComparer.Ordinal);
         Sources=Array.AsReadOnly(schema.Outputs.Where(port=>sourceIds.Contains(port.Id)).ToArray());
         Resources.MergedDictionaries.Add(new ResourceDictionary
         {Source=new Uri("/SunEyeVision.Plugin.Wpf;component/Themes/Native/Composition/Results/StandardTable.xaml",UriKind.Relative)});
@@ -68,7 +74,32 @@ public sealed class DeclaredResultTable : UserControl, IToolResultView
                     StringFormat=column.DecimalPlaces is {} decimals?"{0:F"+decimals+"}":null}});
         }
         _table.SelectionChanged+=OnSelectionChanged;
-        Content=_table;
+        if(projection.Chart is not {} chart)
+        {
+            Content=_table;
+            return;
+        }
+        // 原件 ModuleResultView 在同一行并排承载结果表与 datachart 图表：
+        // 图表在左列（Panel.ZIndex=1）、结果表在中列，只有 datachart 声明 Width 时才隐藏结果表
+        // （ModuleResultView.xaml:292-301、ModuleResultView.xaml.cs:1660-1684）。
+        _chartLabel=chart.Label;
+        _chartWidth=chart.Width;
+        _chart=new Histogram
+        {
+            Visibility=Visibility.Collapsed,
+            Margin=new Thickness(3,5,0,0),
+            Width=chart.Width>0?chart.Width:256
+        };
+        Panel.SetZIndex(_chart,1);
+        Grid.SetColumn(_chart,0);
+        var layout=new Grid();
+        layout.ColumnDefinitions.Add(new ColumnDefinition{Width=GridLength.Auto});
+        layout.ColumnDefinitions.Add(new ColumnDefinition{Width=new GridLength(1,GridUnitType.Star)});
+        layout.ColumnDefinitions.Add(new ColumnDefinition{Width=GridLength.Auto});
+        layout.Children.Add(_chart);
+        Grid.SetColumn(_table,1);
+        layout.Children.Add(_table);
+        Content=layout;
     }
     private static TypeRef Resolve(TypeRef type,IEnumerable<string> members)
     {
@@ -94,7 +125,8 @@ public sealed class DeclaredResultTable : UserControl, IToolResultView
         if(lease.Stamp!=publication.Stamp)throw new ArgumentException("Result lease belongs to another publication.");
         var values=lease.Values;
         var rows=new List<Row>();
-        if(values is null){if(Current())Install(rows,expected,publication);return;}
+        var chartPoints=ReadChartPoints(values);
+        if(values is null){if(Current()){ClearChart();Install(rows,expected,publication);}return;}
         var columnTextLengths=new int[_projection.Columns.Count];
         // A valid publication may omit optional ports. Missing cells are empty;
         // required ports and value types were already checked by InputValues.
@@ -106,7 +138,7 @@ public sealed class DeclaredResultTable : UserControl, IToolResultView
             {
                 // An omitted optional or null parent yields no rows for this publication.
                 // Install an empty scene so the previous row selection cannot survive.
-                if(Current())Install(rows.AsReadOnly(),expected,publication);
+                if(Current()){ClearChart();Install(rows.AsReadOnly(),expected,publication);}
                 return;
             }
             var sequence=rowValue as SequenceValue
@@ -123,12 +155,71 @@ public sealed class DeclaredResultTable : UserControl, IToolResultView
             }
         }
         else rows.Add(new(0,"single",ProjectCells(path=>Read(RootValue(path.PortId),path.MemberFieldPath),columnTextLengths)));
-        if(Current())Install(rows.AsReadOnly(),expected,publication,columnTextLengths);
+        if(!Current())return;
+        InstallChart(chartPoints);
+        Install(rows.AsReadOnly(),expected,publication,columnTextLengths);
+    }
+
+    /// <summary>
+    /// 读取原件 datachart 的图表源（<c>VerticalAxis</c> 映射的已发布数值序列）。
+    /// 序列缺省或为空时返回 null，由 <see cref="ClearChart"/> 收起图表。
+    /// </summary>
+    private PointCollection? ReadChartPoints(InputValues? values)
+    {
+        if(_chart is null||values is null||_projection.Chart is not {} chart)return null;
+        var value=Read(ReadRoot(values,chart.Values.PortId),chart.Values.MemberFieldPath);
+        if(value is null)return null;
+        if(value is not SequenceValue sequence)
+            throw new ArgumentException("The declared chart source must be a sequence.");
+        var points=new PointCollection(sequence.Count);
+        for(var index=0;index<sequence.Count;index++)
+            points.Add(new Point(index,ChartValue(sequence[index])));
+        return points;
+    }
+
+    private static double ChartValue(object? value)=>value switch
+    {
+        double number=>number,
+        float single=>single,
+        long integer=>integer,
+        int entity=>entity,
+        _=>throw new ArgumentException("The declared chart source must contain numbers.")
+    };
+
+    /// <summary>
+    /// 按原件 <c>DrawDataChart</c> + <c>RefreshHikHistogramSelection</c> 的顺序安装图表：
+    /// 先登记系列，再显示图表、按需隐藏结果表，最后以选中项触发绘制。
+    /// </summary>
+    private void InstallChart(PointCollection? points)
+    {
+        if(_chart is null)return;
+        if(points is null||points.Count<2){ClearChart();return;}
+        if(_chart.DataPointsCollection.ContainsKey(_chartLabel))_chart.DataPointsCollection[_chartLabel]=points;
+        else
+        {
+            _chart.HistogramTypes.Add(new MultiLangItem(_chartLabel));
+            _chart.DataPointsCollection.Add(_chartLabel,points);
+        }
+        _chart.Visibility=Visibility.Visible;
+        if(_chartWidth>0)_table.Visibility=Visibility.Collapsed;
+        if(_chart.SelectedHistogramTypeIndex==-1)_chart.SelectedHistogramTypeIndex=0;
+        _chart.HistogramTypeSelectionChanged?.Invoke();
+    }
+
+    private void ClearChart()
+    {
+        if(_chart is null)return;
+        _chart.HistogramTypes.Clear();
+        _chart.DataPointsCollection.Clear();
+        _chart.DataPoints=null;
+        _chart.Visibility=Visibility.Collapsed;
+        _table.Visibility=Visibility.Visible;
     }
 
     public void Clear()
     {
         ObjectDisposedException.ThrowIf(_disposed,this);
+        ClearChart();
         Install(Array.Empty<Row>(),_generation,null);
     }
 
@@ -331,6 +422,7 @@ public sealed class DeclaredResultTable : UserControl, IToolResultView
         _rows.Install(Array.Empty<Row>());
         var errors=new List<Exception>();
         void Clean(Action action){try{action();}catch(Exception error){errors.Add(error);}}
+        Clean(ClearChart);
         Clean(()=>_table.SelectionChanged-=OnSelectionChanged);
         Clean(()=>_table.SelectedItem=null);
         Clean(()=>_table.ItemsSource=null);

@@ -100,7 +100,9 @@ public sealed class IntensityMeasureOutput : IToolOutput, IDisposable
         new OutputDisplayNode(Histogram, "灰度直方图"),
         new OutputDisplayNode(Roi, "检测区域"),
         new OutputDisplayNode(Mask, "输出掩膜", isAuxiliaryImage: true),
-        new OutputDisplayNode(Rows, "亮度区域行")
+        // 行集合只承载结果区几何/文本槽位的取值路径（原厂 Display.xml 的 datalist 行没有独立输出端口），
+        // 不是用户可见的结果项，因而不进结果树。
+        new OutputDisplayNode(Rows, "亮度区域行", displayInResultPanel: false)
     });
 
     private readonly InputValues _values;

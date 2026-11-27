@@ -119,6 +119,37 @@ public sealed record ToolResultSlots
 }
 
 /// <summary>
+/// 结果图表对象：对应原件 Display.xml 的 <c>&lt;Object Type="datachart"&gt;</c>。
+/// <para>
+/// 原件把图表与结果表分成两个显示对象（<c>IMVSIntensityMeasureModuDisplay.xml:57-67</c>：
+/// <c>Result List</c> 是 datalist、<c>LumHistogram</c> 是 datachart），并由
+/// <c>ModuleResultView.xaml.cs:1659-1685</c> 在两者同时存在时并排承载，
+/// 只有 datachart 声明了 <c>Width</c> 特性才隐藏结果表。本声明保存同一份语义：
+/// 图表源 = 某个已声明结果字段（原件 <c>VerticalAxis Mapping</c>），
+/// <see cref="Width"/> = 原件 <c>Width</c> 特性，0 表示未声明。
+/// </para>
+/// </summary>
+public sealed record ToolResultChart
+{
+    public ToolResultChart(string fieldId, string label, int width = 0)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(fieldId);
+        ArgumentException.ThrowIfNullOrWhiteSpace(label);
+        if (width < 0) throw new ArgumentOutOfRangeException(nameof(width));
+        FieldId = fieldId;
+        Label = label;
+        Width = width;
+    }
+
+    /// <summary>图表源字段身份（原件 datachart 的 VerticalAxis 映射目标）。</summary>
+    public string FieldId { get; }
+    /// <summary>图表系列显示名（原件 datachart 的 Mapping 值，用于图例/类型下拉）。</summary>
+    public string Label { get; }
+    /// <summary>原件 datachart 的 Width 特性；大于 0 时图表占据结果区并隐藏结果表。</summary>
+    public int Width { get; }
+}
+
+/// <summary>
 /// 结果声明。对应原件结果行 + 结果表列 + 显示映射；不含算法与判定实现。
 /// </summary>
 public sealed record ToolResultDeclaration
@@ -126,7 +157,8 @@ public sealed record ToolResultDeclaration
     public ToolResultDeclaration(string? rowsPortId, IReadOnlyList<ToolResultField> fields,
         ToolResultSlots? slots = null, IReadOnlyList<ToolResultColumn>? columns = null,
         ResultProjectionKind kind = ResultProjectionKind.StandardTable, string? rendererKey = null,
-        ResultDisplayColor? selectedRectangleColor = null, ToolResultShape shape = ToolResultShape.Rows)
+        ResultDisplayColor? selectedRectangleColor = null, ToolResultShape shape = ToolResultShape.Rows,
+        ToolResultChart? chart = null)
     {
         ArgumentNullException.ThrowIfNull(fields);
         if (fields.Count == 0) throw new ArgumentException("结果声明至少需要一个字段。", nameof(fields));
@@ -160,6 +192,8 @@ public sealed record ToolResultDeclaration
             throw new ArgumentException("结果列身份重复。", nameof(columns));
         if (kind == ResultProjectionKind.Renderer && string.IsNullOrWhiteSpace(rendererKey))
             throw new ArgumentException("Renderer 投影必须声明渲染键。", nameof(rendererKey));
+        if (chart is not null && !ids.Contains(chart.FieldId))
+            throw new ArgumentException("结果图表必须引用已声明的结果字段。", nameof(chart));
         RowsPortId = rowsPortId;
         Fields = Array.AsReadOnly(fields.ToArray());
         Slots = slots;
@@ -168,6 +202,7 @@ public sealed record ToolResultDeclaration
         RendererKey = rendererKey;
         SelectedRectangleColor = selectedRectangleColor;
         Shape = shape;
+        Chart = chart;
     }
 
     /// <summary>行表形态的行端口身份；属性列形态为 null。</summary>
@@ -179,6 +214,8 @@ public sealed record ToolResultDeclaration
     public IReadOnlyList<ToolResultColumn> Columns { get; }
     public ResultProjectionKind Kind { get; }
     public string? RendererKey { get; }
+    /// <summary>原件 Display.xml 的 datachart 对象；为空表示该工具没有图表。</summary>
+    public ToolResultChart? Chart { get; }
     /// <summary>选中匹配框颜色（原件 SelectedRectangleColor）；为空表示用系统默认。</summary>
     public ResultDisplayColor? SelectedRectangleColor { get; }
 }

@@ -1,9 +1,11 @@
-using SunEyeVision.Plugin.Wpf.Native.Input.Interaction.Controls;
-using SunEyeVision.Plugin.Wpf.Native.Numeric.Interaction.Controls;
 using SunEyeVision.Plugin.Wpf.Native.Common.Localization;
 
 namespace SunEyeVision.Plugin.Wpf.Native.Input.Interaction.Controls;
 
+/// <summary>
+/// 下拉框里的多语言条目：<see cref="Key"/> 是稳定标识，<see cref="DisplayValue"/> 按当前语言解析。
+/// 用于图表系列类型下拉（系列名即标识）。
+/// </summary>
 public class MultiLangItem
 {
 	private string key;
@@ -34,8 +36,6 @@ public class MultiLangItem
 			return displayValue;
 		}
 	}
-
-	public string Name => key;
 
 	public MultiLangItem(string key)
 	{

@@ -28,6 +28,7 @@ public sealed class NativeRoiShapeRow : ContentControl, IDisposable
         ("Sector", "sector", "SectorRoiBtnStyle"),
         ("Box", "rectangle", "BoxRoiBtnStyle"),
         ("Polygon", "polygon", "PolygonRoiBtnStyle"),
+        ("CircleCaliper", "circle-caliper", "CircleCaliperRoiBtnStyle"),
         ("LineCaliper", "line-caliper", "LineCaliperRoiBtnStyle"),
         ("Point", "point", "PointRoiBtnStyle"),
         ("Line", "line", "LineRoiBtnStyle"),

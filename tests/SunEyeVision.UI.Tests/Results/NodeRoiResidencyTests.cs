@@ -30,6 +30,21 @@ public sealed class NodeRoiResidencyTests
     }
 
     [Fact]
+    public void Circle_caliper_uses_original_defaults()
+    {
+        // 原厂 CircleCaliperROI.cs:249-260：数量 30、高=半径/3、宽=5。
+        var geometry = RoiGeometryEditing.Create("circle-caliper", new Point2(10, 10), new Point2(40, 10));
+        var item = new RoiEditItem(RoiDocumentValue.Inspection, Guid.NewGuid(), "圆卡尺", geometry, true, true);
+        var projection = Assert.IsType<NativeCircleCaliperRoiProjection>(NativeRoiProjection.CreateResident(item, 64, 64));
+        Assert.Equal(30u, projection.CaliperNum);
+        Assert.Equal(5d, projection.CaliperWidth, 6);
+        Assert.Equal(30d / 64, projection.Radius, 6);
+        var prepared = projection.Prepare();
+        Assert.Equal("circle-caliper", prepared.Get<string>("kind"));
+        Assert.Equal(30L, prepared.Get<long>("caliper-num"));
+    }
+
+    [Fact]
     public void Line_caliper_keeps_endpoints_and_default_caliper_fields()
     {
         // 原厂 LineCaliperROI.cs:15-19,251：宽默认5、高最小3、数量6。

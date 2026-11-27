@@ -443,6 +443,15 @@ blockquote{border-left:4px solid #e2b13c;background:#fffaf0;margin:12px 0;paddin
 <p><strong>验证</strong>：全量 Release 0 错误；ROI 投影/形状行 <strong>8/8</strong>（新增线卡尺端点与默认值往返）。</p>
 <p><strong>未验</strong>：真实会话拖拽线卡尺与写回未验；Circle/Sector/PolygonCaliper 尚未接。</p>
 
+<h3>6.25 Wave B 第二项：CircleCaliper 圆卡尺（#38，2026-11-28）</h3>
+<p>按 <code>ROICircleCaliper</code> 字段落地：中心 + 半径 + 起始角 + 卡尺宽/高/数量；默认值取 <code>CircleCaliperROI.cs:249-260</code>（数量 30、高=半径/3、宽=5）。</p>
+<ul>
+<li><code>RoiGeometryEditing</code> 新增 <code>circle-caliper</code> 与校验；投影 <code>NativeCircleCaliperRoiProjection</code>（ICircleCaliperROI）实现 CenterPoint/Radius/StartAngle/Caliper*，Prepare 写回整圆起止角。</li>
+<li>会话/编辑器映射 <code>RoiType.CircleCaliper→"circle-caliper"</code>、BeginDraw 放行；绘制用 <code>CircleCaliperROISubstitute</code>；形状行目录纳入 CircleCaliper。</li>
+</ul>
+<p><strong>验证</strong>：全量 Release 0 错误；ROI 投影/形状行 <strong>9/9</strong>（新增圆卡尺默认值往返；未迁移守卫改用 UroBox 验证）。</p>
+<p><strong>未验</strong>：真实会话拖拽圆卡尺并写回；SectorCaliper、PolygonCaliper 未接。</p>
+
 <h2>七、阶段计划与门禁</h2>
 <table>
 <tr><th>阶段</th><th>内容</th><th>准出门（全部满足才进下一阶段）</th></tr>

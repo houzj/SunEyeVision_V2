@@ -5,7 +5,7 @@ namespace SunEyeVision.Plugin.Wpf.Regions;
 /// <summary>UI geometry edits use the existing neutral ROI record; this is not a second runtime geometry store.</summary>
 public static class RoiGeometryEditing
 {
-    public static IReadOnlyList<string> Kinds {get;}=Array.AsReadOnly(new[]{"point","line","line-caliper","circle","rectangle","arc","annulus","polygon"});
+    public static IReadOnlyList<string> Kinds {get;}=Array.AsReadOnly(new[]{"point","line","line-caliper","circle","circle-caliper","rectangle","arc","annulus","polygon"});
     public static string Label(string kind)=>kind switch {"point"=>"点","line"=>"直线","circle"=>"圆","rectangle"=>"旋转矩形","arc"=>"圆弧","annulus"=>"圆环","polygon"=>"多边形",_=>kind};
     public static Dictionary<string,object?> Values(RecordValue shape)=>shape.Declaration.Fields.Where(field=>shape.Contains(field.Id)).ToDictionary(field=>field.Id,field=>shape.Get<object?>(field.Id));
     public static Point2 Center(RecordValue shape)
@@ -37,6 +37,10 @@ public static class RoiGeometryEditing
                 values["direction-x"]=dx/distance;values["direction-y"]=dy/distance;
                 // 原厂 ROILine.cs:5-31 的四个归一化端点，作为 ROI 编辑的权威几何；SDK line 的 center+direction 保留给变量契约。
                 values["line-start"]=Point(start);values["line-end"]=Point(end);
+                break;
+            case "circle-caliper":
+                values["radius"]=distance;values["start-radians"]=0d;values["end-radians"]=2*Math.PI;
+                values["caliper-width"]=5d;values["caliper-height"]=Math.Max(3d,distance/3d);values["caliper-num"]=30L;values["caliper-angle"]=0d;
                 break;
             case "line-caliper":
                 values["direction-x"]=dx/distance;values["direction-y"]=dy/distance;
@@ -84,7 +88,13 @@ public static class RoiGeometryEditing
                 if(shape.Get<long>("caliper-num")<1)throw new ArgumentException("卡尺数量至少为1。");
             }
         }
-        if(kind is "circle" or "arc")Positive("radius");
+        if(kind is "circle" or "arc" or "circle-caliper")Positive("radius");
+        if(kind=="circle-caliper")
+        {
+            if(Number("caliper-width")<=0d)throw new ArgumentException("卡尺宽度必须为正数。");
+            if(Number("caliper-height")<=0d)throw new ArgumentException("卡尺高度必须为正数。");
+            if(shape.Get<long>("caliper-num")<1)throw new ArgumentException("卡尺数量至少为1。");
+        }
         if(kind=="rectangle"){Positive("width");Positive("height");}
         if(kind is "annulus" or "sector")
         {Positive("outer-radius");if(Number("inner-radius")<0||Number("inner-radius")>=Number("outer-radius"))throw new ArgumentException("内半径必须不小于0且小于外半径。");}

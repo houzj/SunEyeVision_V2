@@ -45,7 +45,7 @@ public abstract class NativeRoiProjection : IROI,IROIVisible
         Accepted=item;ImageWidth=imageWidth;ImageHeight=imageHeight;DataChangedCommand=new CommitCommand(this);
     }
     internal static Type ProjectionType(RoiEditItem item)=>item.Geometry.Get<string>("kind") switch
-    {"rectangle"=>typeof(NativeBoxRoiProjection),"sector"=>typeof(NativeSectorRoiProjection),"annulus" when !item.Enabled=>typeof(NativeInheritedAnnulusProjection),"annulus" when !IsFullAnnulus(item.Geometry)=>typeof(NativeSectorRoiProjection),"annulus"=>typeof(NativeRingRoiProjection),"circle"=>typeof(NativeCircleMesRoiProjection),"line-caliper"=>typeof(NativeLineCaliperRoiProjection),"line"=>typeof(NativeLineRoiProjection),"point"=>typeof(NativePointRoiProjection),"polygon"=>typeof(NativePolygonRoiProjection),_=>throw new NotSupportedException()};
+    {"rectangle"=>typeof(NativeBoxRoiProjection),"sector"=>typeof(NativeSectorRoiProjection),"annulus" when !item.Enabled=>typeof(NativeInheritedAnnulusProjection),"annulus" when !IsFullAnnulus(item.Geometry)=>typeof(NativeSectorRoiProjection),"annulus"=>typeof(NativeRingRoiProjection),"circle"=>typeof(NativeCircleMesRoiProjection),"circle-caliper"=>typeof(NativeCircleCaliperRoiProjection),"line-caliper"=>typeof(NativeLineCaliperRoiProjection),"line"=>typeof(NativeLineRoiProjection),"point"=>typeof(NativePointRoiProjection),"polygon"=>typeof(NativePolygonRoiProjection),_=>throw new NotSupportedException()};
     internal static bool IsFullAnnulus(RecordValue geometry)=>Math.Abs(Math.Abs(geometry.Get<double>("end-radians")-geometry.Get<double>("start-radians"))-2*Math.PI)<=1e-9;
     internal static NativeRoiProjection Create(NativeRoiSession scope,RoiEditItem item)=>ProjectionType(item) switch
     {
@@ -56,6 +56,7 @@ public abstract class NativeRoiProjection : IROI,IROIVisible
         var type when type==typeof(NativeCircleMesRoiProjection)=>new NativeCircleMesRoiProjection(scope,item),
         var type when type==typeof(NativeLineRoiProjection)=>new NativeLineRoiProjection(scope,item),
         var type when type==typeof(NativeLineCaliperRoiProjection)=>new NativeLineCaliperRoiProjection(scope,item),
+        var type when type==typeof(NativeCircleCaliperRoiProjection)=>new NativeCircleCaliperRoiProjection(scope,item),
         var type when type==typeof(NativePointRoiProjection)=>new NativePointRoiProjection(scope,item),
         _=>new NativePolygonRoiProjection(scope,item)
     };
@@ -70,6 +71,7 @@ public abstract class NativeRoiProjection : IROI,IROIVisible
             var type when type==typeof(NativeCircleMesRoiProjection)=>new NativeCircleMesRoiProjection(item,imageWidth,imageHeight),
             var type when type==typeof(NativeLineRoiProjection)=>new NativeLineRoiProjection(item,imageWidth,imageHeight),
             var type when type==typeof(NativeLineCaliperRoiProjection)=>new NativeLineCaliperRoiProjection(item,imageWidth,imageHeight),
+            var type when type==typeof(NativeCircleCaliperRoiProjection)=>new NativeCircleCaliperRoiProjection(item,imageWidth,imageHeight),
             var type when type==typeof(NativePointRoiProjection)=>new NativePointRoiProjection(item,imageWidth,imageHeight),
             _=>new NativePolygonRoiProjection(item,imageWidth,imageHeight)
         };
@@ -298,6 +300,38 @@ public sealed class NativePointRoiProjection : NativeRoiProjection,IPointROI
     protected override double AcceptedValue(string key)=>key switch
     {"x"=>RoiGeometryEditing.Center(Accepted.Geometry).X,"y"=>RoiGeometryEditing.Center(Accepted.Geometry).Y,_=>Accepted.Geometry.Get<double>(key)};
     internal override RecordValue Prepare()=>RoiGeometryEditing.Checked(PrepareCenter());
+}
+
+/// <summary>原厂圆卡尺（ROICircleCaliperROI）：中心 + 半径 + 起始角 + 卡尺宽高数量。</summary>
+public sealed class NativeCircleCaliperRoiProjection : NativeRoiProjection,ICircleCaliperROI
+{
+    internal NativeCircleCaliperRoiProjection(NativeRoiSession scope,RoiEditItem item):base(scope,item){}
+    internal NativeCircleCaliperRoiProjection(RoiEditItem item,int imageWidth,int imageHeight):base(item,imageWidth,imageHeight){}
+    internal override IReadOnlyList<NativeRoiField> Fields {get;}=new NativeRoiField[]{new("x",true),new("y",true),new("radius",true),new("start-angle",true),new("caliper-width",true),new("caliper-height",true),new("caliper-num",true)};
+    protected override IEnumerable<string> PropertyNames=>new[]{nameof(Radius),nameof(StartAngle),nameof(CaliperWidth),nameof(CaliperHeight),nameof(CaliperNum)};
+    protected override IEnumerable<string> GeometryKeys=>new[]{"radius","start-radians","end-radians","caliper-width","caliper-height","caliper-num","caliper-angle"};
+    protected override double AcceptedValue(string key)=>key switch
+    {
+        "x"=>RoiGeometryEditing.Center(Accepted.Geometry).X,"y"=>RoiGeometryEditing.Center(Accepted.Geometry).Y,
+        "start-angle"=>Accepted.Geometry.Get<double>("start-radians"),
+        "caliper-num"=>Accepted.Geometry.Get<long>("caliper-num"),
+        _=>Accepted.Geometry.Get<double>(key)
+    };
+    public double Radius {get=>Value("radius")/ImageWidth;set=>Stage("radius",value*ImageWidth);}
+    public double StartAngle {get=>Value("start-angle");set=>Stage("start-angle",value);}
+    public double CaliperWidth {get=>Value("caliper-width");set=>Stage("caliper-width",value);}
+    public double CaliperHeight {get=>Value("caliper-height");set=>Stage("caliper-height",value);}
+    public uint CaliperNum {get=>(uint)Value("caliper-num");set=>Stage("caliper-num",value);}
+    internal override RecordValue Prepare()
+    {
+        var radius=Value("radius");
+        if(!double.IsFinite(radius)||radius<=0d||radius>10000d)throw new ArgumentException("圆卡尺半径超出原参数范围。");
+        var values=PrepareCenter();values["radius"]=radius;
+        values["start-radians"]=Value("start-angle");values["end-radians"]=Value("start-angle")+2*Math.PI;
+        values["caliper-width"]=Value("caliper-width");values["caliper-height"]=Value("caliper-height");
+        values["caliper-num"]=(long)Value("caliper-num");
+        return RoiGeometryEditing.Checked(values);
+    }
 }
 
 /// <summary>原厂线卡尺（ROILineCaliper.cs）：端点 + 卡尺宽/高/数量/旋转角。</summary>

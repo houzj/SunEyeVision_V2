@@ -245,7 +245,7 @@ public sealed class DeclaredSettingsView : ContentControl,IToolSettingsView
                 var result=pair.Value();
                 if(!Current())throw new InvalidOperationException("图像来源读取期间视图已重绑或释放。");
                 return result;
-            }),StringComparer.Ordinal),options.ParentConditions,options.InlineConstants,texts,options.GraphicDisplays?.ToArray(),options.TextDisplays?.ToArray(),
+            }),StringComparer.Ordinal),MergeGates(options.ParentConditions,options.VisibilityGates),options.InlineConstants,texts,options.GraphicDisplays?.ToArray(),options.TextDisplays?.ToArray(),
             options.AssistCompositions?.ToArray(),options.HeaderlessSectionAnchors,options.PageLabelWidths,options.ChoiceDisplays,options.VisibilityDisplays,
             inputFactory is null&&options.PageBuilt is null?null:(page,built)=>
             {
@@ -332,6 +332,20 @@ public sealed class DeclaredSettingsView : ContentControl,IToolSettingsView
             throw;
         }
     }
+    /// <summary>把触发器的 AND 门条件与已有父条件合并；同一字段两侧都出现时全部满足才可见。</summary>
+    private static IReadOnlyDictionary<string,IReadOnlyList<FieldCondition>>? MergeGates(
+        IReadOnlyDictionary<string,IReadOnlyList<FieldCondition>>? parents,
+        IReadOnlyDictionary<string,IReadOnlyList<FieldCondition>>? gates)
+    {
+        if(gates is null||gates.Count==0)return parents;
+        if(parents is null||parents.Count==0)return gates;
+        var merged=new Dictionary<string,IReadOnlyList<FieldCondition>>(parents,StringComparer.Ordinal);
+        foreach(var pair in gates)
+            merged[pair.Key]=merged.TryGetValue(pair.Key,out var existing)
+                ?existing.Concat(pair.Value).ToArray():pair.Value;
+        return merged;
+    }
+
     private static void SelectPage(DependencyObject sender,DependencyPropertyChangedEventArgs args)
     {var view=(DeclaredSettingsView)sender;if(view._fields is not null)view._fields.SelectedPageIndex=(int)args.NewValue;}
     private void OnPageChanged()

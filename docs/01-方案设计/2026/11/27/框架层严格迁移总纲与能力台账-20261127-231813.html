@@ -536,6 +536,11 @@ blockquote{border-left:4px solid #e2b13c;background:#fffaf0;margin:12px 0;paddin
 </ol>
 <p><strong>边界</strong>：只改 Blob 一个工具；失败可回退该工具，不扩散到其它工具。此片完成后 #36 才能继续。</p>
 
+<h3>6.39 #36 显隐入口：VisibilityGates 并入参数页（2026-11-28）</h3>
+<p><code>ToolSettingsViewOptions</code> 新增 <code>VisibilityGates</code>；<code>DeclaredSettingsView</code> 在构造字段视图前把它与 <code>ParentConditions</code> 合并（同字段两侧条件取并集，全部满足才可见），对应原厂触发器折出的 AND 门。此前编译产物有 gates 但没有入口传给视图。</p>
+<p><strong>验证</strong>：全量 Release 0 错误；参数页相关用例 <strong>39/39</strong>（ParameterTemplateInteraction + Blob 三页签）。</p>
+<p><strong>未做</strong>：还没有工具把 <code>CompiledParameterPage.VisibilityGates</code> 真正传入；#31 的 Blob 适配层接上后此入口才生效。<code>InitiallyHidden</code> 仍待触发器运行期状态。</p>
+
 <h2>七、阶段计划与门禁</h2>
 <table>
 <tr><th>阶段</th><th>内容</th><th>准出门（全部满足才进下一阶段）</th></tr>

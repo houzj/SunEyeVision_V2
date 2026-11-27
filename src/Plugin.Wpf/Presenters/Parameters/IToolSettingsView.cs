@@ -72,6 +72,8 @@ IReadOnlyDictionary<string,ICameraSelectionSource>? CameraSources=null,
     /// 与 <see cref="PageOnlyPages"/> 不同：后者只决定页顺序，不隐藏页面。
     /// </summary>
     IReadOnlyList<string>? HiddenPages=null,
+    /// <summary>编译器从触发器折出的 AND 可见性条件；与 ParentConditions 合并后交给 DeclaredFieldsView。</summary>
+    IReadOnlyDictionary<string,IReadOnlyList<FieldCondition>>? VisibilityGates=null,
     InputCompositionMode CompositionMode=InputCompositionMode.NestedLegacy,
     // 引用式呈现字段（原厂 ButtonSelecter 一类）的端口来源：它们的端口由工具执行契约声明，
     // 不进设置契约，参数页据此为这些字段建行。

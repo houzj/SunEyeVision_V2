@@ -9,7 +9,9 @@ public sealed class BlobDisplayAssemblyTests
     [Fact]
     public void Graphic_groups_keep_the_original_order_and_count()
     {
-        Assert.Equal(7, BlobDisplayDeclaration.GraphicGroups.Count);
+        // 原件 IMVSBlobFindModuDisplay.xml 的叠加图形共 9 个，其中 Contour Point 是
+        // outlinepoint（带 okcolor/ngcolor/opacity/linewidth），属图形组而非纯可见性项。
+        Assert.Equal(8, BlobDisplayDeclaration.GraphicGroups.Count);
         Assert.Equal(new[]
         {
             BlobResultDisplay.Graphic,
@@ -18,7 +20,8 @@ public sealed class BlobDisplayAssemblyTests
             BlobResultDisplay.ReferencePoint,
             BlobResultDisplay.RunPoint,
             BlobResultDisplay.Mask,
-            BlobResultDisplay.Annulus
+            BlobResultDisplay.Annulus,
+            BlobResultDisplay.Outline
         }, BlobDisplayDeclaration.GraphicGroups);
     }
 
@@ -38,8 +41,10 @@ public sealed class BlobDisplayAssemblyTests
     [Fact]
     public void Visibility_items_cover_text_and_outline_only()
     {
-        Assert.Equal(new[] { BlobResultDisplay.Text, BlobResultDisplay.Outline }, BlobDisplayDeclaration.VisibilityGroups);
-        Assert.Equal(2, BlobDisplayDeclaration.VisibilityGroups.Count);
+        // 轮廓点已改为图形组（见 Graphic_groups_keep_the_original_order_and_count），
+        // 纯可见性项只剩文本组总开关。
+        Assert.Equal(new[] { BlobResultDisplay.Text }, BlobDisplayDeclaration.VisibilityGroups);
+        Assert.Equal(1, BlobDisplayDeclaration.VisibilityGroups.Count);
     }
 
     [Fact]
@@ -49,5 +54,22 @@ public sealed class BlobDisplayAssemblyTests
         foreach (var role in BlobDisplayDeclaration.TextRoles)
             Assert.Equal(BlobResultDisplay.Text + "." + role,
                 BlobDisplayDeclaration.FieldId(BlobDisplayDeclaration.TextGroup, role));
+    }
+
+    /// <summary>
+    /// 结果区图像下拉按原厂 Display.xml 的图像对象取名，掩膜对象排到末尾
+    /// （DisplayImageListDecorator.cs:268,273）。
+    /// </summary>
+    [Fact]
+    public void Image_objects_follow_the_original_display_object_names_and_mark_the_mask()
+    {
+        var objects = new BlobTool().ResultSchema.ImageObjects;
+        Assert.Equal(new[]
+        {
+            (BlobSchema.Field(5), "显示Blob图像", false),
+            (BlobSchema.Field(6), "显示二值化图像", false),
+            (BlobSchema.MaskImagePort, "输出掩膜", true)
+        }, objects.Select(item => (item.PortId, item.ObjectName, item.IsMask)));
+        Assert.True(objects[^1].IsMask);
     }
 }

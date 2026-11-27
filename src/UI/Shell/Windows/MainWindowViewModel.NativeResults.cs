@@ -133,10 +133,13 @@ public partial class MainWindowViewModel
                 foreach(var port in schema.Outputs)
                 {
                     var caption=schema.FindOutputDisplay(port.Id);
-                    var label=caption?.DisplayName
-                        ??(snapshot?.Fields.TryGetValue(port.Id,out var metadata)==true?metadata.DisplayName:port.Id);
+                    // 原件结果区图像下拉显示 Display.xml 图像对象的对象名（DisplayImageListDecorator.cs:273），
+                    // 对象名与结果树用的通道显示名是两份声明；未声明对象名的工具沿用通道显示名。
+                    var captionText=caption?.DisplayName
+                        ??(snapshot?.Fields.TryGetValue(port.Id,out var metadata)==true?metadata.DisplayName:null);
+                    var label=ImageSourceItemLabel(schema,port.Id,captionText);
                             Walk(port.Type,values?.Values?.Read(port.Id),Array.Empty<string>(),null,
-                                node.Name+"."+WorkspaceImageLabel(node.ToolType,label));
+                                node.Name+"."+label);
                     void Walk(TypeRef type,DeclaredValueReader? value,string[] path,int? index,string name)
                     {
                         if(plan.Sources.Count>=4096)throw new InvalidOperationException("图像来源超过4096项，拒绝整批而非截断列表。");
@@ -222,23 +225,14 @@ public partial class MainWindowViewModel
         }
         catch{plan.Dispose();throw;}
     }
-    private static string WorkspaceImageLabel(string toolType,string label)
-        =>toolType switch
-        {
-            "ImageLoad"=>label switch
-            {
-                "图像"=>"输出图像",
-                "灰度图像"=>"灰度图像数据",
-                _=>label
-            },
-            "BlobAnalysis"=>label switch
-            {
-                "Blob图像数据"=>"显示Blob图像",
-                "二值化图像数据"=>"显示二值化图像",
-                _=>label
-            },
-            _=>label
-        };
+    /// <summary>
+    /// 结果区图像下拉的条目名：原件显示 Display.xml 图像对象的对象名
+    /// （<c>DisplayImageListDecorator.cs:273</c>）；未声明对象名的工具沿用通道显示名。
+    /// </summary>
+    internal static string ImageSourceItemLabel(ToolSchema schema,string portId,string? caption)
+        =>schema.ImageObjects.FirstOrDefault(item=>item.PortId==portId)?.ObjectName
+            ??caption
+            ??portId;
     internal (string Name, FrozenImageResource Image, Func<bool> Current)? CaptureVariableImageForRoi(string key)
     {
         try

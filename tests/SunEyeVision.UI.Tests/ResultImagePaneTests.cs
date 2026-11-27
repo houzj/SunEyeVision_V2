@@ -555,4 +555,23 @@ public sealed class ResultImagePaneTests
         public IRegionReadLease AcquireReader() => original.AcquireReader();
     }
     private static void Sta(Action action) => SunEyeVision.TestShared.WpfTestDispatcher.Invoke(action);
+
+    /// <summary>
+    /// 结果区图像下拉显示 Display.xml 图像对象的对象名；未声明对象名的工具沿用通道显示名。
+    /// </summary>
+    [Fact]
+    public void Image_source_item_label_prefers_the_declared_display_object_name()
+    {
+        var image=TypeRef.ResourceOf(ResourceKind.Image);
+        var declared=new ToolSchema(Array.Empty<Port>(),new[]{new Port("output.image",image)},
+            outputDisplay:new[]{new OutputDisplayNode("output.image","图像")},
+            imageObjects:new[]{new SunEyeVision.Plugin.Contracts.Manifest.ToolResultImageObject("output.image","输出图像")});
+        Assert.Equal("输出图像",
+            SunEyeVision.UI.Shell.Windows.MainWindowViewModel.ImageSourceItemLabel(declared,"output.image","图像"));
+        var plain=new ToolSchema(Array.Empty<Port>(),new[]{new Port("port",image)});
+        Assert.Equal("通道名",
+            SunEyeVision.UI.Shell.Windows.MainWindowViewModel.ImageSourceItemLabel(plain,"port","通道名"));
+        Assert.Equal("port",
+            SunEyeVision.UI.Shell.Windows.MainWindowViewModel.ImageSourceItemLabel(plain,"port",null));
+    }
 }

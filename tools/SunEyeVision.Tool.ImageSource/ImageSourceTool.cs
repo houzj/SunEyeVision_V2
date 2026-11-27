@@ -1,5 +1,6 @@
 using SunEyeVision.HalAdapter;
 using SunEyeVision.Plugin.Contracts;
+using SunEyeVision.Plugin.Contracts.Manifest;
 using SunEyeVision.Plugin.Contracts.Results.Presentation;
 
 namespace SunEyeVision.Tool.ImageSource.Runtime;
@@ -69,7 +70,14 @@ public sealed class ImageSourceTool : IToolDefinition<ImageSourceSettings,ImageS
     }
     public ToolSchema DisplaySettingsSchema=>ImageSourceFields.DisplaySchema;
     public InputValues CreateDisplaySettings()=>new(DisplaySettingsSchema.Inputs, new Dictionary<string,object?>());
-    public ToolSchema ResultSchema {get;}=new(Array.Empty<Port>(),ImageSourceOutput.Ports,outputDisplay:ImageSourceOutput.Display);
+    public ToolSchema ResultSchema {get;}=new(Array.Empty<Port>(),ImageSourceOutput.Ports,outputDisplay:ImageSourceOutput.Display,
+        // 原厂 Display.xml 的两个图像对象（Object Name="OutputImage"/"OutputImageMono8"）：
+        // 结果区图像下拉显示对象名，不是通道名。
+        imageObjects:new[]
+        {
+            new ToolResultImageObject(ImageSourceOutput.Image,"输出图像"),
+            new ToolResultImageObject(ImageSourceOutput.GrayImage,"灰度图像数据")
+        });
     public ResultProjectionDescriptor ResultProjection {get;}=new(ResultProjectionKind.PropertyList,ResultCardinality.One,new[] {
         new ResultColumnDescriptor("image","图像",new(ImageSourceOutput.Image)),
         new ResultColumnDescriptor("gray-image","灰度图像",new(ImageSourceOutput.GrayImage)),

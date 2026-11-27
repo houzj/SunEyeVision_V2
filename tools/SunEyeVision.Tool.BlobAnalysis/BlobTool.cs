@@ -1,9 +1,9 @@
 using SunEyeVision.HalAdapter;
+using SunEyeVision.Plugin.Contracts.Manifest;
 using SunEyeVision.Plugin.Contracts.Results.Presentation;
 using SunEyeVision.Plugin.Contracts;
 using SunEyeVision.Plugin.Wpf.Presenters.Parameters;
 using SunEyeVision.Plugin.Wpf.Presenters.Results;
-using SunEyeVision.Tool.BlobAnalysis.Wpf.Views;
 
 namespace SunEyeVision.Tool.BlobAnalysis.Runtime
 {
@@ -17,7 +17,7 @@ public sealed class BlobTool : IToolDefinition<BlobSettings, BlobOutput>, IToolR
     /// <summary>轮廓点出口（系统类型 IToolResultOutlineDeclaration）。</summary>
     public string OutlinePortId => BlobSchema.ContourPointsPort;
     /// <summary>结果视图与参数页共用的 ROI 编辑声明。</summary>
-    public RoiEditDeclaration RoiEdit => BlobRoiDeclaration.Declaration;
+    public RoiEditDeclaration RoiEdit => BlobRoiInheritance.Declaration;
     public IReadOnlyList<ManualReferenceSource> ManualReferenceSources {get;} =
         Array.AsReadOnly(new[] {11,12,19,20,23,24}.Select(id=>new ManualReferenceSource(BlobSchema.Field(id)))
             .Append(new ManualReferenceSource(BlobSchema.ModuleStatusPort))
@@ -43,7 +43,15 @@ public sealed class BlobTool : IToolDefinition<BlobSettings, BlobOutput>, IToolR
     }
     public string ToolId => Id;
     public ToolCatalogDescriptor Catalog {get;}=new("Blob分析","连通域分析与特征提取","blob","定位",10,"DEFAULT");
-    public ToolSchema ResultSchema => new(Array.Empty<Port>(), BlobSchema.Outputs,outputDisplay:BlobSchema.OutputDisplay);
+    public ToolSchema ResultSchema => new(Array.Empty<Port>(), BlobSchema.Outputs,outputDisplay:BlobSchema.OutputDisplay,
+        // 原厂 Display.xml 的图像对象（Object Name="Display Blob Image"/"Display Binary Image"/"OutputMask"）：
+        // 结果区图像下拉显示对象名，掩膜对象按原厂排到末尾。
+        imageObjects:new[]
+        {
+            new ToolResultImageObject(BlobSchema.Field(5),"显示Blob图像"),
+            new ToolResultImageObject(BlobSchema.Field(6),"显示二值化图像"),
+            new ToolResultImageObject(BlobSchema.MaskImagePort,"输出掩膜",isMask:true)
+        });
     private static readonly ToolSchema ExecutionSchema = BuildExecutionSchema();
     public ResultProjectionDescriptor ResultProjection => BlobDisplayDefinition.Instance.Table;
     public ToolSchema SettingsSchema=>BlobParameterDefinition.Instance.SettingsSchema;

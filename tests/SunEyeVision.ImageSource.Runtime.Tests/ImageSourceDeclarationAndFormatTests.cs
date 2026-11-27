@@ -362,4 +362,18 @@ public sealed class ImageSourceDeclarationAndFormatTests
         Assert.Equal(image.Frame, reader.SourceFrame);
         Assert.Equal(new[] { new RegionRun(0, 0, 1), new RegionRun(1, 1, 1) }, reader.ReadRuns(0, 4096).ToArray());
     }
+
+    /// <summary>
+    /// 结果区图像下拉按原厂 Display.xml 的图像对象取名（Object Name="OutputImage"/"OutputImageMono8"），
+    /// 不再由宿主按工具类型硬编码改名。
+    /// </summary>
+    [Fact]
+    public void Result_image_objects_use_the_original_display_object_names()
+    {
+        Assert.Equal(new[]
+        {
+            (ImageSourceOutput.Image, "输出图像"),
+            (ImageSourceOutput.GrayImage, "灰度图像数据")
+        }, new ImageSourceTool().ResultSchema.ImageObjects.Select(item => (item.PortId, item.ObjectName)));
+    }
 }

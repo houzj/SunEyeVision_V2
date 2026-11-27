@@ -15,7 +15,8 @@ public sealed class ToolSchema
     public ToolSchema(IEnumerable<Port> inputs, IEnumerable<Port> outputs,ToolPresentation? presentation=null,string? workflowImageInputId=null,
         IEnumerable<OutputDisplayNode>? outputDisplay=null, IEnumerable<ControlOutput>? controlOutputs=null,
         IEnumerable<RoiGroupDeclaration>? roiGroups=null, IEnumerable<RoiAssistDeclaration>? assistGroups=null,
-        IEnumerable<Port>? externalInputs=null, IEnumerable<Manifest.ToolResultRecord>? resultRecords=null)
+        IEnumerable<Port>? externalInputs=null, IEnumerable<Manifest.ToolResultRecord>? resultRecords=null,
+        IEnumerable<Manifest.ToolResultImageObject>? imageObjects=null)
     {
         RoiGroups=Array.AsReadOnly((roiGroups??Array.Empty<RoiGroupDeclaration>()).ToArray());
         AssistGroups=Array.AsReadOnly((assistGroups??Array.Empty<RoiAssistDeclaration>()).ToArray());
@@ -52,6 +53,14 @@ public sealed class ToolSchema
             foreach(var channel in record.Mapping)
                 if(!Outputs.Any(port=>port.Id==channel))
                     throw new ArgumentException("历史记录映射必须指向已声明的结果输出端口："+channel);
+        // 原件图像下拉的对象名与顺序来自 Display.xml 的 image/pixelinfoimage 对象，
+        // 各自映射到一个已声明的图像输出端口。
+        ImageObjects=Array.AsReadOnly((imageObjects??Array.Empty<Manifest.ToolResultImageObject>()).ToArray());
+        if(ImageObjects.Select(item=>item.PortId).Distinct(StringComparer.Ordinal).Count()!=ImageObjects.Count)
+            throw new ArgumentException("图像对象声明的端口身份重复。");
+        foreach(var item in ImageObjects)
+            if(!Outputs.Any(port=>port.Id==item.PortId))
+                throw new ArgumentException("图像对象必须指向已声明的结果输出端口："+item.PortId);
         ControlOutputs=Array.AsReadOnly((controlOutputs??Array.Empty<ControlOutput>()).ToArray());
         if (ControlOutputs.Any(item => item is null || string.IsNullOrWhiteSpace(item.Id) || string.IsNullOrWhiteSpace(item.DisplayName))
             || ControlOutputs.Select(item => item.Id).Distinct(StringComparer.Ordinal).Count() != ControlOutputs.Count)
@@ -98,6 +107,8 @@ public sealed class ToolSchema
     public IReadOnlyList<OutputDisplayNode> OutputDisplay {get;}
     /// <summary>历史结果“模块数据”列的行声明（原厂 datarecord）；空表示该工具不产生历史文本。</summary>
     public IReadOnlyList<Manifest.ToolResultRecord> ResultRecords {get;}
+    /// <summary>结果区图像下拉的图像对象声明（原厂 Display.xml 的 image/pixelinfoimage）。</summary>
+    public IReadOnlyList<Manifest.ToolResultImageObject> ImageObjects {get;}
     /// <summary>Declared control-flow outputs; empty for tools that cannot branch. Their order
     /// defines the branch indexes a run reports, which the host maps to outgoing edges.</summary>
     public IReadOnlyList<ControlOutput> ControlOutputs {get;}

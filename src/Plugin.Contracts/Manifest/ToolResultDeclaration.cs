@@ -159,6 +159,33 @@ public sealed record ToolResultRecord
 }
 
 /// <summary>
+/// 图像对象：对应原件 Display.xml 的 <c>&lt;Object Type="image"&gt;</c> / <c>pixelinfoimage</c>。
+/// <para>
+/// 原件的结果工作区图像下拉由这些对象生成，条目名 = <c>模块名 + . + 本地化(对象名)</c>，
+/// 且 <c>OutputMask</c> 排在末尾（<c>DisplayImageListDecorator.cs:240-283</c>、<c>:268</c>）。
+/// 通道显示名（结果树用）与对象名是两份声明，不能互相顶替，故单独声明。
+/// </para>
+/// </summary>
+public sealed record ToolResultImageObject
+{
+    public ToolResultImageObject(string portId, string objectName, bool isMask = false)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(portId);
+        ArgumentException.ThrowIfNullOrWhiteSpace(objectName);
+        PortId = portId;
+        ObjectName = objectName;
+        IsMask = isMask;
+    }
+
+    /// <summary>该图像对象映射的结果输出端口。</summary>
+    public string PortId { get; }
+    /// <summary>原件 Display.xml 的对象名（本地化后显示在下拉里）。</summary>
+    public string ObjectName { get; }
+    /// <summary>原件按对象名 <c>OutputMask</c> 识别掩膜并排到末尾。</summary>
+    public bool IsMask { get; }
+}
+
+/// <summary>
 /// 结果图表对象：对应原件 Display.xml 的 <c>&lt;Object Type="datachart"&gt;</c>。
 /// <para>
 /// 原件把图表与结果表分成两个显示对象（<c>IMVSIntensityMeasureModuDisplay.xml:57-67</c>：
@@ -198,7 +225,8 @@ public sealed record ToolResultDeclaration
         ToolResultSlots? slots = null, IReadOnlyList<ToolResultColumn>? columns = null,
         ResultProjectionKind kind = ResultProjectionKind.StandardTable, string? rendererKey = null,
         ResultDisplayColor? selectedRectangleColor = null, ToolResultShape shape = ToolResultShape.Rows,
-        ToolResultChart? chart = null, IEnumerable<ToolResultRecord>? records = null)
+        ToolResultChart? chart = null, IEnumerable<ToolResultRecord>? records = null,
+        IEnumerable<ToolResultImageObject>? imageObjects = null)
     {
         ArgumentNullException.ThrowIfNull(fields);
         if (fields.Count == 0) throw new ArgumentException("结果声明至少需要一个字段。", nameof(fields));
@@ -243,6 +271,15 @@ public sealed record ToolResultDeclaration
                     if (!ids.Contains(channel))
                         throw new ArgumentException($"历史记录映射引用了未声明的结果字段：{channel}。", nameof(records));
         // 行表形态的通道取自附加输出端口（行内成员不是输出端口），由 ToolSchema 按最终输出端口复核。
+        var declaredImages = (imageObjects ?? Array.Empty<ToolResultImageObject>()).ToArray();
+        if (declaredImages.Any(item => item is null))
+            throw new ArgumentException("图像对象声明不能包含空项。", nameof(imageObjects));
+        if (declaredImages.Select(item => item.PortId).Distinct(StringComparer.Ordinal).Count() != declaredImages.Length)
+            throw new ArgumentException("图像对象声明的端口身份重复。", nameof(imageObjects));
+        if (declaredImages.Length != 0 && shape == ToolResultShape.PropertyList)
+            foreach (var item in declaredImages)
+                if (!ids.Contains(item.PortId))
+                    throw new ArgumentException($"图像对象引用了未声明的结果字段：{item.PortId}。", nameof(imageObjects));
         RowsPortId = rowsPortId;
         Fields = Array.AsReadOnly(fields.ToArray());
         Slots = slots;
@@ -253,6 +290,7 @@ public sealed record ToolResultDeclaration
         Shape = shape;
         Chart = chart;
         Records = Array.AsReadOnly(declaredRecords);
+        ImageObjects = Array.AsReadOnly(declaredImages);
     }
 
     /// <summary>行表形态的行端口身份；属性列形态为 null。</summary>
@@ -268,6 +306,8 @@ public sealed record ToolResultDeclaration
     public ToolResultChart? Chart { get; }
     /// <summary>原件 Display.xml 的 datarecord 对象：历史结果“模块数据”列的行文本。</summary>
     public IReadOnlyList<ToolResultRecord> Records { get; }
+    /// <summary>原件 Display.xml 的 image/pixelinfoimage 对象：结果区图像下拉的条目名与顺序。</summary>
+    public IReadOnlyList<ToolResultImageObject> ImageObjects { get; }
     /// <summary>选中匹配框颜色（原件 SelectedRectangleColor）；为空表示用系统默认。</summary>
     public ResultDisplayColor? SelectedRectangleColor { get; }
 }

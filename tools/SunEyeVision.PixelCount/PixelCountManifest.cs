@@ -42,14 +42,12 @@ internal static class PixelCountManifest
             },
             new ToolResultSlots(PixelCountOutput.RangeIndex, PixelCountOutput.Rectangle,
                 PixelCountOutput.Region, PixelCountOutput.RangeRatio, PixelCountOutput.JudgmentPassed),
+            // 原厂 IMVSPixelCountModuVADisplay.xml 的 Result List：Colume="Count,Ratio"——
+            // 当前结果表只有「像素数 / 比率」两列，每个阈值区间一行；序号、灰度上下限、判定都不是表列。
             columns: new[]
             {
-                new ToolResultColumn(PixelCountOutput.RangeIndex, "序号", 0),
-                new ToolResultColumn(PixelCountOutput.ThresholdMin, "灰度下限", 0),
-                new ToolResultColumn(PixelCountOutput.ThresholdMax, "灰度上限", 0),
                 new ToolResultColumn(PixelCountOutput.RangeCount, "像素数", 0),
-                new ToolResultColumn(PixelCountOutput.RangeRatio, "比率", 4),
-                new ToolResultColumn(PixelCountOutput.JudgmentPassed, "判定", key: "judgment")
+                new ToolResultColumn(PixelCountOutput.RangeRatio, "比率", 4)
             },
             selectedRectangleColor: new ResultDisplayColor(0, 0, 255),
             // 原厂 Data Record：Content="ModuleStatus:{0}PixelNum:{1} ,Rate{2}"
@@ -69,20 +67,23 @@ internal static class PixelCountManifest
                 width: 1, fixedJudgment: true, pointLabel: "Fixture BasePoint"),
             new ToolDisplayItem(ToolDisplayRole.RunPoint, "运行点", groupKey: "run-point",
                 width: 1, fixedJudgment: true, pointLabel: "Fixture RunPoint"),
-            // 文本项只有眼睛、没有样式笔。
+            // 原厂 VA 的 ResultShow 只有 CheckZone / Fixtured Point / Unfixtured Point / ResutlText
+            // 四个 ImageViewConfig，Display.xml 也没有 Annular 对象，故不声明扇环显示行
+            // （VA 的 ROI 形状仍可选 SectorRing，但没有独立扇环回显对象）。
+            // 原厂 ResutlText 标 PanVisible="False"：文本仍绘制，但结果页不出这一行。
             new ToolDisplayItem(ToolDisplayRole.Text, "文本", groupKey: "text",
-                textContent: TextContent)
+                textContent: TextContent, showVisible: false)
         }),
         ToolInputTemplate.ImageRoiMask,
         sections: new[]
         {
             // 证据 IMVSPixelCountModuAlgorithmTab.xml：
-            //   Category Tab_ROI Area / Tab_Run Params / Tab_Check Result 均标 CanTriggerRun="TRUE"；
-            //   Tab_Check Result 另标 SubscribeVisible="False"（判定区不提供订阅来源入口）。
+            //   Category Tab_ROI Area / Tab_Run Params / Tab_Check Result 均标 CanTriggerRun="TRUE"。
+            //   注意：VA 的 Tab_Check Result 未标 SubscribeVisible="False"（非 VA 才标），
+            //   判定行的数量/比率范围因此仍带绑定入口。
             new ToolSectionDeclaration("基本参数", "ROI区域", vmCategory: "Tab_ROI Area", canTriggerRun: true),
             new ToolSectionDeclaration("运行参数", "阈值范围", vmCategory: "Tab_Run Params", canTriggerRun: true),
-            new ToolSectionDeclaration("结果显示", "结果判定", vmCategory: "ResultShow",
-                canTriggerRun: true, allowReference: false)
+            new ToolSectionDeclaration("结果显示", "结果判定", vmCategory: "ResultShow", canTriggerRun: true)
         },
         visibility: new[]
         {
@@ -129,26 +130,30 @@ internal static class PixelCountManifest
                 minimum: 1, maximum: 32, step: 1, decimals: 0, storage: NumericStorage.Int32,
                 displayType: "PixelCountRangeList", propertyName: nameof(PixelCountSettings.RangeCount)),
             new("limit.count.enabled", "数量判断", "结果判定", DataType.Boolean, false,
-                tipsOn: "已启用", tipsOff: "未启用", displayType: "BooleanTips",
+                displayType: "Boolean",
                 propertyName: nameof(PixelCountSettings.CountLimitEnabled)),
             new("limit.count.low", "数量范围下限", "结果判定", DataType.Integer, 0L,
                 minimum: 0, maximum: PixelCountFields.MaximumCountLimit, step: 1, decimals: 0,
                 storage: NumericStorage.Int32, displayType: "IntegerBettween",
+                modes: FieldEditModes.Constant | FieldEditModes.Reference,
                 propertyName: nameof(PixelCountSettings.CountLimitLow)),
             new("limit.count.high", "数量范围上限", "结果判定", DataType.Integer, PixelCountFields.MaximumCountLimit,
                 minimum: 0, maximum: PixelCountFields.MaximumCountLimit, step: 1, decimals: 0,
                 storage: NumericStorage.Int32, displayType: "Integer",
+                modes: FieldEditModes.Constant | FieldEditModes.Reference,
                 propertyName: nameof(PixelCountSettings.CountLimitHigh)),
             new("limit.ratio.enabled", "比率判断", "结果判定", DataType.Boolean, false,
-                tipsOn: "已启用", tipsOff: "未启用", displayType: "BooleanTips",
+                displayType: "Boolean",
                 propertyName: nameof(PixelCountSettings.RatioLimitEnabled)),
             new("limit.ratio.low", "比率范围下限", "结果判定", DataType.Number, 0d,
                 minimum: 0, maximum: PixelCountFields.MaximumRatioLimit, step: PixelCountFields.RatioIncrement,
                 decimals: 2, displayType: "FloatBettween",
+                modes: FieldEditModes.Constant | FieldEditModes.Reference,
                 propertyName: nameof(PixelCountSettings.RatioLimitLow)),
             new("limit.ratio.high", "比率范围上限", "结果判定", DataType.Number, 1d,
                 minimum: 0, maximum: PixelCountFields.MaximumRatioLimit, step: PixelCountFields.RatioIncrement,
                 decimals: 2, displayType: "Float",
+                modes: FieldEditModes.Constant | FieldEditModes.Reference,
                 propertyName: nameof(PixelCountSettings.RatioLimitHigh))
         };
         // 32 组区间槽位不是 C# 属性，不能进反射型参数表；由 PixelCountTool.ExtendSettings 追加。

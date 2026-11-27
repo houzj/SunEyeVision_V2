@@ -12,13 +12,15 @@ internal static class PixelCountDisplayUi
 {
     private sealed class Declaration : IDisplayDeclaration
     {
+        // 原厂 VA 的 ResultShow 图像显示只有 ROI / 基准点 / 运行点 / 文本四项。
         public IReadOnlyList<string> GraphicGroups { get; } = new[]
         {
             PixelCountResultDisplay.Roi,
             PixelCountResultDisplay.ReferencePoint,
             PixelCountResultDisplay.RunPoint
         };
-        public IReadOnlyList<string> VisibilityGroups { get; } = new[] { PixelCountResultDisplay.Text };
+        // 原厂 ResutlText 标 PanVisible="False"：文本不占结果页的「眼睛」行。
+        public IReadOnlyList<string> VisibilityGroups { get; } = Array.Empty<string>();
         public string? TextGroup => PixelCountResultDisplay.Text;
         public IReadOnlyList<string> GraphicRoles { get; } = new[] { "visible", "ok", "ng", "opacity", "width" };
         public IReadOnlyList<string> TextRoles { get; } = new[] { "content", "ok", "ng", "size", "opacity", "x", "y" };

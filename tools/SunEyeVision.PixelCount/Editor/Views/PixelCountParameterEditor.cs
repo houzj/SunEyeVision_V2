@@ -22,7 +22,9 @@ public sealed class PixelCountParameterEditor : UserControl, IToolSettingsView, 
         PositionCorrectionFieldId = PixelCountFields.PositionCorrectionEnabled,
         ComposeRoi = (inputs, attach, observe) => PixelCountRoi.Add(inputs, attach, observe),
         ComposeAssist = PixelCountAssist.Add,
-        CreateRoiDocument = PixelCountLocalRoi.Create
+        CreateRoiDocument = PixelCountLocalRoi.Create,
+        // 原厂 VA 的 ROISelection="Box SectorRing Sector"（非 VA 才多出 Polygon）。
+        RoiShapes = new[] { "Box", "SectorRing", "Sector" }
     };
 
     private readonly DeclaredSettingsView _editor;

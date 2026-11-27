@@ -62,8 +62,8 @@ public sealed class PixelCountDeclarationTests
         Assert.Equal(ResultProjectionKind.StandardTable, Tool.ResultProjection.Kind);
         Assert.Equal(PixelCountOutput.Rows, Tool.ResultProjection.Rows!.PortId);
         Assert.Equal(PixelCountOutput.RangeIndex, Tool.ResultProjection.ElementIdentityFieldId);
-        Assert.Equal(new[] { "range-index", "threshold-min", "threshold-max", "count", "ratio", "judgment" },
-            Tool.ResultProjection.Columns.Select(column => column.Key));
+        // 原厂 VA 的 Result List 只有 Colume="Count,Ratio"：当前结果表就是这两列。
+        Assert.Equal(new[] { "count", "ratio" }, Tool.ResultProjection.Columns.Select(column => column.Key));
         Assert.Equal(PixelCountOutput.Rows, Tool.ResultDisplay.Rows.PortId);
         Assert.Equal(PixelCountOutput.Rows, Tool.ResultDisplay.GeometrySource.PortId);
         Assert.Equal(PixelCountOutput.Region, Tool.ResultDisplay.GeometrySource.MemberFieldPath.Single());
@@ -77,8 +77,8 @@ public sealed class PixelCountDeclarationTests
     public void Display_settings_declare_one_row_per_field_and_capture_defaults()
     {
         var schema = Tool.DisplaySettingsSchema;
-        // 4 个图形组（检测区域/基准点/运行点/扇环）× 5 角色 + 文本组 8 项 = 28。
-        Assert.Equal(28, schema.Inputs.Count);
+        // 3 个图形组（检测区域/基准点/运行点）× 5 角色 + 文本组 7 项（原厂 ResutlText 标 PanVisible=False，不出总开关行）= 22。
+        Assert.Equal(22, schema.Inputs.Count);
         Assert.Equal(schema.Inputs.Count, schema.Presentation!.Fields.Count);
         Assert.All(schema.Inputs, port => Assert.Single(schema.Presentation!.Fields, field => field.FieldId == port.Id));
         var displayIdentities = schema.Inputs.Select(port => port.Id).ToHashSet(StringComparer.Ordinal);

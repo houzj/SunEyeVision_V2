@@ -357,6 +357,16 @@ blockquote{border-left:4px solid #e2b13c;background:#fffaf0;margin:12px 0;paddin
 <p><strong>验证</strong>：全量 Release 0 错误；<code>--filter "FullyQualifiedName~NodeRoiResidencyTests|Unmigrated_shape_buttons_are_rejected"</code> <strong>5/5</strong>（圆投影身份/几何往返、CircleMes 不再被形状行拒绝）；<code>--filter "Tool=ColorExtract|Tool=PixelCount|Tool=BlobAnalysis"</code> <strong>19/19</strong>。</p>
 <p><strong>未做</strong>：真实会话里点 CircleMes 按钮拖出圆并写回参数尚未验证（当前只验证了数据/映射/常驻投影）；point/line/caliper 等其余 15 种形状仍未接入，#38 保持进行中。下一步按同一模式做 point/line（几何与 substitute 已齐），再补真实绘制会话用例。</p>
 
+<p><strong>/goal 下一族取证结论（2026-11-28）</strong>：point/line 不能照 circle 模式直接接线。原厂 <code>LineROI.cs:136-160</code> 把 <code>StartPoint/EndPoint</code> 直接写进归一化 ILineROI；本方 <code>RoiGeometryEditing.Create("line",…)</code>（RoiGeometryEditing.cs:33）只存 <code>center</code> 与 <code>direction-x/y</code>，没有端点/长度，端点如何推导目前<strong>未取证</strong>。原厂 Point 按钮（<code>ROISelecter.cs:442-455</code>）只切换 <code>PointA</code>，点 ROI 的创建交互（是否点击落点、是否由参数行生成）也<strong>未取证</strong>。因此新增任务 #39「point/line 几何契约取证」，#38 由它阻塞；不靠猜测补端点或替代绘制。</p>
+
+<h3>6.14 point/line 几何契约取证结论（/goal #39，2026-11-28）</h3>
+<table>
+<tr><th>形状</th><th>原厂 payload（文件:行）</th><th>本方几何</th><th>结论</th></tr>
+<tr><td>Point</td><td><code>ROIPoint.cs:5-27</code>：<code>X/Y</code> 两个归一化浮点，<code>GetIROI</code> 写 <code>NormalizedPointROIModel.CenterPoint</code>；<code>ROISelecter.cs:1879</code> 映射 <code>RoiType.Point→NormalizedPointROIModel</code>，<code>:1839-1840</code> 用 DrawROIType 进入绘制</td><td><code>RoiDeclarations.cs:8-14</code> 的 "point" 几何只有 <code>center</code>，语义等价</td><td class="ok">几何契约一致，可按 circle 模式接投影/会话/编辑器；绘制需用原厂 PointROI 样式（已迁移 pointroistyle.xaml）</td></tr>
+<tr><td>Line</td><td><code>ROILine.cs:5-31</code>：<code>StartX/StartY/EndX/EndY</code> 四个归一化浮点，直接写 <code>NormalizedLineROIModel.StartPoint/EndPoint</code>；<code>LineROI.cs:136-160</code> 绘制完成也直接写端点</td><td><code>RoiDeclarations.cs:8-14</code> 的 "line" 只有 <code>center + direction-x/y</code>；<code>RoiGeometryEditing.cs:33</code> 只写方向；<code>VariableStorageDeclarations.cs:68</code> 与本方 SDK 变量契约已固定这三个字段</td><td class="miss">端点语义不一致：不能把原厂端点塞进方向字段而声称一致；需另立 ROI 端几何记录并明确与 SDK line 的映射</td></tr>
+</table>
+<p><strong>决策</strong>：#39 只做取证与契约结论，不改 SDK 变量契约。Point 可先实施；Line 需新增「ROI 端点几何」与 SDK line 的显式映射（属于契约扩展，另立任务），不能在 #38 里顺手猜端点长度。</p>
+
 <h2>七、阶段计划与门禁</h2>
 <table>
 <tr><th>阶段</th><th>内容</th><th>准出门（全部满足才进下一阶段）</th></tr>

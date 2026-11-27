@@ -15,12 +15,18 @@ public sealed record CompiledParameterPage(
     IReadOnlyList<DeclarationSetter> DeferredOperations,
     IReadOnlyDictionary<string, string?> DeclaredDefaults,
     /// <summary>原厂 <c>CustomVisible=false</c> 的字段：初始不可见，触发器可翻回。</summary>
-    IReadOnlySet<string> InitiallyHidden);
+    IReadOnlySet<string> InitiallyHidden,
+    /// <summary>
+    /// 与 <see cref="FieldLayout.VisibleWhen"/> 相与的附加条件（原厂 MultiTrigger 的
+    /// <c>CustomVisible=True</c> 门条件）：目标字段还要在其控制器本身可见时才可见。
+    /// 平台层由 <c>DeclaredFieldsView</c> 的父条件承载，宿主组装参数页时按字段转发。
+    /// </summary>
+    IReadOnlyDictionary<string, IReadOnlyList<FieldCondition>> VisibilityGates);
 
 /// <summary>
 /// 把参数页声明编译成 <see cref="ToolSchema"/> + <see cref="ToolPresentation"/>。
-/// 本阶段边界：只生成字段身份、类型、取值集合、默认值与区间配对；
-/// 触发器语义（显隐/清空/禁用）全部留痕到 <see cref="CompiledParameterPage.DeferredOperations"/>，
+/// 本阶段边界：生成字段身份、类型、取值集合、默认值、区间配对与可见性条件；
+/// 其余触发动作（清空/禁用/赋值/初始化）全部留痕到 <see cref="CompiledParameterPage.DeferredOperations"/>，
 /// 由控件族与触发器阶段（S3）接入，避免在布局能力不足时猜测组合语义。
 /// </summary>
 public static class ParameterDeclarationCompiler
@@ -39,8 +45,9 @@ public static class ParameterDeclarationCompiler
         var deferred = new List<ParameterDeclarationElement>();
         var deferredOperations = new List<DeclarationSetter>();
         var initiallyHidden = new HashSet<string>(StringComparer.Ordinal);
-        var portIds = new HashSet<string>(StringComparer.Ordinal);
+        var portTypes = new Dictionary<string, TypeRef>(StringComparer.Ordinal);
         var order = 0;
+        var visibility = CollectVisibility(file);
 
         foreach (var tab in file.Tabs)
         {
@@ -68,7 +75,7 @@ public static class ParameterDeclarationCompiler
                         // 图像源选择：候选由宿主的图像来源清单注入（声明里只有取候选的操作），
                         // 编译成引用型图像输入行，不构造空取值集合。
                         case EnumerationDeclarationElement { Entries.Count: 0 } imageSource when IsHostSuppliedImageSource(imageSource):
-                            CompileImageSource(imageSource, page, section, texts, ports, portIds, fields, ref order);
+                            CompileImageSource(imageSource, page, section, texts, visibility, ports, portTypes, fields, ref order);
                             break;
 
                         // 其余候选由宿主注入的枚举（相机等）本阶段留痕。
@@ -81,19 +88,19 @@ public static class ParameterDeclarationCompiler
                             break;
 
                         case RangeDeclarationElement range:
-                            CompileRange(range, page, section, texts, ports, portIds, fields, ref order);
+                            CompileRange(range, page, section, texts, visibility, ports, portTypes, fields, ref order);
                             break;
 
                         case NumberDeclarationElement number:
-                            CompileNumber(number, page, section, texts, ports, portIds, fields, ref order);
+                            CompileNumber(number, page, section, texts, visibility, ports, portTypes, fields, ref order);
                             break;
 
                         case BooleanDeclarationElement boolean:
-                            CompileBoolean(boolean, page, section, texts, ports, portIds, fields, ref order);
+                            CompileBoolean(boolean, page, section, texts, visibility, ports, portTypes, fields, ref order);
                             break;
 
                         case EnumerationDeclarationElement enumeration:
-                            CompileEnumeration(enumeration, page, section, texts, ports, portIds, fields, ref order);
+                            CompileEnumeration(enumeration, page, section, texts, visibility, ports, portTypes, fields, ref order);
                             break;
 
                         // 形状/继承选择器需要原厂按钮式行控件，由控件族阶段接入，
@@ -124,13 +131,18 @@ public static class ParameterDeclarationCompiler
 
         var presentation = new ToolPresentation(fields);
         var schema = new ToolSchema(ports, Array.Empty<Port>(), presentation);
+        var gates = fields
+            .Select(field => field.FieldId)
+            .Where(id => visibility.TryGetValue(id, out var hint) && hint.Gates.Count > 0)
+            .ToDictionary(id => id, id => visibility[id].Gates, StringComparer.Ordinal);
         return new CompiledParameterPage(
             schema,
             presentation,
             deferred.AsReadOnly(),
             deferredOperations.AsReadOnly(),
             declaredDefaults ?? new Dictionary<string, string?>(StringComparer.Ordinal),
-            initiallyHidden);
+            initiallyHidden,
+            gates);
     }
 
     /// <summary>声明里以"取前置参数项 + IMAGE"注入候选的选择器，就是图像源行。</summary>
@@ -141,34 +153,35 @@ public static class ParameterDeclarationCompiler
 
     private static void CompileImageSource(
         EnumerationDeclarationElement element, string page, string section, ParameterLocalization texts,
-        List<Port> ports, HashSet<string> portIds, List<FieldPresentation> fields, ref int order)
+        IReadOnlyDictionary<string, FieldVisibilityHint> visibility, List<Port> ports, Dictionary<string, TypeRef> portTypes, List<FieldPresentation> fields, ref int order)
     {
         var type = TypeRef.ResourceOf(ResourceKind.Image);
-        AddPort(ports, portIds, element.Name, type, choices: null,
+        AddPort(ports, portTypes, element.Name, type, choices: null,
             editModes: FieldEditModes.Constant | FieldEditModes.Reference);
         fields.Add(Presentation(
             element, page, section, texts, FieldEditorKind.Image,
-            DeclaredFieldTemplateKey.Reference, order++, type));
+            DeclaredFieldTemplateKey.Reference, order++, type,
+            visible: visibility.GetValueOrDefault(element.Name)));
     }
 
     private static void CompileNumber(
         NumberDeclarationElement element, string page, string section, ParameterLocalization texts,
-        List<Port> ports, HashSet<string> portIds, List<FieldPresentation> fields, ref int order)
+        IReadOnlyDictionary<string, FieldVisibilityHint> visibility, List<Port> ports, Dictionary<string, TypeRef> portTypes, List<FieldPresentation> fields, ref int order)
     {
         var type = NumberType(element.NumericKind);
-        AddPort(ports, portIds, element.Name, type, choices: null, editModes: EditModesOf(element));
+        AddPort(ports, portTypes, element.Name, type, choices: null, editModes: EditModesOf(element));
         fields.Add(Presentation(
             element, page, section, texts, FieldEditorKind.Scalar,
             element.NumericKind == "Integer" ? DeclaredFieldTemplateKey.Integer : DeclaredFieldTemplateKey.Float,
-            order++, type));
+            order++, type, visible: visibility.GetValueOrDefault(element.Name)));
     }
 
     private static void CompileBoolean(
         BooleanDeclarationElement element, string page, string section, ParameterLocalization texts,
-        List<Port> ports, HashSet<string> portIds, List<FieldPresentation> fields, ref int order)
+        IReadOnlyDictionary<string, FieldVisibilityHint> visibility, List<Port> ports, Dictionary<string, TypeRef> portTypes, List<FieldPresentation> fields, ref int order)
     {
         var type = TypeRef.ScalarOf(ScalarKind.Boolean);
-        AddPort(ports, portIds, element.Name, type, choices: null, editModes: EditModesOf(element));
+        AddPort(ports, portTypes, element.Name, type, choices: null, editModes: EditModesOf(element));
         var tips = element.SelectedTips is null && element.UnselectedTips is null
             ? null
             : new BooleanStateTips(
@@ -177,12 +190,12 @@ public static class ParameterDeclarationCompiler
         fields.Add(Presentation(
             element, page, section, texts, FieldEditorKind.Scalar,
             tips is null ? DeclaredFieldTemplateKey.Boolean : DeclaredFieldTemplateKey.BooleanTips,
-            order++, type, booleanTips: tips));
+            order++, type, booleanTips: tips, visible: visibility.GetValueOrDefault(element.Name)));
     }
 
     private static void CompileEnumeration(
         EnumerationDeclarationElement element, string page, string section, ParameterLocalization texts,
-        List<Port> ports, HashSet<string> portIds, List<FieldPresentation> fields, ref int order)
+        IReadOnlyDictionary<string, FieldVisibilityHint> visibility, List<Port> ports, Dictionary<string, TypeRef> portTypes, List<FieldPresentation> fields, ref int order)
     {
         var entries = element.Entries
             .Select(entry => (
@@ -191,17 +204,18 @@ public static class ParameterDeclarationCompiler
             .ToArray();
         var choices = RequireChoices(element.Name, entries.Select(entry => entry.Code).ToArray());
 
-        AddPort(ports, portIds, element.Name, TypeRef.ScalarOf(ScalarKind.Text), new TextChoiceConstraint(choices),
+        AddPort(ports, portTypes, element.Name, TypeRef.ScalarOf(ScalarKind.Text), new TextChoiceConstraint(choices),
             editModes: EditModesOf(element));
         fields.Add(Presentation(
             element, page, section, texts, FieldEditorKind.Choice,
             element.ElementKind == "EnumerationG" ? DeclaredFieldTemplateKey.ImageSource : DeclaredFieldTemplateKey.Enumeration,
-            order++, TypeRef.ScalarOf(ScalarKind.Text), choices: choices, choiceLabels: Labels(entries)));
+            order++, TypeRef.ScalarOf(ScalarKind.Text), choices: choices, choiceLabels: Labels(entries),
+            visible: visibility.GetValueOrDefault(element.Name)));
     }
 
     private static void CompileRange(
         RangeDeclarationElement range, string page, string section, ParameterLocalization texts,
-        List<Port> ports, HashSet<string> portIds, List<FieldPresentation> fields, ref int order)
+        IReadOnlyDictionary<string, FieldVisibilityHint> visibility, List<Port> ports, Dictionary<string, TypeRef> portTypes, List<FieldPresentation> fields, ref int order)
     {
         var bounds = range.Bounds.OfType<NumberDeclarationElement>().ToArray();
         if (bounds.Length != 2)
@@ -215,8 +229,8 @@ public static class ParameterDeclarationCompiler
 
         var isInteger = lower.NumericKind == "Integer";
         // 区间端点各自可订阅（原厂端点实现 ISubChild/ISubInfoCollection）。
-        AddPort(ports, portIds, lower.Name, type, choices: null, editModes: EditModesOf(lower));
-        AddPort(ports, portIds, upper.Name, type, choices: null, editModes: EditModesOf(upper));
+        AddPort(ports, portTypes, lower.Name, type, choices: null, editModes: EditModesOf(lower));
+        AddPort(ports, portTypes, upper.Name, type, choices: null, editModes: EditModesOf(upper));
 
         var pairMinimum = ParseNumber(range.MinValue) ?? ParseNumber(lower.MinValue);
         var pairMaximum = ParseNumber(range.MaxValue) ?? ParseNumber(upper.MaxValue);
@@ -228,11 +242,252 @@ public static class ParameterDeclarationCompiler
             isInteger ? DeclaredFieldTemplateKey.IntegerBettween : DeclaredFieldTemplateKey.FloatBettween,
             order++, type,
             pairWith: upper.Name, pairMinimum: pairMinimum, pairMaximum: pairMaximum,
-            pairTitle: texts.Resolve(range.DisplayName ?? range.Name)));
+            pairTitle: texts.Resolve(range.DisplayName ?? range.Name),
+            visible: visibility.GetValueOrDefault(lower.Name)));
         fields.Add(Presentation(
             upper, page, section, texts, FieldEditorKind.Scalar,
             isInteger ? DeclaredFieldTemplateKey.Integer : DeclaredFieldTemplateKey.Float,
-            order++, type));
+            order++, type, visible: visibility.GetValueOrDefault(upper.Name)));
+    }
+
+
+    /// <summary>
+    /// 目标字段的可见性提示：控制器字段 + 允许出现的取值集合 + 控制器自身可见性门条件。
+    /// 原厂语义是"同一控制器多取值 → 同一目标"（<c>Trigger.Value</c> 支持 <c>"|"</c>，Trigger.cs:125），
+    /// 界面层的 <c>Meets</c> 已支持数组取值，因此这里合并成一个条件即可。
+    /// </summary>
+    private sealed record FieldVisibilityHint(
+        string ControllerId, object[] Values, IReadOnlyList<FieldCondition> Gates, bool Negate = false);
+
+    private static IReadOnlyDictionary<string, FieldVisibilityHint> CollectVisibility(ParameterDeclarationFile file)
+    {
+        var elements = file.Tabs
+            .SelectMany(tab => tab.Categories)
+            .SelectMany(category => ParameterGroupLibrary.Flatten(category.Elements))
+            .Concat(file.Bottom.Commands)
+            .ToArray();
+        var byName = elements
+            .GroupBy(element => element.Name, StringComparer.Ordinal)
+            .ToDictionary(group => group.Key, group => group.First(), StringComparer.Ordinal);
+        var ranges = elements.OfType<RangeDeclarationElement>().ToArray();
+        // 控制器身份必须落在本阶段真的编译成字段的元素上，否则条件无法求值（折叠容器、
+        // 选择器、动态候选等控件仍在本阶段留痕，其下游显隐等控件族接入后再接）。
+        var controllers = CompiledFieldNames(elements);
+
+        // 目标 → (控制器, 取值, 是否需要控制器可见, 是否为隐藏动作)。同一目标的多条规则合并成一条条件。
+        var collected = new Dictionary<string, (string Controller, List<object> Values, bool Gated, bool Negate)>(StringComparer.Ordinal);
+        foreach (var element in elements)
+        {
+            if (!controllers.Contains(element.Name)) continue;
+            foreach (var rule in element.Triggers.Rules)
+            {
+                var shows = SettersOf(rule, "VisibleOperation");
+                var hides = SettersOf(rule, "HiddenOperation");
+                // 与显隐无关的动作（赋值/清空/初始化/取候选）不属于本节，已整体留痕在 DeferredOperations。
+                if (shows.Length + hides.Length == 0) continue;
+
+                var term = ReadVisibilityTerm(element, rule, byName);
+                // 原厂 Trigger.OnTrigger（Trigger.cs:118-144）：条件缺取值时属性变化即无条件应用。
+                // 对 VisibleOperation 即"始终可见"，不需要条件。
+                if (term is null)
+                {
+                    if (hides.Length == 0) continue;
+                    throw new NotSupportedException(
+                        $"字段 {hides[0]} 被无条件隐藏（无可比对的触发取值），编译期无法折算成可见性条件。");
+                }
+                if (hides.Length > 0 && term.Gated)
+                    throw new NotSupportedException(
+                        $"字段 {hides[0]} 的隐藏动作带 CustomVisible 门条件，该组合未取证，编译期不支持。");
+
+                foreach (var target in shows) Add(target, element.Name, term, negate: false);
+                foreach (var target in hides) Add(target, element.Name, term, negate: true);
+            }
+        }
+
+        void Add(string target, string controller, VisibilityTerm term, bool negate)
+        {
+            // 原厂存在目标节点缺失的冗余动作（如 ScoreLimitEnable/RoiType），
+            // 不造幽灵字段，动作本身仍留在 DeferredOperations。
+            if (string.IsNullOrWhiteSpace(target) || !byName.ContainsKey(target)) return;
+
+            if (collected.TryGetValue(target, out var existing))
+            {
+                if (!string.Equals(existing.Controller, controller, StringComparison.Ordinal))
+                    throw new NotSupportedException(
+                        $"字段 {target} 同时受 {existing.Controller} 与 {controller} 控制，编译期只支持单控制器。");
+                if (existing.Gated != term.Gated || existing.Negate != negate)
+                    throw new NotSupportedException(
+                        $"字段 {target} 的可见性规则混用了显示/隐藏或带/不带 CustomVisible 门条件的写法，编译期不支持合并。");
+                foreach (var value in term.Values)
+                    if (!existing.Values.Contains(value)) existing.Values.Add(value);
+                collected[target] = existing;
+                return;
+            }
+
+            collected[target] = (controller, new List<object>(term.Values), term.Gated, negate);
+        }
+
+        // 取值数组按内容共享实例：范围两端的条件要按记录相等比较（DeclaredFieldsView 构造校验），
+        // 数组元素逐个相等不够，必须是同一个数组实例。
+        var sharedValues = new Dictionary<string, object[]>(StringComparer.Ordinal);
+        object[] Intern(IEnumerable<object> values)
+        {
+            var list = values.ToArray();
+            var key = string.Join('\u001f', list.Select(value => Convert.ToString(value, CultureInfo.InvariantCulture)));
+            if (!sharedValues.TryGetValue(key, out var shared)) sharedValues[key] = shared = list;
+            return shared;
+        }
+
+        var hints = collected.ToDictionary(
+            pair => pair.Key,
+            pair => new FieldVisibilityHint(
+                pair.Value.Controller,
+                Intern(pair.Value.Values),
+                pair.Value.Gated
+                    ? VisibleChain(pair.Value.Controller, collected, new HashSet<string>(StringComparer.Ordinal) { pair.Key }, Intern)
+                    : Array.Empty<FieldCondition>(),
+                pair.Value.Negate),
+            StringComparer.Ordinal);
+
+        // 区间容器（IntegerBettween/FloatBettween）的显隐落在整行上：容器条件同时写给两个端点，
+        // 平台层要求范围两端共享同一活动条件（DeclaredFieldsView 构造校验）。
+        foreach (var range in ranges)
+        {
+            if (!hints.TryGetValue(range.Name, out var hint)) continue;
+            foreach (var bound in range.Bounds.OfType<NumberDeclarationElement>())
+                hints.TryAdd(bound.Name, hint);
+        }
+
+        return hints;
+    }
+
+    /// <summary>
+    /// 本阶段真的会编译成字段的元素名（含区间端点）。
+    /// 只有这些身份能当可见性条件的控制器：控制器没编译成字段时条件无法求值，
+    /// 写进呈现声明会被 <see cref="ToolPresentation.Validate"/> 拒绝。
+    /// </summary>
+    private static HashSet<string> CompiledFieldNames(IEnumerable<ParameterDeclarationElement> elements)
+    {
+        var names = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var element in elements)
+        {
+            switch (element)
+            {
+                case NumberDeclarationElement or BooleanDeclarationElement:
+                    names.Add(element.Name);
+                    break;
+                case EnumerationDeclarationElement enumeration
+                    when enumeration.Entries.Count > 0 || IsHostSuppliedImageSource(enumeration):
+                    names.Add(element.Name);
+                    break;
+                case RangeDeclarationElement range:
+                    foreach (var bound in range.Bounds.OfType<NumberDeclarationElement>())
+                        names.Add(bound.Name);
+                    break;
+            }
+        }
+        return names;
+    }
+
+    private static string[] SettersOf(DeclarationTriggerRule rule, string operationName)
+        => rule.Setters
+            .Where(setter => string.Equals(setter.OperationName, operationName, StringComparison.Ordinal)
+                && !string.IsNullOrWhiteSpace(setter.TargetName))
+            .Select(setter => setter.TargetName!.Trim())
+            .ToArray();
+
+    /// <summary>
+    /// 一个可见性条件折算结果。<c>Gated</c> 表示原厂 MultiTrigger 额外要求
+    /// 控制器自身当前可见（<c>CustomVisible=True</c>，MultiTrigger.cs:137-140）。
+    /// </summary>
+    private sealed record VisibilityTerm(object[] Values, bool Gated);
+
+    private static VisibilityTerm? ReadVisibilityTerm(
+        ParameterDeclarationElement owner, DeclarationTriggerRule rule,
+        IReadOnlyDictionary<string, ParameterDeclarationElement> elements)
+    {
+        if (rule.Conditions.Count == 0) return null;
+        if (string.Equals(rule.LogicCondition?.Trim(), "or", StringComparison.OrdinalIgnoreCase))
+            throw new NotSupportedException(
+                $"字段 {owner.Name} 的可见性规则使用 or 组合，平台条件只支持相与（MultiTrigger.cs:146-162）。");
+        if (rule.Conditions.Count > 1 && rule.Conditions.Count != 1 + rule.Conditions.Count(condition =>
+                string.Equals(condition.Property, "CustomVisible", StringComparison.Ordinal)))
+            throw new NotSupportedException(
+                $"字段 {owner.Name} 的可见性规则含多个取值条件，平台条件只能表达单控制器（MultiTrigger.cs:102-160）。");
+
+        var valueConditions = rule.Conditions
+            .Where(condition => string.Equals(condition.Property, "CurValue", StringComparison.Ordinal))
+            .ToArray();
+        if (valueConditions.Length != 1)
+            throw new NotSupportedException(
+                $"字段 {owner.Name} 的可见性条件缺少 CurValue 取值，编译期无法折算。");
+
+        var literal = valueConditions[0].Value;
+        // 缺取值 = 属性变化即应用，没有取值限制（Trigger.cs:118-144）。
+        if (string.IsNullOrWhiteSpace(literal)) return null;
+
+        var gated = false;
+        foreach (var condition in rule.Conditions)
+        {
+            if (ReferenceEquals(condition, valueConditions[0])) continue;
+            if (!bool.TryParse(condition.Value?.Trim(), out var visible))
+                throw new NotSupportedException(
+                    $"字段 {owner.Name} 的 CustomVisible 条件取值 {condition.Value} 不是布尔。");
+            // CustomVisible=False 等价于"仅在本控件隐藏时可见"，平台条件不支持取反。
+            if (!visible)
+                throw new NotSupportedException(
+                    $"字段 {owner.Name} 的可见性规则要求控制器处于隐藏态，编译期不支持取反。");
+            gated = true;
+        }
+
+        var values = literal
+            .Split('|', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+            .Select(item => TypedValue(item, owner.Name, elements))
+            .ToArray();
+        return new VisibilityTerm(values, gated);
+    }
+
+    /// <summary>
+    /// 折算"该字段当前可见"的完整条件链：自身可见性条件 + 自身门条件。
+    /// 没有可见性规则的字段按 <c>CustomVisible</c> 初值判定：初始可见即无约束。
+    /// 控制器由本阶段尚未迁移的控件（折叠容器、选择器）控制时无法折算门条件，
+    /// 该门条件留待对应控件族接入（见台账 S3 待办），此处不造近似条件。
+    /// </summary>
+    private static IReadOnlyList<FieldCondition> VisibleChain(
+        string elementName,
+        IReadOnlyDictionary<string, (string Controller, List<object> Values, bool Gated, bool Negate)> collected,
+        HashSet<string> visiting,
+        Func<IEnumerable<object>, object[]> intern)
+    {
+        if (!collected.TryGetValue(elementName, out var hint))
+            return Array.Empty<FieldCondition>();
+
+        var chain = new List<FieldCondition> { new(hint.Controller, intern(hint.Values), hint.Negate) };
+        if (!hint.Gated) return chain;
+        if (!visiting.Add(elementName))
+            throw new NotSupportedException($"字段 {elementName} 的可见性门条件形成环。");
+        chain.AddRange(VisibleChain(hint.Controller, collected, visiting, intern));
+        return chain;
+    }
+
+    /// <summary>按控制器字段的声明类型折算条件取值，确保与界面里存储的常量类型一致。</summary>
+    private static object TypedValue(string literal, string controllerId, IReadOnlyDictionary<string, ParameterDeclarationElement> elements)
+    {
+        if (elements.TryGetValue(controllerId, out var controller))
+        {
+            switch (controller)
+            {
+                case BooleanDeclarationElement:
+                    return bool.TryParse(literal.Trim(), out var flag)
+                        ? flag
+                        : throw new InvalidOperationException($"字段 {controllerId} 的条件取值 {literal} 不是布尔。");
+                case NumberDeclarationElement number:
+                    var parsed = ParseNumber(literal)
+                        ?? throw new InvalidOperationException($"字段 {controllerId} 的条件取值 {literal} 不是数值。");
+                    return number.NumericKind == "Integer" ? (long)parsed : parsed;
+            }
+        }
+        return NormalizeCode(literal);
     }
 
     private static FieldPresentation Presentation(
@@ -240,12 +495,14 @@ public static class ParameterDeclarationCompiler
         FieldEditorKind editor, string template, int order, TypeRef type,
         IReadOnlyList<string>? choices = null, IReadOnlyDictionary<string, string>? choiceLabels = null,
         BooleanStateTips? booleanTips = null,
-        string? pairWith = null, double? pairMinimum = null, double? pairMaximum = null, string? pairTitle = null)
+        string? pairWith = null, double? pairMinimum = null, double? pairMaximum = null, string? pairTitle = null,
+        FieldVisibilityHint? visible = null)
     {
         var numeric = element as NumberDeclarationElement;
         var layout = new FieldLayout(
             page,
             section,
+            VisibleWhen: visible is null ? null : new FieldCondition(visible.ControllerId, visible.Values, visible.Negate),
             PairWith: pairWith,
             Minimum: numeric is null ? null : ParseNumber(numeric.MinValue),
             Maximum: numeric is null ? null : ParseNumber(numeric.MaxValue),
@@ -279,10 +536,10 @@ public static class ParameterDeclarationCompiler
             .ToDictionary(group => group.Key, group => group.First().Label, StringComparer.Ordinal);
 
     private static void AddPort(
-        List<Port> ports, HashSet<string> portIds, string id, TypeRef type, TextChoiceConstraint? choices,
+        List<Port> ports, Dictionary<string, TypeRef> portTypes, string id, TypeRef type, TextChoiceConstraint? choices,
         FieldEditModes editModes = FieldEditModes.Constant)
     {
-        if (!portIds.Add(id))
+        if (!portTypes.TryAdd(id, type))
             throw new InvalidOperationException($"字段 {id} 被声明了两次。");
         ports.Add(new Port(id, type, EditModes: editModes, Choices: choices));
     }

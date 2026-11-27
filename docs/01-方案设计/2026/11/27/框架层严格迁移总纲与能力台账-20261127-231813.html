@@ -221,9 +221,9 @@ blockquote{border-left:4px solid #e2b13c;background:#fffaf0;margin:12px 0;paddin
 <tr><td>枚举字段</td><td><code>Enumeration.CurValue/DefaultValue</code> 为 <code>int</code>；<code>strChoice="Lang_PlzChoose"</code> 未选中占位</td><td>保留字面量；无占位文案</td><td class="miss">缺"请选择"占位语义</td></tr>
 <tr><td>成对区间</td><td><code>ValueBettween : NameValueItem</code>（容器本身也有 Name/AlgorithmIndex/触发器），端点实现 <code>ISubChild</code>/<code>ISubInfoCollection</code>（端点可各自订阅）</td><td>容器不建端口；端点无独立引用通道</td><td class="miss">不一致</td></tr>
 <tr><td>折叠容器</td><td><code>Expand : NameValueItem</code>，有 Name 与触发器</td><td>不建字段；匿名时用合成身份</td><td class="miss">不一致（已知约定）</td></tr>
-<tr><td>可见性语义</td><td><code>VisibleOperation.Operate</code> 直接把 <code>TargetObj.CustomVisibleA</code> 置真，并记录 <code>OriginalValue</code> 供 <code>ReOperate</code> 还原</td><td><code>CustomVisible=false</code> 映射为 <code>Abandon</code>（永不渲染）</td><td class="miss"><strong>语义不同</strong>：原厂是"初始不可见 + 触发器可翻回"，不是永久隐藏</td></tr>
+<tr><td>可见性语义</td><td><code>VisibleOperation.Operate</code> 直接把 <code>TargetObj.CustomVisibleA</code> 置真，并记录 <code>OriginalValue</code> 供 <code>ReOperate</code> 还原</td><td><code>CustomVisible=false</code> 编译进 <code>InitiallyHidden</code>，触发器条件编译进 <code>FieldLayout.VisibleWhen</code>（见 6.8）</td><td class="ok">已对齐：初始不可见 + 条件翻回，不再当永久隐藏</td></tr>
 <tr><td>触发动作字段</td><td><code>Setter</code>：<code>TargetName/OperationName/OperationParams/PropertyName/Value</code></td><td>只读前三个</td><td class="miss">缺 <code>PropertyName</code>、<code>Value</code></td></tr>
-<tr><td>多条件求值</td><td><code>MultiTrigger</code> 只有数据（<code>LogicCondition/Conditions/Setters</code>）；<strong>求值引擎不在反编译集内</strong>（全库检索 <code>LogicCondition</code> 仅此一处声明）</td><td>未实现</td><td class="miss">未取证（S3 门禁）</td></tr>
+<tr><td>多条件求值</td><td><code>MultiTrigger.cs:102-166</code> <code>OnTrigger</code>（此前判为"引擎不在反编译集"属检索误判，已在 6.7 更正）</td><td>编译期把 <code>CurValue</code> 折算成主条件，<code>CustomVisible=True</code> 折算成相与的门条件（见 6.8）</td><td class="part">and 已实现；or 与跨节点条件报错</td></tr>
 </table>
 <p><strong>本轮对照得出的必改项与处理状态</strong>：</p>
 <table>
@@ -232,7 +232,7 @@ blockquote{border-left:4px solid #e2b13c;background:#fffaf0;margin:12px 0;paddin
 <tr><td>2</td><td>字段编辑模式由 <code>SubscribeVisible</code> 决定是否带引用通道</td><td class="ok">已改：<code>EditModesOf</code> 按行级 <code>SubscribeVisible</code> 追加 <code>Reference</code>；区间端点按各自声明取值；断言含"声明禁用订阅的字段只有 Constant"</td></tr>
 <tr><td>3</td><td><code>Setter</code> 补 <code>PropertyName/Value</code></td><td class="ok">已补：解析与模型一致，断言 <code>PropertyName=Text</code>/<code>Value=abc</code></td></tr>
 <tr><td>4</td><td>补 <code>ExternIniters/DeIniters</code> 及 <code>SubscribeVisible/SupportCommTrigger/StayName/GroupRunParamEnable/NameSpace</code></td><td class="ok">已补：模型 + 解析 + 断言</td></tr>
-<tr><td>5</td><td>区间容器与端点各自的身份与订阅语义</td><td class="miss">待 S3（容器是否建端口需先定契约）</td></tr>
+<tr><td>5</td><td>区间容器与端点各自的身份与订阅语义</td><td class="part">显隐已按整行落到两个端点（容器条件 → 两端同一条件实例）；容器是否自建端口未定</td></tr>
 <tr><td>6</td><td>枚举"请选择"占位</td><td class="part">已建模（<code>PlaceholderKey</code> 读 <code>strChoice</code>，缺省 <code>Lang_PlzChoose</code>）；渲染占位随选择行在 S3 落地</td></tr>
 </table>
 
@@ -263,6 +263,26 @@ blockquote{border-left:4px solid #e2b13c;background:#fffaf0;margin:12px 0;paddin
 <p><strong>由此确定的实现口径</strong>：①可见性状态就是 <code>CustomVisible</code>，触发器翻转它，回滚靠操作类自记原值；②多规则不是"逐条 apply/revert"，而是"先全回滚、再全应用"；③<code>and</code> 是短路与、<code>or</code> 是短路或，空 <code>LogicCondition</code> 等同 <code>and</code>；④<code>OperationParams</code> 以 <code>;</code> 分段；⑤一个 Setter 可同时执行操作与属性赋值。</p>
 <p><strong>已实现（2026-11-28）</strong>：<code>ParameterTriggerEngine</code> 按上表实现可见性动作：初始可见性取声明 <code>CustomVisible</code>，<code>SetValue</code> 触发两阶段结算，动作自记原值以支持回滚；<code>VisibleOperation</code>/<code>HiddenOperation</code> 之外的动作用 <code>UnsupportedOperations</code> 登记不执行（含位置修正组的 <code>SetValueNullOperaion</code>）。验收断言 5 项：初始可见性、六档阈值的目标集合、跨规则回滚、回到初始值、未实现动作留痕。<strong>未实现</strong>：跨节点条件（<code>名字.属性</code>）直接报错不静默；属性赋值类动作（<code>PropertyName/Value</code>）尚未执行。</p>
 <p><strong>附带修正</strong>：测试夹具原用 <code>AppContext.BaseDirectory</code> 定位资产，合并运行时会指向产品 Release 目录导致全部失败；已改为按测试程序集位置定位（89/89 通过）。</p>
+
+<h3>6.8 编译期可见性接线（2026-11-28）</h3>
+<p>把 6.7 的求值语义落到参数页声明的编译产物上：<code>ParameterDeclarationCompiler.CollectVisibility</code> 把 <code>VisibleOperation</code>/<code>HiddenOperation</code> 折算成 <code>FieldLayout.VisibleWhen</code>，<code>MultiTrigger</code> 的 <code>CustomVisible=True</code> 折算成 <code>CompiledParameterPage.VisibilityGates</code>（与主条件相与）。逐项对照原件：</p>
+<table>
+<tr><th>#</th><th>项</th><th>原厂（文件:行）</th><th>原厂语义</th><th>我方结果</th><th>判定</th></tr>
+<tr><td>1</td><td>条件缺 <code>Value</code></td><td><code>Trigger.cs:118-144</code></td><td><code>Value == null</code> 时属性一变就执行全部 Setter，没有取值筛选</td><td>不生成可见性条件（对显隐动作即"始终可见"）</td><td class="ok">一致</td></tr>
+<tr><td>2</td><td>取值支持多值</td><td><code>Trigger.cs:125</code></td><td><code>Value.Split('|')</code> 任一相等即命中</td><td>编译期拆成多值数组，界面按"任一相等"判定</td><td class="ok">一致</td></tr>
+<tr><td>3</td><td>条件属性名</td><td><code>Trigger.cs:92</code>、<code>MultiTrigger.cs:130</code></td><td>按 <code>Property + "A"</code> 读该元素当前值</td><td>只认 <code>CurValue</code>；其它属性名报错不静默</td><td class="part">受限（原厂可取任意属性）</td></tr>
+<tr><td>4</td><td>同控制器多规则</td><td><code>NameValueItem.cs:652-690</code> 两阶段结算</td><td>每条规则各自回滚/应用，效果是并集</td><td>同控制器的多条显示规则合并成一条多取值条件</td><td class="ok">等价</td></tr>
+<tr><td>5</td><td><code>VisibleOperation</code></td><td><code>VisibleOperation.cs:19-40</code></td><td>条件成立把 <code>CustomVisibleA</code> 置真</td><td><code>VisibleWhen = 控制器 ∈ 取值集</code></td><td class="ok">一致</td></tr>
+<tr><td>6</td><td><code>HiddenOperation</code></td><td><code>HiddenOperation</code>（置假）</td><td>条件成立把 <code>CustomVisibleA</code> 置假</td><td>该目标没有显示规则时编译成 <code>Negate=true</code> 条件；同一目标混用显示/隐藏规则报错</td><td class="part">单一动作一致，混合未取证</td></tr>
+<tr><td>7</td><td><code>CustomVisible</code> 门条件</td><td><code>MultiTrigger.cs:137-140</code></td><td>多条件相与；<code>CustomVisible=True</code> 就是"控制项自己当前可见"</td><td>折算成 <code>VisibilityGates</code>（控制器可见性条件链 + 自身门条件，带环检测）</td><td class="part">机制已实现并有合成夹具断言；控制器由折叠容器/选择器控制时链不完整，暂不生成门条件</td></tr>
+<tr><td>8</td><td><code>or</code> 组合</td><td><code>MultiTrigger.cs:146-162</code></td><td><code>LogicCondition=or</code> 短路或</td><td>直接抛 <code>NotSupportedException</code></td><td class="miss">未实现（已声明，不静默）</td></tr>
+<tr><td>9</td><td>区间容器目标</td><td><code>ValueBettween : NameValueItem</code>（容器有 Name 与触发器）</td><td>显隐作用在容器，界面表现为整行</td><td>容器条件同时写给两个端点，且共用同一条件实例（平台构造函数要求两端活动条件相等）</td><td class="ok">一致（容器自建端口仍见 6.5 第 5 项）</td></tr>
+<tr><td>10</td><td>目标节点缺失</td><td>样例 XML 中 <code>ScoreLimitEnable</code>/<code>RoiType</code> 等只有动作没有节点</td><td>原厂照写，节点不存在</td><td>不为这类目标造字段（否决线 3），动作仍留在 <code>DeferredOperations</code></td><td class="ok">一致</td></tr>
+<tr><td>11</td><td>控制器尚未迁移</td><td><code>Expand</code>、<code>ROISelecter</code>、<code>RadioSelecter</code> 都参与触发</td><td>控件存在，条件可求值</td><td>控制器不是本阶段编译出的字段时不生成条件（其下游显隐随控件族接入）</td><td class="miss">未覆盖（S3 控件族）</td></tr>
+</table>
+<p><strong>契约补强</strong>：<code>ToolPresentation.Validate</code> 原先对条件取值直接 <code>ValueRules.Freeze</code>，多值条件（<code>object[]</code>）会被判成"非法文本取值"；现按逐项校验，与界面层 <code>Meets</code> 的多值判定一致。</p>
+<p><strong>验证</strong>：<code>dotnet test tests/SunEyeVision.UI.Tests --filter "FullyQualifiedName~Parameter"</code> → <strong>92/92 通过</strong>（新增 3 条：阈值六档取值合并、<code>RangArea</code> 容器条件落到两端、<code>CustomVisible</code> 门条件与控制器可见性相与）。渲染用例改为按原厂语义先落初值（<code>ThresholdType</code> 取声明默认值、<code>SelectBy*</code> 置启用）再断言行与区间行，因为原厂默认状态本就是"未钩选的筛选区间不显示"。</p>
+<p><strong>未覆盖</strong>：<code>or</code> 组合、跨节点条件（<code>名字.属性</code>）、<code>CustomVisible=False</code> 条件（要求控制器处于隐藏态）、无条件隐藏、控制器为折叠容器/选择器的门条件链；全部记在 6.8 第 8/11 项与 S3 待办，不当作已对齐。</p>
 
 <h2>七、阶段计划与门禁</h2>
 <table>
@@ -437,8 +457,8 @@ TextDisplayGroup   │  ●        ○          ●          ●          ●   
 <h3>未做</h3>
 <ul>
 <li class="miss">解释器层与原厂 <code>Apps.XmlParser.ParamTab</code>（313 个类）逐控件对照——S3 门禁。</li>
-<li class="miss"><code>MultiTrigger</code> 的 <code>LogicCondition</code> 优先级与多规则命中结算顺序取证——S3 门禁。</li>
-<li>触发器语义接入（显隐/清空/禁用），当前仅留痕在 <code>DeferredOperations</code>。</li>
+<li class="ok"><code>MultiTrigger</code> 求值语义已取证并对接（6.7 求值、6.8 编译期可见性）；<code>or</code> 组合与跨节点条件仍报错未实现。</li>
+<li class="part">触发器语义：可见性（含 <code>HiddenOperation</code>、<code>CustomVisible</code> 门条件）已编译进呈现声明；清空/禁用/赋值/初始化仍留痕在 <code>DeferredOperations</code>。</li>
 <li>其余 9 个共享组（<code>BottomCommandGroup</code> 123、<code>TextDisplayGroup</code> 82、<code>RoiSelectGroup</code> 58 等）与形状/继承选择器行控件。</li>
 <li>控件族（<code>Expand</code>、成对区间样式、<code>ButtonSelecter*</code>、<code>Command*</code>）与显示对象补齐。</li>
 <li>结果区联动重建（S5）、工具收薄（S6）、语言包整份资产入库（S6）。</li>
@@ -455,8 +475,9 @@ TextDisplayGroup   │  ●        ○          ●          ●          ●   
 <h2>十三、下一步</h2>
 <ol>
 <li><strong>解释器层对照</strong>：以 <code>Apps.XmlParser.ParamTab</code> 为基准，逐控件给出「原厂类 → 我方解析 → 一致/差异」，补齐 6.4 门禁。</li>
-<li><strong>触发器求值取证</strong>：<code>MultiTrigger.LogicCondition</code> 优先级、多规则结算顺序。</li>
-<li>继续 S2：为 <code>ImageSourceGroup</code> 出原件对照表（原厂路径:行号 | 原厂值 | 我方结果 | 判定），随后 <code>BottomCommandGroup</code>。</li>
+<li><strong>S3 第 4 项</strong>：选择器行控件（<code>RadioSelecter*</code>/<code>ButtonSelecter*</code>，含单选语言宽度 89/165 与 <code>ButtonSelecter</code> 字符串取值不归一），接线后 6.8 第 11 项的未覆盖控制器即可补齐。</li>
+<li><strong>S3 第 5 项</strong>：区间容器是否自建端口、端点订阅契约（6.5 第 5 项）。</li>
+<li>继续 S2：<code>BottomCommandGroup</code> 之后的共享组，每组出原件对照表。</li>
 </ol>
 
 </body></html>

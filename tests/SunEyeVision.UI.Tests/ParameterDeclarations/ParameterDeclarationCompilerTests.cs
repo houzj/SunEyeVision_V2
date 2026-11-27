@@ -157,6 +157,22 @@ public sealed class ParameterDeclarationCompilerTests
     }
 
     [Fact]
+    public void Visibility_merges_values_of_the_same_controller_into_one_condition()
+    {
+        var compiled = CompileBlob();
+        object[] Values(string fieldId)
+            => Assert.IsType<object[]>(compiled.Presentation.Fields.Single(field => field.FieldId == fieldId)
+                .Layout!.VisibleWhen!.Value);
+
+        // 原厂阈值模式：Polarity 出现在 1/2/4/5/6；LowThreshold 在 2/3；HightThreshold 仅 3。
+        var polarity = compiled.Presentation.Fields.Single(field => field.FieldId == "Polarity").Layout!.VisibleWhen!;
+        Assert.Equal("ThresholdType", polarity.FieldId);
+        Assert.Equal(new object[] { "1", "2", "4", "5", "6" }, Values("Polarity"));
+        Assert.Equal(new object[] { "2", "3" }, Values("LowThreshold"));
+        Assert.Equal(new object[] { "3" }, Values("HightThreshold"));
+    }
+
+    [Fact]
     public void Custom_visible_false_is_initial_hidden_not_permanently_abandoned()
     {
         var compiled = CompileBlob();
@@ -165,5 +181,66 @@ public sealed class ParameterDeclarationCompilerTests
         Assert.Contains("Polarity", compiled.InitiallyHidden);
         Assert.Contains("LowThreshold", compiled.InitiallyHidden);
         Assert.All(compiled.Presentation.Fields, field => Assert.False(field.Layout?.Abandon ?? false));
+    }
+
+    [Fact]
+    public void Range_container_visibility_reaches_both_endpoints()
+    {
+        var compiled = CompileBlob();
+        var lower = compiled.Presentation.Fields.Single(field => field.FieldId == "MinArea").Layout!.VisibleWhen!;
+        var upper = compiled.Presentation.Fields.Single(field => field.FieldId == "MaxArea").Layout!.VisibleWhen!;
+
+        // 原厂 RangArea 由 SelectByArea 的 HiddenOperation 控制：容器条件落到整行（两个端点）。
+        Assert.Equal("SelectByArea", lower.FieldId);
+        Assert.True(lower.Negate);
+        Assert.Equal(lower, upper);
+    }
+
+    [Fact]
+    public void Custom_visible_gate_keeps_the_controller_visible_requirement()
+    {
+        // 原厂 MultiTrigger：CurValue=True 且 CustomVisible=True → 显示从属字段（MultiTrigger.cs:137-140）。
+        // 控制器本身由 Mode==1 才显示，从属字段就必须与这条条件相与。
+        const string declaration = """
+            <AlgorithmTabRoot>
+              <Tabs><Tab Name="P"><Categorys><Category Name="C"><Items>
+                <Enumeration Name="Mode">
+                  <EnumEntrys>
+                    <EnumEntry><DisplayName>Off</DisplayName><Value>0</Value></EnumEntry>
+                    <EnumEntry><DisplayName>On</DisplayName><Value>1</Value></EnumEntry>
+                  </EnumEntrys>
+                  <Triggers>
+                    <Trigger>
+                      <Property>CurValue</Property>
+                      <Value>1</Value>
+                      <Setters><Setter><TargetName>Alpha</TargetName><OperationName>VisibleOperation</OperationName></Setter></Setters>
+                    </Trigger>
+                  </Triggers>
+                </Enumeration>
+                <Boolean Name="Alpha">
+                  <CustomVisible>False</CustomVisible>
+                  <Triggers>
+                    <MultiTrigger>
+                      <Conditions>
+                        <Condition><Property>CurValue</Property><Value>True</Value></Condition>
+                        <Condition><Property>CustomVisible</Property><Value>True</Value></Condition>
+                      </Conditions>
+                      <Setters><Setter><TargetName>Beta</TargetName><OperationName>VisibleOperation</OperationName></Setter></Setters>
+                    </MultiTrigger>
+                  </Triggers>
+                </Boolean>
+                <Integer Name="Beta" />
+              </Items></Category></Categorys></Tab></Tabs>
+            </AlgorithmTabRoot>
+            """;
+        using var stream = new System.IO.MemoryStream(System.Text.Encoding.UTF8.GetBytes(declaration));
+        var compiled = ParameterDeclarationCompiler.Compile(ParameterDeclarationParser.Parse(stream));
+
+        var beta = compiled.Presentation.Fields.Single(field => field.FieldId == "Beta");
+        Assert.Equal("Alpha", beta.Layout!.VisibleWhen!.FieldId);
+        Assert.Equal(new object[] { true }, Assert.IsType<object[]>(beta.Layout.VisibleWhen.Value));
+        var gate = Assert.Single(compiled.VisibilityGates["Beta"]);
+        Assert.Equal("Mode", gate.FieldId);
+        Assert.Equal(new object[] { "1" }, Assert.IsType<object[]>(gate.Value));
     }
 }

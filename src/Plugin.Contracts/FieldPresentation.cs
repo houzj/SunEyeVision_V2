@@ -121,12 +121,12 @@ public sealed class ToolPresentation
                 if(string.IsNullOrWhiteSpace(layout.Page)||string.IsNullOrWhiteSpace(layout.Section)||layout.DecimalPlaces is <0 or >15)
                     throw new ArgumentException("Invalid field layout.");
                 if(layout.VisibleWhen is {} condition)
-                {if(!ports.TryGetValue(condition.FieldId,out var controller))throw new ArgumentException("Visibility references an undeclared field.");ValueRules.Freeze(controller,condition.Value);}
+                {if(!ports.TryGetValue(condition.FieldId,out var controller))throw new ArgumentException("Visibility references an undeclared field.");FreezeCondition(controller,condition.Value);}
                 if(layout.OrVisibleWhen is {} alternative)
                 {
                     if(layout.VisibleWhen is null||!ports.TryGetValue(alternative.FieldId,out var controller))
                         throw new ArgumentException("Alternative visibility requires a primary condition and a declared field.");
-                    ValueRules.Freeze(controller,alternative.Value);
+                    FreezeCondition(controller,alternative.Value);
                 }
                 if(layout.PairWith is {} paired&&(paired==port.Id||!ports.TryGetValue(paired,out var other)||other.Type!=port.Type||port.Type.Shape!=ValueShape.Scalar||port.Type.Scalar is not (ScalarKind.Int64 or ScalarKind.Float64)))
                     throw new ArgumentException("A range requires two distinct declared numeric fields of the same type.");
@@ -173,6 +173,16 @@ public sealed class ToolPresentation
                 ||(ports[region.RegionSourceFieldId].EditModes&FieldEditModes.Reference)==0)
                 throw new ArgumentException("Region modes and editing capabilities must agree with their four typed roles.");
         }
+    }
+    /// <summary>
+    /// 条件取值校验：原厂同一控制器多取值合并成一条条件（Trigger.Value 支持 "|"），
+    /// 因此取值可能是数组；数组按"任一相等"判定，逐项校验。
+    /// </summary>
+    private static void FreezeCondition(Port controller, object? value)
+    {
+        if(value is not object?[] many){ValueRules.Freeze(controller,value);return;}
+        if(many.Length==0)throw new ArgumentException("A multi-value visibility condition must list at least one value.");
+        foreach(var item in many)ValueRules.Freeze(controller,item);
     }
     private static bool IsGeometryDefinition(TypeRef type)=>type.Shape==ValueShape.Geometry
         ||type.Shape==ValueShape.Sequence&&IsGeometryDefinition(type.Element!)

@@ -40,9 +40,20 @@ public sealed class ParameterDeclarationRenderTests
         if (System.Windows.Application.Current is null) SunEyeVision.TestShared.WpfTestDispatcher.RequireHiddenDesktop();
 
         var compiled = CompileBlob();
+        // 原厂的极性/上下阈值由 ThresholdType 控制，各筛选区间由 SelectBy* 开关控制
+        // （HiddenOperation/VisibleOperation），这里把它们置成"启用"再验证行与区间行的组装。
+        var settings = new Dictionary<string, ParameterSetting>(StringComparer.Ordinal)
+        {
+            ["ThresholdType"] = new ConstantSetting(compiled.DeclaredDefaults["ThresholdType"])
+        };
+        foreach (var port in compiled.Schema.Inputs)
+        {
+            if (port.Id.StartsWith("SelectBy", StringComparison.Ordinal) && port.Type == TypeRef.ScalarOf(ScalarKind.Boolean))
+                settings[port.Id] = new ConstantSetting(true);
+        }
         var draft = new FieldSettingsDraft(
             compiled.Schema,
-            new FieldSettings(compiled.Schema.Inputs, new Dictionary<string, ParameterSetting>(StringComparer.Ordinal)));
+            new FieldSettings(compiled.Schema.Inputs, settings));
 
         UiRuntime.Run(() =>
         {

@@ -67,13 +67,15 @@ public sealed class PointPointMeasureTool : IToolDefinition<PointPointMeasureSet
     {
         var columns = new[]
         {
-            new ResultColumnDescriptor("module-status", "模块状态", new(PointPointMeasureOutput.Status)),
-            new ResultColumnDescriptor("module-time", "模块耗时", new(PointPointMeasureOutput.RunTime), "ms", DecimalPlaces: 3),
-            new ResultColumnDescriptor("point-1", "测量点1", new(PointPointMeasureOutput.Rows, new[] { PointPointMeasureOutput.MeasurePoint1 })),
-            new ResultColumnDescriptor("point-2", "测量点2", new(PointPointMeasureOutput.Rows, new[] { PointPointMeasureOutput.MeasurePoint2 })),
-            new ResultColumnDescriptor("midpoint", "中点", new(PointPointMeasureOutput.Rows, new[] { PointPointMeasureOutput.Midpoint })),
+            // 原厂 IMVSP2PMeasureModu Display.xml 的 Result List：
+            // Colume="P2P1Angle,P2P1Dist,PointMidX,PointMidY"（Num=1）。
+            // 模块状态/耗时与「测量点1/2」不是原厂表列；中点按 X/Y 两列展开。
             new ResultColumnDescriptor("angle", "角度", new(PointPointMeasureOutput.Angle), "deg", DecimalPlaces: 3),
-            new ResultColumnDescriptor("dist", "距离", new(PointPointMeasureOutput.Dist), DecimalPlaces: 3)
+            new ResultColumnDescriptor("dist", "距离", new(PointPointMeasureOutput.Dist), DecimalPlaces: 3),
+            new ResultColumnDescriptor("midpoint-x", "中点X",
+                new(PointPointMeasureOutput.Rows, new[] { PointPointMeasureOutput.Midpoint, "x" }), DecimalPlaces: 3),
+            new ResultColumnDescriptor("midpoint-y", "中点Y",
+                new(PointPointMeasureOutput.Rows, new[] { PointPointMeasureOutput.Midpoint, "y" }), DecimalPlaces: 3)
         };
         var projection = new ResultProjectionDescriptor(ResultProjectionKind.PropertyList, ResultCardinality.One, columns);
         var errors = projection.Validate(new PointPointMeasureTool().ResultSchema);

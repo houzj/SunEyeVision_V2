@@ -38,15 +38,21 @@ public sealed class ColorExtractDeclarationTests
     public void Describe_declares_one_image_reference_input_and_all_original_output_ports()
     {
         var schema = ColorExtractTool.Schema;
-        var input = Assert.Single(schema.Inputs);
-        Assert.Equal(ColorExtractTool.ImageInput, input.Id);
+        var input = Assert.Single(schema.Inputs, port => port.Id == ColorExtractTool.ImageInput);
         Assert.Equal(TypeRef.ResourceOf(ResourceKind.Image), input.Type);
         Assert.True(input.Required);
         Assert.Equal(FieldEditModes.Reference, input.EditModes);
         Assert.Equal(ColorExtractTool.ImageInput, schema.WorkflowImageInputId);
         Assert.Equal(ColorExtractOutput.Ports, schema.Outputs);
-        // 原件输入还有 InputROI/InputROIAnnulus/位置修正；本批未实现，不得声明成无法产出的空端口。
-        Assert.Single(schema.Inputs);
+        // 原厂 Tab_ROI Area（RoiSelectGroup / InheritWayGroup2 / AssistGroup）带来的端口：
+        // 本地 ROI 文档、继承方式、矩形/圆形两个来源与成员数值、位置修正来源。
+        foreach (var id in new[]
+                 {
+                     ColorExtractRoi.LocalDocumentId, ColorExtractRoi.ModeId,
+                     ColorExtractRoi.RectangleSource, ColorExtractRoi.AnnulusSource,
+                     ColorExtractAssist.ModeId, ColorExtractAssist.Information
+                 })
+            Assert.Contains(schema.Inputs, port => port.Id == id);
         var tool = new ColorExtractTool();
         Assert.Equal(ColorExtractOutput.Ports, tool.ResultSchema.Outputs);
     }
@@ -70,7 +76,8 @@ public sealed class ColorExtractDeclarationTests
         }
         Assert.Equal(NumericStorage.Float32, ColorExtractOutput.Ports.Single(port => port.Id == ColorExtractOutput.TotalArea).Storage);
         Assert.Equal(NumericStorage.Int32, ColorExtractOutput.Ports.Single(port => port.Id == ColorExtractOutput.ModuleStatus).Storage);
-        var schema = ColorExtractTool.Schema;
+        // 显示对象属于结果契约（ManifestCompiler.ExecutionSchema:215-217 执行契约只声明端口）。
+        var schema = new ColorExtractTool().ResultSchema;
         Assert.False(schema.FindOutputDisplay(ColorExtractOutput.ModuleStatus)!.DisplayInResultPanel);
         foreach (var portId in expected.Keys) Assert.NotNull(schema.FindOutputDisplay(portId));
         var roi = schema.FindOutputDisplay(ColorExtractOutput.Roi)!;
@@ -86,10 +93,13 @@ public sealed class ColorExtractDeclarationTests
         var settings = new ColorExtractSettings();
         Assert.Equal("255,0,255,0,255,0,1,0,1", settings.ColorRange);
         Assert.False(settings.AreaLimitEnabled);
-        Assert.Equal(1L, settings.AreaLimitLow);
-        Assert.Equal(9999999L, settings.AreaLimitHigh);
+        // 原厂 RangeAreaLimit 是 FloatBettween（Float 子项），不是整数范围。
+        Assert.Equal(1d, settings.AreaLimitLow);
+        Assert.Equal(9999999d, settings.AreaLimitHigh);
+        Assert.False(settings.PositionCorrectionEnabled);
         Assert.Equal(new[]
         {
+            ColorExtractFields.PositionCorrectionEnabled,
             ColorExtractFields.ColorRange, ColorExtractFields.AreaLimitEnabled,
             ColorExtractFields.AreaLimitLow, ColorExtractFields.AreaLimitHigh
         }, new ColorExtractTool().SettingsSchema.Inputs.Select(port => port.Id).ToArray());
@@ -107,7 +117,10 @@ public sealed class ColorExtractDeclarationTests
         var low = fields[ColorExtractFields.AreaLimitLow];
         var high = fields[ColorExtractFields.AreaLimitHigh];
         Assert.Equal(ColorExtractFields.AreaLimitHigh, low.Layout!.PairWith);
-        Assert.Equal("面积上限", low.Layout.PairDisplayName);
+        // 原厂 FloatBettween 的 DisplayName = RunParam_Area Range（zh-cn：面积范围）。
+        Assert.Equal("面积范围", low.Layout.PairDisplayName);
+        Assert.Equal(DeclaredFieldTemplateKey.FloatBettween, low.DisplayType);
+        Assert.Equal(DeclaredFieldTemplateKey.Float, high.DisplayType);
         Assert.Equal(0d, low.Layout.Minimum!.Value);
         Assert.Equal(9999999d, low.Layout.Maximum!.Value);
         Assert.Equal(0, low.Layout.DecimalPlaces!.Value);
@@ -179,8 +192,8 @@ public sealed class ColorExtractDeclarationTests
         var materialized = Assert.IsType<ColorExtractSettings>(tool.MaterializeSettings(values));
         Assert.Equal("255,0,0,0,0,0,1,0,1", materialized.ColorRange);
         Assert.True(materialized.AreaLimitEnabled);
-        Assert.Equal(3L, materialized.AreaLimitLow);
-        Assert.Equal(40L, materialized.AreaLimitHigh);
+        Assert.Equal(3d, materialized.AreaLimitLow);
+        Assert.Equal(40d, materialized.AreaLimitHigh);
         var merged = tool.ReadSettings(new ColorExtractSettings()).CopyValues()
             .ToDictionary(pair => pair.Key, pair => pair.Value, StringComparer.Ordinal);
         merged[ColorExtractFields.ColorRange] = "10,0,20,0,30,0,3,0,1";
@@ -192,8 +205,8 @@ public sealed class ColorExtractDeclarationTests
             {
                 [ColorExtractFields.ColorRange] = "255",
                 [ColorExtractFields.AreaLimitEnabled] = false,
-                [ColorExtractFields.AreaLimitLow] = 1L,
-                [ColorExtractFields.AreaLimitHigh] = 9999999L
+                [ColorExtractFields.AreaLimitLow] = 1d,
+                [ColorExtractFields.AreaLimitHigh] = 9999999d
             })));
         Assert.Throws<ArgumentException>(() => new InputValues(tool.SettingsSchema.Inputs,
             new Dictionary<string, object?> { ["unknown.field"] = "1" }));
@@ -216,16 +229,16 @@ public sealed class ColorExtractDeclarationTests
         {
             [ColorExtractFields.ColorRange] = new ConstantSetting("255,0,255,0,0,0,1,0,1"),
             [ColorExtractFields.AreaLimitEnabled] = new ConstantSetting(true),
-            [ColorExtractFields.AreaLimitLow] = new ConstantSetting(2L),
-            [ColorExtractFields.AreaLimitHigh] = new ConstantSetting(20L)
+            [ColorExtractFields.AreaLimitLow] = new ConstantSetting(2d),
+            [ColorExtractFields.AreaLimitHigh] = new ConstantSetting(20d)
         }, _ => { });
         var edited = session.CaptureValidatedFields();
         Assert.Equal("255,0,255,0,0,0,1,0,1", Assert.IsType<ConstantSetting>(edited.Read(ColorExtractFields.ColorRange)).Value);
         Assert.Equal(true, Assert.IsType<ConstantSetting>(edited.Read(ColorExtractFields.AreaLimitEnabled)).Value);
-        Assert.Equal(2L, Assert.IsType<ConstantSetting>(edited.Read(ColorExtractFields.AreaLimitLow)).Value);
-        Assert.Equal(20L, Assert.IsType<ConstantSetting>(edited.Read(ColorExtractFields.AreaLimitHigh)).Value);
+        Assert.Equal(2d, Assert.IsType<ConstantSetting>(edited.Read(ColorExtractFields.AreaLimitLow)).Value);
+        Assert.Equal(20d, Assert.IsType<ConstantSetting>(edited.Read(ColorExtractFields.AreaLimitHigh)).Value);
         // 非法区间文本与颠倒的面积上下限在编辑期给出明确诊断（IToolKnownSettingsValidation）。
-        FieldSettings Known(object range, bool enabled, long low, long high)
+        FieldSettings Known(object range, bool enabled, double low, double high)
             => new(new ColorExtractTool().SettingsSchema.Inputs, new Dictionary<string, ParameterSetting>
             {
                 [ColorExtractFields.ColorRange] = new ConstantSetting(range),
@@ -233,13 +246,13 @@ public sealed class ColorExtractDeclarationTests
                 [ColorExtractFields.AreaLimitLow] = new ConstantSetting(low),
                 [ColorExtractFields.AreaLimitHigh] = new ConstantSetting(high)
             });
-        var invalidText = Assert.Single(tool.ValidateKnownSettings(Known("255,0", false, 1L, 9999999L)));
+        var invalidText = Assert.Single(tool.ValidateKnownSettings(Known("255,0", false, 1d, 9999999d)));
         Assert.Equal("COLOR_EXTRACT_RANGE_INVALID", invalidText.Code);
         Assert.Equal(ColorExtractFields.ColorRange, invalidText.FieldId);
-        var inverted = Assert.Single(tool.ValidateKnownSettings(Known("255,0,0,0,0,0,1,0,1", true, 500L, 100L)));
+        var inverted = Assert.Single(tool.ValidateKnownSettings(Known("255,0,0,0,0,0,1,0,1", true, 500d, 100d)));
         Assert.Equal("COLOR_EXTRACT_AREA_LIMIT", inverted.Code);
         Assert.Equal(ColorExtractFields.AreaLimitHigh, inverted.FieldId);
-        Assert.Empty(tool.ValidateKnownSettings(Known("255,0,0,0,0,0,1,0,1", true, 1L, 9999999L)));
+        Assert.Empty(tool.ValidateKnownSettings(Known("255,0,0,0,0,0,1,0,1", true, 1d, 9999999d)));
     }
 
     [Fact]
@@ -262,5 +275,14 @@ public sealed class ColorExtractDeclarationTests
                 Assert.All(new[] { "center", "width", "height", "angle-degrees" },
                     member => Assert.NotNull(node!.Children.SingleOrDefault(child => child.FieldId == member)));
         }
+    }
+
+    [Fact]
+    public void History_record_matches_the_original_datarecord_template()
+    {
+        // 原厂 datarecord：Content="Module Status:{0} area:{1}" Mapping="ModuStatus,TotalArea"。
+        var record = Assert.Single(new ColorExtractTool().ResultSchema.ResultRecords);
+        Assert.Equal("Module Status:{0} area:{1}", record.Content);
+        Assert.Equal(new[] { ColorExtractOutput.ModuleStatus, ColorExtractOutput.TotalArea }, record.Mapping);
     }
 }

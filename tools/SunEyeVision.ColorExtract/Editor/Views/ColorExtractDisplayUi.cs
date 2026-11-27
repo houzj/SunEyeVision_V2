@@ -17,7 +17,7 @@ internal static class ColorExtractDisplayUi
             ColorExtractResultDisplay.CheckZoneAnnular
         };
         public IReadOnlyList<string> VisibilityGroups { get; } = Array.Empty<string>();
-        public string? TextGroup => null;
+        public string? TextGroup => ColorExtractResultDisplay.Text;
         public IReadOnlyList<string> GraphicRoles { get; } = new[] { "visible", "ok", "ng", "opacity", "width" };
         public IReadOnlyList<string> TextRoles { get; } = Array.Empty<string>();
         public string FieldId(string group, string role) => group + "." + role;

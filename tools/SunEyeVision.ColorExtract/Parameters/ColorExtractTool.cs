@@ -61,8 +61,8 @@ public sealed class ColorExtractTool : ToolDefinition<ColorExtractSettings, Colo
         return errors.AsReadOnly();
     }
 
-    private static long? Constant(FieldSettings settings, string fieldId)
-        => settings.Read(fieldId) is ConstantSetting { Value: long value } ? value : null;
+    private static double? Constant(FieldSettings settings, string fieldId)
+        => settings.Read(fieldId) is ConstantSetting { Value: double value } ? value : null;
 
     public override ToolCapabilities Capabilities() => new(new[] { "halcon" });
 

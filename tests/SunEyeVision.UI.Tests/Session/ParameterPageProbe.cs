@@ -61,6 +61,14 @@ internal sealed class ProbeSession : IDisposable
         _rows = UiRuntime.Visuals<DeclaredFieldRow>(Window.Editor).ToArray();
     }
 
+    /// <summary>切到指定页签并重新读取（懒构建页在此物化）。</summary>
+    public void SelectPage(int index)
+    {
+        var tabs = UiRuntime.Visuals<TabControl>(Window.Editor).First();
+        tabs.SelectedIndex = index;
+        Reload();
+    }
+
     public DeclaredFieldRow Row(string fieldId)
         => _rows.SingleOrDefault(row => row.FieldId == fieldId)
            ?? throw new InvalidOperationException($"参数页没有字段 {fieldId}；现有：{string.Join(",", _rows.Select(row => row.FieldId))}");

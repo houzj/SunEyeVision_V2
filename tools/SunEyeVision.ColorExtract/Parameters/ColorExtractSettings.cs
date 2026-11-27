@@ -5,14 +5,16 @@ namespace SunEyeVision.Tool.ColorExtract.Runtime;
 /// <summary>唯一的持久化设置来源；一次调用只使用一份冻结值。</summary>
 public sealed record ColorExtractSettings : IToolSettings<ColorExtractSettings>
 {
+    /// <summary>原厂 AssistGroup（Assist0）开关，默认关闭。</summary>
+    public bool PositionCorrectionEnabled { get; init; }
     /// <summary>原厂 InputColorRange（ColorExtractList 序列化文本）。</summary>
     public string ColorRange { get; init; } = ColorExtractRanges.DefaultSerialized;
     /// <summary>原厂 AreaLimitEnable，DefaultValue=False。</summary>
     public bool AreaLimitEnabled { get; init; }
-    /// <summary>原厂 RangeAreaLimit 下限，对应 AreaLimitLow，DefaultValue=1。</summary>
-    public long AreaLimitLow { get; init; } = 1;
-    /// <summary>原厂 RangeAreaLimit 上限，对应 AreaLimitHigh，DefaultValue=9999999。</summary>
-    public long AreaLimitHigh { get; init; } = ColorExtractFields.MaximumAreaLimit;
+    /// <summary>原厂 RangeAreaLimit 下限（Float），对应 AreaLimitLow，DefaultValue=1。</summary>
+    public double AreaLimitLow { get; init; } = 1;
+    /// <summary>原厂 RangeAreaLimit 上限（Float），对应 AreaLimitHigh，DefaultValue=9999999。</summary>
+    public double AreaLimitHigh { get; init; } = ColorExtractFields.MaximumAreaLimit;
 
     public ColorExtractSettings Freeze() => this;
 

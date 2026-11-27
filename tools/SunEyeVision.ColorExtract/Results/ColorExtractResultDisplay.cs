@@ -11,4 +11,8 @@ public static class ColorExtractResultDisplay
     public const string FixtureInitPoint = "display.fixture-init-point";
     public const string FixtureRunPoint = "display.fixture-run-point";
     public const string CheckZoneAnnular = "display.check-zone-annular";
+    /// <summary>文本显示（原件 Display.xml 的 Show Text）。</summary>
+    public const string Text = "display.text";
+    /// <summary>文本默认内容：原件是 "Result:{0}" 绑定 ModuStatus。</summary>
+    public const string TextContent = "Result:{模块状态}";
 }

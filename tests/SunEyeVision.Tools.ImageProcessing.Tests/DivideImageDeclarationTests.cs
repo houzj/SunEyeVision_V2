@@ -77,7 +77,8 @@ public sealed class DivideImageDeclarationTests
         Assert.Equal(ValueShape.Sequence, DivideImageOutput.RectsType.Shape);
         Assert.Equal(DivideImageOutput.RectType, DivideImageOutput.RectsType.Element);
         Assert.Null(DivideImageOutput.RectsType.Count.Maximum);
-        var schema = DivideImageTool.Schema;
+        // 显示对象属于结果契约（ManifestCompiler.ExecutionSchema:215-217 执行契约只声明端口）。
+        var schema = new DivideImageTool().ResultSchema;
         Assert.False(schema.FindOutputDisplay(DivideImageOutput.ModuleStatus)!.DisplayInResultPanel);
         foreach (var portId in expected.Keys) Assert.NotNull(schema.FindOutputDisplay(portId));
         foreach (var portId in new[] { DivideImageOutput.Roi, DivideImageOutput.Rects })

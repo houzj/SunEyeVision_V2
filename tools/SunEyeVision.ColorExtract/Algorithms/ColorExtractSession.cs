@@ -58,7 +58,10 @@ internal sealed class ColorExtractSession : IToolSession<ColorExtractSettings, C
             var frameAddress = new ImageFrameAddress(Guid.NewGuid(), "color-extract:" + invocation.Context.Identity.NodeId,
                 invocation.Context.Identity, ColorExtractOutput.Image);
             var result = ColorExtraction.Run(frame, inputImage, frameAddress, resources, ranges,
-                settings.AreaLimitEnabled, (int)settings.AreaLimitLow, (int)settings.AreaLimitHigh, cancellation);
+                settings.AreaLimitEnabled,
+                // 原厂 RangeAreaLimit 是 Float，连通域面积是整数：area ≥ low ⇔ area ≥ ceil(low)，
+                // area ≤ high ⇔ area ≤ floor(high)，直接截断会在 5.5 这类边界上判错。
+                (int)Math.Ceiling(settings.AreaLimitLow), (int)Math.Floor(settings.AreaLimitHigh), cancellation);
             cancellation.ThrowIfCancellationRequested();
             var elapsed = System.Diagnostics.Stopwatch.GetElapsedTime(moduleStarted).TotalMilliseconds;
             var values = new Dictionary<string, object?>

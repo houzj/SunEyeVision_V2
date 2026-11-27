@@ -15,6 +15,8 @@ public static class ColorExtractFields
     public const string AreaLimitLow = "proc.area-limit-low";
     /// <summary>原厂 RangeAreaLimit 上限（AreaLimitHigh）。</summary>
     public const string AreaLimitHigh = "proc.area-limit-high";
+    /// <summary>原厂 AssistGroup 开关（Assist0 = Fixture），位于基本参数/ROI区域末尾。</summary>
+    public const string PositionCorrectionEnabled = "roi.position-correction";
 
     /// <summary>
     /// 面积下界 0：原厂 <c>IMVSColorExtractModuAlgorithmTab.xml</c> 声明

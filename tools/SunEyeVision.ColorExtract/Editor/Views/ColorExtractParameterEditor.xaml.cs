@@ -4,16 +4,33 @@ using System.Collections.Generic;
 using System.Linq;
 using SunEyeVision.Plugin.Contracts;
 using SunEyeVision.Plugin.Wpf.Presenters.Parameters;
+using SunEyeVision.Tool.ColorExtract.Runtime;
 
 namespace SunEyeVision.Tool.ColorExtract.Wpf.Views;
 
 /// <summary>设计器与运行时共用同一套参数组装链，不另造预览模型。</summary>
 public partial class ColorExtractParameterEditor : UserControl, IToolSettingsView, IToolSettingsViewReady
 {
+    /// <summary>
+    /// 原厂 Tab_ROI Area：RoiSelectGroup → ROISelecter(Box SectorRing Sector) →
+    /// InheritWayGroup2（四个继承模式）→ AssistGroup；行抑制、编辑宿主与联动由平台统一完成。
+    /// </summary>
+    private static readonly NativeStandardBasicPageSpec BasicPageSpec = new()
+    {
+        RoiFieldIds = ColorExtractRoi.Ports.Select(port => port.Id).ToArray(),
+        PositionCorrectionFieldId = Runtime.ColorExtractFields.PositionCorrectionEnabled,
+        ComposeRoi = (inputs, attach, observe) => ColorExtractRoi.Add(inputs, attach, observe),
+        ComposeAssist = ColorExtractAssist.Add,
+        CreateRoiDocument = ColorExtractLocalRoi.Create,
+        // 原厂 ROISelection="Box SectorRing Sector"。
+        RoiShapes = new[] { "Box", "SectorRing", "Sector" }
+    };
+
     private event Action? ViewChanged;
     private bool _disposed;
     private long _generation;
     private ColorExtractRangePanel? _rangePanel;
+    private NativeStandardBasicPage? _basicPage;
 
     public ColorExtractParameterEditor()
     {
@@ -40,6 +57,7 @@ public partial class ColorExtractParameterEditor : UserControl, IToolSettingsVie
         };
         var anchored = (options.AdditionalAnchoredContents ?? Array.Empty<AnchoredSettingsContent>()).ToList();
         anchored.Add(new AnchoredSettingsContent(Runtime.ColorExtractFields.ColorRange, panel, InsertBefore: true));
+        var previousPageBuilt = options.PageBuilt;
         // 有图像输入就必须声明输入区落位；颜色卡片是本工具已声明的首个分组。
         Editor.Bind(draft, ColorExtractDisplayUi.Configure(options) with
         {
@@ -52,7 +70,15 @@ public partial class ColorExtractParameterEditor : UserControl, IToolSettingsVie
             HeaderlessSectionAnchors = (options.HeaderlessSectionAnchors ?? new HashSet<string>(StringComparer.Ordinal))
                 .Append(Runtime.ColorExtractFields.ColorRange)
                 .ToHashSet(StringComparer.Ordinal),
-            AdditionalAnchoredContents = anchored
+            AdditionalAnchoredContents = anchored,
+            // ROI/Assist 组在基本参数页组装：原厂该页只有输入源 + ROI 区域。
+            PageBuilt = (page, fields, input) =>
+            {
+                previousPageBuilt?.Invoke(page, fields, input);
+                if (page != Runtime.ColorExtractFields.BasicPage || input is not DeclaredInputFieldsView inputs) return;
+                _basicPage?.Dispose();
+                _basicPage = NativeStandardBasicPage.Compose(inputs, fields, options, BasicPageSpec);
+            }
         });
         if (generation != _generation || _disposed) throw new InvalidOperationException("色彩提取参数组合已重新绑定或关闭。");
         Editor.Changed += OnFieldsChanged;
@@ -78,6 +104,8 @@ public partial class ColorExtractParameterEditor : UserControl, IToolSettingsVie
     {
         if (_disposed) return; _disposed = true; _generation++;
         Editor.Changed -= OnFieldsChanged;
-        ViewChanged = null; _rangePanel = null; Editor.Dispose();
+        ViewChanged = null; _rangePanel = null;
+        _basicPage?.Dispose(); _basicPage = null;
+        Editor.Dispose();
     }
 }

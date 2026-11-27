@@ -107,6 +107,25 @@ public sealed class ParameterTemplateInteractionTests
     }
 
     [Fact]
+    public void All_original_roi_button_styles_are_migrated()
+    {
+        // 证据：AppsStyle/ButtonStyle/ToggleButtonStyle.xaml 的 22 个 *RoiBtnStyle；
+        // 全部按钮样式必须在资源字典中可解析，不能只迁本方用到的 4 个再冒充全族。
+        var dictionary = (ResourceDictionary)System.Windows.Application.LoadComponent(new Uri(
+            "/SunEyeVision.Plugin.Wpf;component/Themes/Native/Composition/Regions/RoiResources.xaml", UriKind.Relative));
+        string[] keys =
+        [
+            "fullscreenRoiBtnStyle", "BoxRoiBtnStyle", "RingRoiBtnStyle", "SectorRoiBtnStyle", "PolygonRoiBtnStyle",
+            "OverSectorRoiBtnStyle", "UroBoxRoiBtnStyle", "LineBoxRoiBtnStyle", "LineCaliperRoiBtnStyle",
+            "LineCaliperComRoiBtnStyle", "CircleCaliperRoiBtnStyle", "CircleCaliperComRoiBtnStyle",
+            "SectorCaliperRoiBtnStyle", "PolygonCaliperRoiBtnStyle", "DoubleBoxRoiBtnStyle",
+            "QuadraBoxRoiBtnStyle", "PointRoiBtnStyle", "CircleMesRoiBtnStyle", "MatrixCircleRoiBtnStyle",
+            "CoordinateRoiBtnStyle", "EllipseRoiBtnStyle", "LineRoiBtnStyle"
+        ];
+        Assert.All(keys, key => Assert.True(dictionary.Contains(key), $"缺少原厂按钮样式：{key}"));
+    }
+
+    [Fact]
     public void Current_result_tab_visibility_follows_datalist_declaration()
     {
         if (System.Windows.Application.Current is null) SunEyeVision.TestShared.WpfTestDispatcher.RequireHiddenDesktop();

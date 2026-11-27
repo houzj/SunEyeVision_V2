@@ -397,6 +397,11 @@ blockquote{border-left:4px solid #e2b13c;background:#fffaf0;margin:12px 0;paddin
 <p><strong>首次运行前</strong>：新增 <code>MainWindowViewModel.SelectedNodeDeclaresDataList()</code>，直接向 <code>DocumentSession.GetNodeResultPresentation</code> 取 <code>ResultDisplayDescriptor</code>（不依赖发布/快照），presenter 优先用它、过渡态再退回最近状态。新增用例 <code>Current_result_tab_is_visible_before_first_run_for_datalist_tools</code> 断言 Blob 未执行时页签已可见。</p>
 <p><strong>未做</strong>：双缓冲、执行计数刷新、节点绑定三项未动。</p>
 
+<h3>6.18 全族形状一次实施·第 1 层：按钮样式全量迁移（#38，2026-11-28）</h3>
+<p>按“所有族一次实施”的口径，先做可以完整闭合的第一层：原厂 <code>AppsStyle/ButtonStyle/ToggleButtonStyle.xaml</code> 的 22 个 <code>*RoiBtnStyle</code> 全部迁入 <code>RoiResources.xaml</code>，图标路径改指本仓库 <code>Themes/Assets/Native/Composition/SharedStyles/Resources</code>（已逐一核对 22 个图标文件存在）。此前只有 7 个样式（含 Line/CircleMes）。</p>
+<p><strong>验证</strong>：全量 Release 0 错误；新增 <code>All_original_roi_button_styles_are_migrated</code> 1/1，断言 22 个模板键都能从资源字典解析。</p>
+<p><strong>边界</strong>：这一层只证明“按钮外观”齐备，不代表形状可用；缺几何契约/投影/绘制入口的族仍由现有 <code>NotSupportedException</code> 守卫阻断，不冒充已实现。第 2 层按几何契约逐族接投影、会话、绘制与写回。</p>
+
 <h2>七、阶段计划与门禁</h2>
 <table>
 <tr><th>阶段</th><th>内容</th><th>准出门（全部满足才进下一阶段）</th></tr>

@@ -389,6 +389,27 @@ public sealed partial class BlobParameterDefinition
         :throw new InvalidDataException("Unknown Blob parameter: "+id);
     private double? Number(string id,string attribute)=>_fields[id].Attribute(attribute) is not {} item?null:Finite(_fields[id],attribute);
     public bool Contains(string id)=>_schema.Contains(id);
+    /// <summary>本方设置属性名 → 原厂 AlgorithmTab 控件名；未列出的同名字段直接同名。</summary>
+    private static readonly Dictionary<string,string> ControlNames=new(StringComparer.Ordinal)
+    {
+        ["SegmentationMode"]="ThresholdType",
+        ["Type"]="Polarity",
+        ["ThresholdSoftness"]="Softness",
+        ["IsAreaFilterEnabled"]="SelectByArea",
+        ["IsCircularityFilterEnabled"]="SelectByCircularuty",
+        ["IsRectangularityFilterEnabled"]="SelectByRectangularity",
+        ["OutputBlobImage"]="BolbImageEnable",
+        ["OutputBinaryImage"]="BinaryImageEnable",
+        ["Connectivity"]="connectivity",
+        ["IsPositionCorrectionEnabled"]="Assist0",
+    };
+    public string ControlNameForSettings(string property)
+    {
+        if(ControlNames.TryGetValue(property,out var alias))return alias;
+        if(_fields.TryGetValue(property,out var field)&&(string?)field.Attribute("bindingName") is {} binding)
+            return binding;
+        return property;
+    }
     public string WorkflowImageInputId=>_schema.WorkflowImageInputId;
     public FieldPresentation InputPresentation(Port port,int order)=>_schema.InputPresentation(port,order);
     public string Label(string id)=>_schema.Label(id);

@@ -564,6 +564,11 @@ blockquote{border-left:4px solid #e2b13c;background:#fffaf0;margin:12px 0;paddin
 <p>按 <code>bindingName</code> 反向映射后检查 <code>BlobSettings</code>：仍有 <code>SegmentationMode</code>、<code>Type</code>、<code>IsAreaFilterEnabled</code>、<code>IsCircularityFilterEnabled</code>、<code>IsRectangularityFilterEnabled</code> 等设置属性找不到对应编译端口。说明原厂完整 AlgorithmTab 与现有设置模型之间不只是名称差异，还存在“本方设置模型有、原厂界面没有”的字段。</p>
 <p><strong>结论</strong>：Blob 切换前必须先逐项裁定这些字段：是界面派生（由其他控件组合/触发器产生，应移除独立控件）、还是原厂在其他 XML/被注释段落里。未裁定前不切换 <code>SettingsSchema</code>，诊断用例未入库。</p>
 
+<h3>6.45 Blob 设置属性→原厂控件名映射闭合（#31，2026-11-28）</h3>
+<p>在 <code>BlobParameterDefinition</code> 增加 <code>ControlNameForSettings</code>：优先用 <code>bindingName</code>，再用显式别名补齐语义化属性名。关键映射：<code>SegmentationMode→ThresholdType</code>、<code>Type→Polarity</code>、<code>ThresholdSoftness→Softness</code>、<code>IsAreaFilterEnabled→SelectByArea</code>、<code>OutputBlobImage→BolbImageEnable</code>、<code>OutputBinaryImage→BinaryImageEnable</code>、<code>Connectivity→connectivity</code>、<code>IsPositionCorrectionEnabled→Assist0</code>。</p>
+<p><strong>验证</strong>：Blob Runtime 0 错误；<code>Every_settings_property_maps_to_a_compiled_control</code> 通过（所有 <code>BlobSettings</code> 属性都能映射到编译产物端口），共 2/2。</p>
+<p><strong>下一步</strong>：用该映射把编译产物的端口 id 改写成设置属性 id，构建切换用的 ToolSchema，再替换 <code>SettingsSchema</code> 并跑三页签回归。</p>
+
 <h2>七、阶段计划与门禁</h2>
 <table>
 <tr><th>阶段</th><th>内容</th><th>准出门（全部满足才进下一阶段）</th></tr>

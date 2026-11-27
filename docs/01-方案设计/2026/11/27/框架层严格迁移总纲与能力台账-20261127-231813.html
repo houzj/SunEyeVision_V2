@@ -333,6 +333,19 @@ blockquote{border-left:4px solid #e2b13c;background:#fffaf0;margin:12px 0;paddin
 
 <p><strong>/goal 驱动复核（2026-11-28，#34 的真实阻塞）</strong>：本轮按 /goal 自动领取 #34 后重新查了宿主能力，发现缺的不是样式而是<strong>绘制引擎</strong>：<code>NativeRoiEditor.cs:115-118</code> 只把 rectangle/annulus/sector/polygon 四种 kind 映射到 <code>RoiType</code>，<code>NativeRoiSession.cs:120-123</code> 只做这四种反查；<code>src/Plugin.Wpf/Controls/Native/Dependencies/ParameterSchema/RoiType.cs:3-27</code> 虽然枚举了 20 种，但其余 16 种没有任何绘制/编辑/持久化实现。资源侧已有部分图标（doublebox/quadrabox/直线卡尺/圆形卡尺/圆弧卡尺/多边形卡尺/屏蔽矩形等），但不足以覆盖 20 种。<strong>结论</strong>：不能靠补按钮样式冒充迁移完成；#34 保持进行中并新增前置任务 #38「ROI 绘制引擎扩展：原厂 20 形状当前只实现 4 个」，#34 由 #38 阻塞。在 #38 完成前只保留 6.11 的 fail-fast 守卫，不接入声明编译。</p>
 
+<h3>6.12 ROI 绘制引擎扩展设计（/goal #38，2026-11-28）</h3>
+<p>本轮继续取证后确认：缺的只是<strong>接线与投影</strong>，很多底层能力已在仓内。逐层列出待改点与已具备能力，按层成片实施，不能跳层。</p>
+<table>
+<tr><th>层</th><th>原厂证据</th><th>本方现状</th><th>待做</th></tr>
+<tr><td>① 数据几何</td><td><code>ROIType.cs:29-47</code>（byte 枚举）、<code>RoiStruct.cs</code></td><td><code>RoiGeometryEditing.cs:8-42</code> 已支持 point/line/circle/arc/rectangle/annulus/polygon/sector；<code>RoiType.cs:3-27</code> 枚举 20 种</td><td>无需改；作为已具备底座</td></tr>
+<tr><td>② 接口与视口控件</td><td><code>BaseControls/.../PointROI.cs</code>、<code>LineROI.cs</code>、<code>CircleMesROI.cs</code>、对应 <code>*ROISubstitute</code></td><td><code>PresentationControls.RenderInterface/</code> 的 <code>IPointROI/ILineROI/ICircleMesROI</code> 已迁移；<code>LineROISubstitute</code>、<code>CircleROISubstitute</code>、<code>CircleCaliperROISubstitute</code>、<code>LineCaliperROISubstitute</code> 等已在 <code>ImageViewport.Base.ImageView.ROI/</code></td><td>按形状选择 substitute 并补鼠标交互分支（当前 <code>NativeRoiDrawing.cs:46-51,189-200</code> 只认 4 种）</td></tr>
+<tr><td>③ 投影</td><td>原厂每个几何类型一个 IROI 实现</td><td><code>NativeRoiProjection.cs:48-66</code> 的 <code>ProjectionType/Create/CreateResident</code> 只映射 4 种投影类</td><td>为 point/line/circle/caliper 等补投影类，并实现对应接口属性</td></tr>
+<tr><td>④ 会话/绘制入口</td><td><code>RoiSelectControl.xaml:23-83</code> 按钮命令</td><td><code>NativeRoiSession.cs:67-75</code> 状态属性只有 4 种；<code>:118-125</code> 映射 4 种；<code>:312</code> 入口只放行 4 种</td><td>扩状态属性、RoiType→kind 映射、BeginDraw 白名单；同时实现 <code>CustomVisible=false→StopDrawROI</code>（ROISelecter.cs:214-227）</td></tr>
+<tr><td>⑤ 编辑器/行样式</td><td><code>AppsStyle/ButtonStyle/ToggleButtonStyle.xaml:1938-2020</code>（Point/Line/CircleMes 样式）、<code>RoiSelectControl.xaml:23-83</code></td><td><code>NativeRoiEditor.cs:113-120,486-494</code> 只认 4 种；<code>RoiResources.xaml</code> 只有 5 个样式；但 <code>geometry_point/line/circle_clickoff/on.png</code> 等图标已在仓库</td><td>扩 ToRoiType、Context 状态属性、按钮样式；样式按原件复制，不另画</td></tr>
+</table>
+<p><strong>实施顺序</strong>：先 point/line/circle（数据几何、接口、substitute、图标已齐），再 circle/line caliper（substitute 已迁），最后 UroBox/SeqBox/MatrixCircle/Coordinate/Box3D 等缺图标或专用逻辑的形状。每完成一族必须同时打通①③④⑤并补真实绘制与写回用例，不能只加按钮。</p>
+<p><strong>当前状态</strong>：#38 保持进行中；本轮只完成分层取证与设计，未改代码、未把任何新形状计为已实现。</p>
+
 <h2>七、阶段计划与门禁</h2>
 <table>
 <tr><th>阶段</th><th>内容</th><th>准出门（全部满足才进下一阶段）</th></tr>

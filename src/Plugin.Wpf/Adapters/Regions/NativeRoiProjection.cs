@@ -45,7 +45,7 @@ public abstract class NativeRoiProjection : IROI,IROIVisible
         Accepted=item;ImageWidth=imageWidth;ImageHeight=imageHeight;DataChangedCommand=new CommitCommand(this);
     }
     internal static Type ProjectionType(RoiEditItem item)=>item.Geometry.Get<string>("kind") switch
-    {"rectangle"=>typeof(NativeBoxRoiProjection),"sector"=>typeof(NativeSectorRoiProjection),"annulus" when !item.Enabled=>typeof(NativeInheritedAnnulusProjection),"annulus" when !IsFullAnnulus(item.Geometry)=>typeof(NativeSectorRoiProjection),"annulus"=>typeof(NativeRingRoiProjection),"circle"=>typeof(NativeCircleMesRoiProjection),"line"=>typeof(NativeLineRoiProjection),"point"=>typeof(NativePointRoiProjection),"polygon"=>typeof(NativePolygonRoiProjection),_=>throw new NotSupportedException()};
+    {"rectangle"=>typeof(NativeBoxRoiProjection),"sector"=>typeof(NativeSectorRoiProjection),"annulus" when !item.Enabled=>typeof(NativeInheritedAnnulusProjection),"annulus" when !IsFullAnnulus(item.Geometry)=>typeof(NativeSectorRoiProjection),"annulus"=>typeof(NativeRingRoiProjection),"circle"=>typeof(NativeCircleMesRoiProjection),"line-caliper"=>typeof(NativeLineCaliperRoiProjection),"line"=>typeof(NativeLineRoiProjection),"point"=>typeof(NativePointRoiProjection),"polygon"=>typeof(NativePolygonRoiProjection),_=>throw new NotSupportedException()};
     internal static bool IsFullAnnulus(RecordValue geometry)=>Math.Abs(Math.Abs(geometry.Get<double>("end-radians")-geometry.Get<double>("start-radians"))-2*Math.PI)<=1e-9;
     internal static NativeRoiProjection Create(NativeRoiSession scope,RoiEditItem item)=>ProjectionType(item) switch
     {
@@ -55,6 +55,7 @@ public abstract class NativeRoiProjection : IROI,IROIVisible
         var type when type==typeof(NativeRingRoiProjection)=>new NativeRingRoiProjection(scope,item),
         var type when type==typeof(NativeCircleMesRoiProjection)=>new NativeCircleMesRoiProjection(scope,item),
         var type when type==typeof(NativeLineRoiProjection)=>new NativeLineRoiProjection(scope,item),
+        var type when type==typeof(NativeLineCaliperRoiProjection)=>new NativeLineCaliperRoiProjection(scope,item),
         var type when type==typeof(NativePointRoiProjection)=>new NativePointRoiProjection(scope,item),
         _=>new NativePolygonRoiProjection(scope,item)
     };
@@ -68,6 +69,7 @@ public abstract class NativeRoiProjection : IROI,IROIVisible
             var type when type==typeof(NativeRingRoiProjection)=>new NativeRingRoiProjection(item,imageWidth,imageHeight),
             var type when type==typeof(NativeCircleMesRoiProjection)=>new NativeCircleMesRoiProjection(item,imageWidth,imageHeight),
             var type when type==typeof(NativeLineRoiProjection)=>new NativeLineRoiProjection(item,imageWidth,imageHeight),
+            var type when type==typeof(NativeLineCaliperRoiProjection)=>new NativeLineCaliperRoiProjection(item,imageWidth,imageHeight),
             var type when type==typeof(NativePointRoiProjection)=>new NativePointRoiProjection(item,imageWidth,imageHeight),
             _=>new NativePolygonRoiProjection(item,imageWidth,imageHeight)
         };
@@ -296,6 +298,46 @@ public sealed class NativePointRoiProjection : NativeRoiProjection,IPointROI
     protected override double AcceptedValue(string key)=>key switch
     {"x"=>RoiGeometryEditing.Center(Accepted.Geometry).X,"y"=>RoiGeometryEditing.Center(Accepted.Geometry).Y,_=>Accepted.Geometry.Get<double>(key)};
     internal override RecordValue Prepare()=>RoiGeometryEditing.Checked(PrepareCenter());
+}
+
+/// <summary>原厂线卡尺（ROILineCaliper.cs）：端点 + 卡尺宽/高/数量/旋转角。</summary>
+public sealed class NativeLineCaliperRoiProjection : NativeRoiProjection,ILineCaliperROI
+{
+    internal NativeLineCaliperRoiProjection(NativeRoiSession scope,RoiEditItem item):base(scope,item){}
+    internal NativeLineCaliperRoiProjection(RoiEditItem item,int imageWidth,int imageHeight):base(item,imageWidth,imageHeight){}
+    internal override IReadOnlyList<NativeRoiField> Fields {get;}=new NativeRoiField[]{new("start-x",true),new("start-y",true),new("end-x",true),new("end-y",true),new("caliper-width",true),new("caliper-height",true),new("caliper-num",true),new("caliper-angle",true)};
+    protected override IEnumerable<string> PropertyNames=>new[]{nameof(StartPoint),nameof(EndPoint),nameof(CaliperWidth),nameof(CaliperHeight),nameof(CaliperNum),nameof(CaliperRotateAngle)};
+    protected override IEnumerable<string> GeometryKeys=>new[]{"direction-x","direction-y","caliper-width","caliper-height","caliper-num","caliper-angle"};
+    protected override double AcceptedValue(string key)
+    {
+        var (start,end)=RoiGeometryEditing.Line(Accepted.Geometry);
+        return key switch
+        {
+            "start-x"=>start.X,"start-y"=>start.Y,"end-x"=>end.X,"end-y"=>end.Y,
+            "caliper-num"=>Accepted.Geometry.Get<long>("caliper-num"),
+            "x"=>RoiGeometryEditing.Center(Accepted.Geometry).X,"y"=>RoiGeometryEditing.Center(Accepted.Geometry).Y,
+            _=>Accepted.Geometry.Get<double>(key)
+        };
+    }
+    public Point StartPoint {get=>new(Value("start-x")/ImageWidth,Value("start-y")/ImageHeight);set{Stage("start-x",value.X*ImageWidth);Stage("start-y",value.Y*ImageHeight);}}
+    public Point EndPoint {get=>new(Value("end-x")/ImageWidth,Value("end-y")/ImageHeight);set{Stage("end-x",value.X*ImageWidth);Stage("end-y",value.Y*ImageHeight);}}
+    public double CaliperWidth {get=>Value("caliper-width");set=>Stage("caliper-width",value);}
+    public double CaliperHeight {get=>Value("caliper-height");set=>Stage("caliper-height",value);}
+    public uint CaliperNum {get=>(uint)Value("caliper-num");set=>Stage("caliper-num",value);}
+    public double CaliperRotateAngle {get=>Value("caliper-angle");set=>Stage("caliper-angle",value);}
+    internal override RecordValue Prepare()
+    {
+        var start=new Point2(Value("start-x"),Value("start-y"));var end=new Point2(Value("end-x"),Value("end-y"));
+        var dx=end.X-start.X;var dy=end.Y-start.Y;var length=Math.Sqrt(dx*dx+dy*dy);
+        if(length<1e-12)throw new ArgumentException("卡尺端点不能重合。");
+        var values=RoiGeometryEditing.Values(Accepted.Geometry);
+        values["center"]=RoiGeometryEditing.Point(new((start.X+end.X)/2,(start.Y+end.Y)/2));
+        values["direction-x"]=dx/length;values["direction-y"]=dy/length;
+        values["line-start"]=RoiGeometryEditing.Point(start);values["line-end"]=RoiGeometryEditing.Point(end);
+        values["caliper-width"]=Value("caliper-width");values["caliper-height"]=Value("caliper-height");
+        values["caliper-num"]=(long)Value("caliper-num");values["caliper-angle"]=Value("caliper-angle");
+        return RoiGeometryEditing.Checked(values);
+    }
 }
 
 /// <summary>

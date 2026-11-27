@@ -433,6 +433,16 @@ blockquote{border-left:4px solid #e2b13c;background:#fffaf0;margin:12px 0;paddin
 <tr><td>CircleCaliper</td><td><code>CircleCaliperROI.cs:259</code></td><td>新建时 <code>CaliperNum=30</code></td></tr></table>
 <p>此前阻塞的 <code>ICaliper.CaliperNum</code> 来源已闭合：默认值来自原件 ROI 控件创建逻辑，宽/高按端点距离与数量推导；不需要猜。Wave B 可继续按 Line → Circle → Sector → PolygonCaliper 的顺序接投影、绘制与写回。</p>
 
+<h3>6.24 Wave B 首项：LineCaliper 线卡尺（#38，2026-11-28）</h3>
+<p>按 <code>ROILineCaliper.cs</code> 字段落地：端点 + CaliperWidth/Height/Angle；默认值取 <code>LineCaliperROI.cs:15-19,251</code>（宽 5、最小 1；高最小 3；数量 6），高按端点距离推导。</p>
+<ul>
+<li><code>RoiGeometryEditing</code> 新增 <code>line-caliper</code>（端点、方向、卡尺字段）与校验；<code>RoiDeclarations.Shape</code> 增可选 caliper 端口。</li>
+<li><code>NativeLineCaliperRoiProjection</code>（ILineCaliperROI）实现 Start/End/CaliperWidth/Height/Num/RotateAngle，Prepare 写回端点与卡尺字段。</li>
+<li>会话/编辑器映射 <code>RoiType.LineCaliper→"line-caliper"</code>、BeginDraw 放行；绘制用 <code>LineCaliperROISubstitute</code>；形状行目录纳入 LineCaliper。</li>
+</ul>
+<p><strong>验证</strong>：全量 Release 0 错误；ROI 投影/形状行 <strong>8/8</strong>（新增线卡尺端点与默认值往返）。</p>
+<p><strong>未验</strong>：真实会话拖拽线卡尺与写回未验；Circle/Sector/PolygonCaliper 尚未接。</p>
+
 <h2>七、阶段计划与门禁</h2>
 <table>
 <tr><th>阶段</th><th>内容</th><th>准出门（全部满足才进下一阶段）</th></tr>

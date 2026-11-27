@@ -10,6 +10,8 @@ public static class RoiDeclarations
         new Port("direction-x",DataType.Number,false),new Port("direction-y",DataType.Number,false),
         // 原厂 ROILine.cs:5-31 用 StartX/StartY/EndX/EndY 四个归一化端点；SDK line 的 center+direction 不能替代。
         new Port("line-start",PointType,false),new Port("line-end",PointType,false),
+        new Port("caliper-width",DataType.Number,false),new Port("caliper-height",DataType.Number,false),
+        new Port("caliper-num",DataType.Integer,false),new Port("caliper-angle",DataType.Number,false),
         new Port("radius",DataType.Number,false),new Port("inner-radius",DataType.Number,false),new Port("outer-radius",DataType.Number,false),
         new Port("width",DataType.Number,false),new Port("height",DataType.Number,false),new Port("angle-degrees",DataType.Number,false),
         new Port("start-radians",DataType.Number,false),new Port("end-radians",DataType.Number,false),new Port("major-arc",DataType.Boolean,false),

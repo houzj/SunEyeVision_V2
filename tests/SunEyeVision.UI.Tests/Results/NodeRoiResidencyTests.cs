@@ -30,6 +30,22 @@ public sealed class NodeRoiResidencyTests
     }
 
     [Fact]
+    public void Line_caliper_keeps_endpoints_and_default_caliper_fields()
+    {
+        // 原厂 LineCaliperROI.cs:15-19,251：宽默认5、高最小3、数量6。
+        var geometry = RoiGeometryEditing.Create("line-caliper", new Point2(5, 5), new Point2(25, 5));
+        var item = new RoiEditItem(RoiDocumentValue.Inspection, Guid.NewGuid(), "卡尺", geometry, true, true);
+        var projection = Assert.IsType<NativeLineCaliperRoiProjection>(NativeRoiProjection.CreateResident(item, 64, 64));
+        Assert.Equal(new System.Windows.Point(5d / 64, 5d / 64), projection.StartPoint);
+        Assert.Equal(new System.Windows.Point(25d / 64, 5d / 64), projection.EndPoint);
+        Assert.Equal(5d, projection.CaliperWidth, 6);
+        Assert.Equal(6u, projection.CaliperNum);
+        var prepared = projection.Prepare();
+        Assert.Equal("line-caliper", prepared.Get<string>("kind"));
+        Assert.Equal(5d, prepared.Get<double>("caliper-width"), 6);
+    }
+
+    [Fact]
     public void Point_uses_the_single_center_geometry()
     {
         // 原厂 ROIPoint.cs:5-27：只有归一化 X/Y；不得引入半径或方向。

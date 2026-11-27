@@ -115,6 +115,7 @@ public sealed class NativeRoiEditor : Decorator,IDisposable
         "rectangle"=>Native.Dependencies.ParameterSchema.ParamTab.RoiType.Box,
         "annulus"=>Native.Dependencies.ParameterSchema.ParamTab.RoiType.SectorRing,
         "sector"=>Native.Dependencies.ParameterSchema.ParamTab.RoiType.Sector,
+        "line-caliper"=>Native.Dependencies.ParameterSchema.ParamTab.RoiType.LineCaliper,
         "point"=>Native.Dependencies.ParameterSchema.ParamTab.RoiType.Point,
         "line"=>Native.Dependencies.ParameterSchema.ParamTab.RoiType.Line,
         "circle"=>Native.Dependencies.ParameterSchema.ParamTab.RoiType.CircleMes,
@@ -438,6 +439,7 @@ public sealed class NativeRoiEditor : Decorator,IDisposable
         // kind 取值与 session 侧 ActiveDraw.Kind 一致。
         public bool BoxA {get=>_owner.UnboundShape=="rectangle";set=>SetShape("rectangle",value);}
         public bool SectorA {get=>_owner.UnboundShape=="sector";set=>SetShape("sector",value);}
+        public bool LineCaliperA {get=>_owner.UnboundShape=="line-caliper";set=>SetShape("line-caliper",value);}
         public bool PointA {get=>_owner.UnboundShape=="point";set=>SetShape("point",value);}
         public bool LineA {get=>_owner.UnboundShape=="line";set=>SetShape("line",value);}
         public bool CircleMesA {get=>_owner.UnboundShape=="circle";set=>SetShape("circle",value);}
@@ -469,7 +471,7 @@ public sealed class NativeRoiEditor : Decorator,IDisposable
         public event System.ComponentModel.PropertyChangedEventHandler? PropertyChanged;
         internal void RefreshTools()
         {
-            foreach(var name in new[]{nameof(FullScreenA),nameof(BoxA),nameof(SectorRingA),nameof(PolygonA),nameof(SectorA),nameof(PointA),nameof(LineA),nameof(CircleMesA)})
+            foreach(var name in new[]{nameof(FullScreenA),nameof(BoxA),nameof(SectorRingA),nameof(PolygonA),nameof(SectorA),nameof(LineCaliperA),nameof(PointA),nameof(LineA),nameof(CircleMesA)})
                 PropertyChanged?.Invoke(this,new(name));
         }
         public Context(NativeRoiEditor owner,NativeRoiSession session,long generation,NativeRoiProjection? item)
@@ -493,6 +495,8 @@ public sealed class NativeRoiEditor : Decorator,IDisposable
         public bool SectorA {get=>_session.SectorA;set=>_session.SectorA=value;}
         public bool SectorRingEnable_ModuleEnableA=>_session.SectorRingEnable_ModuleEnableA;
         public bool SectorRingA {get=>_session.SectorRingA;set=>_session.SectorRingA=value;}
+        public bool LineCaliperEnable_ModuleEnableA=>_session.LineCaliperEnable_ModuleEnableA;
+        public bool LineCaliperA {get=>_session.LineCaliperA;set=>_session.LineCaliperA=value;}
         public bool PointEnable_ModuleEnableA=>_session.PointEnable_ModuleEnableA;
         public bool PointA {get=>_session.PointA;set=>_session.PointA=value;}
         public bool LineEnable_ModuleEnableA=>_session.LineEnable_ModuleEnableA;

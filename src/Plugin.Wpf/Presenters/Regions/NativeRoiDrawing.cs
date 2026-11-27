@@ -46,6 +46,7 @@ internal sealed class NativeRoiDrawing : IDisposable
         Substitute=request.Kind switch
         {
             "rectangle"=>new RectROISubstitute{SubstituteRect=new Rect(start,new Size(0,0))},
+            "line-caliper"=>new LineCaliperROISubstitute{StartPoint=start,EndPoint=start},
             "point"=>new LineROISubstitute{StartPoint=start,EndPoint=start},
             "line"=>new LineROISubstitute{StartPoint=start,EndPoint=start},
             "circle"=>new CircleROISubstitute{CenterPoint=start,Radius=0},
@@ -123,6 +124,7 @@ internal sealed class NativeRoiDrawing : IDisposable
         {
             case RectROISubstitute rect:rect.SubstituteRect=new Rect(_start,point);break;
             case LineROISubstitute line:line.EndPoint=point;break;
+            case LineCaliperROISubstitute lineCaliper:lineCaliper.EndPoint=point;break;
             case CircleROISubstitute circle:circle.Radius=(point-_start).Length;break;
             case SectorROISubstitute sector:sector.Radius=(point-_start).Length;break;
             case PolygonROISubstitute polygon:polygon.Points[polygon.Points.Count-1]=point;break;
@@ -187,7 +189,11 @@ internal sealed class NativeRoiDrawing : IDisposable
         try
         {
             Point2 Pixel(Point point)=>new(point.X/_ratio,point.Y/_ratio);
-            if(_request.Kind=="point")
+            if(_request.Kind=="line-caliper"&&Substitute is LineCaliperROISubstitute lineCaliper)
+            {
+                geometry=RoiGeometryEditing.Create("line-caliper",Pixel(lineCaliper.StartPoint),Pixel(lineCaliper.EndPoint));
+            }
+            else if(_request.Kind=="point")
             {
                 var point=Pixel(_start);
                 geometry=RoiGeometryEditing.Create("point",point,point);

@@ -427,6 +427,12 @@ blockquote{border-left:4px solid #e2b13c;background:#fffaf0;margin:12px 0;paddin
 <p>渲染双缓冲/节流：原厂 <code>RenderDataCenter.cs:55-70,221-252</code>；本方结果视口已有自己的场景替换与取消，但尚无同构的固定执行计数/忙时合并逻辑，待执行计数契约确定后再做。</p>
 <p><strong>结论</strong>：#30 已完成页签显隐与页签记忆两项；剩余两项由 #45 阻塞。</p>
 
+<h3>6.23 卡尺 CaliperNum 取证：阻塞解除（#38 Wave B，2026-11-28）</h3>
+<table><tr><th>形状</th><th>原厂证据</th><th>默认/计算</th></tr>
+<tr><td>LineCaliper</td><td><code>LineCaliperROI.cs:251-253</code></td><td>新建时 <code>CaliperNum=6</code>；<code>CaliperHeight</code> 由两端距离 / ((Num+1)*2) / scale 计算，不是固定常量</td></tr>
+<tr><td>CircleCaliper</td><td><code>CircleCaliperROI.cs:259</code></td><td>新建时 <code>CaliperNum=30</code></td></tr></table>
+<p>此前阻塞的 <code>ICaliper.CaliperNum</code> 来源已闭合：默认值来自原件 ROI 控件创建逻辑，宽/高按端点距离与数量推导；不需要猜。Wave B 可继续按 Line → Circle → Sector → PolygonCaliper 的顺序接投影、绘制与写回。</p>
+
 <h2>七、阶段计划与门禁</h2>
 <table>
 <tr><th>阶段</th><th>内容</th><th>准出门（全部满足才进下一阶段）</th></tr>

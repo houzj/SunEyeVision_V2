@@ -125,4 +125,15 @@ public sealed class ParameterDeclarationCompilerTests
         // 候选由宿主注入，不再作为"未处理"留痕。
         Assert.DoesNotContain(compiled.Deferred, element => element.Name == "ImageSource");
     }
+
+    [Fact]
+    public void Custom_visible_false_is_initial_hidden_not_permanently_abandoned()
+    {
+        var compiled = CompileBlob();
+
+        // 原厂：CustomVisible=false 表示初始不可见，由触发器翻回（VisibleOperation.cs:25-35）。
+        Assert.Contains("Polarity", compiled.InitiallyHidden);
+        Assert.Contains("LowThreshold", compiled.InitiallyHidden);
+        Assert.All(compiled.Presentation.Fields, field => Assert.False(field.Layout?.Abandon ?? false));
+    }
 }

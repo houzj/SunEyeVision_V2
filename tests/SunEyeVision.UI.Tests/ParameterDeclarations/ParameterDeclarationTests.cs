@@ -129,6 +129,67 @@ public sealed class ParameterDeclarationTests
     }
 
     [Fact]
+    public void Common_declaration_keeps_all_four_action_collections_and_setter_fields()
+    {
+        const string declaration = """
+            <AlgorithmTabRoot>
+              <Tabs>
+                <Tab Name="P">
+                  <Categorys>
+                    <Category Name="C">
+                      <Items>
+                        <Integer Name="Value">
+                          <SubscribeVisible>False</SubscribeVisible>
+                          <StayName>保持名</StayName>
+                          <GroupRunParamEnable>False</GroupRunParamEnable>
+                          <Initers>
+                            <Setter><TargetName>A</TargetName><OperationName>Init</OperationName></Setter>
+                          </Initers>
+                          <ExternIniters>
+                            <Setter><TargetName>B</TargetName><OperationName>ExternInit</OperationName></Setter>
+                          </ExternIniters>
+                          <DeIniters>
+                            <Setter><TargetName>C</TargetName><OperationName>DeInit</OperationName></Setter>
+                          </DeIniters>
+                          <Triggers>
+                            <Trigger>
+                              <Property>CurValue</Property>
+                              <Value>1</Value>
+                              <Setters>
+                                <Setter>
+                                  <TargetName>D</TargetName>
+                                  <OperationName>SetProperty</OperationName>
+                                  <PropertyName>Text</PropertyName>
+                                  <Value>abc</Value>
+                                </Setter>
+                              </Setters>
+                            </Trigger>
+                          </Triggers>
+                        </Integer>
+                      </Items>
+                    </Category>
+                  </Categorys>
+                </Tab>
+              </Tabs>
+            </AlgorithmTabRoot>
+            """;
+        using var stream = new System.IO.MemoryStream(System.Text.Encoding.UTF8.GetBytes(declaration));
+        var file = ParameterDeclarationParser.Parse(stream);
+        var item = Assert.IsType<NumberDeclarationElement>(
+            file.Tabs.Single().Categories.Single().Elements.Single());
+
+        Assert.False(item.SubscribeVisible);
+        Assert.Equal("保持名", item.StayName);
+        Assert.False(item.GroupRunParamEnable);
+        Assert.Single(item.Triggers.Initers);
+        Assert.Single(item.Triggers.ExternIniters);
+        Assert.Single(item.Triggers.DeIniters);
+        var setter = item.Triggers.Rules.Single().Setters.Single();
+        Assert.Equal("Text", setter.PropertyName);
+        Assert.Equal("abc", setter.Value);
+    }
+
+    [Fact]
     public void Display_name_keys_resolve_to_text_and_never_fall_back_to_empty()
     {
         const string resource = """

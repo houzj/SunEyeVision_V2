@@ -13,7 +13,9 @@ public sealed record CompiledParameterPage(
     ToolPresentation Presentation,
     IReadOnlyList<ParameterDeclarationElement> Deferred,
     IReadOnlyList<DeclarationSetter> DeferredOperations,
-    IReadOnlyDictionary<string, string?> DeclaredDefaults);
+    IReadOnlyDictionary<string, string?> DeclaredDefaults,
+    /// <summary>原厂 <c>CustomVisible=false</c> 的字段：初始不可见，触发器可翻回。</summary>
+    IReadOnlySet<string> InitiallyHidden);
 
 /// <summary>
 /// 把参数页声明编译成 <see cref="ToolSchema"/> + <see cref="ToolPresentation"/>。
@@ -36,6 +38,7 @@ public static class ParameterDeclarationCompiler
         var fields = new List<FieldPresentation>();
         var deferred = new List<ParameterDeclarationElement>();
         var deferredOperations = new List<DeclarationSetter>();
+        var initiallyHidden = new HashSet<string>(StringComparer.Ordinal);
         var portIds = new HashSet<string>(StringComparer.Ordinal);
         var order = 0;
 
@@ -49,6 +52,9 @@ public static class ParameterDeclarationCompiler
                 {
                     deferredOperations.AddRange(element.Triggers.Rules.SelectMany(rule => rule.Setters));
                     deferredOperations.AddRange(element.Triggers.Initers);
+                    deferredOperations.AddRange(element.Triggers.ExternIniters);
+                    deferredOperations.AddRange(element.Triggers.DeIniters);
+                    if (!element.CustomVisible) initiallyHidden.Add(element.Name);
 
                     switch (element)
                     {
@@ -123,7 +129,8 @@ public static class ParameterDeclarationCompiler
             presentation,
             deferred.AsReadOnly(),
             deferredOperations.AsReadOnly(),
-            declaredDefaults ?? new Dictionary<string, string?>(StringComparer.Ordinal));
+            declaredDefaults ?? new Dictionary<string, string?>(StringComparer.Ordinal),
+            initiallyHidden);
     }
 
     /// <summary>声明里以"取前置参数项 + IMAGE"注入候选的选择器，就是图像源行。</summary>
@@ -246,10 +253,10 @@ public static class ParameterDeclarationCompiler
             PairMaximum: pairMaximum,
             BooleanTips: booleanTips,
             PairDisplayName: pairTitle,
-            // 临时映射（S3 必改）：原厂 CustomVisible 是"初始可见性"，由 VisibleOperation
-            // 直接改 CustomVisibleA 并可 ReOperate 还原（ParamTab/VisibleOperation.cs:25-35），
-            // 不是永久隐藏，因此不能当 Abandon 用于交付判定。
-            Abandon: !element.CustomVisible);
+            // 原厂 CustomVisible 是"初始可见性"，由 VisibleOperation 改 CustomVisibleA 并可
+            // ReOperate 还原（ParamTab/VisibleOperation.cs:25-35），不是永久隐藏；
+            // 因此这里不映射 Abandon，初始隐藏清单由 CompiledParameterPage.InitiallyHidden 承载。
+            Abandon: false);
 
         return new FieldPresentation(
             element.Name,

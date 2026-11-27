@@ -232,6 +232,8 @@ public static class ParameterDeclarationParser
                 EnumerationKind = kind,
                 DefaultValue = Text(element, "DefaultValue"),
                 CurValue = Text(element, "CurValue"),
+                // 原厂 Enumeration.strChoice 缺省 "Lang_PlzChoose"：未选中时的占位文案。
+                PlaceholderKey = Text(element, "StrChoice") ?? Text(element, "strChoice"),
                 Entries = ParseEnumerationEntries(element)
             };
         }
@@ -295,11 +297,16 @@ public static class ParameterDeclarationParser
         => new()
         {
             Name = name,
+            NameSpace = Text(element, "NameSpace"),
             DisplayName = Text(element, "DisplayName"),
             Description = Text(element, "Description"),
             AccessMode = Text(element, "AccessMode"),
             Visibility = Text(element, "Visibility"),
             CustomVisible = NullableBool(Text(element, "CustomVisible")) ?? true,
+            SubscribeVisible = NullableBool(Text(element, "SubscribeVisible")) ?? true,
+            SupportCommTrigger = IsTrue(Text(element, "SupportCommTrigger")),
+            StayName = Text(element, "StayName"),
+            GroupRunParamEnable = NullableBool(Text(element, "GroupRunParamEnable")) ?? true,
             PanVisible = NullableBool(Text(element, "PanVisible")),
             AlgorithmIndex = Text(element, "AlgorithmIndex"),
             Triggers = ParseTriggers(element)
@@ -335,23 +342,30 @@ public static class ParameterDeclarationParser
             throw new InvalidDataException($"未支持的触发元素：{kind}。");
         }
 
-        var initers = element.Element("Initers")?.Elements("Setter").Select(ParseSetter).ToArray()
-            ?? Array.Empty<DeclarationSetter>();
+        var initers = ParseSetterCollection(element, "Initers");
+        var externIniters = ParseSetterCollection(element, "ExternIniters");
+        var deIniters = ParseSetterCollection(element, "DeIniters");
 
-        return rules.Count == 0 && initers.Length == 0
+        return rules.Count == 0 && initers.Length == 0 && externIniters.Length == 0 && deIniters.Length == 0
             ? DeclarationTriggers.Empty
-            : new DeclarationTriggers(rules.AsReadOnly(), initers);
+            : new DeclarationTriggers(rules.AsReadOnly(), initers, externIniters, deIniters);
     }
 
     private static IReadOnlyList<DeclarationSetter> ParseSetters(XElement trigger)
         => trigger.Element("Setters")?.Elements("Setter").Select(ParseSetter).ToArray()
            ?? Array.Empty<DeclarationSetter>();
 
+    private static DeclarationSetter[] ParseSetterCollection(XElement element, string collection)
+        => element.Element(collection)?.Elements("Setter").Select(ParseSetter).ToArray()
+           ?? Array.Empty<DeclarationSetter>();
+
     private static DeclarationSetter ParseSetter(XElement setter)
         => new(
             Text(setter, "TargetName"),
             Text(setter, "OperationName") ?? throw new InvalidDataException("触发动作缺少 OperationName。"),
-            Text(setter, "OperationParams"));
+            Text(setter, "OperationParams"),
+            Text(setter, "PropertyName"),
+            Text(setter, "Value"));
 
     private static IReadOnlyList<EnumerationDeclarationEntry> ParseEnumerationEntries(XElement element)
         => element.Element("EnumEntrys")?.Elements()

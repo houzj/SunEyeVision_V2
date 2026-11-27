@@ -5,20 +5,32 @@ namespace SunEyeVision.Plugin.Contracts.ParameterDeclarations;
 /// 只承载"声明里写了什么"，不做类型推导、不持运行时状态；控件到字段的映射由
 /// <c>ParameterDeclarationCompiler</c> 完成。属性名与声明标签同名，便于逐条对照证据。
 /// </summary>
+/// <remarks>
+/// 字段清单对照原厂 <c>ParamTab/NameValueItem</c>：
+/// <c>Name/NameSpace/AlgorithmIndex/Description/DisplayName/Visibility/AccessMode/
+/// Triggers/Initers/ExternIniters/DeIniters/CustomVisible/SubscribeVisible/
+/// SupportCommTrigger/StayName/GroupRunParamEnable</c>。
+/// </remarks>
 /// <param name="Name">声明里的控件名；同时是字段身份（决策：控件名即唯一键）。</param>
 /// <param name="DisplayName">显示名，可能是语言键（如 <c>RunParam_Threshold Mode</c>）或英文原文。</param>
 /// <param name="AccessMode">访问模式：<c>RW</c>/<c>RO</c>/<c>O</c>/<c>R</c>。</param>
-/// <param name="CustomVisible">自定义可见性；声明缺省时为可见。</param>
+/// <param name="CustomVisible">自定义可见性；原厂用它表示<b>初始可见性</b>，触发器可翻回（不是永久隐藏）。</param>
+/// <param name="SubscribeVisible">是否允许该行切换到订阅态；原厂缺省为允许。</param>
 /// <param name="PanVisible">面板可见性；显示对象使用。</param>
 /// <param name="AlgorithmIndex">算法槽位索引原样保留（只作追溯，不参与运行时）。</param>
 public sealed record DeclarationCommon
 {
     public required string Name { get; init; }
+    public string? NameSpace { get; init; }
     public string? DisplayName { get; init; }
     public string? Description { get; init; }
     public string? AccessMode { get; init; }
     public string? Visibility { get; init; }
     public bool CustomVisible { get; init; } = true;
+    public bool SubscribeVisible { get; init; } = true;
+    public bool SupportCommTrigger { get; init; }
+    public string? StayName { get; init; }
+    public bool GroupRunParamEnable { get; init; } = true;
     public bool? PanVisible { get; init; }
     public string? AlgorithmIndex { get; init; }
     public DeclarationTriggers Triggers { get; init; } = DeclarationTriggers.Empty;
@@ -33,6 +45,11 @@ public abstract record ParameterDeclarationElement(DeclarationCommon Common)
     public string? AccessMode => Common.AccessMode;
     public string? Visibility => Common.Visibility;
     public bool CustomVisible => Common.CustomVisible;
+    public bool SubscribeVisible => Common.SubscribeVisible;
+    public bool SupportCommTrigger => Common.SupportCommTrigger;
+    public string? StayName => Common.StayName;
+    public bool GroupRunParamEnable => Common.GroupRunParamEnable;
+    public string? NameSpace => Common.NameSpace;
     public bool? PanVisible => Common.PanVisible;
     public string? AlgorithmIndex => Common.AlgorithmIndex;
     public DeclarationTriggers Triggers => Common.Triggers;
@@ -80,6 +97,8 @@ public sealed record EnumerationDeclarationElement(DeclarationCommon Common) : P
     public required string EnumerationKind { get; init; }
     public string? DefaultValue { get; init; }
     public string? CurValue { get; init; }
+    /// <summary>未选中时的占位文案键；原厂缺省为 <c>Lang_PlzChoose</c>。</summary>
+    public string? PlaceholderKey { get; init; }
     public IReadOnlyList<EnumerationDeclarationEntry> Entries { get; init; } = Array.Empty<EnumerationDeclarationEntry>();
     public override string ElementKind => EnumerationKind;
 }
@@ -165,11 +184,15 @@ public sealed record UnmodelledDeclarationElement(DeclarationCommon Common) : Pa
 public sealed record DeclarationCondition(string Property, string? Value);
 
 /// <summary>
-/// 触发动作：目标名 + 操作名 + 参数。
-/// 原厂 <c>Setter</c> 还有 <c>PropertyName</c> 与 <c>Value</c>（ParamTab/Setter.cs:3-9），
-/// 这两项尚未读取，属已登记的缺口，S3 接触发器前补齐。
+/// 触发动作：目标名 + 操作名 + 参数 + 属性名 + 值。
+/// 对照原厂 <c>ParamTab/Setter</c> 的 <c>TargetName/OperationName/OperationParams/PropertyName/Value</c>。
 /// </summary>
-public sealed record DeclarationSetter(string? TargetName, string OperationName, string? OperationParams);
+public sealed record DeclarationSetter(
+    string? TargetName,
+    string OperationName,
+    string? OperationParams,
+    string? PropertyName = null,
+    string? Value = null);
 
 /// <summary>一条触发规则（单条件或多条件）。</summary>
 public sealed record DeclarationTriggerRule(
@@ -178,12 +201,22 @@ public sealed record DeclarationTriggerRule(
     string? LogicCondition,
     IReadOnlyList<DeclarationSetter> Setters);
 
-/// <summary>触发规则与初始动作集合。</summary>
+/// <summary>
+/// 触发规则与动作集合。原厂 <c>NameValueItem</c> 有四个集合：
+/// <c>Triggers</c>（条件规则）、<c>Initers</c>（初始化动作）、
+/// <c>ExternIniters</c>（外部初始化动作）、<c>DeIniters</c>（反初始化动作）。
+/// </summary>
 public sealed record DeclarationTriggers(
     IReadOnlyList<DeclarationTriggerRule> Rules,
-    IReadOnlyList<DeclarationSetter> Initers)
+    IReadOnlyList<DeclarationSetter> Initers,
+    IReadOnlyList<DeclarationSetter> ExternIniters,
+    IReadOnlyList<DeclarationSetter> DeIniters)
 {
-    public static DeclarationTriggers Empty { get; } = new(Array.Empty<DeclarationTriggerRule>(), Array.Empty<DeclarationSetter>());
+    public static DeclarationTriggers Empty { get; } = new(
+        Array.Empty<DeclarationTriggerRule>(),
+        Array.Empty<DeclarationSetter>(),
+        Array.Empty<DeclarationSetter>(),
+        Array.Empty<DeclarationSetter>());
 }
 
 /// <summary>一个页签。</summary>

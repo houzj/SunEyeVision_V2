@@ -225,7 +225,16 @@ blockquote{border-left:4px solid #e2b13c;background:#fffaf0;margin:12px 0;paddin
 <tr><td>触发动作字段</td><td><code>Setter</code>：<code>TargetName/OperationName/OperationParams/PropertyName/Value</code></td><td>只读前三个</td><td class="miss">缺 <code>PropertyName</code>、<code>Value</code></td></tr>
 <tr><td>多条件求值</td><td><code>MultiTrigger</code> 只有数据（<code>LogicCondition/Conditions/Setters</code>）；<strong>求值引擎不在反编译集内</strong>（全库检索 <code>LogicCondition</code> 仅此一处声明）</td><td>未实现</td><td class="miss">未取证（S3 门禁）</td></tr>
 </table>
-<p><strong>本轮对照得出的必改项（S3 前）</strong>：①<code>CustomVisible</code> 不能再当 <code>Abandon</code>；②字段编辑模式必须由 <code>SubscribeVisible</code> 决定是否带引用通道；③<code>Setter</code> 需补 <code>PropertyName/Value</code>；④补 <code>ExternIniters/DeIniters</code>；⑤区间容器与端点各自的身份与订阅语义；⑥枚举"请选择"占位。</p>
+<p><strong>本轮对照得出的必改项与处理状态</strong>：</p>
+<table>
+<tr><th>#</th><th>必改项</th><th>状态</th></tr>
+<tr><td>1</td><td><code>CustomVisible</code> 不再当 <code>Abandon</code></td><td class="ok">已改：改为 <code>CompiledParameterPage.InitiallyHidden</code> 清单，<code>Abandon</code> 恒为 false；断言"Polarity/LowThreshold 属初始隐藏"</td></tr>
+<tr><td>2</td><td>字段编辑模式由 <code>SubscribeVisible</code> 决定是否带引用通道</td><td class="miss">待 S3（改契约与行行为，需配验收断言）</td></tr>
+<tr><td>3</td><td><code>Setter</code> 补 <code>PropertyName/Value</code></td><td class="ok">已补：解析与模型一致，断言 <code>PropertyName=Text</code>/<code>Value=abc</code></td></tr>
+<tr><td>4</td><td>补 <code>ExternIniters/DeIniters</code> 及 <code>SubscribeVisible/SupportCommTrigger/StayName/GroupRunParamEnable/NameSpace</code></td><td class="ok">已补：模型 + 解析 + 断言</td></tr>
+<tr><td>5</td><td>区间容器与端点各自的身份与订阅语义</td><td class="miss">待 S3（容器是否建端口需先定契约）</td></tr>
+<tr><td>6</td><td>枚举"请选择"占位</td><td class="part">已建模（<code>PlaceholderKey</code> 读 <code>strChoice</code>，缺省 <code>Lang_PlzChoose</code>）；渲染占位随选择行在 S3 落地</td></tr>
+</table>
 
 <h2>七、阶段计划与门禁</h2>
 <table>

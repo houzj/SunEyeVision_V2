@@ -59,8 +59,13 @@ public static class ParameterDeclarationCompiler
                         case GroupReferenceElement link:
                             throw new InvalidOperationException($"公共组 {link.GroupName} 尚未展开，不能编译。");
 
-                        // 候选由宿主注入的枚举（图像源/相机等）没有静态条目，本阶段留痕，
-                        // 不构造空取值集合冒充"没有可选项"。
+                        // 图像源选择：候选由宿主的图像来源清单注入（声明里只有取候选的操作），
+                        // 编译成引用型图像输入行，不构造空取值集合。
+                        case EnumerationDeclarationElement { Entries.Count: 0 } imageSource when IsHostSuppliedImageSource(imageSource):
+                            CompileImageSource(imageSource, page, section, texts, ports, portIds, fields, ref order);
+                            break;
+
+                        // 其余候选由宿主注入的枚举（相机等）本阶段留痕。
                         case EnumerationDeclarationElement { Entries.Count: 0 } dynamicEnumeration:
                             deferred.Add(dynamicEnumeration);
                             break;
@@ -119,6 +124,24 @@ public static class ParameterDeclarationCompiler
             deferred.AsReadOnly(),
             deferredOperations.AsReadOnly(),
             declaredDefaults ?? new Dictionary<string, string?>(StringComparer.Ordinal));
+    }
+
+    /// <summary>声明里以"取前置参数项 + IMAGE"注入候选的选择器，就是图像源行。</summary>
+    private static bool IsHostSuppliedImageSource(EnumerationDeclarationElement element)
+        => element.Triggers.Initers.Any(initer =>
+            string.Equals(initer.OperationName, "GetFrontParamItemsOperation", StringComparison.Ordinal)
+            && string.Equals(initer.OperationParams, "IMAGE", StringComparison.Ordinal));
+
+    private static void CompileImageSource(
+        EnumerationDeclarationElement element, string page, string section, ParameterLocalization texts,
+        List<Port> ports, HashSet<string> portIds, List<FieldPresentation> fields, ref int order)
+    {
+        var type = TypeRef.ResourceOf(ResourceKind.Image);
+        AddPort(ports, portIds, element.Name, type, choices: null,
+            editModes: FieldEditModes.Constant | FieldEditModes.Reference);
+        fields.Add(Presentation(
+            element, page, section, texts, FieldEditorKind.Image,
+            DeclaredFieldTemplateKey.Reference, order++, type));
     }
 
     private static void CompileNumber(
@@ -244,11 +267,12 @@ public static class ParameterDeclarationCompiler
             .ToDictionary(group => group.Key, group => group.First().Label, StringComparer.Ordinal);
 
     private static void AddPort(
-        List<Port> ports, HashSet<string> portIds, string id, TypeRef type, TextChoiceConstraint? choices)
+        List<Port> ports, HashSet<string> portIds, string id, TypeRef type, TextChoiceConstraint? choices,
+        FieldEditModes editModes = FieldEditModes.Constant)
     {
         if (!portIds.Add(id))
             throw new InvalidOperationException($"字段 {id} 被声明了两次。");
-        ports.Add(new Port(id, type, EditModes: FieldEditModes.Constant, Choices: choices));
+        ports.Add(new Port(id, type, EditModes: editModes, Choices: choices));
     }
 
     private static string[] RequireChoices(string field, string[] codes)
@@ -266,7 +290,11 @@ public static class ParameterDeclarationCompiler
         ? TypeRef.ScalarOf(ScalarKind.Int64)
         : TypeRef.ScalarOf(ScalarKind.Float64);
 
-    /// <summary>原厂取值字面量混用十六进制与十进制，这里统一折成不变文化数字串。</summary>
+    /// <summary>
+    /// 原厂取值字面量混用十六进制与十进制，这里统一折成不变文化数字串。
+    /// 依据：原厂 <c>EnumEntry.Value</c> 是 <c>int</c>（ParamTab/EnumEntry.cs:12-16），
+    /// 说明原厂必须同时接受两种写法；具体基数转换在 <c>Hik.Xml</c>，<strong>未取证</strong>。
+    /// </summary>
     internal static string NormalizeCode(string? literal)
     {
         var text = literal?.Trim();

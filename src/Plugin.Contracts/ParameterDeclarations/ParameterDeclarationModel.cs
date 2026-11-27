@@ -84,7 +84,11 @@ public sealed record EnumerationDeclarationElement(DeclarationCommon Common) : P
     public override string ElementKind => EnumerationKind;
 }
 
-/// <summary>选择器条目（单选/多选/形状选择共用）。</summary>
+/// <summary>
+/// 选择器条目（单选/多选/形状选择共用）。
+/// 身份取 <see cref="Value"/>：原厂 <c>EnumEntry</c> 同时有 <c>Value(int)</c> 与可选 <c>Name</c>，
+/// 而选择器样例条目只给 <c>Value</c> + <c>DisplayName</c>（Group.xml 的 RoiSelect）。
+/// </summary>
 public sealed record SelectorDeclarationEntry(
     string? Name,
     string? Value,

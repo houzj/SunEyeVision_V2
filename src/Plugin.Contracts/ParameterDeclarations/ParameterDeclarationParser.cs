@@ -7,6 +7,16 @@ namespace SunEyeVision.Plugin.Contracts.ParameterDeclarations;
 /// 规则：只读数据形状，不解释数值语义；未建模的控件保留为
 /// <see cref="UnmodelledDeclarationElement"/>，不做静默丢弃（报错优先）。
 /// </summary>
+/// <remarks>
+/// 证据状态：数据形状按原厂声明 1:1 读取，但<strong>解析规则本身（节点提取、条目身份、
+/// 匿名节点命名）尚未与原厂 <c>Apps.XmlParser.ParamTab</c> 逐类对照</strong>，
+/// 属待取证项，不得据此宣称"与原厂一致"。
+/// </remarks>
+/// <remarks>
+/// 证据状态：数据形状按原厂声明 1:1 读取，但<strong>解析规则本身（节点提取、条目身份、
+/// 匿名节点命名）尚未与原厂 <c>Apps.XmlParser.ParamTab</c> 逐类对照</strong>，
+/// 属待取证项，不得据此宣称"与原厂一致"。
+/// </remarks>
 public static class ParameterDeclarationParser
 {
     private static readonly HashSet<string> EnumerationKinds = new(StringComparer.Ordinal)
@@ -162,6 +172,10 @@ public static class ParameterDeclarationParser
             if (parsed is null)
             {
                 // 匿名容器（原厂折叠容器没有 Name）给确定性合成身份，避免静默丢弃。
+                // 我方约定：原厂 Expand 继承 NameValueItem 并以元素名参与按名查找，
+                // 同页多个折叠容器会重名，故合成唯一身份；与原厂命名不一致，待 S3 前裁定。
+                // 我方约定：原厂 Expand 继承 NameValueItem 并以元素名参与按名查找，
+                // 同页多个折叠容器会重名，故合成唯一身份；与原厂命名不一致，待 S3 前裁定。
                 parsed = ParseElement(child, $"@{child.Name.LocalName}#{index}");
             }
             if (parsed is not null) result.Add(parsed);

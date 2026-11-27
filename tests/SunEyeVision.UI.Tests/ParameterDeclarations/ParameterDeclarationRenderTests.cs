@@ -59,6 +59,7 @@ public sealed class ParameterDeclarationRenderTests
 
                 var tabControl = UiRuntime.Visuals<TabControl>(view).First(control => control.Items.Count >= 3);
                 var runPageIds = Array.Empty<string>();
+                var allIds = new HashSet<string>(StringComparer.Ordinal);
                 var rangeRows = new List<DeclaredRangeRow>();
                 for (var page = 0; page < tabControl.Items.Count; page++)
                 {
@@ -66,6 +67,7 @@ public sealed class ParameterDeclarationRenderTests
                     window.UpdateLayout();
                     UiRuntime.Pump(DispatcherPriority.SystemIdle);
                     var ids = UiRuntime.Visuals<DeclaredFieldRow>(view).Select(row => row.FieldId).ToArray();
+                    allIds.UnionWith(ids);
                     if (page == 1) runPageIds = ids;
                     rangeRows.AddRange(UiRuntime.Visuals<DeclaredRangeRow>(view));
                 }
@@ -74,6 +76,12 @@ public sealed class ParameterDeclarationRenderTests
                 Assert.Contains("ThresholdType", runPageIds);
                 Assert.Contains("Polarity", runPageIds);
                 Assert.True(runPageIds.Length >= 20, $"运行参数页只生成了 {runPageIds.Length} 行。");
+
+                // 图像源行：候选由宿主注入的引用行，随基本参数页渲染出来。
+                Assert.Contains("ImageSource", allIds);
+
+                // 图像源行：候选由宿主注入的引用行，随基本参数页渲染出来。
+                Assert.Contains("ImageSource", allIds);
 
                 // 区间行：成对端点在同一个区间行里承载，不是两条独立行。
                 Assert.Contains(rangeRows, row => row.ContainsField("MinArea"));

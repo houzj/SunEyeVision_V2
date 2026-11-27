@@ -107,4 +107,22 @@ public sealed class ParameterDeclarationCompilerTests
         Assert.Equal("2", compiled.DeclaredDefaults["ThresholdType"]);
         Assert.Contains("MinArea", compiled.DeclaredDefaults.Keys);
     }
+
+    [Fact]
+    public void Host_supplied_image_source_compiles_into_a_reference_image_row()
+    {
+        var compiled = CompileBlob();
+        var port = compiled.Schema.Inputs.Single(item => item.Id == "ImageSource");
+
+        Assert.Equal(TypeRef.ResourceOf(ResourceKind.Image), port.Type);
+        Assert.True(port.EditModes.HasFlag(FieldEditModes.Reference));
+        Assert.Null(port.Choices);
+
+        var field = compiled.Presentation.Fields.Single(item => item.FieldId == "ImageSource");
+        Assert.Equal(FieldEditorKind.Image, field.Editor);
+        Assert.Equal(DeclaredFieldTemplateKey.Reference, field.DisplayType);
+
+        // 候选由宿主注入，不再作为"未处理"留痕。
+        Assert.DoesNotContain(compiled.Deferred, element => element.Name == "ImageSource");
+    }
 }

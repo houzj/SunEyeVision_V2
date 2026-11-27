@@ -23,7 +23,13 @@
     </PackageReference>
   </ItemGroup>
   <ItemGroup>
+    <!-- 与 UI 测试共用同一个测试自有 STA 调度器：同进程多个 UI 线程会让 WPF 静态资源缓存跨线程失效。 -->
+    <Compile Include="../_shared/WpfTestDispatcher.cs" Link="_shared/WpfTestDispatcher.cs" />
+  </ItemGroup>
+  <ItemGroup>
     <ProjectReference Include="../../tools/SunEyeVision.CircleCircleMeasure/SunEyeVision.Tool.CircleCircleMeasure.csproj" />
     <ProjectReference Include="../../tools/SunEyeVision.PointPointMeasure/SunEyeVision.Tool.PointPointMeasure.csproj" />
+    <!-- 亮度测量属测量类；其显示页断言需要真实 WPF 视图，故归入本项目而不是中性运行时测试项目。 -->
+    <ProjectReference Include="../../tools/SunEyeVision.IntensityMeasure/SunEyeVision.Tool.IntensityMeasure.csproj" />
   </ItemGroup>
 </Project>

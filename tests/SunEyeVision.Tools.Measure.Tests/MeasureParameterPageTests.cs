@@ -14,21 +14,12 @@ namespace SunEyeVision.Tools.Measure.Tests;
 /// 在真实控件组合时不抛异常（宿主日志对应 ToolWindow stage=CreatePresentation，无「参数页组装失败」）。
 /// WPF 控件必须在 STA 线程构造，xUnit 默认 MTA，因此测试体在专用 STA 线程执行。
 /// </summary>
+/// <remarks>与同项目的其他 STA 视图用例串行执行，避免共享主题/资源字典被不同 STA 线程交叉访问。</remarks>
+[Collection("Measure WPF")]
 public sealed class MeasureParameterPageTests
 {
     private static void RunOnSta(Action body)
-    {
-        Exception? failure = null;
-        var thread = new Thread(() =>
-        {
-            try { body(); }
-            catch (Exception error) { failure = error; }
-        });
-        thread.SetApartmentState(ApartmentState.STA);
-        thread.Start();
-        thread.Join(TimeSpan.FromSeconds(30));
-        if (failure is not null) throw failure;
-    }
+        => SunEyeVision.TestShared.WpfTestDispatcher.Invoke(body, loadShellResources: false);
 
     private static (FieldSettingsDraft Draft, ToolSettingsViewOptions Options) Context(
         IToolDefinition tool, Func<ToolSettingsViewOptions, ToolSettingsViewOptions> configure, string inputSection)

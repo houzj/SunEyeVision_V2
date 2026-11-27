@@ -331,6 +331,8 @@ blockquote{border-left:4px solid #e2b13c;background:#fffaf0;margin:12px 0;paddin
 <p><strong>验证</strong>：全量 Release 0 错误；<code>--filter "Tool=ColorExtract|Tool=PixelCount|Tool=BlobAnalysis"</code> <strong>19/19</strong>（新增 <code>Unmigrated_shape_buttons_are_rejected_instead_of_dropped</code>）。</p>
 <p><strong>下一步</strong>：迁移 20 个形状按钮样式（含缺的 17 个 <code>*RoiBtnStyle</code>）、把 <code>byte[] CurValue</code> 与 18 个开关接进声明编译、实现 <code>CustomVisible=false → StopDrawROI</code> 生命周期；在此之前 <code>ROISelecter</code> 继续留痕，不接入参数页。</p>
 
+<p><strong>/goal 驱动复核（2026-11-28，#34 的真实阻塞）</strong>：本轮按 /goal 自动领取 #34 后重新查了宿主能力，发现缺的不是样式而是<strong>绘制引擎</strong>：<code>NativeRoiEditor.cs:115-118</code> 只把 rectangle/annulus/sector/polygon 四种 kind 映射到 <code>RoiType</code>，<code>NativeRoiSession.cs:120-123</code> 只做这四种反查；<code>src/Plugin.Wpf/Controls/Native/Dependencies/ParameterSchema/RoiType.cs:3-27</code> 虽然枚举了 20 种，但其余 16 种没有任何绘制/编辑/持久化实现。资源侧已有部分图标（doublebox/quadrabox/直线卡尺/圆形卡尺/圆弧卡尺/多边形卡尺/屏蔽矩形等），但不足以覆盖 20 种。<strong>结论</strong>：不能靠补按钮样式冒充迁移完成；#34 保持进行中并新增前置任务 #38「ROI 绘制引擎扩展：原厂 20 形状当前只实现 4 个」，#34 由 #38 阻塞。在 #38 完成前只保留 6.11 的 fail-fast 守卫，不接入声明编译。</p>
+
 <h2>七、阶段计划与门禁</h2>
 <table>
 <tr><th>阶段</th><th>内容</th><th>准出门（全部满足才进下一阶段）</th></tr>

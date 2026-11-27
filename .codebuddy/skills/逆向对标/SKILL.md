@@ -135,6 +135,15 @@ Select-String -Path docs/07-工具逆向/decompiled/Lang/zh-cn.xaml -Pattern 'Ta
 | **认为所有工具走同一套声明通道** | 以为都要迁到 manifest，实际 `ImageSource` 用嵌入 `ImageSourceParameters.xml` + `DeclaredParameterSchema`（`visibleWhen`），语义已对齐 | 先确认声明通道（manifest / XML / 表驱动），**通道不同不代表未对齐** |
 | **沿用旧规模数字** | 反复引用"该文件 229 行"，实际已增长到 847 行，导致工作量与风险估算全错 | 规模、引用数**每轮实测**，不引用历史结论 |
 | **把"单测全绿"当界面可用** | 显示装配类问题（缺 `*DisplayUi`、缺输入行、字段 id 前缀重复）单测全过，只有真实渲染才崩 | 涉及参数页/结果页的改动，**探针必跑**；单测不能替代渲染验证 |
+| **把代码注释里的结论当设计依据** | 见到 `// 轮廓点由系统类型承载，显示合同不再声明通道` 就判定"这是有意设计、不该补"，实际该注释无任何原件引用；同一句话在 ContourMatch / MarkFind / BlobLabels 三个工具里分别对应「分类错误」「功能缺失」「架构事实」三种不同状况 | 注释必须指得出原件文件与行号，否则视同未取证。判"有意设计"前先问：**这句话是谁写的、依据是什么** |
+
+| **把「声明无消费者」当成工具层缺陷** | `ToolSchema.RoiGroups` / `RoiAssistDeclaration` 两个声明通道齐全，`Plugin.Wpf` 里**零命中**（框架不读）；表现为工具 `AddToGroup("Tab_ROI Area")` 抛「Unknown declared presentation group.」，极易误判成工具分组名写错 | 判「工具层还是框架层」前，**先搜声明类型的消费点**：`grep "\.RoiGroups" src/Plugin.Wpf`。零消费 = 框架断线，工具只能 `groupOverride` 临时造组并反复踩锚点/可见性坑 |
+| **把「契约有类型」当成「链路已生效」** | `RoiGroupDeclaration` / `IToolDefinition.RoiEdit` / `ToolResultColumn.geometryMember` 都在，注释都写着「平台据此建控件」，但装配层没接线：`ResultDisplayDescriptor.EditorSchema` 合并时丢 `RoiGroups`、`ToolDefinition.BuildProjection` 的 PropertyList 分支漏传 `Geometry`、宿主 `RuntimeNodeConfigurationControl` 没传 `RoiEdit` | 契约存在 ≠ 生效。**追到实际读取点**：谁 new、谁赋值、谁传给下一层。中间任一环漏传都等于没有；三个断点现象完全相同（声明写了但界面没反应） |
+| **分组标题重复当成工具多次挂载** | 同一 `Category` 出现 3 个标题（`ROI区域×3`），第一反应是工具挂载了多次；实际是 `DeclaredFieldsView.AddToGroupCore` 找不到 `_groupMetadata` 就 `new NativeParameterGroup(key)`，每个控件各成一组 | 分组标题数 == 组实例数。注册分组键时**必须三者同进**：`_groups` / `_groupPageKeys` / **`_groupMetadata`** |
+| **用隐藏行当挂载锚点** | 用 `SuppressedFieldRows` 里的行做 `AddAfterField` 锚点，内容跟着锚点一起 `Collapsed`（`followAnchorVisibility` 默认 true），表现为「整组 ROI 消失」 | 内容不应依赖锚点：原厂 `Category` 与参数行同源，组按声明归位。必须用锚点时显式 `followAnchorVisibility: false`（平台先例 `BlobUiComposition.cs:950`） |
+| **把 `PageOnlyPages` 当成页过滤器** | 参数名像“只显示这些页”，实际 `ParameterPresentationTree.Create:37-46` **只做排序 + 补空页**；而显示行固定落在 `FieldLayout("结果显示", …)`（`ManifestCompiler.DisplaySchema:350`），于是原厂整段注释掉的 Tab 又冒出来（划片拆分多出第三页签） | **API 名字不算证据，读实现再信**。原厂整段注释的 Tab 用 `ToolSettingsViewOptions.HiddenPages`：命中页不建 `TabItem`、不组装内容，分组与字段取值保留（等同原厂参数仍在配置文件里） |
+| **参数页只验结构不验操作** | 页签数、行集合、模板键、`displayType` 全绿，但真实程序里单选点不动、开关一点就红框——因为宿主写入链在抛异常并被转成行级 `EditError` | 参数页/结果页的**可操作项必须在真实节点会话里点一遍**（`DivideImageParameterInteractionTests` / `ParameterPageProbe` 模式）。结构断言只能证明“画出来了”，不能证明“能用” |
+| **同一 id 出现在多份 Schema 就按 `Single` 取** | `CandidateInputValidation` 用 `Single` 跨「执行 + 设置 + 显示」三份 Schema 解析端口，而执行契约**故意**把参数以可选副本写进去（`ManifestCompiler.ExecutionSchema:207-214`），于是任何 manifest 工具的任何参数写入都抛 `Sequence contains more than one matching element`，表现为“控件坏了”（点不动/红框），实际是宿主校验 | 多份声明是设计不是脏数据。按**最具体的声明**取：设置契约（参数行实际编辑的那份）→ 显示契约 → 执行契约（输入端口）；禁用 `Single` 做跨 Schema 解析 |
 
 ## 8 交付物格式
 
@@ -178,6 +187,8 @@ Select-String -Path docs/07-工具逆向/decompiled/Lang/zh-cn.xaml -Pattern 'Ta
 ### 9.3 验证方式
 
 - [ ] 涉及参数页/结果页：探针跑过，四个 batch 全 PASS
+- [ ] 参数页/结果页的**可操作项**（单选组、开关、数值、下拉、弹层）已在**真实节点会话**里逐个操作过，不只是断言结构
+- [ ] 页签集合与顺序按原厂 `AlgorithmTab.xml` 的 `<Tab>` 逐条核对；原厂整段注释的 Tab 不得出现
 - [ ] 涉及契约/声明：相关测试套件全绿，并**说明 SDK 既存失败项**
 - [ ] 涉及发布载荷：确认新增程序集**已在载荷目录**（封存是按目录整体封，不是白名单）
 - [ ] 单测全绿但界面可能崩的改动，已明确标注"需人工走查"

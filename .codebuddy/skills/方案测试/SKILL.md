@@ -124,6 +124,58 @@ Phase 6.5: 验证覆盖仪表盘 (Coverage Dashboard) ← 过期标记 + 衰减�
 
 ---
 
+## 渲染结构断言（WPF 参数页 / 结果页必用）
+
+**背景**：`Assert.NotNull(view)` / `ReadyTask.IsCompleted` / `HasInvalidInput == false` 这三类断言在以下场景**全部为绿**：
+
+- 整组控件缺失（`ROI区域` 全丢）
+- 控件类型退化（下拉变只读文本框）
+- 分组标题重复（同一 `Category` 渲染 3 次）
+- 模板键拼错（`"IntegerRadio"` vs 实际 `"RadioSelecter"`）
+- 切页崩溃（懒构建的页从未被构造）
+
+**结论**：参数页/结果页的结构问题必须遍历**真实视觉树**，`Assert` 的对象是「界面上有什么」，不是「有没有抛异常」。
+
+### 三条纪律
+
+1. **必须 `Measure` + `Arrange` + `UpdateLayout`**：测试宿主不在窗口里，不布局则 `VisualTreeHelper.GetChildrenCount` 恒 0，`TabControl` 找不到（实测 `Assert.NotNull(tabs)` 直接失败）。
+2. **必须走工具自己的入口**（`XxxParameterEditor`），不能直接 `new DeclaredSettingsView(draft, options)`：工具编辑器负责注入 `TextDisplays` / `GraphicDisplays` / `IntegerRadios`。绕过它会出现「`display.text.x` 没被标记为文本坐标 → `DecimalPlaces=null` 被拒」这类**假失败**（曾据此误判为产品缺陷）。
+3. **fixture 必须与宿主等价**：`InputSection` 传 **Page**、用 `InputContentFactory`（不是 `InputContent`）、`InputPlacements: NativeInputPlacementMap.FromSchemas(inputSchema, settingsSchema)`、`ToolOwnedInputFields: inputSchema.Presentation?.ToolOwnedInputFields`、`CompositionMode: FlatNative`。否则测不到 `TakeField` 把输入行移出输入视图这类真实行为（`ContainsField` 会恒 false）。
+
+### 交互行为断言（结构全绿 ≠ 能用）
+
+结构断言只证明「画出来了」，不证明「点得动」。真实踩过：划片拆分页签/行/模板键全绿，但「绘制↔继承」点不动、「位置修正」一点就红框——宿主写入链抛 `Sequence contains more than one matching element`（`CandidateInputValidation` 跨三份 Schema 用 `Single` 解析端口，而执行契约故意带参数可选副本），异常被转成行级 `EditError`。
+
+规则：**每个可操作项至少一次真实操作断言**
+
+| 控件 | 必须断言什么 |
+|---|---|
+| 单选组（`RadioSelecter`） | 点第二项后 `Setting` 值变了、依赖行出现/消失、`Error` 为空 |
+| 开关（`Boolean`） | 置 True/False 后值变了、联动行可见性变化、无红框 |
+| 数值/范围 | 写入后 `ReadNumericModels` 不回 `Failed` |
+| 下拉/弹层 | 展开后容器有项，选中后设置落库 |
+| 页签 | 逐个切页不抛异常，且页集合 == 原厂 `AlgorithmTab.xml` 的 `<Tab>`（整段注释的不出现） |
+
+推荐入口：`tests/SunEyeVision.UI.Tests/Session/ParameterPageProbe`（真实节点会话 → 打开调试窗口 → 枚举页签/行 → `TrySet` 一次编辑）；参考用例 `DivideImageParameterInteractionTests`。
+
+### 断言设计陷阱（会误报，必须先排除）
+
+| 断言 | 误报原因 | 正确做法 |
+|---|---|---|
+| 「全局同名 `TextBlock` 唯一」判分组重复 | ①行标签与分组标题同名（`ColorExtract` 的 `图像输入`）②两个子分组各有同名单选项（`BlobLabels` 的 `绘制`/`继承`，原厂同样如此） | 只用**不与行标签同名的分组标题**做锚点（如 `ROI区域`）；更稳的做法是断数据层 `NativeParameterPage.Rows` 的 `GroupName` |
+| 「页签数 == 4」套所有工具 | 部分工具确实是 3 页 | 按工具的实际 `DeclaredPageKeys` 给期望值 |
+| 「所有工具共用同一 fixture 构造」 | 工具走不同声明通道（manifest / XML / 表驱动） | 逐工具确认通道后再写 fixture |
+
+### 辅助类与参考实现
+
+- `tests/SunEyeVision.Tools.Inspection.Tests/Fixtures/WpfVisualTree.cs`：`Realize` / `Descendants` / `Texts` / `Tabs` / `TabHeaders` / `CountText`
+- `ContourMatchPresentationViewTests.Parameter_view_structure_matches_original_categories`：页签序列 + 分组存在 + **分组标题唯一** + 控件类型 + 切页不崩
+- `ParameterPageStructureTests`：`Theory` 驱动多工具，断言图像源是 `ComboBox`、页签非空
+
+### 一条配套要求
+
+fixture 里不要手写 `new FieldPresentation(...)` 而不给 `DisplayType`：`DeclaredFieldTemplateRegistry.ResolveTemplateKey:73-81` 明确「声明缺键属于声明错误，不推导」，会直接抛。测试 fixture 必须按 `FieldEditorKind` + 端口类型补 `DeclaredFieldTemplateKey.*`。
+
 ## Phase 0: 初始化 + 治本验证清单
 
 1. **读取方案报告** — 获取验收标准清单 + 防御机制清单 + bug 模式分析

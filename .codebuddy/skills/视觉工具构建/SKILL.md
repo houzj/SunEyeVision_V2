@@ -104,6 +104,24 @@ description: 视觉工具构建技能。用于按原厂证据批量生成视觉�
 4. 图像显示用 `ImageControl`
 5. 工具层只做「装配 + 参数绑定」，**禁止自建参数/区域/图像控件**
 6. 基本参数页走共享 `NativeStandardBasicPage.Compose(...)`：工具只提供 `NativeStandardBasicPageSpec`（`RoiFieldIds`/`PositionCorrectionFieldId`/`ComposeRoi`/`ComposeAssist`/`CreateRoiDocument`/`RoiShapes`），**不再各自重复抑制行、创建 ROI 编辑宿主或接线开关**（见 `src/Plugin.Wpf/Presenters/Parameters/NativeStandardBasicPage.cs`）
+7. **ROI 组装配有两条路径，按声明通道选，不要混用**：
+
+| 路径 | 适用 | 工具侧写法 | 依据 |
+|---|---|---|---|
+| A. `NativeStandardBasicPage.Compose(...)` | 范式线 C（表驱动参数类） | 提供 `NativeStandardBasicPageSpec` | `NativeStandardBasicPage.cs` |
+| B. `ToolSchema.RoiGroups` 声明 + `AddToGroup` | 声明式 manifest（`ToolManifest` / `DeclaredParameterSchema`） | 声明 `roiGroups:` / `assistGroups:`，然后 `fields.AddToGroup(section, content)` | `RoiGroupDeclaration.cs`、框架 `DeclaredFieldsView(extraSections:)` |
+
+**两条路径的共同点**：工具**不得**自选锚点、不得自己处理 suppress 行与可见性、不得用 `AddAfterField(groupOverride:)` 绕过分组校验（那会新建组 → 标题重复）。
+
+**工具声明自查五条**（缺一条都会导致 UI 与原厂不一致）：
+
+| # | 检查 | 违反后果 |
+|---|---|---|
+| 1 | 图像输入行必须由 `inputPresentations` 声明（原厂 `Tab_Image Input` 的 `EnumerationG`「输入源」） | 输入行不渲染，参数页只剩 ROI 组 |
+| 2 | 执行 schema **只声明端口**，参数呈现归 SettingsSchema（`ManifestCompiler.cs:215-216`） | `FlatNative` 跨页冲突：「输入必须属于同一个原厂设置页」 |
+| 3 | `FieldLayout.DecimalPlaces` 必须给显式值（默认 **2**）；`null` 只允许内联常量/文本坐标 | 抛「不限固定小数位仅适用于原订阅同槽数值文本」 |
+| 4 | `DisplayType` 模板键必须**等于资源键**（`IntegerRadio` → `"RadioSelecter"`） | 抛「未声明的原参数行模板：…」 |
+| 5 | 模板字典须由 `EditorResources.Shared` 覆盖（`Generic.xaml` 合并 `ParamRowDataTemplates.xaml`） | 单独使用的行拿不到模板，且与产品/测试环境差异混淆 |
 
 ---
 

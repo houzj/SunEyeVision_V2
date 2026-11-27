@@ -75,6 +75,28 @@ description: WPF视觉开发技能。用于WPF/MVVM界面开发、公共控件�
 
 改参数页显示问题，先确认是**声明（工具 XML/定义）**问题还是**公共控件渲染**问题，不要先改控件。
 
+### ROI / Assist 组由声明驱动（工具不要自建）
+
+| 层 | 职责 | 关键锚点 |
+|---|---|---|
+| 契约 | 声明组结构 | `ToolSchema.RoiGroups`（`RoiGroupDeclaration.Page/Section`）、`ToolSchema.AssistGroups`、`IToolDefinition.RoiEdit` |
+| 框架 | 按声明注册分组 | `DeclaredFieldsView(extraSections:)` → `_groups` / `_groupPageKeys` / **`_groupMetadata`** 三者同进；`DeclaredSettingsView` 从 `draft.Schema.RoiGroups/AssistGroups` + `options.ExtraSections` 合并注入 |
+| 宿主 | 注入 ROI 编辑声明 | `DesktopToolPresentation.CreateSettingsView` 从 `admission.Definition.RoiEdit` 注入 `options.RoiEdit` |
+| 工具 | **只声明 + 归组** | `fields.AddToGroup(RoiInputSection, content)`，**不需要锚点**；禁用 `AddAfterField(groupOverride:)`（绕过已声明分组校验并新建组） |
+
+**四个已修的坑（都表现为「UI 与原厂不一致」）**：
+
+1. `_groupMetadata` 漏注册 → 每个控件各成一个组 → 标题重复（实测 `ROI区域×3`）。
+2. `ResultDisplayDescriptor.EditorSchema` 合并时丢 `RoiGroups`/`AssistGroups` → `draft.Schema.RoiGroups` **恒空**。
+3. 用输入行（`input.image`）做 ROI 锚点：`FlatNative` 会 `TakeField` 把输入行移出输入视图，`ContainsField` 恒 false；未连接上游时该行可能根本不存在。
+4. `NativeRoiEditHost` 构造用 `Fields.Single(...)` 强依赖图像行 → 未连接上游直接抛；已改 `SingleOrDefault` + 判空（原厂 ROI 是本地文档，与上游无关）。
+
+**另三条硬约束**：
+
+- `InputSection` 传 **Page**（宿主传 `Layout.Page`），不是 section 键。
+- `FlatNative` 要求**全部输入行同页**，否则抛「FlatNative 输入必须属于同一个原厂设置页」。执行 schema 只声明端口，参数呈现归 SettingsSchema（`ManifestCompiler.cs:215-216`）——`PixelCount.ExtendExecution` 曾把设置呈现塞进执行 schema，造成跨页冲突。
+- 模板键必须等于资源键：`DeclaredFieldTemplateKey.IntegerRadio` 的值是 **`"RadioSelecter"`**（`IntegerRadioResources.xaml:49`），写成 `"IntegerRadio"` 会在建行时抛「未声明的原参数行模板」。模板字典必须由 `EditorResources.Shared` 覆盖（`Generic.xaml` 合并 `ParamRowDataTemplates.xaml`），否则单独使用的行拿不到模板。
+
 ## 四、结果工作区与图像源条
 
 | 组件 | 路径 | 说明 |

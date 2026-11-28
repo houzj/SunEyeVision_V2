@@ -75,4 +75,18 @@ public sealed class FrameMeanPresentationTests
 
     private static void RunSta(Action action)
         => SunEyeVision.TestShared.WpfTestDispatcher.Invoke(action, loadShellResources: false);
+
+    /// <summary>
+    /// 原厂 <c>IMVSFrameMeanModuDisplay.xml</c> 的图像对象 <c>Object Name="OutImage"</c>
+    /// （<c>Applications/Lang/zh-cn.xaml:1967</c>「输出图像数据」）决定结果区图像下拉的条目名，
+    /// 与结果树里的通道名「均值图像」是两份声明。
+    /// </summary>
+    [Fact]
+    public void Result_image_object_uses_the_original_display_object_name()
+    {
+        var image = Assert.Single(new FrameMeanTool().ResultSchema.ImageObjects);
+        Assert.Equal(FrameMeanOutput.Image, image.PortId);
+        Assert.Equal("输出图像数据", image.ObjectName);
+        Assert.False(image.IsMask);
+    }
 }

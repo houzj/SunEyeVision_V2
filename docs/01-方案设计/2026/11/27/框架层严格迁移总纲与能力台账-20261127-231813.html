@@ -1931,6 +1931,21 @@ blockquote{border-left:4px solid #e2b13c;background:#fffaf0;margin:12px 0;paddin
 <p>因此 <code>Num</code> 的含义仍<strong>未证</strong>（它作用于 datalist 值生成，不在已反编译代码里），而<strong>行数不可能由 Display.xml 判定</strong>——它取决于模块发布多少条 <code>DataList</code>。具体到像素统计：原厂是否"每阈值区间一条 DataList"，Display.xml 证不了，需看算法结果结构（运行期）。所以<strong>不得因为看到 <code>Num=1</code> 就把本方的逐区间行改成单行</strong>；同理，圆查找 <code>Num=0/EdgePointNum</code> 也不代表"每个边缘点一行"。</p>
 <p><strong>后续取证点</strong>：像素统计的算法结果（<code>IMVS_MODULE_RESULT_INFO_LIST_EX_Data</code> 里 datalist 的条数），属运行期行为，需实机或算法侧取证。</p>
 
+<h3>6.136 G1 续：14 个工具的图像对象清单与落点（2026-11-28）</h3>
+<p>取证方式：读各模块 <code>*Display.xml</code> 的 <code>Type="image"</code> 对象及其 <code>Feature Name="Image"</code> 的 <code>Mapping</code>；中文名取 <code>Applications/Lang/zh-cn.xaml</code> 的同名键。<strong>输出侧</strong>对象（除 <code>InImage</code>）才是结果区图像下拉的候选——原件 <code>:257</code> 只放行映射到本模块 <b>Outputs</b> 的对象。</p>
+<table>
+<tr><th>工具</th><th>原厂输出侧图像对象 → 语言键值</th><th>本方</th><th>状态</th></tr>
+<tr><td>图像源</td><td><code>OutputImage</code>／<code>OutputImageMono8</code></td><td class="ok">「输出图像」「灰度图像数据」</td><td class="ok">一致</td></tr>
+<tr><td>颜色提取</td><td><code>OutImage</code> → <code>zh-cn.xaml:1967</code>「输出图像数据」</td><td class="ok">已声明</td><td class="ok">一致</td></tr>
+<tr><td>帧平均</td><td><code>OutImage</code> →「输出图像数据」</td><td class="ok"><b>本次新增</b>（<code>FrameMeanManifest.cs</code> 的 <code>imageObjects</code>）</td><td class="ok">一致</td></tr>
+<tr><td>Blob 分析</td><td><code>Display Blob Image</code>／<code>Display Binary Image</code>／<code>OutputMask</code> →「显示Blob图像」「显示二值化图像」「输出掩膜」（<code>zh-cn.xaml:5251/5250/2470</code>）</td><td class="ok">已声明，掩膜末尾</td><td class="ok">一致（含名称与顺序）</td></tr>
+<tr><td>圆查找 / 直线查找 / 圆圆测量 / 点点测量</td><td>只有 <code>InputImage</code>／<code>InImage</code></td><td class="ok">不声明图像对象</td><td class="ok">一致：原厂也没有可选的输出图像</td></tr>
+<tr><td>划片拆分</td><td>只有 <code>InputImage</code></td><td class="ok">不声明</td><td class="ok">一致</td></tr>
+<tr><td>Blob 标签</td><td><code>BinaryImage</code>／<code>BlobImage</code>／<code>OutputMask</code> →「二值化图像数据」「Blob图像数据」「输出掩膜」（<code>zh-cn.xaml:2004/2009/2470</code>）</td><td class="miss">未声明</td><td class="part">受阻于契约形态：这三个端口在本方是 <code>extraOutputs</code>（执行契约输出），不在结果字段里，而 <code>ToolResultImageObject</code> 只接受<strong>结果字段身份</strong>（<code>ToolResultDeclaration.cs:325-329</code>）/ 已声明输出端口（<code>Values.cs:66</code>）；补成结果字段会改变结果树构成，需先决定"图像对象能否引用非结果字段端口"</td></tr>
+<tr><td>轮廓匹配 / 灰度匹配 / 标记查找 / 像素统计</td><td><code>OutMask</code> →「输出掩膜图像」（<code>zh-cn.xaml:1971</code>）</td><td class="miss">未声明</td><td class="miss">缺基础：本方这四个工具只有<b>输入</b>掩膜引用（<code>MaskImage</code>），没有输出掩膜端口，算法不产出掩膜。与 §6.131 的第二条 datarecord 同源（都缺算法侧输出）</td></tr>
+</table>
+<p><strong>结论</strong>：14 个工具中 9 个已对齐或本来就无需声明；1 个（帧平均）本批补齐；1 个（Blob 标签）卡在"图像对象身份来源"的契约决策上；4 个（轮廓匹配/灰度匹配/标记查找/像素统计）缺算法输出掩膜。</p>
+
 <h2>七、阶段计划与门禁</h2>
 <table>
 <tr><th>阶段</th><th>内容</th><th>准出门（全部满足才进下一阶段）</th></tr>

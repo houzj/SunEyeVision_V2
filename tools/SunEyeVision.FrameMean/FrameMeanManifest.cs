@@ -73,6 +73,12 @@ internal static class FrameMeanManifest
             {
                 new ToolResultRecord("ModuleStatus:{0},Image Num:{1} ",
                     new[] { ModuleStatus, ImageCount })
+            },
+            // 原厂 Display.xml 的图像对象 Object Name="OutImage"（Lang/zh-cn.xaml:1967「输出图像数据」）：
+            // 结果区图像下拉显示对象名，不是结果树里的通道名「均值图像」。
+            imageObjects: new[]
+            {
+                new ToolResultImageObject(Image, "输出图像数据")
             }),
         new ToolDisplayDeclaration(new[]
         {

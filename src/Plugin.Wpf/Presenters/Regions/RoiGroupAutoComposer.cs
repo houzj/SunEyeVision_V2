@@ -22,6 +22,7 @@ public static class RoiGroupAutoComposer
         string section,
         IReadOnlyList<NativeIntegerRadioChoice>? areaTypeChoices = null,
         string? areaTypeLabel = null,
+        IReadOnlyDictionary<string, NativeIntegerRadioOptions>? integerRadios = null,
         Action<NativeRoiUiDraftControls>? observe = null)
     {
         ArgumentNullException.ThrowIfNull(fields);
@@ -34,7 +35,7 @@ public static class RoiGroupAutoComposer
         var anchor = declaration.AttachAnchorFieldId
             ?? throw new InvalidOperationException("ROI 声明没有挂接锚点字段，参数页不能按声明归位。");
         var spec = RoiGroupComposerSpecFactory.From(declaration, schema, anchor, section,
-            areaTypeChoices: areaTypeChoices, areaTypeLabel: areaTypeLabel);
+            integerRadios: integerRadios, areaTypeChoices: areaTypeChoices, areaTypeLabel: areaTypeLabel);
         return NativeRoiGroupComposer.Compose(inputs, spec, (_, content, group) =>
         {
             if (content is NativeRoiUiDraftControls controls)

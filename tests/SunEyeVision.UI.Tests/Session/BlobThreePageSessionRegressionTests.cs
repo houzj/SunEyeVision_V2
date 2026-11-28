@@ -164,7 +164,7 @@ public sealed class BlobThreePageSessionRegressionTests
                 Assert.NotEqual(oldCenter, Preview().CenterPoint);
                 Assert.IsType<ReferenceSetting>(region.Setting);
                 var area = Choice("ROI Area Type");
-                Assert.Equal("input.roi.area-type",area.FieldId);
+                Assert.Equal("ROIAreaType",area.FieldId);
                 Assert.Equal("RadioSelecter",Assert.IsType<FieldRowModel>(area.Content).TemplateKey);
                 Assert.True(area.TrySetConstant(1L));
                 Assert.Equal(1L,context.PreparedDraft.Configuration.Fields.Get<long>(area.FieldId));

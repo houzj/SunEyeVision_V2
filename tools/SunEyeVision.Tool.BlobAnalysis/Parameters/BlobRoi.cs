@@ -27,9 +27,10 @@ namespace SunEyeVision.Tool.BlobAnalysis.Runtime
 
 public static class BlobImageRoi
 {
-    public const string ModeId = "input.roi.area-type";
-    public const string ImageId = "input.roi.mask-image";
-    public const string OutputEnabledId = "input.roi.output-mask";
+    // 原厂公共组控件名：ROIAreaType（ShapeType=0/ImageType=1）、MaskImage、OutputMaskImage。
+    public const string ModeId = "ROIAreaType";
+    public const string ImageId = "MaskImage";
+    public const string OutputEnabledId = "OutputMaskImage";
     public static IReadOnlyList<Port> Ports { get; } = Array.AsReadOnly(new[]
     {
         new Port(ModeId, DataType.Integer, Required:false, EditModes:FieldEditModes.Constant),
@@ -224,12 +225,6 @@ internal static class BlobRoiUi
 {
     /// <summary>原厂 ROIAreaType 的标题与两项取值；身份统一后改由编译产物单选声明提供。</summary>
     internal const string AreaTypeLabel="ROI Area Type";
-    internal static IReadOnlyList<NativeIntegerRadioChoice> AreaTypeChoices { get; }=new[]
-    {
-        new NativeIntegerRadioChoice(0,AppLocalizationService.GetLang("Type")!),
-        new NativeIntegerRadioChoice(1,AppLocalizationService.GetLang("RunParam_Image Type")!)
-    };
-
     /// <summary>位置来源（原厂 AssistGroup）行；ROI 组本身由平台按声明自动装配。</summary>
     internal static NativeAssistUiDraftControls? Assist(DeclaredInputFieldsView inputs)
     {

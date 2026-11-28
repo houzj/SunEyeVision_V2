@@ -974,7 +974,11 @@ internal sealed class BlobUiComposition : IDisposable
                     // 挂接位置与抑制重复行由声明决定，平台按 ROI 组自动归位。
                     _=RoiGroupAutoComposer.Compose(fields,inputs,BlobRoiInheritance.Declaration,
                         BlobParameterDefinition.Instance.SettingsSchema,"ROI区域",
-                        areaTypeLabel:BlobRoiUi.AreaTypeLabel,areaTypeChoices:BlobRoiUi.AreaTypeChoices,
+                        areaTypeLabel:BlobRoiUi.AreaTypeLabel,
+                        integerRadios:BlobDeclarations.Page.IntegerRadios.ToDictionary(pair=>pair.Key,
+                            pair=>new NativeIntegerRadioOptions(
+                                pair.Value.Choices.Select(choice=>new NativeIntegerRadioChoice(choice.Value,choice.Label)),
+                                pair.Value.UseFiveSlotTemplate),StringComparer.Ordinal),
                         observe:value=>_roiUi=value);
                     var pose=BlobRoiUi.Assist(inputs);
                     _assistUi=pose;

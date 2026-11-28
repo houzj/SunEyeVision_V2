@@ -653,6 +653,12 @@ blockquote{border-left:4px solid #e2b13c;background:#fffaf0;margin:12px 0;paddin
 <p><strong>验证</strong>：全量 Release 0 错误；Blob 155/155；<code>Tool=BlobAnalysis</code> + <code>ParameterDeclaration*</code> 43/43。</p>
 <p><strong>遗留</strong>：区域类型的标题与两项文案仍由工具给（<code>BlobRoiUi.AreaTypeLabel/AreaTypeChoices</code>），因为本方 ROI 端口身份（<code>input.roi.area-type</code>）与原厂控件名（<code>ROIAreaType</code>）未统一，取不到编译产物单选声明；待身份统一后删除。</p>
 
+<h3>6.59 ROI 三字段身份对齐原厂控件名（#31/#28，2026-11-28）</h3>
+<p><strong>改动</strong>：<code>BlobImageRoi</code> 的三个身份改为原厂公共组控件名——<code>ROIAreaType</code>、<code>MaskImage</code>、<code>OutputMaskImage</code>（取证 <code>Group.xml</code>：<code>ROIAreaType</code> 为 <code>RadioSelecterEx2</code>，<code>ShapeType=0</code>/<code>ImageType=1</code>）。区域类型的两项取值改由编译产物 <code>IntegerRadios</code> 提供，工具删掉手写 <code>AreaTypeChoices</code> 与语言键调用。</p>
+<p><strong>影响</strong>：已保存方案里这三个字段的键由 <code>input.roi.*</code> 变为原厂控件名（按用户决定不留兼容）。</p>
+<p><strong>验证</strong>：全量 Release 0 错误；Blob 155/155；<code>Tool=BlobAnalysis</code> + <code>ParameterDeclaration*</code> 43/43。</p>
+<p><strong>遗留</strong>：区域类型的<b>标题</b>仍由工具给出（<code>BlobRoiUi.AreaTypeLabel</code>），因为该字段不在设置契约呈现里；待 ROI 段整体声明化（组内字段呈现也由 <code>RoiGroups</code> 提供）后删除。</p>
+
 <h2>七、阶段计划与门禁</h2>
 <table>
 <tr><th>阶段</th><th>内容</th><th>准出门（全部满足才进下一阶段）</th></tr>

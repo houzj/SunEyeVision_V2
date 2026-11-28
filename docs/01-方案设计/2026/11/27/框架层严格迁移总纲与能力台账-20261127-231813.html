@@ -1417,6 +1417,40 @@ blockquote{border-left:4px solid #e2b13c;background:#fffaf0;margin:12px 0;paddin
 <li><strong>未证</strong>：显示设置项的完整清单（哪些 feature 会写盘、默认值、老方案缺字段时的行为）、以及“显示设置”页签的控件与 XML 声明对应关系——需要继续查 <code>GroupDisplayParam</code>/<code>DisplayObjectDecorate</code> 与模块目录的 <code>*Display.xml</code>。</li>
 </ul>
 
+<h3>6.98 显示对象的属性/类型清单与图上文字模板（2026-11-28，配置级，全量统计）</h3>
+<p><strong>来源</strong>：原厂安装目录 <code>Applications/Module(sp)/x64/**/*Display.xml</code> 全量扫描（1100 个 <code>&lt;Object&gt;</code> 声明）。这修正了“颜色由绘制层按形状类型写死”的假设——<strong>颜色、线宽、线型、透明度都是显示对象声明上的属性</strong>，绘制层只消费。</p>
+
+<p><strong>属性使用次数（按次数降序，说明哪些是通用属性）</strong></p>
+<table>
+<tr><th>属性</th><th>次数</th><th>取值样例</th></tr>
+<tr><td><code>okcolor</code> / <code>ngcolor</code></td><td>1100 / 1100</td><td>输出 <code>#66ff00</code>；输入/复用对象 <code>#0000ff</code>；NG 一律 <code>#ff0000</code></td></tr>
+<tr><td><code>IsDisplay</code></td><td>1100</td><td><code>true</code></td></tr>
+<tr><td><code>hotcolor</code></td><td>1096</td><td><code>#66ff00</code></td></tr>
+<tr><td><code>opacity</code></td><td>1095</td><td><code>1</code></td></tr>
+<tr><td><code>linewidth</code> / <code>linetype</code></td><td>1006 / 1006</td><td>线/点/框 <code>2</code>、<code>1</code>；图像 <code>1</code>；<code>linetype=1</code> 实线</td></tr>
+<tr><td><code>highLightEnable</code></td><td>107</td><td>行选中高亮开关（对应 §6.93 E4）</td></tr>
+<tr><td><code>arrowsize</code> / <code>NeedLabel</code></td><td>81 / 81</td><td><code>arrowsize="10"</code>、<code>NeedLabel="false"</code>（仅 line 类）</td></tr>
+<tr><td><code>UseConvertMatrix</code></td><td>30</td><td>结果坐标是否走标定矩阵（对应 <code>GetPixelPiont</code>）</td></tr>
+<tr><td><code>fontsize</code></td><td>7</td><td><code>9</code>（text 类）</td></tr>
+<tr><td><code>ROIDisable</code></td><td>6</td><td>该显示对象是否禁用 ROI</td></tr>
+<tr><td><code>imagefilter</code></td><td>4</td><td>图像显示滤波</td></tr>
+<tr><td><code>IsShowIndex</code></td><td>2</td><td>是否显示序号</td></tr>
+<tr><td><code>needContentTip</code>, <code>IsLowQuality</code></td><td>各 1</td><td>内容提示 / 低质量（§6.96 的限量绘制）</td></tr>
+</table>
+<p>类别级默认值：<code>&lt;Category Name="Display" okcolor="#7cfc00" ngcolor="#ff0000"&gt;</code>——对象上未写的属性继承类别，对象写了就覆盖。</p>
+
+<p><strong>显示类型使用次数（按次数降序，直接决定本方显示对象的实现优先级）</strong></p>
+<p><code>image</code> 205、<code>datarecord</code> 205、<code>point</code> 189、<code>rect</code> 125、<code>text</code> 93、<code>datalist</code> 90、<code>line</code> 73、<code>polygon</code> 34、<code>annularsector</code> 24、<code>micropoint</code> 18、<code>circle</code> 13、<code>shepematrix</code> 6、<code>outlinepoint</code> 6、<code>datachart</code> 6、<code>path</code> 3、<code>ellipse</code> 3、<code>coordinate</code> 3、<code>LineAngle</code> 2、<code>simplerect</code> 1、<code>hsilist</code> 1。</p>
+<ul>
+<li>前四类（<code>image/datarecord/point/rect</code>）覆盖 724/1100 ≈ 66%，本方 S4 的迁移顺序按这个频次走是对的。</li>
+<li><code>shepematrix</code> 声明了 6 处，但结果视图绘制分派里<strong>是空实现</strong>（§6.95）——声明存在 ≠ 有绘制，不要按声明数判断工作量。</li>
+<li><code>LineAngle</code>（2 处）在 §6.95 的分派里没有单独分支，按 <code>default</code> 走 <code>DrawShapeHelper</code>；迁移时按接口类型归并，不要新增一支。</li>
+</ul>
+
+<p><strong>补 §6.97 的一处不完整表述</strong>：§6.97 说“显示对象的勾选/颜色/线宽作为 feature 存在模块参数树里”，只说了用户改动后的落点。现在区分清楚——<strong>显示对象的样式默认值与声明在 <code>*Display.xml</code> 里</strong>（随模块发布，本机安装目录）；<strong>用户在界面上改过的值</strong>才回写到模块参数树/UserData 并随方案保存。两者不要混成一份数据源。</p>
+
+<p><strong>E12 图上文字模板（配置级）</strong>：<code>Type="text"</code> 对象的文字由 feature 组成——<code>Content</code>（值形如 <code>"Result:{0}"</code> 或 <code>"Module Status:{0}"</code>，<code>{0}</code> 为占位符）+ <code>Mapping</code>（如 <code>ModuStatus</code>）+ <code>PositionX/PositionY</code> + <code>FontSize</code>（默认 10，部分声明 <code>fontsize="9"</code>）+ <code>Angle</code> + <code>Status</code>；<code>datarecord</code> 另有 <code>Num</code>（保留条数）。<strong>文字内容不是代码里拼的，是声明里的模板串 + Mapping 数据源</strong>；迁移后工具侧不应再出现任何 <code>string.Format</code> 拼图上的文字。</p>
+
 <h2>七、阶段计划与门禁</h2>
 <table>
 <tr><th>阶段</th><th>内容</th><th>准出门（全部满足才进下一阶段）</th></tr>

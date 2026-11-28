@@ -50,5 +50,38 @@ internal static class ProductRuntimeTestHost
         }
         AppContext.SetData("APP_CONTEXT_BASE_DIRECTORY", ProductRoot + Path.DirectorySeparatorChar);
         Environment.SetEnvironmentVariable("PATH", ProductRoot + Path.PathSeparator + Environment.GetEnvironmentVariable("PATH"));
+        // 工具不自带语言子集（原厂语言包由平台加载）。测试用同一份原厂语言资源
+        // （decompiled/Lang/zh-cn.xaml，存在才注入）作为显示名解析器，生产环境由 UI 注入。
+        // 这里必须用反射：模块初始化期间直接引用产品类型会在加载钩子生效前解析令牌并失败。
+        // 资产随测试程序集输出，路径按程序集位置取（AppContext.BaseDirectory 已被上面改到产品根）。
+        var testRoot = Path.GetDirectoryName(typeof(ProductRuntimeTestHost).Assembly.Location);
+        if (testRoot is not null)
+        {
+            var languagePath = Path.Combine(testRoot, "Assets", "lang-zh-cn.xaml");
+            if (File.Exists(languagePath)) InjectParameterLocalization(languagePath);
+        }
+    }
+
+    private static void InjectParameterLocalization(string languagePath)
+    {
+        var contracts = AssemblyLoadContext.Default.LoadFromAssemblyName(new AssemblyName("SunEyeVision.Plugin.Contracts"));
+        var localization = contracts.GetType("SunEyeVision.Plugin.Contracts.ParameterDeclarations.ParameterLocalization")
+            ?? throw new InvalidOperationException("Missing ParameterLocalization contract.");
+        var parse = localization.GetMethod("Parse", BindingFlags.Public | BindingFlags.Static)
+            ?? throw new InvalidOperationException("Missing ParameterLocalization.Parse.");
+        var resolve = localization.GetMethod("Resolve", BindingFlags.Public | BindingFlags.Instance)
+            ?? throw new InvalidOperationException("Missing ParameterLocalization.Resolve.");
+        using var stream = File.OpenRead(languagePath);
+        var texts = parse.Invoke(null, new object?[] { stream, languagePath })
+            ?? throw new InvalidOperationException("ParameterLocalization.Parse returned null.");
+        var host = localization.GetProperty("HostResolver", BindingFlags.Public | BindingFlags.Static)
+            ?? throw new InvalidOperationException("Missing ParameterLocalization.HostResolver.");
+        // Resolve 未命中时返回原键，契约层把"解析结果等于键"视为未命中，语义一致。
+        Func<string, string?> resolver = key =>
+        {
+            var text = (string?)resolve.Invoke(texts, new object?[] { key, null });
+            return string.IsNullOrEmpty(text) ? null : text;
+        };
+        host.SetValue(null, resolver);
     }
 }

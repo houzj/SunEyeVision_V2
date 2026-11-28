@@ -35,6 +35,8 @@
   <!-- 工具插件测试共享加载器：ModuleInitializer 从 plugins/<Tool>/ 加载最新工具 dll -->
   <ItemGroup>
     <Compile Include="..\_shared\ProductRuntimeTestHost.cs" Link="_shared\ProductRuntimeTestHost.cs" />
+    <!-- 原厂语言包：工具不再自带语言子集，测试用同一份原厂语言资源注入显示名解析器。 -->
+    <None Include="../../docs/07-工具逆向/decompiled/Lang/zh-cn.xaml" Link="Assets/lang-zh-cn.xaml" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
   <Target Name="UseFormalProductAssemblies" BeforeTargets="_CopyFilesMarkedCopyLocal">
     <ItemGroup>

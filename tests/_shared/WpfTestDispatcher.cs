@@ -93,6 +93,8 @@ internal static class WpfTestDispatcher
      "/SunEyeVision.UI;component/Themes/Dark/DarkTheme.xaml"})
      System.Windows.Application.Current.Resources.MergedDictionaries.Add(new ResourceDictionary{Source=new Uri(path,UriKind.RelativeOrAbsolute)});
     _shellResourcesLoaded=true;
+    // 工具不自带语言子集：语言资源必须先于工具声明编译注入（工具声明显示名是语言键）。
+    _=SunEyeVision.Plugin.Wpf.Native.Common.Localization.LocalizationResourceDictionary.Instance;
    }
    action();
   }

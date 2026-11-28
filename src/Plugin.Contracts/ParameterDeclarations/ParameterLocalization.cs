@@ -11,13 +11,32 @@ public sealed class ParameterLocalization
 {
     private static readonly XNamespace XamlNamespace = "http://schemas.microsoft.com/winfx/2006/xaml";
 
-    private readonly IReadOnlyDictionary<string, string> _texts;
+    private static Func<string, string?>? _hostResolver;
+
+    private readonly IReadOnlyDictionary<string, string>? _texts;
+    private readonly Func<string, string?>? _resolver;
 
     private ParameterLocalization(IReadOnlyDictionary<string, string> texts) => _texts = texts;
+
+    private ParameterLocalization(Func<string, string?> resolver) => _resolver = resolver;
+
+    /// <summary>
+    /// 宿主注入的语言解析器（键 → 文本）。原厂声明资产的显示名就是语言资源键，
+    /// 语言包由平台加载（<c>HostShell/ExeEntry/VisionMaster/Program.cs:277</c>），
+    /// 因此工具不再自带语言子集，改由宿主语言资源初始化时注入。
+    /// </summary>
+    public static Func<string, string?>? HostResolver
+    {
+        get => _hostResolver;
+        set => _hostResolver = value;
+    }
 
     /// <summary>空解析器：所有键按原样返回。</summary>
     public static ParameterLocalization Empty { get; } =
         new(new Dictionary<string, string>(StringComparer.Ordinal));
+
+    /// <summary>使用宿主注入的语言解析器；未注入时等价于空解析器（键按原样返回）。</summary>
+    public static ParameterLocalization FromHost() => new(key => _hostResolver?.Invoke(key));
 
     /// <summary>从语言资源文件加载。</summary>
     public static ParameterLocalization Load(string path)
@@ -45,16 +64,28 @@ public sealed class ParameterLocalization
         return new ParameterLocalization(texts);
     }
 
-    /// <summary>已加载的键数量。</summary>
-    public int Count => _texts.Count;
+    /// <summary>已加载的键数量（宿主解析器来源无法预先计数时返回 0）。</summary>
+    public int Count => _texts?.Count ?? 0;
 
     /// <summary>尝试按键取文本。</summary>
     public bool TryResolve(string? key, out string text)
     {
-        if (!string.IsNullOrWhiteSpace(key) && _texts.TryGetValue(key, out var value))
+        if (!string.IsNullOrWhiteSpace(key))
         {
-            text = value;
-            return true;
+            if (_texts is not null)
+            {
+                if (_texts.TryGetValue(key, out var value))
+                {
+                    text = value;
+                    return true;
+                }
+            }
+            else if (_resolver?.Invoke(key) is { Length: > 0 } resolved &&
+                     !string.Equals(resolved, key, StringComparison.Ordinal))
+            {
+                text = resolved;
+                return true;
+            }
         }
         text = string.Empty;
         return false;

@@ -749,6 +749,13 @@ blockquote{border-left:4px solid #e2b13c;background:#fffaf0;margin:12px 0;paddin
 <p><strong>验证</strong>：全量 Release 0 错误；UI 全量 436/436；Tools.Inspection 153/153；Blob 156/156。</p>
 <p><strong>遗留</strong>：显示节点（<code>OutputDisplay</code>）仍取自执行契约；要严格按原厂“一份结果声明”，需要先让结果声明带上呈现列表（presentation），再把两者合一——属 W6 契约冻结的范围。</p>
 
+<h3>6.73 W5 语言归平台：工具删掉语言子集（2026-11-28）</h3>
+<p><strong>原厂依据</strong>：语言包由平台应用入口按 <code>pack://SiteOfOrigin:,,,/Lang/{lang}.xaml</code> 加载（<code>HostShell/ExeEntry/VisionMaster/Program.cs:277</code>）；声明里的 <code>DisplayName</code> 与结果显示模板都当语言键解析（<code>XmlParser/.../Feature.cs:131-135</code>）。模块/工具不参与语言加载。</p>
+<p><strong>改动</strong>：① <code>ParameterLocalization</code> 增加 <code>HostResolver</code> 与 <code>FromHost()</code>（未注入时按声明原文返回）；② <code>LocalizationResourceDictionary</code> 初始化时把当前语言包的<strong>只读快照</strong>注入 <code>ParameterLocalization.HostResolver</code> 与 <code>ResultTextLocalization.Translator</code>（快照是为了让非 UI 线程的工具声明编译安全解析，不再跨线程访问资源字典）；③ <code>App.OnStartup</code> 在插件加载前触发语言资源初始化（顺序必须早于工具声明编译）；④ Blob 删除 <code>BlobLanguageZhCn/EnUs.xaml</code> 与对应嵌入声明，<code>BlobDeclarations</code> 改用 <code>ParameterLocalization.FromHost()</code>。</p>
+<p><strong>测试侧</strong>：工具测试用同一份原厂语言包（<code>docs/07-工具逆向/decompiled/Lang/zh-cn.xaml</code>，复制到测试输出 <code>Assets/</code>）注入解析器；注入必须用反射——模块初始化阶段直接引用产品程序集会早于加载钩子解析令牌而失败。UI 测试在合并 shell 资源后显式初始化语言字典，保证早于工具声明编译。</p>
+<p><strong>验证</strong>：全量 Release 0 错误；UI 全量 436/436；Tools.Inspection 153/153；Blob 156/156。</p>
+<p><strong>遗留风险</strong>：Blob 参数页组装里仍有中文字面量分组名（如 <code>"ROI区域"</code>）作为挂接键，现在依赖宿主语言是中文；切英文语言时这些挂接键需要改用声明键。属工具侧遗留，T0 收尾时一并处理。</p>
+
 <h2>七、阶段计划与门禁</h2>
 <table>
 <tr><th>阶段</th><th>内容</th><th>准出门（全部满足才进下一阶段）</th></tr>

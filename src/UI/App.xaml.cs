@@ -258,6 +258,9 @@ public partial class App : System.Windows.Application
 
         // 工具目录必须先于实际文档准入就绪。
         _mainWindow?.UpdateSolutionLoadingOverlay("正在加载模块", "校验发布文件并读取工具目录");
+        // 语言资源必须先于工具声明编译：原厂声明的显示名是语言键，工具不再自带语言子集，
+        // 由这里把宿主语言解析器注入契约层（ParameterLocalization.HostResolver）。
+        _ = SunEyeVision.Plugin.Wpf.Native.Common.Localization.LocalizationResourceDictionary.Instance;
         var pluginManager = new PluginManager(VisionLogger.Instance);
         _pluginManager = pluginManager;
         LogStartupStage("Plugin.Load begin", "source=release-payload.productComponents");

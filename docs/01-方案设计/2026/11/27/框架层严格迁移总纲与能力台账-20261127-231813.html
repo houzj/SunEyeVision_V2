@@ -756,6 +756,24 @@ blockquote{border-left:4px solid #e2b13c;background:#fffaf0;margin:12px 0;paddin
 <p><strong>验证</strong>：全量 Release 0 错误；UI 全量 436/436；Tools.Inspection 153/153；Blob 156/156。</p>
 <p><strong>遗留风险</strong>：Blob 参数页组装里仍有中文字面量分组名（如 <code>"ROI区域"</code>）作为挂接键，现在依赖宿主语言是中文；切英文语言时这些挂接键需要改用声明键。属工具侧遗留，T0 收尾时一并处理。</p>
 
+<h3>6.74 W6 工具契约冻结：清点结果与删除项（2026-11-28）</h3>
+<p><strong>清点方法</strong>：统计每个 <code>ITool*</code> 契约在 <code>tools/</code> 下的实现文件数，结合平台消费点判断“必备 / 过渡 / 无消费者”。</p>
+<table>
+<tr><th>契约</th><th>实现工具数</th><th>结论</th></tr>
+<tr><td><code>IToolDefinition&lt;TSettings,TOutput&gt;</code> / <code>IToolSettingsFields</code> / <code>IToolCatalogProvider</code></td><td>全部</td><td><span class="ok">必备</span>：入口、设置契约、目录元数据</td></tr>
+<tr><td><code>IToolResultPresentationProvider</code> / <code>IToolResultDisplayProvider</code> / <code>IToolResultOutlineDeclaration</code></td><td>结果声明通用 / 6 / 4</td><td><span class="ok">必备</span>：结果声明、结果显示设置、系统类型出口</td></tr>
+<tr><td><code>IToolManualReferenceSources</code> / <code>IToolKnownSettingsValidation</code> / <code>IToolRuntimeInitialization</code></td><td>8 / 7 / 14</td><td><span class="ok">必备</span>：引用源、设置校验、运行时初始化</td></tr>
+<tr><td><code>IToolExecutionInputs</code> / <code>IToolDormantParameterDefaults</code></td><td>2 / 3</td><td><span class="part">保留</span>：按参数裁剪执行输入与休眠补值，属执行接缝</td></tr>
+<tr><td><code>IToolFieldTransitions</code> / <code>IToolParameterReferenceBehavior</code></td><td>1 / 1（仅 Blob）</td><td><span class="part">保留</span>：参数联动与引用策略是真实语义，声明的触发器尚未覆盖全部场景</td></tr>
+<tr><td><code>IToolParameterBindingNames</code></td><td>7</td><td><span class="part">保留</span>：旧工具用它把字段身份映射回原厂参数名（保存顺序/绑定键）；Blob 改名后已恒等，随 T1/T2 迁移收掉</td></tr>
+<tr><td><code>IToolResultRecordOutput</code></td><td>5（Blob 已删）</td><td><span class="part">过渡</span>：历史记录已改走声明，旧工具迁移时逐个删除</td></tr>
+<tr><td><code>IToolDynamicOutputs</code></td><td>0，且无任何引用</td><td><span class="miss">本批删除</span></td></tr>
+<tr><td><code>IToolDynamicSettings</code></td><td>0，平台仍有 6 处 <code>is</code> 分支</td><td><span class="part">待定</span>：对应原厂 <code>IDynamicChild</code> 能力，当前无消费者；删分支或留能力需用户裁定</td></tr>
+</table>
+<p><strong>本批改动</strong>：删除 <code>src/Plugin.Contracts/Manifest/IToolDynamicOutputs.cs</code>（零实现零引用）。</p>
+<p><strong>冻结结论（工具只提供这些）</strong>：① 工具身份与目录元数据；② 设置记录（含 <code>Freeze</code>）与设置契约；③ 原厂参数页/组/语言声明资产（XML，运行时编译）；④ 结果声明（输出、显示、历史记录、图像对象）与结果显示设置；⑤ 算法入口（一次调用，调度归宿主）；⑥ 执行输入裁剪、休眠补值、参数联动、引用源与引用策略；⑦ 运行时初始化。其余（建页、建控件、取值、记录组合、语言解析）全部归平台。</p>
+<p><strong>未纳入本批</strong>：<code>IToolDynamicSettings</code> 的 6 处平台分支删除（涉及节点创建、持久化、编辑会话），需单独评估；W4 两项遗留（结果声明的 presentation 合一、<code>Blob Area:{0}</code> 下标通道）。</p>
+
 <h2>七、阶段计划与门禁</h2>
 <table>
 <tr><th>阶段</th><th>内容</th><th>准出门（全部满足才进下一阶段）</th></tr>

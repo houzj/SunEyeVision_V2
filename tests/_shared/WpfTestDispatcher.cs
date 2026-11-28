@@ -94,7 +94,10 @@ internal static class WpfTestDispatcher
      System.Windows.Application.Current.Resources.MergedDictionaries.Add(new ResourceDictionary{Source=new Uri(path,UriKind.RelativeOrAbsolute)});
     _shellResourcesLoaded=true;
     // 工具不自带语言子集：语言资源必须先于工具声明编译注入（工具声明显示名是语言键）。
-    _=SunEyeVision.Plugin.Wpf.Native.Common.Localization.LocalizationResourceDictionary.Instance;
+    // 用反射取：部分测试项目不引用 Plugin.Wpf，直接引用会编译失败。
+    var localization=System.Type.GetType("SunEyeVision.Plugin.Wpf.Native.Common.Localization.LocalizationResourceDictionary, SunEyeVision.Plugin.Wpf");
+    if(localization is not null)
+     _=localization.GetProperty("Instance",System.Reflection.BindingFlags.Public|System.Reflection.BindingFlags.Static)?.GetValue(null);
    }
    action();
   }

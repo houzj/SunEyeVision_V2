@@ -1073,6 +1073,155 @@ blockquote{border-left:4px solid #e2b13c;background:#fffaf0;margin:12px 0;paddin
 
 <p><strong>未验/遗留</strong>：① 真实连续运行（高频 + 运行中停止）手测待人工执行；② 缓冲 6 轮目前无读取消费者，B2 做“按行号重取显示对象值/历史轮次”时接入；③ <code>ExecuteCount</code> 为方案级而非单流程级（原厂为流程级），因我方单批次可含多流程，时间线语义等价，暂不细分。</p>
 
+<h3>6.82 原厂执行控制实现级取证（一）：分支模块（2026-11-28）</h3>
+<p><strong>工具链已闭环</strong>：REA + Ghidra 12.1.4（JDK 21）用于小二进制交互取证；大二进制用同版本 headless 批量导出。已实测：字符串检索 → 交叉引用 → 反编译全链可用。</p>
+
+<p><strong>一、原厂执行控制的核心接缝</strong>（<code>iMVS-6000Module.dll</code> 导出表，39 项）：<code>IMVS_GetNextModuleInfoList</code> / <code>IMVS_SetRealNextModuleInfoList</code>（模块取得后继列表并交回本轮实际要执行的后继）、<code>IMVS_MODU_SetIfMode</code>、<code>IMVS_MODU_AskForExecuteOnce</code>/<code>ForceExecuteOnce</code>、<code>IMVS_StartLoop</code>/<code>EndLoop</code>、<code>IMVS_MODU_Start</code>/<code>Stop</code>/<code>ReportData</code>。模块侧（<code>IfBranchModule.dll</code> 导入表）实际调用的是 <code>ModuleFrame.dll</code> 提供的 <code>VM_M_GetNextModuleListEx</code>/<code>VM_M_SetNextModuleListEx</code>/<code>VM_M_GetInt</code>/<code>VM_M_SetString</code>/<code>VM_M_SetModuleRuntimeInfo</code>。执行引擎侧在 <code>iMVS-6000PlatformSDK.dll</code>（<code>CServerManager::SM_ExecuteOnce</code> 等）。</p>
+
+<p><strong>二、条件分支</strong>（<code>IfBranchModule.dll</code>，函数 <code>0x18000b0e0</code>）：读后继列表 → 逐条件取上游 float/int（<code>VM_M_GetFloat</code>/<code>VM_M_GetInt</code>）→ 按区间判 OK/NG → 按配置的"执行状态 + 目标模块 ID"过滤后继 → <code>VM_M_SetNextModuleListEx</code> 交回 → <code>VM_M_SetString("BranchMatch", 目标模块ID列表)</code>、<code>VM_M_SetInt("ModuStatus", 0/1)</code>。</p>
+
+<p><strong>三、分支模块</strong>（<code>BranchModule_STD.dll</code>，函数 <code>0x1800078f0</code>）：<code>VM_M_GetInt("inputint")</code>；<code>param_1+0x50 == 0</code> 为按值索引（输入值与配置值相等则该路执行），<code>== 1</code> 为按位索引（输入值第 i 位为 1 则第 i 条分路执行，可多命中）；命中项按<strong>目标模块 ID</strong> 从后继列表中拷贝，并向 <code>BranchMatch</code> 追加 <code>ID%d;</code>；无命中或读取失败时把后继列表置空（下游不执行）；<code>ModuStatus</code> 按是否有命中设 0/1；<code>OutputForEnd</code> 写自身模块 ID。</p>
+
+<p><strong>四、分支字符</strong>（<code>BranchStringCpmL.dll</code>，函数 <code>0x180017890</code>）：<code>VM_M_GetString("StringA")</code> 后同样置空后继列表并写 <code>StringMatch</code>/<code>BranchMatch</code>/<code>OutputForEnd</code>；匹配明细在尾部调用的 <code>FUN_18001db70</code>，尚未读取，标<span class="part">部分</span>。安装目录未找到名为 <code>BranchEnd</code> 的独立模块 DLL，分支结束语义待证。</p>
+
+<p><strong>五、状态与未证</strong>：分支模块自身用 <code>ModuStatus</code> 0/1 表达 NG/OK；未命中分支是"后继集合为空、下游根本不执行"，不是先执行再标跳过。仍待证：① <code>iMVS-6000PlatformSDK.dll</code> 的 <code>SM_ExecuteOnce</code> 主循环如何消费后继集合与排序/并发（headless 分析进行中）；② 分支结束模块；③ 分支字符匹配明细。</p>
+
+<p><strong>复现</strong>：REA 打开 <code>BranchModule_STD.dll</code> → <code>search_strings "BranchMatch"</code> → <code>xrefs 0x18000f108</code> → <code>procedure_pseudo_code 0x1800080fd</code>。大二进制：<code>analyzeHeadless &lt;project&gt; SdkProbe -import iMVS-6000PlatformSDK.dll -postScript FindStringRefs.java "CServerManager::SM_ExecuteOnce"</code>。</p>
+
+<h3>6.83 执行链路的进程边界：客户端只发命令，调度在服务端（2026-11-28）</h3>
+<p><strong>此前误判</strong>：<code>iMVS-6000PlatformSDK.dll</code> 里出现 <code>CServerManager::SM_ExecuteOnce</code>，容易以为调度器在该 DLL。headless 反编译后确认它只是命令封装。</p>
+<ul>
+<li><code>FUN_180697150</code>（日志名 <code>CServerManager::SM_ExecuteOnceEX_V30</code>，地址来源 <code>0x180697312</code> 的字符串引用）：把请求拼成 <code>"%d-%d"</code> 或 <code>"%d-%d-%s"</code>（进程号-命令-参数），<code>SendAndRecvCommand</code> 发出，收到回复后用 <code>atoi</code> 解析 <code>ExecuteCount</code> 返回。<strong>没有模块遍历、没有分支判断、没有调度</strong>。</li>
+<li><code>FUN_180664c70</code>（<code>SM_ExecuteOnceOneModule</code>）：拼 <code>"%d-%u-%u"</code> 后 <code>SendCommand</code>，同样只是发命令。</li>
+<li>服务端：<code>VisionMaster.exe</code>（托管壳）通过 <code>Applications\Server\PlatformManager.dll</code> 提供引擎；<code>Applications\ServerApp\vServerApp.exe</code> 是启动壳。真正含 <code>ExecuteOnce</code> 的是 <code>PlatformManager.dll</code>（9.2 MB）。</li>
+</ul>
+<p><strong>结论</strong>：A2/A3/A4（调度顺序、后继集合消费、剪枝）必须在 <code>PlatformManager.dll</code> 里取证；SDK 侧只能证明协议与时间线字段。该二进制的 headless 分析已启动。</p>
+
+<h3>6.84 服务端调度链路的进程分层（2026-11-28）</h3>
+<p><strong>已证链路</strong>：客户端 SDK 的 <code>SM_ExecuteOnceEX_V30</code> 只发命令 → 服务端 <code>PlatformManager.dll</code> 的 <code>FilterNodeManagerForSP::SPExecuteOnce</code>（<code>0x1805e2f90</code>）/ <code>SPExecuteOnceEx</code>（<code>0x1805e31a0</code>）解析消息并计数 → 调 <code>FUN_1805de710</code> → 通过动态解析的 <code>VM_PROXY_RecvServerCommand</code> 转给代理进程（<code>ModuleProxy.dll</code>，该 DLL 含此导出名）。模块侧再由 <code>ModuleFrame.dll</code> 的 <code>VM_M_*</code> 执行并回交后继集合。</p>
+<p><strong>分支结束模块</strong>：<code>iMVS-6000PlatformSDKCS.dll</code> 中 <code>BranchEndModuTool</code>（<code>:87714</code>）与 <code>BranchEndModuParams</code>（<code>:77577</code>）都是空实现（无参数、无结果），说明它是纯结构节点；<code>OutputForEnd</code> 由分支模块写入自身模块 ID，真正的合并消费在引擎/代理侧。</p>
+<p><strong>待证</strong>：<code>ModuleProxy.dll</code> 的 <code>VM_PROXY_RecvServerCommand</code> 实现（模块循环、后继集合消费、未选中模块处置）——这是 A2/A3/A4 的下一站。</p>
+
+<h3>6.85 原厂模块结果协议（VmModule.proto，2026-11-28）</h3>
+<p><strong>来源</strong>：<code>ModuleProxy.dll</code> 内嵌 <code>..\..\public\include\AlgorithmPlatformProto\VmModule.pb.cc</code>（字符串 <code>0x180193a60</code>，反编译 <code>FUN_180006c70</code> 确认是 protobuf 描述注册）。这是原厂模块结果的线上协议，不是二手记录。</p>
+<p><strong>ModuleResult 字段</strong>：<code>rstState</code>、<code>rstFlag</code>、<code>rstTime</code>、<code>procedureInfo{procedureId, procesureName, executeCount}</code>、<code>moduleInfo{moduleId, moduleName, displayName}</code>、<code>fieldResult[{name,type,valueList,fValueList,bytesList,nValueList,dValueList}]</code>、<code>timeRecord{processCbTime,moduleTime,algorithmTime}</code>、<code>errorCode</code>。</p>
+<p><strong>模块状态枚举</strong>：<code>ModuleRstState_OK=1</code>、<code>Exception=2</code>、<strong><code>NotRun_BranchIgnore=3</code></strong>、<code>NotRun_ExceptionIgnore=4</code>、<code>BreakLoop=5</code>；<code>eModuleRstFlag</code>：<code>InProcedure=1</code>、<code>SelfExecute=2</code>。</p>
+<p><strong>结论</strong>：① 原厂"分支未选中"有独立结果状态（值 3），不是宿主自造的"跳过"；② 循环跳出有独立状态（值 5）；③ 结果按 <code>procedureId + executeCount + moduleId</code> 定位，字段值按 <code>fieldResult.name</code> 命名；④ 结果包含算法耗时与回调耗时三段计时。</p>
+<p><strong>待证</strong>：产生状态 3 的具体代码（分支剪枝点）、模块循环与后继集合消费（ModuleProxy 内），以及 <code>rstFlag</code> 对结果合并的影响。</p>
+
+<h3>6.86 执行内核在 ModuleFrame.dll：节点调度、状态与剪枝（2026-11-28，实现级）</h3>
+<p><strong>背景纠正</strong>：§6.83/6.84 把调度寄托在服务端 <code>PlatformManager.dll</code> 与代理 <code>ModuleProxy.dll</code>。本轮回溯后确认：<strong>节点级调度循环在 <code>ModuleFrame.dll</code> 内</strong>（<code>CProcedure::DoWork</code> → <code>CWorkFlow::ScheduleHelper</code> → 各节点 <code>DoWork</code>）。服务端与代理只负责命令转发和结果打包，没有后继集合/剪枝逻辑。<code>ModuleFrame.dll</code> 所有函数名均由二进制内日志格式串反查（如 <code>"CWorkFlow::ScheduleHelper"</code>、<code>"CModuleNode::DoWork"</code>），非推测。</p>
+
+<p><strong>一、入口链（地址为 ModuleFrame.dll 基址 0x180000000 下的 RVA）</strong></p>
+<ul>
+<li><code>CProcedure::DoWork</code> = <code>FUN_1800dd6c0</code>：进入即 <code>ResetEvent</code>、读“连续运行”标志 <code>+0x7c</code>、间隔 <code>+0x78</code>；参数若等于 <code>"##RunProcedureSilently##"</code> 则置静默位 <code>+0x14c=1</code>（静默运行不发布结果、不计流程耗时，正是 <code>ScheduleHelper</code> 里 <code>"Ignore procedure[%d] results because it is silently run"</code> 的判据）；取流程首节点 <code>[workflow+0x08]</code> 后调用 <code>FUN_1800ffe30(proc+0xc8, 首节点, 0)</code>；一轮结束按 <code>+0x114</code>（NG 停机）判 <code>"Procedure[%d] is stopped because of NG state"</code>，连续运行则按间隔 <code>+0x78</code> 减去已耗时补睡。</li>
+<li><code>FUN_180101100</code>：同一入口以 <code>param_3=1</code> 调用（单模块自执行）。<code>param_3</code> 最终变成 <code>rstFlag</code>：<code>FUN_1800cbd00</code> 写记录 <code>+0x74 = (param_3==0 ? 1 : 2)</code>，即 <code>InProcedure=1 / SelfExecute=2</code>。</li>
+<li><code>FUN_1800ffe30</code>：按模块 ID 判断归属（<code>FUN_1800e2250</code>）；不属于本流程的登记到全局树（<code>FUN_18015af80</code> 键 = moduleId），属于本流程的转 <code>CWorkFlow::ScheduleHelper</code>。</li>
+</ul>
+
+<p><strong>二、<code>CWorkFlow::ScheduleHelper</code>（<code>FUN_180100090</code>）＝单节点执行单元</strong></p>
+<ul>
+<li>节点读 <code>+0x30</code> = 节点类型，<code>+0x2c</code> = 模块 ID；类型 3/5 视为容器（执行前 <code>FUN_1800d5b00</code> 登记数据）。</li>
+<li>执行前两道闸：① 流程耗时超出间隔 → 状态 3 + 错误码 <code>0xe0000009</code>，日志 <code>"Module[%d] is not run, owner procedure[%d] elapsed time out of interval %d ms"</code>；② <code>FUN_1800b9c50</code> 刷新运行参数失败 → 日志 <code>"Module[%d] is not run due to update running param failed, nErrorCode=%x"</code>，状态 2/3。</li>
+<li>正常执行 = 调节点虚表 <code>+0x08</code>（即各类 <code>DoWork</code>），返回值即内部状态；随后 <code>FUN_18001e4e0(node,0)</code> 清标志、<code>+0x81=0</code>、<code>+0x84=状态</code>。</li>
+<li>状态与错误码写回：<code>FUN_1800cbc80(rec, moduleId, state, errorCode)</code> → 记录 <code>+0x70=state</code>、<code>+0x88=errorCode</code>、<code>+0x78=时间戳</code>。</li>
+<li><strong>内部状态 → 上报状态映射（代码字面）</strong>：<code>0→0</code>、<code>1→3</code>、<code>2→2</code>、<code>3→1</code>、<code>5→5</code>、<code>6→6</code>，其余（含 4）→ <code>1</code>。</li>
+</ul>
+
+<p><strong>三、后继分发：按前驱计数放行，按状态打标志</strong></p>
+<ul>
+<li>后继链表由 <code>FUN_18001e310(node,&amp;list)</code> 提供（<code>FUN_18001ed80</code> 拷贝 <code>node+0x48</code>）。</li>
+<li>每个后继带 <strong>剩余前驱计数</strong> <code>+0x20</code>（互斥锁 <code>+0x38</code>）：每处理一条入边减 1，<strong>减到 0 才调度</strong>。这就是原厂的执行顺序来源——不是按画布顺序串行，而是前驱完成度驱动；多前驱汇合节点必须等全部前驱完成。</li>
+<li>放行前按当前状态给后继加标志（<code>FUN_18001e400(succ, flag)</code>）：
+  <table>
+  <tr><th>当前状态</th><th>给后继加的标志</th><th>二进制内日志原文</th></tr>
+  <tr><td>0 / 4 / 5 / 6</td><td>1（正常）</td><td>—</td></tr>
+  <tr><td>1 / 3</td><td>2（异常忽略）</td><td><code>"##[module %d] add exception ignore flag to ##[module %d]"</code></td></tr>
+  <tr><td>2</td><td>4（分支忽略）+ 把本节点 <code>+0xe8</code> 抄给后继</td><td><code>"##[module %d] add branch ignore flag to ##[module %d]"</code></td></tr>
+  </table>
+</li>
+<li>递归调度：后继类型 <code>+0x30==2</code> → 回到 <code>FUN_180100090</code>；否则 <code>FUN_1800ffe30</code>。类型 5（循环）即使作为首个后继也强制调度。</li>
+</ul>
+
+<p><strong>四、标志位模型与 <code>CAbstractModuleNode::CanExecute</code></strong></p>
+<ul>
+<li><code>FUN_18001e400(node,flag)</code>：<code>node+0x58 |= flag</code>，并把 flag 追加进 <code>node+0x60</code> 的数组；<code>FUN_18001e4e0(node,v)</code> 重置 <code>+0x58=v</code> 并清空该数组。所以 <code>+0x58</code> 是位掩码（1 正常 / 2 异常忽略 / 4 分支忽略），<code>+0x60</code> 是“每个前驱各加了什么”的数组。</li>
+<li><code>FUN_18001e5c0</code> = <code>CAbstractModuleNode::CanExecute</code>（日志名，见 <code>0x180229xxx</code> 处 <code>"CAbstractModuleNode::CanExecute"</code>）：<code>+0x24</code> = 前驱数；统计数组中值等于 4 的个数；<strong>当“前驱数&gt;0 且 前驱数 ≤ 4 的个数”时判为不可执行</strong>（即所有前驱都是被分支剪掉的）；否则可执行。版本号 &lt;6 时若 <code>+0x81</code>（分支忽略）非 0 也判不可执行。</li>
+<li>由此得出关键语义：<strong>汇合节点只要还有一条活前驱就会执行</strong>，“分支未选中”不会把汇合点一起干掉；只有全部入边都被剪掉才跳过。</li>
+</ul>
+
+<p><strong>五、<code>CModuleNode::DoWork</code>（<code>FUN_1800b8950</code>）的状态决策</strong></p>
+<ul>
+<li><code>+0x82</code> / <code>+0x83</code> 任一为 0 → 日志 <code>"... is disabled"</code>；<code>+0x83==0</code> → 状态 6；否则 <code>CanExecute</code> 成立取 4、不成立取 2。</li>
+<li>可执行 → 取用户模块实现并调用 <code>虚表+0x08(impl, 参数, 结果)</code>；返回码 ≠0 → 日志 <code>"module process failed,module id=%d, nProcessRstCode[%d]"</code>、<code>ModuStatus=0</code>、状态 3；返回码 =0 → 状态 0。</li>
+<li>不可执行 → 读标志：位 2（异常忽略）→ 状态 1，日志 <code>"#Execute type is exception ignore"</code>；位 4（分支忽略）→ 状态 2，日志 <code>"#Execute type is branch ignore"</code>；两位都没有 → <code>"Unknown execute type"</code>，状态保持 3。位 2 且 <code>+0x78</code>（forceProcess）非 0 则强制执行。</li>
+<li>执行后 <code>+0x84=状态</code>、<code>+0x7c=返回码</code>，并输出 <code>ModuRunTime</code> 与模块/进程/算法三段计时（日志 <code>"status=%d(%s), module time=%.3fms, process time=%.3fms, algorithm time=%.3fms"</code>）。</li>
+</ul>
+
+<p><strong>六、<code>CBranchEndNode::DoWork</code>（<code>FUN_18003b790</code>）＝分支合并点的判据</strong></p>
+<ul>
+<li>读参数 <code>OutputForEnd</code> 得到“本分支对应的分支模块 ID”，用该 ID 查运行记录（<code>FUN_18010aa90</code>）。</li>
+<li>查不到 → 0；查到后：运行记录状态 ==2（异常）→ 2；否则 <code>本节点+0xe8</code>（实际走通的分支 ID）≠ 本分支 ID → 2；相等 → 0。</li>
+<li>节点未启用（<code>+0x82==0</code>）→ 2，若带忽略标志 → 4。</li>
+<li>语义：<strong>分支结束节点自己不干活，只回答“这条分支到底走没走”</strong>；没走就把 2 交给下游，下游再按“分支忽略”整链剪掉，直到汇合节点有活前驱为止。</li>
+</ul>
+
+<p><strong>七、<code>CLoopNode::DoWork</code>（<code>FUN_1800ac1c0</code>，本次只到可支撑调度的程度，细节归 EB）</strong></p>
+<ul>
+<li>参数：<code>+0x160</code> 起始索引、<code>+0x164</code> 结束索引、<code>+0x168</code> 间隔、<code>+0x16c</code> 当前轮；取不到区间时日志 <code>"Get loop range failed, use 0 instead"</code>。</li>
+<li>每轮把当前索引写入模块结果字段 <code>StartIndex</code>（<code>FUN_1800f4270(rec, 0, index)</code>），再驱动循环体首节点（<code>FUN_1800ffe30</code>）；遇 break → 状态 5；节点禁用 → 状态 4；<strong>内层所有头节点都被分支忽略</strong>时给自身加标志 4 并置 <code>+0x81=1</code>（整循环不跑）。</li>
+</ul>
+
+<p><strong>八、两套状态枚举的数值（字节级）</strong></p>
+<ul>
+<li>协议枚举来自 <code>ModuleProxy.dll</code> 内嵌 <code>FileDescriptorProto</code> 原文（<code>0x180193e70</code> 起）：<code>ModuleRstState_OK</code> 后跟 <code>10 01</code>、<code>_Exception 10 02</code>、<code>_NotRun_BranchIgnore 10 03</code>、<code>_NotRun_ExceptionIgnore 10 04</code>、<code>_BreakLoop 10 05</code>（<code>0x10</code>=字段 2 number，其后字节即枚举值）。</li>
+<li>SDK 侧另有 <code>eMODULE_STATE</code>（原厂随装的 <code>VmModuleDef.h:959</code>，注释为“定义模块的执行结果”）：<code>MODULE_STATE_OK=0</code>、<code>ERROR=1</code>、<code>BRACH_IGNORE=2</code>、<code>DISABLED=3</code>。它与 <code>ScheduleHelper</code> 上报值的 0/1/2/3 段完全对齐；5/6 是引擎侧扩展值。</li>
+<li>因此 §6.85 的“值 3 = 分支未选中”要按层理解：<strong>pb 里 3 是 NotRun_BranchIgnore，而引擎内部产生的是状态 2</strong>（由映射 2→2……见上表：内部 2 上报 2，内部 1 上报 3）。分层对应关系在代理侧完成，待 E 系列一并核对。</li>
+</ul>
+
+<p><strong>九、状态表（本方可直接照此实现）</strong></p>
+<table>
+<tr><th>内部状态</th><th>产生条件</th><th>后继标志</th><th>上报值</th><th>证据</th></tr>
+<tr><td>0</td><td>DoWork 返回 0（模块执行成功）</td><td>1 正常</td><td>0</td><td><code>FUN_1800b8950</code> 行 322-336</td></tr>
+<tr><td>1</td><td>不可执行且带“异常忽略”位 2</td><td>2 异常忽略</td><td>3</td><td><code>FUN_1800b8950</code> 行 216-229</td></tr>
+<tr><td>2</td><td>不可执行且带“分支忽略”位 4；分支结束节点未走通</td><td>4 分支忽略</td><td>2</td><td><code>FUN_1800b8950</code> 行 231-240、<code>FUN_18003b790</code></td></tr>
+<tr><td>3</td><td>模块进程返回码≠0；参数刷新失败；流程超时</td><td>2 异常忽略</td><td>1</td><td><code>FUN_1800b8950</code> 行 322-335、<code>FUN_180100090</code> 行 315-316</td></tr>
+<tr><td>4</td><td>禁用但 CanExecute 成立 / 循环节点禁用</td><td>1 正常</td><td>1</td><td><code>FUN_1800b8950</code> 行 135-144、<code>FUN_1800ac1c0</code> 行 655</td></tr>
+<tr><td>5</td><td>循环内 break</td><td>1 正常</td><td>5</td><td><code>FUN_1800ac1c0</code> 行 415</td></tr>
+<tr><td>6</td><td>运行控制未启用该节点（<code>+0x83==0</code>）</td><td>1 正常</td><td>6</td><td><code>FUN_1800b8950</code> 行 135-137</td></tr>
+</table>
+
+<p><strong>十、待证（EB 收口）</strong>：① 节点类型常量 <code>+0x30</code> 的具体数值与 vtable 归属（3/5=容器已证，2 为何进入 <code>ScheduleHelper</code> 未证）；② 组节点 <code>CGroupNode::DoWork</code>（<code>FUN_1800a0a50</code>）的组结果/组内顺序细节；③ 循环体的前驱计数与标志重置时机；④ 代理侧“引擎上报值 → pb <code>rstState</code>”的转换表。</p>
+
+<h3>6.87 分支剪枝的真实机制：先打标志，再在节点入口跳过（2026-11-28，实现级）</h3>
+<p><strong>这一节纠正了 M1 的初稿假设</strong>。此前以为原厂把“未选中的分支”从后继集合里删掉、引擎按集合调度。实际实现是：<strong>分支模块回报“选了哪些目标模块 ID”，引擎把该分支节点静态后继中“没被选中”的那些逐个打上“分支忽略”标志，然后照常按静态图调度；被标志的节点在自己的 <code>DoWork</code> 入口返回状态 2 而不执行</strong>。也就是说，剪枝是“标记 + 入口短路”，不是“改图”。</p>
+
+<p><strong>调用链</strong>：分支模块 → 导出 <code>VM_M_SetNextModuleList</code>（<code>0x180132660</code>，把 ID 表拷进共享结构，再调 <code>VM_M_SetNextModuleListEx</code> <code>0x180132840</code>）→ <code>FUN_180124170</code>（日志名 <code>CUserModuleDelegate::SetNextModuleList</code>）。</p>
+
+<p><strong><code>FUN_180124170</code> 逐段语义</strong></p>
+<ul>
+<li>开头：<code>FUN_18008ec00()+1 == 0</code>（该分支被运行控制禁用）→ 日志 <code>"Branch is disabled by running control, just return ok"</code>，<strong>直接返回 0，一个标志都不打</strong>。即“禁用分支 ≠ 不选分支”，禁用时整张静态图照常跑。</li>
+<li>按分支模块 ID 找节点（<code>FUN_18010aa90</code>），找不到 → <code>0xfffffe02</code>（<code>-0x1ffffcfe</code>），日志 <code>"Can not find any module from the module Id %d"</code>。</li>
+<li>取该分支节点的<strong>静态后继</strong>（<code>FUN_180046b90</code> 填充链表），对每个后继按 moduleId（<code>succ+0x2c</code>）在传入 ID 表里查找（步长 <code>0x91</code> 个 int = 580 字节/条）：</li>
+<li>不在表里 → <code>FUN_18001e400(succ,4)</code> 加“分支忽略”标志、<code>succ+0xe8 = 分支模块ID</code>、日志 <code>"##[module %d] add branch ignore flag to ##[module %d]"</code>；在表里 → 不动标志。</li>
+<li>再对每个后继调 <code>FUN_1801124c0(&amp;工作流, 分支ID, 后继模块ID)</code>：返回非 0 → <code>succ+0x81 = (未被选中 ? 1 : 0)</code>；返回 0 → 日志 <code>"Connection between ##[module %d] and ##[module %d)] is verbose"</code>，不写 <code>+0x81</code>（跨层/汇总连线不参与分支短路）。</li>
+<li><strong>结论</strong>：分支剪枝的两个载体是 <code>+0x58|=4</code>（供 <code>CanExecute</code> 统计前驱）与 <code>+0x81</code>（供 &lt;6 版本直接短路）；<code>+0xe8</code> 记录“这棵子树属于哪条分支”，供 <code>BranchEnd</code> 比对。</li>
+</ul>
+
+<p><strong>EB 各子项状态</strong></p>
+<table>
+<tr><th>项</th><th>内容</th><th>证据</th><th>状态</th></tr>
+<tr><td>B1</td><td>条件分支 <code>IfBranchModule.dll</code> 入口 <code>0x18000b0e0</code></td><td>§6.82；本轮补：其输出经 <code>VM_M_SetNextModuleList</code> 落到引擎</td><td><span class="part">主体已证</span>（参数序列化、32 上限、边界未证）</td></tr>
+<tr><td>B2</td><td><code>BranchModule_STD.dll</code> <code>0x1800078f0</code>：按值/按位、多命中、无匹配</td><td>§6.82（<code>+0x50==0</code> 取值索引、<code>==1</code> 取位索引，按目标模块 ID 匹配，<code>BranchMatch</code> 累积 <code>ID%d;</code>）</td><td><span class="ok">已证</span></td></tr>
+<tr><td>B3</td><td>分支字符串 <code>BranchStringCpmL.dll</code> <code>0x180017890</code></td><td>§6.82（<code>FUN_18001db70</code> 只是通用类型化 IO 拷贝，非匹配逻辑）</td><td><span class="miss">未证</span>（匹配规则与输出格式待补）</td></tr>
+<tr><td>B4</td><td>分支结束 <code>CBranchEndNode::DoWork</code> + <code>OutputForEnd</code></td><td>§6.86 六（<code>FUN_18003b790</code>）</td><td><span class="ok">已证</span></td></tr>
+<tr><td>B5</td><td>子流程 ProcedureModule 进入/返回/结果</td><td>ModuleFrame 内无 <code>ProcedureNode</code>/<code>StartLoop</code>/<code>EndLoop</code> 字符串；下探点应转到代理与托管侧</td><td><span class="miss">未证</span></td></tr>
+<tr><td>B6</td><td>组循环 + 循环节点</td><td><code>CGroupNode::DoWork</code>（<code>FUN_1800a0a50</code>）：<code>+0x230</code>=组循环使能、<code>+0x21c/+0x220/+0x228</code>=起/止/间隔，日志 <code>"##[Group %d] loop ##, [start=%d, stop=%d, interval=%d]"</code>；<code>CLoopNode::DoWork</code>（<code>FUN_1800ac1c0</code>）另有独立循环与 break(5)</td><td><span class="part">部分</span>（循环体前驱计数/标志重置未证）</td></tr>
+<tr><td>B7</td><td>禁用模块的跳过实现</td><td><code>CModuleNode</code>：<code>+0x83==0</code>→6、否则 <code>CanExecute</code> 定 4/2；<code>CGroupNode</code>/<code>CLoopNode</code>：→2/4 或 4；分支被运行控制禁用→不剪枝返回 0</td><td><span class="ok">已证</span></td></tr>
+</table>
+
+<p><strong>顺带修正</strong>：<code>node+0x48</code> 是“节点后继链表”（<code>FUN_18001e310</code>→<code>FUN_18001ed80</code> 拷贝），<strong>分支不修改它</strong>，只修改后继节点的标志；所以本方的执行器不能用“重写边表”来实现分支，必须实现“标志 + 入口短路 + 标志向后续传播”三件套，否则 <code>BranchEnd</code> 的比对（<code>+0xe8</code>）与“汇合点只要有一条活前驱就执行”的语义都会丢。</p>
+
 <h2>七、阶段计划与门禁</h2>
 <table>
 <tr><th>阶段</th><th>内容</th><th>准出门（全部满足才进下一阶段）</th></tr>

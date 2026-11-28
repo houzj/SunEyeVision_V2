@@ -860,9 +860,6 @@ internal sealed class BlobUiComposition : IDisposable
     private NativeAssistUiDraftControls? _assistUi;
     private readonly FrameworkElement _assistPointVisibility = new() { Visibility = Visibility.Collapsed };
     private BlobSupportedWindowState? _supportedState;
-    internal NativeRoiEditHost? _roiOwner;
-    private Action? _syncRoiType;
-    private NativeRoiUiDraftControls? _roiUi;
     private DeclaredInputFieldsView? _blobInputs;
     private DeclaredFieldAccess? _positionCorrectionRow;
     private readonly NativeParameterGroupTemplate _roiAreaGroup;
@@ -879,8 +876,8 @@ internal sealed class BlobUiComposition : IDisposable
     internal bool IsReady=>!_disposed&&_bound&&_buildingPages==0&&_compositionError is null;
     internal string? CompositionError=>_compositionError;
     internal event Action? Changed;
-    internal bool HasPending=>_roiOwner?.HasPending==true||_roiUi?.HasPendingEdits==true||_assistUi is {HasPendingEdits:true,Visibility:Visibility.Visible};
-    internal long RoiRevision=>_roiOwner?.Revision??0;
+    internal bool HasPending=>_assistUi is {HasPendingEdits:true,Visibility:Visibility.Visible};
+    internal long RoiRevision=>0;
     internal BlobUiComposition(DeclaredSettingsView editor,IToolSettingsDraft draft,ToolSettingsViewOptions options)
     {
         _editor=editor;Draft=draft;_sourceOptions=options;
@@ -927,7 +924,7 @@ internal sealed class BlobUiComposition : IDisposable
     }
     private void ProjectRoiAreaGroup(NativeParameterGroupState state)
     {
-        _roiUi?.SetPositionCorrectionEnabled(state.Enabled);
+        // ROI 控件的显隐由框架节点宿主按 Assist0 声明投影，工具只做来源投影与 Assist 清值。
         ProjectRoiInputVisibility(state.Enabled);
         _assistPointVisibility.Visibility=state.Enabled?Visibility.Visible:Visibility.Collapsed;
         if(_assistUi is {} assist)
@@ -954,8 +951,8 @@ internal sealed class BlobUiComposition : IDisposable
     }
     internal void RefreshAcceptedInputs()
     {
-        if(_disposed||_roiUi is null||_supportedState is null)return;
-        _supportedState.RefreshAcceptedInputs(_roiUi);
+        if(_disposed)return;
+        BlobSupportedWindowState.ProjectSources(Draft,_blobInputs,()=>!_disposed);
     }
     private void RefreshSupported()
     {
@@ -1047,7 +1044,7 @@ internal sealed class BlobUiComposition : IDisposable
         // the schema's section key is normalized; the concrete input view is
         // the authoritative signal and keeps the composition from disappearing
         // on a second editor opened with page zero selected.
-        if((StringComparer.Ordinal.Equals(page,basicPage)||pageInput is DeclaredInputFieldsView)&&_roiUi is null)
+        if((StringComparer.Ordinal.Equals(page,basicPage)||pageInput is DeclaredInputFieldsView)&&_assistUi is null)
         {
             var input=pageInput??_baseOptions.InputContent;
             if(input is DeclaredInputFieldsView inputs)
@@ -1062,65 +1059,17 @@ internal sealed class BlobUiComposition : IDisposable
                 _roiAreaGroup.Project(new NativeParameterGroupState(correctionEnabled,0));
                 Measure("ROI组合",() =>
                 {
-                    // 原厂 ROISelecter 是普通节点：ROI 控件挂进 RoiType 节点的模板槽，
-                    // 不再按 Assist0 锚点插行；节点顺序与身份仍由编译器给出。
-                    var roiSection=BlobParameterDefinition.DeclaredSection(nameof(BlobSettings.Assist0));
-                    _=NativeRoiGroupComposer.ComposeForPage(inputs,BlobRoiInheritance.Declaration,
-                        BlobParameterDefinition.Instance.SettingsSchema,roiSection,
-                        (_,content,group)=>
-                        {
-                            if(content is NativeRoiUiDraftControls controls)
-                                fields.AttachRoiSelecter(nameof(BlobSettings.RoiType),controls);
-                            else
-                                fields.AddToGroup(group??roiSection,content);
-                        },
-                        integerRadios:BlobDeclarations.Page.IntegerRadios.ToDictionary(pair=>pair.Key,
-                            pair=>new NativeIntegerRadioOptions(
-                                pair.Value.Choices.Select(choice=>new NativeIntegerRadioChoice(choice.Value,choice.Label)),
-                                pair.Value.UseFiveSlotTemplate),StringComparer.Ordinal),
-                        observe:value=>_roiUi=value);
+                    // ROI 控件与编辑宿主由框架按 RoiEdit 声明创建/释放；工具只保留 Assist 行与校验。
                     var pose=BlobRoiUi.Assist(inputs);
                     _assistUi=pose;
-                    _roiOwner=new NativeRoiEditHost(inputs,_roiUi!,_baseOptions.RoiFrames,BlobRoiDeclaration.Create(inputs),_baseOptions.RoiDrawBlockReason);
-                    // 形状按钮写回 RoiType 节点（RoiType.cs:3-27 的原厂整数值）。
-                    _syncRoiType=() =>
-                    {
-                        if(_disposed)return;
-                        var value=_roiOwner?.ShapeTypeValue??0L;
-                        // RoiType 行初始隐藏，行宿主不会接纳不可见编辑；形状按钮直接写草稿。
-                        Draft.ApplyFields(new Dictionary<string,ParameterSetting>(StringComparer.Ordinal)
-                        {
-                            [nameof(BlobSettings.RoiType)]=new ConstantSetting(value)
-                        },_=>{ });
-                    };
-                    _roiOwner.ShapeChanged+=_syncRoiType;
                     _supportedState=new BlobSupportedWindowState(Draft,inputs,pose);
                     _roiAreaGroup.Project(new NativeParameterGroupState(
                         ReadPositionCorrectionEnabled(),0));
-                    fields.BindFieldVisibilityTo(PositionCorrectionField,_roiUi!.GraphicVisibilitySource);
-                    // The row's visibility already follows the correction field
-                    // through BindFieldVisibilityTo/followAnchorVisibility. Do
-                    // not add a second conditional gate: that gate prevents the
-                    // collapsed VM control from being materialized in the WPF
-                    // visual tree when the editor opens with correction off.
-                    if(pose is null)
-                    {
-                        _roiUi.Changed+=OnInputChanged;
-                        _roiOwner.Changed+=Notify;
-                        return;
-                    }
-                    // FlatNative may already have transferred input.pose into the
-                    // VM settings root. Reuse that original row instead of
-                    // attaching the same Visual a second time.
+                    if(pose is null)return;
                     if(!fields.ContainsView(pose))
                         fields.AddAfterField(PositionCorrectionField,pose);
-                    // Keep the AssistGroup row under the native visibility projection.
-                    // ItemsControl realizes collapsed containers, so forcing Visible here
-                    // bypasses ParamItemStyle and leaves ROI fields shown when correction is off.
                     pose.Visibility=_assistPointVisibility.Visibility;
                     pose.Changed+=OnInputChanged;
-                    if(_roiUi is not null)_roiUi.Changed+=OnInputChanged;
-                    _roiOwner.Changed+=Notify;
                 });
             }
         }
@@ -1139,20 +1088,13 @@ internal sealed class BlobUiComposition : IDisposable
             _positionCorrectionRow.Changed-=OnPositionCorrectionChanged;
             _positionCorrectionRow=null;
         }
-        var oldOwner=_roiOwner;_roiOwner=null;
-        if(oldOwner is not null&&_syncRoiType is not null)oldOwner.ShapeChanged-=_syncRoiType;
-        _syncRoiType=null;
         var oldSupported=_supportedState;_supportedState=null;
         var oldAssist=_assistUi;_assistUi=null;
-        var oldRoi=_roiUi;_roiUi=null;
-        if(oldOwner is not null)oldOwner.Changed-=Notify;
         if(oldAssist is not null)oldAssist.Changed-=OnInputChanged;
-        if(oldRoi is not null)oldRoi.Changed-=OnInputChanged;
         var errors=new List<Exception>();
         // 先清容器再销毁编辑器：编辑器销毁时若仍挂在画布上，WPF 会拒绝重新归属。
         foreach(var (name,action) in new (string,Action)[]
         {
-            ("roi",()=>oldRoi?.Dispose()),("owner",()=>oldOwner?.Dispose()),
             ("supported",()=>oldSupported?.Dispose()),("assist",()=>oldAssist?.Dispose())
         })
             try{action();}catch(Exception error){errors.Add(new InvalidOperationException(name+" 清理失败",error));}
@@ -1163,8 +1105,6 @@ internal sealed class BlobUiComposition : IDisposable
         fields=null!;
         if(!IsReady){error="参数组合仍在组装，请稍候。";return false;}
         if(!ReferenceEquals(_editor.Draft,Draft)){error="参数窗口已失效，请重新打开。";return false;}
-        if(_roiUi is not null&&!_roiUi.TryCaptureActiveSources(out error))return false;
-        if(_roiOwner is not null&&!_roiOwner.TryCapture(out error))return false;
         return _editor.TryCapture(out fields,out error);
     }
     private void OnPageChanged(object? sender,EventArgs args)=>_assistUi?.RetireInteractions();

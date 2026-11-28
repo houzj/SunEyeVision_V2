@@ -50,7 +50,11 @@ public sealed class RoiEditDeclaration
         // 区域类型行的原厂标题键：平台按语言资源解析，工具不再写文案。
         string? AreaTypeLabelKey=null,
         // 与 ROI 声明重复、不应再由参数页呈现的行。
-        IReadOnlyList<string>? SuppressedFieldIds=null)
+        IReadOnlyList<string>? SuppressedFieldIds=null,
+        // ROISelecter 节点身份、AssistGroup 开关、原厂 ROISelection 与 ROIAreaType 选项。
+        string? RoiTypeFieldId=null,string? PositionCorrectionFieldId=null,
+        IReadOnlyList<string>? RoiShapes=null,
+        IReadOnlyList<ParameterDeclarations.DeclaredIntegerChoice>? AreaTypeChoices=null)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(DocumentFieldId);
         ArgumentException.ThrowIfNullOrWhiteSpace(ImageFieldId);
@@ -71,6 +75,10 @@ public sealed class RoiEditDeclaration
         this.AreaTypeLabelKey=Optional(AreaTypeLabelKey,nameof(AreaTypeLabelKey));
         this.AttachBefore=AttachBefore;
         this.SuppressedFieldIds=Array.AsReadOnly((SuppressedFieldIds??Array.Empty<string>()).ToArray());
+        this.RoiTypeFieldId=Optional(RoiTypeFieldId,nameof(RoiTypeFieldId));
+        this.PositionCorrectionFieldId=Optional(PositionCorrectionFieldId,nameof(PositionCorrectionFieldId));
+        this.RoiShapes=Array.AsReadOnly((RoiShapes??Array.Empty<string>()).ToArray());
+        this.AreaTypeChoices=Array.AsReadOnly((AreaTypeChoices??Array.Empty<ParameterDeclarations.DeclaredIntegerChoice>()).ToArray());
     }
     private static string? Optional(string? fieldId,string name)
         =>string.IsNullOrWhiteSpace(fieldId)?null
@@ -98,6 +106,10 @@ public sealed class RoiEditDeclaration
     public bool AttachBefore {get;}
     /// <summary>与 ROI 声明重复、参数页不再呈现的字段。</summary>
     public IReadOnlyList<string> SuppressedFieldIds {get;}
+    public string? RoiTypeFieldId {get;}
+    public string? PositionCorrectionFieldId {get;}
+    public IReadOnlyList<string> RoiShapes {get;}
+    public IReadOnlyList<ParameterDeclarations.DeclaredIntegerChoice> AreaTypeChoices {get;}
     /// <summary>字段是否由该 ROI 声明独占写入（文档字段、模式与继承来源字段）。</summary>
     public bool IsRoiField(string fieldId)
     {

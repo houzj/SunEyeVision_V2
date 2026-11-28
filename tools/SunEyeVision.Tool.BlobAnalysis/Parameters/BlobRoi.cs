@@ -143,7 +143,13 @@ public static class BlobRoiInheritance
         // 参数页不再重复出这些行。
         AttachAnchorFieldId: nameof(BlobSettings.Assist0),
         AttachBefore: true,
-        AreaTypeLabelKey: "ROI Area Type");
+        AreaTypeLabelKey: "ROI Area Type",
+        RoiTypeFieldId: nameof(BlobSettings.RoiType),
+        PositionCorrectionFieldId: nameof(BlobSettings.Assist0),
+        RoiShapes: new[] { "Box", "SectorRing", "Polygon", "Sector" },
+        AreaTypeChoices: BlobDeclarations.Page.IntegerRadios.TryGetValue(BlobImageRoi.ModeId, out var areaRadios)
+            ? areaRadios.Choices
+            : throw new InvalidOperationException("Blob 参数页缺少 ROIAreaType 的原厂单选声明。"));
     public static string Leaf(string mode,string member)
         =>mode==RectangleParameters?RoiInheritanceMaterializer.LeafId(Spec.Rectangle,member)
         :mode==AnnulusParameters?RoiInheritanceMaterializer.LeafId(Spec.Annulus,member)

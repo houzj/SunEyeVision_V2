@@ -22,6 +22,7 @@ public sealed class DeclaredSettingsView : ContentControl,IToolSettingsView
     private NativeStandardBasicPage? _standardPage;
     /// <summary>平台按 options.RoiEdit 装配的 ROI 组与编辑宿主（原厂 ROISelecter 节点）。</summary>
     private NativeRoiEditHost? _roiHost;
+    private NativeRoiUiDraftControls? _roiControls;
     private IReadOnlyList<FrameworkElement> _additionalContents=Array.Empty<FrameworkElement>();
     private long _generation;
     private DispatcherOperation? _pendingNumericRead;
@@ -151,7 +152,9 @@ public sealed class DeclaredSettingsView : ContentControl,IToolSettingsView
         var cleanup=new List<Action>{()=>Content=null,()=>pendingRead?.Abort()};
         var standard=_standardPage;_standardPage=null;
         var roiHost=_roiHost;_roiHost=null;
+        var roiControls=_roiControls;_roiControls=null;
         if(roiHost is not null)cleanup.Add(roiHost.Dispose);
+        if(roiControls is not null)cleanup.Add(roiControls.Dispose);
         if(standard is not null)cleanup.Add(standard.Dispose);
         if(fields is not null)
         {
@@ -277,21 +280,48 @@ public sealed class DeclaredSettingsView : ContentControl,IToolSettingsView
                 }
                 else if(options.ComposeRoiFromDeclaration&&options.RoiEdit is {} roiSpec&&(pageInput??options.InputContent) is DeclaredInputFieldsView roiInputs&&_roiHost is null)
                 {
-                    // 原厂 ROISelecter 是一个节点：平台按声明在原位置装配 ROI 组与编辑宿主，
-                    // 文档由声明构造（RoiDocumentStore.From），工具不提供组合工厂。
-                    var anchorId=roiSpec.AttachAnchorFieldId??throw new InvalidOperationException("ROI 声明缺少挂接锚点字段。");
-                    void AttachRoi(string section,FrameworkElement content,string? group)
-                    {
-                        if(content is NativeRoiUiDraftControls controls)
-                            built.AddAfterField(anchorId,controls,followAnchorVisibility:false,insertBefore:roiSpec.AttachBefore);
-                        else
-                            built.AddToGroup(group??section,content);
-                    }
-                    NativeRoiUiDraftControls roiControls=null!;
+                    // 原厂 ROISelecter 是一个节点：框架按声明在原位置创建 ROI 控件与编辑宿主，
+                    // 生命周期由节点树持有；工具只提供声明，不再自己组装。
+                    var roiTypeId=roiSpec.RoiTypeFieldId
+                        ??schema.Presentation!.Fields.FirstOrDefault(field=>field.DisplayType==DeclaredFieldTemplateKey.ROISelecter)?.FieldId
+                        ??throw new InvalidOperationException("ROI 声明缺少 ROISelecter 节点身份。");
+                    if(!built.Fields.Any(field=>field.FieldId==roiTypeId))return;
+                    built.SuppressFieldRows(roiSpec.SuppressedFieldIds);
+                    var areaChoices=roiSpec.AreaTypeChoices.Count==0?null
+                        :new NativeIntegerRadioOptions(roiSpec.AreaTypeChoices.Select(choice=>
+                            new NativeIntegerRadioChoice(choice.Value,choice.Label)));
+                    NativeRoiUiDraftControls? roiControls=null;
                     var composed=NativeRoiGroupComposer.ComposeForPage(roiInputs,roiSpec,Draft.Schema,
-                        options.InputSection??inputPage,AttachRoi,observe:value=>roiControls=value);
+                        options.InputSection??inputPage,(_,_,_)=>{ },areaTypeChoices:areaChoices?.Choices,
+                        observe:value=>roiControls=value);
+                    _roiControls=roiControls;
                     _roiHost=new NativeRoiEditHost(roiInputs,composed,options.RoiFrames,
-                        RoiDocumentStore.From(roiSpec,roiInputs),options.RoiDrawBlockReason);
+                        RoiDocumentStore.From(roiSpec,roiInputs),options.RoiDrawBlockReason,roiSpec.RoiShapes);
+                    built.AttachRoiSelecter(roiTypeId,composed);
+                    var host=_roiHost;
+                    void SyncShape()
+                    {
+                        if(!Current())return;
+                        draft.ApplyFields(new Dictionary<string,ParameterSetting>(StringComparer.Ordinal)
+                        {
+                            [roiTypeId]=new ConstantSetting(host.ShapeTypeValue??0L)
+                        },_=>{ });
+                    }
+                    host.ShapeChanged+=SyncShape;
+                    if(roiSpec.PositionCorrectionFieldId is {} correctionId)
+                    {
+                        var correction=built.Fields.SingleOrDefault(field=>field.FieldId==correctionId);
+                        bool Enabled()=>correction?.Setting is ConstantSetting{Value:true};
+                        composed.SetPositionCorrectionEnabled(Enabled());
+                        if(correction is not null)
+                        {
+                            void SyncCorrection()
+                            {
+                                if(Current())composed.SetPositionCorrectionEnabled(Enabled());
+                            }
+                            correction.Changed+=SyncCorrection;
+                        }
+                    }
                 }
             }),SelectedPageIndex,eagerlyComposePages:options.EagerlyComposePages,cameraSources:options.CameraSources,
             pageOnlyPages:options.PageOnlyPages,

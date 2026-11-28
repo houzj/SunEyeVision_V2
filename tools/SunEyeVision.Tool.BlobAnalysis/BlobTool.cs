@@ -254,7 +254,8 @@ public sealed class BlobEditorFactory : IToolPresentationFactory
 {
     public IToolSettingsView CreateSettingsView(IToolSettingsDraft draft,ToolSettingsViewOptions options)
         // The selected page builds first. The other declared pages compose on selection.
-        =>new Views.BlobParameterEditor(draft,options with { EagerlyComposePages = true });
+        // ROISelecter 已编成普通节点：ROI 控件与编辑宿主由框架按声明创建和释放。
+        =>new Views.BlobParameterEditor(draft,options with { EagerlyComposePages = true,ComposeRoiFromDeclaration = true });
     // 平台组件已完整实现 IToolResultView，工具侧不再保留包装层（原 BlobResultView 只是转发四个成员）。
     public IToolResultView CreateResultView(ToolSchema schema,ResultProjectionDescriptor projection)
         =>new DeclaredResultTable(schema,projection);

@@ -1476,6 +1476,31 @@ blockquote{border-left:4px solid #e2b13c;background:#fffaf0;margin:12px 0;paddin
 
 <p><strong>迁移口径（结果可画且不卡）</strong>：① 点/矩形/轮廓必须分三条数据通道，不能塞进一个通用形状集合；② 轮廓点的 OK/NG 取自数据的 <code>MatchOutlineScore</code>（0/1/其它→绿/红/黄），不要用整模块 OK/NG 代替；③ 点用 2×2 像素、颜色带 alpha 的紧凑缓冲 + 分块并行，这是原厂能画十万点的原因；④ 颜色仍然来自显示对象声明的 <code>okcolor/ngcolor</code>（§6.98），<code>DefaultOkColor/DefaultNgColor</code> 只是缺省兜底。</p>
 
+<h3>6.101 形状到视觉对象的工厂：一个接口一种 Visual（2026-11-28，实现级）</h3>
+<p><strong>文件</strong>：<code>BaseControls/VMBaseControls.Base.ImageView/ShapeItemsPage.cs</code>（479 行）。<code>AddShape(object data)</code> 是“绘制项 → WPF 视觉”的唯一分派点。</p>
+<ul>
+<li><strong>全局上限优先</strong>：进入即判 <code>shapeCount &gt;= GlobalRenderVariable.ShapeRenderingMaxNumber</code> 就丢弃，不再创建视觉（<code>:176-179</code>）。所以“形状数上限”是两层：批内 <code>MultiPoint</code> 限量（§6.96）+ 视觉总数上限（本节）。</li>
+<li><strong>分派表（按接口，一一对应）</strong>（<code>:181-234</code>）：
+  <table>
+  <tr><th>数据类型</th><th>创建</th></tr>
+  <tr><td><code>Tuple&lt;string, object&gt;</code></td><td><code>DrawShapes(tuple)</code> 批量画，<code>shapeCount += 批大小</code></td></tr>
+  <tr><td><code>IMultiText</code></td><td><code>TextShape.AddMultiText(...)</code>，<code>shapeCount += 返回文本数</code></td></tr>
+  <tr><td><code>IMultiPoint</code></td><td><code>new MultiPointShape{DataContext=data}</code></td></tr>
+  <tr><td><code>IRectangle</code></td><td><code>RectShape.GetRectGeometry(...)</code></td></tr>
+  <tr><td><code>IAnnularSector</code></td><td><code>AnnularSectorShape.GetAnnularGeometry(...)</code></td></tr>
+  <tr><td><code>IArrowPath</code></td><td><code>ArrowPathShape.GetSegmentData(...)</code></td></tr>
+  <tr><td><code>ICircle</code> / <code>IEllipse</code></td><td><code>CircleShape.GetCircleGeometry</code> / <code>GetEllipseGeometry</code></td></tr>
+  <tr><td><code>ICoordinateShape</code></td><td><code>CoordinateShape.GetCoordinate(...)</code></td></tr>
+  <tr><td><code>ICross</code></td><td><code>new CrossShape{DataContext=data}</code></td></tr>
+  <tr><td><code>IAngleShape</code></td><td>若实现 <code>IMatrixEnable</code> 且 <code>MatrixConvertEnable</code> 非 false，先对四个端点做 <code>GetPixelPiont(point, InverseMatrix)</code> 反变换再建视觉</td></tr>
+  </table>
+</li>
+<li>所有几何工厂统一吃四个参数：<code>ImageSourceWidth</code>、<code>ImageSourceHeight</code>、<code>ControlToImageRadio</code>（控件/图像缩放比）、<code>ThicknessScale</code>（线宽缩放）——<strong>本方的绘制层也应把“图像尺寸 + 显示缩放 + 线宽缩放”作为统一上下文传递</strong>，不要每个形状自己算。</li>
+<li>集合变化只处理 <code>Add</code> 与 <code>Reset</code>（<code>:162-172</code>）：<strong>原厂结果区不支持对 ShapeList 做 Remove/Replace 的增量刷新</strong>，刷新一轮就是“清空 + 重加”。这与 §6.93 E4 的“清 ShapeList 后重画”一致。</li>
+</ul>
+
+<p><strong>EE 小结（结果区整链现状）</strong>：E3–E6、E8、E9、E11、E12 已到实现/配置级；E10 只剩“用户改动写回的时机”与“老方案缺 <code>[Display]</code> 的补全”两点未证；<code>TextShape.AddMultiText</code> 内部排版（字号/角度/对齐的像素算法）未展开。这三点不影响 B2 的结构设计，可随 B2 实施时顺手补。</p>
+
 <h2>七、阶段计划与门禁</h2>
 <table>
 <tr><th>阶段</th><th>内容</th><th>准出门（全部满足才进下一阶段）</th></tr>

@@ -85,7 +85,7 @@ public sealed class DeclaredOutputSnapshot : IDisposable
             // 输出端口与显示仍取执行契约，图像对象声明的接入另批验证。
             var records=resultSchema??schema;
             var outputSchema=new ToolSchema(Array.Empty<Port>(),schema.Outputs,outputDisplay:schema.OutputDisplay,
-                resultRecords:records.ResultRecords,imageObjects:schema.ImageObjects,rowRecords:records.RowRecords);
+                resultRecords:records.ResultRecords,imageObjects:records.ImageObjects,rowRecords:records.RowRecords);
             var values=outcome.Success?new InputValues(outputSchema.Outputs,
                 outcome.Output?.ToValues()??throw new ArgumentException("A successful invocation has no output.")):
                 status==ExecutionStatus.Failed&&outcome.Output is not null

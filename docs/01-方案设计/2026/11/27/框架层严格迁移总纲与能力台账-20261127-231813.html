@@ -743,6 +743,12 @@ blockquote{border-left:4px solid #e2b13c;background:#fffaf0;margin:12px 0;paddin
 <p><strong>验证</strong>：全量 Release 0 错误；Blob 156/156；UI 全量 436/436；Tools.Inspection 153/153；LogicData 结果记录 2/2（含 0 基断言）。</p>
 <p><strong>本批刻意未做</strong>：① 结果图像对象声明（<code>ResultSchema.ImageObjects</code>）未接入快照——试接会让结果工作区的图像项与选择语义一起变化（已实测 3 条显示/ROI 用例变红），需要单独一轮验证；② 原厂第一条 datarecord <code>Blob Area:{0}</code> 未声明，因为非逐行记录路径只能格式化标量通道，而本方 <code>Area</code> 是序列通道（补它需要给非逐行模板加下标通道能力）。</p>
 
+<h3>6.72 W4 续：结果图像对象改取声明（2026-11-28）</h3>
+<p><strong>改动</strong>：<code>DeclaredOutputSnapshot</code> 的图像对象由 <code>ResultSchema.ImageObjects</code> 提供（原厂 Display.xml 的图像对象声明：<code>Display Blob Image</code>／<code>Display Binary Image</code>／<code>OutputMask</code>），输出端口与显示仍取执行契约。</p>
+<p><strong>为什么 6.71 里试接失败、这次通过</strong>：上一轮同时把 <code>Outputs</code>/<code>OutputDisplay</code>/<code>ImageObjects</code> 全换成结果声明；结果声明的呈现列表是空的（<code>ToolSchema(Array.Empty&lt;Port&gt;(), Outputs, outputDisplay:…)</code> 不传 presentation），显示节点名回退成端口 id，导致结果工作区当前项、ROI 绘制判定和显示计划指纹一起变化。这次只换图像对象，输出与显示保持执行契约，三条用例全绿。</p>
+<p><strong>验证</strong>：全量 Release 0 错误；UI 全量 436/436；Tools.Inspection 153/153；Blob 156/156。</p>
+<p><strong>遗留</strong>：显示节点（<code>OutputDisplay</code>）仍取自执行契约；要严格按原厂“一份结果声明”，需要先让结果声明带上呈现列表（presentation），再把两者合一——属 W6 契约冻结的范围。</p>
+
 <h2>七、阶段计划与门禁</h2>
 <table>
 <tr><th>阶段</th><th>内容</th><th>准出门（全部满足才进下一阶段）</th></tr>

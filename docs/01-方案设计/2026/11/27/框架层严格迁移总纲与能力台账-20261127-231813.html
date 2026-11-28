@@ -1823,6 +1823,18 @@ blockquote{border-left:4px solid #e2b13c;background:#fffaf0;margin:12px 0;paddin
 </table>
 <p><strong>未验</strong>：多行文本在结果区的实际纵向间距与换行点需实机对照（像素级目测不作为结论）；旧方案缺显示字段的重建只在代码路径上核对，未用真实旧方案文件试开。</p>
 
+<h3>6.129 F4 闭合：插件加载器的版本校验与隔离性（2026-11-28，补 §6.119 缺口）</h3>
+<p><strong>取证对象</strong>：<code>Hik.Util.ActivatorWrap</code>，定义在 <code>C:\Program Files\VisionMaster4.4.0\Applications\myLibs\VM.Util.dll</code>（Assembly <code>VM.Util 1.0.0.0</code>，MVID <code>fb4c02c9-d604-476b-81b8-639b02102ca7</code>，SHA-256 <code>9370b394…2d8397</code>）。用托管元数据静态读取（不加载执行），31 个方法 + 224 条调用边 + 33 条 <code>ldstr</code> 常量。</p>
+<table>
+<tr><th>问题</th><th>证据</th><th>结论</th></tr>
+<tr><td>是否隔离加载</td><td><code>LoadAssembly(string, bool)</code>（回退 <code>class:209</code>=<code>Assembly</code>）→ <code>GetAssemblyByFullPathFile(string,bool)</code> 内部的调用边只有 <code>System.Reflection.Assembly.UnsafeLoadFrom</code> 与 <code>Assembly.LoadFrom</code> 两条；<code>.cctor</code> 读注册表 <code>SOFTWARE\WOW6432Node\Microsoft\.NETFramework\v4.0.30319\AssemblyFoldersEx\VisionMaster</code></td><td><strong>不隔离</strong>。默认 AppDomain + LoadFrom 上下文；<code>UnsafeLoadFrom</code> 只是跳过 LoadFrom 上下文的来源校验，没有自定义 AppDomain，也没有额外 <code>AssemblyLoadContext</code></td></tr>
+<tr><td>是否有版本一致性校验</td><td>类型内 33 条 <code>ldstr</code> 常量全量列举：<code>加载程序集异常！</code>／<code>找不到程序集:</code>／<code>GetTypes出错:</code>／<code>加载动态库配置文件异常:</code>／<code>类型不能为空。</code>／<code>未知类型:</code>／注册表路径／类型别名（bool/int32/float…）／路径分隔符——<strong>没有任何版本字样</strong>；调用边中也没有 <code>AssemblyName.get_Version</code>、<code>Assembly.GetName</code>、<code>FileVersionInfo</code> 一类目标</td><td><strong>没有版本校验</strong>。加载成功与否只看文件是否存在、类型能否枚举出来；同名不同版会按 LoadFrom 语义各归各的路径缓存（<code>AssemblyTable</code>/<code>TypeTable</code> 两个 Hashtable 按路径与全名登记），不做版本比对、不做冲突提示</td></tr>
+<tr><td>依赖闭包怎么来</td><td><code>LoadAssembly</code> → <code>GetLibs()</code> → 字符串 <code>\myLibs\Librarys.Config</code> 与 <code>\Librarys.Config</code>，逐条 <code>Trim</code>/<code>Concat</code> 后<strong>递归调用自身</strong></td><td>与 §6.126 的 <code>Librarys.Config</code> 结论互相印证：文本清单即依赖闭包，由加载器主动递归加载，不依赖 .NET 的自动探测</td></tr>
+<tr><td>失败如何处理</td><td><code>GetTypes()</code> 抛 <code>ReflectionTypeLoadException</code> 时取 <code>LoaderExceptions</code>，<code>Concat</code> 后用 <code>Console.WriteLine</code> 输出；其余分支抛 <code>Exception</code> 或 <code>new Exception(找不到程序集:…)</code></td><td>失败可见但不阻断：类型枚举失败只打印，模块仍算"加载过"</td></tr>
+</table>
+<p><strong>对本方的含义</strong>：原厂没有任何"插件版本必须与平台一致"的校验，本方也不应为此造运行时版本门禁；插件独立性靠发布清单（<code>version.json</code> + <code>release-manifest</code>）在交付层把关，而不是靠加载器比较程序集版本。原厂用 <code>Librarys.Config</code> 文本清单声明依赖闭包这一形态可直接借鉴（与本方"工具只依发布 DLL 独立部署"目标一致）。</p>
+<p><strong>未证</strong>：<code>LoadAssembly(string,bool)</code> 的 <code>bool</code> 参数语义（按调用边只能判断它决定 <code>UnsafeLoadFrom</code>/<code>LoadFrom</code> 分支，未能确认是否还有其它分支）；<code>LoadAssembly()</code> 无参重载与 <code>ConvertDLLPath()</code> 的具体实现（调用边未反编译）。</p>
+
 <h2>七、阶段计划与门禁</h2>
 <table>
 <tr><th>阶段</th><th>内容</th><th>准出门（全部满足才进下一阶段）</th></tr>

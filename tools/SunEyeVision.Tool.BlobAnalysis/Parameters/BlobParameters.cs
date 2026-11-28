@@ -26,6 +26,12 @@ namespace SunEyeVision.Tool.BlobAnalysis.Runtime
 {
 
 /// <summary>Blob运行参数的中性快照。宿主资源和ROI不在此状态中。</summary>
+/// <remarks>
+/// 字段默认值不在此声明：唯一来源是原厂 AlgorithmTab 的 DefaultValue/CurValue，
+/// 由 <see cref="BlobParameterDefinition"/> 从编译产物读取。
+/// 原厂 Algorithm.xml 另有 5 项本方未建模：ScoreLimitEnable/High/Low 在 AlgorithmTab 中没有对应控件
+/// （原厂冗余声明），RoiType/MulRoiType 属 ROI 选择器参数，由 ROI 声明承载。
+/// </remarks>
 public enum BlobThresholdType { BinaryImage = 1, SingleThreshold, DoubleThreshold, AutoThreshold, FixedSoftThreshold, RelativeSoftThreshold }
 public enum BlobPolarity { DarkOnBright, BrightOnDark }
 public enum BlobContourType { NoneContour, NoneSequentialContour, SequentialContour }
@@ -33,20 +39,20 @@ public sealed record BlobFindParameters
 {
     public BlobThresholdType ThresholdType { get; init; } = BlobThresholdType.SingleThreshold;
     public BlobPolarity Polarity { get; init; } = BlobPolarity.DarkOnBright;
-    public int LowThreshold { get; init; } = 0;
-    public int HightThreshold { get; init; } = 0;
-    public int LowSoftThreshold { get; init; } = 0;
-    public int HightSoftThreshold { get; init; } = 0;
-    public int Softness { get; init; } = 0;
-    public int SoftLeftRatio { get; init; } = 0;
-    public int SoftRightRatio { get; init; } = 0;
-    public int SoftLowRatio { get; init; } = 0;
-    public int SoftHighRatio { get; init; } = 0;
-    public int FindNum { get; init; } = 0;
+    public int LowThreshold { get; init; }
+    public int HightThreshold { get; init; }
+    public int LowSoftThreshold { get; init; }
+    public int HightSoftThreshold { get; init; }
+    public int Softness { get; init; }
+    public int SoftLeftRatio { get; init; }
+    public int SoftRightRatio { get; init; }
+    public int SoftLowRatio { get; init; }
+    public int SoftHighRatio { get; init; }
+    public int FindNum { get; init; }
     public int HoleMinArea { get; init; } = 0;
     public bool SelectByArea { get; init; } = false;
-    public int MinArea { get; init; } = 0;
-    public int MaxArea { get; init; } = 0;
+    public int MinArea { get; init; }
+    public int MaxArea { get; init; }
     public BlobContourType BlobContourType { get; init; } = BlobContourType.NoneContour;
     public bool BolbImageEnable { get; init; } = false;
     public bool BinaryImageEnable { get; init; } = false;
@@ -70,11 +76,11 @@ public sealed record BlobFindParameters
     public int MinLongAxis { get; init; } = 10;
     public int MaxLongAxis { get; init; } = 999999999;
     public bool SelectByCircularuty { get; init; } = false;
-    public double MinCircularity { get; init; } = 0d;
-    public double MaxCircularity { get; init; } = 0d;
+    public double MinCircularity { get; init; }
+    public double MaxCircularity { get; init; }
     public bool SelectByRectangularity { get; init; } = false;
-    public double MinRectangularity { get; init; } = 0d;
-    public double MaxRectangularity { get; init; } = 0d;
+    public double MinRectangularity { get; init; }
+    public double MaxRectangularity { get; init; }
     public bool SelectByCentraBias { get; init; } = false;
     public double MinCenterBias { get; init; } = 0d;
     public double MaxCenterBias { get; init; } = 9999999.99d;

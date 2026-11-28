@@ -685,6 +685,12 @@ blockquote{border-left:4px solid #e2b13c;background:#fffaf0;margin:12px 0;paddin
 <p><strong>与本方差异</strong>：我方 <code>LocalizationResourceDictionary</code> 指向程序集内资源（<code>/SunEyeVision.Plugin.Wpf;component/Themes/Native/Localization/{culture}.xaml</code>），原厂用 <code>SiteOfOrigin</code> 外部文件。机制相同、来源不同。</p>
 <p><strong>P4 部分确认</strong>：模块存在托管封装类（<code>IMVSBlobFindModuCs.xml</code> 中 <code>IMVSBlobFindModuTool</code> 出现 6 处），模块主 DLL 为原生；<strong>执行入口与结果回写的原生侧未取证</strong>，不得据此下结论。</p>
 
+<h3>6.65 W1 第一步：默认值单源化（2026-11-28）</h3>
+<p><strong>实测对照</strong>：原厂 <code>Algorithm.xml</code> 108 项，本方 <code>BlobFindParameters</code> 103 项；5 项未建模为 <code>ScoreLimitEnable/High/Low</code>（<code>AlgorithmTab</code> 无对应控件，原厂冗余）与 <code>RoiType</code>/<code>MulRoiType</code>（ROI 选择器参数，归 ROI 声明）。</p>
+<p><strong>改动</strong>：删除 16 个与声明冲突的死默认值（代码写 0，声明为 100/150/254/999999999/0.1 等），字段默认值唯一来源改为编译产物；在参数视图注明 5 项裁定。行为不变（原值即 0），但消除了“两处定义默认值”的误导。</p>
+<p><strong>验证</strong>：全量 Release 0 错误；Blob 155/155；<code>Tool=BlobAnalysis</code> + <code>ParameterDeclaration*</code> 43/43。</p>
+<p><strong>W1 剩余</strong>：<code>BlobSettings</code>（27 个界面字段）与 <code>BlobFindParameters</code>（103 个原厂字段）合并为单一模型，删除 <code>FromSettings/ApplyTo</code> 互转；该步会改变持久化结构，需单独一批完成。</p>
+
 <h2>七、阶段计划与门禁</h2>
 <table>
 <tr><th>阶段</th><th>内容</th><th>准出门（全部满足才进下一阶段）</th></tr>

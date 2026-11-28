@@ -1847,6 +1847,23 @@ blockquote{border-left:4px solid #e2b13c;background:#fffaf0;margin:12px 0;paddin
 <p><strong>结果表</strong>：<code>tools/SunEyeVision.Tool.BlobAnalysis/Resources/BlobDisplay.xml</code> 共 9 列——<code>area</code>／<code>perimeter</code>／<code>centroid-x</code>／<code>centroid-y</code>／<code>angle</code>／<code>long-axis</code>／<code>short-axis</code>／<code>circularity</code>／<code>rectangularity</code>，与 §6.115 取证到的「9 列＝<code>Output</code> 同名数组字段、<code>ArrayMatch=true</code> 按行取第 i 个、行数取 <code>BlobNum</code>」一致；每列同时绑定 <code>rotated-bounds</code> 几何与 <code>region</code> 几何源，供选中高亮使用。</p>
 <p><strong>范围</strong>：本条只闭合 G1 的 Blob 子集；#75 其余工具（含 VA 变体）的列定义与显示对象对应关系仍待逐个核对。</p>
 
+<h3>6.131 G1 子集：图像源显示对象与「模块数据」缺口（2026-11-28）</h3>
+<p><strong>图像对象</strong>（<code>docs/evidence/original-release-units/ImageSource/ImageSourceModuleDisplay.xml</code>）：原厂只有两个 <code>Type="image"</code> 对象——<code>OutputImage</code>、<code>OutputImageMono8</code>。本方 <code>ImageSourceTool.ResultSchema</code> 声明的 <code>输出图像</code>（<code>output.image</code>）与 <code>灰度图像数据</code>（<code>output.gray-image</code>）与之逐条对应，<strong>一致</strong>；不存在多声明或少声明。</p>
+<p><strong>「模块数据」列（datarecord）真实缺口</strong>：原厂声明两条 datarecord——</p>
+<ul>
+<li><code>Content="Image:Width:{0} Height:{1}"</code>、<code>Mapping="Width,Height"</code>、<code>Num=1</code></li>
+<li><code>Content="FrameNum:{0} LostFrameCount:{1} LostPacketCount:{2} GetCameraFailCount:{3}"</code>、<code>Mapping="FrameNum,LostFrameCount,LostPacketCount,GetCameraFailCount"</code>、<code>Num=1</code></li>
+</ul>
+<p>本方 <code>ResultSchema</code> 未声明任何 <code>Records</code>，因此结果区「模块数据」列为空。逐项判据：</p>
+<table>
+<tr><th>原厂通道</th><th>本方现状</th><th>可否现在实现</th></tr>
+<tr><td><code>Width</code> / <code>Height</code></td><td class="part">只作为 <code>output.image</code> 记录的成员 <code>width</code>/<code>height</code> 存在，没有独立端口</td><td class="miss">受阻于契约形态：<code>ToolResultRecord</code> 的每个 <code>Mapping</code> 通道必须是<strong>已声明的输出端口 id</strong>（<code>Values.cs:52-56</code>），当前不支持记录成员路径。要么加 <code>output.image-width</code>/<code>-height</code> 两个标量端口（会改契约指纹），要么给 datarecord 增加成员路径映射能力</td></tr>
+<tr><td><code>FrameNum</code></td><td class="ok"><code>output.device-frame-id</code> 已有</td><td class="ok">可映射，但需与 <code>LostFrameCount</code> 同批</td></tr>
+<tr><td><code>LostFrameCount</code> / <code>LostPacketCount</code></td><td class="miss">相机适配器层没有任何丢帧/丢包计数</td><td class="miss">缺基础：需先扩相机契约与各厂商适配器统计，属相机开发线，不在框架层</td></tr>
+<tr><td><code>GetCameraFailCount</code></td><td class="ok"><code>output.camera-failure-count</code>（<code>Required:false</code>）已有</td><td class="ok">可映射</td></tr>
+</table>
+<p><strong>结论</strong>：图像源的图像对象已对齐；两条 datarecord 均未实现，其中第二条受「相机丢帧/丢包统计」缺基础阻断，整体不作为本次交付项。若后续实现，需先决定 datarecord 端口映射是否支持成员路径（这会同时影响 <code>Width</code>/<code>Height</code> 这类记录内标量）。</p>
+
 <h2>七、阶段计划与门禁</h2>
 <table>
 <tr><th>阶段</th><th>内容</th><th>准出门（全部满足才进下一阶段）</th></tr>

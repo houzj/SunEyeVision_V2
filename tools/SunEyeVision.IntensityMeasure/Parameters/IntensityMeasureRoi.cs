@@ -121,6 +121,64 @@ internal static class IntensityMeasureLocalRoi
     public static MaskInheritanceSpec MaskInheritance { get; } = new(
         IntensityMeasureRoi.MaskInherited, IntensityMeasureRoi.MaskSource, RoiDocumentValue.MaximumInheritedCount);
 
+    /// <summary>框架按此声明创建/释放 ROI 节点与 Assist；工具只保留字段身份。</summary>
+    public static RoiEditDeclaration RoiEdit { get; } = new(
+        InputId, IntensityMeasureTool.ImageInput,
+        new[]
+        {
+            new RoiEditGroupDeclaration(RoiDocumentValue.Inspection, "形状", false,
+                MaximumInspectionCount, RoiDocumentValue.FullDomain),
+            new RoiEditGroupDeclaration(RoiDocumentValue.Mask, "屏蔽区", true,
+                MaximumMaskCount, RoiDocumentValue.None)
+        },
+        Inheritance: Inheritance,
+        MaskInheritance: new RoiMaskInheritanceDeclaration(
+            IntensityMeasureRoi.MaskInherited, IntensityMeasureRoi.MaskSource, RoiDocumentValue.MaximumInheritedCount),
+        ItemNames: new[] { "检测区域", "屏蔽区域" },
+        // 原厂 Tab_ROI Area 依次链接 OutputMaskImageGroup（输出掩膜）与
+        // InputMaskImageGroup（区域类型 + 掩膜图像），见 AlgorithmTab.xml:11-16。
+        AreaTypeFieldId: IntensityMeasureRoi.AreaType,
+        MaskImageFieldId: IntensityMeasureRoi.MaskImage,
+        OutputMaskFieldId: IntensityMeasureRoi.OutputMask,
+        AreaTypeLabelKey: "ROI Area Type",
+        AreaTypeChoices: new[]
+        {
+            new SunEyeVision.Plugin.Contracts.ParameterDeclarations.DeclaredIntegerChoice(0, "图形类型"),
+            new SunEyeVision.Plugin.Contracts.ParameterDeclarations.DeclaredIntegerChoice(1, "图像类型")
+        },
+        RoiTypeFieldId: IntensityMeasureFields.RoiType,
+        PositionCorrectionFieldId: IntensityMeasureFields.PositionCorrectionEnabled,
+        // 节点路径不使用锚点插入，组合器规格仍要求一个组内身份；用节点自身即可。
+        AttachAnchorFieldId: IntensityMeasureFields.RoiType,
+        // 原厂 AlgorithmTab.xml:29 的 ROISelection。
+        RoiShapes: new[] { "Box", "SectorRing", "Polygon", "Sector" },
+        // 原厂该页没有 ExternROI（屏蔽区创建/屏蔽区）组。
+        ShowMaskGroup: false,
+        Assist: new RoiAssistDeclaration("ROI区域", IntensityMeasureAssist.Information, IntensityMeasureAssist.ModeId,
+            new[]
+            {
+                new RoiChoiceDeclaration(0,"按信息"),new RoiChoiceDeclaration(1,"按点"),new RoiChoiceDeclaration(2,"按坐标")
+            },
+            new[]
+            {
+                new RoiAssistSourceDeclaration(1,IntensityMeasureAssist.BasePoint,"基准点"),
+                new RoiAssistSourceDeclaration(2,IntensityMeasureAssist.BasePoint+".x","基准点X"),
+                new RoiAssistSourceDeclaration(2,IntensityMeasureAssist.BasePoint+".y","基准点Y"),
+                new RoiAssistSourceDeclaration(3,IntensityMeasureAssist.BasePoint+".angle","基准角度"),
+                new RoiAssistSourceDeclaration(3,IntensityMeasureAssist.BasePoint+".scale-x","基准尺度X"),
+                new RoiAssistSourceDeclaration(3,IntensityMeasureAssist.BasePoint+".scale-y","基准尺度Y"),
+                new RoiAssistSourceDeclaration(1,IntensityMeasureAssist.RunPoint,"运行点"),
+                new RoiAssistSourceDeclaration(2,IntensityMeasureAssist.RunPoint+".x","运行点X"),
+                new RoiAssistSourceDeclaration(2,IntensityMeasureAssist.RunPoint+".y","运行点Y"),
+                new RoiAssistSourceDeclaration(3,IntensityMeasureAssist.RunPoint+".angle","运行角度"),
+                new RoiAssistSourceDeclaration(3,IntensityMeasureAssist.RunPoint+".scale-x","运行尺度X"),
+                new RoiAssistSourceDeclaration(3,IntensityMeasureAssist.RunPoint+".scale-y","运行尺度Y")
+            }),
+        SuppressedFieldIds: new[] { InputId }
+            .Concat(IntensityMeasureRoi.Ports.Select(port => port.Id))
+            .Concat(IntensityMeasureAssist.Ports.Select(port => port.Id))
+            .Distinct(StringComparer.Ordinal).ToArray());
+
     public static INativeRoiEditDocument Create(DeclaredInputFieldsView inputs) => new RoiDocumentStore(
         inputs, InputId, Groups, IntensityMeasureTool.ImageInput, Inheritance, MaskInheritance,
         new[] { "检测区域", "屏蔽区域" });

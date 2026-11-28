@@ -10,23 +10,13 @@ namespace SunEyeVision.Tool.IntensityMeasure.Wpf.Views;
 
 /// <summary>
 /// 原件参数面板的迁移：两个页签（基本参数 / 结果显示）全部来自参数声明，
-/// 「基本参数」页使用平台标准 ROI/Assist 装配，工具只声明字段身份；
+/// 「基本参数」页的 ROI 组与位置修正由框架按 <see cref="IntensityMeasureLocalRoi.RoiEdit"/> 声明创建；
 /// 「结果显示」页的图形分组与文本行由 <see cref="IntensityMeasureDisplayUi"/> 组合声明。
 /// 宿主仍独占执行、捕获与释放。
 /// </summary>
 public partial class IntensityMeasureParameterEditor : UserControl, IToolSettingsView, IToolSettingsViewReady
 {
-    private static readonly NativeStandardBasicPageSpec BasicPageSpec = new()
-    {
-        RoiFieldIds = IntensityMeasureRoi.Ports.Select(port => port.Id).ToArray(),
-        PositionCorrectionFieldId = IntensityMeasureFields.PositionCorrectionEnabled,
-        ComposeRoi = (inputs, attach, observe) => IntensityMeasureRoi.Add(inputs, attach, observe),
-        ComposeAssist = IntensityMeasureAssist.Add,
-        CreateRoiDocument = IntensityMeasureLocalRoi.Create
-    };
-
     private bool _disposed;
-    private NativeStandardBasicPage? _basicPage;
 
     public IntensityMeasureParameterEditor()
     {
@@ -59,13 +49,9 @@ public partial class IntensityMeasureParameterEditor : UserControl, IToolSetting
                 .Concat(new[] { "基本参数", "结果显示" })
                 .Distinct(StringComparer.Ordinal)
                 .ToArray(),
-            PageBuilt = (page, fields, input) =>
-            {
-                previousPageBuilt?.Invoke(page, fields, input);
-                if (page != "基本参数" || input is not DeclaredInputFieldsView inputs) return;
-                _basicPage?.Dispose();
-                _basicPage = NativeStandardBasicPage.Compose(inputs, fields, options, BasicPageSpec);
-            }
+            // ROI/Assist 组由框架按 RoiEdit 声明创建/释放（原厂 ROISelecter 节点）。
+            ComposeRoiFromDeclaration = true,
+            PageBuilt = previousPageBuilt
         };
         Editor.Bind(draft, composed);
     }
@@ -87,8 +73,6 @@ public partial class IntensityMeasureParameterEditor : UserControl, IToolSetting
     {
         if (_disposed) return;
         _disposed = true;
-        _basicPage?.Dispose();
-        _basicPage = null;
         Editor.Dispose();
     }
 }

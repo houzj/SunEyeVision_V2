@@ -9,6 +9,8 @@ namespace SunEyeVision.Tool.IntensityMeasure.Runtime;
 /// </summary>
 public sealed record IntensityMeasureSettings : IToolSettings<IntensityMeasureSettings>
 {
+    /// <summary>原厂 ROISelecter 节点（AlgorithmTab.xml:20-30）；旧方案缺省 0，保持本地绘制。</summary>
+    public int RoiType { get; init; }
     /// <summary>原件 <c>MaxValueLimitEnable</c>。</summary>
     public bool MaxValueLimitEnabled { get; init; }
     public long MaxValueLimitLow { get; init; }

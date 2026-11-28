@@ -70,6 +70,13 @@ internal static class IntensityMeasureManifest
         Limits()
             .Concat(new[]
             {
+                // 原厂 ROISelecter 节点（AlgorithmTab.xml:20-30）。
+                new ToolParameterDeclaration(IntensityMeasureFields.RoiType, "Shape",
+                    "ROI区域", DataType.Integer, 0,
+                    minimum: int.MinValue, maximum: int.MaxValue, step: 1, decimals: 0,
+                    storage: NumericStorage.Int32,
+                    propertyName: nameof(IntensityMeasureSettings.RoiType),
+                    displayType: DeclaredFieldTemplateKey.ROISelecter),
                 // 位置修正开关（AssistGroup）；「ROI区域」分组锚点没有 C# 属性，
                 // 由工具的 ExtendSettings 追加，不进参数表。
                 new ToolParameterDeclaration(IntensityMeasureFields.PositionCorrectionEnabled, "位置修正",

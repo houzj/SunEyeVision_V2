@@ -119,15 +119,21 @@ public static class NativeRoiGroupComposer
             Rows(spec.RectangleParameterRows),
             Rows(spec.AnnulusParameterRows));
 
+        // 行标题缺省取原厂 DisplayName 键（Group.xml 的 OutputMask / Mask Image / ROI Area Type），
+        // 由语言资源解析；不写自拟中文文案（zh-cn.xaml:2470「输出掩膜」、:2812「掩膜图像」、:2811「ROI区域类型」）。
+        string RowLabel(string? declared, string key)
+            => !string.IsNullOrWhiteSpace(declared) ? declared
+                : SunEyeVision.Plugin.Wpf.Native.Common.Localization.AppLocalizationService.GetLang(key) ?? key;
+
         var maskImage = spec.MaskImageFieldId is { } maskImageId
-            ? inputs.ComposeInputEditor(maskImageId, spec.MaskImageLabel ?? "输入掩膜", imageSource: true)
+            ? inputs.ComposeInputEditor(maskImageId, RowLabel(spec.MaskImageLabel, "Mask Image"), imageSource: true)
             : null;
         var outputMask = spec.OutputMaskFieldId is { } outputMaskId
-            ? inputs.ComposeInputEditor(outputMaskId, spec.OutputMaskLabel ?? "输出掩膜",
+            ? inputs.ComposeInputEditor(outputMaskId, RowLabel(spec.OutputMaskLabel, "OutputMask"),
                 defaultWhenUnset: new ConstantSetting(false), showClearButton: false)
             : null;
         var area = spec.AreaTypeFieldId is { } areaId
-            ? inputs.ComposeInputEditor(areaId, spec.AreaTypeLabel ?? "ROI区域类型",
+            ? inputs.ComposeInputEditor(areaId, RowLabel(spec.AreaTypeLabel, "ROI Area Type"),
                 defaultWhenUnset: new ConstantSetting(0L),
                 integerRadioOptions: new NativeIntegerRadioOptions(spec.AreaTypeChoices ?? Array.Empty<NativeIntegerRadioChoice>()))
             : null;

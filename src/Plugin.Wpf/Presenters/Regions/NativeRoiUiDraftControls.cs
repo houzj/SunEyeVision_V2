@@ -237,7 +237,9 @@ public sealed class NativeRoiUiDraftControls : StackPanel, INativeRoiControls, I
         var mode=(int)Value(_inherit);
         var kind=Kind(mode);
         if (graphic&&!draw) EnsureParameterEditors(mode);
-        if (_maskImage is not null) _maskImage.Visibility=Shown(_showMaskImage&&_showMaskGroup&&!graphic);
+        // 掩膜图像属于原厂 InputMaskImageGroup（区域类型=图像类型时显示），
+        // 与 ExternROI（屏蔽区创建/屏蔽区）是两组，不能因为该工具没有屏蔽区行就一起藏掉。
+        if (_maskImage is not null) _maskImage.Visibility=Shown(_showMaskImage&&!graphic);
         // ROI 继承是 RoiSelectGroup/InheritWayGroup 的状态，位置修正属于
         // AssistGroup。原厂两组独立，位置修正关闭不能隐藏已选择的 ROI 来源。
         _inheritance.RectangleSource.Visibility=Shown(graphic&&!draw&&kind==0);

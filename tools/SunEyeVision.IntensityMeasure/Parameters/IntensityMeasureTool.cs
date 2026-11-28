@@ -19,6 +19,9 @@ public sealed class IntensityMeasureTool : ToolDefinition<IntensityMeasureSettin
     /// <summary>原厂 InputMask（IMAGE）。</summary>
     public const string MaskInput = "input.mask";
 
+    /// <summary>结果视图与参数页共用的 ROI 编辑声明。</summary>
+    public override RoiEditDeclaration RoiEdit => IntensityMeasureLocalRoi.RoiEdit;
+
     protected override ToolManifest Manifest => IntensityMeasureManifest.Value;
 
     /// <summary>

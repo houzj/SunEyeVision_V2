@@ -30,6 +30,11 @@ public static class IntensityMeasureFields
     public const string ContrastLimitHigh = "limit.contrast.high";
     /// <summary>ROI区域组的分区锚点：行被抑制，只负责建立原厂分类标题。</summary>
     public const string RoiSectionAnchor = "section.roi";
+    /// <summary>
+    /// 原厂 <c>ROISelecter Name="RoiType"</c> 节点
+    /// （<c>IMVSIntensityMeasureModuAlgorithmTab.xml:20-30</c>）；旧方案缺省 0。
+    /// </summary>
+    public const string RoiType = "RoiType";
     /// <summary>原厂 AssistGroup 的启用开关「位置修正」。</summary>
     public const string PositionCorrectionEnabled = "roi.position-correction";
 

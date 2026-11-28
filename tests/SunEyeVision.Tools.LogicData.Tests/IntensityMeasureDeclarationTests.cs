@@ -187,7 +187,13 @@ public sealed class IntensityMeasureDeclarationTests
         var schema = new IntensityMeasureTool().SettingsSchema;
         var presentation = schema.Presentation ?? throw new InvalidOperationException("亮度测量必须声明参数页布局。");
         Assert.Equal(schema.Inputs.Count, presentation.Fields.Count);
-        Assert.Equal(17, presentation.Fields.Count);
+        // 15 条判据行 + ROISelecter 节点 + 位置修正开关 + ROI区域分组锚点。
+        Assert.Equal(18, presentation.Fields.Count);
+        // 原厂 ROISelecter 是普通节点行（IMVSIntensityMeasureModuAlgorithmTab.xml:20-30）。
+        var roiType = presentation.Fields.Single(field => field.FieldId == IntensityMeasureFields.RoiType);
+        Assert.Equal(DeclaredFieldTemplateKey.ROISelecter, roiType.DisplayType);
+        Assert.Equal("基本参数", roiType.Layout!.Page);
+        Assert.Equal("ROI区域", roiType.Group);
         Assert.All(schema.Inputs, port => Assert.Single(presentation.Fields, field => field.FieldId == port.Id));
     }
 

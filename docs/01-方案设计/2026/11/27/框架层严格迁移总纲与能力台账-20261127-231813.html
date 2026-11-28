@@ -2171,6 +2171,17 @@ blockquote{border-left:4px solid #e2b13c;background:#fffaf0;margin:12px 0;paddin
 <p><strong>因此本方的 anchor / ComposeRoi / ComposeAssist / 建页顺序都不是原厂机制</strong>：原厂没有“把 Assist 行塞进容器”这一步，也没有“ROI 组插在位置修正行之前”的回调——位置由 XML 顺序天然决定。Blob 迁移反复失败（Assist 行归属、宿主冲突、开关不同步）正是因为我们用自造的容器去承载本该是普通兄弟节点的一串行。</p>
 <p><strong>正确做法（下一批）</strong>：① 解析阶段按 <code>GroupLinkItem</code> 语义把组节点展平到原位（本方已有组展开，需核对是否按此语义）；② <code>AssistGroup</code> 的行按普通节点渲染，删掉 <code>NativeAssistUiDraftControls</code> 这层容器与对应测试断言；③ <code>ROISelecter</code> 作为<b>单个复合节点</b>在原位渲染，去掉锚点/挂接回调；④ Blob 随之只剩 XML 声明 + 算法。</p>
 
+<h3>6.153 原厂参数页的完整装配链：节点对象 + 按类型名取 DataTemplate（2026-11-28，实现级）</h3>
+<p>继续追溯 <code>Apps.XmlUI</code>／<code>Apps.XmlParser</code> 后，装配链已完整，三步：</p>
+<ol>
+<li><strong>节点树</strong>：XML 解析成节点对象；组链接项在被加入列表时 <code>list.Remove(this)</code>，再把共享组 <code>Clone</code> 出的节点按序 <code>list.Add</code>（<code>Apps.XmlParser.ParamTab/GroupLinkItem.cs:5-31</code>）。位置 = XML 顺序，没有锚点。</li>
+<li><strong>每个节点一个 ContentControl</strong>：<code>XmlUi/Apps.XmlUI/ParamUserControl.xaml.cs:45-52</code> 把 <code>ContentTemplate</code> 绑定到节点的 <code>DisplayType</code>（即节点类名，<code>Category.cs:126</code> 起 <code>DisplayType =&gt; GetType().Name</code>），并用 <code>UserTempConverter</code> 解析模板。</li>
+<li><strong>模板按类型名查表</strong>：<code>XmlUi/Apps.XmlUI/UserTempConverter.cs:30-37</code> —— 从 <code>/Apps.XmlUI;component/Styles/ParamUserControlDataTemplate.xaml</code>（<code>:31</code>）里按类型名字符串取 <code>DataTemplate</code>，取不到退回 <code>"Default"</code>。该文件里每个节点类型一个模板（<code>Boolean</code>／<code>Enumeration</code>／<code>Float</code>…，如 <code>paramusercontroldatatemplate.xaml:48/63/113/370/379</code>）。</li>
+</ol>
+<p><strong>结论</strong>：原厂的参数页就是「WPF ItemsControl + 每个节点一个 ContentControl + 按类型名选 DataTemplate」。没有字段列表、没有锚点插入、没有工具提供的组合工厂、没有 Assist 容器。复合控件（<code>ROISelecter</code>、<code>Expand</code>、<code>ButtonSelecter*</code>）同样是“一个节点 → 一个模板”，模板内部自己长控件。</p>
+<p><strong>这解释了两件事</strong>：① 我们的 <code>PairWith</code> 锚点、<code>ComposeRoi/ComposeAssist</code>、<code>StandardBasicPage</code>、建页顺序、<code>NativeAssistUiDraftControls</code> 容器，原厂一个都没有；② Blob 迁移反复出现的“宿主冲突/开关不同步/行类型变化”，都是把节点树硬塞进字段列表模型的必然结果。</p>
+<p><strong>本方对齐方式（可按原厂一比一实现）</strong>：<code>ParameterPageCompiler</code> 已经产出按 XML 顺序的节点树（含组展开），只需把页面渲染改成：每个节点一个 <code>ContentControl</code>，用「类型名 → 模板」查表（<code>Float</code>→单值行、<code>*Bettween</code>→范围行、<code>Enumeration</code>→下拉、<code>ROISelecter</code>→ROI 复合控件、<code>GroupInfoItem</code> 内普通行→原样行、<code>ImageViewConfig</code>/<code>Command*</code>→已有呈现），模板绑定到同 id 的字段状态。<b>这套模板与控件我们已有</b>（<code>DeclaredFieldRow</code>／<code>DeclaredRangeRow</code>／<code>NativeRoiUiDraftControls</code>／下拉与图形呈现），要补的是“按节点树渲染 + 按类型名选模板”这一层，而不是再写装配逻辑。</p>
+
 <h2>七、阶段计划与门禁</h2>
 <table>
 <tr><th>阶段</th><th>内容</th><th>准出门（全部满足才进下一阶段）</th></tr>

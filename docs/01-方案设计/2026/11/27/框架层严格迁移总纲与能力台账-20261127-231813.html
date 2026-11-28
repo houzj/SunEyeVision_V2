@@ -621,6 +621,13 @@ blockquote{border-left:4px solid #e2b13c;background:#fffaf0;margin:12px 0;paddin
 <p><strong>已记录偏差</strong>：原厂该分组有标题，本方因框架未消费 <code>ToolSchema.RoiGroups</code> 暂用 <code>CategoryNoHead</code> 避免双标题。待框架接上 ROI 组声明后应移除该权宜，本条不得当作已同构。</p>
 <p><strong>验证</strong>：全量 Release 0 错误；Blob Runtime 155/155；三页签 <code>Tool=BlobAnalysis</code> 4/4；<code>ParameterDeclaration*</code> 36/36。自写 <code>BlobParameters.xml</code> 已删除，参数页完全由原厂 AlgorithmTab + Group.xml 编译。</p>
 
+<h3>6.54 显隐全部回到原厂触发器，工具手写活动表退场（#36，2026-11-28）</h3>
+<p><strong>取证</strong>：<code>decompiled/XmlParser/Apps.XmlParser/Apps.XmlParser.ParamTab/VisibleOperation.cs:26-44</code>——<code>Operate</code> 先 <code>SetOriginalValue(init:true)</code> 记录原值，再把 <code>Executor.TargetObj.CustomVisibleA = true</code>；<code>ReOperate</code> 负责恢复。即原厂的 <code>VisibleOperation</code> 是「置可见/恢复」，控件初始可见性来自 XML 的 <code>CustomVisible</code>，条件来自 <code>Triggers/Setter.TargetName</code>。</p>
+<p><strong>本方对齐</strong>：编译器已把同一批触发器折成 <code>FieldLayout.VisibleWhen</code>（Blob 实测：<code>Polarity ∈ {1,2,4,5,6}</code>、<code>LowThreshold ∈ {2,3}</code>、<code>HightThreshold = {3}</code>，见 <code>ParameterDeclarationCompilerTests.Visibility_merges_values_of_the_same_controller_into_one_condition</code>）。因此 <code>BlobRunUi.Configure</code> 里手写的「阈值活动表 + Polarity 双阈值特例」属于重复声明，本轮<strong>整段删除</strong>，显隐完全由原厂声明驱动。</p>
+<p><strong>VisibilityGates 接线</strong>：工具改为下发 <code>BlobDeclarations.Page.VisibilityGates</code>，由 <code>DeclaredSettingsView.cs:248</code> 的 <code>MergeGates(options.ParentConditions, options.VisibilityGates)</code> 并入 AND 条件；此前该入口存在但没有工具消费。</p>
+<p><strong>InitiallyHidden 判定（不加通道）</strong>：字段级初值已由 <code>VisibleWhen</code> 求值覆盖，<code>CustomVisible=false</code> 的字段在该机制下得到同样的初始结果；<code>CompiledParameterPage.InitiallyHidden</code> 目前服务于底部命令（<code>NativeToolCommandPresenter.cs:54</code>，Blob 的 <code>ExecuteOnceBottomCommand</code> 已在用）。故字段侧不新增平行通道，避免两套初值互相覆盖。</p>
+<p><strong>验证</strong>：全量 Release 0 错误；Blob Runtime 155/155；<code>Tool=BlobAnalysis</code> 4/4；<code>ParameterDeclaration*</code> 36/36。手写表删除后行为无变化，说明原厂声明覆盖完整。</p>
+
 <h2>七、阶段计划与门禁</h2>
 <table>
 <tr><th>阶段</th><th>内容</th><th>准出门（全部满足才进下一阶段）</th></tr>

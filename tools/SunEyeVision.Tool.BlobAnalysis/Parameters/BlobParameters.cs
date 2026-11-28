@@ -1222,36 +1222,27 @@ internal sealed class BlobSupportedWindowState : IDisposable
 /// </summary>
 internal static class BlobRunUi
 {
-    private static string ThresholdCode(BlobThresholdType mode)=>((int)mode).ToString(System.Globalization.CultureInfo.InvariantCulture);
     internal static ToolSettingsViewOptions Configure(ToolSettingsViewOptions options)
     {
         var definition=BlobParameterDefinition.Instance;
-        var controller=definition.SettingsFieldId(nameof(BlobSettings.ThresholdType));
+        // 阈值显隐完全由原厂触发器的编译结果承担（FieldLayout.VisibleWhen：
+        // Polarity ∈ {1,2,4,5,6}、LowThreshold ∈ {2,3}、HightThreshold={3}），
+        // 工具不再另写一张活动表；这里只登记原厂折叠区不暴露的行。
         var conditions=options.ParentConditions?.ToDictionary(pair=>pair.Key,pair=>pair.Value,StringComparer.Ordinal)
             ??new Dictionary<string,IReadOnlyList<FieldCondition>>(StringComparer.Ordinal);
-        // Original ThresholdType triggers select the active controls. Apply the
-        // same activity before materialization, including both range endpoints.
-        foreach(var property in BlobThresholdCapabilities.ControlledFields)
-        {
-            var id=definition.SettingsFieldId(property);
-            var hidden=Enum.GetValues<BlobThresholdType>()
-                .Where(mode=>!BlobThresholdCapabilities.IsThresholdFieldActive(mode,property))
-                // 字段取值是原厂 EnumEntry.Value（数字码），条件也必须比同一套码。
-                .Select(mode=>new FieldCondition(controller,ThresholdCode(mode),true));
-            conditions[id]=(conditions.GetValueOrDefault(id)??Array.Empty<FieldCondition>()).Concat(hidden).Distinct().ToArray();
-        }
-        // 原件 0x3 双阈值 Trigger（IMVSBlobFindModuAlgorithmTab.xml:160-173）只显示
-        // LowThreshold/HightThreshold，隐藏 Polarity 行——极性由端点顺序决定
-        // （BlobThresholdCapabilities.IsInverse 同源约定）。
-        var polarityId=definition.SettingsFieldId(nameof(BlobSettings.Polarity));
-        conditions[polarityId]=(conditions.GetValueOrDefault(polarityId)??Array.Empty<FieldCondition>())
-            .Append(new FieldCondition(controller,ThresholdCode(BlobThresholdType.DoubleThreshold),true)).Distinct().ToArray();
         // The original advanced expander never exposes OverlapRatio.
         var suppressed = new HashSet<string>(options.SuppressedFieldRows ?? Enumerable.Empty<string>(), StringComparer.Ordinal)
         {
             definition.SettingsFieldId(nameof(BlobFindParameters.OverlapRatio))
         };
-        return options with { ParentConditions = conditions, SuppressedFieldRows = suppressed };
+        // 原厂 MultiTrigger 的 CustomVisible 门条件是 AND 附加项，由编译器折出后随声明下发，
+        // 工具不再自行推导；与手工活动条件合并后交给参数页。
+        return options with
+        {
+            ParentConditions = conditions,
+            VisibilityGates = BlobDeclarations.Page.VisibilityGates,
+            SuppressedFieldRows = suppressed
+        };
     }
 
 }

@@ -130,7 +130,7 @@ public partial class MainWindowViewModel
                 using var values=publication?.Borrow();
                 var fileName=node.ToolType=="ImageLoad"&&values?.Values?.Read("output.file-name") is {IsMissing:false,IsNull:false} name
                     ?name.GetScalar<string>():null;
-                foreach(var port in schema.Outputs)
+                foreach(var port in ImagePortOrder(schema))
                 {
                     var caption=schema.FindOutputDisplay(port.Id);
                     // 原件结果区图像下拉显示 Display.xml 图像对象的对象名（DisplayImageListDecorator.cs:273），
@@ -178,8 +178,9 @@ public partial class MainWindowViewModel
                 }
                 if(!Owner())throw new InvalidOperationException("建立图像来源期间工作区已被替换。");
             }
-            // 原件掩膜等辅助图不挪队尾，保持所属模块组内的端口顺序（用户实机截图：
-            // "2 Blob分析1 · 输出掩膜"紧跟"二值化图像数据"）。
+            // 图像下拉的条目顺序由显示声明决定，与端口声明顺序无关：
+            // 原件只把 [Display] 里 TypeA="image" / Type="pixelinfoimage" 的对象列进下拉，
+            // 并把 OutputMask 对象统一排到末尾（DisplayImageListDecorator.cs:241-243,269）。
             string? primaryInputKey=null;
             if((editor?.PreparedDraft.InputSchema??session.GetNodeSchema(scope,selected.Id)) is {} inputSchema)
             {
@@ -233,6 +234,24 @@ public partial class MainWindowViewModel
         =>schema.ImageObjects.FirstOrDefault(item=>item.PortId==portId)?.ObjectName
             ??caption
             ??portId;
+    /// <summary>
+    /// 图像下拉的枚举顺序：先按显示声明里的图像对象顺序（<see cref="ToolSchema.ImageObjects"/>
+    /// 已按原件把掩膜对象排到末尾），未声明图像对象的图像通道按端口声明顺序补在其后。
+    /// 原件下拉的候选集合只来自 [Display] 对象清单（<c>DisplayImageListDecorator.cs:241-243</c>），
+    /// 不是端口清单；未声明对象的通道仍需可显示，因此不允许直接丢弃。
+    /// </summary>
+    private static IEnumerable<Port> ImagePortOrder(ToolSchema schema)
+    {
+        var declared=new HashSet<string>(StringComparer.Ordinal);
+        foreach(var item in schema.ImageObjects)
+        {
+            if(!declared.Add(item.PortId))continue;
+            foreach(var port in schema.Outputs)
+                if(port.Id==item.PortId){yield return port;break;}
+        }
+        foreach(var port in schema.Outputs)
+            if(!declared.Contains(port.Id))yield return port;
+    }
     internal (string Name, FrozenImageResource Image, Func<bool> Current)? CaptureVariableImageForRoi(string key)
     {
         try

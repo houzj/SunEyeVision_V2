@@ -6,6 +6,8 @@ using System.Windows.Threading;
 using SunEyeVision.Plugin.Contracts;
 using SunEyeVision.Plugin.Wpf.Fields;
 using SunEyeVision.Plugin.Wpf.Adapters.Text;
+using SunEyeVision.Plugin.Wpf.Presenters.Regions;
+using SunEyeVision.Plugin.Wpf.Adapters.Regions;
 
 namespace SunEyeVision.Plugin.Wpf.Presenters.Parameters;
 
@@ -18,6 +20,8 @@ public sealed class DeclaredSettingsView : ContentControl,IToolSettingsView
     private INativeInputComposition? _inputComposition;
     /// <summary>平台按声明装配的基本参数页（ROI 组 + 位置修正）。为空表示工具自己装配。</summary>
     private NativeStandardBasicPage? _standardPage;
+    /// <summary>平台按 options.RoiEdit 装配的 ROI 组与编辑宿主（原厂 ROISelecter 节点）。</summary>
+    private NativeRoiEditHost? _roiHost;
     private IReadOnlyList<FrameworkElement> _additionalContents=Array.Empty<FrameworkElement>();
     private long _generation;
     private DispatcherOperation? _pendingNumericRead;
@@ -146,6 +150,8 @@ public sealed class DeclaredSettingsView : ContentControl,IToolSettingsView
         _fields=null;_inputContent=ReferenceEquals(input,retainInput)?input:null;_inputComposition=ReferenceEquals(input,retainInput)?composition:null;
         var cleanup=new List<Action>{()=>Content=null,()=>pendingRead?.Abort()};
         var standard=_standardPage;_standardPage=null;
+        var roiHost=_roiHost;_roiHost=null;
+        if(roiHost is not null)cleanup.Add(roiHost.Dispose);
         if(standard is not null)cleanup.Add(standard.Dispose);
         if(fields is not null)
         {
@@ -251,7 +257,7 @@ public sealed class DeclaredSettingsView : ContentControl,IToolSettingsView
                 return result;
             }),StringComparer.Ordinal),MergeGates(options.ParentConditions,options.VisibilityGates),options.InlineConstants,texts,options.GraphicDisplays?.ToArray(),options.TextDisplays?.ToArray(),
             options.AssistCompositions?.ToArray(),options.PageLabelWidths,options.ChoiceDisplays,options.VisibilityDisplays,
-            inputFactory is null&&options.PageBuilt is null?null:(page,built)=>
+            inputFactory is null&&options.PageBuilt is null?null:(Action<string,DeclaredFieldsView>)((page,built)=>
             {
                 if(!Current())throw new InvalidOperationException("参数页工厂所属会话已退役。");
                 if(inputFactory is not null&&createdInput is null)
@@ -269,7 +275,25 @@ public sealed class DeclaredSettingsView : ContentControl,IToolSettingsView
                     _standardPage?.Dispose();
                     _standardPage=NativeStandardBasicPage.Compose(standardInputs,built,options,standardSpec);
                 }
-            },SelectedPageIndex,eagerlyComposePages:options.EagerlyComposePages,cameraSources:options.CameraSources,
+                else if(options.ComposeRoiFromDeclaration&&options.RoiEdit is {} roiSpec&&pageInput is DeclaredInputFieldsView roiInputs&&_roiHost is null)
+                {
+                    // 原厂 ROISelecter 是一个节点：平台按声明在原位置装配 ROI 组与编辑宿主，
+                    // 文档由声明构造（RoiDocumentStore.From），工具不提供组合工厂。
+                    var anchorId=roiSpec.AttachAnchorFieldId??throw new InvalidOperationException("ROI 声明缺少挂接锚点字段。");
+                    void AttachRoi(string section,FrameworkElement content,string? group)
+                    {
+                        if(content is NativeRoiUiDraftControls controls)
+                            built.AddAfterField(anchorId,controls,followAnchorVisibility:false,insertBefore:roiSpec.AttachBefore);
+                        else
+                            built.AddToGroup(group??section,content);
+                    }
+                    NativeRoiUiDraftControls roiControls=null!;
+                    var composed=NativeRoiGroupComposer.ComposeForPage(roiInputs,roiSpec,Draft.Schema,
+                        options.InputSection??inputPage,AttachRoi,observe:value=>roiControls=value);
+                    _roiHost=new NativeRoiEditHost(roiInputs,composed,options.RoiFrames,
+                        RoiDocumentStore.From(roiSpec,roiInputs),options.RoiDrawBlockReason);
+                }
+            }),SelectedPageIndex,eagerlyComposePages:options.EagerlyComposePages,cameraSources:options.CameraSources,
             pageOnlyPages:options.PageOnlyPages,
             hiddenPages:options.HiddenPages,
             pageContents:pageContents.Length==0?null:pageContents.ToDictionary(entry=>entry.Key,entry=>entry.Value,StringComparer.Ordinal),

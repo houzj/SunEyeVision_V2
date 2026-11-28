@@ -63,6 +63,9 @@ IReadOnlyDictionary<string,ICameraSelectionSource>? CameraSources=null,
     // 行抑制、ROI 编辑宿主、位置修正开关与生命周期由 NativeStandardBasicPage 统一完成。
     // 为空表示工具自己装配（现状），迁移到声明装配的工具才设置它。
     NativeStandardBasicPageSpec? StandardBasicPage=null,
+    // 平台按 options.RoiEdit 自动装配 ROI 组（原厂 ROISelecter 节点 + 模板的等价物）：
+    // 工具只声明 ROI 编辑声明，不再自己调组合器与编辑宿主。
+    bool ComposeRoiFromDeclaration=false,
     Func<DeclaredFieldsView,FrameworkElement>? InputContentFactory=null,
     bool EagerlyComposePages=false,
     Func<string,ParameterSetting>? ReadInputSetting=null,

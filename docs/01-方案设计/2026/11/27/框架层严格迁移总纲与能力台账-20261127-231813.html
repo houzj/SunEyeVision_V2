@@ -2152,6 +2152,19 @@ blockquote{border-left:4px solid #e2b13c;background:#fffaf0;margin:12px 0;paddin
 </ul>
 <p><strong>对下一步的影响</strong>：上一轮据此提出的「先实现 <code>ValueBettween</code> 容器再删 Blob」<b>作废</b>——那会改掉本来已经和原厂一致的界面。正确的下一步仍是：让平台按声明装配页面，然后删掉 Blob 工具侧手写装配；<code>NeedSlider</code> 单独作为「原厂 Float 模板是否带滑条」的取证项，取到证据再决定。</p>
 
+<h3>6.151 Blob 可删清单复核：524 行里只有约 250–280 行是装配胶水（2026-11-28）</h3>
+<p>复核上一轮「删 ~490 行」的估算，逐段核对 <code>BlobParameters.cs</code> 的实际职责：</p>
+<table>
+<tr><th>代码块</th><th>行数</th><th>职责</th><th>能否随平台装配删掉</th></tr>
+<tr><td><code>BlobUiComposition</code> 构造/绑页/BuildPage/清理</td><td>约 250</td><td>ROI 组与 Assist 行的挂接、页面构建时序、资源释放</td><td class="ok">可删（平台 <code>StandardBasicPage</code> 入口已就绪，<code>488ca5cbb</code>）</td></tr>
+<tr><td><code>ProjectRoiInputVisibility</code> / <code>ProjectRoiAreaGroup</code></td><td>约 40</td><td>位置修正开关对 ROI 来源行/Assist 行的可见性投影（含探针日志）</td><td class="part">部分可删：原厂触发器语义已由声明承载，但「屏蔽区创建方式」这类输入行投影仍需一处</td></tr>
+<tr><td><code>BlobSupportedWindowState</code></td><td>145</td><td>阈值模式就绪校验、屏蔽图像/屏蔽继承来源校验、位置修正来源完整性、输入来源投影刷新（含 <code>RefreshAcceptedInputs</code>）</td><td class="miss"><b>不能删</b>：都是行为，不是装配；删了会丢校验与来源摘要</td></tr>
+<tr><td><code>BlobRunUi</code></td><td>30</td><td><code>VisibilityGates</code> 下发 + 抑制 <code>OverlapRatio</code> 行</td><td class="miss"><b>不能删</b>：声明触发器之外的真实行为</td></tr>
+<tr><td><code>BlobDisplayUi</code></td><td>33</td><td>文本表达式来源、显示选项与可见性源绑定</td><td class="miss">不能删（除非显示设置整体改声明式，见 §6.146 第 2 步）</td></tr>
+</table>
+<p><strong>结论</strong>：本轮可删的是「页面装配」那一段（约 250 行），不是 490 行。删完后 Blob 约 <b>3,700 行</b>，距离 2,000 的差距主要在算法 1,210 行、设置模型与校验约 560 行、结果投影 773 行——这三块不是「UI 胶水」，要么是算法，要么是数据模型，删不掉也不该删。<b>「≤2000 行」这个目标对 Blob 不成立</b>，应以「工具无 UI 装配代码」为准（原厂 Blob 目录无 Control.dll 即此意）。</p>
+<p><strong>下一批的具体动作</strong>：Blob 编辑器提供 <code>StandardBasicPage</code> 规格（RoiFieldIds / PositionCorrectionFieldId / ComposeRoi=新增挂接重载 / ComposeAssist=现成 <code>BlobRoiUi.Assist</code> / CreateRoiDocument=现成 <code>BlobRoiDeclaration.Create</code>），删掉 <code>BlobUiComposition</code> 的装配段，保留 <code>BlobSupportedWindowState</code>/<code>BlobRunUi</code>/<code>BlobDisplayUi</code>；UI 用例 <code>A_failed_lazy_page_retires_the_current_blob_composition...</code> 需随 <code>Composition</code> API 的移除改写。</p>
+
 <h2>七、阶段计划与门禁</h2>
 <table>
 <tr><th>阶段</th><th>内容</th><th>准出门（全部满足才进下一阶段）</th></tr>

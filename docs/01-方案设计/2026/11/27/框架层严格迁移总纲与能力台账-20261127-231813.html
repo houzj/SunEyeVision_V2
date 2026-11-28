@@ -2100,6 +2100,18 @@ blockquote{border-left:4px solid #e2b13c;background:#fffaf0;margin:12px 0;paddin
 <p><strong>实施顺序（下一批）</strong>：① <code>NativeRoiGroupComposer</code> 增加 <code>attach</code> 重载（<span class="ok">已完成</span>，提交 <code>68fad1a67</code>，原 <code>ComposeForPage</code> 改为委托，锚点/规格只留一份；Blob 156/156、<code>Tool=BlobAnalysis</code> 4/4 回归通过）；② <code>Plugin.Wpf</code> 在 <code>RoiEdit</code> 存在时自动 <code>Compose</code> 标准页（<code>DeclaredSettingsView</code> 的 page-built 阶段），工具只需实现 ROI 文档工厂；③ 逐个工具删自建装配（先 Blob，再 BlobLabels/ColorExtract/PixelCount），每步跑该工具定向用例 + <code>Tool=BlobAnalysis</code> 真实会话用例。①② 属共享层改动，需先全量 <code>-t:Rebuild</code> 再验证。</p>
 <p><strong>增量迁移的闸门（避免 ROI 组被装配两次）</strong>：② 的自动装配不能对所有带 <code>RoiEdit</code> 的工具无条件开启——Blob/BlobLabels/ColorExtract/PixelCount 目前都在自己的 <code>PageBuilt</code> 里装配。做法是给 <code>ToolSettingsViewOptions</code> 增一个显式开关（如 <code>RoiEditComposedByHost</code>，默认 false），只有已删掉自建装配的工具把它置真；框架仅在开关为真时自动装配。这样 ② 与 ③ 可以按工具逐个落地，任意时刻都不会双装配，也不必在一个提交里同时改四个工具。</p>
 
+<h3>6.148 「工具同薄」的原厂硬证据：BlobFind 没有 Control.dll（2026-11-28）</h3>
+<p><strong>问题</strong>：B4 要求 Blob 变薄，但「薄到什么程度」此前只有用户口径与范本对比，缺原厂模块级证据。本轮直接比对原厂模块目录：</p>
+<table>
+<tr><th>原厂模块目录</th><th>是否有 <code>*Control.dll</code>（模块专属 UI 程序集）</th><th>说明</th></tr>
+<tr><td><code>Location/IMVSBlobFindModu</code></td><td class="miss"><b>没有</b></td><td>只有 <code>IMVSBlobFindModu.dll</code>（原生算法）、<code>IMVSBlobFindModuCs.dll</code>（托管算法包装）、<code>…xml</code>（端口）、<code>…AlgorithmTab.xml</code>（<b>123 KB 的整页声明</b>）、<code>…Display.xml</code>、<code>ToolItemInfo.xml</code></td></tr>
+<tr><td><code>Location/IMVSMarkFindModu</code></td><td class="ok">有 <code>IMVSMarkFindModuControl.dll</code></td><td>模板面板等专属界面在 Control 程序集里（<code>MarkFindConfigPanal.xaml.cs</code> 等）</td></tr>
+<tr><td><code>Location/IMVSGrayMatchModuVA</code></td><td class="ok">有 <code>IMVSGrayMatchModuVAControl.dll</code></td><td>同上</td></tr>
+<tr><td><code>Location/IMVSContourMatchModu</code></td><td class="ok">有 <code>IMVSContourMatchModuControl.dll</code></td><td>同上</td></tr>
+</table>
+<p><strong>结论</strong>：原厂对 Blob 的薄度是「<b>零工具 UI 代码</b>」——参数页 100% 由框架解析 123 KB 的 <code>AlgorithmTab.xml</code> 生成，工具侧只剩算法与端口。因此 Blob 现在的 <code>BlobUiComposition</code>(316)+<code>BlobSupportedWindowState</code>(145)+<code>BlobRunUi</code>(30)+<code>BlobDisplayUi</code>(33)≈524 行手写装配、以及 <code>BlobResultDisplay</code> 那套手写显示设置模型，<b>在原厂结构里都没有对应物</b>，属于本方要消掉的部分；而 MarkFind/GrayMatch/ContourMatch 的专属面板（模板列表、阈值区间列表）在原厂有 Control.dll 对应，可以保留工具侧实现。</p>
+<p><strong>证据分级说明（本次明确）</strong>：① <b>业务语义</b>（端口、结果列与顺序、显示项、默认值、显隐、掩膜、结果文本、子流程执行链）全部有原厂文件与行号，见 §6.130–§6.147；② <b>框架内部实现</b>（声明式合同、<code>NativeStandardBasicPage</code>、<code>RoiEditComposedByHost</code> 开关、分批顺序、行数目标）<b>不是原厂代码，也搬不过来</b>（原厂框架是 C++、无源码），依据只是原厂的分工事实——工具目录里有哪些文件、页签由 XML 声明还是 Control 程序集承担——实现细节属本方工程决策，不得宣称为「原厂做法」。</p>
+
 <h2>七、阶段计划与门禁</h2>
 <table>
 <tr><th>阶段</th><th>内容</th><th>准出门（全部满足才进下一阶段）</th></tr>

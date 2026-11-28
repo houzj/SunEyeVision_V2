@@ -202,6 +202,11 @@
     </localParamTab:LeftRightControl>
   </DataTemplate>
 
+  <!-- ROISelecter：原厂单节点单模板，复合控件由节点行按声明挂入。 -->
+  <DataTemplate x:Key="ROISelecter">
+    <ContentPresenter Content="{Binding RoiSelecterSelector}" />
+  </DataTemplate>
+
   <!-- Boolean：原厂开关 -->
   <DataTemplate x:Key="Boolean">
     <localParamTab:LeftRightControl Height="32">

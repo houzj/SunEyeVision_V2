@@ -74,6 +74,11 @@ public static class ParameterDeclarationCompiler
         var noHeaderSections = new HashSet<string>(StringComparer.Ordinal);
         var order = 0;
         var visibility = CollectVisibility(file);
+        // 原厂 RoiType 默认值在 Algorithm.xml 中整段注释，首项为 0（IMVSBlobFindModuAlgorithm.xml:331-338）；
+        // AlgorithmTab 的 ROISelecter 节点本身没有 DefaultValue/CurValue。
+        var defaults = declaredDefaults is null
+            ? new Dictionary<string, string?>(StringComparer.Ordinal)
+            : new Dictionary<string, string?>(declaredDefaults, StringComparer.Ordinal);
 
         foreach (var tab in file.Tabs)
         {
@@ -143,7 +148,15 @@ public static class ParameterDeclarationCompiler
                             CompileButtonSelecter(button, page, section, texts, visibility, ports, portTypes, fields, ref order);
                             break;
 
-                        // 剩余选择器（形状/继承绘制控件、运行期候选为空的形态）留痕。
+                        // ROISelecter 与 RadioSelecter 同为普通节点：身份即 Name，模板键即类名。
+                        // 原厂 ParamUserControl.xaml.cs:45-52 / UserTempConverter.cs:30-37。
+                        case SelectorDeclarationElement roi when roi.SelectorKind is "ROISelecter" or "ROISelecter_Extern":
+                            CompileRoiSelecter(roi, page, section, texts, visibility, ports, portTypes, fields, ref order);
+                            if (!defaults.TryGetValue(roi.Name, out var roiDefault) || string.IsNullOrWhiteSpace(roiDefault))
+                                defaults[roi.Name] = "0";
+                            break;
+
+                        // 剩余选择器（继承绘制控件、运行期候选为空的形态）留痕。
                         case SelectorDeclarationElement { Entries.Count: 0 } dynamicSelector:
                             deferred.Add(dynamicSelector);
                             break;
@@ -198,7 +211,7 @@ public static class ParameterDeclarationCompiler
             presentation,
             deferred.AsReadOnly(),
             deferredOperations.AsReadOnly(),
-            declaredDefaults ?? new Dictionary<string, string?>(StringComparer.Ordinal),
+            defaults,
             initiallyHidden,
             gates,
             radios,
@@ -360,6 +373,23 @@ public static class ParameterDeclarationCompiler
             element, page, section, texts, FieldEditorKind.Scalar, template,
             order++, type, visible: visibility.GetValueOrDefault(element.Name)));
         radios[element.Name] = new DeclaredIntegerRadios(choices.AsReadOnly(), useFiveSlot);
+    }
+
+    /// <summary>
+    /// 形状选择器（原厂 ROISelecter）是单节点单模板，只登记一个整数参数行；
+    /// 模板内部按 ROISelection 建形状按钮并写回该参数（ROISelecter.cs:1845-1849）。
+    /// </summary>
+    private static void CompileRoiSelecter(
+        SelectorDeclarationElement element, string page, string section, ParameterLocalization texts,
+        IReadOnlyDictionary<string, FieldVisibilityHint> visibility, List<Port> ports, Dictionary<string, TypeRef> portTypes,
+        List<FieldPresentation> fields, ref int order)
+    {
+        var type = TypeRef.ScalarOf(ScalarKind.Int64);
+        AddPort(ports, portTypes, element.Name, type, choices: null,
+            editModes: FieldEditModes.Constant, storage: NumericStorage.Int32);
+        fields.Add(Presentation(
+            element, page, section, texts, FieldEditorKind.Scalar, DeclaredFieldTemplateKey.ROISelecter,
+            order++, type, visible: visibility.GetValueOrDefault(element.Name)));
     }
 
     private static void CompileButtonSelecter(

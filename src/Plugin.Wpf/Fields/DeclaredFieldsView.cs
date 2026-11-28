@@ -284,6 +284,21 @@ public void SuppressFieldRows(IEnumerable<string> fieldIds)
   }
   UpdateVisibility();
  }
+ /// <summary>
+ /// 把复合编辑控件放进 ROISelecter 节点自己的模板槽，不按字段锚点插行。
+ /// </summary>
+ public void AttachRoiSelecter(string fieldId,FrameworkElement content)
+ {
+  ObjectDisposedException.ThrowIf(_disposed,this);
+  if(!_editors.TryGetValue(fieldId,out var row))
+   throw new InvalidOperationException($"ROISelecter 节点 {fieldId} 尚未物化，不能挂接编辑控件。");
+  row.UseRoiSelecter(content);
+ }
+ public bool TrySetRoiSelecterValue(string fieldId,long value)
+ {
+  ObjectDisposedException.ThrowIf(_disposed,this);
+  return _editors.TryGetValue(fieldId,out var row)&&row.TrySetConstant(value);
+ }
  private bool IsWholePageField(string fieldId)
   =>_pageContents is not null&&_numericModelPages.TryGetValue(fieldId,out var fieldPage)&&_pageContents.ContainsKey(fieldPage);
  private void QueuePageAction(string fieldOrPage,Action action)

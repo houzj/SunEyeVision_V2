@@ -119,7 +119,9 @@ public sealed class BlobThreePageSessionRegressionTests
                 UiRuntime.AwaitEditorReady(window);
                 window.UpdateLayout();
                 UiRuntime.Pump();
-                var roi = Assert.Single(UiRuntime.Visuals<NativeRoiUiDraftControls>(window.Editor));
+                var roiNode = UiRuntime.Visuals<DeclaredFieldRow>(window.Editor).Single(row => row.FieldId == "RoiType");
+                Assert.Equal(DeclaredFieldTemplateKey.ROISelecter, Assert.IsType<FieldRowModel>(roiNode.Content).TemplateKey);
+                var roi = Assert.Single(UiRuntime.Visuals<NativeRoiUiDraftControls>(roiNode));
                 var rows = roi.Children.OfType<DeclaredFieldRow>().ToArray();
                 DeclaredFieldRow Choice(string caption) => rows.Single(row => Assert.IsType<FieldRowModel>(row.Content).DisplayNameA == caption);
                 var creation = Choice("ROI Creation");
@@ -186,6 +188,7 @@ public sealed class BlobThreePageSessionRegressionTests
                 Assert.IsType<UnsetSetting>(context.PreparedDraft.Configuration.Fields.Read(rectangle));
                 Assert.IsType<ReferenceSetting>(consumer.Configuration.Fields.Read(rectangle));
                 Assert.True(creation.TrySetConstant(0L));
+                Assert.Equal(DeclaredFieldTemplateKey.ROISelecter, Assert.IsType<FieldRowModel>(roiNode.Content).TemplateKey);
                 Assert.True(context.TryCommitEditor(out var error), error);
             }
             finally { UiRuntime.Await(window.CloseAndDrainAsync()); }
@@ -310,30 +313,35 @@ public sealed class BlobThreePageSessionRegressionTests
             var control=window.Editor;
             var settings=Assert.Single(UiRuntime.Visuals<DeclaredSettingsView>(control));
             settings.SelectedPageIndex=0;window.UpdateLayout();UiRuntime.Pump();
-            var assist=Assert.Single(UiRuntime.Visuals<NativeAssistUiDraftControls>(control));
-            Assert.Equal(Visibility.Visible,assist.Visibility);
-            string[] VisibleAssistLabels() => assist.Children.OfType<DeclaredFieldRow>()
-                .Where(row => row.Visibility == Visibility.Visible)
-                .Select(row => Assert.IsType<FieldRowModel>(row.Content).DisplayNameA).ToArray();
-            Assert.Equal(new[] { "Choose Mode", "Fixture Info" }, VisibleAssistLabels());
-            var poseEditor=UiRuntime.Visuals<DeclaredFieldRow>(assist).Single(item=>item.FieldId=="input.pose");
-            Assert.Equal("Description_CorrectInfo", Assert.IsType<FieldRowModel>(poseEditor.Content).DescriptionA);
+            string[] assistIds = ["input.pose.mode","input.pose",
+                "input.pose.reference.point","input.pose.reference.point.x","input.pose.reference.point.y",
+                "input.pose.reference.angle","input.pose.reference.scale-x","input.pose.reference.scale-y",
+                "input.pose.run.point","input.pose.run.point.x","input.pose.run.point.y",
+                "input.pose.run.angle","input.pose.run.scale-x","input.pose.run.scale-y"];
+            string[] VisibleAssistIds() => UiRuntime.Visuals<DeclaredFieldRow>(control)
+                .Where(row => row.IsVisible && assistIds.Contains(row.FieldId))
+                .Select(row => row.FieldId).ToArray();
+            Assert.Equal(new[]{ "input.pose.mode", "input.pose" }, VisibleAssistIds());
+            var poseEditor=UiRuntime.Visuals<DeclaredFieldRow>(control).Single(item=>item.FieldId=="input.pose");
+            var modeRow=UiRuntime.Visuals<DeclaredFieldRow>(control).Single(item=>item.FieldId=="input.pose.mode");
             var toggle=UiRuntime.Visuals<DeclaredFieldRow>(control).Single(item=>item.FieldId==correctionEnabled);
             Assert.IsType<ConstantSetting>(poseEditor.Setting);
-            Assert.True(assist.TrySetMode(1));UiRuntime.Pump();
-            Assert.Equal(new[] { "Choose Mode", "Fixtured Point", "InitAngle", "InitScaleX", "InitScaleY",
-                "Unfixtured Point", "RunAngle", "RunScaleX", "RunScaleY" }, VisibleAssistLabels());
-            var pointEditor=UiRuntime.Visuals<DeclaredFieldRow>(assist).Single(item=>item.FieldId=="input.pose.reference.point");
+            Assert.True(modeRow.TrySetConstant(1L));UiRuntime.Pump();
+            Assert.Equal(new[]{ "input.pose.mode",
+                "input.pose.reference.point","input.pose.reference.angle","input.pose.reference.scale-x","input.pose.reference.scale-y",
+                "input.pose.run.point","input.pose.run.angle","input.pose.run.scale-x","input.pose.run.scale-y" }, VisibleAssistIds());
+            var pointEditor=UiRuntime.Visuals<DeclaredFieldRow>(control).Single(item=>item.FieldId=="input.pose.reference.point");
             Assert.IsType<ConstantSetting>(pointEditor.Setting);
-            Assert.True(assist.TrySetMode(2));UiRuntime.Pump();
-            Assert.Equal(new[] { "Choose Mode", "InitPointX", "InitPointY", "InitAngle", "InitScaleX", "InitScaleY",
-                "RunPointX", "RunPointY", "RunAngle", "RunScaleX", "RunScaleY" }, VisibleAssistLabels());
+            Assert.True(modeRow.TrySetConstant(2L));UiRuntime.Pump();
+            Assert.Equal(new[]{ "input.pose.mode",
+                "input.pose.reference.point.x","input.pose.reference.point.y","input.pose.reference.angle","input.pose.reference.scale-x","input.pose.reference.scale-y",
+                "input.pose.run.point.x","input.pose.run.point.y","input.pose.run.angle","input.pose.run.scale-x","input.pose.run.scale-y" }, VisibleAssistIds());
             const string referenceX="input.pose.reference.point.x";
-            Assert.IsType<ConstantSetting>(UiRuntime.Visuals<DeclaredFieldRow>(assist).Single(item=>item.FieldId==referenceX).Setting);
-            Assert.True(assist.TrySetMode(0));UiRuntime.Pump();
+            Assert.IsType<ConstantSetting>(UiRuntime.Visuals<DeclaredFieldRow>(control).Single(item=>item.FieldId==referenceX).Setting);
+            Assert.True(modeRow.TrySetConstant(0L));UiRuntime.Pump();
             Assert.True(toggle.TrySetConstant(false));
             UiRuntime.Pump();
-            Assert.Equal(Visibility.Collapsed,assist.Visibility);
+            Assert.Empty(VisibleAssistIds());
             Assert.IsType<UnsetSetting>(poseEditor.Setting);
             var context=Assert.IsType<ProductionEditorContext>(ToolEditorCommit.GetDraftContext(control));
             Assert.IsType<UnsetSetting>(context.PreparedDraft.Configuration.Fields.Read(referenceX));

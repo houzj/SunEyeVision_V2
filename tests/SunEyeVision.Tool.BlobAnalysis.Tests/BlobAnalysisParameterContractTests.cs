@@ -267,7 +267,10 @@ public sealed class BlobAnalysisParameterContractTests
             "input.roi.rectangle.center-x","input.roi.rectangle.center-y","input.roi.rectangle.width","input.roi.rectangle.height","input.roi.rectangle.angle-degrees",
             "input.roi.annulus.center-x","input.roi.annulus.center-y","input.roi.annulus.inner-radius","input.roi.annulus.outer-radius","input.roi.annulus.start-degrees","input.roi.annulus.sweep-degrees",BlobImageRoi.ModeId,BlobImageRoi.ImageId,BlobImageRoi.OutputEnabledId}
             .Concat(BlobFixtureInputs.Ports.Select(port=>port.Id)).Concat(BlobMaskInheritance.Ports.Select(port=>port.Id)),tool.Describe().Inputs.Select(port=>port.Id));
-        Assert.Equal(104,tool.SettingsSchema.Inputs.Count);
+        Assert.Equal(105,tool.SettingsSchema.Inputs.Count);
+        var roiType=tool.SettingsSchema.Presentation!.Fields.Single(field=>field.FieldId==nameof(BlobSettings.RoiType));
+        Assert.Equal(DeclaredFieldTemplateKey.ROISelecter,roiType.DisplayType);
+        Assert.Equal(0,settings.RoiType);
         Assert.Contains(tool.SettingsSchema.Presentation!.Fields,field=>field.DisplayName==BlobParameterDefinition.Instance.Label(nameof(BlobSettings.MinArea)));
         Assert.Equal(new[]{"input.image","input.pose"},
             tool.Describe().Presentation!.Fields.Select(field=>field.FieldId));

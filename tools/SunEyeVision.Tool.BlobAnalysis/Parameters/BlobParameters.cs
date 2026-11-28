@@ -416,6 +416,7 @@ public sealed record BlobSettings : IToolSettings<BlobSettings>
         SortFeature=definition.Default<BlobSortFeature>(nameof(SortFeature));
         connectivity=definition.Default<BlobConnectivity>(nameof(connectivity));
         Assist0=definition.Default<bool>(nameof(Assist0));
+        RoiType=definition.Default<int>(nameof(RoiType));
         HoleMinArea=definition.Default<int>(nameof(HoleMinArea));
         BlobContourType=definition.Default<BlobContourType>(nameof(BlobContourType));
         SelectByHistInfo=definition.Default<bool>(nameof(SelectByHistInfo));
@@ -549,6 +550,11 @@ public sealed record BlobSettings : IToolSettings<BlobSettings>
     public BlobConnectivity connectivity { get; init; }
     [JsonRequired]
     public bool Assist0 { get; init; }
+    /// <summary>
+    /// 原厂 ROISelecter 节点（IMVSBlobFindModuAlgorithmTab.xml:99-110）。
+    /// 不标 JsonRequired：旧方案缺此字段时由构造函数补 0，保持本地绘制行为。
+    /// </summary>
+    public int RoiType { get; init; }
     [JsonRequired]
     public int HoleMinArea { get; init; }
     [JsonRequired]
@@ -855,6 +861,7 @@ internal sealed class BlobUiComposition : IDisposable
     private readonly FrameworkElement _assistPointVisibility = new() { Visibility = Visibility.Collapsed };
     private BlobSupportedWindowState? _supportedState;
     internal NativeRoiEditHost? _roiOwner;
+    private Action? _syncRoiType;
     private NativeRoiUiDraftControls? _roiUi;
     private DeclaredInputFieldsView? _blobInputs;
     private DeclaredFieldAccess? _positionCorrectionRow;
@@ -1055,10 +1062,18 @@ internal sealed class BlobUiComposition : IDisposable
                 _roiAreaGroup.Project(new NativeParameterGroupState(correctionEnabled,0));
                 Measure("ROI组合",() =>
                 {
-                    // ROI 组按分组归位，不依赖锚点字段：输入项不在编辑器 schema 内，用锚点会抛未知字段。
-                    // 挂接位置与抑制重复行由声明决定，平台按 ROI 组自动归位。
-                    _=NativeRoiGroupComposer.ComposeForPage(fields,inputs,BlobRoiInheritance.Declaration,
-                        BlobParameterDefinition.Instance.SettingsSchema,BlobParameterDefinition.DeclaredSection(nameof(BlobSettings.Assist0)),
+                    // 原厂 ROISelecter 是普通节点：ROI 控件挂进 RoiType 节点的模板槽，
+                    // 不再按 Assist0 锚点插行；节点顺序与身份仍由编译器给出。
+                    var roiSection=BlobParameterDefinition.DeclaredSection(nameof(BlobSettings.Assist0));
+                    _=NativeRoiGroupComposer.ComposeForPage(inputs,BlobRoiInheritance.Declaration,
+                        BlobParameterDefinition.Instance.SettingsSchema,roiSection,
+                        (_,content,group)=>
+                        {
+                            if(content is NativeRoiUiDraftControls controls)
+                                fields.AttachRoiSelecter(nameof(BlobSettings.RoiType),controls);
+                            else
+                                fields.AddToGroup(group??roiSection,content);
+                        },
                         integerRadios:BlobDeclarations.Page.IntegerRadios.ToDictionary(pair=>pair.Key,
                             pair=>new NativeIntegerRadioOptions(
                                 pair.Value.Choices.Select(choice=>new NativeIntegerRadioChoice(choice.Value,choice.Label)),
@@ -1067,6 +1082,18 @@ internal sealed class BlobUiComposition : IDisposable
                     var pose=BlobRoiUi.Assist(inputs);
                     _assistUi=pose;
                     _roiOwner=new NativeRoiEditHost(inputs,_roiUi!,_baseOptions.RoiFrames,BlobRoiDeclaration.Create(inputs),_baseOptions.RoiDrawBlockReason);
+                    // 形状按钮写回 RoiType 节点（RoiType.cs:3-27 的原厂整数值）。
+                    _syncRoiType=() =>
+                    {
+                        if(_disposed)return;
+                        var value=_roiOwner?.ShapeTypeValue??0L;
+                        // RoiType 行初始隐藏，行宿主不会接纳不可见编辑；形状按钮直接写草稿。
+                        Draft.ApplyFields(new Dictionary<string,ParameterSetting>(StringComparer.Ordinal)
+                        {
+                            [nameof(BlobSettings.RoiType)]=new ConstantSetting(value)
+                        },_=>{ });
+                    };
+                    _roiOwner.ShapeChanged+=_syncRoiType;
                     _supportedState=new BlobSupportedWindowState(Draft,inputs,pose);
                     _roiAreaGroup.Project(new NativeParameterGroupState(
                         ReadPositionCorrectionEnabled(),0));
@@ -1113,6 +1140,8 @@ internal sealed class BlobUiComposition : IDisposable
             _positionCorrectionRow=null;
         }
         var oldOwner=_roiOwner;_roiOwner=null;
+        if(oldOwner is not null&&_syncRoiType is not null)oldOwner.ShapeChanged-=_syncRoiType;
+        _syncRoiType=null;
         var oldSupported=_supportedState;_supportedState=null;
         var oldAssist=_assistUi;_assistUi=null;
         var oldRoi=_roiUi;_roiUi=null;

@@ -30,6 +30,7 @@ public static class DeclaredFieldTemplateRegistry
     public const string IntegerRadio = DeclaredFieldTemplateKey.IntegerRadio;
     public const string Reference = DeclaredFieldTemplateKey.Reference;
     public const string ImageSource = DeclaredFieldTemplateKey.ImageSource;
+    public const string ROISelecter = DeclaredFieldTemplateKey.ROISelecter;
     /// <summary>组合槽占位：图像来源等由消费者在构造后挂接显式组合控件的字段（UseImageSourceSelector 等）。</summary>
     public const string ComposedSlot = DeclaredFieldTemplateKey.ComposedSlot;
 

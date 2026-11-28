@@ -63,6 +63,14 @@ public sealed partial class DeclaredFieldRow : ContentControl, IDisposable, IPar
 
     internal void SetReferenceData(object? value) => _model?.SetReferenceData(value);
     internal void SetTextData(object? value) => _model?.SetTextData(value);
+    /// <summary>ROISelecter 节点模板按原厂单节点单模板承载复合编辑控件。</summary>
+    internal void UseRoiSelecter(FrameworkElement content)
+    {
+        ArgumentNullException.ThrowIfNull(content);
+        if (_model?.TemplateKey != DeclaredFieldTemplateKey.ROISelecter)
+            throw new InvalidOperationException($"字段 {FieldId} 不是 ROISelecter 节点。");
+        _model.SetRoiSelecterSelector(content);
+    }
 
     public string FieldId => _port.Id;
     internal string TemplateKey => _model?.TemplateKey ?? "Slot";

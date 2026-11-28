@@ -56,6 +56,13 @@ public sealed partial class NativeRoiEditHost : IDisposable
     public IReadOnlyList<string> Shapes=>_editors.TryGetValue(_primaryGroup,out var editor)?editor.AvailableShapes:Array.Empty<string>();
     /// <summary>形状状态变化（点形状按钮或会话开始/结束绘制）。</summary>
     public event Action? ShapeChanged;
+    /// <summary>形状选择写回原厂 RoiType 节点的整数值（RoiType.cs:3-27）。</summary>
+    public long? ShapeTypeValue => RequestedShape is { } requested
+        ? (long)NativeRoiEditor.ToRoiType(requested)
+        : _editors.TryGetValue(_primaryGroup, out var editor) && editor.ActiveShape is { } shape
+            ? (long)NativeRoiEditor.ToRoiType(shape) : null;
+    /// <summary>最近一次形状按钮的 Parameter（原厂 RoiSelectControl.xaml:23-83 的 CommandParameter）。</summary>
+    public string? RequestedShape { get; private set; }
     /// <summary>
     /// 原厂 RoiSelecter 点击：优先激活主绘制组再切换形状；激活不了（例如当前不在输入图上）
     /// 只切选中样式，等图像落定时按选中形状起画。
@@ -68,6 +75,7 @@ public sealed partial class NativeRoiEditHost : IDisposable
         if(_disposed)return false;
         if(!_editors.TryGetValue(_primaryGroup,out editor))return false;
         if(!editor.ToggleShape(kind))return false;
+        RequestedShape=kind;
         ShapeChanged?.Invoke();
         return true;
     }
@@ -88,7 +96,7 @@ public sealed partial class NativeRoiEditHost : IDisposable
                     ToolTip="先运行图像来源，再编辑区域。"};
                 if (availableShapes is not null && group==_primaryGroup)
                     editor.SetAvailableShapes(availableShapes);
-                editor.PrepareInteraction=()=>Activate(group);editor.InteractionFailureText=()=>_drawBlockReason?.Invoke()??(string.IsNullOrWhiteSpace(Error)?null:Error);editor.AllowUnboundFullDomain=group==_primaryGroup;editor.UnboundFullDomain=_document.Coverage(_observed,group)==RoiDocumentValue.FullDomain;editor.PendingChanged+=Notify;editor.ShapeChanged+=OnShapeChanged;_editors.Add(group,editor);editor.Bind(null);
+                editor.PrepareInteraction=()=>Activate(group);editor.InteractionFailureText=()=>_drawBlockReason?.Invoke()??(string.IsNullOrWhiteSpace(Error)?null:Error);editor.AllowUnboundFullDomain=group==_primaryGroup;editor.UnboundFullDomain=_document.Coverage(_observed,group)==RoiDocumentValue.FullDomain;editor.PendingChanged+=Notify;editor.ShapeChanged+=()=>OnShapeChanged(editor);_editors.Add(group,editor);editor.Bind(null);
             }
             controls.BindLocalEditors(_editors[_primaryGroup],_editors[_secondaryGroup]);
             controls.Changed+=OnModesChanged;
@@ -107,7 +115,12 @@ public sealed partial class NativeRoiEditHost : IDisposable
     }
 
     private void Notify(){if(!_disposed)Changed?.Invoke();}
-    private void OnShapeChanged(){if(!_disposed)ShapeChanged?.Invoke();}
+    private void OnShapeChanged(NativeRoiEditor editor)
+    {
+        if(_disposed)return;
+        RequestedShape=editor.ActiveShape;
+        ShapeChanged?.Invoke();
+    }
     private RecordValue Read()=>_document.Read();
     private RoiEditSnapshot Snapshot(string editableGroup)
     {

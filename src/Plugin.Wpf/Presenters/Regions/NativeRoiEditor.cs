@@ -110,7 +110,7 @@ public sealed class NativeRoiEditor : Decorator,IDisposable
         session.ValueChangedCommand.Execute(ToRoiType(kind));
         RaiseShapeChanged();return true;
     }
-    private static Native.Dependencies.ParameterSchema.ParamTab.RoiType ToRoiType(string kind)=>kind switch
+    internal static Native.Dependencies.ParameterSchema.ParamTab.RoiType ToRoiType(string kind)=>kind switch
     {
         "rectangle"=>Native.Dependencies.ParameterSchema.ParamTab.RoiType.Box,
         "annulus"=>Native.Dependencies.ParameterSchema.ParamTab.RoiType.SectorRing,

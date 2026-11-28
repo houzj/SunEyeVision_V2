@@ -34,6 +34,8 @@ public static class DeclaredFieldTemplateKey
     public const string Reference = "Reference";
     /// <summary>图像来源选择（原厂 <c>EnumerationG</c>）。</summary>
     public const string ImageSource = "EnumerationG";
+    /// <summary>形状选择节点（原厂 ROISelecter，单节点单模板）。</summary>
+    public const string ROISelecter = "ROISelecter";
     /// <summary>组合槽：由消费者在构造后挂接显式组合控件（原厂 <c>Slot</c>）。</summary>
     public const string ComposedSlot = "Slot";
     public const string FolderPath = "OpenFileDialog";

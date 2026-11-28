@@ -1812,7 +1812,7 @@ blockquote{border-left:4px solid #e2b13c;background:#fffaf0;margin:12px 0;paddin
 <p><strong>候选集合过滤</strong>（<code>:257</code>）三支条件在无 ModuleSet/Procedure 嵌套时退化为：上游模块只贡献其<strong>输出</strong>图像对象（其输入图像对象不进下拉），自身只贡献自身对象；自身输入图像另走 <code>InputImageViewList</code>（<code>:258-268,280-284</code>，按 <code>RelateIO</code> 实际接入集合判定）。本方 <code>CaptureNativeImageSources</code> 以「任意边上溯闭包」取前置模块、只枚举 <code>schema.Outputs</code> 图像通道、把真正接入的输入来源另收进 <code>plan.InputSources</code>，与该语义等价。</p>
 <p><strong>本次对齐</strong>：新增 <code>MainWindowViewModel.ImagePortOrder</code>，下拉改按 <code>ToolSchema.ImageObjects</code> 声明顺序枚举（该集合已在 <code>Values.cs:61-62</code> 按掩膜末尾稳定排序），未声明对象的图像通道按端口顺序补在其后。此前枚举只看端口顺序，<code>ImageObjects</code> 的声明顺序对下拉无任何影响——声明是死的，不符合「显示声明整链」。</p>
 <p><strong>已核对为一致的其他环节</strong>：叠加勾选上限 4 与三条提示（<code>Lang_OverlyingImageLimitTip</code>/<code>Lang_BackgroundImageEmptyTip</code>/<code>Lang_PlzLoopStop</code>，<code>:464-481</code>）由 <code>ResultWorkspacePresenter.Overlays.cs:49-80</code> 承担，<code>OverlayAlpha</code> 三槽 + 背景 = 4；取消背景图时由下一张勾选图接任背景（<code>:522-553</code>）；勾选状态持久化原件写 <code>VMModule.UserData["CheckedImages"]</code>（<code>:428-455</code>），本方等价落在节点 <code>SelectedDisplayReference</code> + <code>DisplayOverlays</code>。</p>
-<p><strong>未对齐（保留差异，不计为已同构）</strong>：模块排序。原件按模块名做区域性 <code>string.Compare</code>，本方为「当前模块优先，其余按 <code>GlobalIndex</code>」。当前 Blob 实机顺序（显示Blob/显示二值化 → 上游图像源 → 输出掩膜）与两种规则都相容（拉丁字母名在 zh-CN 排序下本就在 CJK 之前），无法据此判定；未取得含 CJK 命名的对照样本前不改。</p>
+<p><strong>模块排序（已按原件改正，2026-11-28 续）</strong>：原件按模块名做区域性 <code>string.Compare</code> 排序（<code>:238-239</code>），本方此前的「当前模块优先 + 节点序号」是仅凭单张实机截图得出的近似。实测 <code>[string]::Compare</code>（zh-CN）确认：拉丁名 &lt; CJK 名、中文按拼音（<code>二值化图像1 &lt; 图像源1</code>，<code>1图像源1 &lt; Blob分析1</code>），因此「Blob分析1 排第一」与原件规则天然相容，那张截图并不构成反证。现已改为 <code>OrderBy(模块可见名, StringComparer.CurrentCulture).ThenBy(GlobalIndex)</code>（同名用序号稳定，原件 <code>List.Sort</code> 不稳定），当前模块不再特殊前置；选中项由 <code>DefaultOutput</code> 另行决定，不受列表顺序影响。</p>
 
 <h3>6.128 EE 收尾三点核对：写回时机 / 缺字段补全 / 文字排版（2026-11-28）</h3>
 <table>
@@ -1863,6 +1863,19 @@ blockquote{border-left:4px solid #e2b13c;background:#fffaf0;margin:12px 0;paddin
 <tr><td><code>GetCameraFailCount</code></td><td class="ok"><code>output.camera-failure-count</code>（<code>Required:false</code>）已有</td><td class="ok">可映射</td></tr>
 </table>
 <p><strong>结论</strong>：图像源的图像对象已对齐；两条 datarecord 均未实现，其中第二条受「相机丢帧/丢包统计」缺基础阻断，整体不作为本次交付项。若后续实现，需先决定 datarecord 端口映射是否支持成员路径（这会同时影响 <code>Width</code>/<code>Height</code> 这类记录内标量）。</p>
+
+<h3>6.132 插件加载器 IL 级复核：补齐 §6.129 的未证项（2026-11-28）</h3>
+<p><strong>取证方式</strong>：<code>ildasm /text</code> 导出的 IL（<code>Hik.Util.ActivatorWrap</code>，同一份 <code>VM.Util.dll</code>，SHA-256 <code>9370b394…</code>）。IL 是比调用边更硬的证据——可以直接看到分支、默认参数与字面量。</p>
+<table>
+<tr><th>方法</th><th>IL 事实</th><th>结论</th></tr>
+<tr><td><code>GetAssemblyByFullPathFile(string, bool isSafe)</code></td><td><code>IL_0002: ldarg.1</code> → <code>brtrue</code> 到 <code>Assembly.LoadFrom</code>；为假走 <code>Assembly.UnsafeLoadFrom</code>；<code>catch IOException</code> 原样抛，其余包成 <code>new Exception("加载程序集异常！", ex)</code></td><td><strong><code>isSafe</code> 的语义 = 选 <code>LoadFrom</code>（true）还是 <code>UnsafeLoadFrom</code>（false）</strong>。§6.129 的未证项闭合</td></tr>
+<tr><td><code>LoadAssembly(string asmFile, [opt] bool isSafe = true)</code></td><td><code>.param [2] = bool(true)</code>；空路径或 <code>assemblyTable</code> 已含该路径 → <strong>返回 null</strong>；装载成功后先 <code>assemblyTable.Add</code> 再 <code>GetTypes()</code>（枚举失败返回 null，但表里已登记）；只登记 <code>IsPublic</code> 且 <code>typeTable</code> 未含的类型</td><td>重复加载同路径<strong>不重载</strong>（返回 null，调用方 <code>pop</code> 丢弃）；类型枚举失败不会重试，也不会移除缓存项</td></tr>
+<tr><td><code>LoadAssembly()</code>（无参）</td><td><code>GetLibs()</code> → 逐条 <code>LoadAssembly(strAppDir + "\\" + item.Trim(), true)</code>；<code>catch ReflectionTypeLoadException</code> → 逐 <code>LoaderExceptions</code> 打 <code>Console.WriteLine("GetTypes出错:" + msg)</code></td><td><strong>依赖清单的递归加载发生在无参重载</strong>，由静态构造调用一次；<code>LoadAssembly(path)</code> 本身不读清单。§6.129 表述据此更正</td></tr>
+<tr><td><code>.cctor</code></td><td><code>strAppDir = Application.StartupPath</code>；<code>LibConfigFile = StartupPath + "\myLibs\Librarys.Config"</code>；<code>IgnoreUnknown=false</code>；注册表键 <code>SOFTWARE\WOW6432Node\Microsoft\.NETFramework\v4.0.30319\AssemblyFoldersEx\VisionMaster</code>；<code>ConvertDLLPath()</code>；最后 <code>lock(typeTable) LoadAssembly()</code></td><td>启动即预加载全部依赖清单；<code>IgnoreUnknown</code> 默认为假</td></tr>
+<tr><td><code>ConvertDLLPath()</code></td><td>若 <code>LibConfigFile</code> 不存在 → 取 <code>GetRegistrykeyPath()</code>，非空则 <code>strAppDir = 该路径</code>、<code>LibConfigFile = 该路径 + "\Librarys.Config"</code></td><td>优先 <code>启动目录\myLibs\Librarys.Config</code>，缺失时退到注册表登记的 VisionMaster 目录。§6.129 的未证项闭合</td></tr>
+<tr><td><code>GetLibs()</code></td><td><code>File.OpenText(LibConfigFile).ReadToEnd()</code>（失败抛 <code>加载动态库配置文件异常:{msg}\r\n配置文件:{path}</code>）→ <code>Trim()</code> → 去 <code>\n</code> → 按 <code>\r</code> 切 → <code>Except(new[]{""})</code></td><td>按行读取，CRLF/LF 都吃，空行丢弃</td></tr>
+</table>
+<p><strong>结论未变且更硬</strong>：不隔离（默认 AppDomain 的 <code>LoadFrom</code>）、无版本校验（IL 中没有任何 <code>AssemblyName.Version</code>/版本比较分支，字面量只有存在性与枚举错误文本）。<strong>新增可借鉴点</strong>：路径级缓存 + 公共类型表 + 启动期按清单预加载，这三件合起来就是"插件能凭发布 DLL 独立部署"的实现形态；本方若要支持外部附加调试，可直接照这三个动作实现，不需要引入装载上下文隔离。</p>
 
 <h2>七、阶段计划与门禁</h2>
 <table>

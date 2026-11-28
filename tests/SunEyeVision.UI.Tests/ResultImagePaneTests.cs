@@ -13,6 +13,8 @@ using Xunit;
 
 namespace SunEyeVision.UI.Tests;
 
+/// <summary>结果区图像面板/图像下拉：测宿主与呈现层本身，工具只是载体（rule-024 口径 → Scope=Framework）。</summary>
+[Trait("Scope", "Framework")]
 public sealed class ResultImagePaneTests
 {
     [Fact]
@@ -573,5 +575,31 @@ public sealed class ResultImagePaneTests
             SunEyeVision.UI.Shell.Windows.MainWindowViewModel.ImageSourceItemLabel(plain,"port","通道名"));
         Assert.Equal("port",
             SunEyeVision.UI.Shell.Windows.MainWindowViewModel.ImageSourceItemLabel(plain,"port",null));
+    }
+
+    /// <summary>
+    /// 图像下拉的枚举顺序由显示声明决定：已声明对象按 <c>ImageObjects</c> 顺序（掩膜由声明侧排到末尾），
+    /// 未声明对象的图像通道按端口声明顺序补在其后，不允许因为没声明就被丢掉。
+    /// 原件候选集合来自 [Display] 对象清单（<c>DisplayImageListDecorator.cs:241-243,269</c>）。
+    /// </summary>
+    [Fact]
+    public void Image_source_port_order_follows_the_declared_objects_and_keeps_mask_last()
+    {
+        var image=TypeRef.ResourceOf(ResourceKind.Image);
+        // 声明故意把掩膜写在最前：ToolSchema 构造时按 IsMask 稳定排序，掩膜被推到末尾，
+        // 因此枚举顺序必须是「声明里的非掩膜顺序 + 掩膜 + 未声明通道」。
+        var declared=new ToolSchema(Array.Empty<Port>(),
+            new[]{new Port("a",image),new Port("b",image),new Port("c",image),new Port("d",image)},
+            imageObjects:new[]
+            {
+                new SunEyeVision.Plugin.Contracts.Manifest.ToolResultImageObject("d","输出掩膜",isMask:true),
+                new SunEyeVision.Plugin.Contracts.Manifest.ToolResultImageObject("c","显示二值化"),
+                new SunEyeVision.Plugin.Contracts.Manifest.ToolResultImageObject("b","显示Blob")
+            });
+        var declaredIds=SunEyeVision.UI.Shell.Windows.MainWindowViewModel.ImagePortOrder(declared).Select(port=>port.Id).ToArray();
+        Assert.Equal(new[]{"c","b","d","a"},declaredIds);
+        var plain=new ToolSchema(Array.Empty<Port>(),new[]{new Port("x",image),new Port("y",image)});
+        var plainIds=SunEyeVision.UI.Shell.Windows.MainWindowViewModel.ImagePortOrder(plain).Select(port=>port.Id).ToArray();
+        Assert.Equal(new[]{"x","y"},plainIds);
     }
 }

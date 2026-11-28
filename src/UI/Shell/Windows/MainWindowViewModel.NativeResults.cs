@@ -95,11 +95,13 @@ public partial class MainWindowViewModel
         while(queue.TryDequeue(out var id))foreach(var edge in edges.Where(edge=>edge.TargetNodeId==id))if(ids.Add(edge.SourceNodeId))queue.Enqueue(edge.SourceNodeId);
         try
         {
-            // 原件显示来源下拉先列当前模块自己的图像结果，再列上游来源。
-            // 当前 Blob 的实机证据为“显示 Blob/显示二值化 → 图像源输出图像/灰度 → 输出掩膜”。
-            // 节点序号仍只用于同组内稳定排序，不能把上游图像源整体移到当前模块之前。
+            // 原件把「前置模块 + 自身」合成一张表后按模块名排序
+            // （DisplayImageListDecorator.cs:238-239：(first as List<IVmModule>).Sort((p1,p2)=>string.Compare(p1.Name,p2.Name))）。
+            // string.Compare 默认走 CurrentCulture，因此拉丁名在 CJK 名之前、
+            // 中文按拼音；同名时用节点序号稳定次序（原件 List.Sort 不稳定）。
+            // 当前模块不特殊前置：原件没有这一档，选中项由 DefaultOutput 另行决定。
             foreach(var node in nodes.Where(node=>ids.Contains(node.Id))
-                .OrderBy(node=>node.Id==selected.Id?0:1).ThenBy(node=>node.GlobalIndex))
+                .OrderBy(ModuleSortName,StringComparer.CurrentCulture).ThenBy(node=>node.GlobalIndex))
             {
                 var privateNode=editor is not null&&ReferenceEquals(node,selected);
                 // 调试窗口打开但尚未执行时没有私有快照，此时节点仍以正式发布呈现图像与叠加
@@ -235,12 +237,18 @@ public partial class MainWindowViewModel
             ??caption
             ??portId;
     /// <summary>
+    /// 图像下拉分组用的模块名。原件按 <c>IVmModule.Name</c> 做区域性比较排序
+    /// （<c>DisplayImageListDecorator.cs:238-239</c>），本方取节点可见名（用户改名后跟随 <see cref="NodeDefinition.DispName"/>）。
+    /// </summary>
+    private static string ModuleSortName(NodeDefinition node)
+        =>string.IsNullOrWhiteSpace(node.DispName)?node.Name:node.DispName;
+    /// <summary>
     /// 图像下拉的枚举顺序：先按显示声明里的图像对象顺序（<see cref="ToolSchema.ImageObjects"/>
     /// 已按原件把掩膜对象排到末尾），未声明图像对象的图像通道按端口声明顺序补在其后。
     /// 原件下拉的候选集合只来自 [Display] 对象清单（<c>DisplayImageListDecorator.cs:241-243</c>），
     /// 不是端口清单；未声明对象的通道仍需可显示，因此不允许直接丢弃。
     /// </summary>
-    private static IEnumerable<Port> ImagePortOrder(ToolSchema schema)
+    internal static IEnumerable<Port> ImagePortOrder(ToolSchema schema)
     {
         var declared=new HashSet<string>(StringComparer.Ordinal);
         foreach(var item in schema.ImageObjects)

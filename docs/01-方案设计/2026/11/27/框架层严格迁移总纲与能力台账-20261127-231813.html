@@ -1211,16 +1211,100 @@ blockquote{border-left:4px solid #e2b13c;background:#fffaf0;margin:12px 0;paddin
 <p><strong>EB 各子项状态</strong></p>
 <table>
 <tr><th>项</th><th>内容</th><th>证据</th><th>状态</th></tr>
-<tr><td>B1</td><td>条件分支 <code>IfBranchModule.dll</code> 入口 <code>0x18000b0e0</code></td><td>§6.82；本轮补：其输出经 <code>VM_M_SetNextModuleList</code> 落到引擎</td><td><span class="part">主体已证</span>（参数序列化、32 上限、边界未证）</td></tr>
+<tr><td>B1</td><td>条件分支 <code>IfBranchModule.dll</code> 入口 <code>0x18000b0e0</code></td><td>§6.89（条件表 0xC0 条目、float/int 区间、范围内/外模式、目标 ID 并集）</td><td><span class="ok">已证</span></td></tr>
 <tr><td>B2</td><td><code>BranchModule_STD.dll</code> <code>0x1800078f0</code>：按值/按位、多命中、无匹配</td><td>§6.82（<code>+0x50==0</code> 取值索引、<code>==1</code> 取位索引，按目标模块 ID 匹配，<code>BranchMatch</code> 累积 <code>ID%d;</code>）</td><td><span class="ok">已证</span></td></tr>
-<tr><td>B3</td><td>分支字符串 <code>BranchStringCpmL.dll</code> <code>0x180017890</code></td><td>§6.82（<code>FUN_18001db70</code> 只是通用类型化 IO 拷贝，非匹配逻辑）</td><td><span class="miss">未证</span>（匹配规则与输出格式待补）</td></tr>
+<tr><td>B3</td><td>分支字符串 <code>BranchStringCpmL.dll</code> <code>0x180017890</code></td><td>§6.88（逐条比较 + 默认分支 + 空后继处置）</td><td><span class="ok">已证</span></td></tr>
 <tr><td>B4</td><td>分支结束 <code>CBranchEndNode::DoWork</code> + <code>OutputForEnd</code></td><td>§6.86 六（<code>FUN_18003b790</code>）</td><td><span class="ok">已证</span></td></tr>
-<tr><td>B5</td><td>子流程 ProcedureModule 进入/返回/结果</td><td>ModuleFrame 内无 <code>ProcedureNode</code>/<code>StartLoop</code>/<code>EndLoop</code> 字符串；下探点应转到代理与托管侧</td><td><span class="miss">未证</span></td></tr>
+<tr><td>B5</td><td>子流程 ProcedureModule 进入/返回/结果</td><td>§6.90（配置级：<code>displayType=PROCESS</code>、<code>ModuleType=20</code>、IO 动态、5 页签组控件）；执行级待查 <code>ProcedureModuleCs.dll</code></td><td><span class="part">配置级已证</span>（执行链未证）</td></tr>
 <tr><td>B6</td><td>组循环 + 循环节点</td><td><code>CGroupNode::DoWork</code>（<code>FUN_1800a0a50</code>）：<code>+0x230</code>=组循环使能、<code>+0x21c/+0x220/+0x228</code>=起/止/间隔，日志 <code>"##[Group %d] loop ##, [start=%d, stop=%d, interval=%d]"</code>；<code>CLoopNode::DoWork</code>（<code>FUN_1800ac1c0</code>）另有独立循环与 break(5)</td><td><span class="part">部分</span>（循环体前驱计数/标志重置未证）</td></tr>
 <tr><td>B7</td><td>禁用模块的跳过实现</td><td><code>CModuleNode</code>：<code>+0x83==0</code>→6、否则 <code>CanExecute</code> 定 4/2；<code>CGroupNode</code>/<code>CLoopNode</code>：→2/4 或 4；分支被运行控制禁用→不剪枝返回 0</td><td><span class="ok">已证</span></td></tr>
 </table>
 
 <p><strong>顺带修正</strong>：<code>node+0x48</code> 是“节点后继链表”（<code>FUN_18001e310</code>→<code>FUN_18001ed80</code> 拷贝），<strong>分支不修改它</strong>，只修改后继节点的标志；所以本方的执行器不能用“重写边表”来实现分支，必须实现“标志 + 入口短路 + 标志向后续传播”三件套，否则 <code>BranchEnd</code> 的比对（<code>+0xe8</code>）与“汇合点只要有一条活前驱就执行”的语义都会丢。</p>
+
+<h3>6.88 分支字符串模块 BranchStringCpmL 的匹配规则（2026-11-28，实现级）</h3>
+<p><strong>对象</strong>：<code>BranchStringCpmL.dll</code> 模块处理函数 <code>FUN_180017890</code>（日志名 <code>CMyAlgorithmManager::Process</code>）。判定依据是“条件表 + 后继表按模块 ID 求交”，不是字符串搜索。<strong>本节推翻 §6.82 里“匹配逻辑未定位”的悬置状态</strong>。</p>
+
+<p><strong>数据结构（地址均来自反汇编 <code>0x180017890</code>–<code>0x180017fe4</code>）</strong></p>
+<ul>
+<li>输入：参数 <code>"StringA"</code>，缓冲区 256 字节（<code>0xff</code> 清零 + 结尾 0），长度必须 ≥1，否则走失败分支。</li>
+<li><strong>条件表</strong>：<code>node+0x50</code>（begin）～<code>node+0x58</code>（end），<strong>每项 0x30 字节</strong>（<code>0x180017ac6</code> 用 <code>0x2AAAAAAAAAAAAAAB</code> 魔数除 0x30 求项数）。项内字段：<code>+0x00</code> = 目标模块 ID，<code>+0x08</code> = 匹配模式，<code>+0x10</code> 起是 <code>std::string</code>（<code>+0x10</code> 数据指针 / <code>+0x20</code> 长度 / <code>+0x18</code> 容量，SSO 时数据在 <code>+0x10</code> 本身）。</li>
+<li><strong>后继表</strong>：由 <code>VM_M_GetNextModuleListEx</code> 填入，结构为 <code>{int 数量; Entry[数量]}</code>，<code>Entry</code> 固定 <strong>0x244 字节</strong>，<code>Entry+0x00</code> = 目标模块 ID；缓冲 <code>0x24480</code> 字节（容量约 256 条）。</li>
+</ul>
+
+<p><strong>匹配规则</strong></p>
+<ol>
+<li>先取 <code>StringA</code>：取不到或长度 &lt;1 → 后继表置空（<code>0x180017f68</code>：数量写 0 + <code>VM_M_SetNextModuleListEx(空表)</code>）并返回错误码。</li>
+<li>若当前后继表数量为 0 → 不做匹配，直接输出空表。</li>
+<li>按<strong>条件表顺序</strong>逐项判断：<code>+0x08 == 1</code> 的项是<strong>默认（else）分支</strong>，无条件命中（<code>0x180017af9</code>：<code>CMP ESI,0x1 / JZ</code>）；其余项用 <code>std::string</code> 语义与 <code>StringA</code> <strong>全等比较</strong>（<code>memcmp(min 长度)</code> + 长度相等，区分大小写、不去空白，<code>0x180017b35</code> 调 <code>memcmp</code>）。</li>
+<li>命中后在该模块<strong>后继表</strong>里按模块 ID 找到对应条目，整条 <code>0x244</code> 字节拷入输出表（<code>0x180017ba6</code> 比较 ID、<code>0x180017be7</code> 拷贝）。因此输出顺序 = 条件表顺序，而不是原后继表顺序。</li>
+<li>命中累计：每次命中向 <code>BranchMatch</code> 串追加 <code>"ID%d;"</code>（格式串在 <code>0x18002382c</code>，<code>snprintf_s</code> 缓冲 0x20）；默认分支命中追加 <code>"(D)"</code>（<code>0x180023828</code>）。</li>
+<li>最后把输出表写回（<code>VM_M_SetNextModuleListEx</code>），并依次写结果字段。</li>
+</ol>
+
+<p><strong>结果字段（写盘位置与取值）</strong></p>
+<table>
+<tr><th>字段</th><th>取值</th><th>证据</th></tr>
+<tr><td><code>ModuStatus</code></td><td>有命中 = 1，无命中 = 0</td><td><code>0x180017dc2</code>（<code>[RSP+0x40]</code>）</td></tr>
+<tr><td><code>StringMatch</code></td><td><strong><code>StringA</code> 原值回显</strong>（缓冲区 <code>[RBP+0x48ba0]</code> 就是 StringA 的缓冲区）</td><td><code>0x180017e1e</code>（串名 <code>0x1800238b0</code>）</td></tr>
+<tr><td><code>BranchMatch</code></td><td>命中串拼接：默认命中 <code>(D)</code>、按值命中 <code>ID3;</code>，全无命中 = <code>"No Module"</code></td><td><code>0x180017e84</code>（串名 <code>0x1800238c0</code>）、无命中路径 <code>0x180017cf5</code>（串 <code>0x180023838</code> = <code>"No Module"</code>）</td></tr>
+<tr><td><code>OutputForEnd</code></td><td>自身模块 ID（<code>[R15+0x48]</code>）</td><td><code>0x180017ef3</code>（串名 <code>0x1800238d0</code>）</td></tr>
+</table>
+
+<p><strong>结论与迁移要点</strong></p>
+<ul>
+<li>“分支字符串”本质是 <strong>switch(string)</strong>：每个出边带一个比较串，最后一条是 else；命中几条就保留几条后继，一条不中就整支剪掉（空后继），并写 <code>ModuStatus=0</code>；<strong>不是</strong>包含/正则匹配，也没有大小写开关。</li>
+<li>它同样以 <code>OutputForEnd=自身模块ID</code> 作为合并点的比对键，与 <code>CBranchEndNode::DoWork</code>（§6.86 六）的判据完全一致——因此 M2 必须把“分支模块写 OutputForEnd”和“BranchEnd 读 OutputForEnd 比对”作为一对合同实现，不能只做其中一半。</li>
+<li>本方实现时不需要复刻 <code>0x244</code> 条目或 0x30 条件项的内部布局，但必须复刻三条行为：<strong>默认分支无条件命中、按值分支全等匹配、无命中 ⇒ 空后继 + ModuStatus=0</strong>；以及 <code>BranchMatch</code> 的 <code>"ID%d;"</code> / <code>"(D)"</code> / <code>"No Module"</code> 三种文本形态（结果区直接展示这个字段）。</li>
+</ul>
+
+<h3>6.89 条件分支模块 IfBranchModule 的条件模型（2026-11-28，实现级）</h3>
+<p><strong>对象</strong>：<code>IfBranchModule.dll</code> 处理函数 <code>FUN_18000b0e0</code>（1571 字节）。与 6.88 的字符串分支不同，条件分支<strong>不是比较输入串，而是按“每个出边一条条件”去取模块输入值做区间判断</strong>。</p>
+
+<p><strong>数据结构</strong></p>
+<ul>
+<li>条件表：<code>node+0x160</code>（begin）～<code>node+0x168</code>（end），<strong>每条 0xC0 字节</strong>（<code>0x18000b0e0</code> 行 83-85 用 <code>/0xc0</code> 求条数）。</li>
+<li><strong>条件表为空</strong> → 直接返回 <code>0xE0000309</code>，不执行（行 85-87）。<strong>模块侧没有“最多 32 条”的硬校验</strong>，只判空；32 若是 UI 上限，需另取界面证据，不能记在模块实现上。</li>
+<li>单条条件字段（以条目基址 + 偏移表示）：<code>+0x00</code> = 输入参数名（<code>std::string</code>）；<code>+0x20</code> = 本轮取值是否成功；<code>+0x24</code> = 取值文本缓冲 128 字节；<code>+0xA4/+0xA8</code> = 浮点上/下限；<code>+0xAC/+0xB0</code> = 整数上/下限；<code>+0xB4</code> = 比较类型（0 浮点 / 非 0 整数）；<code>+0xB8</code> = 命中模式（1 范围内命中 / 2 范围外命中）；<code>+0xBC</code> = 目标模块 ID。</li>
+</ul>
+
+<p><strong>执行步骤（行 111-186）</strong></p>
+<ol>
+<li>逐条条件：用条目里的参数名从模块输入取值。类型判定靠 <code>FUN_1800034e0(entry, "float", 0, 5)</code> 查该参数的声明类型：是 <code>float</code> 走 <code>VM_M_GetFloat</code> 并用 <code>sprintf("%.7lf")</code> 记文本，否则 <code>VM_M_GetInt</code> 并用 <code>sprintf("%d")</code>。</li>
+<li>取值失败 → 该条置“无效”（<code>+0x20=0</code>）跳过；成功 → <code>+0x20=1</code> 且置 <code>node+0x58=1</code>（“本轮至少有一条取值成功”）。</li>
+<li>区间判断：<code>+0xB4==0</code> 时按浮点，<code>上限(+0xA4) &lt; 值</code> 或 <code>值 &lt; 下限(+0xA8)</code> 即“不在区间”；<code>+0xB4!=0</code> 时按整数同理（<code>+0xAC/+0xB0</code>）。</li>
+<li>命中模式：区间内且 <code>+0xB8==1</code> → 命中；区间外且 <code>+0xB8==2</code> → 命中（取反）；其它组合不命中。</li>
+<li>命中后遍历<strong>当前后继表</strong>（数量 + 每项 <code>0x244</code> 字节，<code>+0x00</code> = 模块 ID），把 ID 等于 <code>+0xBC</code> 的条目<strong>全部</strong>拷入输出表（≥1 条时累加，见行 152-174），并向 <code>BranchMatch</code> 追加该 ID 文本。</li>
+<li>全部条件处理完后 <code>VM_M_SetNextModuleListEx(输出表)</code>：<strong>后继集合 = 所有命中条件目标模块的并集</strong>；一条都不中 ⇒ 空后继（整支剪掉）。</li>
+<li>收尾：写 <code>BranchMatch</code>、<code>ModuStatus</code>、模块耗时；并<strong>把每条条件的 <code>+0x20</code> 置 -1、<code>+0x24</code> 起 0x80 字节清零</strong>（行 216-223），保证下一轮重新取值，不沿用上一轮文本。</li>
+</ol>
+
+<p><strong>与字符串分支的差异（迁移必须分开实现）</strong></p>
+<table>
+<tr><th>维度</th><th>条件分支 <code>IfBranchModule</code></th><th>分支字符串 <code>BranchStringCpmL</code></th></tr>
+<tr><td>来源</td><td>模块输入参数（按名取值）</td><td>模块参数 <code>StringA</code></td></tr>
+<tr><td>条件模型</td><td>每条出边一个输入名 + 类型 + 上下限 + 范围内外模式</td><td>每条出边一个比较串，最后一条为默认</td></tr>
+<tr><td>比较方式</td><td>浮点/整数区间</td><td><code>std::string</code> 全等</td></tr>
+<tr><td>无命中</td><td>空后继（不执行任何下游）</td><td>空后继，<code>BranchMatch="No Module"</code></td></tr>
+<tr><td>条件表为空</td><td>返回 <code>0xE0000309</code></td><td>字符串缺失/空 → 空后继 + 错误码</td></tr>
+<tr><td>条目尺寸</td><td>0xC0</td><td>0x30</td></tr>
+</table>
+
+<p><strong>迁移要点</strong>：条件分支的“取值”必须每轮重算并清空上轮文本（行 216-223），否则连续运行时会沿用旧值；<code>node+0x58</code> 是“本轮有有效输入”的标志，不能在条件之间共享缓存。B1 的模块级证据到此闭合；界面侧“最多几条分支”另按 UI 证据核（当前模块代码无此上限）。</p>
+
+<h3>6.90 组模块与流程模块的声明（2026-11-28，配置级）</h3>
+<p><strong>组模块 <code>Logic/IMVSGroup</code></strong>：<code>ToolItemInfo.xml</code> 的 <code>displayType=GROUP</code>；<code>IMVSGroupAlgorithm.xml</code> 只有四个参数：<code>LoopTimeGap=0</code>、<code>StartIndex=0</code>、<code>EndIndex=1</code>、<code>EnableLoop=0</code>。这与 §6.86 七/§6.87 表 B6 里 <code>CGroupNode::DoWork</code> 的字段一一对应（<code>+0x230</code>=EnableLoop、<code>+0x21c</code>=StartIndex、<code>+0x220</code>=EndIndex、<code>+0x228</code>=LoopTimeGap），说明<strong>“循环”是组的内置开关，不是另一种节点</strong>；<code>CLoopNode</code> 那套（<code>+0x160/+0x164/+0x168</code>、break=5）是另一类循环容器，两套不要混用。</p>
+<p><strong>流程模块 <code>Global/ProcedureModule</code></strong>：<code>ToolItemInfo.xml</code> 的 <code>displayType=PROCESS</code>（全模块目录中唯一的 PROCESS 型）；<code>ProcedureModule.xml</code> 的 <code>ModuleType=20</code>，<strong>Input 段为空、Output 只有 <code>ModuRunTime</code></strong>——说明子流程节点的端口不写死，而是按被调流程动态生成。参数页 <code>ProcedureModuleAlgorithmTab.xml</code> 是 5 个页签、全部用组控件的动态形态：<code>GroupInputParam</code> / <code>GroupOutputParam</code> / <code>GroupRunParam</code> / <code>GroupDisplayParam</code> / <code>GroupCommunicationParam</code>（最后一个带 <code>AccessMode=O</code> 与 <code>GetCategoryProcedureCommOperation</code>）。<strong>执行侧（进入嵌套流程、返回、结果回写）仍未证</strong>，落点是 <code>ProcedureModuleCs.dll</code>/<code>ProcedureComm</code> 与代理，不阻塞其余 B 项。</p>
+
+<h3>6.91 循环跳出条件 CLoopNode::IsBreakLoop（2026-11-28，实现级）</h3>
+<p><strong>对象</strong>：<code>FUN_1800adef0</code>（日志名 <code>CLoopNode::IsBreakLoop</code>，1732 字节），由 <code>CLoopNode::DoWork</code> 每轮调用。</p>
+<ul>
+<li>开关与字段：<code>+0x1b8</code> = 是否启用跳出判断（0 直接返回 false）；<code>+0x1b0</code> = 比较值类型（1 整数 / 2 浮点 / 其余字符串）；<code>+0x1b4</code> = 比较算子；<code>+0x16c</code> = 当前循环索引。</li>
+<li><strong>算子编号（代码字面）</strong>：<code>1 → &lt;</code>、<code>2 → &gt;</code>、<code>3 → ==</code>、<code>4 → !=</code>、<code>5 → &lt;=</code>、<code>6 → &gt;=</code>（<code>switch(+0x1b4)</code> 于 <code>0x1800adf6f</code> 起）。</li>
+<li>取值：整数走 <code>FUN_1800ae600</code>，浮点走 <code>FUN_1800ae810</code>，字符串走第三支（含 <code>memcmp</code>）；日志统一为 <code>"Judge break condition, operator=%d(%s), src=%d, dst=%d, break is %d"</code>（浮点/字符串各有一条同构格式串）。</li>
+<li><strong>首轮保护</strong>：当 <code>+0x16c == 0</code> 且 <code>FUN_1800aecd0()</code> 成立时，日志 <code>"Break compare value in loop range when loopindex=%d"</code> 并直接返回 false——<strong>循环至少执行一轮</strong>。这与“先判断后执行”的直觉相反，迁移时不能省。</li>
+<li>跳出结果由 <code>CLoopNode::DoWork</code> 转成内部状态 5（BreakLoop），上报 pb <code>ModuleRstState_BreakLoop=5</code>。</li>
+</ul>
 
 <h2>七、阶段计划与门禁</h2>
 <table>

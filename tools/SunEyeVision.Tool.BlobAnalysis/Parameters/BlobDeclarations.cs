@@ -17,41 +17,16 @@ public static class BlobDeclarations
 
     private static CompiledParameterPage Compile()
     {
-        var assembly = typeof(BlobDeclarations).Assembly;
-        using var tab = Open(assembly, "BlobAnalysis.AlgorithmTab.xml");
-        using var groups = Open(assembly, "BlobAnalysis.Group.xml");
+        var assembly=typeof(BlobDeclarations).Assembly;
+        using var tab=Open(assembly,"BlobAnalysis.AlgorithmTab.xml");
+        using var groups=Open(assembly,"BlobAnalysis.Group.xml");
         // 原厂 DisplayName 是语言键（如 RunParam_Threshold Mode），随工具发布声明用到的文案子集，
         // 参数页才能显示「阈值方式」而不是内部键。
-        var culture = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "zh" ? "zh-cn" : "en-us";
-        using var language = Open(assembly, "BlobAnalysis.Language." + culture + ".xaml");
-        var texts = ParameterLocalization.Parse(language, "BlobLanguage." + culture + ".xaml");
-        var file = ParameterDeclarationParser.Parse(tab, "IMVSBlobFindModuAlgorithmTab.xml");
-        var catalog = ParameterDeclarationParser.ParseGroups(groups, "Group.xml");
-        var expanded = ParameterGroupLibrary.Expand(file, catalog);
-        return ParameterDeclarationCompiler.Compile(expanded, texts, Defaults(expanded));
-    }
-
-    /// <summary>原厂把默认值写在每个控件的 DefaultValue/CurValue 上，编译器要求单独传入，从同一份声明收集。</summary>
-    private static IReadOnlyDictionary<string,string?> Defaults(ParameterDeclarationFile file)
-    {
-        var values=new Dictionary<string,string?>(StringComparer.Ordinal);
-        void Walk(IEnumerable<ParameterDeclarationElement> elements)
-        {
-            foreach(var element in elements)
-                switch(element)
-                {
-                    case NumberDeclarationElement number: values[number.Name]=number.DefaultValue??number.CurValue; break;
-                    case BooleanDeclarationElement boolean: values[boolean.Name]=boolean.DefaultValue??boolean.CurValue; break;
-                    case EnumerationDeclarationElement enumeration: values[enumeration.Name]=enumeration.DefaultValue??enumeration.CurValue; break;
-                    case SelectorDeclarationElement selector: values[selector.Name]=selector.DefaultValue??selector.CurValue; break;
-                    case RangeDeclarationElement range: Walk(range.Bounds); break;
-                    case CategoryDeclarationElement category: Walk(category.Elements); break;
-                }
-        }
-        foreach(var tab in file.Tabs)
-            foreach(var category in tab.Categories)
-                Walk(category.Elements);
-        return values;
+        var culture=CultureInfo.CurrentUICulture.TwoLetterISOLanguageName=="zh"?"zh-cn":"en-us";
+        using var language=Open(assembly,"BlobAnalysis.Language."+culture+".xaml");
+        var texts=ParameterLocalization.Parse(language,"BlobLanguage."+culture+".xaml");
+        return ParameterPageCompiler.Compile(tab,"IMVSBlobFindModuAlgorithmTab.xml",
+            groups,"Group.xml",texts);
     }
 
     private static Stream Open(Assembly assembly, string name)

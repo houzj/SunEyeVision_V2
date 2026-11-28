@@ -664,6 +664,11 @@ blockquote{border-left:4px solid #e2b13c;background:#fffaf0;margin:12px 0;paddin
 <p><strong>验证</strong>：全量 Release 0 错误；Blob 155/155；<code>Tool=BlobAnalysis</code> + <code>ParameterDeclaration*</code> 43/43。</p>
 <p><strong>工具侧剩余</strong>：<code>BlobRoiUi</code> 只剩 <code>Assist(inputs)</code>（原厂 <code>AssistGroup</code> 的位置来源行）与 ROI 几何叶子端口（<code>input.roi.rectangle.*</code> 等）。前者需要 <code>AssistGroups</code> 的控件清单声明化，后者需要几何片段整体换原厂字段名；两者都属于 ROI 段后续批次。</p>
 
+<h3>6.61 声明编译编排上移平台（#31，2026-11-28）</h3>
+<p><strong>改动</strong>：新增 <code>ParameterPageCompiler</code>——解析 AlgorithmTab、展开公共组、收集原厂控件上的默认值、编译成参数页契约，一次完成；默认值收集器从工具上移。工具 <code>BlobDeclarations</code> 只保留「取资产流 + 选语言子集」，改调平台入口。</p>
+<p><strong>验证</strong>：全量 Release 0 错误；Blob 155/155；<code>Tool=BlobAnalysis</code> + <code>ParameterDeclaration*</code> 43/43。</p>
+<p><strong>遗留</strong>：语言仍由工具自带子集。收掉它需要宿主把已加载的语言字典注入编译入口（平台目前只有「从文件/流解析」这一种来源，且 WPF 资源字典有线程亲和性），属独立批次（见 6.57）。</p>
+
 <h2>七、阶段计划与门禁</h2>
 <table>
 <tr><th>阶段</th><th>内容</th><th>准出门（全部满足才进下一阶段）</th></tr>

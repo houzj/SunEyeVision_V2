@@ -90,13 +90,15 @@ public sealed class MarkFindOutput : IToolOutput, IDisposable, IToolResultRecord
 
     public MarkFindOutput(MarkFindSettings settings, MarkFindResultProjection projection,
         IReadOnlyList<MarkFindMeasurement> measurements, IReadOnlyList<string> limitMessages,
-        ResultGeometrySnapshot geometry, IReadOnlyList<IDisposable> owned)
+        ResultGeometrySnapshot geometry, IReadOnlyList<IDisposable> owned,
+        IReadOnlyImage? maskImage = null)
     {
         Settings = settings;
         Projection = projection;
         Measurements = measurements;
         LimitMessages = limitMessages;
         ResultGeometry = geometry;
+        MaskImage = maskImage;
         ResultOutline = BuildOutline(measurements, geometry.SourceFrame);
         _owned = owned.Distinct<IDisposable>(ReferenceEqualityComparer.Instance).ToArray();
         _values = BuildValues();
@@ -104,6 +106,8 @@ public sealed class MarkFindOutput : IToolOutput, IDisposable, IToolResultRecord
     }
 
     public MarkFindSettings Settings { get; }
+    /// <summary>输出掩膜（原厂 OutMask）：仅当「输出掩膜图像」开关打开且存在匹配时非空。</summary>
+    public IReadOnlyImage? MaskImage { get; }
     /// <summary>系统级轮廓点（原件 MatchOutlinePoints 的统一点集形态）。</summary>
     public ResultOutlineSet? ResultOutline { get; }
     public MarkFindResultProjection Projection { get; }
@@ -152,6 +156,7 @@ public sealed class MarkFindOutput : IToolOutput, IDisposable, IToolResultRecord
                 projection.Boxes.Select(Box)),
             [MarkFindSchema.OutlinePoints] = projection.OutlinePoints,
             [MarkFindSchema.OutputFixture] = projection.OutputFixture,
+            [MarkFindSchema.Mask] = MaskImage is null ? null : MarkFindSchema.FreezeMask(MaskImage),
             [MarkFindSchema.Rows] = Rows()
         };
     }

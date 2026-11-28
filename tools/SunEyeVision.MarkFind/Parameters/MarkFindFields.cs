@@ -218,6 +218,10 @@ public static class MarkFindFields
             I("TimeOut", nameof(MarkFindSettings.TimeOut), "时间限制", RunSection, 0, 0, 600_000, advanced: true),
             // 原厂 Expand（Tab_Run Params 页）收起时隐藏项之一。
             B("OutLineEnable", nameof(MarkFindSettings.OutlineEnabled), "轮廓输出使能", RunSection, true, advanced: true),
+            // 原厂 OutputMaskImageGroup（AlgorithmTab 里位于 ImageSourceGroup 之后、RoiSelectGroup 之前，
+            // 属「基本参数」页；Group.xml:2605-2617 单个 Boolean，默认 False）。
+            // 本方该工具的基本参数页尚未迁移，先挂运行参数页末尾，迁页时移回原位。
+            B("OutputMaskImage", nameof(MarkFindSettings.OutputMaskEnabled), "输出掩膜图像", RunSection, false),
             I("MarkLocationType", nameof(MarkFindSettings.MarkLocationType), "标记定位方式", RunSection, 0, 0, 10, advanced: true),
 
             // 运行参数 / 高级参数：X/Y 缩放范围（原件 RangScaleX/RangScaleY）

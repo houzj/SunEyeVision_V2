@@ -2000,6 +2000,11 @@ blockquote{border-left:4px solid #e2b13c;background:#fffaf0;margin:12px 0;paddin
 <p><strong>验证</strong>：Inspection <strong>158/158</strong>（新增「开关关闭→掩膜为空、打开→Gray8 且前景背景都有」与「图像对象声明」两条）；参数契约测试的参数总数由 39 改为 40 并补 <code>OutputMaskImage</code> 断言；全量 Rebuild 0 错误；UI 定向 <code>Scope=Framework|Tool=BlobAnalysis</code> <strong>171/171</strong>。</p>
 <p><strong>剩余同型工具</strong>：标记查找、轮廓匹配——同一套 5 层改动（设置/参数行/端口+ExtraOutputs/算法并集/图像对象），语义一致，因其行类型同样携带 <code>region</code>。</p>
 
+<h3>6.141 标记查找补出「输出掩膜图像」（2026-11-28，与 §6.140 同型）</h3>
+<p>与灰度匹配同一套五层：<code>MarkFindSettings.OutputMaskEnabled</code>（默认 false）→ <code>MarkFindFields</code> 表加 <code>B("OutputMaskImage", …, "输出掩膜图像", RunSection, false)</code>（原厂在基本参数页，本方该页未迁移，先挂运行参数页末尾）→ <code>MarkFindSchema.Mask = "output.mask"</code> + <code>MaskType</code>（<code>markfind.mask-image</code>）进 <code>Outputs</code>/<code>OutputDisplay</code> <strong>以及 manifest 的 <code>ExtraOutputs</code></strong> → <code>MarkFindSession</code> 在开关为真且有匹配时把 <code>UnionRegions(judged.Items)</code> 交 <code>HalMaskImage.FromRegion</code> → <code>imageObjects</code> 声明「输出掩膜图像」（<code>isMask:true</code>）。</p>
+<p><strong>验证</strong>：Inspection <strong>160/160</strong>（新增掩膜行为与声明两条；参数总数 59→60，断言加 <code>SharedGroupParameters</code>）；全量 Rebuild 0 错误；UI 定向 <code>MarkFind|Scope=Framework</code> <strong>167/167</strong>。</p>
+<p><strong>剩余</strong>：轮廓匹配（同型，最后一件）；标记查找的缩放搜索（#81）仍是独立任务。</p>
+
 <h2>七、阶段计划与门禁</h2>
 <table>
 <tr><th>阶段</th><th>内容</th><th>准出门（全部满足才进下一阶段）</th></tr>

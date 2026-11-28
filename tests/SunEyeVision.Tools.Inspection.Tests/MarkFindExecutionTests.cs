@@ -77,8 +77,7 @@ public sealed class MarkFindExecutionTests
 
     [Fact]
     public async Task Single_mark_is_located_with_pose_score_rows_and_display_geometry()
-    {
-        using var owner = new FrozenOutputResources();
+    {        using var owner = new FrozenOutputResources();
         const int markX = 20, markY = 20, offsetX = 17, offsetY = 11;
         var settings = new MarkFindSettings { ModelData = CreateTemplate(owner, Mark(Size, markX, markY)) };
         var outcome = await RunAsync(settings, Mark(Size, markX + offsetX, markY + offsetY), owner);
@@ -113,6 +112,33 @@ public sealed class MarkFindExecutionTests
         Assert.True(output.ResultGeometry.Passed);
         Assert.Contains(output.ResultGeometry.Groups, group => group.Role == ResultGeometryRole.Inspection);
         Assert.NotEmpty(output.DescribeResultRecords());
+    }
+
+    /// <summary>
+    /// 原厂 OutMask：把全部匹配目标的区域并集栅格成 8 位掩膜；由「输出掩膜图像」开关控制，
+    /// 关闭（默认）时不产出。
+    /// </summary>
+    [Fact]
+    public async Task Output_mask_follows_the_original_switch_and_covers_the_matched_region()
+    {
+        using var owner = new FrozenOutputResources();
+        const int markX = 20, markY = 20;
+        var template = CreateTemplate(owner, Mark(Size, markX, markY));
+        var image = Mark(Size, markX + 17, markY + 11);
+
+        using (var off = (await RunAsync(new MarkFindSettings { ModelData = template }, image, owner)).Output!)
+            Assert.Null(off.ToValues()[MarkFindSchema.Mask]);
+
+        using var on = (await RunAsync(
+            new MarkFindSettings { ModelData = template, OutputMaskEnabled = true }, image, owner)).Output!;
+        var mask = Assert.IsType<RecordValue>(on.ToValues()[MarkFindSchema.Mask]);
+        var pixels = mask.Get<IReadOnlyImage>(MarkFindSchema.MaskData);
+        Assert.Equal(PixelLayout.Gray8, pixels.Layout.Format);
+        Assert.Equal(Size, pixels.Width);
+        Assert.Equal(Size, pixels.Height);
+        var bytes = pixels.CopyPixels();
+        Assert.Contains(bytes, value => value == 255);
+        Assert.Contains(bytes, value => value == 0);
     }
 
     [Fact]

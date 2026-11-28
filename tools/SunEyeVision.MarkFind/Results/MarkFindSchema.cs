@@ -56,6 +56,22 @@ public static class MarkFindSchema
         new Port("failed-limits", TypeRef.SequenceOf(DataType.Text), false)
     });
     public static TypeRef RowsType { get; } = TypeRef.SequenceOf(ResultType);
+    /// <summary>
+    /// 原厂 OutputMask（<c>IMVSMarkFindModuDisplay.xml</c> 的 <c>Object Name="OutputMask"</c>
+    /// → 语言包 zh-cn.xaml:1971「输出掩膜图像」）：全部匹配目标区域的并集栅格图，
+    /// 由 <c>OutputMaskImageGroup</c> 开关（默认 False）控制是否产出。
+    /// </summary>
+    public const string Mask = "output.mask";
+    /// <summary>掩膜记录里的图像成员名（与 Blob 的掩膜记录同构）。</summary>
+    public const string MaskData = "data";
+    /// <summary>原厂 OutMask 记录：data/width/height/pixel-format。</summary>
+    public static TypeRef MaskType { get; } = TypeRef.RecordOf("markfind.mask-image", new[]
+    {
+        new Port(MaskData, TypeRef.ResourceOf(ResourceKind.Image)),
+        new Port("width", DataType.Integer, Storage: NumericStorage.Int32),
+        new Port("height", DataType.Integer, Storage: NumericStorage.Int32),
+        new Port("pixel-format", DataType.Integer, Storage: NumericStorage.Int32)
+    });
 
     public static IReadOnlyList<Port> Outputs { get; } = Array.AsReadOnly(new[]
     {
@@ -69,6 +85,7 @@ public static class MarkFindSchema
         new Port(Boxes, TypeRef.SequenceOf(BoxType)),
         new Port(OutlinePoints, OutlineSetType, Nullable: true),
         new Port(OutputFixture, FixtureDeclarations.Info, Nullable: true),
+        new Port(Mask, MaskType, Nullable: true),
         new Port(Rows, RowsType)
     });
 
@@ -84,6 +101,7 @@ public static class MarkFindSchema
         new OutputDisplayNode(Boxes, "匹配框"),
         new OutputDisplayNode(OutlinePoints, "轮廓点"),
         new OutputDisplayNode(OutputFixture, "位置修正"),
+        new OutputDisplayNode(Mask, "输出掩膜", isAuxiliaryImage: true),
         new OutputDisplayNode(Rows, "匹配结果行")
     });
 
@@ -100,4 +118,19 @@ public static class MarkFindSchema
             ["height"] = (double)(float)height,
             ["angle-degrees"] = (double)(float)angleDegrees
         });
+
+    /// <summary>把掩膜图像冻结成原厂 OutMask 记录；掩膜固定是 RegionToBin 产出的 8 位单通道图。</summary>
+    internal static RecordValue FreezeMask(IReadOnlyImage image)
+    {
+        ArgumentNullException.ThrowIfNull(image);
+        if (image.Layout.Format != PixelLayout.Gray8)
+            throw new ArgumentException("输出掩膜必须是 8 位单通道图像，实际为 " + image.Layout.Format + "。");
+        return new(MaskType, new Dictionary<string, object?>
+        {
+            [MaskData] = image,
+            ["width"] = (long)image.Width,
+            ["height"] = (long)image.Height,
+            ["pixel-format"] = 17301505L
+        });
+    }
 }

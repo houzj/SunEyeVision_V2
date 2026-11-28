@@ -198,4 +198,19 @@ public sealed class MarkFindDisplayContractTests
         Assert.Equal("ModuleStatus:{0}MatchNum:{1} ", record.Content);
         Assert.Equal(new[] { MarkFindSchema.Status, MarkFindSchema.Count }, record.Mapping);
     }
+
+    /// <summary>
+    /// 原厂 Display.xml 的图像对象 <c>Object Name="OutputMask"</c>（语言包 zh-cn.xaml:1971
+    /// 「输出掩膜图像」）决定结果区图像下拉的条目名；掩膜按 DisplayImageListDecorator.cs:269 排末尾。
+    /// </summary>
+    [Fact]
+    public void Result_declares_the_original_output_mask_image_object()
+    {
+        var schema = new MarkFindTool().ResultSchema;
+        var image = Assert.Single(schema.ImageObjects);
+        Assert.Equal(MarkFindSchema.Mask, image.PortId);
+        Assert.Equal("输出掩膜图像", image.ObjectName);
+        Assert.True(image.IsMask);
+        Assert.Contains(schema.Outputs, port => port.Id == image.PortId);
+    }
 }

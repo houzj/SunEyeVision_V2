@@ -26,14 +26,25 @@ public sealed class MarkFindParameterContractTests
         "FeatureMatchType", "RotationAngle", "RotationStep", "ProjectionInterval", "MarkType", "MaskType"
     };
 
+    /// <summary>
+    /// 共享组参数（AlgorithmTab 里链接 Group.xml）：<c>OutputMaskImageGroup</c> 的
+    /// Boolean <c>OutputMaskImage</c>，默认 False。
+    /// </summary>
+    private static readonly string[] SharedGroupParameters =
+    {
+        "OutputMaskImage"
+    };
+
     [Fact]
     public void Every_original_parameter_is_declared_with_its_original_name()
     {
         var names = MarkFindFields.All.Select(field => field.VirtualMachineName).ToHashSet(StringComparer.Ordinal);
         Assert.Equal(47, RunParameters.Length);
-        foreach (var name in RunParameters.Concat(TemplateParameters)) Assert.Contains(name, names);
-        Assert.Equal(RunParameters.Length + TemplateParameters.Length, MarkFindFields.All.Count);
-        Assert.Equal(59, MarkFindFields.Schema.Inputs.Count);
+        foreach (var name in RunParameters.Concat(TemplateParameters).Concat(SharedGroupParameters))
+            Assert.Contains(name, names);
+        Assert.Equal(RunParameters.Length + TemplateParameters.Length + SharedGroupParameters.Length,
+            MarkFindFields.All.Count);
+        Assert.Equal(60, MarkFindFields.Schema.Inputs.Count);
     }
 
     [Fact]

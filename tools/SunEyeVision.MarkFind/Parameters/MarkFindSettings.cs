@@ -119,6 +119,11 @@ public sealed record MarkFindSettings : IToolSettings<MarkFindSettings>
     public int TimeOut { get; init; }
     /// <summary>原件 OutLineEnable：默认 True，输出匹配轮廓点。</summary>
     public bool OutlineEnabled { get; init; } = true;
+    /// <summary>
+    /// 原件 OutputMaskImageGroup 的 Boolean OutputMaskImage（默认 False）：
+    /// 打开时把全部匹配目标的区域并集栅格成掩膜图输出（output.mask）。
+    /// </summary>
+    public bool OutputMaskEnabled { get; init; }
     /// <summary>原件 MarkLocationType：默认 0。取值语义未取证，非 0 即拒绝。</summary>
     public int MarkLocationType { get; init; }
 

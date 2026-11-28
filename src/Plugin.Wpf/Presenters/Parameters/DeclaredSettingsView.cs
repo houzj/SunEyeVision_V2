@@ -16,6 +16,8 @@ public sealed class DeclaredSettingsView : ContentControl,IToolSettingsView
     private DeclaredFieldsView? _fields;
     private FrameworkElement? _inputContent;
     private INativeInputComposition? _inputComposition;
+    /// <summary>平台按声明装配的基本参数页（ROI 组 + 位置修正）。为空表示工具自己装配。</summary>
+    private NativeStandardBasicPage? _standardPage;
     private IReadOnlyList<FrameworkElement> _additionalContents=Array.Empty<FrameworkElement>();
     private long _generation;
     private DispatcherOperation? _pendingNumericRead;
@@ -143,6 +145,8 @@ public sealed class DeclaredSettingsView : ContentControl,IToolSettingsView
         _additionalContents=additional.Where(item=>retainAdditional?.Contains(item)==true).ToArray();
         _fields=null;_inputContent=ReferenceEquals(input,retainInput)?input:null;_inputComposition=ReferenceEquals(input,retainInput)?composition:null;
         var cleanup=new List<Action>{()=>Content=null,()=>pendingRead?.Abort()};
+        var standard=_standardPage;_standardPage=null;
+        if(standard is not null)cleanup.Add(standard.Dispose);
         if(fields is not null)
         {
             foreach(var field in fields.Fields)field.Changed-=OnChanged;
@@ -258,6 +262,13 @@ public sealed class DeclaredSettingsView : ContentControl,IToolSettingsView
                 }
                 var pageInput=StringComparer.Ordinal.Equals(page,inputPage)?createdInput:null;
                 options.PageBuilt?.Invoke(page,built,pageInput);
+                // 工具把标准基本页规格交给平台：ROI 组与位置修正由 NativeStandardBasicPage 装配，
+                // 工具不再持有页面宿主。规格为空表示该工具仍自己装配。
+                if(options.StandardBasicPage is {} standardSpec&&pageInput is DeclaredInputFieldsView standardInputs)
+                {
+                    _standardPage?.Dispose();
+                    _standardPage=NativeStandardBasicPage.Compose(standardInputs,built,options,standardSpec);
+                }
             },SelectedPageIndex,eagerlyComposePages:options.EagerlyComposePages,cameraSources:options.CameraSources,
             pageOnlyPages:options.PageOnlyPages,
             hiddenPages:options.HiddenPages,

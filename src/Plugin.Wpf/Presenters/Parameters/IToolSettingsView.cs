@@ -59,6 +59,10 @@ IReadOnlyDictionary<string,ICameraSelectionSource>? CameraSources=null,
     IReadOnlyList<(string Page,string Section)>? ExtraSections=null,
     IReadOnlyList<NativeVisibilityDisplayOptions>? VisibilityDisplays=null,
     Action<string,DeclaredFieldsView,FrameworkElement?>? PageBuilt=null,
+    // 基本参数页由平台按声明装配：工具只提供 ROI/Assist 组合工厂与字段身份，
+    // 行抑制、ROI 编辑宿主、位置修正开关与生命周期由 NativeStandardBasicPage 统一完成。
+    // 为空表示工具自己装配（现状），迁移到声明装配的工具才设置它。
+    NativeStandardBasicPageSpec? StandardBasicPage=null,
     Func<DeclaredFieldsView,FrameworkElement>? InputContentFactory=null,
     bool EagerlyComposePages=false,
     Func<string,ParameterSetting>? ReadInputSetting=null,

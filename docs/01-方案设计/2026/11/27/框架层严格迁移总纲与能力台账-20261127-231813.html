@@ -1501,6 +1501,71 @@ blockquote{border-left:4px solid #e2b13c;background:#fffaf0;margin:12px 0;paddin
 
 <p><strong>EE 小结（结果区整链现状）</strong>：E3–E6、E8、E9、E11、E12 已到实现/配置级；E10 只剩“用户改动写回的时机”与“老方案缺 <code>[Display]</code> 的补全”两点未证；<code>TextShape.AddMultiText</code> 内部排版（字号/角度/对齐的像素算法）未展开。这三点不影响 B2 的结构设计，可随 B2 实施时顺手补。</p>
 
+<h3>6.102 画布：缩放档位、框选、连线与端口（2026-11-28，实现级，EC 批量）</h3>
+<p><strong>缩放（<code>VMControls.WPF.Base/ZoomArea.xaml.cs</code>）</strong></p>
+<ul>
+<li>档位表写死：<code>_ZoomTicks = {0.1, 0.2, …, 1.9, 2.0}</code>，共 20 档，步长 0.1，默认索引 = <code>IndexOf(1.0)</code>（<code>:23-29</code>）。</li>
+<li>滚轮只改<strong>档位索引</strong>（<code>Delta&lt;0</code> 减一、<code>&gt;0</code> 加一），并夹在 <code>0..Ticks.Count-1</code>（<code>:462-480</code>）——不是连续缩放。</li>
+<li>缩放后把滚动偏移按比例回填：<code>ScrollToHorizontalOffset(视口X / 视口宽 × ExtentWidth)</code> 同式处理纵向（<code>:388-409</code>），保证缩放中心不跳。</li>
+</ul>
+
+<p><strong>框选（<code>ItemsPage.cs</code>）</strong></p>
+<ul>
+<li>鼠标抬起时以 <code>new Rect(startPointofPage, 当前点)</code> 求矩形，调 <code>GetItemsByRect(rect)</code>；有命中才继续（<code>:618-655</code>）。</li>
+<li>命中后三件事：<code>CurBoxOfItems = itemsByRect</code>（命中节点集合）→ <code>RectDragPanalRect = GetBoxRect()</code>（外包框矩形）→ <code>IsShowRectDragPanal = true</code>。</li>
+<li><code>GetBoxRect()</code> = 所有命中节点的包围盒，再 <strong><code>Inflate(10.0, 10.0)</code></strong>（<code>:604-610</code>）——这就是外包框比节点本身大一圈的来源。</li>
+<li>编辑注释模式下属另一条路径：矩形宽高 ≥ <code>CommentBox.MinWidth/MinHeight</code> 时创建注释框，不进入节点框选（<code>:636-644</code>）。</li>
+</ul>
+
+<p><strong>连线（<code>Connection.xaml.cs</code>）</strong></p>
+<ul>
+<li><code>Connection : Shape</code>，几何固定由<strong>两个 Figure</strong> 组成：折线 <code>figureOfPolyline</code>（不闭合、不填充）+ 箭头 <code>figureOfArrow</code>（闭合）（<code>:296-316</code>）。</li>
+<li>绑定身份：<code>SourceIndex</code>/<code>TargetIndex</code>（端口序号，默认 -1）、<code>SourceItem</code>/<code>TargetItem</code>、<code>StartPosition</code>/<code>EndPosition</code>、<code>PathPoints</code>（折点列表）（<code>:290-305</code>）。<strong>连线的形状来自 PathPoints，不是运行时算贝塞尔</strong>。</li>
+<li>箭头：<code>figureOfArrow.StartPoint = point2 + 5.0 * vector * matrix</code>，箭头尺寸随缩放矩阵走（<code>:770-772</code>）。</li>
+</ul>
+
+<p><strong>端口（<code>Connector.xaml.cs</code>）</strong></p>
+<ul>
+<li>命中判定用 <code>VisualTreeHelper.HitTest</code>，按可视化树找 <code>DiagramItem</code>（跳过 <code>AdornerLayer</code>），命中即 <code>element = diagramItem</code>（<code>:246-262</code>）。</li>
+<li>悬停切换显示：<code>oldItem.SetConnectorDisplay(false)</code> → <code>element.SetConnectorDisplay(true)</code>（<code>:262-274</code>）；即端口不是常显，而是“拖线经过/悬停时显示”。</li>
+</ul>
+
+<p><strong>节点状态属性（<code>DiagramItem.xaml.cs</code>）</strong>：<code>IsModuleFailed</code>（<code>bool?</code>，默认 <code>false</code>）、<code>RunState</code>（<code>bool?</code>，默认 <code>null</code>）——<code>null</code> 表示“未运行”，<code>true/false</code> 才是 OK/NG；状态视觉由模板触发器消费（模板见 <code>base/diagramitemtemplate.xaml</code>，A1 已核色值与状态条）。</p>
+
+<h3>6.103 参数页宿主：谁建页签、谁建行（2026-11-28，实现级，ED 批量）</h3>
+<p><strong><code>ParamsConfigControlBase.xaml.cs</code></strong>（547 行）是参数页的唯一入口，链路固定：</p>
+<ol>
+<li>DP <code>ParamsConfig</code>（<code>IParamsConfig</code>）变化 → 先 <code>AlgorithmTabRoot.Dispose()</code> 释放旧树（<code>:208-215</code>）。</li>
+<li><code>LoadModuleControlDLL(paramsConfig)</code> 加载模块自带控件 DLL（工具厂商 UI 的接缝，<code>:217</code>）。</li>
+<li>取模型：<code>paramsConfig is ModuleParam</code> → <code>param.GetParamRoot()</code>；否则 <code>new AlgorithmTabRoot(paramsConfig)</code>（<code>:220-222</code>）。</li>
+<li>按当前语言切换窗口尺寸：<code>GetLang("Language") == "English"</code> 用 <code>ENCustomTabWidth/Height</code>，否则 <code>ZHCustomTabWidth/Height</code>（<code>:223-243</code>）。</li>
+<li><code>algorithmTabRoot2.DoIniter()</code> → <code>GetItemsValueUnit()</code> → 赋 <code>DataContext</code>，并双向绑 <code>IsOpenSubWindow</code>（<code>:244-252</code>）。</li>
+</ol>
+<p><strong><code>ParamsTabUserControl</code></strong>（<code>XmlUi/Apps.XmlUI</code>，108 行代码 + 纯模板）：</p>
+<ul>
+<li>模板里 <code>TabControlFx ItemsSource="{Binding TabsA}" SelectedIndex="{Binding TabIndex, Mode=TwoWay}"</code>；页签标题 <code>{Lang:ResourceBinding NameA}</code>，可见性绑 <code>IsVisible</code>（<code>ParamsTabUserControl.xaml</code>）。</li>
+<li>页签内容两套模板：默认 <code>listTab</code>（<code>ParamListView</code>，按 <code>GroupName</code> 分组）；<code>TabTypeEnum.Panal</code> 时切 <code>gridPanal</code>（单 <code>ParamUserControl</code>）。</li>
+<li>因此<strong>页签与行都不是代码 new 出来的，而是 <code>AlgorithmTabRoot</code>（XmlUi）把 XML 变成 <code>TabsA</code> 集合后由模板渲染</strong>；工具侧只提供 XML 声明与可选控件 DLL。</li>
+</ul>
+
+<h3>6.104 工具声明三件套的真实分工（2026-11-28，配置级，EG 批量）</h3>
+<p>原厂安装目录共 <strong>161 个 <code>ToolItemInfo.xml</code></strong>（=161 个工具模块目录），每个分类目录的 <code>ToolGroup.xml</code> 只有 <code>name</code>/<code>priority</code> 两项（如 <code>LogicTools priority=13</code>），<strong>工具清单不在这里</strong>，而是靠扫描子目录。</p>
+<p>以帧平均 <code>ImageProcessing/IMVSFrameMeanModu</code> 为例，四份文件各管一件事：</p>
+<table>
+<tr><th>文件</th><th>职责</th><th>实例内容</th></tr>
+<tr><td><code>ToolItemInfo.xml</code></td><td>工具箱身份：名称、排序、提示、帮助</td><td><code>name=IMVSFrameMeanModu</code>、<code>priority=19</code>、<code>helpUrl=GUID-…</code>；<strong>没有 <code>displayType</code> → 默认矩形节点</strong></td></tr>
+<tr><td><code>IMVSFrameMeanModu.xml</code></td><td><strong>参数根 + 端口定义</strong></td><td>Base 段（ServerRepAddress/ModuleName/IsLoalModule/ModuleViewMode/ModuleDisplayName/ModuleHelp/IsSaveTabXml）；<strong>Input</strong>：<code>InputImage</code>（<code>Combination Style="IMAGE"</code>，含 InImage/image、InImageWidth/Height/PixelFormat/int，全 <code>IsForce=true</code>）；<strong>Output</strong>：<code>ModuRunTime</code>/<code>ModuStatus</code>/<code>ImgCount</code> + <code>OutputImage</code>（IMAGE，IsArray=false）+ <code>ROI</code>（<code>Style="ROIBOX"</code>，内含 <code>DetectRectCenterPoint</code>（POINT：X/Y）与 DetectWidth/Height/Angle，<code>IsForce=false</code>）</td></tr>
+<tr><td><code>*Algorithm.xml</code></td><td>算法私有参数（不进端口、不进界面）</td><td>只有 <code>ProcStep</code> 默认 1（<code>RoiType</code> 整段被注释掉）</td></tr>
+<tr><td><code>*AlgorithmTab.xml</code></td><td>参数页结构</td><td><code>Tab_Basic Params</code> 里用 <code>GroupLinkItem</code> 引共享组 <code>ImageSourceGroup</code>；注释掉的 ROI 段保留 <code>RadioSelecter</code> + <code>Triggers/Setters</code>（<code>VisibleOperation</code>、<code>SetValueNullOperaion</code>）示例</td></tr>
+</table>
+<p><strong>结论</strong>：<strong>端口定义在 <code>&lt;模块&gt;.xml</code> 的 Input/Output 段</strong>，不是 <code>Algorithm.xml</code>；界面只在 <code>AlgorithmTab.xml</code>；身份在 <code>ToolItemInfo.xml</code>。三处各一个来源，互不复制——这正好对上本方“工具层只留 XML + Settings + 算法”的目标。</p>
+
+<h3>6.105 方案保存与语言解析的落点（2026-11-28，EF 部分）</h3>
+<ul>
+<li><strong>保存</strong>：界面菜单 <code>TitleMenueItemData.SaveSolution()</code> → <code>ProjectManager.GetInstance().SaveSolution()</code>；<code>ProjectManager</code> 提供 <code>SaveSolution(path, password, task)</code>、<code>AnotherSaveSolution(afterSaveTask, bDisplayProgress, isRemoteSave)</code>、<code>LoadSolution(...)</code> 与 <code>ItemsPage.OnLoadSolution</code> 事件（<code>HostShell/ExeEntry/VisionMaster.Project/ProjectManager.cs:149-218、498-506</code>）。<strong>具体序列化实现未在托管代码里展开</strong>（推断走原生/共享内存），本方可按自己的 <code>.solution</code> 合同实现，只需保留“保存/加载/远程保存”三种入口语义。</li>
+<li><strong>语言</strong>：资源文件为 <code>Lang/zh-cn.xaml</code> 与 <code>gateway-zh-cn.xaml</code>；取词 API <code>AppLocalizationService.GetLang(key)</code>（服务本体在未反编译的 <code>Apps.Localization</code> 程序集）；XAML 侧统一用 <code>{Lang:ResourceBinding NameA}</code> 标记扩展绑定——<strong>语言解析发生在绑定层，不是代码里查表后赋值</strong>。这也解释了为什么原厂 XML 里存的是语言键（<code>RunParam_Group Module</code> 等）而不是中文串。</li>
+</ul>
+
 <h2>七、阶段计划与门禁</h2>
 <table>
 <tr><th>阶段</th><th>内容</th><th>准出门（全部满足才进下一阶段）</th></tr>

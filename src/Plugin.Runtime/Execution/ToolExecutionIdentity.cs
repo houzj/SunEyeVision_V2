@@ -21,6 +21,7 @@ public sealed class ToolExecutionOwner
     private readonly Dictionary<string, ScopeAdmissions> _latest = new(StringComparer.Ordinal);
     private Guid _activeRoot;
     private bool _retired;
+    private long _executeCount;
     private int _activeRuns;
     private bool _documentMutation;
     private int _documentMutationThread, _documentMutationDepth;
@@ -52,8 +53,12 @@ public sealed class ToolExecutionOwner
         }
     }
 
+    /// <summary>原厂以流程执行计数作为结果/历史/渲染的时间线；每次执行前由宿主分配一次。</summary>
+    public long NextExecuteCount() { lock (_gate) return ++_executeCount; }
+
     public ToolExecutionIdentity Begin(string nodeId, Guid runId, string contractIdentity,
-        CancellationToken cancellationToken = default, Func<bool>? admission = null, Guid rootRunId = default)
+        CancellationToken cancellationToken = default, Func<bool>? admission = null, Guid rootRunId = default,
+        long executeCount = 0)
     {
         lock (_gate)
         {
@@ -68,7 +73,7 @@ public sealed class ToolExecutionOwner
             if(!_latest.TryGetValue(nodeId,out var admitted) || admitted.Root!=root)
                 _latest[nodeId]=admitted=new ScopeAdmissions(root);
             admitted.Requests[runId]=requestId;
-            return new ToolExecutionIdentity(this, nodeId, generation, runId, requestId, contractIdentity, cancellationToken, admission, rootRunId);
+            return new ToolExecutionIdentity(this, nodeId, generation, runId, requestId, contractIdentity, cancellationToken, admission, rootRunId, executeCount);
         }
     }
 
@@ -193,17 +198,19 @@ public sealed class ToolExecutionOwner
 
 public sealed class ToolExecutionIdentity
 {
-    private sealed class AttemptState(string contractIdentity)
+    private sealed class AttemptState(string contractIdentity, long executeCount)
     {
         internal string ContractIdentity = contractIdentity;
+        internal readonly long ExecuteCount = executeCount;
         internal bool CallbacksOpen = true;
         internal bool ExecutionStarted;
         internal int ResultCaptured;
     }
     private readonly AttemptState _attempt;
     internal ToolExecutionIdentity(ToolExecutionOwner owner, string nodeId, Guid generation, Guid runId, Guid requestId,
-        string contractIdentity, CancellationToken cancellationToken, Func<bool>? admission, Guid rootRunId = default)
-        : this(owner,nodeId,generation,runId,requestId,cancellationToken,admission,rootRunId,new AttemptState(contractIdentity)) { }
+        string contractIdentity, CancellationToken cancellationToken, Func<bool>? admission, Guid rootRunId = default,
+        long executeCount = 0)
+        : this(owner,nodeId,generation,runId,requestId,cancellationToken,admission,rootRunId,new AttemptState(contractIdentity, executeCount)) { }
     private ToolExecutionIdentity(ToolExecutionOwner owner, string nodeId, Guid generation, Guid runId, Guid requestId,
         CancellationToken cancellationToken, Func<bool>? admission, Guid rootRunId, AttemptState attempt)
     { Owner = owner; NodeId = nodeId; NodeGeneration = generation; RunId = runId; RootRunId = rootRunId == Guid.Empty ? runId : rootRunId; RequestId = requestId; CancellationToken = cancellationToken; Admission = admission; _attempt=attempt; }
@@ -213,6 +220,8 @@ public sealed class ToolExecutionIdentity
     public Guid RunId { get; }
     public Guid RootRunId { get; }
     public Guid RequestId { get; }
+    /// <summary>原厂 ExecuteCount：同一方案内单调递增，结果/历史/渲染共用这条时间线。</summary>
+    public long ExecuteCount => _attempt.ExecuteCount;
     public string ContractIdentity => Volatile.Read(ref _attempt.ContractIdentity);
     public CancellationToken CancellationToken { get; }
     internal Func<bool>? Admission { get; }
@@ -243,6 +252,6 @@ public sealed class ToolExecutionIdentity
     public SunEyeVision.Plugin.Contracts.RunIdentity ToInvocationIdentity(string localNodeId)
     {
         if (string.IsNullOrWhiteSpace(localNodeId)) throw new ArgumentException("A scope-local node identity is required.", nameof(localNodeId));
-        return new(Owner.Id, RootRunId, RunId, localNodeId, RequestId);
+        return new(Owner.Id, RootRunId, RunId, localNodeId, RequestId, ExecuteCount);
     }
 }

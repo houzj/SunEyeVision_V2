@@ -95,19 +95,13 @@ public sealed partial class DocumentSession
         try { previous?.Dispose(); } catch (Exception error) { LastRuntimeReleaseError = error; }
         foreach (var publication in invalidated)
             try { publication.Dispose(); } catch (Exception error) { LastRuntimeReleaseError = error; }
-        Guid? retiredVersion = null;
+        // 旧轮不在此退役：结果存储按原厂缓冲深度（6 轮）保留，超出时自行淘汰。
         lock (_gate)
         {
-            if (_resultVersions.TryGetValue(source, out var priorVersion)) retiredVersion = priorVersion;
             _resultVersions[source] = identity.RequestId;
-            _resultStore.Publish(identity.RequestId, result);
+            _resultStore.Publish(source.WorkflowId + "/" + source.NodeId, identity.RequestId, result);
         }
-        if (retiredVersion is { } oldVersion && oldVersion != identity.RequestId)
-        {
-            _resultStore.Retire(oldVersion);
-            RuntimeLifecycleProbe.Log($"result-store-retired version={oldVersion}");
-        }
-        RuntimeLifecycleProbe.Log($"result-store-published version={identity.RequestId} node={source.WorkflowId}/{source.NodeId}");
+        RuntimeLifecycleProbe.Log($"result-store-published version={identity.RequestId} count={result.Identity.ExecuteCount} node={source.WorkflowId}/{source.NodeId}");
         if (post) PostRuntimeChanges();
         PostResultVersion(source, identity.RequestId, result.Identity);
         PostResultAvailable(source, result.Identity);

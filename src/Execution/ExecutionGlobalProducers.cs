@@ -7,7 +7,8 @@ namespace SunEyeVision.Execution;
 internal static class ExecutionGlobalProducers
 {
     internal static void Complete(ExecutionRunRequest request, string completedNode, Guid rootRunId, Guid scopeId,
-        CancellationToken cancellation, IReadOnlyDictionary<BindingNodeId, RunIdentity> expected,
+        long executeCount, CancellationToken cancellation,
+        IReadOnlyDictionary<BindingNodeId, RunIdentity> expected,
         IReadOnlyDictionary<string, DeclaredOutputSnapshot> results)
     {
         var operations = request.GlobalProducers.Where(operation => operation.Source.ScopeId == request.Workflow.WorkflowId
@@ -25,7 +26,8 @@ internal static class ExecutionGlobalProducers
             if (workflow.Nodes.Any(item => item.Node.NodeId == operation.OperationId))
                 throw new InvalidOperationException("全局生产身份与节点身份冲突。 ");
             var identity = workflow.Owner.Begin(ExecutionNodeSnapshot.MakeOwnerDomainId(workflow.WorkflowId, operation.OperationId),
-                scopeId, FoundationContract.Major + "." + FoundationContract.Minor, cancellation, rootRunId: rootRunId);
+                scopeId, FoundationContract.Major + "." + FoundationContract.Minor, cancellation, rootRunId: rootRunId,
+                executeCount: executeCount);
             try
             {
                 using var executing = workflow.Owner.EnterRun(identity);

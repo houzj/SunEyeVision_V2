@@ -1020,6 +1020,59 @@ blockquote{border-left:4px solid #e2b13c;background:#fffaf0;margin:12px 0;paddin
 <li>把上述语义接入结果区五面（与 §6.77 的联动清单合并验收）。</li>
 </ol>
 
+<h3>6.80 总纲：完整方案与六个实施批次（2026-11-28）</h3>
+<p><strong>为什么合并</strong>：前面按 P1–P4、W1–W6、T0–T3 分组推进，粒度太细，导致同一件事分多轮征询与重复验收。现按用户决定合并为<strong>一条完整方案 + 六个粗粒度批次</strong>，一批做成一条完整链再交付；本节的边界与批次即为后续实施依据。</p>
+
+<p><strong>一、边界（W6 冻结，见 §6.74）</strong></p>
+<ul>
+<li>工具只提供：身份/目录元数据（模块类型名、显示类型、图标、帮助键）；设置记录与参数契约；原厂 XML 声明资产；结果声明与显示设置；算法入口与执行接缝（输入裁剪、休眠补值、参数联动、引用源、运行时初始化）。</li>
+<li>平台提供：参数页渲染、ROI 组装配、语言、结果显示（当前结果表/图像/历史/帮助/结果树）、绘制、执行时间线与背压、持久化身份。</li>
+<li>不再新增自研中间契约，不在平台与工具之间来回搬；工具侧只允许“删代码 + 引用声明”。</li>
+</ul>
+
+<p><strong>二、已完成（W1–W6）</strong>：W1 <code>61917429c</code>（参数模型单源）、W2 <code>0cfd83067</code>（参数页归平台）、W3 <code>17ca01e3a</code>（ROI 组归平台）、W4 部分 <code>2c87741a1</code>/<code>3fe16e668</code>/<code>48e6572f4</code>/<code>e8eeb82a7</code>（结果声明/图像对象/显示声明解析/帮助键）、W5 <code>1d716f8af</code>（语言归平台，净删 779 行）、W6 <code>ee3d6f1f1</code>（契约冻结）。验收：Release 0 错误、UI 442/442、Blob 156/156、Inspection 153/153。</p>
+
+<p><strong>三、六批（本次成片实施）</strong></p>
+<table>
+<tr><th>批次</th><th>范围</th><th>依赖</th><th>验收</th></tr>
+<tr><td><b>B1 执行语义接缝</b></td><td>① 单调执行计数作为全链路时间线；② 渲染忙丢弃 + 完成补渲染；③ 结果按计数保留 N 轮（对应原厂 <code>SetModuleResultBuffer(…,6)</code>）；④ 停止/失败：已完成保留、未完成不发布、历史不追加（§6.79 五、六）</td><td>无</td><td>连续运行不串轮；忙时不抢渲染；停止后结果与历史符合原厂；Release + UI 全量 + Blob 定向</td></tr>
+<tr><td><b>B2 结果区五面成片</b></td><td>结果值名映射；当前结果表按 <code>datalist</code>+<code>Colume</code>；行选中联动（按行号重取显示对象值→高亮/重画/十字线）；图像下拉与整轮刷新；模块结果树身份；W4 presentation 合一（§6.77 十）</td><td>B1</td><td>同方案逐项对照：9 列与行值、行选中高亮、图像下拉 4 项与顺序、切节点五面同步、不显示旧轮结果</td></tr>
+<tr><td><b>B3 显示声明整链</b></td><td>绘制规则（rect/point/outlinepoint/polygon/annularsector/text）、图上文字模板、显示设置项与保存身份（E2/E4/E3/G3）</td><td>B2</td><td>显示对象可画出、设置保存重开一致、未实现类型直接报错</td></tr>
+<tr><td><b>B4 Blob 收尾（范本）</b></td><td>删掉工具侧剩余显示/表单/文案代码，3,956 行 → ≤2,000</td><td>B1–B3</td><td>Blob 定向 156 全绿 + 参数页真实操作 + 结果页比对 + 旧方案可开</td></tr>
+<tr><td><b>B5 工具批量迁移</b></td><td>小工具 9 → 中工具 6 → ContourMatch，一条 SOP</td><td>B4</td><td>每工具页面/结果与原厂一致，目录只剩 XML + Settings + 算法，定向用例全绿</td></tr>
+<tr><td><b>B6 全量回归与收口</b></td><td>全量构建、各工具定向回归、台账定稿、人工验收清单</td><td>B5</td><td>0 错误、全绿、未验项单列</td></tr>
+</table>
+
+<p><strong>四、B1 实施步骤</strong>：① 运行开始分配单调计数（<code>src/Execution</code>），随执行请求/节点调用/结果快照携带；② 结果存储按计数保留最近 N 轮，旧轮退役不影响当前显示；③ 渲染侧加忙判定与待渲染信号，忙丢弃、完成后补一次；④ 校准取消/停止路径的发布与历史追加；⑤ 接入结果区，以计数为唯一新鲜度依据。</p>
+
+<p><strong>五、验证与记录</strong>：每批跑全量 Release + UI 全量 + 该批定向用例；手测场景（连续运行、运行中切节点、停止、忙渲染）如实记录；未取证项（A6/A9/B8/C6/C9/D5/E2/G3/H4）随批次补证，不阻塞已证部分。</p>
+
+<h3>6.81 B1 执行语义接缝（执行计数 / 缓冲深度 / 停止语义，2026-11-28）</h3>
+<p><strong>原厂证据</strong>：流程状态回调带 <code>nExecuteCount</code>（<code>ModuleResultView.xaml.cs:648-670</code>）；渲染交换以 <code>(procID, ExecuteCount)</code> 为单位（<code>RenderDataCenter.cs:238-252</code>）；结果缓冲深度由宿主下发 <code>SetModuleResultBuffer(isMulti, 6)</code>（<code>ProcedureRunData.cs:198-199</code>）；渲染忙时丢弃本轮、完成后补渲染（<code>ModuleResultView.xaml.cs:533-543、648-700</code>）。</p>
+
+<p><strong>一、单调执行计数</strong></p>
+<ul>
+<li><code>ToolExecutionOwner.NextExecuteCount()</code>：方案级单调计数，加锁自增；<code>ToolExecutionIdentity.ExecuteCount</code> 随身份携带。</li>
+<li><code>WorkflowExecutionEngine.ExecuteAsync</code> 在每次流程执行开始时分配一次（连续运行每轮一个计数），传给该轮所有节点身份、全局生产身份与调试执行身份。</li>
+<li><code>RunIdentity</code> 增加第 6 位 <code>long ExecuteCount = 0</code>（默认值保证既有 5 参构造仍编译，全库无工具/SDK 构造该结构）；结果快照、历史、渲染可只读这一条时间线，不再靠实例身份推断新鲜度。</li>
+</ul>
+
+<p><strong>二、结果缓冲深度</strong></p>
+<ul>
+<li><code>ResultStore</code> 改为按节点槽保留最近 <code>RetainedRounds = 6</code> 轮（对应原厂缓冲深度），第 7 轮淘汰最旧并触发 <code>Retired</code>；<code>Retire</code>/<code>Clear</code> 同步维护槽内顺序；发布重复版本直接报错。</li>
+<li>结果接纳处不再立即退役上一轮（原为“只留一份”），改为交给存储按深度淘汰；日志记录本轮 <code>count</code>。</li>
+</ul>
+
+<p><strong>三、渲染背压</strong></p>
+<p>会话通知队列已具备原厂语义：排空时 <code>NotifyRuntimeResult</code> 只投递“当前发布”的那一轮（<code>RuntimePublications.cs:46-54</code>），中间轮次被丢弃；最终轮必然投递并触发一次完整重绘——等价“忙丢弃 + 完成补渲染”。迁移后遗留且全库零引用的 <code>ResultDispatchQueue</code>/<code>ResultDispatchLease</code> 与这套机制重复，已删除。</p>
+
+<p><strong>四、停止/失败语义</strong></p>
+<p>引擎只在节点完成时调用 <code>AcceptResult</code>（<code>WorkflowExecutionEngine.cs:197</code>）；取消路径只把未完成节点写入本次 <code>ExecutionResult</code>（状态 <code>Cancelled</code>），不发布、不追加历史，已完成节点保留。新增用例固化该语义。</p>
+
+<p><strong>验证</strong>：<code>SunEyeVision.Execution.Tests</code> 22/22（含新增“连续运行执行计数单调递增”“停止保留已完成结果且不发布未完成节点”）；UI 全量 442/442；Blob 156/156；全量 Release 0 错误。</p>
+
+<p><strong>未验/遗留</strong>：① 真实连续运行（高频 + 运行中停止）手测待人工执行；② 缓冲 6 轮目前无读取消费者，B2 做“按行号重取显示对象值/历史轮次”时接入；③ <code>ExecuteCount</code> 为方案级而非单流程级（原厂为流程级），因我方单批次可含多流程，时间线语义等价，暂不细分。</p>
+
 <h2>七、阶段计划与门禁</h2>
 <table>
 <tr><th>阶段</th><th>内容</th><th>准出门（全部满足才进下一阶段）</th></tr>

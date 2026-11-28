@@ -49,8 +49,11 @@ public interface IToolExecutionFilter
 {
     bool ShouldExecute(object settings);
 }
-/// <summary>RequestId is the original admission Guid, never a derived counter or hash.</summary>
-public readonly record struct RunIdentity(Guid DocumentSessionId, Guid RunId, Guid ScopeId, string NodeId, Guid RequestId);
+/// <summary>RequestId is the original admission Guid, never a derived counter or hash.
+/// ExecuteCount is the host's monotonic run counter (原厂 ExecuteCount): results, history and
+/// rendering read freshness from this single timeline instead of comparing instance identities.</summary>
+public readonly record struct RunIdentity(Guid DocumentSessionId, Guid RunId, Guid ScopeId, string NodeId, Guid RequestId,
+    long ExecuteCount = 0);
 public sealed record ToolCapabilities(IReadOnlyList<string> ResourceKeys)
 {
     public static ToolCapabilities None { get; } = new(Array.Empty<string>());

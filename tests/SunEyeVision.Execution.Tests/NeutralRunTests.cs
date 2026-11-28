@@ -153,6 +153,86 @@ public sealed class NeutralRunTests
         session.Dispose();
         Assert.Equal(1, NeutralOutput.Disposals);
     }
+
+    [Fact]
+    public void Successive_runs_advance_the_monotonic_execute_count()
+    {
+        var registration = new ToolComponentRegistration(new ToolComponentMetadata("neutral-run", "NeutralRun",
+            ToolComponentRole.Runtime, FoundationContract.Major, FoundationContract.Minor), typeof(NeutralDefinition));
+        var directory = (RuntimeDirectorySnapshot)typeof(RuntimeDirectorySnapshot).GetMethod("Prepare", BindingFlags.Static | BindingFlags.NonPublic)!
+            .Invoke(null, new object[] { new[] { registration } })!;
+        using var session = DocumentSession.CreateNew(directory);
+        var flow = session.GetWorkflows().Single();
+        var graph = session.PrepareGraphEdit(flow.Id);
+        var node = session.CreateNode(graph, "NeutralRun", new CanvasPoint(0, 0));
+        session.CommitGraphEdit(graph, "添加测试节点");
+        var counts = new List<long>();
+        for (var round = 0; round < 2; round++)
+        {
+            var context = SynchronizationContext.Current;
+            DocumentRunBatch batch;
+            try { SynchronizationContext.SetSynchronizationContext(null); batch = session.CaptureRunBatch(new[] { flow.Id }); }
+            finally { SynchronizationContext.SetSynchronizationContext(context); }
+            using (batch)
+            using (var result = batch.RunAsync(_ => { }).GetAwaiter().GetResult())
+            {
+                Assert.True(result.Workflows[flow.Id].Success);
+                using var reader = session.AcquirePublishedResult(flow.Id, node.Id);
+                Assert.NotNull(reader);
+                counts.Add(reader!.Snapshot.Identity.ExecuteCount);
+            }
+        }
+        Assert.True(counts[1] > counts[0], $"执行计数必须单调递增，实际为 {counts[0]} → {counts[1]}。");
+    }
+
+    [Fact]
+    public void Stop_keeps_completed_result_and_does_not_publish_unfinished_node()
+    {
+        var registration = new ToolComponentRegistration(new ToolComponentMetadata("neutral-run", "NeutralRun",
+            ToolComponentRole.Runtime, FoundationContract.Major, FoundationContract.Minor), typeof(NeutralDefinition));
+        var directory = (RuntimeDirectorySnapshot)typeof(RuntimeDirectorySnapshot).GetMethod("Prepare", BindingFlags.Static | BindingFlags.NonPublic)!
+            .Invoke(null, new object[] { new[] { registration } })!;
+        using var session = DocumentSession.CreateNew(directory);
+        var flow = session.GetWorkflows().Single();
+        var graph = session.PrepareGraphEdit(flow.Id);
+        var fast = session.CreateNode(graph, "NeutralRun", new CanvasPoint(0, 0));
+        var slow = session.CreateNode(graph, "NeutralRun", new CanvasPoint(20, 0));
+        session.CommitGraphEdit(graph, "添加两个测试节点");
+        NeutralDefinition.DelayedNodeId = slow.Id;
+        NeutralDefinition.DelayedStarted = new(TaskCreationOptions.RunContinuationsAsynchronously);
+        NeutralDefinition.ReleaseDelay = new(TaskCreationOptions.RunContinuationsAsynchronously);
+        var context = SynchronizationContext.Current;
+        DocumentRunBatch batch;
+        try { SynchronizationContext.SetSynchronizationContext(null); batch = session.CaptureRunBatch(new[] { flow.Id }); }
+        finally { SynchronizationContext.SetSynchronizationContext(context); }
+        using (batch)
+        {
+            try
+            {
+                var running = batch.RunAsync(_ => { });
+                Assert.True(NeutralDefinition.DelayedStarted.Task.Wait(TimeSpan.FromSeconds(5)));
+                Assert.True(SpinWait.SpinUntil(() =>
+                {
+                    using var probe = session.AcquirePublishedResult(flow.Id, fast.Id);
+                    return probe is not null;
+                }, TimeSpan.FromSeconds(5)));
+                batch.Stop();
+                using var result = running.GetAwaiter().GetResult();
+                Assert.Equal(ExecutionStatus.Cancelled, result.Workflows[flow.Id].Status);
+                using var completed = session.AcquirePublishedResult(flow.Id, fast.Id);
+                Assert.NotNull(completed);
+                using var unfinished = session.AcquirePublishedResult(flow.Id, slow.Id);
+                Assert.Null(unfinished);
+            }
+            finally
+            {
+                NeutralDefinition.ReleaseDelay.TrySetResult();
+                NeutralDefinition.DelayedNodeId = null;
+                NeutralDefinition.DelayedStarted = null;
+                NeutralDefinition.ReleaseDelay = null;
+            }
+        }
+    }
 }
 
 public sealed record NeutralSettings : IToolSettings<NeutralSettings> { public NeutralSettings Freeze() => this with { }; }

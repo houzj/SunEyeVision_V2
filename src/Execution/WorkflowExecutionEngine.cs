@@ -41,6 +41,9 @@ public sealed class WorkflowExecutionEngine
         cancellation = control.Token;
         var workflow = request.Workflow;
         var root = batch.RootId; var scope = Guid.NewGuid();
+        // 原厂按流程执行次数（ExecuteCount）标识一轮结果；每次执行分配一次，节点、结果、
+        // 历史与渲染都以它为准，不再用运行 id + 实例身份推断新鲜度。
+        var executeCount = batch.Owner.NextExecuteCount();
         var timer = Stopwatch.StartNew();
         var identities = new Dictionary<string, ToolExecutionIdentity>(StringComparer.Ordinal);
         var outputs = new ConcurrentDictionary<string, DeclaredOutputSnapshot>(StringComparer.Ordinal);
@@ -57,7 +60,8 @@ public sealed class WorkflowExecutionEngine
                 request.GlobalProducers.Select(item => item.Source));
             foreach (var item in workflow.Nodes)
                 identities.Add(item.Node.NodeId, workflow.Owner.Begin(item.Node.OwnerDomainId, scope,
-                    FoundationContract.Major + "." + FoundationContract.Minor, cancellation, rootRunId: root));
+                    FoundationContract.Major + "." + FoundationContract.Minor, cancellation, rootRunId: root,
+                    executeCount: executeCount));
             var expected = identities.ToDictionary(pair => new BindingNodeId(workflow.WorkflowId, pair.Key),
                 pair => pair.Value.ToInvocationIdentity(pair.Key));
             var pending = workflow.Nodes.Select(item => item.Node.NodeId).ToHashSet(StringComparer.Ordinal);
@@ -193,7 +197,7 @@ public sealed class WorkflowExecutionEngine
                             && item.Source.NodeId == finished.Id) ? request.VariableValues?.CaptureState() : null;
                         try
                         {
-                            ExecutionGlobalProducers.Complete(request, finished.Id, root, scope, cancellation, expected, outputs);
+                            ExecutionGlobalProducers.Complete(request, finished.Id, root, scope, executeCount, cancellation, expected, outputs);
                             request.AcceptResult(items[finished.Id].Node, output);
                         }
                         catch (Exception acceptanceFailure)

@@ -106,7 +106,8 @@ public sealed class ExecutionDebugInvocation : IDisposable
         try
         {
             linked = CancellationTokenSource.CreateLinkedTokenSource(cancellation, generation.RetirementToken);
-            identity = debugOwner.Begin(node.OwnerDomainId, Guid.NewGuid(), FoundationContract.Major + "." + FoundationContract.Minor, linked.Token);
+            identity = debugOwner.Begin(node.OwnerDomainId, Guid.NewGuid(), FoundationContract.Major + "." + FoundationContract.Minor, linked.Token,
+                executeCount: debugOwner.NextExecuteCount());
             privateVariables = variables?.Copy();
             var result = new ExecutionDebugInvocation(workflow, node, identity, generation, linked, readers, displayReaders, sourceWorkflows, producers, privateVariables,
                 hostInput, image, imageLease, isCurrent, log, selected);

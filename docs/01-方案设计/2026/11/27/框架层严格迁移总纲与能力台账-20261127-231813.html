@@ -1759,6 +1759,49 @@ blockquote{border-left:4px solid #e2b13c;background:#fffaf0;margin:12px 0;paddin
 </ul>
 <p><strong>E12 结论（可执行版）</strong>：图上文字 = <code>Content</code> 模板串 + <code>Mapping</code> 字段列表按序填充；<strong>工具代码零参与</strong>。本方实现只需两件事：① 解析 <code>Mapping</code> 的逗号列表并取值；② 按 <code>{n}</code> 占位替换。任何工具里出现字符串拼接都属未迁移完成。</p>
 
+<h3>6.123 显示映射抽样核对：Insp 与 Calib 两类（2026-11-28）</h3>
+<p><strong>线边缺陷检测 <code>IMVSLineEdgeInspModuDisplay.xml</code></strong>：缺陷框 <code>rect</code> 的 CenterX/Y/Width/Height/Angle 分别映射 <code>FlawCenterX/FlawCenterY/FlawWidth/FlawHeight/FlawAngle</code>；标准线 <code>line</code> 的 StartLineX/Y、EndLineX/Y 映射 <code>StandardLinePointStartX/Y</code>、<code>StandardLinePointEndX/Y</code>；ROI 映射 <code>DetectROIsCenterX/…</code>；卡尺框映射 <code>CaliperCenterX/…</code>；边缘点用 <code>micropoint</code> 映射 <code>EdgePointX/Y</code>。<strong>同一输出字段可被多个显示对象复用</strong>（“标准直线”和“标准贯通线”映射同一组 <code>StandardLinePoint*</code>，只是画法不同）。</p>
+<p><strong>标定板 <code>IMVSCalibBoardCalibModuDisplay.xml</code></strong>：标定点 <code>point</code> → <code>CalibPointX/Y</code>；原始标定点 <code>point</code> → <code>CalibOriPointX/Y</code>；坐标系 <code>coordinate</code> 除中心点外还映射四个向量分量 <code>CalibOriPointXVecX/XVecY/YVecX/YVecY</code>；ROI 映射 <code>Detect*</code>；结果表 <code>datalist</code> 的 <code>Colume</code> 与 Output 的 <code>ModuStatus,EstimationError,Scale,PixelPrecision,CalibPointNum,TranslateX,TranslateY,Rotate,Skew,Aspect</code> 同名。</p>
+<p><strong>结论</strong>：显示层的“形状类型”决定怎么画（rect/line/point/coordinate/micropoint），<code>Mapping</code> 决定读哪个字段；<strong>两者完全解耦</strong>，所以同一个字段可以被不同形状复用，同一形状也能映射不同字段。本方表结构必须按“形状 + Mapping 列表”建模，不能把形状与字段绑死。</p>
+
+<h3>6.124 参数页控件词汇与真实频次（2026-11-28，D2 定量）</h3>
+<p>扫描全部 <code>*AlgorithmTab.xml</code>（工具级）与共享组 <code>Group.xml</code>（行级），控件标签的使用次数如下：</p>
+<table>
+<tr><th>控件</th><th>工具级次数</th><th>组内次数</th><th>用途</th></tr>
+<tr><td><code>GroupLinkItem</code></td><td><strong>575</strong></td><td>—</td><td>引用共享组（唯一的“复用”入口）</td></tr>
+<tr><td><code>ButtonSelecter</code></td><td><strong>553</strong></td><td><strong>81</strong></td><td>按钮选择器（含枚举/开关/弹窗）</td></tr>
+<tr><td><code>ImageViewConfig</code></td><td><strong>514</strong></td><td>—</td><td>图像显示配置（每个工具几乎都有）</td></tr>
+<tr><td><code>ROISelecter</code></td><td>77</td><td>—</td><td>ROI 形状选择</td></tr>
+<tr><td><code>RadioSelecter</code></td><td>63</td><td>5</td><td>单选</td></tr>
+<tr><td><code>GroupInfoItem</code></td><td>—</td><td>34</td><td>组信息行</td></tr>
+<tr><td><code>FloatConfig</code> / <code>ColorConfig</code></td><td>—</td><td>4 / 4</td><td>浮点 / 颜色行</td></tr>
+<tr><td><code>Boolean</code> / <code>EnumerationG</code> / <code>StringConfig</code></td><td>—</td><td>3 / 2 / 1</td><td>布尔 / 枚举 / 字符串行</td></tr>
+<tr><td><code>ExecuteOnceBottomCommand</code> / <code>ContinuousExecuteBottomCommand</code> / <code>StopExecuteBottomCommand</code></td><td>—</td><td>2 / 2 / 2</td><td>底部命令按钮（运行一次/连续运行/停止）</td></tr>
+</table>
+<p><strong>关键结论</strong>：原厂参数页的控件词汇只有 <strong>十来个</strong>，而不是历史清单里的“31 类”。真正的复杂不在控件数量，而在<strong>触发操作</strong>（下节）与<strong>组引用组合</strong>。<code>ImageViewConfig</code> 出现 514 次说明“图像输出选择”是每个工具的标配，应作为平台固定块，不应由工具重复声明。</p>
+
+<h3>6.125 触发操作（Setter.OperationName）频次：求值语义清单（2026-11-28，D3 定量）</h3>
+<p>扫描全部 <code>*AlgorithmTab.xml</code> 的 <code>&lt;OperationName&gt;</code>：</p>
+<table>
+<tr><th>操作</th><th>次数</th><th>语义</th></tr>
+<tr><td><code>VisibleOperation</code></td><td><strong>1763</strong></td><td>显示/隐藏</td></tr>
+<tr><td><code>GetSelectedFilterOperation</code></td><td>878</td><td>取选中过滤器的当前值</td></tr>
+<tr><td><code>SetFilterSourceOperation</code></td><td>876</td><td>设置过滤器数据源</td></tr>
+<tr><td><code>GetFrontFilterTreeOperation</code></td><td>871</td><td>取前置过滤树</td></tr>
+<tr><td><code>HiddenOperation</code></td><td>814</td><td>隐藏（与 Visible 成对的另一写法）</td></tr>
+<tr><td><code>GetDisplayObjectOperation</code></td><td>515</td><td>取显示对象</td></tr>
+<tr><td><code>DoInitOperaion</code></td><td>445</td><td>初始化（注意原厂拼写 <code>Operaion</code>）</td></tr>
+<tr><td><code>SetCombinationSourceOperation</code> / <code>GetSelectedCombinationOperation</code> / <code>GetFrontCombinationTreeOperation</code></td><td>251 / 251 / 238</td><td>组合数据源三类</td></tr>
+<tr><td><code>SetValueNullOperaion</code></td><td>173</td><td>置空值</td></tr>
+<tr><td><code>SetDisplayObjectPropertyOperation</code></td><td>100</td><td>改显示对象属性</td></tr>
+<tr><td><code>SetCombinationForcePropertyOperation</code></td><td>82</td><td>改组合强制属性</td></tr>
+<tr><td><code>ExcuteMethodOperation</code></td><td>69</td><td>调用方法（拼写 <code>Excute</code>）</td></tr>
+<tr><td><code>GetParamOperation</code> / <code>SetFilterForcePropertyOperation</code></td><td>63 / 37</td><td>取参数 / 改过滤器强制属性</td></tr>
+<tr><td><code>HidePhysicInfoOperation</code> / <code>SetBrightnessRangeOperation</code> / <code>DisEnableOperation</code></td><td>34 / 32 / 27</td><td>隐藏物理信息 / 亮度范围 / 禁用</td></tr>
+<tr><td><code>EnableOperation</code> / <code>CategoryHiddenOperation</code> / <code>FeatureItemOpenOperation</code></td><td>10 / 14 / 13</td><td>启用 / 类别隐藏 / 特征项展开</td></tr>
+</table>
+<p><strong>结论</strong>：真正要迁移的是这 <strong>二十来个操作</strong>，而 <code>VisibleOperation</code> + <code>HiddenOperation</code> 合计 2577 次，占绝对多数——<strong>先把显隐求值做对，就覆盖了参数页触发器的大部分行为</strong>。另外注意原厂拼写（<code>DoInitOperaion</code>、<code>SetValueNullOperaion</code>、<code>ExcuteMethodOperation</code>）必须原样识别，改名会导致声明失效。</p>
+
 <h2>七、阶段计划与门禁</h2>
 <table>
 <tr><th>阶段</th><th>内容</th><th>准出门（全部满足才进下一阶段）</th></tr>

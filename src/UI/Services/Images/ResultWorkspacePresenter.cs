@@ -569,7 +569,8 @@ internal sealed partial class ResultWorkspacePresenter:IDisposable
             var paneGeneration=pane.Generation;
             bool LayerCurrent()=>Current()&&pane.Generation==paneGeneration;
             var values=selection.Targets.Where(target=>target.ImageFrame==receipt.Frame&&target.Coordinates==receipt.Coordinates)
-                .SelectMany(target=>target.Geometry.Select(geometry=>new NativeGeometryOverlay(target.ImageFrame,geometry,Colors.Yellow,3))).ToArray();
+                .SelectMany(target=>target.Geometry.Where(geometry=>geometry.Kind==GeometryKind.OrientedRectangle)
+                    .Select(geometry=>new NativeGeometryOverlay(target.ImageFrame,geometry,Colors.Yellow,3))).ToArray();
             if(values.Length==0)continue;
             if(!LayerCurrent())return;
             try

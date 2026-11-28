@@ -1668,6 +1668,67 @@ blockquote{border-left:4px solid #e2b13c;background:#fffaf0;margin:12px 0;paddin
 <li><strong>对本方的直接要求</strong>：结果表不能由工具代码拼列/拼行，必须走“显示声明里的 <code>Colume</code> + 输出端口的同名字段 + <code>ArrayMatch</code> + <code>Num</code> 数据源”这一条链；否则 Blob 的 9 列与 156 项测试之外的字段绑定都会对不上。</li>
 </ul>
 
+<h3>6.116 A5 对齐/分布的取证结论：未找到实现，只找到语言键（2026-11-28）</h3>
+<ul>
+<li><code>DiagramPage.xaml.cs</code> 的完整方法清单只有：注释框增删（<code>AddCommentBoxs/RemoveCommentBoxs/Up/Down/Clear</code>）、<code>Canvas_PreviewMouseDown</code>、<code>DiagramPage_PreviewMouseUp/Move</code>、<code>RectDragPanal</code> 装载/失焦、拖放（<code>_dragDrop/_dragOver</code>）、<code>MenuItem_Click</code>、语言切换。<strong>没有任何对齐、分布、吸附、键盘移动的方法</strong>。</li>
+<li>全库搜索 <code>Distribute</code>/<code>Straighten</code>/<code>AlignCommand</code> 无命中；只有资源字典里存在语言键 <code>Lang_Align</code>(对齐方式)、<code>Lang_LeftAlg</code>(左对齐)、<code>Lang_RightAlg</code>、<code>Lang_TopAlg</code>、<code>Lang_BtmAlg</code>，且这些键在已反编译的 XAML 中<strong>没有任何使用点</strong>。</li>
+<li>结论措辞必须精确：<strong>“在已反编译的托管代码中未找到画布对齐/分布实现”</strong>，不等于“原厂一定没有”（可能在未反编译的程序集或原生层）。本方已有的对齐/分布/快捷键属于<strong>自有增强</strong>，对标时应标注为自有功能，不能写成“与原厂一致”。</li>
+</ul>
+
+<h3>6.117 工具骨架的第三、第四种变体：测量类与轮廓匹配（2026-11-28）</h3>
+<table>
+<tr><th>家族</th><th>Basic 段</th><th>输入端口</th><th>ResultShow</th></tr>
+<tr><td>测量（以 L2L 线线距离为例）</td><td><strong>只有 ImageSource + Assist（2 组）</strong>，无 ROI、无 Mask</td><td><code>InputImage</code> + <code>Input Line 1/2</code>（<code>Style="LINE"</code>，各含 Start/End <code>POINT</code>）+ <code>Position Correction Info</code>(FIXTURE) + <code>MeasureLine1</code>(LINE)</td><td>TextDisplay + BottomCommand</td></tr>
+<tr><td>轮廓匹配 <code>IMVSContourMatchModu</code></td><td>7 组（含两个 Mask 组）+ <strong><code>Tab_Feature Template</code> 独立模板页</strong></td><td>图像 + ROI + Mask（同图像处理族）</td><td><code>Tab_Check Result</code> / <code>Tab_Image Display</code> 两个子类别 + TextDisplay + <strong>BottomCommandGroup2</strong></td></tr>
+</table>
+<p>L2L 的算法参数是上下限族：<code>DistLimitHigh/Low</code>、<code>AngleLimitHigh/Low</code>、<code>InterXLimitHigh/Low</code>、<code>InterYLimitHigh/Low</code>、<code>DistLimitEnable/AngleLimitEnable/InterXLimitEnable/InterYLimitEnable</code>、<code>ChooseCoordinate</code>、<code>SourceSelect</code>；输出直接回显输入线端点/角度并给出 <code>L2LPointInterX/Y</code>、<code>L2LAngle</code>、<code>L2LDist</code>、<code>L2LAbsDist</code>、<code>ShowAnglePoint1/2</code>。</p>
+<p><strong>骨架变体小结</strong>：图像处理 7 组（含 Mask）、查找 5 组（无 Mask）、测量 2 组（无 ROI/Mask，输入是几何）、轮廓匹配 7 组 + 模板页。<strong>平台必须按“输入是不是几何、要不要 Mask、有没有模板页”这几条维度组装，而不是固定模板。</strong></p>
+
+<h3>6.118 结果列（Colume）全量清单与行数映射统计（2026-11-28）</h3>
+<p><strong>161 个工具中有 90 个声明了结果表</strong>（<code>datalist</code> 且带 <code>Colume</code>）；其余 71 个没有结果表（只有图/文字/记录）。行数来源 <code>Num.Mapping</code> 统计：</p>
+<table>
+<tr><th>Mapping</th><th>次数</th><th>Mapping</th><th>次数</th></tr>
+<tr><td><code>NULL</code>（固定 1 行）</td><td>238 + 5</td><td><code>MatchNum</code></td><td>30</td></tr>
+<tr><td><code>CaliperEdgeNum</code></td><td>26</td><td><code>EdgePointNum</code></td><td>22</td></tr>
+<tr><td><code>FlawNum</code></td><td>16</td><td><code>CodeNum</code></td><td>10</td></tr>
+<tr><td><code>BlobNum</code></td><td>8</td><td><code>Edge1PointNum</code></td><td>5</td></tr>
+<tr><td><code>FitPointNum</code></td><td>4</td><td><code>MatchOutlineNum</code></td><td>4</td></tr>
+<tr><td><code>EdgePairNum</code></td><td>4</td><td><code>Edge0PointNum</code></td><td>3</td></tr>
+<tr><td><code>MinRowNum</code> / <code>MarkBoxNum</code> / <code>InspRoiNum</code> / <code>FixBoxNum</code></td><td>各 2</td><td><code>Edge2PointNum</code> / <code>ContourNum</code> / <code>CalibPointNum</code></td><td>各 2</td></tr>
+</table>
+<p><strong>代表工具的列定义（节选，完整清单可直接从各 <code>*Display.xml</code> 的 <code>Colume</code> 读）</strong></p>
+<table>
+<tr><th>工具</th><th>列</th></tr>
+<tr><td>BlobFind</td><td>Area,Perimeter,CentroidX,CentroidY,Angle,LongAxis,ShortAxis,Circularity,Rectangularity</td></tr>
+<tr><td>BlobFindLabels</td><td>ClassLabel,LabelValue,Area,Perimeter,CentroidX,CentroidY,Angle,LongAxis,ShortAxis,Circularity,Rectangularity</td></tr>
+<tr><td>LineFind</td><td>LineStartPointX,LineStartPointY,LineEndPointX,LineEndPointY,LineAngle,LineFitError</td></tr>
+<tr><td>LineFindGroup</td><td>LineStartPointX,LineStartPointY,LineEndPointX,LineEndPointY,LineAngle,LineFitStatus,LineFitScore,FitUsedPointNum</td></tr>
+<tr><td>CircleFind</td><td>CenterX,CenterY,Radius,FitError</td></tr>
+<tr><td>Caliper</td><td>CaliperEdge0PointX,CaliperEdge0PointY,CaliperEdge1PointX,CaliperEdge1PointY,CaliperEdge0Polarity,CaliperEdge1Polarity,CaliperEdgePairWidth,CaliperEdgeScore,EdgeStatus</td></tr>
+<tr><td>ContourMatch</td><td>MatchBoxCenterX,MatchBoxCenterY,MatchPointX,MatchPointY,MatchBoxAngle,MatchScale,MatchScaleX,MatchScaleY,MatchScore,MatchModelName</td></tr>
+<tr><td>L2LMeasure</td><td>L2LAngle,L2LAbsDist,L2LPointInterX,L2LPointInterY</td></tr>
+<tr><td>L2CMeasure</td><td>Angle,Dist,PointProjx,PointProjy,PointInter1x,PointInter1y,PointInter2x,PointInter2y</td></tr>
+<tr><td>P2PMeasure</td><td>P2P1Angle,P2P1Dist,PointMidX,PointMidY</td></tr>
+<tr><td>PixelCount</td><td>Count,Ratio</td></tr>
+<tr><td>IntensityMeasure</td><td>LumMin,LumMax,LumMean,LumStd,HistContrast</td></tr>
+<tr><td>HistTool</td><td>ModuStatus,LumMin,LumMax,LumMedian,LumMode,LumMean,LumStd,Count,HistContrast</td></tr>
+<tr><td>Bcr</td><td>CodeStr,CodeStatus,CenterX,CenterY,BoxAngle,PPM</td></tr>
+<tr><td>CalibTransform</td><td>WorldPointX,WorldPointY,WorldPointA,PixelScale,TranslateX,TranslateY,Rotate,Scale,Skew,Aspect</td></tr>
+<tr><td>LineFit</td><td>LineStartPointX,LineStartPointY,LineEndPointX,LineEndPointY,LineAngle,LineFitStatus,LineFitScore,FitUsedPointNum</td></tr>
+<tr><td>CircleFit</td><td>CircleCenterX,CircleCenterY,CircleRadius,FitStatus,FitScore,FitUsedPointNum</td></tr>
+<tr><td>EllipseFit</td><td>OutputEllipseCenterX,OutputEllipseCenterY,OutputEllipseMajorRadius,OutputEllipseMinorRadius,OutputEllipseAngle,FitStatus,FitScore,FitUsedPointNum</td></tr>
+<tr><td>EdgeWidthFind</td><td>CaliperEdgePairWidth,CaliperEdge0PointX,CaliperEdge0PointY,CaliperEdge1PointX,CaliperEdge1PointY,CaliperEdgeScore,CaliperEdge0Polarity,CaliperEdge1Polarity,EdgeStatus</td></tr>
+<tr><td>RectFind</td><td>DetectStatus,RectCenterX,RectCenterY,RectWidth,RectHeight,RectAngle</td></tr>
+</table>
+<p>另有：<code>PairLine</code>(17 列，双线+中线)、<code>CaliperCorner</code>(13 列，角点+两线 5 参)、<code>ColorMeasure</code>(12 列 C1/C2/C3 的 Min/Max/Mean/Std)、<code>AngleBisector</code>(7 列)、各类 Insp(Flaw 系列 8 列)、Various Calib(ModuStatus+误差)。<strong>B2 实施时按“列名 = 输出字段名”直接绑定，不需要任何中间映射表。</strong></p>
+
+<h3>6.119 加载器与版本校验现状（2026-11-28，F6 部分）</h3>
+<ul>
+<li><code>ActivatorWrap.LoadAssembly</code> 被多处使用：<code>ComprehensiveConfigControlBase</code> 加载 <code>moduleName+"Cs.dll"</code>、<code>moduleName+"Control.dll"</code> 以及额外依赖 dll（<code>:432/451/540/548/553</code>）；<code>ModuleResultView</code> 也按需加载结果控件（<code>:1129</code>）。</li>
+<li><strong><code>ActivatorWrap</code> 本身不在已反编译集中</strong>，因此“是否做版本/哈希校验、是否隔离加载上下文”目前<strong>未证</strong>。可见到的只有“按路径 LoadFrom + 已加载则跳过”的朴素策略。</li>
+<li>本方若坚持“插件只依赖发布 DLL 独立部署”，应显式定义版本校验（程序集版本 + 依赖闭包），不要照抄原厂的“能加载就算”。</li>
+</ul>
+
 <h2>七、阶段计划与门禁</h2>
 <table>
 <tr><th>阶段</th><th>内容</th><th>准出门（全部满足才进下一阶段）</th></tr>

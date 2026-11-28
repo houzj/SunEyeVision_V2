@@ -560,6 +560,10 @@ internal sealed partial class ResultWorkspacePresenter:IDisposable
             QueueResultDisplay();
         }
         if(selection is null||publication is null||!Current())return;
+        // 有声明显示（scene selection 已驱动 ResultDisplay 路径）时不再叠额外的高亮层：
+        // 原厂只把命中矩形改色（SelectedRectangleColor / linewidth+1），并不新增形状。
+        // 未声明显示的工具仍走下面的叠加层兜底。
+        if(sceneSelection)return;
         var displayed=false;
         foreach(var pane in new[]{_input,_output})
         {

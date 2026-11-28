@@ -15,29 +15,7 @@ namespace SunEyeVision.Tool.BlobLabels.Wpf.Views;
 /// </summary>
 public partial class BlobLabelsParameterEditor : UserControl, IToolSettingsView, IToolSettingsViewReady
 {
-    private static readonly NativeStandardBasicPageSpec BasicPageSpec = new()
-    {
-        RoiFieldIds = new[]
-        {
-            BlobLabelsSchema.MaskInput,
-            BlobLabelsSchema.InspectionRoiInput,
-            BlobLabelsSchema.AnnulusRoiInput,
-            BlobLabelsSchema.MaskRegionInput,
-            BlobLabelsRoi.LocalDocumentId
-        }
-        .Concat(BlobLabelsRoi.Ports.Select(port => port.Id))
-        .Concat(BlobLabelsAssist.Ports.Select(port => port.Id))
-        .Append(BlobLabelsSchema.FixtureInput)
-        .Distinct(StringComparer.Ordinal)
-        .ToArray(),
-        PositionCorrectionFieldId = BlobLabelsFields.PositionCorrectionEnabled,
-        ComposeRoi = (inputs, attach, observe) => BlobLabelsRoi.Add(inputs, attach, observe),
-        ComposeAssist = BlobLabelsAssist.Add,
-        CreateRoiDocument = BlobLabelsLocalRoi.Create
-    };
-
     private BlobLabelsThresholdAreaPanel? _thresholdPanel;
-    private NativeStandardBasicPage? _basicPage;
     private bool _disposed;
 
     public BlobLabelsParameterEditor()
@@ -68,13 +46,9 @@ public partial class BlobLabelsParameterEditor : UserControl, IToolSettingsView,
                 .Concat(new[] { "基本参数", "运行参数", "结果显示" })
                 .Distinct(StringComparer.Ordinal)
                 .ToArray(),
-            PageBuilt = (page, fields, input) =>
-            {
-                options.PageBuilt?.Invoke(page, fields, input);
-                if (page != "基本参数" || input is not DeclaredInputFieldsView inputs) return;
-                _basicPage?.Dispose();
-                _basicPage = NativeStandardBasicPage.Compose(inputs, fields, displayOptions, BasicPageSpec);
-            }
+            // ROI 与 Assist 组装已归框架：工具只保留阈值区域面板和页签声明。
+            ComposeRoiFromDeclaration = true,
+            PageBuilt = (page, fields, input) => options.PageBuilt?.Invoke(page, fields, input)
         };
         Editor.Bind(draft, composed with { SuppressedFieldRows = suppressed, AdditionalAnchoredContents = anchored });
         _thresholdPanel = panel;
@@ -98,8 +72,6 @@ public partial class BlobLabelsParameterEditor : UserControl, IToolSettingsView,
         if (_disposed) return;
         _disposed = true;
         _thresholdPanel = null;
-        _basicPage?.Dispose();
-        _basicPage = null;
         Editor.Dispose();
     }
 }

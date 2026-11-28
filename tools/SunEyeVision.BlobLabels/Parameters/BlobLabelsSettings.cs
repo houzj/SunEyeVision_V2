@@ -89,6 +89,8 @@ public sealed record BlobLabelsThresholdArea(int Index, bool IsAdd, int GrayValu
 /// </summary>
 public sealed record BlobLabelsSettings : IToolSettings<BlobLabelsSettings>
 {
+    /// <summary>原厂 ROISelecter 节点（AlgorithmTab.xml:20-29）；旧方案缺省 0，保持本地绘制。</summary>
+    public int RoiType { get; init; }
     /// <summary>原厂 AssistGroup 开关，位于基本参数/ROI区域末尾。</summary>
     public bool PositionCorrectionEnabled { get; init; }
     /// <summary>原厂 <c>UserStringData["ThresholdArea"]</c>：多行编码，换行分隔。</summary>

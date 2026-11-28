@@ -30,6 +30,8 @@ public sealed class BlobLabelsFieldSpec
     public int DecimalPlaces { get; init; }
     public double Increment { get; init; } = 1;
     public IReadOnlyList<string> Choices { get; init; } = Array.Empty<string>();
+    /// <summary>原厂控件类名直给模板键（如 ROISelecter），非空时覆盖类型推导。</summary>
+    public string? DisplayTypeOverride { get; init; }
     public IReadOnlyDictionary<string, string> ChoiceLabels { get; init; } = new Dictionary<string, string>();
 }
 
@@ -98,13 +100,15 @@ public static class BlobLabelsFields
         };
 
     private static BlobLabelsFieldSpec I(string vm, string name, string label, string section, int value, double minimum, double maximum,
-        string? when = null, string? pair = null, string? pairLabel = null, bool advanced = false, bool reference = true, string page = RunPage)
+        string? when = null, string? pair = null, string? pairLabel = null, bool advanced = false, bool reference = true, string page = RunPage,
+        string? displayType = null)
         => new()
         {
             VirtualMachineName = vm, Name = name, Id = StableId(name), Type = typeof(int), Default = value,
             Label = label, Page = page, Section = section, VisibleWhen = when, PairWith = pair, PairLabel = pairLabel,
             Advanced = advanced, AllowReference = reference, Minimum = minimum, Maximum = maximum,
-            PairMinimum = pair is null ? null : minimum, PairMaximum = pair is null ? null : maximum, DecimalPlaces = 0, Increment = 1
+            PairMinimum = pair is null ? null : minimum, PairMaximum = pair is null ? null : maximum, DecimalPlaces = 0, Increment = 1,
+            DisplayTypeOverride = displayType
         };
 
     private static BlobLabelsFieldSpec N(string vm, string name, string label, string section, double value, double minimum, double maximum,
@@ -143,6 +147,9 @@ public static class BlobLabelsFields
         {
             // 基本参数 / ROI区域末尾的 AssistGroup 开关。原厂组装链把其
             // 后续来源行挂在该开关之后，关闭时整组折叠。
+            // 原厂 AlgorithmTab.xml:20-29 的 ROISelecter：普通节点行，模板键按控件类名直给。
+            I("RoiType", nameof(BlobLabelsSettings.RoiType), "Shape", RoiSection, 0, int.MinValue, int.MaxValue,
+                reference: false, page: BasicPage, displayType: DeclaredFieldTemplateKey.ROISelecter),
             B("PositionCorrectionEnable", nameof(BlobLabelsSettings.PositionCorrectionEnabled), "位置修正", RoiSection, false),
             // 基本参数 / 类别信息（原件 AlgorithmTab 控件：ClassName、GrayValue、LabelWiseAreaSelectEnable、ThresholdAreaList）
             S("ClassName", nameof(BlobLabelsSettings.ClassName), "类别名称", ClassSection, ""),
@@ -287,13 +294,13 @@ public static class BlobLabelsFields
     /// manifest 复用同一规则，避免两处各写一份。
     /// </summary>
     internal static string DisplayTypeOf(BlobLabelsFieldSpec field)
-        => field.Choices.Count != 0 ? DeclaredFieldTemplateKey.Enumeration
+        => field.DisplayTypeOverride ?? (field.Choices.Count != 0 ? DeclaredFieldTemplateKey.Enumeration
             : field.PairWith is not null
                 ? field.Type == typeof(int) ? DeclaredFieldTemplateKey.IntegerBettween : DeclaredFieldTemplateKey.FloatBettween
             : field.Type == typeof(bool) ? DeclaredFieldTemplateKey.Boolean
             : field.Type == typeof(string) ? DeclaredFieldTemplateKey.String
             : field.Type == typeof(int) ? DeclaredFieldTemplateKey.Integer
-            : DeclaredFieldTemplateKey.Float;
+            : DeclaredFieldTemplateKey.Float);
 
     internal static TypeRef PortType(BlobLabelsFieldSpec field)
         => field.Type == typeof(bool) ? DataType.Boolean

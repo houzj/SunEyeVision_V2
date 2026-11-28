@@ -37,7 +37,27 @@ public static class BlobLabelsRoi
         Inheritance: Inheritance,
         MaskInheritance: new RoiMaskInheritanceDeclaration(MaskInherited, BlobLabelsSchema.MaskRegionInput,
             RoiDocumentValue.MaximumInheritedCount),
-        ItemNames: new[] { "检测区域", "屏蔽区域" });
+        ItemNames: new[] { "检测区域", "屏蔽区域" },
+        AreaTypeFieldId: AreaType,
+        MaskImageFieldId: BlobLabelsSchema.MaskInput,
+        OutputMaskFieldId: OutputMask,
+        AreaTypeLabelKey: "ROI Area Type",
+        AreaTypeChoices: new[]
+        {
+            new SunEyeVision.Plugin.Contracts.ParameterDeclarations.DeclaredIntegerChoice(0, "图形类型"),
+            new SunEyeVision.Plugin.Contracts.ParameterDeclarations.DeclaredIntegerChoice(1, "图像类型")
+        },
+        RoiTypeFieldId: BlobLabelsFields.Spec(nameof(BlobLabelsSettings.RoiType)).Id,
+        PositionCorrectionFieldId: BlobLabelsFields.Spec(nameof(BlobLabelsSettings.PositionCorrectionEnabled)).Id,
+        // 原厂 AlgorithmTab.xml:20-27 的 ROISelection。
+        RoiShapes: new[] { "Box", "SectorRing", "Polygon" },
+        SuppressedFieldIds: new[] { BlobLabelsSchema.MaskInput, BlobLabelsSchema.InspectionRoiInput, BlobLabelsSchema.AnnulusRoiInput,
+            BlobLabelsSchema.MaskRegionInput, LocalDocumentId, ModeId, AreaType, OutputMask, MaskInherited }
+            .Concat(new[] { "center-x", "center-y", "width", "height", "angle-degrees" }.Select(id => RectangleSource + "." + id))
+            .Concat(new[] { "center-x", "center-y", "inner-radius", "outer-radius", "start-degrees", "sweep-degrees" }.Select(id => AnnulusSource + "." + id))
+            .Concat(BlobLabelsAssist.Ports.Select(port => port.Id))
+            .Append(BlobLabelsSchema.FixtureInput)
+            .Distinct(StringComparer.Ordinal).ToArray());
     public const string Local = "Local";
     public const string Rectangle = "Rectangle";
     public const string RectangleParameters = "RectangleParameters";

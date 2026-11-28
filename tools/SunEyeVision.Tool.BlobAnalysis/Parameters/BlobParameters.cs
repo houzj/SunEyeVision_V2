@@ -230,12 +230,22 @@ public sealed partial class BlobParameterDefinition
     /// <summary>节点级输入行（图像源、位置来源）属于执行契约，参数页声明不重复登记。</summary>
     public FieldPresentation InputPresentation(Port port,int order)=>port.Id switch
     {
-        BlobTool.ImageInput=>new FieldPresentation(port.Id,"输入源","基本参数",order,FieldEditorKind.Image,
-            displayType:DeclaredFieldTemplateKey.Reference){Layout=new FieldLayout("基本参数","图像输入")},
-        BlobTool.PoseInput=>new FieldPresentation(port.Id,"位置来源","基本参数",order,FieldEditorKind.Reference,
-            displayType:DeclaredFieldTemplateKey.Reference){Layout=new FieldLayout("基本参数","ROI区域")},
+        BlobTool.ImageInput=>new FieldPresentation(port.Id,"输入源",DeclaredPage(ImageSourceField),order,FieldEditorKind.Image,
+            displayType:DeclaredFieldTemplateKey.Reference){Layout=new FieldLayout(DeclaredPage(ImageSourceField),DeclaredSection(ImageSourceField))},
+        BlobTool.PoseInput=>new FieldPresentation(port.Id,"位置来源",DeclaredPage(nameof(BlobSettings.Assist0)),order,FieldEditorKind.Reference,
+            displayType:DeclaredFieldTemplateKey.Reference){Layout=new FieldLayout(DeclaredPage(nameof(BlobSettings.Assist0)),DeclaredSection(nameof(BlobSettings.Assist0)))},
         _=>throw new InvalidDataException("Unknown Blob node input presentation: "+port.Id)
     };
+    /// <summary>原厂图像源控件名（ImageSourceGroup 的 ImageSource）。</summary>
+    internal const string ImageSourceField = "ImageSource";
+    /// <summary>声明解析出的页名：输入行与 ROI 组必须挂到声明给的页上，不能写死中文。</summary>
+    internal static string DeclaredPage(string fieldId)=>DeclaredLayout(fieldId).Page;
+    /// <summary>声明解析出的分组名：同上。</summary>
+    internal static string DeclaredSection(string fieldId)=>DeclaredLayout(fieldId).Section;
+    private static FieldLayout DeclaredLayout(string fieldId)
+        =>(BlobDeclarations.Page.Presentation.Fields.SingleOrDefault(field=>field.FieldId==fieldId)
+            ??throw new InvalidDataException("参数页声明没有字段："+fieldId)).Layout
+          ??throw new InvalidDataException("参数页声明字段缺少页/段："+fieldId);
     public string Label(string id)=>Field(id).DisplayName;
     public string Page(string id)=>Layout(id).Page;
     public string Section(string id)=>Layout(id).Section;
@@ -1048,7 +1058,7 @@ internal sealed class BlobUiComposition : IDisposable
                     // ROI 组按分组归位，不依赖锚点字段：输入项不在编辑器 schema 内，用锚点会抛未知字段。
                     // 挂接位置与抑制重复行由声明决定，平台按 ROI 组自动归位。
                     _=NativeRoiGroupComposer.ComposeForPage(fields,inputs,BlobRoiInheritance.Declaration,
-                        BlobParameterDefinition.Instance.SettingsSchema,"ROI区域",
+                        BlobParameterDefinition.Instance.SettingsSchema,BlobParameterDefinition.DeclaredSection(nameof(BlobSettings.Assist0)),
                         integerRadios:BlobDeclarations.Page.IntegerRadios.ToDictionary(pair=>pair.Key,
                             pair=>new NativeIntegerRadioOptions(
                                 pair.Value.Choices.Select(choice=>new NativeIntegerRadioChoice(choice.Value,choice.Label)),

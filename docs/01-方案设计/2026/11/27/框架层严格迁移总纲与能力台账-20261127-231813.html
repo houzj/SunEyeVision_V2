@@ -1349,6 +1349,50 @@ blockquote{border-left:4px solid #e2b13c;background:#fffaf0;margin:12px 0;paddin
 
 <p><strong>本方迁移口径</strong>：E3 的“列来自 <code>datalist.Colume</code>、行来自值存储、旧轮用 ExecuteCount 拦”与 E4 的“行选中只按 HighLightIndex/行号重取本轮值并把 rect 染成 #FFFF00”可以直接照搬，不涉及工具侧代码；E6 的 3 层上限是宿主常量，不要做成可配置。E8（历史保存格式）、E9（模块结果三列 + 错误条）、E10（显示设置身份）、E11（各类型绘制规则）、E12（图上文字模板）仍未取证，归下一次结果区取证。</p>
 
+<h3>6.94 结果区（中）：模块结果三列、错误条与历史结果来源（2026-11-28）</h3>
+<p><strong>E9「模块结果」页签的三列与错误条</strong>（<code>WpfControls/VMControls.WPF/ModuleResultView.xaml:188-260</code>，条目样式 <code>WpfControls/styles/moduleviewstyle.xaml:278-470</code>）</p>
+<ul>
+<li>页签结构四行：<code>40</code> 表头 / <code>Auto</code> 错误条 / <code>*</code> 树 / <code>Auto</code> 路径条。</li>
+<li>表头与每个条目用<strong>完全相同的列定义</strong>：<code>1px 分隔线 | 200 结果名 | 1px | 2* 当前值 | 1px | * 变量管理器 | 1px</code>；条目行高固定 <code>40</code>，分隔线 <code>Opacity=0.5</code>。</li>
+<li>三列内容（<code>moduleviewstyle.xaml:380-440</code>）：
+  <ul>
+  <li>结果名：<code>ToggleButton(Expander)</code> + <code>TextBlock Text="{Binding Name, Converter=languageConverter}"</code>，缩进由 <code>treeDeepthConverter</code> 控制列偏移，名称单元格内部再分 <code>15/15/15/15/140</code> 五列。</li>
+  <li>当前值：<code>Text="{Binding Path=(VMInterface:IVmIO.DisplayValue)}"</code>，ToolTip 用 <code>treeLengthConverter</code> 做长度截断/换行。</li>
+  <li>变量管理器：<code>globalVarGrid</code> 只在 <code>treeItemVisibilityConverter(ConverterParameter=1)</code> 为真时显示；未绑定全局变量（<code>Tag==null</code>）时显示“绑定”按钮（图标 <code>ic_link_dark_normal/click.png</code>，命令 <code>RelatedGlobalVarCommand</code>），已绑定时显示 <code>Tag.DisplayName</code> 文本 + 删除按钮（<code>UnRelatedGlobalVarCommand</code>）。</li>
+  </ul>
+</li>
+<li>错误条：高 <code>40</code>，左侧 <code>ic_log_告警.png</code>（28×28）+ <code>TextBlock Text="{Binding ErrorInfo}"</code>；<strong><code>ErrorInfo</code> 为 null 时整条 Collapsed</strong>（<code>ModuleResultView.xaml:213-229</code>）。</li>
+<li>树数据：<code>TreeView ItemsSource="{Binding ResultData}"</code>，两种层级模板——<code>VmModule</code> 的子项是 <code>Outputs</code>，<code>VmIO</code> 的子项是 <code>Children</code>；行点击走 <code>ParamsEventCommand SelectedCommand</code>（绑定当前条目），选中行前景变 <code>#FFFFFFFF</code>。</li>
+<li>底部路径条：<code>TextBox</code> 只读，<code>StringFormat='VmSolution.Instance["{0}"]'</code> 绑定 <code>SelectedItemPath</code>，右侧复制按钮命令 <code>CopyPathCommand</code>；<code>SelectedItemPath</code> 为 null 时整条 Collapsed。</li>
+<li>列类型补充（E3 遗留细节）：第一列行号列的表头是 <code>GetLang("Number")</code>，绑定路径写死为中文属性名 <code>"序号"</code>（<code>ModuleResultView.xaml.cs:1579-1583</code>）——迁移时行号列不能用本地化键当绑定名。</li>
+</ul>
+
+<p><strong>E8「历史结果」不是界面保存的，是从服务端查出来的</strong>（<code>WpfControls/VMControls.WPF.DataForUI/ModuleDisplayDecorator.cs:856-946</code>）</p>
+<ul>
+<li>入口 <code>RefreshRecordResult()</code>：先 <code>ModuleDisplayInfoList.Clear()</code>，再调 <code>ServerSDKManager.mModuleManager.QueryModuleHistoryResult(VMModule.ID, index, count, ref buffer)</code>，返回 <code>IMVS_QUERY_MODULE_RES_INFO_LIST{nNum, nTotalNum, pastModuResultList[]}</code>。</li>
+<li><strong>分页与上限</strong>：先取 <code>(0,1)</code> 拿到单页条数 <code>nNum</code> 与总数 <code>nTotalNum</code>；随后循环补页，页大小 = <code>max(1, ceil((500-已加载)/nNum))</code>，<strong>总加载上限 500 条</strong>（<code>:880-897</code>）。</li>
+<li><strong>年份过滤</strong>：只把 <code>dtEndTime.Year == DateTime.Now.Year</code> 的记录加入列表（<code>:934</code>）——跨年历史不显示，这条必须照做。</li>
+<li><strong>顺序</strong>：每页从 <code>nNum-1</code> 递减到 <code>0</code> 加入（<code>:931</code>），即<strong>新记录在前</strong>。</li>
+<li>每条经 <code>PreProData(...)</code> 转成 <code>IMVS_MODULE_RESULT_INFO_LIST_EX_Data</code> 后由 <code>AddRecord</code> 入列；<strong>每页用完必须 <code>ReleaseModuleHistoryResult(ref buffer)</code></strong> 释放原生缓冲（<code>:876-897、907-912</code>），否则内存泄漏。</li>
+<li>迁移结论：本方的“历史结果”要么同样做成执行层/服务端历史缓冲 + 分页查询（推荐，和 <code>ExecuteCount</code> 时间线一致），要么明确记录偏离；<strong>不能只在界面里攒一个 List 冒充历史</strong>，否则容量上限、跨年规则、新在前顺序都会与原厂不一致。</li>
+</ul>
+
+<h3>6.95 结果区（下）：显示类型的分派与绘制入口（2026-11-28，部分）</h3>
+<p><strong><code>DrawCurModuleUIResult</code> 的类型分派</strong>（<code>ModuleResultView.xaml.cs:1636-1779</code>）</p>
+<table>
+<tr><th>类型</th><th>原厂处理</th><th>证据</th></tr>
+<tr><td><code>datachart</code> / <code>hsilist</code> / <code>sampleimage</code> / <code>imagetitle</code></td><td>不做图形绘制，转交“特殊参数”渲染：遍历 <code>m_LeftResultTabItemGrid.Children</code> 找 <code>ISpecialParam</code> 并调 <code>RenderFunction(dict)</code>；且仅当“当前结果”页签 <code>Visibility == Visible</code> 时才执行</td><td><code>:1659-1748</code></td></tr>
+<tr><td><code>path</code></td><td>先 <code>Apps.Data.ShapeDefine.Path.GetArrowPath(shapes)</code> 生成箭头路径并绘制，再绘制形状本身</td><td><code>:1749-1758</code></td></tr>
+<tr><td><code>polyline</code></td><td><code>Polyline.GetPolyline(shapes)</code> 生成折线并绘制，再绘制形状本身</td><td><code>:1759-1768</code></td></tr>
+<tr><td><code>shepematrix</code></td><td><strong>空实现（直接 break，不绘制）</strong></td><td><code>:1769-1770</code></td></tr>
+<tr><td>其它（<code>rect</code>/<code>point</code>/<code>outlinepoint</code>/<code>ellipse</code> 等）</td><td>统一走 <code>DrawShapeHelper.DrawShapes(shapes, ShapeList, imageView, displayobj.IsLowQuality)</code>——<strong>低质量标志来自显示对象声明</strong>，由绘制层决定降采样</td><td><code>:1771-1773</code></td></tr>
+</table>
+<ul>
+<li>整个方法被 <code>try { … } catch { }</code> 包住，异常被静默吞掉（原厂行为）。<strong>本方不照搬</strong>：按 rule-008 报错优先，绘制失败必须记录并暴露，不能静默。</li>
+<li>绘制前会保证 <code>ShapeList</code> 中始终存在一个 <code>MultiPoint</code> 容器（承载轮廓点/微点/矩形集合，<code>:1644-1651</code>），并记录 <code>CharBox</code> 的显示轮次 <code>curCharBoxShowCount = ExecuteCount</code>。</li>
+<li><strong>未证</strong>：各具体形状的几何绘制规则（颜色/线宽/低质量阈值）、网格矩阵为何空实现、图上文字模板——都在 <code>VMBaseControls.Base.ImageView.Shape.DrawShapeHelper</code> 与各 <code>ShapeDefine</code> 类里，归 E11 下一段。</li>
+</ul>
+
 <h2>七、阶段计划与门禁</h2>
 <table>
 <tr><th>阶段</th><th>内容</th><th>准出门（全部满足才进下一阶段）</th></tr>

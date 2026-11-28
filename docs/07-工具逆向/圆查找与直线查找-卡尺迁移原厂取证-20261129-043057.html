@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>圆查找与直线查找 · 卡尺迁移原厂取证</title>
+<style>
+body{font-family:"Segoe UI","Microsoft YaHei",sans-serif;line-height:1.65;margin:32px auto;max-width:1180px;padding:0 20px;color:#1f2328}
+h1{border-bottom:2px solid #d0d7de;padding-bottom:8px}
+h2{margin-top:34px;border-left:4px solid #0969da;padding-left:10px}
+h3{margin-top:24px;color:#24292f}
+table{border-collapse:collapse;width:100%;margin:12px 0 20px;font-size:14px}
+th,td{border:1px solid #d0d7de;padding:6px 9px;vertical-align:top;text-align:left}
+th{background:#f6f8fa}
+code{background:#f6f8fa;padding:1px 5px;border-radius:4px;font-family:Consolas,monospace;font-size:13px}
+.ok{color:#1a7f37;font-weight:600}
+.miss{color:#cf222e;font-weight:600}
+.part{color:#9a6700;font-weight:600}
+.note{background:#fff8c5;border-left:4px solid #d4a72c;padding:10px 14px;margin:14px 0}
+</style>
+</head>
+<body>
+
+<h1>圆查找 / 直线查找 · 卡尺迁移原厂取证（2026-11-29）</h1>
+
+<h2>一、一句话结论</h2>
+<p>圆查找与直线查找的“形状”本来就是<b>卡尺</b>：圆的形状是 <code>Box / CircleCaliper / SectorCaliper</code>，直线的形状只有 <code>LineCaliper</code>。
+卡尺不属于 ROI 组（区域+继承+位置修正）那套控件，而是 <code>ROISelecter</code> 节点上的一种<b>几何类型</b>，绘制对象自带“卡尺宽 / 卡尺高 / 卡尺数量 / 卡尺角度”，数量另有运行参数（<code>RadNum</code>/<code>RayNum</code>）参与。
+我方已迁入卡尺的几何契约与渲染控件，但这两个工具<b>连 ROISelecter 节点、本地 ROI 文档、卡尺结果输出都还没有</b>，因此无法只靠补 UI 完成，需要按本文件清单整链迁移。</p>
+
+<h2>二、用户视角：现在是什么样 / 取证后应当是什么样</h2>
+<table>
+<tr><th>场景</th><th>现在（我方）</th><th>原厂</th></tr>
+<tr><td>打开圆查找参数页</td><td>只有一个“运行参数”性质的页：图像输入行被塞进「边缘与卡尺」分组，没有任何 ROI/形状入口</td><td>三页：基本参数（图像输入 + 圆形卡尺/盒/SectorCaliper 形状 + 屏蔽区 + 位置修正）、运行参数、结果显示</td></tr>
+<tr><td>在图像上要画测量区域</td><td>只能连一条 <code>input.roi</code> 引用，画不出卡尺</td><td>点形状按钮后按该形状绘制：圆形卡尺沿圆周分布 N 个卡尺框，直线卡尺沿线分布 N 个卡尺框</td></tr>
+<tr><td>卡尺数量</td><td>只能填“卡尺数量”数值（<code>RadNum</code>/<code>RayNum</code>）</td><td>参数页可填，绘制出来的卡尺框按该数量排布（默认圆 30 / 直线 20）</td></tr>
+<tr><td>结果区</td><td>只有圆心/半径/拟合误差等</td><td>另有 <code>CaliperBox</code>（卡尺框）与 <code>DetectCaliperBox</code>（卡尺检测区）两组矩形，蓝色 #0000ff、线宽 2</td></tr>
+</table>
+
+<h2>三、证据 A · 工具身份与页签骨架</h2>
+<table>
+<tr><th>项</th><th>圆查找</th><th>直线查找</th><th>证据</th></tr>
+<tr><td>模块 / 目录</td><td>IMVSCircleFindModu（Location）</td><td>IMVSLineFindModu（Location）</td><td>模块目录</td></tr>
+<tr><td>工具箱优先级</td><td>8</td><td>11</td><td><code>ToolItemInfo.xml:4</code>（两者）；均未声明 <code>displayType</code> → 默认矩形节点</td></tr>
+<tr><td>页签</td><td><code>Tab_Basic Params</code> / <code>Tab_Run Params</code> / <code>ResultShow</code></td><td>同左</td><td><code>…AlgorithmTab.xml:4/36/383</code>（圆）、<code>:4/36/…</code>（线）</td></tr>
+<tr><td>基本参数页内容</td><td>ImageSourceGroup → Tab_ROI Area（RoiSelectGroup / ROISelecter / InheritWayGroup / ExternROITypeGroup / AssistGroup）</td><td>同左（分组数一致）</td><td>圆 <code>:6-31</code>；线 <code>:6-31</code></td></tr>
+<tr><td>结果显示页</td><td><code>Tab_Check Result</code>（SubscribeVisible=False）+ <code>Tab_Image Display</code> + <code>TextDisplayGroup</code></td><td>同左</td><td>圆 <code>:385/…</code>；线对应行</td></tr>
+</table>
+
+<h2>四、证据 B · 形状（卡尺）与 ROI 组 —— 本次核心</h2>
+<table>
+<tr><th>项</th><th>圆查找</th><th>直线查找</th><th>证据</th></tr>
+<tr><td>ROISelecter 形状白名单</td><td><code>Box CircleCaliper SectorCaliper</code></td><td><code>LineCaliper</code>（仅一种）</td><td>圆 <code>IMVSCircleFindModuAlgorithmTab.xml:21</code>；线 <code>IMVSLineFindModuAlgorithmTab.xml:21</code></td></tr>
+<tr><td>选择模式</td><td>Single</td><td>Single</td><td>同上 <code>:20</code></td></tr>
+<tr><td>全屏绘制</td><td>FullScreenEnable=True</td><td>FullScreenEnable=<b>False</b></td><td>圆 <code>:19</code>；线 <code>:19</code></td></tr>
+<tr><td>节点节点自身可见性</td><td>CustomVisible=False（由 RoiSelect 驱动）</td><td>同左</td><td>同上 <code>:18</code></td></tr>
+<tr><td>继承方式组</td><td><code>InheritWayGroup → InheritWayGroup2</code>（四档：按矩形区域/按矩形参数/按圆形区域/按圆形参数）</td><td><code>InheritWayGroup → InheritWayGroup</code>（<b>两档</b>：按区域/按参数）</td><td>圆 <code>:23-25</code>；线 <code>:23-25</code>；组定义 <code>Group.xml:1308-1333</code> / <code>:981-1030</code></td></tr>
+<tr><td>屏蔽区组</td><td><code>ExternROITypeGroup</code>（ExternRoiSelect 绘制/继承 + <code>InputBlindPolygonString</code>，切绘制时 <code>SetValueNullOperaion</code> 清值）</td><td>同左</td><td>圆/线 <code>:26-28</code>；组定义 <code>Group.xml:2489-2545</code></td></tr>
+<tr><td>位置修正组</td><td><code>AssistGroup</code></td><td>同左</td><td>圆/线 <code>:29-31</code>；组定义 <code>Group.xml:245-357</code></td></tr>
+<tr><td>RoiType 整数值</td><td>Box=1、CircleCaliper=6、SectorCaliper=10</td><td>LineCaliper=5</td><td><code>docs/07-工具逆向/decompiled/XmlParser/…/RoiType.cs</code>（LineCaliper=5、CircleCaliper=6、SectorCaliper=10、PolygonCaliper=13）</td></tr>
+</table>
+
+<div class="note">
+<b>卡尺几何的权威契约（我方已迁入，可直接复用）：</b><br>
+· 几何种类：<code>line-caliper / circle-caliper / sector-caliper / polygon-caliper</code>（<code>src/Plugin.Wpf/Regions/RoiGeometryEditing.cs:8</code>）。<br>
+· 直线卡尺字段：<code>direction-x/y、line-start/end、caliper-width、caliper-height、caliper-num、caliper-angle</code>；默认 宽 5、高 max(3, 长度/14)、数量 6、角度 0（<code>RoiGeometryEditing.cs:65-70</code>，注释指 <code>LineCaliperROI.cs:15-19/:251</code>）。<br>
+· 校验：宽 ≥ 1、高 ≥ 3、数量 ≥ 1（<code>RoiGeometryEditing.cs:104-109</code>）。<br>
+· 圆形卡尺：默认数量 30、高 max(3, 半径/3)（<code>:61-64</code>）；扇形卡尺：默认数量 6、高 max(3, 距离/4)（<code>:55-60</code>）。<br>
+· 投影契约：<code>NativeLineCaliperRoiProjection</code> 暴露 <code>StartPoint/EndPoint/CaliperWidth/CaliperHeight/CaliperNum/CaliperRotateAngle</code>（<code>src/Plugin.Wpf/Adapters/Regions/NativeRoiProjection.cs:454-478</code>）。<br>
+· 渲染件：<code>…/ImageViewport.Base.ImageView.ROI/LineCaliperROI.cs</code>、<code>CircleCaliperROI.cs</code>、<code>SectorCaliperROI.cs</code> 与样式 <code>decompiled/BaseControls/base/imageview/roi/linecaliperroi/linecaliperroistyle.xaml:6-12</code>（CaliperNum/Width/Height/StartPoint/EndPoint/CaliperRotateAngle 双向绑定）。
+</div>
+
+<h2>五、证据 C · 运行参数（含卡尺数量）</h2>
+<h3>5.1 圆查找（Tab_Run Params）</h3>
+<table>
+<tr><th>控件</th><th>名称</th><th>显示名</th><th>当前/默认</th><th>范围/步长</th><th>证据</th></tr>
+<tr><td>IntegerBettween_CircleFind</td><td>RangRadius</td><td>扇环半径</td><td>—/10</td><td>1..10000 / 1</td><td><code>AlgorithmTab:40-76</code></td></tr>
+<tr><td>Enumeration</td><td>FindMode</td><td>边缘类型</td><td>1/2</td><td>最强/最后/第一条（1..3）</td><td><code>:77-104</code></td></tr>
+<tr><td>Enumeration</td><td>EdgePolarity</td><td>边缘极性</td><td>3/3</td><td>黑到白/白到黑/任意（1..3）</td><td><code>:105-132</code></td></tr>
+<tr><td>Integer</td><td>EdgeThresh</td><td>边缘阈值</td><td>15/15</td><td>0..255</td><td><code>:133-143</code></td></tr>
+<tr><td>Integer</td><td>EdgeWidth</td><td>滤波尺寸</td><td>2/2</td><td>1..50</td><td><code>:144-154</code></td></tr>
+<tr><td>Integer_CircleFind</td><td><b>RadNum</b></td><td><b>卡尺数量</b></td><td><b>30/30</b></td><td><b>3..1000</b></td><td><code>:155-167</code>；<code>…Cs.xml:111</code>「卡尺数量，范围：[3,1000]」</td></tr>
+<tr><td>Integer</td><td>RejectNum</td><td>剔除点数</td><td>0/0</td><td>0..997</td><td><code>:168-178</code></td></tr>
+<tr><td>Boolean</td><td>CoarseDetectFlag</td><td>初定位</td><td>False</td><td>True 时显示 CCD 两行</td><td><code>:179-203</code>（Setter→CCDSampleScale/CCDCircleThresh）</td></tr>
+<tr><td>Integer</td><td>CCDSampleScale</td><td>下采样系数</td><td>8/8</td><td>1..8</td><td><code>:204-215</code></td></tr>
+<tr><td>Integer</td><td>CCDCircleThresh</td><td>圆定位敏感度</td><td>10/10</td><td>1..1000</td><td><code>:216-274</code></td></tr>
+<tr><td>Expand（折叠）</td><td>—</td><td>更多</td><td>折叠</td><td>展开显示后 4 行（<b>VisibleOperation</b>）</td><td><code>:…</code>（RejectDist/ProLength/InitType/FitFun）</td></tr>
+<tr><td>Integer</td><td>RejectDist</td><td>剔除距离</td><td>5/5</td><td>1..1000</td><td><code>:275-286</code></td></tr>
+<tr><td>Integer</td><td>ProLength</td><td>投影宽度</td><td>5/5</td><td>1..500</td><td><code>:287-298</code></td></tr>
+<tr><td>Enumeration</td><td>InitType</td><td>初始拟合</td><td>2/2</td><td>全局 ALS/局部 LLS（1..2）</td><td><code>:299-321</code></td></tr>
+<tr><td>Enumeration</td><td>FitFun</td><td>拟合方式</td><td>2/2</td><td>最小二乘/Huber/Tukey（1..3）</td><td><code>:322-350</code></td></tr>
+</table>
+<p>被注释掉的控件：<code>StartAngle</code>（<code>:351-364</code> 整段注释）；<code>AngleExtend</code> 保留（<code>:365-381</code>）。</p>
+
+<h3>5.2 直线查找（Tab_Run Params）</h3>
+<table>
+<tr><th>控件</th><th>名称</th><th>显示名</th><th>当前/默认</th><th>范围/步长</th><th>证据</th></tr>
+<tr><td>Enumeration</td><td>FindMode</td><td>边缘类型</td><td>1/1</td><td>最强/第一条/最后/靠中间（4 档，1..4）</td><td><code>IMVSLineFindModuAlgorithmTab.xml:…</code></td></tr>
+<tr><td>Enumeration</td><td>EdgePolarity</td><td>边缘极性</td><td>3/3</td><td>黑到白/白到黑/任意（1..3）</td><td>同上</td></tr>
+<tr><td>Integer</td><td>EdgeStrength</td><td>边缘阈值</td><td>15/15</td><td>1..255</td><td>同上；<code>…Cs.xml</code>「边缘阈值，范围：[1,255]」</td></tr>
+<tr><td>Integer</td><td>KernelSize</td><td>滤波尺寸</td><td>2/2</td><td>1..50</td><td>同上</td></tr>
+<tr><td>Integer_CircleFind</td><td><b>RayNum</b></td><td><b>卡尺数量</b></td><td><b>20/20</b></td><td><b>2..1000</b></td><td><code>…Cs.xml:105</code>「卡尺数量，范围：[2,1000]」</td></tr>
+<tr><td>Boolean</td><td>RevertFindOrient</td><td>直线查找反向</td><td>False</td><td>—</td><td>同上</td></tr>
+<tr><td>Boolean</td><td>AngleNormalization</td><td>角度归一化</td><td>False</td><td>—</td><td>同上</td></tr>
+<tr><td>Integer</td><td>RejectNum</td><td>剔除点数</td><td>0/0</td><td>0..998</td><td>同上</td></tr>
+<tr><td>Expand（折叠）</td><td>—</td><td>更多</td><td>折叠</td><td>展开显示后 5 行（<b>HiddenOperation</b>）</td><td>同上</td></tr>
+<tr><td>Integer</td><td>RejectDist</td><td>剔除距离</td><td>5/5</td><td>1..1000</td><td>同上</td></tr>
+<tr><td>Integer</td><td>RegionWidth</td><td>投影宽度</td><td>5/5</td><td>1..100</td><td>同上</td></tr>
+<tr><td>Enumeration</td><td>InitType</td><td>初始拟合</td><td>2/2</td><td>全局/局部</td><td>同上</td></tr>
+<tr><td>Enumeration</td><td>FitFun</td><td>拟合方式</td><td>2/2</td><td>最小二乘/Huber/Tukey</td><td>同上</td></tr>
+<tr><td>Boolean</td><td>LineAngleEnable</td><td>角度使能</td><td>False</td><td>True 显示期望角度/旋转容忍</td><td>同上</td></tr>
+<tr><td>Float</td><td>ExpectAngle</td><td>期望直线角度</td><td>0</td><td>-180..180 / 0.01</td><td>同上</td></tr>
+<tr><td>Float</td><td>RotateTolerance</td><td>角度旋转容忍</td><td>180</td><td>0..180 / 0.01</td><td>同上</td></tr>
+</table>
+
+<h2>六、证据 D · 结果判断 / 图像显示 / 结果记录</h2>
+<table>
+<tr><th>项</th><th>圆查找</th><th>直线查找</th><th>证据</th></tr>
+<tr><td>判据（ResultShow/Check Result，SubscribeVisible=False）</td><td>半径、中心 X、中心 Y、拟合误差、匹配点数（5 组 Enable+Low+High）</td><td>匹配点数、角度、拟合误差（3 组）</td><td>圆 <code>AlgorithmTab:387-…</code>；线对应行</td></tr>
+<tr><td>图像显示对象</td><td>Circle Result、Center Point、Contour Point、ROI、<b>CaliperBox</b>、<b>DetectCaliperBox</b>、Fixtured/Unfixtured Point、Show Text、<b>ExternROI</b>、<b>Annular</b></td><td>Line Result、Through Line、Contour Point、ROI、<b>CaliperBox</b>、<b>DetectCaliperBox</b>、Fixtured/Unfixtured Point、<b>ExternROI</b></td><td><code>…AlgorithmTab.xml</code> 的 Tab_Image Display</td></tr>
+<tr><td>CaliperBox / DetectCaliperBox 样式</td><td>rect，ok=#0000ff、ng=#ff0000、线宽 2；DetectCaliperBox 关高亮</td><td>同左</td><td>圆 <code>…Display.xml:60/76</code>；线 <code>…Display.xml</code> 同名对象</td></tr>
+<tr><td>ExternROI（屏蔽区）</td><td>polygon，ok=#0000ff、<b>opacity 0.5</b>、线宽 2</td><td>同左</td><td>圆 <code>:166-174</code>；线 <code>:…</code></td></tr>
+<tr><td>数据记录</td><td><code>Module State:{0}Circle Point X:{1}Circle Point Y:{2}Radius:{3}FittingErr:{4}</code> ← ModuStatus,CenterX,CenterY,Radius,FitError</td><td><code>ModuleStatus:{0}LineStartPointX:{1}:LineStartPointY:{2}LineEndPointX:{3}LineEndPointY:{4}LineAngle:{5}FittingErr:{6}</code></td><td>圆 <code>:150-157</code>；线 <code>:…</code></td></tr>
+<tr><td>结果表列</td><td><code>CenterX,CenterY,Radius,FitError</code></td><td><code>LineStartPointX,LineStartPointY,LineEndPointX,LineEndPointY,LineAngle,LineFitError</code></td><td>圆 <code>:158-165</code>；线 <code>:…</code></td></tr>
+<tr><td>结果对象（含卡尺）</td><td>OutputCircle / OutputCircleAnnulus / FitError / CircleCoutourPoint / EdgePointStatus / EdgePointNum / ROI / ROIAnnulus / <b>CaliperBox</b> / <b>DetectCaliperBox</b> / OutputAnnulus / BlindPolygon*</td><td>OutputLine / Midpoint / LineAngle / LineFitError / LinearContourPoint / EdgePointNum / EdgePointStatus / ROI / <b>CaliperBox</b> / <b>DetectCaliperBox</b> / BlindPolygon*</td><td><code>…Cs.xml</code> 的 <code>CircleFindResult</code>/<code>LineFindResult</code>（卡尺框见 圆 <code>:357-365</code>、线 <code>:331-339</code>）</td></tr>
+</table>
+
+<h2>七、对照：原厂 vs 我方</h2>
+<table>
+<tr><th>能力</th><th>原厂</th><th>我方现状</th><th>判定</th></tr>
+<tr><td>ROISelecter 形状节点</td><td>圆：Box/CircleCaliper/SectorCaliper；线：LineCaliper</td><td>两个工具都没有 <code>RoiType</code> 节点（grep <code>RoiSelecter</code> 0 处）</td><td class="miss">缺失</td></tr>
+<tr><td>本地 ROI 文档 / 卡尺几何</td><td>RoiManager 管理，结果含 CaliperBox</td><td>只有 <code>input.roi</code> 引用端口（<code>CircleFindSchema.cs:15</code> / <code>LineFindSchema.cs:14</code>）</td><td class="miss">缺失</td></tr>
+<tr><td>卡尺几何/渲染能力</td><td>LineCaliperROI 等</td><td class="ok">已迁入：几何 kinds、投影、渲染控件、起笔/拖拽/收笔（<code>NativeRoiDrawing.cs</code>）</td><td class="ok">已有（零工具消费）</td></tr>
+<tr><td>基本参数页</td><td>图像输入 + ROI 区域组 + 屏蔽区 + 位置修正</td><td>没有基本参数页；图像输入行被放进「边缘与卡尺」（<code>CircleFindParameterEditor.cs:37</code> / <code>LineFindParameterEditor.cs:33</code>）</td><td class="miss">缺失/错位</td></tr>
+<tr><td>继承方式</td><td>圆四档 / 线两档</td><td>无</td><td class="miss">缺失</td></tr>
+<tr><td>屏蔽区</td><td>ExternROITypeGroup（含切绘制清值）</td><td>无</td><td class="miss">缺失</td></tr>
+<tr><td>位置修正</td><td>AssistGroup</td><td>有 <code>input.fixture</code> 引用行？需核（见未确认③）</td><td class="part">待核</td></tr>
+<tr><td>运行参数-基础项</td><td>见证据 C</td><td class="ok">已对齐默认值与范围（<code>CircleFindSettings.cs</code> / <code>LineFindSettings.cs</code>）</td><td class="ok">一致</td></tr>
+<tr><td>扇环半径 RangRadius</td><td>圆查找首行，1..10000，默认 10</td><td>无该字段</td><td class="miss">缺失</td></tr>
+<tr><td>折叠组 Expand</td><td>两个工具都有（圆 Visible、线 Hidden）</td><td>固定分组「定位与拟合」平铺</td><td class="part">不一致</td></tr>
+<tr><td>卡尺结果输出</td><td>CaliperBox / DetectCaliperBox / ROI / Annulus / BlindPolygon*</td><td>只有 圆心/半径/拟合误差/耗时/状态（<code>CircleFindSchema.cs:18-24</code>）</td><td class="miss">缺失</td></tr>
+<tr><td>图像显示页</td><td>圆 11 项 / 线 10 项</td><td>无显示行</td><td class="miss">缺失</td></tr>
+</table>
+
+<h2>八、迁移清单（后续批量实施用）</h2>
+<table>
+<tr><th>#</th><th>内容</th><th>落点</th><th>前置证据</th></tr>
+<tr><td>S1</td><td>工具加 <code>RoiType</code> 节点 + <code>RoiEdit</code> 声明：形状白名单（圆周 <code>Box/CircleCaliper/SectorCaliper</code>、线 <code>LineCaliper</code>）、本地 ROI 文档、继承档位（圆四档/线两档）</td><td>工具 manifest/Roi + 编辑器 <code>ComposeRoiFromDeclaration</code></td><td>证据 B</td></tr>
+<tr><td>S2</td><td>屏蔽区（ExternROI）接入框架掩膜组，含“切绘制清来源”</td><td><code>RoiEdit.MaskInheritance</code> + <code>ShowMaskGroup</code></td><td>证据 B；清值语义已由框架 <code>ClearMaskSource</code> 提供</td></tr>
+<tr><td>S3</td><td>卡尺数量与几何 <code>caliper-num</code> 的同步策略</td><td>运行参数 <code>RadNum/RayNum</code> ↔ 几何成员</td><td><b>未确认①</b></td></tr>
+<tr><td>S4</td><td>补 <code>RangRadius</code>（圆）、Expand 折叠组、基本参数页与页序</td><td>Fields/Settings/manifest sections</td><td>证据 C</td></tr>
+<tr><td>S5</td><td>补输出 <code>CaliperBox/DetectCaliperBox/ROI/Annulus/BlindPolygon*</code> 与结果表/记录</td><td>Schema/Output/ResultDisplay</td><td>证据 D</td></tr>
+<tr><td>S6</td><td>图像显示页 11/10 项（含 ExternROI opacity 0.5、CaliperBox 线宽 2）</td><td>manifest display + DisplayUi</td><td>证据 D</td></tr>
+<tr><td>S7</td><td>执行端：按卡尺几何逐点求边（Halcon）</td><td>Algorithms</td><td>算法线，另立验收</td></tr>
+</table>
+
+<h2>九、未确认项（迁移前需补证）</h2>
+<ol>
+<li><b>RadNum/RayNum 与几何 <code>caliper-num</code> 谁是权威。</b> 参数页卡尺数量是运行参数，绘制对象也有 <code>CaliperNum</code>（<code>ICaliper</code>）；两者同步点在 <code>VM.PlatformSDKCS.RoiManager</code>（原生侧，未反编译到）。需补原生证据或原厂实机（改数量后看卡尺框是否立即重排）。</li>
+<li><b>Expand 的显示操作不同名。</b> 圆查找 Expand 的 Setter 用 <code>VisibleOperation</code>、直线查找用 <code>HiddenOperation</code>；两者语义是否等价（折叠时隐藏这 4/5 行）需实机确认。</li>
+<li><b>位置修正行落点。</b> 两工具的原厂页只有 <code>AssistGroup</code> 链接；我方现有 <code>input.fixture</code> 引用行是否与之等价、是否需要拆成“开关 + 子行”未核。</li>
+<li><b>RangRadius 默认值来源。</b> AlgorithmTab 给 <code>DefaultValue=10</code>，但 <code>Algorithm.xml</code> 的 28 个 ParamItem 中没有该项，说明它随 ROI 保存而非算法参数；迁移时需确认它属于 ROI 几何还是独立设置。</li>
+</ol>
+
+<h2>十、可复用的既有取证资产</h2>
+<p><code>docs/07-工具逆向/tools/imvscirclefindmodu/</code> 与 <code>…/imvslinefindmodu/</code> 下已有 <code>parameters.json</code>（28/24 项）、<code>resources.json</code>、<code>ui-preview.json</code>、<code>evidence.json</code>（status=source-partial）。
+本文件补齐它们缺的部分：<b>ROI/卡尺组结构、触发目标存在性、显示对象与卡尺结果输出</b>。批量实施时以本文件 + 上述 json 为准，不重复取证。</p>
+
+<h2>十一、取证方法记录（便于复核）</h2>
+<ul>
+<li>用 Python XML 解析 <code>IMVSCircleFindModuAlgorithmTab.xml</code> / <code>IMVSLineFindModuAlgorithmTab.xml</code>，逐项导出 Tab→Category→Item(type/name/display/default/min/max/inc/枚举/触发器)。</li>
+<li>读 <code>ToolItemInfo.xml</code>（身份/优先级/有无 displayType）、<code>*Algorithm.xml</code>（28/24 个默认值）、<code>*Cs.xml</code>（参数语义与范围、结果成员）、<code>*Display.xml</code>（对象/色值/线宽/透明度/记录模板/结果列）。</li>
+<li>组定义取自 <code>docs/07-工具逆向/decompiled/Groups/Group.xml</code>（981-1030 / 1308-1333 / 2489-2545 / 245-357）。</li>
+<li>卡尺几何与渲染取自 <code>docs/07-工具逆向/decompiled/BaseControls/base/imageview/roi/linecaliperroi/linecaliperroistyle.xaml:6-12</code> 与已迁入的 <code>RoiGeometryEditing.cs</code>/<code>NativeRoiProjection.cs</code>。</li>
+<li>本方现状用 grep 实测（<code>RoiSelecter</code> 0 处、<code>Caliper</code> 0 处、输出字段清单、参数页 InputSection），未引用历史结论。</li>
+</ul>
+
+</body>
+</html>

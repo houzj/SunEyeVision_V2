@@ -590,6 +590,13 @@ blockquote{border-left:4px solid #e2b13c;background:#fffaf0;margin:12px 0;paddin
 <p><strong>结论</strong>：原厂成员名与描述反向，以 Description+Value 为准——<code>DarkOnBright</code>=亮于背景（0），<code>BrightOnDark</code>=暗于背景（1）。本方 <code>Binary</code>=亮于背景、<code>BinaryInv</code>=暗于背景，序号 0/1 一致，现有 <code>FromSettings</code>/<code>ApplyTo</code> 的极性映射方向是<strong>正确</strong>的，不存在反转缺陷。</p>
 <p><strong>未改名理由</strong>：结果页「极性」列按枚举成员名投影（<code>BlobAnalysisParameterContractTests.cs:34-35</code> 锁定 <code>Binary</code>/<code>BinaryInv</code>），直接改成原厂成员名会改变结果文本且与中文标签冲突；取值层面已按原厂数字对齐，切换 <code>SettingsSchema</code> 时草稿按数字存取即可，不需要名称桥接表。</p>
 
+<h3>6.49 SettingsSchema 切换试点：覆盖已够，卡在两条端口语义（#31，2026-11-28）</h3>
+<p><strong>覆盖实测</strong>（诊断用例，未入库）：编译产物端口 141 个，<code>BlobSettings</code> 的 27 个字段<strong>全部</strong>在页内（<code>SETTINGS_NOT_IN_PAGE=0</code>）；页内另 37 个端口无本方属性，全部是 <code>ImageSource</code>、<code>ROIAreaType</code>、<code>Region*</code>、<code>InheritWay</code>、<code>RunPoint</code>、<code>PositionX</code> 一类<strong>输入端口</strong>，已由 <code>BlobRoiInheritance/BlobImageRoi/BlobFixtureInputs/BlobMaskInheritance</code> 的执行契约声明。故切换只需按「模型里存在的字段」筛子集，不必整体替换。</p>
+<p><strong>枚举编号核对</strong>（决定能否纯数字直通）：<code>SortFeature</code> 0x1–0xD、<code>SortMode</code> 1/2/3、<code>connectivity</code> 0x8/0x4、<code>BlobContourType</code> 0/1/2、<code>ThresholdType</code> 1–6、<code>Polarity</code> 0/1，与本方枚举成员值<strong>逐项一致</strong>，不需要名称桥接表。</p>
+<p><strong>默认值来源</strong>：<code>CompiledParameterPage.DeclaredDefaults</code> 是 <code>Compile</code> 的入参而非从声明推导，当前为空；原厂默认值写在每个控件的 <code>DefaultValue</code>/<code>CurValue</code> 上，需要在 <code>BlobDeclarations</code> 里从同一份展开声明收集（区间容器取 <code>Bounds</code> 两端）。此收集器已实现并编译通过。</p>
+<p><strong>未通过项</strong>：按上述方式切换后 Blob Runtime 用例 56 项失败，两类原因均属框架层语义，不在 Blob 内可解：① 54 项 <code>First-item parameter behavior requires an Int32 scalar target</code>——原厂 <code>Integer</code> 控件编译出的端口不是 Int32 标量，<code>ParameterReferenceBehavior.FirstItemWithIndexReadZeroFallback</code> 直接拒绝；② 1 项 <code>Value is outside the closed text choices for BlobContourType</code>——枚举字段按数字码写法与原枚举默认值之间还有一处不一致。</p>
+<p><strong>结论</strong>：切换所需的数据前置（语言键、覆盖、枚举编号、默认值收集）已全部打通，剩余是端口类型/取值语义的两处框架决定。本次试点已回退，<code>BlobParameters.xml</code> 暂时保留，仓库保持 157/157 绿；下一批先定这两条端口语义，再整片替换并删除自写声明。</p>
+
 <h2>七、阶段计划与门禁</h2>
 <table>
 <tr><th>阶段</th><th>内容</th><th>准出门（全部满足才进下一阶段）</th></tr>

@@ -2110,7 +2110,21 @@ blockquote{border-left:4px solid #e2b13c;background:#fffaf0;margin:12px 0;paddin
 <tr><td><code>Location/IMVSContourMatchModu</code></td><td class="ok">有 <code>IMVSContourMatchModuControl.dll</code></td><td>同上</td></tr>
 </table>
 <p><strong>结论</strong>：原厂对 Blob 的薄度是「<b>零工具 UI 代码</b>」——参数页 100% 由框架解析 123 KB 的 <code>AlgorithmTab.xml</code> 生成，工具侧只剩算法与端口。因此 Blob 现在的 <code>BlobUiComposition</code>(316)+<code>BlobSupportedWindowState</code>(145)+<code>BlobRunUi</code>(30)+<code>BlobDisplayUi</code>(33)≈524 行手写装配、以及 <code>BlobResultDisplay</code> 那套手写显示设置模型，<b>在原厂结构里都没有对应物</b>，属于本方要消掉的部分；而 MarkFind/GrayMatch/ContourMatch 的专属面板（模板列表、阈值区间列表）在原厂有 Control.dll 对应，可以保留工具侧实现。</p>
-<p><strong>证据分级说明（本次明确）</strong>：① <b>业务语义</b>（端口、结果列与顺序、显示项、默认值、显隐、掩膜、结果文本、子流程执行链）全部有原厂文件与行号，见 §6.130–§6.147；② <b>框架内部实现</b>（声明式合同、<code>NativeStandardBasicPage</code>、<code>RoiEditComposedByHost</code> 开关、分批顺序、行数目标）<b>不是原厂代码，也搬不过来</b>（原厂框架是 C++、无源码），依据只是原厂的分工事实——工具目录里有哪些文件、页签由 XML 声明还是 Control 程序集承担——实现细节属本方工程决策，不得宣称为「原厂做法」。</p>
+<p><strong>证据分级说明（本次明确）</strong>：① <b>业务语义</b>（端口、结果列与顺序、显示项、默认值、显隐、掩膜、结果文本、子流程执行链）全部有原厂文件与行号，见 §6.130–§6.147；② <b>框架内部实现</b>（声明式合同、<code>NativeStandardBasicPage</code>、<code>RoiEditComposedByHost</code> 开关、分批顺序、行数目标）<b>不是原厂代码，也搬不过来</b>（原厂执行引擎是 C++、无源码；UI 层是 WPF 托管代码，另见 §6.149），依据只是原厂的分工事实——工具目录里有哪些文件、页签由 XML 声明还是 Control 程序集承担——实现细节属本方工程决策，不得宣称为「原厂做法」。</p>
+
+<h3>6.149 更正上条的措辞：C++ 只是执行/算法引擎，UI 全是 WPF 托管（2026-11-28）</h3>
+<p>§6.148 的「原厂框架是 C++」说法不准确，应按层拆开。判定方式：读文件里有没有 .NET 元数据标识 <code>BSJB</code>（无 = 原生，有 = .NET 程序集）。</p>
+<table>
+<tr><th>层</th><th>程序集</th><th>性质</th><th>能否 1:1 迁移</th></tr>
+<tr><td>执行 / 调度 / 通信</td><td><code>ModuleFrame.dll</code>、<code>ModuleProxy.dll</code>、<code>PlatformManager.dll</code></td><td>原生（无 .NET 元数据）</td><td class="miss">不能搬，只能写 C# 等价物</td></tr>
+<tr><td>算法</td><td>各 <code>IMVS*Modu.dll</code>（如 <code>IMVSBlobFindModu.dll</code>）</td><td>原生</td><td class="miss">不能搬（本方用 HALCON 对齐）</td></tr>
+<tr><td>算法托管包装</td><td><code>IMVSBlobFindModuCs.dll</code> 等</td><td>托管</td><td class="ok">可照搬接口形态</td></tr>
+<tr><td><b>UI 宿主与控件</b></td><td><code>VisionMaster.exe</code>、<code>VMControls.WPF.dll</code>、<code>VMControls.WPF.Release.dll</code>、<code>Apps.PcUI.dll</code></td><td class="ok">托管（WPF）</td><td class="ok"><b>可 1:1 迁移</b></td></tr>
+<tr><td><b>参数页解析器</b></td><td><code>Apps.XmlParser.dll</code>（713 KB，含 <code>Apps.XmlParser.ParamTab</code>）</td><td class="ok">托管</td><td class="ok"><b>可 1:1 迁移</b></td></tr>
+<tr><td>模块专属面板</td><td>各 <code>IMVS*ModuControl.dll</code>（MarkFind/GrayMatch/ContourMatch 有，Blob 没有）</td><td class="ok">托管（WPF，XAML）</td><td class="ok">可 1:1 迁移</td></tr>
+</table>
+<p><strong>结论修正</strong>：用户判断正确——<strong>原厂 UI 部分就是 WPF</strong>，包括「XML → 页面」这一层（<code>Apps.XmlParser</code>）。所以此前把参数页装配说成「只能自己设计」是错的：正确做法是对齐 <code>Apps.XmlParser.ParamTab</code> 的解析与控件生成规则（仓内已有反编译：<code>docs/07-工具逆向/decompiled/XmlParser/</code>），而不是另造页面机制。真正只能自写的，是 C++ 引擎那部分（调度、执行、插件宿主、原生算法）。</p>
+<p><strong>对 B4 的直接含义</strong>：Blob 没有 <code>Control.dll</code>，原厂整页由 <code>Apps.XmlParser</code> 解析 <code>AlgorithmTab.xml</code> 生成 → Blob 工具侧应当<b>零 UI 代码</b>；本方 <code>BlobDeclarations</code>（直接编译原厂 XML）方向正确，需要补的是让平台解析按 <code>Apps.XmlParser</code> 的规则生成页面，并删掉工具侧手写装配。</p>
 
 <h2>七、阶段计划与门禁</h2>
 <table>

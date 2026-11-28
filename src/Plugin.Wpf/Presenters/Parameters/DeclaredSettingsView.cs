@@ -45,7 +45,7 @@ public sealed class DeclaredSettingsView : ContentControl,IToolSettingsView
     public string? InvalidActiveFieldDiagnostic=>_fields?.InvalidActiveFieldDiagnostic;
     public string? InvalidInputDiagnostic=>_inputComposition is DeclaredInputFieldsView inputs?inputs.InvalidInputDiagnostic:null;
     public string InvalidFieldIds=>string.Join(";",new[]{_fields?.InvalidActiveFieldIds,_inputComposition is DeclaredInputFieldsView inputs?inputs.InvalidInputFieldIds:null}.Where(value=>!string.IsNullOrEmpty(value)));
-    public bool HasPendingEdits=>!_disposed&&(_fields?.HasPendingActiveFields==true||_inputComposition?.HasPendingEdits==true);
+    public bool HasPendingEdits=>!_disposed&&(_fields?.HasPendingActiveFields==true||_inputComposition?.HasPendingEdits==true||_roiHost?.HasPending==true);
     public bool HasPendingEditsOutside(IReadOnlySet<string> excludedFields)=>
         !_disposed&&(_fields?.HasPendingActiveFieldsOutside(excludedFields)==true||_inputComposition?.HasPendingEdits==true);
     public long AcceptedRevision=>Draft?.Revision??throw new InvalidOperationException("A settings draft is required.");
@@ -477,6 +477,8 @@ public sealed class DeclaredSettingsView : ContentControl,IToolSettingsView
             var uiError=Options?.ValidateUiState?.Invoke();
             if(!Current()){error="界面校验期间参数视图已重新绑定或释放。";return false;}
             if(!string.IsNullOrEmpty(uiError)){error=uiError;return false;}
+            // ROI 绘制/编辑尚未落到文档时不能捕获：节点宿主自己持有这份待提交状态。
+            if(_roiHost?.HasPending==true){error="ROI 区域编辑尚未完成，请先完成绘制或清除。";return false;}
             if(!view.TryValidate(out error))return false;
             if(_inputComposition is not null&&!_inputComposition.TryValidate(out error))return false;
             if(!Current()){error="参数视图已经重新绑定。";return false;}

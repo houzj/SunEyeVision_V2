@@ -87,7 +87,15 @@ public sealed class NativeRoiUiDraftControls : StackPanel, INativeRoiControls, I
             value=>{if(Value(_detection)==1)inheritance.AcceptMode((int)value);});
         AddSource(Children,inheritance.RectangleSource);
         if (_showAnnulusSource) AddSource(Children, inheritance.AnnulusSource);
-        (_mask,_maskRadio) = AddRadio("roi-mask-creation","ExternROI Creation",["RunParam_Draw","RunParam_Inherit"],readMaskMode()?1:0,value=>acceptMaskMode(value==1));
+        (_mask,_maskRadio) = AddRadio("roi-mask-creation","ExternROI Creation",["RunParam_Draw","RunParam_Inherit"],readMaskMode()?1:0,
+            value=>
+            {
+                var inherited=value==1;
+                // 原厂 ExternROI 触发器在「继承」隐藏时执行 SetValueNullOperaion：
+                // 切到绘制必须清掉已选的屏蔽区来源，否则再切回继承会沿用旧来源。
+                if(!inherited)ClearMaskSource();
+                acceptMaskMode(inherited);
+            });
         Children.Add(_maskShapes);
         if (_showMaskGroup && _maskSource is not null) AddSource(Children,maskSource);
         foreach (var state in _states) state.Changed += OnModeChanged;
@@ -228,6 +236,13 @@ public sealed class NativeRoiUiDraftControls : StackPanel, INativeRoiControls, I
         return (state,radio);
     }
     private static long Value(DeclaredFieldState state) => (long)((ConstantSetting)state.Accepted).Value!;
+    /// <summary>原厂 SetValueNullOperaion：屏蔽区来源随「绘制」隐藏时清空。</summary>
+    private void ClearMaskSource()
+    {
+        if(_disposed||_maskSource is null) return;
+        if(!_maskSource.TryClear())
+            throw new InvalidOperationException("屏蔽区来源清理未被参数草稿接纳。");
+    }
     private void Notify(){if(!_disposed&&!_projectingModes)Changed?.Invoke();}
     private void OnModeChanged(){if(!_disposed&&!_projectingModes){ProjectVisibility();Notify();}}
     private void ProjectVisibility()

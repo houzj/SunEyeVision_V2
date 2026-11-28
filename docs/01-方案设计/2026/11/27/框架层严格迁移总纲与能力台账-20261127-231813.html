@@ -608,6 +608,12 @@ blockquote{border-left:4px solid #e2b13c;background:#fffaf0;margin:12px 0;paddin
 <p><strong>剩余阻塞</strong>：UI 侧 4 个会话用例仍按旧字段身份 <code>field:&lt;hash&gt;</code> 取字段（如 <code>field:43bda032…</code>＝<code>LowThreshold</code>），切换后字段身份就是原厂控件名，这些用例批量失效；另有 1 项声明编译用例受 <code>Advanced</code> 映射影响待核对。</p>
 <p><strong>处理</strong>：本轮仍回退，仓库保持 Blob 157/157、UI（<code>ParameterDeclaration*</code>+<code>Tool=BlobAnalysis</code>）40/40 全绿。下一批按 <code>HEAD</code> 里 <code>BlobParameters.xml</code> 的 <code>fieldId→id</code> 对照表批量改写这 4 个 UI 用例的字段身份，随后即可提交切换。</p>
 
+<h3>6.52 UI 字段身份改写已验证，卡在「无标题分组锚点」（#31，2026-11-28）</h3>
+<p><strong>已验证</strong>：UI 用例里的旧参数字段身份只有 9 个、23 处（<code>LowThreshold</code>12、<code>BlobNumLimitEnable</code>/<code>BlobNumLimitLow</code>/<code>SelectByArea</code>各 2、<code>Assist0</code>/<code>FindNum</code>/<code>OKWhenNumIsZero</code>/<code>BolbImageEnable</code>/<code>BinaryImageEnable</code>各 1），按 <code>fieldId→控件名</code> 批量替换后编译通过、运行态仍 155/155。</p>
+<p><strong>新阻塞</strong>：参数页组装报「无标题分组的锚点字段不存在（headerlessSectionAnchors）」。原因是切换后 <code>SettingsSchema</code> 只含参数字段，而节点输入行（图像源、位置来源）只挂在执行契约上；参数页把这两行放在基本参数页，缺少它们则无标题分组找不到锚点。</p>
+<p><strong>尝试</strong>：把两个输入端口与呈现并入 <code>SettingsSchema</code>（<code>toolOwnedInputFields</code>），一次编译未过即停手，未作为结论。</p>
+<p><strong>处理</strong>：本轮回退，仓库 Blob 157/157、UI 40/40 全绿。下一批先定「参数页是否必须自带节点输入行」这条组装契约（在宿主参数页组装处取证 anchor 规则），再整片切换。</p>
+
 <h2>七、阶段计划与门禁</h2>
 <table>
 <tr><th>阶段</th><th>内容</th><th>准出门（全部满足才进下一阶段）</th></tr>

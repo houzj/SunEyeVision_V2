@@ -55,7 +55,7 @@ public sealed class EditorDebugSessionTests
  private static IEnumerable<string?> FooterLabels(params string[] keys) => keys.Select(AppLocalizationService.GetLang);
  [Fact] public void Title_bar_close_discards_the_blob_draft_after_confirm_rejects_invalid_input()=>UiRuntime.Run(()=>
  {
-  const string threshold = "field:43bda03261df55b88f963bd18f2ba4d9";
+  const string threshold = "LowThreshold";
   using var fixture = new DocumentUiFixture();
   var source = fixture.Add();
   var blob = fixture.Add("BlobAnalysis", 350, 240);
@@ -101,7 +101,7 @@ public sealed class EditorDebugSessionTests
    var settings = Assert.Single(UiRuntime.Visuals<DeclaredSettingsView>(window.Editor));
    settings.SelectedPageIndex = 1;
    UiRuntime.Pump();
-   var count = UiRuntime.Visuals<DeclaredFieldRow>(settings).Single(row => row.FieldId == "field:e748553b7cb45d1a8003c2b345b1d98f");
+   var count = UiRuntime.Visuals<DeclaredFieldRow>(settings).Single(row => row.FieldId == "FindNum");
    var countText = Assert.IsType<TextBox>(count.InputElement);
    Assert.Equal("100", countText.Text);
    Assert.False(Validation.GetHasError(countText));
@@ -238,10 +238,10 @@ public sealed class EditorDebugSessionTests
  });
  [Fact] public void Reset_from_the_run_page_restores_algorithm_settings_across_pages_in_the_same_draft()=>UiRuntime.Run(()=>
  {
-  const string threshold = "field:43bda03261df55b88f963bd18f2ba4d9";
-  const string zeroIsOk = "field:2e46ec3997424050a6aecbdfd92b4f28";
-  const string countEnabled = "field:99a8e45eec7f406b93ab7226c73744ce";
-  const string countLower = "field:4dd2475077314fc68baf68900d8d2b93";
+  const string threshold = "LowThreshold";
+  const string zeroIsOk = "OKWhenNumIsZero";
+  const string countEnabled = "BlobNumLimitEnable";
+  const string countLower = "BlobNumLimitLow";
   const string graphicColor = "display.blob.ok";
   using var fixture = new DocumentUiFixture();
   var source = fixture.Add();
@@ -286,7 +286,7 @@ public sealed class EditorDebugSessionTests
  });
  [Fact] public void Blob_page_switch_retires_the_previous_reference_request_and_reuses_the_parameter_row()=>UiRuntime.Run(()=>
  {
-  const string threshold = "field:43bda03261df55b88f963bd18f2ba4d9";
+  const string threshold = "LowThreshold";
   using var fixture = new DocumentUiFixture();
   var source = fixture.Add();
   var blob = fixture.Add("BlobAnalysis", 350, 240);
@@ -474,8 +474,8 @@ public sealed class EditorDebugSessionTests
  });
  [Fact] public void Confirmed_blob_roi_threshold_and_display_reopen_on_the_same_image_source_connection()=>UiRuntime.Run(()=>
  {
-  const string threshold = "field:43bda03261df55b88f963bd18f2ba4d9";
-  const string areaEnabled = "field:e9845ab7a46e5ee9b42310bef5a11c19";
+  const string threshold = "LowThreshold";
+  const string areaEnabled = "SelectByArea";
   const string binary = "field:8ca10000000040008000000000000006";
   const string displayText = "display.text.content";
   const string caption = "保存后的 Blob";
@@ -583,7 +583,7 @@ public sealed class EditorDebugSessionTests
  [Fact] public void Actual_blob_window_previews_real_published_input_then_runs_and_retires_old_preview()=>UiRuntime.Run(()=>
  {
   const int side = 6;
-  const string lowThreshold = "field:43bda03261df55b88f963bd18f2ba4d9";
+  const string lowThreshold = "LowThreshold";
   using var f=new DocumentUiFixture();var source=f.Add();var blob=f.Add("BlobAnalysis",350,240);var imagePath=f.Image(side:side);f.ConfigureImage(source,imagePath);f.Connect(source,blob);f.Run();
   Assert.Equal(CanvasNodeRunState.Passed,f.Projection(source).RunState);
   Assert.Equal(CanvasNodeRunState.Rejected,f.Projection(blob).RunState);
@@ -608,7 +608,7 @@ public sealed class EditorDebugSessionTests
    Assert.True(settings.TrySetFields(new Dictionary<string,ParameterSetting>
    {
     [lowThreshold]=new ConstantSetting(threshold),
-    ["field:e9845ab7a46e5ee9b42310bef5a11c19"]=new ConstantSetting(false)
+    ["SelectByArea"]=new ConstantSetting(false)
    }));
    Run(window);
    var snapshot=window.Editor.CurrentDebugSnapshot!;
@@ -1103,7 +1103,7 @@ public sealed class EditorDebugSessionTests
  });
  [Fact] public void Blob_display_edits_repaint_the_current_debug_result_until_execution_fields_change()=>UiRuntime.Run(()=>
  {
-  const string threshold = "field:43bda03261df55b88f963bd18f2ba4d9";
+  const string threshold = "LowThreshold";
   using var fixture = new DocumentUiFixture();
   var source = fixture.Add();
   var blob = fixture.Add("BlobAnalysis", 350, 240);
@@ -1177,8 +1177,8 @@ public sealed class EditorDebugSessionTests
  });
  [Theory]
  [InlineData("input.roi.output-mask","field:8ca10000000040008000000000000103",true)]
- [InlineData("field:2fff619e51a359a6a9af286c5e8fef65","field:8ca10000000040008000000000000005",false)]
- [InlineData("field:73f2c01e7b385e0ab2d35f739a88e718","field:8ca10000000040008000000000000006",false)]
+ [InlineData("BolbImageEnable","field:8ca10000000040008000000000000005",false)]
+ [InlineData("BinaryImageEnable","field:8ca10000000040008000000000000006",false)]
  public void Actual_result_workspace_clears_and_restores_the_selected_output_image(string enabledField,string imagePort,bool isMask)=>UiRuntime.Run(()=>
  {
   using var fixture = new DocumentUiFixture();

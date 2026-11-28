@@ -245,7 +245,9 @@ public sealed class BlobAnalysisParameterContractTests
         {
             var settings = definition.ApplySettings(new BlobSettings(), new Dictionary<string, object?>
             {
-                [definition.SettingsFieldId(nameof(BlobFindParameters.BlobContourType))] = mode.ToString()
+                // 原厂枚举按 EnumEntry.Value 存取，草稿里是数字码而不是成员名。
+                [definition.SettingsFieldId(nameof(BlobFindParameters.BlobContourType))] =
+                    ((int)mode).ToString(System.Globalization.CultureInfo.InvariantCulture)
             });
             var restored = definition.MaterializeSettings(definition.ReadSettings(settings.Freeze()));
             var snapshot = restored.ToFindParameters();

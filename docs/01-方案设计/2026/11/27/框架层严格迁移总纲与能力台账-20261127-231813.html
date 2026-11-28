@@ -614,6 +614,13 @@ blockquote{border-left:4px solid #e2b13c;background:#fffaf0;margin:12px 0;paddin
 <p><strong>尝试</strong>：把两个输入端口与呈现并入 <code>SettingsSchema</code>（<code>toolOwnedInputFields</code>），一次编译未过即停手，未作为结论。</p>
 <p><strong>处理</strong>：本轮回退，仓库 Blob 157/157、UI 40/40 全绿。下一批先定「参数页是否必须自带节点输入行」这条组装契约（在宿主参数页组装处取证 anchor 规则），再整片切换。</p>
 
+<h3>6.53 原厂取证：位置修正就是 ROI 区域组内普通行，锚点是本方权宜（#31，2026-11-28）</h3>
+<p><strong>证据</strong>：① <code>IMVSBlobFindModuAlgorithmTab.xml:82-119</code>，<code>Tab_ROI Area</code> 是一个带名字的 Category，组内依次为 <code>OutputMaskImageGroup</code>、<code>InputMaskImageGroup</code>、<code>RoiSelectGroup</code>、<code>RoiType</code>、<code>InheritWayGroup</code>、<code>ExternROITypeGroup</code>、<code>AssistGroup</code>；② <code>docs/07-工具逆向/decompiled/Groups/Group.xml:243-249</code>，<code>AssistGroup</code> 内只有一个 <code>&lt;Boolean Name="Assist0"&gt;</code>（DisplayName <code>Fixture</code>，默认 <code>False</code>）。结论：原厂把「位置修正」当作该分组中的一行普通参数，<strong>没有无标题分组，也没有锚点字段这一概念</strong>。</p>
+<p><strong>本方偏差根因</strong>：<code>BlobUiComposition</code> 用 <code>HeaderlessSectionAnchors</code> 把该 section 标成 <code>CategoryNoHead</code>（<code>DeclaredFieldsView.cs:402-403</code>、<code>NativeParameterRows.cs:18</code>），并用锚点行定位插在位置修正之后的 ROI 内容；锚点值硬编码成旧字段身份 <code>field:c95f3a…</code>。切换到原厂控件名后该 id 不再存在，于是报「无标题分组的锚点字段不存在」。这是**我方为绕开「框架不读 RoiGroups」而做的权宜**，不是原厂机制。</p>
+<p><strong>本轮修法（按原厂语义）</strong>：① 锚点改按设置字段身份取值 <code>SettingsFieldId(nameof(BlobSettings.Assist0))</code>，不再硬编码；② 阈值显隐条件统一用原厂 <code>EnumEntry.Value</code> 数字码（字段取值与条件同一套码）；③ <code>input.pose</code> 呈现补原厂行模板键；④ 渲染用例按原厂折叠结构统计（普通行 ∪ 高级字段），不再按「普通行 ≥20」判断。</p>
+<p><strong>已记录偏差</strong>：原厂该分组有标题，本方因框架未消费 <code>ToolSchema.RoiGroups</code> 暂用 <code>CategoryNoHead</code> 避免双标题。待框架接上 ROI 组声明后应移除该权宜，本条不得当作已同构。</p>
+<p><strong>验证</strong>：全量 Release 0 错误；Blob Runtime 155/155；三页签 <code>Tool=BlobAnalysis</code> 4/4；<code>ParameterDeclaration*</code> 36/36。自写 <code>BlobParameters.xml</code> 已删除，参数页完全由原厂 AlgorithmTab + Group.xml 编译。</p>
+
 <h2>七、阶段计划与门禁</h2>
 <table>
 <tr><th>阶段</th><th>内容</th><th>准出门（全部满足才进下一阶段）</th></tr>

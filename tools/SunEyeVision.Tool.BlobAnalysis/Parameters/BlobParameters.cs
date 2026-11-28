@@ -1,4 +1,5 @@
 using SunEyeVision.Plugin.Contracts;
+using SunEyeVision.Plugin.Contracts.ParameterDeclarations;
 using SunEyeVision.Plugin.Wpf.Adapters.References;
 using SunEyeVision.Plugin.Wpf.Fields;
 using SunEyeVision.Plugin.Wpf.Presenters.Parameters;
@@ -343,38 +344,22 @@ file static class BlobInputTimingProbe
 /// <summary>Blob's sole persistent local ROI value. Scalars/records/sequences only; no image, editor or native handle.</summary>
 public sealed partial class BlobParameterDefinition
 {
-    private readonly DeclaredParameterSchema _schema;
-    public static BlobParameterDefinition Instance { get; } = Load();
-    private BlobParameterDefinition(DeclaredParameterSchema schema)
+    /// <summary>原厂 AlgorithmTab 编译产物是参数页唯一声明来源，工具不再另存一份字段清单。</summary>
+    private static readonly CompiledParameterPage Declared = BlobDeclarations.Page;
+    /// <summary>只承接设置模型里存在的字段；图像源、ROI 与定位端口由执行契约单独声明。</summary>
+    private static readonly IReadOnlyDictionary<string,FieldPresentation> Fields = Declared.Presentation.Fields
+        .Where(field=>ParameterTypes().ContainsKey(field.FieldId))
+        .ToDictionary(field=>field.FieldId,StringComparer.Ordinal);
+    public static BlobParameterDefinition Instance { get; } = new();
+    private BlobParameterDefinition()
     {
-        ArgumentNullException.ThrowIfNull(schema);
-        _schema=schema;
-        if(schema.WorkflowImageInputId!=BlobTool.ImageInput)
-            throw new InvalidDataException("Blob workflow image default must name its declared image input.");
-        if(!schema.InputIds.ToHashSet(StringComparer.Ordinal).SetEquals(new[]{BlobTool.ImageInput,BlobTool.PoseInput}))
-            throw new InvalidDataException("Blob input editor declarations differ from the input model.");
         if(typeof(BlobSettings).GetProperties(BindingFlags.Public|BindingFlags.Instance)
             .Where(property=>property.GetCustomAttribute<BlobNonFieldAttribute>() is null)
-            .Any(property=>!schema.Contains(property.Name)))
-            throw new InvalidDataException("Blob settings fields must all be declared in the parameter XML.");
+            .Any(property=>!Fields.ContainsKey(property.Name)))
+            throw new InvalidDataException("Blob settings fields must all be declared by the original parameter page.");
         _bindings=BuildSettingsBindings();
-        // 契约直接采用平台解析结果，与图像源一致：工具不再重复解析同一份声明。
-        SettingsSchema=schema.Schema;
+        SettingsSchema=BuildSettingsSchema();
     }
-    private static BlobParameterDefinition Load()
-    {
-        using var stream=typeof(BlobSettings).Assembly.GetManifestResourceStream("BlobAnalysis.BlobParameters.xml")
-            ??throw new InvalidDataException("BlobParameters.xml is missing from the Runtime component.");
-        return Read(stream);
-    }
-    public static BlobParameterDefinition Read(Stream stream)=>new(
-        DeclaredParameterSchema.LoadWithTypes(stream??throw new ArgumentNullException(nameof(stream)),typeof(BlobSettings),
-            property=>property.GetCustomAttribute<BlobNonFieldAttribute>() is null,
-            // 矩形、圆形的记录序列由工具定义；ROI 继承字段的端口由执行契约声明，供 <Field> 引用呈现。
-            BlobRoiInheritance.ExplicitType,
-            BlobRoiInheritance.Ports,
-            typeof(BlobFindParameters)));
-    private IReadOnlyDictionary<string,XElement> _fields=>_schema.Fields;
     internal static IReadOnlyDictionary<string,Type> ParameterTypes()
     {
         var settings=typeof(BlobSettings).GetProperties(BindingFlags.Public|BindingFlags.Instance)
@@ -388,50 +373,83 @@ public sealed partial class BlobParameterDefinition
     internal static PropertyInfo? FindProperty(string id)=>typeof(BlobFindParameters).GetProperty(id);
     internal static Type ParameterType(string id)=>ParameterTypes().TryGetValue(id,out var type)?type
         :throw new InvalidDataException("Unknown Blob parameter: "+id);
-    private double? Number(string id,string attribute)=>_fields[id].Attribute(attribute) is not {} item?null:Finite(_fields[id],attribute);
-    public bool Contains(string id)=>_schema.Contains(id);
-    public string WorkflowImageInputId=>_schema.WorkflowImageInputId;
-    public FieldPresentation InputPresentation(Port port,int order)=>_schema.InputPresentation(port,order);
-    public string Label(string id)=>_schema.Label(id);
-    public string Page(string id)=>_schema.Page(id);
-    public string Section(string id)=>_schema.Section(id);
-    public string VmCategory(string id)=>_schema.VmCategory(id);
-    public bool Advanced(string id)=>_schema.Advanced(id);
-    public T Default<T>(string id)=>_schema.Default<T>(id);
-    public double? Minimum(string id)=>_schema.Minimum(id);
-    public double? Maximum(string id)=>_schema.Maximum(id);
-    public int DecimalPlaces(string id)=>_schema.DecimalPlaces(id);
-    public double Increment(string id)=>_schema.Increment(id);
+    private static FieldPresentation Field(string id)=>Fields.TryGetValue(id,out var field)?field
+        :throw new InvalidDataException("Unknown Blob parameter: "+id);
+    private static FieldLayout Layout(string id)=>Field(id).Layout
+        ??throw new InvalidDataException("Blob parameter has no page layout: "+id);
+    public bool Contains(string id)=>Fields.ContainsKey(id);
+    public string WorkflowImageInputId=>BlobTool.ImageInput;
+    /// <summary>节点级输入行（图像源、位置来源）属于执行契约，参数页声明不重复登记。</summary>
+    public FieldPresentation InputPresentation(Port port,int order)=>port.Id switch
+    {
+        BlobTool.ImageInput=>new FieldPresentation(port.Id,"输入源","基本参数",order,FieldEditorKind.Image,
+            displayType:DeclaredFieldTemplateKey.Reference){Layout=new FieldLayout("基本参数","图像输入")},
+        BlobTool.PoseInput=>new FieldPresentation(port.Id,"位置来源","基本参数",order,FieldEditorKind.Reference,
+            displayType:DeclaredFieldTemplateKey.Reference){Layout=new FieldLayout("基本参数","ROI区域")},
+        _=>throw new InvalidDataException("Unknown Blob node input presentation: "+port.Id)
+    };
+    public string Label(string id)=>Field(id).DisplayName;
+    public string Page(string id)=>Layout(id).Page;
+    public string Section(string id)=>Layout(id).Section;
+    public string VmCategory(string id)=>Layout(id).VmCategory??Layout(id).Page;
+    public bool Advanced(string id)=>Layout(id).Advanced;
+    public T Default<T>(string id)
+    {
+        if(!Declared.DeclaredDefaults.TryGetValue(id,out var raw)||string.IsNullOrWhiteSpace(raw))
+            throw new InvalidDataException("Blob parameter has no declared default: "+id);
+        var type=typeof(T);
+        if(type.IsEnum)return (T)Enum.ToObject(type,DeclaredNumber(raw));
+        if(type==typeof(int))return (T)(object)checked((int)DeclaredNumber(raw));
+        if(type==typeof(double))return (T)(object)double.Parse(raw,System.Globalization.CultureInfo.InvariantCulture);
+        if(type==typeof(bool))return (T)(object)bool.Parse(raw);
+        if(type==typeof(string))return (T)(object)raw;
+        throw new InvalidDataException("Unsupported Blob default type for "+id+": "+type.Name);
+    }
+    private static long DeclaredNumber(string raw)=>raw.StartsWith("0x",StringComparison.OrdinalIgnoreCase)
+        ?long.Parse(raw[2..],System.Globalization.NumberStyles.HexNumber,System.Globalization.CultureInfo.InvariantCulture)
+        :long.Parse(raw,System.Globalization.CultureInfo.InvariantCulture);
+    public double? Minimum(string id)=>Layout(id).Minimum;
+    public double? Maximum(string id)=>Layout(id).Maximum;
+    public int DecimalPlaces(string id)=>Layout(id).DecimalPlaces??2;
+    public double Increment(string id)=>Layout(id).Increment;
 }
 
 public sealed partial class BlobParameterDefinition
 {
     private readonly IReadOnlyList<SettingBinding> _bindings;
-    /// <summary>设置模型属性与其字段身份、以及值读写映射。契约本身由平台解析结果提供。</summary>
+    /// <summary>设置模型属性与其字段身份、以及值读写映射；端口与呈现都取自原厂编译产物。</summary>
     private sealed record SettingBinding(string FieldId,
         Func<BlobSettings,object?> Read,Func<BlobSettings,object?,BlobSettings> Write);
     public ToolSchema SettingsSchema { get; }
-    public IReadOnlyDictionary<string,string> ParameterBindingNames=>_schema.BindingNames;
-
-    public string SettingsFieldId(string property)=>_schema.SettingsFieldId(property);
+    /// <summary>字段身份即原厂控件名，引用名与身份同名，不再另建别名表。</summary>
+    public IReadOnlyDictionary<string,string> ParameterBindingNames { get; }=
+        new System.Collections.ObjectModel.ReadOnlyDictionary<string,string>(
+            Fields.Keys.ToDictionary(id=>id,id=>id,StringComparer.Ordinal));
+    public string SettingsFieldId(string property)=>property;
+    private static ToolSchema BuildSettingsSchema()
+    {
+        var ports=Declared.Schema.Inputs.Where(port=>Fields.ContainsKey(port.Id)).ToArray();
+        return new ToolSchema(ports,Array.Empty<Port>(),new ToolPresentation(ports.Select(port=>Fields[port.Id])));
+    }
     private IReadOnlyList<SettingBinding> BuildSettingsBindings()
     {
         var bindings=new List<SettingBinding>();
-        foreach(var item in _fields.Values)
+        foreach(var port in Declared.Schema.Inputs.Where(item=>Fields.ContainsKey(item.Id)))
         {
-            var name=Required(item,"id");var type=ParameterType(name);
+            var name=port.Id;var type=ParameterType(name);
             var settingsProperty=SettingsProperty(name);var findProperty=FindProperty(name);
-            if(settingsProperty is null&&findProperty is null)throw new InvalidDataException("Unknown Blob parameter: "+name);
-            // Port 与呈现由平台按同一份声明生成，这里只保留属性值到字段值的读写映射。
-            var fieldId=_schema.SettingsFieldId(name);
-            bindings.Add(new(fieldId,settings=>
+            if(settingsProperty is null&&findProperty is null)continue;
+            bindings.Add(new(name,settings=>
             {
                 var value=settingsProperty is not null?settingsProperty.GetValue(settings):findProperty!.GetValue(settings.ToFindParameters());
-                return type.IsEnum?value!.ToString():type==typeof(int)?(object)(long)(int)value!:value;
+                // 原厂枚举记的是 EnumEntry.Value（int），与枚举成员值一一对应，按数字直通。
+                return type.IsEnum?Convert.ToInt64(value,System.Globalization.CultureInfo.InvariantCulture).ToString(System.Globalization.CultureInfo.InvariantCulture)
+                    :type==typeof(int)?(object)(long)(int)value!:value;
             },(settings,value)=>
             {
                 var copy=settings.Freeze();
-                object? converted=type.IsEnum?Enum.Parse(type,(string)value!,false):type==typeof(int)?checked((int)(long)value!):value;
+                object? converted=type.IsEnum?Enum.ToObject(type,FieldNumber(value))
+                    :type==typeof(int)?checked((int)Convert.ToInt64(value,System.Globalization.CultureInfo.InvariantCulture)):value;
                 if(settingsProperty is not null)settingsProperty.SetValue(copy,converted);
                 else
                 {
@@ -444,6 +462,13 @@ public sealed partial class BlobParameterDefinition
             throw new InvalidDataException("Duplicate Blob settings field IDs.");
         return bindings.AsReadOnly();
     }
+    private static long FieldNumber(object? value)=>value switch
+    {
+        long number=>number,
+        int number=>number,
+        string text=>DeclaredNumber(text),
+        _=>throw new InvalidDataException("Blob enumeration field must carry an integral original value.")
+    };
     public InputValues ReadSettings(BlobSettings settings)
     {
         var diagnostics=settings.Validate();
@@ -730,7 +755,8 @@ namespace SunEyeVision.Tool.BlobAnalysis.Wpf.Views
 /// <summary>The same real three-page composition for runtime and the XAML designer.</summary>
 internal sealed class BlobUiComposition : IDisposable
 {
-    private const string PositionCorrectionField = "field:c95f3a26edf55097863a7ec47d17cce5";
+    /// <summary>位置修正行（原厂 <c>AssistGroup</c> 的 <c>Assist0</c>）的字段身份即设置模型属性名。</summary>
+    private static string PositionCorrectionField => BlobParameterDefinition.Instance.SettingsFieldId(nameof(BlobSettings.Assist0));
     private static readonly string[] RoiSourcePresentationFields =
     ["RoiRectangleSource","RoiCenterX","RoiCenterY","RoiWidth","RoiHeight","RoiAngle",
      "RoiAnnulusSource","RoiAnnulusCenterX","RoiAnnulusCenterY","RoiAnnulusInner","RoiAnnulusOuter",
@@ -1196,6 +1222,7 @@ internal sealed class BlobSupportedWindowState : IDisposable
 /// </summary>
 internal static class BlobRunUi
 {
+    private static string ThresholdCode(BlobThresholdType mode)=>((int)mode).ToString(System.Globalization.CultureInfo.InvariantCulture);
     internal static ToolSettingsViewOptions Configure(ToolSettingsViewOptions options)
     {
         var definition=BlobParameterDefinition.Instance;
@@ -1209,7 +1236,8 @@ internal static class BlobRunUi
             var id=definition.SettingsFieldId(property);
             var hidden=Enum.GetValues<BlobThresholdType>()
                 .Where(mode=>!BlobThresholdCapabilities.IsThresholdFieldActive(mode,property))
-                .Select(mode=>new FieldCondition(controller,mode.ToString(),true));
+                // 字段取值是原厂 EnumEntry.Value（数字码），条件也必须比同一套码。
+                .Select(mode=>new FieldCondition(controller,ThresholdCode(mode),true));
             conditions[id]=(conditions.GetValueOrDefault(id)??Array.Empty<FieldCondition>()).Concat(hidden).Distinct().ToArray();
         }
         // 原件 0x3 双阈值 Trigger（IMVSBlobFindModuAlgorithmTab.xml:160-173）只显示
@@ -1217,7 +1245,7 @@ internal static class BlobRunUi
         // （BlobThresholdCapabilities.IsInverse 同源约定）。
         var polarityId=definition.SettingsFieldId(nameof(BlobSettings.Polarity));
         conditions[polarityId]=(conditions.GetValueOrDefault(polarityId)??Array.Empty<FieldCondition>())
-            .Append(new FieldCondition(controller,BlobThresholdType.DoubleThreshold.ToString(),true)).Distinct().ToArray();
+            .Append(new FieldCondition(controller,ThresholdCode(BlobThresholdType.DoubleThreshold),true)).Distinct().ToArray();
         // The original advanced expander never exposes OverlapRatio.
         var suppressed = new HashSet<string>(options.SuppressedFieldRows ?? Enumerable.Empty<string>(), StringComparer.Ordinal)
         {

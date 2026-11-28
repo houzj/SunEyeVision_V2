@@ -27,7 +27,31 @@ public static class BlobDeclarations
         var texts = ParameterLocalization.Parse(language, "BlobLanguage." + culture + ".xaml");
         var file = ParameterDeclarationParser.Parse(tab, "IMVSBlobFindModuAlgorithmTab.xml");
         var catalog = ParameterDeclarationParser.ParseGroups(groups, "Group.xml");
-        return ParameterDeclarationCompiler.Compile(ParameterGroupLibrary.Expand(file, catalog), texts);
+        var expanded = ParameterGroupLibrary.Expand(file, catalog);
+        return ParameterDeclarationCompiler.Compile(expanded, texts, Defaults(expanded));
+    }
+
+    /// <summary>原厂把默认值写在每个控件的 DefaultValue/CurValue 上，编译器要求单独传入，从同一份声明收集。</summary>
+    private static IReadOnlyDictionary<string,string?> Defaults(ParameterDeclarationFile file)
+    {
+        var values=new Dictionary<string,string?>(StringComparer.Ordinal);
+        void Walk(IEnumerable<ParameterDeclarationElement> elements)
+        {
+            foreach(var element in elements)
+                switch(element)
+                {
+                    case NumberDeclarationElement number: values[number.Name]=number.DefaultValue??number.CurValue; break;
+                    case BooleanDeclarationElement boolean: values[boolean.Name]=boolean.DefaultValue??boolean.CurValue; break;
+                    case EnumerationDeclarationElement enumeration: values[enumeration.Name]=enumeration.DefaultValue??enumeration.CurValue; break;
+                    case SelectorDeclarationElement selector: values[selector.Name]=selector.DefaultValue??selector.CurValue; break;
+                    case RangeDeclarationElement range: Walk(range.Bounds); break;
+                    case CategoryDeclarationElement category: Walk(category.Elements); break;
+                }
+        }
+        foreach(var tab in file.Tabs)
+            foreach(var category in tab.Categories)
+                Walk(category.Elements);
+        return values;
     }
 
     private static Stream Open(Assembly assembly, string name)

@@ -474,10 +474,10 @@ public sealed class BlobAlgorithmChainRegressionTests
         Assert.Equal("missing",Assert.IsType<ReferenceSetting>(host.Node.Configuration.Fields.Read(upper)).Reference.NodeId);
 
         var activate=host.Session.Editing.Host.BeginEdit(host.Flow.Id,host.Node.Id);
-        activate.ApplyFields(new Dictionary<string,ParameterSetting>{{mode,new ConstantSetting("DoubleThreshold")}});
+        activate.ApplyFields(new Dictionary<string,ParameterSetting>{{mode,new ConstantSetting(((int)BlobThresholdType.DoubleThreshold).ToString(System.Globalization.CultureInfo.InvariantCulture))}});
         Assert.Throws<InvalidOperationException>(()=>host.Session.CommitEdit(
             DocumentEditProposal.Prepare(host.Session.Editing.Host,nodes:new[]{activate})));
-        Assert.Equal("SingleThreshold",Assert.IsType<ConstantSetting>(host.Node.Configuration.Fields.Read(mode)).Value);
+        Assert.Equal(((int)BlobThresholdType.SingleThreshold).ToString(System.Globalization.CultureInfo.InvariantCulture),Assert.IsType<ConstantSetting>(host.Node.Configuration.Fields.Read(mode)).Value);
     }
 
     [Theory]

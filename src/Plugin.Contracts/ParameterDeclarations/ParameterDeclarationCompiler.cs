@@ -168,6 +168,18 @@ public static class ParameterDeclarationCompiler
             }
         }
 
+        // 原厂「更多/专家」是 <Expand> 折叠容器：用触发器点亮一组同级字段
+        // （IMVSBlobFindModuAlgorithmTab.xml:546 的 Expand Name="Expert"），
+        // 容器本身不渲染，因此把这组字段标成高级，参数页才与原厂分组一致。
+        var folded = FoldedFields(file);
+        for (var index = 0; index < fields.Count; index++)
+        {
+            if (fields[index].Layout is not { } layout || !folded.Contains(fields[index].FieldId)) continue;
+            var field = fields[index];
+            fields[index] = new FieldPresentation(field.FieldId, field.DisplayName, field.Group, field.Order,
+                field.Editor, field.ChoiceKeys, field.ChoiceLabels, field.DisplayType)
+            { Layout = layout with { Advanced = true } };
+        }
         var presentation = new ToolPresentation(fields);
         var schema = new ToolSchema(ports, Array.Empty<Port>(), presentation);
         var gates = fields
@@ -184,6 +196,19 @@ public static class ParameterDeclarationCompiler
             gates,
             radios,
             CompileBottom(file.Bottom, texts));
+    }
+
+    /// <summary>折叠容器（原厂「更多/专家」）用触发器点亮的字段集合。</summary>
+    private static IReadOnlySet<string> FoldedFields(ParameterDeclarationFile file)
+    {
+        var fields=new HashSet<string>(StringComparer.Ordinal);
+        foreach(var tab in file.Tabs)
+            foreach(var category in tab.Categories)
+                foreach(var element in ParameterGroupLibrary.Flatten(category.Elements))
+                    if(element is ExpandDeclarationElement)
+                        foreach(var target in element.Triggers.Rules.SelectMany(rule=>rule.Setters))
+                            if(target.TargetName is { Length: >0 } name) fields.Add(name);
+        return fields;
     }
 
     private static IReadOnlyList<DeclaredBottomCommand> CompileBottom(ParameterExecutionBottom bottom, ParameterLocalization texts)

@@ -218,7 +218,7 @@ public sealed class BlobThreePageSessionRegressionTests
         if (System.Windows.Application.Current is null) SunEyeVision.TestShared.WpfTestDispatcher.RequireHiddenDesktop();
         UiRuntime.Run(() =>
         {
-            const string threshold = "field:43bda03261df55b88f963bd18f2ba4d9";
+            const string threshold = "LowThreshold";
             using var fixture = new DocumentUiFixture();
             var source = fixture.Add();
             var blob = fixture.Add("BlobAnalysis", 350, 240);
@@ -298,7 +298,7 @@ public sealed class BlobThreePageSessionRegressionTests
             var source=fixture.Add();
             fixture.ConfigureImage(source,fixture.Image(180));
             fixture.Connect(source,node);
-            const string correctionEnabled="field:c95f3a26edf55097863a7ec47d17cce5";
+            const string correctionEnabled="Assist0";
             var point=new RecordValue(FixtureDeclarations.Point,new Dictionary<string,object?> {["x"]=0d,["y"]=0d});
             var position=new RecordValue(FixtureDeclarations.Pose,new Dictionary<string,object?>
                 {["point"]=point,["angle"]=0d,["scale-x"]=1d,["scale-y"]=1d});

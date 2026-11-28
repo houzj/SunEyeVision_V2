@@ -102,7 +102,13 @@ public sealed class ParameterDeclarationRenderTests
                 // 普通行：运行参数页按声明顺序生成，阈值与极性都在。
                 Assert.Contains("ThresholdType", runPageIds);
                 Assert.Contains("Polarity", runPageIds);
-                Assert.True(runPageIds.Length >= 20, $"运行参数页只生成了 {runPageIds.Length} 行。");
+                // 原厂把「更多/专家」放在 Expand 折叠区（AlgorithmTab:546），这些行默认收在高级区，
+                // 因此运行参数页的结构行 = 普通行 ∪ 声明为高级的字段。
+                var advancedRunIds = compiled.Presentation.Fields
+                    .Where(field => field.Layout?.Page == "Tab_Run Params" && field.Layout.Advanced)
+                    .Select(field => field.FieldId).ToArray();
+                Assert.True(runPageIds.Union(advancedRunIds, StringComparer.Ordinal).Count() >= 20,
+                    $"运行参数页只生成了 {runPageIds.Length} 行（高级区 {advancedRunIds.Length} 行）。");
 
                 // 图像源行：候选由宿主注入的引用行，随基本参数页渲染出来。
                 Assert.Contains("ImageSource", allIds);

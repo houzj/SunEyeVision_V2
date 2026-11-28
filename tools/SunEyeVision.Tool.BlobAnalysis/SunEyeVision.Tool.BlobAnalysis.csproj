@@ -13,7 +13,6 @@
     <ToolComponentEntryType>SunEyeVision.Tool.BlobAnalysis.Runtime.BlobTool</ToolComponentEntryType>
   </PropertyGroup>
   <ItemGroup>
-    <EmbeddedResource Include="Resources/BlobParameters.xml" LogicalName="BlobAnalysis.BlobParameters.xml" />
     <EmbeddedResource Include="Resources/BlobDisplay.xml" LogicalName="BlobAnalysis.BlobDisplay.xml" />
     <!-- 原厂声明里的 DisplayName 是语言键；随工具发布其声明用到的文案子集，避免参数页显示原始键。
          文件名不带 ".en-us"/".zh-cn" 后缀：MSBuild 会把这类后缀当作文化资源并生成卫星程序集。 -->

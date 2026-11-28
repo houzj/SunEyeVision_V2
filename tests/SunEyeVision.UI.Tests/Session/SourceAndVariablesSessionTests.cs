@@ -32,7 +32,7 @@ public sealed class SourceAndVariablesSessionTests
         encoder.Frames.Add(BitmapFrame.Create(BitmapSource.Create(8,8,96,96,PixelFormats.Gray8,null,Enumerable.Repeat((byte)200,64).ToArray(),8)));
         using(var file=File.Create(image))encoder.Save(file);
         f.ConfigureImage(source,image);f.Fields(source,("local.save-images",new ConstantSetting(true)));
-        f.Fields(blob,("field:43bda03261df55b88f963bd18f2ba4d9",new ConstantSetting(100L)));
+        f.Fields(blob,("LowThreshold",new ConstantSetting(100L)));
         f.Save("embedded-production.solution");File.Delete(image);
         UiRuntime.Await(ServiceInitializer.DisposeCommunicationRuntimeAsync().AsTask());
         var session=ServiceInitializer.SolutionManager.Open(Path.Combine(f.DirectoryPath,"embedded-production.solution"),
@@ -90,7 +90,7 @@ public sealed class SourceAndVariablesSessionTests
         fixture.Connect(source, blob);
         var path = fixture.Image(200, 8);
         fixture.ConfigureImage(source, path);
-        fixture.Fields(blob, ("field:43bda03261df55b88f963bd18f2ba4d9", new ConstantSetting(100L)));
+        fixture.Fields(blob, ("LowThreshold", new ConstantSetting(100L)));
         fixture.Run();
         using var previousSource = fixture.Session.AcquirePublishedResult(fixture.Root.Id, source.Id);
         using var previousBlob = fixture.Session.AcquirePublishedResult(fixture.Root.Id, blob.Id);
@@ -132,7 +132,7 @@ public sealed class SourceAndVariablesSessionTests
         var blob = fixture.Add("BlobAnalysis", 350, 240);
         fixture.Connect(source, blob);
         fixture.ConfigureImage(source, fixture.Image(200, 8));
-        fixture.Fields(blob, ("field:43bda03261df55b88f963bd18f2ba4d9", new ConstantSetting(100L)));
+        fixture.Fields(blob, ("LowThreshold", new ConstantSetting(100L)));
         using (var edit = fixture.Session.Editing.Host.BeginVariableEdit())
         {
             edit.Variables.Add(new GlobalVariable("输入字符", "go", "String"));
@@ -255,7 +255,7 @@ public sealed class SourceAndVariablesSessionTests
         fixture.ConfigureImage(source, image);
         fixture.Connect(clearProducer, source);
         fixture.Connect(source, blob);
-        fixture.Fields(blob, ("field:43bda03261df55b88f963bd18f2ba4d9", new ConstantSetting(25L)));
+        fixture.Fields(blob, ("LowThreshold", new ConstantSetting(25L)));
         fixture.Main.SelectedNode = source;
         fixture.Main.OpenDebugWindowCommand.Execute(source);
         UiRuntime.Pump();
@@ -483,7 +483,7 @@ public sealed class SourceAndVariablesSessionTests
     {
         using var fixture = new DocumentUiFixture();
         var blob = fixture.Add("BlobAnalysis");
-        fixture.Fields(blob, ("field:43bda03261df55b88f963bd18f2ba4d9", new ConstantSetting(100L)));
+        fixture.Fields(blob, ("LowThreshold", new ConstantSetting(100L)));
         using var resources = new DecodedResourcesScope();
         var codec = new ComplexVariableValueCodec(resources);
         var raster = codec.CreateRaster(new StoredRasterLayout(4, 1, 4, StoredRasterFormat.Gray8), new byte[] { 0, 99, 100, 255 });

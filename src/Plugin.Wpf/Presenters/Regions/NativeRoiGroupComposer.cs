@@ -158,17 +158,41 @@ public static class NativeRoiGroupComposer
         if (declaration.SuppressedFieldIds.Count != 0) fields.SuppressFieldRows(declaration.SuppressedFieldIds);
         var anchor = declaration.AttachAnchorFieldId
             ?? throw new InvalidOperationException("ROI 声明没有挂接锚点字段，参数页不能按声明归位。");
-        var label = declaration.AreaTypeLabelKey is { Length: >0 } key
-            ? SunEyeVision.Plugin.Wpf.Native.Common.Localization.AppLocalizationService.GetLang(key)
-            : null;
-        var spec = SpecFrom(declaration, schema, anchor, section, integerRadios, areaTypeChoices, label);
-        return Compose(inputs, spec, (_, content, group) =>
+        return ComposeForPage(inputs, declaration, schema, section, (_, content, group) =>
         {
             if (content is NativeRoiUiDraftControls controls)
                 fields.AddAfterField(anchor, controls, followAnchorVisibility: false, insertBefore: declaration.AttachBefore);
             else
                 fields.AddToGroup(group ?? section, content);
-        }, observe);
+        }, integerRadios, areaTypeChoices, observe);
+    }
+
+    /// <summary>
+    /// 参数页入口（挂接回调版）：行由调用方提供的 <paramref name="attach"/> 放进页面，
+    /// 供 <see cref="Parameters.NativeStandardBasicPage"/> 或框架自动装配使用——
+    /// 这样装配 ROI 组不再要求工具持有页面宿主，也不重复抑制/锚点逻辑。
+    /// 调用方需把 <see cref="RoiEditDeclaration.SuppressedFieldIds"/> 一并列入待抑制行。
+    /// </summary>
+    public static NativeRoiUiDraftControls ComposeForPage(DeclaredInputFieldsView inputs,
+        RoiEditDeclaration declaration, ToolSchema schema, string section,
+        Action<string, FrameworkElement, string?> attach,
+        IReadOnlyDictionary<string,NativeIntegerRadioOptions>? integerRadios=null,
+        IReadOnlyList<NativeIntegerRadioChoice>? areaTypeChoices=null,
+        Action<NativeRoiUiDraftControls>? observe=null)
+    {
+        ArgumentNullException.ThrowIfNull(inputs);
+        ArgumentNullException.ThrowIfNull(declaration);
+        ArgumentNullException.ThrowIfNull(schema);
+        ArgumentNullException.ThrowIfNull(attach);
+        ArgumentException.ThrowIfNullOrWhiteSpace(section);
+
+        var anchor = declaration.AttachAnchorFieldId
+            ?? throw new InvalidOperationException("ROI 声明没有挂接锚点字段，参数页不能按声明归位。");
+        var label = declaration.AreaTypeLabelKey is { Length: >0 } key
+            ? SunEyeVision.Plugin.Wpf.Native.Common.Localization.AppLocalizationService.GetLang(key)
+            : null;
+        var spec = SpecFrom(declaration, schema, anchor, section, integerRadios, areaTypeChoices, label);
+        return Compose(inputs, spec, attach, observe);
     }
 
     /// <summary>把工具声明折算成 ROI 组规格：模式、来源、参数行与掩膜字段全部取自声明与参数页呈现。</summary>

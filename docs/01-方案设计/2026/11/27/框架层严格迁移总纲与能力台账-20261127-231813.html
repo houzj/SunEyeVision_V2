@@ -669,6 +669,22 @@ blockquote{border-left:4px solid #e2b13c;background:#fffaf0;margin:12px 0;paddin
 <p><strong>验证</strong>：全量 Release 0 错误；Blob 155/155；<code>Tool=BlobAnalysis</code> + <code>ParameterDeclaration*</code> 43/43。</p>
 <p><strong>遗留</strong>：语言仍由工具自带子集。收掉它需要宿主把已加载的语言字典注入编译入口（平台目前只有「从文件/流解析」这一种来源，且 WPF 资源字典有线程亲和性），属独立批次（见 6.57）。</p>
 
+<h3>6.62 P1 取证：原厂参数页渲染链（2026-11-28）</h3>
+<p><strong>责任链（已证实）</strong>：① 模块参数对象自带参数树——<code>ParamsConfigControlBase.xaml.cs:223</code> <code>param.GetParamRoot()</code>；② 平台参数页控件只有 7 行 XAML，模板内是 <code>AppsxmlUI:ParamsTabUserControl</code>（<code>ParamsConfigControlBase.xaml:4-6</code>）；③ <code>ParamsTabUserControl.xaml:38</code> 用 <code>TabControlFx ItemsSource="{Binding TabsA}"</code> 渲染页签，页签内 <code>ItemsControl</code> 渲染条目；④ 条目模板按控件对象类型选择（<code>NameValueItem.DisplayType =&gt; GetType().Name</code>，<code>NameValueItem.cs:315-318</code>）。</p>
+<p><strong>另一发现</strong>：部分模块自带参数页子类（<code>ParamsTabControl4GaryMatch</code>、<code>ParamsTabControl4FastMatch</code>、<code>ParamsTabControlHPPyramidFeatureMatch</code>、<code>ParamsTabControl4Format</code>），但 <code>ModuleControls</code> 下没有 <code>IMVSBlobFindModuControl</code>——Blob 分析完全走平台基类。</p>
+<p><strong>对照本方</strong>：<code>DeclaredSettingsView</code> 建 TabControl + <code>DeclaredFieldsView</code> 按 <code>FieldPresentation.DisplayType</code> 建行，结构与原厂同构。差异在状态模型：原厂是可变对象树（触发器改属性、<code>INotifyPropertyChanged</code>），我方是不可变编译快照 + 条件重算。</p>
+<p><strong>状态</strong>：P1 完成；未做：模块自带参数页子类通道是否保留（Blob 不需要，其他工具可能用）。</p>
+
+<h3>6.63 P2 取证：原厂结果值链（2026-11-28）</h3>
+<p><strong>已证实</strong>：结果视图同样以参数树为数据源——<code>ModuleResultView.xaml.cs:1145/1149</code> 取 <code>param.GetParamRoot()</code> 或 <code>new AlgorithmTabRoot(ModuleSource.Params)</code>，随后 <code>GetItemsValueUnit()</code>，并用 <code>ActivatorWrap.CreateInstance(list[0], new object[]{ AlgorithmItems })</code>（<code>:1153</code>）按类型反射创建控件、把参数树作为 DataContext 传入。结果数据经事件回传后进入 <code>RefreshDataRecord</code>（<code>:601</code>、<code>:1544</code>）。</p>
+<p><strong>部分确认</strong>：显示对象（<code>Display.xml</code> 的 Object）从数据记录取值并渲染的具体映射未逐行读到，<code>RefreshDataRecord</code> 内部与显示对象的绑定关系待补。</p>
+<p><strong>对照本方</strong>：我方结果由 <code>BlobResult</code> 把算法对象转成端口值，再由宿主按声明渲染；原厂是“参数树 + 数据记录 + 反射建控件”。方向一致，但取值入口不同（我方按端口 id，原厂按参数树条目）。</p>
+
+<h3>6.64 P3/P4 取证：语言加载与执行入口（2026-11-28）</h3>
+<p><strong>P3 已证实</strong>：语言包由<strong>平台应用入口</strong>加载——<code>HostShell/ExeEntry/VisionMaster/Program.cs:277</code> <code>((ResourceDictionary)LocalizationResourceDictionary.Instance).Source = new Uri("pack://SiteOfOrigin:,,,/Lang/" + langParm + ".xaml")</code>；语言文件位于应用目录 <code>Lang/zh-cn.xaml</code>（实测 <code>decompiled/Lang/</code> 仅有 <code>zh-cn.xaml</code>、<code>gateway-zh-cn.xaml</code>），按 <code>ResourceDictionary</code> + 键解析。结论：模块/工具不参与语言加载，断言与原厂一致。</p>
+<p><strong>与本方差异</strong>：我方 <code>LocalizationResourceDictionary</code> 指向程序集内资源（<code>/SunEyeVision.Plugin.Wpf;component/Themes/Native/Localization/{culture}.xaml</code>），原厂用 <code>SiteOfOrigin</code> 外部文件。机制相同、来源不同。</p>
+<p><strong>P4 部分确认</strong>：模块存在托管封装类（<code>IMVSBlobFindModuCs.xml</code> 中 <code>IMVSBlobFindModuTool</code> 出现 6 处），模块主 DLL 为原生；<strong>执行入口与结果回写的原生侧未取证</strong>，不得据此下结论。</p>
+
 <h2>七、阶段计划与门禁</h2>
 <table>
 <tr><th>阶段</th><th>内容</th><th>准出门（全部满足才进下一阶段）</th></tr>

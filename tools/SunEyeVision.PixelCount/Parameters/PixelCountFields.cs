@@ -10,6 +10,8 @@ namespace SunEyeVision.Tool.PixelCount.Runtime;
 public static class PixelCountFields
 {
     public const string RoiAreaType = "roi.area-type";
+    /// <summary>原厂 ROISelecter 节点（VA AlgorithmTab.xml:20-31）；旧方案缺省 0。</summary>
+    public const string RoiType = "RoiType";
     public const string OutputMaskEnabled = "roi.output-mask";
     public const string PositionCorrectionEnabled = "roi.position-correction";
     public const string RangeCount = "range.count";

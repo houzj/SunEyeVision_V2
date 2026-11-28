@@ -327,6 +327,8 @@ public sealed class DeclaredSettingsView : ContentControl,IToolSettingsView
                     if(roiSpec.PositionCorrectionFieldId is {} correctionId)
                     {
                         var correction=built.Fields.SingleOrDefault(field=>field.FieldId==correctionId);
+                        // 原厂 ROIAreaType=图像类型时隐藏位置修正行（Group.xml:2660-2670）。
+                        built.BindFieldVisibilityTo(correctionId,composed.GraphicVisibilitySource);
                         bool Enabled()=>correction?.Setting is ConstantSetting{Value:true};
                         void ProjectCorrection()
                         {

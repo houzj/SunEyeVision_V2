@@ -2,6 +2,7 @@ using System.Globalization;
 using SunEyeVision.HalAdapter;
 using SunEyeVision.Plugin.Contracts;
 using SunEyeVision.Plugin.Contracts.Manifest;
+using SunEyeVision.Plugin.Contracts.Results.Presentation;
 
 namespace SunEyeVision.Tool.PixelCount.Runtime;
 
@@ -14,6 +15,9 @@ public sealed class PixelCountTool : ToolDefinition<PixelCountSettings, PixelCou
 {
     public const string Id = "PixelCount";
     public const string ImageInput = "input.image";
+
+    /// <summary>结果视图与参数页共用的 ROI 编辑声明。</summary>
+    public override RoiEditDeclaration RoiEdit => PixelCountLocalRoi.RoiEdit;
     /// <summary>原厂 InputROI（ROIBOX）/InputROIAnnulus（ROIANNULUS）在本方合并为一个区域输入；缺省即整幅图像。</summary>
     public const string RoiInput = "input.roi";
     /// <summary>原厂 InputMask（IMAGE）。</summary>

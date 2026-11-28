@@ -40,14 +40,14 @@ public sealed class PixelCountParameterInteractionTests
     public void Image_area_type_hides_the_position_correction_row()
         => ParameterPageProbe.WithParameters("PixelCount", session =>
         {
-            var area = session.Row("input.roi.area-type");
+            var area = session.Row("roi.area-type");
             var positionCorrection = session.Row("roi.position-correction");
             Assert.True(positionCorrection.IsVisible);
 
-            session.AssertEditAccepted("input.roi.area-type", 1L);
+            session.AssertEditAccepted("roi.area-type", 1L);
             Assert.False(positionCorrection.IsVisible);
 
-            session.AssertEditAccepted("input.roi.area-type", 0L);
+            session.AssertEditAccepted("roi.area-type", 0L);
             Assert.True(positionCorrection.IsVisible);
             Assert.Equal(0L, ((ConstantSetting)area.Setting).Value);
         });

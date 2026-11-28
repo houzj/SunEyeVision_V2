@@ -128,6 +128,9 @@ internal static class PixelCountManifest
     {
         var parameters = new List<ToolParameterDeclaration>
         {
+            new(PixelCountFields.RoiType, "Shape", "ROI区域", DataType.Integer, 0,
+                minimum: int.MinValue, maximum: int.MaxValue, step: 1, decimals: 0, storage: NumericStorage.Int32,
+                displayType: DeclaredFieldTemplateKey.ROISelecter, propertyName: nameof(PixelCountSettings.RoiType)),
             new("roi.area-type", "ROI区域类型", "ROI区域", DataType.Integer, 0L,
                 minimum: 0, maximum: 1, step: 1, decimals: 0, storage: NumericStorage.Int32,
                 displayType: "Integer", propertyName: nameof(PixelCountSettings.RoiAreaType)),

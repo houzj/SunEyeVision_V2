@@ -10,6 +10,8 @@ namespace SunEyeVision.Tool.PixelCount.Runtime;
 /// </summary>
 public sealed record PixelCountSettings : IToolSettings<PixelCountSettings>
 {
+    /// <summary>原厂 ROISelecter 节点；旧方案缺省 0，保持本地绘制。</summary>
+    public int RoiType { get; init; }
     public long RoiAreaType { get; init; }
     public bool OutputMaskEnabled { get; init; }
     public bool PositionCorrectionEnabled { get; init; }

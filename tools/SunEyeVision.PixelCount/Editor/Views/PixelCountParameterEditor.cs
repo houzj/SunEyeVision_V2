@@ -16,19 +16,7 @@ public sealed class PixelCountParameterEditor : UserControl, IToolSettingsView, 
 {
     private const string InputSection = "阈值范围";
 
-    private static readonly NativeStandardBasicPageSpec BasicPageSpec = new()
-    {
-        RoiFieldIds = PixelCountRoi.Ports.Select(port => port.Id).ToArray(),
-        PositionCorrectionFieldId = PixelCountFields.PositionCorrectionEnabled,
-        ComposeRoi = (inputs, attach, observe) => PixelCountRoi.Add(inputs, attach, observe),
-        ComposeAssist = PixelCountAssist.Add,
-        CreateRoiDocument = PixelCountLocalRoi.Create,
-        // 原厂 VA 的 ROISelection="Box SectorRing Sector"（非 VA 才多出 Polygon）。
-        RoiShapes = new[] { "Box", "SectorRing", "Sector" }
-    };
-
     private readonly DeclaredSettingsView _editor;
-    private NativeStandardBasicPage? _basicPage;
     private DeclaredFieldsView? _settingsFields;
     private IToolSettingsDraft? _draft;
     private Action<FieldSettings>? _acceptCandidate;
@@ -76,6 +64,8 @@ public sealed class PixelCountParameterEditor : UserControl, IToolSettingsView, 
             PageOnlyPages = (options.PageOnlyPages ?? Array.Empty<string>()).Concat(new[] { "基本参数", "运行参数", "结果显示" }).Distinct(StringComparer.Ordinal).ToArray(),
             SuppressedFieldRows = suppressed,
             AdditionalAnchoredContents = anchored,
+            // ROI/Assist 组由框架按 RoiEdit 声明创建/释放。
+            ComposeRoiFromDeclaration = true,
             PageBuilt = (page, fields, input) =>
             {
                 previousPageBuilt?.Invoke(page, fields, input);
@@ -83,11 +73,6 @@ public sealed class PixelCountParameterEditor : UserControl, IToolSettingsView, 
                 {
                     _settingsFields = fields;
                     RefreshRangeVisibility();
-                }
-                if (page == "基本参数" && input is DeclaredInputFieldsView inputs)
-                {
-                    _basicPage?.Dispose();
-                    _basicPage = NativeStandardBasicPage.Compose(inputs, fields, displayOptions, BasicPageSpec);
                 }
             }
         });
@@ -194,8 +179,6 @@ public sealed class PixelCountParameterEditor : UserControl, IToolSettingsView, 
         _draft = null;
         _acceptCandidate = null;
         _rangeCommands = null;
-        _basicPage?.Dispose();
-        _basicPage = null;
         _editor.Dispose();
     }
 }

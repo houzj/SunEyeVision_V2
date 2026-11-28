@@ -56,7 +56,10 @@ public sealed class ToolSchema
                     throw new ArgumentException("历史记录映射必须指向已声明的结果输出端口："+channel);
         // 原件图像下拉的对象名与顺序来自 Display.xml 的 image/pixelinfoimage 对象，
         // 各自映射到一个已声明的图像输出端口。
-        ImageObjects=Array.AsReadOnly((imageObjects??Array.Empty<Manifest.ToolResultImageObject>()).ToArray());
+        // 顺序规则（DisplayImageListDecorator.cs:268）：除 OutputMask 外的对象在前、OutputMask 统一排末尾；
+        // OrderBy 是稳定排序，组内仍按声明顺序。
+        ImageObjects=Array.AsReadOnly((imageObjects??Array.Empty<Manifest.ToolResultImageObject>())
+            .OrderBy(item=>item.IsMask).ToArray());
         if(ImageObjects.Select(item=>item.PortId).Distinct(StringComparer.Ordinal).Count()!=ImageObjects.Count)
             throw new ArgumentException("图像对象声明的端口身份重复。");
         foreach(var item in ImageObjects)

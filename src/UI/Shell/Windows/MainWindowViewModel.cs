@@ -1,5 +1,7 @@
 ﻿using SunEyeVision.Plugin.Editing.Wpf;
 using SunEyeVision.Plugin.Runtime;
+using SunEyeVision.Plugin.Contracts;
+using SunEyeVision.Plugin.Wpf.Native.Common.Localization;
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
@@ -288,13 +290,15 @@ namespace SunEyeVision.UI.Shell.Windows
             set => SetProperty(ref _dataAnalysisControlTitle, value);
         }
 
-        /// <summary>当前节点在结果工作区帮助页显示的工具说明。</summary>
-        public string? ResultHelpContent => SelectedNode?.ToolType switch
-        {
-            "BlobAnalysis" => "功能：对输入图像进行二值化，提取满足条件的 Blob，并输出 Blob 的特征。\n操作：\n1.连接并配置好输入图像；\n2.设置待查找 ROI；\n3.设置运行参数；\n4.运行工作流。",
-            "ImageLoad" => "功能：读取本地图像、相机图像或 SDK 图像，并向后续工具提供图像数据。\n操作：\n1.选择图像来源；\n2.配置图像列表或采集设备；\n3.设置运行模式和自动切换；\n4.运行工作流。",
-            _ => null
-        };
+        /// <summary>
+        /// 当前节点在结果工作区帮助页显示的工具说明。
+        /// 原厂取语言包里以模块类型名为前缀的键（<c>ModuleDisplayDecorator.cs:556-572</c>：
+        /// <c>HelperContent = VMModule.ModuleTypeName + "_HELP"</c>），工具只声明键，不提供文案。
+        /// </summary>
+        public string? ResultHelpContent => SelectedNode is { } node
+            && _directory.TryCreateDefinition(node.ToolType) is IToolHelpDeclaration { HelpKey: { Length: > 0 } key }
+                ? AppLocalizationService.GetLang(key)
+                : null;
 
         public NodeDefinition? SelectedNode
         {

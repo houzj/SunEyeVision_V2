@@ -9,11 +9,13 @@ namespace SunEyeVision.Tool.BlobAnalysis.Runtime
 {
 
 /// <summary>Blob runtime entry. One invocation only; workflow scheduling belongs to the host.</summary>
-public sealed class BlobTool : IToolDefinition<BlobSettings, BlobOutput>, IToolResultPresentationProvider, IToolSettingsFields, IToolCatalogProvider,IToolParameterBindingNames,IToolManualReferenceSources,IToolKnownSettingsValidation,IToolParameterReferenceBehavior,IToolExecutionInputs,IToolResultDisplayProvider,IToolDormantParameterDefaults,IToolFieldTransitions,IToolRuntimeInitialization,IToolResultOutlineDeclaration
+public sealed class BlobTool : IToolDefinition<BlobSettings, BlobOutput>, IToolResultPresentationProvider, IToolSettingsFields, IToolCatalogProvider,IToolParameterBindingNames,IToolManualReferenceSources,IToolKnownSettingsValidation,IToolParameterReferenceBehavior,IToolExecutionInputs,IToolResultDisplayProvider,IToolDormantParameterDefaults,IToolFieldTransitions,IToolRuntimeInitialization,IToolResultOutlineDeclaration,IToolHelpDeclaration
 {
     public const string Id = "BlobAnalysis";
     public const string ImageInput = "input.image";
     public const string PoseInput = "input.pose";
+    /// <summary>帮助页签文案键：原厂按模块类型名取语言包（ModuleDisplayDecorator.cs:556-572）。</summary>
+    public string HelpKey => "IMVSBlobFindModu_HELP";
     /// <summary>轮廓点出口（系统类型 IToolResultOutlineDeclaration）。</summary>
     public string OutlinePortId => BlobSchema.ContourPointsPort;
     /// <summary>结果视图与参数页共用的 ROI 编辑声明。</summary>

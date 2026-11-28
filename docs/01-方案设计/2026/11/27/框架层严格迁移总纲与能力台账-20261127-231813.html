@@ -784,6 +784,12 @@ blockquote{border-left:4px solid #e2b13c;background:#fffaf0;margin:12px 0;paddin
 <p><strong>验证</strong>：<code>ResultDisplayDeclarationTests</code> 4/4（对象数/图像对象名序/记录模板与 Mapping/列名/缺 Type 报错），资产直接引用工具打包用的同一份证据 XML。</p>
 <p><strong>下一单元（同一条链）</strong>：平台按这份声明建结果显示设置与结果表，替换 Blob 的 <code>BlobDisplay.xml</code> 自造 schema 与 <code>BlobDisplayDeclaration</code>。</p>
 
+<h3>6.76 结果区帮助页签归语言包（联动第一面，2026-11-28）</h3>
+<p><strong>原厂机制</strong>：帮助页签绑 <code>m_CurrentInfo.HelperContent</code>（<code>ModuleResultView.xaml:330-332</code>），值由 <code>ModuleDisplayDecorator.cs:556-572</code> 给出——<code>ModuleTypeName + "_HELP"</code>，界面用 <code>Lang:ResourceBinding</code> 解析；模块不提供文案。平台语言包里就有这些键（<code>zh-cn.xaml:4032</code> 的 <code>IMVSBlobFindModu_HELP</code>，全库 216 个 <code>_HELP</code>）。</p>
+<p><strong>改动</strong>：① 新增接口 <code>IToolHelpDeclaration { string HelpKey }</code>；② Blob 声明 <code>HelpKey => "IMVSBlobFindModu_HELP"</code>；③ 结果区帮助内容改为按所选节点的工具定义取键、经 <code>AppLocalizationService.GetLang</code> 解析，删除主机里按工具名硬编码的两段文案（<code>MainWindowViewModel.ResultHelpContent</code>）。切换节点的变更通知沿用既有 <code>OnPropertyChanged(nameof(ResultHelpContent))</code>（<code>:1162</code>、<code>:1173</code>）。</p>
+<p><strong>可观察变化</strong>：Blob 选中时帮助页显示原厂语言包文案；<code>ImageLoad</code> 原先那段自编文案删除后显示「未提供工具帮助」——要补回内容须先确认它对应哪个原厂模块的帮助键（语言包存在 <code>ImageCollectModu_HELP</code> 等），属取证决定。</p>
+<p><strong>验证</strong>：UI 全量 442/442（含新增 2 项：Blob 帮助来自语言包、无声明工具显示空）；Blob 156/156；Inspection 153/153。</p>
+
 <h2>七、阶段计划与门禁</h2>
 <table>
 <tr><th>阶段</th><th>内容</th><th>准出门（全部满足才进下一阶段）</th></tr>

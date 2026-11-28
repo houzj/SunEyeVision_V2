@@ -1629,6 +1629,45 @@ blockquote{border-left:4px solid #e2b13c;background:#fffaf0;margin:12px 0;paddin
 <li><strong>A7</strong>：<code>DiagramItem.xaml</code>、<code>ItemsPage.xaml</code> 均无 <code>ContextMenu</code>；宿主侧 <code>TitleMenueItemData.cs</code> 有 1890 行（菜单/运行/许可混杂），<code>HikContextMenu.cs</code> 仅 39 行（样式壳）。<strong>模块右键菜单项清单与禁用条件仍未取到</strong>，下一步要按“模块菜单 → VM 命令”的绑定点定位。</li>
 </ul>
 
+<h3>6.112 画布右键菜单的真实结构（2026-11-28，A7 已证）</h3>
+<p><strong>结论先行：原厂没有“节点右键菜单”，右键菜单挂在画布 <code>ItemsPage</code> 上</strong>（<code>VMControls.WPF.Base/DiagramPage.xaml:66-222</code>）。</p>
+<ul>
+<li>固定项顺序：<strong>粘贴</strong>（<code>IsEnabled = Clipboard.IsShowPaste</code>）→ <strong>导入 Group</strong>（远程模式单条；本地+远程时为子菜单）→ <strong>模块搜索</strong> → <strong>导入流程</strong>（本地/远程）→ 分隔线 → 动态项容器 <code>&lt;StackPanel IsItemsHost="True"/&gt;</code>。</li>
+<li>可见性不是简单显示/隐藏，而是按模式互斥：<code>IsShowImportGroup</code> 为 false 时粘贴与模块搜索折叠；<code>IsRemoteMode</code> 为 true 时“导入 Group”变子菜单、“导入流程”也变子菜单；本地模式则相反。</li>
+<li><strong>动态项</strong>来自 <code>ItemsSource="{Binding Source={StaticResource infos}}"</code>，按分组渲染：每个分组是一个 <code>MenuItem</code>（<code>MenuItemBehavior.Routed="True"</code>，标题 <code>{Lang:ResourceBinding Name.Name}</code>），组内项 <code>Click="MenuItem_Click"</code>、按 <code>IsVisible</code> 折叠；鼠标移入某组才触发 <code>ExpandCommand</code> 懒加载子项（<code>:168-205</code>）。</li>
+<li><strong>两个硬性禁用条件</strong>（<code>:206-215</code>）：<code>IsLockWorkArea == true</code> → 整个 <code>ContextMenu</code> 置 null；<code>CodeManager.IsAdmin == false</code> → 整个 <code>ContextMenu</code> 置 null。<strong>非管理员或锁定工作区时画布右键菜单完全不存在</strong>，不是灰掉。</li>
+<li>拖放/复制/粘贴不走菜单：由 <code>OnDropItems</code>/<code>OnCopyItems</code>/<code>OnPasteItems</code> 事件触发 <code>DropItemsCommand</code> 等命令（<code>:217-224</code>）。</li>
+</ul>
+
+<h3>6.113 模块目录解析与工具发现（2026-11-28，F5 补证）</h3>
+<ul>
+<li><strong>模块目录 = <code>./Module(sp)/x64/&lt;分类&gt;/&lt;模块类型名&gt;</code></strong>，定位方式是两层次遍历：读 <code>./Module(sp)/x64</code> 的一级子目录，再看每个子目录下是否存在名为 <code>ModuleTypeName</code> 的文件夹（<code>XmlParser/Apps.XmlParser/Apps.XmlParser.ParamTab/VmModuleExtern.cs:274-292</code>）。</li>
+<li>找到目录后拼固定文件名：<code>&lt;目录&gt;\&lt;ModuleTypeName&gt;\&lt;ModuleTypeName&gt;Display.xml</code> 加载显示声明；同理控件 DLL、AlgorithmTab、Algorithm 都按这个命名规则拼。<strong>没有清单文件，靠目录约定</strong>。</li>
+<li><code>VmSolution.ModulePathList</code> 是运行期缓存（模块名 → 目录），第一次解析后 <code>TryAdd</code>，后续直接命中（<code>ParamsConfigControlBase.xaml.cs:491-505</code>）。</li>
+<li>迁移口径：本方若要做“仅凭发布 DLL 独立部署插件”，必须自带一份等价约定（目录名 = 模块类型名 + 固定文件名后缀），否则参数页控件、显示声明、帮助都找不到。</li>
+</ul>
+
+<h3>6.114 工具骨架按“家族”分叉（2026-11-28，EG 补证）</h3>
+<p>上一节说 Blob/二值化/形态学骨架逐字相同，本轮取直线查找与圆查找后发现<strong>骨架按工具家族分两套</strong>：</p>
+<table>
+<tr><th>家族</th><th>Basic 段组链接</th><th>ResultShow</th><th>算法参数数量（示例）</th></tr>
+<tr><td>图像处理（Blob/二值化/形态学）</td><td>ImageSource + OutputMaskImage + InputMaskImage + RoiSelect + InheritWay2 + ExternROIType + Assist（<strong>7 组</strong>）</td><td>BottomCommand（Blob 另加 TextDisplay）</td><td>Binary 12 / Morph 5</td></tr>
+<tr><td>查找（直线/圆）</td><td>ImageSource + RoiSelect + InheritWay/InheritWay2 + ExternROIType + Assist（<strong>5 组，无 Mask 两组</strong>）</td><td><strong>TextDisplay + BottomCommand</strong></td><td>LineFind 8+ / CircleFind 8+</td></tr>
+</table>
+<p>典型算法参数：直线查找 <code>AngleLimitEnable/RegionWidth/EdgePolarity/FindOrient/RejectDist/FindMode/AngleLimitHigh/FitFun</code>；圆查找 <code>CoarseDetectFlag/CCDSampleScale/RejectDist/EdgeThresh/EdgeWidth/RadiusLimitHigh/CenterXLimitHigh/RadNum</code>。</p>
+<p><strong>结论</strong>：<strong>不要给所有工具套同一份“标准参数页”</strong>。骨架分叉点是“是否需要 Mask 输出/输入”和“是否有文字显示组”，这两处必须按家族声明。工具侧仍然只声明组引用与算法参数，平台按家族模板组装。</p>
+
+<h3>6.115 Blob 结果字段与结果表列的真实对应（2026-11-28，B2 直接输入）</h3>
+<ul>
+<li><strong>结果表列是声明出来的</strong>：<code>BlobFindModuDisplay.xml</code> 的 <code>Result List</code>（<code>Type="datalist"</code>）带 feature
+  <code>Colume = "Area,Perimeter,CentroidX,CentroidY,Angle,LongAxis,ShortAxis,Circularity,Rectangularity"</code>、
+  <code>ArrayMatch="true"</code>、<code>Num</code> 映射到 <code>BlobNum</code>（<code>BlobFindModuDisplay.xml</code>）。</li>
+<li><strong>列名与输出端口同名</strong>：上述 9 个列名全部能在 <code>BlobFindModu.xml</code> 的 Output 段找到同名 <code>Filter</code>（<code>Area/Perimeter/CentroidX/CentroidY/Angle/LongAxis/ShortAxis/Circularity/Rectangularity</code>），且都是 <code>IsArray="true"</code> 的数组字段；<code>ArrayMatch="true"</code> 表示“第 i 行取数组第 i 个元素”。</li>
+<li><strong>行数来自 <code>BlobNum</code></strong>（<code>Num</code> 的 Mapping），不是前端数出来的。</li>
+<li>Blob 还输出一批标量字段（不进结果表但可绑定）：<code>BlobStatus</code>(array)、<code>TotalArea</code>、<code>CenterX/Y</code>、<code>BoxWidth/Height</code>、<code>MinGrayValue/MaxGrayValue/GrayContrast</code>(array)、<code>MaxAreaInnerRect{CenterX,CenterY,Width,Height,Angle}</code>、<code>BlobRectX/Y/Width/Height</code>、<code>BlobRectUpLeft/BottomRightX/Y</code>(array)、<code>BlobAngle</code>、<code>Score</code>、<code>BinaryImage</code> 及宽高格式。</li>
+<li><strong>对本方的直接要求</strong>：结果表不能由工具代码拼列/拼行，必须走“显示声明里的 <code>Colume</code> + 输出端口的同名字段 + <code>ArrayMatch</code> + <code>Num</code> 数据源”这一条链；否则 Blob 的 9 列与 156 项测试之外的字段绑定都会对不上。</li>
+</ul>
+
 <h2>七、阶段计划与门禁</h2>
 <table>
 <tr><th>阶段</th><th>内容</th><th>准出门（全部满足才进下一阶段）</th></tr>

@@ -1729,6 +1729,36 @@ blockquote{border-left:4px solid #e2b13c;background:#fffaf0;margin:12px 0;paddin
 <li>本方若坚持“插件只依赖发布 DLL 独立部署”，应显式定义版本校验（程序集版本 + 依赖闭包），不要照抄原厂的“能加载就算”。</li>
 </ul>
 
+<h3>6.120 A10：方案级撤销的入栈点只有“新建/打开”（2026-11-28，实现级）</h3>
+<p><code>ProjectManager.cs</code> 里 <code>SolutionUnRedoOperation</code> 的注册点共 8 处（<code>:437/445/454/477/631/642/654/718</code>），全部集中在两条流程：</p>
+<ul>
+<li><strong>新建方案</strong>（<code>:425-480</code>）：先把当前方案 <code>VmSolution.Export(临时路径)</code> → 注册 <code>SolutionType="oldSolution"</code>（Path=临时路径；导出失败则 Path=null）→ <code>CreatNewInstance()</code> → 注册 <code>SolutionType="newSolution"</code>（Path=null）。</li>
+<li><strong>打开方案</strong>（<code>:620-730</code>）：同上先导出当前为 <code>oldSolution</code>，再 <code>VmSolution.Load(filename, password)</code>，成功后注册 <code>newSolution</code>（Path=文件名）。</li>
+<li><strong>结论</strong>：方案级撤销的粒度是<strong>整方案切换</strong>（文件快照 + SolutionType + Path），<strong>不含节点编辑</strong>。节点/参数编辑的撤销是另一套（<code>RootOperation</code> + <code>IUnRedoService</code> 的普通条目）。本方不要把两者混成一个栈。</li>
+<li><strong>附带发现（F6 重要）</strong>：打开旧版本方案时，若 <code>pstrSolutionVersionInfo.strTargetSolutionInfo</code> 低于当前语言版本串，会调用外部 <code>CompatibleTool.exe</code>，参数格式 <code>VMSolution;"&lt;file&gt;";&lt;pwd&gt;;"&lt;out&gt;";&lt;lang&gt;</code>，输出到 <code>&lt;原文件名&gt;_&lt;lang&gt;[_n].&lt;ext&gt;</code>，成功后才 <code>VmSolution.Load</code>。<strong>原厂的旧方案兼容是独立进程做的转换</strong>，不是加载器里的 if-else。</li>
+</ul>
+
+<h3>6.121 “VA / C” 后缀工具不是新工具，是可见性/接入变体（2026-11-28）</h3>
+<p>对比 <code>IMVSPixelCountModu</code> 与 <code>IMVSPixelCountModuVA</code>：</p>
+<ul>
+<li><code>ToolItemInfo.xml</code>：基础版带 <code>&lt;isVisible&gt;false&lt;/isVisible&gt;</code>（工具箱不显示），VA 版无该字段（默认显示）；两者 <code>toolTip</code>、<code>helpUrl</code>、<code>priority</code> <strong>完全相同</strong>。</li>
+<li><code>&lt;模块&gt;.xml</code>：只差 <code>ModuleName/ModuleDisplayName</code> 与少量 <code>AccessMode="RW"</code>；端口结构一致。</li>
+<li><code>AlgorithmTab.xml</code>：只差 <code>Visibility=Beginner</code>、<code>CanTriggerRun</code> 大小写、ROI 可选类型集合等细节。</li>
+<li><strong>结论</strong>：VA/C 是同一算法的“对外可见/接入版本”，不是要独立实现的工具。<strong>本方目录不应按目录数（161）去建 161 个工具</strong>，应按“算法族”去重，再按可见性暴露。</li>
+</ul>
+
+<h3>6.122 显示对象的 Mapping 规则：一条声明链打通结果字段（2026-11-28，E12 完成）</h3>
+<p>以 <code>IMVSPixelCountModuDisplay.xml</code> 全文为例，<strong>显示对象不写死数据来源，全部靠 <code>Feature.Mapping</code> 绑定到输出字段名</strong>：</p>
+<ul>
+<li>图像对象：<code>Image → OutImage</code>、<code>Height → OutImageHeight</code>、<code>Width → OutImageWidth</code>、<code>PixelFormat → OutImagePixelFormat</code>（输入图对应 <code>InImage*</code>）。</li>
+<li>文本对象：<code>Content = "ModuleStatus:{0}PixelNum:{1} ,Rate{2}"</code>，<code>Mapping="ModuStatus,Count,Ratio"</code>——<strong>Mapping 是逗号分隔的字段列表，按顺序填 {0}/{1}/{2}</strong>；<code>Status</code> 另绑 <code>ModuStatus</code>。</li>
+<li>ROI 矩形：<code>CenterX/Y/Width/Height/Angle → DetectCenterX/Y/DetectWidth/DetectHeight/DetectAngle</code>；<code>Tips</code> 用 5 个 Mapping 拼提示串；<code>Status → ModuStatus</code>。</li>
+<li>环扇：<code>CenterX/Y/OuterRadius/InnerRadius/StartAngle/AngleRange → DetectAnnulus*</code> 六个字段。</li>
+<li>记录/结果表：<code>datarecord.Content</code> 同文本规则，<code>Num=1</code> 固定一行；<code>datalist.Colume="Count,Ratio"</code>、<code>Num=1</code>。</li>
+<li>Fixture 点：<code>CenterX/Y → OutputFixtureInitPointX/Y</code>（Unfixtured 用 <code>OutputFixtureRunPointX/Y</code>），对应输出端口的 <code>Visible="false"</code> 隐藏字段。</li>
+</ul>
+<p><strong>E12 结论（可执行版）</strong>：图上文字 = <code>Content</code> 模板串 + <code>Mapping</code> 字段列表按序填充；<strong>工具代码零参与</strong>。本方实现只需两件事：① 解析 <code>Mapping</code> 的逗号列表并取值；② 按 <code>{n}</code> 占位替换。任何工具里出现字符串拼接都属未迁移完成。</p>
+
 <h2>七、阶段计划与门禁</h2>
 <table>
 <tr><th>阶段</th><th>内容</th><th>准出门（全部满足才进下一阶段）</th></tr>

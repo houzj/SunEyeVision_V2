@@ -47,6 +47,8 @@ public sealed class RoiEditDeclaration
         // 组内挂接位置：原厂 ROI 控件排在 AssistGroup（位置修正）之前。
         // 平台据此把组装结果放进参数页，工具不再写挂接回调。
         string? AttachAnchorFieldId=null,bool AttachBefore=true,
+        // 区域类型行的原厂标题键：平台按语言资源解析，工具不再写文案。
+        string? AreaTypeLabelKey=null,
         // 与 ROI 声明重复、不应再由参数页呈现的行。
         IReadOnlyList<string>? SuppressedFieldIds=null)
     {
@@ -66,6 +68,7 @@ public sealed class RoiEditDeclaration
         this.MaskImageFieldId=Optional(MaskImageFieldId,nameof(MaskImageFieldId));
         this.OutputMaskFieldId=Optional(OutputMaskFieldId,nameof(OutputMaskFieldId));
         this.AttachAnchorFieldId=Optional(AttachAnchorFieldId,nameof(AttachAnchorFieldId));
+        this.AreaTypeLabelKey=Optional(AreaTypeLabelKey,nameof(AreaTypeLabelKey));
         this.AttachBefore=AttachBefore;
         this.SuppressedFieldIds=Array.AsReadOnly((SuppressedFieldIds??Array.Empty<string>()).ToArray());
     }
@@ -87,6 +90,8 @@ public sealed class RoiEditDeclaration
     public string? MaskImageFieldId {get;}
     /// <summary>组内输出掩膜开关（原厂 OutputMaskImage）。</summary>
     public string? OutputMaskFieldId {get;}
+    /// <summary>区域类型行的标题键（原厂 ROIAreaType 的 DisplayName），由平台解析语言资源。</summary>
+    public string? AreaTypeLabelKey {get;}
     /// <summary>组内挂接锚点字段（原厂 AssistGroup 的位置修正行）。</summary>
     public string? AttachAnchorFieldId {get;}
     /// <summary>true 表示 ROI 控件插在锚点之前，与原厂 ROI 组位于位置修正之上一致。</summary>

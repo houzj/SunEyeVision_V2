@@ -34,8 +34,12 @@ public static class RoiGroupAutoComposer
         if (declaration.SuppressedFieldIds.Count != 0) fields.SuppressFieldRows(declaration.SuppressedFieldIds);
         var anchor = declaration.AttachAnchorFieldId
             ?? throw new InvalidOperationException("ROI 声明没有挂接锚点字段，参数页不能按声明归位。");
+        var label = areaTypeLabel
+            ?? (declaration.AreaTypeLabelKey is { Length: >0 } key
+                ? SunEyeVision.Plugin.Wpf.Native.Common.Localization.AppLocalizationService.GetLang(key)
+                : null);
         var spec = RoiGroupComposerSpecFactory.From(declaration, schema, anchor, section,
-            integerRadios: integerRadios, areaTypeChoices: areaTypeChoices, areaTypeLabel: areaTypeLabel);
+            integerRadios: integerRadios, areaTypeChoices: areaTypeChoices, areaTypeLabel: label);
         return NativeRoiGroupComposer.Compose(inputs, spec, (_, content, group) =>
         {
             if (content is NativeRoiUiDraftControls controls)

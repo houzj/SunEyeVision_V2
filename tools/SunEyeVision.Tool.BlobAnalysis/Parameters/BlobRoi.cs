@@ -146,7 +146,8 @@ public static class BlobRoiInheritance
         // 原厂 ROI 组排在 AssistGroup（位置修正）之前，且本方 ROI 端口已由 ROI 组呈现，
         // 参数页不再重复出这些行。
         AttachAnchorFieldId: nameof(BlobSettings.Assist0),
-        AttachBefore: true);
+        AttachBefore: true,
+        AreaTypeLabelKey: "ROI Area Type");
     public static string Leaf(string mode,string member)
         =>mode==RectangleParameters?RoiInheritanceMaterializer.LeafId(Spec.Rectangle,member)
         :mode==AnnulusParameters?RoiInheritanceMaterializer.LeafId(Spec.Annulus,member)
@@ -223,8 +224,6 @@ internal static class BlobRoiDeclaration
 
 internal static class BlobRoiUi
 {
-    /// <summary>原厂 ROIAreaType 的标题与两项取值；身份统一后改由编译产物单选声明提供。</summary>
-    internal const string AreaTypeLabel="ROI Area Type";
     /// <summary>位置来源（原厂 AssistGroup）行；ROI 组本身由平台按声明自动装配。</summary>
     internal static NativeAssistUiDraftControls? Assist(DeclaredInputFieldsView inputs)
     {

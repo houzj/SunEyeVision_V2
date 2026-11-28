@@ -659,6 +659,11 @@ blockquote{border-left:4px solid #e2b13c;background:#fffaf0;margin:12px 0;paddin
 <p><strong>验证</strong>：全量 Release 0 错误；Blob 155/155；<code>Tool=BlobAnalysis</code> + <code>ParameterDeclaration*</code> 43/43。</p>
 <p><strong>遗留</strong>：区域类型的<b>标题</b>仍由工具给出（<code>BlobRoiUi.AreaTypeLabel</code>），因为该字段不在设置契约呈现里；待 ROI 段整体声明化（组内字段呈现也由 <code>RoiGroups</code> 提供）后删除。</p>
 
+<h3>6.60 区域类型标题也由平台按语言键解析（#31/#28，2026-11-28）</h3>
+<p><strong>改动</strong>：<code>RoiEditDeclaration</code> 增加 <code>AreaTypeLabelKey</code>；<code>RoiGroupAutoComposer</code> 按该键调用平台语言服务解析标题，工具删除 <code>AreaTypeLabel</code> 常量与传参。Blob 声明给出原厂键 <code>ROI Area Type</code>，zh-cn 字典译文为「ROI区域类型」，与原厂中文界面一致。</p>
+<p><strong>验证</strong>：全量 Release 0 错误；Blob 155/155；<code>Tool=BlobAnalysis</code> + <code>ParameterDeclaration*</code> 43/43。</p>
+<p><strong>工具侧剩余</strong>：<code>BlobRoiUi</code> 只剩 <code>Assist(inputs)</code>（原厂 <code>AssistGroup</code> 的位置来源行）与 ROI 几何叶子端口（<code>input.roi.rectangle.*</code> 等）。前者需要 <code>AssistGroups</code> 的控件清单声明化，后者需要几何片段整体换原厂字段名；两者都属于 ROI 段后续批次。</p>
+
 <h2>七、阶段计划与门禁</h2>
 <table>
 <tr><th>阶段</th><th>内容</th><th>准出门（全部满足才进下一阶段）</th></tr>

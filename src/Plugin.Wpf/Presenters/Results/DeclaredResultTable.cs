@@ -306,6 +306,7 @@ public sealed class DeclaredResultTable : UserControl, IToolResultView
         foreach(var column in _projection.Columns)
         {
             if(column.ValidWhen is {} condition&&read(condition) is not true)continue;
+            if(!column.Highlight)continue;
             if(column.Geometry is {} path&&column.GeometrySource is {} origin&&geometryPaths.Add(Key(path)+Key(origin)))
             {
                 var value=read(path);

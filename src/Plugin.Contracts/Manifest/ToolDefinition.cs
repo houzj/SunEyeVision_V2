@@ -197,7 +197,8 @@ public abstract class ToolDefinition<TSettings, TOutput> :
                 declaration.Columns.Select(column => new ResultColumnDescriptor(column.Key, column.Label,
                     new ResultFieldPath(column.FieldId), column.Unit, column.DecimalPlaces,
                     Geometry: ColumnMember(column, column.GeometryMember),
-                    GeometrySource: ColumnMember(column, column.GeometrySourceMember))).ToArray(),
+                    GeometrySource: ColumnMember(column, column.GeometrySourceMember),
+                    Highlight: column.Highlight)).ToArray(),
                 rendererKey: declaration.RendererKey,
                 chart: Chart(declaration));
         }
@@ -216,7 +217,8 @@ public abstract class ToolDefinition<TSettings, TOutput> :
                 new ResultFieldPath(declaration.RowsPortId!, column.MemberPath ?? new[] { column.FieldId }),
                 column.Unit, column.DecimalPlaces,
                 Geometry: Member(column.GeometryMember),
-                GeometrySource: Member(column.GeometrySourceMember)))
+                GeometrySource: Member(column.GeometrySourceMember),
+                Highlight: column.Highlight))
             .ToArray();
         return new ResultProjectionDescriptor(declaration.Kind,
             many ? ResultCardinality.Many : ResultCardinality.One,

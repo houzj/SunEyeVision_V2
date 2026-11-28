@@ -29,7 +29,8 @@ public sealed class ResultFieldPath
 }
 public sealed record ResultColumnDescriptor(string Key,string DisplayName,ResultFieldPath? Value,
     string Unit="",int? DecimalPlaces=null,ResultFieldPath? ValidWhen=null,ResultFieldPath? Geometry=null,
-    ResultFieldPath? GeometrySource=null,string? UnavailableReason=null,bool UseSinglePrecision=false,string? DisplayNameResourceKey=null);
+    ResultFieldPath? GeometrySource=null,string? UnavailableReason=null,bool UseSinglePrecision=false,string? DisplayNameResourceKey=null,
+    bool Highlight=true);
 
 /// <summary>
 /// 图表源（原件 Display.xml 的 datachart 对象）：一条已发布数值序列 + 系列名，

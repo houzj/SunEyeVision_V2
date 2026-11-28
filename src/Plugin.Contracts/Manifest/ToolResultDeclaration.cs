@@ -57,7 +57,10 @@ public sealed record ToolResultColumn
         // 原厂属性列表列可自带叠加几何与几何来源（都指向行内成员）。
         string? geometryMember = null, string? geometrySourceMember = null,
         // 嵌套成员路径（如 oriented-bounds.angle-degrees）；给定时优先于 fieldId 单段路径。
-        IReadOnlyList<string>? memberPath = null)
+        IReadOnlyList<string>? memberPath = null,
+        // 原厂显示对象属性 highLightEnable：为 false 时该列的几何不参与行选中高亮
+        // （ModuleResultView.xaml.cs:1786-1796 只对可信的 rect 对象染色，ROI 等常声明 false）。
+        bool highlight = true)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(fieldId);
         ArgumentException.ThrowIfNullOrWhiteSpace(label);
@@ -71,6 +74,7 @@ public sealed record ToolResultColumn
         GeometryMember = string.IsNullOrWhiteSpace(geometryMember) ? null : geometryMember;
         GeometrySourceMember = string.IsNullOrWhiteSpace(geometrySourceMember) ? null : geometrySourceMember;
         MemberPath = memberPath is { Count: > 0 } ? memberPath : null;
+        Highlight = highlight;
     }
 
     public string FieldId { get; }
@@ -78,6 +82,8 @@ public sealed record ToolResultColumn
     public int? DecimalPlaces { get; }
     public string Unit { get; }
     public string Key { get; }
+    /// <summary>原厂显示对象 highLightEnable：false 时该列几何不参与行选中高亮。</summary>
+    public bool Highlight { get; }
     /// <summary>列自带叠加几何的行内成员名（原厂属性列表的 Geometry）。</summary>
     public string? GeometryMember { get; }
     /// <summary>列叠加几何的来源区域成员名（原厂属性列表的 GeometrySource）。</summary>

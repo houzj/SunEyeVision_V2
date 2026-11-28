@@ -40,7 +40,10 @@ public sealed class RoiMaskInheritanceDeclaration
 public sealed class RoiEditDeclaration
 {
     public RoiEditDeclaration(string DocumentFieldId,string ImageFieldId,IReadOnlyList<RoiEditGroupDeclaration> Groups,
-        RoiInheritanceSpec? Inheritance=null,RoiMaskInheritanceDeclaration? MaskInheritance=null,IReadOnlyList<string>? ItemNames=null)
+        RoiInheritanceSpec? Inheritance=null,RoiMaskInheritanceDeclaration? MaskInheritance=null,IReadOnlyList<string>? ItemNames=null,
+        // 原厂 ROISelecter 组内的区域类型单选、掩膜图像与输出掩膜开关：
+        // 框架按这些身份在参数页建行，工具不再自己拼控件规格。
+        string? AreaTypeFieldId=null,string? MaskImageFieldId=null,string? OutputMaskFieldId=null)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(DocumentFieldId);
         ArgumentException.ThrowIfNullOrWhiteSpace(ImageFieldId);
@@ -54,7 +57,14 @@ public sealed class RoiEditDeclaration
         this.Inheritance=Inheritance;
         this.MaskInheritance=MaskInheritance;
         this.ItemNames=Array.AsReadOnly((ItemNames??this.Groups.Select(group=>group.Title)).ToArray());
+        this.AreaTypeFieldId=Optional(AreaTypeFieldId,nameof(AreaTypeFieldId));
+        this.MaskImageFieldId=Optional(MaskImageFieldId,nameof(MaskImageFieldId));
+        this.OutputMaskFieldId=Optional(OutputMaskFieldId,nameof(OutputMaskFieldId));
     }
+    private static string? Optional(string? fieldId,string name)
+        =>string.IsNullOrWhiteSpace(fieldId)?null
+            :fieldId.Trim().Length==fieldId.Length?fieldId
+            :throw new ArgumentException("ROI 字段身份不能带首尾空白。",name);
 
     public string DocumentFieldId {get;}
     public string ImageFieldId {get;}
@@ -63,6 +73,12 @@ public sealed class RoiEditDeclaration
     public RoiInheritanceSpec? Inheritance {get;}
     public RoiMaskInheritanceDeclaration? MaskInheritance {get;}
     public IReadOnlyList<string> ItemNames {get;}
+    /// <summary>组内区域类型单选字段（原厂 ROIAreaType）；为空表示该工具没有这一行。</summary>
+    public string? AreaTypeFieldId {get;}
+    /// <summary>组内掩膜图像字段（原厂 MaskImage）。</summary>
+    public string? MaskImageFieldId {get;}
+    /// <summary>组内输出掩膜开关（原厂 OutputMaskImage）。</summary>
+    public string? OutputMaskFieldId {get;}
     /// <summary>字段是否由该 ROI 声明独占写入（文档字段、模式与继承来源字段）。</summary>
     public bool IsRoiField(string fieldId)
     {

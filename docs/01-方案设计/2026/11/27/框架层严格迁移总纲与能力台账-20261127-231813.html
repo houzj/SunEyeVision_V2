@@ -628,6 +628,13 @@ blockquote{border-left:4px solid #e2b13c;background:#fffaf0;margin:12px 0;paddin
 <p><strong>InitiallyHidden 判定（不加通道）</strong>：字段级初值已由 <code>VisibleWhen</code> 求值覆盖，<code>CustomVisible=false</code> 的字段在该机制下得到同样的初始结果；<code>CompiledParameterPage.InitiallyHidden</code> 目前服务于底部命令（<code>NativeToolCommandPresenter.cs:54</code>，Blob 的 <code>ExecuteOnceBottomCommand</code> 已在用）。故字段侧不新增平行通道，避免两套初值互相覆盖。</p>
 <p><strong>验证</strong>：全量 Release 0 错误；Blob Runtime 155/155；<code>Tool=BlobAnalysis</code> 4/4；<code>ParameterDeclaration*</code> 36/36。手写表删除后行为无变化，说明原厂声明覆盖完整。</p>
 
+<h3>6.55 A 路线第 1 步：ROI 声明补齐页面字段身份（#31/#28，2026-11-28）</h3>
+<p><strong>背景</strong>：工具里那 322 行 <code>BlobUiComposition</code> 的职责有两段——手写 <code>RoiGroupComposerSpec</code>（约 120 行）、把控件挂进页面（约 200 行）。A 路线的目标是把两段都交给框架，工具只留声明。</p>
+<p><strong>取证</strong>：<code>docs/07-工具逆向/decompiled/Groups/Group.xml</code> 里 <code>ROIAreaType</code> 为 <code>RadioSelecterEx2</code>（<code>ShapeType=0x0</code>、<code>ImageType=0x1</code>，默认 0）、<code>MaskImage</code> 为 <code>EnumerationG</code>、<code>OutputMaskImage</code> 为 <code>Boolean</code>（默认 False）、<code>InheritWay</code>/<code>SelectWay</code>/<code>RoiSelect</code> 为 <code>RadioSelecter*</code>、<code>Region</code>/<code>Region2</code> 为 <code>ButtonSelecter</code>。这些控件都在公共组里，工具原先靠硬编码 id 与文字在 <code>BlobRoiUi.Add</code> 里手拼规格。</p>
+<p><strong>本轮改动</strong>：<code>RoiEditDeclaration</code> 增加 <code>AreaTypeFieldId</code>/<code>MaskImageFieldId</code>/<code>OutputMaskFieldId</code> 三个可选字段身份（带首尾空白校验），Blob 的声明填入 <code>BlobImageRoi</code> 的三个 id；同时删除 <code>BlobRoiDeclaration.Declaration</code> 这份无人引用的重复声明。</p>
+<p><strong>验证</strong>：全量 Release 0 错误；Blob Runtime 155/155；<code>Tool=BlobAnalysis</code> 4/4（声明扩展不改变现有装配行为）。</p>
+<p><strong>下一步</strong>：框架新增规格工厂（<code>RoiEditDeclaration</code> + <code>CompiledParameterPage</code> 呈现 → <code>RoiGroupComposerSpec</code>），标签全部取 <code>DisplayName</code>/选项取 <code>IntegerRadios</code>，缺标签直接报错；随后按 <code>RoiGroups</code> 的页/组自动挂接，工具删除手写规格。</p>
+
 <h2>七、阶段计划与门禁</h2>
 <table>
 <tr><th>阶段</th><th>内容</th><th>准出门（全部满足才进下一阶段）</th></tr>

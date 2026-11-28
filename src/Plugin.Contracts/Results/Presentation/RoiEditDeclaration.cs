@@ -43,7 +43,12 @@ public sealed class RoiEditDeclaration
         RoiInheritanceSpec? Inheritance=null,RoiMaskInheritanceDeclaration? MaskInheritance=null,IReadOnlyList<string>? ItemNames=null,
         // 原厂 ROISelecter 组内的区域类型单选、掩膜图像与输出掩膜开关：
         // 框架按这些身份在参数页建行，工具不再自己拼控件规格。
-        string? AreaTypeFieldId=null,string? MaskImageFieldId=null,string? OutputMaskFieldId=null)
+        string? AreaTypeFieldId=null,string? MaskImageFieldId=null,string? OutputMaskFieldId=null,
+        // 组内挂接位置：原厂 ROI 控件排在 AssistGroup（位置修正）之前。
+        // 平台据此把组装结果放进参数页，工具不再写挂接回调。
+        string? AttachAnchorFieldId=null,bool AttachBefore=true,
+        // 与 ROI 声明重复、不应再由参数页呈现的行。
+        IReadOnlyList<string>? SuppressedFieldIds=null)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(DocumentFieldId);
         ArgumentException.ThrowIfNullOrWhiteSpace(ImageFieldId);
@@ -60,6 +65,9 @@ public sealed class RoiEditDeclaration
         this.AreaTypeFieldId=Optional(AreaTypeFieldId,nameof(AreaTypeFieldId));
         this.MaskImageFieldId=Optional(MaskImageFieldId,nameof(MaskImageFieldId));
         this.OutputMaskFieldId=Optional(OutputMaskFieldId,nameof(OutputMaskFieldId));
+        this.AttachAnchorFieldId=Optional(AttachAnchorFieldId,nameof(AttachAnchorFieldId));
+        this.AttachBefore=AttachBefore;
+        this.SuppressedFieldIds=Array.AsReadOnly((SuppressedFieldIds??Array.Empty<string>()).ToArray());
     }
     private static string? Optional(string? fieldId,string name)
         =>string.IsNullOrWhiteSpace(fieldId)?null
@@ -79,6 +87,12 @@ public sealed class RoiEditDeclaration
     public string? MaskImageFieldId {get;}
     /// <summary>组内输出掩膜开关（原厂 OutputMaskImage）。</summary>
     public string? OutputMaskFieldId {get;}
+    /// <summary>组内挂接锚点字段（原厂 AssistGroup 的位置修正行）。</summary>
+    public string? AttachAnchorFieldId {get;}
+    /// <summary>true 表示 ROI 控件插在锚点之前，与原厂 ROI 组位于位置修正之上一致。</summary>
+    public bool AttachBefore {get;}
+    /// <summary>与 ROI 声明重复、参数页不再呈现的字段。</summary>
+    public IReadOnlyList<string> SuppressedFieldIds {get;}
     /// <summary>字段是否由该 ROI 声明独占写入（文档字段、模式与继承来源字段）。</summary>
     public bool IsRoiField(string fieldId)
     {

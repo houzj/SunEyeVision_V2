@@ -647,6 +647,12 @@ blockquote{border-left:4px solid #e2b13c;background:#fffaf0;margin:12px 0;paddin
 <p><strong>本方现状</strong>：<code>BlobLanguageZhCn/EnUs.xaml</code> 随工具嵌入，因为「解析 + 编译」发生在工具内（<code>BlobDeclarations.Compile</code>），工具拿不到平台语言字典。这是结构差异导致的重复，不是原厂做法。</p>
 <p><strong>目标</strong>：把「声明资产 → 编译参数页」收进平台服务，语言由平台字典注入；工具只保留 XML 资源，删除自带语言文件。过渡方案是由平台提供注入通道（工具编译时向平台要字典），先去掉工具内语言资产。</p>
 
+<h3>6.58 ROI 组挂接交给平台（#31/#28，2026-11-28）</h3>
+<p><strong>改动</strong>：新增 <code>RoiGroupAutoComposer</code>——抑制重复行、生成规格、按声明锚点与方向把 ROI 组放进参数页；<code>RoiEditDeclaration</code> 增加 <code>AttachAnchorFieldId</code>/<code>AttachBefore</code>/<code>SuppressedFieldIds</code> 三项挂接策略。Blob 声明给出锚点 <code>Assist0</code> 与方向（ROI 组在位置修正之上），工具删除挂接回调与规格手写，<code>BlobRoiUi</code> 只剩位置来源（<code>AssistGroup</code>）行。</p>
+<p><strong>踩坑</strong>：抑制清单最初引用 <code>BlobRoiInheritance.Ports</code>，触发同类静态属性初始化顺序问题（<code>Ports</code> 未就绪 → 115 项用例全红）；改为不在声明初始化里引用该集合，设置页本就不含这些 id。</p>
+<p><strong>验证</strong>：全量 Release 0 错误；Blob 155/155；<code>Tool=BlobAnalysis</code> + <code>ParameterDeclaration*</code> 43/43。</p>
+<p><strong>遗留</strong>：区域类型的标题与两项文案仍由工具给（<code>BlobRoiUi.AreaTypeLabel/AreaTypeChoices</code>），因为本方 ROI 端口身份（<code>input.roi.area-type</code>）与原厂控件名（<code>ROIAreaType</code>）未统一，取不到编译产物单选声明；待身份统一后删除。</p>
+
 <h2>七、阶段计划与门禁</h2>
 <table>
 <tr><th>阶段</th><th>内容</th><th>准出门（全部满足才进下一阶段）</th></tr>

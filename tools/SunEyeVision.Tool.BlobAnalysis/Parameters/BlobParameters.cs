@@ -971,20 +971,12 @@ internal sealed class BlobUiComposition : IDisposable
                 Measure("ROI组合",() =>
                 {
                     // ROI 组按分组归位，不依赖锚点字段：输入项不在编辑器 schema 内，用锚点会抛未知字段。
-                    var pose=BlobRoiUi.Add(inputs,
-                        (field,content,group)=>
-                        {
-                            // VM 的 ROI 区域先完整呈现，位置修正行固定在该组末尾，
-                            // 位置修正来源紧随开关之后按启用模式展开。
-                            if(content is NativeRoiUiDraftControls)
-                            {
-                                fields.AddAfterField(PositionCorrectionField,content,
-                                    followAnchorVisibility:false,insertBefore:true);
-                                return;
-                            }
-                            fields.AddToGroup(group??"ROI区域",content);
-                        },
+                    // 挂接位置与抑制重复行由声明决定，平台按 ROI 组自动归位。
+                    _=RoiGroupAutoComposer.Compose(fields,inputs,BlobRoiInheritance.Declaration,
+                        BlobParameterDefinition.Instance.SettingsSchema,"ROI区域",
+                        areaTypeLabel:BlobRoiUi.AreaTypeLabel,areaTypeChoices:BlobRoiUi.AreaTypeChoices,
                         observe:value=>_roiUi=value);
+                    var pose=BlobRoiUi.Assist(inputs);
                     _assistUi=pose;
                     _roiOwner=new NativeRoiEditHost(inputs,_roiUi!,_baseOptions.RoiFrames,BlobRoiDeclaration.Create(inputs),_baseOptions.RoiDrawBlockReason);
                     _supportedState=new BlobSupportedWindowState(Draft,inputs,pose);

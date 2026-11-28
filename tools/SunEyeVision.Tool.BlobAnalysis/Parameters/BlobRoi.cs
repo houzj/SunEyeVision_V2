@@ -141,7 +141,11 @@ public static class BlobRoiInheritance
         ItemNames: new[] { "检测区域", "屏蔽区域" },
         AreaTypeFieldId: BlobImageRoi.ModeId,
         MaskImageFieldId: BlobImageRoi.ImageId,
-        OutputMaskFieldId: BlobImageRoi.OutputEnabledId);
+        OutputMaskFieldId: BlobImageRoi.OutputEnabledId,
+        // 原厂 ROI 组排在 AssistGroup（位置修正）之前，且本方 ROI 端口已由 ROI 组呈现，
+        // 参数页不再重复出这些行。
+        AttachAnchorFieldId: nameof(BlobSettings.Assist0),
+        AttachBefore: true);
     public static string Leaf(string mode,string member)
         =>mode==RectangleParameters?RoiInheritanceMaterializer.LeafId(Spec.Rectangle,member)
         :mode==AnnulusParameters?RoiInheritanceMaterializer.LeafId(Spec.Annulus,member)
@@ -218,19 +222,17 @@ internal static class BlobRoiDeclaration
 
 internal static class BlobRoiUi
 {
-    internal static NativeAssistUiDraftControls? Add(DeclaredInputFieldsView inputs,Action<string,FrameworkElement,string?> attach,Action<NativeRoiUiDraftControls> observe)
+    /// <summary>原厂 ROIAreaType 的标题与两项取值；身份统一后改由编译产物单选声明提供。</summary>
+    internal const string AreaTypeLabel="ROI Area Type";
+    internal static IReadOnlyList<NativeIntegerRadioChoice> AreaTypeChoices { get; }=new[]
     {
-        // 规格由平台按声明生成（模式、继承、来源、参数行、掩膜字段），工具只给区域类型的两项文案。
-        var controls=NativeRoiGroupComposer.Compose(inputs,RoiGroupComposerSpecFactory.From(
-            BlobRoiInheritance.Declaration,BlobParameterDefinition.Instance.SettingsSchema,
-            BlobTool.ImageInput,"ROI区域",
-            areaTypeLabel:"ROI Area Type",
-            areaTypeChoices:new[]
-            {
-                new NativeIntegerRadioChoice(0,AppLocalizationService.GetLang("Type")!),
-                new NativeIntegerRadioChoice(1,AppLocalizationService.GetLang("RunParam_Image Type")!)
-            }),attach,observe);
+        new NativeIntegerRadioChoice(0,AppLocalizationService.GetLang("Type")!),
+        new NativeIntegerRadioChoice(1,AppLocalizationService.GetLang("RunParam_Image Type")!)
+    };
 
+    /// <summary>位置来源（原厂 AssistGroup）行；ROI 组本身由平台按声明自动装配。</summary>
+    internal static NativeAssistUiDraftControls? Assist(DeclaredInputFieldsView inputs)
+    {
         try
         {
             var pose=inputs.Fields.SingleOrDefault(field=>field.FieldId==BlobTool.PoseInput);
@@ -246,7 +248,7 @@ internal static class BlobRoiUi
                 Sources("reference","Fixtured Point","Init",BlobFixtureInputs.ReferencePoint)
                 .Concat(Sources("run","Unfixtured Point","Run",BlobFixtureInputs.RunPoint)));
         }
-        catch {controls.Dispose();throw;}
+        catch {throw;}
         IEnumerable<(int Mode, Func<DeclaredFieldRow> Create)> Sources(string pose,string pointLabel,string labelPrefix,string point)
         {
             (int, Func<DeclaredFieldRow>) Source(int mode,string id,string caption)

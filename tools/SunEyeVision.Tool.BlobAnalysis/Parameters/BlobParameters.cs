@@ -1047,7 +1047,7 @@ internal sealed class BlobUiComposition : IDisposable
                 {
                     // ROI 组按分组归位，不依赖锚点字段：输入项不在编辑器 schema 内，用锚点会抛未知字段。
                     // 挂接位置与抑制重复行由声明决定，平台按 ROI 组自动归位。
-                    _=RoiGroupAutoComposer.Compose(fields,inputs,BlobRoiInheritance.Declaration,
+                    _=NativeRoiGroupComposer.ComposeForPage(fields,inputs,BlobRoiInheritance.Declaration,
                         BlobParameterDefinition.Instance.SettingsSchema,"ROI区域",
                         integerRadios:BlobDeclarations.Page.IntegerRadios.ToDictionary(pair=>pair.Key,
                             pair=>new NativeIntegerRadioOptions(

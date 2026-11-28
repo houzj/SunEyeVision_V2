@@ -11,7 +11,7 @@ namespace SunEyeVision.UI.Tests.ParameterDeclarations;
 /// 平台按工具声明生成 ROI 组规格：模式、来源、参数行、区域类型与掩膜字段都从声明推出，
 /// 工具不再手写规格。
 /// </summary>
-public sealed class RoiGroupComposerSpecFactoryTests
+public sealed class NativeRoiGroupComposerSpecTests
 {
     private static RoiEditDeclaration Declaration() => new(
         "roi.document", "image",
@@ -44,7 +44,7 @@ public sealed class RoiGroupComposerSpecFactoryTests
     [Fact]
     public void Declaration_drives_the_roi_group_spec()
     {
-        var spec = RoiGroupComposerSpecFactory.From(Declaration(), Schema("roi.area-type", "roi.mask-image", "roi.output-mask"),
+        var spec = NativeRoiGroupComposer.SpecFrom(Declaration(), Schema("roi.area-type", "roi.mask-image", "roi.output-mask"),
             "image", "ROI区域");
 
         Assert.Equal("roi.mode", spec.ModeFieldId);
@@ -75,7 +75,7 @@ public sealed class RoiGroupComposerSpecFactoryTests
                 new RoiFamilySpec("Annulus", "AnnulusParameters", "roi.annulus.source", new[] { "inner" }, "annulus"),
                 16));
 
-        var spec = RoiGroupComposerSpecFactory.From(declaration, Schema("roi.area-type"), "image", "ROI区域");
+        var spec = NativeRoiGroupComposer.SpecFrom(declaration, Schema("roi.area-type"), "image", "ROI区域");
 
         Assert.Null(spec.AreaTypeFieldId);
         Assert.Null(spec.AreaTypeLabel);
@@ -91,6 +91,6 @@ public sealed class RoiGroupComposerSpecFactoryTests
             new[] { new RoiEditGroupDeclaration("inspection", "形状", false, 16, "full") });
 
         Assert.Throws<InvalidOperationException>(() =>
-            RoiGroupComposerSpecFactory.From(declaration, Schema(), "image", "ROI区域"));
+            NativeRoiGroupComposer.SpecFrom(declaration, Schema(), "image", "ROI区域"));
     }
 }

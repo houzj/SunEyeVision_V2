@@ -709,6 +709,12 @@ blockquote{border-left:4px solid #e2b13c;background:#fffaf0;margin:12px 0;paddin
 <p><strong>顺带修正</strong>：<code>EditorDebugSessionTests</code> 有 5 个用例仍用旧字段身份（<code>input.roi.area-type</code>／<code>input.roi.mask-image</code>／<code>input.roi.output-mask</code>），在 HEAD（<code>61917429c</code> 之前）即已失败，与本次改动无关；按现身份 <code>ROIAreaType</code>／<code>MaskImage</code>／<code>OutputMaskImage</code> 更新后通过。</p>
 <p><strong>验证</strong>：全量 Release 0 错误；<code>SunEyeVision.Tool.BlobAnalysis.Tests</code> 156/156（新增「参数页分组都显示标题」守卫）；UI <code>Scope=Framework|Tool=BlobAnalysis|Tool=ColorExtract</code> 139/139。</p>
 
+<h3>6.68 W3 ROI 组归平台：合并两层自研装配中间层（2026-11-28）</h3>
+<p><strong>问题</strong>：ROI 组装配被拆成三层——<code>RoiGroupComposerSpecFactory</code>（声明 → 规格）、<code>RoiGroupAutoComposer</code>（规格 → 参数页挂接，仅 Blob 使用）、<code>NativeRoiGroupComposer</code>（规格 → 控件）。另 6 个工具各自手写 <code>RoiGroupComposerSpec</code>。工具侧多出的两层没有额外能力，只是把「平台按声明建控件」这件事拆碎了。</p>
+<p><strong>改动</strong>：① 规格折算移入 <code>NativeRoiGroupComposer.SpecFrom</code>（internal，供守卫用例）；② 参数页挂接移入 <code>NativeRoiGroupComposer.ComposeForPage</code>（抑制重复行、按 <code>AttachAnchorFieldId</code>/<code>AttachBefore</code> 归位、<code>AreaTypeLabelKey</code> 由平台解析）；③ 删除 <code>RoiGroupComposerSpecFactory</code>、<code>RoiGroupAutoComposer</code>；④ Blob 改为一次调用 <code>ComposeForPage</code>；⑤ 规格用例迁到 <code>NativeRoiGroupComposerSpecTests</code>（3 项断言不变）。</p>
+<p><strong>未做</strong>：另外 6 个工具仍手写 <code>RoiGroupComposerSpec</code>；它们的参数页尚未改挂原厂声明，等 T1/T2 迁移时按同一入口收掉，不在本批硬改。</p>
+<p><strong>验证</strong>：全量 Release 0 错误；Blob 156/156；UI <code>Scope=Framework|Tool=BlobAnalysis|Tool=ColorExtract|NativeRoiGroupComposerSpecTests</code> 142/142。</p>
+
 <h2>七、阶段计划与门禁</h2>
 <table>
 <tr><th>阶段</th><th>内容</th><th>准出门（全部满足才进下一阶段）</th></tr>

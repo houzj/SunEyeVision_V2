@@ -138,4 +138,94 @@ public static class NativeRoiGroupComposer
             throw;
         }
     }
+
+    /// <summary>
+    /// 参数页入口：按工具声明装配 ROI 组并归位。工具只给 <see cref="RoiEditDeclaration"/> 与参数契约，
+    /// 抑制重复行、生成规格、插入位置由平台决定（原厂 ROI 组同样由平台按 ROISelecter 数据建控件）。
+    /// </summary>
+    public static NativeRoiUiDraftControls ComposeForPage(DeclaredFieldsView fields, DeclaredInputFieldsView inputs,
+        RoiEditDeclaration declaration, ToolSchema schema, string section,
+        IReadOnlyDictionary<string,NativeIntegerRadioOptions>? integerRadios=null,
+        IReadOnlyList<NativeIntegerRadioChoice>? areaTypeChoices=null,
+        Action<NativeRoiUiDraftControls>? observe=null)
+    {
+        ArgumentNullException.ThrowIfNull(fields);
+        ArgumentNullException.ThrowIfNull(inputs);
+        ArgumentNullException.ThrowIfNull(declaration);
+        ArgumentNullException.ThrowIfNull(schema);
+        ArgumentException.ThrowIfNullOrWhiteSpace(section);
+
+        if (declaration.SuppressedFieldIds.Count != 0) fields.SuppressFieldRows(declaration.SuppressedFieldIds);
+        var anchor = declaration.AttachAnchorFieldId
+            ?? throw new InvalidOperationException("ROI 声明没有挂接锚点字段，参数页不能按声明归位。");
+        var label = declaration.AreaTypeLabelKey is { Length: >0 } key
+            ? SunEyeVision.Plugin.Wpf.Native.Common.Localization.AppLocalizationService.GetLang(key)
+            : null;
+        var spec = SpecFrom(declaration, schema, anchor, section, integerRadios, areaTypeChoices, label);
+        return Compose(inputs, spec, (_, content, group) =>
+        {
+            if (content is NativeRoiUiDraftControls controls)
+                fields.AddAfterField(anchor, controls, followAnchorVisibility: false, insertBefore: declaration.AttachBefore);
+            else
+                fields.AddToGroup(group ?? section, content);
+        }, observe);
+    }
+
+    /// <summary>把工具声明折算成 ROI 组规格：模式、来源、参数行与掩膜字段全部取自声明与参数页呈现。</summary>
+    internal static RoiGroupComposerSpec SpecFrom(RoiEditDeclaration declaration, ToolSchema schema,
+        string anchorFieldId, string section,
+        IReadOnlyDictionary<string,NativeIntegerRadioOptions>? integerRadios=null,
+        IReadOnlyList<NativeIntegerRadioChoice>? areaTypeChoices=null,
+        string? areaTypeLabel=null)
+    {
+        ArgumentNullException.ThrowIfNull(declaration);
+        ArgumentNullException.ThrowIfNull(schema);
+        ArgumentException.ThrowIfNullOrWhiteSpace(anchorFieldId);
+        ArgumentException.ThrowIfNullOrWhiteSpace(section);
+        var inheritance=declaration.Inheritance
+            ??throw new InvalidOperationException("ROI 声明缺少继承规格，无法按声明自动组装。");
+        var fields=(schema.Presentation?.Fields??Array.Empty<FieldPresentation>())
+            .ToDictionary(field=>field.FieldId,StringComparer.Ordinal);
+
+        // 行标签：参数页呈现优先；ROI 记录的成员在原厂由控件按成员名取语言资源，
+        // 因此成员名本身就是标签键，取不到呈现时用它，不等于静默丢弃。
+        string? OptionalLabel(string? fieldId)=>fieldId is not null
+            &&fields.TryGetValue(fieldId,out var field)
+            &&!string.IsNullOrWhiteSpace(field.DisplayName)?field.DisplayName:null;
+        RoiParameterRow[] Rows(RoiFamilySpec family)=>family.Members
+            .Select((member,index)=>new RoiParameterRow(RoiInheritanceMaterializer.LeafId(family,member),family.RowLabels[index]))
+            .ToArray();
+        NativeIntegerRadioChoice[]? Choices(string? fieldId)=>fieldId is not null
+            &&integerRadios is not null
+            &&integerRadios.TryGetValue(fieldId,out var radios)
+            ?radios.Choices.ToArray()
+            :null;
+
+        return new RoiGroupComposerSpec
+        {
+            ModeFieldId=inheritance.ModeFieldId,
+            LocalModeValue=inheritance.LocalMode,
+            InheritedModes=new[]
+            {
+                inheritance.Rectangle.ModeValue,inheritance.Rectangle.ParametersModeValue,
+                inheritance.Annulus.ModeValue,inheritance.Annulus.ParametersModeValue
+            },
+            RectangleSourceFieldId=inheritance.Rectangle.SourceFieldId,
+            AnnulusSourceFieldId=inheritance.Annulus.SourceFieldId,
+            RectangleParameterRows=Rows(inheritance.Rectangle),
+            AnnulusParameterRows=Rows(inheritance.Annulus),
+            AreaTypeFieldId=declaration.AreaTypeFieldId,
+            AreaTypeLabel=areaTypeLabel??OptionalLabel(declaration.AreaTypeFieldId),
+            AreaTypeChoices=areaTypeChoices??Choices(declaration.AreaTypeFieldId),
+            MaskImageFieldId=declaration.MaskImageFieldId,
+            MaskImageLabel=OptionalLabel(declaration.MaskImageFieldId),
+            OutputMaskFieldId=declaration.OutputMaskFieldId,
+            OutputMaskLabel=OptionalLabel(declaration.OutputMaskFieldId),
+            MaskSourceFieldId=declaration.MaskInheritance?.SourceFieldId,
+            MaskSourceLabel=OptionalLabel(declaration.MaskInheritance?.SourceFieldId),
+            MaskInheritedFieldId=declaration.MaskInheritance?.ModeFieldId,
+            AttachAnchorFieldId=anchorFieldId,
+            AttachSection=section
+        };
+    }
 }

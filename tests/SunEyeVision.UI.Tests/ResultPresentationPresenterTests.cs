@@ -110,7 +110,7 @@ public sealed class ResultPresentationPresenterTests:IDisposable
             ["module-status"] = 1L,
             ["blob-statuses"] = new long[] { 0, 1 },
             ["threshold-mode"] = "DoubleThreshold",
-            ["polarity"] = "BinaryInv"
+            ["polarity"] = "BrightOnDark"
         });
         var rows = new ObservableCollection<FlatResultRow>();
         using var tree = new ResultPresentationPresenter(rows, _ => { });
@@ -122,7 +122,7 @@ public sealed class ResultPresentationPresenterTests:IDisposable
         Assert.Equal("0;1", statuses.DisplayValue);
         Assert.DoesNotContain(rows, row => row.Level == 2);
         Assert.Equal("DoubleThreshold", rows.Single(row => row.DisplayName == "阈值方式").DisplayValue);
-        Assert.Equal("BinaryInv", rows.Single(row => row.DisplayName == "极性").DisplayValue);
+        Assert.Equal("BrightOnDark", rows.Single(row => row.DisplayName == "极性").DisplayValue);
     });
 
     [Fact]
@@ -133,8 +133,8 @@ public sealed class ResultPresentationPresenterTests:IDisposable
         Assert.Equal("2", ResultSemanticText.TryProject("模块状态", 2L));
         Assert.Equal("单阈值", ResultSemanticText.TryProject("阈值方式", "SingleThreshold"));
         Assert.Equal("软阈值（相对）", ResultSemanticText.TryProject("阈值方式", "RelativeSoftThreshold"));
-        Assert.Equal("亮于背景", ResultSemanticText.TryProject("极性", "Binary"));
-        Assert.Equal("暗于背景", ResultSemanticText.TryProject("极性", "BinaryInv"));
+        Assert.Equal("亮于背景", ResultSemanticText.TryProject("极性", "DarkOnBright"));
+        Assert.Equal("暗于背景", ResultSemanticText.TryProject("极性", "BrightOnDark"));
         Assert.Null(ResultSemanticText.TryProject("极性", "Unknown"));
         Assert.Null(ResultSemanticText.TryProject("面积", 1L));
         Assert.Equal("1.2", ResultSemanticText.TryProjectFloat32(NumericStorage.Float32, (double)1.2f));

@@ -23,8 +23,7 @@ using System;
 namespace SunEyeVision.Tool.BlobAnalysis.Runtime
 {
 
-/// <summary>Blob运行参数的中性快照。宿主资源和ROI不在此状态中。</summary>
-
+/// <summary>Blob 图像区域（原厂 ROIAreaType/MaskImage/OutputMaskImage）的端口声明。</summary>
 public static class BlobImageRoi
 {
     // 原厂公共组控件名：ROIAreaType（ShapeType=0/ImageType=1）、MaskImage、OutputMaskImage。
@@ -108,9 +107,6 @@ public static class BlobMaskInheritance
     internal static SequenceValue Publish(RecordValue? roi, RecordValue? pose)
         => PolygonStringInheritance.Publish(roi, pose);
 }
-
-[AttributeUsage(AttributeTargets.Property)]
-internal sealed class BlobNonFieldAttribute : Attribute;
 
 /// <summary>Versioned tool metadata. It initializes new settings, never patches saved settings.</summary>
 

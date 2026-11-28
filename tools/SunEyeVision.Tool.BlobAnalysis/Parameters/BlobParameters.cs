@@ -25,162 +25,10 @@ using static SunEyeVision.Plugin.Contracts.DeclaredParameterSchema;
 namespace SunEyeVision.Tool.BlobAnalysis.Runtime
 {
 
-/// <summary>Blob运行参数的中性快照。宿主资源和ROI不在此状态中。</summary>
-/// <remarks>
-/// 字段默认值不在此声明：唯一来源是原厂 AlgorithmTab 的 DefaultValue/CurValue，
-/// 由 <see cref="BlobParameterDefinition"/> 从编译产物读取。
-/// 原厂 Algorithm.xml 另有 5 项本方未建模：ScoreLimitEnable/High/Low 在 AlgorithmTab 中没有对应控件
-/// （原厂冗余声明），RoiType/MulRoiType 属 ROI 选择器参数，由 ROI 声明承载。
-/// </remarks>
+/// <summary>Blob 参数枚举：成员名与取值取自原厂 AlgorithmTab 的 EnumEntry 名与 Value。</summary>
 public enum BlobThresholdType { BinaryImage = 1, SingleThreshold, DoubleThreshold, AutoThreshold, FixedSoftThreshold, RelativeSoftThreshold }
 public enum BlobPolarity { DarkOnBright, BrightOnDark }
 public enum BlobContourType { NoneContour, NoneSequentialContour, SequentialContour }
-public sealed record BlobFindParameters
-{
-    public BlobThresholdType ThresholdType { get; init; } = BlobThresholdType.SingleThreshold;
-    public BlobPolarity Polarity { get; init; } = BlobPolarity.DarkOnBright;
-    public int LowThreshold { get; init; }
-    public int HightThreshold { get; init; }
-    public int LowSoftThreshold { get; init; }
-    public int HightSoftThreshold { get; init; }
-    public int Softness { get; init; }
-    public int SoftLeftRatio { get; init; }
-    public int SoftRightRatio { get; init; }
-    public int SoftLowRatio { get; init; }
-    public int SoftHighRatio { get; init; }
-    public int FindNum { get; init; }
-    public int HoleMinArea { get; init; } = 0;
-    public bool SelectByArea { get; init; } = false;
-    public int MinArea { get; init; }
-    public int MaxArea { get; init; }
-    public BlobContourType BlobContourType { get; init; } = BlobContourType.NoneContour;
-    public bool BolbImageEnable { get; init; } = false;
-    public bool BinaryImageEnable { get; init; } = false;
-    public bool SelectByHistInfo { get; init; } = false;
-    public bool SelectByBoxAngle { get; init; } = false;
-    public int MinBoxAngle { get; init; } = -9000;
-    public int MaxBoxAngle { get; init; } = 9000;
-    public bool SelectByRectWidth { get; init; } = false;
-    public int MinRectWidth { get; init; } = 100;
-    public int MaxRectWidth { get; init; } = 200;
-    public bool SelectByRectHeight { get; init; } = false;
-    public int MinRectHeight { get; init; } = 100;
-    public int MaxRectHeight { get; init; } = 200;
-    public bool SelectByPerimeter { get; init; } = false;
-    public int MinPerimeter { get; init; } = 10;
-    public int MaxPerimeter { get; init; } = 999999999;
-    public bool SelectByShortAxis { get; init; } = false;
-    public int MinShortAxis { get; init; } = 1;
-    public int MaxShortAxis { get; init; } = 999999999;
-    public bool SelectByLongAxis { get; init; } = false;
-    public int MinLongAxis { get; init; } = 10;
-    public int MaxLongAxis { get; init; } = 999999999;
-    public bool SelectByCircularuty { get; init; } = false;
-    public double MinCircularity { get; init; }
-    public double MaxCircularity { get; init; }
-    public bool SelectByRectangularity { get; init; } = false;
-    public double MinRectangularity { get; init; }
-    public double MaxRectangularity { get; init; }
-    public bool SelectByCentraBias { get; init; } = false;
-    public double MinCenterBias { get; init; } = 0d;
-    public double MaxCenterBias { get; init; } = 9999999.99d;
-    public bool AxisRatioEnable { get; init; } = false;
-    public double MinAxisRatio { get; init; } = 0.01d;
-    public double MaxAxisRatio { get; init; } = 1d;
-    public BlobSortFeature SortFeature { get; init; } = BlobSortFeature.SortFeatureArea;
-    public BlobSortMode SortMode { get; init; } = BlobSortMode.SortModeDecend;
-    public BlobConnectivity connectivity { get; init; } = BlobConnectivity.Connected_8;
-    public int MaxAreaInnerRectNum { get; init; } = 0;
-    public int OverlapRatio { get; init; } = 0;
-    public bool MaxOutPixelNumEnable { get; init; } = false;
-    public int MaxOutPixelNum { get; init; } = 0;
-    public bool OKWhenNumIsZero { get; init; } = false;
-    public bool BlobNumLimitEnable { get; init; } = false;
-    public int BlobNumLimitLow { get; init; } = 1;
-    public int BlobNumLimitHigh { get; init; } = 99999;
-    public bool BlobAreaLimitEnable { get; init; } = false;
-    public double BlobAreaLimitLow { get; init; } = 1d;
-    public double BlobAreaLimitHigh { get; init; } = 999999999d;
-    public bool BlobTotalAreaLimitEnable { get; init; } = false;
-    public double BlobTotalAreaLimitLow { get; init; } = 1d;
-    public double BlobTotalAreaLimitHigh { get; init; } = 999999999d;
-    public bool CentroidXLimitEnable { get; init; } = false;
-    public double CentroidXLimitLow { get; init; } = -99999;
-    public double CentroidXLimitHigh { get; init; } = 99999d;
-    public bool CentroidYLimitEnable { get; init; } = false;
-    public double CentroidYLimitLow { get; init; } = -99999;
-    public double CentroidYLimitHigh { get; init; } = 99999d;
-    public bool AngleLimitEnable { get; init; } = false;
-    public double AngleLimitLow { get; init; } = -180;
-    public double AngleLimitHigh { get; init; } = 180d;
-    public bool CenterXLimitEnable { get; init; } = false;
-    public double CenterXLimitLow { get; init; } = -99999;
-    public double CenterXLimitHigh { get; init; } = 99999d;
-    public bool CenterYLimitEnable { get; init; } = false;
-    public double CenterYLimitLow { get; init; } = -99999;
-    public double CenterYLimitHigh { get; init; } = 99999d;
-    public bool BoxHeightLimitEnable { get; init; } = false;
-    public double BoxHeightLimitLow { get; init; } = 1d;
-    public double BoxHeightLimitHigh { get; init; } = 99999d;
-    public bool BoxWidthLimitEnable { get; init; } = false;
-    public double BoxWidthLimitLow { get; init; } = 1d;
-    public double BoxWidthLimitHigh { get; init; } = 99999d;
-    public bool PerimeterLimitEnable { get; init; } = false;
-    public double PerimeterLimitLow { get; init; } = 1d;
-    public double PerimeterLimitHigh { get; init; } = 999999999d;
-    public bool LongAxisLimitEnable { get; init; } = false;
-    public double LongAxisLimitLow { get; init; } = 1d;
-    public double LongAxisLimitHigh { get; init; } = 999999999d;
-    public bool ShortAxisLimitEnable { get; init; } = false;
-    public double ShortAxisLimitLow { get; init; } = 1d;
-    public double ShortAxisLimitHigh { get; init; } = 999999999d;
-    public bool CircularityLimitEnable { get; init; } = false;
-    public double CircularityLimitLow { get; init; } = 0d;
-    public double CircularityLimitHigh { get; init; } = 1d;
-    public bool RectangularityLimitEnable { get; init; } = false;
-    public double RectangularityLimitLow { get; init; } = 0d;
-    public double RectangularityLimitHigh { get; init; } = 1d;
-
-    public static BlobFindParameters FromSettings(BlobSettings settings)
-    {
-        ArgumentNullException.ThrowIfNull(settings);
-        var vm = settings.FindParameters ?? new BlobFindParameters();
-        // The active original window declares only the three-valued contour mode.
-        // Keep that mode unchanged through host projection and Freeze.
-        // 设置模型已按原厂控件名命名，阈值、软阈值、筛选与输出字段与 BlobFindParam 同名，直接透传。
-        return vm with
-        {
-            ThresholdType = settings.ThresholdType,
-            Polarity = settings.Polarity == BlobThresholdMode.BinaryInv ? BlobPolarity.BrightOnDark : BlobPolarity.DarkOnBright,
-            LowThreshold = settings.LowThreshold, HightThreshold = settings.HightThreshold,
-            LowSoftThreshold = settings.LowSoftThreshold, HightSoftThreshold = settings.HightSoftThreshold, Softness = settings.Softness,
-            SoftLeftRatio = settings.SoftLeftRatio, SoftRightRatio = settings.SoftRightRatio, SoftLowRatio = settings.SoftLowRatio, SoftHighRatio = settings.SoftHighRatio,
-            FindNum = settings.FindNum, SelectByArea = settings.SelectByArea, MinArea = settings.MinArea, MaxArea = settings.MaxArea,
-            BolbImageEnable = settings.BolbImageEnable, BinaryImageEnable = settings.BinaryImageEnable,
-            SelectByCircularuty = settings.SelectByCircularuty, MinCircularity = settings.MinCircularity, MaxCircularity = settings.MaxCircularity,
-            SelectByRectangularity = settings.SelectByRectangularity, MinRectangularity = settings.MinRectangularity, MaxRectangularity = settings.MaxRectangularity,
-            SortFeature = settings.SortFeature, SortMode = settings.SortMode, connectivity = settings.connectivity
-        };
-    }
-
-    public BlobSettings ApplyTo(BlobSettings settings)
-    {
-        ArgumentNullException.ThrowIfNull(settings);
-        var result = settings with
-        {
-            ThresholdType = this.ThresholdType,
-            Polarity = this.Polarity == BlobPolarity.BrightOnDark ? BlobThresholdMode.BinaryInv : BlobThresholdMode.Binary,
-            LowThreshold = this.LowThreshold, HightThreshold = this.HightThreshold, LowSoftThreshold = this.LowSoftThreshold, HightSoftThreshold = this.HightSoftThreshold, Softness = this.Softness,
-            SoftLeftRatio = this.SoftLeftRatio, SoftRightRatio = this.SoftRightRatio, SoftLowRatio = this.SoftLowRatio, SoftHighRatio = this.SoftHighRatio, FindNum = this.FindNum,
-            SelectByArea = this.SelectByArea, MinArea = this.MinArea, MaxArea = this.MaxArea, BolbImageEnable = this.BolbImageEnable, BinaryImageEnable = this.BinaryImageEnable,
-            SelectByCircularuty = this.SelectByCircularuty, MinCircularity = this.MinCircularity, MaxCircularity = this.MaxCircularity, SelectByRectangularity = this.SelectByRectangularity, MinRectangularity = this.MinRectangularity, MaxRectangularity = this.MaxRectangularity,
-            SortFeature = this.SortFeature, SortMode = this.SortMode, connectivity = this.connectivity, FindParameters = this
-        };
-        return result;
-    }
-
-    internal static bool InRange(double value, double low, double high) => value >= low && value <= high;
-}
 
 /// <summary>The ten canonical input leaves. Fixture and point editor ports are projections of these leaves.</summary>
 public static class BlobFixtureInputs
@@ -360,7 +208,6 @@ public sealed partial class BlobParameterDefinition
     private BlobParameterDefinition()
     {
         if(typeof(BlobSettings).GetProperties(BindingFlags.Public|BindingFlags.Instance)
-            .Where(property=>property.GetCustomAttribute<BlobNonFieldAttribute>() is null)
             .Any(property=>!Fields.ContainsKey(property.Name)))
             throw new InvalidDataException("Blob settings fields must all be declared by the original parameter page.");
         _bindings=BuildSettingsBindings();
@@ -368,15 +215,10 @@ public sealed partial class BlobParameterDefinition
     }
     internal static IReadOnlyDictionary<string,Type> ParameterTypes()
     {
-        var settings=typeof(BlobSettings).GetProperties(BindingFlags.Public|BindingFlags.Instance)
-            .Where(p=>p.GetCustomAttribute<BlobNonFieldAttribute>() is null)
+        return typeof(BlobSettings).GetProperties(BindingFlags.Public|BindingFlags.Instance)
             .ToDictionary(p=>p.Name,p=>p.PropertyType,StringComparer.Ordinal);
-        foreach(var property in typeof(BlobFindParameters).GetProperties(BindingFlags.Public|BindingFlags.Instance))
-            settings.TryAdd(property.Name,property.PropertyType);
-        return settings;
     }
     internal static PropertyInfo? SettingsProperty(string id)=>typeof(BlobSettings).GetProperty(id);
-    internal static PropertyInfo? FindProperty(string id)=>typeof(BlobFindParameters).GetProperty(id);
     internal static Type ParameterType(string id)=>ParameterTypes().TryGetValue(id,out var type)?type
         :throw new InvalidDataException("Unknown Blob parameter: "+id);
     private static FieldPresentation Field(string id)=>Fields.TryGetValue(id,out var field)?field
@@ -443,24 +285,21 @@ public sealed partial class BlobParameterDefinition
         foreach(var port in Declared.Schema.Inputs.Where(item=>Fields.ContainsKey(item.Id)))
         {
             var name=port.Id;var type=ParameterType(name);
-            var settingsProperty=SettingsProperty(name);var findProperty=FindProperty(name);
-            if(settingsProperty is null&&findProperty is null)continue;
+            var settingsProperty=SettingsProperty(name)
+                ??throw new InvalidDataException("Blob parameter has no settings field: "+name);
             bindings.Add(new(name,settings=>
             {
-                var value=settingsProperty is not null?settingsProperty.GetValue(settings):findProperty!.GetValue(settings.ToFindParameters());
+                var value=settingsProperty.GetValue(settings);
                 // 原厂枚举记的是 EnumEntry.Value（int），与枚举成员值一一对应，按数字直通。
                 return type.IsEnum?Convert.ToInt64(value,System.Globalization.CultureInfo.InvariantCulture).ToString(System.Globalization.CultureInfo.InvariantCulture)
                     :type==typeof(int)?(object)(long)(int)value!:value;
             },(settings,value)=>
             {
-                var copy=settings.Freeze();
+                // 记录不可变：写入先取浅拷贝，不改调用方实例。
+                var copy=settings with { };
                 object? converted=type.IsEnum?Enum.ToObject(type,FieldNumber(value))
                     :type==typeof(int)?checked((int)Convert.ToInt64(value,System.Globalization.CultureInfo.InvariantCulture)):value;
-                if(settingsProperty is not null)settingsProperty.SetValue(copy,converted);
-                else
-                {
-                    var vm=copy.ToFindParameters();findProperty!.SetValue(vm,converted);copy=copy with {FindParameters=vm};
-                }
+                settingsProperty.SetValue(copy,converted);
                 return copy;
             }));
         }
@@ -521,18 +360,26 @@ public sealed partial class BlobParameterDefinition
 /// Coordinates are interpreted in the frozen input image's pixel space; angles are degrees.
 /// These explicit platform conventions are not evidence of VM native coordinate equivalence.</summary>
 public enum BlobConnectivity { Connected_8 = 8, Connected_4 = 4 }
-public enum BlobThresholdMode { Binary, BinaryInv }
 public enum BlobSortFeature { SortFeatureArea = 1, SortFeaturePerimeter = 2, SortFeatureCircularity = 3, SortFeatureRect = 4, SortFeatureCentroidX = 5, SortFeatureCentroidY = 6, SortFeatureBoxAngle = 7, SortFeatureBoxWidth = 8, SortFeatureBoxHeight = 9, SortFeatureRectX = 10, SortFeatureRectY = 11, SortFeatureAxisAngle = 12, SortFeatureAxisRatio = 13 }
 public enum BlobSortMode { SortModeAscend = 1, SortModeDecend = 2, SortModeNotSort = 3 }
 
 /// <summary>Business settings only: no bindings, brushes, view state, backend handles or writable globals.</summary>
+/// <remarks>
+/// 单一设置模型：字段身份即原厂控件名，执行、参数页、保存恢复读同一份记录，不再区分"公共字段"与"闭包"两份模型。
+/// 字段默认值不在此声明：唯一来源是原厂 AlgorithmTab 的 DefaultValue/CurValue，
+/// 由 <see cref="BlobParameterDefinition"/> 从编译产物读取。
+/// 原厂 Algorithm.xml 另有 5 项本方未建模：ScoreLimitEnable/High/Low 在 AlgorithmTab 中没有对应控件
+/// （原厂冗余声明），RoiType/MulRoiType 属 ROI 选择器参数，由 ROI 声明承载。
+/// </remarks>
 public sealed record BlobSettings : IToolSettings<BlobSettings>
 {
     public BlobSettings() : this(true) { }
+    /// <summary>默认值唯一来源是原厂声明；这里逐字段读取，属性上不再另写一份默认值。</summary>
     internal BlobSettings(bool initializeDefaults)
     {
         if (!initializeDefaults) return;
         var definition=BlobParameterDefinition.Instance;
+        LowThreshold=definition.Default<int>(nameof(LowThreshold));
         LowSoftThreshold=definition.Default<int>(nameof(LowSoftThreshold));
         HightSoftThreshold=definition.Default<int>(nameof(HightSoftThreshold));
         Softness=definition.Default<int>(nameof(Softness));
@@ -540,11 +387,9 @@ public sealed record BlobSettings : IToolSettings<BlobSettings>
         SoftRightRatio=definition.Default<int>(nameof(SoftRightRatio));
         SoftLowRatio=definition.Default<int>(nameof(SoftLowRatio));
         SoftHighRatio=definition.Default<int>(nameof(SoftHighRatio));
-        LowThreshold=definition.Default<int>(nameof(LowThreshold));
         HightThreshold=definition.Default<int>(nameof(HightThreshold));
         ThresholdType=definition.Default<BlobThresholdType>(nameof(ThresholdType));
-        Polarity=definition.Default<BlobThresholdMode>(nameof(Polarity));
-        Assist0=definition.Default<bool>(nameof(Assist0));
+        Polarity=definition.Default<BlobPolarity>(nameof(Polarity));
         SelectByArea=definition.Default<bool>(nameof(SelectByArea));
         MinArea=definition.Default<int>(nameof(MinArea));
         MaxArea=definition.Default<int>(nameof(MaxArea));
@@ -560,6 +405,84 @@ public sealed record BlobSettings : IToolSettings<BlobSettings>
         SortMode=definition.Default<BlobSortMode>(nameof(SortMode));
         SortFeature=definition.Default<BlobSortFeature>(nameof(SortFeature));
         connectivity=definition.Default<BlobConnectivity>(nameof(connectivity));
+        Assist0=definition.Default<bool>(nameof(Assist0));
+        HoleMinArea=definition.Default<int>(nameof(HoleMinArea));
+        BlobContourType=definition.Default<BlobContourType>(nameof(BlobContourType));
+        SelectByHistInfo=definition.Default<bool>(nameof(SelectByHistInfo));
+        SelectByBoxAngle=definition.Default<bool>(nameof(SelectByBoxAngle));
+        MinBoxAngle=definition.Default<int>(nameof(MinBoxAngle));
+        MaxBoxAngle=definition.Default<int>(nameof(MaxBoxAngle));
+        SelectByRectWidth=definition.Default<bool>(nameof(SelectByRectWidth));
+        MinRectWidth=definition.Default<int>(nameof(MinRectWidth));
+        MaxRectWidth=definition.Default<int>(nameof(MaxRectWidth));
+        SelectByRectHeight=definition.Default<bool>(nameof(SelectByRectHeight));
+        MinRectHeight=definition.Default<int>(nameof(MinRectHeight));
+        MaxRectHeight=definition.Default<int>(nameof(MaxRectHeight));
+        SelectByPerimeter=definition.Default<bool>(nameof(SelectByPerimeter));
+        MinPerimeter=definition.Default<int>(nameof(MinPerimeter));
+        MaxPerimeter=definition.Default<int>(nameof(MaxPerimeter));
+        SelectByShortAxis=definition.Default<bool>(nameof(SelectByShortAxis));
+        MinShortAxis=definition.Default<int>(nameof(MinShortAxis));
+        MaxShortAxis=definition.Default<int>(nameof(MaxShortAxis));
+        SelectByLongAxis=definition.Default<bool>(nameof(SelectByLongAxis));
+        MinLongAxis=definition.Default<int>(nameof(MinLongAxis));
+        MaxLongAxis=definition.Default<int>(nameof(MaxLongAxis));
+        SelectByCentraBias=definition.Default<bool>(nameof(SelectByCentraBias));
+        MinCenterBias=definition.Default<double>(nameof(MinCenterBias));
+        MaxCenterBias=definition.Default<double>(nameof(MaxCenterBias));
+        AxisRatioEnable=definition.Default<bool>(nameof(AxisRatioEnable));
+        MinAxisRatio=definition.Default<double>(nameof(MinAxisRatio));
+        MaxAxisRatio=definition.Default<double>(nameof(MaxAxisRatio));
+        MaxAreaInnerRectNum=definition.Default<int>(nameof(MaxAreaInnerRectNum));
+        OverlapRatio=definition.Default<int>(nameof(OverlapRatio));
+        MaxOutPixelNumEnable=definition.Default<bool>(nameof(MaxOutPixelNumEnable));
+        MaxOutPixelNum=definition.Default<int>(nameof(MaxOutPixelNum));
+        OKWhenNumIsZero=definition.Default<bool>(nameof(OKWhenNumIsZero));
+        BlobNumLimitEnable=definition.Default<bool>(nameof(BlobNumLimitEnable));
+        BlobNumLimitLow=definition.Default<int>(nameof(BlobNumLimitLow));
+        BlobNumLimitHigh=definition.Default<int>(nameof(BlobNumLimitHigh));
+        BlobAreaLimitEnable=definition.Default<bool>(nameof(BlobAreaLimitEnable));
+        BlobAreaLimitLow=definition.Default<double>(nameof(BlobAreaLimitLow));
+        BlobAreaLimitHigh=definition.Default<double>(nameof(BlobAreaLimitHigh));
+        BlobTotalAreaLimitEnable=definition.Default<bool>(nameof(BlobTotalAreaLimitEnable));
+        BlobTotalAreaLimitLow=definition.Default<double>(nameof(BlobTotalAreaLimitLow));
+        BlobTotalAreaLimitHigh=definition.Default<double>(nameof(BlobTotalAreaLimitHigh));
+        CentroidXLimitEnable=definition.Default<bool>(nameof(CentroidXLimitEnable));
+        CentroidXLimitLow=definition.Default<double>(nameof(CentroidXLimitLow));
+        CentroidXLimitHigh=definition.Default<double>(nameof(CentroidXLimitHigh));
+        CentroidYLimitEnable=definition.Default<bool>(nameof(CentroidYLimitEnable));
+        CentroidYLimitLow=definition.Default<double>(nameof(CentroidYLimitLow));
+        CentroidYLimitHigh=definition.Default<double>(nameof(CentroidYLimitHigh));
+        AngleLimitEnable=definition.Default<bool>(nameof(AngleLimitEnable));
+        AngleLimitLow=definition.Default<double>(nameof(AngleLimitLow));
+        AngleLimitHigh=definition.Default<double>(nameof(AngleLimitHigh));
+        CenterXLimitEnable=definition.Default<bool>(nameof(CenterXLimitEnable));
+        CenterXLimitLow=definition.Default<double>(nameof(CenterXLimitLow));
+        CenterXLimitHigh=definition.Default<double>(nameof(CenterXLimitHigh));
+        CenterYLimitEnable=definition.Default<bool>(nameof(CenterYLimitEnable));
+        CenterYLimitLow=definition.Default<double>(nameof(CenterYLimitLow));
+        CenterYLimitHigh=definition.Default<double>(nameof(CenterYLimitHigh));
+        BoxHeightLimitEnable=definition.Default<bool>(nameof(BoxHeightLimitEnable));
+        BoxHeightLimitLow=definition.Default<double>(nameof(BoxHeightLimitLow));
+        BoxHeightLimitHigh=definition.Default<double>(nameof(BoxHeightLimitHigh));
+        BoxWidthLimitEnable=definition.Default<bool>(nameof(BoxWidthLimitEnable));
+        BoxWidthLimitLow=definition.Default<double>(nameof(BoxWidthLimitLow));
+        BoxWidthLimitHigh=definition.Default<double>(nameof(BoxWidthLimitHigh));
+        PerimeterLimitEnable=definition.Default<bool>(nameof(PerimeterLimitEnable));
+        PerimeterLimitLow=definition.Default<double>(nameof(PerimeterLimitLow));
+        PerimeterLimitHigh=definition.Default<double>(nameof(PerimeterLimitHigh));
+        LongAxisLimitEnable=definition.Default<bool>(nameof(LongAxisLimitEnable));
+        LongAxisLimitLow=definition.Default<double>(nameof(LongAxisLimitLow));
+        LongAxisLimitHigh=definition.Default<double>(nameof(LongAxisLimitHigh));
+        ShortAxisLimitEnable=definition.Default<bool>(nameof(ShortAxisLimitEnable));
+        ShortAxisLimitLow=definition.Default<double>(nameof(ShortAxisLimitLow));
+        ShortAxisLimitHigh=definition.Default<double>(nameof(ShortAxisLimitHigh));
+        CircularityLimitEnable=definition.Default<bool>(nameof(CircularityLimitEnable));
+        CircularityLimitLow=definition.Default<double>(nameof(CircularityLimitLow));
+        CircularityLimitHigh=definition.Default<double>(nameof(CircularityLimitHigh));
+        RectangularityLimitEnable=definition.Default<bool>(nameof(RectangularityLimitEnable));
+        RectangularityLimitLow=definition.Default<double>(nameof(RectangularityLimitLow));
+        RectangularityLimitHigh=definition.Default<double>(nameof(RectangularityLimitHigh));
     }
 
     [JsonRequired]
@@ -583,7 +506,7 @@ public sealed record BlobSettings : IToolSettings<BlobSettings>
     [JsonRequired]
     public BlobThresholdType ThresholdType { get; init; }
     [JsonRequired]
-    public BlobThresholdMode Polarity { get; init; }
+    public BlobPolarity Polarity { get; init; }
     [JsonRequired]
     public bool SelectByArea { get; init; }
     [JsonRequired]
@@ -602,7 +525,6 @@ public sealed record BlobSettings : IToolSettings<BlobSettings>
     public double MinRectangularity { get; init; }
     [JsonRequired]
     public double MaxRectangularity { get; init; }
-
     [JsonRequired]
     public int FindNum { get; init; }
     [JsonRequired]
@@ -617,16 +539,165 @@ public sealed record BlobSettings : IToolSettings<BlobSettings>
     public BlobConnectivity connectivity { get; init; }
     [JsonRequired]
     public bool Assist0 { get; init; }
+    [JsonRequired]
+    public int HoleMinArea { get; init; }
+    [JsonRequired]
+    public BlobContourType BlobContourType { get; init; }
+    [JsonRequired]
+    public bool SelectByHistInfo { get; init; }
+    [JsonRequired]
+    public bool SelectByBoxAngle { get; init; }
+    [JsonRequired]
+    public int MinBoxAngle { get; init; }
+    [JsonRequired]
+    public int MaxBoxAngle { get; init; }
+    [JsonRequired]
+    public bool SelectByRectWidth { get; init; }
+    [JsonRequired]
+    public int MinRectWidth { get; init; }
+    [JsonRequired]
+    public int MaxRectWidth { get; init; }
+    [JsonRequired]
+    public bool SelectByRectHeight { get; init; }
+    [JsonRequired]
+    public int MinRectHeight { get; init; }
+    [JsonRequired]
+    public int MaxRectHeight { get; init; }
+    [JsonRequired]
+    public bool SelectByPerimeter { get; init; }
+    [JsonRequired]
+    public int MinPerimeter { get; init; }
+    [JsonRequired]
+    public int MaxPerimeter { get; init; }
+    [JsonRequired]
+    public bool SelectByShortAxis { get; init; }
+    [JsonRequired]
+    public int MinShortAxis { get; init; }
+    [JsonRequired]
+    public int MaxShortAxis { get; init; }
+    [JsonRequired]
+    public bool SelectByLongAxis { get; init; }
+    [JsonRequired]
+    public int MinLongAxis { get; init; }
+    [JsonRequired]
+    public int MaxLongAxis { get; init; }
+    [JsonRequired]
+    public bool SelectByCentraBias { get; init; }
+    [JsonRequired]
+    public double MinCenterBias { get; init; }
+    [JsonRequired]
+    public double MaxCenterBias { get; init; }
+    [JsonRequired]
+    public bool AxisRatioEnable { get; init; }
+    [JsonRequired]
+    public double MinAxisRatio { get; init; }
+    [JsonRequired]
+    public double MaxAxisRatio { get; init; }
+    [JsonRequired]
+    public int MaxAreaInnerRectNum { get; init; }
+    [JsonRequired]
+    public int OverlapRatio { get; init; }
+    [JsonRequired]
+    public bool MaxOutPixelNumEnable { get; init; }
+    [JsonRequired]
+    public int MaxOutPixelNum { get; init; }
+    [JsonRequired]
+    public bool OKWhenNumIsZero { get; init; }
+    [JsonRequired]
+    public bool BlobNumLimitEnable { get; init; }
+    [JsonRequired]
+    public int BlobNumLimitLow { get; init; }
+    [JsonRequired]
+    public int BlobNumLimitHigh { get; init; }
+    [JsonRequired]
+    public bool BlobAreaLimitEnable { get; init; }
+    [JsonRequired]
+    public double BlobAreaLimitLow { get; init; }
+    [JsonRequired]
+    public double BlobAreaLimitHigh { get; init; }
+    [JsonRequired]
+    public bool BlobTotalAreaLimitEnable { get; init; }
+    [JsonRequired]
+    public double BlobTotalAreaLimitLow { get; init; }
+    [JsonRequired]
+    public double BlobTotalAreaLimitHigh { get; init; }
+    [JsonRequired]
+    public bool CentroidXLimitEnable { get; init; }
+    [JsonRequired]
+    public double CentroidXLimitLow { get; init; }
+    [JsonRequired]
+    public double CentroidXLimitHigh { get; init; }
+    [JsonRequired]
+    public bool CentroidYLimitEnable { get; init; }
+    [JsonRequired]
+    public double CentroidYLimitLow { get; init; }
+    [JsonRequired]
+    public double CentroidYLimitHigh { get; init; }
+    [JsonRequired]
+    public bool AngleLimitEnable { get; init; }
+    [JsonRequired]
+    public double AngleLimitLow { get; init; }
+    [JsonRequired]
+    public double AngleLimitHigh { get; init; }
+    [JsonRequired]
+    public bool CenterXLimitEnable { get; init; }
+    [JsonRequired]
+    public double CenterXLimitLow { get; init; }
+    [JsonRequired]
+    public double CenterXLimitHigh { get; init; }
+    [JsonRequired]
+    public bool CenterYLimitEnable { get; init; }
+    [JsonRequired]
+    public double CenterYLimitLow { get; init; }
+    [JsonRequired]
+    public double CenterYLimitHigh { get; init; }
+    [JsonRequired]
+    public bool BoxHeightLimitEnable { get; init; }
+    [JsonRequired]
+    public double BoxHeightLimitLow { get; init; }
+    [JsonRequired]
+    public double BoxHeightLimitHigh { get; init; }
+    [JsonRequired]
+    public bool BoxWidthLimitEnable { get; init; }
+    [JsonRequired]
+    public double BoxWidthLimitLow { get; init; }
+    [JsonRequired]
+    public double BoxWidthLimitHigh { get; init; }
+    [JsonRequired]
+    public bool PerimeterLimitEnable { get; init; }
+    [JsonRequired]
+    public double PerimeterLimitLow { get; init; }
+    [JsonRequired]
+    public double PerimeterLimitHigh { get; init; }
+    [JsonRequired]
+    public bool LongAxisLimitEnable { get; init; }
+    [JsonRequired]
+    public double LongAxisLimitLow { get; init; }
+    [JsonRequired]
+    public double LongAxisLimitHigh { get; init; }
+    [JsonRequired]
+    public bool ShortAxisLimitEnable { get; init; }
+    [JsonRequired]
+    public double ShortAxisLimitLow { get; init; }
+    [JsonRequired]
+    public double ShortAxisLimitHigh { get; init; }
+    [JsonRequired]
+    public bool CircularityLimitEnable { get; init; }
+    [JsonRequired]
+    public double CircularityLimitLow { get; init; }
+    [JsonRequired]
+    public double CircularityLimitHigh { get; init; }
+    [JsonRequired]
+    public bool RectangularityLimitEnable { get; init; }
+    [JsonRequired]
+    public double RectangularityLimitLow { get; init; }
+    [JsonRequired]
+    public double RectangularityLimitHigh { get; init; }
 
-    /// <summary>
-    /// 完整 VM 参数闭包。现有 XML 字段是宿主的稳定字段合同，闭包保存 VM 已确认但尚未全部开放到公共字段树的成员。
-    /// Freeze 会用当前宿主字段覆盖对应成员，避免两个模型产生漂移。
-    /// </summary>
-    [BlobNonField]
-    public BlobFindParameters FindParameters { get; init; } = new();
+    /// <summary>记录本身不可变，Freeze 即自身。</summary>
+    public BlobSettings Freeze() => this;
 
-    public BlobFindParameters ToFindParameters() => BlobFindParameters.FromSettings(this);
-    public BlobSettings Freeze() => this with { FindParameters = ToFindParameters() };
+    internal static bool InRange(double value, double low, double high) => value >= low && value <= high;
 
     public IReadOnlyList<Diagnostic> Validate()
     {
@@ -653,12 +724,11 @@ public sealed record BlobSettings : IToolSettings<BlobSettings>
         Number(nameof(SoftLowRatio),SoftLowRatio);
         Number(nameof(SoftHighRatio),SoftHighRatio);
         Number(nameof(FindNum), FindNum);
-        // 仅存在于VM闭包的四项参数（填充面积阈值、最大内接矩形数量、最小重叠率、最大超界像素）同样受XML上下限约束。
-        var closure = FindParameters ?? new BlobFindParameters();
-        Number("HoleMinArea", closure.HoleMinArea);
-        Number("MaxAreaInnerRectNum", closure.MaxAreaInnerRectNum);
-        Number("OverlapRatio", closure.OverlapRatio);
-        Number("MaxOutPixelNum", closure.MaxOutPixelNum);
+        // 填充面积阈值、最大内接矩形数量、最小重叠率、最大超界像素同样受XML上下限约束。
+        Number(nameof(HoleMinArea), HoleMinArea);
+        Number(nameof(MaxAreaInnerRectNum), MaxAreaInnerRectNum);
+        Number(nameof(OverlapRatio), OverlapRatio);
+        Number(nameof(MaxOutPixelNum), MaxOutPixelNum);
         void Range(bool enabled, string minField, double min, string maxField, double max)
         {
             Number(minField, min); Number(maxField, max);
@@ -686,7 +756,7 @@ public static class BlobThresholdCapabilities
     public static bool IsSupported(string? mode)=>Enum.TryParse<BlobThresholdType>(mode,out var parsed)&&IsSupported(parsed);
     // Native mode 3 overwrites its local polarity from endpoint order; the saved Polarity is retained but ignored.
     internal static bool IsInverse(BlobSettings settings)=>settings.ThresholdType==BlobThresholdType.DoubleThreshold
-        ?settings.LowThreshold>settings.HightThreshold:settings.Polarity==BlobThresholdMode.BinaryInv;
+        ?settings.LowThreshold>settings.HightThreshold:settings.Polarity==BlobPolarity.BrightOnDark;
     public static bool IsThresholdFieldActive(BlobThresholdType mode,string property)=>property switch
     {
         nameof(BlobSettings.LowThreshold)=>mode is BlobThresholdType.SingleThreshold or BlobThresholdType.DoubleThreshold,
@@ -1234,7 +1304,7 @@ internal static class BlobRunUi
         // The original advanced expander never exposes OverlapRatio.
         var suppressed = new HashSet<string>(options.SuppressedFieldRows ?? Enumerable.Empty<string>(), StringComparer.Ordinal)
         {
-            definition.SettingsFieldId(nameof(BlobFindParameters.OverlapRatio))
+            definition.SettingsFieldId(nameof(BlobSettings.OverlapRatio))
         };
         // 原厂 MultiTrigger 的 CustomVisible 门条件是 AND 附加项，由编译器折出后随声明下发，
         // 工具不再自行推导；与手工活动条件合并后交给参数页。

@@ -26,13 +26,13 @@ public sealed class BlobParameterExecutionTests
     private static BlobSettings WithHoleMinArea(int value)
     {
         var settings = new BlobSettings();
-        return settings with { FindParameters = settings.FindParameters with { HoleMinArea = value } };
+        return settings with { HoleMinArea = value };
     }
 
     private static BlobSettings WithHistInfo(bool enabled)
     {
         var settings = new BlobSettings();
-        return settings with { FindParameters = settings.FindParameters with { SelectByHistInfo = enabled } };
+        return settings with { SelectByHistInfo = enabled };
     }
 
     private static string CodeOf(InvalidOperationException exception)
@@ -136,7 +136,7 @@ public sealed class BlobParameterExecutionTests
         var settings = new BlobSettings();
         using var off = new Run(settings, pixels);
         Assert.Empty(off.Output.ResultProjection.MaxAreaInnerRect);
-        using var on = new Run(settings with { FindParameters = settings.FindParameters with { MaxAreaInnerRectNum = 1 } }, pixels);
+        using var on = new Run(settings with { MaxAreaInnerRectNum = 1 }, pixels);
         Assert.Equal(new BlobOrientedBounds(3,4,3,5,0), Assert.Single(on.Output.ResultProjection.MaxAreaInnerRect));
         var values = new InputValues(BlobSchema.Outputs,on.Output.ToValues());
         var rectangle = values.Read(BlobSchema.InnerRectanglesPort).GetElement(0);
@@ -168,7 +168,7 @@ public sealed class BlobParameterExecutionTests
         {
             SelectByArea = false,
             SortMode = BlobSortMode.SortModeAscend,
-            FindParameters = new BlobFindParameters { MaxAreaInnerRectNum = 1 }
+            MaxAreaInnerRectNum = 1
         };
         using var run = new Run(settings, pixels);
         Assert.Equal(2,run.Output.Measurements.Count);
@@ -216,13 +216,13 @@ public sealed class BlobParameterExecutionTests
     public void Full_axis_lengths_are_shared_by_filter_judgment_and_result_row()
     {
         var settings = new BlobSettings();
-        settings = settings with { FindParameters = settings.FindParameters with
+        settings = settings with
         {
             SelectByLongAxis = true, MinLongAxis = 5, MaxLongAxis = 5,
             SelectByShortAxis = true, MinShortAxis = 3, MaxShortAxis = 3,
             LongAxisLimitEnable = true, LongAxisLimitLow = 5, LongAxisLimitHigh = 5,
             ShortAxisLimitEnable = true, ShortAxisLimitLow = 3, ShortAxisLimitHigh = 3
-        } };
+        };
         var pixels = new byte[Size * Size];
         for (int y = 3; y < 6; y++)
         for (int x = 2; x < 7; x++)
@@ -260,10 +260,7 @@ public sealed class BlobParameterExecutionTests
         var settings = new BlobSettings { SelectByArea = false, BolbImageEnable = true, BinaryImageEnable = true };
         foreach (var (enabled, limit, remove) in new[] { (false, 0, false), (true, 0, true), (true, 1, true), (true, 2, false) })
         {
-            using var output = session.Execute(settings with
-            {
-                FindParameters = settings.FindParameters with { MaxOutPixelNumEnable = enabled, MaxOutPixelNum = limit }
-            }, input, resources);
+            using var output = session.Execute(settings with { MaxOutPixelNumEnable = enabled, MaxOutPixelNum = limit }, input, resources);
             Assert.Equal(remove ? 1 : 2, output.Count);
             Assert.Equal(pixels, output.BinaryImage!.CopyPixels());
             var expected = pixels.ToArray();
@@ -278,9 +275,9 @@ public sealed class BlobParameterExecutionTests
     {
         var definition = BlobParameterDefinition.Instance;
         var settings = new BlobSettings();
-        var configured = settings with { FindParameters = settings.FindParameters with { OverlapRatio = 100 } };
+        var configured = settings with { OverlapRatio = 100 };
         var materialized = definition.MaterializeSettings(definition.ReadSettings(configured));
-        Assert.Equal(100, materialized.ToFindParameters().OverlapRatio);
+        Assert.Equal(100, materialized.OverlapRatio);
 
         var pixels = Block();
         using var baseline = new Run(settings, pixels);
@@ -295,10 +292,10 @@ public sealed class BlobParameterExecutionTests
     {
         foreach (var settings in new[]
                  {
-                     new BlobSettings { FindParameters = new BlobFindParameters { HoleMinArea = -1 } },
-                     new BlobSettings { FindParameters = new BlobFindParameters { MaxAreaInnerRectNum = 11 } },
-                     new BlobSettings { FindParameters = new BlobFindParameters { OverlapRatio = 101 } },
-                     new BlobSettings { FindParameters = new BlobFindParameters { MaxOutPixelNum = 9000001 } },
+                     new BlobSettings { HoleMinArea = -1 },
+                     new BlobSettings { MaxAreaInnerRectNum = 11 },
+                     new BlobSettings { OverlapRatio = 101 },
+                     new BlobSettings { MaxOutPixelNum = 9000001 },
                  })
         {
             Assert.Contains(settings.Validate(), x => x.Code == "BLOB_SETTINGS_INVALID");

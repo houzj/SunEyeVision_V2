@@ -164,19 +164,13 @@ public sealed partial class BlobAlgorithm : IToolSession<BlobSettings, BlobOutpu
         timing.Mark("execute-core-start");
         ObjectDisposedException.ThrowIf(Volatile.Read(ref _disposed)!=0,this);
         ArgumentNullException.ThrowIfNull(settings); ArgumentNullException.ThrowIfNull(input); ArgumentNullException.ThrowIfNull(resources);
-        settings = settings.Freeze();
-        timing.Mark("settings-frozen");
         if (imageMask is not null)
         {
             if (inspection is not null || mask is not null || pose is not null || localRoi is not null)
                 throw new ArgumentException("图像区域类型不能混用几何区域或位置修正输入。");
             settings = settings with { Assist0 = false };
         }
-        // The VM parameter object is the single execution snapshot. The public
-        // host fields are projected into it by Freeze, so execution never reads
-        // a partially updated editor model.
-        var vm = settings.ToFindParameters();
-        timing.Mark("vm-parameters-built");
+        // 设置记录本身即执行快照：字段单源且不可变，执行期不再投影第二份参数对象。
         if (!BlobThresholdCapabilities.IsSupported(settings.ThresholdType))
             throw new InvalidOperationException("BLOB_MODE_NOT_READY: 该阈值模式尚未完成原厂语义对齐。");
         var errors = settings.Validate();
@@ -232,7 +226,7 @@ public sealed partial class BlobAlgorithm : IToolSession<BlobSettings, BlobOutpu
         // The C03 direct-SDK comparison removes threshold foreground on the top row and left column.
         // Keep the geometric ROI and generated output mask on the nominal domain.
         using var directRectangleInterior = width > 2 && height > 2 && pose is null && localRoi is not null
-            && settings.ThresholdType == BlobThresholdType.SingleThreshold && settings.Polarity == BlobThresholdMode.Binary
+            && settings.ThresholdType == BlobThresholdType.SingleThreshold && settings.Polarity == BlobPolarity.DarkOnBright
             && RoiDocumentRasterizer.IsDirectFullFrameRectangle(localRoi, width, height)
                 ? HalconResourceBridge.CreateWithoutImplicitClipping(() => new HRegion(1d, 1d, height - 1d, width - 1d))
                 : null;
@@ -256,10 +250,10 @@ public sealed partial class BlobAlgorithm : IToolSession<BlobSettings, BlobOutpu
                 ?HalImageSnapshotSource.Capture(work,frame,BlobSchema.ImageFrame,outputResources):null;
             timing.Mark("binary-output-snapshot");
             var executionDiagnostics=new List<Diagnostic>();
-            if (vm.MaxAreaInnerRectNum > 0)
+            if (settings.MaxAreaInnerRectNum > 0)
                 executionDiagnostics.Add(new("BLOB_INNER_RECT_LOCAL", "内接矩形使用 HALCON 轴对齐求解，原厂旋转策略和输出分配未确认。", BlobSchema.InnerRectanglesPort));
             // 填充面积阈值：0 跳过；T>0 填面积不超过 T 的封闭孔洞，填孔结果参与连通域与后续测量。
-            using var holeFilled=vm.HoleMinArea>0?FillUpHoles(binary,thresholdDomain??effectiveDomain,vm.HoleMinArea,cancellation):null;
+            using var holeFilled=settings.HoleMinArea>0?FillUpHoles(binary,thresholdDomain??effectiveDomain,settings.HoleMinArea,cancellation):null;
             if(holeFilled is not null)
                 executionDiagnostics.Add(new("BLOB_HOLE_FILL_LOCAL","填充面积阈值按已核分支实现（0跳过、面积不超过阈值、贴工作区边界不填充）；原机逐像素等价未证。"));
             var blobRegion=holeFilled??binary;
@@ -269,10 +263,10 @@ public sealed partial class BlobAlgorithm : IToolSession<BlobSettings, BlobOutpu
             using var connected=blobRegion.Connection();
             timing.Mark("connection");
             HalconBlobAlgorithmContext.RequireUnlimitedConnection();
-            using var contactBoundary=vm.MaxOutPixelNumEnable?BuildContactBoundary(effectiveDomain):null;
+            using var contactBoundary=settings.MaxOutPixelNumEnable?BuildContactBoundary(effectiveDomain):null;
             var extracted=ExtractCandidates(connected,cancellation);
             timing.Mark("candidates-extract");
-            var candidates=FilterCandidates(connected,extracted,vm,width,height,contactBoundary,cancellation);
+            var candidates=FilterCandidates(connected,extracted,settings,width,height,contactBoundary,cancellation);
             timing.Mark("candidate-count=" + candidates.Length);
             Func<Candidate,int>? integerKey=settings.SortFeature is BlobSortFeature.SortFeatureRectX or BlobSortFeature.SortFeatureRectY?value=>SortIntegerKey(value,settings.SortFeature):null;
             var retained=BlobCandidateSelection.SelectSlots(candidates,settings.FindNum,settings.SortFeature,settings.SortMode,value=>(float)value.Area,value=>SortFloatKey(value,settings.SortFeature),integerKey,cancellation);
@@ -283,15 +277,15 @@ public sealed partial class BlobAlgorithm : IToolSession<BlobSettings, BlobOutpu
                 integerKey,value=>value.ComponentLabel,cancellation);
             timing.Mark("filter-sort");
             // VM 判定组语义：启用的判定组逐 Blob 给出单项 OK/NG；筛选只决定保留集合，不等于合格。
-            var perBlobPass=ResultProjectionLimitsPerBlob(vm,ordered.Select(x=>x.Candidate).ToArray(),out var overallPass,out var vmLimitMessages);
+            var perBlobPass=ResultProjectionLimitsPerBlob(settings,ordered.Select(x=>x.Candidate).ToArray(),out var overallPass,out var limitMessages);
             timing.Mark("result-projection");
             var judged=ordered.Select((entry,index)=>entry with{Candidate=entry.Candidate with{IsPass=perBlobPass[index]}}).ToArray();
             timing.Mark("candidate-judgment");
-            var messages=new List<string>(vmLimitMessages);
-            var isPass=(vm.OKWhenNumIsZero?judged.Length==0:judged.Length>0)
+            var messages=new List<string>(limitMessages);
+            var isPass=(settings.OKWhenNumIsZero?judged.Length==0:judged.Length>0)
                 &&overallPass&&judged.All(x=>x.Candidate.IsPass);
-            bool unorderedContour = vm.BlobContourType == BlobContourType.NoneSequentialContour;
-            bool boundaryRequested = vm.BlobContourType == BlobContourType.SequentialContour
+            bool unorderedContour = settings.BlobContourType == BlobContourType.NoneSequentialContour;
+            bool boundaryRequested = settings.BlobContourType == BlobContourType.SequentialContour
                 || requested.HasFlag(BlobOutputRequest.Boundary);
             var measurements = new List<BlobMeasurement>(judged.Length);
             var regionCaptureClock = Stopwatch.StartNew();
@@ -309,7 +303,7 @@ public sealed partial class BlobAlgorithm : IToolSession<BlobSettings, BlobOutpu
                 boundaryClock.Start();
                 var boundary = boundaryRequested ? ReadBoundary(native, cancellation) : Array.Empty<BlobBoundaryPath>();
                 var contour = unorderedContour ? Array.AsReadOnly(ReadUnorderedContour(native, cancellation)) : null;
-                var innerRectangle = measurements.Count < vm.MaxAreaInnerRectNum ? ReadInnerRectangle(native) : (BlobOrientedBounds?)null;
+                var innerRectangle = measurements.Count < settings.MaxAreaInnerRectNum ? ReadInnerRectangle(native) : (BlobOrientedBounds?)null;
                 boundaryClock.Stop();
                 grayStatisticsClock.Start();
                 var grayStatistics=ReadGrayStatistics(native,gray);
@@ -352,7 +346,7 @@ public sealed partial class BlobAlgorithm : IToolSession<BlobSettings, BlobOutpu
             double whiteRatio = whiteCount.D / ((double)width * height) * 100;
             // 直方图信息输出为开关参数：未勾选不计算、不输出。
             double[] histogram = Array.Empty<double>(); double[] means = Array.Empty<double>();
-            if (vm.SelectByHistInfo)
+            if (settings.SelectByHistInfo)
             {
                 histogram = new double[256]; means = new double[] { 0 };
                 if (whiteCount.D > 0)
@@ -372,7 +366,7 @@ public sealed partial class BlobAlgorithm : IToolSession<BlobSettings, BlobOutpu
                 executionDiagnostics.Add(new("BLOB_ROI_DISPLAY_UNAVAILABLE", "部分像素区域无法在当前边界预算内完整显示。"));
             timing.Mark("result-geometry");
             var output = new BlobOutput(settings, transformed.Receipt, executionDiagnostics, judged.Select((entry,index)=>new BlobSelectionEntry(entry.Candidate.ComponentLabel,entry.Candidate.RegionIndex,entry.Slot,index+1)), measurements, blobImage, binaryOutput, maskOutput, regionOutput, okOutput, ngOutput, whiteRatio, histogram, means, isPass, messages, new[] { outputResources }, resultGeometry,
-                maskPolygons, vm.BlobContourType!=BlobContourType.NoneContour,cancellation,moduleStarted);
+                maskPolygons, settings.BlobContourType!=BlobContourType.NoneContour,cancellation,moduleStarted);
             cancellation.ThrowIfCancellationRequested();
             timing.Mark("blob-output-constructed");
             return output;
@@ -464,46 +458,46 @@ public sealed partial class BlobAlgorithm : IToolSession<BlobSettings, BlobOutpu
             return area.Length!=0&&area[0].D>maximum;
     }
 
-    private static Candidate[] FilterCandidates(HRegion regions,Candidate[] candidates,BlobFindParameters vm,int width,int height,
+    private static Candidate[] FilterCandidates(HRegion regions,Candidate[] candidates,BlobSettings settings,int width,int height,
         HRegion? contactBoundary,CancellationToken cancellation)
     {
         var features=new List<string>();var minima=new List<double>();var maxima=new List<double>();
-        if(vm.SelectByCircularuty){features.Add("circularity");minima.Add(vm.MinCircularity);maxima.Add(vm.MaxCircularity);}
-        if(vm.SelectByRectangularity){features.Add("rectangularity");minima.Add(vm.MinRectangularity);maxima.Add(vm.MaxRectangularity);}
+        if(settings.SelectByCircularuty){features.Add("circularity");minima.Add(settings.MinCircularity);maxima.Add(settings.MaxCircularity);}
+        if(settings.SelectByRectangularity){features.Add("rectangularity");minima.Add(settings.MinRectangularity);maxima.Add(settings.MaxRectangularity);}
         using var names=new HTuple(features.ToArray());using var lower=new HTuple(minima.ToArray());using var upper=new HTuple(maxima.ToArray());
         var accepted=new List<Candidate>();
         foreach(var candidate in candidates)
         {
             cancellation.ThrowIfCancellationRequested();
-            if(vm.SelectByArea&&!AreaAccepted(NativeAreaInteger(candidate.Area),vm.MinArea,vm.MaxArea))continue;
+            if(settings.SelectByArea&&!AreaAccepted(NativeAreaInteger(candidate.Area),settings.MinArea,settings.MaxArea))continue;
             var oriented=candidate.OrientedBounds;
             var shortAxis=Math.Min(oriented.Width,oriented.Height);
             var longAxis=Math.Max(oriented.Width,oriented.Height);
             var axisRatio=longAxis<=0?0:shortAxis/longAxis;
             var centerBias=Math.Sqrt(Math.Pow(candidate.X-width/2d,2)+Math.Pow(candidate.Y-height/2d,2));
-            if(vm.SelectByBoxAngle&&!InRange(oriented.AngleDegrees,vm.MinBoxAngle,vm.MaxBoxAngle))continue;
-            if(vm.SelectByRectWidth&&!InRange(oriented.Width,vm.MinRectWidth,vm.MaxRectWidth))continue;
-            if(vm.SelectByRectHeight&&!InRange(oriented.Height,vm.MinRectHeight,vm.MaxRectHeight))continue;
-            if(vm.SelectByPerimeter&&!InRange(candidate.Perimeter,vm.MinPerimeter,vm.MaxPerimeter))continue;
-            if(vm.SelectByShortAxis&&!InRange(BlobNumericSemantics.ShortAxis(oriented),vm.MinShortAxis,vm.MaxShortAxis))continue;
-            if(vm.SelectByLongAxis&&!InRange(BlobNumericSemantics.LongAxis(oriented),vm.MinLongAxis,vm.MaxLongAxis))continue;
-            if(vm.SelectByCircularuty&&!InRange(candidate.Circularity,vm.MinCircularity,vm.MaxCircularity))continue;
-            if(vm.SelectByRectangularity&&!InRange(candidate.Rectangularity,vm.MinRectangularity,vm.MaxRectangularity))continue;
-            if(vm.SelectByCentraBias&&!InRange(centerBias,vm.MinCenterBias,vm.MaxCenterBias))continue;
-            if(vm.AxisRatioEnable&&!InRange(axisRatio,vm.MinAxisRatio,vm.MaxAxisRatio))continue;
+            if(settings.SelectByBoxAngle&&!InRange(oriented.AngleDegrees,settings.MinBoxAngle,settings.MaxBoxAngle))continue;
+            if(settings.SelectByRectWidth&&!InRange(oriented.Width,settings.MinRectWidth,settings.MaxRectWidth))continue;
+            if(settings.SelectByRectHeight&&!InRange(oriented.Height,settings.MinRectHeight,settings.MaxRectHeight))continue;
+            if(settings.SelectByPerimeter&&!InRange(candidate.Perimeter,settings.MinPerimeter,settings.MaxPerimeter))continue;
+            if(settings.SelectByShortAxis&&!InRange(BlobNumericSemantics.ShortAxis(oriented),settings.MinShortAxis,settings.MaxShortAxis))continue;
+            if(settings.SelectByLongAxis&&!InRange(BlobNumericSemantics.LongAxis(oriented),settings.MinLongAxis,settings.MaxLongAxis))continue;
+            if(settings.SelectByCircularuty&&!InRange(candidate.Circularity,settings.MinCircularity,settings.MaxCircularity))continue;
+            if(settings.SelectByRectangularity&&!InRange(candidate.Rectangularity,settings.MinRectangularity,settings.MaxRectangularity))continue;
+            if(settings.SelectByCentraBias&&!InRange(centerBias,settings.MinCenterBias,settings.MaxCenterBias))continue;
+            if(settings.AxisRatioEnable&&!InRange(axisRatio,settings.MinAxisRatio,settings.MaxAxisRatio))continue;
             if(features.Count!=0)
             {
                 using var original=regions.SelectObj(candidate.RegionIndex);using var filtered=original.SelectShape(names,"and",lower,upper);
                 if(filtered.CountObj()==0)continue;
             }
-            if(contactBoundary is not null&&ExceedsBoundaryLimit(regions,candidate.RegionIndex,contactBoundary,vm.MaxOutPixelNum))continue;
+            if(contactBoundary is not null&&ExceedsBoundaryLimit(regions,candidate.RegionIndex,contactBoundary,settings.MaxOutPixelNum))continue;
             accepted.Add(candidate);
         }
         return accepted.ToArray();
     }
 
     /// <summary>VM 判定组语义：数量/总面积为整体判定；其余判定组逐 Blob 给出单项 OK/NG。</summary>
-    private static bool[] ResultProjectionLimitsPerBlob(BlobFindParameters vm,Candidate[] candidates,out bool overallPass,out IReadOnlyList<string> messages)
+    private static bool[] ResultProjectionLimitsPerBlob(BlobSettings settings,Candidate[] candidates,out bool overallPass,out IReadOnlyList<string> messages)
     {
         var failures=new List<string>();
         var perBlob=new bool[candidates.Length];
@@ -511,32 +505,32 @@ public sealed partial class BlobAlgorithm : IToolSession<BlobSettings, BlobOutpu
         var overall=true;
         void Overall(bool pass,string name){overall&=pass;if(!pass)failures.Add("[NG] "+name);}
         void PerBlob(int index,bool pass,string name){if(!pass){perBlob[index]=false;failures.Add("[NG] "+name);}}
-        if(vm.BlobNumLimitEnable)Overall(candidates.Length>=vm.BlobNumLimitLow&&candidates.Length<=vm.BlobNumLimitHigh,"BlobNumLimit");
-        if(vm.BlobTotalAreaLimitEnable)Overall(BlobNumericSemantics.PassDoubleLimit(BlobNumericSemantics.Float32Sum(candidates.Select(x=>x.Area)),vm.BlobTotalAreaLimitLow,vm.BlobTotalAreaLimitHigh),"BlobTotalAreaLimit");
+        if(settings.BlobNumLimitEnable)Overall(candidates.Length>=settings.BlobNumLimitLow&&candidates.Length<=settings.BlobNumLimitHigh,"BlobNumLimit");
+        if(settings.BlobTotalAreaLimitEnable)Overall(BlobNumericSemantics.PassDoubleLimit(BlobNumericSemantics.Float32Sum(candidates.Select(x=>x.Area)),settings.BlobTotalAreaLimitLow,settings.BlobTotalAreaLimitHigh),"BlobTotalAreaLimit");
         for(var i=0;i<candidates.Length;i++)
         {
             var x=candidates[i];
             var oriented=x.OrientedBounds;
-            if(vm.BlobAreaLimitEnable)PerBlob(i,BlobNumericSemantics.PassDoubleLimit((float)(x.Area),vm.BlobAreaLimitLow,vm.BlobAreaLimitHigh),"BlobAreaLimit");
-            if(vm.CentroidXLimitEnable)PerBlob(i,BlobNumericSemantics.PassSingleLimit(x.X,vm.CentroidXLimitLow,vm.CentroidXLimitHigh),"CentroidXLimit");
-            if(vm.CentroidYLimitEnable)PerBlob(i,BlobNumericSemantics.PassSingleLimit(x.Y,vm.CentroidYLimitLow,vm.CentroidYLimitHigh),"CentroidYLimit");
-            if(vm.AngleLimitEnable)PerBlob(i,BlobNumericSemantics.PassSingleLimit(oriented.AngleDegrees,vm.AngleLimitLow,vm.AngleLimitHigh),"AngleLimit");
-            if(vm.CenterXLimitEnable)PerBlob(i,BlobNumericSemantics.PassSingleLimit(oriented.CenterX,vm.CenterXLimitLow,vm.CenterXLimitHigh),"CenterXLimit");
-            if(vm.CenterYLimitEnable)PerBlob(i,BlobNumericSemantics.PassSingleLimit(oriented.CenterY,vm.CenterYLimitLow,vm.CenterYLimitHigh),"CenterYLimit");
-            if(vm.BoxHeightLimitEnable)PerBlob(i,BlobNumericSemantics.PassSingleLimit(oriented.Height,vm.BoxHeightLimitLow,vm.BoxHeightLimitHigh),"BoxHeightLimit");
-            if(vm.BoxWidthLimitEnable)PerBlob(i,BlobNumericSemantics.PassSingleLimit(oriented.Width,vm.BoxWidthLimitLow,vm.BoxWidthLimitHigh),"BoxWidthLimit");
-            if(vm.PerimeterLimitEnable)PerBlob(i,BlobNumericSemantics.PassDoubleLimit((float)(x.Perimeter),vm.PerimeterLimitLow,vm.PerimeterLimitHigh),"PerimeterLimit");
-            if(vm.LongAxisLimitEnable)PerBlob(i,BlobNumericSemantics.PassDoubleLimit(BlobNumericSemantics.LongAxis(oriented),vm.LongAxisLimitLow,vm.LongAxisLimitHigh),"LongAxisLimit");
-            if(vm.ShortAxisLimitEnable)PerBlob(i,BlobNumericSemantics.PassDoubleLimit(BlobNumericSemantics.ShortAxis(oriented),vm.ShortAxisLimitLow,vm.ShortAxisLimitHigh),"ShortAxisLimit");
-            if(vm.CircularityLimitEnable)PerBlob(i,BlobNumericSemantics.PassSingleLimit(x.Circularity,vm.CircularityLimitLow,vm.CircularityLimitHigh),"CircularityLimit");
-            if(vm.RectangularityLimitEnable)PerBlob(i,BlobNumericSemantics.PassSingleLimit(x.Rectangularity,vm.RectangularityLimitLow,vm.RectangularityLimitHigh),"RectangularityLimit");
+            if(settings.BlobAreaLimitEnable)PerBlob(i,BlobNumericSemantics.PassDoubleLimit((float)(x.Area),settings.BlobAreaLimitLow,settings.BlobAreaLimitHigh),"BlobAreaLimit");
+            if(settings.CentroidXLimitEnable)PerBlob(i,BlobNumericSemantics.PassSingleLimit(x.X,settings.CentroidXLimitLow,settings.CentroidXLimitHigh),"CentroidXLimit");
+            if(settings.CentroidYLimitEnable)PerBlob(i,BlobNumericSemantics.PassSingleLimit(x.Y,settings.CentroidYLimitLow,settings.CentroidYLimitHigh),"CentroidYLimit");
+            if(settings.AngleLimitEnable)PerBlob(i,BlobNumericSemantics.PassSingleLimit(oriented.AngleDegrees,settings.AngleLimitLow,settings.AngleLimitHigh),"AngleLimit");
+            if(settings.CenterXLimitEnable)PerBlob(i,BlobNumericSemantics.PassSingleLimit(oriented.CenterX,settings.CenterXLimitLow,settings.CenterXLimitHigh),"CenterXLimit");
+            if(settings.CenterYLimitEnable)PerBlob(i,BlobNumericSemantics.PassSingleLimit(oriented.CenterY,settings.CenterYLimitLow,settings.CenterYLimitHigh),"CenterYLimit");
+            if(settings.BoxHeightLimitEnable)PerBlob(i,BlobNumericSemantics.PassSingleLimit(oriented.Height,settings.BoxHeightLimitLow,settings.BoxHeightLimitHigh),"BoxHeightLimit");
+            if(settings.BoxWidthLimitEnable)PerBlob(i,BlobNumericSemantics.PassSingleLimit(oriented.Width,settings.BoxWidthLimitLow,settings.BoxWidthLimitHigh),"BoxWidthLimit");
+            if(settings.PerimeterLimitEnable)PerBlob(i,BlobNumericSemantics.PassDoubleLimit((float)(x.Perimeter),settings.PerimeterLimitLow,settings.PerimeterLimitHigh),"PerimeterLimit");
+            if(settings.LongAxisLimitEnable)PerBlob(i,BlobNumericSemantics.PassDoubleLimit(BlobNumericSemantics.LongAxis(oriented),settings.LongAxisLimitLow,settings.LongAxisLimitHigh),"LongAxisLimit");
+            if(settings.ShortAxisLimitEnable)PerBlob(i,BlobNumericSemantics.PassDoubleLimit(BlobNumericSemantics.ShortAxis(oriented),settings.ShortAxisLimitLow,settings.ShortAxisLimitHigh),"ShortAxisLimit");
+            if(settings.CircularityLimitEnable)PerBlob(i,BlobNumericSemantics.PassSingleLimit(x.Circularity,settings.CircularityLimitLow,settings.CircularityLimitHigh),"CircularityLimit");
+            if(settings.RectangularityLimitEnable)PerBlob(i,BlobNumericSemantics.PassSingleLimit(x.Rectangularity,settings.RectangularityLimitLow,settings.RectangularityLimitHigh),"RectangularityLimit");
         }
         overallPass=overall;
         messages=failures;
         return perBlob;
     }
 
-    private static bool InRange(double value,double low,double high)=>BlobFindParameters.InRange(value,low,high);
+    private static bool InRange(double value,double low,double high)=>BlobSettings.InRange(value,low,high);
 
     private static HRegion CreateImageMaskRegion(IReadOnlyImage mask, int width, int height)
     {
@@ -1005,7 +999,7 @@ internal static class BlobThresholdTransform
             case BlobThresholdType.BinaryImage: break;
             default: throw new BlobCapabilityException("BLOB_MODE_NOT_READY","该阈值模式未接入工作图。");
         }
-        bool dark=settings.Polarity==BlobThresholdMode.BinaryInv;
+        bool dark=settings.Polarity==BlobPolarity.BrightOnDark;
         for(int y=0;y<height;y++)
         {
             cancellation.ThrowIfCancellationRequested();
@@ -1036,7 +1030,7 @@ internal static class BlobThresholdTransform
         var low=settings.LowThreshold;
         var high=mode==BlobThresholdType.SingleThreshold?255:settings.HightThreshold;
         var polarity=mode==BlobThresholdType.SingleThreshold?settings.Polarity:
-            low>high?BlobThresholdMode.BinaryInv:BlobThresholdMode.Binary;
+            low>high?BlobPolarity.BrightOnDark:BlobPolarity.DarkOnBright;
         using var reduced=gray.ReduceDomain(effectiveDomain);
         HRegion Band(int from,int through)
         {
@@ -1048,7 +1042,7 @@ internal static class BlobThresholdTransform
         HRegion Select()
         {
             if(mode==BlobThresholdType.SingleThreshold)
-                return polarity==BlobThresholdMode.BinaryInv?Band(0,low-1):Band(low,255);
+                return polarity==BlobPolarity.BrightOnDark?Band(0,low-1):Band(low,255);
             if(low<=high)return Band(low,high);
             using var below=Band(0,high-1);
             using var above=Band(low+1,255);

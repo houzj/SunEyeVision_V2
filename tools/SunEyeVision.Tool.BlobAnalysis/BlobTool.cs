@@ -187,15 +187,15 @@ public sealed class BlobTool : IToolDefinition<BlobSettings, BlobOutput>, IToolR
         var definition = BlobParameterDefinition.Instance;
         var selected = configuration.Read(definition.SettingsFieldId(nameof(BlobSettings.ThresholdType))) as ConstantSetting;
         var result = new Dictionary<string, ConstantSetting>(StringComparer.Ordinal);
-        var outsidePixelLimit = definition.SettingsFieldId(nameof(BlobFindParameters.MaxOutPixelNum));
-        var outsidePixelEnabled = definition.SettingsFieldId(nameof(BlobFindParameters.MaxOutPixelNumEnable));
+        var outsidePixelLimit = definition.SettingsFieldId(nameof(BlobSettings.MaxOutPixelNum));
+        var outsidePixelEnabled = definition.SettingsFieldId(nameof(BlobSettings.MaxOutPixelNumEnable));
         if (configuration.Read(outsidePixelEnabled) is UnsetSetting or ConstantSetting { Value: false }
             && configuration.Read(outsidePixelLimit) is ReferenceSetting or VariableSetting)
             // Integer ports use the semantic Int64 representation even when their
             // tool setting is backed by an Int32 CLR property.  Keep the dormant
             // fallback in that representation so FieldSettings does not reject it
             // while the source is intentionally unresolved.
-            result.Add(outsidePixelLimit, new ConstantSetting((long)definition.Default<int>(nameof(BlobFindParameters.MaxOutPixelNum))));
+            result.Add(outsidePixelLimit, new ConstantSetting((long)definition.Default<int>(nameof(BlobSettings.MaxOutPixelNum))));
         if (selected?.Value is not string name || !Enum.TryParse<BlobThresholdType>(name, out var mode)) return result;
         foreach (var property in BlobThresholdCapabilities.ControlledFields)
         {

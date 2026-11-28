@@ -689,7 +689,17 @@ blockquote{border-left:4px solid #e2b13c;background:#fffaf0;margin:12px 0;paddin
 <p><strong>实测对照</strong>：原厂 <code>Algorithm.xml</code> 108 项，本方 <code>BlobFindParameters</code> 103 项；5 项未建模为 <code>ScoreLimitEnable/High/Low</code>（<code>AlgorithmTab</code> 无对应控件，原厂冗余）与 <code>RoiType</code>/<code>MulRoiType</code>（ROI 选择器参数，归 ROI 声明）。</p>
 <p><strong>改动</strong>：删除 16 个与声明冲突的死默认值（代码写 0，声明为 100/150/254/999999999/0.1 等），字段默认值唯一来源改为编译产物；在参数视图注明 5 项裁定。行为不变（原值即 0），但消除了“两处定义默认值”的误导。</p>
 <p><strong>验证</strong>：全量 Release 0 错误；Blob 155/155；<code>Tool=BlobAnalysis</code> + <code>ParameterDeclaration*</code> 43/43。</p>
-<p><strong>W1 剩余</strong>：<code>BlobSettings</code>（27 个界面字段）与 <code>BlobFindParameters</code>（103 个原厂字段）合并为单一模型，删除 <code>FromSettings/ApplyTo</code> 互转；该步会改变持久化结构，需单独一批完成。</p>
+<p><strong>W1 剩余</strong>：<code>BlobSettings</code>（27 个界面字段）与 <code>BlobFindParameters</code>（103 个原厂字段）合并为单一模型——已在 6.66 完成。</p>
+
+<h3>6.66 W1 第二步：两套参数模型合并为单模型（2026-11-28）</h3>
+<p><strong>问题</strong>：同一组参数存在两份 C# 记录——<code>BlobSettings</code>（27 个界面字段，带 <code>[JsonRequired]</code>）与 <code>BlobFindParameters</code>（103 个原厂字段），中间靠 <code>FromSettings</code>/<code>ApplyTo</code>/<code>ToFindParameters</code>/<code>Freeze</code> 四次投影互转。字段归属靠 <code>[BlobNonField]</code> 标记区分，读写靠 <code>SettingsProperty</code>/<code>FindProperty</code> 两条反射通道分流。</p>
+<p><strong>合并结果（已实测）</strong>：字段并集 104 项（27 + 103 − 26 重叠），合并后 104 项，无丢失、无新增；唯一类型冲突是 <code>Polarity</code>。删除的类型与成员：<code>BlobFindParameters</code>、<code>BlobThresholdMode</code>、<code>BlobNonFieldAttribute</code>、<code>FromSettings</code>、<code>ApplyTo</code>、<code>ToFindParameters</code>、<code>FindParameters</code> 属性；<code>Freeze()</code> 收敛为恒等（记录本身不可变），绑定写入改为在浅拷贝上落值，不再改调用方实例。</p>
+<p><strong>极性类型裁定（原厂证据）</strong>：原厂参数页 <code>IMVSBlobFindModuAlgorithmTab.xml:272-292</code> 的 <code>Enumeration Name="Polarity"</code> 两个 <code>EnumEntry</code> 为 <code>DarkOnBright</code>（<code>Value=0</code>，Brighter Than Background）与 <code>BrightOnDark</code>（<code>Value=1</code>，Darker Than Background）；托管封装 <code>IMVSBlobFindModuCs.xml:113-127</code> 为 <code>BlobFindParam.PolarityEnum.DarkOnBright/BrightOnDark</code>。故统一采用 <code>BlobPolarity</code>，删除本方自造的 <code>BlobThresholdMode { Binary, BinaryInv }</code>（其数值 0/1 与原厂一致，只是成员名自造）。</p>
+<p><strong>连带改动</strong>：结果原值 <code>TypeUsed</code> 由 <code>Binary/BinaryInv</code> 变为 <code>DarkOnBright/BrightOnDark</code>（即原厂枚举成员名），平台中文投影 <code>ResultSemanticText</code>（<code>src/Plugin.Wpf/.../ResultSemanticText.cs:29-34</code>）同步改为按原厂成员名映射「亮于背景/暗于背景」；<code>tests/SunEyeVision.UI.Tests/ResultPresentationPresenterTests.cs</code> 与 Blob 参数契约用例同步。原厂结果表显示的是中文文本（C03 抓取），中间原值是本方约定，故以原厂枚举成员名为准。</p>
+<p><strong>默认值单源（现在结构上成立）</strong>：104 个字段的默认值全部由构造函数从编译产物读取（<code>Default&lt;T&gt;</code>），属性上不再写任何字面量。实测覆盖：AlgorithmTab 有 129 个带 <code>DefaultValue</code> 的控件，<code>Assist0</code> 由 <code>Group.xml:245-248</code> 提供 <code>DefaultValue=False</code>，104 个字段全部可解析（工具测试构造 <code>new BlobSettings()</code> 即触发全量读取，全部通过）。</p>
+<p><strong>持久化影响（已核对）</strong>：方案文件存的是字段值（<code>FieldSettings</code>），由 <code>ReadSettings</code>/<code>MaterializeSettings</code> 按编译产物字段 id 存取；旧 <code>ParameterTypes()</code> 取两类型并集，本就覆盖 104 个字段，合并后同一组 104 个字段 id 不变，方案不新增、不丢字段。<code>[JsonRequired]</code> 仅约束记录级反序列化，当前仓内无用例直接序列化该记录。</p>
+<p><strong>验证</strong>：全量 Release 0 错误；<code>SunEyeVision.Tool.BlobAnalysis.Tests</code> 155/155；<code>ResultPresentationPresenterTests</code> + <code>Tool=BlobAnalysis</code> 42/42。工具 6 个 cs 文件 3,895 → 3,955 行（删除一整套互转与分流逻辑，同时把 104 个字段的默认值显式化，行数非收薄指标）。</p>
+<p><strong>下一步</strong>：W2（参数页渲染归平台，删 <code>HeaderlessSectionAnchors</code>）与 W3（ROI 组归平台，删 <code>RoiGroupComposerSpecFactory</code>/<code>RoiGroupAutoComposer</code>）均已解除依赖阻塞。</p>
 
 <h2>七、阶段计划与门禁</h2>
 <table>

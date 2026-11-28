@@ -8,7 +8,8 @@ namespace SunEyeVision.Plugin.Wpf.Controls.Native.Composition.Results.PropertyLi
 /// 语义文本投影。仅当显示声明名与标量原值同时可识别时返回原厂显示文本，否则返回 null
 /// 交回通用投影，不改变任何值、端口身份或 publication 合同。
 /// 键与原值来自 Blob 输出声明（tools/SunEyeVision.BlobAnalysis/Runtime/Results/BlobOutput.cs：
-/// 模块状态/单体状态 0/1、阈值方式 SegmentationModeUsed、极性 TypeUsed=Binary/BinaryInv）；
+/// 模块状态/单体状态 0/1、阈值方式 SegmentationModeUsed、极性 TypeUsed=DarkOnBright/BrightOnDark，
+/// 即原厂 <c>BlobFindParam.PolarityEnum</c> 成员名，取值 0/1 见 IMVSBlobFindModuAlgorithmTab.xml 的 Polarity EnumEntry）；
 /// 映射依据登记在 docs/collaboration/evidence/Blob结果格式语义投影原件对照-20261111.json。
 /// </summary>
 public static class ResultSemanticText
@@ -28,8 +29,8 @@ public static class ResultSemanticText
         },
         "极性" when scalar is string polarity => polarity switch
         {
-            "Binary" => "亮于背景",
-            "BinaryInv" => "暗于背景",
+            "DarkOnBright" => "亮于背景",
+            "BrightOnDark" => "暗于背景",
             _ => null
         },
         _ => null

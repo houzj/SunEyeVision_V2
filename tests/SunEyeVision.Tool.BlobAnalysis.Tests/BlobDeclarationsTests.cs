@@ -11,7 +11,6 @@ public sealed class BlobDeclarationsTests
     {
         var controls = BlobDeclarations.Page.Schema.Inputs.Select(port => port.Id).ToHashSet(StringComparer.Ordinal);
         var missing = typeof(BlobSettings).GetProperties(System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Instance)
-            .Where(property => !property.GetCustomAttributes(true).Any(attribute => attribute.GetType().Name == "BlobNonFieldAttribute"))
             .Select(property => property.Name)
             .Where(name => !controls.Contains(name))
             .ToArray();

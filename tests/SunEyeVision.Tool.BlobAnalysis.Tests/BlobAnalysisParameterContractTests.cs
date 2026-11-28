@@ -31,8 +31,12 @@ public sealed class BlobAnalysisParameterContractTests
         Assert.Equal("单体状态", display.Single(item => item.FieldId == BlobSchema.BlobStatusesPort).DisplayName);
         Assert.Equal("阈值方式", display.Single(item => item.FieldId == BlobSchema.Field(102)).DisplayName);
         Assert.Equal("极性", display.Single(item => item.FieldId == BlobSchema.Field(10)).DisplayName);
-        Assert.Equal("Binary", BlobThresholdMode.Binary.ToString());
-        Assert.Equal("BinaryInv", BlobThresholdMode.BinaryInv.ToString());
+        // 原厂 Polarity 的 EnumEntry 是 DarkOnBright=0 / BrightOnDark=1（IMVSBlobFindModuAlgorithmTab.xml:281-292），
+        // 结果原值按原厂枚举成员名投影，改名会破坏 ResultSemanticText 的中文映射。
+        Assert.Equal("DarkOnBright", BlobPolarity.DarkOnBright.ToString());
+        Assert.Equal("BrightOnDark", BlobPolarity.BrightOnDark.ToString());
+        Assert.Equal(0, (int)BlobPolarity.DarkOnBright);
+        Assert.Equal(1, (int)BlobPolarity.BrightOnDark);
     }
 
     [Fact]
@@ -199,10 +203,9 @@ public sealed class BlobAnalysisParameterContractTests
         var fresh=new BlobSettings();
         foreach(var settings in new[]{fresh,definition.MaterializeSettings(definition.ReadSettings(fresh))})
         {
-            var vm=settings.ToFindParameters();
-            Assert.Equal(100,vm.MinRectWidth);Assert.Equal(200,vm.MaxRectWidth);
-            Assert.Equal(100,vm.MinRectHeight);Assert.Equal(200,vm.MaxRectHeight);
-            Assert.Equal(10,vm.MinPerimeter);Assert.Equal(10,vm.MinLongAxis);
+            Assert.Equal(100,settings.MinRectWidth);Assert.Equal(200,settings.MaxRectWidth);
+            Assert.Equal(100,settings.MinRectHeight);Assert.Equal(200,settings.MaxRectHeight);
+            Assert.Equal(10,settings.MinPerimeter);Assert.Equal(10,settings.MinLongAxis);
         }
         Assert.Equal(100,definition.Default<int>("MinRectWidth"));
         Assert.Equal(200,definition.Default<int>("MaxRectWidth"));
@@ -246,14 +249,11 @@ public sealed class BlobAnalysisParameterContractTests
             var settings = definition.ApplySettings(new BlobSettings(), new Dictionary<string, object?>
             {
                 // 原厂枚举按 EnumEntry.Value 存取，草稿里是数字码而不是成员名。
-                [definition.SettingsFieldId(nameof(BlobFindParameters.BlobContourType))] =
+                [definition.SettingsFieldId(nameof(BlobSettings.BlobContourType))] =
                     ((int)mode).ToString(System.Globalization.CultureInfo.InvariantCulture)
             });
             var restored = definition.MaterializeSettings(definition.ReadSettings(settings.Freeze()));
-            var snapshot = restored.ToFindParameters();
-            Assert.Equal(mode, snapshot.BlobContourType);
-            var projected = snapshot.ApplyTo(new BlobSettings()).Freeze();
-            Assert.Equal(mode, projected.ToFindParameters().BlobContourType);
+            Assert.Equal(mode, restored.BlobContourType);
         }
     }
 

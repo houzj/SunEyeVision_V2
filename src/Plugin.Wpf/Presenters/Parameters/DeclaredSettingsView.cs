@@ -275,7 +275,7 @@ public sealed class DeclaredSettingsView : ContentControl,IToolSettingsView
                     _standardPage?.Dispose();
                     _standardPage=NativeStandardBasicPage.Compose(standardInputs,built,options,standardSpec);
                 }
-                else if(options.ComposeRoiFromDeclaration&&options.RoiEdit is {} roiSpec&&pageInput is DeclaredInputFieldsView roiInputs&&_roiHost is null)
+                else if(options.ComposeRoiFromDeclaration&&options.RoiEdit is {} roiSpec&&(pageInput??options.InputContent) is DeclaredInputFieldsView roiInputs&&_roiHost is null)
                 {
                     // 原厂 ROISelecter 是一个节点：平台按声明在原位置装配 ROI 组与编辑宿主，
                     // 文档由声明构造（RoiDocumentStore.From），工具不提供组合工厂。

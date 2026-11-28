@@ -10,9 +10,14 @@ public sealed record RoiFamilySpec(
     string ParametersModeValue,
     string SourceFieldId,
     IReadOnlyList<string> Members,
-    string ShapeKind)
+    string ShapeKind,
+    // 参数行的原厂标题键（如 roicenterx）：原厂控件按成员键取语言资源，
+    // 平台据此生成行标题；为空时回退到成员名。
+    IReadOnlyList<string>? MemberLabels = null)
 {
+    public IReadOnlyList<string> RowLabels => MemberLabels ?? Members;
     /// <summary>继承来源的记录类型；同一声明只创建一个实例，保证引用相等。</summary>
+    /// <summary>参数行标题：声明给原厂语言键，缺省用成员名。</summary>
     public TypeRef SourceRecordType { get; } = TypeRef.RecordOf("roi.inherit." + ShapeKind,
         new[] { new Port("center", FixtureDeclarations.Point) }
             .Concat(Members.Skip(2).Select(id => new Port(id, DataType.Number, Storage: NumericStorage.Float32))).ToArray());

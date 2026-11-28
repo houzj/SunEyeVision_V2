@@ -17,7 +17,11 @@ public static class RoiGroupComposerSpecFactory
         ToolSchema schema,
         string anchorFieldId,
         string section,
-        IReadOnlyDictionary<string,NativeIntegerRadioOptions>? integerRadios=null)
+        IReadOnlyDictionary<string,NativeIntegerRadioOptions>? integerRadios=null,
+        // 区域类型的选项来自原厂 ROIAreaType 的 EnumEntry；本方 ROI 端口与原厂控件名尚未统一，
+        // 暂由调用方按语言键给出，身份统一后改由 integerRadios 直接取。
+        IReadOnlyList<NativeIntegerRadioChoice>? areaTypeChoices=null,
+        string? areaTypeLabel=null)
     {
         ArgumentNullException.ThrowIfNull(declaration);
         ArgumentNullException.ThrowIfNull(schema);
@@ -37,7 +41,7 @@ public static class RoiGroupComposerSpecFactory
             &&fields.TryGetValue(fieldId,out var field)
             &&!string.IsNullOrWhiteSpace(field.DisplayName)?field.DisplayName:null;
         RoiParameterRow[] Rows(RoiFamilySpec family)=>family.Members
-            .Select(member=>new RoiParameterRow(RoiInheritanceMaterializer.LeafId(family,member),member))
+            .Select((member,index)=>new RoiParameterRow(RoiInheritanceMaterializer.LeafId(family,member),family.RowLabels[index]))
             .ToArray();
         NativeIntegerRadioChoice[]? Choices(string? fieldId)=>fieldId is not null
             &&integerRadios is not null
@@ -59,8 +63,8 @@ public static class RoiGroupComposerSpecFactory
             RectangleParameterRows=Rows(inheritance.Rectangle),
             AnnulusParameterRows=Rows(inheritance.Annulus),
             AreaTypeFieldId=declaration.AreaTypeFieldId,
-            AreaTypeLabel=OptionalLabel(declaration.AreaTypeFieldId),
-            AreaTypeChoices=Choices(declaration.AreaTypeFieldId),
+            AreaTypeLabel=areaTypeLabel??OptionalLabel(declaration.AreaTypeFieldId),
+            AreaTypeChoices=areaTypeChoices??Choices(declaration.AreaTypeFieldId),
             MaskImageFieldId=declaration.MaskImageFieldId,
             MaskImageLabel=OptionalLabel(declaration.MaskImageFieldId),
             OutputMaskFieldId=declaration.OutputMaskFieldId,

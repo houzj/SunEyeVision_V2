@@ -121,8 +121,10 @@ public static class BlobRoiInheritance
     public static IReadOnlyList<string> RectangleMembers{get;}=Array.AsReadOnly(new[]{"center-x","center-y","width","height","angle-degrees"});
     public static IReadOnlyList<string> AnnulusMembers{get;}=Array.AsReadOnly(new[]{"center-x","center-y","inner-radius","outer-radius","start-degrees","sweep-degrees"});
     public static RoiInheritanceSpec Spec{get;}=new(ModeId,Local,
-        new(Rectangle,RectangleParameters,RectangleSource,RectangleMembers,"rectangle"),
-        new(Annulus,AnnulusParameters,AnnulusSource,AnnulusMembers,"annulus"),
+        new(Rectangle,RectangleParameters,RectangleSource,RectangleMembers,"rectangle",
+            new[]{"roicenterx","roicentery","roiwidth","roiheight","roiangle"}),
+        new(Annulus,AnnulusParameters,AnnulusSource,AnnulusMembers,"annulus",
+            new[]{"roiAnnulusCenterX","roiAnnulusCenterY","CircleInnerRadius","roiAnnulusOuterRadius","Angle Start","AngleRange"}),
         64);
     public static RoiEditDeclaration Declaration { get; } = new(
         BlobLocalRoi.InputId, BlobTool.ImageInput,
@@ -218,37 +220,17 @@ internal static class BlobRoiUi
 {
     internal static NativeAssistUiDraftControls? Add(DeclaredInputFieldsView inputs,Action<string,FrameworkElement,string?> attach,Action<NativeRoiUiDraftControls> observe)
     {
-        var rectangleLabels=new[]{"roicenterx","roicentery","roiwidth","roiheight","roiangle"};
-        var annulusLabels=new[]{"roiAnnulusCenterX","roiAnnulusCenterY","CircleInnerRadius","roiAnnulusOuterRadius","Angle Start","AngleRange"};
-        IReadOnlyList<RoiParameterRow> Rows(string mode,IReadOnlyList<string> members,IReadOnlyList<string> labels)
-            =>members.Select((member,index)=>new RoiParameterRow(BlobRoiInheritance.Leaf(mode,member),labels[index])).ToArray();
-        // 控件行、继承绑定和插入位置都由平台按声明创建，工具只交字段名与模式取值。
-        var controls=NativeRoiGroupComposer.Compose(inputs,new RoiGroupComposerSpec
-        {
-            ModeFieldId=BlobRoiInheritance.ModeId,
-            LocalModeValue=BlobRoiInheritance.Local,
-            InheritedModes=new[]{BlobRoiInheritance.Rectangle,BlobRoiInheritance.RectangleParameters,BlobRoiInheritance.Annulus,BlobRoiInheritance.AnnulusParameters},
-            RectangleSourceFieldId=BlobRoiInheritance.RectangleSource,
-            AnnulusSourceFieldId=BlobRoiInheritance.AnnulusSource,
-            RectangleParameterRows=Rows(BlobRoiInheritance.RectangleParameters,BlobRoiInheritance.RectangleMembers,rectangleLabels),
-            AnnulusParameterRows=Rows(BlobRoiInheritance.AnnulusParameters,BlobRoiInheritance.AnnulusMembers,annulusLabels),
-            AreaTypeFieldId=BlobImageRoi.ModeId,
-            AreaTypeLabel="ROI Area Type",
-            AreaTypeChoices=new[]
+        // 规格由平台按声明生成（模式、继承、来源、参数行、掩膜字段），工具只给区域类型的两项文案。
+        var controls=NativeRoiGroupComposer.Compose(inputs,RoiGroupComposerSpecFactory.From(
+            BlobRoiInheritance.Declaration,BlobParameterDefinition.Instance.SettingsSchema,
+            BlobTool.ImageInput,"ROI区域",
+            areaTypeLabel:"ROI Area Type",
+            areaTypeChoices:new[]
             {
                 new NativeIntegerRadioChoice(0,AppLocalizationService.GetLang("Type")!),
                 new NativeIntegerRadioChoice(1,AppLocalizationService.GetLang("RunParam_Image Type")!)
-            },
-            MaskImageFieldId=BlobImageRoi.ImageId,
-            MaskImageLabel="Mask Image",
-            OutputMaskFieldId=BlobImageRoi.OutputEnabledId,
-            OutputMaskLabel="OutputMask",
-            MaskSourceFieldId=BlobMaskInheritance.SourceId,
-            MaskSourceLabel="屏蔽区",
-            MaskInheritedFieldId=BlobMaskInheritance.ModeId,
-            AttachAnchorFieldId=BlobTool.ImageInput,
-            AttachSection="ROI区域"
-        },attach,observe);
+            }),attach,observe);
+
         try
         {
             var pose=inputs.Fields.SingleOrDefault(field=>field.FieldId==BlobTool.PoseInput);

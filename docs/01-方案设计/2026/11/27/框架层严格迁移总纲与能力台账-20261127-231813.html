@@ -2086,6 +2086,19 @@ blockquote{border-left:4px solid #e2b13c;background:#fffaf0;margin:12px 0;paddin
 </table>
 <p><strong>结论</strong>：B4 的「≤2000 行」不是靠删死代码能到的——剩余行里约 1,210 是算法、约 560 是设置模型与校验、约 520 是待平台化的胶水。按上表 1–3 步可降到 <b>约 2,300 行</b>；要达到原厂薄度还需把设置模型从「Blob 自有 record + 绑定层」改为「声明式字段 → 平台设置宿主」（与 manifest 工具同路），那是本批之后的独立任务。本轮<b>不改 Blob 代码</b>，先固定上述基线与蓝图，避免把 156 条用例的绿基线改坏。</p>
 
+<h3>6.147 「工具同薄」缺的框架接缝：RoiEdit 注入后无人消费（2026-11-28）</h3>
+<p><strong>问题</strong>：按 §6.146 的蓝图把 Blob 的页面装配交给框架，需要先确认框架到底接不接 <code>RoiEdit</code>。查证结果：<strong>接了但没实现</strong>。</p>
+<table>
+<tr><th>环节</th><th>证据</th><th>结论</th></tr>
+<tr><td>框架注入 ROI 声明</td><td><code>src/Plugin.Infrastructure/Managers/Plugin/DesktopToolPresentation.cs:30-33</code>：<code>if(options.RoiEdit is null &amp;&amp; admission.Definition.RoiEdit is {} roiEdit) options=options with { RoiEdit = roiEdit };</code></td><td>注入存在</td></tr>
+<tr><td>选项定义</td><td><code>src/Plugin.Wpf/Presenters/Parameters/IToolSettingsView.cs:52</code> <code>RoiEditDeclaration? RoiEdit=null</code></td><td>声明存在</td></tr>
+<tr><td>消费方</td><td>全仓 <code>.RoiEdit</code> 命中只有两处：上述注入，以及 <code>src/UI/Services/Editing/NodeRoiEditingService.cs:45</code>（直接读 <code>Definition.RoiEdit</code>，不走 options）</td><td class="miss"><b>Plugin.Wpf 内无消费者</b></td></tr>
+<tr><td>Assist 侧对比</td><td><code>options.AssistCompositions</code> 有消费者（<code>DeclaredSettingsView.cs:249</code>）</td><td>Assist 部分已在框架侧；ROI 组没有</td></tr>
+<tr><td>工具侧现状</td><td><code>BlobLabelsParameterEditor.xaml.cs:18-81</code>、<code>ColorExtractParameterEditor</code>、<code>PixelCount</code>、<code>Blob</code> 都各自 <code>NativeStandardBasicPage.Compose</code>／<code>NativeRoiGroupComposer.ComposeForPage</code></td><td>同一段装配逻辑在每个工具里重复一遍</td></tr>
+</table>
+<p><strong>结论</strong>：要让工具「只写声明」，缺的不是删 Blob 的代码，而是<strong>框架实现 <code>options.RoiEdit</code> 的标准页自动装配</strong>：<code>RoiFieldIds</code> 取 <code>RoiEdit.SuppressedFieldIds</code>＋ROI/Assist 端口，<code>PositionCorrectionFieldId</code> 取 Assist 组声明，<code>ComposeRoi</code> 走 <code>NativeRoiGroupComposer</code>（需要把它的挂接动作改成平台传入的 <code>attach</code> 回调，见 <code>ComposeForPage:165-171</code> 与 <code>NativeStandardBasicPage.Compose:85-92</code>），<code>CreateRoiDocument</code> 由工具以<strong>单个工厂接口</strong>提供（不再是整页装配）。做完这一步，Blob 编辑器可降到 ~40 行、删除 ~490 行胶水；BlobLabels/ColorExtract/PixelCount 同样受益。</p>
+<p><strong>实施顺序（下一批）</strong>：① <code>NativeRoiGroupComposer</code> 增加 <code>attach</code> 重载（不改变现有调用方）；② <code>Plugin.Wpf</code> 在 <code>RoiEdit</code> 存在时自动 <code>Compose</code> 标准页（<code>DeclaredSettingsView</code> 的 page-built 阶段），工具只需实现 ROI 文档工厂；③ 逐个工具删自建装配（先 Blob，再 BlobLabels/ColorExtract/PixelCount），每步跑该工具定向用例 + <code>Tool=BlobAnalysis</code> 真实会话用例。①② 属共享层改动，需先全量 <code>-t:Rebuild</code> 再验证。</p>
+
 <h2>七、阶段计划与门禁</h2>
 <table>
 <tr><th>阶段</th><th>内容</th><th>准出门（全部满足才进下一阶段）</th></tr>

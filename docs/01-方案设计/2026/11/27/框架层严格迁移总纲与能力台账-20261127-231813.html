@@ -1987,6 +1987,19 @@ blockquote{border-left:4px solid #e2b13c;background:#fffaf0;margin:12px 0;paddin
 <p><strong>像素统计本批闭环</strong>：查下来它的缺口只有一处——端口（<code>output.mask</code> + <code>pixelcount.image</code> 记录）、算法（<code>RegionToBin</code> 已产出）、开关（<code>roi.output-mask</code> 已有）<strong>本来都在</strong>，唯独没声明 <code>imageObjects</code>，所以结果区下拉里看不到「输出掩膜」。已补：① <code>imageObjects</code> 声明（<code>Object Name="OutputMask"</code> → 语言包 <code>zh-cn.xaml:2470</code>「输出掩膜」，<code>isMask:true</code> 排末尾）；② 产出改由 <code>OutputMaskEnabled</code> 控制（关闭时不栅格化、值为 null），对齐原厂默认 False。</p>
 <p><strong>剩余三个工具</strong>（轮廓匹配/灰度匹配/标记查找）：它们连掩膜端口都没有，需要先决定"掩膜内容取哪个区域"——原件没有在 XML 里写掩膜来自哪个区域，需按各自算法语义取证后实现，不与像素统计共用同一套语义。</p>
 
+<h3>6.140 灰度匹配补出「输出掩膜图像」（2026-11-28）</h3>
+<p><strong>语义与形状</strong>：原厂 <code>Object Name="OutputMask"</code> 映射 <code>OutMask</code>，记录为 <code>data</code>/<code>width</code>/<code>height</code>/<code>pixel-format</code>（<code>IMVSGrayMatchModuVA.xml</code> 的 <code>OutputMask</code> 组，与 Blob 同构）。本方实现为<strong>全部匹配目标区域的并集</strong>栅格图——匹配类工具的掩膜就是这个语义（像素统计不同，见 §6.139）。</p>
+<table>
+<tr><th>层</th><th>改动</th></tr>
+<tr><td>设置</td><td><code>GrayMatchSettings.OutputMaskEnabled</code>（默认 false，对齐 <code>Group.xml:2605-2617</code> 的 Boolean <code>OutputMaskImage</code>）</td></tr>
+<tr><td>参数行</td><td><code>GrayMatchFields</code> 表加 <code>B("OutputMaskImage", …, "输出掩膜图像", RunSection, false)</code>。<strong>位置偏差</strong>：原厂在「基本参数」页的 <code>ImageSourceGroup</code> 之后、<code>RoiSelectGroup</code> 之前；本方该页尚未迁移，先挂运行参数页末尾并留注释，迁页时移回</td></tr>
+<tr><td>端口</td><td><code>GrayMatchSchema.Mask = "output.mask"</code> + <code>MaskType</code>（<code>graymatch.mask-image</code>）→ <code>Outputs</code> 与 <code>OutputDisplay</code>（<code>isAuxiliaryImage</code>）；<strong>行表形态还必须进 manifest 的 <code>ExtraOutputs</code></strong>，否则 <code>ResultSchema = ExtraOutputs.Concat(rows)</code> 里没有该端口，<code>Values.cs</code> 会抛「图像对象必须指向已声明的结果输出端口」——本轮先漏了这一步，被测试当场拦下</td></tr>
+<tr><td>算法</td><td><code>GrayMatchSession</code>：开关为真且至少一个匹配时，<code>UnionRegions(judged.Items)</code> → <code>HalMaskImage.FromRegion(union,width,height)</code> → <code>HalImageSnapshotSource.Capture</code>；无匹配时不产出（不给全黑假图）</td></tr>
+<tr><td>图像对象</td><td><code>imageObjects</code> 声明「输出掩膜图像」，<code>isMask:true</code> 排末尾</td></tr>
+</table>
+<p><strong>验证</strong>：Inspection <strong>158/158</strong>（新增「开关关闭→掩膜为空、打开→Gray8 且前景背景都有」与「图像对象声明」两条）；参数契约测试的参数总数由 39 改为 40 并补 <code>OutputMaskImage</code> 断言；全量 Rebuild 0 错误；UI 定向 <code>Scope=Framework|Tool=BlobAnalysis</code> <strong>171/171</strong>。</p>
+<p><strong>剩余同型工具</strong>：标记查找、轮廓匹配——同一套 5 层改动（设置/参数行/端口+ExtraOutputs/算法并集/图像对象），语义一致，因其行类型同样携带 <code>region</code>。</p>
+
 <h2>七、阶段计划与门禁</h2>
 <table>
 <tr><th>阶段</th><th>内容</th><th>准出门（全部满足才进下一阶段）</th></tr>

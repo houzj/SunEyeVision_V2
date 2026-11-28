@@ -79,6 +79,11 @@ public sealed record GrayMatchSettings : IToolSettings<GrayMatchSettings>
     public bool UseMatchAllMode { get; init; }
     /// <summary>原件 OKWhenNumIsZero：匹配个数为 0 时判定 OK，默认 False。</summary>
     public bool OkWhenCountIsZero { get; init; }
+    /// <summary>
+    /// 原件 OutputMaskImageGroup 的 Boolean OutputMaskImage（默认 False）：
+    /// 打开时把全部匹配目标的区域并集栅格成掩膜图输出（result 的 output.mask）。
+    /// </summary>
+    public bool OutputMaskEnabled { get; init; }
 
     // 结果判断（原件限位组）
     public bool CountLimitEnabled { get; init; }

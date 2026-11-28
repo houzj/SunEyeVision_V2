@@ -27,15 +27,25 @@ public sealed class GrayMatchParameterContractTests
         "ModelData", "PyramidNumLevelFlag", "PyramidNumLevel", "ModelAngleStep", "ModelAngleStart", "ModelAngleEnd"
     };
 
+    /// <summary>
+    /// 共享组参数（AlgorithmTab 里链接 Group.xml）：<c>OutputMaskImageGroup</c> 的
+    /// Boolean <c>OutputMaskImage</c>，默认 False。
+    /// </summary>
+    private static readonly string[] SharedGroupParameters =
+    {
+        "OutputMaskImage"
+    };
+
     [Fact]
     public void Every_original_parameter_is_declared_with_its_original_name()
     {
         var names = GrayMatchFields.All.Select(field => field.VirtualMachineName).ToHashSet(StringComparer.Ordinal);
         Assert.Equal(33, RunParameters.Length);
         Assert.Equal(6, TemplateParameters.Length);
-        foreach (var name in RunParameters.Concat(TemplateParameters)) Assert.Contains(name, names);
-        Assert.Equal(39, GrayMatchFields.All.Count);
-        Assert.Equal(39, new GrayMatchTool().SettingsSchema.Inputs.Count);
+        foreach (var name in RunParameters.Concat(TemplateParameters).Concat(SharedGroupParameters))
+            Assert.Contains(name, names);
+        Assert.Equal(40, GrayMatchFields.All.Count);
+        Assert.Equal(40, new GrayMatchTool().SettingsSchema.Inputs.Count);
         // VA 版没有 AngleStep（那是旧版 31 项里的运行参数）。
         Assert.DoesNotContain("AngleStep", names);
     }

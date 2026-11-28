@@ -98,11 +98,21 @@ public sealed class GrayMatchSession : IToolSession<GrayMatchSettings, GrayMatch
                         candidate.Score, candidate.Box, captured, candidate.Passed, candidate.FailedLimits));
                 }
                 var modulePassed = judged.Overall && (measurements.Count > 0 || settings.OkWhenCountIsZero) && measurements.All(item => item.Passed);
+                // 原厂 OutMask：把全部匹配目标的区域并集栅格成 255/0 灰度图；
+                // 由「输出掩膜图像」开关控制（Group.xml:2605-2617 的 OutputMaskImage 默认 False），
+                // 没有匹配目标时不产出（避免给一张全黑假图）。
+                IReadOnlyImage? maskImage = null;
+                if (settings.OutputMaskEnabled && judged.Items.Length > 0)
+                {
+                    using var union = UnionRegions(judged.Items);
+                    using var nativeMask = HalMaskImage.FromRegion(union, width, height);
+                    maskImage = HalImageSnapshotSource.Capture(nativeMask, frame, GrayMatchSchema.ImageFrame, outputResources);
+                }
                 var projection = GrayMatchResultProjection.Create(measurements, modulePassed,
                     Stopwatch.GetElapsedTime(started).TotalMilliseconds, fixture);
                 var geometry = GrayMatchResultGeometry.Capture(image, modulePassed, search, fixture, cancellation);
                 var output = new GrayMatchOutput(settings, projection, measurements.AsReadOnly(),
-                    judged.Messages, geometry, new IDisposable[] { outputResources });
+                    judged.Messages, geometry, new IDisposable[] { outputResources }, maskImage);
                 invocation.Context.Log($"[Perf] tool=GrayMatch count={projection.Count} elapsed={projection.ModuleRunTime:0.###}ms");
                 return output;
             }
@@ -121,6 +131,27 @@ public sealed class GrayMatchSession : IToolSession<GrayMatchSettings, GrayMatch
         {
             GrayMatchTemplate.Clear(modelId);
         }
+    }
+
+    /// <summary>把全部匹配目标的区域并成一张区域（原厂 OutMask 是单张掩膜）。</summary>
+    private static HRegion UnionRegions(IReadOnlyList<Candidate> items)
+    {
+        HRegion? union = null;
+        try
+        {
+            foreach (var item in items)
+            {
+                if (union is null) { union = new HRegion(item.Region); continue; }
+                HOperatorSet.Union2(union, item.Region, out var merged);
+                using (merged)
+                {
+                    union.Dispose();
+                    union = new HRegion(merged);
+                }
+            }
+            return union ?? throw new InvalidOperationException("没有可合并的匹配区域。");
+        }
+        catch { union?.Dispose(); throw; }
     }
 
     private static IReadOnlyRegion? OptionalRegion(InputValues values, string id)

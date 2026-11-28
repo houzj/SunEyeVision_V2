@@ -127,6 +127,13 @@ internal static class GrayMatchManifest
                     "MatchResult{ID}:CenterPoint({0},{1}) MatchPoint({2},{3}) Angle = {4} Score = {5}",
                     GrayMatchSchema.Rows,
                     new[] { "box/center/x", "box/center/y", "center-x", "center-y", "box/angle-degrees", "score" })
+            },
+            // 原厂 Display.xml 的图像对象 Object Name="OutputMask"（语言包 zh-cn.xaml:1971
+            // 「输出掩膜图像」）：全部匹配目标区域的并集栅格图，由「输出掩膜图像」开关控制，
+            // 掩膜按 DisplayImageListDecorator.cs:269 排末尾。
+            imageObjects: new[]
+            {
+                new ToolResultImageObject(GrayMatchSchema.Mask, "输出掩膜图像", isMask: true)
             }),
         new ToolDisplayDeclaration(new[]
         {
@@ -172,7 +179,8 @@ internal static class GrayMatchManifest
             new Port(GrayMatchSchema.MatchPoints, TypeRef.SequenceOf(GrayMatchSchema.PointType)),
             new Port(GrayMatchSchema.Angles, DataType.NumberArray, Storage: NumericStorage.Float32),
             new Port(GrayMatchSchema.Boxes, TypeRef.SequenceOf(GrayMatchSchema.BoxType)),
-            new Port(GrayMatchSchema.OutputFixture, FixtureDeclarations.Info, Nullable: true)
+            new Port(GrayMatchSchema.OutputFixture, FixtureDeclarations.Info, Nullable: true),
+            new Port(GrayMatchSchema.Mask, GrayMatchSchema.MaskType, Nullable: true)
         },
         manualReferenceSources: new[] { GrayMatchSchema.MatchPoints, GrayMatchSchema.Scores });
 }

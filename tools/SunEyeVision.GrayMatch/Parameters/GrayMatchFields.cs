@@ -197,6 +197,10 @@ public static class GrayMatchFields
             I("EndPyramidLevel", nameof(GrayMatchSettings.EndPyramidLevel), "匹配结束层", RunSection, 0, 0, 8),
             B("UseMatchAllMode", nameof(GrayMatchSettings.UseMatchAllMode), "全部搜索模式", RunSection, false, advanced: false),
             B("OKWhenNumIsZero", nameof(GrayMatchSettings.OkWhenCountIsZero), "个数为0时判定OK", RunSection, false),
+            // 原厂 OutputMaskImageGroup（AlgorithmTab 里位于 ImageSourceGroup 之后、RoiSelectGroup 之前，
+            // 属「基本参数」页；Group.xml:2605-2617 单个 Boolean，默认 False）。
+            // 本方该工具的基本参数页尚未迁移，先挂运行参数页末尾，迁页时移回原位。
+            B("OutputMaskImage", nameof(GrayMatchSettings.OutputMaskEnabled), "输出掩膜图像", RunSection, false),
 
             // 结果判断：数量限位
             B("NumLimitEnable", nameof(GrayMatchSettings.CountLimitEnabled), "匹配个数判断", JudgeSection, false),

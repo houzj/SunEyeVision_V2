@@ -149,4 +149,19 @@ public sealed class GrayMatchDisplayContractTests
         Assert.Equal(new[] { "box/center/x", "box/center/y", "center-x", "center-y", "box/angle-degrees", "score" },
             perInstance.Members);
     }
+
+    /// <summary>
+    /// 原厂 Display.xml 的图像对象 <c>Object Name="OutputMask"</c>（语言包 zh-cn.xaml:1971
+    /// 「输出掩膜图像」）决定结果区图像下拉的条目名；掩膜按 DisplayImageListDecorator.cs:269 排末尾。
+    /// </summary>
+    [Fact]
+    public void Result_declares_the_original_output_mask_image_object()
+    {
+        var schema = new GrayMatchTool().ResultSchema;
+        var image = Assert.Single(schema.ImageObjects);
+        Assert.Equal(GrayMatchSchema.Mask, image.PortId);
+        Assert.Equal("输出掩膜图像", image.ObjectName);
+        Assert.True(image.IsMask);
+        Assert.Contains(schema.Outputs, port => port.Id == image.PortId);
+    }
 }

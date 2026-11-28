@@ -55,13 +55,15 @@ public sealed class GrayMatchOutput : IToolOutput, IDisposable, IToolResultRecor
 
     public GrayMatchOutput(GrayMatchSettings settings, GrayMatchResultProjection projection,
         IReadOnlyList<GrayMatchMeasurement> measurements, IReadOnlyList<string> limitMessages,
-        ResultGeometrySnapshot geometry, IReadOnlyList<IDisposable> owned)
+        ResultGeometrySnapshot geometry, IReadOnlyList<IDisposable> owned,
+        IReadOnlyImage? maskImage = null)
     {
         Settings = settings;
         Projection = projection;
         Measurements = measurements;
         LimitMessages = limitMessages;
         ResultGeometry = geometry;
+        MaskImage = maskImage;
         _owned = owned.Distinct<IDisposable>(ReferenceEqualityComparer.Instance).ToArray();
         _values = BuildValues();
         _ = new InputValues(GrayMatchSchema.Outputs, _values);
@@ -72,6 +74,8 @@ public sealed class GrayMatchOutput : IToolOutput, IDisposable, IToolResultRecor
     public IReadOnlyList<GrayMatchMeasurement> Measurements { get; }
     public IReadOnlyList<string> LimitMessages { get; }
     public ResultGeometrySnapshot ResultGeometry { get; }
+    /// <summary>输出掩膜（原厂 OutMask）：仅当「输出掩膜图像」开关打开时非空。</summary>
+    public IReadOnlyImage? MaskImage { get; }
     public bool IsPass => Projection.ModuleStatus != 0;
 
     public IReadOnlyDictionary<string, object?> ToValues()
@@ -97,6 +101,7 @@ public sealed class GrayMatchOutput : IToolOutput, IDisposable, IToolResultRecor
                 GrayMatchSchema.Outputs.Single(port => port.Id == GrayMatchSchema.Boxes).Type,
                 projection.Boxes.Select(Box)),
             [GrayMatchSchema.OutputFixture] = projection.OutputFixture,
+            [GrayMatchSchema.Mask] = MaskImage is null ? null : GrayMatchSchema.FreezeMask(MaskImage),
             [GrayMatchSchema.Rows] = Rows()
         };
     }

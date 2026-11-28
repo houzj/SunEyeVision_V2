@@ -16,6 +16,8 @@ namespace SunEyeVision.UI.Services.Images;
 
 internal sealed partial class ResultWorkspacePresenter
 {
+    // 原件 SetRectHighLight 的选中色固定 #FFFF00（ModuleResultView.xaml.cs:1793）。
+    private static readonly ResultDisplayColor SelectedRectangleColor=new(0xFF,0xFF,0x00);
     private sealed record OutlineGroup(int Index, Point2[] Points, float[] Scores);
     private readonly Dictionary<string,int> _infoTabByNode=new();
     private string? _infoTabNode;
@@ -231,9 +233,9 @@ internal sealed partial class ResultWorkspacePresenter
                     var passed=Member(row,descriptor!.Passed).GetScalar<bool>();
                     var selected = id == selectedId;
                     var selectedColor = selected ? descriptor!.SelectedRectangleColor : null;
-                    // 保留原厂黄色选中语义，同时提高线宽，避免在绿色正常结果
-                    // 和复杂背景上难以辨认当前结果行。
-                    var selectedWidth = selected ? Math.Max(appearance.Graphic.Width + 1, 3) : appearance.Graphic.Width;
+                    // 原厂 SetRectHighLight 只改颜色（#FFFF00），不改线宽；此前的 +1/max(3) 是自拟增强，
+                    // 会让选中框比声明线宽更粗，且在没有声明选中色的工具上仍画成 OK/NG 色（等于没高亮）。
+                    var selectedWidth = appearance.Graphic.Width;
                     if(appearance.Graphic.Visible)
                     {
                         var bounds=Member(row,descriptor!.Rectangle);
@@ -242,7 +244,7 @@ internal sealed partial class ResultWorkspacePresenter
                             new(center.GetField("x").GetScalar<double>(),center.GetField("y").GetScalar<double>()),
                             bounds.GetField("width").GetScalar<double>(),bounds.GetField("height").GetScalar<double>(),
                             bounds.GetField("angle-degrees").GetScalar<double>(),
-                            Color(selectedColor ?? (passed?appearance.Graphic.Ok:appearance.Graphic.Ng)),
+                            Color(selected ? selectedColor ?? SelectedRectangleColor : passed?appearance.Graphic.Ok:appearance.Graphic.Ng),
                             selectedWidth,appearance.Graphic.Opacity));
                     }
                     if (centroidPath is not null && appearance.Centroids is {} centroidStyle)

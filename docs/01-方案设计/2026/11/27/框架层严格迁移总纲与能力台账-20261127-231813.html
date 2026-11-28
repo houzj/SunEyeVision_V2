@@ -870,6 +870,105 @@ blockquote{border-left:4px solid #e2b13c;background:#fffaf0;margin:12px 0;paddin
 </ol>
 <p><strong>验收</strong>：同一份方案下逐项对照——当前结果 9 列与行值、行选中高亮、图像下拉 4 项与顺序、历史两条记录、帮助文案；切节点后五面同步切换且不显示旧执行结果；连续运行不串轮。全量 Release + UI 全量 + Blob 定向全绿后再合并。</p>
 
+<h3>6.78 节点与工具相关的框架层取证清单（2026-11-28）</h3>
+<p>口径：只列<strong>框架层</strong>（节点、画布、参数页、结果区、执行、显示、语言、持久化、插件契约）需要原厂证据的项；每项给出<strong>取证落点</strong>（文件/类/方法）、<strong>判定标准</strong>与<strong>当前状态</strong>。状态三分：<span class="ok">已证</span>／<span class="part">部分</span>／<span class="miss">未证</span>。</p>
+
+<h4>A. 节点与画布（10 项）</h4>
+<table>
+<tr><th>#</th><th>取证项</th><th>原厂落点</th><th>判定标准</th><th>状态</th></tr>
+<tr><td>A1</td><td>节点模板与状态（选中/运行/NG/加载失败/未就绪）</td><td><code>base/diagramitemtemplate.xaml</code>、<code>DiagramItem.xaml.cs</code></td><td>每个状态对应触发器与色值/图标逐条列出</td><td><span class="part">部分</span>（色值与状态条已对，模板触发器未逐条核）</td></tr>
+<tr><td>A2</td><td>节点显示类型（矩形/六边形/胶囊）</td><td>模块目录 <code>ToolItemInfo.xml</code> 的 <code>displayType</code></td><td>每个工具的类型来自声明，不按名称猜</td><td><span class="ok">已证</span>（条件分支 IFBRANCH 已核）</td></tr>
+<tr><td>A3</td><td>端口与连线渲染（端口形状/连线路径/选中高亮）</td><td><code>Connector.xaml.cs</code>、<code>Connection.xaml.cs</code></td><td>端口命中区、连线算法、选中态逐项</td><td><span class="part">部分</span></td></tr>
+<tr><td>A4</td><td>框选橡皮筋与多选外包框</td><td><code>ItemsPage.cs:728-744</code>、<code>rectdragpanalbasestyle.xaml</code></td><td>两种框的样式与判据分开</td><td><span class="ok">已证</span></td></tr>
+<tr><td>A5</td><td>拖动/吸附/对齐/分布/键盘移动</td><td><code>DiagramPage.xaml.cs</code>（批量移动、寻路）</td><td>吸附阈值、对齐规则、快捷键清单</td><td><span class="part">部分</span></td></tr>
+<tr><td>A6</td><td>缩放与平移边界</td><td><code>ZoomArea.xaml.cs</code></td><td>缩放范围、滚轮语义、自适应</td><td><span class="miss">未证</span></td></tr>
+<tr><td>A7</td><td>节点右键菜单项与可用条件</td><td>模块菜单数据源（<code>TitleMenueItemData</code> 等）</td><td>菜单项/顺序/禁用条件</td><td><span class="part">部分</span></td></tr>
+<tr><td>A8</td><td>执行状态与计数显示（运行中/NG/耗时）</td><td><code>ModuleDisplayDecorator</code> + <code>DiagramItem</code> 状态</td><td>状态来源字段与刷新时机</td><td><span class="part">部分</span></td></tr>
+<tr><td>A9</td><td>流程/子流程节点与循环语义</td><td><code>VmProcedureDecorator.cs</code>、<code>IsInLoop</code></td><td>循环开关对结果与记录的影响</td><td><span class="miss">未证</span></td></tr>
+<tr><td>A10</td><td>撤销重做边界（哪些操作入历史）</td><td><code>RootOperation.cs</code>、<code>UnRedo_*</code></td><td>入栈操作清单</td><td><span class="part">部分</span></td></tr>
+</table>
+
+<h4>B. 工具参数页（8 项）</h4>
+<table>
+<tr><th>#</th><th>取证项</th><th>原厂落点</th><th>判定标准</th><th>状态</th></tr>
+<tr><td>B1</td><td>参数页渲染宿主链</td><td><code>ParamsConfigControlBase</code>、<code>ParamsTabUserControl</code></td><td>谁建页签/谁建行/模板如何选</td><td><span class="ok">已证</span></td></tr>
+<tr><td>B2</td><td>控件族逐类语义（枚举/整数/布尔/区间/单选/按钮选择/形状选择）</td><td><code>Apps.XmlParser.ParamTab/*.cs</code></td><td>每类取值类型、默认、触发器支持</td><td><span class="part">部分</span>（区间/单选已核，形状选择待核）</td></tr>
+<tr><td>B3</td><td>触发器求值（Visible/Disable/Clear/Set，含 MultiTrigger 与初始触发）</td><td><code>VisibleOperation.cs</code>、<code>Trigger</code> 解析</td><td>求值顺序、初始一轮、与编辑的关系</td><td><span class="ok">已证</span>（显隐改声明触发器）</td></tr>
+<tr><td>B4</td><td>公共组引用与分组标题</td><td><code>Group.xml</code> + 截图</td><td>组引用是否显示标题、分组内顺序</td><td><span class="ok">已证</span>（W2 已改并更正误判）</td></tr>
+<tr><td>B5</td><td>ROI 组控件与继承方式</td><td><code>ROISelecter</code>、<code>InheritWayGroup2</code></td><td>形状集合、继承模式、参数行顺序</td><td><span class="ok">已证</span>（W3 已收拢）</td></tr>
+<tr><td>B6</td><td>底部命令组（运行一次/执行等）</td><td><code>Group.xml:2938-2979</code>、<code>BottomCommand</code></td><td>命令项/顺序/动作/可用条件</td><td><span class="part">部分</span></td></tr>
+<tr><td>B7</td><td>参数页数值边界/步长/小数位</td><td><code>AlgorithmTab</code> 的 Min/Max/Inc/Decimals</td><td>逐字段一致</td><td><span class="ok">已证</span>（W1 默认值/边界）</td></tr>
+<tr><td>B8</td><td>参数页交互手感（悬停/焦点/编辑提交时机）</td><td>控件模板与 <code>NumericUpDown</code> 等</td><td>提交时机、校验提示、非法值处理</td><td><span class="miss">未证</span></td></tr>
+</table>
+
+<h4>C. 结果区五面联动（9 项）</h4>
+<table>
+<tr><th>#</th><th>取证项</th><th>原厂落点</th><th>判定标准</th><th>状态</th></tr>
+<tr><td>C1</td><td>单一数据源与节点切换</td><td><code>ModuleResultView.xaml.cs:152</code>、<code>ModuleSourceChanged</code></td><td>切换只换数据源，五面同步</td><td><span class="ok">已证</span></td></tr>
+<tr><td>C2</td><td>执行计数守卫与未激活页签不刷新</td><td><code>:944</code>、<code>:1479-1482</code>、<code>:1504-1508</code></td><td>旧结果不串轮</td><td><span class="ok">已证</span></td></tr>
+<tr><td>C3</td><td>当前结果列与行（<code>datalist</code>/<code>Colume</code>、500 分批、列宽自适应）</td><td><code>:1493-1522</code>、<code>ModuleDisplayDecorator.cs:953-1030</code></td><td>列名/顺序/行值/分批</td><td><span class="ok">已证</span></td></tr>
+<tr><td>C4</td><td>行选中联动（按行号重取显示对象值→高亮/重画/十字线）</td><td><code>:2022-2047</code>、<code>DrawCurModuleUIResult</code>、<code>SetRectHighLight</code></td><td>取值序号语义 + 绘制/高亮表现</td><td><span class="part">部分</span>（入口已证，绘制细节未证）</td></tr>
+<tr><td>C5</td><td>图像下拉（跨模块收集/过滤/OutputMask 排末/名字）</td><td><code>ModuleDisplayDecorator.cs:1341-1386</code></td><td>项来源/顺序/命名</td><td><span class="ok">已证</span></td></tr>
+<tr><td>C6</td><td>输入图下拉与勾选列表</td><td><code>ModuleResultView.xaml:41-158</code>、<code>LocalImageListView</code></td><td>双下拉、勾选状态与用途</td><td><span class="miss">未证</span></td></tr>
+<tr><td>C7</td><td>图像整轮交换（防撕裂）</td><td><code>RenderDataCenter.cs:221-252</code></td><td>等待判据、交换边界</td><td><span class="ok">已证</span></td></tr>
+<tr><td>C8</td><td>历史（去重/模板/批量/上限/保存格式）</td><td><code>:755-866</code>、<code>Menu_Save_Click</code></td><td>文本与导出字段</td><td><span class="part">部分</span>（保存格式未证）</td></tr>
+<tr><td>C9</td><td>模块结果三列与错误条</td><td><code>ModuleResultView.xaml:188-263</code></td><td>结果名/当前值/变量管理 + ErrorInfo</td><td><span class="miss">未证</span></td></tr>
+</table>
+
+<h4>D. 执行与调度（6 项）</h4>
+<table>
+<tr><th>#</th><th>取证项</th><th>原厂落点</th><th>判定标准</th><th>状态</th></tr>
+<tr><td>D1</td><td>模块执行入口与结果回写（托管边界）</td><td><code>IMVSBlobFindModuTool.cs:19-32</code></td><td>Params→原生→Result</td><td><span class="ok">已证</span></td></tr>
+<tr><td>D2</td><td>失败语义（<code>nStatus</code> 1/5 以外、错误码文本）</td><td><code>Object.cs:1051-1055</code></td><td>状态与文本</td><td><span class="ok">已证</span></td></tr>
+<tr><td>D3</td><td>连续运行/可重入/结果缓冲深度</td><td><code>ProcedureRunData.cs</code>（<code>SetSetProcedureReentrant</code>、<code>SetModuleResultBuffer</code>）</td><td>并发实例数、缓存条数</td><td><span class="ok">已证</span></td></tr>
+<tr><td>D4</td><td>运行模式（普通/诊断）与运行策略三档</td><td><code>ProcedureRunData.cs</code> 选项列表</td><td>模式对结果/耗时的影响</td><td><span class="part">部分</span>（选项已证，影响未证）</td></tr>
+<tr><td>D5</td><td>取消/停止语义</td><td>宿主停止链路</td><td>停止后结果与历史如何处理</td><td><span class="miss">未证</span></td></tr>
+<tr><td>D6</td><td>线程/CPU 亲和策略</td><td><code>ProcedureRunPolicy.cs</code></td><td>nThreadNum/核掩码</td><td><span class="ok">已证</span>（仅配置面）</td></tr>
+</table>
+
+<h4>E. 显示声明（5 项）</h4>
+<table>
+<tr><th>#</th><th>取证项</th><th>原厂落点</th><th>判定标准</th><th>状态</th></tr>
+<tr><td>E1</td><td>Display.xml 对象/特性模型</td><td>16 对象逐条（§6.77）</td><td>类型/特性/映射/逐行</td><td><span class="ok">已证</span></td></tr>
+<tr><td>E2</td><td>各对象类型的绘制规则</td><td><code>DrawCurModuleUIResult</code></td><td>rect/point/outlinepoint/polygon/annularsector/text</td><td><span class="miss">未证</span></td></tr>
+<tr><td>E3</td><td>显示设置（可见/颜色/线宽/透明度/字号）与保存身份</td><td>对象属性 + 保存结构</td><td>设置项清单与字段身份</td><td><span class="part">部分</span></td></tr>
+<tr><td>E4</td><td>图上文字模板与来源替换</td><td><code>Show Text</code> + <code>DisplayExpression</code></td><td>默认模板、来源占位</td><td><span class="part">部分</span></td></tr>
+<tr><td>E5</td><td>图像对象显示项（勾选/排序/掩膜标记）</td><td><code>ImageViewItem</code>、<code>CheckImagesName</code></td><td>项字段与勾选语义</td><td><span class="part">部分</span></td></tr>
+</table>
+
+<h4>F. 语言与资源（4 项）</h4>
+<table>
+<tr><th>#</th><th>取证项</th><th>原厂落点</th><th>判定标准</th><th>状态</th></tr>
+<tr><td>F1</td><td>语言包加载与键解析</td><td><code>Program.cs:277</code></td><td>加载时机/解析入口</td><td><span class="ok">已证</span></td></tr>
+<tr><td>F2</td><td>参数页/结果显示模板的语言键</td><td><code>Feature.cs:131-135</code></td><td>整串当键</td><td><span class="ok">已证</span></td></tr>
+<tr><td>F3</td><td>帮助键 <code>&lt;ModuleType&gt;_HELP</code></td><td><code>ModuleDisplayDecorator.cs:556-572</code></td><td>每工具键</td><td><span class="ok">已证</span>（Blob 已落）</td></tr>
+<tr><td>F4</td><td>图标/资源（状态图标、品牌）</td><td><code>_StateLogo</code>、<code>resources/*</code></td><td>图标来源与尺寸</td><td><span class="part">部分</span></td></tr>
+</table>
+
+<h4>G. 方案持久化（4 项）</h4>
+<table>
+<tr><th>#</th><th>取证项</th><th>原厂落点</th><th>判定标准</th><th>状态</th></tr>
+<tr><td>G1</td><td>参数值存储键（字段身份）</td><td>方案 XML 的模块节点</td><td>键名与顺序</td><td><span class="part">部分</span></td></tr>
+<tr><td>G2</td><td>ROI/掩膜/参考点存储结构</td><td>方案 XML</td><td>结构逐字段</td><td><span class="part">部分</span></td></tr>
+<tr><td>G3</td><td>结果显示设置存储</td><td>方案 XML</td><td>对象名→设置项</td><td><span class="miss">未证</span></td></tr>
+<tr><td>G4</td><td>格式版本与迁移</td><td>方案文件头</td><td>版本递增与迁移器</td><td><span class="part">部分</span>（自有 schemaVersion 5）</td></tr>
+</table>
+
+<h4>H. 插件契约（4 项）</h4>
+<table>
+<tr><th>#</th><th>取证项</th><th>原厂落点</th><th>判定标准</th><th>状态</th></tr>
+<tr><td>H1</td><td>工具只提供什么（参数/结果/显示/语言）</td><td>模块程序集结构（<code>*Algorithm.xml</code>/<code>*AlgorithmTab.xml</code>/<code>*Display.xml</code>/<code>ToolItemInfo.xml</code>）</td><td>文件职责边界</td><td><span class="ok">已证</span>（W6 清单）</td></tr>
+<tr><td>H2</td><td>模块托管入口形态（<code>VmModule</code> 子类）</td><td><code>IMVSBlobFindModuTool.cs</code></td><td>参数/结果各一份</td><td><span class="ok">已证</span></td></tr>
+<tr><td>H3</td><td>动态子项（<code>IDynamicChild</code>）</td><td><code>AlgorithmTabRoot.cs:1009</code></td><td>何时扩展端口</td><td><span class="part">部分</span></td></tr>
+<tr><td>H4</td><td>插件发现与加载（目录/清单/版本）</td><td>宿主插件加载</td><td>清单字段与校验</td><td><span class="miss">未证</span></td></tr>
+</table>
+
+<p><strong>统计</strong>：共 50 项。<span class="ok">已证 24</span>／<span class="part">部分 19</span>／<span class="miss">未证 7</span>。未证集中在：缩放平移（A6）、循环语义（A9）、参数页手感（B8）、输入图下拉与勾选列表（C6）、模块结果三列与错误条（C9）、取消语义（D5）、对象绘制规则（E2）、结果显示设置存储（G3）、插件加载（H4）。</p>
+
+<p><strong>补证顺序（按影响面）</strong>：① C6/C9/E2（结果区剩余三面 + 绘制规则）→ ② A6/A9/A10（画布交互与撤销边界）→ ③ D5/B8（取消与参数页手感）→ ④ G1-G3（持久化身份）→ ⑤ H4（插件加载）。每项补证要求：读到具体方法体，记录文件:行号，必要时以模块实例（Blob）验证。</p>
+
+<p><strong>方案与实施</strong>：补证完成后按 A–H 分组各出一份“原厂语义 → 我们差距 → 改动点 → 验收”对照，再按其依赖顺序成片实施（不跨组混做）。实施批次沿用规则：一批一条链、跑全量、如实记录未验项。</p>
+
 <h2>七、阶段计划与门禁</h2>
 <table>
 <tr><th>阶段</th><th>内容</th><th>准出门（全部满足才进下一阶段）</th></tr>

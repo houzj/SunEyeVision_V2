@@ -635,6 +635,18 @@ blockquote{border-left:4px solid #e2b13c;background:#fffaf0;margin:12px 0;paddin
 <p><strong>验证</strong>：全量 Release 0 错误；Blob Runtime 155/155；<code>Tool=BlobAnalysis</code> 4/4（声明扩展不改变现有装配行为）。</p>
 <p><strong>下一步</strong>：框架新增规格工厂（<code>RoiEditDeclaration</code> + <code>CompiledParameterPage</code> 呈现 → <code>RoiGroupComposerSpec</code>），标签全部取 <code>DisplayName</code>/选项取 <code>IntegerRadios</code>，缺标签直接报错；随后按 <code>RoiGroups</code> 的页/组自动挂接，工具删除手写规格。</p>
 
+<h3>6.56 组装的分层对照与规格工厂（#31/#28，2026-11-28）</h3>
+<p><strong>原厂分层（实测）</strong>：<code>ROISelecter : NameValueItem</code>（<code>XmlParser/Apps.XmlParser/Apps.XmlParser.ParamTab/ROISelecter.cs:28</code>）是纯数据对象，只含 <code>SelectType</code>/<code>RoiMaxNum</code>/<code>CurValue</code> 等字段；<code>ROISelecterHolder : FrameworkElement</code>（<code>WpfControls/VMControls.WPF.Base/ROISelecterHolder.cs:13</code>）是平台控件；两者由平台数据模板按 <code>DisplayType</code> 连接。模块目录里没有任何组装代码。故原厂的「组装」整体在平台，模块只提供 XML。</p>
+<p><strong>本方对照</strong>：数据对象等价物 <code>RoiEditDeclaration</code>/<code>RoiGroupDeclaration</code> 已有，控件工厂 <code>NativeRoiGroupComposer</code> 也在 <code>Plugin.Wpf</code>，缺的只是「平台自动触发」这一环——<code>RoiEdit</code> 被 <code>DesktopToolPresentation.cs:33</code> 注入后无人消费，于是每个工具自己调 composer 并手工挂接。</p>
+<p><strong>本轮落地</strong>：新增 <code>RoiGroupComposerSpecFactory</code>，把「声明 → 组装规格」变成平台能力：模式、继承方式、来源字段、矩形/环形参数行全部由 <code>RoiInheritanceSpec</code> 推出；区域类型/掩膜图/输出掩膜来自 <code>RoiEditDeclaration</code> 的三个字段身份；行标签取参数页呈现，取不到时用成员名（与原厂由控件按成员名取语言资源一致）。缺继承规格直接报错。</p>
+<p><strong>验证</strong>：全量 Release 0 错误；Blob 155/155；<code>Tool=BlobAnalysis</code> + <code>ParameterDeclaration*</code> 43/43；新增 3 条框架单测。</p>
+<p><strong>下一步</strong>：在 <code>DeclaredSettingsView</code> 的页面回调前自动调用该工厂并挂接，工具删除手写规格；随后处理「语言由平台提供」这一层（详见 6.57）。</p>
+
+<h3>6.57 语言归属：应由平台提供，工具不再自带语言文件（#31，2026-11-28）</h3>
+<p><strong>原厂证据</strong>：模块目录实测 11 个文件（2 dll + 6 xml + 3 png），<b>没有语言文件</b>；文案键（如 <code>RunParam_Threshold Mode</code>）由平台全局语言包解析。</p>
+<p><strong>本方现状</strong>：<code>BlobLanguageZhCn/EnUs.xaml</code> 随工具嵌入，因为「解析 + 编译」发生在工具内（<code>BlobDeclarations.Compile</code>），工具拿不到平台语言字典。这是结构差异导致的重复，不是原厂做法。</p>
+<p><strong>目标</strong>：把「声明资产 → 编译参数页」收进平台服务，语言由平台字典注入；工具只保留 XML 资源，删除自带语言文件。过渡方案是由平台提供注入通道（工具编译时向平台要字典），先去掉工具内语言资产。</p>
+
 <h2>七、阶段计划与门禁</h2>
 <table>
 <tr><th>阶段</th><th>内容</th><th>准出门（全部满足才进下一阶段）</th></tr>

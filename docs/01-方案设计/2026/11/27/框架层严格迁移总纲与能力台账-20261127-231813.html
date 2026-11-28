@@ -790,6 +790,86 @@ blockquote{border-left:4px solid #e2b13c;background:#fffaf0;margin:12px 0;paddin
 <p><strong>可观察变化</strong>：Blob 选中时帮助页显示原厂语言包文案；<code>ImageLoad</code> 原先那段自编文案删除后显示「未提供工具帮助」——要补回内容须先确认它对应哪个原厂模块的帮助键（语言包存在 <code>ImageCollectModu_HELP</code> 等），属取证决定。</p>
 <p><strong>验证</strong>：UI 全量 442/442（含新增 2 项：Blob 帮助来自语言包、无声明工具显示空）；Blob 156/156；Inspection 153/153。</p>
 
+<h3>6.77 结果区五面联动·完整取证（2026-11-28）</h3>
+<p><strong>取证范围</strong>：<code>ModuleResultView.xaml/.cs</code>、<code>ModuleDisplayDecorator.cs</code>、<code>RenderDataCenter.cs</code>、<code>Apps.XmlParser.Object.cs</code>、<code>FeatureBase.cs</code>、<code>VmIOManager.cs</code>、<code>IMVSBlobFindModuDisplay.xml</code>。以下规则全部读到实现，不是概览。</p>
+
+<p><strong>一、单一数据源与切换</strong></p>
+<ul>
+<li>所有页签绑同一个 <code>m_CurrentInfo</code>（当前模块的 <code>ModuleDisplayDecorator</code>）。切换节点只换数据源：<code>ModuleSource</code> 依赖属性（<code>ModuleResultView.xaml.cs:152</code>）→ <code>ModuleSourceChanged</code> → 重建 decorator。</li>
+<li>新鲜度守卫：<code>ModuleSource?.ExecuteCount == ExecuteCount</code>（<code>:944</code>）；<code>RefreshDataListResult</code> 里还有 <code>ModuleSource.IsForbidden &amp;&amp; ExecuteCount != ExecuteCount</code> → 清空当前结果（<code>:1504-1508</code>）。</li>
+<li>页签未激活不刷新：<code>if (InfoTab.SelectedItem != CurResultTabItem) return;</code>（<code>:1479-1482</code>）。</li>
+</ul>
+
+<p><strong>二、当前结果（表）</strong></p>
+<ul>
+<li>列名来自 <code>datalist</code> 对象的 <code>Colume</code> 特性，直接 <code>Split(',')</code>（<code>:1493-1495</code>）；没有 <code>Colume</code> 就清空表并移除列（<code>:1496-1502</code>）。</li>
+<li>行数据来自同一个 <code>datalist</code> 的值：<code>obj.GetValue(uint.MaxValue) as List&lt;object&gt;</code>，每项是一个 <code>DataList</code>，<code>DataList.Colume[j]</code> 即该行第 j 列的值（<code>:1510-1514</code>）。</li>
+<li>行构建：<code>序号 = 行下标</code>，随后按 <code>Colume</code> 名逐列写属性（<code>ModuleDisplayDecorator.cs:953-1000</code>）；超过 500 行分批插入，滚动到接近边界再补（<code>:1002-1030</code>、<code>CurResultScrollCommandExcute</code>）。</li>
+<li>列宽按本列最大字符长度自适应（<code>:1517-1522</code>）。</li>
+</ul>
+
+<p><strong>三、行选中 → 图形联动</strong></p>
+<ul>
+<li><code>m_ResultDataGrid_SelectionChanged</code>（<code>ModuleResultView.xaml.cs:2022-2047</code>）：取 <code>selectIndex = 行下标 + 1</code>；清空图形层与外部图形；<code>AddCrossLine()</code>；然后遍历本模块 Display 列表里 <code>IsDisplay</code> 且非图像/像素图的每个对象：<code>ClearValueStore()</code> → <code>GetValue(ExecuteCount)</code> 取该序号那份数据 → <code>SetRectHighLight</code> → <code>DrawCurModuleUIResult</code>。</li>
+<li>含义：当前结果行不是独立数据，而是「按行序号向显示对象重取一份值」；高亮与重画共用这次取值。</li>
+</ul>
+
+<p><strong>四、图像下拉</strong></p>
+<ul>
+<li>来源是<strong>前序模块 + 本模块</strong>的 Display 列表里 <code>TypeA=="image"</code>（含 <code>pixelinfoimage</code>、<code>PointCloud3DImage</code>）的对象（<code>ModuleDisplayDecorator.cs:1341-1362</code>）。</li>
+<li>过滤：只保留映射到图像类 VmIO 的对象——前序模块查 Outputs，本模块查 Inputs（模块集另有规则）；<code>OutputMask</code> 固定排到最后（<code>:1372-1375</code>）。</li>
+<li>显示名 = <code>&lt;模块名&gt;.&lt;语言包解析的对象名&gt;</code>；每项 <code>ImageViewItem{DisplayName,DisplayValue=GetDirectMappingIO(),DisplayObject,IsEnable}</code>（<code>:1376-1386</code>）。</li>
+<li>选中图像进 <code>RenderDataCenter</code> 的 <code>"SelectedImage"</code> 槽，另有 <code>"SelectedInputImage"</code>（<code>RenderDataCenter.cs:94-140</code>）；无新值时可回退对象当前值（<code>ModuleResultView.xaml.cs:554-572</code>）。</li>
+</ul>
+
+<p><strong>五、图像整轮交换（防撕裂）</strong></p>
+<ul>
+<li>图像/图形先入缓冲仓库；<code>BeforeExchange(executeCount)</code> 置位，<code>Exchange(procID, executeCount)</code> 先 <code>while (Object.GetDataSendFinishState(procID, executeCount)) Thread.Sleep(3)</code> 等整轮数据到齐，再交换（<code>RenderDataCenter.cs:221-252</code>）。</li>
+</ul>
+
+<p><strong>六、历史（记录）</strong></p>
+<ul>
+<li>只遍历 <code>Type=="datarecord"</code> 的对象（<code>ModuleDisplayDecorator.cs:781</code>）；<code>AddRecord</code> 用 <code>nExecuteCount</code> 去重（回调线程与查询线程分别判定，<code>:757-782</code>）。</li>
+<li>文本由 <code>Object.GetRecordContent</code> 生成（<code>Object.cs:1051-1093</code>），模板/映射/逐行来自 <code>datarecord</code> 的 <code>Content</code> 特性；模板是语言键（<code>Feature.cs:131-135</code>）。</li>
+<li>批量入列：<code>RefreshRecordTimerTick</code> 每 300ms 插入，上限 500（<code>:846-866</code>）。</li>
+</ul>
+
+<p><strong>七、帮助</strong></p>
+<ul>
+<li>帮助页签绑 <code>m_CurrentInfo.HelperContent</code>（<code>ModuleResultView.xaml:330-332</code>）；值为 <code>ModuleTypeName + "_HELP"</code>，语言绑定解析（<code>ModuleDisplayDecorator.cs:556-572</code>）。<strong>已实现</strong>（§6.76）。</li>
+</ul>
+
+<p><strong>八、Blob 的 Display.xml 实例（逐对象解析结果）</strong></p>
+<ul>
+<li>16 个对象；4 个图像对象：<code>Display Input Image</code>、<code>Display Blob Image</code>、<code>Display Binary Image</code>、<code>OutputMask</code>（其中只 <code>OutputMask</code> 固定排末）。</li>
+<li>2 条 <code>datarecord</code>（汇总结 <code>ModuStatus,BlobNum,TotalArea</code>；逐 Blob <code>Area,Perimeter,CentroidX,CentroidY,Angle</code>，<code>ArrayMatch=true</code>）。</li>
+<li><code>datalist</code> 的 <code>Colume</code> 9 列：<code>Area,Perimeter,CentroidX,CentroidY,Angle,LongAxis,ShortAxis,Circularity,Rectangularity</code>。</li>
+<li><code>Show Text</code> 的 <code>Content="Blob Area:{0}" Mapping="Area"</code> 是图上文字模板（非记录）。</li>
+<li>其余对象：<code>Blob</code>、<code>Blob Max Area Inner Rect</code>、<code>ROI</code>（rect，含 CenterX/CenterY/Width/Height/Angle/Tips/Status(/Num)）；<code>Contour Point</code>（outlinepoint：OutLineInfo/Num）；<code>Fixtured Point</code>/<code>Unfixtured Point</code>（point）；<code>ExternROI</code>（polygon：PointNum/PointXArray/PointYArray/FillColor/Status）；<code>Annular</code>（annularsector：中心/内外半径/起止角/Tips/Status）。</li>
+</ul>
+
+<p><strong>九、与我们的现状对照</strong></p>
+<table>
+<tr><th>面</th><th>原厂规则</th><th>我们</th><th>缺口</th></tr>
+<tr><td>当前结果</td><td>列=<code>Colume</code>；行=<code>datalist.GetValue</code>；序号=下标；500 分批</td><td>列在自造 <code>Table</code>；行由发布值构建</td><td>列与行都要改按 <code>datalist</code>/<code>Colume</code></td></tr>
+<tr><td>行选中联动</td><td>按行序号重取显示对象值→高亮/重画/十字线</td><td>无按行重取</td><td>缺整条联动</td></tr>
+<tr><td>图像下拉</td><td>前序+本模块 Display 的 image 对象，按图像类 VmIO 过滤，<code>OutputMask</code> 排末，名字=模块名.对象名</td><td>按输出端口/声明图像对象</td><td>来源与过滤规则不同</td></tr>
+<tr><td>图像渲染</td><td>按 executeCount 整轮交换</td><td>发布快照</td><td>无整轮等待/交换</td></tr>
+<tr><td>历史</td><td>datarecord + 去重 + 300ms 批量 + 500 上限</td><td>已按声明生成；上限 500</td><td>缺 <code>nExecuteCount</code> 去重键（用调用身份近似）</td></tr>
+<tr><td>帮助</td><td><code>&lt;ModuleType&gt;_HELP</code> 语言包</td><td>已完成</td><td>—</td></tr>
+<tr><td>模块结果树</td><td><code>ResultData</code> + 按显示对象/映射取节点</td><td>按自定义 <code>OutputNodes</code></td><td>树节点身份需改为显示对象 + 结果名</td></tr>
+</table>
+
+<p><strong>十、成片实施顺序（一条链，四个面一次交付）</strong></p>
+<ol>
+<li><b>结果值名映射</b>：工具声明「原厂结果名 → 现端口」映射（原厂无这一步，因为端口即名字）；平台据此把 <code>Colume</code>/<code>Mapping</code> 解析到具体端口。</li>
+<li><b>当前结果表</b>：列/行按 <code>datalist</code>+<code>Colume</code> 构建（含 500 分批与列宽自适应）。</li>
+<li><b>行选中联动</b>：按行序号重取显示对象值 → 高亮 + 重画；对应我们的“结果行 → 图形层”链路一次接通。</li>
+<li><b>图像下拉与整轮刷新</b>：图像项按原厂来源与过滤规则生成；快照发布改为按执行身份整轮生效（等价 <code>BeforeExchange/Exchange</code>）。</li>
+<li><b>模块结果树</b>：节点身份改为显示对象 + 结果名（与 1 同步）。</li>
+</ol>
+<p><strong>验收</strong>：同一份方案下逐项对照——当前结果 9 列与行值、行选中高亮、图像下拉 4 项与顺序、历史两条记录、帮助文案；切节点后五面同步切换且不显示旧执行结果；连续运行不串轮。全量 Release + UI 全量 + Blob 定向全绿后再合并。</p>
+
 <h2>七、阶段计划与门禁</h2>
 <table>
 <tr><th>阶段</th><th>内容</th><th>准出门（全部满足才进下一阶段）</th></tr>

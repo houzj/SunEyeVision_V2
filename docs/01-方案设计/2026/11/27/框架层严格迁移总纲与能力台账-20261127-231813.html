@@ -1903,6 +1903,34 @@ blockquote{border-left:4px solid #e2b13c;background:#fffaf0;margin:12px 0;paddin
 <p><strong>本方改动</strong>：<code>SolutionDocumentReader</code> 的显示默认值补全原先只覆盖 <code>Required</code> 的显示端口（<code>:93</code>），现改为对<strong>全部显示端口</strong>补 <code>DisplayDefaults</code>——补全条件与 <code>Required</code> 解耦，对齐原件的"逐个特性回退"。对当前所有工具是等价改动（显示端口都按 <code>Port</code> 默认 <code>Required=true</code> 声明），但可消除"新增可选显示端口后旧方案缺字段即报错"的隐患。</p>
 <p><strong>有意分歧（记录，不跟随）</strong>：原件把类型转换失败也静默回退默认值；本方按 rule-008/rule-015 报错而不静默降级。即缺字段 → 补默认值（同原件）；值存在但不合法 → 报错（不跟随原件的 <code>catch {}</code>）。</p>
 
+<h3>6.135 G1 续：14 个已实现工具的结果表列逐条核对（2026-11-28）</h3>
+<p>取证方式：直接读各模块目录的 <code>*Display.xml</code>，取 <code>Type="datalist"</code> 对象的 <code>Feature Name="Colume"</code>（列名表）与 <code>Feature Name="Num"</code>。<strong>注意 <code>Colume</code> 是 Feature 的值、不是属性</strong>（早前按 <code>Colume="..."</code> 抓取会全部落空）。</p>
+<table>
+<tr><th>工具（原厂模块）</th><th>原厂 <code>Colume</code></th><th><code>Num</code></th><th>本方列</th><th>状态</th></tr>
+<tr><td>Blob 分析（<code>IMVSBlobFindModu</code>）</td><td>Area,Perimeter,CentroidX,CentroidY,Angle,LongAxis,ShortAxis,Circularity,Rectangularity</td><td>0 / BlobNum（<code>ArrayMatch="true"</code>）</td><td class="ok">同名 9 列</td><td class="ok">一致</td></tr>
+<tr><td>Blob 标签（<code>IMVSBlobFindLabelsModu</code>）</td><td>ClassLabel,LabelValue,Area,Perimeter,CentroidX,CentroidY,Angle,LongAxis,ShortAxis,Circularity,Rectangularity</td><td>0 / BlobNum</td><td class="part">10 列（<code>ClassLabel</code> 与 <code>LabelValue</code> 合并为一列「标签值」）</td><td class="miss">缺 1 列（需算法区分分类标签与标签值）</td></tr>
+<tr><td>圆查找（<code>IMVSCircleFindModu</code>）</td><td>CenterX,CenterY,Radius,FitError</td><td>0 / EdgePointNum</td><td class="ok">4 列</td><td class="ok">一致</td></tr>
+<tr><td>直线查找（<code>IMVSLineFindModu</code>）</td><td>LineStartPointX,LineStartPointY,LineEndPointX,LineEndPointY,LineAngle,LineFitError</td><td>0 / EdgePointNum</td><td class="ok">6 列</td><td class="ok">一致</td></tr>
+<tr><td>轮廓匹配（<code>IMVSContourMatchModu</code>）</td><td>MatchBoxCenterX,MatchBoxCenterY,MatchPointX,MatchPointY,MatchBoxAngle,<b>MatchScale</b>,<b>MatchScaleX</b>,<b>MatchScaleY</b>,MatchScore,<b>MatchModelName</b></td><td>0 / MatchOutlineNum</td><td class="part">7 列</td><td class="miss">缺 3 列：ScaleX/ScaleY 需算法给各向异性缩放，ModelName 需算法回传模型名</td></tr>
+<tr><td>灰度匹配（<code>IMVSGrayMatchModuVA</code>）</td><td>MatchBoxCenterX,MatchBoxCenterY,MatchPointX,MatchPointY,MatchBoxAngle,MatchScore</td><td>0 / MatchNum</td><td class="ok">6 列</td><td class="ok">一致</td></tr>
+<tr><td>标记查找（<code>IMVSMarkFindModu</code>）</td><td>MatchBoxCenterX,MatchBoxCenterY,MatchPointX,MatchPointY,MatchBoxAngle,<b>MatchScaleX</b>,<b>MatchScaleY</b>,MatchScore</td><td>0 / MatchOutlineNum</td><td class="part">7 列</td><td class="miss">缺 1 列：本方只有各向同性 <code>scale</code></td></tr>
+<tr><td>圆圆测量（<code>IMVSC2CMeasureModu</code>）</td><td>Angle,Dist,PointInter1x,PointInter1y,PointInter2x,PointInter2y,C2CType</td><td>1 / NULL</td><td class="ok">7 列</td><td class="ok">一致</td></tr>
+<tr><td>点点测量（<code>IMVSP2PMeasureModu</code>）</td><td>P2P1Angle,P2P1Dist,PointMidX,PointMidY</td><td>1 / NULL</td><td class="ok">4 列</td><td class="ok">一致</td></tr>
+<tr><td>像素统计 VA（<code>IMVSPixelCountModuVA</code>）</td><td>Count,Ratio（<strong>无</strong> <code>ArrayMatch</code>）</td><td>1 / NULL</td><td class="part">2 列，按阈值区间逐行</td><td class="part">列名一致；行数由算法发布条数决定，Display.xml 无法判定</td></tr>
+<tr><td>颜色提取（<code>IMVSColorExtractModu</code>）</td><td colspan="2">无 <code>datalist</code> 对象（仅有 <code>datarecord</code>）</td><td>属性列表 4 项</td><td class="ok">结构一致：原厂该工具结果区没有行表</td></tr>
+<tr><td>帧平均（<code>IMVSFrameMeanModu</code>）</td><td colspan="2">无 <code>datalist</code></td><td>属性列表 3 项</td><td class="ok">结构一致</td></tr>
+<tr><td>划片拆分（<code>IMVSDivideImageModu</code>）</td><td colspan="2">无 <code>datalist</code></td><td>属性列表 4 项</td><td class="ok">结构一致</td></tr>
+<tr><td>图像源（<code>ImageSourceModule</code>）</td><td colspan="2">无 <code>datalist</code>（2 条 <code>datarecord</code>）</td><td>属性列表 6 项</td><td class="ok">结构一致（记录见 §6.131/§6.133）</td></tr>
+</table>
+<p><strong>行数与单元格的真实来源（已证）</strong>：<code>ModuleDisplayDecorator.RefreshCurrentResultList</code>（<code>decompiled/WpfControls/VMControls.WPF.DataForUI/ModuleDisplayDecorator.cs:953-1010</code>）——</p>
+<ul>
+<li><strong>行数 = <code>curDatas.Count</code></strong>，即算法发布的 <code>DataList</code> 元素条数；<code>Num</code> 完全不参与行装配；</li>
+<li>每行取 <code>(curDatas[i] as DataList).Colume</code> 这个 <code>object[]</code>，按 <code>Colume</code> 列名数组的顺序逐项 <code>ToString()</code> 作为单元格文本；</li>
+<li>列头只来自 <code>Feature Name="Colume"</code> 的逗号分隔名，行数据完全由算法侧决定。</li>
+</ul>
+<p>因此 <code>Num</code> 的含义仍<strong>未证</strong>（它作用于 datalist 值生成，不在已反编译代码里），而<strong>行数不可能由 Display.xml 判定</strong>——它取决于模块发布多少条 <code>DataList</code>。具体到像素统计：原厂是否"每阈值区间一条 DataList"，Display.xml 证不了，需看算法结果结构（运行期）。所以<strong>不得因为看到 <code>Num=1</code> 就把本方的逐区间行改成单行</strong>；同理，圆查找 <code>Num=0/EdgePointNum</code> 也不代表"每个边缘点一行"。</p>
+<p><strong>后续取证点</strong>：像素统计的算法结果（<code>IMVS_MODULE_RESULT_INFO_LIST_EX_Data</code> 里 datalist 的条数），属运行期行为，需实机或算法侧取证。</p>
+
 <h2>七、阶段计划与门禁</h2>
 <table>
 <tr><th>阶段</th><th>内容</th><th>准出门（全部满足才进下一阶段）</th></tr>

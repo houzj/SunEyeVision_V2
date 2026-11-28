@@ -46,7 +46,8 @@ public sealed class MarkFindSession : IToolSession<MarkFindSettings, MarkFindOut
     }
 
     private sealed record Candidate(long ElementId, double CenterX, double CenterY, double AngleDegrees, double Score,
-        HRegion Region, MarkFindBox Box, IReadOnlyList<Point2> Outline, bool Passed, IReadOnlyList<string> FailedLimits);
+        double Scale, HRegion Region, MarkFindBox Box, IReadOnlyList<Point2> Outline, bool Passed,
+        IReadOnlyList<string> FailedLimits);
 
     private static MarkFindOutput Execute(ToolInvocation<MarkFindSettings> invocation)
     {
@@ -94,7 +95,8 @@ public sealed class MarkFindSession : IToolSession<MarkFindSettings, MarkFindOut
                     cancellation.ThrowIfCancellationRequested();
                     var captured = HalconResourceBridge.CaptureRegion(candidate.Region, MarkFindSchema.ImageFrame, frame, outputResources);
                     measurements.Add(new(candidate.ElementId, candidate.CenterX, candidate.CenterY, candidate.AngleDegrees,
-                        candidate.Score, candidate.Box, candidate.Outline, captured, candidate.Passed, candidate.FailedLimits));
+                        candidate.Score, candidate.Scale, candidate.Box, candidate.Outline, captured, candidate.Passed,
+                        candidate.FailedLimits));
                 }
                 var modulePassed = judged.Overall && measurements.Count > 0 && measurements.All(item => item.Passed);
                 // 原厂 OutMask：把全部匹配目标的区域并集栅格成 255/0 灰度图；
@@ -182,6 +184,11 @@ public sealed class MarkFindSession : IToolSession<MarkFindSettings, MarkFindOut
             : 0);
         using var greediness = new HTuple(Greediness);
 
+        // 原厂不搜索缩放：IMVSMarkFindModuAlgorithmTab.xml:145/236/271 的 RangScale/RangScaleX/
+        // RangScaleY 均 IsAbandon="True" + CustomVisible=False，且内层 ScaleStart/ScaleEnd(:156/:167)
+        // 与 ScaleXStart/End(:247/:258)、ScaleYStart/End(:282/:293) 的 CurValue/DefaultValue 都是 1
+        // ——范围是 [1,1]。HALCON 的 FindShapeModel 不返回缩放（等比模型恒为 1），因此两个
+        // 「尺度」输出就取模型尺度常量 1，与原厂一致，不是猜值。
         HOperatorSet.FindShapeModel(reduced, modelId, angleStart, angleExtent, minScore, numMatches, maxOverlap,
             subPixel, numLevels, greediness, out var rows, out var columns, out var angles, out var scores);
         using (rows) using (columns) using (angles) using (scores)
@@ -213,7 +220,8 @@ public sealed class MarkFindSession : IToolSession<MarkFindSettings, MarkFindOut
                                 var box = new MarkFindBox(boxColumn.D, boxRow.D, length1.D * 2, length2.D * 2,
                                     NormalizeDegrees(-boxPhi.D * 180d / Math.PI));
                                 candidates.Add(new(index + 1, boxColumn.D, boxRow.D, NormalizeDegrees(angles[index].D * 180d / Math.PI),
-                                    scores[index].D, new HRegion(boxRegion), box, outline, true, Array.Empty<string>()));
+                                    scores[index].D, 1d, new HRegion(boxRegion), box, outline, true,
+                                    Array.Empty<string>()));
                             }
                         }
                     }

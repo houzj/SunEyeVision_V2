@@ -12,16 +12,14 @@ public sealed record MarkFindMeasurement(
     double CenterY,
     double AngleDegrees,
     double Score,
+    double Scale,
     MarkFindBox Box,
     IReadOnlyList<Point2> Outline,
     IReadOnlyRegion Region,
     bool Passed,
     IReadOnlyList<string> FailedLimits);
 
-/// <summary>
-/// 原件输出的中立投影。原件支持的缩放搜索在本框架未实现，缩放保持 <c>null</c> 并列入
-/// <see cref="Unavailable"/>，结果页显示“不可用”而不是 0。
-/// </summary>
+/// <summary>原件输出的中立投影。</summary>
 public sealed record MarkFindResultProjection(
     int ModuleStatus,
     double ModuleRunTime,
@@ -29,6 +27,8 @@ public sealed record MarkFindResultProjection(
     IReadOnlyList<float> Scores,
     IReadOnlyList<Point2> MatchPoints,
     IReadOnlyList<float> Angles,
+    IReadOnlyList<float> ScaleX,
+    IReadOnlyList<float> ScaleY,
     IReadOnlyList<MarkFindBox> Boxes,
     RecordValue? OutlinePoints,
     RecordValue? OutputFixture,
@@ -37,7 +37,7 @@ public sealed record MarkFindResultProjection(
     public static MarkFindResultProjection Create(IReadOnlyList<MarkFindMeasurement> measurements, bool modulePassed,
         double runTimeMilliseconds, RecordValue? fixture)
     {
-        var unavailable = new HashSet<string>(StringComparer.Ordinal) { nameof(Scales) };
+        var unavailable = new HashSet<string>(StringComparer.Ordinal);
         var outline = Outline(measurements);
         if (outline is null) unavailable.Add(nameof(OutlinePoints));
         return new(
@@ -47,14 +47,15 @@ public sealed record MarkFindResultProjection(
             Scores: Array.AsReadOnly(measurements.Select(item => (float)item.Score).ToArray()),
             MatchPoints: Array.AsReadOnly(measurements.Select(item => new Point2(item.CenterX, item.CenterY)).ToArray()),
             Angles: Array.AsReadOnly(measurements.Select(item => (float)item.AngleDegrees).ToArray()),
+            // 原厂 RangScale/RangScaleX/RangScaleY 均 IsAbandon（不搜索缩放），
+            // 因此 X/Y 尺度都等于模型尺度（MarkFindSession 给出的常量 1）。
+            ScaleX: Array.AsReadOnly(measurements.Select(item => (float)item.Scale).ToArray()),
+            ScaleY: Array.AsReadOnly(measurements.Select(item => (float)item.Scale).ToArray()),
             Boxes: Array.AsReadOnly(measurements.Select(item => item.Box).ToArray()),
             OutlinePoints: outline,
             OutputFixture: fixture,
             Unavailable: unavailable);
     }
-
-    /// <summary>缩放搜索未实现：该端口任何情况下都不可用，不补 1 或 0 伪装成功。</summary>
-    public IReadOnlyList<float>? Scales => null;
 
     private static RecordValue? Outline(IReadOnlyList<MarkFindMeasurement> measurements)
     {
@@ -150,7 +151,8 @@ public sealed class MarkFindOutput : IToolOutput, IDisposable, IToolResultRecord
                 MarkFindSchema.Outputs.Single(port => port.Id == MarkFindSchema.MatchPoints).Type,
                 projection.MatchPoints.Select(point => (object?)MarkFindSchema.Point(point.X, point.Y))),
             [MarkFindSchema.Angles] = Numbers(MarkFindSchema.Angles, projection.Angles),
-            [MarkFindSchema.Scales] = null,
+            [MarkFindSchema.ScaleX] = Numbers(MarkFindSchema.ScaleX, projection.ScaleX),
+            [MarkFindSchema.ScaleY] = Numbers(MarkFindSchema.ScaleY, projection.ScaleY),
             [MarkFindSchema.Boxes] = new SequenceValue(
                 MarkFindSchema.Outputs.Single(port => port.Id == MarkFindSchema.Boxes).Type,
                 projection.Boxes.Select(Box)),
@@ -178,7 +180,6 @@ public sealed class MarkFindOutput : IToolOutput, IDisposable, IToolResultRecord
             ["center-x"] = measurement.CenterX,
             ["center-y"] = measurement.CenterY,
             ["angle-degrees"] = measurement.AngleDegrees,
-            ["scale"] = null,
             ["score"] = measurement.Score,
             ["box"] = MarkFindSchema.FreezeBox(measurement.Box.CenterX, measurement.Box.CenterY,
                 measurement.Box.Width, measurement.Box.Height, measurement.Box.AngleDegrees),

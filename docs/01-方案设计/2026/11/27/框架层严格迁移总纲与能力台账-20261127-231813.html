@@ -1974,6 +1974,7 @@ blockquote{border-left:4px solid #e2b13c;background:#fffaf0;margin:12px 0;paddin
 <p><strong>四、契约约束（本轮实测）</strong>：给 <code>ResultColumnDescriptor</code> 这类 <code>record</code> 增参数属<strong>二进制不兼容</strong>——未重编的工具 DLL 会在运行期抛 <code>MissingMethodException</code>（本轮先只编了 ContourMatch/BlobLabels，Inspection 测试随即 24 项红）。必须整仓 <code>-t:Rebuild</code>；本轮已全量重建并跑通。</p>
 
 <h3>6.138 标记查找的缩放列：先删自造列，再补缩放搜索（2026-11-28）</h3>
+<p class="miss"><strong>已被 §6.143 更正</strong>：本节「原厂 <code>MatchScaleX/Y</code> 是真实各向异性结果、补齐要改用 <code>FindAnisoShapeModel</code>」的判断是错的——原厂缩放范围参数全部 <code>IsAbandon="True"</code> 且范围默认 [1,1]，不需要缩放搜索。正文保留为演进证据。</p>
 <p><strong>原厂证据</strong>：<code>IMVSMarkFindModuAlgorithmTab.xml</code> 里有成套的缩放搜索参数——<code>ScaleStart</code>/<code>ScaleEnd</code>（等比范围）、<code>ScaleXStart</code>/<code>ScaleXEnd</code>、<code>ScaleYStart</code>/<code>ScaleYEnd</code>（各向异性范围）、<code>RangScale</code>/<code>RangScaleX</code>/<code>RangScaleY</code>（判定范围，其中三个 <code>Rang*</code> 标了 <code>IsAbandon="True"</code>）。所以原厂的 <code>MatchScaleX</code>/<code>MatchScaleY</code> 列是<strong>真实各向异性结果</strong>，不是恒 1。</p>
 <p><strong>本方现状</strong>：<code>MarkFindSession.cs:154</code> 用 <code>HOperatorSet.FindShapeModel</code>（等比、不支持缩放搜索），只取 <code>rows/columns/angles/scores</code>；<code>MarkFindResult.Scales</code> 直接返回 <code>null</code>；本方也没有任何缩放搜索参数。因此 <strong>ScaleX/ScaleY 两列现在出不了</strong>，先出就是假数据。</p>
 <p><strong>本轮处置</strong>：删掉既有结果列里的「缩放」列（key=<code>scale</code>，值恒为空）——原厂 <code>Colume</code> 是 <code>MatchBoxCenterX,MatchBoxCenterY,MatchPointX,MatchPointY,MatchBoxAngle,MatchScaleX,MatchScaleY,MatchScore</code>，<strong>没有单独的 MatchScale</strong>，这一列是本方自造的。现有 6 列＝原厂 8 列减去两个未实现的缩放列，不再有自造列。</p>
@@ -2010,6 +2011,21 @@ blockquote{border-left:4px solid #e2b13c;background:#fffaf0;margin:12px 0;paddin
 <p><strong>四工具掩膜收口</strong>：像素统计（§6.139，端口原本就有）、灰度匹配（§6.140）、标记查找（§6.141）、轮廓匹配（本条）——四个工具的 <code>OutMask</code> 全部落地。语义按工具区分：像素统计是<b>统计区域</b>，三个匹配类是<b>全部匹配目标区域的并集</b>；都受「输出掩膜图像」开关控制（默认关闭），无目标时不产假图。</p>
 <p><strong>验证</strong>：Inspection <strong>162/162</strong>（新增掩膜行为与声明两条）；全量 Rebuild 0 错误；UI 定向 <code>Scope=Framework</code> <strong>167/167</strong>。</p>
 <p><strong>仍开放</strong>：① 四处「输出掩膜图像」参数行暂挂运行参数页末尾——原件在「基本参数」页的 <code>ImageSourceGroup</code> 之后、<code>RoiSelectGroup</code> 之前，等这四个工具的基本参数页迁移时移回；② 标记查找缩放搜索（#81）。</p>
+
+<h3>6.143 标记查找尺度两列落地 + 删掉自造的标量「缩放」（2026-11-28，更正 §6.138）</h3>
+<p><strong>先更正上一轮结论</strong>：§6.138 写「原厂 <code>MatchScaleX</code>/<code>MatchScaleY</code> 是真实各向异性结果，补齐要加 <code>ScaleXStart/End</code> 并改用 <code>FindAnisoShapeModel</code>」——<strong>这是错的</strong>。当时只看到参数存在，没有读 <code>IsAbandon</code> 与默认值。取证如下。</p>
+<table>
+<tr><th>证据（原厂文件:行号）</th><th>原厂值</th><th>本方落点</th></tr>
+<tr><td><code>IMVSMarkFindModu.xml:130-131</code></td><td>标量 <code>MatchScale</code> 被 <code>&lt;!-- … --&gt;</code> 注释掉，<b>不是</b>当前版本的输出</td><td class="ok">删除自造的 <code>output.scales</code> 端口（原显示名「缩放」）与行成员 <code>scale</code>（本方 <code>MarkFindSchema</code>／<code>MarkFindManifest</code>／<code>Row()</code> 三处）</td></tr>
+<tr><td><code>IMVSMarkFindModu.xml:132-133</code></td><td><code>MatchScaleX</code>/<code>MatchScaleY</code>：<code>ValueType="float" IsForce="true" IsArray="true"</code></td><td class="ok"><code>output.scale-x</code>／<code>output.scale-y</code> 数组端口 + <code>OutputDisplay</code>「尺度X」「尺度Y」</td></tr>
+<tr><td><code>IMVSMarkFindModuDisplay.xml:104</code></td><td><code>Colume="MatchBoxCenterX,MatchBoxCenterY,MatchPointX,MatchPointY,MatchBoxAngle,MatchScaleX,MatchScaleY,MatchScore" ArrayMatch="true"</code></td><td class="ok">结果表 8 列，顺序一致；两列用 §6.137 的 <code>arrayPortId</code> 逐行取第 i 项</td></tr>
+<tr><td><code>IMVSMarkFindModuAlgorithmTab.xml:145 / 236 / 271</code></td><td><code>RangScale</code>／<code>RangScaleX</code>／<code>RangScaleY</code> 都是 <code>IsAbandon="True"</code> + <code>CustomVisible=False</code></td><td class="ok">不实现缩放搜索；12 个缩放参数保留端口、参数页不渲染（既有 <code>Abandoned_parameters_keep_ports_but_render_no_row</code> 断言不变）</td></tr>
+<tr><td><code>IMVSMarkFindModuAlgorithmTab.xml:156/167、247/258、282/293</code></td><td>三组内层 <code>ScaleStart/End</code>、<code>ScaleXStart/End</code>、<code>ScaleYStart/End</code> 的 <code>CurValue</code> 与 <code>DefaultValue</code> 全部为 <code>1</code>（范围 [1,1]）</td><td class="ok">尺度恒等于模型尺度 1；<code>MarkFindSession</code> 用常量 <code>1d</code> 填充，<b>不是猜值</b>：范围退化为 [1,1] 时任何实现的匹配尺度都是 1</td></tr>
+<tr><td><code>docs/01-方案设计/2026/11/26/原厂参数声明六项取证-20261126.md</code> §1</td><td><code>IsAbandon="True"</code> 是「真正不生效」的三个口子之一（另有 <code>AccessMode</code> 不含 w、<code>Enable</code>）；<code>CustomVisible</code> 只管可见性</td><td class="ok">即使 <code>MarkFindConfigPanal.xaml.cs:496-513</code> 在 <code>FeatureMatchType==1</code> 时把 <code>RangScaleX/Y</code> 的 <code>CustomVisibleA</code> 置真，参数本身仍然不生效，算法行为不变</td></tr>
+</table>
+<p><strong>实现说明</strong>：HALCON <code>find_shape_model</code> 只有 14 个参数，<b>不返回缩放</b>（只有 <code>find_aniso_shape_model</code> 才返回 Row/Column 尺度）。因此 <code>MarkFindSession.Candidate</code>／<code>MarkFindMeasurement</code> 增 <code>Scale</code> 字段，由匹配环节写入模型尺度；投影 <code>ScaleX</code>／<code>ScaleY</code> 分别成数组，<code>BuildValues</code> 发布两个数组端口。</p>
+<p><strong>验证</strong>：<code>SunEyeVision.Tools.Inspection.Tests</code> 全量 <strong>162/162</strong>（其中 MarkFind 27 条）；新增断言覆盖「8 列顺序 + 无 <code>scale</code> 列 + 无 <code>output.scales</code> 端口 + 两列指向 <code>Sequence</code> 顶层端口」与「尺度数组有值且等于 1」。全量 <code>-t:Rebuild</code> 0 错误；UI 定向 <code>MarkFind|Scope=Framework</code> <strong>167/167</strong>。</p>
+<p><strong>后续</strong>：原设想的「补缩放搜索（aniso 模型）」<b>判定不需要</b>——原厂该组参数全部 <code>IsAbandon</code>，加进去反而与原件行为不一致。新证据出现前不恢复该改造。</p>
 
 <h2>七、阶段计划与门禁</h2>
 <table>

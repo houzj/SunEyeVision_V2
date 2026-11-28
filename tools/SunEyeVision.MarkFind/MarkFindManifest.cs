@@ -106,14 +106,13 @@ internal static class MarkFindManifest
         new ToolResultDeclaration(MarkFindSchema.Rows,
             new[]
             {
-                // 行表形态的行成员决定行记录类型：必须与原 RowsType 的 12 个成员逐项一致，
+                // 行表形态的行成员决定行记录类型：必须与 RowsType 的 11 个成员逐项一致，
                 // 否则已保存方案与消费方的行结构会变。
                 new ToolResultField("element-id", "序号", DataType.Integer),
                 new ToolResultField("match-point", "匹配点", MarkFindSchema.PointType),
                 new ToolResultField("center-x", "匹配点X", DataType.Number),
                 new ToolResultField("center-y", "匹配点Y", DataType.Number),
                 new ToolResultField("angle-degrees", "角度", DataType.Number),
-                new ToolResultField("scale", "缩放", DataType.Number, nullable: true),
                 new ToolResultField("score", "匹配分数", DataType.Number),
                 new ToolResultField("box", "匹配框", MarkFindSchema.BoxType, children: BoxChildren()),
                 new ToolResultField("region", "区域", TypeRef.ResourceOf(ResourceKind.Region)),
@@ -125,12 +124,12 @@ internal static class MarkFindManifest
             },
             slots: new ToolResultSlots("element-id", "box", "region", "score", "judgment-passed",
                 centroid: "match-point"),
-            // 原厂 IMVSMarkFindModu Display.xml 的 Result List：
+            // 原厂 IMVSMarkFindModuDisplay.xml:104 的 Result List
             // Colume="MatchBoxCenterX,MatchBoxCenterY,MatchPointX,MatchPointY,MatchBoxAngle,MatchScaleX,MatchScaleY,MatchScore"。
-            // 原厂没有单独的 MatchScale 列，因此不造「缩放」列（此前那列的值恒为空）。
-            // ScaleX/ScaleY 未出：本方 MarkFindSession 用等比 FindShapeModel，没有缩放搜索
-            // （原厂有 ScaleStart/ScaleEnd 与 ScaleXStart/End/ScaleYStart/End 参数，
-            // IMVSMarkFindModuAlgorithmTab.xml），补齐缩放搜索后按数组列加这两列。
+            // 原厂标量 MatchScale 在 IMVSMarkFindModu.xml:130-131 已被注释掉，所以不造「缩放」列/端口。
+            // ScaleX/ScaleY 是顶层数组结果项（IMVSMarkFindModu.xml:132-133，ValueType=float、IsArray="true"），
+            // 按 ArrayMatch 逐行取第 i 项；原厂缩放范围参数已 IsAbandon（AlgorithmTab.xml:145/236/271），
+            // 两列值等于模型尺度。
             columns: new[]
             {
                 new ToolResultColumn("box", "匹配框中心X", 2, key: "box-center-x",
@@ -145,6 +144,10 @@ internal static class MarkFindManifest
                     geometryMember: "match-point", geometrySourceMember: "region"),
                 new ToolResultColumn("box", "匹配框角度", 2, key: "box-angle",
                     memberPath: new[] { "box", "angle-degrees" }),
+                new ToolResultColumn(MarkFindSchema.ScaleX, "尺度X", 3, key: MarkFindSchema.ScaleX,
+                    arrayPortId: MarkFindSchema.ScaleX),
+                new ToolResultColumn(MarkFindSchema.ScaleY, "尺度Y", 3, key: MarkFindSchema.ScaleY,
+                    arrayPortId: MarkFindSchema.ScaleY),
                 new ToolResultColumn("score", "匹配分数", 2, key: "score",
                     geometryMember: "match-point", geometrySourceMember: "region")
             },
@@ -221,7 +224,8 @@ internal static class MarkFindManifest
             new Port(MarkFindSchema.Scores, DataType.NumberArray, Storage: NumericStorage.Float32),
             new Port(MarkFindSchema.MatchPoints, TypeRef.SequenceOf(MarkFindSchema.PointType)),
             new Port(MarkFindSchema.Angles, DataType.NumberArray, Storage: NumericStorage.Float32),
-            new Port(MarkFindSchema.Scales, DataType.NumberArray, Nullable: true, Storage: NumericStorage.Float32),
+            new Port(MarkFindSchema.ScaleX, DataType.NumberArray, Storage: NumericStorage.Float32),
+            new Port(MarkFindSchema.ScaleY, DataType.NumberArray, Storage: NumericStorage.Float32),
             new Port(MarkFindSchema.Boxes, TypeRef.SequenceOf(MarkFindSchema.BoxType)),
             new Port(MarkFindSchema.OutlinePoints, MarkFindSchema.OutlineSetType, Nullable: true),
             new Port(MarkFindSchema.OutputFixture, FixtureDeclarations.Info, Nullable: true),

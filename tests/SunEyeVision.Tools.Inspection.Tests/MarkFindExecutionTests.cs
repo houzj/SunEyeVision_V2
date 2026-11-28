@@ -105,9 +105,9 @@ public sealed class MarkFindExecutionTests
         Assert.True(row.Contains("outline"));
         Assert.True(row.Get<bool>("judgment-passed"));
         Assert.Equal(1L, values[MarkFindSchema.Count]);
-        Assert.Null(values[MarkFindSchema.Scales]);
         Assert.NotNull(values[MarkFindSchema.OutlinePoints]);
-        Assert.Contains(nameof(MarkFindResultProjection.Scales), output.Projection.Unavailable);
+        // 原厂缩放范围参数已 IsAbandon：不搜索缩放，尺度数组等于模型尺度 1。
+        AssertScales(values, expected: 1f);
 
         Assert.True(output.ResultGeometry.Passed);
         Assert.Contains(output.ResultGeometry.Groups, group => group.Role == ResultGeometryRole.Inspection);
@@ -227,5 +227,19 @@ public sealed class MarkFindExecutionTests
         Assert.Equal(settings.AngleStart, materialized.AngleStart);
         Assert.Equal(settings.SortType, materialized.SortType);
         Assert.Equal(settings.ModelData, materialized.ModelData);
+    }
+
+    /// <summary>
+    /// 原厂 MatchScaleX/MatchScaleY 是逐匹配行的 float 数组（IMVSMarkFindModu.xml:132-133），
+    /// 原厂缩放范围参数已 IsAbandon（AlgorithmTab.xml:145/236/271），因此值等于模型尺度。
+    /// </summary>
+    private static void AssertScales(IReadOnlyDictionary<string, object?> values, float expected)
+    {
+        foreach (var portId in new[] { MarkFindSchema.ScaleX, MarkFindSchema.ScaleY })
+        {
+            var sequence = Assert.IsType<SequenceValue>(values[portId]);
+            Assert.Equal(1, sequence.Count);
+            Assert.Equal(expected, (float)(double)sequence[0]!, 3);
+        }
     }
 }

@@ -114,24 +114,40 @@ public sealed class MarkFindDisplayContractTests
     }
 
     /// <summary>
-    /// 原厂 Colume="MatchBoxCenterX,MatchBoxCenterY,MatchPointX,MatchPointY,MatchBoxAngle,
-    /// MatchScaleX,MatchScaleY,MatchScore" —— <b>没有</b>单独的 MatchScale 列。
-    /// 本方没有缩放搜索（等比 FindShapeModel，Scales 恒为 null），
-    /// 因此不出 MatchScaleX/MatchScaleY，也绝不补一列自造的「缩放」。
+    /// 原厂 IMVSMarkFindModuDisplay.xml:104 的 Colume 是
+    /// MatchBoxCenterX,MatchBoxCenterY,MatchPointX,MatchPointY,MatchBoxAngle,MatchScaleX,MatchScaleY,MatchScore。
+    /// 标量 MatchScale 在 IMVSMarkFindModu.xml:130-131 已被注释掉，因此既没有「缩放」列，
+    /// 也没有 <c>output.scales</c> 端口；ScaleX/ScaleY 取顶层数组结果项
+    /// （IMVSMarkFindModu.xml:132-133，ValueType=float、IsArray="true"）。
     /// </summary>
     [Fact]
-    public void Result_columns_exclude_a_fabricated_scale_column()
+    public void Result_columns_follow_the_original_colume_order_without_a_fabricated_scale_column()
     {
-        var projection = new MarkFindTool().ResultProjection;
-        Assert.Equal(new[] { "box-center-x", "box-center-y", "center-x", "center-y", "box-angle", "score" },
-            projection.Columns.Select(column => column.Key));
-        Assert.DoesNotContain(projection.Columns, column => column.DisplayName.Contains("缩放"));
+        var tool = new MarkFindTool();
+        var projection = tool.ResultProjection;
+        Assert.Equal(new[]
+        {
+            "box-center-x", "box-center-y", "center-x", "center-y", "box-angle",
+            MarkFindSchema.ScaleX, MarkFindSchema.ScaleY, "score"
+        }, projection.Columns.Select(column => column.Key));
+        Assert.DoesNotContain("scale", projection.Columns.Select(column => column.Key));
+        Assert.DoesNotContain(tool.ResultSchema.Outputs, port => port.Id == "output.scales");
+        // 数组列：取值路径指向顶层序列端口本身，成员路径为空。
+        foreach (var key in new[] { MarkFindSchema.ScaleX, MarkFindSchema.ScaleY })
+        {
+            var column = projection.Columns.Single(item => item.Key == key);
+            Assert.Equal(key, column.Value!.PortId);
+            Assert.Empty(column.Value.MemberFieldPath);
+            Assert.Equal(ValueShape.Sequence,
+                tool.ResultSchema.Outputs.Single(port => port.Id == key).Type.Shape);
+        }
     }
 
     /// <summary>
-    /// 原厂 IMVSMarkFindModuAlgorithmTab.xml 对 RangScale/RangScaleX/RangScaleY/
-    /// ScaleXLimitEnable/RangeScaleXLimit/ScaleYLimitEnable/RangeScaleYLimit 标了
-    /// IsAbandon="True"：参数留在配置里，界面不渲染。
+    /// 原厂 IMVSMarkFindModuAlgorithmTab.xml 对 RangScale(:145)/RangScaleX(:236)/RangScaleY(:271)/
+    /// ScaleXLimitEnable(:616)/RangeScaleXLimit(:645)/ScaleYLimitEnable(:680)/RangeScaleYLimit(:709) 标了
+    /// IsAbandon="True"：参数留在配置里，界面不渲染且不生效
+    /// （语义见 docs/01-方案设计/2026/11/26/原厂参数声明六项取证-20261126.md §1）。
     /// </summary>
     [Fact]
     public void Abandoned_parameters_keep_ports_but_render_no_row()

@@ -597,6 +597,12 @@ blockquote{border-left:4px solid #e2b13c;background:#fffaf0;margin:12px 0;paddin
 <p><strong>未通过项</strong>：按上述方式切换后 Blob Runtime 用例 56 项失败，两类原因均属框架层语义，不在 Blob 内可解：① 54 项 <code>First-item parameter behavior requires an Int32 scalar target</code>——原厂 <code>Integer</code> 控件编译出的端口不是 Int32 标量，<code>ParameterReferenceBehavior.FirstItemWithIndexReadZeroFallback</code> 直接拒绝；② 1 项 <code>Value is outside the closed text choices for BlobContourType</code>——枚举字段按数字码写法与原枚举默认值之间还有一处不一致。</p>
 <p><strong>结论</strong>：切换所需的数据前置（语言键、覆盖、枚举编号、默认值收集）已全部打通，剩余是端口类型/取值语义的两处框架决定。本次试点已回退，<code>BlobParameters.xml</code> 暂时保留，仓库保持 157/157 绿；下一批先定这两条端口语义，再整片替换并删除自写声明。</p>
 
+<h3>6.50 切换阻塞收敛：Integer 存储宽度已修，剩 Expert 分组与测试取值（#31，2026-11-28）</h3>
+<p><strong>已修（框架层，保留）</strong>：<code>ParameterDeclarationCompiler</code> 给原厂 <code>Integer</code> 端口声明 <code>NumericStorage.Int32</code>，区间容器两端同样处理。证据：<code>docs/07-工具逆向/decompiled/XmlParser/Apps.XmlParser/Apps.XmlParser.ParamTab/Integer.cs:10-15</code>，<code>CurValue/DefaultValue/MinValue/MaxValue/IncValue</code> 全是 <code>int</code>；而 <code>ParameterReferenceBehavior.ValidateTarget</code>（<code>ParameterReferenceBehavior.cs:36-38</code>）只接受 Int32 目标，缺省会退成 Int64 被拒。修后该类失败（54 项）清零。</p>
+<p><strong>另修</strong>：<code>ParameterBindingNames</code> 只能覆盖设置契约内的字段（页内 37 个输入端口不属于参数声明，否则触发“绑定名称必须属于参数声明”）；枚举字段草稿按原厂数字码存取。</p>
+<p><strong>剩余 2 项</strong>：① <code>SelectByHistInfo</code> 等字段的 <code>Layout.Advanced</code> 未由原厂 <code>Expert</code> 分组映射出来（<code>Boolean</code> 元素本身没有 advanced 标记，信息在分组层级）；② 有一个用例仍按枚举成员名赋初值，需改为原厂数字码。两点都明确、范围有限。</p>
+<p><strong>处理</strong>：Blob 切换仍回退，<code>BlobParameters.xml</code> 保留；当前 Blob 157/157、<code>ParameterDeclaration*</code> 36/36 全绿。下一批补 Expert→Advanced 映射与测试取值后即可整片切换。</p>
+
 <h2>七、阶段计划与门禁</h2>
 <table>
 <tr><th>阶段</th><th>内容</th><th>准出门（全部满足才进下一阶段）</th></tr>

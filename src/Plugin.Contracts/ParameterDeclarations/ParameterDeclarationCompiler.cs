@@ -230,7 +230,11 @@ public static class ParameterDeclarationCompiler
         IReadOnlyDictionary<string, FieldVisibilityHint> visibility, List<Port> ports, Dictionary<string, TypeRef> portTypes, List<FieldPresentation> fields, ref int order)
     {
         var type = NumberType(element.NumericKind);
-        AddPort(ports, portTypes, element.Name, type, choices: null, editModes: EditModesOf(element));
+        // 原厂 Integer 的 CurValue/DefaultValue/MinValue/MaxValue/IncValue 都是 int
+        // （Apps.XmlParser.ParamTab/Integer.cs:10-15），因此端口存储宽度是 32 位；
+        // 引用行为（FirstItem…）只接受 Int32 目标，缺省会退成 Int64 而被拒绝。
+        AddPort(ports, portTypes, element.Name, type, choices: null, editModes: EditModesOf(element),
+            storage: element.NumericKind == "Integer" ? NumericStorage.Int32 : null);
         fields.Add(Presentation(
             element, page, section, texts, FieldEditorKind.Scalar,
             element.NumericKind == "Integer" ? DeclaredFieldTemplateKey.Integer : DeclaredFieldTemplateKey.Float,
@@ -367,8 +371,9 @@ public static class ParameterDeclarationCompiler
         var isInteger = lower.NumericKind == "Integer";
         // 原厂 ValueBettween 是 ISubChild 容器，真正参与订阅的是它暴露的 SubChildren（两个 Integer/Float）。
         // 本方为这两个子项各建一个端口，等价于原厂的子项身份；容器只提供 DisplayName/PairTitle 分组。
-        AddPort(ports, portTypes, lower.Name, type, choices: null, editModes: EditModesOf(lower));
-        AddPort(ports, portTypes, upper.Name, type, choices: null, editModes: EditModesOf(upper));
+        var storage = isInteger ? NumericStorage.Int32 : (NumericStorage?)null;
+        AddPort(ports, portTypes, lower.Name, type, choices: null, editModes: EditModesOf(lower), storage: storage);
+        AddPort(ports, portTypes, upper.Name, type, choices: null, editModes: EditModesOf(upper), storage: storage);
 
         var pairMinimum = ParseNumber(range.MinValue) ?? ParseNumber(lower.MinValue);
         var pairMaximum = ParseNumber(range.MaxValue) ?? ParseNumber(upper.MaxValue);
@@ -675,11 +680,11 @@ public static class ParameterDeclarationCompiler
 
     private static void AddPort(
         List<Port> ports, Dictionary<string, TypeRef> portTypes, string id, TypeRef type, TextChoiceConstraint? choices,
-        FieldEditModes editModes = FieldEditModes.Constant)
+        FieldEditModes editModes = FieldEditModes.Constant, NumericStorage? storage = null)
     {
         if (!portTypes.TryAdd(id, type))
             throw new InvalidOperationException($"字段 {id} 被声明了两次。");
-        ports.Add(new Port(id, type, EditModes: editModes, Choices: choices));
+        ports.Add(new Port(id, type, Storage: storage, EditModes: editModes, Choices: choices));
     }
 
     private static string[] RequireChoices(string field, string[] codes)

@@ -2165,6 +2165,12 @@ blockquote{border-left:4px solid #e2b13c;background:#fffaf0;margin:12px 0;paddin
 <p><strong>结论</strong>：本轮可删的是「页面装配」那一段（约 250 行），不是 490 行。删完后 Blob 约 <b>3,700 行</b>，距离 2,000 的差距主要在算法 1,210 行、设置模型与校验约 560 行、结果投影 773 行——这三块不是「UI 胶水」，要么是算法，要么是数据模型，删不掉也不该删。<b>「≤2000 行」这个目标对 Blob 不成立</b>，应以「工具无 UI 装配代码」为准（原厂 Blob 目录无 Control.dll 即此意）。</p>
 <p><strong>下一批的具体动作</strong>：Blob 编辑器提供 <code>StandardBasicPage</code> 规格（RoiFieldIds / PositionCorrectionFieldId / ComposeRoi=新增挂接重载 / ComposeAssist=现成 <code>BlobRoiUi.Assist</code> / CreateRoiDocument=现成 <code>BlobRoiDeclaration.Create</code>），删掉 <code>BlobUiComposition</code> 的装配段，保留 <code>BlobSupportedWindowState</code>/<code>BlobRunUi</code>/<code>BlobDisplayUi</code>；UI 用例 <code>A_failed_lazy_page_retires_the_current_blob_composition...</code> 需随 <code>Composition</code> API 的移除改写。</p>
 
+<h3>6.152 原厂参数页是怎么装的：组节点在解析时被克隆到 XML 所在位置（2026-11-28，实现级）</h3>
+<p><strong>证据</strong>：<code>Apps.XmlParser.dll</code> 完整反编译（<code>C://Program Files\VisionMaster4.4.0\Applications\myLibs\Apps.XmlParser.dll</code>，366 个类型）→ <code>Apps.XmlParser.ParamTab/GroupLinkItem.cs:5-31</code>：<code>AfterAddedToArray(IList list)</code> 里先 <code>list.Remove(this)</code>，再从 <code>GroupsRoot.GetInstance()[LinkName]</code> 取 <code>GroupInfoItem</code>，<code>Clone</code> 后把组内每个节点 <code>list.Add(item)</code> 并 <code>SetParentNode</code>。<b>组链接项把自己替换成组内的兄弟节点，位置就是它在 XML 里的位置。</b></p>
+<p><strong>由此推出原厂的装配模型</strong>：参数页就是一棵按 XML 顺序排列的节点树；每个元素名对应一个节点类（<code>FloatBettween</code> 这类拼写原样保留即类名）；控件按节点类型在<b>原位</b>呈现。共享组（<code>RoiSelectGroup</code>／<code>AssistGroup</code>／<code>InputMaskImageGroup</code>）是“克隆进来的一串兄弟节点”，不是需要工具去拼的特殊容器；行之间的显隐由组内 <code>MultiTrigger</code> 的 <code>Hidden/VisibleOperation</code> 控制。</p>
+<p><strong>因此本方的 anchor / ComposeRoi / ComposeAssist / 建页顺序都不是原厂机制</strong>：原厂没有“把 Assist 行塞进容器”这一步，也没有“ROI 组插在位置修正行之前”的回调——位置由 XML 顺序天然决定。Blob 迁移反复失败（Assist 行归属、宿主冲突、开关不同步）正是因为我们用自造的容器去承载本该是普通兄弟节点的一串行。</p>
+<p><strong>正确做法（下一批）</strong>：① 解析阶段按 <code>GroupLinkItem</code> 语义把组节点展平到原位（本方已有组展开，需核对是否按此语义）；② <code>AssistGroup</code> 的行按普通节点渲染，删掉 <code>NativeAssistUiDraftControls</code> 这层容器与对应测试断言；③ <code>ROISelecter</code> 作为<b>单个复合节点</b>在原位渲染，去掉锚点/挂接回调；④ Blob 随之只剩 XML 声明 + 算法。</p>
+
 <h2>七、阶段计划与门禁</h2>
 <table>
 <tr><th>阶段</th><th>内容</th><th>准出门（全部满足才进下一阶段）</th></tr>

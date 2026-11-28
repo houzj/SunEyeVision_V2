@@ -1889,6 +1889,18 @@ blockquote{border-left:4px solid #e2b13c;background:#fffaf0;margin:12px 0;paddin
 <p><strong>已按此实现</strong>：图像源第一条 datarecord（<code>Image:Width:{0} Height:{1}</code> ← <code>output.image/width</code>、<code>output.image/height</code>），声明与用例在 <code>tools/SunEyeVision.Tool.ImageSource/ImageSourceTool.cs</code>、<code>tests/SunEyeVision.ImageSource.Runtime.Tests/ImageSourceDeclarationAndFormatTests.cs</code>。</p>
 <p><strong>未对齐（已知差异）</strong>：第 3 条的状态行本文仍是 <code>Status:0 {ErrorMessage}</code>，原件是本地化的 <code>状态:0 错误码:0x{code:X000} 错误信息:{info}</code>。差异原因是本方错误模型只有 <code>Diagnostics</code> 文本、没有数值错误码；要补齐需先在诊断契约里带出 <code>IMVS</code> 错误码，属执行语义侧改动（B1 范围），本批不动。第 4 条的执行计数复用是纯性能策略，本方每次按值重建，输出文本等价。</p>
 
+<h3>6.134 显示特性缺值回退的真实粒度（补 §6.128 第 ② 项）</h3>
+<p><strong>原件实现</strong>（<code>decompiled/XmlParser/Apps.XmlParser/Apps.XmlParser/ObjectBase.cs:861-885</code>）：</p>
+<pre><code>private object GetValueByType(string featureName, int index, uint excuteCount, Type type)
+{
+    var feature = FeaturesB.FirstOrDefault(p =&gt; p.NameA == featureName);
+    if (feature != null) { var value = feature.GetValue(excuteCount, index); if (value != null) { ... return value; } }
+    return GetDefaultValue(type);   // int→0, string→"", float→0f, bool→false, 其它→null
+}</code></pre>
+<p><strong>结论</strong>：回退粒度为<strong>单个特性</strong>，且<strong>不存在 Required 概念</strong>——任何显示特性读不到（元素缺失、值为 null、类型不符且非 Array）都立刻给类型默认值，不报错、不整份作废。<code>ConvertValue</code> 转换失败同样是 <code>catch { } return GetDefaultValue(type)</code>。</p>
+<p><strong>本方改动</strong>：<code>SolutionDocumentReader</code> 的显示默认值补全原先只覆盖 <code>Required</code> 的显示端口（<code>:93</code>），现改为对<strong>全部显示端口</strong>补 <code>DisplayDefaults</code>——补全条件与 <code>Required</code> 解耦，对齐原件的"逐个特性回退"。对当前所有工具是等价改动（显示端口都按 <code>Port</code> 默认 <code>Required=true</code> 声明），但可消除"新增可选显示端口后旧方案缺字段即报错"的隐患。</p>
+<p><strong>有意分歧（记录，不跟随）</strong>：原件把类型转换失败也静默回退默认值；本方按 rule-008/rule-015 报错而不静默降级。即缺字段 → 补默认值（同原件）；值存在但不合法 → 报错（不跟随原件的 <code>catch {}</code>）。</p>
+
 <h2>七、阶段计划与门禁</h2>
 <table>
 <tr><th>阶段</th><th>内容</th><th>准出门（全部满足才进下一阶段）</th></tr>

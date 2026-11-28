@@ -90,7 +90,10 @@ public static class SolutionDocumentReader
                     .ToDictionary(pair=>pair.Key,pair=>pair.Value,StringComparer.Ordinal);
             }
         }
-        foreach(var port in declared.DisplaySchema.Inputs.Where(port=>port.Required))
+        // 原件显示特性取值是"每个特性独立回退"：读不到就给类型默认值
+        // （ObjectBase.cs:861-885 的 GetValueByType → GetDefaultValue），根本没有 Required 维度，
+        // 因此旧方案缺显示字段时对全部显示端口补声明默认值，不按 Required 过滤。
+        foreach(var port in declared.DisplaySchema.Inputs)
             if(declared.DisplayDefaults.Read(port.Id) is ConstantSetting fallback)
                 fields.TryAdd(port.Id,fallback);
         foreach(var pair in declared.SettingsDefaults.Capture())

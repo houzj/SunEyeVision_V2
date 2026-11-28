@@ -71,6 +71,7 @@ public static class ParameterDeclarationCompiler
         var initiallyHidden = new HashSet<string>(StringComparer.Ordinal);
         var portTypes = new Dictionary<string, TypeRef>(StringComparer.Ordinal);
         var radios = new Dictionary<string, DeclaredIntegerRadios>(StringComparer.Ordinal);
+        var noHeaderSections = new HashSet<string>(StringComparer.Ordinal);
         var order = 0;
         var visibility = CollectVisibility(file);
 
@@ -87,6 +88,9 @@ public static class ParameterDeclarationCompiler
                     deferredOperations.AddRange(element.Triggers.ExternIniters);
                     deferredOperations.AddRange(element.Triggers.DeIniters);
                     if (!element.CustomVisible) initiallyHidden.Add(element.Name);
+                    // 原厂 Category 级的 NoHeader（含 GroupLinkItem 引用的公共组）：分组仍存在但不显示标题行，
+                    // 标记随字段下行到 ParameterPresentationSection，宿主不再需要按锚点字段猜。
+                    if (category.NoHeader) noHeaderSections.Add(element.Name);
 
                     switch (element)
                     {
@@ -174,11 +178,14 @@ public static class ParameterDeclarationCompiler
         var folded = FoldedFields(file);
         for (var index = 0; index < fields.Count; index++)
         {
-            if (fields[index].Layout is not { } layout || !folded.Contains(fields[index].FieldId)) continue;
+            if (fields[index].Layout is not { } layout) continue;
             var field = fields[index];
+            var advanced = folded.Contains(field.FieldId) || layout.Advanced;
+            var noHeader = noHeaderSections.Contains(field.FieldId) || layout.NoHeader;
+            if (advanced == layout.Advanced && noHeader == layout.NoHeader) continue;
             fields[index] = new FieldPresentation(field.FieldId, field.DisplayName, field.Group, field.Order,
                 field.Editor, field.ChoiceKeys, field.ChoiceLabels, field.DisplayType)
-            { Layout = layout with { Advanced = true } };
+            { Layout = layout with { Advanced = advanced, NoHeader = noHeader } };
         }
         var presentation = new ToolPresentation(fields);
         var schema = new ToolSchema(ports, Array.Empty<Port>(), presentation);

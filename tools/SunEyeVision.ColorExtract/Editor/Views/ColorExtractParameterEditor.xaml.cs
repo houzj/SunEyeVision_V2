@@ -70,9 +70,6 @@ public partial class ColorExtractParameterEditor : UserControl, IToolSettingsVie
                 .Distinct(StringComparer.Ordinal)
                 .ToArray(),
             SuppressedFieldRows = suppressed,
-            HeaderlessSectionAnchors = (options.HeaderlessSectionAnchors ?? new HashSet<string>(StringComparer.Ordinal))
-                .Append(Runtime.ColorExtractFields.ColorRange)
-                .ToHashSet(StringComparer.Ordinal),
             AdditionalAnchoredContents = anchored,
             // ROI/Assist 组在基本参数页组装：原厂该页只有输入源 + ROI 区域。
             PageBuilt = (page, fields, input) =>

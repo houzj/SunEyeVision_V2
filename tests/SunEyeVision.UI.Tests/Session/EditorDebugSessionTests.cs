@@ -647,7 +647,7 @@ public sealed class EditorDebugSessionTests
  });
  [Fact] public void Actual_blob_image_mask_selector_retires_results_and_feeds_the_next_invocation()=>UiRuntime.Run(()=>
  {
-  const string maskInput = "input.roi.mask-image";
+  const string maskInput = "MaskImage";
   const string maskOutput = "field:8ca10000000040008000000000000103";
   const string binaryOutput = "field:8ca10000000040008000000000000006";
   using var fixture = new DocumentUiFixture();
@@ -658,7 +658,7 @@ public sealed class EditorDebugSessionTests
   fixture.Run();
   var window = Open(fixture, blob);
   DeclaredFieldRow Row(string id) => UiRuntime.Visuals<DeclaredFieldRow>(window.Editor).Single(row => row.FieldId == id);
-  Assert.True(Row("input.roi.area-type").TrySetConstant(1L));
+  Assert.True(Row("ROIAreaType").TrySetConstant(1L));
   window.UpdateLayout();
   UiRuntime.Pump();
   var maskRow = Row(maskInput);
@@ -673,7 +673,7 @@ public sealed class EditorDebugSessionTests
       .Single(item => item.Setting is ReferenceSetting binding && binding.Reference.NodeId == source.Id && binding.Reference.PortId == "output.image");
   selector.SelectedItem = candidate;
   Assert.IsType<ReferenceSetting>(maskRow.Setting);
-  var outputRow = Row("input.roi.output-mask");
+  var outputRow = Row("OutputMaskImage");
   Assert.True(outputRow.TrySetConstant(true));
   Run(window);
   using (var reader = window.Editor.CurrentDebugSnapshot!.AcquireReader())
@@ -691,7 +691,7 @@ public sealed class EditorDebugSessionTests
  });
  [Fact] public void Blob_workspace_refresh_does_not_drop_an_input_edit_received_during_notification()=>UiRuntime.Run(()=>
  {
-  const string maskInput="input.roi.mask-image";
+  const string maskInput="MaskImage";
   using var fixture=new DocumentUiFixture();
   var source=fixture.Add();
   var blob=fixture.Add("BlobAnalysis",350,240);
@@ -702,7 +702,7 @@ public sealed class EditorDebugSessionTests
   var window=Open(fixture,blob);
   try
   {
-   var area=UiRuntime.Visuals<DeclaredFieldRow>(window.Editor).Single(row=>row.FieldId=="input.roi.area-type");
+   var area=UiRuntime.Visuals<DeclaredFieldRow>(window.Editor).Single(row=>row.FieldId=="ROIAreaType");
    Assert.True(area.TrySetConstant(1L));
    UiRuntime.Pump();
    var context=Assert.IsType<ProductionEditorContext>(ToolEditorCommit.GetDraftContext(window.Editor));
@@ -775,9 +775,9 @@ public sealed class EditorDebugSessionTests
   Assert.Equal("output.gray-image", Assert.IsType<ResultWorkspaceImageSource>(shell.SelectedInputItem).Reference.PortId);
   var context = Assert.IsType<ProductionEditorContext>(ToolEditorCommit.GetDraftContext(window.Editor));
   var grayReference = Assert.IsType<ReferenceSetting>(context.PreparedDraft.Configuration.Fields.Read("input.image"));
-  var area = UiRuntime.Visuals<DeclaredFieldRow>(window.Editor).Single(row => row.FieldId == "input.roi.area-type");
+  var area = UiRuntime.Visuals<DeclaredFieldRow>(window.Editor).Single(row => row.FieldId == "ROIAreaType");
   Assert.True(area.TrySetConstant(1L));
-  context.PreparedDraft.ApplyFields(new Dictionary<string, ParameterSetting> { ["input.roi.mask-image"] = grayReference });
+  context.PreparedDraft.ApplyFields(new Dictionary<string, ParameterSetting> { ["MaskImage"] = grayReference });
   UiRuntime.Call(fixture.Main, "RefreshEditorDebugResult");
   picker.SelectedItem = picker.Items.OfType<DeclaredFieldRow.ImageSourceChoice>().Single(item =>
    item.Setting is ReferenceSetting setting && setting.Reference.PortId == "output.image");
@@ -1176,7 +1176,7 @@ public sealed class EditorDebugSessionTests
   Assert.Equal(blob.Id, Assert.IsType<ResultWorkspaceImageSource>(shell.SelectedOutputItem).Reference.NodeId);
  });
  [Theory]
- [InlineData("input.roi.output-mask","field:8ca10000000040008000000000000103",true)]
+ [InlineData("OutputMaskImage","field:8ca10000000040008000000000000103",true)]
  [InlineData("BolbImageEnable","field:8ca10000000040008000000000000005",false)]
  [InlineData("BinaryImageEnable","field:8ca10000000040008000000000000006",false)]
  public void Actual_result_workspace_clears_and_restores_the_selected_output_image(string enabledField,string imagePort,bool isMask)=>UiRuntime.Run(()=>
@@ -1281,7 +1281,7 @@ public sealed class EditorDebugSessionTests
 [Fact] public void Blob_mask_output_clears_and_restores_with_the_output_mask_switch()=>UiRuntime.Run(()=>
 {
  // 反例：掩膜清空（输出掩膜关）必须清空已选掩膜显示，重新打开必须恢复。
- const string maskSwitch="input.roi.output-mask";const string maskPort="field:8ca10000000040008000000000000103";
+ const string maskSwitch="OutputMaskImage";const string maskPort="field:8ca10000000040008000000000000103";
  using var fixture=new DocumentUiFixture();
  var source=fixture.Add();var blob=fixture.Add("BlobAnalysis",350,240);
  fixture.ConfigureImage(source,fixture.Image(200,6));

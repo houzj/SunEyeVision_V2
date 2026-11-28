@@ -1,3 +1,4 @@
+using SunEyeVision.Plugin.Contracts;
 using SunEyeVision.Tool.BlobAnalysis.Runtime;
 using Xunit;
 
@@ -15,6 +16,17 @@ public sealed class BlobDeclarationsTests
             .Where(name => !controls.Contains(name))
             .ToArray();
         Assert.Empty(missing);
+    }
+
+    [Fact]
+    public void Parameter_page_sections_show_headers_like_the_original_capture()
+    {
+        // 原厂 Blob 基本参数截图（公共资源/图片/vm-blob-basic-user-20261023.png）显示
+        // 「图像输入」与「ROI区域」都带分组标题；公共组引用不是无标题分组。
+        var tree = ParameterPresentationTree.Create(BlobDeclarations.Page.Presentation.Fields);
+        var sections = tree.Pages.SelectMany(page => page.Sections).ToArray();
+        Assert.NotEmpty(sections);
+        Assert.All(sections, section => Assert.False(section.NoHeader, section.Key));
     }
 
     [Fact]

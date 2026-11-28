@@ -361,7 +361,7 @@ public void SuppressFieldRows(IEnumerable<string> fieldIds)
   IReadOnlyDictionary<string,TextExpressionOptions>? textExpressions=null,
   IReadOnlyList<NativeGraphicDisplayOptions>? graphicDisplays=null,
   IReadOnlyList<NativeTextDisplayOptions>? textDisplays=null,
-  IReadOnlyList<NativeAssistOptions>? assistCompositions=null,IReadOnlySet<string>? headerlessSectionAnchors=null,
+  IReadOnlyList<NativeAssistOptions>? assistCompositions=null,
   IReadOnlyDictionary<string,double>? pageLabelWidths=null,
   IReadOnlyDictionary<string,DeclaredChoiceDisplayOptions>? choiceDisplays=null,
   IReadOnlyList<NativeVisibilityDisplayOptions>? visibilityDisplays=null,
@@ -399,8 +399,6 @@ public void SuppressFieldRows(IEnumerable<string> fieldIds)
       ||!double.IsFinite(entry.Value)||entry.Value<0||entry.Value>500
       ||!all.Any(field=>(field.Presentation.Layout?.Page??field.Presentation.Group)==entry.Key)))
    throw new ArgumentException("页面标签列宽必须引用已有页面并处于有效范围。",nameof(pageLabelWidths));
-  if(headerlessSectionAnchors is not null&&headerlessSectionAnchors.Any(id=>!declarations.ContainsKey(id)))
-   throw new ArgumentException("无标题分组的锚点字段不存在。",nameof(headerlessSectionAnchors));
   _groupPresentations=all.ToDictionary(field=>field.Port.Id,field=>field.Presentation,StringComparer.Ordinal);
   var paired=new HashSet<string>(StringComparer.Ordinal);
   var radios=integerRadios?.ToDictionary(x=>x.Key,x=>x.Value,StringComparer.Ordinal)??new(StringComparer.Ordinal);
@@ -615,7 +613,9 @@ public void SuppressFieldRows(IEnumerable<string> fieldIds)
       foreach(var sectionNode in pageNode.Sections)
       {
        var section=sectionNode.Fields.Select(field=>declarations[field.FieldId]).ToArray();
-       var metadata=new NativeParameterGroup(sectionNode.Key,sectionNode.IsAdvanced||section.Any(field=>headerlessSectionAnchors?.Contains(field.Port.Id)==true));
+       // 原厂 Category 级的「不显示标题」由声明直给（ParameterPresentationSection.NoHeader），
+       // 折叠区（原厂 Expand）同样不显示标题行；不再由工具按锚点字段指定。
+       var metadata=new NativeParameterGroup(sectionNode.Key,sectionNode.IsAdvanced||sectionNode.NoHeader);
        _groupMetadata[sectionNode.Key]=metadata;
        NativeAdvancedPresenter? advanced=null;
        if(sectionNode.IsAdvanced)

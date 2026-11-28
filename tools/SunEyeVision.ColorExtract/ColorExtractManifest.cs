@@ -143,8 +143,10 @@ internal static class ColorExtractManifest
             //   Tab_ROI Area / Tab_Run Params / Tab_Check Result 三个 Category 标 CanTriggerRun="TRUE"；
             //   Tab_Check Result 另标 SubscribeVisible="False"。
             new ToolSectionDeclaration("基本参数", "ROI区域", canTriggerRun: true),
+            // 区间列表段由工具的「颜色区间」卡片整体承载（卡片自带标题），本段不再显示分组标题：
+            // 该语义原先由参数组合在视图层按锚点指定，现改为声明直给。
             new ToolSectionDeclaration(ColorExtractFields.RunPage, ColorExtractFields.RangeSection,
-                canTriggerRun: true),
+                noHeader: true, canTriggerRun: true),
             new ToolSectionDeclaration(ColorExtractFields.ResultPage, ColorExtractFields.LimitSection,
                 canTriggerRun: true, allowReference: false)
         },

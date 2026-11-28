@@ -869,7 +869,6 @@ internal sealed class BlobUiComposition : IDisposable
         _editor=editor;Draft=draft;_sourceOptions=options;
         _roiAreaGroup=new NativeParameterGroupTemplate("ROI Area",new(false,0));
         _roiAreaGroup.RegisterProjection(ProjectRoiAreaGroup);
-        options=options with{HeaderlessSectionAnchors=new HashSet<string>{PositionCorrectionField}};
         // 13 个 ROI 订阅槽的端口由执行契约声明，参数页据此为 <Field> 呈现行补端口建行。
         _baseOptions=BlobRunUi.Configure(options with {PresentationPorts=BlobRoiInheritance.Ports});
         try

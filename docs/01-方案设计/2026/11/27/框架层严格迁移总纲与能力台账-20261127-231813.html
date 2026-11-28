@@ -701,6 +701,14 @@ blockquote{border-left:4px solid #e2b13c;background:#fffaf0;margin:12px 0;paddin
 <p><strong>验证</strong>：全量 Release 0 错误；<code>SunEyeVision.Tool.BlobAnalysis.Tests</code> 155/155；<code>ResultPresentationPresenterTests</code> + <code>Tool=BlobAnalysis</code> 42/42。工具 6 个 cs 文件 3,895 → 3,955 行（删除一整套互转与分流逻辑，同时把 104 个字段的默认值显式化，行数非收薄指标）。</p>
 <p><strong>下一步</strong>：W2（参数页渲染归平台，删 <code>HeaderlessSectionAnchors</code>）与 W3（ROI 组归平台，删 <code>RoiGroupComposerSpecFactory</code>/<code>RoiGroupAutoComposer</code>）均已解除依赖阻塞。</p>
 
+<h3>6.67 W2 参数页渲染归平台：删除无标题分组的工具侧锚点（2026-11-28）</h3>
+<p><strong>问题</strong>：参数页的「分组不显示标题」由工具按锚点字段指定（<code>ToolSettingsViewOptions.HeaderlessSectionAnchors</code>），Blob 注入 <code>Assist0</code>、ColorExtract 注入颜色区间字段；平台自己的声明标记（解析器的 <code>GroupLinkItem</code> 分类、清单的 <code>ToolSectionDeclaration.NoHeader</code>）从未传到渲染层——<code>FieldPresentation.Layout.NoHeader</code> 只有清单编译器在写，渲染层只认锚点集合。</p>
+<p><strong>原厂证据</strong>：① 分组标题的折叠条件是 <code>Name.DisplayType == "CategoryNoHead"</code>（<code>decompiled/XmlUi/resourcedictionaries/globalresources.xaml:65</code> 折叠 <code>ht</code>）；② <code>CategoryNoHead</code> 是 <code>Category</code> 的空子类（<code>decompiled/XmlParser/…/ParamTab/CategoryNoHead.cs:3</code>），原厂 XML 资产里没有该元素；③ 原厂 Blob 基本参数截图（<code>docs/04-工具设计/架构对照/2026/10/21/…/公共资源/图片/vm-blob-basic-user-20261023.png</code>）显示「图像输入」（<code>ImageSourceGroup</code> 引用）与「ROI区域」两个分组标题都在。结论：<strong>公共组引用不等于无标题分组</strong>，解析器原先把 <code>GroupLinkItem</code> 一律记为 <code>NoHeader=true</code> 属无证据推断。</p>
+<p><strong>改动</strong>：① 编译器把 <code>Category/@NoHeader</code> 落到该分类每个字段的 <code>Layout.NoHeader</code>；② <code>ParameterPresentationTree</code> 增加 <code>ParameterPresentationSection.NoHeader</code>；③ <code>DeclaredFieldsView</code> 按 <code>sectionNode.IsAdvanced || sectionNode.NoHeader</code> 建分组，删除 <code>headerlessSectionAnchors</code> 参数与校验；④ 删除 <code>ToolSettingsViewOptions.HeaderlessSectionAnchors</code> 及两处工具注入；⑤ Blob 不再指定无标题分组；⑥ ColorExtract 的「区间列表」改在清单里声明 <code>noHeader: true</code>（该段由颜色区间卡片整体承载，行为不变）；⑦ 解析器 <code>GroupLinkItem</code> 的 <code>NoHeader</code> 由 <code>true</code> 改为 <code>false</code>，并写明截图依据。</p>
+<p><strong>视觉结果</strong>：Blob 基本参数页恢复「图像输入」「ROI区域」标题，与原厂截图一致；ColorExtract 颜色区间段仍无独立标题。</p>
+<p><strong>顺带修正</strong>：<code>EditorDebugSessionTests</code> 有 5 个用例仍用旧字段身份（<code>input.roi.area-type</code>／<code>input.roi.mask-image</code>／<code>input.roi.output-mask</code>），在 HEAD（<code>61917429c</code> 之前）即已失败，与本次改动无关；按现身份 <code>ROIAreaType</code>／<code>MaskImage</code>／<code>OutputMaskImage</code> 更新后通过。</p>
+<p><strong>验证</strong>：全量 Release 0 错误；<code>SunEyeVision.Tool.BlobAnalysis.Tests</code> 156/156（新增「参数页分组都显示标题」守卫）；UI <code>Scope=Framework|Tool=BlobAnalysis|Tool=ColorExtract</code> 139/139。</p>
+
 <h2>七、阶段计划与门禁</h2>
 <table>
 <tr><th>阶段</th><th>内容</th><th>准出门（全部满足才进下一阶段）</th></tr>

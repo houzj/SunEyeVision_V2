@@ -28,6 +28,9 @@ public sealed class ParameterPresentationTree
                     .Select(section => new ParameterPresentationSection(
                         section.Key.Key,
                         section.Key.IsAdvanced,
+                        // 原厂 Category 级 NoHeader（GroupLinkItem 引用的公共组与 Category/@NoHeader）：
+                        // 同一分组的字段由同一声明产生，任一字段带标记即整组不显示标题。
+                        section.Any(field => field.Layout?.NoHeader == true),
                         section.ToArray()))
                     .ToArray(),
                 page.ToArray()))
@@ -59,4 +62,6 @@ public sealed record ParameterPresentationPage(
 public sealed record ParameterPresentationSection(
     string Key,
     bool IsAdvanced,
+    /// <summary>原厂 <c>CategoryNoHead</c>：仍然分组，但不显示标题行。</summary>
+    bool NoHeader,
     IReadOnlyList<FieldPresentation> Fields);

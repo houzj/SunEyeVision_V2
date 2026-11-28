@@ -246,7 +246,7 @@ public sealed class DeclaredSettingsView : ContentControl,IToolSettingsView
                 if(!Current())throw new InvalidOperationException("图像来源读取期间视图已重绑或释放。");
                 return result;
             }),StringComparer.Ordinal),MergeGates(options.ParentConditions,options.VisibilityGates),options.InlineConstants,texts,options.GraphicDisplays?.ToArray(),options.TextDisplays?.ToArray(),
-            options.AssistCompositions?.ToArray(),options.HeaderlessSectionAnchors,options.PageLabelWidths,options.ChoiceDisplays,options.VisibilityDisplays,
+            options.AssistCompositions?.ToArray(),options.PageLabelWidths,options.ChoiceDisplays,options.VisibilityDisplays,
             inputFactory is null&&options.PageBuilt is null?null:(page,built)=>
             {
                 if(!Current())throw new InvalidOperationException("参数页工厂所属会话已退役。");

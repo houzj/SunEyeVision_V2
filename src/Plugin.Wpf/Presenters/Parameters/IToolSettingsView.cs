@@ -34,7 +34,7 @@ IReadOnlyDictionary<string,ICameraSelectionSource>? CameraSources=null,
     // key=参数页名，value=独占该页内容区的视图；不进 NativeParameterRow，由页容器直接 Stretch 铺满。
     IReadOnlyDictionary<string,FrameworkElement>? PageContents=null,
     string? AdditionalAfterField=null,FrameworkElement? AdditionalAfterContent=null,
-    FieldCondition? AdditionalAfterCondition=null,IReadOnlySet<string>? HeaderlessSectionAnchors=null,
+    FieldCondition? AdditionalAfterCondition=null,
     IReadOnlyList<AnchoredSettingsContent>? AdditionalAnchoredContents=null,
     IReadOnlyDictionary<string,double>? PageLabelWidths=null,
     Func<string?>? ValidateUiState=null,

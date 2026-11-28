@@ -73,8 +73,11 @@ public static class ParameterDeclarationParser
                 {
                     var link = ParseElement(entry)
                         ?? throw new InvalidDataException($"页签 {tabName} 的组引用无法解析：{source ?? "<stream>"}。");
+                    // 公共组引用与普通 Category 一样显示分组标题：原厂 Blob 基本参数截图里
+                    // 「图像输入」（ImageSourceGroup 引用）与「ROI区域」都带标题。
+                    // 无标题分组只在原厂 CategoryNoHead 出现时成立，不能由"是不是组引用"推导。
                     categories.Add(new ParameterDeclarationCategory(
-                        ((GroupReferenceElement)link).GroupName, null, CanTriggerRun: false, NoHeader: true,
+                        ((GroupReferenceElement)link).GroupName, null, CanTriggerRun: false, NoHeader: false,
                         SubscribeVisible: true, new[] { link }));
                     continue;
                 }

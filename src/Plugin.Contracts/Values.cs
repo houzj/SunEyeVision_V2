@@ -47,13 +47,25 @@ public sealed class ToolSchema
         presentation?.Validate(Inputs, ExternalInputs);Presentation=presentation;
         OutputDisplay=OutputDisplayNode.Freeze(outputDisplay??Array.Empty<OutputDisplayNode>());
         OutputDisplayNode.Validate(OutputDisplay,Outputs);
-        // 原厂 datarecord 的映射通道是结果输出通道（Object.cs:1075-1079 按通道名取结果值），
-        // 因此这里要求每个通道都是已声明的输出端口。
+        // 原厂 datarecord 的映射通道是「结果项名字」（Object.cs:1075-1078 在 result.pInfo 里按
+        // strParamName 查），复合结果的子项在原件同样是独立结果项（如 BlobImageWidth），
+        // 因此通道允许 `端口/成员/...` 逐级下钻。原件不校验结果项的类型（数组项也照原样映射，
+        // 如像素统计的 Count），所以这里只在路径取不到时报错，不限制终点类型。
         ResultRecords=Array.AsReadOnly((resultRecords??Array.Empty<Manifest.ToolResultRecord>()).ToArray());
         foreach(var record in ResultRecords)
             foreach(var channel in record.Mapping)
-                if(!Outputs.Any(port=>port.Id==channel))
-                    throw new ArgumentException("历史记录映射必须指向已声明的结果输出端口："+channel);
+            {
+                var segments=channel.Split('/');
+                var port=Outputs.SingleOrDefault(item=>item.Id==segments[0])
+                    ??throw new ArgumentException("历史记录映射必须指向已声明的结果输出端口："+channel);
+                var type=port.Type;
+                for(var index=1;index<segments.Length;index++)
+                {
+                    var member=type.Shape==ValueShape.Record?type.Fields.SingleOrDefault(field=>field.Id==segments[index]):null;
+                    if(member is null)throw new ArgumentException("历史记录映射的成员不存在："+channel);
+                    type=member.Type;
+                }
+            }
         // 原件图像下拉的对象名与顺序来自 Display.xml 的 image/pixelinfoimage 对象，
         // 各自映射到一个已声明的图像输出端口。
         // 顺序规则（DisplayImageListDecorator.cs:268）：除 OutputMask 外的对象在前、OutputMask 统一排末尾；

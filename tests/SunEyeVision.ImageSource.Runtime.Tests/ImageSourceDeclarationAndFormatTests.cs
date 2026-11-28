@@ -376,4 +376,32 @@ public sealed class ImageSourceDeclarationAndFormatTests
             (ImageSourceOutput.GrayImage, "灰度图像数据")
         }, new ImageSourceTool().ResultSchema.ImageObjects.Select(item => (item.PortId, item.ObjectName)));
     }
+
+    /// <summary>
+    /// 原厂第一条 Data Record 是 <c>Content="Image:Width:{0} Height:{1}"</c>、<c>Mapping="Width,Height"</c>、
+    /// <c>Num=1</c>（<c>docs/evidence/original-release-units/ImageSource/ImageSourceModuleDisplay.xml:22-27</c>）。
+    /// 原件按「结果项名字」在算法结果表里取值（<c>Object.cs:1075-1078</c>），
+    /// 宽高是图像记录的成员项，因此通道用成员路径表达；路径取不到时必须报错（原件同样找不到结果项）。
+    /// </summary>
+    [Fact]
+    public void Result_records_declare_the_original_image_size_line_through_record_members()
+    {
+        var record=Assert.Single(new ImageSourceTool().ResultSchema.ResultRecords);
+        Assert.Equal("Image:Width:{0} Height:{1}",record.Content);
+        Assert.Equal(new[]{ImageSourceOutput.Image+"/"+ImageSourceOutput.ImageWidth,
+            ImageSourceOutput.Image+"/"+ImageSourceOutput.ImageHeight},record.Mapping);
+
+        var recordType=TypeRef.RecordOf("test.image",new[]
+        {
+            new Port("data",TypeRef.ResourceOf(ResourceKind.Image)),
+            new Port("width",DataType.Integer)
+        });
+        Port[] ports={new("p",recordType)};
+        _=new ToolSchema(Array.Empty<Port>(),ports,
+            resultRecords:new[]{new SunEyeVision.Plugin.Contracts.Manifest.ToolResultRecord("W:{0}",new[]{"p/width"})});
+        Assert.Throws<ArgumentException>(()=>new ToolSchema(Array.Empty<Port>(),ports,
+            resultRecords:new[]{new SunEyeVision.Plugin.Contracts.Manifest.ToolResultRecord("X:{0}",new[]{"p/missing"})}));
+        Assert.Throws<ArgumentException>(()=>new ToolSchema(Array.Empty<Port>(),ports,
+            resultRecords:new[]{new SunEyeVision.Plugin.Contracts.Manifest.ToolResultRecord("X:{0}",new[]{"unknown/width"})}));
+    }
 }

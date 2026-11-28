@@ -77,6 +77,17 @@ public sealed class ImageSourceTool : IToolDefinition<ImageSourceSettings,ImageS
         {
             new ToolResultImageObject(ImageSourceOutput.Image,"输出图像"),
             new ToolResultImageObject(ImageSourceOutput.GrayImage,"灰度图像数据")
+        },
+        // 原厂第一条 Data Record：Content="Image:Width:{0} Height:{1}"、Mapping="Width,Height"、Num=1。
+        // 原件按结果项名字在算法结果表里取值（Object.cs:1075-1078），宽度/高度是图像记录的成员项，
+        // 因此这里用成员路径 output.image/width、output.image/height。
+        // 第二条 Data Record（FrameNum/LostFrameCount/LostPacketCount/GetCameraFailCount）未声明：
+        // 丢帧/丢包计数在相机适配器层没有任何统计（台账 §6.131）。
+        resultRecords:new[]
+        {
+            new ToolResultRecord("Image:Width:{0} Height:{1}",
+                new[]{ ImageSourceOutput.Image+"/"+ImageSourceOutput.ImageWidth,
+                        ImageSourceOutput.Image+"/"+ImageSourceOutput.ImageHeight })
         });
     public ResultProjectionDescriptor ResultProjection {get;}=new(ResultProjectionKind.PropertyList,ResultCardinality.One,new[] {
         new ResultColumnDescriptor("image","图像",new(ImageSourceOutput.Image)),

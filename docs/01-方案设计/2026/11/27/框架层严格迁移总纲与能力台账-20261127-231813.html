@@ -1862,7 +1862,7 @@ blockquote{border-left:4px solid #e2b13c;background:#fffaf0;margin:12px 0;paddin
 <tr><td><code>LostFrameCount</code> / <code>LostPacketCount</code></td><td class="miss">相机适配器层没有任何丢帧/丢包计数</td><td class="miss">缺基础：需先扩相机契约与各厂商适配器统计，属相机开发线，不在框架层</td></tr>
 <tr><td><code>GetCameraFailCount</code></td><td class="ok"><code>output.camera-failure-count</code>（<code>Required:false</code>）已有</td><td class="ok">可映射</td></tr>
 </table>
-<p><strong>结论</strong>：图像源的图像对象已对齐；两条 datarecord 均未实现，其中第二条受「相机丢帧/丢包统计」缺基础阻断，整体不作为本次交付项。若后续实现，需先决定 datarecord 端口映射是否支持成员路径（这会同时影响 <code>Width</code>/<code>Height</code> 这类记录内标量）。</p>
+<p><strong>结论（2026-11-28 续，已实施第一条）</strong>：图像源的图像对象已对齐。<strong>第一条 datarecord 已实现</strong>——通道改为 <code>output.image/width</code>、<code>output.image/height</code>，靠给 <code>ToolResultRecord.Mapping</code> 增加「端口/成员」成员路径支持（依据 <code>Object.cs:1075-1078</code>：原件按 <code>strParamName</code> 在结果表里查名字，而复合结果的子项在原件同样是独立结果项，如 <code>BlobImageWidth</code>；路径取不到即报错）。<strong>第二条仍未实现</strong>，受「相机丢帧/丢包统计」缺基础阻断（与 datarecord 能力本身无关）。成员路径只校验路径可解析，<strong>不限制终点类型</strong>——原件同样不类型校验，像素统计的 <code>Count</code> 就是数组项，限制成标量会把既有声明判错。</p>
 
 <h3>6.132 插件加载器 IL 级复核：补齐 §6.129 的未证项（2026-11-28）</h3>
 <p><strong>取证方式</strong>：<code>ildasm /text</code> 导出的 IL（<code>Hik.Util.ActivatorWrap</code>，同一份 <code>VM.Util.dll</code>，SHA-256 <code>9370b394…</code>）。IL 是比调用边更硬的证据——可以直接看到分支、默认参数与字面量。</p>
@@ -1876,6 +1876,18 @@ blockquote{border-left:4px solid #e2b13c;background:#fffaf0;margin:12px 0;paddin
 <tr><td><code>GetLibs()</code></td><td><code>File.OpenText(LibConfigFile).ReadToEnd()</code>（失败抛 <code>加载动态库配置文件异常:{msg}\r\n配置文件:{path}</code>）→ <code>Trim()</code> → 去 <code>\n</code> → 按 <code>\r</code> 切 → <code>Except(new[]{""})</code></td><td>按行读取，CRLF/LF 都吃，空行丢弃</td></tr>
 </table>
 <p><strong>结论未变且更硬</strong>：不隔离（默认 AppDomain 的 <code>LoadFrom</code>）、无版本校验（IL 中没有任何 <code>AssemblyName.Version</code>/版本比较分支，字面量只有存在性与枚举错误文本）。<strong>新增可借鉴点</strong>：路径级缓存 + 公共类型表 + 启动期按清单预加载，这三件合起来就是"插件能凭发布 DLL 独立部署"的实现形态；本方若要支持外部附加调试，可直接照这三个动作实现，不需要引入装载上下文隔离。</p>
+
+<h3>6.133 datarecord 通道语义按原件实现成员路径（2026-11-28）</h3>
+<p><strong>原件解析方式</strong>（<code>decompiled/XmlParser/Apps.XmlParser/Apps.XmlParser/Object.cs:1052-1088</code> 的 <code>GetRecordContent</code>）：</p>
+<ol>
+<li><code>MappingArray</code> 的每一项在 <code>result.pInfo</code> 里按 <code>strParamName</code> <strong>名字匹配</strong>取结果值（<code>:1075-1078</code>），不是按端口、也不是按显示对象；</li>
+<li>取到值后交给 <code>feature.GetValue(array)</code> 按 <code>Content</code> 模板格式化；<strong>全部通道都取不到时不产生该行</strong>（<code>array.Count(p =&gt; p != null) &gt; 0</code> 才输出）；</li>
+<li><code>nStatus</code> 不是 1 或 5 时整行换成 <code>状态:0 错误码:0x{code:X000} 错误信息:{info}</code>（<code>:1054-1058</code>），即"失败时不给通道值，给状态";</li>
+<li>同一次执行（<code>valueExecuteCount == result.nExecuteCount</code>）直接复用上次拼好的文本，不重复取值。</li>
+</ol>
+<p><strong>本方落点</strong>：<code>Values.cs</code> 的 <code>ResultRecords</code> 校验从"必须是端口 id"放宽为"<code>端口/成员/...</code> 逐级可解析"，成员不存在即 <code>ArgumentException</code>，但<strong>不限终点类型</strong>（原件不校验；像素统计的 <code>Count</code> 是数组项）；<code>ResultHistoryBuffer.ReadChannel</code> 按同一规则取值，任一级取不到返回 null，全 null 不产生该行——与 <code>:1061-1086</code> 一致。</p>
+<p><strong>已按此实现</strong>：图像源第一条 datarecord（<code>Image:Width:{0} Height:{1}</code> ← <code>output.image/width</code>、<code>output.image/height</code>），声明与用例在 <code>tools/SunEyeVision.Tool.ImageSource/ImageSourceTool.cs</code>、<code>tests/SunEyeVision.ImageSource.Runtime.Tests/ImageSourceDeclarationAndFormatTests.cs</code>。</p>
+<p><strong>未对齐（已知差异）</strong>：第 3 条的状态行本文仍是 <code>Status:0 {ErrorMessage}</code>，原件是本地化的 <code>状态:0 错误码:0x{code:X000} 错误信息:{info}</code>。差异原因是本方错误模型只有 <code>Diagnostics</code> 文本、没有数值错误码；要补齐需先在诊断契约里带出 <code>IMVS</code> 错误码，属执行语义侧改动（B1 范围），本批不动。第 4 条的执行计数复用是纯性能策略，本方每次按值重建，输出文本等价。</p>
 
 <h2>七、阶段计划与门禁</h2>
 <table>

@@ -32,8 +32,7 @@ public sealed class ResultHistoryBuffer
             var lines = new List<string>();
             foreach (var record in result.Schema.ResultRecords)
             {
-                var cells = record.Mapping.Select(channel =>
-                    values is not null && values.Contains(channel) ? values.Get<object?>(channel) : null).ToArray();
+                var cells = record.Mapping.Select(channel => ReadChannel(values, channel)).ToArray();
                 if (cells.All(cell => cell is null)) continue;
                 lines.Add(string.Format(System.Globalization.CultureInfo.InvariantCulture,
                     ResultTextLocalization.Resolve(record.Content), cells!));
@@ -71,6 +70,26 @@ public sealed class ResultHistoryBuffer
         {
             return Array.AsReadOnly(new[] { $"历史记录生成失败：{error.Message}" });
         }
+    }
+
+    /// <summary>
+    /// 读取 datarecord 的一个 <c>Mapping</c> 通道。原件按「结果项名字」在算法结果表里查
+    /// （<c>Object.cs:1075-1078</c>：<c>result.pInfo.FirstOrDefault(p=>p.strParamName==MappingArray[i])</c>），
+    /// 复合结果的子项在原件同样是独立结果项（如 <c>BlobImageWidth</c>），
+    /// 因此通道允许 <c>端口/成员/...</c> 逐级下钻；任一级取不到即返回 null（原件同样不产生该行）。
+    /// </summary>
+    private static object? ReadChannel(InputValues? values, string channel)
+    {
+        if (values is null) return null;
+        var segments = channel.Split('/');
+        if (!values.Contains(segments[0])) return null;
+        object? value = values.Get<object?>(segments[0]);
+        for (var index = 1; index < segments.Length; index++)
+        {
+            if (value is not RecordValue record || !record.Contains(segments[index])) return null;
+            value = record.Get<object?>(segments[index]);
+        }
+        return value;
     }
 
     /// <summary>按 <c>a/b</c> 路径读取行记录成员；任一级缺失返回 null（原件同样跳过取不到值的行）。</summary>

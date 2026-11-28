@@ -1451,6 +1451,16 @@ blockquote{border-left:4px solid #e2b13c;background:#fffaf0;margin:12px 0;paddin
 
 <p><strong>E12 图上文字模板（配置级）</strong>：<code>Type="text"</code> 对象的文字由 feature 组成——<code>Content</code>（值形如 <code>"Result:{0}"</code> 或 <code>"Module Status:{0}"</code>，<code>{0}</code> 为占位符）+ <code>Mapping</code>（如 <code>ModuStatus</code>）+ <code>PositionX/PositionY</code> + <code>FontSize</code>（默认 10，部分声明 <code>fontsize="9"</code>）+ <code>Angle</code> + <code>Status</code>；<code>datarecord</code> 另有 <code>Num</code>（保留条数）。<strong>文字内容不是代码里拼的，是声明里的模板串 + Mapping 数据源</strong>；迁移后工具侧不应再出现任何 <code>string.Format</code> 拼图上的文字。</p>
 
+<h3>6.99 显示设置页的数据来源与新增对象方式（2026-11-28，实现级）</h3>
+<p><strong>来源</strong>：<code>ModuleControls/DynamicObjectConfigControl/Apps.XmlParser.ParamTab/GroupDisplayParam.cs</code>（314 行）。</p>
+<ul>
+<li>显示设置页拿的是<strong>模块里独立的 <code>[Display]</code> 参数根</strong>，不是算法参数根：<code>targetObjects = (Owner["[Display]"] as ParamRoot).GetDisplayList()</code>（<code>:55</code>）。这与 §6.98 的 <code>*Display.xml</code> 对应——模块 XML 里的 <code>&lt;Category Name="Display"&gt;</code> 就是这一份。</li>
+<li>新增显示对象：按 <code>ObjectTypeEnum</code> 类型找模板，<strong>克隆模板 features</strong>（<code>obj.FeaturesB</code> 逐条 <code>Clone&lt;Feature&gt;()</code>、重设父节点），再 <code>paramRoot.GetDisplayList().Add(newObject)</code>（<code>:226-250、253-283</code>）。所以新对象的默认颜色/线宽/模板文字<strong>来自类型模板</strong>，不是代码常量。</li>
+<li>从 VmIO 建对象时额外调 <code>DynamicObjectManager.SetObjectMapByIO(newObject, vmIO)</code>（<code>:281</code>），即“显示对象 ↔ 数据源 IO”的映射由管理器单独维护，不在 XML 里写引用。</li>
+<li>删除/勾选走 <code>DisplayObjectDecorate</code> 列表（<code>:67</code>）——界面持有的是装饰层对象，不是 XML 节点本身；<strong>编辑 → 内存对象 → 序列化回 <code>[Display]</code> 根</strong>，中间没有第二份存储。</li>
+<li><strong>仍未证</strong>：用户改动写回的时机（实时/关闭参数页时）、老方案缺 <code>[Display]</code> 节点时的补全行为、以及每个显示类型的 feature 模板完整清单（可从各模块 <code>*Display.xml</code> 的 <code>&lt;Object&gt;</code> 反推，但需按类型逐类整理）。</li>
+</ul>
+
 <h2>七、阶段计划与门禁</h2>
 <table>
 <tr><th>阶段</th><th>内容</th><th>准出门（全部满足才进下一阶段）</th></tr>

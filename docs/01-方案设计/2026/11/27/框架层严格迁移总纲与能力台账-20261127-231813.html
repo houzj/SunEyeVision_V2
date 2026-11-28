@@ -2072,6 +2072,20 @@ blockquote{border-left:4px solid #e2b13c;background:#fffaf0;margin:12px 0;paddin
 </ul>
 <p><strong>五、本方现状（如实记录，不冒充已实现）</strong>：四个入口显式拒绝 <code>IsSubroutine</code>——运行准备 <code>DocumentSession.RuntimeReadiness.cs:21</code>、配置准入 <code>DocumentSession.cs:164-165</code>、根流程改名/删除 <code>RootWorkflowCollectionEditDraft.cs:66</code> / <code>:76</code>、方案打开 <code>SolutionDocumentValidator.cs:131-132</code>。即<strong>子流程能力在本方处于「暂停」状态</strong>（既有守卫，不是本轮新增），按用户 2026-10-27 的阶段范围不算本次交付；原厂链已按上面四段取证，接入时按此实现，不再重复取证。</p>
 
+<h3>6.146 B4 Blob 收尾：现状基线、薄度差距与改造蓝图（2026-11-28）</h3>
+<p><strong>用户口径（2026-11-28）</strong>：工具必须与原件同薄——原件放在框架层的（参数页 UI、交互、输出渲染、结果列表、当前结果、帮助、历史结果）本方也全部放框架层；工具层只留「算法 + 声明」。</p>
+<p><strong>已核实的基线</strong>：Blob 当前 <b>3,956 行</b>（<code>BlobParameters.cs 1,422</code>／<code>BlobAlgorithm.cs 1,210</code>／<code>BlobResult.cs 773</code>／<code>BlobTool.cs 262</code>／<code>BlobRoi.cs 257</code>／<code>BlobDeclarations.cs 32</code>）。验证全绿：<code>SunEyeVision.Tool.BlobAnalysis.Tests</code> <b>156/156</b>；<code>SunEyeVision.UI.Tests --filter "Tool=BlobAnalysis"</code> <b>4/4</b>（真实节点会话的参数页操作）；全量 <code>-t:Rebuild</code> 0 错误。</p>
+<p><strong>与范本的差距（已定位）</strong>：声明式工具的编辑器只有 ~75–105 行（<code>MarkFindParameterEditor.xaml.cs:24-53</code>、<code>GrayMatchParameterEditor.xaml.cs:29-55</code>、<code>BlobLabelsParameterEditor.xaml.cs:18-81</code>），页面装配交给 <code>NativeStandardBasicPage.Compose(inputs, fields, options, spec)</code>（<code>src/Plugin.Wpf/Presenters/Parameters/NativeStandardBasicPage.cs:70-104</code>）。Blob 仍在工具侧手写装配：<code>BlobUiComposition</code>(316) + <code>BlobSupportedWindowState</code>(145) + <code>BlobRunUi</code>(30) + <code>BlobDisplayUi</code>(33)，合计 <b>~524 行</b>；它们内部已经在调用平台助手（<code>NativeRoiGroupComposer</code>、<code>NativeRoiEditHost</code>、<code>DisplayOptionsFactory</code>），说明只是平台化前的胶水。</p>
+<p><strong>改造蓝图（下一步实施，按 BlobLabels 范式）</strong></p>
+<table>
+<tr><th>#</th><th>动作</th><th>删除量（估）</th><th>风险与对策</th></tr>
+<tr><td>1</td><td>把 <code>BlobParameterEditor</code> 改成 <code>BlobLabelsParameterEditor</code> 同构：<code>NativeStandardBasicPageSpec</code>（RoiFieldIds / PositionCorrectionFieldId / ComposeRoi / ComposeAssist / CreateRoiDocument）+ <code>PageBuilt</code> 里 <code>NativeStandardBasicPage.Compose</code>；删除 <code>BlobUiComposition</code>、<code>BlobSupportedWindowState</code>、<code>BlobRunUi</code></td><td>~490</td><td>基本参数页 ROI/位置修正的挂接顺序、值清空语义必须与现状逐条对齐；以 156 + 4 条用例与真实会话回归</td></tr>
+<tr><td>2</td><td><code>BlobResultDisplay</code>（显示设置 schema/default/Capture，~130 行）改用平台 <code>ResultDisplayFields</code> + <code>ToolDisplayDeclaration</code>（MarkFind 已用），保留 <code>display.&lt;组&gt;.&lt;角色&gt;</code> 身份</td><td>~110</td><td>id 形如 <code>display.blob.visible</code>，与平台 <code>ResultDisplayFields.Field(group, role)</code> 同构；旧方案里的显示取值必须仍能读回</td></tr>
+<tr><td>3</td><td>结果列/结果树彻底声明化：<code>BlobResultProjection</code> 只保留算法产出，列由声明派生（同 §6.135 的 14 工具口径）</td><td>~150</td><td>结果端口 id 仍是 GUID（<code>BlobSchema.Field(n)</code>），旧方案与历史记录依赖它，<b>本次不动 id</b>，仅去重列定义</td></tr>
+<tr><td>4</td><td>算法侧保持不动（1,210 行是真实算法，不属于“显示/表单/文案”）</td><td>—</td><td>—</td></tr>
+</table>
+<p><strong>结论</strong>：B4 的「≤2000 行」不是靠删死代码能到的——剩余行里约 1,210 是算法、约 560 是设置模型与校验、约 520 是待平台化的胶水。按上表 1–3 步可降到 <b>约 2,300 行</b>；要达到原厂薄度还需把设置模型从「Blob 自有 record + 绑定层」改为「声明式字段 → 平台设置宿主」（与 manifest 工具同路），那是本批之后的独立任务。本轮<b>不改 Blob 代码</b>，先固定上述基线与蓝图，避免把 156 条用例的绿基线改坏。</p>
+
 <h2>七、阶段计划与门禁</h2>
 <table>
 <tr><th>阶段</th><th>内容</th><th>准出门（全部满足才进下一阶段）</th></tr>

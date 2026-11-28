@@ -1215,7 +1215,7 @@ blockquote{border-left:4px solid #e2b13c;background:#fffaf0;margin:12px 0;paddin
 <tr><td>B2</td><td><code>BranchModule_STD.dll</code> <code>0x1800078f0</code>：按值/按位、多命中、无匹配</td><td>§6.82（<code>+0x50==0</code> 取值索引、<code>==1</code> 取位索引，按目标模块 ID 匹配，<code>BranchMatch</code> 累积 <code>ID%d;</code>）</td><td><span class="ok">已证</span></td></tr>
 <tr><td>B3</td><td>分支字符串 <code>BranchStringCpmL.dll</code> <code>0x180017890</code></td><td>§6.88（逐条比较 + 默认分支 + 空后继处置）</td><td><span class="ok">已证</span></td></tr>
 <tr><td>B4</td><td>分支结束 <code>CBranchEndNode::DoWork</code> + <code>OutputForEnd</code></td><td>§6.86 六（<code>FUN_18003b790</code>）</td><td><span class="ok">已证</span></td></tr>
-<tr><td>B5</td><td>子流程 ProcedureModule 进入/返回/结果</td><td>§6.90（配置级：<code>displayType=PROCESS</code>、<code>ModuleType=20</code>、IO 动态、5 页签组控件）；执行级待查 <code>ProcedureModuleCs.dll</code></td><td><span class="part">配置级已证</span>（执行链未证）</td></tr>
+<tr><td>B5</td><td>子流程 ProcedureModule 进入/返回/结果/停止</td><td>§6.90（配置级）+ <b>§6.145</b>（执行级：节点归属判定 → 全局调度器/线程池 → <code>CProcedure::DoWork</code>；结果按 moduleId 进全局树；<code>VM_M_StopOwnerProcedure</code> 等）</td><td><span class="ok">已证</span>（父→子的层级停止循环体未定位，见 §6.145 四）</td></tr>
 <tr><td>B6</td><td>组循环 + 循环节点</td><td><code>CGroupNode::DoWork</code>（<code>FUN_1800a0a50</code>）：<code>+0x230</code>=组循环使能、<code>+0x21c/+0x220/+0x228</code>=起/止/间隔，日志 <code>"##[Group %d] loop ##, [start=%d, stop=%d, interval=%d]"</code>；<code>CLoopNode::DoWork</code>（<code>FUN_1800ac1c0</code>）另有独立循环与 break(5)</td><td><span class="part">部分</span>（循环体前驱计数/标志重置未证）</td></tr>
 <tr><td>B7</td><td>禁用模块的跳过实现</td><td><code>CModuleNode</code>：<code>+0x83==0</code>→6、否则 <code>CanExecute</code> 定 4/2；<code>CGroupNode</code>/<code>CLoopNode</code>：→2/4 或 4；分支被运行控制禁用→不剪枝返回 0</td><td><span class="ok">已证</span></td></tr>
 </table>
@@ -1294,7 +1294,7 @@ blockquote{border-left:4px solid #e2b13c;background:#fffaf0;margin:12px 0;paddin
 
 <h3>6.90 组模块与流程模块的声明（2026-11-28，配置级）</h3>
 <p><strong>组模块 <code>Logic/IMVSGroup</code></strong>：<code>ToolItemInfo.xml</code> 的 <code>displayType=GROUP</code>；<code>IMVSGroupAlgorithm.xml</code> 只有四个参数：<code>LoopTimeGap=0</code>、<code>StartIndex=0</code>、<code>EndIndex=1</code>、<code>EnableLoop=0</code>。这与 §6.86 七/§6.87 表 B6 里 <code>CGroupNode::DoWork</code> 的字段一一对应（<code>+0x230</code>=EnableLoop、<code>+0x21c</code>=StartIndex、<code>+0x220</code>=EndIndex、<code>+0x228</code>=LoopTimeGap），说明<strong>“循环”是组的内置开关，不是另一种节点</strong>；<code>CLoopNode</code> 那套（<code>+0x160/+0x164/+0x168</code>、break=5）是另一类循环容器，两套不要混用。</p>
-<p><strong>流程模块 <code>Global/ProcedureModule</code></strong>：<code>ToolItemInfo.xml</code> 的 <code>displayType=PROCESS</code>（全模块目录中唯一的 PROCESS 型）；<code>ProcedureModule.xml</code> 的 <code>ModuleType=20</code>，<strong>Input 段为空、Output 只有 <code>ModuRunTime</code></strong>——说明子流程节点的端口不写死，而是按被调流程动态生成。参数页 <code>ProcedureModuleAlgorithmTab.xml</code> 是 5 个页签、全部用组控件的动态形态：<code>GroupInputParam</code> / <code>GroupOutputParam</code> / <code>GroupRunParam</code> / <code>GroupDisplayParam</code> / <code>GroupCommunicationParam</code>（最后一个带 <code>AccessMode=O</code> 与 <code>GetCategoryProcedureCommOperation</code>）。<strong>执行侧（进入嵌套流程、返回、结果回写）仍未证</strong>，落点是 <code>ProcedureModuleCs.dll</code>/<code>ProcedureComm</code> 与代理，不阻塞其余 B 项。</p>
+<p><strong>流程模块 <code>Global/ProcedureModule</code></strong>：<code>ToolItemInfo.xml</code> 的 <code>displayType=PROCESS</code>（全模块目录中唯一的 PROCESS 型）；<code>ProcedureModule.xml</code> 的 <code>ModuleType=20</code>，<strong>Input 段为空、Output 只有 <code>ModuRunTime</code></strong>——说明子流程节点的端口不写死，而是按被调流程动态生成。参数页 <code>ProcedureModuleAlgorithmTab.xml</code> 是 5 个页签、全部用组控件的动态形态：<code>GroupInputParam</code> / <code>GroupOutputParam</code> / <code>GroupRunParam</code> / <code>GroupDisplayParam</code> / <code>GroupCommunicationParam</code>（最后一个带 <code>AccessMode=O</code> 与 <code>GetCategoryProcedureCommOperation</code>）。<strong>执行侧已证</strong>：见 §6.145（托管 <code>ProcedureModuleTool : VmProcedure</code> 无执行代码；父流程按「模块不属于本流程」投全局调度器 → 线程池 → <code>CProcedure::DoWork</code>；结果按 moduleId 写回同一棵全局结果树；停止走 <code>VM_M_StopOwnerProcedure</code>）。</p>
 
 <h3>6.91 循环跳出条件 CLoopNode::IsBreakLoop（2026-11-28，实现级）</h3>
 <p><strong>对象</strong>：<code>FUN_1800adef0</code>（日志名 <code>CLoopNode::IsBreakLoop</code>，1732 字节），由 <code>CLoopNode::DoWork</code> 每轮调用。</p>
@@ -1965,11 +1965,11 @@ blockquote{border-left:4px solid #e2b13c;background:#fffaf0;margin:12px 0;paddin
 <tr><td>渲染</td><td><code>DeclaredResultTable</code> 行装配：路径端口 ≠ 行端口时，取顶层序列第 <code>rows.Count</code> 项（越界返回 null）</td></tr>
 </table>
 <p><strong>已落地</strong>：① Blob 标签 —— <code>ClassLabel</code> 列（数组源 <code>output.class-labels</code>）+ 按语言包把原「标签值」改为「灰度值」（<code>zh-cn.xaml:5712</code> 的 <code>LabelValue</code>）+ 三个图像对象；② 轮廓匹配 —— 按原厂 <code>Colume</code> 顺序补齐 <code>尺度X</code>/<code>尺度Y</code>/<code>匹配模板名称</code> 三列（HALCON 形状模板等比，ScaleX/ScaleY=MatchScale，见 <code>ContourMatchSchema:29</code>）。</p>
-<p><strong>三、仍未落地（有明确落点，不是不可达）</strong></p>
+<p><strong>三、本轮已闭口的三项（原「仍未落地」，结论见 §6.139–§6.144）</strong></p>
 <ul>
-<li><strong>标记查找的 <code>MatchScaleX</code>/<code>MatchScaleY</code></strong>：原厂 <code>IMVSMarkFindModu.xml</code> 有这两个独立 <code>IsArray</code> 结果项。本方不是没有数据源——<code>MarkFindSession.cs:154</code> 用的是 <code>HOperatorSet.FindShapeModel</code>，但只取了 <code>rows/columns/angles/scores</code> 四个输出，<strong>没取该重载的 <code>Scale</code> 输出</strong>；<code>MarkFindResult.Scales</code> 因此直接返回 <code>null</code>（<code>:57</code>）。落点：改用带 <code>Scale</code> 的 <code>FindShapeModel</code> 重载 → 填两个 <code>NumberArray</code> 端口（等比时 X=Y）→ 按本节数组列声明两列（原厂 <code>Colume</code> 里<strong>没有</strong>单独 <code>MatchScale</code> 列，现有「缩放」列应被这两列替换）。</li>
-<li><strong>轮廓匹配/灰度匹配/标记查找/像素统计的 <code>OutMask</code></strong>：原厂是 <code>&lt;Combination Name="OutputMask" Style="IMAGE"&gt;</code> + 4 个 Filter（<code>OutMask</code> image、<code>OutMaskWidth</code>、<code>OutMaskHeight</code>、<code>OutMaskPixelFormat</code>，见 <code>IMVSContourMatchModu.xml:152-159</code>），结果区下拉因此有「输出掩膜图像」（<code>zh-cn.xaml:1971</code>）。本方这四个工具<strong>没有掩膜输出端口</strong> → 需按 Blob 的 <code>blob.mask-image</code> 同构补记录端口 + 算法产出掩膜，再声明图像对象。</li>
-<li><strong>像素统计行数</strong>：由算法发布 <code>DataList</code> 条数决定（§6.135），Display.xml 无法判定，需算法结果结构取证。</li>
+<li><strong>标记查找的 <code>MatchScaleX</code>/<code>MatchScaleY</code></strong>（<span class="ok">已闭口</span> §6.143；<b>并更正</b>：本条原写「<code>FindShapeModel</code> 有 <code>Scale</code> 输出未取」是错的——该方法没有该重载，原厂缩放参数已 <code>IsAbandon</code>）：原厂 <code>IMVSMarkFindModu.xml</code> 有这两个独立 <code>IsArray</code> 结果项。本方不是没有数据源——<code>MarkFindSession.cs:154</code> 用的是 <code>HOperatorSet.FindShapeModel</code>，但只取了 <code>rows/columns/angles/scores</code> 四个输出，<strong>没取该重载的 <code>Scale</code> 输出</strong>；<code>MarkFindResult.Scales</code> 因此直接返回 <code>null</code>（<code>:57</code>）。落点：改用带 <code>Scale</code> 的 <code>FindShapeModel</code> 重载 → 填两个 <code>NumberArray</code> 端口（等比时 X=Y）→ 按本节数组列声明两列（原厂 <code>Colume</code> 里<strong>没有</strong>单独 <code>MatchScale</code> 列，现有「缩放」列应被这两列替换）。</li>
+<li><strong>轮廓匹配/灰度匹配/标记查找/像素统计的 <code>OutMask</code></strong>（<span class="ok">已闭口</span> §6.139–§6.142）：原厂是 <code>&lt;Combination Name="OutputMask" Style="IMAGE"&gt;</code> + 4 个 Filter（<code>OutMask</code> image、<code>OutMaskWidth</code>、<code>OutMaskHeight</code>、<code>OutMaskPixelFormat</code>，见 <code>IMVSContourMatchModu.xml:152-159</code>），结果区下拉因此有「输出掩膜图像」（<code>zh-cn.xaml:1971</code>）。本方这四个工具<strong>没有掩膜输出端口</strong> → 需按 Blob 的 <code>blob.mask-image</code> 同构补记录端口 + 算法产出掩膜，再声明图像对象。</li>
+<li><strong>像素统计行数</strong>（<span class="ok">已闭口</span> §6.144）：原厂结果模型是 <code>List&lt;int&gt; Count</code> / <code>List&lt;float&gt; Ratio</code>，每个阈值区间一项 → <b>每区间一行</b>。</li>
 </ul>
 <p><strong>四、契约约束（本轮实测）</strong>：给 <code>ResultColumnDescriptor</code> 这类 <code>record</code> 增参数属<strong>二进制不兼容</strong>——未重编的工具 DLL 会在运行期抛 <code>MissingMethodException</code>（本轮先只编了 ContourMatch/BlobLabels，Inspection 测试随即 24 项红）。必须整仓 <code>-t:Rebuild</code>；本轮已全量重建并跑通。</p>
 
@@ -2026,6 +2026,51 @@ blockquote{border-left:4px solid #e2b13c;background:#fffaf0;margin:12px 0;paddin
 <p><strong>实现说明</strong>：HALCON <code>find_shape_model</code> 只有 14 个参数，<b>不返回缩放</b>（只有 <code>find_aniso_shape_model</code> 才返回 Row/Column 尺度）。因此 <code>MarkFindSession.Candidate</code>／<code>MarkFindMeasurement</code> 增 <code>Scale</code> 字段，由匹配环节写入模型尺度；投影 <code>ScaleX</code>／<code>ScaleY</code> 分别成数组，<code>BuildValues</code> 发布两个数组端口。</p>
 <p><strong>验证</strong>：<code>SunEyeVision.Tools.Inspection.Tests</code> 全量 <strong>162/162</strong>（其中 MarkFind 27 条）；新增断言覆盖「8 列顺序 + 无 <code>scale</code> 列 + 无 <code>output.scales</code> 端口 + 两列指向 <code>Sequence</code> 顶层端口」与「尺度数组有值且等于 1」。全量 <code>-t:Rebuild</code> 0 错误；UI 定向 <code>MarkFind|Scope=Framework</code> <strong>167/167</strong>。</p>
 <p><strong>后续</strong>：原设想的「补缩放搜索（aniso 模型）」<b>判定不需要</b>——原厂该组参数全部 <code>IsAbandon</code>，加进去反而与原件行为不一致。新证据出现前不恢复该改造。</p>
+
+<h3>6.144 像素统计结果行数取证：每阈值区间一行（2026-11-28，实现级）</h3>
+<p><strong>问题</strong>：§6.135/§6.137 曾把「结果表每区间一行还是单行」记为未证，理由是 <code>Display.xml</code> 只给 <code>Colume="Count,Ratio"</code>、看不出行数。</p>
+<p><strong>本轮取证</strong>：反编译原厂算法侧程序集 <code>IMVSPixelCountModuVACs.dll</code>（落点 <code>docs/07-工具逆向/decompiled/Managed/PixelCount/</code>，命令 <code>ilspycmd -p</code>），结果模型就是数组：</p>
+<table>
+<tr><th>证据（文件:行号）</th><th>原厂声明</th><th>推论</th></tr>
+<tr><td><code>PixelCountVAResult.cs:22</code></td><td><code>public List&lt;int&gt; Count</code></td><td rowspan="2">每个阈值区间一项；<code>Colume</code> 只声明列，行数来自这两个列表的长度，与 §6.135 的「行数 = DataList 条数」一致</td></tr>
+<tr><td><code>PixelCountVAResult.cs:27</code></td><td><code>public List&lt;float&gt; Ratio</code></td></tr>
+<tr><td><code>PixelCountVAResult.cs:17</code></td><td><code>public int ModuStatus</code></td><td>模块状态是<b>标量</b>，不属于行</td></tr>
+<tr><td><code>PixelCountVAResult.cs:42</code></td><td><code>public ImageBaseData OutputMask</code></td><td>掩膜是<b>单张</b>图（不是每区间一张）</td></tr>
+<tr><td><code>PixelCountVAParam.cs:130-158</code></td><td><code>IMVS_GetParamValue(...,"DynamicParams")</code> 取 <code>;</code> 分隔的区间名，逐名建 <code>max_Threshold_*</code>/<code>min_Threshold_*</code></td><td>区间身份与顺序由原生侧 <code>DynamicParams</code> 决定，列表按同一顺序对应</td></tr>
+</table>
+<p><strong>本方现状</strong>：<code>PixelCountOutput.Ranges</code> 已是「一个 <code>range</code> 记录 = 一个区间（<code>count</code>/<code>ratio</code>/<code>rectangle</code>/<code>region</code>）」，<code>Count</code>/<code>Ratio</code> 为数组端口，与原厂数组语义一致，<b>本次无需改码</b>。原写「需算法结果结构取证」的待办到此闭口。</p>
+
+<h3>6.145 子流程 ProcedureModule：进入/返回/结果/停止四段链（2026-11-28，实现级；闭口 §6.90 的执行侧）</h3>
+<p><strong>结论先说</strong>：原厂的「子流程节点」不是一个普通工具，而是<strong>把另一个流程（process）挂成节点</strong>。父流程调度到该节点时，节点归属判定为「不属于本流程」，于是交给全局调度器按 moduleId 异步投递到目标流程的 <code>CProcedure::DoWork</code>；子流程按自己的模块 ID 把状态写进同一棵全局结果树，父节点只拿状态与耗时。因此<strong>不存在「子流程结果拷贝进父节点」这一步</strong>——这也是为什么 <code>ProcedureModule.xml</code> 的输出只有 <code>ModuRunTime</code>。</p>
+<p><strong>证据文件</strong>（本次新增，均在仓库内）：<code>docs/07-工具逆向/decompiled/Managed/ProcedureModule/ProcedureModuleCs.cs</code>、<code>.../VM.Core/VmProcedure.cs</code>、<code>.../VM.PlatformSDKCS/ProcessManager.cs</code>；原生地址为 <code>ModuleProxy/x64/ModuleFrame.dll</code>（基址 <code>0x180000000</code>）在 Ghidra 12.1.4 下的分析结果，函数名来自二进制内日志格式串。</p>
+<p><strong>一、节点身份与创建（托管侧，已证）</strong></p>
+<ul>
+<li><code>ProcedureModuleCs.cs:27</code>：<code>public class ProcedureModuleTool : VmProcedure</code>——流程模块<b>继承流程</b>，不是普通 <code>VmModule</code>；<code>Init</code>（<code>:33-37</code>）只 <code>AddDefaultIOByType(GetOutputs(), "float", "ModuRunTime")</code>，<b>整个文件没有 DoWork / Run</b>：执行完全不在托管模块里。</li>
+<li><code>VmProcedure.cs:1111-1116</code>：<code>CreateToModuleSet</code> → <code>Init(mProcessManager.SyncAddOneProcess(...))</code> → <code>VmSolution.Instance.Modules.Add(this)</code>，即节点创建时在原生侧<b>新建一个 process</b>（对应 <code>VM_M_CreateProcedure</code>）并挂进同一个 <code>VmSolution</code>。</li>
+<li><code>VmProcedure.cs:670-674</code>：<code>Init(proc)</code> 里 <code>Parent = VmSolution.Instance</code>——子流程的托管父对象也是<b>全局 Solution</b>，不是调用它的那个流程；父子拓扑只存在于原生 <code>CTopoDataMgr</code>（字符串 <code>UpdateProcedureHierarchy</code>/<code>GetAllModuleByProcedureId</code>）。</li>
+</ul>
+<p><strong>二、进入：父流程节点 → 子流程 DoWork（实现级）</strong></p>
+<ol>
+<li>父流程 <code>CWorkFlow::ScheduleHelper</code>（<code>FUN_180100090</code>）按前驱计数放行后调 <code>FUN_1800ffe30</code>；该函数先用 <code>FUN_1800e2250(moduleId)</code> 判「模块是否属于本流程」（<code>frame_sched.txt</code> 反编译，<code>FUN_1800ffe30</code> 体首）。</li>
+<li>不属于本流程 → <code>FUN_18015af80(&amp;global, moduleId, task, ctx)</code>；该函数内部：<code>*(int*)(global+0x120)==2</code> 时走 <code>FUN_1800fcd70(global+0xf8, moduleId, task)</code>，否则压同步队列 <code>FUN_1800fbd60(global+0x80, task)</code>（本轮 <code>global_tree.log</code> 反编译原文）。</li>
+<li><code>FUN_1800fcd70</code> 内含日志串 <code>"CProcedureThreadPoolImpl::Async"</code>，且其<b>唯一调用者</b>就是 <code>FUN_18015af80</code>——即「全局调度器 → 流程线程池异步」这一步。</li>
+<li>被投递的任务即绑定到 <code>CProcedure::DoWork</code> 的 <code>std::function</code>：二进制 RTTI 有 <code>.?AV?$_Bind@$00HU?$_Pmf_wrap@P8CProcedure@@EAAHXZHV1@$$$V@std@@QEAVCProcedure@@@std@@</code>（<code>std::bind(&amp;CProcedure::DoWork, procedure)</code>）；<code>CProcedure::DoWork</code>（<code>FUN_1800dd6c0</code>）的 CALLERS 为空，说明它只经函数指针/线程池回调进入，与「异步投递」吻合。</li>
+<li>SDK 外部直接跑流程是另一条入口：<code>VmProcedure.Run()</code>（<code>VmProcedure.cs:1122-1130</code>）→ <code>SyncExecuteOnce(ID)</code> → <code>IMVS_ExecuteOnce_V30</code>（<code>ProcessManager.cs:277-296</code>，含 <code>SyncWaitor.PrecisionWait</code> 等待完成位）；原生侧对应 <code>VM_M_RunProcedureOnce</code> → <code>CUserModuleDelegate::RunProcedureById</code>（<code>FUN_1801285e0</code>；同族 <code>VM_M_TryRunProcedureOnceById</code>）→ 按 ID 查流程（查不到日志 <code>"Can not find any procedure from the procedure Id %d"</code>，返回 <code>0xe0000316</code>）→ <code>FUN_1800dd010</code>（内含 <code>"CProcedure::StartRun"</code>）真正启动。</li>
+</ol>
+<p><strong>三、返回与结果（已证）</strong></p>
+<ul>
+<li><code>CProcedure::DoWork</code> 收尾调 <code>CProcedure::DispatchOutput</code>（<code>FUN_1800e24f0</code>，caller = <code>FUN_1800dd6c0</code>）与 <code>CProcedure::ReportProcedureStatus</code>（<code>FUN_1800de510</code>，callers = <code>FUN_1800dd6c0</code> / <code>FUN_1800dd3c0</code>）。</li>
+<li>托管侧写回：<code>VmProcedure.DoReportModuleStatus</code>（<code>VmProcedure.cs:628-651</code>）对每条 <code>IMVS_REPORT_MODULE_STATUS_INFO</code> 按 <code>nModuleID</code> 在 <code>VmSolution.AllModules</code> 里找到模块并 <code>SetModuleState</code>；另一重载（<code>:653-669</code>）同构。<b>所以「合并」是按模块 ID 更新同一棵结果树</b>，不是父节点聚合子结果。</li>
+<li>父流程节点自身只发布 <code>ModuRunTime</code>（<code>ProcedureModule.xml:34</code>）；<code>ProcedureModuleDisplay.xml:6-7</code> 的 <code>datarecord</code> 对象<b>没有任何 Feature</b>，原注释写明「增加这个 Object 是为了选中没有配置显示项的流程时自动开启流程的结果回调，没有实际意义」——即它只用来打开结果回调通道。</li>
+<li><strong>静默运行</strong>：命令串含 <code>##RunProcedureSilently##</code> 时 <code>RunProcedureById</code> 置静默位（<code>FUN_1801285e0</code> 中 <code>strstr</code> 命中后 <code>local_164=1</code>，对应 §6.86 的 <code>+0x14c=1</code>），调度器据此日志 <code>"Ignore procedure[%d] results because it is silently run"</code>（<code>frame_sched.txt:499</code>）：<b>不发布结果、不计流程耗时</b>。</li>
+</ul>
+<p><strong>四、停止/取消（已证到 API 层）</strong></p>
+<ul>
+<li>托管：<code>IsForbidden=true</code> → <code>ShieldProcess(ID,1)</code> 后 <code>StopExecute(ID)</code>（<code>VmProcedure.cs:267-272</code>）；<code>IsProcessRunStop</code> 读 <code>GetProcRunParam(ID, nStopAction)</code>（<code>:203-210</code> 附近）。</li>
+<li>原生：<code>VM_M_StopOwnerProcedure</code> → <code>FUN_180129af0</code>（含日志串 <code>"CUserModuleDelegate::StopOwnerProcedure"</code>，<b>唯一调用者</b>就是该消息处理）；<code>CProcedure::StopRun</code> 在 <code>FUN_1800dd3c0</code>（4 处日志串），该函数同时调 <code>ReportProcedureStatus</code>——<b>停止后仍上报状态</b>；<code>CProcedure::WaitDoWorkFinish</code> 见于 <code>FUN_180109590</code> / <code>FUN_1800dce70</code>，即停止要等 DoWork 收尾。</li>
+<li><strong>未定位</strong>：父流程停止时「按层级逐个 StopRun 子流程」的循环体没有单独取到（<code>CTopoDataMgr::UpdateProcedureHierarchy</code>/<code>GetAllModuleByProcedureId</code> 仅字符串级证据）。记为<b>未证</b>，不作为已对齐结论。</li>
+</ul>
+<p><strong>五、本方现状（如实记录，不冒充已实现）</strong>：四个入口显式拒绝 <code>IsSubroutine</code>——运行准备 <code>DocumentSession.RuntimeReadiness.cs:21</code>、配置准入 <code>DocumentSession.cs:164-165</code>、根流程改名/删除 <code>RootWorkflowCollectionEditDraft.cs:66</code> / <code>:76</code>、方案打开 <code>SolutionDocumentValidator.cs:131-132</code>。即<strong>子流程能力在本方处于「暂停」状态</strong>（既有守卫，不是本轮新增），按用户 2026-10-27 的阶段范围不算本次交付；原厂链已按上面四段取证，接入时按此实现，不再重复取证。</p>
 
 <h2>七、阶段计划与门禁</h2>
 <table>

@@ -17,6 +17,9 @@ public sealed class DivideImageTool : ToolDefinition<DivideImageSettings, Divide
     /// <summary>原厂 InputROI/ROIBOX 输入，运行期边界取整语义仍待动态证据确认。</summary>
     public const string RoiInput = "input.roi";
 
+    /// <summary>结果视图与参数页共用的 ROI 编辑声明。</summary>
+    public override RoiEditDeclaration RoiEdit => DivideImageLocalRoi.RoiEdit;
+
     protected override ToolManifest Manifest => DivideImageManifest.Value;
 
     /// <summary>执行 Schema：描述 = 输入 + 参数，供宿主装配。</summary>

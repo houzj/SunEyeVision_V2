@@ -5,6 +5,8 @@ namespace SunEyeVision.Tool.DivideImage.Runtime;
 /// <summary>唯一持久化来源；每次调用使用一份冻结值。</summary>
 public sealed record DivideImageSettings : IToolSettings<DivideImageSettings>
 {
+    /// <summary>原厂 ROISelecter 节点（AlgorithmTab.xml:14-22）；旧方案缺省 0，保持本地绘制。</summary>
+    public int RoiType { get; init; }
     /// <summary>原厂 AssistGroup 开关，默认关闭；位置修正来源行为尚待动态算法证据确认。</summary>
     public bool PositionCorrectionEnabled { get; init; }
     /// <summary>原厂 <c>NumX</c> 默认值 1（IMVSDivideImageModuAlgorithm.xml DefaultValue 证据）。</summary>

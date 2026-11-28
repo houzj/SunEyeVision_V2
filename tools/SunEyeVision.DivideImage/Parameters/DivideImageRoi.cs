@@ -118,6 +118,61 @@ internal static class DivideImageLocalRoi
     public static MaskInheritanceSpec MaskInheritance { get; } = new(
         DivideImageRoi.MaskInherited, DivideImageRoi.MaskSource, RoiDocumentValue.MaximumInheritedCount);
 
+    /// <summary>框架按此声明创建/释放 ROI 节点与 Assist；工具只保留字段身份。</summary>
+    public static RoiEditDeclaration RoiEdit { get; } = new(
+        InputId, DivideImageTool.ImageInput,
+        new[]
+        {
+            new RoiEditGroupDeclaration(RoiDocumentValue.Inspection, "形状", false,
+                MaximumInspectionCount, RoiDocumentValue.FullDomain),
+            new RoiEditGroupDeclaration(RoiDocumentValue.Mask, "屏蔽区", true,
+                MaximumMaskCount, RoiDocumentValue.None)
+        },
+        Inheritance: Inheritance,
+        MaskInheritance: new RoiMaskInheritanceDeclaration(
+            DivideImageRoi.MaskInherited, DivideImageRoi.MaskSource, RoiDocumentValue.MaximumInheritedCount),
+        ItemNames: new[] { "检测区域", "屏蔽区域" },
+        RoiTypeFieldId: DivideImageFields.RoiType,
+        PositionCorrectionFieldId: DivideImageFields.PositionCorrectionEnabled,
+        // 节点路径不使用锚点插入，但组合器规格仍要求一个组内身份；用节点自身即可。
+        AttachAnchorFieldId: DivideImageFields.RoiType,
+        // 原厂 AlgorithmTab.xml:21 的 ROISelection 只有 Box。
+        RoiShapes: new[] { "Box" },
+        // 原厂该页没有输出掩膜/区域类型/掩膜图像/屏蔽区行。
+        ShowAreaType: false, ShowMaskImage: false, ShowOutputMask: false,
+        ShowMaskGroup: false, ShowAnnulusSource: false,
+        // 原厂链接的是 InheritWayGroup（Group.xml:981-1030），只有两档：按区域 / 按参数，
+        // 不是 PixelCount 等使用的四档 InheritWayGroup2。
+        InheritOptions: new[]
+        {
+            new RoiInheritOptionDeclaration(0, "RunParam_By Region"),
+            new RoiInheritOptionDeclaration(1, "RunParam_By Parameter")
+        },
+        Assist: new RoiAssistDeclaration("ROI区域", DivideImageAssist.Information, DivideImageAssist.ModeId,
+            new[]
+            {
+                new RoiChoiceDeclaration(0,"按信息"),new RoiChoiceDeclaration(1,"按点"),new RoiChoiceDeclaration(2,"按坐标")
+            },
+            new[]
+            {
+                new RoiAssistSourceDeclaration(1,DivideImageAssist.BasePoint,"基准点"),
+                new RoiAssistSourceDeclaration(2,DivideImageAssist.BasePoint+".x","基准点X"),
+                new RoiAssistSourceDeclaration(2,DivideImageAssist.BasePoint+".y","基准点Y"),
+                new RoiAssistSourceDeclaration(3,DivideImageAssist.BasePoint+".angle","基准角度"),
+                new RoiAssistSourceDeclaration(3,DivideImageAssist.BasePoint+".scale-x","基准尺度X"),
+                new RoiAssistSourceDeclaration(3,DivideImageAssist.BasePoint+".scale-y","基准尺度Y"),
+                new RoiAssistSourceDeclaration(1,DivideImageAssist.RunPoint,"运行点"),
+                new RoiAssistSourceDeclaration(2,DivideImageAssist.RunPoint+".x","运行点X"),
+                new RoiAssistSourceDeclaration(2,DivideImageAssist.RunPoint+".y","运行点Y"),
+                new RoiAssistSourceDeclaration(3,DivideImageAssist.RunPoint+".angle","运行角度"),
+                new RoiAssistSourceDeclaration(3,DivideImageAssist.RunPoint+".scale-x","运行尺度X"),
+                new RoiAssistSourceDeclaration(3,DivideImageAssist.RunPoint+".scale-y","运行尺度Y")
+            }),
+        SuppressedFieldIds: new[] { InputId }
+            .Concat(DivideImageRoi.Ports.Select(port => port.Id))
+            .Concat(DivideImageAssist.Ports.Select(port => port.Id))
+            .Distinct(StringComparer.Ordinal).ToArray());
+
     public static INativeRoiEditDocument Create(DeclaredInputFieldsView inputs) => new RoiDocumentStore(
         inputs, InputId, Groups, DivideImageTool.ImageInput, Inheritance, MaskInheritance,
         new[] { "检测区域", "屏蔽区域" });

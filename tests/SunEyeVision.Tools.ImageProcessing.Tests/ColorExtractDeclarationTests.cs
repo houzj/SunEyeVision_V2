@@ -99,6 +99,7 @@ public sealed class ColorExtractDeclarationTests
         Assert.False(settings.PositionCorrectionEnabled);
         Assert.Equal(new[]
         {
+            ColorExtractFields.RoiType,
             ColorExtractFields.PositionCorrectionEnabled,
             ColorExtractFields.ColorRange, ColorExtractFields.AreaLimitEnabled,
             ColorExtractFields.AreaLimitLow, ColorExtractFields.AreaLimitHigh

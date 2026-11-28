@@ -25,6 +25,11 @@ public static class DivideImageFields
     public const string Section = "运行参数";
     /// <summary>原厂 AssistGroup 开关，位于基本参数/ROI区域末尾。</summary>
     public const string PositionCorrectionEnabled = "roi.position-correction";
+    /// <summary>
+    /// 原厂 <c>ROISelecter Name="RoiType"</c> 节点
+    /// （<c>IMVSDivideImageModuAlgorithmTab.xml:14-22</c>，形状只有 Box）；旧方案缺省 0。
+    /// </summary>
+    public const string RoiType = "RoiType";
 
     /// <summary>重叠率下界（无重叠）。</summary>
     public const int MinimumOverlapPercent = 0;

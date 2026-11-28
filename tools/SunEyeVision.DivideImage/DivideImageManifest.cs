@@ -39,6 +39,11 @@ internal static class DivideImageManifest
         "divide-image", "拆分组合", 10,
         new[]
         {
+            // 原厂 ROISelecter 节点（AlgorithmTab.xml:14-22），形状只有 Box。
+            new ToolParameterDeclaration(DivideImageFields.RoiType, "Shape", "ROI区域", DataType.Integer, 0,
+                minimum: int.MinValue, maximum: int.MaxValue, step: 1, decimals: 0, storage: NumericStorage.Int32,
+                propertyName: nameof(DivideImageSettings.RoiType),
+                displayType: DeclaredFieldTemplateKey.ROISelecter),
             // 原厂 AssistGroup 开关，位于基本参数/ROI区域末尾。
             new ToolParameterDeclaration(DivideImageFields.PositionCorrectionEnabled, "位置修正",
                 "ROI区域", DataType.Boolean, false,

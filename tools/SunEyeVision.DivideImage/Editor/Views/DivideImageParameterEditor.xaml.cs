@@ -11,19 +11,8 @@ namespace SunEyeVision.Tool.DivideImage.Wpf.Views;
 /// <summary>设计器与运行时共用同一套参数组装链，不另造预览模型。</summary>
 public partial class DivideImageParameterEditor : UserControl, IToolSettingsView, IToolSettingsViewReady
 {
-    private static readonly NativeStandardBasicPageSpec BasicPageSpec = new()
-    {
-        RoiFieldIds = DivideImageRoi.Ports.Select(port => port.Id).ToArray(),
-        PositionCorrectionFieldId = DivideImageFields.PositionCorrectionEnabled,
-        ComposeRoi = (inputs, attach, observe) => DivideImageRoi.Add(inputs, attach, observe),
-        ComposeAssist = DivideImageAssist.Add,
-        CreateRoiDocument = DivideImageLocalRoi.Create,
-        RoiShapes = new[] { "Box" }
-    };
-
     private bool _disposed;
     private long _generation;
-    private NativeStandardBasicPage? _basicPage;
 
     public DivideImageParameterEditor()
     {
@@ -55,13 +44,9 @@ public partial class DivideImageParameterEditor : UserControl, IToolSettingsView
                 .Concat(new[] { "结果显示" })
                 .Distinct(StringComparer.Ordinal)
                 .ToArray(),
-            PageBuilt = (page, fields, input) =>
-            {
-                previousPageBuilt?.Invoke(page, fields, input);
-                if (page != "基本参数" || input is not DeclaredInputFieldsView inputs) return;
-                _basicPage?.Dispose();
-                _basicPage = NativeStandardBasicPage.Compose(inputs, fields, options, BasicPageSpec);
-            }
+            // ROI/Assist 组由框架按 RoiEdit 声明创建/释放（原厂 ROISelecter 节点）。
+            ComposeRoiFromDeclaration = true,
+            PageBuilt = previousPageBuilt
         });
         if (generation != _generation || _disposed) throw new InvalidOperationException("划片拆分参数组合已重新绑定或关闭。");
     }
@@ -89,8 +74,6 @@ public partial class DivideImageParameterEditor : UserControl, IToolSettingsView
         if (_disposed) return;
         _disposed = true;
         _generation++;
-        _basicPage?.Dispose();
-        _basicPage = null;
         Editor.Dispose();
     }
 }

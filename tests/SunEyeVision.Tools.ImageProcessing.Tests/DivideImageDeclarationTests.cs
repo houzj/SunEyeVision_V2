@@ -123,6 +123,7 @@ public sealed class DivideImageDeclarationTests
         Assert.Equal(0L, settings.OverlapY);
         Assert.Equal(new[]
         {
+            DivideImageFields.RoiType,
             DivideImageFields.PositionCorrectionEnabled,
             DivideImageFields.Columns, DivideImageFields.Rows, DivideImageFields.OverlapX, DivideImageFields.OverlapY
         }, new DivideImageTool().SettingsSchema.Inputs.Select(port => port.Id).ToArray());
@@ -137,13 +138,18 @@ public sealed class DivideImageDeclarationTests
         var fields = new DivideImageTool().SettingsSchema.Presentation!.Fields.ToDictionary(field => field.FieldId, StringComparer.Ordinal);
         Assert.Equal(new[]
         {
+            DivideImageFields.RoiType,
             DivideImageFields.PositionCorrectionEnabled,
             DivideImageFields.Columns, DivideImageFields.Rows, DivideImageFields.OverlapX, DivideImageFields.OverlapY
         }, new DivideImageTool().SettingsSchema.Presentation.Fields.Select(field => field.FieldId).ToArray());
+        Assert.Equal(DeclaredFieldTemplateKey.ROISelecter, fields[DivideImageFields.RoiType].DisplayType);
+        Assert.Equal("基本参数", fields[DivideImageFields.RoiType].Layout!.Page);
+        Assert.Equal("ROI区域", fields[DivideImageFields.RoiType].Group);
         Assert.Equal("基本参数", fields[DivideImageFields.PositionCorrectionEnabled].Layout!.Page);
         Assert.Equal("ROI区域", fields[DivideImageFields.PositionCorrectionEnabled].Group);
         Assert.False(fields[DivideImageFields.PositionCorrectionEnabled].Layout!.AllowReference);
-        Assert.All(fields.Values.Where(field => field.FieldId != DivideImageFields.PositionCorrectionEnabled), field =>
+        Assert.All(fields.Values.Where(field =>
+            field.FieldId != DivideImageFields.PositionCorrectionEnabled && field.FieldId != DivideImageFields.RoiType), field =>
         {
             Assert.Equal(DivideImageFields.Page, field.Layout!.Page);
             Assert.Equal(DivideImageFields.Section, field.Group);

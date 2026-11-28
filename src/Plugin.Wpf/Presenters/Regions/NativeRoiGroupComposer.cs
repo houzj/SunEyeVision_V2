@@ -38,6 +38,11 @@ public sealed record RoiGroupComposerSpec
     public required string AttachSection { get; init; }
     /// <summary>继承模式在原厂页签中显示的选项。缺省保持 Blob/PixelCount 的四种模式。</summary>
     public IReadOnlyList<string>? InheritedModeLabels { get; init; }
+    /// <summary>
+    /// 页面档位到原厂四档序号的映射，与 <see cref="InheritedModes"/> 同序。
+    /// 缺省（null）表示页面档位与四档一一对应。
+    /// </summary>
+    public IReadOnlyList<int>? InheritedModeSlots { get; init; }
     /// <summary>是否呈现 ROI 区域类型、掩膜输入和输出掩膜行。</summary>
     public bool ShowAreaType { get; init; } = true;
     public bool ShowMaskImage { get; init; } = true;
@@ -51,6 +56,14 @@ public sealed record RoiGroupComposerSpec
 /// <summary>按声明装配 ROI 组：字段行、继承绑定、屏蔽区控件和插入位置都由平台决定。</summary>
 public static class NativeRoiGroupComposer
 {
+    /// <summary>原厂 InheritWayGroup2 的四档：按矩形区域 / 按矩形参数 / 按圆形区域 / 按圆形参数。</summary>
+    private static readonly IReadOnlyList<RoiInheritOptionDeclaration> DefaultInheritOptions = new[]
+    {
+        new RoiInheritOptionDeclaration(0, "By rectangle area"),
+        new RoiInheritOptionDeclaration(1, "By rectangle parameter"),
+        new RoiInheritOptionDeclaration(2, "By circle area"),
+        new RoiInheritOptionDeclaration(3, "By circle parameter")
+    };
     public static NativeRoiUiDraftControls Compose(DeclaredInputFieldsView inputs, RoiGroupComposerSpec spec,
         Action<string, FrameworkElement, string?> attach, Action<NativeRoiUiDraftControls>? observe = null)
     {
@@ -124,7 +137,8 @@ public static class NativeRoiGroupComposer
 
         var controls = new NativeRoiUiDraftControls(inheritance, maskImage, area, outputMask, maskSource,
             ReadMaskInherited, AcceptMaskInherited, spec.ShowMaskGroup, spec.ShowAreaType,
-            spec.ShowMaskImage, spec.ShowOutputMask, spec.ShowAnnulusSource, spec.InheritedModeLabels);
+            spec.ShowMaskImage, spec.ShowOutputMask, spec.ShowAnnulusSource, spec.InheritedModeLabels,
+            spec.InheritedModeSlots ?? Enumerable.Range(0, spec.InheritedModes.Count).ToArray());
         try
         {
             attach(spec.AttachAnchorFieldId, controls, spec.AttachSection);
@@ -246,16 +260,28 @@ public static class NativeRoiGroupComposer
             &&integerRadios.TryGetValue(fieldId,out var radios)
             ?radios.Choices.ToArray()
             :null;
+        // 原厂 InheritWayGroup（两档，按区域/按参数）、InheritWayGroup2（四档）与
+        // InheritWayGroup3（两档，按圆形）都是同一个四档模型的不同子集；
+        // 页面只出声明的那几档，档位序号决定显示哪组来源行。
+        var allModes=new[]
+        {
+            inheritance.Rectangle.ModeValue,inheritance.Rectangle.ParametersModeValue,
+            inheritance.Annulus.ModeValue,inheritance.Annulus.ParametersModeValue
+        };
+        var options=declaration.InheritOptions.Count==0
+            ? DefaultInheritOptions
+            :declaration.InheritOptions;
+        var modes=options.Select(option=>allModes[option.Slot]).ToArray();
+        var slots=options.Select(option=>option.Slot).ToArray();
+        var labels=options.Select(option=>option.LabelKey).ToArray();
 
         return new RoiGroupComposerSpec
         {
             ModeFieldId=inheritance.ModeFieldId,
             LocalModeValue=inheritance.LocalMode,
-            InheritedModes=new[]
-            {
-                inheritance.Rectangle.ModeValue,inheritance.Rectangle.ParametersModeValue,
-                inheritance.Annulus.ModeValue,inheritance.Annulus.ParametersModeValue
-            },
+            InheritedModes=modes,
+            InheritedModeLabels=labels,
+            InheritedModeSlots=slots,
             RectangleSourceFieldId=inheritance.Rectangle.SourceFieldId,
             AnnulusSourceFieldId=inheritance.Annulus.SourceFieldId,
             RectangleParameterRows=Rows(inheritance.Rectangle),

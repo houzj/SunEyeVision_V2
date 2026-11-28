@@ -11,6 +11,9 @@ namespace SunEyeVision.Plugin.Wpf.Presenters.Regions;
 /// <summary>Original ROI groups over the formal source editors. Input view owns the field rows.</summary>
 public sealed class NativeRoiUiDraftControls : StackPanel, INativeRoiControls, IDisposable
 {
+    /// <summary>原厂 InheritWayGroup2 的四档标题键（语言资源）。</summary>
+    private static readonly string[] CanonicalInheritanceLabels =
+        ["By rectangle area", "By rectangle parameter", "By circle area", "By circle parameter"];
     private readonly List<DeclaredFieldState> _states = [];
     private readonly List<DeclaredFieldRow> _radios = [];
     private readonly List<DeclaredFieldRow> _sources = [];
@@ -24,6 +27,8 @@ public sealed class NativeRoiUiDraftControls : StackPanel, INativeRoiControls, I
     private readonly Func<bool> _readMaskMode;
     private readonly bool _showMaskGroup, _showAreaType, _showMaskImage, _showOutputMask, _showAnnulusSource;
     private readonly IReadOnlyList<string> _inheritanceLabels;
+    /// <summary>页面档位 → 原厂四档序号。</summary>
+    private readonly IReadOnlyList<int> _inheritanceSlots;
     private bool _rectangleParametersRealized, _circleParametersRealized, _disposed;
     private bool _positionCorrectionEnabled;
     private bool _projectingModes;
@@ -49,7 +54,7 @@ public sealed class NativeRoiUiDraftControls : StackPanel, INativeRoiControls, I
         DeclaredFieldRow? maskSource, Func<bool> readMaskMode, Action<bool> acceptMaskMode,
         bool showMaskGroup = true, bool showAreaType = true, bool showMaskImage = true,
         bool showOutputMask = true, bool showAnnulusSource = true,
-        IReadOnlyList<string>? inheritanceLabels = null)
+        IReadOnlyList<string>? inheritanceLabels = null, IReadOnlyList<int>? inheritanceSlots = null)
     {
         _inheritance = inheritance;
         _showMaskGroup = showMaskGroup;
@@ -57,7 +62,14 @@ public sealed class NativeRoiUiDraftControls : StackPanel, INativeRoiControls, I
         _showMaskImage = showMaskImage;
         _showOutputMask = showOutputMask;
         _showAnnulusSource = showAnnulusSource;
-        _inheritanceLabels = inheritanceLabels?.ToArray() ?? ["By rectangle area", "By rectangle parameter", "By circle area", "By circle parameter"];
+        // 页面档位与原厂四档的对应：缺省一一对应；标签只出页面实际有的档位。
+        _inheritanceSlots = (inheritanceSlots ?? Enumerable.Range(0, 4)).ToArray();
+        if (_inheritanceSlots.Count == 0 || _inheritanceSlots.Distinct().Count() != _inheritanceSlots.Count)
+            throw new ArgumentException("ROI 继承档位映射必须非空且不重复。", nameof(inheritanceSlots));
+        _inheritanceLabels = inheritanceLabels?.ToArray()
+            ?? CanonicalInheritanceLabels.Take(_inheritanceSlots.Count).ToArray();
+        if (_inheritanceLabels.Count != _inheritanceSlots.Count)
+            throw new ArgumentException("ROI 继承档位与标题数量必须一致。", nameof(inheritanceLabels));
         _area = area;
         _outputMask = outputMask;
         _maskImage = maskImage;
@@ -84,10 +96,15 @@ public sealed class NativeRoiUiDraftControls : StackPanel, INativeRoiControls, I
         ProjectVisibility();
     }
 
-    private static void ValidateMode(int? mode)
+    private void ValidateMode(int? mode)
     {
-        if (mode is <0 or >3) throw new ArgumentException("继承组合需要四种模式。");
+        if (mode is int pageMode) _ = Kind(pageMode);
     }
+    /// <summary>页面档位对应的原厂四档序号（0 按矩形区域、1 按矩形参数、2 按圆形区域、3 按圆形参数）。</summary>
+    private int Kind(int pageMode)
+        => pageMode >= 0 && pageMode < _inheritanceSlots.Count
+            ? _inheritanceSlots[pageMode]
+            : throw new ArgumentException("ROI 继承方式不在本工具声明的档位内：" + pageMode + "。");
     public void RefreshAcceptedModes(Action refreshFormalRows)
     {
         if (_disposed||_projectingModes) return;
@@ -118,7 +135,7 @@ public sealed class NativeRoiUiDraftControls : StackPanel, INativeRoiControls, I
         }
         // VM declares ROI sources independently from the fixture input. The
         // position-correction switch must not remove an ROI source from capture.
-        if (Value(_detection)==1) switch ((int)Value(_inherit))
+        if (Value(_detection)==1) switch (Kind((int)Value(_inherit)))
         {
             case 0: yield return _inheritance.RectangleSource; break;
             case 1:
@@ -187,12 +204,13 @@ public sealed class NativeRoiUiDraftControls : StackPanel, INativeRoiControls, I
     }
     private void EnsureParameterEditors(int mode)
     {
-        if (mode==1 && !_rectangleParametersRealized)
+        var kind = Kind(mode);
+        if (kind==1 && !_rectangleParametersRealized)
         {
             foreach (var row in _inheritance.RectangleParametersFactory()) { _rectangleParameters.Add(row); InsertParameterSource(row); }
             _rectangleParametersRealized=true;
         }
-        if (mode==3 && !_circleParametersRealized)
+        if (kind==3 && !_circleParametersRealized)
         {
             foreach (var row in _inheritance.AnnulusParametersFactory()) { _circleParameters.Add(row); InsertParameterSource(row); }
             _circleParametersRealized=true;
@@ -217,14 +235,15 @@ public sealed class NativeRoiUiDraftControls : StackPanel, INativeRoiControls, I
         var graphic=!IsImageArea;
         var draw=Value(_detection)==0;
         var mode=(int)Value(_inherit);
+        var kind=Kind(mode);
         if (graphic&&!draw) EnsureParameterEditors(mode);
         if (_maskImage is not null) _maskImage.Visibility=Shown(_showMaskImage&&_showMaskGroup&&!graphic);
         // ROI 继承是 RoiSelectGroup/InheritWayGroup 的状态，位置修正属于
         // AssistGroup。原厂两组独立，位置修正关闭不能隐藏已选择的 ROI 来源。
-        _inheritance.RectangleSource.Visibility=Shown(graphic&&!draw&&mode==0);
-        _inheritance.AnnulusSource.Visibility=Shown(_showAnnulusSource&&graphic&&!draw&&mode==2);
-        foreach (var row in _rectangleParameters) row.Visibility=Shown(graphic&&!draw&&mode==1);
-        foreach (var row in _circleParameters) row.Visibility=Shown(graphic&&!draw&&mode==3);
+        _inheritance.RectangleSource.Visibility=Shown(graphic&&!draw&&kind==0);
+        _inheritance.AnnulusSource.Visibility=Shown(_showAnnulusSource&&graphic&&!draw&&kind==2);
+        foreach (var row in _rectangleParameters) row.Visibility=Shown(graphic&&!draw&&kind==1);
+        foreach (var row in _circleParameters) row.Visibility=Shown(graphic&&!draw&&kind==3);
         if (_maskSource is not null) _maskSource.Visibility=Shown(_showMaskGroup&&IsInheritedMask);
         _detectionRadio.Visibility=Shown(graphic);
         _detectionShapes.Visibility=Shown(graphic&&draw);

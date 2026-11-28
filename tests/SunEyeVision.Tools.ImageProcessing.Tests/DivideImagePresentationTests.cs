@@ -34,9 +34,10 @@ public sealed class DivideImagePresentationTests
             // 参数行在前；其后的 display.* 行是原厂 OutputBox 的样式声明（页面不显示，只供叠加取色）。
             Assert.Equal(new[]
             {
+                DivideImageFields.RoiType,
                 DivideImageFields.PositionCorrectionEnabled,
                 DivideImageFields.Columns, DivideImageFields.Rows, DivideImageFields.OverlapX, DivideImageFields.OverlapY
-            }, editor.CaptureAcceptedFields().Declarations.Keys.Take(5).ToArray());
+            }, editor.CaptureAcceptedFields().Declarations.Keys.Take(6).ToArray());
         });
     }
 

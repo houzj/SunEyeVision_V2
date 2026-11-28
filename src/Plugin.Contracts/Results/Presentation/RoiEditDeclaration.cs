@@ -34,6 +34,24 @@ public sealed class RoiMaskInheritanceDeclaration
 }
 
 /// <summary>
+/// 参数页继承方式的一档：<c>Slot</c> 是原厂四档的固定序号
+/// （0 按矩形区域、1 按矩形参数、2 按圆形区域、3 按圆形参数），
+/// <c>LabelKey</c> 是该档在原厂语言资源里的键。
+/// </summary>
+public sealed class RoiInheritOptionDeclaration
+{
+    public RoiInheritOptionDeclaration(int Slot, string LabelKey)
+    {
+        if (Slot is < 0 or > 3) throw new ArgumentOutOfRangeException(nameof(Slot));
+        ArgumentException.ThrowIfNullOrWhiteSpace(LabelKey);
+        this.Slot = Slot;
+        this.LabelKey = LabelKey;
+    }
+    public int Slot { get; }
+    public string LabelKey { get; }
+}
+
+/// <summary>
 /// 工具 ROI 编辑声明。对应原厂参数树 ROISelecter 的常驻声明：结果视图与参数页
 /// 使用同一份声明构造 ROI 文档读写与会话，工具只给字段身份与组元数据。
 /// </summary>
@@ -57,7 +75,10 @@ public sealed class RoiEditDeclaration
         IReadOnlyList<ParameterDeclarations.DeclaredIntegerChoice>? AreaTypeChoices=null,
         bool ShowAreaType=true,bool ShowMaskImage=true,bool ShowOutputMask=true,
         bool ShowMaskGroup=true,bool ShowAnnulusSource=true,
-        RoiAssistDeclaration? Assist=null)
+        RoiAssistDeclaration? Assist=null,
+        // 参数页呈现的继承档位（原厂 InheritWayGroup / InheritWayGroup2 / InheritWayGroup3
+        // 各是同一个四档模型的不同子集）；为空表示四档全出。
+        IReadOnlyList<RoiInheritOptionDeclaration>? InheritOptions=null)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(DocumentFieldId);
         ArgumentException.ThrowIfNullOrWhiteSpace(ImageFieldId);
@@ -85,6 +106,15 @@ public sealed class RoiEditDeclaration
         this.ShowAreaType=ShowAreaType;this.ShowMaskImage=ShowMaskImage;this.ShowOutputMask=ShowOutputMask;
         this.ShowMaskGroup=ShowMaskGroup;this.ShowAnnulusSource=ShowAnnulusSource;
         this.Assist=Assist;
+        var options=(InheritOptions??Array.Empty<RoiInheritOptionDeclaration>()).ToArray();
+        if(options.Length!=0)
+        {
+            if(options.Select(option=>option.Slot).Distinct().Count()!=options.Length)
+                throw new ArgumentException("ROI 继承档位重复。",nameof(InheritOptions));
+            if(options.Length==1)
+                throw new ArgumentException("ROI 继承档位至少要两档，否则页面上没有可选方式。",nameof(InheritOptions));
+        }
+        this.InheritOptions=Array.AsReadOnly(options);
     }
     private static string? Optional(string? fieldId,string name)
         =>string.IsNullOrWhiteSpace(fieldId)?null
@@ -123,6 +153,8 @@ public sealed class RoiEditDeclaration
     public bool ShowAnnulusSource {get;}
     /// <summary>原厂 AssistGroup 字段身份；为空表示该工具没有位置修正行。</summary>
     public RoiAssistDeclaration? Assist {get;}
+    /// <summary>参数页呈现的继承档位，按页面显示顺序；为空表示原厂四档全出。</summary>
+    public IReadOnlyList<RoiInheritOptionDeclaration> InheritOptions {get;}
     /// <summary>字段是否由该 ROI 声明独占写入（文档字段、模式与继承来源字段）。</summary>
     public bool IsRoiField(string fieldId)
     {

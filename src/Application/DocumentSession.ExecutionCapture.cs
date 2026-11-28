@@ -28,7 +28,7 @@ public sealed partial class DocumentSession
             var snapshot = new ExecutionNodeSnapshot(captured.Scope.WorkflowId, captured.Node.Id, config.Configuration,
                 config.Definition, config.Directory, config.Schema, config.SettingsSchema, config.DisplaySchema,
                 config.ReferenceBehaviors, config.BindingNames, config.ActiveInputs, config.DormantParameterDefaults, config.HostDeclarations,
-                config.ManualReferenceSources, _owner);
+                config.ManualReferenceSources, _owner, config.ResultSchema);
             _ = RequireCurrent(captured, executionOnly: true);
             _executionSnapshotCache[cacheKey] = snapshot;
             return snapshot;

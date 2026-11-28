@@ -168,7 +168,8 @@ public sealed class ExecutionDebugInvocation : IDisposable
             }
             var owned = new GenerationResourceOwner(resources, generation); generation = null; transferred = true;
             result = DeclaredOutputSnapshot.Capture(_node.Schema, 0, Identity, _node.NodeId, outcome, owned,
-                timer.Elapsed.TotalMilliseconds, fields: _node.ResultFields, sourceWorkflowId: _workflow.WorkflowId);
+                timer.Elapsed.TotalMilliseconds, fields: _node.ResultFields, sourceWorkflowId: _workflow.WorkflowId,
+                resultSchema: _node.ResultSchema);
             if (!_isCurrent() || !Identity.IsCurrent) throw new InvalidOperationException("调试结果已失效，拒绝发布。 ");
             if (result.IsSuccess && _node.HasResultDisplay)
             {

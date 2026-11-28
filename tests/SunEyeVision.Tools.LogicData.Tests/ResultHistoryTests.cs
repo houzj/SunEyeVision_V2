@@ -56,7 +56,8 @@ public sealed class ResultHistoryTests
                 BusinessJudgment.NotEvaluated, Array.Empty<Diagnostic>()),
             new Release(), 0);
 
-        Assert.Equal(new[] { "R1:Score0.5 Center(1)", "R2:Score0.25 Center(3)" }, snapshot.ResultRecords);
+        // 原厂 {ID} 是实例序号，从 0 起（Feature.cs:192 + FeatureBase.cs:696）。
+        Assert.Equal(new[] { "R0:Score0.5 Center(1)", "R1:Score0.25 Center(3)" }, snapshot.ResultRecords);
     }
 
     [Fact]
@@ -82,6 +83,6 @@ public sealed class ResultHistoryTests
                 }), BusinessJudgment.NotEvaluated, Array.Empty<Diagnostic>()),
             new Release(), 0);
 
-        Assert.Equal(new[] { "Count:7", "Row1:7" }, snapshot.ResultRecords);
+        Assert.Equal(new[] { "Count:7", "Row0:7" }, snapshot.ResultRecords);
     }
 }

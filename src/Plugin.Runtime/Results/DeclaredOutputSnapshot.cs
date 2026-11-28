@@ -61,10 +61,15 @@ public sealed class DeclaredOutputSnapshot : IDisposable
     /// without control outputs and for runs that took no branch.</summary>
     public IReadOnlyCollection<int> SelectedBranches {get;}
 
-    /// <summary>Ownership of outcome.Output and resources transfers on entry, including failure.</summary>
+    /// <summary>
+    /// Ownership of outcome.Output and resources transfers on entry, including failure.
+    /// <paramref name="resultSchema"/> 是工具的结果声明（输出、显示、历史记录、图像对象）；
+    /// 执行契约里的输入端口不参与结果快照，因此这里只取结果声明，缺省退回执行契约。
+    /// </summary>
     public static DeclaredOutputSnapshot Capture(ToolSchema schema,long revision,ToolExecutionIdentity executionIdentity,
         string nodeId,ToolOutcome outcome,IDisposable resources,double elapsed,
-        IReadOnlyDictionary<string,DeclaredOutputField>? fields=null,string? sourceWorkflowId=null,bool complete=true)
+        IReadOnlyDictionary<string,DeclaredOutputField>? fields=null,string? sourceWorkflowId=null,bool complete=true,
+        ToolSchema? resultSchema=null)
     {
         ResultResourceOwner? owner=null;
         try
@@ -76,8 +81,11 @@ public sealed class DeclaredOutputSnapshot : IDisposable
             var status=outcome.Success?ExecutionStatus.Success:
                 executionIdentity.CancellationToken.IsCancellationRequested?ExecutionStatus.Cancelled:
                 outcome.Suppressed?ExecutionStatus.NotExecuted:ExecutionStatus.Failed;
+            // 历史记录按工具的结果声明生成（原厂 datarecord 挂在模块结果声明上）；
+            // 输出端口与显示仍取执行契约，图像对象声明的接入另批验证。
+            var records=resultSchema??schema;
             var outputSchema=new ToolSchema(Array.Empty<Port>(),schema.Outputs,outputDisplay:schema.OutputDisplay,
-                resultRecords:schema.ResultRecords,imageObjects:schema.ImageObjects,rowRecords:schema.RowRecords);
+                resultRecords:records.ResultRecords,imageObjects:schema.ImageObjects,rowRecords:records.RowRecords);
             var values=outcome.Success?new InputValues(outputSchema.Outputs,
                 outcome.Output?.ToValues()??throw new ArgumentException("A successful invocation has no output.")):
                 status==ExecutionStatus.Failed&&outcome.Output is not null

@@ -1,4 +1,5 @@
 using SunEyeVision.Plugin.Contracts;
+using SunEyeVision.Plugin.Contracts.Results;
 
 namespace SunEyeVision.Plugin.Runtime;
 
@@ -34,10 +35,12 @@ public sealed class ResultHistoryBuffer
                 var cells = record.Mapping.Select(channel =>
                     values is not null && values.Contains(channel) ? values.Get<object?>(channel) : null).ToArray();
                 if (cells.All(cell => cell is null)) continue;
-                lines.Add(string.Format(System.Globalization.CultureInfo.InvariantCulture, record.Content, cells!));
+                lines.Add(string.Format(System.Globalization.CultureInfo.InvariantCulture,
+                    ResultTextLocalization.Resolve(record.Content), cells!));
                 if (lines.Count >= Capacity) return lines.AsReadOnly();
             }
-            // 原件 ArrayMatch：每个实例一行，{ID} 是实例序号（Object.cs:1051-1087）。
+            // 原件 ArrayMatch：每个实例一行，{ID} 是实例序号，从 0 起
+            // （Feature.cs:192 + FeatureBase.cs:696：{ID} 最终替换为 index.ToString()）。
             if (values is not null)
                 foreach (var record in result.Schema.RowRecords)
                 {
@@ -49,8 +52,8 @@ public sealed class ResultHistoryBuffer
                             throw new ArgumentException("逐行历史记录的来源必须是记录序列。" + record.RowsPortId);
                         var cells = record.Members.Select(member => ReadMember(row, member)).ToArray();
                         if (cells.All(cell => cell is null)) continue;
-                        var template = record.Content.Replace("{ID}",
-                            (index + 1).ToString(System.Globalization.CultureInfo.InvariantCulture), StringComparison.Ordinal);
+                        var template = ResultTextLocalization.Resolve(record.Content).Replace("{ID}",
+                            index.ToString(System.Globalization.CultureInfo.InvariantCulture), StringComparison.Ordinal);
                         lines.Add(string.Format(System.Globalization.CultureInfo.InvariantCulture, template, cells!));
                         if (lines.Count >= Capacity) return lines.AsReadOnly();
                     }

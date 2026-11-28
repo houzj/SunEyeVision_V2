@@ -164,9 +164,13 @@ public sealed class EditorDebugSessionTests
   fixture.Main.SelectedNode = blob;
   var formal = fixture.Main.ResultHistory.ToArray();
   Assert.Equal(2, formal[0].RowIndex);
+  // 原厂按 dataRecords 声明顺序生成：先 datarecord 汇总行，再逐 Blob 行（ModuleDisplayDecorator.AddRecord:781-800）。
+  var summaryHistoryPrefix = AppLocalizationService.GetLang("Module Status:{0}Blob Numer{1}Total Area{2}", "Module Status:{0}")
+      .Split("{0}", StringSplitOptions.None)[0];
+  Assert.StartsWith(summaryHistoryPrefix, formal[0].Content);
   var blobHistoryPrefix = AppLocalizationService.GetLang("BlobInfo{ID}:Area{0}Circumference{1}CentroidX{2}CentroidY{3},Angle{4}", "BlobInfo{ID}:")
       .Replace("{ID}", "0", StringComparison.Ordinal).Split("面积", StringSplitOptions.None)[0];
-  Assert.StartsWith(blobHistoryPrefix, formal[0].Content);
+  Assert.StartsWith(blobHistoryPrefix, formal[1].Content);
   var window = Open(fixture, blob);
   Assert.Empty(fixture.Main.ResultHistory);
   Run(window);
@@ -220,7 +224,8 @@ public sealed class EditorDebugSessionTests
   Assert.True(historyTab.IsSelected);
   Assert.Empty(currentTable.Items);
   var historyTable = Assert.IsType<DataGrid>(shell.FindName("HistoryGrid"));
-  Assert.Equal(3, historyTable.Items.Count);
+  // 每次执行产生 1 条 datarecord 汇总行 + 每个 Blob 1 条逐行记录（原厂 dataRecords 全量遍历）。
+  Assert.Equal(6, historyTable.Items.Count);
   currentTab.IsSelected = true;
   UiRuntime.Pump();
   Assert.NotSame(previousRow, Assert.Single(currentTable.Items.Cast<object>()));

@@ -72,7 +72,7 @@ public sealed partial class DocumentSession
                             var node = new ExecutionNodeSnapshot(flow.Id, item.Node.Id, admitted.Configuration, admitted.Definition,
                                 admitted.Directory, admitted.Schema, admitted.SettingsSchema, admitted.DisplaySchema,
                                 admitted.ReferenceBehaviors, admitted.BindingNames, admitted.ActiveInputs, admitted.DormantParameterDefaults, admitted.HostDeclarations,
-                                admitted.ManualReferenceSources, _owner);
+                                admitted.ManualReferenceSources, _owner, admitted.ResultSchema);
                             nodes.Add(new(node, item.Enabled));
                         }
                         var predecessors = states[flow].Nodes.ToDictionary(item => item.Node.Id,

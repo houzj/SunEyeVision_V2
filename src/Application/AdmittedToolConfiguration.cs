@@ -17,6 +17,8 @@ internal sealed class AdmittedToolConfiguration
     internal RuntimeDirectorySnapshot Directory { get; }
     internal ToolConfiguration Configuration { get; }
     internal ToolSchema Schema { get; }
+    /// <summary>工具的结果声明（输出/显示/历史记录/图像对象）；工具未声明结果呈现时退回执行契约。</summary>
+    internal ToolSchema ResultSchema { get; }
     internal ToolSchema SettingsSchema { get; }
     internal ToolSchema DisplaySchema { get; }
     internal ToolHostDeclarationSnapshot HostDeclarations { get; }
@@ -224,6 +226,9 @@ internal sealed class AdmittedToolConfiguration
         _definition = definition; _factory = factory;
         Directory = directory; Configuration = configuration;
         Schema = definition.Describe();
+        // 结果声明单独取：历史记录/显示对象/图像对象的声明挂在 ResultSchema 上，
+        // 执行契约只描述输入与输出端口（原厂模块同样把参数、结果、显示分成不同声明文件）。
+        ResultSchema = (definition as IToolResultPresentationProvider)?.ResultSchema ?? definition.Describe();
         var settings = definition as IToolSettingsFields ?? throw new ArgumentException("工具缺少参数声明。");
         var declaredSettings = settings.SettingsSchema;
         _staticSettingsSchema = declaredSettings;

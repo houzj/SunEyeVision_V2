@@ -69,7 +69,8 @@ internal static class ExecutionToolInvocation
             // Capture consumes both output and owned resources even if it throws.
             transferred = true;
             result = DeclaredOutputSnapshot.Capture(node.Schema, 0, identity, node.NodeId,
-                outcome, owned, timer.Elapsed.TotalMilliseconds, fields: resultFields, sourceWorkflowId: node.WorkflowId);
+                outcome, owned, timer.Elapsed.TotalMilliseconds, fields: resultFields, sourceWorkflowId: node.WorkflowId,
+                resultSchema: node.ResultSchema);
             return result;
         }
         catch (Exception error) { failure = error; throw; }

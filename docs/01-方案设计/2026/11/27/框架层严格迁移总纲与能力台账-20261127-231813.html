@@ -737,6 +737,12 @@ blockquote{border-left:4px solid #e2b13c;background:#fffaf0;margin:12px 0;paddin
 <p><strong>删除回退的实验结果</strong>：把回退删掉后，<code>EditorDebugSessionTests.History_keeps_formal_and_private_tool_records_in_their_own_scope</code> 与 <code>Hidden_current_result_table_reads_latest_publication_when_selected_again</code> 立刻变红（期望 3 行、实际 0 行；另一条数组越界），反过来证明回退就是当前生效路径。实验已还原，本批不提交代码改动。</p>
 <p><strong>W4 真正的切口</strong>：让执行快照携带工具的结果声明（records/rowRecords/imageObjects），使历史记录改走平台声明路径，再删除工具的 <code>DescribeResultRecords</code>。两处顺带必须处理：① <code>ToolResultRecord.Content</code> 是语言键，平台组合时没有翻译（历史行会显示英文原文），与 W5 是同一个问题；② 原厂 <code>{ID}</code> 是 0 基（<code>Feature.cs:192</code> + <code>FeatureBase.cs:696</code> 的 <code>index.ToString()</code>），平台现在是 <code>index+1</code>（<code>ResultHistoryBuffer.cs:49-52</code>），统一时按证据改成 0 基。</p>
 
+<h3>6.71 W4 落地：历史记录改走声明，工具删掉记录文案（2026-11-28）</h3>
+<p><strong>改动</strong>：① <code>AdmittedToolConfiguration</code> 增加 <code>ResultSchema</code>（取 <code>IToolResultPresentationProvider.ResultSchema</code>，缺省退回 <code>Describe()</code>）；② <code>ExecutionNodeSnapshot</code> 携带它，两处构造点（正式执行、调试）都传入；③ <code>DeclaredOutputSnapshot.Capture</code> 增加 <code>resultSchema</code> 参数，<strong>历史记录（records/rowRecords）取自结果声明</strong>；④ 两个执行入口传入；⑤ <code>ResultHistoryBuffer</code> 的模板经 <code>ResultTextLocalization.Resolve</code> 解析，<code>{ID}</code> 改为 0 基；⑥ 新增 <code>Plugin.Contracts/Results/ResultTextLocalization</code>，由 <code>LocalizationResourceDictionary</code> 初始化时注入 <code>AppLocalizationService.GetLang</code>（原厂 <code>Feature.cs:131-135</code> 同样是 <code>GetLang(Value)</code>）；⑦ Blob 删除 <code>DescribeResultRecords</code> 与 <code>IToolResultRecordOutput</code>，工具里不再有第二份记录文案。</p>
+<p><strong>可观察变化</strong>：历史记录按原厂 <code>dataRecords</code> 顺序输出——先汇总行（模块状态/Blob个数/总面积），再逐 Blob 行，<code>{ID}</code> 从 0 起，文案走语言包（中文）。UI 用例里的历史行数与首行内容已按此更正。</p>
+<p><strong>验证</strong>：全量 Release 0 错误；Blob 156/156；UI 全量 436/436；Tools.Inspection 153/153；LogicData 结果记录 2/2（含 0 基断言）。</p>
+<p><strong>本批刻意未做</strong>：① 结果图像对象声明（<code>ResultSchema.ImageObjects</code>）未接入快照——试接会让结果工作区的图像项与选择语义一起变化（已实测 3 条显示/ROI 用例变红），需要单独一轮验证；② 原厂第一条 datarecord <code>Blob Area:{0}</code> 未声明，因为非逐行记录路径只能格式化标量通道，而本方 <code>Area</code> 是序列通道（补它需要给非逐行模板加下标通道能力）。</p>
+
 <h2>七、阶段计划与门禁</h2>
 <table>
 <tr><th>阶段</th><th>内容</th><th>准出门（全部满足才进下一阶段）</th></tr>

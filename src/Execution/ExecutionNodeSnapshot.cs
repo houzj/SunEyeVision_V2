@@ -13,7 +13,7 @@ public sealed class ExecutionNodeSnapshot
         ToolSchema displaySchema, IReadOnlyDictionary<string, ParameterReferenceBehavior> referenceBehaviors,
         IReadOnlyDictionary<string, string> bindingNames, IReadOnlySet<string> activeInputs, FieldSettings dormantParameterDefaults,
         ToolHostDeclarationSnapshot hostDeclarations, IReadOnlyList<ManualReferenceSource> manualReferenceSources,
-        ToolExecutionOwner owner)
+        ToolExecutionOwner owner, ToolSchema? resultSchema = null)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(workflowId); ArgumentException.ThrowIfNullOrWhiteSpace(nodeId);
         ArgumentNullException.ThrowIfNull(configuration); ArgumentNullException.ThrowIfNull(definition);
@@ -22,6 +22,9 @@ public sealed class ExecutionNodeSnapshot
             throw new InvalidOperationException("执行快照的工具、作用域或准入目录不一致。");
         WorkflowId = workflowId; NodeId = nodeId; Configuration = configuration; Definition = definition;
         Directory = directory; Schema = schema; SettingsSchema = settingsSchema; DisplaySchema = displaySchema;
+        // 结果声明（输出/显示/历史记录/图像对象）与执行契约分开携带：原厂模块只交结果对象，
+        // 显示与记录按声明取值，执行快照必须能拿到同一份声明。
+        ResultSchema = resultSchema ?? schema;
         var capabilities = definition.Capabilities() ?? throw new InvalidOperationException("工具缺少运行资源声明。");
         Capabilities = new ToolCapabilities(Array.AsReadOnly((capabilities.ResourceKeys
             ?? throw new InvalidOperationException("工具运行资源键缺失。")).ToArray()));
@@ -63,6 +66,8 @@ public sealed class ExecutionNodeSnapshot
     }
     public ToolConfiguration Configuration { get; }
     public ToolSchema Schema { get; }
+    /// <summary>工具的结果声明：输出端口、输出显示、历史记录与图像对象；缺省与 <see cref="Schema"/> 相同。</summary>
+    public ToolSchema ResultSchema { get; }
     public ToolSchema SettingsSchema { get; }
     public ToolSchema DisplaySchema { get; }
     public ToolCapabilities Capabilities { get; }

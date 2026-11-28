@@ -90,17 +90,12 @@ public sealed record BlobMeasurement(long ElementId, int Label, double Area, dou
     IReadOnlyList<Point2>? UnorderedContour = null, BlobOrientedBounds? InnerRectangle = null);
 
 /// <summary>One final ordered result set. Independent resource readers can outlive this output owner.</summary>
-public sealed class BlobOutput : IToolOutput, IDisposable, IToolResultGeometryOutput, IToolResultRecordOutput,
+public sealed class BlobOutput : IToolOutput, IDisposable, IToolResultGeometryOutput,
     IToolResultOutlineOutput
 {
     private readonly IDisposable[] _owned;
     private readonly Dictionary<string,object?> _values;
     private int _disposed;
-    public IEnumerable<string> DescribeResultRecords()
-    {
-        foreach (var item in Measurements)
-            yield return $"Blob信息{item.Label}:面积{(float)item.Area},周长{(float)item.Perimeter},质心X{(float)item.CentroidX},质心Y{(float)item.CentroidY},角度{(float)item.OrientedBounds.AngleDegrees}";
-    }
     internal BlobOutput(BlobSettings settings,BlobThresholdExecutionSnapshot threshold,IEnumerable<Diagnostic> diagnostics,IEnumerable<BlobSelectionEntry> selection, IEnumerable<BlobMeasurement> measurements, IReadOnlyImage? blobImage, IReadOnlyImage? binary,
         IReadOnlyImage? maskImage, IReadOnlyRegion region, IReadOnlyRegion ok, IReadOnlyRegion ng, double whiteRatio,
         double[] histogram, double[] means, bool isPass, IEnumerable<string> messages, IEnumerable<IDisposable> owned,ResultGeometrySnapshot resultGeometry,

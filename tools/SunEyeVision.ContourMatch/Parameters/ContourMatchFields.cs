@@ -297,6 +297,10 @@ public static class ContourMatchFields
             // 即关闭"是否获取轮廓"时隐藏"是否输出轮廓"。
             B("OutLinePointEnable", nameof(ContourMatchSettings.OutlinePointsEnabled), "是否输出轮廓", RunSection, false,
                 when: nameof(ContourMatchSettings.OutlineEnabled), advanced: true),
+            // 原厂 OutputMaskImageGroup（AlgorithmTab 里位于 ImageSourceGroup 之后、RoiSelectGroup 之前，
+            // 属「基本参数」页；Group.xml:2605-2617 单个 Boolean，默认 False）。
+            // 本方该工具的基本参数页尚未迁移，先挂运行参数页末尾，迁页时移回原位。
+            B("OutputMaskImage", nameof(ContourMatchSettings.OutputMaskEnabled), "输出掩膜图像", RunSection, false),
             // 原厂 ResultShow 页首项「忽略匹配个数」（OKWhenNumIsZero，AlgorithmTab.xml:596-603），属结果判断。
             B("OKWhenNumIsZero", nameof(ContourMatchSettings.OkWhenCountIsZero), "忽略匹配个数", JudgeSection, false, page: ResultPage),
 

@@ -181,4 +181,19 @@ public sealed class ContourMatchDisplayContractTests
             new[] { ContourMatchSchema.ScaleX, ContourMatchSchema.ScaleY, ContourMatchSchema.ModelName }
                 .Select(key => projection.Columns.Single(column => column.Key == key).DisplayName));
     }
+
+    /// <summary>
+    /// 原厂 IMVSContourMatchModu.xml:152-159 的 <c>Combination Name="OutputMask" Style="IMAGE"</c>
+    /// → 语言包 zh-cn.xaml:1971「输出掩膜图像」；掩膜按 DisplayImageListDecorator.cs:269 排末尾。
+    /// </summary>
+    [Fact]
+    public void Result_declares_the_original_output_mask_image_object()
+    {
+        var schema = new ContourMatchTool().ResultSchema;
+        var image = Assert.Single(schema.ImageObjects);
+        Assert.Equal(ContourMatchSchema.Mask, image.PortId);
+        Assert.Equal("输出掩膜图像", image.ObjectName);
+        Assert.True(image.IsMask);
+        Assert.Contains(schema.Outputs, port => port.Id == image.PortId);
+    }
 }

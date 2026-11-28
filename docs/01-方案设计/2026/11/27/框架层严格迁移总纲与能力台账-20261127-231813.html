@@ -2005,6 +2005,12 @@ blockquote{border-left:4px solid #e2b13c;background:#fffaf0;margin:12px 0;paddin
 <p><strong>验证</strong>：Inspection <strong>160/160</strong>（新增掩膜行为与声明两条；参数总数 59→60，断言加 <code>SharedGroupParameters</code>）；全量 Rebuild 0 错误；UI 定向 <code>MarkFind|Scope=Framework</code> <strong>167/167</strong>。</p>
 <p><strong>剩余</strong>：轮廓匹配（同型，最后一件）；标记查找的缩放搜索（#81）仍是独立任务。</p>
 
+<h3>6.142 轮廓匹配补出「输出掩膜图像」——四工具掩膜收口（2026-11-28）</h3>
+<p>轮廓匹配是手写 schema（非 manifest），落点与两个匹配类工具同型：<code>ContourMatchSettings.OutputMaskEnabled</code>（默认 false）→ <code>ContourMatchFields</code> 表加 <code>B("OutputMaskImage", …, "输出掩膜图像", RunSection, false)</code> → <code>ContourMatchSchema.Mask</code>/<code>MaskType</code>/<code>FreezeMask</code> 进 <code>Outputs</code>/<code>OutputDisplay</code> → <code>ContourMatchSession</code> 并集栅格 → <code>ContourMatchTool.ResultSchema</code> 声明 <code>imageObjects</code>。</p>
+<p><strong>四工具掩膜收口</strong>：像素统计（§6.139，端口原本就有）、灰度匹配（§6.140）、标记查找（§6.141）、轮廓匹配（本条）——四个工具的 <code>OutMask</code> 全部落地。语义按工具区分：像素统计是<b>统计区域</b>，三个匹配类是<b>全部匹配目标区域的并集</b>；都受「输出掩膜图像」开关控制（默认关闭），无目标时不产假图。</p>
+<p><strong>验证</strong>：Inspection <strong>162/162</strong>（新增掩膜行为与声明两条）；全量 Rebuild 0 错误；UI 定向 <code>Scope=Framework</code> <strong>167/167</strong>。</p>
+<p><strong>仍开放</strong>：① 四处「输出掩膜图像」参数行暂挂运行参数页末尾——原件在「基本参数」页的 <code>ImageSourceGroup</code> 之后、<code>RoiSelectGroup</code> 之前，等这四个工具的基本参数页迁移时移回；② 标记查找缩放搜索（#81）。</p>
+
 <h2>七、阶段计划与门禁</h2>
 <table>
 <tr><th>阶段</th><th>内容</th><th>准出门（全部满足才进下一阶段）</th></tr>

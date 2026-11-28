@@ -36,6 +36,13 @@ public sealed class ContourMatchTool : IToolDefinition<ContourMatchSettings, Con
         {
             new ToolResultRecord("ModuleStatus:{0}MatchNum:{1} ",
                 new[] { ContourMatchSchema.Status, ContourMatchSchema.Count })
+        },
+        // 原厂 Display.xml 的图像对象 Object Name="OutputMask"（语言包 zh-cn.xaml:1971
+        // 「输出掩膜图像」）：全部匹配目标区域的并集栅格图，由「输出掩膜图像」开关控制，
+        // 掩膜按 DisplayImageListDecorator.cs:269 排末尾。
+        imageObjects: new[]
+        {
+            new ToolResultImageObject(ContourMatchSchema.Mask, "输出掩膜图像", isMask: true)
         });
     public ToolSchema DisplaySettingsSchema => ContourMatchResultDisplay.Schema;
     public ResultProjectionDescriptor ResultProjection => Projection;

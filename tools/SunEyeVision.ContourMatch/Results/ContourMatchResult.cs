@@ -117,13 +117,15 @@ public sealed class ContourMatchOutput : IToolOutput, IDisposable, IToolResultRe
 
     public ContourMatchOutput(ContourMatchSettings settings, ContourMatchResultProjection projection,
         IReadOnlyList<ContourMatchMeasurement> measurements, IReadOnlyList<string> limitMessages,
-        ResultGeometrySnapshot geometry, IReadOnlyList<IDisposable> owned)
+        ResultGeometrySnapshot geometry, IReadOnlyList<IDisposable> owned,
+        IReadOnlyImage? maskImage = null)
     {
         Settings = settings;
         Projection = projection;
         Measurements = measurements;
         LimitMessages = limitMessages;
         ResultGeometry = geometry;
+        MaskImage = maskImage;
         ResultOutline = BuildOutline(measurements, geometry.SourceFrame);
         _owned = owned.Distinct<IDisposable>(ReferenceEqualityComparer.Instance).ToArray();
         _values = BuildValues();
@@ -131,6 +133,8 @@ public sealed class ContourMatchOutput : IToolOutput, IDisposable, IToolResultRe
     }
 
     public ContourMatchSettings Settings { get; }
+    /// <summary>输出掩膜（原厂 OutMask）：仅当「输出掩膜图像」开关打开且存在匹配时非空。</summary>
+    public IReadOnlyImage? MaskImage { get; }
     public ContourMatchResultProjection Projection { get; }
     public IReadOnlyList<ContourMatchMeasurement> Measurements { get; }
     public IReadOnlyList<string> LimitMessages { get; }
@@ -191,6 +195,7 @@ public sealed class ContourMatchOutput : IToolOutput, IDisposable, IToolResultRe
                 projection.Boxes.Select(Box)),
             [ContourMatchSchema.OutlinePoints] = projection.OutlinePoints,
             [ContourMatchSchema.OutputFixture] = projection.OutputFixture,
+            [ContourMatchSchema.Mask] = MaskImage is null ? null : ContourMatchSchema.FreezeMask(MaskImage),
             [ContourMatchSchema.Rows] = Rows()
         };
     }

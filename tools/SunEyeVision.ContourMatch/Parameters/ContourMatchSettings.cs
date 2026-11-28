@@ -131,6 +131,11 @@ public sealed record ContourMatchSettings : IToolSettings<ContourMatchSettings>
     public bool OutlineEnabled { get; init; } = true;
     /// <summary>原件 OutLinePointEnable：轮廓点使能，默认 False。与轮廓使能取或，共同驱动逐点明细输出。</summary>
     public bool OutlinePointsEnabled { get; init; }
+    /// <summary>
+    /// 原件 OutputMaskImageGroup 的 Boolean OutputMaskImage（默认 False）：
+    /// 打开时把全部匹配目标的区域并集栅格成掩膜图输出（output.mask）。
+    /// </summary>
+    public bool OutputMaskEnabled { get; init; }
     /// <summary>原件 UseMatchAllMode：全部搜索模式，默认 False；开启后参与搜索的模板集合扩展为全部模板。</summary>
     public bool UseMatchAllMode { get; init; }
     /// <summary>

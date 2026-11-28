@@ -1941,10 +1941,37 @@ blockquote{border-left:4px solid #e2b13c;background:#fffaf0;margin:12px 0;paddin
 <tr><td>Blob 分析</td><td><code>Display Blob Image</code>／<code>Display Binary Image</code>／<code>OutputMask</code> →「显示Blob图像」「显示二值化图像」「输出掩膜」（<code>zh-cn.xaml:5251/5250/2470</code>）</td><td class="ok">已声明，掩膜末尾</td><td class="ok">一致（含名称与顺序）</td></tr>
 <tr><td>圆查找 / 直线查找 / 圆圆测量 / 点点测量</td><td>只有 <code>InputImage</code>／<code>InImage</code></td><td class="ok">不声明图像对象</td><td class="ok">一致：原厂也没有可选的输出图像</td></tr>
 <tr><td>划片拆分</td><td>只有 <code>InputImage</code></td><td class="ok">不声明</td><td class="ok">一致</td></tr>
-<tr><td>Blob 标签</td><td><code>BinaryImage</code>／<code>BlobImage</code>／<code>OutputMask</code> →「二值化图像数据」「Blob图像数据」「输出掩膜」（<code>zh-cn.xaml:2004/2009/2470</code>）</td><td class="miss">未声明</td><td class="part">受阻于契约形态：这三个端口在本方是 <code>extraOutputs</code>（执行契约输出），不在结果字段里，而 <code>ToolResultImageObject</code> 只接受<strong>结果字段身份</strong>（<code>ToolResultDeclaration.cs:325-329</code>）/ 已声明输出端口（<code>Values.cs:66</code>）；补成结果字段会改变结果树构成，需先决定"图像对象能否引用非结果字段端口"</td></tr>
+<tr><td>Blob 标签</td><td><code>BinaryImage</code>／<code>BlobImage</code>／<code>OutputMask</code> →「二值化图像数据」「Blob图像数据」「输出掩膜」（<code>zh-cn.xaml:2004/2009/2470</code>）</td><td class="ok"><b>已声明</b>（掩膜末尾）</td><td class="ok">一致。上一版本条写成「受阻于契约形态」是<strong>错的</strong>：<code>ToolResultDeclaration</code> 的图像对象归属校验只对 <code>PropertyList</code> 形态生效（<code>:329</code> 的 <code>shape == PropertyList</code>），<code>Rows</code> 形态不校验结果字段；而 <code>ManifestCompiler.ResultSchema</code> 已把 <code>ExtraOutputs</code> 并入输出端口，<code>Values.cs:66</code> 自然满足。图像对象的身份就是「模块输出端口」，与结果字段无关（见 §6.137）</td></tr>
 <tr><td>轮廓匹配 / 灰度匹配 / 标记查找 / 像素统计</td><td><code>OutMask</code> →「输出掩膜图像」（<code>zh-cn.xaml:1971</code>）</td><td class="miss">未声明</td><td class="miss">缺基础：本方这四个工具只有<b>输入</b>掩膜引用（<code>MaskImage</code>），没有输出掩膜端口，算法不产出掩膜。与 §6.131 的第二条 datarecord 同源（都缺算法侧输出）</td></tr>
 </table>
 <p><strong>结论</strong>：14 个工具中 9 个已对齐或本来就无需声明；1 个（帧平均）本批补齐；1 个（Blob 标签）卡在"图像对象身份来源"的契约决策上；4 个（轮廓匹配/灰度匹配/标记查找/像素统计）缺算法输出掩膜。</p>
+
+<h3>6.137 图像对象身份 + ArrayMatch 数组列（2026-11-28，含上一轮错误判断的更正）</h3>
+<p><strong>一、图像对象的身份是「模块输出图像 IO」，不是结果字段</strong>（原件链逐级取到）：</p>
+<ol>
+<li><code>Feature.GetOutputFilter</code>（<code>decompiled/XmlParser/.../Feature.cs:266-269</code>）：<code>return (owner as VmModule)?.GetIO(mapValue)</code> —— 映射名按<strong>模块 IO 名</strong>解析；</li>
+<li><code>Object.GetDirectMappingIO</code>（<code>Object.cs:1143-1168</code>）：只取 <code>MappingArray.Length == 1</code> 的特性（即 <code>Image</code>），拿到 IO 后 <code>GetParentIOByType(io,"IMAGE"/"PIXELIMAGE")</code> 沿 <code>Parent</code> 链上溯到类型匹配的祖先，多个时 <code>GetTopItem</code> 取最顶；</li>
+<li>候选过滤（<code>DisplayImageListDecorator.cs:256</code>）要求该 IO ∈ 该模块 <code>GetVmIOByType("Outputs","IMAGE","PIXELIMAGE")</code>。</li>
+</ol>
+<p><strong>结论</strong>：<code>Mapping="OutMask"</code> 能进下拉，等于该模块<strong>确实有名为 <code>OutMask</code> 的输出图像 IO</strong>。本方 <code>ToolResultImageObject.PortId</code> 指向输出端口是对的，与"结果字段"无关。</p>
+<p><strong>更正上一轮判断</strong>：§6.136 曾说 Blob 标签三个图像对象"受阻于契约形态"。实际 <code>ToolResultDeclaration</code> 的图像对象归属校验<strong>只对 <code>PropertyList</code> 生效</strong>（<code>:329</code>），<code>Rows</code> 形态完全不校验；<code>ManifestCompiler.ResultSchema</code> 的 Rows 分支已 <code>ExtraOutputs.Concat(rows)</code>，三个端口本来就在 <code>ResultSchema.Outputs</code> 里。因此无需任何契约改动，直接声明即可——已补上。</p>
+<p><strong>二、ArrayMatch 数组列（新能力，已实现）</strong></p>
+<p>原厂机制：<code>Colume</code> 配 <code>ArrayMatch="true"</code> 时，第 i 行的第 j 列取"第 j 个结果项数组的第 i 项"——<code>ModuleDisplayDecorator.RefreshCurrentResultList:1000</code> 每行 <code>(curDatas[i] as DataList).Colume[j]</code>；结果项本身在模块 XML 里是 <code>IsArray="true"</code>（如 <code>IMVSBlobFindLabelsModu.xml:196-197</code> 的 <code>ClassLabel</code>/<code>LabelValue</code>、<code>IMVSContourMatchModu.xml:92,113,114</code> 的 <code>MatchModelName</code>/<code>MatchScaleX</code>/<code>MatchScaleY</code>）。</p>
+<table>
+<tr><th>层</th><th>落点</th></tr>
+<tr><td>声明</td><td><code>ToolResultColumn.ArrayPortId</code>（新增）：给出时该列 <code>FieldId</code> 不要求是行字段，值取自该顶层序列端口</td></tr>
+<tr><td>投影</td><td><code>ResultColumnDescriptor.ArraySourcePortId</code>（新增）+ <code>ToolDefinition.BuildProjection</code> 校验端口存在且为 <code>Sequence</code>（fail-fast）</td></tr>
+<tr><td>校验</td><td><code>ResultProjectionDescriptor.Validate</code> 的 <code>ResolveCell</code> 对数组列改为"端口类型必须是 Sequence，取 Element 作为单元格类型"，不再要求与 <code>Rows.PortId</code> 相同</td></tr>
+<tr><td>渲染</td><td><code>DeclaredResultTable</code> 行装配：路径端口 ≠ 行端口时，取顶层序列第 <code>rows.Count</code> 项（越界返回 null）</td></tr>
+</table>
+<p><strong>已落地</strong>：① Blob 标签 —— <code>ClassLabel</code> 列（数组源 <code>output.class-labels</code>）+ 按语言包把原「标签值」改为「灰度值」（<code>zh-cn.xaml:5712</code> 的 <code>LabelValue</code>）+ 三个图像对象；② 轮廓匹配 —— 按原厂 <code>Colume</code> 顺序补齐 <code>尺度X</code>/<code>尺度Y</code>/<code>匹配模板名称</code> 三列（HALCON 形状模板等比，ScaleX/ScaleY=MatchScale，见 <code>ContourMatchSchema:29</code>）。</p>
+<p><strong>三、仍未落地（有明确落点，不是不可达）</strong></p>
+<ul>
+<li><strong>标记查找的 <code>MatchScaleX</code>/<code>MatchScaleY</code></strong>：原厂 <code>IMVSMarkFindModu.xml</code> 有这两个独立 <code>IsArray</code> 结果项；本方只有一个 <code>output.scales</code> 端口 → 需加两个数组端口并让算法分别填（等比时同值），再按本节的数组列声明两列。</li>
+<li><strong>轮廓匹配/灰度匹配/标记查找/像素统计的 <code>OutMask</code></strong>：原厂是 <code>&lt;Combination Name="OutputMask" Style="IMAGE"&gt;</code> + 4 个 Filter（<code>OutMask</code> image、<code>OutMaskWidth</code>、<code>OutMaskHeight</code>、<code>OutMaskPixelFormat</code>，见 <code>IMVSContourMatchModu.xml:152-159</code>），结果区下拉因此有「输出掩膜图像」（<code>zh-cn.xaml:1971</code>）。本方这四个工具<strong>没有掩膜输出端口</strong> → 需按 Blob 的 <code>blob.mask-image</code> 同构补记录端口 + 算法产出掩膜，再声明图像对象。</li>
+<li><strong>像素统计行数</strong>：由算法发布 <code>DataList</code> 条数决定（§6.135），Display.xml 无法判定，需算法结果结构取证。</li>
+</ul>
+<p><strong>四、契约约束（本轮实测）</strong>：给 <code>ResultColumnDescriptor</code> 这类 <code>record</code> 增参数属<strong>二进制不兼容</strong>——未重编的工具 DLL 会在运行期抛 <code>MissingMethodException</code>（本轮先只编了 ContourMatch/BlobLabels，Inspection 测试随即 24 项红）。必须整仓 <code>-t:Rebuild</code>；本轮已全量重建并跑通。</p>
 
 <h2>七、阶段计划与门禁</h2>
 <table>

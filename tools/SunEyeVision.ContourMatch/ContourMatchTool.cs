@@ -139,11 +139,19 @@ public sealed class ContourMatchTool : IToolDefinition<ContourMatchSettings, Con
             => new(key, label, new ResultFieldPath(ContourMatchSchema.Rows, member), DecimalPlaces: member[0] == "element-id" ? 0 : 2,
                 Geometry: new(ContourMatchSchema.Rows, new[] { "match-point" }),
                 GeometrySource: new(ContourMatchSchema.Rows, new[] { "region" }));
+        // 原厂 ArrayMatch 列：原厂结果项是顶层数组（IMVSContourMatchModu.xml:92,113,114 的
+        // MatchModelName/MatchScaleX/MatchScaleY 都是 IsArray="true"），按行取第 i 项
+        // （ModuleDisplayDecorator.cs:1000）。
+        ResultColumnDescriptor ArrayColumn(string portId, string label, int? decimalPlaces = 2)
+            => new(portId, label, new ResultFieldPath(portId), DecimalPlaces: decimalPlaces,
+                Geometry: new(ContourMatchSchema.Rows, new[] { "match-point" }),
+                GeometrySource: new(ContourMatchSchema.Rows, new[] { "region" }),
+                ArraySourcePortId: portId);
         // 原厂 IMVSContourMatchModu Display.xml 的 Result List：
         // Colume="MatchBoxCenterX,MatchBoxCenterY,MatchPointX,MatchPointY,MatchBoxAngle,
         //         MatchScale,MatchScaleX,MatchScaleY,MatchScore,MatchModelName"。
-        // 本方行内目前只有 scale（各向同性）、没有 scale-x/scale-y 与模型名，
-        // 先出可用的七列；缺项已登记在任务卡。
+        // 本方 HALCON 形状模板只有等比缩放，ScaleX/ScaleY 与 MatchScale 同值（见 ContourMatchSchema:29）；
+        // 模板名单模板，取训练样本名称。列名取自语言包 zh-cn.xaml:2196/2197/8797。
         var columns = new[]
         {
             Column("box-center-x", "匹配框中心X", "box", "center", "x"),
@@ -152,7 +160,10 @@ public sealed class ContourMatchTool : IToolDefinition<ContourMatchSettings, Con
             Column("center-y", "匹配点Y", "center-y"),
             Column("box-angle", "匹配框角度", "box", "angle-degrees"),
             Column("scale", "缩放", "scale"),
-            Column("score", "匹配分数", "score")
+            ArrayColumn(ContourMatchSchema.ScaleX, "尺度X"),
+            ArrayColumn(ContourMatchSchema.ScaleY, "尺度Y"),
+            Column("score", "匹配分数", "score"),
+            ArrayColumn(ContourMatchSchema.ModelName, "匹配模板名称", null)
         };
         var projection = new ResultProjectionDescriptor(ResultProjectionKind.StandardTable, ResultCardinality.Many,
             columns, new ResultFieldPath(ContourMatchSchema.Rows), "element-id");

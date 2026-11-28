@@ -60,7 +60,11 @@ public sealed record ToolResultColumn
         IReadOnlyList<string>? memberPath = null,
         // 原厂显示对象属性 highLightEnable：为 false 时该列的几何不参与行选中高亮
         // （ModuleResultView.xaml.cs:1786-1796 只对可信的 rect 对象染色，ROI 等常声明 false）。
-        bool highlight = true)
+        bool highlight = true,
+        // 原厂 ArrayMatch：列值不取行记录成员，而取**顶层数组端口**的第 i 项
+        // （Display.xml 的 Colume 配 ArrayMatch="true"，行装配时按 DataList.Colume[j] 取，
+        // 见 decompiled/.../ModuleDisplayDecorator.cs:1000）。
+        string? arrayPortId = null)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(fieldId);
         ArgumentException.ThrowIfNullOrWhiteSpace(label);
@@ -75,6 +79,7 @@ public sealed record ToolResultColumn
         GeometrySourceMember = string.IsNullOrWhiteSpace(geometrySourceMember) ? null : geometrySourceMember;
         MemberPath = memberPath is { Count: > 0 } ? memberPath : null;
         Highlight = highlight;
+        ArrayPortId = string.IsNullOrWhiteSpace(arrayPortId) ? null : arrayPortId;
     }
 
     public string FieldId { get; }
@@ -90,6 +95,8 @@ public sealed record ToolResultColumn
     public string? GeometrySourceMember { get; }
     /// <summary>列的嵌套成员路径；为 null 时按 fieldId 单段取值。</summary>
     public IReadOnlyList<string>? MemberPath { get; }
+    /// <summary>列值取自该顶层数组端口的第 i 项（原厂 ArrayMatch）；为 null 时取行记录成员。</summary>
+    public string? ArrayPortId { get; }
 }
 
 /// <summary>
@@ -301,7 +308,10 @@ public sealed record ToolResultDeclaration
                 if (slot is not null && !ids.Contains(slot))
                     throw new ArgumentException($"结果槽位引用了未声明的字段：{slot}。", nameof(slots));
         var declaredColumns = (columns ?? Array.Empty<ToolResultColumn>()).ToArray();
-        if (declaredColumns.Any(column => column is null || !ids.Contains(column.FieldId)))
+        // 数组列（原厂 ArrayMatch）的 FieldId 只作列身份/几何来源，值来自顶层数组端口，
+        // 因此不要求它是行字段；端口存在性与序列类型由 ToolSchema 按最终输出端口复核。
+        if (declaredColumns.Any(column => column is null
+            || column.ArrayPortId is null && !ids.Contains(column.FieldId)))
             throw new ArgumentException("结果列必须引用已声明的结果字段。", nameof(columns));
         // 列身份是 Key（默认等于字段名）：同一个记录字段可以按不同 memberPath 出多列
         // （原厂 Result List 的 MatchBoxCenterX / MatchBoxCenterY 都取自匹配框记录），

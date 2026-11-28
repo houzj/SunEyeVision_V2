@@ -156,4 +156,29 @@ public sealed class ContourMatchDisplayContractTests
         Assert.Equal("ModuleStatus:{0}MatchNum:{1} ", record.Content);
         Assert.Equal(new[] { ContourMatchSchema.Status, ContourMatchSchema.Count }, record.Mapping);
     }
+
+    [Fact]
+    public void Result_columns_follow_the_original_colume_order_including_array_channels()
+    {
+        // 原厂 Colume 顺序：MatchBoxCenterX,MatchBoxCenterY,MatchPointX,MatchPointY,MatchBoxAngle,
+        // MatchScale,MatchScaleX,MatchScaleY,MatchScore,MatchModelName。
+        // 后三项是顶层数组结果项（IMVSContourMatchModu.xml:92,113,114 的 IsArray="true"），
+        // 按 ArrayMatch 逐行取第 i 项，因此列的取值路径必须指向数组端口本身（成员路径为空）。
+        var tool = new ContourMatchTool();
+        var projection = tool.ResultProjection;
+        Assert.Equal(new[] { "box-center-x", "box-center-y", "center-x", "center-y", "box-angle",
+            "scale", ContourMatchSchema.ScaleX, ContourMatchSchema.ScaleY, "score", ContourMatchSchema.ModelName },
+            projection.Columns.Select(column => column.Key));
+        foreach (var key in new[] { ContourMatchSchema.ScaleX, ContourMatchSchema.ScaleY, ContourMatchSchema.ModelName })
+        {
+            var column = projection.Columns.Single(item => item.Key == key);
+            Assert.Equal(key, column.Value!.PortId);
+            Assert.Empty(column.Value.MemberFieldPath);
+            Assert.Equal(ValueShape.Sequence,
+                tool.ResultSchema.Outputs.Single(port => port.Id == key).Type.Shape);
+        }
+        Assert.Equal(new[] { "尺度X", "尺度Y", "匹配模板名称" },
+            new[] { ContourMatchSchema.ScaleX, ContourMatchSchema.ScaleY, ContourMatchSchema.ModelName }
+                .Select(key => projection.Columns.Single(column => column.Key == key).DisplayName));
+    }
 }

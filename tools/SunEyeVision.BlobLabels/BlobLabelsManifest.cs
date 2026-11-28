@@ -115,10 +115,15 @@ internal static class BlobLabelsManifest
                 "judgment-passed", centroid: "centroid"),
             // 原厂 IMVSBlobFindLabelsModu Display.xml 的 Result List：Colume=
             // "ClassLabel,LabelValue,Area,Perimeter,CentroidX,CentroidY,Angle,LongAxis,ShortAxis,Circularity,Rectangularity"。
-            // 本方只有单一 label（原厂分 ClassLabel/LabelValue 两列），先出「标签值」，ClassLabel 缺项已登记。
+            // ClassLabel/LabelValue 是顶层数组结果项（IMVSBlobFindLabelsModu.xml:196-197，
+            // ValueType=string/int、IsArray="true"），按 ArrayMatch 逐行取第 i 项；
+            // 列名取语言包 Applications/Lang/zh-cn.xaml:2158「类别标签」/5712「灰度值」。
             columns: new[]
             {
-                new ToolResultColumn("label", "标签值", 0, key: "label-value",
+                new ToolResultColumn("class-label", "类别标签", 0, key: "class-label",
+                    arrayPortId: BlobLabelsSchema.ClassLabels,
+                    geometryMember: "centroid", geometrySourceMember: "region"),
+                new ToolResultColumn("label", "灰度值", 0, key: "label-value",
                     geometryMember: "centroid", geometrySourceMember: "region"),
                 new ToolResultColumn("area", "面积", 2, key: "area",
                     geometryMember: "centroid", geometrySourceMember: "region"),
@@ -161,6 +166,18 @@ internal static class BlobLabelsManifest
                     "BlobInfo{ID}:Label{0},Area{1},Circumference{2},CentroidX{3},CentroidY{4},Angle{5}",
                     BlobLabelsSchema.Rows,
                     new[] { "label", "area", "perimeter", "centroid-x", "centroid-y", "oriented-bounds/angle-degrees" })
+            },
+            // 原厂 Display.xml 的三个图像对象（Object Name="BinaryImage"/"BlobImage"/"OutputMask"，
+            // 语言包 Applications/Lang/zh-cn.xaml:2004/2009/2470 →「二值化图像数据」「Blob图像数据」「输出掩膜」）。
+            // 图像对象的身份是"模块输出端口"：原件按 Mapping 名字取模块 IO，
+            // 再上溯到 TypeName=IMAGE 的祖先并要求它在 Outputs 里
+            // （Object.cs:1143-1170 的 GetDirectMappingIO + DisplayImageListDecorator.cs:256）。
+            // OutputMask 与 Blob 分析一致排末尾。
+            imageObjects: new[]
+            {
+                new ToolResultImageObject(BlobLabelsSchema.BinaryImage, "二值化图像数据"),
+                new ToolResultImageObject(BlobLabelsSchema.BlobImage, "Blob图像数据"),
+                new ToolResultImageObject(BlobLabelsSchema.OutputMask, "输出掩膜", isMask: true)
             }),
         new ToolDisplayDeclaration(new[]
         {

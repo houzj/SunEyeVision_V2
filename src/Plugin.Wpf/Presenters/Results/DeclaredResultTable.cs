@@ -149,7 +149,18 @@ public sealed class DeclaredResultTable : UserControl, IToolResultView
                 var record=value as RecordValue??throw new ArgumentException("Result rows must be declared records.");
                 var identity=record.Get<object>(_projection.ElementIdentityFieldId!);
                 if(!identities.Add(identity))throw new ArgumentException("Duplicate result element identity.");
-                object? Cell(ResultFieldPath path)=>Read(record,path.MemberFieldPath.Skip(source.MemberFieldPath.Count));
+                object? Cell(ResultFieldPath path)
+                {
+                    // 原厂 ArrayMatch：列值不取行记录，而取顶层数组通道的第 i 项
+                    // （ModuleDisplayDecorator.cs:1000 每行取 (DataList).Colume[j]）。
+                    if (!string.Equals(path.PortId, source.PortId, StringComparison.Ordinal))
+                    {
+                        if (RootValue(path.PortId) is not SequenceValue items) return null;
+                        var index = rows.Count;
+                        return index < items.Count ? Read(items[index], path.MemberFieldPath) : null;
+                    }
+                    return Read(record, path.MemberFieldPath.Skip(source.MemberFieldPath.Count));
+                }
                 rows.Add(new(rows.Count,identity,ProjectCells(Cell,columnTextLengths)));
                 if(!Current())return;
             }

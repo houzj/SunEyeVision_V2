@@ -30,7 +30,11 @@ public sealed class ResultFieldPath
 public sealed record ResultColumnDescriptor(string Key,string DisplayName,ResultFieldPath? Value,
     string Unit="",int? DecimalPlaces=null,ResultFieldPath? ValidWhen=null,ResultFieldPath? Geometry=null,
     ResultFieldPath? GeometrySource=null,string? UnavailableReason=null,bool UseSinglePrecision=false,string? DisplayNameResourceKey=null,
-    bool Highlight=true);
+    bool Highlight=true,
+    // 原厂 ArrayMatch 列：值不是行记录成员，而是该顶层序列端口的第 i 项
+    // （Display.xml 的 Colume 配 ArrayMatch="true"；行装配按 DataList.Colume[j] 取，
+    // decompiled/.../ModuleDisplayDecorator.cs:1000）。为 null 时按 Value 取行内成员。
+    string? ArraySourcePortId=null);
 
 /// <summary>
 /// 图表源（原件 Display.xml 的 datachart 对象）：一条已发布数值序列 + 系列名，
@@ -87,9 +91,16 @@ public sealed class ResultProjectionDescriptor
                 if(identity is null||!identity.Required||identity.Nullable||identity.Type.Shape!=ValueShape.Scalar
                     ||identity.Type.Scalar is not (ScalarKind.Int64 or ScalarKind.Text))throw new ArgumentException("Rows require a present immutable integer/text element identity; row number is not identity.");
             }
-            TypeRef ResolveCell(ResultFieldPath path)
+            TypeRef ResolveCell(ResultFieldPath path,string? arraySourcePortId=null)
             {
                 var type=path.Resolve(schema);
+                // 原厂 ArrayMatch 列直接取自顶层序列端口，元素类型即单元格类型。
+                if(arraySourcePortId is not null)
+                {
+                    if(type.Shape!=ValueShape.Sequence)
+                        throw new ArgumentException("An array column must reference a declared sequence output.");
+                    return type.Element!;
+                }
                 if(Rows is null)return type;
                 if(path.PortId!=Rows.PortId||!path.MemberFieldPath.Take(Rows.MemberFieldPath.Count).SequenceEqual(Rows.MemberFieldPath)
                     ||type.Shape!=ValueShape.Sequence)throw new ArgumentException("Each row cell must refer to the same declared row collection.");
@@ -98,7 +109,7 @@ public sealed class ResultProjectionDescriptor
             foreach(var column in Columns)
             {
                 if(column.Value is null)continue; // Display-only: no schema or geometry source is fabricated.
-                var cell=ResolveCell(column.Value);
+                var cell=ResolveCell(column.Value,column.ArraySourcePortId);
                 if(column.UseSinglePrecision&&(cell!=TypeRef.ScalarOf(ScalarKind.Float64)||column.DecimalPlaces is not null))
                     throw new ArgumentException("Single-precision display requires a floating-point cell without a fixed decimal format.");
                 // StandardTable One is exactly one scalar per column. Complex declared values use

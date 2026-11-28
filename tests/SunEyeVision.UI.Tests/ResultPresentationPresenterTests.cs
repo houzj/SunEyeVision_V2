@@ -414,6 +414,44 @@ public sealed class ResultPresentationPresenterTests:IDisposable
     private static ToolSchema Schema(params Port[] ports) => new(Array.Empty<Port>(), ports);
     private static RunIdentity Identity() => new(Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid(), "source", Guid.NewGuid());
 
+    /// <summary>
+    /// 原厂 ArrayMatch：列值不取行记录成员，而取顶层序列端口的第 i 项
+    /// （Display.xml 的 Colume 配 ArrayMatch="true"；行装配按 <c>DataList.Colume[j]</c> 取，
+    /// <c>ModuleDisplayDecorator.cs:1000</c>）。同一行里行内列与数组列必须各取各的索引。
+    /// </summary>
+    [Fact]
+    public void Array_source_columns_take_the_matching_row_index_from_a_declared_sequence() => Sta(() =>
+    {
+        var rowType = TypeRef.RecordOf("r", new[] { new Port("id", DataType.Integer), new Port("label", DataType.Integer) });
+        var schema = Schema(new Port("rows", TypeRef.SequenceOf(rowType)),
+            new Port("values", TypeRef.SequenceOf(DataType.Integer)));
+        var projection = new ResultProjectionDescriptor(ResultProjectionKind.StandardTable, ResultCardinality.Many,
+            new[]
+            {
+                new ResultColumnDescriptor("label", "标签", new ResultFieldPath("rows", new[] { "label" }), DecimalPlaces: 0),
+                new ResultColumnDescriptor("values", "外部", new ResultFieldPath("values"), DecimalPlaces: 0,
+                    ArraySourcePortId: "values")
+            }, new ResultFieldPath("rows"), "id");
+        Assert.Empty(projection.Validate(schema));
+        using var table = new DeclaredResultTable(schema, projection);
+        var grid = Assert.IsType<DataGrid>(table.Content);
+        var rows = new SequenceValue(TypeRef.SequenceOf(rowType), new object?[]
+        {
+            new RecordValue(rowType, new Dictionary<string, object?> { ["id"] = 1L, ["label"] = 11L }),
+            new RecordValue(rowType, new Dictionary<string, object?> { ["id"] = 2L, ["label"] = 22L })
+        });
+        var values = new SequenceValue(TypeRef.SequenceOf(DataType.Integer), new object?[] { 100L, 200L });
+        using var fixture = Success(schema, new() { ["rows"] = rows, ["values"] = values });
+        table.Present(fixture.Publication);
+        object? Cell(int index, string key) => grid.Items[index].GetType().GetProperty("Item")!
+            .GetValue(grid.Items[index], new object[] { key });
+        Assert.Equal(2, grid.Items.Count);
+        Assert.Equal(11L, Cell(0, "label"));
+        Assert.Equal(100L, Cell(0, "values"));
+        Assert.Equal(22L, Cell(1, "label"));
+        Assert.Equal(200L, Cell(1, "values"));
+    });
+
     [Fact]
     public void Existing_grid_receives_declared_order_explicit_root_binding_and_lazy_record_fields() => Sta(() =>
     {

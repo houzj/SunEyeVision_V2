@@ -110,4 +110,23 @@ public sealed class BlobLabelsDisplayContractTests
             new[] { "label", "area", "perimeter", "centroid-x", "centroid-y", "oriented-bounds/angle-degrees" },
             perInstance.Members);
     }
+
+    [Fact]
+    public void Image_objects_use_the_original_display_object_names_and_keep_the_mask_last()
+    {
+        // 原厂 Display.xml 的三个图像对象；语言包 Applications/Lang/zh-cn.xaml:2004/2009/2470。
+        // 图像对象映射到模块输出端口（Object.cs:1143-1170 的 GetDirectMappingIO 上溯到 IMAGE 类型 IO），
+        // 因此身份必须是已声明的输出端口；掩膜按 DisplayImageListDecorator.cs:269 排末尾。
+        var schema = new BlobLabelsTool().ResultSchema;
+        Assert.Equal(
+            new[]
+            {
+                (BlobLabelsSchema.BinaryImage, "二值化图像数据", false),
+                (BlobLabelsSchema.BlobImage, "Blob图像数据", false),
+                (BlobLabelsSchema.OutputMask, "输出掩膜", true)
+            },
+            schema.ImageObjects.Select(item => (item.PortId, item.ObjectName, item.IsMask)));
+        Assert.All(schema.ImageObjects,
+            item => Assert.Contains(schema.Outputs, port => port.Id == item.PortId));
+    }
 }

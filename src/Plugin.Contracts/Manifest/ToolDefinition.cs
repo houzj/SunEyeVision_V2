@@ -211,14 +211,26 @@ public abstract class ToolDefinition<TSettings, TOutput> :
         ResultFieldPath? Member(string? member) => member is null
             ? null
             : new ResultFieldPath(declaration.RowsPortId!, new[] { member });
+        // 原厂 ArrayMatch 列：值取顶层数组端口的第 i 项，路径里的成员是"元素内成员"。
+        ResultFieldPath ColumnValue(ToolResultColumn column)
+        {
+            if (column.ArrayPortId is not { } arrayPort)
+                // 嵌套列（如 oriented-bounds.angle-degrees）按声明路径取值，否则单段。
+                return new ResultFieldPath(declaration.RowsPortId!, column.MemberPath ?? new[] { column.FieldId });
+            var port = _result.Value.Outputs.FirstOrDefault(item => item.Id == arrayPort)
+                ?? throw new ArgumentException("数组列引用了未声明的输出端口：" + arrayPort);
+            if (port.Type.Shape != ValueShape.Sequence)
+                throw new ArgumentException("数组列必须引用序列端口：" + arrayPort);
+            return new ResultFieldPath(arrayPort, column.MemberPath);
+        }
         var columns = declaration.Columns
             .Select(column => new ResultColumnDescriptor(column.Key, column.Label,
-                // 嵌套列（如 oriented-bounds.angle-degrees）按声明路径取值，否则单段。
-                new ResultFieldPath(declaration.RowsPortId!, column.MemberPath ?? new[] { column.FieldId }),
+                ColumnValue(column),
                 column.Unit, column.DecimalPlaces,
                 Geometry: Member(column.GeometryMember),
                 GeometrySource: Member(column.GeometrySourceMember),
-                Highlight: column.Highlight))
+                Highlight: column.Highlight,
+                ArraySourcePortId: column.ArrayPortId))
             .ToArray();
         return new ResultProjectionDescriptor(declaration.Kind,
             many ? ResultCardinality.Many : ResultCardinality.One,

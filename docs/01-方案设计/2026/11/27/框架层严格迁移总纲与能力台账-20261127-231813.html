@@ -969,6 +969,57 @@ blockquote{border-left:4px solid #e2b13c;background:#fffaf0;margin:12px 0;paddin
 
 <p><strong>方案与实施</strong>：补证完成后按 A–H 分组各出一份“原厂语义 → 我们差距 → 改动点 → 验收”对照，再按其依赖顺序成片实施（不跨组混做）。实施批次沿用规则：一批一条链、跑全量、如实记录未验项。</p>
 
+<h3>6.79 执行驱动逻辑：原厂实现与本方自研的对照（2026-11-28）</h3>
+<p><strong>取证范围</strong>：<code>ModuleResultView.xaml.cs</code> 的回调链、<code>RenderDataCenter.cs</code> 的交换、<code>ModuleDisplayDecorator.cs</code> 的记录去重、<code>ProcedureRunData/ProcedureRunPolicy.cs</code> 的运行配置、<code>IMVSBlobFindModuTool.cs</code> 的模块边界。本方对照 <code>src/Execution/*</code>。</p>
+
+<p><strong>一、原厂执行是"SDK 驱动 + 事件流"，不是托管调度器</strong></p>
+<ul>
+<li>执行主体是流程对象；模块只暴露参数与结果（<code>IMVSBlobFindModuTool.cs:19-49</code>），不参与调度。</li>
+<li>托管侧收到三类事件：流程状态 <code>IVmProcedure.AsyncWorkStatusCallBack</code>（<code>nWorkStatus</code> 0=完成 / 1=运行中，带 <code>nExecuteCount</code>，<code>ModuleResultView.xaml.cs:648-670</code>）；模块结果回调 <code>AsyncModuleResultCallBackArrived</code>（带 <code>IMVS_MODULE_RESULT_INFO_LIST_EX_Data</code> 与 <code>bIsSelfExecute</code>，<code>:524-528</code>）；显示对象 <code>ValueChanged</code>。</li>
+<li>并发与结果缓存由宿主"下发配置"给 SDK：<code>SetSetProcedureReentrant(isMulti, 5)</code>、<code>SetModuleResultBuffer(isMulti, 6)</code>、<code>SetProcedureRunPolicy(...)</code>（<code>ProcedureRunData.cs:198-199、293</code>）——说明可重入与结果缓冲是 SDK 的能力，托管侧不实现。</li>
+</ul>
+
+<p><strong>二、原厂的时间线是 <code>procID + ExecuteCount</code>，渲染围绕它做背压</strong></p>
+<ul>
+<li>渲染交换以 <code>(OwnerProcessID, ExecuteCount)</code> 为单位，<code>Exchange</code> 先等 <code>GetDataSendFinishState(procID, executeCount)</code>（<code>RenderDataCenter.cs:238-252</code>）。</li>
+<li>背压策略是<strong>丢弃 + 事后补渲染</strong>：<code>OnModuleCallBackArrived</code> 里若 <code>RenderDataCenter.IsBusy || isRendering</code> 直接 return（不排队），且只有 <code>bIsSelfExecute==1</code> 才触发交换（<code>ModuleResultView.xaml.cs:533-543</code>）；流程完成回调里若忙则暂存 <code>needRenderSignal</code>，随后 <code>UpdateRender(executeCount)</code> 在渲染线程补交换（<code>:648-700</code>）。</li>
+<li>流程未运行时把 <code>ExecuteCount</code> 对齐模块计数（<code>RefreshExecuteCount</code>，<code>:622-646</code>）；运行中不覆盖。</li>
+</ul>
+
+<p><strong>三、本方执行模型（自研）</strong></p>
+<ul>
+<li>快照 + 计划：<code>ExecutionWorkflowSnapshot</code>（节点/前驱/控制边/文档修订）、<code>ExecutionBindingPlan</code>（每节点引用绑定）、<code>ExecutionRunRequest</code>（工作流图、宿主输入、变量、全局生产者、工作流图像、结果接收委托）。</li>
+<li>执行单元：<code>ExecutionToolInvocation</code> 一次调用 → <code>ToolRuntimeExecutor</code> → <code>DeclaredOutputSnapshot</code>（结果与资源所有权转移）。</li>
+<li>编排：<code>ExecutionServer/ExecutionCoordinator</code>（运行注册、驻留计划缓存）、<code>ExecutionRunBatch</code>（owner + 目录租约）、<code>ExecutionRunControl</code>（暂停/恢复/停止 + 取消令牌）。</li>
+<li>结果：<code>ResultStore&lt;T&gt;</code>（发布/退役 + 版本 id）、<code>ExecutionResourceLeaseManager</code>（租约）。</li>
+<li>新鲜度：发布/调用身份 + <code>DocumentRevision</code>，<strong>没有执行计数</strong>。</li>
+</ul>
+
+<p><strong>四、逐维度对照</strong></p>
+<table>
+<tr><th>维度</th><th>原厂</th><th>本方</th><th>处理</th></tr>
+<tr><td>执行主体</td><td>原生流程对象（SDK 调度）</td><td>托管执行服务器 + 快照计划</td><td><span class="ok">保留自研</span>：SDK 不可替换，我方宿主边界必须存在</td></tr>
+<tr><td>时间线</td><td><code>procID + ExecuteCount</code> 单调计数</td><td>运行 id + 调用身份 + 文档修订</td><td><span class="miss">补</span>：增加单调执行计数，结果/历史/渲染都以它为准</td></tr>
+<tr><td>数据传递</td><td>模块 IO（VmIO）+ 名称映射，SDK 内部完成</td><td>绑定计划（引用 → 端口/成员路径），执行前快照</td><td><span class="ok">等价</span>：我方更显式；只需保证快照语义（执行期不变）</td></tr>
+<tr><td>渲染背压</td><td>忙则丢弃本轮 + 完成回调补渲染</td><td>发布快照 + 结果存储，无丢弃/补齐</td><td><span class="miss">补</span>：加"忙时丢弃 + 事后补一次渲染"</td></tr>
+<tr><td>并发/缓存</td><td>SDK 可重入 + 结果缓冲条数（宿主下发）</td><td>驻留计划缓存、资源租约，无结果环形缓冲</td><td><span class="part">按需</span>：先补"结果保留 N 轮"语义，再谈并发实例</td></tr>
+<tr><td>停止</td><td><code>IVMRun.IsRunning</code> + 状态回调</td><td><code>ExecutionRunControl</code>（暂停/恢复/停止）</td><td><span class="part">校准</span>：停止后已完成节点保留、未完成不发布、历史不追加</td></tr>
+<tr><td>失败</td><td><code>nStatus</code> + 错误码 + <code>ErrorInfo</code></td><td><code>Diagnostic</code> + <code>ToolOutcome</code> + 状态枚举</td><td><span class="part">校准</span>：错误码/文本对齐（D2 已证）</td></tr>
+<tr><td>每节点执行次数</td><td>流程内每模块每轮执行一次（由 SDK 保证）</td><td>由执行计划保证</td><td><span class="ok">等价</span></td></tr>
+</table>
+
+<p><strong>五、结论</strong></p>
+<p>原厂的"执行逻辑"本质是<strong>SDK 内部调度 + 三件事的托管语义</strong>：① 单调执行计数作为全链路时间线；② 渲染忙时丢弃、完成时补渲染；③ 停止/失败的可见语义。调度器本身不可迁移，也不需要——我方快照+计划模型与它等价且更显式。因此执行层的迁移<strong>不是重写引擎</strong>，而是补齐上面 ①②③ 三条语义接缝，并把"结果按执行计数保留"纳入结果存储。</p>
+
+<p><strong>六、实施顺序（与本清单 D 组对应）</strong></p>
+<ol>
+<li>执行计数：运行开始时分配，节点/结果/历史/渲染全部携带；</li>
+<li>渲染背压：忙丢弃 + 待渲染信号 + 完成补渲染；</li>
+<li>结果保留：按计数保留 N 轮（对应原厂结果缓冲深度）；</li>
+<li>停止/失败语义校准；</li>
+<li>把上述语义接入结果区五面（与 §6.77 的联动清单合并验收）。</li>
+</ol>
+
 <h2>七、阶段计划与门禁</h2>
 <table>
 <tr><th>阶段</th><th>内容</th><th>准出门（全部满足才进下一阶段）</th></tr>

@@ -1,9 +1,6 @@
-using System.Windows;
-using SunEyeVision.Plugin.Contracts;
+﻿using SunEyeVision.Plugin.Contracts;
 using SunEyeVision.Plugin.Wpf.Adapters.Regions;
-using SunEyeVision.Plugin.Wpf.Fields;
 using SunEyeVision.Plugin.Wpf.Presenters.Parameters;
-using SunEyeVision.Plugin.Wpf.Presenters.Regions;
 
 namespace SunEyeVision.Tool.BlobLabels.Runtime;
 
@@ -172,47 +169,6 @@ public static class BlobLabelsRoi
                 new[] { RoiDocumentValue.Item(new Guid("c8a845d3-1695-4761-ac6b-165fe86dc248"), "继承区域", shape) }),
             (local ?? RoiDocumentValue.Empty).Get<RecordValue>(RoiDocumentValue.Mask));
     }
-
-    public static NativeRoiUiDraftControls Add(DeclaredInputFieldsView inputs,
-        Action<string, FrameworkElement, string?> attach,
-        Action<NativeRoiUiDraftControls>? observe = null)
-    {
-        var rectangleRows = new[] { "center-x", "center-y", "width", "height", "angle-degrees" }
-            .Select((member, index) => new RoiParameterRow(
-                RectangleSource + "." + member,
-                new[] { "ROI中心X", "ROI中心Y", "ROI宽度", "ROI高度", "ROI角度" }[index])).ToArray();
-        var annulusRows = new[] { "center-x", "center-y", "inner-radius", "outer-radius", "start-degrees", "sweep-degrees" }
-            .Select((member, index) => new RoiParameterRow(
-                AnnulusSource + "." + member,
-                new[] { "圆中心X", "圆中心Y", "内径", "外径", "起始角", "角度范围" }[index])).ToArray();
-
-        return NativeRoiGroupComposer.Compose(inputs, new RoiGroupComposerSpec
-        {
-            ModeFieldId = ModeId,
-            LocalModeValue = Local,
-            InheritedModes = new[] { Rectangle, Annulus },
-            RectangleSourceFieldId = RectangleSource,
-            AnnulusSourceFieldId = AnnulusSource,
-            RectangleParameterRows = rectangleRows,
-            AnnulusParameterRows = annulusRows,
-            AreaTypeFieldId = AreaType,
-            AreaTypeLabel = "ROI区域类型",
-            AreaTypeChoices = new[]
-            {
-                new NativeIntegerRadioChoice(0, "图形类型"),
-                new NativeIntegerRadioChoice(1, "图像类型")
-            },
-            MaskImageFieldId = BlobLabelsSchema.MaskInput,
-            MaskImageLabel = "输入掩膜",
-            OutputMaskFieldId = OutputMask,
-            OutputMaskLabel = "输出掩膜",
-            MaskSourceFieldId = BlobLabelsSchema.MaskRegionInput,
-            MaskSourceLabel = "屏蔽区",
-            MaskInheritedFieldId = MaskInherited,
-            AttachAnchorFieldId = BlobLabelsSchema.ImageInput,
-            AttachSection = "ROI区域"
-        }, attach, observe);
-    }
 }
 
 /// <summary>BlobLabels 的正式 ROI 文档，复用已验证的公共文档与生命周期。</summary>
@@ -265,48 +221,4 @@ public static class BlobLabelsAssist
         new Port(RunPoint + "." + id, DataType.Number, Required: false, EditModes: FieldEditModes.Reference)
     }))
     .ToArray();
-
-    public static NativeAssistUiDraftControls Add(DeclaredInputFieldsView inputs,
-        Action<FrameworkElement> attach)
-    {
-        var mode = inputs.ComposeInputEditor(ModeId, "选择方式",
-            defaultWhenUnset: new ConstantSetting(0L),
-            integerRadioOptions: new NativeIntegerRadioOptions(new[]
-            {
-                new NativeIntegerRadioChoice(0, "按信息"),
-                new NativeIntegerRadioChoice(1, "按点"),
-                new NativeIntegerRadioChoice(2, "按坐标")
-            }, useFiveSlotTemplate: true));
-        var information = inputs.ComposeInputEditor(BlobLabelsSchema.FixtureInput, "修正信息", referenceOnly: true);
-        var assist = new NativeAssistUiDraftControls(mode, information, Sources(inputs));
-        try
-        {
-            attach(assist);
-            return assist;
-        }
-        catch
-        {
-            assist.Dispose();
-            throw;
-        }
-    }
-
-    private static IEnumerable<(int Mode, Func<DeclaredFieldRow> Create)> Sources(DeclaredInputFieldsView inputs)
-    {
-        (int, Func<DeclaredFieldRow>) Source(int mode, string id, string label)
-            => (mode, () => inputs.ComposeInputEditor(id, label, referenceOnly: true));
-
-        yield return Source(1, BasePoint, "基准点");
-        yield return Source(2, BasePoint + ".x", "基准点X");
-        yield return Source(2, BasePoint + ".y", "基准点Y");
-        yield return Source(3, BasePoint + ".angle", "基准角度");
-        yield return Source(3, BasePoint + ".scale-x", "基准尺度X");
-        yield return Source(3, BasePoint + ".scale-y", "基准尺度Y");
-        yield return Source(1, RunPoint, "运行点");
-        yield return Source(2, RunPoint + ".x", "运行点X");
-        yield return Source(2, RunPoint + ".y", "运行点Y");
-        yield return Source(3, RunPoint + ".angle", "运行角度");
-        yield return Source(3, RunPoint + ".scale-x", "运行尺度X");
-        yield return Source(3, RunPoint + ".scale-y", "运行尺度Y");
-    }
 }

@@ -1,9 +1,6 @@
-using System.Windows;
-using SunEyeVision.Plugin.Contracts;
+﻿using SunEyeVision.Plugin.Contracts;
 using SunEyeVision.Plugin.Wpf.Adapters.Regions;
-using SunEyeVision.Plugin.Wpf.Fields;
 using SunEyeVision.Plugin.Wpf.Presenters.Parameters;
-using SunEyeVision.Plugin.Wpf.Presenters.Regions;
 
 namespace SunEyeVision.Tool.IntensityMeasure.Runtime;
 
@@ -56,43 +53,6 @@ public static class IntensityMeasureRoi
      .Concat(new[] { "center-x", "center-y", "inner-radius", "outer-radius", "start-degrees", "sweep-degrees" }
         .Select(id => new Port(AnnulusSource + "." + id, DataType.Number, Required: false, EditModes: FieldEditModes.Reference)))
      .ToArray();
-
-    public static NativeRoiUiDraftControls Add(DeclaredInputFieldsView inputs,
-        Action<string, FrameworkElement, string?> attach,
-        Action<NativeRoiUiDraftControls>? observe = null)
-    {
-        var rectangleRows = new[] { "center-x", "center-y", "width", "height", "angle-degrees" }
-            .Select((member, index) => new RoiParameterRow(
-                RectangleSource + "." + member,
-                new[] { "ROI中心X", "ROI中心Y", "ROI宽度", "ROI高度", "ROI角度" }[index])).ToArray();
-        var annulusRows = new[] { "center-x", "center-y", "inner-radius", "outer-radius", "start-degrees", "sweep-degrees" }
-            .Select((member, index) => new RoiParameterRow(
-                AnnulusSource + "." + member,
-                new[] { "圆中心X", "圆中心Y", "内径", "外径", "起始角", "角度范围" }[index])).ToArray();
-        return NativeRoiGroupComposer.Compose(inputs, new RoiGroupComposerSpec
-        {
-            ModeFieldId = ModeId,
-            LocalModeValue = Local,
-            InheritedModes = new[] { Rectangle, Annulus },
-            RectangleSourceFieldId = RectangleSource,
-            AnnulusSourceFieldId = AnnulusSource,
-            RectangleParameterRows = rectangleRows,
-            AnnulusParameterRows = annulusRows,
-            AreaTypeFieldId = AreaType,
-            AreaTypeLabel = "ROI区域类型",
-            AreaTypeChoices = new[] { new NativeIntegerRadioChoice(0, "图形类型"), new NativeIntegerRadioChoice(1, "图像类型") },
-            MaskImageFieldId = MaskImage,
-            MaskImageLabel = "输入掩膜图",
-            OutputMaskFieldId = OutputMask,
-            OutputMaskLabel = "输出掩膜",
-            MaskSourceFieldId = MaskSource,
-            MaskSourceLabel = "屏蔽区",
-            MaskInheritedFieldId = MaskInherited,
-            ShowMaskGroup = false,
-            AttachAnchorFieldId = IntensityMeasureTool.ImageInput,
-            AttachSection = "ROI区域"
-        }, attach, observe);
-    }
 }
 
 /// <summary>亮度测量的本地区域文档，沿用 PixelCount/Blob 已验证的公共文档与会话链。</summary>

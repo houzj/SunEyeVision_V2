@@ -1,9 +1,6 @@
-using System.Windows;
-using SunEyeVision.Plugin.Contracts;
+﻿using SunEyeVision.Plugin.Contracts;
 using SunEyeVision.Plugin.Wpf.Adapters.Regions;
-using SunEyeVision.Plugin.Wpf.Fields;
 using SunEyeVision.Plugin.Wpf.Presenters.Parameters;
-using SunEyeVision.Plugin.Wpf.Presenters.Regions;
 
 namespace SunEyeVision.Tool.PixelCount.Runtime;
 
@@ -55,48 +52,6 @@ public static class PixelCountRoi
      .Concat(new[] { "center-x", "center-y", "inner-radius", "outer-radius", "start-degrees", "sweep-degrees" }
         .Select(id => new Port(AnnulusSource + "." + id, DataType.Number, Required: false, EditModes: FieldEditModes.Reference)))
      .ToArray();
-
-    public static NativeRoiUiDraftControls Add(DeclaredInputFieldsView inputs,
-        Action<string, FrameworkElement, string?> attach,
-        Action<NativeRoiUiDraftControls>? observe = null)
-    {
-        var rectangleRows = new[] { "center-x", "center-y", "width", "height", "angle-degrees" }
-            .Select((member, index) => new RoiParameterRow(
-                RectangleSource + "." + member,
-                new[] { "ROI中心X", "ROI中心Y", "ROI宽度", "ROI高度", "ROI角度" }[index])).ToArray();
-        var annulusRows = new[] { "center-x", "center-y", "inner-radius", "outer-radius", "start-degrees", "sweep-degrees" }
-            .Select((member, index) => new RoiParameterRow(
-                AnnulusSource + "." + member,
-                new[] { "圆中心X", "圆中心Y", "内径", "外径", "起始角", "角度范围" }[index])).ToArray();
-        return NativeRoiGroupComposer.Compose(inputs, new RoiGroupComposerSpec
-        {
-            ModeFieldId = ModeId,
-            LocalModeValue = Local,
-            // 原厂 InheritWayGroup2 是全局分组（Group.xml:1308-1333），固定四档 0x0..0x3：
-            // 按矩形区域 / 按矩形参数 / 按圆形区域 / 按圆形参数。
-            // 只声明两档时，控件仍按默认四档渲染，选第三、四档会按索引越界取不到模式值。
-            InheritedModes = new[] { Rectangle, RectangleParameters, Annulus, AnnulusParameters },
-            InheritedModeLabels = new[] { "按矩形区域", "按矩形参数", "按圆形区域", "按圆形参数" },
-            RectangleSourceFieldId = RectangleSource,
-            AnnulusSourceFieldId = AnnulusSource,
-            RectangleParameterRows = rectangleRows,
-            AnnulusParameterRows = annulusRows,
-            AreaTypeFieldId = AreaType,
-            AreaTypeLabel = "ROI区域类型",
-            AreaTypeChoices = new[] { new NativeIntegerRadioChoice(0, "图形类型"), new NativeIntegerRadioChoice(1, "图像类型") },
-            MaskImageFieldId = MaskImage,
-            // 原厂 Group.xml:2651-2660 的 EnumerationG Name="MaskImage"（DisplayName="Mask Image"，
-            // zh-cn「掩膜图像」，CustomVisible=False，ROIAreaType=图像类型 时才显示）。
-            MaskImageLabel = "掩膜图像",
-            OutputMaskFieldId = OutputMask,
-            OutputMaskLabel = "输出掩膜",
-            MaskSourceFieldId = MaskSource,
-            MaskSourceLabel = "屏蔽区",
-            MaskInheritedFieldId = MaskInherited,
-            AttachAnchorFieldId = PixelCountTool.ImageInput,
-            AttachSection = "ROI区域"
-        }, attach, observe);
-    }
 }
 
 /// <summary>PixelCount 的正式 ROI 文档。编辑宿主沿用 Blob 已验证的公共文档与会话链。</summary>
@@ -213,49 +168,4 @@ public static class PixelCountAssist
         new Port(RunPoint + "." + id, DataType.Number, Required: false, EditModes: FieldEditModes.Reference)
     }))
     .ToArray();
-
-    public static NativeAssistUiDraftControls Add(DeclaredInputFieldsView inputs,
-        Action<FrameworkElement> attach)
-    {
-        var mode = inputs.ComposeInputEditor(ModeId, "选择方式",
-            defaultWhenUnset: new ConstantSetting(0L),
-            integerRadioOptions: new NativeIntegerRadioOptions(new[]
-            {
-                new NativeIntegerRadioChoice(0, "按信息"),
-                new NativeIntegerRadioChoice(1, "按点"),
-                new NativeIntegerRadioChoice(2, "按坐标")
-            }, useFiveSlotTemplate: true));
-        var information = inputs.ComposeInputEditor(Information, "修正信息", referenceOnly: true);
-        var sources = Sources(inputs).ToArray();
-        var assist = new NativeAssistUiDraftControls(mode, information, sources);
-        try
-        {
-            attach(assist);
-            return assist;
-        }
-        catch
-        {
-            assist.Dispose();
-            throw;
-        }
-    }
-
-    private static IEnumerable<(int Mode, Func<DeclaredFieldRow> Create)> Sources(DeclaredInputFieldsView inputs)
-    {
-        (int, Func<DeclaredFieldRow>) Source(int mode, string id, string label)
-            => (mode, () => inputs.ComposeInputEditor(id, label, referenceOnly: true));
-
-        yield return Source(1, BasePoint, "基准点");
-        yield return Source(2, BasePoint + ".x", "基准点X");
-        yield return Source(2, BasePoint + ".y", "基准点Y");
-        yield return Source(3, BasePoint + ".angle", "基准角度");
-        yield return Source(3, BasePoint + ".scale-x", "基准尺度X");
-        yield return Source(3, BasePoint + ".scale-y", "基准尺度Y");
-        yield return Source(1, RunPoint, "运行点");
-        yield return Source(2, RunPoint + ".x", "运行点X");
-        yield return Source(2, RunPoint + ".y", "运行点Y");
-        yield return Source(3, RunPoint + ".angle", "运行角度");
-        yield return Source(3, RunPoint + ".scale-x", "运行尺度X");
-        yield return Source(3, RunPoint + ".scale-y", "运行尺度Y");
-    }
 }

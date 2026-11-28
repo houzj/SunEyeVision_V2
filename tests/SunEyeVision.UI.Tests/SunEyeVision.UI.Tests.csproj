@@ -36,6 +36,8 @@
   </ItemGroup>
   <ItemGroup>
     <None Update="ParameterDeclarations\Assets\*.xml" CopyToOutputDirectory="PreserveNewest" />
+    <!-- 原厂显示声明（与工具打包用的是同一份证据资产，不复制副本）。 -->
+    <None Include="..\..\docs\evidence\original-release-units\BlobAnalysis\IMVSBlobFindModuDisplay.xml" Link="Results\Assets\blob-display.xml" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
   <ItemGroup>
     <Compile Remove="Session/WpfTestDispatcher.cs" />

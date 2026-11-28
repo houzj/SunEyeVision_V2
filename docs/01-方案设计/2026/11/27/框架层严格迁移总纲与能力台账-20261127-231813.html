@@ -2182,6 +2182,12 @@ blockquote{border-left:4px solid #e2b13c;background:#fffaf0;margin:12px 0;paddin
 <p><strong>这解释了两件事</strong>：① 我们的 <code>PairWith</code> 锚点、<code>ComposeRoi/ComposeAssist</code>、<code>StandardBasicPage</code>、建页顺序、<code>NativeAssistUiDraftControls</code> 容器，原厂一个都没有；② Blob 迁移反复出现的“宿主冲突/开关不同步/行类型变化”，都是把节点树硬塞进字段列表模型的必然结果。</p>
 <p><strong>本方对齐方式（可按原厂一比一实现）</strong>：<code>ParameterPageCompiler</code> 已经产出按 XML 顺序的节点树（含组展开），只需把页面渲染改成：每个节点一个 <code>ContentControl</code>，用「类型名 → 模板」查表（<code>Float</code>→单值行、<code>*Bettween</code>→范围行、<code>Enumeration</code>→下拉、<code>ROISelecter</code>→ROI 复合控件、<code>GroupInfoItem</code> 内普通行→原样行、<code>ImageViewConfig</code>/<code>Command*</code>→已有呈现），模板绑定到同 id 的字段状态。<b>这套模板与控件我们已有</b>（<code>DeclaredFieldRow</code>／<code>DeclaredRangeRow</code>／<code>NativeRoiUiDraftControls</code>／下拉与图形呈现），要补的是“按节点树渲染 + 按类型名选模板”这一层，而不是再写装配逻辑。</p>
 
+<h3>6.154 ROI 绘制发生在图像视图，参数页只提供“待绘制状态”（2026-11-28，实现级）</h3>
+<p><strong>链一：页面侧</strong>。原厂 <code>ROISelecter.DrawROI(RoiType)</code>（<code>Apps.XmlParser.ParamTab/ROISelecter.cs:1845-1849</code>）只做两件事：<code>DrawROIType = GetRoiModelType(rType)</code>、<code>IsStateForDrawROI = DrawROIType != null</code>。<b>它自己不画图</b>。</p>
+<p><strong>链二：图像侧</strong>。<code>BaseControls/VMBaseControls/ImageViewBox.xaml.cs:80-82</code> 声明依赖属性 <code>IsStateForDrawROI</code>／<code>DrawROIType</code>；<code>:1360-1371</code> 在其变化时切换命中测试与绘制态，<code>:2038</code> 处按该状态决定是否起画。也就是说<strong>框是画在图像视图上的</strong>。</p>
+<p><strong>链三：两者如何连接</strong>。模块专属对话框里 <code>ImageViewBox</code> 直接绑定同一个 ROI 节点的属性：<code>DrawROIType="{Binding DrawROIType}"</code>、<code>IsStateForDrawROI="{Binding IsStateForDrawROI}"</code>、<code>RoiAddCommand="{Binding AddROICommand}"</code>、<code>ROIList="{Binding ROILists}"</code>（例：<code>ModuleControls/IMVSGrayMatchModuVAControl/graymatchvadialoguistyle.xaml:764</code>、<code>IMVSContourMatchModuControl/hppyramidfeaturepatmatchdialoguistyle.xaml:778</code>）。即<b>参数页控件与图像视图共享同一个 ROI 节点对象</b>，页面发起状态、图像负责绘制。</p>
+<p><strong>对本方的含义</strong>：① 用户判断正确——框画在图像视口上；② 但参数页里那个 ROI 控件本身必须在页面中（它承载形状/继承/来源与“待绘制状态”），不能只保留图像侧；③ 本轮 Blob 迁移失败的现象（页面里找不到 <code>NativeRoiUiDraftControls</code>）说明装配结果没挂到屏幕显示的那个页面实例上，而不是方向错误。下一步先核对 <code>PageBuilt</code> 拿到的 <code>DeclaredFieldsView</code> 与 <code>options.InputContent</code>／最终 <code>Content</code> 是否同一实例。</p>
+
 <h2>七、阶段计划与门禁</h2>
 <table>
 <tr><th>阶段</th><th>内容</th><th>准出门（全部满足才进下一阶段）</th></tr>

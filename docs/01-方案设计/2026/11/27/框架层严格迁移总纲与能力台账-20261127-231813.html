@@ -715,6 +715,22 @@ blockquote{border-left:4px solid #e2b13c;background:#fffaf0;margin:12px 0;paddin
 <p><strong>未做</strong>：另外 6 个工具仍手写 <code>RoiGroupComposerSpec</code>；它们的参数页尚未改挂原厂声明，等 T1/T2 迁移时按同一入口收掉，不在本批硬改。</p>
 <p><strong>验证</strong>：全量 Release 0 错误；Blob 156/156；UI <code>Scope=Framework|Tool=BlobAnalysis|Tool=ColorExtract|NativeRoiGroupComposerSpecTests</code> 142/142。</p>
 
+<h3>6.69 P2/P4 缺口补证：结果取值链与执行入口（2026-11-28）</h3>
+<p><strong>P2 已闭合（显示对象 → 结果值）</strong>：</p>
+<ul>
+<li>显示对象清单来自 <code>VmSolution[&lt;module&gt;.[Display]]</code> 的参数根：<code>ModuleDisplayDecorator.cs:1120-1150</code> <code>ModuleParams.GetDisplayList()</code>，其中 <code>Type=="datarecord"</code> 的对象进入 <code>dataRecords</code>（<code>:1153</code>）；图像/像素图/点云以外的对象统一挂 <code>SetOutputFilter()</code> 与 <code>ValueChanged</code>。</li>
+<li>结果回传入口 <code>ModuleResultView.xaml.cs:1544-1556</code> <code>RefreshDataRecord(result)</code> 只做一件事：<code>m_CurrentInfo.AddRecord(result, isChangeErrorInfo:true, isCallBack:true)</code>。</li>
+<li><code>ModuleDisplayDecorator.cs:755-846</code> <code>AddRecord</code>：按 <code>nExecuteCount</code> 去重；<strong>只遍历 <code>dataRecords</code></strong>（<code>:781</code>），逐个调用 <code>dataRecord.GetRecordContent(result)</code>；返回数组时逐元素生成记录（<code>ArrayMatch</code> 的按 Blob 逐行语义），并写入 <code>RowIndex=nExecuteCount</code>、<code>AddTime=dtEndTime</code>。</li>
+<li><code>XmlParser/Object.cs:1051-1093</code> <code>GetRecordContent</code>：① <code>nStatus != 1 &amp;&amp; != 5</code> 时返回本地化错误串（状态/错误码/错误信息）；② <code>valueExecuteCount == nExecuteCount</code> 时返回当前值；③ 历史记录时取 <code>Content</code> 特性的 <code>MappingArray</code>，逐个在 <code>result.pInfo</code> 里按 <code>strParamName</code> 命中，再经 <code>ModuleManager.GetValueFromServer</code> 转值，最后 <code>feature.GetValue(array)</code> 组合文本。</li>
+<li><code>XmlParser/FeatureBase.cs:515-580</code> <code>GetValue</code>：<code>IsMultiMappingFlag</code> 时按数组长度逐行生成，把 <code>ValueA</code> 里的 <code>{i}</code> 替换为第 i 个映射值（即 <code>Content="Blob Area:{0}" Mapping="Area"</code> 这种模板）；<code>vmIOs</code> 与 <code>MappingArray</code> 长度不一致时按名字回查列号。</li>
+<li>值类型换算：<code>XmlParser/VmIOManager.cs:16-72</code> 按 <code>nParamType</code> 取 <code>pIntValue</code>(1)／<code>pFloatValue</code>(2)／<code>pStringValue[].strValue</code>(3)／<code>pByteValue[].strValue</code>(6)，其余类型记日志跳过。</li>
+<li>原厂显示声明实例 <code>IMVSBlobFindModuDisplay.xml:90-110</code>：<code>Object Type="datarecord"</code> 三条——<code>Content="Blob Area:{0}" Mapping="Area"</code>、<code>Content="Module Status:{0}Blob Numer{1}Total Area{2}" Mapping="ModuStatus,BlobNum,TotalArea"</code>、<code>Content="BlobInfo{ID}:Area{0},Circumference{1},..." Mapping="Area,Perimeter,CentroidX,CentroidY,Angle" ArrayMatch="true"</code>；<code>datalist</code> 的 <code>Colume</code> 同样是结果值名清单。</li>
+</ul>
+<p><strong>结论</strong>：原厂结果区按<strong>结果值名</strong>取值（<code>strParamName</code> = 结果对象成员名），模板与逐行语义写在 <code>Display.xml</code> 的 <code>Content</code>/<code>Mapping</code>/<code>ArrayMatch</code> 里；本方当前按端口 id 取值的做法与此不同，W4 应改为「显示声明给映射名 + 结果值表按名取值」。</p>
+<p><strong>P4 已闭合到托管边界</strong>：模块入口是 <code>IMVSBlobFindModuTool : VmModule</code>（<code>Managed/BlobFind/IMVSBlobFindModuCs/IMVSBlobFindModuTool.cs:11-49</code>），构造时建立 <code>ModuParams = new BlobFindParam(ID)</code>；结果读取走 <code>ServerSDKManager.serverSDKManager.mModuleManager.QueryModuleOneResult(ID)</code> → <code>mModuleResultManager.SetModuleResult(ref stModuleResult, ref _result, ModuResultMemType)</code>（<code>:19-32</code>）。结果对象成员即结果值名：<code>ModuStatus/BlobStatus/BlobNum/Area/TotalArea/CentroidPoint/Perimeter/LongAxis/ShortAxis/Circularity/Rectangularity/BlobAngle/BinaryImageComb/BlobImageComb/OutputMask/ContourInfo…</code>（<code>BlobFindResult.cs:11-180</code>）。</p>
+<p><strong>仍未确认（不据此下结论）</strong>：① <code>ModuleManager.GetValueFromServer</code> 的方法体不在已反编译集合内（其类型分支与 <code>VmIOManager</code> 的 <code>nParamType</code> 开关一致，但未逐行读到）；② <code>mModuleResultManager.SetModuleResult</code> 的原生封送细节；③ 原生 <code>IMVSBlobFindModu.dll</code> 算法主体。</p>
+<p><strong>W4 实施口径（据此可开工）</strong>：显示对象与文本模板取自 <code>Display.xml</code>；取值按 <code>Mapping</code> 名查结果值表；<code>ArrayMatch</code> 决定逐行；<code>datalist</code> 列名同样来自同名清单；图像类对象按名取图像。本批未实施，留作独立批次。</p>
+
 <h2>七、阶段计划与门禁</h2>
 <table>
 <tr><th>阶段</th><th>内容</th><th>准出门（全部满足才进下一阶段）</th></tr>

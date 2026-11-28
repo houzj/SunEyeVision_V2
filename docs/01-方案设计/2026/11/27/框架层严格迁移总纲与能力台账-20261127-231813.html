@@ -1583,6 +1583,52 @@ blockquote{border-left:4px solid #e2b13c;background:#fffaf0;margin:12px 0;paddin
 <tr><td>E10 写回时机、<code>[Display]</code> 补全、TextShape 排版</td><td>已转 #80</td><td>见 #80</td></tr>
 </table>
 
+<h3>6.108 工具控件 DLL 加载与节点显示类型解析（2026-11-28，F5/F6 实现级）</h3>
+<ul>
+<li><strong>控件 DLL 按“模块类型名 + Control.dll”加载</strong>（<code>ParamsConfigControlBase.xaml.cs:434-455</code>）：
+  <code>moduleName = vmModule.ModuleTypeName</code> → 先查 <code>AppDomain</code> 是否已加载 <code>moduleName + "Control"</code> → 未加载则取
+  <code>Path.GetDirectoryName(paramsConfig.XmlPath) + "\\" + moduleName + "Control.dll"</code>，<code>File.Exists</code> 才 <code>ActivatorWrap.LoadAssembly(text)</code>；
+  <strong>还有一条去尾字符 'C' 的回退</strong>：<code>moduleName.Remove(moduleName.LastIndexOf('C')) + "Control"</code>（对应 <code>XxxCs</code>/<code>XxxC</code> 命名的模块）。</li>
+<li><strong>节点显示类型由声明决定，不是代码映射表</strong>（<code>VMControls.WPF.DataForUI/VmModuleBaseDecorator.cs:100-140</code>）：读 <code>VMModule.ModuleDir\ToolItemInfo.xml</code> → <code>ToolBoxItemData.loadXml</code> → 取 <code>DisplayType</code> → <code>Replace("ADORNER","")</code> → <code>Enum.TryParse&lt;ModuleDisplayType&gt;</code>；空或解析失败一律 <code>NORMAL</code>；结果按 <code>ModuleTypeName</code> 缓存进 <code>displayTypeDic</code>。</li>
+<li>帮助：<code>ExecuteOpenHelp()</code> 同样以“模块目录 + <code>ToolItemInfo.xml</code>”为定位键（<code>AlgorithmTabRoot.cs:686-693</code>）。</li>
+<li>独立 Group 方案：<code>LoadAssembliesForIndependentGroup()</code> 在 <code>VmSolution.ModulePathList</code> 里查 <code>IMVSGroup</code> 路径，未命中则遍历 <code>Module(sp)\x64</code> 下的二级目录找同名目录（<code>:470-505</code>）——<strong>模块定位是“目录名 = 模块类型名”</strong>。</li>
+</ul>
+
+<h3>6.109 工具骨架三例对照：Blob / 二值化 / 形态学（2026-11-28，配置级）</h3>
+<p><strong>共同骨架（三个工具完全一致）</strong></p>
+<table>
+<tr><th>段</th><th>内容</th></tr>
+<tr><td>Input</td><td><code>InputImage</code>（IMAGE，InImage + 宽/高/像素格式，4 项全 <code>IsForce=true</code>）；<code>InputMask</code>（IMAGE，4 项 <code>IsForce=false</code>）；<code>InputROI</code>（ROIBOX：<code>roicenterx/roicentery/roiwidth/roiheight/roiangle</code>，全 false）；<code>InputROIAnnulus</code>（ROIANNULUS：中心 X/Y、内外半径、起始角、角度跨度）</td></tr>
+<tr><td>Output</td><td><code>ModuRunTime</code>(float) / <code>ModuStatus</code>(int) / <code>OutputImage</code>(IMAGE，OutImage 强、宽/高/格式强) / <code>OutputMask</code>(IMAGE，4 项 false 且 <code>AllowAutoSubscribeByOther="False"</code>) / <code>ROI</code>(ROIBOX 回显：DetectCenterX/Y、DetectWidth/Height/Angle，全 false) + <code>ROIsBox</code>（<code>Visible="false" IsArray="true"</code>）或 <code>ROIAnnulus</code></td></tr>
+<tr><td>参数页</td><td>Basic 段固定 7 个组链接：<code>ImageSourceGroup</code>、<code>OutputMaskImageGroup</code>、<code>InputMaskImageGroup</code>、<code>RoiSelectGroup</code>、<code>InheritWayGroup2</code>、<code>ExternROITypeGroup</code>、<code>AssistGroup</code>；<code>Tab_Run Params</code> 独立；<code>ResultShow</code> 段 <code>BottomCommandGroup</code></td></tr>
+</table>
+<p><strong>逐工具差异（这才是工具层真正要写的东西）</strong></p>
+<ul>
+<li><strong>Blob</strong>（<code>Location/IMVSBlobFindModu</code>）：额外端口 <code>Position Correction Info</code>（<code>Style="FIXTURE"</code>，含 Fixtured/Unfixtured 两组点+角度+缩放）、<code>InputBlindPolygonString</code>(string)；参数页 <code>ResultShow</code> 额外挂 <code>TextDisplayGroup</code>；显示 15 项——3 张图（输入/Blob 图/二值图）、2 个 rect（Blob、Blob 最大内接矩形）、ROI rect（<code>#0000ff</code>、<code>highLightEnable=false</code>、<code>IsShowIndex=false</code>）、<code>outlinepoint</code> 轮廓点、2 个 point（Fixture）、text、2 个 datarecord、datalist、polygon ExternROI（蓝色、opacity 0.5）、OutputMask image、annularsector Annular。</li>
+<li><strong>二值化</strong>（<code>ImageProcessing/IMVSBinaryModu</code>）：算法参数 12 个——<code>NonROIPrcType</code>、<code>BinaryType</code>、<code>CompareType</code>、<code>HighThreshold</code>、<code>GaussKernelSize</code>、<code>GaussSigma</code>、<code>LowThreshold</code>、<code>ThresholdOffset</code>、<code>KernelHeight</code>、<code>KernelWidth</code>、<code>SauvolaAdjustCoef</code>、<code>SauvolaRange</code>；显示 9 项（无 Blob 专属图形，只有输入/输出图、ROI、ExternROI、Fixture 点、datarecord、Annular）。</li>
+<li><strong>形态学</strong>（<code>ImageProcessing/IMVSImageMorphModu</code>）：算法参数 5 个——<code>KernelWidth</code>、<code>KernelHeight</code>、<code>MorphType</code>、<code>MorphIterNum</code>、<code>MorphShape</code>。</li>
+<li><strong>关键结论</strong>：三者的端口与参数页骨架<strong>逐字相同</strong>，差异只在“算法参数 + 少数专属端口 + 显示对象”。这正好证明本方“工具层只留 XML + Settings + 算法”的路线：骨架应由平台提供，工具只声明差异。</li>
+</ul>
+
+<h3>6.110 共享组引用频次（全量统计，作为迁移优先级依据）</h3>
+<p>扫描全部 <code>*AlgorithmTab.xml</code> 的 <code>&lt;LinkName&gt;</code>，得到真实引用次数（含跨目录重复计数）：</p>
+<table>
+<tr><th>组</th><th>次数</th><th>组</th><th>次数</th></tr>
+<tr><td><code>BottomCommandGroup</code></td><td>120</td><td><code>ImageSourceGroup</code></td><td>92</td></tr>
+<tr><td><code>TextDisplayGroup</code></td><td>79</td><td><code>AssistGroup</code></td><td>65</td></tr>
+<tr><td><code>RoiSelectGroup</code></td><td>54</td><td><code>ExternROITypeGroup</code></td><td>33</td></tr>
+<tr><td><code>InheritWayGroup</code></td><td>31</td><td><code>OutputMaskImageGroup</code></td><td>27</td></tr>
+<tr><td><code>InputMaskImageGroup</code></td><td>25</td><td><code>InheritWayGroup2</code></td><td>20</td></tr>
+<tr><td><code>BottomCommandGroup2</code></td><td>5</td><td><code>RoiSelectGroup3</code> / <code>InheritWayGroup3</code></td><td>3 / 3</td></tr>
+</table>
+<p>与 §6.80 的“W2 已迁 10 个 hub 组”对照：<code>BottomCommandGroup</code>(123)、<code>TextDisplayGroup</code>(82)、<code>ExternROITypeGroup</code>(33)、<code>OutputMaskImageGroup</code>(27) 与本表 120/79/33/27 一致（差值是后续版本增删），<strong>说明既有迁移覆盖面正确，未迁的 <code>AssistGroup</code>(65)、<code>RoiSelectGroup</code>(54)、<code>InheritWayGroup</code>(31) 是下一批优先级最高的三个</strong>。</p>
+
+<h3>6.111 A5/A7 本轮仍缺的证据（不冒充已证）</h3>
+<ul>
+<li><strong>A5</strong>：<code>DiagramPage.xaml.cs</code> 全文未见“吸附阈值/分布/键盘移动”实现，只看到 <code>VerticalAlignment/HorizontalAlignment</code> 赋值（<code>:648-665</code>）；已确认的键盘只有 <code>DiagramItem</code> 的 <code>Delete</code>（需 <code>CodeManager.IsAdmin</code>、非锁定、未开参数页）与外层框的 <code>Delete</code>/<code>Ctrl+C</code>。对齐/分布/移动命令若存在，应在菜单命令或 <code>RectDragPanal</code> 之外的工具条实现里，尚未定位。</li>
+<li><strong>A7</strong>：<code>DiagramItem.xaml</code>、<code>ItemsPage.xaml</code> 均无 <code>ContextMenu</code>；宿主侧 <code>TitleMenueItemData.cs</code> 有 1890 行（菜单/运行/许可混杂），<code>HikContextMenu.cs</code> 仅 39 行（样式壳）。<strong>模块右键菜单项清单与禁用条件仍未取到</strong>，下一步要按“模块菜单 → VM 命令”的绑定点定位。</li>
+</ul>
+
 <h2>七、阶段计划与门禁</h2>
 <table>
 <tr><th>阶段</th><th>内容</th><th>准出门（全部满足才进下一阶段）</th></tr>

@@ -1,4 +1,4 @@
-using SunEyeVision.Plugin.Contracts;
+﻿using SunEyeVision.Plugin.Contracts;
 using SunEyeVision.Plugin.Contracts.Results.Presentation;
 using SunEyeVision.Plugin.Wpf.Adapters.References;
 using SunEyeVision.Plugin.Wpf.Presenters.Parameters;
@@ -150,7 +150,7 @@ internal static class EditorFixture
     internal static (IToolSettingsDraft Draft, ToolSettingsViewOptions Options) ColorExtract()
         => Structural(new ColorExtractTool(), "基本参数");
 
-    /// <summary>划片拆分：图像输入页（走 NativeStandardBasicPage 组合）。</summary>
+    /// <summary>划片拆分：图像输入页（走框架按 RoiEdit 声明的 ROI 节点装配）。</summary>
     internal static (IToolSettingsDraft Draft, ToolSettingsViewOptions Options) DivideImage()
         => Structural(new DivideImageTool(), "基本参数");
 

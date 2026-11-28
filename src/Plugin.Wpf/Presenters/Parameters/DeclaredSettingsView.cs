@@ -1,4 +1,4 @@
-using System.Collections.ObjectModel;
+﻿using System.Collections.ObjectModel;
 using SunEyeVision.Plugin.Wpf.Adapters.Fields;
 using System.Windows;
 using System.Windows.Controls;
@@ -19,7 +19,6 @@ public sealed class DeclaredSettingsView : ContentControl,IToolSettingsView
     private FrameworkElement? _inputContent;
     private INativeInputComposition? _inputComposition;
     /// <summary>平台按声明装配的基本参数页（ROI 组 + 位置修正）。为空表示工具自己装配。</summary>
-    private NativeStandardBasicPage? _standardPage;
     /// <summary>平台按 options.RoiEdit 装配的 ROI 组与编辑宿主（原厂 ROISelecter 节点）。</summary>
     private NativeRoiEditHost? _roiHost;
     private NativeRoiUiDraftControls? _roiControls;
@@ -153,14 +152,12 @@ public sealed class DeclaredSettingsView : ContentControl,IToolSettingsView
         _additionalContents=additional.Where(item=>retainAdditional?.Contains(item)==true).ToArray();
         _fields=null;_inputContent=ReferenceEquals(input,retainInput)?input:null;_inputComposition=ReferenceEquals(input,retainInput)?composition:null;
         var cleanup=new List<Action>{()=>Content=null,()=>pendingRead?.Abort()};
-        var standard=_standardPage;_standardPage=null;
         var roiHost=_roiHost;_roiHost=null;
         var roiControls=_roiControls;_roiControls=null;
         var assistControls=_assistControls;_assistControls=null;
         if(roiHost is not null)cleanup.Add(roiHost.Dispose);
         if(roiControls is not null)cleanup.Add(roiControls.Dispose);
         if(assistControls is not null)cleanup.Add(assistControls.Dispose);
-        if(standard is not null)cleanup.Add(standard.Dispose);
         if(fields is not null)
         {
             foreach(var field in fields.Fields)field.Changed-=OnChanged;
@@ -276,14 +273,7 @@ public sealed class DeclaredSettingsView : ContentControl,IToolSettingsView
                 }
                 var pageInput=StringComparer.Ordinal.Equals(page,inputPage)?createdInput:null;
                 options.PageBuilt?.Invoke(page,built,pageInput);
-                // 工具把标准基本页规格交给平台：ROI 组与位置修正由 NativeStandardBasicPage 装配，
-                // 工具不再持有页面宿主。规格为空表示该工具仍自己装配。
-                if(options.StandardBasicPage is {} standardSpec&&pageInput is DeclaredInputFieldsView standardInputs)
-                {
-                    _standardPage?.Dispose();
-                    _standardPage=NativeStandardBasicPage.Compose(standardInputs,built,options,standardSpec);
-                }
-                else if(options.ComposeRoiFromDeclaration&&options.RoiEdit is {} roiSpec&&(pageInput??options.InputContent) is DeclaredInputFieldsView roiInputs&&_roiHost is null)
+                if(options.ComposeRoiFromDeclaration&&options.RoiEdit is {} roiSpec&&(pageInput??options.InputContent) is DeclaredInputFieldsView roiInputs&&_roiHost is null)
                 {
                     // 原厂 ROISelecter 是一个节点：框架按声明在原位置创建 ROI 控件与编辑宿主，
                     // 生命周期由节点树持有；工具只提供声明，不再自己组装。

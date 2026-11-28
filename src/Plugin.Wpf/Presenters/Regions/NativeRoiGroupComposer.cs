@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Windows;
@@ -211,7 +211,7 @@ public static class NativeRoiGroupComposer
 
     /// <summary>
     /// 参数页入口（挂接回调版）：行由调用方提供的 <paramref name="attach"/> 放进页面，
-    /// 供 <see cref="Parameters.NativeStandardBasicPage"/> 或框架自动装配使用——
+    /// 供工具的 ROI 组合器（如轮廓匹配训练区）或框架自动装配使用——
     /// 这样装配 ROI 组不再要求工具持有页面宿主，也不重复抑制/锚点逻辑。
     /// 调用方需把 <see cref="RoiEditDeclaration.SuppressedFieldIds"/> 一并列入待抑制行。
     /// </summary>

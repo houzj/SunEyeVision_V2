@@ -603,6 +603,11 @@ blockquote{border-left:4px solid #e2b13c;background:#fffaf0;margin:12px 0;paddin
 <p><strong>剩余 2 项</strong>：① <code>SelectByHistInfo</code> 等字段的 <code>Layout.Advanced</code> 未由原厂 <code>Expert</code> 分组映射出来（<code>Boolean</code> 元素本身没有 advanced 标记，信息在分组层级）；② 有一个用例仍按枚举成员名赋初值，需改为原厂数字码。两点都明确、范围有限。</p>
 <p><strong>处理</strong>：Blob 切换仍回退，<code>BlobParameters.xml</code> 保留；当前 Blob 157/157、<code>ParameterDeclaration*</code> 36/36 全绿。下一批补 Expert→Advanced 映射与测试取值后即可整片切换。</p>
 
+<h3>6.51 切换到达「运行时全绿」，剩 UI 用例的字段身份（#31，2026-11-28）</h3>
+<p><strong>本轮推进</strong>：① 原厂「更多/专家」不是控件标记，而是 <code>&lt;Expand Name="Expert"&gt;</code> 折叠容器，用触发器点亮一组同级字段（<code>IMVSBlobFindModuAlgorithmTab.xml:546</code>、<code>552-565</code>）；编译器据此把这组字段标为 <code>Layout.Advanced</code>。② 按原厂数字码改写了两个仍用枚举成员名的用例。③ 整片切换（字段子集 + 原厂默认值收集 + 删除自写 XML）后，<strong>Blob 运行态 155/155 全绿</strong>。</p>
+<p><strong>剩余阻塞</strong>：UI 侧 4 个会话用例仍按旧字段身份 <code>field:&lt;hash&gt;</code> 取字段（如 <code>field:43bda032…</code>＝<code>LowThreshold</code>），切换后字段身份就是原厂控件名，这些用例批量失效；另有 1 项声明编译用例受 <code>Advanced</code> 映射影响待核对。</p>
+<p><strong>处理</strong>：本轮仍回退，仓库保持 Blob 157/157、UI（<code>ParameterDeclaration*</code>+<code>Tool=BlobAnalysis</code>）40/40 全绿。下一批按 <code>HEAD</code> 里 <code>BlobParameters.xml</code> 的 <code>fieldId→id</code> 对照表批量改写这 4 个 UI 用例的字段身份，随后即可提交切换。</p>
+
 <h2>七、阶段计划与门禁</h2>
 <table>
 <tr><th>阶段</th><th>内容</th><th>准出门（全部满足才进下一阶段）</th></tr>

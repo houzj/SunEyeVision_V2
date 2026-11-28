@@ -1835,6 +1835,18 @@ blockquote{border-left:4px solid #e2b13c;background:#fffaf0;margin:12px 0;paddin
 <p><strong>对本方的含义</strong>：原厂没有任何"插件版本必须与平台一致"的校验，本方也不应为此造运行时版本门禁；插件独立性靠发布清单（<code>version.json</code> + <code>release-manifest</code>）在交付层把关，而不是靠加载器比较程序集版本。原厂用 <code>Librarys.Config</code> 文本清单声明依赖闭包这一形态可直接借鉴（与本方"工具只依发布 DLL 独立部署"目标一致）。</p>
 <p><strong>未证</strong>：<code>LoadAssembly(string,bool)</code> 的 <code>bool</code> 参数语义（按调用边只能判断它决定 <code>UnsafeLoadFrom</code>/<code>LoadFrom</code> 分支，未能确认是否还有其它分支）；<code>LoadAssembly()</code> 无参重载与 <code>ConvertDLLPath()</code> 的具体实现（调用边未反编译）。</p>
 
+<h3>6.130 G1 子集闭合：Blob 图像对象与结果列逐条核对（2026-11-28）</h3>
+<p><strong>图像对象</strong>（<code>Applications/Module(sp)/x64/Location/IMVSBlobFindModu/IMVSBlobFindModuDisplay.xml:6,14,22,124</code>）：原厂 <code>Type="image"</code> 对象共 4 个，其 <code>Feature Name="Image"</code> 的 <code>Mapping</code> 分别是 <code>InImage</code>／<code>BlobImage</code>／<code>BinaryImage</code>／<code>OutputMask</code>；另带 <code>Height</code>/<code>Width</code>/<code>PixelFormat</code> 三个 <code>Mapping</code>。</p>
+<table>
+<tr><th>原厂对象</th><th>映射</th><th>本方声明</th><th>结论</th></tr>
+<tr><td><code>Display Input Image</code></td><td><code>InImage</code>（本模块输入图像）</td><td class="ok">未声明为输出图像对象；由 <code>plan.InputSources</code> 走输入侧</td><td class="ok">正确：原厂 <code>:257</code> 的候选过滤只放行映射到 <b>Outputs</b> 的对象，输入图像对象不进单图下拉</td></tr>
+<tr><td><code>Display Blob Image</code></td><td><code>BlobImage</code></td><td class="ok"><code>new ToolResultImageObject(BlobSchema.Field(5),"显示Blob图像")</code>，端口类型 <code>blob.image</code>（<code>data</code>+<code>width</code>+<code>height</code>+<code>pixel-format</code>）</td><td class="ok">一致：四个 Feature 与本方记录字段一一对应</td></tr>
+<tr><td><code>Display Binary Image</code></td><td><code>BinaryImage</code></td><td class="ok"><code>Field(6)</code>，<code>blob.binary-image</code></td><td class="ok">一致</td></tr>
+<tr><td><code>OutputMask</code></td><td><code>OutputMask</code></td><td class="ok"><code>MaskImagePort=Field(103)</code>，<code>isMask:true</code></td><td class="ok">一致，且按 §6.127 的新顺序规则排末尾</td></tr>
+</table>
+<p><strong>结果表</strong>：<code>tools/SunEyeVision.Tool.BlobAnalysis/Resources/BlobDisplay.xml</code> 共 9 列——<code>area</code>／<code>perimeter</code>／<code>centroid-x</code>／<code>centroid-y</code>／<code>angle</code>／<code>long-axis</code>／<code>short-axis</code>／<code>circularity</code>／<code>rectangularity</code>，与 §6.115 取证到的「9 列＝<code>Output</code> 同名数组字段、<code>ArrayMatch=true</code> 按行取第 i 个、行数取 <code>BlobNum</code>」一致；每列同时绑定 <code>rotated-bounds</code> 几何与 <code>region</code> 几何源，供选中高亮使用。</p>
+<p><strong>范围</strong>：本条只闭合 G1 的 Blob 子集；#75 其余工具（含 VA 变体）的列定义与显示对象对应关系仍待逐个核对。</p>
+
 <h2>七、阶段计划与门禁</h2>
 <table>
 <tr><th>阶段</th><th>内容</th><th>准出门（全部满足才进下一阶段）</th></tr>

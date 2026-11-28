@@ -26,7 +26,10 @@ public static class ContourMatchSchema
     public const string ModelIndex = "output.model-index";
     /// <summary>原厂 MatchModelName（string[]）：本方单模板，取训练样本名称。</summary>
     public const string ModelName = "output.model-name";
-    /// <summary>原厂 MatchScaleX/MatchScaleY（float[]）：HALCON 形状模板仅等比，等于 MatchScale。</summary>
+    /// <summary>
+    /// 原厂 MatchScaleX/MatchScaleY（float[]）：本方按原厂 ScaleXStart/End、ScaleYStart/End 做各向异性搜索，
+    /// 分别取 HALCON 的列尺度与行尺度（<c>ContourMatchSession.cs:360-363,420</c>）。
+    /// </summary>
     public const string ScaleX = "output.scale-x";
     public const string ScaleY = "output.scale-y";
     /// <summary>原厂 SkewX（float[]）：横切角度语义未实现，恒为 0。</summary>

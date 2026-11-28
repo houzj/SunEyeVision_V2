@@ -1973,6 +1973,13 @@ blockquote{border-left:4px solid #e2b13c;background:#fffaf0;margin:12px 0;paddin
 </ul>
 <p><strong>四、契约约束（本轮实测）</strong>：给 <code>ResultColumnDescriptor</code> 这类 <code>record</code> 增参数属<strong>二进制不兼容</strong>——未重编的工具 DLL 会在运行期抛 <code>MissingMethodException</code>（本轮先只编了 ContourMatch/BlobLabels，Inspection 测试随即 24 项红）。必须整仓 <code>-t:Rebuild</code>；本轮已全量重建并跑通。</p>
 
+<h3>6.138 标记查找的缩放列：先删自造列，再补缩放搜索（2026-11-28）</h3>
+<p><strong>原厂证据</strong>：<code>IMVSMarkFindModuAlgorithmTab.xml</code> 里有成套的缩放搜索参数——<code>ScaleStart</code>/<code>ScaleEnd</code>（等比范围）、<code>ScaleXStart</code>/<code>ScaleXEnd</code>、<code>ScaleYStart</code>/<code>ScaleYEnd</code>（各向异性范围）、<code>RangScale</code>/<code>RangScaleX</code>/<code>RangScaleY</code>（判定范围，其中三个 <code>Rang*</code> 标了 <code>IsAbandon="True"</code>）。所以原厂的 <code>MatchScaleX</code>/<code>MatchScaleY</code> 列是<strong>真实各向异性结果</strong>，不是恒 1。</p>
+<p><strong>本方现状</strong>：<code>MarkFindSession.cs:154</code> 用 <code>HOperatorSet.FindShapeModel</code>（等比、不支持缩放搜索），只取 <code>rows/columns/angles/scores</code>；<code>MarkFindResult.Scales</code> 直接返回 <code>null</code>；本方也没有任何缩放搜索参数。因此 <strong>ScaleX/ScaleY 两列现在出不了</strong>，先出就是假数据。</p>
+<p><strong>本轮处置</strong>：删掉既有结果列里的「缩放」列（key=<code>scale</code>，值恒为空）——原厂 <code>Colume</code> 是 <code>MatchBoxCenterX,MatchBoxCenterY,MatchPointX,MatchPointY,MatchBoxAngle,MatchScaleX,MatchScaleY,MatchScore</code>，<strong>没有单独的 MatchScale</strong>，这一列是本方自造的。现有 6 列＝原厂 8 列减去两个未实现的缩放列，不再有自造列。</p>
+<p><strong>补齐落点</strong>：加 <code>ScaleStart/End</code> 与 <code>ScaleXStart/End</code>/<code>ScaleYStart/End</code> 参数 → 算法改用 <code>FindAnisoShapeModel</code>（或等比 <code>FindScaledShapeModel</code>）→ 发布 <code>output.scale-x</code>/<code>output.scale-y</code> 数组端口 → 按 §6.137 的数组列声明两列。轮廓匹配已经是这条路（见下）。</p>
+<p><strong>顺带更正一处过期注释</strong>：<code>ContourMatchSchema:29</code> 原写「HALCON 形状模板仅等比，等于 MatchScale」，与实现不符——<code>ContourMatchSession.cs:360-363,420</code> 用 <code>settings.ScaleXStart/End</code>、<code>ScaleYStart/End</code> 做各向异性搜索，分别取列尺度与行尺度填入 <code>ScaleX</code>/<code>ScaleY</code>。已按实现改写。<strong>这是本项目第三次踩「把注释当证据」</strong>：注释指不出原件文件与行号时，必须重新取证。</p>
+
 <h2>七、阶段计划与门禁</h2>
 <table>
 <tr><th>阶段</th><th>内容</th><th>准出门（全部满足才进下一阶段）</th></tr>

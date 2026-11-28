@@ -150,7 +150,8 @@ public sealed class ContourMatchTool : IToolDefinition<ContourMatchSettings, Con
         // 原厂 IMVSContourMatchModu Display.xml 的 Result List：
         // Colume="MatchBoxCenterX,MatchBoxCenterY,MatchPointX,MatchPointY,MatchBoxAngle,
         //         MatchScale,MatchScaleX,MatchScaleY,MatchScore,MatchModelName"。
-        // 本方 HALCON 形状模板只有等比缩放，ScaleX/ScaleY 与 MatchScale 同值（见 ContourMatchSchema:29）；
+        // 本方按原厂 ScaleXStart/End、ScaleYStart/End 做各向异性搜索，
+        // ScaleX/ScaleY 分别取 HALCON 的列尺度与行尺度（ContourMatchSession.cs:360-363,420）。
         // 模板名单模板，取训练样本名称。列名取自语言包 zh-cn.xaml:2196/2197/8797。
         var columns = new[]
         {

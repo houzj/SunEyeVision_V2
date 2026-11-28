@@ -114,6 +114,21 @@ public sealed class MarkFindDisplayContractTests
     }
 
     /// <summary>
+    /// 原厂 Colume="MatchBoxCenterX,MatchBoxCenterY,MatchPointX,MatchPointY,MatchBoxAngle,
+    /// MatchScaleX,MatchScaleY,MatchScore" —— <b>没有</b>单独的 MatchScale 列。
+    /// 本方没有缩放搜索（等比 FindShapeModel，Scales 恒为 null），
+    /// 因此不出 MatchScaleX/MatchScaleY，也绝不补一列自造的「缩放」。
+    /// </summary>
+    [Fact]
+    public void Result_columns_exclude_a_fabricated_scale_column()
+    {
+        var projection = new MarkFindTool().ResultProjection;
+        Assert.Equal(new[] { "box-center-x", "box-center-y", "center-x", "center-y", "box-angle", "score" },
+            projection.Columns.Select(column => column.Key));
+        Assert.DoesNotContain(projection.Columns, column => column.DisplayName.Contains("缩放"));
+    }
+
+    /// <summary>
     /// 原厂 IMVSMarkFindModuAlgorithmTab.xml 对 RangScale/RangScaleX/RangScaleY/
     /// ScaleXLimitEnable/RangeScaleXLimit/ScaleYLimitEnable/RangeScaleYLimit 标了
     /// IsAbandon="True"：参数留在配置里，界面不渲染。

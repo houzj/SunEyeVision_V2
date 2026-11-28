@@ -127,7 +127,10 @@ internal static class MarkFindManifest
                 centroid: "match-point"),
             // 原厂 IMVSMarkFindModu Display.xml 的 Result List：
             // Colume="MatchBoxCenterX,MatchBoxCenterY,MatchPointX,MatchPointY,MatchBoxAngle,MatchScaleX,MatchScaleY,MatchScore"。
-            // 本方目前只有各向同性 scale（原厂分 X/Y 两列），先出一列「缩放」，缺项已登记。
+            // 原厂没有单独的 MatchScale 列，因此不造「缩放」列（此前那列的值恒为空）。
+            // ScaleX/ScaleY 未出：本方 MarkFindSession 用等比 FindShapeModel，没有缩放搜索
+            // （原厂有 ScaleStart/ScaleEnd 与 ScaleXStart/End/ScaleYStart/End 参数，
+            // IMVSMarkFindModuAlgorithmTab.xml），补齐缩放搜索后按数组列加这两列。
             columns: new[]
             {
                 new ToolResultColumn("box", "匹配框中心X", 2, key: "box-center-x",
@@ -142,8 +145,6 @@ internal static class MarkFindManifest
                     geometryMember: "match-point", geometrySourceMember: "region"),
                 new ToolResultColumn("box", "匹配框角度", 2, key: "box-angle",
                     memberPath: new[] { "box", "angle-degrees" }),
-                new ToolResultColumn("scale", "缩放", 3, key: "scale",
-                    geometryMember: "match-point", geometrySourceMember: "region"),
                 new ToolResultColumn("score", "匹配分数", 2, key: "score",
                     geometryMember: "match-point", geometrySourceMember: "region")
             },

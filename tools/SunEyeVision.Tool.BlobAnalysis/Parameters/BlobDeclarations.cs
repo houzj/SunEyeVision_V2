@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.IO;
 using System.Reflection;
 using SunEyeVision.Plugin.Contracts.ParameterDeclarations;
@@ -19,9 +20,14 @@ public static class BlobDeclarations
         var assembly = typeof(BlobDeclarations).Assembly;
         using var tab = Open(assembly, "BlobAnalysis.AlgorithmTab.xml");
         using var groups = Open(assembly, "BlobAnalysis.Group.xml");
+        // 原厂 DisplayName 是语言键（如 RunParam_Threshold Mode），随工具发布声明用到的文案子集，
+        // 参数页才能显示「阈值方式」而不是内部键。
+        var culture = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "zh" ? "zh-cn" : "en-us";
+        using var language = Open(assembly, "BlobAnalysis.Language." + culture + ".xaml");
+        var texts = ParameterLocalization.Parse(language, "BlobLanguage." + culture + ".xaml");
         var file = ParameterDeclarationParser.Parse(tab, "IMVSBlobFindModuAlgorithmTab.xml");
         var catalog = ParameterDeclarationParser.ParseGroups(groups, "Group.xml");
-        return ParameterDeclarationCompiler.Compile(ParameterGroupLibrary.Expand(file, catalog));
+        return ParameterDeclarationCompiler.Compile(ParameterGroupLibrary.Expand(file, catalog), texts);
     }
 
     private static Stream Open(Assembly assembly, string name)

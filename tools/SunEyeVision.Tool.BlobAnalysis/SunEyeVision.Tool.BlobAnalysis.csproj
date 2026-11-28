@@ -15,6 +15,10 @@
   <ItemGroup>
     <EmbeddedResource Include="Resources/BlobParameters.xml" LogicalName="BlobAnalysis.BlobParameters.xml" />
     <EmbeddedResource Include="Resources/BlobDisplay.xml" LogicalName="BlobAnalysis.BlobDisplay.xml" />
+    <!-- 原厂声明里的 DisplayName 是语言键；随工具发布其声明用到的文案子集，避免参数页显示原始键。
+         文件名不带 ".en-us"/".zh-cn" 后缀：MSBuild 会把这类后缀当作文化资源并生成卫星程序集。 -->
+    <EmbeddedResource Include="Resources/BlobLanguageZhCn.xaml" LogicalName="BlobAnalysis.Language.zh-cn.xaml" />
+    <EmbeddedResource Include="Resources/BlobLanguageEnUs.xaml" LogicalName="BlobAnalysis.Language.en-us.xaml" />
     <!-- 原厂完整声明资产（用户裁定：不裁剪），运行时编译成 CompiledParameterPage。 -->
     <EmbeddedResource Include="../../docs/evidence/original-release-units/BlobAnalysis/IMVSBlobFindModuAlgorithmTab.xml" LogicalName="BlobAnalysis.AlgorithmTab.xml" />
     <EmbeddedResource Include="../../docs/07-工具逆向/decompiled/Groups/Group.xml" LogicalName="BlobAnalysis.Group.xml" />

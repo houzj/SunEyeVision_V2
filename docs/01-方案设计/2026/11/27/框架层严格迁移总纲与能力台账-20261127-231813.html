@@ -578,6 +578,18 @@ blockquote{border-left:4px solid #e2b13c;background:#fffaf0;margin:12px 0;paddin
 <p><strong>已知影响</strong>：属性名与阈值取值进入设置 JSON，改名后旧的 Blob 方案文件会因 <code>[JsonRequired]</code> 缺字段直接报错（不静默降级）；方案格式仍为 V5，本次未提供迁移器。</p>
 <p><strong>未做</strong>：<code>Polarity</code> 的取值仍是本方 <code>Binary</code>/<code>BinaryInv</code>，原厂为 <code>DarkOnBright</code>/<code>BrightOnDark</code>；两者对应关系需按 HALCON 阈值方向取证后再统一，避免把明暗语义改反。<code>SettingsSchema</code> 仍未切到编译产物。</p>
 
+<h3>6.47 原厂 DisplayName 语言键解析接入（#31 切换前置，2026-11-28）</h3>
+<p><strong>问题</strong>：编译产物里的字段显示名来自原厂 <code>DisplayName</code>，而原厂这里是语言键（<code>ParameterDeclarationCompilerTests.cs:67</code> 断言 <code>ThresholdType</code> 的 DisplayName 为 <code>RunParam_Threshold Mode</code>）。若不解析，把 <code>SettingsSchema</code> 切到编译产物会让整页参数显示内部键。</p>
+<p><strong>取证</strong>：宿主已随程序发布 <code>src/Plugin.Wpf/Themes/Native/Localization/zh-cn.xaml</code>（及 <code>en-us.xaml</code>），其中 <code>RunParam_Threshold Mode→阈值方式</code>、<code>Low Threshold→低阈值</code>、<code>Polarity→极性</code>、<code>Min Area→最小面积</code>，译文与本方现用中文标签一致。</p>
+<p><strong>改法</strong>：按“声明里出现过的 DisplayName/Name”从宿主字典提取 Blob 专用文案子集（zh-cn 377 键、en-us 373 键），以 <code>EmbeddedResource</code> 随工具发布；<code>BlobDeclarations.Compile</code> 按 <code>CurrentUICulture</code> 选择子集，经 <code>ParameterLocalization.Parse</code> 交给编译器。工具保持无 UI 宿主依赖，可在无 WPF 上下文运行。</p>
+<p><strong>坑（已规避）</strong>：资源文件名若带 <code>.zh-cn</code>/<code>.en-us</code> 后缀，MSBuild 会按文化推断拆到卫星程序集，产物里因此多出 <code>en-us/SunEyeVision.Tool.BlobAnalysis.Runtime.resources.dll</code>，直接触发测试宿主 <code>ProductRuntimeTestHost.cs:42</code> 的“产品程序集必须在宿主根目录”断言。现文件名改为 <code>BlobLanguageZhCn/EnUs.xaml</code>，<code>LogicalName</code> 仍用文化名。</p>
+<p><strong>验证</strong>：新增用例断言编译产物里不再出现以 <code>RunParam_</code> 开头的显示名/选项文案，且 <code>ThresholdType</code>/<code>Polarity</code>/<code>LowThreshold</code>/<code>HightThreshold</code>/<code>MinArea</code> 的显示名不等于字段 id；<code>SunEyeVision.Tool.BlobAnalysis.Tests</code> 157/157；全量 Release 0 错误，载荷清单恢复为“产品程序集都在宿主根目录”。</p>
+
+<h3>6.48 Polarity 取值取证：原厂 <code>DarkOnBright</code>=亮于背景（#31，2026-11-28）</h3>
+<p><strong>证据</strong>：<code>IMVSBlobFindModuAlgorithmTab.xml:272-293</code>，<code>Enumeration Name="Polarity"</code>，<code>CurValue</code>/<code>DefaultValue</code> 均为 0；<code>EnumEntry Name="DarkOnBright"</code> 的 Description 为 “Brighter Than Background”、<code>Value=0</code>；<code>EnumEntry Name="BrightOnDark"</code> 的 Description 为 “Darker Than Background”、<code>Value=1</code>。</p>
+<p><strong>结论</strong>：原厂成员名与描述反向，以 Description+Value 为准——<code>DarkOnBright</code>=亮于背景（0），<code>BrightOnDark</code>=暗于背景（1）。本方 <code>Binary</code>=亮于背景、<code>BinaryInv</code>=暗于背景，序号 0/1 一致，现有 <code>FromSettings</code>/<code>ApplyTo</code> 的极性映射方向是<strong>正确</strong>的，不存在反转缺陷。</p>
+<p><strong>未改名理由</strong>：结果页「极性」列按枚举成员名投影（<code>BlobAnalysisParameterContractTests.cs:34-35</code> 锁定 <code>Binary</code>/<code>BinaryInv</code>），直接改成原厂成员名会改变结果文本且与中文标签冲突；取值层面已按原厂数字对齐，切换 <code>SettingsSchema</code> 时草稿按数字存取即可，不需要名称桥接表。</p>
+
 <h2>七、阶段计划与门禁</h2>
 <table>
 <tr><th>阶段</th><th>内容</th><th>准出门（全部满足才进下一阶段）</th></tr>

@@ -27,4 +27,23 @@ public sealed class BlobDeclarationsTests
         Assert.NotEmpty(page.BottomCommands);
         Assert.Contains(page.BottomCommands, command => command.TemplateKey == "ExecuteOnceBottomCommand");
     }
+
+    [Fact]
+    public void Declared_display_names_resolve_to_text_instead_of_language_keys()
+    {
+        var page = BlobDeclarations.Page;
+
+        // 原厂 DisplayName 是语言键（RunParam_*），未解析时参数页会直接露出内部键。
+        Assert.DoesNotContain(page.Presentation.Fields,
+            field => field.DisplayName.StartsWith("RunParam_", StringComparison.Ordinal));
+        Assert.DoesNotContain(page.Presentation.Fields,
+            field => field.ChoiceLabels.Values.Any(label => label.StartsWith("RunParam_", StringComparison.Ordinal)));
+
+        foreach (var id in new[] { "ThresholdType", "Polarity", "LowThreshold", "HightThreshold", "MinArea" })
+        {
+            var field = page.Presentation.Fields.Single(item => item.FieldId == id);
+            Assert.False(string.IsNullOrWhiteSpace(field.DisplayName));
+            Assert.NotEqual(id, field.DisplayName);
+        }
+    }
 }

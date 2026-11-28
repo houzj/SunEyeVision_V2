@@ -20,7 +20,8 @@ public sealed record NativeStandardBasicPageSpec
     /// <summary>「位置修正」开关字段；ROI 组插在它前面，Assist 组插在它后面。</summary>
     public required string PositionCorrectionFieldId { get; init; }
     public required Func<DeclaredInputFieldsView, Action<string, FrameworkElement, string?>, Action<NativeRoiUiDraftControls>?, NativeRoiUiDraftControls> ComposeRoi { get; init; }
-    public required Func<DeclaredInputFieldsView, Action<FrameworkElement>, NativeAssistUiDraftControls> ComposeAssist { get; init; }
+    /// <summary>Assist 组组合器；工具没有 Assist 行时返回 <c>null</c>，平台跳过 Assist 部分。</summary>
+    public required Func<DeclaredInputFieldsView, Action<FrameworkElement>, NativeAssistUiDraftControls?> ComposeAssist { get; init; }
     public required Func<DeclaredInputFieldsView, INativeRoiEditDocument> CreateRoiDocument { get; init; }
     /// <summary>原厂 ROISelecter 的工具级形状白名单，空值保留公共控件默认集合。</summary>
     public IReadOnlyList<string>? RoiShapes { get; init; }
@@ -33,7 +34,7 @@ public sealed record NativeStandardBasicPageSpec
 public sealed class NativeStandardBasicPage : IDisposable
 {
     private readonly NativeRoiEditHost _roiHost;
-    private readonly NativeAssistUiDraftControls _assist;
+    private readonly NativeAssistUiDraftControls? _assist;
     private readonly NativeRoiUiDraftControls _roi;
     private readonly DeclaredFieldAccess? _positionCorrectionRow;
     private readonly Action _positionCorrectionChanged;
@@ -49,7 +50,7 @@ public sealed class NativeStandardBasicPage : IDisposable
     /// </summary>
     public NativeRoiEditHost RoiHost => _roiHost;
 
-    private NativeStandardBasicPage(NativeRoiEditHost roiHost, NativeAssistUiDraftControls assist,
+    private NativeStandardBasicPage(NativeRoiEditHost roiHost, NativeAssistUiDraftControls? assist,
         NativeRoiUiDraftControls roi, DeclaredFieldAccess? positionCorrectionRow,
         DeclaredFieldsView fields, string positionCorrectionFieldId)
     {
@@ -145,10 +146,10 @@ public sealed class NativeStandardBasicPage : IDisposable
         if (_disposed) return;
         var effective = enabled && !_imageArea;
         _roi.SetPositionCorrectionEnabled(enabled);
-        _assist.SetPositionCorrectionEnabled(effective);
+        _assist?.SetPositionCorrectionEnabled(effective);
         // 原厂 Assist0 的 or 分支（Group.xml:282-357）：CurValue=False 或 CustomVisible=False
         // 时清空修正信息与各修正点来源。隐藏不等于仅折叠，取值必须一并清空。
-        if (!effective) _assist.ClearValues();
+        if (!effective) _assist?.ClearValues();
     }
 
     public void Dispose()
@@ -159,6 +160,6 @@ public sealed class NativeStandardBasicPage : IDisposable
             _positionCorrectionRow.Changed -= _positionCorrectionChanged;
         _roi.Changed -= _roiChanged;
         _roiHost.Dispose();
-        _assist.Dispose();
+        _assist?.Dispose();
     }
 }

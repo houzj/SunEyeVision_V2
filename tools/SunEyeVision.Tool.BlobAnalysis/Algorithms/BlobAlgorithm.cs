@@ -1154,11 +1154,9 @@ internal static class BlobThresholdTransform
         if(count==0)
             throw new BlobCapabilityException("BLOB_THRESHOLD_EMPTY_DOMAIN","有效检测区域没有可用于阈值统计的像素。");
     }
+    // 区域→掩膜图统一走共享实现（原本这里与 BlobLabels、HalconThresholdOperations 各有一份）。
     internal static HImage RegionImage(HRegion region,int width,int height)
-    {
-        if(region.CountObj()==0){var black=new HImage();try{black.GenImageConst("byte",width,height);return black;}catch{black.Dispose();throw;}}
-        HOperatorSet.RegionToBin(region,out var image,255,0,width,height);using(image)return new HImage(image);
-    }
+        =>HalMaskImage.FromRegion(region,width,height);
     private static byte[] ReadBytes(HImage image,int width,int height)
     {
         var pointer=image.GetImagePointer1(out string type,out int w,out int h);

@@ -272,11 +272,9 @@ public sealed class BlobLabelsSession : IToolSession<BlobLabelsSettings, BlobLab
         using (selected) return new HRegion(selected);
     }
 
+    // 区域→掩膜图统一走共享实现（空区域给全黑，避免 RegionToBin 对空区域失败）。
     private static HImage RegionImage(HRegion region, int width, int height)
-    {
-        HOperatorSet.RegionToBin(region, out var binary, 255, 0, width, height);
-        using (binary) return new HImage(binary);
-    }
+        =>HalMaskImage.FromRegion(region, width, height);
 
     private static Candidate[] ReadCandidates(HRegion regions, CancellationToken cancellation)
     {

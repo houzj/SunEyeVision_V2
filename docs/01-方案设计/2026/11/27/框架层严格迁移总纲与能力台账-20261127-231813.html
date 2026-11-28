@@ -1980,6 +1980,13 @@ blockquote{border-left:4px solid #e2b13c;background:#fffaf0;margin:12px 0;paddin
 <p><strong>补齐落点</strong>：加 <code>ScaleStart/End</code> 与 <code>ScaleXStart/End</code>/<code>ScaleYStart/End</code> 参数 → 算法改用 <code>FindAnisoShapeModel</code>（或等比 <code>FindScaledShapeModel</code>）→ 发布 <code>output.scale-x</code>/<code>output.scale-y</code> 数组端口 → 按 §6.137 的数组列声明两列。轮廓匹配已经是这条路（见下）。</p>
 <p><strong>顺带更正一处过期注释</strong>：<code>ContourMatchSchema:29</code> 原写「HALCON 形状模板仅等比，等于 MatchScale」，与实现不符——<code>ContourMatchSession.cs:360-363,420</code> 用 <code>settings.ScaleXStart/End</code>、<code>ScaleYStart/End</code> 做各向异性搜索，分别取列尺度与行尺度填入 <code>ScaleX</code>/<code>ScaleY</code>。已按实现改写。<strong>这是本项目第三次踩「把注释当证据」</strong>：注释指不出原件文件与行号时，必须重新取证。</p>
 
+<h3>6.139 输出掩膜其实只是 RegionToBin：共享化 + 像素统计闭环（2026-11-28）</h3>
+<p><strong>掩膜的生成方式</strong>：原件各模块的 <code>OutMask</code> 记录都是 <code>data</code>/<code>width</code>/<code>height</code>/<code>pixel-format</code> 四件套，生成本身就是"把区域栅格成 255/0 的 byte 图"。本方此前在三个地方各写了一遍同样的 <code>HOperatorSet.RegionToBin(region,out image,255,0,w,h)</code>：<code>BlobAlgorithm.RegionImage</code>（<code>:1157-1161</code>）、<code>BlobLabelsSession.RegionImage</code>（<code>:275-279</code>）、<code>HalconThresholdOperations.Render</code> 的 mode≠2/3/4 分支。</p>
+<p><strong>本批</strong>：抽出 <code>src/SunEyeVision.HalAdapter/Runtime/HalMaskImage.FromRegion(region,width,height)</code>——空区域给全黑图（<code>RegionToBin</code> 对空区域会失败，而掩膜语义是"没命中就是黑"），Blob 与 Blob 标签两处私有实现改为委托，调用点不变。<strong>注意落点</strong>：工具引用的是 <code>HalAdapter/Runtime</code> 子项目（运行桥），不是 <code>HalAdapter</code> 父项目（那个引 <code>Plugin.Editing.Wpf</code>）。</p>
+<p><strong>开关证据</strong>：<code>Group.xml:2605-2617</code> 的 <code>OutputMaskImageGroup</code> 是单个 RW Boolean <code>OutputMaskImage</code>、默认 <b>False</b>；轮廓匹配/灰度匹配/标记查找/像素统计四个模块的 <code>AlgorithmTab.xml</code> <strong>都引用</strong>了这个组（各 2 处）。所以"是否产出掩膜"由参数页开关控制，默认不产出——与原件 <code>OutMask</code> 的 <code>IsForce="false"</code>（可选输出）互相印证。</p>
+<p><strong>像素统计本批闭环</strong>：查下来它的缺口只有一处——端口（<code>output.mask</code> + <code>pixelcount.image</code> 记录）、算法（<code>RegionToBin</code> 已产出）、开关（<code>roi.output-mask</code> 已有）<strong>本来都在</strong>，唯独没声明 <code>imageObjects</code>，所以结果区下拉里看不到「输出掩膜」。已补：① <code>imageObjects</code> 声明（<code>Object Name="OutputMask"</code> → 语言包 <code>zh-cn.xaml:2470</code>「输出掩膜」，<code>isMask:true</code> 排末尾）；② 产出改由 <code>OutputMaskEnabled</code> 控制（关闭时不栅格化、值为 null），对齐原厂默认 False。</p>
+<p><strong>剩余三个工具</strong>（轮廓匹配/灰度匹配/标记查找）：它们连掩膜端口都没有，需要先决定"掩膜内容取哪个区域"——原件没有在 XML 里写掩膜来自哪个区域，需按各自算法语义取证后实现，不与像素统计共用同一套语义。</p>
+
 <h2>七、阶段计划与门禁</h2>
 <table>
 <tr><th>阶段</th><th>内容</th><th>准出门（全部满足才进下一阶段）</th></tr>

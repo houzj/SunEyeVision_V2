@@ -56,6 +56,13 @@ internal static class PixelCountManifest
             {
                 new ToolResultRecord("ModuleStatus:{0}PixelNum:{1} ,Rate{2}",
                     new[] { PixelCountOutput.Status, PixelCountOutput.Count, PixelCountOutput.Ratio })
+            },
+            // 原厂 Display.xml 的图像对象 Object Name="OutputMask"（语言包 zh-cn.xaml:2470「输出掩膜」）：
+            // 结果区图像下拉的条目名取对象名，不是通道名「输出掩膜」以外的自拟文案；
+            // 值由「输出掩膜图像」开关（roi.output-mask）决定，关闭时为空。
+            imageObjects: new[]
+            {
+                new ToolResultImageObject(PixelCountOutput.Mask, "输出掩膜", isMask: true)
             }),
         new ToolDisplayDeclaration(new[]
         {

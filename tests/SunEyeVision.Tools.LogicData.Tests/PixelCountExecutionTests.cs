@@ -96,7 +96,8 @@ public sealed class PixelCountExecutionTests
     {
         using var resources = new FrozenOutputResources();
         var image = resources.CreateGray8(Size, Size, Gradient());
-        using var output = Succeed(await RunAsync(ImageOnly(image), resources: resources));
+        using var output = Succeed(await RunAsync(ImageOnly(image),
+            new PixelCountSettings { OutputMaskEnabled = true }, resources));
         var mask = Assert.IsType<RecordValue>(output.ToValues()[PixelCountOutput.Mask]);
         var pixels = mask.Get<IReadOnlyImage>(PixelCountOutput.ImageData);
         Assert.Equal(PixelLayout.Gray8, pixels.Layout.Format);
@@ -104,6 +105,19 @@ public sealed class PixelCountExecutionTests
         Assert.Equal(Size, pixels.Height);
         Assert.All(pixels.CopyPixels(), value => Assert.Equal(255, value));
         Assert.Equal(17301505L, mask.Get<long>(PixelCountOutput.ImageFormat));
+    }
+
+    /// <summary>
+    /// 原厂「输出掩膜图像」开关默认关闭（Group.xml:2605-2617 的 Boolean OutputMaskImage 默认 False）：
+    /// 关闭时不产出掩膜值，结果区该图像对象为空而不是一张假图。
+    /// </summary>
+    [Fact]
+    public async Task Output_mask_is_absent_when_the_original_switch_is_off()
+    {
+        using var resources = new FrozenOutputResources();
+        var image = resources.CreateGray8(Size, Size, Gradient());
+        using var output = Succeed(await RunAsync(ImageOnly(image), resources: resources));
+        Assert.Null(output.ToValues()[PixelCountOutput.Mask]);
     }
 
     [Fact]

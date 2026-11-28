@@ -259,4 +259,19 @@ public sealed class PixelCountDeclarationTests
         Assert.Equal(new[] { PixelCountOutput.Status, PixelCountOutput.Count, PixelCountOutput.Ratio },
             record.Mapping);
     }
+
+    /// <summary>
+    /// 原厂 Display.xml 的图像对象 <c>Object Name="OutputMask"</c>（语言包 zh-cn.xaml:2470「输出掩膜」）
+    /// 决定结果区图像下拉的条目名；掩膜按 DisplayImageListDecorator.cs:269 排末尾。
+    /// </summary>
+    [Fact]
+    public void Result_declares_the_original_output_mask_image_object()
+    {
+        var schema = new PixelCountTool().ResultSchema;
+        var image = Assert.Single(schema.ImageObjects);
+        Assert.Equal(PixelCountOutput.Mask, image.PortId);
+        Assert.Equal("输出掩膜", image.ObjectName);
+        Assert.True(image.IsMask);
+        Assert.Contains(schema.Outputs, port => port.Id == image.PortId);
+    }
 }

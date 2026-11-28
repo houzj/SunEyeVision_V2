@@ -116,11 +116,16 @@ internal sealed class PixelCountSession : IToolSession<PixelCountSettings, Pixel
                 }
                 cancellation.ThrowIfCancellationRequested();
 
-                IReadOnlyImage maskImage;
-                HOperatorSet.RegionToBin(effective, out var binaryTuple, 255, 0, width, height);
-                using (binaryTuple)
-                using (var binary = new HImage(binaryTuple))
-                    maskImage = HalImageSnapshotSource.Capture(binary, image.Frame, PixelCountOutput.ImageFrame, scope);
+                // 原厂「输出掩膜图像」开关（Group.xml:2605-2617 的 Boolean OutputMaskImage，默认 False）：
+                // 关闭时不产出掩膜，也就没有栅格化开销；打开时把有效统计区域栅格成 255/0 的灰度图。
+                IReadOnlyImage? maskImage = null;
+                if (settings.OutputMaskEnabled)
+                {
+                    HOperatorSet.RegionToBin(effective, out var binaryTuple, 255, 0, width, height);
+                    using (binaryTuple)
+                    using (var binary = new HImage(binaryTuple))
+                        maskImage = HalImageSnapshotSource.Capture(binary, image.Frame, PixelCountOutput.ImageFrame, scope);
+                }
 
                 var values = new Dictionary<string, object?>(StringComparer.Ordinal)
                 {
@@ -129,7 +134,7 @@ internal sealed class PixelCountSession : IToolSession<PixelCountSettings, Pixel
                     [PixelCountOutput.Count] = counts,
                     [PixelCountOutput.Ratio] = ratios,
                     [PixelCountOutput.Roi] = rectangle,
-                    [PixelCountOutput.Mask] = PixelCountOutput.FreezeImage(maskImage),
+                    [PixelCountOutput.Mask] = maskImage is null ? null : PixelCountOutput.FreezeImage(maskImage),
                     [PixelCountOutput.Rows] = new SequenceValue(PixelCountOutput.RowsType, rows)
                 };
                 var output = new PixelCountOutput(values, scope);

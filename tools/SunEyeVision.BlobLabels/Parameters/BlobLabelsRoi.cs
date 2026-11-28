@@ -49,8 +49,30 @@ public static class BlobLabelsRoi
         },
         RoiTypeFieldId: BlobLabelsFields.Spec(nameof(BlobLabelsSettings.RoiType)).Id,
         PositionCorrectionFieldId: BlobLabelsFields.Spec(nameof(BlobLabelsSettings.PositionCorrectionEnabled)).Id,
+        // 节点路径不使用锚点插入，组合器规格只需一个组内身份。
+        AttachAnchorFieldId: BlobLabelsFields.Spec(nameof(BlobLabelsSettings.RoiType)).Id,
         // 原厂 AlgorithmTab.xml:20-27 的 ROISelection。
         RoiShapes: new[] { "Box", "SectorRing", "Polygon" },
+        Assist: new RoiAssistDeclaration("ROI区域", BlobLabelsSchema.FixtureInput, BlobLabelsAssist.ModeId,
+            new[]
+            {
+                new RoiChoiceDeclaration(0,"按信息"),new RoiChoiceDeclaration(1,"按点"),new RoiChoiceDeclaration(2,"按坐标")
+            },
+            new[]
+            {
+                new RoiAssistSourceDeclaration(1,BlobLabelsAssist.BasePoint,"基准点"),
+                new RoiAssistSourceDeclaration(2,BlobLabelsAssist.BasePoint+".x","基准点X"),
+                new RoiAssistSourceDeclaration(2,BlobLabelsAssist.BasePoint+".y","基准点Y"),
+                new RoiAssistSourceDeclaration(3,BlobLabelsAssist.BasePoint+".angle","基准角度"),
+                new RoiAssistSourceDeclaration(3,BlobLabelsAssist.BasePoint+".scale-x","基准尺度X"),
+                new RoiAssistSourceDeclaration(3,BlobLabelsAssist.BasePoint+".scale-y","基准尺度Y"),
+                new RoiAssistSourceDeclaration(1,BlobLabelsAssist.RunPoint,"运行点"),
+                new RoiAssistSourceDeclaration(2,BlobLabelsAssist.RunPoint+".x","运行点X"),
+                new RoiAssistSourceDeclaration(2,BlobLabelsAssist.RunPoint+".y","运行点Y"),
+                new RoiAssistSourceDeclaration(3,BlobLabelsAssist.RunPoint+".angle","运行角度"),
+                new RoiAssistSourceDeclaration(3,BlobLabelsAssist.RunPoint+".scale-x","运行尺度X"),
+                new RoiAssistSourceDeclaration(3,BlobLabelsAssist.RunPoint+".scale-y","运行尺度Y")
+            }),
         SuppressedFieldIds: new[] { BlobLabelsSchema.MaskInput, BlobLabelsSchema.InspectionRoiInput, BlobLabelsSchema.AnnulusRoiInput,
             BlobLabelsSchema.MaskRegionInput, LocalDocumentId, ModeId, AreaType, OutputMask, MaskInherited }
             .Concat(new[] { "center-x", "center-y", "width", "height", "angle-degrees" }.Select(id => RectangleSource + "." + id))

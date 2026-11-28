@@ -1,6 +1,7 @@
 using SunEyeVision.HalAdapter;
 using SunEyeVision.Plugin.Contracts;
 using SunEyeVision.Plugin.Contracts.Manifest;
+using SunEyeVision.Plugin.Contracts.Results.Presentation;
 
 namespace SunEyeVision.Tool.ColorExtract.Runtime;
 
@@ -14,6 +15,9 @@ public sealed class ColorExtractTool : ToolDefinition<ColorExtractSettings, Colo
 {
     public const string Id = "ColorExtract";
     public const string ImageInput = "input.image";
+
+    /// <summary>结果视图与参数页共用的 ROI 编辑声明。</summary>
+    public override RoiEditDeclaration RoiEdit => ColorExtractLocalRoi.RoiEdit;
 
     protected override ToolManifest Manifest => ColorExtractManifest.Value;
 

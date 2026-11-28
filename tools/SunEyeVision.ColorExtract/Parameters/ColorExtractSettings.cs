@@ -5,6 +5,8 @@ namespace SunEyeVision.Tool.ColorExtract.Runtime;
 /// <summary>唯一的持久化设置来源；一次调用只使用一份冻结值。</summary>
 public sealed record ColorExtractSettings : IToolSettings<ColorExtractSettings>
 {
+    /// <summary>原厂 ROISelecter 节点（AlgorithmTab.xml:14-22）；旧方案缺省 0，保持本地绘制。</summary>
+    public int RoiType { get; init; }
     /// <summary>原厂 AssistGroup（Assist0）开关，默认关闭。</summary>
     public bool PositionCorrectionEnabled { get; init; }
     /// <summary>原厂 InputColorRange（ColorExtractList 序列化文本）。</summary>

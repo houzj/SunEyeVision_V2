@@ -44,6 +44,11 @@ internal static class ColorExtractManifest
         "color-extract", "颜色处理", 10,
         new[]
         {
+            // 原厂 AlgorithmTab.xml:14-22 的 ROISelecter：普通节点行，不是工具自造容器。
+            new ToolParameterDeclaration(ColorExtractFields.RoiType, "Shape", "ROI区域", DataType.Integer, 0,
+                minimum: int.MinValue, maximum: int.MaxValue, step: 1, decimals: 0,
+                storage: NumericStorage.Int32, propertyName: nameof(ColorExtractSettings.RoiType),
+                displayType: DeclaredFieldTemplateKey.ROISelecter),
             // 原厂 AssistGroup（Assist0 = Fixture）开关，位于基本参数/ROI区域末尾。
             new ToolParameterDeclaration(ColorExtractFields.PositionCorrectionEnabled, "位置修正",
                 "ROI区域", DataType.Boolean, false,

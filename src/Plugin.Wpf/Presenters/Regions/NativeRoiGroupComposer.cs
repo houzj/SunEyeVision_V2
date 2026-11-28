@@ -140,6 +140,28 @@ public static class NativeRoiGroupComposer
     }
 
     /// <summary>
+    /// 按原厂 AssistGroup 声明创建普通节点行；容器生命周期归框架，工具只给稳定字段身份。
+    /// </summary>
+    public static NativeAssistUiDraftControls ComposeAssist(DeclaredInputFieldsView inputs,RoiAssistDeclaration spec)
+    {
+        ArgumentNullException.ThrowIfNull(inputs);
+        ArgumentNullException.ThrowIfNull(spec);
+        var choices=spec.ModeChoices.Count==0
+            ? new[]
+            {
+                new RoiChoiceDeclaration(0,"按信息"),new RoiChoiceDeclaration(1,"按点"),new RoiChoiceDeclaration(2,"按坐标")
+            }
+            : spec.ModeChoices;
+        var mode=inputs.ComposeInputEditor(spec.ModeFieldId,"Choose Mode",defaultWhenUnset:new ConstantSetting(0L),
+            integerRadioOptions:new NativeIntegerRadioOptions(choices.Select(choice=>
+                new NativeIntegerRadioChoice((int)choice.Value,choice.Label)),useFiveSlotTemplate:true));
+        var information=inputs.ComposeInputEditor(spec.PoseFieldId,"Fixture Info",referenceOnly:true);
+        var sources=spec.Sources.Select(source=>(source.Mode,
+            (Func<DeclaredFieldRow>)(()=>inputs.ComposeInputEditor(source.FieldId,source.Label,referenceOnly:true))));
+        return new NativeAssistUiDraftControls(mode,information,sources);
+    }
+
+    /// <summary>
     /// 参数页入口：按工具声明装配 ROI 组并归位。工具只给 <see cref="RoiEditDeclaration"/> 与参数契约，
     /// 抑制重复行、生成规格、插入位置由平台决定（原厂 ROI 组同样由平台按 ROISelecter 数据建控件）。
     /// </summary>
@@ -248,6 +270,11 @@ public static class NativeRoiGroupComposer
             MaskSourceFieldId=declaration.MaskInheritance?.SourceFieldId,
             MaskSourceLabel=OptionalLabel(declaration.MaskInheritance?.SourceFieldId),
             MaskInheritedFieldId=declaration.MaskInheritance?.ModeFieldId,
+            ShowAreaType=declaration.ShowAreaType,
+            ShowMaskImage=declaration.ShowMaskImage,
+            ShowOutputMask=declaration.ShowOutputMask,
+            ShowMaskGroup=declaration.ShowMaskGroup,
+            ShowAnnulusSource=declaration.ShowAnnulusSource,
             AttachAnchorFieldId=anchorFieldId,
             AttachSection=section
         };

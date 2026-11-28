@@ -54,7 +54,10 @@ public sealed class RoiEditDeclaration
         // ROISelecter 节点身份、AssistGroup 开关、原厂 ROISelection 与 ROIAreaType 选项。
         string? RoiTypeFieldId=null,string? PositionCorrectionFieldId=null,
         IReadOnlyList<string>? RoiShapes=null,
-        IReadOnlyList<ParameterDeclarations.DeclaredIntegerChoice>? AreaTypeChoices=null)
+        IReadOnlyList<ParameterDeclarations.DeclaredIntegerChoice>? AreaTypeChoices=null,
+        bool ShowAreaType=true,bool ShowMaskImage=true,bool ShowOutputMask=true,
+        bool ShowMaskGroup=true,bool ShowAnnulusSource=true,
+        RoiAssistDeclaration? Assist=null)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(DocumentFieldId);
         ArgumentException.ThrowIfNullOrWhiteSpace(ImageFieldId);
@@ -79,6 +82,9 @@ public sealed class RoiEditDeclaration
         this.PositionCorrectionFieldId=Optional(PositionCorrectionFieldId,nameof(PositionCorrectionFieldId));
         this.RoiShapes=Array.AsReadOnly((RoiShapes??Array.Empty<string>()).ToArray());
         this.AreaTypeChoices=Array.AsReadOnly((AreaTypeChoices??Array.Empty<ParameterDeclarations.DeclaredIntegerChoice>()).ToArray());
+        this.ShowAreaType=ShowAreaType;this.ShowMaskImage=ShowMaskImage;this.ShowOutputMask=ShowOutputMask;
+        this.ShowMaskGroup=ShowMaskGroup;this.ShowAnnulusSource=ShowAnnulusSource;
+        this.Assist=Assist;
     }
     private static string? Optional(string? fieldId,string name)
         =>string.IsNullOrWhiteSpace(fieldId)?null
@@ -110,6 +116,13 @@ public sealed class RoiEditDeclaration
     public string? PositionCorrectionFieldId {get;}
     public IReadOnlyList<string> RoiShapes {get;}
     public IReadOnlyList<ParameterDeclarations.DeclaredIntegerChoice> AreaTypeChoices {get;}
+    public bool ShowAreaType {get;}
+    public bool ShowMaskImage {get;}
+    public bool ShowOutputMask {get;}
+    public bool ShowMaskGroup {get;}
+    public bool ShowAnnulusSource {get;}
+    /// <summary>原厂 AssistGroup 字段身份；为空表示该工具没有位置修正行。</summary>
+    public RoiAssistDeclaration? Assist {get;}
     /// <summary>字段是否由该 ROI 声明独占写入（文档字段、模式与继承来源字段）。</summary>
     public bool IsRoiField(string fieldId)
     {

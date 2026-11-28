@@ -20,7 +20,7 @@ public sealed class BlobLabelsTool : ToolDefinition<BlobLabelsSettings, BlobLabe
     public string OutlinePortId => BlobLabelsSchema.ContourPoints;
 
     /// <summary>结果视图与参数页共用的 ROI 编辑声明。</summary>
-    public RoiEditDeclaration RoiEdit => BlobLabelsRoi.RoiEdit;
+    public override RoiEditDeclaration RoiEdit => BlobLabelsRoi.RoiEdit;
 
     protected override ToolManifest Manifest => BlobLabelsManifest.Value;
 

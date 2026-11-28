@@ -72,7 +72,7 @@ public abstract class ToolDefinition<TSettings, TOutput> :
     public ResultProjectionDescriptor ResultProjection => _projection.Value;
     public ToolCatalogDescriptor Catalog => _catalog.Value;
     public IReadOnlyList<ManualReferenceSource> ManualReferenceSources => _references.Value;
-    public RoiEditDeclaration? RoiEdit => ManifestCompiler.RoiEdit(Manifest);
+    public virtual RoiEditDeclaration? RoiEdit => ManifestCompiler.RoiEdit(Manifest);
     public ToolSchema Describe() => _execution.Value;
     public InputValues CreateDisplaySettings() => ManifestCompiler.DisplayDefaults(Manifest);
     public ResultDisplayAppearance CaptureResultDisplay(FieldSettings displayFields)

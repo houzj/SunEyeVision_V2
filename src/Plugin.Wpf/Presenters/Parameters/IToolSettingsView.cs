@@ -85,6 +85,8 @@ IReadOnlyDictionary<string,ICameraSelectionSource>? CameraSources=null,
     // 引用式呈现字段（原厂 ButtonSelecter 一类）的端口来源：它们的端口由工具执行契约声明，
     // 不进设置契约，参数页据此为这些字段建行。
     IReadOnlyList<Port>? PresentationPorts=null,
+    /// <summary>框架按 ROI 声明创建编辑宿主后通知工具复用同一形状状态。</summary>
+    Action<SunEyeVision.Plugin.Wpf.Presenters.Regions.NativeRoiEditHost>? RoiHostReady=null,
     Func<string,long?>? ReadRuntimeInteger=null,
     Func<IReadOnlyList<int>>? ReadRuntimeModuleIds=null)
 {

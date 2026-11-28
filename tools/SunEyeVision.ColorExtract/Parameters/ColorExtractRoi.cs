@@ -110,6 +110,52 @@ internal static class ColorExtractLocalRoi
     public static MaskInheritanceSpec MaskInheritance { get; } = new(
         "input.roi.mask-inherited", "input.roi.mask-source", RoiDocumentValue.MaximumInheritedCount);
 
+    /// <summary>框架按此声明创建/释放 ROI 节点与编辑宿主；工具不再组装。</summary>
+    public static RoiEditDeclaration RoiEdit { get; } = new(
+        InputId, ColorExtractTool.ImageInput,
+        new[]
+        {
+            new RoiEditGroupDeclaration(RoiDocumentValue.Inspection, "形状", false,
+                MaximumInspectionCount, RoiDocumentValue.FullDomain),
+            new RoiEditGroupDeclaration(RoiDocumentValue.Mask, "屏蔽区", true,
+                MaximumMaskCount, RoiDocumentValue.None)
+        },
+        Inheritance: Inheritance,
+        // 原厂该工具 Tab_ROI Area 没有屏蔽区行，声明不暴露掩膜继承输入。
+        ItemNames: new[] { "检测区域", "屏蔽区域" },
+        RoiTypeFieldId: ColorExtractFields.RoiType,
+        PositionCorrectionFieldId: ColorExtractFields.PositionCorrectionEnabled,
+        // 节点路径不使用锚点插入，但组合器规格仍要求一个组内身份；用节点自身即可。
+        AttachAnchorFieldId: ColorExtractFields.RoiType,
+        // 原厂 AlgorithmTab.xml:21 的 ROISelection。
+        RoiShapes: new[] { "Box", "SectorRing", "Sector" },
+        // 原厂该页没有区域类型/掩膜/输出掩膜/屏蔽区行。
+        ShowAreaType: false, ShowMaskImage: false, ShowOutputMask: false, ShowMaskGroup: false,
+        Assist: new RoiAssistDeclaration("ROI区域", ColorExtractAssist.Information, ColorExtractAssist.ModeId,
+            new[]
+            {
+                new RoiChoiceDeclaration(0,"按信息"),new RoiChoiceDeclaration(1,"按点"),new RoiChoiceDeclaration(2,"按坐标")
+            },
+            new[]
+            {
+                new RoiAssistSourceDeclaration(1,ColorExtractAssist.BasePoint,"基准点"),
+                new RoiAssistSourceDeclaration(2,ColorExtractAssist.BasePoint+".x","基准点X"),
+                new RoiAssistSourceDeclaration(2,ColorExtractAssist.BasePoint+".y","基准点Y"),
+                new RoiAssistSourceDeclaration(3,ColorExtractAssist.BasePoint+".angle","基准角度"),
+                new RoiAssistSourceDeclaration(3,ColorExtractAssist.BasePoint+".scale-x","基准尺度X"),
+                new RoiAssistSourceDeclaration(3,ColorExtractAssist.BasePoint+".scale-y","基准尺度Y"),
+                new RoiAssistSourceDeclaration(1,ColorExtractAssist.RunPoint,"运行点"),
+                new RoiAssistSourceDeclaration(2,ColorExtractAssist.RunPoint+".x","运行点X"),
+                new RoiAssistSourceDeclaration(2,ColorExtractAssist.RunPoint+".y","运行点Y"),
+                new RoiAssistSourceDeclaration(3,ColorExtractAssist.RunPoint+".angle","运行角度"),
+                new RoiAssistSourceDeclaration(3,ColorExtractAssist.RunPoint+".scale-x","运行尺度X"),
+                new RoiAssistSourceDeclaration(3,ColorExtractAssist.RunPoint+".scale-y","运行尺度Y")
+            }),
+        SuppressedFieldIds: new[] { InputId }
+            .Concat(ColorExtractRoi.Ports.Select(port => port.Id))
+            .Concat(ColorExtractAssist.Ports.Select(port => port.Id))
+            .Distinct(StringComparer.Ordinal).ToArray());
+
     public static INativeRoiEditDocument Create(DeclaredInputFieldsView inputs) => new RoiDocumentStore(
         inputs, InputId, Groups, ColorExtractTool.ImageInput, Inheritance, MaskInheritance,
         new[] { "检测区域", "屏蔽区域" });

@@ -15,6 +15,8 @@ public static class ColorExtractFields
     public const string AreaLimitLow = "proc.area-limit-low";
     /// <summary>原厂 RangeAreaLimit 上限（AreaLimitHigh）。</summary>
     public const string AreaLimitHigh = "proc.area-limit-high";
+    /// <summary>原厂 ROISelecter 节点（AlgorithmTab.xml:14-22）；旧方案缺省 0。</summary>
+    public const string RoiType = "RoiType";
     /// <summary>原厂 AssistGroup 开关（Assist0 = Fixture），位于基本参数/ROI区域末尾。</summary>
     public const string PositionCorrectionEnabled = "roi.position-correction";
 

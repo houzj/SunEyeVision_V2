@@ -23,6 +23,7 @@ public sealed class DeclaredSettingsView : ContentControl,IToolSettingsView
     /// <summary>平台按 options.RoiEdit 装配的 ROI 组与编辑宿主（原厂 ROISelecter 节点）。</summary>
     private NativeRoiEditHost? _roiHost;
     private NativeRoiUiDraftControls? _roiControls;
+    private NativeAssistUiDraftControls? _assistControls;
     private IReadOnlyList<FrameworkElement> _additionalContents=Array.Empty<FrameworkElement>();
     private long _generation;
     private DispatcherOperation? _pendingNumericRead;
@@ -39,6 +40,8 @@ public sealed class DeclaredSettingsView : ContentControl,IToolSettingsView
     public IToolSettingsDraft? Draft {get=>(IToolSettingsDraft?)GetValue(DraftProperty);set=>SetValue(DraftProperty,value);}
     public ToolSettingsViewOptions? Options {get=>(ToolSettingsViewOptions?)GetValue(OptionsProperty);set=>SetValue(OptionsProperty,value);}
     public FrameworkElement View=>this;
+    /// <summary>框架按 ROI 声明创建的编辑宿主，供运行参数模板复用同一形状状态。</summary>
+    public NativeRoiEditHost? RoiHost=>_roiHost;
     public bool HasInvalidInput=>!_disposed&&(_fields?.HasInvalidActiveFields==true||_inputComposition?.HasInvalidInput==true);
     public string? InvalidActiveFieldDiagnostic=>_fields?.InvalidActiveFieldDiagnostic;
     public string? InvalidInputDiagnostic=>_inputComposition is DeclaredInputFieldsView inputs?inputs.InvalidInputDiagnostic:null;
@@ -153,8 +156,10 @@ public sealed class DeclaredSettingsView : ContentControl,IToolSettingsView
         var standard=_standardPage;_standardPage=null;
         var roiHost=_roiHost;_roiHost=null;
         var roiControls=_roiControls;_roiControls=null;
+        var assistControls=_assistControls;_assistControls=null;
         if(roiHost is not null)cleanup.Add(roiHost.Dispose);
         if(roiControls is not null)cleanup.Add(roiControls.Dispose);
+        if(assistControls is not null)cleanup.Add(assistControls.Dispose);
         if(standard is not null)cleanup.Add(standard.Dispose);
         if(fields is not null)
         {
@@ -286,7 +291,9 @@ public sealed class DeclaredSettingsView : ContentControl,IToolSettingsView
                         ??schema.Presentation!.Fields.FirstOrDefault(field=>field.DisplayType==DeclaredFieldTemplateKey.ROISelecter)?.FieldId
                         ??throw new InvalidOperationException("ROI 声明缺少 ROISelecter 节点身份。");
                     if(!built.Fields.Any(field=>field.FieldId==roiTypeId))return;
-                    built.SuppressFieldRows(roiSpec.SuppressedFieldIds);
+                    // 工具声明的抑制集合可能包含执行输入身份；只抑制当前参数页真实存在的节点行。
+                    built.SuppressFieldRows(roiSpec.SuppressedFieldIds
+                        .Where(id=>built.Fields.Any(field=>field.FieldId==id)));
                     var areaChoices=roiSpec.AreaTypeChoices.Count==0?null
                         :new NativeIntegerRadioOptions(roiSpec.AreaTypeChoices.Select(choice=>
                             new NativeIntegerRadioChoice(choice.Value,choice.Label)));
@@ -297,7 +304,16 @@ public sealed class DeclaredSettingsView : ContentControl,IToolSettingsView
                     _roiControls=roiControls;
                     _roiHost=new NativeRoiEditHost(roiInputs,composed,options.RoiFrames,
                         RoiDocumentStore.From(roiSpec,roiInputs),options.RoiDrawBlockReason,roiSpec.RoiShapes);
-                    built.AttachRoiSelecter(roiTypeId,composed);
+                    NativeAssistUiDraftControls? assistControls=null;
+                    FrameworkElement nodeContent=composed;
+                    if(roiSpec.Assist is {} assistSpec)
+                    {
+                        assistControls=NativeRoiGroupComposer.ComposeAssist(roiInputs,assistSpec);
+                        _assistControls=assistControls;
+                        nodeContent=new StackPanel { Children = { composed, assistControls } };
+                    }
+                    built.AttachRoiSelecter(roiTypeId,nodeContent);
+                    options.RoiHostReady?.Invoke(_roiHost);
                     var host=_roiHost;
                     void SyncShape()
                     {
@@ -312,12 +328,21 @@ public sealed class DeclaredSettingsView : ContentControl,IToolSettingsView
                     {
                         var correction=built.Fields.SingleOrDefault(field=>field.FieldId==correctionId);
                         bool Enabled()=>correction?.Setting is ConstantSetting{Value:true};
-                        composed.SetPositionCorrectionEnabled(Enabled());
+                        void ProjectCorrection()
+                        {
+                            composed.SetPositionCorrectionEnabled(Enabled());
+                            if(assistControls is not null)
+                            {
+                                assistControls.SetPositionCorrectionEnabled(Enabled());
+                                if(!Enabled())assistControls.ClearValues();
+                            }
+                        }
+                        ProjectCorrection();
                         if(correction is not null)
                         {
                             void SyncCorrection()
                             {
-                                if(Current())composed.SetPositionCorrectionEnabled(Enabled());
+                                if(Current())ProjectCorrection();
                             }
                             correction.Changed+=SyncCorrection;
                         }

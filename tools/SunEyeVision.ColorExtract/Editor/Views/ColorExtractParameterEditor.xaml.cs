@@ -15,22 +15,10 @@ public partial class ColorExtractParameterEditor : UserControl, IToolSettingsVie
     /// 原厂 Tab_ROI Area：RoiSelectGroup → ROISelecter(Box SectorRing Sector) →
     /// InheritWayGroup2（四个继承模式）→ AssistGroup；行抑制、编辑宿主与联动由平台统一完成。
     /// </summary>
-    private static readonly NativeStandardBasicPageSpec BasicPageSpec = new()
-    {
-        RoiFieldIds = ColorExtractRoi.Ports.Select(port => port.Id).ToArray(),
-        PositionCorrectionFieldId = Runtime.ColorExtractFields.PositionCorrectionEnabled,
-        ComposeRoi = (inputs, attach, observe) => ColorExtractRoi.Add(inputs, attach, observe),
-        ComposeAssist = ColorExtractAssist.Add,
-        CreateRoiDocument = ColorExtractLocalRoi.Create,
-        // 原厂 ROISelection="Box SectorRing Sector"。
-        RoiShapes = new[] { "Box", "SectorRing", "Sector" }
-    };
-
     private event Action? ViewChanged;
     private bool _disposed;
     private long _generation;
     private ColorExtractRangePanel? _rangePanel;
-    private NativeStandardBasicPage? _basicPage;
     private NativeRoiShapeRow? _roiShapeRow;
 
     public ColorExtractParameterEditor()
@@ -71,19 +59,17 @@ public partial class ColorExtractParameterEditor : UserControl, IToolSettingsVie
                 .ToArray(),
             SuppressedFieldRows = suppressed,
             AdditionalAnchoredContents = anchored,
-            // ROI/Assist 组在基本参数页组装：原厂该页只有输入源 + ROI 区域。
-            PageBuilt = (page, fields, input) =>
+            // ROI/Assist 组由框架按 RoiEdit 声明在基本参数页创建/释放。
+            ComposeRoiFromDeclaration = true,
+            // 原厂运行参数模板重挂的 RoiSelectControl 复用同一宿主形状状态。
+            RoiHostReady = host =>
             {
-                previousPageBuilt?.Invoke(page, fields, input);
-                if (page != Runtime.ColorExtractFields.BasicPage || input is not DeclaredInputFieldsView inputs) return;
-                _basicPage?.Dispose();
-                _basicPage = NativeStandardBasicPage.Compose(inputs, fields, options, BasicPageSpec);
-                // 原厂运行参数模板在颜色空间与通道一之间重挂了一份 RoiSelectControl，
-                // 该条目 ROISelection="Box"，所以这里只出矩形一个形状按钮（两处读同一份形状状态）。
+                if (_disposed) return;
                 _roiShapeRow?.Dispose();
-                _roiShapeRow = _basicPage is null ? null : new NativeRoiShapeRow(_basicPage.RoiHost, new[] { "Box" });
+                _roiShapeRow = new NativeRoiShapeRow(host, new[] { "Box" });
                 panel.SetRoiRow(_roiShapeRow);
-            }
+            },
+            PageBuilt = (page, fields, input) => previousPageBuilt?.Invoke(page, fields, input)
         });
         if (generation != _generation || _disposed) throw new InvalidOperationException("色彩提取参数组合已重新绑定或关闭。");
         Editor.Changed += OnFieldsChanged;
@@ -111,7 +97,6 @@ public partial class ColorExtractParameterEditor : UserControl, IToolSettingsVie
         Editor.Changed -= OnFieldsChanged;
         ViewChanged = null; _rangePanel = null;
         _roiShapeRow?.Dispose(); _roiShapeRow = null;
-        _basicPage?.Dispose(); _basicPage = null;
         Editor.Dispose();
     }
 }

@@ -35,6 +35,9 @@ public sealed class InvocationOwnershipTests
             new[]{new Diagnostic("IMAGE_SOURCE_STITCH","拼接失败"){NativeErrorCode=0xE0000502}}),resources,0);
         Assert.Equal(ExecutionStatus.Failed,result.Status);Assert.False(result.IsSuccess);Assert.True(result.IsComplete);
         Assert.Equal(0xE0000502u,Assert.Single(result.Diagnostics).NativeErrorCode);
+        // 原件 status 不是 1/5 时"模块数据"整行换成状态行（Object.cs:1054-1058：
+        // 状态:0 错误码:{0:X000} 错误信息:{info}），不输出通道值。
+        Assert.Equal(new[]{"Status:0 ErrorCode:E0000502 ErrorInfo:拼接失败"},result.ResultRecords);
         var reader=result.AcquireReader();
         Assert.Equal(8L,reader.Values!.Get<long>("sn"));Assert.True(reader.Values.Read("image").IsMissing);
         Assert.Equal(schema.Outputs.Count,reader.Values.Declarations.Count);

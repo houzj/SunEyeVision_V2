@@ -24,7 +24,24 @@ public sealed class ResultHistoryBuffer
     internal static IReadOnlyList<string> Freeze(DeclaredOutputSnapshot result, InputValues? values)
     {
         if (result.Status == ExecutionStatus.Failed)
-            return Array.AsReadOnly(new[] { $"Status:0 {result.ErrorMessage}" });
+        {
+            // 原件 status 不是 1/5 时整行换成状态行，不给通道值（Object.cs:1054-1058）：
+            //   状态:0 错误码:{0:X000} 错误信息:{ErrorCodeInfo.GetErrorInfo(code)}
+            // 错误码取诊断带回的原生返回值（Diagnostic.NativeErrorCode，如 0xE0000502）；
+            // 原件不存在"有错误却没有码"的情形，本方诊断可能只有文本，此时保留纯文本行。
+            var diagnostic = result.Diagnostics.FirstOrDefault(item => item.NativeErrorCode is not null)
+                ?? result.Diagnostics.FirstOrDefault();
+            var message = diagnostic?.Message ?? result.ErrorMessage;
+            if (diagnostic?.NativeErrorCode is { } native)
+                return Array.AsReadOnly(new[]
+                {
+                    string.Format(System.Globalization.CultureInfo.InvariantCulture,
+                        "{0}:0 {1}:{2:X000} {3}:{4}",
+                        ResultTextLocalization.Resolve("Status"), ResultTextLocalization.Resolve("ErrorCode"),
+                        native, ResultTextLocalization.Resolve("ErrorInfo"), message)
+                });
+            return Array.AsReadOnly(new[] { $"Status:0 {message}" });
+        }
         if (!result.IsSuccess)
             return Array.Empty<string>();
         if (result.Schema.ResultRecords.Count != 0 || result.Schema.RowRecords.Count != 0)

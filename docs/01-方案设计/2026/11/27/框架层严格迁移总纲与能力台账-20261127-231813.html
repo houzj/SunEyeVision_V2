@@ -1802,6 +1802,11 @@ blockquote{border-left:4px solid #e2b13c;background:#fffaf0;margin:12px 0;paddin
 </table>
 <p><strong>结论</strong>：真正要迁移的是这 <strong>二十来个操作</strong>，而 <code>VisibleOperation</code> + <code>HiddenOperation</code> 合计 2577 次，占绝对多数——<strong>先把显隐求值做对，就覆盖了参数页触发器的大部分行为</strong>。另外注意原厂拼写（<code>DoInitOperaion</code>、<code>SetValueNullOperaion</code>、<code>ExcuteMethodOperation</code>）必须原样识别，改名会导致声明失效。</p>
 
+<h3>6.126 工具箱顺序与模块依赖清单（2026-11-28，F5/F6 收尾）</h3>
+<p><strong>分类顺序由各目录 <code>ToolGroup.xml</code> 的 <code>priority</code> 决定</strong>（15 个分类实测）：1 Collection、2 Locating、3 Measurement、4 Recognition、5 Defect Detection、7 Calibration、8 Calculation、9 ImageProcessing、10 ColorProcessing、11 SplitCombination、12 ImageGeneration、13 LogicTools、14 Communication、20 GroupTools / UserTools；6 与 15–19 未占用。</p>
+<p>分类内顺序由各 <code>ToolItemInfo.xml</code> 的 <code>priority</code> 决定（如 FrameMean 19、PixelCount 9）；<code>&lt;isVisible&gt;false&lt;/isVisible&gt;</code> 的工具不进工具箱（§6.121 的 VA 规则）。<strong>工具箱 = 目录扫描（分类目录 → 子目录 → ToolItemInfo.xml）+ 两级 priority 排序 + isVisible 过滤，没有总清单文件</strong>（<code>Applications/Resources/Settings/ToolItemInfo.xml</code> 只是“设置”项的帮助条目，不是工具列表）。</p>
+<p><strong>模块依赖清单 <code>Librarys.Config</code></strong>：22 个模块目录带此文件，纯文本、一行一个相对 DLL 路径（样例 <code>Collection/ImageSourceModule/Librarys.Config</code> 内容为 <code>..//..//.CommonControl//ExtensionParamUserControl.dll</code> 与 <code>..//..//Collection//ImageAcquisitionModule//ImageAcquisitionModuleControl.dll</code>）。<strong>原厂用文本清单声明插件依赖闭包</strong>，加载端按相对路径解析——与本方“插件只依赖发布 DLL 独立部署”的目标一致，可直接借鉴该形态。</p>
+
 <h2>七、阶段计划与门禁</h2>
 <table>
 <tr><th>阶段</th><th>内容</th><th>准出门（全部满足才进下一阶段）</th></tr>

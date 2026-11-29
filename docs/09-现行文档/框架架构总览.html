@@ -327,6 +327,39 @@
     </table>
     <h3>版本收口</h3>
     <p>发版按 rule-022 与《版本发布》技能执行：<code>installer/Pack-Release.ps1 -AutoVersion</code> 推导四段版本并写回 <code>version.json</code> → 全量 Release 构建 → 打包 → 生成 <code>release-manifest-*.json</code> → 打 tag → 同步 <code>CHANGELOG.md</code>。<strong>当前未执行</strong>：发版会改真源版本号并产生 tag，需用户明确确认后由本对话按 SOP 走完。</p>
+    <h2>原厂框架能力地图（结构级取证，2026-11-29）</h2>
+    <p><strong>一句话</strong>：清单的主干应当来自原厂自己的程序集与命名空间划分（那是他们认定的能力边界），而不是从用户口述或我方实现反推。本节只做<strong>结构级</strong>取证：程序集 → 命名空间 → 文件数 → 代表类型；语义仍需逐类读实现，本表不含语义结论。</p>
+    <p>取样：<code>docs/07-工具逆向/decompiled/</code> 共 2,320 个 <code>.cs</code>、去重后 1,999 个类型名（脚本按 <code>class|interface|enum|struct</code> 声明统计）。</p>
+    <table>
+        <thead><tr><th>原厂程序集</th><th>命名空间（文件数）</th><th>提供的能力面</th></tr></thead>
+        <tbody>
+            <tr><td>VMControls.WPF（215）</td><td><code>VMControls.WPF</code>(70)、<code>.GlobalUI</code>(60)、<code>.Base</code>(43)、<code>.DataForUI</code>(21)、<code>.Base.Astar</code>(3)、<code>.CameraAcq</code>(1)、<code>.CalibGuide</code>(3)</td><td>画布与节点交互基座；<strong>结果视图与数据装饰</strong>（<code>ModuleResultView</code>/<code>ModuleDisplayDecorator</code>/<code>VmConnectionDecorator</code>）；全局 UI（全局触发、相机采集、标定引导）；连线寻路</td></tr>
+            <tr><td>VMBaseControls（133）</td><td><code>Base.ImageView.ROI</code>(78)、<code>Base.ImageView.Shape</code>(20)、<code>Base</code>(17)、<code>Base.ImageView</code>(15)</td><td>图像显示与 <strong>ROI 子体系</strong>（78 个 ROI 类型：矩形/扇环/多边形/各类卡尺）、图元 Shape（20：Line/Point/Circle/Rect/Polygon/AnnularSector…）</td></tr>
+            <tr><td>VM.Controls（289）</td><td><code>VM.Controls</code>(83)、<code>PropertyGrid.Editors</code>(49)、<code>PropertyGrid</code>(31)、<code>Core.Utilities</code>(22)、<code>Core.Converters</code>(18)、<code>Core</code>(16)、<code>Primitives</code>(13)、<code>PropertyGrid.Attributes</code>(9)、<code>Core.Input</code>(6)</td><td>通用控件库 + <strong>属性编辑器族</strong>（49 个 Editor）+ 转换器/输入/动画：工具参数页与结果列表都建在这上面</td></tr>
+            <tr><td>VM.PcUI（162）</td><td><code>HikPcUI.ImageView</code>(74)、<code>Controls</code>(34)、<code>ListView</code>(19)、<code>Commom</code>(17)</td><td>图像视图控件（<code>HikImageView</code>：<code>CreateLineE</code>/<code>CreateArrowE</code> 等绘制入口）、通用控件、列表视图</td></tr>
+            <tr><td>Apps.XmlParser（365）</td><td><code>ParamTab</code>(313)、<code>Variable</code>(6)、<code>UIData</code>(4)</td><td><strong>声明 → 参数页模型</strong>：ROISelecter 及各类 ButtonSelecter/控件族（313 文件）、变量</td></tr>
+            <tr><td>Apps.XmlUI（130）</td><td><code>ParamTabControl</code>(47)、<code>XmlUI</code>(41)、<code>ParamTab</code>(32)</td><td><strong>参数页 UI 装配</strong>：把上面那层模型装成控件树</td></tr>
+            <tr><td>VisionMaster.AppMainWindow（78）</td><td><code>AppMainWindow</code>(20)、<code>VisionMaster</code>(18)、<code>VisionMasterMain</code>(17)、<code>Project</code>(4)、<code>AccessManager</code>(1)</td><td>宿主外壳：主窗、菜单、方案、<strong>权限</strong>（<code>AccessManager</code>）</td></tr>
+            <tr><td>ModuleControls（822）</td><td>73 个工具模块的 <code>*Control.dll</code></td><td><strong>工具专用</strong>，不是框架层，仅作对照参考</td></tr>
+        </tbody>
+    </table>
+    <h3>由此推出的能力族（清单主干）</h3>
+    <table>
+        <thead><tr><th>族</th><th>结构证据</th><th>现有 48 项覆盖</th><th>缺口</th></tr></thead>
+        <tbody>
+            <tr><td>画布与节点交互</td><td>VMControls.WPF.Base(43) + VMControls.WPF(70)</td><td>CAP-01~09 基本覆盖</td><td>权限只读态（<code>ItemsPage.cs:583</code> 的 <code>IsAdmin</code>）未列</td></tr>
+            <tr><td>结果视图与数据装饰</td><td>VMControls.WPF.DataForUI(21)</td><td>CAP-32~36</td><td>“数据装饰器 → 结果/ROI 数据源”这一层未单列；<code>SelectedROI</code> 驱动缺</td></tr>
+            <tr><td>图像显示与 ROI 子体系</td><td>VMBaseControls(133，ROI 78 / Shape 20)</td><td>CAP-19~23</td><td>ROI 类型族未按“78 类型”建映射表</td></tr>
+            <tr><td>通用控件与属性编辑器族</td><td>VM.Controls(289，Editors 49)</td><td>CAP-14 粗项吞掉</td><td>编辑器族与模板键解析未单列</td></tr>
+            <tr><td>图像视图绘制入口</td><td>HikPcUI.ImageView(74)</td><td>CAP-33 部分</td><td>绘制入口清单（线/箭头/矩形/多边形/文本）未列</td></tr>
+            <tr><td>声明 → 参数页模型</td><td>Apps.XmlParser.ParamTab(313)</td><td>CAP-14/15</td><td>控件族（Selecter 家族）未逐类对照</td></tr>
+            <tr><td>参数页 UI 装配</td><td>Apps.XmlUI(130)</td><td>CAP-14/17</td><td>装配层与模型层未分开验收</td></tr>
+            <tr><td>工具自带视图接缝</td><td>宿主侧 <code>ToolPresentationAdmission.EditorEntryType</code>（我方对应物）；原厂模块各自 <code>*Control.dll</code></td><td><strong>无</strong></td><td>需立项</td></tr>
+            <tr><td>宿主外壳与权限</td><td>AppMainWindow(78，含 AccessManager)</td><td>CAP-37~40 仅方案生命周期</td><td>权限、菜单/工具栏同态未列</td></tr>
+        </tbody>
+    </table>
+    <p><strong>方法约定</strong>：今后清单以这张“程序集 → 命名空间 → 能力族”为骨架，条目挂在族下；48 项降为索引，不反过来代表原厂结构。每条目的证据仍是三要素：原厂证据行 + 当前实现行 + 用例名。</p>
+    <p><strong>本节边界</strong>：以上全部是<strong>结构级</strong>证据（程序集/命名空间/文件数/类型名）。由此只能得出“原厂框架有这些块”，<strong>不能</strong>得出“每块的行为语义”；语义级结论必须逐类打开实现取证。</p>
     <h2>框架层与原厂差异登记表（自造项审计，2026-11-29）</h2>
     <p><strong>一句话</strong>：把"哪些是宿主自造、哪些本该按原厂迁移却自造了、哪些还没取证"分开登记。未登记的自造一律按缺陷处理；本表只写能指出 <code>文件:行号</code> 或明确标"未审"的条目。</p>
     <p><strong>来源与效力（重要）</strong>：B 类 4 项是本轮打开原厂反编译文件与当前代码核过的；A/C/D 类的条目编号与状态来自历史台账 <code>docs/05-框架架构/2026/11/29/框架层通用能力清单与证据台账-20261129-140932.html</code> 的索引，<strong>本轮未逐项复核</strong>，只能当"待复核线索"，不能当现状结论。其中"我方参数页与结果视图各自读方案文档"一句属本轮未核，已标待核。</p>

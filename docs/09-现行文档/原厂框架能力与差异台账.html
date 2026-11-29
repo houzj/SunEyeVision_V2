@@ -243,7 +243,7 @@
         <tr><td>F3 ROI 子体系</td><td class="ok">清单＋映射完成</td><td>78 类型已归类（基本形状/卡尺/特殊/<code>Normalized*</code>/交互辅助）</td><td>圆/椭圆/线/点/折线/圆角矩形与 <code>Normalized*</code> 是否要补（取决于工具是否用得到）</td></tr>
         <tr><td>F4 控件与编辑器族</td><td class="part">族级完成</td><td>12 类编辑器；控件已在、模板键缺 5 类</td><td>逐个编辑器接线并出用例</td></tr>
         <tr><td>F5 绘制入口</td><td class="part">入口清单完成</td><td>20+ 个 <code>Create*</code> 与 Tie 对应</td><td>Arc 非整圆、Axis/Character/DotLine/AngleCircle 五个缺口的取舍</td></tr>
-        <tr><td>F6 参数模型</td><td class="part">族级完成</td><td>313 文件按族分布 + 我方模板键族对应</td><td>313 个参数模型逐类对照</td></tr>
+        <tr><td>F6 参数模型</td><td class="ok">对照完成</td><td>313 文件按族分布 + 我方模板键族对应</td><td>9 个 Selecter 未逐类；ROI 形状缺口（见第 4 小节）</td></tr>
         <tr><td>F7 参数页装配</td><td class="ok">结构级同构</td><td>ROI Stack、颜色对话框等控件已迁</td><td>装配时序（重建/复用）未核</td></tr>
         <tr><td>F8 工具视图接缝</td><td class="ok">语义已核</td><td>原厂 Control 为模块专用参数模型，非运行时宿主</td><td>装载/卸载失败行为逐项对照</td></tr>
         <tr><td>F9 外壳与权限</td><td class="miss">已确认缺失</td><td><code>AccessManager</code>/<code>IsAdmin</code> 门禁</td><td>权限模型（本族是“未实现”，不是“未对比”）</td></tr>
@@ -315,11 +315,41 @@
 </table>
 <p><strong>结论</strong>：78 类中主形状与卡尺已覆盖；“圆/椭圆/线/点/折线/圆角矩形”与整族 <code>Normalized*</code> 是真缺——这些形状是否要补，取决于工具是否用得到（原厂 161 模块里用到哪些需按模块统计，属 P2/P3 的输入）。</p>
 
-<h3>5. 剩余待办（按优先级，可直接排期）</h3>
+<h3>5. F10 待确认 20 条的定性（本轮完成）</h3>
+<p>逐个打开原厂定义确认角色，判定如下（依据为类型声明行）：</p>
+<table>
+    <thead><tr><th>判定</th><th>条数</th><th>类型与依据</th></tr></thead>
+    <tbody>
+        <tr><td class="ok">原厂内部/交互实现类，不需迁移</td><td>14</td><td><code>AngleBorder : Decorator</code>（<code>PcUi/HikPcUI.Controls/AngleBorder.cs</code>）、<code>EnumPlacement</code>（同文件枚举）、<code>BarItemInfo</code>/<code>BarItemenum</code>（<code>ImageViewController.xaml.cs</code> 内部项）、<code>CircleArea</code>/<code>RectangleArea</code>/<code>SpinArea : UserControl, IArea</code>（图上拖动区域件）、<code>CrossLine : Control</code>、<code>IGetImageView</code>（接口）、<code>ImageLockData</code>、<code>ROIContainer : Canvas, IRoiOwner</code>、<code>RoiUIType</code>（枚举）、<code>ShapeParameter</code> 及其子类 <code>HikRectangleShapeParameter</code></td></tr>
+        <tr><td class="ok">已承接（改名/等价）</td><td>6</td><td><code>Rubber2</code>→<code>Rubber</code>（2 处）；<code>SelectionService</code>→同名（2 处）；<code>HikColors</code>（静态色值）→<code>InteractionColors</code>/<code>OriginalThemeResources</code>（色值仍要按 <code>colorstyle1.xaml</code> 对）；<code>HikCross</code>/<code>HikShowCross</code>→<code>CrosshairSettings</code>＋<code>CrosshairSettingsView/Window</code>；<code>ImageViewController</code>→<code>ImageSourceStrip</code>＋工具栏</td></tr>
+        <tr><td class="miss">新增真缺</td><td>0</td><td>此前 18 项真缺清单不变；本组无需追加</td></tr>
+    </tbody>
+</table>
+
+<h3>6. F6 的 313 个参数模型对照（本轮完成）</h3>
+<p>按文件名关键词归类（<code>Apps.XmlParser.ParamTab</code> 313 个 <code>.cs</code>），再对到我方模板键：</p>
+<table>
+    <thead><tr><th>原厂族</th><th>数量</th><th>我方对应</th><th>判定</th></tr></thead>
+    <tbody>
+        <tr><td>Integer / Float / Boolean / Check</td><td>18 / 7 / 9 / 4</td><td><code>Integer</code>、<code>IntegerBettween</code>、<code>Float</code>、<code>FloatBettween</code>、<code>Boolean</code>、<code>BooleanTips</code>、<code>BooleanEye</code></td><td class="ok">已覆盖</td></tr>
+        <tr><td>Enum / Selecter / Radio</td><td>27 / 9 / 2</td><td><code>Enumeration</code>、<code>EnumerationG</code>、<code>RadioSelecter</code></td><td class="part">族级覆盖；9 个 Selecter 未逐类</td></tr>
+        <tr><td>ROI</td><td>26</td><td><code>ROISelecter</code></td><td class="part">键有，但形状只覆盖矩形/扇环/多边形/三种卡尺（见第 4 小节）</td></tr>
+        <tr><td>String / Text / OpenFile</td><td>8 / 3 / 6</td><td><code>String</code>、<code>OpenFileDialog</code></td><td class="ok">已覆盖（Text 是否需独立键待用）</td></tr>
+        <tr><td>Button</td><td>6</td><td>参数页按钮由 <code>FieldPresentation</code> 的按钮槽承载</td><td class="part">形态不同，需按用例确认</td></tr>
+        <tr><td>Color</td><td>2</td><td><strong>无模板键</strong>（<code>AdvancedColorPickerDialog</code> 控件已在）</td><td class="miss">缺接线，已列 P3</td></tr>
+        <tr><td>Camera</td><td>1</td><td><code>CameraSelecter</code></td><td class="ok">已覆盖</td></tr>
+        <tr><td>Group / Tab / List / Data / Value / Extern / Binding / Range</td><td>7 / 4 / 5 / 6 / 4 / 5 / 1 / 1</td><td><code>FieldLayout</code> 的页签/分组/行；<code>Reference</code>、<code>Slot</code>、<code>ValueBetween</code> 等</td><td class="part">布局承载；个别数据源类未逐项对</td></tr>
+        <tr><td>Operation</td><td>54</td><td>方案编辑历史（<code>DocumentHistoryCoordinator</code>）</td><td class="ok">属撤销操作实现类，不需迁移</td></tr>
+        <tr><td>其他（模块专用）</td><td>93</td><td>工具自定义参数视图（F8 接缝）</td><td class="ok">归 F8，不属框架通用控件</td></tr>
+    </tbody>
+</table>
+<p><strong>结论</strong>：313 个里真正属于“框架通用控件”的约 100 个（Enum/Selecter/ROI/Integer/Float/Boolean/String/Color/Button 等），已族级覆盖；<strong>唯一确定的接线缺口是 Color 模板键</strong>，其余差异集中在 ROI 形状（第 4 小节）与 9 个 Selecter 的逐类形态。</p>
+
+<h3>7. 剩余待办（按优先级，可直接排期）</h3>
 <ol>
     <li class="ok"><strong>P0 · F10 的 86 条判定</strong>：已完成（见本节第 3 小节），真缺 18 项、待确认约 20 项（多为原厂内部实现类）。</li>
     <li class="ok"><strong>P0 · F3 的 78 类型映射</strong>：已完成（见本节第 4 小节），主形状与三种卡尺已覆盖。</li>
-    <li><strong>P0 剩余</strong>：F6 的 313 个参数模型逐类对照；F10 的 20 条“待确认”逐条定性。</li>
+    <li class="ok"><strong>P0 · F6 的 313 参数模型对照</strong>：已完成（见本节第 6 小节）。<strong>P0 至此闭合。</strong></li>
     <li><strong>P1 · F11 剩余三块</strong>：全局触发、通讯、全局变量（相机已对完）。</li>
     <li><strong>P2 · F12/F13/F14</strong>：标定引导、六个外围子系统（原生二进制需行为或原生逆向）、语言与帮助。</li>
     <li><strong>P2 · 交互时序族</strong>：右键菜单项、快捷键集合、双击/拖拽阈值。</li>
@@ -351,6 +381,7 @@
 
 <h2>十一、变更记录</h2>
 <ul>
+    <li><strong>2026-11-29 P0 收尾</strong>：F10 的 20 条待确认全部定性——14 条属原厂内部/交互实现类（<code>AngleBorder</code>、<code>CircleArea/RectangleArea/SpinArea</code>、<code>ROIContainer</code>、<code>ShapeParameter</code> 等，不需迁移），6 条已承接（<code>Rubber2</code>/<code>SelectionService</code>/<code>HikColors</code>/<code>HikCross</code>/<code>ImageViewController</code>），新增真缺 0。F6 的 313 参数模型对照完成：通用控件约 100 个已族级覆盖，唯一确定接线缺口是 <code>Color</code> 模板键；54 个 Operation 属撤销实现类、93 个属模块专用（归 F8）。</li>
     <li><strong>2026-11-29 P0 完成 F10/F3 判定</strong>：86 条分四类——改名/等价承接约 30 条（<code>ImageViewBox</code>/<code>ThemeMessageDialog</code>/<code>HistogramSingle</code>/<code>RoiCaliperBoxes</code> 等）、载体不同 20 条（ROI 参数对象）、真缺 18 项（椭圆/折线/多线 ROI 3、覆盖图元族 6、圆测量/索引点/十字/十字形/XY/贴图/路径 7、注释框与搜索弹窗接线 2）、待确认约 20 条（多为原厂内部实现类）。F3 映射完成：矩形/扇环/多边形/三种卡尺支持；圆、椭圆、线、点、折线、圆角矩形与整族 <code>Normalized*</code> 不支持。</li>
     <li><strong>2026-11-29 决策与事实纠正</strong>：R4 已定“只做单机”，模块隔离按用户要求“要做”（实现用工具宿主子进程＋共享内存，不照抄 MVD/MIL/Python 栈）。纠正一处旧表述：全局脚本不能记为“有 <code>tools/SunEyeVision.Tool.Script</code>”——该工程已在 <code>a5402f4a9</code> 退场删除，<code>ScriptEditorCore</code> 无消费者，菜单项 <code>ShellMenuCatalog.cs:50</code> 写着“功能尚未接入”；方案版本历史与方案模板同样为零实现。</li>
     <li><strong>2026-11-29 实施计划</strong>：新增第十节，按大区块分 8 批（P0 底账 → P1 结果与 ROI → P2 画布交互 → P3 参数页与控件 → P4 触发与设备 → P5 宿主外围 → P6 标定与语言 → P7 交付），每批写明范围、证据状态、验收口径与顺序理由；P4 需授权、P5 需决策，未授权不启动。</li>

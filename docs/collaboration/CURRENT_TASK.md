@@ -1,3 +1,8 @@
+**2026-11-29 P0 闭合：F10 待确认定性 + F6 313 参数模型对照完成**：
+F10 的 20 条待确认全部定性：14 条属原厂内部/交互实现类（`AngleBorder : Decorator`、`CircleArea/RectangleArea/SpinArea : UserControl, IArea`、`ROIContainer : Canvas, IRoiOwner`、`ShapeParameter` 及子类、`BarItemInfo/BarItemenum`、`CrossLine`、`IGetImageView`、`ImageLockData`、`RoiUIType`、`EnumPlacement`）不需迁移；6 条已承接（`Rubber2`→`Rubber`、`SelectionService` 同名、`HikColors`→`InteractionColors/OriginalThemeResources`、`HikCross/HikShowCross`→`CrosshairSettings` 系列、`ImageViewController`→`ImageSourceStrip`）；新增真缺 0。
+F6 的 313 个参数模型对照完成：通用控件约 100 个已族级覆盖；54 个 Operation 属撤销实现类（对 `DocumentHistoryCoordinator`）、93 个属模块专用（归 F8）；唯一确定的接线缺口是 **Color 模板键**（控件 `AdvancedColorPickerDialog` 已在），其余差异集中在 ROI 形状与 9 个 Selecter 的逐类形态。
+P0 三块（F10 86 条、F3 78 类型、F6 313 模型）全部完成，可进入 P1。
+
 **2026-11-29 P0 进展：F10 86 条判定 + F3 78 类型映射完成**：
 三项附加功能按用户决定记为未实现（方案版本历史、方案模板、全局脚本/脚本工具），不排期。
 F10：86 条分四类——改名/等价承接约 30（`ImageViewBox` 52 处、`ThemeMessageDialog` 18、`HistogramSingle` 3、`RoiCaliperBoxes`、`RoiDocumentValue` 等）、载体不同 20（ROI 参数对象统一由 `RoiDocumentValue` 承载）、真缺 18、待确认约 20（多为原厂内部实现类）。

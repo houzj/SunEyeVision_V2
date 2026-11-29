@@ -1,3 +1,9 @@
+**2026-11-29 注释框交互完成（创建手势与原件不同，已列为待对齐）**：
+批注接入 `GraphState` 快照与 `GraphEditDraft`（AddComment/MoveComment/SetCommentText/DeleteComment/RaiseComment/LowerComment），与节点共用 `CommitGraphEdit` 与历史，可撤销重做。修两处：`GraphState.Apply` 按 Name 复用实例（否则历史比对失配、撤销被拒）；`MatchesCurrent` 批注按 Name 而非引用比对（新增时快照无实例）。
+画布：新增 `CanvasCommentProjection` + `WorkflowCanvasControl.Comments.cs` + XAML 批注层（绑定 `DocumentCanvas.Comments`）；拖动松手提交、双击编辑（Esc 取消/Enter 与失焦提交）、右键上移/下移/删除；右键菜单「添加批注」按点击位置创建 180×60，默认文案“请填写注释内容”。
+验证：WorkflowGraph 47/47（新增 2 条：增删改移动撤销重做、同名拒绝）；Persistence 66/66；UI 构建 0 错误。
+待对齐（不计为已同构）：原件是“批注开关 + 画布框选（≥20×20）创建”，我方为右键点击创建默认尺寸，且未做右上角批注开关。
+
 **2026-11-29 注释框数据层完成（画布交互未做）**：
 领域 `WorkflowComment`（Name/Text/X/Y/Width/Height/ZIndex，Name 为画布内身份，对齐原件 `VMCommentInfo`）与 `WorkflowDefinition.Comments`；`SolutionDocumentWriter` 写 `Comments` 数组、`SolutionDocumentReader.ReadComment` 读并校验宽高为正；`SolutionDocumentValidator` 允许 `Comments` 成员；`SolutionFormatPolicy.Current` 7→8（5–8 可读，缺数组按空集合）；`SolutionDefinition.SchemaVersion` 默认 8；`DocumentSessionManager.Persistence` 映射进领域。
 用例：新增 `Canvas_comments_round_trip_and_files_without_comments_read_as_empty`；`Versions_outside_the_readable_range_are_rejected` 越界值改 9、可读范围补 7/8。Persistence 66/66，UI 构建 0 错误。

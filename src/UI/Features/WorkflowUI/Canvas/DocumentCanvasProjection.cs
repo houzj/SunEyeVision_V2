@@ -19,6 +19,7 @@ public sealed class DocumentCanvasProjection : IDisposable
     private readonly WorkflowDefinition _workflow;
     private readonly ObservableCollection<CanvasNodeProjection> _nodes = new();
     private readonly ObservableCollection<CanvasConnectionProjection> _connections = new();
+    private readonly ObservableCollection<CanvasCommentProjection> _comments = new();
     private bool _disposed;
 
     public DocumentCanvasProjection(DocumentSession session, string workflowId)
@@ -28,6 +29,7 @@ public sealed class DocumentCanvasProjection : IDisposable
         _workflow = _session.GetWorkflows().Single(flow => flow.Id == _workflowId);
         Nodes = new(_nodes);
         Connections = new(_connections);
+        Comments = new(_comments);
         Synchronize();
         _session.Changed += OnChanged;
         _session.RuntimeResultAvailable += OnRuntimeResultAvailable;
@@ -35,6 +37,8 @@ public sealed class DocumentCanvasProjection : IDisposable
 
     public ReadOnlyObservableCollection<CanvasNodeProjection> Nodes { get; }
     public ReadOnlyObservableCollection<CanvasConnectionProjection> Connections { get; }
+    /// <summary>画布批注（原件 CommentSource），随流程保存。</summary>
+    public ReadOnlyObservableCollection<CanvasCommentProjection> Comments { get; }
     public event EventHandler? Changed;
     public event Action<IReadOnlyList<NodeDefinition>>? NodesDeleted;
 
@@ -150,6 +154,54 @@ public sealed class DocumentCanvasProjection : IDisposable
     public bool Undo() { ObjectDisposedException.ThrowIf(_disposed, this); return _session.Undo(); }
     public bool Redo() { ObjectDisposedException.ThrowIf(_disposed, this); return _session.Redo(); }
 
+    /// <summary>新增批注（原件框选创建：宽高需达 CommentBox.MinWidth/MinHeight = 20）。</summary>
+    public WorkflowComment AddComment(double x, double y, double width, double height)
+    {
+        ObjectDisposedException.ThrowIf(_disposed, this);
+        if (!double.IsFinite(x) || !double.IsFinite(y) || !double.IsFinite(width) || !double.IsFinite(height) ||
+            width <= 0 || height <= 0) throw new ArgumentException("批注位置与宽高必须是有限正数。");
+        // 原件默认文案 CommentDefaultText = "请填写注释内容"（CommentBox.cs:87）。
+        var name = "注释" + (_workflow.Comments.Count + 1);
+        while (_workflow.Comments.Any(comment => comment.Name == name)) name += "_";
+        Edit("添加批注", draft => draft.AddComment(name, "请填写注释内容", x, y, width, height));
+        return _workflow.Comments.Single(comment => comment.Name == name);
+    }
+    public void MoveComment(CanvasCommentProjection comment, double x, double y)
+    {
+        ObjectDisposedException.ThrowIf(_disposed, this); ArgumentNullException.ThrowIfNull(comment);
+        if (!_comments.Contains(comment)) throw new InvalidOperationException("批注不属于当前画布。");
+        Edit("移动批注", draft => draft.MoveComment(comment.Name, x, y));
+    }
+    public void SetCommentText(CanvasCommentProjection comment, string text)
+    {
+        ObjectDisposedException.ThrowIf(_disposed, this); ArgumentNullException.ThrowIfNull(comment);
+        if (!_comments.Contains(comment)) throw new InvalidOperationException("批注不属于当前画布。");
+        Edit("编辑批注", draft => draft.SetCommentText(comment.Name, text ?? string.Empty));
+    }
+    public void DeleteComment(CanvasCommentProjection comment)
+    {
+        ObjectDisposedException.ThrowIf(_disposed, this); ArgumentNullException.ThrowIfNull(comment);
+        if (!_comments.Contains(comment)) throw new InvalidOperationException("批注不属于当前画布。");
+        Edit("删除批注", draft => draft.DeleteComment(comment.Name));
+    }
+    public void RaiseComment(CanvasCommentProjection comment)
+    {
+        ObjectDisposedException.ThrowIf(_disposed, this); ArgumentNullException.ThrowIfNull(comment);
+        if (!_comments.Contains(comment)) throw new InvalidOperationException("批注不属于当前画布。");
+        Edit("批注上移一层", draft => draft.RaiseComment(comment.Name));
+    }
+    public void LowerComment(CanvasCommentProjection comment)
+    {
+        ObjectDisposedException.ThrowIf(_disposed, this); ArgumentNullException.ThrowIfNull(comment);
+        if (!_comments.Contains(comment)) throw new InvalidOperationException("批注不属于当前画布。");
+        Edit("批注下移一层", draft => draft.LowerComment(comment.Name));
+    }
+    private static CanvasCommentProjection RebindComment(CanvasCommentProjection projection, WorkflowComment comment)
+    {
+        projection.Rebind(comment);
+        return projection;
+    }
+
     public void Edit(string description, Action<GraphEditDraft> prepare)
     {
         ObjectDisposedException.ThrowIf(_disposed, this);
@@ -231,6 +283,10 @@ public sealed class DocumentCanvasProjection : IDisposable
         }).ToArray();
         Replace(_nodes, nextNodes);
         foreach (var node in nextNodes) node.Refresh();
+        var existingComments = _comments.ToDictionary(item => item.Name, StringComparer.Ordinal);
+        var nextComments = _workflow.Comments.Select(comment => existingComments.TryGetValue(comment.Name, out var projection)
+            ? RebindComment(projection, comment) : new CanvasCommentProjection(comment)).ToArray();
+        Replace(_comments, nextComments);
         var existingEdges = _connections.ToDictionary(x => x.Definition, (IEqualityComparer<ConnectionDefinition>)ReferenceEqualityComparer.Instance);
         var nextEdges = actualEdges.Select(edge => existingEdges.TryGetValue(edge, out var projection)
             ? projection : new CanvasConnectionProjection(edge)).ToArray();

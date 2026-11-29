@@ -10,18 +10,25 @@ internal sealed class GraphState
         CanvasPoint Position, ToolConfiguration Configuration);
     internal sealed record EdgeState(ConnectionDefinition Edge, string SourceNodeId, string TargetNodeId, string SourcePort, string TargetPort,
         IReadOnlyList<CanvasPoint>? ManualPath);
+    /// <summary>画布批注快照。Comment 为原件身份（撤销重放时可能已被替换，Apply 按 Name 重建）。</summary>
+    internal sealed record CommentState(WorkflowComment? Comment, string Name, string Text,
+        double X, double Y, double Width, double Height, int ZIndex);
     internal IReadOnlyList<NodeState> Nodes { get; }
     internal IReadOnlyList<EdgeState> Edges { get; }
-    private GraphState(IEnumerable<NodeState> nodes, IEnumerable<EdgeState> edges)
+    internal IReadOnlyList<CommentState> Comments { get; }
+    private GraphState(IEnumerable<NodeState> nodes, IEnumerable<EdgeState> edges, IEnumerable<CommentState> comments)
     {
         Nodes = Array.AsReadOnly(nodes.ToArray());
         Edges = Array.AsReadOnly(edges.ToArray());
+        Comments = Array.AsReadOnly(comments.ToArray());
     }
-    internal static GraphState Empty { get; } = new(Array.Empty<NodeState>(), Array.Empty<EdgeState>());
+    internal static GraphState Empty { get; } = new(Array.Empty<NodeState>(), Array.Empty<EdgeState>(), Array.Empty<CommentState>());
     internal static GraphState Capture(WorkflowDefinition workflow) => new(
         workflow.Nodes.Select(node => new NodeState(node, node.Name, node.DispName, node.IsEnabled, node.Position, node.Configuration)),
         workflow.Connections.Select(edge => new EdgeState(edge, edge.SourceNodeId, edge.TargetNodeId, edge.SourcePort, edge.TargetPort,
-            edge.ManualPathPoints is null ? null : Array.AsReadOnly(edge.ManualPathPoints.ToArray()))));
+            edge.ManualPathPoints is null ? null : Array.AsReadOnly(edge.ManualPathPoints.ToArray()))),
+        workflow.Comments.Select(comment => new CommentState(comment, comment.Name, comment.Text,
+            comment.X, comment.Y, comment.Width, comment.Height, comment.ZIndex)));
 
     internal static GraphState FromDraft(GraphEditDraft draft, IReadOnlyDictionary<NodeDefinition, ToolConfiguration> replacements)
     {
@@ -33,21 +40,22 @@ internal sealed class GraphState
             return new NodeState(node, name, display, draft.EnabledStates.GetValueOrDefault(node, node.IsEnabled),
                 draft.Positions.GetValueOrDefault(node, node.Position), replacements.GetValueOrDefault(node) ?? node.Configuration);
         }), draft.Edges.Select(item => new EdgeState(item.Edge, item.Edge.SourceNodeId, item.Edge.TargetNodeId, item.SourcePort, item.TargetPort,
-            paths.TryGetValue(item.Edge, out var path) ? path : item.Edge.ManualPathPoints)));
+            paths.TryGetValue(item.Edge, out var path) ? path : item.Edge.ManualPathPoints)), draft.Comments);
     }
 
     internal GraphState WithConfigurations(IReadOnlyDictionary<NodeDefinition, ToolConfiguration> replacements)
         => new(Nodes.Select(state => replacements.TryGetValue(state.Node, out var replacement)
-            ? state with { Configuration = replacement } : state), Edges);
+            ? state with { Configuration = replacement } : state), Edges, Comments);
 
     internal GraphState WithoutCurrentValues() => new(
-        Nodes.Select(state => state with { Configuration = state.Configuration.WithoutCurrentValues() }), Edges);
+        Nodes.Select(state => state with { Configuration = state.Configuration.WithoutCurrentValues() }), Edges, Comments);
 
     // Compare edit structure rather than object identity of a configuration version:
     // a run may legitimately install new CurrentValues while the proposal is prepared.
     internal bool MatchesCurrent(WorkflowDefinition workflow)
     {
-        if (Nodes.Count != workflow.Nodes.Count || Edges.Count != workflow.Connections.Count) return false;
+        if (Nodes.Count != workflow.Nodes.Count || Edges.Count != workflow.Connections.Count ||
+            Comments.Count != workflow.Comments.Count) return false;
         for (var index = 0; index < Nodes.Count; index++)
         {
             var saved = Nodes[index]; var node = workflow.Nodes[index];
@@ -63,6 +71,14 @@ internal sealed class GraphState
                 saved.TargetPort != edge.TargetPort || (saved.ManualPath is null) != (edge.ManualPathPoints is null) ||
                 (saved.ManualPath is not null && edge.ManualPathPoints is not null &&
                  !saved.ManualPath.SequenceEqual(edge.ManualPathPoints))) return false;
+        }
+        for (var index = 0; index < Comments.Count; index++)
+        {
+            var saved = Comments[index]; var comment = workflow.Comments[index];
+            // 批注按 Name 比较身份：新增时快照还没有实例，撤销重放也可能重建实例。
+            if (saved.Name != comment.Name || saved.Text != comment.Text ||
+                saved.X != comment.X || saved.Y != comment.Y || saved.Width != comment.Width ||
+                saved.Height != comment.Height || saved.ZIndex != comment.ZIndex) return false;
         }
         return true;
     }
@@ -101,5 +117,19 @@ internal sealed class GraphState
         }
         workflow.MutableNodes.Clear(); workflow.MutableNodes.AddRange(Nodes.Select(state => state.Node));
         workflow.MutableConnections.Clear(); workflow.MutableConnections.AddRange(Edges.Select(state => state.Edge));
+        // 批注按 Name 复用实例：历史比对依赖实例身份，每次新建会让"当前图"与快照不匹配，撤销被拒。
+        // 只有新出现的批注才创建新实例（例如撤销一次删除）。
+        var existingComments = workflow.Comments.ToDictionary(comment => comment.Name, StringComparer.Ordinal);
+        workflow.MutableComments.Clear();
+        foreach (var state in Comments)
+        {
+            if (existingComments.TryGetValue(state.Name, out var comment))
+            {
+                comment.Text = state.Text; comment.X = state.X; comment.Y = state.Y;
+                comment.Width = state.Width; comment.Height = state.Height; comment.ZIndex = state.ZIndex;
+            }
+            else comment = new WorkflowComment(state.Name, state.Text, state.X, state.Y, state.Width, state.Height, state.ZIndex);
+            workflow.MutableComments.Add(comment);
+        }
     }
 }

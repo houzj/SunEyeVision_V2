@@ -11,6 +11,7 @@ public sealed class GraphEditDraft
     private readonly long _openingHistoryRevision;
     private readonly List<NodeDefinition> _nodes;
     private readonly List<EdgeState> _edges;
+    private readonly List<GraphState.CommentState> _comments;
     private readonly Dictionary<NodeDefinition, CanvasPoint> _positions = new(ReferenceEqualityComparer.Instance);
     private readonly Dictionary<NodeDefinition, string> _displayNames = new(ReferenceEqualityComparer.Instance);
     private readonly Dictionary<NodeDefinition, bool> _enabled = new(ReferenceEqualityComparer.Instance);
@@ -27,12 +28,15 @@ public sealed class GraphEditDraft
         _openingHistoryRevision = openingHistoryRevision;
         _nodes = workflow.Nodes.ToList();
         _edges = workflow.Connections.Select(edge => new EdgeState(edge, edge.SourcePort, edge.TargetPort)).ToList();
+        _comments = workflow.Comments.Select(comment => new GraphState.CommentState(comment, comment.Name, comment.Text,
+            comment.X, comment.Y, comment.Width, comment.Height, comment.ZIndex)).ToList();
     }
     internal WorkflowDefinition Workflow => _workflow;
     internal GraphState Opening => _opening;
     internal long OpeningHistoryRevision => _openingHistoryRevision;
     internal IReadOnlyList<NodeDefinition> Nodes => _nodes;
     internal IReadOnlyList<EdgeState> Edges => _edges;
+    internal IReadOnlyList<GraphState.CommentState> Comments => _comments;
     internal IReadOnlyDictionary<NodeDefinition, CanvasPoint> Positions => _positions;
     internal IReadOnlyDictionary<NodeDefinition, string> DisplayNames => _displayNames;
     internal IReadOnlyDictionary<NodeDefinition, bool> EnabledStates => _enabled;
@@ -78,6 +82,59 @@ public sealed class GraphEditDraft
         if (!_nodes.Any(candidate => ReferenceEquals(candidate, node))) throw new InvalidOperationException("节点不属于当前流程。");
         if (node.Position == position) { _positions.Remove(node); _moveOrder.Remove(node); }
         else { _positions[node] = position; _moveOrder[node] = checked(++_operationOrder); }
+    }
+    /// <summary>画布批注：新增（原件框选创建，CommentBox.cs:291-303 字段顺序一致）。</summary>
+    public void AddComment(string name, string text, double x, double y, double width, double height)
+    {
+        EnsureMutable(); ArgumentException.ThrowIfNullOrWhiteSpace(name);
+        if (_comments.Any(comment => comment.Name == name)) throw new InvalidOperationException("画布中已有同名批注。");
+        _comments.Add(new(null, name, text ?? string.Empty, x, y, width, height,
+            _comments.Count == 0 ? 0 : _comments.Max(comment => comment.ZIndex) + 1));
+    }
+    public void MoveComment(string name, double x, double y)
+    {
+        EnsureMutable(); var index = _comments.FindIndex(comment => comment.Name == name);
+        if (index < 0) throw new InvalidOperationException("批注不属于当前流程。");
+        _comments[index] = _comments[index] with { X = x, Y = y };
+    }
+    public void SetCommentText(string name, string text)
+    {
+        EnsureMutable(); var index = _comments.FindIndex(comment => comment.Name == name);
+        if (index < 0) throw new InvalidOperationException("批注不属于当前流程。");
+        _comments[index] = _comments[index] with { Text = text ?? string.Empty };
+    }
+    public void DeleteComment(string name)
+    {
+        EnsureMutable(); var index = _comments.FindIndex(comment => comment.Name == name);
+        if (index < 0) throw new InvalidOperationException("批注不属于当前流程。");
+        _comments.RemoveAt(index);
+    }
+    /// <summary>原件 VmCommentDecorator 的上移/下移：把该批注与相邻项交换层级。</summary>
+    public void RaiseComment(string name)
+    {
+        EnsureMutable(); var ordered = _comments.OrderBy(comment => comment.ZIndex).ToList();
+        var index = ordered.FindIndex(comment => comment.Name == name);
+        if (index < 0) throw new InvalidOperationException("批注不属于当前流程。");
+        if (index == ordered.Count - 1) return;
+        Reorder(ordered, index, index + 1);
+    }
+    public void LowerComment(string name)
+    {
+        EnsureMutable(); var ordered = _comments.OrderBy(comment => comment.ZIndex).ToList();
+        var index = ordered.FindIndex(comment => comment.Name == name);
+        if (index < 0) throw new InvalidOperationException("批注不属于当前流程。");
+        if (index == 0) return;
+        Reorder(ordered, index, index - 1);
+    }
+    private void Reorder(List<GraphState.CommentState> ordered, int from, int to)
+    {
+        for (var index = 0; index < ordered.Count; index++)
+        {
+            var position = index == from ? to : index == to ? from : index;
+            var current = ordered[index];
+            var replacement = _comments.FindIndex(comment => comment.Name == current.Name);
+            _comments[replacement] = current with { ZIndex = position };
+        }
     }
     public void RenameNode(NodeDefinition node, string displayName)
     {

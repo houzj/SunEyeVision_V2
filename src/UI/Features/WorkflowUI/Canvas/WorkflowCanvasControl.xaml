@@ -180,6 +180,64 @@
         </ItemsControl>
 
         <!-- 节点 -->
+        <!-- 画布批注（原件 CommentBox + CommentSource）：位于连线之上、节点之下。 -->
+        <ItemsControl x:Name="CanvasCommentItems" ItemsSource="{Binding DocumentCanvas.Comments}"
+                      MouseLeftButtonDown="CommentItems_MouseLeftButtonDown">
+            <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate>
+                    <Canvas/>
+                </ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+            <ItemsControl.ItemContainerStyle>
+                <Style TargetType="ContentPresenter">
+                    <Setter Property="Canvas.Left" Value="{Binding X}"/>
+                    <Setter Property="Canvas.Top" Value="{Binding Y}"/>
+                    <Setter Property="Panel.ZIndex" Value="{Binding ZIndex}"/>
+                </Style>
+            </ItemsControl.ItemContainerStyle>
+            <ItemsControl.ItemTemplate>
+                <DataTemplate>
+                    <Border Width="{Binding Width}" Height="{Binding Height}"
+                            Background="#33FFE082" BorderBrush="#FFB08A00" BorderThickness="1"
+                            MouseLeftButtonDown="Comment_MouseLeftButtonDown"
+                            MouseMove="Comment_MouseMove"
+                            MouseLeftButtonUp="Comment_MouseLeftButtonUp"
+                            MouseRightButtonUp="Comment_MouseRightButtonUp"
+                            ToolTip="双击编辑，拖动移动，右键删除或调整层级">
+                        <Grid>
+                            <TextBlock Text="{Binding Text}" Margin="6" TextWrapping="Wrap" IsHitTestVisible="False">
+                                <TextBlock.Style>
+                                    <Style TargetType="TextBlock">
+                                        <Setter Property="Visibility" Value="Visible"/>
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding IsEditing}" Value="True">
+                                                <Setter Property="Visibility" Value="Collapsed"/>
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </TextBlock.Style>
+                            </TextBlock>
+                            <TextBox Text="{Binding EditBuffer, UpdateSourceTrigger=PropertyChanged}" Margin="3"
+                                     AcceptsReturn="True" TextWrapping="Wrap" BorderThickness="0"
+                                     Background="Transparent"
+                                     LostFocus="CommentEdit_LostFocus" KeyDown="CommentEdit_KeyDown">
+                                <TextBox.Style>
+                                    <Style TargetType="TextBox">
+                                        <Setter Property="Visibility" Value="Collapsed"/>
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding IsEditing}" Value="True">
+                                                <Setter Property="Visibility" Value="Visible"/>
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </TextBox.Style>
+                            </TextBox>
+                        </Grid>
+                    </Border>
+                </DataTemplate>
+            </ItemsControl.ItemTemplate>
+        </ItemsControl>
+
         <ItemsControl x:Name="CanvasNodeItems" ItemsSource="{Binding DocumentCanvas.Nodes}">
             <ItemsControl.ItemsPanel>
                 <ItemsPanelTemplate>

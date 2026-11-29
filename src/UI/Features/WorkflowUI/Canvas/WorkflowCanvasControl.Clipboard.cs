@@ -15,6 +15,9 @@ public partial class WorkflowCanvasControl
         // 导入组合待 Group 范围决定，本批接"模块搜索"到现有搜索控件。
         var search = new MenuItem { Header = "模块搜索", InputGestureText = "Ctrl+F" }; menu.Items.Add(search);
         search.Click += (_, _) => _viewModel?.RequestWorkflowSearch();
+        // 原件批注：CommentBox 存在于画布并按流程保存（CommentBox.cs:87/291-303）。
+        var comment = new MenuItem { Header = "添加批注" }; menu.Items.Add(comment);
+        comment.Click += (_, _) => AddCommentAt(_canvasPastePoint);
         menu.Opened += (_, _) => {
             paste.IsEnabled=CanEditCanvas && _viewModel?.CanPasteCanvasSelection==true;
             PopulateCanvasToolContextMenu(menu,_canvasPastePoint);

@@ -86,6 +86,10 @@ public static class RoiDocumentRasterizer
         var center = shape.Get<RecordValue>("center");
         var y = center.Get<double>("y");
         var x = center.Get<double>("x");
+        // 卡尺 ROI 的检测区=其 N 个卡尺框的并集；排布与参数页/结果显示共用契约层 RoiCaliperBoxes，
+        // 保证画面上的框与执行端采样的位置一致（证据见 RoiCaliperBoxes 的注释）。
+        if (kind is "line-caliper" or "circle-caliper" or "sector-caliper")
+            return CaliperBoxes(shape, kind);
         if (kind == "rectangle")
         {
             HOperatorSet.GenRectangle2(out var rectangle, y, x,
@@ -105,6 +109,55 @@ public static class RoiDocumentRasterizer
         if (innerRadius == 0) return outer.Clone();
         using var inner = new HRegion(y, x, innerRadius);
         return outer.Difference(inner);
+    }
+
+    private static HRegion CaliperBoxes(RecordValue shape, string kind)
+    {
+        var width = shape.Get<double>("caliper-width");
+        var height = shape.Get<double>("caliper-height");
+        var count = checked((int)shape.Get<long>("caliper-num"));
+        var center = shape.Get<RecordValue>("center");
+        var origin = new Point2(center.Get<double>("x"), center.Get<double>("y"));
+        var boxes = kind switch
+        {
+            "line-caliper" => RoiCaliperBoxes.Line(Vertex(shape, "line-start"), Vertex(shape, "line-end"),
+                width, height, count),
+            "circle-caliper" => RoiCaliperBoxes.Circle(origin, shape.Get<double>("radius"),
+                shape.Get<double>("start-radians"),
+                shape.Get<double>("end-radians") - shape.Get<double>("start-radians"), width, height, count),
+            _ => RoiCaliperBoxes.Sector(origin, shape.Get<double>("radius"),
+                shape.Get<double>("start-radians"), shape.Get<double>("end-radians"), width, height, count)
+        };
+        HOperatorSet.GenEmptyRegion(out var empty);
+        var union = new HRegion(empty);
+        empty.Dispose();
+        try
+        {
+            foreach (var box in boxes)
+            {
+                HOperatorSet.GenRectangle2(out var rectangle, box.CenterY, box.CenterX,
+                    -box.AngleDegrees * Math.PI / 180, box.Width / 2, box.Height / 2);
+                using (rectangle)
+                using (var region = new HRegion(rectangle))
+                using (var next = union.Union2(region))
+                {
+                    var replacement = next.Clone();
+                    union.Dispose();
+                    union = replacement;
+                }
+            }
+            return union.Clone();
+        }
+        finally
+        {
+            union.Dispose();
+        }
+    }
+
+    private static Point2 Vertex(RecordValue shape, string member)
+    {
+        var point = shape.Get<RecordValue>(member);
+        return new Point2(point.Get<double>("x"), point.Get<double>("y"));
     }
 
     private static double Normalize(double value) => (value % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI);

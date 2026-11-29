@@ -5,7 +5,7 @@ using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Markup;
 using System.Windows.Media;
-using Apps.PcUI.Controls;
+using SunEyeVision.Plugin.Wpf.Native.Input.Interaction.Controls;
 
 namespace SunEyeVision.Plugin.Wpf.Native.Composition.ParameterPresentation.ParamTabControl;
 

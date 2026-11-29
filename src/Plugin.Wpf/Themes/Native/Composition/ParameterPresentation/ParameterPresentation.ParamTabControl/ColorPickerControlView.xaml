@@ -140,7 +140,7 @@
     </ResourceDictionary>
   </FrameworkElement.Resources>
   <Grid>
-    <PCControls:PopupButton Name="popupButton" Style="{StaticResource PopBtn}" Foreground="{Binding Foreground, ElementName=myControl}" DataContext="{Binding ElementName=myControl}">
+    <PCControls:PopupButton x:Name="popupButton" Style="{StaticResource PopBtn}" Foreground="{Binding Foreground, ElementName=myControl}" DataContext="{Binding ElementName=myControl}">
       <PCControls:PopupButton.SubContent>
         <DataTemplate>
           <Border BorderThickness="0" BorderBrush="#FFA9A9A9">

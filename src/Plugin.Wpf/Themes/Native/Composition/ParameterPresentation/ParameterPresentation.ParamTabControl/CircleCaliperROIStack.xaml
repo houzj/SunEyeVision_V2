@@ -63,7 +63,7 @@
             <TextBlock VerticalAlignment="Center" Text="{DynamicResource radius}" ToolTip="{DynamicResource radius}" />
           </localParamTab:LeftRightControl.LeftContent>
           <localParamTab:LeftRightControl.RightContent>
-            <vm_port_0:SliderArrangeFloat SliderTickFrequency="1" Minimum="0" Maximum="{x:Static vm_port_1:HikCoverCircle2.MaxRadius}" DragingChangedCommand="{Binding DragingChangedCommand, RelativeSource={RelativeSource Mode=TemplatedParent}}">
+            <vm_port_0:SliderArrangeFloat SliderTickFrequency="1" Minimum="0" Maximum="10000" DragingChangedCommand="{Binding DragingChangedCommand, RelativeSource={RelativeSource Mode=TemplatedParent}}">
               <vm_port_0:SliderArrangeBase.StartValue>
                 <MultiBinding Mode="TwoWay">
                   <MultiBinding.Converter>

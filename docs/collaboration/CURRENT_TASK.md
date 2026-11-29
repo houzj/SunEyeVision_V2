@@ -1,3 +1,10 @@
+**2026-11-30 参数控件 pending 40→12（B2 第二批）**：
+本批转正 12 个文件 / 6 组：颜色选择器三件套（`ColorPickerControlView`/`FirstItem`/`SecondItem`）、两台卡尺 ROI（`CircleCaliperROIStack`/`SectorCaliperStack`）、`ParamGroup`、`DataGridControl`。
+顺带修四处：① 同程序集 xmlns 不能带 `assembly=`（`PCCommon` 的 `ColorPickerControlView`）；② 同程序集控件必须 `x:Name`（`PopupButton` 的 `Name`）；③ `frequentlystyle.xaml` 的 `BooleanControl` 前缀指向不存在的 `Interaction.ListView`（既有悬空引用，改到 `ParamTabControl`）；④ 查明 `HikCoverCircle2.MaxRadius` 只是常量 `10000.0`（`PcUI/HikPcUI.ImageView/HikCoverCircle2.xaml.cs:21`），用字面量替代即解锁两台卡尺 ROI——不必先实现整个覆盖图元控件。
+剩余 12 个（6 组）改为"依赖未迁"并写明缺口：`ROIConfigControl`/`PreLoadPage` 缺 `ImageViewport`/`PresentationControls.BaseWindow`；`RoiSelecterCombine`/`ExportAlgorithm` 三件缺 `ParameterSchema`/`VmModuleTreeNode`/`IVmModule`/`VmModule`（原厂 VM.Core 类型）；`DynamicRunParamButton`/`DynamicRunParamDisplayWin` 缺 `ConfirmBaseWindow`/`DialogHandler`。
+验证：全量 Release 0 错误；`UI.Framework` 181/181（本批一次）。
+B2 仍未收口：转正≠接线，参数页整页与 C2 值变更联调未做；剩余 6 组需先迁对应基类/模型。
+
 **2026-11-30 参数控件组 pending 转正（B2 首批）**：
 关键事实：全仓 `.pending` 共 **417** 个——迁移件早已复制进仓但未参与编译，后续批次主要是"按依赖顺序转正 + 接线"，不是重搬。
 本批：参数控件组 40 个 pending → **净转正 18**（`Box3DROIStack`/`CircleMesROIStack`/`CoordinateROIStack`/`LineCaliperROIStack`/`LineROIStack`/`MatrixCircleROIStack`/`PointROIStack`/`PasswordTextBox` 等），并修 `ColorPickerControlView` 的 `PCCommon` xmlns（同程序集不能带 `assembly=`，否则 MC3074）。

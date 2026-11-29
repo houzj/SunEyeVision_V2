@@ -1,3 +1,4 @@
+using SunEyeVision.Plugin.Wpf.Controls.Foundation;
 using SunEyeVision.Plugin.Wpf.Native.Composition.ParameterPresentation.ParamTabControl;
 using SunEyeVision.Plugin.Wpf.Native.Numeric.ParameterPresentation.ParamTabControl;
 using System.Collections.Generic;

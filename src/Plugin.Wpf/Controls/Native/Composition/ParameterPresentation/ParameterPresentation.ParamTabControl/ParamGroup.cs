@@ -1,3 +1,4 @@
+using SunEyeVision.Plugin.Wpf.Native.Input.Interaction.Controls;
 using SunEyeVision.Plugin.Wpf.Native.Composition.ParameterPresentation.ParamTabControl;
 using SunEyeVision.Plugin.Wpf.Native.Numeric.ParameterPresentation.ParamTabControl;
 using System;
@@ -10,7 +11,6 @@ using System.Windows.Media;
 using SunEyeVision.Plugin.Wpf.Native.Dependencies.WriteableBitmapEx;
 using System.Windows.Media.Imaging;
 using SunEyeVision.Plugin.Wpf.Native.Common.Localization;
-using Apps.PcUI.Controls;
 using SunEyeVision.Plugin.Wpf.Native.Display.PresentationControls;
 using SunEyeVision.Plugin.Wpf.Native.Numeric.Presentation.Controls;
 

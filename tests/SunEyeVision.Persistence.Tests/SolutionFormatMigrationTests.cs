@@ -27,12 +27,13 @@ public sealed class SolutionFormatMigrationTests
         var reference = fields.GetProperty("image");
         Assert.Equal("Reference", reference.GetProperty("Kind").GetString());
         Assert.False(reference.TryGetProperty("OriginId", out _));
-        Assert.False(reference.TryGetProperty("RebindingReason", out _));
-        // 绑定本身（来源与转换方式）必须保留：迁移只删归因标记，不动语义。
+        // RebindingReason 属于变量生产端失效说明，迁移保留；只删 OriginId（连线 id 不再参与归属）。
+        Assert.Equal("自动图像来源对应的连线已删除，请重新选择图像来源。", reference.GetProperty("RebindingReason").GetString());
+        // 绑定本身（来源与转换方式）必须保留：迁移只删连线 id，不动语义。
         Assert.Equal("a", reference.GetProperty("Reference").GetProperty("NodeId").GetString());
         Assert.Equal("Automatic", reference.GetProperty("Conversion").GetString());
 
-        // 变量绑定的重绑原因是另一套机制，保留原值。
+        // RebindingReason 仍属于全局变量生产端变化的失效说明，迁移不动它（引用与变量两类都保留）。
         Assert.Equal("变量生产端已失效", fields.GetProperty("value").GetProperty("RebindingReason").GetString());
     }
 
@@ -47,7 +48,7 @@ public sealed class SolutionFormatMigrationTests
     [Theory]
     [InlineData(3)]
     [InlineData(4)]
-    [InlineData(7)]
+    [InlineData(8)]
     public void Versions_outside_the_readable_range_are_rejected(int version)
     {
         using var document = JsonDocument.Parse($"{{\"SchemaVersion\":{version}}}");

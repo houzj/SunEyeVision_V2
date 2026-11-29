@@ -14,8 +14,7 @@ public sealed class RuntimeQueryTests
         Assert.Equal(a,b);Assert.Equal(a.GetHashCode(),b.GetHashCode());Assert.NotEqual(a,Source("two","port.with.dot"));
         Assert.NotEqual(a,Source("one","port"));Assert.Equal("port.with.dot",a.PropertyName);
         Assert.Equal("port.with.dot",SunEyeVision.Plugin.Contracts.ParameterSettingCanonical.Deserialize(a.GetBindingPath()).PortId);
-        Assert.Equal(a,a.WithConnectionOwnership("edge"));
-        Assert.Equal("connection:edge",Assert.IsType<ReferenceSetting>(a.WithConnectionOwnership("edge").Binding).OriginId);
+        Assert.Equal("node",Assert.IsType<ReferenceSetting>(a.Binding).Reference.NodeId);Assert.Equal("one",Assert.IsType<ReferenceSetting>(a.Binding).Reference.ScopeId);
     }
     [Fact] public void Variable_identity_and_invalid_binding_are_explicit()
     {

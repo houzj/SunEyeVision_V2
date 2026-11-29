@@ -366,7 +366,7 @@ internal sealed class DeclaredFieldState : IDisposable
         (UnsetSetting, UnsetSetting) => true,
         (DisplayExpressionSetting a,DisplayExpressionSetting b)=>a.SameExpression(b),
         (ConstantSetting a, ConstantSetting b) => SameValue(a.Value, b.Value),
-        (ReferenceSetting a, ReferenceSetting b) => a.Conversion == b.Conversion && a.OriginId == b.OriginId
+        (ReferenceSetting a, ReferenceSetting b) => a.Conversion == b.Conversion
             && a.RebindingReason == b.RebindingReason && SameReference(a.Reference, b.Reference),
         (VariableSetting a, VariableSetting b) => a.Conversion==b.Conversion&&a.RebindingReason==b.RebindingReason
             &&SunEyeVision.Plugin.Wpf.Adapters.References.ReferenceSettingParts.SameSource(a.Reference,b.Reference)&&SameSelection(a.Reference.Selection,b.Reference.Selection),

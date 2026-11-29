@@ -52,8 +52,6 @@ internal sealed class ExecutionBindingPlan
                     if (setting is ReferenceSetting reference)
                     {
                         if (!string.IsNullOrEmpty(reference.RebindingReason)) throw new ArgumentException(reference.RebindingReason);
-                        if (ReferenceOwnershipError(workflow, node, id, reference) is { } ownershipError)
-                            throw new ArgumentException(ownershipError);
                         var result = service.CompileBinding(reference.Reference, target, actualScope, reference.Conversion, behavior);
                         compiled.Add(id, result.Plan ?? throw new ArgumentException(result.Diagnostic?.Message ?? "引用没有就绪。"));
                     }
@@ -106,27 +104,4 @@ internal sealed class ExecutionBindingPlan
         return null;
     }
 
-    private static string? ReferenceOwnershipError(ExecutionWorkflowSnapshot workflow,
-        ExecutionNodeSnapshot node, string fieldId, ReferenceSetting setting)
-    {
-        if (setting.OriginId is null) return null;
-        const string prefix = "connection:";
-        if (!setting.OriginId.StartsWith(prefix, StringComparison.Ordinal) || setting.OriginId.Length == prefix.Length)
-            return "自动来源归属不是有效的连线标识。";
-        var reference = setting.Reference;
-        TypeRef? selected = reference.Type;
-        foreach (var member in reference.MemberFieldPath)
-        {
-            if (selected?.Shape != ValueShape.Record) { selected = null; break; }
-            selected = selected.Fields.SingleOrDefault(field => field.Id == member)?.Type;
-        }
-        if (node.Schema.WorkflowImageInputId != fieldId || selected != TypeRef.ResourceOf(ResourceKind.Image)
-            || reference.Selection is not BindingSelection.AllItems || setting.Conversion != BindingConversion.Automatic
-            || (reference.ScopeId ?? workflow.WorkflowId) != workflow.WorkflowId)
-            return "自动图像来源的字段、引用或工作流归属不一致。";
-        var edges = workflow.ControlEdges.Where(edge => edge.Id == setting.OriginId[prefix.Length..]).ToArray();
-        if (edges.Length != 1 || edges[0].TargetNodeId != node.NodeId || edges[0].SourceNodeId != reference.NodeId)
-            return "自动图像来源对应的连线不存在或不属于当前来源与目标节点。";
-        return null;
-    }
 }

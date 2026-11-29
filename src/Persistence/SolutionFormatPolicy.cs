@@ -7,8 +7,8 @@ namespace SunEyeVision.Persistence;
 /// <summary>Solution document format, separate from plugin contract and parameter-codec versions.</summary>
 public static class SolutionFormatPolicy
 {
-    /// <summary>当前写出版本。6：删除引用绑定的 OriginId / RebindingReason（原厂无悬空绑定语义）。</summary>
-    public const int Current = 6;
+    /// <summary>当前写出版本。7：引用绑定不再携带 OriginId（原厂无"连线 id"这种绑定真值）。</summary>
+    public const int Current = 7;
 
     /// <summary>能直接读入的最低版本；更早的格式不再兼容（rule-008 零兼容）。5 → 6 由 <see cref="UpgradeToCurrent"/> 迁移。</summary>
     public const int MinimumReadable = 5;
@@ -70,7 +70,7 @@ public static class SolutionFormatPolicy
 
     /// <summary>
     /// 把旧格式升级到当前格式（只做结构迁移，不解释字段语义）。
-    /// 5 → 6：引用绑定（<c>Kind=Reference</c>）删除 <c>OriginId</c> 与 <c>RebindingReason</c>；
+    /// 旧版 → 7：引用绑定（<c>Kind=Reference</c>）删除 <c>OriginId</c>；
     /// 绑定真值改由连接图派生，旧方案保留字段值本身（其它成员不动）。
     /// 变量绑定（<c>Kind=Variable</c>）的 <c>RebindingReason</c> 是生产绑定校验，不属于本次迁移。
     /// </summary>
@@ -93,7 +93,6 @@ public static class SolutionFormatPolicy
                                     && string.Equals(name, "Reference", StringComparison.Ordinal))
                                 {
                                     setting.Remove("OriginId");
-                                    setting.Remove("RebindingReason");
                                 }
         root["SchemaVersion"] = Current;
         return root.ToJsonString();

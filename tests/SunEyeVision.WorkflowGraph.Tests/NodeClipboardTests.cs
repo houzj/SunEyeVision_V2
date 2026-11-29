@@ -21,7 +21,7 @@ public sealed class NodeClipboardTests
   Assert.Equal(2,receipt.Nodes.Count);var copied=Assert.Single(receipt.Connections);Assert.Equal(4,f.Session.GetNodes(f.Root.Id).Count);
   var copySource=receipt.Nodes.Single(node=>node.ToolType=="ImageLoad");var copyTarget=receipt.Nodes.Single(node=>node.ToolType=="BlobAnalysis");
   var binding=Assert.IsType<ReferenceSetting>(copyTarget.Configuration.Fields.Read("input.image"));
-  Assert.Equal(copySource.Id,binding.Reference.NodeId);Assert.Equal(f.Root.Id,binding.Reference.ScopeId);Assert.Null(binding.OriginId);
+  Assert.Equal(copySource.Id,binding.Reference.NodeId);Assert.Equal(f.Root.Id,binding.Reference.ScopeId);
   Assert.Equal(copySource.Id,ParameterSettingCanonical.Deserialize(copyTarget.SelectedDisplayReference!).NodeId);
   Assert.Equal(copyTarget.SelectedDisplayReference,copyTarget.DisplayOverlays!.Background);
   Assert.Equal(copyTarget.Id,ParameterSettingCanonical.Deserialize(copyTarget.DisplayOverlays.Slots[1]!).NodeId);
@@ -68,7 +68,7 @@ public sealed class NodeClipboardTests
   var fragment=f.Session.CaptureNodeClipboard(f.Root.Id,new[]{b});var pasted=f.Session.PasteNodeClipboard(f.Root.Id,fragment,new CanvasPoint(400,200));
   var copied=Assert.Single(pasted.Connections);Assert.Equal(a.Id,copied.SourceNodeId);Assert.NotEqual(edge.Id,copied.Id);
   var binding=Assert.IsType<ReferenceSetting>(Assert.Single(pasted.Nodes).Configuration.Fields.Read("input.image"));
-  Assert.Equal(a.Id,binding.Reference.NodeId);Assert.Null(binding.OriginId);
+  Assert.Equal(a.Id,binding.Reference.NodeId);
  }
  [Fact] public void Paste_reads_configuration_after_later_source_edit()
  {
@@ -116,7 +116,7 @@ public sealed class NodeClipboardTests
   var copiedSource=result.Nodes.Single(node=>node.ToolType=="ImageLoad");var copiedTarget=result.Nodes.Single(node=>node.ToolType=="BlobAnalysis");
   var binding=Assert.IsType<ReferenceSetting>(copiedTarget.Configuration.Fields.Read("input.image"));
   Assert.Equal(copiedSource.Id,binding.Reference.NodeId);Assert.Equal(target.Id,binding.Reference.ScopeId);
-  Assert.Null(binding.OriginId);
+  
   var before=session.HistoryEntries.Count;var outside=session.CaptureNodeClipboard(source.Id,new[]{originalTarget});
   Assert.ThrowsAny<Exception>(()=>session.PasteNodeClipboard(target.Id,outside,new CanvasPoint(500,200)));
   Assert.Equal(before,session.HistoryEntries.Count);Assert.Equal(2,session.GetNodes(target.Id).Count);

@@ -57,13 +57,7 @@ namespace SunEyeVision.Plugin.Editing.Wpf.Execution.Parameters
                 _ => throw new ArgumentException("来源必须是具有作用域的节点引用或有效变量引用。", nameof(value))
             };
         }
-        public string? AutomaticConnectionId => (Binding as ReferenceSetting)?.OriginId is { } origin && origin.StartsWith("connection:", StringComparison.Ordinal) ? origin[11..] : null;
         public string? SourceWorkflowId => (Binding as ReferenceSetting)?.Reference.ScopeId;
-        public AvailableDataSource WithConnectionOwnership(string? connectionId)
-        {
-            if (Binding is not ReferenceSetting reference) throw new InvalidOperationException("变量来源不能拥有连接来源。");
-            var copy = (AvailableDataSource)MemberwiseClone(); copy._binding = reference with { OriginId = connectionId is null ? null : "connection:" + connectionId }; return copy;
-        }
         /// <summary>A detached runtime value; candidate and editor objects keep their original values.</summary>
         public AvailableDataSource WithRuntimeValue(object? value)
         {

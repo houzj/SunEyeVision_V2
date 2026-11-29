@@ -144,7 +144,6 @@ public sealed class RootCollectionTests
         Assert.Equal(root.Id, binding.Reference.ScopeId);
         Assert.Equal("output.image", binding.Reference.PortId);
         Assert.Equal(new[] { "data" }, binding.Reference.MemberFieldPath);
-        Assert.Equal("connection:" + edge.Id, binding.OriginId);
         Assert.True(string.IsNullOrWhiteSpace(binding.RebindingReason));
     }
     [Fact]

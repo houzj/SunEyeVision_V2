@@ -15,7 +15,7 @@ public sealed class FragmentBuilderTests
  {
   var type=TypeRef.ScalarOf(ScalarKind.Int64);var port=new Port("parameter",type,EditModes:FieldEditModes.Constant|FieldEditModes.Reference);
   var sourceReference=new OutputReference("a","output",type,scopeId:"source");
-  var fields=new FieldSettings(new[]{port},new Dictionary<string,ParameterSetting>{{"parameter",new ReferenceSetting(sourceReference,OriginId:"connection:edge")}});
+  var fields=new FieldSettings(new[]{port},new Dictionary<string,ParameterSetting>{{"parameter",new ReferenceSetting(sourceReference)}});
   var original=new ToolConfiguration("tool",fields,new Dictionary<string,ConstantSetting>{{"parameter",new ConstantSetting(12L)}},parameterBindingOrder:new[]{"parameter"});
   var empty=new ToolConfiguration("tool",new FieldSettings(Array.Empty<Port>(),new Dictionary<string,ParameterSetting>()));
   var nodes=new[]{new FragmentNodeSnapshot("a","tool","源1",true,new(10,20),140,90,null,null,null,empty),new FragmentNodeSnapshot("b","tool","目标2",true,new(30,40),140,90,null,null,null,original)};
@@ -26,7 +26,7 @@ public sealed class FragmentBuilderTests
   var first=Build();var second=Build();Assert.NotSame(first.Nodes[0],second.Nodes[0]);Assert.Equal(first.Nodes.Select(node=>node.Id),second.Nodes.Select(node=>node.Id));
   Assert.Equal("new-edge",Assert.Single(first.Edges).Id);Assert.Equal(new CanvasPoint(115,225),Assert.Single(first.Edges).ManualPathPoints![0]);
   var binding=Assert.IsType<ReferenceSetting>(first.NodeMap["b"].Configuration.Fields.Read("parameter"));
-  Assert.Equal("new-a",binding.Reference.NodeId);Assert.Equal("unpublished-target",binding.Reference.ScopeId);Assert.Equal("connection:new-edge",binding.OriginId);
+  Assert.Equal("new-a",binding.Reference.NodeId);Assert.Equal("unpublished-target",binding.Reference.ScopeId);
   Assert.Null(first.NodeMap["b"].Configuration.ReadCurrentParameter("parameter"));
   Assert.Equal(12L,original.ReadCurrentParameter("parameter")!.Value);Assert.Equal("a",Assert.IsType<ReferenceSetting>(original.Fields.Read("parameter")).Reference.NodeId);
  }

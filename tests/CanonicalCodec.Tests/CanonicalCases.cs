@@ -16,7 +16,7 @@ internal static class CanonicalCases
         ["null"]=new ConstantSetting(null),["array"]=new ConstantSetting(new double[]{-0d,1.5,123456.25}),
         ["sequence"]=new ConstantSetting(new SequenceValue(Numbers,new object?[]{1L,2L})),
         ["record"]=new ConstantSetting(new RecordValue(Record,new Dictionary<string,object?>{{"文本","字<段"},{"整数",7L}})),
-        ["reference"]=new ReferenceSetting(Nested,BindingConversion.Automatic,"connection:<1>","重选"),
+        ["reference"]=new ReferenceSetting(Nested,BindingConversion.Automatic,"重选"),
         ["variable"]=new VariableSetting(Variable,BindingConversion.Automatic,"变量缺失"),
         ["expression"]=new DisplayExpressionSetting("值:{宽度}/{本地}",new[]{new DisplayExpressionSlot("宽度",Resource),new DisplayExpressionSlot("本地",new ResultFieldPath("端口",new[]{"值"}),"F2")})
     };

@@ -255,7 +255,7 @@ public sealed partial class DeclaredFieldRow
                 || _setting is not (ReferenceSetting or VariableSetting))
                 return false;
             var needsConfirmation = _setting is ReferenceSetting current
-                ? current.OriginId is not null || !string.IsNullOrEmpty(current.RebindingReason)
+                ? !string.IsNullOrEmpty(current.RebindingReason)
                 : !string.IsNullOrEmpty(((VariableSetting)_setting).RebindingReason);
             if (!needsConfirmation && _state.EditError.Length == 0) return false;
             var revision = candidateRevision;

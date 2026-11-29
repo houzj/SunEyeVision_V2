@@ -51,10 +51,10 @@ public static class DeclaredFieldJson
             }
             else if(kind.GetString()=="Reference")
             {
-                Exact(item,"Kind","Reference","Conversion","OriginId","RebindingReason");var name=item.GetProperty("Conversion").GetString();
+                Exact(item,"Kind","Reference","Conversion","RebindingReason");var name=item.GetProperty("Conversion").GetString();
                 if(!Enum.TryParse<BindingConversion>(name,false,out var conversion)||!Enum.IsDefined(conversion)||conversion.ToString()!=name)
                     throw new JsonException("Unknown binding conversion.");
-                setting=new ReferenceSetting(SunEyeVision.Plugin.Contracts.ParameterSettingCanonical.Deserialize(item.GetProperty("Reference").GetRawText(),behavior),conversion,item.GetProperty("OriginId").GetString(),item.GetProperty("RebindingReason").GetString());
+                setting=new ReferenceSetting(SunEyeVision.Plugin.Contracts.ParameterSettingCanonical.Deserialize(item.GetProperty("Reference").GetRawText(),behavior),conversion,RebindingReason: item.GetProperty("RebindingReason").GetString());
             }
             else if(kind.GetString()=="Variable")
             {

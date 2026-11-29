@@ -555,7 +555,6 @@ public sealed class EditorDebugSessionTests
   Assert.Equal(source.Id, imageReference.Reference.NodeId);
   Assert.Equal("output.image", imageReference.Reference.PortId);
   Assert.Equal(new[] { "data" }, imageReference.Reference.MemberFieldPath);
-  Assert.Equal("connection:" + connectionId, imageReference.OriginId);
   Assert.Null(reopened.AcquirePublishedResult(fixture.Root.Id, blob.Id));
   fixture.Run();
   using (var publishedSource = reopened.AcquirePublishedResult(fixture.Root.Id, source.Id))

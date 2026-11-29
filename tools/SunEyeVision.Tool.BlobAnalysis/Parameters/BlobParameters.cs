@@ -112,7 +112,7 @@ public static class BlobFixtureInputs
                 first = source with { Reference = reference };
                 identity = key;
             }
-            else if (key != identity || first.Conversion != source.Conversion || first.OriginId != source.OriginId ||
+            else if (key != identity || first.Conversion != source.Conversion ||
                 first.RebindingReason != source.RebindingReason)
                 return new UnsetSetting();
         }

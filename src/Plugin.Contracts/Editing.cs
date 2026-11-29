@@ -4,7 +4,7 @@ namespace SunEyeVision.Plugin.Contracts;
 public abstract record ParameterSetting;
 public sealed record ConstantSetting(object? Value) : ParameterSetting;
 public sealed record ReferenceSetting(OutputReference Reference, BindingConversion Conversion = BindingConversion.Automatic,
-    string? OriginId = null, string? RebindingReason = null) : ParameterSetting;
+    string? RebindingReason = null) : ParameterSetting;
 /// <summary>Remove an optional setting. Distinct from a present null or a present empty collection.</summary>
 public sealed record UnsetSetting : ParameterSetting;
 /// <summary>UI-neutral transactional edit session. Invalid drafts never replace committed values.</summary>

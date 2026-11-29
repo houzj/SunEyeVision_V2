@@ -231,7 +231,7 @@ public static class ParameterSettingCanonical
                 writer.WriteEndArray();
             }
             else if(setting is ReferenceSetting reference)
-            {writer.WriteString("Kind","Reference");writer.WritePropertyName("Reference");writer.WriteRawValue(Serialize(reference.Reference));writer.WriteString("Conversion",reference.Conversion.ToString());writer.WriteString("OriginId",reference.OriginId);writer.WriteString("RebindingReason",reference.RebindingReason);}
+            {writer.WriteString("Kind","Reference");writer.WritePropertyName("Reference");writer.WriteRawValue(Serialize(reference.Reference));writer.WriteString("Conversion",reference.Conversion.ToString());writer.WriteString("RebindingReason",reference.RebindingReason);}
             else if(setting is VariableSetting variable)
             {writer.WriteString("Kind","Variable");writer.WritePropertyName("Reference");writer.WriteRawValue(Serialize(variable.Reference));writer.WriteString("Conversion",variable.Conversion.ToString());writer.WriteString("RebindingReason",variable.RebindingReason);}
             else throw new JsonException("Persistent Unset must be absent.");

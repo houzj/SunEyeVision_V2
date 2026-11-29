@@ -393,7 +393,7 @@ internal static class Program
     {
         var draft = session.Editing.Host.BeginEdit(workflowId, blobId);
         if (draft.Configuration.Fields.Read("input.image") is not ReferenceSetting { RebindingReason: null } image ||
-            image.OriginId != "connection:" + wireId || image.Reference.ScopeId != workflowId ||
+            image.Reference.ScopeId != workflowId ||
             image.Reference.NodeId != sourceId || image.Reference.PortId != "output.image" ||
             !image.Reference.MemberFieldPath.SequenceEqual(new[] { "data" }))
             throw new Exception("Blob 的图像输入必须由真实节点连线建立，并保留图像成员和连线归属。");

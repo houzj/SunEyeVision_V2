@@ -32,7 +32,42 @@ public sealed class CircleFindOutput : IToolOutput, IToolResultGeometryOutput, I
         AddBoxes(CircleFindSchema.DetectCaliperBoxOutput, ResultGeometryRole.DetectCaliperBox);
         // 原厂 Display.xml:92「ROI」Type="rect"：本次生效的检测区域，按检测区域槽位绘制。
         AddSingle(CircleFindSchema.RoiOutput, ResultGeometryRole.Inspection);
+        AddAnnulus();
         return new ResultGeometrySnapshot(sourceFrame, RoiDeclarations.ImageFrame, passed, groups);
+
+        void AddAnnulus()
+        {
+            if (!values.Contains(CircleFindSchema.AnnulusOutput) || values.Get<object?>(CircleFindSchema.AnnulusOutput) is not SequenceValue items)
+                return;
+            var shapes = new List<RecordValue>();
+            foreach (var item in items)
+            {
+                if (item is not RecordValue annulus) throw new ArgumentException("扇环必须是已声明的扇环记录。");
+                var center = annulus.Get<RecordValue>("center");
+                var inner = annulus.Get<double>("inner-radius");
+                var outer = annulus.Get<double>("outer-radius");
+                var start = annulus.Get<double>("start-radians");
+                var end = annulus.Get<double>("end-radians");
+                // 记录值是 float32，2π 会被舍入到略大于 2π；夹回整圆，不因舍入丢掉扇环。
+                if (end - start > 2 * Math.PI) end = start + 2 * Math.PI;
+                var sweep = end - start;
+                // 原厂只声明外径时（整圆搜索环）内径为 0；卡尺形状没写起止角时扫掠为 0，
+                // 此时不发布扇环几何（输入合法，不是运行错误）。
+                if (!(outer > inner) || !double.IsFinite(sweep) || Math.Abs(sweep) < 1e-9) continue;
+                shapes.Add(new RecordValue(RoiDeclarations.Shape, new Dictionary<string, object?>
+                {
+                    ["kind"] = "annulus",
+                    ["center"] = new PointGeometry(RoiDeclarations.ImageFrame,
+                        new Point2(center.Get<double>("x"), center.Get<double>("y"))),
+                    ["inner-radius"] = inner,
+                    ["outer-radius"] = outer,
+                    ["start-radians"] = start,
+                    ["end-radians"] = end
+                }));
+            }
+            if (shapes.Count != 0)
+                groups.Add(new ResultGeometryGroup(ResultGeometryRole.Annulus, ResultGeometryCoverage.Explicit, shapes));
+        }
 
         void AddSingle(string port, ResultGeometryRole role)
         {

@@ -209,6 +209,13 @@ public sealed class CircleFindExecutionTests
         // 原厂「ROI」对象（Display.xml:92，rect）：本次生效的检测区域按检测区域槽位绘制。
         var inspection = Assert.Single(geometry.Groups, group => group.Role == ResultGeometryRole.Inspection);
         var roi = Assert.Single(inspection.Shapes);
+        // 扇环检测区域：整图模式按 [最小半径, 最大半径] 合成（默认 10..100，整圆）。
+        var annulus = Assert.Single(geometry.Groups, group => group.Role == ResultGeometryRole.Annulus);
+        var arc = Assert.Single(annulus.Shapes);
+        Assert.Equal("annulus", arc.Get<string>("kind"));
+        Assert.Equal(10d, arc.Get<double>("inner-radius"));
+        Assert.Equal(100d, arc.Get<double>("outer-radius"));
+        Assert.Equal(2 * Math.PI, arc.Get<double>("end-radians") - arc.Get<double>("start-radians"), 4);
         Assert.Equal("rectangle", roi.Get<string>("kind"));
         Assert.Equal(Size, roi.Get<double>("width"));
         Assert.Equal(Size, roi.Get<double>("height"));

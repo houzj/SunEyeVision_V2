@@ -411,5 +411,31 @@ S7 执行端与结果输出（<code>CaliperBox</code>/<code>DetectCaliperBox</co
 <tr><td>卡尺数量即时重排（尝试结果）</td><td>尝试把「卡尺数量」30 改为 10：坐标点击与键盘输入在本机自动化通道下未写入（数值仍为 30），因此<b>实机重排未取得</b>；该结论仍只由源码级证据支撑（<code>ROIBindingPath=CaliperNum</code> → 参数行与 ROI 几何同一值），<b>不得据此声称已验证重排行为</b>。方案取值未被改动</td></tr>
 </table>
 
+
+<h2>十四、S3（卡尺数量单源）与 S7（执行算法）取证（2026-11-29 第 5 轮）</h2>
+<p>本轮只取证、不改代码。目的：把「卡尺数量同步」与「执行端算法」两件事的证据边界划清，供后续一次性实施。</p>
+
+<h3>14.1 S3 已闭合：卡尺数量只有一份值，参数行是 ROI 对象的双向编辑口</h3>
+<table>
+<tr><th>环节</th><th>原厂实现（文件:行号）</th><th>语义</th></tr>
+<tr><td>参数行绑定路径</td><td><code>decompiled/XmlParser/Apps.XmlParser/Apps.XmlParser.ParamTab/Integer_CircleFind.cs:14-27</code></td><td><code>BindingPathA = "ROISourceData.CurROIData." + ROIBindingPath</code>；<code>ROISourceData</code> = 同名的 <code>RoiType</code> 节点（<code>:40-53</code>）</td></tr>
+<tr><td>ROI 对象对外暴露</td><td><code>…/ROISelecter.cs:248-262</code></td><td><code>CurROIData</code> 是当前 <code>IROI</code>（含 <code>CaliperNum</code>），setter 触发 <code>OnPropertyChanged("CurROIData")</code></td></tr>
+<tr><td>几何默认数量</td><td><code>decompiled/PcUi/HikPcUI.ImageView/HikCircleCaliperRoiParameter.cs:7,19-31</code>；<code>…/HikLineCaliperRoiParameter.cs:9</code></td><td>圆卡尺默认 <b>30</b>、直线卡尺默认 <b>6</b>；属性 setter 走 <code>NotifyPropertyChanged("CaliperNum")</code>，图像控件据此重排</td></tr>
+<tr><td>下发到算法</td><td><code>…/ROILineCaliper.cs</code>（结构体成员 <code>CaliperNum</code>，<code>GetIROI/UpdateIROI</code> 双向）；<code>…/RoiStruct.cs:325-381</code>（<code>LineCaliperGetReq/CircleCaliperGetReq</code> 打包 <code>CaliperNum</code>）</td><td>ROI 结构体是唯一真值，UI 与算法请求都从它取值</td></tr>
+<tr><td>区间夹取</td><td><code>Integer_CircleFind.cs:55-70</code></td><td>外部改值经 <code>ExternValueChangedCommand</code> 夹到 [Min,Max] 再触发 <code>ValueChanged</code>（3..1000 / 2..1000）</td></tr>
+<tr><td>算法参数表</td><td><code>…/IMVSCircleFindModuAlgorithm.xml:31-34</code></td><td>算法参数表里仍有 <code>RadNum</code>（默认 30），由参数行按 <code>AlgorithmIndex=0x0006</code> 下发——即“界面一份值、算法一份声明默认值”，不是两份真值</td></tr>
+</table>
+<p><b>结论（可直接实施）</b>：真值 = ROI 几何的 <code>caliper-num</code>。参数行只是它的双向编辑口；新画出的卡尺取几何默认值（圆 30 / 线 6），随后行值随选中对象变化；改行 = 改几何 = 立即重排；算法参数取同一值下发。<b>我方偏差</b>：设置里另存一份 <code>rad-num/ray-num</code>（默认 30/20），与几何 <code>caliper-num</code>（圆 30 / 线 6）互不联动，直线因此出现“设置 20、画面 6”。实施口径：行与几何合并为同一份值（几何为准），把绘制默认值改为取行值，改行立即写回几何；直线默认值不再是 6。</p>
+
+<h3>14.2 S7 取证边界：算法是原生 C++（IPP 系），接口层可取、内部数学需定点逆向</h3>
+<table>
+<tr><th>项</th><th>实测</th><th>含义</th></tr>
+<tr><td>模块主程序集</td><td><code>IMVSCircleFindModu.dll</code> 223,744 B；<code>IMVSLineFindModu.dll</code> 218,112 B；PE32+ 且 CLR 目录 RVA = 0</td><td><b>无托管代码</b>，不能用反编译看算法</td></tr>
+<tr><td>依赖链</td><td>两模块均导入 <code>mvdcirclefindcpp/mvdlinefindcpp</code>、<code>mvdimagecpp</code>、<code>mvdpositionfixcpp</code>、<code>mvdprepromaskcpp</code>、<code>mvdshapecpp</code></td><td>算法本体在 MVD 家族库，不在模块 dll</td></tr>
+<tr><td>算法库规模</td><td><code>x64\MVDCircleFindCpp.dll</code> 45,568 B；其依赖 <code>mvd_algorithm.dll</code> <b>52,688,896 B</b>，导入 <code>ippi.dll/ippcc.dll/libmmd.dll/svml_dispmd.dll</code></td><td>基于 Intel IPP 的自研算法栈，<b>不是 HALCON</b>；52MB 共享库意味着“逐算子复刻”不现实</td></tr>
+<tr><td>接口层（已可读）</td><td><code>…/RoiParamExtern.cs:12-55</code>（ROI → 归一化二进制：类型字节 + 归一化 float）；<code>RoiStruct.cs</code> 各 <code>*GetReq</code> 的文本请求格式；<code>CircleFindResult.cs/LineFindResult.cs</code> 结果成员</td><td>“输入怎么打包、结果有哪些字段”已取证，可据此定契约与结果结构</td></tr>
+</table>
+<p><b>结论</b>：S7 的“接口与参数语义”已具备（Cs + XmlParser + AlgorithmTab/Algorithm/Display），<b>缺的是内部数学</b>（逐点求边阈值/极性/剔除规则、初定位、拟合方式 Huber/Tukey 的具体实现）。这部分只能对 MVD 家族库做原生定点分析，或用黑盒实测反推语义；在取得之前不实现、不声称与原厂同构。建议把 S7 拆成两步：S7-1 接口+参数语义落地（可立即做，产出结果结构正确的骨架与诊断），S7-2 算法本体（需 Ghidra 定点分析 + 黑盒对照，另行评估）。</p>
+
 </body>
 </html>

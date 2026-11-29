@@ -218,5 +218,15 @@ code{background:#f6f8fa;padding:1px 5px;border-radius:4px;font-family:Consolas,m
 <tr><td>S1</td><td>圆查找形状白名单先实现 <code>Box + CircleCaliper</code>；<code>SectorCaliper</code> 待实机核对后再定</td></tr>
 </table>
 
+<h3>12.6 已落地的共享前置：卡尺框排布 <code>RoiCaliperBoxes</code></h3>
+<p>为避免“画面画的框”和“算法采样的框”两套算法，已把原厂控件的排布规则提取到契约层
+<code>src/Plugin.Contracts/RoiCaliperBoxes.cs</code>：<code>Line(start,end,width,height,count)</code> 按
+<code>i/(N+1)</code> 均分、框角取基线方向；<code>Circle/Sector(center,radius,start,sweep,...)</code> 按
+<code>360°/N</code> 等分、第一格从半步起算、框角取径向角——逐条对应
+<code>LineCaliperROI.cs:483-519</code> 与 <code>CircleCaliperROI.cs:530-556</code>，并沿用
+<code>RoiGeometryEditing.cs:104-109</code> 的宽≥1/高≥3/数量≥1 校验。
+用例 <code>tests/SunEyeVision.Plugin.SDK.Tests/RoiCaliperBoxesTests.cs</code> 8 条全绿（均分位置、对角基线角度、圆周半步起算、扇形范围、越界与退化输入）。
+S7 执行端与结果输出（<code>CaliperBox</code>/<code>DetectCaliperBox</code>）直接复用这份排布，不再各写一份。</p>
+
 </body>
 </html>

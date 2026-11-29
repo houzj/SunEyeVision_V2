@@ -1,3 +1,12 @@
+**2026-11-29 C2-1 完成：结果行投影下沉到框架层（GAP-03 部分关闭）**：
+改了什么：新增 `src/Plugin.Runtime/Results/ResultRowProjection.cs`——`ResultRowProjectionReader.Project(rows, descriptor, appearance, stillCurrent)` 一次产出每行「身份 + 判定 + 矩形四件套标量 / 圆 / 直线 / 质心 / 内接矩形」，并把原来只有 UI 在做的三件判定搬进来：身份重复抛「结果显示对象身份重复。」、声明了圆/直线但该行没有抛「主图形缺少已声明的圆几何。/…直线几何。」、内接矩形形状不符抛「内接矩形不是有效的有向矩形。」；显示项不可见时**不解析**对应成员（与原实现同义：关掉显示就不因缺值报错）。
+UI 侧（`src/UI/Services/Images/ResultWorkspacePresenter.Display.cs`）只保留「取投影 → 画」：OK/NG 色、选中 `#FFFF00`、线宽、`receipt.Frame`/`receipt.Coordinates` 坐标域重声明仍在 UI——这些是宿主绘制策略，声明里没有，故不下沉。风险项已守住：选中按发布 element-id（`row.Identity`），不因覆盖层帧不同而丢；"声明与实际不符"照旧抛，未被吞成空图元。
+新增用例 `tests/SunEyeVision.UI.Tests/ResultRowProjectionTests.cs`（`Scope=Framework`，6 条）。
+验证：`Run-FrameworkAcceptance.ps1` 完整跑（Foundation 重建 + 全量 Release 构建）**17 组 0 失败**，合计 **1265 项**（UI.Framework 167→173）。
+未做：贯穿线/基准点/运行点尚未接入投影（C2-2，依赖位置修正计算与直线查找 `display.through-line` 显示行）。
+未验：真实图像上的覆盖层观感（颜色/线宽/选中）需界面人工确认——本次只搬语义，绘制参数一行未改。
+
+
 **2026-11-29 B3 收口：原厂参数页无"确定/取消"，关窗语义按即时生效对齐**：
 取证范围与结果：① `grep "确定"/"取消"` 全反编译树**无字面量命中**（文案走 `zh-cn.xaml` 键，非硬编码）；② `XmlParser/Apps.XmlParser.ParamTab/` 宿主目录（`AlgorithmTabRoot.cs` 等）与 `ModuleControls` **无 `CancelCommand`/`RevertCommand`/取消编辑**；③ 唯一的 `确定|取消` 命中在 `FormatModuleControl/Format.cs`，属格式化对话框，不是模块参数页。
 结论（证据等级：②配置/源码缺失 + ③行为推断，**不是①级正向引用**）：原厂模块参数是**改即生效**，参数页没有"未确定即丢弃"。我方 `TryCommitBeforeClose`（关窗提交、失败不阻断）在可观察行为上与之一致，因此**不改**关窗策略；如后续取到参数页截图证实存在取消语义，再按证据调整。

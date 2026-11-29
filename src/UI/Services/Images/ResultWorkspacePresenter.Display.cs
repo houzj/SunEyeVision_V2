@@ -4,6 +4,7 @@ using System.Windows.Media;
 using System.Windows.Threading;
 using SunEyeVision.Plugin.Contracts;
 using SunEyeVision.Plugin.Contracts.Results.Presentation;
+using SunEyeVision.Plugin.Runtime;
 using SunEyeVision.Plugin.Wpf.Adapters.Regions;
 using SunEyeVision.Plugin.Wpf.Controls.Native.Composition.Results.ResultShell;
 using SunEyeVision.Plugin.Wpf.Presenters.Display;
@@ -208,7 +209,7 @@ internal sealed partial class ResultWorkspacePresenter
                 }
                 var outlines=new List<NativeOutlineOverlay>();
                 var rectangles=new List<NativeMeasuredRectangle>();
-                var geometry=new List<NativeGeometryOverlay>();var texts=new List<NativeTextOverlay>();var ids=new HashSet<long>();long textCharacters=0;
+                var geometry=new List<NativeGeometryOverlay>();var texts=new List<NativeTextOverlay>();long textCharacters=0;
                 var selection = _sceneSelection;
                 // A result-row selection is identified by the published element-id.
                 // Its geometry targets are an overlay projection and may carry the
@@ -222,79 +223,48 @@ internal sealed partial class ResultWorkspacePresenter
                 var selectedId = selection?.ElementIdentity as long?;
                 DeclaredValueReader Member(DeclaredValueReader row,ResultFieldPath path)=>row.GetField(path.MemberFieldPath.Last());
                 var rowCount=showRows?rows!.Count:0;
-                for(var i=0;i<rowCount;i++)
+                // 行语义（身份唯一、判定、主图形与可选几何）由框架侧投影统一判一次：
+                // 工具只声明、宿主只画。这里只把投影变成覆盖层——颜色、线宽、选中态与
+                // 坐标域替换属于本宿主的绘制策略，声明里没有。
+                IReadOnlyList<ResultRowProjection> projected=showRows
+                    ?ResultRowProjectionReader.Project(rows!,descriptor!,appearance,Current)
+                    :Array.Empty<ResultRowProjection>();
+                foreach(var row in projected)
                 {
-                    if(!Current())throw new InvalidOperationException("显示准备期间结果或样式已失效。");
-                    var row=rows!.GetElement(i);var id=Member(row,descriptor!.Identity).GetScalar<long>();
-                    if(!ids.Add(id))throw new InvalidOperationException("结果显示对象身份重复。");
-                    using var region=Member(row,descriptor!.GeometrySource).AcquireRegionReader();
                     // 形状按像素坐标绘制到当前背景上（原件同义），源帧取当前显示帧。
                     var shapeFrame=receipt.Frame;
-                    var passed=Member(row,descriptor!.Passed).GetScalar<bool>();
+                    var id=row.Identity;
+                    var passed=row.Passed;
                     var selected = id == selectedId;
                     var selectedColor = selected ? descriptor!.SelectedRectangleColor : null;
                     // 原厂 SetRectHighLight 只改颜色（#FFFF00），不改线宽；此前的 +1/max(3) 是自拟增强，
                     // 会让选中框比声明线宽更粗，且在没有声明选中色的工具上仍画成 OK/NG 色（等于没高亮）。
                     var selectedWidth = appearance.Graphic.Width;
-                    if(appearance.Graphic.Visible)
-                    {
-                        // 主图形形状由声明决定：原厂 ResultShow 的圆查找行是 circle
-                        // （IMVSCircleFindModuDisplay.xml:18）、直线查找行是 line，其余走矩形四件套。
-                        var graphicColor = Color(selected ? selectedColor ?? SelectedRectangleColor
-                            : passed ? appearance.Graphic.Ok : appearance.Graphic.Ng);
-                        if (descriptor!.Circle is {} circlePath)
-                        {
-                            var value = Member(row, circlePath);
-                            if (value.IsMissing || value.IsNull || value.GetGeometry() is not CircleGeometry circle)
-                                throw new InvalidOperationException("主图形缺少已声明的圆几何。");
-                            geometry.Add(new(receipt.Frame,
-                                new CircleGeometry(receipt.Coordinates, circle.Center, circle.Radius),
-                                graphicColor, selectedWidth, appearance.Graphic.Opacity));
-                        }
-                        else if (descriptor!.Line is {} linePath)
-                        {
-                            var value = Member(row, linePath);
-                            if (value.IsMissing || value.IsNull || value.GetGeometry() is not SunEyeVision.Plugin.Contracts.LineGeometry line)
-                                throw new InvalidOperationException("主图形缺少已声明的直线几何。");
-                            geometry.Add(new(receipt.Frame,
-                                new SunEyeVision.Plugin.Contracts.LineGeometry(receipt.Coordinates, line.Start, line.End),
-                                graphicColor, selectedWidth, appearance.Graphic.Opacity));
-                        }
-                        else
-                        {
-                            var bounds=Member(row,descriptor!.Rectangle);
-                            var center=bounds.GetField("center");
-                            rectangles.Add(new(shapeFrame,
-                                new(center.GetField("x").GetScalar<double>(),center.GetField("y").GetScalar<double>()),
-                                bounds.GetField("width").GetScalar<double>(),bounds.GetField("height").GetScalar<double>(),
-                                bounds.GetField("angle-degrees").GetScalar<double>(),
-                                graphicColor, selectedWidth,appearance.Graphic.Opacity));
-                        }
-                    }
-                    if (centroidPath is not null && appearance.Centroids is {} centroidStyle)
-                    {
-                        var centroid = Member(row, centroidPath);
-                        if (!centroid.IsMissing && !centroid.IsNull && centroid.GetGeometry() is PointGeometry point)
-                            geometry.Add(new(receipt.Frame,
-                                new PointGeometry(receipt.Coordinates, point.Point),
-                                Color(selectedColor ?? (passed ? centroidStyle.Ok : centroidStyle.Ng)),
-                                selected ? Math.Max(centroidStyle.Width + 1, 3) : centroidStyle.Width, centroidStyle.Opacity,
-                                IncludeMeasurements:false));
-                    }
-                    if (innerPath is not null && appearance.InnerRectangle is {} style)
-                    {
-                        var inner = Member(row, innerPath);
-                        if (!inner.IsMissing && !inner.IsNull)
-                        {
-                            if (inner.GetGeometry() is not OrientedRectangleGeometry rectangle)
-                                throw new InvalidOperationException("内接矩形不是有效的有向矩形。");
-                            // 声明域是合同标签；按原件语义形状画在当前背景上，重声明到显示帧坐标域。
-                            var declared = new OrientedRectangleGeometry(receipt.Coordinates, rectangle.Center,
-                                rectangle.Width, rectangle.Height, rectangle.AngleRadians);
-                            geometry.Add(new(receipt.Frame, declared, Color(selectedColor ?? (passed ? style.Ok : style.Ng)), style.Width, style.Opacity,
-                                IncludeMeasurements:true));
-                        }
-                    }
+                    var graphicColor = Color(selected ? selectedColor ?? SelectedRectangleColor
+                        : passed ? appearance.Graphic.Ok : appearance.Graphic.Ng);
+                    if(row.Circle is {} circle)
+                        geometry.Add(new(receipt.Frame,
+                            new CircleGeometry(receipt.Coordinates, circle.Center, circle.Radius),
+                            graphicColor, selectedWidth, appearance.Graphic.Opacity));
+                    else if(row.Line is {} line)
+                        geometry.Add(new(receipt.Frame,
+                            new SunEyeVision.Plugin.Contracts.LineGeometry(receipt.Coordinates, line.Start, line.End),
+                            graphicColor, selectedWidth, appearance.Graphic.Opacity));
+                    else if(row.Rectangle is {} rectangle)
+                        rectangles.Add(new(shapeFrame, rectangle.Center, rectangle.Width, rectangle.Height,
+                            rectangle.AngleDegrees, graphicColor, selectedWidth, appearance.Graphic.Opacity));
+                    if(row.Centroid is {} centroid && appearance.Centroids is {} centroidStyle)
+                        geometry.Add(new(receipt.Frame,
+                            new PointGeometry(receipt.Coordinates, centroid.Point),
+                            Color(selectedColor ?? (passed ? centroidStyle.Ok : centroidStyle.Ng)),
+                            selected ? Math.Max(centroidStyle.Width + 1, 3) : centroidStyle.Width, centroidStyle.Opacity,
+                            IncludeMeasurements:false));
+                    if(row.InnerRectangle is {} inner && appearance.InnerRectangle is {} innerStyle)
+                        // 声明域是合同标签；按原件语义形状画在当前背景上，重声明到显示帧坐标域。
+                        geometry.Add(new(receipt.Frame,
+                            new OrientedRectangleGeometry(receipt.Coordinates, inner.Center, inner.Width, inner.Height, inner.AngleRadians),
+                            Color(selectedColor ?? (passed ? innerStyle.Ok : innerStyle.Ng)), innerStyle.Width, innerStyle.Opacity,
+                            IncludeMeasurements:true));
                 }
                 if(state.Outline is {} outlineSet && appearance.Outline is {} outlineStyle)
                 {

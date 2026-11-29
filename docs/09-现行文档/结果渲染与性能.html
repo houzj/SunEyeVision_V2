@@ -176,7 +176,7 @@
                 <tr><td>文本</td><td>文本行声明（内容/位置/字号）</td><td><code>ResultPresentationPresenter</code> 生成内容</td><td><code>TextShape</code></td><td>绘制已分层，内容来源分散</td></tr>
                 <tr><td>图像帧</td><td>输出图像端口</td><td>显示位选择（<code>ResultImagePane</code>）</td><td><code>ImageViewBox</code> / <code>ImageViewport</code></td><td>已分层</td></tr>
                 <tr><td>ROI 叠加</td><td>ROI 形状/继承/屏蔽区声明</td><td>ROI 编辑宿主</td><td><code>ImageViewport.Base.ImageView.ROI/*</code></td><td>已分层</td></tr>
-                <tr><td>结果表</td><td>列声明（列名/单位/几何成员）</td><td><strong>UI 自己组行与取值</strong></td><td>仅用通用控件</td><td><strong>未分层</strong>（GAP-03）</td></tr>
+                <tr><td>结果表</td><td>列声明（列名/单位/几何成员）</td><td>只把投影画成覆盖层（颜色/线宽/选中态）</td><td>仅用通用控件</td><td>行语义已下沉框架（C2-1）；贯穿线/基准/运行点待接入（C2-2）</td></tr>
             </tbody>
         </table>
         <p>关键实现约束（已落在我方代码里）：<strong>形状集合实例必须唯一</strong>，只 <code>Clear</code> + <code>Add</code>，换实例会让 <code>ShapeItemsPage</code> 重绑 <code>ItemsSource</code> 并丢弃全部可视元素——这一点与原厂 <code>RenderControlBase</code> 的做法一致。</p>
@@ -445,7 +445,7 @@
             <tbody>
                 <tr><td>GAP-01</td><td>参数组触发 <code>CanTriggerRun</code> 只有声明、全仓无消费点</td><td>工具无法声明"改这个参数就重跑"，只能全流程重跑</td><td>P2（运行域同片）</td></tr>
                 <tr><td>GAP-02</td><td>工具侧仍自带窗口/视图装配（如圆查找 <code>Views/*</code> 3 个文件）</td><td>新工具仍要写 WPF 代码，违背"工具薄"</td><td>P3/P4</td></tr>
-                <tr><td>GAP-03</td><td>结果表渲染留在 UI（<code>ResultPresentationPresenter</code> 组行），未下沉框架</td><td>每个新工具的结果表都要改 UI，无法只靠列声明</td><td>P5</td></tr>
+                <tr><td>GAP-03</td><td>结果表行语义（行枚举/身份唯一/圆·直线·矩形分支）原留在 UI 的 <code>ResultWorkspacePresenter.Display.cs</code></td><td>每个新工具的结果表都要改 UI，无法只靠声明</td><td><strong>部分关闭</strong>：行语义已下沉 <code>ResultRowProjection</code>（C2-1）；贯穿线/基准/运行点待接入（C2-2）</td></tr>
                 <tr><td>GAP-04</td><td>缺图像所有权声明（谁产、谁持有到何时）</td><td>连续运行/跨轮读取容易读到被覆盖的图像</td><td>P1</td></tr>
                 <tr><td>GAP-05</td><td>缺渲染器注册契约（特殊可视化只能改框架）</td><td>图表/热力等特殊呈现无法由工具声明</td><td>P5</td></tr>
                 <tr><td>GAP-06</td><td>调试窗执行与流程执行两条通道</td><td>窗内结果与主界面口径不一致</td><td>P3</td></tr>
@@ -629,12 +629,13 @@
 </div>
 <section class="card">
     <h2>结果表下沉设计（C2 / GAP-03，2026-11-29）</h2>
-    <p><strong>一句话</strong>：现在"一行结果怎么读、画什么"写在 UI 的 <code>ResultWorkspacePresenter.Display.cs</code>（365 行）里，应下沉到框架层，让工具只声明、宿主只呈现。</p>
-    <h3>现状（已核实）</h3>
+    <p><strong>一句话</strong>：改前"一行结果怎么读、画什么"写在 UI 的 <code>ResultWorkspacePresenter.Display.cs</code>（365 行）里；目标是把读与判定下沉到框架层，让工具只声明、宿主只呈现。2026-11-29 已完成行语义下沉（C2-1），绘制策略仍留在 UI。</p>
+    <h3>改前状态（已核实，2026-11-29 前）</h3>
     <ul>
         <li>行枚举、身份校验、几何取值、选中态配色全在 <code>src/UI/Services/Images/ResultWorkspacePresenter.Display.cs</code>：读 <code>descriptor.Rows</code> → 逐成员 <code>GetField</code> → 按 <code>Circle</code>/<code>Line</code>/<code>Rectangle</code> 分支建几何。</li>
         <li>工具侧只声明 <code>ResultDisplayDescriptor</code>（行路径、身份、矩形、圆/直线、判据、槽位），不参与绘制——这一点已达标。</li>
         <li>缺口：绘制前的"行语义解析"仍在 UI 里，导致贯穿线、基准/运行点等新几何要改 UI 而不是改声明。</li>
+        <li><strong>现状（C2-1 之后）</strong>：行枚举、身份唯一、形状分支已在 <code>ResultRowProjection</code>；UI 只按投影配色绘制。剩余缺口是贯穿线/基准点/运行点三类角色尚未接入投影。</li>
     </ul>
     <h3>目标结构</h3>
     <table>
@@ -646,11 +647,24 @@
         </tbody>
     </table>
     <h3>实施顺序</h3>
-    <ol>
-        <li>把行枚举 + 身份唯一校验 + 几何分支搬进框架侧纯函数，UI 改为调用；此步不改任何断言与视觉。</li>
-        <li>贯穿线、基准/运行点接入同一投影（各自只加一个角色分支）。</li>
-        <li>删除 UI 里重复的取值分支，保留"画"的部分。</li>
-    </ol>
+    <table>
+        <thead><tr><th>#</th><th>步骤</th><th>状态</th></tr></thead>
+        <tbody>
+            <tr><td>1</td><td>把行枚举 + 身份唯一校验 + 几何分支搬进框架侧纯函数，UI 改为调用；此步不改任何断言与视觉。</td><td><strong>已完成（2026-11-29）</strong>，见下方「C2-1 实施状态」</td></tr>
+            <tr><td>2</td><td>贯穿线、基准/运行点接入同一投影（各自只加一个角色分支）。</td><td>未开始（依赖基准/运行点的位置修正计算）</td></tr>
+            <tr><td>3</td><td>删除 UI 里重复的取值分支，保留"画"的部分。</td><td>随第 1 步已达成——UI 侧取值分支已删净</td></tr>
+        </tbody>
+    </table>
+    <h3>C2-1 实施状态（2026-11-29）</h3>
+    <table>
+        <thead><tr><th>位置</th><th>职责</th></tr></thead>
+        <tbody>
+            <tr><td><code>src/Plugin.Runtime/Results/ResultRowProjection.cs</code>（新增）</td><td><code>ResultRowProjectionReader.Project(rows, descriptor, appearance, stillCurrent)</code> 一次产出每行的身份、判定、矩形四件套标量、圆/直线几何、质心、内接矩形；身份重复、"声明了圆但行里没有"、内接矩形形状不符都在这里直接抛；显示项不可见时不解析对应成员（与原实现同义）。只依赖 <code>Plugin.Contracts</code>，无 WPF 类型。</td></tr>
+            <tr><td><code>src/UI/Services/Images/ResultWorkspacePresenter.Display.cs</code></td><td>只保留"取投影 → 画"：颜色（OK/NG/选中黄）、线宽、选中态、坐标域重声明（<code>receipt.Coordinates</code>/<code>receipt.Frame</code>）仍在 UI，因为那些是宿主绘制策略，声明里没有。</td></tr>
+            <tr><td><code>tests/SunEyeVision.UI.Tests/ResultRowProjectionTests.cs</code>（新增，<code>Scope=Framework</code>）</td><td>6 条：矩形行身份/判定/标量；圆与直线按声明出形状；质心与内接矩形跟随各自可见性；重复身份抛；声明的圆缺失抛；图形关闭时不解析形状。</td></tr>
+        </tbody>
+    </table>
+    <p>验证：<code>Run-FrameworkAcceptance.ps1</code> 完整跑（含 Foundation 重建 + 全量 Release 构建）<strong>17 组 0 失败</strong>，合计 <strong>1265 项</strong>，其中 <code>UI.Framework</code> 173（原 167 + 新增 6）。</p>
     <h3>验收标准</h3>
     <ul>
         <li>统一验收矩阵 17 组保持 0 失败（尤其 <code>Tools.Find</code>、<code>Tools.Inspection</code>、<code>UI.Framework</code>）。</li>

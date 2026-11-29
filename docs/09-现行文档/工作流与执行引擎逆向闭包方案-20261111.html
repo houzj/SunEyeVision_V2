@@ -13,6 +13,7 @@
 </head>
 <body>
 <h1>工作流与执行引擎逆向闭包方案</h1>
+<p class="unknown"><b>阅读顺序</b>：现行驱动语义以第六节为准（2026-11-29）。第一至五节保留 2026-11-11 的基线记录，未随实现同步，只作演进证据。</p>
 <p>本方案把工作流和执行引擎作为独立核心进行逆向复核。ImageSource + Blob 只作为真实工具载体验证核心合同，不要求先完成全部目录工具。</p>
 
 <h2>一、独立闭包边界</h2>
@@ -66,5 +67,56 @@
   <li>当前工作流引擎的源码链已具备独立分析条件，但原厂事件时序、结果回调线程和缓存策略需要集中取证。</li>
   <li>本次主窗口关闭阻塞已定位为异步子窗口关闭被同步检查，以及插件目录排空无限等待。修正已完成并通过全量 Release 编译，程序和自动测试尚未启动。</li>
 </ul>
+<h2>六、执行驱动语义（2026-11-29 现行规格）</h2>
+<p>这一节回答工具作者唯一关心的问题：<b>框架在什么时候调用我的工具、调用前保证了什么、失败/跳过/取消/连续运行时我会被怎么处理</b>。每条都标证据等级；没有①级证据的不写成"与原厂一致"。</p>
+<table>
+  <thead><tr><th>#</th><th>语义</th><th>现行行为</th><th>证据</th><th>锁定方式</th></tr></thead>
+  <tbody>
+    <tr>
+      <td>D-1</td><td>触发入口唯一</td>
+      <td>一次执行只有一个入口：<code>ExecutionServer.RunAsync</code> → <code>WorkflowExecutionEngine.ExecuteAsync</code>；调试窗走 <code>ExecutionDebugInvocation.ExecuteAsync</code>，与正式执行共用 <code>ToolRuntimeExecutor.ExecuteAsync</code> 与同一执行身份/资源归属，不另造执行器。</td>
+      <td><span class="done">已证实</span>：原厂 <code>VmProcedure.Run()→SyncExecuteOnce(ID)</code>（<code>VmProcedure.cs:1122-1133</code>）、等待完成 <code>SyncWaitor.PrecisionWait</code>（<code>ProcessManager.cs:277-297</code>）。</td>
+      <td><code>Execution.Tests</code>（DebugAcceptanceRace / NeutralRun）</td>
+    </tr>
+    <tr>
+      <td>D-2</td><td>顺序与就绪</td>
+      <td>节点只有在<b>全部数据前驱都已终止</b>后才判定去向；只有前驱<b>全部成功</b>才派发。跨流程不混排（每条流程各自一批）。</td>
+      <td><span class="unknown">部分证实</span>：托管层无调度代码，真正的顺序在原生 <code>IMVS_ExecuteOnce_V30</code> 内；"按上游结果驱动"由有向无环图 + 输入来自上游结果推出，未取得①级行号。</td>
+      <td><code>BranchControlFlowTests</code>、<code>DisabledNodeFlowTests</code></td>
+    </tr>
+    <tr>
+      <td>D-3</td><td>并发</td>
+      <td>同时最多 <code>min(4, CPU-1)</code> 个节点在跑（<code>WorkflowExecutionEngine.cs:110</code>）；<b>每次调用各自一个会话实例</b>，框架不会把同一会话并发复用。</td>
+      <td><span class="unknown">未取证</span>：原厂托管层 <code>grep Parallel/Task.Run</code> 无调度相关代码，原生调度不可读。<b>这是我方实现选择，不得声称与原厂一致</b>；对工具的要求是"实例内可被单线程调用，跨实例不共享可变状态"。</td>
+      <td>待补：实机用两个独立慢模块计时，比较流程总耗时与单模块耗时之和</td>
+    </tr>
+    <tr>
+      <td>D-4</td><td>跳过与未执行</td>
+      <td>① 分支未命中 → <code>Skipped</code>；② 节点被禁用 → 自身 <code>NotExecuted</code>；③ 上游被禁用/失败/取消/超时 → 后继 <code>NotExecuted</code>；④ 上游 <code>Skipped</code> → 后继 <code>Skipped</code>。四种都不判整轮失败（整轮只在前驱自身失败时失败）。</td>
+      <td><span class="done">本方规格</span>（消除崩溃）：此前③中的"上游被禁用"无人处理，后继永远不可派发，整轮抛 <code>就绪队列无法派发节点</code>。</td>
+      <td><code>DisabledNodeFlowTests</code> 3 条（禁用上游 / 禁用中间 / 禁用分支叶）</td>
+    </tr>
+    <tr>
+      <td>D-5</td><td>失败与流程 NG</td>
+      <td>节点失败 → 后继 <code>NotExecuted</code>，整轮 <code>Failed</code> 并带错误；连续运行时"流程 NG 就停"是<b>流程级</b>参数（<code>RootWorkspaceSettings.StopOnNg</code>），命中 NG 停止原因记为 <code>BusinessNg</code>。</td>
+      <td><span class="done">已证实</span>：<code>VmProcedure.IsProcessRunStop</code> 是流程级 <code>SetProcRunParam(ID,…)</code>（<code>VmProcedure.cs:305-319</code>）。</td>
+      <td><code>ContinuousRunProbe</code>、<code>DocumentContinuousRun</code> 停止原因分支</td>
+    </tr>
+    <tr>
+      <td>D-6</td><td>取消与停止</td>
+      <td><code>StopExecution()</code>/<code>DocumentRunBatch.Stop()</code> 把状态切 <code>Stopping</code> 并取消令牌；在跑节点收到取消令牌，整轮落 <code>Cancelled</code>，未派发节点全部记为 <code>Cancelled</code>；调用方必须等排空后才释放资源。</td>
+      <td><span class="done">已证实</span>：原厂 <code>StopExecute</code> 调 <code>IMVS_StopExecute_V30(handle,id,3)</code>，<code>RefreshUIStopExecute</code> 再包一层"停止并等待"（<code>ProcessManager.cs:400-418</code>）。</td>
+      <td><code>RunReservationTests</code>、<code>ResultPublicationLifetimeTests</code></td>
+    </tr>
+    <tr>
+      <td>D-7</td><td>连续运行</td>
+      <td>连续运行是<b>方案级单状态</b>：同一时刻只允许一个连续运行实例；停止只有 <code>RequestStopFormalExecution()</code> 一个出口（连续与单次都从这里停）；每轮重新捕获快照，轮次号 <code>Round</code> 单调递增。</td>
+      <td><span class="done">已证实</span>：原厂 <code>IVMRun.ContinuousRunEnable</code> 是方案级单开关，<code>MutiRun()/StopRun()</code> 是唯一开/关出口（<code>TitleMenueItemData.cs:1484-1512</code>）；全局连续接管时把流程自身的连续标志清掉（<code>VmProcedure.cs:747-760</code>）。</td>
+      <td><code>ContinuousRunProbe</code></td>
+    </tr>
+  </tbody>
+</table>
+<p><b>已知差异（记录不改）</b>：原厂把连续运行开关放在方案对象上（<code>VmSolution.Instance</code>），本方放在宿主（主窗口 VM / SDK 宿主的运行对象）上。影响面只到"多宿主/多窗口共享同一方案"这一种场景；要下沉到方案模型属产品决定，当前不擅自改。</p>
+<p><b>工具作者必须遵守的三条</b>：① 不假设"同一节点不会被并发调用"以外的东西——同一时刻最多一个调用在跑，但<b>不同节点会并发</b>；② 会话语义是"一次调用一个实例"，不要在实例里缓存跨调用状态；③ 收到取消令牌必须尽快返回，禁止吞掉抛出的 <code>OperationCanceledException</code>。</p>
 </body>
 </html>

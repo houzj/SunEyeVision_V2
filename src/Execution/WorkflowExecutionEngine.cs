@@ -129,12 +129,17 @@ public sealed class WorkflowExecutionEngine
                         if (!dataPredecessors[id].All(Terminal)) continue;
                         var failed = dataPredecessors[id].Any(source => nodeResults[source].Status
                             is ExecutionStatus.Failed or ExecutionStatus.Cancelled or ExecutionStatus.Timeout);
+                        // A disabled predecessor is neither a failure nor a branch miss: it keeps its own
+                        // NotExecuted identity and can never publish data, so its consumers are equally
+                        // not executed. Without this the node stays pending forever and the run aborts
+                        // with "no dispatchable node" instead of reporting the disabled chain.
+                        var upstreamNotExecuted = dataPredecessors[id].Any(source => nodeResults[source].Status is ExecutionStatus.NotExecuted);
                         var upstreamSkipped = dataPredecessors[id].Any(source => nodeResults[source].Status is ExecutionStatus.Skipped);
-                        if (failed || upstreamSkipped || BranchClosed(id))
+                        if (failed || upstreamNotExecuted || upstreamSkipped || BranchClosed(id))
                         {
                             // Upstream failure keeps the historic NotExecuted identity; a branch that was
                             // not taken or a skipped chain propagates as Skipped so it never reads as NG.
-                            var status = failed ? ExecutionStatus.NotExecuted : ExecutionStatus.Skipped;
+                            var status = failed || upstreamNotExecuted ? ExecutionStatus.NotExecuted : ExecutionStatus.Skipped;
                             pending.Remove(id); skipped = true;
                             nodeResults.Add(id, new NodeExecutionResult { NodeId = id, Status = status, Success = false });
                             NotifyNodeStatus(id, status);
@@ -177,7 +182,8 @@ public sealed class WorkflowExecutionEngine
                 if (running.Count == 0)
                 {
                     if (pending.Count == 0) break;
-                    throw new InvalidOperationException("就绪队列无法派发节点，请检查依赖及资源声明。 ");
+                    throw new InvalidOperationException("就绪队列无法派发节点，请检查依赖及资源声明："
+                        + string.Join(",", pending.OrderBy(id => id, StringComparer.Ordinal)) + "。");
                 }
                 await Task.WhenAny(running.Select(item => item.Task)).ConfigureAwait(false);
                 foreach (var finished in running.Where(item => item.Task.IsCompleted).ToArray())

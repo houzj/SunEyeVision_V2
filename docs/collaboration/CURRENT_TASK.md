@@ -1,10 +1,11 @@
 **2026-11-29 执行驱动语义收口（P1）+ 禁用节点整轮中断缺陷修复**：
 ① **缺陷（本批修复）**：`WorkflowExecutionEngine` 的就绪扫描只把"失败/取消/超时"和"跳过"传给后继，**没有处理"上游未执行"**。节点被禁用后自身记 `NotExecuted`，其后继既不算失败也不算跳过，永远不满足派发条件，最后在 `running.Count==0 && pending.Count>0` 处抛 `就绪队列无法派发节点` —— 只要图里禁用一个带后继的节点，整轮就崩。新增 `upstreamNotExecuted` 传播（后继记 `NotExecuted`、整轮不判失败），异常文案补上待派发节点清单便于定位。
-② **用例（`DisabledNodeFlowTests` 3 条，修复前 2 红）**：禁用上游、禁用中间节点、禁用分支叶。`Execution.Tests` 22 → **25/25**。
+② **用例（`DisabledNodeFlowTests` 3 条，修复前 2 红）**：禁用上游、禁用中间节点、禁用分支叶。`Execution.Tests` 22 → **27/27**。
+②b **工具会话契约（D-3 固化）**：`ToolSessionContractTests` 2 条锁定 `RuntimeDirectorySnapshot.AcquireSession` 的真实规则——实现 `IReusableToolSession` 的工具只在**空闲**时复用（占用中再次获取必新建）、租约释放不销毁实例；未实现的每次新建并在释放时销毁。此前该规则只有代码、没有用例，工具作者无法判断"能否在会话里存状态"。
 ③ **规格入档**：`docs/09-现行文档/工作流与执行引擎逆向闭包方案-20261111.html` 新增第六节「执行驱动语义」D-1～D-7（触发入口唯一 / 顺序与就绪 / 并发 / 跳过与未执行 / 失败与流程 NG / 取消与停止 / 连续运行），逐条标证据等级并挂锁定用例；开头标注第一至五节为 2026-11-11 基线、未随实现同步。
 ④ **证据口径（重要）**：D-2「顺序与就绪」只到**部分证实**（真正调度在原生 `IMVS_ExecuteOnce_V30` 内，托管层无调度码）；D-3「并发」是**未取证**——`min(4,CPU-1)` 为我方实现选择，**不得对外声称与原厂一致**，已登记待补：实机用两个独立慢模块计时对比总耗时。已证实项：D-1（`VmProcedure.cs:1122-1133`、`ProcessManager.cs:277-297`）、D-5（`VmProcedure.cs:305-319`）、D-6（`ProcessManager.cs:400-418`）、D-7（`TitleMenueItemData.cs:1484-1512`、`VmProcedure.cs:747-760`）。
 ⑤ **已知差异（记录不改）**：原厂连续运行开关在方案对象上（`VmSolution.Instance`），本方在主窗口 VM / SDK 宿主的运行对象上；影响面仅"多宿主/多窗口共享同一方案"。是否下沉到方案模型属产品决定，本批不动。
-⑥ **验证**：全量 Release 0 错误；`Execution.Tests` 25/25；`WorkflowGraph.Tests` **43/43**（需 `S2_PRODUCT_ROOT=Release/SunEyeVision_v1.0.0/SunEyeVision`、`S2_CASE_ROOT` 临时目录）；UI `Scope=Framework` **167/167**。
+⑥ **验证**：全量 Release 0 错误；`Execution.Tests` **27/27**；`WorkflowGraph.Tests` **43/43**（需 `S2_PRODUCT_ROOT=Release/SunEyeVision_v1.0.0/SunEyeVision`、`S2_CASE_ROOT` 临时目录）；UI `Scope=Framework` **167/167**。
 ⑦ **未做**：D-3 实机计时取证；连续运行状态下沉（P2 ②）；调试窗全链（P3）；渲染收敛（P4，其中"卡尺框/卡尺框检测区"外观槽位已声明但**无消费者**，见 `ResultWorkspacePresenter.Display.cs:328-336` 只映射 5 个角色）。
 
 **2026-11-29 绑定域两批落地 + 图测试清零**：

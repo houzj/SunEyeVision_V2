@@ -228,5 +228,55 @@ code{background:#f6f8fa;padding:1px 5px;border-radius:4px;font-family:Consolas,m
 用例 <code>tests/SunEyeVision.Plugin.SDK.Tests/RoiCaliperBoxesTests.cs</code> 8 条全绿（均分位置、对角基线角度、圆周半步起算、扇形范围、越界与退化输入）。
 S7 执行端与结果输出（<code>CaliperBox</code>/<code>DetectCaliperBox</code>）直接复用这份排布，不再各写一份。</p>
 
+
+<h2>十三、原厂实机取证（2026-11-29，agent-desktop 驱动）</h2>
+
+<h3>13.1 环境与操作记录</h3>
+<table>
+<tr><th>项</th><th>值</th></tr>
+<tr><td>程序版本</td><td>VisionMaster V4.4.0 Build20250516（主窗口右下角与关于信息一致）</td></tr>
+<tr><td>方案</td><td><code>C://Users//Administrator//Desktop//test.sol</code>（含「13 圆查找1」「14 直线查找1」两个节点）</td></tr>
+<tr><td>操作</td><td>启动 → 引导窗口双击「test」打开方案 → 单击节点选中 → 双击节点打开参数窗口 → 切「基本参数」/「运行参数」→ 点「高级参数」→ 点形状行按钮</td></tr>
+<tr><td>工具</td><td>agent-desktop 1.3.1（Windows，accessibility 已授权；参数窗口为自定义绘制控件，无障碍树无名称，形状按钮用坐标点击）</td></tr>
+</table>
+
+<h3>13.2 圆查找：形状行实际有 4 个按钮（SectorCaliper 确实存在）</h3>
+<p><img src="assets/圆查找直线查找实机-20261129/圆查找-基本参数-ROI区域.png" alt="圆查找基本参数页" style="max-width:100%;border:1px solid #d0d7de"></p>
+<p><img src="assets/圆查找直线查找实机-20261129/圆查找-形状四按钮放大.png" alt="圆查找形状四按钮" style="max-width:100%;border:1px solid #d0d7de"></p>
+<p><img src="assets/圆查找直线查找实机-20261129/圆查找-第4个形状可点.png" alt="第4个形状可点" style="max-width:100%;border:1px solid #d0d7de"></p>
+<table>
+<tr><th>观察</th><th>结论</th></tr>
+<tr><td>「形状」右侧依次为：<b>整图</b>（外框+内矩形，默认选中，橙色）、<b>矩形</b>（空心方框）、<b>圆卡尺</b>（圆周 4 个卡尺刻度）、<b>扇形卡尺</b>（半圆+两侧卡尺）</td><td>圆查找形状 = <code>整图 + Box + CircleCaliper + SectorCaliper</code> 四种；XML 的 <code>ROISelection</code> 只声明后三种，<b>整图按钮来自 <code>FullScreenEnable=True</code></b>（与 <code>RoiManager</code> 把 “Full” 映射为 <code>ROI_TYPE_IMAGE</code> 一致）</td></tr>
+<tr><td>第 4 个（扇形卡尺）按钮可点击并获得焦点框</td><td><b>SectorCaliper 在界面确实提供</b>；因此迁移<b>必须实现 SectorCaliper</b>，不能按“SDK 白名单没有就跳过”处理</td></tr>
+<tr><td>「ROI创建」为 绘制/继承 单选，默认绘制；「屏蔽区创建」同结构；另有「屏蔽区」与「位置修正」开关</td><td>基本参数页结构与证据 B 一致</td></tr>
+</table>
+<p><b>与 12.4 的关系</b>：<code>PlatformSDKCS/RoiManager</code> 的字符串解析缺 <code>SectorCaliper</code> 分支，但界面由 <code>ROISelection</code> 直接生成按钮，二者不一致。我方迁移以<b>界面可选项</b>为准（三种形状 + 整图全做），SDK 侧缺分支属原厂实现细节，不据此删减功能。</p>
+
+<h3>13.3 直线查找：形状行只有 1 个按钮</h3>
+<p><img src="assets/圆查找直线查找实机-20261129/直线查找-基本参数-单形状.png" alt="直线查找基本参数页" style="max-width:100%;border:1px solid #d0d7de"></p>
+<table>
+<tr><th>观察</th><th>结论</th></tr>
+<tr><td>「形状」右侧只有 1 个按钮（橙色 2×2 网格状图标 = 直线卡尺），无“整图”按钮</td><td>与 <code>FullScreenEnable=False</code> 一致：直线查找只有 <code>LineCaliper</code>，不提供整图 ROI</td></tr>
+<tr><td>「ROI创建」「屏蔽区创建」「屏蔽区」「位置修正」齐全</td><td>基本参数页结构与证据 B 一致</td></tr>
+</table>
+
+<h3>13.4 运行参数页：卡尺数量与「高级参数」折叠</h3>
+<p><img src="assets/圆查找直线查找实机-20261129/直线查找-运行参数-折叠.png" alt="运行参数折叠态" style="max-width:100%;border:1px solid #d0d7de"></p>
+<p><img src="assets/圆查找直线查找实机-20261129/直线查找-运行参数-展开高级参数.png" alt="运行参数展开态" style="max-width:100%;border:1px solid #d0d7de"></p>
+<table>
+<tr><th>观察</th><th>结论</th></tr>
+<tr><td>行序：边缘类型=最强、边缘极性=任意极性、边缘阈值=15、滤波尺寸=2、<b>卡尺数量=20</b>、直线查找反向(关)、角度归一化(关)、剔除点数=0；底部右侧有「高级参数 ⌄」</td><td>与证据 C/证据 D 的默认值逐项一致；卡尺数量是普通数值行（不是形状的一部分）</td></tr>
+<tr><td>点「高级参数」后变为「收起 ^」，下方出现「剔除距离=5」等行（面板可滚动）</td><td><b>Expand 的实机表现</b>：底部链接式折叠区，折叠时隐藏 RejectDist/RegionWidth/InitType/FitFun/LineAngleEnable 等行；与 <code>Expand.cs</code> 的“折叠同时移除订阅入口”一致（本次未验证订阅按钮消失，属未确认）</td></tr>
+<tr><td>边缘阈值/滤波尺寸/剔除点数行右侧有“链接”图标，卡尺数量行没有</td><td>与 XML 的 <code>SubscribeVisible=False</code>（卡尺数量不可订阅）一致</td></tr>
+</table>
+
+<h3>13.5 迁移清单最终修订</h3>
+<table>
+<tr><th>#</th><th>最终口径</th></tr>
+<tr><td>S1</td><td>圆查找形状白名单 = <code>整图 + Box + CircleCaliper + SectorCaliper</code>（<b>SectorCaliper 必做</b>，不要再等实机）；直线查找 = 仅 <code>LineCaliper</code>，且不提供整图</td></tr>
+<tr><td>S4</td><td>Expand 做成底部「高级参数 ⌄ / 收起 ^」折叠区，而不是固定分组平铺；折叠时隐藏高级行</td></tr>
+<tr><td>未确认</td><td>折叠时这些行的“链接（订阅）”图标是否同时消失——本次截图未展开到该行，需再取一次或读 <code>Expand.cs</code> 的 <code>IsDeleteSubscribeA</code> 行为确认（源码已支持该语义）</td></tr>
+</table>
+
 </body>
 </html>

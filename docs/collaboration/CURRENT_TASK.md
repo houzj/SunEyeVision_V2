@@ -1,3 +1,7 @@
+**2026-11-29 I-05 修复：绘制态命中口径与原厂一致**：
+原厂 `ImageViewBox.xaml:141-144` 的模板触发器在 `IsStateForDrawROI` 为真时只把 `ROIItemsPage.IsHitTestVisibleOfHost` 置 `False`，已绘 ROI 的子元素仍可命中。我方 `NativeRoiAttachment.Initialize` 原先写 `ROIHitTestVisible = ROIVisible && !IsStateForDrawROI`，等于在绘制态把整层命中关掉（若安装发生在绘制中，手柄会被冻住且不会自行恢复）。现改为 `ROIHitTestVisible = ROIVisible`，绘制态完全交给控件模板触发器，与原件一致（`src/Plugin.Wpf/Presenters/Regions/NativeRoiAttachment.cs:85-91`）。
+验证：UI 测试项目构建 0 错误；`Scope=Framework` **167/167**。文档同步：`结果渲染与性能.html` 的 I-05 由"待核"改为"已完成"，正文改写为修正说明。
+
 **2026-11-29 图像显示控件分层取证（交互层渲染能力说明）**：
 ① **取证（①级，非推测）**：原厂 `BaseControls/VMBaseControls/ImageViewBox.xaml` 一个 `Grid` 内按 z 序叠 **9 层**：L1 `mapcanvas`（视口/棋盘底，滚轮缩放入口，`SplotVis` 时整层隐藏）→ L2 `viewbox→VGrid→ImageLayers→sImage`（图像层，受缩放/平移变换）→ L3 `ShapeItemsPage`（结果/形状层，`ShapeHitTestVisible`）→ L4 `ROIItemsPage`（ROI 交互层，`ROIHitTestVisible`+`ROIVisible`，绘制完成/丢失捕获事件、复制/删除命令）→ L5 `mExtenView`（扩展画布，公开入口 `ExtenAbove`，`ImageViewBox.xaml.cs:406`）→ L6 `ExtenAbove→pointsImage`（点集位图，`SetPointsImage`/`ClearExternShapes`，`MultiPointShape.cs:300`）→ L7 `above`（**控件空间**网格，不随缩放，`.cs:1516-1540`）→ L8 `MousePanel`（尺寸/像素值/RGB/像素坐标或物理坐标/范围值）→ L9 `SplotVis` 替换视图（`ContentControlW`+`AdditionWSelector`，鼠标路由改指 `ImageBoxAddition.ROIViewOut`，`.cs:2293`）与顶层 `ContentControl`（`AdditionSelector`）注入层。
 ② **机制结论**：两套坐标空间（L2–L5 图像空间受 `ScaleTransform+TranslateTransform`；L6–L8 控件空间不受）；线宽由 `ThicknessScale = ViewBoxScale * ImageScale` 补偿（`.cs:1006`）；命中测试按层开关，绘制态只关 `IsHitTestVisibleOfHost`（`:141-144`）；右键菜单 + `Ctrl+V` 绑 `PasteRoiCommand`/`RoiEnableCommand`（`:19`、`:52-56`）。

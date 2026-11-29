@@ -86,7 +86,10 @@ internal sealed partial class NativeRoiAttachment : INativeRoiEditLease
         // Result view starts with ROIHitTestVisible=false because its result
         // overlays are read-only. Installing an editable ROI attachment must
         // restore the original ROI hit-test gate for the current visible state.
-        NativeView.ROIHitTestVisible=NativeView.ROIVisible&&!NativeView.IsStateForDrawROI;
+        // 绘制态不由这里承担：原厂 ImageViewBox.xaml:141-144 的模板触发器在
+        // IsStateForDrawROI 为真时只把 ROIItemsPage.IsHitTestVisibleOfHost 置 False，
+        // 已绘 ROI 的子元素仍可命中；若在此把整层命中关掉，绘制中手柄会被冻住。
+        NativeView.ROIHitTestVisible=NativeView.ROIVisible;
         EnsureCurrent();
         NativeView.NativeDrawStart=StartDrawing;NativeView.NativeDrawComplete=CompleteDrawing;NativeView.NativeDrawCancel=CancelAutomaticDrawing;
         NativeView.NativeDrawCaptureLost=source=>{if(_drawing is {} drawing&&!drawing.IsSuspended&&ReferenceEquals(source,drawing.Page)&&!ReferenceEquals(Mouse.Captured,drawing.Page))CancelAutomaticDrawing();};

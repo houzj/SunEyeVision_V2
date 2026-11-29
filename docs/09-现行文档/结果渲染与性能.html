@@ -275,7 +275,7 @@
                 <tr><td>十字线</td><td>我方以独立图层补足</td><td>有</td><td><code>CrosshairLayer</code>（<code>NativeResultViewport.Cross.cs:13,21</code>）：双十字、可设可见/锁定、可导出</td></tr>
             </tbody>
         </table>
-        <p><strong>待核（可能是行为差异，未改）</strong>：原厂"正在绘制"只关 <code>IsHitTestVisibleOfHost</code>（子元素仍可点）；我方 <code>NativeRoiAttachment.cs:89</code> 直接把 <code>ROIHitTestVisible</code> 置 false，等于连手柄一起关。若实机出现"绘制中手柄拖不动"，按原厂改回 host 级开关。</p>
+        <p><strong>已按原厂修正（2026-11-29）</strong>：原厂"正在绘制"只关 <code>ROIItemsPage.IsHitTestVisibleOfHost</code>（<code>.xaml:141-144</code>，子元素仍可点）；我方原先在安装 ROI 附件时把 <code>ROIHitTestVisible</code> 也算进绘制态，等于整层关掉。现改为 <code>ROIHitTestVisible=ROIVisible</code>，绘制态只由控件模板触发器关 host 级，与原件一致（<code>NativeRoiAttachment.cs:85-91</code>）。</p>
 </section>
 
 <section class="card">
@@ -449,7 +449,7 @@
                 <tr><td>I-02</td><td>网格层 <code>GriddingGeometry/GriddingVisibility</code> 无消费</td><td>网格显示能力存在但不可用</td><td>P4</td></tr>
                 <tr><td>I-03</td><td>替换视图 / Addition 注入层无消费</td><td>频谱类替换视图、宿主注入内容两条通道未启用</td><td>P4</td></tr>
                 <tr><td>I-04</td><td>ROI 右键四命令与 Ctrl+V 无接线</td><td>粘贴 ROI、锁定/解锁不可用（模板与命令 DP 都已在）</td><td>P4</td></tr>
-                <tr><td>I-05</td><td>绘制态命中开关口径待核（原厂关 host 级，我方关整层）</td><td>可能在绘制中冻结已绘 ROI 的手柄</td><td>P4 实机核验</td></tr>
+                <tr><td>I-05</td><td>绘制态命中开关口径（已修）</td><td>原厂只关 host 级、子元素仍可点；我方原先整层关，绘制中手柄会被冻住。现改为 <code>ROIHitTestVisible=ROIVisible</code>，绘制态交给控件模板触发器</td><td>已完成</td></tr>
             </tbody>
         </table>
 </section>

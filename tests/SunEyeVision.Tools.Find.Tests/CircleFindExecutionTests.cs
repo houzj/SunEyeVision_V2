@@ -1,4 +1,5 @@
 using SunEyeVision.Plugin.Contracts;
+using SunEyeVision.Plugin.Contracts.Results.Presentation;
 using SunEyeVision.Plugin.Runtime;
 using SunEyeVision.Tool.CircleFind.Runtime;
 using Xunit;
@@ -181,6 +182,30 @@ public sealed class CircleFindExecutionTests
         Assert.Equal(BusinessJudgment.Fail, outcome.Judgment);
         var rows = Assert.IsType<SequenceValue>(output.ToValues()[CircleFindSchema.Rows]);
         Assert.False(Assert.IsType<RecordValue>(rows[0]).Get<bool>("judgment-passed"));
+    }
+
+    [Fact]
+    public async Task Caliper_boxes_are_published_as_result_geometry_for_display()
+    {
+        using var owner = new FrozenOutputResources();
+        var outcome = await RunAsync(new CircleFindSettings(), Disc(100, 100, 50), owner);
+
+        Assert.True(outcome.Success, string.Join(";", outcome.Diagnostics.Select(item => item.Code + ":" + item.Message)));
+        using var output = outcome.Output!;
+        // 原厂结果显示的「卡尺框」「卡尺框检测区」两行由框架按角色绘制，
+        // 工具只负责把本次实际卡尺框作为几何组发布，颜色/线宽仍来自显示声明槽位。
+        var geometry = output.ResultGeometry;
+        Assert.Equal(RoiDeclarations.ImageFrame, geometry.Coordinates);
+        Assert.True(geometry.Passed);
+        var calipers = Assert.Single(geometry.Groups, group => group.Role == ResultGeometryRole.CaliperBox);
+        var detected = Assert.Single(geometry.Groups, group => group.Role == ResultGeometryRole.DetectCaliperBox);
+        Assert.Equal(ResultGeometryCoverage.Explicit, calipers.Coverage);
+        Assert.Equal(30, calipers.Shapes.Count);
+        Assert.Equal(30, detected.Shapes.Count);
+        Assert.All(calipers.Shapes, shape => Assert.Equal("rectangle", shape.Get<string>("kind")));
+        // 卡尺框是搜索结果用的矩形（高≥3），不是拟合圆的外接框。
+        Assert.All(calipers.Shapes, shape => Assert.True(shape.Get<double>("height") >= 3d));
+        Assert.All(calipers.Shapes, shape => Assert.True(shape.Get<double>("width") >= 1d));
     }
 
     [Fact]

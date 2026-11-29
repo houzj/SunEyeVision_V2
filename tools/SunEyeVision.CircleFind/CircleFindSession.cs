@@ -150,7 +150,7 @@ internal sealed class CircleFindSession : IToolSession<CircleFindSettings, Circl
                             null, passed)
                     })
                 };
-                var output = new CircleFindOutput(values, scope);
+                var output = new CircleFindOutput(values, scope, image.Frame, passed);
                 resources = null;
                 invocation.Context.Log(
                     $"[Perf] tool=CircleFind center=({result.CenterX:0.##},{result.CenterY:0.##}) r={result.Radius:0.##} " +

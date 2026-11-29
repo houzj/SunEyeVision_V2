@@ -5,7 +5,7 @@ public interface IToolResultGeometryOutput
 {
     ResultGeometrySnapshot ResultGeometry { get; }
 }
-public enum ResultGeometryRole { Inspection, Mask, Annulus, ReferencePoint, RunPoint }
+public enum ResultGeometryRole { Inspection, Mask, Annulus, ReferencePoint, RunPoint, CaliperBox, DetectCaliperBox }
 public enum ResultGeometryCoverage { None, FullDomain, Explicit, Unavailable }
 public sealed class ResultGeometryGroup
 {

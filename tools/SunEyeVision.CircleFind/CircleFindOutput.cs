@@ -1,21 +1,58 @@
 using SunEyeVision.Plugin.Contracts;
+using SunEyeVision.Plugin.Contracts.Results.Presentation;
 
 namespace SunEyeVision.Tool.CircleFind.Runtime;
 
 /// <summary>
 /// 圆查找输出对象：由 <see cref="CircleFindSession"/> 用真实 HALCON 检测结果构造，
 /// 数值只来自本次图像与参数。结果资源所有权随调用作用域释放。
+/// 卡尺框与卡尺框检测区同时以几何组发布（原厂 CaliperBox / DetectCaliperBox 两行显示），
+/// 样式仍由显示声明的 <see cref="ResultDisplayAppearance.CaliperBox"/> 槽位提供。
 /// </summary>
-public sealed class CircleFindOutput : IToolOutput, IDisposable
+public sealed class CircleFindOutput : IToolOutput, IToolResultGeometryOutput, IDisposable
 {
     private readonly InputValues _values;
     private IOutputResourceScope? _owned;
 
-    internal CircleFindOutput(IReadOnlyDictionary<string, object?> values, IOutputResourceScope owned)
+    internal CircleFindOutput(IReadOnlyDictionary<string, object?> values, IOutputResourceScope owned,
+        ImageFrameAddress sourceFrame, bool passed)
     {
         ArgumentNullException.ThrowIfNull(values);
         _values = new InputValues(CircleFindSchema.Outputs, values);
         _owned = owned ?? throw new ArgumentNullException(nameof(owned));
+        ResultGeometry = BuildGeometry(_values, sourceFrame, passed);
+    }
+
+    public ResultGeometrySnapshot ResultGeometry { get; }
+
+    private static ResultGeometrySnapshot BuildGeometry(InputValues values, ImageFrameAddress sourceFrame, bool passed)
+    {
+        var groups = new List<ResultGeometryGroup>(2);
+        AddBoxes(CircleFindSchema.CaliperBoxOutput, ResultGeometryRole.CaliperBox);
+        AddBoxes(CircleFindSchema.DetectCaliperBoxOutput, ResultGeometryRole.DetectCaliperBox);
+        return new ResultGeometrySnapshot(sourceFrame, RoiDeclarations.ImageFrame, passed, groups);
+
+        void AddBoxes(string port, ResultGeometryRole role)
+        {
+            if (!values.Contains(port) || values.Get<object?>(port) is not SequenceValue boxes) return;
+            var shapes = new List<RecordValue>();
+            foreach (var item in boxes)
+            {
+                if (item is not RecordValue box) throw new ArgumentException("卡尺框必须是已声明的矩形记录。");
+                var center = box.Get<RecordValue>("center");
+                shapes.Add(new RecordValue(RoiDeclarations.Shape, new Dictionary<string, object?>
+                {
+                    ["kind"] = "rectangle",
+                    ["center"] = new PointGeometry(RoiDeclarations.ImageFrame,
+                        new Point2(center.Get<double>("x"), center.Get<double>("y"))),
+                    ["width"] = box.Get<double>("width"),
+                    ["height"] = box.Get<double>("height"),
+                    ["angle-degrees"] = box.Get<double>("angle-degrees")
+                }));
+            }
+            groups.Add(new ResultGeometryGroup(role,
+                shapes.Count == 0 ? ResultGeometryCoverage.Unavailable : ResultGeometryCoverage.Explicit, shapes));
+        }
     }
 
     public IReadOnlyDictionary<string, object?> ToValues()

@@ -332,6 +332,9 @@ internal sealed partial class ResultWorkspacePresenter
         ResultGeometryRole.Annulus => appearance.Annulus,
         ResultGeometryRole.ReferencePoint => appearance.ReferencePoint,
         ResultGeometryRole.RunPoint => appearance.RunPoint,
+        // 原厂 CaliperBox / DetectCaliperBox：圆查找、直线查找的结果显示各占一行（rect）。
+        ResultGeometryRole.CaliperBox => appearance.CaliperBox,
+        ResultGeometryRole.DetectCaliperBox => appearance.DetectCaliperBox,
         _ => null
     };
     private static Color Color(ResultDisplayColor color)=>System.Windows.Media.Color.FromArgb(color.Alpha,color.Red,color.Green,color.Blue);

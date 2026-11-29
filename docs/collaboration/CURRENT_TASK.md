@@ -1,3 +1,11 @@
+**2026-11-29 卡尺框渲染链补全（P4 首项）+ 实施口径改为"原厂即唯一依据"**：
+① **用户口径（本批生效，长期）**：不再就原厂成熟商业功能征询或给选项；相关实现细节一律以原厂为唯一依据。后续同类事项直接取证→实施→自测→提交，只在证据本身缺失时登记缺口。
+② **缺陷（本批修复）**：原厂圆查找/直线查找结果显示各有「卡尺框」「卡尺框检测区」两行（rect，#0000ff/#ff0000），我方已有外观槽位 `ResultDisplayAppearance.CaliperBox`/`DetectCaliperBox` 与结果端口，但 `ResultGeometryRole` 没有对应角色、`ResultWorkspacePresenter.RoiStyle` 只映射 5 个角色、工具也没发布几何组——**两行开关勾了不画**。
+③ **实施（框架 + 工具，一条链）**：`ResultGeometryRole` 增 `CaliperBox`/`DetectCaliperBox` → 渲染端 `RoiStyle` 映射到槽位（未知角色仍为空，不猜样式）→ 圆查找/直线查找输出实现 `IToolResultGeometryOutput`，把本次实际卡尺框按 `RoiDeclarations.Shape` 的 rectangle 发布（检测区＝实际参与拟合的框，`Coverage` 空则 `Unavailable`）。
+④ **验证**：`Tools.Find.Tests` **49/49**（新增 2 条几何组断言）；全量 Release 0 错误；UI `Tool=CircleFind|LineFind` **13/13**。**未验**：实机画面是否与截图逐项一致（需 agent-desktop 跑 Release 出图）。
+⑤ **文档**：`docs/09-现行文档/结果渲染与性能.html` 在「已做」增一行、"历史演进"增「2026-11-29 卡尺框角色接线」；未新建同主题文档。
+⑥ **下一步（按原厂直接做，不再征询）**：P4 其余项（结果表下沉、椭圆/扇环/线/点等剩余几何角色的工具发布）、P3 调试窗全链（`DiagramItem.IsOpenParams` 单实例与关窗三件事）、连续运行下沉到方案模型（`VmProcedure.cs:176-199`、`TitleMenueItemData.cs:1484-1512`）。
+
 **2026-11-29 执行驱动语义收口（P1）+ 禁用节点整轮中断缺陷修复**：
 ① **缺陷（本批修复）**：`WorkflowExecutionEngine` 的就绪扫描只把"失败/取消/超时"和"跳过"传给后继，**没有处理"上游未执行"**。节点被禁用后自身记 `NotExecuted`，其后继既不算失败也不算跳过，永远不满足派发条件，最后在 `running.Count==0 && pending.Count>0` 处抛 `就绪队列无法派发节点` —— 只要图里禁用一个带后继的节点，整轮就崩。新增 `upstreamNotExecuted` 传播（后继记 `NotExecuted`、整轮不判失败），异常文案补上待派发节点清单便于定位。
 ② **用例（`DisabledNodeFlowTests` 3 条，修复前 2 红）**：禁用上游、禁用中间节点、禁用分支叶。`Execution.Tests` 22 → **27/27**。

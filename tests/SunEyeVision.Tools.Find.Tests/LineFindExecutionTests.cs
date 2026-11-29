@@ -1,4 +1,5 @@
 using SunEyeVision.Plugin.Contracts;
+using SunEyeVision.Plugin.Contracts.Results.Presentation;
 using SunEyeVision.Plugin.Runtime;
 using SunEyeVision.Tool.LineFind.Runtime;
 using Xunit;
@@ -103,6 +104,31 @@ public sealed class LineFindExecutionTests
         // 端点跨过 8 个卡尺的分布范围（沿基线 i/(N+1) 均分），而不是整幅图像范围。
         Assert.InRange(row.Get<double>("start-x"), 30d, 50d);
         Assert.InRange(row.Get<double>("end-x"), 150d, 170d);
+    }
+
+    [Fact]
+    public async Task Caliper_boxes_are_published_as_result_geometry_for_display()
+    {
+        using var owner = new FrozenOutputResources();
+        var document = Document(LineCaliper(20, 120, 180, 120, 3, 60, 8));
+
+        var outcome = await RunAsync(new LineFindSettings { FindMode = 2 }, Band(), owner, document);
+
+        Assert.True(outcome.Success, string.Join(";", outcome.Diagnostics.Select(item => item.Code + ":" + item.Message)));
+        using var output = outcome.Output!;
+        // 原厂结果显示的「卡尺框」「卡尺框检测区」两行由框架按角色绘制；
+        // 直线查找的卡尺框沿基线旋转，角度直接取自卡尺几何。
+        var geometry = output.ResultGeometry;
+        Assert.Equal(RoiDeclarations.ImageFrame, geometry.Coordinates);
+        Assert.True(geometry.Passed);
+        var calipers = Assert.Single(geometry.Groups, group => group.Role == ResultGeometryRole.CaliperBox);
+        var detected = Assert.Single(geometry.Groups, group => group.Role == ResultGeometryRole.DetectCaliperBox);
+        Assert.Equal(ResultGeometryCoverage.Explicit, calipers.Coverage);
+        Assert.Equal(8, calipers.Shapes.Count);
+        Assert.Equal(8, detected.Shapes.Count);
+        Assert.All(calipers.Shapes, shape => Assert.Equal("rectangle", shape.Get<string>("kind")));
+        Assert.All(calipers.Shapes, shape => Assert.InRange(shape.Get<double>("angle-degrees"), -90d, 90d));
+        Assert.All(calipers.Shapes, shape => Assert.True(shape.Get<double>("height") >= 3d));
     }
 
     [Fact]

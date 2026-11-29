@@ -154,7 +154,7 @@ internal sealed class LineFindSession : IToolSession<LineFindSettings, LineFindO
                             passed)
                     })
                 };
-                var output = new LineFindOutput(values, scope);
+                var output = new LineFindOutput(values, scope, image.Frame, passed);
                 resources = null;
                 invocation.Context.Log(
                     $"[Perf] tool=LineFind angle={angle:0.##} fit={result.Error:0.###} " +

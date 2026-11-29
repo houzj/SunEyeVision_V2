@@ -4055,7 +4055,7 @@
         2. Operate.</sys:String>
   <sys:String x:Key="IMVSCalibBoardCalibModu_HELP" xml:space="preserve">
   
-        Function: it is used to execute camera calibration based on calibration board (checkerboard calibration board/circular calibration board/HikRobot Type I/HikRobot Type II), and output calibration factor. 
+        Function: it is used to execute camera calibration based on calibration board (checkerboard calibration board/circular calibration board/Type I/Type II), and output calibration factor. 
         Operation: 
         1. Connect and set the input image;
         2. Set ROI;
@@ -6087,8 +6087,8 @@ Steps:
   <sys:String x:Key="Lang_CopyFailed">CopyFailed</sys:String>
   <sys:String x:Key="样本移至...">Sample move to...</sys:String>
   <sys:String x:Key="Lang_OutputConfig">Output Config</sys:String>
-  <sys:String x:Key="RunParam_ExternalBoard_I Calibration Board">HikRobot I Calibration Board</sys:String>
-  <sys:String x:Key="RunParam_ExternalBoard_II Calibration Board">HikRobot II Calibration Board</sys:String>
+  <sys:String x:Key="RunParam_ExternalBoard_I Calibration Board">I Calibration Board</sys:String>
+  <sys:String x:Key="RunParam_ExternalBoard_II Calibration Board">II Calibration Board</sys:String>
   <sys:String x:Key="标签已满">Exceed Max number</sys:String>
   <sys:String x:Key="标签类已满">Exceed Max number</sys:String>
   <sys:String x:Key="IOControllerType">Controller Type</sys:String>
@@ -7847,7 +7847,7 @@ Operation:
   <sys:String x:Key="Lang_CheckImageEmptyTip">Image data is empty without supporting overlay display.</sys:String>
   <sys:String x:Key="输入输出数量超出最大限制！">Beyond IO number limits!</sys:String>
   <sys:String x:Key="Lang_SendInterval(ms)">Send Interval(ms)</sys:String>
-  <sys:String x:Key="StandardLocalization">Hik Standard</sys:String>
+  <sys:String x:Key="StandardLocalization">Standard</sys:String>
   <sys:String x:Key="Lang_OverwriteGalleryFileAsk">Overwrite the original Gallery file, continue or not?</sys:String>
   <sys:String x:Key="Lang_EmptyFolder">empty folder</sys:String>
   <sys:String x:Key="Lang_NoImageOrRegisterLimit">no registrable images or registered images have reached the upper limit</sys:String>
@@ -10641,8 +10641,8 @@ Operation:
   <sys:String x:Key="Fast">Fast</sys:String>
   <sys:String x:Key="Lang_DataofLastestRunTimes">Data of The Lastest RunTimes</sys:String>
   <sys:String x:Key="RunParam_By Image">By Image</sys:String>
-  <sys:String x:Key="RunParam_ExternalBoard_IV2 Calibration Board">HikRobot I V2 Calibration Board</sys:String>
-  <sys:String x:Key="RunParam_ExternalBoard_IIV2 Calibration Board">HikRobot II V2 Calibration Board</sys:String>
+  <sys:String x:Key="RunParam_ExternalBoard_IV2 Calibration Board">I V2 Calibration Board</sys:String>
+  <sys:String x:Key="RunParam_ExternalBoard_IIV2 Calibration Board">II V2 Calibration Board</sys:String>
   <sys:String x:Key="Lang_CacheDataLimits">The cache data of RecordModule exceeds the limit</sys:String>
   <sys:String x:Key="Lang_CacheDataNull">The cache data of RecordModule is null</sys:String>
   <sys:String x:Key="请输入搜索条件">Please enter words</sys:String>

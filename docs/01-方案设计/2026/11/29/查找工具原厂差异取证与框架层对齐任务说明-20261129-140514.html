@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>查找工具原厂差异取证与框架层对齐任务说明 · 20261129</title>
+<style>
+body{font-family:"Microsoft YaHei",Segoe UI,sans-serif;line-height:1.7;color:#1b1b1b;max-width:1180px;margin:0 auto;padding:24px 32px 80px;background:#fbfbfb}
+h1{font-size:26px;border-bottom:3px solid #d33;padding-bottom:10px}
+h2{font-size:21px;margin-top:34px;border-left:5px solid #d33;padding-left:10px}
+h3{font-size:17px;margin-top:24px;color:#333}
+table{border-collapse:collapse;width:100%;margin:12px 0;font-size:13.5px;background:#fff}
+th,td{border:1px solid #d8d8d8;padding:7px 9px;vertical-align:top}
+th{background:#f2f2f2;text-align:left;font-weight:600}
+code{background:#f4f4f4;padding:1px 4px;border-radius:3px;font-family:Consolas,monospace;font-size:12.5px}
+.ok{color:#137a13;font-weight:600}.part{color:#8a5a00;font-weight:600}.miss{color:#b00020;font-weight:600}
+blockquote{border-left:4px solid #e2b13c;background:#fffaf0;margin:12px 0;padding:10px 14px}
+.small{font-size:12.5px;color:#666}
+ul,ol{padding-left:24px}
+</style></head><body>
+
+<h1>查找工具（圆查找 / 直线查找）与原厂 UI·算法差异取证及框架层对齐任务说明</h1>
+<p class="small">创建：2026-11-29 14:05 · 证据等级：①反编译源码 / ②原厂配置 XML / ③原厂实机截图 · 本文是<b>任务说明</b>，不是实施记录；所有"我方现状"都带文件:行号，"原厂值"都带原件行号，无法取证处标 <b>待取证</b>。</p>
+
+<blockquote>
+<b>一句话结论</b>：两个查找工具的<b>工具侧</b>（声明、参数页、结果端口、执行算法）已基本对齐原厂；
+真正拖住它们的是<b>框架层的五处通用能力缺口</b>——图像源自动绑定、运行入口唯一判定、调试窗与主界面的结果通道、
+ROI 参数行↔几何的单源绑定、结果几何的绘制消费者。这五项必须固化到框架，工具只留声明与算法。
+</blockquote>
+
+<h2>一、原厂取证清单（UI + 算法）</h2>
+
+<h3>1.1 身份与声明来源</h3>
+<table>
+<tr><th>项</th><th>原厂值</th><th>证据</th><th>我方现状</th><th>判定</th></tr>
+<tr><td>模块身份</td><td><code>IMVSCircleFindModu</code> / <code>IMVSLineFindModu</code>（工具箱「定位」分类，工具序号 31/32）</td><td>模块目录 <code>Applications\Module(sp)\x64\Location\IMVSCircleFindModu\</code></td><td>Catalog <code>圆查找/直线查找</code>、分类「定位」</td><td class="ok">一致</td></tr>
+<tr><td>界面声明通道</td><td><code>IMVSCircleFindModuAlgorithmTab.xml</code> / <code>IMVSLineFindModuAlgorithmTab.xml</code>（控件/分组/显隐）+ 语言包 <code>zh-cn.xaml</code></td><td>取证文档 5.1/5.2、13.4–13.12</td><td>工具侧 <code>*Fields.cs</code> 声明 + <code>FieldPresentation</code></td><td class="ok">一致（通道不同、语义同构）</td></tr>
+<tr><td>端口/默认值</td><td><code>*Algorithm.xml</code>（参数表默认值，按 <code>AlgorithmIndex</code> 下发）</td><td>取证文档 14.1</td><td><code>*Settings.cs</code> 默认值逐项锚定 <code>parameters.json</code></td><td class="ok">一致</td></tr>
+<tr><td>算法库</td><td>模块 dll 为原生 PE（CLR RVA=0），算法在 <code>MVDCircleFindCpp.dll</code> → <code>mvd_algorithm.dll</code>（52MB，Intel IPP 自研，<b>不是 HALCON</b>）</td><td>取证文档 14.2；REA/Ghidra 实测：<code>MVDCircleFindCpp.dll</code> sha256 <code>214b2014…</code>，277 函数，导出 <code>CreateCircleFindToolInstance</code>@<code>0x180001000</code></td><td>HALCON 卡尺求边 + 圆/线拟合（<code>CaliperMeasure</code>/<code>CaliperFitting</code>）</td><td class="part">架构同构、数值不等价（不声称逐值）</td></tr>
+</table>
+
+<h3>1.2 基本参数页（Tab_Basic Params）逐项</h3>
+<table>
+<tr><th>#</th><th>原厂控件/行</th><th>原厂行为</th><th>证据</th><th>我方现状</th><th>判定</th></tr>
+<tr><td>1</td><td>图像输入</td><td>节点顶部「图像」行，来自上游连线</td><td>AlgorithmTab.xml 首组</td><td>执行契约 <code>input.image</code>（<code>CircleFindTool.cs:47</code>）</td><td class="part">契约有；<b>绑定靠 OriginId</b>（见 L1）</td></tr>
+<tr><td>2</td><td><code>ROISelecter RoiType</code>「形状」</td><td>圆：整图 / 矩形 / 圆卡尺 / 扇形卡尺 <b>4 枚</b>；线：仅直线卡尺 <b>1 枚</b>，无整图</td><td>AlgorithmTab.xml:21；13.2/13.3 实机</td><td><code>RoiShapes = Box/CircleCaliper/SectorCaliper</code>、<code>FullScreenEnable</code>（<code>CircleFindRoi.cs:107-108</code>）</td><td class="part">声明齐；实机「形状」行只画 2 枚图标（本次实测），<b>整图/扇形按钮未见</b> → 待复核</td></tr>
+<tr><td>3</td><td>继承方式</td><td>圆 <code>InheritWayGroup2</code> 四档；线 <code>InheritWayGroup</code> 两档；切档后形状行消失</td><td>Group.xml:1308-1333 / 981-1030；13.9</td><td><code>InheritOptions</code> + 运行期物化（<code>RoiInheritanceMaterializer</code>）</td><td class="part">两档/四档已通；「按区域」单记录与「按参数」标量本次才修好行数缺陷</td></tr>
+<tr><td>4</td><td>卡尺数量行 ↔ 几何 <code>CaliperNum</code></td><td>行值即几何值，改行立即重排（<code>ROIBindingPath</code>）</td><td>Integer_CircleFind.cs:14-27、ROISelecter.cs:248-262</td><td><code>RoiEditDeclaration.CaliperCountFieldId</code> + 双向回写</td><td class="ok">已对齐（S3）</td></tr>
+<tr><td>5</td><td>屏蔽区（ExternROI）</td><td>多边形屏蔽，切绘制清值；输出 <code>BlindPolygonPointNum/Points/String</code></td><td>Group.xml:2489-2545</td><td>ROI mask 组 + 三个输出端口（执行端已产出）</td><td class="ok">一致</td></tr>
+<tr><td>6</td><td>位置修正（AssistGroup）</td><td>开关 + 选择方式（按信息/按点/按坐标）+ 修正信息</td><td>13.7 实机</td><td>声明 + 结果显示「基准点/运行点」条件行</td><td class="part">UI 有、<b>执行未参与</b>（取证文档 15.4 未实现项）</td></tr>
+</table>
+
+<h3>1.3 运行参数页（Tab_Run Params）逐项</h3>
+<table>
+<tr><th>组</th><th>原厂行（顺序）</th><th>证据</th><th>我方现状</th><th>判定</th></tr>
+<tr><td>基础</td><td>圆：扇环半径(10/100)、边缘类型、边缘极性、边缘阈值、滤波尺寸、卡尺数量、剔除点数；线：边缘类型、极性、阈值、滤波、卡尺数量、反向、角度归一化、剔除点数</td><td>13.4/13.5 实机；<code>*Cs.xml</code> 范围</td><td>平铺无标题一行（<code>CircleFindFields.cs</code> 运行页 order 0..15）</td><td class="ok">一致</td></tr>
+<tr><td>高级折叠（Expand）</td><td>圆 4 行（剔除距离/投影宽度/初始拟合/拟合方式）；线 5 行（+角度拟合约束）</td><td>13.6 实机（折叠时整行消失，订阅图标随行消失）</td><td><code>FieldLayout.Advanced</code> 底部「高级参数」</td><td class="ok">一致</td></tr>
+<tr><td>条件行</td><td>圆：初定位开 → 下采样系数/圆定位敏感度；线：角度拟合约束开 → 期望角度/旋转容忍</td><td>13.12 / 13.6</td><td><code>FieldLayout.VisibleWhen</code></td><td class="ok">声明一致；<b>初定位/投影宽度执行未实现</b>（15.4）</td></tr>
+<tr><td>卡尺数量</td><td>普通数值行，<b>无订阅图标</b>（<code>SubscribeVisible=False</code>）</td><td>13.5 实机</td><td><code>AllowReference:false</code></td><td class="ok">一致</td></tr>
+</table>
+
+<h3>1.4 结果显示页（Tab_Image Display + ResultShow）</h3>
+<table>
+<tr><th>项</th><th>原厂值</th><th>证据</th><th>我方现状</th><th>判定</th></tr>
+<tr><td>结果判断</td><td>圆 5 组（半径/中心X/中心Y/拟合误差/匹配点数）；线 3 组（匹配点数/角度/拟合误差）</td><td>13.12；<code>*AlgorithmTab.xml</code> ResultShow</td><td>五/三组 Enable+Low+High 声明（<code>CircleFindFields.cs:26-40</code>）</td><td class="ok">一致</td></tr>
+<tr><td>图像显示行</td><td>圆 11 行；线 7 行（位置修正开 9 行），线<b>无文本行</b>、贯穿线默认闭眼</td><td>13.7/13.8 实机；<code>*Display.xml</code></td><td><code>CircleFindResultDisplay.cs</code> 11 行 / <code>LineFindResultDisplay.cs</code> 7 行</td><td class="ok">声明一致（本次实机确认「结果显示」页渲染为 结果判断+图像显示）</td></tr>
+<tr><td>色值/线宽/透明度</td><td>卡尺框 #0000ff、透明度 1.00、粗细界面读数 <b>1.00</b>（XML linewidth=2 仅留档）</td><td>13.14 现场读数（用户裁决）</td><td><code>GraphicFields(..., width:1)</code></td><td class="ok">一致</td></tr>
+<tr><td>结果对象<b>绘制</b></td><td>圆结果/圆心/轮廓点/卡尺框/卡尺框检测区/扇环/屏蔽区/贯穿线均在画面上绘制</td><td>13.7/13.8 实机截图</td><td>槽位与样式有（<code>ResultDisplayDescriptor.cs:36-38</code>），<code>src/Plugin.Wpf</code>、<code>src/UI</code> 中 <b><code>CaliperBox</code> 零命中</b></td><td class="miss">未实现（框架缺消费者，见 L5）</td></tr>
+</table>
+
+<h3>1.5 算法行为（原厂 vs 我方）</h3>
+<table>
+<tr><th>环节</th><th>原厂</th><th>我方（已落地）</th><th>证据</th><th>判定</th></tr>
+<tr><td>ROI → 卡尺</td><td>卡尺数量/宽/高决定排布（直线 i/(N+1) 均分；圆 360°/N 等分、切向宽径向高）</td><td><code>RoiCaliperBoxes</code> + <code>RoiCaliperGeometry</code>（含整图搜索环、继承扇环、继承矩形射线）</td><td>LineCaliperROI.cs:483-519、CircleCaliperROI.cs:530-556</td><td class="ok">同构</td></tr>
+<tr><td>剖面求边</td><td>IPP 自研（内部数学不可取）</td><td><code>GenMeasureRectangle2</code>+<code>MeasurePos</code>；实测剖面沿 phi、长 2*length1</td><td>取证文档 15.2</td><td class="part">语义等价，数值不等价</td></tr>
+<tr><td>取边规则</td><td>圆「最强/最后一条/第一条」；线「最强/第一条/最后一条/靠中间」+ 反向</td><td><code>Select</code> 1..4 + <code>Revert</code>；圆做 2↔3 换算</td><td>15.3 参数对照</td><td class="ok">一致</td></tr>
+<tr><td>剔除 + 拟合</td><td>剔除距离/点数 → 拟合（全局/局部 × 最小二乘/Huber/Tukey）</td><td>三轮剔除 + <code>FitCircleContourXld/FitLineContourXld</code>（实测算法白名单）</td><td>15.2/15.3</td><td class="part">语义一致；HALCON 圆无 huber/tukey 纯档，映射到 geo*</td></tr>
+<tr><td>判据</td><td>半径/中心/拟合误差/匹配点数；线加角度、期望角度±容忍</td><td><code>Judge</code> 逐项</td><td>15.3</td><td class="ok">一致</td></tr>
+<tr><td>初定位 / 投影宽度</td><td>4 项参与计算</td><td><b>不参与</b>（参数可设但无效）</td><td>15.4</td><td class="miss">未实现</td></tr>
+<tr><td>位置修正</td><td>基准点→运行点变换 ROI</td><td><b>不参与</b></td><td>15.4</td><td class="miss">未实现</td></tr>
+</table>
+
+<h2>二、联动问题定位（5 处）</h2>
+<p class="small">每条固定四段：<b>现象（可复现）→ 预期 → 我方证据（文件:行号）→ 归属</b>。「预期」只写有原厂证据的部分，其余标<b>待取证</b>，不冒充原厂结论。</p>
+
+<h3>L1 图像源自动绑定：拖拽之外的路径无法自洽</h3>
+<table>
+<tr><th>段</th><th>内容</th></tr>
+<tr><td>现象</td><td>本次验收：手工构造（连线存在、<code>input.image</code> 的 Reference 也指向同一 <code>nodeId/fieldId/scopeId</code>）的方案打开后，节点参数窗点「执行」→ 弹「<b>参数配置 — 自动图像来源对应的连线不存在或不属于当前来源与目标节点。</b>」</td></tr>
+<tr><td>预期</td><td>绑定真值应只有一个：连线本身。<b>原厂侧待取证</b>（需读 <code>DiagramItem</code>/<code>Connection</code> 的绑定字段）。当前只能确认"我方要求三处同时自洽"。</td></tr>
+<tr><td>我方证据</td><td>校验：<code>src/Application/CandidateInputValidation.cs:73-91</code>（要求 <code>setting.OriginId == "connection:&lt;edgeId&gt;"</code>，且该 edge 的 Source/Target 必须等于 Reference 的 nodeId 与当前节点）；执行期同一规则 <code>src/Execution/ExecutionBindingPlan.cs:126-129</code>；写入只在拖拽路径 <code>src/Application/ConnectionBindingPolicy.cs:25</code>，连线删除时置空并留 <code>RebindingReason</code>（<code>:44-48</code>）</td></tr>
+<tr><td>归属</td><td><b>框架</b>：绑定关系应由"连接图"单一持有，节点/字段只存引用；复制粘贴、方案迁移、外部生成、连线重排都必须能重建。<b>工具不该知道 OriginId 存在。</b></td></tr>
+</table>
+
+<h3>L2 运行入口三套可用性判定（同一语义三种状态）</h3>
+<table>
+<tr><th>段</th><th>内容</th></tr>
+<tr><td>现象</td><td>本次验收：工具栏「运行当前工作流 (F5)」<b>禁用</b>，而同一流程页签内「单次运行」<b>可用</b>；概览面板另有一套「单次/连续」按钮。</td></tr>
+<tr><td>预期</td><td>原厂只有一个"流程可运行"判定（<code>CanTriggerRun</code>/<code>IsReady</code> 一类）。<b>待取证</b>其具体判定函数与置灰条件。</td></tr>
+<tr><td>我方证据</td><td>工具栏入口 <code>src/UI/Shell/Controls/Shell/ShellMenuCatalog.cs:51</code>（<code>RunWorkflowCommand</code>）；F5 同命令 <code>src/UI/Shell/Windows/MainWindow.xaml.cs:241</code>；页签按钮 <code>src/UI/Shell/Controls/Shell/ShellWorkspaceControl.xaml.cs:556-567</code>（先 <code>CanExecute</code> 再 <code>Execute</code>）；概览按钮 <code>RootWorkflowOverviewControl.xaml.cs:104</code>（<code>entry.CanRun &amp;&amp; !entry.IsRunning</code>）</td></tr>
+<tr><td>归属</td><td><b>框架</b>：应有一个 <code>WorkflowRunAvailability</code> 单一来源（是否可运行、正在运行、为何不可运行），三个入口只渲染它；工具只声明自身"就绪"条件（参数完整、图像可用）。</td></tr>
+</table>
+
+<h3>L3 调试窗执行与主界面结果：两条通道</h3>
+<table>
+<tr><th>段</th><th>内容</th></tr>
+<tr><td>现象</td><td>本次验收：节点参数窗内点「执行」，窗内与主界面图像/模块结果<b>都无可见刷新</b>；参数窗自带 执行/连续执行/停止 三个按钮，与主界面「单次运行」并列存在。</td></tr>
+<tr><td>预期</td><td>原厂节点调试窗执行后，结果回写节点并在主画面叠加；关闭窗后仍保留最近一次结果。<b>待取证</b>（原厂 <code>ModuleProxy</code>/<code>ResultShow</code> 侧）。</td></tr>
+<tr><td>我方证据</td><td>窗口打开 <code>src/UI/Shell/Windows/MainWindowRootConfiguration.cs:11-32</code>；构造注入 run/repeat/stop/running 四委托 <code>RootWorkflowConfigurationWindow.xaml.cs:22</code>；关闭只有 <code>AcceptClick/CancelClick → Close()</code>（<code>:96-97</code>），<b>没有结果归属/回收约定</b></td></tr>
+<tr><td>归属</td><td><b>框架</b>：调试窗与主界面必须共用同一条"结果发布"通道（谁的运行、结果归谁、关闭后是否保留）；工具只产出 <code>IToolOutput</code>。</td></tr>
+</table>
+
+<h3>L4 参数行 ↔ ROI 几何成员：单源绑定（已修，但应上收）</h3>
+<table>
+<tr><th>段</th><th>内容</th></tr>
+<tr><td>现象</td><td>S3 前：设置 <code>rad-num/ray-num</code> 与几何 <code>caliper-num</code> 两份值，直线出现"设置 20、画面 6"；本次已按几何为准双向回写。</td></tr>
+<tr><td>预期</td><td>原厂参数行就是几何成员的编辑口（<code>ROIBindingPath=CaliperNum</code>），只有一份真值。</td></tr>
+<tr><td>我方证据</td><td>原厂 <code>Integer_CircleFind.cs:14-27</code>、<code>ROISelecter.cs:248-262</code>；我方 <code>tools/SunEyeVision.CircleFind/CircleFindRoi.cs:132</code>（<code>CaliperCountFieldId</code>）+ <code>NativeRoiEditHost</code> 双向</td></tr>
+<tr><td>归属</td><td><b>框架</b>：当前实现是"工具声明 fieldId、框架接线"，方向正确；但接线代码仍在 ROI 宿主里按工具逐个适配，应固化为"声明即绑定"的通用规则（任何 ROI 组字段都可指到几何成员）。</td></tr>
+</table>
+
+<h3>L5 结果显示几何：有槽位、无绘制消费者</h3>
+<table>
+<tr><th>段</th><th>内容</th></tr>
+<tr><td>现象</td><td>「结果显示」页能配 卡尺框/卡尺框检测区/扇环/屏蔽区 的可见性与色值，但主画面<b>不出现</b>这些对象；圆/直线结果本身也不画。</td></tr>
+<tr><td>预期</td><td>原厂把结果对象画在图像上（13.7/13.8 截图：蓝色卡尺框、绿色圆、红色 NG 等）。</td></tr>
+<tr><td>我方证据</td><td>槽位声明 <code>src/Plugin.Contracts/Results/Presentation/ResultDisplayDescriptor.cs:36-38</code>；工具填样式 <code>tools/SunEyeVision.CircleFind/CircleFindResultDisplay.cs:158-159</code>；<code>grep "CaliperBox" src/Plugin.Wpf src/UI</code> = <b>0 命中</b></td></tr>
+<tr><td>归属</td><td><b>框架</b>：缺"结果几何 + 样式 → 图元"的通用渲染层。工具已按原厂给出几何记录（center/width/height/angle、圆、线、扇环、点），缺的是消费者。</td></tr>
+</table>
+
+<h2>三、框架层对齐方案（能力归属）</h2>
+
+<h3>3.1 通用能力清单：谁提供、工具只留什么</h3>
+<table>
+<tr><th>#</th><th>通用能力</th><th>框架负责</th><th>工具只留</th><th>现状</th></tr>
+<tr><td>F1</td><td><b>节点选中 → 上下文</b></td><td>选中态、参数页/结果显示绑定、画布高亮、取消选中</td><td>无（不得自己订阅画布事件）</td><td class="part">已有 <code>WorkflowCanvasControl.xaml.cs:1140/1146/1498/2677</code> → <code>SelectedNode</code></td></tr>
+<tr><td>F2</td><td><b>打开节点调试窗口</b></td><td>窗口宿主、页签装配、ROI/显示/结果三区组装、单实例复用</td><td>字段声明 + 算法</td><td class="part">已有 <code>MainWindowRootConfiguration.cs:11-32</code>；工具仍各自组装显示页</td></tr>
+<tr><td>F3</td><td><b>关闭调试窗口</b></td><td>未提交改动丢弃、结果归属、连续运行是否停止</td><td>无</td><td class="miss">只 <code>Close()</code>（<code>:96-97</code>），约定未定义</td></tr>
+<tr><td>F4</td><td><b>执行 / 连续运行 / 停止</b></td><td>唯一可运行判定、互斥、状态广播、结果发布</td><td>声明"就绪"条件</td><td class="miss">三处各自判定（L2）</td></tr>
+<tr><td>F5</td><td><b>结果几何绘制</b></td><td>样式槽位 → 图元（矩形/圆/线/扇环/点/文本），OK/NG 色、透明度、线宽</td><td>只产出几何记录</td><td class="miss">零消费者（L5）</td></tr>
+<tr><td>F6</td><td><b>图像源 / 端口绑定</b></td><td>连线即绑定、绑定重建、失效提示</td><td>只声明 <code>input.image</code></td><td class="miss">三处真值（L1）</td></tr>
+<tr><td>F7</td><td><b>ROI 编辑宿主 + 行↔几何</b></td><td>文档栅格化/反序列化、行与几何成员绑定、数量夹取</td><td><code>RoiEditDeclaration</code></td><td class="part">S3 已通，接线仍在宿主逐个适配（L4）</td></tr>
+<tr><td>F8</td><td><b>结果表列 / 投影</b></td><td>列定义、列宽、排序、几何列取外接框</td><td><code>ResultProjectionDescriptor</code></td><td class="ok">已有</td></tr>
+</table>
+
+<h3>3.2 落地判定标准（每条能力的验收口径）</h3>
+<ol>
+<li><b>F1</b>：同一节点在画布/小地图/概览三处选中，参数页与结果显示选择一致，不串节点（用例：选中 A→改参数→选中 B→回到 A，值保持）。</li>
+<li><b>F2/F3</b>：同一节点的调试窗重复打开不叠加实例；关闭后未点「确定」的改动不落入方案；关闭后最近一次结果仍在主画面。</li>
+<li><b>F4</b>：工具栏、F5、页签按钮、概览按钮<b>四处同态</b>；不可运行时四处给出同一原因文案。</li>
+<li><b>F5</b>：工具只声明样式与几何；关闭某对象即不画；OK/NG 切换色值即时生效；不增加任何工具侧绘制代码。</li>
+<li><b>F6</b>：删除连线后目标节点给出可点击的重新绑定提示；复制粘贴/方案迁移后绑定自动重建（OriginId 由框架重建，不由工具维护）。</li>
+<li><b>F7</b>：任一声明到几何成员的字段，改行即改几何、改几何即回写行，且夹取规则来自声明。</li>
+</ol>
+
+<h2>四、可复用的落地流程（框架对齐后如何保证工艺层对照准确又简洁）</h2>
+<pre style="background:#f6f6f6;border:1px solid #ddd;padding:12px;overflow:auto;font-size:12.5px">
+① 取证（只取缺口）
+   已有资产优先：docs/07-工具逆向（证据文档/decompiled/evidence.json）、acceptance/、.testdata 现成方案
+   缺托管语义 → 反编译树；缺原生语义 → REA(Ghidra 12.1.4) 打开具体模块 dll 找导出/vtable；
+   缺实机行为 → agent-desktop 驱动（PowerShell 调用）+ 截图（带版本/方案/操作/状态）
+② 定基线（一行一证据）
+   证据表：条目 → 原件文件:行号/地址 → 原厂值 → 我方声明位置 → 判定（一致/部分/缺）
+③ 判断归属（先框架后工具）
+   问一句：这个行为是"每个工具都会要"还是"这个工具独有"？
+   都会要 → 进框架能力清单（F1..F8），工具只留声明；独有 → 工具层实现
+④ 实施（框架先行，工具跟进）
+   框架能力落地并配框架级用例 → 工具只删减本地实现、改为消费框架能力
+⑤ 界面验收（不允许只跑单测）
+   启动 Release → 建/开方案 → 加节点 → 保存 → 执行 → 截图 + 读结果表 → 与②的证据表逐项比对
+⑥ 回填
+   结论三分：已对齐 / 部分 / 未实现；未实现的参数必须在文档标注"参数可设但无效"，不得留白
+</pre>
+<p><b>判定标准（何时可以说"已对齐"）</b>：① 证据表每一行都有原件行号；② 界面验收里对应项可见且可操作；③ 未实现项单独列出并说明影响；④ 框架能力有框架级用例，工具侧无重复实现。</p>
+<p><b>复用方式</b>：新工具开工时只做 ①③④ 的"删减 + 声明"两步——先把原厂证据表填满（复用同一模板），再对照 F1..F8 勾掉"框架已提供"，剩下的才是工具工作量。这样工艺层对照只做"差异项"，不做"从零盘点"。</p>
+
+<h2>五、能力缺口汇总（根因）</h2>
+<table>
+<tr><th>#</th><th>缺口</th><th>造成的具体困难（本次实测/已知）</th><th>根因</th><th>优先级</th></tr>
+<tr><td>G1</td><td>绑定真值分散（Reference + OriginId + Connection）</td><td>外部生成/迁移的方案一执行就报"连线不存在"，只能靠 UI 重新拖线</td><td>绑定由"拖拽动作"写入，而非由连接图派生</td><td class="miss">P0</td></tr>
+<tr><td>G2</td><td>无唯一"可运行"判定</td><td>工具栏置灰但页签可运行，用户与自动化都无法判断"到底能不能跑"</td><td>三个入口各自算 CanRun</td><td class="miss">P0</td></tr>
+<tr><td>G3</td><td>结果几何无绘制消费者</td><td>工具按原厂产出卡尺框/圆/线/扇环，界面一个都不画；每个工具都要自己想办法展示</td><td>框架只有外观声明，没有渲染实现</td><td class="miss">P0</td></tr>
+<tr><td>G4</td><td>调试窗结果归属未定义</td><td>窗内执行无可见结果；关闭窗后结果去向不明；连续运行与主界面互斥关系不清</td><td>调试运行与工作流运行两条通道</td><td class="part">P1</td></tr>
+<tr><td>G5</td><td>ROI 行↔几何绑定靠逐个适配</td><td>每新增一个几何成员行都要改 ROI 宿主代码</td><td>绑定规则未声明化</td><td class="part">P1</td></tr>
+<tr><td>G6</td><td>工具声明三份 Schema 的字段身份不校验</td><td>本次：圆查找/直线查找把 ROI 端口同时写进执行与设置契约 → <b>方案保存直接失败</b>（"Combined input, settings and display field identities must be unique."）</td><td>缺编译期/用例级唯一性守卫（本次已补一条守卫用例）</td><td class="ok">已补守卫</td></tr>
+<tr><td>G7</td><td>参数"可设但无效"无统一标注</td><td>初定位/投影宽度/位置修正四项能填不能算</td><td>缺"参数生效矩阵"的强制字段</td><td class="part">P2</td></tr>
+</table>
+<p><b>根因一句话</b>：框架目前提供的是<b>声明通道</b>（字段、样式、投影），缺少<b>运行时通道</b>（绑定重建、运行判定、结果绘制、结果归属）。工具因此被迫在"声明—实现"之间自己接线，每接一条都是一次性代码，且没有任何框架级用例能挡住回归——这正是新工具"做得出来但用不起来"的根因。</p>
+
+<h2>六、任务拆解（建议顺序）</h2>
+<table>
+<tr><th>#</th><th>任务</th><th>依赖</th><th>验收出口</th></tr>
+<tr><td>T1</td><td>框架：字段身份唯一性守卫（三份 Schema 并集）扩展到全部工具 + CI 用例</td><td>—</td><td>所有工具用例通过；新增工具自动被挡</td></tr>
+<tr><td>T2</td><td>框架：绑定由连接图派生（F6）</td><td>T1</td><td>删连线给提示；复制/迁移后自动重建；不再出现 OriginId 报错</td></tr>
+<tr><td>T3</td><td>框架：唯一可运行判定（F4）+ 四入口同态</td><td>T2</td><td>四处同态用例；不可运行原因一致</td></tr>
+<tr><td>T4</td><td>框架：结果几何渲染（F5）</td><td>T3</td><td>圆/线/卡尺框/扇环/屏蔽区/文本按样式绘制；工具零绘制代码</td></tr>
+<tr><td>T5</td><td>框架：调试窗生命周期与结果归属（F2/F3）</td><td>T4</td><td>重复打开单实例；关闭保留最近结果；连续运行互斥</td></tr>
+<tr><td>T6</td><td>工具：删除本地重复实现，改为消费 F1..F8</td><td>T2–T5</td><td>两工具代码净减；行为不变（回归用例）</td></tr>
+<tr><td>T7</td><td>工具：补算法未实现项（初定位/投影宽度/位置修正）或明确标注无效</td><td>REA 取证</td><td>参数生效矩阵逐项有结论</td></tr>
+<tr><td>T8</td><td>原厂同图对照（001–004 图）：卡尺框位置、扇环、屏蔽区、结果列语义</td><td>T4</td><td>对照表逐项"一致/差异+原因"</td></tr>
+</table>
+
+<h2>七、本次验收产物（可复现）</h2>
+<table>
+<tr><th>项</th><th>路径/值</th></tr>
+<tr><td>验收图像</td><td><code>.testdata/agent-desktop/find-acceptance/001.png</code>（圆 r=150，圆心 400,300）、<code>002.png</code>（圆心 430,280）、<code>003.png</code>（水平亮带 250–310）、<code>004.png</code>（约 8° 斜带）</td></tr>
+<tr><td>方案</td><td><code>circle-find-acceptance.solution</code>（单节点，UI 保存成功）、<code>circle-find-run.solution</code>（手工加图像源+连线，暴露 L1）</td></tr>
+<tr><td>截图</td><td><code>ui-01..ui-20-*.png</code>（工具箱、节点添加、保存对话框、方案打开、结果显示页、执行报错）</td></tr>
+<tr><td>本次发现并修复</td><td>①三份 Schema 字段身份重复导致保存失败（<code>CircleFindFields.cs</code>/<code>LineFindFields.cs</code> 去掉与执行契约重复的 ROI 端口）；②<code>RoiInheritanceMaterializer</code> 单记录/标量取行数缺陷</td></tr>
+</table>
+
+<h2>八、证据边界（不许越界）</h2>
+<ul>
+<li>已证实：1.1–1.4 的 UI 项（原件行号 + 13.x 实机）、算法结构（14.2 + REA 实测导出）、L1/L2/L3/L5 的我方代码位置、G6。</li>
+<li>部分：1.5 算法"同构但不等价"（HALCON 等价实现，不声称逐值）；L4（已修但归框架未固化）。</li>
+<li><b>待取证</b>：原厂"可运行"判定函数与置灰条件；原厂调试窗结果归属与关闭语义；原厂结果对象的绘制链（<code>ResultShow</code>/<code>ModuleProxy</code> 侧）；原厂是否校验绑定连线（L1 的"预期"）。</li>
+</ul>
+
+</body></html>

@@ -217,7 +217,9 @@ public sealed class LineFindDeclarationTests
         Assert.Contains(roi.Groups, group => group.IsMask);
         Assert.NotNull(roi.Assist);
         Assert.Contains(tool.SettingsSchema.Inputs, port => port.Id == LineFindFields.RoiType);
-        Assert.Contains(tool.SettingsSchema.Inputs, port => port.Id == roi.DocumentFieldId);
+        // 文档字段只在执行契约声明一次（设置契约重复会破坏保存时的身份唯一性）。
+        Assert.Contains(tool.Describe().Inputs, port => port.Id == roi.DocumentFieldId);
+        Assert.DoesNotContain(tool.SettingsSchema.Inputs, port => port.Id == roi.DocumentFieldId);
     }
 
     [Fact]

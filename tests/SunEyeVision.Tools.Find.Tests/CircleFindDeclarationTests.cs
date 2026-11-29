@@ -3,6 +3,7 @@ using SunEyeVision.Plugin.Contracts.Results.Presentation;
 using SunEyeVision.Plugin.Wpf.Adapters.Regions;
 using SunEyeVision.Plugin.Wpf.Regions;
 using SunEyeVision.Tool.CircleFind.Runtime;
+using SunEyeVision.Tool.LineFind.Runtime;
 using Xunit;
 
 namespace SunEyeVision.Tools.Find.Tests;
@@ -253,7 +254,9 @@ public sealed class CircleFindDeclarationTests
         // 节点身份必须在设置契约里真实存在，否则参数页无法按声明建 ROI 节点。
         Assert.Contains(schema.Inputs, port => port.Id == CircleFindFields.RoiType);
         Assert.Contains(schema.Inputs, port => port.Id == CircleFindFields.PositionCorrectionEnabled);
-        Assert.Contains(schema.Inputs, port => port.Id == roi.DocumentFieldId);
+        // 文档字段只在执行契约声明一次：设置契约重复声明会让保存报"三份身份必须唯一"。
+        Assert.Contains(tool.Describe().Inputs, port => port.Id == roi.DocumentFieldId);
+        Assert.DoesNotContain(schema.Inputs, port => port.Id == roi.DocumentFieldId);
         Assert.Contains(schema.Presentation!.Fields,
             field => field.FieldId == CircleFindFields.RoiType
                 && field.DisplayType == DeclaredFieldTemplateKey.ROISelecter
@@ -327,5 +330,25 @@ public sealed class CircleFindDeclarationTests
         Assert.True(restored.PositionCorrectionEnabled);
         Assert.Equal(20, restored.RadiusRangeMin);
         Assert.Equal(300, restored.RadiusRangeMax);
+    }
+
+    [Fact]
+    public void Combined_input_settings_display_identities_are_unique()
+    {
+        // 保存方案时 Domain.Persistence.FrozenToolDeclarations 要求三份契约的字段身份并集唯一；
+        // 任一 id 同时出现在执行契约与设置契约里，方案就保存失败（实测报
+        // "Combined input, settings and display field identities must be unique."）。
+        void Check(string name, ToolSchema execution, ToolSchema settings, ToolSchema display)
+        {
+            var ids = execution.Inputs.Concat(settings.Inputs).Concat(display.Inputs).Select(port => port.Id).ToArray();
+            var duplicated = ids.GroupBy(id => id, StringComparer.Ordinal).Where(group => group.Count() > 1)
+                .Select(group => group.Key).ToArray();
+            Assert.True(duplicated.Length == 0, $"{name} 重复字段身份：{string.Join(", ", duplicated)}");
+        }
+
+        var circle = new CircleFindTool();
+        Check("CircleFind", circle.Describe(), circle.SettingsSchema, circle.DisplaySettingsSchema);
+        var line = new LineFindTool();
+        Check("LineFind", line.Describe(), line.SettingsSchema, line.DisplaySettingsSchema);
     }
 }

@@ -103,8 +103,6 @@ public static class CircleFindFields
             // Tab_Basic Params / ROI区域
             new Port(RoiType, Integer, Storage: NumericStorage.Int32, EditModes: FieldEditModes.Constant),
             new Port(PositionCorrectionEnabled, Boolean, EditModes: FieldEditModes.Constant),
-            new Port(CircleFindRoi.LocalDocumentId, RoiDocumentValue.Declaration,
-                Required: false, EditModes: FieldEditModes.Constant),
             // Tab_Run Params / 扇环半径（原厂首行成对参数，不可订阅）
             new Port(RadiusRangeMin, Integer, Storage: NumericStorage.Int32, EditModes: FieldEditModes.Constant),
             new Port(RadiusRangeMax, Integer, Storage: NumericStorage.Int32, EditModes: FieldEditModes.Constant),
@@ -141,8 +139,6 @@ public static class CircleFindFields
             new Port(FitPointsLimitLow, Integer, Storage: NumericStorage.Int32, EditModes: FieldEditModes.Constant),
             new Port(FitPointsLimitHigh, Integer, Storage: NumericStorage.Int32, EditModes: FieldEditModes.Constant)
         }
-        .Concat(CircleFindRoi.Ports)
-        .Concat(CircleFindAssist.Ports)
         .ToArray(), Array.Empty<Port>(), new ToolPresentation(new[]
     {
         // Tab_Basic Params / ROI区域：ROISelecter 节点行 + 位置修正开关。

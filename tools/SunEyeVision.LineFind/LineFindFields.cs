@@ -89,8 +89,6 @@ public static class LineFindFields
             // Tab_Basic Params / ROI区域
             new Port(RoiType, Integer, Storage: NumericStorage.Int32, EditModes: FieldEditModes.Constant),
             new Port(PositionCorrectionEnabled, Boolean, EditModes: FieldEditModes.Constant),
-            new Port(LineFindRoi.LocalDocumentId, RoiDocumentValue.Declaration,
-                Required: false, EditModes: FieldEditModes.Constant),
             // Tab_Run Params / 边缘与卡尺（原厂该页只有一个无标题 Category）
             new Port(FindMode, Text, Choices: CodeChoice(FindModeCodes), EditModes: FieldEditModes.Constant),
             new Port(EdgePolarity, Text, Choices: CodeChoice(EdgePolarityCodes), EditModes: FieldEditModes.Constant),
@@ -119,8 +117,6 @@ public static class LineFindFields
             new Port(ScoreLimitLow, Number, Storage: NumericStorage.Float32, EditModes: FieldEditModes.Constant),
             new Port(ScoreLimitHigh, Number, Storage: NumericStorage.Float32, EditModes: FieldEditModes.Constant)
         }
-        .Concat(LineFindRoi.Ports)
-        .Concat(LineFindAssist.Ports)
         .ToArray(), Array.Empty<Port>(), new ToolPresentation(new[]
     {
         // Tab_Basic Params / ROI区域

@@ -1,3 +1,9 @@
+**2026-11-29 查找工具界面验收（agent-desktop 实跑）+ 框架层对齐任务说明**：本轮不再只跑单测，用 agent-desktop 驱动 Release 真机走了一遍「建节点 → 保存方案 → 打开方案 → 执行 → 看结果」，产生两个结论：
+① **发现并修复阻塞缺陷**：圆查找/直线查找把 ROI 端口（`input.roi.local`、`input.roi.*`、`input.pose.*`）同时写进**执行契约与设置契约**，保存方案时 `Domain.Persistence.FrozenToolDeclarations:26-28` 校验三份 Schema 并集唯一性直接抛 `Combined input, settings and display field identities must be unique.`，即**这两个工具此前无法保存方案**。修法：设置契约不再重复声明 ROI/Assist 端口（端口只留在 `Describe()`，与 DivideImage/BlobLabels 的 manifest 通道一致），并新增守卫用例 `Combined_input_settings_display_identities_are_unique`（两工具，31 个重复 id 归零）。改动后实机保存成功（`circle-find-acceptance.solution`）。
+② **暴露框架层五处联动缺口**（详见任务说明文档）L1 图像源绑定三处真值（`CandidateInputValidation.cs:73-91` 要求 `OriginId=connection:<edgeId>`，外部生成/迁移方案必失败）、L2 运行入口三套判定（工具栏禁用而页签可用）、L3 调试窗执行与主界面结果两条通道、L4 参数行↔ROI 几何绑定未声明化、L5 结果显示几何零绘制消费者（`grep CaliperBox src/Plugin.Wpf src/UI` = 0）。
+产出：`docs/01-方案设计/2026/11/29/查找工具原厂差异取证与框架层对齐任务说明-20261129-140514.html`（原厂逐项取证清单、5 处联动、F1–F8 能力归属、落地 SOP、G1–G7 缺口、T1–T8 任务拆解、证据边界）。
+验证：全量 Release 曾 0 错误（本轮改动后 `Tools.Find.Tests` 47/47、UI `Tool=CircleFind|Tool=LineFind` 13/13）；实机截图与方案在 `.testdata/agent-desktop/find-acceptance/`。**未做**：F5 结果绘制、F4 运行判定、F2/F3 调试窗生命周期、原厂同图对照（任务说明 T3–T8）。
+
 **2026-11-29 圆查找/直线查找执行算法（S7）已落地**：原厂算法本体是 IPP 自研原生库（`mvd_algorithm.dll` 52MB，非 HALCON、无托管代码，见取证文档 14.2），内部数学不可取；按用户授权改用 HALCON 等价实现，只保证参数语义与输出口径一致，**不声称逐值同构**：
 ① 新增 `CaliperMeasure`（`GenMeasureRectangle2` + `MeasurePos` 剖面求边，按边缘极性/边缘类型/反向挑选，支持屏蔽区过滤）；
 ② 新增 `CaliperFitting`（`FitCircleContourXld`/`FitLineContourXld`，初始拟合×拟合方式映射到 HALCON 算法白名单）与 `RoiCaliperGeometry`（ROI 形状/继承/整图 → 卡尺框 + 检测区域）；

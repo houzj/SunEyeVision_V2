@@ -18,6 +18,18 @@ public static class LineFindSchema
     public const string RunTime = "output.run-time";
     public const string LineAngle = "output.line-angle";
     public const string LineFitError = "output.line-fit-error";
+    /// <summary>原厂 CaliperBox：每个卡尺一个旋转矩形（CenterX/CenterY/Width/Height/Angle）。</summary>
+    public const string CaliperBoxOutput = "output.caliper-box";
+    /// <summary>原厂 DetectCaliperBox：实际参与拟合的卡尺框。</summary>
+    public const string DetectCaliperBoxOutput = "output.detect-caliper-box";
+    /// <summary>原厂 ROI：本次生效的检测区域（rect，单值）。</summary>
+    public const string RoiOutput = "output.roi";
+    /// <summary>原厂 BlindPolygonPointNum。</summary>
+    public const string BlindPointNum = "output.blind-point-num";
+    /// <summary>原厂 BlindPolygonPoints。</summary>
+    public const string BlindPoints = "output.blind-points";
+    /// <summary>原厂 BlindPolygonString。</summary>
+    public const string BlindStrings = "output.blind-strings";
     public const string Rows = "linefind.rows";
 
     public static TypeRef PointType { get; } = TypeRef.GeometryOf(GeometryKind.Point, ImageFrame);
@@ -56,6 +68,13 @@ public static class LineFindSchema
         new Port(RunTime, DataType.Number, Storage: NumericStorage.Float32),
         new Port(LineAngle, DataType.Number, Storage: NumericStorage.Float32),
         new Port(LineFitError, DataType.Number, Storage: NumericStorage.Float32),
+        // 原厂结果成员（LineFindResult）：卡尺框 / 检测卡尺框 / ROI / 屏蔽区。
+        new Port(CaliperBoxOutput, TypeRef.SequenceOf(BoxType), Required: false, Nullable: true),
+        new Port(DetectCaliperBoxOutput, TypeRef.SequenceOf(BoxType), Required: false, Nullable: true),
+        new Port(RoiOutput, BoxType, Required: false, Nullable: true),
+        new Port(BlindPointNum, DataType.Integer, Storage: NumericStorage.Int32, Required: false),
+        new Port(BlindPoints, TypeRef.SequenceOf(PointType), Required: false, Nullable: true),
+        new Port(BlindStrings, TypeRef.SequenceOf(DataType.Text), Required: false, Nullable: true),
         new Port(Rows, RowsType)
     });
 
@@ -65,6 +84,12 @@ public static class LineFindSchema
         new OutputDisplayNode(RunTime, "模块耗时", isModuleExecutionSummary: true),
         new OutputDisplayNode(LineAngle, "直线角度"),
         new OutputDisplayNode(LineFitError, "拟合误差"),
+        new OutputDisplayNode(CaliperBoxOutput, "卡尺框"),
+        new OutputDisplayNode(DetectCaliperBoxOutput, "卡尺框检测区"),
+        new OutputDisplayNode(RoiOutput, "检测区域"),
+        new OutputDisplayNode(BlindStrings, "屏蔽区字符串"),
+        new OutputDisplayNode(BlindPoints, "屏蔽区点"),
+        new OutputDisplayNode(BlindPointNum, "屏蔽区点数"),
         new OutputDisplayNode(Rows, "直线查找结果行")
     });
 

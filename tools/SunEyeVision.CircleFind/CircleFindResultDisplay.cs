@@ -4,9 +4,10 @@ using SunEyeVision.Plugin.Contracts.Results.Presentation;
 namespace SunEyeVision.Tool.CircleFind.Runtime;
 
 /// <summary>
-/// 圆查找「结果显示」页显示项，来自 <c>resources.json:173-216</c> 的 ImageViewConfig
-/// （CircleFiled/CenterPoint/OutlinePoint/CheckZone/CaliperBox/DetectCaliperBox/
-/// FixtureInitPoint/FixtureRunPoint/ResutlText/BlindZone/CheckZoneAnnular）。
+/// 圆查找「结果显示」页显示项，来自 <c>IMVSCircleFindModuAlgorithmTab.xml</c> 的 Tab_Image Display
+/// 与 <c>IMVSCircleFindModuDisplay.xml</c> 的对象色值：
+/// 圆结果 / 圆心点 / 轮廓点 / 检测区域 / 卡尺框 / 卡尺框检测区 / 基准点 / 运行点 / 文本 /
+/// 屏蔽区多边形 / 扇环检测区域（11 行，13.7 实机顺序）。
 /// 这些字段只随工具持久化，不是算法参数，也不进入执行输入。
 /// </summary>
 public static class CircleFindResultDisplay
@@ -15,7 +16,12 @@ public static class CircleFindResultDisplay
     public const string CentrePoint = "display.centre-point";
     public const string Outline = "display.outline";
     public const string CheckZone = "display.check-zone";
+    public const string CaliperBox = "display.caliper-box";
+    public const string DetectCaliperBox = "display.detect-caliper-box";
+    public const string ReferencePoint = "display.reference-point";
+    public const string RunPoint = "display.run-point";
     public const string BlindZone = "display.blind-zone";
+    public const string Annulus = "display.annulus";
     public const string Text = "display.text";
     public static string Field(string group, string role) => group + "." + role;
 
@@ -32,7 +38,7 @@ public static class CircleFindResultDisplay
         new(CircleFindSchema.Rows, new[] { "region" }),
         new(CircleFindSchema.Rows, new[] { "fit-error" }),
         new(CircleFindSchema.Rows, new[] { "judgment-passed" }),
-        selectedRectangleColor: new(255, 255, 0),
+        selectedRectangleColor: new(102, 255, 0),
         centroid: new(CircleFindSchema.Rows, new[] { "centre-point" }));
 
     public static InputValues Defaults()
@@ -43,7 +49,8 @@ public static class CircleFindResultDisplay
         var result = new List<Definition>();
         var order = 0;
         void Add(string id, string label, string section, TypeRef type, object value,
-            double? minimum = null, double? maximum = null, double? increment = null, int? decimals = 2)
+            double? minimum = null, double? maximum = null, double? increment = null, int? decimals = 2,
+            string? dialog = null, bool primary = false, string? dialogTitle = null)
         {
             var modes = id == Field(Text, "content") ? FieldEditModes.Constant | FieldEditModes.DisplayExpression
                 : id == Field(Text, "x") || id == Field(Text, "y") ? FieldEditModes.Constant | FieldEditModes.Reference
@@ -53,27 +60,40 @@ public static class CircleFindResultDisplay
                 type.Shape == ValueShape.Record ? FieldEditorKind.Record : FieldEditorKind.Scalar, null, null, DeclaredFieldTemplateKey.FromPort(type, type.Shape == ValueShape.Record ? FieldEditorKind.Record : FieldEditorKind.Scalar))
             {
                 Layout = new FieldLayout("结果显示", section, Minimum: minimum, Maximum: maximum,
-                    Increment: increment ?? 1, DecimalPlaces: type == DataType.Number ? decimals : 0)
+                    Increment: increment ?? 1, DecimalPlaces: type == DataType.Number ? decimals : 0,
+                    DialogGroup: dialog, DialogTitle: dialogTitle, DialogPrimary: primary)
             }, value));
         }
-        var ok = PresentationDeclarations.Color(102, 255, 0);
+        // 原厂 Display.xml 的 okcolor / ngcolor / opacity / linewidth（圆查找的四个对象同源）。
+        var green = PresentationDeclarations.Color(102, 255, 0);
+        var blue = PresentationDeclarations.Color(0, 0, 255);
         var ng = PresentationDeclarations.Color(255, 0, 0);
         void GraphicFields(string group, string label, RecordValue color, double opacity = 1, double width = 2)
         {
-            Add(Field(group, "visible"), label, "图像显示", DataType.Boolean, true);
-            Add(Field(group, "ok"), "OK颜色", "图像显示", PresentationDeclarations.Rgba, color);
-            Add(Field(group, "ng"), "NG颜色", "图像显示", PresentationDeclarations.Rgba, ng);
-            Add(Field(group, "opacity"), "透明度", "图像显示", DataType.Number, opacity, 0, 1, .01);
-            Add(Field(group, "width"), "线宽", "图像显示", DataType.Number, width, 1, 10, 1);
+            Add(Field(group, "visible"), label, "图像显示", DataType.Boolean, true, dialog: group, primary: true, dialogTitle: label);
+            Add(Field(group, "ok"), "OK颜色", "图像显示", PresentationDeclarations.Rgba, color, dialog: group, dialogTitle: label);
+            Add(Field(group, "ng"), "NG颜色", "图像显示", PresentationDeclarations.Rgba, ng, dialog: group, dialogTitle: label);
+            Add(Field(group, "opacity"), "透明度", "图像显示", DataType.Number, opacity, 0, 1, .01, dialog: group, dialogTitle: label);
+            Add(Field(group, "width"), "线宽", "图像显示", DataType.Number, width, 1, 10, 1, dialog: group, dialogTitle: label);
         }
-        GraphicFields(Circle, "输出圆", ok);
-        GraphicFields(CentrePoint, "圆心点", ng, width: 1);
-        GraphicFields(Outline, "轮廓点", PresentationDeclarations.Color(255, 255, 0));
-        GraphicFields(CheckZone, "检测区域", PresentationDeclarations.Color(0, 0, 255));
-        GraphicFields(BlindZone, "盲区", PresentationDeclarations.Color(255, 84, 0), .5);
+        GraphicFields(Circle, "圆结果", green, width: 1);
+        GraphicFields(CentrePoint, "圆心点", green, width: 1);
+        GraphicFields(Outline, "轮廓点", green, width: 1);
+        GraphicFields(CheckZone, "检测区域", blue);
+        // CaliperBox / DetectCaliperBox：rect，#0000ff / #ff0000 / linewidth 2（Display.xml:60/76）。
+        GraphicFields(CaliperBox, "卡尺框", blue);
+        GraphicFields(DetectCaliperBox, "卡尺框检测区", blue);
+        // Fixtured Point #66ff00、Unfixtured Point #ff0000（Display.xml:110/122）；位置修正关闭时隐藏。
+        GraphicFields(ReferencePoint, "基准点", green, width: 1);
+        GraphicFields(RunPoint, "运行点", ng, width: 1);
         Add(Field(Text, "visible"), "文本", "图像显示", DataType.Boolean, true);
+        // ExternROI：polygon，#0000ff / opacity 0.5 / linewidth 2（Display.xml:166）。
+        GraphicFields(BlindZone, "屏蔽区多边形", blue, .5);
+        // Annular：#0000ff / linewidth 2（Display.xml:175）。
+        GraphicFields(Annulus, "扇环检测区域", blue);
+        // 文本样式（Display.xml Show Text）：只作为结果渲染默认值，页面上只出「文本」眼睛行。
         Add(Field(Text, "content"), "内容", "文本显示", DataType.Text, "圆心:({圆心X},{圆心Y}) 半径:{半径}");
-        Add(Field(Text, "ok"), "OK颜色", "文本显示", PresentationDeclarations.Rgba, ok);
+        Add(Field(Text, "ok"), "OK颜色", "文本显示", PresentationDeclarations.Rgba, green);
         Add(Field(Text, "ng"), "NG颜色", "文本显示", PresentationDeclarations.Rgba, ng);
         Add(Field(Text, "size"), "字号", "文本显示", DataType.Number, 10d, 6, 72, 1);
         Add(Field(Text, "opacity"), "透明度", "文本显示", DataType.Number, 1d, 0, 1, .1);
@@ -126,10 +146,15 @@ public static class CircleFindResultDisplay
                 x is ConstantSetting { Value: double xv } ? xv : 0, y is ConstantSetting { Value: double yv } ? yv : 0,
                 PositionX: x, PositionY: y),
             Style(CheckZone) with { ShowMeasurements = true },
-            Style(BlindZone) with { Fill = new(255, 84, 0) },
+            Style(BlindZone),
+            Style(Annulus),
+            new(Read<bool>(Field(Outline, "visible")), Color(Outline, "ok"), Color(Outline, "ng"),
+                Number(Outline, "opacity"), Number(Outline, "width")),
             null,
-            new(Read<bool>(Field(Outline, "visible")), new(255, 255, 0), new(255, 0, 0)),
-            null,
-            Style(CentrePoint) with { FixedJudgment = true, PointLabel = "CentrePoint" });
+            Style(ReferencePoint) with { FixedJudgment = true, PointLabel = "FixtureInitPoint" },
+            Style(RunPoint) with { FixedJudgment = true, PointLabel = "FixtureRunPoint" },
+            Style(CentrePoint) with { FixedJudgment = true, PointLabel = "CentrePoint" },
+            Style(CaliperBox),
+            Style(DetectCaliperBox));
     }
 }

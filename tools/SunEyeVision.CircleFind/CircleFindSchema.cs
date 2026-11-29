@@ -21,6 +21,20 @@ public static class CircleFindSchema
     public const string CenterY = "output.center-y";
     public const string Radius = "output.radius";
     public const string FitError = "output.fit-error";
+    /// <summary>原厂 CaliperBox：每个卡尺一个旋转矩形（CenterX/CenterY/Width/Height/Angle）。</summary>
+    public const string CaliperBoxOutput = "output.caliper-box";
+    /// <summary>原厂 DetectCaliperBox：实际参与拟合的卡尺框。</summary>
+    public const string DetectCaliperBoxOutput = "output.detect-caliper-box";
+    /// <summary>原厂 ROI：本次生效的检测区域（rect，单值）。</summary>
+    public const string RoiOutput = "output.roi";
+    /// <summary>原厂 OutputAnnulus：搜索扇环（annularsector）。</summary>
+    public const string AnnulusOutput = "output.annulus";
+    /// <summary>原厂 BlindPolygonPointNum。</summary>
+    public const string BlindPointNum = "output.blind-point-num";
+    /// <summary>原厂 BlindPolygonPoints。</summary>
+    public const string BlindPoints = "output.blind-points";
+    /// <summary>原厂 BlindPolygonString。</summary>
+    public const string BlindStrings = "output.blind-strings";
     public const string Rows = "circlefind.rows";
 
     public static TypeRef PointType { get; } = TypeRef.GeometryOf(GeometryKind.Point, ImageFrame);
@@ -50,6 +64,24 @@ public static class CircleFindSchema
     });
     public static TypeRef RowsType { get; } = TypeRef.SequenceOf(ResultType);
 
+    /// <summary>原厂 rect 对象（ROI / CaliperBox / DetectCaliperBox）的通用矩形记录。</summary>
+    public static TypeRef RectType { get; } = TypeRef.RecordOf("circlefind.rect", new[]
+    {
+        new Port("center", FixtureDeclarations.Point),
+        new Port("width", DataType.Number, Storage: NumericStorage.Float32),
+        new Port("height", DataType.Number, Storage: NumericStorage.Float32),
+        new Port("angle-degrees", DataType.Number, Storage: NumericStorage.Float32)
+    });
+    /// <summary>原厂 annularsector 对象（OutputAnnulus）的扇环记录。</summary>
+    public static TypeRef AnnulusRecordType { get; } = TypeRef.RecordOf("circlefind.annulus", new[]
+    {
+        new Port("center", FixtureDeclarations.Point),
+        new Port("inner-radius", DataType.Number, Storage: NumericStorage.Float32),
+        new Port("outer-radius", DataType.Number, Storage: NumericStorage.Float32),
+        new Port("start-radians", DataType.Number, Storage: NumericStorage.Float32),
+        new Port("end-radians", DataType.Number, Storage: NumericStorage.Float32)
+    });
+
     public static IReadOnlyList<Port> Outputs { get; } = Array.AsReadOnly(new[]
     {
         new Port(Status, DataType.Integer, Storage: NumericStorage.Int32),
@@ -58,6 +90,14 @@ public static class CircleFindSchema
         new Port(CenterY, DataType.Number, Storage: NumericStorage.Float32),
         new Port(Radius, DataType.Number, Storage: NumericStorage.Float32),
         new Port(FitError, DataType.Number, Storage: NumericStorage.Float32),
+        // 原厂结果成员（CircleFindResult）：卡尺框 / 检测卡尺框 / ROI / 扇环 / 屏蔽区。
+        new Port(CaliperBoxOutput, TypeRef.SequenceOf(RectType), Required: false, Nullable: true),
+        new Port(DetectCaliperBoxOutput, TypeRef.SequenceOf(RectType), Required: false, Nullable: true),
+        new Port(RoiOutput, RectType, Required: false, Nullable: true),
+        new Port(AnnulusOutput, TypeRef.SequenceOf(AnnulusRecordType), Required: false, Nullable: true),
+        new Port(BlindPointNum, DataType.Integer, Storage: NumericStorage.Int32, Required: false),
+        new Port(BlindPoints, TypeRef.SequenceOf(PointType), Required: false, Nullable: true),
+        new Port(BlindStrings, TypeRef.SequenceOf(DataType.Text), Required: false, Nullable: true),
         new Port(Rows, RowsType)
     });
 
@@ -69,6 +109,13 @@ public static class CircleFindSchema
         new OutputDisplayNode(CenterY, "圆心Y"),
         new OutputDisplayNode(Radius, "半径"),
         new OutputDisplayNode(FitError, "拟合误差"),
+        new OutputDisplayNode(CaliperBoxOutput, "卡尺框"),
+        new OutputDisplayNode(DetectCaliperBoxOutput, "卡尺框检测区"),
+        new OutputDisplayNode(RoiOutput, "检测区域"),
+        new OutputDisplayNode(AnnulusOutput, "扇环检测区域"),
+        new OutputDisplayNode(BlindStrings, "屏蔽区字符串"),
+        new OutputDisplayNode(BlindPoints, "屏蔽区点"),
+        new OutputDisplayNode(BlindPointNum, "屏蔽区点数"),
         new OutputDisplayNode(Rows, "圆查找结果行")
     });
 

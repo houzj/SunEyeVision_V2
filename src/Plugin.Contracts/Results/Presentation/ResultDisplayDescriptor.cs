@@ -32,7 +32,10 @@ public sealed record ResultTextAppearance(bool Visible,string Content,ResultDisp
 public sealed record ResultDisplayAppearance(ResultGraphicAppearance Graphic,ResultTextAppearance Text,
     ResultGraphicAppearance? Inspection=null,ResultGraphicAppearance? Mask=null,ResultGraphicAppearance? Annulus=null,ResultOutlineAppearance? Outline=null,
     ResultGraphicAppearance? InnerRectangle=null,ResultGraphicAppearance? ReferencePoint=null,ResultGraphicAppearance? RunPoint=null,
-    ResultGraphicAppearance? Centroids=null);
+    ResultGraphicAppearance? Centroids=null,
+    // 卡尺框与卡尺框检测区（原厂 CaliperBox / DetectCaliperBox）：圆查找与直线查找的
+    // 结果显示各自一行，样式为 rect（ok #0000ff / ng #ff0000 / 线宽 2）。
+    ResultGraphicAppearance? CaliperBox=null,ResultGraphicAppearance? DetectCaliperBox=null);
 
 /// <summary>Only declared same-row output paths. Does not own values, resources, callbacks or a renderer.</summary>
 public sealed class ResultDisplayDescriptor

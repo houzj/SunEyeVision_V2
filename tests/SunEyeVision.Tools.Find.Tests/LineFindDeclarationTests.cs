@@ -109,6 +109,63 @@ public sealed class LineFindDeclarationTests
         Assert.Equal(6, tool.ResultProjection.Columns.Count);
     }
 
+
+    [Fact]
+    public void Display_page_declares_the_seven_original_rows_without_text()
+    {
+        // Show Text 只是渲染默认值：契约里保留，参数页由 LineFindDisplayUi 抑制（UI 用例验）。
+        var rows = LineFindResultDisplay.Schema.Presentation!.Fields
+            .Where(field => field.FieldId.EndsWith(".visible", StringComparison.Ordinal)
+                && !field.FieldId.StartsWith(LineFindResultDisplay.Text + ".", StringComparison.Ordinal))
+            .OrderBy(field => field.Order)
+            .Select(field => field.DisplayName)
+            .ToArray();
+        Assert.Equal(new[]
+        {
+            "线结果", "贯穿线", "轮廓点", "检测区域", "卡尺框", "卡尺框检测区",
+            "基准点", "运行点", "屏蔽区多边形"
+        }, rows);
+        // 原厂没有「文本」行（13.7）；Show Text 保留为渲染默认值且默认不显示。
+        Assert.DoesNotContain("文本", rows);
+        Assert.False(LineFindResultDisplay.Defaults()
+            .Get<bool>(LineFindResultDisplay.Field(LineFindResultDisplay.Text, "visible")));
+        // 贯穿线默认闭眼（Display.xml IsDisplay=false）。
+        Assert.False(LineFindResultDisplay.Defaults()
+            .Get<bool>(LineFindResultDisplay.Field(LineFindResultDisplay.ThroughLine, "visible")));
+    }
+
+    [Fact]
+    public void Outputs_declare_the_original_caliper_roi_and_blind_polygon_members()
+    {
+        var outputs = new LineFindTool().ResultSchema.Outputs.ToDictionary(port => port.Id);
+        Assert.True(outputs.ContainsKey(LineFindSchema.CaliperBoxOutput));
+        Assert.True(outputs.ContainsKey(LineFindSchema.DetectCaliperBoxOutput));
+        Assert.True(outputs.ContainsKey(LineFindSchema.RoiOutput));
+        Assert.True(outputs.ContainsKey(LineFindSchema.BlindPointNum));
+        Assert.True(outputs.ContainsKey(LineFindSchema.BlindPoints));
+        Assert.True(outputs.ContainsKey(LineFindSchema.BlindStrings));
+        Assert.Equal(ValueShape.Sequence, outputs[LineFindSchema.CaliperBoxOutput].Type.Shape);
+    }
+
+
+    [Fact]
+    public void Display_page_composition_suppresses_the_text_row_and_groups_every_graphic()
+    {
+        var options = SunEyeVision.Tool.LineFind.Wpf.Views.LineFindDisplayUi.Configure(new SunEyeVision.Plugin.Wpf.Presenters.Parameters.ToolSettingsViewOptions());
+        // 原厂没有「文本」行：Show Text 的八个字段全部不进参数页。
+        foreach (var role in new[] { "visible", "content", "ok", "ng", "size", "opacity", "x", "y" })
+            Assert.Contains(LineFindResultDisplay.Field(LineFindResultDisplay.Text, role), options.SuppressedFieldRows!);
+        Assert.Equal(new[]
+        {
+            LineFindResultDisplay.Line, LineFindResultDisplay.ThroughLine, LineFindResultDisplay.Outline,
+            LineFindResultDisplay.CheckZone, LineFindResultDisplay.CaliperBox, LineFindResultDisplay.DetectCaliperBox,
+            LineFindResultDisplay.ReferencePoint, LineFindResultDisplay.RunPoint, LineFindResultDisplay.BlindZone
+        }, options.GraphicDisplays!.Select(option => option.GroupId).ToArray());
+        // 基准点/运行点随「位置修正」开关显隐（13.11 实机：7 行 → 9 行）。
+        Assert.Equal(new FieldCondition(LineFindFields.PositionCorrectionEnabled, true),
+            Assert.Single(options.ParentConditions![LineFindResultDisplay.Field(LineFindResultDisplay.RunPoint, "visible")]));
+    }
+
     [Fact]
     public void Display_settings_expose_all_original_image_view_items()
     {

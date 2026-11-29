@@ -112,6 +112,62 @@ public sealed class CircleFindDeclarationTests
         Assert.Equal(4, tool.ResultProjection.Columns.Count);
     }
 
+
+    [Fact]
+    public void Display_page_declares_the_eleven_original_rows()
+    {
+        var rows = CircleFindResultDisplay.Schema.Presentation!.Fields
+            .Where(field => field.FieldId.EndsWith(".visible", StringComparison.Ordinal))
+            .OrderBy(field => field.Order)
+            .Select(field => field.DisplayName)
+            .ToArray();
+        Assert.Equal(new[]
+        {
+            "圆结果", "圆心点", "轮廓点", "检测区域", "卡尺框", "卡尺框检测区",
+            "基准点", "运行点", "文本", "屏蔽区多边形", "扇环检测区域"
+        }, rows);
+        // 显示行样式来自 Display.xml:60/76：卡尺框/卡尺框检测区 #0000ff、线宽 2。
+        var defaults = CircleFindResultDisplay.Defaults()
+            .Get<RecordValue>(CircleFindResultDisplay.Field(CircleFindResultDisplay.CaliperBox, "ok"));
+        Assert.Equal(0L, defaults.Get<long>("r"));
+        Assert.Equal(0L, defaults.Get<long>("g"));
+        Assert.Equal(255L, defaults.Get<long>("b"));
+        Assert.Equal(2d, CircleFindResultDisplay.Defaults()
+            .Get<double>(CircleFindResultDisplay.Field(CircleFindResultDisplay.CaliperBox, "width")));
+    }
+
+    [Fact]
+    public void Outputs_declare_the_original_caliper_roi_annulus_and_blind_polygon_members()
+    {
+        var outputs = new CircleFindTool().ResultSchema.Outputs.ToDictionary(port => port.Id);
+        Assert.True(outputs.ContainsKey(CircleFindSchema.CaliperBoxOutput));
+        Assert.True(outputs.ContainsKey(CircleFindSchema.DetectCaliperBoxOutput));
+        Assert.True(outputs.ContainsKey(CircleFindSchema.RoiOutput));
+        Assert.True(outputs.ContainsKey(CircleFindSchema.AnnulusOutput));
+        Assert.True(outputs.ContainsKey(CircleFindSchema.BlindPointNum));
+        Assert.True(outputs.ContainsKey(CircleFindSchema.BlindPoints));
+        Assert.True(outputs.ContainsKey(CircleFindSchema.BlindStrings));
+        Assert.Equal(ValueShape.Sequence, outputs[CircleFindSchema.CaliperBoxOutput].Type.Shape);
+    }
+
+
+    [Fact]
+    public void Display_page_composition_groups_every_graphic_and_keeps_the_text_row()
+    {
+        var options = SunEyeVision.Tool.CircleFind.Wpf.Views.CircleFindDisplayUi.Configure(new SunEyeVision.Plugin.Wpf.Presenters.Parameters.ToolSettingsViewOptions());
+        Assert.Equal(new[]
+        {
+            CircleFindResultDisplay.Circle, CircleFindResultDisplay.CentrePoint, CircleFindResultDisplay.Outline,
+            CircleFindResultDisplay.CheckZone, CircleFindResultDisplay.CaliperBox, CircleFindResultDisplay.DetectCaliperBox,
+            CircleFindResultDisplay.ReferencePoint, CircleFindResultDisplay.RunPoint,
+            CircleFindResultDisplay.BlindZone, CircleFindResultDisplay.Annulus
+        }, options.GraphicDisplays!.Select(option => option.GroupId).ToArray());
+        // 文本行的样式七项不进参数页，只保留「文本」眼睛行。
+        foreach (var role in new[] { "content", "ok", "ng", "size", "opacity", "x", "y" })
+            Assert.Contains(CircleFindResultDisplay.Field(CircleFindResultDisplay.Text, role), options.SuppressedFieldRows!);
+        Assert.DoesNotContain(CircleFindResultDisplay.Field(CircleFindResultDisplay.Text, "visible"), options.SuppressedFieldRows!);
+    }
+
     [Fact]
     public void Display_settings_expose_all_original_image_view_items()
     {

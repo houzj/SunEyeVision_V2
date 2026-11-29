@@ -4,9 +4,11 @@ using SunEyeVision.Plugin.Contracts.Results.Presentation;
 namespace SunEyeVision.Tool.LineFind.Runtime;
 
 /// <summary>
-/// 直线查找「结果显示」页显示项，来自 <c>resources.json:161-196</c> 的 ImageViewConfig
-/// （LineFiled/ThroughLine/OutlinePoint/CheckZone/CaliperBox/DetectCaliperBox/
-/// FixtureInitPoint/FixtureRunPoint/BlindZone）。只随工具持久化，不进入执行输入。
+/// 直线查找「结果显示」页显示项，来自 <c>IMVSLineFindModuAlgorithmTab.xml</c> 的 Tab_Image Display
+/// 与 <c>IMVSLineFindModuDisplay.xml</c> 的对象色值：
+/// 线结果 / 贯穿线 / 轮廓点 / 检测区域 / 卡尺框 / 卡尺框检测区 / 屏蔽区多边形（7 行），
+/// 位置修正开启后再加基准点、运行点（9 行）；原厂该工具没有「文本」行（13.7）。
+/// 只随工具持久化，不进入执行输入。
 /// </summary>
 public static class LineFindResultDisplay
 {
@@ -14,7 +16,12 @@ public static class LineFindResultDisplay
     public const string ThroughLine = "display.through-line";
     public const string Outline = "display.outline";
     public const string CheckZone = "display.check-zone";
+    public const string CaliperBox = "display.caliper-box";
+    public const string DetectCaliperBox = "display.detect-caliper-box";
+    public const string ReferencePoint = "display.reference-point";
+    public const string RunPoint = "display.run-point";
     public const string BlindZone = "display.blind-zone";
+    /// <summary>Display.xml 的 Show Text 对象：只作为渲染默认值，原厂界面没有这一行。</summary>
     public const string Text = "display.text";
     public static string Field(string group, string role) => group + "." + role;
 
@@ -31,7 +38,7 @@ public static class LineFindResultDisplay
         new(LineFindSchema.Rows, new[] { "region" }),
         new(LineFindSchema.Rows, new[] { "fit-error" }),
         new(LineFindSchema.Rows, new[] { "judgment-passed" }),
-        selectedRectangleColor: new(255, 255, 0),
+        selectedRectangleColor: new(102, 255, 0),
         centroid: new(LineFindSchema.Rows, new[] { "mid-point" }));
 
     public static InputValues Defaults()
@@ -42,7 +49,8 @@ public static class LineFindResultDisplay
         var result = new List<Definition>();
         var order = 0;
         void Add(string id, string label, string section, TypeRef type, object value,
-            double? minimum = null, double? maximum = null, double? increment = null, int? decimals = 2)
+            double? minimum = null, double? maximum = null, double? increment = null, int? decimals = 2,
+            string? dialog = null, bool primary = false, string? dialogTitle = null)
         {
             var modes = id == Field(Text, "content") ? FieldEditModes.Constant | FieldEditModes.DisplayExpression
                 : id == Field(Text, "x") || id == Field(Text, "y") ? FieldEditModes.Constant | FieldEditModes.Reference
@@ -52,27 +60,37 @@ public static class LineFindResultDisplay
                 type.Shape == ValueShape.Record ? FieldEditorKind.Record : FieldEditorKind.Scalar, null, null, DeclaredFieldTemplateKey.FromPort(type, type.Shape == ValueShape.Record ? FieldEditorKind.Record : FieldEditorKind.Scalar))
             {
                 Layout = new FieldLayout("结果显示", section, Minimum: minimum, Maximum: maximum,
-                    Increment: increment ?? 1, DecimalPlaces: type == DataType.Number ? decimals : 0)
+                    Increment: increment ?? 1, DecimalPlaces: type == DataType.Number ? decimals : 0,
+                    DialogGroup: dialog, DialogTitle: dialogTitle, DialogPrimary: primary)
             }, value));
         }
-        var ok = PresentationDeclarations.Color(102, 255, 0);
+        // 原厂 Display.xml：Line Result / Through Line / Contour Point #66ff00；
+        // ROI/CaliperBox/DetectCaliperBox/ExternROI/Annular #0000ff（线宽 2，ExternROI 透明度 0.5）。
+        var green = PresentationDeclarations.Color(102, 255, 0);
+        var blue = PresentationDeclarations.Color(0, 0, 255);
         var ng = PresentationDeclarations.Color(255, 0, 0);
-        void GraphicFields(string group, string label, RecordValue color, double opacity = 1, double width = 2)
+        void GraphicFields(string group, string label, RecordValue color, double opacity = 1, double width = 2, bool visible = true)
         {
-            Add(Field(group, "visible"), label, "图像显示", DataType.Boolean, true);
-            Add(Field(group, "ok"), "OK颜色", "图像显示", PresentationDeclarations.Rgba, color);
-            Add(Field(group, "ng"), "NG颜色", "图像显示", PresentationDeclarations.Rgba, ng);
-            Add(Field(group, "opacity"), "透明度", "图像显示", DataType.Number, opacity, 0, 1, .01);
-            Add(Field(group, "width"), "线宽", "图像显示", DataType.Number, width, 1, 10, 1);
+            Add(Field(group, "visible"), label, "图像显示", DataType.Boolean, visible, dialog: group, primary: true, dialogTitle: label);
+            Add(Field(group, "ok"), "OK颜色", "图像显示", PresentationDeclarations.Rgba, color, dialog: group, dialogTitle: label);
+            Add(Field(group, "ng"), "NG颜色", "图像显示", PresentationDeclarations.Rgba, ng, dialog: group, dialogTitle: label);
+            Add(Field(group, "opacity"), "透明度", "图像显示", DataType.Number, opacity, 0, 1, .01, dialog: group, dialogTitle: label);
+            Add(Field(group, "width"), "线宽", "图像显示", DataType.Number, width, 1, 10, 1, dialog: group, dialogTitle: label);
         }
-        GraphicFields(Line, "输出直线", ok);
-        GraphicFields(ThroughLine, "延长线", ng, width: 1);
-        GraphicFields(Outline, "轮廓点", PresentationDeclarations.Color(255, 255, 0));
-        GraphicFields(CheckZone, "检测区域", PresentationDeclarations.Color(0, 0, 255));
-        GraphicFields(BlindZone, "盲区", PresentationDeclarations.Color(255, 84, 0), .5);
-        Add(Field(Text, "visible"), "文本", "图像显示", DataType.Boolean, true);
+        GraphicFields(Line, "线结果", green);
+        // 贯穿线默认闭眼（Display.xml IsDisplay=false，13.7 实机）。
+        GraphicFields(ThroughLine, "贯穿线", green, visible: false);
+        GraphicFields(Outline, "轮廓点", green, width: 1);
+        GraphicFields(CheckZone, "检测区域", blue);
+        GraphicFields(CaliperBox, "卡尺框", blue);
+        GraphicFields(DetectCaliperBox, "卡尺框检测区", blue);
+        GraphicFields(ReferencePoint, "基准点", green, width: 1);
+        GraphicFields(RunPoint, "运行点", ng, width: 1);
+        GraphicFields(BlindZone, "屏蔽区多边形", blue, .5);
+        // Show Text 的样式字段：原厂界面没有这一行，仅作为结果渲染默认值保留在契约里。
+        Add(Field(Text, "visible"), "文本", "文本显示", DataType.Boolean, false);
         Add(Field(Text, "content"), "内容", "文本显示", DataType.Text, "角度:{角度} 拟合误差:{拟合误差}");
-        Add(Field(Text, "ok"), "OK颜色", "文本显示", PresentationDeclarations.Rgba, ok);
+        Add(Field(Text, "ok"), "OK颜色", "文本显示", PresentationDeclarations.Rgba, green);
         Add(Field(Text, "ng"), "NG颜色", "文本显示", PresentationDeclarations.Rgba, ng);
         Add(Field(Text, "size"), "字号", "文本显示", DataType.Number, 10d, 6, 72, 1);
         Add(Field(Text, "opacity"), "透明度", "文本显示", DataType.Number, 1d, 0, 1, .1);
@@ -125,10 +143,15 @@ public static class LineFindResultDisplay
                 x is ConstantSetting { Value: double xv } ? xv : 0, y is ConstantSetting { Value: double yv } ? yv : 0,
                 PositionX: x, PositionY: y),
             Style(CheckZone) with { ShowMeasurements = true },
-            Style(BlindZone) with { Fill = new(255, 84, 0) },
+            Style(BlindZone),
             null,
-            new(Read<bool>(Field(Outline, "visible")), new(255, 255, 0), new(255, 0, 0)),
+            new(Read<bool>(Field(Outline, "visible")), Color(Outline, "ok"), Color(Outline, "ng"),
+                Number(Outline, "opacity"), Number(Outline, "width")),
             null,
-            Style(ThroughLine) with { FixedJudgment = true, PointLabel = "MidPoint" });
+            Style(ReferencePoint) with { FixedJudgment = true, PointLabel = "FixtureInitPoint" },
+            Style(RunPoint) with { FixedJudgment = true, PointLabel = "FixtureRunPoint" },
+            null,
+            Style(CaliperBox),
+            Style(DetectCaliperBox));
     }
 }

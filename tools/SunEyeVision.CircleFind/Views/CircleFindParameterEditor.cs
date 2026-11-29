@@ -37,7 +37,7 @@ public sealed class CircleFindParameterEditor : UserControl, IToolSettingsView, 
         // 原厂三页签：基本参数（图像输入 + ROI区域）/ 运行参数 / 结果显示。
         // 图像输入落在「基本参数」页首（原厂 ImageSourceGroup），ROI 组与位置修正
         // 由框架按 CircleFindRoi.RoiEdit 声明在「ROI区域」节点行内创建。
-        _editor.Bind(draft, options with
+        _editor.Bind(draft, CircleFindDisplayUi.Configure(options with
         {
             InputSection = options.InputSection ?? "基本参数",
             PageOnlyPages = (options.PageOnlyPages ?? Array.Empty<string>())
@@ -45,7 +45,7 @@ public sealed class CircleFindParameterEditor : UserControl, IToolSettingsView, 
                 .Distinct(StringComparer.Ordinal)
                 .ToArray(),
             ComposeRoiFromDeclaration = true
-        });
+        }));
     }
 
     public FrameworkElement View => this;

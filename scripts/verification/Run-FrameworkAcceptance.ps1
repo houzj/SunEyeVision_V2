@@ -39,7 +39,7 @@ $suites = @(
     @{ Domain = '方案与持久化'; Suite = 'CanonicalCodec';Project = 'tests/CanonicalCodec.Tests/CanonicalCodec.Tests.csproj'; Filter = $null }
     @{ Domain = '图与编辑'; Suite = 'WorkflowGraph';     Project = 'tests/SunEyeVision.WorkflowGraph.Tests/SunEyeVision.WorkflowGraph.Tests.csproj'; Filter = $null; NeedsPayload = $true; NeedsCase = $true }
     @{ Domain = '执行域'; Suite = 'Execution';           Project = 'tests/SunEyeVision.Execution.Tests/SunEyeVision.Execution.Tests.csproj'; Filter = $null }
-    @{ Domain = '工具契约与算法'; Suite = 'PluginSDK';   Project = 'tests/SunEyeVision.Plugin.SDK.Tests/SunEyeVision.Plugin.SDK.Tests.csproj'; Filter = $null }
+    @{ Domain = '工具契约与算法'; Suite = 'PluginSDK';   Project = 'tests/SunEyeVision.Plugin.SDK.Tests/SunEyeVision.Plugin.SDK.Tests.csproj'; Filter = $null; NeedsPayload = $true }
     @{ Domain = '工具契约与算法'; Suite = 'Tools.Find';  Project = 'tests/SunEyeVision.Tools.Find.Tests/SunEyeVision.Tools.Find.Tests.csproj'; Filter = $null }
     @{ Domain = '工具契约与算法'; Suite = 'Tools.ImageProcessing'; Project = 'tests/SunEyeVision.Tools.ImageProcessing.Tests/SunEyeVision.Tools.ImageProcessing.Tests.csproj'; Filter = $null }
     @{ Domain = '工具契约与算法'; Suite = 'Tools.Inspection';      Project = 'tests/SunEyeVision.Tools.Inspection.Tests/SunEyeVision.Tools.Inspection.Tests.csproj'; Filter = $null }
@@ -49,7 +49,7 @@ $suites = @(
     @{ Domain = '交互与界面'; Suite = 'UI.Framework';    Project = 'tests/SunEyeVision.UI.Tests/SunEyeVision.UI.Tests.csproj'; Filter = 'Scope=Framework' }
     @{ Domain = '交互与界面'; Suite = 'UI.FindTools';    Project = 'tests/SunEyeVision.UI.Tests/SunEyeVision.UI.Tests.csproj'; Filter = 'Tool=CircleFind|Tool=LineFind' }
     @{ Domain = '交互与界面'; Suite = 'CanvasProjection';Project = 'tests/SunEyeVision.CanvasProjection.Tests/SunEyeVision.CanvasProjection.Tests.csproj'; Filter = $null }
-    @{ Domain = '交互与界面'; Suite = 'ShellLayout';     Project = 'tests/SunEyeVision.ShellLayout.Tests/SunEyeVision.ShellLayout.Tests.csproj'; Filter = $null }
+    @{ Domain = '交互与界面'; Suite = 'ShellLayout';     Project = 'tests/SunEyeVision.ShellLayout.Tests/SunEyeVision.ShellLayout.Tests.csproj'; Filter = $null; NeedsPayload = $true }
 )
 
 if ($Only -ne 'All') {
@@ -74,7 +74,13 @@ foreach ($s in $suites) {
         continue
     }
     if ($s.NeedsCase) { $env:S2_CASE_ROOT = $caseRoot } else { Remove-Item Env:S2_CASE_ROOT -ErrorAction SilentlyContinue }
-    if ($s.NeedsPayload) { $env:S2_PRODUCT_ROOT = $productRoot } else { Remove-Item Env:S2_PRODUCT_ROOT -ErrorAction SilentlyContinue }
+    if ($s.NeedsPayload) {
+        $env:S2_PRODUCT_ROOT = $productRoot
+        $env:SUNEYE_ROOT_TEST_PAYLOAD = $productRoot
+    } else {
+        Remove-Item Env:S2_PRODUCT_ROOT -ErrorAction SilentlyContinue
+        Remove-Item Env:SUNEYE_ROOT_TEST_PAYLOAD -ErrorAction SilentlyContinue
+    }
     $testArgs = @('test', $s.Project, '-c', 'Release', '--no-build')
     if ($s.Filter) { $testArgs += @('--filter', $s.Filter) }
     $clock = [System.Diagnostics.Stopwatch]::StartNew()

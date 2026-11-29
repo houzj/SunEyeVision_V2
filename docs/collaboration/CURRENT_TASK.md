@@ -1,3 +1,12 @@
+**2026-11-29 A2 进展：21 项工具域失败是语言变量假象，真失败收敛到 5 项**：
+① **假失败（已澄清）**：Tools.ImageProcessing / Inspection / Measure 之前合计 21 项失败，都是脚本设 `DOTNET_CLI_UI_LANGUAGE=en` 引起；不带该变量单独运行，三个工程**全部通过**（无失败用例）。这几项从此不计入基线。
+② **载荷变量名找错**：PluginSDK 的用例读的是 `SUNEYE_ROOT_TEST_PAYLOAD`（`WorkflowRunRequestTests.cs:16`、`WorkflowRunSessionTests.cs:41`），不是 `S2_PRODUCT_ROOT`。脚本已改为两者同时注入；注入后 PluginSDK 由 5 项失败降到 **4 项**。
+③ **真失败候选（按名，待逐条定性）**：
+ - `PluginSdk.Circle_calipers_start_at_half_a_step_and_lie_on_the_arc`：`Assert.All` 4 项中 1 项不满足——**真实的几何断言失败**，嫌疑在圆卡尺半步起点/落在弧上的判定，需对照 `RoiCaliperBoxes.Circle` 与用例期望。
+ - `CanvasProjection.Removing_node_retires_actual_wpf_view_and_undo_does_not_revive_capability`（empty:True/False 两条）：`WPF 呈现生命周期验证失败`，需确认是环境（无显示/STA）还是真回归。
+ - `ShellLayout.Actual_session_canvas_composition_...`：`方案后台活动尚未排空，请先停止并释放：通讯服务及驱动`，疑似环境/时序前提。
+④ **脚本已补**：`SUNEYE_ROOT_TEST_PAYLOAD` 随 `NeedsPayload` 一并注入；PluginSDK 与 ShellLayout 标记为需要载荷。
+
 **2026-11-29 A1 完成：验收脚本内 = 单独运行（根因是 CLI 语言变量）**：
 真因是脚本里设了 `DOTNET_CLI_UI_LANGUAGE=en`——带上它 UI 域 124/167 失败，去掉后 167/167。此前的"环境变量注入"判断只对了一半（`S2_CASE_ROOT` 也能单独复现，但两者叠加才稳定失败）。修法：**不再改输出语言**，统计改读 `--logger trx` 的 `Counters`（与语言无关）；`S2_PRODUCT_ROOT`/`S2_CASE_ROOT` 仍只对 Persistence/WorkflowGraph 注入。
 验证（`-Only 交互 -SkipBuild`）：UI.Framework **167/167**、UI.FindTools **13/13** 在脚本内通过；CanvasProjection 3/5、ShellLayout 3/5 仍失败，转入 A2 按名核对。

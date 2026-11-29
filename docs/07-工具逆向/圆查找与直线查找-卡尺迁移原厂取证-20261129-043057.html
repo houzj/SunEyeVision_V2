@@ -425,7 +425,7 @@ S7 执行端与结果输出（<code>CaliperBox</code>/<code>DetectCaliperBox</co
 <tr><td>区间夹取</td><td><code>Integer_CircleFind.cs:55-70</code></td><td>外部改值经 <code>ExternValueChangedCommand</code> 夹到 [Min,Max] 再触发 <code>ValueChanged</code>（3..1000 / 2..1000）</td></tr>
 <tr><td>算法参数表</td><td><code>…/IMVSCircleFindModuAlgorithm.xml:31-34</code></td><td>算法参数表里仍有 <code>RadNum</code>（默认 30），由参数行按 <code>AlgorithmIndex=0x0006</code> 下发——即“界面一份值、算法一份声明默认值”，不是两份真值</td></tr>
 </table>
-<p><b>结论（可直接实施）</b>：真值 = ROI 几何的 <code>caliper-num</code>。参数行只是它的双向编辑口；新画出的卡尺取几何默认值（圆 30 / 线 6），随后行值随选中对象变化；改行 = 改几何 = 立即重排；算法参数取同一值下发。<b>我方偏差</b>：设置里另存一份 <code>rad-num/ray-num</code>（默认 30/20），与几何 <code>caliper-num</code>（圆 30 / 线 6）互不联动，直线因此出现“设置 20、画面 6”。实施口径：行与几何合并为同一份值（几何为准），把绘制默认值改为取行值，改行立即写回几何；直线默认值不再是 6。</p>
+<p><b>结论（可直接实施）</b>：真值 = ROI 几何的 <code>caliper-num</code>。参数行只是它的双向编辑口；新画出的卡尺取几何默认值（圆 30 / 线 6），随后行值随选中对象变化；改行 = 改几何 = 立即重排；算法参数取同一值下发。<b>我方偏差</b>：设置里另存一份 <code>rad-num/ray-num</code>（默认 30/20），与几何 <code>caliper-num</code>（圆 30 / 线 6）互不联动，直线因此出现“设置 20、画面 6”。实施口径：行与几何合并为同一份值（几何为准），把绘制默认值改为取行值，改行立即写回几何；直线默认值不再是 6。<br/><b>2026-11-29 已实施</b>：<code>RoiEditDeclaration.CaliperCountFieldId</code> 声明该行身份；绘制完成时按行值落 <code>caliper-num</code>（<code>NativeRoiSession.WithCaliperCount</code>）；行改值经 <code>NativeRoiEditHost.TrySetCaliperCount</code> 回写几何并刷新编辑区；几何/选中变化经 <code>CaliperCountChanged</code> 回写行值（按行的 Min/Max 夹取）。</p>
 
 <h3>14.2 S7 取证边界：算法是原生 C++（IPP 系），接口层可取、内部数学需定点逆向</h3>
 <table>

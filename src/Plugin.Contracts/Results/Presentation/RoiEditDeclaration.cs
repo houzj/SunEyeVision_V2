@@ -81,7 +81,10 @@ public sealed class RoiEditDeclaration
         IReadOnlyList<RoiInheritOptionDeclaration>? InheritOptions=null,
         // 原厂 ROISelecter 的 FullScreenEnable：是否在形状行提供「整图」按钮
         // （圆查找 True、直线查找 False，取证文档 13.2/13.3）。
-        bool FullScreenEnable=true)
+        bool FullScreenEnable=true,
+        // 原厂参数行的 ROIBindingPath=CaliperNum：卡尺数量只有几何一份真值，
+        // 该字段只是它的双向编辑口（Integer_CircleFind.cs:14-27、ROISelecter.cs:248-262）。
+        string? CaliperCountFieldId=null)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(DocumentFieldId);
         ArgumentException.ThrowIfNullOrWhiteSpace(ImageFieldId);
@@ -119,6 +122,7 @@ public sealed class RoiEditDeclaration
         }
         this.InheritOptions=Array.AsReadOnly(options);
         this.FullScreenEnable=FullScreenEnable;
+        this.CaliperCountFieldId=Optional(CaliperCountFieldId,nameof(CaliperCountFieldId));
     }
     private static string? Optional(string? fieldId,string name)
         =>string.IsNullOrWhiteSpace(fieldId)?null
@@ -161,6 +165,8 @@ public sealed class RoiEditDeclaration
     public IReadOnlyList<RoiInheritOptionDeclaration> InheritOptions {get;}
     /// <summary>原厂 ROISelecter 的 FullScreenEnable：false 时形状行不提供「整图」按钮。</summary>
     public bool FullScreenEnable {get;}
+    /// <summary>卡尺数量的参数行字段身份（原厂 ROIBindingPath=CaliperNum）；为空表示该工具无卡尺数量行。</summary>
+    public string? CaliperCountFieldId {get;}
     /// <summary>字段是否由该 ROI 声明独占写入（文档字段、模式与继承来源字段）。</summary>
     public bool IsRoiField(string fieldId)
     {

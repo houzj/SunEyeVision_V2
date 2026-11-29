@@ -292,9 +292,39 @@ public sealed class DeclaredSettingsView : ContentControl,IToolSettingsView
                         options.InputSection??inputPage,(_,_,_)=>{ },areaTypeChoices:areaChoices?.Choices,
                         observe:value=>roiControls=value);
                     _roiControls=roiControls;
+                    // 卡尺数量：原厂参数行就是 ROI 几何成员 CaliperNum 的编辑口（Integer_CircleFind.cs:14-27）。
+                    // 行值 → 绘制种子与已画卡尺；几何变化/选中变化 → 行值回写。
+                    var caliperCountField=roiSpec.CaliperCountFieldId is { } caliperCountId
+                        ?built.Fields.SingleOrDefault(field=>field.FieldId==caliperCountId):null;
+                    var caliperCountLayout=caliperCountField is null?null
+                        :Draft.Schema.Presentation?.Fields.FirstOrDefault(field=>field.FieldId==caliperCountField.FieldId)?.Layout;
+                    long ClampCaliperCount(long value)=>caliperCountLayout is {Minimum:{} low,Maximum:{} high}
+                        ?Math.Clamp(value,(long)low,(long)high):value;
+                    Func<int?>? caliperCountSeed=caliperCountField is null?null
+                        :()=>caliperCountField.Setting is ConstantSetting{Value:long value}?(int?)ClampCaliperCount(value):null;
                     _roiHost=new NativeRoiEditHost(roiInputs,composed,options.RoiFrames,
                         RoiDocumentStore.From(roiSpec,roiInputs),options.RoiDrawBlockReason,roiSpec.RoiShapes,
-                        fullScreenEnabled:roiSpec.FullScreenEnable);
+                        fullScreenEnabled:roiSpec.FullScreenEnable,caliperCountSeed:caliperCountSeed);
+                    if(caliperCountField is not null)
+                    {
+                        var countField=caliperCountField;
+                        var roiHost=_roiHost;
+                        roiHost.CaliperCountChanged+=()=>
+                        {
+                            if(!Current()||roiHost.CaliperCount is not {} value)return;
+                            var clamped=ClampCaliperCount(value);
+                            if(countField.Setting is ConstantSetting{Value:long current}&&current==clamped)return;
+                            draft.ApplyFields(new Dictionary<string,ParameterSetting>(StringComparer.Ordinal)
+                            {
+                                [countField.FieldId]=new ConstantSetting(clamped)
+                            },_=>{ });
+                        };
+                        countField.Changed+=()=>
+                        {
+                            if(!Current()||countField.Setting is not ConstantSetting{Value:long value})return;
+                            roiHost.TrySetCaliperCount((int)ClampCaliperCount(value));
+                        };
+                    }
                     NativeAssistUiDraftControls? assistControls=null;
                     FrameworkElement nodeContent=composed;
                     if(roiSpec.Assist is {} assistSpec)

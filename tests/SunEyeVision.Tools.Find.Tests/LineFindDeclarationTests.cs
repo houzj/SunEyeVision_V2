@@ -169,6 +169,18 @@ public sealed class LineFindDeclarationTests
             Assert.Single(options.ParentConditions![LineFindResultDisplay.Field(LineFindResultDisplay.RunPoint, "visible")]));
     }
 
+
+    [Fact]
+    public void Caliper_count_row_is_declared_as_the_geometry_member_editor()
+    {
+        var roi = Assert.IsType<RoiEditDeclaration>(new LineFindTool().RoiEdit);
+        // 原厂 RayNum 行带 ROIBindingPath=CaliperNum（Integer_CircleFind.cs:14-27）。
+        Assert.Equal(LineFindFields.RayNum, roi.CaliperCountFieldId);
+        var fields = LineFindFields.Schema.Presentation!.Fields.ToDictionary(field => field.FieldId);
+        Assert.Equal(2, fields[LineFindFields.RayNum].Layout!.Minimum);
+        Assert.Equal(1000, fields[LineFindFields.RayNum].Layout!.Maximum);
+    }
+
     [Fact]
     public void Display_settings_expose_all_original_image_view_items()
     {

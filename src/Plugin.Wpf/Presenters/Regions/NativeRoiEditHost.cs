@@ -40,6 +40,8 @@ public sealed partial class NativeRoiEditHost : IDisposable
     private bool _disposed,_accepting,_refreshing,_activating;
     private bool _synchronizingSelection;
     private readonly Func<string?>? _drawBlockReason;
+    // 卡尺数量种子（原厂 Integer_CircleFind 的 ROIBindingPath=CaliperNum）：绘制时按参数行取值。
+    private readonly Func<int?>? _caliperCountSeed;
     private bool _localInspection,_localMask;
     private string _observedPreviewMode="";
     private long _generation,_projectionRevision;
@@ -56,6 +58,8 @@ public sealed partial class NativeRoiEditHost : IDisposable
     public IReadOnlyList<string> Shapes=>_editors.TryGetValue(_primaryGroup,out var editor)?editor.AvailableShapes:Array.Empty<string>();
     /// <summary>形状状态变化（点形状按钮或会话开始/结束绘制）。</summary>
     public event Action? ShapeChanged;
+    /// <summary>当前卡尺几何的 caliper-num 变化（选中变化、绘制完成、参数行回写后触发）。</summary>
+    public event Action? CaliperCountChanged;
     /// <summary>形状选择写回原厂 RoiType 节点的整数值（RoiType.cs:3-27）。</summary>
     public long? ShapeTypeValue => RequestedShape is { } requested
         ? (long)NativeRoiEditor.ToRoiType(requested)
@@ -81,9 +85,9 @@ public sealed partial class NativeRoiEditHost : IDisposable
     }
     /// <summary>形状种类白名单，避免把未接入的绘制类型交给会话。</summary>
     private enum KnownShape{rectangle,annulus,sector,polygon}
-    public NativeRoiEditHost(DeclaredInputFieldsView inputs,NativeRoiUiDraftControls controls,NativeRoiFrameSource? source,INativeRoiEditDocument document,Func<string?>? drawBlockReason=null,IReadOnlyList<string>? availableShapes=null,bool fullScreenEnabled=true)
+    public NativeRoiEditHost(DeclaredInputFieldsView inputs,NativeRoiUiDraftControls controls,NativeRoiFrameSource? source,INativeRoiEditDocument document,Func<string?>? drawBlockReason=null,IReadOnlyList<string>? availableShapes=null,bool fullScreenEnabled=true,Func<int?>? caliperCountSeed=null)
     {
-        _inputs=inputs;_controls=controls;_controlsVisual=controls;_source=source;_drawBlockReason=drawBlockReason;_document=document;_observed=Read();
+        _inputs=inputs;_controls=controls;_controlsVisual=controls;_source=source;_drawBlockReason=drawBlockReason;_document=document;_caliperCountSeed=caliperCountSeed;_observed=Read();
         _primaryGroup=document.Groups[0].Name;_secondaryGroup=document.Groups[1].Name;_localMode=document.LocalModeValue;
         _primaryMaximum=document.Groups[0].MaximumItems;_secondaryMaximum=document.Groups[1].MaximumItems;
         _scopes=new(){{_primaryGroup,Guid.NewGuid()},{_secondaryGroup,Guid.NewGuid()}};
@@ -116,7 +120,12 @@ public sealed partial class NativeRoiEditHost : IDisposable
         }
     }
 
-    private void Notify(){if(!_disposed)Changed?.Invoke();}
+    private void Notify()
+    {
+        if(_disposed)return;
+        Changed?.Invoke();
+        CaliperCountChanged?.Invoke();
+    }
     private void OnShapeChanged(NativeRoiEditor editor)
     {
         if(_disposed)return;
@@ -160,7 +169,8 @@ public sealed partial class NativeRoiEditHost : IDisposable
                 session=new NativeRoiSession(frame.Image,()=>Snapshot(group),(stamp,proposal)=>Accept(ProposalGroup(proposal,session!.DrawingGroup),stamp,proposal),()=>FrameCurrent(generation),
                     ()=>new(_document.CanUndo,_document.CanRedo),group,isAvoid:group==_secondaryGroup,
                     canDraw:target=>target==group&&_controls.IsLocalDrawing(group),canSetCoverage:target=>target==group&&_controls.IsLocalDrawing(group),
-                    maximumDrawItems:group==_primaryGroup?_primaryMaximum:_secondaryMaximum);
+                    maximumDrawItems:group==_primaryGroup?_primaryMaximum:_secondaryMaximum,
+                    caliperCount:_caliperCountSeed);
                 _sessions.Add(group,session);
                 var observedSession=session;
                 observedSession.Changed+=()=>SyncSelection(observedSession);
@@ -355,6 +365,56 @@ public sealed partial class NativeRoiEditHost : IDisposable
                 ||!_document.Same(_document.FromNative(a.Geometry,null),_document.FromNative(b.Geometry,null));
         }).ToArray();
     }
+    /// <summary>
+    /// 当前卡尺几何的数量（原厂参数行绑定的 <c>CurROIData.CaliperNum</c>）：
+    /// 优先取当前选中项，没有选中项时取第一个卡尺；没有卡尺形状时返回 null。
+    /// </summary>
+    public int? CaliperCount
+    {
+        get
+        {
+            if(_disposed)return null;
+            var rows=CaliperItems(Read());
+            if(rows.Length==0)return null;
+            var source=SelectedCaliper(rows)??rows[0];
+            return source.Geometry.Contains("caliper-num")?(int)source.Geometry.Get<long>("caliper-num"):null;
+        }
+    }
+    /// <summary>
+    /// 参数行改值后写回几何（原厂参数行就是这个成员的双向编辑口）：只改当前选中项，
+    /// 没有选中项时改第一个卡尺，编辑区随之重排。
+    /// </summary>
+    public bool TrySetCaliperCount(int count)
+    {
+        if(_disposed||count<1)return false;
+        if(!_controls.IsLocalDrawing(_primaryGroup))return false;
+        var before=Read();
+        var rows=CaliperItems(before);
+        if(rows.Length==0)return false;
+        var target=SelectedCaliper(rows)??rows[0];
+        if(target.Geometry.Contains("caliper-num")&&target.Geometry.Get<long>("caliper-num")==count)return false;
+        RecordValue geometry;
+        try
+        {
+            var values=RoiGeometryEditing.Values(_document.ToNative(target.Geometry));
+            values["caliper-num"]=(long)count;
+            geometry=RoiGeometryEditing.Checked(values);
+        }
+        catch(ArgumentException invalid){Error=invalid.Message;return false;}
+        if(!_document.TryApply(before,_primaryGroup,new RoiEditProposal.Replace(new RoiEditTarget(_primaryGroup,target.Id),geometry),
+            out var next,out _,out var documentError))
+        {Error=documentError;return false;}
+        _document.Write(next);_observed=next;++Revision;++_projectionRevision;
+        foreach(var session in _sessions.Values)if(!_disposed)session.Refresh();
+        Notify();
+        return true;
+    }
+    private RoiDocumentItem[] CaliperItems(RecordValue document)
+        => _document.View(document).Items(_primaryGroup)
+            .Where(item=>item.Geometry.Get<string>("kind") is "line-caliper" or "circle-caliper" or "sector-caliper")
+            .ToArray();
+    private RoiDocumentItem? SelectedCaliper(RoiDocumentItem[] rows)
+        => _selectedRoiIds.TryGetValue(_primaryGroup,out var id)?rows.FirstOrDefault(row=>row.Id==id):null;
     public bool TryCapture(out string error)
     {
         if(_disposed){error="区域编辑会话已关闭。";return false;}

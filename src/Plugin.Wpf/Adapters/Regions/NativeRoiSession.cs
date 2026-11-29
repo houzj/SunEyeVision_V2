@@ -31,6 +31,8 @@ public sealed partial class NativeRoiSession : INotifyPropertyChanged,IDisposabl
     private readonly Func<string,bool>? _canSetCoverage;
     private readonly int? _maximumDrawItems;
     private readonly Func<RoiHistoryAvailability> _history;
+    /// <summary>卡尺数量种子：原厂参数行与几何成员是同一份值（ROIBindingPath=CaliperNum）。</summary>
+    private readonly Func<int?>? _caliperCount;
     private Dictionary<(string,Guid),NativeRoiProjection> _items=new();
     private readonly ProjectionRows<NativeRoiProjection> _rows=new();
     private bool _disposed,_invalid,_committing,_selecting,_refreshing,_reading,_checkingCurrent,_queryingDraw;
@@ -130,12 +132,13 @@ public sealed partial class NativeRoiSession : INotifyPropertyChanged,IDisposabl
     internal event Action<NativeRoiSession>? DrawLimitReached;
     public NativeRoiSession(IReadOnlyImage image,Func<RoiEditSnapshot> read,
         Func<RoiEditStamp,RoiEditProposal,RoiEditAcceptance> accept,Func<bool> isCurrent,Func<RoiHistoryAvailability> history,string drawingGroup,bool isAvoid=false,
-        Func<string,bool>? canDraw=null,Func<string,bool>? canSetCoverage=null,int? maximumDrawItems=null)
+        Func<string,bool>? canDraw=null,Func<string,bool>? canSetCoverage=null,int? maximumDrawItems=null,
+        Func<int?>? caliperCount=null)
     {
         ResourceContractRules.ValidateImage(image);
         if(string.IsNullOrWhiteSpace(drawingGroup))throw new ArgumentException("绘制组必须由宿主明确提供。",nameof(drawingGroup));
         DrawingGroup=drawingGroup;_canDraw=canDraw;_canSetCoverage=canSetCoverage;
-        _maximumDrawItems=maximumDrawItems;
+        _maximumDrawItems=maximumDrawItems;_caliperCount=caliperCount;
         IsAvoid=isAvoid;Image=image;Frame=image.Frame;Coordinates=image.EffectiveDomain.Frame;ImageWidth=image.Width;ImageHeight=image.Height;
         _read=read;_accept=accept;_isCurrent=isCurrent;_history=history;
         ROIValueChangedCommand=new EditCommand(_=>{if(_selected is {} selected)TryCommit(selected);});
@@ -392,6 +395,19 @@ public sealed partial class NativeRoiSession : INotifyPropertyChanged,IDisposabl
         Error=message;
         NativeRoiCallbacks.Run(reject?new Action[]{CancelDraw,Notify}:new Action[]{Notify});
     }
+    /// <summary>把当前卡尺数量写进新画的卡尺几何；非卡尺形状与未声明时原样返回。</summary>
+    private RecordValue WithCaliperCount(RecordValue geometry)
+    {
+        if(_caliperCount is null)return geometry;
+        var kind=geometry.Get<string>("kind");
+        if(kind is not ("line-caliper" or "circle-caliper" or "sector-caliper"))return geometry;
+        if(_caliperCount() is not {} count||count<1)return geometry;
+        if(geometry.Get<long>("caliper-num")==count)return geometry;
+        var values=RoiGeometryEditing.Values(geometry);
+        values["caliper-num"]=(long)count;
+        return RoiGeometryEditing.Checked(values);
+    }
+
     public bool CompleteDraw(RoiDrawRequest request,RecordValue geometry)
     {
         if(!IsCurrent||_committing||_refreshing||_reading||_selecting||!ReferenceEquals(_drawRequest,request))return false;
@@ -402,6 +418,9 @@ public sealed partial class NativeRoiSession : INotifyPropertyChanged,IDisposabl
             if(!Current()||!CanDrawGroup(request.Group)||!Current())return false;
             ValidateNativeGeometry(geometry);
             if(geometry.Get<string>("kind")!=request.Kind)throw new ArgumentException("完成形状与原绘制请求不符。",nameof(geometry));
+            // 原厂 Integer_CircleFind 的 ROIBindingPath=CaliperNum：新画的卡尺直接取参数行的数量，
+            // 不再用控件内部默认值（否则会出现“设置 20、画面 6”的两份值）。
+            geometry=WithCaliperCount(geometry);
             var current=Capture(ReadCurrent());if(!Current())return false;
             if(current.Stamp!=request.Stamp){Error="绘制期间区域根已改变。";InstallAfterCommit(current);return false;}
             if(!CanDrawGroup(request.Group)||!Current())return false;

@@ -1,5 +1,7 @@
 using SunEyeVision.Plugin.Contracts;
 using SunEyeVision.Plugin.Contracts.Results.Presentation;
+using SunEyeVision.Plugin.Wpf.Adapters.Regions;
+using SunEyeVision.Plugin.Wpf.Regions;
 using SunEyeVision.Tool.CircleFind.Runtime;
 using Xunit;
 
@@ -167,6 +169,41 @@ public sealed class CircleFindDeclarationTests
         foreach (var role in new[] { "content", "ok", "ng", "size", "opacity", "x", "y" })
             Assert.Contains(CircleFindResultDisplay.Field(CircleFindResultDisplay.Text, role), options.SuppressedFieldRows!);
         Assert.DoesNotContain(CircleFindResultDisplay.Field(CircleFindResultDisplay.Text, "visible"), options.SuppressedFieldRows!);
+    }
+
+
+    [Fact]
+    public void Caliper_count_row_is_declared_as_the_geometry_member_editor()
+    {
+        var roi = Assert.IsType<RoiEditDeclaration>(new CircleFindTool().RoiEdit);
+        // 原厂 RadNum 行带 ROIBindingPath=CaliperNum（Integer_CircleFind.cs:14-27）：只有几何一份真值。
+        Assert.Equal(CircleFindFields.RadNum, roi.CaliperCountFieldId);
+        var fields = CircleFindFields.Schema.Presentation!.Fields.ToDictionary(field => field.FieldId);
+        Assert.Equal(3, fields[CircleFindFields.RadNum].Layout!.Minimum);
+        Assert.Equal(1000, fields[CircleFindFields.RadNum].Layout!.Maximum);
+    }
+
+    [Fact]
+    public void New_caliper_geometry_takes_the_declared_count_and_keeps_it_through_the_document_roundtrip()
+    {
+        // 绘制种值：参数行 20 → 新画的圆卡尺就是 20 个卡尺框（不再用控件默认 30）。
+        var drawn = RoiGeometryEditing.Create("circle-caliper", new Point2(100, 100), new Point2(140, 100), caliperCount: 20);
+        Assert.Equal(20, drawn.Get<long>("caliper-num"));
+
+        // 参数行改值 → 几何改值 → 文档记录跟着变（原厂同一份值）。
+        var values = RoiGeometryEditing.Values(drawn);
+        values["caliper-num"] = 7L;
+        var changed = RoiGeometryEditing.Checked(values);
+        var document = RoiShapeProjection.FromNative(changed, RoiShapeProjection.FromNative(drawn));
+        Assert.Equal("circle-caliper", document.Get<string>("kind"));
+        Assert.Equal(7, document.Get<long>("caliper-num"));
+
+        // 未声明数量时仍用几何默认值（圆 30 / 线 6）。
+        Assert.Equal(30, RoiGeometryEditing.Create("circle-caliper", new Point2(0, 0), new Point2(10, 0)).Get<long>("caliper-num"));
+        Assert.Equal(6, RoiGeometryEditing.Create("line-caliper", new Point2(0, 0), new Point2(10, 0)).Get<long>("caliper-num"));
+        Assert.Equal(6, RoiGeometryEditing.Create("sector-caliper", new Point2(0, 0), new Point2(10, 0)).Get<long>("caliper-num"));
+        // 显式种值对三种卡尺都生效。
+        Assert.Equal(12, RoiGeometryEditing.Create("sector-caliper", new Point2(0, 0), new Point2(10, 0), caliperCount: 12).Get<long>("caliper-num"));
     }
 
     [Fact]

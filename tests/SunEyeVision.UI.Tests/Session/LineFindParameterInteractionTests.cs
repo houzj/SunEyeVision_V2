@@ -43,6 +43,16 @@ public sealed class LineFindParameterInteractionTests
             Assert.Throws<InvalidOperationException>(() => session.Row("input.roi.annulus.center-x"));
         });
 
+
+    [Fact]
+    public void Caliper_count_row_edits_are_accepted_with_the_geometry_binding_wired()
+        => ParameterPageProbe.WithParameters("LineFind", session =>
+        {
+            session.SelectPage(1);
+            session.AssertEditAccepted("ray-num", 9L);
+            Assert.Equal(9L, ((ConstantSetting)session.Row("ray-num").Setting).Value);
+        });
+
     [Fact]
     public void Position_correction_toggles_and_reveals_the_assist_rows()
         => ParameterPageProbe.WithParameters("LineFind", session =>

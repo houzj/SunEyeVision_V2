@@ -131,6 +131,8 @@ internal static class LineFindLocalRoi
                 new RoiAssistSourceDeclaration(3, LineFindAssist.RunPoint + ".scale-x", "运行尺度X"),
                 new RoiAssistSourceDeclaration(3, LineFindAssist.RunPoint + ".scale-y", "运行尺度Y")
             }),
+        // 原厂「卡尺数量」行绑的就是几何成员 CaliperNum（ROIBindingPath），只有一份值。
+        CaliperCountFieldId: LineFindFields.RayNum,
         SuppressedFieldIds: new[] { InputId }
             .Concat(LineFindRoi.Ports.Select(port => port.Id))
             .Concat(LineFindAssist.Ports.Select(port => port.Id))

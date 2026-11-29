@@ -48,6 +48,17 @@ public sealed class CircleFindParameterInteractionTests
             Assert.Contains(editors, editor => editor.AllowUnboundFullDomain);
         });
 
+
+    [Fact]
+    public void Caliper_count_row_edits_are_accepted_with_the_geometry_binding_wired()
+        => ParameterPageProbe.WithParameters("CircleFind", session =>
+        {
+            session.SelectPage(1);
+            // 卡尺数量行已接几何双向口：无卡尺几何时只落行值，不得抛错。
+            session.AssertEditAccepted("rad-num", 12L);
+            Assert.Equal(12L, ((ConstantSetting)session.Row("rad-num").Setting).Value);
+        });
+
     [Fact]
     public void Position_correction_toggles_and_reveals_the_assist_rows()
         => ParameterPageProbe.WithParameters("CircleFind", session =>

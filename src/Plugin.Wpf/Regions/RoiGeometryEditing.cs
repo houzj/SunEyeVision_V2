@@ -26,7 +26,11 @@ public static class RoiGeometryEditing
         if(Math.Abs(delta)>=Math.PI-1e-9||!shape.Contains("major-arc")||!shape.Get<bool>("major-arc"))return delta;
         return (delta>=0?-1:1)*(2*Math.PI-Math.Abs(delta));
     }
-    public static RecordValue Create(string kind,Point2 start,Point2 end,IReadOnlyList<Point2>? polygon=null)
+    /// <param name="caliperCount">
+    /// 卡尺数量：原厂「卡尺数量」参数行与几何成员是同一份值（<c>Integer_CircleFind.cs:14-27</c> 的
+    /// ROIBindingPath=CaliperNum），绘制新卡尺时按该值落几何；为空时用几何默认值（圆 30 / 线 6）。
+    /// </param>
+    public static RecordValue Create(string kind,Point2 start,Point2 end,IReadOnlyList<Point2>? polygon=null,int? caliperCount=null)
     {
         var values=new Dictionary<string,object?>{{"kind",kind},{"center",Point(start)}};
         var dx=end.X-start.X;var dy=end.Y-start.Y;var distance=Math.Sqrt(dx*dx+dy*dy);
@@ -55,18 +59,18 @@ public static class RoiGeometryEditing
             case "sector-caliper":
                 values["direction-x"]=dx/distance;values["direction-y"]=dy/distance;
                 values["line-start"]=Point(start);values["line-end"]=Point(end);values["radius"]=distance;
-                values["caliper-width"]=5d;values["caliper-height"]=Math.Max(3d,distance/4d);values["caliper-num"]=6L;values["caliper-angle"]=0d;
+                values["caliper-width"]=5d;values["caliper-height"]=Math.Max(3d,distance/4d);values["caliper-num"]=(long)(caliperCount??6);values["caliper-angle"]=0d;
                 values["major-arc"]=false;values["clockwise"]=false;
                 break;
             case "circle-caliper":
                 values["radius"]=distance;values["start-radians"]=0d;values["end-radians"]=2*Math.PI;
-                values["caliper-width"]=5d;values["caliper-height"]=Math.Max(3d,distance/3d);values["caliper-num"]=30L;values["caliper-angle"]=0d;
+                values["caliper-width"]=5d;values["caliper-height"]=Math.Max(3d,distance/3d);values["caliper-num"]=(long)(caliperCount??30);values["caliper-angle"]=0d;
                 break;
             case "line-caliper":
                 values["direction-x"]=dx/distance;values["direction-y"]=dy/distance;
                 values["line-start"]=Point(start);values["line-end"]=Point(end);
                 // 原厂 LineCaliperROI.cs:15-19：宽默认 5、最小 1；高最小 3；数量默认 6（:251）。
-                values["caliper-width"]=5d;values["caliper-height"]=Math.Max(3d,distance/14d);values["caliper-num"]=6L;values["caliper-angle"]=0d;
+                values["caliper-width"]=5d;values["caliper-height"]=Math.Max(3d,distance/14d);values["caliper-num"]=(long)(caliperCount??6);values["caliper-angle"]=0d;
                 break;
             case "circle":values["radius"]=distance;break;
             case "rectangle":values["center"]=Point(new((start.X+end.X)/2,(start.Y+end.Y)/2));values["width"]=Math.Abs(dx);values["height"]=Math.Abs(dy);values["angle-degrees"]=0d;break;

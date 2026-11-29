@@ -128,6 +128,8 @@ internal static class CircleFindLocalRoi
                 new RoiAssistSourceDeclaration(3, CircleFindAssist.RunPoint + ".scale-x", "运行尺度X"),
                 new RoiAssistSourceDeclaration(3, CircleFindAssist.RunPoint + ".scale-y", "运行尺度Y")
             }),
+        // 原厂「卡尺数量」行绑的就是几何成员 CaliperNum（ROIBindingPath），只有一份值。
+        CaliperCountFieldId: CircleFindFields.RadNum,
         SuppressedFieldIds: new[] { InputId }
             .Concat(CircleFindRoi.Ports.Select(port => port.Id))
             .Concat(CircleFindAssist.Ports.Select(port => port.Id))

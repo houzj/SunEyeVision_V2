@@ -1,3 +1,10 @@
+**2026-11-29 B1 夹具尝试：手工构造两模块方案被 VM 拒绝，原因已定位（不再走二进制改方案这条路）**：
+① **`节点1.sol` 真实构成**（`SolutionFile/VmServer.xml` 实读）：模块 0 = `ImageSourceModule`（图像源1）、模块 1 = `IMVSBlobFindModu`（Blob分析1），`ModuleCommonConnect` 里 0→1、`ModuleSubscribe` 里 1 的 `InImage/InImageWidth/InImageHeight/InImagePixelFormat` 订阅 0 的输出，流程 `流程1`（Index 10000）包含 0 与 1。即它本身是**串行两模块**，不是单模块。
+② **构造尝试**：复制 `节点1.sol` 为 `B1并发.sol`，把模块 1 改为 `ImageSourceModule`（新 Guid）、断开 0→1、清空订阅、参数块复制并替换内嵌 GUID（GUID 位于 `GUID` 键后 4 字节长度 `00 00 00 10` 再 16 字节）。
+③ **被拒**：VM 载入后点「单次执行」弹 `流程1:等待添加模块`。原因定位到 `SolutionFile/MoudleFrame`（174,975 字节）是**二进制容器**，条目名形如 `0-ImageSourceModule.mdata`、`1-IMVSBlobFindModu.mdata`（偏移 8 与 31829），模块身份由「序号-模块类型」共同决定；只改 `VmServer.xml` 与参数块，框架条目对不上，VM 便判定模块未添加。该容器的头部与长度字段语义未解析，**不做无依据的二进制改写**。
+④ **结论**：两模块夹具**不能靠改文件生成**，只能由 VM 自己产出（手工搭并保存）或用 SDK 建。已删除我生成的 `B1并发.sol`，VM 已正常退出（保存提示选「否」，进程已结束）。
+⑤ **下一步**：仍需一个「已配置好、含两个互不依赖模块」的方案；拿到后按已验口径（`流程/模块/算法` 三段 + `模块结果` 逐模块值）一次即可判定并行或串行。
+
 **2026-11-29 B1 实机续跑：`test.sol` 载入成功但被"未配置模块"拦住；工具箱不可自动化（并发判定仍缺一个可跑的 2 模块方案）**：
 ① **载入方式（已验证）**：VM 单实例，已运行时 `launch --arg <sol>` 会被忽略；必须先点标题栏「关闭」退出进程，再冷启动 `launch <exe> --cwd <dir> --arg 'C://Users//Administrator//Desktop//test.sol' --activate`，此时不弹启动页，标题栏路径直接是 `test.sol`（pid 39504）。
 ② **执行被拦**：点「单次执行」后弹出校验框 `流程1:1 轮廓匹配1 模块参数未配置完整`。即 `test.sol` 里的 `IMVSContourMatchModu`（模板 1.2MB）缺配置，整条流程拒跑；点「确定」后可关窗退出（已退出，无残留进程）。

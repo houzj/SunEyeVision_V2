@@ -1,3 +1,13 @@
+**2026-11-29 自造项审计第一版 + 证据随码门禁脚本**：
+《框架架构总览》新增「框架层与原厂差异登记表」，按四类登记，只写能指出证据行或明确标未审的条目：
+B 类（本该迁移却自造，需改）：① 可编辑 ROI 的驱动源——原厂绘制类型/状态/加 ROI 命令全部来自 `AlgorithmItems.SelectedROI`（`ModuleResultView.xaml:123-128/150-154`，`DrawROIType` 为 TwoWay），我方是"选中节点即常驻可编辑"（`NodeRoiEditingService.cs:31-70`）；② 断线后的 `RebindingReason`——原厂 `DeleteConnection` 只 `source.NextModules.Remove(target)`（`VmConnectionDecorator.cs:195-203`），不碰参数；③ 并发上限 `Math.Min(4,CPU-1)`（`WorkflowExecutionEngine.cs:110`）无原厂证据；④ 参数页与结果视图的 ROI 数据原厂是同一批集合引用（`ModuleDisplayDecorator.cs:512` + `ParamsConfigWithRenderControlBase.xaml.cs:260`），我方各自读文档。
+A 类（宿主基建，可接受须登记）：健康快照、`ResultRowProjection` 分层、资源租约模型、验收脚本与夹具。
+C 类（语义对齐、类型自造）：`WorkflowRunAvailability`、`DocumentContinuousRun`、`ResultGeometryRole` 枚举。
+D 类（未完成/未取证，不得计入已同构）：CAP-33 剩余几何、CAP-37/41/42/43/45/46 待取证、CAP-47 窗内连续执行缺失、CAP-48 双通道未收敛、CAP-16/17 操作级回归未做、CAP-03/04 displayType 未全量对照。
+新增门禁脚本 `scripts/verification/Assert-EvidenceCitations.ps1`：扫 `src/tools/tests` 下 `.cs/.xaml`，出现「按原厂/与原件一致/原厂就是这样/和 VM 一样/原厂同构/原厂同义」却没有 `文件:行号` 出处即退出码 1。全仓试跑：**20 个文件命中存量违规**（列表见脚本输出），**尚未挂进 `Run-FrameworkAcceptance.ps1`**——先清理存量再挂，否则矩阵会假红。
+审计边界如实：48 项中本轮逐项核过证据侧约三分之一，其余沿用台账登记并标"未审"，不冒充已核对。
+验证：仅文档与脚本，未动产品代码；脚本全仓试跑退出码 1（预期，存量 20 处）。
+
 **2026-11-29 E 推进：12 条端到端场景矩阵 + 交付清单入档；补一条运行态归零回归**：
 新增 `tests/SunEyeVision.Execution.Tests/RuntimeLifecycleReleaseTests.cs`（场景 7 的自动化部分）：同一节点连跑 3 轮，每轮结束断言批次/引擎/执行服务器/执行请求四个存活计数回到运行前基线——有泄漏就会单调增长，这是"跑久了变慢、关不掉"的第一现场。同时把 `SunEyeVision.Execution.Tests` 置为串行（`TestAssembly.cs`，附原因）：存活计数是进程级静态量，并行跑会让"回到基线"随机失败。
 `RuntimeLifecycleProbe` 补齐 `ActiveEngines`/`ActiveSessions`/`ActiveResultOwners`/`ActiveExecutionServers` 四个类型化读数（原来只有批次与执行请求）。

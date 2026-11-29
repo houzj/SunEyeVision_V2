@@ -1,3 +1,11 @@
+**2026-11-30 B3 开工：画布组依赖闭包实测（台账新增 12.7）**：
+扫 `WorkspaceControls**` 与 `WorkspaceRelease**` 全部 `.xaml/.pending` 的 `clr-namespace:…;assembly=…`，得 54 个原厂类型，分六类：本仓已有 4、接缝 6（IChildren/IVMRun/IVmIO/IVmModule/IVmModuleSet/IZoomIndex → 改接 DocumentSession/Execution/CanvasNodeProjection）、原厂数据模型（VM.User.CodeManager、VM.Core.VmModule/VmIO，只出现在未转正件里）、参数页同源 3、大屏组态库 38（`FrontendUI.Design.*`，属 WorkspaceRelease.Front 看板，不是画布本体）、网关 1。
+**结论一**：`diagramitemtemplate.xaml` 声明的 `VM.User`/`Apps.PcUI`/`PresentationControls.Interface` 三个 xmlns **正文一处未用**（`grep -c` 命中全是声明行），实际只需 3 个 `WindowUtilities.Attach` 类型（本机无该程序集、无源码 → 改用标准 `i:EventTrigger + InvokeCommandAction`）+ 1 个布尔反转转换器。
+**结论二（真正的坎）**：模板引用的 `Connector`/`DiagramArea`/`DiagramItem`/`ItemsPage`/`ProcedureConfigControl` 仍是 `.pending`（编译 0 / pending 1），互相引用，必须整组转正——这就是当前画布还在自绘的原因。
+**结论三**：节点模板对节点对象要求 61 个绑定路径，高频 `IsLoadFailed`(22)/`IsForbidden`(16)/`TargetDisplayType`(7)/`StateImagePath`(6)/`DeleteItemCommand`(5)/`DecorateSource.*`（IsRunOK/ExecuteCount/ProcessTime/IsReady/IsEnableLoop/ContinuousRunEnable/IsProcessRunStop）；`CanvasNodeProjection` 现有 Name/RunState/IsSelected/IsEditingName/NodeDisplayType/IsEnabled/Position/Width/Height，缺失败禁用态、图标路径、命令聚合、运行装饰。
+本轮代码改动：新增 `Plugin.Wpf.Converters.UI.InverseBooleanConverter`（UI 层那份不能反向依赖），供节点模板用。
+**B3 一期范围**：整组转正四件 + 节点模板 → 最小节点适配对象只给视觉必需成员 → 实机对比 → 再按 C3 逐个接命令。任务 #71/#72 已建。
+
 **2026-11-30 参数页收尾：页签去重用例 + B2 判定校准**：
 新增用例 `Selecting_the_same_page_twice_raises_page_changed_only_once`（`Scope=Framework`）：初始页物化不发通知 → 切到第 2 页发 1 次 → 重复选同一页仍 1 次 → 切回第 1 页变 2 次，锁住"原厂 TabControl 在 ItemsSource 刷新时重发 SelectionChanged"导致的重复通知（修复前实测多触发 3 次）。
 台账 B2 行按实机结果校准：页签外壳已是原厂 `ParamsTabUserControl`、页内容容器本来就是原厂 `ParamListView`、行模板走 `ParamRowDataTemplates`；未接的只剩原厂 ROI Stack 族（改走 `NativeRoiEditor` 等价编辑器）与无对应参数类型的 `PasswordTextBox`/`IPTextBox`/`ClockSourceControl`/`DataGridControl`；`ParamTab` 页签组已被外壳取代，判为冗余。B2 仍为「迁移中」，但"原厂参数页组未接入生产链"这条不成立，已从台账删掉。

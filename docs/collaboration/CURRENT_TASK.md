@@ -1,3 +1,11 @@
+**2026-11-29 E 推进：12 条端到端场景矩阵 + 交付清单入档；补一条运行态归零回归**：
+新增 `tests/SunEyeVision.Execution.Tests/RuntimeLifecycleReleaseTests.cs`（场景 7 的自动化部分）：同一节点连跑 3 轮，每轮结束断言批次/引擎/执行服务器/执行请求四个存活计数回到运行前基线——有泄漏就会单调增长，这是"跑久了变慢、关不掉"的第一现场。同时把 `SunEyeVision.Execution.Tests` 置为串行（`TestAssembly.cs`，附原因）：存活计数是进程级静态量，并行跑会让"回到基线"随机失败。
+`RuntimeLifecycleProbe` 补齐 `ActiveEngines`/`ActiveSessions`/`ActiveResultOwners`/`ActiveExecutionServers` 四个类型化读数（原来只有批次与执行请求）。
+《框架架构总览》新增「整体验收矩阵与交付清单（E）」：12 条场景逐条标注自动化覆盖与判定（1/2/3/4/5/6/7/8/10/11/12 自动通过，唯 2/3/5/7/8/11 的界面观感与手感待人工；9 复制流程不继承运行值只有探针级证据，**未进矩阵**，如实标"部分"）。交付清单三分：已交付（有自动化证据）/ 未实现（已登记：全局变量、相机、通讯、位置修正与基准运行点、轮廓点、D-3 实机计时、双宿主实测）/ 未验（界面观感、长稳、真机）。
+**版本收口未执行**：发版会改 `version.json` 真源并产生 tag，需用户明确确认后按 rule-022 与《版本发布》SOP 执行（Pack-Release -AutoVersion → 全量 Release → 打包 → 清单 → tag → CHANGELOG）。
+验证：`Run-FrameworkAcceptance.ps1` 完整跑 **17 组 0 失败，合计 1278 项**（Execution 33→34）。
+
+
 **2026-11-29 D 完成：统一运行健康快照 + 日志字段规范**：
 目标：现场不接调试器也能回答"现在健康吗 / 为什么慢"，因此只固定一条结构化健康行，并规定字段口径。
 新增 `src/Plugin.Runtime/Diagnostics/RuntimeHealthRecorder.cs`：`RecordRun(success,ms)` / `RecordCancelledRun(ms)` / `RecordResultDisplay(ms)` + `Snapshot()`（不可变记录）+ `Format()`（单行、字段顺序固定、数值不变文化保留 3 位）；非法耗时（NaN/负数）直接抛，不静默吞。

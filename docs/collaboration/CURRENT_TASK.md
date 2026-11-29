@@ -1,3 +1,10 @@
+**2026-11-30 原厂参数页宿主转正并跑通实例化（替换路线第二步）**：
+实测后修正路线：**替换只需换「宿主」，不必先迁模板分发器**。原厂参数页组是两层——宿主（`ParamsTabUserControl` 页签内容 + `ParamsTabControlPanal` 页面板 + `ParamListView`/`ParamUserControl`）与模板分发器（`paramusercontroldatatemplate.xaml`）。宿主只依赖 `TabTypeEnum`（已迁）、`ParamsEventCommand`（本仓已有）、`ItemsControlStyle`（已转正）、`GlobalResources`（已编译），数据走 `DataContext.Collection`/`TabTypeA`。所以可以「原厂宿主 + 我方 `FieldRowModel` 与 `ParamRowDataTemplates`」组合，`paramusercontroldatatemplate.xaml` 及其 `IROISelecter`/`EnumEntry`/`PerSuperImageButton`/`ConfirmBaseWindow` 四个依赖**不再是前置**（推迟到 B4 或确有需要时）。
+本轮转正 4 个文件：`ParamsTabUserControl`（Themes+Controls 各一）、`ParamsTabControlPanal`（Themes+Controls 各一）；把 `appData` 别名从 `Apps.Data` 改指本仓 `TabTypeEnum`、`PCommon` 从 `Apps.PcUI.Common` 改指本仓 `Controls.Interaction.ParamsEventCommand`。
+新增用例 `Native_parameter_page_containers_can_be_instantiated`：断言两个容器可构造、模板与内容非空（宿主的数据契约是 `ROIPartUI`/`IsEditState`/`ChildMargin`/`ChildHeaderMargin` 四个 DP + `DataContext.Collection`/`TabTypeA`）。
+验证：全量 Release 0 错误；`UI.Framework` 192/192；加载用例 11 条全过。
+**下一步（宿主接线）**：在 `DeclaredSettingsView` 里用 `ParamsTabUserControl` 替换程序化 `TabControl`，加一层桥接视图模型把现有「页→分组→行」投影成宿主认的 `Collection`（每项带 `GroupName`/`TabTypeA`），行内容仍走 `ParamRowDataTemplates`；回归用现有四条判据用例。
+
 **2026-11-30 参数页改走「替换」路线：依赖闭包实测 + 首批 3 个原厂类型落地**：
 用户决定：用原厂参数页组替换自研 `DeclaredFieldsView`（选 ① 替换，不选保留/删除）。
 先做闭包（台账新增 12.6）：扫 `ParameterPresentation` 两棵子树里全部 `clr-namespace:…;assembly=…` 与 `x:Static` 引用，整组只依赖 **16 个**原厂类型——5 个本仓已有、3 个本轮补齐、4 个仍缺。

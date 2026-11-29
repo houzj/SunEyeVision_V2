@@ -49,4 +49,20 @@ public sealed class NativeStyleDictionaryLoadTests
         Assert.NotEmpty(dictionary.Keys.Cast<object>());
         Assert.NotEmpty(dictionary.MergedDictionaries);
     });
+
+    /// <summary>
+    /// 原厂参数页组的两个容器（页签内容 + 页面板）必须能实例化：
+    /// 它们内部按 <c>TabTypeEnum</c> 切列表/面板两种模板，任一资源或类型缺失都会在装载时抛错。
+    /// </summary>
+    [Fact]
+    public void Native_parameter_page_containers_can_be_instantiated() => WpfTestDispatcher.Invoke(() =>
+    {
+        var page = new SunEyeVision.Plugin.Wpf.Native.Composition.ParameterPresentation.ParamsTabUserControl();
+        var panel = new SunEyeVision.Plugin.Wpf.Native.Composition.ParameterPresentation.ParamTabPanel.ParamsTabControlPanal();
+
+        Assert.IsAssignableFrom<FrameworkElement>(page);
+        Assert.IsAssignableFrom<FrameworkElement>(panel);
+        Assert.NotNull(page.Template);
+        Assert.NotNull(panel.Content);
+    });
 }

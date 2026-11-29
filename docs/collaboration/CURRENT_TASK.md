@@ -1,3 +1,10 @@
+**2026-11-29 绑定域两批落地 + 图测试清零**：
+① 绑定语义（`16617ef50`）：新建连线不再写 `OriginId`，断线按"来源节点"退订（对齐 `VmProcedure.cs:846-856` 的 IO 退订），删除校验/剪贴板/片段里的连线归属逻辑；`ReferenceSetting.RebindingReason` 暂留（变量线延后）。
+② 格式收口（`b23d69d6c`）：`ReferenceSetting` 删 `OriginId` → `schemaVersion 6→7`（可读 5–7，升级只剥 OriginId、保留 RebindingReason）；执行/编辑/Blob 工具/9 个测试文件同步收口。
+③ 图测试清零（本批）：4 条用例硬编码旧 Blob 参数 id `field:43bda…`，改为从 `draft.SettingsSchema` 动态取"可引用 Int64"端口；`FragmentBuilder` 的签发校验 `GlobalIndex<=0` 与"节点编号 0 基"冲突，改 `<0`。`WorkflowGraph.Tests` 由 38/43 转为 **43/43**。
+④ **验证**：全量 Release 0 错误；`Persistence.Tests` 63/63；`CanonicalCodec` 3/3；`RuntimeQuery` 7/7；`BlobAnalysis` 156/156；`Tools.Find` 47/47；`Execution` 22/22；UI 会话 12/12。
+⑤ **未做**：驱动语义（P1）、调试窗全链（P3）、渲染收敛（P5）、`RebindingReason` 字段删除（等变量线）；`Application.Editing.Tests` 仍受载荷哈希环境限制。
+
 **2026-11-29 分层取证计划启动：P0 首批 + 运行域唯一判定 + 持久化未知字段收口**：
 ① **文档基线**：渲染归属/共享空间/命令触发三层判定并入 `docs/09-现行文档/结果渲染与性能.html`（8 节、GAP-01～06），未新建同主题文档。
 ② **P0 首批**：能力台账 36 → **48 项**（新增 CAP-37～48：方案生命周期 4 / 节点操作 4 / 调试窗动作 4；已证实 3、部分 3、待取证 6），新增 `docs/collaboration/evidence/入口清单-20261129.csv`（A 程序集 11 / B 原厂入口类 12 / C 我方入口 17 / D 差集 3）。方法发现：原厂菜单项由 `TitleMenueItemData` **动态构造**，入口清单必须按数据构造点提取，不能按 XAML `Command=` 抓。

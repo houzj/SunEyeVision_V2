@@ -18,7 +18,7 @@ public sealed class CanonicalCurrentValueTests
   var a=f.Session.Editing.Host.BeginEdit(f.Root.Id,source.Id); var paths=a.SettingsSchema.Inputs.Single(p=>p.Id=="local.paths");
   a.ApplyFields(new Dictionary<string,ParameterSetting>{{"local.paths",new ConstantSetting(new SequenceValue(paths.Type,new object?[]{Path.GetFileName(image)}))}});
   var b=f.Session.Editing.Host.BeginEdit(f.Root.Id,blob.Id);var port=f.Session.GetNodeSchema(f.Root.Id,source.Id)!.Outputs.Single(p=>p.Id=="output.image");
-  const string threshold="field:43bda03261df55b88f963bd18f2ba4d9";
+  var threshold=b.SettingsSchema.Inputs.First(port=>port.Type==TypeRef.ScalarOf(ScalarKind.Int64)&&(port.EditModes&FieldEditModes.Reference)!=0).Id;
   b.ApplyFields(new Dictionary<string,ParameterSetting>{{"input.image",new ReferenceSetting(new OutputReference(source.Id,port.Id,port.Type,new[]{"data"},scopeId:f.Root.Id))},{threshold,new ReferenceSetting(new OutputReference(source.Id,port.Id,port.Type,new[]{"width"},scopeId:f.Root.Id))}});
   f.Session.CommitEdit(DocumentEditProposal.Prepare(f.Session.Editing.Host,nodes:new[]{a,b}));
   using(var factory=new ImageSourceHostInputFactory()) using(var batch=f.Session.CaptureRunBatch(new[]{f.Root.Id},hostFactory:factory)) using(var result=batch.RunAsync(_=>{}).WaitAsync(TimeSpan.FromSeconds(30)).GetAwaiter().GetResult()) Assert.True(result.Workflows[f.Root.Id].Success);

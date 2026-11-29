@@ -29,7 +29,7 @@ internal static class FragmentBuilder
         if(sourceIds.Count!=nodes.Count ||
             nodes.Any(node=>!nodeIds.ContainsKey(node.Id)) || nodeIds.Count!=nodes.Count ||
             nodeIds.Values.Any(id=>id is null || string.IsNullOrWhiteSpace(id.NodeId) || sourceIds.Contains(id.NodeId) ||
-                id.GlobalIndex<=0 || id.LocalIndex<=0 || string.IsNullOrWhiteSpace(id.Name) || string.IsNullOrWhiteSpace(id.DisplayName)) ||
+                id.GlobalIndex<0 || id.LocalIndex<=0 || string.IsNullOrWhiteSpace(id.Name) || string.IsNullOrWhiteSpace(id.DisplayName)) ||
             nodeIds.Values.Select(id=>id.NodeId).Distinct(StringComparer.Ordinal).Count()!=nodeIds.Count ||
             nodeIds.Values.Select(id=>id.GlobalIndex).Distinct().Count()!=nodeIds.Count ||
             nodes.Select(node=>(node.ToolId,nodeIds[node.Id].LocalIndex)).Distinct().Count()!=nodes.Count)

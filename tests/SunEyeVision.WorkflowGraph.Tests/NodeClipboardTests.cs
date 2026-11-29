@@ -144,7 +144,7 @@ public sealed class NodeClipboardTests
   var index=schema.Outputs.Single(port=>port.Id=="field:8ca10000000040008000000000000011");
   var indexReference=new OutputReference(source.Id,index.Id,index.Type,scopeId:f.Root.Id,storage:index.Storage);
   var reference=new OutputReference(source.Id,array.Id,array.Type,selection:new BindingSelection.AtField(indexReference),scopeId:f.Root.Id,storage:array.Storage);
-  const string field="field:43bda03261df55b88f963bd18f2ba4d9";var draft=f.Session.Editing.Host.BeginEdit(f.Root.Id,target.Id);
+  var draft=f.Session.Editing.Host.BeginEdit(f.Root.Id,target.Id);var field=draft.SettingsSchema.Inputs.First(port=>port.Type==TypeRef.ScalarOf(ScalarKind.Int64)&&(port.EditModes&FieldEditModes.Reference)!=0).Id;
   draft.ApplyFields(new Dictionary<string,ParameterSetting>{{field,new ReferenceSetting(reference,BindingConversion.Float64ToInt64Checked)}});
   f.Session.CommitEdit(DocumentEditProposal.Prepare(f.Session.Editing.Host,nodes:new[]{draft}));
   var result=f.Session.PasteNodeClipboard(f.Root.Id,f.Session.CaptureNodeClipboard(f.Root.Id,new[]{source,target}),new CanvasPoint(400,300));
@@ -172,7 +172,7 @@ public sealed class NodeClipboardTests
   var port=f.Session.GetNodeSchema(f.Root.Id,source.Id)!.Outputs.Single(item=>item.Id=="field:8ca10000000040008000000000000019");
   var index=new VariableReference(f.Session.Document.Id,variable.Id,TypeRef.ScalarOf(ScalarKind.Int64));
   var reference=new OutputReference(source.Id,port.Id,port.Type,selection:new BindingSelection.AtVariable(index),scopeId:f.Root.Id,storage:port.Storage);
-  const string field="field:43bda03261df55b88f963bd18f2ba4d9";var draft=f.Session.Editing.Host.BeginEdit(f.Root.Id,target.Id);
+  var draft=f.Session.Editing.Host.BeginEdit(f.Root.Id,target.Id);var field=draft.SettingsSchema.Inputs.First(port=>port.Type==TypeRef.ScalarOf(ScalarKind.Int64)&&(port.EditModes&FieldEditModes.Reference)!=0).Id;
   draft.ApplyFields(new Dictionary<string,ParameterSetting>{{field,new ReferenceSetting(reference,BindingConversion.Float64ToInt64Checked)}});
   f.Session.CommitEdit(DocumentEditProposal.Prepare(f.Session.Editing.Host,nodes:new[]{draft}));
   var result=f.Session.PasteNodeClipboard(f.Root.Id,f.Session.CaptureNodeClipboard(f.Root.Id,new[]{source,target}),new CanvasPoint(400,300));
@@ -184,7 +184,7 @@ public sealed class NodeClipboardTests
   using var f=new SessionGraphFixture();using(var variables=f.Session.Editing.Host.BeginVariableEdit())
   {variables.Variables.Add(new GlobalVariable("阈值",8L,"Integer"));f.Session.CommitEdit(DocumentEditProposal.Prepare(f.Session.Editing.Host,variables:variables));}
   var actual=Assert.Single(f.Session.Document.GlobalVariables);var node=f.Add("BlobAnalysis");
-  var draft=f.Session.Editing.Host.BeginEdit(f.Root.Id,node.Id);const string field="field:43bda03261df55b88f963bd18f2ba4d9";
+  var draft=f.Session.Editing.Host.BeginEdit(f.Root.Id,node.Id);var field=draft.SettingsSchema.Inputs.First(port=>port.Type==TypeRef.ScalarOf(ScalarKind.Int64)&&(port.EditModes&FieldEditModes.Reference)!=0).Id;
   draft.ApplyFields(new Dictionary<string,ParameterSetting>{{field,new VariableSetting(new VariableReference(f.Session.Document.Id,actual.Id,TypeRef.ScalarOf(ScalarKind.Int64)))}});
   f.Session.CommitEdit(DocumentEditProposal.Prepare(f.Session.Editing.Host,nodes:new[]{draft}));
   var fragment=f.Session.CaptureNodeClipboard(f.Root.Id,new[]{node});var copied=f.Session.PasteNodeClipboard(f.Root.Id,fragment,new CanvasPoint(200,200));

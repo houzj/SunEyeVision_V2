@@ -86,7 +86,10 @@ public sealed partial class DeclaredFieldsView : UserControl,IDisposable
   get=>_tabs!.SelectedIndex;
   set
   {
-   if(value<0||value>=_tabs!.Items.Count)throw new ArgumentOutOfRangeException(nameof(value));
+   // 零页时没有可选中项（SelectedIndex 保持 -1），任何索引都不成立，直接忽略：
+   // 零字段工具的设置视图会合法地带着默认索引 0 重建。
+   if(_tabs!.Items.Count==0)return;
+   if(value<0||value>=_tabs.Items.Count)throw new ArgumentOutOfRangeException(nameof(value));
    _tabs.SelectedIndex=value;
   }
  }
@@ -681,8 +684,13 @@ public void SuppressFieldRows(IEnumerable<string> fieldIds)
     PageChanged?.Invoke();
    };
    Content=tabs;
-   if(selectedPageIndex<0||selectedPageIndex>=tabs.Items.Count)throw new ArgumentOutOfRangeException(nameof(selectedPageIndex));
-   tabs.SelectedIndex=selectedPageIndex;
+   // 零页是合法状态（工具没有任何已声明字段，例如空参数页），此时没有可选中项，
+   // 不能按默认索引 0 校验——那会让空工具在构建设置视图时直接抛异常。
+   if(tabs.Items.Count!=0)
+   {
+    if(selectedPageIndex<0||selectedPageIndex>=tabs.Items.Count)throw new ArgumentOutOfRangeException(nameof(selectedPageIndex));
+    tabs.SelectedIndex=selectedPageIndex;
+   }
    // WPF does not raise SelectionChanged when the initial index is already zero.
    // Materialize the initially selected page explicitly so lazy page composition
    // has the same contract for every valid starting index.

@@ -114,7 +114,14 @@ public sealed class ToolboxViewModel : ViewModelBase
                 _directory == null ? "运行目录不可用" : runtime == null ? "工具未部署或未准入" :
                 runtime.Category != entry.Category ? "部署分类与已核实映射不一致" : null;
             if (error == null && load) error = CheckRuntime(runtime!);
-            if (error != null) continue;
+            // 原厂工具箱列出目录里的全部模块，未就绪的置灰并标注原因；
+            // 直接把未就绪条目丢弃会让用户看不到"原件有这个工具、我方还没实现"。
+            if (error != null)
+            {
+                yield return new ToolItem(entry.Name, entry.Category, "generic", entry.Name, id)
+                { CatalogIcon = entry.Icon, IsAvailable = false, LoadError = error };
+                continue;
+            }
             yield return new ToolItem(entry.Name, entry.Category, "generic", entry.Name, id)
             { CatalogIcon = entry.Icon, IsAvailable = true, LoadError = null,
               AvailabilityProbe = error == null && runtime != null ? () => CheckRuntime(runtime) == null : null,

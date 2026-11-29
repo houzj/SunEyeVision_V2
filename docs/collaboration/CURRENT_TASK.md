@@ -1,3 +1,10 @@
+**2026-11-29 红用例修复：工具箱未就绪条目、零页设置视图、ShellLayout 关闭顺序**：
+① **工具箱不再丢弃未实现工具**（`ToolboxViewModel.BuildCategory`）：原实现 `if (error != null) continue;` 把未实现/未部署的目录条目整条跳过，用户看不到"原件有这个工具、我方还没实现"。改为按目录发布 `IsAvailable=false` + `LoadError`，由 `ToolItem.CanActivate()` 置灰、`ToolTip` 显示原因。修复后 `ShellLayout` 由 3/5 → **5/5**（`Assert.Equal(15, Categories.Count)`、`AllTools>=143`、存在不可用项三条断言全过）。
+② **零字段工具不再崩设置视图**（`DeclaredFieldsView`）：`selectedPageIndex` 默认 0 而页数 0 时 `0>=0` 抛 `ArgumentOutOfRangeException`，`SelectedPageIndex` setter 同样抛。改为"零页是合法状态"——构造时不设索引、setter 直接忽略。任何没有声明字段的工具此前都无法打开设置视图。
+③ **ShellLayout 关闭顺序修正**（`FormalCanvasCompositionTests`）：测试先 `ReleaseDocumentHost()` 再排空通讯，与生产关闭链（`MainWindow.xaml.cs` 先 `DisposeCommunicationRuntimeAsync`/`DisposeCameraRuntimeAsync` 再 `ReleaseDocumentHost`）相反，`DocumentSession.Dispose` 因"通讯服务及驱动"租约拒绝关闭。按生产顺序调整后该用例转绿。
+**仍剩 1 项**：`CanvasProjection.Removing_node_retires_actual_wpf_view_and_undo_does_not_revive_capability(empty:True)` 报"调用线程无法访问此对象"（`Freezable.IsSealed` → `StyleHelper`）。定位：两个 Theory 用例各起一个 STA 线程，**后跑的那个必红**，说明有静态 WPF 对象（Style/Freezable）在第一个线程创建后被第二个线程复用，属产品级线程亲和缺陷，需定位并冻结/隔离该静态资源。
+验证：全量 Release 0 错误；`UI.Framework` **167/167**；`ShellLayout` **5/5**；`CanvasProjection` 4/5。
+
 **2026-11-29 本轮收尾：B2 完成 + 部署就绪评估入档；全量验收矩阵复跑确认无回归**：
 矩阵（含构建，脚本内置 Foundation 重建）：Domain 30、Identity 6、Persistence 63、CanonicalCodec 3、WorkflowGraph 43、Execution 27、PluginSDK 345、Tools.Find 52、ImageProcessing 70、Inspection 162、Measure 14、LogicData 98、BlobAnalysis 156、UI.Framework 167、UI.FindTools 13，**全部 0 失败**；`CanvasProjection` 3/5、`ShellLayout` 3/5 仍红（性质已分类，见前条）。
 《框架架构总览》新增「部署就绪评估（2026-11-29）」：可投入真实环境验证的 6 项能力 + 部署前必须处理的 6 条 + 实机冒烟 4 步。

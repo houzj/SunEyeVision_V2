@@ -36,7 +36,9 @@ public sealed class FormalCanvasCompositionTests
   }
   finally
   {
-   main.ReleaseDocumentHost();window.Content=null;window.Close();ServiceInitializer.DisposeCommunicationRuntimeAsync().AsTask().GetAwaiter().GetResult();ServiceInitializer.DisposeCameraRuntimeAsync().AsTask().GetAwaiter().GetResult();ServiceInitializer.SolutionManager.CloseCurrent(true);pin.Dispose();plugins.UnloadPluginsAsync().GetAwaiter().GetResult();Pump();
+   // 与生产关闭链同序（MainWindow.xaml.cs 关闭流程）：设备/通讯运行时先排空，
+   // 再 ReleaseDocumentHost，否则"通讯服务及驱动"租约会让 DocumentSession.Dispose 拒绝关闭。
+   ServiceInitializer.DisposeCommunicationRuntimeAsync().AsTask().GetAwaiter().GetResult();ServiceInitializer.DisposeCameraRuntimeAsync().AsTask().GetAwaiter().GetResult();main.ReleaseDocumentHost();window.Content=null;window.Close();ServiceInitializer.SolutionManager.CloseCurrent(true);pin.Dispose();plugins.UnloadPluginsAsync().GetAwaiter().GetResult();Pump();
   }
  });
  private static void Pump(){var frame=new DispatcherFrame();Dispatcher.CurrentDispatcher.BeginInvoke(DispatcherPriority.ApplicationIdle,new Action(()=>frame.Continue=false));Dispatcher.PushFrame(frame);}

@@ -17,12 +17,13 @@
 
 <header class="doc-header">
     <h1>结果渲染与性能<span class="badge partial">部分未实施</span></h1>
-    <p class="doc-meta">最后更新：2026-11-05<span class="sep">·</span>状态：部分未实施<span class="sep">·</span>代码基线：<code>71da36329</code><span class="sep">·</span>合并来源：28 篇历史方案与实施总结（清单见文末「历史演进」）</p>
+    <p class="doc-meta">最后更新：2026-11-29<span class="sep">·</span>状态：部分未实施<span class="sep">·</span>代码基线：<code>f959a57fe</code><span class="sep">·</span>合并来源：28 篇历史方案与实施总结 + 2026-11-29 渲染归属/共享空间/触发链取证（清单见文末「历史演进」）</p>
 </header>
 
 <section class="card lead">
     <h2>一句话结论</h2>
         <p>结果呈现走的是<strong>契约驱动</strong>路线：插件通过 <code>ResultDisplayDescriptor</code> / <code>ResultProjectionDescriptor</code> / <code>ResultGeometrySnapshot</code> 描述"该怎么显示"，UI 侧 <code>ResultWorkspacePresenter</code> / <code>ResultPresentationPresenter</code> / <code>ResultDispatchQueue</code> 负责渲染与调度。<strong>但 2026-09 那批「统一空间索引 + 批量 Geometry 提交 + Tile 候选索引」的大批量渲染方案，在当前工作区没有对应实现</strong>——<code>ResultRenderLayer</code>、<code>ContourRecord</code>、<code>RenderGeneration</code>、Tile 索引均 0 命中。性能指标也没有实测记录。</p>
+        <p><strong>归属结论（2026-11-29 补证）</strong>：图形与文本的<strong>绘制</strong>不属于工具层、也不属于 UI 业务层，而属于框架渲染层 <code>SunEyeVision.Plugin.Wpf</code>——<code>NativeResultViewport</code> 组图层、<code>ShapeItemsPage</code> 分发原语、各 <code>*Shape</code> 类算几何；UI 只把结果对象翻译成"图层 + 文本行 + 表格行"，工具只声明样式与几何记录。原厂同样把渲染收在平台层（<code>VMControls.WPF.DataForUI</code> + <code>RenderControlBase</code> + 模块 Display 控件），差别在于原厂多一层<strong>渲染数据缓存</strong>（<code>RenderDataCenter</code> 三缓冲 + 执行次数）与统一的显示对象生成；我方缺这两层，因此仍有"结果表留在 UI""工具自带 Views"两类缺口（见「风险与遗留」GAP-02/03/04/05）。</p>
 </section>
 
 <section class="card">
@@ -163,6 +164,49 @@
         → 每组合并 StreamGeometry → 少量 DrawGeometry</code></pre>
         <p>核心思想：<strong>Tile 只负责找轮廓，Geometry Batch 负责合并，DrawingContext 只提交少量批次，全视口与局部视口共用同一套逻辑。</strong></p>
         <p>当前工作区实测：<code>ResultRenderLayer</code>、<code>ContourRecord</code>、<code>RenderGeneration</code>、<code>TileKey</code>、<code>SetDisplayCollector</code>、<code>SetRegionItems</code> <strong>全部不存在</strong>。存在的 <code>UI/Services/Rendering/</code> 只有画布相关：<code>CanvasRenderer</code>（工作流画布节点/连线）、<code>GeometryOptimizer</code>（连线几何缓存）。</p>
+
+        <h3>绘制原语归属（2026-11-29 补证，三层判定）</h3>
+        <p>判定的方法不是"文件在哪"，而是三问：<strong>谁 new、谁挂载、谁触发失效</strong>。结论：原语层在 <code>Plugin.Wpf</code>，装配层在 UI，声明层在工具。</p>
+        <table>
+            <thead>
+                <tr><th>渲染元素</th><th>声明层（工具）</th><th>装配层（UI / 适配）</th><th>绘制层（框架 Plugin.Wpf）</th><th>判定</th></tr>
+            </thead>
+            <tbody>
+                <tr><td>矩形 / 圆 / 线 / 扇环 / 点 / 多边形</td><td>样式默认值 + 几何记录端口</td><td>结果对象 → 图层</td><td><code>ShapeItemsPage</code> + <code>RectShape/CircleShape/LineShape/AnnularSectorShape/PointShape/PolygonShape</code></td><td>已分层</td></tr>
+                <tr><td>文本</td><td>文本行声明（内容/位置/字号）</td><td><code>ResultPresentationPresenter</code> 生成内容</td><td><code>TextShape</code></td><td>绘制已分层，内容来源分散</td></tr>
+                <tr><td>图像帧</td><td>输出图像端口</td><td>显示位选择（<code>ResultImagePane</code>）</td><td><code>ImageViewBox</code> / <code>ImageViewport</code></td><td>已分层</td></tr>
+                <tr><td>ROI 叠加</td><td>ROI 形状/继承/屏蔽区声明</td><td>ROI 编辑宿主</td><td><code>ImageViewport.Base.ImageView.ROI/*</code></td><td>已分层</td></tr>
+                <tr><td>结果表</td><td>列声明（列名/单位/几何成员）</td><td><strong>UI 自己组行与取值</strong></td><td>仅用通用控件</td><td><strong>未分层</strong>（GAP-03）</td></tr>
+            </tbody>
+        </table>
+        <p>关键实现约束（已落在我方代码里）：<strong>形状集合实例必须唯一</strong>，只 <code>Clear</code> + <code>Add</code>，换实例会让 <code>ShapeItemsPage</code> 重绑 <code>ItemsSource</code> 并丢弃全部可视元素——这一点与原厂 <code>RenderControlBase</code> 的做法一致。</p>
+
+        <h3>共享空间：图像所有权与租约（2026-11-29 补证）</h3>
+        <table>
+            <thead>
+                <tr><th>概念</th><th>我方实现</th><th>原厂对应</th><th>判定</th></tr>
+            </thead>
+            <tbody>
+                <tr><td>只读图像</td><td><code>IReadOnlyImage</code>（宽高/布局/帧地址/有效域/<code>CopyPixels</code>/<code>AcquirePixels</code>）<br><code>Plugin.Contracts/Resources.cs:33-39</code></td><td>模块输出图像由平台统一管理（台账 E6）</td><td>等价：值语义只读</td></tr>
+                <tr><td>像素读取租约</td><td><code>IImagePixelReadLease</code>：获取即冻结帧，释放后读失败<br><code>Resources.cs:41-43</code></td><td>无同名契约，由平台内部生命周期保证</td><td>我方更显式</td></tr>
+                <tr><td>算法资源互斥</td><td><code>ExecutionResourceLeaseManager</code> 按 <code>ToolCapabilities.ResourceKeys</code> 做节点/跨流程互斥<br><code>ExecutionResourceLeaseManager.cs:6-18</code></td><td>由执行内核统一调度</td><td>位置不同（我方在托管层）</td></tr>
+                <tr><td>结果图像归属</td><td>结果发布后由 UI 按显示位读取</td><td><code>DisplayImageListDecorator</code> / <code>ImageViewItem</code></td><td>缺所有权声明（GAP-04）</td></tr>
+            </tbody>
+        </table>
+        <p><strong>结论：所有权在执行层，读取权靠租约，展示权在 UI。</strong>框架层不得持有像素引用跨轮，否则会出现"结果图被下一轮覆盖"。</p>
+
+        <h3>命令与触发：三层机制（2026-11-29 补证）</h3>
+        <table>
+            <thead>
+                <tr><th>层</th><th>我方</th><th>原厂</th><th>判定</th></tr>
+            </thead>
+            <tbody>
+                <tr><td>UI 命令</td><td><code>RelayCommand</code>：工具栏 <code>RunWorkflowCommand</code> 的 <code>CanExecute</code> 同时判运行中/可编辑/就绪<br><code>MainWindowViewModel.cs:724</code></td><td>菜单/工具栏 → <code>VmSolution.Run()</code><br><code>TitleMenueItemData.cs:1466</code></td><td>三重判断塞在一个谓词里</td></tr>
+                <tr><td>参数组触发</td><td><code>CanTriggerRun</code> 已声明（<code>FieldPresentation.cs:15</code>、<code>ToolDeclarations.cs:57-76</code>、<code>ManifestCompiler.cs:120</code>），<strong>全仓无消费点</strong></td><td><code>Category.CanTriggerRun</code> → <code>CanTriggerExecute</code><br><code>Category.cs:23,135-139</code></td><td><strong>未接线</strong>（GAP-01）</td></tr>
+                <tr><td>模块就绪</td><td><code>CheckWorkflowReadiness</code> 逐节点校验并返回问题<br><code>DocumentSession.RuntimeReadiness.cs:11-56</code></td><td><code>VmModule.IsReady</code><br><code>Command_FixtureModule.cs:96</code></td><td>语义接近，文案未定位节点</td></tr>
+                <tr><td>运行触发</td><td>单次 <code>ExecuteRunWorkflow</code>；连续 <code>StartFormalContinuous</code>；调试窗 <code>ExecutionDebugInvocation</code>（独立通道）</td><td>单次/连续为流程级；调试窗为模块级自执行<br><code>VmProcedure.cs:1122-1126,176-200</code>；<code>BottomCommand.cs:92-131,133-179</code></td><td>调试窗两条通道（GAP-06）</td></tr>
+            </tbody>
+        </table>
 </section>
 
 <section class="card">
@@ -215,6 +259,21 @@
                     <td>暂不引入 GPU 后端</td>
                     <td>先用空间索引和提交次数解决量级问题，再按真实数据决定 Direct2D/D3D11</td>
                     <td>20260922 §9</td>
+                </tr>
+                <tr>
+                    <td>几何与文本的<strong>绘制</strong>收在框架层 <code>Plugin.Wpf</code>，不放工具层也不放 UI 业务层</td>
+                    <td>工具不依赖 WPF；同一结果多窗口一致；工具只声明就能出图</td>
+                    <td><code>NativeResultViewport.Shapes.cs:42,79-93</code>；<code>ShapeItemsPage.cs:204,242,254,258,321,336,351</code></td>
+                </tr>
+                <tr>
+                    <td>形状集合<strong>复用同一实例</strong>，只 Clear + Add</td>
+                    <td>换实例会重绑 <code>ItemsSource</code>，可视元素全部丢弃（与原厂 <code>RenderControlBase</code> 同做法）</td>
+                    <td><code>NativeResultViewport.Shapes.cs:35-38</code></td>
+                </tr>
+                <tr>
+                    <td>图像<strong>所有权在执行层、读取靠租约</strong>，框架层不跨轮持有像素</td>
+                    <td>避免"结果图被下一轮覆盖"与跨轮读到半张图</td>
+                    <td><code>Plugin.Contracts/Resources.cs:33-43</code>；<code>ExecutionResourceLeaseManager.cs:6-18</code></td>
                 </tr>
             </tbody>
         </table>
@@ -293,10 +352,27 @@
             <li><strong>调试预览隔离依赖队列与租约的正确使用。</strong> 绕过队列直接发布的结果不受生命周期管理。</li>
             <li><strong>没有性能指标。</strong> 没有耗时/批次/命中率输出，就无法判断是"已经够快"还是"还没优化"。</li>
         </ol>
+        <h3>编号缺口（2026-11-29 补证）</h3>
+        <table>
+            <thead>
+                <tr><th>编号</th><th>缺口</th><th>不做会卡住什么</th><th>建议批次</th></tr>
+            </thead>
+            <tbody>
+                <tr><td>GAP-01</td><td>参数组触发 <code>CanTriggerRun</code> 只有声明、全仓无消费点</td><td>工具无法声明"改这个参数就重跑"，只能全流程重跑</td><td>P2（运行域同片）</td></tr>
+                <tr><td>GAP-02</td><td>工具侧仍自带窗口/视图装配（如圆查找 <code>Views/*</code> 3 个文件）</td><td>新工具仍要写 WPF 代码，违背"工具薄"</td><td>P3/P4</td></tr>
+                <tr><td>GAP-03</td><td>结果表渲染留在 UI（<code>ResultPresentationPresenter</code> 组行），未下沉框架</td><td>每个新工具的结果表都要改 UI，无法只靠列声明</td><td>P5</td></tr>
+                <tr><td>GAP-04</td><td>缺图像所有权声明（谁产、谁持有到何时）</td><td>连续运行/跨轮读取容易读到被覆盖的图像</td><td>P1</td></tr>
+                <tr><td>GAP-05</td><td>缺渲染器注册契约（特殊可视化只能改框架）</td><td>图表/热力等特殊呈现无法由工具声明</td><td>P5</td></tr>
+                <tr><td>GAP-06</td><td>调试窗执行与流程执行两条通道</td><td>窗内结果与主界面口径不一致</td><td>P3</td></tr>
+            </tbody>
+        </table>
 </section>
 
 <section class="card">
     <h2>历史演进</h2>
+        <h3>2026-11-29 本轮补证</h3>
+        <p>新增「绘制原语归属（三层判定）」「共享空间：图像所有权与租约」「命令与触发：三层机制」三节，以及 GAP-01～GAP-06 缺口编号。证据来源：<code>NativeResultViewport.Shapes.cs</code>、<code>ShapeItemsPage.cs</code>、<code>Plugin.Contracts/Resources.cs</code>、<code>ExecutionResourceLeaseManager.cs</code>、<code>DocumentSession.RuntimeReadiness.cs</code>；原厂侧 <code>RenderDataCenter.cs</code>、<code>ModuleDisplayDecorator.cs</code>、<code>Category.cs</code>、<code>Command_FixtureModule.cs</code>、<code>BottomCommand.cs</code>、<code>VmProcedure.cs</code>。</p>
+        <p><strong>待复核</strong>：原厂 <code>RenderControlBase.xaml.cs:1032/1076/1092</code>（形状集合清理三处）引自我方代码注释，本轮未逐行复核；原厂文本控件的具体类型与 <code>TextShape</code> 的对应关系未核对。</p>
         <h3>渲染架构与性能（14 篇）</h3>
         <table>
             <thead>

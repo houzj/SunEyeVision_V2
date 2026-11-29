@@ -23,7 +23,7 @@ public sealed class DesignTimeInitializationContractTests
         foreach (var start in new[] { Directory.GetCurrentDirectory(), AppContext.BaseDirectory })
             for (var directory = new DirectoryInfo(start); directory != null; directory = directory.Parent)
                 if (File.Exists(Path.Combine(directory.FullName, "Directory.Build.props")) &&
-                    Directory.Exists(Path.Combine(directory.FullName, *"src/Plugin.Contracts".Split('/')))) return directory.FullName;
+                    Directory.Exists(Path.Combine(directory.FullName, "src", "Plugin.Contracts"))) return directory.FullName;
         throw new DirectoryNotFoundException("无法定位 SunEyeVision 仓库根目录。");
     }
 }

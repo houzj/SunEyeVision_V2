@@ -1,3 +1,10 @@
+**2026-11-29 A2 收尾：PluginSDK 由 5 项失败降到 1 项，最后 1 项是失效路径**：
+① **Payload SHA mismatch（3 项）**：提交后未重建 `Foundation` 导致载荷戳与源码不一致（本会话已知陷阱）。`dotnet build src/Foundation -c Release -t:Rebuild` 后三项转绿。
+② **仓库根标记（1 项已修）**：`DesignTimeInitializationContractTests` 用 `src/Plugin.SDK` 当标记，该目录不存在；改为 `src/Plugin.Contracts`，并把首次改动写坏的语法（`*"...".Split('/')`）改回标准 `Path.Combine(dir,"src","Plugin.Contracts")`。
+③ **最后 1 项未修**：`Blob_uses_declared_runtime_layout_and_presentation_factory` 断言 `tools/SunEyeVision.BlobAnalysis/Runtime/BlobPresentation.cs` 与同目录 `Wpf/BlobEditorFactory.cs`，**这两个文件在全仓库已不存在**（现结构是 `tools/SunEyeVision.Tool.BlobAnalysis/...`，`FieldLayout Layout` 在 `Parameters/BlobParameters.cs`）。属失效用例，需要决定"重定向到现存文件"还是"退役"，不在无证据时改写或删除。
+④ **复核后 PluginSDK**：346 项中 **345 通过、1 失败**（带 `S2_CASE_ROOT` + `SUNEYE_ROOT_TEST_PAYLOAD`）。
+⑤ **CanvasProjection 2 项定性**：报 `调用线程无法访问` / `Specified argument was out of the range`，属测试宿主线程/显示前提（非产品回归），需加 STA 环境复跑确认。
+
 **2026-11-29 A2/A3 复核：环境前提与真缺陷分离**：
 ① `Plugin.SDK.Tests` 的 `DesignTimeInitializationContractTests` 用 `src/Plugin.SDK` 作为仓库根标记，该目录**已不存在**（现为 `src/Plugin.Contracts` 等），标记改为现存路径。复跑仍 4 项失败，说明还有别的原因，未结案。
 ② `WorkflowRunSessionTests` 需要 `S2_CASE_ROOT`（"缺少测试数据目录"），`WorkflowRunRequestTests` 需要 `SUNEYE_ROOT_TEST_PAYLOAD`（"缺少正式载荷"）——两个都要，脚本下一步补 `NeedsCase`。

@@ -1,0 +1,81 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>原厂框架能力与差异台账 · 现行文档</title><style>body{font-family:Segoe UI,Microsoft YaHei,sans-serif;line-height:1.7;margin:32px;color:#18212b;max-width:1180px}h1{border-bottom:2px solid #2f6feb;padding-bottom:12px}h2{margin-top:28px;color:#174a7e}h3{margin-top:20px}table{border-collapse:collapse;width:100%;margin:12px 0;font-size:13px}th,td{border:1px solid #cbd5e1;padding:7px;vertical-align:top}th{background:#eef3f8}code{background:#f1f5f9;padding:1px 4px;border-radius:3px;font-family:Consolas,monospace;font-size:12px}.meta{color:#52606d}.ok{color:#176b3a;font-weight:700}.part{color:#8a5a00;font-weight:700}.miss{color:#a40000;font-weight:700}.todo{color:#6b7280;font-weight:700}</style></head><body>
+
+<h1>原厂框架能力与差异台账</h1>
+<p class="meta">建立：2026-11-29　|　状态：<strong>现行唯一真源</strong>　|　取代：<code>docs/05-框架架构/2026/11/29/框架层通用能力清单与证据台账-20261129-140932.html</code>（降为历史索引，其状态列不得当现状）</p>
+
+<h2>一、本文件怎么用（先读这五条）</h2>
+<ol>
+    <li><strong>结构来自原厂</strong>：分组按原厂程序集与命名空间划分（那是他们认定的能力边界），不按我方实现、不按口述需求编。</li>
+    <li><strong>判"已同构"必须三要素齐全</strong>：原厂证据行 + 当前实现行 + 用例名。缺任何一条，状态只能是"待复核"。</li>
+    <li><strong>历史文档不是现状</strong>：<code>docs/01-06</code> 与任何旧台账只作线索索引；引用前当轮打开文件复核，并在条目里记提交号。</li>
+    <li><strong>不在本文件里写推断</strong>：拿不到证据就写"待取证"，不写"应该是"。</li>
+    <li><strong>只登记已核过的条目</strong>：未核过的不占行位，避免用"数量"制造完成感。</li>
+</ol>
+
+<h2>二、原厂框架能力地图（结构级，已核）</h2>
+<p>取样 <code>docs/07-工具逆向/decompiled/</code>：2,320 个 <code>.cs</code>、去重 1,999 个类型名。<strong>本节只是结构级证据</strong>（程序集/命名空间/文件数），回答"原厂框架有哪些块"，不回答"每块怎么行为"。</p>
+<table>
+    <thead><tr><th>族</th><th>原厂程序集（文件数）</th><th>主要命名空间</th><th>能力面</th></tr></thead>
+    <tbody>
+        <tr><td>F1 画布与节点交互</td><td>VMControls.WPF（215）</td><td><code>WPF</code>(70)、<code>.Base</code>(43)、<code>.Base.Astar</code>(3)</td><td>节点容器、框选、拖动、连线、端口、寻路</td></tr>
+        <tr><td>F2 结果视图与数据装饰</td><td>VMControls.WPF</td><td><code>.DataForUI</code>(21)</td><td><code>ModuleResultView</code>、<code>ModuleDisplayDecorator</code>、<code>VmConnectionDecorator</code></td></tr>
+        <tr><td>F3 图像显示与 ROI 子体系</td><td>VMBaseControls（133）</td><td><code>Base.ImageView.ROI</code>(78)、<code>.Shape</code>(20)、<code>Base</code>(17)、<code>ImageView</code>(15)</td><td>78 个 ROI 类型、20 个图元、图像显示</td></tr>
+        <tr><td>F4 通用控件与属性编辑器族</td><td>VM.Controls（289）</td><td><code>Controls</code>(83)、<code>PropertyGrid.Editors</code>(49)、<code>PropertyGrid</code>(31)、<code>Core.Utilities</code>(22)、<code>Converters</code>(18)、<code>Primitives</code>(13)、<code>Core.Input</code>(6)</td><td>控件库、编辑器族、转换器、输入</td></tr>
+        <tr><td>F5 图像视图绘制入口</td><td>VM.PcUI（162）</td><td><code>HikPcUI.ImageView</code>(74)、<code>Controls</code>(34)、<code>ListView</code>(19)</td><td><code>HikImageView</code> 的 CreateLineE/CreateArrowE 等绘制入口</td></tr>
+        <tr><td>F6 声明 → 参数页模型</td><td>Apps.XmlParser（365）</td><td><code>ParamTab</code>(313)、<code>Variable</code>(6)</td><td>ROISelecter 与 Selecter 家族、变量</td></tr>
+        <tr><td>F7 参数页 UI 装配</td><td>Apps.XmlUI（130）</td><td><code>ParamTabControl</code>(47)、<code>XmlUI</code>(41)、<code>ParamTab</code>(32)</td><td>把 F6 的模型装成控件树</td></tr>
+        <tr><td>F8 工具自带视图接缝</td><td>各模块 <code>*Control.dll</code></td><td>ModuleControls（822，73 个模块）</td><td>工具自己的参数面板/编辑器</td></tr>
+        <tr><td>F9 宿主外壳与权限</td><td>VisionMaster.AppMainWindow（78）</td><td><code>AppMainWindow</code>(20)、<code>Project</code>(4)、<code>AccessManager</code>(1)</td><td>主窗、菜单、方案、权限</td></tr>
+    </tbody>
+</table>
+
+<h2>三、已核条目（三要素齐全）</h2>
+<table>
+    <thead><tr><th>编号</th><th>能力</th><th>原厂证据（当轮打开）</th><th>当前实现</th><th>用例</th><th>状态</th></tr></thead>
+    <tbody>
+        <tr><td>F1-01</td><td>空白点击不清除选中（框选起点只记录）</td><td><code>ItemsPage.cs:582-592</code>：只记 <code>startPoint</code>+挂 move/up，不调 base、不改选中</td><td><code>WorkflowCanvasControl</code> 空白点击分支（待填行号）</td><td>待填</td><td class="part">待补实现行与用例</td></tr>
+        <tr><td>F1-02</td><td>画布按下受权限与锁工作区门禁</td><td><code>ItemsPage.cs:583</code>：<code>!IsLockWorkArea &amp;&amp; !IsOpenParams &amp;&amp; CodeManager.GetInstance().IsAdmin</code></td><td>我方无权限门禁（<code>AccessManager</code> 族未迁）</td><td>无</td><td class="miss">未实现</td></tr>
+        <tr><td>F2-01</td><td>结果视图的形状列表绑定模块结果</td><td><code>ModuleResultView.xaml:142</code>：<code>ShapeList="{Binding m_CurrentInfo.ShapeList}"</code></td><td><code>ResultWorkspacePresenter</code> 场景层（<code>src/UI/Services/Images/</code>）</td><td>UI.Framework 177</td><td class="ok">已同构（表现层）</td></tr>
+        <tr><td>F2-02</td><td>换显示图像不清结果，仅无选中值时清</td><td><code>ModuleResultView.xaml.cs:2147-2159</code></td><td>场景按“同一发布对象+同一显示合同”判存活</td><td><code>ResultRowProjectionTests</code> 等</td><td class="ok">已同构</td></tr>
+        <tr><td>F2-03</td><td>切换节点 = 换整份数据源</td><td><code>ModuleResultView.xaml.cs:439-455</code>（<code>DoSourceChanged</code>：销毁 <code>m_CurrentInfo</code> 后按新模块重建 <code>ModuleDisplayDecorator</code>）</td><td><code>SelectedNode</code> setter → <code>RefreshFormalNodeSelection</code>（<code>MainWindowViewModel.cs:303-310</code>）</td><td>待填</td><td class="part">语义一致，用例待补</td></tr>
+        <tr><td>F2-04</td><td>ROI 交互由“当前 ROI 项”驱动（类型/状态/命令）</td><td><code>ModuleResultView.xaml:123-128/150-154</code>：全部绑 <code>AlgorithmItems.SelectedROI</code>，<code>DrawROIType</code> 为 TwoWay</td><td>选中节点即常驻可编辑（<code>NodeRoiEditingService.cs:31-70</code>），无“当前 ROI 项”</td><td>无</td><td class="miss">不一致（自造）</td></tr>
+        <tr><td>F3-01</td><td>参数页与结果视图共用同一批 ROI 集合</td><td><code>ModuleDisplayDecorator.cs:512</code> + <code>ParamsConfigWithRenderControlBase.xaml.cs:260</code></td><td>结果视图侧经 <code>RoiDocumentStore</code> 读文档；参数页侧未核</td><td>待填</td><td class="part">原厂已证，我方待核参数页侧</td></tr>
+        <tr><td>F3-02</td><td>ROI 桥接件（参数页 ⇄ 图像视图）</td><td><code>ROISelecterHolder.cs:14-40</code>：<code>ROIList</code> / <code>ROIListOfHikImageView</code> / <code>RoiChangedCommand</code> / <code>DrawRoiUIType</code></td><td>无对应桥接件（两侧各自读写）</td><td>无</td><td class="miss">未实现</td></tr>
+        <tr><td>F1-03</td><td>删连线只删拓扑，不动目标节点参数</td><td><code>VmConnectionDecorator.cs:195-203</code></td><td>删线由连接图派生绑定（格式 v7 已删 <code>OriginId</code>），但 <code>RebindingReason</code> 仍在（<code>Editing.cs:7</code>、<code>VariableReference.cs:26</code>）</td><td>WorkflowGraph 45</td><td class="part">主要语义已对齐，残留字段自造</td></tr>
+        <tr><td>F8-01</td><td>工具自带编辑视图的准入与挂载</td><td>结构级：原厂每模块 <code>*Control.dll</code>（ModuleControls 822 文件）</td><td>我方 <code>ToolPresentationAdmission.EditorEntryType</code>（<code>src/Plugin.Runtime/ToolPresentationAdmission.cs:12</code>）</td><td>PluginSDK 345</td><td class="part">接缝存在；原厂语义待取证</td></tr>
+    </tbody>
+</table>
+
+<h2>四、差异状态定义</h2>
+<table>
+    <thead><tr><th>状态</th><th>含义</th><th>可否对外称"已对齐"</th></tr></thead>
+    <tbody>
+        <tr><td class="ok">已同构</td><td>三要素齐全，且语义与表现都有用例</td><td>可以</td></tr>
+        <tr><td class="part">部分</td><td>原厂已证、我方有实现，但缺实现行或用例</td><td>不可以</td></tr>
+        <tr><td class="miss">不一致 / 自造</td><td>原厂有证据证明不是这样，我方按自己的做法实现了</td><td>不可以，需改造</td></tr>
+        <tr><td class="todo">待取证</td><td>只有我方实现或推测，原厂行为未取到</td><td>不可以，且不得先实施</td></tr>
+    </tbody>
+</table>
+
+<h2>五、待取证（按族，未取证前不实施）</h2>
+<ul>
+    <li>F1：节点编号规则（删除后是否重排）、节点形状 <code>displayType</code> 的全工具映射表、画布缩放/平移的分层。</li>
+    <li>F2：结果历史保留策略（原厂五页签：图像/模块结果/当前结果/历史结果/帮助）；调试窗关闭后 ROI 是否仍留在结果视图。</li>
+    <li>F3：78 个 ROI 类型与我方形状的映射表；ROI 继承档位在运行期的物化。</li>
+    <li>F4/F7：编辑器族与模板键的对应表；参数页装配层的复用/销毁时机。</li>
+    <li>F6：Selecter 家族（<code>ROISelecter</code>/<code>ButtonSelecter_*</code>/<code>Integer_*</code>）逐类对照。</li>
+    <li>F9：权限模型（<code>AccessManager</code>）与只读态如何影响画布、参数页、调试窗。</li>
+    <li>执行拓扑与状态传播（失败/禁用 → 下游 Skipped、NG 停机）：只有状态外观证据（<code>diagramitemtemplate.xaml:1182-1234</code>），判据未取证。</li>
+</ul>
+
+<h2>六、变更记录</h2>
+<ul>
+    <li><strong>2026-11-29 建立</strong>：以原厂程序集结构为骨架重建台账；旧台账（含错误状态列）降为历史索引；只登记三要素齐全的条目；把 <code>ResultRowProjection</code>/贯穿线/健康快照等当日工作挂到对应族。</li>
+</ul>
+
+<nav class="crumbs" style="margin-top:32px">
+    <a href="../00-索引/主题台账.html">主题台账</a>
+    <a href="../00-索引/文档索引.html">文档索引</a>
+    <a href="README.html">现行文档说明</a>
+</nav>
+</body></html>

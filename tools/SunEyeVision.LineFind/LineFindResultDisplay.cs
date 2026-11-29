@@ -39,7 +39,9 @@ public static class LineFindResultDisplay
         new(LineFindSchema.Rows, new[] { "fit-error" }),
         new(LineFindSchema.Rows, new[] { "judgment-passed" }),
         selectedRectangleColor: new(102, 255, 0),
-        centroid: new(LineFindSchema.Rows, new[] { "mid-point" }));
+        centroid: new(LineFindSchema.Rows, new[] { "mid-point" }),
+        // 原厂「直线结果」对象类型是 line（IMVSLineFindModuDisplay.xml:18），主图形按直线绘制。
+        line: new(LineFindSchema.Rows, new[] { "line" }));
 
     public static InputValues Defaults()
         => new(Schema.Inputs, Definitions.ToDictionary(item => item.Port.Id, item => (object?)item.Value, StringComparer.Ordinal));

@@ -156,6 +156,22 @@ public sealed class CircleFindDeclarationTests
 
 
     [Fact]
+    public void Graphic_shape_follows_the_original_object_type()
+    {
+        // 原厂 IMVSCircleFindModuDisplay.xml:18「Circle Result」Type="circle"：主图形按圆绘制。
+        var descriptor = CircleFindResultDisplay.Descriptor;
+        Assert.Equal("circle", Assert.Single(descriptor.Circle!.MemberFieldPath));
+        Assert.Null(descriptor.Line);
+        descriptor.Validate(new CircleFindTool().ResultSchema);
+        // 把主图形声明成直线必须在声明期报错，不能静默画错形状。
+        var wrong = new ResultDisplayDescriptor(descriptor.Rows, descriptor.Identity, descriptor.Rectangle,
+            descriptor.GeometrySource, descriptor.TextValue, descriptor.Passed,
+            selectedRectangleColor: descriptor.SelectedRectangleColor, centroid: descriptor.Centroid,
+            circle: new(CircleFindSchema.Rows, new[] { "rectangle" }));
+        Assert.Throws<ArgumentException>(() => wrong.Validate(new CircleFindTool().ResultSchema));
+    }
+
+    [Fact]
     public void Display_page_composition_groups_every_graphic_and_keeps_the_text_row()
     {
         var options = SunEyeVision.Tool.CircleFind.Wpf.Views.CircleFindDisplayUi.Configure(new SunEyeVision.Plugin.Wpf.Presenters.Parameters.ToolSettingsViewOptions());

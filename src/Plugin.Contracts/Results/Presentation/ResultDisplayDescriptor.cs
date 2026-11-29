@@ -42,8 +42,11 @@ public sealed class ResultDisplayDescriptor
 {
     public ResultDisplayDescriptor(ResultFieldPath rows,ResultFieldPath identity,ResultFieldPath rectangle,
         ResultFieldPath geometrySource,ResultFieldPath textValue,ResultFieldPath passed,
-        ResultFieldPath? innerRectangle=null,ResultDisplayColor? selectedRectangleColor=null,ResultFieldPath? centroid=null)
-    {Rows=rows;Identity=identity;Rectangle=rectangle;GeometrySource=geometrySource;TextValue=textValue;Passed=passed;InnerRectangle=innerRectangle;SelectedRectangleColor=selectedRectangleColor;Centroid=centroid;}
+        ResultFieldPath? innerRectangle=null,ResultDisplayColor? selectedRectangleColor=null,ResultFieldPath? centroid=null,
+        // 主图形（原厂 ResultShow 第一行）不总是矩形：圆查找是 circle（IMVSCircleFindModuDisplay.xml:18）、
+        // 直线查找是 line。声明了对应几何成员时按该形状绘制，否则仍按 rectangle 四件套。
+        ResultFieldPath? circle=null,ResultFieldPath? line=null)
+    {Rows=rows;Identity=identity;Rectangle=rectangle;GeometrySource=geometrySource;TextValue=textValue;Passed=passed;InnerRectangle=innerRectangle;SelectedRectangleColor=selectedRectangleColor;Centroid=centroid;Circle=circle;Line=line;}
     public ResultFieldPath Rows {get;}
     public ResultFieldPath Identity {get;}
     public ResultFieldPath Rectangle {get;}
@@ -53,6 +56,8 @@ public sealed class ResultDisplayDescriptor
     public ResultFieldPath? InnerRectangle {get;}
     public ResultDisplayColor? SelectedRectangleColor {get;}
     public ResultFieldPath? Centroid {get;}
+    public ResultFieldPath? Circle {get;}
+    public ResultFieldPath? Line {get;}
     public void Validate(ToolSchema schema)
     {
         var rows=Rows.Resolve(schema);
@@ -75,6 +80,12 @@ public sealed class ResultDisplayDescriptor
             throw new ArgumentException("An inner rectangle requires rectangle geometry in the same declared row.");
         if(Centroid is {} centroid && (!SameRow(centroid) || Element(centroid).Geometry != GeometryKind.Point))
             throw new ArgumentException("A centroid requires point geometry in the same declared row.");
+        if(Circle is {} circle && (!SameRow(circle) || Element(circle).Geometry != GeometryKind.Circle))
+            throw new ArgumentException("A circle graphic requires circle geometry in the same declared row.");
+        if(Line is {} line && (!SameRow(line) || Element(line).Geometry != GeometryKind.Line))
+            throw new ArgumentException("A line graphic requires line geometry in the same declared row.");
+        if(Circle is not null && Line is not null)
+            throw new ArgumentException("A result row declares one graphic shape, not both circle and line.");
     }
 }
 

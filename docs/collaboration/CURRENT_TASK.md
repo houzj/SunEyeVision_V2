@@ -2,7 +2,8 @@
 ① **用户口径（本批生效，长期）**：不再就原厂成熟商业功能征询或给选项；相关实现细节一律以原厂为唯一依据。后续同类事项直接取证→实施→自测→提交，只在证据本身缺失时登记缺口。
 ② **缺陷（本批修复）**：原厂圆查找/直线查找结果显示各有「卡尺框」「卡尺框检测区」两行（rect，#0000ff/#ff0000），我方已有外观槽位 `ResultDisplayAppearance.CaliperBox`/`DetectCaliperBox` 与结果端口，但 `ResultGeometryRole` 没有对应角色、`ResultWorkspacePresenter.RoiStyle` 只映射 5 个角色、工具也没发布几何组——**两行开关勾了不画**。
 ③ **实施（框架 + 工具，一条链）**：`ResultGeometryRole` 增 `CaliperBox`/`DetectCaliperBox` → 渲染端 `RoiStyle` 映射到槽位（未知角色仍为空，不猜样式）→ 圆查找/直线查找输出实现 `IToolResultGeometryOutput`，把本次实际卡尺框按 `RoiDeclarations.Shape` 的 rectangle 发布（检测区＝实际参与拟合的框，`Coverage` 空则 `Unavailable`）。
-④ **验证**：`Tools.Find.Tests` **49/49**（新增 2 条几何组断言）；全量 Release 0 错误；UI `Tool=CircleFind|LineFind` **13/13**。**未验**：实机画面是否与截图逐项一致（需 agent-desktop 跑 Release 出图）。
+③b **同批修主图形形状**：原厂「圆结果」是 `Type="circle"`（`IMVSCircleFindModuDisplay.xml:18`）、「直线结果」是 `Type="line"`（`IMVSLineFindModuDisplay.xml:18`），我方渲染端只会按 `rectangle` 四件套画主图形，等于把圆画成外接矩形。`ResultDisplayDescriptor` 增可选 `Circle`/`Line` 路径 + 声明期几何种类校验（错种类抛异常，两形状互斥），渲染端按声明选形状；两工具各补 1 条声明用例（含"把主图形声明成直线必须报错"）。
+④ **验证**：`Tools.Find.Tests` **51/51**（新增 4 条：2 条几何组 + 2 条主图形形状）；全量 Release 0 错误；UI `Tool=CircleFind|LineFind` **13/13**、`Scope=Framework` **167/167**。**未验**：实机画面是否与截图逐项一致（需 agent-desktop 跑 Release 出图）。
 ⑤ **文档**：`docs/09-现行文档/结果渲染与性能.html` 在「已做」增一行、"历史演进"增「2026-11-29 卡尺框角色接线」；未新建同主题文档。
 ⑥ **下一步（按原厂直接做，不再征询）**：P4 其余项（结果表下沉、椭圆/扇环/线/点等剩余几何角色的工具发布）、P3 调试窗全链（`DiagramItem.IsOpenParams` 单实例与关窗三件事）、连续运行下沉到方案模型（`VmProcedure.cs:176-199`、`TitleMenueItemData.cs:1484-1512`）。
 

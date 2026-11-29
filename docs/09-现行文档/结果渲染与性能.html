@@ -322,6 +322,10 @@
                     <td>卡尺框按角色绘制（<code>ResultGeometryRole.CaliperBox</code> / <code>DetectCaliperBox</code> → 显示槽位，2026-11-29）</td>
                     <td>已实施（圆查找/直线查找已发布几何组；UI 视觉未验）</td>
                 </tr>
+                <tr>
+                    <td>主图形形状按原厂对象类型（circle / line / rect，2026-11-29）</td>
+                    <td>已实施（圆查找＝circle、直线查找＝line，声明期校验形状类型；UI 视觉未验）</td>
+                </tr>
             </tbody>
         </table>
         <h3>未做</h3>
@@ -376,6 +380,7 @@
     <h2>历史演进</h2>
         <h3>2026-11-29 卡尺框角色接线</h3>
         <p>原厂圆查找/直线查找的结果显示各有「卡尺框」「卡尺框检测区」两行（<code>IMVSCircleFindModuDisplay.xml</code> 的 <code>CaliperBox</code> / <code>DetectCaliperBox</code>，rect，#0000ff / #ff0000），我方此前只有外观槽位 <code>ResultDisplayAppearance.CaliperBox</code> / <code>DetectCaliperBox</code> 与结果端口，<strong>渲染端没有角色映射、工具也不发布几何组</strong>，等于两行开关无效。本次把链路补全：<code>ResultGeometryRole</code> 增两个角色 → <code>ResultWorkspacePresenter.RoiStyle</code> 映射到对应槽位 → 圆查找/直线查找输出实现 <code>IToolResultGeometryOutput</code>，把本次实际卡尺框按 <code>RoiDeclarations.Shape</code> 的 rectangle 发布（检测区＝实际参与拟合的框）。用例：<code>Tools.Find.Tests</code> 新增 2 条几何组断言（47 → 49 全绿）。</p>
+        <p>同一批还修了<strong>主图形形状</strong>：原厂圆查找「圆结果」是 <code>Type="circle"</code>（<code>IMVSCircleFindModuDisplay.xml:18</code>）、直线查找「直线结果」是 <code>Type="line"</code>（<code>IMVSLineFindModuDisplay.xml:18</code>），我方 <code>ResultDisplayDescriptor</code> 只有矩形四件套，等于把圆画成外接矩形。现给描述符增可选 <code>Circle</code>/<code>Line</code> 路径，声明期校验几何种类（错种类直接抛，不静默画错形状），渲染端按声明选形状；两个工具各补 1 条声明用例（49 → 51）。</p>
         <h3>2026-11-29 本轮补证</h3>
         <p>新增「绘制原语归属（三层判定）」「共享空间：图像所有权与租约」「命令与触发：三层机制」三节，以及 GAP-01～GAP-06 缺口编号。证据来源：<code>NativeResultViewport.Shapes.cs</code>、<code>ShapeItemsPage.cs</code>、<code>Plugin.Contracts/Resources.cs</code>、<code>ExecutionResourceLeaseManager.cs</code>、<code>DocumentSession.RuntimeReadiness.cs</code>；原厂侧 <code>RenderDataCenter.cs</code>、<code>ModuleDisplayDecorator.cs</code>、<code>Category.cs</code>、<code>Command_FixtureModule.cs</code>、<code>BottomCommand.cs</code>、<code>VmProcedure.cs</code>。</p>
         <p><strong>待复核</strong>：原厂 <code>RenderControlBase.xaml.cs:1032/1076/1092</code>（形状集合清理三处）引自我方代码注释，本轮未逐行复核；原厂文本控件的具体类型与 <code>TextShape</code> 的对应关系未核对。</p>

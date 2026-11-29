@@ -39,7 +39,9 @@ public static class CircleFindResultDisplay
         new(CircleFindSchema.Rows, new[] { "fit-error" }),
         new(CircleFindSchema.Rows, new[] { "judgment-passed" }),
         selectedRectangleColor: new(102, 255, 0),
-        centroid: new(CircleFindSchema.Rows, new[] { "centre-point" }));
+        centroid: new(CircleFindSchema.Rows, new[] { "centre-point" }),
+        // 原厂「圆结果」对象类型是 circle（IMVSCircleFindModuDisplay.xml:18），主图形按圆绘制。
+        circle: new(CircleFindSchema.Rows, new[] { "circle" }));
 
     public static InputValues Defaults()
         => new(Schema.Inputs, Definitions.ToDictionary(item => item.Port.Id, item => (object?)item.Value, StringComparer.Ordinal));

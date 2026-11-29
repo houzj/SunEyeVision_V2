@@ -238,14 +238,38 @@ internal sealed partial class ResultWorkspacePresenter
                     var selectedWidth = appearance.Graphic.Width;
                     if(appearance.Graphic.Visible)
                     {
-                        var bounds=Member(row,descriptor!.Rectangle);
-                        var center=bounds.GetField("center");
-                        rectangles.Add(new(shapeFrame,
-                            new(center.GetField("x").GetScalar<double>(),center.GetField("y").GetScalar<double>()),
-                            bounds.GetField("width").GetScalar<double>(),bounds.GetField("height").GetScalar<double>(),
-                            bounds.GetField("angle-degrees").GetScalar<double>(),
-                            Color(selected ? selectedColor ?? SelectedRectangleColor : passed?appearance.Graphic.Ok:appearance.Graphic.Ng),
-                            selectedWidth,appearance.Graphic.Opacity));
+                        // 主图形形状由声明决定：原厂 ResultShow 的圆查找行是 circle
+                        // （IMVSCircleFindModuDisplay.xml:18）、直线查找行是 line，其余走矩形四件套。
+                        var graphicColor = Color(selected ? selectedColor ?? SelectedRectangleColor
+                            : passed ? appearance.Graphic.Ok : appearance.Graphic.Ng);
+                        if (descriptor!.Circle is {} circlePath)
+                        {
+                            var value = Member(row, circlePath);
+                            if (value.IsMissing || value.IsNull || value.GetGeometry() is not CircleGeometry circle)
+                                throw new InvalidOperationException("主图形缺少已声明的圆几何。");
+                            geometry.Add(new(receipt.Frame,
+                                new CircleGeometry(receipt.Coordinates, circle.Center, circle.Radius),
+                                graphicColor, selectedWidth, appearance.Graphic.Opacity));
+                        }
+                        else if (descriptor!.Line is {} linePath)
+                        {
+                            var value = Member(row, linePath);
+                            if (value.IsMissing || value.IsNull || value.GetGeometry() is not SunEyeVision.Plugin.Contracts.LineGeometry line)
+                                throw new InvalidOperationException("主图形缺少已声明的直线几何。");
+                            geometry.Add(new(receipt.Frame,
+                                new SunEyeVision.Plugin.Contracts.LineGeometry(receipt.Coordinates, line.Start, line.End),
+                                graphicColor, selectedWidth, appearance.Graphic.Opacity));
+                        }
+                        else
+                        {
+                            var bounds=Member(row,descriptor!.Rectangle);
+                            var center=bounds.GetField("center");
+                            rectangles.Add(new(shapeFrame,
+                                new(center.GetField("x").GetScalar<double>(),center.GetField("y").GetScalar<double>()),
+                                bounds.GetField("width").GetScalar<double>(),bounds.GetField("height").GetScalar<double>(),
+                                bounds.GetField("angle-degrees").GetScalar<double>(),
+                                graphicColor, selectedWidth,appearance.Graphic.Opacity));
+                        }
                     }
                     if (centroidPath is not null && appearance.Centroids is {} centroidStyle)
                     {

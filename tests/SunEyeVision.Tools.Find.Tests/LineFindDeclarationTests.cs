@@ -152,6 +152,21 @@ public sealed class LineFindDeclarationTests
 
 
     [Fact]
+    public void Graphic_shape_follows_the_original_object_type()
+    {
+        // 原厂 IMVSLineFindModuDisplay.xml:18「Line Result」Type="line"：主图形按直线绘制。
+        var descriptor = LineFindResultDisplay.Descriptor;
+        Assert.Equal("line", Assert.Single(descriptor.Line!.MemberFieldPath));
+        Assert.Null(descriptor.Circle);
+        descriptor.Validate(new LineFindTool().ResultSchema);
+        var wrong = new ResultDisplayDescriptor(descriptor.Rows, descriptor.Identity, descriptor.Rectangle,
+            descriptor.GeometrySource, descriptor.TextValue, descriptor.Passed,
+            selectedRectangleColor: descriptor.SelectedRectangleColor, centroid: descriptor.Centroid,
+            line: new(LineFindSchema.Rows, new[] { "rectangle" }));
+        Assert.Throws<ArgumentException>(() => wrong.Validate(new LineFindTool().ResultSchema));
+    }
+
+    [Fact]
     public void Display_page_composition_suppresses_the_text_row_and_groups_every_graphic()
     {
         var options = SunEyeVision.Tool.LineFind.Wpf.Views.LineFindDisplayUi.Configure(new SunEyeVision.Plugin.Wpf.Presenters.Parameters.ToolSettingsViewOptions());

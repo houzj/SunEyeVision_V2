@@ -88,8 +88,8 @@ public sealed class GraphEditDraft
     {
         EnsureMutable(); ArgumentException.ThrowIfNullOrWhiteSpace(name);
         if (_comments.Any(comment => comment.Name == name)) throw new InvalidOperationException("画布中已有同名批注。");
-        _comments.Add(new(null, name, text ?? string.Empty, x, y, width, height,
-            _comments.Count == 0 ? 0 : _comments.Max(comment => comment.ZIndex) + 1));
+        // 原件 ItemsPage.cs:675 新增批注 ZIndex 固定写 0（0 = 置于底层且半透明）。
+        _comments.Add(new(null, name, text ?? string.Empty, x, y, width, height, 0));
     }
     public void MoveComment(string name, double x, double y)
     {
@@ -109,32 +109,37 @@ public sealed class GraphEditDraft
         if (index < 0) throw new InvalidOperationException("批注不属于当前流程。");
         _comments.RemoveAt(index);
     }
-    /// <summary>原件 VmCommentDecorator 的上移/下移：把该批注与相邻项交换层级。</summary>
-    public void RaiseComment(string name)
+    /// <summary>原件 VmCommentDecorator.cs:96-110：置顶=1、置底=0，层级只有两层，不逐层交换。</summary>
+    public void SetCommentLayer(string name, int layer)
     {
-        EnsureMutable(); var ordered = _comments.OrderBy(comment => comment.ZIndex).ToList();
-        var index = ordered.FindIndex(comment => comment.Name == name);
+        EnsureMutable();
+        if (layer is not (0 or 1)) throw new ArgumentOutOfRangeException(nameof(layer), "批注层级只有置底 0 与置顶 1。");
+        var index = _comments.FindIndex(comment => comment.Name == name);
         if (index < 0) throw new InvalidOperationException("批注不属于当前流程。");
-        if (index == ordered.Count - 1) return;
-        Reorder(ordered, index, index + 1);
+        _comments[index] = _comments[index] with { ZIndex = layer };
     }
-    public void LowerComment(string name)
+    /// <summary>原件 DiagramPage.xaml.cs:291-310：工具栏置顶/置底作用于全部批注。</summary>
+    public void SetAllCommentsLayer(int layer)
     {
-        EnsureMutable(); var ordered = _comments.OrderBy(comment => comment.ZIndex).ToList();
-        var index = ordered.FindIndex(comment => comment.Name == name);
+        EnsureMutable();
+        if (layer is not (0 or 1)) throw new ArgumentOutOfRangeException(nameof(layer), "批注层级只有置底 0 与置顶 1。");
+        for (var index = 0; index < _comments.Count; index++) _comments[index] = _comments[index] with { ZIndex = layer };
+    }
+    /// <summary>原件 DiagramPage.xaml.cs:282-289：清空注释删除全部批注。</summary>
+    public void ClearComments()
+    {
+        EnsureMutable();
+        _comments.Clear();
+    }
+    /// <summary>原件 commentboxstyle.xaml:58-90 的八向缩放手柄；最小尺寸取 CommentBox.MinWidth/MinHeight=20。</summary>
+    public void ResizeComment(string name, double width, double height)
+    {
+        EnsureMutable();
+        if (!double.IsFinite(width) || !double.IsFinite(height) || width < 20 || height < 20)
+            throw new ArgumentException("批注最小尺寸为 20×20。");
+        var index = _comments.FindIndex(comment => comment.Name == name);
         if (index < 0) throw new InvalidOperationException("批注不属于当前流程。");
-        if (index == 0) return;
-        Reorder(ordered, index, index - 1);
-    }
-    private void Reorder(List<GraphState.CommentState> ordered, int from, int to)
-    {
-        for (var index = 0; index < ordered.Count; index++)
-        {
-            var position = index == from ? to : index == to ? from : index;
-            var current = ordered[index];
-            var replacement = _comments.FindIndex(comment => comment.Name == current.Name);
-            _comments[replacement] = current with { ZIndex = position };
-        }
+        _comments[index] = _comments[index] with { Width = width, Height = height };
     }
     public void RenameNode(NodeDefinition node, string displayName)
     {

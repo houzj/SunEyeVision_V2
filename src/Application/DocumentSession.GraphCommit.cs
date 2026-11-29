@@ -52,12 +52,19 @@ public sealed partial class DocumentSession
                         VariableConfigurationSignature(prepared.VariablesAfter[item.index]))
                     .Select(item => new VariableChange(item.variable, VariableChangeKind.Updated,
                         prepared.VariablesBefore[item.index].Id, item.index)).ToArray();
+                // 批注不在节点/连线效果里，单独用 Comments 方面上报（画布投影据此重建批注集合）。
+                var workflowChanges = prepared.Before
+                    .Where(pair => prepared.After.TryGetValue(pair.Key, out var afterGraph) &&
+                        !GraphState.SameComments(pair.Value.Comments, afterGraph.Comments))
+                    .Select(pair => new WorkflowChange(pair.Key, WorkflowChangedAspect.Comments))
+                    .ToImmutableArray();
                 // Allocate the receipt before installation; observers never participate in rollback.
                 var revision = checked(ChangeRevision + 1);
                 change = new DocumentChangeSet(EditSessionId, revision, DocumentChangeOrigin.Edit,
                     effects.Nodes.ToImmutableArray(), effects.Removed.ToImmutableArray(),
                     effects.Connections.ToImmutableArray(), variables.ToImmutableArray(),
-                    prepared.Invalidated.ToImmutableArray());
+                    prepared.Invalidated.ToImmutableArray(),
+                    workflowChanges);
                 var operation = new GraphHistoryOperation(this, prepared, description, scope.WorkflowId);
                 try { History.Execute(operation); }
                 catch { operation.Dispose(); throw; }

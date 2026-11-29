@@ -31,6 +31,9 @@ public sealed class CanvasCommentProjection : INotifyPropertyChanged
     public double Height => _definition.Height;
     public int ZIndex => _definition.ZIndex;
 
+    /// <summary>原件 CommentBox.cs:368-380：层级 1 不透明、层级 0 半透明 0.3。</summary>
+    public double LayerOpacity => _definition.ZIndex >= 1 ? 1.0 : 0.3;
+
     /// <summary>原件双击进入编辑（CommentSetting 的 IsEditComment）。</summary>
     public bool IsEditing
     {
@@ -50,7 +53,7 @@ public sealed class CanvasCommentProjection : INotifyPropertyChanged
         _definition = definition;
         if (!_isEditing) _editBuffer = definition.Text;
         Raise(nameof(Definition)); Raise(nameof(Text)); Raise(nameof(X)); Raise(nameof(Y));
-        Raise(nameof(Width)); Raise(nameof(Height)); Raise(nameof(ZIndex));
+        Raise(nameof(Width)); Raise(nameof(Height)); Raise(nameof(ZIndex)); Raise(nameof(LayerOpacity));
     }
 
     public event PropertyChangedEventHandler? PropertyChanged;

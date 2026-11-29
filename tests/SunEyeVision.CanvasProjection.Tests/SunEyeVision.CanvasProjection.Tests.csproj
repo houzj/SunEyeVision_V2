@@ -5,6 +5,7 @@
   <ItemGroup><ProjectReference Include="../SunEyeVision.Application.Transactions.Tests/SunEyeVision.Application.Transactions.Tests.csproj"/></ItemGroup>
   <ItemGroup>
     <Compile Include="../../src/UI/Features/WorkflowUI/Canvas/DocumentCanvasProjection.cs" Link="DocumentCanvasProjection.cs" />
+    <Compile Include="../../src/UI/Features/WorkflowUI/Canvas/CanvasCommentProjection.cs" Link="CanvasCommentProjection.cs" />
     <Compile Include="../../src/UI/Shared/NodeStyleConfig.cs" Link="NodeStyleConfig.cs" />
   </ItemGroup>
 <ItemGroup><ProjectReference Include="../../src/Plugin.Editing.Wpf/SunEyeVision.Plugin.Editing.Wpf.csproj"/><ProjectReference Include="../../src/Plugin.Wpf/SunEyeVision.Plugin.Wpf.csproj"/><Compile Include="../../src/UI/Services/Editing/ProductionEditorContext.cs" Link="ProductionEditorContext.cs"/></ItemGroup></Project>

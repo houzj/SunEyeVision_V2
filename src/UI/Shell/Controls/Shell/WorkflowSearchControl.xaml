@@ -1,4 +1,41 @@
 ﻿<UserControl x:Class="SunEyeVision.UI.Shell.Controls.Shell.WorkflowSearchControl" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+ <UserControl.Resources>
+  <!-- 原件 commentsetting.xaml:48-81 EditCommentCheck：绘制注释框开关，未选中 ic_note_DrawNoteBox_normal、选中 ic_note_DrawNoteBox_click。 -->
+  <Style x:Key="CommentDrawCheckStyle" TargetType="CheckBox">
+   <Setter Property="BorderThickness" Value="0"/>
+   <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+   <Setter Property="Template">
+    <Setter.Value>
+     <ControlTemplate TargetType="CheckBox">
+      <Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}">
+       <Image x:Name="im" Stretch="None" Source="/SunEyeVision.Plugin.Wpf;component/Themes/Assets/Native/Composition/SharedStyles/resources/ic_note_drawnotebox_normal.png"/>
+      </Border>
+      <ControlTemplate.Triggers>
+       <Trigger Property="IsChecked" Value="True"><Setter TargetName="im" Property="Source" Value="/SunEyeVision.Plugin.Wpf;component/Themes/Assets/Native/Composition/SharedStyles/resources/ic_note_drawnotebox_click.png"/></Trigger>
+       <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="im" Property="Source" Value="/SunEyeVision.Plugin.Wpf;component/Themes/Assets/Native/Composition/SharedStyles/resources/ic_note_drawnotebox_click.png"/></Trigger>
+      </ControlTemplate.Triggers>
+     </ControlTemplate>
+    </Setter.Value>
+   </Setter>
+  </Style>
+  <Style x:Key="CommentIconButtonStyle" TargetType="Button">
+   <Setter Property="Background" Value="#00FFFFFF"/>
+   <Setter Property="BorderThickness" Value="0"/>
+   <Setter Property="Cursor" Value="Hand"/>
+   <Setter Property="Template">
+    <Setter.Value>
+     <ControlTemplate TargetType="Button">
+      <Border x:Name="host" Background="{TemplateBinding Background}" CornerRadius="2">
+       <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+      </Border>
+      <ControlTemplate.Triggers>
+       <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="host" Property="Opacity" Value="0.75"/></Trigger>
+      </ControlTemplate.Triggers>
+     </ControlTemplate>
+    </Setter.Value>
+   </Setter>
+  </Style>
+ </UserControl.Resources>
  <Border Background="{DynamicResource ThemeControlBackgroundBrush}"><StackPanel Orientation="Horizontal" Height="40">
   <Grid x:Name="SearchFields" Width="280" Visibility="Collapsed"><Grid.ColumnDefinitions><ColumnDefinition Width="110"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
    <ComboBox x:Name="Scope" Margin="10,5,0,5" SelectedIndex="1" SelectionChanged="ScopeChanged"><ComboBoxItem Content="全部流程"/><ComboBoxItem Content="当前流程"/></ComboBox>
@@ -11,7 +48,34 @@
     </Grid></Border>
    </Popup>
   </Grid>
+  <Grid x:Name="CommentPanel" Width="150" Margin="0,5,0,5" Visibility="Collapsed">
+   <Grid.ColumnDefinitions><ColumnDefinition Width="auto"/><ColumnDefinition Width="auto"/><ColumnDefinition Width="auto"/><ColumnDefinition Width="auto"/></Grid.ColumnDefinitions>
+   <CheckBox x:Name="DrawCommentBox" Grid.Column="0" Margin="10,0,0,0" Background="#00FFFFFF" Style="{StaticResource CommentDrawCheckStyle}" ToolTip="绘制" IsChecked="{Binding IsCommentDrawArmed, Mode=TwoWay}"/>
+   <Button x:Name="RaiseComments" Grid.Column="1" Width="30" Height="30" Margin="10,0,0,0" Style="{StaticResource CommentIconButtonStyle}" ToolTip="置顶" Click="RaiseCommentsClick">
+    <Button.Content><Image Source="/SunEyeVision.Plugin.Wpf;component/Themes/Assets/Native/Composition/SharedStyles/resources/ic_note_top_normal.png" Stretch="None"/></Button.Content>
+   </Button>
+   <Button x:Name="LowerComments" Grid.Column="2" Width="30" Height="30" Margin="10,0,0,0" Style="{StaticResource CommentIconButtonStyle}" ToolTip="置底" Click="LowerCommentsClick">
+    <Button.Content><Image Source="/SunEyeVision.Plugin.Wpf;component/Themes/Assets/Native/Composition/SharedStyles/resources/ic_note_bottom_normal.png" Stretch="None"/></Button.Content>
+   </Button>
+   <Button x:Name="ClearCommentsButton" Grid.Column="3" Width="30" Height="30" Margin="5,0,0,0" Style="{StaticResource CommentIconButtonStyle}" ToolTip="清空" Click="ClearCommentsClick">
+    <Button.Content><Image Source="/SunEyeVision.Plugin.Wpf;component/Themes/Assets/Native/Composition/SharedStyles/resources/ic_清空图片_normal.png" Stretch="None"/></Button.Content>
+   </Button>
+  </Grid>
   <ToggleButton x:Name="Expand" Width="32" Height="40" Checked="ExpandChanged" Unchecked="ExpandChanged" ToolTip="搜索模块"><ToggleButton.Template><ControlTemplate TargetType="ToggleButton"><Image x:Name="icon" Stretch="None" Source="/SunEyeVision.UI;component/Resources/Workflow/ic_note_search_normal.png"/><ControlTemplate.Triggers><Trigger Property="IsMouseOver" Value="True"><Setter TargetName="icon" Property="Source" Value="/SunEyeVision.UI;component/Resources/Workflow/ic_note_search_click.png"/></Trigger><Trigger Property="IsChecked" Value="True"><Setter TargetName="icon" Property="Source" Value="/SunEyeVision.UI;component/Resources/Workflow/ic_rightarrow32_normal.png"/></Trigger><MultiTrigger><MultiTrigger.Conditions><Condition Property="IsChecked" Value="True"/><Condition Property="IsMouseOver" Value="True"/></MultiTrigger.Conditions><Setter TargetName="icon" Property="Source" Value="/SunEyeVision.UI;component/Resources/Workflow/ic_rightarrow32_click.png"/></MultiTrigger></ControlTemplate.Triggers></ControlTemplate></ToggleButton.Template></ToggleButton>
+  <!-- 注释开关（原件 ZoomArea.xaml:103-104 的 CommentSetting，与搜索开关互斥）：展开后为绘制/置顶/置底/清空。 -->
+  <ToggleButton x:Name="CommentToggle" Width="32" Height="40" ToolTip="注释" Checked="CommentChanged" Unchecked="CommentChanged"
+                IsChecked="{Binding IsCommentLayerVisible, Mode=TwoWay}" IsEnabled="{Binding CanEditWorkflowCanvas}">
+   <ToggleButton.Template>
+    <ControlTemplate TargetType="ToggleButton">
+     <Image x:Name="icon" Stretch="None" Source="/SunEyeVision.Plugin.Wpf;component/Themes/Assets/Native/Composition/SharedStyles/resources/ic_note_edit_normal.png"/>
+     <ControlTemplate.Triggers>
+      <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="icon" Property="Source" Value="/SunEyeVision.Plugin.Wpf;component/Themes/Assets/Native/Composition/SharedStyles/resources/ic_note_edit_click.png"/></Trigger>
+      <Trigger Property="IsChecked" Value="True"><Setter TargetName="icon" Property="Source" Value="/SunEyeVision.UI;component/Resources/Workflow/ic_rightarrow32_normal.png"/></Trigger>
+      <MultiTrigger><MultiTrigger.Conditions><Condition Property="IsChecked" Value="True"/><Condition Property="IsMouseOver" Value="True"/></MultiTrigger.Conditions><Setter TargetName="icon" Property="Source" Value="/SunEyeVision.UI;component/Resources/Workflow/ic_rightarrow32_click.png"/></MultiTrigger>
+     </ControlTemplate.Triggers>
+    </ControlTemplate>
+   </ToggleButton.Template>
+  </ToggleButton>
   <Button x:Name="IdSearch" Width="32" Height="40" Content="ID" ToolTip="按节点序号或稳定ID定位（全部流程）" Click="IdSearchClick"/>
  </StackPanel></Border>
 </UserControl>

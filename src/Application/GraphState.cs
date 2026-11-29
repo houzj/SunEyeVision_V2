@@ -30,6 +30,19 @@ internal sealed class GraphState
         workflow.Comments.Select(comment => new CommentState(comment, comment.Name, comment.Text,
             comment.X, comment.Y, comment.Width, comment.Height, comment.ZIndex)));
 
+    /// <summary>批注只做字段比对：快照里的 <c>Comment</c> 实例会被 <c>Apply</c> 就地复用，不能按引用判等。</summary>
+    internal static bool SameComments(IReadOnlyList<CommentState> first, IReadOnlyList<CommentState> second)
+    {
+        if (first.Count != second.Count) return false;
+        for (var index = 0; index < first.Count; index++)
+        {
+            var left = first[index]; var right = second[index];
+            if (left.Name != right.Name || left.Text != right.Text || left.X != right.X || left.Y != right.Y ||
+                left.Width != right.Width || left.Height != right.Height || left.ZIndex != right.ZIndex) return false;
+        }
+        return true;
+    }
+
     internal static GraphState FromDraft(GraphEditDraft draft, IReadOnlyDictionary<NodeDefinition, ToolConfiguration> replacements)
     {
         var paths = draft.ManualPaths;

@@ -86,6 +86,7 @@ public partial class WorkflowCanvasControl
         CancelCanvasNodeRename();
         CancelCanvasNodeMove();
         _isPanning = false; _isBoxSelecting = false; _isDraggingConnection = false;
+        _isCommentDrawing = false;
         _dragConnectionSourceNode = null; _dragConnectionSourcePort = null;
         if (_dragConnectionSourceBorder != null) SetPortsVisibility(_dragConnectionSourceBorder, false);
         if (_highlightedTargetNodeBorder != null) SetPortsVisibility(_highlightedTargetNodeBorder, false);

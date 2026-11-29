@@ -33,7 +33,9 @@ public sealed partial class DocumentSession
 
     private void InvalidateExecutionPlan(DocumentChangeSet change)
     {
-        var structural = !change.ChangedConnections.IsDefaultOrEmpty || !change.ChangedWorkflows.IsDefaultOrEmpty ||
+        // 纯批注变更不影响执行计划，只按非批注方面判定结构变更。
+        var structural = !change.ChangedConnections.IsDefaultOrEmpty ||
+            change.ChangedWorkflows.Any(item => (item.Aspects & ~WorkflowChangedAspect.Comments) != 0) ||
             !change.ChangedRoots.IsDefaultOrEmpty || !change.ExecutionInvalidatedNodes.IsDefaultOrEmpty ||
             (!change.ChangedNodes.IsDefaultOrEmpty && change.ChangedNodes.Any(item =>
                 (item.Aspects & (NodeChangedAspect.Identity | NodeChangedAspect.Configuration)) != 0));

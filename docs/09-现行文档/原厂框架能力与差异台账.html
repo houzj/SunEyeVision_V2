@@ -79,7 +79,7 @@
 <table>
     <thead><tr><th>族</th><th>原厂证据</th><th>我方对应（已核）</th><th>判定</th></tr></thead>
     <tbody>
-        <tr><td>F1 画布与节点</td><td>Base 目录 49 类型；模板族 <code>diagramitemtemplate.xaml:1166-1181/1182-1234</code>；端口出现 <code>:950-951/1154</code>；按下门禁 <code>ItemsPage.cs:583</code></td><td><code>WorkflowCanvasControl</code> 系列（空白点击 <code>xaml.cs:1700-1762</code>、连线拖拽 <code>WireEditing.cs:14/110</code>、节点改名 <code>Rename.cs:5-14</code> + <code>DocumentCanvasProjection.cs:90</code>、寻路 <code>Plugin.Wpf/.../PathFinder.cs</code> + <code>OrthogonalPathCalculator</code>、状态栏 <code>StatusBarSymbol.cs</code>、端口悬停 <code>ConnectionGestures.cs:70-94</code>）</td><td class="part">主体同构；<strong>缺 <code>CommentBox</code>（画布注释框，我方零命中）</strong>；<code>AutoConnect</code> 只是拖拽源载体（<code>AutoConnect.cs</code> 仅 <code>SourceItem</code> 属性），功能面已由连线拖拽覆盖</td></tr>
+        <tr><td>F1 画布与节点</td><td>Base 目录 49 类型；模板族 <code>diagramitemtemplate.xaml:1166-1181/1182-1234</code>；端口出现 <code>:950-951/1154</code>；按下门禁 <code>ItemsPage.cs:583</code></td><td><code>WorkflowCanvasControl</code> 系列（空白点击 <code>xaml.cs:1700-1762</code>、连线拖拽 <code>WireEditing.cs:14/110</code>、节点改名 <code>Rename.cs:5-14</code> + <code>DocumentCanvasProjection.cs:90</code>、寻路 <code>Plugin.Wpf/.../PathFinder.cs</code> + <code>OrthogonalPathCalculator</code>、状态栏 <code>StatusBarSymbol.cs</code>、端口悬停 <code>ConnectionGestures.cs:70-94</code>、画布注释 <code>Comments.cs</code> + <code>WorkflowSearchControl</code>）</td><td class="ok">主体同构；<code>CommentBox</code> 已于 2026-11-30 补齐（入口/创建/层级/缩放/删除，见第 8 节）；<code>AutoConnect</code> 只是拖拽源载体（<code>AutoConnect.cs</code> 仅 <code>SourceItem</code> 属性），功能面已由连线拖拽覆盖</td></tr>
         <tr><td>F3 ROI 子体系</td><td><code>Base.ImageView.ROI</code> 78 类型；排布算法已复核：<code>LineCaliperROI.cs:478-520</code>（等分 + 旋转）、<code>CircleCaliperROI.cs:528-560</code>（扇区角度排布）</td><td><code>RoiDocumentValue</code>/<code>RoiDocumentRasterizer</code>/<code>RoiCaliperBoxes</code>/<code>RoiCaliperGeometry</code>；我方卡尺排布 <code>RoiCaliperBoxes</code>（含 315° 归一化修正 <code>0b13ed61f</code>）</td><td class="part">主形状与排布已对齐；<strong>78 类型无映射表</strong>（无法证明全部覆盖）</td></tr>
         <tr><td>F4 控件与编辑器族</td><td><code>PropertyGrid.Editors</code> 12 类：Byte/Double/Decimal/Integer UpDown、CheckBox、Collection、Color、ComboBox、DateTime、EnumComboBox、FontComboBox、ItemsSourceAttribute</td><td>控件已迁：<code>DateTimePicker/TimePicker</code>、<code>FontComboBoxEditor</code>、<code>AdvancedColorPickerDialog</code>/<code>ColorPickerControlView</code>、<code>CollectionEditor</code>（均在 <code>src/Plugin.Wpf/Controls/Native/Display/PresentationControls*</code>）</td><td class="miss"><strong>控件在、接线缺</strong>：<code>DeclaredFieldTemplateKey</code> 只有 Default/Integer/Float/String/Boolean/BooleanTips/BooleanEye/Enumeration/IntegerBettween/FloatBettween/RadioSelecter/Reference/EnumerationG/ROISelecter/Slot/OpenFileDialog/CameraSelecter，<strong>没有 DateTime/Font/Color/Collection/ItemsSource 的模板键</strong></td></tr>
         <tr><td>F5 图像视图绘制入口</td><td><code>HikImageView</code> 20+ 入口（<code>CreateLineE:3431</code>、<code>CreateArrowE:3017</code>、<code>CreatRectangleE:3520</code>、<code>CreatCircleE:3193</code>、<code>CreatPolygon:3310</code>、<code>CreatCharacter:2798</code>、<code>CreatAxis:2967</code>、<code>CreateArc:3094</code>、<code>CreateAngleCircle:3144</code>、<code>CreatAnnularSector:3244</code>、<code>CreatePointE:2724</code>、<code>CreateOutLineE:2766</code>、<code>CreatDotLineX/Y:3357/3378</code>）</td><td><code>NativeGeometryOverlay</code>：Point/Line/Circle/OrientedRect/Ellipse/Polygon/Arc（整圆）+ Outline/MeasuredRectangle/Text 覆盖层</td><td class="miss">缺口已核实：非整圆 Arc 抛 <code>NotSupported</code>（<code>NativeShapeProjection.cs:81</code>）；<code>CreatAxis</code>/<code>CreatCharacter</code>/<code>CreatDotLineX-Y</code>/<code>CreateAngleCircle</code> 无对应</td></tr>
@@ -93,7 +93,7 @@
 <ul>
     <li><strong>“当前 ROI 项”可直接照做</strong>：<code>AlgorithmTabRoot.cs:162-175</code> 定义 <code>SelectedROI</code>；<code>ROISelecter.cs:930-957</code> 显示产生规则是“某选择器进入绘制态 → 同根其它全部退出 → 自己成为 SelectedROI”，退出时置 null（全根互斥）。</li>
     <li><strong>编辑器族不是缺控件，是缺接线</strong>：DateTime/Font/Color/Collection 的控件原样在 <code>Plugin.Wpf</code> 里，但声明层没有对应模板键，所以参数行无法用它们。</li>
-    <li><strong>F1 只有一个真缺口</strong>：画布注释框 <code>CommentBox</code>；其余（自动连线载体、改名、寻路、状态栏、端口悬停）我方都有对应。</li>
+    <li><strong>F1 真缺口已清空（2026-11-30）</strong>：画布注释框 <code>CommentBox</code> 已按原件入口/创建/层级/缩放/删除补齐；其余（自动连线载体、改名、寻路、状态栏、端口悬停）我方都有对应。</li>
     <li><strong>F7 已同构</strong>：ROI Stack 与颜色对话框控件都在 <code>ParamTabControl</code> 下。</li>
 </ul>
 <h3>补核两批（已完成的批量取证）</h3>
@@ -129,7 +129,7 @@
     <thead><tr><th>项</th><th>原厂证据</th><th>我方现状</th></tr></thead>
     <tbody>
         <tr><td>画布节点搜索弹窗</td><td><code>VMControls.WPF.Base\SearchPopupModel.cs</code>、<code>SearchDryPopup.cs</code>（Base 目录）</td><td>只有同名 <code>SearchPopupModel.cs</code> 一个文件，<strong>无任何引用</strong>（未接线）</td></tr>
-        <tr><td>画布注释框</td><td><code>CommentBox.xaml/.cs</code>、<code>CommentSetting.cs</code>、<code>VmCommentDecorator.cs</code></td><td>0 命中（已在 F1 记为缺失）</td></tr>
+        <tr><td>画布注释框</td><td><code>CommentBox.xaml/.cs</code>、<code>CommentSetting.cs</code>、<code>VmCommentDecorator.cs</code></td><td><strong>2026-11-30 已实施</strong>：数据层 <code>WorkflowComment</code>（方案 <code>schemaVersion = 8</code>）；交互层 <code>WorkflowCanvasControl.Comments.cs</code>（工具栏「注释」开关 + 框选创建 ≥20×20 + 拖动/双击编辑/八向缩放/右键置顶·置底·删除/Delete 键 + 置顶置底清空），证据与差异见本文第 8 节</td></tr>
         <tr><td>复制粘贴的剪贴板语义</td><td><code>DataForUI\Clipboard.cs</code>（拷什么、跨流程怎么处理）</td><td>有 <code>DocumentSession.NodeClipboard.cs</code>，<strong>语义未逐条对照</strong></td></tr>
         <tr><td>改名进撤销</td><td><code>ReNameUnRedoOperation.cs</code>、<code>UnRedo_NameData.cs</code></td><td>有改名与撤销，<strong>是否同粒度未对照</strong></td></tr>
         <tr><td>历史结果/图像列表装饰</td><td><code>DisplayImageListDecorator.cs</code>（含排序规则 <code>:238-283</code>）</td><td>我方仅有引用该行的注释，<strong>列表行为未逐项对照</strong></td></tr>
@@ -151,7 +151,7 @@
 <h3>D. 结论与建议顺序</h3>
 <ol>
     <li>先把 A 类按"是否属框架层职责"逐项定性——<strong>这一步不做，任何"框架层已对齐"的说法都缺前提</strong>。</li>
-    <li>B 类里 <code>SearchPopup</code>（有类无接线）与 <code>CommentBox</code>（零命中）是能立即确认的功能缺口。</li>
+    <li>B 类里 <code>CommentBox</code>（零命中）已于 2026-11-30 补齐（见第 8 节）；<code>SearchPopup</code>（有类无接线）不再是“缺接线”——模块搜索链路早已存在，剩的是弹窗形态与原件 <code>SearchDryPopup</code> 的差异，待取证。</li>
     <li>C 类第 1 条（原生二进制）建议只对"决定行为"的少数做（<code>PlatformManager</code> 的调度/状态传播），其余不追。</li>
 </ol>
 
@@ -190,7 +190,7 @@
         <tr><td>全局脚本（<code>GlobalScript</code>）</td><td class="miss">R3 不合理</td><td>与节点脚本语义不同（全局/事件驱动），不是技术栈问题</td></tr>
         <tr><td>标定引导（<code>CalibGuide</code>）</td><td class="part">界面 R3 / 算法 R1</td><td>向导流程属 R3（缺功能）；标定算法用 HALCON 实现属 R1（合理），但结果口径要能对上</td></tr>
         <tr><td>多语言与帮助</td><td class="part">R4</td><td>文案键与帮助内容属产品自有资产，可不同；但界面可见文案的“有无/位置”若不同，回到 R3</td></tr>
-        <tr><td>节点搜索弹窗 / 注释框</td><td class="miss">R3 不合理</td><td>纯交互功能缺失（<code>SearchPopupModel</code> 有类零引用、<code>CommentBox</code> 零命中）</td></tr>
+        <tr><td>节点搜索弹窗 / 注释框</td><td class="part">R3：注释框已补齐；搜索弹窗待核</td><td>注释框 2026-11-30 已按原件补齐（第 8 节）；模块搜索经复核<strong>早已实现</strong>（<code>Clipboard.cs:16-17</code> → <code>RequestWorkflowSearch</code> → <code>WorkflowSearchControl</code>），剩余是原厂 <code>SearchPopupModel</code> 与 <code>SearchDryPopup</code> 的形态差异（弹窗 vs 常驻展开条），需再取证才能定性</td></tr>
         <tr><td>剪贴板 / 改名撤销 / 历史图像列表 / 透明度 / 外部拖拽 / 定时对话框</td><td class="part">R3 待核</td><td>方向属行为差异；是否真不同要看逐项对照，不能先判合理</td></tr>
         <tr><td>Group（迁移暂停）</td><td class="part">R4 已决策</td><td>2026-10-27 用户决定暂停，属产品节奏，不是“已对齐”</td></tr>
         <tr><td>我方自造宿主基建（健康快照、资源租约、结果行投影、验收脚本）</td><td class="ok">R1/R2 合理</td><td>原厂无对应物（原生句柄、服务端日志）；但不得因此改变面向用户的行为</td></tr>
@@ -238,7 +238,7 @@
 <table>
     <thead><tr><th>族</th><th>完成度</th><th>已核到什么</th><th>还差什么</th></tr></thead>
     <tbody>
-        <tr><td>F1 画布与节点</td><td class="part">结构级 + 6 项语义</td><td>模板族、端口出现条件、按下门禁、空白点击、连线拖拽、改名/寻路/状态栏/悬停</td><td><code>CommentBox</code> 缺失待补；右键菜单项集合、快捷键集合、双击时序未系统对照</td></tr>
+        <tr><td>F1 画布与节点</td><td class="part">结构级 + 7 项语义</td><td>模板族、端口出现条件、按下门禁、空白点击、连线拖拽、改名/寻路/状态栏/悬停、<strong>画布注释（2026-11-30）</strong></td><td>右键菜单项集合、快捷键集合、双击时序未系统对照</td></tr>
         <tr><td>F2 结果视图</td><td class="ok">逐方法完成</td><td><code>ModuleResultView.xaml/.cs</code>、<code>ModuleDisplayDecorator</code>、<code>ROISelecterHolder</code>；F2-01～F2-11</td><td>历史结果列表写入时机；<code>IsDoubleImageMode</code> 完整条件</td></tr>
         <tr><td>F3 ROI 子体系</td><td class="ok">清单＋映射完成</td><td>78 类型已归类（基本形状/卡尺/特殊/<code>Normalized*</code>/交互辅助）</td><td>圆/椭圆/线/点/折线/圆角矩形与 <code>Normalized*</code> 是否要补（取决于工具是否用得到）</td></tr>
         <tr><td>F4 控件与编辑器族</td><td class="part">族级完成</td><td>12 类编辑器；控件已在、模板键缺 5 类</td><td>逐个编辑器接线并出用例</td></tr>
@@ -297,7 +297,7 @@
     <li><strong>折线 / 多线 ROI</strong>（<code>HikPolylineRoiParameter</code>、<code>HikMultiLineRoiParameter</code>）：同上，无 polyline 形状。</li>
     <li><strong>遮挡/覆盖图元族</strong>（<code>HikCover</code>、<code>HikCoverCircle</code>、<code>HikCoverCircle2</code>、<code>HikCoverHollow</code>、<code>HikDoubleCover</code>、<code>HikQuadraCover</code> 及 6 个参数对象）：全仓“遮挡”零命中；我方只有屏蔽区多边形（<code>Mask</code> 81 处引用），不是同一组图元。</li>
     <li><strong>圆测量图元</strong>（<code>HikCircleMes</code>）、<strong>索引点</strong>（<code>HikIndexPoint</code>）、<strong>十字/十字形</strong>（<code>HikCross/HikCruciform</code>）、<strong>XY 标注</strong>（<code>HikXY</code>）、<strong>贴图</strong>（<code>HikPaster</code>）、<strong>路径</strong>（<code>HikPath</code>）：我方 <code>NativeGeometryOverlay</code> 只有 Point/Line/Circle/OrientedRect/Ellipse/Polygon/Arc＋Outline/MeasuredRectangle/Text，没有这些角色。</li>
-    <li><strong>画布注释框</strong>（<code>CommentBox</code>）、<strong>节点搜索弹窗接线</strong>（<code>SearchPopupModel</code> 零引用）：已在 F1/B 类登记。</li>
+    <li><strong>画布注释框</strong>（<code>CommentBox</code>）已于 2026-11-30 补齐（第 8 节）；<strong>节点搜索</strong>链路已实现，剩弹窗形态核对（<code>SearchPopupModel</code> 类仍无引用，是否照搬待取证）。</li>
 </ul>
 <h3>4. F3 的 78 个 ROI 类型 → 我方支持映射（本轮完成）</h3>
 <table>
@@ -352,40 +352,50 @@
     <tbody>
         <tr><td>画布右键菜单项</td><td><code>DiagramPage.xaml:72/84/96/113/125/143</code>：粘贴、导入 Group（远程/本地）、<strong>模块搜索</strong>（<code>SearchModule_Click</code>）、导入流程（远程/本地），另有动态节点子菜单（<code>:173-205</code>，<code>ItemsSource="{Binding Items}"</code>）</td><td>粘贴 <code>Clipboard.cs:12</code>；<strong>模块搜索 <code>Clipboard.cs:16-17</code> → <code>RequestWorkflowSearch()</code> → <code>WorkflowSearchControl.BeginSearch</code>，Ctrl+F 在 <code>GroupSelection.cs:150-152</code>（无选中时开搜索、有选中时禁用节点，对齐 <code>ItemsPage.cs:444-446</code>）</strong>；删除/复制 <code>GroupSelection.cs:69-70</code>；连线删除 <code>WireEditing.cs:60</code></td><td class="miss">缺：导入流程、导入 Group（本地）；远程导入属 C/S（已定单机，<strong>R4 不做</strong>）。<strong>模块搜索已同构</strong>（本轮更正上一轮误判）</td></tr>
         <tr><td>快捷键</td><td>XAML 中只定义 <code>Delete</code>：注释框（<code>base/commentboxstyle.xaml:91</code>）与连线（<code>Connection.xaml:4</code>）；代码里另有 <code>Ctrl+C</code>（<code>HikROIBase.cs:125</code>）</td><td><code>MainWindow.xaml.cs:237-249</code>：Ctrl+N/O/S、F5 运行、Shift+F5 停止、F1 帮助、Pause、Ctrl+Z/Y、Delete</td><td class="part">我方更完整；<strong>连线 Delete 已有</strong>（<code>WireEditing</code> 的删除命令），注释框 Delete 随注释框一起做</td></tr>
-        <tr><td>注释框</td><td><code>CommentBox : Control</code>（拖拽、TextBox+Button、最小尺寸、<code>_adorner</code>）；<code>CommentSetting : Control</code>（圆角/编辑态）；<code>VmCommentDecorator</code> 提供上移/下移/删除命令</td><td>零命中</td><td class="miss">缺功能；<strong>涉及方案持久化（注释内容要存盘），需加字段与迁移</strong></td></tr>
+        <tr><td>注释框</td><td><code>CommentBox : Control</code>（拖拽、TextBox+Button、最小尺寸、八向缩放手柄、右键置顶/置底/删除、<code>Delete</code> 键）；<code>CommentSetting : Control</code>（绘制/置顶/置底/清空）；<code>VmCommentDecorator</code> 的 <code>UpStatus</code> 只分 0/1 两层</td><td><code>WorkflowCanvasControl.Comments.cs</code> + <code>WorkflowSearchControl</code>（注释开关/绘制/置顶/置底/清空）+ <code>WorkflowComment</code> 持久化</td><td class="ok">2026-11-30 已按原件补齐，逐项证据见第 8 节</td></tr>
         <tr><td>模块搜索</td><td><code>SearchDryPopup : Control</code>：搜索框 + 清空按钮 + 结果列表 + 流程下拉；<code>SearchPopupModel</code> 带 <code>ProcessID/ParentID/FullPath/GroupName</code>；命中后 <code>SetSelectedSearchItem</code> 定位</td><td>只有同名 <code>SearchPopupModel.cs</code> 一个类，<strong>零引用</strong></td><td class="miss">有模型无界面；<strong>可直接接线，不需新数据模型</strong></td></tr>
         <tr><td>节点右键子菜单</td><td><code>DiagramPage.xaml:183</code> 动态绑定 <code>Items</code>，具体项由装饰器提供（未追到构造点）</td><td>节点菜单项散在 <code>GroupSelection.cs</code>/<code>WireEditing.cs</code>，未统一</td><td class="todo">待取证（<code>Items</code> 的构造点未找到），不先改</td></tr>
     </tbody>
 </table>
 <p><strong>更正</strong>：上一轮把“模块搜索”判为缺失是错的——只查了菜单构造处，没有继续查 <code>RequestWorkflowSearch</code> 的消费者与 Ctrl+F 绑定。实际链路为“右键菜单项 → <code>RequestWorkflowSearch()</code> → <code>ShellWorkspaceControl</code> 订阅 → <code>WorkflowSearchControl.BeginSearch</code> → 结果列表 → <code>NavigateSearchResult</code> 定位并滚动到节点”，与原件一致。</p>
 <p><strong>导入流程证据不足（本轮查明）</strong>：<code>ItemsPage.cs:540-560</code> 只做 <code>DoImportProcess(point)</code> 并抛 <code>OnImportProcess</code> 事件，<strong>真正实现不在已反编译的宿主里</strong>（<code>HostShell</code> 中无该事件处理器）。所以“导入流程/Group”当前只能做行为级实机取证，不能照源码实施。</p>
-<p><strong>据此排的 P2 实施顺序</strong>：① 注释框（证据齐，需加方案字段与 <code>schemaVersion</code> 迁移）→ ② 节点菜单项统一（等 <code>Items</code> 构造点取证）→ ③ 剪贴板/改名撤销粒度对照 → ④ 防呆原因结构化并定位节点 → ⑤ 删 <code>RebindingReason</code> → ⑥ 权限只读态（需 R3/R4 定性）。导入流程/Group 单列待实机取证。</p>
+<p><strong>据此排的 P2 实施顺序</strong>：① <s>注释框</s>（2026-11-30 已完成，见第 8 节）→ ② 节点菜单项统一（等 <code>Items</code> 构造点取证）→ ③ 剪贴板/改名撤销粒度对照 → ④ 防呆原因结构化并定位节点 → ⑤ 删 <code>RebindingReason</code> → ⑥ 权限只读态（需 R3/R4 定性）。导入流程/Group 单列待实机取证。</p>
 
-<h3>8. 注释框设计（证据齐，待实施）</h3>
-<p><strong>原件行为（①级）</strong></p>
-<ul>
-    <li><strong>入口</strong>：画布右上角工具条上一个「批注」开关 <code>CommentSetting</code>（<code>ZoomArea.xaml:104</code>，<code>ToolTip=Lang_ReMark</code>），与「搜索」开关（<code>ZoomArea.xaml:103</code>）互斥显示；开关双向绑 <code>IsEditComment</code> 与 <code>IsCommentSetShow</code>，后者同时控制注释可见性。</li>
-    <li><strong>创建手势</strong>：<code>IsEditCommentModel=true</code> 时在画布按下拖出矩形，宽高达到 <code>CommentBox.MinWidth/MinHeight</code> 才创建（<code>ItemsPage.cs:630-641</code>），创建后模式自动退出（<code>:639</code>）。</li>
-    <li><strong>数据字段</strong>：<code>Name</code>、<code>Text</code>、<code>Width</code>、<code>Height</code>、<code>ZIndex</code>、<code>OriginPoint</code>（<code>CommentBox.cs:291-303</code>）。</li>
-    <li><strong>修改即回写</strong>：拖动结束 <code>DragFinished</code> → <code>UpdateToData</code> → <code>UpdateCommentSource</code>（<code>CommentBox.cs:317-322</code>）。</li>
-    <li><strong>操作入口</strong>：<code>VmCommentDecorator</code> 提供上移（<code>UpCanvasCommand</code>）、下移（<code>BottomCanvasCommand</code>）、删除（<code>DeleteCommentBoxCommand</code>）；<code>Delete</code> 键绑定删除（<code>base/commentboxstyle.xaml:91</code>）。</li>
-    <li><strong>归属</strong>：注释属于流程（<code>IVmModuleSet.CommentSource</code>），随方案保存。</li>
-</ul>
-<p><strong>实施进度（2026-11-29 完成）</strong>：</p>
+<h3>8. 注释框（2026-11-30 已按原件对齐）</h3>
+<p><strong>原件行为（①级，逐条带行号）</strong></p>
+<table>
+    <thead><tr><th>项</th><th>原件证据</th><th>原件语义</th><th>我方实现（已核行号）</th></tr></thead>
+    <tbody>
+        <tr><td>工具栏入口</td><td><code>ZoomArea.xaml:103-104</code></td><td>同一横排两个控件：搜索 <code>SearchDryPopup</code> 与注释 <code>CommentSetting</code>，靠 <code>IsCommentShowModel</code>／<code>IsSearchShowModel</code> 的 <code>negativeb2v</code> 互为折叠 → 两开关互斥</td><td><code>WorkflowSearchControl.xaml</code> 的 <code>Expand</code> 与 <code>CommentToggle</code>；<code>ExpandChanged/CommentChanged</code> 双向互斥</td></tr>
+        <tr><td>注释层显隐</td><td><code>ZoomArea.xaml:37</code>（默认 false）、<code>DiagramPage.xaml.cs:250-262</code>、<code>:269-272</code></td><td>开关关闭时全部注释框 <code>Collapsed</code>；<strong>默认隐藏</strong></td><td><code>MainWindowViewModel.IsCommentLayerVisible</code>（默认 false）→ 画布 <code>CanvasCommentItems.Visibility</code> 绑定</td></tr>
+        <tr><td>注释面板内容</td><td><code>commentboxsetting/commentsetting.xaml:92-116</code></td><td>展开后 150 宽面板：绘制开关（<code>ic_note_DrawNoteBox</code>）、置顶（<code>Lang_Top</code>）、置底（<code>Lang_ToDown</code>）、清空（<code>Clear</code>）</td><td><code>CommentPanel</code>：<code>DrawCommentBox</code> + 置顶/置底/清空按钮（图标取原件 <code>ic_note_top/bottom/清空图片</code>）</td></tr>
+        <tr><td>绘制模式</td><td><code>ZoomArea.xaml:39</code>、<code>ItemsPage.cs:630-641</code></td><td>开关 → 画布拖框建框；<code>rect.Width ≥ CommentBox.MinWidth</code> 且 <code>Height ≥ MinHeight</code> 才建；建完 <code>IsEditCommentModel=false</code></td><td><code>MainWindowViewModel.IsCommentDrawArmed</code> → 画布 <code>BeginCommentDraw/FinishCommentDraw</code>（≥20×20，建成后自动退出模式）</td></tr>
+        <tr><td>最小尺寸与默认文案</td><td><code>CommentBox.cs:84-87</code></td><td><code>MinWidth=MinHeight=20</code>；默认文案「请填写注释内容」</td><td><code>CommentMinimumSize=20</code>（<code>Comments.cs</code>）、<code>DocumentCanvasProjection.DefaultCommentText</code></td></tr>
+        <tr><td>新增字段与 ZIndex</td><td><code>ItemsPage.cs:669-678</code></td><td>宽高取自框、<code>ZIndex = 0</code>、<code>OriginPoint = rect.X,Y</code>、默认文案</td><td><code>GraphEditDraft.AddComment</code>（ZIndex 固定 0）</td></tr>
+        <tr><td>拖动与编辑</td><td><code>CommentBox.cs:148-160</code>、<code>:317-322</code></td><td>拖动按钮拖动整框，<code>DragFinished</code> 回写；双击进入文本编辑；<strong>进入编辑时默认文案视为空</strong>；文本框 <code>MaxLength=200</code>、<code>AcceptsReturn=True</code>（<code>commentboxstyle.xaml:84</code>）</td><td>拖动用 <code>RenderTransform</code> 预览、松手 <code>MoveComment</code>；双击编辑，默认文案清空，<code>MaxLength=200</code>，Enter 换行、失焦提交、Esc 取消</td></tr>
+        <tr><td>缩放</td><td><code>commentboxstyle.xaml:58-90</code></td><td>4 边 2px + 4 角 3px 缩放手柄，光标 <code>SizeNS/SizeWE/SizeNWSE/SizeNESW</code></td><td>XAML 八个 <code>Thumb</code>（同尺寸/光标），松手 <code>ResizeComment</code> 提交，最小 20×20</td></tr>
+        <tr><td>单条命令</td><td><code>commentboxstyle.xaml:61-68</code>、<code>VmCommentDecorator.cs:96-110</code></td><td>右键菜单三项：置顶（<code>UpStatus=1</code>）、置底（<code>UpStatus=0</code>）、删除；<strong>层级只有两层</strong>，不是逐层交换</td><td>右键三项同序；<code>SetCommentLayer(0/1)</code> 取代旧的逐层上移/下移</td></tr>
+        <tr><td>层级视觉</td><td><code>CommentBox.cs:368-380</code></td><td>层级 1 → <code>ZIndex=1</code>、<code>Opacity=1.0</code>；层级 0 → <code>ZIndex=0</code>、<code>Opacity=0.3</code></td><td><code>CanvasCommentProjection.LayerOpacity</code>（0.3 / 1.0）+ 容器 <code>Panel.ZIndex</code></td></tr>
+        <tr><td>删除键</td><td><code>commentboxstyle.xaml:90</code></td><td>注释框内 <code>KeyBinding Delete</code> → 删除自身</td><td>注释框获得键盘焦点后 <code>Delete</code> 优先删注释（<code>TryDeleteFocusedComment</code>）</td></tr>
+        <tr><td>批量命令</td><td><code>DiagramPage.xaml.cs:282-310</code></td><td>置顶/置底作用于<strong>全部</strong>注释；清空先弹「清空注释 / 确定清空所有注释信息吗？」确认再删除全部</td><td><code>SetAllCommentsLayer</code> + <code>ClearComments</code>（同文案确认框）</td></tr>
+        <tr><td>脏区通知</td><td>—（原件注释挂在 <code>IVmModuleSet</code>，不走节点/连线变更）</td><td>批注变化必须能让画布重建批注集合，否则撤销后界面不更新</td><td>新增 <code>WorkflowChangedAspect.Comments</code>，<code>DocumentCanvasProjection.OnChanged</code> 据此 <code>Synchronize</code>；纯批注变更<strong>不</strong>失效执行计划</td></tr>
+    </tbody>
+</table>
+<p><strong>实施进度（全部完成）</strong></p>
 <ul>
     <li><strong>数据与格式</strong>：<code>WorkflowComment</code>（Name/Text/X/Y/Width/Height/ZIndex）、读写 <code>Comments</code>、校验器白名单、<code>schemaVersion</code> 7→8（旧文件缺数组按空集合）、领域映射。<code>Persistence</code> 66/66。</li>
-    <li><strong>编辑与撤销</strong>：批注进入 <code>GraphState</code> 快照与 <code>GraphEditDraft</code>（<code>AddComment/MoveComment/SetCommentText/DeleteComment/RaiseComment/LowerComment</code>），与节点共用 <code>CommitGraphEdit</code> 与历史，可撤销重做。<code>WorkflowGraph</code> 47/47（新增 2 条）。</li>
-    <li><strong>画布交互</strong>：<code>WorkflowCanvasControl.Comments.cs</code> + XAML 批注层（<code>DocumentCanvas.Comments</code>）：拖动移动（松手提交）、双击编辑（Esc 取消、Enter 提交、失焦提交）、右键上移/下移/删除、默认文案“请填写注释内容”。</li>
+    <li><strong>编辑与撤销</strong>：批注进入 <code>GraphState</code> 快照与 <code>GraphEditDraft</code>（<code>AddComment/MoveComment/SetCommentText/DeleteComment/SetCommentLayer/SetAllCommentsLayer/ClearComments/ResizeComment</code>），与节点共用 <code>CommitGraphEdit</code> 与历史。<code>WorkflowGraph</code> 49/49（含新增的层级/缩放/清空/方面上报用例）。</li>
+    <li><strong>画布交互</strong>：<code>WorkflowCanvasControl.Comments.cs</code> + XAML 注释层；工具栏「注释」开关在 <code>WorkflowSearchControl</code>，与搜索互斥，面板三项动作经 <code>ShellWorkspaceControl</code> 转到当前画布。</li>
+    <li><strong>验证</strong>：<code>UI.Framework</code> 179/179、<code>CanvasProjection</code> 5/5、<code>ShellLayout</code> 5/5、<code>WorkflowGraph</code> 49/49、<code>Persistence</code> 66/66；全量 Release 构建 0 错误。</li>
 </ul>
-<p><strong>已知差异（待对齐，不计为已同构）</strong>：原件创建是“批注模式 + 画布框选，宽高达 20×20 才创建”（<code>ItemsPage.cs:630-641</code>）；我方当前是右键菜单“添加批注”按点击位置创建默认 180×60。开关形态（右上角批注开关与搜索互斥）也未做，改用右键菜单入口。</p>
-<p><strong>本次实施范围（一条完整链）</strong></p>
-<ol>
-    <li>领域：<code>WorkflowDefinition.Comments</code>（<code>Name/Text/X/Y/Width/Height/ZIndex</code>），增删改都走既有编辑事务（进撤销历史）。</li>
-    <li>持久化：写入 <code>.solution</code>；<code>schemaVersion</code> +1 并提供迁移（旧文件无 <code>Comments</code> 时按空集合处理，旧文件必须可打开）。</li>
-    <li>界面：画布右上角「批注」开关（与搜索开关互斥）；打开后在画布框选创建；注释为可拖动边框 + 双击编辑文本；选中后 <code>Delete</code> 删除；右键提供上移/下移/删除。</li>
-    <li>用例：迁移（旧版本文件可打开且注释为空）、往返（写→读一致）、编辑事务（增/删/移动可撤销）。</li>
-</ol>
-<p><strong>未取证、需在实施时说明的点</strong>：注释是否进原厂的撤销历史（<code>ReNameUnRedoOperation</code> 只覆盖改名）；注释的默认文字取自语言包 <code>CommentDefaultText</code>，我方按同一键值给默认文案。</p>
+<p><strong>仍与原件不同（保留差异，不计为已同构的部分）</strong></p>
+<ul>
+    <li><strong>批注框外观</strong>：原件是 <code>#F2DD99</code> 底 + 拖拽按钮 + 删除按钮 + 8 个缩放手柄 + 虚线边框；我方是 <code>#F2DD99</code> 底 + 1px 实线边 + 8 个透明手柄，<strong>没有悬停显示的删除按钮</strong>（删除走右键与 Delete 键）。外观属 R3，未按像素级复刻。</li>
+    <li><strong>批注文本编辑</strong>：原件文本框是 <code>TextBoxAttach.AutoHeight</code> 自适应高度、CSS 式行高 20；我方是固定框内换行，超出需缩放框。</li>
+    <li><strong>层级持久化</strong>：原件 <code>UpStatus</code> 只存在于装饰器，是否随方案落盘未取证；我方把 <code>ZIndex</code> 写进 <code>.solution</code>（可撤销），属更严格的处理。</li>
+    <li><strong>注释在原件撤销历史中的粒度</strong>：原件 <code>ReNameUnRedoOperation</code> 只覆盖改名，注释是否有独立撤销未取证；我方按既有图编辑事务处理（可撤销）。</li>
+</ul>
+<p><strong>本批顺带修正的两个真实缺陷</strong>：① 批注编辑只改节点/连线变更集，撤销后画布批注不刷新（新增 Comments 方面解决）；② 拖动预览此前对 <code>Border</code> 设 <code>Canvas.Left</code>（在 <code>ContentPresenter</code> 内无效），改为 <code>RenderTransform</code> 预览 + 松手提交。</p>
 
 <h3>9. 剩余待办（按优先级，可直接排期）</h3>
 <ol>
@@ -404,7 +414,7 @@
     <tbody>
         <tr><td><strong>P0 底账</strong></td><td>控件与参数差异底账</td><td>F10 的 86 条逐项判定；F3 的 78 类型映射；F6 的 313 参数模型按族落到模板键；产出“真缺清单”</td><td>可立即做（纯读取与判定，不改产品代码）</td><td>每条有判定（承接/真缺/内部类）；真缺项进入后续批并标数量</td></tr>
         <tr><td><strong>P1 结果与 ROI</strong></td><td>结果显示 + ROI 交互（R3 集中区）</td><td>ROI 显隐随调试窗；可画判据 <code>IsCanDrawROI</code>；<code>SelectedROI</code> 单一互斥状态（参数页↔结果视图）；行高亮只 rect + 行序号 + <code>HighLightIndex</code> + <code>highLightEnable</code>；结果表选中重取重绘</td><td><strong>证据齐全</strong>（<code>ModuleResultView.xaml.cs:2250-2271</code>、<code>ModuleDisplayDecorator.cs:445-470</code>、<code>AlgorithmTabRoot.cs:162-175</code>、<code>ROISelecter.cs:930-957</code>、<code>:1786-1822</code>）</td><td>矩阵 17 组 0 失败；新增 ROI 显隐/互斥/高亮用例；实机对照一次</td></tr>
-        <tr><td><strong>P2 画布交互</strong></td><td>画布与节点的交互补全</td><td>注释框 <code>CommentBox</code>；节点搜索弹窗接线；右键菜单项集合、快捷键集合、双击时序系统对照后补齐；剪贴板与改名撤销粒度；权限只读态</td><td>部分需补证（右键/快捷键清单；<code>SearchPopup</code> 实现）；权限需 R4 决策</td><td>菜单/快捷键逐项对照表；新功能有用例；矩阵 0 失败</td></tr>
+        <tr><td><strong>P2 画布交互</strong></td><td>画布与节点的交互补全</td><td><s>注释框 <code>CommentBox</code></s>（2026-11-30 完成）；节点搜索弹窗形态核对；右键菜单项集合、快捷键集合、双击时序系统对照后补齐；剪贴板与改名撤销粒度；防呆原因结构化并定位节点；权限只读态</td><td>注释框证据齐已实施；右键/快捷键/双击需补证；权限需 R4 决策</td><td>菜单/快捷键逐项对照表；新功能有用例；矩阵 0 失败</td></tr>
         <tr><td><strong>P3 参数页与控件</strong></td><td>参数页编辑器 + 控件库接线</td><td>5 类模板键接线（DateTime/Font/Color/Collection/ItemsSource）；按 P0 真缺清单补控件；22 类控件样式与 <code>colorstyle*.xaml</code> 色值对照</td><td>控件在、接线缺（证据齐）；样式需按 <code>Apps.Style</code> 逐类对</td><td>每类编辑器有可用用例；样式对照表逐类签</td></tr>
         <tr><td><strong>P4 触发与设备</strong></td><td>全局触发 / 通讯 / 全局变量 / 相机多厂商</td><td>全局触发配置语义；通讯管理；全局变量对话框与生产端；相机厂商能力矩阵 + 每厂商 factory + 设备身份持久化</td><td><strong>需你授权</strong>（此前明确延后）；相机部分证据已取</td><td>按块交付；未授权前保持未开始，不做半成品</td></tr>
         <tr><td><strong>P5 宿主外围</strong></td><td>进程隔离 / 部署形态 / 版本控制 / 模板 / 全局脚本</td><td>模块代理隔离是否做、C/S 是否做、版本控制与方案模板是否做，先 R4 定性再实施</td><td><strong>需你决策</strong> + 原生二进制需行为取证</td><td>决策先入档；实施按决策范围</td></tr>
@@ -423,6 +433,7 @@
 
 <h2>十一、变更记录</h2>
 <ul>
+    <li><strong>2026-11-30 注释框按原件对齐（P2 ①）</strong>：补 <code>commentboxstyle.xaml:58-95</code>、<code>commentsetting.xaml:92-116</code>、<code>DiagramPage.xaml.cs:250-310</code>、<code>CommentBox.cs:368-380</code> 四处此前漏读的证据，据此改六点：① 入口改为工具栏「注释」开关（与搜索互斥，<code>ZoomArea.xaml:103-104</code>），面板含绘制/置顶/置底/清空；② 创建改为框选（≥20×20，<code>ItemsPage.cs:632-641</code>）并自动退出绘制；③ 层级由“逐层上移/下移”改为原件两层语义（置顶 1／置底 0，<code>VmCommentDecorator.cs:96-110</code>）并按层级给 1.0／0.3 透明度；④ 新增八向缩放（<code>commentboxstyle.xaml:58-90</code>）；⑤ 注释层默认隐藏（<code>ZoomArea.xaml:37</code>）；⑥ 单条右键改为置顶/置底/删除并补 <code>Delete</code> 键。同时修两个真缺陷：批注变更不进变更集导致撤销后不刷新（新增 <code>WorkflowChangedAspect.Comments</code>）、拖动预览对 <code>Border</code> 设 <code>Canvas.Left</code> 无效（改 <code>RenderTransform</code>）。验证：<code>WorkflowGraph</code> 49/49、<code>UI.Framework</code> 179/179、<code>CanvasProjection</code> 5/5、<code>ShellLayout</code> 5/5、<code>Persistence</code> 66/66，全量 Release 构建 0 错误。</li>
     <li><strong>2026-11-29 注释框交互完成</strong>：批注接入 <code>GraphState</code>/<code>GraphEditDraft</code>，与节点共用提交与历史（新增/移动/编辑/删除/上下移均可撤销重做）；新增画布批注层（拖动、双击编辑、右键菜单）；修了两处：<code>Apply</code> 按 Name 复用实例（否则历史比对失配、撤销被拒）、<code>MatchesCurrent</code> 批注按 Name 比对（新增时快照无实例）。<code>WorkflowGraph</code> 47/47。<strong>创建手势与开关形态仍与原件不同</strong>（点击创建 vs 框选创建），已单列为待对齐。</li>
     <li><strong>2026-11-29 注释框数据层完成</strong>：<code>WorkflowComment</code> 入领域；<code>SolutionDocumentWriter/Reader</code> 读写 <code>Comments</code>；<code>SolutionDocumentValidator</code> 允许该成员；<code>SolutionFormatPolicy.Current</code> 7→8（7 及以下可读，缺数组即空集合）；<code>DocumentSessionManager.Persistence</code> 映射到领域。新增用例 <code>Canvas_comments_round_trip_and_files_without_comments_read_as_empty</code>，并把版本范围用例从 5–7 扩到 5–8、越界值改 9。Persistence 66/66、UI 构建 0 错误。画布交互与撤销未做。</li>
     <li><strong>2026-11-29 注释框设计入档</strong>：入口为画布右上角「批注」开关（<code>ZoomArea.xaml:104</code>，与搜索开关互斥），打开后框选创建（<code>ItemsPage.cs:630-641</code>，需达最小宽高、创建后自动退出模式）；字段 <code>Name/Text/Width/Height/ZIndex/OriginPoint</code>（<code>CommentBox.cs:291-303</code>）；操作命令上移/下移/删除（<code>VmCommentDecorator</code>）+ <code>Delete</code> 键；注释归属流程并随方案保存。实施范围：领域 + 持久化与迁移 + 画布交互 + 用例。</li>

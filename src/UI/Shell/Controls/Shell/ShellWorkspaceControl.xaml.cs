@@ -87,6 +87,10 @@ namespace SunEyeVision.UI.Shell.Controls.Shell
             SetBinding(RootWorkspaceEditingAllowedProperty, new System.Windows.Data.Binding(nameof(MainWindowViewModel.CanEditRootWorkspace)) { Source = viewModel });
             SetBinding(SingleExecutionBusyProperty, new System.Windows.Data.Binding(nameof(MainWindowViewModel.IsRunning)) { Source = viewModel });
             WorkflowSearch.QuerySources=viewModel.SearchWorkflowNodes;WorkflowSearch.Navigate=SearchNavigate;WorkflowSearch.NavigateId=SearchNavigateId;
+            // 注释开关的置顶/置底/清空作用于当前画布（原件 DiagramPage.xaml.cs:282-310）。
+            WorkflowSearch.RaiseAllCommentsRequested+=()=>_currentWorkflowCanvas?.RaiseAllComments();
+            WorkflowSearch.LowerAllCommentsRequested+=()=>_currentWorkflowCanvas?.LowerAllComments();
+            WorkflowSearch.ClearCommentsRequested+=()=>_currentWorkflowCanvas?.ClearComments();
             viewModel.WorkflowSearchRequested+=WorkflowSearch.BeginSearch;
             WorkflowSearch.SetBinding(WorkflowSearchControl.ScopeIdentityProperty,new System.Windows.Data.Binding("SelectedTab.CurrentWorkflowId"){Source=viewModel.WorkflowTabViewModel});
             WorkflowSearch.SetBinding(WorkflowSearchControl.DefinitionIdentityProperty,new System.Windows.Data.Binding("SelectedTab.WorkflowNodes"){Source=viewModel.WorkflowTabViewModel});

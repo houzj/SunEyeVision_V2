@@ -1682,12 +1682,22 @@ namespace SunEyeVision.UI.Features.WorkflowUI.Canvas
                     current is Border { Tag: CanvasNodeProjection } ||
                     current is Rectangle handle && _canvasWireHandles.Contains(handle) ||
                     current is FrameworkElement { DataContext: CanvasConnectionProjection }) return;
+                // 注释框自己处理按下、拖动与缩放，画布不再进入框选。
+                if (current is FrameworkElement { DataContext: CanvasCommentProjection }) return;
                 current = VisualTreeHelper.GetParent(current);
             }
             if (!CanEditCanvas) { e.Handled = true; return; }
             CancelCanvasGesture();
+            ClearFocusedComment();
             WorkflowCanvas.Focus();
             _mouseDownPosition = e.GetPosition(WorkflowCanvas);
+            if (_viewModel?.IsCommentDrawArmed == true)
+            {
+                // 原件 ItemsPage.cs:632-641：绘制模式下的按下只准备建框，不做框选。
+                BeginCommentDraw(_mouseDownPosition);
+                e.Handled = true;
+                return;
+            }
             if ((Keyboard.Modifiers & ModifierKeys.Control) != 0)
             {
                 _isPanning = true;
@@ -1719,6 +1729,8 @@ namespace SunEyeVision.UI.Features.WorkflowUI.Canvas
         {
             if (_canvasWireDrag != null) return;
             if (!CanEditCanvas) { CancelCanvasGesture(); return; }
+            // 原件 ItemsPage.cs:632-641：绘制注释期间只更新预览框，不收集节点。
+            if (_isCommentDrawing) { UpdateCommentDraw(e.GetPosition(WorkflowCanvas)); e.Handled = true; return; }
             if (_isDraggingConnection) { PreviewCanvasConnection(e); return; }
             if (_isPanning)
             {
@@ -1755,6 +1767,7 @@ namespace SunEyeVision.UI.Features.WorkflowUI.Canvas
         private void WorkflowCanvas_PreviewMouseLeftButtonUp(object sender, MouseButtonEventArgs e)
         {
             if (_canvasWireDrag != null) { FinishCanvasWireDrag(true); e.Handled = true; return; }
+            if (_isCommentDrawing) { FinishCommentDraw(); e.Handled = true; return; }
             if (_isDraggingConnection) { FinishCanvasConnection(e.GetPosition(WorkflowCanvas)); e.Handled = true; return; }
             if (_isPanning || _isBoxSelecting)
             {

@@ -25,6 +25,10 @@ public sealed partial class DocumentSession
             var aspects = (WorkflowChangedAspect)0;
             if (before.Roots[flow] != root) aspects |= WorkflowChangedAspect.RootConfiguration;
             if (!SameWorkspaceRunSettings(before.Workspaces[flow], after.Workspaces[flow])) aspects |= WorkflowChangedAspect.RunSettings;
+            // 批注不属于节点/连线变更集，单独用方面上报，画布投影据此重建批注集合。
+            if (before.Graphs.TryGetValue(flow, out var beforeGraph) &&
+                after.Graphs.TryGetValue(flow, out var afterGraph) &&
+                !GraphState.SameComments(beforeGraph.Comments, afterGraph.Comments)) aspects |= WorkflowChangedAspect.Comments;
             if (aspects != 0) changes.Add(new(flow, aspects));
         }
         return changes.ToImmutable();

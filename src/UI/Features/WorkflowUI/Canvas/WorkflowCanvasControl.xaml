@@ -179,10 +179,23 @@
             </ItemsControl.ItemTemplate>
         </ItemsControl>
 
-        <!-- 节点 -->
-        <!-- 画布批注（原件 CommentBox + CommentSource）：位于连线之上、节点之下。 -->
+        <!-- 画布批注（原件 CommentBox + CommentSource）：位于连线之上、节点之下。
+             显隐跟随注释开关（原件 ZoomArea.IsCommentShowModel → DiagramPage.SetCommentBoxShow）。 -->
         <ItemsControl x:Name="CanvasCommentItems" ItemsSource="{Binding DocumentCanvas.Comments}"
-                      MouseLeftButtonDown="CommentItems_MouseLeftButtonDown">
+                      Visibility="{Binding DataContext.IsCommentLayerVisible, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource BoolToVisibilityConverter}}">
+            <ItemsControl.Resources>
+                <!-- 缩放手柄透明命中区（原件 commentboxstyle.xaml:9-33 GeometryThumb）。 -->
+                <Style x:Key="CommentResizeThumbStyle" TargetType="{x:Type Thumb}">
+                    <Setter Property="Background" Value="Transparent"/>
+                    <Setter Property="Template">
+                        <Setter.Value>
+                            <ControlTemplate TargetType="{x:Type Thumb}">
+                                <Border Background="Transparent"/>
+                            </ControlTemplate>
+                        </Setter.Value>
+                    </Setter>
+                </Style>
+            </ItemsControl.Resources>
             <ItemsControl.ItemsPanel>
                 <ItemsPanelTemplate>
                     <Canvas/>
@@ -197,13 +210,15 @@
             </ItemsControl.ItemContainerStyle>
             <ItemsControl.ItemTemplate>
                 <DataTemplate>
-                    <Border Width="{Binding Width}" Height="{Binding Height}"
-                            Background="#33FFE082" BorderBrush="#FFB08A00" BorderThickness="1"
+                    <!-- 原件批注框底色 #F2DD99（commentboxstyle.xaml:41 button1），整体透明度由层级决定。 -->
+                    <Border Width="{Binding Width}" Height="{Binding Height}" Opacity="{Binding LayerOpacity}"
+                            Background="#F2DD99" BorderBrush="#FFB08A00" BorderThickness="1"
+                            Focusable="True"
                             MouseLeftButtonDown="Comment_MouseLeftButtonDown"
                             MouseMove="Comment_MouseMove"
                             MouseLeftButtonUp="Comment_MouseLeftButtonUp"
                             MouseRightButtonUp="Comment_MouseRightButtonUp"
-                            ToolTip="双击编辑，拖动移动，右键删除或调整层级">
+                            ToolTip="双击编辑，拖动移动，右键置顶/置底/删除，Delete 删除">
                         <Grid>
                             <TextBlock Text="{Binding Text}" Margin="6" TextWrapping="Wrap" IsHitTestVisible="False">
                                 <TextBlock.Style>
@@ -217,8 +232,10 @@
                                     </Style>
                                 </TextBlock.Style>
                             </TextBlock>
+                            <!-- 原件 commentboxstyle.xaml:84 文本框 MaxLength=200、AcceptsReturn=True。 -->
                             <TextBox Text="{Binding EditBuffer, UpdateSourceTrigger=PropertyChanged}" Margin="3"
                                      AcceptsReturn="True" TextWrapping="Wrap" BorderThickness="0"
+                                     MaxLength="200"
                                      Background="Transparent"
                                      LostFocus="CommentEdit_LostFocus" KeyDown="CommentEdit_KeyDown">
                                 <TextBox.Style>
@@ -232,12 +249,30 @@
                                     </Style>
                                 </TextBox.Style>
                             </TextBox>
+                            <!-- 原件 commentboxstyle.xaml:58-90：4 边 2px、4 角 3px 缩放手柄。 -->
+                            <Thumb Style="{StaticResource CommentResizeThumbStyle}" Tag="N" Height="2" VerticalAlignment="Top" HorizontalAlignment="Stretch" Cursor="SizeNS"
+                                   DragStarted="CommentResize_DragStarted" DragDelta="CommentResize_DragDelta" DragCompleted="CommentResize_DragCompleted"/>
+                            <Thumb Style="{StaticResource CommentResizeThumbStyle}" Tag="S" Height="2" VerticalAlignment="Bottom" HorizontalAlignment="Stretch" Cursor="SizeNS"
+                                   DragStarted="CommentResize_DragStarted" DragDelta="CommentResize_DragDelta" DragCompleted="CommentResize_DragCompleted"/>
+                            <Thumb Style="{StaticResource CommentResizeThumbStyle}" Tag="W" Width="2" HorizontalAlignment="Left" VerticalAlignment="Stretch" Cursor="SizeWE"
+                                   DragStarted="CommentResize_DragStarted" DragDelta="CommentResize_DragDelta" DragCompleted="CommentResize_DragCompleted"/>
+                            <Thumb Style="{StaticResource CommentResizeThumbStyle}" Tag="E" Width="2" HorizontalAlignment="Right" VerticalAlignment="Stretch" Cursor="SizeWE"
+                                   DragStarted="CommentResize_DragStarted" DragDelta="CommentResize_DragDelta" DragCompleted="CommentResize_DragCompleted"/>
+                            <Thumb Style="{StaticResource CommentResizeThumbStyle}" Tag="NW" Width="3" Height="3" HorizontalAlignment="Left" VerticalAlignment="Top" Cursor="SizeNWSE"
+                                   DragStarted="CommentResize_DragStarted" DragDelta="CommentResize_DragDelta" DragCompleted="CommentResize_DragCompleted"/>
+                            <Thumb Style="{StaticResource CommentResizeThumbStyle}" Tag="NE" Width="3" Height="3" HorizontalAlignment="Right" VerticalAlignment="Top" Cursor="SizeNESW"
+                                   DragStarted="CommentResize_DragStarted" DragDelta="CommentResize_DragDelta" DragCompleted="CommentResize_DragCompleted"/>
+                            <Thumb Style="{StaticResource CommentResizeThumbStyle}" Tag="SW" Width="3" Height="3" HorizontalAlignment="Left" VerticalAlignment="Bottom" Cursor="SizeNESW"
+                                   DragStarted="CommentResize_DragStarted" DragDelta="CommentResize_DragDelta" DragCompleted="CommentResize_DragCompleted"/>
+                            <Thumb Style="{StaticResource CommentResizeThumbStyle}" Tag="SE" Width="3" Height="3" HorizontalAlignment="Right" VerticalAlignment="Bottom" Cursor="SizeNWSE"
+                                   DragStarted="CommentResize_DragStarted" DragDelta="CommentResize_DragDelta" DragCompleted="CommentResize_DragCompleted"/>
                         </Grid>
                     </Border>
                 </DataTemplate>
             </ItemsControl.ItemTemplate>
         </ItemsControl>
 
+        <!-- 节点 -->
         <ItemsControl x:Name="CanvasNodeItems" ItemsSource="{Binding DocumentCanvas.Nodes}">
             <ItemsControl.ItemsPanel>
                 <ItemsPanelTemplate>

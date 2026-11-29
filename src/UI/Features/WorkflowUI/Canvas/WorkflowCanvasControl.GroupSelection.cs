@@ -140,9 +140,9 @@ public partial class WorkflowCanvasControl
             if (CanvasTextInputOwnsKeyboard() || !WorkflowCanvas.IsKeyboardFocusWithin || !CanEditCanvas) return;
             if ((Keyboard.Modifiers & ModifierKeys.Control) != 0 && e.Key is Key.C or Key.V)
             { if(e.Key==Key.C)_viewModel?.CopyCanvasSelection();else _viewModel?.PasteCanvasSelection(); e.Handled = true; return; }
-            // 原件 Delete 键：DiagramItem 删节点、Connection 删连线（DiagramItem.xaml.cs:946-952、Connection.xaml:4）。
+            // 原件 Delete 键：注释框（commentboxstyle.xaml:90）优先删自身，其次删节点/连线。
             if (e.Key == Key.Delete)
-            { if (DeleteCanvasSelectionOrWire()) e.Handled = true; return; }
+            { if (TryDeleteFocusedComment() || DeleteCanvasSelectionOrWire()) e.Handled = true; return; }
             // 原件节点级 Ctrl+F/Ctrl+A 启停（DiagramItem.xaml:13-14）：本方按选中集投影，组选或单选/多选节点均生效。
             if ((Keyboard.Modifiers & ModifierKeys.Control) != 0 && e.Key is Key.A or Key.F
                 && (_canvasBoxSelectionActive || CanvasSelectedNodes().Length > 0))

@@ -1,3 +1,11 @@
+**2026-11-30 注释框按原件对齐（P2 ①收口，创建手势与开关形态差异已消除）**：
+补四处此前漏读的证据并逐项落地：`commentboxstyle.xaml:58-95`（八向缩放手柄、右键置顶/置底/删除、`Delete` 键、文本 `MaxLength=200`/`AcceptsReturn`）、`commentsetting.xaml:92-116`（面板为绘制+置顶+置底+清空）、`DiagramPage.xaml.cs:250-310`（注释层显隐默认 false；批量置顶/置底/清空先确认）、`CommentBox.cs:148-160/368-380`（进入编辑清默认文案；层级 1→不透明、0→0.3）。
+改动：① 入口改为工具栏「注释」开关（`WorkflowSearchControl`，与搜索开关互斥），展开面板含绘制/置顶/置底/清空，图标用原件 `ic_note_edit`/`ic_note_drawnotebox`/`ic_note_top`/`ic_note_bottom`/`ic_清空图片`；② 创建改为画布框选（≥20×20，建成自动退出绘制），删除空白右键“添加批注”入口；③ 层级由逐层上移/下移改为原件两层语义（`SetCommentLayer`/`SetAllCommentsLayer`）并按层级给 1.0/0.3 透明度；④ 新增八向缩放（松手提交、最小 20×20）；⑤ 注释层默认隐藏；⑥ 单条右键改为置顶/置底/删除，补 `Delete` 键删除。
+顺带修两个真缺陷：批注变更不进变更集（撤销后画布不刷新）→ 新增 `WorkflowChangedAspect.Comments` 并在 `DocumentCanvasProjection.OnChanged` 重建批注集合，纯批注变更不失效执行计划；拖动预览对 `Border` 设 `Canvas.Left` 无效 → 改 `RenderTransform` 预览 + 松手提交。
+另修测试工程编译：`SunEyeVision.CanvasProjection.Tests` 只链接 `DocumentCanvasProjection.cs`，补链 `CanvasCommentProjection.cs`（否则该工程自注释功能落地起就编不过，此前 `--no-build` 读到的是旧程序集）。
+验证：`WorkflowGraph` 49/49、`UI.Framework` 179/179、`CanvasProjection` 5/5、`ShellLayout` 5/5、`Persistence` 66/66；全量 Release 构建 0 错误。台账第 8 节重写为“已按原件对齐”并列出仍保留的四项差异（框外观、文本框自适应高度、层级持久化、原件撤销粒度未取证）。
+未验：真机界面观感与鼠标手势（框选阈值、缩放、右键、Delete）未做人工操作验收；`Application.Transactions` 控制台场景（非 17 组矩阵内）在基线上即失败于“失败创建不得消耗序号”，与本批无关。
+
 **2026-11-29 注释框交互完成（创建手势与原件不同，已列为待对齐）**：
 批注接入 `GraphState` 快照与 `GraphEditDraft`（AddComment/MoveComment/SetCommentText/DeleteComment/RaiseComment/LowerComment），与节点共用 `CommitGraphEdit` 与历史，可撤销重做。修两处：`GraphState.Apply` 按 Name 复用实例（否则历史比对失配、撤销被拒）；`MatchesCurrent` 批注按 Name 而非引用比对（新增时快照无实例）。
 画布：新增 `CanvasCommentProjection` + `WorkflowCanvasControl.Comments.cs` + XAML 批注层（绑定 `DocumentCanvas.Comments`）；拖动松手提交、双击编辑（Esc 取消/Enter 与失焦提交）、右键上移/下移/删除；右键菜单「添加批注」按点击位置创建 180×60，默认文案“请填写注释内容”。

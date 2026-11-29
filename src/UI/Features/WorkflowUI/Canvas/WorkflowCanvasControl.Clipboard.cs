@@ -13,11 +13,9 @@ public partial class WorkflowCanvasControl
         paste.Click += (_, _) => { if(CanEditCanvas) _viewModel?.PasteCanvasSelection(_canvasPastePoint); };
         // 原件空白右键顺序：粘贴→导入组合→模块搜索→导入流程→工具箱分组（DiagramPage.xaml:66-224）。
         // 导入组合待 Group 范围决定，本批接"模块搜索"到现有搜索控件。
+        // 注释不在空白右键菜单里：原件由工具栏"注释"开关进入绘制模式（ZoomArea.xaml:103-104、ItemsPage.cs:632-641）。
         var search = new MenuItem { Header = "模块搜索", InputGestureText = "Ctrl+F" }; menu.Items.Add(search);
         search.Click += (_, _) => _viewModel?.RequestWorkflowSearch();
-        // 原件批注：CommentBox 存在于画布并按流程保存（CommentBox.cs:87/291-303）。
-        var comment = new MenuItem { Header = "添加批注" }; menu.Items.Add(comment);
-        comment.Click += (_, _) => AddCommentAt(_canvasPastePoint);
         menu.Opened += (_, _) => {
             paste.IsEnabled=CanEditCanvas && _viewModel?.CanPasteCanvasSelection==true;
             PopulateCanvasToolContextMenu(menu,_canvasPastePoint);

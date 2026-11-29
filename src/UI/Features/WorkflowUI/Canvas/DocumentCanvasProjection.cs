@@ -154,6 +154,9 @@ public sealed class DocumentCanvasProjection : IDisposable
     public bool Undo() { ObjectDisposedException.ThrowIf(_disposed, this); return _session.Undo(); }
     public bool Redo() { ObjectDisposedException.ThrowIf(_disposed, this); return _session.Redo(); }
 
+    /// <summary>原件默认文案（<c>CommentBox.cs:87</c> CommentDefaultText）。</summary>
+    public const string DefaultCommentText = "请填写注释内容";
+
     /// <summary>新增批注（原件框选创建：宽高需达 CommentBox.MinWidth/MinHeight = 20）。</summary>
     public WorkflowComment AddComment(double x, double y, double width, double height)
     {
@@ -163,7 +166,7 @@ public sealed class DocumentCanvasProjection : IDisposable
         // 原件默认文案 CommentDefaultText = "请填写注释内容"（CommentBox.cs:87）。
         var name = "注释" + (_workflow.Comments.Count + 1);
         while (_workflow.Comments.Any(comment => comment.Name == name)) name += "_";
-        Edit("添加批注", draft => draft.AddComment(name, "请填写注释内容", x, y, width, height));
+        Edit("添加注释", draft => draft.AddComment(name, DefaultCommentText, x, y, width, height));
         return _workflow.Comments.Single(comment => comment.Name == name);
     }
     public void MoveComment(CanvasCommentProjection comment, double x, double y)
@@ -184,17 +187,37 @@ public sealed class DocumentCanvasProjection : IDisposable
         if (!_comments.Contains(comment)) throw new InvalidOperationException("批注不属于当前画布。");
         Edit("删除批注", draft => draft.DeleteComment(comment.Name));
     }
-    public void RaiseComment(CanvasCommentProjection comment)
+    /// <summary>原件 VmCommentDecorator.cs:96-104：单条置顶(1)/置底(0)。</summary>
+    public void SetCommentLayer(CanvasCommentProjection comment, int layer)
     {
         ObjectDisposedException.ThrowIf(_disposed, this); ArgumentNullException.ThrowIfNull(comment);
         if (!_comments.Contains(comment)) throw new InvalidOperationException("批注不属于当前画布。");
-        Edit("批注上移一层", draft => draft.RaiseComment(comment.Name));
+        Edit(layer == 1 ? "注释置顶" : "注释置底", draft => draft.SetCommentLayer(comment.Name, layer));
     }
-    public void LowerComment(CanvasCommentProjection comment)
+    /// <summary>原件 DiagramPage.xaml.cs:291-310：工具栏置顶/置底作用于全部注释。</summary>
+    public void SetAllCommentsLayer(int layer)
+    {
+        ObjectDisposedException.ThrowIf(_disposed, this);
+        if (_workflow.Comments.Count == 0) return;
+        Edit(layer == 1 ? "注释置顶" : "注释置底", draft => draft.SetAllCommentsLayer(layer));
+    }
+    /// <summary>原件 DiagramPage.xaml.cs:282-289：清空注释（删除全部批注）。</summary>
+    public void ClearComments()
+    {
+        ObjectDisposedException.ThrowIf(_disposed, this);
+        if (_workflow.Comments.Count == 0) return;
+        Edit("清空注释", draft => draft.ClearComments());
+    }
+    /// <summary>原件 commentboxstyle.xaml:58-90 八向缩放；最小 20×20，贴左边/上边时同时改位置。</summary>
+    public void ResizeComment(CanvasCommentProjection comment, double x, double y, double width, double height)
     {
         ObjectDisposedException.ThrowIf(_disposed, this); ArgumentNullException.ThrowIfNull(comment);
         if (!_comments.Contains(comment)) throw new InvalidOperationException("批注不属于当前画布。");
-        Edit("批注下移一层", draft => draft.LowerComment(comment.Name));
+        Edit("缩放批注", draft =>
+        {
+            draft.MoveComment(comment.Name, x, y);
+            draft.ResizeComment(comment.Name, width, height);
+        });
     }
     private static CanvasCommentProjection RebindComment(CanvasCommentProjection projection, WorkflowComment comment)
     {
@@ -217,9 +240,12 @@ public sealed class DocumentCanvasProjection : IDisposable
         // A removed root can still have a live tab until the root collection observer
         // disposes it. Never resolve its id to a replacement root in that interval.
         if (!_session.GetWorkflows().Any(flow => ReferenceEquals(flow, _workflow))) return;
+        var commentsChanged = change.ChangedWorkflows.Any(item =>
+            ReferenceEquals(item.Workflow, _workflow) && (item.Aspects & WorkflowChangedAspect.Comments) != 0);
         if (change.ChangedNodes.Any(x => x.Identity.WorkflowId == _workflowId) ||
             change.RemovedNodes.Any(x => x.Identity.WorkflowId == _workflowId) ||
-            change.ChangedConnections.Any(x => x.WorkflowId == _workflowId))
+            change.ChangedConnections.Any(x => x.WorkflowId == _workflowId) ||
+            commentsChanged)
         {
             Synchronize();
             foreach (var item in change.ChangedNodes.Where(item => item.Identity.WorkflowId == _workflowId &&

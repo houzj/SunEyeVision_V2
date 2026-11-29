@@ -81,7 +81,7 @@ public sealed partial class NativeRoiEditHost : IDisposable
     }
     /// <summary>形状种类白名单，避免把未接入的绘制类型交给会话。</summary>
     private enum KnownShape{rectangle,annulus,sector,polygon}
-    public NativeRoiEditHost(DeclaredInputFieldsView inputs,NativeRoiUiDraftControls controls,NativeRoiFrameSource? source,INativeRoiEditDocument document,Func<string?>? drawBlockReason=null,IReadOnlyList<string>? availableShapes=null)
+    public NativeRoiEditHost(DeclaredInputFieldsView inputs,NativeRoiUiDraftControls controls,NativeRoiFrameSource? source,INativeRoiEditDocument document,Func<string?>? drawBlockReason=null,IReadOnlyList<string>? availableShapes=null,bool fullScreenEnabled=true)
     {
         _inputs=inputs;_controls=controls;_controlsVisual=controls;_source=source;_drawBlockReason=drawBlockReason;_document=document;_observed=Read();
         _primaryGroup=document.Groups[0].Name;_secondaryGroup=document.Groups[1].Name;_localMode=document.LocalModeValue;
@@ -96,7 +96,9 @@ public sealed partial class NativeRoiEditHost : IDisposable
                     ToolTip="先运行图像来源，再编辑区域。"};
                 if (availableShapes is not null && group==_primaryGroup)
                     editor.SetAvailableShapes(availableShapes);
-                editor.PrepareInteraction=()=>Activate(group);editor.InteractionFailureText=()=>_drawBlockReason?.Invoke()??(string.IsNullOrWhiteSpace(Error)?null:Error);editor.AllowUnboundFullDomain=group==_primaryGroup;editor.UnboundFullDomain=_document.Coverage(_observed,group)==RoiDocumentValue.FullDomain;editor.PendingChanged+=Notify;editor.ShapeChanged+=()=>OnShapeChanged(editor);_editors.Add(group,editor);editor.Bind(null);
+                editor.PrepareInteraction=()=>Activate(group);editor.InteractionFailureText=()=>_drawBlockReason?.Invoke()??(string.IsNullOrWhiteSpace(Error)?null:Error);
+                // 原厂 ROISelecter 的 FullScreenEnable 只对主绘制组生效（整图按钮属于形状行）。
+                editor.AllowUnboundFullDomain=group==_primaryGroup&&fullScreenEnabled;editor.UnboundFullDomain=_document.Coverage(_observed,group)==RoiDocumentValue.FullDomain;editor.PendingChanged+=Notify;editor.ShapeChanged+=()=>OnShapeChanged(editor);_editors.Add(group,editor);editor.Bind(null);
             }
             controls.BindLocalEditors(_editors[_primaryGroup],_editors[_secondaryGroup]);
             controls.Changed+=OnModesChanged;

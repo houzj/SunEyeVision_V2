@@ -1,5 +1,6 @@
 using SunEyeVision.Plugin.Contracts;
 using SunEyeVision.Plugin.Wpf.Presenters.Parameters;
+using SunEyeVision.Plugin.Wpf.Presenters.Regions;
 using Xunit;
 
 namespace SunEyeVision.UI.Tests;
@@ -35,6 +36,16 @@ public sealed class CircleFindParameterInteractionTests
             // 切回第 2 档「按矩形参数」只出矩形参数行。
             session.AssertEditAccepted("roi-inheritance", 1L);
             Assert.True(session.Row("input.roi.rectangle.center-x").IsVisible);
+        });
+
+    [Fact]
+    public void Circle_roi_keeps_the_full_screen_button()
+        => ParameterPageProbe.WithParameters("CircleFind", session =>
+        {
+            // 原厂 FullScreenEnable=True：整图按钮出现在形状行（13.2 实机第一枚）。
+            var editors = UiRuntime.Visuals<NativeRoiEditor>(session.Window.Editor).ToArray();
+            Assert.NotEmpty(editors);
+            Assert.Contains(editors, editor => editor.AllowUnboundFullDomain);
         });
 
     [Fact]

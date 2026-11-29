@@ -140,6 +140,8 @@ public sealed class CircleFindDeclarationTests
 
         // 原厂 IMVSCircleFindModuAlgorithmTab.xml:21 的 ROISelection（整图来自 FullScreenEnable=True，13.2）。
         Assert.Equal(new[] { "Box", "CircleCaliper", "SectorCaliper" }, roi.RoiShapes);
+        // 原厂 FullScreenEnable=True：形状行第一枚是「整图」（13.2 实机）。
+        Assert.True(roi.FullScreenEnable);
         // 原厂 InheritWayGroup2 四档（Group.xml:1308-1333）：页面档位留空即四档全出。
         Assert.Empty(roi.InheritOptions);
         Assert.NotNull(roi.Inheritance);

@@ -18,6 +18,8 @@ public sealed class LineFindTool : IToolDefinition<LineFindSettings, LineFindOut
     private static readonly ResultProjectionDescriptor Projection = BuildProjection();
 
     public string ToolId => Id;
+    /// <summary>结果视图与参数页共用的 ROI 编辑声明（原厂 ROISelecter 常驻语义）。</summary>
+    public RoiEditDeclaration? RoiEdit => LineFindLocalRoi.RoiEdit;
     public ToolCatalogDescriptor Catalog { get; } =
         new("直线查找", "在检测区域内按边缘查找直线，输出端点、中点、角度与拟合误差", "line-find", "定位", 32, "DEFAULT");
     public ToolSchema SettingsSchema => LineFindFields.Schema;
@@ -43,8 +45,12 @@ public sealed class LineFindTool : IToolDefinition<LineFindSettings, LineFindOut
             new Port(LineFindSchema.RoiInput, TypeRef.ResourceOf(ResourceKind.Region), Required: false, Nullable: true,
                 EditModes: FieldEditModes.Reference),
             new Port(LineFindSchema.FixtureInput, FixtureDeclarations.Info, Required: false, Nullable: true,
-                EditModes: FieldEditModes.Constant | FieldEditModes.Reference)
-        }, LineFindSchema.Outputs, new ToolPresentation(Array.Empty<FieldPresentation>()),
+                EditModes: FieldEditModes.Constant | FieldEditModes.Reference),
+            // 原厂 ROISelecter 的本地 ROI 文档与继承/屏蔽区来源：参数页与执行端读同一份端口。
+            new Port(LineFindRoi.LocalDocumentId, RoiDocumentValue.Declaration,
+                Required: false, EditModes: FieldEditModes.Constant)
+        }.Concat(LineFindRoi.Ports).Concat(LineFindAssist.Ports).ToArray(),
+            LineFindSchema.Outputs, new ToolPresentation(Array.Empty<FieldPresentation>()),
             workflowImageInputId: LineFindSchema.ImageInput, outputDisplay: LineFindSchema.OutputDisplay);
 
     private static ResultProjectionDescriptor BuildProjection()

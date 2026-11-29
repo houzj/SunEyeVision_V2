@@ -45,6 +45,8 @@ public sealed class LineFindDeclarationTests
     public void Settings_defaults_match_original_parameters_json()
     {
         var s = new LineFindSettings();
+        Assert.Equal(0, s.RoiType);
+        Assert.False(s.PositionCorrectionEnabled);
         Assert.Equal(1, s.FindMode);
         Assert.Equal(3, s.EdgePolarity);
         Assert.Equal(15, s.EdgeStrength);
@@ -123,5 +125,87 @@ public sealed class LineFindDeclarationTests
         var tool = new LineFindTool();
         Assert.NotNull(tool.CreateSession());
         Assert.Contains("halcon", tool.Capabilities().ResourceKeys);
+    }
+
+    [Fact]
+    public void Roi_declaration_is_the_single_line_caliper_without_full_screen()
+    {
+        var tool = new LineFindTool();
+        var roi = Assert.IsType<RoiEditDeclaration>(tool.RoiEdit);
+
+        // 原厂 IMVSLineFindModuAlgorithmTab.xml:21 的 ROISelection 只有 LineCaliper。
+        Assert.Equal(new[] { "LineCaliper" }, roi.RoiShapes);
+        // FullScreenEnable=False：形状行不提供「整图」按钮（13.3 实机）。
+        Assert.False(roi.FullScreenEnable);
+        // 原厂 InheritWayGroup 两档（Group.xml:983-1000）。
+        Assert.Equal(new[] { 0, 1 }, roi.InheritOptions.Select(option => option.Slot).ToArray());
+        Assert.Equal(new[] { "RunParam_By Region", "RunParam_By Parameter" },
+            roi.InheritOptions.Select(option => option.LabelKey).ToArray());
+        Assert.False(roi.ShowAnnulusSource);
+        Assert.Contains(roi.Groups, group => group.IsMask);
+        Assert.NotNull(roi.Assist);
+        Assert.Contains(tool.SettingsSchema.Inputs, port => port.Id == LineFindFields.RoiType);
+        Assert.Contains(tool.SettingsSchema.Inputs, port => port.Id == roi.DocumentFieldId);
+    }
+
+    [Fact]
+    public void Run_page_is_flat_with_five_advanced_rows_and_conditional_angle_rows()
+    {
+        var fields = LineFindFields.Schema.Presentation!.Fields
+            .Where(field => field.Layout?.Page == "运行参数")
+            .OrderBy(field => field.Order)
+            .ToArray();
+
+        Assert.Equal(new[]
+        {
+            LineFindFields.FindMode, LineFindFields.EdgePolarity, LineFindFields.EdgeStrength,
+            LineFindFields.KernelSize, LineFindFields.RayNum, LineFindFields.RevertFindOrient,
+            LineFindFields.AngleNormalization, LineFindFields.RejectNum,
+            LineFindFields.RejectDist, LineFindFields.RegionWidth, LineFindFields.InitType,
+            LineFindFields.FitFun, LineFindFields.LineAngleEnable,
+            LineFindFields.ExpectAngle, LineFindFields.RotateTolerance
+        }, fields.Select(field => field.FieldId).ToArray());
+
+        Assert.All(fields.Where(field => field.Layout!.Advanced == false),
+            field => Assert.True(field.Layout!.NoHeader));
+        // 13.6 实机：折叠 5 行，角度拟合约束也在折叠区内，默认关。
+        Assert.Equal(new[]
+        {
+            LineFindFields.RejectDist, LineFindFields.RegionWidth, LineFindFields.InitType,
+            LineFindFields.FitFun, LineFindFields.LineAngleEnable
+        }, fields.Where(field => field.Layout!.Advanced).Select(field => field.FieldId)
+            .Except(new[] { LineFindFields.ExpectAngle, LineFindFields.RotateTolerance }).ToArray());
+        // 原厂 LineAngleEnable 触发器：True 时显示期望直线角度 / 直线角度容忍范围。
+        foreach (var id in new[] { LineFindFields.ExpectAngle, LineFindFields.RotateTolerance })
+            Assert.Equal(new FieldCondition(LineFindFields.LineAngleEnable, true),
+                fields.Single(field => field.FieldId == id).Layout!.VisibleWhen);
+    }
+
+    [Fact]
+    public void Original_texts_and_choice_sets_are_used()
+    {
+        var fields = LineFindFields.Schema.Presentation!.Fields.ToDictionary(field => field.FieldId);
+        string[] Labels(string id) => fields[id].ChoiceLabels!.Values.ToArray();
+
+        // 原厂枚举键：RunParam_Max / First Edge / RunParam_Last / RunParam_Close To Mid。
+        Assert.Equal(new[] { "最强", "第一条", "最后一条", "接近中线" }, Labels(LineFindFields.FindMode));
+        Assert.Equal(new[] { "从黑到白", "从白到黑", "任意极性" }, Labels(LineFindFields.EdgePolarity));
+        Assert.Equal(new[] { "全局", "局部" }, Labels(LineFindFields.InitType));
+        Assert.Equal(new[] { "最小二乘", "huber", "tukey" }, Labels(LineFindFields.FitFun));
+        Assert.Equal("直线查找反向", fields[LineFindFields.RevertFindOrient].DisplayName);
+        Assert.Equal("角度归一化", fields[LineFindFields.AngleNormalization].DisplayName);
+        Assert.Equal("角度拟合约束", fields[LineFindFields.LineAngleEnable].DisplayName);
+        Assert.Equal("期望直线角度", fields[LineFindFields.ExpectAngle].DisplayName);
+        Assert.Equal("直线角度容忍范围", fields[LineFindFields.RotateTolerance].DisplayName);
+    }
+
+    [Fact]
+    public void Roi_and_position_correction_roundtrip_through_declared_fields()
+    {
+        var tool = new LineFindTool();
+        var source = new LineFindSettings { RoiType = 5, PositionCorrectionEnabled = true };
+        var restored = Assert.IsType<LineFindSettings>(tool.MaterializeSettings(tool.ReadSettings(source)));
+        Assert.Equal(5, restored.RoiType);
+        Assert.True(restored.PositionCorrectionEnabled);
     }
 }

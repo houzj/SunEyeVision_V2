@@ -8,9 +8,13 @@ namespace SunEyeVision.Tool.LineFind.Runtime;
 /// </summary>
 public sealed record LineFindSettings : IToolSettings<LineFindSettings>
 {
+    /// <summary>原厂 ROISelecter 的形状类型（<c>RoiType</c>）：旧方案缺省 0。</summary>
+    public long RoiType { get; init; }
+    /// <summary>原厂 AssistGroup 开关「位置修正」。</summary>
+    public bool PositionCorrectionEnabled { get; init; }
     /// <summary>原厂 FindMode（边缘类型）：1=最强 2=第一条 3=最后一条 4=接近中线。</summary>
     public int FindMode { get; init; } = 1;
-    /// <summary>原厂 EdgePolarity：1=黑到白 2=白到黑 3=任意。</summary>
+    /// <summary>原厂 EdgePolarity：1=从黑到白 2=从白到黑 3=任意。</summary>
     public int EdgePolarity { get; init; } = 3;
     /// <summary>原厂 EdgeStrength（边缘阈值），范围 [1,255]。</summary>
     public int EdgeStrength { get; init; } = 15;

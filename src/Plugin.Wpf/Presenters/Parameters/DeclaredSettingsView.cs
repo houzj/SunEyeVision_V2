@@ -293,7 +293,8 @@ public sealed class DeclaredSettingsView : ContentControl,IToolSettingsView
                         observe:value=>roiControls=value);
                     _roiControls=roiControls;
                     _roiHost=new NativeRoiEditHost(roiInputs,composed,options.RoiFrames,
-                        RoiDocumentStore.From(roiSpec,roiInputs),options.RoiDrawBlockReason,roiSpec.RoiShapes);
+                        RoiDocumentStore.From(roiSpec,roiInputs),options.RoiDrawBlockReason,roiSpec.RoiShapes,
+                        fullScreenEnabled:roiSpec.FullScreenEnable);
                     NativeAssistUiDraftControls? assistControls=null;
                     FrameworkElement nodeContent=composed;
                     if(roiSpec.Assist is {} assistSpec)

@@ -78,7 +78,10 @@ public sealed class RoiEditDeclaration
         RoiAssistDeclaration? Assist=null,
         // 参数页呈现的继承档位（原厂 InheritWayGroup / InheritWayGroup2 / InheritWayGroup3
         // 各是同一个四档模型的不同子集）；为空表示四档全出。
-        IReadOnlyList<RoiInheritOptionDeclaration>? InheritOptions=null)
+        IReadOnlyList<RoiInheritOptionDeclaration>? InheritOptions=null,
+        // 原厂 ROISelecter 的 FullScreenEnable：是否在形状行提供「整图」按钮
+        // （圆查找 True、直线查找 False，取证文档 13.2/13.3）。
+        bool FullScreenEnable=true)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(DocumentFieldId);
         ArgumentException.ThrowIfNullOrWhiteSpace(ImageFieldId);
@@ -115,6 +118,7 @@ public sealed class RoiEditDeclaration
                 throw new ArgumentException("ROI 继承档位至少要两档，否则页面上没有可选方式。",nameof(InheritOptions));
         }
         this.InheritOptions=Array.AsReadOnly(options);
+        this.FullScreenEnable=FullScreenEnable;
     }
     private static string? Optional(string? fieldId,string name)
         =>string.IsNullOrWhiteSpace(fieldId)?null
@@ -155,6 +159,8 @@ public sealed class RoiEditDeclaration
     public RoiAssistDeclaration? Assist {get;}
     /// <summary>参数页呈现的继承档位，按页面显示顺序；为空表示原厂四档全出。</summary>
     public IReadOnlyList<RoiInheritOptionDeclaration> InheritOptions {get;}
+    /// <summary>原厂 ROISelecter 的 FullScreenEnable：false 时形状行不提供「整图」按钮。</summary>
+    public bool FullScreenEnable {get;}
     /// <summary>字段是否由该 ROI 声明独占写入（文档字段、模式与继承来源字段）。</summary>
     public bool IsRoiField(string fieldId)
     {

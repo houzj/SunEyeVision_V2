@@ -1,3 +1,10 @@
+**2026-11-29 A2/A3 复核：环境前提与真缺陷分离**：
+① `Plugin.SDK.Tests` 的 `DesignTimeInitializationContractTests` 用 `src/Plugin.SDK` 作为仓库根标记，该目录**已不存在**（现为 `src/Plugin.Contracts` 等），标记改为现存路径。复跑仍 4 项失败，说明还有别的原因，未结案。
+② `WorkflowRunSessionTests` 需要 `S2_CASE_ROOT`（"缺少测试数据目录"），`WorkflowRunRequestTests` 需要 `SUNEYE_ROOT_TEST_PAYLOAD`（"缺少正式载荷"）——两个都要，脚本下一步补 `NeedsCase`。
+③ `Application.Editing.Tests` 36 项全部因"必须提供本工作区正式封包目录"失败，属**既有环境前提**（需封包目录），不是回归；与历史记录一致。
+④ `CanvasProjection` 2 项（`empty:True/False`）报"WPF 呈现生命周期验证失败"，未定性，仍为真失败候选。
+⑤ 结论：A 批剩余待办＝PluginSDK 4 项按名定位、CanvasProjection 2 项定性、A4 基线入档。
+
 **2026-11-29 A2 真缺陷修复：卡尺旋转角未按原厂区间归一（315° 处返回 405°）**：
 `Circle_calipers_start_at_half_a_step_and_lie_on_the_arc` 的唯一失败项是"角度不得超 360"：`RoiCaliperBoxes.Circle` 在 315° 位置返回 `angle+90°=405°`。原厂旋转角来自 `Vector.AngleBetween`（`CircleCaliperROI.cs:574-579`），取值落在 (-180,180]，所以 315° 处应为 45°。修法：卡尺框角度归一到 (-180,180]（`NormalizeDegrees`）。验证：`RoiCaliperBoxesTests` 8/8、`Tools.Find.Tests` 51/51。PluginSDK 其余 4 项仍为载荷前提（需 `SUNEYE_ROOT_TEST_PAYLOAD`），待下轮按名复核。
 **2026-11-29 A2 进展：21 项工具域失败是语言变量假象，真失败收敛到 5 项**：

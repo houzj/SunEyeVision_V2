@@ -1,3 +1,7 @@
+**2026-11-30 P3 前置取证完成：5 类编辑器判定“无消费者、暂不接线”**：
+取到原件派发规则 `PropertyGrid/PropertyGridUtilities.cs:60-190`（按 CLR 类型而非参数名选派发：DateTime→DateTimeUpDown、Color→ColorPicker、enum→EnumComboBox、TimeSpan→TimeSpanUpDown、Font*→FontComboBox、Guid/char→MaskedTextBox、List/ICollection→Collection、其余→TextBox/TextBlock）与 `PropertyGrid.Editors/ColorEditor.cs:6-26`，写入台账第 6.1 节。
+判定：我方全部工具当前可编辑参数只有标量/取值枚举/几何/区域/图像/引用六类，**没有任何 Color/DateTime/Font/Collection 型可编辑参数**（颜色仅作结果绘制固定 `ResultDisplayColor`），5 类模板键无消费者，按 YAGNI 不提前实现；出现第一例时按 6.1 表接入（键名与控件都已就位）。P3 剩 22 类控件样式与 `colorstyle*.xaml` 色值对照未做（属外观核验，需单独排期）。
+
 **2026-11-30 P2 ③ 剪贴板与改名撤销粒度对照完成（两处补齐、两处保留差异）**：
 原件证据：`DataForUI/Clipboard.cs:16-61`（单例、先清后加、`Position` 复制锚点、`ClearByModuleName`）、`VmModuleBaseDecorator.cs:642-712`（复制）/`:733-820`（粘贴落点）、`ReNameUnRedoOperation.cs` + `UnRedo_NameData.cs` + `VmModuleBaseDecorator.cs:363-400`（改名一次一历史、禁用字符）。
 对照结论：我方 `MainWindowViewModel.CanvasClipboard.cs` 与原件一致——单份剪贴板（先清后设）、复制锚点=首节点左上、Ctrl+V 落点=锚点+(100,100) 且 5px 对齐、右缘 4850（`DiagramPageWidth 5000 - 150`）夹紧、多节点保相对偏移、整次粘贴一个撤销步（原件为一次 `RootOperation{CopyModule}`）、删除来源即作废（`NodesDeleted`，原件 `ClearByModuleName`）、切换方案清空（原件 `ProjectManager.cs:460/760`）、粘贴失败不留历史（原件 `DeleteLastOperation`）。

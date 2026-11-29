@@ -19,7 +19,9 @@ public interface IToolResultDisplayProvider : IToolDisplaySettingsProvider
 
 public sealed record ResultDisplayColor(byte Red,byte Green,byte Blue,byte Alpha=255);
 public sealed record ResultGraphicAppearance(bool Visible,ResultDisplayColor Ok,ResultDisplayColor Ng,double Opacity,double Width,
-    ResultDisplayColor? Fill=null,bool? FixedJudgment=null,bool ShowMeasurements=false,string? PointLabel=null);
+    ResultDisplayColor? Fill=null,bool? FixedJudgment=null,bool ShowMeasurements=false,string? PointLabel=null,
+    // 原件 Display.xml 的 <c>highLightEnable</c>：为假的对象不参与结果行选中高亮。
+    bool HighLightEnabled=true);
 /// <summary>
 /// 轮廓点外观。对应原件 Display.xml 的 <c>&lt;Object Type="outlinepoint"&gt;</c>：
 /// okcolor / ngcolor / opacity / linewidth（如 ContourMatch 的 #66ff00 / #ff0000 / 1 / 2）。

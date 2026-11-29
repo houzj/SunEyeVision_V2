@@ -186,4 +186,18 @@ public sealed class ResultRowProjectionTests
         Assert.Equal(new Point2(3, 4), projected.Line.End);
         Assert.Null(projected.Rectangle);
     }
+
+    [Fact]
+    public void The_highlight_switch_comes_from_the_declared_graphic_appearance()
+    {
+        // 原件 Display.xml 的 highLightEnable：为假的对象不参与结果行选中高亮。
+        var rowType = RowType();
+        var ok = new ResultDisplayColor(0x00, 0xFF, 0x00);
+        var ng = new ResultDisplayColor(0xFF, 0x00, 0x00);
+        ResultDisplayAppearance Build(bool enabled) => new(
+            new ResultGraphicAppearance(true, ok, ng, 1, 2, HighLightEnabled: enabled),
+            new ResultTextAppearance(false, "", ok, ng, 12, 1, 0, 0));
+        Assert.True(Assert.Single(Project(rowType, Descriptor(rowType), Build(true), RectRow(1, true))).HighlightEnabled);
+        Assert.False(Assert.Single(Project(rowType, Descriptor(rowType), Build(false), RectRow(1, true))).HighlightEnabled);
+    }
 }

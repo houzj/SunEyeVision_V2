@@ -240,42 +240,43 @@ internal sealed partial class ResultWorkspacePresenter
                     var id=row.Identity;
                     var passed=row.Passed;
                     var selected = id == selectedId;
-                    var selectedColor = selected ? descriptor!.SelectedRectangleColor : null;
-                    // 原厂 SetRectHighLight 只改颜色（#FFFF00），不改线宽；此前的 +1/max(3) 是自拟增强，
-                    // 会让选中框比声明线宽更粗，且在没有声明选中色的工具上仍画成 OK/NG 色（等于没高亮）。
+                    // 原件 SetRectHighLight 只把命中的 rect 改色（#FFFF00），圆/线/质心/内接矩形不参与；
+                    // highLightEnable 为假的对象连 rect 也不染。
+                    var highlight = selected && row.HighlightEnabled;
+                    var selectedColor = highlight ? descriptor!.SelectedRectangleColor : null;
                     var selectedWidth = appearance.Graphic.Width;
-                    var graphicColor = Color(selected ? selectedColor ?? SelectedRectangleColor
-                        : passed ? appearance.Graphic.Ok : appearance.Graphic.Ng);
+                    var baseColor = Color(passed ? appearance.Graphic.Ok : appearance.Graphic.Ng);
+                    var graphicColor = Color(highlight ? selectedColor ?? SelectedRectangleColor : passed ? appearance.Graphic.Ok : appearance.Graphic.Ng);
                     if(row.Circle is {} circle)
                         geometry.Add(new(receipt.Frame,
                             new CircleGeometry(receipt.Coordinates, circle.Center, circle.Radius),
-                            graphicColor, selectedWidth, appearance.Graphic.Opacity));
+                            baseColor, selectedWidth, appearance.Graphic.Opacity));
                     else if(row.Line is {} line)
                         geometry.Add(new(receipt.Frame,
                             new SunEyeVision.Plugin.Contracts.LineGeometry(receipt.Coordinates, line.Start, line.End),
-                            graphicColor, selectedWidth, appearance.Graphic.Opacity));
+                            baseColor, selectedWidth, appearance.Graphic.Opacity));
                     else if(row.Rectangle is {} rectangle)
                         rectangles.Add(new(shapeFrame, rectangle.Center, rectangle.Width, rectangle.Height,
                             rectangle.AngleDegrees, graphicColor, selectedWidth, appearance.Graphic.Opacity));
                     // 原厂「贯穿线」是独立显示项（IMVSLineFindModuDisplay.xml:34/48）：端点复用线结果那一行，
                     // 由绘制层按 IsThroughLine 延长到图像边界（HikImageView.xaml.cs:3439-3455），
-                    // 颜色/线宽/显隐取它自己的样式，不跟随线结果。
+                    // 颜色/线宽/显隐取它自己的样式，不跟随线结果，也不参与行选中高亮。
                     if(appearance.ThroughLine is {Visible:true} throughLine && row.Line is {} through)
                         geometry.Add(new(receipt.Frame,
                             new SunEyeVision.Plugin.Contracts.LineGeometry(receipt.Coordinates, through.Start, through.End),
-                            Color(selected ? selectedColor ?? SelectedRectangleColor : passed ? throughLine.Ok : throughLine.Ng),
+                            Color(passed ? throughLine.Ok : throughLine.Ng),
                             throughLine.Width, throughLine.Opacity, ThroughLine:true));
                     if(row.Centroid is {} centroid && appearance.Centroids is {} centroidStyle)
                         geometry.Add(new(receipt.Frame,
                             new PointGeometry(receipt.Coordinates, centroid.Point),
-                            Color(selectedColor ?? (passed ? centroidStyle.Ok : centroidStyle.Ng)),
-                            selected ? Math.Max(centroidStyle.Width + 1, 3) : centroidStyle.Width, centroidStyle.Opacity,
+                            Color(passed ? centroidStyle.Ok : centroidStyle.Ng),
+                            centroidStyle.Width, centroidStyle.Opacity,
                             IncludeMeasurements:false));
                     if(row.InnerRectangle is {} inner && appearance.InnerRectangle is {} innerStyle)
                         // 声明域是合同标签；按原件语义形状画在当前背景上，重声明到显示帧坐标域。
                         geometry.Add(new(receipt.Frame,
                             new OrientedRectangleGeometry(receipt.Coordinates, inner.Center, inner.Width, inner.Height, inner.AngleRadians),
-                            Color(selectedColor ?? (passed ? innerStyle.Ok : innerStyle.Ng)), innerStyle.Width, innerStyle.Opacity,
+                            Color(passed ? innerStyle.Ok : innerStyle.Ng), innerStyle.Width, innerStyle.Opacity,
                             IncludeMeasurements:true));
                 }
                 if(state.Outline is {} outlineSet && appearance.Outline is {} outlineStyle)

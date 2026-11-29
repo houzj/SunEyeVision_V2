@@ -1,3 +1,8 @@
+**2026-11-29 P1 收尾：结果行高亮按原厂只染 rect + highLightEnable**：
+改动：`ResultGraphicAppearance` 新增 `HighLightEnabled`（默认 true，对应原件 Display.xml 的 `highLightEnable`）；`ResultRowProjection` 行携带该开关；UI 只在 rect 上使用选中色（圆/线/质心/内接矩形/贯穿线保持 OK/NG，取消此前的 +1/max(3) 加粗与全形状染色）。索引仍用 element-id（我方行身份唯一，判 R2 等价），`HighLightIndex` 未建模。
+验证：`ResultRowProjectionTests` 8/8（新增 1 条）、`Scope=Framework` 179/179、UI 构建 0 错误。
+P1 四项已全部落地（显隐、判据、SelectedROI 判 R2、高亮）；整批尚未跑完整矩阵，等后续与 P2 一起或在阶段节点统一跑。
+
 **2026-11-29 P1 第一步落地：ROI 显隐随调试窗 + 可绘制判据**：
 改动：`NodeRoiEditingService.Sync(node, editingVisible)` 增加窗口可见性入参；新增 `NativeResultViewport.SetResidentRoiVisible(bool)`（无交互会话时按 `IsOpenParams && IsCanDrawROI` 切 `ROIVisible/ROIHitTestVisible`，ROIList 常驻不拆）；`NotifyParameterWindowStateChanged` 在窗口开合点重算；`SyncNodeRoiEditing()` 传 `IsDebugWindowOpen`。
 可绘制判据：图像非空 + 该节点在 `DocumentSession.GetWorkflowRunAvailability` 中无自身阻塞项（结构类阻塞不带节点身份，不阻止绘制）。

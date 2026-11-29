@@ -16,7 +16,9 @@ public sealed record ResultRowRectangle(Point2 Center,double Width,double Height
 /// 不含颜色、线宽、选中态与坐标域替换——那些属于宿主的绘制策略，声明里没有。
 /// </summary>
 public sealed record ResultRowProjection(long Identity,bool Passed,ResultRowRectangle? Rectangle,
-    CircleGeometry? Circle,LineGeometry? Line,PointGeometry? Centroid,OrientedRectangleGeometry? InnerRectangle);
+    CircleGeometry? Circle,LineGeometry? Line,PointGeometry? Centroid,OrientedRectangleGeometry? InnerRectangle,
+    // 原件 highLightEnable：只影响该行是否参与选中高亮，不影响是否绘制。
+    bool HighlightEnabled=true);
 
 /// <summary>
 /// 按显示合同把冻结的发布值解析成行投影。行语义只在这里判一次：
@@ -90,7 +92,7 @@ public static class ResultRowProjectionReader
                     innerRectangle=declaredInner;
                 }
             }
-            projected.Add(new(identity,passed,rectangle,circle,lineValue,centroids,innerRectangle));
+            projected.Add(new(identity,passed,rectangle,circle,lineValue,centroids,innerRectangle,appearance.Graphic.HighLightEnabled));
         }
         return projected;
     }

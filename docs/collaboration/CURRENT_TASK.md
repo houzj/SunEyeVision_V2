@@ -1,3 +1,8 @@
+**2026-11-29 B3 收口：原厂参数页无"确定/取消"，关窗语义按即时生效对齐**：
+取证范围与结果：① `grep "确定"/"取消"` 全反编译树**无字面量命中**（文案走 `zh-cn.xaml` 键，非硬编码）；② `XmlParser/Apps.XmlParser.ParamTab/` 宿主目录（`AlgorithmTabRoot.cs` 等）与 `ModuleControls` **无 `CancelCommand`/`RevertCommand`/取消编辑**；③ 唯一的 `确定|取消` 命中在 `FormatModuleControl/Format.cs`，属格式化对话框，不是模块参数页。
+结论（证据等级：②配置/源码缺失 + ③行为推断，**不是①级正向引用**）：原厂模块参数是**改即生效**，参数页没有"未确定即丢弃"。我方 `TryCommitBeforeClose`（关窗提交、失败不阻断）在可观察行为上与之一致，因此**不改**关窗策略；如后续取到参数页截图证实存在取消语义，再按证据调整。
+B3 状态：单实例、关窗提交、单击拦截按节点判定（`8139b0105`）均已完成；`IsOpenParams` 用"选中节点 + 窗口打开"等价派生。**B3 收口**。
+
 **2026-11-29 B3 推进：参数窗单击拦截改为按节点判定（对齐原厂 IsOpenParams）**：
 原厂 `DiagramItem.OnPreviewMouseLeftButtonDown`（`DiagramItem.xaml.cs:471-484`）判据是**该节点自己的** `IsOpenParams`：窗开着时只吞这个节点的单击（`e.Handled=true`），双击仍切换选中，`Tag is Button` 的子元素仍可点。
 我方原用全局 `IsDebugWindowOpen`，导致参数窗开着时**连其它节点的单击也被吞掉**（用户点别的节点没反应，必须先双击）。改为 `IsDebugWindowOpen && ReferenceEquals(SelectedNode, node.Definition)`——不新增冗余状态，且与"打开即选中、双击换节点会换选中"的现有链路一致。

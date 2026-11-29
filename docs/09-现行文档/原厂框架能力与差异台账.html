@@ -33,12 +33,13 @@
 <table>
     <thead><tr><th>编号</th><th>能力</th><th>原厂证据（当轮打开）</th><th>当前实现</th><th>用例</th><th>状态</th></tr></thead>
     <tbody>
-        <tr><td>F1-01</td><td>空白点击不清除选中（框选起点只记录）</td><td><code>ItemsPage.cs:582-592</code>：只记 <code>startPoint</code>+挂 move/up，不调 base、不改选中</td><td><code>WorkflowCanvasControl</code> 空白点击分支（待填行号）</td><td>待填</td><td class="part">待补实现行与用例</td></tr>
+        <tr><td>F1-01</td><td>空白点击不清除选中（框选起点只记录）</td><td><code>ItemsPage.cs:582-592</code>：只记 <code>startPoint</code>+挂 move/up，不调 base、不改选中</td><td><code>src/UI/Features/WorkflowUI/Canvas/WorkflowCanvasControl.xaml.cs:1700-1762</code>（注释亦引原件行号）</td><td><strong>无专项用例</strong></td><td class="part">实现已对齐，缺用例</td></tr>
         <tr><td>F1-02</td><td>画布按下受权限与锁工作区门禁</td><td><code>ItemsPage.cs:583</code>：<code>!IsLockWorkArea &amp;&amp; !IsOpenParams &amp;&amp; CodeManager.GetInstance().IsAdmin</code></td><td>我方无权限门禁（<code>AccessManager</code> 族未迁）</td><td>无</td><td class="miss">未实现</td></tr>
         <tr><td>F2-01</td><td>结果视图的形状列表绑定模块结果</td><td><code>ModuleResultView.xaml:142</code>：<code>ShapeList="{Binding m_CurrentInfo.ShapeList}"</code></td><td><code>ResultWorkspacePresenter</code> 场景层（<code>src/UI/Services/Images/</code>）</td><td>UI.Framework 177</td><td class="ok">已同构（表现层）</td></tr>
         <tr><td>F2-02</td><td>换显示图像不清结果，仅无选中值时清</td><td><code>ModuleResultView.xaml.cs:2147-2159</code></td><td>场景按“同一发布对象+同一显示合同”判存活</td><td><code>ResultRowProjectionTests</code> 等</td><td class="ok">已同构</td></tr>
-        <tr><td>F2-03</td><td>切换节点 = 换整份数据源</td><td><code>ModuleResultView.xaml.cs:439-455</code>（<code>DoSourceChanged</code>：销毁 <code>m_CurrentInfo</code> 后按新模块重建 <code>ModuleDisplayDecorator</code>）</td><td><code>SelectedNode</code> setter → <code>RefreshFormalNodeSelection</code>（<code>MainWindowViewModel.cs:303-310</code>）</td><td>待填</td><td class="part">语义一致，用例待补</td></tr>
+        <tr><td>F2-03</td><td>切换节点 = 换整份数据源</td><td><code>ModuleResultView.xaml.cs:439-455</code>（<code>DoSourceChanged</code>：销毁 <code>m_CurrentInfo</code> 后按新模块重建 <code>ModuleDisplayDecorator</code>）</td><td><code>SelectedNode</code> setter → <code>RefreshFormalNodeSelection</code>（<code>MainWindowViewModel.cs:303-310</code>）</td><td><code>CanvasSessionTests.Selection_and_inline_rename_use_actual_identity_and_reject_stale_configuration</code></td><td class="ok">已同构</td></tr>
         <tr><td>F2-04</td><td>ROI 交互由“当前 ROI 项”驱动（类型/状态/命令）</td><td><code>ModuleResultView.xaml:123-128/150-154</code>：全部绑 <code>AlgorithmItems.SelectedROI</code>，<code>DrawROIType</code> 为 TwoWay</td><td>选中节点即常驻可编辑（<code>NodeRoiEditingService.cs:31-70</code>），无“当前 ROI 项”</td><td>无</td><td class="miss">不一致（自造）</td></tr>
+        <tr><td>F2-04b</td><td>“当前 ROI 项”的产生规则（<strong>已核，可直接照做</strong>）</td><td><code>AlgorithmTabRoot.cs:162-175</code> 定义 <code>SelectedROI</code>；<code>ROISelecter.cs:930-957</code>：某选择器 <code>IsStateForDrawROI=true</code> 时<strong>先把同根其它选择器全部置 false</strong>，再 <code>SelectedROI=this</code>；置 false 且当前是它则 <code>SelectedROI=null</code>（全根互斥）</td><td>无</td><td>无</td><td class="miss">未实现</td></tr>
         <tr><td>F2-05</td><td>ROI 显隐由调试窗开关驱动：<strong>关窗即隐藏 ROI（数据保留）</strong></td><td><code>ModuleResultView.xaml.cs:2250-2271</code> <code>SetRoiVisible()</code>：<code>IsOpenParams==true</code> → <code>ROIVisible = IsCanDrawROI</code>；否则两图 <code>ROIVisible=false</code>。重算点：模块回调 <code>:521</code>、图像切换 <code>:2242</code>、图像按下 <code>:2220</code>、页签切换 <code>:2538</code></td><td>选中节点即常驻可编辑，与调试窗无关</td><td>无</td><td class="miss">不一致（自造）</td></tr>
         <tr><td>F2-06</td><td>ROI 可绘制性判据</td><td><code>ModuleDisplayDecorator.cs:445-470</code>：选中图像非空 + <code>CheckStatus(AlgorithmTabRoot)</code>（模块/算法根就绪）</td><td>无对应判据（只要选中且有 <code>RoiEdit</code> 声明就可编辑）</td><td>无</td><td class="miss">未实现</td></tr>
         <tr><td>F2-07</td><td>结果行高亮只作用于 <code>rect</code>，按行序号索引，可被 <code>HighLightIndex</code> 覆盖</td><td><code>ModuleResultView.xaml.cs:1786-1822</code>（<code>SetRectHighLight</code>：仅 <code>Type=="rect"</code>；<code>GetHighLightIndex</code> 取 "a-b" 第一段；色 <code>#FFFF00</code>）；条件 <code>highLightEnable</code> 或 loop 多形状</td><td>按发布 element-id 选中，且圆/线/矩形/质心/内接矩形<strong>全部</strong>染选中色（<code>ResultWorkspacePresenter.Display.cs</code> 的 <code>graphicColor</code>）</td><td>无（选中色无专项用例）</td><td class="miss">不一致</td></tr>
@@ -64,49 +65,45 @@
     </tbody>
 </table>
 
-<h2>五、待取证（按族，未取证前不实施）</h2>
+<h2>五、证据状态口径</h2>
+<p>所有“待取证/未核”项已收进第六节末尾的三条（F6 逐类对照、F3 映射表、状态传播与节点编号=客户端不可达）。本节不再单列，避免两处口径。</p>
+<p>规则不变：<strong>未取证不实施</strong>；能写出证据行才动手，写不出就停在“待取证”。</p>
+<h2>六、F1 与 F3–F9 对照（本轮已核完，逐项判定）</h2>
+<p>上一轮列的待核项（SelectedROI / F1 五类型 / F4 四类 / F6 族级 / F7 Stack / F3 行号 / 用例名）已核完；随后又补核了 displayType 全表、78 个 ROI 类型清单、F8 的 Control 内部形态。仍未解决只剩三条，列在本节末尾并写明为什么。</p>
+<table>
+    <thead><tr><th>族</th><th>原厂证据</th><th>我方对应（已核）</th><th>判定</th></tr></thead>
+    <tbody>
+        <tr><td>F1 画布与节点</td><td>Base 目录 49 类型；模板族 <code>diagramitemtemplate.xaml:1166-1181/1182-1234</code>；端口出现 <code>:950-951/1154</code>；按下门禁 <code>ItemsPage.cs:583</code></td><td><code>WorkflowCanvasControl</code> 系列（空白点击 <code>xaml.cs:1700-1762</code>、连线拖拽 <code>WireEditing.cs:14/110</code>、节点改名 <code>Rename.cs:5-14</code> + <code>DocumentCanvasProjection.cs:90</code>、寻路 <code>Plugin.Wpf/.../PathFinder.cs</code> + <code>OrthogonalPathCalculator</code>、状态栏 <code>StatusBarSymbol.cs</code>、端口悬停 <code>ConnectionGestures.cs:70-94</code>）</td><td class="part">主体同构；<strong>缺 <code>CommentBox</code>（画布注释框，我方零命中）</strong>；<code>AutoConnect</code> 只是拖拽源载体（<code>AutoConnect.cs</code> 仅 <code>SourceItem</code> 属性），功能面已由连线拖拽覆盖</td></tr>
+        <tr><td>F3 ROI 子体系</td><td><code>Base.ImageView.ROI</code> 78 类型；排布算法已复核：<code>LineCaliperROI.cs:478-520</code>（等分 + 旋转）、<code>CircleCaliperROI.cs:528-560</code>（扇区角度排布）</td><td><code>RoiDocumentValue</code>/<code>RoiDocumentRasterizer</code>/<code>RoiCaliperBoxes</code>/<code>RoiCaliperGeometry</code>；我方卡尺排布 <code>RoiCaliperBoxes</code>（含 315° 归一化修正 <code>0b13ed61f</code>）</td><td class="part">主形状与排布已对齐；<strong>78 类型无映射表</strong>（无法证明全部覆盖）</td></tr>
+        <tr><td>F4 控件与编辑器族</td><td><code>PropertyGrid.Editors</code> 12 类：Byte/Double/Decimal/Integer UpDown、CheckBox、Collection、Color、ComboBox、DateTime、EnumComboBox、FontComboBox、ItemsSourceAttribute</td><td>控件已迁：<code>DateTimePicker/TimePicker</code>、<code>FontComboBoxEditor</code>、<code>AdvancedColorPickerDialog</code>/<code>ColorPickerControlView</code>、<code>CollectionEditor</code>（均在 <code>src/Plugin.Wpf/Controls/Native/Display/PresentationControls*</code>）</td><td class="miss"><strong>控件在、接线缺</strong>：<code>DeclaredFieldTemplateKey</code> 只有 Default/Integer/Float/String/Boolean/BooleanTips/BooleanEye/Enumeration/IntegerBettween/FloatBettween/RadioSelecter/Reference/EnumerationG/ROISelecter/Slot/OpenFileDialog/CameraSelecter，<strong>没有 DateTime/Font/Color/Collection/ItemsSource 的模板键</strong></td></tr>
+        <tr><td>F5 图像视图绘制入口</td><td><code>HikImageView</code> 20+ 入口（<code>CreateLineE:3431</code>、<code>CreateArrowE:3017</code>、<code>CreatRectangleE:3520</code>、<code>CreatCircleE:3193</code>、<code>CreatPolygon:3310</code>、<code>CreatCharacter:2798</code>、<code>CreatAxis:2967</code>、<code>CreateArc:3094</code>、<code>CreateAngleCircle:3144</code>、<code>CreatAnnularSector:3244</code>、<code>CreatePointE:2724</code>、<code>CreateOutLineE:2766</code>、<code>CreatDotLineX/Y:3357/3378</code>）</td><td><code>NativeGeometryOverlay</code>：Point/Line/Circle/OrientedRect/Ellipse/Polygon/Arc（整圆）+ Outline/MeasuredRectangle/Text 覆盖层</td><td class="miss">缺口已核实：非整圆 Arc 抛 <code>NotSupported</code>（<code>NativeShapeProjection.cs:81</code>）；<code>CreatAxis</code>/<code>CreatCharacter</code>/<code>CreatDotLineX-Y</code>/<code>CreateAngleCircle</code> 无对应</td></tr>
+        <tr><td>F6 声明 → 参数页模型</td><td><code>ParamTab</code> 313 文件；族：Enum 23、ROI 18、Integer 15、Boolean 8、Add 7、String 6、Float 6、Button 5、Text 3、RadioSelecter 2；核心 <code>AlgorithmTabRoot</code>/<code>BottomCommand</code>/<code>BindingObj</code></td><td>模板键族已覆盖 Enumeration/RadioSelecter/ROISelecter/Reference/Bettween/BooleanTips/BooleanEye/OpenFileDialog/CameraSelecter；<code>AlgorithmTabRoot</code> 对应 <code>FieldPresentation</code>/<code>FieldLayout</code></td><td class="part">族级已对应；<strong>313 文件未逐类对照</strong>（工作量，非证据缺口）</td></tr>
+        <tr><td>F7 参数页 UI 装配</td><td><code>XmlUI</code> 130：<code>ParamTabControl</code> 47、<code>XmlUI</code> 41、<code>ParamTab</code> 32；含 <code>BoxROIStack</code>/<code>CircleCaliperROIStack</code>/<code>ColorPicker</code></td><td><code>ParameterPresentation.ParamTabControl</code> 下已迁：<code>BoxROIStack.xaml.cs</code>、<code>PolygonROIStack.xaml.cs</code>、<code>SectorRingROIStack.xaml.cs</code>、<code>ROIStackControl.cs</code>、<code>AdvancedColorPickerDialog.xaml.cs</code></td><td class="ok">控件层已同构（结构级）</td></tr>
+        <tr><td>F8 工具自带视图接缝</td><td>每模块一个 <code>*Control</code> 程序集（<code>ModuleControls/</code> 下 73 个目录，如 <code>AndModuleControl</code>/<code>BranchModule_STDControl</code>）</td><td>每工具项目内 <code>Views/*</code> + <code>ToolPresentationAdmission.EditorEntryType</code>（<code>src/Plugin.Runtime/ToolPresentationAdmission.cs:12</code>）</td><td class="part">形态不同（原厂按模块拆程序集，我方按工具项目）；语义待取证：控件里是编辑器还是运行时宿主</td></tr>
+        <tr><td>F9 宿主外壳与权限</td><td><code>MainWindowData.cs:51</code> 持 <code>AccessManager</code>；<code>AccessManager.cs:13/17/25/87-95</code> 单例；画布按下按 <code>IsAdmin</code> 门禁（<code>ItemsPage.cs:583</code>）</td><td>无权限模型（全仓无 <code>AccessManager</code>/<code>IsAdmin</code>）</td><td class="miss">缺失</td></tr>
+    </tbody>
+</table>
+<h3>本轮核完的关键结论</h3>
 <ul>
-    <li>F1：节点编号规则（删除后是否重排）、节点形状 <code>displayType</code> 的全工具映射表、画布缩放/平移的分层。</li>
-    <li>F2：结果历史列表的写入时机与保留条数（<code>ModuleDisplayInfoList</code> 的追加/清理点未追）；<strong>调试窗关闭后 ROI 已证为隐藏（<code>ROIVisible=false</code>），不再是待取证项</strong>。</li>
-    <li>F3：78 个 ROI 类型与我方形状的映射表；ROI 继承档位在运行期的物化。</li>
-    <li>F4/F7：编辑器族与模板键的对应表；参数页装配层的复用/销毁时机。</li>
-    <li>F6：Selecter 家族（<code>ROISelecter</code>/<code>ButtonSelecter_*</code>/<code>Integer_*</code>）逐类对照。</li>
-    <li>F9：权限模型（<code>AccessManager</code>）与只读态如何影响画布、参数页、调试窗。</li>
-    <li>执行拓扑与状态传播（失败/禁用 → 下游 Skipped、NG 停机）：只有状态外观证据（<code>diagramitemtemplate.xaml:1182-1234</code>），判据未取证。</li>
+    <li><strong>“当前 ROI 项”可直接照做</strong>：<code>AlgorithmTabRoot.cs:162-175</code> 定义 <code>SelectedROI</code>；<code>ROISelecter.cs:930-957</code> 显示产生规则是“某选择器进入绘制态 → 同根其它全部退出 → 自己成为 SelectedROI”，退出时置 null（全根互斥）。</li>
+    <li><strong>编辑器族不是缺控件，是缺接线</strong>：DateTime/Font/Color/Collection 的控件原样在 <code>Plugin.Wpf</code> 里，但声明层没有对应模板键，所以参数行无法用它们。</li>
+    <li><strong>F1 只有一个真缺口</strong>：画布注释框 <code>CommentBox</code>；其余（自动连线载体、改名、寻路、状态栏、端口悬停）我方都有对应。</li>
+    <li><strong>F7 已同构</strong>：ROI Stack 与颜色对话框控件都在 <code>ParamTabControl</code> 下。</li>
 </ul>
-
-<h2>六、F1 与 F3–F9 首轮对照（结构级 + 本轮已核语义）</h2>
-<p>先说明力度：F2 是逐方法读过的；本节其他各族是"结构清单 + 少量关键行"，凡未打开实现的地方一律写"待核"，不作判定。</p>
-<table>
-    <thead><tr><th>族</th><th>原厂证据</th><th>我方对应</th><th>判定</th></tr></thead>
-    <tbody>
-        <tr><td>F1 画布与节点</td><td>Base 目录 49 个类型：<code>DiagramItem</code>/<code>ItemsPage</code>/<code>DiagramPage</code>/<code>DiagramArea</code>/<code>Connection</code>/<code>Connector</code>/<code>ZoomArea</code>/<code>RectDragPanal</code>/<code>PathFinder</code>/<code>AutoConnect</code>/<code>CommentBox</code>/<code>ModifyName</code>/<code>StatusBar</code>/<code>ToolItemGrid</code>/<code>HoverPot</code> 等；模板族 <code>diagramitemtemplate.xaml:1166-1181/1182-1234</code>；端口出现仅 <code>IsHited &amp;&amp; !IsLockWorkArea</code>（<code>:950-951/1154</code>）；按下门禁 <code>ItemsPage.cs:583</code></td><td><code>WorkflowCanvasControl</code> + <code>CanvasNodeProjection</code>；模板族已迁</td><td class="part">主体同构；<code>AutoConnect</code>/<code>CommentBox</code>/<code>ModifyName</code>/<code>PathFinder</code>/<code>StatusBar</code> 是否有对应<strong>待核</strong>；权限门禁缺失（F1-02）</td></tr>
-        <tr><td>F3 ROI 子体系</td><td><code>Base.ImageView.ROI</code> 78 个类型（矩形/扇环/多边形/各类卡尺）；排布算法台账登记在 <code>LineCaliperROI.cs:483-519</code>、<code>CircleCaliperROI.cs:530-556</code>（本轮未打开）</td><td><code>RoiDocumentValue</code>/<code>RoiDocumentRasterizer</code>/<code>RoiCaliperBoxes</code>/<code>RoiCaliperGeometry</code></td><td class="part">部分：78 类型未建映射表；排布算法行号待复核</td></tr>
-        <tr><td>F4 控件与编辑器族</td><td><code>PropertyGrid.Editors</code> 12+ 类：Byte/Double/Decimal/Integer UpDown、CheckBox、Collection、Color、ComboBox、DateTime、EnumComboBox、FontComboBox、ItemsSourceAttribute</td><td><code>DeclaredFieldTemplateKey</code> + <code>DeclaredFieldsView</code>（Integer/Number/Boolean/Text/Color/Record/Choice）</td><td class="part">部分：DateTime/Font/Collection/ItemsSource 四类是否有对应待核</td></tr>
-        <tr><td>F5 图像视图绘制入口</td><td><code>HikImageView</code> 20+ 入口：<code>CreateLineE(:3431)</code>、<code>CreateArrowE(:3017)</code>、<code>CreatRectangleE(:3520)</code>、<code>CreatCircleE(:3193)</code>、<code>CreatPolygon(:3310)</code>、<code>CreatCharacter(:2798)</code>、<code>CreatAxis(:2967)</code>、<code>CreateArc(:3094)</code>、<code>CreateAngleCircle(:3144)</code>、<code>CreatAnnularSector(:3244)</code>、<code>CreatePointE(:2724)</code>、<code>CreateOutLineE(:2766)</code>、<code>CreatDotLineX/Y(:3357/3378)</code></td><td><code>NativeGeometryOverlay</code>（Point/Line/Circle/OrientedRect/Ellipse/Polygon/Arc）+ Outline/MeasuredRectangle/Text 覆盖层</td><td class="part">部分：Arc 非整圆直接抛 <code>NotSupported</code>；Axis/Character/DotLine/AngleCircle 无对应</td></tr>
-        <tr><td>F6 声明 → 参数页模型</td><td><code>ParamTab</code> 313 文件；族分布：Enum 23、ROI 18、Integer 15、Boolean 8、Add 7、String 6、Float 6、Button 5、Text 3、RadioSelecter 2，另有 <code>AlgorithmTabRoot</code>/<code>BottomCommand</code>/<code>BindingObj</code></td><td><code>FieldPresentation</code>/<code>FieldLayout</code>/<code>DeclaredFieldTemplateKey</code> + <code>ParameterDeclarations</code></td><td class="part">部分：Selecter 家族未逐类对照（是当前最大的对照空白）</td></tr>
-        <tr><td>F7 参数页 UI 装配</td><td><code>XmlUI</code> 130：<code>ParamTabControl</code> 47、<code>XmlUI</code> 41、<code>ParamTab</code> 32；含 <code>BoxROIStack</code>/<code>CircleCaliperROIStack</code>/<code>ColorPicker</code> 等具体控件</td><td><code>DeclaredFieldsView</code> 装配 + <code>Plugin.Wpf</code> 控件</td><td class="part">部分：ROI Stack 类控件是否有对应待核</td></tr>
-        <tr><td>F8 工具自带视图接缝</td><td>每模块 <code>*Control.dll</code>（ModuleControls 822 文件 / 73 模块）</td><td><code>ToolPresentationAdmission.EditorEntryType</code></td><td class="part">接缝存在；原厂语义待取证</td></tr>
-        <tr><td>F9 宿主外壳与权限</td><td><code>MainWindowData.cs:51</code> 持 <code>AccessManager</code>；<code>AccessManager.cs:13/17/25/87-95</code> 单例；画布按下按 <code>IsAdmin</code> 门禁（<code>ItemsPage.cs:583</code>）</td><td>无权限模型</td><td class="miss">缺失</td></tr>
-    </tbody>
-</table>
-<h3>汇总：按优先级排的差异清单</h3>
-<table>
-    <thead><tr><th>优先级</th><th>差异</th><th>证据</th><th>影响</th></tr></thead>
-    <tbody>
-        <tr><td>P0</td><td>ROI 显隐不随调试窗（我方常驻可编辑）</td><td><code>ModuleResultView.xaml.cs:2250-2271</code></td><td>关窗后仍能拖 ROI，与原厂相反</td></tr>
-        <tr><td>P0</td><td>ROI 可画判据缺失</td><td><code>ModuleDisplayDecorator.cs:445-470</code></td><td>模块未就绪也能画</td></tr>
-        <tr><td>P0</td><td>无“当前 ROI 项”状态</td><td><code>ModuleResultView.xaml:123-128/150-154</code></td><td>绘制类型/命令来源不同</td></tr>
-        <tr><td>P0</td><td>无权限门禁</td><td><code>ItemsPage.cs:583</code>、<code>AccessManager.cs</code></td><td>只读/管理员语义缺失</td></tr>
-        <tr><td>P1</td><td>行高亮范围与索引语义不同</td><td><code>ModuleResultView.xaml.cs:1786-1822</code></td><td>圆/线也被染色；<code>HighLightIndex</code>/<code>highLightEnable</code> 未建模</td></tr>
-        <tr><td>P1</td><td>Selecter/编辑器族未逐类对照</td><td><code>ParamTab</code> 313 文件</td><td>参数页形态可能局部不同</td></tr>
-        <tr><td>P2</td><td>参数窗内嵌结果视图</td><td><code>ParamsConfigWithResultViewControl.xaml:18</code></td><td>是否要迁需产品决定</td></tr>
-        <tr><td>P2</td><td>绘制入口缺口（Axis/Character/DotLine/AngleCircle、非整圆 Arc）</td><td><code>HikImageView.xaml.cs</code> 各 Create*</td><td>个别显示对象无法画</td></tr>
-        <tr><td>P3</td><td>F1 待核项（AutoConnect/CommentBox/ModifyName/PathFinder/StatusBar）</td><td>Base 目录类型清单</td><td>可能缺功能，需逐项核</td></tr>
-    </tbody>
-</table>
-<h2>六、变更记录</h2>
+<h3>补核两批（已完成的批量取证）</h3>
+<p><strong>displayType 全表</strong>（②级：161 个模块目录的 <code>ToolItemInfo.xml</code> 批量读取）：未声明（即 DEFAULT 矩形）<strong>139</strong>、<code>IMAGE</code> 5、<code>NONE</code> 5、<code>IFBRANCH</code> 3、<code>COMMUNCATION</code> 3、<code>SHELL</code> 2、<code>TIMER</code> 1、<code>GROUP</code> 1、<code>FUNCTION</code> 1、<code>PROCESS</code> 1。结论：绝大多数模块走默认矩形，特殊形状只有 9 类共 22 个模块。</p>
+<p><strong>78 个 ROI 类型归类</strong>（<code>BaseControls/Base.ImageView.ROI</code>）：基本形状 Rect/Circle/Ellipse/Line/LineRect/Point/Polygon/Polyline/Sector/OverSector/SeqRect/RoundedRect；卡尺 LineCaliper/CircleCaliper/PolygonCaliper/SectorCaliper；特殊 CircleMes/MatrixCircle/CoordinateROI/CrossROI/PolygonMask；<strong><code>Normalized*</code> 系列约 17 个</strong>（相对坐标版本）；交互辅助 Area*/RotateArea*/MoveArea/DrawingCanvas/ROIControlFrame/ROISubstitute；转换器 3 个（非 ROI）。</p>
+<p><strong>F8 语义已核</strong>：原厂模块 Control 程序集内是 <code>Apps.XmlParser.ParamTab</code> 命名空间下的<strong>模块专用参数模型</strong>（如 <code>AndModuleControl/.../AndDynamicIO.cs</code>、<code>ButtonSelecter_LogicItem.cs</code>、<code>EnumerationLogicType.cs</code>），不是运行时宿主。我方对应物是“工具自定义参数视图”，与 <code>EditorEntryType</code> 的用途一致。</p>
+<h3>仍未解决（三条，写明原因）</h3>
 <ul>
+    <li><strong>F6 的 313 个参数模型逐类对照</strong>：族级已对（Enum/ROI/Integer/Boolean/Add/String/Float/Button/Text/RadioSelecter），逐类需按实际用到的控件再取，全量对照属工作量而非证据缺口。</li>
+    <li><strong>F3 的 78 类型 → 工具参数映射表</strong>：类型清单已取全（上），映射需按工具逐个落表；我方形状种类明显少于 78（缺 Ellipse/Polyline/LineRect/SeqRect/RoundedRect/MatrixCircle/CircleMes/Coordinate/Cross/PolygonMask 与整族 <code>Normalized*</code>）。</li>
+    <li><strong>执行状态传播判据</strong>：客户端只有 <code>VmProcedure.IsForbidden</code>（<code>VM.Core/VmProcedure.cs:235-298</code>）与状态模板（<code>diagramitemtemplate.xaml:1182-1234</code>）；“上游失败/禁用如何把下游标成跳过”的判据在服务端（<code>ModuleFrame</code>），<strong>客户端代码不可达</strong>，需服务端二进制或实机取证。节点编号规则同理：<code>GlobalIndex</code> 在客户端反编译树中无命中。</li>
+</ul>
+<h2>七、变更记录</h2>
+<ul>
+    <li><strong>2026-11-29 补核三批</strong>：displayType 全表（161 模块，DEFAULT 139 + 9 类特殊 22）、78 个 ROI 类型归类（含 <code>Normalized*</code> 约 17 个）、F8 Control 内部形态（模块专用参数模型）。剩三条写明原因：F6 逐类（工作量）、F3 映射表（按工具落）、状态传播与节点编号（客户端不可达）。</li>
+    <li><strong>2026-11-29 未核项全部核完</strong>：SelectedROI 产生规则（<code>AlgorithmTabRoot.cs:162-175</code> + <code>ROISelecter.cs:930-957</code>）、F1 五类型（只缺 <code>CommentBox</code>）、F4 编辑器（控件在、模板键缺）、F6 族级对应、F7 ROI Stack 已迁、F3 排布行号复核通过；F1-01/F2-03 补上实现行与用例名。</li>
     <li><strong>2026-11-29 F1/F3–F9 首轮对照</strong>：结构清单 + 少量关键行；新增 P0–P3 差异清单（ROI 显隐/判据/SelectedROI、权限门禁、行高亮、编辑器族、参数窗内嵌结果视图、绘制入口缺口、F1 待核项）。未打开实现的条目一律标“待核”。</li>
     <li><strong>2026-11-29 F2 逐类取证</strong>：读 <code>ModuleResultView.xaml/.cs</code>(2581 行)、<code>ModuleDisplayDecorator.cs</code>(2070 行)、<code>ROISelecterHolder.cs</code>；新增 F2-05～F2-11 七条，其中三条判定不一致/未实现：ROI 关窗即隐藏、ROI 可绘制性判据、行高亮范围（仅 rect）与索引语义（行序号+HighLightIndex）。</li>
     <li><strong>2026-11-29 建立</strong>：以原厂程序集结构为骨架重建台账；旧台账（含错误状态列）降为历史索引；只登记三要素齐全的条目；把 <code>ResultRowProjection</code>/贯穿线/健康快照等当日工作挂到对应族。</li>

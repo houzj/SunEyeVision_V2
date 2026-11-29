@@ -1,3 +1,11 @@
+**2026-11-29 分层缺口复核更正：I-01/I-02/I-04 为误报，真缺口只剩 I-03**：
+上一批把"全仓 0 消费"当成缺口，但搜索时排除了控件自身目录 `Controls/Native/Display/ImageViewport`，而这三项恰恰由控件内部实现/自主触发：
+① **I-01 扩展画布**：`public object ExtenAbove`（`ImageViewBox.xaml.cs:406`）本就是给宿主的公开注入入口，无外部调用属正常，不是缺失。
+② **I-02 网格**：`GriddingVisibility` 默认 `Visibility.Visible`（`:100`），`needFlash` 时在 `Viewbox_LayoutUpdated` 调 `SetAboveCanvas()` 重算（`:2138-2143` → `:1538`），缩放后自动重画；我方迁移件同样保留（`.../ImageViewport/ImageViewBox.xaml.cs:224,1500,2243`）。
+③ **I-04 ROI 命令**：`PasteRoiCommand`/`RoiEnableCommand` 在控件内实现并自绑定（Ctrl+V 与右键菜单指向自身），我方再经 `NativeRoiMenus` 接缝交删除/粘贴给 ROI 会话（`NativeRoiAttachment.Commands.cs:36`）。
+④ **真缺口 I-03**：原厂启动时 `Ioc.HotGet<IAdditionService>().GetImageViewAdditionInstance(this)`（`:1490`）取注入实例；该服务我方未移植，故 `SplotVis` 替换视图与 `Addition/AdditionW` 注入层没有实现方。**待办**：先定位 `IAdditionService` 的定义与其实现方（当前反编译树只有引用点），再定契约，不凭接口名猜实现。
+⑤ **验证**：本批仅文档更正，无源码变更；上一批 I-05 的修复仍为 `Scope=Framework` 167/167。`结果渲染与性能.html` 的 I-01/I-02/I-04 行改为"已核实非缺口"并附原因，历史演进段加更正记录。
+
 **2026-11-29 I-05 修复：绘制态命中口径与原厂一致**：
 原厂 `ImageViewBox.xaml:141-144` 的模板触发器在 `IsStateForDrawROI` 为真时只把 `ROIItemsPage.IsHitTestVisibleOfHost` 置 `False`，已绘 ROI 的子元素仍可命中。我方 `NativeRoiAttachment.Initialize` 原先写 `ROIHitTestVisible = ROIVisible && !IsStateForDrawROI`，等于在绘制态把整层命中关掉（若安装发生在绘制中，手柄会被冻住且不会自行恢复）。现改为 `ROIHitTestVisible = ROIVisible`，绘制态完全交给控件模板触发器，与原件一致（`src/Plugin.Wpf/Presenters/Regions/NativeRoiAttachment.cs:85-91`）。
 验证：UI 测试项目构建 0 错误；`Scope=Framework` **167/167**。文档同步：`结果渲染与性能.html` 的 I-05 由"待核"改为"已完成"，正文改写为修正说明。

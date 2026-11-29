@@ -267,11 +267,11 @@
                 <tr><td>L1–L3 视口/图像/结果层</td><td>是（同一 XAML 结构，行号一致）</td><td>有</td><td><code>NativeResultViewport</code> 的 <code>DisplaySceneLayer</code>/<code>GeometryLayer</code>/<code>TextLayer</code> 挂在形状层；结果层命中测试固定关闭（<code>NativeResultViewport.cs:79</code>）</td></tr>
                 <tr><td>L4 ROI 交互层</td><td>是</td><td>有</td><td><code>NativeRoiAttachment</code>/<code>RoiEditing</code> 使用；<code>RoiShapeLayer</code> 单独占 order 50</td></tr>
                 <tr><td>L6 点集位图层</td><td>是</td><td>有</td><td><code>MultiPointShape</code> → <code>SetPointsImage</code>；清除走 <code>ClearExternShapes</code></td></tr>
-                <tr><td>L5 扩展画布 <code>ExtenAbove</code></td><td>是</td><td><strong>无</strong></td><td>全仓无消费点：宿主/工具还不能向图像坐标注入自定义元素</td></tr>
-                <tr><td>L7 网格层</td><td>是</td><td><strong>无</strong></td><td><code>GriddingGeometry</code>/<code>GriddingVisibility</code> 无消费：网格显示未接线</td></tr>
+                <tr><td>L5 扩展画布 <code>ExtenAbove</code></td><td>是</td><td>API 面（按需注入）</td><td><code>public object ExtenAbove</code> 是给宿主注入元素的公开入口（<code>ImageViewBox.xaml.cs:406</code>），"无外部消费"属正常，不是缺失</td></tr>
+                <tr><td>L7 网格层</td><td>是</td><td>自动生效</td><td><code>GriddingVisibility</code> 默认 <code>Visible</code>，<code>needFlash</code> 时在 <code>Viewbox_LayoutUpdated</code> 调 <code>SetAboveCanvas</code> 重算几何（<code>.cs:2138-2143,1538</code>）；缩放后自动重画，无需宿主接线</td></tr>
                 <tr><td>L8 状态栏像素信息</td><td>是</td><td>未核</td><td>控件自带 <code>PixelInfo</code>/RGB/坐标绑定；产品是否显示由外壳决定，未逐项核对</td></tr>
-                <tr><td>L9 替换视图 / Addition 注入</td><td>是</td><td><strong>无</strong></td><td><code>SplotVis</code>、<code>AdditionSelector</code>、<code>AdditionWSelector</code> 无消费：频谱类替换视图与"宿主注入内容"两条通道未启用</td></tr>
-                <tr><td>ROI 右键四命令 / Ctrl+V</td><td>是（模板与命令 DP）</td><td><strong>无</strong></td><td><code>PasteRoiCommand</code>/<code>RoiEnableCommand</code>/<code>CopyRoiCommand</code>/<code>DeleteRoiCommand</code> 全仓 0 消费：粘贴、锁定/解锁按钮不可用</td></tr>
+                <tr><td>L9 替换视图 / Addition 注入</td><td>是</td><td><strong>无</strong>（真缺口）</td><td>结构在，但原厂启动时通过 <code>Ioc.HotGet&lt;IAdditionService&gt;().GetImageViewAdditionInstance(this)</code> 取注入实例（<code>ImageViewBox.xaml.cs:1490</code>），该服务我方未移植，故 <code>SplotVis</code>/<code>AdditionSelector</code>/<code>AdditionWSelector</code> 无实现方</td></tr>
+                <tr><td>ROI 右键四命令 / Ctrl+V</td><td>是</td><td>已接线</td><td>命令实现与绑定都在控件内（<code>PasteRoiCommand</code>/<code>RoiEnableCommand</code>，<code>Ctrl+V</code> 与右键菜单指向自身）；我方另经 <code>NativeRoiMenus</code> 接缝把删除/粘贴交给 ROI 会话（<code>NativeRoiAttachment.Commands.cs:36</code>）。此前记"0 消费"的结论是把控件目录排除在外所致，已更正</td></tr>
                 <tr><td>十字线</td><td>我方以独立图层补足</td><td>有</td><td><code>CrosshairLayer</code>（<code>NativeResultViewport.Cross.cs:13,21</code>）：双十字、可设可见/锁定、可导出</td></tr>
             </tbody>
         </table>
@@ -397,7 +397,7 @@
                 </tr>
                 <tr>
                     <td>图像显示控件九层结构（视口/图像/结果/ROI/扩展/点集/网格/状态栏/替换视图，2026-11-29 取证）</td>
-                    <td>结构已整体迁移（XAML 行号一致）；结果、ROI、点集三层有消费，其余四层未接线（见 I-01～I-04）</td>
+                    <td>结构已整体迁移（XAML 行号一致）；结果、ROI、点集、网格四层已生效，扩展画布为公开注入面，替换视图/注入服务未移植（I-03）</td>
                 </tr>
             </tbody>
         </table>
@@ -445,10 +445,10 @@
                 <tr><td>GAP-04</td><td>缺图像所有权声明（谁产、谁持有到何时）</td><td>连续运行/跨轮读取容易读到被覆盖的图像</td><td>P1</td></tr>
                 <tr><td>GAP-05</td><td>缺渲染器注册契约（特殊可视化只能改框架）</td><td>图表/热力等特殊呈现无法由工具声明</td><td>P5</td></tr>
                 <tr><td>GAP-06</td><td>调试窗执行与流程执行两条通道</td><td>窗内结果与主界面口径不一致</td><td>P3</td></tr>
-                <tr><td>I-01</td><td>扩展画布层 <code>ExtenAbove</code> 无消费</td><td>宿主/工具无法向图像坐标注入自定义元素，只能走形状层抢角色</td><td>P4</td></tr>
-                <tr><td>I-02</td><td>网格层 <code>GriddingGeometry/GriddingVisibility</code> 无消费</td><td>网格显示能力存在但不可用</td><td>P4</td></tr>
-                <tr><td>I-03</td><td>替换视图 / Addition 注入层无消费</td><td>频谱类替换视图、宿主注入内容两条通道未启用</td><td>P4</td></tr>
-                <tr><td>I-04</td><td>ROI 右键四命令与 Ctrl+V 无接线</td><td>粘贴 ROI、锁定/解锁不可用（模板与命令 DP 都已在）</td><td>P4</td></tr>
+                <tr><td>I-01</td><td>扩展画布 <code>ExtenAbove</code> 无外部消费</td><td><strong>已核实非缺口</strong>：它是给宿主的公开注入入口（<code>.cs:406</code>），按需使用，不需要产品到处调用</td><td>已关闭</td></tr>
+                <tr><td>I-02</td><td>网格层无消费</td><td><strong>已核实非缺口</strong>：默认可见并在布局/缩放后自动重算（<code>.cs:100,2138-2143</code>）</td><td>已关闭</td></tr>
+                <tr><td>I-03</td><td>替换视图 / Addition 注入层无实现方</td><td>原厂经 <code>IAdditionService</code> 取注入实例（<code>.cs:1490</code>），该服务我方未移植；频谱类替换视图与宿主注入内容两条通道不可用</td><td>P4（需先定服务契约）</td></tr>
+                <tr><td>I-04</td><td>ROI 右键四命令无接线</td><td><strong>已核实非缺口</strong>：命令在控件内实现并自绑定，我方经 <code>NativeRoiMenus</code>（<code>NativeRoiAttachment.Commands.cs:36</code>）接删除/粘贴</td><td>已关闭</td></tr>
                 <tr><td>I-05</td><td>绘制态命中开关口径（已修）</td><td>原厂只关 host 级、子元素仍可点；我方原先整层关，绘制中手柄会被冻住。现改为 <code>ROIHitTestVisible=ROIVisible</code>，绘制态交给控件模板触发器</td><td>已完成</td></tr>
             </tbody>
         </table>
@@ -457,7 +457,7 @@
 <section class="card">
     <h2>历史演进</h2>
         <h3>2026-11-29 图像显示控件分层取证</h3>
-        <p>把"图像显示控件到底怎么分层"从推测改成①级证据：原厂 <code>ImageViewBox.xaml</code> 是一个 <code>Grid</code> 内按 z 序叠 9 层——<code>mapcanvas</code>（视口/棋盘底，L1）、<code>viewbox→VGrid→ImageLayers→sImage</code>（图像层，L2）、<code>ShapeItemsPage</code>（结果层，L3）、<code>ROIItemsPage</code>（ROI 交互层，L4）、<code>mExtenView</code>（扩展画布，L5）、<code>ExtenAbove→pointsImage</code>（点集位图，L6）、<code>above</code>（控件空间网格，L7）、<code>MousePanel</code>（状态栏，L8）、SPLOT/Addition 两个 <code>ContentControl</code>（替换视图与注入内容，L9）；命中测试按层开关（<code>ShapeHitTestVisible</code>/<code>ROIHitTestVisible</code>）、绘制态用 <code>IsHitTestVisibleOfHost</code> 只关宿主；线宽由 <code>ThicknessScale = ViewBoxScale * ImageScale</code> 补偿；缩放/平移是 <code>ScaleTransform+TranslateTransform</code> 作用于 L2–L5。我方同结构整体迁移（XAML 行号一致），结果/ROI/点集三层已消费，扩展画布、网格、替换视图/注入内容、ROI 右键四命令四类未接线，登记为 I-01～I-04；绘制态开关口径差异登记 I-05。</p>
+        <p>把"图像显示控件到底怎么分层"从推测改成①级证据：原厂 <code>ImageViewBox.xaml</code> 是一个 <code>Grid</code> 内按 z 序叠 9 层——<code>mapcanvas</code>（视口/棋盘底，L1）、<code>viewbox→VGrid→ImageLayers→sImage</code>（图像层，L2）、<code>ShapeItemsPage</code>（结果层，L3）、<code>ROIItemsPage</code>（ROI 交互层，L4）、<code>mExtenView</code>（扩展画布，L5）、<code>ExtenAbove→pointsImage</code>（点集位图，L6）、<code>above</code>（控件空间网格，L7）、<code>MousePanel</code>（状态栏，L8）、SPLOT/Addition 两个 <code>ContentControl</code>（替换视图与注入内容，L9）；命中测试按层开关（<code>ShapeHitTestVisible</code>/<code>ROIHitTestVisible</code>）、绘制态用 <code>IsHitTestVisibleOfHost</code> 只关宿主；线宽由 <code>ThicknessScale = ViewBoxScale * ImageScale</code> 补偿；缩放/平移是 <code>ScaleTransform+TranslateTransform</code> 作用于 L2–L5。我方同结构整体迁移（XAML 行号一致）：结果、ROI、点集、网格四层已生效；扩展画布 <code>ExtenAbove</code> 是给宿主的公开注入面（无外部调用属正常）；ROI 复制/粘贴/锁定命令在控件内实现并自绑定，我方再经 <code>NativeRoiMenus</code> 接删除与粘贴。真正未移植的只有 <code>IAdditionService</code>（<code>.cs:1490</code>）——没有它，<code>SplotVis</code> 替换视图与 <code>Addition</code> 注入两层无实现方（I-03）。绘制态命中口径已按原厂改为只关 host 级（I-05 已完成）。<span class="unknown">更正记录</span>：本段初版曾把扩展画布、网格、ROI 命令列为"未接线"，那是把 <code>Controls/Native/Display/ImageViewport</code> 排除在搜索范围外造成的误判，已复核更正。</p>
         <h3>2026-11-29 卡尺框角色接线</h3>
         <p>原厂圆查找/直线查找的结果显示各有「卡尺框」「卡尺框检测区」两行（<code>IMVSCircleFindModuDisplay.xml</code> 的 <code>CaliperBox</code> / <code>DetectCaliperBox</code>，rect，#0000ff / #ff0000），我方此前只有外观槽位 <code>ResultDisplayAppearance.CaliperBox</code> / <code>DetectCaliperBox</code> 与结果端口，<strong>渲染端没有角色映射、工具也不发布几何组</strong>，等于两行开关无效。本次把链路补全：<code>ResultGeometryRole</code> 增两个角色 → <code>ResultWorkspacePresenter.RoiStyle</code> 映射到对应槽位 → 圆查找/直线查找输出实现 <code>IToolResultGeometryOutput</code>，把本次实际卡尺框按 <code>RoiDeclarations.Shape</code> 的 rectangle 发布（检测区＝实际参与拟合的框）。用例：<code>Tools.Find.Tests</code> 新增 2 条几何组断言（47 → 49 全绿）。</p>
         <p>同一批还修了<strong>主图形形状</strong>：原厂圆查找「圆结果」是 <code>Type="circle"</code>（<code>IMVSCircleFindModuDisplay.xml:18</code>）、直线查找「直线结果」是 <code>Type="line"</code>（<code>IMVSLineFindModuDisplay.xml:18</code>），我方 <code>ResultDisplayDescriptor</code> 只有矩形四件套，等于把圆画成外接矩形。现给描述符增可选 <code>Circle</code>/<code>Line</code> 路径，声明期校验几何种类（错种类直接抛，不静默画错形状），渲染端按声明选形状；两个工具各补 1 条声明用例（49 → 51）。</p>

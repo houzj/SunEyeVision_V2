@@ -1,3 +1,12 @@
+**2026-11-30 P2 ③ 剪贴板与改名撤销粒度对照完成（两处补齐、两处保留差异）**：
+原件证据：`DataForUI/Clipboard.cs:16-61`（单例、先清后加、`Position` 复制锚点、`ClearByModuleName`）、`VmModuleBaseDecorator.cs:642-712`（复制）/`:733-820`（粘贴落点）、`ReNameUnRedoOperation.cs` + `UnRedo_NameData.cs` + `VmModuleBaseDecorator.cs:363-400`（改名一次一历史、禁用字符）。
+对照结论：我方 `MainWindowViewModel.CanvasClipboard.cs` 与原件一致——单份剪贴板（先清后设）、复制锚点=首节点左上、Ctrl+V 落点=锚点+(100,100) 且 5px 对齐、右缘 4850（`DiagramPageWidth 5000 - 150`）夹紧、多节点保相对偏移、整次粘贴一个撤销步（原件为一次 `RootOperation{CopyModule}`）、删除来源即作废（`NodesDeleted`，原件 `ClearByModuleName`）、切换方案清空（原件 `ProjectManager.cs:460/760`）、粘贴失败不留历史（原件 `DeleteLastOperation`）。
+补齐两处：① `GraphEditDraft.RenameNode` 增加原件禁用字符 `? ; . [ ] < > ( ) \`` 校验（原先只校验 1–64 字符），命中抛 `ArgumentException`，画布侧落到状态栏并取消改名；② `CopyCanvasSelection` 空选中改为静默返回 false（原件无提示；原实现会因 `selected[0]` 抛越界并写“复制节点失败：索引超出范围”）。
+用例：新增 `tests/SunEyeVision.WorkflowGraph.Tests/NodeRenameTests.cs` 3 条（禁用字符全枚举+无历史、合法改名一个撤销步且可撤销重做、空名/未变更不产生历史）。
+保留差异（已入台账）：单节点复制原件不写 `Position`（Ctrl+V 会落到旧锚点，判定为原件疏漏，我方按本次复制节点偏移）；运行中复制原件弹“方案执行中，无法操作，请先停止执行方案。”，我方沿用画布整体禁用（静默）。
+验证：全量 Release 0 错误；WorkflowGraph 52/52、UI.Framework 179/179。
+P2 剩余与阻塞：② 节点菜单统一（原件 `DiagramPage.xaml:183` 的 `Items` 构造点仍未取证）→ 需原厂实机快照；④ 防呆原因定位（原件只有模块级 `VmModule.IsReady` → “Param not Complete”，**没有“运行前拦截并定位节点”的证据**，我方 `WorkflowRunAvailability` 属更严格自有判据，暂不动）；⑤ 删 `RebindingReason`（`CandidateInputValidation.cs:72` 已注明仍由全局变量生产端写入，随 P4 变量线一起动）；⑥ 权限只读态（需用户定 R3/R4）；导入流程/Group 待实机取证。
+
 **2026-11-30 注释框按原件对齐（P2 ①收口，创建手势与开关形态差异已消除）**：
 补四处此前漏读的证据并逐项落地：`commentboxstyle.xaml:58-95`（八向缩放手柄、右键置顶/置底/删除、`Delete` 键、文本 `MaxLength=200`/`AcceptsReturn`）、`commentsetting.xaml:92-116`（面板为绘制+置顶+置底+清空）、`DiagramPage.xaml.cs:250-310`（注释层显隐默认 false；批量置顶/置底/清空先确认）、`CommentBox.cs:148-160/368-380`（进入编辑清默认文案；层级 1→不透明、0→0.3）。
 改动：① 入口改为工具栏「注释」开关（`WorkflowSearchControl`，与搜索开关互斥），展开面板含绘制/置顶/置底/清空，图标用原件 `ic_note_edit`/`ic_note_drawnotebox`/`ic_note_top`/`ic_note_bottom`/`ic_清空图片`；② 创建改为画布框选（≥20×20，建成自动退出绘制），删除空白右键“添加批注”入口；③ 层级由逐层上移/下移改为原件两层语义（`SetCommentLayer`/`SetAllCommentsLayer`）并按层级给 1.0/0.3 透明度；④ 新增八向缩放（松手提交、最小 20×20）；⑤ 注释层默认隐藏；⑥ 单条右键改为置顶/置底/删除，补 `Delete` 键删除。

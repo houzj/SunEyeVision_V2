@@ -30,6 +30,8 @@ public partial class MainWindowViewModel
         try
         {
             var selected=canvas.Nodes.Where(node=>node.IsSelected).ToArray();
+            // 原件无选中时不复制也不提示（CopyItemCommand 只处理被点中的模块）。
+            if(selected.Length==0)return false;
             var fragment=session.CaptureNodeClipboard(tab.CurrentWorkflowId,selected.Select(node=>node.Definition).ToArray());
             var topLeft=selected[0].NodeRect.TopLeft;
             ClearCanvasClipboard();_canvasClipboard=fragment;_canvasClipboardOwner=session;_canvasClipboardCanvas=canvas;

@@ -141,12 +141,16 @@ public sealed class GraphEditDraft
         if (index < 0) throw new InvalidOperationException("批注不属于当前流程。");
         _comments[index] = _comments[index] with { Width = width, Height = height };
     }
+    /// <summary>原件 VmModuleBaseDecorator.cs:363-400 的改名：禁用字符、空名拒绝，成功后作为一次历史提交。</summary>
     public void RenameNode(NodeDefinition node, string displayName)
     {
         EnsureMutable(); ArgumentNullException.ThrowIfNull(node); ArgumentNullException.ThrowIfNull(displayName);
         if (!_nodes.Any(candidate => ReferenceEquals(candidate, node))) throw new InvalidOperationException("节点不属于当前流程。");
         var value = displayName.Trim();
         if (value.Length is 0 or > 64) throw new ArgumentException("节点名称须为1至64个字符。", nameof(displayName));
+        // 原件拒绝的字符：? ; . [ ] < > ( ) `（VmModuleBaseDecorator.cs:366-370、Lang_ModuleNameErrorInclude）。
+        var invalid = value.FirstOrDefault(character => "?;.[]<>()`".Contains(character, StringComparison.Ordinal));
+        if (invalid != '\0') throw new ArgumentException($"节点名称不能包含字符 {invalid}。", nameof(displayName));
         if (value == node.DispName) _displayNames.Remove(node); else _displayNames[node] = value;
     }
 

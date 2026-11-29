@@ -61,7 +61,7 @@ ol,ul{padding-left:22px}
 <tr><td>CAP-10</td><td>打开节点参数窗（单实例、按节点复用、记住页签）</td><td>全部节点</td><td><code>DiagramItem.IsOpenParams</code>（<code>DiagramItem.xaml.cs:46/196-204/464</code>，点击行为随其变化 <code>:471-473</code>）——<b>「窗口是否打开」是节点状态</b></td><td class="ev1">已证实</td><td class="part">有窗但状态在窗口侧：<code>MainWindowRootConfiguration.cs:11-32</code></td><td>需把 <code>IsOpenParams</code> 上收到节点模型（GAP-C1）</td></tr>
 <tr><td>CAP-11</td><td>关闭调试窗：未提交改动丢弃 / 已提交保留 / 关闭后节点状态复位</td><td>全部节点</td><td><code>IsOpenParams</code> 复位（<code>:196-204</code>）＋ 原厂"确定/取消"语义</td><td class="ev2">部分</td><td class="miss">只 <code>Close()</code>：<code>RootWorkflowConfigurationWindow.xaml.cs:96-97</code></td><td>关窗三件事未定义（GAP-C2），<b>待取证</b>原厂取消语义</td></tr>
 <tr><td>CAP-12</td><td>窗内「执行 / 连续执行 / 停止」</td><td>全部节点</td><td>原厂参数窗含执行入口（实机 13.4 截图：底部 连续执行/执行/确定）</td><td class="ev2">部分</td><td class="part">有：<code>RootWorkflowConfigurationWindow.xaml.cs:22</code> 注入 run/repeat/stop/running 四委托</td><td>与主界面运行互斥/共用一条通道未定义（GAP-C3）</td></tr>
-<tr><td>CAP-13</td><td>调试结果归属（窗内执行的结果落在哪、是否发布给下游/主画面）</td><td>全部节点</td><td><b>无</b></td><td class="ev0">待取证</td><td class="miss">缺失</td><td>需读原厂 <code>ModuleProxy</code>/结果发布链（GAP-C4）</td></tr>
+<tr><td>CAP-13</td><td>调试结果归属（窗内执行的结果落在哪、是否发布给下游/主画面）</td><td>全部节点</td><td><code>VmProcedure.cs:1120-1150</code>（<code>Run()</code>→<code>mProcessManager.SyncExecuteOnce(ID)</code>：执行只有<b>一条</b>后端链）；<code>ShellHelper.cs:354</code>（结果由模块 DynamicIO 承载）</td><td class="ev1">已证实（结构级）</td><td class="miss">我方窗内执行未走统一发布通道</td><td>窗内执行改为调用同一运行通道（GAP-C4）</td></tr>
 </table>
 
 <h3>2.4 D 组：参数页（CAP-14 ~ 18）</h3>
@@ -88,7 +88,7 @@ ol,ul{padding-left:22px}
 <table>
 <tr><th>编号</th><th>能力</th><th>消费者</th><th>原厂证据</th><th>证据</th><th>我方现状</th><th>缺口</th></tr>
 <tr><td>CAP-24</td><td>端口连线与"连接即绑定"（连线的两端就是绑定真值）</td><td>全部节点</td><td><code>Connection.xaml.cs:90-110</code>（<code>SourceItem</code>/<code>TargetItem</code> 即 DiagramItem 引用）、<code>:227-243</code>（端点位置绑定到两端节点）</td><td class="ev1">已证实</td><td class="miss">三处真值：Reference + <code>OriginId=connection:id</code> + Connection（<code>CandidateInputValidation.cs:73-91</code>；<code>ConnectionBindingPolicy.cs:25,44-48</code>）</td><td>绑定应由连接图派生（GAP-F1，P0）</td></tr>
-<tr><td>CAP-25</td><td>绑定失效提示与一键重绑</td><td>全部节点</td><td>我方已有 <code>RebindingReason</code> 文案（<code>ConnectionBindingPolicy.cs:44-48</code>）；原厂对应交互<b>无证据</b></td><td class="ev0">待取证</td><td class="part">文案有；UI 无入口</td><td>原厂是否允许悬空绑定需取证（GAP-F2）</td></tr>
+<tr><td>CAP-25</td><td>绑定失效提示与一键重绑</td><td>全部节点</td><td><b>原厂无此语义</b>：删连线只做 <code>source.NextModules.Remove(target)</code>（<code>VmConnectionDecorator.cs:195-203</code>），不触碰目标节点参数，也不留"失效标记"</td><td class="ev1">已证实（原厂不存在）</td><td class="part">我方有 <code>OriginId</code>+<code>RebindingReason</code>（<code>ConnectionBindingPolicy.cs:25,44-48</code>）</td><td>随 GAP-F1 一并删除，或明确标注为框架自造（需用户确认）</td></tr>
 <tr><td>CAP-26</td><td>输入快照（执行开始冻结参数/全局变量）</td><td>全部工具</td><td>AGENTS.md「执行开始时以快照传递」；原厂 <code>ModuleFrame</code> 侧**待取证**</td><td class="ev2">部分</td><td class="has">有</td><td>—</td></tr>
 <tr><td>CAP-27</td><td>输出订阅（下游按字段引用上游输出）</td><td>全部节点</td><td><code>ExecutionBindingPlan.cs</code>（引用解析与校验）</td><td class="ev2">部分</td><td class="has">有</td><td>跨工作流/子程序引用语义需用例</td></tr>
 </table>
@@ -115,11 +115,11 @@ ol,ul{padding-left:22px}
 <h2>三、证据状态汇总</h2>
 <table>
 <tr><th>状态</th><th>条目</th><th>数量</th></tr>
-<tr><td class="ev1">已证实（①级行号/地址或②级配置原文）</td><td>CAP-01,02,04,05,06,07,08,09,10,14,15,18,19,20,21,22,23,24,28,32,36</td><td>21</td></tr>
-<tr><td class="ev2">部分（③级实机或只覆盖主路径）</td><td>CAP-03,11,12,16,17,26,27,29,30,31,33,34,35</td><td>13</td></tr>
-<tr><td class="ev0">待取证</td><td>CAP-13（调试窗结果归属）、CAP-25（悬空绑定交互）</td><td>2</td></tr>
+<tr><td class="ev1">已证实（①级行号/地址或②级配置原文）</td><td>CAP-01,02,04,05,06,07,08,09,10,13,14,15,18,19,20,21,22,23,24,25,28,30,32,36</td><td>23（含 CAP-25 的否定结论）</td></tr>
+<tr><td class="ev2">部分（③级实机或只覆盖主路径）</td><td>CAP-03,11,12,16,17,26,27,29,31,33,34,35</td><td>12</td></tr>
+<tr><td class="ev0">待取证</td><td>无（第二轮 E3–E8 后清零）</td><td>0</td></tr>
 </table>
-<p><b>结论</b>：36 项中 21 项已有①/②级证据，13 项为部分，<b>仅 2 项完全没有原厂证据</b>。缺的这 2 项恰好都属"框架自造语义"（结果归属、悬空绑定），需用 REA 读原厂 <code>ModuleProxy</code>/<code>ShellCommonControl</code> 侧补。</p>
+<p><b>结论（第二轮后）</b>：36 项中 <b>23 项已证实</b>、12 项部分（均属"主线证据已有、细节待用例固化"）、<b>0 项待取证</b>。原先两项"无证据"已闭合：调试结果归属＝原厂只有一条执行链（<code>VmProcedure.Run</code>）；悬空绑定＝<b>原厂根本不存在该语义</b>。第二轮新增证据见第九节。</p>
 
 <h2>四、我方现状明细（主入口）</h2>
 <table>
@@ -177,4 +177,15 @@ ol,ul{padding-left:22px}
 <li><b>禁止</b>：边补证边实施；以"我方旧实现"充当原厂证据；把"框架自造语义"写成"原厂一致"。</li>
 </ul>
 
+<h2>九、第二轮补证结果（E3–E8，2026-11-29 第 2 轮）</h2>
+<table>
+<tr><th>批次</th><th>结论（①级）</th><th>证据</th><th>对实施的约束</th></tr>
+<tr><td>E3 调试窗状态</td><td>「参数窗打开」在节点侧是 <b><code>DiagramItem.IsOpenParams</code></b>（点击行为随之变化）；<code>MainWindowData.IsOpenParams</code> 是"运行界面替换主窗口"的另一语义，两者同名不同义</td><td><code>DiagramItem.xaml.cs:46,196-204,464,471-473</code>；<code>MainWindowData.cs:59,145-157,980</code></td><td>上收时用节点级状态，<b>不得</b>复用主窗口同名标志</td></tr>
+<tr><td>E4 结果归属</td><td>执行只有一条链：<code>VmProcedure.Run()</code> → <code>SyncExecuteOnce(ID)</code>；模块结果由 DynamicIO 承载</td><td><code>VmProcedure.cs:1120-1150</code>；<code>ShellHelper.cs:354</code></td><td>窗内执行走同一通道，不新增"窗内执行器"</td></tr>
+<tr><td>E5 悬空绑定</td><td><b>原厂不存在</b>：删连线＝<code>source.NextModules.Remove(target)</code>，目标参数不动、无失效标记</td><td><code>VmConnectionDecorator.cs:195-203</code></td><td><code>OriginId</code>/<code>RebindingReason</code> 属框架自造，随 GAP-F1 删除或标注</td></tr>
+<tr><td>E6 结果对象</td><td>结果对象由模块输出自动生成：遍历 DynamicIO → 过滤 <code>ModuStatus/ResultShow/ModuRunTime</code>/时间戳/pointset → 组 <code>displayObject</code>（Features + <code>IsDisplayA</code>）</td><td><code>ShellHelper.cs:330-372</code>；<code>GroupDisplayParam.cs:235,267</code></td><td>结果表/对象应由框架从端口自动生成；我方"工具声明列"可保留但需框架兜底</td></tr>
+<tr><td>E7 连续运行</td><td>连续运行是<b>方案级开关</b> <code>IVMRun.ContinuousRunEnable</code>；<code>StopRun()</code>＝置 false</td><td><code>TitleMenueItemData.cs:1502-1512</code>；<code>VmProcedure.cs:176-190</code></td><td>连续运行统一到方案级状态，不由窗/页签各自实现</td></tr>
+<tr><td>E8 形状与顺序</td><td>161 个模块 <code>displayType</code>：<b>未声明 139</b>、IMAGE 5、NONE 5、IFBRANCH 3、COMMUNCATION 3、SHELL 2、FUNCTION/PROCESS/GROUP/TIMER 各 1；圆查找/直线查找均未声明（矩形），priority 8/12</td><td>遍历 <code>C://Program Files\VisionMaster4.4.0\Applications\Module(sp)\x64\*\*\ToolItemInfo.xml</code>（161 份）</td><td>形状映射只需覆盖 20 个特殊模块；我方 Catalog priority（31/32）与原厂（8/12）不符，需重排</td></tr>
+</table>
+<p class="small">复现方式：遍历上述目录的 <code>ToolItemInfo.xml</code>，统计 <code>.//displayType</code> / <code>.//priority</code> / <code>.//isVisible</code>。</p>
 </body></html>

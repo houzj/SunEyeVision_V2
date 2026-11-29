@@ -79,9 +79,11 @@ public static class SolutionDocumentReader
             throw new JsonException("Configuration requires the same ToolId and exact fields.");
         var fieldsElement=value.GetProperty("Fields");
         var declaredPorts=ToolFieldSpace.Combine(declared.Schema,declared.SettingsSchema,declared.DisplaySchema).ToArray();
-        var fields=DeclaredFieldJson.Read(declared,fieldsElement,false,ignoreUnknown:true)
+        // 动态子项（原厂 IDynamicChild）展开前，槽位端口尚未声明，未知身份要容忍；
+        // 非动态工具没有"待展开"的端口，读入即严格：未知字段直接拒绝，避免静默丢数据。
+        var fields=DeclaredFieldJson.Read(declared,fieldsElement,false,ignoreUnknown:expandSettings is not null)
             .ToDictionary(pair=>pair.Key,pair=>pair.Value,StringComparer.Ordinal);
-        // 动态子项（原厂 IDynamicChild）：先按静态声明读取数量，再按节点条数展开设置端口并重新解析。
+        // 动态子项：先按静态声明读取数量，再按节点条数展开设置端口并重新解析。
         if(expandSettings is not null)
         {
             var probe=new SunEyeVision.Plugin.Contracts.FieldSettings(declaredPorts,fields);
@@ -90,9 +92,10 @@ public static class SolutionDocumentReader
             {
                 declared=declared.WithSettingsSchema(expanded);
                 declaredPorts=ToolFieldSpace.Combine(declared.Schema,declared.SettingsSchema,declared.DisplaySchema).ToArray();
-                fields=DeclaredFieldJson.Read(declared,fieldsElement,false,ignoreUnknown:true)
-                    .ToDictionary(pair=>pair.Key,pair=>pair.Value,StringComparer.Ordinal);
             }
+            // 展开完成后（无论端口是否变化）再严格解析一次：仍然未知的身份说明方案里有脏字段，必须报错。
+            fields=DeclaredFieldJson.Read(declared,fieldsElement,false,ignoreUnknown:false)
+                .ToDictionary(pair=>pair.Key,pair=>pair.Value,StringComparer.Ordinal);
         }
         // 原件显示特性取值是"每个特性独立回退"：读不到就给类型默认值
         // （ObjectBase.cs:861-885 的 GetValueByType → GetDefaultValue），根本没有 Required 维度，

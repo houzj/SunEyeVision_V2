@@ -54,4 +54,31 @@ public sealed partial class DocumentSession
             finally { _preparing = false; }
         }
     }
+
+    /// <summary>
+    /// 根流程"能不能运行"的唯一判定：结构问题 + 逐节点就绪问题，每条都定位到"流程:序号 节点名 原因"。
+    /// 各运行入口（工具栏 / 页签 / 概览 / 连续运行）只渲染本方法的结果，不再各自写判断。
+    /// </summary>
+    public WorkflowRunAvailability GetWorkflowRunAvailability(string workflowId)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(workflowId);
+        EnsureOwnerCanEdit();
+        WorkflowDefinition flow;
+        lock (_gate)
+            flow = Document.Workflows.SingleOrDefault(item => item.Id == workflowId)
+                ?? throw new InvalidOperationException("流程不存在：" + workflowId);
+        var blockers = new List<WorkflowRunBlocker>();
+        if (flow.IsSubroutine)
+            blockers.Add(new(workflowId, flow.Name, string.Empty, -1, string.Empty, "子流程不能从根运行入口执行。"));
+        else if (flow.Nodes.Count == 0)
+            blockers.Add(new(workflowId, flow.Name, string.Empty, -1, string.Empty, "流程没有可执行节点。"));
+        if (blockers.Count != 0) return new(workflowId, blockers.AsReadOnly());
+        foreach (var issue in CheckWorkflowReadiness(workflowId))
+        {
+            var node = FindNode(workflowId, issue.Node.NodeId);
+            blockers.Add(new(workflowId, flow.Name, issue.Node.NodeId,
+                node?.GlobalIndex ?? -1, node?.DispName ?? issue.Node.NodeId, issue.Message));
+        }
+        return new(workflowId, blockers.AsReadOnly());
+    }
 }

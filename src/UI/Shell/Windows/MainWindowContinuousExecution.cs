@@ -46,7 +46,7 @@ public partial class MainWindowViewModel
    {
     var root=session.GetWorkflows().Single(flow=>flow.Id==id&&!flow.IsSubroutine);
     if(root.Nodes.Count==0)throw new InvalidOperationException("根流程没有可执行节点："+root.Name);
-    var issues=session.CheckWorkflowReadiness(id);if(issues.Count!=0)throw new InvalidOperationException(root.Name+"："+string.Join("；",issues.Select(issue=>issue.Message)));
+    var issues=session.GetWorkflowRunAvailability(id);if(!issues.CanRun)throw new InvalidOperationException(issues.Summary);
    }
    var dispatcher=System.Windows.Application.Current?.Dispatcher??Dispatcher.CurrentDispatcher;
    void Post(Action action)

@@ -101,6 +101,13 @@ public partial class MainWindowViewModel
   if(_formalRunTask is not null||IsRunning)throw new InvalidOperationException("方案已有正式运行，请先停止并等待排空。");
   var session=DocumentManager.CurrentSession??throw new InvalidOperationException("当前没有方案。");
   if(!CanEditRootWorkspaceState||IsDebugWindowOpen&&!allowDebugWindow)throw new InvalidOperationException("请先处理参数编辑和方案切换后再运行。");
+  // 唯一可运行判定：任何入口（工具栏/页签/概览/导航）都在这里被同一份结果拦住，
+  // 提示带"流程:序号 节点名 原因"，不再由各入口各自判断。
+  foreach(var workflowId in workflowIds)
+  {
+   var availability=session.GetWorkflowRunAvailability(workflowId);
+   if(!availability.CanRun)throw new InvalidOperationException(availability.Summary);
+  }
   if(!TryCommitSolutionEditors(out var error))throw new InvalidOperationException(error);
   _formalRunTask=RunFormalBatchCoreAsync(session,workflowIds,navigationDirection);
   try{await _formalRunTask;}finally{_formalRunTask=null;}

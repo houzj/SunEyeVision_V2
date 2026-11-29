@@ -984,9 +984,28 @@ SplitterPosition = position;
         {
             var tab=WorkflowTabViewModel.SelectedTab;
             if(tab is null||tab.IsInSubroutine){StatusText="只能运行当前实际根流程。";return;}
+            // 不可运行先给结论并定位节点：文案与页签/概览/连续运行同源，不再由各入口各自拼。
+            try{if(!SelectFirstBlocker(tab.RootWorkflowId))return;}
+            catch(Exception error){StatusText="运行检查失败："+error.Message;AddLog(StatusText);return;}
             try{await RunFormalWorkflowsAsync(new[]{tab.RootWorkflowId});}
             catch(OperationCanceledException){StatusText="正式运行已取消并排空。";}
             catch(Exception error){StatusText="正式运行失败："+error.Message;AddLog(StatusText);}
+        }
+
+        /// <summary>有不可运行项时：状态栏给出定位文案，并选中第一个阻塞节点；返回是否可继续运行。</summary>
+        private bool SelectFirstBlocker(string workflowId)
+        {
+            var session=DocumentManager.CurrentSession;
+            if(session is null)return true;
+            var availability=session.GetWorkflowRunAvailability(workflowId);
+            if(availability.CanRun)return true;
+            StatusText="不能运行："+availability.Summary;AddLog(StatusText);
+            var first=availability.Blockers[0];
+            if(!string.IsNullOrEmpty(first.NodeId)&&session.FindNode(first.WorkflowId,first.NodeId) is {} node)
+            {
+                try{SelectedNode=node;}catch(InvalidOperationException){/* 节点不在当前页签时只给文案 */}
+            }
+            return false;
         }
 
         private void ExecuteStopWorkflow()

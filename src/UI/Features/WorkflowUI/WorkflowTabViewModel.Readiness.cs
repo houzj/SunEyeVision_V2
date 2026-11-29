@@ -18,7 +18,7 @@ public partial class WorkflowTabViewModel
  {
   if(IsRunning)return;
   IReadOnlyList<string> errors;
-  try{errors=_canvasSession is null?new[]{"没有实际方案会话。"}:RootWorkflowNodes.Count==0?new[]{"流程没有可执行节点。"}:_canvasSession.CheckWorkflowReadiness(Id).Select(issue=>issue.Node.NodeId+"："+issue.Message).ToArray();}
+  try{errors=_canvasSession is null?new[]{"没有实际方案会话。"}:_canvasSession.GetWorkflowRunAvailability(Id).Blockers.Select(blocker=>blocker.Text).ToArray();}
   catch(InvalidOperationException error){errors=new[]{error.Message};}
   _rootConfigurationErrors=errors;
   OnPropertyChanged(nameof(RootConfigurationErrors));OnPropertyChanged(nameof(IsRootConfigurationReady));OnPropertyChanged(nameof(RootConfigurationSummary));OnPropertyChanged(nameof(RootSettings));OnPropertyChanged(nameof(RootWorkflowNodes));

@@ -447,7 +447,7 @@
                 <tr><td>GAP-06</td><td>调试窗执行与流程执行两条通道</td><td>窗内结果与主界面口径不一致</td><td>P3</td></tr>
                 <tr><td>I-01</td><td>扩展画布 <code>ExtenAbove</code> 无外部消费</td><td><strong>已核实非缺口</strong>：它是给宿主的公开注入入口（<code>.cs:406</code>），按需使用，不需要产品到处调用</td><td>已关闭</td></tr>
                 <tr><td>I-02</td><td>网格层无消费</td><td><strong>已核实非缺口</strong>：默认可见并在布局/缩放后自动重算（<code>.cs:100,2138-2143</code>）</td><td>已关闭</td></tr>
-                <tr><td>I-03</td><td>替换视图 / Addition 注入层无实现方</td><td>原厂经 <code>IAdditionService</code> 取注入实例（<code>.cs:1490</code>），该服务我方未移植；频谱类替换视图与宿主注入内容两条通道不可用</td><td>P4（需先定服务契约）</td></tr>
+                <tr><td>I-03</td><td>替换视图 / Addition 注入层无实现方</td><td><strong>已核实为控件级扩展点，不是框架缺口</strong>：注入实例由具体 ROI 控件消费——<code>AlgorithmTabRoot.AdditionDataCommandExecute</code> 把 <code>IImageViewAddition</code> 交给 <code>IROISelecterAddition.CloundAddition</code>（点云）或 <code>IROISelecterAdditionW.WplotAddition</code>（波形）（<code>AlgorithmTabRoot.cs:545-556</code>）。我方尚未迁移这两类 ROI 控件，故无消费方；迁移时应随控件一起接，不在框架层预置</td><td>随对应控件迁移</td></tr>
                 <tr><td>I-04</td><td>ROI 右键四命令无接线</td><td><strong>已核实非缺口</strong>：命令在控件内实现并自绑定，我方经 <code>NativeRoiMenus</code>（<code>NativeRoiAttachment.Commands.cs:36</code>）接删除/粘贴</td><td>已关闭</td></tr>
                 <tr><td>I-05</td><td>绘制态命中开关口径（已修）</td><td>原厂只关 host 级、子元素仍可点；我方原先整层关，绘制中手柄会被冻住。现改为 <code>ROIHitTestVisible=ROIVisible</code>，绘制态交给控件模板触发器</td><td>已完成</td></tr>
             </tbody>

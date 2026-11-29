@@ -2271,6 +2271,21 @@ blockquote{border-left:4px solid #e2b13c;background:#fffaf0;margin:12px 0;paddin
 <tr><td>页签索引记忆</td><td><code>ModuleDisplayDecorator.cs:40</code></td><td class="miss">无</td><td>迁移 + 实机确认跨节点行为</td></tr>
 </table>
 
+<h3>8.5 圆查找/直线查找卡尺整链（2026-11-29，B1–B4）</h3>
+<p>证据：<code>docs/07-工具逆向/圆查找与直线查找-卡尺迁移原厂取证-20261129-043057.html</code> 第 13 节（实机 24 张 + XML/Cs 行号）。状态三分：<span class="ok">已有</span>、<span class="part">部分</span>、<span class="miss">缺</span>。</p>
+<table>
+<tr><th>能力</th><th>原厂证据</th><th>我方现状</th><th>消费者</th><th>状态</th></tr>
+<tr><td>ROI 文档承载卡尺形状</td><td><code>ROISelection</code> 的 LineCaliper/CircleCaliper/SectorCaliper（AlgorithmTab.xml:21）</td><td><code>RoiDocumentValue.ShapeType</code> 增卡尺字段，<code>ValidateShape</code> 按执行端口径校验（宽≥1/高≥3/数量≥1/半径>0/角度 0–2π）</td><td>圆查找/直线查找及后续卡尺工具</td><td class="ok">已有</td></tr>
+<tr><td>卡尺框排布与栅格化</td><td><code>LineCaliperROI.cs:483-519</code>、<code>CircleCaliperROI.cs:530-556</code></td><td><code>RoiCaliperBoxes</code>（契约层）+ <code>RoiDocumentRasterizer</code> 三分支逐框求并集（HOperatorSet.Union2）</td><td>参数页、结果显示、执行端</td><td class="ok">已有（11 条几何用例）</td></tr>
+<tr><td>ROISelecter 形状行与整图按钮</td><td>圆 4 按钮 / 线 1 按钮（13.2/13.3 实机）；<code>FullScreenEnable</code></td><td><code>RoiEditDeclaration.RoiShapes</code> + 新增 <code>FullScreenEnable</code>；<code>NativeRoiEditHost</code> 据此决定 <code>AllowUnboundFullDomain</code></td><td>所有 ROI 组工具</td><td class="ok">已有</td></tr>
+<tr><td>继承档位（四档/两档）</td><td><code>Group.xml:1308-1333</code> / <code>:983-1030</code>；13.9 实机行集</td><td><code>InheritOptions</code> + <code>NativeRoiUiDraftControls</code> 档位→行集合映射；圆四档、线两档</td><td>圆查找/直线查找</td><td class="ok">已有</td></tr>
+<tr><td>高级参数折叠（原厂 Expand）</td><td>圆 4 行 / 线 5 行（13.6 实机）；<code>Expand.cs:13-33</code></td><td><code>FieldLayout.Advanced</code> → 底部「高级参数」折叠；折叠行整行隐藏</td><td>圆查找/直线查找</td><td class="ok">已有</td></tr>
+<tr><td>条件行（初定位 / 角度约束）</td><td><code>CoarseDetectFlag</code> 触发器、<code>LineAngleEnable</code> 触发器</td><td><code>FieldLayout.VisibleWhen</code>（声明层 + 真实会话用例）</td><td>圆查找/直线查找</td><td class="ok">已有</td></tr>
+<tr><td>结果显示对象行（11/7/9）</td><td><code>Tab_Image Display</code> + <code>Display.xml</code> 色值</td><td>显示字段按分组消费声明；<code>ResultDisplayAppearance</code> 增 CaliperBox/DetectCaliperBox 槽位；基准点/运行点挂位置修正门</td><td>圆查找/直线查找</td><td class="part">已有声明，绘制待 S7</td></tr>
+<tr><td>卡尺框/ROI/Annulus/BlindPolygon 输出</td><td><code>CircleFindResult</code>/<code>LineFindResult</code> 成员</td><td>端口已声明（rect 序列 / 扇环序列 / 屏蔽区点与字符串）</td><td>圆查找/直线查找</td><td class="part">端口已有，数值待 S7</td></tr>
+<tr><td>显示样式弹窗「粗细」口径</td><td>界面读数 1.00 vs <code>Display.xml linewidth="2"</code>（13.14）</td><td>按 XML 2 落地，界面读数差异登记待裁决</td><td>圆查找/直线查找</td><td class="part">待用户裁决</td></tr>
+</table>
+
 <h2>九、台账 B · 工具台账</h2>
 <p>行数含工具全部 .cs（不含 bin/obj）。"原件模块"未标注者为<strong>待确认</strong>。</p>
 <table>

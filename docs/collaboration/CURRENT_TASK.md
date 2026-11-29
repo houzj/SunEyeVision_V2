@@ -1,3 +1,10 @@
+**2026-11-29 B1 启动：桌面自动化可用性已确认，取证流程未完成**：
+① **工具确认**：`agent-desktop` 在 `E:\SunEyeVision_V2\.tools\agent-desktop\agent-desktop.cmd`（当前工作区 `.tools` 内没有）。`launch` 原厂 `C:\Program Files\VisionMaster4.4.0\Applications\VisionMaster.exe` **成功**（pid 30528，V4.4.0），`snapshot` 可读到"引导窗口"与最近方案列表。
+② **卡点**：引导窗口需先关闭才能进主界面打开方案；`press ALT+F4` 被工具安全策略拒绝（`POLICY_DENIED`，需 `--force`，不擅自强制）；点关闭按钮后引导窗口仍在。VM 目前仍开着（pid 30528）。
+③ **下一会话的 B1 步骤（按序）**：设 `[Console]::OutputEncoding=[Text.Encoding]::UTF8`（否则中文乱码）→ `snapshot` 取最新 ref → 点引导窗口关闭 / 或直接用最近方案列表打开 `test.sol` → 单次运行 → 读两个独立模块的"模块耗时"与流程总耗时 → 总耗时≈max 为并行、≈sum 为串行 → 结论写入 09 执行文档 D-3。
+④ 备选取证：若 UI 路径反复受阻，改用原厂 SDK 程序集直接 `Run()` 并计时（`VmProcedure.Run` 同步返回，模块级耗时取结果对象的 `ModuRunTime`），避免界面依赖。
+
+
 **2026-11-29 A 批收口（A1 失效用例退役 + A4 基线入档）**：
 ① **A1 退役**：`Plugin.SDK.Tests/DesignTimeInitializationContractTests.cs` 唯一用例断言的 `tools/SunEyeVision.BlobAnalysis/Runtime/BlobPresentation.cs`、`Wpf/BlobEditorFactory.cs` 与 `presentation.graphics./texts./judgments.` 字符串在 Blob 工具内**全部不存在**（现结构为 `tools/SunEyeVision.Tool.BlobAnalysis/**`，`FieldLayout Layout` 在 `Parameters/BlobParameters.cs`，`CreateSettingsView/CreateResultView` 在 `BlobTool.cs`）。它守护的"工具不自拼呈现"已由 `IToolPresentationFactory` 接口（运行时准入强制）与 `All_registered_tools_expose_explicit_native_input_page_mappings` 等价覆盖，故退役而非改写（避免凭空造新期望）。复跑：Plugin.SDK **345/345**。
 ② **A4 入档**：`docs/09-现行文档/框架架构总览.html` 新增「验收基线（2026-11-29，单独运行）」表（16 个工程/过滤组合）与"未计入基线"三项说明；后续每批跑统一脚本，任一项低于基表即视为回退。

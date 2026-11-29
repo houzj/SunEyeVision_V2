@@ -82,8 +82,9 @@ public static class LineFindResultDisplay
         GraphicFields(ThroughLine, "贯穿线", green, visible: false);
         GraphicFields(Outline, "轮廓点", green, width: 1);
         GraphicFields(CheckZone, "检测区域", blue);
-        GraphicFields(CaliperBox, "卡尺框", blue);
-        GraphicFields(DetectCaliperBox, "卡尺框检测区", blue);
+        // 卡尺框粗细按原厂界面读数 1.00（13.14；Display.xml:66/82 声明 linewidth=2，留档）。
+        GraphicFields(CaliperBox, "卡尺框", blue, width: 1);
+        GraphicFields(DetectCaliperBox, "卡尺框检测区", blue, width: 1);
         GraphicFields(ReferencePoint, "基准点", green, width: 1);
         GraphicFields(RunPoint, "运行点", ng, width: 1);
         GraphicFields(BlindZone, "屏蔽区多边形", blue, .5);

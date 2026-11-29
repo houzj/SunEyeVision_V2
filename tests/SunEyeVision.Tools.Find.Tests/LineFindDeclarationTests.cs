@@ -129,6 +129,9 @@ public sealed class LineFindDeclarationTests
         Assert.DoesNotContain("文本", rows);
         Assert.False(LineFindResultDisplay.Defaults()
             .Get<bool>(LineFindResultDisplay.Field(LineFindResultDisplay.Text, "visible")));
+        // 卡尺框粗细按原厂界面读数 1.00（13.14 用户裁决）。
+        Assert.Equal(1d, LineFindResultDisplay.Defaults()
+            .Get<double>(LineFindResultDisplay.Field(LineFindResultDisplay.CaliperBox, "width")));
         // 贯穿线默认闭眼（Display.xml IsDisplay=false）。
         Assert.False(LineFindResultDisplay.Defaults()
             .Get<bool>(LineFindResultDisplay.Field(LineFindResultDisplay.ThroughLine, "visible")));

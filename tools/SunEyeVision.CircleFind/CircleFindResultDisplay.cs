@@ -80,9 +80,10 @@ public static class CircleFindResultDisplay
         GraphicFields(CentrePoint, "圆心点", green, width: 1);
         GraphicFields(Outline, "轮廓点", green, width: 1);
         GraphicFields(CheckZone, "检测区域", blue);
-        // CaliperBox / DetectCaliperBox：rect，#0000ff / #ff0000 / linewidth 2（Display.xml:60/76）。
-        GraphicFields(CaliperBox, "卡尺框", blue);
-        GraphicFields(DetectCaliperBox, "卡尺框检测区", blue);
+        // CaliperBox / DetectCaliperBox：rect，#0000ff / #ff0000。粗细按原厂界面读数 1.00
+        // （13.14 现场读数；Display.xml:60/76 声明的是 linewidth=2，作为原厂声明值留档）。
+        GraphicFields(CaliperBox, "卡尺框", blue, width: 1);
+        GraphicFields(DetectCaliperBox, "卡尺框检测区", blue, width: 1);
         // Fixtured Point #66ff00、Unfixtured Point #ff0000（Display.xml:110/122）；位置修正关闭时隐藏。
         GraphicFields(ReferencePoint, "基准点", green, width: 1);
         GraphicFields(RunPoint, "运行点", ng, width: 1);

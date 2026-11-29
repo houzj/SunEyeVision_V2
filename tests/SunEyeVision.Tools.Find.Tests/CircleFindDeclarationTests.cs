@@ -126,13 +126,14 @@ public sealed class CircleFindDeclarationTests
             "圆结果", "圆心点", "轮廓点", "检测区域", "卡尺框", "卡尺框检测区",
             "基准点", "运行点", "文本", "屏蔽区多边形", "扇环检测区域"
         }, rows);
-        // 显示行样式来自 Display.xml:60/76：卡尺框/卡尺框检测区 #0000ff、线宽 2。
+        // 显示行样式来自 Display.xml:60/76：卡尺框/卡尺框检测区 #0000ff；
+        // 粗细按原厂界面读数 1.00（13.14 用户裁决，XML 的 linewidth=2 仅留档）。
         var defaults = CircleFindResultDisplay.Defaults()
             .Get<RecordValue>(CircleFindResultDisplay.Field(CircleFindResultDisplay.CaliperBox, "ok"));
         Assert.Equal(0L, defaults.Get<long>("r"));
         Assert.Equal(0L, defaults.Get<long>("g"));
         Assert.Equal(255L, defaults.Get<long>("b"));
-        Assert.Equal(2d, CircleFindResultDisplay.Defaults()
+        Assert.Equal(1d, CircleFindResultDisplay.Defaults()
             .Get<double>(CircleFindResultDisplay.Field(CircleFindResultDisplay.CaliperBox, "width")));
     }
 

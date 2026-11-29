@@ -1,4 +1,11 @@
-**2026-11-29 新会话接续说明（当前对话上下文将满，交接给下一会话）**：
+**2026-11-29 A 批收口（A1 失效用例退役 + A4 基线入档）**：
+① **A1 退役**：`Plugin.SDK.Tests/DesignTimeInitializationContractTests.cs` 唯一用例断言的 `tools/SunEyeVision.BlobAnalysis/Runtime/BlobPresentation.cs`、`Wpf/BlobEditorFactory.cs` 与 `presentation.graphics./texts./judgments.` 字符串在 Blob 工具内**全部不存在**（现结构为 `tools/SunEyeVision.Tool.BlobAnalysis/**`，`FieldLayout Layout` 在 `Parameters/BlobParameters.cs`，`CreateSettingsView/CreateResultView` 在 `BlobTool.cs`）。它守护的"工具不自拼呈现"已由 `IToolPresentationFactory` 接口（运行时准入强制）与 `All_registered_tools_expose_explicit_native_input_page_mappings` 等价覆盖，故退役而非改写（避免凭空造新期望）。复跑：Plugin.SDK **345/345**。
+② **A4 入档**：`docs/09-现行文档/框架架构总览.html` 新增「验收基线（2026-11-29，单独运行）」表（16 个工程/过滤组合）与"未计入基线"三项说明；后续每批跑统一脚本，任一项低于基表即视为回退。
+③ **A4 脚本**：`Run-FrameworkAcceptance.ps1` 在全量构建前插入 `[0/2] 重建 Foundation`（`-t:Rebuild`），消除提交后 `Payload SHA mismatch` 假红；`-SkipBuild` 时跳过。冒烟：`-Only 执行 -SkipBuild` → Execution 27/27、脚本退出码 0。
+④ **A 批完成**。下一批 B1：原厂并发实机取证（两互不依赖慢模块计时）。
+
+
+**2026-11-29 新会话接续说明（历史记录，A 批已在此后收口）**：
 **当前批次：A（基线修复）→ 剩 2 项**：
 1. `Plugin.SDK.Tests` 的 `Blob_uses_declared_runtime_layout_and_presentation_factory` 是失效用例：断言的 `tools/SunEyeVision.BlobAnalysis/Runtime/BlobPresentation.cs`、`Wpf/BlobEditorFactory.cs` 全仓库已不存在（现为 `tools/SunEyeVision.Tool.BlobAnalysis/…`，`FieldLayout Layout` 在 `Parameters/BlobParameters.cs`）。处置二选一：重定向到现存文件，或退役该用例。
 2. A4：把绿灯基线写进 `docs/09-现行文档/框架架构总览.html`；并在 `scripts/verification/Run-FrameworkAcceptance.ps1` 里于构建前插入“提交后先 `dotnet build src/Foundation -c Release -t:Rebuild`”，否则每次提交后都会误报 `Payload SHA mismatch`。

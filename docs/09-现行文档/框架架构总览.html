@@ -211,6 +211,23 @@
             <tr><td>生命周期</td><td>租约、代次退役、关窗排空、资源释放</td><td><code>RuntimeGenerationLease</code>、<code>NativeRoiAttachment</code>、<code>DocumentSessionManager</code></td><td>已实现（调试窗生命周期见缺口）</td><td><code>Execution.Tests</code>、<code>Scope=Framework</code></td></tr>
         </tbody>
     </table>
+    <h3>验收基线（2026-11-29，单独运行）</h3>
+    <table>
+        <thead><tr><th>工程</th><th>通过数</th><th>工程</th><th>通过数</th></tr></thead>
+        <tbody>
+            <tr><td>Domain</td><td>30</td><td>Tools.Find</td><td>51</td></tr>
+            <tr><td>Identity</td><td>6</td><td>Tools.LogicData</td><td>98</td></tr>
+            <tr><td>Persistence</td><td>63</td><td>BlobAnalysis</td><td>156</td></tr>
+            <tr><td>CanonicalCodec</td><td>3</td><td>Tools.ImageProcessing</td><td>70</td></tr>
+            <tr><td>WorkflowGraph</td><td>43</td><td>Tools.Inspection</td><td>162</td></tr>
+            <tr><td>Execution</td><td>27</td><td>Tools.Measure</td><td>14</td></tr>
+            <tr><td>UI（Scope=Framework）</td><td>167</td><td>Plugin.SDK</td><td>345 / 345</td></tr>
+            <tr><td>UI（Tool=CircleFind|LineFind）</td><td>13</td><td>卡尺几何契约</td><td>8</td></tr>
+        </tbody>
+    </table>
+    <p><strong>已知未计入基线</strong>：`CanvasProjection` 2 项（测试宿主线程/显示前提，报"调用线程无法访问"）、`Application.Editing.Tests` 36 项（缺正式封包目录，既有环境前提）。`Plugin.SDK` 原 1 项失效用例（断言的 Blob 呈现文件与字符串已随重构消失）已退役，退役理由见任务卡。</p>
+    <p>每批改动后的比对方式：跑上面的统一脚本，任何一项低于本表即视为回退，先定位再继续。</p>
+
     <h3>统一验收方式</h3>
     <p>一条命令跑完所有能力域；任一域失败即退出码 1，矩阵与各域统计行同时打印：</p>
     <pre><code>scripts\verification\Run-FrameworkAcceptance.ps1</code></pre>

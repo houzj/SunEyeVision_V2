@@ -58,6 +58,11 @@ if ($Only -ne 'All') {
 }
 
 if (-not $SkipBuild) {
+    # 提交后程序集内的 commit 戳会与 HEAD 不一致，导致载荷准入报 Payload SHA mismatch；
+    # 先重建 Foundation 再全量构建，避免这类假红（2026-11-29 实测）。
+    Write-Host '[0/2] 重建 Foundation（消除提交戳不一致导致的载荷假红）' -ForegroundColor Cyan
+    dotnet build src/Foundation/SunEyeVision.Foundation.csproj -c Release -t:Rebuild --no-restore | Out-Host
+    if ($LASTEXITCODE -ne 0) { throw 'Foundation 重建失败，验收中止。' }
     Write-Host '[1/2] 全量 Release 构建（准入门槛：0 错误）' -ForegroundColor Cyan
     dotnet build SunEyeVision.slnx -c Release --no-restore | Out-Host
     if ($LASTEXITCODE -ne 0) { throw '全量 Release 构建失败，验收中止。' }

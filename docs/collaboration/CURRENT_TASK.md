@@ -1,3 +1,10 @@
+**2026-11-29 统一验收复跑：环境变量不是界面域失败主因，脚本调用方式待定位**：
+按上一轮结论把 `S2_PRODUCT_ROOT`/`S2_CASE_ROOT` 改为按工程注入（`Persistence`/`WorkflowGraph` 才注入）后重跑，矩阵**与之前完全一致**：UI.Framework 仍 124/167 失败、UI.FindTools 0/13、CanvasProjection 3/5、ShellLayout 2/5。
+① **同一工程单独运行全绿**：`dotnet test ... --filter Scope=Framework` → 167/167；`Tool=CircleFind|LineFind` → 13/13。已用"只加 `S2_CASE_ROOT`"复跑复现过 124 失败，但那不是全部原因——去掉两个变量后脚本内仍失败，说明**差异在脚本的调用方式**（PowerShell 5.1 子进程 `& dotnet ... 2>&1 | Out-String`），不是环境变量本身。
+② **未定位**：下一步把脚本改成"外部输出重定向到临时文件、由脚本读文件"，或直接调用与单独运行完全一致的命令行，逐项排除 `Out-String` 重定向、`DOTNET_CLI_UI_LANGUAGE=en`、父进程差异三个因素。
+③ **不得据此判定产品回归**：界面域在单独运行时全绿，脚本内失败无产品侧证据。
+④ **仍待按名核对**：PluginSDK 5 项、Tools.ImageProcessing 4、Tools.Inspection 14、Tools.Measure 3（这些在脚本内外数字一致，属真失败候选）。
+
 **2026-11-29 框架统一验收（首次整体验收，含发现的问题）**：
 执行 `scripts/verification/Run-FrameworkAcceptance.ps1 -SkipBuild`（构建另跑一次，0 错误 / 6293 警告），17 个工程/过滤组合结果：
 ① **通过（12）**：Domain 30/30、Identity 6/6、Persistence 63/63、CanonicalCodec 3/3、WorkflowGraph 43/43、Execution 27/27、Tools.Find 51/51、Tools.LogicData 98/98、BlobAnalysis 156/156；另 UI.Framework **167/167**（见③，需不带载荷变量复跑）。

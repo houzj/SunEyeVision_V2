@@ -26,7 +26,9 @@ $caseRoot = Join-Path $root '.testdata\acceptance-cases'
 New-Item -ItemType Directory -Force -Path $caseRoot | Out-Null
 # S2_CASE_ROOT 全局可用；S2_PRODUCT_ROOT 只对显式声明 NeedsPayload 的工程注入——
 # 全局注入会让各测试工程改走 Release 载荷准入，触发哈希校验而批量失败（2026-11-29 实测）。
-$env:S2_CASE_ROOT = $caseRoot
+# 这两个变量都只对声明需要的工程注入：全局注入会改变各测试工程的用例/载荷解析，
+# 导致与单独运行结果不一致（2026-11-29 实测：全局 S2_CASE_ROOT 让 UI 域 124 项失败）。
+Remove-Item Env:S2_CASE_ROOT -ErrorAction SilentlyContinue
 Remove-Item Env:S2_PRODUCT_ROOT -ErrorAction SilentlyContinue
 # dotnet test 输出切英文：Windows PowerShell 5.1 按 ANSI 解码外部程序的 UTF-8 输出，中文统计行会变乱码
 $env:DOTNET_CLI_UI_LANGUAGE = 'en'
@@ -35,9 +37,9 @@ $env:DOTNET_CLI_UI_LANGUAGE = 'en'
 $suites = @(
     @{ Domain = '契约与身份'; Suite = 'Domain';          Project = 'tests/SunEyeVision.Domain.Tests/SunEyeVision.Domain.Tests.csproj'; Filter = $null }
     @{ Domain = '契约与身份'; Suite = 'Identity';        Project = 'tests/SunEyeVision.Identity.Tests/SunEyeVision.Identity.Tests.csproj'; Filter = $null }
-    @{ Domain = '方案与持久化'; Suite = 'Persistence';   Project = 'tests/SunEyeVision.Persistence.Tests/SunEyeVision.Persistence.Tests.csproj'; Filter = $null }
+    @{ Domain = '方案与持久化'; Suite = 'Persistence';   Project = 'tests/SunEyeVision.Persistence.Tests/SunEyeVision.Persistence.Tests.csproj'; Filter = $null; NeedsCase = $true }
     @{ Domain = '方案与持久化'; Suite = 'CanonicalCodec';Project = 'tests/CanonicalCodec.Tests/CanonicalCodec.Tests.csproj'; Filter = $null }
-    @{ Domain = '图与编辑'; Suite = 'WorkflowGraph';     Project = 'tests/SunEyeVision.WorkflowGraph.Tests/SunEyeVision.WorkflowGraph.Tests.csproj'; Filter = $null; NeedsPayload = $true }
+    @{ Domain = '图与编辑'; Suite = 'WorkflowGraph';     Project = 'tests/SunEyeVision.WorkflowGraph.Tests/SunEyeVision.WorkflowGraph.Tests.csproj'; Filter = $null; NeedsPayload = $true; NeedsCase = $true }
     @{ Domain = '执行域'; Suite = 'Execution';           Project = 'tests/SunEyeVision.Execution.Tests/SunEyeVision.Execution.Tests.csproj'; Filter = $null }
     @{ Domain = '工具契约与算法'; Suite = 'PluginSDK';   Project = 'tests/SunEyeVision.Plugin.SDK.Tests/SunEyeVision.Plugin.SDK.Tests.csproj'; Filter = $null }
     @{ Domain = '工具契约与算法'; Suite = 'Tools.Find';  Project = 'tests/SunEyeVision.Tools.Find.Tests/SunEyeVision.Tools.Find.Tests.csproj'; Filter = $null }
@@ -73,6 +75,7 @@ foreach ($s in $suites) {
         $results.Add([pscustomobject]@{ Domain = $s.Domain; Suite = $s.Suite; Result = 'SKIP(工程不存在)'; Detail = $s.Project; Seconds = 0 })
         continue
     }
+    if ($s.NeedsCase) { $env:S2_CASE_ROOT = $caseRoot } else { Remove-Item Env:S2_CASE_ROOT -ErrorAction SilentlyContinue }
     if ($s.NeedsPayload) { $env:S2_PRODUCT_ROOT = $productRoot } else { Remove-Item Env:S2_PRODUCT_ROOT -ErrorAction SilentlyContinue }
     $testArgs = @('test', $s.Project, '-c', 'Release', '--no-build')
     if ($s.Filter) { $testArgs += @('--filter', $s.Filter) }

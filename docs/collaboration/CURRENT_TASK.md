@@ -1,3 +1,8 @@
+**2026-11-29 「删除流程导致其它流程节点消失」复现结论：模型层不成立**：
+按用户描述写了回归用例 `tests/SunEyeVision.WorkflowGraph.Tests/RootWorkflowDeletionTests.cs`（2 条）：两条互不引用的根流程各自建节点与连线 → 删除流程2 → 断言流程1 的节点身份/数量与连线原样保留；再撤销删除 → 断言只恢复流程2 自身的图，流程1 不变。
+**结果：两条均一次通过**（`WorkflowGraph` 45/45）。即文档/图模型层（`DocumentSession` + `RootWorkflowCollectionEditDraft.Remove` + 引用作用域）不串扰；节点删除按各自流程的 `Nodes` 集合进行，流程身份由 `Guid.NewGuid()` 生成、`OwnsRoot` 用 `ReferenceEquals`。
+**未证实**：该现象若在真实界面仍可复现，落点在 UI 页签/画布绑定层（`WorkflowTabControlViewModel.ReconcileDocumentTabs` 按 root 实例复用页签、`WorkflowTabViewModel.BindDocumentCanvas` 绑定各自流程）——需要实机复现，自动化拖放建节点成本高，交人工按原路径重试一次即可定位。
+
 **2026-11-29 C2-1 完成：结果行投影下沉到框架层（GAP-03 部分关闭）**：
 改了什么：新增 `src/Plugin.Runtime/Results/ResultRowProjection.cs`——`ResultRowProjectionReader.Project(rows, descriptor, appearance, stillCurrent)` 一次产出每行「身份 + 判定 + 矩形四件套标量 / 圆 / 直线 / 质心 / 内接矩形」，并把原来只有 UI 在做的三件判定搬进来：身份重复抛「结果显示对象身份重复。」、声明了圆/直线但该行没有抛「主图形缺少已声明的圆几何。/…直线几何。」、内接矩形形状不符抛「内接矩形不是有效的有向矩形。」；显示项不可见时**不解析**对应成员（与原实现同义：关掉显示就不因缺值报错）。
 UI 侧（`src/UI/Services/Images/ResultWorkspacePresenter.Display.cs`）只保留「取投影 → 画」：OK/NG 色、选中 `#FFFF00`、线宽、`receipt.Frame`/`receipt.Coordinates` 坐标域重声明仍在 UI——这些是宿主绘制策略，声明里没有，故不下沉。风险项已守住：选中按发布 element-id（`row.Identity`），不因覆盖层帧不同而丢；"声明与实际不符"照旧抛，未被吞成空图元。

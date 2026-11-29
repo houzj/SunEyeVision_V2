@@ -1,5 +1,5 @@
-<?xml version="1.0" encoding="utf-8"?>
-<UserControl x:Class="SunEyeVision.Plugin.Wpf.Native.Composition.ParameterPresentation.ParamTabControl.IPTextBox" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" xmlns:d="http://schemas.microsoft.com/expression/blend/2008" xmlns:controls="clr-namespace:SunEyeVision.Plugin.Wpf.Native.Composition.ParameterPresentation.ParamTabControl" x:Name="ipText" xmlns:vm_port_0="clr-namespace:SunEyeVision.Plugin.Wpf.Native.Numeric.ParameterPresentation.ParamTabControl">
+﻿<?xml version="1.0" encoding="utf-8"?>
+<UserControl x:Class="SunEyeVision.Plugin.Wpf.Native.Composition.ParameterPresentation.ParamTabControl.IPTextBox" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" xmlns:d="http://schemas.microsoft.com/expression/blend/2008" xmlns:controls="clr-namespace:SunEyeVision.Plugin.Wpf.Native.Composition.ParameterPresentation.ParamTabControl" x:Name="ipText" xmlns:nativeNs="clr-namespace:SunEyeVision.Plugin.Wpf.Native.Numeric.ParameterPresentation.ParamTabControl">
   <FrameworkElement.Resources>
     <ResourceDictionary>
       <Style x:Key="textBoxStyle" TargetType="{x:Type TextBox}">
@@ -40,17 +40,17 @@
     <UniformGrid Columns="4" Margin="5,2" GotFocus="TextBox_OnGotFocus">
       <DockPanel Margin="0">
         <TextBlock VerticalAlignment="Center" DockPanel.Dock="Right" Text="." Foreground="#666666" Margin="1,0" />
-        <vm_port_0:NumbericTextBox x:Name="IPPart1" MaxValue="255" MinValue="0" Precision="0" Style="{StaticResource textBoxStyle}" />
+        <nativeNs:NumbericTextBox x:Name="IPPart1" MaxValue="255" MinValue="0" Precision="0" Style="{StaticResource textBoxStyle}" />
       </DockPanel>
       <DockPanel Margin="0">
         <TextBlock VerticalAlignment="Center" DockPanel.Dock="Right" Text="." Foreground="#666666" Margin="1,0" />
-        <vm_port_0:NumbericTextBox x:Name="IPPart2" MaxValue="255" MinValue="0" Precision="0" Style="{StaticResource textBoxStyle}" />
+        <nativeNs:NumbericTextBox x:Name="IPPart2" MaxValue="255" MinValue="0" Precision="0" Style="{StaticResource textBoxStyle}" />
       </DockPanel>
       <DockPanel Margin="0">
         <TextBlock VerticalAlignment="Center" DockPanel.Dock="Right" Text="." Foreground="#666666" Margin="1,0" />
-        <vm_port_0:NumbericTextBox x:Name="IPPart3" MaxValue="255" MinValue="0" Precision="0" Style="{StaticResource textBoxStyle}" />
+        <nativeNs:NumbericTextBox x:Name="IPPart3" MaxValue="255" MinValue="0" Precision="0" Style="{StaticResource textBoxStyle}" />
       </DockPanel>
-      <vm_port_0:NumbericTextBox x:Name="IPPart4" Margin="0" MaxValue="255" MinValue="0" Precision="0" Style="{StaticResource textBoxStyle}" />
+      <nativeNs:NumbericTextBox x:Name="IPPart4" Margin="0" MaxValue="255" MinValue="0" Precision="0" Style="{StaticResource textBoxStyle}" />
     </UniformGrid>
     <FrameworkElement.Style>
       <Style TargetType="{x:Type Border}">

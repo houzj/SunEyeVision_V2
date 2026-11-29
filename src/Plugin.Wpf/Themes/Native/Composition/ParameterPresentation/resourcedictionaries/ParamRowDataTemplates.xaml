@@ -1,7 +1,7 @@
-<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+﻿<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                     xmlns:localParamTab="clr-namespace:SunEyeVision.Plugin.Wpf.Native.Composition.ParameterPresentation.ParamTab"
-                    xmlns:vm_port_1="clr-namespace:SunEyeVision.Plugin.Wpf.Native.Numeric.Interaction.ListView"
+                    xmlns:nativeNs1="clr-namespace:SunEyeVision.Plugin.Wpf.Native.Numeric.Interaction.ListView"
                     xmlns:localcontrol="clr-namespace:SunEyeVision.Plugin.Wpf.Native.Composition.ParameterPresentation.ParamTabControl"
                     xmlns:fields="clr-namespace:SunEyeVision.Plugin.Wpf.Fields"
                     xmlns:pathUi="clr-namespace:SunEyeVision.Plugin.Wpf.Native.Input.Interaction.Commom"
@@ -27,7 +27,7 @@
 
   <!-- 数值输入（无滑条模式）：静态上下界/步长来自行投影，值由数值协调器驱动 -->
   <DataTemplate x:Key="NumericField_sub">
-    <vm_port_1:NumericControl Minimum="{Binding MinValueA}" Maximum="{Binding MaxValueA}" MinValue="{Binding MinValueA}" MaxValue="{Binding MaxValueA}" Increment="{Binding IncValueA}"
+    <nativeNs1:NumericControl Minimum="{Binding MinValueA}" Maximum="{Binding MaxValueA}" MinValue="{Binding MinValueA}" MaxValue="{Binding MaxValueA}" Increment="{Binding IncValueA}"
                               Foreground="#666666" FontSize="14" HorizontalAlignment="Stretch"/>
   </DataTemplate>
 
@@ -35,12 +35,12 @@
   <DataTemplate x:Key="Integer_Sub">
     <!-- 原件 paramusercontroldatatemplate.xaml:551 同款范围绑定：缺失时 SliderArrange.Maximum
          停在控件默认 100，默认值大于 100 的行（如拼接高度 2000）被 RangeRule 误判越界挂红框。 -->
-    <vm_port_1:SliderArrange Foreground="#666666" FontSize="14" SliderTickFrequency="{Binding IncValueA}"
+    <nativeNs1:SliderArrange Foreground="#666666" FontSize="14" SliderTickFrequency="{Binding IncValueA}"
                              Minimum="{Binding MinValueA}" Maximum="{Binding MaxValueA}"/>
   </DataTemplate>
   <DataTemplate x:Key="Float_Sub">
     <!-- 原件 paramusercontroldatatemplate.xaml:803 同款范围绑定，理由同上。 -->
-    <vm_port_1:SliderArrangeFloat DecimalDigits="{Binding DecimalDigitsA}" Foreground="#666666" FontSize="14"
+    <nativeNs1:SliderArrangeFloat DecimalDigits="{Binding DecimalDigitsA}" Foreground="#666666" FontSize="14"
                                   SliderTickFrequency="{Binding IncValueA}"
                                   Minimum="{Binding MinValueA}" Maximum="{Binding MaxValueA}"/>
   </DataTemplate>
@@ -295,14 +295,14 @@
   <DataTemplate x:Key="IntegerBettween">
     <localParamTab:LeftRightControl Height="32">
       <localParamTab:LeftRightControl.RightContent>
-        <vm_port_1:SliderArrange/>
+        <nativeNs1:SliderArrange/>
       </localParamTab:LeftRightControl.RightContent>
     </localParamTab:LeftRightControl>
   </DataTemplate>
   <DataTemplate x:Key="FloatBettween">
     <localParamTab:LeftRightControl Height="32">
       <localParamTab:LeftRightControl.RightContent>
-        <vm_port_1:SliderArrangeFloat/>
+        <nativeNs1:SliderArrangeFloat/>
       </localParamTab:LeftRightControl.RightContent>
     </localParamTab:LeftRightControl>
   </DataTemplate>

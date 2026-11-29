@@ -1,5 +1,5 @@
-<?xml version="1.0" encoding="utf-8"?>
-<UserControl xmlns:b08n1="clr-namespace:SunEyeVision.Plugin.Wpf.Converters.Tree" x:Class="SunEyeVision.Plugin.Wpf.Controls.References.Primitives.SubTreeView" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" xmlns:d="http://schemas.microsoft.com/expression/blend/2008" x:Name="UserControl" Background="#00FFFFFF"   xmlns:vm_port_0_="clr-namespace:SunEyeVision.Plugin.Wpf.Native.Common.Localization">
+﻿<?xml version="1.0" encoding="utf-8"?>
+<UserControl xmlns:b08n1="clr-namespace:SunEyeVision.Plugin.Wpf.Converters.Tree" x:Class="SunEyeVision.Plugin.Wpf.Controls.References.Primitives.SubTreeView" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" xmlns:d="http://schemas.microsoft.com/expression/blend/2008" x:Name="UserControl" Background="#00FFFFFF"   xmlns:nativeNsA="clr-namespace:SunEyeVision.Plugin.Wpf.Native.Common.Localization">
   <FrameworkElement.Resources>
     <ResourceDictionary>
       <ResourceDictionary.MergedDictionaries><ResourceDictionary Source="/SunEyeVision.Plugin.Wpf;component/Themes/References/Primitives/SourceTree.xaml"/></ResourceDictionary.MergedDictionaries>

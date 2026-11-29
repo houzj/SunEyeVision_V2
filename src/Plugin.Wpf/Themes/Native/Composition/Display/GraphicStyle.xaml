@@ -1,9 +1,9 @@
-<ResourceDictionary xmlns:b08n0="clr-namespace:SunEyeVision.Plugin.Wpf.Controls.Popups" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+﻿<ResourceDictionary xmlns:b08n0="clr-namespace:SunEyeVision.Plugin.Wpf.Controls.Popups" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
  
  xmlns:localParamTab="clr-namespace:SunEyeVision.Plugin.Wpf.Native.Composition.ParameterPresentation.ParamTab"
- xmlns:vm_port_1="clr-namespace:SunEyeVision.Plugin.Wpf.Native.Numeric.Interaction.ListView"
- xmlns:vm_port_2="clr-namespace:SunEyeVision.Plugin.Wpf.Native.Input.Interaction.ListView"
+ xmlns:nativeNs1="clr-namespace:SunEyeVision.Plugin.Wpf.Native.Numeric.Interaction.ListView"
+ xmlns:nativeNs2="clr-namespace:SunEyeVision.Plugin.Wpf.Native.Input.Interaction.ListView"
  xmlns:localization="clr-namespace:SunEyeVision.Plugin.Wpf.Native.Common.Localization">
  <ResourceDictionary.MergedDictionaries>
   <ResourceDictionary Source="/SunEyeVision.Plugin.Wpf;component/Themes/Native/OriginalTheme.xaml"/>
@@ -40,10 +40,10 @@
         <TextBlock VerticalAlignment="Center" Text="{DynamicResource NG颜色}" Grid.Row="1" Grid.Column="0" Foreground="#808080" Margin="10,0,0,0" />
         <TextBlock VerticalAlignment="Center" Text="{DynamicResource 透明度}" Grid.Row="2" Grid.Column="0" Foreground="#808080" Margin="10,0,0,0" />
         <TextBlock VerticalAlignment="Center" Text="{DynamicResource 粗细}" Grid.Row="3" Grid.Column="0" Foreground="#808080" Margin="10,0,0,0" Visibility="{Binding BridgeObjA.StrokeThicknessConfigEnable, Converter={StaticResource bool2VisibilityConverter}}" />
-        <vm_port_2:ColorPickerControlView Tag="NativeGraphicOkPicker" Grid.Row="0" Grid.Column="1" CurrentColor="{Binding BridgeObjA.okcolorA, Mode=TwoWay}" />
-        <vm_port_2:ColorPickerControlView Tag="NativeGraphicNgPicker" Grid.Row="1" Grid.Column="1" CurrentColor="{Binding BridgeObjA.ngcolorA, Mode=TwoWay}" />
-        <vm_port_1:SliderArrangeFloat Name="slider1" Tag="NativeGraphicOpacity" Grid.Row="2" Grid.Column="1" SliderTickFrequency="0.01" Minimum="0" Foreground="#808080" Maximum="1" StartValue="{Binding BridgeObjA.opacityA, Mode=TwoWay}" />
-        <vm_port_1:SliderArrangeFloat Name="slider2" Tag="NativeGraphicThickness" Grid.Row="3" Grid.Column="1" SliderTickFrequency="1" Minimum="1" Foreground="#808080" Maximum="10" StartValue="{Binding BridgeObjA.StrokeThicknessA, Mode=TwoWay}" Visibility="{Binding BridgeObjA.StrokeThicknessConfigEnable, Converter={StaticResource bool2VisibilityConverter}}" />
+        <nativeNs2:ColorPickerControlView Tag="NativeGraphicOkPicker" Grid.Row="0" Grid.Column="1" CurrentColor="{Binding BridgeObjA.okcolorA, Mode=TwoWay}" />
+        <nativeNs2:ColorPickerControlView Tag="NativeGraphicNgPicker" Grid.Row="1" Grid.Column="1" CurrentColor="{Binding BridgeObjA.ngcolorA, Mode=TwoWay}" />
+        <nativeNs1:SliderArrangeFloat Name="slider1" Tag="NativeGraphicOpacity" Grid.Row="2" Grid.Column="1" SliderTickFrequency="0.01" Minimum="0" Foreground="#808080" Maximum="1" StartValue="{Binding BridgeObjA.opacityA, Mode=TwoWay}" />
+        <nativeNs1:SliderArrangeFloat Name="slider2" Tag="NativeGraphicThickness" Grid.Row="3" Grid.Column="1" SliderTickFrequency="1" Minimum="1" Foreground="#808080" Maximum="10" StartValue="{Binding BridgeObjA.StrokeThicknessA, Mode=TwoWay}" Visibility="{Binding BridgeObjA.StrokeThicknessConfigEnable, Converter={StaticResource bool2VisibilityConverter}}" />
       </Grid>
       <FrameworkElement.Style>
         <Style TargetType="{x:Type Border}">

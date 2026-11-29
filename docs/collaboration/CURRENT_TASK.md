@@ -1,3 +1,11 @@
+**2026-11-30 命名与依赖合规核查（B2 前置，台账新增 12.5）**：
+三项核查结论：① **无任何原厂 DLL 依赖或复制**——`src` 下 `using Apps.*`/`using VM.*`/`using VMControls.*`/`using HikPcUI` 命中 0；`*.csproj` 无指向 `Program Files` 或原厂程序集的 `Reference`（命中项只是 NuGet 缓存路径与相机厂商 MVS SDK 路径）；`libs/` 只有 `halcon`。所有原厂源码都是"复制进仓再改名"。
+② **修 1 处运行时隐患**：`roiselectdatatemplate.xaml` 残留 `<ResourceDictionary Source="/Apps.PcUI;component/Styles/PcUIStyle.xaml" />`——编译期不报错（运行时才解析），已删除；其余 8 个合并项本来就指向我方 `SunEyeVision.Plugin.Wpf`。
+③ **反编译占位前缀中性化**：XAML 里 630 处 `vm_port_0/1/2`（含 `_`/`__`/`___` 变体，分散 68 个文件）改为 `nativeNs/nativeNsA/B/C/nativeNs1/nativeNs2`，声明与使用同步替换。
+边界口径：注释与文档里的原件出处（`Ported from VMControls.WPF.dll SHA256 99FFA4…`、`VM.Core.dll VmModule.PasteParam`）**必须保留**，属 AGENTS 要求的证据链；相机厂商识别字符串 `"Hikvision"`/`"Hikrobot"` 属硬件事实**不改**；标定板文案归 B9 多语言批统一中性化。
+待整改（映射需确认后一次改完再构建）：`AppsColorFun`(4 引用)/`AppsXmlUi`(15)/`VisionMaster.ParamTab`(6)/`PcUi`/`PcUiControls`/`VisionUi` 目录与命名空间、图标 `ic_vm_normal/click/disable.png`。
+验证：全量 `dotnet build SunEyeVision.slnx -c Release --no-restore` 0 错误；`UI.Framework` 181/181。
+
 **2026-11-30 参数控件 pending 40→12（B2 第二批）**：
 本批转正 12 个文件 / 6 组：颜色选择器三件套（`ColorPickerControlView`/`FirstItem`/`SecondItem`）、两台卡尺 ROI（`CircleCaliperROIStack`/`SectorCaliperStack`）、`ParamGroup`、`DataGridControl`。
 顺带修四处：① 同程序集 xmlns 不能带 `assembly=`（`PCCommon` 的 `ColorPickerControlView`）；② 同程序集控件必须 `x:Name`（`PopupButton` 的 `Name`）；③ `frequentlystyle.xaml` 的 `BooleanControl` 前缀指向不存在的 `Interaction.ListView`（既有悬空引用，改到 `ParamTabControl`）；④ 查明 `HikCoverCircle2.MaxRadius` 只是常量 `10000.0`（`PcUI/HikPcUI.ImageView/HikCoverCircle2.xaml.cs:21`），用字面量替代即解锁两台卡尺 ROI——不必先实现整个覆盖图元控件。

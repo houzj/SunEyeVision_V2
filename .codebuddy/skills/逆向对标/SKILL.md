@@ -100,9 +100,11 @@ Select-String -Path docs/07-工具逆向/decompiled/Lang/zh-cn.xaml -Pattern 'Ta
 
 ### 5.5 工具链（原生 / 托管 / 实机，版本固定）
 
+> **适配版本＝Ghidra 12.1.4**（REA 内置的就是它）。12.2 **不是适配版本**，即使把本机那份残缺解压补全也不要切过去；版本只认 12.1.4。
+
 | 用途 | 首选 | 版本与坑 |
 |---|---|---|
-| **原生 C++**（算法库、模块 dll） | **REA MCP**：`mcp__rea__open_binary` → `binary_overview` / `inspect_native_exports` / `inspect_analysis_view` / `analyze_function` / `decompile_all` / `list_strings` | REA **自带 Ghidra 12.1.4** headless，不需要设 `JAVA_HOME`。**不要自备 Ghidra 12.2**：本机 `.tools\ghidra\ghidra_12.2_PUBLIC` 与 `.tools\ghidra-full\` 都是残缺解压（只有 `Ghidra\`、`docs\`，没有 `support\analyzeHeadless.bat`），照它跑会「无输出」，极易误判成 Ghidra 不可用 |
+| **原生 C++**（算法库、模块 dll） | **REA MCP**：`mcp__rea__open_binary` → `binary_overview` / `inspect_native_exports` / `inspect_analysis_view` / `analyze_function` / `decompile_all` / `list_strings` | REA **自带适配版本 Ghidra 12.1.4** headless，不需要设 `JAVA_HOME`。**不要自备 Ghidra 12.2**：它既不是适配版本，本机 `.tools\ghidra\ghidra_12.2_PUBLIC` 与 `.tools\ghidra-full\` 还是残缺解压（只有 `Ghidra\`、`docs\`，没有 `support\analyzeHeadless.bat`），照它跑会「无输出」，极易误判成 Ghidra 不可用 |
 | 手工 headless（REA 不可用时才用） | `E:\SunEyeVision_V2\.tools\ghidra-12.1.4-full\ghidra_12.1.4_PUBLIC\support\analyzeHeadless.bat`，`JAVA_HOME=E:\SunEyeVision_V2\.tools\jdk21-full\jdk-21.0.13.0.2+1` | 版本固定 **12.1.4 + JDK21**（Ghidra 12.x 不支持 JDK8/11）；先 `ls support\` 确认安装完整再判断能力 |
 | 托管 .NET | 已反编译树 `docs/07-工具逆向/decompiled/Managed/`；需新反编译用 JEB / dnSpy | 证据落 `文件:行号`，与既有目录同构 |
 | 实机界面 | `E:\SunEyeVision_V2\.tools\agent-desktop\agent-desktop.cmd`（`launch` / `snapshot` / `find` / `click` / `set-value` / `press` / `screenshot`） | **只能用 PowerShell 调用**：Git Bash 会把 `D:\…` 改成 `D:/…` → `launch` 报 `INVALID_ARGS: use a full path … drive + backslash`。`AGENT_DESKTOP_HOME` 指到工作区内目录；若报 `lock directory owner is neither this process's token owner nor its token user`，是 `C:\ProgramData\agent-desktop\<SID>\interaction.lock` 曾被管理员会话创建（owner=`BUILTIN\Administrators`），把该 SID 目录改名后重试（agent-desktop 会用当前令牌重建） |

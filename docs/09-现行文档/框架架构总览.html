@@ -244,7 +244,7 @@
 </section>
 <section class="card">
     <h2>部署就绪评估（2026-11-29）</h2>
-    <p><strong>一句话</strong>：主链路已具备"装到真实环境跑起来"的条件，但<strong>还不能宣布整体验收通过</strong>——有 4 项界面用例仍红、1 项原厂行为缺实测、1 项节点级状态未落地。</p>
+    <p><strong>一句话</strong>：统一验收矩阵 17 组已达 <strong>0 失败（1193 项）</strong>，可投入真实环境验证；但仍有 3 项"未做/未验"需要如实标注：原厂并发模型缺实机计时（D-3）、调试窗节点级 <code>IsOpenParams</code> 未上收、结果表仍由 UI 组行（GAP-03）。</p>
     <h3>可投入真实环境验证的部分</h3>
     <table>
         <thead><tr><th>能力</th><th>证据</th></tr></thead>
@@ -259,8 +259,7 @@
     </table>
     <h3>部署前必须处理</h3>
     <ol>
-        <li><code>CanvasProjection</code> 2 项：WPF 线程/显示前提导致 <code>ArgumentOutOfRangeException</code> 与"调用线程无法访问此对象"。</li>
-        <li><code>ShellLayout</code> 2 项：顶栏真实断言失败；方案后台活动（通讯服务及驱动）未排空。</li>
+        <li><b>已全部转绿（2026-11-29）</b>：原 <code>CanvasProjection</code> 2 项与 <code>ShellLayout</code> 2 项已修复——工具箱改为列出未就绪条目、零页设置视图不再抛异常、测试关闭顺序对齐生产链、主题资源按 UI 线程隔离、探针补模板键声明 + 测试串行化。</li>
         <li>并发模型（D-3）缺原厂实机计时，<code>min(4,CPU-1)</code> 仍是我方选择。</li>
         <li>调试窗节点级 <code>IsOpenParams</code> 未上收；关窗"未确定是否丢弃"缺原厂证据。</li>
         <li>结果表仍由 UI 组行（GAP-03）；贯穿线、基准/运行点、轮廓点几何未发布。</li>

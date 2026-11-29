@@ -309,7 +309,9 @@ public sealed class DeclaredSettingsView : ContentControl,IToolSettingsView
                     {
                         var countField=caliperCountField;
                         var roiHost=_roiHost;
-                        roiHost.CaliperCountChanged+=()=>
+                        // 几何是真值（原厂行读的就是 CurROIData.CaliperNum）：一旦几何里有卡尺，
+                        // 就把行对齐到几何值——打开旧方案时也按几何为准，不等用户先改一次。
+                        void ProjectCaliperCount()
                         {
                             if(!Current()||roiHost.CaliperCount is not {} value)return;
                             var clamped=ClampCaliperCount(value);
@@ -318,12 +320,14 @@ public sealed class DeclaredSettingsView : ContentControl,IToolSettingsView
                             {
                                 [countField.FieldId]=new ConstantSetting(clamped)
                             },_=>{ });
-                        };
+                        }
+                        roiHost.CaliperCountChanged+=ProjectCaliperCount;
                         countField.Changed+=()=>
                         {
                             if(!Current()||countField.Setting is not ConstantSetting{Value:long value})return;
                             roiHost.TrySetCaliperCount((int)ClampCaliperCount(value));
                         };
+                        ProjectCaliperCount();
                     }
                     NativeAssistUiDraftControls? assistControls=null;
                     FrameworkElement nodeContent=composed;

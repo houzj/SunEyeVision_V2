@@ -1,6 +1,6 @@
 ---
 name: 逆向对标
-description: 原厂（VisionMaster / VM / VM4）逆向对标技能。用于任何"和原厂对齐、原厂取证、逆向分析"的需求：节点/画布交互、参数页、状态语义、视觉样式、数据结构、端口与执行行为、默认值与显隐条件。强制先取证再改：证据分级（反编译源码行号 > 原厂配置 XML > 原厂实机截图），证据写入对照文档，按证据实施，实测回归。触发场景（命中任一即用）：原厂、原厂VM、原厂VISIONMASTER、VisionMaster、VM4、VM 原厂、逆向、逆向分析、逆向对标、取证、原厂取证、原厂证据、证据链、反编译、反编译源码、decompiled、原厂怎么实现、原厂实现、原厂配置、原厂参数、原厂默认值、原厂触发条件、对照原厂、原厂对照、对标原厂、抄原厂、差异对照、样式/交互/状态/文案不一致、执行防呆、节点形状、端口、连线、框选、拖拽。
+description: 原厂（VisionMaster / VM / VM4）逆向对标技能。用于任何"和原厂对齐、原厂取证、逆向分析"的需求：节点/画布交互、参数页、状态语义、视觉样式、数据结构、端口与执行行为、默认值与显隐条件。强制先取证再改：证据分级（反编译源码行号 > 原厂配置 XML > 原厂实机截图），先复用已有证据再补取，证据写入对照文档，按证据实施，实测回归。内置工具链口径：原生用 REA MCP（自带 Ghidra 12.1.4）、托管用已反编译树/JEB、实机用 agent-desktop（须 PowerShell 调用）。触发场景（命中任一即用）：原厂、原厂VM、原厂VISIONMASTER、VisionMaster、VM4、VM 原厂、逆向、逆向分析、逆向对标、取证、原厂取证、原厂证据、证据链、反编译、反编译源码、decompiled、Ghidra、REA、原生反编译、原生库、算法库反编译、原厂怎么实现、原厂实现、原厂配置、原厂参数、原厂默认值、原厂触发条件、对照原厂、原厂对照、对标原厂、抄原厂、差异对照、样式/交互/状态/文案不一致、执行防呆、节点形状、端口、连线、框选、拖拽。
 ---
 
 # 逆向对标技能
@@ -98,6 +98,23 @@ Select-String -Path docs/07-工具逆向/decompiled/ColorFun/colorstyle1.xaml -P
 Select-String -Path docs/07-工具逆向/decompiled/Lang/zh-cn.xaml -Pattern 'Tab_|Lang_'
 ```
 
+### 5.5 工具链（原生 / 托管 / 实机，版本固定）
+
+| 用途 | 首选 | 版本与坑 |
+|---|---|---|
+| **原生 C++**（算法库、模块 dll） | **REA MCP**：`mcp__rea__open_binary` → `binary_overview` / `inspect_native_exports` / `inspect_analysis_view` / `analyze_function` / `decompile_all` / `list_strings` | REA **自带 Ghidra 12.1.4** headless，不需要设 `JAVA_HOME`。**不要自备 Ghidra 12.2**：本机 `.tools\ghidra\ghidra_12.2_PUBLIC` 与 `.tools\ghidra-full\` 都是残缺解压（只有 `Ghidra\`、`docs\`，没有 `support\analyzeHeadless.bat`），照它跑会「无输出」，极易误判成 Ghidra 不可用 |
+| 手工 headless（REA 不可用时才用） | `E:\SunEyeVision_V2\.tools\ghidra-12.1.4-full\ghidra_12.1.4_PUBLIC\support\analyzeHeadless.bat`，`JAVA_HOME=E:\SunEyeVision_V2\.tools\jdk21-full\jdk-21.0.13.0.2+1` | 版本固定 **12.1.4 + JDK21**（Ghidra 12.x 不支持 JDK8/11）；先 `ls support\` 确认安装完整再判断能力 |
+| 托管 .NET | 已反编译树 `docs/07-工具逆向/decompiled/Managed/`；需新反编译用 JEB / dnSpy | 证据落 `文件:行号`，与既有目录同构 |
+| 实机界面 | `E:\SunEyeVision_V2\.tools\agent-desktop\agent-desktop.cmd`（`launch` / `snapshot` / `find` / `click` / `set-value` / `press` / `screenshot`） | **只能用 PowerShell 调用**：Git Bash 会把 `D:\…` 改成 `D:/…` → `launch` 报 `INVALID_ARGS: use a full path … drive + backslash`。`AGENT_DESKTOP_HOME` 指到工作区内目录；若报 `lock directory owner is neither this process's token owner nor its token user`，是 `C:\ProgramData\agent-desktop\<SID>\interaction.lock` 曾被管理员会话创建（owner=`BUILTIN\Administrators`），把该 SID 目录改名后重试（agent-desktop 会用当前令牌重建） |
+
+**补证顺序：先复用，再补取**
+
+1. **先查已有资产**：`docs/07-工具逆向/`（证据文档、`decompiled/`、`evidence.json`）、`docs/collaboration/acceptance/`、`.testdata/agent-desktop/` 下的现成方案与截图。已有结论直接引用，**不重复取证**。
+2. 缺「托管语义」→ 查已反编译树；文件缺了才反编译。
+3. 缺「原生语义」→ REA 打开**具体模块 dll**（不要一上来开 52MB 的公共依赖），先 `inspect_native_exports` 找工厂/入口，再顺 vtable 与调用链逐个反编译。
+4. 缺「实机行为」→ agent-desktop 驱动，截图必须带版本 + 方案 + 操作 + 观察状态。
+5. **REA 的 Ghidra 会话是临时库，关闭即丢**：分析结论必须当轮落文档（模块 sha256 + 地址 `0x…` + 函数名 + 导出的 C++ 签名），否则下次要整段重跑。
+
 ## 6 已验证的原厂核心机制（可直接引用，不必重查）
 
 | 机制 | 证据 | 要点 |
@@ -137,6 +154,9 @@ Select-String -Path docs/07-工具逆向/decompiled/Lang/zh-cn.xaml -Pattern 'Ta
 | **把"单测全绿"当界面可用** | 显示装配类问题（缺 `*DisplayUi`、缺输入行、字段 id 前缀重复）单测全过，只有真实渲染才崩 | 涉及参数页/结果页的改动，**探针必跑**；单测不能替代渲染验证 |
 | **把代码注释里的结论当设计依据** | 见到 `// 轮廓点由系统类型承载，显示合同不再声明通道` 就判定"这是有意设计、不该补"，实际该注释无任何原件引用；同一句话在 ContourMatch / MarkFind / BlobLabels 三个工具里分别对应「分类错误」「功能缺失」「架构事实」三种不同状况 | 注释必须指得出原件文件与行号，否则视同未取证。判"有意设计"前先问：**这句话是谁写的、依据是什么** |
 
+| **拿残缺的 Ghidra 目录断定"工具不可用"** | `.tools\ghidra\ghidra_12.2_PUBLIC` 只有 `Ghidra\` 和 `docs\`，跑 `support\analyzeHeadless.bat` 无任何输出，据此说"Ghidra 用不了"；实际 REA 自带 12.1.4 一直能用 | 先 `ls <ghidra>/support/` 确认完整；原生逆向**首选 REA MCP**，手工才用 `ghidra-12.1.4-full` |
+| **用 Git Bash 调 agent-desktop** | `launch 'D:\…'` 返回 `INVALID_ARGS: use a full path … drive + backslash`，像工具坏了 | 一律走 PowerShell 调用（见 5.5），并把 `AGENT_DESKTOP_HOME` 指到工作区内 |
+| **先说"这些能力新对话就没了"** | 把 MCP 工具、CLI、记忆里的路径当成"这个会话临时具备"的东西，遇到一次失败就宣布不可用 | MCP（`mcp__rea__*`）与磁盘 CLI 都是跨会话的；失败先分类：工具不存在 / 参数形态错 / 环境权限（租约、owner、路径改写），不要归因为"能力缺失" |
 | **把「声明无消费者」当成工具层缺陷** | `ToolSchema.RoiGroups` / `RoiAssistDeclaration` 两个声明通道齐全，`Plugin.Wpf` 里**零命中**（框架不读）；表现为工具 `AddToGroup("Tab_ROI Area")` 抛「Unknown declared presentation group.」，极易误判成工具分组名写错 | 判「工具层还是框架层」前，**先搜声明类型的消费点**：`grep "\.RoiGroups" src/Plugin.Wpf`。零消费 = 框架断线，工具只能 `groupOverride` 临时造组并反复踩锚点/可见性坑 |
 | **把「契约有类型」当成「链路已生效」** | `RoiGroupDeclaration` / `IToolDefinition.RoiEdit` / `ToolResultColumn.geometryMember` 都在，注释都写着「平台据此建控件」，但装配层没接线：`ResultDisplayDescriptor.EditorSchema` 合并时丢 `RoiGroups`、`ToolDefinition.BuildProjection` 的 PropertyList 分支漏传 `Geometry`、宿主 `RuntimeNodeConfigurationControl` 没传 `RoiEdit` | 契约存在 ≠ 生效。**追到实际读取点**：谁 new、谁赋值、谁传给下一层。中间任一环漏传都等于没有；三个断点现象完全相同（声明写了但界面没反应） |
 | **分组标题重复当成工具多次挂载** | 同一 `Category` 出现 3 个标题（`ROI区域×3`），第一反应是工具挂载了多次；实际是 `DeclaredFieldsView.AddToGroupCore` 找不到 `_groupMetadata` 就 `new NativeParameterGroup(key)`，每个控件各成一组 | 分组标题数 == 组实例数。注册分组键时**必须三者同进**：`_groups` / `_groupPageKeys` / **`_groupMetadata`** |
@@ -177,6 +197,7 @@ Select-String -Path docs/07-工具逆向/decompiled/Lang/zh-cn.xaml -Pattern 'Ta
 - [ ] 枚举取值读的是 `<EnumEntry Value>`，不是按出现顺序推断
 - [ ] 声明通道已确认（manifest / 嵌入 XML / 表驱动），未把"通道不同"当成"未对齐"
 - [ ] 规模、引用数、行号为本轮**实测**，未沿用历史数字
+- [ ] 原生证据带**模块 sha256 + 地址 `0x…`**（REA/Ghidra 会话是临时库，不落盘就等于没取）
 
 ### 9.2 判断依据
 

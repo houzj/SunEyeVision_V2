@@ -1,3 +1,12 @@
+**2026-11-30 参数页页签外壳换成原厂 ParamsTabUserControl（实机截图验证）**：
+`DeclaredFieldsView` 里的程序化 `TabControl` 换成原厂 `ParamsTabUserControl` + 桥接模型 `ParamTabHostModel`。页内容不改：每页仍是我方已装配好的 `ParamListView`（`NativeHost`）面板，走原厂 `Panal` 形态，`Collection[0]` 即面板本体，所以 `ChildLeftWidth`/行边距/分组门控/`AttachInputContent`/`PageBuilt` 全部原样保留（原来担心的第②③项因此不用单独处理）。
+键映射：`SelectedPageKey`/`SelectedPageIndex` 改读写 `TabsA`/`TabIndex`；切页由 `ChangeSelectedSubParamCommand` 回调驱动，并对同一页去重（原厂 TabControl 在 ItemsSource 刷新时会重发 SelectionChanged，之前实测 `PageChanged` 多触发 3 次）。页签标题文本还原作用域改为在外壳 Loaded 后从可视树取内层 TabControl 再挂接。
+实机（Release + agent-desktop 驱动）发现并修掉两个真问题：
+① 页签标题显示 `SunEyeVision.Plugin.Wpf.Fields.ParamTabHostItem` —— 原厂 `TopTabItemStyle` 的模板直接把 `Header` 塞进无模板的 `ContentControl`，展示的是 `ToString()`；给桥接项补 `ToString()=>NameA` 后恢复成中文页名。
+② 修好后三个页名挤在一起 —— 原厂模板把页签宽度绑到项的 `ParamWidth`、选中态绑到 `IsSelected`；桥接项补这两个成员（宽度按"每字 14px + 左右 14px，最小 60px"）后间距与选中下划线正常。
+用例适配（3 处，均为载体变化）：`Declared_page_count_controls_the_native_tab_header` 改为从外壳可视树取内层 TabControl；`Compiled_declaration_renders_declared_tabs_rows_and_ranges` 与 `ParameterPageProbe.TabHeaders` 兼容 `ParamTabHostItem`（ItemsSource 下 `Items` 是宿主项而非 TabItem 容器）；Blob 三页签用例的切页改用 `SelectedPageIndex`。
+验证：全量 Release 0 错误；`Scope=Framework|六个工具` 共 **229/229** 通过；实机截图 `.testdata/shots/param-04.png`（基本参数页）、`param-05.png`（运行参数页，含范围输入、下拉、开关、高级参数折叠）。
+
 **2026-11-30 原厂宿主承接本方行的试点跑通（替换路线第三步）**：
 新增桥接模型 `ParamTabHostModel`/`ParamTabHostItem`（`TabsA`/`TabIndex`/`ChangeSelectedSubParamCommand`/页脚槽位；绑定名沿用原件 `NameA`/`TabTypeA`/`IsVisible`/`Collection`）。
 用例 `ParamTabHostRenderTests`（`Scope=Framework`）证明整条链路：`ParamsTabUserControl` 渲染 2 个页签 → 首页 `ParamListView` 按 `GroupName` 分组 → 2 个 `ParamUserControl` → 按 `DisplayType="DeclaredParameterRow"` 取我方模板 → 行文本正确；切到第二页后 1 行。

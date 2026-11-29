@@ -13,14 +13,42 @@ namespace SunEyeVision.Plugin.Wpf.Fields;
 /// 绑定名沿用原件（<c>NameA</c>/<c>TabTypeA</c>/<c>IsVisible</c>/<c>Collection</c>），
 /// 由原厂模板直接消费，不做二次投影。
 /// </summary>
-public sealed class ParamTabHostItem
+public sealed class ParamTabHostItem : INotifyPropertyChanged
 {
+    private bool _isSelected;
+
     public required string NameA { get; init; }
     /// <summary>列表页（一组分组行）/ 面板页（单块自定义内容）。</summary>
     public TabTypeEnum TabTypeA { get; init; } = TabTypeEnum.List;
     public bool IsVisible { get; set; } = true;
     /// <summary>列表页的行集合（已按 <c>GroupName</c> 分好组），或面板页的单元素集合。</summary>
     public object? Collection { get; set; }
+
+    /// <summary>
+    /// 原厂页签模板把页签宽度绑到该项的 <c>ParamWidth</c>（原件按页名长度算），
+    /// 这里按同一口径给出：每字 14px + 左右各 14px 内边距，最小 60px。
+    /// </summary>
+    public double ParamWidth => Math.Max(60d, NameA.Length * 14d + 28d);
+
+    /// <summary>原厂页签模板把 <c>TabItem.IsSelected</c> 双向绑到该项。</summary>
+    public bool IsSelected
+    {
+        get => _isSelected;
+        set
+        {
+            if (_isSelected == value) return;
+            _isSelected = value;
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(IsSelected)));
+        }
+    }
+
+    /// <summary>
+    /// 原厂 <c>TopTabItemStyle</c> 的模板直接展示 <c>Header</c> 且不带模板，
+    /// 页签文字因此取 <c>ToString()</c>；返回页名，等价于原先「Header=页键」的行为。
+    /// </summary>
+    public override string ToString() => NameA;
+
+    public event PropertyChangedEventHandler? PropertyChanged;
 }
 
 /// <summary>

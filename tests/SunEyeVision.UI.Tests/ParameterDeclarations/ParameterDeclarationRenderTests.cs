@@ -76,7 +76,9 @@ public sealed class ParameterDeclarationRenderTests
                 window.UpdateLayout();
                 UiRuntime.Pump(DispatcherPriority.SystemIdle);
 
-                var headers = UiRuntime.Visuals<TabItem>(view).Select(tab => (string)tab.Header).ToArray();
+                var headers = UiRuntime.Visuals<TabItem>(view)
+                    .Select(tab => tab.Header is SunEyeVision.Plugin.Wpf.Fields.ParamTabHostItem item ? item.NameA : tab.Header as string)
+                    .Where(name => name is not null).ToArray();
                 Assert.Contains("Tab_Basic Params", headers);
                 Assert.Contains("Tab_Run Params", headers);
                 Assert.Contains("ResultShow", headers);

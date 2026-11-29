@@ -484,7 +484,8 @@ public sealed class ParameterTemplateInteractionTests
             var values = ports.ToDictionary(port => port.Id, _ => (ParameterSetting)new ConstantSetting(false));
             using var view = new DeclaredSettingsView(new FieldSettingsDraft(schema, new FieldSettings(ports, values)));
             var tree = Assert.IsType<DeclaredFieldsView>(view.Content);
-            var tabs = Assert.IsAssignableFrom<TabControl>(tree.Content);
+            // 页签外壳已换成原厂 ParamsTabUserControl，内部的 TabControl 由它自己的模板创建。
+            var shell = Assert.IsAssignableFrom<SunEyeVision.Plugin.Wpf.Native.Composition.ParameterPresentation.ParamsTabUserControl>(tree.Content);
             var window = new Window { Content = view, Width = 420, Height = 500, ShowInTaskbar = false };
             window.Resources.MergedDictionaries.Add(EditorResources.Shared);
             try
@@ -492,6 +493,7 @@ public sealed class ParameterTemplateInteractionTests
                 window.Show();
                 window.UpdateLayout();
                 UiRuntime.Pump();
+                var tabs = Assert.IsAssignableFrom<TabControl>(UiRuntime.Visuals<TabControl>(shell).First());
                 var header = Assert.IsType<Border>(tabs.Template.FindName("head", tabs));
                 Assert.Equal(expected, header.Visibility);
                 Assert.Equal(pageCount, tabs.Items.Count);

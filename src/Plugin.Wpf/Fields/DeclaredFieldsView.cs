@@ -1,4 +1,4 @@
-using SunEyeVision.Plugin.Wpf.Adapters.References;
+﻿using SunEyeVision.Plugin.Wpf.Adapters.References;
 using SunEyeVision.Plugin.Wpf.Presenters.Numeric;
 using SunEyeVision.Plugin.Wpf.Presenters.Parameters;
 using System.Windows;
@@ -12,6 +12,7 @@ using SunEyeVision.Plugin.Wpf.Presenters.References;
 using SunEyeVision.Plugin.Contracts;
 using SunEyeVision.Plugin.Wpf.Adapters.Resources;
 using SunEyeVision.Plugin.Wpf.Adapters.Fields;
+using SunEyeVision.Plugin.Wpf.Native.Composition.ParameterPresentation;
 using SunEyeVision.Plugin.Wpf.Adapters.Text;
 using SunEyeVision.Plugin.Wpf.Presenters.Display;
 namespace SunEyeVision.Plugin.Wpf.Fields;
@@ -23,7 +24,6 @@ public sealed partial class DeclaredFieldsView : UserControl,IDisposable
  private readonly Dictionary<string,DeclaredFieldAccess> _fieldsById=new(StringComparer.Ordinal);
  private readonly Dictionary<string,string> _numericModelPages=new(StringComparer.Ordinal);
  private string[] _numericPageKeys=[];
- private readonly Dictionary<TabItem,string> _numericTabPages=[];
  private readonly Dictionary<string,DeclaredFieldRow> _editors=new(StringComparer.Ordinal);
  private readonly Dictionary<string,FrameworkElement> _rows=new(StringComparer.Ordinal);
  private readonly List<DeclaredRangeRow> _ranges=new();
@@ -78,19 +78,24 @@ public sealed partial class DeclaredFieldsView : UserControl,IDisposable
  public int VisibilityUpdateCount=>_visibilityUpdateCount;
  private readonly List<NativeParameterRow> _parameterRows=new();
  private readonly Dictionary<string,(FieldCondition Primary,FieldCondition? Alternative)> _fieldConditions=new(StringComparer.Ordinal);
- private readonly TabControl? _tabs;
- private readonly NativeTabHeaderTextScope? _tabTextScope;
- internal string? SelectedPageKey => _tabs?.SelectedItem is TabItem tab && _numericTabPages.TryGetValue(tab,out var key) ? key : null;
+ private readonly ParamsTabUserControl? _host;
+ private readonly ParamTabHostModel? _hostModel;
+ private NativeTabHeaderTextScope? _tabTextScope;
+ private readonly List<string> _tabKeys=new();
+ private string? _lastChangedPage;
+ private readonly Dictionary<string,System.Collections.ObjectModel.ObservableCollection<object>> _pageSlots=new(StringComparer.Ordinal);
+ internal string? SelectedPageKey => _hostModel is {TabsA.Count:>0} model&&model.TabIndex>=0&&model.TabIndex<model.TabsA.Count?model.TabsA[model.TabIndex].NameA:null;
  public int SelectedPageIndex
  {
-  get=>_tabs!.SelectedIndex;
+  get=>_hostModel?.TabIndex??-1;
   set
   {
-   // 零页时没有可选中项（SelectedIndex 保持 -1），任何索引都不成立，直接忽略：
+   // 零页时没有可选中项（TabIndex 保持 -1），任何索引都不成立，直接忽略：
    // 零字段工具的设置视图会合法地带着默认索引 0 重建。
-   if(_tabs!.Items.Count==0)return;
-   if(value<0||value>=_tabs.Items.Count)throw new ArgumentOutOfRangeException(nameof(value));
-   _tabs.SelectedIndex=value;
+   if(_hostModel is null||_hostModel.TabsA.Count==0)return;
+   if(value<0||value>=_hostModel.TabsA.Count)throw new ArgumentOutOfRangeException(nameof(value));
+   _hostModel.TabIndex=value;
+   RealizePage(_tabKeys[value]);
   }
  }
  public bool HasInvalidActiveFields=>ChoiceReadinessError() is not null||_fields.Any(field=>IsFieldActive(field.FieldId)&&field.HasInvalidText)||AssistCompletenessError() is not null;
@@ -109,6 +114,33 @@ public sealed partial class DeclaredFieldsView : UserControl,IDisposable
  {
   ObjectDisposedException.ThrowIf(_disposed,this);
   if(_pageBuilders.TryGetValue(page,out var builder))builder();
+ }
+ /// <summary>原厂页签壳把 TabControl 放在自己的模板里，按可视树取第一个。</summary>
+ private static TabControl? FindInnerTabControl(DependencyObject root)
+ {
+  var count=VisualTreeHelper.GetChildrenCount(root);
+  for(var index=0;index<count;index++)
+  {
+   var child=VisualTreeHelper.GetChild(root,index);
+   if(child is TabControl control)return control;
+   if(FindInnerTabControl(child) is {} nested)return nested;
+  }
+  return null;
+ }
+ /// <summary>原厂页签壳切页回调：退役上页请求后物化新页，再抛 <see cref="PageChanged"/>。</summary>
+ private void OnHostPageChanged()
+ {
+  if(_disposed||_hostModel is null)return;
+  var index=_hostModel.TabIndex;
+  if(index<0||index>=_tabKeys.Count)return;
+  var key=_tabKeys[index];
+  // 同页重复选择不重复通知：原厂 TabControl 在 ItemsSource 刷新时会重发 SelectionChanged。
+  if(string.Equals(_lastChangedPage,key,StringComparison.Ordinal))return;
+  _lastChangedPage=key;
+  _referenceWindowOwner?.RetirePageRequest();
+  _pageBuilders[key]();
+  if(_disposed)return;
+  PageChanged?.Invoke();
  }
  internal IReadOnlyCollection<string> RealizedFieldIds=>Array.AsReadOnly(_rows.Keys.ToArray());
  public event Action? PageChanged;
@@ -518,10 +550,11 @@ public void SuppressFieldRows(IEnumerable<string> fieldIds)
    {
     var item=new DeclaredFieldAccess(states[field.Port.Id],CurrentGroup);_fieldsById.Add(field.Port.Id,item);_fields.Add(item);item.Changed+=UpdateVisibility;
    }
-   var tabs=_tabs=new TabControl {BorderThickness=new Thickness(0),Padding=new Thickness(0),Background=Background};
-   tabs.Resources.MergedDictionaries.Add(OriginalThemeResources.Shared);
-   _tabTextScope=new NativeTabHeaderTextScope(tabs);
-   tabs.SetResourceReference(StyleProperty,"TabControlStyle");
+   // 页签外壳用原厂 ParamsTabUserControl：页签项来自桥接模型，页内容是本方已装配好的面板
+   // （Panal 形态，Collection[0] 即面板本身），面板内部的行、边距、分组与门控保持原状。
+   var host=_host=new ParamsTabUserControl();
+   var model=_hostModel=new ParamTabHostModel(OnHostPageChanged);
+   host.DataContext=model;
    var presentationTree=ParameterPresentationTree.Create(all.Select(field=>field.Presentation),pageOnlyPages);
    foreach(var pageNode in presentationTree.Pages)
    {
@@ -538,7 +571,8 @@ public void SuppressFieldRows(IEnumerable<string> fieldIds)
      }
     // 原厂整段注释掉的 Tab 不建页签、不组装内容；分组仍已登记，工具按声明归组时不报未知分组。
     if(hiddenPages?.Contains(pageNode.Key,StringComparer.Ordinal)==true)continue;
-    var tab=new TabItem{Header=pageNode.Key};_numericTabPages.Add(tab,pageNode.Key);tab.SetResourceReference(StyleProperty,"TopTabItemStyle");tabs.Items.Add(tab);
+    var slot=new System.Collections.ObjectModel.ObservableCollection<object>();_tabKeys.Add(pageNode.Key);_pageSlots.Add(pageNode.Key,slot);
+    model.TabsA.Add(new ParamTabHostItem{NameA=pageNode.Key,TabTypeA=TabTypeEnum.Panal,Collection=slot});
     _pageBuilders.Add(pageNode.Key,() =>
     {
      if(_disposed||!_builtPages.Add(pageNode.Key))return;
@@ -549,7 +583,7 @@ public void SuppressFieldRows(IEnumerable<string> fieldIds)
       // 直接铺满页内容区，不经 NativeParameterRow 行宿主；字段状态仍在 _fieldStates 中保留。
       if(_pageContents?.TryGetValue(pageNode.Key,out var pageContent)==true)
       {
-       tab.Content=pageContent;
+       slot.Add(pageContent);
        _pageBuilt?.Invoke(pageNode.Key,this);
        UpdateVisibility();
        return;
@@ -658,7 +692,7 @@ public void SuppressFieldRows(IEnumerable<string> fieldIds)
       // Attach once after the declared rows are assembled. Later slot edits still use the live collection.
       body.SetRows(pageRows.Rows);
       var layoutMs=buildProbe.ElapsedMilliseconds-rowsMs;_lastBuildStageMs[pageNode.Key]=(rowsMs,layoutMs);
-      tab.Content=body;
+      slot.Add(body);
       if(_pendingPageActions.Remove(pageNode.Key,out var actions))foreach(var action in actions.ToArray())action();
       // Formal input rows and other queued page slots must exist before the
       // tool-specific page composition callback observes the page. VM builds
@@ -673,29 +707,23 @@ public void SuppressFieldRows(IEnumerable<string> fieldIds)
      }
     });
    }
-   tabs.SelectionChanged+=(_,args)=>
+   Content=host;
+   // 页签标题的继承文本还原依赖 TabItem.Template 的 Content 部件，原厂壳的 TabControl 在模板内，
+   // 等外壳装载后再挂接；只做一次，重复装载保持幂等。
+   host.Loaded+=(_,_)=>
    {
-    if(_disposed||!ReferenceEquals(args.OriginalSource,tabs))return;
-    var selected=tabs.SelectedItem;
-    if(args.RemovedItems.Count>0)_referenceWindowOwner?.RetirePageRequest();
-    if(_disposed||!ReferenceEquals(tabs.SelectedItem,selected))return;
-    if(selected is TabItem tab&&_numericTabPages.TryGetValue(tab,out var key))_pageBuilders[key]();
-    if(_disposed||!ReferenceEquals(tabs.SelectedItem,selected))return;
-    PageChanged?.Invoke();
+    if(_disposed||_tabTextScope is not null)return;
+    if(FindInnerTabControl(host) is {} inner)_tabTextScope=new NativeTabHeaderTextScope(inner);
    };
-   Content=tabs;
    // 零页是合法状态（工具没有任何已声明字段，例如空参数页），此时没有可选中项，
    // 不能按默认索引 0 校验——那会让空工具在构建设置视图时直接抛异常。
-   if(tabs.Items.Count!=0)
+   if(model.TabsA.Count!=0)
    {
-    if(selectedPageIndex<0||selectedPageIndex>=tabs.Items.Count)throw new ArgumentOutOfRangeException(nameof(selectedPageIndex));
-    tabs.SelectedIndex=selectedPageIndex;
+    if(selectedPageIndex<0||selectedPageIndex>=model.TabsA.Count)throw new ArgumentOutOfRangeException(nameof(selectedPageIndex));
+    model.TabIndex=selectedPageIndex;
    }
-   // WPF does not raise SelectionChanged when the initial index is already zero.
-   // Materialize the initially selected page explicitly so lazy page composition
-   // has the same contract for every valid starting index.
-   if(tabs.SelectedItem is TabItem initialTab&&_numericTabPages.TryGetValue(initialTab,out var initialPage))
-    _pageBuilders[initialPage]();
+   // 原厂壳只在 SelectedIndex 真正变化时触发选择回调；初始页要显式物化，保证每个合法起始索引契约一致。
+   if(model.TabsA.Count!=0){_lastChangedPage=_tabKeys[model.TabIndex];_pageBuilders[_lastChangedPage]();}
    UpdateVisibility();
    if(eagerlyComposePages)
    {
@@ -788,10 +816,10 @@ public void SuppressFieldRows(IEnumerable<string> fieldIds)
  {
   if(_disposed)return;_disposed=true;_visibilityVersion++;_visibilityPending=false;
   var cleanup=new List<Action>();
-  if(_tabTextScope is not null)cleanup.Add(_tabTextScope.Dispose);
   foreach(var advanced in _advanced.ToArray()){advanced.Changed-=UpdateVisibility;cleanup.Add(advanced.Dispose);}
   cleanup.AddRange(_parameterRows.ToArray().Select(row=>(Action)row.Dispose));
   foreach(var (page,host) in _pages.ToArray()){cleanup.Add(()=>host.SetRows(null));cleanup.Add(page.Dispose);}
+  if(_tabTextScope is not null){var scope=_tabTextScope;cleanup.Add(()=>scope.Dispose());}
   cleanup.AddRange(_displayCompositions.ToArray().Select(composition=>(Action)composition.Dispose));
   foreach(var field in _fields.ToArray())cleanup.Add(()=>field.Changed-=UpdateVisibility);
   cleanup.AddRange(_ranges.ToArray().Select(range=>(Action)range.Dispose));
@@ -799,7 +827,7 @@ public void SuppressFieldRows(IEnumerable<string> fieldIds)
   cleanup.AddRange(_fieldStates.ToArray().Select(state=>(Action)state.Dispose));
   cleanup.Add(()=>
   {
-  _numericTabPages.Clear();_numericModelPages.Clear();_groupMetadata.Clear();_parameterRows.Clear();_pages.Clear();_positions.Clear();_visibility.Clear();_advanced.Clear();_ranges.Clear();_editors.Clear();_rows.Clear();
+  _tabKeys.Clear();_pageSlots.Clear();_hostModel?.TabsA.Clear();_numericModelPages.Clear();_groupMetadata.Clear();_parameterRows.Clear();_pages.Clear();_positions.Clear();_visibility.Clear();_advanced.Clear();_ranges.Clear();_editors.Clear();_rows.Clear();
    _appliedVisibility.Clear();
    _groups.Clear();_groupPageKeys.Clear();_pendingPageActions.Clear();_pendingContent.Clear();_pageBuilders.Clear();_builtPages.Clear();
    _fieldStates.Clear();_displayCompositions.Clear();_fields.Clear();_fieldsById.Clear();_fieldConditions.Clear();_groups.Clear();
@@ -809,7 +837,7 @@ public void SuppressFieldRows(IEnumerable<string> fieldIds)
    _groupPresentations=new Dictionary<string,FieldPresentation>();
    _textExpressions=new Dictionary<string,TextExpressionOptions>();
    _assists=[];
-   PageChanged=null;_tabs?.Items.Clear();Content=null;
+   PageChanged=null;Content=null;
   });
   if(_ownsReferenceWindowOwner&&_referenceWindowOwner is not null)cleanup.Add(_referenceWindowOwner.Dispose);
   ParameterCleanup.Run(cleanup);

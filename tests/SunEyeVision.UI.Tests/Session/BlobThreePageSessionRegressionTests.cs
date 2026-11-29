@@ -253,8 +253,11 @@ public sealed class BlobThreePageSessionRegressionTests
                 var resetButton = UiRuntime.Visuals<Button>(frame).Single(button => ReferenceEquals(button.Command, reset));
                 Assert.True(resetButton.IsVisible);
                 Assert.Equal(AppLocalizationService.GetLang("Lang_Reset parameters"), resetButton.ToolTip);
-                var tabs = Assert.IsType<TabControl>(Assert.IsType<DeclaredFieldsView>(settings.Content).Content);
-                Assert.IsType<TabItem>(tabs.SelectedItem).Header = "Run Params";
+                var tree = Assert.IsType<DeclaredFieldsView>(settings.Content);
+                // 页键是工具声明里的中文页名（Run Params 页在 Blob 里叫「运行参数」）。
+                var runPage = tree.DeclaredPageKeys.ToList().IndexOf("运行参数");
+                Assert.True(runPage >= 0, "声明里必须有运行参数页。实际：" + string.Join(" | ", tree.DeclaredPageKeys));
+                tree.SelectedPageIndex = runPage;
                 Assert.True(reset.CanExecute(null));
                 var dialogs = new List<NativeMessageBox>();
                 void Answer(string button, Action? beforeClick = null)

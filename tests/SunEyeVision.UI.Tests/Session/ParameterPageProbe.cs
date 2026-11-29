@@ -58,8 +58,16 @@ internal sealed class ProbeSession : IDisposable
     {
         Window.UpdateLayout();
         UiRuntime.Pump();
+        // 原厂页签壳用 ItemsSource 绑定桥接项，Items 里是 ParamTabHostItem 而不是 TabItem 容器。
         TabHeaders = UiRuntime.Visuals<TabControl>(Window.Editor).First()
-            .Items.OfType<TabItem>().Select(item => item.Header?.ToString() ?? "").ToArray();
+            .Items.Cast<object>()
+            .Select(item => item switch
+            {
+                SunEyeVision.Plugin.Wpf.Fields.ParamTabHostItem host => host.NameA,
+                TabItem container => container.Header?.ToString() ?? "",
+                _ => item?.ToString() ?? ""
+            })
+            .ToArray();
         _rows = UiRuntime.Visuals<DeclaredFieldRow>(Window.Editor).ToArray();
     }
 

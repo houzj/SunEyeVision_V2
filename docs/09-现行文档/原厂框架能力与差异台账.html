@@ -279,8 +279,33 @@
     <li><strong>P2 · 交互时序族</strong>：右键菜单项、快捷键集合、双击/拖拽阈值。</li>
 </ol>
 
-<h2>十、变更记录</h2>
+<h2>十、实施计划（按大区块分批，2026-11-29 定）</h2>
+<p>分块原则：<strong>一块 = 一个能独立验收的能力区域</strong>，从取证到代码到用例一次做完，不按“一个控件一条”切。每批结束时台账回填、矩阵复跑，未完成项留在本批不跨批混做。</p>
+<table>
+    <thead><tr><th>批</th><th>区域</th><th>范围</th><th>证据状态</th><th>验收口径</th></tr></thead>
+    <tbody>
+        <tr><td><strong>P0 底账</strong></td><td>控件与参数差异底账</td><td>F10 的 86 条逐项判定；F3 的 78 类型映射；F6 的 313 参数模型按族落到模板键；产出“真缺清单”</td><td>可立即做（纯读取与判定，不改产品代码）</td><td>每条有判定（承接/真缺/内部类）；真缺项进入后续批并标数量</td></tr>
+        <tr><td><strong>P1 结果与 ROI</strong></td><td>结果显示 + ROI 交互（R3 集中区）</td><td>ROI 显隐随调试窗；可画判据 <code>IsCanDrawROI</code>；<code>SelectedROI</code> 单一互斥状态（参数页↔结果视图）；行高亮只 rect + 行序号 + <code>HighLightIndex</code> + <code>highLightEnable</code>；结果表选中重取重绘</td><td><strong>证据齐全</strong>（<code>ModuleResultView.xaml.cs:2250-2271</code>、<code>ModuleDisplayDecorator.cs:445-470</code>、<code>AlgorithmTabRoot.cs:162-175</code>、<code>ROISelecter.cs:930-957</code>、<code>:1786-1822</code>）</td><td>矩阵 17 组 0 失败；新增 ROI 显隐/互斥/高亮用例；实机对照一次</td></tr>
+        <tr><td><strong>P2 画布交互</strong></td><td>画布与节点的交互补全</td><td>注释框 <code>CommentBox</code>；节点搜索弹窗接线；右键菜单项集合、快捷键集合、双击时序系统对照后补齐；剪贴板与改名撤销粒度；权限只读态</td><td>部分需补证（右键/快捷键清单；<code>SearchPopup</code> 实现）；权限需 R4 决策</td><td>菜单/快捷键逐项对照表；新功能有用例；矩阵 0 失败</td></tr>
+        <tr><td><strong>P3 参数页与控件</strong></td><td>参数页编辑器 + 控件库接线</td><td>5 类模板键接线（DateTime/Font/Color/Collection/ItemsSource）；按 P0 真缺清单补控件；22 类控件样式与 <code>colorstyle*.xaml</code> 色值对照</td><td>控件在、接线缺（证据齐）；样式需按 <code>Apps.Style</code> 逐类对</td><td>每类编辑器有可用用例；样式对照表逐类签</td></tr>
+        <tr><td><strong>P4 触发与设备</strong></td><td>全局触发 / 通讯 / 全局变量 / 相机多厂商</td><td>全局触发配置语义；通讯管理；全局变量对话框与生产端；相机厂商能力矩阵 + 每厂商 factory + 设备身份持久化</td><td><strong>需你授权</strong>（此前明确延后）；相机部分证据已取</td><td>按块交付；未授权前保持未开始，不做半成品</td></tr>
+        <tr><td><strong>P5 宿主外围</strong></td><td>进程隔离 / 部署形态 / 版本控制 / 模板 / 全局脚本</td><td>模块代理隔离是否做、C/S 是否做、版本控制与方案模板是否做，先 R4 定性再实施</td><td><strong>需你决策</strong> + 原生二进制需行为取证</td><td>决策先入档；实施按决策范围</td></tr>
+        <tr><td><strong>P6 标定与语言</strong></td><td>标定引导 + 多语言/帮助</td><td>标定向导页流程与结果口径；文案键集合；帮助结构</td><td>需补证（<code>CalibGuide</code> 3 文件、<code>Lang</code> 2 文件）</td><td>向导可走通；文案键对照表</td></tr>
+        <tr><td><strong>P7 交付</strong></td><td>整体验收与发版</td><td>矩阵全量；12 条场景人工验收；交付清单三分；版本收口（待你确认）</td><td>依赖 P1–P6</td><td>全量 0 失败；人工验收签字；发版按 rule-022 SOP</td></tr>
+    </tbody>
+</table>
+<h3>顺序理由</h3>
+<ol>
+    <li><strong>P0 先做</strong>：不先把“缺什么”定下来，后面每一批都可能白改；它不改产品代码，风险最低。</li>
+    <li><strong>P1 第二</strong>：R3 里证据最全、用户可见度最高（结果与 ROI），且是当前唯一“已确认自造”的行为区。</li>
+    <li><strong>P2/P3</strong>：都在“节点与工具的日常操作”路径上，依赖 P0 的底账结论。</li>
+    <li><strong>P4/P5</strong>：需要你的授权或 R4 决策，故排在后面；未决策前不启动，避免做半成品。</li>
+    <li><strong>P7 收口</strong>：等前面各批落地后再一次性验收与发版，不提前定版本号。</li>
+</ol>
+
+<h2>十一、变更记录</h2>
 <ul>
+    <li><strong>2026-11-29 实施计划</strong>：新增第十节，按大区块分 8 批（P0 底账 → P1 结果与 ROI → P2 画布交互 → P3 参数页与控件 → P4 触发与设备 → P5 宿主外围 → P6 标定与语言 → P7 交付），每批写明范围、证据状态、验收口径与顺序理由；P4 需授权、P5 需决策，未授权不启动。</li>
     <li><strong>2026-11-29 完成度自评 + F10 同名校验</strong>：新增第九节，如实标出十四族完成度（逐方法 1 族 F2、族级/结构级 7 族、仅清单 3 族、确认缺失 1 族、部分完成 F10/F11）；并做控件库机械化对照——原厂 574 类型 / 我方 1103 类型 / 同名 488 / 无同名 86，86 条按四类归并（ROI 参数对象 20、Hik 图元 40、按钮 10、内部件 16），明确“同名缺失 ≠ 缺口”，下一批为逐条判定。</li>
     <li><strong>2026-11-29 差异合理性判定</strong>：新增第八节（R1 底座 / R2 载体 / R3 行为 / R4 产品决策）与判定三问；A/B 各项目逐条定性（模块代理与状态传播判据判 R3、部署形态判 R4、应用模板/全局脚本/搜索弹窗/注释框判 R3）。相机管理器专章：原厂为“模块清单发现（<code>CameraDeviceTypeHelper.cs:16/29</code>）＋模块名白名单（<code>GlobalCameraManager.cs:481-500</code>）＋按名特判（<code>:35/:43</code>）”，我方为 <code>ICameraAdapterFactory</code> 注册；结论“多厂商属合理差异，但不能照搬白名单”，并列出落地三件套。</li>
     <li><strong>2026-11-29 全量盘点“尚未对比”</strong>：新增第五节（现第七节）A/B/C 三类清单——A 类 8 个完全未对比的子系统（ModuleProxy、Server/PlatformManager、GateWay、应用模板、VersionControl、GlobalScript、标定引导、多语言/帮助）；B 类 9 个族内漏项（搜索弹窗仅有类无接线、注释框、剪贴板语义、改名撤销粒度、历史图像列表、Group、透明度、外部拖拽、定时对话框）；C 类 4 项方法空白（2,540 个原生 dll、161 模块无覆盖表、交互时序、方案二进制字段）。能力地图补 F10–F14。</li>

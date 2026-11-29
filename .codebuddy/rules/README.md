@@ -30,7 +30,8 @@ provider:
 │   ├── solution-plain-language.mdc           # rule-019 方案与回复说人话
 │   ├── plan-task-classify.mdc                # rule-020 计划任务归类
 │   ├── ai-collaboration-boundaries.mdc       # rule-021 双 AI 协作写入边界
-│   └── verification-cost-discipline.mdc      # rule-024 验证成本纪律
+│   ├── verification-cost-discipline.mdc      # rule-024 验证成本纪律
+│   └── task-list-progress.mdc                # rule-025 对话任务列表
 ├── 04-workflow-guidance/
 │   ├── implementation-approval.mdc   # rule-005 实施审批
 │   └── documentation-policy.mdc      # rule-006 文档管理
@@ -63,3 +64,4 @@ provider:
 | 021 | 双 AI 协作边界 | 同一目录单写者；禁区（执行链/SDK/主题/插件加载/发布）停止并转交 Codex；任务卡必读必更；代执行需明示 |
 | 022 | 版本号单一真源 | 版本只写 `version.json`；禁止硬编码版本号；发布必须走 `Pack-Release.ps1`；方案格式版本与产品版本解耦；界面读 `AppVersionInfo` |
 | 024 | 验证成本纪律 | 改动中只跑 `--filter "Tool=X"` 定向；共享层改动同样只跑定向，**不构成全量理由**；全量仅在用户要求/发布前/契约或序列化边界/合并集成时跑；构建与测试不并发；大批失败先排除载荷过期假象 |
+| 025 | 对话任务列表 | 多步骤计划必须拆成会话任务并建卡；六个时刻回填状态；对话首贴全表、进展只报增量、收尾给终态表与未完成/未验证分列；只写文档不算执行 |

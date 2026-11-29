@@ -627,5 +627,41 @@
 </nav>
 
 </div>
+<section class="card">
+    <h2>结果表下沉设计（C2 / GAP-03，2026-11-29）</h2>
+    <p><strong>一句话</strong>：现在"一行结果怎么读、画什么"写在 UI 的 <code>ResultWorkspacePresenter.Display.cs</code>（365 行）里，应下沉到框架层，让工具只声明、宿主只呈现。</p>
+    <h3>现状（已核实）</h3>
+    <ul>
+        <li>行枚举、身份校验、几何取值、选中态配色全在 <code>src/UI/Services/Images/ResultWorkspacePresenter.Display.cs</code>：读 <code>descriptor.Rows</code> → 逐成员 <code>GetField</code> → 按 <code>Circle</code>/<code>Line</code>/<code>Rectangle</code> 分支建几何。</li>
+        <li>工具侧只声明 <code>ResultDisplayDescriptor</code>（行路径、身份、矩形、圆/直线、判据、槽位），不参与绘制——这一点已达标。</li>
+        <li>缺口：绘制前的"行语义解析"仍在 UI 里，导致贯穿线、基准/运行点等新几何要改 UI 而不是改声明。</li>
+    </ul>
+    <h3>目标结构</h3>
+    <table>
+        <thead><tr><th>层</th><th>职责</th><th>产物</th></tr></thead>
+        <tbody>
+            <tr><td>工具（薄）</td><td>声明行与几何成员、显示槽位</td><td><code>ResultDisplayDescriptor</code>（现状不变）</td></tr>
+            <tr><td>框架（厚）</td><td>按声明把发布值解析成"行 + 图元 + 文本 + 判定"的纯数据</td><td>新增框架侧 <code>ResultRowProjection</code>（只依赖 Contracts，不依赖 WPF）</td></tr>
+            <tr><td>UI（薄）</td><td>把投影结果画到显示层、绑定表格、处理选中</td><td><code>ResultWorkspacePresenter</code> 只保留"取投影 → 画"</td></tr>
+        </tbody>
+    </table>
+    <h3>实施顺序</h3>
+    <ol>
+        <li>把行枚举 + 身份唯一校验 + 几何分支搬进框架侧纯函数，UI 改为调用；此步不改任何断言与视觉。</li>
+        <li>贯穿线、基准/运行点接入同一投影（各自只加一个角色分支）。</li>
+        <li>删除 UI 里重复的取值分支，保留"画"的部分。</li>
+    </ol>
+    <h3>验收标准</h3>
+    <ul>
+        <li>统一验收矩阵 17 组保持 0 失败（尤其 <code>Tools.Find</code>、<code>Tools.Inspection</code>、<code>UI.Framework</code>）。</li>
+        <li>新增一条框架侧用例：同一份发布值 + 声明，投影结果与现 UI 输出逐项一致（行数、身份、图元类型、判定）。</li>
+        <li>工具目录里不得出现 <code>FrameworkElement</code>/<code>Canvas</code>/<code>Transform</code>（既有约束不变）。</li>
+    </ul>
+    <h3>风险</h3>
+    <ul>
+        <li>选中态与"历史结果冻结"语义在 UI 侧，搬迁时要保持"选中按 element-id、不因覆盖层失效而丢选中"。</li>
+        <li>几何分支里有"声明与实际不符就抛"的校验，搬迁后错误信息与抛出时机必须保持（不能被吞成空图元）。</li>
+    </ul>
+</section>
 </body>
 </html>

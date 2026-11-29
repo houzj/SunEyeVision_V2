@@ -1,3 +1,8 @@
+**2026-11-29 本轮收尾：B2 完成 + 部署就绪评估入档；全量验收矩阵复跑确认无回归**：
+矩阵（含构建，脚本内置 Foundation 重建）：Domain 30、Identity 6、Persistence 63、CanonicalCodec 3、WorkflowGraph 43、Execution 27、PluginSDK 345、Tools.Find 52、ImageProcessing 70、Inspection 162、Measure 14、LogicData 98、BlobAnalysis 156、UI.Framework 167、UI.FindTools 13，**全部 0 失败**；`CanvasProjection` 3/5、`ShellLayout` 3/5 仍红（性质已分类，见前条）。
+《框架架构总览》新增「部署就绪评估（2026-11-29）」：可投入真实环境验证的 6 项能力 + 部署前必须处理的 6 条 + 实机冒烟 4 步。
+**结论**：主链路可部署验证，但**整体验收未通过**，不宣称"全部能力已落地"。
+
 **2026-11-29 B2 完成：连续运行状态下沉到方案对象（单实例）**：
 原厂证据：`TitleMenueItemData.cs:1484-1512` 的 `MutiOrStopRun` 直接写 `((IVMRun)VmSolution.Instance).ContinuousRunEnable`；`VmProcedure.cs:747-760` 的 `UpdateGlobalRunStatus` 在全局接管时把流程级 `continousRunEnable` 置 false。即"是否在连续运行"由**方案**回答，不由某个窗口私有。
 实现：`DocumentSession` 增 `_continuousRun` / `CurrentContinuousRun`；`CaptureContinuousRun` 在已有未完成连续运行时抛 `同一方案已在连续运行，不能再次启动。`；`DocumentContinuousRun.Dispose()` 调 `DocumentSession.ReleaseContinuousRun(this)` 归零（只清自己，避免迟到通知清掉后继实例）。

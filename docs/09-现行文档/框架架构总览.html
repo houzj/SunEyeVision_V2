@@ -242,4 +242,36 @@
         <li>监控：只有日志与计时，没有统一的运行健康快照。</li>
     </ul>
 </section>
+<section class="card">
+    <h2>部署就绪评估（2026-11-29）</h2>
+    <p><strong>一句话</strong>：主链路已具备"装到真实环境跑起来"的条件，但<strong>还不能宣布整体验收通过</strong>——有 4 项界面用例仍红、1 项原厂行为缺实测、1 项节点级状态未落地。</p>
+    <h3>可投入真实环境验证的部分</h3>
+    <table>
+        <thead><tr><th>能力</th><th>证据</th></tr></thead>
+        <tbody>
+            <tr><td>方案身份、字段身份、保存重开（格式 v7、可读 5–7）</td><td>Domain 30/30、Identity 6/6、Persistence 63/63、CanonicalCodec 3/3</td></tr>
+            <tr><td>节点/连线/画布编辑与撤销重做</td><td>WorkflowGraph 43/43、UI.Framework 167/167</td></tr>
+            <tr><td>单次执行、连续运行（单实例、方案持有）、跳过/未执行/失败/取消/NG 停机</td><td>Execution 27/27、UI.Framework 167/167（含连续运行 7 条）</td></tr>
+            <tr><td>插件装载与会话租约、工具契约</td><td>PluginSDK 345/345</td></tr>
+            <tr><td>工具算法与结果显示几何（卡尺框/检测区/扇环/屏蔽区/主图形形状）</td><td>Tools.Find 52/52、ImageProcessing 70/70、Inspection 162/162、Measure 14/14、LogicData 98/98、BlobAnalysis 156/156</td></tr>
+            <tr><td>Release 构建与统一验收入口</td><td><code>dotnet build SunEyeVision.slnx -c Release</code> 0 错误；<code>scripts/verification/Run-FrameworkAcceptance.ps1</code></td></tr>
+        </tbody>
+    </table>
+    <h3>部署前必须处理</h3>
+    <ol>
+        <li><code>CanvasProjection</code> 2 项：WPF 线程/显示前提导致 <code>ArgumentOutOfRangeException</code> 与"调用线程无法访问此对象"。</li>
+        <li><code>ShellLayout</code> 2 项：顶栏真实断言失败；方案后台活动（通讯服务及驱动）未排空。</li>
+        <li>并发模型（D-3）缺原厂实机计时，<code>min(4,CPU-1)</code> 仍是我方选择。</li>
+        <li>调试窗节点级 <code>IsOpenParams</code> 未上收；关窗"未确定是否丢弃"缺原厂证据。</li>
+        <li>结果表仍由 UI 组行（GAP-03）；贯穿线、基准/运行点、轮廓点几何未发布。</li>
+        <li>无统一健康快照（失败率/队列深度/渲染耗时），线上问题只能靠日志。</li>
+    </ol>
+    <h3>实机冒烟清单（部署时按序执行）</h3>
+    <ol>
+        <li>启动 Release 程序 → 打开方案 → 放 2 个节点并连接 → 单次执行 → 看结果表与图像叠加。</li>
+        <li>连续执行 10 轮 → 暂停/恢复/停止 → 确认只有一份连续运行、停止后 UI 可再启动。</li>
+        <li>保存方案 → 关闭 → 重开 → 节点位置/连线/参数/结果几何不变。</li>
+        <li>删除一个流程 → 确认另一流程节点与连线不消失（当前实现按引用作用域，此项为待复现的回归点）。</li>
+    </ol>
+</section>
 </body></html>

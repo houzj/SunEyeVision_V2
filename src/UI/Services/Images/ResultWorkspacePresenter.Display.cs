@@ -253,6 +253,14 @@ internal sealed partial class ResultWorkspacePresenter
                     else if(row.Rectangle is {} rectangle)
                         rectangles.Add(new(shapeFrame, rectangle.Center, rectangle.Width, rectangle.Height,
                             rectangle.AngleDegrees, graphicColor, selectedWidth, appearance.Graphic.Opacity));
+                    // 原厂「贯穿线」是独立显示项（IMVSLineFindModuDisplay.xml:34/48）：端点复用线结果那一行，
+                    // 由绘制层按 IsThroughLine 延长到图像边界（HikImageView.xaml.cs:3439-3455），
+                    // 颜色/线宽/显隐取它自己的样式，不跟随线结果。
+                    if(appearance.ThroughLine is {Visible:true} throughLine && row.Line is {} through)
+                        geometry.Add(new(receipt.Frame,
+                            new SunEyeVision.Plugin.Contracts.LineGeometry(receipt.Coordinates, through.Start, through.End),
+                            Color(selected ? selectedColor ?? SelectedRectangleColor : passed ? throughLine.Ok : throughLine.Ng),
+                            throughLine.Width, throughLine.Opacity, ThroughLine:true));
                     if(row.Centroid is {} centroid && appearance.Centroids is {} centroidStyle)
                         geometry.Add(new(receipt.Frame,
                             new PointGeometry(receipt.Coordinates, centroid.Point),

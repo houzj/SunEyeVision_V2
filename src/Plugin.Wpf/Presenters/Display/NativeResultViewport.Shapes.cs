@@ -14,7 +14,10 @@ namespace SunEyeVision.Plugin.Wpf.Presenters.Display;
 
 public sealed record NativeGeometryOverlay(ImageFrameAddress SourceFrame, GeometryValue Geometry,
     Color Stroke, double Thickness = 1, double Opacity = 1,Color? Fill=null,bool IncludeMeasurements=false,
-    string? ToolTip=null);
+    string? ToolTip=null,
+    // 原厂 Through Line（IMVSLineFindModuDisplay.xml:34/48）：同一对端点延长到图像边界，
+    // 由 LineShape.CalBoderPoint 计算（HikImageView.xaml.cs:3439-3455），仅对直线有意义。
+    bool ThroughLine=false);
 public sealed record NativeMeasuredRectangle(ImageFrameAddress SourceFrame, Point2 Center, double Width, double Height,
     double AngleDegrees, Color Stroke, double Thickness, double Opacity);
 public sealed record NativeRoiResultOverlay(ImageFrameAddress SourceFrame,RecordValue Shape,Color Stroke,Color Fill,double Width,double Opacity,

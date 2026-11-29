@@ -32,6 +32,9 @@ public static class ResultRowProjectionReader
         var projected=new List<ResultRowProjection>(count);
         var identities=new HashSet<long>();
         var graphic=appearance.Graphic.Visible;
+        // 贯穿线是与「线结果」平级的独立显示项（IMVSLineFindModuDisplay.xml:34），
+        // 只勾贯穿线、关掉线结果时仍要出端点，所以它也算一种"要读直线"的理由。
+        var needsLine=descriptor.Line is not null&&(graphic||appearance.ThroughLine is {Visible:true});
         var centroid=appearance.Centroids is {Visible:true} ? descriptor.Centroid : null;
         var inner=appearance.InnerRectangle is {Visible:true} ? descriptor.InnerRectangle : null;
         for(var index=0;index<count;index++)
@@ -43,33 +46,30 @@ public static class ResultRowProjectionReader
             // 声明了物理几何来源就必须真的是区域：取一次读租约即校验，读完立即释放。
             using(Member(row,descriptor.GeometrySource).AcquireRegionReader()){}
             var passed=Member(row,descriptor.Passed).GetScalar<bool>();
-            ResultRowRectangle? rectangle=null;CircleGeometry? circle=null;LineGeometry? line=null;
-            if(graphic)
+            ResultRowRectangle? rectangle=null;CircleGeometry? circle=null;LineGeometry? lineValue=null;
+            // 主图形形状由声明决定：圆查找行是 circle（IMVSCircleFindModuDisplay.xml:18）、
+            // 直线查找行是 line，其余走矩形的中心/宽/高/角度四件套。
+            if(needsLine&&descriptor.Line is {} linePath)
             {
-                // 主图形形状由声明决定：圆查找行是 circle（IMVSCircleFindModuDisplay.xml:18）、
-                // 直线查找行是 line，其余走矩形的中心/宽/高/角度四件套。
-                if(descriptor.Circle is {} circlePath)
-                {
-                    var value=Member(row,circlePath);
-                    if(value.IsMissing||value.IsNull||value.GetGeometry() is not CircleGeometry declared)
-                        throw new InvalidOperationException("主图形缺少已声明的圆几何。");
-                    circle=declared;
-                }
-                else if(descriptor.Line is {} linePath)
-                {
-                    var value=Member(row,linePath);
-                    if(value.IsMissing||value.IsNull||value.GetGeometry() is not LineGeometry declared)
-                        throw new InvalidOperationException("主图形缺少已声明的直线几何。");
-                    line=declared;
-                }
-                else
-                {
-                    var bounds=Member(row,descriptor.Rectangle);
-                    var center=bounds.GetField("center");
-                    rectangle=new(new(center.GetField("x").GetScalar<double>(),center.GetField("y").GetScalar<double>()),
-                        bounds.GetField("width").GetScalar<double>(),bounds.GetField("height").GetScalar<double>(),
-                        bounds.GetField("angle-degrees").GetScalar<double>());
-                }
+                var value=Member(row,linePath);
+                if(value.IsMissing||value.IsNull||value.GetGeometry() is not LineGeometry declaredLine)
+                    throw new InvalidOperationException("主图形缺少已声明的直线几何。");
+                lineValue=declaredLine;
+            }
+            else if(graphic&&descriptor.Circle is {} circlePath)
+            {
+                var value=Member(row,circlePath);
+                if(value.IsMissing||value.IsNull||value.GetGeometry() is not CircleGeometry declared)
+                    throw new InvalidOperationException("主图形缺少已声明的圆几何。");
+                circle=declared;
+            }
+            else if(graphic)
+            {
+                var bounds=Member(row,descriptor.Rectangle);
+                var center=bounds.GetField("center");
+                rectangle=new(new(center.GetField("x").GetScalar<double>(),center.GetField("y").GetScalar<double>()),
+                    bounds.GetField("width").GetScalar<double>(),bounds.GetField("height").GetScalar<double>(),
+                    bounds.GetField("angle-degrees").GetScalar<double>());
             }
             PointGeometry? centroids=null;
             if(centroid is not null)
@@ -90,7 +90,7 @@ public static class ResultRowProjectionReader
                     innerRectangle=declaredInner;
                 }
             }
-            projected.Add(new(identity,passed,rectangle,circle,line,centroids,innerRectangle));
+            projected.Add(new(identity,passed,rectangle,circle,lineValue,centroids,innerRectangle));
         }
         return projected;
     }

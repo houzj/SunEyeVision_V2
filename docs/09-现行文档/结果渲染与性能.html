@@ -176,7 +176,7 @@
                 <tr><td>文本</td><td>文本行声明（内容/位置/字号）</td><td><code>ResultPresentationPresenter</code> 生成内容</td><td><code>TextShape</code></td><td>绘制已分层，内容来源分散</td></tr>
                 <tr><td>图像帧</td><td>输出图像端口</td><td>显示位选择（<code>ResultImagePane</code>）</td><td><code>ImageViewBox</code> / <code>ImageViewport</code></td><td>已分层</td></tr>
                 <tr><td>ROI 叠加</td><td>ROI 形状/继承/屏蔽区声明</td><td>ROI 编辑宿主</td><td><code>ImageViewport.Base.ImageView.ROI/*</code></td><td>已分层</td></tr>
-                <tr><td>结果表</td><td>列声明（列名/单位/几何成员）</td><td>只把投影画成覆盖层（颜色/线宽/选中态）</td><td>仅用通用控件</td><td>行语义已下沉框架（C2-1）；贯穿线/基准/运行点待接入（C2-2）</td></tr>
+                <tr><td>结果表</td><td>列声明（列名/单位/几何成员）</td><td>只把投影画成覆盖层（颜色/线宽/选中态）</td><td>仅用通用控件</td><td>行语义已下沉框架（C2-1）；贯穿线已接入（C2-2）；基准点/运行点待位置修正输出</td></tr>
             </tbody>
         </table>
         <p>关键实现约束（已落在我方代码里）：<strong>形状集合实例必须唯一</strong>，只 <code>Clear</code> + <code>Add</code>，换实例会让 <code>ShapeItemsPage</code> 重绑 <code>ItemsSource</code> 并丢弃全部可视元素——这一点与原厂 <code>RenderControlBase</code> 的做法一致。</p>
@@ -445,7 +445,7 @@
             <tbody>
                 <tr><td>GAP-01</td><td>参数组触发 <code>CanTriggerRun</code> 只有声明、全仓无消费点</td><td>工具无法声明"改这个参数就重跑"，只能全流程重跑</td><td>P2（运行域同片）</td></tr>
                 <tr><td>GAP-02</td><td>工具侧仍自带窗口/视图装配（如圆查找 <code>Views/*</code> 3 个文件）</td><td>新工具仍要写 WPF 代码，违背"工具薄"</td><td>P3/P4</td></tr>
-                <tr><td>GAP-03</td><td>结果表行语义（行枚举/身份唯一/圆·直线·矩形分支）原留在 UI 的 <code>ResultWorkspacePresenter.Display.cs</code></td><td>每个新工具的结果表都要改 UI，无法只靠声明</td><td><strong>部分关闭</strong>：行语义已下沉 <code>ResultRowProjection</code>（C2-1）；贯穿线/基准/运行点待接入（C2-2）</td></tr>
+                <tr><td>GAP-03</td><td>结果表行语义（行枚举/身份唯一/圆·直线·矩形分支）原留在 UI 的 <code>ResultWorkspacePresenter.Display.cs</code></td><td>每个新工具的结果表都要改 UI，无法只靠声明</td><td><strong>部分关闭</strong>：行语义已下沉 <code>ResultRowProjection</code>（C2-1），贯穿线已接入（C2-2）；基准点/运行点待位置修正输出</td></tr>
                 <tr><td>GAP-04</td><td>缺图像所有权声明（谁产、谁持有到何时）</td><td>连续运行/跨轮读取容易读到被覆盖的图像</td><td>P1</td></tr>
                 <tr><td>GAP-05</td><td>缺渲染器注册契约（特殊可视化只能改框架）</td><td>图表/热力等特殊呈现无法由工具声明</td><td>P5</td></tr>
                 <tr><td>GAP-06</td><td>调试窗执行与流程执行两条通道</td><td>窗内结果与主界面口径不一致</td><td>P3</td></tr>
@@ -651,7 +651,7 @@
         <thead><tr><th>#</th><th>步骤</th><th>状态</th></tr></thead>
         <tbody>
             <tr><td>1</td><td>把行枚举 + 身份唯一校验 + 几何分支搬进框架侧纯函数，UI 改为调用；此步不改任何断言与视觉。</td><td><strong>已完成（2026-11-29）</strong>，见下方「C2-1 实施状态」</td></tr>
-            <tr><td>2</td><td>贯穿线、基准/运行点接入同一投影（各自只加一个角色分支）。</td><td>未开始（依赖基准/运行点的位置修正计算）</td></tr>
+            <tr><td>2</td><td>贯穿线、基准/运行点接入同一投影（各自只加一个角色分支）。</td><td><strong>贯穿线已完成</strong>（2026-11-29，见 C2-2 第一步）；基准点/运行点仍未绘制——阻塞在位置修正输出未产出</td></tr>
             <tr><td>3</td><td>删除 UI 里重复的取值分支，保留"画"的部分。</td><td>随第 1 步已达成——UI 侧取值分支已删净</td></tr>
         </tbody>
     </table>
@@ -665,6 +665,20 @@
         </tbody>
     </table>
     <p>验证：<code>Run-FrameworkAcceptance.ps1</code> 完整跑（含 Foundation 重建 + 全量 Release 构建）<strong>17 组 0 失败</strong>，合计 <strong>1265 项</strong>，其中 <code>UI.Framework</code> 173（原 167 + 新增 6）。</p>
+    <h3>C2-2 第一步：贯穿线接入（2026-11-29）</h3>
+    <table>
+        <thead><tr><th>项</th><th>原厂值</th><th>证据</th></tr></thead>
+        <tbody>
+            <tr><td>贯穿线是独立显示项</td><td><code>Object Name="Through Line" Type="line"</code>，okcolor <code>#66ff00</code>、ngcolor <code>#ff0000</code>、linewidth 2、<strong>IsDisplay="false"</strong>（默认闭眼），与「Line Result」平级</td><td><code>C:\Program Files\VisionMaster4.4.0\Applications\Module(sp)\x64\Location\IMVSLineFindModu\IMVSLineFindModuDisplay.xml:34</code></td></tr>
+            <tr><td>端点来源</td><td>复用 LineStartPointX/Y、LineEndPointX/Y，与「Line Result」（:18）<strong>同一组映射</strong>，不是新增几何</td><td>同文件 <code>:36-43</code>、<code>:20-27</code></td></tr>
+            <tr><td>贯穿语义</td><td><code>&lt;Feature Name="IsThroughLine" Value="true" Mapping="NULL"&gt;</code>：渲染时把这条线延长到图像边界</td><td>同文件 <code>:48</code></td></tr>
+            <tr><td>延长的算法</td><td><code>CreateLineE</code> 在 <code>IsThroughLine</code> 时调 <code>CalBoderPoint(pt1,pt2,ImageWidth,ImageHeight)</code>；端点相等退化为原端点；垂直线取 (x,0)-(x,H)、水平线取 (0,y)-(W,y)；斜线求四条边交点、按「左→右→上→下」取前两个有效点</td><td><code>docs/07-工具逆向/decompiled/PcUi/HikPcUI.ImageView/HikImageView.xaml.cs:3439-3455</code>、<code>:3664-3746</code></td></tr>
+            <tr><td>我方断点（已修）</td><td>绘制层 <code>LineShape.CalBoderPoint</code> 早已按原厂端口进来，但适配层把 <code>IsThroughLine</code> <strong>硬编码为 false</strong>——契约有标记、渲染有能力、链路没接线</td><td><code>src/Plugin.Wpf/Adapters/Display/NativeShapeProjection.cs</code>（改前 <code>LineProjection.IsThroughLine =&gt; false</code>）</td></tr>
+            <tr><td>基准点 / 运行点</td><td><code>Fixtured Point</code>（#66ff00）映射 <code>OutputFixtureInitPointX/Y</code>、<code>Unfixtured Point</code>（#ff0000）映射 <code>OutputFixtureRunPointX/Y</code>，Tips 分别为 <code>Fixture BasePoint</code> / <code>Fixture RunPoint</code>；两个输出在原厂是 <code>Visible="false"</code> 的隐藏输出</td><td>Display.xml <code>:116-139</code>；<code>IMVSLineFindModu.xml:170-180</code></td></tr>
+        </tbody>
+    </table>
+    <p><strong>落地</strong>：<code>ResultDisplayAppearance</code> 新增 <code>ThroughLine</code> 槽位（样式独立、默认闭眼）；<code>ResultRowProjectionReader</code> 在「线结果闭眼但贯穿线睁眼」时仍解出直线端点（否则贯穿线永远画不出来）；<code>NativeGeometryOverlay</code> 增 <code>ThroughLine</code> 标记并由适配层送到 <code>ILine</code>，非直线几何带该标记直接抛（不静默降级）。</p>
+    <p><strong>未做（如实）</strong>：基准点/运行点仍不绘制——它们依赖位置修正的输出，我方工具尚未产出（<code>tools/SunEyeVision.LineFind/LineFindSchema.cs</code> 已注明「位置修正相关输出尚未产出」，列为未实现项，不用假数值补齐）。</p>
     <h3>验收标准</h3>
     <ul>
         <li>统一验收矩阵 17 组保持 0 失败（尤其 <code>Tools.Find</code>、<code>Tools.Inspection</code>、<code>UI.Framework</code>）。</li>

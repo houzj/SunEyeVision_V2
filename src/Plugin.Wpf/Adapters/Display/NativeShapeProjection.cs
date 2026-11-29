@@ -64,12 +64,15 @@ internal static partial class NativeShapeProjection
             if (!double.IsFinite(overlay.Thickness) || overlay.Thickness <= 0
                 || !double.IsFinite(overlay.Opacity) || overlay.Opacity is < 0 or > 1)
                 throw new ArgumentException("几何线宽或透明度无效。");
+            // 贯穿线只对直线有定义：别的几何标了贯穿是声明错误，直接拒绝，不静默降级成普通图形。
+            if (overlay.ThroughLine && overlay.Geometry is not SunEyeVision.Plugin.Contracts.LineGeometry)
+                throw new ArgumentException("贯穿线只支持直线几何。");
             var style = new Style(overlay.Stroke.ToString(), overlay.Thickness, overlay.Opacity,
                 (overlay.Fill ?? Colors.Transparent).ToString(), overlay.ToolTip ?? MeasurementTip(overlay));
             object shape = overlay.Geometry switch
             {
                 PointGeometry point => new PointProjection(style, Point(point.Point)),
-                SunEyeVision.Plugin.Contracts.LineGeometry line => new LineProjection(style, Point(line.Start), Point(line.End)),
+                SunEyeVision.Plugin.Contracts.LineGeometry line => new LineProjection(style, Point(line.Start), Point(line.End), overlay.ThroughLine),
                 CircleGeometry circle => new CircleProjection(style, Point(circle.Center), circle.Radius),
                 OrientedRectangleGeometry rectangle => new RectangleProjection(style, Point(rectangle.Center), rectangle.Width,
                     rectangle.Height, Degrees(rectangle.AngleRadians)),
@@ -140,8 +143,8 @@ internal static partial class NativeShapeProjection
         public string ToolTip => Style.ToolTip;
     }
     private sealed record PointProjection(Style Style, Point Point) : ShapeProjection(Style), IPoint;
-    private sealed record LineProjection(Style Style, Point StartPoint, Point EndPoint) : ShapeProjection(Style), ILine
-    { public bool IsThroughLine => false; }
+    private sealed record LineProjection(Style Style, Point StartPoint, Point EndPoint, bool IsThroughLine)
+        : ShapeProjection(Style), ILine;
     private sealed record CircleProjection(Style Style, Point CenterPoint, double Radius) : ShapeProjection(Style), ICircle;
     private sealed record RectangleProjection(Style Style, Point CenterPoint, double Width, double Height, double Angle)
         : ShapeProjection(Style), IRectangle

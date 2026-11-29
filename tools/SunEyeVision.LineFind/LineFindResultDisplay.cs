@@ -155,6 +155,8 @@ public static class LineFindResultDisplay
             Style(RunPoint) with { FixedJudgment = true, PointLabel = "FixtureRunPoint" },
             null,
             Style(CaliperBox),
-            Style(DetectCaliperBox));
+            Style(DetectCaliperBox),
+            // 贯穿线与「线结果」平级、样式独立（IMVSLineFindModuDisplay.xml:34）。
+            Style(ThroughLine));
     }
 }

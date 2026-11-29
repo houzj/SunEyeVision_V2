@@ -35,7 +35,11 @@ public sealed record ResultDisplayAppearance(ResultGraphicAppearance Graphic,Res
     ResultGraphicAppearance? Centroids=null,
     // 卡尺框与卡尺框检测区（原厂 CaliperBox / DetectCaliperBox）：圆查找与直线查找的
     // 结果显示各自一行，样式为 rect（ok #0000ff / ng #ff0000 / 线宽 2）。
-    ResultGraphicAppearance? CaliperBox=null,ResultGraphicAppearance? DetectCaliperBox=null);
+    ResultGraphicAppearance? CaliperBox=null,ResultGraphicAppearance? DetectCaliperBox=null,
+    // 贯穿线（原厂 Through Line，IMVSLineFindModuDisplay.xml:34）：与「线结果」平级的独立显示项，
+    // 端点复用同一对 LineStartPoint/LineEndPoint，靠 IsThroughLine（:48）延长到图像边界，
+    // 默认 IsDisplay=false（闭眼）。颜色/线宽/显隐各自独立，因此必须单独占一个槽位。
+    ResultGraphicAppearance? ThroughLine=null);
 
 /// <summary>Only declared same-row output paths. Does not own values, resources, callbacks or a renderer.</summary>
 public sealed class ResultDisplayDescriptor

@@ -167,4 +167,23 @@ public sealed class ResultRowProjectionTests
         Assert.Null(projected.Circle);
         Assert.Null(projected.Rectangle);
     }
+
+    [Fact]
+    public void A_visible_through_line_still_projects_the_line_while_the_line_result_is_hidden()
+    {
+        // 原厂「贯穿线」与「线结果」平级（IMVSLineFindModuDisplay.xml:18/34），
+        // 只勾贯穿线、线结果闭眼时端点仍必须可取，否则贯穿线永远画不出来。
+        var rowType = RowType(line: true);
+        var row = RectRow(1, true);
+        row["line"] = new LineGeometry(Frame, new Point2(1, 2), new Point2(3, 4));
+        var appearance = Appearance(graphic: false) with
+        {
+            ThroughLine = new ResultGraphicAppearance(true, new ResultDisplayColor(0x66, 0xFF, 0x00),
+                new ResultDisplayColor(0xFF, 0x00, 0x00), 1, 2)
+        };
+        var projected = Assert.Single(Project(rowType, Descriptor(rowType, line: true), appearance, row));
+        Assert.Equal(new Point2(1, 2), projected.Line!.Start);
+        Assert.Equal(new Point2(3, 4), projected.Line.End);
+        Assert.Null(projected.Rectangle);
+    }
 }

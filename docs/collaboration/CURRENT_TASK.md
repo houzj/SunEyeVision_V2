@@ -1,3 +1,14 @@
+**2026-11-29 C2-2 第一步完成：贯穿线接入（C2-1 投影 + 绘制层接线）**：
+取证（①源码行号）：`IMVSLineFindModuDisplay.xml:34` 声明 `Through Line` 为与「Line Result」平级的独立显示项（`Type="line"`、ok `#66ff00`、ng `#ff0000`、linewidth 2、**IsDisplay="false"** 默认闭眼）；`:36-43` 表明端点**复用** `LineStartPointX/Y`、`LineEndPointX/Y`（与 `:18` 的 Line Result 同一组映射）；`:48` 的 `IsThroughLine=true` 是"延长到图像边界"的开关。
+绘制语义：`HikImageView.xaml.cs:3439-3455` 在 `IsThroughLine` 时调 `CalBoderPoint`（`:3664-3746`：端点重合退化为原端点；垂直线取 (x,0)-(x,H)；水平线取 (0,y)-(W,y)；斜线求四边交点后按「左→右→上→下」取前两个有效点）。
+我方断点（已修）：绘制层 `LineShape.CalBoderPoint` 早已按原厂端口进来，但适配层把 `IsThroughLine` **硬编码为 false**——契约字段在、渲染能力在、链路没接线（正是"契约有类型≠链路生效"那类缺陷）。
+改动：① `ResultDisplayAppearance` 增 `ThroughLine` 槽位（样式独立、默认闭眼）；② `ResultRowProjectionReader` 在「线结果闭眼但贯穿线睁眼」时仍解出直线端点；③ `NativeGeometryOverlay` 增 `ThroughLine` 标记，`NativeShapeProjection` 透传到 `ILine`，非直线几何带该标记直接抛「贯穿线只支持直线几何。」；④ 直线查找 `Capture` 把 `Style(ThroughLine)` 填进槽位；⑤ UI 用该样式单独画一条贯穿覆盖层。
+用例：`ResultRowProjectionTests`（+1：只勾贯穿线仍投影出直线）、`ThroughLineRenderingTests`（3 条：标记到 ILine、普通线不延长、非直线拒绝）。
+验证：`Run-FrameworkAcceptance.ps1` 完整跑（Foundation 重建 + 全量 Release 构建）**17 组 0 失败，合计 1271 项**（WorkflowGraph 45、UI.Framework 177）。
+未做（如实）：基准点/运行点仍不绘制——原厂映射 `OutputFixtureInitPointX/Y`、`OutputFixtureRunPointX/Y`（`IMVSLineFindModu.xml:170-180`，`Visible=false` 的隐藏输出），我方工具尚未产出位置修正输出（`LineFindSchema` 已注明为未实现项，不用假数值补齐）。
+未验：真实图像上「贯穿线」眼睛打开后的延展观感与含标签/箭头形态，需界面人工确认（本次不涉及标签与箭头：`NeedLabel="false"`、Tips 在原厂被注释）。
+
+
 **2026-11-29 「删除流程导致其它流程节点消失」复现结论：模型层不成立**：
 按用户描述写了回归用例 `tests/SunEyeVision.WorkflowGraph.Tests/RootWorkflowDeletionTests.cs`（2 条）：两条互不引用的根流程各自建节点与连线 → 删除流程2 → 断言流程1 的节点身份/数量与连线原样保留；再撤销删除 → 断言只恢复流程2 自身的图，流程1 不变。
 **结果：两条均一次通过**（`WorkflowGraph` 45/45）。即文档/图模型层（`DocumentSession` + `RootWorkflowCollectionEditDraft.Remove` + 引用作用域）不串扰；节点删除按各自流程的 `Nodes` 集合进行，流程身份由 `Guid.NewGuid()` 生成、`OwnsRoot` 用 `ReferenceEquals`。
@@ -8,7 +19,7 @@
 UI 侧（`src/UI/Services/Images/ResultWorkspacePresenter.Display.cs`）只保留「取投影 → 画」：OK/NG 色、选中 `#FFFF00`、线宽、`receipt.Frame`/`receipt.Coordinates` 坐标域重声明仍在 UI——这些是宿主绘制策略，声明里没有，故不下沉。风险项已守住：选中按发布 element-id（`row.Identity`），不因覆盖层帧不同而丢；"声明与实际不符"照旧抛，未被吞成空图元。
 新增用例 `tests/SunEyeVision.UI.Tests/ResultRowProjectionTests.cs`（`Scope=Framework`，6 条）。
 验证：`Run-FrameworkAcceptance.ps1` 完整跑（Foundation 重建 + 全量 Release 构建）**17 组 0 失败**，合计 **1265 项**（UI.Framework 167→173）。
-未做：贯穿线/基准点/运行点尚未接入投影（C2-2，依赖位置修正计算与直线查找 `display.through-line` 显示行）。
+未做：贯穿线/基准点/运行点尚未接入投影（C2-2，依赖位置修正计算与直线查找 `display.through-line` 显示行）。（后记：贯穿线已于同日接入，见顶部 C2-2 条目；基准点/运行点仍为未做。）
 未验：真实图像上的覆盖层观感（颜色/线宽/选中）需界面人工确认——本次只搬语义，绘制参数一行未改。
 
 

@@ -1131,8 +1131,9 @@ namespace SunEyeVision.UI.Features.WorkflowUI.Canvas
 
 
             // 原件 DiagramItem.OnPreviewMouseLeftButtonDown（DiagramItem.xaml.cs:471-484）：
-            // 参数窗打开时只拦单击；双击仍然允许切换选中。此前我方把双击也一起拦掉了。
-            if (_viewModel?.IsDebugWindowOpen == true)
+            // 判据是**该节点自己的** IsOpenParams——参数窗打开时只拦这个节点的单击，双击仍切换选中。
+            // 此前我方用全局 IsDebugWindowOpen，导致窗口开着时连别的节点单击也被吞掉。
+            if (_viewModel?.IsDebugWindowOpen == true && ReferenceEquals(_viewModel.SelectedNode, node.Definition))
             {
                 if (e.ClickCount < 2) { e.Handled = true; return; }
                 ClearAllSelections();

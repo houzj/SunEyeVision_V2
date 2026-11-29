@@ -1,3 +1,9 @@
+**2026-11-29 B3 推进：参数窗单击拦截改为按节点判定（对齐原厂 IsOpenParams）**：
+原厂 `DiagramItem.OnPreviewMouseLeftButtonDown`（`DiagramItem.xaml.cs:471-484`）判据是**该节点自己的** `IsOpenParams`：窗开着时只吞这个节点的单击（`e.Handled=true`），双击仍切换选中，`Tag is Button` 的子元素仍可点。
+我方原用全局 `IsDebugWindowOpen`，导致参数窗开着时**连其它节点的单击也被吞掉**（用户点别的节点没反应，必须先双击）。改为 `IsDebugWindowOpen && ReferenceEquals(SelectedNode, node.Definition)`——不新增冗余状态，且与"打开即选中、双击换节点会换选中"的现有链路一致。
+验证：`SunEyeVision.UI` 构建 0 错误；`Scope=Framework` **167/167**。**未验**：真实鼠标单击/双击手感（需界面人工验证）。
+`IsOpenParams` 本身未物化成节点属性——当前用"选中节点 + 窗口打开"等价派生，避免同一状态两处存真。
+
 **2026-11-29 矩阵全绿：最后 1 条用例修复（探针补模板键 + 测试串行化）**：
 根因（已证实）：① `PresentationProbeDefinition` 的 `setting` 字段没有声明 `DisplayType`，`DeclaredFieldTemplateRegistry` 按"声明错误即失败"抛"未声明参数行模板键"——产品行为正确，错的是测试夹具的声明不完整；② 本测试项目各用例各起 STA 线程并行执行，而 WPF 主题字典缓存按程序集进程级共享，第二个 UI 线程实例化主题控件必抛跨线程异常。
 修法（只改测试，不动产品断言）：① 探针声明 `displayType: DeclaredFieldTemplateKey.Integer`（原厂 `DisplayType="Integer"`）；② `tests/SunEyeVision.CanvasProjection.Tests/TestAssembly.cs` 加 `[assembly: CollectionBehavior(DisableTestParallelization = true)]`，并注明原因。

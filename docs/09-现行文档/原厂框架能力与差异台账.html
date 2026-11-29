@@ -9,7 +9,7 @@
     <li><strong>判"已同构"必须三要素齐全</strong>：原厂证据行 + 当前实现行 + 用例名。缺任何一条，状态只能是"待复核"。</li>
     <li><strong>历史文档不是现状</strong>：<code>docs/01-06</code> 与任何旧台账只作线索索引；引用前当轮打开文件复核，并在条目里记提交号。</li>
     <li><strong>不在本文件里写推断</strong>：拿不到证据就写"待取证"，不写"应该是"。</li>
-    <li><strong>只登记已核过的条目</strong>：未核过的不占行位，避免用"数量"制造完成感。</li>
+    <li><strong>只登记已核过的条目</strong>：未核过的不进状态表（第三、六节），只在第七节按组登记"未对比"，并注明未取证的语义。</li>
 </ol>
 
 <h2>二、原厂框架能力地图（结构级，已核）</h2>
@@ -26,6 +26,11 @@
         <tr><td>F7 参数页 UI 装配</td><td>Apps.XmlUI（130）</td><td><code>ParamTabControl</code>(47)、<code>XmlUI</code>(41)、<code>ParamTab</code>(32)</td><td>把 F6 的模型装成控件树</td></tr>
         <tr><td>F8 工具自带视图接缝</td><td>各模块 <code>*Control.dll</code></td><td>ModuleControls（822，73 个模块）</td><td>工具自己的参数面板/编辑器</td></tr>
         <tr><td>F9 宿主外壳与权限</td><td>VisionMaster.AppMainWindow（78）</td><td><code>AppMainWindow</code>(20)、<code>Project</code>(4)、<code>AccessManager</code>(1)</td><td>主窗、菜单、方案、权限</td></tr>
+        <tr><td>F10 控件库与主题样式</td><td>Apps.Style（1 程序集，22 个样式子目录）+ Apps.ColorFun（3 个 <code>colorstyle*.xaml</code>）</td><td>button/checkbox/combobox/datagrid/expander/listbox/menu/tab/treeview/scrollbar… 共 22 类控件样式</td><td>控件外观与色值真源（<code>colorstyle1.xaml</code> 等）</td></tr>
+        <tr><td>F11 全局触发 / 相机 / 通讯 / 变量</td><td>VMControls.WPF.GlobalUI（70）+ <code>.GlobalUI.GlobalTrigger</code> + <code>.CameraAcq</code>(2)</td><td><code>GlobalVariableDialog</code>、<code>GlobalCameraManager</code>、<code>GlobalCommunicationMgr</code>、<code>GloablTriggleConfigUI</code>、<code>GlobalTriggerConfig</code>、<code>AddDeviceType</code>、<code>RealTimeAcqControl</code></td><td>全局变量、相机设备、通讯、全局触发（流程外部触发源）</td></tr>
+        <tr><td>F12 标定引导</td><td>VMControls.WPF.CalibGuide（3）+ Module(sp)/x64/Calibration（10 个模块）</td><td><code>IGuidePage</code>、<code>CalibrationGuideData</code>、<code>CalibHelper</code></td><td>标定向导页、标定模块族</td></tr>
+        <tr><td>F13 宿主外围子系统</td><td>安装目录级：<code>Server</code>/<code>ServerApp</code>/<code>GateWay</code>/<code>ModuleProxy</code>/<code>GlobalScript</code>/<code>ApplicationTemplate</code>/<code>VersionControl.dll</code></td><td><code>PlatformManager.dll</code>(8.8MB 原生)、<code>vServerApp.exe</code>、<code>GateWay.Control.dll</code>(托管)、<code>ModuleProxyConfiguration.ini</code>、<code>GlobalScript.exe</code></td><td>执行服务端、模块代理进程、网关通信、全局脚本、应用模板、版本控制</td></tr>
+        <tr><td>F14 多语言与帮助</td><td><code>Lang</code>（<code>zh-cn.xaml</code>、<code>gateway-zh-cn.xaml</code>）+ <code>LangCFG</code>（<code>VisionMaster.cfg</code> 等）+ <code>Help/CH|EN</code></td><td>文案键、语言配置、帮助内容</td><td>界面文案与帮助</td></tr>
     </tbody>
 </table>
 
@@ -100,8 +105,58 @@
     <li><strong>F3 的 78 类型 → 工具参数映射表</strong>：类型清单已取全（上），映射需按工具逐个落表；我方形状种类明显少于 78（缺 Ellipse/Polyline/LineRect/SeqRect/RoundedRect/MatrixCircle/CircleMes/Coordinate/Cross/PolygonMask 与整族 <code>Normalized*</code>）。</li>
     <li><strong>执行状态传播判据</strong>：客户端只有 <code>VmProcedure.IsForbidden</code>（<code>VM.Core/VmProcedure.cs:235-298</code>）与状态模板（<code>diagramitemtemplate.xaml:1182-1234</code>）；“上游失败/禁用如何把下游标成跳过”的判据在服务端（<code>ModuleFrame</code>），<strong>客户端代码不可达</strong>，需服务端二进制或实机取证。节点编号规则同理：<code>GlobalIndex</code> 在客户端反编译树中无命中。</li>
 </ul>
-<h2>七、变更记录</h2>
+<h2>七、尚未对比的清单（2026-11-29 全量盘点）</h2>
+<p>本节回答"还有哪些没对比过"。依据是目录与文件清单（②级：反编译树 14 个顶层目录 + 安装目录 33 个子目录），<strong>语义一律未取证</strong>，所以只列"未对比"，不下"缺/不缺"的结论。</p>
+
+<h3>A. 已确认完全没有对比的原厂子系统（架构级）</h3>
+<table>
+    <thead><tr><th>项</th><th>原厂存在证据</th><th>我方现状（已核）</th><th>为什么重要</th></tr></thead>
+    <tbody>
+        <tr><td>模块代理进程</td><td><code>Applications\ModuleProxy\x64|x86</code>、<code>ModuleProxyConfiguration.ini</code>、<code>ImageSourceTempPath.txt</code></td><td>全仓 <code>ModuleProxy</code> 0 命中；模块在宿主进程内执行</td><td>决定模块崩溃/内存是否影响主界面，属宿主架构</td></tr>
+        <tr><td>执行服务端</td><td><code>Applications\Server\PlatformManager.dll</code>(8.8MB 原生)、<code>ServerApp\vServerApp.exe</code>、<code>PCIEMQComm.dll</code>/<code>SMQComm.dll</code>/<code>scommunication.dll</code></td><td><code>PlatformManager</code> 0 命中；执行在 <code>src/Execution</code> 进程内</td><td>上游失败/禁用如何传播到下游的判据在这里（客户端不可达的真正原因）</td></tr>
+        <tr><td>网关通信层</td><td><code>Applications\GateWay\</code>：<code>GateWay.Control.dll</code>(托管)、<code>GateWay.Data</code>/<code>Compress</code>/<code>Json</code>、<code>GateWay\Module</code> 子目录</td><td>无对应；我方 <code>Communication</code> 相关 115 个文件未见与之对照</td><td>触发源、远程模块、消息分发的边界</td></tr>
+        <tr><td>应用模板 / 方案模板</td><td><code>Applications\ApplicationTemplate\{Detection,location,Multi}</code>、<code>ApplyTemplate</code>、<code>ApplyModule</code></td><td>"应用模板" 0 命中（唯一命中是注释里的"应用模板样式"）</td><td>新建方案的起点之一，影响方案生命周期（I 族）</td></tr>
+        <tr><td>版本控制</td><td><code>PublicFile\x64\VersionControl.dll</code>(5.9MB，<strong>原生不可反射</strong>)</td><td><code>VersionControl</code> 0 命中</td><td>方案历史/回滚；只能行为取证或原生逆向</td></tr>
+        <tr><td>全局脚本</td><td><code>Applications\GlobalScript\</code>：<code>GlobalScript.exe</code>、<code>GlobalScript.dll</code>、<code>DLL\</code>、<code>GlobalUserScript\</code>、<code>Samples\</code></td><td>有 <code>tools/SunEyeVision.Tool.Script</code>（节点级脚本），<strong>无全局脚本宿主</strong></td><td>与节点脚本语义不同（全局/定时/事件驱动）</td></tr>
+        <tr><td>标定引导</td><td><code>WpfControls\VMControls.WPF.CalibGuide</code>（<code>IGuidePage</code>/<code>CalibrationGuideData</code>/<code>CalibHelper</code>）+ <code>Calibration</code> 模块族 10 个</td><td>有 <code>IGuidePage</code> 同名文件与 <code>PlanarCalibration</code>/<code>HalconPlanarCalibration</code>，<strong>未与原厂语义对照</strong></td><td>标定是定位类工具的前置依赖</td></tr>
+        <tr><td>多语言与帮助</td><td><code>Applications\Lang\</code>、<code>LangCFG\VisionMaster.cfg</code>、<code>Help\CH|EN</code>、反编译 <code>Lang\zh-cn.xaml</code></td><td>有 <code>Localization</code> 相关 50 个文件，<strong>未对比文案键集合</strong>；帮助内容未对比</td><td>界面文案与快捷键说明的真源</td></tr>
+    </tbody>
+</table>
+
+<h3>B. 已有族内的具体漏项（F1/F2 内部）</h3>
+<table>
+    <thead><tr><th>项</th><th>原厂证据</th><th>我方现状</th></tr></thead>
+    <tbody>
+        <tr><td>画布节点搜索弹窗</td><td><code>VMControls.WPF.Base\SearchPopupModel.cs</code>、<code>SearchDryPopup.cs</code>（Base 目录）</td><td>只有同名 <code>SearchPopupModel.cs</code> 一个文件，<strong>无任何引用</strong>（未接线）</td></tr>
+        <tr><td>画布注释框</td><td><code>CommentBox.xaml/.cs</code>、<code>CommentSetting.cs</code>、<code>VmCommentDecorator.cs</code></td><td>0 命中（已在 F1 记为缺失）</td></tr>
+        <tr><td>复制粘贴的剪贴板语义</td><td><code>DataForUI\Clipboard.cs</code>（拷什么、跨流程怎么处理）</td><td>有 <code>DocumentSession.NodeClipboard.cs</code>，<strong>语义未逐条对照</strong></td></tr>
+        <tr><td>改名进撤销</td><td><code>ReNameUnRedoOperation.cs</code>、<code>UnRedo_NameData.cs</code></td><td>有改名与撤销，<strong>是否同粒度未对照</strong></td></tr>
+        <tr><td>历史结果/图像列表装饰</td><td><code>DisplayImageListDecorator.cs</code>（含排序规则 <code>:238-283</code>）</td><td>我方仅有引用该行的注释，<strong>列表行为未逐项对照</strong></td></tr>
+        <tr><td>Group 装饰与列表</td><td><code>VmGroupDecorator.cs</code>、<code>DiagramGroupListUI.xaml</code></td><td>Group 迁移暂停（用户决定），<strong>未对比</strong></td></tr>
+        <tr><td>透明度数据</td><td><code>DataForUI\TransparencyData.cs</code></td><td>有 <code>Opacity</code>，<strong>取值来源与联动未对照</strong></td></tr>
+        <tr><td>外部拖拽扩展</td><td><code>Base.ExternAdorner</code>、<code>Base.ExternServer\DragDropExtensionServer.cs</code>、<code>MouseDragExtensionServer.cs</code></td><td>0 命中；OLE 拖入/拖出未对比</td></tr>
+        <tr><td>定时对话框</td><td><code>VMControls.WPF.TimeDialog\ShowTimeDialog.xaml</code></td><td><code>Timer</code> 命中均为线程计时器，<strong>无定时触发对话框</strong></td></tr>
+    </tbody>
+</table>
+
+<h3>C. 对比方法的空白（影响"能不能保证一致"）</h3>
 <ul>
+    <li><strong>原生二进制从未纳入对比</strong>：安装目录 2,540 个 dll，绝大多数是 C++；<code>PlatformManager</code>/<code>VersionControl</code>/<code>SaveImageTool</code> 均为原生。反编译树只覆盖托管代码，这部分的"一致"目前只能靠实机行为。</li>
+    <li><strong>工具覆盖表不存在</strong>：原厂 161 个模块目录（ImageProcessing 21、Location 29、Measurement 11、Recognition 12、Logic 20、Calculation 11、DefectDetection 14、DeepLearning 15、Global 17、Calibration 10…），我方 19 个工具工程；没有"模块 → 工具"逐项对照表。</li>
+    <li><strong>交互时序未系统对照</strong>：双击、右键菜单项集合、快捷键集合、拖拽阈值等只有零散几条（F1）。</li>
+    <li><strong>方案文件二进制容器未字段级对照</strong>：<code>MoudleFrame</code>/<code>*.mdata</code> 只做到能读能存，没有字段清单。</li>
+</ul>
+
+<h3>D. 结论与建议顺序</h3>
+<ol>
+    <li>先把 A 类按"是否属框架层职责"逐项定性——<strong>这一步不做，任何"框架层已对齐"的说法都缺前提</strong>。</li>
+    <li>B 类里 <code>SearchPopup</code>（有类无接线）与 <code>CommentBox</code>（零命中）是能立即确认的功能缺口。</li>
+    <li>C 类第 1 条（原生二进制）建议只对"决定行为"的少数做（<code>PlatformManager</code> 的调度/状态传播），其余不追。</li>
+</ol>
+
+<h2>八、变更记录</h2>
+<ul>
+    <li><strong>2026-11-29 全量盘点“尚未对比”</strong>：新增第五节（现第七节）A/B/C 三类清单——A 类 8 个完全未对比的子系统（ModuleProxy、Server/PlatformManager、GateWay、应用模板、VersionControl、GlobalScript、标定引导、多语言/帮助）；B 类 9 个族内漏项（搜索弹窗仅有类无接线、注释框、剪贴板语义、改名撤销粒度、历史图像列表、Group、透明度、外部拖拽、定时对话框）；C 类 4 项方法空白（2,540 个原生 dll、161 模块无覆盖表、交互时序、方案二进制字段）。能力地图补 F10–F14。</li>
     <li><strong>2026-11-29 补核三批</strong>：displayType 全表（161 模块，DEFAULT 139 + 9 类特殊 22）、78 个 ROI 类型归类（含 <code>Normalized*</code> 约 17 个）、F8 Control 内部形态（模块专用参数模型）。剩三条写明原因：F6 逐类（工作量）、F3 映射表（按工具落）、状态传播与节点编号（客户端不可达）。</li>
     <li><strong>2026-11-29 未核项全部核完</strong>：SelectedROI 产生规则（<code>AlgorithmTabRoot.cs:162-175</code> + <code>ROISelecter.cs:930-957</code>）、F1 五类型（只缺 <code>CommentBox</code>）、F4 编辑器（控件在、模板键缺）、F6 族级对应、F7 ROI Stack 已迁、F3 排布行号复核通过；F1-01/F2-03 补上实现行与用例名。</li>
     <li><strong>2026-11-29 F1/F3–F9 首轮对照</strong>：结构清单 + 少量关键行；新增 P0–P3 差异清单（ROI 显隐/判据/SelectedROI、权限门禁、行高亮、编辑器族、参数窗内嵌结果视图、绘制入口缺口、F1 待核项）。未打开实现的条目一律标“待核”。</li>

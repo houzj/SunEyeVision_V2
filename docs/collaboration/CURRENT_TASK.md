@@ -1,3 +1,10 @@
+**2026-11-29 原厂框架对照：F2 逐类取证 + 未核项核完 + 全量盘点“尚未对比”**：
+台账已迁到现行层唯一真源 `docs/09-现行文档/原厂框架能力与差异台账.html`（旧 `05-框架架构/.../框架层通用能力清单与证据台账` 已被取代，状态列不得当现状）。
+F2 结果视图逐方法读过（`ModuleResultView.xaml/.cs`、`ModuleDisplayDecorator.cs`、`ROISelecterHolder.cs`），判定三条不一致：ROI 显隐应随调试窗（`ModuleResultView.xaml.cs:2250-2271` 关窗即 `ROIVisible=false`）、缺可画判据 `IsCanDrawROI`（`ModuleDisplayDecorator.cs:445-470`）、行高亮只作用 rect 且按行序号 + `HighLightIndex` + `highLightEnable`（`ModuleResultView.xaml.cs:1786-1822`）。
+未核项已核完：`SelectedROI` 产生规则（`AlgorithmTabRoot.cs:162-175` + `ROISelecter.cs:930-957`，同根互斥）、F1 五类型（只缺 `CommentBox`）、F4 编辑器（控件在、模板键缺）、F6 族级对应、F7 ROI Stack 已迁、displayType 全表（161 模块：默认矩形 139 + 9 类特殊 22）、78 个 ROI 类型归类、F8 Control 为模块专用参数模型。
+本轮新增“尚未对比”盘点（台账第七节）：A 类 8 个完全未对比子系统（ModuleProxy 模块代理进程、Server/PlatformManager 执行服务端、GateWay 网关、应用模板、VersionControl、GlobalScript、标定引导、多语言/帮助）；B 类 9 个族内漏项（`SearchPopupModel` 有类零引用、`CommentBox` 零命中、剪贴板语义、改名撤销粒度、历史图像列表、Group、透明度、外部拖拽 ExternServer、TimeDialog 定时对话框）；C 类 4 项方法空白（2,540 个原生 dll 未纳入对比、161 模块无覆盖表、交互时序、方案二进制字段）。能力地图补 F10 控件库与主题、F11 全局触发/相机/通讯/变量、F12 标定引导、F13 宿主外围子系统、F14 多语言与帮助。
+结论口径：这些只登记“未对比”，不下“缺/不缺”判定；A 类须先按“是否属框架层职责”逐项定性。
+
 **2026-11-29 方法纠正：历史台账的状态列不能当现状，登记表已降级**：
 问题：上一版差异登记表把历史台账（`docs/05-框架架构/2026/11/29/框架层通用能力清单与证据台账-20261129-140932.html`）"我方现状"列里的 24 项直接写成"已同构"，本轮并没有逐项对当前代码复核。`docs/01-06` 是历史层，状态可能早于之后的实现改动（该台账自身就与当前代码冲突：CAP-28/24/33/16 都已被后续提交关闭）。
 纠正：该 24 项全部降级为「台账登记 · 待复核」；登记表只保留本轮真正打开文件核过的 5 组（`ItemsPage.cs:582-592`、`ModuleResultView.xaml:142`+`.cs:2147-2159`、`VmConnectionDecorator.cs:195-203`、`ModuleResultView.xaml:123-128/150-154`、`ModuleDisplayDecorator.cs:512`+`ParamsConfigWithRenderControlBase.xaml.cs:260`）；并把一句本轮未核的表述（"我方两侧各自读方案文档"）改成"结果视图侧已核、参数页侧待核"。

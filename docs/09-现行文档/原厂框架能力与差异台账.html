@@ -345,7 +345,21 @@
 </table>
 <p><strong>结论</strong>：313 个里真正属于“框架通用控件”的约 100 个（Enum/Selecter/ROI/Integer/Float/Boolean/String/Color/Button 等），已族级覆盖；<strong>唯一确定的接线缺口是 Color 模板键</strong>，其余差异集中在 ROI 形状（第 4 小节）与 9 个 Selecter 的逐类形态。</p>
 
-<h3>7. 剩余待办（按优先级，可直接排期）</h3>
+<h3>7. P2 取证：画布菜单 / 快捷键 / 注释框 / 模块搜索（本轮完成）</h3>
+<p>取证对象是 <code>VMControls.WPF.Base</code> 与 <code>VMControls.WPF.DataForUI</code>，结论按“原件有 / 我方有 / 缺”三列给。</p>
+<table>
+    <thead><tr><th>项</th><th>原件证据</th><th>我方现状</th><th>判定</th></tr></thead>
+    <tbody>
+        <tr><td>画布右键菜单项</td><td><code>DiagramPage.xaml:72/84/96/113/125/143</code>：粘贴、导入 Group（远程/本地）、<strong>模块搜索</strong>（<code>SearchModule_Click</code>）、导入流程（远程/本地），另有动态节点子菜单（<code>:173-205</code>，<code>ItemsSource="{Binding Items}"</code>）</td><td><code>WorkflowCanvasControl.Clipboard.cs:12</code> 只有“粘贴”；<code>GroupSelection.cs:69-70</code> 有删除/复制；<code>WireEditing.cs:60</code> 连线只有删除</td><td class="miss">缺：模块搜索、导入流程、导入 Group；远程导入属 C/S（已定单机，<strong>R4 不做</strong>）</td></tr>
+        <tr><td>快捷键</td><td>XAML 中只定义 <code>Delete</code>：注释框（<code>base/commentboxstyle.xaml:91</code>）与连线（<code>Connection.xaml:4</code>）；代码里另有 <code>Ctrl+C</code>（<code>HikROIBase.cs:125</code>）</td><td><code>MainWindow.xaml.cs:237-249</code>：Ctrl+N/O/S、F5 运行、Shift+F5 停止、F1 帮助、Pause、Ctrl+Z/Y、Delete</td><td class="part">我方更完整；<strong>连线 Delete 已有</strong>（<code>WireEditing</code> 的删除命令），注释框 Delete 随注释框一起做</td></tr>
+        <tr><td>注释框</td><td><code>CommentBox : Control</code>（拖拽、TextBox+Button、最小尺寸、<code>_adorner</code>）；<code>CommentSetting : Control</code>（圆角/编辑态）；<code>VmCommentDecorator</code> 提供上移/下移/删除命令</td><td>零命中</td><td class="miss">缺功能；<strong>涉及方案持久化（注释内容要存盘），需加字段与迁移</strong></td></tr>
+        <tr><td>模块搜索</td><td><code>SearchDryPopup : Control</code>：搜索框 + 清空按钮 + 结果列表 + 流程下拉；<code>SearchPopupModel</code> 带 <code>ProcessID/ParentID/FullPath/GroupName</code>；命中后 <code>SetSelectedSearchItem</code> 定位</td><td>只有同名 <code>SearchPopupModel.cs</code> 一个类，<strong>零引用</strong></td><td class="miss">有模型无界面；<strong>可直接接线，不需新数据模型</strong></td></tr>
+        <tr><td>节点右键子菜单</td><td><code>DiagramPage.xaml:183</code> 动态绑定 <code>Items</code>，具体项由装饰器提供（未追到构造点）</td><td>节点菜单项散在 <code>GroupSelection.cs</code>/<code>WireEditing.cs</code>，未统一</td><td class="todo">待取证（<code>Items</code> 的构造点未找到），不先改</td></tr>
+    </tbody>
+</table>
+<p><strong>据此排的 P2 实施顺序</strong>：① 模块搜索接线（证据齐、无持久化影响）→ ② 导入/导出流程与 Group（需确认文件格式与冲突策略）→ ③ 注释框（先定持久化字段与 <code>schemaVersion</code> 迁移）→ ④ 节点菜单项统一（等 <code>Items</code> 构造点取证）。</p>
+
+<h3>8. 剩余待办（按优先级，可直接排期）</h3>
 <ol>
     <li class="ok"><strong>P0 · F10 的 86 条判定</strong>：已完成（见本节第 3 小节），真缺 18 项、待确认约 20 项（多为原厂内部实现类）。</li>
     <li class="ok"><strong>P0 · F3 的 78 类型映射</strong>：已完成（见本节第 4 小节），主形状与三种卡尺已覆盖。</li>
@@ -381,6 +395,7 @@
 
 <h2>十一、变更记录</h2>
 <ul>
+    <li><strong>2026-11-29 P2 取证</strong>：画布菜单原件 6 项（粘贴/导入 Group×2/模块搜索/导入流程×2，另有动态节点子菜单），我方仅粘贴、删除、复制、连线删除；缺模块搜索、导入流程/Group（远程属 R4 不做）。快捷键原件仅 Delete（注释框/连线）+Ctrl+C，我方已有 Delete 与更全集。注释框零命中且涉及持久化字段与迁移；模块搜索有 <code>SearchPopupModel</code> 零引用，可直接接线。节点菜单 <code>Items</code> 构造点未找到，标记待取证。</li>
     <li><strong>2026-11-29 P1 收尾</strong>：结果行高亮按原件改为只染 <code>rect</code>（圆/线/质心/内接矩形/贯穿线保持 OK/NG），新增 <code>ResultGraphicAppearance.HighLightEnabled</code>（默认 true，对应 Display.xml 的 <code>highLightEnable</code>），投影行携带该开关；索引仍用 element-id（我方行身份唯一，R2 等价），<code>HighLightIndex</code> 未建模。用例 <code>ResultRowProjectionTests</code> 8/8、<code>Scope=Framework</code> 179/179。</li>
     <li><strong>2026-11-29 P1 第一步落地</strong>：ROI 显隐改为随调试窗（<code>NodeRoiEditingService.Sync(node, editingVisible)</code> → <code>NativeResultViewport.SetResidentRoiVisible</code>，窗口开合经 <code>NotifyParameterWindowStateChanged</code> 重算，ROIList 常驻不拆）；可绘制性判据映射为“图像非空 + 该节点在 <code>GetWorkflowRunAvailability</code> 无自身阻塞项”。新增用例 <code>Resident_roi_is_hidden_until_the_debug_window_opens_and_hidden_again_after_it_closes</code>，<code>Scope=Framework</code> 178/178。F2-04 改判 R2 载体差异（每组一个 <code>NativeRoiEditor</code> 实例，效果等价）。剩余 F2-07 行高亮规则未改。</li>
     <li><strong>2026-11-29 P0 收尾</strong>：F10 的 20 条待确认全部定性——14 条属原厂内部/交互实现类（<code>AngleBorder</code>、<code>CircleArea/RectangleArea/SpinArea</code>、<code>ROIContainer</code>、<code>ShapeParameter</code> 等，不需迁移），6 条已承接（<code>Rubber2</code>/<code>SelectionService</code>/<code>HikColors</code>/<code>HikCross</code>/<code>ImageViewController</code>），新增真缺 0。F6 的 313 参数模型对照完成：通用控件约 100 个已族级覆盖，唯一确定接线缺口是 <code>Color</code> 模板键；54 个 Operation 属撤销实现类、93 个属模块专用（归 F8）。</li>

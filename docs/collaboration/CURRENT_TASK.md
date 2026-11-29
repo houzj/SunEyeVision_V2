@@ -1,3 +1,10 @@
+**2026-11-29 P2 取证完成：画布菜单 / 快捷键 / 注释框 / 模块搜索**：
+原件画布右键菜单 6 项：粘贴、导入 Group（远程/本地）、模块搜索（`DiagramPage.xaml:113` `SearchModule_Click`）、导入流程（远程/本地）；节点子菜单是动态绑定 `Items`（`:183`，构造点未找到，待取证）。我方只有粘贴（`Clipboard.cs:12`）、删除/复制（`GroupSelection.cs:69-70`）、连线删除（`WireEditing.cs:60`）。缺口：模块搜索、导入流程、导入 Group；远程导入属 C/S，已定单机（R4 不做）。
+快捷键：原件 XAML 仅 `Delete`（注释框 `commentboxstyle.xaml:91`、连线 `Connection.xaml:4`）与代码内 `Ctrl+C`（`HikROIBase.cs:125`）；我方 `MainWindow.xaml.cs:237-249` 已含 Ctrl+N/O/S、F5/Shift+F5、F1、Pause、Ctrl+Z/Y、Delete，更完整。
+注释框：`CommentBox : Control`（拖拽/编辑/最小尺寸）、`CommentSetting`、`VmCommentDecorator`（上移/下移/删除），我方零命中；涉及方案字段与迁移。
+模块搜索：`SearchDryPopup : Control`（搜索框+清空+结果列表+流程下拉）+`SearchPopupModel`，我方只有模型且零引用，可直接接线。
+P2 实施顺序：① 模块搜索接线 → ② 导入流程/Group → ③ 注释框（含持久化与 schema 迁移）→ ④ 节点菜单统一（等 Items 构造点取证）。
+
 **2026-11-29 P1 收尾：结果行高亮按原厂只染 rect + highLightEnable**：
 改动：`ResultGraphicAppearance` 新增 `HighLightEnabled`（默认 true，对应原件 Display.xml 的 `highLightEnable`）；`ResultRowProjection` 行携带该开关；UI 只在 rect 上使用选中色（圆/线/质心/内接矩形/贯穿线保持 OK/NG，取消此前的 +1/max(3) 加粗与全形状染色）。索引仍用 element-id（我方行身份唯一，判 R2 等价），`HighLightIndex` 未建模。
 验证：`ResultRowProjectionTests` 8/8（新增 1 条）、`Scope=Framework` 179/179、UI 构建 0 错误。

@@ -1,3 +1,10 @@
+**2026-11-29 框架层能力清单（36 项）+ 证据台账（实施前置门禁）**：按用户要求，框架层开发前先建统一清单、逐项挂证据，证据不齐不实施。产出 `docs/05-框架架构/2026/11/29/框架层通用能力清单与证据台账-20261129-140932.html`：
+① 能力总表 36 项，覆盖 A 工具箱建节点 / B 选中与拖动 / C 调试窗 / D 参数页 / E ROI 子体系 / F 绑定 / G 运行控制 / H 结果显示八组，每项含消费者、原厂证据、证据状态、我方实现位置、缺口编号（GAP-x）。
+② 证据状态：21 项已证实（①级行号/②级配置原文）、13 项部分、**仅 2 项待取证**（CAP-13 调试窗结果归属、CAP-25 悬空绑定交互）。本轮新补的①级证据：`Category.cs:23,138-145`（原厂可运行判定 `CanTriggerRun→CanTriggerExecute`）、`Command_FixtureModule.cs:96`（`VmModule.IsReady`）、`Connection.xaml.cs:90-110,227-243`（原厂绑定真值＝Connection 两端引用）、`DiagramItem.xaml.cs:46,196-204,464,471-473`（窗口打开是节点状态 `IsOpenParams`）、`ShellHelper.cs:354`（结果输出按 `ModuShow/ResultShow` 名称分派）。
+③ 补证批次 E1–E8 标明工具与目标（decompiled grep / REA Ghidra / 原厂实机），E1/E2 已完成，E3 部分，E4/E5 待补。
+④ 实施顺序 S1 绑定与运行判定 → S2 调试窗生命周期 → S3 结果绘制 → S4 声明契约硬化 → S5 工具侧删减；S1 前必须先确认 `schemaVersion` 与迁移器（改绑定模型会动方案格式）。
+**本批不做实施**，按纪律等 E1–E8 结论齐备或确认"原厂无此语义"后再开工。
+
 **2026-11-29 查找工具界面验收（agent-desktop 实跑）+ 框架层对齐任务说明**：本轮不再只跑单测，用 agent-desktop 驱动 Release 真机走了一遍「建节点 → 保存方案 → 打开方案 → 执行 → 看结果」，产生两个结论：
 ① **发现并修复阻塞缺陷**：圆查找/直线查找把 ROI 端口（`input.roi.local`、`input.roi.*`、`input.pose.*`）同时写进**执行契约与设置契约**，保存方案时 `Domain.Persistence.FrozenToolDeclarations:26-28` 校验三份 Schema 并集唯一性直接抛 `Combined input, settings and display field identities must be unique.`，即**这两个工具此前无法保存方案**。修法：设置契约不再重复声明 ROI/Assist 端口（端口只留在 `Describe()`，与 DivideImage/BlobLabels 的 manifest 通道一致），并新增守卫用例 `Combined_input_settings_display_identities_are_unique`（两工具，31 个重复 id 归零）。改动后实机保存成功（`circle-find-acceptance.solution`）。
 ② **暴露框架层五处联动缺口**（详见任务说明文档）L1 图像源绑定三处真值（`CandidateInputValidation.cs:73-91` 要求 `OriginId=connection:<edgeId>`，外部生成/迁移方案必失败）、L2 运行入口三套判定（工具栏禁用而页签可用）、L3 调试窗执行与主界面结果两条通道、L4 参数行↔ROI 几何绑定未声明化、L5 结果显示几何零绘制消费者（`grep CaliperBox src/Plugin.Wpf src/UI` = 0）。

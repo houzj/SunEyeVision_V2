@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>框架层通用能力清单与证据台账 · 20261129</title>
+<style>
+body{font-family:"Microsoft YaHei",Segoe UI,sans-serif;line-height:1.65;color:#1b1b1b;max-width:1240px;margin:0 auto;padding:24px 32px 80px;background:#fbfbfb}
+h1{font-size:25px;border-bottom:3px solid #1f5fa8;padding-bottom:10px}
+h2{font-size:20px;margin-top:32px;border-left:5px solid #1f5fa8;padding-left:10px}
+h3{font-size:16px;margin-top:22px;color:#333}
+table{border-collapse:collapse;width:100%;margin:10px 0;font-size:12.6px;background:#fff}
+th,td{border:1px solid #d8d8d8;padding:6px 8px;vertical-align:top}
+th{background:#eef2f7;text-align:left;font-weight:600}
+code{background:#f4f4f4;padding:1px 4px;border-radius:3px;font-family:Consolas,monospace;font-size:12px}
+.ev1{color:#137a13;font-weight:600}.ev2{color:#8a5a00;font-weight:600}.ev0{color:#b00020;font-weight:600}
+.has{color:#137a13;font-weight:600}.part{color:#8a5a00;font-weight:600}.miss{color:#b00020;font-weight:600}
+blockquote{border-left:4px solid #e2b13c;background:#fffaf0;margin:12px 0;padding:10px 14px}
+.small{font-size:12.3px;color:#666}
+ol,ul{padding-left:22px}
+</style></head><body>
+
+<h1>框架层通用能力清单与证据台账</h1>
+<p class="small">创建 2026-11-29 14:09 · 适用：所有工具 / 所有节点 · 用途：<b>框架层开发的唯一任务源</b>。规则：清单内每一项都必须有证据状态；<b>证据未齐不进入实施</b>（用户 2026-11-29 决定：禁止边补边实施）。</p>
+
+<blockquote>
+<b>用法</b>：① 先看「补证批次」（第五节），把 <span class="ev0">待取证</span> 项补齐并回填到第二~四节；② 全部变 <span class="ev1">已证实</span>＋<span class="ev2">部分</span> 可解释后，才允许按第六节顺序开工；③ 每实施一项，回填「我方现状」与用例名。
+<br/><b>状态定义</b>：证据 <span class="ev1">已证实</span>＝有①级源码行号/地址或②级配置原文；<span class="ev2">部分</span>＝有③级实机或只覆盖主路径；<span class="ev0">待取证</span>＝只有我方代码或推测。
+</blockquote>
+
+<h2>一、框架层职责边界（先定"该谁做"）</h2>
+<table>
+<tr><th>层</th><th>负责</th><th>不负责</th><th>证据</th></tr>
+<tr><td>框架（Plugin.Wpf / UI / Application / Execution）</td><td>节点生命周期、参数页装配、ROI 宿主、绑定、运行控制、结果发布与绘制、工具箱、方案持久化</td><td>任何工具语义（参数含义、算法、结果字段）</td><td>原厂：节点/画布/参数页/结果显示全在 <code>VMControls.WPF.Base</code>、<code>Apps.XmlParser.ParamTab</code>、<code>ShellCommonControl</code>（反编译树）</td></tr>
+<tr><td>工具</td><td>字段声明（含默认值/范围/文案）、ROI 声明、结果投影声明、算法实现、就绪条件声明</td><td>窗口、控件、绘制、绑定重建、运行判定</td><td>原厂：模块只给 <code>*AlgorithmTab.xml</code>+<code>*Algorithm.xml</code>+<code>*Cs.dll</code>，UI 由 XML 解析器与公共控件渲染</td></tr>
+</table>
+<p class="small">判据（写死）：<b>凡是"每个工具都会要"的行为 → 框架；只有"这个工具独有"的语义 → 工具。</b>拿不准时查原厂：同一控件类是否被多个模块 XML 引用（引用者清单见技能 §9.2）。</p>
+
+<h2>二、能力总表（CAP-01 ~ CAP-36，按生命周期排序）</h2>
+<p class="small">字段：<b>编号 / 能力 / 消费者 / 原厂证据 / 证据状态 / 我方现状 / 缺口</b>。「我方现状」只写主入口位置，细节见第四节。</p>
+
+<h3>2.1 A 组：工具箱与节点创建（CAP-01 ~ 04）</h3>
+<table>
+<tr><th>编号</th><th>能力</th><th>消费者</th><th>原厂证据</th><th>证据</th><th>我方现状</th><th>缺口</th></tr>
+<tr><td>CAP-01</td><td>工具箱分类树 + 工具项（名称/图标/分类/优先级/可见性）</td><td>全部工具</td><td><code>ToolItemInfo.xml</code>（<code>isVisible</code>/<code>priority</code>/<code>displayType</code>）；模块目录</td><td class="ev1">已证实</td><td class="has">有：<code>ToolCatalogDescriptor</code> + 工具箱面板</td><td>—</td></tr>
+<tr><td>CAP-02</td><td>从工具箱拖到画布创建节点（落点、编号、默认参数从声明生成）</td><td>全部工具</td><td><code>DiagramItem.xaml.cs:727</code>（落点直接取预览 offset）</td><td class="ev1">已证实</td><td class="has">有（本次实机拖拽建出「1 圆查找1」）</td><td>—</td></tr>
+<tr><td>CAP-03</td><td>节点编号（GlobalIndex/LocalIndex）与显示名前缀</td><td>全部节点</td><td>节点名形如 <code>0 圆查找1</code>（实机 13.x）</td><td class="ev2">部分</td><td class="has">有</td><td>删除后重编号规则待取证</td></tr>
+<tr><td>CAP-04</td><td>节点形状/模板由声明决定（displayType：矩形/方形/胶囊/六边形/GROUP）</td><td>全部节点</td><td><code>diagramitemtemplate.xaml:1789-1848</code>（模板族）、<code>:1166-1181</code>（形状）</td><td class="ev1">已证实</td><td class="part">部分：模板族已迁，<code>displayType</code> 映射未全量对照</td><td>逐工具核对 displayType（GAP-A1）</td></tr>
+</table>
+
+<h3>2.2 B 组：节点交互与选中（CAP-05 ~ 09）</h3>
+<table>
+<tr><th>编号</th><th>能力</th><th>消费者</th><th>原厂证据</th><th>证据</th><th>我方现状</th><th>缺口</th></tr>
+<tr><td>CAP-05</td><td>选中节点 → 上下文（参数页、结果显示、画布高亮）</td><td>全部节点</td><td>技能 §6「节点选中＝<code>ListBoxItem.IsSelected</code>，与 <code>CurBoxOfItems</code> 两套独立状态」；<code>ItemsPage.cs</code> 空白点击不清选中（<code>:582-592</code>）</td><td class="ev1">已证实</td><td class="has">有：<code>WorkflowCanvasControl.xaml.cs:1140/1146/1498/2677</code> → <code>SelectedNode</code></td><td>选中与"框选集合"的互斥语义未测（GAP-B1）</td></tr>
+<tr><td>CAP-06</td><td>拖动节点（预览/吸附/对齐线/落点）</td><td>全部节点</td><td><code>DiagramItem.xaml.cs:654-672</code>（预览）、<code>:762-788</code>（吸附）、<code>:855-944</code>（对齐线）、<code>:727</code>（落点）</td><td class="ev1">已证实</td><td class="has">有（既有 B 批验收）</td><td>—</td></tr>
+<tr><td>CAP-07</td><td>框选 / 多选 / 批量移动</td><td>画布</td><td><code>ItemsPage.cs:642-651</code>、<code>DiagramPage.xaml.cs:382</code>、<code>rectdragpanalbasestyle.xaml</code></td><td class="ev1">已证实</td><td class="has">有</td><td>—</td></tr>
+<tr><td>CAP-08</td><td>端口出现条件与外观</td><td>全部节点</td><td><code>diagramitemtemplate.xaml:1152-1161</code>（仅 <code>IsHited &amp;&amp; !IsLockWorkArea</code>）、<code>Connector.xaml</code>（20×30 命中区、5×8 #FFA719）</td><td class="ev1">已证实</td><td class="has">有</td><td>—</td></tr>
+<tr><td>CAP-09</td><td>节点状态（OK/NG/禁用/配置错误/失败）</td><td>全部节点</td><td><code>diagramitemtemplate.xaml:1182-1234</code></td><td class="ev1">已证实</td><td class="has">有</td><td>状态与"不可运行原因"未联通（见 CAP-19）</td></tr>
+</table>
+
+<h3>2.3 C 组：调试窗口（CAP-10 ~ 13）</h3>
+<table>
+<tr><th>编号</th><th>能力</th><th>消费者</th><th>原厂证据</th><th>证据</th><th>我方现状</th><th>缺口</th></tr>
+<tr><td>CAP-10</td><td>打开节点参数窗（单实例、按节点复用、记住页签）</td><td>全部节点</td><td><code>DiagramItem.IsOpenParams</code>（<code>DiagramItem.xaml.cs:46/196-204/464</code>，点击行为随其变化 <code>:471-473</code>）——<b>「窗口是否打开」是节点状态</b></td><td class="ev1">已证实</td><td class="part">有窗但状态在窗口侧：<code>MainWindowRootConfiguration.cs:11-32</code></td><td>需把 <code>IsOpenParams</code> 上收到节点模型（GAP-C1）</td></tr>
+<tr><td>CAP-11</td><td>关闭调试窗：未提交改动丢弃 / 已提交保留 / 关闭后节点状态复位</td><td>全部节点</td><td><code>IsOpenParams</code> 复位（<code>:196-204</code>）＋ 原厂"确定/取消"语义</td><td class="ev2">部分</td><td class="miss">只 <code>Close()</code>：<code>RootWorkflowConfigurationWindow.xaml.cs:96-97</code></td><td>关窗三件事未定义（GAP-C2），<b>待取证</b>原厂取消语义</td></tr>
+<tr><td>CAP-12</td><td>窗内「执行 / 连续执行 / 停止」</td><td>全部节点</td><td>原厂参数窗含执行入口（实机 13.4 截图：底部 连续执行/执行/确定）</td><td class="ev2">部分</td><td class="part">有：<code>RootWorkflowConfigurationWindow.xaml.cs:22</code> 注入 run/repeat/stop/running 四委托</td><td>与主界面运行互斥/共用一条通道未定义（GAP-C3）</td></tr>
+<tr><td>CAP-13</td><td>调试结果归属（窗内执行的结果落在哪、是否发布给下游/主画面）</td><td>全部节点</td><td><b>无</b></td><td class="ev0">待取证</td><td class="miss">缺失</td><td>需读原厂 <code>ModuleProxy</code>/结果发布链（GAP-C4）</td></tr>
+</table>
+
+<h3>2.4 D 组：参数页（CAP-14 ~ 18）</h3>
+<table>
+<tr><th>编号</th><th>能力</th><th>消费者</th><th>原厂证据</th><th>证据</th><th>我方现状</th><th>缺口</th></tr>
+<tr><td>CAP-14</td><td>XML/声明 → 控件（页签/Category/行/模板键/下拉/成对数值/折叠/条件显隐）</td><td>全部工具</td><td><code>Apps.XmlParser.ParamTab</code>（控件族）＋ 各 <code>*AlgorithmTab.xml</code></td><td class="ev1">已证实</td><td class="has">有：<code>FieldLayout</code>（<code>Advanced</code>/<code>VisibleWhen</code>/<code>PairWith</code>）</td><td>—</td></tr>
+<tr><td>CAP-15</td><td>参数写入链路（常量 / 订阅引用 / 表达式）与失败可视化</td><td>全部工具</td><td><code>ButtonSelecter_sub</code>、<code>ReferenceField.xaml:40</code>（技能 §6）</td><td class="ev1">已证实</td><td class="part">有；跨 Schema 用 <code>Single</code> 的旧缺陷已修</td><td>新增"按 id 找端口"必须按最具体 Schema（GAP-D1）</td></tr>
+<tr><td>CAP-16</td><td>字段身份唯一性（执行∪设置∪显示 三份 Schema）</td><td>全部工具</td><td>原厂无对应概念（三份声明由 XML 统一生成）</td><td class="ev2">部分</td><td class="has">已补守卫：<code>FrozenToolDeclarations.cs:26-28</code> + 用例</td><td><b>守卫只覆盖两工具</b>，需全工具化（GAP-D2）</td></tr>
+<tr><td>CAP-17</td><td>参数页可操作性（点得动、改得进、显示生效）</td><td>全部工具</td><td>技能 §7「参数页只验结构不验操作」教训</td><td class="ev2">部分</td><td class="part">有交互用例（Tool=xxx），非全工具覆盖</td><td>全工具操作级回归（GAP-D3）</td></tr>
+<tr><td>CAP-18</td><td>参数持久化与版本迁移（schemaVersion + 迁移器）</td><td>全部方案</td><td>rule-022</td><td class="ev1">已证实</td><td class="has">有（<code>SchemaVersion:5</code>）</td><td>—</td></tr>
+</table>
+
+<h3>2.5 E 组：ROI 子体系（CAP-19 ~ 23）</h3>
+<table>
+<tr><th>编号</th><th>能力</th><th>消费者</th><th>原厂证据</th><th>证据</th><th>我方现状</th><th>缺口</th></tr>
+<tr><td>CAP-19</td><td>ROI 文档承载（组/条目/形状/覆盖状态）与栅格化</td><td>带 ROI 的工具</td><td><code>RoiParamExtern.cs:12-55</code>（ROI→归一化二进制）、<code>RoiStruct.cs:325-381</code></td><td class="ev1">已证实</td><td class="has">有：<code>RoiDocumentValue</code>/<code>RoiDocumentRasterizer</code></td><td>—</td></tr>
+<tr><td>CAP-20</td><td>形状族（矩形/扇环/多边形/直线卡尺/圆卡尺/扇形卡尺）与校验</td><td>带 ROI 的工具</td><td><code>LineCaliperROI.cs:483-519</code>、<code>CircleCaliperROI.cs:530-556</code>（排布）</td><td class="ev1">已证实</td><td class="has">有：<code>RoiCaliperBoxes</code>/<code>RoiCaliperGeometry</code></td><td>—</td></tr>
+<tr><td>CAP-21</td><td>ROI 继承（按区域/按参数，四档/两档）+ 运行期物化</td><td>带 ROI 的工具</td><td><code>Group.xml:1308-1333</code>（圆四档）/<code>:981-1030</code>（线两档）</td><td class="ev1">已证实</td><td class="part">有；本轮修好"单记录/标量取行数"缺陷</td><td>物化结果与编辑器预览一致性需用例（GAP-E1）</td></tr>
+<tr><td>CAP-22</td><td>屏蔽区（ExternROI）多边形 + 输出（点数/点/字符串）</td><td>带 ROI 的工具</td><td><code>Group.xml:2489-2545</code></td><td class="ev1">已证实</td><td class="has">有</td><td>—</td></tr>
+<tr><td>CAP-23</td><td>参数行 ↔ ROI 几何成员绑定（如卡尺数量）</td><td>带 ROI 的工具</td><td><code>Integer_CircleFind.cs:14-27</code>（<code>ROIBindingPath</code>）、<code>ROISelecter.cs:248-262</code></td><td class="ev1">已证实</td><td class="part"><code>RoiEditDeclaration.CaliperCountFieldId</code> 已通，接线仍在宿主逐个适配</td><td>声明即绑定（GAP-E2）</td></tr>
+</table>
+
+<h3>2.6 F 组：绑定与输入（CAP-24 ~ 27）</h3>
+<table>
+<tr><th>编号</th><th>能力</th><th>消费者</th><th>原厂证据</th><th>证据</th><th>我方现状</th><th>缺口</th></tr>
+<tr><td>CAP-24</td><td>端口连线与"连接即绑定"（连线的两端就是绑定真值）</td><td>全部节点</td><td><code>Connection.xaml.cs:90-110</code>（<code>SourceItem</code>/<code>TargetItem</code> 即 DiagramItem 引用）、<code>:227-243</code>（端点位置绑定到两端节点）</td><td class="ev1">已证实</td><td class="miss">三处真值：Reference + <code>OriginId=connection:id</code> + Connection（<code>CandidateInputValidation.cs:73-91</code>；<code>ConnectionBindingPolicy.cs:25,44-48</code>）</td><td>绑定应由连接图派生（GAP-F1，P0）</td></tr>
+<tr><td>CAP-25</td><td>绑定失效提示与一键重绑</td><td>全部节点</td><td>我方已有 <code>RebindingReason</code> 文案（<code>ConnectionBindingPolicy.cs:44-48</code>）；原厂对应交互<b>无证据</b></td><td class="ev0">待取证</td><td class="part">文案有；UI 无入口</td><td>原厂是否允许悬空绑定需取证（GAP-F2）</td></tr>
+<tr><td>CAP-26</td><td>输入快照（执行开始冻结参数/全局变量）</td><td>全部工具</td><td>AGENTS.md「执行开始时以快照传递」；原厂 <code>ModuleFrame</code> 侧**待取证**</td><td class="ev2">部分</td><td class="has">有</td><td>—</td></tr>
+<tr><td>CAP-27</td><td>输出订阅（下游按字段引用上游输出）</td><td>全部节点</td><td><code>ExecutionBindingPlan.cs</code>（引用解析与校验）</td><td class="ev2">部分</td><td class="has">有</td><td>跨工作流/子程序引用语义需用例</td></tr>
+</table>
+
+<h3>2.7 G 组：运行控制（CAP-28 ~ 31）</h3>
+<table>
+<tr><th>编号</th><th>能力</th><th>消费者</th><th>原厂证据</th><th>证据</th><th>我方现状</th><th>缺口</th></tr>
+<tr><td>CAP-28</td><td><b>唯一"可运行"判定</b>（可运行/运行中/不可运行原因）</td><td>全部入口（工具栏/F5/页签/概览/调试窗）</td><td><code>Category.CanTriggerRun</code>（<code>Category.cs:23</code>）→ <code>CanTriggerExecute</code>（<code>:138-145</code>）；模块就绪 <code>VmModule.IsReady</code>（<code>Command_FixtureModule.cs:96</code>）</td><td class="ev1">已证实</td><td class="miss">三套并存：<code>ShellMenuCatalog.cs:51</code>、<code>ShellWorkspaceControl.xaml.cs:556-567</code>、<code>RootWorkflowOverviewControl.xaml.cs:104</code></td><td>单一判定源（GAP-G1，P0）</td></tr>
+<tr><td>CAP-29</td><td>单次运行（含防呆：参数未配置完整则中止并定位节点）</td><td>全部</td><td>实机：弹「流程:1:3 节点名 模块参数未配置完整」并中止（技能 §6）</td><td class="ev2">部分</td><td class="part">有中止；文案/定位到节点未对齐</td><td>防呆文案与定位（GAP-G2）</td></tr>
+<tr><td>CAP-30</td><td>连续运行 + 停止（间隔、停止后结果归属）</td><td>全部</td><td><code>DocumentContinuousRun.cs:60-237</code>（我方服务） | 原厂间隔/停止语义<b>待取证</b></td><td class="ev2">部分</td><td class="part">有服务；与调试窗 repeat 关系未定义</td><td>统一入口（GAP-G3）</td></tr>
+<tr><td>CAP-31</td><td>取消 / 超时 / 异常 → 节点状态与结果保留</td><td>全部</td><td><code>diagramitemtemplate.xaml:1182-1234</code>（失败/NG 状态）</td><td class="ev2">部分</td><td class="part">有</td><td>取消后结果是否保留未定义（GAP-G4）</td></tr>
+</table>
+
+<h3>2.8 H 组：结果显示与绘制（CAP-32 ~ 36）</h3>
+<table>
+<tr><th>编号</th><th>能力</th><th>消费者</th><th>原厂证据</th><th>证据</th><th>我方现状</th><th>缺口</th></tr>
+<tr><td>CAP-32</td><td>结果显示声明（对象行 + OK/NG 色/透明度/线宽）</td><td>全部工具</td><td>各模块 <code>*Display.xml</code>（如 <code>okcolor/ngcolor/opacity/linewidth</code>）</td><td class="ev1">已证实</td><td class="has">有：<code>ResultDisplayDescriptor</code>/<code>ResultDisplayAppearance</code></td><td>—</td></tr>
+<tr><td>CAP-33</td><td><b>结果几何绘制消费者</b>（矩形/圆/线/扇环/点/文本 → 图元）</td><td>全部工具</td><td><code>ShellHelper.cs:354</code>（按 <code>ModuStatus/ResultShow/ModuRunTime</code> 名称分派结果输出）＋ 实机截图 13.7/13.8</td><td class="ev2">部分</td><td class="miss"><code>grep CaliperBox src/Plugin.Wpf src/UI</code> = 0</td><td>渲染层缺失（GAP-H1，P0）</td></tr>
+<tr><td>CAP-34</td><td>结果表（列定义/排序/几何列取外接框）</td><td>全部工具</td><td>原厂结果表（实机 13.12 列：CenterX/CenterY/Radius/FitError）</td><td class="ev2">部分</td><td class="has">有：<code>ResultProjectionDescriptor</code></td><td>几何列外接框取法需用例</td></tr>
+<tr><td>CAP-35</td><td>结果工作区（图像源条、节点结果切换、历史）</td><td>全部</td><td>实机 13.7（图像/模块结果/当前结果/历史结果/帮助五页签）</td><td class="ev2">部分</td><td class="part">有：<code>ResultWorkspacePresenter.cs</code></td><td>历史结果保留策略（GAP-H2）</td></tr>
+<tr><td>CAP-36</td><td>文本显示（内容表达式 + 位置 + 字号/颜色）</td><td>全部工具</td><td>各 <code>*Display.xml</code> 的 Show Text 段</td><td class="ev1">已证实</td><td class="part">声明有；绘制随 CAP-33</td><td>并入 GAP-H1</td></tr>
+</table>
+
+<h2>三、证据状态汇总</h2>
+<table>
+<tr><th>状态</th><th>条目</th><th>数量</th></tr>
+<tr><td class="ev1">已证实（①级行号/地址或②级配置原文）</td><td>CAP-01,02,04,05,06,07,08,09,10,14,15,18,19,20,21,22,23,24,28,32,36</td><td>21</td></tr>
+<tr><td class="ev2">部分（③级实机或只覆盖主路径）</td><td>CAP-03,11,12,16,17,26,27,29,30,31,33,34,35</td><td>13</td></tr>
+<tr><td class="ev0">待取证</td><td>CAP-13（调试窗结果归属）、CAP-25（悬空绑定交互）</td><td>2</td></tr>
+</table>
+<p><b>结论</b>：36 项中 21 项已有①/②级证据，13 项为部分，<b>仅 2 项完全没有原厂证据</b>。缺的这 2 项恰好都属"框架自造语义"（结果归属、悬空绑定），需用 REA 读原厂 <code>ModuleProxy</code>/<code>ShellCommonControl</code> 侧补。</p>
+
+<h2>四、我方现状明细（主入口）</h2>
+<table>
+<tr><th>能力</th><th>我方实现位置</th><th>备注</th></tr>
+<tr><td>节点选中</td><td><code>src/UI/Features/WorkflowUI/Canvas/WorkflowCanvasControl.xaml.cs:1140/1146/1498/2677</code></td><td><code>SelectedNode</code> 单一出口</td></tr>
+<tr><td>调试窗开关</td><td><code>src/UI/Shell/Windows/MainWindowRootConfiguration.cs:11-32</code>；<code>RootWorkflowConfigurationWindow.xaml.cs:22,96-97</code></td><td>状态在窗口，未上收节点</td></tr>
+<tr><td>运行入口</td><td><code>ShellMenuCatalog.cs:51</code>；<code>MainWindow.xaml.cs:241</code>；<code>ShellWorkspaceControl.xaml.cs:556-567</code>；<code>RootWorkflowOverviewControl.xaml.cs:104</code></td><td>四处各自判定</td></tr>
+<tr><td>连续运行</td><td><code>src/Application/DocumentContinuousRun.cs:60-237</code></td><td>服务级</td></tr>
+<tr><td>绑定校验</td><td><code>CandidateInputValidation.cs:73-91</code>；<code>ExecutionBindingPlan.cs:126-129</code>；<code>ConnectionBindingPolicy.cs:25,44-48</code></td><td>三处真值</td></tr>
+<tr><td>字段身份唯一性</td><td><code>FrozenToolDeclarations.cs:26-28</code></td><td>本轮补守卫用例</td></tr>
+<tr><td>结果显示声明</td><td><code>ResultDisplayDescriptor.cs:36-38</code></td><td>槽位齐、无消费者</td></tr>
+<tr><td>结果工作区</td><td><code>ResultWorkspacePresenter.cs:164-358</code></td><td>选中驱动显示</td></tr>
+</table>
+
+<h2>五、补证批次（证据未齐不实施）</h2>
+<table>
+<tr><th>批次</th><th>目标条目</th><th>工具</th><th>取证对象</th><th>要拿到的结论</th><th>状态</th></tr>
+<tr><td>E1</td><td>CAP-28（运行判定）</td><td>decompiled grep</td><td><code>Category.cs:23,138-145</code>；<code>VmModule.IsReady</code></td><td>原厂"可运行"由哪些位组成（Category.CanTriggerRun + Module.IsReady + 参数完整）</td><td class="ev1">已完成（本轮）</td></tr>
+<tr><td>E2</td><td>CAP-24（连接即绑定）</td><td>decompiled grep</td><td><code>Connection.xaml.cs:90-110,227-243</code></td><td>绑定真值＝Connection 两端引用，节点不存连线 id</td><td class="ev1">已完成（本轮）</td></tr>
+<tr><td>E3</td><td>CAP-10/11（调试窗状态）</td><td>decompiled grep</td><td><code>DiagramItem.xaml.cs:46,196-204,464,471-473</code></td><td>「窗口打开」是节点状态 <code>IsOpenParams</code>；关闭语义待补</td><td class="ev2">部分（需补关闭路径）</td></tr>
+<tr><td>E4</td><td>CAP-13（调试窗结果归属）</td><td>REA/Ghidra（<code>ModuleProxy.dll</code>）+ decompiled <code>ShellCommonControl</code></td><td>模块执行结果如何回写/发布</td><td>窗内执行的结果是否会发布给下游、关闭后是否保留</td><td class="ev0">待补</td></tr>
+<tr><td>E5</td><td>CAP-25（悬空绑定）</td><td>decompiled grep + 原厂实机</td><td><code>Connection</code> 删除路径、<code>Binding</code> 失效表现</td><td>删连线后目标节点是否给提示/是否保留旧值</td><td class="ev0">待补</td></tr>
+<tr><td>E6</td><td>CAP-33（结果绘制）</td><td>decompiled grep <code>ImageViewBox</code>/<code>ShellCommonControl</code> + 实机截图</td><td>结果对象 → 图元的绘制入口</td><td>绘制由哪个类统一执行、样式从哪读</td><td class="ev2">部分（已定位 <code>ShellHelper.cs:354</code> 分派点）</td></tr>
+<tr><td>E7</td><td>CAP-30（连续运行）</td><td>原厂实机（13.x 已拍参数窗底部按钮）</td><td>连续执行间隔/停止行为</td><td>间隔是否可配、停止是否等当前轮</td><td class="ev2">部分</td></tr>
+<tr><td>E8</td><td>CAP-03/04（编号与形状）</td><td>原厂 XML 批量</td><td>各模块 <code>ToolItemInfo.xml</code> 的 <code>displayType/priority</code></td><td>全工具形状映射表</td><td class="ev2">部分</td></tr>
+</table>
+<p class="small"><b>补证纪律</b>：每补完一项，直接回填第二/三节的"证据状态"与该行结论，并在本表标完成；<b>不新增实施动作</b>，直到 E1–E8 全绿或结论为"原厂不存在该语义"（此时按"框架自造"立项，需用户确认）。</p>
+
+<h2>六、实施顺序（证据齐后才启动）</h2>
+<ol>
+<li><b>S1 绑定与运行判定</b>（CAP-24/25/28）：连接图派生绑定、唯一可运行判定、四入口同态。<span class="small">前置：E2/E5 完成</span></li>
+<li><b>S2 调试窗生命周期</b>（CAP-10/11/12/13）：IsOpenParams 上收节点、关窗三件事、窗内执行与主通道统一。<span class="small">前置：E3/E4</span></li>
+<li><b>S3 结果绘制与工作区</b>（CAP-32/33/35/36）：通用渲染层 + 历史保留策略。<span class="small">前置：E6</span></li>
+<li><b>S4 声明契约硬化</b>（CAP-16/17/23）：字段身份守卫全工具化、操作级回归、参数行↔几何声明化。<span class="small">前置：无</span></li>
+<li><b>S5 工具侧删减</b>：两工具改为消费 S1–S4，删除本地接线与绘制代码。<span class="small">前置：S1–S4</span></li>
+</ol>
+
+<h2>七、验收口径（每条能力的"算完成"标准）</h2>
+<table>
+<tr><th>能力组</th><th>验收必须包含</th></tr>
+<tr><td>A/B（工具与画布）</td><td>建节点→编号正确→拖动/框选/端口/状态逐项截图；<code>displayType</code> 全工具对照表</td></tr>
+<tr><td>C（调试窗）</td><td>单实例；关闭丢弃未提交改动；关闭后最近结果仍在；窗内执行与主界面互斥</td></tr>
+<tr><td>D（参数页）</td><td>结构断言 + <b>操作级</b>用例（点/改/显隐）+ 三份 Schema 身份唯一守卫全工具通过</td></tr>
+<tr><td>E（ROI）</td><td>四档/两档切换行集合；行↔几何双向；屏蔽区三输出；物化与预览一致</td></tr>
+<tr><td>F（绑定）</td><td>删连线给提示并可重绑；复制/迁移后自动重建；无 <code>OriginId</code> 报错</td></tr>
+<tr><td>G（运行）</td><td>四处入口同态；防呆文案定位到节点；连续运行停止语义；取消后结果保留策略</td></tr>
+<tr><td>H（显示）</td><td>工具零绘制代码；卡尺框/圆/线/扇环/屏蔽区/文本按样式绘制；OK/NG 即时切换</td></tr>
+</table>
+
+<h2>八、证据边界与风险</h2>
+<ul>
+<li><b>不越界</b>：CAP-13/CAP-25 目前只有我方实现，没有原厂证据；实施前不得写成"原厂如此"。</li>
+<li><b>算法边界</b>：原厂算法在 <code>mvd_algorithm.dll</code>（IPP 自研，REA 已确认 277 函数、无托管代码），框架层不涉及算法，本轮不碰。</li>
+<li><b>风险</b>：S1 改绑定模型会牵动方案文件格式 → 必须先确认 <code>schemaVersion</code> 与迁移器（rule-022），再动 S1。</li>
+<li><b>禁止</b>：边补证边实施；以"我方旧实现"充当原厂证据；把"框架自造语义"写成"原厂一致"。</li>
+</ul>
+
+</body></html>

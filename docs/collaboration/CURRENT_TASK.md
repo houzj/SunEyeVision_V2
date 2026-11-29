@@ -1,3 +1,12 @@
+**2026-11-30 B0 选中联动收口（已迁移可用）**：
+盘点结论：C1 选中上下文已有事实载体——`MainWindowViewModel.SelectedNode`（带 `OwnsSelectedDocumentNode` 身份校验），`RefreshFormalNodeSelection` 分发到结果视图（`RefreshFormalPublishedResult`/`NotifyResultDisplayChanged`）、图像源（`RefreshFormalImageSourceSelection`）、历史结果。
+修一处真缺陷：选中节点分支漏发 `NotifyResultHistoryChanged()`（只有取消选中才发），历史面板绑定 `ImageResultControl.xaml.cs:200` →PropertyChanged，导致"从 A 切到 B 时历史保留 A 的内容"。
+新增 `tests/SunEyeVision.UI.Tests/Session/SelectionLinkageTests.cs` 2 条（`Scope=Framework`）：选 A→历史为 A 且事件已发、切 B→历史变化、取消→空、删除当前节点→选中失效且历史空。
+验证：`UI.Framework` 181/181（+2）；本批仅一次全量界面用例。
+C2/C3/C4/C5 现状：C2 有 `FieldPresentation` 值通道、C3 有画布菜单命令（CanExecute 仍分散）、C4 有 `CanEditCanvas`/`IsRunning`、C5 有 `DocumentCanvasProjection.OnChanged`/`RuntimeResultAvailable`——B0 判定"通道已具备、选中链补齐"，不重写。
+帮助随选中联动：原件无证据，未接（台账已记）。
+同时确立构建/测试纪律：文档零构建；单点改动只构建改动项目 + 定向用例；一批收尾才一次全量；提交后只在真报载荷假红时重建 Foundation。
+
 **2026-11-30 节点参数复制/粘贴接入（P2 尾巴收口，已构建验证）**：
 节点右键新增「复制参数/粘贴参数」，位置按原件 `NormalOperateMenu`（删除→复制→复制参数→粘贴参数→重命名→禁用→启用）。
 实现：`DocumentSession.NodeParameters.cs` 新增 `CaptureNodeParameters`/`PasteNodeParameters`——快照用 `FieldSettings.Freeze` 深拷贝（避免两节点共享可变几何）；快照只取"执行参数"（`IsExecutionFieldActive`），不含显示配置；粘贴强制"同工具类型、非来源自身"，引用/变量字段保持目标原值并回报跳过数；走既有参数编辑事务（`Editing.Host.BeginEdit` → `CommitEdit`），空变更不留历史。UI：`MainWindowViewModel.CanvasClipboard.cs` 参数剪贴板（随会话切换清空）、`WorkflowCanvasControl.xaml` 两个菜单项 + `NodeContextMenu_Opened` 统一算使能。

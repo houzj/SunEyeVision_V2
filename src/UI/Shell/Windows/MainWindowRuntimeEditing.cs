@@ -92,6 +92,9 @@ public partial class MainWindowViewModel
          if(DocumentManager.CurrentSession is {} currentSession)
              RefreshFormalImageReadReceipts(currentSession);
         NotifyResultDisplayChanged();
+        // 历史结果面板绑定 ResultHistory（ImageResultControl.xaml.cs:200），选中切换必须通知，
+        // 否则取消选中会刷新、选中另一个节点反而保留上一个节点的历史。
+        NotifyResultHistoryChanged();
     }
     private long _editorOpenGeneration;
     private bool CanOpenFormalEditor => !_documentHostReleased && !IsRunning

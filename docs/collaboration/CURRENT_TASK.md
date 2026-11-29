@@ -1,3 +1,9 @@
+**2026-11-29 注释框设计入档（实施未开始，避免半成品）**：
+原件行为已取齐：入口是画布右上角「批注」开关 `CommentSetting`（`ZoomArea.xaml:104`，`ToolTip=Lang_ReMark`，与搜索开关互斥），双向绑 `IsEditComment`/`IsCommentSetShow`；打开后框选创建，宽高需达 `CommentBox.MinWidth/MinHeight`，创建后自动退出模式（`ItemsPage.cs:630-641`）；字段 `Name/Text/Width/Height/ZIndex/OriginPoint`（`CommentBox.cs:291-303`）；拖动结束回写（`:317-322`）；`VmCommentDecorator` 提供上移/下移/删除，`Delete` 键绑删除（`commentboxstyle.xaml:91`）；注释归属流程并随方案保存。
+实施范围（一条完整链）：领域 `WorkflowDefinition.Comments` + 读写与 `schemaVersion` 7→8 迁移 + 画布交互（开关/框选创建/拖动/双击编辑/删除/上下移）+ 用例（迁移、往返、编辑事务）。
+本轮只写设计不改代码：该功能必须同时动领域、持久化格式、迁移与画布交互，拆开做会留下不可用半成品。
+另注：`ImportProcess_Click` 证据不足（`ItemsPage.cs:540-560` 只抛 `OnImportProcess`，宿主实现未反编译），只能实机取证。
+
 **2026-11-29 P2 更正：模块搜索早已实现，上一轮判定有误**：
 核实现链路：`WorkflowCanvasControl.Clipboard.cs:16-17` 右键“模块搜索”项 → `MainWindowViewModel.RequestWorkflowSearch()`（`MainWindowViewModel.WorkflowSearch.cs:11`）→ `ShellWorkspaceControl.xaml.cs:90` 订阅 → `WorkflowSearchControl.BeginSearch`（搜索框+结果列表+ID 搜索）→ `NavigateSearchResult` 定位并滚动到节点；Ctrl+F 在 `GroupSelection.cs:150-152`，且“有选中节点时 Ctrl+F 切到节点禁用”与原厂 `ItemsPage.cs:444-446` 一致。台账 P2 表与变更记录已更正。
 导入流程/Group 证据不足：`ItemsPage.cs:540-560` 只抛 `OnImportProcess` 事件，宿主实现不在已反编译程序集内（`HostShell` 无处理器），只能实机取证，不按源码实施。

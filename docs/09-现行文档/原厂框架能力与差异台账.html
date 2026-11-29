@@ -361,7 +361,26 @@
 <p><strong>导入流程证据不足（本轮查明）</strong>：<code>ItemsPage.cs:540-560</code> 只做 <code>DoImportProcess(point)</code> 并抛 <code>OnImportProcess</code> 事件，<strong>真正实现不在已反编译的宿主里</strong>（<code>HostShell</code> 中无该事件处理器）。所以“导入流程/Group”当前只能做行为级实机取证，不能照源码实施。</p>
 <p><strong>据此排的 P2 实施顺序</strong>：① 注释框（证据齐，需加方案字段与 <code>schemaVersion</code> 迁移）→ ② 节点菜单项统一（等 <code>Items</code> 构造点取证）→ ③ 剪贴板/改名撤销粒度对照 → ④ 防呆原因结构化并定位节点 → ⑤ 删 <code>RebindingReason</code> → ⑥ 权限只读态（需 R3/R4 定性）。导入流程/Group 单列待实机取证。</p>
 
-<h3>8. 剩余待办（按优先级，可直接排期）</h3>
+<h3>8. 注释框设计（证据齐，待实施）</h3>
+<p><strong>原件行为（①级）</strong></p>
+<ul>
+    <li><strong>入口</strong>：画布右上角工具条上一个「批注」开关 <code>CommentSetting</code>（<code>ZoomArea.xaml:104</code>，<code>ToolTip=Lang_ReMark</code>），与「搜索」开关（<code>ZoomArea.xaml:103</code>）互斥显示；开关双向绑 <code>IsEditComment</code> 与 <code>IsCommentSetShow</code>，后者同时控制注释可见性。</li>
+    <li><strong>创建手势</strong>：<code>IsEditCommentModel=true</code> 时在画布按下拖出矩形，宽高达到 <code>CommentBox.MinWidth/MinHeight</code> 才创建（<code>ItemsPage.cs:630-641</code>），创建后模式自动退出（<code>:639</code>）。</li>
+    <li><strong>数据字段</strong>：<code>Name</code>、<code>Text</code>、<code>Width</code>、<code>Height</code>、<code>ZIndex</code>、<code>OriginPoint</code>（<code>CommentBox.cs:291-303</code>）。</li>
+    <li><strong>修改即回写</strong>：拖动结束 <code>DragFinished</code> → <code>UpdateToData</code> → <code>UpdateCommentSource</code>（<code>CommentBox.cs:317-322</code>）。</li>
+    <li><strong>操作入口</strong>：<code>VmCommentDecorator</code> 提供上移（<code>UpCanvasCommand</code>）、下移（<code>BottomCanvasCommand</code>）、删除（<code>DeleteCommentBoxCommand</code>）；<code>Delete</code> 键绑定删除（<code>base/commentboxstyle.xaml:91</code>）。</li>
+    <li><strong>归属</strong>：注释属于流程（<code>IVmModuleSet.CommentSource</code>），随方案保存。</li>
+</ul>
+<p><strong>本次实施范围（一条完整链）</strong></p>
+<ol>
+    <li>领域：<code>WorkflowDefinition.Comments</code>（<code>Name/Text/X/Y/Width/Height/ZIndex</code>），增删改都走既有编辑事务（进撤销历史）。</li>
+    <li>持久化：写入 <code>.solution</code>；<code>schemaVersion</code> +1 并提供迁移（旧文件无 <code>Comments</code> 时按空集合处理，旧文件必须可打开）。</li>
+    <li>界面：画布右上角「批注」开关（与搜索开关互斥）；打开后在画布框选创建；注释为可拖动边框 + 双击编辑文本；选中后 <code>Delete</code> 删除；右键提供上移/下移/删除。</li>
+    <li>用例：迁移（旧版本文件可打开且注释为空）、往返（写→读一致）、编辑事务（增/删/移动可撤销）。</li>
+</ol>
+<p><strong>未取证、需在实施时说明的点</strong>：注释是否进原厂的撤销历史（<code>ReNameUnRedoOperation</code> 只覆盖改名）；注释的默认文字取自语言包 <code>CommentDefaultText</code>，我方按同一键值给默认文案。</p>
+
+<h3>9. 剩余待办（按优先级，可直接排期）</h3>
 <ol>
     <li class="ok"><strong>P0 · F10 的 86 条判定</strong>：已完成（见本节第 3 小节），真缺 18 项、待确认约 20 项（多为原厂内部实现类）。</li>
     <li class="ok"><strong>P0 · F3 的 78 类型映射</strong>：已完成（见本节第 4 小节），主形状与三种卡尺已覆盖。</li>
@@ -397,6 +416,7 @@
 
 <h2>十一、变更记录</h2>
 <ul>
+    <li><strong>2026-11-29 注释框设计入档</strong>：入口为画布右上角「批注」开关（<code>ZoomArea.xaml:104</code>，与搜索开关互斥），打开后框选创建（<code>ItemsPage.cs:630-641</code>，需达最小宽高、创建后自动退出模式）；字段 <code>Name/Text/Width/Height/ZIndex/OriginPoint</code>（<code>CommentBox.cs:291-303</code>）；操作命令上移/下移/删除（<code>VmCommentDecorator</code>）+ <code>Delete</code> 键；注释归属流程并随方案保存。实施范围：领域 + 持久化与迁移 + 画布交互 + 用例。</li>
     <li><strong>2026-11-29 P2 取证更正</strong>：模块搜索此前被判“缺失”是错的。已核实现链路——<code>WorkflowCanvasControl.Clipboard.cs:16-17</code> 菜单项 → <code>RequestWorkflowSearch()</code>（<code>MainWindowViewModel.WorkflowSearch.cs:11</code>）→ <code>ShellWorkspaceControl.xaml.cs:90</code> 订阅 → <code>WorkflowSearchControl.BeginSearch</code>（含结果列表、ID 搜索、定位并滚动）；Ctrl+F 在 <code>GroupSelection.cs:150-152</code>，且有选中节点时按原件切到“节点禁用”。真缺口只剩导入流程/导入 Group（本地）与注释框等。</li>
     <li><strong>2026-11-29 P2 取证</strong>：画布菜单原件 6 项（粘贴/导入 Group×2/模块搜索/导入流程×2，另有动态节点子菜单），我方仅粘贴、删除、复制、连线删除；缺模块搜索、导入流程/Group（远程属 R4 不做）。快捷键原件仅 Delete（注释框/连线）+Ctrl+C，我方已有 Delete 与更全集。注释框零命中且涉及持久化字段与迁移；模块搜索有 <code>SearchPopupModel</code> 零引用，可直接接线。节点菜单 <code>Items</code> 构造点未找到，标记待取证。</li>
     <li><strong>2026-11-29 P1 收尾</strong>：结果行高亮按原件改为只染 <code>rect</code>（圆/线/质心/内接矩形/贯穿线保持 OK/NG），新增 <code>ResultGraphicAppearance.HighLightEnabled</code>（默认 true，对应 Display.xml 的 <code>highLightEnable</code>），投影行携带该开关；索引仍用 element-id（我方行身份唯一，R2 等价），<code>HighLightIndex</code> 未建模。用例 <code>ResultRowProjectionTests</code> 8/8、<code>Scope=Framework</code> 179/179。</li>

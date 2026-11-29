@@ -1,3 +1,10 @@
+**2026-11-29 CanvasProjection 最后 1 条：已排除 4 处、待定位（不做无证据改动）**：
+现象稳定可复现：`PresentationAdmissionTests` 两个 Theory 各起一个 STA 线程，**后跑的那个必红**，报 `InvalidOperationException 调用线程无法访问此对象`，内层栈为 `Freezable.IsSealed → StyleHelper.SealIfSealable → ApplyStyleOrTemplateValue`，即某个 `Style`/`Freezable` 归第一个线程所有。
+**已排除（都改完仍复现）**：① `OriginalThemeResources.Shared`（改 `[ThreadStatic]`）；② `EditorResources.Shared`（改 `[ThreadStatic]`）；③ `InteractionColors` 7 个静态画刷（改为 `Freeze()`）；④ `ParameterTemplateResources` 登记表（试改按线程，未命中且会改变跨线程查找语义，**已撤回**）。
+**下一批候选（仍是同类进程级 `ResourceDictionary` 懒加载，尚未证实是否在设置视图路径上）**：`ROIControlBase.resource`、`UserTempConverter._ResourceDictionary`、`OverlayStyleConverter._ResourceDictionary`、`CircularOverlayStyleConverter._ResourceDictionary`。
+**定位方法（下一步执行，不再猜）**：用"两个 Theory 后跑必红"的最小复现做二分——先只调 `CreateSettingsView`（带 admission，不建画布），再依次加回 `DocumentCanvasProjection.CreateNode` / `AdmitPresentation`，逐步定位引入跨线程对象的那一步；命中后按线程隔离，并补一条"同进程两条 STA 线程各建一次设置视图"的回归用例。
+**当前矩阵**：仅此 1 条红；`ShellLayout` 5/5、`UI.Framework` 167/167、其余 14 个工程/组合全绿。
+
 **2026-11-29 第三处共享字典改为按线程缓存**：`EditorResources.Shared`（`Themes/Generic.xaml`）与 `OriginalThemeResources` 同类，原为进程级 `Lazy<ResourceDictionary>`，改为 `[ThreadStatic]`。已排除两个主题字典仍无法消除 `CanvasProjection(empty:True)` 的跨线程失败——说明还有第三处静态 WPF 对象，下一步用最小复现（只跑两个 Theory 用例，后跑必红）逐个排除 `Plugin.Infrastructure` 侧的呈现缓存与输入控件静态字段。验证：全量 Release 无错误；`UI.Framework` 167/167。
 
 **2026-11-29 跨线程亲和修复（主题资源按线程隔离 + 静态画刷冻结）**：

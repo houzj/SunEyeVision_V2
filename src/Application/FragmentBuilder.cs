@@ -78,12 +78,7 @@ internal static class FragmentBuilder
         {
             var node=map[snapshot.Id];var mappedFields=snapshot.Configuration.Fields.MapReferences(Remap);
             var changes=mappedFields.Capture().ToDictionary(pair=>pair.Key,pair=>pair.Value,StringComparer.Ordinal);
-            foreach(var id in changes.Keys.ToArray())
-                if(changes[id] is ReferenceSetting reference && reference.OriginId is {} origin && origin.StartsWith("connection:",StringComparison.Ordinal))
-                {
-                    if(!mappedEdges.TryGetValue(origin[11..],out var edge))throw new InvalidOperationException("复制的自动来源缺少有效连线。");
-                    changes[id]=reference with {OriginId="connection:"+edge.Id};
-                }
+            // 绑定真值是引用（节点 + 端口），粘贴时不再改写连线 id。
             var fields=new FieldSettings(snapshot.Configuration.Fields.Declarations.Values,changes);
             var values=snapshot.Configuration.CaptureCurrentValues().Where(pair=>Identity(pair.Key,snapshot.Configuration.Fields.Read(pair.Key))==Identity(pair.Key,fields.Read(pair.Key)))
                 .ToDictionary(pair=>pair.Key,pair=>pair.Value,StringComparer.Ordinal);

@@ -22,7 +22,7 @@ internal static class ConnectionBindingPolicy
                 scopeId: workflowId, storage: port.Storage);
             return target.WithFieldSettings(new Dictionary<string, ParameterSetting>
             {
-                [fieldId] = new ReferenceSetting(reference, OriginId: "connection:" + connectionId)
+                [fieldId] = new ReferenceSetting(reference)
             }).Configuration;
         }
         return null;
@@ -36,16 +36,21 @@ internal static class ConnectionBindingPolicy
             foreach (var child in ImageMembers(field.Type, path.Append(field.Id).ToArray())) yield return child;
     }
 
-    internal static ToolConfiguration? RemoveAutomaticImageBinding(AdmittedToolConfiguration admitted, string connectionId)
+    /// <summary>
+    /// 断线时只退订"由这条连线建立的"图像来源：原厂断开连线走 IO 退订（<c>VmProcedure.cs:846-856</c>，
+    /// <c>IfDelete:true</c> 清 <c>RelateIO</c>），不按连线 id 记账。若目标已被改绑到别处，则不动。
+    /// </summary>
+    internal static ToolConfiguration? RemoveAutomaticImageBinding(AdmittedToolConfiguration admitted,
+        string sourceNodeId)
     {
         ArgumentNullException.ThrowIfNull(admitted);
-        ArgumentException.ThrowIfNullOrWhiteSpace(connectionId);
+        ArgumentException.ThrowIfNullOrWhiteSpace(sourceNodeId);
         if (admitted.Schema.WorkflowImageInputId is not { } port ||
-            admitted.Configuration.Fields.Read(port) is not ReferenceSetting setting || setting.OriginId != "connection:" + connectionId)
-            return null;
+            admitted.Configuration.Fields.Read(port) is not ReferenceSetting setting ||
+            setting.Reference.NodeId != sourceNodeId) return null;
         return admitted.WithFieldSettings(new Dictionary<string, ParameterSetting>
         {
-            [port] = setting with { OriginId = null, RebindingReason = "自动图像来源对应的连线已删除，请重新选择图像来源。" }
+            [port] = setting with { RebindingReason = "图像输入未连接。" }
         }).Configuration;
     }
 }

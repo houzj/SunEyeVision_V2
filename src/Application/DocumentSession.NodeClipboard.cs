@@ -208,15 +208,6 @@ public sealed partial class DocumentSession
                 if(setting is not ReferenceSetting reference || admitted.IsDisplayField(fieldId) || admitted.IsExecutionFieldActive(fieldId) ||
                     BindingRelationCatalog.IndexVariables(reference.Reference.Selection).Any())continue;
                 if(!string.IsNullOrEmpty(reference.RebindingReason))throw new InvalidOperationException($"字段 {fieldId}：{reference.RebindingReason}");
-                if(reference.OriginId is {} origin)
-                {
-                    if(!origin.StartsWith("connection:",StringComparison.Ordinal) || admitted.Schema.WorkflowImageInputId!=fieldId ||
-                        ParameterReferenceRules.SelectedType(reference.Reference)!=TypeRef.ResourceOf(ResourceKind.Image) ||
-                        reference.Reference.Selection is not BindingSelection.AllItems || reference.Conversion!=BindingConversion.Automatic ||
-                        (reference.Reference.ScopeId ?? targetWorkflowId)!=targetWorkflowId || !candidate.Edges.Any(edge=>edge.Edge.Id==origin[11..] &&
-                        edge.TargetNodeId==item.Node.Id && edge.SourceNodeId==reference.Reference.NodeId))
-                        throw new InvalidOperationException($"字段 {fieldId}：复制的自动来源归属无效。");
-                }
                 var targetPort=ToolFieldSpace.Combine(admitted.Schema,admitted.SettingsSchema)
                     .Single(port=>port.Id==fieldId);
                 var numeric=admitted.SettingsSchema.Inputs.Any(port=>port.Id==fieldId && port.Type.Shape==ValueShape.Scalar &&

@@ -56,7 +56,7 @@ internal static class CandidateInputValidation
                 else if (setting is ReferenceSetting reference &&
                     (configuration.IsExecutionFieldActive(fieldId) || BindingRelationCatalog.IndexVariables(reference.Reference.Selection).Any()))
                 {
-                    if (ReferenceOwnershipError(graph, item.Node, configuration, workflowId, fieldId, reference) is { } error)
+                    if (ReferenceOwnershipError(reference) is { } error)
                         throw new InvalidOperationException(error);
                     var compiled = new ParameterBindingService().CompileBinding(reference.Reference, target, qualified, reference.Conversion, behavior);
                     if (compiled.Compatibility is BindingCompatibility.Incompatible or BindingCompatibility.Unresolved)
@@ -66,28 +66,11 @@ internal static class CandidateInputValidation
         }
     }
 
-    private static string? ReferenceOwnershipError(GraphState graph, NodeDefinition node,
-        AdmittedToolConfiguration configuration, string scope, string fieldId, ReferenceSetting setting)
-    {
-        if (!string.IsNullOrEmpty(setting.RebindingReason)) return setting.RebindingReason;
-        if (setting.OriginId is null) return null;
-        const string prefix = "connection:";
-        if (!setting.OriginId.StartsWith(prefix, StringComparison.Ordinal) || setting.OriginId.Length == prefix.Length)
-            return "自动来源归属不是有效的连线标识。";
-        var reference = setting.Reference;
-        TypeRef? selected = reference.Type;
-        foreach (var member in reference.MemberFieldPath)
-        {
-            if (selected?.Shape != ValueShape.Record) { selected = null; break; }
-            selected = selected.Fields.SingleOrDefault(field => field.Id == member)?.Type;
-        }
-        if (configuration.Schema.WorkflowImageInputId != fieldId || selected != TypeRef.ResourceOf(ResourceKind.Image) ||
-            reference.Selection is not BindingSelection.AllItems || setting.Conversion != BindingConversion.Automatic ||
-            (reference.ScopeId ?? scope) != scope)
-            return "自动图像来源的字段、引用或工作流归属不一致。";
-        var edges = graph.Edges.Where(edge => edge.Edge.Id == setting.OriginId[prefix.Length..]).ToArray();
-        return edges.Length == 1 && edges[0].TargetNodeId == node.Id && edges[0].SourceNodeId == reference.NodeId &&
-            graph.Nodes.Any(source => source.Node.Id == reference.NodeId)
-            ? null : "自动图像来源对应的连线不存在或不属于当前来源与目标节点。";
-    }
+    /// <summary>
+    /// 引用只按"来源节点 + 端口"成立：原厂没有"连线 id"这种绑定真值（删除连线走 IO 退订，
+    /// VmProcedure.cs:846-856 的 Subscribe(...,IfDelete:true)），因此不再校验连线归属。
+    /// RebindingReason 暂保留：它目前仍由全局变量生产端变化写入（变量线延后）。
+    /// </summary>
+    private static string? ReferenceOwnershipError(ReferenceSetting setting)
+        => string.IsNullOrEmpty(setting.RebindingReason) ? null : setting.RebindingReason;
 }

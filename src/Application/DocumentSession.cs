@@ -195,7 +195,7 @@ public sealed partial class DocumentSession : IDisposable
             if (_admitting) throw new InvalidOperationException("工具声明准入期间不能重入。");
             ToolConfiguration? detached;
             _admitting = true;
-            try { detached = ConnectionBindingPolicy.RemoveAutomaticImageBinding(admitted, edge.Id); }
+            try { detached = ConnectionBindingPolicy.RemoveAutomaticImageBinding(admitted, edge.SourceNodeId); }
             finally { _admitting = false; }
             if (detached is not null) replacements[target] = detached;
         }

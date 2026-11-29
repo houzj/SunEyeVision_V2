@@ -84,7 +84,8 @@ public sealed class ExecutionNodeSnapshot
     internal IToolDefinition Definition { get; }
     internal RuntimeDirectorySnapshot Directory { get; }
     internal ToolExecutionOwner Owner { get; }
-    internal IReadOnlyList<Port> BindingTargets => Array.AsReadOnly(Schema.Inputs.Concat(SettingsSchema.Inputs).Concat(DisplaySchema.Inputs).ToArray());
+    /// <summary>绑定目标：执行 / 设置 / 显示三份声明按身份归并（参数在执行契约里有可选副本，同一字段只出现一次）。</summary>
+    internal IReadOnlyList<Port> BindingTargets => Array.AsReadOnly(ToolFieldSpace.Combine(Schema, SettingsSchema, DisplaySchema).ToArray());
 
     // Keep the existing execution order: referenced parameter fields first, then all other
     // active non-display fields. A retained current value never becomes a second input source.

@@ -17,7 +17,7 @@ internal static class RootConfigurationValidation
                 throw new InvalidOperationException("代理来源节点或工具已变化。");
             var node = nodes[0]; var declaration = admit(node.Node, node.Configuration);
             if (proxy.FieldId != proxy.StoragePath) throw new InvalidOperationException("正式字段存储路径已变化。");
-            var ports = declaration.Schema.Inputs.Concat(declaration.SettingsSchema.Inputs)
+            var ports = ToolFieldSpace.Combine(declaration.Schema, declaration.SettingsSchema)
                 .Where(port => port.Id == proxy.FieldId && port.EditModes != FieldEditModes.None).ToArray();
             if (ports.Length != 1) throw new InvalidOperationException("正式字段已移除或不可编辑。");
             var port = ports[0];

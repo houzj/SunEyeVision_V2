@@ -146,7 +146,7 @@ internal sealed class AdmittedToolConfiguration
         if (_definition is not IToolDynamicSettings dynamicSettings) return fields;
         var expanded = dynamicSettings.ExpandSettings(_staticSettingsSchema, fields);
         if (string.Equals(expanded.Fingerprint, SettingsSchema.Fingerprint, StringComparison.Ordinal)) return fields;
-        var declarations = Schema.Inputs.Concat(expanded.Inputs).Concat(DisplaySchema.Inputs).ToArray();
+        var declarations = ToolFieldSpace.Combine(Schema, expanded, DisplaySchema);
         var rebuilt = fields.Select(declarations);
         var defaults = dynamicSettings.ExpandDefaults(expanded, rebuilt);
         return defaults.Count != 0 ? rebuilt.Apply(defaults) : rebuilt;
@@ -164,7 +164,7 @@ internal sealed class AdmittedToolConfiguration
             var expanded = dynamicSettings.ExpandSettings(_staticSettingsSchema, fields);
             if (!string.Equals(expanded.Fingerprint, SettingsSchema.Fingerprint, StringComparison.Ordinal))
             {
-                var declarations = Schema.Inputs.Concat(expanded.Inputs).Concat(DisplaySchema.Inputs).ToArray();
+                var declarations = ToolFieldSpace.Combine(Schema, expanded, DisplaySchema);
                 fields = fields.Select(declarations);
                 var defaults = dynamicSettings.ExpandDefaults(expanded, fields);
                 if (defaults.Count != 0) fields = fields.Apply(defaults);
@@ -241,15 +241,8 @@ internal sealed class AdmittedToolConfiguration
         ManualReferenceSources = CaptureManualSources(definition);
         // 执行契约（Algorithm.xml）与设置契约（AlgorithmTab.xml）是两份声明，同一参数在两边
         // 各出现一次是原厂形态（ManifestCompiler 也把参数端口并入执行契约的可选输入）。
-        // 合并成字段身份时按 id 去重；真正需要拦截的是“显示字段与执行/参数身份冲突”。
-        var targets = Schema.Inputs.Concat(SettingsSchema.Inputs).Concat(DisplaySchema.Inputs)
-            .DistinctBy(port => port.Id, StringComparer.Ordinal).ToArray();
-        var conflicting = DisplaySchema.Inputs
-            .Select(port => port.Id)
-            .Intersect(Schema.Inputs.Concat(SettingsSchema.Inputs).Select(port => port.Id), StringComparer.Ordinal)
-            .ToArray();
-        if (conflicting.Length != 0)
-            throw new ArgumentException("显示字段不得与输入或参数身份重复：" + string.Join(",", conflicting));
+        // 合并成字段身份时按 id 归并；真正需要拦截的是“显示字段与执行/参数身份冲突”。
+        var targets = ToolFieldSpace.Combine(Schema, SettingsSchema, DisplaySchema);
         var declared = targets.ToDictionary(port => port.Id, StringComparer.Ordinal);
         if (!declared.Keys.ToHashSet(StringComparer.Ordinal).SetEquals(configuration.Fields.Declarations.Keys) ||
             configuration.Fields.Declarations.Any(pair => !Equals(pair.Value, declared[pair.Key])))

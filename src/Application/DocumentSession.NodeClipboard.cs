@@ -217,7 +217,8 @@ public sealed partial class DocumentSession
                         edge.TargetNodeId==item.Node.Id && edge.SourceNodeId==reference.Reference.NodeId))
                         throw new InvalidOperationException($"字段 {fieldId}：复制的自动来源归属无效。");
                 }
-                var targetPort=admitted.Schema.Inputs.Concat(admitted.SettingsSchema.Inputs).Single(port=>port.Id==fieldId);
+                var targetPort=ToolFieldSpace.Combine(admitted.Schema,admitted.SettingsSchema)
+                    .Single(port=>port.Id==fieldId);
                 var numeric=admitted.SettingsSchema.Inputs.Any(port=>port.Id==fieldId && port.Type.Shape==ValueShape.Scalar &&
                     port.Type.Scalar is ScalarKind.Int64 or ScalarKind.Float64);
                 var qualified=numeric?scope.WithReferenceQualification(qualification.Validate):scope;

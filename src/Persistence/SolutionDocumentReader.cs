@@ -74,7 +74,7 @@ public static class SolutionDocumentReader
         if(!keys.SetEquals(new[]{"ToolId","Fields","CurrentValues","ParameterBindingOrder"}) || value.GetProperty("ToolId").GetString()!=tool)
             throw new JsonException("Configuration requires the same ToolId and exact fields.");
         var fieldsElement=value.GetProperty("Fields");
-        var declaredPorts=declared.Schema.Inputs.Concat(declared.SettingsSchema.Inputs).Concat(declared.DisplaySchema.Inputs).ToArray();
+        var declaredPorts=ToolFieldSpace.Combine(declared.Schema,declared.SettingsSchema,declared.DisplaySchema).ToArray();
         var fields=DeclaredFieldJson.Read(declared,fieldsElement,false,ignoreUnknown:true)
             .ToDictionary(pair=>pair.Key,pair=>pair.Value,StringComparer.Ordinal);
         // 动态子项（原厂 IDynamicChild）：先按静态声明读取数量，再按节点条数展开设置端口并重新解析。
@@ -85,7 +85,7 @@ public static class SolutionDocumentReader
             if(!string.Equals(expanded.Fingerprint,declared.SettingsSchema.Fingerprint,StringComparison.Ordinal))
             {
                 declared=declared.WithSettingsSchema(expanded);
-                declaredPorts=declared.Schema.Inputs.Concat(declared.SettingsSchema.Inputs).Concat(declared.DisplaySchema.Inputs).ToArray();
+                declaredPorts=ToolFieldSpace.Combine(declared.Schema,declared.SettingsSchema,declared.DisplaySchema).ToArray();
                 fields=DeclaredFieldJson.Read(declared,fieldsElement,false,ignoreUnknown:true)
                     .ToDictionary(pair=>pair.Key,pair=>pair.Value,StringComparer.Ordinal);
             }

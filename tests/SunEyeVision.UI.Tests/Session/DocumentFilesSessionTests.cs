@@ -20,6 +20,23 @@ public sealed class DocumentFilesSessionTests
   var actual=current.GetNodes(f.Root.Id).Single();Assert.NotSame(node,actual);Assert.Equal(17L,Assert.IsType<ConstantSetting>(actual.Configuration.Fields.Read("sequence.initial")).Value);
   Assert.Same(actual,f.Main.WorkflowTabViewModel.SelectedTab!.DocumentCanvas!.Nodes.Single().Definition);
  });
+ /// <summary>
+ /// 声明型工具（清单生成执行契约与设置契约，参数在两边各声明一次）必须能保存并原样重开。
+ /// 历史缺陷：参数在执行契约里的可选副本与设置契约同身份，保存校验按“身份必须唯一”直接拒绝，
+ /// 表现为节点能建、能跑，唯独存不了方案。
+ /// </summary>
+ [Fact] public void Manifest_declared_tool_saves_and_reopens_with_its_parameters()=>UiRuntime.Run(()=>
+ {
+  using var f=new DocumentUiFixture();var node=f.Add("PixelCount");
+  f.Fields(node,("roi.output-mask",new ConstantSetting(true)));
+  f.Save();Assert.False(f.Session.HasUnsavedChanges);
+  var copy=Path.Combine(f.DirectoryPath,"pixel-count.solution");File.Copy(f.Session.LastWrittenSnapshot!.TargetPath,copy);
+  var opened=(Task<bool>)UiRuntime.Call(f.Main,"OpenExternalSolutionAsync",copy,false)!;UiRuntime.Await(opened);Assert.True(opened.Result);
+  var current=SunEyeVision.UI.Features.WorkflowUI.Canvas.Adapters.ServiceInitializer.SolutionManager.CurrentSession!;
+  var actual=current.GetNodes(f.Root.Id).Single();
+  Assert.Equal("PixelCount",actual.ToolType);
+  Assert.Equal(true,Assert.IsType<ConstantSetting>(actual.Configuration.Fields.Read("roi.output-mask")).Value);
+ });
  [Theory]
  [InlineData("debug")][InlineData("formal")][InlineData("empty")][InlineData("cancel")][InlineData("wait")][InlineData("preferences")]
  public async Task Actual_main_process_exercises_file_activation_cancel_and_resource_drain(string scenario)

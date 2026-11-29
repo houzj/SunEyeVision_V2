@@ -23,9 +23,10 @@ public sealed class FrozenToolDeclarations
             .Where(port=>settingsDefaults?.Contains(port.Id)==true)
             .ToDictionary(port=>port.Id,port=>(ParameterSetting)new ConstantSetting(settingsDefaults!.Get<object>(port.Id)),StringComparer.Ordinal));
         ArgumentNullException.ThrowIfNull(referenceBehaviors); ArgumentNullException.ThrowIfNull(hostDeclarations);
-        var ports=Schema.Inputs.Concat(SettingsSchema.Inputs).Concat(DisplaySchema.Inputs).ToArray();
-        if(ports.Select(p=>p.Id).Distinct(StringComparer.Ordinal).Count()!=ports.Length)
-            throw new ArgumentException("Combined input, settings and display field identities must be unique.");
+        // 执行契约与设置契约是同一批字段的两份声明（原厂 Algorithm.xml 端口 + AlgorithmTab.xml 参数页），
+        // 同一身份出现两次即同一个字段；显示字段默认值按身份并入参数默认值，必须独占身份。
+        // 与运行期准入（Application.AdmittedToolConfiguration）用同一套规则，避免"能建节点、能运行、存不了方案"。
+        _ = ToolFieldSpace.Combine(Schema, SettingsSchema, DisplaySchema);
         var copied=new Dictionary<string,ParameterReferenceBehavior>(StringComparer.Ordinal);
         foreach(var pair in referenceBehaviors)
         {

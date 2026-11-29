@@ -15,7 +15,7 @@ public static class DeclaredFieldJson
         ArgumentNullException.ThrowIfNull(definition);
         if(fields.ValueKind != JsonValueKind.Object) throw new JsonException("Runtime fields must be an object.");
         CheckUniqueMembers(fields);
-        var ports=(currentValues?definition.SettingsSchema.Inputs:definition.Schema.Inputs.Concat(definition.SettingsSchema.Inputs).Concat(definition.DisplaySchema.Inputs))
+        var ports=(currentValues?definition.SettingsSchema.Inputs:ToolFieldSpace.Combine(definition.Schema,definition.SettingsSchema,definition.DisplaySchema))
             .ToDictionary(port=>port.Id,StringComparer.Ordinal);
         var behaviors=definition.ReferenceBehaviors;
         var result=new Dictionary<string,ParameterSetting>(StringComparer.Ordinal);

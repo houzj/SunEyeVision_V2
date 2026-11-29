@@ -155,10 +155,10 @@ code{background:#f6f8fa;padding:1px 5px;border-radius:4px;font-family:Consolas,m
 
 <h2>九、未确认项（迁移前需补证）</h2>
 <ol>
-<li><b>RadNum/RayNum 与几何 <code>caliper-num</code> 谁是权威。</b> 参数页卡尺数量是运行参数，绘制对象也有 <code>CaliperNum</code>（<code>ICaliper</code>）；两者同步点在 <code>VM.PlatformSDKCS.RoiManager</code>（原生侧，未反编译到）。需补原生证据或原厂实机（改数量后看卡尺框是否立即重排）。</li>
-<li><b>Expand 的显示操作不同名。</b> 圆查找 Expand 的 Setter 用 <code>VisibleOperation</code>、直线查找用 <code>HiddenOperation</code>；两者语义是否等价（折叠时隐藏这 4/5 行）需实机确认。</li>
+<li class="ok"><b>【已闭合，见十二】</b><b>RadNum/RayNum 与几何 <code>caliper-num</code> 谁是权威。</b> 参数页卡尺数量是运行参数，绘制对象也有 <code>CaliperNum</code>（<code>ICaliper</code>）；两者同步点在 <code>VM.PlatformSDKCS.RoiManager</code>（原生侧，未反编译到）。需补原生证据或原厂实机（改数量后看卡尺框是否立即重排）。</li>
+<li class="ok"><b>【已闭合，见十二】</b><b>Expand 的显示操作不同名。</b> 圆查找 Expand 的 Setter 用 <code>VisibleOperation</code>、直线查找用 <code>HiddenOperation</code>；两者语义是否等价（折叠时隐藏这 4/5 行）需实机确认。</li>
 <li><b>位置修正行落点。</b> 两工具的原厂页只有 <code>AssistGroup</code> 链接；我方现有 <code>input.fixture</code> 引用行是否与之等价、是否需要拆成“开关 + 子行”未核。</li>
-<li><b>RangRadius 默认值来源。</b> AlgorithmTab 给 <code>DefaultValue=10</code>，但 <code>Algorithm.xml</code> 的 28 个 ParamItem 中没有该项，说明它随 ROI 保存而非算法参数；迁移时需确认它属于 ROI 几何还是独立设置。</li>
+<li class="ok"><b>【已闭合，见十二】</b><b>RangRadius 默认值来源。</b> AlgorithmTab 给 <code>DefaultValue=10</code>，但 <code>Algorithm.xml</code> 的 28 个 ParamItem 中没有该项，说明它随 ROI 保存而非算法参数；迁移时需确认它属于 ROI 几何还是独立设置。</li>
 </ol>
 
 <h2>十、可复用的既有取证资产</h2>
@@ -173,6 +173,50 @@ code{background:#f6f8fa;padding:1px 5px;border-radius:4px;font-family:Consolas,m
 <li>卡尺几何与渲染取自 <code>docs/07-工具逆向/decompiled/BaseControls/base/imageview/roi/linecaliperroi/linecaliperroistyle.xaml:6-12</code> 与已迁入的 <code>RoiGeometryEditing.cs</code>/<code>NativeRoiProjection.cs</code>。</li>
 <li>本方现状用 grep 实测（<code>RoiSelecter</code> 0 处、<code>Caliper</code> 0 处、输出字段清单、参数页 InputSection），未引用历史结论。</li>
 </ul>
+
+
+<h2>十二、三个未确认项的补充取证结论（2026-11-29 第 2 轮）</h2>
+
+<h3>12.1 卡尺数量就是 ROI 成员，不是另一套参数（原第①项 已闭合）</h3>
+<p>证据：<code>IMVSCircleFindModuAlgorithmTab.xml</code> 的 <code>RadNum</code> 与 <code>IMVSLineFindModuAlgorithmTab.xml</code> 的 <code>RayNum</code> 都带
+<code>&lt;ROIBindingPath&gt;CaliperNum&lt;/ROIBindingPath&gt;</code>（圆 <code>:155-167</code>、线 <code>:124-136</code>），
+而 <code>Integer_CircleFind.BindingPathA</code> 的实现是
+<code>"ROISourceData.CurROIData." + ROIBindingPath</code>（<code>decompiled/XmlParser/Apps.XmlParser/Apps.XmlParser.ParamTab/Integer_CircleFind.cs:18-27</code>），
+<code>ROISourceData</code> 取的是同名 <code>RoiType</code> 节点（<code>IntegerBettween_CircleFind.cs:11-24</code>）。</p>
+<p><b>结论</b>：卡尺数量只有一份值——ROI 几何的 <code>caliper-num</code>；参数页的“卡尺数量”行只是它的双向编辑入口，
+并带 <code>AlgorithmIndex=0x0006</code> 供下发。<b>迁移口径</b>：不新增独立设置字段，参数行直接读写几何成员；
+我方 <code>RoiGeometryEditing</code> 里的 <code>caliper-num</code> 即权威值。</p>
+
+<h3>12.2 Expand 的真实语义：折叠 = 隐藏 + 移除订阅入口（原第②项 已闭合）</h3>
+<p>证据：<code>decompiled/XmlParser/.../Expand.cs:13-33</code> 的 <code>CurValueA</code> setter 会沿自身触发器找到所有目标行，
+统一写 <code>item.IsDeleteSubscribeA = value</code>；即展开/折叠不仅切换行显隐，还同时开关这些行的<b>订阅入口</b>。</p>
+<p><b>结论</b>：圆查找 Expand（Setter=VisibleOperation，目标 RejectDist/ProLength/InitType/FitFun）与
+直线查找 Expand（Setter=HiddenOperation，目标 RejectDist/RegionWidth/InitType/FitFun/LineAngleEnable）
+在“折叠时既隐藏行又禁用订阅”这一点上一致，操作名差异只是触发器写法不同，<b>不影响迁移口径</b>：
+迁移时该组行必须同时满足“折叠隐藏 + 不允许绑定”，不能只做视觉折叠。</p>
+
+<h3>12.3 RangRadius 是普通运行参数（原第③项 已闭合）</h3>
+<p>证据：<code>RangRadius</code> 为 <code>IntegerBettween_CircleFind</code>，<code>AlgorithmIndex=0x0001</code>、<code>DefaultValue=10</code>、
+范围 1..10000、<code>SubscribeVisible=False</code>（<code>IMVSCircleFindModuAlgorithmTab.xml:40-76</code>），其内层
+<code>MinRadius/MaxRadius</code>（默认 10/100）未声明 <code>ROIBindingPath</code>。</p>
+<p><b>结论</b>：它不是 ROI 成员，而是“搜索扇环半径范围”的运行参数；<code>Algorithm.xml</code> 的 28 项里没有它和 MinRadius/MaxRadius，
+是因为该文件只收标量默认值，范围类参数不在其中——不是遗漏。迁移时按普通成对整数参数处理，默认 (10,100)，不允许订阅。</p>
+
+<h3>12.4 顺带发现：SDK 的 RoiManager 不认 SectorCaliper（待实机核对）</h3>
+<p>证据：<code>decompiled/PlatformSDKCS/RoiManager.cs:45-79</code> 只用字符串包含判断白名单：
+<code>Full→IMAGE、Box→BOX、SectorRing→ANNULUS、Polygon→POLYGON、LineCaliper→LINECALIPER、CircleCaliper→CIRCLECALIPER</code>，
+<b>没有 SectorCaliper 分支</b>；同文件也只有 <code>SetInheritRoi(RectBox)</code> 与 <code>SetInheritRoi(Annulus)</code> 两个重载，无任何卡尺 API。</p>
+<p><b>含义</b>：圆查找 AlgorithmTab 声明了 <code>SectorCaliper</code>，但 SDK 包装层不会把它加入可绘制白名单，
+两者可能不一致（界面按钮出现、SDK 侧不认）。<b>状态：待实机核对</b>——需在原厂打开圆查找，确认形状下拉是否真的出现“扇形卡尺”，
+以及选择后能否绘制。在核对前，我方迁移<b>先按 Box + CircleCaliper 实现</b>，SectorCaliper 只登记不实现。</p>
+
+<h3>12.5 迁移清单相应修订</h3>
+<table>
+<tr><th>#</th><th>修订</th></tr>
+<tr><td>S3</td><td>由“待确认同步策略”改为“参数行直接绑定几何 <code>caliper-num</code>，不再单存设置字段”</td></tr>
+<tr><td>S4</td><td>补 <code>RangRadius</code>（成对整数，默认 10/100，1..10000，不可订阅）；Expand 组必须“折叠隐藏 + 禁订阅”</td></tr>
+<tr><td>S1</td><td>圆查找形状白名单先实现 <code>Box + CircleCaliper</code>；<code>SectorCaliper</code> 待实机核对后再定</td></tr>
+</table>
 
 </body>
 </html>

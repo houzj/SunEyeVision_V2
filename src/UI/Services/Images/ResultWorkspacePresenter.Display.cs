@@ -5,6 +5,7 @@ using System.Windows.Threading;
 using SunEyeVision.Plugin.Contracts;
 using SunEyeVision.Plugin.Contracts.Results.Presentation;
 using SunEyeVision.Plugin.Runtime;
+using SunEyeVision.Plugin.Runtime.Diagnostics;
 using SunEyeVision.Plugin.Wpf.Adapters.Regions;
 using SunEyeVision.Plugin.Wpf.Controls.Native.Composition.Results.ResultShell;
 using SunEyeVision.Plugin.Wpf.Presenters.Display;
@@ -93,6 +94,8 @@ internal sealed partial class ResultWorkspacePresenter
     {
         var request=_displayRequest;var epoch=_epoch;var attempt=++_displayAttempt;
         var owners=new[]{_input,_output}.Select(pane=>(Pane:pane,Scene:pane.Display,Generation:pane.Generation)).ToArray();
+        // 结果显示准备耗时进健康快照：这是"发布值 → 场景"的唯一入口，含失败与空结果。
+        var started=System.Diagnostics.Stopwatch.GetTimestamp();
         try{RefreshResultDisplayCore();}
         catch(Exception error)
         {
@@ -108,6 +111,7 @@ internal sealed partial class ResultWorkspacePresenter
             if(!_disposed&&request==_displayRequest&&epoch==_epoch&&attempt==_displayAttempt)
                 try{_main.AddLog("结果图文准备失败："+error.Message);}catch{}
         }
+        finally{RuntimeHealthRecorder.Shared.RecordResultDisplay(System.Diagnostics.Stopwatch.GetElapsedTime(started).TotalMilliseconds);}
     }
     private void RefreshResultDisplayCore()
     {

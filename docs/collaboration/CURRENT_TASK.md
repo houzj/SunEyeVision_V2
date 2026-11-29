@@ -1,3 +1,17 @@
+**2026-11-29 D 完成：统一运行健康快照 + 日志字段规范**：
+目标：现场不接调试器也能回答"现在健康吗 / 为什么慢"，因此只固定一条结构化健康行，并规定字段口径。
+新增 `src/Plugin.Runtime/Diagnostics/RuntimeHealthRecorder.cs`：`RecordRun(success,ms)` / `RecordCancelledRun(ms)` / `RecordResultDisplay(ms)` + `Snapshot()`（不可变记录）+ `Format()`（单行、字段顺序固定、数值不变文化保留 3 位）；非法耗时（NaN/负数）直接抛，不静默吞。
+三个写入点各自只写自己测到的量，互不推断：
+① `ExecutionServer.RunAsync`（唯一执行请求入口）记批次成败与耗时——成功清零连续失败、失败累计失败率（有界窗口 50）、取消单独计数不算失败；一次请求只记一次，引擎内部不重复统计；
+② `ResultWorkspacePresenter.RefreshResultDisplay` 在 `finally` 里记结果显示准备耗时（含异常与空结果路径）；
+③ 存活批次/执行请求数直接读既有 `RuntimeLifecycleProbe`（新增两个类型化属性，没有新造计数器）。
+日志行形如 `event=runtime-health at=… runs=… failed=… cancelled=… consecutive-failures=… failure-rate=… last-run-ms=… max-run-ms=… last-display-ms=… active-batches=… active-execution-requests=…`；节流：成功时 10 秒最多一行，**失败强制写**，避免连续运行每轮刷屏又盖住故障。
+**不做（如实）**：渲染各阶段耗时**不并入**健康快照——那段计时在 `Plugin.Wpf` 内部，而 `Plugin.Wpf` 不依赖 `Plugin.Runtime`；为凑指标改分层等于让控件库反向依赖运行态。渲染耗时仍由 `result-render-timing.log` 的 `stage=…elapsedMs=…` 记录，文档里把两处口径写清。
+用例：`tests/SunEyeVision.Execution.Tests/RuntimeHealthRecorderTests.cs`（6 条：连续失败与恢复、有界窗口失败率、取消不算失败、显示耗时、日志字段顺序、非法耗时拒绝）。
+验证：`Run-FrameworkAcceptance.ps1` 完整跑（Foundation 重建 + 全量 Release 构建）**17 组 0 失败，合计 1277 项**（Execution 27→33）。
+未验：健康行在真实连续运行中的落盘频率与可读性（需跑一次实机连续运行看日志）。
+
+
 **2026-11-29 C2-2 第一步完成：贯穿线接入（C2-1 投影 + 绘制层接线）**：
 取证（①源码行号）：`IMVSLineFindModuDisplay.xml:34` 声明 `Through Line` 为与「Line Result」平级的独立显示项（`Type="line"`、ok `#66ff00`、ng `#ff0000`、linewidth 2、**IsDisplay="false"** 默认闭眼）；`:36-43` 表明端点**复用** `LineStartPointX/Y`、`LineEndPointX/Y`（与 `:18` 的 Line Result 同一组映射）；`:48` 的 `IsThroughLine=true` 是"延长到图像边界"的开关。
 绘制语义：`HikImageView.xaml.cs:3439-3455` 在 `IsThroughLine` 时调 `CalBoderPoint`（`:3664-3746`：端点重合退化为原端点；垂直线取 (x,0)-(x,H)；水平线取 (0,y)-(W,y)；斜线求四边交点后按「左→右→上→下」取前两个有效点）。

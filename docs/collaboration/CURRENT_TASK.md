@@ -1,3 +1,18 @@
+**2026-11-29 新会话接续说明（当前对话上下文将满，交接给下一会话）**：
+**当前批次：A（基线修复）→ 剩 2 项**：
+1. `Plugin.SDK.Tests` 的 `Blob_uses_declared_runtime_layout_and_presentation_factory` 是失效用例：断言的 `tools/SunEyeVision.BlobAnalysis/Runtime/BlobPresentation.cs`、`Wpf/BlobEditorFactory.cs` 全仓库已不存在（现为 `tools/SunEyeVision.Tool.BlobAnalysis/…`，`FieldLayout Layout` 在 `Parameters/BlobParameters.cs`）。处置二选一：重定向到现存文件，或退役该用例。
+2. A4：把绿灯基线写进 `docs/09-现行文档/框架架构总览.html`；并在 `scripts/verification/Run-FrameworkAcceptance.ps1` 里于构建前插入“提交后先 `dotnet build src/Foundation -c Release -t:Rebuild`”，否则每次提交后都会误报 `Payload SHA mismatch`。
+
+**A 之后按批次推进（不要拆碎）**：B1 并发取证（原厂实机两慢模块计时）→ B2 连续运行下沉 → B3 调试窗生命周期 → C 呈现与交互收口 → D 可观测 → E 整体验收。
+
+**已确认绿灯基线（单独运行）**：Domain 30、Identity 6、Persistence 63、CanonicalCodec 3、WorkflowGraph 43、Execution 27、Tools.Find 51、LogicData 98、BlobAnalysis 156、ImageProcessing 70、Inspection 162、Measure 14、UI.Framework 167、UI.FindTools 13、卡尺契约 8、PluginSDK 345/346（1 条失效用例）。
+
+**环境陷阱（都踩过，别再试错）**：
+- 提交后必须重建 Foundation，否则载荷 SHA 不匹配；`SUNEYE_ROOT_TEST_PAYLOAD` 指向 `Release/SunEyeVision_v1.0.0/SunEyeVision`，`S2_CASE_ROOT` 指向临时目录，两者只在需要的工程注入。
+- 验收脚本**不要**设 `DOTNET_CLI_UI_LANGUAGE`（会让 UI 域 124 项失败）；统计读 trx。
+- `.ps1` 必须 UTF-8 **带 BOM**；提交信息必须走 UTF-8 文件 `git commit -F`（`-m` 传中文会乱码）。
+- 壳命令里不要出现调用另一个 shell 的字符串（会被安全策略拒绝）。
+
 **2026-11-29 A2 收尾：PluginSDK 由 5 项失败降到 1 项，最后 1 项是失效路径**：
 ① **Payload SHA mismatch（3 项）**：提交后未重建 `Foundation` 导致载荷戳与源码不一致（本会话已知陷阱）。`dotnet build src/Foundation -c Release -t:Rebuild` 后三项转绿。
 ② **仓库根标记（1 项已修）**：`DesignTimeInitializationContractTests` 用 `src/Plugin.SDK` 当标记，该目录不存在；改为 `src/Plugin.Contracts`，并把首次改动写坏的语法（`*"...".Split('/')`）改回标准 `Path.Combine(dir,"src","Plugin.Contracts")`。

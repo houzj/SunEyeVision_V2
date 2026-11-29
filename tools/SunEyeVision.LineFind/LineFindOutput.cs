@@ -33,6 +33,26 @@ public sealed class LineFindOutput : IToolOutput, IToolResultGeometryOutput, IDi
         // 原厂 Display.xml:98「ROI」Type="rect"：本次生效的检测区域，按检测区域槽位绘制。
         if (values.Contains(LineFindSchema.RoiOutput) && values.Get<object?>(LineFindSchema.RoiOutput) is RecordValue roi)
             groups.Add(new ResultGeometryGroup(ResultGeometryRole.Inspection, ResultGeometryCoverage.Explicit, new[] { Shape(roi) }));
+        // 原厂 ExternROI（polygon）取 BlindPolygonPointNum 与 X/Y 平铺数组（IMVSLineFindModuDisplay.xml:172）；
+        // 我方端口 output.blind-points 与之一一对应，按点序发布成一条闭合多边形。
+        if (values.Contains(LineFindSchema.BlindPoints)
+            && values.Get<object?>(LineFindSchema.BlindPoints) is SequenceValue blindPoints)
+        {
+            var vertices = blindPoints.Cast<PointGeometry>().ToArray();
+            // 少于三个相异顶点画不出多边形；此时屏蔽区实际不存在，不发布形状。
+            if (vertices.Select(vertex => vertex.Point).Distinct().Count() >= 3)
+            {
+                groups.Add(new ResultGeometryGroup(ResultGeometryRole.Mask, ResultGeometryCoverage.Explicit, new[]
+                {
+                    new RecordValue(RoiDeclarations.Shape, new Dictionary<string, object?>
+                    {
+                        ["kind"] = "polygon",
+                        ["vertices"] = new SequenceValue(TypeRef.SequenceOf(LineFindSchema.PointType), vertices),
+                        ["closed"] = true
+                    })
+                }));
+            }
+        }
         return new ResultGeometrySnapshot(sourceFrame, RoiDeclarations.ImageFrame, passed, groups);
 
         void AddBoxes(string port, ResultGeometryRole role)

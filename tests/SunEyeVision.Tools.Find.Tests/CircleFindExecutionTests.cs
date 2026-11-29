@@ -164,6 +164,13 @@ public sealed class CircleFindExecutionTests
         Assert.InRange((double)values[CircleFindSchema.Radius]!, 48.5, 51.5);
         Assert.InRange((double)values[CircleFindSchema.CenterX]!, 98d, 102d);
         Assert.True(Assert.IsType<SequenceValue>(values[CircleFindSchema.DetectCaliperBoxOutput]).Count < 30);
+        // 原厂 ExternROI 是 polygon，取 BlindPolygonPointNum + X/Y 平铺数组（Display.xml:166-172）：
+        // 屏蔽区按点序发布成一条闭合多边形，供结果层绘制。
+        var maskGroup = Assert.Single(output.ResultGeometry.Groups, group => group.Role == ResultGeometryRole.Mask);
+        var polygon = Assert.Single(maskGroup.Shapes);
+        Assert.Equal("polygon", polygon.Get<string>("kind"));
+        Assert.True(polygon.Get<bool>("closed"));
+        Assert.Equal(4, polygon.Get<SequenceValue>("vertices").Count);
     }
 
     [Fact]

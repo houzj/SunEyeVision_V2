@@ -396,6 +396,10 @@
                     <td>已实施（圆查找＝circle、直线查找＝line，声明期校验形状类型；UI 视觉未验）</td>
                 </tr>
                 <tr>
+                    <td>屏蔽区多边形（原厂 <code>ExternROI</code>，<code>Type="polygon"</code>，2026-11-29）</td>
+                    <td>已实施（圆查找 <code>Display.xml:166-172</code>、直线查找 <code>:172</code>；按 <code>BlindPolygonPointNum</code> + X/Y 平铺点序发布 <code>Mask</code> 角色闭合多边形；UI 视觉未验）</td>
+                </tr>
+                <tr>
                     <td>图像显示控件九层结构（视口/图像/结果/ROI/扩展/点集/网格/状态栏/替换视图，2026-11-29 取证）</td>
                     <td>结构已整体迁移（XAML 行号一致）；结果、ROI、点集、网格四层已生效，扩展画布为公开注入面，替换视图/注入服务未移植（I-03）</td>
                 </tr>

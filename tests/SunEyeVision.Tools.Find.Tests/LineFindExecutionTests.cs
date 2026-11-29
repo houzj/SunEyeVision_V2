@@ -254,4 +254,36 @@ public sealed class LineFindExecutionTests
         Assert.Contains(outcome.Diagnostics, item => item.Code == "LINEFIND_ROI_REQUIRED");
         Assert.Null(outcome.Output);
     }
+
+    [Fact]
+    public async Task Mask_polygon_is_published_as_result_geometry()
+    {
+        using var owner = new FrozenOutputResources();
+        var maskShape = new RecordValue(RoiDocumentValue.ShapeType, new Dictionary<string, object?>
+        {
+            ["kind"] = "polygon",
+            ["vertices"] = new SequenceValue(TypeRef.SequenceOf(RoiDocumentValue.PointType),
+                new object?[]
+                {
+                    RoiDocumentValue.Point(0, 0), RoiDocumentValue.Point(10, 0),
+                    RoiDocumentValue.Point(10, 10), RoiDocumentValue.Point(0, 10)
+                })
+        });
+        var document = RoiDocumentValue.Root(
+            RoiDocumentValue.Group(RoiDocumentValue.Explicit,
+                new[] { RoiDocumentValue.Item(Guid.NewGuid(), "直线卡尺", LineCaliper(20, 120, 180, 120, 3, 60, 8)) }),
+            RoiDocumentValue.Group(RoiDocumentValue.Explicit,
+                new[] { RoiDocumentValue.Item(Guid.NewGuid(), "屏蔽区", maskShape) }));
+
+        var outcome = await RunAsync(new LineFindSettings { FindMode = 2 }, Band(), owner, document);
+
+        Assert.True(outcome.Success, string.Join(";", outcome.Diagnostics.Select(item => item.Code + ":" + item.Message)));
+        using var output = outcome.Output!;
+        // 原厂 ExternROI 是 polygon（IMVSLineFindModuDisplay.xml:172）：屏蔽区按点序发布闭合多边形。
+        var maskGroup = Assert.Single(output.ResultGeometry.Groups, group => group.Role == ResultGeometryRole.Mask);
+        var polygon = Assert.Single(maskGroup.Shapes);
+        Assert.Equal("polygon", polygon.Get<string>("kind"));
+        Assert.True(polygon.Get<bool>("closed"));
+        Assert.Equal(4, polygon.Get<SequenceValue>("vertices").Count);
+    }
 }

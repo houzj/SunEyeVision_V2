@@ -27,12 +27,13 @@ public sealed class CircleFindOutput : IToolOutput, IToolResultGeometryOutput, I
 
     private static ResultGeometrySnapshot BuildGeometry(InputValues values, ImageFrameAddress sourceFrame, bool passed)
     {
-        var groups = new List<ResultGeometryGroup>(3);
+        var groups = new List<ResultGeometryGroup>(4);
         AddBoxes(CircleFindSchema.CaliperBoxOutput, ResultGeometryRole.CaliperBox);
         AddBoxes(CircleFindSchema.DetectCaliperBoxOutput, ResultGeometryRole.DetectCaliperBox);
         // 原厂 Display.xml:92「ROI」Type="rect"：本次生效的检测区域，按检测区域槽位绘制。
         AddSingle(CircleFindSchema.RoiOutput, ResultGeometryRole.Inspection);
         AddAnnulus();
+        AddMaskPolygon();
         return new ResultGeometrySnapshot(sourceFrame, RoiDeclarations.ImageFrame, passed, groups);
 
         void AddAnnulus()
@@ -67,6 +68,25 @@ public sealed class CircleFindOutput : IToolOutput, IToolResultGeometryOutput, I
             }
             if (shapes.Count != 0)
                 groups.Add(new ResultGeometryGroup(ResultGeometryRole.Annulus, ResultGeometryCoverage.Explicit, shapes));
+        }
+
+        // 原厂 ExternROI（polygon）取 BlindPolygonPointNum 与 BlindPolygonPointsX/Y 平铺数组
+        // （IMVSCircleFindModuDisplay.xml:166-172），即一条闭合多边形按点序绘制；
+        // 我方端口 output.blind-points 与之一一对应。
+        void AddMaskPolygon()
+        {
+            if (!values.Contains(CircleFindSchema.BlindPoints)
+                || values.Get<object?>(CircleFindSchema.BlindPoints) is not SequenceValue points) return;
+            var vertices = points.Cast<PointGeometry>().ToArray();
+            // 少于三个相异顶点画不出多边形；此时屏蔽区实际不存在，不发布形状。
+            if (vertices.Select(vertex => vertex.Point).Distinct().Count() < 3) return;
+            var shape = new RecordValue(RoiDeclarations.Shape, new Dictionary<string, object?>
+            {
+                ["kind"] = "polygon",
+                ["vertices"] = new SequenceValue(TypeRef.SequenceOf(CircleFindSchema.PointType), vertices),
+                ["closed"] = true
+            });
+            groups.Add(new ResultGeometryGroup(ResultGeometryRole.Mask, ResultGeometryCoverage.Explicit, new[] { shape }));
         }
 
         void AddSingle(string port, ResultGeometryRole role)

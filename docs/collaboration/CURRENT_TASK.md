@@ -1,3 +1,8 @@
+**2026-11-29 C1 续：屏蔽区多边形按原厂 ExternROI 发布（圆查找 + 直线查找）**：
+原厂两个查找工具的「屏蔽区」是独立显示对象 `ExternROI`，`Type="polygon"`，取 `PointNum`+`PointXArray`+`PointYArray`（圆查找 `IMVSCircleFindModuDisplay.xml:166-172`、直线查找 `IMVSLineFindModuDisplay.xml:172`），即一条按点序闭合的多边形。我方端口 `output.blind-points` 与之一一对应，但从未发布几何，勾了「屏蔽区点」不画。
+实施：两个输出各发布一组 `ResultGeometryRole.Mask` 的 `polygon` 形状（`vertices` 用端口点序、`closed=true`）；相异顶点不足 3 个时不发布（无屏蔽区，不伪造形状）。
+用例：圆查找扩既有 `Mask_polygon_removes_edges_but_circle_still_fits`（断言 4 顶点闭合多边形），直线查找新增 `Mask_polygon_is_published_as_result_geometry`。验证：`Tools.Find.Tests` **52/52**（51→52）。未验：实机画面。
+
 **2026-11-29 B1 启动：桌面自动化可用性已确认，取证流程未完成**：
 ① **工具确认**：`agent-desktop` 在 `E:\SunEyeVision_V2\.tools\agent-desktop\agent-desktop.cmd`（当前工作区 `.tools` 内没有）。`launch` 原厂 `C:\Program Files\VisionMaster4.4.0\Applications\VisionMaster.exe` **成功**（pid 30528，V4.4.0），`snapshot` 可读到"引导窗口"与最近方案列表。
 ② **卡点**：引导窗口需先关闭才能进主界面打开方案；`press ALT+F4` 被工具安全策略拒绝（`POLICY_DENIED`，需 `--force`，不擅自强制）；点关闭按钮后引导窗口仍在。VM 目前仍开着（pid 30528）。

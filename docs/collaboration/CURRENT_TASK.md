@@ -1,3 +1,7 @@
+**2026-11-29 A1 完成：验收脚本内 = 单独运行（根因是 CLI 语言变量）**：
+真因是脚本里设了 `DOTNET_CLI_UI_LANGUAGE=en`——带上它 UI 域 124/167 失败，去掉后 167/167。此前的"环境变量注入"判断只对了一半（`S2_CASE_ROOT` 也能单独复现，但两者叠加才稳定失败）。修法：**不再改输出语言**，统计改读 `--logger trx` 的 `Counters`（与语言无关）；`S2_PRODUCT_ROOT`/`S2_CASE_ROOT` 仍只对 Persistence/WorkflowGraph 注入。
+验证（`-Only 交互 -SkipBuild`）：UI.Framework **167/167**、UI.FindTools **13/13** 在脚本内通过；CanvasProjection 3/5、ShellLayout 3/5 仍失败，转入 A2 按名核对。
+
 **2026-11-29 统一验收复跑：环境变量不是界面域失败主因，脚本调用方式待定位**：
 按上一轮结论把 `S2_PRODUCT_ROOT`/`S2_CASE_ROOT` 改为按工程注入（`Persistence`/`WorkflowGraph` 才注入）后重跑，矩阵**与之前完全一致**：UI.Framework 仍 124/167 失败、UI.FindTools 0/13、CanvasProjection 3/5、ShellLayout 2/5。
 ① **同一工程单独运行全绿**：`dotnet test ... --filter Scope=Framework` → 167/167；`Tool=CircleFind|LineFind` → 13/13。已用"只加 `S2_CASE_ROOT`"复跑复现过 124 失败，但那不是全部原因——去掉两个变量后脚本内仍失败，说明**差异在脚本的调用方式**（PowerShell 5.1 子进程 `& dotnet ... 2>&1 | Out-String`），不是环境变量本身。

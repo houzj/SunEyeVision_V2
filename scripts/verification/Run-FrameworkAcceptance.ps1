@@ -30,9 +30,7 @@ New-Item -ItemType Directory -Force -Path $caseRoot | Out-Null
 # 导致与单独运行结果不一致（2026-11-29 实测：全局 S2_CASE_ROOT 让 UI 域 124 项失败）。
 Remove-Item Env:S2_CASE_ROOT -ErrorAction SilentlyContinue
 Remove-Item Env:S2_PRODUCT_ROOT -ErrorAction SilentlyContinue
-# dotnet test 输出切英文：Windows PowerShell 5.1 按 ANSI 解码外部程序的 UTF-8 输出，中文统计行会变乱码
-$env:DOTNET_CLI_UI_LANGUAGE = 'en'
-
+# 不要通过 CLI 语言变量改变输出语言：实测会让 UI 域 124 项失败；统计一律读 trx。
 # 能力域 → 用例工程（Filter 为空表示该工程全量）
 $suites = @(
     @{ Domain = '契约与身份'; Suite = 'Domain';          Project = 'tests/SunEyeVision.Domain.Tests/SunEyeVision.Domain.Tests.csproj'; Filter = $null }
@@ -80,11 +78,21 @@ foreach ($s in $suites) {
     $testArgs = @('test', $s.Project, '-c', 'Release', '--no-build')
     if ($s.Filter) { $testArgs += @('--filter', $s.Filter) }
     $clock = [System.Diagnostics.Stopwatch]::StartNew()
-    $out = & dotnet @testArgs 2>&1 | Out-String
+    # 统计读 trx：与显示语言无关，也不必改动输出语言（改了会让 UI 域 124 项失败）。
+    $runDir = Join-Path ([System.IO.Path]::GetTempPath()) ('accept-' + [guid]::NewGuid().ToString('N'))
+    New-Item -ItemType Directory -Path $runDir -Force | Out-Null
+    $testArgs += @('--results-directory', $runDir, '--logger', 'trx')
+    & dotnet @testArgs *> (Join-Path $runDir 'out.log')
     $clock.Stop()
     $code = $LASTEXITCODE
-    $line = ($out -split "`n" | Where-Object { $_ -match 'Passed!|Failed!' } | Select-Object -Last 1)
-    $line = if ($line) { $line.Trim() } else { 'no-summary' }
+    $trx = Get-ChildItem $runDir -Filter *.trx -Recurse -ErrorAction SilentlyContinue | Select-Object -First 1
+    $line = 'no-summary'
+    if ($trx) {
+        [xml]$doc = Get-Content $trx.FullName -Raw
+        $c = $doc.TestRun.ResultSummary.Counters
+        $line = "total=$($c.total) passed=$($c.passed) failed=$($c.failed) skipped=$($c.notExecuted)"
+    }
+    Remove-Item $runDir -Recurse -Force -ErrorAction SilentlyContinue
     $results.Add([pscustomobject]@{
         Domain = $s.Domain; Suite = $s.Suite
         Result = if ($code -eq 0) { 'PASS' } else { 'FAIL' }

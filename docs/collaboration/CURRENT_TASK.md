@@ -1,3 +1,10 @@
+**2026-11-29 P0 进展：F10 86 条判定 + F3 78 类型映射完成**：
+三项附加功能按用户决定记为未实现（方案版本历史、方案模板、全局脚本/脚本工具），不排期。
+F10：86 条分四类——改名/等价承接约 30（`ImageViewBox` 52 处、`ThemeMessageDialog` 18、`HistogramSingle` 3、`RoiCaliperBoxes`、`RoiDocumentValue` 等）、载体不同 20（ROI 参数对象统一由 `RoiDocumentValue` 承载）、真缺 18、待确认约 20（多为原厂内部实现类）。
+真缺 18 项：椭圆/折线/多线 ROI（`RoiDocumentValue.cs:9` 只允许矩形/扇环/多边形）、覆盖图元族 6 个（`HikCover`/`CoverCircle`/`CoverCircle2`/`CoverHollow`/`DoubleCover`/`QuadraCover`，全仓“遮挡”零命中）、圆测量/索引点/十字/十字形/XY/贴图/路径 7、注释框与搜索弹窗接线 2。
+F3：矩形/扇环/多边形（≤32 顶点）/三种卡尺已支持；圆、椭圆、线、点、折线、圆角矩形与整族 `Normalized*` 不支持。
+P0 剩余：F6 的 313 参数模型逐类对照 + 20 条待确认定性。
+
 **2026-11-29 决策落地 + 一处事实纠正（脚本/版本/模板均未实现）**：
 R4 决策：部署形态 **只做单机**（用户确认）；模块进程隔离 **要做**，按原厂行为但不照抄实现——原厂 `ModuleProxy` 承载 MVD/MIL＋Python 3.7＋图像临时目录（`ModuleProxyConfiguration.ini`：`PreLoadOption`、`InitMilOption`、`ImageTempPath`、`HistoryResultCount*`），属 R1 底座，我方等价做法为“工具宿主子进程＋共享内存传图”。
 事实纠正：全局脚本不能记为“有 `tools/SunEyeVision.Tool.Script`”——该工程已在 `a5402f4a9` 退场删除；`ScriptEditorCore` 无任何消费者；`ShellMenuCatalog.cs:50` 菜单项写着“脚本：功能尚未接入”。方案版本历史（全仓只有编辑撤销重做 `DocumentHistoryCoordinator`）与方案模板（`Plugin.TemplateStudio` 是模板匹配工具的模板配置）同样零实现，三项均待用户重新确认。

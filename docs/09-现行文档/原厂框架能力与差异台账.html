@@ -219,9 +219,9 @@
     <tbody>
         <tr><td>部署形态（C/S ↔ 单机）</td><td class="ok"><strong>只做单机</strong></td><td>用户已确认：一台电脑一套软件，不做服务端+多客户端</td></tr>
         <tr><td>模块进程隔离</td><td class="miss"><strong>要做，按原厂行为</strong></td><td>用户决定“原厂怎么做就怎么做”。<strong>但实现不照抄</strong>：原厂 <code>ModuleProxy</code> 承载 MVD/MIL 算法＋Python 3.7＋图像临时目录（<code>ModuleProxyConfiguration.ini</code>：<code>PreLoadOption</code>、<code>InitMilOption</code>、<code>ImageTempPath</code>、<code>HistoryResultCount*</code>），属 R1 底座；我方等价做法是“工具宿主子进程＋共享内存传图”</td></tr>
-        <tr><td>方案版本历史</td><td class="todo">待重新确认</td><td>用户以为已实现；实际全仓无版本/回滚能力（只有编辑撤销重做 <code>DocumentHistoryCoordinator</code>）</td></tr>
-        <tr><td>方案模板</td><td class="todo">待重新确认</td><td>用户以为已实现；实际无方案模板（<code>Plugin.TemplateStudio</code> 是模板匹配工具的模板配置，不是方案模板）</td></tr>
-        <tr><td>全局脚本 / 脚本工具</td><td class="todo">待重新确认</td><td>用户以为已实现；实际节点脚本工具已退场，全局脚本零实现</td></tr>
+        <tr><td>方案版本历史</td><td class="miss"><strong>先不做</strong></td><td>2026-11-29 用户决定：记入未实现，不排期。现状全仓只有编辑撤销重做（<code>DocumentHistoryCoordinator</code>），无方案版本/回滚</td></tr>
+        <tr><td>方案模板</td><td class="miss"><strong>先不做</strong></td><td>2026-11-29 用户决定：记入未实现，不排期。<code>Plugin.TemplateStudio</code> 是模板匹配工具的模板配置，不是方案模板</td></tr>
+        <tr><td>全局脚本 / 脚本工具</td><td class="miss"><strong>先不做</strong></td><td>2026-11-29 用户决定：记入未实现，不排期。节点脚本工具已于 <code>a5402f4a9</code> 退场，全局脚本零实现</td></tr>
     </tbody>
 </table>
 <h3>本节的使用规则</h3>
@@ -240,14 +240,14 @@
     <tbody>
         <tr><td>F1 画布与节点</td><td class="part">结构级 + 6 项语义</td><td>模板族、端口出现条件、按下门禁、空白点击、连线拖拽、改名/寻路/状态栏/悬停</td><td><code>CommentBox</code> 缺失待补；右键菜单项集合、快捷键集合、双击时序未系统对照</td></tr>
         <tr><td>F2 结果视图</td><td class="ok">逐方法完成</td><td><code>ModuleResultView.xaml/.cs</code>、<code>ModuleDisplayDecorator</code>、<code>ROISelecterHolder</code>；F2-01～F2-11</td><td>历史结果列表写入时机；<code>IsDoubleImageMode</code> 完整条件</td></tr>
-        <tr><td>F3 ROI 子体系</td><td class="part">清单完成、映射未建</td><td>78 类型已归类（基本形状/卡尺/特殊/<code>Normalized*</code>/交互辅助）</td><td>78 类型 → 我方实现/工具参数的逐项映射表</td></tr>
+        <tr><td>F3 ROI 子体系</td><td class="ok">清单＋映射完成</td><td>78 类型已归类（基本形状/卡尺/特殊/<code>Normalized*</code>/交互辅助）</td><td>圆/椭圆/线/点/折线/圆角矩形与 <code>Normalized*</code> 是否要补（取决于工具是否用得到）</td></tr>
         <tr><td>F4 控件与编辑器族</td><td class="part">族级完成</td><td>12 类编辑器；控件已在、模板键缺 5 类</td><td>逐个编辑器接线并出用例</td></tr>
         <tr><td>F5 绘制入口</td><td class="part">入口清单完成</td><td>20+ 个 <code>Create*</code> 与 Tie 对应</td><td>Arc 非整圆、Axis/Character/DotLine/AngleCircle 五个缺口的取舍</td></tr>
         <tr><td>F6 参数模型</td><td class="part">族级完成</td><td>313 文件按族分布 + 我方模板键族对应</td><td>313 个参数模型逐类对照</td></tr>
         <tr><td>F7 参数页装配</td><td class="ok">结构级同构</td><td>ROI Stack、颜色对话框等控件已迁</td><td>装配时序（重建/复用）未核</td></tr>
         <tr><td>F8 工具视图接缝</td><td class="ok">语义已核</td><td>原厂 Control 为模块专用参数模型，非运行时宿主</td><td>装载/卸载失败行为逐项对照</td></tr>
         <tr><td>F9 外壳与权限</td><td class="miss">已确认缺失</td><td><code>AccessManager</code>/<code>IsAdmin</code> 门禁</td><td>权限模型（本族是“未实现”，不是“未对比”）</td></tr>
-        <tr><td>F10 控件库与主题</td><td class="part">同名校验完成</td><td>原厂 574 类型 / 我方 1103 类型 / 同名 488 / 无同名 86（见下）</td><td>86 条逐项判定；22 类控件样式与色值未对照</td></tr>
+        <tr><td>F10 控件库与主题</td><td class="ok">判定完成</td><td>原厂 574 类型 / 我方 1103 类型 / 同名 488 / 无同名 86（见下）</td><td>20 条“待确认”逐条定性；22 类控件样式与色值未对照</td></tr>
         <tr><td>F11 全局触发/相机/通讯/变量</td><td class="part">仅相机管理器</td><td><code>GlobalCameraManager</code>、<code>CameraDeviceTypeHelper</code>、厂商模块清单</td><td>全局触发（<code>GlobalTriggerConfig</code>）、通讯（<code>GlobalCommunicationMgr</code>）、全局变量（<code>GlobalVariableDialog</code>）未对比</td></tr>
         <tr><td>F12 标定引导</td><td class="todo">仅清单</td><td>3 个类型 + Calibration 模块族 10 个</td><td>向导页流程、标定结果口径未对</td></tr>
         <tr><td>F13 宿主外围子系统</td><td class="todo">仅目录清单</td><td>ModuleProxy / Server / GateWay / VersionControl / GlobalScript / 模板</td><td>六项语义全部未取证（原生二进制需行为或原生逆向）</td></tr>
@@ -280,12 +280,47 @@
 </table>
 <p><strong>这 86 条不等于 86 个缺口</strong>：同名校验会把“改名承接”算成缺失（如 <code>HikImageView</code> 必然对应我方 <code>ImageViewBox</code>）。所以下一批工作是逐条判定，而不是照着名单补类。</p>
 
-<h3>3. 剩余待办（按优先级，可直接排期）</h3>
+<h3>3. F10 的 86 条判定结果（本轮完成）</h3>
+<p>判定口径：先在 <code>src</code>/<code>tools</code> 全仓找同名或改名承接（<code>ImageViewBox</code>/<code>ThemeMessageDialog</code>/<code>HistogramSingle</code>/<code>RoiCaliperBoxes</code> 等），再按“原厂有无对应能力”定性。<strong>未找到承接、也没读原厂实现确认时不写“真缺”，只写“待确认”</strong>。</p>
+<table>
+    <thead><tr><th>分类</th><th>条数</th><th>内容</th></tr></thead>
+    <tbody>
+        <tr><td class="ok">改名/等价承接</td><td>约 30</td><td><code>HikImageView</code>→<code>ImageViewBox</code>（52 处引用）；<code>HikMessageBox</code>→<code>ThemeMessageDialog</code>（18）；<code>HikHistogramSingle</code>→<code>HistogramSingle</code>（3）；<code>HikLine/HikPoint/HikPolygon/HikCircleArc</code>→<code>NativeShapeProjection</code> 的 Line/Point/Polygon/Arc；<code>HikLineCaliper/HikCircleCaliper</code>→<code>RoiCaliperBoxes</code>/<code>RoiCaliperGeometry</code>；<code>HikROIBase</code>→<code>RoiDocumentValue</code>/<code>RoiDeclarations</code>；<code>HikTextBox/HikCheckBox/HikScrollBar/HikScrollViewer/HikTabControl/HikContextMenu/HikMenuItem</code>→原生控件；缩放与选择模式按钮 10 个→<code>ZoomArea</code>＋工具栏（<code>ZoomIn/ZoomOut</code> 4/3 处）；两个 <code>StyleConverter</code>→Style/触发器</td></tr>
+        <tr><td class="part">载体不同（R2 合理）</td><td>20</td><td>20 个 <code>*RoiParameter</code>：原厂每个形状一个参数对象，我方统一由 <code>RoiDocumentValue</code> 承载。要核的是“每个形状的参数字段是否齐”，不是类名</td></tr>
+        <tr><td class="miss">已确认真缺（R3）</td><td>18</td><td>见下“真缺清单”，均有我方结构证据</td></tr>
+        <tr><td class="todo">待确认</td><td>约 20</td><td><code>HikCover</code> 族、<code>HikCircleMes</code>、<code>HikCross/HikCruciform</code>、<code>HikIndexPoint</code>、<code>HikPaster</code>、<code>HikPath</code>、<code>HikXY</code>、<code>HikColors</code>、<code>AngleBorder/BarItemInfo/BarItemenum/CircleArea/RectangleArea/EnumPlacement/SpinArea/IGetImageView/ImageLockData/ImageViewController/ROIContainer/RoiUIType/Rubber2/SelectionService/ShapeParameter/CrossLine</code>——多数疑为原厂内部实现类，需打开实现确认后才能判“不需迁移”</td></tr>
+    </tbody>
+</table>
+<p><strong>真缺清单（证据充分）</strong>：</p>
+<ul>
+    <li><strong>椭圆 ROI</strong>（<code>HikEllipseRoiParameter</code>）：我方 <code>RoiDocumentValue.cs:9</code> 明确“形状只允许矩形、扇环、多边形三类”。</li>
+    <li><strong>折线 / 多线 ROI</strong>（<code>HikPolylineRoiParameter</code>、<code>HikMultiLineRoiParameter</code>）：同上，无 polyline 形状。</li>
+    <li><strong>遮挡/覆盖图元族</strong>（<code>HikCover</code>、<code>HikCoverCircle</code>、<code>HikCoverCircle2</code>、<code>HikCoverHollow</code>、<code>HikDoubleCover</code>、<code>HikQuadraCover</code> 及 6 个参数对象）：全仓“遮挡”零命中；我方只有屏蔽区多边形（<code>Mask</code> 81 处引用），不是同一组图元。</li>
+    <li><strong>圆测量图元</strong>（<code>HikCircleMes</code>）、<strong>索引点</strong>（<code>HikIndexPoint</code>）、<strong>十字/十字形</strong>（<code>HikCross/HikCruciform</code>）、<strong>XY 标注</strong>（<code>HikXY</code>）、<strong>贴图</strong>（<code>HikPaster</code>）、<strong>路径</strong>（<code>HikPath</code>）：我方 <code>NativeGeometryOverlay</code> 只有 Point/Line/Circle/OrientedRect/Ellipse/Polygon/Arc＋Outline/MeasuredRectangle/Text，没有这些角色。</li>
+    <li><strong>画布注释框</strong>（<code>CommentBox</code>）、<strong>节点搜索弹窗接线</strong>（<code>SearchPopupModel</code> 零引用）：已在 F1/B 类登记。</li>
+</ul>
+<h3>4. F3 的 78 个 ROI 类型 → 我方支持映射（本轮完成）</h3>
+<table>
+    <thead><tr><th>原厂类别</th><th>我方支持</th><th>依据</th></tr></thead>
+    <tbody>
+        <tr><td>Rect（矩形，含旋转角）</td><td class="ok">支持</td><td><code>RoiDocumentValue</code> 的 <code>center/width/height/angle-degrees</code></td></tr>
+        <tr><td>Sector / OverSector（扇环）</td><td class="ok">支持</td><td><code>inner-radius/outer-radius/start-radians/end-radians/major-arc/clockwise</code></td></tr>
+        <tr><td>Polygon</td><td class="ok">支持（≤32 顶点）</td><td><code>vertices</code> + <code>MaximumVertices = 32</code>（对齐原厂 <code>MaxPolygonPointNum</code>）</td></tr>
+        <tr><td>LineCaliper / CircleCaliper / SectorCaliper</td><td class="ok">支持</td><td><code>line-start/line-end/radius/caliper-*</code> 字段族；执行端 <code>RoiCaliperBoxes</code></td></tr>
+        <tr><td>Circle、Ellipse、Line、Point、Polyline、LineRect、SeqRect、RoundedRect</td><td class="miss">不支持</td><td>文档结构只允许三类形状（<code>RoiDocumentValue.cs:9</code>）</td></tr>
+        <tr><td>特殊族：CircleMes、MatrixCircle、CoordinateROI、CrossROI、PolygonMask</td><td class="miss">不支持</td><td>无对应形状；<code>PolygonMask</code> 可用 polygon+<code>Mask</code> 组近似，但不等价</td></tr>
+        <tr><td><code>Normalized*</code>（约 17 个相对坐标版本）</td><td class="miss">不支持</td><td>我方区域坐标固定为图像坐标（<code>CoordinateFrame</code>），无相对坐标形状族</td></tr>
+        <tr><td>交互辅助（Area*/RotateArea*/MoveArea/DrawingCanvas/ROIControlFrame/ROISubstitute）</td><td class="ok">不需要入契约</td><td>属原厂编辑期交互件，对应我方手柄与命中的实现</td></tr>
+    </tbody>
+</table>
+<p><strong>结论</strong>：78 类中主形状与卡尺已覆盖；“圆/椭圆/线/点/折线/圆角矩形”与整族 <code>Normalized*</code> 是真缺——这些形状是否要补，取决于工具是否用得到（原厂 161 模块里用到哪些需按模块统计，属 P2/P3 的输入）。</p>
+
+<h3>5. 剩余待办（按优先级，可直接排期）</h3>
 <ol>
-    <li><strong>P0 · F10 的 86 条逐项判定</strong>（改名前先判“承接/真缺/内部类”），产出真正的控件缺口清单。</li>
-    <li><strong>P0 · F3 的 78 类型 → 工具参数映射表</strong>（与上一条共用底账）。</li>
+    <li class="ok"><strong>P0 · F10 的 86 条判定</strong>：已完成（见本节第 3 小节），真缺 18 项、待确认约 20 项（多为原厂内部实现类）。</li>
+    <li class="ok"><strong>P0 · F3 的 78 类型映射</strong>：已完成（见本节第 4 小节），主形状与三种卡尺已覆盖。</li>
+    <li><strong>P0 剩余</strong>：F6 的 313 个参数模型逐类对照；F10 的 20 条“待确认”逐条定性。</li>
     <li><strong>P1 · F11 剩余三块</strong>：全局触发、通讯、全局变量（相机已对完）。</li>
-    <li><strong>P1 · F6 的 313 个参数模型逐类对照</strong>（先取实际用到的控件族）。</li>
     <li><strong>P2 · F12/F13/F14</strong>：标定引导、六个外围子系统（原生二进制需行为或原生逆向）、语言与帮助。</li>
     <li><strong>P2 · 交互时序族</strong>：右键菜单项、快捷键集合、双击/拖拽阈值。</li>
 </ol>
@@ -316,6 +351,7 @@
 
 <h2>十一、变更记录</h2>
 <ul>
+    <li><strong>2026-11-29 P0 完成 F10/F3 判定</strong>：86 条分四类——改名/等价承接约 30 条（<code>ImageViewBox</code>/<code>ThemeMessageDialog</code>/<code>HistogramSingle</code>/<code>RoiCaliperBoxes</code> 等）、载体不同 20 条（ROI 参数对象）、真缺 18 项（椭圆/折线/多线 ROI 3、覆盖图元族 6、圆测量/索引点/十字/十字形/XY/贴图/路径 7、注释框与搜索弹窗接线 2）、待确认约 20 条（多为原厂内部实现类）。F3 映射完成：矩形/扇环/多边形/三种卡尺支持；圆、椭圆、线、点、折线、圆角矩形与整族 <code>Normalized*</code> 不支持。</li>
     <li><strong>2026-11-29 决策与事实纠正</strong>：R4 已定“只做单机”，模块隔离按用户要求“要做”（实现用工具宿主子进程＋共享内存，不照抄 MVD/MIL/Python 栈）。纠正一处旧表述：全局脚本不能记为“有 <code>tools/SunEyeVision.Tool.Script</code>”——该工程已在 <code>a5402f4a9</code> 退场删除，<code>ScriptEditorCore</code> 无消费者，菜单项 <code>ShellMenuCatalog.cs:50</code> 写着“功能尚未接入”；方案版本历史与方案模板同样为零实现。</li>
     <li><strong>2026-11-29 实施计划</strong>：新增第十节，按大区块分 8 批（P0 底账 → P1 结果与 ROI → P2 画布交互 → P3 参数页与控件 → P4 触发与设备 → P5 宿主外围 → P6 标定与语言 → P7 交付），每批写明范围、证据状态、验收口径与顺序理由；P4 需授权、P5 需决策，未授权不启动。</li>
     <li><strong>2026-11-29 完成度自评 + F10 同名校验</strong>：新增第九节，如实标出十四族完成度（逐方法 1 族 F2、族级/结构级 7 族、仅清单 3 族、确认缺失 1 族、部分完成 F10/F11）；并做控件库机械化对照——原厂 574 类型 / 我方 1103 类型 / 同名 488 / 无同名 86，86 条按四类归并（ROI 参数对象 20、Hik 图元 40、按钮 10、内部件 16），明确“同名缺失 ≠ 缺口”，下一批为逐条判定。</li>

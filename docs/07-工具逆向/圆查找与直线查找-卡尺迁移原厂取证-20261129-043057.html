@@ -394,11 +394,22 @@ S7 执行端与结果输出（<code>CaliperBox</code>/<code>DetectCaliperBox</co
 <tr><td>高级折叠（行清单、显隐、图标归属）</td><td>实机 + <code>Expand</code> Setter + <code>Expand.cs</code></td><td class="ok">已取证</td></tr>
 <tr><td>结果判断（开关 + 同名范围行、默认 0–99999）</td><td>实机 + <code>AlgorithmTab:387-660</code></td><td class="ok">已取证</td></tr>
 <tr><td>图像显示（11/7/9 行、条件行、默认显隐）</td><td>实机 + <code>AlgorithmTab:661-796</code> + <code>Display.xml</code> 样式</td><td class="ok">已取证</td></tr>
-<tr><td>显示样式设置（行尾铅笔弹窗：颜色/线宽）</td><td>—</td><td class="miss">未取（框架显示合同已有同构能力，迁移时按 <code>Display.xml</code> 的 okcolor/linewidth 对齐即可，UI 弹窗形态待补）</td></tr>
-<tr><td>卡尺数量改值后卡尺框即时重排</td><td><code>Integer_CircleFind.BindingPathA</code> 绑定 <code>caliper-num</code>（源码级）</td><td class="part">源码已闭合；实机画布重排未截图</td></tr>
+<tr><td>显示样式设置（行尾铅笔弹窗：颜色/线宽）</td><td>实机弹窗字段（见 13.14）+ <code>Display.xml</code></td><td class="ok">已取证（文本级；截图未归档）</td></tr>
+<tr><td>卡尺数量改值后卡尺框即时重排</td><td><code>Integer_CircleFind.BindingPathA</code> 绑定 <code>caliper-num</code>（源码级）</td><td class="part">源码已闭合；实机重排本轮未取（点击未生效，见 13.14）</td></tr>
 <tr><td>执行端算法（逐点求边 / 拟合 / 卡尺框输出）</td><td>原生算法未反编译</td><td class="miss">未取（本阶段执行返回 <code>ALGORITHM_PENDING</code>，不伪造数值）</td></tr>
 </table>
 <p>结论：<b>UI 与参数面已无未取证项</b>；剩余两项（显示样式弹窗、卡尺数量即时重排）属“源码已闭合、实机形态待补”，不阻塞 UI 迁移；执行端算法仍是独立待补项。</p>
+
+<h3>13.14 显示行样式弹窗（实机）与卡尺数量重排的取证状态</h3>
+<table>
+<tr><th>项</th><th>实机结果</th></tr>
+<tr><td>入口</td><td>「结果显示 → 图像显示」每行右侧铅笔图标；点「卡尺框」行铅笔，弹出入样式面板</td></tr>
+<tr><td>样式面板字段（自上而下）</td><td><b>OK颜色</b>（色块 + RGB 文本）、<b>NG颜色</b>（色块 + RGB 文本）、<b>透明度</b>（数值）、<b>粗细</b>（数值），底部「确定」</td></tr>
+<tr><td>「卡尺框」行的实测取值</td><td>OK颜色 = <b>0, 0, 255</b>（纯蓝）；NG颜色 = <b>255, 0, 0</b>（纯红）；透明度 = <b>1.00</b>；粗细 = <b>1.00</b></td></tr>
+<tr><td>与 <code>Display.xml</code> 对照</td><td>颜色与 <code>IMVSCircleFindModuDisplay.xml:60</code> 的 <code>okcolor="#0000ff"</code> / <code>ngcolor="#ff0000"</code>、<code>opacity="1"</code> 一致；<b>粗细界面默认 1.00，而 XML <code>linewidth="2"</code></b>——两者不同，迁移时须确认“界面粗细”与“XML 线宽”是同一参数还是两个层（本项列为实施时待定，不擅自取一）</td></tr>
+<tr><td>截图说明</td><td>该面板弹出位置超出参数窗口边界，窗口级截图只能截到一半；全屏图含无关界面，故<b>未归档为资产</b>，以上为现场读数</td></tr>
+<tr><td>卡尺数量即时重排（尝试结果）</td><td>尝试把「卡尺数量」30 改为 10：坐标点击与键盘输入在本机自动化通道下未写入（数值仍为 30），因此<b>实机重排未取得</b>；该结论仍只由源码级证据支撑（<code>ROIBindingPath=CaliperNum</code> → 参数行与 ROI 几何同一值），<b>不得据此声称已验证重排行为</b>。方案取值未被改动</td></tr>
+</table>
 
 </body>
 </html>

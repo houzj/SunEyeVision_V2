@@ -1,3 +1,10 @@
+**2026-11-30 B2 复核收口：参数页判据全部有用例，B2 转「已迁移可用」**：
+四条判据逐条落到用例：页签 `Declared_page_count_controls_the_native_tab_header`；值变更 C2 `Native_radio_selection_writes_once_and_retired_controls_cannot_write`／`Text_and_reference_modes_keep_their_own_native_session_and_restore_the_constant`／`Bulk_numeric_read_compares_both_range_ends_from_the_same_receipt`；显隐使能 `Editing_an_unrelated_field_does_not_suspend_a_hidden_range_again`／`Boolean_templates_follow_acceptance_rejection_and_retirement_with_original_state_tips`／`A_disabled_reference_row_cannot_open_or_revive_an_expanded_request`；ROI 接 C1 `Resident_roi_is_hidden_until_the_debug_window_opens_and_hidden_again_after_it_closes`／`Optional_roi_mode_with_default_uses_original_radio_without_changing_formal_input`。
+实际承载方是 `DeclaredFieldsView`（约 5.1k 行，程序化建 TabControl，按 `TabControlStyle`/`TopTabItemStyle` 取样式）+ `NativeRoiEditor`/`NativeRoiProjection`（支持 16 种原绘制类型：矩形、扇环、完整圆环、圆、over-sector、uro-box/line-box/seq-box、三类卡尺、线、点、多边形）。
+**并行载体清单（已转正但 0 消费者）**：ROI Stack 族 13 个（Box/Box3D/CircleCaliper/CircleMes/Coordinate/Line/LineCaliper/MatrixCircle/Point/Polygon/Sector/SectorRing/SectorCaliper）、`PasswordTextBox`/`IPTextBox`/`ClockSourceControl`/`DataGridControl`/`ParamGroup`、`ParamTab` 页签组（仍 `.pending`）。这与原厂"每形状一个 Stack + 独立页签容器"是载体差异（R2），不是功能缺口。
+**需用户决策**：并行载体保留参照 / 按零兼容删除 / 替换现有实现（整页重写）。按"不留双轨实现"倾向删除，但会丢掉已迁移原厂代码，故不在本批自行删除，已建任务 #67 待决。
+顺带静态校验：全仓 `x:Static` 引用已 0 处指向不存在的类型（改前 71 个文件指向错命名空间，唯一残留命中是 `System.String` 的框架类型误报）。
+
 **2026-11-30 样式族转正 + x:Static 命名空间纠错（B2 接线前置）**：
 起因：上一批登记的潜伏缺陷——`PasswordTextBox`/`SectorCaliperStack`/`roiselectdatatemplate` 的 `MergedDictionaries` 指向 `.pending` 样式族，编译产物里没有对应 `.baml`，接线时会抛 `IOException`。
 转正 8 个样式字典：`ButtonStyle` 的 Bottom/Normal/Toggle、`RadioButtonStyle`、`ScrollBarStyle/RecScrollBarStyle`、`ComboBoxStyle/ListViewComboBoxStyle`、`TextBlockStyle`、`TextBoxStyle`。

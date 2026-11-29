@@ -1,3 +1,10 @@
+**2026-11-30 B3 一期：零依赖层转正 5 个，AdornerLayer 缺口回退 1 个**：
+依赖拓扑实测（36 个 pending）：最底层 10 个零依赖件，逐层向上到 `ItemsPage`（6 依赖）、`ToolItemGrid`（5 依赖）。转正必须按层推进。
+本轮转正：`RoiUIType`（枚举，供 `PrepareRawRoi`）、`HoverPotData`、`IndentConverter`、`PopupEx`、`ROISelecterHolder`。`IndentConverter` 原用 `WindowUtilities` 的 `GetParent<T>()` 扩展，本机无该程序集 → 按"可视树优先、逻辑树兜底"就地实现并在到根时终止。
+本轮回退：`ServiceProvideControl` 依赖原厂 `WindowUtilities.Service.AdornerLayer`（装饰层容器，含 `Adorners` 集合与子面板排布），本仓只有单面板 `AdornerPanel`、没有"层"，且该程序集本机不存在、无反编译源，自造等于新写实现 → 回退 `.pending`，待取证。连带：`Connector.xaml.cs` 同样用该命名空间，转正前需先定"层"的归属。
+验证：`Plugin.Wpf` 构建 0 错误。
+下一步（按拓扑逐层）：`DiagramGroupListUI`/`ModifyName`/`StatusBar`/`WindowLockModeTipsView` 这四对 XAML+cs 零依赖成对转正，然后 `HoverPot`、`ZoomArea`，再到 `DiagramItem`/`Connector`/`Connection` 三层。
+
 **2026-11-30 B3 开工：画布组依赖闭包实测（台账新增 12.7）**：
 扫 `WorkspaceControls**` 与 `WorkspaceRelease**` 全部 `.xaml/.pending` 的 `clr-namespace:…;assembly=…`，得 54 个原厂类型，分六类：本仓已有 4、接缝 6（IChildren/IVMRun/IVmIO/IVmModule/IVmModuleSet/IZoomIndex → 改接 DocumentSession/Execution/CanvasNodeProjection）、原厂数据模型（VM.User.CodeManager、VM.Core.VmModule/VmIO，只出现在未转正件里）、参数页同源 3、大屏组态库 38（`FrontendUI.Design.*`，属 WorkspaceRelease.Front 看板，不是画布本体）、网关 1。
 **结论一**：`diagramitemtemplate.xaml` 声明的 `VM.User`/`Apps.PcUI`/`PresentationControls.Interface` 三个 xmlns **正文一处未用**（`grep -c` 命中全是声明行），实际只需 3 个 `WindowUtilities.Attach` 类型（本机无该程序集、无源码 → 改用标准 `i:EventTrigger + InvokeCommandAction`）+ 1 个布尔反转转换器。

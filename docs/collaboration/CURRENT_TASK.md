@@ -1,3 +1,11 @@
+**2026-11-29 图像显示控件分层取证（交互层渲染能力说明）**：
+① **取证（①级，非推测）**：原厂 `BaseControls/VMBaseControls/ImageViewBox.xaml` 一个 `Grid` 内按 z 序叠 **9 层**：L1 `mapcanvas`（视口/棋盘底，滚轮缩放入口，`SplotVis` 时整层隐藏）→ L2 `viewbox→VGrid→ImageLayers→sImage`（图像层，受缩放/平移变换）→ L3 `ShapeItemsPage`（结果/形状层，`ShapeHitTestVisible`）→ L4 `ROIItemsPage`（ROI 交互层，`ROIHitTestVisible`+`ROIVisible`，绘制完成/丢失捕获事件、复制/删除命令）→ L5 `mExtenView`（扩展画布，公开入口 `ExtenAbove`，`ImageViewBox.xaml.cs:406`）→ L6 `ExtenAbove→pointsImage`（点集位图，`SetPointsImage`/`ClearExternShapes`，`MultiPointShape.cs:300`）→ L7 `above`（**控件空间**网格，不随缩放，`.cs:1516-1540`）→ L8 `MousePanel`（尺寸/像素值/RGB/像素坐标或物理坐标/范围值）→ L9 `SplotVis` 替换视图（`ContentControlW`+`AdditionWSelector`，鼠标路由改指 `ImageBoxAddition.ROIViewOut`，`.cs:2293`）与顶层 `ContentControl`（`AdditionSelector`）注入层。
+② **机制结论**：两套坐标空间（L2–L5 图像空间受 `ScaleTransform+TranslateTransform`；L6–L8 控件空间不受）；线宽由 `ThicknessScale = ViewBoxScale * ImageScale` 补偿（`.cs:1006`）；命中测试按层开关，绘制态只关 `IsHitTestVisibleOfHost`（`:141-144`）；右键菜单 + `Ctrl+V` 绑 `PasteRoiCommand`/`RoiEnableCommand`（`:19`、`:52-56`）。
+③ **框架定位（三条硬约束）**：工具只声明几何与显示槽位、不碰 WPF；命中测试归层不归工具；缩放/平移/线宽/坐标换算只有层里一份实现。
+④ **我方对照**：九层结构整体迁移（同一 XAML、行号一致，`src/Plugin.Wpf/Controls/Native/Display/ImageViewport/.../ImageViewBox.xaml:39,69,72`）；已消费三层（结果层 `DisplayScene/Geometry/Text`、ROI 层 `NativeRoiAttachment`/`RoiEditing`、点集层 `MultiPointShape`）；**未接线四类**：扩展画布 `ExtenAbove`、网格 `Gridding*`、SPLOT/Addition、ROI 右键四命令（各 0 消费）；十字线由我方 `CrosshairLayer` 补足。**待核差异**：绘制态原厂只关 host 级，我方 `NativeRoiAttachment.cs:89` 关整层，可能冻结手柄（I-05）。
+⑤ **文档**：并入 `docs/09-现行文档/结果渲染与性能.html`，新增「图像显示控件的分层结构与交互实现」整节 + 「已做」一行 + 缺口 I-01～I-05 + 历史演进一条；未新建同主题文档。
+⑥ **未做**：四类未接线能力的实现（I-01～I-04）与 I-05 实机核验；状态栏像素信息是否展示未逐项核对。
+
 **2026-11-29 卡尺框渲染链补全（P4 首项）+ 实施口径改为"原厂即唯一依据"**：
 ① **用户口径（本批生效，长期）**：不再就原厂成熟商业功能征询或给选项；相关实现细节一律以原厂为唯一依据。后续同类事项直接取证→实施→自测→提交，只在证据本身缺失时登记缺口。
 ② **缺陷（本批修复）**：原厂圆查找/直线查找结果显示各有「卡尺框」「卡尺框检测区」两行（rect，#0000ff/#ff0000），我方已有外观槽位 `ResultDisplayAppearance.CaliperBox`/`DetectCaliperBox` 与结果端口，但 `ResultGeometryRole` 没有对应角色、`ResultWorkspacePresenter.RoiStyle` 只映射 5 个角色、工具也没发布几何组——**两行开关勾了不画**。

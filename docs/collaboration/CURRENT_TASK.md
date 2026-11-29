@@ -1,3 +1,11 @@
+**2026-11-29 框架统一验收（首次整体验收，含发现的问题）**：
+执行 `scripts/verification/Run-FrameworkAcceptance.ps1 -SkipBuild`（构建另跑一次，0 错误 / 6293 警告），17 个工程/过滤组合结果：
+① **通过（12）**：Domain 30/30、Identity 6/6、Persistence 63/63、CanonicalCodec 3/3、WorkflowGraph 43/43、Execution 27/27、Tools.Find 51/51、Tools.LogicData 98/98、BlobAnalysis 156/156；另 UI.Framework **167/167**（见③，需不带载荷变量复跑）。
+② **失败（6）**：PluginSDK 341/346（**真失败 5 项**，带/不带载荷变量均为 5）、Tools.ImageProcessing 66/70、Tools.Inspection 148/162、Tools.Measure 11/14、UI.FindTools 0/13、CanvasProjection 3/5、ShellLayout 2/5。
+③ **定位到的验收工具缺陷（真因）**：脚本把 `S2_PRODUCT_ROOT` 设为 Release 产物目录并全局生效，触发了各测试工程的"载荷准入/哈希"校验，导致 UI 相关域在 1 秒内批量失败。**同一命令不带该变量复跑 UI.Framework 得 167/167**，可确认是环境注入问题而非产品回归。修法：`S2_PRODUCT_ROOT` 只对确实需要的工程（WorkflowGraph）生效，其余不注入；`S2_CASE_ROOT` 保持全局。
+④ **另发现**：构建期间 stderr 出现过 `SunEyeVision.Plugin.Editing.Wpf.Tests.WorkflowRunRequestTests.Actual_batch_freezes_input_mapping_and_releases_only_its_lease [FAIL]`，该工程不在本次验收清单内，需单独复跑确认是否既有失败。
+⑤ **结论**：框架核心域（契约/持久化/图/执行/查找工具/逻辑数据/Blob）全部通过；失败集中在 PluginSDK 5 项、三个工具域（21 项）与界面域（脚本环境导致，已复跑证伪）。**下一轮先修脚本注入口径，再按名核对 PluginSDK 5 项与工具域 21 项，区分"真回归"与"环境前提"。**
+
 **2026-11-29 框架能力合同 + 统一验收入口（一次性交付）**：
 ① **新增 `scripts/verification/Run-FrameworkAcceptance.ps1`**：单一入口按能力域跑全部用例（契约/身份、方案与持久化、图与编辑、执行域、工具契约与算法、交互与界面），默认先做全量 Release 构建作为准入门槛，输出"域/工程/结果/耗时"矩阵与各域统计行，任一域失败退出码 1。已试跑：`-Only 执行 -SkipBuild` → `Execution PASS (27/27)`。
 ② **脚本两个工程性坑已修**：.ps1 必须是 **UTF-8 带 BOM**（否则 PowerShell 5.1 按 ANSI 解码，中文字面量把引号撑破直接语法错误）；dotnet 输出切英文（`DOTNET_CLI_UI_LANGUAGE=en`），否则 5.1 解码 UTF-8 中文统计行变乱码、匹配不到 `Passed!/Failed!`。

@@ -220,8 +220,68 @@
     <li>R3 一律进改造清单，不因“技术栈不同”降级。</li>
 </ul>
 
-<h2>九、变更记录</h2>
+<h2>九、对比完成度与剩余待办（2026-11-29 当前）</h2>
+<p><strong>先给结论：差异分析没有做完。</strong>台账本身已更新到位（章节、条目、证据行、合理性判定都在），但“每个族都逐项对过”这一步还差很多。下面把“做到哪、还差什么”写清，避免用章节齐全冒充分析完整。</p>
+
+<h3>1. 十四个族的实际完成度</h3>
+<table>
+    <thead><tr><th>族</th><th>完成度</th><th>已核到什么</th><th>还差什么</th></tr></thead>
+    <tbody>
+        <tr><td>F1 画布与节点</td><td class="part">结构级 + 6 项语义</td><td>模板族、端口出现条件、按下门禁、空白点击、连线拖拽、改名/寻路/状态栏/悬停</td><td><code>CommentBox</code> 缺失待补；右键菜单项集合、快捷键集合、双击时序未系统对照</td></tr>
+        <tr><td>F2 结果视图</td><td class="ok">逐方法完成</td><td><code>ModuleResultView.xaml/.cs</code>、<code>ModuleDisplayDecorator</code>、<code>ROISelecterHolder</code>；F2-01～F2-11</td><td>历史结果列表写入时机；<code>IsDoubleImageMode</code> 完整条件</td></tr>
+        <tr><td>F3 ROI 子体系</td><td class="part">清单完成、映射未建</td><td>78 类型已归类（基本形状/卡尺/特殊/<code>Normalized*</code>/交互辅助）</td><td>78 类型 → 我方实现/工具参数的逐项映射表</td></tr>
+        <tr><td>F4 控件与编辑器族</td><td class="part">族级完成</td><td>12 类编辑器；控件已在、模板键缺 5 类</td><td>逐个编辑器接线并出用例</td></tr>
+        <tr><td>F5 绘制入口</td><td class="part">入口清单完成</td><td>20+ 个 <code>Create*</code> 与 Tie 对应</td><td>Arc 非整圆、Axis/Character/DotLine/AngleCircle 五个缺口的取舍</td></tr>
+        <tr><td>F6 参数模型</td><td class="part">族级完成</td><td>313 文件按族分布 + 我方模板键族对应</td><td>313 个参数模型逐类对照</td></tr>
+        <tr><td>F7 参数页装配</td><td class="ok">结构级同构</td><td>ROI Stack、颜色对话框等控件已迁</td><td>装配时序（重建/复用）未核</td></tr>
+        <tr><td>F8 工具视图接缝</td><td class="ok">语义已核</td><td>原厂 Control 为模块专用参数模型，非运行时宿主</td><td>装载/卸载失败行为逐项对照</td></tr>
+        <tr><td>F9 外壳与权限</td><td class="miss">已确认缺失</td><td><code>AccessManager</code>/<code>IsAdmin</code> 门禁</td><td>权限模型（本族是“未实现”，不是“未对比”）</td></tr>
+        <tr><td>F10 控件库与主题</td><td class="part">同名校验完成</td><td>原厂 574 类型 / 我方 1103 类型 / 同名 488 / 无同名 86（见下）</td><td>86 条逐项判定；22 类控件样式与色值未对照</td></tr>
+        <tr><td>F11 全局触发/相机/通讯/变量</td><td class="part">仅相机管理器</td><td><code>GlobalCameraManager</code>、<code>CameraDeviceTypeHelper</code>、厂商模块清单</td><td>全局触发（<code>GlobalTriggerConfig</code>）、通讯（<code>GlobalCommunicationMgr</code>）、全局变量（<code>GlobalVariableDialog</code>）未对比</td></tr>
+        <tr><td>F12 标定引导</td><td class="todo">仅清单</td><td>3 个类型 + Calibration 模块族 10 个</td><td>向导页流程、标定结果口径未对</td></tr>
+        <tr><td>F13 宿主外围子系统</td><td class="todo">仅目录清单</td><td>ModuleProxy / Server / GateWay / VersionControl / GlobalScript / 模板</td><td>六项语义全部未取证（原生二进制需行为或原生逆向）</td></tr>
+        <tr><td>F14 多语言与帮助</td><td class="todo">仅清单</td><td><code>Lang</code>/<code>LangCFG</code>/<code>Help</code></td><td>文案键集合、帮助结构未对比</td></tr>
+    </tbody>
+</table>
+<p>汇总：<strong>逐方法完成 1 族（F2）、族级或结构级完成 7 族、仅清单 3 族、确认缺失 1 族</strong>；另有 2 族（F10/F11）部分完成。这就是当前的真实刻度。</p>
+
+<h3>2. F10 控件的机械化对照结果（本轮新增）</h3>
+<p>方法：正则提取两边的 <code>class/interface/enum/struct</code> 类型名，按简单名求交集与差集（<strong>同名校验只是筛子，不等于语义判定</strong>，改名承接会落进“无同名”）。</p>
+<table>
+    <thead><tr><th>指标</th><th>数量</th></tr></thead>
+    <tbody>
+        <tr><td>原厂控件库类型（<code>Controls</code> 289 + <code>PcUi</code> 162 + <code>BaseControls</code> 133 文件）</td><td>574</td></tr>
+        <tr><td>我方 <code>src/Plugin.Wpf</code> 类型</td><td>1103</td></tr>
+        <tr><td>同名（可直接视为已迁候选）</td><td>488</td></tr>
+        <tr><td><strong>原厂有、我方无同名</strong></td><td><strong>86</strong></td></tr>
+        <tr><td>我方有、原厂无同名（拆分/包装/自造，需抽样判定）</td><td>615</td></tr>
+    </tbody>
+</table>
+<p>86 条按类归并：</p>
+<table>
+    <thead><tr><th>类</th><th>数量</th><th>代表类型</th><th>初判</th></tr></thead>
+    <tbody>
+        <tr><td>ROI 编辑参数对象</td><td>20</td><td><code>HikLineCaliperRoiParameter</code>、<code>HikCircleCaliperRoiParameter</code>、<code>HikPolygonRoiParameter</code>、<code>RoiParameter</code>…</td><td>我方用 <code>RoiDocumentValue</code> 统一承载，属<strong>载体差异</strong>，但要逐形状核对参数项</td></tr>
+        <tr><td>图元/交互件（<code>Hik*</code>）</td><td>40</td><td><code>HikCircleCaliper</code>、<code>HikHistogram</code>、<code>HikMessageBox</code>、<code>HikPaster</code>、<code>HikPath</code>、<code>HikTabControl</code>…</td><td>抽查：直/圆卡尺、直方图、橡皮筋我方有承接（<code>RoiCaliperBoxes</code>、<code>Histogram</code>、<code>Rubber</code>）；其余需逐项判定</td></tr>
+        <tr><td>按钮族</td><td>10</td><td><code>ZoomInButton</code>/<code>ZoomOutButton</code>、<code>CrossRadioButton</code>/<code>ArrowRadioButton</code>、<code>ClearImageButton</code></td><td>多半是“功能有、控件形态不同”，按功能核对即可</td></tr>
+        <tr><td>其他内部件</td><td>16</td><td><code>ImageViewController</code>、<code>ROIContainer</code>、<code>ShapeParameter</code>、<code>RoiUIType</code>、<code>SelectionService</code>、<code>Rubber2</code>、<code>CircleArea</code></td><td>零命中项需判定是“原厂内部实现类（不需迁）”还是“真缺”</td></tr>
+    </tbody>
+</table>
+<p><strong>这 86 条不等于 86 个缺口</strong>：同名校验会把“改名承接”算成缺失（如 <code>HikImageView</code> 必然对应我方 <code>ImageViewBox</code>）。所以下一批工作是逐条判定，而不是照着名单补类。</p>
+
+<h3>3. 剩余待办（按优先级，可直接排期）</h3>
+<ol>
+    <li><strong>P0 · F10 的 86 条逐项判定</strong>（改名前先判“承接/真缺/内部类”），产出真正的控件缺口清单。</li>
+    <li><strong>P0 · F3 的 78 类型 → 工具参数映射表</strong>（与上一条共用底账）。</li>
+    <li><strong>P1 · F11 剩余三块</strong>：全局触发、通讯、全局变量（相机已对完）。</li>
+    <li><strong>P1 · F6 的 313 个参数模型逐类对照</strong>（先取实际用到的控件族）。</li>
+    <li><strong>P2 · F12/F13/F14</strong>：标定引导、六个外围子系统（原生二进制需行为或原生逆向）、语言与帮助。</li>
+    <li><strong>P2 · 交互时序族</strong>：右键菜单项、快捷键集合、双击/拖拽阈值。</li>
+</ol>
+
+<h2>十、变更记录</h2>
 <ul>
+    <li><strong>2026-11-29 完成度自评 + F10 同名校验</strong>：新增第九节，如实标出十四族完成度（逐方法 1 族 F2、族级/结构级 7 族、仅清单 3 族、确认缺失 1 族、部分完成 F10/F11）；并做控件库机械化对照——原厂 574 类型 / 我方 1103 类型 / 同名 488 / 无同名 86，86 条按四类归并（ROI 参数对象 20、Hik 图元 40、按钮 10、内部件 16），明确“同名缺失 ≠ 缺口”，下一批为逐条判定。</li>
     <li><strong>2026-11-29 差异合理性判定</strong>：新增第八节（R1 底座 / R2 载体 / R3 行为 / R4 产品决策）与判定三问；A/B 各项目逐条定性（模块代理与状态传播判据判 R3、部署形态判 R4、应用模板/全局脚本/搜索弹窗/注释框判 R3）。相机管理器专章：原厂为“模块清单发现（<code>CameraDeviceTypeHelper.cs:16/29</code>）＋模块名白名单（<code>GlobalCameraManager.cs:481-500</code>）＋按名特判（<code>:35/:43</code>）”，我方为 <code>ICameraAdapterFactory</code> 注册；结论“多厂商属合理差异，但不能照搬白名单”，并列出落地三件套。</li>
     <li><strong>2026-11-29 全量盘点“尚未对比”</strong>：新增第五节（现第七节）A/B/C 三类清单——A 类 8 个完全未对比的子系统（ModuleProxy、Server/PlatformManager、GateWay、应用模板、VersionControl、GlobalScript、标定引导、多语言/帮助）；B 类 9 个族内漏项（搜索弹窗仅有类无接线、注释框、剪贴板语义、改名撤销粒度、历史图像列表、Group、透明度、外部拖拽、定时对话框）；C 类 4 项方法空白（2,540 个原生 dll、161 模块无覆盖表、交互时序、方案二进制字段）。能力地图补 F10–F14。</li>
     <li><strong>2026-11-29 补核三批</strong>：displayType 全表（161 模块，DEFAULT 139 + 9 类特殊 22）、78 个 ROI 类型归类（含 <code>Normalized*</code> 约 17 个）、F8 Control 内部形态（模块专用参数模型）。剩三条写明原因：F6 逐类（工作量）、F3 映射表（按工具落）、状态传播与节点编号（客户端不可达）。</li>

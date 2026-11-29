@@ -1,3 +1,8 @@
+**2026-11-29 P2 更正：模块搜索早已实现，上一轮判定有误**：
+核实现链路：`WorkflowCanvasControl.Clipboard.cs:16-17` 右键“模块搜索”项 → `MainWindowViewModel.RequestWorkflowSearch()`（`MainWindowViewModel.WorkflowSearch.cs:11`）→ `ShellWorkspaceControl.xaml.cs:90` 订阅 → `WorkflowSearchControl.BeginSearch`（搜索框+结果列表+ID 搜索）→ `NavigateSearchResult` 定位并滚动到节点；Ctrl+F 在 `GroupSelection.cs:150-152`，且“有选中节点时 Ctrl+F 切到节点禁用”与原厂 `ItemsPage.cs:444-446` 一致。台账 P2 表与变更记录已更正。
+导入流程/Group 证据不足：`ItemsPage.cs:540-560` 只抛 `OnImportProcess` 事件，宿主实现不在已反编译程序集内（`HostShell` 无处理器），只能实机取证，不按源码实施。
+P2 剩余排序：① 注释框（证据齐，需加方案字段 + `schemaVersion` 迁移）→ ② 节点菜单统一（`Items` 构造点未取证）→ ③ 剪贴板/改名撤销粒度 → ④ 防呆原因定位 → ⑤ 删 `RebindingReason` → ⑥ 权限只读态（需定性）。
+
 **2026-11-29 P2 取证完成：画布菜单 / 快捷键 / 注释框 / 模块搜索**：
 原件画布右键菜单 6 项：粘贴、导入 Group（远程/本地）、模块搜索（`DiagramPage.xaml:113` `SearchModule_Click`）、导入流程（远程/本地）；节点子菜单是动态绑定 `Items`（`:183`，构造点未找到，待取证）。我方只有粘贴（`Clipboard.cs:12`）、删除/复制（`GroupSelection.cs:69-70`）、连线删除（`WireEditing.cs:60`）。缺口：模块搜索、导入流程、导入 Group；远程导入属 C/S，已定单机（R4 不做）。
 快捷键：原件 XAML 仅 `Delete`（注释框 `commentboxstyle.xaml:91`、连线 `Connection.xaml:4`）与代码内 `Ctrl+C`（`HikROIBase.cs:125`）；我方 `MainWindow.xaml.cs:237-249` 已含 Ctrl+N/O/S、F5/Shift+F5、F1、Pause、Ctrl+Z/Y、Delete，更完整。

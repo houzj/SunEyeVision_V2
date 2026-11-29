@@ -27,6 +27,7 @@ public sealed class NativeStyleDictionaryLoadTests
         Prefix + "SharedStyles/ButtonStyle/ToggleButtonStyle.xaml",
         Prefix + "SharedStyles/TextBlockStyle/TextBlockStyle.xaml",
         Prefix + "SharedStyles/TextBoxStyle/TextBoxStyle.xaml",
+        Prefix + "SharedStyles/ItemsControlStyle/ItemsControlStyle.xaml",
     };
 
     [Theory]

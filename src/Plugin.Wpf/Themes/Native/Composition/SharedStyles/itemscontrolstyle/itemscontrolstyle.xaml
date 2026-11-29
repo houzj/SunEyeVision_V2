@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:AppCommon="clr-namespace:Apps.Data.Common;assembly=Apps.Data" xmlns:Themes="clr-namespace:Microsoft.Windows.Themes;assembly=PresentationFramework.Aero" xmlns:np1="clr-namespace:SunEyeVision.Plugin.Wpf.Themes.Palettes" xmlns:np0="clr-namespace:SunEyeVision.Plugin.Wpf.Native.Common.Localization">
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:AppCommon="clr-namespace:SunEyeVision.Plugin.Wpf.Native.Dependencies.DataAdapters" xmlns:Themes="clr-namespace:Microsoft.Windows.Themes;assembly=PresentationFramework.Aero" xmlns:np1="clr-namespace:SunEyeVision.Plugin.Wpf.Themes.Palettes" xmlns:np0="clr-namespace:SunEyeVision.Plugin.Wpf.Native.Common.Localization">
   <ResourceDictionary.MergedDictionaries>
     <ResourceDictionary Source="/SunEyeVision.Plugin.Wpf;component/Themes/Native/Composition/SharedStyles/ButtonStyle/NormalButtonStyle.xaml" />
     <ResourceDictionary Source="/SunEyeVision.Plugin.Wpf;component/Themes/Native/Composition/SharedStyles/ScrollBarStyle/RecScrollBarStyle.xaml" />
@@ -12,9 +12,7 @@
   <DataTemplate x:Key="ToolButtonDataTemplate">
     <Button Margin="4,0,4,0" Height="36" Width="36" Style="{StaticResource ToolBarButtonStyle}" Command="{Binding ItemClickCommand}">
       <FrameworkElement.ToolTip>
-        <np0:ResourceBinding>
-          <Ctor xmlns="https://github.com/icsharpcode/ILSpy">Name</Ctor>
-        </np0:ResourceBinding>
+        <np0:ResourceBinding Path="Name" />
       </FrameworkElement.ToolTip>
     </Button>
   </DataTemplate>

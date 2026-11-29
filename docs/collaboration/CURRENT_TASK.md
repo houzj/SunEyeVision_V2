@@ -1,3 +1,16 @@
+**2026-11-30 参数页改走「替换」路线：依赖闭包实测 + 首批 3 个原厂类型落地**：
+用户决定：用原厂参数页组替换自研 `DeclaredFieldsView`（选 ① 替换，不选保留/删除）。
+先做闭包（台账新增 12.6）：扫 `ParameterPresentation` 两棵子树里全部 `clr-namespace:…;assembly=…` 与 `x:Static` 引用，整组只依赖 **16 个**原厂类型——5 个本仓已有、3 个本轮补齐、4 个仍缺。
+本轮落地的 3 个（都先反编译取证再实现）：
+- `TabTypeEnum`（`List`/`Panal`，成员拼写沿用原件 Panal）— 证据 `decompiled/Managed/Apps.Data/TabTypeEnum.cs`
+- `GroupIndexConverter`（取 CollectionView 分组序号，无分组返回 -1）— 证据 `decompiled/Managed/Apps.Data/GroupIndexConverter.cs`
+- `PathResourceBinding`（点分路径逐段本地化）— 证据 `decompiled/Managed/Apps.Localization/PathResourceBinding.cs`
+三个证据文件均记录源程序集 SHA256（Apps.Data `DBA74D10…`、Apps.Localization `C6DEED30…`）。
+连带：`ItemsControlStyle` 解除阻塞并转正（`GroupIndexConverter` 别名改指本仓 `Native.Dependencies.DataAdapters`），重新接回 `roiselectdatatemplate`；另修一处 ILSpy 残留 `<Ctor>Name</Ctor>` → `Path="Name"`。加载用例扩到 10 条。
+**仍缺 4 个**：`ConfirmBaseWindow`、`PerSuperImageButton`（需继续反编译 `Apps.PcUI.dll`，基类与按钮字典已取到片段）；`IROISelecter`、`EnumEntry`（仓内 `docs/07-工具逆向/decompiled/XmlParser/…` 已有反编译源，待落仓）。`IVMRun`/`IVmSolution` 属接缝，不迁原接口，改接 `DocumentSession`/`Execution`。
+验证：全量 Release 0 错误；`UI.Framework` 191/191；`ItemsControlStyle` 已出现在资源键中。
+下一步：补 4 个缺口 → 转正 `paramusercontroldatatemplate` 与 `ParamsTabUserControl`/`ParamsTabControlPanal` → `DeclaredSettingsView` 改用原厂页签容器。
+
 **2026-11-30 B2 复核：功能判据全过，但原厂参数页组未接线，B2 保持「迁移中」**：
 四条判据逐条落到用例（均为自研实现）：页签 `Declared_page_count_controls_the_native_tab_header`；值变更 C2 `Native_radio_selection_writes_once_and_retired_controls_cannot_write`／`Text_and_reference_modes_keep_their_own_native_session_and_restore_the_constant`／`Bulk_numeric_read_compares_both_range_ends_from_the_same_receipt`；显隐使能 `Editing_an_unrelated_field_does_not_suspend_a_hidden_range_again`／`Boolean_templates_follow_acceptance_rejection_and_retirement_with_original_state_tips`／`A_disabled_reference_row_cannot_open_or_revive_an_expanded_request`；ROI 接 C1 `Resident_roi_is_hidden_until_the_debug_window_opens_and_hidden_again_after_it_closes`／`Optional_roi_mode_with_default_uses_original_radio_without_changing_formal_input`。
 实际承载方是自研 `DeclaredFieldsView`（约 5.1k 行，程序化建 TabControl）+ `NativeRoiEditor`/`NativeRoiProjection`（支持 16 种原绘制类型）。

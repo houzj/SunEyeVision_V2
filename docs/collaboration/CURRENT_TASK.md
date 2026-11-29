@@ -1,3 +1,7 @@
+**2026-11-29 跨线程亲和修复（主题资源按线程隔离 + 静态画刷冻结）**：
+`OriginalThemeResources.Shared` 原是**进程级单份** `ResourceDictionary`（`Lazy` + 名称缓存），而 WPF 的 `ResourceDictionary`/`Style`/`Brush` 都是 `DispatcherObject`、带创建线程亲和。主窗、设计器、各测试 STA 线程共用同一份后，第二个线程应用样式会在 `Freezable.IsSealed`（`StyleHelper.SealIfSealable`）抛"调用线程无法访问此对象，因为另一个线程拥有该对象"。改为 `[ThreadStatic]` 按线程缓存（同线程内仍只解析一份），并把 `InteractionColors` 的 7 个静态 `SolidColorBrush` 在静态构造里冻结。
+验证：全量 Release 0 错误；`UI.Framework` **167/167**。`CanvasProjection` 仍 4/5（`empty:True`），说明另有一处静态 WPF 对象跨线程复用，继续定位中。
+
 **2026-11-29 红用例修复：工具箱未就绪条目、零页设置视图、ShellLayout 关闭顺序**：
 ① **工具箱不再丢弃未实现工具**（`ToolboxViewModel.BuildCategory`）：原实现 `if (error != null) continue;` 把未实现/未部署的目录条目整条跳过，用户看不到"原件有这个工具、我方还没实现"。改为按目录发布 `IsAvailable=false` + `LoadError`，由 `ToolItem.CanActivate()` 置灰、`ToolTip` 显示原因。修复后 `ShellLayout` 由 3/5 → **5/5**（`Assert.Equal(15, Categories.Count)`、`AllTools>=143`、存在不可用项三条断言全过）。
 ② **零字段工具不再崩设置视图**（`DeclaredFieldsView`）：`selectedPageIndex` 默认 0 而页数 0 时 `0>=0` 抛 `ArgumentOutOfRangeException`，`SelectedPageIndex` setter 同样抛。改为"零页是合法状态"——构造时不设索引、setter 直接忽略。任何没有声明字段的工具此前都无法打开设置视图。

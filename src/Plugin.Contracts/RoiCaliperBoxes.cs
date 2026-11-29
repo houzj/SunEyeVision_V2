@@ -66,9 +66,19 @@ public static class RoiCaliperBoxes
             var angle = startRadians + step * index + step / 2d;
             var x = center.X + radius * Math.Cos(angle);
             var y = center.Y + radius * Math.Sin(angle);
-            boxes[index] = new CaliperBox(x, y, width, height, (angle + Math.PI / 2d) * 180d / Math.PI);
+            // 原厂旋转角来自 Vector.AngleBetween（CircleCaliperROI.cs:574-579），取值落在 (-180,180]，
+            // 因此这里也归一到同一区间：315° 处应为 45°，而不是 405°。
+            boxes[index] = new CaliperBox(x, y, width, height, NormalizeDegrees((angle + Math.PI / 2d) * 180d / Math.PI));
         }
         return boxes;
+    }
+
+    private static double NormalizeDegrees(double degrees)
+    {
+        var value = degrees % 360d;
+        if (value > 180d) value -= 360d;
+        if (value <= -180d) value += 360d;
+        return value;
     }
 
     /// <summary>扇形卡尺：与圆形同一排布，只是角度范围由 ROI 的起止角决定。</summary>

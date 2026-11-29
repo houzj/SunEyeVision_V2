@@ -1,3 +1,5 @@
+**2026-11-29 A2 真缺陷修复：卡尺旋转角未按原厂区间归一（315° 处返回 405°）**：
+`Circle_calipers_start_at_half_a_step_and_lie_on_the_arc` 的唯一失败项是"角度不得超 360"：`RoiCaliperBoxes.Circle` 在 315° 位置返回 `angle+90°=405°`。原厂旋转角来自 `Vector.AngleBetween`（`CircleCaliperROI.cs:574-579`），取值落在 (-180,180]，所以 315° 处应为 45°。修法：卡尺框角度归一到 (-180,180]（`NormalizeDegrees`）。验证：`RoiCaliperBoxesTests` 8/8、`Tools.Find.Tests` 51/51。PluginSDK 其余 4 项仍为载荷前提（需 `SUNEYE_ROOT_TEST_PAYLOAD`），待下轮按名复核。
 **2026-11-29 A2 进展：21 项工具域失败是语言变量假象，真失败收敛到 5 项**：
 ① **假失败（已澄清）**：Tools.ImageProcessing / Inspection / Measure 之前合计 21 项失败，都是脚本设 `DOTNET_CLI_UI_LANGUAGE=en` 引起；不带该变量单独运行，三个工程**全部通过**（无失败用例）。这几项从此不计入基线。
 ② **载荷变量名找错**：PluginSDK 的用例读的是 `SUNEYE_ROOT_TEST_PAYLOAD`（`WorkflowRunRequestTests.cs:16`、`WorkflowRunSessionTests.cs:41`），不是 `S2_PRODUCT_ROOT`。脚本已改为两者同时注入；注入后 PluginSDK 由 5 项失败降到 **4 项**。

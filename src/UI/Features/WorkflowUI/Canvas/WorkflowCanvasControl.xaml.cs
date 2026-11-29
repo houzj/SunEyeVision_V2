@@ -2647,6 +2647,43 @@ namespace SunEyeVision.UI.Features.WorkflowUI.Canvas
             return owner?.PlacementTarget is FrameworkElement { DataContext: CanvasNodeProjection node } ? node : null;
         }
 
+        /// <summary>
+        /// 节点右键菜单打开时统一算使能（原件用命令 CanExecute 达到同样效果）：
+        /// 复制参数要求可编辑；粘贴参数还要求参数剪贴板存在且工具类型相同、非来源自身。
+        /// </summary>
+        private void NodeContextMenu_Opened(object sender, RoutedEventArgs e)
+        {
+            if (sender is not ContextMenu menu) return;
+            var node = menu.PlacementTarget is FrameworkElement { DataContext: CanvasNodeProjection placement } ? placement : null;
+            foreach (var item in menu.Items.OfType<MenuItem>())
+            {
+                switch (item.Tag as string)
+                {
+                    case "CopyParameters":
+                        item.IsEnabled = CanEditCanvas && node is not null;
+                        break;
+                    case "PasteParameters":
+                        item.IsEnabled = CanEditCanvas && node is not null && _viewModel is not null &&
+                            _viewModel.CanPasteNodeParameters(node);
+                        break;
+                }
+            }
+        }
+
+        private void NodeContextMenu_CopyParameters_Click(object sender, RoutedEventArgs e)
+        {
+            e.Handled = true;
+            if (!CanEditCanvas || !TryGetContextCanvasNode(sender, out var node)) return;
+            _viewModel?.CopyCanvasNodeParameters(node);
+        }
+
+        private void NodeContextMenu_PasteParameters_Click(object sender, RoutedEventArgs e)
+        {
+            e.Handled = true;
+            if (!CanEditCanvas || !TryGetContextCanvasNode(sender, out var node)) return;
+            _viewModel?.PasteCanvasNodeParameters(node);
+        }
+
         private void NodeContextMenu_Delete_Click(object sender, RoutedEventArgs e)
         {
             e.Handled=true;

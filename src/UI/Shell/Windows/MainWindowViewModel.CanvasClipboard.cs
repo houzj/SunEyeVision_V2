@@ -13,12 +13,15 @@ public partial class MainWindowViewModel
     private DocumentCanvasProjection? _canvasClipboardCanvas;
     private HashSet<NodeDefinition>? _canvasClipboardNodes;
     private Point _canvasClipboardPosition;
+    private NodeParameterSnapshot? _canvasParameterClipboard;
     public bool CanPasteCanvasSelection => _canvasClipboard is not null && ReferenceEquals(_canvasClipboardOwner,DocumentManager.CurrentSession) && CanEditWorkflowCanvas;
     private void ClearCanvasClipboard()
     {
         if(_canvasClipboardOwner is not null)DocumentManager.SessionChanged-=CanvasClipboardSessionChanged;
         if(_canvasClipboardCanvas is not null)_canvasClipboardCanvas.NodesDeleted-=CanvasClipboardNodesDeleted;
         _canvasClipboard=null;_canvasClipboardOwner=null;_canvasClipboardCanvas=null;_canvasClipboardNodes=null;_canvasClipboardPosition=default;
+        // 参数剪贴板与原厂 Clipboard.CopyParamInfo 同寿命：换方案即清空。
+        _canvasParameterClipboard=null;
     }
     private void CanvasClipboardSessionChanged(object? sender,DocumentSessionReplacement change)=>ClearCanvasClipboard();
     private void CanvasClipboardNodesDeleted(IReadOnlyList<NodeDefinition> removed)
@@ -95,5 +98,41 @@ public partial class MainWindowViewModel
             SelectedNode=receipt.Nodes.Count==1?receipt.Nodes[0]:null;
         }
         catch(Exception error){StatusText="节点已粘贴，但选择视图更新失败："+error.Message;}
+    }
+
+    /// <summary>节点右键「复制参数」：等同原件 CopyParamInfo（只记来源，粘贴时取快照值）。</summary>
+    public bool CopyCanvasNodeParameters(CanvasNodeProjection node)
+    {
+        var tab=WorkflowTabViewModel.SelectedTab;var session=DocumentManager.CurrentSession;
+        if(!CanEditWorkflowCanvas||tab is null||session is null)return false;
+        try
+        {
+            var snapshot=session.CaptureNodeParameters(tab.CurrentWorkflowId,node.Definition);
+            _canvasParameterClipboard=snapshot;
+            StatusText=$"已复制「{snapshot.DisplayName}」的参数，右键同类型节点可粘贴。";
+            return true;
+        }
+        catch(Exception error){StatusText="复制参数失败："+error.Message;return false;}
+    }
+
+    /// <summary>原件 VmModule.PasteParam：只有同类型、非自身节点可粘贴参数。</summary>
+    public bool CanPasteNodeParameters(CanvasNodeProjection node)
+        =>_canvasParameterClipboard is not null&&CanEditWorkflowCanvas
+          &&string.Equals(_canvasParameterClipboard.ToolType,node.ToolType,StringComparison.Ordinal)
+          &&!string.Equals(_canvasParameterClipboard.SourceNodeId,node.Id,StringComparison.Ordinal);
+
+    public bool PasteCanvasNodeParameters(CanvasNodeProjection node)
+    {
+        var tab=WorkflowTabViewModel.SelectedTab;var session=DocumentManager.CurrentSession;
+        if(!CanPasteNodeParameters(node)||tab is null||session is null)return false;
+        try
+        {
+            var receipt=session.PasteNodeParameters(tab.CurrentWorkflowId,node.Definition,_canvasParameterClipboard!);
+            StatusText=receipt.AppliedFields==0
+                ?(receipt.SkippedReferenceFields>0?"没有可粘贴的常量参数，引用字段保持目标原值。":"参数没有变化。")
+                :$"已粘贴 {receipt.AppliedFields} 个参数"+(receipt.SkippedReferenceFields>0?$"，{receipt.SkippedReferenceFields} 个引用字段保持原值。":"。");
+            return receipt.AppliedFields>0;
+        }
+        catch(Exception error){StatusText="粘贴参数失败："+error.Message;return false;}
     }
 }

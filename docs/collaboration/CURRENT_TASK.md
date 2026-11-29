@@ -1,3 +1,18 @@
+**2026-11-30 节点参数复制/粘贴接入（P2 尾巴收口，已构建验证）**：
+节点右键新增「复制参数/粘贴参数」，位置按原件 `NormalOperateMenu`（删除→复制→复制参数→粘贴参数→重命名→禁用→启用）。
+实现：`DocumentSession.NodeParameters.cs` 新增 `CaptureNodeParameters`/`PasteNodeParameters`——快照用 `FieldSettings.Freeze` 深拷贝（避免两节点共享可变几何）；快照只取"执行参数"（`IsExecutionFieldActive`），不含显示配置；粘贴强制"同工具类型、非来源自身"，引用/变量字段保持目标原值并回报跳过数；走既有参数编辑事务（`Editing.Host.BeginEdit` → `CommitEdit`），空变更不留历史。UI：`MainWindowViewModel.CanvasClipboard.cs` 参数剪贴板（随会话切换清空）、`WorkflowCanvasControl.xaml` 两个菜单项 + `NodeContextMenu_Opened` 统一算使能。
+用例：`NodeParameterPasteTests` 4 条（跨类型拒绝/自身拒绝/空变更无历史/引用保持目标原值）。
+验证：全量 Release 0 错误；`WorkflowGraph` 56/56、`UI.Framework` 179/179。
+保留差异（已入台账）：原件服务端 `IMVS_CopyModuleAlgParam` 的复制范围未取，我方暂不复制引用/变量。
+注意：此前一次 `dotnet test` 报 2 条失败是未注入 `S2_CASE_ROOT`/`S2_PRODUCT_ROOT` 的环境问题，用验收脚本（自带注入）复跑 56/56。
+
+**2026-11-30 落地方式定稿：整组迁移 + 五条联动通道（台账第十二节）**：
+用户明确：目标是"能搬就搬的迁移"（原厂 WPF、我方 WPF），不是逐行同构验证；且联动不止单功能，还包含"选中节点 → 图像/当前结果/历史结果/帮助"这类跨控件联动，无法口述穷举，必须从代码导出通道。
+定稿方案：台账新增第十二节——B 表列五条通道（C1 选中上下文、C2 值变更回调、C3 命令层、C4 状态标志、C5 集合与生命周期，均带原件行号）；A 表按 B0–B10 十一批各一行覆盖整片（B0 通道+选中闭环、B1 基础控件样式、B2 参数页组、B3 画布组、B4 结果视图组、B5 全局变量、B6 相机、B7 通讯触发、B8 进程隔离、B9 标定多语言、B10 外观与发版）。
+规则：状态只有"未开始/迁移中/已迁移可用/已验收"四值；一批一格不拆细行；联动未接不算完成；不做占位；证据只用于接缝与新造部分。
+量化参照（当日统计）：原厂 XAML 里 `ValueChangedCommand` 82、`ROIValueChangedCommand` 70、`DragingChangedCommand` 68、`SelectedItem` 60、`Command` 139、`IsChecked` 115——联动主轴是 C2（值变更）+ C1（选中）。
+工作区当前有未提交改动：节点「复制参数/粘贴参数」（`DocumentSession.NodeParameters.cs`、`WorkflowCanvasControl` 菜单三项、`MainWindowViewModel.CanvasClipboard.cs`）——属 P2 尾巴，本批一并构建验证后提交，不留半成品。
+
 **2026-11-30 台账新增第十节「取证地图：客户端 vs 服务端」**：
 用户指出"服务端应该也在本地"，实测确认——原厂是本机 C/S：Windows 服务 `VisionMasterServer`，客户端指令通道 `tcp://127.0.0.1:5556`（`Applications\Server\ServerConfiguration.ini`），最多 64 流程；`Applications` 下递归 1162 个 dll/exe，**托管 553 / 原生 609**。服务端外壳 `ServerApp\vServerApp.exe` 是托管且只有 10 个类（ServerManager/Program/Form/Dump），真正实现在原生 `Server\PlatformManager.dll`（9 MB）与 `ModuleProxy\x64`（`ModuleFrame.dll`/`ModuleProxy.dll`/`GateWayFrame.dll`）。
 客户端 → 服务端 API 面：`PublicFile\x64\VM.PlatformSDKCS.dll` 的 `ServerSDKAPI` 封装 **275** 个 `IMVS_*`，底层原生 `iMVS-6000PlatformSDK.dll` **715** 个导出；按域计数 MODULE 66 / PARAM 48 / INPUT 16 / BIND 15 / RESULT 15 / GROUP 13 / SOLUTION 13 / PROCEDURE 12 / IMAGE 9 / CAMERA 2 / MEMORY 2。

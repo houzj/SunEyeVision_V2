@@ -373,7 +373,8 @@
         <tr><td>注释框</td><td><code>CommentBox : Control</code>（拖拽、TextBox+Button、最小尺寸、八向缩放手柄、右键置顶/置底/删除、<code>Delete</code> 键）；<code>CommentSetting : Control</code>（绘制/置顶/置底/清空）；<code>VmCommentDecorator</code> 的 <code>UpStatus</code> 只分 0/1 两层</td><td><code>WorkflowCanvasControl.Comments.cs</code> + <code>WorkflowSearchControl</code>（注释开关/绘制/置顶/置底/清空）+ <code>WorkflowComment</code> 持久化</td><td class="ok">2026-11-30 已按原件补齐，逐项证据见第 8 节</td></tr>
         <tr><td>模块搜索</td><td><code>SearchDryPopup : Control</code>：搜索框 + 清空按钮 + 结果列表 + 流程下拉；<code>SearchPopupModel</code> 带 <code>ProcessID/ParentID/FullPath/GroupName</code>；命中后 <code>SetSelectedSearchItem</code> 定位</td><td>只有同名 <code>SearchPopupModel.cs</code> 一个类，<strong>零引用</strong></td><td class="miss">有模型无界面；<strong>可直接接线，不需新数据模型</strong></td></tr>
         <tr><td>节点右键菜单</td><td><strong>已取证（2026-11-30，更正旧结论）</strong>：节点菜单是静态 XAML <code>diagramitemtemplate.xaml:821-925</code> 的 <code>NormalOperateMenu</code>（断开连接子菜单/删除/复制/复制参数/粘贴参数/重命名/禁用/启用），<code>:1021-1124</code> 的 <code>SquareOperateMenu</code>（重命名走弹窗）；此前记的 <code>DiagramPage.xaml:183</code> 的 <code>Items</code> 是<strong>空白右键的工具箱分组</strong>，不是节点菜单</td><td><code>WorkflowCanvasControl.xaml:314-332</code> 已有节点菜单（断开连接/删除/复制/重命名/禁用/启用）</td><td class="ok">本批补齐：① 断开连接改为原件形态的<strong>子菜单</strong>（逐条列上游来源、无来源整项隐藏，<code>diagramitemtemplate.xaml:816-832</code>）② 复制/重命名在节点禁用时置灰（原件 <code>!IsForbidden &amp;&amp; !IsLoadFailed</code>）。<strong>缺</strong>：复制参数/粘贴参数（客户端语义已取，见下）</td></tr>
-        <tr><td>复制参数 / 粘贴参数</td><td><code>VM.Core.dll</code>（sha256 <code>6dcbef2e…a4281</code>）<code>VmModule.PasteParam</code>：源与目标<strong>必须同一模块类型</strong>（<code>StrModuleName</code> 不同即 false）、源==目标即 false、一次粘贴注册<strong>一个参数撤销</strong>、真正复制走服务端 <code>mModuleManager.CopyModuleAlgParam(src,target)</code>（只复制算法参数，不动拓扑/位置/名称）、源参数树有绑定时 <code>UpdateSingleParamBind</code> 同步。证据片段：<code>docs/07-工具逆向/decompiled/Managed/VM.Core/VmModule.PasteParam.cs</code></td><td><strong>未接入</strong>（无该菜单项，也无参数剪贴板）</td><td class="todo">客户端规则已取；<strong>仍缺</strong>：<code>CopyModuleAlgParam</code> 是否连引用/绑定一起复制（服务端原生实现，需 <code>PlatformManager.dll</code>/<code>iMVS-6000PlatformSDK.dll</code> 或用实机对照）。未取证前不实现，避免把「保留目标绑定」当原件行为</td></tr>
+        <tr><td>复制参数 / 粘贴参数</td><td><code>VM.Core.dll</code>（sha256 <code>6dcbef2e…a4281</code>）<code>VmModule.PasteParam</code>：源与目标<strong>必须同一模块类型</strong>（<code>StrModuleName</code> 不同即 false）、源==目标即 false、一次粘贴注册<strong>一个参数撤销</strong>、真正复制走服务端 <code>mModuleManager.CopyModuleAlgParam(src,target)</code>（只复制算法参数，不动拓扑/位置/名称）、源参数树有绑定时 <code>UpdateSingleParamBind</code> 同步。证据片段：<code>docs/07-工具逆向/decompiled/Managed/VM.Core/VmModule.PasteParam.cs</code></td><td><strong>2026-11-30 已接入</strong>：节点右键「复制参数/粘贴参数」（<code>WorkflowCanvasControl.xaml:321-322</code> 顺序与原件一致），剪贴板为不可变快照（<code>DocumentSession.NodeParameters.cs:CaptureNodeParameters</code>，用 <code>FieldSettings.Freeze</code> 深拷贝，避免两节点共享可变几何）；粘贴走既有参数编辑事务（<code>PasteNodeParameters</code> → <code>Editing.Host.BeginEdit</code> → <code>CommitEdit</code>），空变更不留历史；使能在 <code>NodeContextMenu_Opened</code> 按"同类型且非来源自身"计算。用例 <code>NodeParameterPasteTests</code> 4 条（跨类型拒绝/自身拒绝/空变更无历史/引用保持目标原值）</td><td class="ok">已迁移可用（保留差异）</td></tr>
+        <tr><td>复制参数的差异（须保留声明）</td><td>同上：原件服务端 <code>IMVS_CopyModuleAlgParam</code> 的复制范围未取</td><td>我方只复制<strong>执行参数中的常量值</strong>；引用/全局变量绑定保持目标原值，并回报跳过数量</td><td class="part">R3 差异：等原生侧取证后再决定是否放开引用复制；在此之前不放宽，避免跨节点悬挂引用</td></tr>
     </tbody>
 </table>
 <p><strong>更正</strong>：上一轮把“模块搜索”判为缺失是错的——只查了菜单构造处，没有继续查 <code>RequestWorkflowSearch</code> 的消费者与 Ctrl+F 绑定。实际链路为“右键菜单项 → <code>RequestWorkflowSearch()</code> → <code>ShellWorkspaceControl</code> 订阅 → <code>WorkflowSearchControl.BeginSearch</code> → 结果列表 → <code>NavigateSearchResult</code> 定位并滚动到节点”，与原件一致。</p>
@@ -501,8 +502,54 @@
     <li><strong>P7 收口</strong>：等前面各批落地后再一次性验收与发版，不提前定版本号。</li>
 </ol>
 
-<h2>十二、变更记录</h2>
+<h2>十二、迁移单元台账（2026-11-30 定，快速落地口径）</h2>
+<p><strong>落地方式已改为「整组迁移」</strong>：原厂是 WPF，我方也是 WPF，控件组连同 XAML、code-behind、样式资源、内部依赖类一起搬；只重写接缝（原厂访问 <code>VmModule/VmSolution/ServerSDKAPI</code> 的地方换成 <code>DocumentSession/ToolConfiguration/Execution</code>）。不再逐行做同构验证，证据只用于接缝改动与原厂没有的新造部分。</p>
+<p><strong>三条硬规则</strong>：① 迁移单位是「控件组 + 它接的联动通道」，不是单个功能点；② 不做占位入口，未做完的单元状态只能写"未开始/迁移中"；③ 通道只实现一次，控件搬过来只做"改数据源 + 接命令 + 订阅通道"。</p>
+
+<h3>12.1 联动通道（B 表：所有联动的接线依据）</h3>
+<table>
+    <thead><tr><th>通道</th><th>源（属性/命令/事件）</th><th>消费者</th><th>触发后行为</th><th>原件证据</th><th>我方落点</th><th>状态</th></tr></thead>
+    <tbody>
+        <tr><td><strong>C1 选中上下文</strong></td><td><code>DiagramArea.SelectedItem</code> → <code>ProcedureConfigControl.DecoratorSelectedItem</code> → <code>SelectedItem/SelectedModule/SelectedProProperty</code> → <code>MainViewControl.SelectedModule</code> → <code>SelectionChanged</code></td><td>结果视图 <code>ModuleResultView</code>、图像源/图像视图、历史结果、帮助、参数页</td><td>选中 A → 各消费者同步 A；切 B → 同步 B；取消 → 清空；节点删除/方案重开 → 上下文失效并清空</td><td><code>ProcedureConfigControl.xaml.cs:886-937</code>、<code>MainViewControl.xaml.cs:336-343</code>、<code>MainViewControl.xaml:33</code>、<code>DiagramArea.xaml:57</code></td><td>待建：唯一 <code>SelectedNodeIdentity</code>（流程+节点+世代）+ 多订阅者</td><td class="todo">未开始（B0）</td></tr>
+        <tr><td><strong>C2 值变更回调</strong></td><td><code>ValueChangedCommand</code>(82)、<code>ROIValueChangedCommand</code>(70)、<code>DragingChangedCommand</code>(68)、<code>PhoneRadioButtonCommand</code>、<code>CurValueA</code>/<code>EnumEntrysA</code>/<code>FloatsA</code>/<code>SelectedRange</code></td><td>参数模型、结果视图刷新、同页显隐/使能</td><td>控件编辑 → 参数事务提交 → 依赖方刷新</td><td>XAML 绑定统计（见 12.3）</td><td>部分已有：<code>FieldPresentation</code> 值通道；待统一"字段变更"事件</td><td class="part">迁移中（B2）</td></tr>
+        <tr><td><strong>C3 命令层</strong></td><td><code>Command</code>(139)、<code>ClickCommand</code>(58)、<code>DeleteCommand</code>(56)、<code>CanExecute</code></td><td>节点菜单、工具栏、参数页按钮</td><td>入口统一；使能随选中/编辑/运行态</td><td>同上；<code>diagramitemtemplate.xaml:821-925</code></td><td>部分已有：画布菜单与命令；待统一 CanExecute</td><td class="part">迁移中</td></tr>
+        <tr><td><strong>C4 状态标志</strong></td><td><code>IsOpenParams</code>、<code>IsLockWorkArea</code>、<code>IsRunning</code>、<code>IsEditState</code>、<code>IsChecked</code>(115)</td><td>全画布与参数页只读/禁用</td><td>状态变 → 全局只读与禁用同步</td><td><code>ProcedureConfigControl.xaml:538/552</code></td><td>已有：<code>CanEditCanvas</code>/<code>IsRunning</code>；待收敛为单一工作区状态</td><td class="part">迁移中</td></tr>
+        <tr><td><strong>C5 集合与生命周期</strong></td><td>节点/结果/历史集合变更、<code>SelectionChanged</code> 冒泡、结果发布事件</td><td>画布、结果页签、历史列表、帮助</td><td>集合变 → 视图增删；结果发布 → 结果视图刷新</td><td><code>MainViewControl.xaml.cs:336-343</code></td><td>已有：<code>DocumentCanvasProjection.OnChanged</code>/<code>RuntimeResultAvailable</code></td><td class="part">迁移中</td></tr>
+    </tbody>
+</table>
+
+<h3>12.2 迁移单元（A 表：按批一格，覆盖整片）</h3>
+<table>
+    <thead><tr><th>批</th><th>单元（覆盖范围）</th><th>原件来源</th><th>联动通道</th><th>状态</th><th>完成标志（验收）</th></tr></thead>
+    <tbody>
+        <tr><td><strong>B0</strong></td><td>五条通道 + 选中闭环（画布→图像/结果/历史/帮助/参数）</td><td>C1 四处证据 + C2/C4 现状收敛</td><td>C1/C2/C4/C5</td><td class="part">迁移中</td><td>一条联调用例覆盖「选 A→切 B→取消→删当前节点」；<code>Scope=Framework</code> 绿</td></tr>
+        <tr><td><strong>B1</strong></td><td>基础控件与样式组（菜单、按钮、输入框附加行为、缩放手柄、转换器族）</td><td><code>HikContextMenu</code>、<code>NormalButtonStyle</code>、<code>TextBoxAttach</code>、<code>ResizeThumb/GeometryThumb</code>、<code>Converters</code></td><td>C3</td><td class="todo">未开始</td><td>被后续页面复用；无原厂命名残留；设计器可开</td></tr>
+        <tr><td><strong>B2</strong></td><td>参数页控件组（页签容器 + Selecter/ROI/区间/单选/颜色/日期/字体/集合）</td><td><code>Apps.XmlUI</code>、<code>ParamTab</code> 313 文件、<code>paramusercontroldatatemplate.xaml</code></td><td>C2/C3/C4</td><td class="part">迁移中</td><td>参数页可开、改值走 C2、显隐使能正确、ROI 接 C1</td></tr>
+        <tr><td><strong>B3</strong></td><td>画布控件组（节点/端口/连线/缩放/框选/右键/快捷键）</td><td><code>DiagramItem.xaml/Connector/Connection/ZoomArea/ItemsPage/DiagramPage</code></td><td>C1/C3/C4</td><td class="part">迁移中（已有实现复用，不重写）</td><td>框选/右键/快捷键/拖拽/端口全部可用，菜单与联动对齐</td></tr>
+        <tr><td><strong>B4</strong></td><td>结果视图组（五页签 + 行高亮 + 历史结果 + 帮助）</td><td><code>ModuleResultView.xaml/.cs</code>、<code>ModuleDisplayDecorator</code>、<code>DisplayImageListDecorator</code></td><td>C1/C4/C5</td><td class="part">迁移中</td><td>五页签 + 行选中 + ROI + 历史 + 帮助全联动</td></tr>
+        <tr><td><strong>B5</strong></td><td>全局变量（模型/对话框/生产端/引用/执行快照）</td><td><code>GlobalVariable</code> 相关 + <code>Apps.UIData</code></td><td>C2/C4/C5</td><td class="todo">未开始</td><td>变量可建/可引/执行取快照/保存重开一致</td></tr>
+        <tr><td><strong>B6</strong></td><td>相机多厂商（适配器工厂/设备身份/启动恢复/参数映射）</td><td><code>GlobalCameraManager</code>、<code>CameraDeviceTypeHelper</code>（证据已取）</td><td>C4/C5</td><td class="todo">未开始</td><td>发现设备、参数映射、重开方案恢复</td></tr>
+        <tr><td><strong>B7</strong></td><td>通讯 + 全局触发（网关/触发源/连续运行）</td><td><code>GateWay\*.dll</code>（14 托管）、触发配置</td><td>C4/C5</td><td class="todo">未开始</td><td>事件进流程、连续运行受控</td></tr>
+        <tr><td><strong>B8</strong></td><td>模块进程隔离（工具宿主子进程 + 共享内存传图）</td><td><code>ModuleProxy/ModuleFrame</code> 行为（原生）</td><td>C5</td><td class="todo">未开始</td><td>工具崩溃不拖死主程序；图传一致</td></tr>
+        <tr><td><strong>B9</strong></td><td>标定引导 + 多语言/帮助</td><td><code>CalibGuide</code>、<code>Lang</code></td><td>C3/C4</td><td class="todo">未开始</td><td>向导可走通；文案键可控</td></tr>
+        <tr><td><strong>B10</strong></td><td>外观对照 + 整体验收发版</td><td><code>Apps.Style</code>、<code>colorstyle*.xaml</code></td><td>—</td><td class="todo">未开始</td><td>22 类控件样式逐类签收；17 组矩阵 0 失败；发版</td></tr>
+    </tbody>
+</table>
+
+<h3>12.3 状态与维护规则</h3>
 <ul>
+    <li><strong>状态只有四值</strong>：<code>未开始</code> / <code>迁移中</code> / <code>已迁移可用</code> / <code>已验收</code>（含人工）。禁止"已对齐/已同构"这类模糊词；没有用例名的一律"迁移中"。</li>
+    <li><strong>一批 = 一格</strong>：批内不拆细行，避免台账零散；批内进展写在 CURRENT_TASK 与提交说明里。</li>
+    <li><strong>每批收尾只改两件事</strong>：本表状态 + 第十二节变更记录；不重写整页。</li>
+    <li><strong>联动未接不算完成</strong>：B 表里对应行必须同时标"已迁移可用"，否则本批仍是"迁移中"。</li>
+    <li><strong>证据口径</strong>：原件行号用于接缝与新造部分；"能原样搬"的部分不需逐行取证，但要能在 A 表指出原件文件。</li>
+    <li><strong>量化参照（2026-11-30 统计）</strong>：原厂 XAML 绑定里 <code>ValueChangedCommand</code> 82、<code>ROIValueChangedCommand</code> 70、<code>DragingChangedCommand</code> 68、<code>SelectedItem</code> 60、<code>IsChecked</code> 115、<code>Command</code> 139——说明联动主要由"控件自定义命令 + 选中属性"承载，故 C2/C1 是迁移主轴。</li>
+</ul>
+
+<h2>十三、变更记录</h2>
+<ul>
+    <li><strong>2026-11-30 节点参数复制/粘贴接入（P2 尾巴收口）</strong>：节点右键新增「复制参数/粘贴参数」，顺序与原件 <code>NormalOperateMenu</code> 一致；剪贴板为不可变快照并用 <code>FieldSettings.Freeze</code> 深拷贝；粘贴限定"同工具类型、非来源自身"，走既有参数编辑事务，空变更不留历史，引用/变量字段保持目标原值并回报跳过数。<code>NodeParameterPasteTests</code> 4 条通过，<code>WorkflowGraph</code> 56/56、<code>UI.Framework</code> 179/179，全量 Release 0 错误。保留差异已单列一行：原件服务端 <code>CopyModuleAlgParam</code> 的复制范围未取，我方暂不复制引用。</li>
+    <li><strong>2026-11-30 落地方式定稿：整组迁移 + 五条联动通道（新增第十二节）</strong>：用户明确目标是"能搬就搬的迁移"，不是逐行同构验证；且联动不止单功能，包含选中节点后图像/当前结果/历史结果/帮助等跨控件联动。据此新增第十二节：① B 表列五条联动通道（C1 选中上下文、C2 值变更回调、C3 命令层、C4 状态标志、C5 集合与生命周期），每条给原件行号、消费者与触发后行为；② A 表按 B0–B10 十一批各占一行覆盖整片（不拆细行），状态只用"未开始/迁移中/已迁移可用/已验收"；③ 规则：通道只实现一次、控件搬过来只接线、联动未接不算完成、不做占位。原"十、取证地图"与"十一、实施计划"保留，本文档章节顺延为第十三节变更记录。</li>
     <li><strong>2026-11-30 新增第十节「取证地图：客户端 vs 服务端」</strong>：实测本机 C/S 事实——服务名 <code>VisionMasterServer</code>、指令通道 <code>tcp://127.0.0.1:5556</code>（<code>ServerConfiguration.ini</code>）、最多 64 流程；<code>Applications</code> 下 1162 个 dll/exe 中托管 553、原生 609；客户端 <code>ServerSDKAPI</code> 封装 275 个 <code>IMVS_*</code> API，原生 <code>iMVS-6000PlatformSDK.dll</code> 715 个导出，按域计数（MODULE 66 / PARAM 48 / INPUT 16 / BIND 15 / RESULT 15 / GROUP 13 / SOLUTION 13 / PROCEDURE 12 / IMAGE 9 / CAMERA 2 / MEMORY 2）。据此定"先客户端、再 API 名、再原生"的取证路由，并把尚未取到的三条服务端语义（<code>CopyModuleAlgParam</code> 范围、执行状态传播、导入流程宿主）单列。本章目的：后续取证按表选入口，不把"客户端查不到"误报成"取不到"，也不再让实机承担静态可取的题。</li>
     <li><strong>2026-11-30 P2 ② 节点右键菜单对齐（并更正一条旧结论）</strong>：旧记录说节点菜单 <code>Items</code> 构造点未取证、只能实机截图，<strong>是错的</strong>——节点菜单是 <code>diagramitemtemplate.xaml:821-925</code> 的静态 <code>NormalOperateMenu</code>，<code>DiagramPage.xaml:183</code> 的 <code>Items</code> 其实是空白右键的工具箱分组。据此改两处：① 「断开连接」由「一次断开全部」改为原件形态的子菜单（逐条列上游来源、点击删该条、来源为 0 整项隐藏，<code>:816-832</code>）；② 「复制」「重命名」在节点禁用时置灰（原件 <code>!IsForbidden &amp;&amp; !IsLoadFailed</code>）。<code>UI</code> 构建 0 错误。<strong>未做</strong>：复制参数/粘贴参数——已用 ilspycmd 取到 <code>VM.Core.dll</code>（sha256 <code>6dcbef2e…a4281</code>）的 <code>VmModule.PasteParam</code>：同模块类型才允许、不能粘贴给自身、一次粘贴一个参数撤销、只复制算法参数（服务端 <code>CopyModuleAlgParam</code> 实现），证据片段入库 <code>decompiled/Managed/VM.Core/VmModule.PasteParam.cs</code>；仍缺「是否连引用/绑定一起复制」的服务端语义，故不实现。</li>
     <li><strong>2026-11-30 P3 前置取证 + 暂不接线判定</strong>：取到原件编辑器派发规则 <code>PropertyGrid/PropertyGridUtilities.cs:60-190</code>（按 CLR 类型选编辑器：DateTime→DateTimeUpDown、Color→ColorPicker、enum→EnumComboBox、TimeSpan→TimeSpanUpDown、Font*→FontComboBox、Guid/char→MaskedTextBox、List/ICollection→Collection、其余→TextBox/TextBlock），与 <code>PropertyGrid.Editors/ColorEditor.cs:6-26</code> 一起写入第 6.1 节。判定：我方全部工具当前无可编辑的 Color/DateTime/Font/Collection 参数（颜色仅作结果绘制固定色），5 类模板键<strong>无消费者</strong>，按 YAGNI 不提前接线；待出现第一例按 6.1 表接入。P3 只剩 22 类控件样式与 <code>colorstyle*.xaml</code> 色值对照未做。</li>

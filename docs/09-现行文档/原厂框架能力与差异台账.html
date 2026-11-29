@@ -69,6 +69,7 @@
         <tr><td class="todo">待取证</td><td>只有我方实现或推测，原厂行为未取到</td><td>不可以，且不得先实施</td></tr>
     </tbody>
 </table>
+<p><strong>与本表配套的还有“差异是否合理”</strong>：本节判“对齐到没有”，第八节判“该不该对齐”（R1 底座 / R2 载体 / R3 行为 / R4 产品决策）。两表缺一不可——只有本表会把底座差异当缺陷，只有第八节会拿“技术栈不同”掩盖行为偏差。</p>
 
 <h2>五、证据状态口径</h2>
 <p>所有“待取证/未核”项已收进第六节末尾的三条（F6 逐类对照、F3 映射表、状态传播与节点编号=客户端不可达）。本节不再单列，避免两处口径。</p>
@@ -154,8 +155,74 @@
     <li>C 类第 1 条（原生二进制）建议只对"决定行为"的少数做（<code>PlatformManager</code> 的调度/状态传播），其余不追。</li>
 </ol>
 
-<h2>八、变更记录</h2>
+<h2>八、差异合理性判定（R1–R4）</h2>
+<p>差异不是一律要消除。<strong>合理地不同</strong>与<strong>不应有地不同</strong>必须分开记，否则要么把底座差异当缺陷反复返工，要么拿“技术栈不同”当挡箭牌掩盖行为偏差。</p>
+
+<h3>判定三问（每条差异都要回答，答不出就是“未定性”）</h3>
+<ol>
+    <li><strong>是否改变用户可观察行为</strong>（交互、结果、状态、数据去向）？改变 → 不能直接归为合理。</li>
+    <li><strong>是否由被替换的底座引起</strong>（语言/算法库/插件宿主/部署形态）？是 → 可归为合理，但必须在接缝处给出等价证明。</li>
+    <li><strong>是否来自产品目标不同</strong>（多厂商相机、单机部署、无加密狗）？是 → 合理，但属于产品决策，需书面确认并登记。</li>
+</ol>
+
+<h3>四类定义</h3>
+<table>
+    <thead><tr><th>类</th><th>含义</th><th>处置</th></tr></thead>
+    <tbody>
+        <tr><td><strong>R1 底座差异</strong></td><td>原厂 C++/原生 + 自研算法；我方 .NET + HALCON/OpenCV/第三方库</td><td>合理。要求：参数语义、输出结构、精度口径一致；有对标点（同一图、同一参数、比输出）</td></tr>
+        <tr><td><strong>R2 载体差异</strong></td><td>同一语义，装在不同容器里（模块 DLL ↔ 工具工程＋声明契约；模块名白名单 ↔ 适配器注册）</td><td>合理。要求：接缝处语义等价（生命周期、身份、失败行为），并有用例或实机对照</td></tr>
+        <tr><td><strong>R3 行为差异</strong></td><td>用户能看到的不同：少一个功能、状态判据不同、显隐时机不同</td><td><strong>不合理</strong>。必须按原厂对齐，或由你书面豁免并登记</td></tr>
+        <tr><td><strong>R4 产品决策差异</strong></td><td>产品形态不同导致：单机无服务端、无进程代理、不做加密狗、帮助内容自有</td><td>合理，但需你确认；确认后写进本节，不再重复讨论</td></tr>
+    </tbody>
+</table>
+
+<h3>逐项判定（对应第七节的 A/B 两类）</h3>
+<table>
+    <thead><tr><th>项</th><th>判定</th><th>理由（含证据）</th></tr></thead>
+    <tbody>
+        <tr><td>算法实现（自研 C++ ↔ HALCON/OpenCV）</td><td class="ok">R1 合理</td><td>原厂自己也带第三方视觉库（<code>Applications\3rdLib\OpenCv\OpenCvSharpExtern.dll</code>，57.7MB），说明“用第三方库”本身不是偏离；对齐点应在参数语义与输出结构，不在算法内部</td></tr>
+        <tr><td>插件形态（每模块一个 <code>*Control.dll</code> ↔ 工具工程＋声明契约）</td><td class="ok">R2 合理</td><td>原厂 822 文件 / 73 个模块控制程序集；我方 <code>IToolDefinition</code>＋<code>ToolPresentationAdmission.EditorEntryType</code>。需保证：装载/卸载、失败可见、参数写入、结果显示四件事语义一致</td></tr>
+        <tr><td>模块代理进程（<code>ModuleProxy</code> ↔ 进程内执行）</td><td class="miss">R3 不合理（或需 R4 决策）</td><td>原厂模块在代理进程内跑，崩溃/内存与主界面隔离；我方同进程，模块异常会影响宿主。这是可观察的稳定性差异，不能归因于“.NET 技术栈”</td></tr>
+        <tr><td>执行服务端（<code>PlatformManager.dll</code> ↔ <code>src/Execution</code>）</td><td class="part">拆两条</td><td>部署形态（C/S ↔ 单机）= <strong>R4</strong>，需你确认；但<strong>调度与状态传播判据</strong>（上游失败/禁用如何标下游）= <strong>R3</strong>，判据必须一致，实现位置可以不同</td></tr>
+        <tr><td>网关通信（<code>GateWay</code> ↔ 进程内触发）</td><td class="part">R4 + R3</td><td>部署形态属 R4；触发源语义（定时/IO/通讯/外部命令如何进流程）属 R3，需按原厂 <code>GlobalTriggerConfig</code> 语义对齐</td></tr>
+        <tr><td>应用模板（<code>ApplicationTemplate</code>）</td><td class="miss">R3 不合理</td><td>纯功能差异，与语言/算法库无关；新建方案少了模板起点</td></tr>
+        <tr><td>版本控制（<code>VersionControl.dll</code>）</td><td class="miss">R3 或 R4</td><td>功能差异；若产品不做方案版本历史，需你书面豁免</td></tr>
+        <tr><td>全局脚本（<code>GlobalScript</code>）</td><td class="miss">R3 不合理</td><td>与节点脚本语义不同（全局/事件驱动），不是技术栈问题</td></tr>
+        <tr><td>标定引导（<code>CalibGuide</code>）</td><td class="part">界面 R3 / 算法 R1</td><td>向导流程属 R3（缺功能）；标定算法用 HALCON 实现属 R1（合理），但结果口径要能对上</td></tr>
+        <tr><td>多语言与帮助</td><td class="part">R4</td><td>文案键与帮助内容属产品自有资产，可不同；但界面可见文案的“有无/位置”若不同，回到 R3</td></tr>
+        <tr><td>节点搜索弹窗 / 注释框</td><td class="miss">R3 不合理</td><td>纯交互功能缺失（<code>SearchPopupModel</code> 有类零引用、<code>CommentBox</code> 零命中）</td></tr>
+        <tr><td>剪贴板 / 改名撤销 / 历史图像列表 / 透明度 / 外部拖拽 / 定时对话框</td><td class="part">R3 待核</td><td>方向属行为差异；是否真不同要看逐项对照，不能先判合理</td></tr>
+        <tr><td>Group（迁移暂停）</td><td class="part">R4 已决策</td><td>2026-10-27 用户决定暂停，属产品节奏，不是“已对齐”</td></tr>
+        <tr><td>我方自造宿主基建（健康快照、资源租约、结果行投影、验收脚本）</td><td class="ok">R1/R2 合理</td><td>原厂无对应物（原生句柄、服务端日志）；但不得因此改变面向用户的行为</td></tr>
+    </tbody>
+</table>
+
+<h3>相机管理器专章：原厂设计能否支撑“多厂商”</h3>
+<p><strong>原厂机制（①级）</strong></p>
 <ul>
+    <li>相机类型<strong>不是枚举写死</strong>，而是扫描模块清单：<code>CameraDeviceTypeHelper.GetModuleType(path, cameraInfos)</code> 读 XML，取 <code>ModuleType == 6</code> 的模块作为“相机模块”（<code>CameraDeviceTypeHelper.cs:16</code>、<code>:29</code>）。</li>
+    <li>调用点两处：添加设备对话框 <code>AddDeviceType.xaml.cs:60</code>、相机管理器 <code>GlobalCameraManager.cs:339</code>。</li>
+    <li>厂商以<strong>独立模块</strong>存在：安装目录有 <code>Global\ImageCollectHikModu</code>（海康）、<code>ImageCollectDalsaModu</code>（Dalsa）、<code>ImageCollectIKModu</code>（IK）、通用 <code>ImageCollectModu</code>，另有 <code>GlobalCameraModule</code>、<code>SCGlobalCameraModule</code>、<code>DynamicParamCameraModule</code>。</li>
+    <li><strong>但它并不开放</strong>：<code>FilterCameraModule</code> 是一张<strong>写死的模块名白名单</strong>（<code>GlobalCameraManager.cs:481-500</code>，含 3D/RGBD/4K 相机），并且有按名字特判（<code>ImageCollectIKModu</code> 要读注册表开关，<code>CameraDeviceTypeHelper.cs:35</code>；3D 类模块 <code>IsShow=false</code>，<code>:43</code>）。</li>
+</ul>
+<p><strong>我方机制（已核）</strong>：<code>ICameraAdapterFactory</code>＋<code>CanCreate(descriptor)</code> 按协议/厂商/元数据匹配（<code>IndustrialCameraAdapterFactory.cs:22-27</code>），当前实现只有海康（<code>MyCamera</code> 即 MVS）与仿真两种。</p>
+<p><strong>结论</strong>：</p>
+<ol>
+    <li><strong>“多厂商支持”本身不是与原厂的冲突项，属合理差异（R2/R4）</strong>——原厂也是“一厂商一模块”，只是它靠模块名白名单收口；我方靠工厂注册，扩展时不必改别的厂商代码，这一点优于原厂。</li>
+    <li><strong>原厂设计不足以直接支撑“任意厂商”</strong>：新增厂商要同时改客户端白名单与特判分支。所以不能照搬它的白名单写法。</li>
+    <li>要落地多厂商，必须补三样（缺一项就会出现“接了但方案重开失效”）：①<strong>厂商能力矩阵</strong>（触发模式、像素格式、参数节点、是否 3D）；②<strong>每厂商 factory＋参数映射</strong>（对齐原厂 <code>IsShow</code>/注册表开关这类差异语义）；③<strong>设备身份与方案持久化</strong>（DeviceId/AdapterId 如何存进方案并在重开时重新绑定）。</li>
+</ol>
+
+<h3>本节的使用规则</h3>
+<ul>
+    <li>判 R1/R2 也必须给<strong>接缝等价证明</strong>（用例名或实机对照），否则只是“声称合理”。</li>
+    <li>判 R4 必须由你确认，确认后写进本表，不再重复讨论。</li>
+    <li>R3 一律进改造清单，不因“技术栈不同”降级。</li>
+</ul>
+
+<h2>九、变更记录</h2>
+<ul>
+    <li><strong>2026-11-29 差异合理性判定</strong>：新增第八节（R1 底座 / R2 载体 / R3 行为 / R4 产品决策）与判定三问；A/B 各项目逐条定性（模块代理与状态传播判据判 R3、部署形态判 R4、应用模板/全局脚本/搜索弹窗/注释框判 R3）。相机管理器专章：原厂为“模块清单发现（<code>CameraDeviceTypeHelper.cs:16/29</code>）＋模块名白名单（<code>GlobalCameraManager.cs:481-500</code>）＋按名特判（<code>:35/:43</code>）”，我方为 <code>ICameraAdapterFactory</code> 注册；结论“多厂商属合理差异，但不能照搬白名单”，并列出落地三件套。</li>
     <li><strong>2026-11-29 全量盘点“尚未对比”</strong>：新增第五节（现第七节）A/B/C 三类清单——A 类 8 个完全未对比的子系统（ModuleProxy、Server/PlatformManager、GateWay、应用模板、VersionControl、GlobalScript、标定引导、多语言/帮助）；B 类 9 个族内漏项（搜索弹窗仅有类无接线、注释框、剪贴板语义、改名撤销粒度、历史图像列表、Group、透明度、外部拖拽、定时对话框）；C 类 4 项方法空白（2,540 个原生 dll、161 模块无覆盖表、交互时序、方案二进制字段）。能力地图补 F10–F14。</li>
     <li><strong>2026-11-29 补核三批</strong>：displayType 全表（161 模块，DEFAULT 139 + 9 类特殊 22）、78 个 ROI 类型归类（含 <code>Normalized*</code> 约 17 个）、F8 Control 内部形态（模块专用参数模型）。剩三条写明原因：F6 逐类（工作量）、F3 映射表（按工具落）、状态传播与节点编号（客户端不可达）。</li>
     <li><strong>2026-11-29 未核项全部核完</strong>：SelectedROI 产生规则（<code>AlgorithmTabRoot.cs:162-175</code> + <code>ROISelecter.cs:930-957</code>）、F1 五类型（只缺 <code>CommentBox</code>）、F4 编辑器（控件在、模板键缺）、F6 族级对应、F7 ROI Stack 已迁、F3 排布行号复核通过；F1-01/F2-03 补上实现行与用例名。</li>

@@ -1,3 +1,8 @@
+**2026-11-29 差异合理性判定（R1–R4）+ 相机管理器多厂商结论**：
+台账新增第八节。判定口径：先答三问（是否改用户可观察行为 / 是否由底座替换引起 / 是否产品目标不同），再归四类——R1 底座（C++·自研 ↔ .NET·HALCON/OpenCV，合理）、R2 载体（模块 DLL+名白名单 ↔ 工具工程+适配器注册，合理但需接缝等价证明）、R3 行为（必须对齐）、R4 产品决策（需用户确认）。
+逐项定性要点：模块代理进程与“上游失败/禁用如何标下游”判 **R3**（可观察差异，不能归因技术栈）；C/S ↔ 单机部署判 **R4**；应用模板、全局脚本、搜索弹窗（类存在零引用）、注释框判 **R3**；Group 暂停为已决策 R4；我方自造宿主基建（健康快照/租约/结果行投影）判 R1/R2。
+相机管理器取证（①级）：原厂靠 XML 清单发现相机模块（`CameraDeviceTypeHelper.cs:16/29`，`ModuleType==6`，调用点 `AddDeviceType.xaml.cs:60`、`GlobalCameraManager.cs:339`），厂商是独立模块（`ImageCollectHikModu`/`ImageCollectDalsaModu`/`ImageCollectIKModu`/`ImageCollectModu`），但 `FilterCameraModule` 是写死白名单（`GlobalCameraManager.cs:481-500`）且有按名特判（IK 读注册表 `:35`、3D 不显示 `:43`）。我方为 `ICameraAdapterFactory` 注册（`IndustrialCameraAdapterFactory.cs:22-27`，当前仅海康+仿真）。结论：多厂商属合理差异，但原厂白名单写法不可照搬；落地需三件套——厂商能力矩阵、每厂商 factory+参数映射、设备身份与方案持久化。
+
 **2026-11-29 原厂框架对照：F2 逐类取证 + 未核项核完 + 全量盘点“尚未对比”**：
 台账已迁到现行层唯一真源 `docs/09-现行文档/原厂框架能力与差异台账.html`（旧 `05-框架架构/.../框架层通用能力清单与证据台账` 已被取代，状态列不得当现状）。
 F2 结果视图逐方法读过（`ModuleResultView.xaml/.cs`、`ModuleDisplayDecorator.cs`、`ROISelecterHolder.cs`），判定三条不一致：ROI 显隐应随调试窗（`ModuleResultView.xaml.cs:2250-2271` 关窗即 `ROIVisible=false`）、缺可画判据 `IsCanDrawROI`（`ModuleDisplayDecorator.cs:445-470`）、行高亮只作用 rect 且按行序号 + `HighLightIndex` + `highLightEnable`（`ModuleResultView.xaml.cs:1786-1822`）。

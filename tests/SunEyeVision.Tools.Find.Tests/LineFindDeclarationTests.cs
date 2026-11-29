@@ -103,7 +103,8 @@ public sealed class LineFindDeclarationTests
         Assert.Empty(tool.ResultProjection.Validate(tool.ResultSchema));
         tool.ResultDisplay.Validate(tool.ResultSchema);
         Assert.Equal(ResultProjectionKind.StandardTable, tool.ResultProjection.Kind);
-        Assert.Equal(8, tool.ResultProjection.Columns.Count);
+        // 原厂结果表列 LineStartPointX/Y、LineEndPointX/Y、LineAngle、LineFitError（取证文档 13.12）。
+        Assert.Equal(6, tool.ResultProjection.Columns.Count);
     }
 
     [Fact]

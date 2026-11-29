@@ -19,6 +19,8 @@ public sealed class CircleFindTool : IToolDefinition<CircleFindSettings, CircleF
     private static readonly ResultProjectionDescriptor Projection = BuildProjection();
 
     public string ToolId => Id;
+    /// <summary>结果视图与参数页共用的 ROI 编辑声明（原厂 ROISelecter 常驻语义）。</summary>
+    public RoiEditDeclaration? RoiEdit => CircleFindLocalRoi.RoiEdit;
     public ToolCatalogDescriptor Catalog { get; } =
         new("圆查找", "在检测区域内查找满足边缘条件的圆，输出圆心、半径与拟合误差", "circle-find", "定位", 31, "DEFAULT");
     public ToolSchema SettingsSchema => CircleFindFields.Schema;
@@ -46,8 +48,13 @@ public sealed class CircleFindTool : IToolDefinition<CircleFindSettings, CircleF
             new Port(CircleFindSchema.RoiInput, TypeRef.ResourceOf(ResourceKind.Region), Required: false, Nullable: true,
                 EditModes: FieldEditModes.Reference),
             new Port(CircleFindSchema.FixtureInput, FixtureDeclarations.Info, Required: false, Nullable: true,
-                EditModes: FieldEditModes.Constant | FieldEditModes.Reference)
-        }, CircleFindSchema.Outputs, new ToolPresentation(Array.Empty<FieldPresentation>()),
+                EditModes: FieldEditModes.Constant | FieldEditModes.Reference),
+            // 原厂 ROISelecter 的本地 ROI 文档与继承/屏蔽区来源：执行端按声明取区域，
+            // 参数页的 ROI 组也从同一份端口读值（Provider 与消费者共用契约）。
+            new Port(CircleFindRoi.LocalDocumentId, RoiDocumentValue.Declaration,
+                Required: false, EditModes: FieldEditModes.Constant)
+        }.Concat(CircleFindRoi.Ports).Concat(CircleFindAssist.Ports).ToArray(),
+            CircleFindSchema.Outputs, new ToolPresentation(Array.Empty<FieldPresentation>()),
             workflowImageInputId: CircleFindSchema.ImageInput, outputDisplay: CircleFindSchema.OutputDisplay);
 
     private static ResultProjectionDescriptor BuildProjection()

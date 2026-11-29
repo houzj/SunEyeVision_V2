@@ -1,4 +1,6 @@
+using System;
 using System.ComponentModel;
+using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
 using SunEyeVision.Plugin.Contracts;
@@ -32,9 +34,18 @@ public sealed class CircleFindParameterEditor : UserControl, IToolSettingsView, 
         ObjectDisposedException.ThrowIf(_disposed, this);
         ArgumentNullException.ThrowIfNull(draft);
         ArgumentNullException.ThrowIfNull(options);
-        // 输入区落在 schema 真实存在的页/组：图像输入属于「运行参数/边缘与卡尺」所在的检测输入，
-        // 由宿主 InputSection 提供；不指定时使用运行参数页首组。
-        _editor.Bind(draft, options with { InputSection = options.InputSection ?? "边缘与卡尺" });
+        // 原厂三页签：基本参数（图像输入 + ROI区域）/ 运行参数 / 结果显示。
+        // 图像输入落在「基本参数」页首（原厂 ImageSourceGroup），ROI 组与位置修正
+        // 由框架按 CircleFindRoi.RoiEdit 声明在「ROI区域」节点行内创建。
+        _editor.Bind(draft, options with
+        {
+            InputSection = options.InputSection ?? "基本参数",
+            PageOnlyPages = (options.PageOnlyPages ?? Array.Empty<string>())
+                .Concat(new[] { "基本参数", "运行参数", "结果显示" })
+                .Distinct(StringComparer.Ordinal)
+                .ToArray(),
+            ComposeRoiFromDeclaration = true
+        });
     }
 
     public FrameworkElement View => this;

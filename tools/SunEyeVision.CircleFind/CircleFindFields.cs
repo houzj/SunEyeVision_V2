@@ -7,14 +7,29 @@ using SunEyeVision.Plugin.Contracts;
 namespace SunEyeVision.Tool.CircleFind.Runtime;
 
 /// <summary>
-/// 圆查找字段身份与页签布局。原厂三页签（<c>resources.json:41-51</c>）：
-/// Tab_Basic Params（图像/ROI 输入，本方由输入端口承载）、Tab_Run Params（运行参数）、
-/// ResultShow（结果判断）。字段默认值来自 <c>parameters.json</c>，范围/枚举来自
-/// <c>CircleFindParam.cs</c>。页签/分组按 uiControls 顺序与控件名映射，逐项见交接单。
+/// 圆查找字段身份与页签布局。原厂三页签（<c>IMVSCircleFindModuAlgorithmTab.xml:4/36/383</c>）：
+/// Tab_Basic Params（图像输入 + ROI 区域组）、Tab_Run Params（平铺一行，底部「高级参数」折叠）、
+/// ResultShow（结果判断 + 图像显示）。
+/// 文案按取证文档 13.12「XML DisplayName 键 → zh-cn.xaml」逐键落实；
+/// 显隐/折叠按 13.6（高级参数折叠 4 行）与 13.12（初定位才显示 CCD 两行）。
 /// </summary>
 public static class CircleFindFields
 {
+    // 基本参数（Tab_Basic Params）
+    /// <summary>
+    /// 原厂 <c>ROISelecter Name="RoiType"</c> 节点
+    /// （<c>IMVSCircleFindModuAlgorithmTab.xml:18-22</c>，形状 整图 + Box + CircleCaliper + SectorCaliper）；
+    /// 旧方案缺省 0。
+    /// </summary>
+    public const string RoiType = "RoiType";
+    /// <summary>原厂 <c>AssistGroup</c> 的启用开关「位置修正」。</summary>
+    public const string PositionCorrectionEnabled = "roi.position-correction";
+
     // 运行参数（Tab_Run Params）
+    /// <summary>原厂 RangRadius 的成对行：最小半径（默认 10，1..10000）。</summary>
+    public const string RadiusRangeMin = "radius-range-min";
+    /// <summary>原厂 RangRadius 的成对行：最大半径（默认 100，1..10000）。</summary>
+    public const string RadiusRangeMax = "radius-range-max";
     public const string FindMode = "find-mode";
     public const string EdgePolarity = "edge-polarity";
     public const string EdgeThresh = "edge-thresh";
@@ -45,10 +60,14 @@ public static class CircleFindFields
     public const string FitPointsLimitLow = "fitpoints-limit-low";
     public const string FitPointsLimitHigh = "fitpoints-limit-high";
 
+    private const string BasicPage = "基本参数";
+    private const string RoiSection = "ROI区域";
     private const string RunPage = "运行参数";
+    /// <summary>原厂运行参数页只有一个 Category、平铺无分组标题（13.4 实机）。</summary>
+    private const string RunSection = "运行参数";
+    /// <summary>原厂 Expand 折叠区：底部「高级参数 ⌄」，展开后显示 4 行（13.6 实机）。</summary>
+    private const string AdvancedSection = "高级参数";
     private const string ResultPage = "结果显示";
-    private const string EdgeSection = "边缘与卡尺";
-    private const string LocateSection = "定位与拟合";
     private const string JudgeSection = "结果判断";
 
     private static readonly TypeRef Boolean = TypeRef.ScalarOf(ScalarKind.Boolean);
@@ -61,112 +80,141 @@ public static class CircleFindFields
     private static IReadOnlyDictionary<string, string> CodeLabels(params (string Code, string Label)[] labels)
         => labels.ToDictionary(item => item.Code, item => item.Label, StringComparer.Ordinal);
 
+    // 13.12：FindMode = 最强 / 最后一条 / 第一条。
     private static readonly string[] FindModeCodes = { "1", "2", "3" };
     private static readonly IReadOnlyDictionary<string, string> FindModeLabels =
-        CodeLabels(("1", "最强"), ("2", "最后"), ("3", "第一条"));
+        CodeLabels(("1", "最强"), ("2", "最后一条"), ("3", "第一条"));
+    // 13.12：EdgePolarity = 从黑到白 / 从白到黑 / 任意极性。
     private static readonly string[] EdgePolarityCodes = { "1", "2", "3" };
     private static readonly IReadOnlyDictionary<string, string> EdgePolarityLabels =
-        CodeLabels(("1", "黑到白"), ("2", "白到黑"), ("3", "任意极性"));
+        CodeLabels(("1", "从黑到白"), ("2", "从白到黑"), ("3", "任意极性"));
+    // 13.12：InitType 只有两项，界面叫「全局 / 局部」。
     private static readonly string[] InitTypeCodes = { "1", "2" };
     private static readonly IReadOnlyDictionary<string, string> InitTypeLabels =
-        CodeLabels(("1", "全局ALS"), ("2", "局部LLS"));
+        CodeLabels(("1", "全局"), ("2", "局部"));
+    // 13.12：FitFun = 最小二乘 / huber / tukey（后两项小写）。
     private static readonly string[] FitFunCodes = { "1", "2", "3" };
     private static readonly IReadOnlyDictionary<string, string> FitFunLabels =
-        CodeLabels(("1", "最小二乘"), ("2", "Huber"), ("3", "Tukey"));
+        CodeLabels(("1", "最小二乘"), ("2", "huber"), ("3", "tukey"));
 
-    public static ToolSchema Schema { get; } = new(new[]
+    public static ToolSchema Schema { get; } = new(
+        new[]
+        {
+            // Tab_Basic Params / ROI区域
+            new Port(RoiType, Integer, Storage: NumericStorage.Int32, EditModes: FieldEditModes.Constant),
+            new Port(PositionCorrectionEnabled, Boolean, EditModes: FieldEditModes.Constant),
+            new Port(CircleFindRoi.LocalDocumentId, RoiDocumentValue.Declaration,
+                Required: false, EditModes: FieldEditModes.Constant),
+            // Tab_Run Params / 扇环半径（原厂首行成对参数，不可订阅）
+            new Port(RadiusRangeMin, Integer, Storage: NumericStorage.Int32, EditModes: FieldEditModes.Constant),
+            new Port(RadiusRangeMax, Integer, Storage: NumericStorage.Int32, EditModes: FieldEditModes.Constant),
+            // Tab_Run Params / 边缘与卡尺
+            new Port(FindMode, Text, Choices: CodeChoice(FindModeCodes), EditModes: FieldEditModes.Constant),
+            new Port(EdgePolarity, Text, Choices: CodeChoice(EdgePolarityCodes), EditModes: FieldEditModes.Constant),
+            new Port(EdgeThresh, Integer, Storage: NumericStorage.Int32, EditModes: FieldEditModes.Constant | FieldEditModes.Reference),
+            new Port(EdgeWidth, Integer, Storage: NumericStorage.Int32, EditModes: FieldEditModes.Constant | FieldEditModes.Reference),
+            new Port(RadNum, Integer, Storage: NumericStorage.Int32, EditModes: FieldEditModes.Constant),
+            new Port(RejectNum, Integer, Storage: NumericStorage.Int32, EditModes: FieldEditModes.Constant | FieldEditModes.Reference),
+            // Tab_Run Params / 定位与拟合
+            new Port(CoarseDetectFlag, Boolean, EditModes: FieldEditModes.Constant),
+            new Port(CcdSampleScale, Integer, Storage: NumericStorage.Int32, EditModes: FieldEditModes.Constant),
+            new Port(CcdCircleThresh, Integer, Storage: NumericStorage.Int32, EditModes: FieldEditModes.Constant),
+            // 高级参数折叠区（原厂 Expand）
+            new Port(RejectDist, Integer, Storage: NumericStorage.Int32, EditModes: FieldEditModes.Constant | FieldEditModes.Reference),
+            new Port(ProLength, Integer, Storage: NumericStorage.Int32, EditModes: FieldEditModes.Constant | FieldEditModes.Reference),
+            new Port(InitType, Text, Choices: CodeChoice(InitTypeCodes), EditModes: FieldEditModes.Constant),
+            new Port(FitFun, Text, Choices: CodeChoice(FitFunCodes), EditModes: FieldEditModes.Constant),
+            // ResultShow / 结果判断
+            new Port(RadiusLimitEnable, Boolean, EditModes: FieldEditModes.Constant),
+            new Port(RadiusLimitLow, Number, Storage: NumericStorage.Float32, EditModes: FieldEditModes.Constant),
+            new Port(RadiusLimitHigh, Number, Storage: NumericStorage.Float32, EditModes: FieldEditModes.Constant),
+            new Port(CenterXLimitEnable, Boolean, EditModes: FieldEditModes.Constant),
+            new Port(CenterXLimitLow, Number, Storage: NumericStorage.Float32, EditModes: FieldEditModes.Constant),
+            new Port(CenterXLimitHigh, Number, Storage: NumericStorage.Float32, EditModes: FieldEditModes.Constant),
+            new Port(CenterYLimitEnable, Boolean, EditModes: FieldEditModes.Constant),
+            new Port(CenterYLimitLow, Number, Storage: NumericStorage.Float32, EditModes: FieldEditModes.Constant),
+            new Port(CenterYLimitHigh, Number, Storage: NumericStorage.Float32, EditModes: FieldEditModes.Constant),
+            new Port(FitErrorLimitEnable, Boolean, EditModes: FieldEditModes.Constant),
+            new Port(FitErrorLimitLow, Number, Storage: NumericStorage.Float32, EditModes: FieldEditModes.Constant),
+            new Port(FitErrorLimitHigh, Number, Storage: NumericStorage.Float32, EditModes: FieldEditModes.Constant),
+            new Port(FitPointsLimitEnable, Boolean, EditModes: FieldEditModes.Constant),
+            new Port(FitPointsLimitLow, Integer, Storage: NumericStorage.Int32, EditModes: FieldEditModes.Constant),
+            new Port(FitPointsLimitHigh, Integer, Storage: NumericStorage.Int32, EditModes: FieldEditModes.Constant)
+        }
+        .Concat(CircleFindRoi.Ports)
+        .Concat(CircleFindAssist.Ports)
+        .ToArray(), Array.Empty<Port>(), new ToolPresentation(new[]
     {
+        // Tab_Basic Params / ROI区域：ROISelecter 节点行 + 位置修正开关。
+        new FieldPresentation(RoiType, "形状", RoiSection, 50, FieldEditorKind.Scalar, null, null, DeclaredFieldTemplateKey.ROISelecter)
+        { Layout = new(BasicPage, RoiSection, AllowReference: false) },
+        new FieldPresentation(PositionCorrectionEnabled, "位置修正", RoiSection, 51, FieldEditorKind.Scalar, null, null, DeclaredFieldTemplateKey.Boolean)
+        { Layout = new(BasicPage, RoiSection, AllowReference: false) },
+        // Tab_Run Params / 首行成对参数：扇环半径（最小 10 / 最大 100，1..10000，不可订阅）。
+        new FieldPresentation(RadiusRangeMin, "最小半径", RunSection, 0, FieldEditorKind.Scalar, null, null, DeclaredFieldTemplateKey.IntegerBettween)
+        { Layout = new(RunPage, RunSection, NoHeader: true, PairWith: RadiusRangeMax, Minimum: 1, Maximum: 10000, DecimalPlaces: 0, Increment: 1, PairMinimum: 1, PairMaximum: 10000, PairDisplayName: "扇环半径", AllowReference: false) },
+        new FieldPresentation(RadiusRangeMax, "最大半径", RunSection, 1, FieldEditorKind.Scalar, null, null, DeclaredFieldTemplateKey.Integer)
+        { Layout = new(RunPage, RunSection, NoHeader: true, Minimum: 1, Maximum: 10000, DecimalPlaces: 0, Increment: 1, AllowReference: false) },
         // Tab_Run Params / 边缘与卡尺
-        new Port(FindMode, Text, Choices: CodeChoice(FindModeCodes), EditModes: FieldEditModes.Constant),
-        new Port(EdgePolarity, Text, Choices: CodeChoice(EdgePolarityCodes), EditModes: FieldEditModes.Constant),
-        new Port(EdgeThresh, Integer, Storage: NumericStorage.Int32, EditModes: FieldEditModes.Constant),
-        new Port(EdgeWidth, Integer, Storage: NumericStorage.Int32, EditModes: FieldEditModes.Constant),
-        new Port(RadNum, Integer, Storage: NumericStorage.Int32, EditModes: FieldEditModes.Constant),
-        new Port(RejectNum, Integer, Storage: NumericStorage.Int32, EditModes: FieldEditModes.Constant),
+        new FieldPresentation(FindMode, "边缘类型", RunSection, 2, FieldEditorKind.Choice, FindModeCodes, FindModeLabels, DeclaredFieldTemplateKey.Enumeration)
+        { Layout = new(RunPage, RunSection, NoHeader: true, AllowReference: false) },
+        new FieldPresentation(EdgePolarity, "边缘极性", RunSection, 3, FieldEditorKind.Choice, EdgePolarityCodes, EdgePolarityLabels, DeclaredFieldTemplateKey.Enumeration)
+        { Layout = new(RunPage, RunSection, NoHeader: true, AllowReference: false) },
+        new FieldPresentation(EdgeThresh, "边缘阈值", RunSection, 4, FieldEditorKind.Scalar, null, null, DeclaredFieldTemplateKey.Integer)
+        { Layout = new(RunPage, RunSection, NoHeader: true, AllowReference: true, Minimum: 1, Maximum: 255, DecimalPlaces: 0, Increment: 1) },
+        new FieldPresentation(EdgeWidth, "滤波尺寸", RunSection, 5, FieldEditorKind.Scalar, null, null, DeclaredFieldTemplateKey.Integer)
+        { Layout = new(RunPage, RunSection, NoHeader: true, AllowReference: true, Minimum: 1, Maximum: 50, DecimalPlaces: 0, Increment: 1) },
+        new FieldPresentation(RadNum, "卡尺数量", RunSection, 6, FieldEditorKind.Scalar, null, null, DeclaredFieldTemplateKey.Integer)
+        { Layout = new(RunPage, RunSection, NoHeader: true, AllowReference: false, Minimum: 3, Maximum: 1000, DecimalPlaces: 0, Increment: 1) },
+        new FieldPresentation(RejectNum, "剔除点数", RunSection, 7, FieldEditorKind.Scalar, null, null, DeclaredFieldTemplateKey.Integer)
+        { Layout = new(RunPage, RunSection, NoHeader: true, AllowReference: true, Minimum: 0, Maximum: 997, DecimalPlaces: 0, Increment: 1) },
         // Tab_Run Params / 定位与拟合
-        new Port(CoarseDetectFlag, Boolean, EditModes: FieldEditModes.Constant),
-        new Port(CcdSampleScale, Integer, Storage: NumericStorage.Int32, EditModes: FieldEditModes.Constant),
-        new Port(CcdCircleThresh, Integer, Storage: NumericStorage.Int32, EditModes: FieldEditModes.Constant),
-        new Port(RejectDist, Integer, Storage: NumericStorage.Int32, EditModes: FieldEditModes.Constant),
-        new Port(ProLength, Integer, Storage: NumericStorage.Int32, EditModes: FieldEditModes.Constant),
-        new Port(InitType, Text, Choices: CodeChoice(InitTypeCodes), EditModes: FieldEditModes.Constant),
-        new Port(FitFun, Text, Choices: CodeChoice(FitFunCodes), EditModes: FieldEditModes.Constant),
-        // ResultShow / 结果判断
-        new Port(RadiusLimitEnable, Boolean, EditModes: FieldEditModes.Constant),
-        new Port(RadiusLimitLow, Number, Storage: NumericStorage.Float32, EditModes: FieldEditModes.Constant),
-        new Port(RadiusLimitHigh, Number, Storage: NumericStorage.Float32, EditModes: FieldEditModes.Constant),
-        new Port(CenterXLimitEnable, Boolean, EditModes: FieldEditModes.Constant),
-        new Port(CenterXLimitLow, Number, Storage: NumericStorage.Float32, EditModes: FieldEditModes.Constant),
-        new Port(CenterXLimitHigh, Number, Storage: NumericStorage.Float32, EditModes: FieldEditModes.Constant),
-        new Port(CenterYLimitEnable, Boolean, EditModes: FieldEditModes.Constant),
-        new Port(CenterYLimitLow, Number, Storage: NumericStorage.Float32, EditModes: FieldEditModes.Constant),
-        new Port(CenterYLimitHigh, Number, Storage: NumericStorage.Float32, EditModes: FieldEditModes.Constant),
-        new Port(FitErrorLimitEnable, Boolean, EditModes: FieldEditModes.Constant),
-        new Port(FitErrorLimitLow, Number, Storage: NumericStorage.Float32, EditModes: FieldEditModes.Constant),
-        new Port(FitErrorLimitHigh, Number, Storage: NumericStorage.Float32, EditModes: FieldEditModes.Constant),
-        new Port(FitPointsLimitEnable, Boolean, EditModes: FieldEditModes.Constant),
-        new Port(FitPointsLimitLow, Integer, Storage: NumericStorage.Int32, EditModes: FieldEditModes.Constant),
-        new Port(FitPointsLimitHigh, Integer, Storage: NumericStorage.Int32, EditModes: FieldEditModes.Constant)
-    }, Array.Empty<Port>(), new ToolPresentation(new[]
-    {
-        // Tab_Run Params / 边缘与卡尺
-        new FieldPresentation(FindMode, "边缘类型", EdgeSection, 0, FieldEditorKind.Choice, FindModeCodes, FindModeLabels, DeclaredFieldTemplateKey.Enumeration)
-        { Layout = new(RunPage, EdgeSection, AllowReference: false) },
-        new FieldPresentation(EdgePolarity, "边缘极性", EdgeSection, 1, FieldEditorKind.Choice, EdgePolarityCodes, EdgePolarityLabels, DeclaredFieldTemplateKey.Enumeration)
-        { Layout = new(RunPage, EdgeSection, AllowReference: false) },
-        new FieldPresentation(EdgeThresh, "边缘阈值", EdgeSection, 2, FieldEditorKind.Scalar, null, null, DeclaredFieldTemplateKey.Integer)
-        { Layout = new(RunPage, EdgeSection, AllowReference: false, Minimum: 0, Maximum: 255, DecimalPlaces: 0, Increment: 1) },
-        new FieldPresentation(EdgeWidth, "滤波尺寸", EdgeSection, 3, FieldEditorKind.Scalar, null, null, DeclaredFieldTemplateKey.Integer)
-        { Layout = new(RunPage, EdgeSection, AllowReference: false, Minimum: 1, Maximum: 50, DecimalPlaces: 0, Increment: 1) },
-        new FieldPresentation(RadNum, "卡尺数量", EdgeSection, 4, FieldEditorKind.Scalar, null, null, DeclaredFieldTemplateKey.Integer)
-        { Layout = new(RunPage, EdgeSection, AllowReference: false, Minimum: 3, Maximum: 1000, DecimalPlaces: 0, Increment: 1) },
-        new FieldPresentation(RejectNum, "剔除点数", EdgeSection, 5, FieldEditorKind.Scalar, null, null, DeclaredFieldTemplateKey.Integer)
-        { Layout = new(RunPage, EdgeSection, AllowReference: false, Minimum: 0, Maximum: 997, DecimalPlaces: 0, Increment: 1) },
-        // Tab_Run Params / 定位与拟合
-        new FieldPresentation(CoarseDetectFlag, "初定位", LocateSection, 10, FieldEditorKind.Scalar, null, null, DeclaredFieldTemplateKey.BooleanTips)
-        { Layout = new(RunPage, LocateSection, AllowReference: false, BooleanTips: new("启用", "关闭")) },
-        new FieldPresentation(CcdSampleScale, "下采样系数", LocateSection, 11, FieldEditorKind.Scalar, null, null, DeclaredFieldTemplateKey.Integer)
-        { Layout = new(RunPage, LocateSection, AllowReference: false, Minimum: 1, Maximum: 8, DecimalPlaces: 0, Increment: 1) },
-        new FieldPresentation(CcdCircleThresh, "圆定位敏感度", LocateSection, 12, FieldEditorKind.Scalar, null, null, DeclaredFieldTemplateKey.Integer)
-        { Layout = new(RunPage, LocateSection, AllowReference: false, Minimum: 1, Maximum: 1000, DecimalPlaces: 0, Increment: 1) },
-        new FieldPresentation(RejectDist, "剔除距离", LocateSection, 13, FieldEditorKind.Scalar, null, null, DeclaredFieldTemplateKey.Integer)
-        { Layout = new(RunPage, LocateSection, AllowReference: false, Minimum: 1, Maximum: 1000, DecimalPlaces: 0, Increment: 1) },
-        new FieldPresentation(ProLength, "投影宽度", LocateSection, 14, FieldEditorKind.Scalar, null, null, DeclaredFieldTemplateKey.Integer)
-        { Layout = new(RunPage, LocateSection, AllowReference: false, Minimum: 1, Maximum: 500, DecimalPlaces: 0, Increment: 1) },
-        new FieldPresentation(InitType, "初始拟合", LocateSection, 15, FieldEditorKind.Choice, InitTypeCodes, InitTypeLabels, DeclaredFieldTemplateKey.Enumeration)
-        { Layout = new(RunPage, LocateSection, AllowReference: false) },
-        new FieldPresentation(FitFun, "拟合方式", LocateSection, 16, FieldEditorKind.Choice, FitFunCodes, FitFunLabels, DeclaredFieldTemplateKey.Enumeration)
-        { Layout = new(RunPage, LocateSection, AllowReference: false) },
+        new FieldPresentation(CoarseDetectFlag, "初定位", RunSection, 8, FieldEditorKind.Scalar, null, null, DeclaredFieldTemplateKey.BooleanTips)
+        { Layout = new(RunPage, RunSection, NoHeader: true, AllowReference: false, BooleanTips: new("启用", "关闭")) },
+        // 13.12：下采样系数 / 圆定位敏感度只在「初定位」开启时出现。
+        new FieldPresentation(CcdSampleScale, "下采样系数", RunSection, 9, FieldEditorKind.Scalar, null, null, DeclaredFieldTemplateKey.Integer)
+        { Layout = new(RunPage, RunSection, new(CoarseDetectFlag, true), NoHeader: true, AllowReference: false, Minimum: 1, Maximum: 8, DecimalPlaces: 0, Increment: 1) },
+        new FieldPresentation(CcdCircleThresh, "圆定位敏感度", RunSection, 10, FieldEditorKind.Scalar, null, null, DeclaredFieldTemplateKey.Integer)
+        { Layout = new(RunPage, RunSection, new(CoarseDetectFlag, true), NoHeader: true, AllowReference: false, Minimum: 1, Maximum: 1000, DecimalPlaces: 0, Increment: 1) },
+        // 原厂 Expand 折叠区：底部「高级参数 ⌄」，4 行（13.6 实机）。
+        new FieldPresentation(RejectDist, "剔除距离", AdvancedSection, 20, FieldEditorKind.Scalar, null, null, DeclaredFieldTemplateKey.Integer)
+        { Layout = new(RunPage, AdvancedSection, AllowReference: true, Advanced: true, Minimum: 1, Maximum: 1000, DecimalPlaces: 0, Increment: 1) },
+        new FieldPresentation(ProLength, "投影宽度", AdvancedSection, 21, FieldEditorKind.Scalar, null, null, DeclaredFieldTemplateKey.Integer)
+        { Layout = new(RunPage, AdvancedSection, AllowReference: true, Advanced: true, Minimum: 1, Maximum: 500, DecimalPlaces: 0, Increment: 1) },
+        new FieldPresentation(InitType, "初始拟合", AdvancedSection, 22, FieldEditorKind.Choice, InitTypeCodes, InitTypeLabels, DeclaredFieldTemplateKey.Enumeration)
+        { Layout = new(RunPage, AdvancedSection, AllowReference: false, Advanced: true) },
+        new FieldPresentation(FitFun, "拟合方式", AdvancedSection, 23, FieldEditorKind.Choice, FitFunCodes, FitFunLabels, DeclaredFieldTemplateKey.Enumeration)
+        { Layout = new(RunPage, AdvancedSection, AllowReference: false, Advanced: true) },
         // ResultShow / 结果判断（原厂 LimitEnable + FloatBettween/IntegerBettween）
-        new FieldPresentation(RadiusLimitEnable, "半径判断", JudgeSection, 20, FieldEditorKind.Scalar, null, null, DeclaredFieldTemplateKey.BooleanTips)
+        new FieldPresentation(RadiusLimitEnable, "半径判断", JudgeSection, 24, FieldEditorKind.Scalar, null, null, DeclaredFieldTemplateKey.BooleanTips)
         { Layout = new(ResultPage, JudgeSection, AllowReference: false, BooleanTips: new("启用", "关闭")) },
-        new FieldPresentation(RadiusLimitLow, "半径范围下限", JudgeSection, 21, FieldEditorKind.Scalar, null, null, DeclaredFieldTemplateKey.FloatBettween)
+        new FieldPresentation(RadiusLimitLow, "半径范围下限", JudgeSection, 25, FieldEditorKind.Scalar, null, null, DeclaredFieldTemplateKey.FloatBettween)
         { Layout = new(ResultPage, JudgeSection, new(RadiusLimitEnable, true), PairWith: RadiusLimitHigh, Minimum: 0, Maximum: 99999, DecimalPlaces: 2, Increment: 1, PairMinimum: 0, PairMaximum: 99999, PairDisplayName: "半径范围") },
-        new FieldPresentation(RadiusLimitHigh, "半径范围上限", JudgeSection, 22, FieldEditorKind.Scalar, null, null, DeclaredFieldTemplateKey.Float)
+        new FieldPresentation(RadiusLimitHigh, "半径范围上限", JudgeSection, 26, FieldEditorKind.Scalar, null, null, DeclaredFieldTemplateKey.Float)
         { Layout = new(ResultPage, JudgeSection, new(RadiusLimitEnable, true), Minimum: 0, Maximum: 99999, DecimalPlaces: 2, Increment: 1) },
-        new FieldPresentation(CenterXLimitEnable, "圆心X判断", JudgeSection, 23, FieldEditorKind.Scalar, null, null, DeclaredFieldTemplateKey.BooleanTips)
+        new FieldPresentation(CenterXLimitEnable, "圆心X判断", JudgeSection, 27, FieldEditorKind.Scalar, null, null, DeclaredFieldTemplateKey.BooleanTips)
         { Layout = new(ResultPage, JudgeSection, AllowReference: false, BooleanTips: new("启用", "关闭")) },
-        new FieldPresentation(CenterXLimitLow, "圆心X范围下限", JudgeSection, 24, FieldEditorKind.Scalar, null, null, DeclaredFieldTemplateKey.FloatBettween)
+        new FieldPresentation(CenterXLimitLow, "圆心X范围下限", JudgeSection, 28, FieldEditorKind.Scalar, null, null, DeclaredFieldTemplateKey.FloatBettween)
         { Layout = new(ResultPage, JudgeSection, new(CenterXLimitEnable, true), PairWith: CenterXLimitHigh, Minimum: -99999, Maximum: 99999, DecimalPlaces: 2, Increment: 1, PairMinimum: -99999, PairMaximum: 99999, PairDisplayName: "圆心X范围") },
-        new FieldPresentation(CenterXLimitHigh, "圆心X范围上限", JudgeSection, 25, FieldEditorKind.Scalar, null, null, DeclaredFieldTemplateKey.Float)
+        new FieldPresentation(CenterXLimitHigh, "圆心X范围上限", JudgeSection, 29, FieldEditorKind.Scalar, null, null, DeclaredFieldTemplateKey.Float)
         { Layout = new(ResultPage, JudgeSection, new(CenterXLimitEnable, true), Minimum: -99999, Maximum: 99999, DecimalPlaces: 2, Increment: 1) },
-        new FieldPresentation(CenterYLimitEnable, "圆心Y判断", JudgeSection, 26, FieldEditorKind.Scalar, null, null, DeclaredFieldTemplateKey.BooleanTips)
+        new FieldPresentation(CenterYLimitEnable, "圆心Y判断", JudgeSection, 30, FieldEditorKind.Scalar, null, null, DeclaredFieldTemplateKey.BooleanTips)
         { Layout = new(ResultPage, JudgeSection, AllowReference: false, BooleanTips: new("启用", "关闭")) },
-        new FieldPresentation(CenterYLimitLow, "圆心Y范围下限", JudgeSection, 27, FieldEditorKind.Scalar, null, null, DeclaredFieldTemplateKey.FloatBettween)
+        new FieldPresentation(CenterYLimitLow, "圆心Y范围下限", JudgeSection, 31, FieldEditorKind.Scalar, null, null, DeclaredFieldTemplateKey.FloatBettween)
         { Layout = new(ResultPage, JudgeSection, new(CenterYLimitEnable, true), PairWith: CenterYLimitHigh, Minimum: -99999, Maximum: 99999, DecimalPlaces: 2, Increment: 1, PairMinimum: -99999, PairMaximum: 99999, PairDisplayName: "圆心Y范围") },
-        new FieldPresentation(CenterYLimitHigh, "圆心Y范围上限", JudgeSection, 28, FieldEditorKind.Scalar, null, null, DeclaredFieldTemplateKey.Float)
+        new FieldPresentation(CenterYLimitHigh, "圆心Y范围上限", JudgeSection, 32, FieldEditorKind.Scalar, null, null, DeclaredFieldTemplateKey.Float)
         { Layout = new(ResultPage, JudgeSection, new(CenterYLimitEnable, true), Minimum: -99999, Maximum: 99999, DecimalPlaces: 2, Increment: 1) },
-        new FieldPresentation(FitErrorLimitEnable, "拟合误差判断", JudgeSection, 29, FieldEditorKind.Scalar, null, null, DeclaredFieldTemplateKey.BooleanTips)
+        new FieldPresentation(FitErrorLimitEnable, "拟合误差判断", JudgeSection, 33, FieldEditorKind.Scalar, null, null, DeclaredFieldTemplateKey.BooleanTips)
         { Layout = new(ResultPage, JudgeSection, AllowReference: false, BooleanTips: new("启用", "关闭")) },
-        new FieldPresentation(FitErrorLimitLow, "拟合误差范围下限", JudgeSection, 30, FieldEditorKind.Scalar, null, null, DeclaredFieldTemplateKey.FloatBettween)
+        new FieldPresentation(FitErrorLimitLow, "拟合误差范围下限", JudgeSection, 34, FieldEditorKind.Scalar, null, null, DeclaredFieldTemplateKey.FloatBettween)
         { Layout = new(ResultPage, JudgeSection, new(FitErrorLimitEnable, true), PairWith: FitErrorLimitHigh, Minimum: 0, Maximum: 100, DecimalPlaces: 2, Increment: 1, PairMinimum: 0, PairMaximum: 100, PairDisplayName: "拟合误差范围") },
-        new FieldPresentation(FitErrorLimitHigh, "拟合误差范围上限", JudgeSection, 31, FieldEditorKind.Scalar, null, null, DeclaredFieldTemplateKey.Float)
+        new FieldPresentation(FitErrorLimitHigh, "拟合误差范围上限", JudgeSection, 35, FieldEditorKind.Scalar, null, null, DeclaredFieldTemplateKey.Float)
         { Layout = new(ResultPage, JudgeSection, new(FitErrorLimitEnable, true), Minimum: 0, Maximum: 100, DecimalPlaces: 2, Increment: 1) },
-        new FieldPresentation(FitPointsLimitEnable, "拟合点数判断", JudgeSection, 32, FieldEditorKind.Scalar, null, null, DeclaredFieldTemplateKey.BooleanTips)
+        new FieldPresentation(FitPointsLimitEnable, "拟合点数判断", JudgeSection, 36, FieldEditorKind.Scalar, null, null, DeclaredFieldTemplateKey.BooleanTips)
         { Layout = new(ResultPage, JudgeSection, AllowReference: false, BooleanTips: new("启用", "关闭")) },
-        new FieldPresentation(FitPointsLimitLow, "拟合点数范围下限", JudgeSection, 33, FieldEditorKind.Scalar, null, null, DeclaredFieldTemplateKey.IntegerBettween)
+        new FieldPresentation(FitPointsLimitLow, "拟合点数范围下限", JudgeSection, 37, FieldEditorKind.Scalar, null, null, DeclaredFieldTemplateKey.IntegerBettween)
         { Layout = new(ResultPage, JudgeSection, new(FitPointsLimitEnable, true), PairWith: FitPointsLimitHigh, Minimum: 3, Maximum: 99999, DecimalPlaces: 0, Increment: 1, PairMinimum: 3, PairMaximum: 99999, PairDisplayName: "拟合点数范围") },
-        new FieldPresentation(FitPointsLimitHigh, "拟合点数范围上限", JudgeSection, 34, FieldEditorKind.Scalar, null, null, DeclaredFieldTemplateKey.Integer)
+        new FieldPresentation(FitPointsLimitHigh, "拟合点数范围上限", JudgeSection, 38, FieldEditorKind.Scalar, null, null, DeclaredFieldTemplateKey.Integer)
         { Layout = new(ResultPage, JudgeSection, new(FitPointsLimitEnable, true), Minimum: 3, Maximum: 99999, DecimalPlaces: 0, Increment: 1) }
     }));
 
@@ -175,6 +223,9 @@ public static class CircleFindFields
         ArgumentNullException.ThrowIfNull(settings);
         return new(Schema.Inputs, new Dictionary<string, object?>(StringComparer.Ordinal)
         {
+            [RoiType] = (long)settings.RoiType,
+            [PositionCorrectionEnabled] = settings.PositionCorrectionEnabled,
+            [RadiusRangeMin] = (long)settings.RadiusRangeMin, [RadiusRangeMax] = (long)settings.RadiusRangeMax,
             [FindMode] = settings.FindMode.ToString(CultureInfo.InvariantCulture),
             [EdgePolarity] = settings.EdgePolarity.ToString(CultureInfo.InvariantCulture),
             [EdgeThresh] = (long)settings.EdgeThresh, [EdgeWidth] = (long)settings.EdgeWidth,
@@ -201,6 +252,8 @@ public static class CircleFindFields
         int C(string id) => ToCode(candidate.Get<string>(id), id);
         var result = new CircleFindSettings
         {
+            RoiType = I(RoiType), PositionCorrectionEnabled = candidate.Get<bool>(PositionCorrectionEnabled),
+            RadiusRangeMin = (int)I(RadiusRangeMin), RadiusRangeMax = (int)I(RadiusRangeMax),
             FindMode = C(FindMode), EdgePolarity = C(EdgePolarity), EdgeThresh = (int)I(EdgeThresh),
             EdgeWidth = (int)I(EdgeWidth), RadNum = (int)I(RadNum), RejectNum = (int)I(RejectNum),
             CoarseDetectFlag = candidate.Get<bool>(CoarseDetectFlag), CcdSampleScale = (int)I(CcdSampleScale),

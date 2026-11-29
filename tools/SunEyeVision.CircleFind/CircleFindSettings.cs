@@ -9,9 +9,17 @@ namespace SunEyeVision.Tool.CircleFind.Runtime;
 /// </summary>
 public sealed record CircleFindSettings : IToolSettings<CircleFindSettings>
 {
+    /// <summary>原厂 ROISelecter 的形状类型（<c>RoiType</c>）：0 绘制/缺省，按形状枚举取值。</summary>
+    public long RoiType { get; init; }
+    /// <summary>原厂 AssistGroup 开关「位置修正」。</summary>
+    public bool PositionCorrectionEnabled { get; init; }
+    /// <summary>原厂 RangRadius 的下限（最小半径），默认 10，范围 [1,10000]。</summary>
+    public int RadiusRangeMin { get; init; } = 10;
+    /// <summary>原厂 RangRadius 的上限（最大半径），默认 100，范围 [1,10000]。</summary>
+    public int RadiusRangeMax { get; init; } = 100;
     /// <summary>原厂 FindMode（边缘类型）：1=最强 2=最后一条 3=第一条。</summary>
     public int FindMode { get; init; } = 1;
-    /// <summary>原厂 EdgePolarity（边缘极性）：1=黑到白 2=白到黑 3=任意极性。</summary>
+    /// <summary>原厂 EdgePolarity（边缘极性）：1=从黑到白 2=从白到黑 3=任意极性。</summary>
     public int EdgePolarity { get; init; } = 3;
     /// <summary>原厂 EdgeThresh（边缘阈值），范围 [0,255]。</summary>
     public int EdgeThresh { get; init; } = 15;
@@ -65,8 +73,12 @@ public sealed record CircleFindSettings : IToolSettings<CircleFindSettings>
         }
         Range(CircleFindFields.FindMode, FindMode, 1, 3);
         Range(CircleFindFields.EdgePolarity, EdgePolarity, 1, 3);
-        Range(CircleFindFields.EdgeThresh, EdgeThresh, 0, 255);
+        Range(CircleFindFields.EdgeThresh, EdgeThresh, 1, 255);
         Range(CircleFindFields.EdgeWidth, EdgeWidth, 1, 50);
+        Range(CircleFindFields.RadiusRangeMin, RadiusRangeMin, 1, 10000);
+        Range(CircleFindFields.RadiusRangeMax, RadiusRangeMax, 1, 10000);
+        if (RadiusRangeMin > RadiusRangeMax)
+            errors.Add(new("CIRCLEFIND_SETTINGS_INVALID", "扇环半径下限不能大于上限。", CircleFindFields.RadiusRangeMin));
         Range(CircleFindFields.RadNum, RadNum, 3, 1000);
         Range(CircleFindFields.RejectNum, RejectNum, 0, 997);
         Range(CircleFindFields.CcdSampleScale, CcdSampleScale, 1, 8);

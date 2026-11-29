@@ -23,7 +23,7 @@ public sealed class PresentationProbeDefinition : IToolDefinition<WorkspaceProbe
     public string ToolId=>"PresentationProbe";
     public ToolCatalogDescriptor Catalog {get;}=new("结果工作区测试声明","仅供结果消费者受控测试","generic","定位",0);
     public ToolSchema Describe()=>Schema;
-    public ToolSchema SettingsSchema=>new(new[]{new Port("setting",TypeRef.ScalarOf(ScalarKind.Int64),Required:false)},Array.Empty<Port>(),new ToolPresentation(new[]{new FieldPresentation("setting","测试值","基础",0,FieldEditorKind.Scalar){Layout=new FieldLayout("基础","基础")}}));
+    public ToolSchema SettingsSchema=>new(new[]{new Port("setting",TypeRef.ScalarOf(ScalarKind.Int64),Required:false)},Array.Empty<Port>(),new ToolPresentation(new[]{new FieldPresentation("setting","测试值","基础",0,FieldEditorKind.Scalar,displayType:DeclaredFieldTemplateKey.Integer){Layout=new FieldLayout("基础","基础")}}));
     public InputValues ReadSettings(object settings)=>new(SettingsSchema.Inputs,new Dictionary<string,object?>());
     public object MaterializeSettings(InputValues values){_=new InputValues(SettingsSchema.Inputs,values.CopyValues());return new WorkspaceProbeSettings();}
     public IReadOnlyList<Diagnostic> Validate(WorkspaceProbeSettings settings)=>Array.Empty<Diagnostic>();

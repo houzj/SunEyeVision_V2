@@ -1,3 +1,8 @@
+**2026-11-29 矩阵全绿：最后 1 条用例修复（探针补模板键 + 测试串行化）**：
+根因（已证实）：① `PresentationProbeDefinition` 的 `setting` 字段没有声明 `DisplayType`，`DeclaredFieldTemplateRegistry` 按"声明错误即失败"抛"未声明参数行模板键"——产品行为正确，错的是测试夹具的声明不完整；② 本测试项目各用例各起 STA 线程并行执行，而 WPF 主题字典缓存按程序集进程级共享，第二个 UI 线程实例化主题控件必抛跨线程异常。
+修法（只改测试，不动产品断言）：① 探针声明 `displayType: DeclaredFieldTemplateKey.Integer`（原厂 `DisplayType="Integer"`）；② `tests/SunEyeVision.CanvasProjection.Tests/TestAssembly.cs` 加 `[assembly: CollectionBehavior(DisableTestParallelization = true)]`，并注明原因。
+**验收（完整脚本，含 Foundation 重建 + 全量 Release 构建）**：17 组全部 0 失败——Domain 30、Identity 6、Persistence 63、CanonicalCodec 3、WorkflowGraph 43、Execution 27、PluginSDK 345、Tools.Find 52、ImageProcessing 70、Inspection 162、Measure 14、LogicData 98、BlobAnalysis 156、UI.Framework 167、UI.FindTools 13、CanvasProjection **5/5**、ShellLayout **5/5**，合计 **1193 项**。脚本输出"验收通过：全部能力域 0 失败"。
+
 **2026-11-29 CanvasProjection：确认为"顺序/并行相关的不稳定"，非稳定复现缺陷**：
 定向单跑证据：`--filter "DisplayName~empty: True"` → **通过**；`--filter "DisplayName~empty: False"` → **失败**（`字段 setting 未声明参数行模板键（原厂 DisplayType）`，抛自 `DeclaredFieldTemplateRegistry.cs:81`）。而全量跑该类时通过/失败的角色会互换。说明失败跟随"同进程里第二个实例化主题控件/参数行的用例"，与 WPF 主题字典的进程级缓存 + 测试类并行执行叠加有关，且 `PresentationProbeDefinition` 的 `setting` 字段依赖别处先登记模板键（跨测试隐式依赖）。
 产品侧判断：`DeclaredFieldTemplateRegistry` 的这一抛错是**声明错误即失败**（原厂语义，不允许猜默认模板），行为正确，不应为让该用例变绿而放宽。

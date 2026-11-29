@@ -1,3 +1,8 @@
+**2026-11-29 CanvasProjection：确认为"顺序/并行相关的不稳定"，非稳定复现缺陷**：
+定向单跑证据：`--filter "DisplayName~empty: True"` → **通过**；`--filter "DisplayName~empty: False"` → **失败**（`字段 setting 未声明参数行模板键（原厂 DisplayType）`，抛自 `DeclaredFieldTemplateRegistry.cs:81`）。而全量跑该类时通过/失败的角色会互换。说明失败跟随"同进程里第二个实例化主题控件/参数行的用例"，与 WPF 主题字典的进程级缓存 + 测试类并行执行叠加有关，且 `PresentationProbeDefinition` 的 `setting` 字段依赖别处先登记模板键（跨测试隐式依赖）。
+产品侧判断：`DeclaredFieldTemplateRegistry` 的这一抛错是**声明错误即失败**（原厂语义，不允许猜默认模板），行为正确，不应为让该用例变绿而放宽。
+**处置**：不再改产品；下一步把该用例改成不依赖跨测试登记（自行登记所需模板键）并串行执行，再确认断言意图不变。
+
 **2026-11-29 CanvasProjection 最后 1 条：二分探针结论（两个独立原因，未修完）**：
 用临时探针（已在验证后删除）在两条 STA 线程上连跑"目录→会话→画布→建节点→准入"：
 ① **不含 `CreateSettingsView` 时，第二个线程通过**；② **含 `CreateSettingsView` 时第二个线程失败**。即跨线程对象是在"构造设置视图、实例化主题控件"这一步引入的。

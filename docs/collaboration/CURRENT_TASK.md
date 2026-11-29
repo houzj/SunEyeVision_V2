@@ -1,3 +1,9 @@
+**2026-11-30 台账新增第十节「取证地图：客户端 vs 服务端」**：
+用户指出"服务端应该也在本地"，实测确认——原厂是本机 C/S：Windows 服务 `VisionMasterServer`，客户端指令通道 `tcp://127.0.0.1:5556`（`Applications\Server\ServerConfiguration.ini`），最多 64 流程；`Applications` 下递归 1162 个 dll/exe，**托管 553 / 原生 609**。服务端外壳 `ServerApp\vServerApp.exe` 是托管且只有 10 个类（ServerManager/Program/Form/Dump），真正实现在原生 `Server\PlatformManager.dll`（9 MB）与 `ModuleProxy\x64`（`ModuleFrame.dll`/`ModuleProxy.dll`/`GateWayFrame.dll`）。
+客户端 → 服务端 API 面：`PublicFile\x64\VM.PlatformSDKCS.dll` 的 `ServerSDKAPI` 封装 **275** 个 `IMVS_*`，底层原生 `iMVS-6000PlatformSDK.dll` **715** 个导出；按域计数 MODULE 66 / PARAM 48 / INPUT 16 / BIND 15 / RESULT 15 / GROUP 13 / SOLUTION 13 / PROCEDURE 12 / IMAGE 9 / CAMERA 2 / MEMORY 2。
+台账第十节内容：① 架构事实与二进制清单；② 服务域 → 代表 API → 客户端调用点；③ 取证路由表（画布/菜单/外观 → 客户端 WPF 已反编译；参数声明 → XML；对象模型 → `VM.Core.dll` + ilspycmd；执行/参数/结果语义 → 客户端 API 名 → 原生导出 → PlatformManager；通讯触发 → GateWay 托管；实机仅用于观感与时序）；④ 两个判例（节点菜单属客户端、PasteParam 属客户端+服务端各半）；⑤ 尚未取到的三条服务端语义（`CopyModuleAlgParam` 复制范围、执行状态传播判据、导入流程宿主）。第一节"怎么用"补一条：取证先查第十节路由图，不把"客户端查不到"当"取不到"。
+本轮未改产品代码；台账编号顺延（原十、十一改为十一、十二）。
+
 **2026-11-30 P2 ② 节点右键菜单对齐（更正一条旧结论：不需要实机）**：
 旧结论"节点菜单 `Items` 构造点未取证、只能实机截图"是错的：节点菜单是 `diagramitemtemplate.xaml:821-925` 的静态 `NormalOperateMenu`（断开连接/删除/复制/复制参数/粘贴参数/重命名/禁用/启用），`DiagramPage.xaml:183` 的 `Items` 实际是空白右键的**工具箱分组**菜单。我方 `WorkflowCanvasControl.xaml:314-332` 本来就有 6 项，本批改两处：① 「断开连接」由“一次断开全部”改为原件形态的子菜单（`SubmenuOpened` 逐条列上游来源、点击删该条、无来源整项 Collapsed，证据 `diagramitemtemplate.xaml:816-832`）；② 「复制」「重命名」在节点禁用时置灰（原件 `!IsForbidden && !IsLoadFailed`）。
 复制参数/粘贴参数：已用 ilspycmd 取 `VM.Core.dll`（sha256 `6dcbef2e…a4281`）的 `VmModule.PasteParam`——源/目标必须同模块类型、不能贴给自身、一次粘贴注册一个参数撤销、只复制算法参数（`mModuleManager.CopyModuleAlgParam`）、有绑定时 `UpdateSingleParamBind`；证据片段入库 `docs/07-工具逆向/decompiled/Managed/VM.Core/VmModule.PasteParam.cs`。仍缺“是否连引用/绑定一起复制”（服务端原生实现），未取证故不实现，菜单暂不出这两项。

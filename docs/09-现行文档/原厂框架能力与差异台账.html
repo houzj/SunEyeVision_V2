@@ -10,6 +10,7 @@
     <li><strong>历史文档不是现状</strong>：<code>docs/01-06</code> 与任何旧台账只作线索索引；引用前当轮打开文件复核，并在条目里记提交号。</li>
     <li><strong>不在本文件里写推断</strong>：拿不到证据就写"待取证"，不写"应该是"。</li>
     <li><strong>只登记已核过的条目</strong>：未核过的不进状态表（第三、六节），只在第七节按组登记"未对比"，并注明未取证的语义。</li>
+    <li><strong>取证先查第十节的路由图</strong>：原厂是本机 C/S，"客户端查不到"不等于"取不到"——按"客户端 → <code>ServerSDKAPI</code> 调用名 → 原生导出/反编译"的顺序取；实机只用于外观、交互时序与两端都取不到的组合行为。查什么去哪取、用什么工具，见第十节。</li>
 </ol>
 
 <h2>二、原厂框架能力地图（结构级，已核）</h2>
@@ -425,7 +426,58 @@
     <li><strong>P2 · 交互时序族</strong>：右键菜单项、快捷键集合、双击/拖拽阈值。</li>
 </ol>
 
-<h2>十、实施计划（按大区块分批，2026-11-29 定）</h2>
+<h2>十、取证地图：客户端 vs 服务端（2026-11-30 建）</h2>
+<p><strong>结论先说</strong>：原厂是<strong>本机 C/S</strong>（服务与客户端同一台机器），因此"服务端语义"并不是取不到，只是<strong>在另一批二进制里</strong>。以下三点是硬事实（本轮实测）：</p>
+<ul>
+    <li><strong>服务形态</strong>：Windows 服务名 <code>VisionMasterServer</code>；客户端指令通道 <code>tcp://127.0.0.1:5556</code>（<code>Applications\Server\ServerConfiguration.ini</code>）；最多管理 64 个流程；资源监控间隔 5 秒；公共库路径 <code>../PublicFile/x64</code>。</li>
+    <li><strong>程序集盘点</strong>：<code>Applications</code> 下递归 <strong>1162</strong> 个 dll/exe——<strong>托管 553、原生 609</strong>（按 PE 内 CLR 元数据 <code>BSJB</code> 判定）。服务端外壳 <code>ServerApp\vServerApp.exe</code> 是托管且只有 10 个类（<code>ServerManager/Program/Form/Dump</code>），真正的服务实现在原生 <code>Server\PlatformManager.dll</code>（9 MB）与 <code>ModuleProxy\x64</code>（<code>ModuleFrame.dll</code>/<code>ModuleProxy.dll</code>/<code>GateWayFrame.dll</code>）。</li>
+    <li><strong>客户端 → 服务端的 API 面</strong>：<code>PublicFile\x64\VM.PlatformSDKCS.dll</code> 里 <code>ServerSDKAPI</code> 封装了 <strong>275</strong> 个 <code>IMVS_*</code> 调用，底层是原生 <code>iMVS-6000PlatformSDK.dll</code> 的 <strong>715</strong> 个导出。按关键词计数：<code>MODULE</code> 66、<code>PARAM</code> 48、<code>INPUT</code> 16、<code>BIND</code> 15、<code>RESULT</code> 15、<code>GROUP</code> 13、<code>SOLUTION</code> 13、<code>PROCEDURE</code> 12、<code>IMAGE</code> 9、<code>CAMERA</code> 2、<code>MEMORY</code> 2。</li>
+</ul>
+<h3>10.1 服务端提供哪些服务（按 API 面归类）</h3>
+<table>
+    <thead><tr><th>服务域</th><th>代表 API</th><th>客户端调用点（可先看这里）</th></tr></thead>
+    <tbody>
+        <tr><td>平台/服务生命周期</td><td><code>IMVS_PLATFORM_CREATE</code>、<code>VersionUpgradeFlag</code>、<code>IMVS_RegisterOutputPlatformInfoCallBack</code></td><td><code>ServerSDKManager</code>、<code>vServerApp!ServerManager</code></td></tr>
+        <tr><td>流程执行</td><td><code>IMVS_ExecuteOnce[_V30]</code>、<code>IMVS_ContinousRunStart[_V30]</code>、<code>IMVS_StopExecute</code>、<code>IMVS_SetContinousRunInterval</code>、<code>IMVS_GetProcRunParam</code>、<code>IMVS_GetProcedureRunPolicy</code></td><td><code>VmProcedure.Run/RunP2P/SyncRun</code>（<code>Managed/VM.Core/VmProcedure.cs:1122-1230</code>）</td></tr>
+        <tr><td>模块与参数</td><td><code>IMVS_CreateModule</code>、<code>IMVS_DeleteModule</code>、<code>IMVS_GetModule</code>、<code>IMVS_SetParamValue</code>/<code>GetParamValue</code>、<code>IMVS_CopyModuleAlgParam</code></td><td><code>VM.Core.VmModule</code>（<code>PasteParam</code> → <code>CopyModuleAlgParam</code>）</td></tr>
+        <tr><td>输入与绑定</td><td><code>IMVS_INPUT_*</code>（16）、<code>IMVS_BIND_*</code>/<code>IMVS_UNBIND_*</code>（15/3）</td><td><code>ParamItem</code>/<code>InputItem</code>/<code>BindingObj</code></td></tr>
+        <tr><td>结果与回调</td><td><code>IMVS_SetReportModuleResult</code>、<code>IMVS_UnSubscribeResultEx</code>、<code>IMVS_MODULE_RUN_ERROR_INFO_LIST</code></td><td><code>ModuleResultManager</code>、<code>VmProcedure.GetModuErrorInfoList</code></td></tr>
+        <tr><td>方案与流程管理</td><td><code>IMVS_SOLUTION_*</code>、<code>IMVS_PROCEDURE_*</code>、<code>IMVS_IMPORT_*</code>、<code>IMVS_GROUP_*</code></td><td><code>SolutionManager</code>、<code>ProcedureConfigControl</code></td></tr>
+        <tr><td>图像与共享内存</td><td><code>IMVS_IMAGE_*</code>（9）、<code>MemoryHelper</code>/<code>MemoryNativeMethods</code>、<code>SharedMemoryItemVM</code></td><td><code>ImageBaseData*</code>、<code>InputImageData</code></td></tr>
+        <tr><td>相机与 IO</td><td><code>IMVS_CAMERA_*</code>、<code>GlobalCameraManager</code>、<code>MvSerial/MvIOInterfaceBox</code>（ModuleProxy）</td><td><code>GlobalCameraModule</code>、<code>CameraIOModuleControl</code></td></tr>
+    </tbody>
+</table>
+<p class="meta">复现方式（本机已装 ilspycmd 11.2.0）：
+<code>ilspycmd -t VM.PlatformSDKCS.ServerSDKAPI "C:\Program Files\VisionMaster4.4.0\Applications\PublicFile\x64\VM.PlatformSDKCS.dll"</code>，
+再用 <code>grep -o "IMVS_[A-Za-z0-9_]*" | sort -u</code> 得 275 条；原生导出面用 REA <code>inspect_native_exports</code> 看
+<code>PublicFile\x64\iMVS-6000PlatformSDK.dll</code>（715 条）。本条台账只记分类与代表项，避免把 API 名单当能力结论。</p>
+<h3>10.2 取证路由（按问题类型选入口）</h3>
+<table>
+    <thead><tr><th>要查的问题</th><th>首选取证物</th><th>工具</th><th>是否需要实机</th></tr></thead>
+    <tbody>
+        <tr><td>画布/节点/右键菜单/注释/剪贴板/快捷键/外观</td><td><code>WpfControls\VMControls.WPF.Base</code>、<code>VMControls.WPF.DataForUI</code>、<code>Apps.Style</code>、<code>base\*.xaml</code></td><td>已反编译 XML/CS；不足时 ilspycmd / REA</td><td class="ok">不需要</td></tr>
+        <tr><td>参数页声明与控件形态</td><td><code>Apps.XmlParser.dll</code>、模块目录 <code>Algorithm.xml</code>/<code>AlgorithmTab.xml</code>/<code>paramusercontroldatatemplate.xaml</code></td><td>XML 直读 + ilspycmd</td><td class="ok">不需要</td></tr>
+        <tr><td>模块/流程/方案对象模型与客户端行为</td><td><code>myLibs\VM.Core.dll</code>、<code>VMControls.Interface.dll</code></td><td>ilspycmd（<code>-t 类型</code>，本机已装 11.2.0）</td><td class="ok">不需要</td></tr>
+        <tr><td>执行/参数/结果/绑定的真正语义</td><td>先看客户端 <code>ServerSDKAPI</code> 调用名 → 再到 <code>iMVS-6000PlatformSDK.dll</code>(715 导出) → <code>Server\PlatformManager.dll</code></td><td>REA <code>inspect_native_exports</code> + Ghidra/REA 反编译</td><td class="ok">不需要</td></tr>
+        <tr><td>模块执行框架（执行顺序/状态传播）</td><td><code>ModuleProxy\x64\ModuleFrame.dll</code>、<code>ModuleProxy.dll</code></td><td>REA / Ghidra</td><td class="ok">不需要（但成本较高）</td></tr>
+        <tr><td>通讯/触发/网关</td><td><code>GateWay\*.dll</code>（14 个托管）、<code>GateWayServer.dll</code></td><td>ilspycmd 优先</td><td class="ok">不需要</td></tr>
+        <tr><td>视觉算法内部</td><td><code>Module(sp)\x64\&lt;模块&gt;\*.dll</code>、<code>MVDAlgorithmSDK\Runtime</code></td><td>REA</td><td class="ok">不需要（只对参数/输出语义，不迁算法）</td></tr>
+        <tr><td>界面观感、交互时序、弹框文案组合</td><td>实机 <code>VisionMaster.exe</code></td><td>agent-desktop（截图 + 可访问性树）</td><td class="part">需要</td></tr>
+    </tbody>
+</table>
+<h3>10.3 本轮两个判例（说明路由怎么用）</h3>
+<ul>
+    <li><strong>节点右键菜单 → 客户端，不需实机</strong>：证据在 <code>base\diagramitemtemplate.xaml:821-925</code>（静态 XAML）。此前的"实机才可取"是查错位置（把空白右键的 <code>Items</code> 当成节点菜单）。</li>
+    <li><strong>复制参数/粘贴参数 → 客户端托管 + 服务端原生各一半</strong>：客户端规则在 <code>VM.Core.dll</code> 的 <code>VmModule.PasteParam</code>（同类型、非自身、一次撤销，证据片段已入库 <code>decompiled/Managed/VM.Core/VmModule.PasteParam.cs</code>）；"参数里是否连同引用/绑定一起复制"落在 <code>IMVS_CopyModuleAlgParam</code> 的原生实现（<code>iMVS-6000PlatformSDK.dll</code> → <code>PlatformManager.dll</code>），需原生反编译而非实机。</li>
+</ul>
+<h3>10.4 尚未取到的服务端语义（按此处口径取，不靠实机猜）</h3>
+<ol>
+    <li><code>IMVS_CopyModuleAlgParam</code>：复制范围（是否含引用绑定）、失败条件与错误码。</li>
+    <li>执行状态传播判据（上游失败/禁用如何标下游跳过）：<code>ModuleFrame.dll</code> 或 <code>PlatformManager.dll</code>。</li>
+    <li>导入流程/Group：<code>ItemsPage.OnImportProcess</code> 的宿主实现（客户端未反编译到 <code>HostShell</code> 处理器），候选在 <code>Server\IMPORT_*</code> 与 <code>GateWay</code>。</li>
+</ol>
+
+<h2>十一、实施计划（按大区块分批，2026-11-29 定）</h2>
 <p>分块原则：<strong>一块 = 一个能独立验收的能力区域</strong>，从取证到代码到用例一次做完，不按“一个控件一条”切。每批结束时台账回填、矩阵复跑，未完成项留在本批不跨批混做。</p>
 <table>
     <thead><tr><th>批</th><th>区域</th><th>范围</th><th>证据状态</th><th>验收口径</th></tr></thead>
@@ -449,8 +501,9 @@
     <li><strong>P7 收口</strong>：等前面各批落地后再一次性验收与发版，不提前定版本号。</li>
 </ol>
 
-<h2>十一、变更记录</h2>
+<h2>十二、变更记录</h2>
 <ul>
+    <li><strong>2026-11-30 新增第十节「取证地图：客户端 vs 服务端」</strong>：实测本机 C/S 事实——服务名 <code>VisionMasterServer</code>、指令通道 <code>tcp://127.0.0.1:5556</code>（<code>ServerConfiguration.ini</code>）、最多 64 流程；<code>Applications</code> 下 1162 个 dll/exe 中托管 553、原生 609；客户端 <code>ServerSDKAPI</code> 封装 275 个 <code>IMVS_*</code> API，原生 <code>iMVS-6000PlatformSDK.dll</code> 715 个导出，按域计数（MODULE 66 / PARAM 48 / INPUT 16 / BIND 15 / RESULT 15 / GROUP 13 / SOLUTION 13 / PROCEDURE 12 / IMAGE 9 / CAMERA 2 / MEMORY 2）。据此定"先客户端、再 API 名、再原生"的取证路由，并把尚未取到的三条服务端语义（<code>CopyModuleAlgParam</code> 范围、执行状态传播、导入流程宿主）单列。本章目的：后续取证按表选入口，不把"客户端查不到"误报成"取不到"，也不再让实机承担静态可取的题。</li>
     <li><strong>2026-11-30 P2 ② 节点右键菜单对齐（并更正一条旧结论）</strong>：旧记录说节点菜单 <code>Items</code> 构造点未取证、只能实机截图，<strong>是错的</strong>——节点菜单是 <code>diagramitemtemplate.xaml:821-925</code> 的静态 <code>NormalOperateMenu</code>，<code>DiagramPage.xaml:183</code> 的 <code>Items</code> 其实是空白右键的工具箱分组。据此改两处：① 「断开连接」由「一次断开全部」改为原件形态的子菜单（逐条列上游来源、点击删该条、来源为 0 整项隐藏，<code>:816-832</code>）；② 「复制」「重命名」在节点禁用时置灰（原件 <code>!IsForbidden &amp;&amp; !IsLoadFailed</code>）。<code>UI</code> 构建 0 错误。<strong>未做</strong>：复制参数/粘贴参数——已用 ilspycmd 取到 <code>VM.Core.dll</code>（sha256 <code>6dcbef2e…a4281</code>）的 <code>VmModule.PasteParam</code>：同模块类型才允许、不能粘贴给自身、一次粘贴一个参数撤销、只复制算法参数（服务端 <code>CopyModuleAlgParam</code> 实现），证据片段入库 <code>decompiled/Managed/VM.Core/VmModule.PasteParam.cs</code>；仍缺「是否连引用/绑定一起复制」的服务端语义，故不实现。</li>
     <li><strong>2026-11-30 P3 前置取证 + 暂不接线判定</strong>：取到原件编辑器派发规则 <code>PropertyGrid/PropertyGridUtilities.cs:60-190</code>（按 CLR 类型选编辑器：DateTime→DateTimeUpDown、Color→ColorPicker、enum→EnumComboBox、TimeSpan→TimeSpanUpDown、Font*→FontComboBox、Guid/char→MaskedTextBox、List/ICollection→Collection、其余→TextBox/TextBlock），与 <code>PropertyGrid.Editors/ColorEditor.cs:6-26</code> 一起写入第 6.1 节。判定：我方全部工具当前无可编辑的 Color/DateTime/Font/Collection 参数（颜色仅作结果绘制固定色），5 类模板键<strong>无消费者</strong>，按 YAGNI 不提前接线；待出现第一例按 6.1 表接入。P3 只剩 22 类控件样式与 <code>colorstyle*.xaml</code> 色值对照未做。</li>
     <li><strong>2026-11-30 P2 ③ 剪贴板与改名撤销粒度对照完成</strong>：读原件 <code>DataForUI/Clipboard.cs</code>（单例、先清后加、<code>Position</code> 复制锚点、<code>ClearByModuleName</code>）、<code>VmModuleBaseDecorator.cs:642-820</code>（复制/粘贴落点）、<code>ReNameUnRedoOperation.cs</code>+<code>UnRedo_NameData.cs</code>+<code>VmModuleBaseDecorator.cs:363-400</code>（改名一次一历史、禁用字符）。结论：我方 <code>CanvasClipboard.cs</code> 的粘贴落点（锚点+100、5px 对齐、右缘 4850）、单份剪贴板、删源作废、切方案清空、整次粘贴一个撤销步均与原件一致，无需改动；<strong>两处补齐</strong>——① <code>RenameNode</code> 增加原件禁用字符 <code>? ; . [ ] &lt; &gt; ( ) `</code> 校验（原只校验 1–64 字符），② 空选中复制改为静默返回（原件无提示，原实现会抛“索引超出范围”并写状态栏）。用例新增 <code>NodeRenameTests</code> 3 条，<code>WorkflowGraph</code> 52/52。记录两处保留差异：单节点复制原件不写 <code>Position</code>（Ctrl+V 会落到旧锚点，判定为原件疏漏，我方仍按本次复制节点偏移）；运行中复制原件弹“方案执行中…”提示，我方沿用画布整体禁用（静默）。</li>

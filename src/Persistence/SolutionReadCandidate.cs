@@ -38,7 +38,8 @@ public sealed class SolutionReadCandidate : IDisposable
 }
 public sealed record WorkflowReadCandidate(string Id,string Name,bool IsSubroutine,RootWorkflowConfiguration RootConfiguration,
     RootWorkspaceSettings WorkspaceSettings,IReadOnlyList<NodeReadCandidate> Nodes,IReadOnlyList<ConnectionReadCandidate> Connections,
-    IReadOnlyDictionary<string,JsonElement>? AdditionalData);
+    IReadOnlyDictionary<string,JsonElement>? AdditionalData,IReadOnlyList<CommentReadCandidate> Comments);
+public sealed record CommentReadCandidate(string Name,string Text,double X,double Y,double Width,double Height,int ZIndex);
 public sealed record NodeReadCandidate(string Id,string Name,string DispName,string ToolType,int GlobalIndex,int LocalIndex,bool IsEnabled,
     string? SubroutineId,string? SelectedDisplayReference,ImageOverlaySelection? DisplayOverlays,double PositionX,double PositionY,double Width,double Height,ToolConfiguration Configuration,
     IReadOnlyDictionary<string,JsonElement>? AdditionalData);

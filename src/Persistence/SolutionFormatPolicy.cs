@@ -7,8 +7,11 @@ namespace SunEyeVision.Persistence;
 /// <summary>Solution document format, separate from plugin contract and parameter-codec versions.</summary>
 public static class SolutionFormatPolicy
 {
-    /// <summary>当前写出版本。7：引用绑定不再携带 OriginId（原厂无"连线 id"这种绑定真值）。</summary>
-    public const int Current = 7;
+    /// <summary>
+    /// 当前写出版本。7：引用绑定不再携带 OriginId（原厂无"连线 id"这种绑定真值）。
+    /// 8：流程可携带画布批注 <c>Comments</c>（原件 <c>IVmModuleSet.CommentSource</c>）。
+    /// </summary>
+    public const int Current = 8;
 
     /// <summary>能直接读入的最低版本；更早的格式不再兼容（rule-008 零兼容）。5 → 6 由 <see cref="UpgradeToCurrent"/> 迁移。</summary>
     public const int MinimumReadable = 5;

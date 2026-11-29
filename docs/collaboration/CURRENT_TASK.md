@@ -1,3 +1,8 @@
+**2026-11-29 注释框数据层完成（画布交互未做）**：
+领域 `WorkflowComment`（Name/Text/X/Y/Width/Height/ZIndex，Name 为画布内身份，对齐原件 `VMCommentInfo`）与 `WorkflowDefinition.Comments`；`SolutionDocumentWriter` 写 `Comments` 数组、`SolutionDocumentReader.ReadComment` 读并校验宽高为正；`SolutionDocumentValidator` 允许 `Comments` 成员；`SolutionFormatPolicy.Current` 7→8（5–8 可读，缺数组按空集合）；`SolutionDefinition.SchemaVersion` 默认 8；`DocumentSessionManager.Persistence` 映射进领域。
+用例：新增 `Canvas_comments_round_trip_and_files_without_comments_read_as_empty`；`Versions_outside_the_readable_range_are_rejected` 越界值改 9、可读范围补 7/8。Persistence 66/66，UI 构建 0 错误。
+未做：画布「批注」开关、框选创建、拖动、双击编辑、删除/上下移，以及编辑事务与撤销集成。
+
 **2026-11-29 注释框设计入档（实施未开始，避免半成品）**：
 原件行为已取齐：入口是画布右上角「批注」开关 `CommentSetting`（`ZoomArea.xaml:104`，`ToolTip=Lang_ReMark`，与搜索开关互斥），双向绑 `IsEditComment`/`IsCommentSetShow`；打开后框选创建，宽高需达 `CommentBox.MinWidth/MinHeight`，创建后自动退出模式（`ItemsPage.cs:630-641`）；字段 `Name/Text/Width/Height/ZIndex/OriginPoint`（`CommentBox.cs:291-303`）；拖动结束回写（`:317-322`）；`VmCommentDecorator` 提供上移/下移/删除，`Delete` 键绑删除（`commentboxstyle.xaml:91`）；注释归属流程并随方案保存。
 实施范围（一条完整链）：领域 `WorkflowDefinition.Comments` + 读写与 `schemaVersion` 7→8 迁移 + 画布交互（开关/框选创建/拖动/双击编辑/删除/上下移）+ 用例（迁移、往返、编辑事务）。

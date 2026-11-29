@@ -235,6 +235,8 @@ public sealed partial class DocumentSession
                   Width=entry.Width,Height=entry.Height,AdditionalData=entry.AdditionalData });
             foreach(var edge in item.Connections)
                 flow.MutableConnections.Add(new ConnectionDefinition(edge.Id,edge.SourceNodeId,edge.TargetNodeId,edge.SourcePort,edge.TargetPort){ManualPathPoints=edge.ManualPathPoints});
+            foreach(var comment in item.Comments)
+                flow.MutableComments.Add(new WorkflowComment(comment.Name,comment.Text,comment.X,comment.Y,comment.Width,comment.Height,comment.ZIndex));
             document.MutableWorkflows.Add(flow);
         }
         var session=new DocumentSession(document,directory);

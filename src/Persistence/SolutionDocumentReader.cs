@@ -63,8 +63,17 @@ public static class SolutionDocumentReader
         var root=node as JsonObject ?? throw new JsonException("Workflow must be an object.");
         var nodes=Array.AsReadOnly(((JsonArray?)root["Nodes"] ?? new JsonArray()).Select(n=>ReadNode(n!,declarations,expandSettings)).ToArray());
         var edges=Array.AsReadOnly(((JsonArray?)root["Connections"] ?? new JsonArray()).Select(e=>ReadEdge(e!,options)).ToArray());
+        var comments=Array.AsReadOnly(((JsonArray?)root["Comments"] ?? new JsonArray()).Select(c=>ReadComment(c!)).ToArray());
         return new(Required(root,"Id"),Text(root,"Name",string.Empty),Bool(root,"IsSubroutine",false),
-            Value(root,"RootConfiguration",options,new RootWorkflowConfiguration())!,Value(root,"WorkspaceSettings",options,new RootWorkspaceSettings())!,nodes,edges,ReadAdditionalData(root));
+            Value(root,"RootConfiguration",options,new RootWorkflowConfiguration())!,Value(root,"WorkspaceSettings",options,new RootWorkspaceSettings())!,nodes,edges,ReadAdditionalData(root),comments);
+    }
+    private static CommentReadCandidate ReadComment(JsonNode node)
+    {
+        var root=node as JsonObject ?? throw new JsonException("Comment must be an object.");
+        var width=Finite(root,"Width",0); var height=Finite(root,"Height",0);
+        if(width<=0||height<=0) throw new JsonException("批注宽高必须是有限正数。");
+        return new(Required(root,"Name"),Text(root,"Text",string.Empty),Finite(root,"X",0),Finite(root,"Y",0),width,height,
+            (int)Finite(root,"ZIndex",0));
     }
     private static NodeReadCandidate ReadNode(JsonNode node,IReadOnlyDictionary<string,FrozenToolDeclarations> declarations,
         Func<string,FieldSettings,ToolSchema,ToolSchema>? expandSettings)

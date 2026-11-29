@@ -371,6 +371,7 @@
     <li><strong>操作入口</strong>：<code>VmCommentDecorator</code> 提供上移（<code>UpCanvasCommand</code>）、下移（<code>BottomCanvasCommand</code>）、删除（<code>DeleteCommentBoxCommand</code>）；<code>Delete</code> 键绑定删除（<code>base/commentboxstyle.xaml:91</code>）。</li>
     <li><strong>归属</strong>：注释属于流程（<code>IVmModuleSet.CommentSource</code>），随方案保存。</li>
 </ul>
+<p><strong>实施进度（2026-11-29）</strong>：数据与格式层已完成并通过用例——<code>WorkflowDefinition.Comments</code>（<code>WorkflowComment</code>：Name/Text/X/Y/Width/Height/ZIndex）、读写 <code>Comments</code> 数组、校验器允许该成员、<code>schemaVersion</code> 7→8（旧文件缺该数组按空集合读入）、映射进领域。Persistence 66/66。画布交互（批注开关、框选创建、拖动、双击编辑、删除、上下移）与编辑事务/撤销尚未做。</p>
 <p><strong>本次实施范围（一条完整链）</strong></p>
 <ol>
     <li>领域：<code>WorkflowDefinition.Comments</code>（<code>Name/Text/X/Y/Width/Height/ZIndex</code>），增删改都走既有编辑事务（进撤销历史）。</li>
@@ -416,6 +417,7 @@
 
 <h2>十一、变更记录</h2>
 <ul>
+    <li><strong>2026-11-29 注释框数据层完成</strong>：<code>WorkflowComment</code> 入领域；<code>SolutionDocumentWriter/Reader</code> 读写 <code>Comments</code>；<code>SolutionDocumentValidator</code> 允许该成员；<code>SolutionFormatPolicy.Current</code> 7→8（7 及以下可读，缺数组即空集合）；<code>DocumentSessionManager.Persistence</code> 映射到领域。新增用例 <code>Canvas_comments_round_trip_and_files_without_comments_read_as_empty</code>，并把版本范围用例从 5–7 扩到 5–8、越界值改 9。Persistence 66/66、UI 构建 0 错误。画布交互与撤销未做。</li>
     <li><strong>2026-11-29 注释框设计入档</strong>：入口为画布右上角「批注」开关（<code>ZoomArea.xaml:104</code>，与搜索开关互斥），打开后框选创建（<code>ItemsPage.cs:630-641</code>，需达最小宽高、创建后自动退出模式）；字段 <code>Name/Text/Width/Height/ZIndex/OriginPoint</code>（<code>CommentBox.cs:291-303</code>）；操作命令上移/下移/删除（<code>VmCommentDecorator</code>）+ <code>Delete</code> 键；注释归属流程并随方案保存。实施范围：领域 + 持久化与迁移 + 画布交互 + 用例。</li>
     <li><strong>2026-11-29 P2 取证更正</strong>：模块搜索此前被判“缺失”是错的。已核实现链路——<code>WorkflowCanvasControl.Clipboard.cs:16-17</code> 菜单项 → <code>RequestWorkflowSearch()</code>（<code>MainWindowViewModel.WorkflowSearch.cs:11</code>）→ <code>ShellWorkspaceControl.xaml.cs:90</code> 订阅 → <code>WorkflowSearchControl.BeginSearch</code>（含结果列表、ID 搜索、定位并滚动）；Ctrl+F 在 <code>GroupSelection.cs:150-152</code>，且有选中节点时按原件切到“节点禁用”。真缺口只剩导入流程/导入 Group（本地）与注释框等。</li>
     <li><strong>2026-11-29 P2 取证</strong>：画布菜单原件 6 项（粘贴/导入 Group×2/模块搜索/导入流程×2，另有动态节点子菜单），我方仅粘贴、删除、复制、连线删除；缺模块搜索、导入流程/Group（远程属 R4 不做）。快捷键原件仅 Delete（注释框/连线）+Ctrl+C，我方已有 Delete 与更全集。注释框零命中且涉及持久化字段与迁移；模块搜索有 <code>SearchPopupModel</code> 零引用，可直接接线。节点菜单 <code>Items</code> 构造点未找到，标记待取证。</li>

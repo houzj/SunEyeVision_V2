@@ -97,7 +97,7 @@ public static class SolutionDocumentValidator
                 if (!rootNames.Add(name)) throw new JsonException("根流程名称重复。", namePath, null, null);
             }
             // WorkflowJsonConverter writes exactly these structural fields; extension data is not an approved schema.
-            RejectUnknownMembers(workflow, path, new[] { "Id", "Name", "IsSubroutine", "WorkspaceSettings", "RootConfiguration", "Nodes", "Connections", "AdditionalData" });
+            RejectUnknownMembers(workflow, path, new[] { "Id", "Name", "IsSubroutine", "WorkspaceSettings", "RootConfiguration", "Nodes", "Connections", "Comments", "AdditionalData" });
             if(workflow is JsonObject flowObject && flowObject.ContainsKey("WorkspaceSettings"))
             {
                 var settingsPath=path+".WorkspaceSettings";

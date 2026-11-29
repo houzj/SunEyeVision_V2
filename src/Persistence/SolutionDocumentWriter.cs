@@ -35,6 +35,15 @@ public static class SolutionDocumentWriter
                 WriteValue(writer,"AdditionalData",workflow.AdditionalData,jsonOptions);
                 WriteValue(writer,"RootConfiguration",workflow.RootConfiguration,jsonOptions);
                 WriteValue(writer,"WorkspaceSettings",workflow.WorkspaceSettings,jsonOptions);
+                writer.WriteStartArray("Comments");
+                foreach(var comment in workflow.Comments)
+                {
+                    writer.WriteStartObject(); writer.WriteString("Name",comment.Name); writer.WriteString("Text",comment.Text);
+                    writer.WriteNumber("X",comment.X); writer.WriteNumber("Y",comment.Y);
+                    writer.WriteNumber("Width",comment.Width); writer.WriteNumber("Height",comment.Height);
+                    writer.WriteNumber("ZIndex",comment.ZIndex); writer.WriteEndObject();
+                }
+                writer.WriteEndArray();
                 writer.WriteStartArray("Nodes");
                 foreach(var node in workflow.Nodes)
                 {

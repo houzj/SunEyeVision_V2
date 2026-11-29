@@ -48,7 +48,7 @@ public sealed class SolutionFormatMigrationTests
     [Theory]
     [InlineData(3)]
     [InlineData(4)]
-    [InlineData(8)]
+    [InlineData(9)]
     public void Versions_outside_the_readable_range_are_rejected(int version)
     {
         using var document = JsonDocument.Parse($"{{\"SchemaVersion\":{version}}}");
@@ -58,6 +58,8 @@ public sealed class SolutionFormatMigrationTests
     [Theory]
     [InlineData(5)]
     [InlineData(6)]
+    [InlineData(7)]
+    [InlineData(8)]
     public void Readable_range_covers_the_migratable_version_and_current(int version)
     {
         using var document = JsonDocument.Parse($"{{\"SchemaVersion\":{version},\"GlobalVariables\":[]}}");

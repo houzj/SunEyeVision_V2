@@ -64,6 +64,36 @@ public sealed class SolutionDocumentWriterTests
         var restored=Assert.Single(Assert.Single(candidate.Workflows).Nodes);
         Assert.Equal("changed",restored.Name); Assert.Equal(8L,Assert.IsType<ConstantSetting>(restored.Configuration.Fields.Read("threshold")).Value);
     }
+
+    [Fact]
+    public void Canvas_comments_round_trip_and_files_without_comments_read_as_empty()
+    {
+        var document=new SolutionDefinition("solution","comments"); var flow=new WorkflowDefinition("flow","flow");
+        var mutableComments=(System.Collections.Generic.List<WorkflowComment>)typeof(WorkflowDefinition)
+            .GetProperty("MutableComments",System.Reflection.BindingFlags.Instance|System.Reflection.BindingFlags.NonPublic)!.GetValue(flow)!;
+        mutableComments.Add(new WorkflowComment("note-1","检查这个区域",10,20,120,60,3));
+        var mutableFlows=(System.Collections.Generic.List<WorkflowDefinition>)typeof(SolutionDefinition)
+            .GetProperty("MutableWorkflows",System.Reflection.BindingFlags.Instance|System.Reflection.BindingFlags.NonPublic)!.GetValue(document)!;
+        mutableFlows.Add(flow);
+        var declarations=new Dictionary<string,FrozenToolDeclarations>();
+        var types=new FrozenVariableTypeCatalog(Array.Empty<KeyValuePair<string,string>>());
+        var encoded=SolutionDocumentWriter.Capture(document,declarations,types,new JsonSerializerOptions());
+        Assert.Contains("\"Comments\"",System.Text.Encoding.UTF8.GetString(encoded.CopyBytes()),StringComparison.Ordinal);
+        using(var scope=new DecodedResourcesScope())
+        using(var restored=SolutionDocumentReader.Read(encoded.CopyBytes(),declarations,types,new JsonSerializerOptions(),scope))
+        {
+            var comment=Assert.Single(Assert.Single(restored.Workflows).Comments);
+            Assert.Equal("note-1",comment.Name); Assert.Equal("检查这个区域",comment.Text);
+            Assert.Equal(10,comment.X); Assert.Equal(20,comment.Y); Assert.Equal(120,comment.Width);
+            Assert.Equal(60,comment.Height); Assert.Equal(3,comment.ZIndex);
+        }
+        // 旧方案里没有 Comments 数组：读入为空集合，不报错（7→8 迁移只需改版本号）。
+        var without=(System.Text.Json.Nodes.JsonNode.Parse(System.Text.Encoding.UTF8.GetString(encoded.CopyBytes())) as System.Text.Json.Nodes.JsonObject)!;
+        foreach(var item in ((System.Text.Json.Nodes.JsonArray)without["Workflows"]!).OfType<System.Text.Json.Nodes.JsonObject>()) item.Remove("Comments");
+        using(var legacyScope=new DecodedResourcesScope())
+        using(var legacy=SolutionDocumentReader.Read(System.Text.Encoding.UTF8.GetBytes(without.ToJsonString()),declarations,types,new JsonSerializerOptions(),legacyScope))
+        {
+            Assert.Empty(Assert.Single(legacy.Workflows).Comments);
+        }
+    }
 }
-
-

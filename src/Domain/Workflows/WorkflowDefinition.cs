@@ -59,10 +59,31 @@ public sealed class ConnectionDefinition
     }
 }
 
+/// <summary>
+/// 画布批注。字段与原件 <c>VMCommentInfo</c> 一致（<c>CommentBox.cs:291-303</c>：
+/// Name/Text/Width/Height/ZIndex/OriginPoint），Name 是画布内唯一身份。
+/// </summary>
+public sealed class WorkflowComment
+{
+    public WorkflowComment(string name,string text,double x,double y,double width,double height,int zIndex)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(name);
+        Name=name; Text=text ?? string.Empty; X=x; Y=y; Width=width; Height=height; ZIndex=zIndex;
+    }
+    public string Name { get; }
+    public string Text { get; internal set; }
+    public double X { get; internal set; }
+    public double Y { get; internal set; }
+    public double Width { get; internal set; }
+    public double Height { get; internal set; }
+    public int ZIndex { get; internal set; }
+}
+
 public sealed class WorkflowDefinition
 {
     private readonly List<NodeDefinition> _nodes = new();
     private readonly List<ConnectionDefinition> _connections = new();
+    private readonly List<WorkflowComment> _comments = new();
     public WorkflowDefinition(string id, string name) { ArgumentException.ThrowIfNullOrWhiteSpace(id); Id = id; Name = name; }
     public string Id { get; }
     public string Name { get; internal set; }
@@ -79,8 +100,11 @@ public sealed class WorkflowDefinition
     }
     public IReadOnlyList<NodeDefinition> Nodes => _nodes.AsReadOnly();
     public IReadOnlyList<ConnectionDefinition> Connections => _connections.AsReadOnly();
+    /// <summary>画布批注（原件 <c>IVmModuleSet.CommentSource</c>），随方案保存。</summary>
+    public IReadOnlyList<WorkflowComment> Comments => _comments.AsReadOnly();
     internal List<NodeDefinition> MutableNodes => _nodes;
     internal List<ConnectionDefinition> MutableConnections => _connections;
+    internal List<WorkflowComment> MutableComments => _comments;
 }
 
 

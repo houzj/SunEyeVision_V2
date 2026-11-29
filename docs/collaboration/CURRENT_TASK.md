@@ -1,3 +1,9 @@
+**2026-11-30 P2 ② 节点右键菜单对齐（更正一条旧结论：不需要实机）**：
+旧结论"节点菜单 `Items` 构造点未取证、只能实机截图"是错的：节点菜单是 `diagramitemtemplate.xaml:821-925` 的静态 `NormalOperateMenu`（断开连接/删除/复制/复制参数/粘贴参数/重命名/禁用/启用），`DiagramPage.xaml:183` 的 `Items` 实际是空白右键的**工具箱分组**菜单。我方 `WorkflowCanvasControl.xaml:314-332` 本来就有 6 项，本批改两处：① 「断开连接」由“一次断开全部”改为原件形态的子菜单（`SubmenuOpened` 逐条列上游来源、点击删该条、无来源整项 Collapsed，证据 `diagramitemtemplate.xaml:816-832`）；② 「复制」「重命名」在节点禁用时置灰（原件 `!IsForbidden && !IsLoadFailed`）。
+复制参数/粘贴参数：已用 ilspycmd 取 `VM.Core.dll`（sha256 `6dcbef2e…a4281`）的 `VmModule.PasteParam`——源/目标必须同模块类型、不能贴给自身、一次粘贴注册一个参数撤销、只复制算法参数（`mModuleManager.CopyModuleAlgParam`）、有绑定时 `UpdateSingleParamBind`；证据片段入库 `docs/07-工具逆向/decompiled/Managed/VM.Core/VmModule.PasteParam.cs`。仍缺“是否连引用/绑定一起复制”（服务端原生实现），未取证故不实现，菜单暂不出这两项。
+验证：全量 Release 0 错误；UI.Framework 179/179、CanvasProjection 5/5。节点菜单为 UI 行为，未加自动化用例（子菜单依赖 ContextMenu 弹出，未测）。
+附：本机服务端程序集盘点——`Applications` 下 1162 个 dll/exe，托管 553、原生 609；`Server\PlatformManager.dll` 为原生（9 MB），`ServerApp\vServerApp.exe`、`GateWay\*` 为托管，可继续用 ilspycmd/REA 静态取证，不必以实机为主。
+
 **2026-11-30 P3 前置取证完成：5 类编辑器判定“无消费者、暂不接线”**：
 取到原件派发规则 `PropertyGrid/PropertyGridUtilities.cs:60-190`（按 CLR 类型而非参数名选派发：DateTime→DateTimeUpDown、Color→ColorPicker、enum→EnumComboBox、TimeSpan→TimeSpanUpDown、Font*→FontComboBox、Guid/char→MaskedTextBox、List/ICollection→Collection、其余→TextBox/TextBlock）与 `PropertyGrid.Editors/ColorEditor.cs:6-26`，写入台账第 6.1 节。
 判定：我方全部工具当前可编辑参数只有标量/取值枚举/几何/区域/图像/引用六类，**没有任何 Color/DateTime/Font/Collection 型可编辑参数**（颜色仅作结果绘制固定 `ResultDisplayColor`），5 类模板键无消费者，按 YAGNI 不提前实现；出现第一例时按 6.1 表接入（键名与控件都已就位）。P3 剩 22 类控件样式与 `colorstyle*.xaml` 色值对照未做（属外观核验，需单独排期）。

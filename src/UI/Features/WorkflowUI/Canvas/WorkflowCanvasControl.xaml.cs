@@ -2613,17 +2613,38 @@ namespace SunEyeVision.UI.Features.WorkflowUI.Canvas
         #region 节点重命名
 
         /// <summary>
-        /// 右键菜单 - 重命名节点
+        /// 右键菜单「断开连接」子菜单。原件 NormalOperateMenu 用 ItemsSource=DisLinkTo、
+        /// 每项 Header=来源模块名、点击删除该条连线，来源为 0 时整项 Collapsed
+        /// （diagramitemtemplate.xaml:816-832）。
         /// </summary>
-        private void NodeContextMenu_Disconnect_Click(object sender, RoutedEventArgs e)
+        private void NodeContextMenu_DisconnectOpened(object sender, RoutedEventArgs e)
         {
-            e.Handled=true;
-            if(!CanEditCanvas||!TryGetContextCanvasNode(sender,out var node))return;
-            var canvas=CurrentWorkflowTab?.DocumentCanvas;
-            if(canvas is null)return;
-            var edges=canvas.Connections.Where(edge=>edge.SourceNodeId==node.Id||edge.TargetNodeId==node.Id).ToArray();
-            if(edges.Length==0)return;
-            canvas.Edit("断开连接",draft=>{foreach(var edge in edges)draft.RemoveConnection(edge.Definition);});
+            if (sender is not MenuItem item) return;
+            item.Items.Clear();
+            var canvas = CurrentWorkflowTab?.DocumentCanvas;
+            var node = ContextMenuNode(item);
+            if (canvas is null || node is null) { item.Visibility = Visibility.Collapsed; return; }
+            var inputs = canvas.Connections.Where(edge => edge.TargetNodeId == node.Id).ToArray();
+            if (inputs.Length == 0) { item.Visibility = Visibility.Collapsed; return; }
+            item.Visibility = Visibility.Visible;
+            foreach (var edge in inputs)
+            {
+                var source = canvas.Nodes.FirstOrDefault(candidate => candidate.Id == edge.SourceNodeId);
+                var entry = new MenuItem { Header = source?.DispName ?? edge.SourceNodeId, IsEnabled = CanEditCanvas };
+                entry.Click += (_, args) =>
+                {
+                    args.Handled = true;
+                    try { canvas.Edit("断开连接", draft => draft.RemoveConnection(edge.Definition)); }
+                    catch (Exception error) { if (_viewModel != null) _viewModel.StatusText = "断开连接失败：" + error.Message; }
+                };
+                item.Items.Add(entry);
+            }
+        }
+
+        private static CanvasNodeProjection? ContextMenuNode(MenuItem item)
+        {
+            var owner = item.Parent as ContextMenu ?? ItemsControl.ItemsControlFromItemContainer(item) as ContextMenu;
+            return owner?.PlacementTarget is FrameworkElement { DataContext: CanvasNodeProjection node } ? node : null;
         }
 
         private void NodeContextMenu_Delete_Click(object sender, RoutedEventArgs e)

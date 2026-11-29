@@ -205,7 +205,7 @@ public partial class App : System.Windows.Application
         // 设置控制台编码为UTF-8，解决中文乱码问题
         Console.OutputEncoding = System.Text.Encoding.UTF8;
 
-        LogStartupStage("OnStartup.Pre warm skipped", "VM-aligned startup has no generic image/thread-pool warmup");
+        LogStartupStage("OnStartup.Pre warm skipped", "对齐原厂的启动流程不做通用图像/线程池预热");
 
         // 添加FirstChanceException处理 - 捕获RPC异常避免调试器中断
         AppDomain.CurrentDomain.FirstChanceException += OnFirstChanceException;

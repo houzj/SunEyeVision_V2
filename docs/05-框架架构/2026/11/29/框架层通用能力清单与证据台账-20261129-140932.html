@@ -33,7 +33,8 @@ ol,ul{padding-left:22px}
 </table>
 <p class="small">判据（写死）：<b>凡是"每个工具都会要"的行为 → 框架；只有"这个工具独有"的语义 → 工具。</b>拿不准时查原厂：同一控件类是否被多个模块 XML 引用（引用者清单见技能 §9.2）。</p>
 
-<h2>二、能力总表（CAP-01 ~ CAP-36，按生命周期排序）</h2>
+<h2>二、能力总表（CAP-01 ~ CAP-48，按生命周期排序）</h2>
+<p class="small">2026-11-29 第三轮扩容：新增 CAP-37～48（I 方案生命周期 4 项、J 节点操作 4 项、K 调试窗动作 4 项），用于覆盖"主界面外层全部用户操作入口"。新增 12 项状态：<b>已证实 3</b>（CAP-40/44/47）、<b>部分 3</b>（CAP-38/39/48）、<b>待取证 6</b>（CAP-37/41/42/43/45/46）。</p>
 <p class="small">字段：<b>编号 / 能力 / 消费者 / 原厂证据 / 证据状态 / 我方现状 / 缺口</b>。「我方现状」只写主入口位置，细节见第四节。</p>
 
 <h3>2.1 A 组：工具箱与节点创建（CAP-01 ~ 04）</h3>
@@ -110,6 +111,18 @@ ol,ul{padding-left:22px}
 <tr><td>CAP-34</td><td>结果表（列定义/排序/几何列取外接框）</td><td>全部工具</td><td>原厂结果表（实机 13.12 列：CenterX/CenterY/Radius/FitError）</td><td class="ev2">部分</td><td class="has">有：<code>ResultProjectionDescriptor</code></td><td>几何列外接框取法需用例</td></tr>
 <tr><td>CAP-35</td><td>结果工作区（图像源条、节点结果切换、历史）</td><td>全部</td><td>实机 13.7（图像/模块结果/当前结果/历史结果/帮助五页签）</td><td class="ev2">部分</td><td class="part">有：<code>ResultWorkspacePresenter.cs</code></td><td>历史结果保留策略（GAP-H2）</td></tr>
 <tr><td>CAP-36</td><td>文本显示（内容表达式 + 位置 + 字号/颜色）</td><td>全部工具</td><td>各 <code>*Display.xml</code> 的 Show Text 段</td><td class="ev1">已证实</td><td class="part">声明有；绘制随 CAP-33</td><td>并入 GAP-H1</td></tr>
+<tr><td>CAP-37</td><td>新建方案（空白/未保存提示）</td><td>全部</td><td>待取证：<code>TitleMenueItemData</code> 新建项与 <code>SolutionItemsData</code></td><td class="ev0">待取证</td><td class="has">有：<code>DocumentSessionManager.CreateNew</code></td><td>GAP-P1 入口同态未验</td></tr>
+<tr><td>CAP-38</td><td>打开方案（外部文件激活/损坏拒绝）</td><td>全部</td><td>待取证：外部激活入口</td><td class="ev2">部分</td><td class="has">有：<code>OpenExternalSolutionAsync</code>（UI 测试覆盖）</td><td>原厂拒绝时机与文案未取证</td></tr>
+<tr><td>CAP-39</td><td>保存 / 另存为 / 保存副本</td><td>全部</td><td>待取证：保存命令与期望哈希</td><td class="ev2">部分</td><td class="has">有：<code>SaveAs</code>/<code>SaveCopy</code> + <code>TargetExpectation</code></td><td>原厂脏标记与恢复文件策略未取证</td></tr>
+<tr><td>CAP-40</td><td>关闭方案（脏检查/运行中保护/排空）</td><td>全部</td><td><code>SolutionItemsData.cs:206</code>（脏、运行中、连续运行三态互斥）</td><td class="ev1">已证实</td><td class="has">有：<code>CloseCurrent(discardPendingEdits)</code></td><td>—</td></tr>
+<tr><td>CAP-41</td><td>节点删除（含连线级联）</td><td>全部节点</td><td>待取证：删除命令与级联规则</td><td class="ev0">待取证</td><td class="has">有：画布删除/撤销</td><td>GAP-N1 级联与撤销粒度未对齐</td></tr>
+<tr><td>CAP-42</td><td>节点复制 / 剪切 / 粘贴（跨流程/跨方案）</td><td>全部节点</td><td>待取证：<code>Clipboard.cs</code> 的复制内容与重建规则</td><td class="ev0">待取证</td><td class="part">有：<code>DocumentSession.NodeClipboard</code>（含绑定重建）</td><td>GAP-N2 跨方案粘贴未验</td></tr>
+<tr><td>CAP-43</td><td>节点启用 / 禁用</td><td>全部节点</td><td>待取证：禁用态的节点样式与执行跳过</td><td class="ev0">待取证</td><td class="has">有：<code>NodeDefinition.IsEnabled</code> + 引擎 NotExecuted</td><td>禁用样式与原厂对照未做</td></tr>
+<tr><td>CAP-44</td><td>连线创建 / 删除 / 重连（含自动来源）</td><td>全部节点</td><td><code>VmProcedure.cs:997-999,1355</code>（连线记账）；<code>VmConnectionDecorator.cs:195-203</code>（删线只删拓扑）</td><td class="ev1">已证实</td><td class="part">有：<code>ConnectionBindingPolicy</code>（仍写重绑原因，待删）</td><td>GAP-B1 悬空绑定语义未删</td></tr>
+<tr><td>CAP-45</td><td>调试窗「确定」提交</td><td>全部工具</td><td>待取证：<code>BottomCommand</code> 的确认提交路径</td><td class="ev0">待取证</td><td class="part">有：编辑草稿提交，未与窗口生命周期绑定</td><td>GAP-D1 关窗三件事未落</td></tr>
+<tr><td>CAP-46</td><td>调试窗「取消」丢弃未提交改动</td><td>全部工具</td><td>待取证：取消路径</td><td class="ev0">待取证</td><td class="part">有：草稿丢弃</td><td>GAP-D1</td></tr>
+<tr><td>CAP-47</td><td>调试窗「连续执行 / 停止」</td><td>全部工具</td><td><code>BottomCommand.cs:133-179</code>（每 300ms 轮询 + <code>IsContinuousSelfExecute</code>）；<code>:68-90</code>（停止并解绑回调）</td><td class="ev1">已证实</td><td class="miss">无：调试窗无连续执行</td><td>GAP-D2 窗内连续执行缺失</td></tr>
+<tr><td>CAP-48</td><td>调试窗结果与主界面同步</td><td>全部工具</td><td><code>Command_FixtureModule.cs:96</code>（就绪判据）＋台账 E6（结果由平台生成）</td><td class="ev2">部分</td><td class="miss">独立通道：<code>ExecutionDebugInvocation</code></td><td>GAP-D3 两条执行通道未收敛</td></tr>
 </table>
 
 <h2>三、证据状态汇总</h2>

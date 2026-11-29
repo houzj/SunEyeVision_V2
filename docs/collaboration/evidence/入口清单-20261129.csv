@@ -1,0 +1,44 @@
+清单,名称,位置,对应能力,状态
+A-程序集,VM.Core,docs/07-工具逆向/decompiled/Managed/VM.Core,CAP-24~31 运行域,已定位
+A-程序集,VM.PlatformSDKCS,docs/07-工具逆向/decompiled/Managed/VM.PlatformSDKCS,CAP-28~30 驱动边界,已定位
+A-程序集,VMStartup,docs/07-工具逆向/decompiled/Managed/VMStartup/exe,CAP-37~40 方案生命周期,已定位
+A-程序集,ProcedureModule,docs/07-工具逆向/decompiled/Managed/ProcedureModule,CAP-28~30,已定位
+A-程序集,CircleFind,docs/07-工具逆向/decompiled/Managed/CircleFind,CAP-14~23 工具层样本,已定位
+A-程序集,LineFind,docs/07-工具逆向/decompiled/Managed/LineFind,CAP-14~23,已定位
+A-程序集,PixelCount,docs/07-工具逆向/decompiled/Managed/PixelCount,CAP-14~23,已定位
+A-程序集,BlobFind,docs/07-工具逆向/decompiled/Managed/BlobFind,CAP-14~23,已定位
+A-程序集,DivideImage,docs/07-工具逆向/decompiled/Managed/DivideImage,CAP-14~23,已定位
+A-程序集,Caliper,docs/07-工具逆向/decompiled/Managed/Caliper,CAP-19~23 ROI,已定位
+A-程序集,FastFeatureMatch,docs/07-工具逆向/decompiled/Managed/FastFeatureMatch,CAP-32~36 结果呈现,已定位
+B-原厂入口,TitleMenueItemData,docs/07-工具逆向/decompiled/HostShell/ExeEntry/VisionMaster.AppMainWindow/TitleMenueItemData.cs,CAP-28/29/30 运行与连续运行,已定位:1466/1502
+B-原厂入口,MainWindowData,docs/07-工具逆向/decompiled/HostShell/ExeEntry/VisionMaster/MainWindowData.cs,CAP-37~40 方案生命周期,已定位
+B-原厂入口,SolutionItemsData,docs/07-工具逆向/decompiled/HostShell/ExeEntry/VisionMaster.AppMainWindow/SolutionItemsData.cs,CAP-40 关闭方案,已定位:206
+B-原厂入口,VmProcedure,docs/07-工具逆向/decompiled/Managed/VM.Core/VmProcedure.cs,CAP-24/28/30/44,已定位:997/1122/1355/176
+B-原厂入口,ProcessManager,docs/07-工具逆向/decompiled/Managed/VM.PlatformSDKCS/ProcessManager.cs,CAP-28 执行发起,已定位:277
+B-原厂入口,BottomCommand,docs/07-工具逆向/decompiled/XmlParser/Apps.XmlParser/Apps.XmlParser.ParamTab/BottomCommand.cs,CAP-45~48 调试窗动作,已定位:92/133
+B-原厂入口,ExecuteBottomCommand,docs/07-工具逆向/decompiled/XmlParser/Apps.XmlParser/Apps.XmlParser.ParamTab/ExecuteBottomCommand.cs,CAP-47/48 归属流程,已定位
+B-原厂入口,Category,docs/07-工具逆向/decompiled/XmlParser/Apps.XmlParser/Apps.XmlParser.ParamTab/Category.cs,CAP-28 可运行判定,已定位:23/135
+B-原厂入口,Command_FixtureModule,docs/07-工具逆向/decompiled/ModuleControls/IMVSFixtureModuControl/Apps.XmlParser.ParamTab/Command_FixtureModule.cs,CAP-29 就绪判据,已定位:96
+B-原厂入口,VmConnectionDecorator,docs/07-工具逆向/decompiled/WpfControls/VMControls.WPF.DataForUI/VmConnectionDecorator.cs,CAP-44 删线语义,已定位:195
+B-原厂入口,VmModuleSetDecorator,docs/07-工具逆向/decompiled/WpfControls/VMControls.WPF.DataForUI/VmModuleSetDecorator.cs,CAP-29 防呆文案,已定位:124
+B-原厂入口,RenderDataCenter,docs/07-工具逆向/decompiled/WpfControls/VMControls.WPF.DataForUI/RenderDataCenter.cs,CAP-32~36 渲染缓存,已定位:12
+C-我方入口,ExecuteRunWorkflow,src/UI/Shell/Windows/MainWindowViewModel.cs,CAP-28/29 单次运行,已对应:983
+C-我方入口,ExecuteStopWorkflow,src/UI/Shell/Windows/MainWindowViewModel.cs,CAP-30 停止,已对应
+C-我方入口,ExecuteRunAllWorkflows,src/UI/Shell/Windows/MainWindowViewModel.cs,CAP-30 连续运行,已对应
+C-我方入口,ExecuteToggleContinuousAll,src/UI/Shell/Windows/MainWindowContinuousExecution.cs,CAP-30 连续运行开关,已对应
+C-我方入口,ExecuteOpenDebugWindow,src/UI/Shell/Windows/MainWindowViewModel.cs,CAP-10/11 调试窗,已对应
+C-我方入口,ExecuteShowCameraManager,src/UI/Shell/Windows/MainWindowViewModel.cs,延后模块,已对应
+C-我方入口,ExecuteShowGlobalVariableManager,src/UI/Shell/Windows/MainWindowViewModel.cs,延后模块,已对应
+C-我方入口,ExecuteUndo,src/UI/Shell/Windows/MainWindowViewModel.cs,CAP-06/41 撤销,已对应
+C-我方入口,ExecuteRedo,src/UI/Shell/Windows/MainWindowViewModel.cs,CAP-06/41 重做,已对应
+C-我方入口,ExecuteTogglePathPoints,src/UI/Shell/Windows/MainWindowViewModel.cs,CAP-44 连线显示,已对应
+C-我方入口,ExecuteClearImage,src/UI/Shell/Windows/MainWindowViewModel.cs,CAP-35 结果工作区,已对应
+C-我方入口,SaveResultHistory,src/UI/Services/Monitoring/ResultPresentationPresenter.cs,CAP-35 历史结果,已对应
+C-我方入口,OpenExternalSolutionAsync,src/UI/Shell/Windows/MainWindowDocumentFiles.cs,CAP-38 打开方案,已对应
+C-我方入口,ExecuteShowSettings,src/UI/Shell/Windows/MainWindowViewModel.cs,非框架能力（TODO 占位）,待实现
+C-我方入口,ExecuteShowHelp,src/UI/Shell/Windows/MainWindowViewModel.cs,非框架能力,已对应
+C-我方入口,ExecuteShowShortcuts,src/UI/Shell/Windows/MainWindowViewModel.cs,非框架能力,已对应
+C-我方入口,ExecuteShowAbout,src/UI/Shell/Windows/MainWindowViewModel.cs,非框架能力,已对应
+D-差集,原厂菜单项数据由 TitleMenueItemData 动态构造,待逐项提取（本轮未完成）,CAP-37~40,待补
+D-差集,原厂节点删除/复制粘贴入口,docs/07-工具逆向/decompiled/WpfControls/VMControls.WPF.DataForUI/Clipboard.cs,CAP-41/42,待取证
+D-差集,原厂调试窗确定/取消入口,BottomCommand.cs 未逐行读完,CAP-45/46,待取证

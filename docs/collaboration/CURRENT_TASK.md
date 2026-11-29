@@ -1,3 +1,8 @@
+**2026-11-30 B3 关键发现：VmModuleBaseDecorator 全仓无定义（硬缺口）**：
+试转 `ModifyName`（XAML+cs 成对）时暴露两点：① `BaseWindow` 实际在本仓 `Controls.Foundation`，模板里写成 `Native.Display.PresentationControls.BaseWindow`，改 xmlns 即可；② cs 依赖 `VmModuleBaseDecorator`——全仓 class 定义 **0 个**，引用点 **10 个**（`ModifyName`/`DiagramArea`/`ProcedureConfigControl`/`Connector` 等，另 1 处在 `GraphEditDraft.cs` 的取证注释里）。`ModifyName` 已回退 `.pending`。
+**B3 与 B2 性质不同**：B2 绑的是展示对象（`FieldRowModel` 已对齐），换外壳即可；B3 的原厂画布件普遍**继承或组合** `VmModuleBaseDecorator`，它不是模板绑定源而是基类/成员载体，定义文件没进仓。继续 B3 只有两条路：补迁节点装饰器（连带 `VmModule`/`VmIO`/`CodeManager` 整套节点模型），或画布保持自绘并判为 R3。需用户定方向，本批不自决。
+验证：`Plugin.Wpf` 构建 0 错误。
+
 **2026-11-30 B3 一期：零依赖层转正 5 个，AdornerLayer 缺口回退 1 个**：
 依赖拓扑实测（36 个 pending）：最底层 10 个零依赖件，逐层向上到 `ItemsPage`（6 依赖）、`ToolItemGrid`（5 依赖）。转正必须按层推进。
 本轮转正：`RoiUIType`（枚举，供 `PrepareRawRoi`）、`HoverPotData`、`IndentConverter`、`PopupEx`、`ROISelecterHolder`。`IndentConverter` 原用 `WindowUtilities` 的 `GetParent<T>()` 扩展，本机无该程序集 → 按"可视树优先、逻辑树兜底"就地实现并在到根时终止。

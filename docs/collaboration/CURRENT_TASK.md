@@ -1,3 +1,11 @@
+**2026-11-29 B1 实机路径摸查结果（桌面自动化能力边界，供后续实机验收复用）**：
+① **可用的操作**：`launch <exe> --cwd <dir> --activate --timeout N` 能激活已在运行的 VM（返回原 pid，不新开实例）；主界面可用 `find --name` 精确定位唯一按钮（`单次执行` / `连续执行` / `流程1` 等）。
+② **不可用的操作**：`click` 只接受快照引用（`Usage: click [OPTIONS] <REF>`），**没有坐标点击**；VM 启动页「最近打开方案」的三行同名 `SolutionItemInfo` 导致引用无法唯一重识别，`click` 恒返回 `AMBIGUOUS_TARGET`（`Saved ref was not proven unique`），加大 `--timeout-ms` 到 30000 仍重复；`find --name test.sol` 无匹配（该行 `name` 是 `test`，路径在 `description`）。
+③ **有效的替代路径（已验证）**：启动页用键盘导航 —— `press DOWN` + `press RETURN` 能打开列表项（实测打开了 `节点1.sol`）；`press` 对非前台进程要求 `--headed`，否则报"not foreground, SendInput cannot deliver"；`ALT+F4 --headed --force` 可发送但不一定关闭（当前仍未退出）。
+④ **实机读数位置（已确认存在）**：主界面左侧流程面板有 `流程1` + `单次执行` + `连续执行`；流程状态条显示 `<流程名> <耗时> ms <百分比>`（实测空方案为 `0.00 ms`）；模块级耗时在「模块结果」页签的表格里。
+⑤ **下一步（按可行性排序）**：a) 启动页先 `press DOWN` 逐项导航并在打开后读标题栏路径确认是 `test.sol`（`test.sol` 有 50 个模块，包含 ContourMatch 1.2MB 模板，足以观察并行）；b) 打开后点 `单次执行`，读流程总耗时与「模块结果」各模块耗时，比较总耗时 ≈ max 还是 ≈ sum；c) 若界面路径仍不可靠，写引用 `VM.PlatformSDKCS` 的控制台程序，`Stopwatch` 计时 `Run()` 并读 `ModuRunTime`。
+⑥ **当前残留**：VM 进程 30528 仍开着（`节点1.sol`，空方案）。
+
 **2026-11-29 B1 静态取证：原厂执行入口是服务端命令，客户端库内无调度（D-3 升为部分证实）**：
 反编译 `C://Program Files\VisionMaster4.4.0\Applications\PublicFile\x64\iMVS-6000PlatformSDK.dll`（sha256 `f5129789…f072a4e`，13.4MB）：
 ① `IMVS_ExecuteOnce_V30` @`0x180647860` 是查表转发，命中句柄后调 `FUN_180670060`；

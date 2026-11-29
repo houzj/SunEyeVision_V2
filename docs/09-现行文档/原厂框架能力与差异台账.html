@@ -118,7 +118,7 @@
         <tr><td>网关通信层</td><td><code>Applications\GateWay\</code>：<code>GateWay.Control.dll</code>(托管)、<code>GateWay.Data</code>/<code>Compress</code>/<code>Json</code>、<code>GateWay\Module</code> 子目录</td><td>无对应；我方 <code>Communication</code> 相关 115 个文件未见与之对照</td><td>触发源、远程模块、消息分发的边界</td></tr>
         <tr><td>应用模板 / 方案模板</td><td><code>Applications\ApplicationTemplate\{Detection,location,Multi}</code>、<code>ApplyTemplate</code>、<code>ApplyModule</code></td><td>"应用模板" 0 命中（唯一命中是注释里的"应用模板样式"）</td><td>新建方案的起点之一，影响方案生命周期（I 族）</td></tr>
         <tr><td>版本控制</td><td><code>PublicFile\x64\VersionControl.dll</code>(5.9MB，<strong>原生不可反射</strong>)</td><td><code>VersionControl</code> 0 命中</td><td>方案历史/回滚；只能行为取证或原生逆向</td></tr>
-        <tr><td>全局脚本</td><td><code>Applications\GlobalScript\</code>：<code>GlobalScript.exe</code>、<code>GlobalScript.dll</code>、<code>DLL\</code>、<code>GlobalUserScript\</code>、<code>Samples\</code></td><td>有 <code>tools/SunEyeVision.Tool.Script</code>（节点级脚本），<strong>无全局脚本宿主</strong></td><td>与节点脚本语义不同（全局/定时/事件驱动）</td></tr>
+        <tr><td>全局脚本</td><td><code>Applications\GlobalScript\</code>：<code>GlobalScript.exe</code>、<code>GlobalScript.dll</code>、<code>DLL\</code>、<code>GlobalUserScript\</code>、<code>Samples\</code></td><td><strong>完全未实现</strong>：全仓无 <code>GlobalScript</code> 类型；仅 <code>ScriptEditorCore</code>（<code>src/CommonControl/ScriptEditorCore.xaml.cs:31</code> 注释提到“全局脚本编辑器”）<strong>无任何消费者</strong>；<code>ShellMenuCatalog.cs:50</code> 菜单项写死“脚本：功能尚未接入”。<strong>且节点脚本工具本身也已在 <code>a5402f4a9</code> 退场删除</strong></td><td>与节点脚本语义不同（全局/定时/事件驱动）</td></tr>
         <tr><td>标定引导</td><td><code>WpfControls\VMControls.WPF.CalibGuide</code>（<code>IGuidePage</code>/<code>CalibrationGuideData</code>/<code>CalibHelper</code>）+ <code>Calibration</code> 模块族 10 个</td><td>有 <code>IGuidePage</code> 同名文件与 <code>PlanarCalibration</code>/<code>HalconPlanarCalibration</code>，<strong>未与原厂语义对照</strong></td><td>标定是定位类工具的前置依赖</td></tr>
         <tr><td>多语言与帮助</td><td><code>Applications\Lang\</code>、<code>LangCFG\VisionMaster.cfg</code>、<code>Help\CH|EN</code>、反编译 <code>Lang\zh-cn.xaml</code></td><td>有 <code>Localization</code> 相关 50 个文件，<strong>未对比文案键集合</strong>；帮助内容未对比</td><td>界面文案与快捷键说明的真源</td></tr>
     </tbody>
@@ -213,6 +213,17 @@
     <li>要落地多厂商，必须补三样（缺一项就会出现“接了但方案重开失效”）：①<strong>厂商能力矩阵</strong>（触发模式、像素格式、参数节点、是否 3D）；②<strong>每厂商 factory＋参数映射</strong>（对齐原厂 <code>IsShow</code>/注册表开关这类差异语义）；③<strong>设备身份与方案持久化</strong>（DeviceId/AdapterId 如何存进方案并在重开时重新绑定）。</li>
 </ol>
 
+<h3>R4 决策记录（2026-11-29）</h3>
+<table>
+    <thead><tr><th>项</th><th>决策</th><th>说明</th></tr></thead>
+    <tbody>
+        <tr><td>部署形态（C/S ↔ 单机）</td><td class="ok"><strong>只做单机</strong></td><td>用户已确认：一台电脑一套软件，不做服务端+多客户端</td></tr>
+        <tr><td>模块进程隔离</td><td class="miss"><strong>要做，按原厂行为</strong></td><td>用户决定“原厂怎么做就怎么做”。<strong>但实现不照抄</strong>：原厂 <code>ModuleProxy</code> 承载 MVD/MIL 算法＋Python 3.7＋图像临时目录（<code>ModuleProxyConfiguration.ini</code>：<code>PreLoadOption</code>、<code>InitMilOption</code>、<code>ImageTempPath</code>、<code>HistoryResultCount*</code>），属 R1 底座；我方等价做法是“工具宿主子进程＋共享内存传图”</td></tr>
+        <tr><td>方案版本历史</td><td class="todo">待重新确认</td><td>用户以为已实现；实际全仓无版本/回滚能力（只有编辑撤销重做 <code>DocumentHistoryCoordinator</code>）</td></tr>
+        <tr><td>方案模板</td><td class="todo">待重新确认</td><td>用户以为已实现；实际无方案模板（<code>Plugin.TemplateStudio</code> 是模板匹配工具的模板配置，不是方案模板）</td></tr>
+        <tr><td>全局脚本 / 脚本工具</td><td class="todo">待重新确认</td><td>用户以为已实现；实际节点脚本工具已退场，全局脚本零实现</td></tr>
+    </tbody>
+</table>
 <h3>本节的使用规则</h3>
 <ul>
     <li>判 R1/R2 也必须给<strong>接缝等价证明</strong>（用例名或实机对照），否则只是“声称合理”。</li>
@@ -305,6 +316,7 @@
 
 <h2>十一、变更记录</h2>
 <ul>
+    <li><strong>2026-11-29 决策与事实纠正</strong>：R4 已定“只做单机”，模块隔离按用户要求“要做”（实现用工具宿主子进程＋共享内存，不照抄 MVD/MIL/Python 栈）。纠正一处旧表述：全局脚本不能记为“有 <code>tools/SunEyeVision.Tool.Script</code>”——该工程已在 <code>a5402f4a9</code> 退场删除，<code>ScriptEditorCore</code> 无消费者，菜单项 <code>ShellMenuCatalog.cs:50</code> 写着“功能尚未接入”；方案版本历史与方案模板同样为零实现。</li>
     <li><strong>2026-11-29 实施计划</strong>：新增第十节，按大区块分 8 批（P0 底账 → P1 结果与 ROI → P2 画布交互 → P3 参数页与控件 → P4 触发与设备 → P5 宿主外围 → P6 标定与语言 → P7 交付），每批写明范围、证据状态、验收口径与顺序理由；P4 需授权、P5 需决策，未授权不启动。</li>
     <li><strong>2026-11-29 完成度自评 + F10 同名校验</strong>：新增第九节，如实标出十四族完成度（逐方法 1 族 F2、族级/结构级 7 族、仅清单 3 族、确认缺失 1 族、部分完成 F10/F11）；并做控件库机械化对照——原厂 574 类型 / 我方 1103 类型 / 同名 488 / 无同名 86，86 条按四类归并（ROI 参数对象 20、Hik 图元 40、按钮 10、内部件 16），明确“同名缺失 ≠ 缺口”，下一批为逐条判定。</li>
     <li><strong>2026-11-29 差异合理性判定</strong>：新增第八节（R1 底座 / R2 载体 / R3 行为 / R4 产品决策）与判定三问；A/B 各项目逐条定性（模块代理与状态传播判据判 R3、部署形态判 R4、应用模板/全局脚本/搜索弹窗/注释框判 R3）。相机管理器专章：原厂为“模块清单发现（<code>CameraDeviceTypeHelper.cs:16/29</code>）＋模块名白名单（<code>GlobalCameraManager.cs:481-500</code>）＋按名特判（<code>:35/:43</code>）”，我方为 <code>ICameraAdapterFactory</code> 注册；结论“多厂商属合理差异，但不能照搬白名单”，并列出落地三件套。</li>

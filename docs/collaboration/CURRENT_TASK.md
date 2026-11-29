@@ -1,3 +1,8 @@
+**2026-11-29 决策落地 + 一处事实纠正（脚本/版本/模板均未实现）**：
+R4 决策：部署形态 **只做单机**（用户确认）；模块进程隔离 **要做**，按原厂行为但不照抄实现——原厂 `ModuleProxy` 承载 MVD/MIL＋Python 3.7＋图像临时目录（`ModuleProxyConfiguration.ini`：`PreLoadOption`、`InitMilOption`、`ImageTempPath`、`HistoryResultCount*`），属 R1 底座，我方等价做法为“工具宿主子进程＋共享内存传图”。
+事实纠正：全局脚本不能记为“有 `tools/SunEyeVision.Tool.Script`”——该工程已在 `a5402f4a9` 退场删除；`ScriptEditorCore` 无任何消费者；`ShellMenuCatalog.cs:50` 菜单项写着“脚本：功能尚未接入”。方案版本历史（全仓只有编辑撤销重做 `DocumentHistoryCoordinator`）与方案模板（`Plugin.TemplateStudio` 是模板匹配工具的模板配置）同样零实现，三项均待用户重新确认。
+P5 卡（#49）改为“实施模块进程隔离”，其余四项按未实现登记。
+
 **2026-11-29 实施计划定稿：按大区块分 8 批，任务列表已重排**：
 台账新增第十节（`docs/09-现行文档/原厂框架能力与差异台账.html`）。分块原则：一块 = 一个能独立验收的能力区域，从取证到代码到用例一次做完，不按单个控件切。
 P0 差异底账闭合（F10 86 条判定 + F3 78 映射 + F6 313 参数模型，只读不改码）→ P1 结果视图与 ROI 交互（ROI 显隐随调试窗、IsCanDrawROI、SelectedROI 互斥、行高亮只 rect、选中重取重绘；证据已齐）→ P2 节点操作与运行入口（CommentBox、搜索弹窗接线、右键/快捷键/双击时序、剪贴板与改名撤销、防呆原因、删 RebindingReason、权限只读态）→ P3 参数页编辑器接线与样式（5 类模板键 + 真缺控件 + 22 类样式色值）→ P4 触发与设备（需授权）→ P5 宿主外围定性（需 R4 决策）→ P6 标定与语言 → P7 整体验收与发版。

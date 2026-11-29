@@ -5,7 +5,7 @@ namespace SunEyeVision.Tool.LineFind.Runtime;
 /// <summary>
 /// 直线查找输出与结果声明，逐项对照 <c>parameters.json:765-1500</c> 的 15 项 Output
 /// 与托管 <c>LineFindResult.cs</c>（OutputLine/Midpoint/LineAngle/LineFitError/LinearContourPoint/ROI 等）。
-/// 原生算法未取证，未确认输出（盲区多边形串、位置修正）不伪造数值。
+/// 位置修正相关输出尚未产出，该缺口在取证文档第十四节列为未实现项，不以伪造数值补齐。
 /// </summary>
 public static class LineFindSchema
 {

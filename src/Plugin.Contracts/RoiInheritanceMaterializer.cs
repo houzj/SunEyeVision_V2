@@ -111,18 +111,20 @@ public static class RoiInheritanceMaterializer
             : family.Members.ToDictionary(member => member, member => inputs.Read(LeafId(family, member)), StringComparer.Ordinal);
         if (source is { IsMissing: true } || leaves?.Values.Any(reader => reader.IsMissing) == true)
             throw new ArgumentException("请选择完整的 ROI 继承来源。");
-        var count = source?.Count ?? leaves!.Values.Min(reader => reader.Count);
+        // 来源既可以是批量序列，也可以是「按区域」传入的单个矩形/扇环记录；
+        // 「按参数」时逐成员是标量（每行一个值），只有序列成员才按最小长度取齐。
+        var count = source is not null ? RowsOf(source) : leaves!.Values.Min(RowsOf);
         if (count == 0) throw new ArgumentException("ROI 继承来源没有有效数据。");
 
         var rows = new List<RecordValue>();
         for (var index = 0; index < Math.Min(spec.MaximumInherited, count); index++)
         {
-            var element = source?.GetElement(index);
+            var element = source is null ? null : Value(source, index);
             double Number(string member)
             {
                 var value = element is not null
                     ? ShapeMember(element, member).GetScalar<double>()
-                    : leaves![member].GetElement(index).GetScalar<double>();
+                    : Value(leaves![member], index).GetScalar<double>();
                 if (!double.IsFinite(value)) throw new ArgumentException("ROI 继承参数必须有限。");
                 return value;
             }
@@ -200,6 +202,18 @@ public static class RoiInheritanceMaterializer
         "center-y" => shape.GetField("center").GetField("y"),
         _ => shape.GetField(member)
     };
+
+    /// <summary>继承来源的行数：序列按条数，单个记录/标量算一行。</summary>
+    private static int RowsOf(DeclaredValueReader reader) => reader.Declaration.Shape switch
+    {
+        ValueShape.Sequence => reader.Count,
+        ValueShape.Record or ValueShape.Scalar => 1,
+        _ => throw new ArgumentException("ROI 继承来源必须是记录、记录序列或标量参数。")
+    };
+
+    /// <summary>取某个成员在第 index 行的值：序列按下标，标量每行都是同一个值。</summary>
+    private static DeclaredValueReader Value(DeclaredValueReader reader, int index)
+        => reader.Declaration.Shape == ValueShape.Sequence ? reader.GetElement(index) : reader;
 
     /// <summary>继承条目的稳定身份：固定命名空间 + 序号，保证同一来源重算后身份不变。</summary>
     private static Guid InheritedIdentity(int index)

@@ -4,6 +4,13 @@ namespace SunEyeVision.Plugin.Contracts;
 /// 卡尺框的几何：中心、宽高（图像像素）与倾角（度，图像坐标系）。
 /// 原厂把卡尺框画成“沿基线均分的 N 个旋转矩形”，显示层与执行层必须用同一份排布，
 /// 否则画面上看到的框与算法实际采样的位置不一致。
+/// <para>
+/// <b>角度口径（三条消费链共用，不得各写一套）：</b>
+/// <see cref="AngleDegrees"/> 是<b>宽轴</b>的方向角（图像坐标，屏幕顺时针为正），
+/// <see cref="Width"/> 沿该轴、<see cref="Height"/> 垂直于它（＝卡尺搜索方向）。
+/// 于是栅格化（<c>GenRectangle2(phi=-angle, length1=宽/2, length2=高/2)</c>）、
+/// 卡尺剖面测量（剖面垂直于宽轴）与结果显示的旋转矩形三者方向一致。
+/// </para>
 /// </summary>
 public readonly record struct CaliperBox(double CenterX, double CenterY, double Width, double Height, double AngleDegrees);
 
@@ -38,8 +45,11 @@ public static class RoiCaliperBoxes
     }
 
     /// <summary>
-    /// 圆形卡尺：沿整圆等分。角度按图像坐标（X 向右、Y 向下）计算，
-    /// 与 <c>CircleCaliperROI</c> 的 RotateTransform 同一约定。
+    /// 圆形卡尺：沿整圆等分。中心角按图像坐标（X 向右、Y 向下）计算，
+    /// 与 <c>CircleCaliperROI</c> 的 RotateTransform 同一约定；
+    /// 框的宽轴沿<b>切向</b>（径向角 +90°），高（搜索方向）沿径向。
+    /// 证据：<c>CircleCaliperROI.cs:531-551</c> 的矩形按 <c>GetRotate(point)</c> 旋转、
+    /// <c>:579-584</c> 该旋转角＝径向角 +90°（右侧 0° 处旋转 90°，宽轴朝下＝切向）。
     /// </summary>
     public static IReadOnlyList<CaliperBox> Circle(Point2 center, double radius, double startRadians,
         double sweepRadians, double width, double height, int count)
@@ -56,7 +66,7 @@ public static class RoiCaliperBoxes
             var angle = startRadians + step * index + step / 2d;
             var x = center.X + radius * Math.Cos(angle);
             var y = center.Y + radius * Math.Sin(angle);
-            boxes[index] = new CaliperBox(x, y, width, height, angle * 180d / Math.PI);
+            boxes[index] = new CaliperBox(x, y, width, height, (angle + Math.PI / 2d) * 180d / Math.PI);
         }
         return boxes;
     }

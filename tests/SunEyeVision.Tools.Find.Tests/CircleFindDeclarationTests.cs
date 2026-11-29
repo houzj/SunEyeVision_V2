@@ -219,7 +219,7 @@ public sealed class CircleFindDeclarationTests
     [Fact]
     public void Algorithm_pending_capability_and_session_are_explicit()
     {
-        // 算法数值未取证：Session 明确诊断而非伪造数值；能力声明 halcon 供运行时预热。
+        // Session 可创建；能力声明 halcon 供运行时预热（执行链见 CircleFindExecutionTests）。
         var tool = new CircleFindTool();
         Assert.NotNull(tool.CreateSession());
         Assert.Contains("halcon", tool.Capabilities().ResourceKeys);

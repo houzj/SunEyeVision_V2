@@ -5,8 +5,8 @@ using SunEyeVision.Plugin.Contracts.Results.Presentation;
 namespace SunEyeVision.Tool.LineFind.Runtime;
 
 /// <summary>
-/// 直线查找（原件 <c>IMVSLineFindModu</c>）的 Runtime 入口。UI/契约按原厂证据对齐；
-/// 原生算法未取证，执行返回「待补证」诊断（见 LineFindSession）。
+/// 直线查找（原件 <c>IMVSLineFindModu</c>）的 Runtime 入口。契约与参数页按原厂证据对齐；
+/// 执行端按 HALCON 卡尺测量 + 直线拟合实现（见 LineFindSession）。
 /// </summary>
 public sealed class LineFindTool : IToolDefinition<LineFindSettings, LineFindOutput>,
     IToolSettingsFields, IToolCatalogProvider, IToolResultPresentationProvider, IToolResultDisplayProvider,

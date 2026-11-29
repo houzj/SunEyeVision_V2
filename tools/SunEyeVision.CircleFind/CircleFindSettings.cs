@@ -5,7 +5,8 @@ namespace SunEyeVision.Tool.CircleFind.Runtime;
 /// <summary>
 /// 圆查找的唯一持久化设置。字段名、默认值与范围全部取自原厂证据：
 /// 默认值取 <c>parameters.json</c>（原件 ParamRoot 28 项），范围/枚举取托管反编译
-/// <c>CircleFindParam.cs:13-80,616-645</c>。原生算法本体未取证，算法语义待补证。
+/// <c>CircleFindParam.cs:13-80,616-645</c>。原生算法本体为 IPP 自研库、不可取证，
+/// 执行端按 HALCON 卡尺测量 + 圆拟合等价实现（见 <c>CircleFindSession</c> 与取证文档第十四节）。
 /// </summary>
 public sealed record CircleFindSettings : IToolSettings<CircleFindSettings>
 {

@@ -7,7 +7,7 @@ namespace SunEyeVision.Tool.CircleFind.Runtime;
 /// <summary>
 /// 圆查找（原件 <c>IMVSCircleFindModu</c>）的 Runtime 入口。
 /// 一次调用只做一次同步圆查找；调度、输入准备与资源生命周期属于宿主。
-/// 本阶段 UI/契约按原厂证据对齐；原生算法未取证，执行返回「待补证」诊断（见 CircleFindSession）。
+/// 契约与参数页按原厂证据对齐；执行端按 HALCON 卡尺测量 + 圆拟合实现（见 CircleFindSession）。
 /// </summary>
 public sealed class CircleFindTool : IToolDefinition<CircleFindSettings, CircleFindOutput>,
     IToolSettingsFields, IToolCatalogProvider, IToolResultPresentationProvider, IToolResultDisplayProvider,

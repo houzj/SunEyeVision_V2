@@ -3,8 +3,8 @@ using SunEyeVision.Plugin.Contracts;
 namespace SunEyeVision.Tool.CircleFind.Runtime;
 
 /// <summary>
-/// 圆查找输出对象。本阶段原生算法未取证，Session 不会产出伪造的圆检测数值；
-/// 仅当具备真实 HALCON 检测结果时才构造本对象。结果资源所有权随调用作用域释放。
+/// 圆查找输出对象：由 <see cref="CircleFindSession"/> 用真实 HALCON 检测结果构造，
+/// 数值只来自本次图像与参数。结果资源所有权随调用作用域释放。
 /// </summary>
 public sealed class CircleFindOutput : IToolOutput, IDisposable
 {

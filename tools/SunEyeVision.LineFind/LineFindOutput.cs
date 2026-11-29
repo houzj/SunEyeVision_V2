@@ -3,8 +3,8 @@ using SunEyeVision.Plugin.Contracts;
 namespace SunEyeVision.Tool.LineFind.Runtime;
 
 /// <summary>
-/// 直线查找输出对象。本阶段原生算法未取证，Session 不产出伪造的直线数值；
-/// 仅当具备真实 HALCON 检测结果时才构造。结果资源所有权随调用作用域释放。
+/// 直线查找输出对象：由 <see cref="LineFindSession"/> 用真实 HALCON 检测结果构造，
+/// 数值只来自本次图像与参数。结果资源所有权随调用作用域释放。
 /// </summary>
 public sealed class LineFindOutput : IToolOutput, IDisposable
 {

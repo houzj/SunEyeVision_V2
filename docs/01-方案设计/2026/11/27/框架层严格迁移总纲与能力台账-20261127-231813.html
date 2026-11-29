@@ -2282,7 +2282,9 @@ blockquote{border-left:4px solid #e2b13c;background:#fffaf0;margin:12px 0;paddin
 <tr><td>高级参数折叠（原厂 Expand）</td><td>圆 4 行 / 线 5 行（13.6 实机）；<code>Expand.cs:13-33</code></td><td><code>FieldLayout.Advanced</code> → 底部「高级参数」折叠；折叠行整行隐藏</td><td>圆查找/直线查找</td><td class="ok">已有</td></tr>
 <tr><td>条件行（初定位 / 角度约束）</td><td><code>CoarseDetectFlag</code> 触发器、<code>LineAngleEnable</code> 触发器</td><td><code>FieldLayout.VisibleWhen</code>（声明层 + 真实会话用例）</td><td>圆查找/直线查找</td><td class="ok">已有</td></tr>
 <tr><td>结果显示对象行（11/7/9）</td><td><code>Tab_Image Display</code> + <code>Display.xml</code> 色值</td><td>显示字段按分组消费声明；<code>ResultDisplayAppearance</code> 增 CaliperBox/DetectCaliperBox 槽位；基准点/运行点挂位置修正门</td><td>圆查找/直线查找</td><td class="part">已有声明，绘制待 S7</td></tr>
-<tr><td>卡尺框/ROI/Annulus/BlindPolygon 输出</td><td><code>CircleFindResult</code>/<code>LineFindResult</code> 成员</td><td>端口已声明（rect 序列 / 扇环序列 / 屏蔽区点与字符串）</td><td>圆查找/直线查找</td><td class="part">端口已有，数值待 S7</td></tr>
+<tr><td>卡尺框/ROI/Annulus/BlindPolygon 输出</td><td><code>CircleFindResult</code>/<code>LineFindResult</code> 成员</td><td>端口已声明，并由执行端按真实计算值产出（rect 序列 / 扇环序列 / 屏蔽区点与字符串）</td><td>圆查找/直线查找</td><td class="ok">已有（S7 落地）</td></tr>
+<tr><td>执行端算法（卡尺求边 + 拟合 + 判据）</td><td>14.2 结论：算法在 <code>mvd_algorithm.dll</code>（IPP 自研），内部数学不可取</td><td><code>CaliperMeasure</code> + <code>CaliperFitting</code> + <code>RoiCaliperGeometry</code> 的 HALCON 等价实现；参数语义与输出口径一致，不声称逐值同构</td><td>圆查找/直线查找</td><td class="ok">已有（S7 落地）</td></tr>
+<tr><td>初定位 / 投影宽度 / 位置修正参与执行</td><td>运行参数页 4 项 + AssistGroup（13.4/13.7）</td><td>参数与 UI 已有，<b>不参与计算</b>（缺内部数学，取证文档 15.4 记录）</td><td>圆查找/直线查找</td><td class="miss">未实现（如实登记）</td></tr>
 <tr><td>显示样式弹窗「粗细」口径</td><td>界面读数 1.00 vs <code>Display.xml linewidth="2"</code>（13.14）</td><td>已按用户裁决取界面读数 1.00（卡尺框/卡尺框检测区），XML linewidth 作为原厂声明值留档</td><td>圆查找/直线查找</td><td class="ok">已裁决</td></tr>
 </table>
 

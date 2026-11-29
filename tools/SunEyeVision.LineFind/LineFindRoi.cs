@@ -23,18 +23,10 @@ public static class LineFindRoi
     public const string MaskSource = "input.roi.mask-source";
     public const string MaskInherited = "input.roi.mask-inherited";
 
-    public static TypeRef RectangleType { get; } = TypeRef.RecordOf("linefind.roi.rectangle", new[]
-    {
-        new Port("center-x", DataType.Number), new Port("center-y", DataType.Number),
-        new Port("width", DataType.Number), new Port("height", DataType.Number),
-        new Port("angle-degrees", DataType.Number)
-    });
-    public static TypeRef AnnulusType { get; } = TypeRef.RecordOf("linefind.roi.annulus", new[]
-    {
-        new Port("center-x", DataType.Number), new Port("center-y", DataType.Number),
-        new Port("inner-radius", DataType.Number), new Port("outer-radius", DataType.Number),
-        new Port("start-degrees", DataType.Number), new Port("sweep-degrees", DataType.Number)
-    });
+    /// <summary>「按区域」继承来源的记录类型：与平台 ROI 继承物化器同一份声明（嵌套 center + 尺寸）。</summary>
+    public static TypeRef RectangleType { get; } = LineFindLocalRoi.Inheritance.Rectangle.SourceRecordType;
+    /// <summary>「按圆形区域」继承来源的记录类型：同平台声明（嵌套 center + 半径/角度）。</summary>
+    public static TypeRef AnnulusType { get; } = LineFindLocalRoi.Inheritance.Annulus.SourceRecordType;
     public static TypeRef PolygonStrings { get; } = TypeRef.SequenceOf(DataType.Text);
 
     public static IReadOnlyList<Port> Ports { get; } = new[]
@@ -83,8 +75,15 @@ internal static class LineFindLocalRoi
     public static MaskInheritanceSpec MaskInheritance { get; } = new(
         LineFindRoi.MaskInherited, LineFindRoi.MaskSource, RoiDocumentValue.MaximumInheritedCount);
 
-    /// <summary>框架按此声明创建/释放 ROI 节点与 Assist；工具只保留字段身份。</summary>
-    public static RoiEditDeclaration RoiEdit { get; } = new(
+    private static RoiEditDeclaration? _roiEdit;
+    /// <summary>
+    /// 框架按此声明创建/释放 ROI 节点与 Assist；工具只保留字段身份。
+    /// 延迟构建：本声明要读 <see cref="Ports"/> 生成抑制清单，而 <see cref="Ports"/> 的继承来源类型
+    /// 又来自本类的 <c>Inheritance</c>，直接写成静态字段会在类型初始化时互相取到 null。
+    /// </summary>
+    public static RoiEditDeclaration RoiEdit => _roiEdit ??= BuildRoiEdit();
+
+    private static RoiEditDeclaration BuildRoiEdit() => new(
         InputId, LineFindSchema.ImageInput,
         new[]
         {

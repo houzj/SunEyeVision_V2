@@ -4,9 +4,9 @@ namespace SunEyeVision.Tool.CircleFind.Runtime;
 
 /// <summary>
 /// 圆查找输出与结果声明，逐项对照原厂 <c>parameters.json:935-1875</c> 的 16 项 Output
-/// 与托管 <c>CircleFindResult.cs:17-109</c>。本阶段只保留有托管结果模型证据的核心输出
-/// （圆/拟合误差/轮廓点/检测区/状态/耗时）+ 结果行；原生未取证的输出（位置修正、盲区多边形串、
-/// 卡尺框明细等）列入交接单未确认项，不作为伪造数值产出。
+/// 与托管 <c>CircleFindResult.cs:17-109</c>：圆/圆心/拟合误差/卡尺框/卡尺框检测区/检测区域/
+/// 扇环/屏蔽区点数·点·字符串/状态/耗时 + 结果行。位置修正相关输出尚未产出（Assist 只做 UI），
+/// 该缺口在取证文档第十四节列为未实现项，不以伪造数值补齐。
 /// </summary>
 public static class CircleFindSchema
 {
@@ -39,7 +39,7 @@ public static class CircleFindSchema
 
     public static TypeRef PointType { get; } = TypeRef.GeometryOf(GeometryKind.Point, ImageFrame);
     public static TypeRef CircleType { get; } = TypeRef.GeometryOf(GeometryKind.Circle, ImageFrame);
-    /// <summary>输出圆的外接旋转矩形，供结果页叠加矩形需求（原件 OutputCircle/DetectRect 的外接框）。</summary>
+    /// <summary>原厂 rect 对象（ROI / CaliperBox / DetectCaliperBox）的通用记录：中心、宽高、角度。</summary>
     public static TypeRef BoxType { get; } = TypeRef.RecordOf("circlefind.box", new[]
     {
         new Port("center", FixtureDeclarations.Point),
@@ -64,14 +64,6 @@ public static class CircleFindSchema
     });
     public static TypeRef RowsType { get; } = TypeRef.SequenceOf(ResultType);
 
-    /// <summary>原厂 rect 对象（ROI / CaliperBox / DetectCaliperBox）的通用矩形记录。</summary>
-    public static TypeRef RectType { get; } = TypeRef.RecordOf("circlefind.rect", new[]
-    {
-        new Port("center", FixtureDeclarations.Point),
-        new Port("width", DataType.Number, Storage: NumericStorage.Float32),
-        new Port("height", DataType.Number, Storage: NumericStorage.Float32),
-        new Port("angle-degrees", DataType.Number, Storage: NumericStorage.Float32)
-    });
     /// <summary>原厂 annularsector 对象（OutputAnnulus）的扇环记录。</summary>
     public static TypeRef AnnulusRecordType { get; } = TypeRef.RecordOf("circlefind.annulus", new[]
     {
@@ -91,9 +83,9 @@ public static class CircleFindSchema
         new Port(Radius, DataType.Number, Storage: NumericStorage.Float32),
         new Port(FitError, DataType.Number, Storage: NumericStorage.Float32),
         // 原厂结果成员（CircleFindResult）：卡尺框 / 检测卡尺框 / ROI / 扇环 / 屏蔽区。
-        new Port(CaliperBoxOutput, TypeRef.SequenceOf(RectType), Required: false, Nullable: true),
-        new Port(DetectCaliperBoxOutput, TypeRef.SequenceOf(RectType), Required: false, Nullable: true),
-        new Port(RoiOutput, RectType, Required: false, Nullable: true),
+        new Port(CaliperBoxOutput, TypeRef.SequenceOf(BoxType), Required: false, Nullable: true),
+        new Port(DetectCaliperBoxOutput, TypeRef.SequenceOf(BoxType), Required: false, Nullable: true),
+        new Port(RoiOutput, BoxType, Required: false, Nullable: true),
         new Port(AnnulusOutput, TypeRef.SequenceOf(AnnulusRecordType), Required: false, Nullable: true),
         new Port(BlindPointNum, DataType.Integer, Storage: NumericStorage.Int32, Required: false),
         new Port(BlindPoints, TypeRef.SequenceOf(PointType), Required: false, Nullable: true),

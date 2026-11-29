@@ -1,3 +1,12 @@
+**2026-11-29 圆查找/直线查找执行算法（S7）已落地**：原厂算法本体是 IPP 自研原生库（`mvd_algorithm.dll` 52MB，非 HALCON、无托管代码，见取证文档 14.2），内部数学不可取；按用户授权改用 HALCON 等价实现，只保证参数语义与输出口径一致，**不声称逐值同构**：
+① 新增 `CaliperMeasure`（`GenMeasureRectangle2` + `MeasurePos` 剖面求边，按边缘极性/边缘类型/反向挑选，支持屏蔽区过滤）；
+② 新增 `CaliperFitting`（`FitCircleContourXld`/`FitLineContourXld`，初始拟合×拟合方式映射到 HALCON 算法白名单）与 `RoiCaliperGeometry`（ROI 形状/继承/整图 → 卡尺框 + 检测区域）；
+③ `CircleFindSession`：卡尺求边 → 按剔除距离/剔除点数迭代剔除 → 圆拟合 → 5 组判据 → 输出圆/圆心/拟合误差/卡尺框/卡尺框检测区/检测区域/扇环/屏蔽区点数·点·字符串/结果行；
+④ `LineFindSession`：卡尺求边（含反向）→ 剔除 → 直线拟合 → 角度归一化/期望角度±容忍 → 拟合点数/角度/拟合误差判据 → 输出角度/拟合误差/卡尺框/检测区域/屏蔽区/结果行；继承矩形按长轴合成射线；
+⑤ 顺带修复共享契约 `RoiInheritanceMaterializer` 取行数的缺陷（「按区域」单记录来源与「按参数」标量成员原先抛 `A sequence declaration is required.`），两个工具的继承来源记录类型改用平台同一份 `SourceRecordType`。
+验证：全量 Release 0 错误；`Tools.Find.Tests` 46/46（含 12 条新执行链用例）；`Plugin.SDK.Tests` 卡尺/ROI 16/16；UI `Tool=CircleFind|Tool=LineFind` 13/13；BlobAnalysis 参数/ROI 60/60。
+未实现（如实记录）：初定位组（`CoarseDetectFlag`/下采样系数/圆定位敏感度）、投影宽度（`ProLength`/`RegionWidth`）、位置修正参与执行（Assist 目前只做 UI 声明）、结果显示中「圆结果/直线结果/通过线/轮廓点」的实际绘制；这些参数不影响当前计算，缺口见取证文档 15.4。
+
 ﻿**2026-11-29 圆查找/直线查找「卡尺整链」B1–B4 已落地（B5 收口）**：按取证文档 `docs/07-工具逆向/圆查找与直线查找-卡尺迁移原厂取证-20261129-043057.html` 第 13 节实施，四个提交：
 ① **B1 执行端卡尺（`5d607dc19`）**：`RoiDocumentValue.ShapeType` 增卡尺字段（line-start/line-end、direction-x/y、radius、caliper-width/height/num/angle、major-arc、clockwise），`ValidateShape` 接受 line-caliper / circle-caliper / sector-caliper 并按执行端口径校验（宽≥1、高≥3、数量≥1、半径>0、角度 0–2π）；此前卡尺形状无法写进 ROI 文档，执行端分支不可达。`RoiDocumentRasterizer` 卡尺并集改 `HOperatorSet.Union2` 静态算子。新增 `RoiDocumentRasterizerCaliperTests` 11 条（框数、并集面积、count=1、最小宽高、整圆 vs 扇形边界、输入域裁剪、禁用条目）。
 ② **B2 圆查找 S1/S4（`0a1031efd`）**：新增 `CircleFindRoi`（形状白名单 Box/CircleCaliper/SectorCaliper，整图来自 FullScreenEnable=True；InheritWayGroup2 四档；ExternROI 屏蔽区+掩膜继承；AssistGroup 位置修正三件套）；设置契约增 `RoiType`、`roi.position-correction`、扇环半径成对行（10/100，1..10000）；运行参数页改平铺无标题一行，下采样系数/圆定位敏感度改由「初定位」条件显隐，剔除距离/投影宽度/初始拟合/拟合方式收进底部「高级参数」折叠；文案按 13.12 改（最后一条、从黑到白、全局/局部、最小二乘/huber/tukey）。

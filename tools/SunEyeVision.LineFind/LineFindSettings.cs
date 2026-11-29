@@ -4,7 +4,8 @@ namespace SunEyeVision.Tool.LineFind.Runtime;
 
 /// <summary>
 /// 直线查找的唯一持久化设置。字段名/默认值取自 <c>parameters.json</c>（原件 ParamRoot 24 项），
-/// 范围/枚举取托管反编译 <c>LineFindParam.cs:13-84,513-542</c>。原生算法体（IMVSLineFindModu.dll）未反汇编，待补证。
+/// 范围/枚举取托管反编译 <c>LineFindParam.cs:13-84,513-542</c>。原生算法体为 IPP 自研库、
+/// 不可反编译，执行端按 HALCON 卡尺测量 + 直线拟合等价实现（见 <c>LineFindSession</c> 与取证文档第十四节）。
 /// </summary>
 public sealed record LineFindSettings : IToolSettings<LineFindSettings>
 {

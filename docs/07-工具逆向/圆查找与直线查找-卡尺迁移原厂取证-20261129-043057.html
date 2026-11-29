@@ -435,7 +435,65 @@ S7 执行端与结果输出（<code>CaliperBox</code>/<code>DetectCaliperBox</co
 <tr><td>算法库规模</td><td><code>x64\MVDCircleFindCpp.dll</code> 45,568 B；其依赖 <code>mvd_algorithm.dll</code> <b>52,688,896 B</b>，导入 <code>ippi.dll/ippcc.dll/libmmd.dll/svml_dispmd.dll</code></td><td>基于 Intel IPP 的自研算法栈，<b>不是 HALCON</b>；52MB 共享库意味着“逐算子复刻”不现实</td></tr>
 <tr><td>接口层（已可读）</td><td><code>…/RoiParamExtern.cs:12-55</code>（ROI → 归一化二进制：类型字节 + 归一化 float）；<code>RoiStruct.cs</code> 各 <code>*GetReq</code> 的文本请求格式；<code>CircleFindResult.cs/LineFindResult.cs</code> 结果成员</td><td>“输入怎么打包、结果有哪些字段”已取证，可据此定契约与结果结构</td></tr>
 </table>
-<p><b>结论</b>：S7 的“接口与参数语义”已具备（Cs + XmlParser + AlgorithmTab/Algorithm/Display），<b>缺的是内部数学</b>（逐点求边阈值/极性/剔除规则、初定位、拟合方式 Huber/Tukey 的具体实现）。这部分只能对 MVD 家族库做原生定点分析，或用黑盒实测反推语义；在取得之前不实现、不声称与原厂同构。建议把 S7 拆成两步：S7-1 接口+参数语义落地（可立即做，产出结果结构正确的骨架与诊断），S7-2 算法本体（需 Ghidra 定点分析 + 黑盒对照，另行评估）。</p>
+<p><b>结论</b>：S7 的“接口与参数语义”已具备（Cs + XmlParser + AlgorithmTab/Algorithm/Display），<b>缺的是内部数学</b>（逐点求边阈值/极性/剔除规则、初定位、拟合方式 Huber/Tukey 的具体实现）。这部分只能对 MVD 家族库做原生定点分析，或用黑盒实测反推语义；在取得之前不实现、不声称与原厂同构。建议把 S7 拆成两步：S7-1 接口+参数语义落地（可立即做，产出结果结构正确的骨架与诊断），S7-2 算法本体（需 Ghidra 定点分析 + 黑盒对照，另行评估）。<br/><b>2026-11-29 处置</b>：经用户授权，S7-2 改为「HALCON 等价实现」（架构与参数语义同构、不声称逐值同构），落地与实测结论见第十五节。</p>
+
+
+<h2>十五、S7 实施：执行算法按 HALCON 落地（2026-11-29 第 6 轮）</h2>
+<p>依据 14.2 的边界（原厂算法在 <code>mvd_algorithm.dll</code>，IPP 自研、无托管代码），经用户授权改为<b>架构与参数语义同构、算法用 HALCON 等价实现</b>。本节记录落地口径、实测得到的 HALCON 行为、参数生效对照与仍未实现的项；<b>不声称与原厂逐值同构</b>。</p>
+
+<h3>15.1 落地结构（谁负责什么）</h3>
+<table>
+<tr><th>环节</th><th>实现</th><th>说明</th></tr>
+<tr><td>ROI → 卡尺框</td><td><code>src/Plugin.Contracts/RoiCaliperGeometry.cs</code></td><td>圆：圆/扇形卡尺用自身母线；继承扇环用「中径为半径、内外径差为搜索长度」；矩形按 [最小半径,最大半径] 合成搜索环并按矩形裁剪；整图同理。直线：直线卡尺直接用；继承矩形按长轴均分射线。同时给出「检测区域」矩形与是否需要裁剪。</td></tr>
+<tr><td>卡尺框角度口径</td><td><code>RoiCaliperBoxes</code></td><td>统一为<b>宽轴方向</b>（图像坐标顺时针为正）：栅格化、剖面测量、结果显示共用。圆卡尺的宽轴沿切向（径向角 +90°），与 <code>CircleCaliperROI.cs:531-551/579-584</code> 的绘制旋转一致。</td></tr>
+<tr><td>剖面求边</td><td><code>src/SunEyeVision.HalAdapter/Runtime/CaliperMeasure.cs</code></td><td><code>GenMeasureRectangle2</code> + <code>MeasurePos</code>；边缘极性 1/2/3 → positive/negative/all；边缘类型 最强/第一条/最后一条/靠中间；直线查找反向交换首末。</td></tr>
+<tr><td>点集拟合</td><td><code>src/SunEyeVision.HalAdapter/Runtime/CaliperFitting.cs</code></td><td><code>FitCircleContourXld</code>/<code>FitLineContourXld</code>；误差为到模型的均方根残差（像素）。</td></tr>
+<tr><td>执行链</td><td><code>tools/SunEyeVision.CircleFind/CircleFindSession.cs</code>、<code>tools/SunEyeVision.LineFind/LineFindSession.cs</code></td><td>求边 → 剔除（剔除距离/剔除点数，最多三轮）→ 拟合 → 判据 → 输出端口与结果行。</td></tr>
+</table>
+
+<h3>15.2 实测得到的 HALCON 行为（不是按文档字面推断）</h3>
+<table>
+<tr><th>项</th><th>实测结果</th><th>对实现的影响</th></tr>
+<tr><td><code>GenMeasureRectangle2</code> 的剖面方向</td><td>剖面沿 <code>phi</code> 方向、长度 = <code>2*length1</code>；<code>length2</code> 是垂直剖面的半宽。用 <code>length1=1.5</code>（3 px 剖面）触发 <code>measure_pos #3022 Wrong size of filter for Gauss</code>，<code>length1=30</code> 正常出边。</td><td><code>phi</code> 取「宽轴 +90°」（HALCON 侧取负），<code>length1</code>＝卡尺高度一半、<code>length2</code>＝宽度一半；sigma 上限按 (高-1)/6 收紧，避免合法窄卡尺（高下限 3）报 #3022。</td></tr>
+<tr><td><code>FitCircleContourXld</code> 算法白名单</td><td><code>algebraic</code> / <code>geometric</code> / <code>geohuber</code> / <code>geotukey</code> / <code>atukey</code> 可用；<code>huber</code> / <code>tukey</code> / <code>gauss</code> 报 <code>#1301</code>。</td><td>拟合方式 Huber 的全局/局部两档都落 <code>geohuber</code>；全局 Tukey 用 <code>atukey</code>、局部 Tukey 用 <code>geotukey</code>。</td></tr>
+<tr><td><code>FitLineContourXld</code> 算法白名单</td><td><code>algebraic</code> / <code>geometric</code> / <code>huber</code> / <code>tukey</code> / <code>gauss</code> 可用；<code>atukey</code> 等报 <code>#1301</code>。</td><td>最小二乘按初始拟合分 <code>algebraic</code>/<code>geometric</code>；Huber/Tukey 无几何分支。</td></tr>
+<tr><td><code>MeasurePos</code> 的 <code>distance</code> 输出</td><td>是「相邻边缘间距」，不是「距剖面中心距离」。</td><td>「靠中间」判据改为把边缘点投影到剖面方向后取绝对值最近的，不误用 <code>distance</code>。</td></tr>
+</table>
+
+<h3>15.3 参数生效对照（本实现的真实口径）</h3>
+<table>
+<tr><th>参数</th><th>是否影响计算</th><th>落到哪里</th></tr>
+<tr><td>扇环半径最小/最大（圆）</td><td>是</td><td>整图/矩形 ROI 的搜索环中径与搜索长度；继承扇环时用扇环自身的内外径</td></tr>
+<tr><td>边缘类型 / 边缘极性 / 边缘阈值 / 滤波尺寸</td><td>是</td><td>取边规则、<code>transition</code>、<code>threshold</code>、<code>sigma</code>（滤波尺寸÷2）</td></tr>
+<tr><td>卡尺数量</td><td>是</td><td>几何 <code>caliper-num</code>（14.1）；合成卡尺时取该行值</td></tr>
+<tr><td>剔除点数 / 剔除距离</td><td>是</td><td>每轮按超差距离排序，按点数限制剥离后重拟合（0＝不限条数）</td></tr>
+<tr><td>初始拟合 / 拟合方式</td><td>是</td><td>映射到 15.2 的算法白名单</td></tr>
+<tr><td>判据四/五组（半径、中心、拟合误差、拟合点数、角度、期望角度±容忍）</td><td>是</td><td><code>Judge</code>；不通过时结果行 <code>judgment-passed=false</code> 且模块判 NG</td></tr>
+<tr><td>直线查找反向 / 角度归一化</td><td>是</td><td>首末边交换；角度归一到 (-90°, 90°]</td></tr>
+<tr><td>初定位 / 下采样系数 / 圆定位敏感度</td><td><b>否</b></td><td>本实现用全局卡尺 + 全点拟合，不需要初定位</td></tr>
+<tr><td>投影宽度（<code>ProLength</code> / <code>RegionWidth</code>）</td><td><b>否</b></td><td>未实现（原厂用于拟合前的点集整理，内部规则不可取）</td></tr>
+<tr><td>位置修正（Assist）</td><td><b>否</b></td><td>仅 UI/契约声明；执行端未做基准点/运行点变换</td></tr>
+</table>
+
+<h3>15.4 未实现项（如实登记，不伪造）</h3>
+<table>
+<tr><th>缺口</th><th>影响</th><th>后续接入位置</th></tr>
+<tr><td>初定位组（3 项）</td><td>大图/强干扰下没有粗定位，只靠全局卡尺；参数页可设但无效</td><td><code>CircleFindSession</code> 求边前（先降采样估圆心，再收窄搜索环）</td></tr>
+<tr><td>投影宽度</td><td>点集未做沿切向/径向的加权整理，边缘噪声敏感度略高</td><td><code>CaliperFitting</code> 输入前</td></tr>
+<tr><td>位置修正参与执行</td><td>开启位置修正时结果不随基准点/运行点变换</td><td>ROI 卡尺框生成前（<code>RoiCaliperGeometry</code> 的坐标变换）</td></tr>
+<tr><td>结果显示「圆结果/直线结果/通过线/轮廓点」绘制</td><td><code>ResultDisplayAppearance</code> 已有槽位声明，绘制端尚未消费卡尺框/结果对象</td><td>结果渲染器（<code>src/Plugin.Wpf</code> 结果叠加）</td></tr>
+</table>
+
+<h3>15.5 验证</h3>
+<table>
+<tr><th>项</th><th>结果</th></tr>
+<tr><td>全量 Release 重建（<code>dotnet build SunEyeVision.slnx -c Release -t:Rebuild</code>）</td><td>0 错误</td></tr>
+<tr><td><code>tests/SunEyeVision.Tools.Find.Tests</code></td><td>46/46（新增 12 条执行链用例：整图圆、圆卡尺形状+屏蔽区、屏蔽过滤、半径判据、无边缘诊断、直线卡尺、边缘类型、反向、两种继承档、角度约束、缺 ROI 诊断）</td></tr>
+<tr><td><code>tests/SunEyeVision.Plugin.SDK.Tests</code>（ROI 文档/卡尺）</td><td>16/16（含新增 <code>CaliperMeasureTests</code> 5 条：剖面方向、圆卡尺径向、四种取边、反向、屏蔽过滤）</td></tr>
+<tr><td>UI <code>--filter "Tool=CircleFind|Tool=LineFind"</code></td><td>13/13</td></tr>
+<tr><td>BlobAnalysis 参数/ROI 用例（共享契约改动回归）</td><td>60/60</td></tr>
+</table>
+<p><b>结论</b>：S7 的「执行链、参数语义、输出口径」已落地并有合成图像用例覆盖；「与原厂逐值一致」仍未建立，且<b>不可</b>通过反编译建立（见 14.2）。初定位/投影宽度/位置修正执行/结果绘制四项为已登记的未实现缺口。</p>
 
 </body>
 </html>

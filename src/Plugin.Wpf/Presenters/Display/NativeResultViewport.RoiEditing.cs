@@ -67,6 +67,17 @@ public sealed partial class NativeResultViewport
         _residentRoiRows = rows;
         if (_roiAttachment is null && !_disposed) _view.ROIList = rows;
     }
+    /// <summary>
+    /// 原件 <c>SetRoiVisible()</c>：<c>ROIVisible = IsOpenParams &amp;&amp; IsCanDrawROI</c>。
+    /// 关闭调试窗后 ROIList 仍常驻（数据不拆），只是不可见、不参与命中；交互会话接管时由会话自行打开。
+    /// </summary>
+    public void SetResidentRoiVisible(bool visible)
+    {
+        if (_disposed || _roiAttachment is not null) return;
+        var shown = visible && _residentRoiRows is not null;
+        _view.ROIVisible = shown;
+        _view.ROIHitTestVisible = shown;
+    }
     public void ClearResidentRoiRows(IList rows)
     {
         if (!ReferenceEquals(_residentRoiRows, rows)) return;

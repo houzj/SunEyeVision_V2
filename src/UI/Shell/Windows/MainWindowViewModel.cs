@@ -633,7 +633,7 @@ SplitterPosition = position;
             NodeRoiEditing = new(() => DocumentManager.CurrentSession, _directory, viewport);
             SyncNodeRoiEditing();
         }
-        internal void SyncNodeRoiEditing() => NodeRoiEditing?.Sync(SelectedNode);
+        internal void SyncNodeRoiEditing() => NodeRoiEditing?.Sync(SelectedNode, IsDebugWindowOpen);
         internal void ReleaseNodeRoiEditing()
         {
             NodeRoiEditing?.Dispose();

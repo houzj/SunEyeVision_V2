@@ -1,3 +1,9 @@
+**2026-11-29 P1 第一步落地：ROI 显隐随调试窗 + 可绘制判据**：
+改动：`NodeRoiEditingService.Sync(node, editingVisible)` 增加窗口可见性入参；新增 `NativeResultViewport.SetResidentRoiVisible(bool)`（无交互会话时按 `IsOpenParams && IsCanDrawROI` 切 `ROIVisible/ROIHitTestVisible`，ROIList 常驻不拆）；`NotifyParameterWindowStateChanged` 在窗口开合点重算；`SyncNodeRoiEditing()` 传 `IsDebugWindowOpen`。
+可绘制判据：图像非空 + 该节点在 `DocumentSession.GetWorkflowRunAvailability` 中无自身阻塞项（结构类阻塞不带节点身份，不阻止绘制）。
+F2-04 改判 R2 载体差异：我方“一组一个 `NativeRoiEditor` 实例”（`NativeRoiEditor.cs:50` 按 `pending.Group` 隔离），与原厂“多 ROISelecter 互斥当前项”效果等价，不改造。
+验证：`UI` 构建 0 错误；新增用例 `Resident_roi_is_hidden_until_the_debug_window_opens_and_hidden_again_after_it_closes` 通过；`Scope=Framework` 178/178（原 177）。P1 剩余：F2-07 行高亮规则（只 rect + 行序号 + `HighLightIndex` + `highLightEnable`）。
+
 **2026-11-29 P0 闭合：F10 待确认定性 + F6 313 参数模型对照完成**：
 F10 的 20 条待确认全部定性：14 条属原厂内部/交互实现类（`AngleBorder : Decorator`、`CircleArea/RectangleArea/SpinArea : UserControl, IArea`、`ROIContainer : Canvas, IRoiOwner`、`ShapeParameter` 及子类、`BarItemInfo/BarItemenum`、`CrossLine`、`IGetImageView`、`ImageLockData`、`RoiUIType`、`EnumPlacement`）不需迁移；6 条已承接（`Rubber2`→`Rubber`、`SelectionService` 同名、`HikColors`→`InteractionColors/OriginalThemeResources`、`HikCross/HikShowCross`→`CrosshairSettings` 系列、`ImageViewController`→`ImageSourceStrip`）；新增真缺 0。
 F6 的 313 个参数模型对照完成：通用控件约 100 个已族级覆盖；54 个 Operation 属撤销实现类（对 `DocumentHistoryCoordinator`）、93 个属模块专用（归 F8）；唯一确定的接线缺口是 **Color 模板键**（控件 `AdvancedColorPickerDialog` 已在），其余差异集中在 ROI 形状与 9 个 Selecter 的逐类形态。

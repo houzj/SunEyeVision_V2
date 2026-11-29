@@ -29,8 +29,12 @@ internal sealed class NodeRoiEditingService : IDisposable
         _viewport = viewport ?? throw new ArgumentNullException(nameof(viewport));
     }
 
-    /// <summary>选中节点或当前帧变化时调用；同一节点+同一尺寸保持投影实例不变。</summary>
-    internal void Sync(NodeDefinition? node)
+    /// <summary>
+    /// 选中节点或当前帧变化时调用；同一节点+同一尺寸保持投影实例不变。
+    /// <paramref name="editingVisible"/> 为调试窗是否打开：原件 <c>SetRoiVisible()</c> 只在
+    /// <c>IsOpenParams &amp;&amp; IsCanDrawROI</c> 时让 ROI 可见可拖，关窗只切可见性、不销毁 ROIList。
+    /// </summary>
+    internal void Sync(NodeDefinition? node, bool editingVisible)
     {
         ObjectDisposedException.ThrowIf(_disposed, this);
         _viewport.View.Dispatcher.VerifyAccess();
@@ -57,6 +61,7 @@ internal sealed class NodeRoiEditingService : IDisposable
             && current.Width == width && current.Height == height)
         {
             current.Node = node;
+            ApplyVisibility(current, editingVisible);
             return;
         }
         Retire();
@@ -78,6 +83,20 @@ internal sealed class NodeRoiEditingService : IDisposable
         var resident = (IList)Array.AsReadOnly(rows.ToArray());
         _binding = new NodeBinding(workflowId, node.Id, width, height, resident) { Node = node };
         _viewport.SetResidentRoiRows(resident);
+        ApplyVisibility(_binding, editingVisible);
+    }
+
+    /// <summary>
+    /// 原件 <c>IsCanDrawROI</c>：选中图像非空且模块参数就绪。本方“就绪”取可运行判定的唯一源
+    /// （<see cref="DocumentSession.GetWorkflowRunAvailability"/>），只看该节点自身的阻塞项；
+    /// 结构类阻塞（无节点、子流程）不带节点身份，不阻止 ROI 绘制。
+    /// </summary>
+    private void ApplyVisibility(NodeBinding binding, bool editingVisible)
+    {
+        var session = _session();
+        var editable = editingVisible && session is not null
+            && session.GetWorkflowRunAvailability(binding.WorkflowId).Blockers.All(blocker => blocker.NodeId != binding.NodeId);
+        _viewport.SetResidentRoiVisible(editable);
     }
 
     /// <summary>节点切换或方案退役：回收常驻投影（原厂只在节点退出时销毁 ROISelecter）。</summary>

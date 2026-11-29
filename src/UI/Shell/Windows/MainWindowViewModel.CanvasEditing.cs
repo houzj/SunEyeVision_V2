@@ -16,6 +16,8 @@ public partial class MainWindowViewModel
     private void NotifyParameterWindowStateChanged()
     {
         OnPropertyChanged(nameof(IsDebugWindowOpen));OnPropertyChanged(nameof(CanEditWorkflowCanvas));OnPropertyChanged(nameof(CanEditRootWorkspace));
+        // 原件 SetRoiVisible() 在窗口开合点重算：开窗且模块就绪才可见可拖，关窗只切可见性。
+        SyncNodeRoiEditing();
         System.Windows.Input.CommandManager.InvalidateRequerySuggested();
     }
     private async Task<bool> TryCloseParameterWindowsForTransitionAsync()

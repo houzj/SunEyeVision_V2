@@ -1842,6 +1842,30 @@ public sealed class EditorDebugSessionTests
   }
   public void Dispose(){UiRuntime.Await(Window.CloseAndDrainAsync());Context.Discard();}
  }
+ [Fact] public void Resident_roi_is_hidden_until_the_debug_window_opens_and_hidden_again_after_it_closes()=>UiRuntime.Run(()=>
+ {
+  using var fixture=new DocumentUiFixture();
+  var source=fixture.Add();
+  var blob=fixture.Add("BlobAnalysis",350,240);
+  fixture.ConfigureImage(source,fixture.Image(51,24));
+  fixture.Connect(source,blob);
+  fixture.Main.SelectedNode=blob;
+  fixture.Run();
+  var shell=Assert.Single(UiRuntime.Visuals<ResultWorkspaceShell>(fixture.Results));
+  var viewport=Assert.IsType<ImageViewBox>(shell.OutputViewport);
+  UiRuntime.Pump();
+  // 原件 SetRoiVisible(IsOpenParams=false)：未开窗时不可见。
+  Assert.False(viewport.ROIVisible);
+  var window=Open(fixture,blob);
+  UiRuntime.Pump();
+  Assert.True(viewport.ROIVisible);
+  Assert.NotNull(viewport.ROIList);
+  UiRuntime.Await(window.CloseAndDrainAsync());
+  UiRuntime.Pump();
+  // 关窗只切可见性：ROIList 常驻不拆，重新变回不可见。
+  Assert.False(viewport.ROIVisible);
+  Assert.NotNull(viewport.ROIList);
+ });
  private sealed class GatedFactory:IHostInputFactory,IDisposable
  {
   private readonly ImageSourceHostInputFactory _actual=new();internal readonly TaskCompletionSource Entered=new(TaskCreationOptions.RunContinuationsAsynchronously),Release=new(TaskCreationOptions.RunContinuationsAsynchronously);

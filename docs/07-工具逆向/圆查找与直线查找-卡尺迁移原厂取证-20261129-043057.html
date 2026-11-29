@@ -350,5 +350,55 @@ S7 执行端与结果输出（<code>CaliperBox</code>/<code>DetectCaliperBox</co
 <tr><td>还原情况</td><td>两项操作均已恢复原状：直线查找 ROI创建=绘制、位置修正=关（截图与操作前逐字节一致）；圆查找 ROI创建=绘制。方案取值未被改动</td></tr>
 </table>
 
+<h3>13.12 参数文案与枚举取值（源码级：XML 键 → 语言包中文）</h3>
+<p>界面文字不能按节点名猜，必须走「XML <code>DisplayName</code> 键 → 语言包 <code>Applications/Lang/zh-cn.xaml</code>」。下表为逐键解析结果（键在 <code>IMVSCircleFindModuAlgorithmTab.xml</code> / <code>IMVSLineFindModuAlgorithmTab.xml</code>，值为 <code>zh-cn.xaml</code>）。</p>
+<table>
+<tr><th>控件（XML 节点）</th><th>中文标题</th><th>枚举项（值 → 中文）</th></tr>
+<tr><td><code>RangRadius</code>（IntegerBettween）</td><td>扇环半径</td><td>成对：<b>最小半径</b>（<code>MinRadius</code>，默认 10，1..10000）/ <b>最大半径</b>（<code>MaxRadius</code>，默认 100，1..10000）</td></tr>
+<tr><td><code>FindMode</code></td><td>边缘类型</td><td>1=<b>最强</b>（Best）、2=<b>最后一条</b>（Largest）、3=<b>第一条</b>（SMALLEST）；CurValue=1，Default=2</td></tr>
+<tr><td><code>EdgePolarity</code></td><td>边缘极性</td><td>1=<b>从黑到白</b>、2=<b>从白到黑</b>、3=<b>任意极性</b>；默认 3</td></tr>
+<tr><td><code>EdgeThresh</code></td><td>边缘阈值</td><td>默认 15，1..255</td></tr>
+<tr><td><code>EdgeWidth</code>（KernelSize）</td><td>滤波尺寸</td><td>默认 2，1..50</td></tr>
+<tr><td><code>RadNum</code> / <code>RayNum</code></td><td>卡尺数量</td><td>圆默认 30（3..1000）、线默认 20（2..1000）；<code>ROIBindingPath=CaliperNum</code>（与 ROI 几何同一值）</td></tr>
+<tr><td><code>CoarseDetectFlag</code></td><td>初定位</td><td>开关，默认关；<b>打开才显示</b> <code>CCDSampleScale</code>=<b>下采样系数</b>（默认 8，1..8）与 <code>CCDCircleThresh</code>=<b>圆定位敏感度</b>（默认 10，1..1000），二者 <code>CustomVisible=False</code></td></tr>
+<tr><td><code>RejectNum</code></td><td>剔除点数</td><td>圆 0..997、线 0..998，默认 0</td></tr>
+<tr><td><code>RejectDist</code></td><td>剔除距离</td><td>默认 5，1..1000（高级折叠区）</td></tr>
+<tr><td><code>ProLength</code> / <code>RegionWidth</code></td><td>投影宽度</td><td>默认 5（高级折叠区）</td></tr>
+<tr><td><code>InitType</code></td><td>初始拟合</td><td>1=<b>全局</b>（ALS）、2=<b>局部</b>（LLS）；默认 2</td></tr>
+<tr><td><code>FitFun</code></td><td>拟合方式</td><td>1=<b>最小二乘</b>（Least Squares）、2=<b>huber</b>、3=<b>tukey</b>；默认 2</td></tr>
+<tr><td>判断组 <code>*LimitEnable</code></td><td>半径判断 / 中心X判断 / 中心Y判断 / 拟合误差判断 / 匹配点数判断</td><td>开关 + 同名范围行；范围行标题键为 <code>Center X Lower Limit</code>=<b>中心X下限</b> 等</td></tr>
+<tr><td>图像显示 11 项（<code>ImageViewConfig</code>）</td><td>圆结果 / 圆心点 / 轮廓点 / 检测区域 / 卡尺框 / 卡尺框检测区 / 基准点 / 运行点 / 文本 / 屏蔽区多边形 / 扇环检测区域</td><td>XML 名：<code>CircleFiled</code> / <code>CenterPoint</code> / <code>OutlinePoint</code> / <code>CheckZone</code> / <code>CaliperBox</code> / <code>DetectCaliperBox</code> / <code>FixtureInitPoint</code> / <code>FixtureRunPoint</code> / <code>ResutlText</code> / <code>BlindZone</code> / <code>CheckZoneAnnular</code>；<b>基准点/运行点 <code>CustomVisible=False</code></b>（与 13.7 的位置修正条件行一致）</td></tr>
+</table>
+<p><b>与本方现有声明的差异（迁移必须改）</b>：</p>
+<table>
+<tr><th>字段</th><th>本方现状</th><th>原厂</th></tr>
+<tr><td>边缘类型选项</td><td>最强 / 最后 / 第一条</td><td>最强 / <b>最后一条</b> / 第一条</td></tr>
+<tr><td>边缘极性选项</td><td>黑到白 / 白到黑 / 任意极性</td><td><b>从黑到白</b> / <b>从白到黑</b> / 任意极性</td></tr>
+<tr><td>初始拟合选项</td><td>全局ALS / 局部LLS</td><td><b>全局 / 局部</b>（只有两项）</td></tr>
+<tr><td>拟合方式选项</td><td>最小二乘 / Huber / Tukey</td><td>最小二乘 / <b>huber</b> / <b>tukey</b>（小写）</td></tr>
+<tr><td>下采样系数 / 圆定位敏感度</td><td>常驻两行</td><td><b>仅「初定位」开启时显示</b></td></tr>
+<tr><td>扇环半径</td><td>无</td><td>首行成对（最小 10 / 最大 100）</td></tr>
+<tr><td>高级行位置</td><td>固定分组「定位与拟合」平铺</td><td>底部「高级参数 ⌄」折叠区（圆 4 行 / 线 5 行）</td></tr>
+</table>
+<p><b>结果表列（实机「当前结果」表头）</b>：圆查找＝序号 / 中心X / 中心Y / 半径 / 拟合误差；直线查找＝序号 / 直线起点X / 直线起点Y / 直线终点X / 直线终点Y / 直线角度 / 拟合误差。与本方结果投影列一致（圆 4 列 + 序号，线 6 列 + 序号）。</p>
+
+<h3>13.13 证据覆盖矩阵（迁移前的完整清单）</h3>
+<table>
+<tr><th>面</th><th>证据形态</th><th>状态</th></tr>
+<tr><td>工具身份 / 页签 / 分类 / displayType</td><td><code>ToolItemInfo.xml</code> + 实机</td><td class="ok">已取证</td></tr>
+<tr><td>形状行（4 按钮 / 1 按钮、仅绘制可见、整图来自 FullScreenEnable）</td><td>实机 + <code>AlgorithmTab</code> + <code>RoiManager</code></td><td class="ok">已取证</td></tr>
+<tr><td>继承四档/两档 + 档位→参数行集合</td><td>实机 + <code>Group.xml:981-1030 / 1308-1335</code></td><td class="ok">已取证</td></tr>
+<tr><td>屏蔽区（ExternROI 组、切绘制清值）</td><td><code>Group.xml:2489-2545</code>（源码级）</td><td class="part">源码已取；绘制入口未实机截图</td></tr>
+<tr><td>位置修正（开关 + 选择方式 + 修正信息 + 显示行联动）</td><td>实机 + <code>Group.xml</code></td><td class="ok">已取证</td></tr>
+<tr><td>运行参数全量（含默认值/范围/文案/枚举）</td><td><code>AlgorithmTab</code> + 语言包 + 实机</td><td class="ok">已取证（本文 13.12）</td></tr>
+<tr><td>高级折叠（行清单、显隐、图标归属）</td><td>实机 + <code>Expand</code> Setter + <code>Expand.cs</code></td><td class="ok">已取证</td></tr>
+<tr><td>结果判断（开关 + 同名范围行、默认 0–99999）</td><td>实机 + <code>AlgorithmTab:387-660</code></td><td class="ok">已取证</td></tr>
+<tr><td>图像显示（11/7/9 行、条件行、默认显隐）</td><td>实机 + <code>AlgorithmTab:661-796</code> + <code>Display.xml</code> 样式</td><td class="ok">已取证</td></tr>
+<tr><td>显示样式设置（行尾铅笔弹窗：颜色/线宽）</td><td>—</td><td class="miss">未取（框架显示合同已有同构能力，迁移时按 <code>Display.xml</code> 的 okcolor/linewidth 对齐即可，UI 弹窗形态待补）</td></tr>
+<tr><td>卡尺数量改值后卡尺框即时重排</td><td><code>Integer_CircleFind.BindingPathA</code> 绑定 <code>caliper-num</code>（源码级）</td><td class="part">源码已闭合；实机画布重排未截图</td></tr>
+<tr><td>执行端算法（逐点求边 / 拟合 / 卡尺框输出）</td><td>原生算法未反编译</td><td class="miss">未取（本阶段执行返回 <code>ALGORITHM_PENDING</code>，不伪造数值）</td></tr>
+</table>
+<p>结论：<b>UI 与参数面已无未取证项</b>；剩余两项（显示样式弹窗、卡尺数量即时重排）属“源码已闭合、实机形态待补”，不阻塞 UI 迁移；执行端算法仍是独立待补项。</p>
+
 </body>
 </html>

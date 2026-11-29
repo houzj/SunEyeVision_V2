@@ -34,7 +34,15 @@ public static class RoiDocumentValue
         new Port("width", DataType.Number, false), new Port("height", DataType.Number, false),
         new Port("angle-degrees", DataType.Number, false), new Port("inner-radius", DataType.Number, false),
         new Port("outer-radius", DataType.Number, false), new Port("start-radians", DataType.Number, false),
-        new Port("end-radians", DataType.Number, false), new Port("vertices", TypeRef.SequenceOf(PointType), false)
+        new Port("end-radians", DataType.Number, false), new Port("vertices", TypeRef.SequenceOf(PointType), false),
+        // 卡尺形状（原厂 ROISelecter 的 LineCaliper/CircleCaliper/SectorCaliper）：
+        // 字段与 <see cref="RoiDeclarations.Shape"/> 保持一致，执行端据此均分卡尺框（RoiCaliperBoxes）。
+        new Port("line-start", PointType, false), new Port("line-end", PointType, false),
+        new Port("direction-x", DataType.Number, false), new Port("direction-y", DataType.Number, false),
+        new Port("radius", DataType.Number, false),
+        new Port("caliper-width", DataType.Number, false), new Port("caliper-height", DataType.Number, false),
+        new Port("caliper-num", DataType.Integer, false), new Port("caliper-angle", DataType.Number, false),
+        new Port("major-arc", DataType.Boolean, false), new Port("clockwise", DataType.Boolean, false)
     });
 
     public static TypeRef ItemType { get; } = TypeRef.RecordOf("roi.item", new[]
@@ -133,6 +141,22 @@ public static class RoiDocumentValue
             "rectangle" => new[] { "kind", "center", "width", "height", "angle-degrees" },
             "annulus" or "sector" => new[] { "kind", "center", "inner-radius", "outer-radius", "start-radians", "end-radians" },
             "polygon" => new[] { "kind", "vertices" },
+            "line-caliper" => new[]
+            {
+                "kind", "center", "direction-x", "direction-y", "line-start", "line-end",
+                "caliper-width", "caliper-height", "caliper-num", "caliper-angle"
+            },
+            "circle-caliper" => new[]
+            {
+                "kind", "center", "radius", "start-radians", "end-radians",
+                "caliper-width", "caliper-height", "caliper-num", "caliper-angle"
+            },
+            "sector-caliper" => new[]
+            {
+                "kind", "center", "direction-x", "direction-y", "line-start", "line-end", "radius",
+                "start-radians", "end-radians", "major-arc", "clockwise",
+                "caliper-width", "caliper-height", "caliper-num", "caliper-angle"
+            },
             _ => throw new ArgumentException("不支持的区域形状。")
         };
         if (!shape.CopyFields().Keys.ToHashSet(StringComparer.Ordinal).SetEquals(fields))
@@ -157,6 +181,40 @@ public static class RoiDocumentValue
             return;
         }
         PointChecked(shape.Get<RecordValue>("center"));
+        if (kind is "line-caliper" or "circle-caliper" or "sector-caliper")
+        {
+            // 卡尺尺寸与执行端同一口径（RoiCaliperBoxes：宽≥1、高≥3、数量≥1），
+            // 文档层先拒绝无法栅格化的几何，避免保存下来到运行才报错。
+            if (Number("caliper-width") < 1) throw new ArgumentException("卡尺宽度不能小于 1。");
+            if (Number("caliper-height") < 3) throw new ArgumentException("卡尺高度不能小于 3。");
+            if (shape.Get<long>("caliper-num") < 1) throw new ArgumentException("卡尺数量至少为 1。");
+            _ = Number("caliper-angle");
+            if (kind is "circle-caliper" or "sector-caliper")
+            {
+                if (!(Number("radius") > 0)) throw new ArgumentException("卡尺半径必须为正。");
+                var caliperSweep = Number("end-radians") - Number("start-radians");
+                if (!double.IsFinite(caliperSweep) || caliperSweep <= 0 || caliperSweep > 2 * Math.PI + 1e-9)
+                    throw new ArgumentException("卡尺角度范围无效。");
+            }
+            if (kind is "line-caliper" or "sector-caliper")
+            {
+                var lineStart = shape.Get<RecordValue>("line-start");
+                var lineEnd = shape.Get<RecordValue>("line-end");
+                PointChecked(lineStart);
+                PointChecked(lineEnd);
+                if (Math.Abs(lineStart.Get<double>("x") - lineEnd.Get<double>("x"))
+                    + Math.Abs(lineStart.Get<double>("y") - lineEnd.Get<double>("y")) < 1e-12)
+                    throw new ArgumentException("卡尺基线端点不能重合。");
+                if (Math.Abs(Number("direction-x")) + Math.Abs(Number("direction-y")) < 1e-12)
+                    throw new ArgumentException("卡尺基线方向不能为零。");
+                if (kind == "sector-caliper")
+                {
+                    _ = shape.Get<bool>("major-arc");
+                    _ = shape.Get<bool>("clockwise");
+                }
+            }
+            return;
+        }
         if (kind == "rectangle")
         {
             if (Number("width") / 2 <= 0 || Number("height") / 2 <= 0) throw new ArgumentException("矩形尺寸必须为正。");

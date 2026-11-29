@@ -139,11 +139,15 @@ public static class RoiDocumentRasterizer
                     -box.AngleDegrees * Math.PI / 180, box.Width / 2, box.Height / 2);
                 using (rectangle)
                 using (var region = new HRegion(rectangle))
-                using (var next = union.Union2(region))
                 {
-                    var replacement = next.Clone();
-                    union.Dispose();
-                    union = replacement;
+                    HOperatorSet.Union2(union, region, out var unionRegion);
+                    using (unionRegion)
+                    using (var next = new HRegion(unionRegion))
+                    {
+                        var replacement = next.Clone();
+                        union.Dispose();
+                        union = replacement;
+                    }
                 }
             }
             return union.Clone();

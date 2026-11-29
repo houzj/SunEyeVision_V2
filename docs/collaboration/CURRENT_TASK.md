@@ -1,3 +1,11 @@
+**2026-11-30 路线③落地第一步：节点视觉适配层 + 模板可移植性实测**：
+逐项验证"只要模板、不要容器"是否成立：
+- 模板本体是纯 ResourceDictionary，含 **6 个 `TargetType=DiagramItem` 的 ControlTemplate**（节点外观）+ 30 个 MenuItem 样式 + 按钮/图标，共 1863 行。
+- 模板内部依赖很小：`TemplateBinding` 仅 4 处且都是标准控件属性；`AncestorType=DiagramItem` 4 处只取 `IsModuleForbidden`/`IsModuleFailed`；`AncestorType=DiagramArea` 4 处只取 `ConfigParamsCommand`/`SubGroupCommand`。
+- **唯一硬约束是端口**：模板内有 7 个 `<local:Connector>` 实例，而 `Connector` 依赖 `DiagramItem` → `ServiceProvideControl` → 原厂 `AdornerLayer`（已回退的那个缺口）。故取模板时必须删掉这 7 个实例，端口改由画布层绘制（本仓 `ConnectionPort` 已有等价视觉，连线拖拽本来也在画布层）。
+**已落地**：`CanvasNodeVisualAdapter`（UI 层），把 `CanvasNodeProjection` 投影成模板认的成员名。能如实映射的映射（`DisplayType`/`TargetDisplayType`/`Name`/`Position`/`Width`/`Height`/`IsSelected`/`IsReName`），`IsForbidden`/`IsModuleForbidden` 取 `!IsEnabled`，未建模的（`IsLoadFailed`/`IsModuleFailed`/图标路径/密码/远程）**如实返回 false 或空**，不靠猜值让界面"看起来正常"；底层变化整对象通知。用例 `CanvasNodeVisualAdapterTests` 4 条（含 Detach 停止转发）。
+**下一批动作**：① 在 `Plugin.Wpf` 建节点宿主（承接 6 个 TargetType，注入 `ConfigParamsCommand`/`OpenGroupCommand`）；② 转正模板并做六处机械改造（删 7 个 Connector、改 6 个 TargetType、改 8 处 AncestorType、`Attached:*` 换标准 behaviors、外链 MenuItemStyle 换本仓、删未用 xmlns）；③ 画布换成该模板 + 适配对象，实机截图对比。
+
 **2026-11-30 B3 关键发现：VmModuleBaseDecorator 全仓无定义（硬缺口）**：
 试转 `ModifyName`（XAML+cs 成对）时暴露两点：① `BaseWindow` 实际在本仓 `Controls.Foundation`，模板里写成 `Native.Display.PresentationControls.BaseWindow`，改 xmlns 即可；② cs 依赖 `VmModuleBaseDecorator`——全仓 class 定义 **0 个**，引用点 **10 个**（`ModifyName`/`DiagramArea`/`ProcedureConfigControl`/`Connector` 等，另 1 处在 `GraphEditDraft.cs` 的取证注释里）。`ModifyName` 已回退 `.pending`。
 **B3 与 B2 性质不同**：B2 绑的是展示对象（`FieldRowModel` 已对齐），换外壳即可；B3 的原厂画布件普遍**继承或组合** `VmModuleBaseDecorator`，它不是模板绑定源而是基类/成员载体，定义文件没进仓。继续 B3 只有两条路：补迁节点装饰器（连带 `VmModule`/`VmIO`/`CodeManager` 整套节点模型），或画布保持自绘并判为 R3。需用户定方向，本批不自决。

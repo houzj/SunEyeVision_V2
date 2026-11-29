@@ -1,3 +1,12 @@
+**2026-11-29 B1 静态取证：原厂执行入口是服务端命令，客户端库内无调度（D-3 升为部分证实）**：
+反编译 `C://Program Files\VisionMaster4.4.0\Applications\PublicFile\x64\iMVS-6000PlatformSDK.dll`（sha256 `f5129789…f072a4e`，13.4MB）：
+① `IMVS_ExecuteOnce_V30` @`0x180647860` 是查表转发，命中句柄后调 `FUN_180670060`；
+② `FUN_180670060` 即 `CServerManager::SM_ExecuteOnce_V30`，打印 `[Run once] [Begin] … ProcessID`，拼 `<pid>-<count>[-cmd]` 执行键，再调发送函数；失败打印 `SDK: SendCommand fail. nRet = [%x]`；
+③ 同库 `IMVS_ExecuteOnceOneModule` → `FUN_180664c70`、`IMVS_PF_ExecuteOnceEX_V30` → `FUN_1806316b0` 同样是转发；
+④ 该库导入 `QueueUserWorkItem`、`_beginthreadex`、`RegisterWaitForSingleObject`、`GetQueuedCompletionStatus`（PE 导入表实读）——具备工作队列并行条件，但**不能据此断定模块级并行**。
+结论：模块调度在**服务端**（`VmProcedure.Run()` `VmProcedure.cs:1122-1126` → `ProcessManager.SyncExecuteOnce` `ProcessManager.cs:277-297` 同步等待，客户端只发命令收结果），**静态分析到此为止**；D-3 由"未取证"改为"部分证实"，`min(4,CPU-1)` 仍属我方实现选择。
+**实机计时未完成（如实记录）**：`agent-desktop` 已确认 VM 进程在跑（pid 30528，停在"引导窗口"），但最近方案行的三个 `SolutionItemInfo` 行元素重复，`click` 一律返回 `AMBIGUOUS_TARGET`（"Saved ref was not proven unique"），`--timeout-ms 30000` 重取快照仍重复；`find --name test.sol` 无匹配（`name` 是 `test`、路径在 `description`）；`ESC` 不能关闭引导页。下一步改用 `click --native-id`（若支持）或先用键盘 `TAB`+`ENTER` 选中行，再取 `模块耗时` 与流程总耗时比较；备选是写一个只引用 `VM.PlatformSDKCS` 的控制台程序，用 `Stopwatch` 计时 `Run()` 并读 `ModuRunTime`。
+
 **2026-11-29 C1 续：屏蔽区多边形按原厂 ExternROI 发布（圆查找 + 直线查找）**：
 原厂两个查找工具的「屏蔽区」是独立显示对象 `ExternROI`，`Type="polygon"`，取 `PointNum`+`PointXArray`+`PointYArray`（圆查找 `IMVSCircleFindModuDisplay.xml:166-172`、直线查找 `IMVSLineFindModuDisplay.xml:172`），即一条按点序闭合的多边形。我方端口 `output.blind-points` 与之一一对应，但从未发布几何，勾了「屏蔽区点」不画。
 实施：两个输出各发布一组 `ResultGeometryRole.Mask` 的 `polygon` 形状（`vertices` 用端口点序、`closed=true`）；相异顶点不足 3 个时不发布（无屏蔽区，不伪造形状）。

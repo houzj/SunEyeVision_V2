@@ -87,8 +87,8 @@
     <tr>
       <td>D-3</td><td>并发</td>
       <td>同时最多 <code>min(4, CPU-1)</code> 个节点在跑（<code>WorkflowExecutionEngine.cs:110</code>）；<b>同一会话实例不会被并发复用</b>：<code>RuntimeDirectorySnapshot.AcquireSession</code> 按 <code>Busy</code> 标记只取空闲会话，全部占用时新建；实现 <code>IReusableToolSession</code> 的工具才会被跨调用复用，否则每次调用新建。</td>
-      <td><span class="unknown">未取证</span>：原厂托管层 <code>grep Parallel/Task.Run</code> 无调度相关代码，原生调度不可读。<b>这是我方实现选择，不得声称与原厂一致</b>；对工具的要求是"实例内可被单线程调用，跨实例不共享可变状态"。</td>
-      <td><code>ToolSessionContractTests</code>（空闲复用 / 占用中新建 / 非复用随租约释放）；待补：实机用两个独立慢模块计时，比较流程总耗时与单模块耗时之和</td>
+      <td><span class="unknown">部分证实</span>：① 原厂托管层无调度代码；② 原生 <code>IMVS_ExecuteOnce_V30</code>（<code>iMVS-6000PlatformSDK.dll</code> @<code>0x180647860</code>）经反编译确认只是<b>命令转发</b>：查表后调 <code>CServerManager::SM_ExecuteOnce_V30</code>（<code>FUN_180670060</code>），拼出 <code>"%d-%u"</code> 执行键并调用发送函数，失败时打印 <code>SDK: SendCommand fail</code>；即模块调度发生在<b>服务端</b>，客户端库内看不到调度逻辑，与 <code>VmProcedure.Run()</code>（<code>VmProcedure.cs:1122-1126</code>）→ <code>ProcessManager.SyncExecuteOnce</code>（<code>ProcessManager.cs:277-297</code>）同步等待一致；③ 该库导入 <code>QueueUserWorkItem</code>、<code>_beginthreadex</code>、<code>RegisterWaitForSingleObject</code>、<code>GetQueuedCompletionStatus</code>，具备工作队列式并行的物理条件，但<b>不能据此断定模块级并行</b>。<b>仍属我方实现选择（<code>min(4,CPU-1)</code>），不得声称与原厂一致</b>；对工具的要求是"实例内可被单线程调用，跨实例不共享可变状态"。</td>
+      <td><code>ToolSessionContractTests</code>（空闲复用 / 占用中新建 / 非复用随租约释放）；静态证据：<code>iMVS-6000PlatformSDK.dll</code> 反编译（<code>IMVS_ExecuteOnce_V30</code> / <code>SM_ExecuteOnce_V30</code>，2026-11-29）；待补：实机用两个独立慢模块计时，比较流程总耗时与单模块耗时之和</td>
     </tr>
     <tr>
       <td>D-4</td><td>跳过与未执行</td>

@@ -510,6 +510,49 @@ public sealed class ParameterTemplateInteractionTests
     }
 
     [Fact]
+    public void Selecting_the_same_page_twice_raises_page_changed_only_once()
+    {
+        if (System.Windows.Application.Current is null) SunEyeVision.TestShared.WpfTestDispatcher.RequireHiddenDesktop();
+        UiRuntime.Run(() =>
+        {
+            var ports = Enumerable.Range(0, 2).Select(index => new Port($"field{index}", DataType.Boolean)).ToArray();
+            var presentation = new ToolPresentation(ports.Select((port, index) =>
+                new FieldPresentation(port.Id, port.Id, $"页{index}", index, FieldEditorKind.Scalar,
+                    displayType: DeclaredFieldTemplateKey.Boolean)).ToArray());
+            var schema = new ToolSchema(ports, Array.Empty<Port>(), presentation);
+            var values = ports.ToDictionary(port => port.Id, _ => (ParameterSetting)new ConstantSetting(false));
+            using var view = new DeclaredSettingsView(new FieldSettingsDraft(schema, new FieldSettings(ports, values)));
+            var tree = Assert.IsType<DeclaredFieldsView>(view.Content);
+            var changes = 0;
+            tree.PageChanged += () => changes++;
+            var window = new Window { Content = view, Width = 420, Height = 500, ShowInTaskbar = false };
+            window.Resources.MergedDictionaries.Add(EditorResources.Shared);
+            try
+            {
+                window.Show();
+                window.UpdateLayout();
+                UiRuntime.Pump();
+                // 初始页在构造期已物化，不应再抛一次变更通知。
+                Assert.Equal(0, changes);
+
+                tree.SelectedPageIndex = 1;
+                UiRuntime.Pump();
+                Assert.Equal(1, changes);
+
+                // 原厂 TabControl 会在 ItemsSource 刷新时重发 SelectionChanged；同页不得重复通知。
+                tree.SelectedPageIndex = 1;
+                UiRuntime.Pump();
+                Assert.Equal(1, changes);
+
+                tree.SelectedPageIndex = 0;
+                UiRuntime.Pump();
+                Assert.Equal(2, changes);
+            }
+            finally { window.Close(); }
+        });
+    }
+
+    [Fact]
     public void A_disabled_reference_row_cannot_open_or_revive_an_expanded_request()
     {
         if (System.Windows.Application.Current is null) SunEyeVision.TestShared.WpfTestDispatcher.RequireHiddenDesktop();

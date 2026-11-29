@@ -1,3 +1,8 @@
+**2026-11-30 参数页收尾：页签去重用例 + B2 判定校准**：
+新增用例 `Selecting_the_same_page_twice_raises_page_changed_only_once`（`Scope=Framework`）：初始页物化不发通知 → 切到第 2 页发 1 次 → 重复选同一页仍 1 次 → 切回第 1 页变 2 次，锁住"原厂 TabControl 在 ItemsSource 刷新时重发 SelectionChanged"导致的重复通知（修复前实测多触发 3 次）。
+台账 B2 行按实机结果校准：页签外壳已是原厂 `ParamsTabUserControl`、页内容容器本来就是原厂 `ParamListView`、行模板走 `ParamRowDataTemplates`；未接的只剩原厂 ROI Stack 族（改走 `NativeRoiEditor` 等价编辑器）与无对应参数类型的 `PasswordTextBox`/`IPTextBox`/`ClockSourceControl`/`DataGridControl`；`ParamTab` 页签组已被外壳取代，判为冗余。B2 仍为「迁移中」，但"原厂参数页组未接入生产链"这条不成立，已从台账删掉。
+验证：`Scope=Framework` 194/194（193+1）。
+
 **2026-11-30 参数页页签外壳换成原厂 ParamsTabUserControl（实机截图验证）**：
 `DeclaredFieldsView` 里的程序化 `TabControl` 换成原厂 `ParamsTabUserControl` + 桥接模型 `ParamTabHostModel`。页内容不改：每页仍是我方已装配好的 `ParamListView`（`NativeHost`）面板，走原厂 `Panal` 形态，`Collection[0]` 即面板本体，所以 `ChildLeftWidth`/行边距/分组门控/`AttachInputContent`/`PageBuilt` 全部原样保留（原来担心的第②③项因此不用单独处理）。
 键映射：`SelectedPageKey`/`SelectedPageIndex` 改读写 `TabsA`/`TabIndex`；切页由 `ChangeSelectedSubParamCommand` 回调驱动，并对同一页去重（原厂 TabControl 在 ItemsSource 刷新时会重发 SelectionChanged，之前实测 `PageChanged` 多触发 3 次）。页签标题文本还原作用域改为在外壳 Loaded 后从可视树取内层 TabControl 再挂接。

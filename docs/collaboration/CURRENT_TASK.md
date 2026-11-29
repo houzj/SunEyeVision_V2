@@ -1,3 +1,11 @@
+**2026-11-30 参数控件组 pending 转正（B2 首批）**：
+关键事实：全仓 `.pending` 共 **417** 个——迁移件早已复制进仓但未参与编译，后续批次主要是"按依赖顺序转正 + 接线"，不是重搬。
+本批：参数控件组 40 个 pending → **净转正 18**（`Box3DROIStack`/`CircleMesROIStack`/`CoordinateROIStack`/`LineCaliperROIStack`/`LineROIStack`/`MatrixCircleROIStack`/`PointROIStack`/`PasswordTextBox` 等），并修 `ColorPickerControlView` 的 `PCCommon` xmlns（同程序集不能带 `assembly=`，否则 MC3074）。
+保留 24 个 pending，原因四类：① 缺覆盖图元 `HikCoverCircle2`（CircleCaliper/SectorCaliper）；② 颜色选择器静态命令链未迁（ColorPickerControlView/First/Second）；③ 依赖 `BaseWindow`/`ParamGroup`/`ExportAlgorithm`（DataGridControl/ParamGroup/PreLoadPage/EaVmTreeNode/ExportAlgorithmUtil/DynamicRunParamButton）；④ `ROIConfigControl`/`RoiSelecterCombine` 依赖未迁。
+转正方法入台账 12.4：去后缀 → 同程序集 xmlns 不带 assembly → 资源路径换我方 → 构建后按"缺类型/缺静态命令"整组回退，不留半套（xaml 在、cs 缺 会报 IComponentConnector 未实现）。
+验证：全量 Release 0 错误；`UI.Framework` 181/181（本批一次）。
+B2 仍"迁移中"：转正只是让控件参与编译，接线（C2 值变更/C4 状态）与参数页整页验证未做。
+
 **2026-11-30 B0 选中联动收口（已迁移可用）**：
 盘点结论：C1 选中上下文已有事实载体——`MainWindowViewModel.SelectedNode`（带 `OwnsSelectedDocumentNode` 身份校验），`RefreshFormalNodeSelection` 分发到结果视图（`RefreshFormalPublishedResult`/`NotifyResultDisplayChanged`）、图像源（`RefreshFormalImageSourceSelection`）、历史结果。
 修一处真缺陷：选中节点分支漏发 `NotifyResultHistoryChanged()`（只有取消选中才发），历史面板绑定 `ImageResultControl.xaml.cs:200` →PropertyChanged，导致"从 A 切到 B 时历史保留 A 的内容"。

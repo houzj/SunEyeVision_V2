@@ -1,3 +1,8 @@
+**2026-11-29 方法纠正：历史台账的状态列不能当现状，登记表已降级**：
+问题：上一版差异登记表把历史台账（`docs/05-框架架构/2026/11/29/框架层通用能力清单与证据台账-20261129-140932.html`）"我方现状"列里的 24 项直接写成"已同构"，本轮并没有逐项对当前代码复核。`docs/01-06` 是历史层，状态可能早于之后的实现改动（该台账自身就与当前代码冲突：CAP-28/24/33/16 都已被后续提交关闭）。
+纠正：该 24 项全部降级为「台账登记 · 待复核」；登记表只保留本轮真正打开文件核过的 5 组（`ItemsPage.cs:582-592`、`ModuleResultView.xaml:142`+`.cs:2147-2159`、`VmConnectionDecorator.cs:195-203`、`ModuleResultView.xaml:123-128/150-154`、`ModuleDisplayDecorator.cs:512`+`ParamsConfigWithRenderControlBase.xaml.cs:260`）；并把一句本轮未核的表述（"我方两侧各自读方案文档"）改成"结果视图侧已核、参数页侧待核"。
+定规（写入文档）：现状只能从**当前代码、当前测试、当前提交**得出；历史文档只作线索索引，引用前当轮复核并记提交号；原厂证据只能来自反编译源码或原厂配置原文。判"已同构"必须三要素齐全：原厂证据行 + 当前实现行 + 用例名。
+
 **2026-11-29 自造项审计第一版 + 证据随码门禁脚本**：
 《框架架构总览》新增「框架层与原厂差异登记表」，按四类登记，只写能指出证据行或明确标未审的条目：
 B 类（本该迁移却自造，需改）：① 可编辑 ROI 的驱动源——原厂绘制类型/状态/加 ROI 命令全部来自 `AlgorithmItems.SelectedROI`（`ModuleResultView.xaml:123-128/150-154`，`DrawROIType` 为 TwoWay），我方是"选中节点即常驻可编辑"（`NodeRoiEditingService.cs:31-70`）；② 断线后的 `RebindingReason`——原厂 `DeleteConnection` 只 `source.NextModules.Remove(target)`（`VmConnectionDecorator.cs:195-203`），不碰参数；③ 并发上限 `Math.Min(4,CPU-1)`（`WorkflowExecutionEngine.cs:110`）无原厂证据；④ 参数页与结果视图的 ROI 数据原厂是同一批集合引用（`ModuleDisplayDecorator.cs:512` + `ParamsConfigWithRenderControlBase.xaml.cs:260`），我方各自读文档。

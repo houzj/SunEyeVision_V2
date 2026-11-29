@@ -329,6 +329,7 @@
     <p>发版按 rule-022 与《版本发布》技能执行：<code>installer/Pack-Release.ps1 -AutoVersion</code> 推导四段版本并写回 <code>version.json</code> → 全量 Release 构建 → 打包 → 生成 <code>release-manifest-*.json</code> → 打 tag → 同步 <code>CHANGELOG.md</code>。<strong>当前未执行</strong>：发版会改真源版本号并产生 tag，需用户明确确认后由本对话按 SOP 走完。</p>
     <h2>框架层与原厂差异登记表（自造项审计，2026-11-29）</h2>
     <p><strong>一句话</strong>：把"哪些是宿主自造、哪些本该按原厂迁移却自造了、哪些还没取证"分开登记。未登记的自造一律按缺陷处理；本表只写能指出 <code>文件:行号</code> 或明确标"未审"的条目。</p>
+    <p><strong>来源与效力（重要）</strong>：B 类 4 项是本轮打开原厂反编译文件与当前代码核过的；A/C/D 类的条目编号与状态来自历史台账 <code>docs/05-框架架构/2026/11/29/框架层通用能力清单与证据台账-20261129-140932.html</code> 的索引，<strong>本轮未逐项复核</strong>，只能当"待复核线索"，不能当现状结论。其中"我方参数页与结果视图各自读方案文档"一句属本轮未核，已标待核。</p>
     <h3>B 类：本该按原厂迁移，却自造并改变了行为（需改）</h3>
     <table>
         <thead><tr><th>项</th><th>原厂证据</th><th>我方现状</th><th>判定</th></tr></thead>
@@ -336,7 +337,7 @@
             <tr><td>可编辑 ROI 的驱动源</td><td><code>ModuleResultView.xaml:123-128/150-154</code>：绘制类型、绘制状态、加 ROI 命令全部来自 <code>AlgorithmItems.SelectedROI</code>，<code>DrawROIType</code> 为 <code>TwoWay</code></td><td>选中节点即建常驻可编辑 ROI（<code>src/UI/Services/Editing/NodeRoiEditingService.cs:31-70</code>），无"当前 ROI 项"状态</td><td><strong>不一致</strong>，需引入 <code>SelectedROI</code> 单一状态</td></tr>
             <tr><td>断开连线后的参数标记</td><td><code>VmConnectionDecorator.cs:195-203</code>：<code>DeleteConnection</code> 只做 <code>source.NextModules.Remove(target)</code>，不碰参数、不留标记</td><td><code>ReferenceSetting.RebindingReason</code> / <code>VariableSetting.RebindingReason</code>（<code>src/Plugin.Contracts/Editing.cs:7</code>、<code>VariableReference.cs:26</code>）</td><td><strong>自造语义</strong>，随变量线删除</td></tr>
             <tr><td>执行并发上限</td><td>未取证（D-3 仅到静态转发链 <code>SM_ExecuteOnce_V30</code>，无实机计时）</td><td><code>Math.Max(1,Math.Min(4,Environment.ProcessorCount-1))</code>（<code>src/Execution/WorkflowExecutionEngine.cs:110</code>）</td><td><strong>我方选择</strong>，不得表述为原厂行为</td></tr>
-            <tr><td>参数页与结果视图的 ROI 数据是否同一份</td><td><code>ModuleDisplayDecorator.cs:512</code>（<code>ROIList = AlgorithmItems.ROISelecters.Select(p=&gt;p.ROIList)</code>）+ <code>ParamsConfigWithRenderControlBase.xaml.cs:260</code>（参数页用同一批集合）</td><td>两侧各自读方案文档（<code>RoiDocumentStore</code>）</td><td><strong>机制不同</strong>，是否产生可见差异待对照</td></tr>
+            <tr><td>参数页与结果视图的 ROI 数据是否同一份</td><td><code>ModuleDisplayDecorator.cs:512</code>（<code>ROIList = AlgorithmItems.ROISelecters.Select(p=&gt;p.ROIList)</code>）+ <code>ParamsConfigWithRenderControlBase.xaml.cs:260</code>（参数页用同一批集合）</td><td>结果视图侧已核：<code>NodeRoiEditingService</code> 经 <code>RoiDocumentStore</code> 读方案文档；<strong>参数页侧本轮未核</strong></td><td><strong>原厂已证：两侧共用同一批集合</strong>；我方是否等价待核参数页侧</td></tr>
         </tbody>
     </table>
     <h3>A 类：宿主基建，原厂无对应物（可接受，但须登记）</h3>
@@ -364,8 +365,11 @@
             <tr><td>CAP-03/04 编号与节点形状</td><td>部分</td><td><code>displayType</code> 未做全工具批量对照</td></tr>
         </tbody>
     </table>
-    <h3>已同构（本轮复核过证据侧、可指行号）</h3>
-    <p>CAP-01/02/05/06/07/08/09/10/13/14/18/19/20/21/22/23/24/25/28/30/32/36/40/44。其中本轮新复核：<code>ItemsPage.cs:582-592</code>（空白点击不清选中，且带 <code>!IsOpenParams</code>）、<code>ModuleResultView.xaml:142</code> + <code>.cs:2147-2159</code>（换图像不清结果、仅 <code>SelectedValue==null</code> 时清）、<code>VmConnectionDecorator.cs:195-203</code>（删线只删拓扑）。</p>
-    <p><strong>审计边界（如实）</strong>：48 项中已逐项核过证据侧的约三分之一；其余沿用台账登记状态，标注为"未审"，不冒充已核对。下一步是把 D 类与"未审"项补齐，并落地"证据随码"门禁脚本。</p>
+    <h3>本轮真正复核过的（只有这三组，其余一律降级）</h3>
+    <p><code>ItemsPage.cs:582-592</code>（空白点击不清选中，且带 <code>!IsOpenParams</code>）、<code>ModuleResultView.xaml:142</code> + <code>.cs:2147-2159</code>（换图像不清结果、仅 <code>SelectedValue==null</code> 时清）、<code>VmConnectionDecorator.cs:195-203</code>（删线只删拓扑）、<code>ModuleResultView.xaml:123-128/150-154</code>（ROI 交互由 <code>SelectedROI</code> 驱动）、<code>ModuleDisplayDecorator.cs:512</code> + <code>ParamsConfigWithRenderControlBase.xaml.cs:260</code>（两侧共用同一批 ROI 集合）。</p>
+    <h3>台账登记、<strong>本轮未复核</strong>（不得当结论）</h3>
+    <p>原表列的 CAP-01/02/05/06/07/08/09/10/13/14/18/19/20/21/22/23/24/25/28/30/32/36/40/44 的"已同构"结论，<strong>全部来自历史台账</strong> <code>docs/05-框架架构/2026/11/29/框架层通用能力清单与证据台账-20261129-140932.html</code> 的"我方现状"列，本轮没有逐项对当前代码复核，因此一律降级为「台账登记 · 待复核」。判为"已同构"需要当轮同时给出：原厂证据行 + 当前实现行 + 用例名。</p>
+    <p><strong>方法纠正（2026-11-29）</strong>：现状只能从<strong>当前代码、当前测试、当前提交</strong>得出；<code>docs/01-06</code> 是历史层，只作线索索引，引用前必须当轮打开复核并记录提交号；原厂证据只能来自反编译源码或原厂配置原文，不能来自任何历史文档的转述。</p>
+    <p><strong>审计边界（如实）</strong>：48 项中本轮真正逐项核过证据侧的只有上列 5 组；其余全部标"待复核/未审"，不冒充已核对。下一步：按"当前实现行 + 用例名"逐项重做，历史台账只作索引。</p>
 </section>
 </body></html>

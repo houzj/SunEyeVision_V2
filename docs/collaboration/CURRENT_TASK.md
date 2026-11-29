@@ -1,3 +1,11 @@
+**2026-11-29 CanvasProjection 最后 1 条：二分探针结论（两个独立原因，未修完）**：
+用临时探针（已在验证后删除）在两条 STA 线程上连跑"目录→会话→画布→建节点→准入"：
+① **不含 `CreateSettingsView` 时，第二个线程通过**；② **含 `CreateSettingsView` 时第二个线程失败**。即跨线程对象是在"构造设置视图、实例化主题控件"这一步引入的。
+进一步把两个 Theory 强制到**同一个共享 UI 线程**后，失败位置改变：`empty:False` 报 `字段 setting 未声明参数行模板键（原厂 DisplayType）`（`CreateSettingsView` 抛 `ArgumentException`）。这说明该用例还依赖**另一个测试类**先登记过参数行模板字典，属测试间隐式依赖，不是单纯线程问题。
+**处置**：两处测试改动（共享线程 + 程序集串行化）都**已回退**——它们把 `empty:False` 改成了另一种失败，属未验证的恶化，不留。
+**结论（如实）**：这条用例至少叠加两个原因：a) WPF 主题字典按程序集进程级缓存，多 UI 线程实例化主题控件不受支持；b) 该用例依赖跨测试类的模板登记。产品侧已修同类共享字典三处（`OriginalThemeResources`、`EditorResources`、`InteractionColors`），但不足以让这条用例转绿。
+**下一步**：给探针用例补"自行登记模板字典"的前置（消除跨测试依赖），再决定是改用共享单线程 + 串行化（需先确认不会改变现有断言意图），或把该用例拆成"线程隔离"与"模板登记"两条独立用例。
+
 **2026-11-29 CanvasProjection 最后 1 条：已排除 4 处、待定位（不做无证据改动）**：
 现象稳定可复现：`PresentationAdmissionTests` 两个 Theory 各起一个 STA 线程，**后跑的那个必红**，报 `InvalidOperationException 调用线程无法访问此对象`，内层栈为 `Freezable.IsSealed → StyleHelper.SealIfSealable → ApplyStyleOrTemplateValue`，即某个 `Style`/`Freezable` 归第一个线程所有。
 **已排除（都改完仍复现）**：① `OriginalThemeResources.Shared`（改 `[ThreadStatic]`）；② `EditorResources.Shared`（改 `[ThreadStatic]`）；③ `InteractionColors` 7 个静态画刷（改为 `Freeze()`）；④ `ParameterTemplateResources` 登记表（试改按线程，未命中且会改变跨线程查找语义，**已撤回**）。

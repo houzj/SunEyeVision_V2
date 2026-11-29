@@ -1,0 +1,99 @@
+﻿#requires -Version 5.1
+<#
+    框架能力验收总入口（一次性跑完所有能力域，输出通过/失败矩阵）
+    用法：
+      powershell -ExecutionPolicy Bypass -File scripts\verification\Run-FrameworkAcceptance.ps1
+      powershell -ExecutionPolicy Bypass -File scripts\verification\Run-FrameworkAcceptance.ps1 -Only 执行
+      powershell -ExecutionPolicy Bypass -File scripts\verification\Run-FrameworkAcceptance.ps1 -SkipBuild
+    约定：
+      * 默认先做一次全量 Release 构建（0 错误是准入门槛），再逐域跑用例。
+      * 任一域失败即整体退出码 1，并列出失败域；全部通过退出码 0。
+      * 只跑已存在的能力域；用例数字以 dotnet test 的自述统计为准，不做二次推断。
+#>
+param(
+    [string]$Only = 'All',
+    [switch]$SkipBuild
+)
+
+$ErrorActionPreference = 'Stop'
+$root = Split-Path (Split-Path $PSScriptRoot -Parent) -Parent
+Set-Location $root
+
+$productRoot = Join-Path $root 'Release\SunEyeVision_v1.0.0\SunEyeVision'
+$caseRoot = Join-Path $root '.testdata\acceptance-cases'
+New-Item -ItemType Directory -Force -Path $caseRoot | Out-Null
+$env:S2_PRODUCT_ROOT = $productRoot
+$env:S2_CASE_ROOT = $caseRoot
+# dotnet test 输出切英文：Windows PowerShell 5.1 按 ANSI 解码外部程序的 UTF-8 输出，中文统计行会变乱码
+$env:DOTNET_CLI_UI_LANGUAGE = 'en'
+
+# 能力域 → 用例工程（Filter 为空表示该工程全量）
+$suites = @(
+    @{ Domain = '契约与身份'; Suite = 'Domain';          Project = 'tests/SunEyeVision.Domain.Tests/SunEyeVision.Domain.Tests.csproj'; Filter = $null }
+    @{ Domain = '契约与身份'; Suite = 'Identity';        Project = 'tests/SunEyeVision.Identity.Tests/SunEyeVision.Identity.Tests.csproj'; Filter = $null }
+    @{ Domain = '方案与持久化'; Suite = 'Persistence';   Project = 'tests/SunEyeVision.Persistence.Tests/SunEyeVision.Persistence.Tests.csproj'; Filter = $null }
+    @{ Domain = '方案与持久化'; Suite = 'CanonicalCodec';Project = 'tests/CanonicalCodec.Tests/CanonicalCodec.Tests.csproj'; Filter = $null }
+    @{ Domain = '图与编辑'; Suite = 'WorkflowGraph';     Project = 'tests/SunEyeVision.WorkflowGraph.Tests/SunEyeVision.WorkflowGraph.Tests.csproj'; Filter = $null }
+    @{ Domain = '执行域'; Suite = 'Execution';           Project = 'tests/SunEyeVision.Execution.Tests/SunEyeVision.Execution.Tests.csproj'; Filter = $null }
+    @{ Domain = '工具契约与算法'; Suite = 'PluginSDK';   Project = 'tests/SunEyeVision.Plugin.SDK.Tests/SunEyeVision.Plugin.SDK.Tests.csproj'; Filter = $null }
+    @{ Domain = '工具契约与算法'; Suite = 'Tools.Find';  Project = 'tests/SunEyeVision.Tools.Find.Tests/SunEyeVision.Tools.Find.Tests.csproj'; Filter = $null }
+    @{ Domain = '工具契约与算法'; Suite = 'Tools.ImageProcessing'; Project = 'tests/SunEyeVision.Tools.ImageProcessing.Tests/SunEyeVision.Tools.ImageProcessing.Tests.csproj'; Filter = $null }
+    @{ Domain = '工具契约与算法'; Suite = 'Tools.Inspection';      Project = 'tests/SunEyeVision.Tools.Inspection.Tests/SunEyeVision.Tools.Inspection.Tests.csproj'; Filter = $null }
+    @{ Domain = '工具契约与算法'; Suite = 'Tools.Measure';         Project = 'tests/SunEyeVision.Tools.Measure.Tests/SunEyeVision.Tools.Measure.Tests.csproj'; Filter = $null }
+    @{ Domain = '工具契约与算法'; Suite = 'Tools.LogicData';       Project = 'tests/SunEyeVision.Tools.LogicData.Tests/SunEyeVision.Tools.LogicData.Tests.csproj'; Filter = $null }
+    @{ Domain = '工具契约与算法'; Suite = 'BlobAnalysis';          Project = 'tests/SunEyeVision.Tool.BlobAnalysis.Tests/SunEyeVision.Tool.BlobAnalysis.Tests.csproj'; Filter = $null }
+    @{ Domain = '交互与界面'; Suite = 'UI.Framework';    Project = 'tests/SunEyeVision.UI.Tests/SunEyeVision.UI.Tests.csproj'; Filter = 'Scope=Framework' }
+    @{ Domain = '交互与界面'; Suite = 'UI.FindTools';    Project = 'tests/SunEyeVision.UI.Tests/SunEyeVision.UI.Tests.csproj'; Filter = 'Tool=CircleFind|Tool=LineFind' }
+    @{ Domain = '交互与界面'; Suite = 'CanvasProjection';Project = 'tests/SunEyeVision.CanvasProjection.Tests/SunEyeVision.CanvasProjection.Tests.csproj'; Filter = $null }
+    @{ Domain = '交互与界面'; Suite = 'ShellLayout';     Project = 'tests/SunEyeVision.ShellLayout.Tests/SunEyeVision.ShellLayout.Tests.csproj'; Filter = $null }
+)
+
+if ($Only -ne 'All') {
+    $suites = @($suites | Where-Object { $_.Domain -like "*$Only*" -or $_.Suite -like "*$Only*" })
+    if ($suites.Count -eq 0) { throw "没有匹配 -Only '$Only' 的能力域或工程。" }
+}
+
+if (-not $SkipBuild) {
+    Write-Host '[1/2] 全量 Release 构建（准入门槛：0 错误）' -ForegroundColor Cyan
+    dotnet build SunEyeVision.slnx -c Release --no-restore | Out-Host
+    if ($LASTEXITCODE -ne 0) { throw '全量 Release 构建失败，验收中止。' }
+}
+else {
+    Write-Host '[1/2] 跳过构建（-SkipBuild）' -ForegroundColor Yellow
+}
+
+Write-Host '[2/2] 逐域运行用例' -ForegroundColor Cyan
+$results = New-Object System.Collections.Generic.List[object]
+foreach ($s in $suites) {
+    if (-not (Test-Path $s.Project)) {
+        $results.Add([pscustomobject]@{ Domain = $s.Domain; Suite = $s.Suite; Result = 'SKIP(工程不存在)'; Detail = $s.Project; Seconds = 0 })
+        continue
+    }
+    $testArgs = @('test', $s.Project, '-c', 'Release', '--no-build')
+    if ($s.Filter) { $testArgs += @('--filter', $s.Filter) }
+    $clock = [System.Diagnostics.Stopwatch]::StartNew()
+    $out = & dotnet @testArgs 2>&1 | Out-String
+    $clock.Stop()
+    $code = $LASTEXITCODE
+    $line = ($out -split "`n" | Where-Object { $_ -match 'Passed!|Failed!' } | Select-Object -Last 1)
+    $line = if ($line) { $line.Trim() } else { 'no-summary' }
+    $results.Add([pscustomobject]@{
+        Domain = $s.Domain; Suite = $s.Suite
+        Result = if ($code -eq 0) { 'PASS' } else { 'FAIL' }
+        Detail = $line
+        Seconds = [math]::Round($clock.Elapsed.TotalSeconds, 1)
+    })
+}
+
+Write-Host ''
+$results | Format-Table -AutoSize Domain, Suite, Result, Seconds
+Write-Host '通过/失败统计行：'
+$results | Where-Object Result -ne 'SKIP(工程不存在)' | ForEach-Object { "  {0,-22} {1}" -f $_.Suite, $_.Detail }
+
+$failed = @($results | Where-Object Result -eq 'FAIL')
+if ($failed.Count -gt 0) {
+    Write-Host ("验收未通过：" + ($failed.Suite -join ', ')) -ForegroundColor Red
+    exit 1
+}
+Write-Host '验收通过：全部能力域 0 失败。' -ForegroundColor Green
+exit 0

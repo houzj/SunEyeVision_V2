@@ -195,4 +195,34 @@
 <p><strong>实施状态三分</strong>：已做＝判据确定、统计与结果区/圆查找取证、位置修正清空语义落地；未做＝XML 解析同构模型、模板映射、双轨声明替换；未验＝结果区 6 个实机场景、页签索引跨节点行为、原厂方案存储格式。</p>
 <p>阶段计划（S0 决策冻结 → S1 资产骨架 → S2 共享组 → S3 控件族 → S4 显示对象 → S5 结果区联动 → S6 工具收薄 → S7 算法对齐）、四份台账与关联矩阵见
 <a href="../01-方案设计/2026/11/27/框架层严格迁移总纲与能力台账-20261127-231813.html"><code>docs/01-方案设计/2026/11/27/框架层严格迁移总纲与能力台账-20261127-231813.html</code></a>（代码基线 <code>c452e2867</code>）。S0 三条边界（方案文件格式、Group/语言包迁移范围、<code>AlgorithmIndex</code> 映射位置）<strong>待用户裁定</strong>，未定前不判定任何阶段完成。</p>
-</section></body></html>
+</section><section class="card">
+    <h2>框架能力合同与统一验收（2026-11-29）</h2>
+    <p><strong>一句话</strong>：框架的完整性不看工具数量，看八个模块是否各自独立成立，并且能由一个入口一次性验收。状态口径：<code>已实现</code>＝有实现且有用例；<code>部分</code>＝主体在但有明确缺口。</p>
+    <table>
+        <thead><tr><th>模块</th><th>职责</th><th>关键实现</th><th>状态</th><th>验收出口</th></tr></thead>
+        <tbody>
+            <tr><td>核心运行时</td><td>调度、快照、失败/跳过/取消/连续、结果发布与接纳</td><td><code>WorkflowExecutionEngine</code>、<code>DocumentRunBatch</code>、<code>ExecutionServer</code></td><td>已实现（并发模型待取证 D-3）</td><td><code>Execution.Tests</code></td></tr>
+            <tr><td>接口层</td><td>插件契约、工具定义/会话、显示契约、几何与结果快照</td><td><code>Plugin.Contracts</code>：<code>ToolFieldSpace</code>、<code>ResultDisplayDescriptor</code>、<code>ResultGeometryRole</code></td><td>已实现</td><td><code>Plugin.SDK.Tests</code></td></tr>
+            <tr><td>配置机制</td><td>方案格式版本与迁移、声明默认值、未知字段拒绝</td><td><code>SolutionFormatPolicy</code>（v7，可读 5–7）、<code>SolutionDocumentReader/Writer</code></td><td>已实现</td><td><code>Persistence.Tests</code>、<code>CanonicalCodec.Tests</code></td></tr>
+            <tr><td>扩展点</td><td>插件装载与会话复用、宿主输入、结果几何、ROI/显示声明</td><td><code>RuntimeDirectorySnapshot.AcquireSession</code>、<code>IToolResultGeometryOutput</code>、<code>RoiEditDeclaration</code></td><td>已实现</td><td><code>Plugin.SDK.Tests</code>、<code>Tools.*.Tests</code></td></tr>
+            <tr><td>错误处理</td><td>报错优先、禁止静默回退、接纳失败回滚、观察者错误聚合</td><td><code>RuntimeParameterValueAcceptance</code>、<code>LastObserverError</code>、<code>ParameterCleanup</code></td><td>已实现</td><td>各域用例 + 规则审查</td></tr>
+            <tr><td>日志与监控</td><td>运行/插件/渲染计时与异常上报</td><td><code>PluginLogger</code>、<code>[Perf]</code> 计时、渲染计时写入</td><td><strong>部分</strong>：无统一健康快照（失败率/队列深度/内存）</td><td>日志字段人工核对</td></tr>
+            <tr><td>测试与验收工具</td><td>分域用例 + 单一验收入口</td><td><code>scripts/verification/Run-FrameworkAcceptance.ps1</code>（2026-11-29 新增）</td><td>已实现</td><td>脚本自身（<code>-Only</code> 可按域跑）</td></tr>
+            <tr><td>生命周期</td><td>租约、代次退役、关窗排空、资源释放</td><td><code>RuntimeGenerationLease</code>、<code>NativeRoiAttachment</code>、<code>DocumentSessionManager</code></td><td>已实现（调试窗生命周期见缺口）</td><td><code>Execution.Tests</code>、<code>Scope=Framework</code></td></tr>
+        </tbody>
+    </table>
+    <h3>统一验收方式</h3>
+    <p>一条命令跑完所有能力域；任一域失败即退出码 1，矩阵与各域统计行同时打印：</p>
+    <pre><code>scripts\verification\Run-FrameworkAcceptance.ps1</code></pre>
+    <p><strong>验收标准</strong>：① 全量 Release 构建 0 错误（脚本内为准入门槛）；② 矩阵每域 <code>PASS</code>；③ 每域统计行 <code>Failed: 0</code> 且通过数不低于本表记录基线；④ 新增工具无需改框架即可纳入同一脚本（只加自己的用例工程）。</p>
+    <h3>仍未落地的能力（不隐藏）</h3>
+    <ul>
+        <li>D-3 并发模型：<code>min(4, CPU-1)</code> 属我方实现，缺原厂实机计时证据。</li>
+        <li>连续运行状态下沉到方案模型（当前在宿主）。</li>
+        <li>调试窗生命周期（<code>IsOpenParams</code> 单实例、关窗三件事）。</li>
+        <li>结果几何：圆查找的屏蔽区多边形、基准点/运行点；直线查找的扇环与贯穿线。</li>
+        <li>结果表仍由 UI 组行（GAP-03），未按声明下沉到框架。</li>
+        <li>监控：只有日志与计时，没有统一的运行健康快照。</li>
+    </ul>
+</section>
+</body></html>

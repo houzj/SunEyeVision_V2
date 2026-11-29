@@ -144,7 +144,7 @@ code{background:#f6f8fa;padding:1px 5px;border-radius:4px;font-family:Consolas,m
 <h2>八、迁移清单（后续批量实施用）</h2>
 <table>
 <tr><th>#</th><th>内容</th><th>落点</th><th>前置证据</th></tr>
-<tr><td>S1</td><td>工具加 <code>RoiType</code> 节点 + <code>RoiEdit</code> 声明：形状白名单（圆周 <code>Box/CircleCaliper/SectorCaliper</code>、线 <code>LineCaliper</code>）、本地 ROI 文档、继承档位（圆四档/线两档）</td><td>工具 manifest/Roi + 编辑器 <code>ComposeRoiFromDeclaration</code></td><td>证据 B</td></tr>
+<tr><td>S1</td><td>工具加 <code>RoiType</code> 节点 + <code>RoiEdit</code> 声明：形状白名单（圆周 <code>Box/CircleCaliper/SectorCaliper</code>、线 <code>LineCaliper</code>）、本地 ROI 文档、继承档位（圆四档/线两档，含档位→参数行集合映射，见 13.9）</td><td>工具 manifest/Roi + 编辑器 <code>ComposeRoiFromDeclaration</code></td><td>证据 B；实机见 13.9</td></tr>
 <tr><td>S2</td><td>屏蔽区（ExternROI）接入框架掩膜组，含“切绘制清来源”</td><td><code>RoiEdit.MaskInheritance</code> + <code>ShowMaskGroup</code></td><td>证据 B；清值语义已由框架 <code>ClearMaskSource</code> 提供</td></tr>
 <tr><td>S3</td><td>卡尺数量与几何 <code>caliper-num</code> 的同步策略</td><td>运行参数 <code>RadNum/RayNum</code> ↔ 几何成员</td><td><b>未确认①</b></td></tr>
 <tr><td>S4</td><td>补 <code>RangRadius</code>（圆）、Expand 折叠组、基本参数页与页序</td><td>Fields/Settings/manifest sections</td><td>证据 C</td></tr>
@@ -316,6 +316,28 @@ S7 执行端与结果输出（<code>CaliperBox</code>/<code>DetectCaliperBox</co
 <tr><td>验证后已把该开关改回关闭，截图前后基本参数页与原始状态一致</td><td>本轮回写未改变原厂 <code>test.sol</code> 的参数取值</td></tr>
 </table>
 <p><b>影响 S2/S6</b>：屏蔽区与位置修正是两组独立的状态机；位置修正开启是「图像显示」里基准点/运行点两行的前置条件，S6 的显隐门必须同时读位置修正开关。</p>
+
+<h3>13.9 继承方式：四档 / 两档的实际档位与参数行（S1 必需）</h3>
+<p><img src="assets/圆查找直线查找实机-20261129/圆查找-基本参数-继承四档.png" alt="圆查找继承四档" style="max-width:100%;border:1px solid #d0d7de"></p>
+<p><img src="assets/圆查找直线查找实机-20261129/圆查找-基本参数-按矩形参数5行.png" alt="按矩形参数" style="max-width:100%;border:1px solid #d0d7de"></p>
+<p><img src="assets/圆查找直线查找实机-20261129/圆查找-基本参数-按圆形参数6行.png" alt="按圆形参数" style="max-width:100%;border:1px solid #d0d7de"></p>
+<p><img src="assets/圆查找直线查找实机-20261129/直线查找-基本参数-继承两档.png" alt="直线查找继承两档" style="max-width:100%;border:1px solid #d0d7de"></p>
+<p><img src="assets/圆查找直线查找实机-20261129/直线查找-基本参数-按参数5行.png" alt="直线按参数" style="max-width:100%;border:1px solid #d0d7de"></p>
+<table>
+<tr><th>工具</th><th>档位（实机文字，括号为 XML 值）</th><th>选中后出现的行</th></tr>
+<tr><td>圆查找</td><td>按矩形区域（0，默认）、按矩形参数（1）、按圆形区域（2）、按圆形参数（3）——文字与 <code>Group.xml:1319-1334</code> 的 By rectangle area / By rectangle parameter / By circle area / By circle parameter 一一对应</td><td>按矩形区域：只有「区域」一行（输入框 + 链接图标）<br>按矩形参数：<b>ROI中心点X、ROI中心点Y、ROI宽度、ROI高度、ROI角度</b>（5 行，均带链接图标）<br>按圆形参数：<b>圆中心X、圆中心Y、内径、外径、起始角度、角度范围</b>（6 行，均带链接图标）<br>按圆形区域：结构应同「按矩形区域」（只出「区域」），本次未单独截图，<b>未验证</b></td></tr>
+<tr><td>直线查找</td><td><b>按区域（0，默认）、按参数（1）</b>——对应 <code>Group.xml:983-1000</code> 的 RunParam_By Region / RunParam_By Parameter</td><td>按区域：只有「区域」一行<br>按参数：<b>ROI中心点X、ROI中心点Y、ROI宽度、ROI高度、ROI角度</b>（5 行）</td></tr>
+</table>
+<p><b>两条易错点</b>：① 圆查找四档的文字带形状前缀（「按矩形…」「按圆形…」），不是笼统的“按区域/按参数”，框架若沿用两档文案会直接写错；② 「形状」行只在「ROI创建=绘制」时出现，切到「继承」后该行消失、换成「继承方式」及其参数行——形状白名单与继承档位是同一组里的互斥两种呈现。</p>
+<p><b>对 S1 的要求</b>：继承不只是选一个枚举值，而是「档位 → 参数行集合」的显隐映射；圆查找需要矩形参数 5 行与圆形参数 6 行两套节点，直线查找只需矩形参数 5 行。验收时四种档位逐一切换，行集合必须与上表一致。</p>
+
+<h3>13.10 结果判断：开关打开后插入同名范围行（S6 必需）</h3>
+<p><img src="assets/圆查找直线查找实机-20261129/圆查找-结果显示-判断展开范围行.png" alt="判断展开范围行" style="max-width:100%;border:1px solid #d0d7de"></p>
+<table>
+<tr><th>观察</th><th>结论</th></tr>
+<tr><td>把「半径判断」「中心X判断」开关打开后，每个开关下方<b>立刻插入一行同名范围行</b>，内容是两个数值框，中间一个短横线，默认 <b>0.00 – 99999.00</b>；关闭开关则该行立即消失</td><td>判断项在数据上不是一个布尔，而是「开关 + 下限 + 上限」三件；界面呈现为两行（开关行 + 范围行）。S6 若只做 bool 会丢失判据取值</td></tr>
+<tr><td>验证后两个开关都已关闭，页面回到 5 个开关全关、无范围行的原始状态</td><td>本轮未改变原厂方案取值</td></tr>
+</table>
 
 </body>
 </html>

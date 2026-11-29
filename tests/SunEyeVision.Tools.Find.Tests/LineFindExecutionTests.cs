@@ -129,6 +129,12 @@ public sealed class LineFindExecutionTests
         Assert.All(calipers.Shapes, shape => Assert.Equal("rectangle", shape.Get<string>("kind")));
         Assert.All(calipers.Shapes, shape => Assert.InRange(shape.Get<double>("angle-degrees"), -90d, 90d));
         Assert.All(calipers.Shapes, shape => Assert.True(shape.Get<double>("height") >= 3d));
+        // 原厂「ROI」对象（Display.xml:98，rect）：本次生效的检测区域按检测区域槽位绘制。
+        var inspection = Assert.Single(geometry.Groups, group => group.Role == ResultGeometryRole.Inspection);
+        var roi = Assert.Single(inspection.Shapes);
+        Assert.Equal("rectangle", roi.Get<string>("kind"));
+        Assert.InRange(roi.Get<double>("width"), 155d, 165d);
+        Assert.InRange(roi.Get<double>("height"), 55d, 65d);
     }
 
     [Fact]

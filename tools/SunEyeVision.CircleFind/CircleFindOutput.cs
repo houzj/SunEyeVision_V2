@@ -27,10 +27,18 @@ public sealed class CircleFindOutput : IToolOutput, IToolResultGeometryOutput, I
 
     private static ResultGeometrySnapshot BuildGeometry(InputValues values, ImageFrameAddress sourceFrame, bool passed)
     {
-        var groups = new List<ResultGeometryGroup>(2);
+        var groups = new List<ResultGeometryGroup>(3);
         AddBoxes(CircleFindSchema.CaliperBoxOutput, ResultGeometryRole.CaliperBox);
         AddBoxes(CircleFindSchema.DetectCaliperBoxOutput, ResultGeometryRole.DetectCaliperBox);
+        // 原厂 Display.xml:92「ROI」Type="rect"：本次生效的检测区域，按检测区域槽位绘制。
+        AddSingle(CircleFindSchema.RoiOutput, ResultGeometryRole.Inspection);
         return new ResultGeometrySnapshot(sourceFrame, RoiDeclarations.ImageFrame, passed, groups);
+
+        void AddSingle(string port, ResultGeometryRole role)
+        {
+            if (!values.Contains(port) || values.Get<object?>(port) is not RecordValue box) return;
+            groups.Add(new ResultGeometryGroup(role, ResultGeometryCoverage.Explicit, new[] { Shape(box) }));
+        }
 
         void AddBoxes(string port, ResultGeometryRole role)
         {
@@ -39,19 +47,24 @@ public sealed class CircleFindOutput : IToolOutput, IToolResultGeometryOutput, I
             foreach (var item in boxes)
             {
                 if (item is not RecordValue box) throw new ArgumentException("卡尺框必须是已声明的矩形记录。");
-                var center = box.Get<RecordValue>("center");
-                shapes.Add(new RecordValue(RoiDeclarations.Shape, new Dictionary<string, object?>
-                {
-                    ["kind"] = "rectangle",
-                    ["center"] = new PointGeometry(RoiDeclarations.ImageFrame,
-                        new Point2(center.Get<double>("x"), center.Get<double>("y"))),
-                    ["width"] = box.Get<double>("width"),
-                    ["height"] = box.Get<double>("height"),
-                    ["angle-degrees"] = box.Get<double>("angle-degrees")
-                }));
+                shapes.Add(Shape(box));
             }
             groups.Add(new ResultGeometryGroup(role,
                 shapes.Count == 0 ? ResultGeometryCoverage.Unavailable : ResultGeometryCoverage.Explicit, shapes));
+        }
+
+        static RecordValue Shape(RecordValue box)
+        {
+            var center = box.Get<RecordValue>("center");
+            return new RecordValue(RoiDeclarations.Shape, new Dictionary<string, object?>
+            {
+                ["kind"] = "rectangle",
+                ["center"] = new PointGeometry(RoiDeclarations.ImageFrame,
+                    new Point2(center.Get<double>("x"), center.Get<double>("y"))),
+                ["width"] = box.Get<double>("width"),
+                ["height"] = box.Get<double>("height"),
+                ["angle-degrees"] = box.Get<double>("angle-degrees")
+            });
         }
     }
 

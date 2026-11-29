@@ -1,3 +1,6 @@
+**2026-11-29 检测区域几何组接线（P4 续）**：
+圆查找与直线查找已计算 `output.roi`（原厂 `ROI` 对象，rect：圆 `IMVSCircleFindModuDisplay.xml:92`、线 `IMVSLineFindModuDisplay.xml:98`），但从未发布成几何组，所以「检测区域」一行勾了不画。本批两个输出各增一组 `ResultGeometryRole.Inspection`（复用既有检测区域外观槽位，不新增角色），并把矩形构造抽成共用的 `Shape(RecordValue)`。用例在既有几何组断言里补 Inspection 的矩形与尺寸（圆＝整图 200×200、线＝160×60 容差）。验证：`Tools.Find.Tests` **51/51**（断言增强，用例数不变）。未验：实机画面。
+
 **2026-11-29 分层缺口复核更正：I-01/I-02/I-04 为误报，I-03 定位为"随控件迁移"**：
 上一批把"全仓 0 消费"当成缺口，但搜索时排除了控件自身目录 `Controls/Native/Display/ImageViewport`，而这三项恰恰由控件内部实现/自主触发：
 ① **I-01 扩展画布**：`public object ExtenAbove`（`ImageViewBox.xaml.cs:406`）本就是给宿主的公开注入入口，无外部调用属正常，不是缺失。

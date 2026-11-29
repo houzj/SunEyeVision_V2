@@ -206,6 +206,12 @@ public sealed class CircleFindExecutionTests
         // 卡尺框是搜索结果用的矩形（高≥3），不是拟合圆的外接框。
         Assert.All(calipers.Shapes, shape => Assert.True(shape.Get<double>("height") >= 3d));
         Assert.All(calipers.Shapes, shape => Assert.True(shape.Get<double>("width") >= 1d));
+        // 原厂「ROI」对象（Display.xml:92，rect）：本次生效的检测区域按检测区域槽位绘制。
+        var inspection = Assert.Single(geometry.Groups, group => group.Role == ResultGeometryRole.Inspection);
+        var roi = Assert.Single(inspection.Shapes);
+        Assert.Equal("rectangle", roi.Get<string>("kind"));
+        Assert.Equal(Size, roi.Get<double>("width"));
+        Assert.Equal(Size, roi.Get<double>("height"));
     }
 
     [Fact]

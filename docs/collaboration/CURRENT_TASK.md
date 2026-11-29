@@ -1,3 +1,14 @@
+**2026-11-30 样式族转正 + x:Static 命名空间纠错（B2 接线前置）**：
+起因：上一批登记的潜伏缺陷——`PasswordTextBox`/`SectorCaliperStack`/`roiselectdatatemplate` 的 `MergedDictionaries` 指向 `.pending` 样式族，编译产物里没有对应 `.baml`，接线时会抛 `IOException`。
+转正 8 个样式字典：`ButtonStyle` 的 Bottom/Normal/Toggle、`RadioButtonStyle`、`ScrollBarStyle/RecScrollBarStyle`、`ComboBoxStyle/ListViewComboBoxStyle`、`TextBlockStyle`、`TextBoxStyle`。
+`togglebuttonstyle` 修三处：① `xmlns:UIHelper` 从原厂 `WindowUtilities` 程序集改到本仓 `Controls.Interaction`（`ParamsEventCommand` 本仓已有）；② 3 处内联 `xmlns` 的 `<ChangePropertyAction>` 改用根前缀 `core:`——内联 xmlns 会把子元素 `{Binding}` 一起解析到该命名空间，报 `MC3074`；③ 反编译残留 `<Ctor xmlns="https://github.com/icsharpcode/ILSpy">Content</Ctor>` 还原为 `ResourceBinding Path="Content"`。
+`roiselectdatatemplate` 删两条合并项：`ItemsControlStyle`（依赖原厂 `Apps.Data` 的 `GroupIndexConverter`）、`ParamUserControlDataTemplate`（依赖 `Apps.Localization`/`Apps.PcUI`/`DataAdapters`/`ParameterSchema`/`PresentationControls.Interface`）——该模板当前无消费者，等对应类型迁完再接。
+**系统性错误**：`ColorThemesResourceDictionary` 实际在 `SunEyeVision.Plugin.Wpf.Themes.Palettes`，但 71 个 XAML 的别名声明成 `Native.Display.ThemeColors`。BAML 编译期不校验 `x:Static` 成员，只在运行时解析，所以这批文件"编译通过、加载即炸"。已逐文件处理：别名只用于该类的直接改指向；别名兼作他用的 4 个文件另起 `pal*` 别名只改一处。
+顺带补清 90 个文件里遗留的 `vm_port_*`（906 处，上一批只覆盖了 `.xaml` 没覆盖 `.xaml.pending`），按文件重新分配 `np0/np1…`，避开已有别名冲突。
+**新增用例** `tests/SunEyeVision.UI.Tests/NativeStyleDictionaryLoadTests.cs` 9 条（`Scope=Framework`）：8 个字典逐个实加载 + ROI 选择模板连同其合并项一起膨胀，锁死"编译通过但加载失败"这类缺陷。
+验证：全量 Release 0 错误；`UI.Framework` 190/190（181+9）；资源键 2079 个、8 个转正族全部可查；332 条 `component/` 合并路径缺失 0。
+B2 仍未收口：转正+可加载 ≠ 接线，C2 值变更 / C4 状态通道与参数页整页验证未做。
+
 **2026-11-30 命名合规第二批：VM / VisionMaster / Hik 三类痕迹清完**：
 口径按用户澄清收窄——只避明显的产品名（`VM`、`VisionMaster`、`Hik`），`ParamTab`/`ListView`/`ParamTabControl` 这类通用名即使与原厂同名也不改。据此不再做"为避同名而改名"。
 本批改动：7 个 `VisionUi` 目录 → `SourceControls`（命名空间 + 资源路径 87 处）；`AppsXmlUi` ×2 → `ParamTabControl`；`PcUi`/`PcUiControls` → `ListView`/`Controls`（这两个目录内部命名空间本来已是 `Interaction.ListView`/`Interaction.Controls`）；`AppsColorFun/ThemeColors` 扁平为 `ThemeColors`；`VisionMaster.ParamTab` ×2 → `ParamTabPanel`；XAML 前缀 `vmBaseControls`/`vmInputBase` → `nativeControls`/`nativeInputBase`（10 个 XAML）；契约属性 `VmCategory` → `SourceCategory`（XML 属性 `vmCategory` → `sourceCategory`，同步 `ImageSourceParameters.xml` 3 处、`PixelCountManifest.cs` 3 处、`ToolDeclarationExtensionsTests` 1 处）；`VMCommentInfo` → `CanvasCommentInfo`；`ic_vm_*.png` ×6 → `ic_se_*.png`（当前 0 引用）。

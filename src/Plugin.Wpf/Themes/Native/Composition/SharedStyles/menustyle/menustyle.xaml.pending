@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
-<win:ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:system="clr-namespace:System;assembly=mscorlib" xmlns:win="clr-namespace:System.Windows;assembly=PresentationFramework" xmlns:vm_port_0="clr-namespace:SunEyeVision.Plugin.Wpf.Native.Display.ThemeColors">
+<win:ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:system="clr-namespace:System;assembly=mscorlib" xmlns:win="clr-namespace:System.Windows;assembly=PresentationFramework" xmlns:np0="clr-namespace:SunEyeVision.Plugin.Wpf.Themes.Palettes">
   <win:ResourceDictionary.MergedDictionaries>
     <win:ResourceDictionary Source="/SunEyeVision.Plugin.Wpf;component/Themes/Native/Composition/SharedStyles/ScrollBarStyle/RecScrollBarStyle.xaml" />
     <win:ResourceDictionary Source="/SunEyeVision.Plugin.Wpf;component/Themes/Native/Composition/SharedStyles/SeparatorStyle/SeparatorStyle.xaml" />
-    <x:StaticExtension Member="vm_port_0:ColorThemesResourceDictionary.Instance" />
+    <x:StaticExtension Member="np0:ColorThemesResourceDictionary.Instance" />
   </win:ResourceDictionary.MergedDictionaries>
   <system:Double x:Key="menuHeadFontSize">13</system:Double>
   <system:Double x:Key="menuItemFontSize">14</system:Double>

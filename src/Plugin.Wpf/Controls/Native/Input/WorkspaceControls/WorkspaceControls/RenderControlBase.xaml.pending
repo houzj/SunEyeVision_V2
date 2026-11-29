@@ -1,16 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
-<UserControl x:Class="SunEyeVision.Plugin.Wpf.Native.Input.WorkspaceControls.RenderControlBase" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" xmlns:d="http://schemas.microsoft.com/expression/blend/2008" xmlns:local="clr-namespace:SunEyeVision.Plugin.Wpf.Native.Input.WorkspaceControls" xmlns:HikpcUI="clr-namespace:SunEyeVision.Plugin.Wpf.Native.Input.Interaction.ImageView" xmlns:imagecontrol="clr-namespace:ImageViewport;assembly=ImageViewport" xmlns:controls="clr-namespace:SunEyeVision.Plugin.Wpf.Native.Input.Interaction.Controls" x:Name="us" xmlns:vm_port_0="clr-namespace:SunEyeVision.Plugin.Wpf.Native.Composition.ParameterPresentation" xmlns:vm_port_1="clr-namespace:SunEyeVision.Plugin.Wpf.Native.Display.ImageViewport" xmlns:vm_port_2="clr-namespace:SunEyeVision.Plugin.Wpf.Native.Display.ThemeColors" xmlns:vm_port_0_="clr-namespace:SunEyeVision.Plugin.Wpf.Native.Dependencies.PresentationControls.RenderInterface" xmlns:vm_port_1_="clr-namespace:SunEyeVision.Plugin.Wpf.Native.Dependencies.DataAdapters" xmlns:vm_port_0__="clr-namespace:SunEyeVision.Plugin.Wpf.Native.Common.Localization">
+<UserControl x:Class="SunEyeVision.Plugin.Wpf.Native.Input.WorkspaceControls.RenderControlBase" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" xmlns:d="http://schemas.microsoft.com/expression/blend/2008" xmlns:local="clr-namespace:SunEyeVision.Plugin.Wpf.Native.Input.WorkspaceControls" xmlns:HikpcUI="clr-namespace:SunEyeVision.Plugin.Wpf.Native.Input.Interaction.ImageView" xmlns:imagecontrol="clr-namespace:ImageViewport;assembly=ImageViewport" xmlns:controls="clr-namespace:SunEyeVision.Plugin.Wpf.Native.Input.Interaction.Controls" x:Name="us" xmlns:np3="clr-namespace:SunEyeVision.Plugin.Wpf.Native.Composition.ParameterPresentation" xmlns:np4="clr-namespace:SunEyeVision.Plugin.Wpf.Native.Display.ImageViewport" xmlns:np5="clr-namespace:SunEyeVision.Plugin.Wpf.Themes.Palettes" xmlns:np1="clr-namespace:SunEyeVision.Plugin.Wpf.Native.Dependencies.PresentationControls.RenderInterface" xmlns:np2="clr-namespace:SunEyeVision.Plugin.Wpf.Native.Dependencies.DataAdapters" xmlns:np0="clr-namespace:SunEyeVision.Plugin.Wpf.Native.Common.Localization">
   <FrameworkElement.Resources>
     <ResourceDictionary>
       <ResourceDictionary.MergedDictionaries>
-        <x:StaticExtension Member="vm_port_2:ColorThemesResourceDictionary.Instance" />
-        <x:StaticExtension Member="vm_port_0__:LocalizationResourceDictionary.Instance" />
+        <x:StaticExtension Member="np5:ColorThemesResourceDictionary.Instance" />
+        <x:StaticExtension Member="np0:LocalizationResourceDictionary.Instance" />
         <ResourceDictionary Source="/SharedStyles;component/ButtonStyle/BottomButtonStyle.xaml" />
         <ResourceDictionary Source="pack://application:,,,/SunEyeVision.Plugin.Wpf;component/Themes/Native/Input/WorkspaceControls/styles/moduleviewstyle.xaml" />
       </ResourceDictionary.MergedDictionaries>
       <BooleanToVisibilityConverter x:Key="b2v" />
-      <vm_port_0:BooleanToVisibilityConverterReverse x:Key="negativeb2v" />
-      <vm_port_1_:TypeFilterConverter x:Key="typeFilterConverter" />
+      <np3:BooleanToVisibilityConverterReverse x:Key="negativeb2v" />
+      <np2:TypeFilterConverter x:Key="typeFilterConverter" />
       <local:MultiBindingConverter x:Key="multiBindingConverter" />
     </ResourceDictionary>
   </FrameworkElement.Resources>
@@ -29,7 +29,7 @@
           <FrameworkElement.ToolTip>
             <MultiBinding Converter="{StaticResource multiBindingConverter}">
               <Binding Path="SelectedInputImage.DisplayObject.Owner.Name" />
-              <vm_port_0__:ResourceBinding Path="SelectedInputImage.DisplayObject.NameA" />
+              <np0:ResourceBinding Path="SelectedInputImage.DisplayObject.NameA" />
             </MultiBinding>
           </FrameworkElement.ToolTip>
         </ComboBox>
@@ -48,7 +48,7 @@
           <FrameworkElement.ToolTip>
             <MultiBinding Converter="{StaticResource multiBindingConverter}">
               <Binding Path="SelectedImage.DisplayObject.Owner.Name" />
-              <vm_port_0__:ResourceBinding Path="SelectedImage.DisplayObject.NameA" />
+              <np0:ResourceBinding Path="SelectedImage.DisplayObject.NameA" />
             </MultiBinding>
           </FrameworkElement.ToolTip>
         </ComboBox>
@@ -62,56 +62,56 @@
       </Grid>
     </ScrollViewer>
     <Grid Name="viewboxIn" Row="1" Background="{DynamicResource Col_DisplayImage_Control_BorderBrush}" UseLayoutRounding="True" SnapsToDevicePixels="True">
-      <vm_port_1:ImageViewBox Name="imageViewIn" ROIVisible="False" IsDisplayPixelAuto="True" ImageDataSource="{Binding ImageDataSourceIn, ElementName=us}" MouseLeftButtonDown="imageView_MouseLeftButtonDown">
+      <np4:ImageViewBox Name="imageViewIn" ROIVisible="False" IsDisplayPixelAuto="True" ImageDataSource="{Binding ImageDataSourceIn, ElementName=us}" MouseLeftButtonDown="imageView_MouseLeftButtonDown">
         <FrameworkElement.Style>
-          <Style TargetType="{x:Type vm_port_1:ImageViewBox}">
+          <Style TargetType="{x:Type np4:ImageViewBox}">
             <Style.Triggers>
-              <DataTrigger Value="True" Binding="{Binding SelectedROI, ElementName=us, Converter={StaticResource typeFilterConverter}, ConverterParameter={x:Type vm_port_0_:IAddROIWidthImageCommand}}">
-                <Setter Property="vm_port_1:ImageViewBox.RoiAddWithImageCommand" Value="{Binding Path=SelectedROI.(vm_port_0_:IAddROIWidthImageCommand.AddROIWidthImageCommand), ElementName=us}" />
+              <DataTrigger Value="True" Binding="{Binding SelectedROI, ElementName=us, Converter={StaticResource typeFilterConverter}, ConverterParameter={x:Type np1:IAddROIWidthImageCommand}}">
+                <Setter Property="np4:ImageViewBox.RoiAddWithImageCommand" Value="{Binding Path=SelectedROI.(np1:IAddROIWidthImageCommand.AddROIWidthImageCommand), ElementName=us}" />
               </DataTrigger>
               <DataTrigger Value="True" Binding="{Binding IsShowDoubleImage, ElementName=us}">
-                <Setter Property="vm_port_1:ImageViewBox.DrawROIType" Value="{Binding SelectedROI.DrawROIType, ElementName=us}" />
-                <Setter Property="vm_port_1:ImageViewBox.IsStateForDrawROI" Value="{Binding SelectedROI.IsStateForDrawROI, ElementName=us}" />
-                <Setter Property="vm_port_1:ImageViewBox.RoiAddCommand" Value="{Binding SelectedROI.AddROICommand, ElementName=us}" />
-                <Setter Property="vm_port_1:ImageViewBox.ROIList" Value="{Binding ROIList, ElementName=us}" />
-                <Setter Property="vm_port_1:ImageViewBox.SelectedSubROIList" Value="{Binding SelectedROI.ROIList, ElementName=us}" />
-                <Setter Property="vm_port_1:ImageViewBox.ImageSizeChangedCommand" Value="{Binding ImageSizeChangedCommand, ElementName=us}" />
-                <Setter Property="vm_port_1:ImageViewBox.RoiSelectedCommand" Value="{Binding RoiSelectedCommand, ElementName=us}" />
-                <Setter Property="vm_port_1:ImageViewBox.RoiDelCommand" Value="{Binding RoiDelCommand, ElementName=us}" />
-                <Setter Property="vm_port_1:ImageViewBox.RoiCopyCommand" Value="{Binding RoiCopyCommand, ElementName=us}" />
-                <Setter Property="vm_port_1:ImageViewBox.RoiPasteCommand" Value="{Binding RoiPasteCommand, ElementName=us}" />
-                <Setter Property="vm_port_1:ImageViewBox.RoiVisibleChangedCommand" Value="{Binding RoiVisibleChangedCommand, ElementName=us}" />
+                <Setter Property="np4:ImageViewBox.DrawROIType" Value="{Binding SelectedROI.DrawROIType, ElementName=us}" />
+                <Setter Property="np4:ImageViewBox.IsStateForDrawROI" Value="{Binding SelectedROI.IsStateForDrawROI, ElementName=us}" />
+                <Setter Property="np4:ImageViewBox.RoiAddCommand" Value="{Binding SelectedROI.AddROICommand, ElementName=us}" />
+                <Setter Property="np4:ImageViewBox.ROIList" Value="{Binding ROIList, ElementName=us}" />
+                <Setter Property="np4:ImageViewBox.SelectedSubROIList" Value="{Binding SelectedROI.ROIList, ElementName=us}" />
+                <Setter Property="np4:ImageViewBox.ImageSizeChangedCommand" Value="{Binding ImageSizeChangedCommand, ElementName=us}" />
+                <Setter Property="np4:ImageViewBox.RoiSelectedCommand" Value="{Binding RoiSelectedCommand, ElementName=us}" />
+                <Setter Property="np4:ImageViewBox.RoiDelCommand" Value="{Binding RoiDelCommand, ElementName=us}" />
+                <Setter Property="np4:ImageViewBox.RoiCopyCommand" Value="{Binding RoiCopyCommand, ElementName=us}" />
+                <Setter Property="np4:ImageViewBox.RoiPasteCommand" Value="{Binding RoiPasteCommand, ElementName=us}" />
+                <Setter Property="np4:ImageViewBox.RoiVisibleChangedCommand" Value="{Binding RoiVisibleChangedCommand, ElementName=us}" />
               </DataTrigger>
             </Style.Triggers>
           </Style>
         </FrameworkElement.Style>
-      </vm_port_1:ImageViewBox>
+      </np4:ImageViewBox>
     </Grid>
     <Grid Name="viewbox" Row="1" Column="1" Background="{DynamicResource Col_DisplayImage_Control_BorderBrush}" UseLayoutRounding="True" SnapsToDevicePixels="True">
-      <vm_port_1:ImageViewBox Name="imageView" IsDisplayPixelAuto="True" IsSaveRenderImageVisible="True" ImageDataSource="{Binding ImageDataSource, ElementName=us}" ShapeList="{Binding ShapeList, ElementName=us}" ROIVisible="{Binding ROIVisible, ElementName=us, Mode=OneWay}" MouseLeftButtonDown="imageView_MouseLeftButtonDown">
+      <np4:ImageViewBox Name="imageView" IsDisplayPixelAuto="True" IsSaveRenderImageVisible="True" ImageDataSource="{Binding ImageDataSource, ElementName=us}" ShapeList="{Binding ShapeList, ElementName=us}" ROIVisible="{Binding ROIVisible, ElementName=us, Mode=OneWay}" MouseLeftButtonDown="imageView_MouseLeftButtonDown">
         <FrameworkElement.Style>
-          <Style TargetType="{x:Type vm_port_1:ImageViewBox}">
+          <Style TargetType="{x:Type np4:ImageViewBox}">
             <Style.Triggers>
-              <DataTrigger Value="True" Binding="{Binding SelectedROI, ElementName=us, Converter={StaticResource typeFilterConverter}, ConverterParameter={x:Type vm_port_0_:IAddROIWidthImageCommand}}">
-                <Setter Property="vm_port_1:ImageViewBox.RoiAddWithImageCommand" Value="{Binding Path=SelectedROI.(vm_port_0_:IAddROIWidthImageCommand.AddROIWidthImageCommand), ElementName=us}" />
+              <DataTrigger Value="True" Binding="{Binding SelectedROI, ElementName=us, Converter={StaticResource typeFilterConverter}, ConverterParameter={x:Type np1:IAddROIWidthImageCommand}}">
+                <Setter Property="np4:ImageViewBox.RoiAddWithImageCommand" Value="{Binding Path=SelectedROI.(np1:IAddROIWidthImageCommand.AddROIWidthImageCommand), ElementName=us}" />
               </DataTrigger>
               <DataTrigger Value="false" Binding="{Binding IsShowDoubleImage, ElementName=us}">
-                <Setter Property="vm_port_1:ImageViewBox.DrawROIType" Value="{Binding SelectedROI.DrawROIType, ElementName=us}" />
-                <Setter Property="vm_port_1:ImageViewBox.IsStateForDrawROI" Value="{Binding SelectedROI.IsStateForDrawROI, ElementName=us}" />
-                <Setter Property="vm_port_1:ImageViewBox.RoiAddCommand" Value="{Binding SelectedROI.AddROICommand, ElementName=us}" />
-                <Setter Property="vm_port_1:ImageViewBox.ROIList" Value="{Binding ROIList, ElementName=us}" />
-                <Setter Property="vm_port_1:ImageViewBox.SelectedSubROIList" Value="{Binding SelectedROI.ROIList, ElementName=us}" />
-                <Setter Property="vm_port_1:ImageViewBox.ImageSizeChangedCommand" Value="{Binding ImageSizeChangedCommand, ElementName=us}" />
-                <Setter Property="vm_port_1:ImageViewBox.RoiSelectedCommand" Value="{Binding RoiSelectedCommand, ElementName=us}" />
-                <Setter Property="vm_port_1:ImageViewBox.RoiDelCommand" Value="{Binding RoiDelCommand, ElementName=us}" />
-                <Setter Property="vm_port_1:ImageViewBox.RoiCopyCommand" Value="{Binding RoiCopyCommand, ElementName=us}" />
-                <Setter Property="vm_port_1:ImageViewBox.RoiPasteCommand" Value="{Binding RoiPasteCommand, ElementName=us}" />
-                <Setter Property="vm_port_1:ImageViewBox.RoiVisibleChangedCommand" Value="{Binding RoiVisibleChangedCommand, ElementName=us}" />
+                <Setter Property="np4:ImageViewBox.DrawROIType" Value="{Binding SelectedROI.DrawROIType, ElementName=us}" />
+                <Setter Property="np4:ImageViewBox.IsStateForDrawROI" Value="{Binding SelectedROI.IsStateForDrawROI, ElementName=us}" />
+                <Setter Property="np4:ImageViewBox.RoiAddCommand" Value="{Binding SelectedROI.AddROICommand, ElementName=us}" />
+                <Setter Property="np4:ImageViewBox.ROIList" Value="{Binding ROIList, ElementName=us}" />
+                <Setter Property="np4:ImageViewBox.SelectedSubROIList" Value="{Binding SelectedROI.ROIList, ElementName=us}" />
+                <Setter Property="np4:ImageViewBox.ImageSizeChangedCommand" Value="{Binding ImageSizeChangedCommand, ElementName=us}" />
+                <Setter Property="np4:ImageViewBox.RoiSelectedCommand" Value="{Binding RoiSelectedCommand, ElementName=us}" />
+                <Setter Property="np4:ImageViewBox.RoiDelCommand" Value="{Binding RoiDelCommand, ElementName=us}" />
+                <Setter Property="np4:ImageViewBox.RoiCopyCommand" Value="{Binding RoiCopyCommand, ElementName=us}" />
+                <Setter Property="np4:ImageViewBox.RoiPasteCommand" Value="{Binding RoiPasteCommand, ElementName=us}" />
+                <Setter Property="np4:ImageViewBox.RoiVisibleChangedCommand" Value="{Binding RoiVisibleChangedCommand, ElementName=us}" />
               </DataTrigger>
             </Style.Triggers>
           </Style>
         </FrameworkElement.Style>
-      </vm_port_1:ImageViewBox>
+      </np4:ImageViewBox>
     </Grid>
   </Grid>
 </UserControl>

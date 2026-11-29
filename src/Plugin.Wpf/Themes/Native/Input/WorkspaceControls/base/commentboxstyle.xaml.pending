@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
-<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:local="clr-namespace:SunEyeVision.Plugin.Wpf.Native.Input.WorkspaceControls.Base" xmlns:vm_port_0="clr-namespace:SunEyeVision.Plugin.Wpf.Native.Display.PresentationControls" xmlns:vm_port_1="clr-namespace:SunEyeVision.Plugin.Wpf.Native.Display.PresentationControls.Core.Converters" xmlns:vm_port_2="clr-namespace:SunEyeVision.Plugin.Wpf.Native.Display.ThemeColors" xmlns:vm_port_0_="clr-namespace:SunEyeVision.Plugin.Wpf.Native.Common.Localization">
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:local="clr-namespace:SunEyeVision.Plugin.Wpf.Native.Input.WorkspaceControls.Base" xmlns:np1="clr-namespace:SunEyeVision.Plugin.Wpf.Native.Display.PresentationControls" xmlns:np2="clr-namespace:SunEyeVision.Plugin.Wpf.Native.Display.PresentationControls.Core.Converters" xmlns:np3="clr-namespace:SunEyeVision.Plugin.Wpf.Themes.Palettes" xmlns:np0="clr-namespace:SunEyeVision.Plugin.Wpf.Native.Common.Localization">
   <ResourceDictionary.MergedDictionaries>
-    <x:StaticExtension Member="vm_port_2:ColorThemesResourceDictionary.Instance" />
-    <x:StaticExtension Member="vm_port_0_:LocalizationResourceDictionary.Instance" />
+    <x:StaticExtension Member="np3:ColorThemesResourceDictionary.Instance" />
+    <x:StaticExtension Member="np0:LocalizationResourceDictionary.Instance" />
     <ResourceDictionary Source="/SharedStyles;component/ButtonStyle/NormalButtonStyle.xaml" />
     <ResourceDictionary Source="/SharedStyles;component/ButtonStyle/BottomButtonStyle.xaml" />
   </ResourceDictionary.MergedDictionaries>
-  <vm_port_1:InverseBoolConverter x:Key="InverseBoolConverter" />
+  <np2:InverseBoolConverter x:Key="InverseBoolConverter" />
   <Style x:Key="GeometryThumb" TargetType="{x:Type Thumb}">
     <Setter Property="FrameworkElement.OverridesDefaultStyle" Value="True" />
     <Setter Property="Template">
@@ -61,11 +61,11 @@
     <Setter Property="UIElement.Opacity" Value="0.4" />
     <Setter Property="FrameworkElement.ContextMenu">
       <Setter.Value>
-        <vm_port_0:InteractionContextMenu>
+        <np1:InteractionContextMenu>
           <MenuItem Header="{DynamicResource Lang_Top}" Command="{Binding UpCanvasCommand}" />
           <MenuItem Header="{DynamicResource Lang_ToDown}" Command="{Binding BottomCanvasCommand}" />
           <MenuItem Header="{DynamicResource Lang_Delet}" Command="{Binding DeleteCommentBoxCommand}" />
-        </vm_port_0:InteractionContextMenu>
+        </np1:InteractionContextMenu>
       </Setter.Value>
     </Setter>
     <Setter Property="Template">

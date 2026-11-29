@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
-<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:vm_port_0="clr-namespace:SunEyeVision.Plugin.Wpf.Native.Display.ThemeColors">
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:np0="clr-namespace:SunEyeVision.Plugin.Wpf.Themes.Palettes">
   <ResourceDictionary.MergedDictionaries>
-    <x:StaticExtension Member="vm_port_0:ColorThemesResourceDictionary.Instance" />
+    <x:StaticExtension Member="np0:ColorThemesResourceDictionary.Instance" />
   </ResourceDictionary.MergedDictionaries>
   <Style x:Key="VerticalScrollBarThumb" TargetType="{x:Type Thumb}">
     <Setter Property="FrameworkElement.OverridesDefaultStyle" Value="True" />

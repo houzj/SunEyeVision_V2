@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
-<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:local="clr-namespace:SunEyeVision.Plugin.Wpf.Native.Input.Interaction.ImageView" xmlns:com="clr-namespace:SunEyeVision.Plugin.Wpf.Native.Input.Interaction.Commom" xmlns:i="http://schemas.microsoft.com/expression/2010/interactivity" xmlns:ei="http://schemas.microsoft.com/expression/2010/interactions" xmlns:vm_port_0="clr-namespace:SunEyeVision.Plugin.Wpf.Native.Display.PresentationControls" xmlns:interactivity="clr-namespace:Microsoft.Xaml.Behaviors;assembly=Microsoft.Xaml.Behaviors" xmlns:core="clr-namespace:Microsoft.Xaml.Behaviors.Core;assembly=Microsoft.Xaml.Behaviors" xmlns:vm_port_0_="clr-namespace:SunEyeVision.Plugin.Wpf.Native.Common.Localization">
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:local="clr-namespace:SunEyeVision.Plugin.Wpf.Native.Input.Interaction.ImageView" xmlns:com="clr-namespace:SunEyeVision.Plugin.Wpf.Native.Input.Interaction.Commom" xmlns:i="http://schemas.microsoft.com/expression/2010/interactivity" xmlns:ei="http://schemas.microsoft.com/expression/2010/interactions" xmlns:np1="clr-namespace:SunEyeVision.Plugin.Wpf.Native.Display.PresentationControls" xmlns:interactivity="clr-namespace:Microsoft.Xaml.Behaviors;assembly=Microsoft.Xaml.Behaviors" xmlns:core="clr-namespace:Microsoft.Xaml.Behaviors.Core;assembly=Microsoft.Xaml.Behaviors" xmlns:np0="clr-namespace:SunEyeVision.Plugin.Wpf.Native.Common.Localization">
   <ResourceDictionary.MergedDictionaries>
-    <x:StaticExtension Member="vm_port_0_:LocalizationResourceDictionary.Instance" />
+    <x:StaticExtension Member="np0:LocalizationResourceDictionary.Instance" />
   </ResourceDictionary.MergedDictionaries>
   <com:Thickness2DoubleConverter x:Key="thickness2Double" />
   <SolidColorBrush x:Key="ROIBaseSignColor" Color="#EC0000" Opacity="0.45" />
@@ -18,7 +18,7 @@
   <SolidColorBrush x:Key="ROILowLevelColor_Selected" Color="#99FEE404" />
   <SolidColorBrush x:Key="ROIMiddleLevelColor_Selected" Color="#99FE8B04" />
   <SolidColorBrush x:Key="ROIHighLevelColor_Selected" Color="#99FF1A1A" />
-  <vm_port_0:InteractionContextMenu x:Key="OperateMenu">
+  <np1:InteractionContextMenu x:Key="OperateMenu">
     <MenuItem Header="{DynamicResource Lang_Delet}">
       <interactivity:Interaction.Triggers>
         <interactivity:EventTrigger EventName="Click">
@@ -42,8 +42,8 @@
         </EventTrigger>
       </Interaction.Triggers>
     </MenuItem>
-  </vm_port_0:InteractionContextMenu>
-  <vm_port_0:InteractionContextMenu x:Key="OperateMenuHikPath">
+  </np1:InteractionContextMenu>
+  <np1:InteractionContextMenu x:Key="OperateMenuHikPath">
     <MenuItem Header="{DynamicResource Lang_Delet}">
       <Interaction.Triggers xmlns="clr-namespace:Microsoft.Xaml.Behaviors;assembly=Microsoft.Xaml.Behaviors">
         <EventTrigger EventName="Click">
@@ -88,8 +88,8 @@
         </EventTrigger>
       </Interaction.Triggers>
     </MenuItem>
-  </vm_port_0:InteractionContextMenu>
-  <vm_port_0:InteractionContextMenu x:Key="OperateMenuHikPathSquare">
+  </np1:InteractionContextMenu>
+  <np1:InteractionContextMenu x:Key="OperateMenuHikPathSquare">
     <MenuItem Header="{DynamicResource Lang_DeletePoint}">
       <Interaction.Triggers xmlns="clr-namespace:Microsoft.Xaml.Behaviors;assembly=Microsoft.Xaml.Behaviors">
         <EventTrigger EventName="Click">
@@ -97,8 +97,8 @@
         </EventTrigger>
       </Interaction.Triggers>
     </MenuItem>
-  </vm_port_0:InteractionContextMenu>
-  <vm_port_0:InteractionContextMenu x:Key="OperateMenu1">
+  </np1:InteractionContextMenu>
+  <np1:InteractionContextMenu x:Key="OperateMenu1">
     <MenuItem Header="{DynamicResource Lang_Delet}">
       <Interaction.Triggers xmlns="clr-namespace:Microsoft.Xaml.Behaviors;assembly=Microsoft.Xaml.Behaviors">
         <EventTrigger EventName="Click">
@@ -106,8 +106,8 @@
         </EventTrigger>
       </Interaction.Triggers>
     </MenuItem>
-  </vm_port_0:InteractionContextMenu>
-  <vm_port_0:InteractionContextMenu x:Key="ArcOperateMenu">
+  </np1:InteractionContextMenu>
+  <np1:InteractionContextMenu x:Key="ArcOperateMenu">
     <MenuItem Header="{DynamicResource Lang_Delet}">
       <Interaction.Triggers xmlns="clr-namespace:Microsoft.Xaml.Behaviors;assembly=Microsoft.Xaml.Behaviors">
         <EventTrigger EventName="Click">
@@ -129,7 +129,7 @@
         </EventTrigger>
       </Interaction.Triggers>
     </MenuItem>
-  </vm_port_0:InteractionContextMenu>
+  </np1:InteractionContextMenu>
   <Style x:Key="SelectedBorderStyle" TargetType="{x:Type Border}">
     <Setter Property="BorderBrush" Value="#00FFFFFF" />
     <Style.Triggers>

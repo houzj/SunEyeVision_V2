@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:themes="clr-namespace:Microsoft.Windows.Themes;assembly=PresentationFramework.Aero" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:vm_port_0="clr-namespace:SunEyeVision.Plugin.Wpf.Native.Display.PresentationControls" xmlns:vm_port_0_="clr-namespace:SunEyeVision.Plugin.Wpf.Native.Display.ThemeColors">
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:themes="clr-namespace:Microsoft.Windows.Themes;assembly=PresentationFramework.Aero" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:np1="clr-namespace:SunEyeVision.Plugin.Wpf.Native.Display.PresentationControls" xmlns:np0="clr-namespace:SunEyeVision.Plugin.Wpf.Themes.Palettes">
   <ResourceDictionary.MergedDictionaries>
     <ResourceDictionary Source="/SunEyeVision.Plugin.Wpf;component/Themes/Native/Composition/SharedStyles/ButtonStyle/NormalButtonStyle.xaml" />
-    <x:StaticExtension Member="vm_port_0_:ColorThemesResourceDictionary.Instance" />
+    <x:StaticExtension Member="np0:ColorThemesResourceDictionary.Instance" />
   </ResourceDictionary.MergedDictionaries>
   <Style x:Key="NormalTextBoxStyle" TargetType="{x:Type TextBox}">
     <Setter Property="Background" Value="{DynamicResource {x:Static SystemColors.WindowBrushKey}}" />
@@ -177,7 +177,7 @@
     <Setter Property="VerticalContentAlignment" Value="Center" />
     <Setter Property="VerticalAlignment" Value="Center" />
     <Setter Property="HorizontalAlignment" Value="Left" />
-    <Setter Property="vm_port_0:PasswordBoxWaterMark.IsMonitoring" Value="True" />
+    <Setter Property="np1:PasswordBoxWaterMark.IsMonitoring" Value="True" />
     <Setter Property="FontFamily" Value="Microsoft YaHei" />
     <Setter Property="Template">
       <Setter.Value>
@@ -189,7 +189,7 @@
             </Grid>
           </Border>
           <ControlTemplate.Triggers>
-            <Trigger Property="vm_port_0:PasswordBoxWaterMark.PasswordLength" Value="0">
+            <Trigger Property="np1:PasswordBoxWaterMark.PasswordLength" Value="0">
               <Setter TargetName="Message" Property="Visibility" Value="Visible" />
             </Trigger>
             <Trigger Property="IsEnabled" Value="False">

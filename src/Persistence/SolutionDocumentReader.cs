@@ -25,6 +25,10 @@ public static class SolutionDocumentReader
             var options=SolutionSerializationOptions.Configure(sourceOptions,extension);
             var json=new UTF8Encoding(false,true).GetString(utf8).TrimStart('\uFEFF');
             SolutionDocumentValidator.CheckDuplicateKeys(json);
+            // 旧格式先升级再校验：5→6 只删引用绑定的 OriginId/RebindingReason（绑定改由连接图派生）。
+            // 升级后的字节同时作为候选的固有内容，避免"打开是旧格式、保存才变新格式"的两份真值。
+            json=SolutionFormatPolicy.UpgradeToCurrent(json);
+            var upgradedBytes=new UTF8Encoding(false).GetBytes(json);
             using(var inspected=JsonDocument.Parse(json))
             {
                 SolutionFormatPolicy.ValidateReadable(inspected.RootElement);
@@ -38,7 +42,7 @@ public static class SolutionDocumentReader
             var resources=new SolutionResourceResolver(baseDirectory,files).Inspect(root,diagnostics,declarations);
             files.ValidateReferences(resources);
             var workflows=Array.AsReadOnly(((JsonArray?)root["Workflows"] ?? new JsonArray()).Select(flow=>ReadWorkflow(flow!,declarations,options,expandSettings)).ToArray());
-            return new SolutionReadCandidate(scope,utf8)
+            return new SolutionReadCandidate(scope,upgradedBytes)
             {
                 EmbeddedFiles=files,
                 Id=Required(root,"Id"),Name=Text(root,"Name",string.Empty),Description=Text(root,"Description",string.Empty),Version=Text(root,"Version","1.0"),

@@ -15,7 +15,8 @@ public sealed class SolutionDefinition
     public string Id { get; }
     public string Name { get; internal set; }
     public string Description { get; internal set; } = string.Empty;
-    public int SchemaVersion { get; internal set; } = 5;
+    /// <summary>方案格式版本（与 Persistence.SolutionFormatPolicy.Current 同步；6 起引用绑定不再携带 OriginId/RebindingReason）。</summary>
+    public int SchemaVersion { get; internal set; } = 6;
     public string Version { get; internal set; } = "1.0";
     private IReadOnlyDictionary<string, JsonElement>? _additionalData;
     public IReadOnlyDictionary<string, JsonElement>? AdditionalData

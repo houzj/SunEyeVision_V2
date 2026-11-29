@@ -49,6 +49,8 @@ public sealed class SolutionDocumentWriterTests
         var declarations=new Dictionary<string,FrozenToolDeclarations>{{"tool",declaration}};
         var types=new FrozenVariableTypeCatalog(Array.Empty<KeyValuePair<string,string>>());
         var encoded=SolutionDocumentWriter.Capture(document,declarations,types,new JsonSerializerOptions());
+        // 写出的永远是当前格式（6）：旧 5 只在读入时迁移，不回写成旧版本。
+        Assert.Contains("\"SchemaVersion\":6",System.Text.Encoding.UTF8.GetString(encoded.CopyBytes()),StringComparison.Ordinal);
         typeof(NodeDefinition).GetProperty(nameof(NodeDefinition.Name))!.SetValue(node,"edited-again");
         var second=SolutionDocumentWriter.Capture(document,declarations,types,new JsonSerializerOptions());
         Assert.NotEqual(encoded.CopyBytes(),second.CopyBytes());

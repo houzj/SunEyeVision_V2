@@ -1,3 +1,24 @@
+**2026-11-29 统一验收全量跑通（A 批脚本修复后的首次完整矩阵）**：
+`Run-FrameworkAcceptance.ps1 -SkipBuild` 覆盖 17 个工程/过滤组合，结果：
+
+| 域 | 结果 | 域 | 结果 |
+|---|---|---|---|
+| Domain | 30/30 | Tools.Find | 52/52 |
+| Identity | 6/6 | Tools.ImageProcessing | 70/70 |
+| Persistence | 63/63 | Tools.Inspection | 162/162 |
+| CanonicalCodec | 3/3 | Tools.Measure | 14/14 |
+| WorkflowGraph | 43/43 | Tools.LogicData | 98/98 |
+| Execution | 27/27 | BlobAnalysis | 156/156 |
+| **PluginSDK** | **345/345**（修后） | UI.Framework | 167/167 |
+| UI.FindTools | 13/13 | CanvasProjection | **3/5** |
+| ShellLayout | **3/5** | | |
+
+本轮两处脚本修复（已验证）：① `PluginSDK` 同时需要 `S2_CASE_ROOT`，脚本只标了 `NeedsPayload`，补 `NeedsCase` 后 **343→345**；② ShellLayout 的工具箱用例读的是 `SUNEYE_INFRA_PRODUCT_ROOT`（`MainWorkspaceLayoutTests.cs:242`），脚本原来只注入 `S2_PRODUCT_ROOT`/`SUNEYE_ROOT_TEST_PAYLOAD`，补齐后该用例从"必须提供本工作区正式载荷根"变为**真实断言失败**（`Assert.True Expected True Actual False`），失败性质前进了一步。
+**仍未通过的 4 项（如实记录，未修）**：
+① `CanvasProjection.Removing_node_retires_actual_wpf_view_and_undo_does_not_revive_capability` ×2：内层异常分别是 `ArgumentOutOfRangeException` 与"调用线程无法访问此对象"，属 WPF 线程/显示前提，需加 STA 环境或修测试线程模型。
+② `ShellLayout.Actual_top_bar_loads_original_images_and_disables_unavailable_entries`：真实断言失败，需取 trx 堆栈定位具体断言行（候选：图标 `PixelWidth>0`、菜单项数量/禁用状态）。
+③ `ShellLayout.Actual_session_canvas_composition_...`：`方案后台活动尚未排空，请先停止并释放：通讯服务及驱动`，属生命周期排空问题。
+
 **2026-11-29 B1 夹具尝试：手工构造两模块方案被 VM 拒绝，原因已定位（不再走二进制改方案这条路）**：
 ① **`节点1.sol` 真实构成**（`SolutionFile/VmServer.xml` 实读）：模块 0 = `ImageSourceModule`（图像源1）、模块 1 = `IMVSBlobFindModu`（Blob分析1），`ModuleCommonConnect` 里 0→1、`ModuleSubscribe` 里 1 的 `InImage/InImageWidth/InImageHeight/InImagePixelFormat` 订阅 0 的输出，流程 `流程1`（Index 10000）包含 0 与 1。即它本身是**串行两模块**，不是单模块。
 ② **构造尝试**：复制 `节点1.sol` 为 `B1并发.sol`，把模块 1 改为 `ImageSourceModule`（新 Guid）、断开 0→1、清空订阅、参数块复制并替换内嵌 GUID（GUID 位于 `GUID` 键后 4 字节长度 `00 00 00 10` 再 16 字节）。

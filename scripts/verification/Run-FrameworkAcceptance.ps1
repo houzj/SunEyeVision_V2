@@ -39,7 +39,7 @@ $suites = @(
     @{ Domain = '方案与持久化'; Suite = 'CanonicalCodec';Project = 'tests/CanonicalCodec.Tests/CanonicalCodec.Tests.csproj'; Filter = $null }
     @{ Domain = '图与编辑'; Suite = 'WorkflowGraph';     Project = 'tests/SunEyeVision.WorkflowGraph.Tests/SunEyeVision.WorkflowGraph.Tests.csproj'; Filter = $null; NeedsPayload = $true; NeedsCase = $true }
     @{ Domain = '执行域'; Suite = 'Execution';           Project = 'tests/SunEyeVision.Execution.Tests/SunEyeVision.Execution.Tests.csproj'; Filter = $null }
-    @{ Domain = '工具契约与算法'; Suite = 'PluginSDK';   Project = 'tests/SunEyeVision.Plugin.SDK.Tests/SunEyeVision.Plugin.SDK.Tests.csproj'; Filter = $null; NeedsPayload = $true }
+    @{ Domain = '工具契约与算法'; Suite = 'PluginSDK';   Project = 'tests/SunEyeVision.Plugin.SDK.Tests/SunEyeVision.Plugin.SDK.Tests.csproj'; Filter = $null; NeedsPayload = $true; NeedsCase = $true }
     @{ Domain = '工具契约与算法'; Suite = 'Tools.Find';  Project = 'tests/SunEyeVision.Tools.Find.Tests/SunEyeVision.Tools.Find.Tests.csproj'; Filter = $null }
     @{ Domain = '工具契约与算法'; Suite = 'Tools.ImageProcessing'; Project = 'tests/SunEyeVision.Tools.ImageProcessing.Tests/SunEyeVision.Tools.ImageProcessing.Tests.csproj'; Filter = $null }
     @{ Domain = '工具契约与算法'; Suite = 'Tools.Inspection';      Project = 'tests/SunEyeVision.Tools.Inspection.Tests/SunEyeVision.Tools.Inspection.Tests.csproj'; Filter = $null }
@@ -80,11 +80,15 @@ foreach ($s in $suites) {
     }
     if ($s.NeedsCase) { $env:S2_CASE_ROOT = $caseRoot } else { Remove-Item Env:S2_CASE_ROOT -ErrorAction SilentlyContinue }
     if ($s.NeedsPayload) {
+        # 三个用例工程各自读不同的变量名：S2_* 给 WorkflowGraph，SUNEYE_ROOT_TEST_PAYLOAD 给
+        # Plugin.SDK 的 WorkflowRunRequestTests，SUNEYE_INFRA_PRODUCT_ROOT 给 ShellLayout 的工具箱目录。
         $env:S2_PRODUCT_ROOT = $productRoot
         $env:SUNEYE_ROOT_TEST_PAYLOAD = $productRoot
+        $env:SUNEYE_INFRA_PRODUCT_ROOT = $productRoot
     } else {
         Remove-Item Env:S2_PRODUCT_ROOT -ErrorAction SilentlyContinue
         Remove-Item Env:SUNEYE_ROOT_TEST_PAYLOAD -ErrorAction SilentlyContinue
+        Remove-Item Env:SUNEYE_INFRA_PRODUCT_ROOT -ErrorAction SilentlyContinue
     }
     $testArgs = @('test', $s.Project, '-c', 'Release', '--no-build')
     if ($s.Filter) { $testArgs += @('--filter', $s.Filter) }

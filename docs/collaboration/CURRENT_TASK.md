@@ -1,3 +1,11 @@
+**2026-11-30 原厂宿主承接本方行的试点跑通（替换路线第三步）**：
+新增桥接模型 `ParamTabHostModel`/`ParamTabHostItem`（`TabsA`/`TabIndex`/`ChangeSelectedSubParamCommand`/页脚槽位；绑定名沿用原件 `NameA`/`TabTypeA`/`IsVisible`/`Collection`）。
+用例 `ParamTabHostRenderTests`（`Scope=Framework`）证明整条链路：`ParamsTabUserControl` 渲染 2 个页签 → 首页 `ParamListView` 按 `GroupName` 分组 → 2 个 `ParamUserControl` → 按 `DisplayType="DeclaredParameterRow"` 取我方模板 → 行文本正确；切到第二页后 1 行。
+**关键发现 1**：`DeclaredFieldsView.cs:10` 里 `NativeHost` 就是原厂 `ParamListView` 的别名——页面主体早就是原厂控件，缺的只是**页签外壳**。这让"完整替换"的工作量比原先估计小很多。
+**关键发现 2**：`Panal`（面板页）路径在本仓移植里没接——`ParamUserControl` 是裸 `ContentControl`，`gridPanal` 只设 `DataContext` 不设 `Content`，所以面板页渲染不出内容；当前只能走 `List` 路径。
+**剩余三件（下一轮）**：① 把程序化 `TabControl` 换成 `ParamsTabUserControl` + 桥接模型；② 每页 `ChildLeftWidth`（`pageLabelWidths`）在原厂壳里没有对应 DP，需由页内 `ParamListView` 承载；③ 工具自定义页内容（`AttachInputContent`、`pageContents`、ROI 挂接、`PageBuilt` 回调）重新挂到新壳的页容器。
+验证：全量 Release 0 错误；`UI.Framework` 193/193（192+1）。
+
 **2026-11-30 原厂参数页宿主转正并跑通实例化（替换路线第二步）**：
 实测后修正路线：**替换只需换「宿主」，不必先迁模板分发器**。原厂参数页组是两层——宿主（`ParamsTabUserControl` 页签内容 + `ParamsTabControlPanal` 页面板 + `ParamListView`/`ParamUserControl`）与模板分发器（`paramusercontroldatatemplate.xaml`）。宿主只依赖 `TabTypeEnum`（已迁）、`ParamsEventCommand`（本仓已有）、`ItemsControlStyle`（已转正）、`GlobalResources`（已编译），数据走 `DataContext.Collection`/`TabTypeA`。所以可以「原厂宿主 + 我方 `FieldRowModel` 与 `ParamRowDataTemplates`」组合，`paramusercontroldatatemplate.xaml` 及其 `IROISelecter`/`EnumEntry`/`PerSuperImageButton`/`ConfirmBaseWindow` 四个依赖**不再是前置**（推迟到 B4 或确有需要时）。
 本轮转正 4 个文件：`ParamsTabUserControl`（Themes+Controls 各一）、`ParamsTabControlPanal`（Themes+Controls 各一）；把 `appData` 别名从 `Apps.Data` 改指本仓 `TabTypeEnum`、`PCommon` 从 `Apps.PcUI.Common` 改指本仓 `Controls.Interaction.ParamsEventCommand`。

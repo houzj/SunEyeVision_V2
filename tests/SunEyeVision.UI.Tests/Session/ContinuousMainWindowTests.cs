@@ -35,6 +35,20 @@ public sealed class ContinuousMainWindowTests
   var session=SunEyeVision.UI.Features.WorkflowUI.Canvas.Adapters.ServiceInitializer.SolutionManager.CurrentSession!;var graph=session.PrepareGraphEdit("unready-root");var blob=session.CreateNode(graph,"BlobAnalysis",new(350,210));var edge=new SunEyeVision.Domain.Workflows.ConnectionDefinition("broken-input","unready-node",blob.Id,"BottomPort","TopPort");graph.AddConnection(edge);session.CommitGraphEdit(graph,"建立实际自动图像绑定");var disconnect=session.PrepareGraphEdit("unready-root");disconnect.RemoveConnection(edge);session.CommitGraphEdit(disconnect,"删除来源后保留明确待重绑状态");Assert.NotEmpty(session.CheckWorkflowReadiness("unready-root"));UiRuntime.Pump();
   f.Main.ToggleContinuousAllCommand.Execute(null);Assert.False(f.Main.IsRunning);Assert.All(f.Main.WorkflowTabViewModel.Tabs,tab=>Assert.False(tab.IsRunning));
  });
+ [Fact] public void A_second_continuous_run_on_the_same_solution_is_rejected_until_the_first_is_released()=>UiRuntime.Run(()=>
+ {
+  using var f=new DocumentUiFixture();var source=f.Add();f.ConfigureImage(source,f.Image());f.Fields(source,("local.auto-switch",new ConstantSetting(false)));Interval(f,500);f.Save();
+  f.Main.ToggleContinuousAllCommand.Execute(null);var task=Running(f);var run=UiRuntime.Field<DocumentContinuousRun>(f.Main,"_formalContinuousRun")!;
+  Until(()=>run.State.Phase is ContinuousPhase.Running or ContinuousPhase.Waiting);
+  // 连续运行状态挂在方案上（原厂 VmSolution.ContinuousRunEnable），不归某个宿主窗口私有。
+  Assert.Same(run,f.Session.CurrentContinuousRun);
+  var refused=Assert.Throws<InvalidOperationException>(()=>f.Session.CaptureContinuousRun(new[]{f.Root.Id}));
+  Assert.Contains("同一方案已在连续运行",refused.Message);
+  f.Main.StopWorkflowCommand.Execute(null);UiRuntime.Await(task);Until(()=>!f.Main.IsRunning);
+  Until(()=>f.Session.CurrentContinuousRun is null);
+  using var reopened=f.Session.CaptureContinuousRun(new[]{f.Root.Id});
+  Assert.Same(reopened,f.Session.CurrentContinuousRun);
+ });
  private static void Until(Func<bool> condition){var end=DateTime.UtcNow.AddSeconds(20);while(!condition()){if(DateTime.UtcNow>end)throw new TimeoutException("真实连续主窗未达到预期状态。");UiRuntime.Pump();Thread.Sleep(1);}}
  private static void Interval(DocumentUiFixture f,int milliseconds){var draft=f.Session.Editing.Host.BeginRootEdit(f.Root.Id);draft.WorkspaceSettings=draft.WorkspaceSettings with{RunIntervalMs=milliseconds};f.Session.CommitEdit(DocumentEditProposal.Prepare(f.Session.Editing.Host,roots:new[]{draft}));UiRuntime.Pump();}
  private static Task Running(DocumentUiFixture f)=>UiRuntime.Field<Task>(f.Main,"_formalRunTask")??throw new Exception(f.Main.StatusText);

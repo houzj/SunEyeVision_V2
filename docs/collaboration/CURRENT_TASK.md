@@ -1,3 +1,9 @@
+**2026-11-29 B2 完成：连续运行状态下沉到方案对象（单实例）**：
+原厂证据：`TitleMenueItemData.cs:1484-1512` 的 `MutiOrStopRun` 直接写 `((IVMRun)VmSolution.Instance).ContinuousRunEnable`；`VmProcedure.cs:747-760` 的 `UpdateGlobalRunStatus` 在全局接管时把流程级 `continousRunEnable` 置 false。即"是否在连续运行"由**方案**回答，不由某个窗口私有。
+实现：`DocumentSession` 增 `_continuousRun` / `CurrentContinuousRun`；`CaptureContinuousRun` 在已有未完成连续运行时抛 `同一方案已在连续运行，不能再次启动。`；`DocumentContinuousRun.Dispose()` 调 `DocumentSession.ReleaseContinuousRun(this)` 归零（只清自己，避免迟到通知清掉后继实例）。
+用例：`ContinuousMainWindowTests.A_second_continuous_run_on_the_same_solution_is_rejected_until_the_first_is_released`（断言 `CurrentContinuousRun` 即主窗口那份、第二次捕获被拒、停止并释放后可再次捕获）。验证：该类 **7/7**；`Scope=Framework` 待全量复跑。
+未做：`RequestStopFormalExecution()` 单出口未改动（已满足）；SDK 宿主与 UI 共用同一方案对象的效果需双宿主场景实测。
+
 **2026-11-29 统一验收全量跑通（A 批脚本修复后的首次完整矩阵）**：
 `Run-FrameworkAcceptance.ps1 -SkipBuild` 覆盖 17 个工程/过滤组合，结果：
 

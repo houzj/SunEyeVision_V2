@@ -116,7 +116,7 @@
     </tr>
   </tbody>
 </table>
-<p><b>已知差异（记录不改）</b>：原厂把连续运行开关放在方案对象上（<code>VmSolution.Instance</code>），本方放在宿主（主窗口 VM / SDK 宿主的运行对象）上。影响面只到"多宿主/多窗口共享同一方案"这一种场景；要下沉到方案模型属产品决定，当前不擅自改。</p>
+<p><b>2026-11-29 已下沉（原"已知差异"关闭）</b>：原厂把连续开关放在方案对象上（<code>VmSolution.Instance</code>），本方原先由主窗口 VM 与 SDK 宿主各持一份。现已改为方案持有：<code>DocumentSession.CurrentContinuousRun</code> 是唯一权威，<code>CaptureContinuousRun</code> 在同一方案已有未完成连续运行时直接抛 <code>同一方案已在连续运行，不能再次启动。</code>，运行对象 <code>Dispose</code> 时归零（<code>DocumentContinuousRun.Dispose → DocumentSession.ReleaseContinuousRun</code>），对应原厂"全局连续接管时流程级开关清零、结束后可再启动"（<code>VmProcedure.cs:747-760</code>）。锁定用例：<code>ContinuousMainWindowTests.A_second_continuous_run_on_the_same_solution_is_rejected_until_the_first_is_released</code>。</p>
 <p><b>工具作者必须遵守的三条</b>：① 不假设"同一节点不会被并发调用"以外的东西——同一时刻最多一个调用在跑，但<b>不同节点会并发</b>，跨节点不得共享可变状态；② 会话语义分两种：实现 <code>IReusableToolSession</code> 表示允许跨调用复用（框架只在空闲时复用），否则每次调用新建；两种都必须在每次调用开始时基于本次输入重建，不得依赖上一次调用的残留；③ 收到取消令牌必须尽快返回，禁止吞掉抛出的 <code>OperationCanceledException</code>。</p>
 </body>
 </html>

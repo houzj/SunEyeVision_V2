@@ -230,6 +230,7 @@ public sealed class DocumentContinuousRun : IDisposable
     {
         EnsureOwner();
         lock(_gate) { if(_disposed)return; if(Volatile.Read(ref _running)!=0)throw new InvalidOperationException("连续运行尚未排空。"); _disposed=true; }
+        _session.ReleaseContinuousRun(this);
         var errors=new List<Exception>();
         try { _current?.Dispose(); } catch(Exception error) { errors.Add(error); }
         try { _reservation.Dispose(); } catch(Exception error) { errors.Add(error); }

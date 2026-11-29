@@ -10626,8 +10626,8 @@
     "Apps.XmlUI.ParamTabControl.ParamTabUI.SubUI.ExportAlgorithm.ExportAlgorithmUtil": "SunEyeVision.Plugin.Wpf.Native.Composition.Apps.XmlUI.ParamTabControl.ParamTabUI.SubUI.ExportAlgorithm.ExportAlgorithmUtil",
     "Apps.XmlUI.ParamTabControl.ParamTabUI.SubUI.ExportAlgorithm.ExportMVDCode": "SunEyeVision.Plugin.Wpf.Native.Composition.Apps.XmlUI.ParamTabControl.ParamTabUI.SubUI.ExportAlgorithm.ExportMVDCode",
     "Apps.XmlUI.ParamTabControl.ParamTabUI.SubUI.ExportAlgorithm.ModuleConfig": "SunEyeVision.Plugin.Wpf.Native.Composition.Apps.XmlUI.ParamTabControl.ParamTabUI.SubUI.ExportAlgorithm.ModuleConfig",
-    "VisionMaster.ParamTab.ParamsTabControl": "SunEyeVision.Plugin.Wpf.Native.Composition.VisionMaster.ParamTab.ParamsTabControl",
-    "VisionMaster.ParamTab.ParamsTabControlPanal": "SunEyeVision.Plugin.Wpf.Native.Composition.VisionMaster.ParamTab.ParamsTabControlPanal"
+    "VisionMaster.ParamTab.ParamsTabControl": "SunEyeVision.Plugin.Wpf.Native.Composition.ParameterPresentation.ParamTabPanel.ParamsTabControl",
+    "VisionMaster.ParamTab.ParamsTabControlPanal": "SunEyeVision.Plugin.Wpf.Native.Composition.ParameterPresentation.ParamTabPanel.ParamsTabControlPanal"
   },
   "delegated_to_numeric": [
     "D:\\MyWork\\REA逆向测试\\analysis\\decompiled\\Apps.XmlUI\\Apps.XmlUI.ParamTabControl\\PopupWithTopmost.cs"

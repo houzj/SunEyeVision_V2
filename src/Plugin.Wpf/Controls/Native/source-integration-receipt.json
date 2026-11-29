@@ -1371,22 +1371,22 @@
       "pending": false
     },
     {
-      "path": "src/Plugin.Wpf/Controls/Native/Display/VisionUi/SourceAdvancedColorPicker.xaml",
+      "path": "src/Plugin.Wpf/Controls/Native/Display/SourceControls/SourceAdvancedColorPicker.xaml",
       "sha256": "dc3b6478eeb5555f26bef45d71b1dca245a6dee58ccc793107de3fd8fa7a56bb",
       "pending": false
     },
     {
-      "path": "src/Plugin.Wpf/Controls/Native/Display/VisionUi/SourceAdvancedColorPicker.xaml.cs",
+      "path": "src/Plugin.Wpf/Controls/Native/Display/SourceControls/SourceAdvancedColorPicker.xaml.cs",
       "sha256": "4eb32939ed2b2fbcf15cb1bf90d417fe75f10b26a70cce26d0eed54337a13e66",
       "pending": false
     },
     {
-      "path": "src/Plugin.Wpf/Controls/Native/Display/VisionUi/SourceColorPalette.xaml",
+      "path": "src/Plugin.Wpf/Controls/Native/Display/SourceControls/SourceColorPalette.xaml",
       "sha256": "a5803e4f9e05289031ada655f1ebff440d18e94ef940d1b8e83e5f10f8230655",
       "pending": false
     },
     {
-      "path": "src/Plugin.Wpf/Controls/Native/Display/VisionUi/SourceColorPalette.xaml.cs",
+      "path": "src/Plugin.Wpf/Controls/Native/Display/SourceControls/SourceColorPalette.xaml.cs",
       "sha256": "3537f8ffa787373827beb25ebba8359d832518bfd2874de417a3dd82c48b94b6",
       "pending": false
     },
@@ -3496,7 +3496,7 @@
       "pending": false
     },
     {
-      "path": "src/Plugin.Wpf/Controls/Native/Input/VisionUi/SourceControlResources.cs",
+      "path": "src/Plugin.Wpf/Controls/Native/Input/SourceControls/SourceControlResources.cs",
       "sha256": "d10a5570652909a1a57e00abf43374745f9652562af04f523bd7678527660ae5",
       "pending": false
     },
@@ -6236,167 +6236,167 @@
       "pending": true
     },
     {
-      "path": "src/Plugin.Wpf/Controls/Native/Numeric/AppsXmlUi/NumbericTextBox.cs",
+      "path": "src/Plugin.Wpf/Controls/Native/Numeric/ParamTabControl/NumbericTextBox.cs",
       "sha256": "ee83b4cb8b3fd045c4024e4a5ddbfd26a77786f4e6f80e634a2cd3936557a9f8",
       "pending": false
     },
     {
-      "path": "src/Plugin.Wpf/Controls/Native/Numeric/AppsXmlUi/NumericControl.xaml",
+      "path": "src/Plugin.Wpf/Controls/Native/Numeric/ParamTabControl/NumericControl.xaml",
       "sha256": "cbbc988726de1afe5ec095d81113747bdc941778f2ac3f7d60ceb4215d2a87ac",
       "pending": false
     },
     {
-      "path": "src/Plugin.Wpf/Controls/Native/Numeric/AppsXmlUi/NumericControl.xaml.cs",
+      "path": "src/Plugin.Wpf/Controls/Native/Numeric/ParamTabControl/NumericControl.xaml.cs",
       "sha256": "a2537d232bb89ea75dceddf6c46445af93d14de107591466d007c551cf52751b",
       "pending": false
     },
     {
-      "path": "src/Plugin.Wpf/Controls/Native/Numeric/AppsXmlUi/PopupWithTopmost.cs",
+      "path": "src/Plugin.Wpf/Controls/Native/Numeric/ParamTabControl/PopupWithTopmost.cs",
       "sha256": "d5feb00cabefa92420dea2ff1d41f2618ef63c90399fa787e6c56bde0aabc194",
       "pending": false
     },
     {
-      "path": "src/Plugin.Wpf/Controls/Native/Numeric/AppsXmlUi/RangeRule.cs",
+      "path": "src/Plugin.Wpf/Controls/Native/Numeric/ParamTabControl/RangeRule.cs",
       "sha256": "b26670d07c91f2dd468ad6d33e26bba5bd9820eb7fd4dfbef649274e85139317",
       "pending": false
     },
     {
-      "path": "src/Plugin.Wpf/Controls/Native/Numeric/AppsXmlUi/SliderArrange.xaml",
+      "path": "src/Plugin.Wpf/Controls/Native/Numeric/ParamTabControl/SliderArrange.xaml",
       "sha256": "63537090dd6e72505581bc9bb26973db73716183214262bb009d0b3a39fda8bc",
       "pending": false
     },
     {
-      "path": "src/Plugin.Wpf/Controls/Native/Numeric/AppsXmlUi/SliderArrange.xaml.cs",
+      "path": "src/Plugin.Wpf/Controls/Native/Numeric/ParamTabControl/SliderArrange.xaml.cs",
       "sha256": "6d5e7b4665ab4e804e50f7df1c97aaecde40fc789fd30af663d53f5c9169fb58",
       "pending": false
     },
     {
-      "path": "src/Plugin.Wpf/Controls/Native/Numeric/AppsXmlUi/SliderArrangeBase.cs",
+      "path": "src/Plugin.Wpf/Controls/Native/Numeric/ParamTabControl/SliderArrangeBase.cs",
       "sha256": "bb0d32c663b4d10d7ddfb711fe05dd764ffd77a8cbe72cf8e89b9fd4d0f1d3de",
       "pending": false
     },
     {
-      "path": "src/Plugin.Wpf/Controls/Native/Numeric/AppsXmlUi/SliderArrangeDictionary.xaml.cs",
+      "path": "src/Plugin.Wpf/Controls/Native/Numeric/ParamTabControl/SliderArrangeDictionary.xaml.cs",
       "sha256": "0321da8bf4cdedfa9713bfdd5f2377b631486713088030f7b917e67f0ea3b2fe",
       "pending": false
     },
     {
-      "path": "src/Plugin.Wpf/Controls/Native/Numeric/AppsXmlUi/SliderArrangeFloat.xaml",
+      "path": "src/Plugin.Wpf/Controls/Native/Numeric/ParamTabControl/SliderArrangeFloat.xaml",
       "sha256": "04b0025b0939d741fcd105f58e09c08c6f4abcd7667e0491a89cd5bfe3e92c31",
       "pending": false
     },
     {
-      "path": "src/Plugin.Wpf/Controls/Native/Numeric/AppsXmlUi/SliderArrangeFloat.xaml.cs",
+      "path": "src/Plugin.Wpf/Controls/Native/Numeric/ParamTabControl/SliderArrangeFloat.xaml.cs",
       "sha256": "cd038ed57b367877d0184e16d1bb1a6fd0b4506d8b5f1da82ecd8215b463570e",
       "pending": false
     },
     {
-      "path": "src/Plugin.Wpf/Controls/Native/Numeric/AppsXmlUi/SliderArrangePoint.xaml",
+      "path": "src/Plugin.Wpf/Controls/Native/Numeric/ParamTabControl/SliderArrangePoint.xaml",
       "sha256": "c90c384da2bd170ec263f8ff27a35bd9fd595a05db71f74ef179b6abc0ad4a1f",
       "pending": false
     },
     {
-      "path": "src/Plugin.Wpf/Controls/Native/Numeric/AppsXmlUi/SliderArrangePoint.xaml.cs",
+      "path": "src/Plugin.Wpf/Controls/Native/Numeric/ParamTabControl/SliderArrangePoint.xaml.cs",
       "sha256": "72285ed18019bf243c7fd2043d8afbd24a9311edde49342c9594402ee49336ff",
       "pending": false
     },
     {
-      "path": "src/Plugin.Wpf/Controls/Native/Numeric/AppsXmlUi/SliderArrangeType.cs",
+      "path": "src/Plugin.Wpf/Controls/Native/Numeric/ParamTabControl/SliderArrangeType.cs",
       "sha256": "b5a5463e09411a7852963b7b631dd7526a0c5528d7e35c6f2be839b09965dc0b",
       "pending": false
     },
     {
-      "path": "src/Plugin.Wpf/Controls/Native/Numeric/AppsXmlUi/SymbolType.cs",
+      "path": "src/Plugin.Wpf/Controls/Native/Numeric/ParamTabControl/SymbolType.cs",
       "sha256": "493f1274dbf5d44791c6618610c328f8da8c957f2975e3ffb6512258d34f485a",
       "pending": false
     },
     {
-      "path": "src/Plugin.Wpf/Controls/Native/Numeric/PcUi/NumbericTextBox.cs",
+      "path": "src/Plugin.Wpf/Controls/Native/Numeric/ListView/NumbericTextBox.cs",
       "sha256": "26dd5ba193a26e90f1ac770c59a842be430ee5c6bdaca0c0eda5af20bc956d98",
       "pending": false
     },
     {
-      "path": "src/Plugin.Wpf/Controls/Native/Numeric/PcUi/NumericControl.xaml",
+      "path": "src/Plugin.Wpf/Controls/Native/Numeric/ListView/NumericControl.xaml",
       "sha256": "d4f848d9a56ccb9dc769e689713a7094e0f0680b997df970df00cd610b9f7480",
       "pending": false
     },
     {
-      "path": "src/Plugin.Wpf/Controls/Native/Numeric/PcUi/NumericControl.xaml.cs",
+      "path": "src/Plugin.Wpf/Controls/Native/Numeric/ListView/NumericControl.xaml.cs",
       "sha256": "f5ed18766d6a21d0b99d5ae64e41b0817d6373d8e8eae43edf10aaa8027689e8",
       "pending": false
     },
     {
-      "path": "src/Plugin.Wpf/Controls/Native/Numeric/PcUi/RangeRule.cs",
+      "path": "src/Plugin.Wpf/Controls/Native/Numeric/ListView/RangeRule.cs",
       "sha256": "8b0296aea4d0110b72a8f62d2923bbbd9efb0e734fc9d10612cdc4434eac90cf",
       "pending": false
     },
     {
-      "path": "src/Plugin.Wpf/Controls/Native/Numeric/PcUi/SliderArrange.xaml",
+      "path": "src/Plugin.Wpf/Controls/Native/Numeric/ListView/SliderArrange.xaml",
       "sha256": "d3341b658b8531350522efca9c8a201c4b2dac4274a590e7d52f75923b9a1ecc",
       "pending": false
     },
     {
-      "path": "src/Plugin.Wpf/Controls/Native/Numeric/PcUi/SliderArrange.xaml.cs",
+      "path": "src/Plugin.Wpf/Controls/Native/Numeric/ListView/SliderArrange.xaml.cs",
       "sha256": "4526c6696c9d45c144bd5c04f623c5ac52fc29971201143e66afc05db1fe2e0f",
       "pending": false
     },
     {
-      "path": "src/Plugin.Wpf/Controls/Native/Numeric/PcUi/SliderArrangeBase.cs",
+      "path": "src/Plugin.Wpf/Controls/Native/Numeric/ListView/SliderArrangeBase.cs",
       "sha256": "cc30bed43a7f1bc99650578d81004b7488328cfeafb1e74b159459809da781cc",
       "pending": false
     },
     {
-      "path": "src/Plugin.Wpf/Controls/Native/Numeric/PcUi/SliderArrangeDictionary.xaml.cs",
+      "path": "src/Plugin.Wpf/Controls/Native/Numeric/ListView/SliderArrangeDictionary.xaml.cs",
       "sha256": "9242aab5609ec29f7ad882746e7d84bb198ae27aa718f77baeecaf1ebb76612b",
       "pending": false
     },
     {
-      "path": "src/Plugin.Wpf/Controls/Native/Numeric/PcUi/SliderArrangeFloat.xaml",
+      "path": "src/Plugin.Wpf/Controls/Native/Numeric/ListView/SliderArrangeFloat.xaml",
       "sha256": "9c7ff32a6f190c46e0ff5bad2f0b1bbb2482763b1d8a3af933a39275431b373e",
       "pending": false
     },
     {
-      "path": "src/Plugin.Wpf/Controls/Native/Numeric/PcUi/SliderArrangeFloat.xaml.cs",
+      "path": "src/Plugin.Wpf/Controls/Native/Numeric/ListView/SliderArrangeFloat.xaml.cs",
       "sha256": "b63b9c4ac5ca0f8c6a0576c9f4978f399012a121aad36c4b727b45e8ce555313",
       "pending": false
     },
     {
-      "path": "src/Plugin.Wpf/Controls/Native/Numeric/PcUi/SliderArrangeType.cs",
+      "path": "src/Plugin.Wpf/Controls/Native/Numeric/ListView/SliderArrangeType.cs",
       "sha256": "541f83f36fcf7e70b1c7d2dad3de0f92a8219644b9ccbca0a4161765b6cac3e3",
       "pending": false
     },
     {
-      "path": "src/Plugin.Wpf/Controls/Native/Numeric/PcUi/SymbolType.cs",
+      "path": "src/Plugin.Wpf/Controls/Native/Numeric/ListView/SymbolType.cs",
       "sha256": "2754ebfb250b0c5da6f4193aaf48a3799fcc43435478fa9075bcff3520acbbe3",
       "pending": false
     },
     {
-      "path": "src/Plugin.Wpf/Controls/Native/Numeric/PcUiControls/BtnHeightConverter.cs",
+      "path": "src/Plugin.Wpf/Controls/Native/Numeric/Controls/BtnHeightConverter.cs",
       "sha256": "64ff3b73b7b397dfb4217569ddab2d6786030244dc4a9cef01a44159c7b37083",
       "pending": false
     },
     {
-      "path": "src/Plugin.Wpf/Controls/Native/Numeric/PcUiControls/BtnShowConverter.cs",
+      "path": "src/Plugin.Wpf/Controls/Native/Numeric/Controls/BtnShowConverter.cs",
       "sha256": "63d20b858aed1cd0b19c88f0bceb215eeee9d918082a45b1ab59f36ad96628f1",
       "pending": false
     },
     {
-      "path": "src/Plugin.Wpf/Controls/Native/Numeric/PcUiControls/BtnShowGridConverter.cs",
+      "path": "src/Plugin.Wpf/Controls/Native/Numeric/Controls/BtnShowGridConverter.cs",
       "sha256": "dbccecf6696d65b2a8fe131352f25f353eba2d719a5ee74fee46d73796090e05",
       "pending": false
     },
     {
-      "path": "src/Plugin.Wpf/Controls/Native/Numeric/PcUiControls/NumericUpDown.xaml",
+      "path": "src/Plugin.Wpf/Controls/Native/Numeric/Controls/NumericUpDown.xaml",
       "sha256": "317e69933a006b4cdc30a44d0edc9898b637bad776165bac1c22f21aba82fd2c",
       "pending": false
     },
     {
-      "path": "src/Plugin.Wpf/Controls/Native/Numeric/PcUiControls/NumericUpDown.xaml.cs",
+      "path": "src/Plugin.Wpf/Controls/Native/Numeric/Controls/NumericUpDown.xaml.cs",
       "sha256": "bf99fb2cd276be1dc3eb82697091dff54a64304aee7e4ccf1487ccf93e5654f5",
       "pending": false
     },
     {
-      "path": "src/Plugin.Wpf/Controls/Native/Numeric/PcUiControls/SliderArrangeType.cs",
+      "path": "src/Plugin.Wpf/Controls/Native/Numeric/Controls/SliderArrangeType.cs",
       "sha256": "2e5a276225325f88d990f9020afa0336f0f46d0c046c747b0a64fce62efeca62",
       "pending": false
     },
@@ -7061,7 +7061,7 @@
       "pending": false
     },
     {
-      "path": "src/Plugin.Wpf/Themes/Native/Display/VisionUi/SourceColorPickerStyles.xaml",
+      "path": "src/Plugin.Wpf/Themes/Native/Display/SourceControls/SourceColorPickerStyles.xaml",
       "sha256": "cbc5f35a098b8fa94ece3a8a3a74f2d6ed9d1b9a7a5e5b65b1a67a9e4bd2391d",
       "pending": false
     },
@@ -7576,22 +7576,22 @@
       "pending": false
     },
     {
-      "path": "src/Plugin.Wpf/Themes/Native/Input/VisionUi/SourceBottomButtons.xaml",
+      "path": "src/Plugin.Wpf/Themes/Native/Input/SourceControls/SourceBottomButtons.xaml",
       "sha256": "2d617c585407e400f260aa4fa9ad9b8f5a405db54b1b447fba39c391f026c196",
       "pending": false
     },
     {
-      "path": "src/Plugin.Wpf/Themes/Native/Input/VisionUi/SourceComboBoxes.xaml",
+      "path": "src/Plugin.Wpf/Themes/Native/Input/SourceControls/SourceComboBoxes.xaml",
       "sha256": "117e99a64f3dd86fa8dd4f6d64a7648a454f62e2c0ea30381e3a06986d9e7fc3",
       "pending": false
     },
     {
-      "path": "src/Plugin.Wpf/Themes/Native/Input/VisionUi/SourceControlStyles.xaml",
+      "path": "src/Plugin.Wpf/Themes/Native/Input/SourceControls/SourceControlStyles.xaml",
       "sha256": "806363cc68eb4e49de92eacc9beb8176f3f96f237d2a3d33b81f9ccab6bb7fd0",
       "pending": false
     },
     {
-      "path": "src/Plugin.Wpf/Themes/Native/Input/VisionUi/SourceScrollBars.xaml",
+      "path": "src/Plugin.Wpf/Themes/Native/Input/SourceControls/SourceScrollBars.xaml",
       "sha256": "b262acac5d898b26ee0d84441cbca986d2c6996e8c9be17d26b4ce515d7fd509",
       "pending": false
     },
@@ -7721,12 +7721,12 @@
       "pending": false
     },
     {
-      "path": "src/Plugin.Wpf/Themes/Native/Numeric/AppsXmlUi/SliderArrangeDictionary.xaml",
+      "path": "src/Plugin.Wpf/Themes/Native/Numeric/ParamTabControl/SliderArrangeDictionary.xaml",
       "sha256": "7b1d58b0132cae5df2283176c39186e5f25964de60b9617ae7c1e31c7e327521",
       "pending": false
     },
     {
-      "path": "src/Plugin.Wpf/Themes/Native/Numeric/PcUi/SliderArrangeDictionary.xaml",
+      "path": "src/Plugin.Wpf/Themes/Native/Numeric/ListView/SliderArrangeDictionary.xaml",
       "sha256": "3437bc43530c35dbe8c5ffcc8b5074362b067c8148083c7459beacbccb065ead",
       "pending": false
     },
@@ -7736,7 +7736,7 @@
       "pending": false
     },
     {
-      "path": "src/Plugin.Wpf/Themes/Native/Numeric/VisionUi/SourceSliderDictionary.xaml",
+      "path": "src/Plugin.Wpf/Themes/Native/Numeric/SourceControls/SourceSliderDictionary.xaml",
       "sha256": "df0effe4ce60bbb42303e58dfd6c89edc3c9bf03ad291177e19c94279eb61649",
       "pending": false
     },
@@ -8040,7 +8040,7 @@
     "src/Plugin.Wpf/Controls/Native/Input/VMControls.WPF.Release/VMControls.WPF.Release.Front/WorldClock.xaml.pending": [
       "FrontendUI.Design.Controls.WorldClock"
     ],
-    "src/Plugin.Wpf/Controls/Native/Numeric/PcUiControls/NumericUpDown.xaml": [
+    "src/Plugin.Wpf/Controls/Native/Numeric/Controls/NumericUpDown.xaml": [
       "Microsoft.Windows.Themes.ListBoxChrome",
       "Microsoft.Windows.Themes.ListBoxChrome.Background"
     ],

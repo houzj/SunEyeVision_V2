@@ -63,8 +63,8 @@ public sealed class DeclaredParameterSchema
 
         foreach (var group in root.Elements("Group"))
         {
-            Shape(group, new[] { "page", "section", "advanced", "vmCategory" }, new[] { "Parameter", "Field", "RoiGroup", "AssistGroup" });
-            Required(group, "page"); Required(group, "section"); Required(group, "vmCategory");
+            Shape(group, new[] { "page", "section", "advanced", "sourceCategory" }, new[] { "Parameter", "Field", "RoiGroup", "AssistGroup" });
+            Required(group, "page"); Required(group, "section"); Required(group, "sourceCategory");
             if (group.Attribute("advanced") is not null) Boolean(group, "advanced");
             if (!group.HasElements) throw new InvalidDataException("Empty parameter group.");
             // 只对 <Parameter> 应用参数属性白名单；<Field>、<RoiGroup>、<AssistGroup> 各自有专属校验。
@@ -255,7 +255,7 @@ public sealed class DeclaredParameterSchema
     public string Label(string id) => Required(_fields[id], "label");
     public string Page(string id) => Required(_fields[id].Parent!, "page");
     public string Section(string id) => Required(_fields[id].Parent!, "section");
-    public string VmCategory(string id) => Required(_fields[id].Parent!, "vmCategory");
+    public string SourceCategory(string id) => Required(_fields[id].Parent!, "sourceCategory");
 
     public bool Advanced(string id) => _fields[id].Parent!.Attribute("advanced") is not null
         && Boolean(_fields[id].Parent!, "advanced");
@@ -353,7 +353,7 @@ public sealed class DeclaredParameterSchema
                 Minimum: Minimum(name), Maximum: Maximum(name), DecimalPlaces: DecimalPlaces(name),
                 AllowReference: Boolean(field, "allowReference"), Increment: Increment(name),
                 PairMinimum: Number(name, "pairMinimum"), PairMaximum: Number(name, "pairMaximum"),
-                PairDisplayName: (string?)field.Attribute("pairLabel"), VmCategory: VmCategory(name),
+                PairDisplayName: (string?)field.Attribute("pairLabel"), SourceCategory: SourceCategory(name),
                 OrVisibleWhen: orCondition,
                 BooleanTips: (string?)field.Attribute("booleanTips") is { Length: > 0 } tips
                     ? new BooleanStateTips(tips) : null);

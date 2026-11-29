@@ -4,7 +4,7 @@
      由 ImageSourceFields.InputPorts 声明，不在此文件。
      defaultPresence="declared" 对应原实现的 FieldDefaultPresence.UseDeclaredDefault。 -->
 <ImageSourceParameters schemaVersion="1">
-  <Group page="基本参数" section="基本参数" vmCategory="Tab_Basic Params">
+  <Group page="基本参数" section="基本参数" sourceCategory="Tab_Basic Params">
     <Parameter id="SourceKind" fieldId="source.kind" type="Text" default="local" label="图像源"
                allowReference="false" editor="choice">
       <Choice key="local" label="本地图像" />
@@ -81,7 +81,7 @@
                visibleWhen="ClearStitch" visibleValue="true" />
   </Group>
 
-  <Group page="基本参数" section="触发设置" vmCategory="Tab_Trigger">
+  <Group page="基本参数" section="触发设置" sourceCategory="Tab_Trigger">
     <Parameter id="AutoSwitch" fieldId="local.auto-switch" type="Boolean" default="true" label="自动切换"
                allowReference="false" visibleWhen="SourceKind" visibleValue="local" />
 
@@ -100,7 +100,7 @@
                visibleWhen="TriggerFilterEnabled" visibleValue="true" />
   </Group>
 
-  <Group page="基本参数" section="订阅图片文件夹" vmCategory="Tab_Subscribe_File">
+  <Group page="基本参数" section="订阅图片文件夹" sourceCategory="Tab_Subscribe_File">
     <Parameter id="SubscribeFolder" fieldId="local.subscribe-folder" type="Boolean" default="false"
                label="订阅图片文件夹" allowReference="false" defaultPresence="declared"
                visibleWhen="SourceKind" visibleValue="local" />

@@ -243,7 +243,7 @@ public partial class DiagramPage : ItemsPage, IComponentConnector, IStyleConnect
 		}
 		foreach (object item in oldValue)
 		{
-			CommentBox commentBox = (Child as Panel).Children.OfType<CommentBox>().FirstOrDefault((CommentBox x) => x.Name == (item as VMCommentInfo).Name);
+			CommentBox commentBox = (Child as Panel).Children.OfType<CommentBox>().FirstOrDefault((CommentBox x) => x.Name == (item as CanvasCommentInfo).Name);
 			(Child as Panel).Children.Remove(commentBox);
 			commentBox.Dispose();
 		}
@@ -268,7 +268,7 @@ public partial class DiagramPage : ItemsPage, IComponentConnector, IStyleConnect
 		}
 		foreach (object item in newValue)
 		{
-			VMCommentInfo vMCommentInfo = item as VMCommentInfo;
+			CanvasCommentInfo vMCommentInfo = item as CanvasCommentInfo;
 			CommentBox commentBox = new CommentBox(vMCommentInfo);
 			commentBox.Visibility = ((!IsCommentShowModel) ? Visibility.Collapsed : Visibility.Visible);
 			(Child as Panel).Children.Insert(0, commentBox);

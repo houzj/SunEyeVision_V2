@@ -4,7 +4,7 @@
  >
  <ResourceDictionary.MergedDictionaries>
   <ResourceDictionary Source="/SunEyeVision.Plugin.Wpf;component/Themes/Native/OriginalTheme.xaml"/>
-  <ResourceDictionary Source="/SunEyeVision.Plugin.Wpf;component/Themes/Native/Input/VisionUi/SourceScrollBars.xaml"/>
+  <ResourceDictionary Source="/SunEyeVision.Plugin.Wpf;component/Themes/Native/Input/SourceControls/SourceScrollBars.xaml"/>
  </ResourceDictionary.MergedDictionaries>
   <Style x:Key="ModuleViewDataGridStyle" TargetType="{x:Type DataGrid}">
     <Setter Property="Margin" Value="10,13,2,2" />

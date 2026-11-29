@@ -1,5 +1,5 @@
-using SunEyeVision.Plugin.Wpf.Native.Display.VisionUi;
-using SunEyeVision.Plugin.Wpf.Native.Input.VisionUi;
+using SunEyeVision.Plugin.Wpf.Native.Display.SourceControls;
+using SunEyeVision.Plugin.Wpf.Native.Input.SourceControls;
 using SunEyeVision.Plugin.Wpf.Native.Display.PresentationControls;
 using SunEyeVision.Plugin.Wpf.Native.Numeric.Presentation.Controls;
 using SunEyeVision.Plugin.Wpf.Native.Display.PresentationControls.PropertyGrid.Editors;
@@ -14,7 +14,7 @@ using System.Windows.Media;
 using SunEyeVision.Plugin.Wpf.Native.Dependencies.WriteableBitmapEx;
 using System.Windows.Media.Imaging;
 
-namespace SunEyeVision.Plugin.Wpf.Native.Display.VisionUi;
+namespace SunEyeVision.Plugin.Wpf.Native.Display.SourceControls;
 
 public partial class SourceAdvancedColorPicker : UserControl
 {

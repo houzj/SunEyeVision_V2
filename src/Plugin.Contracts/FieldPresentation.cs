@@ -10,7 +10,7 @@ public sealed record FieldLayout(string Page, string Section, FieldCondition? Vi
     int? DecimalPlaces=2, bool AllowReference=true,
     string? DialogGroup=null, string? DialogTitle=null, bool DialogPrimary=false,
     double Increment=1, double? PairMinimum=null, double? PairMaximum=null, FieldCondition? OrVisibleWhen=null,
-    BooleanStateTips? BooleanTips=null, string? PairDisplayName=null, string? VmCategory=null, bool ShowClearButton=true,
+    BooleanStateTips? BooleanTips=null, string? PairDisplayName=null, string? SourceCategory=null, bool ShowClearButton=true,
     // 原厂 Category 级开关：分组不显示标题 / 改本组参数即触发运行。
     bool NoHeader=false, bool CanTriggerRun=false,
     // 原厂 IsAbandon：端口与取值保留（算法兼容），但参数页不渲染这一行。

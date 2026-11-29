@@ -249,7 +249,7 @@ public sealed partial class BlobParameterDefinition
     public string Label(string id)=>Field(id).DisplayName;
     public string Page(string id)=>Layout(id).Page;
     public string Section(string id)=>Layout(id).Section;
-    public string VmCategory(string id)=>Layout(id).VmCategory??Layout(id).Page;
+    public string SourceCategory(string id)=>Layout(id).SourceCategory??Layout(id).Page;
     public bool Advanced(string id)=>Layout(id).Advanced;
     public T Default<T>(string id)
     {

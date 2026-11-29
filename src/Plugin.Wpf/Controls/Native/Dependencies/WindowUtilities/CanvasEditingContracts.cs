@@ -64,7 +64,7 @@ public sealed class ToolBoxData : IToolBoxData
 /// <summary>
 /// 画布批注数据：批注框的位置、尺寸与显示层级。
 /// </summary>
-public sealed class VMCommentInfo
+public sealed class CanvasCommentInfo
 {
     /// <summary>批注标识。</summary>
     public string Name { get; set; } = string.Empty;

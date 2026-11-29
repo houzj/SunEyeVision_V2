@@ -21,7 +21,7 @@ public class ResizeThumb : Thumb
 		CommentBox parent = this.GetParent<CommentBox>();
 		if (parent != null)
 		{
-			VMCommentInfo vMCommentInfo = new VMCommentInfo();
+			CanvasCommentInfo vMCommentInfo = new CanvasCommentInfo();
 			vMCommentInfo.Name = parent.Name;
 			vMCommentInfo.Text = parent.CommentText;
 			vMCommentInfo.Width = parent.Width;

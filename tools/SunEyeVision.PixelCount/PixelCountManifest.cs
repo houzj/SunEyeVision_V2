@@ -90,9 +90,9 @@ internal static class PixelCountManifest
             //   Category Tab_ROI Area / Tab_Run Params / Tab_Check Result 均标 CanTriggerRun="TRUE"。
             //   注意：VA 的 Tab_Check Result 未标 SubscribeVisible="False"（非 VA 才标），
             //   判定行的数量/比率范围因此仍带绑定入口。
-            new ToolSectionDeclaration("基本参数", "ROI区域", vmCategory: "Tab_ROI Area", canTriggerRun: true),
-            new ToolSectionDeclaration("运行参数", "阈值范围", vmCategory: "Tab_Run Params", canTriggerRun: true),
-            new ToolSectionDeclaration("结果显示", "结果判定", vmCategory: "ResultShow", canTriggerRun: true)
+            new ToolSectionDeclaration("基本参数", "ROI区域", sourceCategory: "Tab_ROI Area", canTriggerRun: true),
+            new ToolSectionDeclaration("运行参数", "阈值范围", sourceCategory: "Tab_Run Params", canTriggerRun: true),
+            new ToolSectionDeclaration("结果显示", "结果判定", sourceCategory: "ResultShow", canTriggerRun: true)
         },
         visibility: new[]
         {

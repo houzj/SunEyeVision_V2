@@ -3,7 +3,7 @@
   <FrameworkElement.Resources>
     <ResourceDictionary>
       <ResourceDictionary.MergedDictionaries>
-        <ResourceDictionary Source="/SunEyeVision.Plugin.Wpf;component/Themes/Native/Input/VisionUi/SourceScrollBars.xaml" />
+        <ResourceDictionary Source="/SunEyeVision.Plugin.Wpf;component/Themes/Native/Input/SourceControls/SourceScrollBars.xaml" />
         <ResourceDictionary Source="/SunEyeVision.Plugin.Wpf;component/Themes/Native/Composition/SharedStyles/checkboxstyle/checkboxstyle.xaml" />
       </ResourceDictionary.MergedDictionaries>
       <nativeNs:LeftMarginMultiplierConverter x:Key="lengthConverter" Length="14" />

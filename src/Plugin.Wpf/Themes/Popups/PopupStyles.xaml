@@ -9,13 +9,13 @@
           <Setter Property="Template">
             <Setter.Value>
               <ControlTemplate TargetType="{x:Type ToggleButton}">
-                <Image Name="icon" Height="32" Width="32" Source="/SunEyeVision.Plugin.Wpf;component/Themes/Assets/Native/Input/VisionUi/SourceAssets/combo_ic_关联_normal.png" />
+                <Image Name="icon" Height="32" Width="32" Source="/SunEyeVision.Plugin.Wpf;component/Themes/Assets/Native/Input/SourceControls/SourceAssets/combo_ic_关联_normal.png" />
                 <ControlTemplate.Triggers>
                   <Trigger Property="UIElement.IsMouseOver" Value="True">
-                    <Setter TargetName="icon" Property="Image.Source" Value="/SunEyeVision.Plugin.Wpf;component/Themes/Assets/Native/Input/VisionUi/SourceAssets/combo_ic_关联_hover.png" />
+                    <Setter TargetName="icon" Property="Image.Source" Value="/SunEyeVision.Plugin.Wpf;component/Themes/Assets/Native/Input/SourceControls/SourceAssets/combo_ic_关联_hover.png" />
                   </Trigger>
                   <Trigger Property="ToggleButton.IsChecked" Value="True">
-                    <Setter TargetName="icon" Property="Image.Source" Value="/SunEyeVision.Plugin.Wpf;component/Themes/Assets/Native/Input/VisionUi/SourceAssets/combo_ic_关联_click.png" />
+                    <Setter TargetName="icon" Property="Image.Source" Value="/SunEyeVision.Plugin.Wpf;component/Themes/Assets/Native/Input/SourceControls/SourceAssets/combo_ic_关联_click.png" />
                   </Trigger>
                 </ControlTemplate.Triggers>
               </ControlTemplate>
@@ -34,13 +34,13 @@
           <Setter Property="Template">
             <Setter.Value>
               <ControlTemplate TargetType="{x:Type ToggleButton}">
-                <Image Name="icon" Height="28" Width="28" VerticalAlignment="Center" HorizontalAlignment="Center" Source="/SunEyeVision.Plugin.Wpf;component/Themes/Assets/Native/Input/VisionUi/SourceAssets/edit_normal.png" />
+                <Image Name="icon" Height="28" Width="28" VerticalAlignment="Center" HorizontalAlignment="Center" Source="/SunEyeVision.Plugin.Wpf;component/Themes/Assets/Native/Input/SourceControls/SourceAssets/edit_normal.png" />
                 <ControlTemplate.Triggers>
                   <Trigger Property="UIElement.IsMouseOver" Value="True">
-                    <Setter TargetName="icon" Property="Image.Source" Value="/SunEyeVision.Plugin.Wpf;component/Themes/Assets/Native/Input/VisionUi/SourceAssets/edit_click.png" />
+                    <Setter TargetName="icon" Property="Image.Source" Value="/SunEyeVision.Plugin.Wpf;component/Themes/Assets/Native/Input/SourceControls/SourceAssets/edit_click.png" />
                   </Trigger>
                   <Trigger Property="ToggleButton.IsChecked" Value="True">
-                    <Setter TargetName="icon" Property="Image.Source" Value="/SunEyeVision.Plugin.Wpf;component/Themes/Assets/Native/Input/VisionUi/SourceAssets/edit_click.png" />
+                    <Setter TargetName="icon" Property="Image.Source" Value="/SunEyeVision.Plugin.Wpf;component/Themes/Assets/Native/Input/SourceControls/SourceAssets/edit_click.png" />
                   </Trigger>
                 </ControlTemplate.Triggers>
               </ControlTemplate>

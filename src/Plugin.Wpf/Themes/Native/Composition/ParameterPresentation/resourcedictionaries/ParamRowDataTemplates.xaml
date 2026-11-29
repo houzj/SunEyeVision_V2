@@ -15,7 +15,7 @@
   -->
   <ResourceDictionary.MergedDictionaries>
     <ResourceDictionary Source="/SunEyeVision.Plugin.Wpf;component/Themes/Native/OriginalTheme.xaml"/>
-    <ResourceDictionary Source="/SunEyeVision.Plugin.Wpf;component/Themes/Native/Input/VisionUi/SourceComboBoxes.xaml"/>
+    <ResourceDictionary Source="/SunEyeVision.Plugin.Wpf;component/Themes/Native/Input/SourceControls/SourceComboBoxes.xaml"/>
     <ResourceDictionary Source="/SunEyeVision.Plugin.Wpf;component/Themes/Native/Composition/IntegerRadioResources.xaml"/>
     <ResourceDictionary Source="/SunEyeVision.Plugin.Wpf;component/Themes/Native/Composition/References/ReferenceField.xaml"/>
     <ResourceDictionary Source="/SunEyeVision.Plugin.Wpf;component/Themes/Native/Composition/Text/TextField.xaml"/>

@@ -115,7 +115,7 @@ public static class ManifestCompiler
                         ? null
                         : new BooleanStateTips(parameter.TipsOn ?? string.Empty, parameter.TipsOff ?? string.Empty),
                     // 原厂 Category 级开关与对齐校验用的分类名。
-                    VmCategory: section?.VmCategory,
+                    SourceCategory: section?.SourceCategory,
                     NoHeader: section?.NoHeader ?? false,
                     CanTriggerRun: section?.CanTriggerRun ?? false)
             });

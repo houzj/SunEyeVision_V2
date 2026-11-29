@@ -5,8 +5,8 @@
       <ResourceDictionary.MergedDictionaries>
 <ResourceDictionary Source="/SunEyeVision.Plugin.Wpf;component/Themes/Native/OriginalTheme.xaml"/>
 <ResourceDictionary Source="/SunEyeVision.Plugin.Wpf;component/Themes/Foundation/BaseWindow.xaml"/>
-<ResourceDictionary Source="/SunEyeVision.Plugin.Wpf;component/Themes/Native/Input/VisionUi/SourceScrollBars.xaml"/>
-<ResourceDictionary Source="/SunEyeVision.Plugin.Wpf;component/Themes/Native/Input/VisionUi/SourceComboBoxes.xaml"/>
+<ResourceDictionary Source="/SunEyeVision.Plugin.Wpf;component/Themes/Native/Input/SourceControls/SourceScrollBars.xaml"/>
+<ResourceDictionary Source="/SunEyeVision.Plugin.Wpf;component/Themes/Native/Input/SourceControls/SourceComboBoxes.xaml"/>
 <ResourceDictionary Source="/SunEyeVision.Plugin.Wpf;component/Themes/Native/Composition/Commands/BottomCommands.xaml"/>
 <ResourceDictionary Source="/SunEyeVision.Plugin.Wpf;component/Themes/References/VariableSelectionStyles.xaml"/>
 <x:StaticExtension Member="nativeNsA:LocalizationResourceDictionary.Instance"/>

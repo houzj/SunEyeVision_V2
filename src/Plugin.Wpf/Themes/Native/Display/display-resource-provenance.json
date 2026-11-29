@@ -2169,7 +2169,7 @@
       "library": "VisionUi",
       "source": "D:\\MyWork\\REA逆向测试\\src\\VisionUi\\SourceAdvancedColorPicker.xaml",
       "sourceRelative": "SourceAdvancedColorPicker.xaml",
-      "target": "src/Plugin.Wpf/Controls/Native/Display/VisionUi/SourceAdvancedColorPicker.xaml",
+      "target": "src/Plugin.Wpf/Controls/Native/Display/SourceControls/SourceAdvancedColorPicker.xaml",
       "sourceSha256": "F39C8CDE4E6C91878815E9BFE992EC58A363B8289D99F79ED02F92817CB90C86",
       "targetSha256": "DC3B6478EEB5555F26BEF45D71B1DCA245A6DEE58CCC793107DE3FD8FA7A56BB",
       "adaptations": [
@@ -2182,7 +2182,7 @@
       "library": "VisionUi",
       "source": "D:\\MyWork\\REA逆向测试\\src\\VisionUi\\SourceColorPalette.xaml",
       "sourceRelative": "SourceColorPalette.xaml",
-      "target": "src/Plugin.Wpf/Controls/Native/Display/VisionUi/SourceColorPalette.xaml",
+      "target": "src/Plugin.Wpf/Controls/Native/Display/SourceControls/SourceColorPalette.xaml",
       "sourceSha256": "0B951849B8DAE8AFBE15AD39835BE310CE4FDBC669151C82FA85C53FC8C4AC99",
       "targetSha256": "A5803E4F9E05289031ADA655F1EBFF440D18E94EF940D1B8E83E5F10F8230655",
       "adaptations": [
@@ -2194,7 +2194,7 @@
       "library": "VisionUi",
       "source": "D:\\MyWork\\REA逆向测试\\src\\VisionUi\\SourceColorPickerStyles.xaml",
       "sourceRelative": "SourceColorPickerStyles.xaml",
-      "target": "src/Plugin.Wpf/Themes/Native/Display/VisionUi/SourceColorPickerStyles.xaml",
+      "target": "src/Plugin.Wpf/Themes/Native/Display/SourceControls/SourceColorPickerStyles.xaml",
       "sourceSha256": "CBC5F35A098B8FA94ECE3A8A3A74F2D6ED9D1B9A7A5E5B65B1A67A9E4BD2391D",
       "targetSha256": "CBC5F35A098B8FA94ECE3A8A3A74F2D6ED9D1B9A7A5E5B65B1A67A9E4BD2391D",
       "adaptations": [],
@@ -2204,7 +2204,7 @@
       "library": "VisionUi",
       "source": "D:\\MyWork\\REA逆向测试\\src\\VisionUi\\SourceAssets\\colorchart.png",
       "sourceRelative": "SourceAssets/colorchart.png",
-      "target": "src/Plugin.Wpf/Themes/Assets/Native/Display/VisionUi/SourceAssets/colorchart.png",
+      "target": "src/Plugin.Wpf/Themes/Assets/Native/Display/SourceControls/SourceAssets/colorchart.png",
       "sourceSha256": "866CA8200DFC6AB593845FB81F0A1734E3C1DDB9178B475534144F5C6D4AA423",
       "targetSha256": "866CA8200DFC6AB593845FB81F0A1734E3C1DDB9178B475534144F5C6D4AA423",
       "adaptations": []

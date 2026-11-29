@@ -8697,7 +8697,7 @@
       "original_relative": "SourceControlStyles.xaml",
       "kind": "xaml",
       "source_sha256": "05A35C93F09F66D11584261B5558D8AD47FC0467B0FA4FB040F42510F883F16F",
-      "output": "src/Plugin.Wpf/Themes/Native/Input/VisionUi/SourceControlStyles.xaml",
+      "output": "src/Plugin.Wpf/Themes/Native/Input/SourceControls/SourceControlStyles.xaml",
       "output_sha256": "D4E888D8DCE61F0CEFA75B9C7A010C732AD5BC8FEB6D1BC8A320ED335F9E2BBC",
       "status": "transplanted_unbuilt",
       "reasons": []
@@ -8708,7 +8708,7 @@
       "original_relative": "SourceComboBoxes.xaml",
       "kind": "xaml",
       "source_sha256": "F1B3D8CA08B433D1C41BA715E04D53021E97198E221D61E456958B8186249984",
-      "output": "src/Plugin.Wpf/Themes/Native/Input/VisionUi/SourceComboBoxes.xaml",
+      "output": "src/Plugin.Wpf/Themes/Native/Input/SourceControls/SourceComboBoxes.xaml",
       "output_sha256": "193A0A4594F4894ADFAA0313EDF5CC9A7C05A5D4151936293A042BB4AE25392A",
       "status": "transplanted_unbuilt",
       "reasons": []
@@ -8719,7 +8719,7 @@
       "original_relative": "SourceScrollBars.xaml",
       "kind": "xaml",
       "source_sha256": "B262ACAC5D898B26EE0D84441CBCA986D2C6996E8C9BE17D26B4CE515D7FD509",
-      "output": "src/Plugin.Wpf/Themes/Native/Input/VisionUi/SourceScrollBars.xaml",
+      "output": "src/Plugin.Wpf/Themes/Native/Input/SourceControls/SourceScrollBars.xaml",
       "output_sha256": "AE24EA3DC715E6B5C5CAE70B9167644F28E277AC96E0F3EFFD3E2641E96C2812",
       "status": "transplanted_unbuilt",
       "reasons": []
@@ -8730,7 +8730,7 @@
       "original_relative": "SourceBottomButtons.xaml",
       "kind": "xaml",
       "source_sha256": "2D617C585407E400F260AA4FA9AD9B8F5A405DB54B1B447FBA39C391F026C196",
-      "output": "src/Plugin.Wpf/Themes/Native/Input/VisionUi/SourceBottomButtons.xaml",
+      "output": "src/Plugin.Wpf/Themes/Native/Input/SourceControls/SourceBottomButtons.xaml",
       "output_sha256": "34ADE27DFBAE97E9A67ABCF77E8AA369CF92E64D32309D6E17F4AAF48345ABD7",
       "status": "transplanted_unbuilt",
       "reasons": []
@@ -8741,7 +8741,7 @@
       "original_relative": "SourceAssets/check-box_off.png",
       "kind": "asset",
       "source_sha256": "CB3EE5D0093A0EF7A38ECABE6E71BE305319B4B32D4D6C3C9E6B8324A6EC55DE",
-      "output": "src/Plugin.Wpf/Themes/Assets/Native/Input/VisionUi/SourceAssets/check-box_off.png",
+      "output": "src/Plugin.Wpf/Themes/Assets/Native/Input/SourceControls/SourceAssets/check-box_off.png",
       "output_sha256": "CB3EE5D0093A0EF7A38ECABE6E71BE305319B4B32D4D6C3C9E6B8324A6EC55DE",
       "status": "transplanted_unbuilt",
       "reasons": []
@@ -8752,7 +8752,7 @@
       "original_relative": "SourceAssets/check-box_on.png",
       "kind": "asset",
       "source_sha256": "E9693E37C209B37FF9473AE816AD31BC1331DD831F3616519E30D883AE812655",
-      "output": "src/Plugin.Wpf/Themes/Assets/Native/Input/VisionUi/SourceAssets/check-box_on.png",
+      "output": "src/Plugin.Wpf/Themes/Assets/Native/Input/SourceControls/SourceAssets/check-box_on.png",
       "output_sha256": "E9693E37C209B37FF9473AE816AD31BC1331DD831F3616519E30D883AE812655",
       "status": "transplanted_unbuilt",
       "reasons": []
@@ -8763,7 +8763,7 @@
       "original_relative": "SourceAssets/combo_ic_triangle_click.png",
       "kind": "asset",
       "source_sha256": "BE2C6C437DF328FB1AA8EFAF6361B9F851F218045C277D57C165AAE019566FA0",
-      "output": "src/Plugin.Wpf/Themes/Assets/Native/Input/VisionUi/SourceAssets/combo_ic_triangle_click.png",
+      "output": "src/Plugin.Wpf/Themes/Assets/Native/Input/SourceControls/SourceAssets/combo_ic_triangle_click.png",
       "output_sha256": "BE2C6C437DF328FB1AA8EFAF6361B9F851F218045C277D57C165AAE019566FA0",
       "status": "transplanted_unbuilt",
       "reasons": []
@@ -8774,7 +8774,7 @@
       "original_relative": "SourceAssets/combo_ic_triangle_normal.png",
       "kind": "asset",
       "source_sha256": "397439A8E64D1F24566E479439B31447F508B567E7AFE5E7A0D759D0D46B1209",
-      "output": "src/Plugin.Wpf/Themes/Assets/Native/Input/VisionUi/SourceAssets/combo_ic_triangle_normal.png",
+      "output": "src/Plugin.Wpf/Themes/Assets/Native/Input/SourceControls/SourceAssets/combo_ic_triangle_normal.png",
       "output_sha256": "397439A8E64D1F24566E479439B31447F508B567E7AFE5E7A0D759D0D46B1209",
       "status": "transplanted_unbuilt",
       "reasons": []
@@ -8785,7 +8785,7 @@
       "original_relative": "SourceAssets/combo_ic_关联_click.png",
       "kind": "asset",
       "source_sha256": "C1C062A0866B15A7B741519E4A863A96082C788F31F4CA94E71FA11E5068C8BD",
-      "output": "src/Plugin.Wpf/Themes/Assets/Native/Input/VisionUi/SourceAssets/combo_ic_关联_click.png",
+      "output": "src/Plugin.Wpf/Themes/Assets/Native/Input/SourceControls/SourceAssets/combo_ic_关联_click.png",
       "output_sha256": "C1C062A0866B15A7B741519E4A863A96082C788F31F4CA94E71FA11E5068C8BD",
       "status": "transplanted_unbuilt",
       "reasons": []
@@ -8796,7 +8796,7 @@
       "original_relative": "SourceAssets/combo_ic_关联_hover.png",
       "kind": "asset",
       "source_sha256": "071249F8F391FB02DEB36C49CDBCFD9E4ACF595365BC00314EDA95595DAFC3E2",
-      "output": "src/Plugin.Wpf/Themes/Assets/Native/Input/VisionUi/SourceAssets/combo_ic_关联_hover.png",
+      "output": "src/Plugin.Wpf/Themes/Assets/Native/Input/SourceControls/SourceAssets/combo_ic_关联_hover.png",
       "output_sha256": "071249F8F391FB02DEB36C49CDBCFD9E4ACF595365BC00314EDA95595DAFC3E2",
       "status": "transplanted_unbuilt",
       "reasons": []
@@ -8807,7 +8807,7 @@
       "original_relative": "SourceAssets/combo_ic_关联_normal.png",
       "kind": "asset",
       "source_sha256": "CC7B05A48DBA2B4E08ABDA4B8D3C30AFD0B27DDC25B5993082F8CB24220DE953",
-      "output": "src/Plugin.Wpf/Themes/Assets/Native/Input/VisionUi/SourceAssets/combo_ic_关联_normal.png",
+      "output": "src/Plugin.Wpf/Themes/Assets/Native/Input/SourceControls/SourceAssets/combo_ic_关联_normal.png",
       "output_sha256": "CC7B05A48DBA2B4E08ABDA4B8D3C30AFD0B27DDC25B5993082F8CB24220DE953",
       "status": "transplanted_unbuilt",
       "reasons": []
@@ -8818,7 +8818,7 @@
       "original_relative": "SourceAssets/edit_click.png",
       "kind": "asset",
       "source_sha256": "A7B3FE62930D3A17FBD5029C5950B324A089B07212C0B00954CA226ED1EF7315",
-      "output": "src/Plugin.Wpf/Themes/Assets/Native/Input/VisionUi/SourceAssets/edit_click.png",
+      "output": "src/Plugin.Wpf/Themes/Assets/Native/Input/SourceControls/SourceAssets/edit_click.png",
       "output_sha256": "A7B3FE62930D3A17FBD5029C5950B324A089B07212C0B00954CA226ED1EF7315",
       "status": "transplanted_unbuilt",
       "reasons": []
@@ -8829,7 +8829,7 @@
       "original_relative": "SourceAssets/edit_normal.png",
       "kind": "asset",
       "source_sha256": "1DBF4F14ABF519F7C04332802BFAEA70FA1B063D7C433A628E420E7CE38334C2",
-      "output": "src/Plugin.Wpf/Themes/Assets/Native/Input/VisionUi/SourceAssets/edit_normal.png",
+      "output": "src/Plugin.Wpf/Themes/Assets/Native/Input/SourceControls/SourceAssets/edit_normal.png",
       "output_sha256": "1DBF4F14ABF519F7C04332802BFAEA70FA1B063D7C433A628E420E7CE38334C2",
       "status": "transplanted_unbuilt",
       "reasons": []
@@ -8840,7 +8840,7 @@
       "original_relative": "SourceAssets/ic_tab_downarrow_click.png",
       "kind": "asset",
       "source_sha256": "349D0D34E2E9BB85B13D6E15F3F1F18A47347769281C8C6174461D5D9F749A3B",
-      "output": "src/Plugin.Wpf/Themes/Assets/Native/Input/VisionUi/SourceAssets/ic_tab_downarrow_click.png",
+      "output": "src/Plugin.Wpf/Themes/Assets/Native/Input/SourceControls/SourceAssets/ic_tab_downarrow_click.png",
       "output_sha256": "349D0D34E2E9BB85B13D6E15F3F1F18A47347769281C8C6174461D5D9F749A3B",
       "status": "transplanted_unbuilt",
       "reasons": []
@@ -8851,7 +8851,7 @@
       "original_relative": "SourceAssets/ic_tab_downarrow_disable.png",
       "kind": "asset",
       "source_sha256": "7DD16D3C9961BF3FDB88162369B7C02333C81D19A5676FEC9240915D982CD7D1",
-      "output": "src/Plugin.Wpf/Themes/Assets/Native/Input/VisionUi/SourceAssets/ic_tab_downarrow_disable.png",
+      "output": "src/Plugin.Wpf/Themes/Assets/Native/Input/SourceControls/SourceAssets/ic_tab_downarrow_disable.png",
       "output_sha256": "7DD16D3C9961BF3FDB88162369B7C02333C81D19A5676FEC9240915D982CD7D1",
       "status": "transplanted_unbuilt",
       "reasons": []
@@ -8862,7 +8862,7 @@
       "original_relative": "SourceAssets/ic_tab_downarrow_hover.png",
       "kind": "asset",
       "source_sha256": "8437A6551A359BAC673D90C2CCD2A1840D69215522F8CAB6136032976519525B",
-      "output": "src/Plugin.Wpf/Themes/Assets/Native/Input/VisionUi/SourceAssets/ic_tab_downarrow_hover.png",
+      "output": "src/Plugin.Wpf/Themes/Assets/Native/Input/SourceControls/SourceAssets/ic_tab_downarrow_hover.png",
       "output_sha256": "8437A6551A359BAC673D90C2CCD2A1840D69215522F8CAB6136032976519525B",
       "status": "transplanted_unbuilt",
       "reasons": []
@@ -8873,7 +8873,7 @@
       "original_relative": "SourceAssets/ic_tab_downarrow_normal.png",
       "kind": "asset",
       "source_sha256": "767E0FF5B870108C17BA5F09C104435935653273EE4CE33F20EC682232597F48",
-      "output": "src/Plugin.Wpf/Themes/Assets/Native/Input/VisionUi/SourceAssets/ic_tab_downarrow_normal.png",
+      "output": "src/Plugin.Wpf/Themes/Assets/Native/Input/SourceControls/SourceAssets/ic_tab_downarrow_normal.png",
       "output_sha256": "767E0FF5B870108C17BA5F09C104435935653273EE4CE33F20EC682232597F48",
       "status": "transplanted_unbuilt",
       "reasons": []
@@ -8884,7 +8884,7 @@
       "original_relative": "SourceAssets/ic_清空图片_click.png",
       "kind": "asset",
       "source_sha256": "800E1BA59374C7679B8949E4466CD2CED1007563DE6127C26FADB266A07733DD",
-      "output": "src/Plugin.Wpf/Themes/Assets/Native/Input/VisionUi/SourceAssets/ic_清空图片_click.png",
+      "output": "src/Plugin.Wpf/Themes/Assets/Native/Input/SourceControls/SourceAssets/ic_清空图片_click.png",
       "output_sha256": "800E1BA59374C7679B8949E4466CD2CED1007563DE6127C26FADB266A07733DD",
       "status": "transplanted_unbuilt",
       "reasons": []
@@ -8895,7 +8895,7 @@
       "original_relative": "SourceAssets/ic_清空图片_disable.png",
       "kind": "asset",
       "source_sha256": "E9A7A690F292ED8A142BC4D99031E664F99278BB39667D7BBB86AF8365CAF27F",
-      "output": "src/Plugin.Wpf/Themes/Assets/Native/Input/VisionUi/SourceAssets/ic_清空图片_disable.png",
+      "output": "src/Plugin.Wpf/Themes/Assets/Native/Input/SourceControls/SourceAssets/ic_清空图片_disable.png",
       "output_sha256": "E9A7A690F292ED8A142BC4D99031E664F99278BB39667D7BBB86AF8365CAF27F",
       "status": "transplanted_unbuilt",
       "reasons": []
@@ -8906,7 +8906,7 @@
       "original_relative": "SourceAssets/ic_清空图片_normal.png",
       "kind": "asset",
       "source_sha256": "1FE8DEE1866625893E33C52E8FB758C5338F6221B6CB2765E8E6FC9E1672E760",
-      "output": "src/Plugin.Wpf/Themes/Assets/Native/Input/VisionUi/SourceAssets/ic_清空图片_normal.png",
+      "output": "src/Plugin.Wpf/Themes/Assets/Native/Input/SourceControls/SourceAssets/ic_清空图片_normal.png",
       "output_sha256": "1FE8DEE1866625893E33C52E8FB758C5338F6221B6CB2765E8E6FC9E1672E760",
       "status": "transplanted_unbuilt",
       "reasons": []
@@ -8917,7 +8917,7 @@
       "original_relative": "SourceAssets/not-_see_click.png",
       "kind": "asset",
       "source_sha256": "0F3C941DFD11A5F8F66A5079EE6B5FC20E62994ECCEEE89E3784112426E3000A",
-      "output": "src/Plugin.Wpf/Themes/Assets/Native/Input/VisionUi/SourceAssets/not-_see_click.png",
+      "output": "src/Plugin.Wpf/Themes/Assets/Native/Input/SourceControls/SourceAssets/not-_see_click.png",
       "output_sha256": "0F3C941DFD11A5F8F66A5079EE6B5FC20E62994ECCEEE89E3784112426E3000A",
       "status": "transplanted_unbuilt",
       "reasons": []
@@ -8928,7 +8928,7 @@
       "original_relative": "SourceAssets/not-see_normal.png",
       "kind": "asset",
       "source_sha256": "35F372F7D09C0F46F69B1F9ECAE0A9DF953E5B5960C9ED1C68BB6661BC746AA5",
-      "output": "src/Plugin.Wpf/Themes/Assets/Native/Input/VisionUi/SourceAssets/not-see_normal.png",
+      "output": "src/Plugin.Wpf/Themes/Assets/Native/Input/SourceControls/SourceAssets/not-see_normal.png",
       "output_sha256": "35F372F7D09C0F46F69B1F9ECAE0A9DF953E5B5960C9ED1C68BB6661BC746AA5",
       "status": "transplanted_unbuilt",
       "reasons": []
@@ -8939,7 +8939,7 @@
       "original_relative": "SourceAssets/see_click.png",
       "kind": "asset",
       "source_sha256": "904629A4350DC526E576E4DE88768FCDD8DFF722FB1AD4950C950A234D4F46E3",
-      "output": "src/Plugin.Wpf/Themes/Assets/Native/Input/VisionUi/SourceAssets/see_click.png",
+      "output": "src/Plugin.Wpf/Themes/Assets/Native/Input/SourceControls/SourceAssets/see_click.png",
       "output_sha256": "904629A4350DC526E576E4DE88768FCDD8DFF722FB1AD4950C950A234D4F46E3",
       "status": "transplanted_unbuilt",
       "reasons": []
@@ -8950,7 +8950,7 @@
       "original_relative": "SourceAssets/see_normal.png",
       "kind": "asset",
       "source_sha256": "C27B13B2CF090268B01A1E48F2C7748253FEA5F6F8DEB56BF37396422D9078C7",
-      "output": "src/Plugin.Wpf/Themes/Assets/Native/Input/VisionUi/SourceAssets/see_normal.png",
+      "output": "src/Plugin.Wpf/Themes/Assets/Native/Input/SourceControls/SourceAssets/see_normal.png",
       "output_sha256": "C27B13B2CF090268B01A1E48F2C7748253FEA5F6F8DEB56BF37396422D9078C7",
       "status": "transplanted_unbuilt",
       "reasons": []

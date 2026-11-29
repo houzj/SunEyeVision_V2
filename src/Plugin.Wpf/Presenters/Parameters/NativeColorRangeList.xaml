@@ -8,9 +8,9 @@
     <ResourceDictionary>
       <ResourceDictionary.MergedDictionaries>
         <localization:LocalizationResources />
-        <ResourceDictionary Source="/SunEyeVision.Plugin.Wpf;component/Themes/Native/Input/VisionUi/SourceScrollBars.xaml" />
-        <ResourceDictionary Source="/SunEyeVision.Plugin.Wpf;component/Themes/Native/Input/VisionUi/SourceComboBoxes.xaml" />
-        <ResourceDictionary Source="/SunEyeVision.Plugin.Wpf;component/Themes/Native/Input/VisionUi/SourceBottomButtons.xaml" />
+        <ResourceDictionary Source="/SunEyeVision.Plugin.Wpf;component/Themes/Native/Input/SourceControls/SourceScrollBars.xaml" />
+        <ResourceDictionary Source="/SunEyeVision.Plugin.Wpf;component/Themes/Native/Input/SourceControls/SourceComboBoxes.xaml" />
+        <ResourceDictionary Source="/SunEyeVision.Plugin.Wpf;component/Themes/Native/Input/SourceControls/SourceBottomButtons.xaml" />
       </ResourceDictionary.MergedDictionaries>
 
       <!-- 对齐原厂 UserScrollView：ListView 项为四色边框 + 54x54 颜色圆 + 启用勾选 + 悬停删除。 -->

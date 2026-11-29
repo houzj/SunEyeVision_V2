@@ -118,7 +118,7 @@ public sealed class ToolDeclarationExtensionsTests
     {
         var manifest = Build(
             new[] { new ToolParameterDeclaration("area", "区域", "ROI区域", DataType.Integer, 0L) },
-            sections: new[] { new ToolSectionDeclaration("基本参数", "ROI区域", vmCategory: "Tab_ROI Area") });
+            sections: new[] { new ToolSectionDeclaration("基本参数", "ROI区域", sourceCategory: "Tab_ROI Area") });
         var layout = ManifestCompiler.SettingsSchema(manifest).Presentation!.Fields
             .Single(field => field.FieldId == "area").Layout!;
         Assert.Equal("基本参数", layout.Page);

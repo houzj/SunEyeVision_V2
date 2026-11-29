@@ -100,7 +100,7 @@ public class CommentBox : Control
 		isIniting = true;
 	}
 
-	public CommentBox(VMCommentInfo info)
+	public CommentBox(CanvasCommentInfo info)
 		: this()
 	{
 		Name = info.Name;
@@ -290,7 +290,7 @@ public class CommentBox : Control
 
 	private void UpdateToData(CommentBox box)
 	{
-		VMCommentInfo vMCommentInfo = new VMCommentInfo();
+		CanvasCommentInfo vMCommentInfo = new CanvasCommentInfo();
 		vMCommentInfo.Name = box.Name;
 		vMCommentInfo.Text = box.CommentText;
 		vMCommentInfo.Width = box.Width;

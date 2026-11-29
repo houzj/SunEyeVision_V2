@@ -668,7 +668,7 @@ public class ItemsPage : ListView, INotifyPropertyChanged
 
 	private void AddCommentBox(Rect targetRect)
 	{
-		VMCommentInfo vMCommentInfo = new VMCommentInfo();
+		CanvasCommentInfo vMCommentInfo = new CanvasCommentInfo();
 		vMCommentInfo.Width = targetRect.Width;
 		vMCommentInfo.Height = targetRect.Height;
 		vMCommentInfo.Text = AppLocalizationService.GetLang(CommentBox.CommentDefaultText);

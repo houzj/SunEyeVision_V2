@@ -39,14 +39,14 @@
       <Setter.Value>
         <ControlTemplate TargetType="{x:Type ToggleButton}">
           <Grid HorizontalAlignment="Stretch" VerticalAlignment="Stretch" Background="#00FFFFFF">
-            <Image Name="icon" Height="16" Width="16" Source="pack://application:,,,/SunEyeVision.Plugin.Wpf;component/Themes/Assets/Native/Input/VisionUi/SourceAssets/combo_ic_triangle_normal.png" VerticalAlignment="Bottom" HorizontalAlignment="Right" />
+            <Image Name="icon" Height="16" Width="16" Source="pack://application:,,,/SunEyeVision.Plugin.Wpf;component/Themes/Assets/Native/Input/SourceControls/SourceAssets/combo_ic_triangle_normal.png" VerticalAlignment="Bottom" HorizontalAlignment="Right" />
           </Grid>
           <ControlTemplate.Triggers>
             <Trigger Property="UIElement.IsMouseOver" Value="True">
-              <Setter TargetName="icon" Property="Image.Source" Value="pack://application:,,,/SunEyeVision.Plugin.Wpf;component/Themes/Assets/Native/Input/VisionUi/SourceAssets/combo_ic_triangle_click.png" />
+              <Setter TargetName="icon" Property="Image.Source" Value="pack://application:,,,/SunEyeVision.Plugin.Wpf;component/Themes/Assets/Native/Input/SourceControls/SourceAssets/combo_ic_triangle_click.png" />
             </Trigger>
             <DataTrigger Value="True" Binding="{Binding IsChecked, RelativeSource={RelativeSource Self}}">
-              <Setter TargetName="icon" Property="Image.Source" Value="pack://application:,,,/SunEyeVision.Plugin.Wpf;component/Themes/Assets/Native/Input/VisionUi/SourceAssets/combo_ic_triangle_click.png" />
+              <Setter TargetName="icon" Property="Image.Source" Value="pack://application:,,,/SunEyeVision.Plugin.Wpf;component/Themes/Assets/Native/Input/SourceControls/SourceAssets/combo_ic_triangle_click.png" />
             </DataTrigger>
           </ControlTemplate.Triggers>
         </ControlTemplate>
@@ -688,29 +688,29 @@
       <Setter.Value>
         <ControlTemplate TargetType="{x:Type RadioButton}">
           <Border Name="path" CornerRadius="4" BorderThickness="1" BorderBrush="#00FFFFFF" Background="#00FFFFFF">
-            <Image Name="Image" Stretch="Uniform" Source="pack://application:,,,/SunEyeVision.Plugin.Wpf;component/Themes/Assets/Native/Input/VisionUi/SourceAssets/ic_清空图片_normal.png" HorizontalAlignment="Left" />
+            <Image Name="Image" Stretch="Uniform" Source="pack://application:,,,/SunEyeVision.Plugin.Wpf;component/Themes/Assets/Native/Input/SourceControls/SourceAssets/ic_清空图片_normal.png" HorizontalAlignment="Left" />
           </Border>
           <ControlTemplate.Triggers>
             <Trigger Property="ToggleButton.IsChecked" Value="True">
               <Setter TargetName="path" Value="{DynamicResource Col_Theme}" Property="Border.BorderBrush" />
-              <Setter TargetName="Image" Property="Image.Source" Value="pack://application:,,,/SunEyeVision.Plugin.Wpf;component/Themes/Assets/Native/Input/VisionUi/SourceAssets/ic_清空图片_click.png" />
+              <Setter TargetName="Image" Property="Image.Source" Value="pack://application:,,,/SunEyeVision.Plugin.Wpf;component/Themes/Assets/Native/Input/SourceControls/SourceAssets/ic_清空图片_click.png" />
             </Trigger>
             <Trigger Property="UIElement.IsFocused" Value="True">
               <Setter TargetName="path" Value="{DynamicResource Col_Theme}" Property="Border.BorderBrush" />
-              <Setter TargetName="Image" Property="Image.Source" Value="pack://application:,,,/SunEyeVision.Plugin.Wpf;component/Themes/Assets/Native/Input/VisionUi/SourceAssets/ic_清空图片_click.png" />
+              <Setter TargetName="Image" Property="Image.Source" Value="pack://application:,,,/SunEyeVision.Plugin.Wpf;component/Themes/Assets/Native/Input/SourceControls/SourceAssets/ic_清空图片_click.png" />
             </Trigger>
             <Trigger Property="UIElement.IsMouseOver" Value="True">
               <Setter TargetName="path" Value="{DynamicResource Col_Theme}" Property="Border.BorderBrush" />
-              <Setter TargetName="Image" Property="Image.Source" Value="pack://application:,,,/SunEyeVision.Plugin.Wpf;component/Themes/Assets/Native/Input/VisionUi/SourceAssets/ic_清空图片_click.png" />
+              <Setter TargetName="Image" Property="Image.Source" Value="pack://application:,,,/SunEyeVision.Plugin.Wpf;component/Themes/Assets/Native/Input/SourceControls/SourceAssets/ic_清空图片_click.png" />
             </Trigger>
             <Trigger Property="IsPressed" Value="True">
               <Setter TargetName="path" Property="Border.BorderBrush" Value="#FFD6D5D4" />
-              <Setter TargetName="Image" Property="Image.Source" Value="pack://application:,,,/SunEyeVision.Plugin.Wpf;component/Themes/Assets/Native/Input/VisionUi/SourceAssets/ic_清空图片_click.png" />
+              <Setter TargetName="Image" Property="Image.Source" Value="pack://application:,,,/SunEyeVision.Plugin.Wpf;component/Themes/Assets/Native/Input/SourceControls/SourceAssets/ic_清空图片_click.png" />
             </Trigger>
             <Trigger Property="IsEnabled" Value="False">
               <Setter TargetName="path" Property="Border.BorderBrush" Value="#4CA9A9A9" />
               <Setter TargetName="path" Property="Border.Background" Value="#4CD5D6D4" />
-              <Setter TargetName="Image" Property="Image.Source" Value="pack://application:,,,/SunEyeVision.Plugin.Wpf;component/Themes/Assets/Native/Input/VisionUi/SourceAssets/ic_清空图片_disable.png" />
+              <Setter TargetName="Image" Property="Image.Source" Value="pack://application:,,,/SunEyeVision.Plugin.Wpf;component/Themes/Assets/Native/Input/SourceControls/SourceAssets/ic_清空图片_disable.png" />
               <Setter Property="Foreground" Value="#66666666" />
             </Trigger>
           </ControlTemplate.Triggers>
@@ -773,17 +773,17 @@
                     <Setter.Value>
                       <ControlTemplate TargetType="{x:Type ToggleButton}">
                         <Grid>
-                          <Image Name="icon" Stretch="None" Source="pack://application:,,,/SunEyeVision.Plugin.Wpf;component/Themes/Assets/Native/Input/VisionUi/SourceAssets/ic_tab_downarrow_normal.png" />
+                          <Image Name="icon" Stretch="None" Source="pack://application:,,,/SunEyeVision.Plugin.Wpf;component/Themes/Assets/Native/Input/SourceControls/SourceAssets/ic_tab_downarrow_normal.png" />
                         </Grid>
                         <ControlTemplate.Triggers>
                           <Trigger Property="IsEnabled" Value="False">
-                            <Setter TargetName="icon" Property="Image.Source" Value="pack://application:,,,/SunEyeVision.Plugin.Wpf;component/Themes/Assets/Native/Input/VisionUi/SourceAssets/ic_tab_downarrow_disable.png" />
+                            <Setter TargetName="icon" Property="Image.Source" Value="pack://application:,,,/SunEyeVision.Plugin.Wpf;component/Themes/Assets/Native/Input/SourceControls/SourceAssets/ic_tab_downarrow_disable.png" />
                           </Trigger>
                           <Trigger Property="UIElement.IsMouseOver" Value="True">
-                            <Setter TargetName="icon" Property="Image.Source" Value="pack://application:,,,/SunEyeVision.Plugin.Wpf;component/Themes/Assets/Native/Input/VisionUi/SourceAssets/ic_tab_downarrow_hover.png" />
+                            <Setter TargetName="icon" Property="Image.Source" Value="pack://application:,,,/SunEyeVision.Plugin.Wpf;component/Themes/Assets/Native/Input/SourceControls/SourceAssets/ic_tab_downarrow_hover.png" />
                           </Trigger>
                           <Trigger Property="ToggleButton.IsChecked" Value="true">
-                            <Setter TargetName="icon" Property="Image.Source" Value="pack://application:,,,/SunEyeVision.Plugin.Wpf;component/Themes/Assets/Native/Input/VisionUi/SourceAssets/ic_tab_downarrow_click.png" />
+                            <Setter TargetName="icon" Property="Image.Source" Value="pack://application:,,,/SunEyeVision.Plugin.Wpf;component/Themes/Assets/Native/Input/SourceControls/SourceAssets/ic_tab_downarrow_click.png" />
                           </Trigger>
                         </ControlTemplate.Triggers>
                       </ControlTemplate>

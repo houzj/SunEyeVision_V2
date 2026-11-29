@@ -2,6 +2,6 @@
   <ResourceDictionary.MergedDictionaries>
     <ResourceDictionary Source="/SunEyeVision.Plugin.Wpf;component/Themes/Native/Display/PresentationControls/themes/generic.xaml" />
     <ResourceDictionary Source="/SunEyeVision.Plugin.Wpf;component/Themes/Native/Display/ImageViewport/themes/generic.xaml" />
-    <ResourceDictionary Source="/SunEyeVision.Plugin.Wpf;component/Themes/Native/Display/VisionUi/SourceColorPickerStyles.xaml" />
+    <ResourceDictionary Source="/SunEyeVision.Plugin.Wpf;component/Themes/Native/Display/SourceControls/SourceColorPickerStyles.xaml" />
   </ResourceDictionary.MergedDictionaries>
 </ResourceDictionary>

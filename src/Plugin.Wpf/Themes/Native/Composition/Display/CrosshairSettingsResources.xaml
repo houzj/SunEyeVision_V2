@@ -2,7 +2,7 @@
 <ResourceDictionary.MergedDictionaries>
 <ResourceDictionary Source="/SunEyeVision.Plugin.Wpf;component/Themes/Native/Localization/zh-cn.xaml"/>
 <ResourceDictionary Source="/SunEyeVision.Plugin.Wpf;component/Themes/Native/OriginalTheme.xaml"/>
-<ResourceDictionary Source="/SunEyeVision.Plugin.Wpf;component/Themes/Native/Input/VisionUi/SourceScrollBars.xaml"/>
+<ResourceDictionary Source="/SunEyeVision.Plugin.Wpf;component/Themes/Native/Input/SourceControls/SourceScrollBars.xaml"/>
 </ResourceDictionary.MergedDictionaries>
   <Style x:Key="ListViewStyle1" TargetType="{x:Type ListView}">
     <Setter Property="Background" Value="{DynamicResource {x:Static SystemColors.WindowBrushKey}}" />

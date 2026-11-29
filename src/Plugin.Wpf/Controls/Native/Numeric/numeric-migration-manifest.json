@@ -1315,43 +1315,43 @@
   "resource_uri_map": [
     {
       "source": "D:\\MyWork\\REA逆向测试\\analysis\\selfdev-support\\VM-CONTROL-BLOB-ASSEMBLY-20261024\\root\\current-xmlui\\Apps.XmlUI.ParamTabControl\\NumericControl.xaml",
-      "target_uri": "/SunEyeVision.Plugin.Wpf;component/Controls/Native/Numeric/AppsXmlUi/NumericControl.xaml"
+      "target_uri": "/SunEyeVision.Plugin.Wpf;component/Controls/Native/Numeric/ParamTabControl/NumericControl.xaml"
     },
     {
       "source": "D:\\MyWork\\REA逆向测试\\analysis\\selfdev-support\\VM-CONTROL-BLOB-ASSEMBLY-20261024\\root\\current-xmlui\\Apps.XmlUI.ParamTabControl\\SliderArrange.xaml",
-      "target_uri": "/SunEyeVision.Plugin.Wpf;component/Controls/Native/Numeric/AppsXmlUi/SliderArrange.xaml"
+      "target_uri": "/SunEyeVision.Plugin.Wpf;component/Controls/Native/Numeric/ParamTabControl/SliderArrange.xaml"
     },
     {
       "source": "D:\\MyWork\\REA逆向测试\\analysis\\selfdev-support\\VM-CONTROL-BLOB-ASSEMBLY-20261024\\root\\current-xmlui\\Apps.XmlUI.ParamTabControl\\SliderArrangeFloat.xaml",
-      "target_uri": "/SunEyeVision.Plugin.Wpf;component/Controls/Native/Numeric/AppsXmlUi/SliderArrangeFloat.xaml"
+      "target_uri": "/SunEyeVision.Plugin.Wpf;component/Controls/Native/Numeric/ParamTabControl/SliderArrangeFloat.xaml"
     },
     {
       "source": "D:\\MyWork\\REA逆向测试\\analysis\\selfdev-support\\VM-CONTROL-BLOB-ASSEMBLY-20261024\\root\\current-xmlui\\Apps.XmlUI.ParamTabControl\\SliderArrangeDictionary.xaml",
-      "target_uri": "/SunEyeVision.Plugin.Wpf;component/Themes/Native/Numeric/AppsXmlUi/SliderArrangeDictionary.xaml"
+      "target_uri": "/SunEyeVision.Plugin.Wpf;component/Themes/Native/Numeric/ParamTabControl/SliderArrangeDictionary.xaml"
     },
     {
       "source": "D:\\MyWork\\REA逆向测试\\analysis\\selfdev-support\\VM-CONTROL-BLOB-ASSEMBLY-20261024\\root\\current-xmlui\\Apps.XmlUI.ParamTabControl\\SliderArrangePoint.xaml",
-      "target_uri": "/SunEyeVision.Plugin.Wpf;component/Controls/Native/Numeric/AppsXmlUi/SliderArrangePoint.xaml"
+      "target_uri": "/SunEyeVision.Plugin.Wpf;component/Controls/Native/Numeric/ParamTabControl/SliderArrangePoint.xaml"
     },
     {
       "source": "D:\\MyWork\\REA逆向测试\\analysis\\decompiled\\VM.PcUI\\HikPcUI.ListView\\NumericControl.xaml",
-      "target_uri": "/SunEyeVision.Plugin.Wpf;component/Controls/Native/Numeric/PcUi/NumericControl.xaml"
+      "target_uri": "/SunEyeVision.Plugin.Wpf;component/Controls/Native/Numeric/ListView/NumericControl.xaml"
     },
     {
       "source": "D:\\MyWork\\REA逆向测试\\analysis\\decompiled\\VM.PcUI\\HikPcUI.ListView\\SliderArrange.xaml",
-      "target_uri": "/SunEyeVision.Plugin.Wpf;component/Controls/Native/Numeric/PcUi/SliderArrange.xaml"
+      "target_uri": "/SunEyeVision.Plugin.Wpf;component/Controls/Native/Numeric/ListView/SliderArrange.xaml"
     },
     {
       "source": "D:\\MyWork\\REA逆向测试\\analysis\\decompiled\\VM.PcUI\\HikPcUI.ListView\\SliderArrangeFloat.xaml",
-      "target_uri": "/SunEyeVision.Plugin.Wpf;component/Controls/Native/Numeric/PcUi/SliderArrangeFloat.xaml"
+      "target_uri": "/SunEyeVision.Plugin.Wpf;component/Controls/Native/Numeric/ListView/SliderArrangeFloat.xaml"
     },
     {
       "source": "D:\\MyWork\\REA逆向测试\\analysis\\decompiled\\VM.PcUI\\HikPcUI.ListView\\SliderArrangeDictionary.xaml",
-      "target_uri": "/SunEyeVision.Plugin.Wpf;component/Themes/Native/Numeric/PcUi/SliderArrangeDictionary.xaml"
+      "target_uri": "/SunEyeVision.Plugin.Wpf;component/Themes/Native/Numeric/ListView/SliderArrangeDictionary.xaml"
     },
     {
       "source": "D:\\MyWork\\REA逆向测试\\analysis\\decompiled\\VM.PcUI\\HikPcUI.Controls\\NumericUpDown.xaml",
-      "target_uri": "/SunEyeVision.Plugin.Wpf;component/Controls/Native/Numeric/PcUiControls/NumericUpDown.xaml"
+      "target_uri": "/SunEyeVision.Plugin.Wpf;component/Controls/Native/Numeric/Controls/NumericUpDown.xaml"
     },
     {
       "source": "D:\\MyWork\\REA逆向测试\\analysis\\decompiled\\VM.PcUI\\controls\\commomdictionary.xaml",
@@ -1359,7 +1359,7 @@
     },
     {
       "source": "D:\\MyWork\\REA逆向测试\\src\\VisionUi\\SourceSliderDictionary.xaml",
-      "target_uri": "/SunEyeVision.Plugin.Wpf;component/Themes/Native/Numeric/VisionUi/SourceSliderDictionary.xaml"
+      "target_uri": "/SunEyeVision.Plugin.Wpf;component/Themes/Native/Numeric/SourceControls/SourceSliderDictionary.xaml"
     },
     {
       "source": "D:\\MyWork\\REA逆向测试\\analysis\\decompiled\\VM.Controls\\controls\\numericupdown\\themes\\generic.xaml",

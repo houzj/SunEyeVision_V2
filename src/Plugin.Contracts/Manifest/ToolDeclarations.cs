@@ -49,12 +49,12 @@ public sealed record ToolInputPresentation
 
 /// <summary>
 /// 参数分组声明（原厂 <c>Category</c>）。渲染只认 <see cref="Page"/> + <see cref="Section"/>；
-/// <see cref="VmCategory"/> 保留原厂 <c>Category/@Name</c> 用于逐字对齐校验（UI 不读）。
+/// <see cref="SourceCategory"/> 保留原厂 <c>Category/@Name</c> 用于逐字对齐校验（UI 不读）。
 /// </summary>
 public sealed record ToolSectionDeclaration
 {
     public ToolSectionDeclaration(string page, string section, bool noHeader = false,
-        bool canTriggerRun = false, string? vmCategory = null,
+        bool canTriggerRun = false, string? sourceCategory = null,
         // 原厂 SubscribeVisible：本分组内参数是否允许订阅（变量/引用）来源。
         bool allowReference = true)
     {
@@ -65,7 +65,7 @@ public sealed record ToolSectionDeclaration
         NoHeader = noHeader;
         CanTriggerRun = canTriggerRun;
         AllowReference = allowReference;
-        VmCategory = string.IsNullOrWhiteSpace(vmCategory) ? null : vmCategory;
+        SourceCategory = string.IsNullOrWhiteSpace(sourceCategory) ? null : sourceCategory;
     }
 
     public string Page { get; }
@@ -77,7 +77,7 @@ public sealed record ToolSectionDeclaration
     /// <summary>原厂 SubscribeVisible：本分组参数是否允许订阅来源。</summary>
     public bool AllowReference { get; }
     /// <summary>原厂 <c>Category/@Name</c>，仅用于对齐校验。</summary>
-    public string? VmCategory { get; }
+    public string? SourceCategory { get; }
 }
 
 /// <summary>

@@ -1,3 +1,10 @@
+**2026-11-30 命名合规第二批：VM / VisionMaster / Hik 三类痕迹清完**：
+口径按用户澄清收窄——只避明显的产品名（`VM`、`VisionMaster`、`Hik`），`ParamTab`/`ListView`/`ParamTabControl` 这类通用名即使与原厂同名也不改。据此不再做"为避同名而改名"。
+本批改动：7 个 `VisionUi` 目录 → `SourceControls`（命名空间 + 资源路径 87 处）；`AppsXmlUi` ×2 → `ParamTabControl`；`PcUi`/`PcUiControls` → `ListView`/`Controls`（这两个目录内部命名空间本来已是 `Interaction.ListView`/`Interaction.Controls`）；`AppsColorFun/ThemeColors` 扁平为 `ThemeColors`；`VisionMaster.ParamTab` ×2 → `ParamTabPanel`；XAML 前缀 `vmBaseControls`/`vmInputBase` → `nativeControls`/`nativeInputBase`（10 个 XAML）；契约属性 `VmCategory` → `SourceCategory`（XML 属性 `vmCategory` → `sourceCategory`，同步 `ImageSourceParameters.xml` 3 处、`PixelCountManifest.cs` 3 处、`ToolDeclarationExtensionsTests` 1 处）；`VMCommentInfo` → `CanvasCommentInfo`；`ic_vm_*.png` ×6 → `ic_se_*.png`（当前 0 引用）。
+保留不改（各有理由）：① 注释/文档里的原件出处（`Ported from VMControls.WPF.dll SHA256 99FFA4…`、`VmModule.PasteParam`、`VmProcedure.cs:846-856`）——AGENTS 要求保留的来源与 SHA 证据链；② 相机厂商检测字符串 `"Hikvision"`/`"Hikrobot"`——比对设备上报的真实厂商名，改了相机就发现不了；③ 标定板文案 `HikRobot I Calibration Board`——随 B9 多语言批统一中性化。
+`.pending` 迁移源里仍有 `HikImageView`/`HikCoverCircle2`/`VmModule` 等（68 个文件，不参与编译），已在台账 12.4 增加第 ⑤ 步：转正时必须同批改成中性名。
+验证：全量 Release 0 错误；`UI.Framework` 181/181；`Plugin.SDK.Tests` 345/345（需注入 `SUNEYE_ROOT_TEST_PAYLOAD` + `S2_CASE_ROOT`，裸跑报"缺少正式载荷/测试数据目录"属环境不属缺陷）。另核对 XAML 331 条 `component/` 合并路径与磁盘一一对应，缺失的 11 条全部指向未转正的 `.pending` 样式族（`togglebuttonstyle`/`normalbuttonstyle`/`listviewcomboboxstyle`/`paramusercontroldatatemplate` 四族，实测 2071 个资源键里没有对应 `.baml`），与改名无关；`roiselectdatatemplate` 当前无消费者，属潜伏缺陷，已登记为 B2 接线前的前置条件。
+
 **2026-11-30 命名与依赖合规核查（B2 前置，台账新增 12.5）**：
 三项核查结论：① **无任何原厂 DLL 依赖或复制**——`src` 下 `using Apps.*`/`using VM.*`/`using VMControls.*`/`using HikPcUI` 命中 0；`*.csproj` 无指向 `Program Files` 或原厂程序集的 `Reference`（命中项只是 NuGet 缓存路径与相机厂商 MVS SDK 路径）；`libs/` 只有 `halcon`。所有原厂源码都是"复制进仓再改名"。
 ② **修 1 处运行时隐患**：`roiselectdatatemplate.xaml` 残留 `<ResourceDictionary Source="/Apps.PcUI;component/Styles/PcUIStyle.xaml" />`——编译期不报错（运行时才解析），已删除；其余 8 个合并项本来就指向我方 `SunEyeVision.Plugin.Wpf`。

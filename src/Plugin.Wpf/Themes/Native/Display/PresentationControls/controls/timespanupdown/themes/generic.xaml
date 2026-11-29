@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:themes="clr-namespace:SunEyeVision.Plugin.Wpf.Native.Display.PresentationControls.Themes" xmlns:local="clr-namespace:SunEyeVision.Plugin.Wpf.Native.Display.PresentationControls" xmlns:vmInputBase="clr-namespace:SunEyeVision.Plugin.Wpf.Native.Display.PresentationControls.Primitives" xmlns:primitives="clr-namespace:SunEyeVision.Plugin.Wpf.Native.Display.PresentationControls.Primitives">
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:themes="clr-namespace:SunEyeVision.Plugin.Wpf.Native.Display.PresentationControls.Themes" xmlns:local="clr-namespace:SunEyeVision.Plugin.Wpf.Native.Display.PresentationControls" xmlns:nativeInputBase="clr-namespace:SunEyeVision.Plugin.Wpf.Native.Display.PresentationControls.Primitives" xmlns:primitives="clr-namespace:SunEyeVision.Plugin.Wpf.Native.Display.PresentationControls.Primitives">
   <DataTemplate x:Key="DefaultWatermarkTemplate">
     <ContentControl Foreground="#FF808080" Focusable="False" Margin="0,0,3,0" Content="{Binding}" />
   </DataTemplate>

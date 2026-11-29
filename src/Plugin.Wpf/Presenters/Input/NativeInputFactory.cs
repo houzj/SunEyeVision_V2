@@ -16,7 +16,7 @@ public static class NativeInputFactory
     {
         var combo=new ComboBox{Height=30,IsEditable=false,HorizontalAlignment=HorizontalAlignment.Stretch};
         combo.Resources.MergedDictionaries.Add(OriginalThemeResources.Shared);
-        foreach(var name in new[]{"Themes/Native/Input/VisionUi/SourceScrollBars.xaml","Themes/Native/Input/VisionUi/SourceComboBoxes.xaml"})
+        foreach(var name in new[]{"Themes/Native/Input/SourceControls/SourceScrollBars.xaml","Themes/Native/Input/SourceControls/SourceComboBoxes.xaml"})
             combo.Resources.MergedDictionaries.Add(OriginalThemeResources.NativeInput(name));
         combo.SetResourceReference(FrameworkElement.StyleProperty,"ListViewComboBoxStyle");
         combo.SetValue(EnumerationTextScopeProperty,new NativeEnumerationTextScope(combo));

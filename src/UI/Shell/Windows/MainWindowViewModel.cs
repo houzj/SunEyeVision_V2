@@ -2276,6 +2276,15 @@ SplitterPosition = position;
             if (!changed) return;
             var proposal = SunEyeVision.Application.Editing.DocumentEditProposal.Prepare(host, variables: draft, token: null);
             session.CommitEdit(proposal);
+
+            var emptyGroups = dialog.VarItemGroups.Select(group => group.Name)
+                .Where(name => !items.Any(item => item.VarGroupInfo == name))
+                .ToList();
+            if (emptyGroups.Count > 0)
+            {
+                ThemeMessageDialog.Show($"空分组（{string.Join("、", emptyGroups)}）不会保存：方案只记录变量所属的分组。", "全局变量",
+                    MessageBoxButton.OK, ThemeMessageDialog.MessageIcon.Info);
+            }
         }
 
         /// <summary>变量在窗口里的原始名称：改过名的用 <c>strOldName</c> 定位宿主条目。</summary>

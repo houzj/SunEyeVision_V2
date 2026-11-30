@@ -876,7 +876,8 @@ ROIControlBase.CompleteDraw(circleCaliperROI, rOIItemsPage);</code></pre>
     <tbody>
         <tr><td><code>SelectType=="Mul"</code></td><td>直接 return，不清任何旧项</td><td><code>ROISelecter.cs:2555-2558</code>（<code>ClearOldROI</code>）、<code>:2499-2502</code>（<code>ReplaceOldROI</code>）</td></tr>
         <tr><td>非 Mul 且 <code>_roiTypeWithSelectMap</code> 非空</td><td>取 <code>LastOrDefault(p != newROI &amp;&amp; p.GetType() == newROI.GetType())</code>，只移除这一个同类型旧项</td><td><code>ROISelecter.cs:2559-2563</code></td></tr>
-        <tr><td>非 Mul 且映射为空</td><td><code>RemoveRange(0, IndexOf(newROI))</code>：删掉新项之前的全部旧项</td><td><code>ROISelecter.cs:2564-2571</code></td></tr>
+        <tr><td>非 Mul 且映射为空</td><td><code>RemoveRange(0, IndexOf(newROI))</code>：删掉新项之前的全部旧项（<code>AddROI</code> 已先把新项加到末尾，等价「只保留最新一条」）</td><td><code>ROISelecter.cs:2564-2571</code>；<code>ImageViewBox.xaml.cs:2244-2257</code></td></tr>
+        <tr><td>映射何时为空</td><td><code>InitMap()</code>：<code>SelectType.Split(' ')</code> 长度 ≤ 1 直接 return，<code>_roiTypeWithSelectMap</code> 保持空。圆查找 <code>SelectType=Single</code> 即属此类</td><td><code>ROISelecter.cs:1077-1084</code>；<code>IMVSCircleFindModuAlgorithmTab.xml:20</code></td></tr>
         <tr><td>卡尺数量继承</td><td>新卡尺覆盖旧卡尺时 <code>caliper.CaliperNum = caliper2.CaliperNum</code></td><td><code>ROISelecter.cs:2572-2575</code>（<code>ClearOldROI</code>）、<code>:2510-2513</code>（<code>ReplaceOldROI</code>）</td></tr>
         <tr><td>替换后的排序</td><td><code>ReplaceOldROI</code> 按 <code>Label</code> 数值决定 <code>Add</code> 到末尾还是 <code>Insert(0)</code></td><td><code>ROISelecter.cs:2515-2523</code></td></tr>
         <tr><td>屏蔽区</td><td><code>ClearOldROI</code> 空实现 → 永不清除，可多个</td><td><code>ROISelecter_Extern.cs:19-21</code></td></tr>
@@ -919,6 +920,20 @@ ROIControlBase.CompleteDraw(circleCaliperROI, rOIItemsPage);</code></pre>
         <tr><td>5</td><td>数量上限</td><td><code>RoiMaxNum=8</code> + 上限提示文案</td><td>待核（我方 <code>MaximumItems</code> 来自文档组声明）</td><td>第 2 批附带</td></tr>
     </tbody>
 </table>
+<p><strong>E. 绘制完成的原厂完整时序（本轮补证）</strong></p>
+<table>
+    <thead><tr><th>#</th><th>动作</th><th>证据</th></tr></thead>
+    <tbody>
+        <tr><td>1</td><td>控件把手势结果交给页面：<code>CompleteDraw(model, page)</code></td><td><code>CircleCaliperROI.cs:264</code>；<code>ROIControlBase.cs:135-139</code></td></tr>
+        <tr><td>2</td><td>页面只转发：<code>CompleteDrawSubstitute(data)</code> → 触发 <code>DrawSubstituteComplete</code></td><td><code>ROIItemsPage.cs:219-226</code></td></tr>
+        <tr><td>3</td><td><code>ImageViewBox</code> 接收：<code>IsDrawingOfROI=false</code> → <code>AddROI(roi)</code></td><td><code>ImageViewBox.xaml.cs:2065-2077</code></td></tr>
+        <tr><td>4</td><td><b>先把新项加进列表</b>：<code>ROIList.Add(roi)</code>；随后 <code>RoiAddCommand.Execute(roi)</code></td><td><code>ImageViewBox.xaml.cs:2244-2257</code></td></tr>
+        <tr><td>5</td><td>命令进 <code>ROISelecter.AddROICommandExecute</code>：<code>NormalizeRoiAdd</code> → <code>SelectROI</code> → <code>NormalizeSelectRoiIcon</code></td><td><code>ROISelecter.cs:2528-2533</code></td></tr>
+        <tr><td>6</td><td><code>NormalizeRoiAdd</code> 顺序：上限判定 → <code>InitRoi</code> → <code>ClearOldROI</code>（清旧）→ <code>AddLabel</code> → <code>SetValue</code> → <code>NormalizeEndDrawRoi</code></td><td><code>ROISelecter.cs:2527-2545</code></td></tr>
+        <tr><td>7</td><td>选中回执：<code>DoRoiSelect</code>：<code>StopDrawROI</code> → <code>ClearOtherROIGroup</code>（只清其它 ROISelecter 的选中）→ <code>CurROIData=roi</code> → <code>ClearSelected</code> → <code>SelectRoiIcon</code></td><td><code>ROISelecter.cs:2665-2686</code></td></tr>
+    </tbody>
+</table>
+<p><strong>F. 我方契约与本条原厂语义的冲突（必须先解决再改）</strong>：<code>NativeRoiSession.ValidateAcceptanceCore</code> 对 <code>Create</code> 要求 <code>result.Affected.Count==1</code>（<code>NativeRoiSession.cs:535</code>）且「不得改动其他区域」（<code>:544-546</code>）。原厂是可变列表上的「先 Add 新项、再删旧项」，一次手势会改变多个对象。上一轮把删除逻辑塞进 <code>RoiDocumentStore.TryApply</code> 的 Create 分支后，实机立即抛 <code>单对象提案必须回传一个受影响对象</code>（错误窗口已抓，栈 <code>ValidateAcceptanceCore:535</code> ← <code>CompleteDraw:431</code>），已回退。正确做法是<b>放宽 Create 的校验语义</b>（允许同组旧项一并移除、<code>Affected</code> 列全部移除项 + 新项），而不是在文档库层私自删行。</p>
 <p><strong>下一步</strong>：按上表 1→4 顺序迁移；每批改完只构建受影响项目并实机验证该项，不再跨批混改。</p>
 <h2>十三、变更记录</h2>
 <ul>

@@ -65,4 +65,23 @@ public sealed class NativeStyleDictionaryLoadTests
         Assert.NotNull(page.Template);
         Assert.NotNull(panel.Content);
     });
+
+    /// <summary>
+    /// 原厂节点模板必须能整体加载，并能按形状键取到节点外观模板。
+    /// 模板内若有未定义键或指向不存在类型的触发器，编译期不报错、加载即抛。
+    /// </summary>
+    [Fact]
+    public void Native_node_template_loads_and_exposes_shape_templates() => WpfTestDispatcher.Invoke(() =>
+    {
+        var dictionary = new ResourceDictionary
+        {
+            Source = new Uri("/SunEyeVision.Plugin.Wpf;component/Themes/Native/Input/WorkspaceControls/base/diagramitemtemplate.xaml", UriKind.Relative)
+        };
+
+        Assert.NotEmpty(dictionary.Keys.Cast<object>());
+        foreach (var shape in new[] { "NORMAL", "Square", "GROUP", "PROCESS", "NONE" })
+        {
+            Assert.NotNull(dictionary[shape]);
+        }
+    });
 }

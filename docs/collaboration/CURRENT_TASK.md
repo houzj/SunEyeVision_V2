@@ -1,3 +1,13 @@
+**2026-11-30 原厂节点模板转正并可加载（路线③第一批）**：
+新增 `DiagramNodeHost : ContentControl`（`WorkspaceControls.Base`），承接 12 个依赖属性；`MaxNameLenth` 按原件做成**静态常量 64**（模板里 `MaxLength="{x:Static …MaxNameLenth}"`，不是 DP）。
+迁 `HeadReNameTextBox`（原件 `Apps.PcUI`，ilspycmd 反编译）：`IsReName` 置 true → `Focus()+SelectAll()`，落回 false → `UpdateSource()`；未 `OverrideStyleKey`（本仓无其默认样式字典）。
+转正 `diagramitemtemplate.xaml`（1863 行）+ `commonstyle.xaml`（26 行）。模板改造 8 项：删 4 个无引用 Connector 资源块、`local:DiagramItem`→`DiagramNodeHost`（69 处）、删 2 处 `AncestorType=ItemsPage` Setter、删 3 条依赖 `IVmModule` 附加属性的 `NextItemsSource`、删 6 条 `Attached:*` Setter + 2 处附加事件属性、`OpenProcedureCommand` 改挂宿主、外链 `MenuItemStyle` 换本仓、24 处 `/SharedStyles;component/Resources/*.png` 换本仓资产。
+**两处运行时才炸的引用**：① `commonstyle.xaml` 仍是 `.pending`；② 15 张图走原厂 `SharedStyles` 程序集，编译期不校验、加载即 `FileNotFoundException`。
+**一处如实未接**：原件 `CodeManager.IsAdmin=False` 时隐藏右键菜单，本仓权限模型未建（台账「权限只读态」待决），该 `DataTrigger` 删除并留注释。
+用例 `Native_node_template_loads_and_exposes_shape_templates`：整体加载 + 取到 NORMAL/Square/GROUP/PROCESS/NONE 五个形状模板。
+验证：全量 Release 0 错误；`Scope=Framework` 199/199。
+下一批：画布把节点内容换成 `DiagramNodeHost` + `CanvasNodeVisualAdapter`，实机截图与原厂对比。
+
 **2026-11-30 路线③落地第一步：节点视觉适配层 + 模板可移植性实测**：
 逐项验证"只要模板、不要容器"是否成立：
 - 模板本体是纯 ResourceDictionary，含 **6 个 `TargetType=DiagramItem` 的 ControlTemplate**（节点外观）+ 30 个 MenuItem 样式 + 按钮/图标，共 1863 行。

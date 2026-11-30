@@ -6,6 +6,7 @@ using System.Xml;
 using SunEyeVision.SourceCommon.Xml;
 using SunEyeVision.SourceContracts;
 
+using SunEyeVision.SourceCommon.Controls.HikPcUI.ImageView;
 namespace SunEyeVision.Plugin.Wpf.Native.Input.Interaction.ImageView;
 
 public class HikMultiLineRoiParameter : RoiParameter, IMultiLineROI, IROI, INotifyPropertyChanged, IROISign

@@ -7,6 +7,7 @@ using System.Windows.Media;
 using SunEyeVision.Plugin.Wpf.Native.Input.Interaction.Commom;
 using SunEyeVision.SourceCommon.Mvvm.Commands;
 
+using SunEyeVision.SourceCommon.Controls.HikPcUI.ImageView;
 namespace SunEyeVision.Plugin.Wpf.Native.Input.Interaction.ImageView;
 
 public class HikROIBase : UserControl

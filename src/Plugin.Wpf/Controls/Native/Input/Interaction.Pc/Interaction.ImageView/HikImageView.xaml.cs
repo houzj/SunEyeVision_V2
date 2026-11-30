@@ -32,6 +32,7 @@ using SunEyeVision.SourceCommon.Mvvm.Commands;
 using SunEyeVision.SourceCommon.Controls;
 using SunEyeVision.SourceContracts;
 
+using SunEyeVision.SourceCommon.Controls.HikPcUI.ImageView;
 namespace SunEyeVision.Plugin.Wpf.Native.Input.Interaction.ImageView;
 
 public partial class HikImageView : System.Windows.Controls.UserControl, INotifyPropertyChanged, IRoiOwner, IComponentConnector

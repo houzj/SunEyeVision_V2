@@ -6,7 +6,7 @@ using SunEyeVision.SourceCommon.Interface;
 using SunEyeVision.SourceCommon.Xml;
 using SunEyeVision.SourceContracts;
 
-namespace SunEyeVision.Plugin.Wpf.Native.Input.Interaction.ImageView;
+namespace SunEyeVision.SourceCommon.Controls.HikPcUI.ImageView;
 
 public class RoiParameter : BaseNode, INotifyPropertyChanged, ITag, IROI, IROIVisible, IROISelectable, IROILabel, IROIPaste, IROIClone, IROIUIType, IROIColor, IROICheck, IROIRegister
 {

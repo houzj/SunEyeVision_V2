@@ -1059,6 +1059,22 @@ ROIControlBase.CompleteDraw(circleCaliperROI, rOIItemsPage);</code></pre>
 <p><b>ROI/参数根</b>：以 <code>ROISelecter</code>、<code>NameValueItem</code>、<code>IROISelecter</code> 为根在 <code>Apps.XmlParser.Project</code>（365 个类型）做闭包，得 <b>103 个类型</b>，覆盖参数运行时与 ROI 家族（<code>ROIDataStore</code>、<code>ROICircleCaliper</code>、<code>ROILineCaliper</code>、<code>ROISectorCaliper</code>、<code>ROIPolygon</code>、<code>ROIObservableRangeCollection</code>、<code>ParamRoot</code>、<code>BaseParamNode</code>、<code>ButtonSelecter</code>、<code>EnumEntry</code>、<code>Trigger</code>、<code>OperationManager</code> 等）。</p>
 <p><b>节点根</b>：<code>IVmModule</code>/<code>IVMRun</code>/<code>IVmModuleSet</code>/<code>IVmProcedure</code> 在 <code>Apps.XmlParser</code> 中<b>只有引用没有定义</b>；定义在 <code>VMControls.Interface.dll</code>，已整篇反编译入库 <code>decompiled/Managed/VMControls.Interface.Project/</code>：<b>90 个文件、仅 32 KB</b>（纯接口/轻类型）。</p>
 <p><b>结论</b>：基础层是两层，不是一层——① 接口层 <code>VMControls.Interface</code>（90 文件 / 32 KB，节点链的形状与运行契约）；② 参数运行时 <code>Apps.XmlParser</code> 闭包（103 类型，参数/ROI 的数据与交互）。<b>执行顺序</b>：先 <b>N-1a</b> 移植接口层（体积小、风险低、能一次性消掉 <code>IVm*</code> 那类错误），再 <b>N-1b</b> 移植参数运行时闭包（103 类型），然后 DataForUI → N1 → N2/N3。两批都只改命名空间与资源路径，不新增逻辑。</p>
+<h4>12.16.5 N-1a 实测：接口层不是纯 UI 契约（2026-11-30，需决策）</h4>
+<p>把 <code>VMControls.Interface</code> 85 个文件整篇移植后构建，得 <b>20 个错误</b>，且只集中在两个文件：</p>
+<ul>
+    <li><code>Ioc.cs</code>：依赖 <code>IUnityContainer</code> 与 <code>VM.*</code> 命名空间——这是原厂的 <b>Unity IoC 服务定位器</b>，被 <code>CheckAdditionExist.cs</code> 引用；</li>
+    <li><code>IVmModule.cs</code>：第 3 行 <code>using VMControls.BaseInterface</code>（<code>IVmFrameBase</code>/<code>IParent</code>/<code>IUserData</code>），第 17 行 <code>IParamsConfig Params</code>——即 <b>VM 应用模型</b>（模块参数树）。</li>
+</ul>
+<p><b>判定</b>：<code>VMControls.Interface</code> 并非"画布形状与运行契约"，它直接咬住 VM 的<b>应用模型</b>（<code>VmModule</code>/<code>Params</code>/<code>IParamsConfig</code>）与 <b>Unity 容器</b>。因此"整块迁移节点链"存在一个绕不开的分叉：</p>
+<table>
+    <thead><tr><th>路线</th><th>内容</th><th>代价</th><th>后果</th></tr></thead>
+    <tbody>
+        <tr><td><b>A 纯原厂</b></td><td>连 VM 应用模型（<code>VM.Core</code> 197 类、<code>IParamsConfig</code>、参数树）+ Unity IoC 一起搬</td><td>最大，且引入 Unity 依赖</td><td>架构与 VM 完全同构，但产品被绑在 VM 模型与容器上</td></tr>
+        <tr><td><b>B 控件原厂/模型接缝</b></td><td>画布与参数控件（<code>DiagramItem</code>/<code>ItemsPage</code>/DataForUI/ROISelecter）+ 交互整块原厂；<code>IVmModule</code>/<code>IParamsConfig</code>/IoC 用接缝实现（AGENTS.md 允许"执行与保存接口"接缝）</td><td>中，接缝集中在 3–5 个入口</td><td>交互与视觉 100% 原厂，模型层保持自有</td></tr>
+        <tr><td><b>C 混合</b></td><td>模型层只迁被画布直接读取的部分（如 <code>IParamsConfig</code> 的最小面），其余接缝</td><td>中低</td><td>需逐项判定，边界容易再次漂移</td></tr>
+    </tbody>
+</table>
+<p><b>处置</b>：84 个接口文件已置为 <code>.cs.pending</code>（工作保留、不参与编译），<code>Plugin.Wpf</code> 构建恢复 <b>0 错误</b>。<b>待用户决策 A/B/C</b> 后再继续 N-1a；在决策前不再往产品代码里加适配层，避免又走出"自研替代"的老路。</p>
 <h2>十三、变更记录</h2>
 <ul>
     <li><strong>2026-11-30 N1 转正实测失败并定位到取证缺口（新增 12.16）</strong>：7 个核心文件去 <code>.pending</code> 后构建得 62 个 CS0246。归类后发现 <code>DiagramEventArgs</code>(14)/<code>AdornerPanel</code>(8)/<code>ExtensionItemDecorator</code>(4)/<code>IExtensionItem</code>(2)/<code>IDecorate</code>(2) 在 <code>decompiled/</code> 全树 grep 命中 0，属"程序集未反编译"而非"还没搬"；<code>DiagramPage</code>/<code>ToolItemGrid</code> 仍是同目录 <code>.pending</code>；<code>WindowUtilities</code> 仓内已有两处，只需命名空间对接。据此回退 7 文件，构建恢复 0 错误，并把"补这 5 个类型的反编译"定为 N1 的前置。</li>

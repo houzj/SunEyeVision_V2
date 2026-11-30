@@ -4,7 +4,7 @@ using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Windows.Input;
 using SunEyeVision.SourceParameter.ParamTab;
-using SunEyeVision.Plugin.Wpf.Native.Dependencies.Mvvm.Commands;
+using SunEyeVision.SourceCommon.Mvvm.Commands;
 
 namespace SunEyeVision.Plugin.Wpf.Native.Input.WorkspaceControls.GlobalUI;
 

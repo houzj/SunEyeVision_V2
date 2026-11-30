@@ -1,7 +1,7 @@
 using System;
 using System.Windows.Controls;
 using System.Windows.Media;
-using WindowUtilities.Service;
+using SunEyeVision.Plugin.Wpf.Native.Dependencies.WindowUtilities.Service;
 
 namespace SunEyeVision.Plugin.Wpf.Native.Input.WorkspaceControls.Base.ExternAdorner;
 

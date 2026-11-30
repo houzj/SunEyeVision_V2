@@ -7,7 +7,7 @@ using System.Windows.Controls;
 using System.Windows.Input;
 using SunEyeVision.Plugin.Wpf.Native.Common.Localization;
 using SunEyeVision.SourceParameter.ParamTab;
-using SunEyeVision.Plugin.Wpf.Native.Dependencies.Mvvm.Commands;
+using SunEyeVision.SourceCommon.Mvvm.Commands;
 using SunEyeVision.Plugin.Wpf.Native.Display.PresentationControls;
 using SunEyeVision.Plugin.Wpf.Native.Numeric.Presentation.Controls;
 using VM.Core;

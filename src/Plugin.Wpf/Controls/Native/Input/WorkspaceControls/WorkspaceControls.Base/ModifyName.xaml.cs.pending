@@ -4,6 +4,7 @@ using SunEyeVision.Plugin.Wpf.Native.Display.PresentationControls;
 using SunEyeVision.Plugin.Wpf.Native.Numeric.Presentation.Controls;
 using SunEyeVision.Plugin.Wpf.Native.Input.WorkspaceControls.DataForUI;
 
+using SunEyeVision.SourceCommon.Controls;
 namespace SunEyeVision.Plugin.Wpf.Native.Input.WorkspaceControls.Base;
 
 /// <summary>

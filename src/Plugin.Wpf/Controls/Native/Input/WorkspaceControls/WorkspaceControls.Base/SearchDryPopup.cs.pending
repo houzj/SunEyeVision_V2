@@ -8,8 +8,8 @@ using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using System.Windows.Media;
-using SunEyeVision.Plugin.Wpf.Native.Dependencies.Mvvm.Commands;
-using VM.Core;
+using SunEyeVision.SourceCommon.Mvvm.Commands;
+using SunEyeVision.SourceModel.Model;
 
 namespace SunEyeVision.Plugin.Wpf.Native.Input.WorkspaceControls.Base;
 

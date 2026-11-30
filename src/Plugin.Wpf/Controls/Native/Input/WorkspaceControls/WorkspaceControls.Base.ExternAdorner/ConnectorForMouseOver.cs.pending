@@ -1,5 +1,5 @@
 using System.Windows;
-using WindowUtilities.Service;
+using SunEyeVision.Plugin.Wpf.Native.Dependencies.WindowUtilities.Service;
 using SunEyeVision.Plugin.Wpf.Native.Dependencies.View.Utility;
 using SunEyeVision.Plugin.Wpf.Native.Display.ViewUtility;
 

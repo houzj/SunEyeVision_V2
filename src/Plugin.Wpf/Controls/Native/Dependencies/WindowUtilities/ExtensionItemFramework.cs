@@ -2,6 +2,7 @@ using System;
 using System.Windows;
 using System.Windows.Controls;
 
+using SunEyeVision.SourceContracts;
 namespace SunEyeVision.Plugin.Wpf.Native.Dependencies.WindowUtilities.Service;
 
 /// <summary>
@@ -11,15 +12,6 @@ public interface IExtensionItem
 {
     /// <summary>该项的装饰器，提供装饰过程所需的服务容器。</summary>
     ExtensionItemDecorator ExtensionDecorator { get; }
-}
-
-/// <summary>
-/// 可装饰数据源：对外暴露用来解析显示名与身份的原始对象。
-/// </summary>
-public interface IDecorate
-{
-    /// <summary>被装饰的源对象。</summary>
-    object? DecorateSource { get; }
 }
 
 /// <summary>
@@ -82,12 +74,6 @@ public abstract class DefaultExtensionServer
 /// <summary>
 /// 携带源对象的事件参数，供节点、工具项的数据查询回调使用。
 /// </summary>
-public class ObjectEventArgs : EventArgs
-{
-    /// <summary>附加的参数对象。</summary>
-    public object? Param { get; set; }
-}
-
 /// <summary>
 /// 图形页事件参数，携带落点与附加数据。
 /// </summary>

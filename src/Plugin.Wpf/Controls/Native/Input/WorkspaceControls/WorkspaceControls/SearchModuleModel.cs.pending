@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 using System.ComponentModel;
-using VM.PlatformSDKCS;
+using SunEyeVision.SourceCommon.PlatformSDKCS;
 
 namespace SunEyeVision.Plugin.Wpf.Native.Input.WorkspaceControls;
 

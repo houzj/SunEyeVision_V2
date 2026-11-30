@@ -17,7 +17,7 @@ using SunEyeVision.SourceParameter.ParamTab;
 using GateWayFramework;
 using GateWayServer;
 using Hik.Xml;
-using SunEyeVision.Plugin.Wpf.Native.Dependencies.Mvvm.Commands;
+using SunEyeVision.SourceCommon.Mvvm.Commands;
 using SunEyeVision.Plugin.Wpf.Native.Display.PresentationControls;
 using SunEyeVision.Plugin.Wpf.Native.Numeric.Presentation.Controls;
 using VM.Core;

@@ -9,11 +9,12 @@ using System.Windows.Media;
 using System.Windows.Media.Media3D;
 using SunEyeVision.Plugin.Wpf.Native.Common.Localization;
 using SunEyeVision.Plugin.Wpf.Native.Dependencies.WindowUtilities.Extern;
-using VM.Core;
+using SunEyeVision.SourceModel.Model;
 using SunEyeVision.SourceContracts;
 using SunEyeVision.SourceCommon.Interface;
 using SunEyeVision.Plugin.Wpf.Native.Input.WorkspaceControls.DataForUI;
 
+using SunEyeVision.Plugin.Wpf.Native.Dependencies.WindowUtilities.Service;
 namespace SunEyeVision.Plugin.Wpf.Native.Input.WorkspaceControls.Base;
 
 public class CommentBox : Control

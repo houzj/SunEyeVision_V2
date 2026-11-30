@@ -2,6 +2,7 @@ using System.Windows.Markup;
 using SunEyeVision.Plugin.Wpf.Native.Display.PresentationControls;
 using SunEyeVision.Plugin.Wpf.Native.Numeric.Presentation.Controls;
 
+using SunEyeVision.SourceCommon.Controls;
 namespace SunEyeVision.Plugin.Wpf.Native.Input.WorkspaceControls.TimeDialog;
 
 /// <summary>

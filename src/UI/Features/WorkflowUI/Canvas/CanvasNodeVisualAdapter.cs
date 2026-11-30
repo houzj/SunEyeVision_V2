@@ -62,8 +62,23 @@ public sealed class CanvasNodeVisualAdapter : INotifyPropertyChanged
     /// 原厂节点显示类型。隐式 Style 用 <c>{x:Static DataForUI:ModuleDisplayType.FUNCTION}</c> 比较，
     /// 所以类型必须是 <see cref="ModuleDisplayType"/>；注册成字符串会在布局期抛
     /// "'FUNCTION' 不是属性 'DisplayType' 的有效值"。
+    ///
+    /// 未声明 / 解析失败一律按 <b>NORMAL</b>：原厂读取模块 <c>ToolItemInfo.xml</c> 时，
+    /// 空值、解析失败、文件不存在三种情况都落到 <c>NORMAL</c>（<c>VmModuleBaseDecorator.cs:125-141</c>），
+    /// <c>DEFAULT</c> 只是异常路径的兜底（<c>:148</c>）。
+    /// 我方工具目录多数声明为 <c>"DEFAULT"</c>，直接透传会进不了 Style 的 <c>MODULE</c> 分支——
+    /// 表现为右键菜单不挂（回落到画布空白菜单）、禁用/失败/运行态触发器全部不生效。
     /// </summary>
-    public ModuleDisplayType DisplayType => ParseEnum<ModuleDisplayType>(Node.NodeDisplayType);
+    public ModuleDisplayType DisplayType => ParseModuleDisplayType(Node.NodeDisplayType);
+
+    private static ModuleDisplayType ParseModuleDisplayType(string? name)
+    {
+        if (string.IsNullOrWhiteSpace(name)) return ModuleDisplayType.NORMAL;
+        return Enum.TryParse<ModuleDisplayType>(name, ignoreCase: true, out var value)
+            && value != ModuleDisplayType.DEFAULT
+            ? value
+            : ModuleDisplayType.NORMAL;
+    }
 
     /// <summary>目录里的显示类型是字符串，按枚举名解析；未声明/未知一律 DEFAULT（原厂默认卡片）。</summary>
     private static T ParseEnum<T>(string? name) where T : struct, Enum

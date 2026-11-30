@@ -479,12 +479,6 @@ public sealed class NativeRoiEditor : Decorator,IDisposable
         public bool CircleMesA {get=>_owner.UnboundShape=="circle";set=>SetShape("circle",value);}
         public bool SectorRingA {get=>_owner.UnboundShape=="annulus";set=>SetShape("annulus",value);}
         public bool PolygonA {get=>_owner.UnboundShape=="polygon";set=>SetShape("polygon",value);}
-        // 原厂 21 槽位里这几项未绑定会话时也要有属性，否则对应按钮的 IsChecked 绑定失败。
-        public bool DoubleBoxA {get=>_owner.UnboundShape=="double-box";set=>SetShape("double-box",value);}
-        public bool QuadraBoxA {get=>_owner.UnboundShape=="quadra-box";set=>SetShape("quadra-box",value);}
-        public bool MatrixCircleA {get=>_owner.UnboundShape=="matrix-circle";set=>SetShape("matrix-circle",value);}
-        public bool CoordinateA {get=>_owner.UnboundShape=="coordinate";set=>SetShape("coordinate",value);}
-        public bool Box3DA {get=>_owner.UnboundShape=="box3d";set=>SetShape("box3d",value);}
         private void SetShape(string kind,bool value)
         {
             if(_owner.UnboundShape==kind==value)return;
@@ -558,12 +552,6 @@ public sealed class NativeRoiEditor : Decorator,IDisposable
         public bool FullScreenEnableA=>!_owner.PolygonOnly&&_session.FullScreenEnableA;
         public bool FullScreen_ModuleEnableA=>_session.FullScreen_ModuleEnableA;
         public bool FullScreenA {get=>_session.FullScreenA;set=>_session.FullScreenA=value;}
-        // 原厂 21 槽位中的这五项当前不支持绘制，如实恒 false（不伪造可用）。
-        public bool DoubleBoxA{get=>false;set{}}
-        public bool QuadraBoxA{get=>false;set{}}
-        public bool MatrixCircleA{get=>false;set{}}
-        public bool CoordinateA{get=>false;set{}}
-        public bool Box3DA{get=>false;set{}}
         public bool Line_ModuleEnableA=>_session.Line_ModuleEnableA;
         public bool Point_ModuleEnableA=>_session.Point_ModuleEnableA;
         public bool CircleMes_ModuleEnableA=>_session.CircleMes_ModuleEnableA;

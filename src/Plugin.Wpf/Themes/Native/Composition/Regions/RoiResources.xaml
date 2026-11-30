@@ -273,7 +273,7 @@
           </Grid>
           <ControlTemplate.Triggers>
             <DataTrigger Value="True" Binding="{Binding OverSector_ModuleEnableA}">
-              <Setter TargetName="icon" Property="Image.Source" Value="/Apps.Style;component/Resources/ROI_扇形_click.png" />
+              <Setter TargetName="icon" Property="Image.Source" Value="/SunEyeVision.Plugin.Wpf;component/Themes/Assets/Native/Composition/SharedStyles/Resources/ROI_扇形_click.png" />
             </DataTrigger>
             <DataTrigger Value="True" Binding="{Binding OverSectorA}">
               <Setter TargetName="bg" Property="Visibility" Value="Visible" />
@@ -301,7 +301,7 @@
           </Grid>
           <ControlTemplate.Triggers>
             <DataTrigger Value="True" Binding="{Binding UroBoxEnable_ModuleEnableA}">
-              <Setter TargetName="icon" Property="Image.Source" Value="/Apps.Style;component/Resources/ROI_retangle_click.png" />
+              <Setter TargetName="icon" Property="Image.Source" Value="/SunEyeVision.Plugin.Wpf;component/Themes/Assets/Native/Composition/SharedStyles/Resources/ROI_retangle_click.png" />
             </DataTrigger>
             <DataTrigger Value="True" Binding="{Binding BoxA}">
               <Setter TargetName="bg" Property="Visibility" Value="Visible" />
@@ -329,7 +329,7 @@
           </Grid>
           <ControlTemplate.Triggers>
             <DataTrigger Value="True" Binding="{Binding BoxEnable_ModuleEnableA}">
-              <Setter TargetName="icon" Property="Image.Source" Value="/Apps.Style;component/Resources/ROI_retangle_click.png" />
+              <Setter TargetName="icon" Property="Image.Source" Value="/SunEyeVision.Plugin.Wpf;component/Themes/Assets/Native/Composition/SharedStyles/Resources/ROI_retangle_click.png" />
             </DataTrigger>
             <DataTrigger Value="True" Binding="{Binding BoxA}">
               <Setter TargetName="bg" Property="Visibility" Value="Visible" />
@@ -357,7 +357,7 @@
           </Grid>
           <ControlTemplate.Triggers>
             <DataTrigger Value="True" Binding="{Binding LineCaliper_ModuleEnableA}">
-              <Setter TargetName="icon" Property="Image.Source" Value="/Apps.Style;component/Resources/ROI_直线卡尺_click.png" />
+              <Setter TargetName="icon" Property="Image.Source" Value="/SunEyeVision.Plugin.Wpf;component/Themes/Assets/Native/Composition/SharedStyles/Resources/ROI_直线卡尺_click.png" />
             </DataTrigger>
             <DataTrigger Value="True" Binding="{Binding LineCaliperA}">
               <Setter TargetName="bg" Property="Visibility" Value="Visible" />
@@ -385,7 +385,7 @@
           </Grid>
           <ControlTemplate.Triggers>
             <DataTrigger Value="True" Binding="{Binding LineCaliper_ModuleEnableA}">
-              <Setter TargetName="icon" Property="Image.Source" Value="/Apps.Style;component/Resources/ROI_直线卡尺_click.png" />
+              <Setter TargetName="icon" Property="Image.Source" Value="/SunEyeVision.Plugin.Wpf;component/Themes/Assets/Native/Composition/SharedStyles/Resources/ROI_直线卡尺_click.png" />
             </DataTrigger>
             <DataTrigger Value="True" Binding="{Binding LineCaliperComA}">
               <Setter TargetName="bg" Property="Visibility" Value="Visible" />
@@ -413,7 +413,7 @@
           </Grid>
           <ControlTemplate.Triggers>
             <DataTrigger Value="True" Binding="{Binding CircleCaliper_ModuleEnableA}">
-              <Setter TargetName="icon" Property="Image.Source" Value="/Apps.Style;component/Resources/ROI_圆形卡尺_click.png" />
+              <Setter TargetName="icon" Property="Image.Source" Value="/SunEyeVision.Plugin.Wpf;component/Themes/Assets/Native/Composition/SharedStyles/Resources/ROI_圆形卡尺_click.png" />
             </DataTrigger>
             <DataTrigger Value="True" Binding="{Binding CircleCaliperA}">
               <Setter TargetName="bg" Property="Visibility" Value="Visible" />
@@ -441,7 +441,7 @@
           </Grid>
           <ControlTemplate.Triggers>
             <DataTrigger Value="True" Binding="{Binding CircleCaliper_ModuleEnableA}">
-              <Setter TargetName="icon" Property="Image.Source" Value="/Apps.Style;component/Resources/ROI_圆形卡尺_click.png" />
+              <Setter TargetName="icon" Property="Image.Source" Value="/SunEyeVision.Plugin.Wpf;component/Themes/Assets/Native/Composition/SharedStyles/Resources/ROI_圆形卡尺_click.png" />
             </DataTrigger>
             <DataTrigger Value="True" Binding="{Binding CircleCaliperComA}">
               <Setter TargetName="bg" Property="Visibility" Value="Visible" />
@@ -469,7 +469,7 @@
           </Grid>
           <ControlTemplate.Triggers>
             <DataTrigger Value="True" Binding="{Binding SectorCaliper_ModuleEnableA}">
-              <Setter TargetName="icon" Property="Image.Source" Value="/Apps.Style;component/Resources/ROI_圆弧卡尺_click.png" />
+              <Setter TargetName="icon" Property="Image.Source" Value="/SunEyeVision.Plugin.Wpf;component/Themes/Assets/Native/Composition/SharedStyles/Resources/ROI_圆弧卡尺_click.png" />
             </DataTrigger>
             <DataTrigger Value="True" Binding="{Binding SectorCaliperA}">
               <Setter TargetName="bg" Property="Visibility" Value="Visible" />
@@ -497,7 +497,7 @@
           </Grid>
           <ControlTemplate.Triggers>
             <DataTrigger Value="True" Binding="{Binding PolygonCaliper_ModuleEnableA}">
-              <Setter TargetName="icon" Property="Image.Source" Value="/Apps.Style;component/Resources/ROI_多边形卡尺_click.png" />
+              <Setter TargetName="icon" Property="Image.Source" Value="/SunEyeVision.Plugin.Wpf;component/Themes/Assets/Native/Composition/SharedStyles/Resources/ROI_多边形卡尺_click.png" />
             </DataTrigger>
             <DataTrigger Value="True" Binding="{Binding PolygonCaliperA}">
               <Setter TargetName="bg" Property="Visibility" Value="Visible" />
@@ -525,7 +525,7 @@
           </Grid>
           <ControlTemplate.Triggers>
             <DataTrigger Value="True" Binding="{Binding DoubleBoxEnable_ModuleEnableA}">
-              <Setter TargetName="icon" Property="Image.Source" Value="/Apps.Style;component/Resources/ROI_DoubleBox_click.png" />
+              <Setter TargetName="icon" Property="Image.Source" Value="/SunEyeVision.Plugin.Wpf;component/Themes/Assets/Native/Composition/SharedStyles/Resources/ROI_DoubleBox_click.png" />
             </DataTrigger>
             <DataTrigger Value="True" Binding="{Binding DoubleBoxA}">
               <Setter TargetName="bg" Property="Visibility" Value="Visible" />
@@ -553,7 +553,7 @@
           </Grid>
           <ControlTemplate.Triggers>
             <DataTrigger Value="True" Binding="{Binding QuadraBoxEnable_ModuleEnableA}">
-              <Setter TargetName="icon" Property="Image.Source" Value="/Apps.Style;component/Resources/ROI_QuadraBox_click.png" />
+              <Setter TargetName="icon" Property="Image.Source" Value="/SunEyeVision.Plugin.Wpf;component/Themes/Assets/Native/Composition/SharedStyles/Resources/ROI_QuadraBox_click.png" />
             </DataTrigger>
             <DataTrigger Value="True" Binding="{Binding QuadraBoxA}">
               <Setter TargetName="bg" Property="Visibility" Value="Visible" />
@@ -581,7 +581,7 @@
           </Grid>
           <ControlTemplate.Triggers>
             <DataTrigger Value="True" Binding="{Binding Point_ModuleEnableA}">
-              <Setter TargetName="icon" Property="Image.Source" Value="/Apps.Style;component/Resources/Geometry_point_clickon.png" />
+              <Setter TargetName="icon" Property="Image.Source" Value="/SunEyeVision.Plugin.Wpf;component/Themes/Assets/Native/Composition/SharedStyles/Resources/Geometry_point_clickon.png" />
             </DataTrigger>
             <DataTrigger Value="True" Binding="{Binding PointA}">
               <Setter TargetName="bg" Property="Visibility" Value="Visible" />
@@ -609,7 +609,7 @@
           </Grid>
           <ControlTemplate.Triggers>
             <DataTrigger Value="True" Binding="{Binding MatrixCircle_ModuleEnableA}">
-              <Setter TargetName="icon" Property="Image.Source" Value="/Apps.Style;component/Resources/ic_dialog_ROI_阵列圆_focus.png" />
+              <Setter TargetName="icon" Property="Image.Source" Value="/SunEyeVision.Plugin.Wpf;component/Themes/Assets/Native/Composition/SharedStyles/Resources/ic_dialog_ROI_阵列圆_focus.png" />
             </DataTrigger>
             <DataTrigger Value="True" Binding="{Binding MatrixCircleA}">
               <Setter TargetName="bg" Property="Visibility" Value="Visible" />
@@ -637,7 +637,7 @@
           </Grid>
           <ControlTemplate.Triggers>
             <DataTrigger Value="True" Binding="{Binding Coordinate_ModuleEnableA}">
-              <Setter TargetName="icon" Property="Image.Source" Value="/Apps.Style;component/Resources/ic_dialog_坐标系_click.png" />
+              <Setter TargetName="icon" Property="Image.Source" Value="/SunEyeVision.Plugin.Wpf;component/Themes/Assets/Native/Composition/SharedStyles/Resources/ic_dialog_坐标系_click.png" />
             </DataTrigger>
             <DataTrigger Value="True" Binding="{Binding CoordinateA}">
               <Setter TargetName="bg" Property="Visibility" Value="Visible" />
@@ -665,7 +665,7 @@
           </Grid>
           <ControlTemplate.Triggers>
             <DataTrigger Value="True" Binding="{Binding Ellipse_ModuleEnableA}">
-              <Setter TargetName="icon" Property="Image.Source" Value="/Apps.Style;component/Resources/Geometry_circle_clickon.png" />
+              <Setter TargetName="icon" Property="Image.Source" Value="/SunEyeVision.Plugin.Wpf;component/Themes/Assets/Native/Composition/SharedStyles/Resources/Geometry_circle_clickon.png" />
             </DataTrigger>
             <DataTrigger Value="True" Binding="{Binding CircleMesA}">
               <Setter TargetName="bg" Property="Visibility" Value="Visible" />

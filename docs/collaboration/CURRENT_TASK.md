@@ -1,3 +1,12 @@
+**2026-12-01 托管内核第一片：模块参数存储**：
+- 新增 `src/SourceCommon/PlatformSDKCS/Managed/ManagedModuleStore.cs`：按「模块 ID + 参数名」保存字符串与二进制参数，
+  作为 `IMVS_GetParamValue`/`IMVS_SetParamValue`/`IMVS_GetBinaryData`/`IMVS_SetBinaryData` 的托管替代。
+- `ModuleManager` 的 `SetParamValue`、`GetParamValue(uint,string,int,ref string,bool)`、`GetBinaryData(ref byte[])`、
+  `GetBinaryData(out IntPtr)`、`SetBinaryData(IntPtr)` 改为读写该存储，不再 `DllImport` 原厂内核；
+  参数缺失时按原错误码返回（`-536870911` / `-536870894`），`bThrowException` 语义保持。
+- 验证：`SourceCommon` Debug 0 错误；全量 Release 0 错误；Release 程序启动正常。
+- 未验证：尚未在运行期让迁移窗口真正取数（探针用例未写）；`ModuleParam` 未被 `%` 动态参数分支覆盖的部分仍走原生方法。
+
 **2026-12-01 控件主题层启用，迁移窗口外壳跑通**：
 - 启用 `src/SourceControls/controls/**/themes/generic.xaml` 共 14 个控件主题字典，以及 `controls/themes/generic/{brushes,buttons,glyphs}.xaml`；
   `themes/generic.xaml` 恢复合并 `Controls/Themes/Generic.xaml`。Aero/Luna/Classic/Royale 等 30 个主题变体仍保持 `.pending`（原厂主题克隆，不需要）。

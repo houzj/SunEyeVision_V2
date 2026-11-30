@@ -720,13 +720,7 @@ public class ModuleManager
 
 	public void SetParamValue(uint nModuleId, string strParamName, string strParamValue, bool bThrowException = false)
 	{
-		int num = -536870657;
-		num = ServerSDKAPI.IMVS_SetParamValue(CVmObjectBase.mhandle, nModuleId, strParamName, strParamValue);
-		if (num != 0 && bThrowException)
-		{
-			VmException ex = new VmException(num);
-			throw ex;
-		}
+		ManagedModuleStore.SetString(nModuleId, strParamName, strParamValue);
 		string text = strParamName.ToLower();
 		if (!(text == "password") && !(text == "pwd") && !(text == "key"))
 		{
@@ -748,13 +742,16 @@ public class ModuleManager
 
 	public void GetParamValue(uint nModuleID, string strName, int nStrValueSize, ref string strValue, bool bThrowException = false)
 	{
-		int num = -536870657;
-		num = ServerSDKAPI.IMVS_GetParamValue(CVmObjectBase.mhandle, nModuleID, strName, nStrValueSize, ref strValue);
-		if (num != 0 && bThrowException)
+		if (ManagedModuleStore.TryGetString(nModuleID, strName, out string stored))
 		{
-			VmException ex = new VmException(num);
-			throw ex;
+			strValue = stored;
+			return;
 		}
+		if (bThrowException)
+		{
+			throw new VmException(-536870911);
+		}
+		strValue = "";
 	}
 
 	public void GetParamValue(uint nModuleID, string strName, ref string strValue, bool bThrowException = false)
@@ -1430,53 +1427,11 @@ public class ModuleManager
 
 	public int GetBinaryData(uint moduleId, string paramName, ref byte[] data, uint recvTimeOut = 3000u)
 	{
-		ImvsSdkDefine.IMVS_GET_BINARY_LENGTH_INFO strValue = new ImvsSdkDefine.IMVS_GET_BINARY_LENGTH_INFO
-		{
-			strName = StringUtil.UTF8GetFixLenBytes(paramName, 256)
-		};
-		int num = ServerSDKAPI.IMVS_GetBinaryLength(CVmObjectBase.mhandle, moduleId, ref strValue, recvTimeOut);
-		if (num != 0)
-		{
-			return num;
-		}
-		if (strValue.nBinaryLength == 0)
+		if (!ManagedModuleStore.TryGetBytes(moduleId, paramName, out byte[] stored) || stored.Length == 0)
 		{
 			return -536870911;
 		}
-		ImvsSdkDefine.IMVS_GET_BINARY_DATA_INFO strValue2 = new ImvsSdkDefine.IMVS_GET_BINARY_DATA_INFO
-		{
-			strName = StringUtil.UTF8GetFixLenBytes(paramName, 256),
-			nBinaryDataMallocSize = strValue.nBinaryLength,
-			nBinaryLength = strValue.nBinaryLength
-		};
-		data = new byte[strValue.nBinaryLength];
-		GCHandle gCHandle = GCHandle.Alloc(data, GCHandleType.Pinned);
-		try
-		{
-			strValue2.pBinaryData = gCHandle.AddrOfPinnedObject();
-			if (!gCHandle.IsAllocated)
-			{
-				return -536870911;
-			}
-			num = ServerSDKAPI.IMVS_GetBinaryData(CVmObjectBase.mhandle, moduleId, ref strValue2, recvTimeOut);
-			if (num != 0)
-			{
-				data = null;
-				return num;
-			}
-			gCHandle.Free();
-		}
-		catch (Exception)
-		{
-			throw;
-		}
-		finally
-		{
-			if (gCHandle.IsAllocated)
-			{
-				gCHandle.Free();
-			}
-		}
+		data = stored;
 		return 0;
 	}
 
@@ -1534,47 +1489,25 @@ public class ModuleManager
 	public int GetBinaryData(uint moduleId, string paramName, out IntPtr data, uint recvTimeOut = 3000u)
 	{
 		data = IntPtr.Zero;
-		ImvsSdkDefine.IMVS_GET_BINARY_LENGTH_INFO strValue = new ImvsSdkDefine.IMVS_GET_BINARY_LENGTH_INFO
-		{
-			strName = StringUtil.UTF8GetFixLenBytes(paramName, 256)
-		};
-		if (ServerSDKAPI.IMVS_GetBinaryLength(CVmObjectBase.mhandle, moduleId, ref strValue, recvTimeOut) != 0)
-		{
-			return -536870911;
-		}
-		if (strValue.nBinaryLength == 0)
+		if (!ManagedModuleStore.TryGetBytes(moduleId, paramName, out byte[] stored) || stored.Length == 0)
 		{
 			return -536870894;
 		}
-		ImvsSdkDefine.IMVS_GET_BINARY_DATA_INFO strValue2 = new ImvsSdkDefine.IMVS_GET_BINARY_DATA_INFO
-		{
-			strName = StringUtil.UTF8GetFixLenBytes(paramName, 256),
-			nBinaryDataMallocSize = strValue.nBinaryLength,
-			nBinaryLength = strValue.nBinaryLength
-		};
-		data = Marshal.AllocHGlobal((int)strValue.nBinaryLength);
-		strValue2.pBinaryData = data;
-		if (ServerSDKAPI.IMVS_GetBinaryData(CVmObjectBase.mhandle, moduleId, ref strValue2, recvTimeOut) != 0)
-		{
-			return -536870911;
-		}
-		return (int)strValue.nBinaryLength;
+		data = Marshal.AllocHGlobal(stored.Length);
+		Marshal.Copy(stored, 0, data, stored.Length);
+		return stored.Length;
 	}
 
 	public int SetBinaryData(uint moduleId, string paramName, IntPtr dataPtr, int len, uint recvTimeOut = 3000u)
 	{
-		ImvsSdkDefine.IMVS_SET_BINARY_DATA_INFO strValue = new ImvsSdkDefine.IMVS_SET_BINARY_DATA_INFO
+		byte[] payload = new byte[len];
+		if (len > 0)
 		{
-			pBinaryData = dataPtr,
-			nBinaryLenth = (uint)len,
-			strName = StringUtil.UTF8GetFixLenBytes(paramName, 256)
-		};
-		int num = ServerSDKAPI.IMVS_SetBinaryData(CVmObjectBase.mhandle, moduleId, ref strValue, recvTimeOut);
-		if (num == 0)
-		{
-			ParamSeted = true;
+			Marshal.Copy(dataPtr, payload, 0, len);
 		}
-		return num;
+		ManagedModuleStore.SetBytes(moduleId, paramName, payload);
+		ParamSeted = true;
+		return 0;
 	}
 
 	public int SetBinaryData(uint moduleId, string paramName, byte[] data, uint recvTimeOut = 3000u)

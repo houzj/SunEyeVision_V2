@@ -1,3 +1,20 @@
+**2026-12-01 接线实测崩溃：VM 模型构造会拉入原厂原生运行时**：
+- 现象：把「全局变量管理」接到迁移版窗口（托管变量模块 + `GlobalVariableDialog`）后，点按钮进程直接退出，托管异常日志无记录。
+- 证据（Windows 事件日志）：`Application Error` 错误模块 `PlatformManager.dll`，
+  路径 `C:\Program Files\VisionMaster4.4.0\Applications\Server\PlatformManager.dll`，异常码 `0xc0000409`；
+  WER 故障存储段 `1173335120408757034`，事件名 `BEX64`。
+- 原因：本机 `PATH` 含原厂 `Applications\PublicFile\x64`、`MVDAlgorithmSDK\Runtime\Win32` 等目录；
+  我方无路径 `DllImport`（`GW-PlatformSDK.dll` 51 处、`MVDMediaProcess.dll` 20 处、`ExportMVDCode.dll` 5 处等）
+  会按 PATH 解析到原厂二进制。构造 `VmModule` / `VmSolution` 时触达这些依赖，加载原厂内核后因无合法句柄崩溃。
+- **更正此前结论**：`iMVS-6000PlatformSDK.dll` 在本机是存在的（`Applications\PublicFile\x64\`，12.8 MB），
+  只是仓库与 `Release/` 不带它。“调到就 `DllNotFoundException`”只对未安装原厂的机器成立；
+  在开发机上它会真的被加载并崩溃，比抛异常更难排查。
+- 处置：已回退 `MainWindowViewModel` 的接线，Release 启动恢复正常（起始页正常，进程存活）。
+- 结论：在模型构造路径完全去原生之前，**任何迁移窗口都不应从宿主打开**；下一步是审计并托管化模型构造链上的原生入口，
+  而不是继续接线。
+- 本批保留并编译通过的产物：`SourceParameter/Apps.XmlParser.Variable/ManagedVariableModule.cs`（`IVarModule` 实现，
+  变量表 → `VarCount`/`GlobalValueList`/`VarGroupInfo` 同步）、`GlobalModuleManager.GetBindGlobalVarParam` 托管化（无绑定返回空）。
+
 **2026-12-01 变量窗口数据链缺口取证（下一片实施依据）**：
 - `GlobalVariableDialog.GetDataAsync`（`GlobalVariableDialog.xaml.cs:956-1014`）按序依赖：
   `IsLoading`（`VmSolution.Instance` 托管字段）→ `varManager.SetReportState` → `(DataSource as IVarModule).VarValueReportEnable` →

@@ -53,37 +53,9 @@ public class GlobalModuleManager
 
 	public ImvsSdkDefine.IMVS_BIND_GLOBALVAR_PARAM_INFO[] GetBindGlobalVarParam(uint nModuleId)
 	{
-		List<ImvsSdkDefine.IMVS_BIND_GLOBALVAR_PARAM_INFO> list = new List<ImvsSdkDefine.IMVS_BIND_GLOBALVAR_PARAM_INFO>();
-		ImvsSdkDefine.IMVS_GET_BIND_GLOBALVAR_PARAM_INFO_LIST iMVS_GET_BIND_GLOBALVAR_PARAM_INFO_LIST = default;
-		try
-		{
-			iMVS_GET_BIND_GLOBALVAR_PARAM_INFO_LIST = ServerSDKManager.serverSDKManager.mGlobalModuleManager.GetBindGlobalVarParam(nModuleId, 0, 128).Value;
-			int num = 0;
-			while (num < iMVS_GET_BIND_GLOBALVAR_PARAM_INFO_LIST.nTotalNum)
-			{
-				for (int i = 0; i < iMVS_GET_BIND_GLOBALVAR_PARAM_INFO_LIST.nNum; i++)
-				{
-					list.Add(iMVS_GET_BIND_GLOBALVAR_PARAM_INFO_LIST.astBindGlobalVarList[i]);
-					num++;
-				}
-				if (num < iMVS_GET_BIND_GLOBALVAR_PARAM_INFO_LIST.nTotalNum)
-				{
-					try
-					{
-						iMVS_GET_BIND_GLOBALVAR_PARAM_INFO_LIST = ServerSDKManager.serverSDKManager.mGlobalModuleManager.GetBindGlobalVarParam(nModuleId, num, 128).Value;
-					}
-					catch (VmException ex)
-					{
-						throw ex;
-					}
-				}
-			}
-		}
-		catch (VmException ex2)
-		{
-			throw ex2;
-		}
-		return list.ToArray();
+		// 变量与模块参数的绑定关系在原厂由内核维护（iMVS-6000PlatformSDK.dll），本仓不可分发；
+		// 托管变量模块暂不支持绑定，这里如实返回“无绑定”，不伪造数据。
+		return Array.Empty<ImvsSdkDefine.IMVS_BIND_GLOBALVAR_PARAM_INFO>();
 	}
 
 	public ImvsSdkDefine.IMVS_GET_BIND_GLOBALVAR_PARAM_INFO_LIST? GetBindGlobalVarParam(uint nModuleId, int nIndex, int nQueNum)

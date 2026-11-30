@@ -1,0 +1,76 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <AssemblyName>VM.CodeCompletion</AssemblyName>
+    <GenerateAssemblyInfo>False</GenerateAssemblyInfo>
+    <UseWPF>True</UseWPF>
+    <UseWindowsForms>True</UseWindowsForms>
+    <TargetFramework>net461</TargetFramework>
+  </PropertyGroup>
+  <PropertyGroup>
+    <LangVersion>14.0</LangVersion>
+    <AllowUnsafeBlocks>True</AllowUnsafeBlocks>
+    <CheckForOverflowUnderflow>False</CheckForOverflowUnderflow>
+  </PropertyGroup>
+  <PropertyGroup />
+  <ItemGroup>
+    <Resource Remove="images\class.png" />
+    <Resource Remove="images\constructor.png" />
+    <Resource Remove="images\delegate.png" />
+    <Resource Remove="images\enum.png" />
+    <Resource Remove="images\enumvalue.png" />
+    <Resource Remove="images\event.png" />
+    <Resource Remove="images\extensionmethod.png" />
+    <Resource Remove="images\field.png" />
+    <Resource Remove="images\fieldreadonly.png" />
+    <Resource Remove="images\indexer.png" />
+    <Resource Remove="images\interface.png" />
+    <Resource Remove="images\literal.png" />
+    <Resource Remove="images\method.png" />
+    <Resource Remove="images\namespace.png" />
+    <Resource Remove="images\operator.png" />
+    <Resource Remove="images\overlayinternal.png" />
+    <Resource Remove="images\overlayprivate.png" />
+    <Resource Remove="images\overlayprotected.png" />
+    <Resource Remove="images\overlayprotectedinternal.png" />
+    <Resource Remove="images\overlaystatic.png" />
+    <Resource Remove="images\pinvokemethod.png" />
+    <Resource Remove="images\property.png" />
+    <Resource Remove="images\staticclass.png" />
+    <Resource Remove="images\struct.png" />
+    <Resource Remove="images\virtualmethod.png" />
+    <Resource Include="images\class.png" LogicalName="images/class.png" />
+    <Resource Include="images\constructor.png" LogicalName="images/constructor.png" />
+    <Resource Include="images\delegate.png" LogicalName="images/delegate.png" />
+    <Resource Include="images\enum.png" LogicalName="images/enum.png" />
+    <Resource Include="images\enumvalue.png" LogicalName="images/enumvalue.png" />
+    <Resource Include="images\event.png" LogicalName="images/event.png" />
+    <Resource Include="images\extensionmethod.png" LogicalName="images/extensionmethod.png" />
+    <Resource Include="images\field.png" LogicalName="images/field.png" />
+    <Resource Include="images\fieldreadonly.png" LogicalName="images/fieldreadonly.png" />
+    <Resource Include="images\indexer.png" LogicalName="images/indexer.png" />
+    <Resource Include="images\interface.png" LogicalName="images/interface.png" />
+    <Resource Include="images\literal.png" LogicalName="images/literal.png" />
+    <Resource Include="images\method.png" LogicalName="images/method.png" />
+    <Resource Include="images\namespace.png" LogicalName="images/namespace.png" />
+    <Resource Include="images\operator.png" LogicalName="images/operator.png" />
+    <Resource Include="images\overlayinternal.png" LogicalName="images/overlayinternal.png" />
+    <Resource Include="images\overlayprivate.png" LogicalName="images/overlayprivate.png" />
+    <Resource Include="images\overlayprotected.png" LogicalName="images/overlayprotected.png" />
+    <Resource Include="images\overlayprotectedinternal.png" LogicalName="images/overlayprotectedinternal.png" />
+    <Resource Include="images\overlaystatic.png" LogicalName="images/overlaystatic.png" />
+    <Resource Include="images\pinvokemethod.png" LogicalName="images/pinvokemethod.png" />
+    <Resource Include="images\property.png" LogicalName="images/property.png" />
+    <Resource Include="images\staticclass.png" LogicalName="images/staticclass.png" />
+    <Resource Include="images\struct.png" LogicalName="images/struct.png" />
+    <Resource Include="images\virtualmethod.png" LogicalName="images/virtualmethod.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <Reference Include="ICSharpCode.AvalonEdit" />
+    <Reference Include="ICSharpCode.NRefactory" />
+    <Reference Include="ICSharpCode.NRefactory.Cecil" />
+    <Reference Include="ICSharpCode.NRefactory.CSharp" />
+    <Reference Include="ICSharpCode.NRefactory.Xml" />
+    <Reference Include="System.Xml" />
+    <Reference Include="System.Core" />
+  </ItemGroup>
+</Project>

@@ -1,3 +1,21 @@
+**2026-11-30 画布整块最后一环：ToolControl → GlobalScriptUI → NRefactory 平台阻塞**：
+- GateWay 族已全部落地（`b79757e08` 起）：CommonLib / Server / BaseXml / Interface / Data / Util 子集 /
+  Localization / GateWay.Xml / FrameworkData / FrameworkMain，`Plugin.Wpf` Debug 与全量 Release `-t:Rebuild` 均 0 错误。
+- 本轮把画布整块（含 GlobalUI、ToolControl、ProcedureConfigControl、装饰器、结果视图）转正后逐层收敛，
+  `MC3074 MainArea` 已消失，剩余错误全部由 `ToolControl` 的脚本窗口依赖引起：
+  `ToolControl` → `using GlobalScriptUI` + `MainWindow` → `GlobalScriptUI/ShellCodeEditor : CodeTextEditor`
+  → `VM.CodeCompletion`（17 文件 2070 行）→ **`ICSharpCode.NRefactory.CSharp.*`**。
+- 结论（已核实，不是推断）：`VM.CodeCompletion` 的补全/解析全部建立在 NRefactory 之上，该库是 .NET Framework
+  时代的产物，.NET 9 无可用版本；`VM.CodeCompletion.dll` 里 `CodeTextEditor` 的成员（CompletionWindow/
+  ICompletionData/解析上下文）都与 NRefactory 强耦合。本仓 `src/CommonControl` 已有一套 Roslyn 补全实现，
+  但那是我们自己的东西，不是原件。
+- 因此画布整块目前**只差这一个语义决策**：脚本编辑窗口的补全要么改用 Roslyn（行为改写，需破例），
+  要么暂时不迁（ToolControl 无法落地，画布块继续 pending）。已回退本轮全部转正，树仍 112 pending、全绿。
+- 另记：GlobalScriptUI 还用到 `Apps.Json`（Newtonsoft 包装的 `JsonConvert`）。rule-010 明确要求
+  System.Text.Json，若后续迁该窗口，需按宿主接缝改写为 `JsonSerializer`（`JsonInfo` 是字段型 DTO，
+  需 `IncludeFields = true`），这一处已实测可行。
+- 验证：`SunEyeVision.slnx` Release `-t:Rebuild` 0 错误；`VM.CodeCompletion` 反编译件已入库备查。
+
 **2026-11-30 GateWay 通信族迁移（用户决定整块迁、带原生库）**：
 - 决策：用户选择「整块迁 + 随产品分发原厂原生库」。证据：`GatewaySdkDefine.cs:656-680` 的模块清单是 TcpClient/TcpServer/Udp/Serial/Modbus/三菱/基恩士/欧姆龙/汇川/松下/EIP，
   即「全局通信」按设备类型决定客户端或服务端角色；`GateWayServer/NativeMethods.cs:12-27` 用 `DllImport` 调

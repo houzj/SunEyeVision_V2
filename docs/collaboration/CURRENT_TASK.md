@@ -1,3 +1,13 @@
+**2026-12-01 Release 程序实机核验（agent-desktop）**：
+- 启动 `Release/SunEyeVision_v1.0.0/SunEyeVision/SunEyeVision.UI.exe`（版本 2.0.0.8），主窗口正常渲染，无 XamlParseException。
+  截图确认：左侧工具箱图标栏、中间流程画布网格 + 流程标签、右侧「图像 / 模块结果」页签、底部「历史结果 / 帮助」、
+  状态栏（画布缩放 100%、流程未运行、模块/算法耗时占位）均正常显示。
+- **重要结论（范围界定）**：应用外壳顶栏的「通信配置 / 触发 / 脚本 / 综合配置 / 运行界面」仍是宿主占位按钮
+  （置灰并标注"功能尚未接入"），点开「全局变量管理」弹出的是宿主自实现的窗口（按钮同样标"尚未接入"），
+  不是本轮迁移的 `GlobalVariableDialog`。即：**WorkspaceControls 这批控件已编译通过，但尚未接入宿主外壳**；
+  画布 / 配置窗口 / 脚本窗口的可视核验要等宿主接线后才能做，这属于集成工作，不属于控件迁移。
+- 观察项：启动日志 `[StartupTrace] +139364ms MainWindow.Activated`，启动耗时约 139 秒，需与改动前基线对比确认是否为本批引入。
+
 **2026-11-30 参数页样式字典转正（#156 收口）**：
 - 提交 `44aecfb1f`：Apps.XmlUI 的 `paramusercontroldatatemplate`（286 KB）编译通过，
   落在 `src/Plugin.Wpf/Themes/Native/Composition/ParameterPresentation/styles/`；

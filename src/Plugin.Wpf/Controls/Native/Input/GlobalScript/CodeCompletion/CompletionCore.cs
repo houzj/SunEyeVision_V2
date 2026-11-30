@@ -29,18 +29,78 @@ public class CodeCompletionResult
 }
 
 /// <summary>
-/// 把 Roslyn <see cref="CompletionItem"/> 包装为 AvalonEdit 补全项。
+/// 把 Roslyn <see cref="ISymbol"/> 包装为 AvalonEdit 补全项：图标按符号类型取，
+/// 描述优先用 XML 文档摘要（等同原件 EntityCompletionData 的行为）。
 /// </summary>
-internal sealed class RoslynCompletionData : ICompletionData
+internal sealed class RoslynSymbolCompletionData : ICompletionData
 {
 	private readonly string _insertText;
 
-	public RoslynCompletionData(string text, string insertText = null, string description = null, double priority = 0)
+	public RoslynSymbolCompletionData(ISymbol symbol, string insertText = null)
 	{
-		Text = text ?? string.Empty;
-		_insertText = insertText ?? Text;
-		Description = description;
-		Priority = priority;
+		Symbol = symbol;
+		Text = symbol.Name;
+		_insertText = insertText ?? symbol.Name;
+		Description = BuildDescription(symbol);
+		Image = CompletionIcons.For(symbol);
+	}
+
+	public ISymbol Symbol { get; }
+
+	public ImageSource Image { get; }
+
+	public string Text { get; }
+
+	public object Content => Text;
+
+	public object Description { get; }
+
+	public double Priority => 0;
+
+	public void Complete(TextArea textArea, ISegment completionSegment, EventArgs insertionRequestEventArgs)
+	{
+		textArea.Document.Replace(completionSegment, _insertText);
+	}
+
+	private static string BuildDescription(ISymbol symbol)
+	{
+		string xml = symbol.GetDocumentationCommentXml();
+		if (!string.IsNullOrWhiteSpace(xml))
+		{
+			string summary = ExtractSummary(xml);
+			if (!string.IsNullOrWhiteSpace(summary))
+			{
+				return summary;
+			}
+		}
+		return symbol.ToDisplayString(SymbolDisplayFormat.MinimallyQualifiedFormat);
+	}
+
+	private static string ExtractSummary(string xml)
+	{
+		int start = xml.IndexOf("<summary>", StringComparison.OrdinalIgnoreCase);
+		if (start < 0)
+		{
+			return null;
+		}
+		start += "<summary>".Length;
+		int end = xml.IndexOf("</summary>", start, StringComparison.OrdinalIgnoreCase);
+		if (end < 0)
+		{
+			return null;
+		}
+		string body = xml.Substring(start, end - start);
+		return body.Replace((char)13, (char)32).Replace((char)10, (char)32).Trim();
+	}
+}
+
+/// <summary>普通补全项（关键字等），无符号、无图标。</summary>
+internal sealed class PlainCompletionData : ICompletionData
+{
+	public PlainCompletionData(string text, string description = null)
+	{
+		Text = text;
+		Description = description ?? text;
 	}
 
 	public ImageSource Image => null;
@@ -51,11 +111,11 @@ internal sealed class RoslynCompletionData : ICompletionData
 
 	public object Description { get; }
 
-	public double Priority { get; }
+	public double Priority => 0;
 
 	public void Complete(TextArea textArea, ISegment completionSegment, EventArgs insertionRequestEventArgs)
 	{
-		textArea.Document.Replace(completionSegment, _insertText);
+		textArea.Document.Replace(completionSegment, Text);
 	}
 }
 

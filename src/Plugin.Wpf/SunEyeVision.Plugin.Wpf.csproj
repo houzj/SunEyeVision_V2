@@ -31,4 +31,7 @@
   <ItemGroup>
     <EmbeddedResource Include="Controls/Native/Input/GlobalScript/GlobalScriptUI.Python-Mode.xshd" LogicalName="GlobalScriptUI.Python-Mode.xshd" />
   </ItemGroup>
+  <ItemGroup>
+    <Resource Include="Controls/Native/Input/GlobalScript/CodeCompletion/Images/*.png" />
+  </ItemGroup>
 </Project>

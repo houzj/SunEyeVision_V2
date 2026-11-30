@@ -156,9 +156,14 @@ public class CSharpCompletion
 		{
 			AddMemberCompletions(model, root, offset - triggerLength - 1, triggerWord, result);
 		}
+		else if (IsOverrideContext(text, offset))
+		{
+			AddOverrideCompletions(model, root, offset, triggerWord, result);
+		}
 		else
 		{
 			AddScopeCompletions(model, offset, triggerWord, result);
+			AddImportCompletions(model, root, offset, triggerWord, result);
 			var overload = TryCreateOverloadProvider(model, root, offset);
 			if (overload != null)
 			{
@@ -219,8 +224,7 @@ public class CSharpCompletion
 				{
 					continue;
 				}
-				result.CompletionData.Add(new RoslynCompletionData(member.Name, member.Name,
-					member.ToDisplayString(SymbolDisplayFormat.MinimallyQualifiedFormat)));
+				result.CompletionData.Add(new RoslynSymbolCompletionData(member));
 			}
 			foreach (var iface in current.AllInterfaces)
 			{
@@ -230,8 +234,7 @@ public class CSharpCompletion
 					{
 						continue;
 					}
-					result.CompletionData.Add(new RoslynCompletionData(member.Name, member.Name,
-						member.ToDisplayString(SymbolDisplayFormat.MinimallyQualifiedFormat)));
+					result.CompletionData.Add(new RoslynSymbolCompletionData(member));
 				}
 			}
 		}
@@ -250,15 +253,108 @@ public class CSharpCompletion
 			{
 				continue;
 			}
-			result.CompletionData.Add(new RoslynCompletionData(symbol.Name, symbol.Name,
-				symbol.ToDisplayString(SymbolDisplayFormat.MinimallyQualifiedFormat)));
+			result.CompletionData.Add(new RoslynSymbolCompletionData(symbol));
 		}
 		foreach (var keyword in Keywords)
 		{
 			if (Matches(keyword, prefix) && seen.Add(keyword))
 			{
-				result.CompletionData.Add(new RoslynCompletionData(keyword, keyword, keyword));
+				result.CompletionData.Add(new PlainCompletionData(keyword));
 			}
+		}
+	}
+
+	private static bool IsOverrideContext(string text, int offset)
+	{
+		int end = offset;
+		while (end > 0 && (char.IsLetterOrDigit(text[end - 1]) || text[end - 1] == '_'))
+		{
+			end--;
+		}
+		int start = end;
+		while (start > 0 && char.IsWhiteSpace(text[start - 1]))
+		{
+			start--;
+		}
+		return start >= 7 && string.CompareOrdinal(text, start - 7, "override", 0, 7) == 0;
+	}
+
+	private static void AddOverrideCompletions(SemanticModel model, SyntaxNode root, int offset, string prefix, CodeCompletionResult result)
+	{
+		var typeDeclaration = root.FindToken(Math.Min(offset, Math.Max(0, root.FullSpan.End - 1)))
+			.Parent?.AncestorsAndSelf().OfType<TypeDeclarationSyntax>().FirstOrDefault();
+		if (typeDeclaration == null)
+		{
+			return;
+		}
+		var declaredType = model.GetDeclaredSymbol(typeDeclaration) as INamedTypeSymbol;
+		if (declaredType == null)
+		{
+			return;
+		}
+		var implemented = new HashSet<string>(StringComparer.Ordinal);
+		foreach (var member in declaredType.GetMembers())
+		{
+			implemented.Add(member.Name);
+		}
+		var seen = new HashSet<string>(StringComparer.Ordinal);
+		for (var baseType = declaredType.BaseType; baseType != null; baseType = baseType.BaseType)
+		{
+			foreach (var member in baseType.GetMembers())
+			{
+				if (!member.IsVirtual && !member.IsAbstract && !(member.IsOverride && !member.IsSealed))
+				{
+					continue;
+				}
+				if (member.IsSealed || member.DeclaredAccessibility == Microsoft.CodeAnalysis.Accessibility.Private)
+				{
+					continue;
+				}
+				if (!(member is IMethodSymbol || member is IPropertySymbol || member is IEventSymbol))
+				{
+					continue;
+				}
+				if (member is IMethodSymbol method && (method.MethodKind != MethodKind.Ordinary))
+				{
+					continue;
+				}
+				if (implemented.Contains(member.Name) || !seen.Add(member.Name) || !Matches(member.Name, prefix))
+				{
+					continue;
+				}
+				result.CompletionData.Add(new OverrideCompletionData(member));
+			}
+		}
+	}
+
+	private static void AddImportCompletions(SemanticModel model, SyntaxNode root, int offset, string prefix, CodeCompletionResult result)
+	{
+		if (string.IsNullOrEmpty(prefix))
+		{
+			return;
+		}
+		var imported = new HashSet<string>(StringComparer.Ordinal);
+		foreach (var usingDirective in root.DescendantNodes().OfType<UsingDirectiveSyntax>())
+		{
+			if (usingDirective.Name != null)
+			{
+				imported.Add(usingDirective.Name.ToString());
+			}
+		}
+		var existing = new HashSet<string>(result.CompletionData.Select(item => item.Text), StringComparer.Ordinal);
+		foreach (var symbol in model.LookupNamespacesAndTypes(offset, name: prefix))
+		{
+			if (!(symbol is INamedTypeSymbol type) || type.ContainingNamespace == null)
+			{
+				continue;
+			}
+			string ns = type.ContainingNamespace.ToDisplayString();
+			if (ns == "System" || imported.Contains(ns) || existing.Contains(type.Name))
+			{
+				continue;
+			}
+			existing.Add(type.Name);
+			result.CompletionData.Add(new UsingCompletionData(type));
 		}
 	}
 

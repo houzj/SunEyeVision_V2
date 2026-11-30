@@ -1,3 +1,10 @@
+**2026-11-30 参数页块：Apps.XmlUI 16 个控件转正，画布/装饰器仍卡结果视图**：
+- #144 完成（提交 `c8f42b04a`）：`ParameterPresentation` 下 16 个 pending 控件连同配对 XAML 转正，补齐 `Apps.XmlParser.UIData` 的 `ModuleParam`/`Procedure`/`VmModuleTreeNode`、`Apps.XmlUI.ExportMVDCode`、`NotifyPropertyChangedBase.SetProperty<T>`（本方此前只迁了 `OnPropertyChanged`，与 `Apps.Data.Full/Apps.Data/NotifyPropertyChangedBase.cs:16-23` 不一致）。
+- 契约归一（实测二义/错位）：`BaseWindow` 改指原件 `SourceCommon.Controls`（不再用自写 `Plugin.Wpf.Controls.Foundation`）；XAML 陈旧 xmlns（`Apps.PcUI.Common`/`Apps.Localization`/`DataAdapters`/`ImageViewport`/`PresentationControls.Interface`）按映射改写；`SubTreeView` 前缀改指 `Controls.References.Primitives`；`ExportAlgorithmWindow` 里 `NativeMessageBox→HikMessageBox`、`MessageIcons/MessageButtons/ShowMessage` 用别名、`DialogResult` 全限定（窗口自身有 `bool? DialogResult` 属性，别名会被成员查找遮蔽）。
+- 未转正：`ROIConfigControl` 需要 `ZoomInButton/ZoomOutButton`（原件 `HikPcUI.Controls`），二者依赖 `HikImageView`，该图片控件族仍在 `Plugin.Wpf` → 参数层不能反依 UI 层。
+- 整块（结果视图+装饰器+画布 N1，45 文件）再试转正后，剩余阻塞收敛到 `ModuleResultView`：代码隐藏引用 `imageView`/`m_HikHistogram`/`ActivatorWrap`，但 342 行的原件 XAML 编译后 `g.cs` 未生成这些字段（namescope 问题）；另有 `PathFinder` 三参重载与几处 using。已回退，树保持 112 pending 全绿。已把清单写入 #61。
+- 验证：`SourceControls`/`SourceParameter`/`Plugin.Wpf` Debug、`SunEyeVision.slnx` Release `-t:Rebuild` 均 0 错误；未跑自动化测试。
+
 **2026-11-30 框架层：ParamTab 根块整迁 203 类；下一阻塞点为 Apps.XmlUI**：
 - #145 主体完成（提交 `1ca4bfb42`）：以反编译 `Apps.XmlParser.Project/Apps.XmlParser.ParamTab` 为源，整块迁入 203 个类，`SourceParameter` 现 309 文件；命名空间 `Apps.XmlParser.ParamTab → SunEyeVision.SourceParameter.ParamTab`，using 按既有映射表机械改写，正文逻辑一字未改；少量类型按原件归属落位（`CurrentUIHelper`→`SourceCommon.Controls.HikPcUI.Commom`、`IOwner/IFixSize/IDelete/IContainerRun`→`SourceCommon.Interface`、`RoiUIType` 从 Plugin.Wpf 归位 `SourceCommon.Controls.HikPcUI.ImageView`）。
 - 未迁 4 个并已记入 #145：`ROISelecter_Mul`（依赖仍在 Plugin.Wpf 的 ROI 参数实现）、`Integer_CircleFind`/`IntegerBettween_CircleFind`（`CloneAsBase` 无源）、`EnumeraionComDevice`（GateWayServer，#141）。

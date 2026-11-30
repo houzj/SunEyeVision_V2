@@ -1,3 +1,14 @@
+**2026-12-01 写回端到端验证受阻（需要先支持新增变量）**：
+- 想用“含全局变量的存量方案”验证有改动的写回分支，实测被方案加载拒绝：
+  打开 `%LOCALAPPDATA%\SunEyeVision\Solutions\test.solution` 报
+  `方案打开未接纳：Unknown Runtime field: ... (tool=BlobAnalysis; currentValues=False; ...)`，
+  即旧格式方案与当前字段合同不兼容，无法作为验证载体。
+- 空白方案没有变量，关闭对话框时只走“无改动直接返回”分支；而要在当前格式方案里造出变量，
+  又必须先用迁移窗口的「添加变量」——那正是写回里明确拒绝的新增路径。
+- 结论：**新增/删除变量是写回验证的前置**，两者要一起做（需要变量 Id 生成规则、索引维护、
+  与 `GlobalVariableConfigurationEditDraft` 的增量语义对齐）。
+- 未验证项保持记录：写回的“有改动”分支仍未端到端跑过。
+
 **2026-12-01 「全局变量管理」正式接到迁移版窗口（含写回）**：
 - 宿主顶栏「全局变量管理」现在直接打开迁移版 `GlobalVariableDialog`（`MainWindowViewModel.ExecuteShowGlobalVariableManager`）：
   用 `ManagedVariableModule` 承接数据，按类型名双向映射（`Integer→INT`、`Double/Float→FLOAT`、`String→STRING`、`Byte→BYTE`），

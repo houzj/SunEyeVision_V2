@@ -817,6 +817,14 @@ ROIControlBase.CompleteDraw(circleCaliperROI, rOIItemsPage);</code></pre>
 <p><strong>本仓偏差（"一点一点修"的根源）</strong>：控件本身已经产出了正确的归一化模型，但 <code>NativeRoiDrawing.cs:196-268</code> 又写了一套「替身 → 几何」的手势数学（用自己的 <code>_ratio</code>、自己编的默认值 <code>caliper-width=5</code>/<code>height=distance/3</code>），与控件并行跑。于是同一个手势有两条链：控件那条对、我们这条错（圆心用鼠标按下点、宽高漏归一化）。</p>
 <p><strong>迁移结论</strong>：删除重复的手势数学，改成<b>消费控件产出的 IROI</b>（<code>CompleteDrawSubstitute</code> 交上来的对象），用一个 <code>FromIROI</code> 转换器按上表落到文档像素。这样 14 种形状、任何缩放/平移都只有一条换算链。</p>
 
+<p><strong>迁移已实施（2026-11-30，形状无关的一次性改造）</strong>：不再逐个形状修，而是把整条链换成原厂实现——
+① 删除我方自绘手势实现 <code>NativeRoiDrawing.cs</code>（自带替身、自带坐标数学、自带默认值）；
+② <code>NativeRoiAttachment</code> 不再设置 <code>NativeDrawStart</code>，于是 <code>ImageViewBox</code> 走原厂分支
+（<code>ROITempConverter</code> 找控件 → 控件静态 <code>Draw</code> → <code>CompleteDraw</code> 交回 IROI，<code>ImageViewBox.xaml.cs:2141-2166</code>）；
+③ 新增 <code>NativeRoiGeometryFromIroi</code>：把控件交出的 0–1 模型按 <code>GetIROI</code> 的表乘回像素，
+覆盖 <b>15 种形状</b>（与 <code>RoiShapeCatalog</code> 的 15 项 1:1 对齐，脚本核对无缺项）；
+④ <code>CompleteDrawing</code> 只做「校验会话 → 换算 → 提交」，不再推坐标。
+效果：矩形、圆环、扇形、过扇、多边形、圆拟合、直线、点、三种卡尺、三种矩形变体、多边形卡尺，全部同一条链、同一份换算。</p>
 <h2>十三、变更记录</h2>
 <ul>
     <li><strong>2026-11-30 参数页「声明 → 组装」完整链路取证（新增 12.8），判定差异归属</strong>：按 <code>GroupLinkItem.cs:20-35</code>（原位展开）、<code>RoiSelectControl.xaml:101-121</code>（21 槽位）、<code>ROISelecter.cs:1697-1799</code>（有效态）/ <code>:1902-1961</code>（选中态）、<code>Group.xml</code> 三个组段（<code>ImageSourceGroup</code> / <code>ExternROITypeGroup</code> / <code>AssistGroup</code>）把整条链取全。结论：形状橙图标 = <b>当前生效形状</b>（非「已声明」）、整图外框 = <b>用户点击才出现</b>、<code>AssistGroup</code> 成员序为 <b>位置修正 → 选择方式 → 修正信息</b>、屏蔽区是 <code>ROISelecter_Extern</code>（Avoid/Polygon）。据此把五项实测差异归为四框架一工具：框架侧 ①形状两态语义 ②ROI 组成员顺序与 Assist 可见性 ③<code>ROISelecter_Extern</code>；工具侧 ④<code>ImageSourceGroup</code> 声明缺失。本轮只取证与记基线，不改码，后续按该顺序批量修复。</li>

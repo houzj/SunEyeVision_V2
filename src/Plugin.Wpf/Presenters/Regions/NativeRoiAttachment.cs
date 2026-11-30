@@ -24,7 +24,6 @@ internal sealed partial class NativeRoiAttachment : INativeRoiEditLease
     private Action<RoiDrawRequest>? _drawRequested,_drawCancelled;
     private NativeRoiSession? _drawOwner;
     private RoiDrawRequest? _drawRequest;
-    private NativeRoiDrawing? _drawing;
     private long _generation;
     private System.Windows.Threading.DispatcherOperation? _designRefresh;
     private bool _disposed,_projecting,_projectAgain;
@@ -54,7 +53,7 @@ internal sealed partial class NativeRoiAttachment : INativeRoiEditLease
         get
         {
             if(!IsCurrent)return false;
-            var pending=_drawing is not null||_drawRequest is not null||NativeView.IsDrawingOfROI||NativeView.IsDragROI
+            var pending=_drawRequest is not null||NativeView.IsDrawingOfROI||NativeView.IsDragROI
                 ||_session?.ActiveDraw is not null||_session?.Items.Any(item=>item.HasPending)==true;
             return pending&&IsCurrent;
         }
@@ -91,8 +90,10 @@ internal sealed partial class NativeRoiAttachment : INativeRoiEditLease
         // 已绘 ROI 的子元素仍可命中；若在此把整层命中关掉，绘制中手柄会被冻住。
         NativeView.ROIHitTestVisible=NativeView.ROIVisible;
         EnsureCurrent();
-        NativeView.NativeDrawStart=StartDrawing;NativeView.NativeDrawComplete=CompleteDrawing;NativeView.NativeDrawCancel=CancelAutomaticDrawing;
-        NativeView.NativeDrawCaptureLost=source=>{if(_drawing is {} drawing&&!drawing.IsSuspended&&ReferenceEquals(source,drawing.Page)&&!ReferenceEquals(Mouse.Captured,drawing.Page))CancelAutomaticDrawing();};
+        // 不再接管鼠标手势：留空 NativeDrawStart 后 ImageViewBox 走原厂路径
+        // （ROITempConverter 找控件 → 控件静态 Draw → CompleteDraw 交回 IROI），见 ImageViewBox.xaml.cs:2141-2166。
+        NativeView.NativeDrawStart=null;NativeView.NativeDrawComplete=CompleteDrawing;NativeView.NativeDrawCancel=CancelAutomaticDrawing;
+        NativeView.NativeDrawCaptureLost=_=>{if(NativeView.IsDrawingOfROI&&Mouse.Captured is null)CancelAutomaticDrawing();};
         NativeView.NativeRoiCaptureCancelEdit=context=>
         {
             if(context is not NativeRoiProjection item||_session is not {} session)return ()=>{};
@@ -158,37 +159,18 @@ internal sealed partial class NativeRoiAttachment : INativeRoiEditLease
             ??throw new NotSupportedException("该 ROI 形状尚未接入绘制控件："+request.Kind);
         NativeView.PrepareNativeRoi(type,()=>!_disposed&&IsCurrent&&generation==_generation&&ReferenceEquals(_session,session)&&ReferenceEquals(_drawRequest,request)&&ReferenceEquals(session.ActiveDraw,request)&&IsCurrent&&generation==_generation&&ReferenceEquals(session.ActiveDraw,request));
     }
-    private bool StartDrawing(ROIItemsPage page,System.Windows.Point start)
-    {
-        var session=_drawOwner;var request=_drawRequest;var generation=_generation;
-        if(_disposed||!IsCurrent||session is null||request is null||!ReferenceEquals(session,_session)||!ReferenceEquals(session.ActiveDraw,request)
-            ||!session.IsCurrent||session.Stamp!=request.Stamp||_frame?.Frame!=request.Stamp.Frame
-            ||page.ImageWidth!=session.ImageWidth||page.ImageHeight!=session.ImageHeight)
-        {CancelAutomaticDrawing();return false;}
-        if(_drawing is not null)return true;
-        var maximum=(int)NativeView.GetValue(PolygonROIAttach.CustomMaxPointNumProperty);if(maximum<=0)maximum=32;
-        NativeRoiDrawing? drawing=null;
-        try
-        {
-        drawing=new(page,request,start,
-            ()=>!_disposed&&generation==_generation&&ReferenceEquals(_drawing,drawing)&&ReferenceEquals(_drawRequest,request)
-                &&ReferenceEquals(_session,session)&&session.IsCurrent&&session.Stamp==request.Stamp&&ReferenceEquals(session.ActiveDraw,request)&&IsCurrent&&generation==_generation&&ReferenceEquals(_drawRequest,request)&&session.Stamp==request.Stamp&&ReferenceEquals(session.ActiveDraw,request),
-            ()=>{if(ReferenceEquals(_drawing,drawing))CancelAutomaticDrawing();},
-            error=>{if(ReferenceEquals(_drawing,drawing)){CancelDrawing(false);session.DrawStatus(request,error,true);}},
-            active=>{if(ReferenceEquals(_drawing,drawing)&&generation==_generation&&_owner.MayClearRoiCallbacks(this))NativeView.IsDrawingOfROI=active;},maximum);
-        if(_disposed||!IsCurrent||generation!=_generation||!ReferenceEquals(_drawRequest,request)){drawing.Dispose();return false;}
-        _drawing=drawing;NativeView.IsDrawingOfROI=true;
-        if(drawing.Start())return true;
-        if(ReferenceEquals(_drawing,drawing))CancelAutomaticDrawing();return false;
-        }
-        catch(Exception error){NativeRoiCallbacks.Run(new Action[]{()=>System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(error).Throw(),()=>{if(ReferenceEquals(_drawRequest,request))CancelAutomaticDrawing();else drawing?.Dispose();}});throw;}
-    }
+    /// <summary>
+    /// 原厂控件绘制完成时交回归一化 IROI（<c>CircleCaliperROI.cs:264</c> → <c>ROIControlBase.CompleteDraw</c>
+    /// → <c>ROIItemsPage.CompleteDrawSubstitute</c>）。这里只做一次「0–1 → 像素」换算，不再自己算手势坐标。
+    /// </summary>
     private bool CompleteDrawing(object value)
     {
-        if(value is not NativeRoiDrawCompletion completion||!ReferenceEquals(_drawRequest,completion.Request))return false;
+        if(value is not IROI roi)return false;
         var session=_drawOwner;var request=_drawRequest;
+        if(session is null||request is null)return false;
+        var geometry=NativeRoiGeometryFromIroi.ToGeometry(request.Kind,roi,session.ImageWidth,session.ImageHeight);
         CancelDrawing(false);
-        return !_disposed&&IsCurrent&&ReferenceEquals(session,_session)&&session?.IsCurrent==true&&IsCurrent&&session.CompleteDraw(request!,completion.Geometry);
+        return !_disposed&&IsCurrent&&ReferenceEquals(session,_session)&&session.IsCurrent&&session.CompleteDraw(request,geometry);
     }
     private void CancelAutomaticDrawing()
     {
@@ -201,12 +183,12 @@ internal sealed partial class NativeRoiAttachment : INativeRoiEditLease
     }
     private void CancelDrawing(bool cancelSession,bool retiring=false)
     {
-        var drawing=_drawing;var session=_drawOwner;var request=_drawRequest;
-        _drawing=null;_drawOwner=null;_drawRequest=null;
-        if(drawing is null&&request is null)return;
+        var session=_drawOwner;var request=_drawRequest;
+        _drawOwner=null;_drawRequest=null;
+        if(request is null)return;
         // Retire the old capture before native DP notifications can start another lease on the same page.
         var generation=_generation;
-        NativeRoiCallbacks.Run(new Action[]{()=>{if(retiring&&ReferenceEquals(session?.ActiveDraw,request))NotifyRetiring(session);},()=>drawing?.Dispose(),()=>NativeView.UnprepareNativeRoi(()=>_owner.MayClearRoiCallbacks(this)&&generation==_generation&&_drawRequest is null&&_drawing is null),
+        NativeRoiCallbacks.Run(new Action[]{()=>{if(retiring&&ReferenceEquals(session?.ActiveDraw,request))NotifyRetiring(session);},()=>NativeView.UnprepareNativeRoi(()=>_owner.MayClearRoiCallbacks(this)&&generation==_generation&&_drawRequest is null),
             ()=>{if(cancelSession&&ReferenceEquals(session?.ActiveDraw,request))session!.CancelDraw();}});
     }
     private void OnLoaded(object sender,RoutedEventArgs args){if(ReferenceEquals(args.OriginalSource,NativeView))AttachFrame();}
@@ -396,7 +378,7 @@ internal sealed partial class NativeRoiAttachment : INativeRoiEditLease
         }
         _changed=null;_drawRequested=null;_drawCancelled=null;
         NativeRoiCallbacks.Run([()=>NotifyRetiring(previous),RetireMenus,()=>previous?.CancelPending(()=>_owner.MayCancelRoiSession(this,previous)),ReleaseFrame,()=>{if(_owner.MayClearRoiCallbacks(this)){NativeView.ROIHitTestVisible=false;NativeView.RoiSelectedCommand=null;}},
-            ()=>{if(_owner.MayClearRoiCallbacks(this)){NativeView.NativeDrawStart=(_,_)=>false;NativeView.NativeDrawComplete=_=>false;NativeView.NativeDrawCancel=()=>{};NativeView.NativeDrawCaptureLost=_=>{};NativeView.NativeRoiCaptureCancelEdit=null;}},()=>_owner.DetachRoi(this)]);
+            ()=>{if(_owner.MayClearRoiCallbacks(this)){NativeView.NativeDrawStart=null;NativeView.NativeDrawComplete=_=>false;NativeView.NativeDrawCancel=()=>{};NativeView.NativeDrawCaptureLost=_=>{};NativeView.NativeRoiCaptureCancelEdit=null;}},()=>_owner.DetachRoi(this)]);
     }
     private static IEnumerable<T> Descendants<T>(DependencyObject root)where T:DependencyObject
     {

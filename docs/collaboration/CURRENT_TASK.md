@@ -1,3 +1,17 @@
+**2026-12-01 `#148` 诊断纠偏：是参数页重复挂载，不是窗口未释放**：
+- 在 `EnsureAttachable` 的异常里带上身份后实测得到：
+  `控件=DeclaredFieldRow#64777607 父级=null`。
+  父级为空说明不是“挂在旧窗口上”，而是命中 `_positions`/`_rows`/`_pendingContent` 字典——
+  **同一个 `DeclaredFieldsView` 内部把同一行挂载了两次**。
+- 释放链已核实完整、无需修：`RuntimeToolEditorWindow.cs:86 Release(editor.Dispose)` →
+  `ReleaseView()` → `view.Dispose()` → `DeclaredSettingsView.Detach()` 里 `cleanup.Add(fields.Dispose)`。
+  上一轮“窗口未释放”的假设被推翻。
+- 现有幂等保护只在排队重放路径上（`DeclaredFieldsView.cs:260` 注释处：同页重复安装跳过），
+  而 `AddAfterField`(`:293`) 与直接安装(`:267`) 没有同页幂等，重复调用即抛。
+- 修复方向（未实施）：给行/内容的重复安装加统一幂等判定（同页同位置重复 → 跳过；跨页冲突仍拒绝），
+  并把 `_rows`/`_positions` 的登记与安装做成原子，避免半安装后残留登记。
+- 验证：`UI` Release 0 错误；测试临时断言已还原；基线 30 失败 / 176 通过。
+
 **2026-12-01 `#148` 根因确认：第二次打开参数页时控件仍有父级**：
 - 在被吞异常的位置加断言（临时，已还原）后拿到了真实原因：
   `参数页组装失败：控件已经属于一个参数行或其他活动视图。`

@@ -1,3 +1,13 @@
+**2026-11-30 B3 路线③接入前实测：直换节点宿主会打断三条已验收行为，本批不切模板**：
+把 `DiagramNodeHost` 放进 `CanvasNodeItems.ItemTemplate` 之前，逐项核"模板要什么 / 本仓有什么"（详见台账 12.7 新增小节）：
+- **图标通道确认可通**：`ToolNodeIconConverter.cs:17,26` 输出的是 pack URI（`Resources/Toolbox/tool-{key}.png` / `-state.png`），不是矢量资源，adapter 按同一规则给出 `NormalImagePath`/`StateImagePath` 即可，不是阻塞。
+- **真实阻塞三项**：① Style `:1762` 把 `IsModuleConfigCorrect` 绑 `DecorateSource.IsReady`，adapter 无该子对象 → 绑定失败 → DP 保持 `false` → 模板 `:1168` 给**每个节点**点亮"参数未配置完整"虚线；② Style `:1816` 与 NORMAL `:1208` 的选中态用 `ListBoxItem.IsSelected`，画布是 `ItemsControl`（`WorkflowCanvasControl.xaml:276`）→ 选中描边与置顶失效；③ 改名走模板内 `HeadReNameTextBox` + `Name` TwoWay（`:1120`），本仓是 `WorkflowCanvasControl.Rename.cs:9-35` 的事件链，adapter 的 `Name` 只读，`UpdateSource()` 写回会失败。
+- **端口残留已清**：4 个模板共 16 条 Setter 原指 `{StaticResource left/right/top/bottom}`，这 4 个资源全仓 0 定义，`IsHited=true` 时会抛"找不到资源"；已改 `{x:Null}` 并注释说明端口由画布层 `ConnectionPort` 绘制。
+- **代码按名依赖（接入时必须保住）**：`NodeBorder`/`HitAreaBorder`（`WorkflowCanvasControl.xaml.cs:903`）、`PortLayer`（`WorkflowNodeView.cs:30,69`）、`NodeBorder` 尺寸 160×40 居中于 180×60（`xaml.cs:1421-1433`）。
+- **判定**：自绘模板 `WorkflowCanvasControl.xaml:291-649` 已与原厂 NORMAL 逐项等价（底板渐变/26px 状态条/虚线 3,2/禁用失败底/形状切换，对照行号见台账），按 AGENTS.md"行为一致直接复用，不为统一协调重写已有节点业务"，本批**不切模板**。
+- 验证：`Plugin.Wpf` 构建 0 错误；`NativeStyleDictionaryLoadTests` 12/12。
+- 待决策：是否投入"前置四件事"（端口清残留 → adapter 补 `DecorateSource`/`Position:Point` → 选中态改绑 `IsSelected` → 改名通道路由）整体切到原厂模板并实机比对。
+
 **2026-11-30 原厂节点模板转正并可加载（路线③第一批）**：
 新增 `DiagramNodeHost : ContentControl`（`WorkspaceControls.Base`），承接 12 个依赖属性；`MaxNameLenth` 按原件做成**静态常量 64**（模板里 `MaxLength="{x:Static …MaxNameLenth}"`，不是 DP）。
 迁 `HeadReNameTextBox`（原件 `Apps.PcUI`，ilspycmd 反编译）：`IsReName` 置 true → `Focus()+SelectAll()`，落回 false → `UpdateSource()`；未 `OverrideStyleKey`（本仓无其默认样式字典）。

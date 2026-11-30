@@ -916,6 +916,9 @@
           <TextBlock Name="Id" HorizontalAlignment="Center" VerticalAlignment="Center" IsHitTestVisible="False" Text="{Binding DecorateSource.ID}" />
         </Grid>
       </Grid>
+      <!-- 端口占位：原件在此塞 Connector 资源。本仓 Connector 依赖 ServiceProvideControl/AdornerLayer（已回退 .pending），
+           端口由画布层 ConnectionPort 绘制，故这 4 个占位恒为空；4 个模板里对应的
+           left/right/top/bottom 资源未迁入，原 Setter 已改 {x:Null}，避免悬停时查不到资源抛异常。 -->
       <ContentPresenter Name="leftConnector" Content="{x:Null}" />
       <ContentPresenter Name="rightConnector" Content="{x:Null}" />
       <ContentPresenter Name="topConnector" Content="{x:Null}" />
@@ -927,10 +930,10 @@
           <Condition Property="local:DiagramNodeHost.IsHited" Value="True" />
           <Condition Property="local:DiagramNodeHost.IsLockWorkArea" Value="False" />
         </MultiTrigger.Conditions>
-        <Setter TargetName="leftConnector" Property="ContentPresenter.Content" Value="{StaticResource left}" />
-        <Setter TargetName="rightConnector" Property="ContentPresenter.Content" Value="{StaticResource right}" />
-        <Setter TargetName="topConnector" Property="ContentPresenter.Content" Value="{StaticResource top}" />
-        <Setter TargetName="bottomConnector" Property="ContentPresenter.Content" Value="{StaticResource bottom}" />
+        <Setter TargetName="leftConnector" Property="ContentPresenter.Content" Value="{x:Null}" />
+        <Setter TargetName="rightConnector" Property="ContentPresenter.Content" Value="{x:Null}" />
+        <Setter TargetName="topConnector" Property="ContentPresenter.Content" Value="{x:Null}" />
+        <Setter TargetName="bottomConnector" Property="ContentPresenter.Content" Value="{x:Null}" />
       </MultiTrigger>
       <DataTrigger Value="{x:Static local:DiagramItemDisplayEnum.ADORNER}" Binding="{Binding DisplayType, RelativeSource={RelativeSource Mode=Self}, Converter={StaticResource diagramItemDisplayConverter}}">
         <Setter TargetName="Id" Property="TextBlock.Text" Value="{x:Null}" />
@@ -1131,10 +1134,10 @@
           <Condition Property="local:DiagramNodeHost.IsHited" Value="True" />
           <Condition Property="local:DiagramNodeHost.IsLockWorkArea" Value="False" />
         </MultiTrigger.Conditions>
-        <Setter TargetName="leftConnector" Property="ContentPresenter.Content" Value="{StaticResource left}" />
-        <Setter TargetName="rightConnector" Property="ContentPresenter.Content" Value="{StaticResource right}" />
-        <Setter TargetName="topConnector" Property="ContentPresenter.Content" Value="{StaticResource top}" />
-        <Setter TargetName="bottomConnector" Property="ContentPresenter.Content" Value="{StaticResource bottom}" />
+        <Setter TargetName="leftConnector" Property="ContentPresenter.Content" Value="{x:Null}" />
+        <Setter TargetName="rightConnector" Property="ContentPresenter.Content" Value="{x:Null}" />
+        <Setter TargetName="topConnector" Property="ContentPresenter.Content" Value="{x:Null}" />
+        <Setter TargetName="bottomConnector" Property="ContentPresenter.Content" Value="{x:Null}" />
       </MultiTrigger>
       <DataTrigger Value="{x:Static local:DiagramItemDisplayEnum.ADORNER}" Binding="{Binding DisplayType, RelativeSource={RelativeSource Mode=Self}, Converter={StaticResource diagramItemDisplayConverter}}">
         <Setter TargetName="Id" Property="TextBlock.Text" Value="{x:Null}" />
@@ -1454,10 +1457,10 @@
           <Condition Property="local:DiagramNodeHost.IsHited" Value="True" />
           <Condition Property="local:DiagramNodeHost.IsLockWorkArea" Value="False" />
         </MultiTrigger.Conditions>
-        <Setter TargetName="leftConnector" Property="ContentPresenter.Content" Value="{StaticResource left}" />
-        <Setter TargetName="rightConnector" Property="ContentPresenter.Content" Value="{StaticResource right}" />
-        <Setter TargetName="topConnector" Property="ContentPresenter.Content" Value="{StaticResource top}" />
-        <Setter TargetName="bottomConnector" Property="ContentPresenter.Content" Value="{StaticResource bottom}" />
+        <Setter TargetName="leftConnector" Property="ContentPresenter.Content" Value="{x:Null}" />
+        <Setter TargetName="rightConnector" Property="ContentPresenter.Content" Value="{x:Null}" />
+        <Setter TargetName="topConnector" Property="ContentPresenter.Content" Value="{x:Null}" />
+        <Setter TargetName="bottomConnector" Property="ContentPresenter.Content" Value="{x:Null}" />
       </MultiTrigger>
       <Trigger Property="local:DiagramNodeHost.IsModuleFailed" Value="{x:Null}">
         <Setter TargetName="ContansFail" Property="UIElement.Visibility" Value="Visible" />
@@ -1679,10 +1682,10 @@
           <Condition Property="local:DiagramNodeHost.IsHited" Value="True" />
           <Condition Property="local:DiagramNodeHost.IsLockWorkArea" Value="False" />
         </MultiTrigger.Conditions>
-        <Setter TargetName="leftConnector" Property="ContentPresenter.Content" Value="{StaticResource left}" />
-        <Setter TargetName="rightConnector" Property="ContentPresenter.Content" Value="{StaticResource right}" />
-        <Setter TargetName="topConnector" Property="ContentPresenter.Content" Value="{StaticResource top}" />
-        <Setter TargetName="bottomConnector" Property="ContentPresenter.Content" Value="{StaticResource bottom}" />
+        <Setter TargetName="leftConnector" Property="ContentPresenter.Content" Value="{x:Null}" />
+        <Setter TargetName="rightConnector" Property="ContentPresenter.Content" Value="{x:Null}" />
+        <Setter TargetName="topConnector" Property="ContentPresenter.Content" Value="{x:Null}" />
+        <Setter TargetName="bottomConnector" Property="ContentPresenter.Content" Value="{x:Null}" />
       </MultiTrigger>
       <Trigger Value="{x:Static DataForUI:ModuleDisplayType.GROUPADORNER}" Property="local:DiagramNodeHost.DisplayType">
         <Setter TargetName="itemName" Property="TextBox.Text" Value="{np0:ResourceBinding DecorateSource.Name}" />

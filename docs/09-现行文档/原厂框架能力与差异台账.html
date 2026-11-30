@@ -777,7 +777,19 @@
 <p><strong>未覆盖</strong>：<code>matrix-circle</code> / <code>coordinate</code> / <code>double-box</code> / <code>quadra-box</code> 无几何 kind 亦无常驻投影，仍在 catalog 之外，调用会显式报错并带类型名；<code>arc</code> 有几何定义但无投影，按不可绘制处理。</p>
 
 <h3>12.10 ROI 交互全链取证：坐标换算与提交模型都在控件里（2026-11-30）</h3>
-<p><strong>决定性证据</strong>：绘制完成时，坐标换算是<b>由绘制控件自己完成</b>的，而且天然包含缩放/平移：</p>
+<p><strong>原厂反编译原码链（非我方移植件）</strong>：</p>
+<table>
+    <thead><tr><th>环节</th><th>原厂实现</th><th>证据</th></tr></thead>
+    <tbody>
+        <tr><td>绘制起点</td><td><code>mouseOffset = Mouse.GetPosition(parent)</code>，<code>parent</code> 即 <code>ROIItemsPage</code>；同时记下 <code>drawRoiType</code>（归一化模型类型）</td><td><code>ROIControlBase.cs:103-109</code></td></tr>
+        <tr><td>缩放/平移</td><td>替身通过 Binding 从页取 <code>ControlToImageRadio</code>，页持有 <code>ImageWidth/ImageHeight</code>（图像像素）</td><td><code>ROIControlBase.cs:111-124</code>；<code>ROIItemsPage.cs:19-93</code></td></tr>
+        <tr><td>控件内换算</td><td><code>Center = (pagePoint / ControlToImageRadio) / imageWidth</code>；<code>Radius = ctrlRadius / ControlToImageRadio / imageWidth</code></td><td><code>CircleCaliperROI.cs:248-258</code></td></tr>
+        <tr><td>默认值由控件给</td><td><code>CaliperNum=30</code>、<code>CaliperHeight=Radius/3</code>、<code>CaliperWidth=5/图高</code></td><td><code>CircleCaliperROI.cs:259-261</code></td></tr>
+        <tr><td>提交</td><td>控件 <code>CompleteDraw(模型, 页)</code> → <code>页.CompleteDrawSubstitute(模型)</code>，宿主只转发不换算</td><td><code>CircleCaliperROI.cs:264</code>；<code>ROIControlBase.cs:135-139</code>；<code>ROIItemsPage.cs:219-226</code></td></tr>
+        <tr><td>回读</td><td>按形状调 <code>GetIROI(version, imageWidth, imageHeight, …)</code>，逐形状缩放（下表）</td><td><code>ROISelecter.cs:1526-1663</code></td></tr>
+    </tbody>
+</table>
+<p><strong>判定</strong>：不是 viewbox 问题（页坐标 + <code>ControlToImageRadio</code> 已含缩放平移），不是交互问题（手势由控件完成并交出模型），<b>是归一化 + 提交口径问题</b>：原厂模型是 0–1，控件负责换算并给默认值，宿主只接收。我方在 <code>NativeRoiDrawing</code> 里另算一遍（自用 <code>_ratio</code>、自编默认值、圆心取鼠标按下点），与控件并行，所以位置和尺寸都对不上。</p>
 <pre><code>circleCaliperROI.CenterPoint = (centerPoint / ControlToImageRadio) / ImageWidth;
 circleCaliperROI.Radius      = radius / ControlToImageRadio / ImageWidth;
 circleCaliperROI.CaliperNum  = 30;

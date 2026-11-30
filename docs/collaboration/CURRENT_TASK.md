@@ -1,3 +1,24 @@
+**2026-12-01 宿主接线阻塞取证（迁移控件为何进不了外壳）**：
+- 事实：宿主侧对平台内核零调用——`src/UI`、`src/Application` 中 `ServerSDKAPI.` / `ServerSDKManager.serverSDKManager.` / `CVmObjectBase.` 命中 **0 处 / 0 文件**；
+  迁入的 VM 侧命中 `src/SourceModel` 362 处 / 14 文件、`src/SourceParameter` 66 处 / 29 文件、`src/Plugin.Wpf` 111 处 / 25 文件、`src/SourceCommon` 568 处 / 12 文件。
+- 根因证据链：`SourceModel/Model/VmSolution.cs:2196` `Load` → `Import`（同文件 2931 行）→
+  `ServerSDKManager.mSolutionManager.SyncLoadSolution`（`SourceCommon/PlatformSDKCS/SolutionManager.cs:272`）→
+  `ServerSDKAPI.IMVS_LoadSolution`（同文件 307 行）→ `SourceCommon/PlatformSDKCS/NativeMethods.cs:9`
+  `[DllImport(".\\iMVS-6000PlatformSDK.dll")]`。该 DLL 在仓库与 `Release/` 产物中均不存在（全仓 find 为空），属原厂闭源内核，不可随产品发布。
+- 结论：迁入的 `MainViewControl`（`Solution` 依赖属性类型为 `IVmSolution`）与 `GlobalVariableDialog`
+  （`DecorateSource` 必须是 `VmModule`，`Loaded` 里 `DecorateSource == null` 直接弹“加载失败”）在无内核时拿不到方案数据，
+  一旦触达方案/模块操作即 `DllNotFoundException`。因此“把宿主顶栏按钮改成打开迁移窗口”不是接线，而是要补上原由内核提供的那层能力。
+- 依赖面量化（`WorkspaceControls` 内，按文件计 `ServerSDKAPI.` / `ServerSDKManager.` / `CVmObjectBase.` / `VmSolution.Instance`）：
+  `ToolControl`25、`GlobalCommunication`17、`VmModuleBaseDecorator`13、`ModuleDisplayDecorator`12、`ComprehensiveConfigControlBase`9、
+  `ParamsConfigControlBase`8、`ImageListPanelBase`8、`GlobalVariableDialog`8、`ParamsConfigWithRenderControlBase`6、`LightSourceDevice`6、
+  `GlobalCameraManager`6、`ComTriggerItem`6、`ParamsConfigWithResultViewControl`5、`CommunicationEncryService`5、`GlobalTriggerConfigContent`5，其余 1–4。
+- 可行路线（待用户决策）：
+  - **A 宿主模型 + 托管接缝**：宿主模型仍是唯一真源，为迁移控件补一层满足 `VmModule` / `IVmSolution` 形状的托管门面；
+    原先由内核维护的数据（如 `VariableManager.GetAllVar` 读的 `Params["VarCount"]` / `Params["GlobalValueList"]`）由本方模型生成。
+    首个可视切片建议全局变量窗口：对话框自身原生调用仅 8 处，且变量读取路径 `GetAllVar`（`SourceParameter/Apps.XmlParser.Variable/VariableManager.cs:1024`）是纯托管读 `Params`。
+  - **B 保留宿主自研窗口**：迁移控件只作外观/逻辑参考，宿主继续自研——与本轮“顶替自研、不留双轨”的目标相斥。
+- 未验证项：`new VmModule()`（`SourceModel/Model/VmModule.cs:1664`）静态看是纯托管构造，但无内核时是否可安全存活（`InitBase` / `BindingSynchronization` 是否有隐式原生依赖）尚未做运行期探针确认。
+
 **2026-12-01 Release 程序实机核验（agent-desktop）**：
 - 启动 `Release/SunEyeVision_v1.0.0/SunEyeVision/SunEyeVision.UI.exe`（版本 2.0.0.8），主窗口正常渲染，无 XamlParseException。
   截图确认：左侧工具箱图标栏、中间流程画布网格 + 流程标签、右侧「图像 / 模块结果」页签、底部「历史结果 / 帮助」、

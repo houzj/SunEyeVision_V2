@@ -789,7 +789,8 @@
         <tr><td>回读</td><td>按形状调 <code>GetIROI(version, imageWidth, imageHeight, …)</code>，逐形状缩放（下表）</td><td><code>ROISelecter.cs:1526-1663</code></td></tr>
     </tbody>
 </table>
-<p><strong>判定</strong>：不是 viewbox 问题（页坐标 + <code>ControlToImageRadio</code> 已含缩放平移），不是交互问题（手势由控件完成并交出模型），<b>是归一化 + 提交口径问题</b>：原厂模型是 0–1，控件负责换算并给默认值，宿主只接收。我方在 <code>NativeRoiDrawing</code> 里另算一遍（自用 <code>_ratio</code>、自编默认值、圆心取鼠标按下点），与控件并行，所以位置和尺寸都对不上。</p>
+<p><strong>REA 程序集级复核（交付件，非文本反编译）</strong>：<code>VMBaseControls.dll</code>，SHA256 <code>0ced17c7f3591af2ac24a2be9ee6aaf0de15244317efe1174ebd92f2cf246651</code>，MVID <code>d14bd915-db05-4724-b4d3-d517c36b3a25</code>，.NET Framework 4.6.1，171 类型 / 1942 方法。<code>ROIItemsPage.CompleteDrawSubstitute(object)</code>（token <code>0x060001c9</code>，RVA 42578）的 CIL 只有：取 <code>DrawSubstituteComplete</code> 委托 → <code>new ObjectEventArgs(this)</code> → 设 <code>Value=参数</code> → <code>Invoke</code>，<b>没有任何坐标或归一化运算</b>，证实宿主只转发模型；<code>ROIItemsPage</code> 自身持有 <code>ControlToImageRadio</code> / <code>ImageWidth</code> / <code>ImageHeight</code> 三个 DP（<code>.cctor</code> token <code>0x060001c6</code>，默认 1.0 / 0 / 0）。</p>
+<p><strong>判定</strong>：不是 viewbox 问题（页坐标 + <code>ControlToImageRadio</code> 已含缩放平移），不是交互问题（手势由控件完成并交出模型），<b>是归一化口径 + 我方重复实现问题</b>：原厂模型是 0–1，控件负责换算并给默认值，宿主只接收；我方在 <code>NativeRoiDrawing</code> 里另算一遍（自用 <code>_ratio</code>、自编默认值、圆心取鼠标按下点），与控件并行，所以位置和尺寸都对不上。</p>
 <pre><code>circleCaliperROI.CenterPoint = (centerPoint / ControlToImageRadio) / ImageWidth;
 circleCaliperROI.Radius      = radius / ControlToImageRadio / ImageWidth;
 circleCaliperROI.CaliperNum  = 30;

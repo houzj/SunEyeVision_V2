@@ -72,7 +72,7 @@
         <ControlTemplate TargetType="{x:Type local:MultiLineTextEditor}">
           <Grid Name="Root">
             <ToggleButton Name="PART_DropDownButton" Grid.Column="1" IsTabStop="True" MinHeight="22" SnapsToDevicePixels="True" Background="{TemplateBinding Control.Background}" BorderBrush="{TemplateBinding Control.BorderBrush}" BorderThickness="{TemplateBinding Control.BorderThickness}" Padding="{TemplateBinding Control.Padding}" Content="{TemplateBinding ContentControl.Content}" ContentTemplate="{TemplateBinding ContentControl.ContentTemplate}" ContentTemplateSelector="{TemplateBinding ContentControl.ContentTemplateSelector}" VerticalContentAlignment="{TemplateBinding Control.VerticalContentAlignment}" HorizontalContentAlignment="{TemplateBinding Control.HorizontalContentAlignment}" Style="{StaticResource ToggleButtonStyle}" IsChecked="{Binding IsOpen, RelativeSource={RelativeSource TemplatedParent}}" IsHitTestVisible="{Binding IsOpen, RelativeSource={RelativeSource TemplatedParent}, Converter={StaticResource InverseBoolConverter}}" />
-            <Popup StaysOpen="False" Placement="Bottom" SnapsToDevicePixels="True" AllowsTransparency="True" Focusable="False" PopupAnimation="Slide" Width="{TemplateBinding local:MultiLineTextEditor.DropDownWidth}" Height="{TemplateBinding local:MultiLineTextEditor.DropDownHeight}" ToolTip="{x:Static sys:String.Empty}" IsOpen="{Binding IsChecked, ElementName=PART_DropDownButton}">
+            <Popup StaysOpen="False" Placement="Bottom" SnapsToDevicePixels="True" AllowsTransparency="True" Focusable="False" PopupAnimation="Slide" Width="{TemplateBinding DropDownWidth}" Height="{TemplateBinding DropDownHeight}" ToolTip="{x:Static sys:String.Empty}" IsOpen="{Binding IsChecked, ElementName=PART_DropDownButton}">
               <FrameworkElement.Resources>
                 <ResourceDictionary>
                   <Style x:Key="{x:Type ToolTip}" TargetType="{x:Type ToolTip}">
@@ -86,7 +86,7 @@
               </FrameworkElement.Resources>
               <Border BorderThickness="1" Background="{StaticResource PopupBackgroundBrush}" BorderBrush="{StaticResource PopupDarkBorderBrush}">
                 <Grid>
-                  <TextBox Name="PART_TextBox" AcceptsReturn="True" TextWrapping="{TemplateBinding local:MultiLineTextEditor.TextWrapping}" Padding="{TemplateBinding Control.Padding}" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto" SpellCheck.IsEnabled="{TemplateBinding local:MultiLineTextEditor.IsSpellCheckEnabled}" IsReadOnly="{TemplateBinding local:MultiLineTextEditor.IsReadOnly}" TextAlignment="{TemplateBinding local:MultiLineTextEditor.TextAlignment}" Margin="3" Text="{Binding Text, RelativeSource={RelativeSource TemplatedParent}}" />
+                  <TextBox Name="PART_TextBox" AcceptsReturn="True" TextWrapping="{TemplateBinding TextWrapping}" Padding="{TemplateBinding Control.Padding}" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto" SpellCheck.IsEnabled="{TemplateBinding IsSpellCheckEnabled}" IsReadOnly="{TemplateBinding IsReadOnly}" TextAlignment="{TemplateBinding TextAlignment}" Margin="3" Text="{Binding Text, RelativeSource={RelativeSource TemplatedParent}}" />
                   <Thumb Name="PART_ResizeThumb" HorizontalAlignment="Right" VerticalAlignment="Bottom" Cursor="SizeNWSE">
                     <Control.Template>
                       <ControlTemplate TargetType="{x:Type Thumb}">

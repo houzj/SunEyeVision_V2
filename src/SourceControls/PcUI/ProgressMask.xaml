@@ -51,7 +51,7 @@
             <ColumnDefinition Width="50" />
             <ColumnDefinition Width="*" />
           </Grid.ColumnDefinitions>
-          <Image Name="im" Stretch="None" Source="/Apps.PcUI;component/Resources/ic_loading.png" HorizontalAlignment="Right" RenderTransformOrigin="0.5,0.5">
+          <Image Name="im" Stretch="None" Source="/SunEyeVision.SourceControls;component/resources/ic_loading.png" HorizontalAlignment="Right" RenderTransformOrigin="0.5,0.5">
             <UIElement.RenderTransform>
               <RotateTransform x:Name="trans" Angle="0" />
             </UIElement.RenderTransform>

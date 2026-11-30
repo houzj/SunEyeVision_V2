@@ -163,16 +163,16 @@
     <Setter Property="Background" Value="#FFFFFFFF" />
     <Setter Property="BorderBrush" Value="{StaticResource ColorPickerDarkBorderBrush}" />
     <Setter Property="BorderThickness" Value="1,1,0,1" />
-    <Setter Property="local:ColorPicker.ButtonStyle" Value="{StaticResource ColorPickerToggleButtonStyle}" />
+    <Setter Property="ButtonStyle" Value="{StaticResource ColorPickerToggleButtonStyle}" />
     <Setter Property="IsTabStop" Value="False" />
     <Setter Property="HorizontalContentAlignment" Value="Stretch" />
     <Setter Property="VerticalContentAlignment" Value="Center" />
-    <Setter Property="local:ColorPicker.MaxDropDownWidth" Value="218" />
+    <Setter Property="MaxDropDownWidth" Value="218" />
     <Setter Property="Template">
       <Setter.Value>
         <ControlTemplate TargetType="{x:Type local:ColorPicker}">
           <Grid>
-            <ToggleButton Name="PART_ColorPickerToggleButton" IsTabStop="True" MinHeight="22" Background="{TemplateBinding Control.Background}" BorderBrush="{TemplateBinding Control.BorderBrush}" BorderThickness="{TemplateBinding Control.BorderThickness}" VerticalContentAlignment="{TemplateBinding Control.VerticalContentAlignment}" HorizontalContentAlignment="{TemplateBinding Control.HorizontalContentAlignment}" Padding="{TemplateBinding Control.Padding}" Style="{TemplateBinding local:ColorPicker.ButtonStyle}" Visibility="{Binding ColorPickerToggleButtonVisibility, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}" IsChecked="{Binding IsOpen, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}" IsHitTestVisible="{Binding IsOpen, RelativeSource={RelativeSource TemplatedParent}, Converter={StaticResource InverseBoolConverter}}">
+            <ToggleButton Name="PART_ColorPickerToggleButton" IsTabStop="True" MinHeight="22" Background="{TemplateBinding Control.Background}" BorderBrush="{TemplateBinding Control.BorderBrush}" BorderThickness="{TemplateBinding Control.BorderThickness}" VerticalContentAlignment="{TemplateBinding Control.VerticalContentAlignment}" HorizontalContentAlignment="{TemplateBinding Control.HorizontalContentAlignment}" Padding="{TemplateBinding Control.Padding}" Style="{TemplateBinding ButtonStyle}" Visibility="{Binding ColorPickerToggleButtonVisibility, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}" IsChecked="{Binding IsOpen, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}" IsHitTestVisible="{Binding IsOpen, RelativeSource={RelativeSource TemplatedParent}, Converter={StaticResource InverseBoolConverter}}">
               <Grid Margin="2">
                 <ContentControl Name="ColorOnly" Style="{StaticResource ColorDisplayStyle}" />
                 <Border Name="ColorAndName" Background="#FFFFFFFF" Visibility="Hidden">
@@ -211,7 +211,7 @@
                             <RowDefinition Height="Auto" />
                             <RowDefinition />
                           </Grid.RowDefinitions>
-                          <TextBlock Text="{TemplateBinding local:ColorPicker.AvailableColorsHeader}" Background="#FFF0F8FF" Padding="2" Margin="0,0,0,1" />
+                          <TextBlock Text="{TemplateBinding AvailableColorsHeader}" Background="#FFF0F8FF" Padding="2" Margin="0,0,0,1" />
                           <ListBox Name="PART_AvailableColors" Grid.Row="1" Style="{StaticResource ColorListStyle}" ItemsSource="{Binding AvailableColors, RelativeSource={RelativeSource TemplatedParent}}" />
                         </Grid>
                       </Grid>
@@ -221,7 +221,7 @@
                             <RowDefinition Height="Auto" />
                             <RowDefinition Height="Auto" />
                           </Grid.RowDefinitions>
-                          <TextBlock Text="{TemplateBinding local:ColorPicker.StandardColorsHeader}" Background="#FFF0F8FF" Padding="2" Margin="0,1,0,1" />
+                          <TextBlock Text="{TemplateBinding StandardColorsHeader}" Background="#FFF0F8FF" Padding="2" Margin="0,1,0,1" />
                           <ListBox Name="PART_StandardColors" Grid.Row="1" Style="{StaticResource ColorListStyle}" ItemsSource="{Binding StandardColors, RelativeSource={RelativeSource TemplatedParent}}" />
                         </Grid>
                       </Grid>
@@ -231,7 +231,7 @@
                             <RowDefinition Height="Auto" />
                             <RowDefinition Height="22" />
                           </Grid.RowDefinitions>
-                          <TextBlock Text="{TemplateBinding local:ColorPicker.RecentColorsHeader}" Background="#FFF0F8FF" Padding="2" Margin="0,1,0,1" />
+                          <TextBlock Text="{TemplateBinding RecentColorsHeader}" Background="#FFF0F8FF" Padding="2" Margin="0,1,0,1" />
                           <ListBox Name="PART_RecentColors" Grid.Row="1" Style="{StaticResource ColorListStyle}" ItemsSource="{Binding RecentColors, RelativeSource={RelativeSource TemplatedParent}}" />
                         </Grid>
                       </Grid>
@@ -247,15 +247,15 @@
             </Popup>
           </Grid>
           <ControlTemplate.Triggers>
-            <Trigger Property="local:ColorPicker.DisplayColorAndName" Value="True">
+            <Trigger Property="DisplayColorAndName" Value="True">
               <Setter TargetName="ColorOnly" Property="Visibility" Value="Collapsed" />
               <Setter TargetName="ColorAndName" Property="Visibility" Value="Visible" />
             </Trigger>
-            <Trigger Property="local:ColorPicker.ShowTabHeaders" Value="False">
+            <Trigger Property="ShowTabHeaders" Value="False">
               <Setter TargetName="StandardTabItem" Property="Visibility" Value="Collapsed" />
               <Setter TargetName="AdvancedTabItem" Property="Visibility" Value="Collapsed" />
             </Trigger>
-            <Trigger Property="local:ColorPicker.ShowDropDownButton" Value="False">
+            <Trigger Property="ShowDropDownButton" Value="False">
               <Setter Property="BorderThickness" Value="1" />
             </Trigger>
           </ControlTemplate.Triggers>

@@ -1,3 +1,20 @@
+**2026-12-01 控件主题层启用，迁移窗口外壳跑通**：
+- 启用 `src/SourceControls/controls/**/themes/generic.xaml` 共 14 个控件主题字典，以及 `controls/themes/generic/{brushes,buttons,glyphs}.xaml`；
+  `themes/generic.xaml` 恢复合并 `Controls/Themes/Generic.xaml`。Aero/Luna/Classic/Royale 等 30 个主题变体仍保持 `.pending`（原厂主题克隆，不需要）。
+- 反编译产物问题与处理（对应编译错误号）：
+  - MC3037/MC3050/MC4003/MC4106：`Setter.Property`/`Trigger.Property`/`TemplateBinding` 里带类型前缀
+    （`Property="primitives:UpDownBase.Value"`、`{TemplateBinding chrome:ButtonChrome.CornerRadius}`）→ 去前缀用裸属性名；
+    `Property="InputBase.WatermarkTemplate"` 需要类型限定 → 根元素声明 `xmlns:primitives=...;assembly=SunEyeVision.SourceControls` 后用 `primitives:` 前缀。
+  - MC3074：`NewItemTypesComboBoxConverter` 的 xmlns 指向不存在的 `SourceCommon.VMUtility.Converters` → 实为 `SourceCommon.Controls.Converters`。
+  - `HikMessageBox.xaml` 的 `xmlns:Lang` 缺 `assembly=SunEyeVision.SourceCommon`，导致 `LocalizationResourceDictionary` 类型解析失败（XamlParseException）。
+- 图片：补 11 张 SourceControls 缺失图（`msg_close_*`、`ic_log_fold_*`、`edit_*`、`combo_ic_关联_*`、`ic_loading`、`arrow_down`），
+  并把 `/Apps.Style;`、`/Apps.PcUI;`、`/HikVisionControl;` 的程序集引用改指本方 `SunEyeVision.SourceControls`。
+- 实测：迁移版 `GlobalVariableDialog` 已能构造（栈到 `GlobalVariableDialog.xaml.cs:570` 的“加载失败”分支），
+  `BaseWindow` 自定义标题栏（图标/最小化/最大化/关闭）正常渲染，截图 `Release/_validation/gv-probe-2.png`。
+- 未通之处：① `DecorateSource == null` 时只弹 `HikMessageBox`，对话框内容为空（需托管数据源）；
+  ② 语言包缺失（`Lang/zh-cn.xaml` 未迁移），提示框文字为空；③ `PcUI` 的 `Styles/PcUIStyle.xaml`、`HorizontalScrollViewer.xaml` 引用仍指原厂程序集（未在窗口路径上，待后续）。
+- 验证：`SourceControls` Debug 0 错误；全量 Release 0 错误。
+
 **2026-12-01 迁移窗口资源层打通（SharedStyles / VM.Controls / 图片）**：
 - 做法：把「全局变量管理」临时指向迁移版 `GlobalVariableDialog` 实机打开（探针已还原），逐层暴露并修掉资源层断裂。
 - ① 程序集引用残留：36 个 XAML 共 168 处 `/SharedStyles;component/...` 指向原厂 `SharedStyles.dll`（我方无此程序集）→

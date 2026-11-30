@@ -30,7 +30,7 @@
     <Setter Property="FrameworkElement.FocusVisualStyle" Value="{x:Null}" />
     <Setter Property="ScrollViewer.PanningMode" Value="VerticalFirst" />
     <Setter Property="Stylus.IsFlicksEnabled" Value="False" />
-    <Setter Property="local:WatermarkTextBox.WatermarkTemplate" Value="{StaticResource DefaultWatermarkTemplate}" />
+    <Setter Property="WatermarkTemplate" Value="{StaticResource DefaultWatermarkTemplate}" />
     <Setter Property="Template">
       <Setter.Value>
         <ControlTemplate TargetType="{x:Type local:WatermarkTextBox}">
@@ -38,7 +38,7 @@
             <Border Name="Border" BorderThickness="{TemplateBinding Control.BorderThickness}" BorderBrush="{TemplateBinding Control.BorderBrush}" CornerRadius="1" Background="{TemplateBinding Control.Background}">
               <Grid>
                 <ScrollViewer Name="PART_ContentHost" SnapsToDevicePixels="{TemplateBinding UIElement.SnapsToDevicePixels}" />
-                <ContentPresenter Name="PART_WatermarkHost" Content="{TemplateBinding local:WatermarkTextBox.Watermark}" VerticalAlignment="{TemplateBinding Control.VerticalContentAlignment}" HorizontalAlignment="{TemplateBinding Control.HorizontalContentAlignment}" IsHitTestVisible="False" Margin="{TemplateBinding Control.Padding}" Visibility="Collapsed" ContentTemplate="{Binding WatermarkTemplate, RelativeSource={RelativeSource TemplatedParent}, TargetNullValue={StaticResource DefaultWatermarkTemplate}}" />
+                <ContentPresenter Name="PART_WatermarkHost" Content="{TemplateBinding Watermark}" VerticalAlignment="{TemplateBinding Control.VerticalContentAlignment}" HorizontalAlignment="{TemplateBinding Control.HorizontalContentAlignment}" IsHitTestVisible="False" Margin="{TemplateBinding Control.Padding}" Visibility="Collapsed" ContentTemplate="{Binding WatermarkTemplate, RelativeSource={RelativeSource TemplatedParent}, TargetNullValue={StaticResource DefaultWatermarkTemplate}}" />
               </Grid>
             </Border>
             <Border Name="MouseOverVisual" Opacity="0" BorderThickness="{TemplateBinding Control.BorderThickness}" CornerRadius="1" BorderBrush="{StaticResource TextBox_MouseOver}" />
@@ -47,7 +47,7 @@
           <ControlTemplate.Triggers>
             <MultiTrigger>
               <MultiTrigger.Conditions>
-                <Condition Property="local:WatermarkTextBox.KeepWatermarkOnGotFocus" Value="False" />
+                <Condition Property="KeepWatermarkOnGotFocus" Value="False" />
                 <Condition Property="UIElement.IsFocused" Value="False" />
                 <Condition Property="Text" Value="" />
               </MultiTrigger.Conditions>
@@ -57,7 +57,7 @@
             </MultiTrigger>
             <MultiTrigger>
               <MultiTrigger.Conditions>
-                <Condition Property="local:WatermarkTextBox.KeepWatermarkOnGotFocus" Value="True" />
+                <Condition Property="KeepWatermarkOnGotFocus" Value="True" />
                 <Condition Property="Text" Value="" />
               </MultiTrigger.Conditions>
               <MultiTrigger.Setters>

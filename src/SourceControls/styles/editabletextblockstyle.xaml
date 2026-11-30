@@ -19,7 +19,7 @@
           </Grid>
           <ControlTemplate.Triggers>
             <DataTrigger Value="True" Binding="{Binding Path=IsSelected, RelativeSource={RelativeSource FindAncestor, AncestorType={x:Type ListViewItem}}}">
-              <Setter Property="local:EditableTextBlock.IsListView" Value="True" />
+              <Setter Property="IsListView" Value="True" />
             </DataTrigger>
             <MultiDataTrigger>
               <MultiDataTrigger.Conditions>
@@ -32,10 +32,10 @@
                   </Condition.Binding>
                 </Condition>
               </MultiDataTrigger.Conditions>
-              <Setter Property="local:EditableTextBlock.IsSelected" Value="True" />
+              <Setter Property="IsSelected" Value="True" />
             </MultiDataTrigger>
             <DataTrigger Value="False" Binding="{Binding Path=IsSelected}">
-              <Setter Property="local:EditableTextBlock.IsInEditMode" Value="False" />
+              <Setter Property="IsInEditMode" Value="False" />
             </DataTrigger>
             <DataTrigger Value="True" Binding="{Binding Path=IsInEditMode}">
               <Setter TargetName="editableTextBoxHeader" Property="Visibility" Value="Visible" />

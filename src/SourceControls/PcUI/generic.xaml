@@ -28,7 +28,7 @@
             </Grid>
           </Border>
           <ControlTemplate.Triggers>
-            <Trigger Property="local:HeadReNameTextBox.IsReName" Value="True">
+            <Trigger Property="IsReName" Value="True">
               <Setter TargetName="tb" Property="Visibility" Value="Collapsed" />
               <Setter TargetName="PART_ContentHost" Property="Visibility" Value="Visible" />
             </Trigger>

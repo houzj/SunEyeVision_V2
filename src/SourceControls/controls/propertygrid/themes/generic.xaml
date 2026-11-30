@@ -26,7 +26,7 @@
           <Condition Property="UIElement.IsMouseOver" Value="False" />
         </MultiTrigger.Conditions>
         <Setter Property="BorderBrush" Value="#00FFFFFF" />
-        <Setter xmlns:primitives="clr-namespace:SunEyeVision.SourceCommon.Controls.Primitives" Property="primitives:UpDownBase.ShowButtonSpinner" Value="False" />
+        <Setter Property="ShowButtonSpinner" Value="False" />
       </MultiTrigger>
     </Style.Triggers>
   </Style>
@@ -38,7 +38,7 @@
           <Condition Property="UIElement.IsMouseOver" Value="False" />
         </MultiTrigger.Conditions>
         <Setter Property="BorderBrush" Value="#00FFFFFF" />
-        <Setter xmlns:primitives="clr-namespace:SunEyeVision.SourceCommon.Controls.Primitives" Property="primitives:UpDownBase.ShowButtonSpinner" Value="False" />
+        <Setter Property="ShowButtonSpinner" Value="False" />
       </MultiTrigger>
     </Style.Triggers>
   </Style>
@@ -50,7 +50,7 @@
           <Condition Property="UIElement.IsMouseOver" Value="False" />
         </MultiTrigger.Conditions>
         <Setter Property="BorderBrush" Value="#00FFFFFF" />
-        <Setter xmlns:primitives="clr-namespace:SunEyeVision.SourceCommon.Controls.Primitives" Property="primitives:UpDownBase.ShowButtonSpinner" Value="False" />
+        <Setter Property="ShowButtonSpinner" Value="False" />
       </MultiTrigger>
     </Style.Triggers>
   </Style>
@@ -62,7 +62,7 @@
           <Condition Property="UIElement.IsMouseOver" Value="False" />
         </MultiTrigger.Conditions>
         <Setter Property="BorderBrush" Value="#00FFFFFF" />
-        <Setter xmlns:primitives="clr-namespace:SunEyeVision.SourceCommon.Controls.Primitives" Property="primitives:UpDownBase.ShowButtonSpinner" Value="False" />
+        <Setter Property="ShowButtonSpinner" Value="False" />
       </MultiTrigger>
     </Style.Triggers>
   </Style>
@@ -74,7 +74,7 @@
           <Condition Property="UIElement.IsMouseOver" Value="False" />
         </MultiTrigger.Conditions>
         <Setter Property="BorderBrush" Value="#00FFFFFF" />
-        <Setter xmlns:primitives="clr-namespace:SunEyeVision.SourceCommon.Controls.Primitives" Property="primitives:UpDownBase.ShowButtonSpinner" Value="False" />
+        <Setter Property="ShowButtonSpinner" Value="False" />
       </MultiTrigger>
     </Style.Triggers>
   </Style>
@@ -86,7 +86,7 @@
           <Condition Property="UIElement.IsMouseOver" Value="False" />
         </MultiTrigger.Conditions>
         <Setter Property="BorderBrush" Value="#00FFFFFF" />
-        <Setter xmlns:primitives="clr-namespace:SunEyeVision.SourceCommon.Controls.Primitives" Property="primitives:UpDownBase.ShowButtonSpinner" Value="False" />
+        <Setter Property="ShowButtonSpinner" Value="False" />
       </MultiTrigger>
     </Style.Triggers>
   </Style>
@@ -98,7 +98,7 @@
           <Condition Property="UIElement.IsMouseOver" Value="False" />
         </MultiTrigger.Conditions>
         <Setter Property="BorderBrush" Value="#00FFFFFF" />
-        <Setter xmlns:primitives="clr-namespace:SunEyeVision.SourceCommon.Controls.Primitives" Property="primitives:UpDownBase.ShowButtonSpinner" Value="False" />
+        <Setter Property="ShowButtonSpinner" Value="False" />
       </MultiTrigger>
     </Style.Triggers>
   </Style>
@@ -110,7 +110,7 @@
           <Condition Property="UIElement.IsMouseOver" Value="False" />
         </MultiTrigger.Conditions>
         <Setter Property="BorderBrush" Value="#00FFFFFF" />
-        <Setter xmlns:primitives="clr-namespace:SunEyeVision.SourceCommon.Controls.Primitives" Property="primitives:UpDownBase.ShowButtonSpinner" Value="False" />
+        <Setter Property="ShowButtonSpinner" Value="False" />
       </MultiTrigger>
     </Style.Triggers>
   </Style>
@@ -122,7 +122,7 @@
           <Condition Property="UIElement.IsMouseOver" Value="False" />
         </MultiTrigger.Conditions>
         <Setter Property="BorderBrush" Value="#00FFFFFF" />
-        <Setter xmlns:primitives="clr-namespace:SunEyeVision.SourceCommon.Controls.Primitives" Property="primitives:UpDownBase.ShowButtonSpinner" Value="False" />
+        <Setter Property="ShowButtonSpinner" Value="False" />
       </MultiTrigger>
     </Style.Triggers>
   </Style>
@@ -172,7 +172,7 @@
           <Condition Property="UIElement.IsMouseOver" Value="False" />
         </MultiTrigger.Conditions>
         <Setter Property="BorderBrush" Value="#00FFFFFF" />
-        <Setter Property="local:ColorPicker.ShowDropDownButton" Value="False" />
+        <Setter Property="ShowDropDownButton" Value="False" />
       </MultiTrigger>
     </Style.Triggers>
   </Style>
@@ -189,7 +189,7 @@
           <Condition Property="UIElement.IsMouseOver" Value="False" />
         </MultiTrigger.Conditions>
         <Setter Property="BorderBrush" Value="#00FFFFFF" />
-        <Setter xmlns:primitives="clr-namespace:SunEyeVision.SourceCommon.Controls.Primitives" Property="primitives:UpDownBase.ShowButtonSpinner" Value="False" />
+        <Setter Property="ShowButtonSpinner" Value="False" />
       </MultiTrigger>
     </Style.Triggers>
   </Style>
@@ -201,7 +201,7 @@
           <Condition Property="UIElement.IsMouseOver" Value="False" />
         </MultiTrigger.Conditions>
         <Setter Property="BorderBrush" Value="#00FFFFFF" />
-        <Setter xmlns:primitives="clr-namespace:SunEyeVision.SourceCommon.Controls.Primitives" Property="primitives:UpDownBase.ShowButtonSpinner" Value="False" />
+        <Setter Property="ShowButtonSpinner" Value="False" />
       </MultiTrigger>
     </Style.Triggers>
   </Style>
@@ -213,7 +213,7 @@
           <Condition Property="UIElement.IsMouseOver" Value="False" />
         </MultiTrigger.Conditions>
         <Setter Property="BorderBrush" Value="#00FFFFFF" />
-        <Setter xmlns:primitives="clr-namespace:SunEyeVision.SourceCommon.Controls.Primitives" Property="primitives:UpDownBase.ShowButtonSpinner" Value="False" />
+        <Setter Property="ShowButtonSpinner" Value="False" />
       </MultiTrigger>
     </Style.Triggers>
   </Style>
@@ -225,7 +225,7 @@
           <Condition Property="UIElement.IsMouseOver" Value="False" />
         </MultiTrigger.Conditions>
         <Setter Property="BorderBrush" Value="#00FFFFFF" />
-        <Setter xmlns:primitives="clr-namespace:SunEyeVision.SourceCommon.Controls.Primitives" Property="primitives:UpDownBase.ShowButtonSpinner" Value="False" />
+        <Setter Property="ShowButtonSpinner" Value="False" />
       </MultiTrigger>
     </Style.Triggers>
   </Style>
@@ -547,9 +547,9 @@
                 <FrameworkElement.ToolTip>
                   <ToolTip Visibility="Collapsed" />
                 </FrameworkElement.ToolTip>
-                <ContentControl Name="PART_ValueContainer" Content="{TemplateBinding pg:PropertyItemBase.Editor}" Focusable="False" IsTabStop="False" VerticalAlignment="{TemplateBinding Control.VerticalContentAlignment}" IsEnabled="{Binding IsReadOnly, RelativeSource={RelativeSource Mode=FindAncestor, AncestorType=pg:PropertyGrid}, Converter={StaticResource InverseBoolConverter}}" />
+                <ContentControl Name="PART_ValueContainer" Content="{TemplateBinding Editor}" Focusable="False" IsTabStop="False" VerticalAlignment="{TemplateBinding Control.VerticalContentAlignment}" IsEnabled="{Binding IsReadOnly, RelativeSource={RelativeSource Mode=FindAncestor, AncestorType=pg:PropertyGrid}, Converter={StaticResource InverseBoolConverter}}" />
               </Border>
-              <Expander Name="_propertyExpander" Grid.ColumnSpan="2" Grid.Row="1" IsExpanded="{TemplateBinding pg:PropertyItemBase.IsExpanded}" IsEnabled="True" Style="{StaticResource PropertyExpanderStyle}">
+              <Expander Name="_propertyExpander" Grid.ColumnSpan="2" Grid.Row="1" IsExpanded="{TemplateBinding IsExpanded}" IsEnabled="True" Style="{StaticResource PropertyExpanderStyle}">
                 <pg:PropertyItemsControl x:Name="PART_PropertyItemsControl" IsTabStop="False" Focusable="False" VirtualizingPanel.VirtualizationMode="Recycling" ScrollViewer.CanContentScroll="True" ItemsSource="{Binding Properties, RelativeSource={RelativeSource TemplatedParent}}" ItemContainerStyle="{Binding PropertyContainerStyle, RelativeSource={RelativeSource TemplatedParent}}" VirtualizingPanel.IsVirtualizing="{Binding IsVirtualizing, RelativeSource={RelativeSource Mode=FindAncestor, AncestorType=pg:PropertyGrid}}">
                   <ItemsControl.ItemsPanel>
                     <ItemsPanelTemplate>
@@ -576,7 +576,7 @@
             <Trigger Property="UIElement.IsMouseOver" Value="True">
               <Setter TargetName="PART_Name" Property="Border.Background" Value="#CED4DF" />
             </Trigger>
-            <Trigger Property="pg:PropertyItemBase.IsSelected" Value="True">
+            <Trigger Property="IsSelected" Value="True">
               <Setter TargetName="PART_Name" Property="Border.Background" Value="#43577B" />
               <Setter TargetName="PART_Name" Property="TextElement.Foreground" Value="#FFFFFFFF" />
             </Trigger>
@@ -621,13 +621,13 @@
     </Setter>
   </Style>
   <Style x:Key="{x:Type pg:PropertyGrid}" TargetType="{x:Type pg:PropertyGrid}">
-    <Setter Property="pg:PropertyGrid.AdvancedOptionsMenu" Value="{StaticResource {ComponentResourceKey ResourceId=SelectedObjectAdvancedOptionsMenu, TypeInTargetAssembly={x:Type pg:PropertyGrid}}}" />
+    <Setter Property="AdvancedOptionsMenu" Value="{StaticResource {ComponentResourceKey ResourceId=SelectedObjectAdvancedOptionsMenu, TypeInTargetAssembly={x:Type pg:PropertyGrid}}}" />
     <Setter Property="Background" Value="#BCC7D8" />
     <Setter Property="BorderBrush" Value="#43577B" />
     <Setter Property="BorderThickness" Value="1" />
-    <Setter Property="pg:PropertyGrid.SelectedObjectType" Value="{Binding Path=SelectedObject, ConverterParameter=Type, RelativeSource={RelativeSource Self}, Converter={StaticResource objectConverter}}" />
-    <Setter Property="pg:PropertyGrid.SelectedObjectTypeName" Value="{Binding Path=SelectedObject, ConverterParameter=TypeName, RelativeSource={RelativeSource Self}, Converter={StaticResource objectConverter}}" />
-    <Setter Property="pg:PropertyGrid.SelectedObjectName" Value="{Binding Path=SelectedObject, ConverterParameter=SelectedObjectName, RelativeSource={RelativeSource Self}, Converter={StaticResource objectConverter}}" />
+    <Setter Property="SelectedObjectType" Value="{Binding Path=SelectedObject, ConverterParameter=Type, RelativeSource={RelativeSource Self}, Converter={StaticResource objectConverter}}" />
+    <Setter Property="SelectedObjectTypeName" Value="{Binding Path=SelectedObject, ConverterParameter=TypeName, RelativeSource={RelativeSource Self}, Converter={StaticResource objectConverter}}" />
+    <Setter Property="SelectedObjectName" Value="{Binding Path=SelectedObject, ConverterParameter=SelectedObjectName, RelativeSource={RelativeSource Self}, Converter={StaticResource objectConverter}}" />
     <Setter Property="Template">
       <Setter.Value>
         <ControlTemplate TargetType="{x:Type pg:PropertyGrid}">
@@ -650,10 +650,10 @@
                 </Border>
                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="6,2,6,4" Visibility="{Binding ShowTitle, RelativeSource={RelativeSource TemplatedParent}, Converter={StaticResource BooleanToVisibilityConverter}}">
                   <Grid MaxWidth="{Binding ActualWidth, ConverterParameter=17, RelativeSource={RelativeSource TemplatedParent}, Converter={StaticResource HalfConverter}}">
-                    <pg:TrimmedTextBlock Text="{TemplateBinding pg:PropertyGrid.SelectedObjectTypeName}" TextTrimming="CharacterEllipsis" FontWeight="Bold" />
+                    <pg:TrimmedTextBlock Text="{TemplateBinding SelectedObjectTypeName}" TextTrimming="CharacterEllipsis" FontWeight="Bold" />
                   </Grid>
                   <Grid Margin="5,0,0,0" MaxWidth="{Binding ActualWidth, ConverterParameter=17, RelativeSource={RelativeSource TemplatedParent}, Converter={StaticResource HalfConverter}}">
-                    <pg:TrimmedTextBlock Text="{TemplateBinding pg:PropertyGrid.SelectedObjectName}" TextTrimming="CharacterEllipsis" />
+                    <pg:TrimmedTextBlock Text="{TemplateBinding SelectedObjectName}" TextTrimming="CharacterEllipsis" />
                   </Grid>
                 </StackPanel>
               </StackPanel>
@@ -678,7 +678,7 @@
                       <ColumnDefinition Width="*" />
                       <ColumnDefinition Width="Auto" />
                     </Grid.ColumnDefinitions>
-                    <local:WatermarkTextBox x:Name="_txtFilter" Background="#00FFFFFF" Watermark="{TemplateBinding pg:PropertyGrid.FilterWatermark}" BorderThickness="1" Text="{Binding Filter, UpdateSourceTrigger=PropertyChanged, RelativeSource={RelativeSource TemplatedParent}}">
+                    <local:WatermarkTextBox x:Name="_txtFilter" Background="#00FFFFFF" Watermark="{TemplateBinding FilterWatermark}" BorderThickness="1" Text="{Binding Filter, UpdateSourceTrigger=PropertyChanged, RelativeSource={RelativeSource TemplatedParent}}">
                       <FrameworkElement.Style>
                         <Style TargetType="{x:Type Control}">
                           <Setter Property="BorderBrush" Value="#00FFFFFF" />

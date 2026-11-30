@@ -108,19 +108,19 @@
   <local:TopCornerRadiusConvert x:Key="TopCornerRadiusConvert" />
   <local:BottomCornerRadiusConvert x:Key="BottomCornerRadiusConvert" />
   <ControlTemplate x:Key="MetroWindowTemplate" TargetType="{x:Type local:BaseWindow}">
-    <local:FouerColorBorder x:Name="Border" Background="#00FFFFFF" TopBorderBrush="{TemplateBinding local:BaseWindow.TopBorderBrush}" LeftBorderBrush="{TemplateBinding local:BaseWindow.LeftBorderBrush}" RightBorderBrush="{TemplateBinding local:BaseWindow.RightBorderBrush}" BottomBorderBrush="{TemplateBinding local:BaseWindow.BottomBorderBrush}" BorderBrush="{TemplateBinding Control.BorderBrush}" CornerRadius="{TemplateBinding local:BaseWindow.CornerRadius}" BorderThickness="1">
+    <local:FouerColorBorder x:Name="Border" Background="#00FFFFFF" TopBorderBrush="{TemplateBinding TopBorderBrush}" LeftBorderBrush="{TemplateBinding LeftBorderBrush}" RightBorderBrush="{TemplateBinding RightBorderBrush}" BottomBorderBrush="{TemplateBinding BottomBorderBrush}" BorderBrush="{TemplateBinding Control.BorderBrush}" CornerRadius="{TemplateBinding CornerRadius}" BorderThickness="1">
       <Grid>
         <Grid.RowDefinitions>
           <RowDefinition Height="Auto" />
           <RowDefinition Height="*" />
         </Grid.RowDefinitions>
-        <local:FouerColorBorder Grid.Row="1" Margin="-1" Background="{TemplateBinding Control.Background}" LeftBorderBrush="{TemplateBinding local:BaseWindow.LeftBorderBrush}" RightBorderBrush="{TemplateBinding local:BaseWindow.RightBorderBrush}" BottomBorderBrush="{TemplateBinding local:BaseWindow.BottomBorderBrush}" BorderBrush="{TemplateBinding Control.BorderBrush}" CornerRadius="{TemplateBinding CornerRadius, Converter={StaticResource BottomCornerRadiusConvert}}" BorderThickness="{TemplateBinding BorderThickness, Converter={StaticResource TopThicknessConvert2}}">
+        <local:FouerColorBorder Grid.Row="1" Margin="-1" Background="{TemplateBinding Control.Background}" LeftBorderBrush="{TemplateBinding LeftBorderBrush}" RightBorderBrush="{TemplateBinding RightBorderBrush}" BottomBorderBrush="{TemplateBinding BottomBorderBrush}" BorderBrush="{TemplateBinding Control.BorderBrush}" CornerRadius="{TemplateBinding CornerRadius, Converter={StaticResource BottomCornerRadiusConvert}}" BorderThickness="{TemplateBinding BorderThickness, Converter={StaticResource TopThicknessConvert2}}">
           <AdornerDecorator>
             <ContentPresenter />
           </AdornerDecorator>
         </local:FouerColorBorder>
         <HeaderedContentControl Name="Header" Grid.Row="0" Grid.Column="0">
-          <local:FouerColorBorder TopBorderBrush="{TemplateBinding local:BaseWindow.TopBorderBrush}" Background="{TemplateBinding local:BaseWindow.HeaderBrush}" CornerRadius="{TemplateBinding CornerRadius, Converter={StaticResource TopCornerRadiusConvert}}" BorderThickness="{TemplateBinding BorderThickness, Converter={StaticResource TopThicknessConvert}}">
+          <local:FouerColorBorder TopBorderBrush="{TemplateBinding TopBorderBrush}" Background="{TemplateBinding HeaderBrush}" CornerRadius="{TemplateBinding CornerRadius, Converter={StaticResource TopCornerRadiusConvert}}" BorderThickness="{TemplateBinding BorderThickness, Converter={StaticResource TopThicknessConvert}}">
             <Grid UseLayoutRounding="True">
               <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="Auto" />
@@ -128,13 +128,13 @@
                 <ColumnDefinition Width="*" />
                 <ColumnDefinition Width="Auto" />
               </Grid.ColumnDefinitions>
-              <ContentControl Grid.Column="0" Content="{TemplateBinding local:BaseWindow.IconContent}" />
-              <TextBlock Name="Title" Grid.Column="1" Text="{TemplateBinding Window.Title}" FontFamily="Microsoft YaHei" VerticalAlignment="Center" FontSize="13" FontWeight="Bold" Margin="10,0" Foreground="{TemplateBinding local:BaseWindow.HeaderFore}" Visibility="Collapsed" />
-              <ContentControl Name="titlebar" Grid.Column="2" Content="{TemplateBinding local:BaseWindow.TitleBar}" Visibility="Visible" Grid.ColumnSpan="1" />
+              <ContentControl Grid.Column="0" Content="{TemplateBinding IconContent}" />
+              <TextBlock Name="Title" Grid.Column="1" Text="{TemplateBinding Window.Title}" FontFamily="Microsoft YaHei" VerticalAlignment="Center" FontSize="13" FontWeight="Bold" Margin="10,0" Foreground="{TemplateBinding HeaderFore}" Visibility="Collapsed" />
+              <ContentControl Name="titlebar" Grid.Column="2" Content="{TemplateBinding TitleBar}" Visibility="Visible" Grid.ColumnSpan="1" />
               <StackPanel Orientation="Horizontal" VerticalAlignment="Top" Grid.Column="3">
-                <Button Name="MinWinButton" Visibility="{TemplateBinding local:BaseWindow.MinButtonVisibility}" VerticalContentAlignment="Center" HorizontalContentAlignment="Center" WindowChrome.IsHitTestVisibleInChrome="True" IsTabStop="True" Style="{StaticResource WinMinBtnStyle}" />
-                <Button Name="MaxWinButton" Visibility="{TemplateBinding local:BaseWindow.MaxButtonVisibility}" VerticalContentAlignment="Center" HorizontalContentAlignment="Center" WindowChrome.IsHitTestVisibleInChrome="True" IsTabStop="True" Style="{StaticResource WinMaxBtnStyle}" />
-                <Button Name="CloseWinButton" Margin="2,0,8,0" Visibility="{TemplateBinding local:BaseWindow.CloseButtonVisibility}" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" WindowChrome.IsHitTestVisibleInChrome="True" IsTabStop="True" Style="{StaticResource WinCloseBtnStyle}" />
+                <Button Name="MinWinButton" Visibility="{TemplateBinding MinButtonVisibility}" VerticalContentAlignment="Center" HorizontalContentAlignment="Center" WindowChrome.IsHitTestVisibleInChrome="True" IsTabStop="True" Style="{StaticResource WinMinBtnStyle}" />
+                <Button Name="MaxWinButton" Visibility="{TemplateBinding MaxButtonVisibility}" VerticalContentAlignment="Center" HorizontalContentAlignment="Center" WindowChrome.IsHitTestVisibleInChrome="True" IsTabStop="True" Style="{StaticResource WinMaxBtnStyle}" />
+                <Button Name="CloseWinButton" Margin="2,0,8,0" Visibility="{TemplateBinding CloseButtonVisibility}" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" WindowChrome.IsHitTestVisibleInChrome="True" IsTabStop="True" Style="{StaticResource WinCloseBtnStyle}" />
               </StackPanel>
             </Grid>
           </local:FouerColorBorder>
@@ -150,19 +150,19 @@
   </ControlTemplate>
   <Style x:Key="{x:Type local:BaseWindow}" TargetType="{x:Type local:BaseWindow}" BasedOn="{StaticResource {x:Type Window}}">
     <Setter Property="Window.AllowsTransparency" Value="False" />
-    <Setter Property="local:BaseWindow.HeaderBrush" Value="{DynamicResource Col_SubForm_HeaderBrush_Background}" />
-    <Setter Property="local:BaseWindow.HeaderFore" Value="{DynamicResource Col_SubForm_HeaderBrush_Foreground}" />
-    <Setter Property="local:BaseWindow.TopBorderBrush" Value="{DynamicResource Col_Window_TopFill}" />
+    <Setter Property="HeaderBrush" Value="{DynamicResource Col_SubForm_HeaderBrush_Background}" />
+    <Setter Property="HeaderFore" Value="{DynamicResource Col_SubForm_HeaderBrush_Foreground}" />
+    <Setter Property="TopBorderBrush" Value="{DynamicResource Col_Window_TopFill}" />
     <Setter Property="BorderBrush" Value="{DynamicResource Col_SubForm_BorderBrush}" />
     <Setter Property="Window.WindowStyle" Value="None" />
     <Setter Property="Window.ResizeMode" Value="NoResize" />
     <Setter Property="BorderThickness" Value="1" />
-    <Setter Property="local:BaseWindow.CornerRadius" Value="1,1,2,2" />
+    <Setter Property="CornerRadius" Value="1,1,2,2" />
     <Setter Property="Template" Value="{StaticResource MetroWindowTemplate}" />
-    <Setter Property="local:BaseWindow.ShowInTaskbar" Value="False" />
+    <Setter Property="ShowInTaskbar" Value="False" />
     <Setter Property="Window.ResizeMode" Value="CanMinimize" />
-    <Setter Property="local:BaseWindow.MinButtonVisibility" Value="Collapsed" />
-    <Setter Property="local:BaseWindow.MaxButtonVisibility" Value="Collapsed" />
+    <Setter Property="MinButtonVisibility" Value="Collapsed" />
+    <Setter Property="MaxButtonVisibility" Value="Collapsed" />
     <Setter Property="WindowChrome.WindowChrome">
       <Setter.Value>
         <WindowChrome GlassFrameThickness="0" CornerRadius="0" NonClientFrameEdges="None" UseAeroCaptionButtons="False" />

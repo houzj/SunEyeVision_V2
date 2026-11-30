@@ -48,7 +48,7 @@
     <Setter Property="Background" Value="{DynamicResource LogoForground}" />
     <Setter Property="HorizontalContentAlignment" Value="Center" />
     <Setter Property="VerticalContentAlignment" Value="Center" />
-    <Setter Property="local:HikTabControl.ExpanderDirection" Value="None" />
+    <Setter Property="ExpanderDirection" Value="None" />
     <Setter Property="Template">
       <Setter.Value>
         <ControlTemplate TargetType="{x:Type TabControl}">

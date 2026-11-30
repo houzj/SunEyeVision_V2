@@ -11,25 +11,25 @@
       <Setter.Value>
         <ControlTemplate TargetType="{x:Type chrome:ButtonChrome}">
           <Grid>
-            <Border Name="OuterBorder" BorderThickness="{TemplateBinding Control.BorderThickness}" CornerRadius="{TemplateBinding chrome:ButtonChrome.CornerRadius}" BorderBrush="{TemplateBinding Control.BorderBrush}" Background="{TemplateBinding Control.Background}">
-              <Border Name="InnerBorder" BorderThickness="{TemplateBinding Control.BorderThickness}" CornerRadius="{TemplateBinding chrome:ButtonChrome.InnerCornerRadius}" BorderBrush="{DynamicResource {x:Static themes:ResourceKeys.ButtonNormalInnerBorderKey}}" />
+            <Border Name="OuterBorder" BorderThickness="{TemplateBinding Control.BorderThickness}" CornerRadius="{TemplateBinding CornerRadius}" BorderBrush="{TemplateBinding Control.BorderBrush}" Background="{TemplateBinding Control.Background}">
+              <Border Name="InnerBorder" BorderThickness="{TemplateBinding Control.BorderThickness}" CornerRadius="{TemplateBinding InnerCornerRadius}" BorderBrush="{DynamicResource {x:Static themes:ResourceKeys.ButtonNormalInnerBorderKey}}" />
             </Border>
-            <Border Name="MouseOverVisual" Opacity="0" Visibility="Collapsed" BorderThickness="{TemplateBinding Control.BorderThickness}" CornerRadius="{TemplateBinding chrome:ButtonChrome.CornerRadius}" BorderBrush="{DynamicResource {x:Static themes:ResourceKeys.ButtonMouseOverOuterBorderKey}}" Background="{DynamicResource {x:Static themes:ResourceKeys.ButtonMouseOverBackgroundKey}}">
-              <Border Name="MouseOverInnerVisual" BorderThickness="{TemplateBinding Control.BorderThickness}" CornerRadius="{TemplateBinding chrome:ButtonChrome.InnerCornerRadius}" BorderBrush="{DynamicResource {x:Static themes:ResourceKeys.ButtonMouseOverInnerBorderKey}}" />
+            <Border Name="MouseOverVisual" Opacity="0" Visibility="Collapsed" BorderThickness="{TemplateBinding Control.BorderThickness}" CornerRadius="{TemplateBinding CornerRadius}" BorderBrush="{DynamicResource {x:Static themes:ResourceKeys.ButtonMouseOverOuterBorderKey}}" Background="{DynamicResource {x:Static themes:ResourceKeys.ButtonMouseOverBackgroundKey}}">
+              <Border Name="MouseOverInnerVisual" BorderThickness="{TemplateBinding Control.BorderThickness}" CornerRadius="{TemplateBinding InnerCornerRadius}" BorderBrush="{DynamicResource {x:Static themes:ResourceKeys.ButtonMouseOverInnerBorderKey}}" />
             </Border>
-            <Border Name="PressedVisual" Opacity="0" Visibility="Collapsed" BorderThickness="{TemplateBinding Control.BorderThickness}" CornerRadius="{TemplateBinding chrome:ButtonChrome.CornerRadius}" BorderBrush="{DynamicResource {x:Static themes:ResourceKeys.ButtonPressedOuterBorderKey}}" Background="{DynamicResource {x:Static themes:ResourceKeys.ButtonPressedBackgroundKey}}">
-              <Border Name="PressedInnerVisual" BorderThickness="{TemplateBinding Control.BorderThickness}" CornerRadius="{TemplateBinding chrome:ButtonChrome.InnerCornerRadius}" BorderBrush="{DynamicResource {x:Static themes:ResourceKeys.ButtonPressedInnerBorderKey}}" />
+            <Border Name="PressedVisual" Opacity="0" Visibility="Collapsed" BorderThickness="{TemplateBinding Control.BorderThickness}" CornerRadius="{TemplateBinding CornerRadius}" BorderBrush="{DynamicResource {x:Static themes:ResourceKeys.ButtonPressedOuterBorderKey}}" Background="{DynamicResource {x:Static themes:ResourceKeys.ButtonPressedBackgroundKey}}">
+              <Border Name="PressedInnerVisual" BorderThickness="{TemplateBinding Control.BorderThickness}" CornerRadius="{TemplateBinding InnerCornerRadius}" BorderBrush="{DynamicResource {x:Static themes:ResourceKeys.ButtonPressedInnerBorderKey}}" />
             </Border>
-            <Border Name="FocusVisual" Opacity="0" Visibility="Collapsed" BorderThickness="{TemplateBinding Control.BorderThickness}" CornerRadius="{TemplateBinding chrome:ButtonChrome.CornerRadius}" BorderBrush="{DynamicResource {x:Static themes:ResourceKeys.ButtonFocusedOuterBorderKey}}" Background="{DynamicResource {x:Static themes:ResourceKeys.ButtonFocusedBackgroundKey}}">
-              <Border Name="FocusInnerVisual" BorderThickness="1" CornerRadius="{TemplateBinding chrome:ButtonChrome.InnerCornerRadius}" BorderBrush="{DynamicResource {x:Static themes:ResourceKeys.ButtonFocusedInnerBorderKey}}" />
+            <Border Name="FocusVisual" Opacity="0" Visibility="Collapsed" BorderThickness="{TemplateBinding Control.BorderThickness}" CornerRadius="{TemplateBinding CornerRadius}" BorderBrush="{DynamicResource {x:Static themes:ResourceKeys.ButtonFocusedOuterBorderKey}}" Background="{DynamicResource {x:Static themes:ResourceKeys.ButtonFocusedBackgroundKey}}">
+              <Border Name="FocusInnerVisual" BorderThickness="1" CornerRadius="{TemplateBinding InnerCornerRadius}" BorderBrush="{DynamicResource {x:Static themes:ResourceKeys.ButtonFocusedInnerBorderKey}}" />
             </Border>
             <ContentPresenter Margin="{TemplateBinding Control.Padding}" IsEnabled="{TemplateBinding UIElement.IsEnabled}" Content="{TemplateBinding ContentControl.Content}" ContentStringFormat="{TemplateBinding ContentControl.ContentStringFormat}" ContentTemplate="{TemplateBinding ContentControl.ContentTemplate}" ContentTemplateSelector="{TemplateBinding ContentControl.ContentTemplateSelector}" />
           </Grid>
           <ControlTemplate.Triggers>
             <MultiTrigger>
               <MultiTrigger.Conditions>
-                <Condition Property="chrome:ButtonChrome.RenderEnabled" Value="False" />
-                <Condition Property="chrome:ButtonChrome.RenderChecked" Value="False" />
+                <Condition Property="RenderEnabled" Value="False" />
+                <Condition Property="RenderChecked" Value="False" />
               </MultiTrigger.Conditions>
               <Setter TargetName="OuterBorder" Value="{DynamicResource {x:Static themes:ResourceKeys.ButtonDisabledOuterBorderKey}}" Property="Border.BorderBrush" />
               <Setter TargetName="InnerBorder" Value="{DynamicResource {x:Static themes:ResourceKeys.ButtonInnerBorderDisabledKey}}" Property="Border.BorderBrush" />
@@ -37,8 +37,8 @@
             </MultiTrigger>
             <MultiTrigger>
               <MultiTrigger.Conditions>
-                <Condition Property="chrome:ButtonChrome.RenderEnabled" Value="True" />
-                <Condition Property="chrome:ButtonChrome.RenderPressed" Value="True" />
+                <Condition Property="RenderEnabled" Value="True" />
+                <Condition Property="RenderPressed" Value="True" />
               </MultiTrigger.Conditions>
               <TriggerBase.EnterActions>
                 <BeginStoryboard>
@@ -75,10 +75,10 @@
             </MultiTrigger>
             <MultiTrigger>
               <MultiTrigger.Conditions>
-                <Condition Property="chrome:ButtonChrome.RenderEnabled" Value="True" />
-                <Condition Property="chrome:ButtonChrome.RenderChecked" Value="False" />
-                <Condition Property="chrome:ButtonChrome.RenderMouseOver" Value="True" />
-                <Condition Property="chrome:ButtonChrome.RenderPressed" Value="False" />
+                <Condition Property="RenderEnabled" Value="True" />
+                <Condition Property="RenderChecked" Value="False" />
+                <Condition Property="RenderMouseOver" Value="True" />
+                <Condition Property="RenderPressed" Value="False" />
               </MultiTrigger.Conditions>
               <TriggerBase.EnterActions>
                 <BeginStoryboard>
@@ -115,10 +115,10 @@
             </MultiTrigger>
             <MultiTrigger>
               <MultiTrigger.Conditions>
-                <Condition Property="chrome:ButtonChrome.RenderEnabled" Value="True" />
-                <Condition Property="chrome:ButtonChrome.RenderChecked" Value="True" />
-                <Condition Property="chrome:ButtonChrome.RenderMouseOver" Value="False" />
-                <Condition Property="chrome:ButtonChrome.RenderPressed" Value="False" />
+                <Condition Property="RenderEnabled" Value="True" />
+                <Condition Property="RenderChecked" Value="True" />
+                <Condition Property="RenderMouseOver" Value="False" />
+                <Condition Property="RenderPressed" Value="False" />
               </MultiTrigger.Conditions>
               <Setter TargetName="OuterBorder" Value="{DynamicResource {x:Static themes:ResourceKeys.ButtonPressedOuterBorderKey}}" Property="Border.BorderBrush" />
               <Setter TargetName="InnerBorder" Value="{DynamicResource {x:Static themes:ResourceKeys.ButtonPressedInnerBorderKey}}" Property="Border.BorderBrush" />
@@ -126,10 +126,10 @@
             </MultiTrigger>
             <MultiTrigger>
               <MultiTrigger.Conditions>
-                <Condition Property="chrome:ButtonChrome.RenderFocused" Value="True" />
-                <Condition Property="chrome:ButtonChrome.RenderEnabled" Value="True" />
-                <Condition Property="chrome:ButtonChrome.RenderPressed" Value="False" />
-                <Condition Property="chrome:ButtonChrome.RenderMouseOver" Value="False" />
+                <Condition Property="RenderFocused" Value="True" />
+                <Condition Property="RenderEnabled" Value="True" />
+                <Condition Property="RenderPressed" Value="False" />
+                <Condition Property="RenderMouseOver" Value="False" />
               </MultiTrigger.Conditions>
               <TriggerBase.EnterActions>
                 <BeginStoryboard>
@@ -166,8 +166,8 @@
             </MultiTrigger>
             <MultiTrigger>
               <MultiTrigger.Conditions>
-                <Condition Property="chrome:ButtonChrome.RenderNormal" Value="False" />
-                <Condition Property="chrome:ButtonChrome.RenderChecked" Value="False" />
+                <Condition Property="RenderNormal" Value="False" />
+                <Condition Property="RenderChecked" Value="False" />
               </MultiTrigger.Conditions>
               <Setter TargetName="OuterBorder" Property="Border.BorderBrush" Value="#00FFFFFF" />
               <Setter TargetName="InnerBorder" Property="Border.BorderBrush" Value="{x:Null}" />

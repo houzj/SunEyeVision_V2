@@ -43,7 +43,7 @@
             <Trigger SourceName="PART_DecreaseButton" Property="IsEnabled" Value="False">
               <Setter TargetName="PART_DecreaseButton" Property="ContentControl.ContentTemplate" Value="{StaticResource DecreaseGlyphDisabledKey}" />
             </Trigger>
-            <Trigger Property="local:ButtonSpinner.ButtonSpinnerLocation" Value="Left">
+            <Trigger Property="ButtonSpinnerLocation" Value="Left">
               <Setter TargetName="firstContentColumn" Property="ColumnDefinition.Width" Value="Auto" />
               <Setter TargetName="secondContentColumn" Property="ColumnDefinition.Width" Value="*" />
               <Setter TargetName="contentPresenter" Property="Grid.Column" Value="1" />

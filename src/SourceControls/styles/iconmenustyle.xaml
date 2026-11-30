@@ -56,16 +56,16 @@
     <Setter Property="FontFamily" Value="Microsoft YaHei" />
     <Setter Property="FontSize" Value="13" />
     <Setter Property="Foreground" Value="{DynamicResource TextBox.Normal.Forground}" />
-    <Setter Property="controls:IconMenuItem.IconPadding" Value="0" />
-    <Setter Property="controls:IconMenuItem.ShowMask" Value="True" />
-    <Setter Property="controls:IconMenuItem.PopupStyle" Value="{StaticResource topItemPopuStyle}" />
-    <Setter Property="controls:IconMenuItem.TopMaskNormal" Value="{StaticResource topmasknormalStyle}" />
-    <Setter Property="controls:IconMenuItem.TopMaskClick" Value="{StaticResource topclickStyle}" />
-    <Setter Property="controls:IconMenuItem.TopMaskHover" Value="{StaticResource tophoverStyle}" />
-    <Setter Property="controls:IconMenuItem.SubMaskNormal" Value="{StaticResource submasknormalStyle}" />
-    <Setter Property="controls:IconMenuItem.SubMaskClick" Value="{StaticResource subclickStyle}" />
-    <Setter Property="controls:IconMenuItem.SubMaskHover" Value="{StaticResource subhoverStyle}" />
-    <Setter Property="controls:IconMenuItem.ScrollViewerStyle" Value="{StaticResource RecScrollViewer}" />
+    <Setter Property="IconPadding" Value="0" />
+    <Setter Property="ShowMask" Value="True" />
+    <Setter Property="PopupStyle" Value="{StaticResource topItemPopuStyle}" />
+    <Setter Property="TopMaskNormal" Value="{StaticResource topmasknormalStyle}" />
+    <Setter Property="TopMaskClick" Value="{StaticResource topclickStyle}" />
+    <Setter Property="TopMaskHover" Value="{StaticResource tophoverStyle}" />
+    <Setter Property="SubMaskNormal" Value="{StaticResource submasknormalStyle}" />
+    <Setter Property="SubMaskClick" Value="{StaticResource subclickStyle}" />
+    <Setter Property="SubMaskHover" Value="{StaticResource subhoverStyle}" />
+    <Setter Property="ScrollViewerStyle" Value="{StaticResource RecScrollViewer}" />
     <Style.Triggers>
       <Trigger Property="MenuItem.Role" Value="TopLevelHeader">
         <Setter Property="Margin" Value="8,0,8,0" />
@@ -91,7 +91,7 @@
     <Grid SnapsToDevicePixels="True" Background="#00FFFFFF">
       <Border Name="bg" Style="{Binding TopMaskNormal, RelativeSource={RelativeSource TemplatedParent}}" />
       <DockPanel VerticalAlignment="Center">
-        <Image Name="image" Stretch="None" Margin="{TemplateBinding controls:IconMenuItem.IconPadding}" SnapsToDevicePixels="{TemplateBinding UIElement.SnapsToDevicePixels}" VerticalAlignment="Center" Visibility="Visible" Source="{Binding NormalIcon, RelativeSource={RelativeSource TemplatedParent}}" />
+        <Image Name="image" Stretch="None" Margin="{TemplateBinding IconPadding}" SnapsToDevicePixels="{TemplateBinding UIElement.SnapsToDevicePixels}" VerticalAlignment="Center" Visibility="Visible" Source="{Binding NormalIcon, RelativeSource={RelativeSource TemplatedParent}}" />
         <ContentPresenter ContentSource="Header" Margin="{TemplateBinding Control.Padding}" RecognizesAccessKey="True" SnapsToDevicePixels="{TemplateBinding UIElement.SnapsToDevicePixels}" HorizontalAlignment="Left" VerticalAlignment="Center" />
       </DockPanel>
     </Grid>
@@ -138,7 +138,7 @@
     <Grid SnapsToDevicePixels="True" Background="#00FFFFFF">
       <Border Name="bg" Style="{Binding TopMaskNormal, RelativeSource={RelativeSource TemplatedParent}}" />
       <DockPanel VerticalAlignment="Center">
-        <Image Name="image" Stretch="None" Margin="{TemplateBinding controls:IconMenuItem.IconPadding}" SnapsToDevicePixels="{TemplateBinding UIElement.SnapsToDevicePixels}" VerticalAlignment="Center" Visibility="Visible" Source="{Binding NormalIcon, RelativeSource={RelativeSource TemplatedParent}}" />
+        <Image Name="image" Stretch="None" Margin="{TemplateBinding IconPadding}" SnapsToDevicePixels="{TemplateBinding UIElement.SnapsToDevicePixels}" VerticalAlignment="Center" Visibility="Visible" Source="{Binding NormalIcon, RelativeSource={RelativeSource TemplatedParent}}" />
         <ContentPresenter ContentSource="Header" Margin="{TemplateBinding Control.Padding}" RecognizesAccessKey="True" SnapsToDevicePixels="{TemplateBinding UIElement.SnapsToDevicePixels}" HorizontalAlignment="Left" VerticalAlignment="Center" />
       </DockPanel>
       <Popup AllowsTransparency="True" Focusable="False" PopupAnimation="{DynamicResource {x:Static SystemParameters.MenuPopupAnimationKey}}" Placement="Bottom" IsOpen="{Binding IsSubmenuOpen, RelativeSource={RelativeSource TemplatedParent}}">
@@ -201,7 +201,7 @@
             <ColumnDefinition Width="auto" />
             <ColumnDefinition Width="auto" />
           </Grid.ColumnDefinitions>
-          <Image Name="image" Stretch="None" Margin="{TemplateBinding controls:IconMenuItem.IconPadding}" SnapsToDevicePixels="{TemplateBinding UIElement.SnapsToDevicePixels}" VerticalAlignment="Center" Visibility="Visible" Source="{Binding NormalIcon, RelativeSource={RelativeSource TemplatedParent}}" />
+          <Image Name="image" Stretch="None" Margin="{TemplateBinding IconPadding}" SnapsToDevicePixels="{TemplateBinding UIElement.SnapsToDevicePixels}" VerticalAlignment="Center" Visibility="Visible" Source="{Binding NormalIcon, RelativeSource={RelativeSource TemplatedParent}}" />
           <ContentPresenter Name="HeaderHost" Grid.Column="2" Margin="{TemplateBinding Control.Padding}" RecognizesAccessKey="True" VerticalAlignment="Center" ContentSource="Header" HorizontalAlignment="Left" />
           <ContentPresenter Name="Shortcuts" Margin="0,0,12,0" Grid.Column="3" ContentSource="InputGestureText" RecognizesAccessKey="True" SnapsToDevicePixels="{TemplateBinding UIElement.SnapsToDevicePixels}" HorizontalAlignment="Right" VerticalAlignment="Center" />
           <Path Grid.Column="4" Data="M0,7 L4,4 L0,0" HorizontalAlignment="Right" Margin="0,0,5,0" StrokeThickness="1" Stroke="{TemplateBinding Control.Foreground}" VerticalAlignment="Center" />
@@ -272,7 +272,7 @@
             <ColumnDefinition Width="*" />
             <ColumnDefinition Width="auto" />
           </Grid.ColumnDefinitions>
-          <Image Name="image" Margin="{TemplateBinding controls:IconMenuItem.IconPadding}" Stretch="None" SnapsToDevicePixels="{TemplateBinding UIElement.SnapsToDevicePixels}" VerticalAlignment="Center" Visibility="Visible" Source="{Binding NormalIcon, RelativeSource={RelativeSource TemplatedParent}}" />
+          <Image Name="image" Margin="{TemplateBinding IconPadding}" Stretch="None" SnapsToDevicePixels="{TemplateBinding UIElement.SnapsToDevicePixels}" VerticalAlignment="Center" Visibility="Visible" Source="{Binding NormalIcon, RelativeSource={RelativeSource TemplatedParent}}" />
           <ContentPresenter Name="HeaderHost" Grid.Column="2" ContentSource="Header" Margin="{TemplateBinding Control.Padding}" RecognizesAccessKey="True" SnapsToDevicePixels="{TemplateBinding UIElement.SnapsToDevicePixels}" HorizontalAlignment="Left" VerticalAlignment="Center" />
           <ContentPresenter Name="Shortcuts" Margin="0,0,12,0" Grid.Column="3" ContentSource="InputGestureText" RecognizesAccessKey="True" SnapsToDevicePixels="{TemplateBinding UIElement.SnapsToDevicePixels}" HorizontalAlignment="Right" VerticalAlignment="Center" />
         </Grid>

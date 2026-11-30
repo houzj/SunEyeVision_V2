@@ -242,7 +242,7 @@
             <Trigger Property="IsEnabled" Value="False">
               <Setter Value="{DynamicResource {x:Static SystemColors.GrayTextBrushKey}}" Property="Foreground" />
             </Trigger>
-            <Trigger Property="local:ColorCanvas.SelectedColor" Value="{x:Null}">
+            <Trigger Property="SelectedColor" Value="{x:Null}">
               <Setter TargetName="PART_ColorShadeSelector" Property="Visibility" Value="Collapsed" />
               <Setter TargetName="SelectedColorBorder" Property="Border.Background" Value="#00FFFFFF" />
               <Setter TargetName="RGBBorder" Property="IsEnabled" Value="False" />

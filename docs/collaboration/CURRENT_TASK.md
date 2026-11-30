@@ -1,3 +1,13 @@
+**2026-12-01 删除变量路径的原生卡点定位**：
+- 临时探针（已还原）直接调用 `VariableManager.DeleteVar`，拿到完整异常链：
+  `DeleteVar`(`VariableManager.cs:1021`) → `DeleteIO`(3897) → `ChangeToSendReceiveData`(862) →
+  `VmModuleSet.GetAllModuleByType`(891) → `VmSolution.GetLinkStack`(2145) →
+  `SolutionManager.GetAllProcessList`(`SolutionManager.cs:340`) → 原生 `IMVS_GetAllProcessList`，零句柄报错。
+- 另发现：`AddVar` 不会更新 `ManagedVariableModule` 自己的变量表（命令只写进存储），
+  所以 `VariableCount` 在探针里仍为 0；这不影响窗口写回——写回以 `dialog.Items` 为准。
+- 下一步修复点明确：托管化 `SolutionManager.GetAllProcessList`（连同 `GetLinkStack` 所需的进程列表），
+  否则删除变量在窗口里会走到同样的原生失败。
+
 **2026-12-01 导入/导出改为显式失败，不再是静默无反应**：
 - `ManagedModuleStore.SetBytes` 对 `GlobalValueImport` / `GlobalValueExport` 两个键直接抛 `NotSupportedException`
   （文案说明 `.gvar` 格式未取证、托管实现尚未提供）。

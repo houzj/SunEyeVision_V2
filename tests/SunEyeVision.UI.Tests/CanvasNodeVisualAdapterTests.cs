@@ -28,10 +28,14 @@ public sealed class CanvasNodeVisualAdapterTests
         var projection = Projection();
         var adapter = new CanvasNodeVisualAdapter(projection);
 
-        Assert.Equal(projection.NodeDisplayType, adapter.DisplayType);
-        Assert.Equal(projection.NodeDisplayType, adapter.TargetDisplayType);
-        Assert.Equal(projection.Name, adapter.Name);
-        Assert.Equal(projection.X, adapter.Position);
+        // 模板与隐式 Style 按枚举值比较，故适配层给枚举；枚举名须与目录声明一致（未声明时为 DEFAULT）。
+        Assert.Equal(projection.NodeDisplayType, adapter.DisplayType.ToString());
+        Assert.Equal(projection.NodeDisplayType, adapter.TargetDisplayType.ToString());
+        // 原厂模板显示的是显示名（DispName），不是内部 Name；测试节点未走流程赋显示名，故两者同为空串。
+        Assert.Equal(projection.DispName, adapter.Name);
+        // 原厂模板的 Position 是画布坐标点，不是单轴偏移。
+        Assert.Equal(projection.X, adapter.Position.X);
+        Assert.Equal(projection.Y, adapter.Position.Y);
         Assert.Equal(projection.VisualWidth, adapter.Width);
         Assert.Equal(projection.VisualHeight, adapter.Height);
     });
@@ -79,5 +83,50 @@ public sealed class CanvasNodeVisualAdapterTests
         projection.IsEditingName = true;
 
         Assert.Equal(0, notified);
+    }
+
+    [Fact]
+    public void Decoratesource_exposes_the_paths_the_native_template_style_reads()
+    {
+        var projection = Projection();
+        var adapter = new CanvasNodeVisualAdapter(projection);
+
+        // diagramitemtemplate.xaml:1119/1141/1762/1770 只读这四个成员。
+        Assert.Equal(projection.GlobalIndex.ToString(), adapter.DecorateSource.ID);
+        Assert.Equal(projection.DispName, adapter.DecorateSource.Name);
+        Assert.Equal(!projection.HasUnconfiguredRequiredInputs, adapter.DecorateSource.IsReady);
+        Assert.Null(adapter.DecorateSource.IsRunOK);
+
+        projection.SetUnconfiguredRequiredInputs(true);
+        Assert.False(adapter.DecorateSource.IsReady);
+        Assert.False(adapter.IsModuleConfigCorrect);
+
+        // 菜单命令通道尚未接（C3），如实为空而不是伪造 ICommand。
+        Assert.Null(adapter.DeleteItemCommand);
+    }
+
+    [Fact]
+    public void Icon_paths_are_pack_uris_so_the_template_can_bind_image_source()
+    {
+        var adapter = new CanvasNodeVisualAdapter(Projection());
+
+        Assert.EndsWith("Resources/Toolbox/tool-generic.png", adapter.NormalImagePath);
+        Assert.EndsWith("Resources/Toolbox/tool-generic-state.png", adapter.StateImagePath);
+    }
+
+    [Theory]
+    [InlineData(CanvasNodeRunState.None, null)]
+    [InlineData(CanvasNodeRunState.Running, null)]
+    [InlineData(CanvasNodeRunState.Passed, true)]
+    [InlineData(CanvasNodeRunState.Rejected, false)]
+    [InlineData(CanvasNodeRunState.Failed, false)]
+    public void Run_state_maps_to_the_three_value_flag(CanvasNodeRunState state, bool? expected)
+    {
+        var projection = Projection();
+        projection.SetRunState(state);
+        var adapter = new CanvasNodeVisualAdapter(projection);
+
+        Assert.Equal(expected, adapter.RunState);
+        Assert.Equal(expected, adapter.DecorateSource.IsRunOK);
     }
 }

@@ -2721,15 +2721,29 @@ namespace SunEyeVision.UI.Features.WorkflowUI.Canvas
             }),System.Windows.Threading.DispatcherPriority.Input);
         }
 
-        private void NodeRenameTextBox_KeyDown(object sender, KeyEventArgs e)
+        /// <summary>
+        /// 节点改名键盘处理。原厂模板内是 <c>HeadReNameTextBox</c>，其自身只在 <c>IsReName</c> 落回 false 时
+        /// <c>UpdateSource()</c>；"名字是否合法、是否进撤销历史"由画布决定，所以 Enter/Esc 仍在这里收口。
+        /// 处理器挂在 <c>HitAreaBorder</c> 上冒泡接收——模板在 Plugin.Wpf，不能反向挂 UI 层事件。
+        /// </summary>
+        private void NodeRenameKeyDown(object sender, KeyEventArgs e)
         {
-            if(sender is not TextBox {DataContext:CanvasNodeProjection node})return;
-            if(e.Key==Key.Enter){CommitCanvasNodeRename(node,false);e.Handled=true;}
+            if(sender is not FrameworkElement {DataContext:CanvasNodeProjection node} host)return;
+            if(e.Key==Key.Enter){PushRenameBuffer(host);CommitCanvasNodeRename(node,false);e.Handled=true;}
             else if(e.Key==Key.Escape){CancelCanvasNodeRename();e.Handled=true;}
         }
-        private void NodeRenameTextBox_LostFocus(object sender, RoutedEventArgs e)
+        private void NodeRenameLostKeyboardFocus(object sender, KeyboardFocusChangedEventArgs e)
         {
-            if(sender is TextBox {DataContext:CanvasNodeProjection node}&&node.IsEditingName)CommitCanvasNodeRename(node,true);
+            if(sender is FrameworkElement {DataContext:CanvasNodeProjection node} host&&node.IsEditingName){PushRenameBuffer(host);CommitCanvasNodeRename(node,true);}
+        }
+        /// <summary>
+        /// 编辑器文本绑的是 <c>Name</c> 且 <c>UpdateSourceTrigger=Explicit</c>（原件口径），
+        /// 提交前必须显式写回，否则 <c>RenameBuffer</c> 还是进入编辑时的旧名。
+        /// </summary>
+        private static void PushRenameBuffer(FrameworkElement host)
+        {
+            var box=FindVisualChild<TextBox>(host);
+            box?.GetBindingExpression(TextBox.TextProperty)?.UpdateSource();
         }
 
         /// <summary>

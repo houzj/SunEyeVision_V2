@@ -310,7 +310,9 @@
                             x:Name="HitAreaBorder"
                             MouseLeftButtonDown="Node_MouseLeftButtonDown"
                             MouseLeftButtonUp="Node_MouseLeftButtonUp"
-                            MouseMove="Node_MouseMove">
+                            MouseMove="Node_MouseMove"
+                            KeyDown="NodeRenameKeyDown"
+                            LostKeyboardFocus="NodeRenameLostKeyboardFocus">
                         <Border.ContextMenu>
                             <ContextMenu Background="#FFFFFFFF"
                                          BorderBrush="#FFCCCCCC"
@@ -360,154 +362,16 @@
                                     x:Name="NodeBorder">
 
                                 <Grid>
-                            <!-- 节点底板：原件 NormalModulePathStyle 的填充为 5 段渐变，末尾 #EB6600 让底边呈现一条橙色细线；形状随 NodeDisplayType 切换。 -->
-                            <Path x:Name="NodeSurface" Stretch="Fill" IsHitTestVisible="False" Stroke="#FFB8B8B8" StrokeThickness="1" Data="{Binding NodeDisplayType, Converter={StaticResource NodeShape}}">
-                                <Path.Style>
-                                    <Style TargetType="Path">
-                                <Setter Property="Data" Value="{StaticResource StandardModuleOutline}"/>
-                                        <Setter Property="Fill">
-                                            <Setter.Value>
-                                                <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
-                                                    <GradientStop Color="#FAF7F5" Offset="0"/>
-                                                    <GradientStop Color="#F3F6F5" Offset="0.47"/>
-                                                    <GradientStop Color="#ECEDF0" Offset="0.82"/>
-                                                    <GradientStop Color="#EBE6E2" Offset="0.97"/>
-                                                    <GradientStop Color="#EB6600" Offset="1"/>
-                                                </LinearGradientBrush>
-                                            </Setter.Value>
-                                        </Setter>
-                                        <Style.Triggers>
-                                            <DataTrigger Binding="{Binding IsEnabled}" Value="False">
-                                                <!-- 原件 IsModuleForbidden：底板换成半透明灰渐变 + 改白图标（见模板 L988-1000）。 -->
-                                                <Setter Property="Fill">
-                                                    <Setter.Value>
-                                                        <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
-                                                            <GradientStop Color="#D3D3D3F5" Offset="0"/>
-                                                            <GradientStop Color="#D3D3D3E1" Offset="1"/>
-                                                        </LinearGradientBrush>
-                                                    </Setter.Value>
-                                                </Setter>
-                                            </DataTrigger>
-                                            <DataTrigger Binding="{Binding NodeDisplayType}" Value="IMAGE">
-                                                <Setter Property="Data" Value="{StaticResource ImageModuleOutline}"/>
-                                            </DataTrigger>
-                                                <DataTrigger Binding="{Binding NodeDisplayType}" Value="IFBRANCH">
-                                                    <Setter Property="Data" Value="{StaticResource IfBranchOutline}"/>
-                                                </DataTrigger><DataTrigger Binding="{Binding NodeDisplayType}" Value="FUNCTION"><Setter Property="Data" Value="{StaticResource FunctionModuleOutline}"/></DataTrigger><DataTrigger Binding="{Binding NodeDisplayType}" Value="TIMER"><Setter Property="Data" Value="{StaticResource TimerModuleOutline}"/></DataTrigger><DataTrigger Binding="{Binding NodeDisplayType}" Value="SHELL"><Setter Property="Data" Value="{StaticResource ShellModuleOutline}"/></DataTrigger><DataTrigger Binding="{Binding NodeDisplayType}" Value="COMMUNCATION"><Setter Property="Data" Value="{StaticResource CommDataOutline}"/></DataTrigger>
-                                            <DataTrigger Binding="{Binding RunState}" Value="Failed">
-                                                <!-- 原件 IsModuleFailed（diagramitemtemplate.xaml:1003-1014）：底板换两段渐变，无橙框；红状态条/白图标/文字0.4 由其余触发器完成。 -->
-                                                <Setter Property="Fill">
-                                                    <Setter.Value>
-                                                        <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
-                                                            <GradientStop Color="#FAF7F5" Offset="0"/>
-                                                            <GradientStop Color="#EBE6E2" Offset="1"/>
-                                                        </LinearGradientBrush>
-                                                    </Setter.Value>
-                                                </Setter>
-                                            </DataTrigger>
-                                        </Style.Triggers>
-                                    </Style>
-                                </Path.Style>
-                            </Path>
-                            
-                            <Path x:Name="NodeStatusBorder" Margin="-2" Stretch="Fill" StrokeThickness="2" IsHitTestVisible="False">
-                                <Path.Style>
-                                    <Style TargetType="Path">
-                                        <Setter Property="Data" Value="{StaticResource StandardModuleOutline}"/>
-                                        <Setter Property="Visibility" Value="Collapsed"/>
-                                        <Setter Property="Stroke" Value="#FF636468"/>
-                                        <Style.Triggers>
-                                            <DataTrigger Binding="{Binding HasUnconfiguredRequiredInputs}" Value="True">
-                                                <Setter Property="Visibility" Value="Visible"/>
-                                                <Setter Property="StrokeDashArray" Value="3,2"/>
-                                            </DataTrigger>
-                                            <DataTrigger Binding="{Binding IsEnabled}" Value="False">
-                                                <Setter Property="Visibility" Value="Visible"/>
-                                            </DataTrigger>
-                                            <DataTrigger Binding="{Binding IsSelected}" Value="True">
-                                                <Setter Property="Visibility" Value="Visible"/>
-                                                <Setter Property="Stroke" Value="{DynamicResource Col_EditProcess_Modular_BorderBrush}"/>
-                                                <!-- 选中是橙实线；虚线只属于"参数未配置完整"。 -->
-                                                <Setter Property="StrokeDashArray" Value="{x:Null}"/>
-                                            </DataTrigger>
-                                            <DataTrigger Binding="{Binding NodeDisplayType}" Value="IMAGE">
-                                                <Setter Property="Data" Value="{StaticResource ImageModuleOutline}"/>
-                                            </DataTrigger>
-                                                <DataTrigger Binding="{Binding NodeDisplayType}" Value="IFBRANCH">
-                                                    <Setter Property="Data" Value="{StaticResource IfBranchOutline}"/>
-                                                </DataTrigger><DataTrigger Binding="{Binding NodeDisplayType}" Value="FUNCTION"><Setter Property="Data" Value="{StaticResource FunctionModuleOutline}"/></DataTrigger><DataTrigger Binding="{Binding NodeDisplayType}" Value="TIMER"><Setter Property="Data" Value="{StaticResource TimerModuleOutline}"/></DataTrigger><DataTrigger Binding="{Binding NodeDisplayType}" Value="SHELL"><Setter Property="Data" Value="{StaticResource ShellModuleOutline}"/></DataTrigger><DataTrigger Binding="{Binding NodeDisplayType}" Value="COMMUNCATION"><Setter Property="Data" Value="{StaticResource CommDataOutline}"/></DataTrigger>
-                                            <DataTrigger Binding="{Binding IsSubroutineNode}" Value="True">
-                                                <Setter Property="Visibility" Value="Collapsed"/>
-                                            </DataTrigger>
-                                        </Style.Triggers>
-                                    </Style>
-                                </Path.Style>
-                            </Path>
-                            <!-- 状态条：原件 StateFlag，左侧 26px 竖条，OK 绿 / NG 红 -->
-                                <Border x:Name="RunStateBar" Width="26" HorizontalAlignment="Left" VerticalAlignment="Stretch"
-                                        IsHitTestVisible="False"
-                                        Clip="{Binding Data, ElementName=NodeSurface}">
-                                <Border.Style>
-                                    <Style TargetType="Border">
-                                        <Setter Property="Background" Value="Transparent"/>
-                                        <Style.Triggers>
-                                            <DataTrigger Binding="{Binding RunState}" Value="Running">
-                                                <!-- 原件激活色 #FFA70F：执行中的节点状态条与连线同为激活橙。 -->
-                                                <Setter Property="Background" Value="{DynamicResource Col_EditProcess_Modular_Running_Status}"/>
-                                            </DataTrigger>
-                                            <DataTrigger Binding="{Binding RunState}" Value="Passed">
-                                                <Setter Property="Background" Value="{DynamicResource Col_EditProcess_Modular_OK_Status}"/>
-                                            </DataTrigger>
-                                            <DataTrigger Binding="{Binding RunState}" Value="Rejected">
-                                                <Setter Property="Background" Value="{DynamicResource Col_EditProcess_Modular_NG_Status}"/>
-                                            </DataTrigger>
-                                            <DataTrigger Binding="{Binding RunState}" Value="Failed">
-                                                <Setter Property="Background" Value="{DynamicResource Col_EditProcess_Modular_NG_Status}"/>
-                                            </DataTrigger>
-                                        </Style.Triggers>
-                                    </Style>
-                                </Border.Style>
-                            </Border>
-                            <!-- 节点内容 -->
-                            <Grid>
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="Auto"/>
-                                    <ColumnDefinition Width="Auto"/>
-                                    <ColumnDefinition Width="*"/>
-                                </Grid.ColumnDefinitions>
-
-                                <!-- 节点类型图标（非子程序）/ 子程序设置按钮；方案 §6 五态：状态色块 + 图标重叠 -->
-                                <Grid Grid.Column="0">
-                                    <Grid.Style><Style TargetType="Grid"><Setter Property="Width" Value="26"/><Style.Triggers><DataTrigger Binding="{Binding IsSubroutineNode}" Value="True"><Setter Property="Width" Value="31"/></DataTrigger></Style.Triggers></Style></Grid.Style>
-                                    <!-- 图标叠上居中；状态时反白；对子程序节点隐藏 -->
-                                    <!-- 正常态彩色图标 / 状态态白色图标：与原件 LogoIm 双图机制一致 -->
-                                    <Image Width="20" Height="20" Margin="4,0,0,0" VerticalAlignment="Center">
-                                        <Image.Source><Binding Converter="{StaticResource ToolNodeIcon}"/></Image.Source>
-                                        <Image.Style>
-                                            <Style TargetType="Image">
-                                                <Setter Property="Visibility" Value="Collapsed"/>
-                                                <Style.Triggers>
-                                                    <DataTrigger Binding="{Binding Status}" Value="{x:Null}"><Setter Property="Visibility" Value="Visible"/></DataTrigger>
-                                                    <DataTrigger Binding="{Binding IsSubroutineNode}" Value="True"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger>
-                                                <DataTrigger Binding="{Binding NodeDisplayType}" Value="FUNCTION"><Setter Property="HorizontalAlignment" Value="Center"/><Setter Property="VerticalAlignment" Value="Top"/><Setter Property="Margin" Value="0,4,0,0"/></DataTrigger><DataTrigger Binding="{Binding NodeDisplayType}" Value="TIMER"><Setter Property="HorizontalAlignment" Value="Center"/><Setter Property="VerticalAlignment" Value="Top"/><Setter Property="Margin" Value="0,4,0,0"/></DataTrigger></Style.Triggers>
-                                            </Style>
-                                        </Image.Style>
-                                    </Image>
-                                    <Image Width="20" Height="20" Margin="4,0,0,0" VerticalAlignment="Center">
-                                        <Image.Source><Binding Converter="{StaticResource ToolNodeIcon}" ConverterParameter="state"/></Image.Source>
-                                        <Image.Style>
-                                            <Style TargetType="Image">
-                                                <Setter Property="Visibility" Value="Visible"/>
-                                                <Style.Triggers>
-                                                    <DataTrigger Binding="{Binding Status}" Value="{x:Null}"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger>
-                                                    <DataTrigger Binding="{Binding IsSubroutineNode}" Value="True"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger>
-                                                <DataTrigger Binding="{Binding NodeDisplayType}" Value="FUNCTION"><Setter Property="HorizontalAlignment" Value="Center"/><Setter Property="VerticalAlignment" Value="Top"/><Setter Property="Margin" Value="0,4,0,0"/></DataTrigger><DataTrigger Binding="{Binding NodeDisplayType}" Value="TIMER"><Setter Property="HorizontalAlignment" Value="Center"/><Setter Property="VerticalAlignment" Value="Top"/><Setter Property="Margin" Value="0,4,0,0"/></DataTrigger></Style.Triggers>
-                                            </Style>
-                                        </Image.Style>
-                                    </Image>
-                                    
-
-                                    
+                                    <!-- 节点视觉主体：原厂模板（diagramitemtemplate.xaml 的 NORMAL/Square/GROUP/PROCESS）。
+                                         绑定源是 CanvasNodeVisualAdapter，把 CanvasNodeProjection 映射成模板认的成员名；
+                                         底板渐变、状态条、参数未配置虚线、禁用/失败底、形状切换、序号与名称编辑都由模板负责。
+                                         右键菜单暂置空：原厂 NormalOperateMenu 的命令通道（C3）尚未接，
+                                         画布层菜单仍挂在 HitAreaBorder 上，避免出现点了没反应的菜单。 -->
+                                    <native:DiagramNodeHost x:Name="NodeVisual"
+                                                            DataContext="{Binding VisualAdapter}"
+                                                            HorizontalAlignment="Center"
+                                                            VerticalAlignment="Center"
+                                                            ContextMenu="{x:Null}"/>
                                     <!-- 原GROUP参数按钮：24px原图、左边距7，标题不显示全局ID。 -->
                                     <Button x:Name="GroupSettingsButton" Width="24" Height="24" Margin="7,0,0,0" HorizontalAlignment="Left" VerticalAlignment="Center" Cursor="Hand" ToolTip="子程序参数设置" Click="SubroutineNodeSettings_Click">
                                         <Button.Template><ControlTemplate TargetType="Button">
@@ -521,57 +385,6 @@
                                         <Button.Style><Style TargetType="Button"><Setter Property="Visibility" Value="Collapsed"/><Style.Triggers><DataTrigger Binding="{Binding IsSubroutineNode}" Value="True"><Setter Property="Visibility" Value="Visible"/></DataTrigger></Style.Triggers></Style></Button.Style>
                                     </Button>
                                 </Grid>
-
-                                <!-- 全局序号 -->
-                                <TextBlock Grid.Column="1" x:Name="NodeIndexText"
-                                           Text="{Binding GlobalIndex, StringFormat='{}{0}'}"
-                                           Margin="0" Foreground="#4C4C4C"><TextBlock.Style><Style TargetType="TextBlock" BasedOn="{StaticResource NodeGlobalIndexStyle}"><Style.Triggers><DataTrigger Binding="{Binding IsSubroutineNode}" Value="True"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger><DataTrigger Binding="{Binding IsToolboxPreview}" Value="True"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger><DataTrigger Binding="{Binding NodeDisplayType}" Value="FUNCTION"><Setter Property="Grid.Column" Value="0"/><Setter Property="Grid.ColumnSpan" Value="3"/><Setter Property="HorizontalAlignment" Value="Center"/><Setter Property="Margin" Value="0,18,0,0"/></DataTrigger><DataTrigger Binding="{Binding NodeDisplayType}" Value="TIMER"><Setter Property="Grid.Column" Value="0"/><Setter Property="Grid.ColumnSpan" Value="3"/><Setter Property="HorizontalAlignment" Value="Center"/><Setter Property="Margin" Value="0,18,0,0"/></DataTrigger></Style.Triggers></Style></TextBlock.Style></TextBlock>
-
-                                <!-- 节点显示名称（重命名时切换到编辑框） -->
-                                <Grid Grid.Column="2">
-                                    <Grid.Style><Style TargetType="Grid"><Style.Triggers><DataTrigger Binding="{Binding NodeDisplayType}" Value="FUNCTION"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger><DataTrigger Binding="{Binding NodeDisplayType}" Value="TIMER"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger></Style.Triggers></Style></Grid.Style>
-                                    <TextBlock Text="{Binding DispName}" FontWeight="Bold" Foreground="#4C4C4C" HorizontalAlignment="Left" Margin="2,0,0,0"
-                                               x:Name="NodeNameText">
-                                        <TextBlock.Style>
-                                            <Style TargetType="TextBlock" BasedOn="{StaticResource NodeTextStyle}">
-                                                <Style.Triggers>
-                                                    <DataTrigger Binding="{Binding IsEditingName}" Value="True">
-                                                        <Setter Property="Visibility" Value="Collapsed"/>
-                                                    </DataTrigger>
-                                                </Style.Triggers>
-                                            </Style>
-                                        </TextBlock.Style>
-                                    </TextBlock>
-                                    <TextBox MaxLength="64" Text="{Binding RenameBuffer, UpdateSourceTrigger=PropertyChanged}"
-                                             Background="White"
-                                             BorderBrush="#FF6600"
-                                             BorderThickness="1"
-                                             Padding="2,0"
-                                             MinWidth="40"
-                                             FontSize="{DynamicResource NodeFontSize}"
-                                             FontWeight="Bold"
-                                             VerticalAlignment="Center"
-                                             x:Name="NodeNameEditor"
-                                             KeyDown="NodeRenameTextBox_KeyDown"
-                                             LostFocus="NodeRenameTextBox_LostFocus">
-                                        <TextBox.Style>
-                                            <Style TargetType="TextBox">
-                                                <Setter Property="Visibility" Value="Collapsed"/>
-                                                <Style.Triggers>
-                                                    <DataTrigger Binding="{Binding IsEditingName}" Value="True">
-                                                        <Setter Property="Visibility" Value="Visible"/>
-                                                    </DataTrigger>
-                                                </Style.Triggers>
-                                            </Style>
-                                        </TextBox.Style>
-                                    </TextBox>
-                                </Grid>
-                            </Grid>
-
-
-
-
-                        </Grid>
 
                         <Border.Style>
                             <Style TargetType="Border">

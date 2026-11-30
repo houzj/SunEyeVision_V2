@@ -1,4 +1,4 @@
-﻿<Application x:Class="SunEyeVision.UI.App"
+<Application x:Class="SunEyeVision.UI.App"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:local="clr-namespace:SunEyeVision.UI"
@@ -27,7 +27,10 @@
                 <ResourceDictionary Source="Resources/Styles/MenuStyleResources.xaml"/>
                 <!-- 全局 ToolTip 样式资源（主题化悬浮提示，取唯一主题键） -->
                 <ResourceDictionary Source="Resources/Styles/ToolTipStyleResources.xaml"/>
-                <!-- 唯一主题：与 VM 原件一致，界面只有一套固定深色外观，不提供运行时切换。 -->
+                <!-- 原厂节点模板（diagramitemtemplate.xaml）：DiagramNodeHost 的隐式 Style 与 NORMAL/Square/GROUP/PROCESS
+                     六个形状模板都在这里；自身已合并 palettes/commonstyle/MenuItemStyle/本地化四个依赖。 -->
+                <ResourceDictionary Source="/SunEyeVision.Plugin.Wpf;component/Themes/Native/Input/WorkspaceControls/base/diagramitemtemplate.xaml"/>
+                <!-- 唯一主题：与 原厂 原件一致，界面只有一套固定深色外观，不提供运行时切换。 -->
                 <ResourceDictionary Source="Themes/Dark/DarkTheme.xaml"/>
             </ResourceDictionary.MergedDictionaries>
         </ResourceDictionary>

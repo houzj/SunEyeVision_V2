@@ -20,6 +20,13 @@ public class HeadReNameTextBox : TextBox
         nameof(IsReName), typeof(bool), typeof(HeadReNameTextBox),
         new PropertyMetadata(false, OnIsReNameChanged));
 
+    public HeadReNameTextBox()
+    {
+        // 非改名态它只是"显示名称的文本框"：不参与命中、不可聚焦。
+        // 否则点节点会先点到文本框（文本被全选、节点选不中），节点命中区就形同虚设。
+        ApplyEditable(false);
+    }
+
     public bool IsReName
     {
         get => (bool)GetValue(IsReNameProperty);
@@ -35,12 +42,23 @@ public class HeadReNameTextBox : TextBox
         var wasRenaming = (bool)e.OldValue;
         if ((bool)e.NewValue)
         {
+            box.ApplyEditable(true);
             box.Focus();
             box.SelectAll();
         }
         if (wasRenaming)
         {
             box.GetBindingExpression(TextProperty)?.UpdateSource();
+            box.ApplyEditable(false);
         }
+    }
+
+    /// <summary>改名态才允许输入与命中；落回显示态时把文本写回源后再关掉编辑能力。</summary>
+    private void ApplyEditable(bool editing)
+    {
+        IsReadOnly = !editing;
+        Focusable = editing;
+        IsTabStop = editing;
+        IsHitTestVisible = editing;
     }
 }

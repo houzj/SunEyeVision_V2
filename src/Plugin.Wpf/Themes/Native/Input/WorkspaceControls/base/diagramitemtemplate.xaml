@@ -992,10 +992,12 @@
         <Setter TargetName="StateFlag" Property="Panel.Background" Value="{np1:ColorResourceBinding Col_EditProcess_Modular_NG_Status}" />
         <Setter TargetName="Id" Property="UIElement.Opacity" Value="0.4" />
       </Trigger>
-      <Trigger Property="ListBoxItem.IsSelected" Value="True">
+      <!-- 原件读 ListBoxItem.IsSelected（节点宿主在 ListBox 里）；本仓画布是 ItemsControl，
+           容器不是 ListBoxItem，改读绑定源的 IsSelected，语义等价。 -->
+      <DataTrigger Binding="{Binding IsSelected}" Value="True">
         <Setter TargetName="errorBorder" Property="UIElement.Visibility" Value="Visible" />
         <Setter TargetName="errorBorder" Property="Shape.Stroke" Value="{np1:ColorResourceBinding Col_EditProcess_Modular_BorderBrush}" />
-      </Trigger>
+      </DataTrigger>
     </ControlTemplate.Triggers>
   </ControlTemplate>
   <np2:InteractionContextMenu x:Key="SquareOperateMenu">
@@ -1208,10 +1210,12 @@
         <Setter TargetName="itemName" Property="UIElement.Opacity" Value="0.4" />
         <Setter TargetName="Id" Property="UIElement.Opacity" Value="0.4" />
       </Trigger>
-      <Trigger Property="ListBoxItem.IsSelected" Value="True">
+      <!-- 原件读 ListBoxItem.IsSelected（节点宿主在 ListBox 里）；本仓画布是 ItemsControl，
+           容器不是 ListBoxItem，改读绑定源的 IsSelected，语义等价。 -->
+      <DataTrigger Binding="{Binding IsSelected}" Value="True">
         <Setter TargetName="errorBorder" Property="UIElement.Visibility" Value="Visible" />
         <Setter TargetName="errorBorder" Property="Shape.Stroke" Value="{np1:ColorResourceBinding Col_EditProcess_Modular_BorderBrush}" />
-      </Trigger>
+      </DataTrigger>
     </ControlTemplate.Triggers>
   </ControlTemplate>
   <Style x:Key="CheckMenuItemStyle" TargetType="{x:Type MenuItem}">
@@ -1816,9 +1820,11 @@
       <Trigger Property="local:DiagramNodeHost.DisplayType" Value="{x:Static DataForUI:ModuleDisplayType.NONE}">
         <Setter Property="Template" Value="{StaticResource NONE}" />
       </Trigger>
-      <Trigger Property="ListBoxItem.IsSelected" Value="True">
+      <!-- 原件用 ListBoxItem.IsSelected（节点宿主在 ListBox 里）；本仓画布是 ItemsControl，
+           容器不是 ListBoxItem，改为读绑定源的 IsSelected，语义等价。 -->
+      <DataTrigger Binding="{Binding IsSelected}" Value="True">
         <Setter Property="Panel.ZIndex" Value="10" />
-      </Trigger>
+      </DataTrigger>
       <Trigger Property="local:DiagramNodeHost.IsLockWorkArea" Value="True">
         <Setter Property="FrameworkElement.ContextMenu" Value="{x:Null}" />
       </Trigger>

@@ -1,4 +1,13 @@
-**2026-11-30 B3 路线③接入前实测：直换节点宿主会打断三条已验收行为，本批不切模板**：
+**2026-11-30 画布节点视觉切到原厂模板（用户选择「和原厂保持一致」）**：
+画布 `NodeBorder` 内部的自绘视觉（底板/状态条/图标/序号/名称/编辑框）整体换成 `native:DiagramNodeHost` + `CanvasNodeVisualAdapter`；外层 `HitAreaBorder`、`NodeBorder`（尺寸与按名命中测试）、`PortLayer`、`GroupLoopOverlay`、子程序设置按钮、右键菜单全部保留。
+切换时修掉四个真实缺陷：① `DiagramNodeHost.DisplayType` 原是 `string`，而模板 Trigger 用 `ModuleDisplayType` 枚举比较 → 布局期抛 `XamlParseException`（"'FUNCTION' 不是属性 'DisplayType' 的有效值"），已改枚举；adapter 的 `TargetDisplayType` 同步改 `DiagramItemSubDisplayEnum`，否则形状触发器不命中。② `diagramitemtemplate.xaml` 未合并进 `App.xaml` → 宿主退回 `ContentControl` 默认模板（节点空框），已合并。③ `HeadReNameTextBox` 只迁了 `IsReName`，缺"平时只是显示"的行为 → 点节点抢焦点、文本被全选、节点选不中，已补 `IsReadOnly`/`Focusable`/`IsTabStop`/`IsHitTestVisible` 随 `IsReName` 切换。④ 4 个模板 16 条端口 Setter 指 `{StaticResource left/right/top/bottom}`（全仓 0 定义，触发即抛"找不到资源"），改 `{x:Null}`。
+改名改由 `HitAreaBorder` 冒泡收 Enter/Esc/失焦，提交前 `UpdateSource()` 写进 `RenameBuffer`，仍走 `Rename.cs` 的校验与撤销。
+实机（Release + agent-desktop）：底板圆角与底边橙线、`IMAGE` 胶囊形状、序号+名称、未配置虚线、点击选中并切右侧结果页均正常；切换后外观与改动前截图 `main-01.png` 一致。
+**未验证（交人工）**：右键菜单、改名 Enter/Esc/失焦、拖拽与端口连线、运行态状态条、禁用态、GROUP/子程序节点。
+已知差异：未配置+选中时为橙虚线（原厂 NORMAL 选中触发器不清 `StrokeDashArray`）；既有问题：`CircleFind` 的 `IconKey="circle-find"` 无对应图标文件（只有 `tool-circle.png`），改动前同样无图标。
+按用户要求：本轮起不再自动跑测试用例，改为人工测试配合。
+
+**2026-11-30 B3 路线③接入前实测：直换节点宿主会打断三条已验收行为（当时判定暂不切，后经用户决定切换）**：
 把 `DiagramNodeHost` 放进 `CanvasNodeItems.ItemTemplate` 之前，逐项核"模板要什么 / 本仓有什么"（详见台账 12.7 新增小节）：
 - **图标通道确认可通**：`ToolNodeIconConverter.cs:17,26` 输出的是 pack URI（`Resources/Toolbox/tool-{key}.png` / `-state.png`），不是矢量资源，adapter 按同一规则给出 `NormalImagePath`/`StateImagePath` 即可，不是阻塞。
 - **真实阻塞三项**：① Style `:1762` 把 `IsModuleConfigCorrect` 绑 `DecorateSource.IsReady`，adapter 无该子对象 → 绑定失败 → DP 保持 `false` → 模板 `:1168` 给**每个节点**点亮"参数未配置完整"虚线；② Style `:1816` 与 NORMAL `:1208` 的选中态用 `ListBoxItem.IsSelected`，画布是 `ItemsControl`（`WorkflowCanvasControl.xaml:276`）→ 选中描边与置顶失效；③ 改名走模板内 `HeadReNameTextBox` + `Name` TwoWay（`:1120`），本仓是 `WorkflowCanvasControl.Rename.cs:9-35` 的事件链，adapter 的 `Name` 只读，`UpdateSource()` 写回会失败。

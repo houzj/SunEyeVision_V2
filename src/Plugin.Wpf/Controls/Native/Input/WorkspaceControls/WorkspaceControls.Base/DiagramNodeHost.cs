@@ -3,6 +3,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
+using SunEyeVision.Plugin.Wpf.Native.Input.WorkspaceControls.DataForUI;
 
 namespace SunEyeVision.Plugin.Wpf.Native.Input.WorkspaceControls.Base;
 
@@ -20,9 +21,14 @@ namespace SunEyeVision.Plugin.Wpf.Native.Input.WorkspaceControls.Base;
 /// </summary>
 public class DiagramNodeHost : ContentControl
 {
-    /// <summary>节点显示类型（原件同名附加属性的等价物）。</summary>
+    /// <summary>
+    /// 节点显示类型（原件同名附加属性的等价物）。
+    /// 类型必须是原厂 <see cref="ModuleDisplayType"/>：隐式 Style 与模板的 Trigger 用
+    /// <c>{x:Static DataForUI:ModuleDisplayType.FUNCTION}</c> 这类枚举值比较；注册成 <c>string</c> 会在
+    /// 布局期抛 "'FUNCTION' 不是属性 'DisplayType' 的有效值"。
+    /// </summary>
     public static readonly DependencyProperty DisplayTypeProperty = DependencyProperty.Register(
-        nameof(DisplayType), typeof(string), typeof(DiagramNodeHost), new PropertyMetadata(null));
+        nameof(DisplayType), typeof(ModuleDisplayType), typeof(DiagramNodeHost), new PropertyMetadata(ModuleDisplayType.DEFAULT));
 
     /// <summary>端口/整块命中态。</summary>
     public static readonly DependencyProperty IsHitedProperty = DependencyProperty.Register(
@@ -74,7 +80,7 @@ public class DiagramNodeHost : ContentControl
     public static readonly DependencyProperty OpenProcedureCommandProperty = DependencyProperty.Register(
         nameof(OpenProcedureCommand), typeof(ICommand), typeof(DiagramNodeHost), new PropertyMetadata(null));
 
-    public string? DisplayType { get => (string?)GetValue(DisplayTypeProperty); set => SetValue(DisplayTypeProperty, value); }
+    public ModuleDisplayType DisplayType { get => (ModuleDisplayType)GetValue(DisplayTypeProperty); set => SetValue(DisplayTypeProperty, value); }
     public bool IsHited { get => (bool)GetValue(IsHitedProperty); set => SetValue(IsHitedProperty, value); }
     public bool IsLockWorkArea { get => (bool)GetValue(IsLockWorkAreaProperty); set => SetValue(IsLockWorkAreaProperty, value); }
     public bool IsOpenParams { get => (bool)GetValue(IsOpenParamsProperty); set => SetValue(IsOpenParamsProperty, value); }

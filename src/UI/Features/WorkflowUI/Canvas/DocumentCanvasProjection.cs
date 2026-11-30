@@ -385,6 +385,7 @@ public sealed class CanvasNodeProjection : INotifyPropertyChanged, ICanvasToolIc
     private NodeDefinition _definition;
     private bool _selected, _editingName;
     private string _renameBuffer = string.Empty;
+    private CanvasNodeVisualAdapter? _visualAdapter;
     private readonly Func<SunEyeVision.Plugin.Contracts.ToolCatalogDescriptor?>? _catalog;
     public CanvasNodeProjection(NodeDefinition definition) => _definition = definition;
     internal CanvasNodeProjection(NodeDefinition definition, Func<SunEyeVision.Plugin.Contracts.ToolCatalogDescriptor?> catalog)
@@ -402,6 +403,8 @@ public sealed class CanvasNodeProjection : INotifyPropertyChanged, ICanvasToolIc
         get { try { return _catalog?.Invoke(); } catch (InvalidOperationException) { return null; } }
     }
     public string? ToolIconKey => Catalog?.IconKey;
+    /// <summary>原厂节点模板的绑定源（惰性创建，生命周期与节点投影一致，不额外持有）。</summary>
+    public CanvasNodeVisualAdapter VisualAdapter => _visualAdapter ??= new CanvasNodeVisualAdapter(this);
     public string Id => Definition.Id;
     public string Name => Definition.Name;
     public string DispName => Definition.DispName;

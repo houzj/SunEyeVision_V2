@@ -1,4 +1,11 @@
+using System;
 using System.ComponentModel;
+using System.Globalization;
+using System.Windows;
+using System.Windows.Input;
+using SunEyeVision.Plugin.Wpf.Native.Input.WorkspaceControls.Base;
+using SunEyeVision.Plugin.Wpf.Native.Input.WorkspaceControls.DataForUI;
+using SunEyeVision.UI.Converters.Node;
 
 namespace SunEyeVision.UI.Features.WorkflowUI.Canvas;
 
@@ -14,30 +21,66 @@ namespace SunEyeVision.UI.Features.WorkflowUI.Canvas;
 /// </summary>
 public sealed class CanvasNodeVisualAdapter : INotifyPropertyChanged
 {
+    private static readonly ToolNodeIconConverter IconConverter = new();
+
     public CanvasNodeVisualAdapter(CanvasNodeProjection node)
     {
-        Node = node ?? throw new System.ArgumentNullException(nameof(node));
+        Node = node ?? throw new ArgumentNullException(nameof(node));
+        DecorateSource = new CanvasNodeDecorateSource(node);
         node.PropertyChanged += OnNodeChanged;
     }
 
     /// <summary>底层节点投影。</summary>
     public CanvasNodeProjection Node { get; }
 
+    /// <summary>原厂模板与隐式 Style 经 <c>DecorateSource.*</c> 取编号、名称与运行结果。</summary>
+    public CanvasNodeDecorateSource DecorateSource { get; }
+
     // —— 标识与显示 ——
-    public string Name => Node.Name;
+    /// <summary>
+    /// 节点显示名。原厂 <c>HeadReNameTextBox</c> 以 TwoWay 绑到这里，在 <c>IsReName</c> 落回 false 时
+    /// <c>UpdateSource()</c> 写回；真正提交（重名校验 + 撤销历史）仍走
+    /// <c>WorkflowCanvasControl.Rename.cs</c>，因此这里只暂存到编辑缓冲，不直接改领域实体。
+    /// </summary>
+    public string Name
+    {
+        get => Node.DispName;
+        set
+        {
+            if (Node.IsEditingName) Node.RenameBuffer = value;
+        }
+    }
+
     public string DispName => Node.DispName;
 
-    /// <summary>原厂节点显示类型（决定节点形状与模板分支），等价于本仓 <c>NodeDisplayType</c>。</summary>
-    public string TargetDisplayType => Node.NodeDisplayType;
+    /// <summary>
+    /// 原厂子显示类型（决定节点形状）。模板里是 <c>DataTrigger Binding="{Binding TargetDisplayType}"
+    /// Value="{x:Static local:DiagramItemSubDisplayEnum.IMAGE}"</c>，用枚举比较，所以这里必须给枚举，
+    /// 给字符串会导致触发器永不命中。
+    /// </summary>
+    public DiagramItemSubDisplayEnum TargetDisplayType => ParseEnum<DiagramItemSubDisplayEnum>(Node.NodeDisplayType);
 
-    /// <summary>模板里同时存在 <c>DisplayType</c> 引用（菜单分支用），与原厂同为节点显示类型。</summary>
-    public string DisplayType => Node.NodeDisplayType;
+    /// <summary>
+    /// 原厂节点显示类型。隐式 Style 用 <c>{x:Static DataForUI:ModuleDisplayType.FUNCTION}</c> 比较，
+    /// 所以类型必须是 <see cref="ModuleDisplayType"/>；注册成字符串会在布局期抛
+    /// "'FUNCTION' 不是属性 'DisplayType' 的有效值"。
+    /// </summary>
+    public ModuleDisplayType DisplayType => ParseEnum<ModuleDisplayType>(Node.NodeDisplayType);
 
-    /// <summary>常态图标路径：本仓工具图标走 <c>ToolIconKey</c>（矢量资源键），没有图片路径模型，如实为空。</summary>
-    public string? NormalImagePath => null;
+    /// <summary>目录里的显示类型是字符串，按枚举名解析；未声明/未知一律 DEFAULT（原厂默认卡片）。</summary>
+    private static T ParseEnum<T>(string? name) where T : struct, Enum
+        => Enum.TryParse<T>(name, ignoreCase: true, out var value) ? value : default;
 
-    /// <summary>运行态图标路径：同上，未建模。</summary>
-    public string? StateImagePath => null;
+    /// <summary>
+    /// 常态图标。原厂模板直接把它塞进 <c>Image.Source</c>；本仓工具图标本来就是 png
+    /// （<see cref="ToolNodeIconConverter"/> 给出 <c>Resources/Toolbox/tool-{key}.png</c>），走同一口径。
+    /// </summary>
+    public string NormalImagePath =>
+        (string)IconConverter.Convert(Node, typeof(string), null, CultureInfo.InvariantCulture);
+
+    /// <summary>状态态白色图标（节点已有状态色时使用）。</summary>
+    public string StateImagePath =>
+        (string)IconConverter.Convert(Node, typeof(string), "state", CultureInfo.InvariantCulture);
 
     // —— 禁用 / 失败态 ——
     /// <summary>原厂「节点禁用」。本仓对应 <c>IsEnabled=false</c>。</summary>
@@ -52,11 +95,30 @@ public sealed class CanvasNodeVisualAdapter : INotifyPropertyChanged
     /// <summary>原厂「模块失败」，同上未建模。</summary>
     public bool IsModuleFailed => false;
 
+    /// <summary>原厂「参数配置完整」。模板据此点亮虚线框并换灰底；本仓判据是必需输入是否已配置。</summary>
+    public bool IsModuleConfigCorrect => !Node.HasUnconfiguredRequiredInputs;
+
+    /// <summary>运行结果三值（未运行 null / 通过 true / 失败 false），与原厂 <c>DecorateSource.IsRunOK</c> 同义。</summary>
+    public bool? RunState => Node.RunState switch
+    {
+        CanvasNodeRunState.Passed => true,
+        CanvasNodeRunState.Rejected or CanvasNodeRunState.Failed => false,
+        _ => null
+    };
+
     // —— 编辑与选中 ——
-    public bool IsReName => Node.IsEditingName;
+    public bool IsReName
+    {
+        get => Node.IsEditingName;
+        set => Node.IsEditingName = value;
+    }
+
     public bool IsSelected => Node.IsSelected;
     public bool IsChecked => Node.IsSelected;
-    public double Position => Node.X;
+
+    /// <summary>原厂模板的 <c>Position</c> 是 <see cref="Point"/>（画布坐标），不是单轴偏移。</summary>
+    public Point Position => new(Node.X, Node.Y);
+
     public double Width => Node.VisualWidth;
     public double Height => Node.VisualHeight;
 
@@ -76,6 +138,12 @@ public sealed class CanvasNodeVisualAdapter : INotifyPropertyChanged
     /// <summary>密码保护：未建模。</summary>
     public bool IsPasswordEnabledA => false;
 
+    /// <summary>
+    /// 节点菜单命令。原件由 <c>DiagramItem</c>/<c>DiagramArea</c> 提供命令聚合，
+    /// 本仓菜单仍挂画布层，命令通道属后续 C3 批次，此处如实为空。
+    /// </summary>
+    public ICommand? DeleteItemCommand => null;
+
     public event PropertyChangedEventHandler? PropertyChanged;
 
     private void OnNodeChanged(object? sender, PropertyChangedEventArgs args)
@@ -83,4 +151,33 @@ public sealed class CanvasNodeVisualAdapter : INotifyPropertyChanged
 
     /// <summary>解绑（用例与视图退役时调用）。</summary>
     public void Detach() => Node.PropertyChanged -= OnNodeChanged;
+}
+
+/// <summary>
+/// 原厂模板的 <c>DecorateSource</c> 等价物：模板只用它取节点编号、名称与运行结果
+/// （<c>diagramitemtemplate.xaml:1119,1141,1762,1770</c>）。
+/// 其余成员（<c>ExecuteCount</c>/<c>ProcessTime</c>/<c>IsEnableLoop</c> 等）属运行装饰，本仓未建模，不伪造。
+/// </summary>
+public sealed class CanvasNodeDecorateSource
+{
+    public CanvasNodeDecorateSource(CanvasNodeProjection node)
+        => Node = node ?? throw new ArgumentNullException(nameof(node));
+
+    public CanvasNodeProjection Node { get; }
+
+    /// <summary>节点编号（原厂模板左列显示）。</summary>
+    public string ID => Node.GlobalIndex.ToString(CultureInfo.InvariantCulture);
+
+    public string Name => Node.DispName;
+
+    /// <summary>参数是否就绪。</summary>
+    public bool IsReady => !Node.HasUnconfiguredRequiredInputs;
+
+    /// <summary>运行结果三值。</summary>
+    public bool? IsRunOK => Node.RunState switch
+    {
+        CanvasNodeRunState.Passed => true,
+        CanvasNodeRunState.Rejected or CanvasNodeRunState.Failed => false,
+        _ => null
+    };
 }

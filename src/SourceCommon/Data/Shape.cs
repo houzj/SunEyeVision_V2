@@ -1,19 +1,24 @@
 using System.ComponentModel;
 using SunEyeVision.SourceCommon.Xml;
+using SunEyeVision.SourceContracts;
 
 namespace SunEyeVision.SourceCommon.Data.ShapeDefine;
 
-public class Shape : BaseNode, INotifyPropertyChanged
+public class Shape : BaseNode, INotifyPropertyChanged, IShape, IShapeBase, IMatrixEnable
 {
 	public float CenterX;
 
 	public float CenterY;
 
-	public float Opacity;
+	public double Opacity;
 
-	public int Color;
+	public string Color;
 
-	public float StrokeThickness = 1f;
+	public string FillColor;
+
+	public double StrokeThickness = 1.0;
+
+	public bool MatrixConvertEnable;
 
 	public string Tips;
 
@@ -51,7 +56,7 @@ public class Shape : BaseNode, INotifyPropertyChanged
 		}
 	}
 
-	public float OpacityA
+	public double OpacityA
 	{
 		get
 		{
@@ -67,7 +72,7 @@ public class Shape : BaseNode, INotifyPropertyChanged
 		}
 	}
 
-	public int ColorA
+	public string ColorA
 	{
 		get
 		{
@@ -83,7 +88,23 @@ public class Shape : BaseNode, INotifyPropertyChanged
 		}
 	}
 
-	public float StrokeThicknessA
+	public string FillColorA
+	{
+		get
+		{
+			return FillColor;
+		}
+		set
+		{
+			if (FillColor != value)
+			{
+				FillColor = value;
+				OnPropertyChanged("FillColorA");
+			}
+		}
+	}
+
+	public double StrokeThicknessA
 	{
 		get
 		{
@@ -98,6 +119,18 @@ public class Shape : BaseNode, INotifyPropertyChanged
 			}
 		}
 	}
+
+	string IShapeBase.Stroke => Color;
+
+	double IShapeBase.Opacity => Opacity;
+
+	string IShape.Fill => FillColor;
+
+	double IShape.StrokeThickness => StrokeThickness;
+
+	string IShape.ToolTip => Tips;
+
+	bool IMatrixEnable.MatrixConvertEnable => MatrixConvertEnable;
 
 	public event PropertyChangedEventHandler PropertyChanged;
 

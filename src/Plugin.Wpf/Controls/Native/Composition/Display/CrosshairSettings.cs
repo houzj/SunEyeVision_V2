@@ -3,7 +3,7 @@ using System.Windows;
 using System.Windows.Input;
 using System.Windows.Media;
 using SunEyeVision.Plugin.Wpf.Native.Common.Localization;
-using SunEyeVision.Plugin.Wpf.Native.Dependencies.Mvvm.Commands;
+using SunEyeVision.SourceCommon.Mvvm.Commands;
 using SunEyeVision.Plugin.Wpf.Native.Dependencies.PresentationControls.RenderInterface;
 
 namespace SunEyeVision.Plugin.Wpf.Controls.Native.Composition.Display;

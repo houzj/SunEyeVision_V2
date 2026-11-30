@@ -109,6 +109,9 @@
   <Folder Name="/Src/SourceControls/">
     <Project Path="src/SourceControls/SunEyeVision.SourceControls.csproj" />
   </Folder>
+  <Folder Name="/Src/SourceParameter/">
+    <Project Path="src/SourceParameter/SunEyeVision.SourceParameter.csproj" />
+  </Folder>
   <Folder Name="/Src/Platform.Sdk.Contracts/">
     <Project Path="Src/Platform.Sdk.Contracts/SunEyeVision.Platform.Sdk.Contracts.csproj" />
   </Folder>

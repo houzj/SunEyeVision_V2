@@ -79,6 +79,11 @@ public class BaseNode : IParentNode, ICloneable
 		nodeName = GetType().FullName;
 	}
 
+	protected BaseNode(string nodeName)
+	{
+		this.nodeName = nodeName;
+	}
+
 	public virtual BaseNode Init(XmlNode node)
 	{
 		if (node == null)

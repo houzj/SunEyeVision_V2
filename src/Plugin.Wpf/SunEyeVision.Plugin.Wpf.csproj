@@ -12,8 +12,9 @@
     <ProjectReference Include="../Plugin.Contracts/SunEyeVision.Plugin.Contracts.csproj" />
     <ProjectReference Include="../SourceModel/SunEyeVision.SourceModel.csproj" />
     <ProjectReference Include="../SourceContracts/SunEyeVision.SourceContracts.csproj" />
-    <PackageReference Include="Microsoft.Xaml.Behaviors.Wpf" Version="1.1.31" />
-    <PackageReference Include="System.Management" Version="7.0.0" />
+    <ProjectReference Include="../SourceControls/SunEyeVision.SourceControls.csproj" />
+    <PackageReference Include="Microsoft.Xaml.Behaviors.Wpf" Version="1.1.161" />
+    <PackageReference Include="System.Management" Version="11.0.0" />
     <Resource Include="Themes/Assets/**/*.*" />
   </ItemGroup>
   <ItemGroup>

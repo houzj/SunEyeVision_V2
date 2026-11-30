@@ -24,7 +24,7 @@ using SunEyeVision.Plugin.Wpf.Native.Dependencies.DataAdapters;
 using SunEyeVision.Plugin.Wpf.Native.Common.Localization;
 using SunEyeVision.Plugin.Wpf.Native.Dependencies.WindowUtilities.Extern;
 using Microsoft.Win32;
-using SunEyeVision.Plugin.Wpf.Native.Dependencies.Mvvm.Commands;
+using SunEyeVision.SourceCommon.Mvvm.Commands;
 using SunEyeVision.Plugin.Wpf.Native.Display.ImageViewport.Base.ImageView;
 using SunEyeVision.Plugin.Wpf.Native.Common;
 using SunEyeVision.Plugin.Wpf.Native.Dependencies.PresentationControls.RenderInterface;

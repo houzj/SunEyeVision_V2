@@ -13,7 +13,7 @@
     <ToolComponentEntryType>SunEyeVision.Tool.ContourMatch.Runtime.ContourMatchTool</ToolComponentEntryType>
   </PropertyGroup>
   <ItemGroup>
-    <PackageReference Include="Microsoft.Xaml.Behaviors.Wpf" Version="1.1.31" />
+    <PackageReference Include="Microsoft.Xaml.Behaviors.Wpf" Version="1.1.161" />
   </ItemGroup>
 
   <ItemGroup>

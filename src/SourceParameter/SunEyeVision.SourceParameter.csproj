@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net9.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <UseWindowsForms>true</UseWindowsForms>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+    <NoWarn>$(NoWarn);WFO1000;SYSLIB0011;SYSLIB0050;CS0618</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../SourceContracts/SunEyeVision.SourceContracts.csproj" />
+    <ProjectReference Include="../SourceCommon/SunEyeVision.SourceCommon.csproj" />
+    <ProjectReference Include="../SourceControls/SunEyeVision.SourceControls.csproj" />
+    <ProjectReference Include="../SourceModel/SunEyeVision.SourceModel.csproj" />
+  </ItemGroup>
+</Project>

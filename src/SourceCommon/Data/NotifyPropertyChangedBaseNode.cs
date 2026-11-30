@@ -8,6 +8,15 @@ public class NotifyPropertyChangedBaseNode : BaseNode, INotifyPropertyChanged, I
 {
 	public event PropertyChangedEventHandler PropertyChanged;
 
+	public NotifyPropertyChangedBaseNode()
+	{
+	}
+
+	public NotifyPropertyChangedBaseNode(string nodeName)
+		: base(nodeName)
+	{
+	}
+
 	public virtual void OnPropertyChanged(string name)
 	{
 		PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(name));

@@ -1,3 +1,19 @@
+**2026-12-01 `.gvar` 读写实现完成，写出结构已实测**：
+- 新增 `GlobalVariableFile`（`src/SourceParameter/Apps.XmlParser.Variable/GlobalVariableFile.cs`），按反编译取证结构读写文本 XML。
+- `ManagedModuleStore` 的 `GlobalValueImport/Export` 改为转交变量模块；`ManagedVariableModule` 注册命令接收者，导出写文件、导入读文件并刷新变量表。
+- 实测（临时探针，已还原）：调 `Write` 落盘后生成结构正确的文件，`Read` 回读成功（空表场景 count=0）：
+```xml
+<?xml version="1.0" encoding="utf-8"?>
+<Root>
+  <Version>1</Version>
+  <MetaInfo><ModuleID>13000</ModuleID></MetaInfo>
+  <GroupInfo></GroupInfo>
+</Root>
+```
+- 未验证：`VarItem` 非空分支（窗口「添加变量」走的是 `dialog.Items`，不写进模块变量表，因此探针取到的仍是空表）；
+  导出按钮本身对自动化不可见，端到端仍需人工点一次。
+- 待校准：`Version` 取值、`MetaInfo` 其它字段、`Value` 的 Base64 分支（需原厂真实文件对照）。
+
 **2026-12-01 `.gvar` 格式反编译取证（已完成，无需样例文件）**：
 
 取证路径（全部可复现，产物在 `build_temp/ghidra-out`）：

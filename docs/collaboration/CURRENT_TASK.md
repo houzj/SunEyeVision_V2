@@ -1,3 +1,11 @@
+**2026-12-01 导入导出格式取证尝试（静态路径已排除）**：
+- 用 REA 打开 `C:\Program Files\VisionMaster4.4.0\Applications\PublicFile\x64\iMVS-6000PlatformSDK.dll`（12.8 MB，sha256 f5129789…），
+  两次 `search_strings`（`GlobalValue`、`GlobalValueExport`）均超时——该库体量对 Ghidra 全量字符串盘点过重。
+- 改用直接字节扫描（ASCII + UTF-16LE）：`GlobalValueImport` / `GlobalValueExport` / `csv` / `xlsx` 命中数全为 **0**，
+  仅 `GlobalVariable` 有 7 处 ASCII 命中 → 该 DLL 的字符串基本被压缩/加壳，**静态路径拿不到文件格式**。
+- 结论：导入/导出格式只能靠**原厂实机导出**取证（VM 4.4 打开含全局变量的方案 → 全局变量窗口导出 → 分析文件结构）。
+- 已关闭 REA 分析会话，未占用资源。
+
 **2026-12-01 变量导入/导出：格式由原厂内核定义，源码里没有证据**：
 - 取证结论（`VariableManager.cs:1566-1600`）：`ExportVar` 只把**路径**写进 `Params["GlobalValueExport"]`，
   `ImportVar` 只把路径写进 `Params["GlobalValueImport"]`，随后按 `DataSource.Outputs` 做解绑/重绑；

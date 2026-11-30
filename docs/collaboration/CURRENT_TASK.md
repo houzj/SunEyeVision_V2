@@ -1,3 +1,12 @@
+**2026-12-01 变量写回的接口现状（接线前置）**：
+- 宿主变量编辑走 Application 层草稿管线：`GlobalVariableConfigurationEditDraft`（构造函数 `internal`，`GlobalVariableConfigurationEditDraft.cs:23`）、
+  `NodeConfigurationEditHost.BeginVariableEdit()`（`NodeConfigurationEditHost.cs:101`）、提交需 `Freeze`（`internal`，同文件 119 行）生成
+  `DocumentEditProposal`。
+- 也就是说：**UI 层目前没有公开的“提交变量编辑”入口**。UI 的自研窗口之所以能编辑，是因为它自己持有草稿并在同一管线内提交。
+- 因此接线前需要一个公开接口（例：`DocumentSession` 上新增 `CommitVariableConfiguration(...)`），否则迁移窗口的编辑只能绕过撤销链直接改模型——
+  那等于静默数据丢失，不做。
+- 任务卡 `#161` 已登记该工作。在此之前，宿主顶栏仍指向自研窗口，不做半接。
+
 **2026-12-01 迁移窗口内容区渲染修复（ThemeInfo）**：
 - 真因：`SourceControls` 程序集缺 `[assembly: ThemeInfo(ResourceDictionaryLocation.None, ResourceDictionaryLocation.SourceAssembly)]`，
   WPF 从不加载它的 `themes/generic.xaml`，导致 `BaseWindow` 的隐式样式**从未生效**：

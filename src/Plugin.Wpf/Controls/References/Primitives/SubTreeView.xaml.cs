@@ -8,6 +8,7 @@ using System.Windows.Input;
 using System.Windows.Media;
 using SunEyeVision.Plugin.Wpf.Native.Dependencies.WindowUtilities.Extern;
 
+using SunEyeVision.SourceContracts;
 namespace SunEyeVision.Plugin.Wpf.Controls.References.Primitives;
 
 /// <summary>Original tree visuals and leaf double-click. Object selection replaces VM business lookup.</summary>

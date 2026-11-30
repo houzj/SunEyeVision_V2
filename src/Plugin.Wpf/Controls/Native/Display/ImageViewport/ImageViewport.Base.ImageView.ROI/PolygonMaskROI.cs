@@ -4,7 +4,7 @@ using SunEyeVision.Plugin.Wpf.Native.Display.PresentationControls.PropertyGrid.E
 using SunEyeVision.Plugin.Wpf.Native.Numeric.Presentation.Controls.PropertyGrid.Editors;
 using System.Windows.Media;
 using System.Windows.Shapes;
-using SunEyeVision.Plugin.Wpf.Native.Dependencies.PresentationControls.RenderInterface;
+using SunEyeVision.SourceContracts;
 
 namespace SunEyeVision.Plugin.Wpf.Native.Display.ImageViewport.Base.ImageView.ROI;
 

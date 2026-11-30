@@ -19,7 +19,7 @@ using System.Windows.Shapes;
 using SunEyeVision.Plugin.Wpf.Native.Common.Localization;
 using SunEyeVision.Plugin.Wpf.Native.Dependencies.WindowUtilities.Extern;
 using SunEyeVision.Plugin.Wpf.Native.Input.Interaction.ImageView;
-using SunEyeVision.Plugin.Wpf.Native.Dependencies.PresentationControls.RenderInterface;
+using SunEyeVision.SourceContracts;
 
 namespace SunEyeVision.Plugin.Wpf.Native.Display.ImageViewport.Base.ImageView.ROI;
 

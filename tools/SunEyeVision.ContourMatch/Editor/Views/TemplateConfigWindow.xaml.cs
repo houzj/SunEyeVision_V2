@@ -8,7 +8,7 @@ using System.Linq;
 using SunEyeVision.Plugin.Contracts;
 using SunEyeVision.Plugin.Wpf.Adapters.Regions;
 using SunEyeVision.Plugin.Wpf.Controls.Foundation;
-using SunEyeVision.Plugin.Wpf.Native.Dependencies.PresentationControls.RenderInterface;
+using SunEyeVision.SourceContracts;
 using SunEyeVision.Plugin.Wpf.Native.Display.ImageViewport;
 using SunEyeVision.Tool.ContourMatch.Runtime;
 

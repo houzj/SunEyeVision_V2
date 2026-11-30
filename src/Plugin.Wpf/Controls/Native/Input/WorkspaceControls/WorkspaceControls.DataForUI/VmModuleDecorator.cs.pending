@@ -7,7 +7,7 @@ using SunEyeVision.SourceCommon.Localization;
 using SunEyeVision.SourceCommon.Log;
 using SunEyeVision.SourceParameter.ParamTab;
 using SunEyeVision.Plugin.Wpf.Native.Common.Logging;
-using HikPcUI.ImageView;
+using SunEyeVision.Plugin.Wpf.Native.Input.Interaction.ImageView;
 using SunEyeVision.SourceCommon.Mvvm.Commands;
 using SunEyeVision.SourceCommon.Controls;
 using SunEyeVision.SourceContracts;

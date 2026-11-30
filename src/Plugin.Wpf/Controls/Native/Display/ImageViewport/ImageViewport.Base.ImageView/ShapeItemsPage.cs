@@ -14,7 +14,7 @@ using System.Windows;
 using System.Windows.Controls;
 using SunEyeVision.Plugin.Wpf.Native.Dependencies.WindowUtilities.Extern;
 using SunEyeVision.Plugin.Wpf.Native.Display.ImageViewport.Base.ImageView.Shape;
-using SunEyeVision.Plugin.Wpf.Native.Dependencies.PresentationControls.RenderInterface;
+using SunEyeVision.SourceContracts;
 
 namespace SunEyeVision.Plugin.Wpf.Native.Display.ImageViewport.Base.ImageView;
 

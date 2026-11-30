@@ -7,6 +7,7 @@ using SunEyeVision.Plugin.Wpf.Native.Dependencies.WindowUtilities.Extern;
 
 using SunEyeVision.SourceCommon.Controls;
 using SunEyeVision.Plugin.Wpf.Interop.Windows;
+using SunEyeVision.SourceContracts;
 namespace SunEyeVision.Plugin.Wpf.Native.Composition.ParameterPresentation.ParamTab;
 
 public partial class ComboboxTreeView : Control, IComponentConnector, IStyleConnector

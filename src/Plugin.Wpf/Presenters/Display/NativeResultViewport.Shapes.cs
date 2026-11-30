@@ -6,7 +6,7 @@ using System.Windows.Media;
 using SunEyeVision.Plugin.Contracts;
 using SunEyeVision.Plugin.Wpf.Adapters.Display;
 using SunEyeVision.Plugin.Wpf.Adapters.Fields;
-using SunEyeVision.Plugin.Wpf.Native.Dependencies.PresentationControls.RenderInterface;
+using SunEyeVision.SourceContracts;
 using SunEyeVision.Plugin.Wpf.Native.Display.ImageViewport.Base.ImageView;
 using System.Diagnostics;
 

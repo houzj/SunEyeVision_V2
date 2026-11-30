@@ -2,11 +2,10 @@ using System;
 using System.ComponentModel;
 using System.Drawing;
 using System.Windows;
-using Apps.PcUI;
-using VM.AppData;
-using SunEyeVision.Plugin.Wpf.Native.Display.PresentationControls;
+using SunEyeVision.SourceCommon.PcUI;
+using SunEyeVision.SourceCommon.Controls;
 using SunEyeVision.Plugin.Wpf.Native.Numeric.Presentation.Controls;
-using PresentationControls.BaseInterface;
+using SunEyeVision.SourceContracts;
 
 namespace SunEyeVision.Plugin.Wpf.Native.Input.WorkspaceControls;
 

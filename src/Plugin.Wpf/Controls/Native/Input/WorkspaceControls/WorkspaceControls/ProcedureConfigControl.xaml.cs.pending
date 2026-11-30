@@ -20,7 +20,7 @@ using Apps.Data;
 using Apps.ErrorCode;
 using SunEyeVision.Plugin.Wpf.Native.Common.Localization;
 using Apps.Log;
-using Apps.PcUI.Controls;
+using SunEyeVision.SourceCommon.PcUI.Controls;
 using SunEyeVision.Plugin.Wpf.Native.Dependencies.WindowUtilities.Extern;
 using Hik.Util;
 using SunEyeVision.Plugin.Wpf.Native.Input.Interaction.Commom;

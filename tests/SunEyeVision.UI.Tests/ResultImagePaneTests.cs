@@ -58,7 +58,7 @@ public sealed class ResultImagePaneTests
         Assert.True(scene.Present(frame, 1, Array.Empty<NativeGeometryOverlay>(), Array.Empty<NativeTextOverlay>(),
             () => true, roi: roi));
         var batch = Assert.Single(view.ShapeList.OfType<Tuple<string, object>>());
-        var native = Assert.IsAssignableFrom<SunEyeVision.Plugin.Wpf.Native.Dependencies.PresentationControls.RenderInterface.IAnnularSector>(
+        var native = Assert.IsAssignableFrom<SunEyeVision.SourceContracts.IAnnularSector>(
             Assert.Single(Assert.IsAssignableFrom<IReadOnlyList<object>>(batch.Item2)));
         Assert.Equal(0d, native.StartAngle);
         Assert.Equal(90d, native.AngleRange);
@@ -91,7 +91,7 @@ public sealed class ResultImagePaneTests
             () => true, roi: roi));
         var batch = Assert.Single(view.ShapeList.OfType<Tuple<string, object>>());
         Assert.Equal("IPoint", batch.Item1);
-        var native = Assert.IsAssignableFrom<SunEyeVision.Plugin.Wpf.Native.Dependencies.PresentationControls.RenderInterface.IPoint>(
+        var native = Assert.IsAssignableFrom<SunEyeVision.SourceContracts.IPoint>(
             Assert.Single(Assert.IsAssignableFrom<IReadOnlyList<object>>(batch.Item2)));
         Assert.Equal(tip, native.ToolTip);
         source.Publication.Dispose();
@@ -118,7 +118,7 @@ public sealed class ResultImagePaneTests
         Assert.True(layer.Present(frame, 1, overlays, () => true));
         const string expected = "CenterX:2,CenterY:1 Width:4 Height:2 Angle:0";
         Assert.Equal(new[] { expected, "" }, view.ShapeList
-            .OfType<SunEyeVision.Plugin.Wpf.Native.Dependencies.PresentationControls.RenderInterface.IShape>()
+            .OfType<SunEyeVision.SourceContracts.IShape>()
             .Select(shape => shape.ToolTip));
         source.Publication.Dispose();
         pane.RefreshCurrentness();
@@ -139,7 +139,7 @@ public sealed class ResultImagePaneTests
             () => true, rectangles: new[] { measured }));
         var batch = Assert.Single(view.ShapeList.OfType<Tuple<string, object>>());
         Assert.Equal("IRectangle", batch.Item1);
-        var native = Assert.IsAssignableFrom<SunEyeVision.Plugin.Wpf.Native.Dependencies.PresentationControls.RenderInterface.IRectangle>(
+        var native = Assert.IsAssignableFrom<SunEyeVision.SourceContracts.IRectangle>(
             Assert.Single(Assert.IsAssignableFrom<IReadOnlyList<object>>(batch.Item2)));
         Assert.Equal((4d, 0d), (native.Width, native.Height));
         Assert.Equal("CenterX:2,CenterY:1 Width:4 Height:0 Angle:0", native.ToolTip);

@@ -17,7 +17,7 @@ using SunEyeVision.Plugin.Wpf.Adapters.References;
 using SunEyeVision.Plugin.Wpf.Adapters.Regions;
 using SunEyeVision.Plugin.Wpf.Regions;
 using SunEyeVision.Plugin.Wpf.Presenters.Regions;
-using SunEyeVision.Plugin.Wpf.Native.Dependencies.PresentationControls.RenderInterface;
+using SunEyeVision.SourceContracts;
 using SunEyeVision.Plugin.Wpf.Native.Composition.Parameters;
 using SunEyeVision.Plugin.Wpf.Native.Display.PresentationControls;
 using SunEyeVision.Plugin.Wpf.Native.Display.ImageViewport;
@@ -1203,7 +1203,7 @@ public sealed class EditorDebugSessionTests
   Assert.True(enabled.HasImageValue);
   shell.SetCurrentValue(ResultWorkspaceShell.SelectedOutputItemProperty, enabled);
   UiRuntime.Pump();
-  var rendered = Assert.IsAssignableFrom<SunEyeVision.Plugin.Wpf.Native.Dependencies.PresentationControls.RenderInterface.IImageData>(viewport.ImageDataSource);
+  var rendered = Assert.IsAssignableFrom<SunEyeVision.SourceContracts.IImageData>(viewport.ImageDataSource);
   Assert.Equal((6, 6), (rendered.Width, rendered.Height));
   using (var reader = fixture.Session.AcquirePublishedResult(fixture.Root.Id, blob.Id))
   {

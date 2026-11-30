@@ -6,6 +6,7 @@ using System.Windows.Input;
 using System.Windows.Markup;
 using SunEyeVision.Plugin.Wpf.Native.Dependencies.WindowUtilities.Extern;
 
+using SunEyeVision.SourceContracts;
 namespace SunEyeVision.Plugin.Wpf.Controls.References.Variables;
 
 public partial class VariableGroupTree : Control, IComponentConnector, IStyleConnector

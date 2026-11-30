@@ -1,7 +1,7 @@
 using System.Windows.Media;
 using SunEyeVision.Plugin.Contracts;
 using SunEyeVision.Plugin.Wpf.Adapters.Display;
-using SunEyeVision.Plugin.Wpf.Native.Dependencies.PresentationControls.RenderInterface;
+using SunEyeVision.SourceContracts;
 using SunEyeVision.Plugin.Wpf.Presenters.Display;
 using Xunit;
 using LineGeometry = SunEyeVision.Plugin.Contracts.LineGeometry;

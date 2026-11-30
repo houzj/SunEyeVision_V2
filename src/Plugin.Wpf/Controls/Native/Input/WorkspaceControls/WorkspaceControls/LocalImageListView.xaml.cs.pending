@@ -5,10 +5,10 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Markup;
-using Apps.Data;
+using SunEyeVision.SourceCommon.Data;
 using SunEyeVision.Plugin.Wpf.Native.Common.Localization;
 using SunEyeVision.SourceParameter.ParamTab;
-using PresentationControls.BaseInterface;
+using SunEyeVision.SourceContracts;
 
 namespace SunEyeVision.Plugin.Wpf.Native.Input.WorkspaceControls;
 

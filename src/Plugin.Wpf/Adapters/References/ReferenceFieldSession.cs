@@ -8,6 +8,7 @@ using SunEyeVision.Plugin.Wpf.Controls.References.Variables;
 using SunEyeVision.Plugin.Wpf.Native.Common.Localization;
 using SunEyeVision.Plugin.Wpf.Native.Dependencies.WindowUtilities.Extern;
 
+using SunEyeVision.SourceContracts;
 namespace SunEyeVision.Plugin.Wpf.Adapters.References;
 
 internal sealed record ReferenceTreeNode(string Name,IReadOnlyList<ReferenceTreeNode> EnumEntrysA,

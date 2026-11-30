@@ -1,3 +1,9 @@
+**2026-11-30 参数层反向依赖解除：ROI 参数类归位 SourceControls**：
+- #149 第一步完成（提交 `ba7eb2ea5`）：`HikPcUI.ImageView` 下 20 个 ROI 参数类 + `PolygonPoint` + `CustomROITypeUIEnum` 从 `Plugin.Wpf` 归位 `src/SourceControls/HikPcUI.ImageView`（命名空间 `SourceCommon.Controls.HikPcUI.ImageView`）。这 20 类只依赖 System/SourceContracts/SourceCommon.Xml，本就属数据层；Plugin.Wpf 内消费文件补 using，7 个 XAML 的 `local:CustomROITypeUIEnum` 改指 SourceControls 程序集。
+- 连带解锁 #145 最后一个可迁文件 `ROISelecter_Mul`（参数层构建 0 错误）。
+- 新发现（记为统一归一动作）：反编译 `.xaml.cs` 自带 `IComponentConnector` 生成管道（`InitializeComponent`/`Connect`/`_CreateDelegate`/`_contentLoaded` 与字段声明），与 xaml 重新生成的部分冲突（CS0111）。以后所有 `.xaml + .xaml.cs` 成对转正前必须先剥离生成管道——`HikHistogram`/`HikHistogramSingle` 就卡在这一步。
+- 验证：`SourceControls`/`SourceParameter`/`Plugin.Wpf` Debug、`SunEyeVision.slnx` Release `-t:Rebuild` 均 0 错误。
+
 **2026-11-30 结果视图命名域问题定位：`Name=` 不生成字段，改 `x:Name` 解决**：
 - 现象：`ModuleResultView.xaml.cs` 引用 `imageView`、`m_HikHistogram`，但同文件的 `.g.cs` 里没有这两个字段（同一文件里 `viewbox`、`imageRec` 等标准控件字段都正常）。
 - 根因（实测确认）：反编译 XAML 用 `Name="..."` 给**跨程序集自定义控件**（`np3:ImageViewBox`、`controls:HikHistogram`）命名时，XAML 编译器不生成代码隐藏字段；改成 `x:Name="..."` 后 `ModuleResultView.g.cs` 立刻生成这两个字段，CS0103 全部消失。

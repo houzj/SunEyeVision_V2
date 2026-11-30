@@ -1,3 +1,16 @@
+**2026-12-01 端口 IO 信息托管化，AddVar 越过第一道原生关口**：
+- 用临时探针抓到 `AddVar` 的失败链（探针已还原）：
+  `VariableManager.AddVar`（`VariableManager.cs:977`）→ `AddIoByType`(3944) → `AddLeafIO`(3963) →
+  `VmIOCollection.Add` → `DynamicVmIO.OnAddCollection`(277) → `UpdateDynamciIOInfo`(333) →
+  `ModuleManager.SetModuOutputIOInfo`(`ModuleManager.cs:1871`) → 原生 `IMVS_SetModuOutputIOInfo`，
+  句柄为零返回错误码 → `VmException: Error in the application.`
+- 处置：`SetModuInputIOInfo` / `SetModuOutputIOInfo` 改为写入按模块 ID 的托管字典；
+  `GetModuInputIOInfo` / `GetModuOutputIOInfo` 读同一字典，未提交过如实返回 null。
+- 实测：直接调用 `AddVar` 已通过（`[GV-Probe] AddVar ok`）。
+- 仍未通：在窗口里点「添加变量」仍弹 `加载失败 IMVS_EC_INVALID_HANDLE`，
+  说明刷新路径还有别的原生读取（`GetModuDisplayIOInfo` 等）未托管化。
+- 验证：全量 Release 0 错误。
+
 **2026-12-01 写回改为以窗口条目为准，并暴露「添加变量」失败**：
 - 写回不再依赖 `ManagedVariableModule` 的变量表（窗口的 `AddVar`/`ModifyVar` 命令通道里带指针，事后解析不可靠），
   改为直接读窗口的 `dialog.Items`（`GlobalVariableDialog.xaml.cs:496`，元素类型 `GlobalVariableItem` 带

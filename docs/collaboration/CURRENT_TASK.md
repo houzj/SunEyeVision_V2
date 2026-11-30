@@ -1,3 +1,16 @@
+**2026-12-01 「全局变量管理」正式接到迁移版窗口（含写回）**：
+- 宿主顶栏「全局变量管理」现在直接打开迁移版 `GlobalVariableDialog`（`MainWindowViewModel.ExecuteShowGlobalVariableManager`）：
+  用 `ManagedVariableModule` 承接数据，按类型名双向映射（`Integer→INT`、`Double/Float→FLOAT`、`String→STRING`、`Byte→BYTE`），
+  未覆盖类型直接抛 `NotSupportedException`。
+- 写回走上游编辑链而不是直改模型：`session.Editing.Host.BeginVariableEdit()` → 改草稿副本 →
+  `DocumentEditProposal.Prepare(host, variables: draft, token: null)` → `session.CommitEdit(proposal)`，编辑可撤销。
+- 明确的边界：变量**新增/删除**暂不支持，数量不一致时弹提示“本次编辑未保存”并放弃提交，不做半保存。
+- 实测：点按钮打开的就是迁移版窗口（截图 `Release/_validation/gv-final-1.png`：标题栏、工具栏、九列表头、空状态“内容为空”全部正常），
+  进程存活、无异常。
+- **未验证**：写回的“有改动”分支没有端到端跑过——空白方案没有变量，关闭时只走了“无改动直接返回”的分支；
+  需要一份含全局变量的方案做一次改值→关闭→重开确认持久化。
+- 验证：全量 Release 0 错误。
+
 **2026-12-01 变量写回的接口现状（接线前置）**：
 - 宿主变量编辑走 Application 层草稿管线：`GlobalVariableConfigurationEditDraft`（构造函数 `internal`，`GlobalVariableConfigurationEditDraft.cs:23`）、
   `NodeConfigurationEditHost.BeginVariableEdit()`（`NodeConfigurationEditHost.cs:101`）、提交需 `Freeze`（`internal`，同文件 119 行）生成

@@ -2176,26 +2176,106 @@ SplitterPosition = position;
                 }
 
                 var session = DocumentManager.CurrentSession ?? throw new InvalidOperationException("当前没有方案编辑会话。");
-                var viewModel = new SunEyeVision.UI.Features.GlobalVariableManager.GlobalVariableManagerViewModel(session,
-                    () => !_documentHostReleased && ReferenceEquals(DocumentManager.CurrentSession, session),
-                    () => !_documentHostReleased && !IsRunning && ReferenceEquals(DocumentManager.CurrentSession, session));
-                var dialog = new SunEyeVision.UI.Features.GlobalVariableManager.GlobalVariableManagerDialog(viewModel);
-                _variableEditors.Add(viewModel);
-                dialog.Closed += (_, _) =>
-                {
-                    _variableEditors.Remove(viewModel);
-                };
+                var originals = session.Document.GlobalVariables;
+                var module = new SunEyeVision.SourceParameter.Variable.ManagedVariableModule();
+                module.SetVariables(originals.Select(variable => (
+                    variable.Name,
+                    ToVariableTypeName(variable.Type),
+                    variable.Value?.ToString() ?? string.Empty,
+                    variable.Group ?? string.Empty,
+                    variable.Description ?? string.Empty)));
 
-                dialog.Owner = System.Windows.Application.Current?.MainWindow;
-                viewModel.SaveRequested = () => SaveCurrentDocumentWithPrompt(dialog);
+                var dialog = new SunEyeVision.Plugin.Wpf.Native.Input.WorkspaceControls.GlobalUI.GlobalVariableDialog
+                {
+                    Owner = System.Windows.Application.Current?.MainWindow,
+                    DecorateSource = module
+                };
                 using var registration = TrackParameterWindow(dialog);
                 dialog.ShowDialog();
+
+                ApplyVariableEdits(session, originals, module);
             }
             catch (Exception ex)
             {
-                LogError($"打开全局变量管理器失败: {ex.Message}");
+                LogError($"打开全局变量管理器失败: {ex}");
             }
         }
+
+        /// <summary>宿主方案变量类型名 → 平台变量类型名（<c>LeafIOTypeEnum</c>）。</summary>
+        private static string ToVariableTypeName(string type) => type switch
+        {
+            "Integer" => "INT",
+            "Double" => "FLOAT",
+            "Float" => "FLOAT",
+            "String" => "STRING",
+            "Byte" => "BYTE",
+            _ => throw new NotSupportedException($"全局变量类型 \"{type}\" 尚未映射到平台变量类型。")
+        };
+
+        /// <summary>平台变量类型名 → 宿主方案变量类型名。</summary>
+        private static string FromVariableTypeName(string type) => type.ToUpperInvariant() switch
+        {
+            "INT" => "Integer",
+            "FLOAT" => "Double",
+            "DOUBLE" => "Double",
+            "STRING" => "String",
+            "BYTE" => "Byte",
+            _ => throw new NotSupportedException($"平台变量类型 \"{type}\" 尚未映射回方案变量类型。")
+        };
+
+        /// <summary>把迁移窗口里的变量改动提交到方案编辑链（可撤销）。</summary>
+        private void ApplyVariableEdits(SunEyeVision.Application.DocumentSession session, IReadOnlyList<GlobalVariable> originals, SunEyeVision.SourceParameter.Variable.ManagedVariableModule module)
+        {
+            var edited = module.GetVariables();
+            if (edited.Count != originals.Count)
+            {
+                ThemeMessageDialog.Show("迁移窗口暂不支持新增或删除变量，本次编辑未保存。", "全局变量",
+                    MessageBoxButton.OK, ThemeMessageDialog.MessageIcon.Warning);
+                return;
+            }
+
+            var changes = new List<int>();
+            for (var index = 0; index < originals.Count; index++)
+            {
+                var before = originals[index];
+                var after = edited[index];
+                var value = before.Value?.ToString() ?? string.Empty;
+                if (before.Name == after.Name && before.Group == after.Group && before.Description == after.Remark &&
+                    value == after.Value && ToVariableTypeName(before.Type) == after.Type.ToUpperInvariant())
+                {
+                    continue;
+                }
+                changes.Add(index);
+            }
+            if (changes.Count == 0) return;
+
+            var host = session.Editing.Host;
+            using var draft = host.BeginVariableEdit();
+            foreach (var index in changes)
+            {
+                var before = originals[index];
+                var after = edited[index];
+                var target = draft.Variables.FirstOrDefault(item => item.Name == before.Name)
+                    ?? throw new InvalidOperationException($"草稿中找不到变量 \"{before.Name}\"，本次编辑未提交。");
+                target.Name = after.Name;
+                target.Type = FromVariableTypeName(after.Type);
+                target.Group = after.Group;
+                target.Description = after.Remark;
+                target.Value = ConvertVariableValue(after.Type, after.Value);
+            }
+            var proposal = SunEyeVision.Application.Editing.DocumentEditProposal.Prepare(host, variables: draft, token: null);
+            session.CommitEdit(proposal);
+        }
+
+        /// <summary>按变量类型解析窗口里的文本值；解析失败直接抛出，不做默认值兜底。</summary>
+        private static object? ConvertVariableValue(string type, string text) => type.ToUpperInvariant() switch
+        {
+            "INT" => int.Parse(text, System.Globalization.CultureInfo.InvariantCulture),
+            "FLOAT" or "DOUBLE" => double.Parse(text, System.Globalization.CultureInfo.InvariantCulture),
+            "BYTE" => byte.Parse(text, System.Globalization.CultureInfo.InvariantCulture),
+            "STRING" => text,
+            _ => throw new NotSupportedException($"变量类型 \"{type}\" 的取值解析尚未实现。")
+        };
 
         /// <summary>
         /// 扁平化 ModuleResultTree（用于搜索节点）

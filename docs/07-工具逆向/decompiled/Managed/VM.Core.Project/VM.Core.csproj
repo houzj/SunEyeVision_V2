@@ -1,0 +1,35 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <AssemblyName>VM.Core</AssemblyName>
+    <GenerateAssemblyInfo>False</GenerateAssemblyInfo>
+    <TargetFramework>net461</TargetFramework>
+  </PropertyGroup>
+  <PropertyGroup>
+    <LangVersion>14.0</LangVersion>
+    <AllowUnsafeBlocks>True</AllowUnsafeBlocks>
+    <CheckForOverflowUnderflow>False</CheckForOverflowUnderflow>
+  </PropertyGroup>
+  <PropertyGroup />
+  <ItemGroup />
+  <ItemGroup>
+    <Reference Include="VM.PlatformSDKCS" />
+    <Reference Include="System.Core" />
+    <Reference Include="VMControls.Interface" />
+    <Reference Include="VM.Util" />
+    <Reference Include="Apps.UIHelper" />
+    <Reference Include="Apps.Data" />
+    <Reference Include="UIVersionControlManager" />
+    <Reference Include="VMControls.BaseInterface" />
+    <Reference Include="WindowsBase" />
+    <Reference Include="System.ComponentModel.DataAnnotations" />
+    <Reference Include="VM.ExternalCall" />
+    <Reference Include="Apps.Log" />
+    <Reference Include="Apps.Localization" />
+    <Reference Include="Apps.ErrorCode">
+      <HintPath>C:\Program Files\VisionMaster4.4.0\Applications\myLibs\Apps.ErrorCode.dll</HintPath>
+    </Reference>
+    <Reference Include="VM.Controls" />
+    <Reference Include="VM.Utility" />
+    <Reference Include="PresentationCore" />
+  </ItemGroup>
+</Project>

@@ -1075,6 +1075,20 @@ ROIControlBase.CompleteDraw(circleCaliperROI, rOIItemsPage);</code></pre>
     </tbody>
 </table>
 <p><b>处置</b>：84 个接口文件已置为 <code>.cs.pending</code>（工作保留、不参与编译），<code>Plugin.Wpf</code> 构建恢复 <b>0 错误</b>。<b>待用户决策 A/B/C</b> 后再继续 N-1a；在决策前不再往产品代码里加适配层，避免又走出"自研替代"的老路。</p>
+<h4>12.16.6 用户决策：选 A（连 VM 模型一起搬），A 路线批次（2026-11-30）</h4>
+<p><b>决策</b>：用户在 A/B/C 三选一中明确选 <b>A</b>——把 VM 应用模型与容器一起迁，架构与 VM 同构；<b>不采用</b> B 的"控件原厂 + 模型接缝"。据此接缝仅保留方案/项目身份与图像资源释放，其余一律原厂。</p>
+<table>
+    <thead><tr><th>批</th><th>内容</th><th>规模（实测）</th><th>证据状态</th></tr></thead>
+    <tbody>
+        <tr><td><b>A1</b></td><td>VM.Core 模型层（<code>VmModule</code>/<code>VmModuleSet</code>/<code>Params</code>/<code>IParamsConfig</code> 等）</td><td>427 KB，114 文件 / 734 KB 源码</td><td>已整篇反编译 <code>Managed/VM.Core.Project/</code></td></tr>
+        <tr><td><b>A2</b></td><td>参数运行时 <code>Apps.XmlParser</code> 闭包</td><td>697 KB，530 类；ROI 闭包 103 类型</td><td>已整篇反编译 366 文件 / 1.1 MB</td></tr>
+        <tr><td><b>A3</b></td><td>接口层 <code>VMControls.Interface</code></td><td>90 文件 / 32 KB</td><td>已反编译；84 文件在仓内 <code>.pending</code></td></tr>
+        <tr><td><b>A4</b></td><td>IoC（<code>IUnityContainer</code>）</td><td>原厂 <code>Ioc.cs</code></td><td><b>待核</b>：VM 安装目录内未发现 Unity dll，需再定位来源程序集</td></tr>
+        <tr><td><b>A5</b></td><td>DataForUI 装饰器族</td><td>11 类型（DecoratorBase 13.9 KB / VmModuleBaseDecorator 35.6 KB / ModuleDisplayDecorator 63.1 KB 等）</td><td>已反编译 <code>Managed/VMControls.WPF/</code></td></tr>
+        <tr><td><b>A6</b></td><td>画布核心块 <code>Connector</code>/<code>Connection</code>/<code>DiagramItem</code>/<code>ItemsPage</code></td><td>7 文件 / 2961 行</td><td>仓内 <code>.pending</code>，错误已由 62 降至 34</td></tr>
+    </tbody>
+</table>
+<p><b>执行顺序</b>：A1 → A2 → A3 → A4 → A5 → A6，每批构建 0 错误才进下一批；每批只做命名空间/资源路径适配。<b>风险登记</b>：A 路线会把产品绑在 VM 模型与 Unity 容器上（用户已知悉并选择），方案文件格式、执行链、工具插件协议将随之改为围 <code>VmModule</code> 转；Unity dll 来源需在 A4 前确认，否则该批无法编译。</p>
 <h2>十三、变更记录</h2>
 <ul>
     <li><strong>2026-11-30 N1 转正实测失败并定位到取证缺口（新增 12.16）</strong>：7 个核心文件去 <code>.pending</code> 后构建得 62 个 CS0246。归类后发现 <code>DiagramEventArgs</code>(14)/<code>AdornerPanel</code>(8)/<code>ExtensionItemDecorator</code>(4)/<code>IExtensionItem</code>(2)/<code>IDecorate</code>(2) 在 <code>decompiled/</code> 全树 grep 命中 0，属"程序集未反编译"而非"还没搬"；<code>DiagramPage</code>/<code>ToolItemGrid</code> 仍是同目录 <code>.pending</code>；<code>WindowUtilities</code> 仓内已有两处，只需命名空间对接。据此回退 7 文件，构建恢复 0 错误，并把"补这 5 个类型的反编译"定为 N1 的前置。</li>

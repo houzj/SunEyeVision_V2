@@ -353,7 +353,7 @@ public void SuppressFieldRows(IEnumerable<string> fieldIds)
  private void EnsureAttachable(FrameworkElement view)
  {
   if(_positions.ContainsKey(view)||_visibility.ContainsKey(view)||_pendingContent.Contains(view)||_rows.Values.Contains(view)||view.Parent is not null||VisualTreeHelper.GetParent(view) is not null)
-   throw new ArgumentException("控件已经属于一个参数行或其他活动视图。");
+   throw new ArgumentException($"控件已经属于一个参数行或其他活动视图。（控件={view.GetType().Name}#{view.GetHashCode()} 父级={(view.Parent ?? (object?)VisualTreeHelper.GetParent(view))?.GetType().Name ?? "null"}）");
  }
  private void InstallRow(NativeParameterPage page,int index,NativeParameterRow row,FrameworkElement view)
  {

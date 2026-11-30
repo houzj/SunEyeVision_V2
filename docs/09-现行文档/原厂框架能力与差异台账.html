@@ -717,6 +717,14 @@
 </ul>
 <p><strong>我方现状</strong>：<code>NativeRoiEditor.cs:475-476</code> 已有与原厂同名的 <code>ROISelectionA</code>（<code>string.Join(" ", AvailableShapes)</code>），<code>:449-459</code> 也已有 11 个形状的 <code>XxxA</code> 属性；但实际渲染只出 2 个按钮——原厂按钮组合控件 <code>RoiSelecterCombine.xaml</code>（<code>Themes/Native/Composition/ParameterPresentation/ParameterPresentation.ParamTabControl/</code>）至今仍是 <code>.pending</code>，当前走的是自绘面板。<b>所以“严格按原厂迁移”的动作是：转正 <code>RoiSelecterCombine</code>（21 槽位 + 可见性）并替换自绘按钮区，而不是在自绘面板上补两个按钮。</b></p>
 
+<p><strong>形状行只出 2 个按钮的确切根因（2026-11-30，代码级定位）</strong>：实际渲染形状行的是 <code>src/Plugin.Wpf/Presenters/Parameters/NativeRoiShapeRow.cs</code>，它把形状做成按钮列表，但有三个缺口：</p>
+<ol>
+    <li><b>槽位不全</b>：<code>NativeRoiShapeRow.cs:25-42</code> 的 <code>Catalog</code> 只有 <b>15 项</b>，而原厂 <code>RoiSelectControl.xaml:100-121</code> 有 <b>21 个</b>槽位；缺失里包含 <b>整图（FullScreen）</b>——<code>Catalog</code> 里根本没有这一项。</li>
+    <li><b>整图规则没实现</b>：原厂整图走单独的 <code>FullScreenEnableA</code>（<code>RoiSelectControl.xaml:101</code>），不是 <code>ROISelection</code> 过滤；本方 <code>Compose</code>（<code>:85-92</code>）只按声明过滤，没有整图分支。</li>
+    <li><b>样式资源不全</b>：该行只合并 <code>Themes/Native/Composition/Regions/RoiResources.xaml</code>（<code>:56-67</code>），而 <code>SectorCaliperRoiBtnStyle</code> 等样式在 <code>Themes/Native/Composition/SharedStyles/buttonstyle/togglebuttonstyle.xaml</code>；取不到样式的 <code>ToggleButton</code> 渲染为空，表现为“声明了但没画出来”。</li>
+</ol>
+<p>圆查找声明 <code>Box / CircleCaliper / SectorCaliper</code>（<code>CircleFindRoi.cs:106</code>）→ 目录过滤后应出 3 个 + 整图 = 4 个，实际只见到 Box 与 CircleCaliper 两个，与上述三处缺口一致。<b>这是覆盖 15 个 ROI 工具的一处框架修正，不需要按工具补声明。</b></p>
+
 <h2>十三、变更记录</h2>
 
 <ul>

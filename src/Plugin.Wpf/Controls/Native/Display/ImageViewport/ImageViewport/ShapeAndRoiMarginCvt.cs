@@ -9,6 +9,8 @@ using System.Windows.Data;
 using SunEyeVision.Plugin.Wpf.Native.Dependencies.View.Utility;
 using SunEyeVision.Plugin.Wpf.Native.Display.ViewUtility;
 
+using SunEyeVision.SourceCommon.Controls.HikPcUI.ImageView;
+
 namespace SunEyeVision.Plugin.Wpf.Native.Display.ImageViewport;
 
 public class ShapeAndRoiMarginCvt : IValueConverter

@@ -6,6 +6,8 @@ using System.Windows.Input;
 using SunEyeVision.Plugin.Wpf.Adapters.Fields;
 using SunEyeVision.Plugin.Wpf.Native.Dependencies.WindowUtilities.Extern;
 
+using SunEyeVision.SourceCommon.Controls.HikPcUI.ImageView;
+
 namespace SunEyeVision.Plugin.Wpf.Native.Display.ImageViewport.Base.ImageView.ROI;
 
 public partial class ROIControlBase

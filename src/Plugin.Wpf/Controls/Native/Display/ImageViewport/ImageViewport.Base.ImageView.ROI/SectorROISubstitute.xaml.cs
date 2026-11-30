@@ -9,6 +9,8 @@ using System.Windows;
 using System.Windows.Markup;
 using System.Windows.Media;
 
+using SunEyeVision.SourceCommon.Controls.HikPcUI.ImageView;
+
 namespace SunEyeVision.Plugin.Wpf.Native.Display.ImageViewport.Base.ImageView.ROI;
 
 public partial class SectorROISubstitute : ROISubstitute, IComponentConnector

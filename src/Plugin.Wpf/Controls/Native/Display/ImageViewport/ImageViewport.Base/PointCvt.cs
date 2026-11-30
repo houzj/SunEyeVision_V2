@@ -7,6 +7,8 @@ using System.Globalization;
 using System.Windows;
 using System.Windows.Data;
 
+using SunEyeVision.SourceCommon.Controls.HikPcUI.ImageView;
+
 namespace SunEyeVision.Plugin.Wpf.Native.Display.ImageViewport.Base;
 
 internal class PointCvt : IValueConverter

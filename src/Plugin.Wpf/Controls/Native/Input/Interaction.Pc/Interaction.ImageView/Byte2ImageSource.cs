@@ -13,6 +13,8 @@ using SunEyeVision.Plugin.Wpf.Native.Dependencies.View.Utility;
 using SunEyeVision.Plugin.Wpf.Native.Display.ViewUtility;
 using SunEyeVision.SourceContracts;
 
+using SunEyeVision.SourceCommon.Controls.HikPcUI.ImageView;
+
 namespace SunEyeVision.Plugin.Wpf.Native.Input.Interaction.ImageView;
 
 public class Byte2ImageSource : IByte2ImageSource

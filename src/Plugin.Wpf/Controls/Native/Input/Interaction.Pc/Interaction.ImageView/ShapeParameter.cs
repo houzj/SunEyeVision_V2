@@ -1,6 +1,8 @@
 using System.ComponentModel;
 using SunEyeVision.SourceCommon.Xml;
 
+using SunEyeVision.SourceCommon.Controls.HikPcUI.ImageView;
+
 namespace SunEyeVision.Plugin.Wpf.Native.Input.Interaction.ImageView;
 
 public class ShapeParameter : BaseNode, INotifyPropertyChanged

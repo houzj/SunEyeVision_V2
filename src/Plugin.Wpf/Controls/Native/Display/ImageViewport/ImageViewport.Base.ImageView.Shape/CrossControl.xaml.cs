@@ -11,6 +11,8 @@ using System.Windows.Markup;
 using System.Windows.Media;
 using SunEyeVision.Plugin.Wpf.Native.Dependencies.WindowUtilities.Extern;
 
+using SunEyeVision.SourceCommon.Controls.HikPcUI.ImageView;
+
 namespace SunEyeVision.Plugin.Wpf.Native.Display.ImageViewport.Base.ImageView.Shape;
 
 public partial class CrossControl : Control, INotifyPropertyChanged, IComponentConnector

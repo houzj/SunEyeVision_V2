@@ -7,6 +7,8 @@ using System.Globalization;
 using System.Windows.Data;
 using System.Windows.Media;
 
+using SunEyeVision.SourceCommon.Controls.HikPcUI.ImageView;
+
 namespace SunEyeVision.Plugin.Wpf.Native.Display.ImageViewport;
 
 public class Hex2ColorConverter : IValueConverter

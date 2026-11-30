@@ -6,6 +6,8 @@ using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Markup;
 
+using SunEyeVision.SourceCommon.Controls.HikPcUI.ImageView;
+
 namespace SunEyeVision.Plugin.Wpf.Native.Input.Interaction.ImageView;
 
 public partial class HikDoubleCover : Canvas, IDisposable, RectangleRoi, IComponentConnector

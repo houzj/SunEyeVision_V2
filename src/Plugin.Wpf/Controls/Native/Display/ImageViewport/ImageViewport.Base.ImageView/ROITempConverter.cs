@@ -11,6 +11,8 @@ using System.Windows.Data;
 using SunEyeVision.Plugin.Wpf.Native.Display.ImageViewport.Base.ImageView.ROI;
 using SunEyeVision.SourceContracts;
 
+using SunEyeVision.SourceCommon.Controls.HikPcUI.ImageView;
+
 namespace SunEyeVision.Plugin.Wpf.Native.Display.ImageViewport.Base.ImageView;
 
 public class ROITempConverter : IValueConverter

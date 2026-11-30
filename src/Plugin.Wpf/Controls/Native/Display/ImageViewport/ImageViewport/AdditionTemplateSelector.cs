@@ -8,6 +8,8 @@ using System.Windows.Controls;
 using SunEyeVision.Plugin.Wpf.Native.Dependencies.WindowUtilities.Extern;
 using SunEyeVision.Plugin.Wpf.Native.Common;
 
+using SunEyeVision.SourceCommon.Controls.HikPcUI.ImageView;
+
 namespace SunEyeVision.Plugin.Wpf.Native.Display.ImageViewport;
 
 public class AdditionTemplateSelector : DataTemplateSelector

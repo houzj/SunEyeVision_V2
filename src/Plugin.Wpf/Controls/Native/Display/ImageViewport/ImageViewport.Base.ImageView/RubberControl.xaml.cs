@@ -13,6 +13,8 @@ using System.Windows.Markup;
 using System.Windows.Media;
 using System.Windows.Shapes;
 
+using SunEyeVision.SourceCommon.Controls.HikPcUI.ImageView;
+
 namespace SunEyeVision.Plugin.Wpf.Native.Display.ImageViewport.Base.ImageView;
 
 public partial class RubberControl : UserControl, INotifyPropertyChanged, IComponentConnector

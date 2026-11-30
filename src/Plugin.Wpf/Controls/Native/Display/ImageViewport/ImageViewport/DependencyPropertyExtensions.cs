@@ -6,6 +6,8 @@ using System;
 using System.Reflection;
 using System.Windows;
 
+using SunEyeVision.SourceCommon.Controls.HikPcUI.ImageView;
+
 namespace SunEyeVision.Plugin.Wpf.Native.Display.ImageViewport;
 
 public static class DependencyPropertyExtensions

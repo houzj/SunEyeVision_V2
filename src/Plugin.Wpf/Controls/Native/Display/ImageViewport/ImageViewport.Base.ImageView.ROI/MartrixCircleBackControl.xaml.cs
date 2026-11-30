@@ -17,6 +17,8 @@ using System.Windows.Markup;
 using System.Windows.Media;
 using System.Windows.Shapes;
 
+using SunEyeVision.SourceCommon.Controls.HikPcUI.ImageView;
+
 namespace SunEyeVision.Plugin.Wpf.Native.Display.ImageViewport.Base.ImageView.ROI;
 
 public partial class MartrixCircleBackControl : Control, INotifyPropertyChanged, IComponentConnector

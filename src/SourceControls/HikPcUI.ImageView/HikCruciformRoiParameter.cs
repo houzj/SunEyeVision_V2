@@ -1,9 +1,9 @@
 using System.Collections.ObjectModel;
 
 using SunEyeVision.SourceCommon.Controls.HikPcUI.ImageView;
-namespace SunEyeVision.Plugin.Wpf.Native.Input.Interaction.ImageView;
+namespace SunEyeVision.SourceCommon.Controls.HikPcUI.ImageView;
 
-public class HikCoverHollowRoiParameter : RoiParameter
+public class HikCruciformRoiParameter : RoiParameter
 {
 	public double _Angle;
 
@@ -13,7 +13,7 @@ public class HikCoverHollowRoiParameter : RoiParameter
 
 	public ObservableCollection<PolygonPoint> _PolygonPoints = new ObservableCollection<PolygonPoint>();
 
-	public string Name { get; set; } = "矩形";
+	public string Name { get; set; } = "十字形";
 
 	public double Angle
 	{

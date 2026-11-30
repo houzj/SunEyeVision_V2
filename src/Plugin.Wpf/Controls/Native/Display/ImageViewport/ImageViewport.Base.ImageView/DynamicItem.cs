@@ -5,6 +5,8 @@ using SunEyeVision.Plugin.Wpf.Native.Numeric.Presentation.Controls.PropertyGrid.
 using System.Windows;
 using System.Windows.Controls;
 
+using SunEyeVision.SourceCommon.Controls.HikPcUI.ImageView;
+
 namespace SunEyeVision.Plugin.Wpf.Native.Display.ImageViewport.Base.ImageView;
 
 public class DynamicItem : ContentControl

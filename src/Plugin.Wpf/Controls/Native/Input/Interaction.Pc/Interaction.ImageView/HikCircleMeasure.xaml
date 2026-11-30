@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<local:HikROIBase x:Class="SunEyeVision.Plugin.Wpf.Native.Input.Interaction.ImageView.HikCircleMeasure" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" xmlns:d="http://schemas.microsoft.com/expression/blend/2008" xmlns:local="clr-namespace:SunEyeVision.Plugin.Wpf.Native.Input.Interaction.ImageView" xmlns:sys="clr-namespace:System;assembly=mscorlib" x:Name="circleControl" Loaded="circleControl_Loaded" MouseEnter="circleControl_MouseEnter" MouseLeave="circleControl_MouseLeave" MouseLeftButtonDown="UserControl_MouseLeftButtonDown" MouseLeftButtonUp="UserControl_MouseLeftButtonUp" Focusable="True" FocusVisualStyle="{x:Null}">
+<local:HikROIBase x:Class="SunEyeVision.Plugin.Wpf.Native.Input.Interaction.ImageView.HikCircleMeasure" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" xmlns:d="http://schemas.microsoft.com/expression/blend/2008" xmlns:local="clr-namespace:SunEyeVision.Plugin.Wpf.Native.Input.Interaction.ImageView" xmlns:pciv="clr-namespace:SunEyeVision.SourceCommon.Controls.HikPcUI.ImageView;assembly=SunEyeVision.SourceControls" xmlns:sys="clr-namespace:System;assembly=mscorlib" x:Name="circleControl" Loaded="circleControl_Loaded" MouseEnter="circleControl_MouseEnter" MouseLeave="circleControl_MouseLeave" MouseLeftButtonDown="UserControl_MouseLeftButtonDown" MouseLeftButtonUp="UserControl_MouseLeftButtonUp" Focusable="True" FocusVisualStyle="{x:Null}">
   <FrameworkElement.Resources>
     <ResourceDictionary>
       <ResourceDictionary.MergedDictionaries>
@@ -10,13 +10,13 @@
       <Style x:Key="EllipseStyle" TargetType="{x:Type Ellipse}">
         <Setter Property="Stroke" Value="{DynamicResource ROIBaseColor}" />
         <Style.Triggers>
-          <DataTrigger Value="{x:Static local:CustomROITypeUIEnum.Mul}" Binding="{Binding DataContext.Tag, ElementName=circleControl}">
+          <DataTrigger Value="{x:Static pciv:CustomROITypeUIEnum.Mul}" Binding="{Binding DataContext.Tag, ElementName=circleControl}">
             <Setter Property="FrameworkElement.ContextMenu" Value="{DynamicResource OperateMenu}" />
           </DataTrigger>
           <MultiDataTrigger>
             <MultiDataTrigger.Conditions>
               <Condition Value="True" Binding="{Binding IsSelected, ElementName=circleControl}" />
-              <Condition Value="{x:Static local:CustomROITypeUIEnum.Mul}" Binding="{Binding DataContext.Tag, ElementName=circleControl}" />
+              <Condition Value="{x:Static pciv:CustomROITypeUIEnum.Mul}" Binding="{Binding DataContext.Tag, ElementName=circleControl}" />
             </MultiDataTrigger.Conditions>
             <Setter Property="Stroke" Value="{DynamicResource ROISelectedColor}" />
           </MultiDataTrigger>

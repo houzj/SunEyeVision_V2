@@ -29,6 +29,8 @@ using SunEyeVision.Plugin.Wpf.Native.Display.ImageViewport.Base.ImageView;
 using SunEyeVision.Plugin.Wpf.Native.Common;
 using SunEyeVision.SourceContracts;
 
+using SunEyeVision.SourceCommon.Controls.HikPcUI.ImageView;
+
 namespace SunEyeVision.Plugin.Wpf.Native.Display.ImageViewport;
 
 public partial class ImageViewBox : Control, INotifyPropertyChanged, IComponentConnector, IStyleConnector

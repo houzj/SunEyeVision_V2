@@ -6,6 +6,8 @@ using System.ComponentModel;
 using System.Windows;
 using System.Windows.Controls;
 
+using SunEyeVision.SourceCommon.Controls.HikPcUI.ImageView;
+
 namespace SunEyeVision.Plugin.Wpf.Native.Display.ImageViewport.Base.ImageView.Shape;
 
 public class ShapeContainer : UserControl, INotifyPropertyChanged

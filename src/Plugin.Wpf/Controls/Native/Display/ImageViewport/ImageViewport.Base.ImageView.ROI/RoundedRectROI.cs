@@ -8,6 +8,8 @@ using System.Windows.Input;
 using SunEyeVision.SourceCommon.Mvvm.Commands;
 using SunEyeVision.SourceContracts;
 
+using SunEyeVision.SourceCommon.Controls.HikPcUI.ImageView;
+
 namespace SunEyeVision.Plugin.Wpf.Native.Display.ImageViewport.Base.ImageView.ROI;
 
 [ROIDisplayForInterfaceType(typeof(IRoundedRectROI))]

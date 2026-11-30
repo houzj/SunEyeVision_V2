@@ -1,17 +1,13 @@
 using System.Windows;
 
 using SunEyeVision.SourceCommon.Controls.HikPcUI.ImageView;
-namespace SunEyeVision.Plugin.Wpf.Native.Input.Interaction.ImageView;
+namespace SunEyeVision.SourceCommon.Controls.HikPcUI.ImageView;
 
-public class HikIndexPointRoiParameter : RoiParameter
+public class HikPointRoiParameter : RoiParameter
 {
-	private string _Name = "有序点";
+	public string _Name = "点";
 
 	public Point _centerpoint = new Point(0.0, 0.0);
-
-	public int index = 0;
-
-	public bool isMoved = false;
 
 	public string Name
 	{
@@ -37,39 +33,35 @@ public class HikIndexPointRoiParameter : RoiParameter
 			{
 				_centerpoint = value;
 				NotifyPropertyChanged("CenterPoint");
+				NotifyPropertyChanged("CenterX");
+				NotifyPropertyChanged("CenterY");
 			}
 		}
 	}
 
-	public int Index
+	public double CenterX
 	{
 		get
 		{
-			return index;
+			return CenterPoint.X;
 		}
 		set
 		{
-			if (index != value)
-			{
-				index = value;
-				NotifyPropertyChanged("Index");
-			}
+			CenterPoint = new Point(value, CenterPoint.Y);
+			NotifyPropertyChanged("CenterX");
 		}
 	}
 
-	public bool IsMoved
+	public double CenterY
 	{
 		get
 		{
-			return isMoved;
+			return CenterPoint.Y;
 		}
 		set
 		{
-			if (isMoved != value)
-			{
-				isMoved = value;
-				NotifyPropertyChanged("IsMoved");
-			}
+			CenterPoint = new Point(CenterPoint.X, value);
+			NotifyPropertyChanged("CenterY");
 		}
 	}
 }

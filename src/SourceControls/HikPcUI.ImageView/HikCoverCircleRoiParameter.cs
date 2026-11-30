@@ -5,7 +5,7 @@ using System.Windows.Media;
 using SunEyeVision.SourceContracts;
 
 using SunEyeVision.SourceCommon.Controls.HikPcUI.ImageView;
-namespace SunEyeVision.Plugin.Wpf.Native.Input.Interaction.ImageView;
+namespace SunEyeVision.SourceCommon.Controls.HikPcUI.ImageView;
 
 public class HikCoverCircleRoiParameter : RoiParameter, ICircleROI, IROI, INotifyPropertyChanged, IROISign
 {

@@ -2,11 +2,11 @@ using System;
 using System.Windows;
 using System.Windows.Media;
 
-namespace SunEyeVision.Plugin.Wpf.Native.Input.Interaction.ImageView;
+namespace SunEyeVision.SourceCommon.Controls.HikPcUI.ImageView;
 
-public class HikCoverCircleRoiParameter2 : HikCoverCircleRoiParameter
+public class HikCircleArcRoiParameter : HikCoverCircleRoiParameter
 {
-	public SweepDirection _ClockWise = SweepDirection.Clockwise;
+	private SweepDirection _ClockWise = SweepDirection.Clockwise;
 
 	public SweepDirection ClockWise
 	{
@@ -96,5 +96,10 @@ public class HikCoverCircleRoiParameter2 : HikCoverCircleRoiParameter
 				NotifyPropertyChanged("AngleRange");
 			}
 		}
+	}
+
+	public HikCircleArcRoiParameter()
+	{
+		Name = "圆弧形";
 	}
 }

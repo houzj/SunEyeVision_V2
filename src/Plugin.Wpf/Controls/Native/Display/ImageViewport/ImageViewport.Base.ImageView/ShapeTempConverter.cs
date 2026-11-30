@@ -10,6 +10,8 @@ using System.Reflection;
 using System.Windows.Data;
 using SunEyeVision.SourceContracts;
 
+using SunEyeVision.SourceCommon.Controls.HikPcUI.ImageView;
+
 namespace SunEyeVision.Plugin.Wpf.Native.Display.ImageViewport.Base.ImageView;
 
 public class ShapeTempConverter : IValueConverter

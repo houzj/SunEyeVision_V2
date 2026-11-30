@@ -1,7 +1,7 @@
 using System.ComponentModel;
 
 
-namespace SunEyeVision.Plugin.Wpf.Native.Input.Interaction.ImageView;
+namespace SunEyeVision.SourceCommon.Controls.HikPcUI.ImageView;
 
 public class PolygonPoint : INotifyPropertyChanged
 {

@@ -7,6 +7,8 @@ using System.Windows;
 using System.Windows.Data;
 using SunEyeVision.SourceContracts;
 
+using SunEyeVision.SourceCommon.Controls.HikPcUI.ImageView;
+
 namespace SunEyeVision.Plugin.Wpf.Native.Display.ImageViewport.Base.ImageView.ROI;
 
 [ROIDisplayForInterfaceType(typeof(INormalizedPolygonCaliperROI))]

@@ -8,6 +8,8 @@ using System.Windows.Controls;
 using System.Windows.Media;
 using SunEyeVision.SourceContracts;
 
+using SunEyeVision.SourceCommon.Controls.HikPcUI.ImageView;
+
 namespace SunEyeVision.Plugin.Wpf.Native.Display.ImageViewport.Base.ImageView.Shape;
 
 public class PolylineShape : ShapeControlBase

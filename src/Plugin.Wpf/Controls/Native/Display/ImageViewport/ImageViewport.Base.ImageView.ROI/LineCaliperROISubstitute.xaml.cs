@@ -5,6 +5,8 @@ using SunEyeVision.Plugin.Wpf.Native.Numeric.Presentation.Controls.PropertyGrid.
 using System.Windows;
 using System.Windows.Markup;
 
+using SunEyeVision.SourceCommon.Controls.HikPcUI.ImageView;
+
 namespace SunEyeVision.Plugin.Wpf.Native.Display.ImageViewport.Base.ImageView.ROI;
 
 public partial class LineCaliperROISubstitute : ROISubstitute, IComponentConnector

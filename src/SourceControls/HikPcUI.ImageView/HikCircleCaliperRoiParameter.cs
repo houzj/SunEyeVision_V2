@@ -1,6 +1,6 @@
 using System;
 
-namespace SunEyeVision.Plugin.Wpf.Native.Input.Interaction.ImageView;
+namespace SunEyeVision.SourceCommon.Controls.HikPcUI.ImageView;
 
 public class HikCircleCaliperRoiParameter : HikCoverCircleRoiParameter
 {

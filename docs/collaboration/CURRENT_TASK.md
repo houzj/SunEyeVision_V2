@@ -1,3 +1,22 @@
+**2026-12-01 `.gvar` VarItem 分支实测通过（带真实数据）**：
+- 探针（已还原）向模块写入两个变量后导出，生成文件结构完整：
+```xml
+<Root>
+  <Version>1</Version>
+  <MetaInfo><ModuleID>13000</ModuleID></MetaInfo>
+  <GroupInfo>默认分组</GroupInfo>
+  <VarItem>
+    <Index>0</Index><Name>var0</Name><Type>int</Type><Value>0</Value>
+    <Remark>备注A</Remark><GroupInfo>默认分组</GroupInfo><Guid>5ccd…</Guid>
+    <CommEnable>0</CommEnable><Combination>0</Combination>
+    <LinkInfo><LinkCount>0</LinkCount></LinkInfo><SubIOInfo><SubCount>0</SubCount></SubIOInfo>
+  </VarItem>
+  <VarItem>…var1/string/hello…</VarItem>
+</Root>
+```
+- 回读结果：`read=2 first=var0/int/0`，中文备注与分组完整保留 → 写→读闭环成立。
+- 仍未做：窗口「导出」按钮 → 命令通道的端到端（按钮对自动化不可见）；原厂真实 `.gvar` 对照校准 `Version`/`MetaInfo`/Base64 三处。
+
 **2026-12-01 `.gvar` 读写实现完成，写出结构已实测**：
 - 新增 `GlobalVariableFile`（`src/SourceParameter/Apps.XmlParser.Variable/GlobalVariableFile.cs`），按反编译取证结构读写文本 XML。
 - `ManagedModuleStore` 的 `GlobalValueImport/Export` 改为转交变量模块；`ManagedVariableModule` 注册命令接收者，导出写文件、导入读文件并刷新变量表。

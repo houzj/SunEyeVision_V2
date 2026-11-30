@@ -699,6 +699,24 @@
 
 <p><strong>「DEFAULT」必须按 NORMAL 处理（2026-11-30，一条根因同时解释菜单缺失与状态不生效）</strong>：原厂 <code>VmModuleBaseDecorator.DisplayType</code> 读模块 <code>ToolItemInfo.xml</code> 的 <code>displayType</code>，<b>空值、解析失败、文件不存在三种情况都落到 <code>NORMAL</code></b>（<code>:125-141</code>），<code>DEFAULT</code> 只是异常路径的兜底（<code>:148</code>）。我方工具目录多数声明 <code>"DEFAULT"</code>，adapter 直接透传会让节点停在 <code>ModuleDisplayType.DEFAULT</code>；而 <code>DiagramItemDisplayConverter</code> 只把 NORMAL/IMAGE/IFBRANCH/FUNCTION/SHELL/COMMUNCATION/TIMER 映射为 <code>MODULE</code>，DEFAULT 不映射 → 模板 Style 的 <code>MODULE</code> 分支不命中 → <b>右键菜单不挂（回落到画布空白菜单，表现为不同节点右键菜单不一样）</b>，同时 <code>IsForbidden</code>/<code>IsModuleFailed</code>/<code>RunState</code>/<code>Position</code> 等触发器也全部不生效（表现之一是圆查找执行后不变色）。已在 adapter 按原厂语义把空 / 未知 / DEFAULT 统一映射为 <code>NORMAL</code>。</p>
 
+<p><strong>圆查找「基本参数」页 vs 原厂：两个差异，分属两层（2026-11-30 取证）</strong></p>
+<table>
+    <thead><tr><th>差异</th><th>原厂</th><th>我方</th><th>判定</th></tr></thead>
+    <tbody>
+        <tr><td>形状按钮数量</td><td>实机 4 个 = <b>整图 + Box + CircleCaliper + SectorCaliper</b></td><td>2 个（圆 + 矩形）</td><td><b>框架层</b></td></tr>
+        <tr><td>形状集合声明</td><td><code>&lt;ROISelection&gt;Box CircleCaliper SectorCaliper&lt;/ROISelection&gt;</code>（<code>IMVSCircleFindModuAlgorithmTab.xml</code> RoiType 节点）</td><td><code>RoiShapes: ["Box","CircleCaliper","SectorCaliper"]</code>（<code>tools/SunEyeVision.CircleFind/CircleFindRoi.cs:106</code>）</td><td><b>一致</b></td></tr>
+        <tr><td>「图像输入」分组</td><td><code>&lt;GroupLinkItem Name="ImageSourceGroup"&gt;&lt;LinkName&gt;ImageSourceGroup&lt;/LinkName&gt;</code></td><td>没有该组</td><td><b>声明层</b>（工具未声明）</td></tr>
+        <tr><td>ROI创建 / 屏蔽区创建 / 屏蔽区 / 位置修正</td><td>单选组 + 开关</td><td>外观已一致</td><td>已达标</td></tr>
+    </tbody>
+</table>
+<p><strong>原厂形状按钮的完整实现（证据链）</strong>：<code>decompiled/XmlUi/Apps.XmlUI.ParamTabControl/RoiSelectControl.xaml:100-122</code>——<code>WrapPanel</code> 内<b>固定声明 21 个 <code>ContentPresenter</code></b>，每项一个形状（FullScreen / SectorRing / Sector / OverSector / Box / UroBox / LineBox / SeqBox / DoubleBox / QuadraBox / Polygon / LineCaliper / CircleCaliper / SectorCaliper / PolygonCaliper / Point / Line / CircleMes / MatrixCircle / Coordinate / Box3D）。可见性规则：</p>
+<ul>
+    <li><b>整图</b>单独走 <code>Visibility="{Binding FullScreenEnableA, Converter=bool2VisibilityConverter}"</code>（<code>:101</code>）；</li>
+    <li>其余全部走 <code>Visibility="{Binding ROISelectionA, Converter={StaticResource ROIDefaultValueToVisibilityConvert}, ConverterParameter={x:Static RoiType.Xxx}}"</code>（<code>:102-121</code>），即“解析 <code>ROISelection</code> 字符串，命中则该槽位可见”。</li>
+    <li>每个按钮是一个 <code>ToggleButton</code>：<code>CommandParameter=RoiType.Xxx</code>、<code>Style=XxxRoiBtnStyle</code>（图标）、<code>Command=ValueChangedCommand</code>、<code>IsChecked=XxxA</code>（<code>:22-84</code>）。</li>
+</ul>
+<p><strong>我方现状</strong>：<code>NativeRoiEditor.cs:475-476</code> 已有与原厂同名的 <code>ROISelectionA</code>（<code>string.Join(" ", AvailableShapes)</code>），<code>:449-459</code> 也已有 11 个形状的 <code>XxxA</code> 属性；但实际渲染只出 2 个按钮——原厂按钮组合控件 <code>RoiSelecterCombine.xaml</code>（<code>Themes/Native/Composition/ParameterPresentation/ParameterPresentation.ParamTabControl/</code>）至今仍是 <code>.pending</code>，当前走的是自绘面板。<b>所以“严格按原厂迁移”的动作是：转正 <code>RoiSelecterCombine</code>（21 槽位 + 可见性）并替换自绘按钮区，而不是在自绘面板上补两个按钮。</b></p>
+
 <h2>十三、变更记录</h2>
 
 <ul>

@@ -314,8 +314,11 @@
                             KeyDown="NodeRenameKeyDown"
                             LostKeyboardFocus="NodeRenameLostKeyboardFocus">
                         <Border.ContextMenu>
-                            <ContextMenu Background="#FFFFFFFF"
-                                         BorderBrush="#FFCCCCCC"
+                            <!-- 配色必须取主题键：MenuItem 的前景由全局 MenuStyleResources 定为
+                                 TextPrimaryBrush（深色主题 #FFD9D9D9），底色若硬编码白色会出现白底浅字、
+                                 整排菜单看起来像禁用。原厂 InteractionContextMenu 同样取 ContextMenuBackgroundBrush。 -->
+                            <ContextMenu Background="{DynamicResource {x:Static base:ThemeKeys.ContextMenuBackgroundBrush}}"
+                                         BorderBrush="{DynamicResource {x:Static base:ThemeKeys.BorderBrush}}"
                                          BorderThickness="1" Padding="4"
                                          Opened="NodeContextMenu_Opened">
                                 <!-- 菜单项与顺序对齐原件 NormalOperateMenu（diagramitemtemplate.xaml:821-925）：

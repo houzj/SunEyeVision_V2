@@ -1,3 +1,11 @@
+**2026-11-30 框架层整块迁移：扩展装饰框架真源收口（#146 完成）**：
+- 问题：`Apps.UIHelper.Service` 闭包 26 个类型中 21 个此前被 #113 迁到 `WorkspaceControls.Base`、5 个缺失由自写替身顶替；`Apps.UIHelper.Extern` 的 `UIHelper`/`UIExtern` 在 `Interop.Windows`、`WorkspaceControls.Base` 各有一份副本。14 个 pending 画布文件却按 `WindowUtilities.Service/Extern` 写 using，一转正就撞"命名空间不存在/类型二义"（#140 第二批 101 文件 408 错误的直接原因）。
+- 处置：①补齐 5 个原件（`DefaultExtension`/`DefaultExtensionServer`/`AdornerProvider`/`MouseOverExtensionServer`/`ExtensionGrid`）；②21+5 个 Service 类型整体归位 `src/Plugin.Wpf/Controls/Native/Dependencies/WindowUtilities/Service/`，命名空间 `SunEyeVision.Plugin.Wpf.Native.Dependencies.WindowUtilities.Service`，与映射表一致；③删除自写 `AdornerFramework.cs`、`ExtensionItemFramework.cs`、`CanvasEditingContracts.cs`（已由原厂 `VMControls.Data.ToolBoxData` 顶替，零引用）；④`DragDropAdorner` 换原厂实现（原件用 `GetDesiredTransform` + `AdornerLayer.Update`，自写版用 Arrange 偏移，拖拽跟随语义不同），新增 `ShowMessage`/`EndEventArgs`/`EndEventHandler`，`DiagramEventArgs` 归位 Extern；⑤`UIHelper`/`UIExtern` 收敛为 Extern 单份。
+- 顺带转正：`Base.ExternServer` 的 `DragDropExtensionServer`、`MouseDragExtensionServer`（逻辑未改）。
+- 未转正：`Base.ExternAdorner` 6 个 `AdornerProvider` 依赖尚未迁入的 `DiagramItem`。
+- 验证：`Plugin.Wpf` Debug `-t:Rebuild` 0 错误；`SunEyeVision.slnx` Release `-t:Rebuild` 0 错误。
+- 提交：`2a6e1c818`、`2b0dfebc7`、`1f6d1d4f4`。
+
 **2026-11-30 形状按钮两态修正 + 扇区卡尺待定位**：
 - 取证：原厂 `*A` 只表示"按钮被点选"（`DoRadioButton`，`ROISelecter.cs:1902-1961`；`SelectNone`，`:1439-1460`），`*Enable_ModuleEnableA` 才表示"当前 ROI 类型"（`SelectRoiIcon`，`:1731-1800`）。按钮样式只有三触发器：生效图标换 `_click`、`*A` 显示底图、`IsMouseOver` 显示同一张底图（`AppsStyle/buttonstyle/togglebuttonstyle.xaml:1574-1585`、`:1839-1850`）。
 - 偏差：`NativeRoiSession.BoxA` 的 setter 是空的（`NativeRoiSession.cs:69`），点击态被丢弃；上一批 `Context.*A` 又按"当前 ROI 类型"过滤，于是点按钮不亮、选中 ROI 按钮反而自己亮。

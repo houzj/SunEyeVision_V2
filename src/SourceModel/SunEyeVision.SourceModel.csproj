@@ -10,6 +10,7 @@
   <ItemGroup>
     <ProjectReference Include="../Plugin.Contracts/SunEyeVision.Plugin.Contracts.csproj" />
     <ProjectReference Include="../SourceCommon/SunEyeVision.SourceCommon.csproj" />
+    <ProjectReference Include="../SourceControls/SunEyeVision.SourceControls.csproj" />
     <ProjectReference Include="../SourceContracts/SunEyeVision.SourceContracts.csproj" />
   </ItemGroup>
 </Project>

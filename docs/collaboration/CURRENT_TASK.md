@@ -1,3 +1,12 @@
+**2026-12-01 独立驱动内核实证失败（`.gvar` 只能由原厂环境产生）**：
+- 写了临时控制台探针（`%TEMP%\gvarprobe`，不入库），直接 `DllImport` 全路径的
+  `iMVS-6000PlatformSDK.dll`，调用 `IMVS_PF_CreateHandle` / `IMVS_SetParamValue(13000, "GlobalValueExport", path)`。
+- 结果：进程以 `0xC0000409`（-1073740791）直接崩溃，无任何输出；与之前宿主崩溃同型，
+  说明内核必须运行在原厂运行时环境（PlatformManager 等）里，**无法被我们的进程独立驱动**。
+- 三条自动取证路径已全部排除：① 静态（REA 超时、字节扫描无字符串，DLL 已压缩）；② 独立驱动内核（崩溃）；
+  ③ VM UI 自动化（全局变量入口是无名图标，顶栏菜单不在自动化树）。
+- 结论：`.gvar` 样例只能由**人工在原厂窗口导出一次**获得。
+
 **2026-12-01 导入/导出文件类型取证：`.gvar`**：
 - 原厂证据：`docs/07-工具逆向/decompiled/WpfControls/VMControls.WPF.GlobalUI/GlobalVariableDialog.xaml.cs:1682-1703`，
   导出用 `SaveFileDialog`，`Filter = "*.gvar|*.gvar"`；导入同理（`GlobalVariableDialog.xaml.cs:1594`）；

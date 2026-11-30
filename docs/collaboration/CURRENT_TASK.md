@@ -1,3 +1,11 @@
+**2026-11-30 框架层：结果视图/参数页块实测，确认整条链的根在参数页解析块（#145）**：
+- 实测过程（每步都构建，最后全部回退，树仍 112 pending、全绿）：
+  `RenderControlBase`+`ModuleResultView`+`LocalImageListView`+两个 ResultSelector+`ImageListPanel / ImageListPanelBase`+`TabWinBase`+`ParamsConfigControlBase`+`ParamsTabControlBase`+`ProcedureConfigControl`+`DiagramArea`+`ToolBox`+装饰器族 11 类型，**全部可以转正**，编译期只剩 `Apps.XmlParser.ParamTab` 内的类型。
+- 实测依赖链（不是推断）：`ModuleResultView`/`RenderControlBase` → `DisplayImageListDecorator`/`ModuleDisplayDecorator` → `DecoratorBase` → `VmModuleDecorator` → `ParamsTabControlBase`（+`TabWinBase`+`ParamsConfigControlBase`+`ProcedureConfigControl` → `ToolBox`/`DiagramArea`）；`ModuleDisplayDecorator` → `AddList_EdgeInspGroup` → `AddList_MultiSubModel`/`SubData_EdgeInspGroup`/`SubModuleInfo`/`SubParamRoot` → `SubModuleInfoItem`/`SubModuleInfoItemEx` → `AddList_ImageStitch` …
+- 结论：`Apps.XmlParser.ParamTab`（#145）是整条 UI 迁移链的根节点，必须先整块迁移；零散按调用方补只会反复回退（本轮已两次验证）。
+- 已把映射模板与入口链写进 #145，把顺序写进 #105。
+- 验证：`SourceParameter`、`Plugin.Wpf`、`SunEyeVision.slnx` Release `-t:Rebuild` 均 0 错误。
+
 **2026-11-30 框架层：补 CodeManager，摸清画布块真实依赖链（N1 暂缓）**：
 - 反编译 `VM.User.dll`（ilspycmd，源在 `Applications/myLibs/VM.User.dll`）→ `docs/07-工具逆向/decompiled/Managed/VM.User.Project/`，共 3 类型 341 行；按映射 `VM.User → SourceModel.Model` 迁入 `AccessUser`/`AccessUserInfo`/`CodeManager`（提交 `35ff192da`），`SourceModel.csproj` 补 `System.Management 11.0.0`。
 - 探针结论：`ToolBox`/`ToolItemGrid`/`DiagramItem`/`ItemsPage`/`Connector`/`Connection`/`DiagramPage` 整簇试转正，C# 侧缺口只剩三类且全在簇外：

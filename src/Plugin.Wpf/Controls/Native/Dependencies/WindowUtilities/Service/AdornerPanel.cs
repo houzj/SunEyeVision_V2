@@ -2,9 +2,10 @@ using System;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
+using SunEyeVision.Plugin.Wpf.Native.Dependencies.WindowUtilities.Extern;
 
 
-namespace SunEyeVision.Plugin.Wpf.Native.Input.WorkspaceControls.Base;
+namespace SunEyeVision.Plugin.Wpf.Native.Dependencies.WindowUtilities.Service;
 
 public class AdornerPanel : Panel
 {

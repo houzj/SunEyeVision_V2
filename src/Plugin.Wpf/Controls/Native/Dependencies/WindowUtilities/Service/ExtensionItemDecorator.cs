@@ -1,9 +1,10 @@
 using System.Collections.Generic;
 using System.ComponentModel.Design;
 using System.Windows;
+using SunEyeVision.Plugin.Wpf.Native.Dependencies.WindowUtilities.Extern;
 
 
-namespace SunEyeVision.Plugin.Wpf.Native.Input.WorkspaceControls.Base;
+namespace SunEyeVision.Plugin.Wpf.Native.Dependencies.WindowUtilities.Service;
 
 public class ExtensionItemDecorator
 {

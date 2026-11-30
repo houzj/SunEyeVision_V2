@@ -1,6 +1,6 @@
 ﻿using System.Windows.Controls;
 
-namespace SunEyeVision.Plugin.Wpf.Native.Input.WorkspaceControls.Base;
+namespace SunEyeVision.Plugin.Wpf.Native.Dependencies.WindowUtilities.Service;
 
 public class ExtensionGrid : Grid, IExtensionItem
 {

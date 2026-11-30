@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 
-namespace SunEyeVision.Plugin.Wpf.Native.Input.WorkspaceControls.Base;
+namespace SunEyeVision.Plugin.Wpf.Native.Dependencies.WindowUtilities.Service;
 
 [AttributeUsage(AttributeTargets.Class, AllowMultiple = true, Inherited = false)]
 public class ExtensionForAttribute : Attribute

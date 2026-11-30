@@ -1,7 +1,7 @@
 using System;
 using System.ComponentModel.Design;
 
-namespace SunEyeVision.Plugin.Wpf.Native.Input.WorkspaceControls.Base;
+namespace SunEyeVision.Plugin.Wpf.Native.Dependencies.WindowUtilities.Service;
 
 public static class ServiceExtern
 {

@@ -97,6 +97,9 @@
   <Folder Name="/Src/Plugin.Contracts/">
     <Project Path="Src/Plugin.Contracts/SunEyeVision.Plugin.Contracts.csproj" />
   </Folder>
+  <Folder Name="/Src/SourceModel/">
+    <Project Path="src/SourceModel/SunEyeVision.SourceModel.csproj" />
+  </Folder>
   <Folder Name="/Src/Platform.Sdk.Contracts/">
     <Project Path="Src/Platform.Sdk.Contracts/SunEyeVision.Platform.Sdk.Contracts.csproj" />
   </Folder>

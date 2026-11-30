@@ -1089,6 +1089,20 @@ ROIControlBase.CompleteDraw(circleCaliperROI, rOIItemsPage);</code></pre>
     </tbody>
 </table>
 <p><b>执行顺序</b>：A1 → A2 → A3 → A4 → A5 → A6，每批构建 0 错误才进下一批；每批只做命名空间/资源路径适配。<b>风险登记</b>：A 路线会把产品绑在 VM 模型与 Unity 容器上（用户已知悉并选择），方案文件格式、执行链、工具插件协议将随之改为围 <code>VmModule</code> 转；Unity dll 来源需在 A4 前确认，否则该批无法编译。</p>
+<h4>12.16.7 落点判定实测：A 路线下模型接口自带 WPF，只能进 Plugin.Wpf（2026-11-30）</h4>
+<p><b>问题</b>：模型要进 <code>Domain</code>，但模型接口在 <code>Plugin.Wpf</code>，<code>Domain</code> 引用不到。原计划按"有无 <code>using System.Windows</code>"把 83 个接口拆成两份：76 个进 <code>Domain.SourceModel</code>、7 个留 <code>Plugin.Wpf</code>。实测失败，两侧互相报错，已全部回退（<code>Plugin.Wpf</code> 构建 0 错误）。</p>
+<p><b>根因</b>：改按<b>双向引用</b>（谁引用我 + 我引用谁）重算连通簇，83 个接口里 <b>46 个必须留 WPF</b>，而且留下的正好包含全部模型接口：<code>IVmModule</code>、<code>IVmModuleSet</code>、<code>IVmProcedure</code>、<code>IVmSolution</code>、<code>IVmIO</code>、<code>IParent</code>、<code>IUserData</code>、<code>IVmFrameBase</code>、<code>IGroupRunParam</code>、<code>IRootParam</code>、<code>IDecorate</code>、<code>IImageViewBox</code>、<code>IOutResultView</code> 等。原因很直接：原厂的 <code>IVmModule</code> 自身就带 <code>IImageViewBox</code>／<code>IOutResultView</code>／<code>IDecorate</code> 这类 WPF 成员，模型契约与 UI 契约在原厂就是同一份。</p>
+<p><b>结论（回答"是否所有都往 Plugin.Wpf 迁移"）</b>：<b>在 A 路线下，是的——绝大部分必须进 <code>Plugin.Wpf</code></b>。因为 <code>VmModule</code> 等模型类型要实现 <code>IVmModule</code>，而 <code>IVmModule</code> 带 WPF 成员，模型实现无法落到无 WPF 的 <code>Domain</code>。要让模型离开 <code>Plugin.Wpf</code>，只有一条路：新建一个<b>引用 WPF 的独立程序集</b>（如 <code>SunEyeVision.SourceModel.Wpf</code>），并改 <code>SunEyeVision.slnx</code>——该文件属规则禁区，需用户授权或交 Codex。</p>
+<p><b>处置</b>：接口层保持现状（83 个文件留在 <code>Plugin.Wpf/Native/Dependencies/PresentationControls.Interface</code>），<code>Domain</code> 不再承担模型接口。A1′ 的落点据此定为 <code>Plugin.Wpf</code>，命名空间按 <code>Native.*</code> 组织；<code>Domain</code> 只保留确无 WPF 依赖的数据类型。<b>遗留决策</b>：是否新建 <code>SourceModel.Wpf</code> 程序集（需改 slnx），否则 <code>Plugin.Wpf</code> 将长期承担"UI + 模型 + 参数运行时"三重职责。</p>
+<h4>12.16.8 落地：新建 <code>SunEyeVision.SourceModel</code> 程序集（2026-11-30，用户授权改 slnx）</h4>
+<p>用户授权"从架构师角度分配、该改解决方案文件就改"，据此把模型/契约从 UI 程序集剥离：</p>
+<ul>
+    <li>新建 <code>src/SourceModel/SunEyeVision.SourceModel.csproj</code>：<code>net9.0-windows</code> + <code>UseWPF=true</code>（因为 <code>IVmModule</code> 等契约自带 WPF 成员，无法做成无 WPF 工程），引用 <code>Plugin.Contracts</code>；</li>
+    <li>88 个契约文件（<code>VMControls.Interface</code> 83 + <code>VMControls.BaseInterface</code> 5）<code>git mv</code> 迁入，命名空间统一为 <code>SunEyeVision.SourceModel</code>（自定义特性子命名空间为 <code>SunEyeVision.SourceModel.CustomAttribute</code>）；</li>
+    <li><code>Plugin.Wpf</code> 增加对 <code>SourceModel</code> 的 <code>ProjectReference</code>，全仓 89 处 <code>using</code> 同步改为 <code>SunEyeVision.SourceModel</code>；</li>
+    <li><code>SunEyeVision.slnx</code> 新增 <code>/Src/SourceModel/</code> 节点。</li>
+</ul>
+<p><b>依赖方向</b>：<code>Plugin.Wpf → SourceModel → Plugin.Contracts</code>，单向，无环。<b>验证</b>：<code>Plugin.Wpf</code> Release 构建 <b>0 错误</b>。构建时须注意：单工程 Release 构建会触发 <code>installer/Release.Payload.targets</code> 的载荷封存校验（<code>sourceCommit</code> 与 Foundation PE 不一致即失败），临时验证用 <code>-p:SunEyeVisionSkipPayloadSeal=true</code>；正式构建需在提交后、commit 与 HEAD 一致时进行。<b>后续</b>：A1′ 的模型实现（<code>VM.Core</code> 闭包）落 <code>SourceModel</code>，参数运行时闭包可再新建 <code>SourceParameter</code>，避免 <code>Plugin.Wpf</code> 单体化。</p>
 <h2>十三、变更记录</h2>
 <ul>
     <li><strong>2026-11-30 N1 转正实测失败并定位到取证缺口（新增 12.16）</strong>：7 个核心文件去 <code>.pending</code> 后构建得 62 个 CS0246。归类后发现 <code>DiagramEventArgs</code>(14)/<code>AdornerPanel</code>(8)/<code>ExtensionItemDecorator</code>(4)/<code>IExtensionItem</code>(2)/<code>IDecorate</code>(2) 在 <code>decompiled/</code> 全树 grep 命中 0，属"程序集未反编译"而非"还没搬"；<code>DiagramPage</code>/<code>ToolItemGrid</code> 仍是同目录 <code>.pending</code>；<code>WindowUtilities</code> 仓内已有两处，只需命名空间对接。据此回退 7 文件，构建恢复 0 错误，并把"补这 5 个类型的反编译"定为 N1 的前置。</li>

@@ -341,7 +341,7 @@
                           </Style.Triggers>
                         </Style>
                       </FrameworkElement.Style>
-                      <Button HorizontalAlignment="Center" Margin="10,0,0,0" VerticalAlignment="Center" Style="{StaticResource delete}" IsEnabled="{Binding ElementName=source, Path=IsAllowOperat}" />
+                      <Button HorizontalAlignment="Center" Margin="10,0,0,0" VerticalAlignment="Center" Style="{StaticResource delete}" IsEnabled="{Binding ElementName=source, Path=IsAllowOperat}" AutomationProperties.Name="{Binding Name, StringFormat=删除变量 {0}}" />
                     </StackPanel>
                   </Grid>
                 </Border>
@@ -732,7 +732,7 @@
                       </DataGridColumn.Header>
                       <DataGridTemplateColumn.CellTemplate>
                         <DataTemplate>
-                          <Button Style="{StaticResource delete}" VerticalAlignment="Center" IsEnabled="{Binding ElementName=source, Path=IsAllowOperat}" />
+                          <Button Style="{StaticResource delete}" VerticalAlignment="Center" IsEnabled="{Binding ElementName=source, Path=IsAllowOperat}" AutomationProperties.Name="{Binding Name, StringFormat=删除分组 {0}}" />
                         </DataTemplate>
                       </DataGridTemplateColumn.CellTemplate>
                     </DataGridTemplateColumn>

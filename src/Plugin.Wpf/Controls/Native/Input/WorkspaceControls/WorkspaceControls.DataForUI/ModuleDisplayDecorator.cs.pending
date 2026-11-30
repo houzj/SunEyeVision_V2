@@ -11,25 +11,23 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Threading;
-using SunEyeVision.Plugin.Wpf.Native.Dependencies.DataAdapters;
-using Apps.Data;
-using Apps.Data.ShapeDefine;
-using SunEyeVision.Plugin.Wpf.Native.Common.Localization;
-using Apps.Log;
-using ParameterSchema;
-using ParameterSchema.ItemInterface;
-using ParameterSchema.ParamTab;
-using ParameterSchema.Variable;
-using SunEyeVision.Plugin.Wpf.Native.Composition.ParameterPresentation.ParamTab;
-using Hik.Util;
-using SunEyeVision.Plugin.Wpf.Native.Dependencies.Mvvm.Commands;
-using SunEyeVision.Plugin.Wpf.Native.Display.PresentationControls;
-using SunEyeVision.Plugin.Wpf.Native.Numeric.Presentation.Controls;
-using VM.Core;
-using VM.PlatformSDKCS;
-using PresentationControls.BaseInterface;
-using SunEyeVision.Plugin.Wpf.Native.Dependencies.PresentationControls.Interface;
-using SunEyeVision.Plugin.Wpf.Native.Dependencies.PresentationControls.RenderInterface;
+using SunEyeVision.SourceCommon.BaseData;
+using SunEyeVision.SourceCommon.Data;
+using SunEyeVision.SourceCommon.Data.ShapeDefine;
+using SunEyeVision.SourceCommon.Localization;
+using SunEyeVision.SourceCommon.Log;
+using SunEyeVision.SourceParameter;
+using SunEyeVision.SourceParameter.ItemInterface;
+using SunEyeVision.SourceParameter.ParamTab;
+using SunEyeVision.SourceParameter.Variable;
+using SunEyeVision.SourceCommon.UtilSpace;
+using SunEyeVision.SourceCommon.Mvvm.Commands;
+using SunEyeVision.SourceCommon.Controls;
+using SunEyeVision.SourceModel.Model;
+using SunEyeVision.SourceCommon.PlatformSDKCS;
+using SunEyeVision.SourceContracts;
+using SunEyeVision.SourceContracts;
+using SunEyeVision.SourceContracts;
 
 namespace SunEyeVision.Plugin.Wpf.Native.Input.WorkspaceControls.DataForUI;
 
@@ -81,7 +79,7 @@ public class ModuleDisplayDecorator : DecoratorBase, IDecorate, IDisposable
 
 	private const int MaxRecordCount = 500;
 
-	private List<ParameterSchema.Object> dataRecords = new List<ParameterSchema.Object>();
+	private List<SunEyeVision.SourceParameter.Object> dataRecords = new List<SunEyeVision.SourceParameter.Object>();
 
 	private uint maxQueryExecuteCount = 0u;
 
@@ -169,7 +167,7 @@ public class ModuleDisplayDecorator : DecoratorBase, IDecorate, IDisposable
 	{
 		get
 		{
-			IEnumerable<object> enumerable = ModuleParams.GetDisplayList()?.Where((object p) => p is ParameterSchema.Object obj && (obj.TypeA == "image" || obj.TypeA == "pixelinfoimage"));
+			IEnumerable<object> enumerable = ModuleParams.GetDisplayList()?.Where((object p) => p is SunEyeVision.SourceParameter.Object obj && (obj.TypeA == "image" || obj.TypeA == "pixelinfoimage"));
 			if (enumerable == null || enumerable.Count() == 0)
 			{
 				return false;
@@ -291,21 +289,21 @@ public class ModuleDisplayDecorator : DecoratorBase, IDecorate, IDisposable
 			{
 				return;
 			}
-			if (selectedInputImage != null && selectedInputImage.IsCallBackEnable && selectedInputImage.DisplayObject is ParameterSchema.Object obj)
+			if (selectedInputImage != null && selectedInputImage.IsCallBackEnable && selectedInputImage.DisplayObject is SunEyeVision.SourceParameter.Object obj)
 			{
 				obj.RemoveOutputFilter();
 				if (obj != selectedImage?.DisplayObject)
 				{
-					WeakEventManager<ParameterSchema.Object, EventArgs>.RemoveHandler(obj, "ValueChanged", ParentUI.P_ValueChanged);
+					WeakEventManager<SunEyeVision.SourceParameter.Object, EventArgs>.RemoveHandler(obj, "ValueChanged", ParentUI.P_ValueChanged);
 				}
 				selectedInputImage.IsCallBackEnable = false;
 			}
 			selectedInputImage = value;
-			if (selectedInputImage != null && !selectedInputImage.IsCallBackEnable && selectedInputImage.DisplayObject is ParameterSchema.Object obj2)
+			if (selectedInputImage != null && !selectedInputImage.IsCallBackEnable && selectedInputImage.DisplayObject is SunEyeVision.SourceParameter.Object obj2)
 			{
 				obj2.SetOutputFilter();
-				WeakEventManager<ParameterSchema.Object, EventArgs>.RemoveHandler(obj2, "ValueChanged", ParentUI.P_ValueChanged);
-				WeakEventManager<ParameterSchema.Object, EventArgs>.AddHandler(obj2, "ValueChanged", ParentUI.P_ValueChanged);
+				WeakEventManager<SunEyeVision.SourceParameter.Object, EventArgs>.RemoveHandler(obj2, "ValueChanged", ParentUI.P_ValueChanged);
+				WeakEventManager<SunEyeVision.SourceParameter.Object, EventArgs>.AddHandler(obj2, "ValueChanged", ParentUI.P_ValueChanged);
 				selectedInputImage.IsCallBackEnable = true;
 			}
 			renderDataCenter.SelectedInputImage = selectedInputImage;
@@ -328,21 +326,21 @@ public class ModuleDisplayDecorator : DecoratorBase, IDecorate, IDisposable
 			{
 				return;
 			}
-			if (selectedImage != null && selectedImage.IsCallBackEnable && selectedImage.DisplayObject is ParameterSchema.Object obj)
+			if (selectedImage != null && selectedImage.IsCallBackEnable && selectedImage.DisplayObject is SunEyeVision.SourceParameter.Object obj)
 			{
 				obj.RemoveOutputFilter();
 				if (obj != selectedInputImage?.DisplayObject)
 				{
-					WeakEventManager<ParameterSchema.Object, EventArgs>.RemoveHandler(obj, "ValueChanged", ParentUI.P_ValueChanged);
+					WeakEventManager<SunEyeVision.SourceParameter.Object, EventArgs>.RemoveHandler(obj, "ValueChanged", ParentUI.P_ValueChanged);
 				}
 				selectedImage.IsCallBackEnable = false;
 			}
 			selectedImage = value;
-			if (selectedImage != null && !selectedImage.IsCallBackEnable && selectedImage.DisplayObject is ParameterSchema.Object obj2)
+			if (selectedImage != null && !selectedImage.IsCallBackEnable && selectedImage.DisplayObject is SunEyeVision.SourceParameter.Object obj2)
 			{
 				obj2.SetOutputFilter();
-				WeakEventManager<ParameterSchema.Object, EventArgs>.RemoveHandler(obj2, "ValueChanged", ParentUI.P_ValueChanged);
-				WeakEventManager<ParameterSchema.Object, EventArgs>.AddHandler(obj2, "ValueChanged", ParentUI.P_ValueChanged);
+				WeakEventManager<SunEyeVision.SourceParameter.Object, EventArgs>.RemoveHandler(obj2, "ValueChanged", ParentUI.P_ValueChanged);
+				WeakEventManager<SunEyeVision.SourceParameter.Object, EventArgs>.AddHandler(obj2, "ValueChanged", ParentUI.P_ValueChanged);
 				selectedImage.IsCallBackEnable = true;
 			}
 			isShowLocalImageList = false;
@@ -380,7 +378,7 @@ public class ModuleDisplayDecorator : DecoratorBase, IDecorate, IDisposable
 		{
 			if (SelectedImage != null)
 			{
-				IVmModule vmModule = (SelectedImage.DisplayObject as ParameterSchema.Object)?.Owner as IVmModule;
+				IVmModule vmModule = (SelectedImage.DisplayObject as SunEyeVision.SourceParameter.Object)?.Owner as IVmModule;
 				if (!((vmModule is ISubjectModel subjectModel) ? (subjectModel.DepositModule is IImageSourceNode) : (vmModule is IImageSourceNode)))
 				{
 					vmModule = vmModule?.GetRelatedImageSourceModule();
@@ -389,7 +387,8 @@ public class ModuleDisplayDecorator : DecoratorBase, IDecorate, IDisposable
 				{
 					if (vmModule != imageAlgorithmTabRoot?.Owner)
 					{
-						imageAlgorithmTabRoot = (vmModule.Params as ModuleParam)?.GetParamRoot();
+						ModuleParam obj = vmModule.Params as ModuleParam;
+						imageAlgorithmTabRoot = ((obj != null) ? obj.GetParamRoot() : null);
 						imageAlgorithmTabRoot?.GetItemsValueUnit();
 					}
 				}
@@ -425,7 +424,7 @@ public class ModuleDisplayDecorator : DecoratorBase, IDecorate, IDisposable
 	/// <summary>
 	/// 是否显示图像名称
 	/// </summary>
-	public bool IsShowImageName => (imageAlgorithmTabRoot?.FindBaseNodeByName("ShowImageName") as ParameterSchema.ParamTab.Boolean)?.CurValueA ?? false;
+	public bool IsShowImageName => (imageAlgorithmTabRoot?.FindBaseNodeByName("ShowImageName") as SunEyeVision.SourceParameter.ParamTab.Boolean)?.CurValueA ?? false;
 
 	public string ImageFilePath
 	{
@@ -486,7 +485,8 @@ public class ModuleDisplayDecorator : DecoratorBase, IDecorate, IDisposable
 	{
 		get
 		{
-			List<VmIO> list = (VMModule.GetVmIOByType("Inputs", "IMAGE", "PIXELIMAGE", "STEREOIMAGE", "POINTCLOUD") as List<VmIO>)?.Select((VmIO p) => p.RelateIO)?.Where((VmIO p) => p != null)?.ToList();
+			List<VmIO> obj = VMModule.GetVmIOByType("Inputs", "IMAGE", "PIXELIMAGE", "STEREOIMAGE", "POINTCLOUD") as List<VmIO>;
+			List<VmIO> list = ((obj == null) ? null : obj.Select((VmIO p) => p.RelateIO)?.Where((VmIO p) => p != null)?.ToList());
 			if (list != null && list.Count > 0)
 			{
 				for (int num = 0; num < list.Count; num++)
@@ -779,7 +779,7 @@ public class ModuleDisplayDecorator : DecoratorBase, IDecorate, IDisposable
 				}
 			}
 			IList<object> displayList = ModuleParams.GetDisplayList();
-			foreach (ParameterSchema.Object dataRecord in dataRecords)
+			foreach (SunEyeVision.SourceParameter.Object dataRecord in dataRecords)
 			{
 				object recordContent = dataRecord.GetRecordContent(result2);
 				if (recordContent is Array)
@@ -1079,12 +1079,12 @@ public class ModuleDisplayDecorator : DecoratorBase, IDecorate, IDisposable
 			IList<object> displayList = ModuleParams.GetDisplayList();
 			if (displayList != null)
 			{
-				foreach (ParameterSchema.Object item in displayList)
+				foreach (SunEyeVision.SourceParameter.Object item in displayList)
 				{
 					if (item.Type != "image" && item.Type != "pixelinfoimage")
 					{
 						item.RemoveOutputFilter();
-						WeakEventManager<ParameterSchema.Object, EventArgs>.RemoveHandler(item, "ValueChanged", ParentUI.P_ValueChanged);
+						WeakEventManager<SunEyeVision.SourceParameter.Object, EventArgs>.RemoveHandler(item, "ValueChanged", ParentUI.P_ValueChanged);
 					}
 				}
 				WeakEventManager<INotifyCollectionChanged, NotifyCollectionChangedEventArgs>.RemoveHandler(displayList as INotifyCollectionChanged, "CollectionChanged", OnPreModulesChanged);
@@ -1144,12 +1144,12 @@ public class ModuleDisplayDecorator : DecoratorBase, IDecorate, IDisposable
 			IList<object> displayList = ModuleParams.GetDisplayList();
 			if (displayList != null)
 			{
-				foreach (ParameterSchema.Object item in displayList)
+				foreach (SunEyeVision.SourceParameter.Object item in displayList)
 				{
 					if (item.Type != "image" && item.Type != "pixelinfoimage" && item.Type != "PointCloud3DImage")
 					{
 						item.SetOutputFilter();
-						WeakEventManager<ParameterSchema.Object, EventArgs>.AddHandler(item, "ValueChanged", ParentUI.P_ValueChanged);
+						WeakEventManager<SunEyeVision.SourceParameter.Object, EventArgs>.AddHandler(item, "ValueChanged", ParentUI.P_ValueChanged);
 					}
 					if (item.Type == "datarecord")
 					{
@@ -1228,12 +1228,12 @@ public class ModuleDisplayDecorator : DecoratorBase, IDecorate, IDisposable
 			IList<object> list = curRelatedDisplayList;
 			if (list != null)
 			{
-				foreach (ParameterSchema.Object item in list)
+				foreach (SunEyeVision.SourceParameter.Object item in list)
 				{
 					if (item.Type != "image" && item.Type != "pixelinfoimage")
 					{
 						item.RemoveOutputFilter();
-						WeakEventManager<ParameterSchema.Object, EventArgs>.RemoveHandler(item, "ValueChanged", ParentUI.P_ValueChanged);
+						WeakEventManager<SunEyeVision.SourceParameter.Object, EventArgs>.RemoveHandler(item, "ValueChanged", ParentUI.P_ValueChanged);
 					}
 				}
 				WeakEventManager<INotifyCollectionChanged, NotifyCollectionChangedEventArgs>.RemoveHandler(list as INotifyCollectionChanged, "CollectionChanged", OnPreModulesChanged);
@@ -1244,12 +1244,12 @@ public class ModuleDisplayDecorator : DecoratorBase, IDecorate, IDisposable
 			IList<object> displayList = ModuleParams.GetDisplayList();
 			if (displayList != null)
 			{
-				foreach (ParameterSchema.Object item2 in displayList)
+				foreach (SunEyeVision.SourceParameter.Object item2 in displayList)
 				{
 					if (item2.Type != "image" && item2.Type != "pixelinfoimage")
 					{
 						item2.SetOutputFilter();
-						WeakEventManager<ParameterSchema.Object, EventArgs>.AddHandler(item2, "ValueChanged", ParentUI.P_ValueChanged);
+						WeakEventManager<SunEyeVision.SourceParameter.Object, EventArgs>.AddHandler(item2, "ValueChanged", ParentUI.P_ValueChanged);
 					}
 				}
 				WeakEventManager<INotifyCollectionChanged, NotifyCollectionChangedEventArgs>.RemoveHandler(displayList as INotifyCollectionChanged, "CollectionChanged", OnPreModulesChanged);
@@ -1289,7 +1289,7 @@ public class ModuleDisplayDecorator : DecoratorBase, IDecorate, IDisposable
 				if (item.Type != "image" && item.Type != "pixelinfoimage")
 				{
 					item.SetOutputFilter();
-					WeakEventManager<ParameterSchema.Object, EventArgs>.AddHandler(item, "ValueChanged", ParentUI.P_ValueChanged);
+					WeakEventManager<SunEyeVision.SourceParameter.Object, EventArgs>.AddHandler(item, "ValueChanged", ParentUI.P_ValueChanged);
 				}
 			}
 			return;
@@ -1304,7 +1304,7 @@ public class ModuleDisplayDecorator : DecoratorBase, IDecorate, IDisposable
 			if (item2.Type != "image" && item2.Type != "pixelinfoimage")
 			{
 				item2.RemoveOutputFilter();
-				WeakEventManager<ParameterSchema.Object, EventArgs>.RemoveHandler(item2, "ValueChanged", ParentUI.P_ValueChanged);
+				WeakEventManager<SunEyeVision.SourceParameter.Object, EventArgs>.RemoveHandler(item2, "ValueChanged", ParentUI.P_ValueChanged);
 			}
 		}
 	}
@@ -1312,8 +1312,8 @@ public class ModuleDisplayDecorator : DecoratorBase, IDecorate, IDisposable
 	private void Shape_MappingChanged(object sender, EventArgs e)
 	{
 		DynamicObject source = sender as DynamicObject;
-		WeakEventManager<ParameterSchema.Object, EventArgs>.RemoveHandler(source, "ValueChanged", ParentUI.P_ValueChanged);
-		WeakEventManager<ParameterSchema.Object, EventArgs>.AddHandler(source, "ValueChanged", ParentUI.P_ValueChanged);
+		WeakEventManager<SunEyeVision.SourceParameter.Object, EventArgs>.RemoveHandler(source, "ValueChanged", ParentUI.P_ValueChanged);
+		WeakEventManager<SunEyeVision.SourceParameter.Object, EventArgs>.AddHandler(source, "ValueChanged", ParentUI.P_ValueChanged);
 	}
 
 	/// <summary>
@@ -1331,7 +1331,7 @@ public class ModuleDisplayDecorator : DecoratorBase, IDecorate, IDisposable
 			source.ToList().ForEach((DynamicObject p) =>
 			{
 				WeakEventManager<DynamicObject, EventArgs>.RemoveHandler(p, "MappingChanged", Shape_MappingChanged);
-				WeakEventManager<ParameterSchema.Object, EventArgs>.RemoveHandler(p, "ValueChanged", ParentUI.P_ValueChanged);
+				WeakEventManager<SunEyeVision.SourceParameter.Object, EventArgs>.RemoveHandler(p, "ValueChanged", ParentUI.P_ValueChanged);
 			});
 		}
 	}
@@ -1341,69 +1341,136 @@ public class ModuleDisplayDecorator : DecoratorBase, IDecorate, IDisposable
 	/// </summary>
 	internal void RefreshImageList()
 	{
-		DeInitImageList();
-		ParentUI.ClearImageLayer();
-		IEnumerable<IVmModule> enumerable;
-		if (!(VMModule is IVmProcedure))
+		try
 		{
-			enumerable = from p in VMModule.FrontModules.OfType<IVmModule>()
-				where p.IsLoadFailed != true
-				select p;
-		}
-		else
-		{
-			IEnumerable<IVmModule> enumerable2 = new List<IVmModule>();
-			enumerable = enumerable2;
-		}
-		IEnumerable<IVmModule> first = enumerable;
-		first = first.Concat(new IVmModule[1] { VMModule }).ToList();
-		(first as List<IVmModule>).Sort((IVmModule p1, IVmModule p2) => string.Compare(p1.Name, p2.Name));
-		IEnumerable<ParamRoot> source = first.Select((IVmModule p) => VmSolution.Instance[(p as IVmFullPath).FullPath + ".[Display]"]).OfType<ParamRoot>();
-		IEnumerable<ParameterSchema.Object> source2 = from p in source.Select((ParamRoot p) => p.GetDisplayList()).SelectMany((IList<object> p) => p).OfType<ParameterSchema.Object>()
-			where p.TypeA == "image" || p.Type == "pixelinfoimage" || p.Type == "PointCloud3DImage"
-			select p;
-		groupOfImageDynamicObject.ForEach((DynamicObject p) =>
-		{
-			WeakEventManager<DynamicObject, EventArgs>.RemoveHandler(p, "MappingChanged", ModuleDisplayDecorator_MappingChanged);
-		});
-		groupOfImageDynamicObject.Clear();
-		if ((VMModule is IVmModuleSet) | VMModule.IsDynamicModu)
-		{
-			groupOfImageDynamicObject = source2.OfType<DynamicObject>().ToList();
+			DeInitImageList();
+			ParentUI.ClearImageLayer();
+			List<IVmModule> list = new List<IVmModule>();
+			if (!(VMModule is IVmProcedure))
+			{
+				foreach (IVmModule frontModule in VMModule.FrontModules)
+				{
+					if (frontModule.IsLoadFailed != true)
+					{
+						list.Add(frontModule);
+					}
+				}
+			}
+			list.Add(VMModule);
+			list.Sort((IVmModule p1, IVmModule p2) => string.Compare(p1.Name, p2.Name));
+			LogHelper.Info($"Get ModuleList, Count = {list.Count}");
+			List<SunEyeVision.SourceParameter.Object> list2 = new List<SunEyeVision.SourceParameter.Object>();
+			foreach (VmModule item2 in list)
+			{
+				if (!(item2["[Display]"] is ParamRoot paramRoot))
+				{
+					continue;
+				}
+				IList<object> displayList = paramRoot.GetDisplayList();
+				if (displayList == null)
+				{
+					continue;
+				}
+				foreach (SunEyeVision.SourceParameter.Object item3 in displayList)
+				{
+					if (item3.TypeA == "image" || item3.Type == "pixelinfoimage")
+					{
+						list2.Add(item3);
+					}
+				}
+			}
+			LogHelper.Info($"Get Image Object List, Count = {list2.Count}");
 			groupOfImageDynamicObject.ForEach((DynamicObject p) =>
 			{
-				WeakEventManager<DynamicObject, EventArgs>.AddHandler(p, "MappingChanged", ModuleDisplayDecorator_MappingChanged);
+				WeakEventManager<DynamicObject, EventArgs>.RemoveHandler(p, "MappingChanged", ModuleDisplayDecorator_MappingChanged);
 			});
+			groupOfImageDynamicObject.Clear();
+			if ((VMModule is IVmModuleSet) | VMModule.IsDynamicModu)
+			{
+				groupOfImageDynamicObject = list2.OfType<DynamicObject>().ToList();
+				groupOfImageDynamicObject.ForEach((DynamicObject p) =>
+				{
+					WeakEventManager<DynamicObject, EventArgs>.AddHandler(p, "MappingChanged", ModuleDisplayDecorator_MappingChanged);
+				});
+			}
+			List<SunEyeVision.SourceParameter.Object> list3 = new List<SunEyeVision.SourceParameter.Object>();
+			foreach (SunEyeVision.SourceParameter.Object item4 in list2)
+			{
+				IVmIO directMappingIO = item4.GetDirectMappingIO();
+				if (VMModule.Parent != item4.Owner)
+				{
+					List<VmIO> source = (item4.Owner as IVmModule).GetVmIOByType("Outputs", "IMAGE", "PIXELIMAGE") as List<VmIO>;
+					if (source.Contains(directMappingIO))
+					{
+						list3.Add(item4);
+					}
+				}
+				else
+				{
+					List<VmIO> source2 = (item4.Owner as IVmModule).GetVmIOByType("Inputs", "IMAGE", "PIXELIMAGE") as List<VmIO>;
+					if (source2.Contains(directMappingIO))
+					{
+						list3.Add(item4);
+					}
+				}
+				if (VMModule == item4.Owner && VMModule is IVmModuleSet)
+				{
+					List<VmIO> source3 = VMModule.GetVmIOByType("Inputs", "IMAGE", "PIXELIMAGE") as List<VmIO>;
+					if (source3.Contains(directMappingIO))
+					{
+						list3.Add(item4);
+					}
+				}
+			}
+			LogHelper.Info($"Select Image Object By MappingIO, Count = {list3.Count}");
+			List<SunEyeVision.SourceParameter.Object> list4 = new List<SunEyeVision.SourceParameter.Object>();
+			foreach (SunEyeVision.SourceParameter.Object item5 in list3)
+			{
+				if (item5.Name != "OutputMask")
+				{
+					list4.Add(item5);
+				}
+			}
+			foreach (SunEyeVision.SourceParameter.Object item6 in list3)
+			{
+				if (item6.Name == "OutputMask")
+				{
+					list4.Add(item6);
+				}
+			}
+			LogHelper.Info($"Sort Image Object By Name, Count = {list4.Count}");
+			foreach (SunEyeVision.SourceParameter.Object item7 in list4)
+			{
+				ImageViewItem imageViewItem = new ImageViewItem();
+				imageViewItem.DisplayName = (item7.Owner as IVmModule).Name + "." + AppLocalizationService.GetLang(item7.Name);
+				imageViewItem.DisplayValue = item7.GetDirectMappingIO();
+				imageViewItem.DisplayObject = item7;
+				imageViewItem.IsEnable = true;
+				ImageViewItem item = imageViewItem;
+				ImageViewList.Add(item);
+			}
+			LogHelper.Info($"Create ImageViewList End, Count = {ImageViewList.Count}");
+			if (ImageViewList.Count > 0)
+			{
+				try
+				{
+					isNeedRecordCheckImages = false;
+					RecoveryCheckedImages();
+				}
+				catch
+				{
+				}
+				finally
+				{
+					isNeedRecordCheckImages = true;
+				}
+			}
+			RefreshInputImageList(null);
 		}
-		List<ParameterSchema.Object> source3 = source2.Where((ParameterSchema.Object p) => (VMModule.Parent != p.Owner && (p.Owner as IVmModule).GetVmIOByType("Outputs", "IMAGE", "PIXELIMAGE", "POINTCLOUD").Contains(p.GetDirectMappingIO())) || (VMModule.Parent == p.Owner && (p.Owner as IVmModule).GetVmIOByType("Inputs", "IMAGE", "PIXELIMAGE", "POINTCLOUD").Contains(p.GetDirectMappingIO())) || (VMModule == p.Owner && VMModule is IVmModuleSet && VMModule.GetVmIOByType("Inputs", "IMAGE", "PIXELIMAGE", "POINTCLOUD").Contains(p.GetDirectMappingIO()))).ToList();
-		source3 = source3.Where((ParameterSchema.Object p) => p.Name != "OutputMask").Concat(source3.Where((ParameterSchema.Object p) => p.Name == "OutputMask")).ToList();
-		source3.ForEach((ParameterSchema.Object p) =>
+		catch (Exception ex)
 		{
-			ImageViewItem item = new ImageViewItem
-			{
-				DisplayName = (p.Owner as IVmModule).Name + "." + AppLocalizationService.GetLang(p.Name),
-				DisplayValue = p.GetDirectMappingIO(),
-				DisplayObject = p,
-				IsEnable = true
-			};
-			ImageViewList.Add(item);
-		});
-		if (ImageViewList.Count > 0)
-		{
-			try
-			{
-				isNeedRecordCheckImages = false;
-				RecoveryCheckedImages();
-			}
-			catch
-			{
-			}
-			finally
-			{
-				isNeedRecordCheckImages = true;
-			}
+			LogHelper.Error(ex.ToString());
 		}
-		RefreshInputImageList(null);
 	}
 
 	private void ModuleDisplayDecorator_MappingChanged(object sender, EventArgs e)
@@ -1418,10 +1485,10 @@ public class ModuleDisplayDecorator : DecoratorBase, IDecorate, IDisposable
 	{
 		foreach (ImageViewItem imageView in ImageViewList)
 		{
-			if (imageView.IsCallBackEnable && imageView.DisplayObject is ParameterSchema.Object obj)
+			if (imageView.IsCallBackEnable && imageView.DisplayObject is SunEyeVision.SourceParameter.Object obj)
 			{
 				obj.RemoveOutputFilter();
-				WeakEventManager<ParameterSchema.Object, EventArgs>.RemoveHandler(obj, "ValueChanged", ParentUI.P_ValueChanged);
+				WeakEventManager<SunEyeVision.SourceParameter.Object, EventArgs>.RemoveHandler(obj, "ValueChanged", ParentUI.P_ValueChanged);
 				imageView.IsCallBackEnable = false;
 			}
 		}
@@ -1432,7 +1499,8 @@ public class ModuleDisplayDecorator : DecoratorBase, IDecorate, IDisposable
 	internal void RefreshInputImageList(object selectedIO)
 	{
 		DeInitInputImageList();
-		List<VmIO> list = (VMModule.GetVmIOByType("Inputs", "IMAGE", "PIXELIMAGE") as List<VmIO>)?.Select((VmIO p) => p.RelateIO)?.Where((VmIO p) => p != null)?.ToList();
+		List<VmIO> obj = VMModule.GetVmIOByType("Inputs", "IMAGE", "PIXELIMAGE") as List<VmIO>;
+		List<VmIO> list = ((obj == null) ? null : obj.Select((VmIO p) => p.RelateIO)?.Where((VmIO p) => p != null)?.ToList());
 		if (list != null && list.Count > 0)
 		{
 			for (int num = 0; num < list.Count; num++)
@@ -1471,10 +1539,10 @@ public class ModuleDisplayDecorator : DecoratorBase, IDecorate, IDisposable
 	{
 		foreach (ImageViewItem inputImageView in InputImageViewList)
 		{
-			if (inputImageView.IsCallBackEnable && inputImageView.DisplayObject is ParameterSchema.Object obj)
+			if (inputImageView.IsCallBackEnable && inputImageView.DisplayObject is SunEyeVision.SourceParameter.Object obj)
 			{
 				obj.RemoveOutputFilter();
-				WeakEventManager<ParameterSchema.Object, EventArgs>.RemoveHandler(obj, "ValueChanged", ParentUI.P_ValueChanged);
+				WeakEventManager<SunEyeVision.SourceParameter.Object, EventArgs>.RemoveHandler(obj, "ValueChanged", ParentUI.P_ValueChanged);
 				inputImageView.IsCallBackEnable = false;
 			}
 		}
@@ -1569,14 +1637,14 @@ public class ModuleDisplayDecorator : DecoratorBase, IDecorate, IDisposable
 			string[] strImages = text.Split(';');
 			if (strImages.Length != 0)
 			{
-				imageViewItem = ImageViewList.FirstOrDefault((ImageViewItem p) => (p.DisplayObject as ParameterSchema.Object)?.FullName == strImages[0]);
+				imageViewItem = ImageViewList.FirstOrDefault((ImageViewItem p) => (p.DisplayObject as SunEyeVision.SourceParameter.Object)?.FullName == strImages[0]);
 				int num = 0;
 				int index;
 				for (index = 1; index < strImages.Length; index++)
 				{
 					if (strImages[index].Contains("BackgroundImage"))
 					{
-						ImageViewItem imageViewItem2 = ImageViewList.FirstOrDefault((ImageViewItem p) => (p.DisplayObject as ParameterSchema.Object)?.FullName == strImages[index].Split(':')[1]);
+						ImageViewItem imageViewItem2 = ImageViewList.FirstOrDefault((ImageViewItem p) => (p.DisplayObject as SunEyeVision.SourceParameter.Object)?.FullName == strImages[index].Split(':')[1]);
 						if (imageViewItem2 != null)
 						{
 							imageViewItem2.IsBackgroundImage = true;
@@ -1585,15 +1653,15 @@ public class ModuleDisplayDecorator : DecoratorBase, IDecorate, IDisposable
 					}
 					else if (strImages[index].Contains("CheckedImage"))
 					{
-						ImageViewItem imageViewItem3 = ImageViewList.FirstOrDefault((ImageViewItem p) => (p.DisplayObject as ParameterSchema.Object)?.FullName == strImages[index].Split(':')[1]);
+						ImageViewItem imageViewItem3 = ImageViewList.FirstOrDefault((ImageViewItem p) => (p.DisplayObject as SunEyeVision.SourceParameter.Object)?.FullName == strImages[index].Split(':')[1]);
 						if (imageViewItem3 != null)
 						{
 							imageViewItem3.IsCheck = true;
-							if (!imageViewItem3.IsCallBackEnable && imageViewItem3.DisplayObject is ParameterSchema.Object obj)
+							if (!imageViewItem3.IsCallBackEnable && imageViewItem3.DisplayObject is SunEyeVision.SourceParameter.Object obj)
 							{
 								obj.SetOutputFilter();
-								WeakEventManager<ParameterSchema.Object, EventArgs>.RemoveHandler(obj, "ValueChanged", ParentUI.P_ValueChanged);
-								WeakEventManager<ParameterSchema.Object, EventArgs>.AddHandler(obj, "ValueChanged", ParentUI.P_ValueChanged);
+								WeakEventManager<SunEyeVision.SourceParameter.Object, EventArgs>.RemoveHandler(obj, "ValueChanged", ParentUI.P_ValueChanged);
+								WeakEventManager<SunEyeVision.SourceParameter.Object, EventArgs>.AddHandler(obj, "ValueChanged", ParentUI.P_ValueChanged);
 								imageViewItem3.IsCallBackEnable = true;
 								ImageData imageData = obj.GetValue(ParentUI.ExecuteCount) as ImageData;
 								ParentUI.AddCheckImage(imageData, imageViewItem3.DisplayName);
@@ -1613,7 +1681,7 @@ public class ModuleDisplayDecorator : DecoratorBase, IDecorate, IDisposable
 					{
 						try
 						{
-							string text2 = (imageViewItem.DisplayObject as ParameterSchema.Object)?.FullName + text.Remove(0, strImages[0].Length);
+							string text2 = (imageViewItem.DisplayObject as SunEyeVision.SourceParameter.Object)?.FullName + text.Remove(0, strImages[0].Length);
 							if (text2 != text)
 							{
 								byte[] bytes = ByteUtil.GetBytes(text2);
@@ -1632,13 +1700,14 @@ public class ModuleDisplayDecorator : DecoratorBase, IDecorate, IDisposable
 			SelectedImage = imageViewItem;
 			return;
 		}
-		ImageViewItem imageViewItem4 = ImageViewList.FirstOrDefault((ImageViewItem p) => (p.DisplayObject as ParameterSchema.Object)?.Owner == VMModule && (p.DisplayObject as ParameterSchema.Object)?.NameA != "OutputMask");
+		ImageViewItem imageViewItem4 = ImageViewList.FirstOrDefault((ImageViewItem p) => (p.DisplayObject as SunEyeVision.SourceParameter.Object)?.Owner == VMModule && (p.DisplayObject as SunEyeVision.SourceParameter.Object)?.NameA != "OutputMask");
 		if (imageViewItem4 != null)
 		{
 			SelectedImage = imageViewItem4;
 			return;
 		}
-		VmIO relateIO = ((VMModule?.GetVmIOByType("Inputs", "IMAGE", "POINTCLOUD") as List<VmIO>)?.FirstOrDefault())?.RelateIO;
+		List<VmIO> obj2 = VMModule?.GetVmIOByType("Inputs", "IMAGE", "POINTCLOUD") as List<VmIO>;
+		VmIO relateIO = ((obj2 != null) ? obj2.FirstOrDefault() : null)?.RelateIO;
 		ImageViewItem imageViewItem5 = ImageViewList.FirstOrDefault((ImageViewItem p) => p.DisplayValue == relateIO);
 		if (imageViewItem5 != null)
 		{
@@ -1661,17 +1730,17 @@ public class ModuleDisplayDecorator : DecoratorBase, IDecorate, IDisposable
 		}
 		try
 		{
-			StringBuilder stringBuilder = new StringBuilder((SelectedImage.DisplayObject as ParameterSchema.Object)?.FullName);
+			StringBuilder stringBuilder = new StringBuilder((SelectedImage.DisplayObject as SunEyeVision.SourceParameter.Object)?.FullName);
 			ImageViewItem imageViewItem = ImageViewList.FirstOrDefault((ImageViewItem p) => p.IsBackgroundImage);
 			if (imageViewItem != null)
 			{
-				stringBuilder.Append(";BackgroundImage:").Append((imageViewItem.DisplayObject as ParameterSchema.Object)?.FullName);
+				stringBuilder.Append(";BackgroundImage:").Append((imageViewItem.DisplayObject as SunEyeVision.SourceParameter.Object)?.FullName);
 			}
 			foreach (ImageViewItem imageView in ImageViewList)
 			{
 				if (imageView.IsCheck && imageView != SelectedImage && imageView != imageViewItem)
 				{
-					stringBuilder.Append(";CheckedImage:").Append((imageView.DisplayObject as ParameterSchema.Object)?.FullName);
+					stringBuilder.Append(";CheckedImage:").Append((imageView.DisplayObject as SunEyeVision.SourceParameter.Object)?.FullName);
 				}
 			}
 			byte[] array = VMModule.UserData["CheckedImages"];
@@ -1735,7 +1804,7 @@ public class ModuleDisplayDecorator : DecoratorBase, IDecorate, IDisposable
 			}
 		}
 		System.Windows.Clipboard.SetText(text);
-		NativeMessageBox msgBox = NativeMessageBox.CreateMessageBox(AppLocalizationService.GetLang("Lang_CopySuccess"), MessageIcons.Ok, MessageButtons.NoButton);
+		HikMessageBox msgBox = HikMessageBox.CreateMessageBox(AppLocalizationService.GetLang("Lang_CopySuccess"), MessageIcons.Ok, MessageButtons.NoButton);
 		Task.Run(() =>
 		{
 			ParentUI.Dispatcher.Invoke(() =>
@@ -1755,7 +1824,7 @@ public class ModuleDisplayDecorator : DecoratorBase, IDecorate, IDisposable
 	{
 		if (VmSolution.Instance.IsRunning)
 		{
-			NativeMessageBox.Show(AppLocalizationService.GetLang("Lang_PlzLoopStop"), MessageIcons.Error);
+			HikMessageBox.Show(AppLocalizationService.GetLang("Lang_PlzLoopStop"), MessageIcons.Error);
 			return;
 		}
 		LogHelper.Info("Begin RelatedGlobalVarCommandExecute");
@@ -1778,7 +1847,7 @@ public class ModuleDisplayDecorator : DecoratorBase, IDecorate, IDisposable
 		}
 		catch (Exception ex)
 		{
-			NativeMessageBox.Show(AppLocalizationService.GetLang("绑定失败"), ex.Message, MessageIcons.Error);
+			HikMessageBox.Show(AppLocalizationService.GetLang("绑定失败"), ex.Message, MessageIcons.Error);
 		}
 	}
 
@@ -1786,7 +1855,7 @@ public class ModuleDisplayDecorator : DecoratorBase, IDecorate, IDisposable
 	{
 		if (VmSolution.Instance.IsRunning)
 		{
-			NativeMessageBox.Show(AppLocalizationService.GetLang("Lang_PlzLoopStop"), MessageIcons.Error);
+			HikMessageBox.Show(AppLocalizationService.GetLang("Lang_PlzLoopStop"), MessageIcons.Error);
 			return;
 		}
 		LogHelper.Info("Begin UnRelatedGlobalVarCommandExecute");
@@ -1800,7 +1869,7 @@ public class ModuleDisplayDecorator : DecoratorBase, IDecorate, IDisposable
 		}
 		catch (Exception ex)
 		{
-			NativeMessageBox.Show(AppLocalizationService.GetLang("解除绑定失败"), ex.Message, MessageIcons.Error);
+			HikMessageBox.Show(AppLocalizationService.GetLang("解除绑定失败"), ex.Message, MessageIcons.Error);
 		}
 	}
 
@@ -1893,7 +1962,7 @@ public class ModuleDisplayDecorator : DecoratorBase, IDecorate, IDisposable
 
 	private void SelectImageCommandExecute(object param)
 	{
-		int num = ImageViewList.Count((ImageViewItem p) => p.IsCheck);
+		int num = Enumerable.Count(ImageViewList, (ImageViewItem p) => p.IsCheck);
 		if (!(param is ImageViewItem imageViewItem))
 		{
 			return;
@@ -1902,47 +1971,47 @@ public class ModuleDisplayDecorator : DecoratorBase, IDecorate, IDisposable
 		if ((vmProcedure as IVMRun).IsRunning)
 		{
 			imageViewItem.IsCheck = !imageViewItem.IsCheck;
-			NativeMessageBox.Show(AppLocalizationService.GetLang("Lang_PlzLoopStop"), MessageIcons.Warning);
+			HikMessageBox.Show(AppLocalizationService.GetLang("Lang_PlzLoopStop"), MessageIcons.Warning);
 			return;
 		}
 		if (num > 4)
 		{
 			imageViewItem.IsCheck = false;
-			NativeMessageBox.Show(AppLocalizationService.GetLang("Lang_OverlyingImageLimitTip") + " : " + 4, MessageIcons.Warning);
+			HikMessageBox.Show(AppLocalizationService.GetLang("Lang_OverlyingImageLimitTip") + " : " + 4, MessageIcons.Warning);
 			return;
 		}
 		if (ImageDataSource == null && num >= 2 && imageViewItem.IsCheck)
 		{
 			imageViewItem.IsCheck = false;
-			NativeMessageBox.Show(AppLocalizationService.GetLang("Lang_BackgroundImageEmptyTip"), MessageIcons.Warning);
+			HikMessageBox.Show(AppLocalizationService.GetLang("Lang_BackgroundImageEmptyTip"), MessageIcons.Warning);
 			return;
 		}
-		if (num > 1 && ImageViewList.Count((ImageViewItem p) => p.IsBackgroundImage) == 0 && SelectedImage != null)
+		if (num > 1 && Enumerable.Count(ImageViewList, (ImageViewItem p) => p.IsBackgroundImage) == 0 && SelectedImage != null)
 		{
 			SelectedImage.IsBackgroundImage = true;
 			SelectedImage.IsEnable = true;
 		}
 		if (imageViewItem.IsCheck)
 		{
-			if (!imageViewItem.IsCallBackEnable && imageViewItem.DisplayObject is ParameterSchema.Object obj)
+			if (!imageViewItem.IsCallBackEnable && imageViewItem.DisplayObject is SunEyeVision.SourceParameter.Object obj)
 			{
 				obj.SetOutputFilter();
-				WeakEventManager<ParameterSchema.Object, EventArgs>.RemoveHandler(obj, "ValueChanged", ParentUI.P_ValueChanged);
-				WeakEventManager<ParameterSchema.Object, EventArgs>.AddHandler(obj, "ValueChanged", ParentUI.P_ValueChanged);
+				WeakEventManager<SunEyeVision.SourceParameter.Object, EventArgs>.RemoveHandler(obj, "ValueChanged", ParentUI.P_ValueChanged);
+				WeakEventManager<SunEyeVision.SourceParameter.Object, EventArgs>.AddHandler(obj, "ValueChanged", ParentUI.P_ValueChanged);
 				imageViewItem.IsCallBackEnable = true;
 			}
 			ImageData imageData = null;
 			if (imageViewItem.DisplayObject != null)
 			{
-				imageData = (imageViewItem.DisplayObject as ParameterSchema.Object).GetValue(ParentUI.ExecuteCount) as ImageData;
+				imageData = (imageViewItem.DisplayObject as SunEyeVision.SourceParameter.Object).GetValue(ParentUI.ExecuteCount) as ImageData;
 			}
 			if (imageData == null)
 			{
 				imageViewItem.IsCheck = false;
-				if (imageViewItem.IsCallBackEnable && imageViewItem.DisplayObject is ParameterSchema.Object obj2)
+				if (imageViewItem.IsCallBackEnable && imageViewItem.DisplayObject is SunEyeVision.SourceParameter.Object obj2)
 				{
 					obj2.RemoveOutputFilter();
-					WeakEventManager<ParameterSchema.Object, EventArgs>.RemoveHandler(obj2, "ValueChanged", ParentUI.P_ValueChanged);
+					WeakEventManager<SunEyeVision.SourceParameter.Object, EventArgs>.RemoveHandler(obj2, "ValueChanged", ParentUI.P_ValueChanged);
 					imageViewItem.IsCallBackEnable = false;
 				}
 				if (num == 2 && SelectedImage != null)
@@ -1950,7 +2019,7 @@ public class ModuleDisplayDecorator : DecoratorBase, IDecorate, IDisposable
 					SelectedImage.IsBackgroundImage = false;
 					SelectedImage.IsEnable = false;
 				}
-				NativeMessageBox.Show(AppLocalizationService.GetLang("Lang_CheckImageEmptyTip"), MessageIcons.Warning);
+				HikMessageBox.Show(AppLocalizationService.GetLang("Lang_CheckImageEmptyTip"), MessageIcons.Warning);
 				return;
 			}
 			ParentUI.AddCheckImage(imageData, imageViewItem.DisplayName);
@@ -1994,10 +2063,10 @@ public class ModuleDisplayDecorator : DecoratorBase, IDecorate, IDisposable
 			{
 				ParentUI.RemoveCheckImage(imageViewItem.DisplayName);
 			}
-			if (imageViewItem.IsCallBackEnable && imageViewItem.DisplayObject is ParameterSchema.Object obj3)
+			if (imageViewItem.IsCallBackEnable && imageViewItem.DisplayObject is SunEyeVision.SourceParameter.Object obj3)
 			{
 				obj3.RemoveOutputFilter();
-				WeakEventManager<ParameterSchema.Object, EventArgs>.RemoveHandler(obj3, "ValueChanged", ParentUI.P_ValueChanged);
+				WeakEventManager<SunEyeVision.SourceParameter.Object, EventArgs>.RemoveHandler(obj3, "ValueChanged", ParentUI.P_ValueChanged);
 				imageViewItem.IsCallBackEnable = false;
 			}
 		}
@@ -2031,15 +2100,15 @@ public class ModuleDisplayDecorator : DecoratorBase, IDecorate, IDisposable
 		IVmProcedure vmProcedure = (VMModule as IVmProcedure) ?? (VMModule.Root as IVmProcedure);
 		if ((vmProcedure as IVMRun).IsRunning)
 		{
-			NativeMessageBox.Show(AppLocalizationService.GetLang("Lang_PlzLoopStop"), MessageIcons.Warning);
+			HikMessageBox.Show(AppLocalizationService.GetLang("Lang_PlzLoopStop"), MessageIcons.Warning);
 		}
 		else
 		{
-			if (!(param is ImageViewItem imageViewItem) || ImageViewList.Count((ImageViewItem p) => p.IsBackgroundImage) == 0 || !imageViewItem.IsCheck || imageViewItem.IsBackgroundImage)
+			if (!(param is ImageViewItem imageViewItem) || Enumerable.Count(ImageViewList, (ImageViewItem p) => p.IsBackgroundImage) == 0 || !imageViewItem.IsCheck || imageViewItem.IsBackgroundImage)
 			{
 				return;
 			}
-			DialogResult dialogResult = NativeMessageBox.Show(AppLocalizationService.GetLang("Lang_ChangeBackgroundImageTip"), MessageButtons.YesOrNo, MessageIcons.Question);
+			DialogResult dialogResult = HikMessageBox.Show(AppLocalizationService.GetLang("Lang_ChangeBackgroundImageTip"), MessageButtons.YesOrNo, MessageIcons.Question);
 			if (dialogResult != DialogResult.Yes)
 			{
 				return;
@@ -2062,7 +2131,7 @@ public class ModuleDisplayDecorator : DecoratorBase, IDecorate, IDisposable
 					}
 				}
 				ImageData imageData = null;
-				imageData = ((imageViewItem2.DisplayObject == null) ? ((imageViewItem2.DisplayValue as IVmIO).GetCombinationValueByType(ParentUI.ExecuteCount) as ImageData) : ((imageViewItem2.DisplayObject as ParameterSchema.Object).GetValue(ParentUI.ExecuteCount) as ImageData));
+				imageData = ((imageViewItem2.DisplayObject == null) ? ((imageViewItem2.DisplayValue as IVmIO).GetCombinationValueByType(ParentUI.ExecuteCount) as ImageData) : ((imageViewItem2.DisplayObject as SunEyeVision.SourceParameter.Object).GetValue(ParentUI.ExecuteCount) as ImageData));
 				ParentUI.AddCheckImage(imageData, imageViewItem2.DisplayName);
 			}
 			RecordCheckedImages();

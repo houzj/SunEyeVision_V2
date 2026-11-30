@@ -282,6 +282,15 @@
           "SunEyeVision.SourceContracts": "[2.0.0-alpha.8, )",
           "SunEyeVision.SourceControls": "[2.0.0-alpha.8, )"
         }
+      },
+      "suneyevision.sourceparameter": {
+        "type": "Project",
+        "dependencies": {
+          "SunEyeVision.SourceCommon": "[2.0.0-alpha.8, )",
+          "SunEyeVision.SourceContracts": "[2.0.0-alpha.8, )",
+          "SunEyeVision.SourceControls": "[2.0.0-alpha.8, )",
+          "SunEyeVision.SourceModel": "[2.0.0-alpha.8, )"
+        }
       }
     },
     "net9.0-windows7.0/win-x64": {

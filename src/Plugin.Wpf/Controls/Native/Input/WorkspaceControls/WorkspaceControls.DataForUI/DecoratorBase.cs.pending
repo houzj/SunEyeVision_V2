@@ -5,21 +5,21 @@ using System.ComponentModel;
 using System.IO;
 using System.Linq;
 using System.Windows;
-using Apps.Data;
-using Apps.ErrorCode;
-using SunEyeVision.Plugin.Wpf.Native.Common.Localization;
-using Apps.Log;
-using SunEyeVision.Plugin.Wpf.Native.Dependencies.WindowUtilities.Extern;
-using SunEyeVision.Plugin.Wpf.Native.Composition.ParameterPresentation;
-using DirectoryBrowser;
-using SunEyeVision.Plugin.Wpf.Native.Display.PresentationControls;
-using SunEyeVision.Plugin.Wpf.Native.Numeric.Presentation.Controls;
-using VM.Core;
-using VM.PlatformSDKCS;
-using SunEyeVision.Plugin.Wpf.Native.Dependencies.View.Utility;
-using SunEyeVision.Plugin.Wpf.Native.Display.ViewUtility;
-using View.Utility.SingleInstance;
-using SunEyeVision.Plugin.Wpf.Native.Dependencies.PresentationControls.Interface;
+using SunEyeVision.SourceCommon.Data;
+using SunEyeVision.SourceCommon.ErrorCodes;
+using SunEyeVision.SourceCommon.Localization;
+using SunEyeVision.SourceCommon.Log;
+using SunEyeVision.SourceContracts;
+using SunEyeVision.SourceCommon.Controls;
+using SunEyeVision.SourceCommon.UIHelper;
+using SunEyeVision.Plugin.Wpf.Native.Common.Logging;
+using SunEyeVision.SourceCommon.DirectoryBrowser;
+using SunEyeVision.SourceCommon.Controls;
+using SunEyeVision.SourceModel.Model;
+using SunEyeVision.SourceCommon.PlatformSDKCS;
+using SunEyeVision.SourceCommon.VMUtility;
+using SunEyeVision.SourceCommon.VMUtility.SingleInstance;
+using SunEyeVision.SourceContracts;
 
 namespace SunEyeVision.Plugin.Wpf.Native.Input.WorkspaceControls.DataForUI;
 
@@ -71,7 +71,7 @@ public class DecoratorBase : NotifyPropertyChangedBase, IDecorate
 	{
 		if (vMRun.IsRunning)
 		{
-			NativeMessageBox.Show(AppLocalizationService.GetLang("Lang_OpeRun"), MessageIcons.Error);
+			HikMessageBox.Show(AppLocalizationService.GetLang("Lang_OpeRun"), MessageIcons.Error);
 			return false;
 		}
 		return true;
@@ -107,7 +107,7 @@ public class DecoratorBase : NotifyPropertyChangedBase, IDecorate
 		}
 		flag = num2 > 0;
 		bool isForbid = (list as List<IDecorate>).Any((IDecorate x) => x.DecorateSource is IVmModule { IsLoadFailed: var isLoadFailed } && isLoadFailed != false);
-		if (obj.OfType<VmModuleBaseDecorator>().Any((VmModuleBaseDecorator p) => p.DecorateSource is IVmModuleSet) && NativeMessageBox.Show(AppLocalizationService.GetLang("Lang_ConfirmDelete"), "", MessageButtons.YesOrNo, MessageIcons.Question) != DialogResult.Yes)
+		if (obj.OfType<VmModuleBaseDecorator>().Any((VmModuleBaseDecorator p) => p.DecorateSource is IVmModuleSet) && HikMessageBox.Show(AppLocalizationService.GetLang("Lang_ConfirmDelete"), "", MessageButtons.YesOrNo, MessageIcons.Question) != DialogResult.Yes)
 		{
 			return;
 		}
@@ -221,7 +221,7 @@ public class DecoratorBase : NotifyPropertyChangedBase, IDecorate
 							int level = VmGroupDecorator.GetLevel(vMGroup);
 							if (level >= 2)
 							{
-								NativeMessageBox.Show(AppLocalizationService.GetLang("Lang_GroupMuch"), MessageButtons.Normal, MessageIcons.Warning);
+								HikMessageBox.Show(AppLocalizationService.GetLang("Lang_GroupMuch"), MessageButtons.Normal, MessageIcons.Warning);
 								break;
 							}
 						}
@@ -287,7 +287,7 @@ public class DecoratorBase : NotifyPropertyChangedBase, IDecorate
 					}
 					catch (Exception ex2)
 					{
-						NativeMessageBox.Show(ex2.Message, MessageIcons.Error);
+						HikMessageBox.Show(ex2.Message, MessageIcons.Error);
 						UILogManager.logCreate("错误", ex2.Message, ifLang: false);
 						LogHelper.Error(ex2.Message);
 						Ioc.Get<IUnRedoService>()?.DeleteLastOperation();

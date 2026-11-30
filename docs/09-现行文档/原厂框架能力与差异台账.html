@@ -934,6 +934,28 @@ ROIControlBase.CompleteDraw(circleCaliperROI, rOIItemsPage);</code></pre>
     </tbody>
 </table>
 <p><strong>F. 我方契约与本条原厂语义的冲突（必须先解决再改）</strong>：<code>NativeRoiSession.ValidateAcceptanceCore</code> 对 <code>Create</code> 要求 <code>result.Affected.Count==1</code>（<code>NativeRoiSession.cs:535</code>）且「不得改动其他区域」（<code>:544-546</code>）。原厂是可变列表上的「先 Add 新项、再删旧项」，一次手势会改变多个对象。上一轮把删除逻辑塞进 <code>RoiDocumentStore.TryApply</code> 的 Create 分支后，实机立即抛 <code>单对象提案必须回传一个受影响对象</code>（错误窗口已抓，栈 <code>ValidateAcceptanceCore:535</code> ← <code>CompleteDraw:431</code>），已回退。正确做法是<b>放宽 Create 的校验语义</b>（允许同组旧项一并移除、<code>Affected</code> 列全部移除项 + 新项），而不是在文档库层私自删行。</p>
+<p><strong>G. 按 5.6 七段补齐入口与写回（2026-11-30 第二轮补证）</strong></p>
+<table>
+    <thead><tr><th>#</th><th>段</th><th>原厂实现</th><th>证据</th></tr></thead>
+    <tbody>
+        <tr><td>1</td><td>入口</td><td><code>ValueChangedCmdExecute</code>：先对所有其它 <code>ROISelecter</code> 调 <code>SelectNone()</code> → <code>DoRadioButton</code> → 整图走 <code>SelectFullScreen</code>；<code>ROIList.Count &gt;= RoiMaxNum</code> 时 <code>SelectNone</code> + 弹 <code>Lang_RoiMaxNumLimit</code>；其余 <code>DrawROIType=GetRoiModelType(roiType)</code> 且 <code>IsStateForDrawROI=DrawROIType!=null</code></td><td><code>ROISelecter.cs:1806-1838</code></td></tr>
+        <tr><td>1b</td><td>形状→模型</td><td><code>GetRoiModelType</code>：<code>Box→NormalizedRectROIModel</code>、<code>SectorRing→NormalizedCircleROIModel</code>、<code>Polygon→Avoid 时 NormalizedPolygonMaskROIModel 否则 NormalizedPolygonROIModel</code>、<code>Sector→NormalizedSectorROIModel</code>、<code>CircleCaliper→NormalizedCircleCaliperROIModel</code></td><td><code>ROISelecter.cs:1845-1875</code></td></tr>
+        <tr><td>5</td><td>写回</td><td><code>SetValue()</code>：仅 <code>AccessMode</code> 含 <code>w</code> 时写；<code>SelectRoiIcon()</code> → <code>NormalizeReversParse()</code> 序列化列表 → 与 <code>PreValue</code> 比对，变化才 <code>CurValueA=bytes</code> → <code>SetParamUnit()</code> → <code>SetRoiSeq()</code> → <code>PreExecuteRun()</code></td><td><code>ROISelecter.cs:1353-1376</code></td></tr>
+    </tbody>
+</table>
+<p><strong>七段总表（原厂 vs 我方 vs 判定）</strong></p>
+<table>
+    <thead><tr><th>#</th><th>段</th><th>原厂</th><th>我方现状</th><th>判定 / 待办</th></tr></thead>
+    <tbody>
+        <tr><td>1</td><td>入口</td><td>清其它组选中 → 判上限 → 设 <code>DrawROIType</code> + <code>IsStateForDrawROI</code></td><td><code>NativeRoiEditHost.ToggleShape</code> + <code>Activate</code>；上限在 <code>NativeRoiSession.StartDraw</code>（<code>:373</code>）</td><td>待核：是否先清另一组选中、上限提示文案</td></tr>
+        <tr><td>2</td><td>数据源</td><td>两个 <code>ROISelecter</code> 各持 <code>CurROIData</code></td><td>已按 <code>Group</code> 过滤（本批改动，未验）</td><td>已改，待实机</td></tr>
+        <tr><td>3</td><td>状态</td><td><code>IsStateForDrawROI</code> 互斥，设 <code>SelectedROI</code></td><td><code>ActivateCore</code> 按组激活</td><td>待核是否互斥</td></tr>
+        <tr><td>4</td><td>列表变更</td><td>非 Avoid：映射为空 → 清空新项前全部；卡尺继承 <code>CaliperNum</code>；Avoid 不清</td><td><code>TryApply.Create</code> 只追加；会话契约限单对象</td><td><b>未实现</b>，需先放宽契约</td></tr>
+        <tr><td>5</td><td>写回</td><td><code>SetValue</code> 序列化整表 → 端口字节</td><td><code>RoiDocumentStore.Write</code> + <code>TryApply</code></td><td>单位已对齐（像素）</td></tr>
+        <tr><td>6</td><td>显示</td><td>参数栈吃归一化、图像控件吃 <code>GetIROI</code> 像素</td><td>已改归一到 Normalized 控件（已提交）</td><td>已改，待实机</td></tr>
+        <tr><td>7</td><td>清除与上限</td><td><code>RoiMaxNum=8</code> + <code>Lang_RoiMaxNumLimit</code>；删除清选中</td><td><code>_maximumDrawItems</code> 来自组声明 + <code>DrawLimitReached</code></td><td>待核 8 与文案</td></tr>
+    </tbody>
+</table>
 <p><strong>下一步</strong>：按上表 1→4 顺序迁移；每批改完只构建受影响项目并实机验证该项，不再跨批混改。</p>
 <h2>十三、变更记录</h2>
 <ul>

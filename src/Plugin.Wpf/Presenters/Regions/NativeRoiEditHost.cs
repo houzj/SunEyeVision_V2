@@ -96,7 +96,7 @@ public sealed partial class NativeRoiEditHost : IDisposable
         {
             foreach(var group in new[]{_primaryGroup,_secondaryGroup})
             {
-                var editor=new NativeRoiEditor{Title=group==_primaryGroup?"形状":"屏蔽区",PolygonOnly=group==_secondaryGroup,
+                var editor=new NativeRoiEditor{Group=group,Title=group==_primaryGroup?"形状":"屏蔽区",PolygonOnly=group==_secondaryGroup,
                     ToolTip="先运行图像来源，再编辑区域。"};
                 if (availableShapes is not null && group==_primaryGroup)
                     editor.SetAvailableShapes(availableShapes);

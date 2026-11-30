@@ -40,13 +40,13 @@ public sealed class NativeRoiEditor : Decorator,IDisposable
     public bool HasPendingEdits=>!_disposed&&(_savedRaw?.Any(raw=>raw is not null)==true||_inputs.Any(input=>input.Raw is not null||DisplayBaseline(input)!=input.Baseline)||_polygon.HasPendingEdits);
     public NativeRoiPendingInput? CapturePendingInput()
     {
-        if(_disposed||_session is not {} session||session.CurROIData is not {} item||!HasPendingEdits)return null;
+        if(_disposed||_session is not {} session||CurrentItem is not {} item||!HasPendingEdits)return null;
         var raw=_savedRaw??_inputs.Select(input=>input.Raw??(DisplayBaseline(input)!=input.Baseline?input.Text.Text:null)).ToArray();
         return new(this,session,item,raw,_polygon.CapturePending());
     }
     public bool RestorePendingInput(NativeRoiPendingInput pending)
     {
-        if(_disposed||!ReferenceEquals(pending.Owner,this)||_session is not {IsCurrent:true} session||session.CurROIData is not {} item
+        if(_disposed||!ReferenceEquals(pending.Owner,this)||_session is not {IsCurrent:true} session||CurrentItem is not {} item
             ||pending.Group!=item.Group||pending.Id!=item.Id||pending.OriginalStamp.ScopeId!=session.Stamp.ScopeId
             ||!item.MatchesGeometry(pending.Geometry,item.AcceptedGeometry))return false;
         _projecting=true;
@@ -70,6 +70,15 @@ public sealed class NativeRoiEditor : Decorator,IDisposable
     public string? Title {get;set;}
     public bool AllowUnboundFullDomain {get;set;}=true;
     public bool PolygonOnly {get;set;}
+    /// <summary>
+    /// 本编辑器负责的区域组名（原厂每个 <c>ROISelecter</c> 各持一份 <c>CurROIData</c>，
+    /// ROI 区与屏蔽区互不串值，见 <c>ROISelecter.cs:258</c>、<c>ROISelecter_Extern.cs:5</c>）。
+    /// 为空时不过滤（兼容设计期单编辑器样例）。
+    /// </summary>
+    public string? Group {get;set;}
+    /// <summary>本组当前选中的区域；选中项属于其它组时返回 null，等价原厂各控件独立的 <c>CurROIData</c>。</summary>
+    private NativeRoiProjection? CurrentItem
+        =>_session is {} session&&session.CurROIData is {} item&&(Group is null||string.Equals(item.Group,Group,StringComparison.Ordinal))?item:null;
     /// <summary>允许绘制的形状集合，对应原厂 ROISelection；为空时退回按 PolygonOnly 的默认。</summary>
     public IReadOnlyList<string> AvailableShapes {get;private set;}=Array.Empty<string>();
     /// <summary>按声明设置可绘制形状，并让工具条按钮可见性重算。</summary>
@@ -235,7 +244,7 @@ public sealed class NativeRoiEditor : Decorator,IDisposable
         // Same-root rejection/no-op notifications must not erase the active raw transaction.
         // Explicit Bind resets this lease; a changed version/selection still projects immediately.
         if(!force&&_committing&&_session?.IsCurrent==true&&ReferenceEquals(_projectedSession,_session)
-            &&_projectedStamp==_session.Stamp&&ReferenceEquals(_projectedItem,_session.CurROIData))return;
+            &&_projectedStamp==_session.Stamp&&ReferenceEquals(_projectedItem,CurrentItem))return;
         _generation++;_resume?.Abort();_resume=null;_savedRaw=null;_suspended=!(IsLoaded||System.ComponentModel.DesignerProperties.GetIsInDesignMode(this));_projecting=true;
         try
         {
@@ -244,7 +253,7 @@ public sealed class NativeRoiEditor : Decorator,IDisposable
             _polygon.Bind(session,session?.CurROIData as NativePolygonRoiProjection);
             NativeView.IsEnabled=session?.IsCurrent==true||session is null&&PrepareInteraction is not null;
             NativeView.ImageWidth=session?.ImageWidth??0;NativeView.ImageHeight=session?.ImageHeight??0;
-            NativeView.DataContext=session is null?(PrepareInteraction is null?null:new UnboundContext(this,_generation)):new Context(this,session,_generation,session.CurROIData);
+            NativeView.DataContext=session is null?(PrepareInteraction is null?null:new UnboundContext(this,_generation)):new Context(this,session,_generation,CurrentItem);
             NativeView.ApplyTemplate();NativeView.UpdateLayout();AttachInputs();
             foreach(var input in _inputs)input.Baseline=DisplayBaseline(input);
             _projectedSession=session;_projectedItem=session?.CurROIData;_projectedStamp=session?.IsCurrent==true?session.Stamp:null;
@@ -261,7 +270,7 @@ public sealed class NativeRoiEditor : Decorator,IDisposable
         _projecting=true;
         try
         {
-            NativeView.DataContext=session is null?(PrepareInteraction is null?null:new UnboundContext(this,_generation)):new Context(this,session,_generation,session.CurROIData);
+            NativeView.DataContext=session is null?(PrepareInteraction is null?null:new UnboundContext(this,_generation)):new Context(this,session,_generation,CurrentItem);
             NativeView.UpdateLayout();AttachInputs();
             for(var i=0;i<Math.Min(raw.Length,_inputs.Count);i++)
                 if(raw[i] is {} value){_inputs[i].Raw=value;_inputs[i].Text.SetCurrentValue(TextBox.TextProperty,value);}
@@ -318,14 +327,14 @@ public sealed class NativeRoiEditor : Decorator,IDisposable
     {
         if(_disposed||_committing||_session?.IsCurrent!=true)return false;
         var session=_session;
-        if(session.CurROIData is not {} item)return _inputs.All(input=>input.Raw is null);
+        if(CurrentItem is not {} item)return _inputs.All(input=>input.Raw is null);
         if(item is NativePolygonRoiProjection)
         {
             var polygonGeneration=_generation;_committing=true;
             try
             {
                 var accepted=_polygon.TryCommit();
-                if(!_disposed&&polygonGeneration==_generation&&ReferenceEquals(_session,session)&&ReferenceEquals(session.CurROIData,item))
+                if(!_disposed&&polygonGeneration==_generation&&ReferenceEquals(_session,session)&&ReferenceEquals(CurrentItem,item))
                 {Error=_polygon.Error;if(accepted)Project(true);}
                 return accepted;
             }
@@ -336,7 +345,7 @@ public sealed class NativeRoiEditor : Decorator,IDisposable
         if(_inputs.Count!=fields.Count){Error="原区域参数栈缺少真实数值字段。";return false;}
         var inputs=_inputs.ToArray();var accepting=false;var generation=_generation;var uiGeneration=_uiGeneration;
         bool Current()=>!_disposed&&generation==_generation&&uiGeneration==_uiGeneration&&ReferenceEquals(session,_session)
-            &&session.IsCurrent&&ReferenceEquals(item,session.CurROIData);
+            &&session.IsCurrent&&ReferenceEquals(item,CurrentItem);
         var changed=new Dictionary<int,double>();var raw=(_savedRaw??inputs.Select(input=>input.Raw).ToArray()).ToArray();
         if(raw.Length!=inputs.Length){Error="区域原文与当前参数栈不匹配。";return false;}
         _committing=true;
@@ -392,7 +401,7 @@ public sealed class NativeRoiEditor : Decorator,IDisposable
     {
         var session=_session;var generation=_generation;var uiGeneration=_uiGeneration;var inputs=_inputs.ToArray();
         bool Current()=>!_disposed&&generation==_generation&&uiGeneration==_uiGeneration&&ReferenceEquals(session,_session)
-            &&session?.IsCurrent==true&&ReferenceEquals(session.CurROIData,item);
+            &&session?.IsCurrent==true&&ReferenceEquals(CurrentItem,item);
         if(!Current()||raw.Length!=inputs.Length)return;_projecting=true;
         try
         {
@@ -540,36 +549,37 @@ public sealed class NativeRoiEditor : Decorator,IDisposable
                     finally{RefreshTools();}
                 },owner.ShowInteractionFeedback);
             ROIValueChangedCommand=new CommitCommand(()=>
-            {if(!owner._disposed&&!owner._projecting&&!owner._committing&&!owner._suspended&&owner.IsLoaded&&uiGeneration==owner._uiGeneration&&owner._generation==generation&&ReferenceEquals(owner._session,session)&&ReferenceEquals(session.CurROIData,item))owner.TryCommitPending();});
+            {if(!owner._disposed&&!owner._projecting&&!owner._committing&&!owner._suspended&&owner.IsLoaded&&uiGeneration==owner._uiGeneration&&owner._generation==generation&&ReferenceEquals(owner._session,session)&&ReferenceEquals(_owner.CurrentItem,item))owner.TryCommitPending();});
         }
-        public NativeRoiProjection? CurROIData=>_session.CurROIData;
-        public bool IsHaveData=>_session.IsHaveData;
-        public bool BoxEnable_ModuleEnableA=>_session.BoxEnable_ModuleEnableA;
-        public bool SectorEnable_ModuleEnableA=>_session.SectorEnable_ModuleEnableA;
-        public bool BoxA {get=>_session.BoxA;set=>_session.BoxA=value;}
-        public bool SectorA {get=>_session.SectorA;set=>_session.SectorA=value;}
-        public bool SectorRingEnable_ModuleEnableA=>_session.SectorRingEnable_ModuleEnableA;
-        public bool SectorRingA {get=>_session.SectorRingA;set=>_session.SectorRingA=value;}
-        public bool OverSectorA {get=>_session.OverSectorA;set=>_session.OverSectorA=value;}
-        public bool UroBoxA {get=>_session.UroBoxA;set=>_session.UroBoxA=value;}
-        public bool LineBoxA {get=>_session.LineBoxA;set=>_session.LineBoxA=value;}
-        public bool SeqBoxA {get=>_session.SeqBoxA;set=>_session.SeqBoxA=value;}
-        public bool PolygonCaliperEnable_ModuleEnableA=>_session.PolygonCaliperEnable_ModuleEnableA;
-        public bool PolygonCaliperA {get=>_session.PolygonCaliperA;set=>_session.PolygonCaliperA=value;}
-        public bool SectorCaliperEnable_ModuleEnableA=>_session.SectorCaliperEnable_ModuleEnableA;
-        public bool SectorCaliperA {get=>_session.SectorCaliperA;set=>_session.SectorCaliperA=value;}
-        public bool CircleCaliperEnable_ModuleEnableA=>_session.CircleCaliperEnable_ModuleEnableA;
-        public bool CircleCaliperA {get=>_session.CircleCaliperA;set=>_session.CircleCaliperA=value;}
-        public bool LineCaliperEnable_ModuleEnableA=>_session.LineCaliperEnable_ModuleEnableA;
-        public bool LineCaliperA {get=>_session.LineCaliperA;set=>_session.LineCaliperA=value;}
-        public bool PointEnable_ModuleEnableA=>_session.PointEnable_ModuleEnableA;
-        public bool PointA {get=>_session.PointA;set=>_session.PointA=value;}
-        public bool LineEnable_ModuleEnableA=>_session.LineEnable_ModuleEnableA;
-        public bool LineA {get=>_session.LineA;set=>_session.LineA=value;}
-        public bool CircleMesEnable_ModuleEnableA=>_session.CircleMesEnable_ModuleEnableA;
-        public bool CircleMesA {get=>_session.CircleMesA;set=>_session.CircleMesA=value;}
-        public bool PolygonEnable_ModuleEnableA=>_session.PolygonEnable_ModuleEnableA;
-        public bool PolygonA {get=>_session.PolygonA;set=>_session.PolygonA=value;}
+        public NativeRoiProjection? CurROIData=>_owner.CurrentItem;
+        private NativeRoiProjection? Item=>_owner.CurrentItem;
+        public bool IsHaveData=>Item is not null;
+        public bool BoxEnable_ModuleEnableA=>Item is NativeBoxRoiProjection;
+        public bool SectorEnable_ModuleEnableA=>Item is NativeSectorRoiProjection;
+        public bool BoxA {get=>Item is NativeBoxRoiProjection;set=>_session.BoxA=value;}
+        public bool SectorA {get=>Item is NativeSectorRoiProjection;set=>_session.SectorA=value;}
+        public bool SectorRingEnable_ModuleEnableA=>Item is NativeRingRoiProjection;
+        public bool SectorRingA {get=>Item is NativeRingRoiProjection;set=>_session.SectorRingA=value;}
+        public bool OverSectorA {get=>Item is NativeOverSectorRoiProjection;set=>_session.OverSectorA=value;}
+        public bool UroBoxA {get=>Item is NativeRectVariantRoiProjection v&&v.Kind=="uro-box";set=>_session.UroBoxA=value;}
+        public bool LineBoxA {get=>Item is NativeRectVariantRoiProjection v&&v.Kind=="line-box";set=>_session.LineBoxA=value;}
+        public bool SeqBoxA {get=>Item is NativeRectVariantRoiProjection v&&v.Kind=="seq-box";set=>_session.SeqBoxA=value;}
+        public bool PolygonCaliperEnable_ModuleEnableA=>Item is NativePolygonCaliperRoiProjection;
+        public bool PolygonCaliperA {get=>Item is NativePolygonCaliperRoiProjection;set=>_session.PolygonCaliperA=value;}
+        public bool SectorCaliperEnable_ModuleEnableA=>Item is NativeSectorCaliperRoiProjection;
+        public bool SectorCaliperA {get=>Item is NativeSectorCaliperRoiProjection;set=>_session.SectorCaliperA=value;}
+        public bool CircleCaliperEnable_ModuleEnableA=>Item is NativeCircleCaliperRoiProjection;
+        public bool CircleCaliperA {get=>Item is NativeCircleCaliperRoiProjection;set=>_session.CircleCaliperA=value;}
+        public bool LineCaliperEnable_ModuleEnableA=>Item is NativeLineCaliperRoiProjection;
+        public bool LineCaliperA {get=>Item is NativeLineCaliperRoiProjection;set=>_session.LineCaliperA=value;}
+        public bool PointEnable_ModuleEnableA=>Item is NativePointRoiProjection;
+        public bool PointA {get=>Item is NativePointRoiProjection;set=>_session.PointA=value;}
+        public bool LineEnable_ModuleEnableA=>Item is NativeLineRoiProjection;
+        public bool LineA {get=>Item is NativeLineRoiProjection;set=>_session.LineA=value;}
+        public bool CircleMesEnable_ModuleEnableA=>Item is NativeCircleMesRoiProjection;
+        public bool CircleMesA {get=>Item is NativeCircleMesRoiProjection;set=>_session.CircleMesA=value;}
+        public bool PolygonEnable_ModuleEnableA=>Item is NativePolygonRoiProjection;
+        public bool PolygonA {get=>Item is NativePolygonRoiProjection;set=>_session.PolygonA=value;}
         // 会话侧尚无这四种形状的绘制实现（NativeRoiScene 无对应成员），槽位存在但恒为未选中；
         // 一旦有工具声明这些形状，需先补会话绘制再放开，不允许静默画不出东西。
         public bool DoubleBoxA{get=>false;set{}}
@@ -577,20 +587,22 @@ public sealed class NativeRoiEditor : Decorator,IDisposable
         public bool MatrixCircleA{get=>false;set{}}
         public bool CoordinateA{get=>false;set{}}
         public bool FullScreenEnableA=>!_owner.PolygonOnly&&_session.FullScreenEnableA;
-        public bool FullScreen_ModuleEnableA=>_session.FullScreen_ModuleEnableA;
-        public bool FullScreenA {get=>_session.FullScreenA;set=>_session.FullScreenA=value;}
-        public bool Line_ModuleEnableA=>_session.Line_ModuleEnableA;
-        public bool Point_ModuleEnableA=>_session.Point_ModuleEnableA;
-        public bool CircleMes_ModuleEnableA=>_session.CircleMes_ModuleEnableA;
-        public bool LineCaliper_ModuleEnableA=>_session.LineCaliper_ModuleEnableA;
-        public bool CircleCaliper_ModuleEnableA=>_session.CircleCaliper_ModuleEnableA;
-        public bool SectorCaliper_ModuleEnableA=>_session.SectorCaliper_ModuleEnableA;
-        public bool PolygonCaliper_ModuleEnableA=>_session.PolygonCaliper_ModuleEnableA;
-        public bool OverSector_ModuleEnableA=>_session.OverSector_ModuleEnableA;
-        public bool UroBox_ModuleEnableA=>_session.UroBox_ModuleEnableA;
-        public bool LineBox_ModuleEnableA=>_session.LineBox_ModuleEnableA;
-        public bool SeqBox_ModuleEnableA=>_session.SeqBox_ModuleEnableA;
-        public bool IsAvoid=>_session.IsAvoid;
+        // 整图只属于主绘制组（原厂 FullScreenEnable 仅在主 ROISelecter 上开启，屏蔽区为 False）。
+        public bool FullScreen_ModuleEnableA=>!_owner.PolygonOnly&&_session.FullScreen_ModuleEnableA;
+        public bool FullScreenA {get=>!_owner.PolygonOnly&&_session.FullScreenA;set=>_session.FullScreenA=value;}
+        public bool Line_ModuleEnableA=>Item is NativeLineRoiProjection;
+        public bool Point_ModuleEnableA=>Item is NativePointRoiProjection;
+        public bool CircleMes_ModuleEnableA=>Item is NativeCircleMesRoiProjection;
+        public bool LineCaliper_ModuleEnableA=>Item is NativeLineCaliperRoiProjection;
+        public bool CircleCaliper_ModuleEnableA=>Item is NativeCircleCaliperRoiProjection;
+        public bool SectorCaliper_ModuleEnableA=>Item is NativeSectorCaliperRoiProjection;
+        public bool PolygonCaliper_ModuleEnableA=>Item is NativePolygonCaliperRoiProjection;
+        public bool OverSector_ModuleEnableA=>Item is NativeOverSectorRoiProjection;
+        public bool UroBox_ModuleEnableA=>Item is NativeRectVariantRoiProjection v&&v.Kind=="uro-box";
+        public bool LineBox_ModuleEnableA=>Item is NativeRectVariantRoiProjection v&&v.Kind=="line-box";
+        public bool SeqBox_ModuleEnableA=>Item is NativeRectVariantRoiProjection v&&v.Kind=="seq-box";
+        // 屏蔽区固定 Avoid（原厂 ROISelecter_Extern 的 SelectType=Avoid）。
+        public bool IsAvoid=>_owner.PolygonOnly||_session.IsAvoid;
         public bool Is3DROI=>false;
         public string ROISelectionA=>_owner.AvailableShapes.Count!=0
             ?string.Join(" ",_owner.AvailableShapes)

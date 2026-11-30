@@ -1,3 +1,12 @@
+**2026-11-30 逆向对标技能改造 + ROI/屏蔽区四项迁移（按七段链路取证后实施）**：
+- **技能**：`SKILL.md` 把工具表拆成「原生 / 托管结构层 / 托管语义层 / 手工 headless / 实机」五行，写明 REA 托管视图（`inspect_managed_artifact`、`inspect_managed_members`）能给结构与调用边但**不反编译 C#**、`path` 必须以 `/` 开头且落在当前盘、托管 DLL 交给 Ghidra 会报 `managed_target_unsupported`；新增 §5.6「交互链路七段清单」（入口/数据源/状态/列表变更/写回/显示/清除上限）与反例；§7 增加「公式对但链路错」「把原厂可变列表塞进单对象提案」两条；§9 增加 9.0 门禁（七段未落文档不得改码）。
+- **取证补充**：`ValueChangedCmdExecute`（`ROISelecter.cs:1806-1838`）先清其它组选中→判上限→设 `DrawROIType`+`IsStateForDrawROI`；`GetRoiModelType`（`:1845-1875`）；`SetValue`（`:1353-1376`）序列化整表写端口。台账 12.12 增补 E/F/G。
+- **迁移四项**：①`NativeRoiEditor` 增 `Group` 与 `CurrentItem`，`Context` 的 `CurROIData`/`IsHaveData`/各形状生效态改为按组过滤，`NativeRoiEditHost` 建 editor 时传组名 → 屏蔽区不再显示 ROI 的参数；②`RoiDocumentStore.TryApply` 的 `Create` 对非屏蔽组先清同组旧项、并把最后一条同 kind 的 `caliper-num` 继承给新项（原厂 `ClearOldROI`），屏蔽组不清；③`NativeRoiSession.ValidateAcceptanceCore` 的 `Create` 放宽为「新对象 + 同组被移除项」，`Replace` 仍严格单对象，消除上一轮 `单对象提案必须回传一个受影响对象`；④`SliderArrangeFloat.xaml` 给 `T1/T2` 补 `Text=StartValue/EndValue` 双向绑定，消除原厂 `Text==""` 触发器的恒红边框。
+- **形状集合核对**：圆查找声明 `Box/CircleCaliper/SectorCaliper` 三个（`tools/SunEyeVision.CircleFind/CircleFindRoi.cs`），加 `FullScreenEnable=True` 的整图按钮共 4 个，与实机一致，无需改动。
+- **实机自检（Release）**：再画一次（矩形/卡尺）会替换同组旧项而非并存；新项位置尺寸与拖拽一致；展开 ROI 参数后输入框边框为正常灰黑（无红框），矩形读数 中心X=180.37/Y=310.90/宽=94.70/高=135.83/角度=0.00；选中主组时屏蔽区行下方不再出现参数。
+- **待人工验收**：屏蔽区画多边形（可多个、与 ROI 参数互不串）、三种卡尺的宽高红框、切换形状后清空同组的表现、数量达 8 的提示文案。
+- 构建：`Plugin.Wpf`、`UI` 均 0 错误。
+
 **2026-11-30 ROI 回显位置/尺寸错 + caliper-num 类型异常（两个独立根因，均已修）**：
 - 现象一：绘制落库值正确（实测圆心 `0.4342,0.4008` = 鼠标落点、半径 `0.1268` = 拖拽距离，`session=800x600`、`page=800x600`、`radio=0.625` 全部相符），但图像上的图形位置与尺寸全错、圆卡尺几乎不可见。
 - 根因一（显示值域不一致）：`NativeRoiProjection` 把像素几何按 `/ImageWidth`、`/ImageHeight` 输出成 0–1，而 `ROITempConverter` 按接口选中的 `CircleCaliperROI` 等控件，其样式（`circlecaliperroistyle.xaml:10-16`）直接按**像素**绑定 → `ContainerWidth = Radius × radio × 2` 只有 0.x，位置也缩到左上。原厂是两份数据：参数栈吃归一化（`ROICircleCaliper.CenterX × ImageWidth`，`Apps.XmlUI.ParamTabControl/CircleCaliperROIStack.xaml:22-27`），图像控件吃 `GetIROI(w,h)` 乘出来的像素值（`Apps.XmlParser.ParamTab/ROICircleCaliper.cs:25-36`）。

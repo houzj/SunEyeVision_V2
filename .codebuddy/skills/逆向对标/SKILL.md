@@ -104,20 +104,40 @@ Select-String -Path docs/07-工具逆向/decompiled/Lang/zh-cn.xaml -Pattern 'Ta
 
 > **适配版本＝Ghidra 12.1.4**（REA 内置的就是它）。12.2 **不是适配版本**，即使把本机那份残缺解压补全也不要切过去；版本只认 12.1.4。
 
-| 用途 | 首选 | 版本与坑 |
-|---|---|---|
+| 目标 | 能取到哪一层 | 首选工具 | 已知限制（实测） |
+|---|---|---|---|
 | **原生 C++**（算法库、模块 dll） | **REA MCP**：`mcp__rea__open_binary` → `binary_overview` / `inspect_native_exports` / `inspect_analysis_view` / `analyze_function` / `decompile_all` / `list_strings` | REA **自带适配版本 Ghidra 12.1.4** headless，不需要设 `JAVA_HOME`。**不要自备 Ghidra 12.2**：它既不是适配版本，本机 `.tools\ghidra\ghidra_12.2_PUBLIC` 与 `.tools\ghidra-full\` 还是残缺解压（只有 `Ghidra\`、`docs\`，没有 `support\analyzeHeadless.bat`），照它跑会「无输出」，极易误判成 Ghidra 不可用 |
 | 手工 headless（REA 不可用时才用） | `E:\SunEyeVision_V2\.tools\ghidra-12.1.4-full\ghidra_12.1.4_PUBLIC\support\analyzeHeadless.bat`，`JAVA_HOME=E:\SunEyeVision_V2\.tools\jdk21-full\jdk-21.0.13.0.2+1` | 版本固定 **12.1.4 + JDK21**（Ghidra 12.x 不支持 JDK8/11）；先 `ls support\` 确认安装完整再判断能力 |
-| 托管 .NET | 已反编译树 `docs/07-工具逆向/decompiled/Managed/`；需新反编译用 JEB / dnSpy | 证据落 `文件:行号`，与既有目录同构 |
+| **托管 .NET 结构层** | SHA256、MVID、CLI 头、元数据表行数、类型/字段/方法签名、`call_edges`、`field_accesses`、`#US` 字符串字面量 | `mcp__rea__inspect_managed_artifact`（先 `detail:"summary"`）、`inspect_managed_members`（用 `type_names` 收窄） | **不反编译 C#**（官方 limitation 原文：did not decompile C#）；`path` 必须以 `/` 开头并解析到**当前盘**（`/C:/…` 被拼成 `d:\C:\…`），C 盘原厂件先复制到工作区临时目录再分析，用完删除 |
+| **托管 .NET 语义层**（逐行行为） | 可读方法体、赋值与调用顺序 | 已反编译树 `docs/07-工具逆向/decompiled/**`（首选）；缺文件用 JEB / ILSpy 补 | 证据落 `文件:行号`。**托管 DLL 不要交给 Ghidra**：`search_procedures` / `procedure_pseudo_code` 回 `provider_unavailable: managed_target_unsupported`，这是能力边界，不是工具坏了 |
 | 实机界面 | `E:\SunEyeVision_V2\.tools\agent-desktop\agent-desktop.cmd`（`launch` / `snapshot` / `find` / `click` / `set-value` / `press` / `screenshot`） | **只能用 PowerShell 调用**：Git Bash 会把 `D:\…` 改成 `D:/…` → `launch` 报 `INVALID_ARGS: use a full path … drive + backslash`。`AGENT_DESKTOP_HOME` 指到工作区内目录；若报 `lock directory owner is neither this process's token owner nor its token user`，是 `C:\ProgramData\agent-desktop\<SID>\interaction.lock` 曾被管理员会话创建（owner=`BUILTIN\Administrators`），把该 SID 目录改名后重试（agent-desktop 会用当前令牌重建） |
 
 **补证顺序：先复用，再补取**
 
 1. **先查已有资产**：`docs/07-工具逆向/`（证据文档、`decompiled/`、`evidence.json`）、`docs/collaboration/acceptance/`、`.testdata/agent-desktop/` 下的现成方案与截图。已有结论直接引用，**不重复取证**。
-2. 缺「托管语义」→ 查已反编译树；文件缺了才反编译。
-3. 缺「原生语义」→ REA 打开**具体模块 dll**（不要一上来开 52MB 的公共依赖），先 `inspect_native_exports` 找工厂/入口，再顺 vtable 与调用链逐个反编译。
-4. 缺「实机行为」→ agent-desktop 驱动，截图必须带版本 + 方案 + 操作 + 观察状态。
-5. **REA 的 Ghidra 会话是临时库，关闭即丢**：分析结论必须当轮落文档（模块 sha256 + 地址 `0x…` + 函数名 + 导出的 C++ 签名），否则下次要整段重跑。
+2. **缺「托管结构」**（有哪些类型/成员、谁调用谁、加载了哪些字符串）→ 先用 REA 托管视图：`inspect_managed_artifact` 定身份（SHA256 + MVID），`inspect_managed_members` + `type_names` 取签名、`call_edges`、`field_accesses`、`#US` 字面量。**这一层能快速定位"该看哪个方法"，但不能替代源码。**
+3. **缺「托管语义」**（方法体逐行做什么、赋值顺序、默认值）→ 查已反编译树 `docs/07-工具逆向/decompiled/**`；文件缺了用 JEB / ILSpy 补，落盘到同构目录并记录源程序集 SHA256。
+4. **缺「原生语义」** → REA 打开**具体模块 dll**（不要一上来开 52MB 的公共依赖），先 `inspect_native_exports` 找工厂/入口，再顺 vtable 与调用链逐个反编译。
+5. **缺「实机行为」** → agent-desktop 驱动，截图必须带版本 + 方案 + 操作 + 观察状态。
+6. **REA 会话是临时库，关闭即丢**：分析结论必须当轮落文档（模块 sha256 + 地址 `0x…` + 函数名 + 导出的 C++ 签名；托管侧记录 MVID + `evidence_id`），否则下次要整段重跑。
+
+### 5.6 交互链路七段清单（一次手势/一次点击必须取全，缺段不得进入实施）
+
+任何「用户操作 → 界面/数据变化」的迁移，按下列七段各取一条证据；**任一段空缺即视为未取证**，不得声称"已对齐"。
+
+| # | 段 | 必须回答 | 典型证据 |
+|---|---|---|---|
+| 1 | 入口 | 哪个事件/命令触发？触发前有哪些前置判定（能否绘制、是否已达上限、是否被别的组占用）？ | 按钮 Command、`MouseDown` 入口、`CanExecute` |
+| 2 | 数据源 | 这次操作读写的是**哪一个对象**？同屏是否还有外观相似的第二实例（例如 ROI 区与屏蔽区各持一份 `CurROIData`）？ | 属性名 + 构造/赋值点、`Binding` 的 Source |
+| 3 | 状态 | 操作前后哪些开关/标志变化？谁负责互斥（同一时刻只允许一个组处于绘制态）？ | `IsStateForDrawROI` 一类 setter |
+| 4 | 列表变更 | 新增/替换/清除的**精确规则**：按什么比较（类型？label？id？）、清几条、顺序、是否继承旧值、上限多少 | `ClearOldROI` / `ReplaceOldROI` / 上限常量 + 调用顺序 |
+| 5 | 写回 | 值最终写到哪个字段/文件？单位是像素还是 0–1？默认值由谁给 | 提交方法 + 字段写入点 |
+| 6 | 显示 | 回读时用什么换算变回界面？参数区与图像区是否吃**同一份**数据（很可能一个吃归一化、一个吃像素） | `GetIROI` 一类回读 + 控件样式绑定 |
+| 7 | 清除与上限 | 达上限的表现（提示文案/回滚）、删除后的选中态、整图/空集合兜底 | 上限分支 + 删除回执 |
+
+**反例（2026-11-30 ROI 链，真实返工）**：只取了第 3、5 段（控件内部手势与归一化公式）就判定"已同构"，漏了第 2 段（ROI 区与屏蔽区各持一份 `CurROIData`）、第 4 段（`InitMap` 在 `SelectType` 单值时映射为空 → `ClearOldROI` 清空同组前项）、第 6 段（参数栈吃归一化、图像控件吃像素）。结果落库值正确、界面位置尺寸全错、屏蔽区串值、输入框红框。**七段齐了再谈实施。**
+
+**门槛**：七段证据先落到 `docs/collaboration/acceptance/<主题>.md` 或台账对应小节，**先落再改**；每处改码都要引用所在段的证据行。
 
 ## 6 已验证的原厂核心机制（可直接引用，不必重查）
 
@@ -169,6 +189,8 @@ Select-String -Path docs/07-工具逆向/decompiled/Lang/zh-cn.xaml -Pattern 'Ta
 | **参数页只验结构不验操作** | 页签数、行集合、模板键、`displayType` 全绿，但真实程序里单选点不动、开关一点就红框——因为宿主写入链在抛异常并被转成行级 `EditError` | 参数页/结果页的**可操作项必须在真实节点会话里点一遍**（`DivideImageParameterInteractionTests` / `ParameterPageProbe` 模式）。结构断言只能证明“画出来了”，不能证明“能用” |
 | **取证拿错模块** | 同一功能在原厂常有两个模块：`IMVSPixelCountModu`（`ToolItemInfo.xml` 里 `isVisible=false`，工具箱隐藏）与 `IMVSPixelCountModuVA`（用户实际看到的）。按隐藏那个取证会得出“原厂只有两个阈值、结果表两列一行”，与已对齐的 32 区间模型完全相反，差点推翻正确实现 | 取证前先读该模块 `ToolItemInfo.xml`：核对 `isVisible`、`priority`、名称后缀（`VA`/变体），再与本方 Catalog 名称、顺序比对，确认是**同一身份**的模块才写结论 |
 | **同一 id 出现在多份 Schema 就按 `Single` 取** | 已知两处同源缺陷：`CandidateInputValidation:41-42`（编辑期校验）与 `DocumentSession.ReferenceSelections:38-42`（打开绑定/订阅时的来源查询），都用 `Single` 跨「执行 + 设置 + 显示」三份 Schema 解析端口，而执行契约**故意**把参数以可选副本写进去（`ManifestCompiler.ExecutionSchema:207-214`）。表现分别是“任何参数写入都抛 `Sequence contains more than one matching element`（点不动/红框）”和“点绑定就报‘目标字段缺失或正式声明身份不唯一’” | 多份声明是设计不是脏数据。按**最具体的声明**取：设置契约（参数行实际编辑的那份）→ 显示契约 → 执行契约（输入端口）；禁用 `Single` 做跨 Schema 解析。凡新增“按字段 id 找端口”的调用点，都按这条写 |
+| **公式对但链路错**（2026-11-30 ROI） | 逐行抄对了 `CircleCaliperROI.cs:248-261` 的归一化公式，落库值实测与鼠标落点完全一致，就判定"绘制已同构"；实际漏了数据源分组、清除规则、显示值域三处，界面位置尺寸全错 | 公式只覆盖七段里的第 5 段。**先做题干链路表（5.6 七段），再抄公式**；落库正确不等于界面正确，必须另取"回读换算"证据 |
+| **把原厂的可变列表操作塞进单对象提案** | 原厂绘制完成是「先 `ROIList.Add`，再 `ClearOldROI` 删旧」，一次手势改多项；我把它塞进 `RoiDocumentStore.TryApply` 的 `Create` 分支，实机立刻抛 `单对象提案必须回传一个受影响对象`（`NativeRoiSession.cs:535`） | 遇到"原厂一次改多项、我方契约只接受单对象"时，**先改契约语义（放宽校验并明确 `Affected` 含义），再实施**；不要在文档库层私自删行绕过校验 |
 
 ## 8 交付物格式
 
@@ -188,6 +210,12 @@ Select-String -Path docs/07-工具逆向/decompiled/Lang/zh-cn.xaml -Pattern 'Ta
 
 ## 9 完成检查
 
+### 9.0 门禁（先过这一条，否则不许改码）
+
+- [ ] **本次涉及的每条链，5.6 七段各有证据行并已落文档**（台账/acceptance）。缺任一段 → 只允许继续取证，不允许改码
+- [ ] 每处改动都能立刻说出"它对应哪一段的哪一行"；说不出 → 停手补证
+- [ ] 涉及"原厂一次改多项、我方单对象/单值契约"时，已先写明契约怎么改，再动实现（不在下层私自绕过校验）
+
 - [ ] 每条结论都有 `文件:行号`
 - [ ] 本轮每个"决定行为"的改动都能指到证据行；确实无法取证的改动已标注"待取证"并单列，不混在"已对齐"里
 - [ ] 文档区分"已证实 / 待取证"
@@ -203,6 +231,7 @@ Select-String -Path docs/07-工具逆向/decompiled/Lang/zh-cn.xaml -Pattern 'Ta
 - [ ] 声明通道已确认（manifest / 嵌入 XML / 表驱动），未把"通道不同"当成"未对齐"
 - [ ] 规模、引用数、行号为本轮**实测**，未沿用历史数字
 - [ ] 原生证据带**模块 sha256 + 地址 `0x…`**（REA/Ghidra 会话是临时库，不落盘就等于没取）
+- [ ] 托管结构层证据带 **SHA256 + MVID + `evidence_id`**；"成员存在/调用边存在"只能证明结构，逐行行为结论仍须落到 `decompiled/` 的 `文件:行号`
 
 ### 9.2 判断依据
 

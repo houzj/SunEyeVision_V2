@@ -532,16 +532,26 @@ public sealed partial class NativeRoiSession : INotifyPropertyChanged,IDisposabl
         }
         else if(proposal is RoiEditProposal.Create or RoiEditProposal.Replace)
         {
-            if(result.Affected.Count!=1)throw new InvalidOperationException("单对象提案必须回传一个受影响对象。");
-            var target=result.Affected[0];
+            // 原厂单条区域语义（ROISelecter.cs:2548-2571）：主组绘制完成会先 Add 新项、再清掉同组旧项，
+            // 屏蔽区（ROISelecter_Extern）不清。因此 Create 允许「新对象 + 同组被移除项」，
+            // Replace 仍只允许单对象、不得改身份。
+            if(result.Affected.Count==0)throw new InvalidOperationException("单对象提案必须回传一个受影响对象。");
             var group=proposal is RoiEditProposal.Create create?create.Group:((RoiEditProposal.Replace)proposal).Target.Group;
             var geometry=proposal is RoiEditProposal.Create created?created.Geometry:((RoiEditProposal.Replace)proposal).Geometry;
+            var target=result.Affected.FirstOrDefault(candidate=>snapshot.Items.Any(row=>row.Group==candidate.Group&&row.Id==candidate.Id))
+                ??throw new InvalidOperationException("接纳回执未包含新对象。");
+            var removed=result.Affected.Where(candidate=>candidate!=target).ToArray();
             if(target.Group!=group)throw new InvalidOperationException("接纳对象所属组不符。");
-            if(proposal is RoiEditProposal.Replace replace&&target!=replace.Target)throw new InvalidOperationException("替换不得更改对象身份。");
+            if(proposal is RoiEditProposal.Replace replace&&(target!=replace.Target||removed.Length>0))
+                throw new InvalidOperationException("替换不得更改对象身份或移除其他对象。");
+            if(removed.Any(candidate=>candidate.Group!=group||snapshot.Items.Any(row=>row.Group==candidate.Group&&row.Id==candidate.Id)))
+                throw new InvalidOperationException("单条创建只能移除同组且不再存在的区域。");
             if(proposal is RoiEditProposal.Create&&current.Items.Any(row=>row.Id==target.Id))throw new InvalidOperationException("创建必须分配全新身份。");
             var row=snapshot.Items.SingleOrDefault(row=>row.Group==target.Group&&row.Id==target.Id);
             if(row is null||!row.Enabled||!row.Visible||!SameGeometry(row.Geometry,geometry))throw new InvalidOperationException("接纳回执未安装完整可编辑候选几何。");
-            var before=current.Items.Where(row=>proposal is not RoiEditProposal.Replace replaced||row.Group!=replaced.Target.Group||row.Id!=replaced.Target.Id).ToArray();
+            var removedKeys=removed.Select(candidate=>new RoiEditTarget(candidate.Group,candidate.Id)).ToHashSet();
+            var before=current.Items.Where(row=>(proposal is not RoiEditProposal.Replace replaced||row.Group!=replaced.Target.Group||row.Id!=replaced.Target.Id)
+                &&!removedKeys.Contains(new(row.Group,row.Id))).ToArray();
             var after=snapshot.Items.Where(row=>row.Group!=target.Group||row.Id!=target.Id).ToArray();
             if(!SameItems(before,after))throw new InvalidOperationException("单对象编辑不得改动其他区域。");
         }

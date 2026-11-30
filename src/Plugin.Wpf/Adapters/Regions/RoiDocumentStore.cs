@@ -151,11 +151,32 @@ public sealed class RoiDocumentStore : INativeRoiEditDocument
             switch (proposal)
             {
                 case RoiEditProposal.Create create when create.Group == group:
+                {
+                    var geometry = create.Geometry;
+                    var kind = geometry.Get<string>("kind");
+                    // 原厂 ROISelecter.ClearOldROI（ROISelecter.cs:2548-2571）：主组非 Mul 时清空新项之前的
+                    // 全部旧项（AddROI 已把新项放到末尾，等价「只保留最新一条」）；映射为空即 SelectType 单值，
+                    // 圆查找 SelectType=Single（IMVSCircleFindModuAlgorithmTab.xml:20）就走这条。
+                    // 屏蔽区（ROISelecter_Extern，PolygonOnly）重写为空实现，永不清除。卡尺继承旧 CaliperNum（:2572-2575）。
+                    if (!Groups[index].PolygonOnly)
+                    {
+                        var previous = rows.Where(row => row.Get<RecordValue>("shape").Get<string>("kind") == kind).LastOrDefault();
+                        if (previous is not null
+                            && previous.Get<RecordValue>("shape").Contains("caliper-num")
+                            && geometry.Contains("caliper-num"))
+                        {
+                            var values = RoiGeometryEditing.Values(geometry);
+                            values["caliper-num"] = previous.Get<RecordValue>("shape").Get<long>("caliper-num");
+                            geometry = RoiGeometryEditing.Checked(values);
+                        }
+                        rows.Clear();
+                    }
                     var id = Guid.NewGuid();
-                    rows.Add(RoiDocumentValue.Item(id, _itemNames[index], RoiShapeProjection.FromNative(create.Geometry)));
+                    rows.Add(RoiDocumentValue.Item(id, _itemNames[index], RoiShapeProjection.FromNative(geometry)));
                     coverage = RoiDocumentValue.Explicit;
                     selection = new RoiEditSelection.Select(new(group, id));
                     break;
+                }
                 case RoiEditProposal.Replace replace when replace.Target.Group == group:
                     var at = rows.FindIndex(row => row.Get<string>("id") == replace.Target.Id.ToString("N"));
                     if (at < 0) throw new ArgumentException("区域已不存在。");

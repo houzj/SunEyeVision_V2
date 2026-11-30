@@ -1,3 +1,18 @@
+**2026-11-30 GateWay 通信族迁移（用户决定整块迁、带原生库）**：
+- 决策：用户选择「整块迁 + 随产品分发原厂原生库」。证据：`GatewaySdkDefine.cs:656-680` 的模块清单是 TcpClient/TcpServer/Udp/Serial/Modbus/三菱/基恩士/欧姆龙/汇川/松下/EIP，
+  即「全局通信」按设备类型决定客户端或服务端角色；`GateWayServer/NativeMethods.cs:12-27` 用 `DllImport` 调
+  `GW-PlatformSDK.dll`(506KB) 与 `GatewayProxy.dll`，二者是协议栈本体，行为与原厂一致就必须带上。
+- 已落地（提交 `428143415`、`3b0e1f4f6`）：
+  1) `GateWayCommonLib`（7 文件 1409 行）→ `src/SourceCommon/GateWay/CommonLib`
+  2) `GateWayServer`（9 文件 2918 行）→ `src/SourceCommon/GateWay/Server`；**关键**：`MarshalAs(MarshalType="GateWayServer.UTF8Marshaler")` 是字符串引用，命名空间中性化后必须同步改写 12 处，否则运行时封送失败
+  3) `GateWay.Base.Xml`(17) / `GatwWay.Interface`(32) / `GateWay.Data`(54) / `GateWay.Util` 用到的子集（Security/Reflection/Compress/StringUtil/ActivatorWrap/ByteUtil/StringParser/MemoryHelper/ExternalCallHelper/NativeMethods）→ `src/SourceCommon/GateWay/*`
+  4) `GateWay.Localization` 的 `LangResource`/`RenderingEventManager`/`LangCvt`/`LanguageDefine`/`ResourceBinding` → `SunEyeVision.SourceCommon.GateWay.Localization`（与本方 Plugin.Wpf 的 LangResource 实现不同，单列命名空间不覆盖）
+  5) `GateWay.Xml` 整块（113 类 + 44 XAML）→ `src/Plugin.Wpf/Controls/Native/Input/GateWay/Xml`（原件把数据类与 WPF 控件放同一程序集，`AddressDataSet` 直接引用 `AddressGridControl`，故整体放 UI 层，不额外分层）
+- 归一要点（实测）：XAML 的 `System.Windows.Interactivity`→`Microsoft.Xaml.Behaviors`、`Microsoft.Expression.Interactivity.Core`→`Microsoft.Xaml.Behaviors.Core`、`HikVision.Utility.Convert`→本方转换器命名空间；反编译 `.xaml.cs` 的 `_CreateDelegate` 剥除 6 处；`SubTreeView.xaml` 的 `EventSetter` 移到 `Style.Triggers` 之前（WPF 属性元素顺序规则）；`Plugin.Wpf` 加 `System.IO.Ports 9.0.0`。
+- 未完成（下一步）：`GateWayFrameworkMain` 依赖 **`GateWayFrameworkData`（57 文件，同 `GateWayFramework` 命名空间）**、`HikVision.Controls.TreeViewScrollToBottomBehavior`（GateWay.Control）、`Microsoft.Windows.Themes.Aero` 主题引用、89 个 png 资源与 3 个 DataTemplate 字典；资源 URI 形如 `/GateWayFrameworkMain;component/Resources/x.png` 需改指本方程序集。
+- 验证：`Plugin.Wpf` Debug、`SunEyeVision.slnx` Release `-t:Rebuild` 均 0 错误；WorkspaceControls 仍 112 pending（画布块待 #141 完成后按 #61 清单转正）。
+- 原生库部署（x64）尚未加入输出目录，待 FrameworkMain 落地后一并接。
+
 **2026-11-30 画布整块阻塞查明：唯一门禁是 GateWay 通信族（含原厂原生 SDK）**：
 - 本轮按 #61 四项清单把结果视图 + 装饰器族 + 画布 N1 + 参数配置窗口共 51 文件整块转正，逐层收敛后**只剩一组 C# 与一个 XAML 错误**，其余全部可编译：`x:Name` 归一（`imageView`/`imageViewIn`/`m_HikHistogram`）、`Apps.Data.`→`SourceCommon.Data.`、`OpenFileDialog` 二义（`DirectoryBrowser` 版与参数层同名类，需全限定）、`ParamSubscribeWindow`/`MessageIcons` 别名等，均已在临时树中验证修好。
 - 硬门禁：`GlobalCommunication.xaml:155` 的 `<gw:MainArea/>`（`MC3074`，`GateWayFrameworkMain` 未迁）。依赖链为

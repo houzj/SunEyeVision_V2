@@ -158,6 +158,12 @@ public sealed class DeclaredInputFieldsView : NativeHost, INativeInputCompositio
         row.RetireInteractions();
         if (!_disposed) state.ProjectAcceptedInput(ReadAccepted());
     }
+    /// <summary>
+    /// 执行契约声明的图像输入端口（<c>ToolSchema.WorkflowImageInputId</c>）。
+    /// 参数页的共享「图像输入」组要按它定位目标端口；设置契约里没有这个端口，
+    /// 所以只能从输入视图取。
+    /// </summary>
+    public string? WorkflowImageInputId => _schema.WorkflowImageInputId;
     /// <summary>Creates a real declared input editor for a tool's original composite layout.
     /// The view retains the editor and the same host write/reference callbacks; no second field owner is created.</summary>
     public DeclaredFieldRow ComposeInputEditor(string id,string label,bool numericSequence=false,bool imageSource=false,ConstantSetting? defaultWhenUnset=null,

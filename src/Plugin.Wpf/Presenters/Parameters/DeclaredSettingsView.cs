@@ -152,7 +152,8 @@ public sealed class DeclaredSettingsView : ContentControl,IToolSettingsView
     private static void EnsureImageSourceGroup(DeclaredFieldsView built,string page,FrameworkElement? content,ToolSchema schema)
     {
         if(content is not DeclaredInputFieldsView inputs)return;
-        if(schema.WorkflowImageInputId is not {Length:>0} imageId)return;
+        // 图像输入端口声明在执行契约上（ToolSchema.WorkflowImageInputId），设置契约里没有这个端口。
+        if(inputs.WorkflowImageInputId is not {Length:>0} imageId)return;
         // 工具已用输入呈现声明过这一行（如 Blob 的 InputPresentation）就不重复补。
         if(schema.Presentation?.Fields.Any(field=>field.FieldId==imageId)==true)return;
         if(built.Fields.Any(field=>field.FieldId==imageId))return;

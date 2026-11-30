@@ -3,10 +3,10 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Markup;
-using Apps.Localization;
-using VM.Controls;
+using SunEyeVision.SourceCommon.Localization;
+using SunEyeVision.SourceCommon.Controls;
 
-namespace Apps.PcUI;
+namespace SunEyeVision.SourceCommon.PcUI;
 
 public partial class Encryption : BaseWindow, IComponentConnector
 {

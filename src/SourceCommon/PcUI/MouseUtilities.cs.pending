@@ -3,7 +3,7 @@ using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Media;
 
-namespace Apps.PcUI.DragDropControl;
+namespace SunEyeVision.SourceCommon.PcUI.DragDropControl;
 
 public class MouseUtilities
 {

@@ -2,7 +2,7 @@ using System;
 using System.Collections.ObjectModel;
 using System.Windows;
 
-namespace Apps.PcUI.DragDropControl;
+namespace SunEyeVision.SourceCommon.PcUI.DragDropControl;
 
 public class ProcessDropEventArgs<ItemType> : EventArgs where ItemType : class
 {

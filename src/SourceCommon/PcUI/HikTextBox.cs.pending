@@ -1,7 +1,7 @@
 using System.Windows.Controls;
 using System.Windows.Input;
 
-namespace Apps.PcUI.Controls;
+namespace SunEyeVision.SourceCommon.PcUI.Controls;
 
 public class HikTextBox : TextBox
 {

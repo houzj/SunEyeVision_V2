@@ -3,7 +3,7 @@ using System.Windows.Documents;
 using System.Windows.Media;
 using System.Windows.Shapes;
 
-namespace Apps.PcUI.DragDropControl;
+namespace SunEyeVision.SourceCommon.PcUI.DragDropControl;
 
 public class DragAdorner : Adorner
 {

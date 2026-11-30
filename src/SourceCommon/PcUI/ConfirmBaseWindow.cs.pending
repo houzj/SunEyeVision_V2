@@ -6,10 +6,10 @@ using System.Windows.Data;
 using System.Windows.Input;
 using System.Windows.Markup;
 using System.Windows.Media;
-using Apps.Localization;
-using VM.Controls;
+using SunEyeVision.SourceCommon.Localization;
+using SunEyeVision.SourceCommon.Controls;
 
-namespace Apps.PcUI.Common;
+namespace SunEyeVision.SourceCommon.PcUI.Common;
 
 [ContentProperty("MainControl")]
 public class ConfirmBaseWindow : BaseWindow

@@ -2,7 +2,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Markup;
 
-namespace Apps.PcUI.Common;
+namespace SunEyeVision.SourceCommon.PcUI.Common;
 
 public partial class ImageWordRadioButton : RadioButton, IComponentConnector
 {

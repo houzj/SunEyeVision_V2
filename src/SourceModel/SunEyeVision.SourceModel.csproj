@@ -13,4 +13,7 @@
     <ProjectReference Include="../SourceControls/SunEyeVision.SourceControls.csproj" />
     <ProjectReference Include="../SourceContracts/SunEyeVision.SourceContracts.csproj" />
   </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="System.Management" Version="11.0.0" />
+  </ItemGroup>
 </Project>

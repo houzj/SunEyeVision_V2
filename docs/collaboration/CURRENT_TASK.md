@@ -1,3 +1,12 @@
+**2026-12-01 导入/导出文件类型取证：`.gvar`**：
+- 原厂证据：`docs/07-工具逆向/decompiled/WpfControls/VMControls.WPF.GlobalUI/GlobalVariableDialog.xaml.cs:1682-1703`，
+  导出用 `SaveFileDialog`，`Filter = "*.gvar|*.gvar"`；导入同理（`GlobalVariableDialog.xaml.cs:1594`）；
+  远程导出临时路径常量 `/root/vmtempfiles/ftp/ModelFiles/temp.gvar`（同文件 2050 行）。
+- 本方迁移窗口一致：`GlobalVariableDialog.xaml.cs:1594/1696/1998` 同样使用 `*.gvar`，`REMOTE_TEMP_FILE_NAME = "temp.gvar"`。
+- 内容结构仍未取证：`.gvar` 的字段布局由内核写盘，源码侧只传路径。全盘搜索（VM 安装目录、用户目录、工作区）**没有任何 `.gvar` 样例文件**，
+  因此无法从现有材料反推结构。
+- 结论：需要一份真实 `.gvar`（原厂窗口导出一次即可），才能确定容器内部是文本还是二进制、字段顺序与编码。
+
 **2026-12-01 原厂实机取证进展与卡点（`--headed` 物理点击有效）**：
 - 关键发现：`agent-desktop click ... --headed` 能驱动 VM 起始页的「通用方案」卡片——之前语义点击无效，加 `--headed` 后
   工作区成功打开（窗口标题由「引导窗口」变为「VisionMaster」，截图 `Release/_validation/vm-3.png`，版本 V4.4.0 Build20250516）。

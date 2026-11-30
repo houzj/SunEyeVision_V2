@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<UserControl x:Class="SunEyeVision.Plugin.Wpf.Controls.References.Variables.VariableManagerView" xmlns:d="http://schemas.microsoft.com/expression/blend/2008" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" mc:Ignorable="d" d:DesignWidth="1170" d:DesignHeight="650" d:DataContext="{d:DesignInstance Type=local:VariableManagerDesignData, IsDesignTimeCreatable=True}" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:local="clr-namespace:SunEyeVision.Plugin.Wpf.Controls.References.Variables" xmlns:common="clr-namespace:SunEyeVision.Plugin.Wpf.Native.Input.Interaction.Commom" xmlns:presentation="clr-namespace:SunEyeVision.Plugin.Wpf.Native.Display.PresentationControls" xmlns:foundation="clr-namespace:SunEyeVision.Plugin.Wpf.Controls.Foundation" xmlns:system="clr-namespace:System;assembly=mscorlib">
+<UserControl x:Class="SunEyeVision.Plugin.Wpf.Controls.References.Variables.VariableManagerView" xmlns:d="http://schemas.microsoft.com/expression/blend/2008" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" mc:Ignorable="d" d:DesignWidth="1170" d:DesignHeight="650" d:DataContext="{d:DesignInstance Type=local:VariableManagerDesignData, IsDesignTimeCreatable=True}" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:local="clr-namespace:SunEyeVision.Plugin.Wpf.Controls.References.Variables" xmlns:common="clr-namespace:SunEyeVision.Plugin.Wpf.Native.Input.Interaction.Commom" xmlns:pcuiX="clr-namespace:SunEyeVision.SourceCommon.PcUI.Common;assembly=SunEyeVision.SourceControls" xmlns:presentation="clr-namespace:SunEyeVision.Plugin.Wpf.Native.Display.PresentationControls" xmlns:foundation="clr-namespace:SunEyeVision.Plugin.Wpf.Controls.Foundation" xmlns:system="clr-namespace:System;assembly=mscorlib">
   <UserControl.Resources>
     <local:VariableManagerValueTextProxy x:Key="ValueTextConverter" />
     <local:VariableManagerArrayVisibilityConverter x:Key="ArrayVisibilityConverter" />
@@ -168,20 +168,20 @@
           <MenuItem Header="{DynamicResource Lang_Rename}" Click="RenameGroup_Click" />
           <MenuItem Header="{DynamicResource Lang_Delet}" Click="DeleteGroup_Click" />
         </presentation:InteractionContextMenu>
-        <common:SuperImageButton x:Key="Com" ToolTip="空组仅保留在当前窗口；含变量后随方案保存。" HorizontalAlignment="Left" Command="{Binding AddGroupCommand}" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
-          <common:SuperImageButton.NormalConnent>
+        <pcuiX:SuperImageButton x:Key="Com" ToolTip="空组仅保留在当前窗口；含变量后随方案保存。" HorizontalAlignment="Left" Command="{Binding AddGroupCommand}" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+          <pcuiX:SuperImageButton.NormalConnent>
             <Image Source="/SunEyeVision.Plugin.Wpf;component/Themes/Assets/Native/Composition/SharedStyles/resources/ic_hu_add_normal.png" Stretch="None" />
-          </common:SuperImageButton.NormalConnent>
-          <common:SuperImageButton.DisableConnent>
+          </pcuiX:SuperImageButton.NormalConnent>
+          <pcuiX:SuperImageButton.DisableConnent>
             <Image Source="/SunEyeVision.Plugin.Wpf;component/Themes/Assets/Native/Composition/SharedStyles/resources/ic_hu_add_disable.png" Stretch="None" />
-          </common:SuperImageButton.DisableConnent>
-          <common:SuperImageButton.PressedConnent>
+          </pcuiX:SuperImageButton.DisableConnent>
+          <pcuiX:SuperImageButton.PressedConnent>
             <Image Source="/SunEyeVision.Plugin.Wpf;component/Themes/Assets/Native/Composition/SharedStyles/resources/ic_hu_add_click.png" Stretch="None" />
-          </common:SuperImageButton.PressedConnent>
-          <common:SuperImageButton.MOverConnent>
+          </pcuiX:SuperImageButton.PressedConnent>
+          <pcuiX:SuperImageButton.MOverConnent>
             <Image Source="/SunEyeVision.Plugin.Wpf;component/Themes/Assets/Native/Composition/SharedStyles/resources/ic_hu_add_hover.png" Stretch="None" />
-          </common:SuperImageButton.MOverConnent>
-        </common:SuperImageButton>
+          </pcuiX:SuperImageButton.MOverConnent>
+        </pcuiX:SuperImageButton>
         <Style x:Key="TabControlStyle1" TargetType="{x:Type TabControl}" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
           <Setter Property="Foreground" Value="{DynamicResource LogicTypeFG}" />
           <Setter Property="Padding" Value="0" />

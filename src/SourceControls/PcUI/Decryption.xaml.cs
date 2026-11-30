@@ -51,24 +51,28 @@ public partial class Decryption : BaseWindow, IComponentConnector
 
 	public string SolutionPath { get; set; }
 
-	public double TextWidth
-	{
-		get
-		{
-			if (!(AppLocalizationService.GetLang("Language") == "English"))
-			{
-				return 125.0;
-			}
-			return 153.0;
-		}
-	}
+	public double TextWidth => (AppLocalizationService.GetLang("Language") == "English") ? 153.0 : 125.0;
 
 	public Decryption()
 	{
 		InitializeComponent();
 	}
 
+	protected override void OnKeyDown(KeyEventArgs e)
+	{
+		base.OnKeyDown(e);
+		if (e.Key == Key.Return && e.OriginalSource is PasswordBox)
+		{
+			Apply();
+		}
+	}
+
 	private void ApplyButtonClick(object sender, RoutedEventArgs e)
+	{
+		Apply();
+	}
+
+	private void Apply()
 	{
 		int nIsCorrect = 0;
 		ServerSDKManager.serverSDKManager.mSolutionManager.CheckPassword(SolutionPath, textCodeSet.Password, ref nIsCorrect);
@@ -106,7 +110,8 @@ public partial class Decryption : BaseWindow, IComponentConnector
 	private void text_TextChanged(object sender, TextChangedEventArgs e)
 	{
 		TextBox textBox = sender as TextBox;
-		if (!new Regex("^[0-9a-zA-Z]*$").IsMatch(textBox.Text))
+		Regex regex = new Regex("^[0-9a-zA-Z]*$");
+		if (!regex.IsMatch(textBox.Text))
 		{
 			TextChange[] array = new TextChange[e.Changes.Count];
 			e.Changes.CopyTo(array, 0);

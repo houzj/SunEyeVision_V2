@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Window x:Class="SunEyeVision.SourceCommon.PcUI.Controls.FullScreen" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:Lang="clr-namespace:SunEyeVision.SourceCommon.Localization;assembly=SunEyeVision.SourceCommon" WindowStyle="None" Title="FullScreen" Height="300" Width="300" WindowStartupLocation="CenterScreen" AllowsTransparency="True" Left="0" Top="0" ResizeMode="NoResize" xmlns:controls="clr-namespace:SunEyeVision.SourceCommon.PcUI.Controls" Background="{x:Null}" MaxWidth="{Binding Source={x:Static SystemParameters.PrimaryScreenWidth}}" MaxHeight="{Binding Source={x:Static SystemParameters.PrimaryScreenHeight}}">
+  <FrameworkElement.Resources>
+    <ResourceDictionary>
+      <ResourceDictionary.MergedDictionaries>
+        <x:StaticExtension Member="Lang:LocalizationResourceDictionary.Instance" />
+      </ResourceDictionary.MergedDictionaries>
+    </ResourceDictionary>
+  </FrameworkElement.Resources>
+  <Grid Name="m_Grid" />
+</Window>

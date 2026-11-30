@@ -224,17 +224,7 @@ public class GridDragDropManager<ItemType> where ItemType : class
 		}
 	}
 
-	private bool ShowDragAdornerResolved
-	{
-		get
-		{
-			if (ShowDragAdorner)
-			{
-				return DragAdornerOpacity > 0.0;
-			}
-			return false;
-		}
-	}
+	private bool ShowDragAdornerResolved => ShowDragAdorner && DragAdornerOpacity > 0.0;
 
 	public event EventHandler<ProcessDropEventArgs<ItemType>> ProcessDrop;
 
@@ -404,7 +394,9 @@ public class GridDragDropManager<ItemType> where ItemType : class
 	private void PerformDragOperation()
 	{
 		DragDropEffects allowedEffects = DragDropEffects.Move | DragDropEffects.Link;
-		DragDrop.DoDragDrop(listView, indexToSelect.DataContext, allowedEffects);
+		if (DragDrop.DoDragDrop(listView, indexToSelect.DataContext, allowedEffects) == DragDropEffects.None)
+		{
+		}
 	}
 
 	private void UpdateDragAdornerLocation()

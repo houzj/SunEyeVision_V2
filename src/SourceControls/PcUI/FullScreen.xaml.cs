@@ -7,18 +7,28 @@ namespace SunEyeVision.SourceCommon.PcUI.Controls;
 
 public partial class FullScreen : Window, IComponentConnector
 {
+	private class FullScreenInstance
+	{
+		internal static readonly FullScreen instance = new FullScreen();
+	}
+
+	public static FullScreen Instance => FullScreenInstance.instance;
+
 	private void ModifyPrice_KeyDown(object sender, KeyEventArgs e)
 	{
 		if (e.Key == Key.Escape)
 		{
-			Close();
+			Hide();
 		}
 	}
 
-	private void ModifyPrice_PreviewMouseDoubleClick(object sender, MouseButtonEventArgs e)
+	private void FullScreen_PreviewMouseDoubleClick(object sender, MouseButtonEventArgs e)
 	{
-		Close();
-		e.Handled = true;
+		if (!(e.OriginalSource as FrameworkElement).IsMouseCaptured)
+		{
+			Hide();
+			e.Handled = true;
+		}
 	}
 
 	public FullScreen()
@@ -27,7 +37,7 @@ public partial class FullScreen : Window, IComponentConnector
 		ShowInTaskbar = false;
 		Topmost = true;
 		KeyDown += ModifyPrice_KeyDown;
-		PreviewMouseDoubleClick += ModifyPrice_PreviewMouseDoubleClick;
+		PreviewMouseDoubleClick += FullScreen_PreviewMouseDoubleClick;
 		WpfScreen screenFrom = WpfScreen.GetScreenFrom(Owner);
 		if (screenFrom != null)
 		{

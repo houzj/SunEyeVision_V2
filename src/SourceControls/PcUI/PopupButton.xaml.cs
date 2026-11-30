@@ -14,6 +14,8 @@ public partial class PopupButton : ComboBox, IComponentConnector
 
 	public static readonly DependencyProperty VerticalOffsetValProperty = DependencyProperty.Register("VerticalOffsetVal", typeof(double), typeof(PopupButton), new PropertyMetadata(null));
 
+	public static readonly DependencyProperty IsPopupOpenProperty = DependencyProperty.Register("IsPopupOpen", typeof(bool), typeof(PopupButton), new PropertyMetadata(false, OnIsOpenPopupChanged));
+
 	public Style ButtonStyle
 	{
 		get
@@ -62,8 +64,38 @@ public partial class PopupButton : ComboBox, IComponentConnector
 		}
 	}
 
+	public bool IsPopupOpen
+	{
+		get
+		{
+			return (bool)GetValue(IsPopupOpenProperty);
+		}
+		set
+		{
+			SetValue(IsPopupOpenProperty, value);
+		}
+	}
+
 	public PopupButton()
 	{
 		InitializeComponent();
+	}
+
+	private static void OnIsOpenPopupChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
+	{
+		if (d is PopupButton { IsKeyboardFocusWithin: not false } popupButton)
+		{
+			popupButton.IsDropDownOpen = popupButton.IsPopupOpen;
+		}
+	}
+
+	protected override void OnPropertyChanged(DependencyPropertyChangedEventArgs e)
+	{
+		string name = e.Property.Name;
+		if (name == "IsDropDownOpen")
+		{
+			IsPopupOpen = IsDropDownOpen;
+		}
+		base.OnPropertyChanged(e);
 	}
 }

@@ -17,11 +17,11 @@ public class ParamsEventCommand : TriggerAction<DependencyObject>
 	{
 		get
 		{
-			return (ICommand)GetValue(CommandProperty);
+			return (ICommand)((DependencyObject)(object)this).GetValue(CommandProperty);
 		}
 		set
 		{
-			SetValue(CommandProperty, value);
+			((DependencyObject)(object)this).SetValue(CommandProperty, (object)value);
 		}
 	}
 
@@ -29,11 +29,11 @@ public class ParamsEventCommand : TriggerAction<DependencyObject>
 	{
 		get
 		{
-			return GetValue(CommandParameterProperty);
+			return ((DependencyObject)(object)this).GetValue(CommandParameterProperty);
 		}
 		set
 		{
-			SetValue(CommandParameterProperty, value);
+			((DependencyObject)(object)this).SetValue(CommandParameterProperty, value);
 		}
 	}
 

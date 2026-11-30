@@ -32,7 +32,16 @@ public class WpfScreen
 
 	public static WpfScreen GetScreenFrom(Window window)
 	{
-		Screen screen = ((window == null) ? Screen.FromPoint(Cursor.Position) : Screen.FromHandle(new WindowInteropHelper(window).Handle));
+		Screen screen;
+		if (window != null)
+		{
+			WindowInteropHelper windowInteropHelper = new WindowInteropHelper(window);
+			screen = Screen.FromHandle(windowInteropHelper.Handle);
+		}
+		else
+		{
+			screen = Screen.FromPoint(Cursor.Position);
+		}
 		return new WpfScreen(screen);
 	}
 
@@ -40,7 +49,9 @@ public class WpfScreen
 	{
 		int x = (int)Math.Round(point.X);
 		int y = (int)Math.Round(point.Y);
-		return new WpfScreen(Screen.FromPoint(new System.Drawing.Point(x, y)));
+		System.Drawing.Point point2 = new System.Drawing.Point(x, y);
+		Screen screen = Screen.FromPoint(point2);
+		return new WpfScreen(screen);
 	}
 
 	internal WpfScreen(Screen screen)

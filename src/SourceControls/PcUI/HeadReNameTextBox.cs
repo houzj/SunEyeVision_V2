@@ -1,5 +1,6 @@
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Data;
 using System.Windows.Input;
 
 namespace SunEyeVision.SourceCommon.PcUI;
@@ -37,7 +38,8 @@ public class HeadReNameTextBox : TextBox
 		}
 		if (flag)
 		{
-			headReNameTextBox.GetBindingExpression(TextBox.TextProperty).UpdateSource();
+			BindingExpression bindingExpression = headReNameTextBox.GetBindingExpression(TextBox.TextProperty);
+			bindingExpression.UpdateSource();
 		}
 	}
 

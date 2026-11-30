@@ -96,7 +96,7 @@ public partial class Encryption : BaseWindow, IComponentConnector
 		}
 		else if (textCodeSet.Password != textCodeCheck.Password)
 		{
-			txtCodeErrorTips.Text = AppLocalizationService.GetLang("错误") + ": " + AppLocalizationService.GetLang("两次密码不一致");
+			txtCodeErrorTips.Text = AppLocalizationService.GetLang("Lang_Err") + ": " + AppLocalizationService.GetLang("两次密码不一致");
 			txtCodeErrorTips.Visibility = Visibility.Visible;
 		}
 		else
@@ -129,7 +129,8 @@ public partial class Encryption : BaseWindow, IComponentConnector
 	private void text_TextChanged(object sender, TextChangedEventArgs e)
 	{
 		TextBox textBox = sender as TextBox;
-		if (!new Regex("^[0-9a-zA-Z]*$").IsMatch(textBox.Text))
+		Regex regex = new Regex("^[0-9a-zA-Z]*$");
+		if (!regex.IsMatch(textBox.Text))
 		{
 			TextChange[] array = new TextChange[e.Changes.Count];
 			e.Changes.CopyTo(array, 0);
@@ -154,7 +155,7 @@ public partial class Encryption : BaseWindow, IComponentConnector
 			int offset = change[0].Offset;
 			tb.Text = tb.Text.Remove(offset, change[0].AddedLength);
 			tb.Select(offset, 0);
-			txtCodeErrorTips.Text = AppLocalizationService.GetLang("错误") + ": " + AppLocalizationService.GetLang("Lang_PasteTextError");
+			txtCodeErrorTips.Text = AppLocalizationService.GetLang("Lang_Err") + ": " + AppLocalizationService.GetLang("Lang_PasteTextError");
 			txtCodeErrorTips.Visibility = Visibility.Visible;
 		}
 	}

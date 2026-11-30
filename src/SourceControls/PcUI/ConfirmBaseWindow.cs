@@ -1,5 +1,4 @@
 using System;
-using System.ComponentModel;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Data;
@@ -28,15 +27,14 @@ public class ConfirmBaseWindow : BaseWindow
 		Focusable = true
 	};
 
-	private bool isClickButton;
-
 	private ResourceDictionary ButtonResourceDictionary
 	{
 		get
 		{
 			if (_ResourceDictionary == null)
 			{
-				_ResourceDictionary = (ResourceDictionary)Application.LoadComponent(new Uri("/MVDSDK.Apps.Style;component/ButtonStyle/BottomButtonStyle.xaml", UriKind.Relative));
+				Uri resourceLocator = new Uri("/Apps.Style;component/ButtonStyle/BottomButtonStyle.xaml", UriKind.Relative);
+				_ResourceDictionary = (ResourceDictionary)Application.LoadComponent(resourceLocator);
 			}
 			return _ResourceDictionary;
 		}
@@ -78,8 +76,6 @@ public class ConfirmBaseWindow : BaseWindow
 		}
 	}
 
-	public bool IsConfirmed { get; set; }
-
 	private static void MainControlChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
 	{
 		(d as ConfirmBaseWindow).OnMainControlChanged();
@@ -104,10 +100,28 @@ public class ConfirmBaseWindow : BaseWindow
 	{
 		MainControl.Initialized -= MainControl_Initialized;
 		mainGrid.Children.Add(MainControl);
-		Width = MainControl.Width;
-		Height = MainControl.Height;
-		MainControl.Width = double.NaN;
-		MainControl.Height = double.NaN;
+		if (!double.IsNaN(MainControl.Width) && !double.IsNaN(MainControl.Width))
+		{
+			Width = MainControl.Width;
+			Height = MainControl.Height;
+			MainControl.Width = double.NaN;
+			MainControl.Height = double.NaN;
+		}
+		else if (MainControl is ContentControl contentControl)
+		{
+			contentControl.Loaded += ContentControl_Loaded;
+		}
+	}
+
+	private void ContentControl_Loaded(object sender, RoutedEventArgs e)
+	{
+		ContentControl contentControl = sender as ContentControl;
+		contentControl.Loaded -= ContentControl_Loaded;
+		FrameworkElement frameworkElement = VisualTreeHelper.GetChild(VisualTreeHelper.GetChild(contentControl, 0), 0) as FrameworkElement;
+		Width = frameworkElement.Width;
+		Height = frameworkElement.Height;
+		frameworkElement.Width = double.NaN;
+		frameworkElement.Height = double.NaN;
 	}
 
 	public ConfirmBaseWindow()
@@ -134,8 +148,7 @@ public class ConfirmBaseWindow : BaseWindow
 		{
 			Width = 66.0,
 			Height = 24.0,
-			Margin = new Thickness(15.0, 0.0, 0.0, 0.0),
-			IsDefault = true
+			Margin = new Thickness(15.0, 0.0, 0.0, 0.0)
 		};
 		button.SetBinding(UIElement.VisibilityProperty, new Binding("ConfirmVisible")
 		{
@@ -168,30 +181,15 @@ public class ConfirmBaseWindow : BaseWindow
 		border.Child = stackPanel;
 		mainGrid.Children.Add(border);
 		AddChild(mainGrid);
-		Closing += ConfirmBaseWindow_Closing;
-	}
-
-	private void ConfirmBaseWindow_Closing(object sender, CancelEventArgs e)
-	{
-		if (!isClickButton)
-		{
-			IsConfirmed = false;
-		}
 	}
 
 	private void CancelButton_Click(object sender, RoutedEventArgs e)
 	{
-		IsConfirmed = false;
-		isClickButton = true;
-		Close();
-		isClickButton = false;
+		DialogResult = false;
 	}
 
 	private void ConfirmButton_Click(object sender, RoutedEventArgs e)
 	{
-		IsConfirmed = true;
-		isClickButton = true;
-		Close();
-		isClickButton = false;
+		DialogResult = true;
 	}
 }

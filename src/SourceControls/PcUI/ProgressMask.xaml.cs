@@ -59,7 +59,7 @@ public partial class ProgressMask : UserControl, IComponentConnector
 
 	private void ProgressMask_IsVisibleChanged(object sender, DependencyPropertyChangedEventArgs e)
 	{
-		if (Visibility == Visibility.Visible)
+		if ((bool)e.NewValue)
 		{
 			trans.BeginAnimation(RotateTransform.AngleProperty, new DoubleAnimation
 			{

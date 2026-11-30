@@ -14,9 +14,9 @@ public class ProcessDropEventArgs<ItemType> : EventArgs where ItemType : class
 
 	private object newIndex;
 
-	private DragDropEffects allowedEffects;
+	private DragDropEffects allowedEffects = DragDropEffects.None;
 
-	private DragDropEffects effects;
+	private DragDropEffects effects = DragDropEffects.None;
 
 	public ObservableCollection<ItemType> ItemsSource => itemsSource;
 

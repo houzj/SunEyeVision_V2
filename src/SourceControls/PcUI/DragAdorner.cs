@@ -7,11 +7,11 @@ namespace SunEyeVision.SourceCommon.PcUI.DragDropControl;
 
 public class DragAdorner : Adorner
 {
-	private Rectangle child;
+	private Rectangle child = null;
 
-	private double offsetLeft;
+	private double offsetLeft = 0.0;
 
-	private double offsetTop;
+	private double offsetTop = 0.0;
 
 	public double OffsetLeft
 	{
@@ -55,14 +55,10 @@ public class DragAdorner : Adorner
 
 	public override GeneralTransform GetDesiredTransform(GeneralTransform transform)
 	{
-		return new GeneralTransformGroup
-		{
-			Children = 
-			{
-				base.GetDesiredTransform(transform),
-				(GeneralTransform)new TranslateTransform(offsetLeft, offsetTop)
-			}
-		};
+		GeneralTransformGroup generalTransformGroup = new GeneralTransformGroup();
+		generalTransformGroup.Children.Add(base.GetDesiredTransform(transform));
+		generalTransformGroup.Children.Add(new TranslateTransform(offsetLeft, offsetTop));
+		return generalTransformGroup;
 	}
 
 	public void SetOffsets(double left, double top)

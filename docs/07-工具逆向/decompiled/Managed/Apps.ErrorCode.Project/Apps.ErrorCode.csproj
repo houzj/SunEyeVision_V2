@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <AssemblyName>Apps.ErrorCode</AssemblyName>
+    <GenerateAssemblyInfo>False</GenerateAssemblyInfo>
+    <UseWPF>True</UseWPF>
+    <TargetFramework>net45</TargetFramework>
+  </PropertyGroup>
+  <PropertyGroup>
+    <LangVersion>14.0</LangVersion>
+    <AllowUnsafeBlocks>True</AllowUnsafeBlocks>
+    <CheckForOverflowUnderflow>False</CheckForOverflowUnderflow>
+  </PropertyGroup>
+  <PropertyGroup />
+  <ItemGroup>
+    <Page Remove="en-us.xaml" />
+    <Page Remove="zh-cn.xaml" />
+    <Page Include="en-us.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="en-us.xaml" />
+    <Page Include="zh-cn.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="zh-cn.xaml" />
+  </ItemGroup>
+  <ItemGroup>
+    <Reference Include="VM.Utility" />
+    <Reference Include="Apps.Localization" />
+    <Reference Include="Apps.Log" />
+  </ItemGroup>
+</Project>

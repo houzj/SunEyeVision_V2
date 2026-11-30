@@ -1,3 +1,13 @@
+**2026-11-30 节点右键菜单改为原厂实现（自绘菜单删除）**：
+用户指出"右键样式还是我们自研的"。按原厂完整链路取证后整体替换：
+- 原厂菜单 `NormalOperateMenu`（`diagramitemtemplate.xaml:801-925`，`np2:InteractionContextMenu`）由节点模板隐式 Style 的 `Setter.Property=ContextMenu` 挂到 `DiagramNodeHost`（`:1772`）；画布侧删除自绘 `ContextMenu`，宿主也不再置空。
+- 8 个菜单项与原厂逐条对齐；命令由新增 `ICanvasNodeCommands` 在画布层实现（`WorkflowCanvasControl.NodeCommands.cs`），`WorkflowNodeView` 加载时注入 adapter；`DisLinkTo` 在菜单打开前按当前连线重建（`MenuItemDisLinkTo` 容器模板要求 `DataContext.DeleteConnectionCommand` + 自身作参数）。
+- `IsSupportCopyParam` 原厂命名反义（返回"不支持"），模板 `False` 才启用复制参数，本仓恒 false。
+- `MenuItemStyle.xaml` 改为只合并到 `WorkflowCanvasControl.Resources` 局部作用域，既拿到原厂菜单模板，又不全局替换参数页菜单。
+实机：方案打开正常，节点图标/序号/名称/连线均正常（截图 `menu-native-01.png`）。
+**待人工确认**：右键菜单是否已是原厂样式与文案（自动化右键注入不触发 WPF 菜单）。
+**已知遗留**：原自绘菜单的 8 个 `NodeContextMenu_*` 处理器已无 XAML 引用，待下批统一清理（本轮先保功能，避免误删仍在 Clipboard 路径使用的辅助方法）。
+
 **2026-11-30 节点图标/菜单/执行三项收口（按原厂完整链路取证后一次实施）**：
 用户指出"图标和图标样式不对""右键菜单全灰""执行无变化"。改为先取全原厂链路再一次性实施：
 - **图标**：原厂 `VmModuleDecorator.NormalImagePath`/`StateImagePath`（`decompiled/.../VmModuleDecorator.cs:89-103`、`:108-122`）= `模块目录\<模块名>_NormalLogo.png`/`_StateLogo.png`，`File.Exists` 假则 null，20×20，模板 `Stretch="None"` 原尺寸。本仓 31 个工具的 ToolId 与 `ToolboxDisplayCatalog.json` 模块 Id **100% 对上**，已复制 62 张 20×20 图标到 `src/UI/Resources/Toolbox/Nodes/<ToolId>_*.png`（来源原厂安装目录，与既有原厂资源同口径）；adapter 改走同一规则，模板恢复 `Stretch="None"`。旧 `tool-{IconKey}.png` 命名与文件不一致（`circle-find` 无文件）是图标长期空白的根因。

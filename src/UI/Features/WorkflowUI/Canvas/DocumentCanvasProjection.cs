@@ -430,6 +430,20 @@ public sealed class CanvasNodeProjection : INotifyPropertyChanged, ICanvasToolIc
         CanvasNodeRunState.Failed or CanvasNodeRunState.Rejected => "失败",
         _ => null
     };
+    private IReadOnlyList<CanvasNodeLinkSource> _disLinkTo = Array.Empty<CanvasNodeLinkSource>();
+
+    /// <summary>
+    /// 「断开连接」子菜单的上游来源（原厂 <c>DisLinkTo</c>，<c>diagramitemtemplate.xaml:822</c>）。
+    /// 由画布在右键菜单打开前按当前连线重建，避免把连线状态复制进投影。
+    /// </summary>
+    public IReadOnlyList<CanvasNodeLinkSource> DisLinkTo => _disLinkTo;
+
+    internal void ReplaceLinkSources(IReadOnlyList<CanvasNodeLinkSource> sources)
+    {
+        _disLinkTo = sources;
+        Notify(nameof(DisLinkTo));
+    }
+
     internal void SetRunState(CanvasNodeRunState state)
     {
         if (RunState == state) return;

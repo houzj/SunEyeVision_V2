@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.ComponentModel;
 using System.Globalization;
 using System.Windows;
@@ -141,10 +142,74 @@ public sealed class CanvasNodeVisualAdapter : INotifyPropertyChanged
     public bool IsPasswordEnabledA => false;
 
     /// <summary>
-    /// 节点菜单命令。原件由 <c>DiagramItem</c>/<c>DiagramArea</c> 提供命令聚合，
-    /// 本仓菜单仍挂画布层，命令通道属后续 C3 批次，此处如实为空。
+    /// 原厂 <c>IsSupportCopyParam</c> 实际语义是"<b>不支持</b>复制参数"
+    /// （<c>VmModuleDecorator.cs:178</c> 直接返回 <c>IsUnsupportCopyParams()</c>），
+    /// 模板条件 <c>IsSupportCopyParam=False</c> 才启用「复制参数」（<c>diagramitemtemplate.xaml:851-858</c>）。
+    /// 本仓工具都支持参数复制，故恒 false。
     /// </summary>
-    public ICommand? DeleteItemCommand => null;
+    public bool IsSupportCopyParam => false;
+
+    /// <summary>「断开连接」子菜单的数据源（原厂 <c>DisLinkTo</c>）。</summary>
+    public IReadOnlyList<CanvasNodeLinkSource> DisLinkTo => Node.DisLinkTo;
+
+    /// <summary>画布注入的节点操作实现；未注入时所有菜单命令为 null（菜单项随之禁用，不伪造可用状态）。</summary>
+    public ICanvasNodeCommands? Commands { get; set; }
+
+    // —— 原厂菜单命令（diagramitemtemplate.xaml:801-925 逐项绑定） ——
+
+    /// <summary>「删除」。</summary>
+    public ICommand? DeleteItemCommand =>
+        Commands is null ? null : _deleteItem ??= new NodeCommand(() => Commands.DeleteNode(Node));
+
+    /// <summary>「复制」。</summary>
+    public ICommand? CopyItemCommand =>
+        Commands is null ? null : _copyItem ??= new NodeCommand(() => Commands.CopyNode(Node));
+
+    /// <summary>「复制参数」。</summary>
+    public ICommand? CopyAlgoParamItemCommand =>
+        Commands is null ? null : _copyParameters ??= new NodeCommand(() => Commands.CopyNodeParameters(Node));
+
+    /// <summary>「粘贴参数」。</summary>
+    public ICommand? PasteAlgoParamItemCommand =>
+        Commands is null ? null : _pasteParameters ??= new NodeCommand(() => Commands.PasteNodeParameters(Node));
+
+    /// <summary>「重命名」。</summary>
+    public ICommand? RenameCommand =>
+        Commands is null ? null : _rename ??= new NodeCommand(() => Commands.RenameNode(Node));
+
+    /// <summary>「禁用」。</summary>
+    public ICommand? ForbiddenItemCommand =>
+        Commands is null ? null : _forbid ??= new NodeCommand(() => Commands.SetNodeEnabled(Node, false));
+
+    /// <summary>「启用」。</summary>
+    public ICommand? ActivateItemCommand =>
+        Commands is null ? null : _activate ??= new NodeCommand(() => Commands.SetNodeEnabled(Node, true));
+
+    /// <summary>「断开连接」子菜单项的命令，参数是该子项（<see cref="CanvasNodeLinkSource"/>）。</summary>
+    public ICommand? DeleteConnectionCommand =>
+        Commands is null ? null : _disconnect ??= new NodeParameterCommand(parameter =>
+        {
+            if (parameter is CanvasNodeLinkSource source) Commands.DisconnectLink(Node, source.Connection);
+        });
+
+    private NodeCommand? _deleteItem, _copyItem, _copyParameters, _pasteParameters, _rename, _forbid, _activate;
+    private NodeParameterCommand? _disconnect;
+
+    /// <summary>极简命令包装：只转发执行，不参与可执行判定（原厂菜单的启用条件是绑在数据上的）。</summary>
+    private sealed class NodeCommand(Action execute) : ICommand
+    {
+        public event EventHandler? CanExecuteChanged { add { } remove { } }
+        public bool CanExecute(object? parameter) => true;
+        public void Execute(object? parameter) => execute();
+    }
+
+    /// <summary>带参数的命令包装：「断开连接」子菜单项会把自身作为参数传入。</summary>
+    private sealed class NodeParameterCommand(Action<object?> execute) : ICommand
+    {
+        public event EventHandler? CanExecuteChanged { add { } remove { } }
+        public bool CanExecute(object? parameter) => true;
+        public void Execute(object? parameter) => execute(parameter);
+    }
 
     public event PropertyChangedEventHandler? PropertyChanged;
 

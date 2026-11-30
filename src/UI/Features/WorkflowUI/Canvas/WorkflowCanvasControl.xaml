@@ -22,6 +22,10 @@
         <ResourceDictionary.MergedDictionaries>
           <ResourceDictionary Source="/SunEyeVision.UI;component/Resources/Styles/NodeStyleResources.xaml"/>
           <ResourceDictionary Source="/SunEyeVision.UI;component/Resources/Styles/ConnectionStyleResources.xaml"/>
+          <!-- 原厂菜单样式只合并到画布作用域：它重定义 WPF MenuItem 的组件模板键，
+               全局合并会把参数页等处的菜单也套成原厂模板。节点右键菜单（NormalOperateMenu）
+               与 InteractionContextMenu 的样式都在这里取。 -->
+          <ResourceDictionary Source="/SunEyeVision.Plugin.Wpf;component/Themes/Native/Display/PresentationControls/styles/MenuItemStyle.xaml"/>
         </ResourceDictionary.MergedDictionaries>
         <convertersPath:SmartPathConverter x:Key="SmartPathConverter"/>
         <convertersPath:SmartPathMultiConverter x:Key="SmartPathMultiConverter"/>
@@ -313,35 +317,9 @@
                             MouseMove="Node_MouseMove"
                             KeyDown="NodeRenameKeyDown"
                             LostKeyboardFocus="NodeRenameLostKeyboardFocus">
-                        <Border.ContextMenu>
-                            <!-- 配色必须取主题键：MenuItem 的前景由全局 MenuStyleResources 定为
-                                 TextPrimaryBrush（深色主题 #FFD9D9D9），底色若硬编码白色会出现白底浅字、
-                                 整排菜单看起来像禁用。原厂 InteractionContextMenu 同样取 ContextMenuBackgroundBrush。 -->
-                            <ContextMenu Background="{DynamicResource {x:Static base:ThemeKeys.ContextMenuBackgroundBrush}}"
-                                         BorderBrush="{DynamicResource {x:Static base:ThemeKeys.BorderBrush}}"
-                                         BorderThickness="1" Padding="4"
-                                         Opened="NodeContextMenu_Opened">
-                                <!-- 菜单项与顺序对齐原件 NormalOperateMenu（diagramitemtemplate.xaml:821-925）：
-                                     断开连接（子菜单列上游来源，无来源则整项隐藏）/ 删除 / 复制 / 重命名 / 禁用 / 启用。
-                                     复制参数、粘贴参数依赖服务端 PasteParam 语义，尚未取证接入，不进菜单。 -->
-                                <MenuItem Header="断开连接" SubmenuOpened="NodeContextMenu_DisconnectOpened"/>
-                                <MenuItem Header="删除" Click="NodeContextMenu_Delete_Click"/>
-                                <MenuItem Header="复制" Click="NodeContextMenu_Copy_Click">
-                                    <MenuItem.Style><Style TargetType="MenuItem"><Setter Property="IsEnabled" Value="True"/><Style.Triggers><DataTrigger Binding="{Binding IsEnabled}" Value="False"><Setter Property="IsEnabled" Value="False"/></DataTrigger></Style.Triggers></Style></MenuItem.Style>
-                                </MenuItem>
-                                <MenuItem Tag="CopyParameters" Header="复制参数" Click="NodeContextMenu_CopyParameters_Click"/>
-                                <MenuItem Tag="PasteParameters" Header="粘贴参数" Click="NodeContextMenu_PasteParameters_Click"/>
-                                <MenuItem Header="重命名" Click="NodeContextMenu_Rename_Click">
-                                    <MenuItem.Style><Style TargetType="MenuItem"><Setter Property="IsEnabled" Value="True"/><Style.Triggers><DataTrigger Binding="{Binding IsEnabled}" Value="False"><Setter Property="IsEnabled" Value="False"/></DataTrigger></Style.Triggers></Style></MenuItem.Style>
-                                </MenuItem>
-                                <MenuItem Header="禁用" Click="NodeContextMenu_ToggleEnabled_Click">
-                                    <MenuItem.Style><Style TargetType="MenuItem"><Style.Triggers><DataTrigger Binding="{Binding IsEnabled}" Value="False"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger></Style.Triggers></Style></MenuItem.Style>
-                                </MenuItem>
-                                <MenuItem Header="启用" Click="NodeContextMenu_ToggleEnabled_Click">
-                                    <MenuItem.Style><Style TargetType="MenuItem"><Style.Triggers><DataTrigger Binding="{Binding IsEnabled}" Value="True"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger></Style.Triggers></Style></MenuItem.Style>
-                                </MenuItem>
-                            </ContextMenu>
-                        </Border.ContextMenu>
+                        <!-- 右键菜单不再自绘：原厂 NormalOperateMenu（diagramitemtemplate.xaml:801-925）
+                             由节点模板的隐式 Style 以 Setter 挂到 DiagramNodeHost 上，命令由
+                             ICanvasNodeCommands 注入到适配对象。 -->
                         <Grid>
                             <!-- GROUP循环装饰：原件GroupCirculationBackground，围绕110×40卡片外扩5。 -->
                             <Grid x:Name="GroupLoopOverlay" Width="120" Height="50" HorizontalAlignment="Center" VerticalAlignment="Center" IsHitTestVisible="False">
@@ -367,14 +345,13 @@
                                 <Grid>
                                     <!-- 节点视觉主体：原厂模板（diagramitemtemplate.xaml 的 NORMAL/Square/GROUP/PROCESS）。
                                          绑定源是 CanvasNodeVisualAdapter，把 CanvasNodeProjection 映射成模板认的成员名；
-                                         底板渐变、状态条、参数未配置虚线、禁用/失败底、形状切换、序号与名称编辑都由模板负责。
-                                         右键菜单暂置空：原厂 NormalOperateMenu 的命令通道（C3）尚未接，
-                                         画布层菜单仍挂在 HitAreaBorder 上，避免出现点了没反应的菜单。 -->
+                                         底板渐变、状态条、参数未配置虚线、禁用/失败底、形状切换、序号、名称编辑
+                                         以及右键菜单（NormalOperateMenu）都由原厂模板与其隐式 Style 提供。 -->
                                     <native:DiagramNodeHost x:Name="NodeVisual"
                                                             DataContext="{Binding VisualAdapter}"
+                                                            IsLockWorkArea="{Binding IsWorkAreaLocked, RelativeSource={RelativeSource AncestorType=local:WorkflowNodeView}}"
                                                             HorizontalAlignment="Center"
-                                                            VerticalAlignment="Center"
-                                                            ContextMenu="{x:Null}"/>
+                                                            VerticalAlignment="Center"/>
                                     <!-- 原GROUP参数按钮：24px原图、左边距7，标题不显示全局ID。 -->
                                     <Button x:Name="GroupSettingsButton" Width="24" Height="24" Margin="7,0,0,0" HorizontalAlignment="Left" VerticalAlignment="Center" Cursor="Hand" ToolTip="子程序参数设置" Click="SubroutineNodeSettings_Click">
                                         <Button.Template><ControlTemplate TargetType="Button">

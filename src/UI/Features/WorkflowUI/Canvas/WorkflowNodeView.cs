@@ -34,6 +34,15 @@ public class WorkflowNodeView : ContentControl
     {
         Loaded += OnLoaded;
         Unloaded += OnUnloaded;
+        // 原厂「断开连接」子菜单的数据源是节点的 DisLinkTo；本仓在菜单打开前按当前连线重建。
+        ContextMenuOpening += OnNodeContextMenuOpening;
+    }
+
+    private void OnNodeContextMenuOpening(object sender, ContextMenuEventArgs e)
+    {
+        if (DataContext is not CanvasNodeProjection node) return;
+        if (FindAncestorCanvas(this) is not { } canvas) return;
+        node.ReplaceLinkSources(canvas.BuildLinkSources(node));
     }
 
     /// <summary>节点是否被鼠标命中；命中时四向端口显示，与原件 DiagramItem.IsHited 同名同义。</summary>
@@ -59,7 +68,25 @@ public class WorkflowNodeView : ContentControl
     private static void OnIsHitedChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
         => ((WorkflowNodeView)d).ApplyPortVisibility();
 
-    private void OnLoaded(object sender, RoutedEventArgs e) => ApplyPortVisibility();
+    private void OnLoaded(object sender, RoutedEventArgs e)
+    {
+        ApplyPortVisibility();
+        // 原厂右键菜单（diagramitemtemplate.xaml:801-925）的命令绑在节点数据对象上；
+        // 本仓由画布实现命令，节点视图加载时注入给该节点的适配对象。
+        if (DataContext is CanvasNodeProjection node && FindAncestorCanvas(this) is { } canvas)
+        {
+            node.VisualAdapter.Commands = canvas.NodeCommands;
+        }
+    }
+
+    private static WorkflowCanvasControl? FindAncestorCanvas(DependencyObject start)
+    {
+        for (var current = VisualTreeHelper.GetParent(start); current is not null; current = VisualTreeHelper.GetParent(current))
+        {
+            if (current is WorkflowCanvasControl canvas) return canvas;
+        }
+        return null;
+    }
 
     private void OnUnloaded(object sender, RoutedEventArgs e) => _portLayer = null;
 

@@ -1,3 +1,10 @@
+**2026-11-30 框架层：ParamTab 根块整迁 203 类；下一阻塞点为 Apps.XmlUI**：
+- #145 主体完成（提交 `1ca4bfb42`）：以反编译 `Apps.XmlParser.Project/Apps.XmlParser.ParamTab` 为源，整块迁入 203 个类，`SourceParameter` 现 309 文件；命名空间 `Apps.XmlParser.ParamTab → SunEyeVision.SourceParameter.ParamTab`，using 按既有映射表机械改写，正文逻辑一字未改；少量类型按原件归属落位（`CurrentUIHelper`→`SourceCommon.Controls.HikPcUI.Commom`、`IOwner/IFixSize/IDelete/IContainerRun`→`SourceCommon.Interface`、`RoiUIType` 从 Plugin.Wpf 归位 `SourceCommon.Controls.HikPcUI.ImageView`）。
+- 未迁 4 个并已记入 #145：`ROISelecter_Mul`（依赖仍在 Plugin.Wpf 的 ROI 参数实现）、`Integer_CircleFind`/`IntegerBettween_CircleFind`（`CloneAsBase` 无源）、`EnumeraionComDevice`（GateWayServer，#141）。
+- 再次整块试转正结果视图/参数页窗口/装饰器/画布 N1（45 个文件）后，唯一剩余阻塞变成 **#144**：`VmModuleSetDecorator.cs:205` → `ExportAlgorithmWindow` → `ParamTabUI` + `EaVmModuleTreeNode`（全仓不存在）。已回退，树保持 112 pending、全绿。
+- 顺序更新：#144 → #114 装饰器族 → #105 画布 N1 → #140 其余 → #148。
+- 验证：`SourceParameter`/`Plugin.Wpf` Debug、`SunEyeVision.slnx` Release `-t:Rebuild` 均 0 错误；未跑自动化测试（本批为新增类型与命名空间归位）。
+
 **2026-11-30 框架层：结果视图/参数页块实测，确认整条链的根在参数页解析块（#145）**：
 - 实测过程（每步都构建，最后全部回退，树仍 112 pending、全绿）：
   `RenderControlBase`+`ModuleResultView`+`LocalImageListView`+两个 ResultSelector+`ImageListPanel / ImageListPanelBase`+`TabWinBase`+`ParamsConfigControlBase`+`ParamsTabControlBase`+`ProcedureConfigControl`+`DiagramArea`+`ToolBox`+装饰器族 11 类型，**全部可以转正**，编译期只剩 `Apps.XmlParser.ParamTab` 内的类型。

@@ -6,9 +6,9 @@ using System.Linq;
 using System.Runtime.InteropServices;
 using System.Text;
 using SunEyeVision.Plugin.Wpf.Native.Common.Localization;
-using Apps.Log;
-using VM.Core;
-using VM.PlatformSDKCS;
+using SunEyeVision.SourceCommon.Log;
+using SunEyeVision.SourceModel.Model;
+using SunEyeVision.SourceCommon.PlatformSDKCS;
 using SunEyeVision.SourceContracts;
 using SunEyeVision.SourceCommon.Interface;
 

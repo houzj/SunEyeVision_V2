@@ -15,11 +15,13 @@ using System.Windows.Input;
 using System.Windows.Markup;
 using System.Windows.Media;
 using SunEyeVision.Plugin.Wpf.Native.Common.Localization;
-using Apps.Log;
+using SunEyeVision.SourceCommon.Log;
 using SunEyeVision.Plugin.Wpf.Native.Display.PresentationControls;
 using SunEyeVision.Plugin.Wpf.Native.Numeric.Presentation.Controls;
 using SunEyeVision.SourceContracts;
 using SunEyeVision.SourceCommon.Interface;
+
+using SunEyeVision.SourceCommon.Controls;
 
 namespace SunEyeVision.Plugin.Wpf.Native.Composition.ParameterPresentation;
 

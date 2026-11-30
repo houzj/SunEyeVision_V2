@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:localcontrol="clr-namespace:SunEyeVision.Plugin.Wpf.Native.Composition.ParameterPresentation.ParamTabControl" xmlns:localParamTab="clr-namespace:SunEyeVision.Plugin.Wpf.Native.Composition.ParameterPresentation.ParamTab" xmlns:localParserTab="clr-namespace:SunEyeVision.SourceParameter.ParamTab;assembly=SunEyeVision.SourceParameter" xmlns:PControl="clr-namespace:SunEyeVision.SourceCommon.PcUI.Controls;assembly=SunEyeVision.SourceControls" xmlns:i="clr-namespace:Microsoft.Xaml.Behaviors;assembly=Microsoft.Xaml.Behaviors" xmlns:PCommon="clr-namespace:Apps.PcUI.Common;assembly=Apps.PcUI" xmlns:ei="http://schemas.microsoft.com/expression/2010/interactions" xmlns:local="clr-namespace:SunEyeVision.Plugin.Wpf.Native.Composition.ParameterPresentation" xmlns:Lang="clr-namespace:Apps.Localization;assembly=Apps.Localization" xmlns:VMInterface="clr-namespace:PresentationControls.Interface;assembly=PresentationControls.Interface" xmlns:DisplayForGroupControl="clr-namespace:SunEyeVision.Plugin.Wpf.Native.Composition.ParameterPresentation.ParamTabControl.DisplayForGroupControl" xmlns:input="clr-namespace:System.Windows.Input;assembly=PresentationCore" xmlns:baseData="clr-namespace:DataAdapters;assembly=DataAdapters" xmlns:system="clr-namespace:System;assembly=mscorlib" xmlns:sys="clr-namespace:System;assembly=mscorlib" xmlns:xmlParser="clr-namespace:SunEyeVision.SourceParameter.ItemInterface;assembly=SunEyeVision.SourceParameter" xmlns:np3="clr-namespace:SunEyeVision.Plugin.Wpf.Native.Numeric.ParameterPresentation.ParamTabControl" xmlns:np4="clr-namespace:SunEyeVision.Plugin.Wpf.Native.Numeric.Interaction.ListView" xmlns:np5="clr-namespace:SunEyeVision.Plugin.Wpf.Native.Input.Interaction.ListView" xmlns:np6="clr-namespace:SunEyeVision.Plugin.Wpf.Native.Input.Interaction.Commom" xmlns:np2="clr-namespace:SunEyeVision.Plugin.Wpf.Themes.Palettes" xmlns:np1="clr-namespace:SunEyeVision.Plugin.Wpf.Native.Dependencies.DataAdapters" xmlns:core1="clr-namespace:Microsoft.Xaml.Behaviors.Core;assembly=Microsoft.Xaml.Behaviors" xmlns:p28="clr-namespace:Microsoft.Xaml.Behaviors.Core;assembly=Microsoft.Xaml.Behaviors" xmlns:np0="clr-namespace:SunEyeVision.Plugin.Wpf.Native.Common.Localization">
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:localcontrol="clr-namespace:SunEyeVision.Plugin.Wpf.Native.Composition.ParameterPresentation.ParamTabControl" xmlns:localParamTab="clr-namespace:SunEyeVision.Plugin.Wpf.Native.Composition.ParameterPresentation.ParamTab" xmlns:localParserTab="clr-namespace:SunEyeVision.SourceParameter.ParamTab;assembly=SunEyeVision.SourceParameter" xmlns:PControl="clr-namespace:SunEyeVision.SourceCommon.PcUI.Controls;assembly=SunEyeVision.SourceControls" xmlns:i="clr-namespace:Microsoft.Xaml.Behaviors;assembly=Microsoft.Xaml.Behaviors" xmlns:PCommon="clr-namespace:SunEyeVision.SourceCommon.PcUI.Common;assembly=SunEyeVision.SourceControls" xmlns:ei="http://schemas.microsoft.com/expression/2010/interactions" xmlns:local="clr-namespace:SunEyeVision.Plugin.Wpf.Native.Composition.ParameterPresentation" xmlns:Lang="clr-namespace:SunEyeVision.SourceCommon.Localization;assembly=SunEyeVision.SourceCommon" xmlns:VMInterface="clr-namespace:SunEyeVision.SourceContracts;assembly=SunEyeVision.SourceContracts" xmlns:DisplayForGroupControl="clr-namespace:SunEyeVision.Plugin.Wpf.Native.Composition.ParameterPresentation.ParamTabControl.DisplayForGroupControl" xmlns:input="clr-namespace:System.Windows.Input;assembly=PresentationCore" xmlns:baseData="clr-namespace:SunEyeVision.Plugin.Wpf.Native.Dependencies.DataAdapters" xmlns:system="clr-namespace:System;assembly=mscorlib" xmlns:sys="clr-namespace:System;assembly=mscorlib" xmlns:xmlParser="clr-namespace:SunEyeVision.SourceParameter.ItemInterface;assembly=SunEyeVision.SourceParameter" xmlns:np3="clr-namespace:SunEyeVision.Plugin.Wpf.Native.Numeric.ParameterPresentation.ParamTabControl" xmlns:np4="clr-namespace:SunEyeVision.Plugin.Wpf.Native.Numeric.Interaction.ListView" xmlns:np5="clr-namespace:SunEyeVision.Plugin.Wpf.Native.Input.Interaction.ListView" xmlns:np6="clr-namespace:SunEyeVision.Plugin.Wpf.Native.Input.Interaction.Commom" xmlns:np2="clr-namespace:SunEyeVision.Plugin.Wpf.Themes.Palettes" xmlns:np1="clr-namespace:SunEyeVision.Plugin.Wpf.Native.Dependencies.DataAdapters" xmlns:core1="clr-namespace:Microsoft.Xaml.Behaviors.Core;assembly=Microsoft.Xaml.Behaviors" xmlns:p28="clr-namespace:Microsoft.Xaml.Behaviors.Core;assembly=Microsoft.Xaml.Behaviors" xmlns:np0="clr-namespace:SunEyeVision.Plugin.Wpf.Native.Common.Localization">
   <ResourceDictionary.MergedDictionaries>
     <x:StaticExtension Member="np2:ColorThemesResourceDictionary.Instance" />
     <ResourceDictionary Source="/SunEyeVision.Plugin.Wpf;component/Themes/Native/Composition/SharedStyles/ComboBoxStyle/ListViewComboBoxStyle.xaml" />
@@ -858,13 +858,13 @@
   </DataTemplate>
   <DataTemplate x:Key="String_sub">
     <Border BorderThickness="1" CornerRadius="4" BorderBrush="{DynamicResource TextBox.Static.Border}" Grid.Column="0" Grid.ColumnSpan="2">
-      <PControl:InteractionTextBox Grid.Column="0" Background="#00FFFFFF" BorderThickness="0" VerticalAlignment="Center" FontSize="14" Foreground="{DynamicResource TextBox.Normal.Forground}" Text="{Binding CurValueA, Mode=TwoWay, UpdateSourceTrigger=LostFocus}" ToolTip="{Binding CurValueA}" MaxLength="{Binding LengthA}">
+      <np3:InteractionTextBox Grid.Column="0" Background="#00FFFFFF" BorderThickness="0" VerticalAlignment="Center" FontSize="14" Foreground="{DynamicResource TextBox.Normal.Forground}" Text="{Binding CurValueA, Mode=TwoWay, UpdateSourceTrigger=LostFocus}" ToolTip="{Binding CurValueA}" MaxLength="{Binding LengthA}">
         <i:Interaction.Triggers>
           <i:EventTrigger EventName="LostFocus">
             <i:InvokeCommandAction Command="{Binding ValueChangedCommand}" />
           </i:EventTrigger>
         </i:Interaction.Triggers>
-      </PControl:InteractionTextBox>
+      </np3:InteractionTextBox>
     </Border>
   </DataTemplate>
   <DataTemplate x:Key="String">
@@ -886,7 +886,7 @@
     <localParamTab:LeftRightControl Height="32">
       <localParamTab:LeftRightControl.RightContent>
         <Border Margin="0,4,0,1" Grid.Column="1" BorderThickness="1" BorderBrush="{DynamicResource ListViewComboBoxBordBrush}" CornerRadius="2">
-          <PControl:InteractionTextBox Foreground="{DynamicResource InteractionTextBoxFg}" FontSize="14" Background="{DynamicResource ListViewComboBoxBackground}" VerticalContentAlignment="Center" TextWrapping="Wrap" Style="{DynamicResource TextBox1}" BorderBrush="{x:Null}" Text="{Binding CurValueA}" IsReadOnly="{Binding IsReadOnlyA}" />
+          <np3:InteractionTextBox Foreground="{DynamicResource InteractionTextBoxFg}" FontSize="14" Background="{DynamicResource ListViewComboBoxBackground}" VerticalContentAlignment="Center" TextWrapping="Wrap" Style="{DynamicResource TextBox1}" BorderBrush="{x:Null}" Text="{Binding CurValueA}" IsReadOnly="{Binding IsReadOnlyA}" />
         </Border>
       </localParamTab:LeftRightControl.RightContent>
     </localParamTab:LeftRightControl>
@@ -2431,7 +2431,7 @@
           <i:EventTrigger EventName="Click">
             <PCommon:ParamsEventCommand Command="{Binding ClickCommand_1}" CommandParameter="{Binding IsChecked, RelativeSource={RelativeSource AncestorType=ToggleButton}}" />
             <core1:ChangePropertyAction PropertyName="IsChecked" Value="false" i:TargetedTriggerAction.TargetObject="{Binding ElementName=t2}" />
-            <ChangePropertyAction PropertyName="IsChecked" Value="false" i:TargetedTriggerAction.TargetObject="{Binding ElementName=t3}" xmlns="clr-namespace:Microsoft.Xaml.Behaviors.Core;assembly=Microsoft.Xaml.Behaviors" />
+            <core1:ChangePropertyAction PropertyName="IsChecked" Value="false" i:TargetedTriggerAction.TargetObject="{Binding ElementName=t3}" />
           </i:EventTrigger>
         </i:Interaction.Triggers>
       </ToggleButton>
@@ -3074,7 +3074,7 @@
       <Setter.Value>
         <ControlTemplate TargetType="{x:Type ListBoxItem}">
           <Grid Margin="3">
-            <PControl:InteractionTextBox Height="30" VerticalContentAlignment="Center" HorizontalContentAlignment="Center" Width="{Binding Path=ActualWidth, RelativeSource={RelativeSource Mode=FindAncestor, AncestorLevel=1, AncestorType={x:Type ListBox}}, Converter={StaticResource WidthConverter}}" Text="{Binding ValueA, Mode=TwoWay, UpdateSourceTrigger=LostFocus}" ToolTip="{Binding ValueA}" IsReadOnly="{Binding Path=(localcontrol:ItemsControlExtension.DataSource).IsEditableA, RelativeSource={RelativeSource Mode=FindAncestor, AncestorLevel=1, AncestorType={x:Type ListBox}}}" />
+            <np3:InteractionTextBox Height="30" VerticalContentAlignment="Center" HorizontalContentAlignment="Center" Width="{Binding Path=ActualWidth, RelativeSource={RelativeSource Mode=FindAncestor, AncestorLevel=1, AncestorType={x:Type ListBox}}, Converter={StaticResource WidthConverter}}" Text="{Binding ValueA, Mode=TwoWay, UpdateSourceTrigger=LostFocus}" ToolTip="{Binding ValueA}" IsReadOnly="{Binding Path=(localcontrol:ItemsControlExtension.DataSource).IsEditableA, RelativeSource={RelativeSource Mode=FindAncestor, AncestorLevel=1, AncestorType={x:Type ListBox}}}" />
           </Grid>
         </ControlTemplate>
       </Setter.Value>
@@ -3582,7 +3582,7 @@
         <localParamTab:LeftRightControl.RightContent>
           <Grid Height="28">
             <Border Grid.Column="0" Margin="0,0,5,0" BorderThickness="1" BorderBrush="#cccccc" CornerRadius="2">
-              <PControl:InteractionTextBox Foreground="#777777" FontSize="14" Background="#fcfcfc" VerticalContentAlignment="Center" TextWrapping="Wrap" Style="{DynamicResource TextBox1}" BorderBrush="{x:Null}" Text="{Binding CompensationA.XCompensationLawA, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+              <np3:InteractionTextBox Foreground="#777777" FontSize="14" Background="#fcfcfc" VerticalContentAlignment="Center" TextWrapping="Wrap" Style="{DynamicResource TextBox1}" BorderBrush="{x:Null}" Text="{Binding CompensationA.XCompensationLawA, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
             </Border>
           </Grid>
         </localParamTab:LeftRightControl.RightContent>
@@ -3594,7 +3594,7 @@
         <localParamTab:LeftRightControl.RightContent>
           <Grid Height="28">
             <Border Grid.Column="0" Margin="0,0,5,0" BorderThickness="1" BorderBrush="#cccccc" CornerRadius="2">
-              <PControl:InteractionTextBox Foreground="#777777" FontSize="14" Background="#fcfcfc" VerticalContentAlignment="Center" TextWrapping="Wrap" Style="{DynamicResource TextBox1}" BorderBrush="{x:Null}" Text="{Binding CompensationA.YCompensationLawA, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+              <np3:InteractionTextBox Foreground="#777777" FontSize="14" Background="#fcfcfc" VerticalContentAlignment="Center" TextWrapping="Wrap" Style="{DynamicResource TextBox1}" BorderBrush="{x:Null}" Text="{Binding CompensationA.YCompensationLawA, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
             </Border>
           </Grid>
         </localParamTab:LeftRightControl.RightContent>
@@ -3606,7 +3606,7 @@
         <localParamTab:LeftRightControl.RightContent>
           <Grid Height="28">
             <Border Grid.Column="0" Margin="0,0,5,0" BorderThickness="1" BorderBrush="#cccccc" CornerRadius="2">
-              <PControl:InteractionTextBox Foreground="#777777" FontSize="14" Background="#fcfcfc" VerticalContentAlignment="Center" TextWrapping="Wrap" Style="{DynamicResource TextBox1}" BorderBrush="{x:Null}" Text="{Binding CompensationA.RCompensationLawA, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+              <np3:InteractionTextBox Foreground="#777777" FontSize="14" Background="#fcfcfc" VerticalContentAlignment="Center" TextWrapping="Wrap" Style="{DynamicResource TextBox1}" BorderBrush="{x:Null}" Text="{Binding CompensationA.RCompensationLawA, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
             </Border>
           </Grid>
         </localParamTab:LeftRightControl.RightContent>
@@ -3971,13 +3971,13 @@
       </localParamTab:LeftRightControl.LeftContent>
       <localParamTab:LeftRightControl.RightContent>
         <Border Margin="0,4,0,1" Grid.Column="1" BorderThickness="1" BorderBrush="{DynamicResource ListViewComboBoxBordBrush}" CornerRadius="2">
-          <PControl:InteractionTextBox Foreground="{DynamicResource InteractionTextBoxFg}" FontSize="14" Background="{DynamicResource ListViewComboBoxBackground}" VerticalContentAlignment="Center" TextWrapping="Wrap" Style="{DynamicResource TextBox1}" BorderBrush="{x:Null}" Text="{Binding CurValueA}" IsReadOnly="{Binding IsReadOnlyA}">
+          <np3:InteractionTextBox Foreground="{DynamicResource InteractionTextBoxFg}" FontSize="14" Background="{DynamicResource ListViewComboBoxBackground}" VerticalContentAlignment="Center" TextWrapping="Wrap" Style="{DynamicResource TextBox1}" BorderBrush="{x:Null}" Text="{Binding CurValueA}" IsReadOnly="{Binding IsReadOnlyA}">
             <i:Interaction.Triggers>
               <i:EventTrigger EventName="LostFocus">
                 <i:InvokeCommandAction Command="{Binding ValueChangedCommand}" />
               </i:EventTrigger>
             </i:Interaction.Triggers>
-          </PControl:InteractionTextBox>
+          </np3:InteractionTextBox>
         </Border>
       </localParamTab:LeftRightControl.RightContent>
     </localParamTab:LeftRightControl>

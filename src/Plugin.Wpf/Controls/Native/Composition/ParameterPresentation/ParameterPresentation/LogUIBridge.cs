@@ -1,6 +1,6 @@
 using System;
 using SunEyeVision.Plugin.Wpf.Native.Common.Localization;
-using Apps.Log;
+using SunEyeVision.SourceCommon.Log;
 using SunEyeVision.SourceContracts;
 using SunEyeVision.SourceCommon.Interface;
 

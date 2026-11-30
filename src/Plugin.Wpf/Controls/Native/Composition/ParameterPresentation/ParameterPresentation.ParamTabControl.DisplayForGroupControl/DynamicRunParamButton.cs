@@ -2,6 +2,7 @@ using System.ComponentModel;
 using System.Windows;
 using System.Windows.Controls;
 using SunEyeVision.Plugin.Wpf.Native.Dependencies.DataAdapters;
+using SunEyeVision.SourceCommon.BaseData;
 
 namespace SunEyeVision.Plugin.Wpf.Native.Composition.ParameterPresentation.ParamTabControl.DisplayForGroupControl;
 

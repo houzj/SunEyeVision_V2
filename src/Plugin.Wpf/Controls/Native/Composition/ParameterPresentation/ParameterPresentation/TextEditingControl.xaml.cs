@@ -4,8 +4,10 @@ using System.Diagnostics;
 using System.Text;
 using System.Windows.Controls;
 using System.Windows.Markup;
-using Apps.Data.Common;
+using SunEyeVision.SourceCommon.Data.Common;
 using SunEyeVision.Plugin.Wpf.Native.Dependencies.WindowUtilities.Extern;
+
+using SunEyeVision.SourceContracts;
 
 namespace SunEyeVision.Plugin.Wpf.Native.Composition.ParameterPresentation;
 

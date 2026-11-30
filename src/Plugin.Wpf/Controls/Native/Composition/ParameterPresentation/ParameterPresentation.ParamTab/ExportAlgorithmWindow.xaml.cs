@@ -11,17 +11,22 @@ using System.Windows.Forms;
 using System.Windows.Input;
 using System.Windows.Markup;
 using SunEyeVision.Plugin.Wpf.Native.Common.Localization;
-using Apps.Log;
+using SunEyeVision.SourceCommon.Log;
 using SunEyeVision.Plugin.Wpf.Native.Dependencies.WindowUtilities.Extern;
 using SunEyeVision.Plugin.Wpf.Native.Composition.ParameterPresentation.ParamTabControl.ParamTabUI.SubUI.ExportAlgorithm;
 using Microsoft.Win32;
-using SunEyeVision.Plugin.Wpf.Native.Dependencies.Mvvm.Commands;
+using SunEyeVision.SourceCommon.Mvvm.Commands;
 using SunEyeVision.Plugin.Wpf.Native.Display.PresentationControls;
 using SunEyeVision.Plugin.Wpf.Native.Numeric.Presentation.Controls;
 using SunEyeVision.SourceCommon.PlatformSDKCS;
 
 using SunEyeVision.SourceCommon.Controls;
 using SunEyeVision.Plugin.Wpf.Interop.Windows;
+using DialogResult = SunEyeVision.SourceCommon.Controls.DialogResult;
+using MessageIcons = SunEyeVision.SourceCommon.Controls.MessageIcons;
+using MessageButtons = SunEyeVision.SourceCommon.Controls.MessageButtons;
+using ShowMessage = SunEyeVision.Plugin.Wpf.Native.Dependencies.WindowUtilities.Extern.ShowMessage;
+
 namespace SunEyeVision.Plugin.Wpf.Native.Composition.ParameterPresentation.ParamTab;
 
 public partial class ExportAlgorithmWindow : BaseWindow, IComponentConnector
@@ -173,7 +178,7 @@ public partial class ExportAlgorithmWindow : BaseWindow, IComponentConnector
 			if (!Directory.Exists(text))
 			{
 				LogHelper.objLog.Error(AppLocalizationService.GetLang("Lang_Export_operator"));
-				NativeMessageBox.Show(AppLocalizationService.GetLang("Lang_Export_operator"), MessageIcons.Warning);
+				HikMessageBox.Show(AppLocalizationService.GetLang("Lang_Export_operator"), MessageIcons.Warning);
 				return;
 			}
 		}
@@ -294,18 +299,18 @@ public partial class ExportAlgorithmWindow : BaseWindow, IComponentConnector
 			char[] invalidChars = Path.GetInvalidFileNameChars();
 			if (pszPrjName.Any((char c) => invalidChars.Contains(c)))
 			{
-				NativeMessageBox.Show(AppLocalizationService.GetLang("FileNameInvalidCharacters"), MessageIcons.Warning);
+				HikMessageBox.Show(AppLocalizationService.GetLang("FileNameInvalidCharacters"), MessageIcons.Warning);
 				return;
 			}
 			if (string.IsNullOrEmpty(pszPrjName))
 			{
-				NativeMessageBox.Show(AppLocalizationService.GetLang("Lang_NameEmpty"), MessageIcons.Warning);
+				HikMessageBox.Show(AppLocalizationService.GetLang("Lang_NameEmpty"), MessageIcons.Warning);
 				return;
 			}
 			new FileInfo(fileName);
 			if (Directory.Exists(directory.FullName))
 			{
-				if (NativeMessageBox.Show(AppLocalizationService.GetLang("Lang_InfoTips"), AppLocalizationService.GetLang("Lang_PathExists"), MessageButtons.YesOrNo, MessageIcons.Question) != SunEyeVision.Plugin.Wpf.Native.Display.PresentationControls.DialogResult.Yes)
+				if (HikMessageBox.Show(AppLocalizationService.GetLang("Lang_InfoTips"), AppLocalizationService.GetLang("Lang_PathExists"), MessageButtons.YesOrNo, MessageIcons.Question) != SunEyeVision.SourceCommon.Controls.DialogResult.Yes)
 				{
 					return;
 				}
@@ -316,7 +321,7 @@ public partial class ExportAlgorithmWindow : BaseWindow, IComponentConnector
 			if (await Task.Run(() => ExportAlgorithmUtil.ExportCodeFromData(nIDEVersion, nProgLan, pszPrjName, pszPrjDir, allVmModuleTreeNode, out errorInfo)))
 			{
 				progressBar.Visibility = Visibility.Hidden;
-				NativeMessageBox.Show(AppLocalizationService.GetLang("Lang_ExportSuccess"), MessageIcons.Ok);
+				HikMessageBox.Show(AppLocalizationService.GetLang("Lang_ExportSuccess"), MessageIcons.Ok);
 				if (Directory.Exists(directory.FullName))
 				{
 					Process.Start("explorer", "/select,\"" + directory.FullName + "\"");
@@ -324,13 +329,13 @@ public partial class ExportAlgorithmWindow : BaseWindow, IComponentConnector
 				}
 				else
 				{
-					NativeMessageBox.Show(AppLocalizationService.GetLang("Lang_ExportFailed"), MessageIcons.Warning);
+					HikMessageBox.Show(AppLocalizationService.GetLang("Lang_ExportFailed"), MessageIcons.Warning);
 				}
 			}
 			else
 			{
 				progressBar.Visibility = Visibility.Hidden;
-				NativeMessageBox.Show(AppLocalizationService.GetLang("Lang_ExportFailed"), errorInfo, MessageIcons.Warning);
+				HikMessageBox.Show(AppLocalizationService.GetLang("Lang_ExportFailed"), errorInfo, MessageIcons.Warning);
 			}
 		}
 		catch (VmException ex)
@@ -345,7 +350,7 @@ public partial class ExportAlgorithmWindow : BaseWindow, IComponentConnector
 			Exception ex3 = ex2;
 			progressBar.Visibility = Visibility.Hidden;
 			LogHelper.objLog.Info(ex3);
-			NativeMessageBox.Show(ex3.Message, MessageIcons.Error);
+			HikMessageBox.Show(ex3.Message, MessageIcons.Error);
 		}
 	}
 
@@ -361,7 +366,7 @@ public partial class ExportAlgorithmWindow : BaseWindow, IComponentConnector
 		catch (Exception ex)
 		{
 			LogHelper.objLog.Info(ex);
-			NativeMessageBox.Show(ex.Message, MessageIcons.Error);
+			HikMessageBox.Show(ex.Message, MessageIcons.Error);
 		}
 	}
 

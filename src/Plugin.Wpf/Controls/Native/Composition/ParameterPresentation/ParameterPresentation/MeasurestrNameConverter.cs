@@ -2,7 +2,7 @@ using System;
 using System.Globalization;
 using System.Windows;
 using System.Windows.Data;
-using VM.Core;
+using SunEyeVision.SourceModel.Model;
 
 namespace SunEyeVision.Plugin.Wpf.Native.Composition.ParameterPresentation;
 

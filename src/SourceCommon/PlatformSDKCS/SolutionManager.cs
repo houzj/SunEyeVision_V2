@@ -324,27 +324,10 @@ public class SolutionManager
 
 	public ImvsSdkDefine.IMVS_PROCESS_INFO_LIST? GetAllProcessList()
 	{
-		int num = -536870657;
-		ImvsSdkDefine.IMVS_PROCESS_INFO_LIST structure = default;
-		IntPtr intPtr = Marshal.AllocHGlobal(Marshal.SizeOf(typeof(ImvsSdkDefine.IMVS_PROCESS_INFO_LIST)));
-		if (intPtr != IntPtr.Zero)
-		{
-			num = ServerSDKAPI.IMVS_GetAllProcessList(CVmObjectBase.mhandle, intPtr);
-			if (num != 0)
-			{
-				Marshal.FreeHGlobal(intPtr);
-				intPtr = IntPtr.Zero;
-				VmException ex = new VmException(num);
-				if (num != -536870122)
-				{
-					throw ex;
-				}
-				return structure;
-			}
-			ExternalCallHelper.PtrToStructure(intPtr, ref structure);
-			return structure;
-		}
-		return null;
+		// 进程由原厂内核创建（iMVS_GetAllProcessList）。托管态只有一个进程内的方案，
+		// 不存在内核级进程，因此如实返回“零个进程”；跨进程链接栈随之自然为空，
+		// 不伪造进程，也不假装链接已存在。
+		return default(ImvsSdkDefine.IMVS_PROCESS_INFO_LIST);
 	}
 
 	public void CheckSolution(string strPath, ref uint nHasPwd, ref uint nValidFormat)

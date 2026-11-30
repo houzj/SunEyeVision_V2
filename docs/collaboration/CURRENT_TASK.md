@@ -1,3 +1,12 @@
+**2026-12-01 `GetAllProcessList` 托管化，删除变量路径打通**：
+- 处置：`SolutionManager.GetAllProcessList` 不再调 `IMVS_GetAllProcessList`，托管态如实返回“零个进程”
+  （进程由内核创建，我们只有一个进程内的方案）；`VmSolution.GetLinkStack` 因此返回空链接栈，
+  不伪造跨进程链接。
+- 实测（探针，已还原）：`AddVar("probeA")` → `DeleteVar("probeA")` 全链通过（`[GV-Probe] delete ok`），
+  不再出现 `0xC0000409` 之外的原生错误。
+- 说明：删除后跨流程的链接同步仍不生效——托管态没有内核进程与链接栈，这是能力边界，不是隐藏失败。
+- 验证：全量 Release 0 错误。
+
 **2026-12-01 删除变量路径的原生卡点定位**：
 - 临时探针（已还原）直接调用 `VariableManager.DeleteVar`，拿到完整异常链：
   `DeleteVar`(`VariableManager.cs:1021`) → `DeleteIO`(3897) → `ChangeToSendReceiveData`(862) →

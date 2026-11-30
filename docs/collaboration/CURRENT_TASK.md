@@ -1,3 +1,18 @@
+**2026-12-01 原生初始化唯一入口定位：`CVmObjectBase` 静态构造**：
+- 方法：临时在 `ManagedVariableModule` 构造前后打点（探针已还原），再剔除 PATH 中 4 条 VisionMaster 目录复跑，拿到完整异常链。
+- 异常链（逐层可追到源码行）：
+  `ManagedVariableModule..ctor` → `VmModule.set_Name`（`VmModule.cs:203`）→ `ServerSDKManager.get_serverSDKManager` →
+  `ServerSDKManager..cctor`（`ServerSDKManager.cs:65`）→ `ModuleManager..ctor`（`ModuleManager.cs:128`，订阅 `CVmObjectBase` 回调）→
+  `CVmObjectBase..cctor`（`CVmObjectBase.cs:467`）→ `ServerSDKAPI.IMVS_PF_CreateHandle`（`ServerSDKAPI.cs:1697`）→
+  `NativeMethods.IMVS_PF_CreateHandle` → `DllImport(".\\iMVS-6000PlatformSDK.dll")` → `DllNotFoundException`。
+- 同一调用在 PATH 含原厂目录时（本机 PATH 有 `Applications\PublicFile\x64` 等）会真的加载原厂内核，
+  随后在原厂 `PlatformManager.dll` 里 `0xc0000409` 崩溃——即上一节的崩溃来源。
+- 结论：**模型层的原生初始化只有一个总入口：`CVmObjectBase` 静态构造**（创建平台句柄 + 启动全局脚本）。
+  只要它还在 `cctor` 里调用原生，任何 `new VmModule()` 都会拉入原厂内核，迁移窗口就不可能安全打开。
+- 下一步（实施顺序）：把 `CVmObjectBase..cctor` 的原生句柄创建与全局脚本启动移出静态构造，托管模式下不初始化
+  （`mhandle = IntPtr.Zero`），依赖句柄的调用显式失败；之后再复跑变量窗口接线与显示验证。
+- 现状：探针已还原，`UI` Release 0 错误、程序启动正常。
+
 **2026-12-01 接线实测崩溃：VM 模型构造会拉入原厂原生运行时**：
 - 现象：把「全局变量管理」接到迁移版窗口（托管变量模块 + `GlobalVariableDialog`）后，点按钮进程直接退出，托管异常日志无记录。
 - 证据（Windows 事件日志）：`Application Error` 错误模块 `PlatformManager.dll`，

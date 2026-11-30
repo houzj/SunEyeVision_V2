@@ -1,3 +1,17 @@
+**2026-12-01 迁移窗口内容区渲染修复（ThemeInfo）**：
+- 真因：`SourceControls` 程序集缺 `[assembly: ThemeInfo(ResourceDictionaryLocation.None, ResourceDictionaryLocation.SourceAssembly)]`，
+  WPF 从不加载它的 `themes/generic.xaml`，导致 `BaseWindow` 的隐式样式**从未生效**：
+  实测 `Style=null`、`Template=null`、`WindowStyle=SingleBorderWindow`，窗口退化成系统标题栏、内容区空白。
+  同一原因也解释了 `HikMessageBox` 只显示空壳、里面没文字没按钮。
+- 处置：新增 `src/SourceControls/Properties/AssemblyInfo.cs` 声明主题字典位于自身；启用 `controls/themes/common.xaml`
+  （`ColorCanvas` / `ColorPicker` 的 `Themes/Generic.xaml` 合并它，缺它会报 `找不到资源 controls/themes/common.xaml`）。
+- 实测（探针，已还原）：迁移版全局变量窗口**完整渲染**——自定义标题栏、工具栏（添加变量 / 导入 / 导出 / 搜索 / 上移下移 / 保存变量）、
+  表格列头（序号 / 名称 / 注释 / 类型 / 当前值 / 输入来源 / 目标输出 / 初始化 / 操作）、空状态“内容为空”，中文文案正常。
+  截图 `Release/_validation/gv-open-3.png`。
+- 验证：`SourceControls` Debug 0 错误；全量 Release 0 错误；回退探针后程序启动正常。
+- 未接：宿主按钮仍打开自研窗口（探针已还原）。接线前必须先做“对话框保存 → 宿主方案模型”的写回，
+  否则用户在迁移窗口里的编辑会丢失，属静默数据丢失。
+
 **2026-12-01 摘掉模型层静态构造的原生初始化，迁移窗口构造成功**：
 - `CVmObjectBase` 静态构造：删除平台句柄创建（`IMVS_CreateHandle` / `IMVS_PF_CreateHandle`）、
   全局脚本启动（`IMVS_StartGlobalScript`）、平台信息回调注册（`IMVS_RegisterOutputPlatformInfoCallBack`），

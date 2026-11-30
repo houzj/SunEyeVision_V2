@@ -26,8 +26,7 @@
     <ResourceDictionary>
       <ResourceDictionary.MergedDictionaries>
         <ResourceDictionary Source="ResourceDictionary.xaml" />
-        <!-- 原件此处还合并 /Apps.XmlUI;component/Styles/ParamUserControlDataTemplate.xaml；
-             该字典（Apps.XmlUI）尚未通过本仓编译，暂不合并，待其转正后恢复（见任务 #156）。 -->
+        <ResourceDictionary Source="/SunEyeVision.Plugin.Wpf;component/Themes/Native/Composition/ParameterPresentation/styles/paramusercontroldatatemplate.xaml" />
       </ResourceDictionary.MergedDictionaries>
       <BooleanToVisibilityConverter x:Key="bool2VisibilityConverter" />
     </ResourceDictionary>

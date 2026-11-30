@@ -2,7 +2,6 @@ using System.Collections.Generic;
 using System.ComponentModel.Design;
 using System.Windows;
 using System.Windows.Controls;
-using SunEyeVision.Plugin.Wpf.Native.Dependencies.WindowUtilities.Service;
 
 namespace SunEyeVision.Plugin.Wpf.Native.Input.WorkspaceControls.Base;
 

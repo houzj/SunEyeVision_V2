@@ -414,87 +414,10 @@ public class CVmObjectBase
 			}
 		}
 		mhandle = IntPtr.Zero;
-		int num = -536870657;
-		if (IntPtr.Zero == mhandle)
-		{
-			ImvsSdkDefine.IMVS_PLATFORM_BASIC_INFO pstPlatformBasicInfo = default;
-			string config = ConfigurationHelper.GetConfig("StartServerByExe");
-			string config2 = ConfigurationHelper.GetConfig("ServerSetting");
-			string config3 = ConfigurationHelper.GetConfig("ServerPath");
-			string config4 = ConfigurationHelper.GetConfig("ClientType");
-			if (config2 != null)
-			{
-				string[] array = config2.Split(':');
-				if (array.Length != 2)
-				{
-					throw new Exception("SDK: Address is invalid.");
-				}
-				pstPlatformBasicInfo.nIp = IPAddrConvert.StringToInt(array[0]);
-				pstPlatformBasicInfo.nPort = Convert.ToUInt16(array[1]);
-				if ("1" == config)
-				{
-					pstPlatformBasicInfo.nHandleType = 1u;
-				}
-				else
-				{
-					pstPlatformBasicInfo.nHandleType = 0u;
-				}
-				if (config4 == "2")
-				{
-					pstPlatformBasicInfo.nClientType = 2u;
-				}
-				num = ServerSDKAPI.IMVS_CreateHandle(ref mhandle, ref pstPlatformBasicInfo);
-				if (num != 0)
-				{
-					VmException ex = new VmException(num);
-					throw ex;
-				}
-			}
-			else
-			{
-				AssemblyResolveHelper.GetInstance();
-				if ("" == config3)
-				{
-					num = ServerSDKAPI.IMVS_PF_CreateHandle(ref mhandle);
-					if (num != 0)
-					{
-						VmException ex2 = new VmException(num);
-						throw ex2;
-					}
-				}
-				else
-				{
-					num = ServerSDKAPI.IMVS_PF_CreateHandle(ref mhandle, config3);
-					if (num != 0)
-					{
-						VmException ex3 = new VmException(num);
-						throw ex3;
-					}
-				}
-				IsSDK = true;
-			}
-			string config5 = ConfigurationHelper.GetConfig("IsRunBackground");
-			string config6 = ConfigurationHelper.GetConfig("IsAutoLoadPath");
-			Process[] processesByName = Process.GetProcessesByName("GlobalScript");
-			if ((!(config5 == "1") && !(config6 == "True")) || processesByName == null || processesByName.Length == 0)
-			{
-				IntPtr intPtr = Marshal.AllocHGlobal(2048);
-				num = ServerSDKAPI.IMVS_StartGlobalScript(mhandle, 2048u, intPtr);
-				Marshal.FreeHGlobal(intPtr);
-				if (num != 0 && num != -536870899)
-				{
-					VmException ex4 = new VmException(num);
-					throw ex4;
-				}
-			}
-		}
-		IntPtr user = default;
-		PlatformInfoCallBack = delegateOutputCallBackFunc;
-		num = ServerSDKAPI.IMVS_RegisterOutputPlatformInfoCallBack(mhandle, PlatformInfoCallBack, user);
-		if (num != 0)
-		{
-			VmException ex5 = new VmException(num);
-		}
+		// 本产品不随包分发原厂平台内核（iMVS-6000PlatformSDK.dll），平台句柄恒为零。
+		// 句柄创建与全局脚本启动原在此处调用原生，会让任何 new VmModule() 都加载原厂运行时
+		// （开发机 PATH 含原厂目录时会崩在 PlatformManager.dll，宿主无原厂时抛 DllNotFoundException），
+		// 因此移到 ConnectServer 显式连接时执行，类型初始化阶段不触达原生。
 		if (moduleNameIndexMap == null)
 		{
 			moduleNameIndexMap = new Dictionary<string, int>();

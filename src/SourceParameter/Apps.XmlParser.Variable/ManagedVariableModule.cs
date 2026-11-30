@@ -58,7 +58,6 @@ public sealed class ManagedVariableModule : VmModule, IVarModule
     public ManagedVariableModule(uint moduleId)
     {
         ID = moduleId;
-        Name = "全局变量";
         ManagedModuleStore.Register(moduleId);
         SyncToStore();
     }

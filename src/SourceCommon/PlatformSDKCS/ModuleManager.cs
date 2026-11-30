@@ -343,12 +343,8 @@ public class ModuleManager
 
 	public void SetModuDisplayName(uint nModuleID, string strDisplayName)
 	{
-		int num = ServerSDKAPI.IMVS_SetModuDisplayName(CVmObjectBase.mhandle, nModuleID, strDisplayName);
-		if (num != 0)
-		{
-			VmException ex = new VmException(num);
-			throw ex;
-		}
+		// 模块显示名原由内核保存（iMVS-6000PlatformSDK.dll），托管态写入参数存储。
+		ManagedModuleStore.SetString(nModuleID, "ModuleDisplayName", strDisplayName);
 	}
 
 	public void SetDefaultParamList(uint nModuleID)

@@ -1,3 +1,16 @@
+**2026-12-01 摘掉模型层静态构造的原生初始化，迁移窗口构造成功**：
+- `CVmObjectBase` 静态构造：删除平台句柄创建（`IMVS_CreateHandle` / `IMVS_PF_CreateHandle`）、
+  全局脚本启动（`IMVS_StartGlobalScript`）、平台信息回调注册（`IMVS_RegisterOutputPlatformInfoCallBack`），
+  `mhandle` 恒为 `IntPtr.Zero`；模块名索引与模块列表初始化保留。理由：本产品不随包分发原厂内核，
+  这些调用会让任何 `new VmModule()` 触达原厂运行时（开发机经 PATH 加载并崩溃，干净机器抛 `DllNotFoundException`）。
+- `ModuleManager.SetModuDisplayName` 改为写入 `ManagedModuleStore`（键 `ModuleDisplayName`），不再调原生。
+- `ManagedVariableModule` 构造不再设置 `Name`：`VmModule.set_Name` 会刷新前后模块关系（`LoadNextAndPreModules`），
+  无方案时 NRE；显示名等接入工作台时按正式路径设置。
+- 实测（探针，已还原）：`new ManagedVariableModule()` → `SetVariables` → `new GlobalVariableDialog` 三步全部通过，
+  进程不再崩溃，窗口弹出并渲染自定义标题栏（截图 `Release/_validation/gv-open-1.png`）。
+- 仍未通：对话框**内容区全白**，工具栏/表格/空状态都看不到，原因待查（资源键缺失或可见性绑定未满足）。
+- 验证：`UI` Release 0 错误；回退探针后启动正常。
+
 **2026-12-01 原生初始化唯一入口定位：`CVmObjectBase` 静态构造**：
 - 方法：临时在 `ManagedVariableModule` 构造前后打点（探针已还原），再剔除 PATH 中 4 条 VisionMaster 目录复跑，拿到完整异常链。
 - 异常链（逐层可追到源码行）：

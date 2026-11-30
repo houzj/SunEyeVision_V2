@@ -1,3 +1,10 @@
+**2026-11-30 结果视图命名域问题定位：`Name=` 不生成字段，改 `x:Name` 解决**：
+- 现象：`ModuleResultView.xaml.cs` 引用 `imageView`、`m_HikHistogram`，但同文件的 `.g.cs` 里没有这两个字段（同一文件里 `viewbox`、`imageRec` 等标准控件字段都正常）。
+- 根因（实测确认）：反编译 XAML 用 `Name="..."` 给**跨程序集自定义控件**（`np3:ImageViewBox`、`controls:HikHistogram`）命名时，XAML 编译器不生成代码隐藏字段；改成 `x:Name="..."` 后 `ModuleResultView.g.cs` 立刻生成这两个字段，CS0103 全部消失。
+- 适用面：这条归一适用于所有从反编译 XAML 转正的文件；后续转正时遇到「代码隐藏找不到同名成员」先查这一段。
+- 剩余阻塞已换成 #149：`ModuleResultView` 用的 `HikHistogram` 依赖 `RectangleRoi`/`SquareArea`/`IArea`/`MultiLangItem`，都在 `HikPcUI.ImageView` 族（101 文件，仍在 `Plugin.Wpf`）；`ROIConfigControl` 缺 `ZoomIn/OutButton`（同一族），`ROISelecter_Mul` 缺 ROI 参数实现（同一族）。三者同一根因，族归位后一并解开。
+- 本轮整块转正仍回退，树保持 112 pending、全绿。
+
 **2026-11-30 参数页块：Apps.XmlUI 16 个控件转正，画布/装饰器仍卡结果视图**：
 - #144 完成（提交 `c8f42b04a`）：`ParameterPresentation` 下 16 个 pending 控件连同配对 XAML 转正，补齐 `Apps.XmlParser.UIData` 的 `ModuleParam`/`Procedure`/`VmModuleTreeNode`、`Apps.XmlUI.ExportMVDCode`、`NotifyPropertyChangedBase.SetProperty<T>`（本方此前只迁了 `OnPropertyChanged`，与 `Apps.Data.Full/Apps.Data/NotifyPropertyChangedBase.cs:16-23` 不一致）。
 - 契约归一（实测二义/错位）：`BaseWindow` 改指原件 `SourceCommon.Controls`（不再用自写 `Plugin.Wpf.Controls.Foundation`）；XAML 陈旧 xmlns（`Apps.PcUI.Common`/`Apps.Localization`/`DataAdapters`/`ImageViewport`/`PresentationControls.Interface`）按映射改写；`SubTreeView` 前缀改指 `Controls.References.Primitives`；`ExportAlgorithmWindow` 里 `NativeMessageBox→HikMessageBox`、`MessageIcons/MessageButtons/ShowMessage` 用别名、`DialogResult` 全限定（窗口自身有 `bool? DialogResult` 属性，别名会被成员查找遮蔽）。

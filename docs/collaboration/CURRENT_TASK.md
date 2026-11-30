@@ -1,3 +1,12 @@
+**2026-12-01 原厂实机取证受阻：起始页卡片点击不生效**：
+- 两次启动 `VisionMaster.exe`（4.4.0），起始页正常显示，但点击「通用方案」卡片（含连点两次、焦点激活后重试）
+  均无反应，截图与点击前字节一致（`Release/_validation/vm-1.png`、`vm-2.png` 同一张）——
+  headless 语义点击无法驱动该卡片的交互（卡片不是可点击的可访问节点）。
+- 仓内既有证据（`docs/collaboration/evidence/全局变量控件整体迁移方案-20261102.html`）只写到
+  “导入导出须逐项归档”，没有文件格式。
+- 结论：导入/导出格式取证需要**人工在 VM 里导出一次**（约 30 秒操作），或改用带方案参数的启动方式绕过起始页。
+  已关闭 VM 进程，未留后台。
+
 **2026-12-01 导入导出格式取证尝试（静态路径已排除）**：
 - 用 REA 打开 `C:\Program Files\VisionMaster4.4.0\Applications\PublicFile\x64\iMVS-6000PlatformSDK.dll`（12.8 MB，sha256 f5129789…），
   两次 `search_strings`（`GlobalValue`、`GlobalValueExport`）均超时——该库体量对 Ghidra 全量字符串盘点过重。

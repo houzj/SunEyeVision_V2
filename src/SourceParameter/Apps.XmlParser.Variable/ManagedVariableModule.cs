@@ -142,7 +142,7 @@ public sealed class ManagedVariableModule : VmModule, IVarModule
                     chszGuid = StringUtil.UTF8GetFixLenBytes(entry.Guid, 36),
                     bCommEnable = entry.CommEnable,
                     chszValueName = StringUtil.UTF8GetFixLenBytes(entry.Name, 256),
-                    chszValueType = StringUtil.UTF8GetFixLenBytes(entry.Type, 16),
+                    chszValueType = StringUtil.UTF8GetFixLenBytes(entry.Type.ToLowerInvariant(), 16),
                     chszValue = StringUtil.UTF8GetFixLenBytes(entry.Value, 256),
                     chszRemark = StringUtil.UTF8GetFixLenBytes(entry.Remark, 256),
                     chsGroupInfo = StringUtil.UTF8GetFixLenBytes(entry.Group, 256)

@@ -1,3 +1,10 @@
+**2026-12-01 变量类型列空白修复**：
+- 真因：类型可选列表是**小写**的（`VariableManager.GetDisplaySupportIO` 用 `p.ToString().ToLower()` 生成 `int/float/string/...`），
+  而 `ManagedVariableModule` 写回读时把类型存成了大写 `INT`，窗口的类型下拉框匹配不到 → 显示空白。
+- 处置：`ManagedVariableModule.SyncToStore` 写 `chszValueType` 时统一转小写。
+- 实测：添加 `var0` → 关闭 → 重开，名称 `var0`、类型 `int`、当前值 `0`、共 1 条，全部正常（截图 `Release/_validation/gv-type-1.png`）。
+- 验证：全量 Release 0 错误。
+
 **2026-12-01 变量增删写回端到端打通（实测通过）**：
 - 实测链路：空白方案 → 打开「全局变量管理」（迁移版）→ 点「添加变量」→ 表格出现 `var0 / int / 0`（共 1 条）→ 关闭窗口 →
   重新打开，「全局变量管理」列表里 `var0` 仍在（截图 `Release/_validation/gv-add-4.png`、`gv-persist-1.png`）。

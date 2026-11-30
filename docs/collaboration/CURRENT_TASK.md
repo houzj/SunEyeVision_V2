@@ -1,7 +1,12 @@
 **2026-11-30 结果视图件补齐：HikHistogram 迁入 + Path 语义补全**：
 - 提交 `cc500b1c0`：迁入原厂 `HikHistogram` / `HikHistogramSingle`（`HikPcUI.Controls`，393 行）到 `Plugin.Wpf/.../Interaction.Controls`，并剥离反编译 `.xaml.cs` 里的 `IComponentConnector` 生成管道（`_CreateDelegate`），否则与 xaml 重新生成的成员冲突（CS0111）。这两个控件是 `ModuleResultView` 的 `m_HikHistogram` 依赖，此前全仓不存在。
 - 提交 `b1e52950d`：本方 `ShapeDefine.Path` 只是 5 行空壳，原件（`Apps.Data.Full/Apps.Data.ShapeDefine/Path.cs`）实现 `IPoint` 并有 `GetArrowPath(List<object>)`，结果视图画箭头要用 → 按原件补齐，逻辑未改。
-- 整块复验后剩余阻塞已降到三处机械修正（`Apps.Data.` 全限定前缀、`ParamSubscribeWindow` using、`PathFinder` 三参重载），已逐条写进 #61，下次可直接照做。
+- 整块复验（本轮再推一次后回退）剩余阻塞收敛为三处：
+  ① `ModuleResultView.xaml.cs` 内 `Apps.Data.` 全限定（PropertyManager 5 处、ShapeDefine 2 处）→ 换 `SunEyeVision.SourceCommon.Data.`；
+  ② `PathFinder` 补原件三参 `GetConnectionLine(DiagramItem, Point, int)`（方案：抽 `BuildConnectionLine` 内核，4 参给 UI、3 参给原件，须与 DiagramItem 同批）；
+  ③ `ParamSubscribeWindow` 不是"缺 using"而是自研与原件分叉：本方是 `(Window)` 单参构造（155 行），原件是 `(Window, IntPtr)` 且派生 `VM.Controls.BaseWindow`、用 `CVmObjectBase.GetIsSDKMode()` 作挂接判据（163 行）；替换时须同步 `ReferenceWindowOwner`（现用单参构造）。
+  另有 `ParamsConfigControlBase` 需补 `ActivatorWrap`(SourceCommon.UtilSpace) 与 `CurrentPathHelper`(SourceCommon.VMUtility.SingleInstance) 两个 using。
+  已逐条写进 #61，下次照做即可。
 - 验证：`SourceCommon`/`Plugin.Wpf` Debug、`SunEyeVision.slnx` Release `-t:Rebuild` 均 0 错误；树干净。
 
 **2026-11-30 参数层反向依赖解除：ROI 参数类归位 SourceControls**：

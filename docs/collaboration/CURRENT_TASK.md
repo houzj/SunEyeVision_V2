@@ -1,3 +1,11 @@
+**2026-11-30 节点图标/菜单/执行三项收口（按原厂完整链路取证后一次实施）**：
+用户指出"图标和图标样式不对""右键菜单全灰""执行无变化"。改为先取全原厂链路再一次性实施：
+- **图标**：原厂 `VmModuleDecorator.NormalImagePath`/`StateImagePath`（`decompiled/.../VmModuleDecorator.cs:89-103`、`:108-122`）= `模块目录\<模块名>_NormalLogo.png`/`_StateLogo.png`，`File.Exists` 假则 null，20×20，模板 `Stretch="None"` 原尺寸。本仓 31 个工具的 ToolId 与 `ToolboxDisplayCatalog.json` 模块 Id **100% 对上**，已复制 62 张 20×20 图标到 `src/UI/Resources/Toolbox/Nodes/<ToolId>_*.png`（来源原厂安装目录，与既有原厂资源同口径）；adapter 改走同一规则，模板恢复 `Stretch="None"`。旧 `tool-{IconKey}.png` 命名与文件不一致（`circle-find` 无文件）是图标长期空白的根因。
+- **菜单全灰**：`diagramitemtemplate.xaml` 合并的原厂 `MenuItemStyle.xaml` 重定义了 WPF MenuItem 组件模板键（`:92-297`），全局把画布菜单套成原厂模板→文字发灰。已去掉该合并。
+- **执行**：复测点「单次运行」后状态栏出现 `流程 失败 / 模块 18.63ms`，图像源节点变绿并切白色 `_StateLogo`，说明 `RunState→StateFlag` 与图标双态均正常；此前"无变化"是执行未真正触发（结果表空、状态栏仍是"尚未运行"）。
+实机截图：`.testdata/shots/node-icon-01.png`（图标）、`node-run-02.png`（执行后绿条+白图标）。
+待人工确认：右键菜单是否恢复为正常黑字可用（自动化右键注入不触发 WPF 菜单，只能人工看）。
+
 **2026-11-30 画布节点视觉切到原厂模板（用户选择「和原厂保持一致」）**：
 画布 `NodeBorder` 内部的自绘视觉（底板/状态条/图标/序号/名称/编辑框）整体换成 `native:DiagramNodeHost` + `CanvasNodeVisualAdapter`；外层 `HitAreaBorder`、`NodeBorder`（尺寸与按名命中测试）、`PortLayer`、`GroupLoopOverlay`、子程序设置按钮、右键菜单全部保留。
 切换时修掉四个真实缺陷：① `DiagramNodeHost.DisplayType` 原是 `string`，而模板 Trigger 用 `ModuleDisplayType` 枚举比较 → 布局期抛 `XamlParseException`（"'FUNCTION' 不是属性 'DisplayType' 的有效值"），已改枚举；adapter 的 `TargetDisplayType` 同步改 `DiagramItemSubDisplayEnum`，否则形状触发器不命中。② `diagramitemtemplate.xaml` 未合并进 `App.xaml` → 宿主退回 `ContentControl` 默认模板（节点空框），已合并。③ `HeadReNameTextBox` 只迁了 `IsReName`，缺"平时只是显示"的行为 → 点节点抢焦点、文本被全选、节点选不中，已补 `IsReadOnly`/`Focusable`/`IsTabStop`/`IsHitTestVisible` 随 `IsReName` 切换。④ 4 个模板 16 条端口 Setter 指 `{StaticResource left/right/top/bottom}`（全仓 0 定义，触发即抛"找不到资源"），改 `{x:Null}`。

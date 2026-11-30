@@ -89,6 +89,8 @@
 
   <ItemGroup>
     <Resource Include="Resources\Toolbox\*.png" />
+    <!-- 节点图标：按原厂 VmModuleDecorator 规则存 <ToolId>_NormalLogo.png / _StateLogo.png（20×20） -->
+    <Resource Include="Resources\Toolbox\Nodes\*.png" />
     <Resource Include="Resources\Toolbox\ToolboxDisplayCatalog.json" />
     <Resource Include="Resources\Workflow\*.png" />
     <Resource Include="..\Plugin.Editing.Wpf\Metadata\ToolGroups.xml" Link="Resources\Toolbox\ToolGroups.xml" />

@@ -5,7 +5,6 @@ using System.Windows;
 using System.Windows.Input;
 using SunEyeVision.Plugin.Wpf.Native.Input.WorkspaceControls.Base;
 using SunEyeVision.Plugin.Wpf.Native.Input.WorkspaceControls.DataForUI;
-using SunEyeVision.UI.Converters.Node;
 
 namespace SunEyeVision.UI.Features.WorkflowUI.Canvas;
 
@@ -21,8 +20,6 @@ namespace SunEyeVision.UI.Features.WorkflowUI.Canvas;
 /// </summary>
 public sealed class CanvasNodeVisualAdapter : INotifyPropertyChanged
 {
-    private static readonly ToolNodeIconConverter IconConverter = new();
-
     public CanvasNodeVisualAdapter(CanvasNodeProjection node)
     {
         Node = node ?? throw new ArgumentNullException(nameof(node));
@@ -72,15 +69,20 @@ public sealed class CanvasNodeVisualAdapter : INotifyPropertyChanged
         => Enum.TryParse<T>(name, ignoreCase: true, out var value) ? value : default;
 
     /// <summary>
-    /// 常态图标。原厂模板直接把它塞进 <c>Image.Source</c>；本仓工具图标本来就是 png
-    /// （<see cref="ToolNodeIconConverter"/> 给出 <c>Resources/Toolbox/tool-{key}.png</c>），走同一口径。
+    /// 常态图标。与原厂 <c>VmModuleDecorator.NormalImagePath</c> 同构
+    /// （<c>decompiled/WpfControls/VMControls.WPF.DataForUI/VmModuleDecorator.cs:89-103</c>）：
+    /// 原厂取 <c>模块目录\&lt;模块名&gt;_NormalLogo.png</c>，本仓把 62 张原厂 20×20 图标按 ToolId 存入
+    /// <c>Resources/Toolbox/Nodes/&lt;ToolId&gt;_NormalLogo.png</c>，路径规则一致。
     /// </summary>
-    public string NormalImagePath =>
-        (string)IconConverter.Convert(Node, typeof(string), null, CultureInfo.InvariantCulture);
+    public string? NormalImagePath => NodeIconPath("_NormalLogo.png");
 
-    /// <summary>状态态白色图标（节点已有状态色时使用）。</summary>
-    public string StateImagePath =>
-        (string)IconConverter.Convert(Node, typeof(string), "state", CultureInfo.InvariantCulture);
+    /// <summary>状态态图标（白色版），同原厂 <c>_StateLogo.png</c>（同文件 :108-122）。</summary>
+    public string? StateImagePath => NodeIconPath("_StateLogo.png");
+
+    private string? NodeIconPath(string suffix)
+        => string.IsNullOrWhiteSpace(Node.ToolType)
+            ? null
+            : $"pack://application:,,,/SunEyeVision.UI;component/Resources/Toolbox/Nodes/{Node.ToolType}{suffix}";
 
     // —— 禁用 / 失败态 ——
     /// <summary>原厂「节点禁用」。本仓对应 <c>IsEnabled=false</c>。</summary>

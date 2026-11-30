@@ -3,7 +3,10 @@
   <ResourceDictionary.MergedDictionaries>
     <x:StaticExtension Member="pal0:ColorThemesResourceDictionary.Instance" />
     <ResourceDictionary Source="pack://application:,,,/SunEyeVision.Plugin.Wpf;component/Themes/Native/Input/WorkspaceControls/styles/commonstyle.xaml" />
-    <ResourceDictionary Source="/SunEyeVision.Plugin.Wpf;component/Themes/Native/Display/PresentationControls/styles/MenuItemStyle.xaml" />
+    <!-- 不合并 MenuItemStyle.xaml：它重定义了 WPF MenuItem 的组件模板键（SubmenuItemTemplateKey /
+         TopLevelItemTemplateKey 等），一旦进入应用资源，画布与参数页的所有右键菜单都会被套上原厂模板，
+         文字在浅底上发灰、看起来像整排禁用。节点模板自身只用 NormalOperateMenu/SquareOperateMenu 等
+         InteractionContextMenu 资源实例，而画布菜单仍挂在 HitAreaBorder 上，命令通道（C3）接入前不需要这套样式。 -->
     <x:StaticExtension Member="np0:LocalizationResourceDictionary.Instance" />
   </ResourceDictionary.MergedDictionaries>
   <BooleanToVisibilityConverter x:Key="bool2VisibilityConverter" />
@@ -909,6 +912,9 @@
         </UIElement.Effect>
       </Path>
       <Canvas Name="StateFlag" Height="22" VerticalAlignment="Top" Clip="{Binding Data, ElementName=itemBorder}" />
+      <!-- 图标：原件取模块目录下 20×20 的 <模块名>_NormalLogo.png / _StateLogo.png，Stretch="None" 即原尺寸
+           （decompiled/WpfControls/VMControls.WPF.DataForUI/VmModuleDecorator.cs:89-122）。本仓 62 张同规格图标已按
+           原厂规则存入 Resources/Toolbox/Nodes，故保持原件写法，不做缩放。 -->
       <Image Name="LogoIm" Stretch="None" HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,4,0,0" Source="{Binding StateImagePath}" />
       <Path Name="errorBorder" Visibility="Collapsed" Stroke="#FF636468" StrokeThickness="2" Stretch="Fill" Data="{Binding Data, ElementName=itemBorder}" />
       <Grid Margin="0,18,0,0">
@@ -1113,6 +1119,7 @@
         </UIElement.Effect>
       </Path>
       <Canvas Name="StateFlag" Width="26" HorizontalAlignment="Left" Clip="{Binding Data, ElementName=itemBorder}" />
+      <!-- 同上：原件 20×20 图标按原尺寸显示，本仓图标同规格，保持 Stretch="None"。 -->
       <Image Name="LogoIm" Stretch="None" HorizontalAlignment="Left" VerticalAlignment="Center" Margin="4,0,0,0" Source="{Binding StateImagePath}" />
       <Path Name="errorBorder" Visibility="Collapsed" Stroke="#FF636468" StrokeThickness="2" Stretch="Fill" Data="{Binding Data, ElementName=itemBorder}" />
       <Grid Margin="26,0,0,0">

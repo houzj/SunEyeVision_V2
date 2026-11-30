@@ -1,0 +1,3 @@
+namespace VM.Framework.Container.Interception.InterceptionBehaviors;
+
+public delegate InvokeInterceptionBehaviorDelegate GetNextInterceptionBehaviorDelegate();

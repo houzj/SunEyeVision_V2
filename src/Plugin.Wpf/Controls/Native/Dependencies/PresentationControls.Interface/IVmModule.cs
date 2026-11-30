@@ -1,6 +1,6 @@
 using System;
 using System.Collections;
-using VMControls.BaseInterface;
+using SunEyeVision.Plugin.Wpf.Native.Dependencies.PresentationControls.BaseInterface;
 
 namespace SunEyeVision.Plugin.Wpf.Native.Dependencies.PresentationControls.Interface;
 

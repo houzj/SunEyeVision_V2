@@ -20,6 +20,11 @@ internal static class JsonConvert
 		return JsonSerializer.Deserialize<T>(json, Options);
 	}
 
+	public static object DeserializeObject(string json)
+	{
+		return JsonSerializer.Deserialize<object>(json, Options);
+	}
+
 	public static string SerializeObject(object value)
 	{
 		return JsonSerializer.Serialize(value, Options);

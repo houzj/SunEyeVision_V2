@@ -6,7 +6,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Markup;
 using SunEyeVision.Plugin.Wpf.Native.Common.Localization;
-using SunEyeVision.Plugin.Wpf.Native.Display.PresentationControls;
+using SunEyeVision.SourceCommon.Controls;
 using SunEyeVision.SourceCommon.Controls;
 using SunEyeVision.Plugin.Wpf.Native.Numeric.Presentation.Controls;
 using SunEyeVision.SourceCommon.VMUtility.SingleInstance;

@@ -3,6 +3,8 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
 
+using SunEyeVision.Plugin.Wpf.Native.Display.PresentationControls.Core.Utilities;
+
 namespace SunEyeVision.Plugin.Wpf.Native.Input.WorkspaceControls.Base;
 
 public static class UIElementExtension

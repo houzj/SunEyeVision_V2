@@ -487,6 +487,60 @@ public class PathFinder
 	/// <param name="preferredOrientation"></param>
 	/// <returns></returns>
 	/// <summary>
+	/// 连线调用的方法
+	/// </summary>
+	public static List<Point> GetConnectionLine(DiagramItem sourceItem, Point sinkPoint, int sourceIndex)
+	{
+		List<Point> list = new List<Point>();
+		Point item = sourceItem.AnchorPoint(sourceIndex);
+		double num = 5.0;
+		Rect rectWithMargin = sourceItem.GetRectWithMargin(num);
+		Point offsetPoint = sourceItem.GetOffsetPoint(sourceIndex, num);
+		list.Add(offsetPoint);
+		Point fromPoint = offsetPoint;
+		if (!rectWithMargin.Contains(sinkPoint))
+		{
+			if (IsPointVisible(fromPoint, sinkPoint, new List<Rect> { rectWithMargin }))
+			{
+				list.Add(sinkPoint);
+			}
+			else
+			{
+				Point nearestNeighborSource = GetNearestNeighborSource(DiagramItem.GetOrientation(sourceIndex), sinkPoint, rectWithMargin, out var flag);
+				list.Add(nearestNeighborSource);
+				fromPoint = nearestNeighborSource;
+				if (IsPointVisible(fromPoint, sinkPoint, new List<Rect> { rectWithMargin }))
+				{
+					list.Add(sinkPoint);
+				}
+				else
+				{
+					GetOppositeCorners(DiagramItem.GetOrientation(sourceIndex), rectWithMargin, out var n, out var n2);
+					if (flag)
+					{
+						list.Add(n);
+					}
+					else
+					{
+						list.Add(n2);
+					}
+					list.Add(sinkPoint);
+				}
+			}
+		}
+		else
+		{
+			list.Add(sinkPoint);
+		}
+		ConnectorOrientation connectorOrientation = ConnectorOrientation.Left;
+		list = ((connectorOrientation == ConnectorOrientation.None) ? OptimizeLinePoints2(list, new List<Rect> { rectWithMargin }, DiagramItem.GetOrientation(sourceIndex), GetOpositeOrientation(DiagramItem.GetOrientation(sourceIndex))) : OptimizeLinePoints2(list, new List<Rect> { rectWithMargin }, DiagramItem.GetOrientation(sourceIndex), connectorOrientation));
+		list.Insert(0, item);
+		list.Add(sinkPoint);
+		OptimizeLinePoints(list);
+		return list;
+	}
+
+	/// <summary>
 	/// 计算源节点到落点的正交连线折点，几何参数与原件的锚点、矩形和方位一一对应。
 	/// </summary>
 	public static List<Point> GetConnectionLine(Point anchorPoint, Rect itemRect, ConnectorOrientation sourceOrientation, Point sinkPoint)

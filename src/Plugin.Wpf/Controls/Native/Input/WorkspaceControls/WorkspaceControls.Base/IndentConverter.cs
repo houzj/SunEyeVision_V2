@@ -6,6 +6,8 @@ using System.Windows.Data;
 using System.Windows.Media;
 using SunEyeVision.Plugin.Wpf.Native.Dependencies.WindowUtilities.Extern;
 
+using SunEyeVision.Plugin.Wpf.Native.Display.PresentationControls.Core.Utilities;
+
 namespace SunEyeVision.Plugin.Wpf.Native.Input.WorkspaceControls.Base;
 
 /// <summary>

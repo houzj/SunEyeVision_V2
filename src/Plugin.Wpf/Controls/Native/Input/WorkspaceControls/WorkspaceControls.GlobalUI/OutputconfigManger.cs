@@ -8,7 +8,7 @@ using System.Windows.Input;
 using SunEyeVision.Plugin.Wpf.Native.Common.Localization;
 using SunEyeVision.SourceParameter.ParamTab;
 using SunEyeVision.SourceCommon.Mvvm.Commands;
-using SunEyeVision.Plugin.Wpf.Native.Display.PresentationControls;
+using SunEyeVision.SourceCommon.Controls;
 using SunEyeVision.Plugin.Wpf.Native.Numeric.Presentation.Controls;
 using SunEyeVision.SourceModel.Model;
 using SunEyeVision.SourceCommon.PlatformSDKCS;
@@ -212,9 +212,9 @@ internal class OutputconfigManger : INotifyPropertyChanged
 
 	private void ClearCommandExe()
 	{
-		DialogResult dialogResult = NativeMessageBox.Show(AppLocalizationService.GetLang("Lang_Sure"), AppLocalizationService.GetLang("Lang_ClearOuputList"), MessageButtons.OkOrCancel, MessageIcons.Question);
+		var dialogResult = HikMessageBox.Show(AppLocalizationService.GetLang("Lang_Sure"), AppLocalizationService.GetLang("Lang_ClearOuputList"), MessageButtons.OkOrCancel, MessageIcons.Question);
 		DialogResult dialogResult2 = dialogResult;
-		if (dialogResult2 == DialogResult.Ok)
+		if (dialogResult2 == SunEyeVision.SourceCommon.Controls.DialogResult.Ok)
 		{
 			DisableAllOutput();
 		}

@@ -142,6 +142,26 @@ public sealed class DeclaredSettingsView : ContentControl,IToolSettingsView
             }
         }
     }
+    /// <summary>
+    /// 原厂基本参数页首组是 <code>GroupLinkItem ImageSourceGroup</code>（31 个模块里 22 个有图像输入的工具全都有，
+    /// 见 <code>IMVSCircleFindModuAlgorithmTab.xml:5-7</code>）。它引用的组只有一个
+    /// <code>Category Name="Tab_Image Input"</code> + <code>EnumerationG ImageSource</code>，
+    /// 标题与行名都来自语言包（<code>zh-cn.xaml:1322</code> → 图像输入、<code>:2969</code> → 输入源）。
+    /// 这条行属共享服务：工具没自己声明该行时由框架补，避免每个工具各写一份导致有的有、有的没有。
+    /// </summary>
+    private static void EnsureImageSourceGroup(DeclaredFieldsView built,string page,FrameworkElement? content,ToolSchema schema)
+    {
+        if(content is not DeclaredInputFieldsView inputs)return;
+        if(schema.WorkflowImageInputId is not {Length:>0} imageId)return;
+        // 工具已用输入呈现声明过这一行（如 Blob 的 InputPresentation）就不重复补。
+        if(schema.Presentation?.Fields.Any(field=>field.FieldId==imageId)==true)return;
+        if(built.Fields.Any(field=>field.FieldId==imageId))return;
+        if(!built.HasDeclaredGroup(page))return;
+        var section=SunEyeVision.Plugin.Wpf.Native.Common.Localization.AppLocalizationService.GetLang("Tab_Image Input")??"Tab_Image Input";
+        var label=SunEyeVision.Plugin.Wpf.Native.Common.Localization.AppLocalizationService.GetLang("Input Source")??"Input Source";
+        built.AddToPage(page,section,inputs.ComposeInputEditor(imageId,label,imageSource:true),0);
+    }
+
     private void Detach(FrameworkElement? retainInput=null,IReadOnlySet<FrameworkElement>? retainAdditional=null)
     {
         _generation++;
@@ -273,6 +293,7 @@ public sealed class DeclaredSettingsView : ContentControl,IToolSettingsView
                 }
                 var pageInput=StringComparer.Ordinal.Equals(page,inputPage)?createdInput:null;
                 options.PageBuilt?.Invoke(page,built,pageInput);
+                EnsureImageSourceGroup(built,page,pageInput??options.InputContent,schema);
                 if(options.ComposeRoiFromDeclaration&&options.RoiEdit is {} roiSpec&&(pageInput??options.InputContent) is DeclaredInputFieldsView roiInputs&&_roiHost is null)
                 {
                     // 原厂 ROISelecter 是一个节点：框架按声明在原位置创建 ROI 控件与编辑宿主，
@@ -330,14 +351,23 @@ public sealed class DeclaredSettingsView : ContentControl,IToolSettingsView
                         ProjectCaliperCount();
                     }
                     NativeAssistUiDraftControls? assistControls=null;
-                    FrameworkElement nodeContent=composed;
                     if(roiSpec.Assist is {} assistSpec)
                     {
                         assistControls=NativeRoiGroupComposer.ComposeAssist(roiInputs,assistSpec);
                         _assistControls=assistControls;
-                        nodeContent=new StackPanel { Children = { composed, assistControls } };
                     }
-                    built.AttachRoiSelecter(roiTypeId,nodeContent);
+                    built.AttachRoiSelecter(roiTypeId,composed);
+                    if(assistControls is not null)
+                    {
+                        // 原厂 AssistGroup 成员序为 位置修正(Assist0) → 选择方式(SelectWay) → 修正信息(CorrectInfo)，
+                        // 且 GroupLinkItem 原位展开保持声明顺序（GroupLinkItem.cs:20-35；Group.xml AssistGroup 段）。
+                        // 位置修正行由工具声明为普通行，因此 Assist 行必须排在它之后，不能塞进 ROI 行内容里
+                        // （塞进 ROI 行会让 选择方式/修正信息 出现在 位置修正 之前）。
+                        if(roiSpec.PositionCorrectionFieldId is {} correctionAnchor)
+                            built.AddAfterField(correctionAnchor,assistControls,followAnchorVisibility:false);
+                        else
+                            built.AttachRoiSelecter(roiTypeId,new StackPanel { Children = { composed, assistControls } });
+                    }
                     options.RoiHostReady?.Invoke(_roiHost);
                     var host=_roiHost;
                     void SyncShape()

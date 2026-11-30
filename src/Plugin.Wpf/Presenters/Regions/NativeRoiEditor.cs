@@ -88,6 +88,11 @@ public sealed class NativeRoiEditor : Decorator,IDisposable
     // UnboundContext 每次 Bind(null) 都会重建，选中态必须落在 owner 上才能跨重建保持。
     internal string? UnboundShape {get;set;}
     /// <summary>
+    /// 未绑定会话时「整图」按钮的选中态（原厂 <c>FullScreenA</c>）：只有用户点过才为真，
+    /// 不能由 FullDomain 覆盖度推导（<code>ROISelecter.cs:72,282-296</code>：FullScreen 字段除点击外无赋值）。
+    /// </summary>
+    internal bool UnboundFullScreen {get;set;}
+    /// <summary>
     /// 原厂 RoiSelecter 的选中形状：有绘制会话时取当前绘制种类，无会话时取阻断态选中项。
     /// 供运行参数页的「颜色区域选择」行与基本参数页的 ROI 行共用同一份状态。
     /// </summary>
@@ -105,7 +110,7 @@ public sealed class NativeRoiEditor : Decorator,IDisposable
         {
             var next=string.Equals(UnboundShape,kind,StringComparison.Ordinal)?null:kind;
             if(string.Equals(UnboundShape,next,StringComparison.Ordinal))return false;
-            UnboundShape=next;RaiseShapeChanged();return true;
+            UnboundShape=next;if(next is not null)UnboundFullScreen=false;RaiseShapeChanged();return true;
         }
         session.ValueChangedCommand.Execute(ToRoiType(kind));
         RaiseShapeChanged();return true;
@@ -158,7 +163,7 @@ public sealed class NativeRoiEditor : Decorator,IDisposable
         _resume?.Abort();_resume=null;_savedRaw=null;_suspended=false;_registration?.Dispose();_registration=null;
         if(_session is not null){_session.Changed-=Project;_session.PropertyChanged-=OnDrawStateChanged;_session.DrawLimitReached-=ShowDrawLimitWarning;}
         _session=session;_projectedSession=null;_projectedItem=null;_projectedStamp=null;
-        if(session is not null)UnboundShape=null;
+        if(session is not null){UnboundShape=null;UnboundFullScreen=false;}
         if(session is not null){_registration=session.RegisterEditorCommit(()=>TryCommitPending());session.Changed+=Project;session.PropertyChanged+=OnDrawStateChanged;session.DrawLimitReached+=ShowDrawLimitWarning;}
         Project();
     }
@@ -442,26 +447,24 @@ public sealed class NativeRoiEditor : Decorator,IDisposable
         }
         public object? CurROIData=>null;
         public bool IsHaveData=>false;
-        // 图标/启用态：原厂由 ROISelection 决定哪个形状按钮可见（RoiSelectControl.xaml:102-121），
-        // 按钮里的图标触发器再读 XxxEnable_ModuleEnableA（RoiResources.xaml:18-49）。
-        // 未绑定会话时不能恒 false，也不能缺属性——缺属性会让绑定失败、按钮渲染成空白。
-        private bool ShapeEnabled(string declared) => _owner.AvailableShapes.Count == 0
-            || _owner.AvailableShapes.Any(item => string.Equals(item, declared, StringComparison.OrdinalIgnoreCase));
-        public bool BoxEnable_ModuleEnableA=>ShapeEnabled("Box");
-        public bool SectorEnable_ModuleEnableA=>ShapeEnabled("Sector");
-        public bool SectorRingEnable_ModuleEnableA=>ShapeEnabled("SectorRing");
-        public bool PolygonEnable_ModuleEnableA=>ShapeEnabled("Polygon");
-        public bool OverSectorEnable_ModuleEnableA=>ShapeEnabled("OverSector");
-        public bool UroBoxEnable_ModuleEnableA=>ShapeEnabled("UroBox");
-        public bool LineBoxEnable_ModuleEnableA=>ShapeEnabled("LineBox");
-        public bool SeqBoxEnable_ModuleEnableA=>ShapeEnabled("SeqBox");
-        public bool PolygonCaliperEnable_ModuleEnableA=>ShapeEnabled("PolygonCaliper");
-        public bool SectorCaliperEnable_ModuleEnableA=>ShapeEnabled("SectorCaliper");
-        public bool CircleCaliperEnable_ModuleEnableA=>ShapeEnabled("CircleCaliper");
-        public bool LineCaliperEnable_ModuleEnableA=>ShapeEnabled("LineCaliper");
-        public bool PointEnable_ModuleEnableA=>ShapeEnabled("Point");
-        public bool LineEnable_ModuleEnableA=>ShapeEnabled("Line");
-        public bool CircleMesEnable_ModuleEnableA=>ShapeEnabled("CircleMes");
+        // 图标态 = 「该形状当前有 ROI」（原厂 <code>ROISelecter.cs:1697-1710,1731-1799</code>：按当前生效 ROI 的
+        // 类型点亮，列表为空则只亮整图）。未绑定会话时没有任何已绘制 ROI，所以各形状恒为 false；
+        // 绑定会话后由 NativeRoiSession 的 XxxEnable_ModuleEnableA 按选中 ROI 给出。
+        public bool BoxEnable_ModuleEnableA=>false;
+        public bool SectorEnable_ModuleEnableA=>false;
+        public bool SectorRingEnable_ModuleEnableA=>false;
+        public bool PolygonEnable_ModuleEnableA=>false;
+        public bool OverSectorEnable_ModuleEnableA=>false;
+        public bool UroBoxEnable_ModuleEnableA=>false;
+        public bool LineBoxEnable_ModuleEnableA=>false;
+        public bool SeqBoxEnable_ModuleEnableA=>false;
+        public bool PolygonCaliperEnable_ModuleEnableA=>false;
+        public bool SectorCaliperEnable_ModuleEnableA=>false;
+        public bool CircleCaliperEnable_ModuleEnableA=>false;
+        public bool LineCaliperEnable_ModuleEnableA=>false;
+        public bool PointEnable_ModuleEnableA=>false;
+        public bool LineEnable_ModuleEnableA=>false;
+        public bool CircleMesEnable_ModuleEnableA=>false;
         // 形状选中态以 owner.UnboundShape 为单一事实源（radio 互斥），跨 Bind(null) 重建保持；
         // kind 取值与 session 侧 ActiveDraw.Kind 一致。
         public bool BoxA {get=>_owner.UnboundShape=="rectangle";set=>SetShape("rectangle",value);}
@@ -479,16 +482,34 @@ public sealed class NativeRoiEditor : Decorator,IDisposable
         public bool CircleMesA {get=>_owner.UnboundShape=="circle";set=>SetShape("circle",value);}
         public bool SectorRingA {get=>_owner.UnboundShape=="annulus";set=>SetShape("annulus",value);}
         public bool PolygonA {get=>_owner.UnboundShape=="polygon";set=>SetShape("polygon",value);}
+        // 原厂 RoiSelectControl 的 21 槽位里以下四种也占位（:47、:50、:77、:80），
+        // 这里如实记录所选 kind，由绘制层决定是否支持；不伪造"已选中"以外的语义。
+        public bool DoubleBoxA {get=>_owner.UnboundShape=="double-box";set=>SetShape("double-box",value);}
+        public bool QuadraBoxA {get=>_owner.UnboundShape=="quadra-box";set=>SetShape("quadra-box",value);}
+        public bool MatrixCircleA {get=>_owner.UnboundShape=="matrix-circle";set=>SetShape("matrix-circle",value);}
+        public bool CoordinateA {get=>_owner.UnboundShape=="coordinate";set=>SetShape("coordinate",value);}
         private void SetShape(string kind,bool value)
         {
             if(_owner.UnboundShape==kind==value)return;
             _owner.UnboundShape=value?kind:null;
+            // 形状与整图是同一组单选：选形状即取消整图选中（原厂 DoRadioButton 先 SelectNone 再置自身，:1902-1961）。
+            if(value)_owner.UnboundFullScreen=false;
             // 整对象通知：形状集合已从 4 个扩到原厂 15 个，逐属性列名字容易漏。
             PropertyChanged?.Invoke(this,new(null));
         }
         public bool FullScreenEnableA=>_owner.AllowUnboundFullDomain;
         public bool FullScreen_ModuleEnableA=>_owner.UnboundFullDomain;
-        public bool FullScreenA {get=>_owner.UnboundFullDomain;set{}}
+        public bool FullScreenA
+        {
+            get=>_owner.UnboundFullScreen;
+            set
+            {
+                if(_owner.UnboundFullScreen==value)return;
+                _owner.UnboundFullScreen=value;
+                if(value)_owner.UnboundShape=null;
+                PropertyChanged?.Invoke(this,new(null));
+            }
+        }
         public bool IsAvoid=>!_owner.AllowUnboundFullDomain;public bool Is3DROI=>false;
         public string ROISelectionA=>_owner.AvailableShapes.Count!=0
             ?string.Join(" ",_owner.AvailableShapes)
@@ -549,6 +570,12 @@ public sealed class NativeRoiEditor : Decorator,IDisposable
         public bool CircleMesA {get=>_session.CircleMesA;set=>_session.CircleMesA=value;}
         public bool PolygonEnable_ModuleEnableA=>_session.PolygonEnable_ModuleEnableA;
         public bool PolygonA {get=>_session.PolygonA;set=>_session.PolygonA=value;}
+        // 会话侧尚无这四种形状的绘制实现（NativeRoiScene 无对应成员），槽位存在但恒为未选中；
+        // 一旦有工具声明这些形状，需先补会话绘制再放开，不允许静默画不出东西。
+        public bool DoubleBoxA{get=>false;set{}}
+        public bool QuadraBoxA{get=>false;set{}}
+        public bool MatrixCircleA{get=>false;set{}}
+        public bool CoordinateA{get=>false;set{}}
         public bool FullScreenEnableA=>!_owner.PolygonOnly&&_session.FullScreenEnableA;
         public bool FullScreen_ModuleEnableA=>_session.FullScreen_ModuleEnableA;
         public bool FullScreenA {get=>_session.FullScreenA;set=>_session.FullScreenA=value;}

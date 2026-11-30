@@ -16,6 +16,8 @@
 实机截图：`.testdata/shots/node-icon-01.png`（图标）、`node-run-02.png`（执行后绿条+白图标）。
 待人工确认：右键菜单是否恢复为正常黑字可用（自动化右键注入不触发 WPF 菜单，只能人工看）。
 
+**2026-11-30 参数页链路取证 + 首批修复（形状两态 / Assist 行序 / 图像输入共享组）**：按用户要求先做「声明 → 组装」完整链路取证（台账 12.8）。原厂四条硬证据：`GroupLinkItem.cs:20-35`（组引用原位展开，声明序即显示序）、`RoiSelectControl.xaml:101-121`（21 个形状槽位）、`ROISelecter.cs:1697-1799/1902-1961`（橙图标 = 当前生效形状；外框 = 用户点击后的选中态，FullScreen 字段除点击外无赋值）、`Group.xml` 的 `AssistGroup` 段（`Assist0`→`SelectWay`→`CorrectInfo`，后两者仅在位置修正为真时可见）。据此修三处：① `NativeRoiEditor.UnboundContext` 的形状有效态改为「当前生效形状」，`FullScreenA` 改独立标志 `UnboundFullScreen`；② `DeclaredSettingsView` 把 Assist 控件挂到「位置修正」行之后；③ 新增 `EnsureImageSourceGroup`，把原厂 `ImageSourceGroup` 作为框架共享服务补到基本页页首（22 个有图像输入的原厂模块均如此）。实机：形状行只剩整图橙色、无选中框，Assist 三行顺序与原厂一致。构建：`Plugin.Wpf` 与 `UI` 均 0 错误。**未做**：`ROISelecter_Extern`（屏蔽区）、`AssistGroup` 后 12 个 ButtonSelecter、`InheritWayGroup2` 的 13 个 ButtonSelecter、`EnumerationG ImageSource` 下拉语义、313 个节点类型到模板的映射表；图像输入共享组尚未实机点验。
+
 **2026-11-30 画布节点视觉切到原厂模板（用户选择「和原厂保持一致」）**：
 画布 `NodeBorder` 内部的自绘视觉（底板/状态条/图标/序号/名称/编辑框）整体换成 `native:DiagramNodeHost` + `CanvasNodeVisualAdapter`；外层 `HitAreaBorder`、`NodeBorder`（尺寸与按名命中测试）、`PortLayer`、`GroupLoopOverlay`、子程序设置按钮、右键菜单全部保留。
 切换时修掉四个真实缺陷：① `DiagramNodeHost.DisplayType` 原是 `string`，而模板 Trigger 用 `ModuleDisplayType` 枚举比较 → 布局期抛 `XamlParseException`（"'FUNCTION' 不是属性 'DisplayType' 的有效值"），已改枚举；adapter 的 `TargetDisplayType` 同步改 `DiagramItemSubDisplayEnum`，否则形状触发器不命中。② `diagramitemtemplate.xaml` 未合并进 `App.xaml` → 宿主退回 `ContentControl` 默认模板（节点空框），已合并。③ `HeadReNameTextBox` 只迁了 `IsReName`，缺"平时只是显示"的行为 → 点节点抢焦点、文本被全选、节点选不中，已补 `IsReadOnly`/`Focusable`/`IsTabStop`/`IsHitTestVisible` 随 `IsReName` 切换。④ 4 个模板 16 条端口 Setter 指 `{StaticResource left/right/top/bottom}`（全仓 0 定义，触发即抛"找不到资源"），改 `{x:Null}`。

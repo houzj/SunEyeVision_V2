@@ -1,24 +1,26 @@
 using System.ComponentModel;
 using System.Windows;
 using System.Windows.Markup;
-using Apps.Log;
+using SunEyeVision.SourceCommon.Log;
 using SunEyeVision.Plugin.Wpf.Native.Display.PresentationControls;
 using SunEyeVision.Plugin.Wpf.Native.Numeric.Presentation.Controls;
 using SunEyeVision.SourceCommon.PlatformSDKCS;
 
+using SunEyeVision.SourceCommon.Controls;
+using SunEyeVision.Plugin.Wpf.Interop.Windows;
 namespace SunEyeVision.Plugin.Wpf.Native.Composition.ParameterPresentation.ParamTab;
 
-public partial class TimeOutSet : BaseWindow, INotifyPropertyChanged, IComponentConnector
+public partial class SysParamSet : BaseWindow, INotifyPropertyChanged, IComponentConnector
 {
 	private uint ProcessID = 0u;
 
 	public new event PropertyChangedEventHandler PropertyChanged;
 
-	public TimeOutSet(uint processID)
+	public SysParamSet(uint processID)
 	{
 		InitializeComponent();
 		ProcessID = processID;
-		Loaded += TimeOutSet_Loaded;
+		Loaded += SysParamSet_Loaded;
 	}
 
 	protected new virtual void OnPropertyChanged(string proName)
@@ -29,19 +31,19 @@ public partial class TimeOutSet : BaseWindow, INotifyPropertyChanged, IComponent
 		}
 	}
 
-	private void TimeOutSet_Loaded(object sender, RoutedEventArgs e)
+	private void SysParamSet_Loaded(object sender, RoutedEventArgs e)
 	{
 		try
 		{
-			uint num = 0u;
+			uint nMilliSecond = 0u;
 			try
 			{
-				num = ServerSDKManager.serverSDKManager.mProcessManager.GetProcedureWaitTime(ProcessID);
-				timeSpan.StartValue = num;
+				ServerSDKManager.serverSDKManager.mProcessManager.GetContinousRunInterval(ProcessID, ref nMilliSecond);
+				timeSpan.StartValue = nMilliSecond;
 			}
 			catch
 			{
-				NativeMessageBox.Show("Lang_SetCnfg", "Lang_GetParamError", MessageIcons.Error, isTranslate: true);
+				HikMessageBox.Show("Lang_SetCnfg", "Lang_GetParamError", SunEyeVision.SourceCommon.Controls.MessageIcons.Error);
 			}
 		}
 		catch
@@ -55,14 +57,14 @@ public partial class TimeOutSet : BaseWindow, INotifyPropertyChanged, IComponent
 	{
 		try
 		{
-			ServerSDKManager.serverSDKManager.mProcessManager.SetProcedureWaitTime(ProcessID, (uint)timeSpan.StartValue);
+			ServerSDKManager.serverSDKManager.mProcessManager.SetContinousRunInterval(ProcessID, (uint)timeSpan.StartValue);
 			DialogResult = true;
 		}
 		catch (VmException ex)
 		{
 			string text = "IMVS_GetProcContinousRunInterval Failed!：" + ex.errorCode + ",:" + ex.errorMessage;
 			LogHelper.objLog.Error(text);
-			NativeMessageBox.Show(text, MessageIcons.Error);
+			HikMessageBox.Show(text, SunEyeVision.SourceCommon.Controls.MessageIcons.Error);
 			DialogResult = false;
 		}
 	}

@@ -12,6 +12,7 @@ using SunEyeVision.SourceCommon.PlatformSDKCS;
 using SunEyeVision.SourceContracts;
 using SunEyeVision.SourceCommon.Interface;
 
+using SunEyeVision.SourceCommon.Controls;
 namespace SunEyeVision.Plugin.Wpf.Native.Composition.ParameterPresentation.ParamTab;
 
 public class RunParamsSelectData : INotifyPropertyChanged, IDecorate
@@ -141,7 +142,7 @@ public class RunParamsSelectData : INotifyPropertyChanged, IDecorate
 		}
 		if (list != null && list.Count > MaxCheckedCount)
 		{
-			NativeMessageBox.Show(AppLocalizationService.GetLang("最多添加") + ":" + MaxCheckedCount);
+			HikMessageBox.Show(AppLocalizationService.GetLang("最多添加") + ":" + MaxCheckedCount);
 			return false;
 		}
 		if (list != null && IsFromVarBind)
@@ -156,7 +157,7 @@ public class RunParamsSelectData : INotifyPropertyChanged, IDecorate
 					{
 						msg = msg + x.FunllParamsNameA + "\r";
 					});
-					NativeMessageBox.Show(string.Format("{0}:\r{1}", AppLocalizationService.GetLang("Lang_ExitDuplicateBindParam"), msg.Substring(0, msg.Length - 1)), MessageIcons.Warning);
+					HikMessageBox.Show(string.Format("{0}:\r{1}", AppLocalizationService.GetLang("Lang_ExitDuplicateBindParam"), msg.Substring(0, msg.Length - 1)), SunEyeVision.SourceCommon.Controls.MessageIcons.Warning);
 					return false;
 				}
 			}
@@ -168,7 +169,7 @@ public class RunParamsSelectData : INotifyPropertyChanged, IDecorate
 				{
 					msg2 = msg2 + x.FunllParamsNameA + "\r";
 				});
-				NativeMessageBox.Show(string.Format("{0}:\r{1}", AppLocalizationService.GetLang("Land_ExitCannotSubscribe"), msg2.Substring(0, msg2.Length - 1)), MessageIcons.Warning);
+				HikMessageBox.Show(string.Format("{0}:\r{1}", AppLocalizationService.GetLang("Land_ExitCannotSubscribe"), msg2.Substring(0, msg2.Length - 1)), SunEyeVision.SourceCommon.Controls.MessageIcons.Warning);
 				return false;
 			}
 		}

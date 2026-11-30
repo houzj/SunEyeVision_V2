@@ -10,6 +10,7 @@ using SunEyeVision.SourceModel.Model;
 using SunEyeVision.SourceContracts;
 using SunEyeVision.SourceCommon.Interface;
 
+using SunEyeVision.SourceCommon.Controls;
 namespace SunEyeVision.Plugin.Wpf.Native.Composition.ParameterPresentation.ParamTab;
 
 public class ModuleInputSelectData : RunParamsSelectData
@@ -134,7 +135,7 @@ public class ModuleInputSelectData : RunParamsSelectData
 		}
 		if (list != null && list.Count > MaxCheckedCount)
 		{
-			NativeMessageBox.Show(AppLocalizationService.GetLang("最多添加") + ":" + MaxCheckedCount);
+			HikMessageBox.Show(AppLocalizationService.GetLang("最多添加") + ":" + MaxCheckedCount);
 			return false;
 		}
 		if (SelectRunParams != null)

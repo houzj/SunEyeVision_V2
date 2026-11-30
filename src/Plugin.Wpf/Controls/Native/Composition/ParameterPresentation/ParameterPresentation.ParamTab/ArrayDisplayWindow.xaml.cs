@@ -7,6 +7,8 @@ using System.Windows.Markup;
 using SunEyeVision.Plugin.Wpf.Native.Display.PresentationControls;
 using SunEyeVision.Plugin.Wpf.Native.Numeric.Presentation.Controls;
 
+using SunEyeVision.SourceCommon.Controls;
+using SunEyeVision.Plugin.Wpf.Interop.Windows;
 namespace SunEyeVision.Plugin.Wpf.Native.Composition.ParameterPresentation.ParamTab;
 
 public partial class ArrayDisplayWindow : BaseWindow, IComponentConnector

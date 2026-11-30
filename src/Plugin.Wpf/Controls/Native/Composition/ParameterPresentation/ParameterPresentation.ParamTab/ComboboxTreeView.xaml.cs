@@ -5,6 +5,8 @@ using System.Windows.Input;
 using System.Windows.Markup;
 using SunEyeVision.Plugin.Wpf.Native.Dependencies.WindowUtilities.Extern;
 
+using SunEyeVision.SourceCommon.Controls;
+using SunEyeVision.Plugin.Wpf.Interop.Windows;
 namespace SunEyeVision.Plugin.Wpf.Native.Composition.ParameterPresentation.ParamTab;
 
 public partial class ComboboxTreeView : Control, IComponentConnector, IStyleConnector

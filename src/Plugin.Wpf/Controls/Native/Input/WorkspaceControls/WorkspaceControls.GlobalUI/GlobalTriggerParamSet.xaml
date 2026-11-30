@@ -4,9 +4,9 @@
     <ResourceDictionary>
       <ResourceDictionary.MergedDictionaries>
         <ResourceDictionary Source="/ParameterPresentation;component/Styles/ParamUserControlDataTemplate.xaml" />
-        <ResourceDictionary Source="/SharedStyles;component/ButtonStyle/NormalButtonStyle.xaml" />
-        <ResourceDictionary Source="/SharedStyles;component/CheckBoxStyle/CheckBoxStyle.xaml" />
-        <ResourceDictionary Source="/SharedStyles;component/ScrollBarStyle/RecScrollBarStyle.xaml" />
+        <ResourceDictionary Source="/SunEyeVision.Plugin.Wpf;component/Themes/Native/Composition/SharedStyles/ButtonStyle/NormalButtonStyle.xaml" />
+        <ResourceDictionary Source="/SunEyeVision.Plugin.Wpf;component/Themes/Native/Composition/SharedStyles/CheckBoxStyle/CheckBoxStyle.xaml" />
+        <ResourceDictionary Source="/SunEyeVision.Plugin.Wpf;component/Themes/Native/Composition/SharedStyles/ScrollBarStyle/RecScrollBarStyle.xaml" />
         <x:StaticExtension Member="np0:LocalizationResourceDictionary.Instance" />
       </ResourceDictionary.MergedDictionaries>
       <local:StringToTootipConverter x:Key="stringToDisplay" />
@@ -147,7 +147,7 @@
       </Grid>
       <Border Grid.Row="1" Visibility="{Binding ElementName=param, Path=IsEmptyParams, Converter={StaticResource boolToVisibleConverter}}">
         <StackPanel VerticalAlignment="Center">
-          <Image Height="50" Width="100" VerticalAlignment="Center" Source="/SharedStyles;component/Resources/ic_empty.png" />
+          <Image Height="50" Width="100" VerticalAlignment="Center" Source="/SunEyeVision.Plugin.Wpf;component/Themes/Assets/Native/Composition/SharedStyles/Resources/ic_empty.png" />
           <TextBlock Text="{DynamicResource Lang_ContentEmpty}" Margin="0,10,0,0" HorizontalAlignment="Center" FontSize="14" FontFamily="Microsoft YaHei" />
         </StackPanel>
       </Border>

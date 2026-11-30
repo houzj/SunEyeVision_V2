@@ -3,12 +3,12 @@
   <FrameworkElement.Resources>
     <ResourceDictionary>
       <ResourceDictionary.MergedDictionaries>
-        <ResourceDictionary Source="/SharedStyles;component/TabControlStyle/TabControlStyle.xaml" />
-        <ResourceDictionary Source="/SharedStyles;component/ButtonStyle/BottomButtonStyle.xaml" />
+        <ResourceDictionary Source="/SunEyeVision.Plugin.Wpf;component/Themes/Native/Composition/SharedStyles/TabControlStyle/TabControlStyle.xaml" />
+        <ResourceDictionary Source="/SunEyeVision.Plugin.Wpf;component/Themes/Native/Composition/SharedStyles/ButtonStyle/BottomButtonStyle.xaml" />
         <ResourceDictionary Source="pack://application:,,,/SunEyeVision.Plugin.Wpf;component/Themes/Native/Input/WorkspaceControls/styles/moduleviewstyle.xaml" />
-        <ResourceDictionary Source="/SharedStyles;component/ComboBoxStyle/ListViewComboBoxStyle.xaml" />
-        <ResourceDictionary Source="/SharedStyles;component/RadioButtonStyle/RadioButtonStyle.xaml" />
-        <ResourceDictionary Source="/SharedStyles;component/ComboBoxStyle/ComboBoxStyle.xaml" />
+        <ResourceDictionary Source="/SunEyeVision.Plugin.Wpf;component/Themes/Native/Composition/SharedStyles/ComboBoxStyle/ListViewComboBoxStyle.xaml" />
+        <ResourceDictionary Source="/SunEyeVision.Plugin.Wpf;component/Themes/Native/Composition/SharedStyles/RadioButtonStyle/RadioButtonStyle.xaml" />
+        <ResourceDictionary Source="/SunEyeVision.Plugin.Wpf;component/Themes/Native/Composition/SharedStyles/ComboBoxStyle/ComboBoxStyle.xaml" />
         <x:StaticExtension Member="np0:LocalizationResourceDictionary.Instance" />
         <x:StaticExtension Member="np5:ColorThemesResourceDictionary.Instance" />
       </ResourceDictionary.MergedDictionaries>

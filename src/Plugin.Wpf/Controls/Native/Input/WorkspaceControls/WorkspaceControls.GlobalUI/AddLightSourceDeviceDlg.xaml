@@ -4,7 +4,7 @@
     <ResourceDictionary>
       <ResourceDictionary.MergedDictionaries>
         <ResourceDictionary Source="/ParameterPresentation;component/ResourceDictionaries/GlobalResources.xaml" />
-        <ResourceDictionary Source="/SharedStyles;component/TextBoxStyle/TextBoxStyle.xaml" />
+        <ResourceDictionary Source="/SunEyeVision.Plugin.Wpf;component/Themes/Native/Composition/SharedStyles/TextBoxStyle/TextBoxStyle.xaml" />
         <ResourceDictionary Source="/ParameterPresentation;component/Styles/ParamUserControlDataTemplate.xaml" />
         <x:StaticExtension Member="np2:ColorThemesResourceDictionary.Instance" />
       </ResourceDictionary.MergedDictionaries>

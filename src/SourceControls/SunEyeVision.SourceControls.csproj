@@ -10,6 +10,9 @@
     <NoWarn>$(NoWarn);WFO1000;SYSLIB0011;SYSLIB0050;CS0618</NoWarn>
   </PropertyGroup>
   <ItemGroup>
+    <Resource Include="resources/**/*.*" />
+  </ItemGroup>
+  <ItemGroup>
     <PackageReference Include="Microsoft.Xaml.Behaviors.Wpf" Version="1.1.161" />
     <PackageReference Include="System.Management" Version="11.0.0" />
   </ItemGroup>

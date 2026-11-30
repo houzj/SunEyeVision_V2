@@ -3,9 +3,9 @@
   <FrameworkElement.Resources>
     <ResourceDictionary>
       <ResourceDictionary.MergedDictionaries>
-        <ResourceDictionary Source="/SharedStyles;component/ButtonStyle/BottomButtonStyle.xaml" />
-        <ResourceDictionary Source="/SharedStyles;component/ButtonStyle/ToggleButtonStyle.xaml" />
-        <ResourceDictionary Source="/SharedStyles;component/CheckBoxStyle/CheckBoxStyle.xaml" />
+        <ResourceDictionary Source="/SunEyeVision.Plugin.Wpf;component/Themes/Native/Composition/SharedStyles/ButtonStyle/BottomButtonStyle.xaml" />
+        <ResourceDictionary Source="/SunEyeVision.Plugin.Wpf;component/Themes/Native/Composition/SharedStyles/ButtonStyle/ToggleButtonStyle.xaml" />
+        <ResourceDictionary Source="/SunEyeVision.Plugin.Wpf;component/Themes/Native/Composition/SharedStyles/CheckBoxStyle/CheckBoxStyle.xaml" />
       </ResourceDictionary.MergedDictionaries>
       <BooleanToVisibilityConverter x:Key="btv" />
     </ResourceDictionary>

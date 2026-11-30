@@ -4,13 +4,13 @@
     <ResourceDictionary>
       <ResourceDictionary.MergedDictionaries>
         <ResourceDictionary Source="/ParameterPresentation;component/Styles/ParamUserControlDataTemplate.xaml" />
-        <ResourceDictionary Source="/SharedStyles;component/ButtonStyle/NormalButtonStyle.xaml" />
-        <ResourceDictionary Source="/SharedStyles;component/CheckBoxStyle/CheckBoxStyle.xaml" />
-        <ResourceDictionary Source="/SharedStyles;component/ScrollBarStyle/RecScrollBarStyle.xaml" />
-        <ResourceDictionary Source="/SharedStyles;component/TextBoxStyle/TextBoxStyle.xaml" />
-        <ResourceDictionary Source="/SharedStyles;component/ComboBoxStyle/ListViewComboBoxStyle.xaml" />
-        <ResourceDictionary Source="/SharedStyles;component/TabControlStyle/TabControlStyle.xaml" />
-        <ResourceDictionary Source="/SharedStyles;component/PasswordBoxStyle/PasswordBoxStyle.xaml" />
+        <ResourceDictionary Source="/SunEyeVision.Plugin.Wpf;component/Themes/Native/Composition/SharedStyles/ButtonStyle/NormalButtonStyle.xaml" />
+        <ResourceDictionary Source="/SunEyeVision.Plugin.Wpf;component/Themes/Native/Composition/SharedStyles/CheckBoxStyle/CheckBoxStyle.xaml" />
+        <ResourceDictionary Source="/SunEyeVision.Plugin.Wpf;component/Themes/Native/Composition/SharedStyles/ScrollBarStyle/RecScrollBarStyle.xaml" />
+        <ResourceDictionary Source="/SunEyeVision.Plugin.Wpf;component/Themes/Native/Composition/SharedStyles/TextBoxStyle/TextBoxStyle.xaml" />
+        <ResourceDictionary Source="/SunEyeVision.Plugin.Wpf;component/Themes/Native/Composition/SharedStyles/ComboBoxStyle/ListViewComboBoxStyle.xaml" />
+        <ResourceDictionary Source="/SunEyeVision.Plugin.Wpf;component/Themes/Native/Composition/SharedStyles/TabControlStyle/TabControlStyle.xaml" />
+        <ResourceDictionary Source="/SunEyeVision.Plugin.Wpf;component/Themes/Native/Composition/SharedStyles/PasswordBoxStyle/PasswordBoxStyle.xaml" />
         <x:StaticExtension Member="np3:ColorThemesResourceDictionary.Instance" />
       </ResourceDictionary.MergedDictionaries>
       <globalUI:BoolToBackVisiableConverter x:Key="BoolBackToEnable" />
@@ -39,11 +39,11 @@
           <Setter.Value>
             <ControlTemplate TargetType="{x:Type Button}">
               <Border BorderBrush="#B8B6B6" CornerRadius="2">
-                <Image Name="icon" Height="32" Width="32" Source="/SharedStyles;component/Resources/ic_文件路径_normal.png" />
+                <Image Name="icon" Height="32" Width="32" Source="/SunEyeVision.Plugin.Wpf;component/Themes/Assets/Native/Composition/SharedStyles/Resources/ic_文件路径_normal.png" />
               </Border>
               <ControlTemplate.Triggers>
                 <Trigger Property="UIElement.IsMouseOver" Value="True">
-                  <Setter TargetName="icon" Property="Image.Source" Value="/SharedStyles;component/Resources/ic_文件路径_hover.png" />
+                  <Setter TargetName="icon" Property="Image.Source" Value="/SunEyeVision.Plugin.Wpf;component/Themes/Assets/Native/Composition/SharedStyles/Resources/ic_文件路径_hover.png" />
                 </Trigger>
               </ControlTemplate.Triggers>
             </ControlTemplate>
@@ -84,9 +84,9 @@
           <StackPanel Name="stackEvent" Grid.Column="1" Margin="0,0,0,0" Orientation="Horizontal" Visibility="{Binding IsEventTrigger, Converter={StaticResource bool2VisibilityConverter}}">
             <ComboBox Width="209" Height="32" DisplayMemberPath="DisplayNameALang" SelectedValuePath="ValueA" Style="{StaticResource ListViewComboBoxStyle}" ItemsSource="{Binding ReceiveEventList}" SelectedValue="{Binding CurEventIndex, Mode=TwoWay}" ToolTip="{Binding Path=Text, RelativeSource={RelativeSource Self}}" />
             <Button Name="btnOpenparam" Margin="5,0,0,0" Style="{StaticResource BaseImage_ButtonStyle}" Command="{Binding OpenParamCommand}">
-              <Image Stretch="None" Source="/SharedStyles;component/Resources/ic_查看_normal.png" />
+              <Image Stretch="None" Source="/SunEyeVision.Plugin.Wpf;component/Themes/Assets/Native/Composition/SharedStyles/Resources/ic_查看_normal.png" />
               <FrameworkElement.Tag>
-                <Image Stretch="None" Source="/SharedStyles;component/Resources/ic_查看_click.png" />
+                <Image Stretch="None" Source="/SunEyeVision.Plugin.Wpf;component/Themes/Assets/Native/Composition/SharedStyles/Resources/ic_查看_click.png" />
               </FrameworkElement.Tag>
             </Button>
           </StackPanel>
@@ -112,9 +112,9 @@
             <PasswordBox BorderBrush="#CCCCCC" Width="116" Height="32" Margin="5,0,0,0" IsEnabled="True" np1:PasswordBoxBindingHelper.Attach="True" input:InputMethod.IsInputMethodEnabled="False" Tag="{DynamicResource SubWindowPassword}" Background="#FFFFFFFF" Style="{StaticResource passwordBoxStyle}" np1:PasswordBoxBindingHelper.Password="{Binding Path=SolutionPasswd, Mode=TwoWay, UpdateSourceTrigger=LostFocus}" PreviewTextInput="tb_PreviewTextInput" PreviewKeyDown="text_PreviewKeyDown" />
           </StackPanel>
           <Button Grid.Column="4" Margin="-30,0,0,0" HorizontalAlignment="Center" Style="{StaticResource BaseImage_ButtonStyle}" Command="{Binding DeleteCommand}" IsEnabled="{Binding IsAllowOperat, ElementName=source}">
-            <Image Stretch="None" Source="/SharedStyles;component/Resources/delete_normal.png" />
+            <Image Stretch="None" Source="/SunEyeVision.Plugin.Wpf;component/Themes/Assets/Native/Composition/SharedStyles/Resources/delete_normal.png" />
             <FrameworkElement.Tag>
-              <Image Stretch="None" Source="/SharedStyles;component/Resources/delete_click.png" />
+              <Image Stretch="None" Source="/SunEyeVision.Plugin.Wpf;component/Themes/Assets/Native/Composition/SharedStyles/Resources/delete_click.png" />
             </FrameworkElement.Tag>
           </Button>
         </Grid>

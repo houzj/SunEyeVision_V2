@@ -17,10 +17,10 @@
         <Setter Property="Template">
           <Setter.Value>
             <ControlTemplate TargetType="{x:Type ToggleButton}">
-              <Image Name="Image" Source="/SharedStyles;component/Resources/swith_off.png" />
+              <Image Name="Image" Source="/SunEyeVision.Plugin.Wpf;component/Themes/Assets/Native/Composition/SharedStyles/Resources/swith_off.png" />
               <ControlTemplate.Triggers>
                 <Trigger Property="ToggleButton.IsChecked" Value="True">
-                  <Setter TargetName="Image" Property="Image.Source" Value="/SharedStyles;component/Resources/swith_on.png" />
+                  <Setter TargetName="Image" Property="Image.Source" Value="/SunEyeVision.Plugin.Wpf;component/Themes/Assets/Native/Composition/SharedStyles/Resources/swith_on.png" />
                 </Trigger>
               </ControlTemplate.Triggers>
             </ControlTemplate>
@@ -182,9 +182,9 @@
         </Grid.ColumnDefinitions>
         <TextBlock Grid.Column="0" Text="{DynamicResource 设备列表}" Foreground="{DynamicResource ModuleForeground}" VerticalAlignment="Center" FontSize="14" FontWeight="Bold" />
         <Button Name="btnAddDevice" Grid.Column="1" Style="{StaticResource BaseImage_ButtonStyle}" VerticalAlignment="Center" HorizontalAlignment="Right" Command="{Binding AddDevCommand}" IsEnabled="{Binding IsAddEnabled}">
-          <Image Stretch="None" Source="/SharedStyles;component/Resources/add_normal.png" />
+          <Image Stretch="None" Source="/SunEyeVision.Plugin.Wpf;component/Themes/Assets/Native/Composition/SharedStyles/Resources/add_normal.png" />
           <FrameworkElement.Tag>
-            <Image Stretch="None" Source="/SharedStyles;component/Resources/add_click.png" />
+            <Image Stretch="None" Source="/SunEyeVision.Plugin.Wpf;component/Themes/Assets/Native/Composition/SharedStyles/Resources/add_click.png" />
           </FrameworkElement.Tag>
         </Button>
       </Grid>

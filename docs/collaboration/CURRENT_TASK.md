@@ -1,3 +1,26 @@
+**2026-12-01 迁移窗口资源层打通（SharedStyles / VM.Controls / 图片）**：
+- 做法：把「全局变量管理」临时指向迁移版 `GlobalVariableDialog` 实机打开（探针已还原），逐层暴露并修掉资源层断裂。
+- ① 程序集引用残留：36 个 XAML 共 168 处 `/SharedStyles;component/...` 指向原厂 `SharedStyles.dll`（我方无此程序集）→
+  统一改为 `/SunEyeVision.Plugin.Wpf;component/Themes/Native/Composition/SharedStyles/...`。
+- ② 目录未启用：`Themes/Native/Composition/SharedStyles` 下 14 个 `.xaml.pending` 实为可直接编译，仅
+  `treeviewstyle.xaml` 的 `LeftMarginMultiplierConverter` 命名空间指错（`Native.Display.ViewUtility.Convert` →
+  实际在 `Plugin.Wpf.Converters.Tree`）。启用后 `Plugin.Wpf` 0 错误，重复的 `.pending` 副本已删。
+- ③ 图片资源：XAML 引用 `SharedStyles/Resources/`，图片实际在 `Themes/Assets/Native/Composition/SharedStyles/resources/`
+  （136 处路径少 `Assets`）；另 40 张因文件名含空格/全角冒号在证据抽取时被改成 `-`
+  （如 `btn_新建模板 _disable.png` ← `btn_新建模板-_disable.png`），已按被引用名从
+  `docs/07-工具逆向/decompiled/AppsStyle/resources` 补回；`ParameterPresentation` 的 6 张箭头图从
+  `decompiled/WpfControls/resources` 补回。全仓 XAML 图片引用 588 条，现 0 缺失。
+- ④ 窗口外壳：`src/SourceControls/**` 28 处 `/VM.Controls;component/...` 指向原厂 `VM.Controls.dll` →
+  改为 `/SunEyeVision.SourceControls;component/...`（12 个样式字典均已在位）；补 5 张窗口按钮图到
+  `src/SourceControls/resources/`，并在 csproj 增 `<Resource Include="resources/**/*.*" />`。
+- 实测错误序列（逐步清除）：`SharedStyles` 程序集缺失 → `btn_新建模板 _disable.png` 缺失 →
+  `ParameterPresentation/.../ic_arrow_back_click.png` 缺失 → `VM.Controls` 程序集缺失。
+- 当前卡点：`src/SourceControls/themes/generic.xaml` 合并的 `Controls/Themes/Generic.xaml` 及其 9 个依赖字典
+  （`Generic/Brushes`、`Generic/Buttons`、`Chromes`、`PropertyGrid`、`ColorPicker`、`ColorCanvas`、`CollectionControl`、
+  `ButtonSpinner`、`WatermarkTextBox` 的 `Themes/Generic.xaml`）**全部是 `.pending`**，未启用前 `BaseWindow` 系窗口仍打不开。
+- 验证：`Plugin.Wpf` Debug 0 错误；全量 Release 0 错误。
+- 未验证：迁移版窗口尚未实际显示；`GlobalVariableDialog` 的数据链（`VmModule.Params` → 原生 `GetParamValue`）仍未接。
+
 **2026-12-01 宿主接线阻塞取证（迁移控件为何进不了外壳）**：
 - 事实：宿主侧对平台内核零调用——`src/UI`、`src/Application` 中 `ServerSDKAPI.` / `ServerSDKManager.serverSDKManager.` / `CVmObjectBase.` 命中 **0 处 / 0 文件**；
   迁入的 VM 侧命中 `src/SourceModel` 362 处 / 14 文件、`src/SourceParameter` 66 处 / 29 文件、`src/Plugin.Wpf` 111 处 / 25 文件、`src/SourceCommon` 568 处 / 12 文件。

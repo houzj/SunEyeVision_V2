@@ -3,9 +3,9 @@
   <FrameworkElement.Resources>
     <ResourceDictionary>
       <ResourceDictionary.MergedDictionaries>
-        <ResourceDictionary Source="/SharedStyles;component/ScrollBarStyle/RecScrollBarStyle.xaml" />
+        <ResourceDictionary Source="/SunEyeVision.Plugin.Wpf;component/Themes/Native/Composition/SharedStyles/ScrollBarStyle/RecScrollBarStyle.xaml" />
         <ResourceDictionary Source="/ParameterPresentation;component/ResourceDictionaries/GlobalResources.xaml" />
-        <ResourceDictionary Source="/SharedStyles;component/ButtonStyle/ToggleButtonStyle.xaml" />
+        <ResourceDictionary Source="/SunEyeVision.Plugin.Wpf;component/Themes/Native/Composition/SharedStyles/ButtonStyle/ToggleButtonStyle.xaml" />
         <x:StaticExtension Member="np0:ColorThemesResourceDictionary.Instance" />
       </ResourceDictionary.MergedDictionaries>
       <np1:LeftMarginMultiplierConverter x:Key="lengthConverter" Length="14" />

@@ -3,7 +3,7 @@
   <FrameworkElement.Resources>
     <ResourceDictionary>
       <ResourceDictionary.MergedDictionaries>
-        <ResourceDictionary Source="/SharedStyles;component/ScrollBarStyle/RecScrollBarStyle.xaml" />
+        <ResourceDictionary Source="/SunEyeVision.Plugin.Wpf;component/Themes/Native/Composition/SharedStyles/ScrollBarStyle/RecScrollBarStyle.xaml" />
         <ResourceDictionary Source="pack://application:,,,/SunEyeVision.Plugin.Wpf;component/Themes/Native/Input/WorkspaceControls/styles/commonstyle.xaml" />
         <ResourceDictionary Source="/Presentation.Controls;component/Styles/MenuItemStyle.xaml" />
         <x:StaticExtension Member="np0:LocalizationResourceDictionary.Instance" />
@@ -60,16 +60,16 @@
       </Style>
       <pcui:SuperImageButton x:Key="Com" HorizontalAlignment="Left" Command="{Binding DecoratorSolution.AddCommand, RelativeSource={RelativeSource Mode=FindAncestor, AncestorType=local:ProcedureConfigControl}}">
         <pcui:SuperImageButton.NormalConnent>
-          <Image Source="/SharedStyles;component/Resources/ic_hu_add_normal.png" Stretch="None" />
+          <Image Source="/SunEyeVision.Plugin.Wpf;component/Themes/Assets/Native/Composition/SharedStyles/Resources/ic_hu_add_normal.png" Stretch="None" />
         </pcui:SuperImageButton.NormalConnent>
         <pcui:SuperImageButton.DisableConnent>
-          <Image Source="/SharedStyles;component/Resources/ic_hu_add_disable.png" Stretch="None" />
+          <Image Source="/SunEyeVision.Plugin.Wpf;component/Themes/Assets/Native/Composition/SharedStyles/Resources/ic_hu_add_disable.png" Stretch="None" />
         </pcui:SuperImageButton.DisableConnent>
         <pcui:SuperImageButton.PressedConnent>
-          <Image Source="/SharedStyles;component/Resources/ic_hu_add_click.png" Stretch="None" />
+          <Image Source="/SunEyeVision.Plugin.Wpf;component/Themes/Assets/Native/Composition/SharedStyles/Resources/ic_hu_add_click.png" Stretch="None" />
         </pcui:SuperImageButton.PressedConnent>
         <pcui:SuperImageButton.MOverConnent>
-          <Image Source="/SharedStyles;component/Resources/ic_hu_add_hover.png" Stretch="None" />
+          <Image Source="/SunEyeVision.Plugin.Wpf;component/Themes/Assets/Native/Composition/SharedStyles/Resources/ic_hu_add_hover.png" Stretch="None" />
         </pcui:SuperImageButton.MOverConnent>
         <FrameworkElement.Style>
           <Style TargetType="{x:Type pcui:SuperImageButton}">
@@ -316,32 +316,32 @@
       <StackPanel x:Key="ConfigButton" Orientation="Horizontal">
         <pcui:SuperImageButton ToolTip="{DynamicResource Lang_SetCnfg}" Margin="0,0,0,0" Command="{Binding ConfigParamsCommand, RelativeSource={RelativeSource Mode=FindAncestor, AncestorType=local:ProcedureConfigControl}}" CommandParameter="{Binding DisplayModuleSet}" Click="SuperImageButton_Click">
           <pcui:SuperImageButton.NormalConnent>
-            <Image Source="/SharedStyles;component/Resources/ic_tab_group_configuration_normal.png" Stretch="None" />
+            <Image Source="/SunEyeVision.Plugin.Wpf;component/Themes/Assets/Native/Composition/SharedStyles/Resources/ic_tab_group_configuration_normal.png" Stretch="None" />
           </pcui:SuperImageButton.NormalConnent>
           <pcui:SuperImageButton.DisableConnent>
-            <Image Source="/SharedStyles;component/Resources/ic_tab_group_configuration_disable.png" Stretch="None" />
+            <Image Source="/SunEyeVision.Plugin.Wpf;component/Themes/Assets/Native/Composition/SharedStyles/Resources/ic_tab_group_configuration_disable.png" Stretch="None" />
           </pcui:SuperImageButton.DisableConnent>
           <pcui:SuperImageButton.PressedConnent>
-            <Image Source="/SharedStyles;component/Resources/ic_tab_group_configuration_click.png" Stretch="None" />
+            <Image Source="/SunEyeVision.Plugin.Wpf;component/Themes/Assets/Native/Composition/SharedStyles/Resources/ic_tab_group_configuration_click.png" Stretch="None" />
           </pcui:SuperImageButton.PressedConnent>
           <pcui:SuperImageButton.MOverConnent>
-            <Image Source="/SharedStyles;component/Resources/ic_tab_group_configuration_hover.png" Stretch="None" />
+            <Image Source="/SunEyeVision.Plugin.Wpf;component/Themes/Assets/Native/Composition/SharedStyles/Resources/ic_tab_group_configuration_hover.png" Stretch="None" />
           </pcui:SuperImageButton.MOverConnent>
         </pcui:SuperImageButton>
       </StackPanel>
       <StackPanel x:Key="VarConfigButton" Orientation="Horizontal">
         <pcui:SuperImageButton ToolTip="{DynamicResource Lang_LocalVariable}" Margin="0,0,0,0" Command="{Binding VarConfigParamsCommand, RelativeSource={RelativeSource Mode=FindAncestor, AncestorType=local:ProcedureConfigControl}}" CommandParameter="{Binding DisplayModuleSet}">
           <pcui:SuperImageButton.NormalConnent>
-            <Image Source="/SharedStyles;component/Resources/ic_local variable_normal.png" Stretch="None" />
+            <Image Source="/SunEyeVision.Plugin.Wpf;component/Themes/Assets/Native/Composition/SharedStyles/Resources/ic_local variable_normal.png" Stretch="None" />
           </pcui:SuperImageButton.NormalConnent>
           <pcui:SuperImageButton.DisableConnent>
-            <Image Source="/SharedStyles;component/Resources/ic_local variable_disable.png" Stretch="None" />
+            <Image Source="/SunEyeVision.Plugin.Wpf;component/Themes/Assets/Native/Composition/SharedStyles/Resources/ic_local variable_disable.png" Stretch="None" />
           </pcui:SuperImageButton.DisableConnent>
           <pcui:SuperImageButton.PressedConnent>
-            <Image Source="/SharedStyles;component/Resources/ic_local variable_click.png" Stretch="None" />
+            <Image Source="/SunEyeVision.Plugin.Wpf;component/Themes/Assets/Native/Composition/SharedStyles/Resources/ic_local variable_click.png" Stretch="None" />
           </pcui:SuperImageButton.PressedConnent>
           <pcui:SuperImageButton.MOverConnent>
-            <Image Source="/SharedStyles;component/Resources/ic_local variable_hover.png" Stretch="None" />
+            <Image Source="/SunEyeVision.Plugin.Wpf;component/Themes/Assets/Native/Composition/SharedStyles/Resources/ic_local variable_hover.png" Stretch="None" />
           </pcui:SuperImageButton.MOverConnent>
         </pcui:SuperImageButton>
         <Rectangle Width="1" Height="30" Fill="{DynamicResource Col_ProcessBar_BorderBrush}" />
@@ -354,16 +354,16 @@
         <StackPanel Orientation="Horizontal">
           <pcui:SuperImageButton ToolTip="{DynamicResource Lang_UpLay}" Margin="3,0,4,0" Command="{Binding UpCommand}">
             <pcui:SuperImageButton.NormalConnent>
-              <Image Source="/SharedStyles;component/Resources/tab_ic_back_normal.png" Stretch="None" />
+              <Image Source="/SunEyeVision.Plugin.Wpf;component/Themes/Assets/Native/Composition/SharedStyles/Resources/tab_ic_back_normal.png" Stretch="None" />
             </pcui:SuperImageButton.NormalConnent>
             <pcui:SuperImageButton.DisableConnent>
-              <Image Source="/SharedStyles;component/Resources/tab_ic_back_hover.png" Stretch="None" />
+              <Image Source="/SunEyeVision.Plugin.Wpf;component/Themes/Assets/Native/Composition/SharedStyles/Resources/tab_ic_back_hover.png" Stretch="None" />
             </pcui:SuperImageButton.DisableConnent>
             <pcui:SuperImageButton.PressedConnent>
-              <Image Source="/SharedStyles;component/Resources/tab_ic_back_click.png" Stretch="None" />
+              <Image Source="/SunEyeVision.Plugin.Wpf;component/Themes/Assets/Native/Composition/SharedStyles/Resources/tab_ic_back_click.png" Stretch="None" />
             </pcui:SuperImageButton.PressedConnent>
             <pcui:SuperImageButton.MOverConnent>
-              <Image Source="/SharedStyles;component/Resources/tab_ic_back_disable.png" Stretch="None" />
+              <Image Source="/SunEyeVision.Plugin.Wpf;component/Themes/Assets/Native/Composition/SharedStyles/Resources/tab_ic_back_disable.png" Stretch="None" />
             </pcui:SuperImageButton.MOverConnent>
           </pcui:SuperImageButton>
           <Rectangle Width="1" Height="30" Fill="{DynamicResource Col_ProcessBar_BorderBrush}" />

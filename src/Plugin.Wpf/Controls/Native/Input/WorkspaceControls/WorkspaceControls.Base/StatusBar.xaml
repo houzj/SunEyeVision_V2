@@ -18,11 +18,11 @@
                         <TextBlock Text="{DynamicResource Lang_Process}" Margin="0,0,2,0" VerticalAlignment="Center" />
                         <TextBlock Margin="5,0,0,0" VerticalAlignment="Center" Text="{Binding ProcessTime, Mode=OneWay, StringFormat=N2}" />
                         <TextBlock Text="ms" VerticalAlignment="Center" />
-                        <Image Name="icon" Stretch="None" Margin="5,0,0,0" Source="/SharedStyles;component/Resources/ic_bottom bar_flow view_normal.png" />
+                        <Image Name="icon" Stretch="None" Margin="5,0,0,0" Source="/SunEyeVision.Plugin.Wpf;component/Themes/Assets/Native/Composition/SharedStyles/Resources/ic_bottom bar_flow view_normal.png" />
                       </StackPanel>
                       <ControlTemplate.Triggers>
                         <Trigger Property="UIElement.IsMouseOver" Value="True">
-                          <Setter TargetName="icon" Property="Image.Source" Value="/SharedStyles;component/Resources/ic_bottom bar_flow view_click.png" />
+                          <Setter TargetName="icon" Property="Image.Source" Value="/SunEyeVision.Plugin.Wpf;component/Themes/Assets/Native/Composition/SharedStyles/Resources/ic_bottom bar_flow view_click.png" />
                         </Trigger>
                       </ControlTemplate.Triggers>
                     </ControlTemplate>
@@ -161,7 +161,7 @@
             </ContentControl>
             <StackPanel Orientation="Horizontal" TextBlock.Foreground="{DynamicResource Col_ProcessTimeConsuming_Foreground}" Margin="0,0,5,0">
               <Slider Style="{DynamicResource SliderStyle1}" Width="80" Margin="12,0,0,0" VerticalAlignment="Center" Value="{Binding ZoomIndex, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}" Maximum="{Binding ZoomTicksCount, RelativeSource={RelativeSource TemplatedParent}}" />
-              <Image Source="/SharedStyles;component/Resources/ic_放大镜.png" Stretch="None" RenderOptions.EdgeMode="Aliased" Margin="2,0,1,0" />
+              <Image Source="/SunEyeVision.Plugin.Wpf;component/Themes/Assets/Native/Composition/SharedStyles/Resources/ic_放大镜.png" Stretch="None" RenderOptions.EdgeMode="Aliased" Margin="2,0,1,0" />
               <Button VerticalAlignment="Center" Background="#00FFFFFF" Width="48" Cursor="Hand" Click="ZoomCallBackClick">
                 <FrameworkElement.Style>
                   <Style TargetType="{x:Type Button}">
@@ -189,15 +189,15 @@
       </StatusBar>
       <ControlTemplate.Triggers>
         <DataTrigger Value="Ready" Binding="{Binding Path=StatusSymbol, RelativeSource={RelativeSource Self}}">
-          <Setter TargetName="PART_StatusBg" Property="Image.Source" Value="/SharedStyles;component/Resources/bottombar_run.png" />
+          <Setter TargetName="PART_StatusBg" Property="Image.Source" Value="/SunEyeVision.Plugin.Wpf;component/Themes/Assets/Native/Composition/SharedStyles/Resources/bottombar_run.png" />
           <Setter TargetName="PART_StatusInfo" Value="{DynamicResource 组件配置完成}" Property="TextBlock.Text" />
         </DataTrigger>
         <DataTrigger Value="NOItem" Binding="{Binding Path=StatusSymbol, RelativeSource={RelativeSource Self}}">
-          <Setter TargetName="PART_StatusBg" Property="Image.Source" Value="/SharedStyles;component/Resources/bottombar_config.png" />
+          <Setter TargetName="PART_StatusBg" Property="Image.Source" Value="/SunEyeVision.Plugin.Wpf;component/Themes/Assets/Native/Composition/SharedStyles/Resources/bottombar_config.png" />
           <Setter TargetName="PART_StatusInfo" Value="{DynamicResource 等待添加组件}" Property="TextBlock.Text" />
         </DataTrigger>
         <DataTrigger Value="WaitConfig" Binding="{Binding Path=StatusSymbol, RelativeSource={RelativeSource Self}}">
-          <Setter TargetName="PART_StatusBg" Property="Image.Source" Value="/SharedStyles;component/Resources/bottombar_abnormal.png" />
+          <Setter TargetName="PART_StatusBg" Property="Image.Source" Value="/SunEyeVision.Plugin.Wpf;component/Themes/Assets/Native/Composition/SharedStyles/Resources/bottombar_abnormal.png" />
           <Setter TargetName="m_StatusBar" Value="{DynamicResource StatusBarFg}" Property="Control.Foreground" />
         </DataTrigger>
       </ControlTemplate.Triggers>

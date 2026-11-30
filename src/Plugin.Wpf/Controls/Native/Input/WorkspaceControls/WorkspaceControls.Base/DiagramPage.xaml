@@ -3,7 +3,7 @@
   <FrameworkElement.Resources>
     <ResourceDictionary>
       <ResourceDictionary.MergedDictionaries>
-        <ResourceDictionary Source="/SharedStyles;component/ResourceDictionaries/GlobalResources.xaml" />
+        <ResourceDictionary Source="/SunEyeVision.Plugin.Wpf;component/Themes/Native/Composition/SharedStyles/ResourceDictionaries/GlobalResources.xaml" />
         <ResourceDictionary Source="/Presentation.Controls;component/Styles/MenuItemStyle.xaml" />
         <x:StaticExtension Member="np0:LocalizationResourceDictionary.Instance" />
       </ResourceDictionary.MergedDictionaries>

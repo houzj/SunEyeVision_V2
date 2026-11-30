@@ -5,7 +5,7 @@
       <TextBlock Foreground="{DynamicResource Col_SubForm_HeaderBrush_Foreground}" VerticalAlignment="Center" Margin="10,0,0,0" FontSize="13" FontWeight="Bold" Text="{np0:LangResource Lang_GlobalTrigger}" />
       <Button Margin="8,0" ToolTip="{DynamicResource Lang_Help}" WindowChrome.IsHitTestVisibleInChrome="True" Command="{Binding ElementName=source, Path=ParamsConfig.OpenHelpCommand}">
         <ContentControl.Content>
-          <Image Name="img" Width="14" Height="14" Stretch="Uniform" Source="/SharedStyles;component/Resources/btn_help.png" />
+          <Image Name="img" Width="14" Height="14" Stretch="Uniform" Source="/SunEyeVision.Plugin.Wpf;component/Themes/Assets/Native/Composition/SharedStyles/Resources/btn_help.png" />
         </ContentControl.Content>
         <Control.Template>
           <ControlTemplate TargetType="{x:Type Button}">

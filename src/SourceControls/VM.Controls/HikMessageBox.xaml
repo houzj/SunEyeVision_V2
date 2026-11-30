@@ -3,7 +3,7 @@
   <FrameworkElement.Resources>
     <ResourceDictionary>
       <ResourceDictionary.MergedDictionaries>
-        <ResourceDictionary Source="/VM.Controls;component/Styles/ButtonsStyle.xaml" />
+        <ResourceDictionary Source="/SunEyeVision.SourceControls;component/Styles/ButtonsStyle.xaml" />
         <x:StaticExtension Member="Lang:LocalizationResourceDictionary.Instance" />
       </ResourceDictionary.MergedDictionaries>
       <Style x:Key="ScrollBarLineButton" TargetType="{x:Type RepeatButton}">
@@ -203,7 +203,7 @@
       <RowDefinition Height="*" />
     </Grid.RowDefinitions>
     <StackPanel Name="TitleC" Orientation="Horizontal" Height="42" VerticalAlignment="Top" HorizontalAlignment="Center">
-      <Image Name="Icon" Stretch="None" Source="/VM.Controls;component/Resources/default.png" HorizontalAlignment="Left" VerticalAlignment="Center" />
+      <Image Name="Icon" Stretch="None" Source="/SunEyeVision.SourceControls;component/Resources/default.png" HorizontalAlignment="Left" VerticalAlignment="Center" />
       <ScrollViewer Name="TitleViewer" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" HorizontalAlignment="Right" VerticalAlignment="Center" Visibility="Collapsed" Margin="6,0,0,0">
         <controls:SelectAbleTextBlock MaxWidth="215" FontWeight="Bold" Foreground="#4D4D4D" TextWrapping="Wrap" FontSize="16px" VerticalAlignment="Center" HorizontalAlignment="Left" Text="{Binding Title, RelativeSource={RelativeSource FindAncestor, AncestorType={x:Type controls:BaseWindow}}}" />
       </ScrollViewer>

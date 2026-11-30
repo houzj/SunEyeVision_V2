@@ -4,7 +4,7 @@
     <ResourceDictionary>
       <ResourceDictionary.MergedDictionaries>
         <ResourceDictionary Source="/ParameterPresentation;component/Styles/ParamUserControlDataTemplate.xaml" />
-        <ResourceDictionary Source="/SharedStyles;component/TextBoxStyle/TextBoxStyle.xaml" />
+        <ResourceDictionary Source="/SunEyeVision.Plugin.Wpf;component/Themes/Native/Composition/SharedStyles/TextBoxStyle/TextBoxStyle.xaml" />
         <x:StaticExtension Member="np3:ColorThemesResourceDictionary.Instance" />
       </ResourceDictionary.MergedDictionaries>
       <HierarchicalDataTemplate x:Key="{DataTemplateKey {x:Type localXmlParserTab:Holder}}" DataType="{x:Type localXmlParserTab:Holder}" ItemsSource="{Binding EnumEntrysA}">
@@ -15,11 +15,11 @@
           <Setter.Value>
             <ControlTemplate TargetType="{x:Type Button}">
               <Border BorderBrush="{DynamicResource LogicTypeButtonBB}" CornerRadius="2">
-                <Image Name="icon" Height="32" Width="32" Source="/SharedStyles;component/Resources/ic_search_normal.png" />
+                <Image Name="icon" Height="32" Width="32" Source="/SunEyeVision.Plugin.Wpf;component/Themes/Assets/Native/Composition/SharedStyles/Resources/ic_search_normal.png" />
               </Border>
               <ControlTemplate.Triggers>
                 <Trigger Property="UIElement.IsMouseOver" Value="True">
-                  <Setter TargetName="icon" Property="Image.Source" Value="/SharedStyles;component/Resources/ic_search_hover.png" />
+                  <Setter TargetName="icon" Property="Image.Source" Value="/SunEyeVision.Plugin.Wpf;component/Themes/Assets/Native/Composition/SharedStyles/Resources/ic_search_hover.png" />
                 </Trigger>
               </ControlTemplate.Triggers>
             </ControlTemplate>

@@ -390,7 +390,8 @@
           "SunEyeVision.Plugin.Contracts": "[2.0.0-alpha.8, )",
           "SunEyeVision.SourceCommon": "[2.0.0-alpha.8, )",
           "SunEyeVision.SourceContracts": "[2.0.0-alpha.8, )",
-          "SunEyeVision.SourceControls": "[2.0.0-alpha.8, )"
+          "SunEyeVision.SourceControls": "[2.0.0-alpha.8, )",
+          "System.Management": "[11.0.0, )"
         }
       }
     },

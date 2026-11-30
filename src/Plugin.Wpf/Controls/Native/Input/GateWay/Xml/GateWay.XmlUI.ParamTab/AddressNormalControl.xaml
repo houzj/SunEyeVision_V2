@@ -1,0 +1,69 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<UserControl x:Class="SunEyeVision.Plugin.Wpf.Native.Input.GateWay.XmlUI.ParamTab.AddressNormalControl" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" xmlns:d="http://schemas.microsoft.com/expression/blend/2008" xmlns:Lang="clr-namespace:SunEyeVision.SourceCommon.GateWay.Localization;assembly=SunEyeVision.SourceCommon" xmlns:local="clr-namespace:SunEyeVision.Plugin.Wpf.Native.Input.GateWay.XmlUI.ParamTab" Margin="5, 1, -20, 0" Loaded="AddressNormalControl_Loaded">
+  <FrameworkElement.Resources>
+    <ResourceDictionary>
+      <ResourceDictionary.MergedDictionaries>
+        <ResourceDictionary Source="/GateWay.Xml;component/Styles/TabControlStyle/TabControlStyle.xaml" />
+        <ResourceDictionary Source="/GateWay.Xml;component/Styles/ButtonStyle/NormalButtonStyle.xaml" />
+        <ResourceDictionary Source="/GateWay.Xml;component/Styles/ButtonStyle/BottomButtonStyle.xaml" />
+        <ResourceDictionary Source="/GateWay.Xml;component/Styles/ComboBoxStyle/ComboBoxStyle.xaml" />
+      </ResourceDictionary.MergedDictionaries>
+      <Style x:Key="normalTextblock" TargetType="{x:Type TextBlock}">
+        <Setter Property="FontFamily" Value="Microsoft YaHei" />
+        <Setter Property="FontSize" Value="14" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="Foreground" Value="#FF666666" />
+      </Style>
+    </ResourceDictionary>
+  </FrameworkElement.Resources>
+  <Grid Name="plcAddress" Height="{Binding AddressHeightA}" Width="{Binding AddressWidthA}">
+    <Grid.RowDefinitions>
+      <RowDefinition Height="30" />
+      <RowDefinition Height="*" />
+      <RowDefinition Height="30" />
+    </Grid.RowDefinitions>
+    <Grid Row="0">
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="140" />
+        <ColumnDefinition Width="*" />
+      </Grid.ColumnDefinitions>
+      <TextBlock FontSize="14" FontFamily="Microsoft YaHei" VerticalAlignment="Center" Foreground="#FF666666" FontWeight="Bold" Text="{Lang:LangResource Lang_AddressSpace}" />
+      <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right">
+        <Button Style="{StaticResource ExecuteButtonStyle}" Height="24" Width="62" Margin="10,0,10,0" Content="{Lang:LangResource 最大化}" ToolTip="{Lang:LangResource 最大化}" Click="m_btnFullScreen_Click" />
+        <Button Style="{StaticResource ExecuteButtonStyle}" Height="24" Width="74" Margin="0,0,10,0" IsEnabled="{Binding CanHide}" ToolTip="{Binding ShowType}" Command="{Binding ShowCommand}" CommandParameter="{Binding ElementName=curAddressGridControl}">
+          <ContentControl.Content>
+            <TextBlock TextTrimming="CharacterEllipsis" Text="{Binding ShowType}" ToolTip="{Binding Path=Text, RelativeSource={RelativeSource Mode=Self}}" />
+          </ContentControl.Content>
+        </Button>
+        <Button Style="{StaticResource ExecuteButtonStyle}" Height="24" Width="50" Margin="0,0,15,0" Content="{Lang:LangResource 清空}" ToolTip="{Lang:LangResource 清空}" DataContext="{Binding AddressDevice}" Command="{Binding ClearAllCommand}" />
+      </StackPanel>
+    </Grid>
+    <Grid Name="gridView" Row="1" Margin="0,6,0,7">
+      <local:AddressGridControl x:Name="curAddressGridControl" DataContext="{Binding AddressDevice}" />
+    </Grid>
+    <Grid Row="2">
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="*" />
+        <ColumnDefinition Width="180" />
+      </Grid.ColumnDefinitions>
+      <StackPanel Grid.Column="0" Orientation="Horizontal" HorizontalAlignment="Left">
+        <TextBlock Style="{StaticResource normalTextblock}" Margin="0,0,8,0" Text="{Lang:LangResource Lang_CreatCount}" />
+        <TextBlock Style="{StaticResource normalTextblock}" Text="{Binding CurAddressNum}" />
+        <TextBlock Style="{StaticResource normalTextblock}" Margin="15,0,8,0" Text="{Lang:LangResource Lang_Polling}" />
+        <Border Background="#FF48B500" Height="16" Width="30" VerticalAlignment="Center" />
+        <TextBlock Style="{StaticResource normalTextblock}" Margin="15,0,8,0" Text="{Lang:LangResource Lang_Read/Write}" />
+        <Border Background="#FFFFBC02" Height="16" Width="30" VerticalAlignment="Center" />
+        <TextBlock Style="{StaticResource normalTextblock}" Margin="15,0,8,0" Text="{Lang:LangResource Lang_Associate}" />
+        <Border Background="#FF84D333" Height="16" Width="30" VerticalAlignment="Center" />
+      </StackPanel>
+      <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,0,10,0">
+        <Button FontSize="12" HorizontalAlignment="Right" Margin="0,0,10,0" Style="{StaticResource DataButtonStyle}" Width="70" Height="30" ToolTip="{Lang:LangResource Lang_DataSyn}" DataContext="{Binding AddressDevice}" Command="{Binding DataSynCommand}">
+          <ContentControl.Content>
+            <TextBlock TextTrimming="CharacterEllipsis" Text="{Lang:LangResource Lang_DataSyn}" ToolTip="{Binding Path=Text, RelativeSource={RelativeSource Mode=Self}}" />
+          </ContentControl.Content>
+        </Button>
+        <Button FontSize="12" HorizontalAlignment="Right" Margin="10,0,0,0" Style="{StaticResource DataButtonStyle}" Width="70" Height="30" Content="{Lang:LangResource Lang_SendTest}" ToolTip="{Lang:LangResource Lang_SendTest}" DataContext="{Binding AddressDevice}" Command="{Binding SendTestCommand}" />
+      </StackPanel>
+    </Grid>
+  </Grid>
+</UserControl>

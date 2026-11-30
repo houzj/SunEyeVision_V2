@@ -1,0 +1,29 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <SolidColorBrush x:Key="ColTheme" Color="#E76900" />
+  <SolidColorBrush x:Key="ColThemeLight" Color="#FAEEE8" />
+  <SolidColorBrush x:Key="CheckBoxFillNormal" Color="#F4F4F4" />
+  <SolidColorBrush x:Key="CheckBoxStroke" Color="#8E8F8F" />
+  <SolidColorBrush x:Key="TextBox.Static.Border" Color="#CCCCCD" />
+  <SolidColorBrush x:Key="TextBox.Normal.Forground" Color="#808080" />
+  <SolidColorBrush x:Key="NormalBorderBrush" Color="#e6e6e6" />
+  <SolidColorBrush x:Key="TitleBackGround" Color="#1E1E20" />
+  <SolidColorBrush x:Key="TopMaskHover" Color="#99626266" />
+  <SolidColorBrush x:Key="ForegroundHover" Color="#FCFCFA" />
+  <SolidColorBrush x:Key="TabForgroundNormal" Color="#FFD9D9D9" />
+  <SolidColorBrush x:Key="TabItemNormalBack" Color="#FF383A3c" />
+  <SolidColorBrush x:Key="TabItemHoverBack" Color="#FF414141" />
+  <SolidColorBrush x:Key="TabItemSelectedBack" Color="#FF46474A" />
+  <SolidColorBrush x:Key="ButtonBorder" Color="#646464" />
+  <SolidColorBrush x:Key="ButtonBackground" Color="#99AC4D06" />
+  <SolidColorBrush x:Key="ButtonForground" Color="#F2F2F2" />
+  <SolidColorBrush x:Key="TabPanalBack" Color="#E4E5E7" />
+  <SolidColorBrush x:Key="ListBorder" Color="#828790" />
+  <SolidColorBrush x:Key="NormalTextBlockColor" Color="#D1D1D1" />
+  <SolidColorBrush x:Key="DeepBlackTextBlcokBackgroundColor" Color="#333335" />
+  <SolidColorBrush x:Key="NormalBlackColor" Color="#F2F3F5" />
+  <SolidColorBrush x:Key="LightBlackColor" Color="#FCFCFC" />
+  <SolidColorBrush x:Key="NormalLineColor" Color="#E0DFDE" />
+  <SolidColorBrush x:Key="TitleTabBlackColor" Color="#E3E4E6" />
+  <SolidColorBrush x:Key="WindowBrushKey" Color="#F2F3F5" />
+</ResourceDictionary>

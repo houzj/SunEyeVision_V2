@@ -2193,7 +2193,7 @@ SplitterPosition = position;
                 using var registration = TrackParameterWindow(dialog);
                 dialog.ShowDialog();
 
-                ApplyVariableEdits(session, originals, module);
+                ApplyVariableEdits(session, originals, dialog);
             }
             catch (Exception ex)
             {
@@ -2224,47 +2224,64 @@ SplitterPosition = position;
         };
 
         /// <summary>把迁移窗口里的变量改动提交到方案编辑链（可撤销）。</summary>
-        private void ApplyVariableEdits(SunEyeVision.Application.DocumentSession session, IReadOnlyList<GlobalVariable> originals, SunEyeVision.SourceParameter.Variable.ManagedVariableModule module)
+        private void ApplyVariableEdits(SunEyeVision.Application.DocumentSession session, IReadOnlyList<GlobalVariable> originals,
+            SunEyeVision.Plugin.Wpf.Native.Input.WorkspaceControls.GlobalUI.GlobalVariableDialog dialog)
         {
-            var edited = module.GetVariables();
-            if (edited.Count != originals.Count)
+            var items = dialog.Items.ToList();
+            var host = session.Editing.Host;
+            using var draft = host.BeginVariableEdit();
+            var changed = false;
+
+            foreach (var original in originals)
             {
-                ThemeMessageDialog.Show("迁移窗口暂不支持新增或删除变量，本次编辑未保存。", "全局变量",
-                    MessageBoxButton.OK, ThemeMessageDialog.MessageIcon.Warning);
-                return;
+                if (items.Any(item => OriginalNameOf(item) == original.Name)) continue;
+                var victim = draft.Variables.FirstOrDefault(variable => variable.Name == original.Name);
+                if (victim != null)
+                {
+                    draft.Variables.Remove(victim);
+                    changed = true;
+                }
             }
 
-            var changes = new List<int>();
-            for (var index = 0; index < originals.Count; index++)
+            for (var index = 0; index < items.Count; index++)
             {
-                var before = originals[index];
-                var after = edited[index];
-                var value = before.Value?.ToString() ?? string.Empty;
-                if (before.Name == after.Name && before.Group == after.Group && before.Description == after.Remark &&
-                    value == after.Value && ToVariableTypeName(before.Type) == after.Type.ToUpperInvariant())
+                var item = items[index];
+                var key = OriginalNameOf(item);
+                var target = draft.Variables.FirstOrDefault(variable => variable.Name == key);
+                if (target == null)
+                {
+                    draft.Variables.Add(new GlobalVariable(item.Name, ConvertVariableValue(item.Type, item.Value), FromVariableTypeName(item.Type), item.VarGroupInfo)
+                    {
+                        Index = index,
+                        Description = item.RemarkInfo ?? string.Empty
+                    });
+                    changed = true;
+                    continue;
+                }
+                if (target.Name == item.Name && target.Group == item.VarGroupInfo && target.Description == (item.RemarkInfo ?? string.Empty) &&
+                    target.Index == index && ToVariableTypeName(target.Type) == item.Type.ToUpperInvariant() &&
+                    (target.Value?.ToString() ?? string.Empty) == (item.Value ?? string.Empty))
                 {
                     continue;
                 }
-                changes.Add(index);
+                target.Name = item.Name;
+                target.Type = FromVariableTypeName(item.Type);
+                target.Group = item.VarGroupInfo;
+                target.Description = item.RemarkInfo ?? string.Empty;
+                target.Index = index;
+                target.Value = ConvertVariableValue(item.Type, item.Value);
+                changed = true;
             }
-            if (changes.Count == 0) return;
 
-            var host = session.Editing.Host;
-            using var draft = host.BeginVariableEdit();
-            foreach (var index in changes)
-            {
-                var before = originals[index];
-                var after = edited[index];
-                var target = draft.Variables.FirstOrDefault(item => item.Name == before.Name)
-                    ?? throw new InvalidOperationException($"草稿中找不到变量 \"{before.Name}\"，本次编辑未提交。");
-                target.Name = after.Name;
-                target.Type = FromVariableTypeName(after.Type);
-                target.Group = after.Group;
-                target.Description = after.Remark;
-                target.Value = ConvertVariableValue(after.Type, after.Value);
-            }
+            if (!changed) return;
             var proposal = SunEyeVision.Application.Editing.DocumentEditProposal.Prepare(host, variables: draft, token: null);
             session.CommitEdit(proposal);
+        }
+
+        /// <summary>变量在窗口里的原始名称：改过名的用 <c>strOldName</c> 定位宿主条目。</summary>
+        private static string OriginalNameOf(SunEyeVision.Plugin.Wpf.Native.Input.WorkspaceControls.GlobalUI.GlobalVariableItem item)
+        {
+            return string.IsNullOrEmpty(item.strOldName) ? item.Name : item.strOldName;
         }
 
         /// <summary>按变量类型解析窗口里的文本值；解析失败直接抛出，不做默认值兜底。</summary>

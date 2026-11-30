@@ -1,3 +1,16 @@
+**2026-12-01 写回改为以窗口条目为准，并暴露「添加变量」失败**：
+- 写回不再依赖 `ManagedVariableModule` 的变量表（窗口的 `AddVar`/`ModifyVar` 命令通道里带指针，事后解析不可靠），
+  改为直接读窗口的 `dialog.Items`（`GlobalVariableDialog.xaml.cs:496`，元素类型 `GlobalVariableItem` 带
+  `Name / Type / Value / RemarkInfo / VarGroupInfo / Index / strOldName`），据此做增、删、改：
+  按 `strOldName ?? Name` 定位宿主条目，命中则更新并重排索引，未命中则新增 `GlobalVariable`，宿主多余条目则移除，
+  最后统一走 `DocumentEditProposal.Prepare` + `CommitEdit`，保持可撤销。
+- 实测受阻：迁移窗口点「添加变量」弹出 `添加变量:Failed`（`GlobalVariableDialog.xaml.cs:670` 的 catch 分支），
+  即 `varManager.AddVar` 抛了异常，被窗口自己吞掉并提示。未拿到内层异常（`LogHelper` 输出不在主日志里）。
+  这直接卡住“新增变量”这条路径，也就继续卡住写回的端到端验证。
+- 下一步：先查 `VariableManager.AddVar` 的失败点（`CheckVarName` / `GetIoType` / `AddIoByType` 三者之一），
+  打通后再验证增删写回。
+- 验证：全量 Release 0 错误。
+
 **2026-12-01 写回端到端验证受阻（需要先支持新增变量）**：
 - 想用“含全局变量的存量方案”验证有改动的写回分支，实测被方案加载拒绝：
   打开 `%LOCALAPPDATA%\SunEyeVision\Solutions\test.solution` 报

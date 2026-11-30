@@ -10,13 +10,15 @@ using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Markup;
 using SunEyeVision.Plugin.Wpf.Native.Common.Localization;
-using Apps.Log;
+using SunEyeVision.SourceCommon.Log;
+using SunEyeVision.SourceCommon.Controls;
 using SunEyeVision.SourceParameter.ParamTab;
 using SunEyeVision.SourceParameter.Variable;
 using SunEyeVision.Plugin.Wpf.Native.Display.PresentationControls;
 using SunEyeVision.Plugin.Wpf.Native.Numeric.Presentation.Controls;
-using VM.Core;
-using SunEyeVision.Plugin.Wpf.Native.Dependencies.PresentationControls.Interface;
+using SunEyeVision.SourceModel.Model;
+using SunEyeVision.SourceContracts;
+using SunEyeVision.SourceCommon.Interface;
 
 namespace SunEyeVision.Plugin.Wpf.Native.Composition.ParameterPresentation.ParamTab;
 
@@ -599,7 +601,7 @@ public partial class GlobalVariableSelectDlg : BaseWindow, IComponentConnector, 
 		catch (Exception ex)
 		{
 			LogHelper.Error(ex.ToString());
-			NativeMessageBox.Show(AppLocalizationService.GetLang("Lang_GlobalVariableGetModuleListERR"), MessageIcons.Error);
+			HikMessageBox.Show(AppLocalizationService.GetLang("Lang_GlobalVariableGetModuleListERR"), SunEyeVision.SourceCommon.Controls.MessageIcons.Error);
 		}
 	}
 

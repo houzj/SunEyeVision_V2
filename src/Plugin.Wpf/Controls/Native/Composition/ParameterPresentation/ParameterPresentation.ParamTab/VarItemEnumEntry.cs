@@ -1,7 +1,8 @@
 using System.Collections.ObjectModel;
 using SunEyeVision.SourceParameter.ParamTab;
 using SunEyeVision.SourceParameter.Variable;
-using SunEyeVision.Plugin.Wpf.Native.Dependencies.PresentationControls.Interface;
+using SunEyeVision.SourceContracts;
+using SunEyeVision.SourceCommon.Interface;
 
 namespace SunEyeVision.Plugin.Wpf.Native.Composition.ParameterPresentation.ParamTab;
 

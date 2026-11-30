@@ -30,7 +30,8 @@ using SunEyeVision.Plugin.Wpf.Native.Dependencies.View.Utility;
 using SunEyeVision.Plugin.Wpf.Native.Display.ViewUtility;
 using View.Utility.SingleInstance;
 using PresentationControls.BaseInterface;
-using SunEyeVision.Plugin.Wpf.Native.Dependencies.PresentationControls.Interface;
+using SunEyeVision.SourceContracts;
+using SunEyeVision.SourceCommon.Interface;
 
 namespace SunEyeVision.Plugin.Wpf.Native.Input.WorkspaceControls;
 

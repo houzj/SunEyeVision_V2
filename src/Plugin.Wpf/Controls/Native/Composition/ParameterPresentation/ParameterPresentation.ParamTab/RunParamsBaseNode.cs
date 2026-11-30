@@ -1,6 +1,7 @@
 using System.ComponentModel;
 using System.Linq;
-using Apps.Interface;
+using SunEyeVision.SourceContracts;
+using SunEyeVision.SourceCommon.Interface;
 using SunEyeVision.SourceParameter.ParamTab;
 
 namespace SunEyeVision.Plugin.Wpf.Native.Composition.ParameterPresentation.ParamTab;

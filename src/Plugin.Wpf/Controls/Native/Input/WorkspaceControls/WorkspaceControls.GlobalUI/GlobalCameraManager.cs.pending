@@ -22,7 +22,8 @@ using VM.PlatformSDKCS;
 using VM.User;
 using View.Utility.SingleInstance;
 using PresentationControls.BaseInterface;
-using SunEyeVision.Plugin.Wpf.Native.Dependencies.PresentationControls.Interface;
+using SunEyeVision.SourceContracts;
+using SunEyeVision.SourceCommon.Interface;
 using SunEyeVision.Plugin.Wpf.Native.Input.WorkspaceControls.DataForUI;
 
 namespace SunEyeVision.Plugin.Wpf.Native.Input.WorkspaceControls.GlobalUI;

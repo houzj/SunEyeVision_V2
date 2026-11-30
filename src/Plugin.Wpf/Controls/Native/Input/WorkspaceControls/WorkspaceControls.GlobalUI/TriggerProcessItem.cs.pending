@@ -6,7 +6,8 @@ using System.Linq;
 using SunEyeVision.Plugin.Wpf.Native.Common.Localization;
 using SunEyeVision.SourceParameter.ParamTab;
 using VM.Core;
-using SunEyeVision.Plugin.Wpf.Native.Dependencies.PresentationControls.Interface;
+using SunEyeVision.SourceContracts;
+using SunEyeVision.SourceCommon.Interface;
 
 namespace SunEyeVision.Plugin.Wpf.Native.Input.WorkspaceControls.GlobalUI;
 

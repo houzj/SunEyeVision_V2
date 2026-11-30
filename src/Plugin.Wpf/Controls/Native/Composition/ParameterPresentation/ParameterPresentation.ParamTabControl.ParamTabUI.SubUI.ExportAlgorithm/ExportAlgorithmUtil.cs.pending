@@ -9,7 +9,8 @@ using SunEyeVision.Plugin.Wpf.Native.Common.Localization;
 using Apps.Log;
 using VM.Core;
 using VM.PlatformSDKCS;
-using SunEyeVision.Plugin.Wpf.Native.Dependencies.PresentationControls.Interface;
+using SunEyeVision.SourceContracts;
+using SunEyeVision.SourceCommon.Interface;
 
 namespace SunEyeVision.Plugin.Wpf.Native.Composition.ParameterPresentation.ParamTabControl.ParamTabUI.SubUI.ExportAlgorithm;
 

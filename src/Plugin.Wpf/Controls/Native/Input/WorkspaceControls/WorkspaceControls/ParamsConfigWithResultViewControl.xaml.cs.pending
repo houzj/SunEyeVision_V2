@@ -9,7 +9,8 @@ using SunEyeVision.Plugin.Wpf.Native.Display.PresentationControls;
 using SunEyeVision.Plugin.Wpf.Native.Numeric.Presentation.Controls;
 using VM.Core;
 using PresentationControls.BaseInterface;
-using SunEyeVision.Plugin.Wpf.Native.Dependencies.PresentationControls.Interface;
+using SunEyeVision.SourceContracts;
+using SunEyeVision.SourceCommon.Interface;
 using SunEyeVision.Plugin.Wpf.Native.Dependencies.PresentationControls.RenderInterface;
 
 namespace SunEyeVision.Plugin.Wpf.Native.Input.WorkspaceControls;

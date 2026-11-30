@@ -3,7 +3,8 @@ using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using SunEyeVision.Plugin.Wpf.Native.Dependencies.WindowUtilities.Extern;
 using VM.Core;
-using SunEyeVision.Plugin.Wpf.Native.Dependencies.PresentationControls.Interface;
+using SunEyeVision.SourceContracts;
+using SunEyeVision.SourceCommon.Interface;
 using SunEyeVision.Plugin.Wpf.Native.Input.WorkspaceControls.DataForUI;
 
 namespace SunEyeVision.Plugin.Wpf.Native.Input.WorkspaceControls.Base;

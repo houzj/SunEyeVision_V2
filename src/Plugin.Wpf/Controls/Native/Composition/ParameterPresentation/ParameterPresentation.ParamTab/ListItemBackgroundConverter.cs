@@ -1,12 +1,10 @@
-using SunEyeVision.Plugin.Wpf.Native.Composition.ParameterPresentation.ParamTab;
-using SunEyeVision.Plugin.Wpf.Controls.References.Primitives;
 using System;
 using System.Globalization;
 using System.Windows.Controls;
 using System.Windows.Data;
 using System.Windows.Media;
 
-namespace SunEyeVision.Plugin.Wpf.Controls.References.Primitives;
+namespace SunEyeVision.Plugin.Wpf.Native.Composition.ParameterPresentation.ParamTab;
 
 public sealed class ListItemBackgroundConverter : IValueConverter
 {

@@ -1,3 +1,9 @@
+**2026-11-30 结果视图件补齐：HikHistogram 迁入 + Path 语义补全**：
+- 提交 `cc500b1c0`：迁入原厂 `HikHistogram` / `HikHistogramSingle`（`HikPcUI.Controls`，393 行）到 `Plugin.Wpf/.../Interaction.Controls`，并剥离反编译 `.xaml.cs` 里的 `IComponentConnector` 生成管道（`_CreateDelegate`），否则与 xaml 重新生成的成员冲突（CS0111）。这两个控件是 `ModuleResultView` 的 `m_HikHistogram` 依赖，此前全仓不存在。
+- 提交 `b1e52950d`：本方 `ShapeDefine.Path` 只是 5 行空壳，原件（`Apps.Data.Full/Apps.Data.ShapeDefine/Path.cs`）实现 `IPoint` 并有 `GetArrowPath(List<object>)`，结果视图画箭头要用 → 按原件补齐，逻辑未改。
+- 整块复验后剩余阻塞已降到三处机械修正（`Apps.Data.` 全限定前缀、`ParamSubscribeWindow` using、`PathFinder` 三参重载），已逐条写进 #61，下次可直接照做。
+- 验证：`SourceCommon`/`Plugin.Wpf` Debug、`SunEyeVision.slnx` Release `-t:Rebuild` 均 0 错误；树干净。
+
 **2026-11-30 参数层反向依赖解除：ROI 参数类归位 SourceControls**：
 - #149 第一步完成（提交 `ba7eb2ea5`）：`HikPcUI.ImageView` 下 20 个 ROI 参数类 + `PolygonPoint` + `CustomROITypeUIEnum` 从 `Plugin.Wpf` 归位 `src/SourceControls/HikPcUI.ImageView`（命名空间 `SourceCommon.Controls.HikPcUI.ImageView`）。这 20 类只依赖 System/SourceContracts/SourceCommon.Xml，本就属数据层；Plugin.Wpf 内消费文件补 using，7 个 XAML 的 `local:CustomROITypeUIEnum` 改指 SourceControls 程序集。
 - 连带解锁 #145 最后一个可迁文件 `ROISelecter_Mul`（参数层构建 0 错误）。

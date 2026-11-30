@@ -1,3 +1,10 @@
+**2026-11-30 形状按钮两态修正 + 扇区卡尺待定位**：
+- 取证：原厂 `*A` 只表示"按钮被点选"（`DoRadioButton`，`ROISelecter.cs:1902-1961`；`SelectNone`，`:1439-1460`），`*Enable_ModuleEnableA` 才表示"当前 ROI 类型"（`SelectRoiIcon`，`:1731-1800`）。按钮样式只有三触发器：生效图标换 `_click`、`*A` 显示底图、`IsMouseOver` 显示同一张底图（`AppsStyle/buttonstyle/togglebuttonstyle.xaml:1574-1585`、`:1839-1850`）。
+- 偏差：`NativeRoiSession.BoxA` 的 setter 是空的（`NativeRoiSession.cs:69`），点击态被丢弃；上一批 `Context.*A` 又按"当前 ROI 类型"过滤，于是点按钮不亮、选中 ROI 按钮反而自己亮。
+- 修法：点选态改由 `NativeRoiEditor.SelectedShape` 持有（等价原厂每个 `ROISelecter` 一份），`Context.*A` 读写它并单选互斥；`NativeRoiEditHost.OnShapeChanged` 清另一组（原厂 `:1808-1817`）；`*Enable_ModuleEnableA` 仍按本组 ROI 类型。
+- **扇区卡尺不显示：未修，待实机**。静态已排除四项（模板元素齐全、`NormalizedSectorCaliperROI` 与原厂逐字一致、投影实现 `INormalizedSectorCaliperROI`、`ROISelection` 含 SectorCaliper）。剩余候选：落库被拒、`RoiShapeProjection.FromNative` 转换失败、`OnApplyTemplate` 的 `FindName` 失败、`OnChanged` 未刷新该控件类型。程序已退出，未取到实机证据，不做猜测性修改。
+- 构建：`Plugin.Wpf`、`UI` 均 0 错误。
+
 **2026-11-30 逆向对标技能改造 + ROI/屏蔽区四项迁移（按七段链路取证后实施）**：
 - **技能**：`SKILL.md` 把工具表拆成「原生 / 托管结构层 / 托管语义层 / 手工 headless / 实机」五行，写明 REA 托管视图（`inspect_managed_artifact`、`inspect_managed_members`）能给结构与调用边但**不反编译 C#**、`path` 必须以 `/` 开头且落在当前盘、托管 DLL 交给 Ghidra 会报 `managed_target_unsupported`；新增 §5.6「交互链路七段清单」（入口/数据源/状态/列表变更/写回/显示/清除上限）与反例；§7 增加「公式对但链路错」「把原厂可变列表塞进单对象提案」两条；§9 增加 9.0 门禁（七段未落文档不得改码）。
 - **取证补充**：`ValueChangedCmdExecute`（`ROISelecter.cs:1806-1838`）先清其它组选中→判上限→设 `DrawROIType`+`IsStateForDrawROI`；`GetRoiModelType`（`:1845-1875`）；`SetValue`（`:1353-1376`）序列化整表写端口。台账 12.12 增补 E/F/G。

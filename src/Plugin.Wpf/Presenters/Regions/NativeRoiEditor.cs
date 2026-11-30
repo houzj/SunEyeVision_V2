@@ -76,6 +76,23 @@ public sealed class NativeRoiEditor : Decorator,IDisposable
     /// 为空时不过滤（兼容设计期单编辑器样例）。
     /// </summary>
     public string? Group {get;set;}
+    /// <summary>
+    /// 用户点选的形状按钮（原厂 <code>ROISelecter</code> 的 <c>*A</c> 字段：只表示"点了哪个按钮"，
+    /// 与当前 ROI 的实际类型无关；后者由 <c>*Enable_ModuleEnableA</c> 表达）。
+    /// </summary>
+    public string? SelectedShape {get;private set;}
+    internal void SetSelectedShape(string? kind)
+    {
+        if(SelectedShape==kind)return;
+        SelectedShape=kind;
+        // 原厂 SelectNone()（ROISelecter.cs:1439-1460）一次清空全部按钮态，这里由单值表达，整组通知。
+        switch(NativeView.DataContext)
+        {
+            case Context context:context.RaiseSelectionChanged();break;
+            case UnboundContext unbound:unbound.RaiseShapesChanged();break;
+        }
+    }
+    internal void SelectNoneShape()=>SetSelectedShape(null);
     /// <summary>本组当前选中的区域；选中项属于其它组时返回 null，等价原厂各控件独立的 <c>CurROIData</c>。</summary>
     private NativeRoiProjection? CurrentItem
         =>_session is {} session&&session.CurROIData is {} item&&(Group is null||string.Equals(item.Group,Group,StringComparison.Ordinal))?item:null;
@@ -533,10 +550,17 @@ public sealed class NativeRoiEditor : Decorator,IDisposable
         private readonly NativeRoiSession _session;
         private readonly NativeRoiEditor _owner;
         public event System.ComponentModel.PropertyChangedEventHandler? PropertyChanged;
-        internal void RefreshTools()
+        private static readonly string[] SelectionNames={nameof(FullScreenA),nameof(BoxA),nameof(SectorRingA),nameof(PolygonA),nameof(SectorA),nameof(UroBoxA),nameof(LineBoxA),nameof(SeqBoxA),nameof(PolygonCaliperA),nameof(SectorCaliperA),nameof(CircleCaliperA),nameof(LineCaliperA),nameof(PointA),nameof(LineA),nameof(CircleMesA)};
+        internal void RefreshTools()=>RaiseSelectionChanged();
+        internal void RaiseSelectionChanged()
         {
-            foreach(var name in new[]{nameof(FullScreenA),nameof(BoxA),nameof(SectorRingA),nameof(PolygonA),nameof(SectorA),nameof(UroBoxA),nameof(LineBoxA),nameof(SeqBoxA),nameof(PolygonCaliperA),nameof(SectorCaliperA),nameof(CircleCaliperA),nameof(LineCaliperA),nameof(PointA),nameof(LineA),nameof(CircleMesA)})
-                PropertyChanged?.Invoke(this,new(name));
+            foreach(var name in SelectionNames)PropertyChanged?.Invoke(this,new(name));
+        }
+        /// <summary>按钮点选：true 置本形状并互斥，false 仅当自己处于选中时清空（原厂 DoRadioButton，ROISelecter.cs:1902-1961）。</summary>
+        private void SelectShape(string kind,bool value)
+        {
+            if(value)_owner.SetSelectedShape(kind);
+            else if(_owner.SelectedShape==kind)_owner.SetSelectedShape(null);
         }
         public Context(NativeRoiEditor owner,NativeRoiSession session,long generation,NativeRoiProjection? item)
         {
@@ -556,30 +580,30 @@ public sealed class NativeRoiEditor : Decorator,IDisposable
         public bool IsHaveData=>Item is not null;
         public bool BoxEnable_ModuleEnableA=>Item is NativeBoxRoiProjection;
         public bool SectorEnable_ModuleEnableA=>Item is NativeSectorRoiProjection;
-        public bool BoxA {get=>Item is NativeBoxRoiProjection;set=>_session.BoxA=value;}
-        public bool SectorA {get=>Item is NativeSectorRoiProjection;set=>_session.SectorA=value;}
+        public bool BoxA {get=>_owner.SelectedShape=="rectangle";set=>SelectShape("rectangle",value);}
+        public bool SectorA {get=>_owner.SelectedShape=="sector";set=>SelectShape("sector",value);}
         public bool SectorRingEnable_ModuleEnableA=>Item is NativeRingRoiProjection;
-        public bool SectorRingA {get=>Item is NativeRingRoiProjection;set=>_session.SectorRingA=value;}
-        public bool OverSectorA {get=>Item is NativeOverSectorRoiProjection;set=>_session.OverSectorA=value;}
-        public bool UroBoxA {get=>Item is NativeRectVariantRoiProjection v&&v.Kind=="uro-box";set=>_session.UroBoxA=value;}
-        public bool LineBoxA {get=>Item is NativeRectVariantRoiProjection v&&v.Kind=="line-box";set=>_session.LineBoxA=value;}
-        public bool SeqBoxA {get=>Item is NativeRectVariantRoiProjection v&&v.Kind=="seq-box";set=>_session.SeqBoxA=value;}
+        public bool SectorRingA {get=>_owner.SelectedShape=="annulus";set=>SelectShape("annulus",value);}
+        public bool OverSectorA {get=>_owner.SelectedShape=="over-sector";set=>SelectShape("over-sector",value);}
+        public bool UroBoxA {get=>_owner.SelectedShape=="uro-box";set=>SelectShape("uro-box",value);}
+        public bool LineBoxA {get=>_owner.SelectedShape=="line-box";set=>SelectShape("line-box",value);}
+        public bool SeqBoxA {get=>_owner.SelectedShape=="seq-box";set=>SelectShape("seq-box",value);}
         public bool PolygonCaliperEnable_ModuleEnableA=>Item is NativePolygonCaliperRoiProjection;
-        public bool PolygonCaliperA {get=>Item is NativePolygonCaliperRoiProjection;set=>_session.PolygonCaliperA=value;}
+        public bool PolygonCaliperA {get=>_owner.SelectedShape=="polygon-caliper";set=>SelectShape("polygon-caliper",value);}
         public bool SectorCaliperEnable_ModuleEnableA=>Item is NativeSectorCaliperRoiProjection;
-        public bool SectorCaliperA {get=>Item is NativeSectorCaliperRoiProjection;set=>_session.SectorCaliperA=value;}
+        public bool SectorCaliperA {get=>_owner.SelectedShape=="sector-caliper";set=>SelectShape("sector-caliper",value);}
         public bool CircleCaliperEnable_ModuleEnableA=>Item is NativeCircleCaliperRoiProjection;
-        public bool CircleCaliperA {get=>Item is NativeCircleCaliperRoiProjection;set=>_session.CircleCaliperA=value;}
+        public bool CircleCaliperA {get=>_owner.SelectedShape=="circle-caliper";set=>SelectShape("circle-caliper",value);}
         public bool LineCaliperEnable_ModuleEnableA=>Item is NativeLineCaliperRoiProjection;
-        public bool LineCaliperA {get=>Item is NativeLineCaliperRoiProjection;set=>_session.LineCaliperA=value;}
+        public bool LineCaliperA {get=>_owner.SelectedShape=="line-caliper";set=>SelectShape("line-caliper",value);}
         public bool PointEnable_ModuleEnableA=>Item is NativePointRoiProjection;
-        public bool PointA {get=>Item is NativePointRoiProjection;set=>_session.PointA=value;}
+        public bool PointA {get=>_owner.SelectedShape=="point";set=>SelectShape("point",value);}
         public bool LineEnable_ModuleEnableA=>Item is NativeLineRoiProjection;
-        public bool LineA {get=>Item is NativeLineRoiProjection;set=>_session.LineA=value;}
+        public bool LineA {get=>_owner.SelectedShape=="line";set=>SelectShape("line",value);}
         public bool CircleMesEnable_ModuleEnableA=>Item is NativeCircleMesRoiProjection;
-        public bool CircleMesA {get=>Item is NativeCircleMesRoiProjection;set=>_session.CircleMesA=value;}
+        public bool CircleMesA {get=>_owner.SelectedShape=="circle";set=>SelectShape("circle",value);}
         public bool PolygonEnable_ModuleEnableA=>Item is NativePolygonRoiProjection;
-        public bool PolygonA {get=>Item is NativePolygonRoiProjection;set=>_session.PolygonA=value;}
+        public bool PolygonA {get=>_owner.SelectedShape=="polygon";set=>SelectShape("polygon",value);}
         // 会话侧尚无这四种形状的绘制实现（NativeRoiScene 无对应成员），槽位存在但恒为未选中；
         // 一旦有工具声明这些形状，需先补会话绘制再放开，不允许静默画不出东西。
         public bool DoubleBoxA{get=>false;set{}}

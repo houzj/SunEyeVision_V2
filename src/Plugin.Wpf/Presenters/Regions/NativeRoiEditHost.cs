@@ -129,6 +129,10 @@ public sealed partial class NativeRoiEditHost : IDisposable
     private void OnShapeChanged(NativeRoiEditor editor)
     {
         if(_disposed)return;
+        // 原厂 ValueChangedCmdExecute 开头对所有其它 ROISelecter 调 SelectNone()（ROISelecter.cs:1808-1817）：
+        // 同一时刻只有一个组能处于"按钮点选"状态。
+        foreach(var pair in _editors)
+            if(!ReferenceEquals(pair.Value,editor))pair.Value.SelectNoneShape();
         RequestedShape=editor.ActiveShape;
         ShapeChanged?.Invoke();
     }

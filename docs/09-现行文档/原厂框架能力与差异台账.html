@@ -957,6 +957,22 @@ ROIControlBase.CompleteDraw(circleCaliperROI, rOIItemsPage);</code></pre>
     </tbody>
 </table>
 <p><strong>下一步</strong>：按上表 1→4 顺序迁移；每批改完只构建受影响项目并实机验证该项，不再跨批混改。</p>
+<h3>12.13 形状按钮的两态语义与扇区卡尺不显示（2026-11-30）</h3>
+<p><strong>原厂按钮样式只有三态三触发器</strong>（<code>AppsStyle/buttonstyle/togglebuttonstyle.xaml</code>）：</p>
+<table>
+    <thead><tr><th>元素/触发</th><th>原厂</th><th>证据</th></tr></thead>
+    <tbody>
+        <tr><td>底图 <code>bg</code></td><td><code>ROI_选中但未绘制_bg.png</code>，默认 <code>Visibility=Hidden</code></td><td><code>:1574</code>（Box）、<code>:1839</code>（SectorCaliper）</td></tr>
+        <tr><td>图标 <code>icon</code></td><td><code>ROI_&lt;形状&gt;_normal.png</code>，32×32</td><td>同上 <code>:1575</code>、<code>:1840</code></td></tr>
+        <tr><td><code>*Enable_ModuleEnableA</code></td><td>图标换 <code>ROI_&lt;形状&gt;_click.png</code>（= <b>当前 ROI 的类型</b>）</td><td><code>:1577-1579</code>、<code>:1842-1844</code></td></tr>
+        <tr><td><code>*A</code></td><td><code>bg</code> 变可见（= <b>按钮被点选</b>）</td><td><code>:1580-1582</code>、<code>:1845-1847</code></td></tr>
+        <tr><td><code>IsMouseOver</code></td><td><code>bg</code> 变可见（悬停与选中同一张底图）</td><td><code>:1583-1585</code>、<code>:1848-1850</code></td></tr>
+    </tbody>
+</table>
+<p><strong>两态的赋值来源完全不同</strong>：<code>*A</code> 由 <code>DoRadioButton</code>（<code>ROISelecter.cs:1902-1961</code>）在点击时维护，<code>SelectNone()</code>（<code>:1439-1460</code>）清空全部 A；<code>*Enable_ModuleEnableA</code> 由 <code>SelectRoiIcon(roi)</code>（<code>:1731-1800</code>）按<b>当前 ROI 实际类型</b>置位，扇区卡尺走 <code>ISectorCaliperROI</code> 分支（<code>:1779-1782</code>）；列表为空时点亮整图（<code>:1697-1704</code>）。</p>
+<p><strong>我方偏差（已定位到行）</strong>：<code>NativeRoiSession.BoxA</code> 的实现是 <code>get=&gt;ActiveDraw?.Kind==\"rectangle\" ?? BoxEnable_ModuleEnableA; set{}</code>（<code>NativeRoiSession.cs:69</code>）——<b>setter 为空</b>，点击按钮写回的选中态被丢弃，getter 只反映"当前 ROI 类型"；再叠加本批 <code>Context.*A</code> 改成 <code>Item is ...</code>，点击态彻底丢失。表现就是用户所说"悬停/选中样式与原厂不一致"。</p>
+<p><strong>扇区卡尺不显示：静态已排除 4 项</strong>（模板元素齐全、<code>NormalizedSectorCaliperROI</code> 与原厂逐字一致、投影实现 <code>INormalizedSectorCaliperROI</code>、<code>ROISelection</code> 含 SectorCaliper）。剩余候选需实机：①落库被拒（字段/校验）；②<code>RoiShapeProjection.FromNative</code> 转换失败；③<code>OnApplyTemplate</code> 里某个 <code>FindName</code> 失败；④<code>OnChanged</code> 未刷新该控件。本轮程序已退出，未取得实机证据，<b>不做猜测性修改</b>。</p>
+<p><strong>本轮方案</strong>：按钮选中态改由编辑器持有（每个 <code>NativeRoiEditor</code> 一份 <code>SelectedShape</code>，等价原厂每个 <code>ROISelecter</code> 一份），<code>Context.*A</code> 读写它并做单选互斥；<code>*Enable_ModuleEnableA</code> 继续按"本组当前 ROI 类型"计算。</p>
 <h2>十三、变更记录</h2>
 <ul>
     <li><strong>2026-11-30 ROI 区/屏蔽区、绘制替换、输入框红框：先取证未改码（新增 12.12）</strong>：按用户要求先反编译取证再迁移。取到四条硬证据：①屏蔽区是独立 <code>ROISelecter_Extern</code>（<code>:5</code>），配置 <code>SelectType=Avoid</code>/<code>ROISelection=Polygon</code>/<code>IsCurROI=False</code>（<code>Group.xml:2560-2569</code>），且 <code>ClearOldROI</code> 空实现（<code>:19-21</code>）；②主组清除规则由 <code>SelectType</code> 决定，非 Mul 时只删同类型最后一个（<code>ROISelecter.cs:2559-2571</code>），卡尺覆盖时继承 <code>CaliperNum</code>（<code>:2572-2575</code>），上限 <code>RoiMaxNum=8</code>（<code>:36</code>）；③圆查找实际只有 <code>Box CircleCaliper SectorCaliper</code> 三个形状、<code>SelectType=Single</code>（<code>IMVSCircleFindModuAlgorithmTab.xml:14-22</code>）；④输入框红框来自原厂 <code>Text==""</code> 触发器（<code>clearbuttontextboxstyle.xaml:31-35</code>），原厂滑块有 <code>Text=StartValue</code> 双向绑定（<code>SliderArrange.xaml:189/221</code>），我方 <code>SliderArrangeFloat.xaml:162/164</code> 缺该绑定。据此列出 5 项差异与修复顺序，本轮不动代码。</li>

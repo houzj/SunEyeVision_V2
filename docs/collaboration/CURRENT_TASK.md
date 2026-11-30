@@ -1,3 +1,20 @@
+**2026-12-01 变量窗口数据链缺口取证（下一片实施依据）**：
+- `GlobalVariableDialog.GetDataAsync`（`GlobalVariableDialog.xaml.cs:956-1014`）按序依赖：
+  `IsLoading`（`VmSolution.Instance` 托管字段）→ `varManager.SetReportState` → `(DataSource as IVarModule).VarValueReportEnable` →
+  `GetAllVar`（读 `Params["VarCount"]` / `["GlobalValueList"]`，已走托管存储）→
+  `GetGlobalBindingRelation` → `mGlobalModuleManager.GetBindGlobalVarParam(id)`（仍为原生）→
+  `GetVarGroupMsg`（`Params["VarGroupInfo"]`）→ `GetData` → `(DecorateSource as IVarModule).VarValueReportEvent`。
+- **关键缺口**：本仓没有任何类型实现 `IVarModule`——`VmModule`（`VmModule.cs:35`）的接口列表是
+  `IVmModule, IVmFrameBase, IParent, IDisposable, IVmExternPath, IUserData, IVMRun, IParamsConfig,
+  IUserStringData, IUserBytesData, ICatchCoreInfo, IParamsOperator`，不含 `IVarModule`；全仓 `grep "class .*IVarModule"` 为空。
+  原件由原厂插件 `GlobalVariableModuleCs.dll`（`ToolControl.xaml.cs:629` 以 `Assembly.LoadFile` 加载、ID 13000）提供该实现。
+- 后果：`DecorateSource as IVarModule` 恒为 null，`SetReportState` 直接 NullReferenceException，变量表读不出来。
+- 变量写入路径已确认是命令通道：`AddVar` / `ModifyVar`（`enumAction=VAR_VALUE`）/ `DeleteVar` / `AddGroup` / `DeleteGroup` /
+  `ReNameGroup` 以 `IMVS_*` 结构体字节写入 `Params[...]`，由内核解析后更新 `VarCount` / `GlobalValueList`；
+  托管侧需在存储层复现这套命令解析（13 个通道键见 `VariableManager.cs` 的 `Params)["..."]` 统计）。
+- 下一步：① 新增变量模块类型（`VmModule` + `IVarModule`，ID 13000）；② `GetBindGlobalVarParam` 走托管（无绑定返回空）；
+  ③ 存储层实现变量命令解析；④ 宿主 `GlobalVariable` 列表 → `IMVS_VARIABLE[]` 种子写入 13000 模块。
+
 **2026-12-01 托管内核第一片：模块参数存储**：
 - 新增 `src/SourceCommon/PlatformSDKCS/Managed/ManagedModuleStore.cs`：按「模块 ID + 参数名」保存字符串与二进制参数，
   作为 `IMVS_GetParamValue`/`IMVS_SetParamValue`/`IMVS_GetBinaryData`/`IMVS_SetBinaryData` 的托管替代。

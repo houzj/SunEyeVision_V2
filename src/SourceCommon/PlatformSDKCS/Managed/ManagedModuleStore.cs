@@ -86,6 +86,9 @@ public static class ManagedModuleStore
         }
     }
 
+    /// <summary>二进制命令接收者：由变量模块注册，处理导入/导出这类需要落盘的命令。</summary>
+    public static Action<uint, string, byte[]> BinaryCommandSink { get; set; }
+
     public static void SetBytes(uint moduleId, string key, byte[] value)
     {
         if (key == null)
@@ -94,9 +97,12 @@ public static class ManagedModuleStore
         }
         if (key == "GlobalValueImport" || key == "GlobalValueExport")
         {
-            // 变量的 .gvar 文件由原厂内核读写，托管态无法解析其格式（尚未取得样例）。
-            // 这里显式失败，让窗口走到原有的“导入/导出失败”提示，而不是看起来成功却什么都没做。
-            throw new NotSupportedException($"{key}：.gvar 文件格式未取证，托管实现尚未提供。");
+            // 这两个命令要落盘，由变量模块实现（格式已按原厂反编译取证）；
+            // 没有接收者时显式失败，不让调用方以为导入/导出成功。
+            var sink = BinaryCommandSink
+                ?? throw new NotSupportedException($"{key}：当前没有变量模块接收导入/导出命令。");
+            sink(moduleId, key, value);
+            return;
         }
         ModuleEntry entry = EntryOf(moduleId);
         lock (entry)

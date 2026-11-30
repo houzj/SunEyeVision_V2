@@ -59,7 +59,36 @@ public sealed class ManagedVariableModule : VmModule, IVarModule
     {
         ID = moduleId;
         ManagedModuleStore.Register(moduleId);
+        ManagedModuleStore.BinaryCommandSink = HandleBinaryCommand;
         SyncToStore();
+    }
+
+    /// <summary>处理导入/导出命令：路径以 UTF-8 定长字节写入，这里解码后按 <c>.gvar</c> 格式读写。</summary>
+    private void HandleBinaryCommand(uint moduleId, string key, byte[] payload)
+    {
+        if (moduleId != ID)
+        {
+            throw new InvalidOperationException($"命令属于模块 {moduleId}，当前变量模块是 {ID}。");
+        }
+        var path = payload == null ? string.Empty : StringUtil.UTF8GetString(payload);
+        if (string.IsNullOrWhiteSpace(path))
+        {
+            throw new VmException(-536870911);
+        }
+        path = path.TrimEnd('\0');
+
+        if (key == "GlobalValueExport")
+        {
+            GlobalVariableFile.Write(path, ID, GetVariables());
+            return;
+        }
+        if (key == "GlobalValueImport")
+        {
+            var imported = GlobalVariableFile.Read(path);
+            SetVariables(imported);
+            return;
+        }
+        throw new NotSupportedException($"未知的变量命令：{key}");
     }
 
     /// <summary>变量条数（供宿主比对与调试）。</summary>

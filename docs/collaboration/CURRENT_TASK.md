@@ -1,3 +1,14 @@
+**2026-12-01 `#148` 根因确认：第二次打开参数页时控件仍有父级**：
+- 在被吞异常的位置加断言（临时，已还原）后拿到了真实原因：
+  `参数页组装失败：控件已经属于一个参数行或其他活动视图。`
+- 抛出点：`src/Plugin.Wpf/Fields/DeclaredFieldsView.cs:356` 的 `EnsureAttachable`——
+  判定条件包含 `view.Parent is not null || VisualTreeHelper.GetParent(view) is not null`。
+- 即：第二次打开调试窗复用控件时，控件仍挂在已关闭的编辑器上（父级未解除），组装被拒绝；
+  `ExecuteOpenDebugWindow` 是 `async void`，该异常被写进 `StatusText` 后吞掉，测试只看到“窗口集合为空”。
+- 修复方向（未实施）：关闭旧编辑器时确保字段控件从视图树解绑，或组装前先解除旧父级；
+  不能简单放宽 `EnsureAttachable` 判定，那会让同一控件被两个视图持有。
+- 基线不变：`Scope=Framework` 仍是 30 失败 / 176 通过。
+
 **2026-12-01 `.gvar` VarItem 分支实测通过（带真实数据）**：
 - 探针（已还原）向模块写入两个变量后导出，生成文件结构完整：
 ```xml

@@ -776,6 +776,34 @@
 <p><strong>本仓差异（四处各写一份白名单，成片修复）</strong>：① <code>NativeRoiAttachment.PrepareDrawing:155-159</code> 只映射 4 种接口 → 改由 <code>RoiShapeCatalog.InterfaceType</code>；② <code>NativeRoiSession.ValidateNativeGeometry:216</code> 只放行 4 种 kind（本次报错点）→ 改用 <code>RoiGeometryEditing.Kinds</code> + <code>RoiShapeCatalog.IsDrawable</code>；③ <code>RoiViewportEditScope.OnDraw:72</code> / <code>BeginDraw:143</code> / <code>Supported:39-44</code> 只认 3 种 → 统一走 catalog；④ 新增 <code>src/Plugin.Wpf/Regions/RoiShapeCatalog.cs</code> 作为形状单一真源（14 种可绘制、kind→归一化接口映射）。绘制端的卡尺几何构造原本已实现（<code>NativeRoiDrawing.cs:221-233</code>），几何工具层也完整（<code>RoiGeometryEditing.cs:8,55-73</code>），契约层字段齐备（<code>RoiDocumentValue.cs:144-192</code>）。</p>
 <p><strong>未覆盖</strong>：<code>matrix-circle</code> / <code>coordinate</code> / <code>double-box</code> / <code>quadra-box</code> 无几何 kind 亦无常驻投影，仍在 catalog 之外，调用会显式报错并带类型名；<code>arc</code> 有几何定义但无投影，按不可绘制处理。</p>
 
+<h3>12.10 ROI 交互全链取证：坐标换算与提交模型都在控件里（2026-11-30）</h3>
+<p><strong>决定性证据</strong>：绘制完成时，坐标换算是<b>由绘制控件自己完成</b>的，而且天然包含缩放/平移：</p>
+<pre><code>circleCaliperROI.CenterPoint = (centerPoint / ControlToImageRadio) / ImageWidth;
+circleCaliperROI.Radius      = radius / ControlToImageRadio / ImageWidth;
+circleCaliperROI.CaliperNum  = 30;
+circleCaliperROI.CaliperHeight = Radius / 3;
+circleCaliperROI.CaliperWidth  = 5 / ImageHeight;
+ROIControlBase.CompleteDraw(circleCaliperROI, rOIItemsPage);</code></pre>
+<p>证据：<code>CircleCaliperROI.cs:260-269</code>。`ControlToImageRadio` 由替身 <code>ROISubstitute</code> 持有并随缩放/平移变化，所以「控件坐标 → 图像坐标」这一跳不需要宿主再算一次。提交只做转手：<code>ROIItemsPage.CompleteDrawSubstitute</code>（<code>ROIItemsPage.cs:219-226</code>）。</p>
+<p><strong>各形状归一化→像素换算（原厂 <code>GetIROI</code>，12 个模型文件实测）</strong>：</p>
+<table>
+    <thead><tr><th>形状</th><th>中心 / 端点</th><th>尺寸</th><th>证据</th></tr></thead>
+    <tbody>
+        <tr><td>矩形（普通）</td><td>CenterX/Y 原值</td><td>Width/Height 原值（不缩放）</td><td><code>ROIBox.cs</code> 末支</td></tr>
+        <tr><td>UroBox / LineBox / SeqBox</td><td>×W、×H</td><td>W×W、H×H</td><td><code>ROIBox.cs</code> 前三分支</td></tr>
+        <tr><td>圆 / 扇环 / 扇形</td><td>×W、×H</td><td>MaxRadius×W、MinRadius×W</td><td><code>ROISectorRing.cs</code></td></tr>
+        <tr><td>多边形</td><td>每个顶点 ×W、×H</td><td>—</td><td><code>ROIPolygon.cs</code></td></tr>
+        <tr><td>点</td><td>×W、×H</td><td>—</td><td><code>ROIPoint.cs</code></td></tr>
+        <tr><td>直线</td><td>两端点 ×W、×H</td><td>—</td><td><code>ROILine.cs</code></td></tr>
+        <tr><td>圆拟合（CircleMes）</td><td>×W、×H</td><td>Radius×W</td><td><code>ROICicleMes.cs</code></td></tr>
+        <tr><td>圆卡尺</td><td>×W、×H</td><td>Radius×W；<b>宽×图高</b>；<b>高×图宽</b></td><td><code>ROICircleCaliper.cs:17-27</code></td></tr>
+        <tr><td>直线卡尺</td><td>两端点 ×W、×H</td><td>宽×W；高×H</td><td><code>ROILineCaliper.cs:25-35</code></td></tr>
+        <tr><td>扇形卡尺</td><td>两端点 ×W、×H</td><td>Radius×W；<b>宽×图高</b>；<b>高×图宽</b></td><td><code>ROISectorCaliper.cs:29-41</code></td></tr>
+    </tbody>
+</table>
+<p><strong>本仓偏差（"一点一点修"的根源）</strong>：控件本身已经产出了正确的归一化模型，但 <code>NativeRoiDrawing.cs:196-268</code> 又写了一套「替身 → 几何」的手势数学（用自己的 <code>_ratio</code>、自己编的默认值 <code>caliper-width=5</code>/<code>height=distance/3</code>），与控件并行跑。于是同一个手势有两条链：控件那条对、我们这条错（圆心用鼠标按下点、宽高漏归一化）。</p>
+<p><strong>迁移结论</strong>：删除重复的手势数学，改成<b>消费控件产出的 IROI</b>（<code>CompleteDrawSubstitute</code> 交上来的对象），用一个 <code>FromIROI</code> 转换器按上表落到文档像素。这样 14 种形状、任何缩放/平移都只有一条换算链。</p>
+
 <h2>十三、变更记录</h2>
 <ul>
     <li><strong>2026-11-30 参数页「声明 → 组装」完整链路取证（新增 12.8），判定差异归属</strong>：按 <code>GroupLinkItem.cs:20-35</code>（原位展开）、<code>RoiSelectControl.xaml:101-121</code>（21 槽位）、<code>ROISelecter.cs:1697-1799</code>（有效态）/ <code>:1902-1961</code>（选中态）、<code>Group.xml</code> 三个组段（<code>ImageSourceGroup</code> / <code>ExternROITypeGroup</code> / <code>AssistGroup</code>）把整条链取全。结论：形状橙图标 = <b>当前生效形状</b>（非「已声明」）、整图外框 = <b>用户点击才出现</b>、<code>AssistGroup</code> 成员序为 <b>位置修正 → 选择方式 → 修正信息</b>、屏蔽区是 <code>ROISelecter_Extern</code>（Avoid/Polygon）。据此把五项实测差异归为四框架一工具：框架侧 ①形状两态语义 ②ROI 组成员顺序与 Assist 可见性 ③<code>ROISelecter_Extern</code>；工具侧 ④<code>ImageSourceGroup</code> 声明缺失。本轮只取证与记基线，不改码，后续按该顺序批量修复。</li>

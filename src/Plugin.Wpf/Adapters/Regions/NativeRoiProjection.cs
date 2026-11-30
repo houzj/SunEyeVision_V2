@@ -399,8 +399,9 @@ public sealed class NativeSectorCaliperRoiProjection : NativeRoiProjection,ISect
     public double Radius {get=>Value("radius")/ImageWidth;set=>Stage("radius",value*ImageWidth);}
     public bool IsLargeArc {get=>Value("major-arc")!=0d;set=>Stage("major-arc",value?1d:0d);}
     public bool IsClockwise {get=>Value("clockwise")!=0d;set=>Stage("clockwise",value?1d:0d);}
-    public double CaliperWidth {get=>Value("caliper-width");set=>Stage("caliper-width",value);}
-    public double CaliperHeight {get=>Value("caliper-height");set=>Stage("caliper-height",value);}
+    // 原厂 ROISectorCaliper.GetIROI（ROISectorCaliper.cs:29-41）：宽×图高、高×图宽，这里取逆运算。
+    public double CaliperWidth {get=>Value("caliper-width")/ImageHeight;set=>Stage("caliper-width",value*ImageHeight);}
+    public double CaliperHeight {get=>Value("caliper-height")/ImageWidth;set=>Stage("caliper-height",value*ImageWidth);}
     public uint CaliperNum {get=>(uint)Value("caliper-num");set=>Stage("caliper-num",value);}
     internal override RecordValue Prepare()
     {
@@ -435,8 +436,10 @@ public sealed class NativeCircleCaliperRoiProjection : NativeRoiProjection,ICirc
     };
     public double Radius {get=>Value("radius")/ImageWidth;set=>Stage("radius",value*ImageWidth);}
     public double StartAngle {get=>Value("start-angle");set=>Stage("start-angle",value);}
-    public double CaliperWidth {get=>Value("caliper-width");set=>Stage("caliper-width",value);}
-    public double CaliperHeight {get=>Value("caliper-height");set=>Stage("caliper-height",value);}
+    // 原厂 ROICircleCaliper.GetIROI（ROICircleCaliper.cs:17-27）把归一化值还原成像素时是
+    // CaliperWidth×图高、CaliperHeight×图宽，这里做同一换算的逆运算；不归一化会让卡尺带被当成 0..1 放大整屏。
+    public double CaliperWidth {get=>Value("caliper-width")/ImageHeight;set=>Stage("caliper-width",value*ImageHeight);}
+    public double CaliperHeight {get=>Value("caliper-height")/ImageWidth;set=>Stage("caliper-height",value*ImageWidth);}
     public uint CaliperNum {get=>(uint)Value("caliper-num");set=>Stage("caliper-num",value);}
     internal override RecordValue Prepare()
     {
@@ -471,8 +474,9 @@ public sealed class NativeLineCaliperRoiProjection : NativeRoiProjection,ILineCa
     }
     public Point StartPoint {get=>new(Value("start-x")/ImageWidth,Value("start-y")/ImageHeight);set{Stage("start-x",value.X*ImageWidth);Stage("start-y",value.Y*ImageHeight);}}
     public Point EndPoint {get=>new(Value("end-x")/ImageWidth,Value("end-y")/ImageHeight);set{Stage("end-x",value.X*ImageWidth);Stage("end-y",value.Y*ImageHeight);}}
-    public double CaliperWidth {get=>Value("caliper-width");set=>Stage("caliper-width",value);}
-    public double CaliperHeight {get=>Value("caliper-height");set=>Stage("caliper-height",value);}
+    // 原厂 ROILineCaliper.GetIROI（ROILineCaliper.cs:25-35）：宽×图宽、高×图高，这里取逆运算。
+    public double CaliperWidth {get=>Value("caliper-width")/ImageWidth;set=>Stage("caliper-width",value*ImageWidth);}
+    public double CaliperHeight {get=>Value("caliper-height")/ImageHeight;set=>Stage("caliper-height",value*ImageHeight);}
     public uint CaliperNum {get=>(uint)Value("caliper-num");set=>Stage("caliper-num",value);}
     public double CaliperRotateAngle {get=>Value("caliper-angle");set=>Stage("caliper-angle",value);}
     internal override RecordValue Prepare()

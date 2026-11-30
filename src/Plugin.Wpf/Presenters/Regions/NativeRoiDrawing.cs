@@ -224,7 +224,9 @@ internal sealed class NativeRoiDrawing : IDisposable
             }
             else if(_request.Kind=="circle-caliper"&&Substitute is CircleCaliperROISubstitute circleCaliper)
             {
-                var center=Pixel(_start);
+                // 中心取替身自己的 CenterPoint（与扇形/圆环分支一致），不能用鼠标按下点：
+                // 按下点是页面坐标，未含图像在控件内的偏移，直接用会把圆心整体平移到左上角。
+                var center=Pixel(circleCaliper.CenterPoint);
                 geometry=RoiGeometryEditing.Create("circle-caliper",center,new(center.X+circleCaliper.Radius/_ratio,center.Y));
             }
             else if(_request.Kind=="line-caliper"&&Substitute is LineCaliperROISubstitute lineCaliper)

@@ -442,8 +442,26 @@ public sealed class NativeRoiEditor : Decorator,IDisposable
         }
         public object? CurROIData=>null;
         public bool IsHaveData=>false;
-        public bool BoxEnable_ModuleEnableA=>false;public bool SectorEnable_ModuleEnableA=>false;
-        public bool SectorRingEnable_ModuleEnableA=>false;public bool PolygonEnable_ModuleEnableA=>false;
+        // 图标/启用态：原厂由 ROISelection 决定哪个形状按钮可见（RoiSelectControl.xaml:102-121），
+        // 按钮里的图标触发器再读 XxxEnable_ModuleEnableA（RoiResources.xaml:18-49）。
+        // 未绑定会话时不能恒 false，也不能缺属性——缺属性会让绑定失败、按钮渲染成空白。
+        private bool ShapeEnabled(string declared) => _owner.AvailableShapes.Count == 0
+            || _owner.AvailableShapes.Any(item => string.Equals(item, declared, StringComparison.OrdinalIgnoreCase));
+        public bool BoxEnable_ModuleEnableA=>ShapeEnabled("Box");
+        public bool SectorEnable_ModuleEnableA=>ShapeEnabled("Sector");
+        public bool SectorRingEnable_ModuleEnableA=>ShapeEnabled("SectorRing");
+        public bool PolygonEnable_ModuleEnableA=>ShapeEnabled("Polygon");
+        public bool OverSectorEnable_ModuleEnableA=>ShapeEnabled("OverSector");
+        public bool UroBoxEnable_ModuleEnableA=>ShapeEnabled("UroBox");
+        public bool LineBoxEnable_ModuleEnableA=>ShapeEnabled("LineBox");
+        public bool SeqBoxEnable_ModuleEnableA=>ShapeEnabled("SeqBox");
+        public bool PolygonCaliperEnable_ModuleEnableA=>ShapeEnabled("PolygonCaliper");
+        public bool SectorCaliperEnable_ModuleEnableA=>ShapeEnabled("SectorCaliper");
+        public bool CircleCaliperEnable_ModuleEnableA=>ShapeEnabled("CircleCaliper");
+        public bool LineCaliperEnable_ModuleEnableA=>ShapeEnabled("LineCaliper");
+        public bool PointEnable_ModuleEnableA=>ShapeEnabled("Point");
+        public bool LineEnable_ModuleEnableA=>ShapeEnabled("Line");
+        public bool CircleMesEnable_ModuleEnableA=>ShapeEnabled("CircleMes");
         // 形状选中态以 owner.UnboundShape 为单一事实源（radio 互斥），跨 Bind(null) 重建保持；
         // kind 取值与 session 侧 ActiveDraw.Kind 一致。
         public bool BoxA {get=>_owner.UnboundShape=="rectangle";set=>SetShape("rectangle",value);}
@@ -465,8 +483,8 @@ public sealed class NativeRoiEditor : Decorator,IDisposable
         {
             if(_owner.UnboundShape==kind==value)return;
             _owner.UnboundShape=value?kind:null;
-            foreach(var name in new[]{nameof(BoxA),nameof(SectorA),nameof(SectorRingA),nameof(PolygonA)})
-                PropertyChanged?.Invoke(this,new(name));
+            // 整对象通知：形状集合已从 4 个扩到原厂 15 个，逐属性列名字容易漏。
+            PropertyChanged?.Invoke(this,new(null));
         }
         public bool FullScreenEnableA=>_owner.AllowUnboundFullDomain;
         public bool FullScreen_ModuleEnableA=>_owner.UnboundFullDomain;

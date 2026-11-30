@@ -1,0 +1,3 @@
+namespace VM.PlatformSDKCS;
+
+public delegate void ProcessExecuteStatusCallBack(ImvsSdkDefine.IMVS_PROC_CONTIEXECUTE_INFO_LIST statusInfo);

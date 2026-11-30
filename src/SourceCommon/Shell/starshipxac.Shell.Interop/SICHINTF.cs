@@ -1,0 +1,9 @@
+namespace SunEyeVision.SourceCommon.Shell.Shell.Interop;
+
+internal enum SICHINTF
+{
+	SICHINT_DISPLAY = 0,
+	SICHINT_ALLFIELDS = int.MinValue,
+	SICHINT_CANONICAL = 268435456,
+	SICHINT_TEST_FILESYSPATH_IF_NOT_EQUAL = 536870912
+}

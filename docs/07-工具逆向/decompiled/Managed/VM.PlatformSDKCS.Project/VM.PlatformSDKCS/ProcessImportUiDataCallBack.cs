@@ -1,0 +1,3 @@
+namespace VM.PlatformSDKCS;
+
+public delegate void ProcessImportUiDataCallBack(ImvsSdkDefine.IMVS_IMPORT_PROCESS_GET_UIDATA_INFO processImportUiDataInfo);

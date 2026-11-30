@@ -1,0 +1,114 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+<resheader name="resmimetype"><value>text/microsoft-resx</value></resheader><resheader name="version"><value>1.3</value></resheader><resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader><resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader><data name="StockIconInvalidGuid" xml:space="preserve"><value>StockIconInvalidGuid</value></data>
+  <data name="StockIconInvalidGuid1" xml:space="preserve"><value /></data>
+  <data name="ShellPropertyFactoryConstructorNotFound" xml:space="preserve"><value>ShellProperty constructor not found: {0}</value></data>
+  <data name="ShellPropertyCannotSetProperty" xml:space="preserve"><value /></data>
+  <data name="MessageListenerCannotCreateWindow" xml:space="preserve"><value /></data>
+  <data name="StreamNameIsNull" xml:space="preserve"><value /></data>
+  <data name="DialogCollectionControlAlreadyHosted" xml:space="preserve"><value>DialogCollectionControlAlreadyHosted</value></data>
+  <data name="ShellPropertyDescriptionError" xml:space="preserve"><value>ShellPropertyDescription error.: {0}</value></data>
+  <data name="LinkFileNameIsEmpty" xml:space="preserve"><value /></data>
+  <data name="ExplorerGetViewError" xml:space="preserve"><value>Explorer Get View Error.</value></data>
+  <data name="SearchConditionFactoryInvalidProperty" xml:space="preserve"><value /></data>
+  <data name="KnownFolderInvalidGuid" xml:space="preserve"><value>KnownFolder Invalid GUID.</value></data>
+  <data name="PropVariantMultiDimArray" xml:space="preserve"><value /></data>
+  <data name="TargetFileNotFound" xml:space="preserve"><value /></data>
+  <data name="PropertyCollectionInvalidIndex" xml:space="preserve"><value /></data>
+  <data name="FileNotFound" xml:space="preserve"><value /></data>
+  <data name="OpenStreamError" xml:space="preserve"><value /></data>
+  <data name="DialogControlCollectionMenuItemControlsCannotBeAdded" xml:space="preserve"><value>DialogControlCollectionMenuItemControlsCannotBeAdded</value></data>
+  <data name="ComboBoxIndexOutsideBounds" xml:space="preserve"><value>ComboBoxIndexOutsideBounds</value></data>
+  <data name="DialogCollectionCannotHaveDuplicateNames" xml:space="preserve"><value>DialogCollectionCannotHaveDuplicateNames</value></data>
+  <data name="ShellWatcherRegisterFailed" xml:space="preserve"><value>ShellWatcherRegisterFailed</value></data>
+  <data name="FileOrDirectoryNameIsNull" xml:space="preserve"><value /></data>
+  <data name="ShellPropertySetValue" xml:space="preserve"><value /></data>
+  <data name="ShellWatcherUnableToChangeEvents" xml:space="preserve"><value>ShellWatcherUnableToChangeEvents</value></data>
+  <data name="ShellThumbnailNoHandler" xml:space="preserve"><value /></data>
+  <data name="FilePathNotExist" xml:space="preserve"><value /></data>
+  <data name="ExplorerGetIconSizeError" xml:space="preserve"><value>Explorer Get Icon Size Error.</value></data>
+  <data name="PropertyCollectionNullCanonicalName" xml:space="preserve"><value /></data>
+  <data name="ShellObjectWatcherRegisterFailed" xml:space="preserve"><value /></data>
+  <data name="LinkDirectoryNameIsEmpty" xml:space="preserve"><value /></data>
+  <data name="ShellSearchFolderUnableToSetSortColumns" xml:space="preserve"><value /></data>
+  <data name="ExplorerGetSelectedItemCountError" xml:space="preserve"><value>Explorer Get Selected Item Count Error.</value></data>
+  <data name="FileOrDirectoryInfoIsNull" xml:space="preserve"><value /></data>
+  <data name="ShellLibraryInvalidFolderType" xml:space="preserve"><value /></data>
+  <data name="ShellLibraryDefaultSaveFolderNotFound" xml:space="preserve"><value /></data>
+  <data name="ShellWatcherManagerFilterUnableToRegister" xml:space="preserve"><value>ShellWatcherManagerFilterUnableToRegister</value></data>
+  <data name="ExplorerSetIconSizeError" xml:space="preserve"><value>Explorer Set Icon Size Error.</value></data>
+  <data name="DialogControlCollectionEmptyName" xml:space="preserve"><value>DialogControlCollectionEmptyName</value></data>
+  <data name="ExplorerNavigationFailed" xml:space="preserve"><value>Explorer Navigation Failed.</value></data>
+  <data name="ShellLibraryFolderNotFound" xml:space="preserve"><value /></data>
+  <data name="StreamNameIsEmpty" xml:space="preserve"><value /></data>
+  <data name="MessageListenerClassNotRegistered" xml:space="preserve"><value /></data>
+  <data name="PropVariantTypeNotSupported" xml:space="preserve"><value /></data>
+  <data name="TargetDirectoryNameIsEmpty" xml:space="preserve"><value /></data>
+  <data name="ShellLibraryInvalidLibrary" xml:space="preserve"><value /></data>
+  <data name="CreateHardLinkError" xml:space="preserve"><value /></data>
+  <data name="MessageListenerFilterUnknownListenerHandle" xml:space="preserve"><value /></data>
+  <data name="CreateSymbolicLinkError" xml:space="preserve"><value /></data>
+  <data name="MessageListenerFilterUnableToRegister" xml:space="preserve"><value /></data>
+  <data name="DialogCollectionModifyShowingDialog" xml:space="preserve"><value>DialogCollectionModifyShowingDialog</value></data>
+  <data name="ExplorerGetViewModeError" xml:space="preserve"><value>Explorer Get View Mode Error.</value></data>
+  <data name="DirectoryNotFound" xml:space="preserve"><value /></data>
+  <data name="ShellObjectCreationFailed" xml:space="preserve"><value /></data>
+  <data name="NotImplementedException" xml:space="preserve"><value>NotImplementedException</value></data>
+  <data name="ExplorerGetItemsError" xml:space="preserve"><value>Explorer Get Items Error.</value></data>
+  <data name="ShellInvalidCanonicalName" xml:space="preserve"><value /></data>
+  <data name="SaveFileNullItem" xml:space="preserve"><value /></data>
+  <data name="ShellSearchFolderUnableToSetVisibleColumns" xml:space="preserve"><value /></data>
+  <data name="ShellThumbnailDoesNotHaveThumbnail" xml:space="preserve"><value /></data>
+  <data name="ShellHelperGetParsingNameFailed" xml:space="preserve"><value>Failed to get parsing name.</value></data>
+  <data name="PropVariantNullString" xml:space="preserve"><value /></data>
+  <data name="DialogControlCollectionRemoveControlFirst" xml:space="preserve"><value>DialogControlCollectionRemoveControlFirst</value></data>
+  <data name="MessageListenerNoWindowHandle" xml:space="preserve"><value /></data>
+  <data name="ShellObjectWatcherUnableToChangeEvents" xml:space="preserve"><value /></data>
+  <data name="RadioButtonListIndexOutOfBounds" xml:space="preserve"><value>RadioButtonListIndexOutOfBounds</value></data>
+  <data name="PropertyChannotBeChanged" xml:space="preserve"><value>{0}Property cannot be changed during a dialog showing.</value></data>
+  <data name="ExplorerGetItemCountError" xml:space="preserve"><value>Explorer Get Item Count Error.</value></data>
+  <data name="DialogControlCollectionModifyingControls" xml:space="preserve"><value>DialogControlCollectionModifyingControls</value></data>
+  <data name="ShellPropertyWrongType" xml:space="preserve"><value /></data>
+  <data name="ExplorerGetSelectedItemsError" xml:space="preserve"><value>Explorer Get Selected Items Error.</value></data>
+  <data name="ShellItemCannotGetDisplayName" xml:space="preserve"><value>Failed to get display name.</value></data>
+  <data name="ShellPropertyUnmatchValueType" xml:space="preserve"><value>ShellProperty value type unmach: {0}, actual type {1}</value></data>
+  <data name="DialogControlCollectionMoreThanOneControl" xml:space="preserve"><value>DialogControlCollectionMoreThanOneControl</value></data>
+  <data name="DialogControlCollectionCannotRemoveControls" xml:space="preserve"><value>DialogControlCollectionCannotRemoveControls</value></data>
+  <data name="ShellPropertyUnableToGetWritableProperty" xml:space="preserve"><value /></data>
+  <data name="PropertyCollectionCanonicalInvalidIndex" xml:space="preserve"><value /></data>
+  <data name="ShellFactoryUnableToCreateItem" xml:space="preserve"><value /></data>
+  <data name="InvalidReferencePath" xml:space="preserve"><value /></data>
+  <data name="PropVariantUnsupportedType" xml:space="preserve"><value /></data>
+  <data name="FileOrDirectoryNameIsEmpty" xml:space="preserve"><value /></data>
+  <data name="StreamEnumerationError" xml:space="preserve"><value /></data>
+  <data name="ShellPropertyValueTruncated" xml:space="preserve"><value /></data>
+  <data name="KnownFolderParsingName" xml:space="preserve"><value /></data>
+  <data name="TargetFileNameIsEmpty" xml:space="preserve"><value /></data>
+  </root>

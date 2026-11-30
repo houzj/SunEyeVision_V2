@@ -3,7 +3,6 @@ using System.Globalization;
 using System.Linq;
 using System.Windows;
 using System.Xml;
-using VM.Utility.SingleInstance;
 
 namespace SunEyeVision.SourceCommon.Localization;
 

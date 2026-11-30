@@ -1,0 +1,3 @@
+namespace VM.PlatformSDKCS;
+
+public delegate void ProcessExportProgressCallBack(ImvsSdkDefine.IMVS_EXPORT_PROCESS_PROGRESS_INFO processExportProgressInfo);

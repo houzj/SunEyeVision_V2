@@ -1,0 +1,7 @@
+namespace SunEyeVision.SourceCommon.Shell.Shell.Interop;
+
+internal enum SFBS_FLAGS
+{
+	SFBS_FLAGS_ROUND_TO_NEAREST_DISPLAYED_DIGIT = 1,
+	SFBS_FLAGS_TRUNCATE_UNDISPLAYED_DECIMAL_DIGITS
+}

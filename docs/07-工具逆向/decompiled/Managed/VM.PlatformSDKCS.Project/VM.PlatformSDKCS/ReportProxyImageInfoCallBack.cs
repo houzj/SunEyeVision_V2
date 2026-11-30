@@ -1,0 +1,3 @@
+namespace VM.PlatformSDKCS;
+
+public delegate void ReportProxyImageInfoCallBack(ImvsSdkDefine.IMVS_REAL_MODE_IAMGE_TRANS_INFO_WITH_DATA image);

@@ -854,8 +854,75 @@ ROIControlBase.CompleteDraw(circleCaliperROI, rOIItemsPage);</code></pre>
 </table>
 <p><strong>实机验证（Release + agent-desktop）</strong>：圆卡尺绘制后圆心/半径与落点、拖拽一致，卡尺带正确环绕；展开 ROI 参数显示 圆心X=438.32 / Y=291.59 / 半径=197.96 / 卡尺数量=30 / 卡尺宽=5.00（均为图像像素），无异常弹窗，日志无 ERROR。构建 <code>Plugin.Wpf</code>、<code>UI</code> 均 0 错误。</p>
 <p><strong>未验</strong>：其余 13 种形状在 Release 的手势与回显、缩放/平移下的一致性，需人工逐形状过一遍。</p>
+<h3>12.12 ROI 区/屏蔽区、绘制替换语义、参数字段空框：原厂链路取证（2026-11-30，先取证未改码）</h3>
+<p>用户反馈四点：①选中绘制的 ROI，屏蔽区高级参数也有值且与 ROI 一致；②卡尺宽/高输入框红框；③卡尺绘制新项会清除旧项，ROI 不清；④绘制交互整体与原厂差异大。按「先取证再迁移」逐条取证如下。</p>
+
+<p><strong>A. ROI 区与屏蔽区是两个独立的 <code>ROISelecter</code> 对象，不是一份数据</strong></p>
+<table>
+    <thead><tr><th>项</th><th>原厂</th><th>证据</th></tr></thead>
+    <tbody>
+        <tr><td>屏蔽区类型</td><td><code>public class ROISelecter_Extern : ROISelecter</code>，重写 <code>DisplayType</code> 返回 <code>"ROISelecter"</code></td><td><code>decompiled/XmlParser/Apps.XmlParser/Apps.XmlParser.ParamTab/ROISelecter_Extern.cs:5-17</code></td></tr>
+        <tr><td>屏蔽区不清旧项</td><td><code>protected override void ClearOldROI(IROI newROI) { }</code> 空实现</td><td>同上 <code>:19-21</code></td></tr>
+        <tr><td>屏蔽区配置</td><td><code>Name="ExternRoiType"</code>、<code>AccessMode=RW</code>、<code>FullScreenEnable=False</code>、<code>IsCurROI=False</code>、<code>SelectType=Avoid</code>、<code>ROISelection=Polygon</code></td><td><code>decompiled/Groups/Group.xml:2560-2569</code></td></tr>
+        <tr><td>参数页位置</td><td>屏蔽区通过 <code>GroupLinkItem Name="ExternROITypeGroup"</code> 原位展开，成员是 <code>RadioSelecter(ExternRoiSelect)</code> + <code>ROISelecter_Extern(ExternRoiType)</code> + <code>ButtonSelecter(InputBlindPolygonString)</code></td><td><code>Group.xml:2489-2580</code>；<code>IMVSCircleFindModuAlgorithmTab.xml:26-28</code></td></tr>
+        <tr><td>选中态归属</td><td>每个 <code>ROISelecter</code> 自己持有 <code>_CurROIData</code>（<code>CurROIData</code> 属性，<code>:258</code> 赋值）；<code>IsHaveData</code> 由各形状 <code>*_ModuleEnable</code> 聚合（<code>:212</code>），不是「有没有选中项」</td><td><code>ROISelecter.cs:212</code>、<code>:258</code></td></tr>
+    </tbody>
+</table>
+<p><strong>我方现状（代码位置）</strong>：<code>NativeRoiEditHost</code> 已为两个组各建一个 <code>NativeRoiEditor</code>（<code>NativeRoiEditHost.cs:97-106</code>），但两个 editor 的 <code>Context.CurROIData</code> 都直接读 <code>_session.CurROIData</code>（<code>NativeRoiEditor.cs:545</code>、<code>:247</code>、<code>:264</code>），而 <code>NativeRoiSession.CurROIData</code> 是会话级单值（<code>NativeRoiSession.cs:56</code>）→ 屏蔽区必然显示 ROI 的选中项。<b>判定：不一致，属数据源未分组。</b></p>
+
+<p><strong>B. 绘制完成后的替换/清除语义（由 <code>SelectType</code> 决定，且卡尺有专门继承）</strong></p>
+<table>
+    <thead><tr><th>规则</th><th>原厂行为</th><th>证据</th></tr></thead>
+    <tbody>
+        <tr><td><code>SelectType=="Mul"</code></td><td>直接 return，不清任何旧项</td><td><code>ROISelecter.cs:2555-2558</code>（<code>ClearOldROI</code>）、<code>:2499-2502</code>（<code>ReplaceOldROI</code>）</td></tr>
+        <tr><td>非 Mul 且 <code>_roiTypeWithSelectMap</code> 非空</td><td>取 <code>LastOrDefault(p != newROI &amp;&amp; p.GetType() == newROI.GetType())</code>，只移除这一个同类型旧项</td><td><code>ROISelecter.cs:2559-2563</code></td></tr>
+        <tr><td>非 Mul 且映射为空</td><td><code>RemoveRange(0, IndexOf(newROI))</code>：删掉新项之前的全部旧项</td><td><code>ROISelecter.cs:2564-2571</code></td></tr>
+        <tr><td>卡尺数量继承</td><td>新卡尺覆盖旧卡尺时 <code>caliper.CaliperNum = caliper2.CaliperNum</code></td><td><code>ROISelecter.cs:2572-2575</code>（<code>ClearOldROI</code>）、<code>:2510-2513</code>（<code>ReplaceOldROI</code>）</td></tr>
+        <tr><td>替换后的排序</td><td><code>ReplaceOldROI</code> 按 <code>Label</code> 数值决定 <code>Add</code> 到末尾还是 <code>Insert(0)</code></td><td><code>ROISelecter.cs:2515-2523</code></td></tr>
+        <tr><td>屏蔽区</td><td><code>ClearOldROI</code> 空实现 → 永不清除，可多个</td><td><code>ROISelecter_Extern.cs:19-21</code></td></tr>
+        <tr><td>数量上限</td><td><code>RoiMaxNum = 8</code>；达到时弹 <code>Lang_RoiMaxNumLimit</code> 并回滚本次添加</td><td><code>ROISelecter.cs:36</code>、<code>:1828-1831</code>、<code>:2527-2532</code></td></tr>
+    </tbody>
+</table>
+<p><strong>圆查找的实际配置</strong>：<code>&lt;ROISelecter Name="RoiType"&gt;</code>：<code>FullScreenEnable=True</code>、<code>SelectType=Single</code>、<code>ROISelection="Box CircleCaliper SectorCaliper"</code> —— 只有 <b>3 个形状</b>，且 <code>Single</code> 走「非 Mul」清除分支。<b>判定：我方形状集合与清除规则都需按 <code>ROISelection</code>/<code>SelectType</code> 配置驱动，不能写死。</b>（证据：<code>C:\Program Files\VisionMaster4.4.0\Applications\Module(sp)\x64\Location\IMVSCircleFindModu\IMVSCircleFindModuAlgorithmTab.xml:14-22</code>）</p>
+
+<p><strong>C. 卡尺宽/高输入框红框：缺 <code>Text</code> 绑定，不是校验失败</strong></p>
+<table>
+    <thead><tr><th>项</th><th>原厂</th><th>证据</th></tr></thead>
+    <tbody>
+        <tr><td>红框条件</td><td><code>&lt;DataTrigger Value="" Binding="{Binding Path=Text, RelativeSource={RelativeSource Self}}"&gt;</code> → <code>BorderBrush = NullTextBorderBrush(Red)</code>；<b>文本为空即红，与数值是否合法无关</b></td><td><code>decompiled/XmlUi/paramtabcontrol/paramtabui/subui/clearbuttontextbox/clearbuttontextboxstyle.xaml:4</code>、<code>:31-35</code></td></tr>
+        <tr><td>原厂滑块数值通道</td><td><code>T1</code>/<code>T2</code> 的 <code>NumericControl</code> 都带 <code>Text="{Binding ElementName=UC_Arrange, Path=StartValue, Mode=TwoWay}"</code></td><td><code>decompiled/PcUi/HikPcUI.ListView/SliderArrange.xaml:189</code>、<code>:221</code></td></tr>
+        <tr><td>我方滑块</td><td><code>T1</code>/<code>T2</code> <b>没有 <code>Text</code> 绑定</b>（只有 Maximum/Minimum/MaxValue/MinValue…），<code>NumericControl.Text</code> 恒空 → 红框；数值由另一路显示，所以出现「有值 + 红框」</td><td><code>src/Plugin.Wpf/Controls/Native/Numeric/ParamTabControl/SliderArrangeFloat.xaml:162</code>、<code>:164</code></td></tr>
+        <tr><td>圆卡尺字段清单</td><td>圆心X、圆心Y、半径、卡尺数量、卡尺宽、卡尺高（6 行）；乘数分别为 ×W、×H、×W、不变、<b>×H</b>、<b>×W</b>；卡尺宽 <code>Minimum=1 Maximum=500</code>、卡尺高 <code>Minimum=1 Maximum=30000</code></td><td><code>decompiled/XmlUi/Apps.XmlUI.ParamTabControl/CircleCaliperROIStack.xaml:17-161</code></td></tr>
+    </tbody>
+</table>
+<p><b>判定：红框是我方迁移遗漏（缺 Text 绑定），不是原厂校验行为，也不是数值越界。</b></p>
+
+<p><strong>D. 绘制态是全局互斥的单实例，形状按钮集合由 <code>ROISelection</code> 决定</strong></p>
+<table>
+    <thead><tr><th>规则</th><th>原厂行为</th><th>证据</th></tr></thead>
+    <tbody>
+        <tr><td>进入绘制态</td><td><code>IsStateForDrawROI=true</code> 时把所有其它 <code>ROISelecter</code> 的同一标志置 false，并设 <code>AlgorithmTabRoot.SelectedROI=this</code></td><td><code>ROISelecter.cs:923-961</code></td></tr>
+        <tr><td>退出绘制态</td><td>置 false 时若 <code>SelectedROI==this</code> 则清空</td><td>同上 <code>:954-960</code></td></tr>
+        <tr><td>形状按钮</td><td>按 <code>ROISelection</code> 的集合生成（空格分隔）；点击时先判 <code>ROIList.Count &gt;= RoiMaxNum</code> 给上限提示，再切 <code>DrawROIType</code></td><td><code>ROISelecter.cs:1828-1831</code>；<code>IMVSCircleFindModuAlgorithmTab.xml:21</code></td></tr>
+        <tr><td>绘制完成回选</td><td><code>DoRoiSelect(roi)</code>：<code>StopDrawROI</code> → 若与新项同则取当前选中 → <code>ClearOtherROIGroup()</code>（只清其它 ROISelecter 的选中，不删项）→ <code>CurROIData=roi</code> → <code>ClearSelected</code> → <code>SelectRoiIcon(roi)</code>；无项且 <code>FullScreenEnable</code> 时点亮整图</td><td><code>ROISelecter.cs:2665-2686</code></td></tr>
+    </tbody>
+</table>
+
+<p><strong>差异清单（本轮只取证，未改码）</strong></p>
+<table>
+    <thead><tr><th>#</th><th>项</th><th>原厂</th><th>我方</th><th>修复顺序</th></tr></thead>
+    <tbody>
+        <tr><td>1</td><td>ROI 区/屏蔽区数据源</td><td>两个 <code>ROISelecter</code> 各有 <code>CurROIData</code>/<code>IsHaveData</code></td><td>共用会话单值 <code>_session.CurROIData</code></td><td>第 1 批</td></tr>
+        <tr><td>2</td><td>绘制清除规则</td><td>按 <code>SelectType</code> + 同类型判定；卡尺继承 <code>CaliperNum</code>；屏蔽区不清</td><td>未按该规则（卡尺/ROI 行为不一致）</td><td>第 2 批</td></tr>
+        <tr><td>3</td><td>形状按钮集合</td><td>圆查找仅 <code>Box CircleCaliper SectorCaliper</code> 3 个</td><td>显示 4 个（含未声明项）</td><td>第 3 批</td></tr>
+        <tr><td>4</td><td>参数输入框红框</td><td><code>T1/T2</code> 有 <code>Text=StartValue</code> 双向绑定</td><td>缺该绑定 → 空文本恒红框</td><td>第 4 批（局部，低风险）</td></tr>
+        <tr><td>5</td><td>数量上限</td><td><code>RoiMaxNum=8</code> + 上限提示文案</td><td>待核（我方 <code>MaximumItems</code> 来自文档组声明）</td><td>第 2 批附带</td></tr>
+    </tbody>
+</table>
+<p><strong>下一步</strong>：按上表 1→4 顺序迁移；每批改完只构建受影响项目并实机验证该项，不再跨批混改。</p>
 <h2>十三、变更记录</h2>
 <ul>
+    <li><strong>2026-11-30 ROI 区/屏蔽区、绘制替换、输入框红框：先取证未改码（新增 12.12）</strong>：按用户要求先反编译取证再迁移。取到四条硬证据：①屏蔽区是独立 <code>ROISelecter_Extern</code>（<code>:5</code>），配置 <code>SelectType=Avoid</code>/<code>ROISelection=Polygon</code>/<code>IsCurROI=False</code>（<code>Group.xml:2560-2569</code>），且 <code>ClearOldROI</code> 空实现（<code>:19-21</code>）；②主组清除规则由 <code>SelectType</code> 决定，非 Mul 时只删同类型最后一个（<code>ROISelecter.cs:2559-2571</code>），卡尺覆盖时继承 <code>CaliperNum</code>（<code>:2572-2575</code>），上限 <code>RoiMaxNum=8</code>（<code>:36</code>）；③圆查找实际只有 <code>Box CircleCaliper SectorCaliper</code> 三个形状、<code>SelectType=Single</code>（<code>IMVSCircleFindModuAlgorithmTab.xml:14-22</code>）；④输入框红框来自原厂 <code>Text==""</code> 触发器（<code>clearbuttontextboxstyle.xaml:31-35</code>），原厂滑块有 <code>Text=StartValue</code> 双向绑定（<code>SliderArrange.xaml:189/221</code>），我方 <code>SliderArrangeFloat.xaml:162/164</code> 缺该绑定。据此列出 5 项差异与修复顺序，本轮不动代码。</li>
     <li><strong>2026-11-30 ROI 回显位置尺寸错 + <code>caliper-num</code> 类型异常（新增 12.11，两个独立根因）</strong>：实测落库值正确（圆心、半径与鼠标落点和拖拽距离一致），问题全在回显与回写。① 投影类输出 0–1 却只实现非归一化接口，<code>ROITempConverter</code> 因此选了按像素绑定的普通控件，尺寸缩到 0.x；改为 8 个投影类实现 <code>INormalizedXxxROI</code>，<code>Themes/Generic.xaml</code> 补注册 12 个归一化样式，并删除 <code>NativeRoiAttachment.OnChanged</code> 里 4 处强制基类样式的补救。② <code>MatchesGeometry</code> 用 <code>Get&lt;double&gt;</code> 遍历含 Integer/Boolean 端口的 <code>GeometryKeys</code>，抛 <code>Port caliper-num is not Double</code>；改为按装箱值逐类型比较。③ 参数区 <code>ROIListStyle</code> 按原厂补齐 15 个形状 DataTrigger（原只有 4 个，圆卡尺展开显示类型名）。实机：圆卡尺位置/半径正确、卡尺带环绕正常、参数值 438.32/291.59/197.96/30/5.00 均正确、无异常；构建 <code>Plugin.Wpf</code>、<code>UI</code> 0 错误。未验：其余 13 种形状需人工逐个过。</li>
     <li><strong>2026-11-30 参数页「声明 → 组装」完整链路取证（新增 12.8），判定差异归属</strong>：按 <code>GroupLinkItem.cs:20-35</code>（原位展开）、<code>RoiSelectControl.xaml:101-121</code>（21 槽位）、<code>ROISelecter.cs:1697-1799</code>（有效态）/ <code>:1902-1961</code>（选中态）、<code>Group.xml</code> 三个组段（<code>ImageSourceGroup</code> / <code>ExternROITypeGroup</code> / <code>AssistGroup</code>）把整条链取全。结论：形状橙图标 = <b>当前生效形状</b>（非「已声明」）、整图外框 = <b>用户点击才出现</b>、<code>AssistGroup</code> 成员序为 <b>位置修正 → 选择方式 → 修正信息</b>、屏蔽区是 <code>ROISelecter_Extern</code>（Avoid/Polygon）。据此把五项实测差异归为四框架一工具：框架侧 ①形状两态语义 ②ROI 组成员顺序与 Assist 可见性 ③<code>ROISelecter_Extern</code>；工具侧 ④<code>ImageSourceGroup</code> 声明缺失。本轮只取证与记基线，不改码，后续按该顺序批量修复。</li>
     <li><strong>2026-11-30 页签外壳已换成原厂 <code>ParamsTabUserControl</code>（实机验证）</strong>：<code>DeclaredFieldsView</code> 的程序化 <code>TabControl</code> 退休，页内容不动（每页仍是我方 <code>ParamListView</code> 面板，走原厂 <code>Panal</code> 形态，<code>Collection[0]</code> 即面板本体），因此 <code>ChildLeftWidth</code>、行边距、分组门控、<code>AttachInputContent</code>、<code>PageBuilt</code> 全部保持原状。实机（Release + agent-desktop）暴露并修掉两个真问题：① 页签标题显示成 <code>ParamTabHostItem</code>——原厂 <code>TopTabItemStyle</code> 把 <code>Header</code> 直接塞进无模板的 <code>ContentControl</code>，展示的是 <code>ToString()</code>，补 <code>ToString()=&gt;NameA</code> 后恢复；② 补 <code>ParamWidth</code>/<code>IsSelected</code>（原厂模板绑这两个成员）后页签间距与选中下划线才正常。切页对同页去重（原厂 TabControl 在 ItemsSource 刷新时会重发 SelectionChanged，实测 <code>PageChanged</code> 多触发 3 次）。验证：全量 Release 0 错误；<code>Scope=Framework</code> + 六个工具共 229/229；截图 <code>.testdata/shots/param-04.png</code>（基本参数）、<code>param-05.png</code>（运行参数）。</li>

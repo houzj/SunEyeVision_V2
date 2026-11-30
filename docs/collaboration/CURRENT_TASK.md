@@ -1,3 +1,35 @@
+**2026-12-01 `.gvar` 格式反编译取证（已完成，无需样例文件）**：
+
+取证路径（全部可复现，产物在 `build_temp/ghidra-out`）：
+1. 客户端 `iMVS-6000PlatformSDK.dll` 的 `IMVS_SetParamValue @ 0x1806468d0` 只是薄壳，转 `FUN_180667770`
+   （`CServerManager::SM_SetParamValue`），后者拼命令串 `"%d-%u-Set*%s*%s"` 并 `SendAndRecvCommand` → 说明是客户端/服务端架构；
+2. `PlatformManager.dll`（9.2 MB）与客户端里 `GlobalValueExport`/`.gvar` 明文全无；
+3. 真正实现在 `Applications\Module(sp)\x64\Global\GlobalVariableModule\GlobalVariableModule.dll`（443 KB，字符串明文）；
+4. 该库 1876 个函数中仅 1 个引用 `GlobalValueExport`（全量扫描脚本 `DumpAllContaining.java` 命中）；
+5. 其导出分支：按名匹配 `"GlobalValueExport"` → 打开文件 → `FUN_180030470` 生成内容 → `ostream::write` 写盘；
+6. `FUN_180030470` 的键名清单即完整结构；`FUN_180011650(parent,name)` = 建子节点+设名，
+   `FUN_18000d9a0(node,key,value)` = 建子节点+写文本 → **元素文本式 XML，不是属性式**；
+7. 根元素名 = `Root`（读 `DAT_180059310` 得字符串 "Root"，脚本 `PrintAt.java`）。
+
+`.gvar` 结构（文本 XML）：
+```xml
+<Root>
+  <Version>?</Version>
+  <MetaInfo><ModuleID>13000</ModuleID></MetaInfo>
+  <GroupInfo>默认分组\v其它分组</GroupInfo>
+  <VarItem>
+    <Index>0</Index><Name>var0</Name><Type>int</Type><Value>0</Value>
+    <Remark/><GroupInfo/><Guid/><CommEnable>0</CommEnable><Combination>0</Combination>
+    <LinkInfo><LinkCount>0</LinkCount></LinkInfo>
+    <SubIOInfo><SubCount>0</SubCount></SubIOInfo>
+  </VarItem>
+</Root>
+```
+二进制值走 `Base64`；分组分隔符为 `\v`（与 `VarGroupInfo` 一致）。
+
+未确认项：`Version` 的具体取值、`MetaInfo` 内是否还有其它字段、`Value` 的类型编码（数值/文本/Base64 的分支条件）。
+下一步：按此结构实现 `ManagedVariableModule` 的导入/导出，并用原厂读我们的文件、我们读原厂的文件双向验证。
+
 **2026-12-01 托管内核层设计边界（先定边界，再写代码）**：
 
 背景：原厂「模型层调内核」的实现全部落在闭源 native 库 `iMVS-6000PlatformSDK.dll`（源码里只有 `DllImport`），

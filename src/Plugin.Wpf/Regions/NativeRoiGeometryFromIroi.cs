@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Windows;
@@ -22,7 +22,10 @@ public static class NativeRoiGeometryFromIroi
         ArgumentNullException.ThrowIfNull(roi);
         if (imageWidth <= 0 || imageHeight <= 0) throw new ArgumentException("ROI 换算需要有效图像尺寸。");
         double W = imageWidth, H = imageHeight;
-        Point2 P(Point point) => new(point.X * W, point.Y * H);
+        // 几何字段是 Geometry<Point>，必须走 RoiGeometryEditing.Point 包装；直接给 Point2 会在 Freeze 时报
+        // "Invalid value type for center (Geometry<Point>)"（RoiGeometryEditing.cs:18 是唯一包装点）。
+        Point2 V(Point point) => new(point.X * W, point.Y * H);
+        PointGeometry PG(Point point) => RoiGeometryEditing.Point(V(point));
 
         var values = new Dictionary<string, object?>(StringComparer.Ordinal) { ["kind"] = kind };
         switch (kind)
@@ -30,7 +33,7 @@ public static class NativeRoiGeometryFromIroi
             case "rectangle":
                 Require<IRectROI>(kind, roi);
                 var rect = (IRectROI)roi;
-                values["center"] = P(rect.CenterPoint);
+                values["center"] = PG(rect.CenterPoint);
                 values["width"] = rect.Width * W;
                 values["height"] = rect.Height * H;
                 values["angle-degrees"] = rect.Angle;
@@ -41,7 +44,7 @@ public static class NativeRoiGeometryFromIroi
             case "polygon-caliper":
                 Require<IRectROI>(kind, roi);
                 var rectVariant = (IRectROI)roi;
-                values["center"] = P(rectVariant.CenterPoint);
+                values["center"] = PG(rectVariant.CenterPoint);
                 values["width"] = rectVariant.Width * W;
                 values["height"] = rectVariant.Height * H;
                 values["angle-degrees"] = rectVariant.Angle;
@@ -49,7 +52,7 @@ public static class NativeRoiGeometryFromIroi
             case "annulus":
                 Require<ICircleROI>(kind, roi);
                 var ring = (ICircleROI)roi;
-                values["center"] = P(ring.CenterPoint);
+                values["center"] = PG(ring.CenterPoint);
                 values["inner-radius"] = ring.MinRadius * W;
                 values["outer-radius"] = ring.Radius * W;
                 values["start-radians"] = 0d;
@@ -58,7 +61,7 @@ public static class NativeRoiGeometryFromIroi
             case "sector":
                 Require<ISectorROI>(kind, roi);
                 var sector = (ISectorROI)roi;
-                values["center"] = P(sector.CenterPoint);
+                values["center"] = PG(sector.CenterPoint);
                 values["inner-radius"] = sector.MinRadius * W;
                 values["outer-radius"] = sector.Radius * W;
                 values["start-radians"] = sector.StartAngle;
@@ -67,7 +70,7 @@ public static class NativeRoiGeometryFromIroi
             case "over-sector":
                 Require<IOverSectorROI>(kind, roi);
                 var overSector = (IOverSectorROI)roi;
-                values["center"] = P(overSector.CenterPoint);
+                values["center"] = PG(overSector.CenterPoint);
                 values["radius"] = overSector.Radius * W;
                 values["inner-radius"] = overSector.MinRadius * W;
                 values["start-radians"] = overSector.StartAngle;
@@ -78,7 +81,7 @@ public static class NativeRoiGeometryFromIroi
             case "polygon":
                 Require<IPolygonROI>(kind, roi);
                 var polygon = (IPolygonROI)roi;
-                var vertices = polygon.PolygonPoints.Select(P).ToArray();
+                var vertices = polygon.PolygonPoints.Select(V).ToArray();
                 if (vertices.Length < 3) throw new ArgumentException("多边形至少需要三个顶点。");
                 values["vertices"] = new SequenceValue(
                     RoiDeclarations.Shape.Fields.Single(field => field.Id == "vertices").Type,
@@ -88,26 +91,26 @@ public static class NativeRoiGeometryFromIroi
             case "line":
                 Require<ILineROI>(kind, roi);
                 var line = (ILineROI)roi;
-                values["center"] = P(Mid(line.StartPoint, line.EndPoint));
+                values["center"] = PG(Mid(line.StartPoint, line.EndPoint));
                 values["direction-x"] = line.EndPoint.X - line.StartPoint.X;
                 values["direction-y"] = line.EndPoint.Y - line.StartPoint.Y;
-                values["line-start"] = P(line.StartPoint);
-                values["line-end"] = P(line.EndPoint);
+                values["line-start"] = PG(line.StartPoint);
+                values["line-end"] = PG(line.EndPoint);
                 break;
             case "point":
                 Require<IPointROI>(kind, roi);
-                values["center"] = P(((IPointROI)roi).CenterPoint);
+                values["center"] = PG(((IPointROI)roi).CenterPoint);
                 break;
             case "circle":
                 Require<ICircleMesROI>(kind, roi);
                 var circleMes = (ICircleMesROI)roi;
-                values["center"] = P(circleMes.CenterPoint);
+                values["center"] = PG(circleMes.CenterPoint);
                 values["radius"] = circleMes.Radius * W;
                 break;
             case "circle-caliper":
                 Require<ICircleCaliperROI>(kind, roi);
                 var circleCaliper = (ICircleCaliperROI)roi;
-                values["center"] = P(circleCaliper.CenterPoint);
+                values["center"] = PG(circleCaliper.CenterPoint);
                 values["radius"] = circleCaliper.Radius * W;
                 values["start-radians"] = circleCaliper.StartAngle;
                 values["end-radians"] = circleCaliper.StartAngle + 2 * Math.PI;
@@ -119,11 +122,11 @@ public static class NativeRoiGeometryFromIroi
             case "line-caliper":
                 Require<ILineCaliperROI>(kind, roi);
                 var lineCaliper = (ILineCaliperROI)roi;
-                values["center"] = P(Mid(lineCaliper.StartPoint, lineCaliper.EndPoint));
+                values["center"] = PG(Mid(lineCaliper.StartPoint, lineCaliper.EndPoint));
                 values["direction-x"] = lineCaliper.EndPoint.X - lineCaliper.StartPoint.X;
                 values["direction-y"] = lineCaliper.EndPoint.Y - lineCaliper.StartPoint.Y;
-                values["line-start"] = P(lineCaliper.StartPoint);
-                values["line-end"] = P(lineCaliper.EndPoint);
+                values["line-start"] = PG(lineCaliper.StartPoint);
+                values["line-end"] = PG(lineCaliper.EndPoint);
                 values["caliper-width"] = lineCaliper.CaliperWidth * W;
                 values["caliper-height"] = lineCaliper.CaliperHeight * H;
                 values["caliper-num"] = (long)lineCaliper.CaliperNum;
@@ -132,11 +135,11 @@ public static class NativeRoiGeometryFromIroi
             case "sector-caliper":
                 Require<ISectorCaliperROI>(kind, roi);
                 var sectorCaliper = (ISectorCaliperROI)roi;
-                values["center"] = P(Mid(sectorCaliper.StartPoint, sectorCaliper.EndPoint));
+                values["center"] = PG(Mid(sectorCaliper.StartPoint, sectorCaliper.EndPoint));
                 values["direction-x"] = sectorCaliper.EndPoint.X - sectorCaliper.StartPoint.X;
                 values["direction-y"] = sectorCaliper.EndPoint.Y - sectorCaliper.StartPoint.Y;
-                values["line-start"] = P(sectorCaliper.StartPoint);
-                values["line-end"] = P(sectorCaliper.EndPoint);
+                values["line-start"] = PG(sectorCaliper.StartPoint);
+                values["line-end"] = PG(sectorCaliper.EndPoint);
                 values["radius"] = sectorCaliper.Radius * W;
                 values["major-arc"] = sectorCaliper.IsLargeArc;
                 values["clockwise"] = sectorCaliper.IsClockwise;

@@ -1,3 +1,37 @@
+**2026-12-01 托管内核层设计边界（先定边界，再写代码）**：
+
+背景：原厂「模型层调内核」的实现全部落在闭源 native 库 `iMVS-6000PlatformSDK.dll`（源码里只有 `DllImport`），
+本产品不随包分发该库。前几轮为解决“窗口打不开”，逐点写了托管替代，属于**边做边设计**，现按规则补设计边界。
+
+一、已改动的分层归属（必须区分“迁移”与“自研”）
+
+| 改动 | 归属 | 说明 |
+|---|---|---|
+| 补 `ThemeInfo`、启用 `controls/themes/*` | 迁移补全 | 原厂程序集本有该特性与字典，搬运丢失 |
+| 修 XAML 类型前缀/命名空间/缺图 | 迁移纠错 | 反编译产物语法损坏，非设计 |
+| `ManagedModuleStore` | **自研** | 原厂无此物，存储在内核 |
+| `ManagedVariableModule` | **自研** | 原厂由插件 `GlobalVariableModuleCs.dll` 提供 IVarModule 实现 |
+| `CVmObjectBase` 静态构造去掉句柄创建/全局脚本/回调注册 | **自研取舍** | 原厂此处确实调内核，是我们选择不调 |
+| `ModuleManager` 参数/显示名/端口 IO 信息改托管 | **自研** | 同上 |
+| `SolutionManager.GetAllProcessList` 返回零进程 | **自研取舍** | 托管态无内核进程 |
+| 写回走 `dialog.Items` + 草稿管线 | 宿主接线 | 宿主侧适配，不属于内核 |
+
+二、托管内核层的语义约定（若继续，按此执行）
+- 参数存储：按「模块 ID + 参数名」保存字符串/二进制，进程内有效，不持久化到方案文件；
+- 变量表：`VarCount` / `GlobalValueList` / `VarGroupInfo` 三个键为唯一真源，值以 UTF-8 定长字节写入，类型名一律小写；
+- 端口 IO 信息：按模块 ID 保存“最近一次提交值”，未提交返回 null（不伪造空结构）；
+- 进程列表：恒为零（跨进程链接栈为空），不伪造进程；
+- 导入/导出：未取证 `.gvar` 之前一律显式抛 `NotSupportedException`，不得静默。
+
+三、明确不实现（能力边界，不得当作缺陷反复补）
+- 跨流程链接同步、变量上报时序、远程模式（FTP 临时文件）、`.gvar` 导入导出（待样例）；
+- 内核级句柄、全局脚本宿主、平台回调。
+
+四、待你裁决的路线（我不再自行选择）
+- A 继续托管内核：按上面约定继续，作为独立组件维护，差异清单随代码提交；
+- B 回退自研替代：`CVmObjectBase`/`ModuleManager`/`SolutionManager` 恢复原厂调用，窗口在内核缺失时不工作；
+- C 折中：保留迁移补全（ThemeInfo/资源/XAML 纠错），自研内核部分单独抽离不并入主线。
+
 **2026-12-01 `#148` 首个失败用例归因（诊断，未改码）**：
 - 用例：`CanvasSessionTests.Node_open_keeps_the_old_selection_through_close_and_rejects_disabled_nodes`（`CanvasSessionTests.cs:48`），
   失败为 `Assert.Single() Failure: The collection was empty`——第二次打开调试窗后窗口集合为空。

@@ -1,3 +1,9 @@
+**2026-12-01 多行变量写回实测通过（索引与排序）**：
+- 实测：空白方案 → 打开迁移版窗口 → 连点两次「添加变量」→ 关闭 → 重开，
+  表格为 `var0`（序号 0）/ `var1`（序号 1），类型均为 `int`，当前值均 `0`，底部计数“共 2 条”。
+  截图 `Release/_validation/gv-multi-1.png`。
+- 说明写回不仅能处理单条，索引与顺序也正确（`ApplyVariableEdits` 里按 `dialog.Items` 顺序写 `Index`）。
+
 **2026-12-01 `GetAllProcessList` 托管化，删除变量路径打通**：
 - 处置：`SolutionManager.GetAllProcessList` 不再调 `IMVS_GetAllProcessList`，托管态如实返回“零个进程”
   （进程由内核创建，我们只有一个进程内的方案）；`VmSolution.GetLinkStack` 因此返回空链接栈，

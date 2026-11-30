@@ -1,4 +1,4 @@
-namespace SunEyeVision.Plugin.Wpf.Native.Input.Interaction.ImageView;
+namespace SunEyeVision.SourceCommon.Controls.HikPcUI.ImageView;
 
 public enum RoiUIType
 {

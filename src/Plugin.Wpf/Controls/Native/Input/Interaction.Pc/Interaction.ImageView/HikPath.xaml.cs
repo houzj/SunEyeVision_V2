@@ -18,6 +18,8 @@ using System.Windows.Shapes;
 using SunEyeVision.SourceCommon.Localization;
 using SunEyeVision.SourceCommon.Controls;
 
+using SunEyeVision.SourceCommon.Controls.HikPcUI.ImageView;
+
 namespace SunEyeVision.Plugin.Wpf.Native.Input.Interaction.ImageView;
 
 public partial class HikPath : HikROIBase, RectangleRoi, IDisposable, IComponentConnector

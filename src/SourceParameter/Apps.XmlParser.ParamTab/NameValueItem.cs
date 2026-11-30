@@ -24,6 +24,8 @@ using SunEyeVision.SourceCommon.PlatformSDKCS;
 using SunEyeVision.SourceContracts;
 using SunEyeVision.SourceContracts;
 
+using SunEyeVision.SourceCommon.PcUI.Common;
+
 namespace SunEyeVision.SourceParameter.ParamTab;
 
 public class NameValueItem : BaseNode, INotifyPropertyChanged, IParamItem, ISaveNode, IName, IRunService, ICanTriggerExecute

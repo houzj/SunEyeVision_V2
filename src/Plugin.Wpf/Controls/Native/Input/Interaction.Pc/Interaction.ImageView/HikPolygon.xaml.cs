@@ -19,6 +19,8 @@ using SunEyeVision.SourceCommon.Localization;
 using SunEyeVision.SourceCommon.Log;
 using SunEyeVision.SourceContracts;
 
+using SunEyeVision.SourceCommon.Controls.HikPcUI.ImageView;
+
 namespace SunEyeVision.Plugin.Wpf.Native.Input.Interaction.ImageView;
 
 public partial class HikPolygon : HikROIBase, RectangleRoi, IDisposable, IComponentConnector

@@ -8,6 +8,8 @@ using System.Windows.Markup;
 using System.Windows.Media;
 using SunEyeVision.Plugin.Wpf.Native.Input.Interaction.Models;
 
+using SunEyeVision.SourceCommon.Controls.HikPcUI.ImageView;
+
 namespace SunEyeVision.Plugin.Wpf.Native.Input.Interaction.ImageView;
 
 public partial class HikShowCross : UserControl, IComponentConnector

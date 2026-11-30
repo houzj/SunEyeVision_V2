@@ -1,3 +1,19 @@
+**2026-11-30 参数页样式字典转正（#156 收口）**：
+- 提交 `44aecfb1f`：Apps.XmlUI 的 `paramusercontroldatatemplate`（286 KB）编译通过，
+  落在 `src/Plugin.Wpf/Themes/Native/Composition/ParameterPresentation/styles/`；
+  `GlobalScript/MainWindow.xaml` 恢复对它的合并（改指本方 pack 路径），
+  脚本窗口 ExternContent 内参数面板重新获得原件样式继承。
+- 反编译产物三类问题与处理：
+  ① 触发器/动作元素缺前缀却带前缀附加属性（MC3015）→ 按元素上的 `P:PropertyChangedTrigger.Binding`
+     / `P:TargetedTriggerAction.TargetObject` 判定，栈式把开始+结束标签一起改前缀；Core 类型统一 `core1`；
+  ② 元素级内联 `xmlns`（Behaviors）遮蔽同元素 `{Binding}`（MC3074）→ 移除内联、改具名前缀；
+  ③ 前缀指向错误命名空间 → `FgConverter`→`Controls.Parameters`，`SuperImageButton`/`ParamsEventCommand`
+     →`SourceCommon.PcUI.Common`（原件 `PCommon=Apps.PcUI.Common`），`DeleteTextBox`/`SubTreeView`
+     →`Controls.References.Primitives`，`InteractionTextBox`→`Interaction.Controls`；
+     另把 `xmlns:ei` 从 Expression 架构改到 `Microsoft.Xaml.Behaviors.Core`，`mscorlib`→`System.Runtime`。
+- 验证：`Plugin.Wpf` Debug 0 错误；全量 Release `-t:Rebuild` 0 错误。
+  未验证：脚本窗口实际外观需人工确认（自动化用例不覆盖）。
+
 **2026-11-30 脚本补全四项补齐 + 资源字典名修正**：
 - 提交 `0e6317538`：把原件补全的四个子功能补到 Roslyn 版上——
   ① 图标（`CompletionIcons` + 原件 25 张 png，作为 WPF Resource 嵌入，按符号类型取底图并叠加静态/可见性小图标）；

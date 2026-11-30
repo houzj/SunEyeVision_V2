@@ -92,6 +92,12 @@ public static class ManagedModuleStore
         {
             throw new ArgumentNullException(nameof(key));
         }
+        if (key == "GlobalValueImport" || key == "GlobalValueExport")
+        {
+            // 变量的 .gvar 文件由原厂内核读写，托管态无法解析其格式（尚未取得样例）。
+            // 这里显式失败，让窗口走到原有的“导入/导出失败”提示，而不是看起来成功却什么都没做。
+            throw new NotSupportedException($"{key}：.gvar 文件格式未取证，托管实现尚未提供。");
+        }
         ModuleEntry entry = EntryOf(moduleId);
         lock (entry)
         {

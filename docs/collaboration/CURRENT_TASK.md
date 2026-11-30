@@ -1,3 +1,10 @@
+**2026-12-01 导入/导出改为显式失败，不再是静默无反应**：
+- `ManagedModuleStore.SetBytes` 对 `GlobalValueImport` / `GlobalValueExport` 两个键直接抛 `NotSupportedException`
+  （文案说明 `.gvar` 格式未取证、托管实现尚未提供）。
+- 效果：点窗口上的「导入 / 导出」会走原厂原有的失败提示（`Lang_ExportFailed` / `Lang_ImportFailed`），
+  用户能知道“没做成”，而不是以为导出成功却找不到文件。
+- 验证：全量 Release 0 错误。真正的导入/导出仍待 `.gvar` 样例。
+
 **2026-12-01 独立驱动内核实证失败（`.gvar` 只能由原厂环境产生）**：
 - 写了临时控制台探针（`%TEMP%\gvarprobe`，不入库），直接 `DllImport` 全路径的
   `iMVS-6000PlatformSDK.dll`，调用 `IMVS_PF_CreateHandle` / `IMVS_SetParamValue(13000, "GlobalValueExport", path)`。

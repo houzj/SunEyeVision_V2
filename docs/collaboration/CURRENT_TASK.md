@@ -1,3 +1,15 @@
+**2026-11-30 画布整块阻塞查明：唯一门禁是 GateWay 通信族（含原厂原生 SDK）**：
+- 本轮按 #61 四项清单把结果视图 + 装饰器族 + 画布 N1 + 参数配置窗口共 51 文件整块转正，逐层收敛后**只剩一组 C# 与一个 XAML 错误**，其余全部可编译：`x:Name` 归一（`imageView`/`imageViewIn`/`m_HikHistogram`）、`Apps.Data.`→`SourceCommon.Data.`、`OpenFileDialog` 二义（`DirectoryBrowser` 版与参数层同名类，需全限定）、`ParamSubscribeWindow`/`MessageIcons` 别名等，均已在临时树中验证修好。
+- 硬门禁：`GlobalCommunication.xaml:155` 的 `<gw:MainArea/>`（`MC3074`，`GateWayFrameworkMain` 未迁）。依赖链为
+  `ModuleResultView ← DecoratorBase ← VmModuleDecorator ← ParamsTabControlBase ← TabWinBase ← ProcedureConfigControl ← ToolControl ← GlobalCommunication ← MainArea`，
+  即画布、装饰器、结果视图、参数配置窗口在原厂里是**同一个强连通块**，无法只落其中一部分（试过单独保留结果视图，立刻回落到 `ModuleDisplayDecorator`/`ROISelecterHolder`）。
+- 实测依赖面（不是推断）：`GateWayFrameworkMain`（23 cs + 89 png，1588 行）只用到
+  `GateWayServer.GatewaySdkManager`（1871 行/9 文件共 2918 行）、`GateWayCommonLib.ApplicationWidth`、`GateWay.Localization.AppLocalizationService`（本方已有）、`HikVision.Controls.BaseWindow/MessageIcons/MessageButtons`（本方已有）、`GateWay.XmlParser.ParamTab`（`GateWay.Xml` 114 文件，仅该命名空间）。
+  因此**不需要** `GateWay.Control`（273 文件）与 `GateWay.Localization`（9 文件），已删掉这两份反编译件。
+- 阻塞性质变化：`GateWayServer/NativeMethods.cs:12-27` 用 `DllImport` 调 `GW-PlatformSDK.dll`、`GatewayProxy.dll`（原厂原生通信 SDK）。迁 `GatewaySdkManager` 等于把海康原生通信库随产品分发，属发布/许可范围决策，需用户定夺后才实施。
+- 本轮已提交的独立成果：`ParamSubscribeWindow` 构造对齐原件 `(Window, IntPtr)`（原厂 `Apps.XmlUI/ParamSubscribeWindow.xaml.cs:61-115`：owner 与 HWND 二选一挂接），`ReferenceWindowOwner` 同步调用；GateWay 族反编译证据入库（`GateWayServer`/`GateWayCommonLib`/`GateWay.Xml`/`GateWayFrameworkData`）。
+- 验证：`Plugin.Wpf` Debug、`SunEyeVision.slnx` Release `-t:Rebuild` 均 0 错误；树中 WorkspaceControls 仍 112 个 pending，与提交前一致。
+
 **2026-11-30 结果视图件补齐：HikHistogram 迁入 + Path 语义补全**：
 - 提交 `cc500b1c0`：迁入原厂 `HikHistogram` / `HikHistogramSingle`（`HikPcUI.Controls`，393 行）到 `Plugin.Wpf/.../Interaction.Controls`，并剥离反编译 `.xaml.cs` 里的 `IComponentConnector` 生成管道（`_CreateDelegate`），否则与 xaml 重新生成的成员冲突（CS0111）。这两个控件是 `ModuleResultView` 的 `m_HikHistogram` 依赖，此前全仓不存在。
 - 提交 `b1e52950d`：本方 `ShapeDefine.Path` 只是 5 行空壳，原件（`Apps.Data.Full/Apps.Data.ShapeDefine/Path.cs`）实现 `IPoint` 并有 `GetArrowPath(List<object>)`，结果视图画箭头要用 → 按原件补齐，逻辑未改。

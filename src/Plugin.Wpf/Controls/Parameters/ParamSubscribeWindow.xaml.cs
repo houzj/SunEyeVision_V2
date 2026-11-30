@@ -67,17 +67,23 @@ public partial class ParamSubscribeWindow : BaseWindow, IComponentConnector
 		}
 	}
 
-    public ParamSubscribeWindow(Window owner) : this()
+    public ParamSubscribeWindow(Window owner, IntPtr intPtr) : this()
     {
-        ArgumentNullException.ThrowIfNull(owner);
-        try
+        if (owner != null)
         {
-            Owner=owner;attachedOwner=owner;WindowStartupLocation=WindowStartupLocation.Manual;
-            owner.LocationChanged+=Owner_LocationOrSizeChanged;owner.SizeChanged+=Owner_LocationOrSizeChanged;
-            owner.Closed+=Owner_Closed;
-            SetBinding(MyWindowStateProperty,new Binding(nameof(WindowState)){Source=owner});
+            try
+            {
+                Owner=owner;attachedOwner=owner;WindowStartupLocation=WindowStartupLocation.Manual;
+                owner.LocationChanged+=Owner_LocationOrSizeChanged;owner.SizeChanged+=Owner_LocationOrSizeChanged;
+                owner.Closed+=Owner_Closed;
+                SetBinding(MyWindowStateProperty,new Binding(nameof(WindowState)){Source=owner});
+            }
+            catch{DetachOwner();throw;}
         }
-        catch{DetachOwner();throw;}
+        else if (intPtr != IntPtr.Zero)
+        {
+            new System.Windows.Interop.WindowInteropHelper(this){Owner=intPtr};
+        }
     }
     private void Owner_Closed(object? sender,EventArgs args)=>Close();
 

@@ -1,0 +1,604 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <AssemblyName>GateWay.Xml</AssemblyName>
+    <GenerateAssemblyInfo>False</GenerateAssemblyInfo>
+    <UseWPF>True</UseWPF>
+    <UseWindowsForms>True</UseWindowsForms>
+    <TargetFramework>net461</TargetFramework>
+  </PropertyGroup>
+  <PropertyGroup>
+    <LangVersion>14.0</LangVersion>
+    <AllowUnsafeBlocks>True</AllowUnsafeBlocks>
+    <CheckForOverflowUnderflow>False</CheckForOverflowUnderflow>
+  </PropertyGroup>
+  <PropertyGroup />
+  <ItemGroup>
+    <Page Remove="controls\commomdictionary.xaml" />
+    <Page Remove="GateWay.ParamTab\ParamsTabControl.xaml" />
+    <Page Remove="GateWay.ParamTab\ParamsTabControlPanal.xaml" />
+    <Page Remove="GateWay.Xml.Controls\FullScreen.xaml" />
+    <Page Remove="GateWay.Xml.Controls\PopupButton.xaml" />
+    <Page Remove="GateWay.Xml.Controls\SuperImageButton.xaml" />
+    <Page Remove="GateWay.XmlUI.ParamTabControl\BooleanControl.xaml" />
+    <Page Remove="GateWay.XmlUI.ParamTabControl\IPTextBox.xaml" />
+    <Page Remove="GateWay.XmlUI.ParamTabControl\NumericControl.xaml" />
+    <Page Remove="GateWay.XmlUI.ParamTabControl\SliderArrange.xaml" />
+    <Page Remove="GateWay.XmlUI.ParamTabControl\SliderArrangeDictionary.xaml" />
+    <Page Remove="GateWay.XmlUI.ParamTabControl\SliderArrangeFloat.xaml" />
+    <Page Remove="GateWay.XmlUI.ParamTab\AddressButtonControl.xaml" />
+    <Page Remove="GateWay.XmlUI.ParamTab\AddressControl.xaml" />
+    <Page Remove="GateWay.XmlUI.ParamTab\AddressGridControl.xaml" />
+    <Page Remove="GateWay.XmlUI.ParamTab\AddressGridControlA.xaml" />
+    <Page Remove="GateWay.XmlUI.ParamTab\AddressNameControl.xaml" />
+    <Page Remove="GateWay.XmlUI.ParamTab\AddressNormalControl.xaml" />
+    <Page Remove="GateWay.XmlUI.ParamTab\AddressNormalControlA.xaml" />
+    <Page Remove="GateWay.XmlUI.ParamTab\AddressRecvGridControl.xaml" />
+    <Page Remove="GateWay.XmlUI.ParamTab\AddressRowControl.xaml" />
+    <Page Remove="GateWay.XmlUI.ParamTab\DeleteTextBox.xaml" />
+    <Page Remove="GateWay.XmlUI.ParamTab\LeftRightControl.xaml" />
+    <Page Remove="GateWay.XmlUI.ParamTab\SubTreeView.xaml" />
+    <Page Remove="GateWay.XmlUI\ParamListView.xaml" />
+    <Page Remove="GateWay.XmlUI\ParamUserControl.xaml" />
+    <Page Remove="styles\buttonstyle\bottombuttonstyle.xaml" />
+    <Page Remove="styles\buttonstyle\normalbuttonstyle.xaml" />
+    <Page Remove="styles\buttonstyle\radiobuttonstyle.xaml" />
+    <Page Remove="styles\buttonstyle\togglebuttonstyle.xaml" />
+    <Page Remove="styles\checkboxstyle\checkboxstyle.xaml" />
+    <Page Remove="styles\colorstyle\colorstyle.xaml" />
+    <Page Remove="styles\comboboxstyle\comboboxstyle.xaml" />
+    <Page Remove="styles\comboboxstyle\listviewcomboboxstyle.xaml" />
+    <Page Remove="styles\datagridstyle\datagridstyle.xaml" />
+    <Page Remove="styles\labelstyle\labelstyle.xaml" />
+    <Page Remove="styles\listboxstyle\listboxstyle.xaml" />
+    <Page Remove="styles\menustyle\menustyle.xaml" />
+    <Page Remove="styles\paramusercontroldatatemplate.xaml" />
+    <Page Remove="styles\pcuistyle.xaml" />
+    <Page Remove="styles\scrollbarstyle\recscrollbarstyle.xaml" />
+    <Page Remove="styles\tabcontrolstyle\tabcontrolstyle.xaml" />
+    <Page Remove="styles\textboxstyle\textboxstyle.xaml" />
+    <Page Remove="xmlui\resourcedictionaries\globalresources.xaml" />
+    <Page Include="controls\commomdictionary.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="controls/commomdictionary.xaml" />
+    <Page Include="GateWay.ParamTab\ParamsTabControl.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="xmlui/paramtabcontrolui/paramstabcontrol.xaml" />
+    <Page Include="GateWay.ParamTab\ParamsTabControlPanal.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="xmlui/paramtabcontrolui/paramstabcontrolpanal.xaml" />
+    <Page Include="GateWay.Xml.Controls\FullScreen.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="controls/fullscreen.xaml" />
+    <Page Include="GateWay.Xml.Controls\PopupButton.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="controls/popupbutton.xaml" />
+    <Page Include="GateWay.Xml.Controls\SuperImageButton.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="controls/superimagebutton.xaml" />
+    <Page Include="GateWay.XmlUI.ParamTabControl\BooleanControl.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="xmlui/paramtabcontrolui/listview/booleancontrol.xaml" />
+    <Page Include="GateWay.XmlUI.ParamTabControl\IPTextBox.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="xmlui/paramtabcontrolui/listview/iptextbox.xaml" />
+    <Page Include="GateWay.XmlUI.ParamTabControl\NumericControl.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="xmlui/paramtabcontrolui/listview/numericcontrol.xaml" />
+    <Page Include="GateWay.XmlUI.ParamTabControl\SliderArrange.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="xmlui/paramtabcontrolui/listview/sliderarrange.xaml" />
+    <Page Include="GateWay.XmlUI.ParamTabControl\SliderArrangeDictionary.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="xmlui/paramtabcontrolui/listview/sliderarrangedictionary.xaml" />
+    <Page Include="GateWay.XmlUI.ParamTabControl\SliderArrangeFloat.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="xmlui/paramtabcontrolui/listview/sliderarrangefloat.xaml" />
+    <Page Include="GateWay.XmlUI.ParamTab\AddressButtonControl.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="xmlui/paramtabcontrolui/plcaddress/addressbuttoncontrol.xaml" />
+    <Page Include="GateWay.XmlUI.ParamTab\AddressControl.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="xmlui/paramtabcontrolui/plcaddress/addresscontrol.xaml" />
+    <Page Include="GateWay.XmlUI.ParamTab\AddressGridControl.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="xmlui/paramtabcontrolui/plcaddress/addressgridcontrol.xaml" />
+    <Page Include="GateWay.XmlUI.ParamTab\AddressGridControlA.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="xmlui/paramtabcontrolui/plcaddress/addressgridcontrola.xaml" />
+    <Page Include="GateWay.XmlUI.ParamTab\AddressNameControl.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="xmlui/paramtabcontrolui/plcaddress/addressnamecontrol.xaml" />
+    <Page Include="GateWay.XmlUI.ParamTab\AddressNormalControl.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="xmlui/paramtabcontrolui/paramtabui/subui/addressnormalcontrol.xaml" />
+    <Page Include="GateWay.XmlUI.ParamTab\AddressNormalControlA.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="xmlui/paramtabcontrolui/plcaddress/addressnormalcontrola.xaml" />
+    <Page Include="GateWay.XmlUI.ParamTab\AddressRecvGridControl.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="xmlui/paramtabcontrolui/plcaddress/addressrecvgridcontrol.xaml" />
+    <Page Include="GateWay.XmlUI.ParamTab\AddressRowControl.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="xmlui/paramtabcontrolui/plcaddress/addressrowcontrol.xaml" />
+    <Page Include="GateWay.XmlUI.ParamTab\DeleteTextBox.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="xmlui/paramtabcontrolui/paramtabui/subui/deletetextbox.xaml" />
+    <Page Include="GateWay.XmlUI.ParamTab\LeftRightControl.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="xmlui/paramtabcontrolui/paramtabui/subui/leftrightcontrol.xaml" />
+    <Page Include="GateWay.XmlUI.ParamTab\SubTreeView.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="xmlui/paramtabcontrolui/paramtabui/subui/subtreeview.xaml" />
+    <Page Include="GateWay.XmlUI\ParamListView.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="xmlui/paramtabcontrolui/paramlistview.xaml" />
+    <Page Include="GateWay.XmlUI\ParamUserControl.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="xmlui/paramtabcontrolui/paramusercontrol.xaml" />
+    <Page Include="styles\buttonstyle\bottombuttonstyle.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="styles/buttonstyle/bottombuttonstyle.xaml" />
+    <Page Include="styles\buttonstyle\normalbuttonstyle.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="styles/buttonstyle/normalbuttonstyle.xaml" />
+    <Page Include="styles\buttonstyle\radiobuttonstyle.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="styles/buttonstyle/radiobuttonstyle.xaml" />
+    <Page Include="styles\buttonstyle\togglebuttonstyle.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="styles/buttonstyle/togglebuttonstyle.xaml" />
+    <Page Include="styles\checkboxstyle\checkboxstyle.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="styles/checkboxstyle/checkboxstyle.xaml" />
+    <Page Include="styles\colorstyle\colorstyle.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="styles/colorstyle/colorstyle.xaml" />
+    <Page Include="styles\comboboxstyle\comboboxstyle.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="styles/comboboxstyle/comboboxstyle.xaml" />
+    <Page Include="styles\comboboxstyle\listviewcomboboxstyle.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="styles/comboboxstyle/listviewcomboboxstyle.xaml" />
+    <Page Include="styles\datagridstyle\datagridstyle.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="styles/datagridstyle/datagridstyle.xaml" />
+    <Page Include="styles\labelstyle\labelstyle.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="styles/labelstyle/labelstyle.xaml" />
+    <Page Include="styles\listboxstyle\listboxstyle.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="styles/listboxstyle/listboxstyle.xaml" />
+    <Page Include="styles\menustyle\menustyle.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="styles/menustyle/menustyle.xaml" />
+    <Page Include="styles\paramusercontroldatatemplate.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="styles/paramusercontroldatatemplate.xaml" />
+    <Page Include="styles\pcuistyle.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="styles/pcuistyle.xaml" />
+    <Page Include="styles\scrollbarstyle\recscrollbarstyle.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="styles/scrollbarstyle/recscrollbarstyle.xaml" />
+    <Page Include="styles\tabcontrolstyle\tabcontrolstyle.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="styles/tabcontrolstyle/tabcontrolstyle.xaml" />
+    <Page Include="styles\textboxstyle\textboxstyle.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="styles/textboxstyle/textboxstyle.xaml" />
+    <Page Include="xmlui\resourcedictionaries\globalresources.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="xmlui/resourcedictionaries/globalresources.xaml" />
+    <Resource Remove="resources\11.png" />
+    <Resource Remove="resources\1l.png" />
+    <Resource Remove="resources\1u.png" />
+    <Resource Remove="resources\2l1.png" />
+    <Resource Remove="resources\2l2.png" />
+    <Resource Remove="resources\2u1.png" />
+    <Resource Remove="resources\2u2.png" />
+    <Resource Remove="resources\4l.png" />
+    <Resource Remove="resources\4u.png" />
+    <Resource Remove="resources\6l1.png" />
+    <Resource Remove="resources\6l2.png" />
+    <Resource Remove="resources\6u1.png" />
+    <Resource Remove="resources\6u2.png" />
+    <Resource Remove="resources\add_click.png" />
+    <Resource Remove="resources\add_normal.png" />
+    <Resource Remove="resources\bg_painting_focus.png" />
+    <Resource Remove="resources\btn_click.png" />
+    <Resource Remove="resources\btn_disable.png" />
+    <Resource Remove="resources\btn_normal.png" />
+    <Resource Remove="resources\btn_高级参数_downarrow.png" />
+    <Resource Remove="resources\btn_高级参数_uparrow.png" />
+    <Resource Remove="resources\check-box_off.png" />
+    <Resource Remove="resources\check-box_on.png" />
+    <Resource Remove="resources\check2-box_off.png" />
+    <Resource Remove="resources\check2-box_on.png" />
+    <Resource Remove="resources\combo_ic_bottom_click.png" />
+    <Resource Remove="resources\combo_ic_bottom_normal.png" />
+    <Resource Remove="resources\combo_ic_top_click.png" />
+    <Resource Remove="resources\combo_ic_top_normal.png" />
+    <Resource Remove="resources\combo_ic_triangle_click.png" />
+    <Resource Remove="resources\combo_ic_triangle_normal.png" />
+    <Resource Remove="resources\combo_ic_关联_click.png" />
+    <Resource Remove="resources\combo_ic_关联_hover.png" />
+    <Resource Remove="resources\combo_ic_关联_normal.png" />
+    <Resource Remove="resources\edit_click.png" />
+    <Resource Remove="resources\edit_disable.png" />
+    <Resource Remove="resources\edit_normal.png" />
+    <Resource Remove="resources\fine-tuning-box_up_disable.png" />
+    <Resource Remove="resources\fine-tuning-box_up_focus.png" />
+    <Resource Remove="resources\fine-tuning-box_up_normal.png" />
+    <Resource Remove="resources\fullscreen.png" />
+    <Resource Remove="resources\ic_add_click.png" />
+    <Resource Remove="resources\ic_add_disable.png" />
+    <Resource Remove="resources\ic_add_list_click.png" />
+    <Resource Remove="resources\ic_add_list_disable.png" />
+    <Resource Remove="resources\ic_add_list_normal.png" />
+    <Resource Remove="resources\ic_add_normal.png" />
+    <Resource Remove="resources\ic_btn_delete_click.png" />
+    <Resource Remove="resources\ic_btn_delete_disable.png" />
+    <Resource Remove="resources\ic_btn_delete_normal.png" />
+    <Resource Remove="resources\ic_btn_edit_click.png" />
+    <Resource Remove="resources\ic_btn_edit_disable.png" />
+    <Resource Remove="resources\ic_btn_edit_normal.png" />
+    <Resource Remove="resources\ic_btn_export_click.png" />
+    <Resource Remove="resources\ic_btn_export_disable.png" />
+    <Resource Remove="resources\ic_btn_export_normal.png" />
+    <Resource Remove="resources\ic_camera-settings_click.png" />
+    <Resource Remove="resources\ic_camera-settings_disable.png" />
+    <Resource Remove="resources\ic_camera-settings_normal.png" />
+    <Resource Remove="resources\ic_character-filter_click.png" />
+    <Resource Remove="resources\ic_character-filter_disable.png" />
+    <Resource Remove="resources\ic_character-filter_normal.png" />
+    <Resource Remove="resources\ic_custom_focus.png" />
+    <Resource Remove="resources\ic_custom_normal.png" />
+    <Resource Remove="resources\ic_delete_click.png" />
+    <Resource Remove="resources\ic_delete_disable.png" />
+    <Resource Remove="resources\ic_delete_normal.png" />
+    <Resource Remove="resources\ic_edit_click.png" />
+    <Resource Remove="resources\ic_edit_disable.png" />
+    <Resource Remove="resources\ic_edit_normal.png" />
+    <Resource Remove="resources\ic_empty_click.png" />
+    <Resource Remove="resources\ic_empty_disable.png" />
+    <Resource Remove="resources\ic_empty_normal.png" />
+    <Resource Remove="resources\ic_execute-to-ng_click.png" />
+    <Resource Remove="resources\ic_execute-to-ng_disable.png" />
+    <Resource Remove="resources\ic_execute-to-ng_normal.png" />
+    <Resource Remove="resources\ic_file-export_click.png" />
+    <Resource Remove="resources\ic_file-export_disable.png" />
+    <Resource Remove="resources\ic_file-export_normal.png" />
+    <Resource Remove="resources\ic_four_focus.png" />
+    <Resource Remove="resources\ic_four_normal.png" />
+    <Resource Remove="resources\ic_help_normal.png" />
+    <Resource Remove="resources\ic_item_add_disable.png" />
+    <Resource Remove="resources\ic_item_add_focus.png" />
+    <Resource Remove="resources\ic_item_add_hover.png" />
+    <Resource Remove="resources\ic_item_add_normal.png" />
+    <Resource Remove="resources\ic_item_more_disable.png" />
+    <Resource Remove="resources\ic_item_more_focus.png" />
+    <Resource Remove="resources\ic_item_more_hover.png" />
+    <Resource Remove="resources\ic_item_more_normal.png" />
+    <Resource Remove="resources\ic_light-off_click.png" />
+    <Resource Remove="resources\ic_light-off_disable.png" />
+    <Resource Remove="resources\ic_light-off_normal.png" />
+    <Resource Remove="resources\ic_light-open_click.png" />
+    <Resource Remove="resources\ic_light-open_disable.png" />
+    <Resource Remove="resources\ic_light-open_normal.png" />
+    <Resource Remove="resources\ic_link_click.png" />
+    <Resource Remove="resources\ic_link_normal.png" />
+    <Resource Remove="resources\ic_log_delete_click.png" />
+    <Resource Remove="resources\ic_log_delete_disable.png" />
+    <Resource Remove="resources\ic_log_delete_normal.png" />
+    <Resource Remove="resources\ic_one_focus.png" />
+    <Resource Remove="resources\ic_one_normal.png" />
+    <Resource Remove="resources\ic_operate_more_click.png" />
+    <Resource Remove="resources\ic_operate_more_disable.png" />
+    <Resource Remove="resources\ic_operate_more_normal.png" />
+    <Resource Remove="resources\ic_product-solution_disable.png" />
+    <Resource Remove="resources\ic_product-solution_focus.png" />
+    <Resource Remove="resources\ic_product-solution_normal.png" />
+    <Resource Remove="resources\ic_refresh_gray_click.png" />
+    <Resource Remove="resources\ic_refresh_gray_disable.png" />
+    <Resource Remove="resources\ic_refresh_gray_normal.png" />
+    <Resource Remove="resources\ic_rendering_disable.png" />
+    <Resource Remove="resources\ic_rendering_focus.png" />
+    <Resource Remove="resources\ic_rendering_normal.png" />
+    <Resource Remove="resources\ic_save_click.png" />
+    <Resource Remove="resources\ic_save_normal.png" />
+    <Resource Remove="resources\ic_senddata_click.png" />
+    <Resource Remove="resources\ic_senddata_disable.png" />
+    <Resource Remove="resources\ic_senddata_normal.png" />
+    <Resource Remove="resources\ic_six2_focus.png" />
+    <Resource Remove="resources\ic_six2_normal.png" />
+    <Resource Remove="resources\ic_six_focus.png" />
+    <Resource Remove="resources\ic_six_normal.png" />
+    <Resource Remove="resources\ic_toolbar_crosshelperline_disable.png" />
+    <Resource Remove="resources\ic_toolbar_crosshelperline_focus.png" />
+    <Resource Remove="resources\ic_toolbar_crosshelperline_normal.png" />
+    <Resource Remove="resources\ic_toolbar_empty_disable.png" />
+    <Resource Remove="resources\ic_toolbar_empty_focus.png" />
+    <Resource Remove="resources\ic_toolbar_empty_normal.png" />
+    <Resource Remove="resources\ic_toolbar_hide_disable.png" />
+    <Resource Remove="resources\ic_toolbar_hide_focus.png" />
+    <Resource Remove="resources\ic_toolbar_hide_normal.png" />
+    <Resource Remove="resources\ic_toolbar_see_disable.png" />
+    <Resource Remove="resources\ic_toolbar_see_focus.png" />
+    <Resource Remove="resources\ic_toolbar_see_normal.png" />
+    <Resource Remove="resources\ic_topbar_folder_disable.png" />
+    <Resource Remove="resources\ic_topbar_folder_normal.png" />
+    <Resource Remove="resources\ic_topbar_framechange_disable.png" />
+    <Resource Remove="resources\ic_topbar_framechange_normal.png" />
+    <Resource Remove="resources\ic_topbar_see_disable.png" />
+    <Resource Remove="resources\ic_topbar_see_normal.png" />
+    <Resource Remove="resources\ic_triggering_disable.png" />
+    <Resource Remove="resources\ic_triggering_focus.png" />
+    <Resource Remove="resources\ic_triggering_normal.png" />
+    <Resource Remove="resources\ic_two2_disable.png" />
+    <Resource Remove="resources\ic_two2_focus.png" />
+    <Resource Remove="resources\ic_two2_normal.png" />
+    <Resource Remove="resources\ic_two_focus.png" />
+    <Resource Remove="resources\ic_two_normal.png" />
+    <Resource Remove="resources\ic_vm-result_click.png" />
+    <Resource Remove="resources\ic_vm-result_disable.png" />
+    <Resource Remove="resources\ic_vm-result_normal.png" />
+    <Resource Remove="resources\ic_vm_click.png" />
+    <Resource Remove="resources\ic_vm_disable.png" />
+    <Resource Remove="resources\ic_vm_normal.png" />
+    <Resource Remove="resources\ic_中心定位_click.png" />
+    <Resource Remove="resources\ic_中心定位_disable.png" />
+    <Resource Remove="resources\ic_中心定位_normal.png" />
+    <Resource Remove="resources\ic_导出2_click.png" />
+    <Resource Remove="resources\ic_导出2_disable.png" />
+    <Resource Remove="resources\ic_导出2_normal.png" />
+    <Resource Remove="resources\ic_已标定.png" />
+    <Resource Remove="resources\ic_数据中心_disable.png" />
+    <Resource Remove="resources\ic_数据中心_focus.png" />
+    <Resource Remove="resources\ic_数据中心_normal.png" />
+    <Resource Remove="resources\ic_文件路径_click.png" />
+    <Resource Remove="resources\ic_文件路径_hover.png" />
+    <Resource Remove="resources\ic_文件路径_normal.png" />
+    <Resource Remove="resources\ic_新子流程_disable.png" />
+    <Resource Remove="resources\ic_新子流程_focus.png" />
+    <Resource Remove="resources\ic_新子流程_normal.png" />
+    <Resource Remove="resources\ic_箭头_click.png" />
+    <Resource Remove="resources\ic_箭头_disable.png" />
+    <Resource Remove="resources\ic_箭头_normal.png" />
+    <Resource Remove="resources\ic_绘制圆_click.png" />
+    <Resource Remove="resources\ic_绘制圆_disable.png" />
+    <Resource Remove="resources\ic_绘制圆_normal.png" />
+    <Resource Remove="resources\ic_绘制坐标_click.png" />
+    <Resource Remove="resources\ic_绘制坐标_disable.png" />
+    <Resource Remove="resources\ic_绘制坐标_normal.png" />
+    <Resource Remove="resources\ic_绘制矩形_click.png" />
+    <Resource Remove="resources\ic_绘制矩形_disable.png" />
+    <Resource Remove="resources\ic_绘制矩形_normal.png" />
+    <Resource Remove="resources\ic_辅助线_click.png" />
+    <Resource Remove="resources\ic_辅助线_disable.png" />
+    <Resource Remove="resources\ic_辅助线_normal.png" />
+    <Resource Remove="resources\imagebg.bmp" />
+    <Resource Remove="resources\logout_click.png" />
+    <Resource Remove="resources\more_click.png" />
+    <Resource Remove="resources\more_normal.png" />
+    <Resource Remove="resources\msg_close_click.png" />
+    <Resource Remove="resources\msg_close_normal.png" />
+    <Resource Remove="resources\no-camera-big.png" />
+    <Resource Remove="resources\not-see_normal.png" />
+    <Resource Remove="resources\not-_see_click.png" />
+    <Resource Remove="resources\operation_icon.png" />
+    <Resource Remove="resources\radiobtn_off_disable.png" />
+    <Resource Remove="resources\see_click.png" />
+    <Resource Remove="resources\see_normal.png" />
+    <Resource Remove="resources\swith_off.png" />
+    <Resource Remove="resources\swith_off_dark.png" />
+    <Resource Remove="resources\swith_on.png" />
+    <Resource Remove="resources\swith_on_dark.png" />
+    <Resource Remove="resources\tabbar_ic_remove_click.png" />
+    <Resource Remove="resources\tabbar_ic_remove_disable.png" />
+    <Resource Remove="resources\tabbar_ic_remove_normal.png" />
+    <Resource Remove="resources\toolbarrunrepeat_disable.png" />
+    <Resource Remove="resources\toolbarrunrepeat_normal.png" />
+    <Resource Remove="resources\toolbarstart_disable.png" />
+    <Resource Remove="resources\toolbarstart_normal.png" />
+    <Resource Remove="resources\toolbarstop_disable.png" />
+    <Resource Remove="resources\toolbarstop_n.png" />
+    <Resource Remove="resources\toolbar_universal5.png" />
+    <Resource Remove="resources\toolbar_universal5_disable.png" />
+    <Resource Remove="resources\tool_right_ic_1比1_click.png" />
+    <Resource Remove="resources\tool_right_ic_1比1_hover.png" />
+    <Resource Remove="resources\tool_right_ic_full-screen_click.png" />
+    <Resource Remove="resources\tool_right_ic_full-screen_hover.png" />
+    <Resource Remove="resources\u1076_selected.png" />
+    <Resource Remove="resources\u1096.png" />
+    <Resource Remove="resources\u166.png" />
+    <Resource Remove="resources\u752.png" />
+    <Resource Remove="resources\user.png" />
+    <Resource Remove="resources\user_u.png" />
+    <Resource Remove="resources\windowauz.png" />
+    <Resource Remove="resources\windowbg_click.png" />
+    <Resource Remove="resources\windowbg_hover.png" />
+    <Resource Remove="resources\windowclose.png" />
+    <Resource Remove="resources\windowmin.png" />
+    <Resource Remove="resources\windowshift_ic_maximize.png" />
+    <Resource Remove="resources\windowshift_ic_normal.png" />
+    <Resource Remove="resources\滑块_click.png" />
+    <Resource Remove="resources\滑块_normal.png" />
+    <Resource Include="resources\11.png" LogicalName="resources/11.png" />
+    <Resource Include="resources\1l.png" LogicalName="resources/1l.png" />
+    <Resource Include="resources\1u.png" LogicalName="resources/1u.png" />
+    <Resource Include="resources\2l1.png" LogicalName="resources/2l1.png" />
+    <Resource Include="resources\2l2.png" LogicalName="resources/2l2.png" />
+    <Resource Include="resources\2u1.png" LogicalName="resources/2u1.png" />
+    <Resource Include="resources\2u2.png" LogicalName="resources/2u2.png" />
+    <Resource Include="resources\4l.png" LogicalName="resources/4l.png" />
+    <Resource Include="resources\4u.png" LogicalName="resources/4u.png" />
+    <Resource Include="resources\6l1.png" LogicalName="resources/6l1.png" />
+    <Resource Include="resources\6l2.png" LogicalName="resources/6l2.png" />
+    <Resource Include="resources\6u1.png" LogicalName="resources/6u1.png" />
+    <Resource Include="resources\6u2.png" LogicalName="resources/6u2.png" />
+    <Resource Include="resources\add_click.png" LogicalName="resources/add_click.png" />
+    <Resource Include="resources\add_normal.png" LogicalName="resources/add_normal.png" />
+    <Resource Include="resources\bg_painting_focus.png" LogicalName="resources/bg_painting_focus.png" />
+    <Resource Include="resources\btn_click.png" LogicalName="resources/btn_click.png" />
+    <Resource Include="resources\btn_disable.png" LogicalName="resources/btn_disable.png" />
+    <Resource Include="resources\btn_normal.png" LogicalName="resources/btn_normal.png" />
+    <Resource Include="resources\btn_高级参数_downarrow.png" LogicalName="resources/btn_高级参数_downarrow.png" />
+    <Resource Include="resources\btn_高级参数_uparrow.png" LogicalName="resources/btn_高级参数_uparrow.png" />
+    <Resource Include="resources\check-box_off.png" LogicalName="resources/check-box_off.png" />
+    <Resource Include="resources\check-box_on.png" LogicalName="resources/check-box_on.png" />
+    <Resource Include="resources\check2-box_off.png" LogicalName="resources/check2-box_off.png" />
+    <Resource Include="resources\check2-box_on.png" LogicalName="resources/check2-box_on.png" />
+    <Resource Include="resources\combo_ic_bottom_click.png" LogicalName="resources/combo_ic_bottom_click.png" />
+    <Resource Include="resources\combo_ic_bottom_normal.png" LogicalName="resources/combo_ic_bottom_normal.png" />
+    <Resource Include="resources\combo_ic_top_click.png" LogicalName="resources/combo_ic_top_click.png" />
+    <Resource Include="resources\combo_ic_top_normal.png" LogicalName="resources/combo_ic_top_normal.png" />
+    <Resource Include="resources\combo_ic_triangle_click.png" LogicalName="resources/combo_ic_triangle_click.png" />
+    <Resource Include="resources\combo_ic_triangle_normal.png" LogicalName="resources/combo_ic_triangle_normal.png" />
+    <Resource Include="resources\combo_ic_关联_click.png" LogicalName="resources/combo_ic_关联_click.png" />
+    <Resource Include="resources\combo_ic_关联_hover.png" LogicalName="resources/combo_ic_关联_hover.png" />
+    <Resource Include="resources\combo_ic_关联_normal.png" LogicalName="resources/combo_ic_关联_normal.png" />
+    <Resource Include="resources\edit_click.png" LogicalName="resources/edit_click.png" />
+    <Resource Include="resources\edit_disable.png" LogicalName="resources/edit_disable.png" />
+    <Resource Include="resources\edit_normal.png" LogicalName="resources/edit_normal.png" />
+    <Resource Include="resources\fine-tuning-box_up_disable.png" LogicalName="resources/fine-tuning box_up_disable.png" />
+    <Resource Include="resources\fine-tuning-box_up_focus.png" LogicalName="resources/fine-tuning box_up_focus.png" />
+    <Resource Include="resources\fine-tuning-box_up_normal.png" LogicalName="resources/fine-tuning box_up_normal.png" />
+    <Resource Include="resources\fullscreen.png" LogicalName="resources/fullscreen.png" />
+    <Resource Include="resources\ic_add_click.png" LogicalName="resources/ic_add_click.png" />
+    <Resource Include="resources\ic_add_disable.png" LogicalName="resources/ic_add_disable.png" />
+    <Resource Include="resources\ic_add_list_click.png" LogicalName="resources/ic_add_list_click.png" />
+    <Resource Include="resources\ic_add_list_disable.png" LogicalName="resources/ic_add_list_disable.png" />
+    <Resource Include="resources\ic_add_list_normal.png" LogicalName="resources/ic_add_list_normal.png" />
+    <Resource Include="resources\ic_add_normal.png" LogicalName="resources/ic_add_normal.png" />
+    <Resource Include="resources\ic_btn_delete_click.png" LogicalName="resources/ic_btn_delete_click.png" />
+    <Resource Include="resources\ic_btn_delete_disable.png" LogicalName="resources/ic_btn_delete_disable.png" />
+    <Resource Include="resources\ic_btn_delete_normal.png" LogicalName="resources/ic_btn_delete_normal.png" />
+    <Resource Include="resources\ic_btn_edit_click.png" LogicalName="resources/ic_btn_edit_click.png" />
+    <Resource Include="resources\ic_btn_edit_disable.png" LogicalName="resources/ic_btn_edit_disable.png" />
+    <Resource Include="resources\ic_btn_edit_normal.png" LogicalName="resources/ic_btn_edit_normal.png" />
+    <Resource Include="resources\ic_btn_export_click.png" LogicalName="resources/ic_btn_export_click.png" />
+    <Resource Include="resources\ic_btn_export_disable.png" LogicalName="resources/ic_btn_export_disable.png" />
+    <Resource Include="resources\ic_btn_export_normal.png" LogicalName="resources/ic_btn_export_normal.png" />
+    <Resource Include="resources\ic_camera-settings_click.png" LogicalName="resources/ic_camera settings_click.png" />
+    <Resource Include="resources\ic_camera-settings_disable.png" LogicalName="resources/ic_camera settings_disable.png" />
+    <Resource Include="resources\ic_camera-settings_normal.png" LogicalName="resources/ic_camera settings_normal .png" />
+    <Resource Include="resources\ic_character-filter_click.png" LogicalName="resources/ic_character filter_click.png" />
+    <Resource Include="resources\ic_character-filter_disable.png" LogicalName="resources/ic_character filter_disable.png" />
+    <Resource Include="resources\ic_character-filter_normal.png" LogicalName="resources/ic_character filter_normal.png" />
+    <Resource Include="resources\ic_custom_focus.png" LogicalName="resources/ic_custom_focus.png" />
+    <Resource Include="resources\ic_custom_normal.png" LogicalName="resources/ic_custom_normal.png" />
+    <Resource Include="resources\ic_delete_click.png" LogicalName="resources/ic_delete_click.png" />
+    <Resource Include="resources\ic_delete_disable.png" LogicalName="resources/ic_delete_disable.png" />
+    <Resource Include="resources\ic_delete_normal.png" LogicalName="resources/ic_delete_normal.png" />
+    <Resource Include="resources\ic_edit_click.png" LogicalName="resources/ic_edit_click.png" />
+    <Resource Include="resources\ic_edit_disable.png" LogicalName="resources/ic_edit_disable.png" />
+    <Resource Include="resources\ic_edit_normal.png" LogicalName="resources/ic_edit_normal.png" />
+    <Resource Include="resources\ic_empty_click.png" LogicalName="resources/ic_empty_click.png" />
+    <Resource Include="resources\ic_empty_disable.png" LogicalName="resources/ic_empty_disable.png" />
+    <Resource Include="resources\ic_empty_normal.png" LogicalName="resources/ic_empty_normal.png" />
+    <Resource Include="resources\ic_execute-to-ng_click.png" LogicalName="resources/ic_execute to ng_click.png" />
+    <Resource Include="resources\ic_execute-to-ng_disable.png" LogicalName="resources/ic_execute to ng_disable.png" />
+    <Resource Include="resources\ic_execute-to-ng_normal.png" LogicalName="resources/ic_execute to ng_normal.png" />
+    <Resource Include="resources\ic_file-export_click.png" LogicalName="resources/ic_file export_click.png" />
+    <Resource Include="resources\ic_file-export_disable.png" LogicalName="resources/ic_file export_disable.png" />
+    <Resource Include="resources\ic_file-export_normal.png" LogicalName="resources/ic_file export_normal.png" />
+    <Resource Include="resources\ic_four_focus.png" LogicalName="resources/ic_four_focus.png" />
+    <Resource Include="resources\ic_four_normal.png" LogicalName="resources/ic_four_normal.png" />
+    <Resource Include="resources\ic_help_normal.png" LogicalName="resources/ic_help_normal.png" />
+    <Resource Include="resources\ic_item_add_disable.png" LogicalName="resources/ic_item_add_disable.png" />
+    <Resource Include="resources\ic_item_add_focus.png" LogicalName="resources/ic_item_add_focus.png" />
+    <Resource Include="resources\ic_item_add_hover.png" LogicalName="resources/ic_item_add_hover.png" />
+    <Resource Include="resources\ic_item_add_normal.png" LogicalName="resources/ic_item_add_normal.png" />
+    <Resource Include="resources\ic_item_more_disable.png" LogicalName="resources/ic_item_more_disable.png" />
+    <Resource Include="resources\ic_item_more_focus.png" LogicalName="resources/ic_item_more_focus.png" />
+    <Resource Include="resources\ic_item_more_hover.png" LogicalName="resources/ic_item_more_hover.png" />
+    <Resource Include="resources\ic_item_more_normal.png" LogicalName="resources/ic_item_more_normal.png" />
+    <Resource Include="resources\ic_light-off_click.png" LogicalName="resources/ic_light off_click.png" />
+    <Resource Include="resources\ic_light-off_disable.png" LogicalName="resources/ic_light off_disable.png" />
+    <Resource Include="resources\ic_light-off_normal.png" LogicalName="resources/ic_light off_normal.png" />
+    <Resource Include="resources\ic_light-open_click.png" LogicalName="resources/ic_light open_click.png" />
+    <Resource Include="resources\ic_light-open_disable.png" LogicalName="resources/ic_light open_disable.png" />
+    <Resource Include="resources\ic_light-open_normal.png" LogicalName="resources/ic_light open_normal.png" />
+    <Resource Include="resources\ic_link_click.png" LogicalName="resources/ic_link_click.png" />
+    <Resource Include="resources\ic_link_normal.png" LogicalName="resources/ic_link_normal.png" />
+    <Resource Include="resources\ic_log_delete_click.png" LogicalName="resources/ic_log_delete_click.png" />
+    <Resource Include="resources\ic_log_delete_disable.png" LogicalName="resources/ic_log_delete_disable.png" />
+    <Resource Include="resources\ic_log_delete_normal.png" LogicalName="resources/ic_log_delete_normal.png" />
+    <Resource Include="resources\ic_one_focus.png" LogicalName="resources/ic_one_focus.png" />
+    <Resource Include="resources\ic_one_normal.png" LogicalName="resources/ic_one_normal.png" />
+    <Resource Include="resources\ic_operate_more_click.png" LogicalName="resources/ic_operate_more_click.png" />
+    <Resource Include="resources\ic_operate_more_disable.png" LogicalName="resources/ic_operate_more_disable.png" />
+    <Resource Include="resources\ic_operate_more_normal.png" LogicalName="resources/ic_operate_more_normal.png" />
+    <Resource Include="resources\ic_product-solution_disable.png" LogicalName="resources/ic_product solution_disable.png" />
+    <Resource Include="resources\ic_product-solution_focus.png" LogicalName="resources/ic_product solution_focus.png" />
+    <Resource Include="resources\ic_product-solution_normal.png" LogicalName="resources/ic_product solution_normal.png" />
+    <Resource Include="resources\ic_refresh_gray_click.png" LogicalName="resources/ic_refresh_gray_click.png" />
+    <Resource Include="resources\ic_refresh_gray_disable.png" LogicalName="resources/ic_refresh_gray_disable.png" />
+    <Resource Include="resources\ic_refresh_gray_normal.png" LogicalName="resources/ic_refresh_gray_normal.png" />
+    <Resource Include="resources\ic_rendering_disable.png" LogicalName="resources/ic_rendering_disable.png" />
+    <Resource Include="resources\ic_rendering_focus.png" LogicalName="resources/ic_rendering_focus.png" />
+    <Resource Include="resources\ic_rendering_normal.png" LogicalName="resources/ic_rendering_normal.png" />
+    <Resource Include="resources\ic_save_click.png" LogicalName="resources/ic_save_click.png" />
+    <Resource Include="resources\ic_save_normal.png" LogicalName="resources/ic_save_normal.png" />
+    <Resource Include="resources\ic_senddata_click.png" LogicalName="resources/ic_senddata_click.png" />
+    <Resource Include="resources\ic_senddata_disable.png" LogicalName="resources/ic_senddata_disable.png" />
+    <Resource Include="resources\ic_senddata_normal.png" LogicalName="resources/ic_senddata_normal.png" />
+    <Resource Include="resources\ic_six2_focus.png" LogicalName="resources/ic_six2_focus.png" />
+    <Resource Include="resources\ic_six2_normal.png" LogicalName="resources/ic_six2_normal.png" />
+    <Resource Include="resources\ic_six_focus.png" LogicalName="resources/ic_six_focus.png" />
+    <Resource Include="resources\ic_six_normal.png" LogicalName="resources/ic_six_normal.png" />
+    <Resource Include="resources\ic_toolbar_crosshelperline_disable.png" LogicalName="resources/ic_toolbar_crosshelperline_disable.png" />
+    <Resource Include="resources\ic_toolbar_crosshelperline_focus.png" LogicalName="resources/ic_toolbar_crosshelperline_focus.png" />
+    <Resource Include="resources\ic_toolbar_crosshelperline_normal.png" LogicalName="resources/ic_toolbar_crosshelperline_normal.png" />
+    <Resource Include="resources\ic_toolbar_empty_disable.png" LogicalName="resources/ic_toolbar_empty_disable.png" />
+    <Resource Include="resources\ic_toolbar_empty_focus.png" LogicalName="resources/ic_toolbar_empty_focus.png" />
+    <Resource Include="resources\ic_toolbar_empty_normal.png" LogicalName="resources/ic_toolbar_empty_normal.png" />
+    <Resource Include="resources\ic_toolbar_hide_disable.png" LogicalName="resources/ic_toolbar_hide_disable.png" />
+    <Resource Include="resources\ic_toolbar_hide_focus.png" LogicalName="resources/ic_toolbar_hide_focus.png" />
+    <Resource Include="resources\ic_toolbar_hide_normal.png" LogicalName="resources/ic_toolbar_hide_normal.png" />
+    <Resource Include="resources\ic_toolbar_see_disable.png" LogicalName="resources/ic_toolbar_see_disable.png" />
+    <Resource Include="resources\ic_toolbar_see_focus.png" LogicalName="resources/ic_toolbar_see_focus.png" />
+    <Resource Include="resources\ic_toolbar_see_normal.png" LogicalName="resources/ic_toolbar_see_normal.png" />
+    <Resource Include="resources\ic_topbar_folder_disable.png" LogicalName="resources/ic_topbar_folder_disable.png" />
+    <Resource Include="resources\ic_topbar_folder_normal.png" LogicalName="resources/ic_topbar_folder_normal.png" />
+    <Resource Include="resources\ic_topbar_framechange_disable.png" LogicalName="resources/ic_topbar_framechange_disable.png" />
+    <Resource Include="resources\ic_topbar_framechange_normal.png" LogicalName="resources/ic_topbar_framechange_normal.png" />
+    <Resource Include="resources\ic_topbar_see_disable.png" LogicalName="resources/ic_topbar_see_disable.png" />
+    <Resource Include="resources\ic_topbar_see_normal.png" LogicalName="resources/ic_topbar_see_normal.png" />
+    <Resource Include="resources\ic_triggering_disable.png" LogicalName="resources/ic_triggering_disable.png" />
+    <Resource Include="resources\ic_triggering_focus.png" LogicalName="resources/ic_triggering_focus.png" />
+    <Resource Include="resources\ic_triggering_normal.png" LogicalName="resources/ic_triggering_normal.png" />
+    <Resource Include="resources\ic_two2_disable.png" LogicalName="resources/ic_two2_disable.png" />
+    <Resource Include="resources\ic_two2_focus.png" LogicalName="resources/ic_two2_focus.png" />
+    <Resource Include="resources\ic_two2_normal.png" LogicalName="resources/ic_two2_normal.png" />
+    <Resource Include="resources\ic_two_focus.png" LogicalName="resources/ic_two_focus.png" />
+    <Resource Include="resources\ic_two_normal.png" LogicalName="resources/ic_two_normal.png" />
+    <Resource Include="resources\ic_vm-result_click.png" LogicalName="resources/ic_vm result_click.png" />
+    <Resource Include="resources\ic_vm-result_disable.png" LogicalName="resources/ic_vm result_disable.png" />
+    <Resource Include="resources\ic_vm-result_normal.png" LogicalName="resources/ic_vm result_normal .png" />
+    <Resource Include="resources\ic_vm_click.png" LogicalName="resources/ic_vm_click.png" />
+    <Resource Include="resources\ic_vm_disable.png" LogicalName="resources/ic_vm_disable.png" />
+    <Resource Include="resources\ic_vm_normal.png" LogicalName="resources/ic_vm_normal .png" />
+    <Resource Include="resources\ic_中心定位_click.png" LogicalName="resources/ic_中心定位_click.png" />
+    <Resource Include="resources\ic_中心定位_disable.png" LogicalName="resources/ic_中心定位_disable.png" />
+    <Resource Include="resources\ic_中心定位_normal.png" LogicalName="resources/ic_中心定位_normal.png" />
+    <Resource Include="resources\ic_导出2_click.png" LogicalName="resources/ic_导出2_click.png" />
+    <Resource Include="resources\ic_导出2_disable.png" LogicalName="resources/ic_导出2_disable.png" />
+    <Resource Include="resources\ic_导出2_normal.png" LogicalName="resources/ic_导出2_normal.png" />
+    <Resource Include="resources\ic_已标定.png" LogicalName="resources/ic_已标定.png" />
+    <Resource Include="resources\ic_数据中心_disable.png" LogicalName="resources/ic_数据中心_disable.png" />
+    <Resource Include="resources\ic_数据中心_focus.png" LogicalName="resources/ic_数据中心_focus.png" />
+    <Resource Include="resources\ic_数据中心_normal.png" LogicalName="resources/ic_数据中心_normal.png" />
+    <Resource Include="resources\ic_文件路径_click.png" LogicalName="resources/ic_文件路径_click.png" />
+    <Resource Include="resources\ic_文件路径_hover.png" LogicalName="resources/ic_文件路径_hover.png" />
+    <Resource Include="resources\ic_文件路径_normal.png" LogicalName="resources/ic_文件路径_normal.png" />
+    <Resource Include="resources\ic_新子流程_disable.png" LogicalName="resources/ic_新子流程_disable.png" />
+    <Resource Include="resources\ic_新子流程_focus.png" LogicalName="resources/ic_新子流程_focus.png" />
+    <Resource Include="resources\ic_新子流程_normal.png" LogicalName="resources/ic_新子流程_normal.png" />
+    <Resource Include="resources\ic_箭头_click.png" LogicalName="resources/ic_箭头_click.png" />
+    <Resource Include="resources\ic_箭头_disable.png" LogicalName="resources/ic_箭头_disable.png" />
+    <Resource Include="resources\ic_箭头_normal.png" LogicalName="resources/ic_箭头_normal.png" />
+    <Resource Include="resources\ic_绘制圆_click.png" LogicalName="resources/ic_绘制圆_click.png" />
+    <Resource Include="resources\ic_绘制圆_disable.png" LogicalName="resources/ic_绘制圆_disable.png" />
+    <Resource Include="resources\ic_绘制圆_normal.png" LogicalName="resources/ic_绘制圆_normal.png" />
+    <Resource Include="resources\ic_绘制坐标_click.png" LogicalName="resources/ic_绘制坐标_click.png" />
+    <Resource Include="resources\ic_绘制坐标_disable.png" LogicalName="resources/ic_绘制坐标_disable.png" />
+    <Resource Include="resources\ic_绘制坐标_normal.png" LogicalName="resources/ic_绘制坐标_normal.png" />
+    <Resource Include="resources\ic_绘制矩形_click.png" LogicalName="resources/ic_绘制矩形_click.png" />
+    <Resource Include="resources\ic_绘制矩形_disable.png" LogicalName="resources/ic_绘制矩形_disable.png" />
+    <Resource Include="resources\ic_绘制矩形_normal.png" LogicalName="resources/ic_绘制矩形_normal.png" />
+    <Resource Include="resources\ic_辅助线_click.png" LogicalName="resources/ic_辅助线_click.png" />
+    <Resource Include="resources\ic_辅助线_disable.png" LogicalName="resources/ic_辅助线_disable.png" />
+    <Resource Include="resources\ic_辅助线_normal.png" LogicalName="resources/ic_辅助线_normal.png" />
+    <Resource Include="resources\imagebg.bmp" LogicalName="resources/imagebg.bmp" />
+    <Resource Include="resources\logout_click.png" LogicalName="resources/logout_click.png" />
+    <Resource Include="resources\more_click.png" LogicalName="resources/more_click.png" />
+    <Resource Include="resources\more_normal.png" LogicalName="resources/more_normal.png" />
+    <Resource Include="resources\msg_close_click.png" LogicalName="resources/msg_close_click.png" />
+    <Resource Include="resources\msg_close_normal.png" LogicalName="resources/msg_close_normal.png" />
+    <Resource Include="resources\no-camera-big.png" LogicalName="resources/no-camera-big.png" />
+    <Resource Include="resources\not-see_normal.png" LogicalName="resources/not-see_normal.png" />
+    <Resource Include="resources\not-_see_click.png" LogicalName="resources/not-_see_click.png" />
+    <Resource Include="resources\operation_icon.png" LogicalName="resources/operation_icon.png" />
+    <Resource Include="resources\radiobtn_off_disable.png" LogicalName="resources/radiobtn_off_disable.png" />
+    <Resource Include="resources\see_click.png" LogicalName="resources/see_click.png" />
+    <Resource Include="resources\see_normal.png" LogicalName="resources/see_normal.png" />
+    <Resource Include="resources\swith_off.png" LogicalName="resources/swith_off.png" />
+    <Resource Include="resources\swith_off_dark.png" LogicalName="resources/swith_off_dark.png" />
+    <Resource Include="resources\swith_on.png" LogicalName="resources/swith_on.png" />
+    <Resource Include="resources\swith_on_dark.png" LogicalName="resources/swith_on_dark.png" />
+    <Resource Include="resources\tabbar_ic_remove_click.png" LogicalName="resources/tabbar_ic_remove_click.png" />
+    <Resource Include="resources\tabbar_ic_remove_disable.png" LogicalName="resources/tabbar_ic_remove_disable.png" />
+    <Resource Include="resources\tabbar_ic_remove_normal.png" LogicalName="resources/tabbar_ic_remove_normal.png" />
+    <Resource Include="resources\toolbarrunrepeat_disable.png" LogicalName="resources/toolbarrunrepeat_disable.png" />
+    <Resource Include="resources\toolbarrunrepeat_normal.png" LogicalName="resources/toolbarrunrepeat_normal.png" />
+    <Resource Include="resources\toolbarstart_disable.png" LogicalName="resources/toolbarstart_disable.png" />
+    <Resource Include="resources\toolbarstart_normal.png" LogicalName="resources/toolbarstart_normal.png" />
+    <Resource Include="resources\toolbarstop_disable.png" LogicalName="resources/toolbarstop_disable.png" />
+    <Resource Include="resources\toolbarstop_n.png" LogicalName="resources/toolbarstop_n.png" />
+    <Resource Include="resources\toolbar_universal5.png" LogicalName="resources/toolbar_universal5.png" />
+    <Resource Include="resources\toolbar_universal5_disable.png" LogicalName="resources/toolbar_universal5_disable.png" />
+    <Resource Include="resources\tool_right_ic_1比1_click.png" LogicalName="resources/tool_right_ic_1比1_click.png" />
+    <Resource Include="resources\tool_right_ic_1比1_hover.png" LogicalName="resources/tool_right_ic_1比1_hover.png" />
+    <Resource Include="resources\tool_right_ic_full-screen_click.png" LogicalName="resources/tool_right_ic_full-screen_click.png" />
+    <Resource Include="resources\tool_right_ic_full-screen_hover.png" LogicalName="resources/tool_right_ic_full-screen_hover.png" />
+    <Resource Include="resources\u1076_selected.png" LogicalName="resources/u1076_selected.png" />
+    <Resource Include="resources\u1096.png" LogicalName="resources/u1096.png" />
+    <Resource Include="resources\u166.png" LogicalName="resources/u166.png" />
+    <Resource Include="resources\u752.png" LogicalName="resources/u752.png" />
+    <Resource Include="resources\user.png" LogicalName="resources/user.png" />
+    <Resource Include="resources\user_u.png" LogicalName="resources/user_u.png" />
+    <Resource Include="resources\windowauz.png" LogicalName="resources/windowauz.png" />
+    <Resource Include="resources\windowbg_click.png" LogicalName="resources/windowbg_click.png" />
+    <Resource Include="resources\windowbg_hover.png" LogicalName="resources/windowbg_hover.png" />
+    <Resource Include="resources\windowclose.png" LogicalName="resources/windowclose.png" />
+    <Resource Include="resources\windowmin.png" LogicalName="resources/windowmin.png" />
+    <Resource Include="resources\windowshift_ic_maximize.png" LogicalName="resources/windowshift_ic_maximize.png" />
+    <Resource Include="resources\windowshift_ic_normal.png" LogicalName="resources/windowshift_ic_normal.png" />
+    <Resource Include="resources\滑块_click.png" LogicalName="resources/滑块_click.png" />
+    <Resource Include="resources\滑块_normal.png" LogicalName="resources/滑块_normal.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <Reference Include="GateWay.Control">
+      <HintPath>C:\Program Files\VisionMaster4.4.0\Applications\GateWay\GateWay.Control.dll</HintPath>
+    </Reference>
+    <Reference Include="GateWay.Data">
+      <HintPath>C:\Program Files\VisionMaster4.4.0\Applications\GateWay\GateWay.Data.dll</HintPath>
+    </Reference>
+    <Reference Include="GatwWay.Interface">
+      <HintPath>C:\Program Files\VisionMaster4.4.0\Applications\GateWay\GatwWay.Interface.dll</HintPath>
+    </Reference>
+    <Reference Include="GateWay.Base.Xml">
+      <HintPath>C:\Program Files\VisionMaster4.4.0\Applications\GateWay\GateWay.Base.Xml.dll</HintPath>
+    </Reference>
+    <Reference Include="System.Xml" />
+    <Reference Include="Mvvm" />
+    <Reference Include="System.Windows.Interactivity" />
+    <Reference Include="GateWay.Localization">
+      <HintPath>C:\Program Files\VisionMaster4.4.0\Applications\GateWay\GateWay.Localization.dll</HintPath>
+    </Reference>
+    <Reference Include="System.Core" />
+    <Reference Include="GateWayCommonLib">
+      <HintPath>C:\Program Files\VisionMaster4.4.0\Applications\GateWay\GateWayCommonLib.dll</HintPath>
+    </Reference>
+    <Reference Include="Apps.BaseLog" />
+    <Reference Include="GateWay.Util">
+      <HintPath>C:\Program Files\VisionMaster4.4.0\Applications\GateWay\GateWay.Util.dll</HintPath>
+    </Reference>
+    <Reference Include="GateWayServer">
+      <HintPath>C:\Program Files\VisionMaster4.4.0\Applications\GateWay\GateWayServer.dll</HintPath>
+    </Reference>
+  </ItemGroup>
+</Project>

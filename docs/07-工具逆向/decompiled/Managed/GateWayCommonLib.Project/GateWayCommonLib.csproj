@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <AssemblyName>GateWayCommonLib</AssemblyName>
+    <GenerateAssemblyInfo>False</GenerateAssemblyInfo>
+    <UseWPF>True</UseWPF>
+    <TargetFramework>net461</TargetFramework>
+  </PropertyGroup>
+  <PropertyGroup>
+    <LangVersion>14.0</LangVersion>
+    <AllowUnsafeBlocks>True</AllowUnsafeBlocks>
+    <CheckForOverflowUnderflow>False</CheckForOverflowUnderflow>
+  </PropertyGroup>
+  <PropertyGroup />
+  <ItemGroup />
+  <ItemGroup>
+    <Reference Include="GateWay.Data">
+      <HintPath>C:\Program Files\VisionMaster4.4.0\Applications\GateWay\GateWay.Data.dll</HintPath>
+    </Reference>
+    <Reference Include="Apps.BaseLog" />
+    <Reference Include="GateWay.Localization">
+      <HintPath>C:\Program Files\VisionMaster4.4.0\Applications\GateWay\GateWay.Localization.dll</HintPath>
+    </Reference>
+  </ItemGroup>
+</Project>

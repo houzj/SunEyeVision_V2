@@ -59,7 +59,7 @@ public sealed class ReferenceWindowOwner : INotifyPropertyChanged, IDisposable
         var generation=_generation;ParamSubscribeWindow? window=null;
         try
         {
-            window=new ParamSubscribeWindow(owner);_window=window;window.Closed+=OnWindowClosed;window.DataContext=this;
+            window=new ParamSubscribeWindow(owner, IntPtr.Zero);_window=window;window.Closed+=OnWindowClosed;window.DataContext=this;
             if(!IsCurrent||!_expanded||!ReferenceEquals(_window,window)){RetireWindow(window);return;}
             window.Show();
         }

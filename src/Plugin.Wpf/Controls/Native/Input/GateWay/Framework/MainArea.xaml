@@ -1,0 +1,199 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<UserControl x:Class="SunEyeVision.Plugin.Wpf.Native.Input.GateWay.Framework.MainArea" xmlns:system="clr-namespace:System;assembly=System.Runtime" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" xmlns:d="http://schemas.microsoft.com/expression/blend/2008" xmlns:localModel="clr-namespace:SunEyeVision.Plugin.Wpf.Native.Input.GateWay.Framework" xmlns:local="clr-namespace:SunEyeVision.Plugin.Wpf.Native.Input.GateWay.Framework" xmlns:Lang="clr-namespace:SunEyeVision.SourceCommon.GateWay.Localization;assembly=SunEyeVision.SourceCommon" x:Name="mainArea">
+  <FrameworkElement.Resources>
+    <ResourceDictionary>
+      <ResourceDictionary.MergedDictionaries>
+        <ResourceDictionary Source="/GateWay.Xml;component/Styles/TabControlStyle/TabControlStyle.xaml" />
+        <ResourceDictionary Source="/GateWay.Xml;component/Styles/ButtonStyle/NormalButtonStyle.xaml" />
+        <ResourceDictionary Source="/GateWay.Xml;component/Styles/ComboBoxStyle/ComboBoxStyle.xaml" />
+        <ResourceDictionary Source="/GateWay.Xml;component/Styles/ParamUserControlDataTemplate.xaml" />
+      </ResourceDictionary.MergedDictionaries>
+      <BooleanToVisibilityConverter x:Key="boolToVisiableConverter" />
+      <local:BoolToBackVisiableConverter x:Key="boolToBackVisiableConverter" />
+      <system:Double x:Key="TabItemHeight">92</system:Double>
+      <system:Double x:Key="TabItemWidth">96</system:Double>
+      <Style x:Key="TitleBtnStyle" TargetType="{x:Type Button}">
+        <Setter Property="Width" Value="150" />
+        <Setter Property="BorderBrush" Value="#00FFFFFF" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="Background" Value="#FF808080" />
+        <Setter Property="FontSize" Value="20" />
+      </Style>
+      <Style x:Key="TabItemTextStyle" TargetType="{x:Type TextBlock}">
+        <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+        <Setter Property="FrameworkElement.ToolTip" Value="{Binding Path=Text, RelativeSource={RelativeSource Mode=Self}}" />
+        <Setter Property="FontSize" Value="16px" />
+        <Setter Property="FontFamily" Value="Microsoft YaHei UI" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="HorizontalAlignment" Value="Center" />
+        <Setter Property="Foreground" Value="#FF000000" />
+        <Style.Triggers>
+          <DataTrigger Value="True" Binding="{Binding IsSelected, RelativeSource={RelativeSource Mode=FindAncestor, AncestorType=TabItem}}">
+            <Setter Property="Foreground" Value="{DynamicResource ColTheme}" />
+          </DataTrigger>
+        </Style.Triggers>
+      </Style>
+      <Style x:Key="TabStackPanel" TargetType="{x:Type Grid}">
+        <Setter Property="VerticalAlignment" Value="Center" />
+      </Style>
+    </ResourceDictionary>
+  </FrameworkElement.Resources>
+  <Border Name="rootBoder" BorderThickness="0,1,0,0" BorderBrush="{DynamicResource TitleTabBlackColor}" Background="{DynamicResource NormalBlackColor}">
+    <Grid>
+      <TabControl Style="{StaticResource LeftPlaceTabControlStyle}" TabStripPlacement="Left" BorderThickness="0,0,0,0" BorderBrush="{DynamicResource NormalBlackColor}" Background="{DynamicResource NormalBlackColor}" Foreground="#FFF0F8FF" ItemContainerStyle="{StaticResource LeftPlaceTabItemStyle}" Margin="0,0,0,0">
+        <TabItem Width="{StaticResource TabItemWidth}" Height="{StaticResource TabItemHeight}" Style="{StaticResource FrequentTab}">
+          <HeaderedContentControl.Header>
+            <Grid Style="{StaticResource TabStackPanel}">
+              <Grid.RowDefinitions>
+                <RowDefinition Height="*" />
+                <RowDefinition Height="auto" />
+              </Grid.RowDefinitions>
+              <Image Stretch="None">
+                <FrameworkElement.Style>
+                  <Style TargetType="{x:Type Image}">
+                    <Setter Property="Source" Value="/SunEyeVision.Plugin.Wpf;component/Controls/Native/Input/GateWay/Framework/Resources/ic_设备管理_normal.png" />
+                    <Style.Triggers>
+                      <DataTrigger Value="True" Binding="{Binding IsSelected, RelativeSource={RelativeSource Mode=FindAncestor, AncestorType=TabItem}}">
+                        <Setter Property="Source" Value="/SunEyeVision.Plugin.Wpf;component/Controls/Native/Input/GateWay/Framework/Resources/ic_设备管理_click.png" />
+                      </DataTrigger>
+                      <Trigger Property="IsEnabled" Value="False">
+                        <Setter Property="Source" Value="/SunEyeVision.Plugin.Wpf;component/Controls/Native/Input/GateWay/Framework/Resources/ic_设备管理_disable.png" />
+                      </Trigger>
+                    </Style.Triggers>
+                  </Style>
+                </FrameworkElement.Style>
+              </Image>
+              <TextBlock Grid.Row="1" Style="{StaticResource TabItemTextStyle}" Text="{Lang:LangResource Lang_DeviceManager}" ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}" />
+            </Grid>
+          </HeaderedContentControl.Header>
+          <local:CommunicateMainUI x:Name="communicateConfig" Margin="5,-2,0,0" />
+        </TabItem>
+        <TabItem Width="{StaticResource TabItemWidth}" Height="{StaticResource TabItemHeight}" Style="{StaticResource FrequentTab}" Visibility="{Binding ReceiveEventVisiable, ElementName=mainArea, Converter={StaticResource boolToVisiableConverter}}">
+          <HeaderedContentControl.Header>
+            <Grid Style="{StaticResource TabStackPanel}">
+              <Grid.RowDefinitions>
+                <RowDefinition Height="*" />
+                <RowDefinition Height="auto" />
+              </Grid.RowDefinitions>
+              <Image Stretch="None">
+                <FrameworkElement.Style>
+                  <Style TargetType="{x:Type Image}">
+                    <Setter Property="Source" Value="/SunEyeVision.Plugin.Wpf;component/Controls/Native/Input/GateWay/Framework/Resources/ic_接收事件_normal.png" />
+                    <Style.Triggers>
+                      <DataTrigger Value="True" Binding="{Binding IsSelected, RelativeSource={RelativeSource Mode=FindAncestor, AncestorType=TabItem}}">
+                        <Setter Property="Source" Value="/SunEyeVision.Plugin.Wpf;component/Controls/Native/Input/GateWay/Framework/Resources/ic_接收事件_click.png" />
+                      </DataTrigger>
+                      <Trigger Property="IsEnabled" Value="False">
+                        <Setter Property="Source" Value="/SunEyeVision.Plugin.Wpf;component/Controls/Native/Input/GateWay/Framework/Resources/ic_接收事件_disable.png" />
+                      </Trigger>
+                    </Style.Triggers>
+                  </Style>
+                </FrameworkElement.Style>
+              </Image>
+              <TextBlock Grid.Row="1" Style="{StaticResource TabItemTextStyle}" Text="{Lang:LangResource Lang_RecvEvents}" ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}" />
+            </Grid>
+          </HeaderedContentControl.Header>
+          <local:EventConfigMainUI x:Name="receiveEventConfig" Margin="5,-2,0,5" ParamTitle="{Lang:LangResource 接收事件列表}" />
+        </TabItem>
+        <TabItem Width="{StaticResource TabItemWidth}" Height="{StaticResource TabItemHeight}" Style="{StaticResource FrequentTab}" Visibility="{Binding SendEventVisiable, ElementName=mainArea, Converter={StaticResource boolToVisiableConverter}}">
+          <HeaderedContentControl.Header>
+            <Grid Style="{StaticResource TabStackPanel}">
+              <Grid.RowDefinitions>
+                <RowDefinition Height="*" />
+                <RowDefinition Height="auto" />
+              </Grid.RowDefinitions>
+              <Image Stretch="None">
+                <FrameworkElement.Style>
+                  <Style TargetType="{x:Type Image}">
+                    <Setter Property="Source" Value="/SunEyeVision.Plugin.Wpf;component/Controls/Native/Input/GateWay/Framework/Resources/ic_发送事件_normal.png" />
+                    <Style.Triggers>
+                      <DataTrigger Value="True" Binding="{Binding IsSelected, RelativeSource={RelativeSource Mode=FindAncestor, AncestorType=TabItem}}">
+                        <Setter Property="Source" Value="/SunEyeVision.Plugin.Wpf;component/Controls/Native/Input/GateWay/Framework/Resources/ic_发送事件_click.png" />
+                      </DataTrigger>
+                      <Trigger Property="IsEnabled" Value="False">
+                        <Setter Property="Source" Value="/SunEyeVision.Plugin.Wpf;component/Controls/Native/Input/GateWay/Framework/Resources/ic_发送事件_disable.png" />
+                      </Trigger>
+                    </Style.Triggers>
+                  </Style>
+                </FrameworkElement.Style>
+              </Image>
+              <TextBlock Grid.Row="1" Style="{StaticResource TabItemTextStyle}" Text="{Lang:LangResource Lang_SendEvents}" ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}" />
+            </Grid>
+          </HeaderedContentControl.Header>
+          <local:EventConfigMainUI x:Name="sendEventConfig" Margin="5,-2,0,5" ParamTitle="{Lang:LangResource 发送事件列表}" />
+        </TabItem>
+        <TabItem Name="globalTriggerTabItem" Width="{StaticResource TabItemWidth}" Height="{StaticResource TabItemHeight}" Style="{StaticResource FrequentTab}" Visibility="{Binding TriggerVisiable, ElementName=mainArea, Converter={StaticResource boolToVisiableConverter}}">
+          <HeaderedContentControl.Header>
+            <Grid Style="{StaticResource TabStackPanel}">
+              <Grid.RowDefinitions>
+                <RowDefinition Height="*" />
+                <RowDefinition Height="auto" />
+              </Grid.RowDefinitions>
+              <Image Stretch="None">
+                <FrameworkElement.Style>
+                  <Style TargetType="{x:Type Image}">
+                    <Setter Property="Source" Value="/SunEyeVision.Plugin.Wpf;component/Controls/Native/Input/GateWay/Framework/Resources/ic_全局触发_normal.png" />
+                    <Style.Triggers>
+                      <DataTrigger Value="True" Binding="{Binding IsSelected, RelativeSource={RelativeSource Mode=FindAncestor, AncestorType=TabItem}}">
+                        <Setter Property="Source" Value="/SunEyeVision.Plugin.Wpf;component/Controls/Native/Input/GateWay/Framework/Resources/ic_全局触发_click.png" />
+                      </DataTrigger>
+                      <Trigger Property="IsEnabled" Value="False">
+                        <Setter Property="Source" Value="/SunEyeVision.Plugin.Wpf;component/Controls/Native/Input/GateWay/Framework/Resources/ic_全局触发_disable.png" />
+                      </Trigger>
+                    </Style.Triggers>
+                  </Style>
+                </FrameworkElement.Style>
+              </Image>
+              <TextBlock Grid.Row="1" Style="{StaticResource TabItemTextStyle}" Text="{Lang:LangResource Lang_GlobalTrigger}" />
+            </Grid>
+          </HeaderedContentControl.Header>
+          <ContentControl Margin="0,-2,0,0" Content="{Binding ElementName=mainArea, Path=GlobalTriggerControl}" />
+        </TabItem>
+        <TabItem Width="{StaticResource TabItemWidth}" Height="28" IsEnabled="False" Visibility="{Binding ExternVisiable, ElementName=mainArea, Converter={StaticResource boolToVisiableConverter}}">
+          <HeaderedContentControl.Header>
+            <Grid Style="{StaticResource TabStackPanel}">
+              <Grid.RowDefinitions>
+                <RowDefinition Height="*" />
+              </Grid.RowDefinitions>
+              <Rectangle Grid.Row="0" Width="74" Margin="0,0,0,0" StrokeThickness="0" Height="1" Fill="#CACACA" />
+            </Grid>
+          </HeaderedContentControl.Header>
+        </TabItem>
+        <TabItem Width="{StaticResource TabItemWidth}" Height="{StaticResource TabItemHeight}" Style="{StaticResource FrequentTab}" Visibility="{Binding ExternVisiable, ElementName=mainArea, Converter={StaticResource boolToVisiableConverter}}">
+          <HeaderedContentControl.Header>
+            <ContentPresenter ContentTemplate="{Binding ExternHeaderTemplate, ElementName=mainArea}" />
+          </HeaderedContentControl.Header>
+          <ContentControl Content="{Binding ExternContentItem, ElementName=mainArea}" ContentTemplate="{Binding ExternContent, ElementName=mainArea}" IsEnabled="{Binding IsRuning, ElementName=mainArea, Converter={StaticResource boolToBackVisiableConverter}}" />
+        </TabItem>
+        <TabItem Width="{StaticResource TabItemWidth}" Height="{StaticResource TabItemHeight}" Style="{StaticResource FrequentTab}" Visibility="{Binding HeartVisiable, ElementName=mainArea, Converter={StaticResource boolToVisiableConverter}}">
+          <HeaderedContentControl.Header>
+            <Grid Style="{StaticResource TabStackPanel}">
+              <Grid.RowDefinitions>
+                <RowDefinition Height="*" />
+                <RowDefinition Height="auto" />
+              </Grid.RowDefinitions>
+              <Image Stretch="None">
+                <FrameworkElement.Style>
+                  <Style TargetType="{x:Type Image}">
+                    <Setter Property="Source" Value="/SunEyeVision.Plugin.Wpf;component/Controls/Native/Input/GateWay/Framework/Resources/ic_心跳管理_normal.png" />
+                    <Style.Triggers>
+                      <DataTrigger Value="True" Binding="{Binding IsSelected, RelativeSource={RelativeSource Mode=FindAncestor, AncestorType=TabItem}}">
+                        <Setter Property="Source" Value="/SunEyeVision.Plugin.Wpf;component/Controls/Native/Input/GateWay/Framework/Resources/ic_心跳管理_click.png" />
+                      </DataTrigger>
+                      <Trigger Property="IsEnabled" Value="False">
+                        <Setter Property="Source" Value="/SunEyeVision.Plugin.Wpf;component/Controls/Native/Input/GateWay/Framework/Resources/ic_心跳管理_disable.png" />
+                      </Trigger>
+                    </Style.Triggers>
+                  </Style>
+                </FrameworkElement.Style>
+              </Image>
+              <TextBlock Grid.Row="1" Style="{StaticResource TabItemTextStyle}" Text="{Lang:LangResource Lang_Heart}" ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}" />
+            </Grid>
+          </HeaderedContentControl.Header>
+          <local:HeartBeatManagerUI x:Name="heartBeatConfig" Margin="5,-2,5,10" />
+        </TabItem>
+      </TabControl>
+      <ProgressBar Name="rootProgressBar" Height="4" VerticalAlignment="Bottom" IsIndeterminate="True" Visibility="Hidden" />
+    </Grid>
+  </Border>
+</UserControl>

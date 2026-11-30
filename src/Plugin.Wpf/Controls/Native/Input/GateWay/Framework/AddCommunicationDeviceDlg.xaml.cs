@@ -1,0 +1,149 @@
+using System;
+using System.CodeDom.Compiler;
+using System.Diagnostics;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Documents;
+using System.Windows.Input;
+using System.Windows.Markup;
+using System.Windows.Media;
+using SunEyeVision.SourceCommon.GateWay.Localization;
+using SunEyeVision.SourceCommon.Controls;
+
+namespace SunEyeVision.Plugin.Wpf.Native.Input.GateWay.Framework;
+
+public partial class AddCommunicationDeviceDlg : BaseWindow, IComponentConnector
+{
+	private double CustomParamCHWidth = 420.0;
+
+	private double CustomParamENWidth = 440.0;
+
+	public static readonly DependencyProperty CustomWidthProperty = DependencyProperty.Register("CustomWidth", typeof(double), typeof(AddCommunicationDeviceDlg), new PropertyMetadata(370.0));
+
+	public static readonly DependencyProperty CustomParamsWidthProperty = DependencyProperty.Register("CustomParamsWidth", typeof(double), typeof(AddCommunicationDeviceDlg), new PropertyMetadata(320.0));
+
+	public static readonly DependencyProperty ChildLeftWidthProperty = DependencyProperty.Register("ChildLeftWidth", typeof(double), typeof(AddCommunicationDeviceDlg), new PropertyMetadata(89.0));
+
+	private double CustomChileLeftCHWidth = 89.0;
+
+	private double CustomChileLeftENWidth = 160.0;
+
+	private bool bClick;
+
+	public double CustomWidth
+	{
+		get
+		{
+			return (double)GetValue(CustomWidthProperty);
+		}
+		set
+		{
+			SetValue(CustomWidthProperty, value);
+		}
+	}
+
+	public double CustomParamsWidth
+	{
+		get
+		{
+			return (double)GetValue(CustomParamsWidthProperty);
+		}
+		set
+		{
+			SetValue(CustomParamsWidthProperty, value);
+		}
+	}
+
+	public double ChildLeftWidth
+	{
+		get
+		{
+			return (double)GetValue(ChildLeftWidthProperty);
+		}
+		set
+		{
+			SetValue(ChildLeftWidthProperty, value);
+		}
+	}
+
+	public AddCommunicationDeviceDlg()
+	{
+		InitializeComponent();
+		Width = ((AppLocalizationService.GetLang("Language") == "English") ? CustomParamENWidth : CustomParamCHWidth);
+		CustomParamsWidth = ((AppLocalizationService.GetLang("Language") == "English") ? CustomParamENWidth : CustomParamCHWidth) - 50.0;
+		ChildLeftWidth = ((AppLocalizationService.GetLang("Language") == "English") ? CustomChileLeftENWidth : CustomChileLeftCHWidth);
+	}
+
+	private void DlgAdd_Loaded(object sender, RoutedEventArgs e)
+	{
+		if (DataContext is AddComunicateDevice { Type: ComunicateType.Controller })
+		{
+			ProtocolTypeTextBlock.Text = AppLocalizationService.GetLang("Lang_Controller_Protocol");
+			CommnunicationsParametersTextBlock.Text = AppLocalizationService.GetLang("Lang_Controller_Parameter");
+			CommnunicationsProtocolTypeTextBlock.Text = AppLocalizationService.GetLang("Lang_Controller_Brand");
+		}
+	}
+
+	private void ScrollViewer_PreviewMouseWheel(object sender, MouseWheelEventArgs e)
+	{
+		bool exit = false;
+		UIElement uIElement = sender as UIElement;
+		ComboBox a;
+		VisualTreeHelper.HitTest(uIElement, (DependencyObject potentialHitTestTarget) =>
+		{
+			if (potentialHitTestTarget is AdornerLayer)
+			{
+				return HitTestFilterBehavior.ContinueSkipSelfAndChildren;
+			}
+			if (potentialHitTestTarget is ComboBox)
+			{
+				a = potentialHitTestTarget as ComboBox;
+				exit = true;
+				return HitTestFilterBehavior.Stop;
+			}
+			return HitTestFilterBehavior.Continue;
+		}, (HitTestResult result) => HitTestResultBehavior.Stop, new PointHitTestParameters(e.GetPosition(uIElement)));
+		if (bClick | exit)
+		{
+			return;
+		}
+		ScrollViewer scrollViewer = scrViewDevList;
+		if (scrollViewer != null)
+		{
+			double num = Math.Abs(e.Delta / 2);
+			double num2 = 0.0;
+			num2 = ((e.Delta <= 0) ? Math.Min(scrollViewer.ScrollableHeight, scrollViewer.VerticalOffset + num) : Math.Max(0.0, scrollViewer.VerticalOffset - num));
+			if (num2 != scrollViewer.VerticalOffset)
+			{
+				scrollViewer.ScrollToVerticalOffset(num2);
+				e.Handled = true;
+			}
+		}
+	}
+
+	private void scrViewDevList_PreviewMouseLeftButtonDown(object sender, MouseButtonEventArgs e)
+	{
+		bool exit = false;
+		UIElement uIElement = sender as UIElement;
+		ComboBox a;
+		VisualTreeHelper.HitTest(uIElement, (DependencyObject potentialHitTestTarget) =>
+		{
+			if (potentialHitTestTarget is AdornerLayer)
+			{
+				return HitTestFilterBehavior.ContinueSkipSelfAndChildren;
+			}
+			if (potentialHitTestTarget is ComboBox)
+			{
+				a = potentialHitTestTarget as ComboBox;
+				if (a.IsMouseOver)
+				{
+					exit = true;
+				}
+				return HitTestFilterBehavior.Stop;
+			}
+			return HitTestFilterBehavior.Continue;
+		}, (HitTestResult result) => HitTestResultBehavior.Stop, new PointHitTestParameters(e.GetPosition(uIElement)));
+		bClick = exit;
+	}
+
+}

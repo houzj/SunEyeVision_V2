@@ -1,0 +1,82 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<UserControl x:Class="SunEyeVision.Plugin.Wpf.Native.Input.GateWay.Framework.TitleBar" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" xmlns:d="http://schemas.microsoft.com/expression/blend/2008" xmlns:i="clr-namespace:Microsoft.Xaml.Behaviors;assembly=Microsoft.Xaml.Behaviors" xmlns:local="clr-namespace:SunEyeVision.Plugin.Wpf.Native.Input.GateWay.Framework" xmlns:appsXml="clr-namespace:SunEyeVision.SourceCommon.GateWay.Localization;assembly=SunEyeVision.SourceCommon" xmlns:controls="clr-namespace:SunEyeVision.SourceCommon.Controls;assembly=SunEyeVision.SourceControls" Loaded="UserControl_Loaded">
+  <FrameworkElement.Resources>
+    <ResourceDictionary>
+      <ResourceDictionary.MergedDictionaries>
+        <ResourceDictionary Source="/GateWay.Xml;component/Styles/ButtonStyle/NormalButtonStyle.xaml" />
+        <ResourceDictionary Source="/GateWay.Xml;component/Styles/ButtonStyle/RadioButtonStyle.xaml" />
+        <ResourceDictionary Source="/GateWay.Xml;component/Styles/ButtonStyle/ToggleButtonStyle.xaml" />
+        <ResourceDictionary Source="/GateWay.Xml;component/Styles/ComboBoxStyle/ComboBoxStyle.xaml" />
+        <ResourceDictionary Source="/GateWay.Xml;component/Styles/MenuStyle/MenuStyle.xaml" />
+      </ResourceDictionary.MergedDictionaries>
+      <HierarchicalDataTemplate x:Key="MenueDataTemplate" ItemsSource="{Binding MenuItems}">
+        <TextBlock VerticalAlignment="Center" HorizontalAlignment="Center" Text="{appsXml:ResourceBinding Name}" />
+      </HierarchicalDataTemplate>
+      <Style x:Key="BtnSave" TargetType="{x:Type Button}">
+        <Setter Property="FontSize" Value="15" />
+        <Setter Property="FrameworkElement.Cursor" Value="Hand" />
+        <Setter Property="Template">
+          <Setter.Value>
+            <ControlTemplate TargetType="{x:Type Button}">
+              <Grid>
+                <Grid.ColumnDefinitions>
+                  <ColumnDefinition Width="auto" />
+                  <ColumnDefinition />
+                </Grid.ColumnDefinitions>
+                <Image Name="fore" Width="36" Height="36" Source="/SunEyeVision.Plugin.Wpf;component/Controls/Native/Input/GateWay/Framework/Resources/toolbarSave_normal.png" />
+                <ContentPresenter Name="contentPresenter" Grid.Column="1" Focusable="False" HorizontalAlignment="Left" Margin="{TemplateBinding Control.Padding}" RecognizesAccessKey="True" SnapsToDevicePixels="{TemplateBinding UIElement.SnapsToDevicePixels}" VerticalAlignment="{TemplateBinding Control.VerticalContentAlignment}" />
+              </Grid>
+              <ControlTemplate.Triggers>
+                <Trigger Property="UIElement.IsMouseOver" Value="True">
+                  <Setter TargetName="fore" Property="Image.Source" Value="/SunEyeVision.Plugin.Wpf;component/Controls/Native/Input/GateWay/Framework/Resources/toolbarSave_normal.png" />
+                </Trigger>
+                <Trigger Property="IsPressed" Value="True">
+                  <Setter TargetName="fore" Property="Image.Source" Value="/SunEyeVision.Plugin.Wpf;component/Controls/Native/Input/GateWay/Framework/Resources/toolbarSave_normal.png" />
+                </Trigger>
+                <Trigger Property="IsEnabled" Value="False">
+                  <Setter TargetName="fore" Property="Image.Source" Value="/SunEyeVision.Plugin.Wpf;component/Controls/Native/Input/GateWay/Framework/Resources/toolbarSave_disable.png" />
+                </Trigger>
+              </ControlTemplate.Triggers>
+            </ControlTemplate>
+          </Setter.Value>
+        </Setter>
+      </Style>
+    </ResourceDictionary>
+  </FrameworkElement.Resources>
+  <Grid Height="34">
+    <Grid.ColumnDefinitions>
+      <ColumnDefinition Width="224" />
+      <ColumnDefinition Width="*" />
+    </Grid.ColumnDefinitions>
+    <Grid.RowDefinitions>
+      <RowDefinition Height="*" />
+    </Grid.RowDefinitions>
+    <Panel.Background>
+      <LinearGradientBrush EndPoint="0.5,1" StartPoint="0.5,0">
+        <GradientStop Color="#383838" Offset="0.3" />
+        <GradientStop Color="#383838" Offset="0.86" />
+        <GradientStop Color="#383838" Offset="1" />
+      </LinearGradientBrush>
+    </Panel.Background>
+    <UIElement.Effect>
+      <DropShadowEffect Color="#0F101F" BlurRadius="6" Opacity="0.4" ShadowDepth="4" />
+    </UIElement.Effect>
+    <StackPanel Grid.Column="0" Grid.Row="0" Orientation="Horizontal">
+      <TextBlock Text="通信网关" FontSize="15" Foreground="#FFFFFFFF" VerticalAlignment="Center" Margin="10,0,0,0" />
+    </StackPanel>
+    <Rectangle Grid.ColumnSpan="2" Height="2" Margin="0,1,0,0" VerticalAlignment="Top" />
+    <Grid Row="0" ColumnSpan="2" Background="#00FFFFFF" MouseLeftButtonDown="Grid_MouseLeftButtonDown" />
+    <Menu Name="menu" Grid.Column="1" VerticalAlignment="Stretch" Margin="0,3,0,1" Style="{StaticResource NormalMenuStyle}" ItemTemplate="{StaticResource MenueDataTemplate}" ItemContainerStyle="{StaticResource NormalMenuItemStyle}" Background="#00FFFFFF" FontSize="14" HorizontalAlignment="Left" ItemsSource="{Binding MenuSource.MenuItems}" />
+    <Grid Column="1">
+      <Grid.RowDefinitions>
+        <RowDefinition Height="28" />
+        <RowDefinition Height="*" />
+      </Grid.RowDefinitions>
+      <StackPanel Orientation="Horizontal" Grid.Column="1" HorizontalAlignment="Right" VerticalAlignment="Center">
+        <Button Style="{StaticResource BtnMinimize}" Margin="3,0,3,0" ToolTip="{DynamicResource 最小化}" Width="30" Height="30" Visibility="Collapsed" Click="BtnMinimizeClick" />
+        <Button Style="{StaticResource BtnMaximize}" Margin="3,0,3,0" Width="30" Height="30" Background="#CC119EDA" Visibility="Collapsed" Click="BtnMaxmizeClick" />
+        <Button Style="{StaticResource BtnClose}" Margin="3,0,3,0" ToolTip="{DynamicResource 关闭Close}" Width="30" Height="30" Background="#CC119EDA" Click="BtnCloseClick" />
+      </StackPanel>
+    </Grid>
+  </Grid>
+</UserControl>

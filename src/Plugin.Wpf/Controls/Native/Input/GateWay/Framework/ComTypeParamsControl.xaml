@@ -1,0 +1,37 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<UserControl x:Class="SunEyeVision.Plugin.Wpf.Native.Input.GateWay.Framework.ComTypeParamsControl" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" xmlns:d="http://schemas.microsoft.com/expression/blend/2008" xmlns:tab="clr-namespace:SunEyeVision.Plugin.Wpf.Native.Input.GateWay.ParamTab" xmlns:ParamControl="clr-namespace:SunEyeVision.Plugin.Wpf.Native.Input.GateWay.XmlUI" xmlns:local="clr-namespace:SunEyeVision.Plugin.Wpf.Native.Input.GateWay.Framework">
+  <Grid Name="myGrid">
+    <Grid.ColumnDefinitions>
+      <ColumnDefinition Width="1*" />
+      <ColumnDefinition Width="0*" />
+    </Grid.ColumnDefinitions>
+    <Grid.RowDefinitions>
+      <RowDefinition Height="*" />
+      <RowDefinition Height="auto" />
+    </Grid.RowDefinitions>
+    <tab:ParamsTabControlPanal DataContext="{Binding ItemsSource, RelativeSource={RelativeSource Mode=FindAncestor, AncestorType=local:ComTypeParamsControl}}" />
+    <Border Grid.Row="1" Grid.ColumnSpan="2" Background="#E4E5E7" CornerRadius="0,0,2,2">
+      <ItemsControl Height="32" ItemsSource="{Binding ItemsSource.BottomExcuteButtonsA, RelativeSource={RelativeSource Mode=FindAncestor, AncestorType=local:ComTypeParamsControl}}">
+        <ItemsControl.ItemsPanel>
+          <ItemsPanelTemplate>
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,4,14,4" />
+          </ItemsPanelTemplate>
+        </ItemsControl.ItemsPanel>
+        <ItemsControl.ItemTemplate>
+          <DataTemplate>
+            <ParamControl:ParamUserControl Margin="0,0,0,0" />
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+        <FrameworkElement.Style>
+          <Style TargetType="{x:Type ItemsControl}">
+            <Style.Triggers>
+              <DataTrigger Binding="{Binding ItemsSource.BottomExcuteButtonsA, RelativeSource={RelativeSource Mode=FindAncestor, AncestorType=local:ComTypeParamsControl}}" Value="{x:Null}">
+                <Setter Property="Visibility" Value="Collapsed" />
+              </DataTrigger>
+            </Style.Triggers>
+          </Style>
+        </FrameworkElement.Style>
+      </ItemsControl>
+    </Border>
+  </Grid>
+</UserControl>

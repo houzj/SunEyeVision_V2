@@ -1,3 +1,12 @@
+**2026-12-01 变量增删写回端到端打通（实测通过）**：
+- 实测链路：空白方案 → 打开「全局变量管理」（迁移版）→ 点「添加变量」→ 表格出现 `var0 / int / 0`（共 1 条）→ 关闭窗口 →
+  重新打开，「全局变量管理」列表里 `var0` 仍在（截图 `Release/_validation/gv-add-4.png`、`gv-persist-1.png`）。
+  即“窗口编辑 → `dialog.Items` → 草稿管线 → `CommitEdit` → 宿主方案模型”整条链通了，且无异常日志。
+- 说明：上一节记录的 `加载失败 IMVS_EC_INVALID_HANDLE` 是修复端口 IO 信息托管化之前截的旧图，修复后不再出现。
+- 遗留小问题：写回后重新打开，新增变量的**类型列显示为空**（值 `0` 正常、名称正常），
+  说明类型字段在写回或回读时丢了一次（`GlobalVariable.Type` ↔ 窗口 `Type`/`DisplayType` 的对应还需核对）。
+- 验证：全量 Release 0 错误；临时调试日志已还原。
+
 **2026-12-01 端口 IO 信息托管化，AddVar 越过第一道原生关口**：
 - 用临时探针抓到 `AddVar` 的失败链（探针已还原）：
   `VariableManager.AddVar`（`VariableManager.cs:977`）→ `AddIoByType`(3944) → `AddLeafIO`(3963) →

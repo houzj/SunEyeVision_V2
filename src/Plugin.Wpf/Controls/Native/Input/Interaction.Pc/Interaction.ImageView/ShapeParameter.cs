@@ -1,5 +1,5 @@
 using System.ComponentModel;
-using Hik.Xml;
+using SunEyeVision.SourceCommon.Xml;
 
 namespace SunEyeVision.Plugin.Wpf.Native.Input.Interaction.ImageView;
 

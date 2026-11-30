@@ -7,11 +7,11 @@ using System.Windows;
 using System.Windows.Media;
 using SunEyeVision.Plugin.Wpf.Native.Dependencies.WriteableBitmapEx;
 using System.Windows.Media.Imaging;
-using Apps.Data;
+using SunEyeVision.SourceCommon.Data;
 using SunEyeVision.Plugin.Wpf.Native.Dependencies.PlatformInterop.Common;
 using SunEyeVision.Plugin.Wpf.Native.Dependencies.View.Utility;
 using SunEyeVision.Plugin.Wpf.Native.Display.ViewUtility;
-using SunEyeVision.Plugin.Wpf.Native.Dependencies.PresentationControls.Interface;
+using SunEyeVision.SourceContracts;
 
 namespace SunEyeVision.Plugin.Wpf.Native.Input.Interaction.ImageView;
 

@@ -285,7 +285,16 @@ public partial class SquareArea : UserControl, IArea, INotifyPropertyChanged, IC
 
 	private void ChangeTX()
 	{
-		// Polygon/path point synchronization remains pending until those original controls are migrated.
+		if (Container is HikPolygon hikPolygon)
+		{
+			X = ((double)TX + 0.5) * hikPolygon.owner.Radio - hikPolygon.OriginPoint.X;
+			hikPolygon.polygon.Points[Index] = new Point(X, Y);
+		}
+		if (Container is HikPath hikPath)
+		{
+			X = ((double)TX + 0.5) * hikPath.owner.Radio - hikPath.OriginPoint.X;
+			hikPath.Path.Points[Index] = new Point(X, Y);
+		}
 	}
 
 	private static void OnTYChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
@@ -295,7 +304,16 @@ public partial class SquareArea : UserControl, IArea, INotifyPropertyChanged, IC
 
 	private void ChangeTY()
 	{
-		// Polygon/path point synchronization remains pending until those original controls are migrated.
+		if (Container is HikPolygon hikPolygon)
+		{
+			Y = ((double)TY + 0.5) * hikPolygon.owner.Radio - hikPolygon.OriginPoint.Y;
+			hikPolygon.polygon.Points[Index] = new Point(X, Y);
+		}
+		if (Container is HikPath hikPath)
+		{
+			Y = ((double)TY + 0.5) * hikPath.owner.Radio - hikPath.OriginPoint.Y;
+			hikPath.Path.Points[Index] = new Point(X, Y);
+		}
 	}
 
 	private static void OnXChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
@@ -310,6 +328,14 @@ public partial class SquareArea : UserControl, IArea, INotifyPropertyChanged, IC
 		{
 			SetValue(Canvas.LeftProperty, num);
 		}
+		if (Container is HikPolygon hikPolygon)
+		{
+			TX = (float)((X + hikPolygon.OriginPoint.X) / hikPolygon.owner.Radio - 0.5);
+		}
+		if (Container is HikPath hikPath)
+		{
+			TX = (float)((X + hikPath.OriginPoint.X) / hikPath.owner.Radio - 0.5);
+		}
 	}
 
 	private static void OnYChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
@@ -323,6 +349,14 @@ public partial class SquareArea : UserControl, IArea, INotifyPropertyChanged, IC
 		if (!double.IsInfinity(num))
 		{
 			SetValue(Canvas.TopProperty, num);
+		}
+		if (Container is HikPolygon hikPolygon)
+		{
+			TY = (float)((Y + hikPolygon.OriginPoint.Y) / hikPolygon.owner.Radio - 0.5);
+		}
+		if (Container is HikPath hikPath)
+		{
+			TY = (float)((Y + hikPath.OriginPoint.Y) / hikPath.owner.Radio - 0.5);
 		}
 	}
 
@@ -381,4 +415,3 @@ public partial class SquareArea : UserControl, IArea, INotifyPropertyChanged, IC
 		}
 	}
 }
-

@@ -2,9 +2,9 @@ using System.ComponentModel;
 using System.Windows;
 using System.Windows.Input;
 using System.Xml;
-using Apps.Interface;
-using Hik.Xml;
-using SunEyeVision.Plugin.Wpf.Native.Dependencies.PresentationControls.RenderInterface;
+using SunEyeVision.SourceCommon.Interface;
+using SunEyeVision.SourceCommon.Xml;
+using SunEyeVision.SourceContracts;
 
 namespace SunEyeVision.Plugin.Wpf.Native.Input.Interaction.ImageView;
 

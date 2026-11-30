@@ -1,3 +1,13 @@
+**2026-11-30 框架层：补 CodeManager，摸清画布块真实依赖链（N1 暂缓）**：
+- 反编译 `VM.User.dll`（ilspycmd，源在 `Applications/myLibs/VM.User.dll`）→ `docs/07-工具逆向/decompiled/Managed/VM.User.Project/`，共 3 类型 341 行；按映射 `VM.User → SourceModel.Model` 迁入 `AccessUser`/`AccessUserInfo`/`CodeManager`（提交 `35ff192da`），`SourceModel.csproj` 补 `System.Management 11.0.0`。
+- 探针结论：`ToolBox`/`ToolItemGrid`/`DiagramItem`/`ItemsPage`/`Connector`/`Connection`/`DiagramPage` 整簇试转正，C# 侧缺口只剩三类且全在簇外：
+  ① `CanvasCommentInfo` 是自造名，原件为 `VMCommentInfo`（`CommentBox.cs:103`），4 处引用应改回；
+  ② pending 未跟上归位的 using：`ToolBoxData`→`SourceCommon.Controls.Data`、`DiagramEventArgs`→`WindowUtilities.Extern`、`ColorThemesResourceDictionary`→`SourceCommon.ColorFun`（`Plugin.Wpf.Themes.Palettes` 是自写 55 行副本）、`AppLocalizationService`→`SourceCommon.Localization`（只有它有 `LanguageChangeEvent`）；
+  ③ `PathFinder` 需恢复原件三参 `GetConnectionLine(DiagramItem, Point, int)`（已设计为 `BuildConnectionLine` 内核 + 4 参/3 参两个薄适配）。
+- 阻断：装饰器族 11 类型（#114）引用 `RenderControlBase`、`ModuleResultView`、`ParamsTabControlBase`，三者都是结果视图/参数页块的大控件 → 画布块不能先合拢。已回退整簇转正（112 个 pending 未变），把顺序写进 #105/#114。
+- 正确顺序：结果视图块（#59/#61）与参数页块（#139）→ #114 装饰器族 → #105 画布核心 → #140 其余。
+- 验证：`Plugin.Wpf` Debug `-t:Rebuild`、`SunEyeVision.slnx` Release `-t:Rebuild` 均 0 错误。
+
 **2026-11-30 框架层整块迁移：扩展装饰框架真源收口（#146 完成）**：
 - 问题：`Apps.UIHelper.Service` 闭包 26 个类型中 21 个此前被 #113 迁到 `WorkspaceControls.Base`、5 个缺失由自写替身顶替；`Apps.UIHelper.Extern` 的 `UIHelper`/`UIExtern` 在 `Interop.Windows`、`WorkspaceControls.Base` 各有一份副本。14 个 pending 画布文件却按 `WindowUtilities.Service/Extern` 写 using，一转正就撞"命名空间不存在/类型二义"（#140 第二批 101 文件 408 错误的直接原因）。
 - 处置：①补齐 5 个原件（`DefaultExtension`/`DefaultExtensionServer`/`AdornerProvider`/`MouseOverExtensionServer`/`ExtensionGrid`）；②21+5 个 Service 类型整体归位 `src/Plugin.Wpf/Controls/Native/Dependencies/WindowUtilities/Service/`，命名空间 `SunEyeVision.Plugin.Wpf.Native.Dependencies.WindowUtilities.Service`，与映射表一致；③删除自写 `AdornerFramework.cs`、`ExtensionItemFramework.cs`、`CanvasEditingContracts.cs`（已由原厂 `VMControls.Data.ToolBoxData` 顶替，零引用）；④`DragDropAdorner` 换原厂实现（原件用 `GetDesiredTransform` + `AdornerLayer.Update`，自写版用 Arrange 偏移，拖拽跟随语义不同），新增 `ShowMessage`/`EndEventArgs`/`EndEventHandler`，`DiagramEventArgs` 归位 Extern；⑤`UIHelper`/`UIExtern` 收敛为 Extern 单份。

@@ -1,4 +1,4 @@
-using SunEyeVision.Plugin.Contracts;
+﻿using SunEyeVision.Plugin.Contracts;
 
 namespace SunEyeVision.Tool.CircleCircleMeasure.Runtime;
 
@@ -125,11 +125,11 @@ public static class CircleCircleMeasureFields
             PairMinimum: pair is null ? null : angle ? AngleMinimum : 0d,
             PairMaximum: pair is null ? null : angle ? AngleMaximum : MaximumLimit,
             PairDisplayName: pair is null ? null : def.Name.Replace("下限", "") + "范围",
-            AllowReference: false, BooleanTips: def.Type == Boolean ? new("已启用", "未启用") : null);
-        // 原厂 DisplayType：成对→Bettween；布尔→BooleanTips（本工具布尔都带启用/未启用提示）。
+            AllowReference: false);
+        // 原厂 DisplayType：成对→Bettween；布尔→Boolean（原厂 AlgorithmTab 里本工具布尔是普通 <Boolean>，无提示文案）。
         var displayType = pair is not null
             ? def.Type == Integer ? DeclaredFieldTemplateKey.IntegerBettween : DeclaredFieldTemplateKey.FloatBettween
-            : def.Type == Boolean ? DeclaredFieldTemplateKey.BooleanTips
+            : def.Type == Boolean ? DeclaredFieldTemplateKey.Boolean
             : def.Type == Integer ? DeclaredFieldTemplateKey.Integer
             : DeclaredFieldTemplateKey.Float;
         return new FieldPresentation(def.Id, def.Name, def.Section, def.Order,

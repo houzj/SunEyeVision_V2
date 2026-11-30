@@ -1,4 +1,4 @@
-using SunEyeVision.Plugin.Contracts;
+﻿using SunEyeVision.Plugin.Contracts;
 
 namespace SunEyeVision.Tool.MachineLearningClassifier.Runtime;
 
@@ -88,17 +88,17 @@ public static class MachineLearningClassifierFields
     }, Array.Empty<Port>(), new ToolPresentation(new[]
     {
         new FieldPresentation(LoadModelPath, "加载模型", ModelSection, 0, FieldEditorKind.FolderPath, null, null, DeclaredFieldTemplateKey.FolderPath) { Layout = new(TrainPage, ModelSection) },
-        new FieldPresentation(SaveModelDataEnable, "保存模型数据", ModelSection, 1, FieldEditorKind.Scalar, null, null, DeclaredFieldTemplateKey.BooleanTips) { Layout = new(TrainPage, ModelSection, AllowReference: false, BooleanTips: new("已启用", "未启用")) },
+        new FieldPresentation(SaveModelDataEnable, "保存模型数据", ModelSection, 1, FieldEditorKind.Scalar, null, null, DeclaredFieldTemplateKey.Boolean) { Layout = new(TrainPage, ModelSection, AllowReference: false) },
         new FieldPresentation(ClassifyType, "分类方式", SvmSection, 2, FieldEditorKind.Choice, ClassifyTypeKeys, ClassifyTypeKeys.Zip(ClassifyTypeLabels).ToDictionary(p => p.First, p => p.Second, StringComparer.Ordinal), DeclaredFieldTemplateKey.Enumeration) { Layout = new(TrainPage, SvmSection, AllowReference: false) },
         new FieldPresentation(SvmMaxIter, "最大迭代次数", SvmSection, 3, FieldEditorKind.Scalar, null, null, DeclaredFieldTemplateKey.Integer) { Layout = new(TrainPage, SvmSection, Minimum: 10, Maximum: 100000, DecimalPlaces: 0, Increment: 1, AllowReference: false) },
         new FieldPresentation(SvmEsp, "精度阈值", SvmSection, 4, FieldEditorKind.Scalar, null, null, DeclaredFieldTemplateKey.Integer) { Layout = new(TrainPage, SvmSection, Minimum: 1, Maximum: 100000, DecimalPlaces: 0, Increment: 1, AllowReference: false) },
-        new FieldPresentation(TextureFeature, "纹理特征", TextureSection, 10, FieldEditorKind.Scalar, null, null, DeclaredFieldTemplateKey.BooleanTips) { Layout = new(TrainPage, TextureSection, AllowReference: false, BooleanTips: new("已启用", "未启用")) },
+        new FieldPresentation(TextureFeature, "纹理特征", TextureSection, 10, FieldEditorKind.Scalar, null, null, DeclaredFieldTemplateKey.Boolean) { Layout = new(TrainPage, TextureSection, AllowReference: false) },
         new FieldPresentation(HogFeature, "HOG 特征", TextureSection, 11, FieldEditorKind.Scalar, null, null, DeclaredFieldTemplateKey.Boolean) { Layout = new(TrainPage, TextureSection, new(TextureFeature, true), AllowReference: false) },
         new FieldPresentation(LbpFeature, "LBP 特征", TextureSection, 12, FieldEditorKind.Scalar, null, null, DeclaredFieldTemplateKey.Boolean) { Layout = new(TrainPage, TextureSection, new(TextureFeature, true), AllowReference: false) },
         new FieldPresentation(GlcmFeature, "GLCM 特征", TextureSection, 13, FieldEditorKind.Scalar, null, null, DeclaredFieldTemplateKey.Boolean) { Layout = new(TrainPage, TextureSection, new(TextureFeature, true), AllowReference: false) },
         new FieldPresentation(EdgeFeature, "边缘特征", TextureSection, 14, FieldEditorKind.Scalar, null, null, DeclaredFieldTemplateKey.Boolean) { Layout = new(TrainPage, TextureSection, new(TextureFeature, true), AllowReference: false) },
         new FieldPresentation(PolarFeature, "极性特征", TextureSection, 15, FieldEditorKind.Scalar, null, null, DeclaredFieldTemplateKey.Boolean) { Layout = new(TrainPage, TextureSection, new(TextureFeature, true), AllowReference: false) },
-        new FieldPresentation(GrayFeature, "灰度特征", GraySection, 20, FieldEditorKind.Scalar, null, null, DeclaredFieldTemplateKey.Boolean) { Layout = new(TrainPage, GraySection, AllowReference: false, BooleanTips: new("已启用", "未启用")) },
+        new FieldPresentation(GrayFeature, "灰度特征", GraySection, 20, FieldEditorKind.Scalar, null, null, DeclaredFieldTemplateKey.Boolean) { Layout = new(TrainPage, GraySection, AllowReference: false) },
         new FieldPresentation(GrayRangeFeature, "灰度范围", GraySection, 21, FieldEditorKind.Scalar, null, null, DeclaredFieldTemplateKey.Boolean) { Layout = new(TrainPage, GraySection, new(GrayFeature, true), AllowReference: false) },
         new FieldPresentation(GrayMeanFeature, "灰度均值", GraySection, 22, FieldEditorKind.Scalar, null, null, DeclaredFieldTemplateKey.Boolean) { Layout = new(TrainPage, GraySection, new(GrayFeature, true), AllowReference: false) },
         new FieldPresentation(GrayDeviationFeature, "灰度方差", GraySection, 23, FieldEditorKind.Scalar, null, null, DeclaredFieldTemplateKey.Boolean) { Layout = new(TrainPage, GraySection, new(GrayFeature, true), AllowReference: false) },
@@ -107,10 +107,10 @@ public static class MachineLearningClassifierFields
         new FieldPresentation(GrayProjHorFeature, "水平投影", GraySection, 26, FieldEditorKind.Scalar, null, null, DeclaredFieldTemplateKey.Boolean) { Layout = new(TrainPage, GraySection, new(GrayFeature, true), AllowReference: false) },
         new FieldPresentation(GrayProjVertFeature, "垂直投影", GraySection, 27, FieldEditorKind.Scalar, null, null, DeclaredFieldTemplateKey.Boolean) { Layout = new(TrainPage, GraySection, new(GrayFeature, true), AllowReference: false) },
         new FieldPresentation(GrayHis, "灰度直方图", GraySection, 28, FieldEditorKind.Scalar, null, null, DeclaredFieldTemplateKey.Boolean) { Layout = new(TrainPage, GraySection, new(GrayFeature, true), AllowReference: false) },
-        new FieldPresentation(NumLimitEnable, "数量判断", LimitSection, 30, FieldEditorKind.Scalar, null, null, DeclaredFieldTemplateKey.BooleanTips) { Layout = new(RunPage, LimitSection, AllowReference: false, BooleanTips: new("已启用", "未启用")) },
+        new FieldPresentation(NumLimitEnable, "数量判断", LimitSection, 30, FieldEditorKind.Scalar, null, null, DeclaredFieldTemplateKey.Boolean) { Layout = new(RunPage, LimitSection, AllowReference: false) },
         new FieldPresentation(NumLimitLow, "数量下限", LimitSection, 31, FieldEditorKind.Scalar, null, null, DeclaredFieldTemplateKey.IntegerBettween) { Layout = new(RunPage, LimitSection, new(NumLimitEnable, true), PairWith: NumLimitHigh, Minimum: 0, Maximum: 99999, DecimalPlaces: 0, Increment: 1, PairMinimum: 0, PairMaximum: 99999, PairDisplayName: "数量范围", AllowReference: false) },
         new FieldPresentation(NumLimitHigh, "数量上限", LimitSection, 32, FieldEditorKind.Scalar, null, null, DeclaredFieldTemplateKey.Integer) { Layout = new(RunPage, LimitSection, new(NumLimitEnable, true), Minimum: 0, Maximum: 99999, DecimalPlaces: 0, Increment: 1, AllowReference: false) },
-        new FieldPresentation(LabelNameLimitEnable, "标签名判断", LimitSection, 33, FieldEditorKind.Scalar, null, null, DeclaredFieldTemplateKey.BooleanTips) { Layout = new(RunPage, LimitSection, AllowReference: false, BooleanTips: new("已启用", "未启用")) },
+        new FieldPresentation(LabelNameLimitEnable, "标签名判断", LimitSection, 33, FieldEditorKind.Scalar, null, null, DeclaredFieldTemplateKey.Boolean) { Layout = new(RunPage, LimitSection, AllowReference: false) },
         new FieldPresentation(LabelNameLimit, "标签名", LimitSection, 34, FieldEditorKind.Scalar, null, null, DeclaredFieldTemplateKey.String) { Layout = new(RunPage, LimitSection, new(LabelNameLimitEnable, true), AllowReference: false) }
     }));
 

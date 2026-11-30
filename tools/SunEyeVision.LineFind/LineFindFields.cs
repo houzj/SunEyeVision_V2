@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
@@ -135,10 +135,10 @@ public static class LineFindFields
         { Layout = new(RunPage, RunSection, NoHeader: true, AllowReference: true, Minimum: 1, Maximum: 50, DecimalPlaces: 0, Increment: 1) },
         new FieldPresentation(RayNum, "卡尺数量", RunSection, 4, FieldEditorKind.Scalar, null, null, DeclaredFieldTemplateKey.Integer)
         { Layout = new(RunPage, RunSection, NoHeader: true, AllowReference: false, Minimum: 2, Maximum: 1000, DecimalPlaces: 0, Increment: 1) },
-        new FieldPresentation(RevertFindOrient, "直线查找反向", RunSection, 5, FieldEditorKind.Scalar, null, null, DeclaredFieldTemplateKey.BooleanTips)
-        { Layout = new(RunPage, RunSection, NoHeader: true, AllowReference: false, BooleanTips: new("启用", "关闭")) },
-        new FieldPresentation(AngleNormalization, "角度归一化", RunSection, 6, FieldEditorKind.Scalar, null, null, DeclaredFieldTemplateKey.BooleanTips)
-        { Layout = new(RunPage, RunSection, NoHeader: true, AllowReference: false, BooleanTips: new("启用", "关闭")) },
+        new FieldPresentation(RevertFindOrient, "直线查找反向", RunSection, 5, FieldEditorKind.Scalar, null, null, DeclaredFieldTemplateKey.Boolean)
+        { Layout = new(RunPage, RunSection, NoHeader: true, AllowReference: false) },
+        new FieldPresentation(AngleNormalization, "角度归一化", RunSection, 6, FieldEditorKind.Scalar, null, null, DeclaredFieldTemplateKey.Boolean)
+        { Layout = new(RunPage, RunSection, NoHeader: true, AllowReference: false) },
         new FieldPresentation(RejectNum, "剔除点数", RunSection, 7, FieldEditorKind.Scalar, null, null, DeclaredFieldTemplateKey.Integer)
         { Layout = new(RunPage, RunSection, NoHeader: true, AllowReference: true, Minimum: 0, Maximum: 998, DecimalPlaces: 0, Increment: 1) },
         // 原厂 Expand 折叠区：底部「高级参数 ⌄」，5 行（13.6 实机）。
@@ -150,28 +150,28 @@ public static class LineFindFields
         { Layout = new(RunPage, AdvancedSection, AllowReference: false, Advanced: true) },
         new FieldPresentation(FitFun, "拟合方式", AdvancedSection, 23, FieldEditorKind.Choice, FitFunCodes, FitFunLabels, DeclaredFieldTemplateKey.Enumeration)
         { Layout = new(RunPage, AdvancedSection, AllowReference: false, Advanced: true) },
-        new FieldPresentation(LineAngleEnable, "角度拟合约束", AdvancedSection, 24, FieldEditorKind.Scalar, null, null, DeclaredFieldTemplateKey.BooleanTips)
-        { Layout = new(RunPage, AdvancedSection, AllowReference: false, Advanced: true, BooleanTips: new("启用", "关闭")) },
+        new FieldPresentation(LineAngleEnable, "角度拟合约束", AdvancedSection, 24, FieldEditorKind.Scalar, null, null, DeclaredFieldTemplateKey.Boolean)
+        { Layout = new(RunPage, AdvancedSection, AllowReference: false, Advanced: true) },
         // 原厂 LineAngleEnable 的触发器：True 时显示期望直线角度 / 直线角度容忍范围。
         new FieldPresentation(ExpectAngle, "期望直线角度", AdvancedSection, 25, FieldEditorKind.Scalar, null, null, DeclaredFieldTemplateKey.Float)
         { Layout = new(RunPage, AdvancedSection, new(LineAngleEnable, true), Advanced: true, Minimum: -180, Maximum: 180, DecimalPlaces: 2, Increment: 1) },
         new FieldPresentation(RotateTolerance, "直线角度容忍范围", AdvancedSection, 26, FieldEditorKind.Scalar, null, null, DeclaredFieldTemplateKey.Float)
         { Layout = new(RunPage, AdvancedSection, new(LineAngleEnable, true), Advanced: true, Minimum: 0, Maximum: 180, DecimalPlaces: 2, Increment: 1) },
         // ResultShow / 结果判断
-        new FieldPresentation(FitPointsLimitEnable, "拟合点数判断", JudgeSection, 30, FieldEditorKind.Scalar, null, null, DeclaredFieldTemplateKey.BooleanTips)
-        { Layout = new(ResultPage, JudgeSection, AllowReference: false, BooleanTips: new("启用", "关闭")) },
+        new FieldPresentation(FitPointsLimitEnable, "拟合点数判断", JudgeSection, 30, FieldEditorKind.Scalar, null, null, DeclaredFieldTemplateKey.Boolean)
+        { Layout = new(ResultPage, JudgeSection, AllowReference: false) },
         new FieldPresentation(FitPointsLimitLow, "拟合点数范围下限", JudgeSection, 31, FieldEditorKind.Scalar, null, null, DeclaredFieldTemplateKey.IntegerBettween)
         { Layout = new(ResultPage, JudgeSection, new(FitPointsLimitEnable, true), PairWith: FitPointsLimitHigh, Minimum: 2, Maximum: 99999, DecimalPlaces: 0, Increment: 1, PairMinimum: 2, PairMaximum: 99999, PairDisplayName: "拟合点数范围") },
         new FieldPresentation(FitPointsLimitHigh, "拟合点数范围上限", JudgeSection, 32, FieldEditorKind.Scalar, null, null, DeclaredFieldTemplateKey.Integer)
         { Layout = new(ResultPage, JudgeSection, new(FitPointsLimitEnable, true), Minimum: 2, Maximum: 99999, DecimalPlaces: 0, Increment: 1) },
-        new FieldPresentation(AngleLimitEnable, "角度判断", JudgeSection, 33, FieldEditorKind.Scalar, null, null, DeclaredFieldTemplateKey.BooleanTips)
-        { Layout = new(ResultPage, JudgeSection, AllowReference: false, BooleanTips: new("启用", "关闭")) },
+        new FieldPresentation(AngleLimitEnable, "角度判断", JudgeSection, 33, FieldEditorKind.Scalar, null, null, DeclaredFieldTemplateKey.Boolean)
+        { Layout = new(ResultPage, JudgeSection, AllowReference: false) },
         new FieldPresentation(AngleLimitLow, "角度范围下限", JudgeSection, 34, FieldEditorKind.Scalar, null, null, DeclaredFieldTemplateKey.FloatBettween)
         { Layout = new(ResultPage, JudgeSection, new(AngleLimitEnable, true), PairWith: AngleLimitHigh, Minimum: -180, Maximum: 180, DecimalPlaces: 2, Increment: 1, PairMinimum: -180, PairMaximum: 180, PairDisplayName: "角度范围") },
         new FieldPresentation(AngleLimitHigh, "角度范围上限", JudgeSection, 35, FieldEditorKind.Scalar, null, null, DeclaredFieldTemplateKey.Float)
         { Layout = new(ResultPage, JudgeSection, new(AngleLimitEnable, true), Minimum: -180, Maximum: 180, DecimalPlaces: 2, Increment: 1) },
-        new FieldPresentation(ScoreLimitEnable, "拟合误差判断", JudgeSection, 36, FieldEditorKind.Scalar, null, null, DeclaredFieldTemplateKey.BooleanTips)
-        { Layout = new(ResultPage, JudgeSection, AllowReference: false, BooleanTips: new("启用", "关闭")) },
+        new FieldPresentation(ScoreLimitEnable, "拟合误差判断", JudgeSection, 36, FieldEditorKind.Scalar, null, null, DeclaredFieldTemplateKey.Boolean)
+        { Layout = new(ResultPage, JudgeSection, AllowReference: false) },
         new FieldPresentation(ScoreLimitLow, "拟合误差范围下限", JudgeSection, 37, FieldEditorKind.Scalar, null, null, DeclaredFieldTemplateKey.FloatBettween)
         { Layout = new(ResultPage, JudgeSection, new(ScoreLimitEnable, true), PairWith: ScoreLimitHigh, Minimum: 0, Maximum: 9999, DecimalPlaces: 2, Increment: 1, PairMinimum: 0, PairMaximum: 9999, PairDisplayName: "拟合误差范围") },
         new FieldPresentation(ScoreLimitHigh, "拟合误差范围上限", JudgeSection, 38, FieldEditorKind.Scalar, null, null, DeclaredFieldTemplateKey.Float)

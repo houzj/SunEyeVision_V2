@@ -1,4 +1,4 @@
-using SunEyeVision.Plugin.Contracts;
+﻿using SunEyeVision.Plugin.Contracts;
 
 namespace SunEyeVision.Tool.PointPointMeasure.Runtime;
 
@@ -27,10 +27,10 @@ public static class PointPointMeasureFields
     private sealed record Definition(string Id, string Name, object Default, TypeRef Type,
         string Page, string Section, int Order, string? Gate = null, string? Pair = null, bool Angle = false)
     {
-        /// <summary>原厂 DisplayType：成对→Bettween；布尔→BooleanTips（本工具布尔都带启用/关闭提示）。</summary>
+        /// <summary>原厂 DisplayType：成对→Bettween；布尔→Boolean（原厂 AlgorithmTab 里本工具布尔是普通 &lt;Boolean&gt;，无提示文案）。</summary>
         internal string DisplayType => Pair is not null
             ? Type == Integer ? DeclaredFieldTemplateKey.IntegerBettween : DeclaredFieldTemplateKey.FloatBettween
-            : Type == Boolean ? DeclaredFieldTemplateKey.BooleanTips
+            : Type == Boolean ? DeclaredFieldTemplateKey.Boolean
             : Type == Integer ? DeclaredFieldTemplateKey.Integer
             : DeclaredFieldTemplateKey.Float;
     }
@@ -78,8 +78,7 @@ public static class PointPointMeasureFields
                 PairMinimum: def.Pair is null ? null : def.Angle ? AngleMinimum : 0d,
                 PairMaximum: def.Pair is null ? null : def.Angle ? AngleMaximum : DistanceMaximum,
                 PairDisplayName: def.Pair is null ? null : def.Name.Replace("下限", "") + "范围",
-                AllowReference: false,
-                BooleanTips: def.Type == Boolean ? new("已启用", "未启用") : null);
+                AllowReference: false);
             return new FieldPresentation(def.Id, def.Name, def.Section, def.Order, FieldEditorKind.Scalar,
                 null, null, def.DisplayType)
             { Layout = layout };

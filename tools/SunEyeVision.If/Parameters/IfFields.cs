@@ -1,4 +1,4 @@
-using SunEyeVision.Plugin.Contracts;
+﻿using SunEyeVision.Plugin.Contracts;
 
 namespace SunEyeVision.Tool.If.Runtime;
 
@@ -54,9 +54,9 @@ public static class IfFields
             inputs.Add(new Port(SourceField(index),Number,Required:false,Nullable:true,EditModes:FieldEditModes.Reference));
             inputs.Add(new Port(MinimumField(index),Number,EditModes:FieldEditModes.Constant));
             inputs.Add(new Port(MaximumField(index),Number,EditModes:FieldEditModes.Constant));
-            fields.Add(new FieldPresentation(EnabledField(index),"启用",section,index*10,FieldEditorKind.Scalar, null, null, DeclaredFieldTemplateKey.BooleanTips)
+            fields.Add(new FieldPresentation(EnabledField(index),"启用",section,index*10,FieldEditorKind.Scalar, null, null, DeclaredFieldTemplateKey.Boolean)
             {
-                Layout=new(Page,section,AllowReference:false,BooleanTips:new("已启用","未启用"))
+                Layout=new(Page,section,AllowReference:false)
             });
             fields.Add(new FieldPresentation(SourceField(index),"取值来源",section,index*10+1,FieldEditorKind.Scalar, null, null, DeclaredFieldTemplateKey.Reference)
             {

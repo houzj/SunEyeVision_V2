@@ -1,4 +1,4 @@
-using SunEyeVision.Plugin.Contracts;
+﻿using SunEyeVision.Plugin.Contracts;
 
 namespace SunEyeVision.Tool.DataClassification.Runtime;
 
@@ -51,8 +51,7 @@ public static class DataClassificationFields
         },
         new FieldPresentation(OpenMutex, "互斥分类", ClassificationSection, 2, FieldEditorKind.Scalar, null, null, DeclaredFieldTemplateKey.Boolean)
         {
-            Layout = new(SettingPage, ClassificationSection, AllowReference: false,
-                BooleanTips: new("已启用", "未启用"))
+            Layout = new(SettingPage, ClassificationSection, AllowReference: false)
         },
         new FieldPresentation(ClassificationSetting, "分类条件", ClassificationSection, 3, FieldEditorKind.Scalar, null, null, DeclaredFieldTemplateKey.String)
         {

@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
@@ -165,8 +165,8 @@ public static class CircleFindFields
         new FieldPresentation(RejectNum, "剔除点数", RunSection, 7, FieldEditorKind.Scalar, null, null, DeclaredFieldTemplateKey.Integer)
         { Layout = new(RunPage, RunSection, NoHeader: true, AllowReference: true, Minimum: 0, Maximum: 997, DecimalPlaces: 0, Increment: 1) },
         // Tab_Run Params / 定位与拟合
-        new FieldPresentation(CoarseDetectFlag, "初定位", RunSection, 8, FieldEditorKind.Scalar, null, null, DeclaredFieldTemplateKey.BooleanTips)
-        { Layout = new(RunPage, RunSection, NoHeader: true, AllowReference: false, BooleanTips: new("启用", "关闭")) },
+        new FieldPresentation(CoarseDetectFlag, "初定位", RunSection, 8, FieldEditorKind.Scalar, null, null, DeclaredFieldTemplateKey.Boolean)
+        { Layout = new(RunPage, RunSection, NoHeader: true, AllowReference: false) },
         // 13.12：下采样系数 / 圆定位敏感度只在「初定位」开启时出现。
         new FieldPresentation(CcdSampleScale, "下采样系数", RunSection, 9, FieldEditorKind.Scalar, null, null, DeclaredFieldTemplateKey.Integer)
         { Layout = new(RunPage, RunSection, new(CoarseDetectFlag, true), NoHeader: true, AllowReference: false, Minimum: 1, Maximum: 8, DecimalPlaces: 0, Increment: 1) },
@@ -182,32 +182,32 @@ public static class CircleFindFields
         new FieldPresentation(FitFun, "拟合方式", AdvancedSection, 23, FieldEditorKind.Choice, FitFunCodes, FitFunLabels, DeclaredFieldTemplateKey.Enumeration)
         { Layout = new(RunPage, AdvancedSection, AllowReference: false, Advanced: true) },
         // ResultShow / 结果判断（原厂 LimitEnable + FloatBettween/IntegerBettween）
-        new FieldPresentation(RadiusLimitEnable, "半径判断", JudgeSection, 24, FieldEditorKind.Scalar, null, null, DeclaredFieldTemplateKey.BooleanTips)
-        { Layout = new(ResultPage, JudgeSection, AllowReference: false, BooleanTips: new("启用", "关闭")) },
+        new FieldPresentation(RadiusLimitEnable, "半径判断", JudgeSection, 24, FieldEditorKind.Scalar, null, null, DeclaredFieldTemplateKey.Boolean)
+        { Layout = new(ResultPage, JudgeSection, AllowReference: false) },
         new FieldPresentation(RadiusLimitLow, "半径范围下限", JudgeSection, 25, FieldEditorKind.Scalar, null, null, DeclaredFieldTemplateKey.FloatBettween)
         { Layout = new(ResultPage, JudgeSection, new(RadiusLimitEnable, true), PairWith: RadiusLimitHigh, Minimum: 0, Maximum: 99999, DecimalPlaces: 2, Increment: 1, PairMinimum: 0, PairMaximum: 99999, PairDisplayName: "半径范围") },
         new FieldPresentation(RadiusLimitHigh, "半径范围上限", JudgeSection, 26, FieldEditorKind.Scalar, null, null, DeclaredFieldTemplateKey.Float)
         { Layout = new(ResultPage, JudgeSection, new(RadiusLimitEnable, true), Minimum: 0, Maximum: 99999, DecimalPlaces: 2, Increment: 1) },
-        new FieldPresentation(CenterXLimitEnable, "圆心X判断", JudgeSection, 27, FieldEditorKind.Scalar, null, null, DeclaredFieldTemplateKey.BooleanTips)
-        { Layout = new(ResultPage, JudgeSection, AllowReference: false, BooleanTips: new("启用", "关闭")) },
+        new FieldPresentation(CenterXLimitEnable, "圆心X判断", JudgeSection, 27, FieldEditorKind.Scalar, null, null, DeclaredFieldTemplateKey.Boolean)
+        { Layout = new(ResultPage, JudgeSection, AllowReference: false) },
         new FieldPresentation(CenterXLimitLow, "圆心X范围下限", JudgeSection, 28, FieldEditorKind.Scalar, null, null, DeclaredFieldTemplateKey.FloatBettween)
         { Layout = new(ResultPage, JudgeSection, new(CenterXLimitEnable, true), PairWith: CenterXLimitHigh, Minimum: -99999, Maximum: 99999, DecimalPlaces: 2, Increment: 1, PairMinimum: -99999, PairMaximum: 99999, PairDisplayName: "圆心X范围") },
         new FieldPresentation(CenterXLimitHigh, "圆心X范围上限", JudgeSection, 29, FieldEditorKind.Scalar, null, null, DeclaredFieldTemplateKey.Float)
         { Layout = new(ResultPage, JudgeSection, new(CenterXLimitEnable, true), Minimum: -99999, Maximum: 99999, DecimalPlaces: 2, Increment: 1) },
-        new FieldPresentation(CenterYLimitEnable, "圆心Y判断", JudgeSection, 30, FieldEditorKind.Scalar, null, null, DeclaredFieldTemplateKey.BooleanTips)
-        { Layout = new(ResultPage, JudgeSection, AllowReference: false, BooleanTips: new("启用", "关闭")) },
+        new FieldPresentation(CenterYLimitEnable, "圆心Y判断", JudgeSection, 30, FieldEditorKind.Scalar, null, null, DeclaredFieldTemplateKey.Boolean)
+        { Layout = new(ResultPage, JudgeSection, AllowReference: false) },
         new FieldPresentation(CenterYLimitLow, "圆心Y范围下限", JudgeSection, 31, FieldEditorKind.Scalar, null, null, DeclaredFieldTemplateKey.FloatBettween)
         { Layout = new(ResultPage, JudgeSection, new(CenterYLimitEnable, true), PairWith: CenterYLimitHigh, Minimum: -99999, Maximum: 99999, DecimalPlaces: 2, Increment: 1, PairMinimum: -99999, PairMaximum: 99999, PairDisplayName: "圆心Y范围") },
         new FieldPresentation(CenterYLimitHigh, "圆心Y范围上限", JudgeSection, 32, FieldEditorKind.Scalar, null, null, DeclaredFieldTemplateKey.Float)
         { Layout = new(ResultPage, JudgeSection, new(CenterYLimitEnable, true), Minimum: -99999, Maximum: 99999, DecimalPlaces: 2, Increment: 1) },
-        new FieldPresentation(FitErrorLimitEnable, "拟合误差判断", JudgeSection, 33, FieldEditorKind.Scalar, null, null, DeclaredFieldTemplateKey.BooleanTips)
-        { Layout = new(ResultPage, JudgeSection, AllowReference: false, BooleanTips: new("启用", "关闭")) },
+        new FieldPresentation(FitErrorLimitEnable, "拟合误差判断", JudgeSection, 33, FieldEditorKind.Scalar, null, null, DeclaredFieldTemplateKey.Boolean)
+        { Layout = new(ResultPage, JudgeSection, AllowReference: false) },
         new FieldPresentation(FitErrorLimitLow, "拟合误差范围下限", JudgeSection, 34, FieldEditorKind.Scalar, null, null, DeclaredFieldTemplateKey.FloatBettween)
         { Layout = new(ResultPage, JudgeSection, new(FitErrorLimitEnable, true), PairWith: FitErrorLimitHigh, Minimum: 0, Maximum: 100, DecimalPlaces: 2, Increment: 1, PairMinimum: 0, PairMaximum: 100, PairDisplayName: "拟合误差范围") },
         new FieldPresentation(FitErrorLimitHigh, "拟合误差范围上限", JudgeSection, 35, FieldEditorKind.Scalar, null, null, DeclaredFieldTemplateKey.Float)
         { Layout = new(ResultPage, JudgeSection, new(FitErrorLimitEnable, true), Minimum: 0, Maximum: 100, DecimalPlaces: 2, Increment: 1) },
-        new FieldPresentation(FitPointsLimitEnable, "拟合点数判断", JudgeSection, 36, FieldEditorKind.Scalar, null, null, DeclaredFieldTemplateKey.BooleanTips)
-        { Layout = new(ResultPage, JudgeSection, AllowReference: false, BooleanTips: new("启用", "关闭")) },
+        new FieldPresentation(FitPointsLimitEnable, "拟合点数判断", JudgeSection, 36, FieldEditorKind.Scalar, null, null, DeclaredFieldTemplateKey.Boolean)
+        { Layout = new(ResultPage, JudgeSection, AllowReference: false) },
         new FieldPresentation(FitPointsLimitLow, "拟合点数范围下限", JudgeSection, 37, FieldEditorKind.Scalar, null, null, DeclaredFieldTemplateKey.IntegerBettween)
         { Layout = new(ResultPage, JudgeSection, new(FitPointsLimitEnable, true), PairWith: FitPointsLimitHigh, Minimum: 3, Maximum: 99999, DecimalPlaces: 0, Increment: 1, PairMinimum: 3, PairMaximum: 99999, PairDisplayName: "拟合点数范围") },
         new FieldPresentation(FitPointsLimitHigh, "拟合点数范围上限", JudgeSection, 38, FieldEditorKind.Scalar, null, null, DeclaredFieldTemplateKey.Integer)

@@ -39,8 +39,11 @@ public sealed class RoiViewportEditScope : IRoiEditViewport, IDisposable
     internal static bool Supported(RoiEditItem row)
     {
         var kind = row.Geometry.Get<string>("kind");
-        return kind == "rectangle" || kind == "polygon" && (!row.Geometry.Contains("closed") || row.Geometry.Get<bool>("closed")) || kind == "annulus" &&
-            Math.Abs(Math.Abs(row.Geometry.Get<double>("end-radians") - row.Geometry.Get<double>("start-radians")) - 2 * Math.PI) <= 1e-9;
+        if (!RoiShapeCatalog.IsDrawable(kind)) return false;
+        if (kind == "polygon") return !row.Geometry.Contains("closed") || row.Geometry.Get<bool>("closed");
+        if (kind == "annulus")
+            return Math.Abs(Math.Abs(row.Geometry.Get<double>("end-radians") - row.Geometry.Get<double>("start-radians")) - 2 * Math.PI) <= 1e-9;
+        return true;
     }
     private bool Attach(out string error)
     {
@@ -69,8 +72,8 @@ public sealed class RoiViewportEditScope : IRoiEditViewport, IDisposable
     }
     private void OnDraw(RoiDrawRequest request)
     {
-        if (request.Kind is "rectangle" or "annulus" or "polygon") return;
-        _session?.CancelDraw(); StatusChanged?.Invoke("该形状没有可无损回写的正式参数模型；当前不开放绘制。");
+        if (RoiShapeCatalog.IsDrawable(request.Kind)) return;
+        _session?.CancelDraw(); StatusChanged?.Invoke("该形状尚无常驻投影与编辑入口；当前不开放绘制。");
     }
     // This producer currently edits only explicit geometry; it does not declare full-domain support.
     private IReadOnlyList<RoiGroupState> ReadGroupStates()=>Array.AsReadOnly(_groups.Concat(_scene.Select(row=>row.Group)).Distinct(StringComparer.Ordinal).Select(group=>new RoiGroupState(group,RoiCoverage.Explicit,RoiCoverage.Explicit)).ToArray());
@@ -140,8 +143,8 @@ public sealed class RoiViewportEditScope : IRoiEditViewport, IDisposable
     {
         error = "";
         if (!_groups.Contains(group)) { error = "继承来源不能写入本地区域。"; return false; }
-        if (kind is not ("rectangle" or "annulus" or "polygon"))
-        { error = "原件当前仅接入矩形、完整圆环及多边形的无损参数编辑。"; StatusChanged?.Invoke(error); return false; }
+        if (!RoiShapeCatalog.IsDrawable(kind))
+        { error = "该形状尚无常驻投影与编辑入口；当前不开放绘制。"; StatusChanged?.Invoke(error); return false; }
         _group = group;
         if (!Attach(out error)) return false;
         _session!.SetDrawingGroup(group);

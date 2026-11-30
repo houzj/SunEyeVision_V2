@@ -152,11 +152,10 @@ internal sealed partial class NativeRoiAttachment : INativeRoiEditLease
         var generation=_generation;CancelDrawing(false);
         if(_disposed||!IsCurrent||generation!=_generation||!ReferenceEquals(session,_session)||!session.IsCurrent||!ReferenceEquals(session.ActiveDraw,request)||_frame?.Frame!=request.Stamp.Frame)return;
         _drawOwner=session;_drawRequest=request;
-        var type=request.Kind switch
-        {
-            "rectangle"=>typeof(INormalizedRectROI),"annulus"=>typeof(INormalizedCircleROI),
-            "sector"=>typeof(INormalizedSectorROI),"polygon"=>typeof(INormalizedPolygonROI),_=>throw new NotSupportedException()
-        };
+        // 形状 → 归一化接口统一由 RoiShapeCatalog 给出（单一真源），不再在这里维护白名单；
+        // 没有绘制控件的形状由 catalog 返回 null，下面显式报错而不是静默降级。
+        var type=RoiShapeCatalog.InterfaceType(request.Kind)
+            ??throw new NotSupportedException("该 ROI 形状尚未接入绘制控件："+request.Kind);
         NativeView.PrepareNativeRoi(type,()=>!_disposed&&IsCurrent&&generation==_generation&&ReferenceEquals(_session,session)&&ReferenceEquals(_drawRequest,request)&&ReferenceEquals(session.ActiveDraw,request)&&IsCurrent&&generation==_generation&&ReferenceEquals(session.ActiveDraw,request));
     }
     private bool StartDrawing(ROIItemsPage page,System.Windows.Point start)

@@ -213,8 +213,10 @@ public sealed partial class NativeRoiSession : INotifyPropertyChanged,IDisposabl
     {
         RoiGeometryEditing.Validate(geometry);
         var kind=geometry.Get<string>("kind");
-        if(kind is not ("rectangle" or "sector" or "annulus" or "polygon"))
-            throw new NotSupportedException("当前原组合接纳矩形、完整圆环、扇形及多边形。");
+        // 形状集合以 RoiShapeCatalog 为单一真源（原厂 GetRoiModelType 的覆盖面，ROISelecter.cs:1863-1872）。
+        // 之前这里只放行矩形/圆环/扇形/多边形，导致卡尺能选中、能绘制，却在提交时被拒。
+        if(!RoiGeometryEditing.Kinds.Contains(kind))throw new NotSupportedException("区域几何类型未定义："+kind);
+        if(!RoiShapeCatalog.IsDrawable(kind))throw new NotSupportedException("该形状尚无常驻投影与编辑入口："+kind);
         // Partial annuli retain their exact identity and use the six-field Sector projection.
         // Full annuli still use the original four-field SectorRing; inherited annuli remain read-only.
     }

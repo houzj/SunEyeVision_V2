@@ -153,7 +153,19 @@ public sealed class CanvasNodeVisualAdapter : INotifyPropertyChanged
     public IReadOnlyList<CanvasNodeLinkSource> DisLinkTo => Node.DisLinkTo;
 
     /// <summary>画布注入的节点操作实现；未注入时所有菜单命令为 null（菜单项随之禁用，不伪造可用状态）。</summary>
-    public ICanvasNodeCommands? Commands { get; set; }
+    public ICanvasNodeCommands? Commands
+    {
+        get => _commands;
+        set
+        {
+            if (ReferenceEquals(_commands, value)) return;
+            _commands = value;
+            // 菜单项的命令是惰性创建的，注入后必须通知一次，否则已经求值过的绑定会一直拿到 null。
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(null));
+        }
+    }
+
+    private ICanvasNodeCommands? _commands;
 
     // —— 原厂菜单命令（diagramitemtemplate.xaml:801-925 逐项绑定） ——
 

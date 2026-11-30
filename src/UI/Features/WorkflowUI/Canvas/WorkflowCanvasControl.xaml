@@ -27,6 +27,11 @@
                与 InteractionContextMenu 的样式都在这里取。 -->
           <ResourceDictionary Source="/SunEyeVision.Plugin.Wpf;component/Themes/Native/Display/PresentationControls/styles/MenuItemStyle.xaml"/>
         </ResourceDictionary.MergedDictionaries>
+        <!-- 画布作用域覆盖应用级 MenuItem 隐式样式：App 级那条（MenuStyleResources.xaml:71 的
+             ThemeMenuItemStyle）按深色主题设了小字号与浅色前景。原厂 NormalOperateMenu 里只有「删除」
+             一项没有内联 Style，会落回隐式样式，于是它字号更小、颜色发灰、与其他项不对齐。
+             这里置空隐式样式，让所有菜单项统一走原厂组件模板。 -->
+        <Style TargetType="{x:Type MenuItem}" BasedOn="{x:Null}"/>
         <convertersPath:SmartPathConverter x:Key="SmartPathConverter"/>
         <convertersPath:SmartPathMultiConverter x:Key="SmartPathMultiConverter"/>
         <convertersUI:BoolToVisibilityConverter x:Key="BoolToVisibilityConverter"/>

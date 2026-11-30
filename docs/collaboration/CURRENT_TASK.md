@@ -1,3 +1,38 @@
+**2026-11-30 画布整块落地：WorkspaceControls 112 个 pending 全部转正**：
+- 提交 `472c36eaa`：WorkspaceControls 下 112 个文件转正，只剩 `RealTimeAcqControl`（依赖海康 MvCamCtrl SDK）。
+  随本批落地的不只是画布，还包括装饰器族 11 类型、结果视图组、工具箱、参数配置窗口、GlobalUI 全局变量/相机/光源/通信/触发、TimeDialog、ExternAdorner 6 个。
+- 两道前置门禁本批前已解除：`GlobalCommunication` 的 `<gw:MainArea/>`（GateWay 族 `b79757e08`）、
+  `ToolControl` 的脚本窗口（GlobalScriptUI `7f084a7ee`）。
+- 关键修复（都是实测踩出来的，已逐条写进提交正文）：
+  - 跨程序集自定义控件一律 `x:Name`；同程序集控件用 `Name=` 会 MC6023，也统一改 `x:Name`
+  - `MicroPoint` 恢复原件 `IMicroPoint` 实现（`Apps.Data.ShapeDefine.MicroPoint : Shape, IMicroPoint`，
+    本方迁移时漏了接口，导致 `MicroPoints.Add` 编不过）
+  - `PathFinder` 补原件三参 `GetConnectionLine(DiagramItem, Point, int)`
+  - `EndEventArgs` 统一用 `SourceContracts`（`VmSolution` 事件用的就是它，Extern 那份不匹配）
+  - `DialogResult` 比较全限定（窗口自身的 `bool? DialogResult` 属性会遮蔽类型名）
+  - XAML 前缀按类型真实命名空间逐个校准，未使用的 Aero 主题 xmlns 移除
+  - 补两个漏迁类型：`VMDataVisibleConverter`、`ZoomInButton`/`ZoomOutButton`
+- 验证：`Plugin.Wpf` Debug `-t:Rebuild` 0 错误；全量 Release `-t:Rebuild` 0 错误；
+  `Scope=Framework` 定向用例 206 项 **176 通过 / 30 失败**，与 #147 记录的基线完全一致（零新增失败）；
+  30 项既有失败属 #148。
+- 剩余：`RealTimeAcqControl`（相机 SDK）；脚本补全的 override/import/图标/文档四项待补齐（#155，用户要求功能不减）。
+
+**2026-11-30 脚本窗口：GlobalScriptUI 迁入，补全语义改 Roslyn（用户批准的平台接缝）**：
+- 提交 `7f084a7ee`。原件与目标环境的差异只有两处：语义库（NRefactory→Roslyn）与编辑器版本（AvalonEdit 5.0.3→6.3.1）。
+- 证据：原厂 `VM.CodeCompletion.dll` 与 `ICSharpCode.NRefactory.dll` 的 TargetFramework 都是 `.NETFramework,Version=v4.6.1`；
+  原厂整套（VisionMaster.exe/Apps.UIHelper/Apps.XmlUI/AvalonEdit）同为 .NET Framework，所以原厂不存在版本错配，
+  是我们迁到 .NET 9 后无法引用 net461 程序集。
+- 体积：NRefactory 四件套约 3.2 MB；Roslyn 最小对（CodeAnalysis + CodeAnalysis.CSharp）约 9.1 MB，
+  但产品已随 `CommonControl` 携带 Roslyn（Features/Workspaces 也在），因此对该功能而言增量接近 0；
+  Plugin.Wpf 只加了 `Microsoft.CodeAnalysis.CSharp`，未引入 Workspaces/Features。
+- 高亮不需要重写：原件用 AvalonEdit 的 xshd + `HighlightingManager`，与 NRefactory 无关，原样保留。
+- 结构照搬：窗口、工具栏、上下文菜单、脚本运行链、引用管理、文件打开保存都是原件；
+  `CSharpCompletion`/`CodeTextEditor`/`CodeCompletionResult`/`CSharpOverloadProvider`/`CSharpInsightItem` 同名同接口，
+  内部改用 Roslyn 语义模型。
+- 平台接缝：AvalonEdit 6 的 `HighlightingLoader` 签名与 XAML `TextEditor.*` 附加属性（3 处）；
+  GB2312 需注册 `CodePagesEncodingProvider`（1 处）；`Apps.Json` 的 `JsonConvert` 用同名薄封装转 `System.Text.Json`。
+- 未完成：补全的 override 生成、import 补全、补全项图标、实体文档描述（#155）。
+
 **2026-11-30 画布整块最后一环：ToolControl → GlobalScriptUI → NRefactory 平台阻塞**：
 - GateWay 族已全部落地（`b79757e08` 起）：CommonLib / Server / BaseXml / Interface / Data / Util 子集 /
   Localization / GateWay.Xml / FrameworkData / FrameworkMain，`Plugin.Wpf` Debug 与全量 Release `-t:Rebuild` 均 0 错误。

@@ -155,7 +155,7 @@ internal sealed partial class NativeRoiAttachment : INativeRoiEditLease
         _drawOwner=session;_drawRequest=request;
         // 形状 → 归一化接口统一由 RoiShapeCatalog 给出（单一真源），不再在这里维护白名单；
         // 没有绘制控件的形状由 catalog 返回 null，下面显式报错而不是静默降级。
-        var type=RoiShapeCatalog.InterfaceType(request.Kind)
+        var type=RoiShapeCatalog.ModelType(request.Kind)
             ??throw new NotSupportedException("该 ROI 形状尚未接入绘制控件："+request.Kind);
         NativeView.PrepareNativeRoi(type,()=>!_disposed&&IsCurrent&&generation==_generation&&ReferenceEquals(_session,session)&&ReferenceEquals(_drawRequest,request)&&ReferenceEquals(session.ActiveDraw,request)&&IsCurrent&&generation==_generation&&ReferenceEquals(session.ActiveDraw,request));
     }

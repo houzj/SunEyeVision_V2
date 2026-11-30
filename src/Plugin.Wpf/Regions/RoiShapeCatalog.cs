@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Windows;
 using SunEyeVision.Plugin.Wpf.Native.Dependencies.PresentationControls.RenderInterface;
@@ -14,32 +14,32 @@ namespace SunEyeVision.Plugin.Wpf.Regions;
 public static class RoiShapeCatalog
 {
     /// <summary>归一化接口类型 → 形状 kind。ImageViewBox 按接口找绘制控件（ROITempConverter.cs:35-85）。</summary>
-    private static readonly (string Kind, Type Interface)[] Map =
+    private static readonly (string Kind, Type Model)[] Map =
     {
-        ("rectangle", typeof(INormalizedRectROI)),
-        ("annulus", typeof(INormalizedCircleROI)),
-        ("sector", typeof(INormalizedSectorROI)),
-        ("over-sector", typeof(INormalizedOverSectorROI)),
-        ("polygon", typeof(INormalizedPolygonROI)),
-        ("circle", typeof(INormalizedCircleMesROI)),
-        ("line", typeof(INormalizedLineROI)),
-        ("point", typeof(INormalizedPointROI)),
-        ("line-caliper", typeof(INormalizedLineCaliperROI)),
-        ("circle-caliper", typeof(INormalizedCircleCaliperROI)),
-        ("sector-caliper", typeof(INormalizedSectorCaliperROI)),
-        ("polygon-caliper", typeof(INormalizedPolygonCaliperROI)),
-        ("uro-box", typeof(INormalizedUroRectROI)),
-        ("line-box", typeof(INormalizedLineRectROI)),
-        ("seq-box", typeof(INormalizedSeqRectROI))
+        ("rectangle", typeof(NormalizedRectROIModel)),
+        ("annulus", typeof(NormalizedCircleROIModel)),
+        ("sector", typeof(NormalizedSectorROIModel)),
+        ("over-sector", typeof(NormalizedOverSectorROIModel)),
+        ("polygon", typeof(NormalizedPolygonROIModel)),
+        ("circle", typeof(NormalizedCircleMesROIModel)),
+        ("line", typeof(NormalizedLineROIModel)),
+        ("point", typeof(NormalizedPointROIModel)),
+        ("line-caliper", typeof(NormalizedLineCaliperROIModel)),
+        ("circle-caliper", typeof(NormalizedCircleCaliperROIModel)),
+        ("sector-caliper", typeof(NormalizedSectorCaliperROIModel)),
+        ("polygon-caliper", typeof(NormalizedPolygonCaliperROIModel)),
+        ("uro-box", typeof(NormalizedUroRectROIModel)),
+        ("line-box", typeof(NormalizedLineRectROIModel)),
+        ("seq-box", typeof(NormalizedSeqRectROIModel))
     };
 
-    private static readonly Dictionary<string, Type> Interfaces = BuildInterfaces();
+    private static readonly Dictionary<string, Type> Models = BuildInterfaces();
     private static readonly HashSet<string> DrawableSet = BuildDrawable();
 
     private static Dictionary<string, Type> BuildInterfaces()
     {
         var map = new Dictionary<string, Type>(StringComparer.Ordinal);
-        foreach (var (kind, type) in Map) map[kind] = type;
+        foreach (var (kind, model) in Map) map[kind] = model;
         return map;
     }
 
@@ -57,6 +57,6 @@ public static class RoiShapeCatalog
     public static bool IsDrawable(string? kind) => kind is not null && DrawableSet.Contains(kind);
 
     /// <summary>取归一化接口类型；没有绘制控件的形状返回 null（调用方据此显式报错）。</summary>
-    public static Type? InterfaceType(string? kind)
-        => kind is not null && Interfaces.TryGetValue(kind, out var type) ? type : null;
+    public static Type? ModelType(string? kind)
+        => kind is not null && Models.TryGetValue(kind, out var type) ? type : null;
 }

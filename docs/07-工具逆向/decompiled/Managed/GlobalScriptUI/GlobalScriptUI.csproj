@@ -1,0 +1,112 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <AssemblyName>GlobalScriptUI</AssemblyName>
+    <GenerateAssemblyInfo>False</GenerateAssemblyInfo>
+    <UseWPF>True</UseWPF>
+    <UseWindowsForms>True</UseWindowsForms>
+    <TargetFramework>net461</TargetFramework>
+  </PropertyGroup>
+  <PropertyGroup>
+    <LangVersion>14.0</LangVersion>
+    <AllowUnsafeBlocks>True</AllowUnsafeBlocks>
+    <CheckForOverflowUnderflow>False</CheckForOverflowUnderflow>
+  </PropertyGroup>
+  <PropertyGroup>
+    <RootNamespace />
+  </PropertyGroup>
+  <ItemGroup>
+    <None Remove="GlobalScriptUI.Python-Mode.xshd" />
+    <EmbeddedResource Include="GlobalScriptUI.Python-Mode.xshd" LogicalName="GlobalScriptUI.Python-Mode.xshd" />
+    <Page Remove="GlobalScriptUI\MainWindow.xaml" />
+    <Page Remove="GlobalScriptUI\RefrenceEditUI.xaml" />
+    <Page Remove="resourcedictionary.xaml" />
+    <Page Include="GlobalScriptUI\MainWindow.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="mainwindow.xaml" />
+    <Page Include="GlobalScriptUI\RefrenceEditUI.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="refrenceeditui.xaml" />
+    <Page Include="resourcedictionary.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="resourcedictionary.xaml" />
+    <Resource Remove="resources\btn_add_click.png" />
+    <Resource Remove="resources\btn_add_disable.png" />
+    <Resource Remove="resources\btn_add_normal.png" />
+    <Resource Remove="resources\delete_click.png" />
+    <Resource Remove="resources\delete_normal.png" />
+    <Resource Remove="resources\ic_save_click.png" />
+    <Resource Remove="resources\ic_save_disable.png" />
+    <Resource Remove="resources\ic_save_normal.png" />
+    <Resource Remove="resources\ic_关闭权限_click.png" />
+    <Resource Remove="resources\ic_关闭权限_disable.png" />
+    <Resource Remove="resources\ic_关闭权限_normal.png" />
+    <Resource Remove="resources\ic_启用权限_click.png" />
+    <Resource Remove="resources\ic_启用权限_disable.png" />
+    <Resource Remove="resources\ic_启用权限_normal.png" />
+    <Resource Remove="resources\ic_导入_click.png" />
+    <Resource Remove="resources\ic_导入_disable.png" />
+    <Resource Remove="resources\ic_导入_normal.png" />
+    <Resource Remove="resources\ic_导出_click.png" />
+    <Resource Remove="resources\ic_导出_disable.png" />
+    <Resource Remove="resources\ic_导出_normal.png" />
+    <Resource Remove="resources\ic_工程目录_click.png" />
+    <Resource Remove="resources\ic_工程目录_disable.png" />
+    <Resource Remove="resources\ic_工程目录_normal.png" />
+    <Resource Remove="resources\ic_程序集_click.png" />
+    <Resource Remove="resources\ic_程序集_disable.png" />
+    <Resource Remove="resources\ic_程序集_normal.png" />
+    <Resource Remove="resources\ic_脚本示例_click.png" />
+    <Resource Remove="resources\ic_脚本示例_disable.png" />
+    <Resource Remove="resources\ic_脚本示例_normal.png" />
+    <Resource Remove="resources\ic_预编译_click.png" />
+    <Resource Remove="resources\ic_预编译_disable.png" />
+    <Resource Remove="resources\ic_预编译_normal.png" />
+    <Resource Include="resources\btn_add_click.png" LogicalName="resources/btn_add_click.png" />
+    <Resource Include="resources\btn_add_disable.png" LogicalName="resources/btn_add_disable.png" />
+    <Resource Include="resources\btn_add_normal.png" LogicalName="resources/btn_add_normal.png" />
+    <Resource Include="resources\delete_click.png" LogicalName="resources/delete_click.png" />
+    <Resource Include="resources\delete_normal.png" LogicalName="resources/delete_normal.png" />
+    <Resource Include="resources\ic_save_click.png" LogicalName="resources/ic_save_click.png" />
+    <Resource Include="resources\ic_save_disable.png" LogicalName="resources/ic_save_disable.png" />
+    <Resource Include="resources\ic_save_normal.png" LogicalName="resources/ic_save_normal.png" />
+    <Resource Include="resources\ic_关闭权限_click.png" LogicalName="resources/ic_关闭权限_click.png" />
+    <Resource Include="resources\ic_关闭权限_disable.png" LogicalName="resources/ic_关闭权限_disable.png" />
+    <Resource Include="resources\ic_关闭权限_normal.png" LogicalName="resources/ic_关闭权限_normal.png" />
+    <Resource Include="resources\ic_启用权限_click.png" LogicalName="resources/ic_启用权限_click.png" />
+    <Resource Include="resources\ic_启用权限_disable.png" LogicalName="resources/ic_启用权限_disable.png" />
+    <Resource Include="resources\ic_启用权限_normal.png" LogicalName="resources/ic_启用权限_normal.png" />
+    <Resource Include="resources\ic_导入_click.png" LogicalName="resources/ic_导入_click.png" />
+    <Resource Include="resources\ic_导入_disable.png" LogicalName="resources/ic_导入_disable.png" />
+    <Resource Include="resources\ic_导入_normal.png" LogicalName="resources/ic_导入_normal.png" />
+    <Resource Include="resources\ic_导出_click.png" LogicalName="resources/ic_导出_click.png" />
+    <Resource Include="resources\ic_导出_disable.png" LogicalName="resources/ic_导出_disable.png" />
+    <Resource Include="resources\ic_导出_normal.png" LogicalName="resources/ic_导出_normal.png" />
+    <Resource Include="resources\ic_工程目录_click.png" LogicalName="resources/ic_工程目录_click.png" />
+    <Resource Include="resources\ic_工程目录_disable.png" LogicalName="resources/ic_工程目录_disable.png" />
+    <Resource Include="resources\ic_工程目录_normal.png" LogicalName="resources/ic_工程目录_normal.png" />
+    <Resource Include="resources\ic_程序集_click.png" LogicalName="resources/ic_程序集_click.png" />
+    <Resource Include="resources\ic_程序集_disable.png" LogicalName="resources/ic_程序集_disable.png" />
+    <Resource Include="resources\ic_程序集_normal.png" LogicalName="resources/ic_程序集_normal.png" />
+    <Resource Include="resources\ic_脚本示例_click.png" LogicalName="resources/ic_脚本示例_click.png" />
+    <Resource Include="resources\ic_脚本示例_disable.png" LogicalName="resources/ic_脚本示例_disable.png" />
+    <Resource Include="resources\ic_脚本示例_normal.png" LogicalName="resources/ic_脚本示例_normal.png" />
+    <Resource Include="resources\ic_预编译_click.png" LogicalName="resources/ic_预编译_click.png" />
+    <Resource Include="resources\ic_预编译_disable.png" LogicalName="resources/ic_预编译_disable.png" />
+    <Resource Include="resources\ic_预编译_normal.png" LogicalName="resources/ic_预编译_normal.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <Reference Include="Apps.BaseLog" />
+    <Reference Include="VM.Controls" />
+    <Reference Include="VM.Utility" />
+    <Reference Include="ICSharpCode.AvalonEdit" />
+    <Reference Include="System.Xml" />
+    <Reference Include="VM.PlatformSDKCS" />
+    <Reference Include="System.Xml.Linq" />
+    <Reference Include="PasswordWindowUI">
+      <HintPath>C:\Program Files\VisionMaster4.4.0\Applications\myLibs\PasswordWindowUI.dll</HintPath>
+    </Reference>
+    <Reference Include="VM.CodeCompletion" />
+    <Reference Include="ICSharpCode.NRefactory" />
+    <Reference Include="Apps.Localization" />
+    <Reference Include="System.Core" />
+    <Reference Include="Apps.Json">
+      <HintPath>C:\Program Files\VisionMaster4.4.0\Applications\myLibs\Apps.Json.dll</HintPath>
+    </Reference>
+    <Reference Include="Apps.UIHelper" />
+    <Reference Include="VMControls.BaseInterface" />
+  </ItemGroup>
+</Project>

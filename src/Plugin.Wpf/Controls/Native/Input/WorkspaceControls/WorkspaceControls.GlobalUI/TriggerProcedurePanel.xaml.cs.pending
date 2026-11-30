@@ -9,12 +9,12 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Markup;
-using Apps.ErrorCode;
+using SunEyeVision.SourceCommon.ErrorCodes;
 using SunEyeVision.Plugin.Wpf.Native.Common.Localization;
-using Apps.Log;
+using SunEyeVision.SourceCommon.Log;
 using SunEyeVision.Plugin.Wpf.Native.Display.PresentationControls;
 using SunEyeVision.Plugin.Wpf.Native.Numeric.Presentation.Controls;
-using VM.PlatformSDKCS;
+using SunEyeVision.SourceCommon.PlatformSDKCS;
 
 namespace SunEyeVision.Plugin.Wpf.Native.Input.WorkspaceControls.GlobalUI;
 

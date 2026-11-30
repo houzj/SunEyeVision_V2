@@ -2,13 +2,13 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Runtime.InteropServices;
-using Apps.Log;
+using SunEyeVision.SourceCommon.Log;
 using SunEyeVision.SourceParameter.ParamTab;
 using SunEyeVision.SourceParameter.Variable;
 using SunEyeVision.Plugin.Wpf.Native.Composition.ParameterPresentation.ParamTab;
 using SunEyeVision.Plugin.Wpf.Native.Dependencies.PlatformInterop.Common;
-using VM.Core;
-using VM.PlatformSDKCS;
+using SunEyeVision.SourceModel.Model;
+using SunEyeVision.SourceCommon.PlatformSDKCS;
 
 namespace SunEyeVision.Plugin.Wpf.Native.Input.WorkspaceControls.GlobalUI;
 

@@ -6,6 +6,7 @@ using System.Windows.Data;
 using System.Windows.Markup;
 using SunEyeVision.SourceParameter.ParamTab;
 using SunEyeVision.Plugin.Wpf.Native.Display.PresentationControls;
+using SunEyeVision.SourceCommon.Controls;
 using SunEyeVision.Plugin.Wpf.Native.Numeric.Presentation.Controls;
 using SunEyeVision.SourceModel.Model;
 using SunEyeVision.SourceContracts;

@@ -1,8 +1,9 @@
 using System.Windows.Markup;
 using SunEyeVision.SourceParameter.ParamTab;
 using SunEyeVision.Plugin.Wpf.Native.Display.PresentationControls;
+using SunEyeVision.SourceCommon.Controls;
 using SunEyeVision.Plugin.Wpf.Native.Numeric.Presentation.Controls;
-using VM.Core;
+using SunEyeVision.SourceModel.Model;
 using SunEyeVision.SourceContracts;
 using SunEyeVision.SourceCommon.Interface;
 

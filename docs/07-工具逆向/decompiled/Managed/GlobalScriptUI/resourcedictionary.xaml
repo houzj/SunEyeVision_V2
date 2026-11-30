@@ -1,0 +1,299 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <Style x:Key="Orange_ButtonStyle" TargetType="{x:Type Button}">
+    <Setter Property="Background" Value="#D6D5D4" />
+    <Setter Property="BorderBrush" Value="#B6B4B4" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="Foreground" Value="#666666" />
+    <Setter Property="FontFamily" Value="Microsoft YaHei" />
+    <Setter Property="FontSize" Value="12" />
+    <Setter Property="HorizontalContentAlignment" Value="Center" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="{x:Type Button}">
+          <Border BorderBrush="{TemplateBinding Control.BorderBrush}" Background="{TemplateBinding Control.Background}" BorderThickness="{TemplateBinding Control.BorderThickness}" CornerRadius="2">
+            <ContentPresenter HorizontalAlignment="{TemplateBinding Control.HorizontalContentAlignment}" VerticalAlignment="{TemplateBinding Control.VerticalContentAlignment}" />
+          </Border>
+          <ControlTemplate.Triggers>
+            <Trigger Property="UIElement.IsMouseOver" Value="True">
+              <Setter Value="{DynamicResource Col_Theme}" Property="Background" />
+              <Setter Value="{DynamicResource Col_Theme}" Property="BorderBrush" />
+              <Setter Property="Foreground" Value="#FFFFFFFF" />
+            </Trigger>
+            <Trigger Property="IsPressed" Value="True">
+              <Setter Value="{DynamicResource Col_Theme}" Property="Background" />
+              <Setter Value="{DynamicResource Col_Theme}" Property="BorderBrush" />
+              <Setter Property="Foreground" Value="#FFFFFFFF" />
+            </Trigger>
+            <Trigger Property="IsEnabled" Value="False">
+              <Setter Property="Background" Value="#80D6D5D4" />
+              <Setter Property="BorderBrush" Value="#80B6B4B4" />
+              <Setter Property="Foreground" Value="#80666666" />
+            </Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+  <Style x:Key="Inport_ButtonStyle" TargetType="{x:Type Button}" BasedOn="{StaticResource Orange_ButtonStyle}">
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="{x:Type Button}">
+          <Grid>
+            <Image Name="fore" Width="36" Height="36" Source="/GlobalScriptUI;component/Resources/ic_导入_normal.png" />
+          </Grid>
+          <ControlTemplate.Triggers>
+            <Trigger Property="UIElement.IsMouseOver" Value="True">
+              <Setter TargetName="fore" Property="Image.Source" Value="/GlobalScriptUI;component/Resources/ic_导入_click.png" />
+            </Trigger>
+            <Trigger Property="IsPressed" Value="True">
+              <Setter TargetName="fore" Property="Image.Source" Value="/GlobalScriptUI;component/Resources/ic_导入_click.png" />
+            </Trigger>
+            <Trigger Property="IsEnabled" Value="False">
+              <Setter TargetName="fore" Property="Image.Source" Value="/GlobalScriptUI;component/Resources/ic_导入_disable.png" />
+            </Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+  <Style x:Key="Export_ButtonStyle" TargetType="{x:Type Button}" BasedOn="{StaticResource Orange_ButtonStyle}">
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="{x:Type Button}">
+          <Grid>
+            <Image Name="fore" Width="36" Height="36" Source="/GlobalScriptUI;component/Resources/ic_导出_normal.png" />
+          </Grid>
+          <ControlTemplate.Triggers>
+            <Trigger Property="UIElement.IsMouseOver" Value="True">
+              <Setter TargetName="fore" Property="Image.Source" Value="/GlobalScriptUI;component/Resources/ic_导出_click.png" />
+            </Trigger>
+            <Trigger Property="IsPressed" Value="True">
+              <Setter TargetName="fore" Property="Image.Source" Value="/GlobalScriptUI;component/Resources/ic_导出_click.png" />
+            </Trigger>
+            <Trigger Property="IsEnabled" Value="False">
+              <Setter TargetName="fore" Property="Image.Source" Value="/GlobalScriptUI;component/Resources/ic_导出_disable.png" />
+            </Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+  <Style x:Key="Compile_ButtonStyle" TargetType="{x:Type Button}" BasedOn="{StaticResource Orange_ButtonStyle}">
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="{x:Type Button}">
+          <Grid>
+            <Image Name="fore" Width="36" Height="36" Source="/GlobalScriptUI;component/Resources/ic_预编译_normal.png" />
+          </Grid>
+          <ControlTemplate.Triggers>
+            <Trigger Property="UIElement.IsMouseOver" Value="True">
+              <Setter TargetName="fore" Property="Image.Source" Value="/GlobalScriptUI;component/Resources/ic_预编译_click.png" />
+            </Trigger>
+            <Trigger Property="IsPressed" Value="True">
+              <Setter TargetName="fore" Property="Image.Source" Value="/GlobalScriptUI;component/Resources/ic_预编译_click.png" />
+            </Trigger>
+            <Trigger Property="IsEnabled" Value="False">
+              <Setter TargetName="fore" Property="Image.Source" Value="/GlobalScriptUI;component/Resources/ic_预编译_disable.png" />
+            </Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+  <Style x:Key="Example_ButtonStyle" TargetType="{x:Type Button}" BasedOn="{StaticResource Orange_ButtonStyle}">
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="{x:Type Button}">
+          <Grid>
+            <Image Name="bg" Width="36" Height="36" />
+            <Image Name="fore" Width="36" Height="36" Source="/GlobalScriptUI;component/Resources/ic_脚本示例_normal.png" />
+          </Grid>
+          <ControlTemplate.Triggers>
+            <Trigger Property="UIElement.IsMouseOver" Value="True">
+              <Setter TargetName="fore" Property="Image.Source" Value="/GlobalScriptUI;component/Resources/ic_脚本示例_click.png" />
+            </Trigger>
+            <Trigger Property="IsPressed" Value="True">
+              <Setter TargetName="fore" Property="Image.Source" Value="/GlobalScriptUI;component/Resources/ic_脚本示例_click.png" />
+            </Trigger>
+            <Trigger Property="IsEnabled" Value="False">
+              <Setter TargetName="fore" Property="Image.Source" Value="/GlobalScriptUI;component/Resources/ic_脚本示例_disable.png" />
+            </Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+  <Style x:Key="EnablePermissions_ButtonStyle" TargetType="{x:Type Button}" BasedOn="{StaticResource Orange_ButtonStyle}">
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="{x:Type Button}">
+          <Grid>
+            <Image Name="fore" Width="36" Height="36" Source="/GlobalScriptUI;component/Resources/ic_启用权限_normal.png" />
+          </Grid>
+          <ControlTemplate.Triggers>
+            <Trigger Property="UIElement.IsMouseOver" Value="True">
+              <Setter TargetName="fore" Property="Image.Source" Value="/GlobalScriptUI;component/Resources/ic_启用权限_click.png" />
+            </Trigger>
+            <Trigger Property="IsPressed" Value="True">
+              <Setter TargetName="fore" Property="Image.Source" Value="/GlobalScriptUI;component/Resources/ic_启用权限_click.png" />
+            </Trigger>
+            <Trigger Property="IsEnabled" Value="False">
+              <Setter TargetName="fore" Property="Image.Source" Value="/GlobalScriptUI;component/Resources/ic_启用权限_disable.png" />
+            </Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+  <Style x:Key="CancelPermissions_ButtonStyle" TargetType="{x:Type Button}" BasedOn="{StaticResource Orange_ButtonStyle}">
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="{x:Type Button}">
+          <Grid>
+            <Image Name="fore" Width="36" Height="36" Source="/GlobalScriptUI;component/Resources/ic_关闭权限_normal.png" />
+          </Grid>
+          <ControlTemplate.Triggers>
+            <Trigger Property="UIElement.IsMouseOver" Value="True">
+              <Setter TargetName="fore" Property="Image.Source" Value="/GlobalScriptUI;component/Resources/ic_关闭权限_click.png" />
+            </Trigger>
+            <Trigger Property="IsPressed" Value="True">
+              <Setter TargetName="fore" Property="Image.Source" Value="/GlobalScriptUI;component/Resources/ic_关闭权限_click.png" />
+            </Trigger>
+            <Trigger Property="IsEnabled" Value="False">
+              <Setter TargetName="fore" Property="Image.Source" Value="/GlobalScriptUI;component/Resources/ic_关闭权限_disable.png" />
+            </Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+  <Style x:Key="delete" TargetType="{x:Type Button}">
+    <Setter Property="Width" Value="24" />
+    <Setter Property="Height" Value="24" />
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="{x:Type Button}">
+          <Image Name="Image" Source="/GlobalScriptUI;component/Resources/delete_normal.png" />
+          <ControlTemplate.Triggers>
+            <Trigger Property="UIElement.IsMouseOver" Value="True">
+              <Setter TargetName="Image" Property="Image.Source" Value="/GlobalScriptUI;component/Resources/delete_click.png" />
+            </Trigger>
+            <Trigger Property="IsPressed" Value="True">
+              <Setter TargetName="Image" Property="Image.Source" Value="/GlobalScriptUI;component/Resources/delete_click.png" />
+            </Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+  <Style x:Key="Add_ButtonStyle" TargetType="{x:Type Button}">
+    <Setter Property="Background" Value="#E4E5E7" />
+    <Setter Property="BorderBrush" Value="#CCCCCD" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="FontFamily" Value="Microsoft YaHei" />
+    <Setter Property="FontSize" Value="12" />
+    <Setter Property="Foreground" Value="#666666" />
+    <Setter Property="HorizontalContentAlignment" Value="Center" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="{x:Type Button}">
+          <Border BorderBrush="{TemplateBinding Control.BorderBrush}" Background="{TemplateBinding Control.Background}" BorderThickness="{TemplateBinding Control.BorderThickness}" CornerRadius="2">
+            <StackPanel Orientation="Horizontal" VerticalAlignment="Center" HorizontalAlignment="Left">
+              <Image Name="addIcon" Margin="2,0,0,0" Width="20" Height="20" Source="/GlobalScriptUI;component/Resources/btn_add_normal.png" />
+              <ContentPresenter Margin="3,0,0,0" HorizontalAlignment="{TemplateBinding Control.HorizontalContentAlignment}" VerticalAlignment="{TemplateBinding Control.VerticalContentAlignment}" />
+            </StackPanel>
+          </Border>
+          <ControlTemplate.Triggers>
+            <Trigger Property="UIElement.IsMouseOver" Value="True">
+              <Setter Value="{DynamicResource Col_Theme}" Property="Background" />
+              <Setter Value="{DynamicResource Col_Theme}" Property="BorderBrush" />
+              <Setter Property="Foreground" Value="#FFFFFFFF" />
+              <Setter TargetName="addIcon" Property="Image.Source" Value="/GlobalScriptUI;component/Resources/btn_add_normal.png" />
+            </Trigger>
+            <Trigger Property="IsPressed" Value="True">
+              <Setter Value="{DynamicResource Col_Theme}" Property="Background" />
+              <Setter Value="{DynamicResource Col_Theme}" Property="BorderBrush" />
+              <Setter Property="Foreground" Value="#FFFFFFFF" />
+              <Setter TargetName="addIcon" Property="Image.Source" Value="/GlobalScriptUI;component/Resources/btn_add_normal.png" />
+            </Trigger>
+            <Trigger Property="IsEnabled" Value="False">
+              <Setter Property="Background" Value="#80D6D5D4" />
+              <Setter Property="BorderBrush" Value="#80B6B4B4" />
+              <Setter Property="Foreground" Value="#80666666" />
+              <Setter TargetName="addIcon" Property="Image.Source" Value="/GlobalScriptUI;component/Resources/btn_add_normal.png" />
+            </Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+  <Style x:Key="Solution_ButtonStyle" TargetType="{x:Type Button}" BasedOn="{StaticResource Orange_ButtonStyle}">
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="{x:Type Button}">
+          <Grid>
+            <Image Name="fore" Width="36" Height="36" Source="/GlobalScriptUI;component/Resources/ic_工程目录_normal.png" />
+          </Grid>
+          <ControlTemplate.Triggers>
+            <Trigger Property="UIElement.IsMouseOver" Value="True">
+              <Setter TargetName="fore" Property="Image.Source" Value="/GlobalScriptUI;component/Resources/ic_工程目录_click.png" />
+            </Trigger>
+            <Trigger Property="IsPressed" Value="True">
+              <Setter TargetName="fore" Property="Image.Source" Value="/GlobalScriptUI;component/Resources/ic_工程目录_click.png" />
+            </Trigger>
+            <Trigger Property="IsEnabled" Value="False">
+              <Setter TargetName="fore" Property="Image.Source" Value="/GlobalScriptUI;component/Resources/ic_工程目录_disable.png" />
+            </Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+  <Style x:Key="Assembly_ButtonStyle" TargetType="{x:Type Button}" BasedOn="{StaticResource Orange_ButtonStyle}">
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="{x:Type Button}">
+          <Grid>
+            <Image Name="fore" Width="36" Height="36" Source="/GlobalScriptUI;component/Resources/ic_程序集_normal.png" />
+          </Grid>
+          <ControlTemplate.Triggers>
+            <Trigger Property="UIElement.IsMouseOver" Value="True">
+              <Setter TargetName="fore" Property="Image.Source" Value="/GlobalScriptUI;component/Resources/ic_程序集_click.png" />
+            </Trigger>
+            <Trigger Property="IsPressed" Value="True">
+              <Setter TargetName="fore" Property="Image.Source" Value="/GlobalScriptUI;component/Resources/ic_程序集_click.png" />
+            </Trigger>
+            <Trigger Property="IsEnabled" Value="False">
+              <Setter TargetName="fore" Property="Image.Source" Value="/GlobalScriptUI;component/Resources/ic_程序集_disable.png" />
+            </Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+  <Style x:Key="Save_ButtonStyle" TargetType="{x:Type Button}" BasedOn="{StaticResource Orange_ButtonStyle}">
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="{x:Type Button}">
+          <Grid>
+            <Image Name="fore" Width="36" Height="36" Source="/GlobalScriptUI;component/Resources/ic_save_normal.png" />
+          </Grid>
+          <ControlTemplate.Triggers>
+            <Trigger Property="UIElement.IsMouseOver" Value="True">
+              <Setter TargetName="fore" Property="Image.Source" Value="/GlobalScriptUI;component/Resources/ic_save_click.png" />
+            </Trigger>
+            <Trigger Property="IsPressed" Value="True">
+              <Setter TargetName="fore" Property="Image.Source" Value="/GlobalScriptUI;component/Resources/ic_save_click.png" />
+            </Trigger>
+            <Trigger Property="IsEnabled" Value="False">
+              <Setter TargetName="fore" Property="Image.Source" Value="/GlobalScriptUI;component/Resources/ic_save_disable.png" />
+            </Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+</ResourceDictionary>

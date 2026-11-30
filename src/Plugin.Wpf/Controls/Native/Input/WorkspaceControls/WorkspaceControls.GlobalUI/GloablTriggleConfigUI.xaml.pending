@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<np1:BaseWindow x:Class="SunEyeVision.Plugin.Wpf.Native.Input.WorkspaceControls.GlobalUI.GloablTriggleConfigUI" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" xmlns:d="http://schemas.microsoft.com/expression/blend/2008" xmlns:globaltrigger="clr-namespace:SunEyeVision.Plugin.Wpf.Native.Input.WorkspaceControls.GlobalUI.GlobalTrigger" x:Name="source" Height="680" Width="1120" xmlns:globalui="clr-namespace:SunEyeVision.Plugin.Wpf.Native.Input.WorkspaceControls.GlobalUI" xmlns:np1="clr-namespace:SunEyeVision.Plugin.Wpf.Native.Display.PresentationControls" xmlns:np0="clr-namespace:SunEyeVision.Plugin.Wpf.Native.Common.Localization">
-  <np1:BaseWindow.TitleBar>
+<bw:BaseWindow x:Class="SunEyeVision.Plugin.Wpf.Native.Input.WorkspaceControls.GlobalUI.GloablTriggleConfigUI" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" xmlns:d="http://schemas.microsoft.com/expression/blend/2008" xmlns:globaltrigger="clr-namespace:SunEyeVision.Plugin.Wpf.Native.Input.WorkspaceControls.GlobalUI.GlobalTrigger" x:Name="source" Height="680" Width="1120" xmlns:globalui="clr-namespace:SunEyeVision.Plugin.Wpf.Native.Input.WorkspaceControls.GlobalUI" xmlns:np1="clr-namespace:SunEyeVision.Plugin.Wpf.Native.Display.PresentationControls" xmlns:np0="clr-namespace:SunEyeVision.Plugin.Wpf.Native.Common.Localization" xmlns:bw="clr-namespace:SunEyeVision.SourceCommon.Controls;assembly=SunEyeVision.SourceControls">
+  <bw:BaseWindow.TitleBar>
     <StackPanel HorizontalAlignment="Left" VerticalAlignment="Center" Orientation="Horizontal">
       <TextBlock Foreground="{DynamicResource Col_SubForm_HeaderBrush_Foreground}" VerticalAlignment="Center" Margin="10,0,0,0" FontSize="13" FontWeight="Bold" Text="{np0:LangResource Lang_GlobalTrigger}" />
       <Button Margin="8,0" ToolTip="{DynamicResource Lang_Help}" WindowChrome.IsHitTestVisibleInChrome="True" Command="{Binding ElementName=source, Path=ParamsConfig.OpenHelpCommand}">
@@ -21,6 +21,6 @@
         </Control.Template>
       </Button>
     </StackPanel>
-  </np1:BaseWindow.TitleBar>
+  </bw:BaseWindow.TitleBar>
   <globaltrigger:GlobalTriggerConfigContent />
-</np1:BaseWindow>
+</bw:BaseWindow>

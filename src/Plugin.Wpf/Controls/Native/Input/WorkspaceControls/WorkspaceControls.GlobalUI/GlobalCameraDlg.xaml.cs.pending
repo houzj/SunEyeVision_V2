@@ -2,16 +2,17 @@ using System;
 using System.Linq;
 using System.Windows;
 using System.Windows.Markup;
-using Apps.Data;
+using SunEyeVision.SourceCommon.Data;
 using SunEyeVision.SourceParameter.ParamTab;
 using SunEyeVision.Plugin.Wpf.Native.Display.PresentationControls;
+using SunEyeVision.SourceCommon.Controls;
 using SunEyeVision.Plugin.Wpf.Native.Numeric.Presentation.Controls;
 using SunEyeVision.Plugin.Wpf.Native.Display.PresentationControls.Utility;
-using VM.Core;
+using SunEyeVision.SourceModel.Model;
 using SunEyeVision.Plugin.Wpf.Native.Dependencies.View.Utility;
 using SunEyeVision.Plugin.Wpf.Native.Display.ViewUtility;
-using View.Utility.SingleInstance;
-using PresentationControls.BaseInterface;
+using SunEyeVision.SourceCommon.VMUtility.SingleInstance;
+using SunEyeVision.SourceContracts;
 
 namespace SunEyeVision.Plugin.Wpf.Native.Input.WorkspaceControls.GlobalUI;
 

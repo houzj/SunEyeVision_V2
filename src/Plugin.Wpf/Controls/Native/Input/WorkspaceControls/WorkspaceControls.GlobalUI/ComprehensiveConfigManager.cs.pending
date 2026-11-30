@@ -4,11 +4,11 @@ using System.Linq;
 using System.Reflection;
 using System.Windows.Forms.Integration;
 using SunEyeVision.Plugin.Wpf.Native.Common.Localization;
-using Hik.Util;
-using UIVersionControlManager;
+using SunEyeVision.SourceCommon.UtilSpace;
+using SunEyeVision.SourceCommon.VersionControl;
 using SunEyeVision.Plugin.Wpf.Native.Display.PresentationControls;
 using SunEyeVision.Plugin.Wpf.Native.Numeric.Presentation.Controls;
-using VM.Core;
+using SunEyeVision.SourceModel.Model;
 
 namespace SunEyeVision.Plugin.Wpf.Native.Input.WorkspaceControls.GlobalUI;
 

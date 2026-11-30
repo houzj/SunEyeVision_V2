@@ -14,5 +14,6 @@
     <ProjectReference Include="../SourceCommon/SunEyeVision.SourceCommon.csproj" />
     <ProjectReference Include="../SourceControls/SunEyeVision.SourceControls.csproj" />
     <ProjectReference Include="../SourceModel/SunEyeVision.SourceModel.csproj" />
+    <PackageReference Include="System.IO.Ports" Version="9.0.0" />
   </ItemGroup>
 </Project>

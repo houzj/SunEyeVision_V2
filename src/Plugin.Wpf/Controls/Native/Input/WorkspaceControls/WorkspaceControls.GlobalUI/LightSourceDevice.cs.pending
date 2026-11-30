@@ -11,10 +11,10 @@ using SunEyeVision.Plugin.Wpf.Native.Dependencies.WindowUtilities.Extern;
 using SunEyeVision.SourceParameter.ParamTab;
 using SunEyeVision.Plugin.Wpf.Native.Input.Interaction.Commom;
 using SunEyeVision.SourceCommon.Mvvm.Commands;
-using SunEyeVision.Plugin.Wpf.Native.Display.PresentationControls;
+using SunEyeVision.SourceCommon.Controls;
 using SunEyeVision.Plugin.Wpf.Native.Numeric.Presentation.Controls;
-using VM.PlatformSDKCS;
-using View.Utility.SingleInstance;
+using SunEyeVision.SourceCommon.PlatformSDKCS;
+using SunEyeVision.SourceCommon.VMUtility.SingleInstance;
 
 namespace SunEyeVision.Plugin.Wpf.Native.Input.WorkspaceControls.GlobalUI;
 

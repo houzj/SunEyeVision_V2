@@ -7,6 +7,7 @@ using System.Windows.Data;
 using System.Windows.Markup;
 using SunEyeVision.Plugin.Wpf.Native.Input.Interaction.Commom;
 using SunEyeVision.Plugin.Wpf.Native.Display.PresentationControls;
+using SunEyeVision.SourceCommon.Controls;
 using SunEyeVision.Plugin.Wpf.Native.Numeric.Presentation.Controls;
 
 

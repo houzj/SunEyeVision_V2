@@ -2,6 +2,15 @@
   "version": 1,
   "dependencies": {
     "net9.0-windows7.0": {
+      "Microsoft.WindowsAPICodePack-Shell": {
+        "type": "Direct",
+        "requested": "[1.1.0, )",
+        "resolved": "1.1.0",
+        "contentHash": "8WvLG0TNTylzMB8gnZeZDG68/DsagAF64K35RC2Y/zocHp4e03Uj/kba6egQlq1+0uVv04FpLG+CmENEIN53rg==",
+        "dependencies": {
+          "Microsoft.WindowsAPICodePack-Core": "1.1.0"
+        }
+      },
       "Microsoft.Xaml.Behaviors.Wpf": {
         "type": "Direct",
         "requested": "[1.1.161, )",
@@ -31,6 +40,11 @@
         "type": "Transitive",
         "resolved": "10.0.3",
         "contentHash": "gYpwz5Gl0rs9pEFHBKctLbSi7SUGR4L1uRjXkU488nizWd2hvo2JP2+ATUsv0th7v6LDiXfdlUsnTbvC2MauFA=="
+      },
+      "Microsoft.WindowsAPICodePack-Core": {
+        "type": "Transitive",
+        "resolved": "1.1.0",
+        "contentHash": "jU5Y9fvuC/USod2RCCHhs1PJ/T5ANBIXPhNpew53s5SDfRzvIE97XcIt9U8Wm+DF0bTJAdF9v9PD0cgbTi7uMg=="
       },
       "OpenCvSharp4": {
         "type": "Transitive",

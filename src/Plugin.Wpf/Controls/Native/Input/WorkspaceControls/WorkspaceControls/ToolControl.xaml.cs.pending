@@ -19,22 +19,23 @@ using SunEyeVision.SourceCommon.PcUI;
 using SunEyeVision.Plugin.Wpf.Native.Dependencies.WindowUtilities.Extern;
 using SunEyeVision.SourceCommon.DirectoryBrowser;
 using GlobalScriptUI;
-using Hik.Util;
+using SunEyeVision.SourceCommon.UtilSpace;
 using Microsoft.Win32;
 using SunEyeVision.Plugin.Wpf.Native.Common.Password;
 using SunEyeVision.Plugin.Wpf.Native.Display.PresentationControls;
+using SunEyeVision.SourceCommon.Controls;
 using SunEyeVision.Plugin.Wpf.Native.Numeric.Presentation.Controls;
 using SunEyeVision.SourceModel.Model;
 using SunEyeVision.SourceCommon.PlatformSDKCS;
-using VM.User;
+using SunEyeVision.SourceModel.Model;
 using SunEyeVision.Plugin.Wpf.Native.Dependencies.View.Utility;
 using SunEyeVision.SourceContracts;
 using SunEyeVision.SourceContracts;
 using SunEyeVision.SourceCommon.Interface;
 using SunEyeVision.Plugin.Wpf.Native.Input.WorkspaceControls.DataForUI;
 using SunEyeVision.Plugin.Wpf.Native.Input.WorkspaceControls.GlobalUI;
-using starshipxac.Windows.Shell.Dialogs;
-using starshipxac.Windows.Shell.Dialogs.Controls;
+using SunEyeVision.SourceCommon.Shell.Windows.Shell.Dialogs;
+using SunEyeVision.SourceCommon.Shell.Windows.Shell.Dialogs.Controls;
 
 namespace SunEyeVision.Plugin.Wpf.Native.Input.WorkspaceControls;
 

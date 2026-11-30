@@ -1,0 +1,29 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <AssemblyName>VMControls.Data</AssemblyName>
+    <GenerateAssemblyInfo>False</GenerateAssemblyInfo>
+    <UseWPF>True</UseWPF>
+    <TargetFramework>net461</TargetFramework>
+  </PropertyGroup>
+  <PropertyGroup>
+    <LangVersion>14.0</LangVersion>
+    <AllowUnsafeBlocks>True</AllowUnsafeBlocks>
+    <CheckForOverflowUnderflow>False</CheckForOverflowUnderflow>
+  </PropertyGroup>
+  <PropertyGroup />
+  <ItemGroup />
+  <ItemGroup>
+    <Reference Include="System.Core" />
+    <Reference Include="Apps.Data" />
+    <Reference Include="Mvvm" />
+    <Reference Include="VMControls.Interface" />
+    <Reference Include="VM.PcUI" />
+    <Reference Include="VM.Utility" />
+    <Reference Include="VM.Xml" />
+    <Reference Include="Apps.Log" />
+    <Reference Include="VM.AppData">
+      <HintPath>C:\Program Files\VisionMaster4.4.0\Applications\myLibs\VM.AppData.dll</HintPath>
+    </Reference>
+    <Reference Include="VM.Util" />
+  </ItemGroup>
+</Project>

@@ -67,6 +67,21 @@
 <DataTemplate x:Key="BoxROI">
     <localcontrol:BoxROIStack Style="{StaticResource ROIStackStyle}" />
   </DataTemplate>
+<DataTemplate x:Key="UroBoxROI">
+    <localcontrol:BoxROIStack IsRotatable="False" Style="{StaticResource ROIStackStyle}" />
+  </DataTemplate>
+<DataTemplate x:Key="OverSectorROI">
+    <localcontrol:SectorROIStack MaxAngleRange="720.0" Style="{StaticResource ROIStackStyle}" />
+  </DataTemplate>
+<DataTemplate x:Key="LineCaliperROI"><localcontrol:LineCaliperROIStack Style="{StaticResource ROIStackStyle}"/></DataTemplate>
+<DataTemplate x:Key="SectorCaliperROI"><localcontrol:SectorCaliperStack Style="{StaticResource ROIStackStyle}"/></DataTemplate>
+<DataTemplate x:Key="CircleCaliperROI"><localcontrol:CircleCaliperROIStack Style="{StaticResource ROIStackStyle}"/></DataTemplate>
+<DataTemplate x:Key="PointROI"><localcontrol:PointROIStack Style="{StaticResource ROIStackStyle}"/></DataTemplate>
+<DataTemplate x:Key="LineROI"><localcontrol:LineROIStack Style="{StaticResource ROIStackStyle}"/></DataTemplate>
+<DataTemplate x:Key="CircleMesROI"><localcontrol:CircleMesROIStack Style="{StaticResource ROIStackStyle}"/></DataTemplate>
+<DataTemplate x:Key="MatrixCircleROI"><localcontrol:MatrixCircleROIStack Style="{StaticResource ROIStackStyle}"/></DataTemplate>
+<DataTemplate x:Key="CoordinateROI"><localcontrol:CoordinateROIStack Style="{StaticResource ROIStackStyle}"/></DataTemplate>
+<DataTemplate x:Key="Box3DROI"><localcontrol:Box3DROIStack Style="{StaticResource ROIStackStyle}"/></DataTemplate>
 <Style x:Key="SectorRoiBtnStyle" TargetType="{x:Type ToggleButton}">
     <Setter Property="Height" Value="34" />
     <Setter Property="Width" Value="36" />
@@ -241,6 +256,39 @@
       <DataTrigger Value="True" Binding="{Binding SectorEnable_ModuleEnableA}"><Setter Property="ContentTemplate" Value="{StaticResource SectorROI}"/></DataTrigger>
 <DataTrigger Value="True" Binding="{Binding BoxEnable_ModuleEnableA}">
         <Setter Property="ContentTemplate" Value="{StaticResource BoxROI}" />
+      </DataTrigger>
+<DataTrigger Value="True" Binding="{Binding UroBoxEnable_ModuleEnableA}">
+        <Setter Property="ContentTemplate" Value="{StaticResource UroBoxROI}" />
+      </DataTrigger>
+<DataTrigger Value="True" Binding="{Binding OverSector_ModuleEnableA}">
+        <Setter Property="ContentTemplate" Value="{StaticResource OverSectorROI}" />
+      </DataTrigger>
+<DataTrigger Value="True" Binding="{Binding LineCaliper_ModuleEnableA}">
+        <Setter Property="ContentTemplate" Value="{StaticResource LineCaliperROI}" />
+      </DataTrigger>
+<DataTrigger Value="True" Binding="{Binding SectorCaliper_ModuleEnableA}">
+        <Setter Property="ContentTemplate" Value="{StaticResource SectorCaliperROI}" />
+      </DataTrigger>
+<DataTrigger Value="True" Binding="{Binding CircleCaliper_ModuleEnableA}">
+        <Setter Property="ContentTemplate" Value="{StaticResource CircleCaliperROI}" />
+      </DataTrigger>
+<DataTrigger Value="True" Binding="{Binding Point_ModuleEnableA}">
+        <Setter Property="ContentTemplate" Value="{StaticResource PointROI}" />
+      </DataTrigger>
+<DataTrigger Value="True" Binding="{Binding Line_ModuleEnableA}">
+        <Setter Property="ContentTemplate" Value="{StaticResource LineROI}" />
+      </DataTrigger>
+<DataTrigger Value="True" Binding="{Binding CircleMes_ModuleEnableA}">
+        <Setter Property="ContentTemplate" Value="{StaticResource CircleMesROI}" />
+      </DataTrigger>
+<DataTrigger Value="True" Binding="{Binding MatrixCircle_ModuleEnableA}">
+        <Setter Property="ContentTemplate" Value="{StaticResource MatrixCircleROI}" />
+      </DataTrigger>
+<DataTrigger Value="True" Binding="{Binding Coordinate_ModuleEnableA}">
+        <Setter Property="ContentTemplate" Value="{StaticResource CoordinateROI}" />
+      </DataTrigger>
+<DataTrigger Value="True" Binding="{Binding Box3DROI_ModuleEnableA}">
+        <Setter Property="ContentTemplate" Value="{StaticResource Box3DROI}" />
       </DataTrigger>
 
 

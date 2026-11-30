@@ -1,3 +1,13 @@
+**2026-11-30 ROI 回显位置/尺寸错 + caliper-num 类型异常（两个独立根因，均已修）**：
+- 现象一：绘制落库值正确（实测圆心 `0.4342,0.4008` = 鼠标落点、半径 `0.1268` = 拖拽距离，`session=800x600`、`page=800x600`、`radio=0.625` 全部相符），但图像上的图形位置与尺寸全错、圆卡尺几乎不可见。
+- 根因一（显示值域不一致）：`NativeRoiProjection` 把像素几何按 `/ImageWidth`、`/ImageHeight` 输出成 0–1，而 `ROITempConverter` 按接口选中的 `CircleCaliperROI` 等控件，其样式（`circlecaliperroistyle.xaml:10-16`）直接按**像素**绑定 → `ContainerWidth = Radius × radio × 2` 只有 0.x，位置也缩到左上。原厂是两份数据：参数栈吃归一化（`ROICircleCaliper.CenterX × ImageWidth`，`Apps.XmlUI.ParamTabControl/CircleCaliperROIStack.xaml:22-27`），图像控件吃 `GetIROI(w,h)` 乘出来的像素值（`Apps.XmlParser.ParamTab/ROICircleCaliper.cs:25-36`）。
+- 修法：8 个投影类全部改实现 `INormalizedXxxROI`（`NativeRoiProjection.cs`），`ROITempConverter` 因此选到 `Normalized*ROI`，其样式乘 `ImageSourceWidth/Height`（`normalizedroi/normalized*roistyle.xaml`）；`Themes/Generic.xaml` 补注册 12 个 normalized 样式（此前 0 处，归一化控件无默认样式）；删除 `NativeRoiAttachment.OnChanged` 里 4 处强制基类 `Style` 的补救代码（它会把归一化控件降级成像素样式）。
+- 现象二：展开「ROI参数」后抛 `Port caliper-num is not Double`（`Values.cs:207`，日志 12:48:27）。
+- 根因二（类型契约）：`NativeRoiProjection.MatchesGeometry` 用 `Get<double>` 遍历 `GeometryKeys`，其中 `caliper-num` 声明为 Integer、`major-arc`/`clockwise` 为 Boolean，装箱值不是 double 即抛。改为按装箱值逐类型比较（`SameValue`）。
+- 附带补齐：参数区 `ROIListStyle` 原厂有 15 个形状 DataTrigger（`paramtabcontrol/listview/roiselectdatatemplate.xaml:76-140`），本仓只有 4 个，圆卡尺等展开后显示类型名。已按原厂补齐（`UroBoxROI`→`BoxROIStack IsRotatable="False"`、`OverSectorROI`→`SectorROIStack MaxAngleRange="720.0"`）。
+- 实机（Release + agent-desktop）：圆卡尺绘制后圆心/半径与落点、拖拽一致，卡尺带正确环绕；展开 ROI 参数显示 圆心X=438.32 / Y=291.59 / 半径=197.96 / 数量=30 / 宽=5.00（像素），无异常弹窗，日志无 ERROR。
+- 构建：`Plugin.Wpf`、`UI` 均 0 错误。**未验**：其余 13 种形状在 Release 的手势与回显、缩放/平移下的一致性，需人工逐形状过一遍。
+
 **2026-11-30 节点右键菜单改为原厂实现（自绘菜单删除）**：
 用户指出"右键样式还是我们自研的"。按原厂完整链路取证后整体替换：
 - 原厂菜单 `NormalOperateMenu`（`diagramitemtemplate.xaml:801-925`，`np2:InteractionContextMenu`）由节点模板隐式 Style 的 `Setter.Property=ContextMenu` 挂到 `DiagramNodeHost`（`:1772`）；画布侧删除自绘 `ContextMenu`，宿主也不再置空。

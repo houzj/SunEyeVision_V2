@@ -110,8 +110,23 @@ public abstract class NativeRoiProjection : IROI,IROIVisible
         if(kind!=right.Get<string>("kind"))return false;
         if(kind=="polygon")return RoiGeometryEditing.Vertices(left).SequenceEqual(RoiGeometryEditing.Vertices(right));
         if(kind=="line")return RoiGeometryEditing.Line(left)==RoiGeometryEditing.Line(right)
-            &&GeometryKeys.All(key=>left.Get<double>(key)==right.Get<double>(key));
-        return RoiGeometryEditing.Center(left)==RoiGeometryEditing.Center(right)&&GeometryKeys.All(key=>left.Get<double>(key)==right.Get<double>(key));
+            &&GeometryKeys.All(key=>SameValue(left,right,key));
+        return RoiGeometryEditing.Center(left)==RoiGeometryEditing.Center(right)&&GeometryKeys.All(key=>SameValue(left,right,key));
+    }
+    // 端口声明类型不只 Double：caliper-num 是 Integer、major-arc/clockwise 是 Boolean。
+    // 用 Get<double> 遍历 GeometryKeys 会抛 "Port caliper-num is not Double"（Values.cs:207），
+    // 因此按装箱值逐类型比较。
+    private static bool SameValue(RecordValue left,RecordValue right,string key)
+    {
+        var l=left.Get<object?>(key);var r=right.Get<object?>(key);
+        return l switch
+        {
+            bool lb=>r is bool rb&&lb==rb,
+            long ln=>r is long rn&&ln==rn,
+            double ld=>r is double rd&&ld==rd,
+            null=>r is null,
+            _=>Equals(l,r)
+        };
     }
     protected abstract IEnumerable<string> GeometryKeys {get;}
     internal abstract RecordValue Prepare();
@@ -279,7 +294,7 @@ public sealed class NativeRingRoiProjection : NativeRoiProjection,INormalizedCir
 /// 原厂 CircleMes 圆测量：单半径圆，几何由 RoiGeometryEditing 的 "circle" 承载
 /// （原厂 CircleMesROI.cs / ICircleMesROI）。
 /// </summary>
-public sealed class NativeCircleMesRoiProjection : NativeRoiProjection,ICircleMesROI
+public sealed class NativeCircleMesRoiProjection : NativeRoiProjection,INormalizedCircleMesROI
 {
     internal NativeCircleMesRoiProjection(NativeRoiSession scope,RoiEditItem item):base(scope,item){}
     internal NativeCircleMesRoiProjection(RoiEditItem item,int imageWidth,int imageHeight):base(item,imageWidth,imageHeight){}
@@ -298,7 +313,7 @@ public sealed class NativeCircleMesRoiProjection : NativeRoiProjection,ICircleMe
 }
 
 /// <summary>原厂点 ROI（ROIPoint.cs:5-27）：只有归一化 X/Y，对应中性几何的 center。</summary>
-public sealed class NativePointRoiProjection : NativeRoiProjection,IPointROI
+public sealed class NativePointRoiProjection : NativeRoiProjection,INormalizedPointROI
 {
     internal NativePointRoiProjection(NativeRoiSession scope,RoiEditItem item):base(scope,item){}
     internal NativePointRoiProjection(RoiEditItem item,int imageWidth,int imageHeight):base(item,imageWidth,imageHeight){}
@@ -343,7 +358,7 @@ public sealed class NativeOverSectorRoiProjection : NativeRoiProjection,INormali
 }
 
 /// <summary>原厂 UroBox/LineBox/SeqBox 都是矩形语义（IUroRectROI / ILineRectROI / ISeqRectROI）；Uro 无角度字段，统一按 0 保存。</summary>
-public sealed class NativeRectVariantRoiProjection : NativeRoiProjection,IUroRectROI,ILineRectROI,ISeqRectROI
+public sealed class NativeRectVariantRoiProjection : NativeRoiProjection,INormalizedUroRectROI,INormalizedLineRectROI,INormalizedSeqRectROI
 {
     internal NativeRectVariantRoiProjection(NativeRoiSession scope,RoiEditItem item):base(scope,item){}
     internal NativeRectVariantRoiProjection(RoiEditItem item,int imageWidth,int imageHeight):base(item,imageWidth,imageHeight){}
@@ -359,7 +374,7 @@ public sealed class NativeRectVariantRoiProjection : NativeRoiProjection,IUroRec
 }
 
 /// <summary>原厂多边形卡尺（IPolygonCaliperROI : IRectROI）：与旋转矩形同几何，无额外卡尺参数。</summary>
-public sealed class NativePolygonCaliperRoiProjection : NativeRoiProjection,IPolygonCaliperROI
+public sealed class NativePolygonCaliperRoiProjection : NativeRoiProjection,INormalizedPolygonCaliperROI
 {
     internal NativePolygonCaliperRoiProjection(NativeRoiSession scope,RoiEditItem item):base(scope,item){}
     internal NativePolygonCaliperRoiProjection(RoiEditItem item,int imageWidth,int imageHeight):base(item,imageWidth,imageHeight){}
@@ -375,7 +390,7 @@ public sealed class NativePolygonCaliperRoiProjection : NativeRoiProjection,IPol
 }
 
 /// <summary>原厂扇区卡尺（ROISectorCaliper）：两端点 + 半径 + 大弧/顺时针 + 卡尺宽高数量。</summary>
-public sealed class NativeSectorCaliperRoiProjection : NativeRoiProjection,ISectorCaliperROI
+public sealed class NativeSectorCaliperRoiProjection : NativeRoiProjection,INormalizedSectorCaliperROI
 {
     internal NativeSectorCaliperRoiProjection(NativeRoiSession scope,RoiEditItem item):base(scope,item){}
     internal NativeSectorCaliperRoiProjection(RoiEditItem item,int imageWidth,int imageHeight):base(item,imageWidth,imageHeight){}
@@ -420,7 +435,7 @@ public sealed class NativeSectorCaliperRoiProjection : NativeRoiProjection,ISect
 }
 
 /// <summary>原厂圆卡尺（ROICircleCaliperROI）：中心 + 半径 + 起始角 + 卡尺宽高数量。</summary>
-public sealed class NativeCircleCaliperRoiProjection : NativeRoiProjection,ICircleCaliperROI
+public sealed class NativeCircleCaliperRoiProjection : NativeRoiProjection,INormalizedCircleCaliperROI
 {
     internal NativeCircleCaliperRoiProjection(NativeRoiSession scope,RoiEditItem item):base(scope,item){}
     internal NativeCircleCaliperRoiProjection(RoiEditItem item,int imageWidth,int imageHeight):base(item,imageWidth,imageHeight){}
@@ -454,7 +469,7 @@ public sealed class NativeCircleCaliperRoiProjection : NativeRoiProjection,ICirc
 }
 
 /// <summary>原厂线卡尺（ROILineCaliper.cs）：端点 + 卡尺宽/高/数量/旋转角。</summary>
-public sealed class NativeLineCaliperRoiProjection : NativeRoiProjection,ILineCaliperROI
+public sealed class NativeLineCaliperRoiProjection : NativeRoiProjection,INormalizedLineCaliperROI
 {
     internal NativeLineCaliperRoiProjection(NativeRoiSession scope,RoiEditItem item):base(scope,item){}
     internal NativeLineCaliperRoiProjection(RoiEditItem item,int imageWidth,int imageHeight):base(item,imageWidth,imageHeight){}
@@ -498,7 +513,7 @@ public sealed class NativeLineCaliperRoiProjection : NativeRoiProjection,ILineCa
 /// 原厂直线 ROI：ROILine.cs:5-31 的 StartX/Y/EndX/Y 是权威几何，
 /// SDK line 的 center+direction 仍保留给变量契约，两者在此显式互算。
 /// </summary>
-public sealed class NativeLineRoiProjection : NativeRoiProjection,ILineROI
+public sealed class NativeLineRoiProjection : NativeRoiProjection,INormalizedLineROI
 {
     internal NativeLineRoiProjection(NativeRoiSession scope,RoiEditItem item):base(scope,item){}
     internal NativeLineRoiProjection(RoiEditItem item,int imageWidth,int imageHeight):base(item,imageWidth,imageHeight){}

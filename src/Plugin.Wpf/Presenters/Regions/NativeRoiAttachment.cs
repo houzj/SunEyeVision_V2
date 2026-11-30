@@ -262,9 +262,6 @@ internal sealed partial class NativeRoiAttachment : INativeRoiEditLease
             if(!Current())return;
             foreach(var roi in Descendants<RectROI>(NativeView))
             {
-                // Select the original base template explicitly for normalized derived native controls.
-                if(!Current())return;
-                roi.SetResourceReference(FrameworkElement.StyleProperty,typeof(RectROI));
                 if(!Current())return;
                 roi.SetBinding(UIElement.IsHitTestVisibleProperty,new Binding(nameof(NativeRoiProjection.Enabled)));
                 if(!Current())return;roi.ApplyTemplate();if(!Current())return;roi.RefreshGeometryLayout();if(!Current())return;
@@ -272,23 +269,17 @@ internal sealed partial class NativeRoiAttachment : INativeRoiEditLease
             foreach(var roi in Descendants<SectorROI>(NativeView))
             {
                 if(!Current())return;
-                roi.SetResourceReference(FrameworkElement.StyleProperty,typeof(SectorROI));
-                if(!Current())return;
                 roi.SetBinding(UIElement.IsHitTestVisibleProperty,new Binding(nameof(NativeRoiProjection.Enabled)));
                 if(!Current())return;roi.ApplyTemplate();if(!Current())return;roi.RefreshGeometryLayout();if(!Current())return;
             }
             foreach(var roi in Descendants<CircleROI>(NativeView))
             {
                 if(!Current())return;
-                roi.SetResourceReference(FrameworkElement.StyleProperty,typeof(CircleROI));
-                if(!Current())return;
                 roi.SetBinding(UIElement.IsHitTestVisibleProperty,new Binding(nameof(NativeRoiProjection.Enabled)));
                 if(!Current())return;roi.ApplyTemplate();if(!Current())return;roi.RefreshGeometryLayout();if(!Current())return;
             }
             foreach(var roi in Descendants<PolygonROI>(NativeView))
             {
-                if(!Current())return;
-                roi.SetResourceReference(FrameworkElement.StyleProperty,typeof(PolygonROI));
                 if(!Current())return;
                 roi.SetBinding(UIElement.IsHitTestVisibleProperty,new Binding(nameof(NativeRoiProjection.Enabled)));
                 if(!Current())return;roi.ApplyTemplate();if(!Current())return;roi.RefreshGeometryLayout();if(!Current())return;

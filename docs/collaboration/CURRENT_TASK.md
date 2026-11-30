@@ -1,3 +1,17 @@
+**2026-11-30 脚本补全四项补齐 + 资源字典名修正**：
+- 提交 `0e6317538`：把原件补全的四个子功能补到 Roslyn 版上——
+  ① 图标（`CompletionIcons` + 原件 25 张 png，作为 WPF Resource 嵌入，按符号类型取底图并叠加静态/可见性小图标）；
+  ② 实体文档描述（优先 XML 摘要，无则退回签名）；
+  ③ import 补全（`UsingCompletionData`，把 `using X;` 插到文件头再替换标识符）；
+  ④ override 生成（`OverrideCompletionData`，列出可重写成员并插入带 base 调用的存根）。
+- 提交 `47e077624`：`MainWindow.xaml` 合并的 `ResourceDictionary.xaml` 在迁入时被改名成 `resources.xaml`，
+  Windows 文件名不同即找不到，脚本窗口一打开就会 XamlParseException → 改回原文件名。
+- 已知待办 `#156`：原件还合并 `/Apps.XmlUI;component/Styles/ParamUserControlDataTemplate.xaml`，
+  该字典（286 KB）尚未通过编译（触发器元素缺前缀、内联 xmlns 遮蔽 Binding），暂不合并并在原位置留注释；
+  影响面是脚本窗口 ExternContent 内参数面板的样式继承，窗口自身样式不受影响。
+- 验证：`Plugin.Wpf` Debug 0 错误；全量 Release `-t:Rebuild` 0 错误；
+  补全/图标/参数提示的界面效果未做自动化验证，需人工确认。
+
 **2026-11-30 画布整块落地：WorkspaceControls 112 个 pending 全部转正**：
 - 提交 `472c36eaa`：WorkspaceControls 下 112 个文件转正，只剩 `RealTimeAcqControl`（依赖海康 MvCamCtrl SDK）。
   随本批落地的不只是画布，还包括装饰器族 11 类型、结果视图组、工具箱、参数配置窗口、GlobalUI 全局变量/相机/光源/通信/触发、TimeDialog、ExternAdorner 6 个。

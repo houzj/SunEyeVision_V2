@@ -3,5 +3,8 @@ using System.Runtime.InteropServices;
 
 namespace SunEyeVision.SourceCommon.PlatformSDKCS;
 
+/// <summary>
+/// 回调函数
+/// </summary>
 [UnmanagedFunctionPointer(CallingConvention.StdCall, CharSet = CharSet.Ansi)]
 public delegate void delegateOutputCallBack(IntPtr pstOutputPlatformInfo, IntPtr pUser);

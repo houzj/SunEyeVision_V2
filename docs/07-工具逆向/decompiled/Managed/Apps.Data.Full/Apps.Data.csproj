@@ -1,0 +1,32 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <AssemblyName>Apps.Data</AssemblyName>
+    <GenerateAssemblyInfo>False</GenerateAssemblyInfo>
+    <UseWPF>True</UseWPF>
+    <TargetFramework>net461</TargetFramework>
+  </PropertyGroup>
+  <PropertyGroup>
+    <LangVersion>14.0</LangVersion>
+    <AllowUnsafeBlocks>True</AllowUnsafeBlocks>
+    <CheckForOverflowUnderflow>False</CheckForOverflowUnderflow>
+  </PropertyGroup>
+  <PropertyGroup />
+  <ItemGroup />
+  <ItemGroup>
+    <Reference Include="System.Xml" />
+    <Reference Include="VM.Xml" />
+    <Reference Include="System.Core" />
+    <Reference Include="VMControls.RenderInterface" />
+    <Reference Include="MVDImage.Net" />
+    <Reference Include="MVDCore.Net" />
+    <Reference Include="Apps.Interface" />
+    <Reference Include="System.Data" />
+    <Reference Include="VM.Utility" />
+    <Reference Include="OpenCvSharp" />
+    <Reference Include="VM.PlatformSDKCS" />
+    <Reference Include="Apps.Log" />
+    <Reference Include="Microsoft.CSharp" />
+    <Reference Include="VM.ExternalCall" />
+    <Reference Include="Apps.Localization" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,3 @@
+namespace SunEyeVision.SourceCommon.PlatformSDKCS;
+
+public delegate void ResourceUsageCallBack(ImvsSdkDefine.IMVS_RESOURCE_USAGE_INFO resourceInfo);

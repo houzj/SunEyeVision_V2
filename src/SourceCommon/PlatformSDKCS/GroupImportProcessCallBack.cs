@@ -1,0 +1,3 @@
+namespace SunEyeVision.SourceCommon.PlatformSDKCS;
+
+public delegate void GroupImportProcessCallBack(ImvsSdkDefine.IMVS_IMPORT_GROUP_PROGRESS_INFO groupImportProcessInfo);

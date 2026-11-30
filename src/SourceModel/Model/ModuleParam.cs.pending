@@ -1,7 +1,7 @@
 using System;
 using System.Linq;
 using System.Linq.Expressions;
-using Apps.Localization;
+using SunEyeVision.SourceCommon.Localization;
 using SunEyeVision.SourceCommon.PlatformSDKCS;
 using SunEyeVision.SourceContracts;
 using SunEyeVision.SourceContracts;

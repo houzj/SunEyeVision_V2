@@ -2,6 +2,9 @@ using System.Runtime.InteropServices;
 
 namespace SunEyeVision.SourceCommon.PlatformSDKCS;
 
+/// <summary>
+/// 二进制型数组信息
+/// </summary>
 public struct ByteDataArray
 {
 	public int nValueNum;

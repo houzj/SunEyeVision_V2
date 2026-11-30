@@ -2,8 +2,10 @@ namespace SunEyeVision.SourceCommon.PlatformSDKCS;
 
 public class Posture
 {
+	/// <param name="stPoint">PointF</param>
 	public PointF stPoint { get; set; }
 
+	/// <param name="stPoint">X</param>
 	public float R { get; set; }
 
 	public Posture()

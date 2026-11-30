@@ -1,0 +1,3 @@
+namespace SunEyeVision.SourceCommon.PlatformSDKCS;
+
+public delegate void ChunkResultExCallBack(ImvsSdkDefine.IMVS_MODULE_CHUNK_VALUE_EX_Data chunkData, ref ImvsSdkDefine.IMVS_MODULE_RESULT_INFO_EX_Data targetData, ref ImvsSdkDefine.IMVS_MODULE_RESULT_INFO_LIST_EX_Data resultInfoList);

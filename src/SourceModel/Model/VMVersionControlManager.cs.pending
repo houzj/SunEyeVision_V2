@@ -1,4 +1,4 @@
-using UIVersionControlManager;
+using SunEyeVision.SourceCommon.VersionControl;
 using SunEyeVision.SourceCommon.PlatformSDKCS;
 
 namespace SunEyeVision.SourceModel.Model;

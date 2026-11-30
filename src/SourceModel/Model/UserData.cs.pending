@@ -2,7 +2,7 @@ using System;
 using System.Linq;
 using System.Linq.Expressions;
 using System.Windows.Threading;
-using Apps.Localization;
+using SunEyeVision.SourceCommon.Localization;
 using SunEyeVision.SourceCommon.Log;
 using SunEyeVision.SourceCommon.UtilSpace;
 using SunEyeVision.SourceCommon.PlatformSDKCS;

@@ -3,6 +3,9 @@ using System.Runtime.InteropServices;
 
 namespace SunEyeVision.SourceCommon.PlatformSDKCS;
 
+/// <summary>
+/// 二进制数据类型
+/// </summary>
 public struct BytesData
 {
 	public uint nDataLen;

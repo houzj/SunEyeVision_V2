@@ -5,7 +5,7 @@ using System.Linq;
 using System.Linq.Expressions;
 using System.Text;
 using System.Windows.Threading;
-using Apps.Localization;
+using SunEyeVision.SourceCommon.Localization;
 using SunEyeVision.SourceCommon.Log;
 using SunEyeVision.SourceCommon.PlatformSDKCS;
 using SunEyeVision.SourceContracts;

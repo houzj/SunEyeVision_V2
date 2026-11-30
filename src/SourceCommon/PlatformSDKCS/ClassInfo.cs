@@ -1,5 +1,8 @@
 namespace SunEyeVision.SourceCommon.PlatformSDKCS;
 
+/// <summary>
+/// 图像数据类型
+/// </summary>
 public class ClassInfo
 {
 	public string Name;

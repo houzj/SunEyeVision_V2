@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <AssemblyName>VMControls.Interface</AssemblyName>
+    <GenerateAssemblyInfo>False</GenerateAssemblyInfo>
+    <UseWPF>True</UseWPF>
+    <TargetFramework>net45</TargetFramework>
+  </PropertyGroup>
+  <PropertyGroup>
+    <LangVersion>14.0</LangVersion>
+    <AllowUnsafeBlocks>True</AllowUnsafeBlocks>
+    <CheckForOverflowUnderflow>False</CheckForOverflowUnderflow>
+  </PropertyGroup>
+  <PropertyGroup />
+  <ItemGroup />
+  <ItemGroup>
+    <Reference Include="VM.Framework.Container">
+      <HintPath>C:\Program Files\VisionMaster4.4.0\Applications\myLibs\VM.Framework.Container.dll</HintPath>
+    </Reference>
+    <Reference Include="System.Core" />
+    <Reference Include="VMControls.BaseInterface" />
+    <Reference Include="System.Configuration" />
+  </ItemGroup>
+</Project>

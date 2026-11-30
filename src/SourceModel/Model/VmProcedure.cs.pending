@@ -670,7 +670,7 @@ public class VmProcedure : VmModuleSet, IVMRun, IVmProcedure, IVmModuleSet, IVmF
 	internal void Init(ImvsSdkDefine.IMVS_PROCESS_INFO proc)
 	{
 		procInfo = proc;
-		name = Hik.Util.StringUtil.UTF8GetString(proc.strProcName);
+		name = SunEyeVision.SourceCommon.UtilSpace.StringUtil.UTF8GetString(proc.strProcName);
 		Parent = VmSolution.Instance;
 		IUnRedoService unRedoService = Ioc.Get<IUnRedoService>();
 		if (unRedoService != null && !unRedoService.ValiteType("SolutionCreate"))

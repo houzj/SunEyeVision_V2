@@ -1,6 +1,6 @@
 using System;
 
-namespace SunEyeVision.SourceCommon.Data.Common;
+namespace SunEyeVision.SourceCommon.Data;
 
 public class ObjectEventArgs : EventArgs
 {

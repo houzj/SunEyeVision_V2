@@ -9,4 +9,8 @@
   <ItemGroup>
     <ProjectReference Include="../Plugin.Contracts/SunEyeVision.Plugin.Contracts.csproj" />
   </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Unity" Version="5.11.10" />
+    <PackageReference Include="Unity.Interception" Version="5.11.1" />
+  </ItemGroup>
 </Project>

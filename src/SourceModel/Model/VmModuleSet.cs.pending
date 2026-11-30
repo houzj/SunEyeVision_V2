@@ -436,7 +436,7 @@ public abstract class VmModuleSet : VmModule, IVmModuleSet, IVmFrameBase, IParen
 				}
 				catch (Exception ex)
 				{
-					string text = proInfo.nNodeID + " " + Hik.Util.StringUtil.UTF8GetString(proInfo.strDisplayName) + ", " + ex.Message;
+					string text = proInfo.nNodeID + " " + SunEyeVision.SourceCommon.UtilSpace.StringUtil.UTF8GetString(proInfo.strDisplayName) + ", " + ex.Message;
 					text = text + "\r\n" + ex.StackTrace;
 					LogHelper.Error("Create module error: " + text);
 				}
@@ -630,7 +630,7 @@ public abstract class VmModuleSet : VmModule, IVmModuleSet, IVmFrameBase, IParen
 	internal VmProcedure AddModuleByInfo(ImvsSdkDefine.IMVS_PROCESS_INFO proInfo, object calibData = null)
 	{
 		List<VmModule> source = Modules.ToList();
-		VmModule vmModule = source.FirstOrDefault((VmModule x) => x.Name == Hik.Util.StringUtil.UTF8GetString(proInfo.strProcName) && x.ID == proInfo.nProcID);
+		VmModule vmModule = source.FirstOrDefault((VmModule x) => x.Name == SunEyeVision.SourceCommon.UtilSpace.StringUtil.UTF8GetString(proInfo.strProcName) && x.ID == proInfo.nProcID);
 		if (vmModule != null)
 		{
 			return vmModule as VmProcedure;
@@ -820,7 +820,7 @@ public abstract class VmModuleSet : VmModule, IVmModuleSet, IVmFrameBase, IParen
 			{
 				nParentNodeID = moduDataInfo.nParentNodeID,
 				nModuleID = moduDataInfo.nModuleID,
-				strModuDisplayName = Hik.Util.StringUtil.UTF8GetFixLenBytes(moduDataInfo.strModuDisplayName, 256),
+				strModuDisplayName = SunEyeVision.SourceCommon.UtilSpace.StringUtil.UTF8GetFixLenBytes(moduDataInfo.strModuDisplayName, 256),
 				nWaitTime = moduDataInfo.nWaitTime,
 				pData = Marshal.AllocHGlobal((int)moduDataInfo.nDataLen)
 			};
@@ -1087,7 +1087,7 @@ public abstract class VmModuleSet : VmModule, IVmModuleSet, IVmFrameBase, IParen
 				for (int i = 0; i < valueOrDefault.nChildNodeNum; i++)
 				{
 					ImvsSdkDefine.IMVS_MODULE_INFO node = valueOrDefault.astChildNodeInfo[i];
-					string text = Hik.Util.StringUtil.UTF8GetString(node.strModuleName);
+					string text = SunEyeVision.SourceCommon.UtilSpace.StringUtil.UTF8GetString(node.strModuleName);
 					if (text == "IMVSGroup" && !isCurrentLevel)
 					{
 						List<LinkModuleInfo> linkStackInner = GetLinkStackInner(type, node.nNodeID, 20u, isCurrentLevel: false);
@@ -1238,8 +1238,8 @@ public abstract class VmModuleSet : VmModule, IVmModuleSet, IVmFrameBase, IParen
 		if (AllList.ContainsKey((uint)ModuleId))
 		{
 			ImvsSdkDefine.IMVS_MODULE_INFO iMVS_MODULE_INFO = AllList[(uint)ModuleId];
-			string item = Hik.Util.StringUtil.UTF8GetString(iMVS_MODULE_INFO.strDisplayName);
-			string item2 = Hik.Util.StringUtil.UTF8GetString(AllList[iMVS_MODULE_INFO.nProcessID].strModuleName);
+			string item = SunEyeVision.SourceCommon.UtilSpace.StringUtil.UTF8GetString(iMVS_MODULE_INFO.strDisplayName);
+			string item2 = SunEyeVision.SourceCommon.UtilSpace.StringUtil.UTF8GetString(AllList[iMVS_MODULE_INFO.nProcessID].strModuleName);
 			NameList.Add(item);
 			if (iMVS_MODULE_INFO.nProcessID < 20000)
 			{
@@ -1296,7 +1296,7 @@ public abstract class VmModuleSet : VmModule, IVmModuleSet, IVmFrameBase, IParen
 			for (int i = 0; i < valueOrDefault.nChildNodeNum; i++)
 			{
 				ImvsSdkDefine.IMVS_MODULE_INFO value = valueOrDefault.astChildNodeInfo[i];
-				string text = Hik.Util.StringUtil.UTF8GetString(value.strModuleName);
+				string text = SunEyeVision.SourceCommon.UtilSpace.StringUtil.UTF8GetString(value.strModuleName);
 				value.nProcessID = nObjectID;
 				if (text == "IMVSGroup")
 				{

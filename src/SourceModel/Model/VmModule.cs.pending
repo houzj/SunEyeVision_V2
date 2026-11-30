@@ -232,7 +232,7 @@ public class VmModule : VmFrameTreeBase, IVmModule, IVmFrameBase, IParent, IDisp
 		{
 			if (_StrModuleName == null)
 			{
-				_StrModuleName = ((moduleInfo.strModuleName == null) ? null : Hik.Util.StringUtil.UTF8GetString(moduleInfo.strModuleName));
+				_StrModuleName = ((moduleInfo.strModuleName == null) ? null : SunEyeVision.SourceCommon.UtilSpace.StringUtil.UTF8GetString(moduleInfo.strModuleName));
 			}
 			return _StrModuleName;
 		}
@@ -1762,7 +1762,7 @@ public class VmModule : VmFrameTreeBase, IVmModule, IVmFrameBase, IParent, IDisp
 	private void Init(ImvsSdkDefine.IMVS_MODULE_INFO module, ModelBase vmModuleSet = null)
 	{
 		moduleInfo = module;
-		name = Hik.Util.StringUtil.UTF8GetString(module.strDisplayName);
+		name = SunEyeVision.SourceCommon.UtilSpace.StringUtil.UTF8GetString(module.strDisplayName);
 		InitBase();
 		InitIO();
 		if (vmModuleSet != null)
@@ -2334,9 +2334,9 @@ public class VmModule : VmFrameTreeBase, IVmModule, IVmFrameBase, IParent, IDisp
 		};
 		_StrModuleName = typeName ?? GetType().Name;
 		string strModuleName = _StrModuleName;
-		stSyncAddModuInput.strModuleDllName = Hik.Util.StringUtil.UTF8GetFixLenBytes(strModuleName, 64);
+		stSyncAddModuInput.strModuleDllName = SunEyeVision.SourceCommon.UtilSpace.StringUtil.UTF8GetFixLenBytes(strModuleName, 64);
 		string lang = AppLocalizationService.GetLang(strModuleName);
-		stSyncAddModuInput.strDisplayName = Hik.Util.StringUtil.UTF8GetFixLenBytes(lang, 256);
+		stSyncAddModuInput.strDisplayName = SunEyeVision.SourceCommon.UtilSpace.StringUtil.UTF8GetFixLenBytes(lang, 256);
 		stSyncAddModuInput.nWaitTime = 5000u;
 		Init(ServerSDKManager.serverSDKManager.mModuleManager.SyncAddOneModule(stSyncAddModuInput), vmModuleSet);
 	}
@@ -3089,8 +3089,8 @@ public class VmModule : VmFrameTreeBase, IVmModule, IVmFrameBase, IParent, IDisp
 		for (int i = 0; i < iMVS_MODULE_SUBSCRIBE_INFO_LIST.nNum; i++)
 		{
 			ImvsSdkDefine.IMVS_SUBSCRIBE_INFO subScribeInfo = array[i];
-			string text = Hik.Util.StringUtil.UTF8GetString(subScribeInfo.strSubInput);
-			string text2 = Hik.Util.StringUtil.UTF8GetString(subScribeInfo.strPubOutput);
+			string text = SunEyeVision.SourceCommon.UtilSpace.StringUtil.UTF8GetString(subScribeInfo.strSubInput);
+			string text2 = SunEyeVision.SourceCommon.UtilSpace.StringUtil.UTF8GetString(subScribeInfo.strPubOutput);
 			VmModule vmModule = (Parent as VmModuleSet).Modules.FirstOrDefault((VmModule p) => p.ID == subScribeInfo.nPubModuleID);
 			if (vmModule == null && Parent is IMVSGroup iMVSGroup && iMVSGroup.ID == subScribeInfo.nPubModuleID)
 			{
@@ -3166,7 +3166,7 @@ public class VmModule : VmFrameTreeBase, IVmModule, IVmFrameBase, IParent, IDisp
 				ImvsSdkDefine.IMVS_UI_OBJECT_PARAM_INFO[] array = iMVS_UI_OBJECT_PARAM_INFO_LIST.pUIObjParamInfo();
 				for (int i = 0; i < iMVS_UI_OBJECT_PARAM_INFO_LIST.nParamNum; i++)
 				{
-					string text = Hik.Util.StringUtil.UTF8GetString(array[i].strParamName);
+					string text = SunEyeVision.SourceCommon.UtilSpace.StringUtil.UTF8GetString(array[i].strParamName);
 					if (!(text == "IsForbidden"))
 					{
 						if (array[i].pData == null)
@@ -3200,7 +3200,7 @@ public class VmModule : VmFrameTreeBase, IVmModule, IVmFrameBase, IParent, IDisp
 			ImvsSdkDefine.IMVS_UI_OBJECT_PARAM_INFO[] array2 = iMVS_UI_OBJECT_PARAM_INFO_LIST2.pUIObjParamInfo();
 			for (int j = 0; j < iMVS_UI_OBJECT_PARAM_INFO_LIST2.nParamNum; j++)
 			{
-				string key = Hik.Util.StringUtil.UTF8GetString(array2[j].strParamName);
+				string key = SunEyeVision.SourceCommon.UtilSpace.StringUtil.UTF8GetString(array2[j].strParamName);
 				if (array2[j].pData == null)
 				{
 					UserData[key] = null;
@@ -3268,9 +3268,9 @@ public class VmModule : VmFrameTreeBase, IVmModule, IVmFrameBase, IParent, IDisp
 			ImvsSdkDefine.IMVS_SUBSCRIBE_INFO subScribeInfo = array[i];
 			List<VmModule> subScribeVisible = GetSubScribeVisible();
 			VmModule vmModule = subScribeVisible.Single((VmModule p) => p.ID == subScribeInfo.nSubModuleID);
-			string text = Hik.Util.StringUtil.UTF8GetString(subScribeInfo.strSubInput);
-			string text2 = Hik.Util.StringUtil.UTF8GetString(subScribeInfo.strPubOutput);
-			string text3 = Hik.Util.StringUtil.UTF8GetString(subScribeInfo.strIndex);
+			string text = SunEyeVision.SourceCommon.UtilSpace.StringUtil.UTF8GetString(subScribeInfo.strSubInput);
+			string text2 = SunEyeVision.SourceCommon.UtilSpace.StringUtil.UTF8GetString(subScribeInfo.strPubOutput);
+			string text3 = SunEyeVision.SourceCommon.UtilSpace.StringUtil.UTF8GetString(subScribeInfo.strIndex);
 			uint nIndexModuleID = subScribeInfo.nIndexModuleID;
 			uint nIsIndexConstant = subScribeInfo.nIsIndexConstant;
 			VmIO leafIO = GetLeafIO(text2);
@@ -4289,9 +4289,9 @@ public class VmModule : VmFrameTreeBase, IVmModule, IVmFrameBase, IParent, IDisp
 		for (int i = 0; i < iMVS_MODULE_SUBSCRIBE_INFO_LIST.nNum; i++)
 		{
 			ImvsSdkDefine.IMVS_SUBSCRIBE_INFO subScribeInfo = array[i];
-			string text = Hik.Util.StringUtil.UTF8GetString(subScribeInfo.strSubInput);
-			string text2 = Hik.Util.StringUtil.UTF8GetString(subScribeInfo.strPubOutput);
-			string text3 = Hik.Util.StringUtil.UTF8GetString(subScribeInfo.strIndex);
+			string text = SunEyeVision.SourceCommon.UtilSpace.StringUtil.UTF8GetString(subScribeInfo.strSubInput);
+			string text2 = SunEyeVision.SourceCommon.UtilSpace.StringUtil.UTF8GetString(subScribeInfo.strPubOutput);
+			string text3 = SunEyeVision.SourceCommon.UtilSpace.StringUtil.UTF8GetString(subScribeInfo.strIndex);
 			uint nIndexModuleID = subScribeInfo.nIndexModuleID;
 			uint nIsIndexConstant = subScribeInfo.nIsIndexConstant;
 			VmIO leafIO = GetLeafIO(text);
@@ -5759,7 +5759,7 @@ public class VmModule : VmFrameTreeBase, IVmModule, IVmFrameBase, IParent, IDisp
 		for (int i = 0; i < value.nParamNum; i++)
 		{
 			ImvsSdkDefine.IMVS_MODULE_PARAM iMVS_MODULE_PARAM = value.stModuleParamList[i];
-			((IParamsOperator)this).ParamsDictionary.Add(Hik.Util.StringUtil.UTF8GetString(iMVS_MODULE_PARAM.strParamName), iMVS_MODULE_PARAM.strParamValue);
+			((IParamsOperator)this).ParamsDictionary.Add(SunEyeVision.SourceCommon.UtilSpace.StringUtil.UTF8GetString(iMVS_MODULE_PARAM.strParamName), iMVS_MODULE_PARAM.strParamValue);
 		}
 	}
 

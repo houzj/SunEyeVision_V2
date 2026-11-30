@@ -98,7 +98,7 @@ public class UserData : IUserData
 			{
 				byte[] uIParamValue3 = GetUIParamValue(key);
 				SetUIParamValue(key, value);
-				if (uIParamValue3 != value && (!(key == "CheckItemParamReady") || (uIParamValue3 != null && (uIParamValue3 == null || value == null || !(Hik.Util.StringUtil.UTF8GetString(uIParamValue3) == Hik.Util.StringUtil.UTF8GetString(value))))))
+				if (uIParamValue3 != value && (!(key == "CheckItemParamReady") || (uIParamValue3 != null && (uIParamValue3 == null || value == null || !(SunEyeVision.SourceCommon.UtilSpace.StringUtil.UTF8GetString(uIParamValue3) == SunEyeVision.SourceCommon.UtilSpace.StringUtil.UTF8GetString(value))))))
 				{
 					RecordSingleData(uIParamValue3, value, key);
 				}

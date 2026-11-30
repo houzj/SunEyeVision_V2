@@ -275,7 +275,7 @@ public class VmSolution : VmModuleSet, IVmSolution, IChildren, IZoomIndex, IVMRu
 			{
 				return proceZoomIndex;
 			}
-			return int.Parse(Hik.Util.StringUtil.UTF8GetString(array));
+			return int.Parse(SunEyeVision.SourceCommon.UtilSpace.StringUtil.UTF8GetString(array));
 		}
 		set
 		{
@@ -284,7 +284,7 @@ public class VmSolution : VmModuleSet, IVmSolution, IChildren, IZoomIndex, IVMRu
 				proceZoomIndex = value;
 				try
 				{
-					((IVmModule)this).UserData["ProceZoomIndex"] = Hik.Util.StringUtil.UTF8GetBytesPadZero(proceZoomIndex.ToString());
+					((IVmModule)this).UserData["ProceZoomIndex"] = SunEyeVision.SourceCommon.UtilSpace.StringUtil.UTF8GetBytesPadZero(proceZoomIndex.ToString());
 				}
 				catch (Exception ex)
 				{
@@ -1610,7 +1610,7 @@ public class VmSolution : VmModuleSet, IVmSolution, IChildren, IZoomIndex, IVMRu
 			TempVmSolution.Init();
 			ImvsSdkDefine.IMVS_MODULE_INFO proInfo = ServerSDKManager.serverSDKManager.mCollectionManager.ImportIndependentGroup(100000u, path, password, 0u);
 			string str = "IMVSGroup";
-			proInfo.strModuleName = Hik.Util.StringUtil.UTF8GetFixLenBytes(str, 64);
+			proInfo.strModuleName = SunEyeVision.SourceCommon.UtilSpace.StringUtil.UTF8GetFixLenBytes(str, 64);
 			IMVSGroup iMVSGroup = VmModuleSet.CreatModuleByInfo(proInfo) as IMVSGroup;
 			iMVSGroup.Parent = VirtualPro;
 			iMVSGroup.ModuleFilePath = path;
@@ -2384,8 +2384,8 @@ public class VmSolution : VmModuleSet, IVmSolution, IChildren, IZoomIndex, IVMRu
 				{
 					ImvsSdkDefine.IMVS_PLATFORM_DETAILED_INFO iMVS_PLATFORM_DETAILED_INFO = default;
 					iMVS_PLATFORM_DETAILED_INFO = ServerSDKManager.serverSDKManager.mVmInterfaceManager.GetPlatformDetailedInfo().Value;
-					string solutionPath = Hik.Util.StringUtil.UTF8GetString(iMVS_PLATFORM_DETAILED_INFO.strSolutionPath);
-					string solutionPassword = Hik.Util.StringUtil.UTF8GetString(iMVS_PLATFORM_DETAILED_INFO.strPassWord);
+					string solutionPath = SunEyeVision.SourceCommon.UtilSpace.StringUtil.UTF8GetString(iMVS_PLATFORM_DETAILED_INFO.strSolutionPath);
+					string solutionPassword = SunEyeVision.SourceCommon.UtilSpace.StringUtil.UTF8GetString(iMVS_PLATFORM_DETAILED_INFO.strPassWord);
 					instance.SolutionPath = solutionPath;
 					instance.SolutionPassword = solutionPassword;
 					OnTakeOverEnd?.Invoke(null, null);
@@ -2482,8 +2482,8 @@ public class VmSolution : VmModuleSet, IVmSolution, IChildren, IZoomIndex, IVMRu
 	/// </summary>
 	public void SetAutoLoadSolution(ImvsSdkDefine.IMVS_AUTO_LOAD_SOLUTION_INFO solInfo)
 	{
-		solInfo.strPassWord = Hik.Util.StringUtil.UTF8GetFixLenBytes(SolutionPassword, 32);
-		solInfo.strSolutionPath = Hik.Util.StringUtil.UTF8GetFixLenBytes(SolutionPath, 780);
+		solInfo.strPassWord = SunEyeVision.SourceCommon.UtilSpace.StringUtil.UTF8GetFixLenBytes(SolutionPassword, 32);
+		solInfo.strSolutionPath = SunEyeVision.SourceCommon.UtilSpace.StringUtil.UTF8GetFixLenBytes(SolutionPath, 780);
 		ServerSDKManager.serverSDKManager.mVmInterfaceManager.SetAutoLoadSolution(solInfo);
 	}
 
@@ -2730,13 +2730,13 @@ public class VmSolution : VmModuleSet, IVmSolution, IChildren, IZoomIndex, IVMRu
 				if (!string.IsNullOrEmpty(ID))
 				{
 					ImvsSdkDefine.IMVS_PROCESS_INFO iMVS_PROCESS_INFO = valueOrDefault.astProcessInfo.FirstOrDefault((ImvsSdkDefine.IMVS_PROCESS_INFO x) => x.nProcID.ToString() == ID);
-					GetInnerFullModuleList(list, iMVS_PROCESS_INFO.nProcID, 1u, iMVS_PROCESS_INFO.nProcID, Hik.Util.StringUtil.UTF8GetString(iMVS_PROCESS_INFO.strProcName));
+					GetInnerFullModuleList(list, iMVS_PROCESS_INFO.nProcID, 1u, iMVS_PROCESS_INFO.nProcID, SunEyeVision.SourceCommon.UtilSpace.StringUtil.UTF8GetString(iMVS_PROCESS_INFO.strProcName));
 					return list;
 				}
 				for (int num = 0; num < valueOrDefault.nNum; num++)
 				{
 					ImvsSdkDefine.IMVS_PROCESS_INFO iMVS_PROCESS_INFO2 = valueOrDefault.astProcessInfo[num];
-					GetInnerFullModuleList(list, iMVS_PROCESS_INFO2.nProcID, 1u, iMVS_PROCESS_INFO2.nProcID, Hik.Util.StringUtil.UTF8GetString(iMVS_PROCESS_INFO2.strProcName));
+					GetInnerFullModuleList(list, iMVS_PROCESS_INFO2.nProcID, 1u, iMVS_PROCESS_INFO2.nProcID, SunEyeVision.SourceCommon.UtilSpace.StringUtil.UTF8GetString(iMVS_PROCESS_INFO2.strProcName));
 				}
 			}
 		}
@@ -2760,9 +2760,9 @@ public class VmSolution : VmModuleSet, IVmSolution, IChildren, IZoomIndex, IVMRu
 		{
 			ImvsSdkDefine.IMVS_MODULE_INFO iMVS_MODULE_INFO = valueOrDefault.astChildNodeInfo[i];
 			FullMoudleInfo item = default;
-			string text = Hik.Util.StringUtil.UTF8GetString(iMVS_MODULE_INFO.strModuleName);
+			string text = SunEyeVision.SourceCommon.UtilSpace.StringUtil.UTF8GetString(iMVS_MODULE_INFO.strModuleName);
 			item.ID = iMVS_MODULE_INFO.nNodeID;
-			item.Name = Hik.Util.StringUtil.UTF8GetString(iMVS_MODULE_INFO.strDisplayName);
+			item.Name = SunEyeVision.SourceCommon.UtilSpace.StringUtil.UTF8GetString(iMVS_MODULE_INFO.strDisplayName);
 			item.ParentID = nodeID;
 			item.ProcessID = processID;
 			item.FullName = path;
@@ -2907,8 +2907,8 @@ public class VmSolution : VmModuleSet, IVmSolution, IChildren, IZoomIndex, IVMRu
 		{
 			nModuleID = module.ID,
 			nProcessID = 0u,
-			pDisplayName = Hik.Util.StringUtil.UTF8GetBytesPadZero(module.Name),
-			pModuleName = Hik.Util.StringUtil.UTF8GetBytesPadZero(module.ModuleTypeName)
+			pDisplayName = SunEyeVision.SourceCommon.UtilSpace.StringUtil.UTF8GetBytesPadZero(module.Name),
+			pModuleName = SunEyeVision.SourceCommon.UtilSpace.StringUtil.UTF8GetBytesPadZero(module.ModuleTypeName)
 		};
 		switch (type)
 		{
@@ -3340,10 +3340,10 @@ public class VmSolution : VmModuleSet, IVmSolution, IChildren, IZoomIndex, IVMRu
 		case 0:
 		{
 			DogState = DogStateEnum.NORMAL;
-			string text = Hik.Util.StringUtil.UTF8GetString(moduleInfo.strDongleType);
+			string text = SunEyeVision.SourceCommon.UtilSpace.StringUtil.UTF8GetString(moduleInfo.strDongleType);
 			UIVersionControlManagerCS.DongleSeriesEnum nDongleSeries = (UIVersionControlManagerCS.DongleSeriesEnum)moduleInfo.nDongleSeries;
 			StrDogState = text + "(" + nDongleSeries.ToString() + ")";
-			StrDongleSerialNo = Hik.Util.StringUtil.UTF8GetString(moduleInfo.strDongleSerialNo) ?? "";
+			StrDongleSerialNo = SunEyeVision.SourceCommon.UtilSpace.StringUtil.UTF8GetString(moduleInfo.strDongleSerialNo) ?? "";
 			SoftLanguage = moduleInfo.nSoftLanguage;
 			break;
 		}
@@ -3501,7 +3501,7 @@ public class VmSolution : VmModuleSet, IVmSolution, IChildren, IZoomIndex, IVMRu
 		}
 		catch (VmException)
 		{
-			instance.SolutionPath = Hik.Util.StringUtil.UTF8GetString(solutionLoadEndInfo.strSolPath);
+			instance.SolutionPath = SunEyeVision.SourceCommon.UtilSpace.StringUtil.UTF8GetString(solutionLoadEndInfo.strSolPath);
 		}
 		if (solutionLoadEndInfo.nStatus != 0 && !_failReflashFlag)
 		{
@@ -3584,7 +3584,7 @@ public class VmSolution : VmModuleSet, IVmSolution, IChildren, IZoomIndex, IVMRu
 			for (int i = 0; i < moduleInfoList.nModuleNum; i++)
 			{
 				ImvsSdkDefine.IMVS_LOAD_MODULE_ERROR_INFO iMVS_LOAD_MODULE_ERROR_INFO = moduleInfoList.astLoadModuErrInfo[i];
-				stringBuilder.Append(iMVS_LOAD_MODULE_ERROR_INFO.nModuleID).Append(" ").Append(Hik.Util.StringUtil.UTF8GetString(iMVS_LOAD_MODULE_ERROR_INFO.strModuleName))
+				stringBuilder.Append(iMVS_LOAD_MODULE_ERROR_INFO.nModuleID).Append(" ").Append(SunEyeVision.SourceCommon.UtilSpace.StringUtil.UTF8GetString(iMVS_LOAD_MODULE_ERROR_INFO.strModuleName))
 					.Append(" ")
 					.Append(AppLocalizationService.GetLang("errInfo:"))
 					.Append(ErrorCodeInfo.GetErrorInfo(iMVS_LOAD_MODULE_ERROR_INFO.nErrorCode))
@@ -4477,7 +4477,7 @@ public class VmSolution : VmModuleSet, IVmSolution, IChildren, IZoomIndex, IVMRu
 	internal static void MProcessManager_OnProcessImportUiDataCallBack(ImvsSdkDefine.IMVS_IMPORT_PROCESS_GET_UIDATA_INFO processImportUiDataInfo)
 	{
 		nProcessId = processImportUiDataInfo.nProcessId;
-		strProcessName = Hik.Util.StringUtil.UTF8GetString(processImportUiDataInfo.strProcessName);
+		strProcessName = SunEyeVision.SourceCommon.UtilSpace.StringUtil.UTF8GetString(processImportUiDataInfo.strProcessName);
 	}
 
 	/// <summary>
@@ -4577,7 +4577,7 @@ public class VmSolution : VmModuleSet, IVmSolution, IChildren, IZoomIndex, IVMRu
 	internal static void MModuleManager_OnImportGroupUiDataCallBack(ImvsSdkDefine.IMVS_IMPORT_GROUP_GET_UIDATA_INFO groupImportUiDataInfo)
 	{
 		nGroupId = groupImportUiDataInfo.nGroupId;
-		strGroupName = Hik.Util.StringUtil.UTF8GetString(groupImportUiDataInfo.strGroupName);
+		strGroupName = SunEyeVision.SourceCommon.UtilSpace.StringUtil.UTF8GetString(groupImportUiDataInfo.strGroupName);
 	}
 
 	/// <summary>
@@ -4600,7 +4600,7 @@ public class VmSolution : VmModuleSet, IVmSolution, IChildren, IZoomIndex, IVMRu
 				nNodeID = groupImportEndInfo.nGroupNewId,
 				nProcessID = groupImportEndInfo.nProcessId,
 				strDisplayName = groupImportEndInfo.strGroupNewName,
-				strModuleName = Hik.Util.StringUtil.UTF8GetBytesPadZero("IMVSGroup")
+				strModuleName = SunEyeVision.SourceCommon.UtilSpace.StringUtil.UTF8GetBytesPadZero("IMVSGroup")
 			};
 			if (Instance != null && Instance.importGroupModuleSet != null)
 			{

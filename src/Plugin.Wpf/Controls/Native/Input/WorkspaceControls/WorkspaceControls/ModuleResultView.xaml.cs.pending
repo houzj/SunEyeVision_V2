@@ -25,8 +25,8 @@ using Apps.Interface;
 using SunEyeVision.Plugin.Wpf.Native.Common.Localization;
 using Apps.Log;
 using SunEyeVision.Plugin.Wpf.Native.Dependencies.WindowUtilities.Extern;
-using ParameterSchema;
-using ParameterSchema.ParamTab;
+using SunEyeVision.SourceParameter;
+using SunEyeVision.SourceParameter.ParamTab;
 using Hik.Util;
 using SunEyeVision.Plugin.Wpf.Native.Input.Interaction.Commom;
 using SunEyeVision.Plugin.Wpf.Native.Input.Interaction.Controls;
@@ -571,7 +571,7 @@ public partial class ModuleResultView : System.Windows.Controls.UserControl, INo
 						}
 						else if (!flag && image == null && m_CurrentInfo.SelectedImage?.DisplayValue is IVmIO vmIO && vmIO.Owner == ModuleSource)
 						{
-							image = (m_CurrentInfo.SelectedImage?.DisplayObject as ParameterSchema.Object)?.GetValue(uint.MaxValue) as ImageData;
+							image = (m_CurrentInfo.SelectedImage?.DisplayObject as SunEyeVision.SourceParameter.Object)?.GetValue(uint.MaxValue) as ImageData;
 							if (m_CurrentInfo.ImageDataSource != image)
 							{
 								isRendering = true;
@@ -716,7 +716,7 @@ public partial class ModuleResultView : System.Windows.Controls.UserControl, INo
 								}
 							}, DispatcherPriority.Background);
 						}
-						if (!hasRendered && m_CurrentInfo.SelectedImage?.DisplayObject is ParameterSchema.Object obj)
+						if (!hasRendered && m_CurrentInfo.SelectedImage?.DisplayObject is SunEyeVision.SourceParameter.Object obj)
 						{
 							image = obj.GetValue(uint.MaxValue) as ImageData;
 							if (image != m_CurrentInfo.ImageDataSource)
@@ -892,7 +892,7 @@ public partial class ModuleResultView : System.Windows.Controls.UserControl, INo
 				{
 					m_CurrentInfo.ImageDataSourceIn = image;
 				}
-				else if (m_CurrentInfo.SelectedInputImage?.DisplayObject is ParameterSchema.Object obj)
+				else if (m_CurrentInfo.SelectedInputImage?.DisplayObject is SunEyeVision.SourceParameter.Object obj)
 				{
 					image = obj.GetValue(uint.MaxValue) as ImageData;
 					if (image != m_CurrentInfo.ImageDataSourceIn)
@@ -919,7 +919,7 @@ public partial class ModuleResultView : System.Windows.Controls.UserControl, INo
 			m_CurrentInfo.RenderDataCenter.ClearDisplayStore();
 			isRendering = false;
 			needActiveUpdateShapes = false;
-			if (needRenderSignal is ValueEventArgs e && !m_CurrentInfo.RenderDataCenter.IsBusy && (e.ExecuteCount == m_CurrentInfo.RenderDataCenter.SpareExecuteCount || e.ExecuteCount == m_CurrentInfo.RenderDataCenter.BufferExecuteCount || ParameterSchema.Object.GetDataSendFinishState(OwnerProcessID, e.ExecuteCount)))
+			if (needRenderSignal is ValueEventArgs e && !m_CurrentInfo.RenderDataCenter.IsBusy && (e.ExecuteCount == m_CurrentInfo.RenderDataCenter.SpareExecuteCount || e.ExecuteCount == m_CurrentInfo.RenderDataCenter.BufferExecuteCount || SunEyeVision.SourceParameter.Object.GetDataSendFinishState(OwnerProcessID, e.ExecuteCount)))
 			{
 				UpdateRender(e.ExecuteCount);
 			}
@@ -947,12 +947,12 @@ public partial class ModuleResultView : System.Windows.Controls.UserControl, INo
 		{
 			if (!textUpdated)
 			{
-				List<object> list = m_CurrentInfo.ModuleParams.GetDisplayList()?.Where((object p) => p is ParameterSchema.Object obj4 && obj4.TypeA == "text")?.ToList();
+				List<object> list = m_CurrentInfo.ModuleParams.GetDisplayList()?.Where((object p) => p is SunEyeVision.SourceParameter.Object obj4 && obj4.TypeA == "text")?.ToList();
 				if (list != null && list.Count > 0)
 				{
 					foreach (object item in list)
 					{
-						if (item is ParameterSchema.Object { IsDisplay: not false } obj)
+						if (item is SunEyeVision.SourceParameter.Object { IsDisplay: not false } obj)
 						{
 							if (curImageData != null)
 							{
@@ -968,13 +968,13 @@ public partial class ModuleResultView : System.Windows.Controls.UserControl, INo
 			{
 				RefreshHikHistogramSelection();
 			}
-			if (curHsiListShowCount.HasValue && m_CurrentInfo.ModuleParams.GetDisplayList()?.FirstOrDefault((object p) => p is ParameterSchema.Object obj4 && obj4.TypeA == "hsilist") is ParameterSchema.Object obj2)
+			if (curHsiListShowCount.HasValue && m_CurrentInfo.ModuleParams.GetDisplayList()?.FirstOrDefault((object p) => p is SunEyeVision.SourceParameter.Object obj4 && obj4.TypeA == "hsilist") is SunEyeVision.SourceParameter.Object obj2)
 			{
 				List<object> shapes2 = obj2.GetValue(uint.MaxValue) as List<object>;
 				DrawCurModuleUIResult(obj2, obj2.Type, shapes2);
 				obj2.ClearValueStore();
 			}
-			if (curCharBoxShowCount.HasValue && curCharBoxShowCount != ExecuteCount && m_CurrentInfo.ModuleParams.GetDisplayList()?.FirstOrDefault((object p) => p is ParameterSchema.Object obj4 && obj4.NameA == "CharBox") is ParameterSchema.Object { IsDisplay: not false } obj3)
+			if (curCharBoxShowCount.HasValue && curCharBoxShowCount != ExecuteCount && m_CurrentInfo.ModuleParams.GetDisplayList()?.FirstOrDefault((object p) => p is SunEyeVision.SourceParameter.Object obj4 && obj4.NameA == "CharBox") is SunEyeVision.SourceParameter.Object { IsDisplay: not false } obj3)
 			{
 				List<object> shapes3 = obj3.GetValue(uint.MaxValue) as List<object>;
 				DrawCurModuleUIResult(obj3, obj3.Type, shapes3);
@@ -1014,11 +1014,11 @@ public partial class ModuleResultView : System.Windows.Controls.UserControl, INo
 	private void DrawShapesByStore(Dictionary<object, object> store, ref bool textUpdated, ref bool datachartUpdated)
 	{
 		List<KeyValuePair<object, object>> list = store.ToList();
-		ValueEventArgs e = list.FirstOrDefault((KeyValuePair<object, object> p) => p.Key is ParameterSchema.Object obj2 && obj2.TypeA == "shepematrix").Value as ValueEventArgs;
+		ValueEventArgs e = list.FirstOrDefault((KeyValuePair<object, object> p) => p.Key is SunEyeVision.SourceParameter.Object obj2 && obj2.TypeA == "shepematrix").Value as ValueEventArgs;
 		m_CurrentInfo.ShapeMatrix = e?.Value;
 		foreach (KeyValuePair<object, object> item in list)
 		{
-			ParameterSchema.Object obj = item.Key as ParameterSchema.Object;
+			SunEyeVision.SourceParameter.Object obj = item.Key as SunEyeVision.SourceParameter.Object;
 			ValueEventArgs e2 = item.Value as ValueEventArgs;
 			List<object> list2 = e2.Value as List<object>;
 			if (list2 == null && e2.Value is ImageData)
@@ -1082,7 +1082,7 @@ public partial class ModuleResultView : System.Windows.Controls.UserControl, INo
 		ModuleDisplayDecorator currentInfo = m_CurrentInfo;
 		ClearModuleView();
 		SetCommonViewMode();
-		bool flag = (currentInfo.ModuleParams?.GetDisplayList())?.Any((object x) => x is ParameterSchema.Object && (x as ParameterSchema.Object).Type == "datalist") ?? false;
+		bool flag = (currentInfo.ModuleParams?.GetDisplayList())?.Any((object x) => x is SunEyeVision.SourceParameter.Object && (x as SunEyeVision.SourceParameter.Object).Type == "datalist") ?? false;
 		CurResultTabItem.Visibility = ((!flag) ? Visibility.Collapsed : Visibility.Visible);
 		hstTab.Visibility = Visibility.Visible;
 		m_ResultDataGrid.Visibility = Visibility.Visible;
@@ -1202,7 +1202,7 @@ public partial class ModuleResultView : System.Windows.Controls.UserControl, INo
 				IList<object> displayList = m_CurrentInfo.ModuleParams.GetDisplayList();
 				if (displayList != null)
 				{
-					foreach (ParameterSchema.Object item in displayList)
+					foreach (SunEyeVision.SourceParameter.Object item in displayList)
 					{
 						if (item.IsDisplay && item.Type != "image" && item.Type != "pixelinfoimage")
 						{
@@ -1353,13 +1353,13 @@ public partial class ModuleResultView : System.Windows.Controls.UserControl, INo
 				{
 					ImageData imageData = null;
 					uint num = (((IVmSolution)VmSolution.Instance).IsClearLastExecuteResult ? ExecuteCount : uint.MaxValue);
-					if (m_CurrentInfo.SelectedImage != null && m_CurrentInfo.SelectedImage.DisplayObject is ParameterSchema.Object obj)
+					if (m_CurrentInfo.SelectedImage != null && m_CurrentInfo.SelectedImage.DisplayObject is SunEyeVision.SourceParameter.Object obj)
 					{
 						imageData = (ImageData)obj.GetValue(num);
 					}
 					else
 					{
-						foreach (ParameterSchema.Object item in list)
+						foreach (SunEyeVision.SourceParameter.Object item in list)
 						{
 							if (item.Type == "image" || item.Type == "pixelinfoimage")
 							{
@@ -1393,12 +1393,12 @@ public partial class ModuleResultView : System.Windows.Controls.UserControl, INo
 		{
 			ClearOldShapes();
 		}
-		object obj = displayList.FirstOrDefault((object p) => p is ParameterSchema.Object obj3 && obj3.TypeA == "shepematrix");
+		object obj = displayList.FirstOrDefault((object p) => p is SunEyeVision.SourceParameter.Object obj3 && obj3.TypeA == "shepematrix");
 		if (obj != null)
 		{
-			m_CurrentInfo.ShapeMatrix = (obj as ParameterSchema.Object).GetValue(getValueCount);
+			m_CurrentInfo.ShapeMatrix = (obj as SunEyeVision.SourceParameter.Object).GetValue(getValueCount);
 		}
-		foreach (ParameterSchema.Object item in displayList)
+		foreach (SunEyeVision.SourceParameter.Object item in displayList)
 		{
 			if (!item.IsDisplay || !(item.Type != "image") || !(item.Type != "pixelinfoimage") || !(item.Type != "datarecord") || !(item.Type != "shepematrix"))
 			{
@@ -1485,7 +1485,7 @@ public partial class ModuleResultView : System.Windows.Controls.UserControl, INo
 			IList<object> list = m_CurrentInfo?.ModuleParams?.GetDisplayList();
 			if (m_HikHistogram.Visibility == Visibility.Visible && curImageData == null)
 			{
-				ParameterSchema.Object obj = (ParameterSchema.Object)(list?.FirstOrDefault((object p) => (p as ParameterSchema.Object)?.Type == "datachart"));
+				SunEyeVision.SourceParameter.Object obj = (SunEyeVision.SourceParameter.Object)(list?.FirstOrDefault((object p) => (p as SunEyeVision.SourceParameter.Object)?.Type == "datachart"));
 				if (obj != null)
 				{
 					List<object> shapes = obj.GetValue(uint.MaxValue) as List<object>;
@@ -1493,7 +1493,7 @@ public partial class ModuleResultView : System.Windows.Controls.UserControl, INo
 					RefreshHikHistogramSelection();
 				}
 			}
-			ParameterSchema.Object obj2 = (ParameterSchema.Object)(list?.FirstOrDefault((object p) => (p as ParameterSchema.Object)?.Type == "datalist"));
+			SunEyeVision.SourceParameter.Object obj2 = (SunEyeVision.SourceParameter.Object)(list?.FirstOrDefault((object p) => (p as SunEyeVision.SourceParameter.Object)?.Type == "datalist"));
 			string[] array = (obj2?.Features?.FirstOrDefault((FeatureBase p) => p.Name == "Colume"))?.Value?.Split(',');
 			if (array == null)
 			{
@@ -1635,7 +1635,7 @@ public partial class ModuleResultView : System.Windows.Controls.UserControl, INo
 		}
 	}
 
-	public void DrawCurModuleUIResult(ParameterSchema.Object displayobj, string shapeType, List<object> shapes)
+	public void DrawCurModuleUIResult(SunEyeVision.SourceParameter.Object displayobj, string shapeType, List<object> shapes)
 	{
 		try
 		{
@@ -1785,7 +1785,7 @@ public partial class ModuleResultView : System.Windows.Controls.UserControl, INo
 	/// </summary>
 	/// <param name="displayobj"></param>
 	/// <param name="shapes"></param>
-	private void SetRectHighLight(ParameterSchema.Object displayobj, List<object> shapes)
+	private void SetRectHighLight(SunEyeVision.SourceParameter.Object displayobj, List<object> shapes)
 	{
 		if (displayobj.Type == "rect")
 		{
@@ -1797,7 +1797,7 @@ public partial class ModuleResultView : System.Windows.Controls.UserControl, INo
 		}
 	}
 
-	private int GetHighLightIndex(ParameterSchema.Object displayobj)
+	private int GetHighLightIndex(SunEyeVision.SourceParameter.Object displayobj)
 	{
 		int result = selectIndex;
 		int? num = displayobj?.GetFeatureByName("HighLightIndex")?.GetValueCount();
@@ -2037,7 +2037,7 @@ public partial class ModuleResultView : System.Windows.Controls.UserControl, INo
 		imageView.ClearExternShapes();
 		m_CurrentInfo.ShapeList.Clear();
 		AddCrossLine();
-		foreach (ParameterSchema.Object item in list)
+		foreach (SunEyeVision.SourceParameter.Object item in list)
 		{
 			if (item.IsDisplay && !exceptTypes.Contains(item.Type))
 			{
@@ -2158,7 +2158,7 @@ public partial class ModuleResultView : System.Windows.Controls.UserControl, INo
 			UpdateImageView(null);
 			return;
 		}
-		if (m_CurrentInfo?.ModuleParams != null && comboBox.SelectedValue is ParameterSchema.Object obj)
+		if (m_CurrentInfo?.ModuleParams != null && comboBox.SelectedValue is SunEyeVision.SourceParameter.Object obj)
 		{
 			if (!(obj.TypeA == "image") && !(obj.TypeA == "pixelinfoimage"))
 			{
@@ -2190,11 +2190,11 @@ public partial class ModuleResultView : System.Windows.Controls.UserControl, INo
 					{
 						layer.Visibility = Visibility.Visible;
 						ImageViewItem imageViewItem4 = m_CurrentInfo?.ImageViewList?.FirstOrDefault((ImageViewItem p) => p.DisplayName == layer.Uid);
-						if (imageViewItem4 != null && !imageViewItem4.IsCallBackEnable && imageViewItem4.DisplayObject is ParameterSchema.Object obj2)
+						if (imageViewItem4 != null && !imageViewItem4.IsCallBackEnable && imageViewItem4.DisplayObject is SunEyeVision.SourceParameter.Object obj2)
 						{
 							obj2.SetOutputFilter();
-							WeakEventManager<ParameterSchema.Object, EventArgs>.RemoveHandler(obj2, "ValueChanged", P_ValueChanged);
-							WeakEventManager<ParameterSchema.Object, EventArgs>.AddHandler(obj2, "ValueChanged", P_ValueChanged);
+							WeakEventManager<SunEyeVision.SourceParameter.Object, EventArgs>.RemoveHandler(obj2, "ValueChanged", P_ValueChanged);
+							WeakEventManager<SunEyeVision.SourceParameter.Object, EventArgs>.AddHandler(obj2, "ValueChanged", P_ValueChanged);
 							imageViewItem4.IsCallBackEnable = true;
 						}
 					}
@@ -2205,10 +2205,10 @@ public partial class ModuleResultView : System.Windows.Controls.UserControl, INo
 					{
 						layer2.Visibility = Visibility.Collapsed;
 						ImageViewItem imageViewItem5 = m_CurrentInfo?.ImageViewList?.FirstOrDefault((ImageViewItem p) => p.DisplayName == layer2.Uid);
-						if (imageViewItem5 != null && imageViewItem5.IsCallBackEnable && imageViewItem5 != imageViewItem3 && imageViewItem5.DisplayObject is ParameterSchema.Object obj3)
+						if (imageViewItem5 != null && imageViewItem5.IsCallBackEnable && imageViewItem5 != imageViewItem3 && imageViewItem5.DisplayObject is SunEyeVision.SourceParameter.Object obj3)
 						{
 							obj3.RemoveOutputFilter();
-							WeakEventManager<ParameterSchema.Object, EventArgs>.RemoveHandler(obj3, "ValueChanged", P_ValueChanged);
+							WeakEventManager<SunEyeVision.SourceParameter.Object, EventArgs>.RemoveHandler(obj3, "ValueChanged", P_ValueChanged);
 							imageViewItem5.IsCallBackEnable = false;
 						}
 					}
@@ -2237,7 +2237,7 @@ public partial class ModuleResultView : System.Windows.Controls.UserControl, INo
 		}
 		else
 		{
-			if (m_CurrentInfo?.ModuleParams != null && comboBox.SelectedValue is ParameterSchema.Object obj && (obj.TypeA == "image" || obj.TypeA == "pixelinfoimage"))
+			if (m_CurrentInfo?.ModuleParams != null && comboBox.SelectedValue is SunEyeVision.SourceParameter.Object obj && (obj.TypeA == "image" || obj.TypeA == "pixelinfoimage"))
 			{
 				m_CurrentInfo.ImageDataSourceIn = obj.GetValue(uint.MaxValue);
 			}
@@ -2385,7 +2385,7 @@ public partial class ModuleResultView : System.Windows.Controls.UserControl, INo
 			ImageData image = null;
 			if (imageViewItem != null && imageViewItem.DisplayObject != null && !m_CurrentInfo.RenderDataCenter.TryGetImage(imageViewItem.DisplayName, out image))
 			{
-				image = (imageViewItem.DisplayObject as ParameterSchema.Object).GetValue(ExecuteCount) as ImageData;
+				image = (imageViewItem.DisplayObject as SunEyeVision.SourceParameter.Object).GetValue(ExecuteCount) as ImageData;
 			}
 			if (image != null)
 			{

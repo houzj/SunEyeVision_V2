@@ -11,7 +11,7 @@ using System.Windows.Threading;
 using SunEyeVision.Plugin.Wpf.Native.Common.Localization;
 using Apps.Log;
 using SunEyeVision.Plugin.Wpf.Native.Dependencies.WindowUtilities.Extern;
-using ParameterSchema.ParamTab;
+using SunEyeVision.SourceParameter.ParamTab;
 using Hik.Util;
 using SunEyeVision.Plugin.Wpf.Native.Input.Interaction.Commom;
 using SunEyeVision.Plugin.Wpf.Native.Dependencies.Mvvm.Commands;

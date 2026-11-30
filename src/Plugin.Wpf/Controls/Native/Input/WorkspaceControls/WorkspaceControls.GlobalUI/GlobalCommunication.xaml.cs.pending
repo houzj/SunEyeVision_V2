@@ -13,7 +13,7 @@ using Apps.Data;
 using Apps.ErrorCode;
 using SunEyeVision.Plugin.Wpf.Native.Common.Localization;
 using Apps.Log;
-using ParameterSchema.ParamTab;
+using SunEyeVision.SourceParameter.ParamTab;
 using GateWayFramework;
 using GateWayServer;
 using Hik.Xml;
@@ -416,7 +416,7 @@ public partial class GlobalCommunication : BaseWindow, IDecorate, IComponentConn
 				{
 					comboxEdit.PropertyChanged += (object obj, PropertyChangedEventArgs proName) =>
 					{
-						if (proName.PropertyName == "CurValueA" && SolutionTrigger is ParameterSchema.ParamTab.String obj2)
+						if (proName.PropertyName == "CurValueA" && SolutionTrigger is SunEyeVision.SourceParameter.ParamTab.String obj2)
 						{
 							obj2.CurValueA = "";
 							obj2.SetParamUnit();
@@ -453,12 +453,12 @@ public partial class GlobalCommunication : BaseWindow, IDecorate, IComponentConn
 					{
 						if (proName.PropertyName == "CurValueA")
 						{
-							if (ProcessFreeTrigger is ParameterSchema.ParamTab.String obj2)
+							if (ProcessFreeTrigger is SunEyeVision.SourceParameter.ParamTab.String obj2)
 							{
 								obj2.CurValueA = "";
 								obj2.SetParamUnit();
 							}
-							if (ProcessBusyTrigger is ParameterSchema.ParamTab.String obj3)
+							if (ProcessBusyTrigger is SunEyeVision.SourceParameter.ParamTab.String obj3)
 							{
 								obj3.CurValueA = "";
 								obj3.SetParamUnit();
@@ -496,12 +496,12 @@ public partial class GlobalCommunication : BaseWindow, IDecorate, IComponentConn
 					{
 						if (proName.PropertyName == "CurValueA")
 						{
-							if (ConnectTrigger is ParameterSchema.ParamTab.String obj2)
+							if (ConnectTrigger is SunEyeVision.SourceParameter.ParamTab.String obj2)
 							{
 								obj2.CurValueA = "";
 								obj2.SetParamUnit();
 							}
-							if (DisConnectTrigger is ParameterSchema.ParamTab.String obj3)
+							if (DisConnectTrigger is SunEyeVision.SourceParameter.ParamTab.String obj3)
 							{
 								obj3.CurValueA = "";
 								obj3.SetParamUnit();
@@ -1239,8 +1239,8 @@ public partial class GlobalCommunication : BaseWindow, IDecorate, IComponentConn
 	private object AddTriggerStringChanged(string trigerStringName, object comDeviceObject, object valueType)
 	{
 		BaseNode baseNode = ParamsConfig?.FindBaseNodeByName(trigerStringName);
-		ParameterSchema.ParamTab.String triggerString;
-		if ((triggerString = baseNode as ParameterSchema.ParamTab.String) != null)
+		SunEyeVision.SourceParameter.ParamTab.String triggerString;
+		if ((triggerString = baseNode as SunEyeVision.SourceParameter.ParamTab.String) != null)
 		{
 			triggerString.OnCurValueChanged += (object sender, EventArgs e) =>
 			{
@@ -1281,7 +1281,7 @@ public partial class GlobalCommunication : BaseWindow, IDecorate, IComponentConn
 
 	private void OnTriggerPropertyChanged(object triggerObject)
 	{
-		if (triggerObject is ParameterSchema.ParamTab.String obj)
+		if (triggerObject is SunEyeVision.SourceParameter.ParamTab.String obj)
 		{
 			obj.OnPropertyChanged("CurValueA");
 		}

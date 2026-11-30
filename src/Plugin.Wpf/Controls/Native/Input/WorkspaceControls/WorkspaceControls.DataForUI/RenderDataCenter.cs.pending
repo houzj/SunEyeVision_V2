@@ -4,7 +4,7 @@ using System.Threading;
 using Apps.Data;
 using SunEyeVision.Plugin.Wpf.Native.Common.Localization;
 using Apps.Log;
-using ParameterSchema;
+using SunEyeVision.SourceParameter;
 using SunEyeVision.Plugin.Wpf.Native.Dependencies.PresentationControls.Interface;
 
 namespace SunEyeVision.Plugin.Wpf.Native.Input.WorkspaceControls.DataForUI;
@@ -73,12 +73,12 @@ public class RenderDataCenter
 	{
 		if (valueEventArgs.ValueType == "image" || valueEventArgs.ValueType == "pixelinfoimage")
 		{
-			if (isInit && sender is ParameterSchema.Object obj)
+			if (isInit && sender is SunEyeVision.SourceParameter.Object obj)
 			{
 				SetImageToStore(imageStore, obj, valueEventArgs);
 			}
 		}
-		else if (isInit && (sender as ParameterSchema.Object).IsDisplayA)
+		else if (isInit && (sender as SunEyeVision.SourceParameter.Object).IsDisplayA)
 		{
 			if (shapeStore.ContainsKey(sender))
 			{
@@ -91,7 +91,7 @@ public class RenderDataCenter
 		}
 	}
 
-	private void SetImageToStore(Dictionary<string, ImageData> store, ParameterSchema.Object obj, ValueEventArgs valueEventArgs)
+	private void SetImageToStore(Dictionary<string, ImageData> store, SunEyeVision.SourceParameter.Object obj, ValueEventArgs valueEventArgs)
 	{
 		if (SelectedImage?.DisplayObject == obj)
 		{
@@ -237,7 +237,7 @@ public class RenderDataCenter
 	/// </summary>
 	public void Exchange(uint procID, uint executeCount)
 	{
-		while (ParameterSchema.Object.GetDataSendFinishState(procID, executeCount))
+		while (SunEyeVision.SourceParameter.Object.GetDataSendFinishState(procID, executeCount))
 		{
 			Thread.Sleep(3);
 		}

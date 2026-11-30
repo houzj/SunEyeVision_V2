@@ -18,7 +18,7 @@ using Apps.ErrorCode;
 using SunEyeVision.Plugin.Wpf.Native.Common.Localization;
 using Apps.Log;
 using SunEyeVision.Plugin.Wpf.Native.Dependencies.WindowUtilities.Extern;
-using ParameterSchema.ParamTab;
+using SunEyeVision.SourceParameter.ParamTab;
 using DirectoryBrowser;
 using Microsoft.Win32;
 using Microsoft.WindowsAPICodePack.Dialogs;
@@ -1233,7 +1233,7 @@ public class ImageListPanelBase : UserControl, INotifyPropertyChanged
 		Dispatcher.Invoke(() =>
 		{
 			ImageList.Clear();
-			if (GetRoot()?.FindBaseNodeByName("AutoPlay") is ParameterSchema.ParamTab.Boolean boolean)
+			if (GetRoot()?.FindBaseNodeByName("AutoPlay") is SunEyeVision.SourceParameter.ParamTab.Boolean boolean)
 			{
 				boolean.CurValueA = Convert.ToBoolean(((IUserStringData)GetVMModule().Params)["AutoPlay"]);
 			}
@@ -1320,7 +1320,7 @@ public class ImageListPanelBase : UserControl, INotifyPropertyChanged
 		{
 			return;
 		}
-		bool flag = GetRoot()?.FindBaseNodeByName("AutoPlay") is ParameterSchema.ParamTab.Boolean boolean && boolean.CurValueA;
+		bool flag = GetRoot()?.FindBaseNodeByName("AutoPlay") is SunEyeVision.SourceParameter.ParamTab.Boolean boolean && boolean.CurValueA;
 		if (!(GetRoot()?.FindBaseNodeByName("CurrentImagePath") is ButtonSelecter_ImageList buttonSelecter_ImageList))
 		{
 			return;
@@ -1390,7 +1390,7 @@ public class ImageListPanelBase : UserControl, INotifyPropertyChanged
 				}
 				buttonSelecter_ImageList.CurValueA = curValueA;
 			}
-			if (GetRoot()?.FindBaseNodeByName("RefreshImage") is ParameterSchema.ParamTab.Boolean { CustomVisibleA: not false, CurValueA: not false } && needReflashImages)
+			if (GetRoot()?.FindBaseNodeByName("RefreshImage") is SunEyeVision.SourceParameter.ParamTab.Boolean { CustomVisibleA: not false, CurValueA: not false } && needReflashImages)
 			{
 				RefreshImageList();
 			}
@@ -1693,7 +1693,7 @@ public class ImageListPanelBase : UserControl, INotifyPropertyChanged
 			{
 				return;
 			}
-			if (GetRoot()?.FindBaseNodeByName("AutoPlay") is ParameterSchema.ParamTab.Boolean boolean)
+			if (GetRoot()?.FindBaseNodeByName("AutoPlay") is SunEyeVision.SourceParameter.ParamTab.Boolean boolean)
 			{
 				if (!boolean.CurValue)
 				{
@@ -1713,7 +1713,7 @@ public class ImageListPanelBase : UserControl, INotifyPropertyChanged
 				}
 			}
 		}
-		else if (GetRoot()?.FindBaseNodeByName("AutoPlay") is ParameterSchema.ParamTab.Boolean boolean2)
+		else if (GetRoot()?.FindBaseNodeByName("AutoPlay") is SunEyeVision.SourceParameter.ParamTab.Boolean boolean2)
 		{
 			if (!boolean2.CurValue)
 			{

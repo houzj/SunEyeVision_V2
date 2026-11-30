@@ -8,7 +8,7 @@ using System.Text;
 using System.Windows.Input;
 using SunEyeVision.Plugin.Wpf.Native.Common.Localization;
 using SunEyeVision.Plugin.Wpf.Native.Dependencies.WindowUtilities.Extern;
-using ParameterSchema.ParamTab;
+using SunEyeVision.SourceParameter.ParamTab;
 using SunEyeVision.Plugin.Wpf.Native.Input.Interaction.Commom;
 using SunEyeVision.Plugin.Wpf.Native.Dependencies.Mvvm.Commands;
 using SunEyeVision.Plugin.Wpf.Native.Display.PresentationControls;
@@ -32,7 +32,7 @@ public class LightSourceDevice : INotifyPropertyChanged
 
 	private int Index;
 
-	private ParameterSchema.ParamTab.Boolean isReConnect;
+	private SunEyeVision.SourceParameter.ParamTab.Boolean isReConnect;
 
 	private List<object> CommTypes;
 
@@ -102,13 +102,13 @@ public class LightSourceDevice : INotifyPropertyChanged
 	/// <summary>
 	/// 是否自动重连
 	/// </summary>
-	public ParameterSchema.ParamTab.Boolean IsReConnect
+	public SunEyeVision.SourceParameter.ParamTab.Boolean IsReConnect
 	{
 		get
 		{
 			if (isReConnect == null)
 			{
-				isReConnect = new ParameterSchema.ParamTab.Boolean
+				isReConnect = new SunEyeVision.SourceParameter.ParamTab.Boolean
 				{
 					DisplayName = "RunParam_AutoReconnect",
 					Description = "RunParam_AutoReconnect",

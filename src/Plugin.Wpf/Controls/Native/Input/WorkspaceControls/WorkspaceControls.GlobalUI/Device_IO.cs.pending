@@ -2,7 +2,7 @@ using System;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
 using SunEyeVision.Plugin.Wpf.Native.Common.Localization;
-using ParameterSchema.ParamTab;
+using SunEyeVision.SourceParameter.ParamTab;
 using SunEyeVision.Plugin.Wpf.Native.Display.PresentationControls;
 using SunEyeVision.Plugin.Wpf.Native.Numeric.Presentation.Controls;
 
@@ -25,7 +25,7 @@ public class Device_IO : INotifyPropertyChanged
 
 	private Integer sendInterval;
 
-	private ParameterSchema.ParamTab.Boolean pollingEnable;
+	private SunEyeVision.SourceParameter.ParamTab.Boolean pollingEnable;
 
 	private Integer pollingInterval;
 
@@ -194,13 +194,13 @@ public class Device_IO : INotifyPropertyChanged
 		}
 	}
 
-	public ParameterSchema.ParamTab.Boolean PollingEnable
+	public SunEyeVision.SourceParameter.ParamTab.Boolean PollingEnable
 	{
 		get
 		{
 			if (pollingEnable == null)
 			{
-				pollingEnable = new ParameterSchema.ParamTab.Boolean
+				pollingEnable = new SunEyeVision.SourceParameter.ParamTab.Boolean
 				{
 					DisplayName = "RunParam_Polling Enable",
 					Description = "RunParam_Polling Enable",

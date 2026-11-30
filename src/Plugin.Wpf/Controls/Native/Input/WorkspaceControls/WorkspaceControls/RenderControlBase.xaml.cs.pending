@@ -21,9 +21,9 @@ using Apps.Data.Common;
 using Apps.Data.ShapeDefine;
 using SunEyeVision.Plugin.Wpf.Native.Common.Localization;
 using Apps.Log;
-using ParameterSchema;
-using ParameterSchema.ItemInterface;
-using ParameterSchema.ParamTab;
+using SunEyeVision.SourceParameter;
+using SunEyeVision.SourceParameter.ItemInterface;
+using SunEyeVision.SourceParameter.ParamTab;
 using SunEyeVision.Plugin.Wpf.Native.Dependencies.PlatformInterop.Common;
 using SunEyeVision.Plugin.Wpf.Native.Input.Interaction.Commom;
 using SunEyeVision.Plugin.Wpf.Native.Input.Interaction.Controls;
@@ -654,12 +654,12 @@ public partial class RenderControlBase : UserControl, INotifyPropertyChanged, IC
 		if (displayList != null)
 		{
 			CollectionChangedEventManager.AddHandler(displayList as INotifyCollectionChanged, shapes_CollectionChanged);
-			foreach (ParameterSchema.Object item in displayList)
+			foreach (SunEyeVision.SourceParameter.Object item in displayList)
 			{
 				if (item.Type != "image" && item.Type != "pixelinfoimage")
 				{
 					item.SetOutputFilter();
-					WeakEventManager<ParameterSchema.Object, EventArgs>.AddHandler(item, "ValueChanged", P_ValueChanged);
+					WeakEventManager<SunEyeVision.SourceParameter.Object, EventArgs>.AddHandler(item, "ValueChanged", P_ValueChanged);
 				}
 			}
 		}
@@ -712,12 +712,12 @@ public partial class RenderControlBase : UserControl, INotifyPropertyChanged, IC
 					WeakEventManager<DynamicObject, EventArgs>.RemoveHandler(p, "MappingChanged", Shape_MappingChanged);
 					WeakEventManager<DynamicObject, EventArgs>.RemoveHandler(p, "ValueChanged", P_ValueChanged);
 				});
-				foreach (ParameterSchema.Object item in displayList)
+				foreach (SunEyeVision.SourceParameter.Object item in displayList)
 				{
 					if (item.Type != "image" && item.Type != "pixelinfoimage")
 					{
 						item.RemoveOutputFilter();
-						WeakEventManager<ParameterSchema.Object, EventArgs>.RemoveHandler(item, "ValueChanged", P_ValueChanged);
+						WeakEventManager<SunEyeVision.SourceParameter.Object, EventArgs>.RemoveHandler(item, "ValueChanged", P_ValueChanged);
 					}
 				}
 			}
@@ -753,7 +753,7 @@ public partial class RenderControlBase : UserControl, INotifyPropertyChanged, IC
 				}
 				if (e2.ValueType == "image" || e2.ValueType == "pixelinfoimage")
 				{
-					if (!(sender is ParameterSchema.Object obj))
+					if (!(sender is SunEyeVision.SourceParameter.Object obj))
 					{
 						return;
 					}
@@ -784,7 +784,7 @@ public partial class RenderControlBase : UserControl, INotifyPropertyChanged, IC
 						return;
 					}
 				}
-				ParameterSchema.Object obj2 = sender as ParameterSchema.Object;
+				SunEyeVision.SourceParameter.Object obj2 = sender as SunEyeVision.SourceParameter.Object;
 				if (obj2 == null || !obj2.IsDisplayA)
 				{
 					return;
@@ -843,7 +843,7 @@ public partial class RenderControlBase : UserControl, INotifyPropertyChanged, IC
 				try
 				{
 					uint executeCount = valueEventArgs.ExecuteCount;
-					while (ParameterSchema.Object.GetDataSendFinishState(OwnerProcessID, executeCount))
+					while (SunEyeVision.SourceParameter.Object.GetDataSendFinishState(OwnerProcessID, executeCount))
 					{
 						Thread.Sleep(3);
 					}
@@ -916,7 +916,7 @@ public partial class RenderControlBase : UserControl, INotifyPropertyChanged, IC
 				}
 				else
 				{
-					while (ParameterSchema.Object.GetDataSendFinishState(OwnerProcessID, executeCount))
+					while (SunEyeVision.SourceParameter.Object.GetDataSendFinishState(OwnerProcessID, executeCount))
 					{
 						Thread.Sleep(3);
 					}
@@ -935,7 +935,7 @@ public partial class RenderControlBase : UserControl, INotifyPropertyChanged, IC
 		ImageData imageData = (tempImageStore.ContainsKey("SelectedImage") ? (tempImageStore["SelectedImage"] as ImageData) : null);
 		if (imageData != ImageDataSource)
 		{
-			if (imageData == null && ImageListDecorator?.SelectedImage?.DisplayObject is ParameterSchema.Object obj && (obj.Owner as IVmModule)?.ExecuteCount == ExecuteCount)
+			if (imageData == null && ImageListDecorator?.SelectedImage?.DisplayObject is SunEyeVision.SourceParameter.Object obj && (obj.Owner as IVmModule)?.ExecuteCount == ExecuteCount)
 			{
 				imageData = obj.GetValue(uint.MaxValue) as ImageData;
 			}
@@ -982,7 +982,7 @@ public partial class RenderControlBase : UserControl, INotifyPropertyChanged, IC
 		{
 			ImageDataSource = imageData;
 		}
-		else if (ImageDataSource == null && ImageListDecorator?.SelectedImage?.DisplayObject is ParameterSchema.Object obj)
+		else if (ImageDataSource == null && ImageListDecorator?.SelectedImage?.DisplayObject is SunEyeVision.SourceParameter.Object obj)
 		{
 			if (obj.GetValue(uint.MaxValue) is ImageData imageData2)
 			{
@@ -1037,7 +1037,7 @@ public partial class RenderControlBase : UserControl, INotifyPropertyChanged, IC
 		{
 			foreach (KeyValuePair<object, object> item in dictionary)
 			{
-				ParameterSchema.Object obj = item.Key as ParameterSchema.Object;
+				SunEyeVision.SourceParameter.Object obj = item.Key as SunEyeVision.SourceParameter.Object;
 				ValueEventArgs e = item.Value as ValueEventArgs;
 				List<object> shapes = e.Value as List<object>;
 				DrawCurModuleUIResult(e.ValueType, shapes, obj.IsLowQuality);
@@ -1049,7 +1049,7 @@ public partial class RenderControlBase : UserControl, INotifyPropertyChanged, IC
 			tempShapeStore.Clear();
 			dictionary = null;
 		}
-		if (!flag && (ModuleParams?.GetDisplayList())?.FirstOrDefault((object p) => p is ParameterSchema.Object obj3 && obj3.TypeA == "text") is ParameterSchema.Object { IsDisplay: not false } obj2)
+		if (!flag && (ModuleParams?.GetDisplayList())?.FirstOrDefault((object p) => p is SunEyeVision.SourceParameter.Object obj3 && obj3.TypeA == "text") is SunEyeVision.SourceParameter.Object { IsDisplay: not false } obj2)
 		{
 			List<object> shapes2 = obj2.GetValue(uint.MaxValue) as List<object>;
 			DrawCurModuleUIResult(obj2.Type, shapes2);
@@ -1136,13 +1136,13 @@ public partial class RenderControlBase : UserControl, INotifyPropertyChanged, IC
 					if ((list = ModuleParams.GetDisplayList()) != null)
 					{
 						ImageData imageData = null;
-						if (ImageListDecorator?.SelectedImage != null && ImageListDecorator.SelectedImage.DisplayObject is ParameterSchema.Object obj)
+						if (ImageListDecorator?.SelectedImage != null && ImageListDecorator.SelectedImage.DisplayObject is SunEyeVision.SourceParameter.Object obj)
 						{
 							imageData = (ImageData)obj.GetValue(uint.MaxValue);
 						}
 						else
 						{
-							foreach (ParameterSchema.Object item in list)
+							foreach (SunEyeVision.SourceParameter.Object item in list)
 							{
 								if (item.Type == "image" || item.Type == "pixelinfoimage")
 								{
@@ -1152,7 +1152,7 @@ public partial class RenderControlBase : UserControl, INotifyPropertyChanged, IC
 							}
 						}
 						UpdateImageView(imageData);
-						foreach (ParameterSchema.Object item2 in list)
+						foreach (SunEyeVision.SourceParameter.Object item2 in list)
 						{
 							if (item2.IsDisplay && item2.Type != "image" && item2.Type != "pixelinfoimage")
 							{
@@ -1947,7 +1947,7 @@ public partial class RenderControlBase : UserControl, INotifyPropertyChanged, IC
 			{
 				return;
 			}
-			if (comboBox.SelectedValue is ParameterSchema.Object obj && (obj.TypeA == "image" || obj.TypeA == "pixelinfoimage"))
+			if (comboBox.SelectedValue is SunEyeVision.SourceParameter.Object obj && (obj.TypeA == "image" || obj.TypeA == "pixelinfoimage"))
 			{
 				if (ImageListDecorator.ImageViewList.Count((ImageViewItem p) => p.IsBackgroundImage) == 0)
 				{
@@ -1971,11 +1971,11 @@ public partial class RenderControlBase : UserControl, INotifyPropertyChanged, IC
 						{
 							layer.Visibility = Visibility.Visible;
 							ImageViewItem imageViewItem4 = ImageListDecorator?.ImageViewList?.FirstOrDefault((ImageViewItem p) => p.DisplayName == layer.Uid);
-							if (imageViewItem4 != null && !imageViewItem4.IsCallBackEnable && imageViewItem4.DisplayObject is ParameterSchema.Object obj2)
+							if (imageViewItem4 != null && !imageViewItem4.IsCallBackEnable && imageViewItem4.DisplayObject is SunEyeVision.SourceParameter.Object obj2)
 							{
 								obj2.SetOutputFilter();
-								WeakEventManager<ParameterSchema.Object, EventArgs>.RemoveHandler(obj2, "ValueChanged", P_ValueChanged);
-								WeakEventManager<ParameterSchema.Object, EventArgs>.AddHandler(obj2, "ValueChanged", P_ValueChanged);
+								WeakEventManager<SunEyeVision.SourceParameter.Object, EventArgs>.RemoveHandler(obj2, "ValueChanged", P_ValueChanged);
+								WeakEventManager<SunEyeVision.SourceParameter.Object, EventArgs>.AddHandler(obj2, "ValueChanged", P_ValueChanged);
 								imageViewItem4.IsCallBackEnable = true;
 							}
 						}
@@ -1986,10 +1986,10 @@ public partial class RenderControlBase : UserControl, INotifyPropertyChanged, IC
 						{
 							layer2.Visibility = Visibility.Collapsed;
 							ImageViewItem imageViewItem5 = ImageListDecorator?.ImageViewList?.FirstOrDefault((ImageViewItem p) => p.DisplayName == layer2.Uid);
-							if (imageViewItem5 != null && imageViewItem5.IsCallBackEnable && imageViewItem5 != imageViewItem3 && imageViewItem5.DisplayObject is ParameterSchema.Object obj3)
+							if (imageViewItem5 != null && imageViewItem5.IsCallBackEnable && imageViewItem5 != imageViewItem3 && imageViewItem5.DisplayObject is SunEyeVision.SourceParameter.Object obj3)
 							{
 								obj3.RemoveOutputFilter();
-								WeakEventManager<ParameterSchema.Object, EventArgs>.RemoveHandler(obj3, "ValueChanged", P_ValueChanged);
+								WeakEventManager<SunEyeVision.SourceParameter.Object, EventArgs>.RemoveHandler(obj3, "ValueChanged", P_ValueChanged);
 								imageViewItem5.IsCallBackEnable = false;
 							}
 						}
@@ -2123,7 +2123,7 @@ public partial class RenderControlBase : UserControl, INotifyPropertyChanged, IC
 			ImageData imageData = null;
 			if (imageViewItem != null && imageViewItem.DisplayObject != null)
 			{
-				imageData = ((dictionary == null || !dictionary.Keys.Contains(imageViewItem.DisplayName)) ? ((imageViewItem.DisplayObject as ParameterSchema.Object).GetValue(ExecuteCount) as ImageData) : (dictionary[imageViewItem.DisplayName] as ImageData));
+				imageData = ((dictionary == null || !dictionary.Keys.Contains(imageViewItem.DisplayName)) ? ((imageViewItem.DisplayObject as SunEyeVision.SourceParameter.Object).GetValue(ExecuteCount) as ImageData) : (dictionary[imageViewItem.DisplayName] as ImageData));
 			}
 			if (imageData != null)
 			{
@@ -2286,7 +2286,7 @@ public partial class RenderControlBase : UserControl, INotifyPropertyChanged, IC
 			imageViewIn.Init();
 			ImageDataSourceIn = null;
 		}
-		else if (ModuleParams != null && comboBox.SelectedValue is ParameterSchema.Object obj && (obj.TypeA == "image" || obj.TypeA == "pixelinfoimage"))
+		else if (ModuleParams != null && comboBox.SelectedValue is SunEyeVision.SourceParameter.Object obj && (obj.TypeA == "image" || obj.TypeA == "pixelinfoimage"))
 		{
 			ImageDataSourceIn = obj.GetValue(uint.MaxValue);
 		}

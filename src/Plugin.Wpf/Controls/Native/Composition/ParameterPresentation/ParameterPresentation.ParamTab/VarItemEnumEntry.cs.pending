@@ -1,6 +1,6 @@
 using System.Collections.ObjectModel;
-using ParameterSchema.ParamTab;
-using ParameterSchema.Variable;
+using SunEyeVision.SourceParameter.ParamTab;
+using SunEyeVision.SourceParameter.Variable;
 using SunEyeVision.Plugin.Wpf.Native.Dependencies.PresentationControls.Interface;
 
 namespace SunEyeVision.Plugin.Wpf.Native.Composition.ParameterPresentation.ParamTab;

@@ -1,0 +1,23 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:local="clr-namespace:VMBaseControls.Base.ImageView.ROI" xmlns:Interface="clr-namespace:VMControls.RenderInterface;assembly=MVDSDK.VMControls.RenderInterface" xmlns:baseControl="clr-namespace:VMBaseControls.Base.ImageView">
+  <ResourceDictionary.MergedDictionaries>
+    <ResourceDictionary Source="/MVDSDK.VMBaseControls;component/Base/ImageView/ROI/ROIControlBaseStyle.xaml" />
+  </ResourceDictionary.MergedDictionaries>
+  <BooleanToVisibilityConverter x:Key="bv" />
+  <Style x:Key="{x:Type local:LineROI}" TargetType="{x:Type local:LineROI}" BasedOn="{StaticResource ROIControlBaseStyle}">
+    <Setter Property="local:LineROI.StartPoint" Value="{Binding Path=StartPoint, Mode=TwoWay}" />
+    <Setter Property="local:LineROI.EndPoint" Value="{Binding Path=EndPoint, Mode=TwoWay}" />
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate>
+          <Canvas Name="move" Cursor="SizeAll">
+            <local:Arrow x:Name="line" Cursor="SizeAll" Stroke="{StaticResource ROIBaseColor}" StrokeThickness="{Binding StrokeThickness, RelativeSource={RelativeSource Mode=TemplatedParent}}" X1="{Binding (Canvas.Left), ElementName=startPoint}" Y1="{Binding (Canvas.Top), ElementName=startPoint}" X2="{Binding (Canvas.Left), ElementName=endPoint}" Y2="{Binding (Canvas.Top), ElementName=endPoint}" />
+            <Ellipse Name="startPoint" Style="{StaticResource EllipseStyle}" Canvas.Left="{Binding Start.X, RelativeSource={RelativeSource Mode=TemplatedParent}}" Canvas.Top="{Binding Start.Y, RelativeSource={RelativeSource Mode=TemplatedParent}}" />
+            <Ellipse Name="endPoint" Style="{StaticResource EllipseStyle}" Canvas.Left="{Binding End.X, RelativeSource={RelativeSource Mode=TemplatedParent}}" Canvas.Top="{Binding End.Y, RelativeSource={RelativeSource Mode=TemplatedParent}}" />
+            <TextBlock IsHitTestVisible="False" FontWeight="Bold" Margin="3,3,0,0" Foreground="{StaticResource ROITextColor}" Text="{Binding DataContext.Label, RelativeSource={RelativeSource Mode=TemplatedParent}}" FontSize="{Binding LabelFontSize, RelativeSource={RelativeSource Mode=TemplatedParent}}" Canvas.Left="{Binding ElementName=startPoint, Path=(Canvas.Left)}" Canvas.Top="{Binding ElementName=startPoint, Path=(Canvas.Top)}" />
+          </Canvas>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+</ResourceDictionary>

@@ -1,0 +1,3 @@
+namespace VM.PlatformSDKCS;
+
+public delegate void GroupExportBeginCallBack(ImvsSdkDefine.IMVS_EXPORT_GROUP_BEGIN_INFO groupExportBeginInfo);

@@ -1,0 +1,8 @@
+namespace VM.PlatformSDKCS;
+
+public enum ImagePixelFormat
+{
+	IMAGE_PIXEL_FORMAT_NULL,
+	IMAGE_PIXEL_FORMAT_MONO8,
+	IMAGE_PIXEL_FORMAT_RGB24
+}

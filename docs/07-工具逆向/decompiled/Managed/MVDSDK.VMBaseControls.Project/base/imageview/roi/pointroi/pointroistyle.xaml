@@ -1,0 +1,27 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:local="clr-namespace:VMBaseControls.Base.ImageView.ROI" xmlns:Interface="clr-namespace:VMControls.RenderInterface;assembly=MVDSDK.VMControls.RenderInterface" xmlns:baseControl="clr-namespace:VMBaseControls.Base.ImageView">
+  <ResourceDictionary.MergedDictionaries>
+    <ResourceDictionary Source="/MVDSDK.VMBaseControls;component/Base/ImageView/ROI/ROIControlBaseStyle.xaml" />
+  </ResourceDictionary.MergedDictionaries>
+  <BooleanToVisibilityConverter x:Key="bv" />
+  <Style x:Key="{x:Type local:PointROI}" TargetType="{x:Type local:PointROI}" BasedOn="{StaticResource ROIControlBaseStyle}">
+    <Setter Property="local:PointROI.CenterPoint" Value="{Binding Path=CenterPoint, Mode=TwoWay}" />
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate>
+          <Canvas Name="move" Cursor="SizeAll">
+            <Path Stretch="Uniform" Stroke="{StaticResource ROIBaseColor}" Width="{Binding Path=ContainerWidth, RelativeSource={RelativeSource Mode=TemplatedParent}}" Height="{Binding Path=ContainerHeight, RelativeSource={RelativeSource Mode=TemplatedParent}}" Canvas.Left="{Binding Path=ContainerPosition.X, RelativeSource={RelativeSource Mode=TemplatedParent}}" Canvas.Top="{Binding Path=ContainerPosition.Y, RelativeSource={RelativeSource Mode=TemplatedParent}}" StrokeThickness="{Binding StrokeThickness, RelativeSource={RelativeSource Mode=TemplatedParent}}">
+              <Path.Data>
+                <GeometryGroup>
+                  <LineGeometry StartPoint="0,0" EndPoint="1,1" />
+                  <LineGeometry StartPoint="1,0" EndPoint="0,1" />
+                </GeometryGroup>
+              </Path.Data>
+            </Path>
+            <TextBlock IsHitTestVisible="False" FontWeight="Bold" Foreground="{StaticResource ROITextColor}" Text="{Binding DataContext.Label, RelativeSource={RelativeSource Mode=TemplatedParent}}" FontSize="{Binding LabelFontSize, RelativeSource={RelativeSource Mode=TemplatedParent}}" Canvas.Left="{Binding Path=ContainerPosition.X, RelativeSource={RelativeSource Mode=TemplatedParent}}" Canvas.Top="{Binding Path=ContainerPosition.Y, RelativeSource={RelativeSource Mode=TemplatedParent}}" />
+          </Canvas>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+</ResourceDictionary>

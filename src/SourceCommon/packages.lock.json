@@ -21,6 +21,12 @@
           "System.Drawing.Common": "10.0.3"
         }
       },
+      "SharpZipLib": {
+        "type": "Direct",
+        "requested": "[1.4.2, )",
+        "resolved": "1.4.2",
+        "contentHash": "yjj+3zgz8zgXpiiC3ZdF/iyTBbz2fFvMxZFEBPUcwZjIvXOf37Ylm+K58hqMfIBt5JgU/Z2uoUS67JmTLe973A=="
+      },
       "Microsoft.Win32.SystemEvents": {
         "type": "Transitive",
         "resolved": "10.0.3",
@@ -41,6 +47,12 @@
       },
       "suneyevision.plugin.contracts": {
         "type": "Project"
+      },
+      "suneyevision.sourcecontracts": {
+        "type": "Project",
+        "dependencies": {
+          "SunEyeVision.Plugin.Contracts": "[2.0.0-alpha.8, )"
+        }
       }
     },
     "net9.0-windows7.0/win-x64": {

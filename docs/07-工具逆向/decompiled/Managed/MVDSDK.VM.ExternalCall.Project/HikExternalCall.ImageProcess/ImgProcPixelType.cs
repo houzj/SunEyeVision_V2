@@ -1,0 +1,35 @@
+namespace HikExternalCall.ImageProcess;
+
+public enum ImgProcPixelType
+{
+	PixelType_Undefined = -1,
+	PixelType_Mono8,
+	PixelType_Mono10,
+	PixelType_Mono12,
+	PixelType_Mono10_Packed,
+	PixelType_Mono12_Packed,
+	PixelType_BayerGB8,
+	PixelType_BayerBG8,
+	PixelType_BayerRG8,
+	PixelType_BayerGR8,
+	PixelType_BayerGB10,
+	PixelType_BayerGB10_Packed,
+	PixelType_BayerBG10,
+	PixelType_BayerBG10_Packed,
+	PixelType_BayerRG10,
+	PixelType_BayerRG10_Packed,
+	PixelType_BayerGR10,
+	PixelType_BayerGR10_Packed,
+	PixelType_BayerGB12,
+	PixelType_BayerGB12_Packed,
+	PixelType_BayerBG12,
+	PixelType_BayerBG12_Packed,
+	PixelType_BayerRG12,
+	PixelType_BayerRG12_Packed,
+	PixelType_BayerGR12,
+	PixelType_BayerGR12_Packed,
+	PixelType_YUV422_Packed,
+	PixelType_YUV422_YUYV_Packed,
+	PixelType_RGB24_Packed,
+	PixelType_YV12
+}

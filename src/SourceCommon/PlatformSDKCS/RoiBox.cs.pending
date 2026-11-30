@@ -1,0 +1,21 @@
+using System.Runtime.InteropServices;
+
+namespace SunEyeVision.SourceCommon.PlatformSDKCS;
+
+[StructLayout(LayoutKind.Sequential, Pack = 1)]
+public struct RoiBox
+{
+	public byte bRoiType;
+
+	public byte bVersion;
+
+	public float fCenterX;
+
+	public float fCenterY;
+
+	public float fWidth;
+
+	public float fHeight;
+
+	public float fAngle;
+}

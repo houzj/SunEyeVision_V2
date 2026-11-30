@@ -1,0 +1,8 @@
+using System;
+
+namespace SunEyeVision.SourceCommon.PlatformSDKCS;
+
+public interface IBaseTool : IDisposable
+{
+	string Name { get; set; }
+}

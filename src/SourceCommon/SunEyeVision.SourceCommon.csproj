@@ -7,12 +7,15 @@
     <Nullable>disable</Nullable>
     <ImplicitUsings>disable</ImplicitUsings>
     <GenerateDocumentationFile>false</GenerateDocumentationFile>
+    <NoWarn>$(NoWarn);WFO1000;SYSLIB0011;SYSLIB0050;CS0618</NoWarn>
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="OpenCvSharp4" Version="4.13.0.20260222" />
     <PackageReference Include="OpenCvSharp4.Extensions" Version="4.13.0.20260222" />
+    <PackageReference Include="SharpZipLib" Version="1.4.2" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="../Plugin.Contracts/SunEyeVision.Plugin.Contracts.csproj" />
+    <ProjectReference Include="../SourceContracts/SunEyeVision.SourceContracts.csproj" />
   </ItemGroup>
 </Project>

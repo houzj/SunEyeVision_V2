@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <AssemblyName>MVDSDK.VM.PlatformSDKCS</AssemblyName>
+    <GenerateAssemblyInfo>False</GenerateAssemblyInfo>
+    <UseWindowsForms>True</UseWindowsForms>
+    <TargetFramework>net45</TargetFramework>
+  </PropertyGroup>
+  <PropertyGroup>
+    <LangVersion>14.0</LangVersion>
+    <AllowUnsafeBlocks>True</AllowUnsafeBlocks>
+    <CheckForOverflowUnderflow>False</CheckForOverflowUnderflow>
+  </PropertyGroup>
+  <PropertyGroup />
+  <ItemGroup />
+  <ItemGroup>
+    <Reference Include="System.Core" />
+    <Reference Include="MVDSDK.VMControls.BaseInterface" />
+    <Reference Include="MVDSDK.VM.Util" />
+    <Reference Include="MVDSDK.Apps.Localization" />
+    <Reference Include="MVDSDK.Apps.Log" />
+    <Reference Include="MVDSDK.VM.ExternalCall" />
+    <Reference Include="MVDSDK.VM.Utility" />
+  </ItemGroup>
+</Project>

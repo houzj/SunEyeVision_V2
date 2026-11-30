@@ -1,0 +1,3 @@
+namespace VM.PlatformSDKCS;
+
+public delegate void ModuleResultExCallBack(ImvsSdkDefine.IMVS_MODULE_RESULT_INFO_LIST_EX moduleResultExInfo);

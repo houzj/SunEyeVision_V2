@@ -10,7 +10,7 @@ using System.Windows;
 using System.Windows.Media;
 using SunEyeVision.SourceCommon.Data.ShapeDefine;
 using SunEyeVision.SourceCommon.Interface;
-using HikExternalCall.Common;
+using SunEyeVision.SourceCommon.ExternalCall.Common;
 using HikVision.Utility;
 
 namespace SunEyeVision.SourceCommon.Data.Common;

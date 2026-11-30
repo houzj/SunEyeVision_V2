@@ -1,0 +1,49 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <AssemblyName>MVDSDK.Apps.PcUI</AssemblyName>
+    <GenerateAssemblyInfo>False</GenerateAssemblyInfo>
+    <UseWPF>True</UseWPF>
+    <UseWindowsForms>True</UseWindowsForms>
+    <TargetFramework>net461</TargetFramework>
+  </PropertyGroup>
+  <PropertyGroup>
+    <LangVersion>14.0</LangVersion>
+    <AllowUnsafeBlocks>True</AllowUnsafeBlocks>
+    <CheckForOverflowUnderflow>False</CheckForOverflowUnderflow>
+  </PropertyGroup>
+  <PropertyGroup />
+  <ItemGroup>
+    <Page Remove="Apps.PcUI.Common\ImageRadioButton.xaml" />
+    <Page Remove="Apps.PcUI.Common\ImageWordRadioButton.xaml" />
+    <Page Remove="Apps.PcUI.Common\SuperImageButton.xaml" />
+    <Page Remove="Apps.PcUI.Controls\PopupButton.xaml" />
+    <Page Remove="Apps.PcUI.Controls\ProgressMask.xaml" />
+    <Page Remove="Apps.PcUI\Decryption.xaml" />
+    <Page Remove="Apps.PcUI\Encryption.xaml" />
+    <Page Remove="controls\commomdictionary.xaml" />
+    <Page Remove="HikPcUI.Controls\FullScreen.xaml" />
+    <Page Remove="styles\pcuistyle.xaml" />
+    <Page Remove="themes\generic.xaml" />
+    <Page Include="Apps.PcUI.Common\ImageRadioButton.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="common/imageradiobutton.xaml" />
+    <Page Include="Apps.PcUI.Common\ImageWordRadioButton.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="common/imagewordradiobutton.xaml" />
+    <Page Include="Apps.PcUI.Common\SuperImageButton.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="common/superimagebutton.xaml" />
+    <Page Include="Apps.PcUI.Controls\PopupButton.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="controls/popupbutton.xaml" />
+    <Page Include="Apps.PcUI.Controls\ProgressMask.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="controls/progressdialog/progressmask.xaml" />
+    <Page Include="Apps.PcUI\Decryption.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="decryption.xaml" />
+    <Page Include="Apps.PcUI\Encryption.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="encryption.xaml" />
+    <Page Include="controls\commomdictionary.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="controls/commomdictionary.xaml" />
+    <Page Include="HikPcUI.Controls\FullScreen.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="fullscreen.xaml" />
+    <Page Include="styles\pcuistyle.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="styles/pcuistyle.xaml" />
+    <Page Include="themes\generic.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="themes/generic.xaml" />
+    <Resource Remove="resources\ic_loading.png" />
+    <Resource Include="resources\ic_loading.png" LogicalName="resources/ic_loading.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <Reference Include="MVDSDK.VM.Controls" />
+    <Reference Include="System.Windows.Interactivity">
+      <HintPath>C:\Program Files\VisionMaster4.4.0\MVDAlgorithmSDK\ReferencedAssemblies\VMControls\System.Windows.Interactivity.dll</HintPath>
+    </Reference>
+    <Reference Include="MVDSDK.Apps.Localization" />
+    <Reference Include="MVDSDK.VM.PlatformSDKCS" />
+  </ItemGroup>
+</Project>

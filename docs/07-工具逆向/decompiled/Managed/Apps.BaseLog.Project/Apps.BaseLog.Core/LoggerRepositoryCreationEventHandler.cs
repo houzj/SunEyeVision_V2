@@ -1,0 +1,3 @@
+namespace Apps.BaseLog.Core;
+
+public delegate void LoggerRepositoryCreationEventHandler(object sender, LoggerRepositoryCreationEventArgs e);

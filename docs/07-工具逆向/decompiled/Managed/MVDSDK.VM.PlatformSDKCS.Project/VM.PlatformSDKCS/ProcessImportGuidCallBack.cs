@@ -1,0 +1,3 @@
+namespace VM.PlatformSDKCS;
+
+public delegate void ProcessImportGuidCallBack(ImvsSdkDefine.IMVS_IMPORT_PROCESS_MODULE_ID_INFO_LIST processImportGuidInfoList);

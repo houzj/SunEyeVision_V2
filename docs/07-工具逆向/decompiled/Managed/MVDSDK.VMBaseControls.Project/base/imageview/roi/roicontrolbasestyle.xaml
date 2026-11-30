@@ -1,0 +1,92 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:sys="clr-namespace:System;assembly=mscorlib" xmlns:image="clr-namespace:VMBaseControls" xmlns:baseControl="clr-namespace:VMBaseControls.Base.ImageView" xmlns:local="clr-namespace:VMBaseControls.Base.ImageView.ROI" xmlns:Interface="clr-namespace:VMControls.RenderInterface;assembly=MVDSDK.VMControls.RenderInterface">
+  <BooleanToVisibilityConverter x:Key="bv" />
+  <local:Bool2CollapesdConverter x:Key="nbv" />
+  <SolidColorBrush x:Key="ROIBaseColor" Color="#0F6AF3" />
+  <SolidColorBrush x:Key="ROITextColor" Color="#3585FD" />
+  <SolidColorBrush x:Key="AnchorBaseColor" Color="#F76900" />
+  <SolidColorBrush x:Key="AnchorFreeColor" Color="White" />
+  <sys:Double x:Key="ROIFontSize">14</sys:Double>
+  <ContextMenu x:Key="MulOperateMenu">
+    <MenuItem Header="{DynamicResource Lang_Delet}" Command="{Binding DeleteRoiCommand, RelativeSource={RelativeSource FindAncestor, AncestorType={x:Type image:ImageViewBox}}}" CommandParameter="{Binding PlacementTarget.DataContext, RelativeSource={RelativeSource FindAncestor, AncestorType={x:Type ContextMenu}}}" />
+    <MenuItem Header="{DynamicResource Lang_Copy}" Command="{Binding CopyRoiCommand, RelativeSource={RelativeSource FindAncestor, AncestorType={x:Type image:ImageViewBox}}}" CommandParameter="{Binding PlacementTarget.DataContext, RelativeSource={RelativeSource FindAncestor, AncestorType={x:Type ContextMenu}}}" />
+  </ContextMenu>
+  <ContextMenu x:Key="DelOperateMenu">
+    <MenuItem Header="{DynamicResource Lang_Delet}" Command="{Binding DeleteRoiCommand, RelativeSource={RelativeSource FindAncestor, AncestorType={x:Type image:ImageViewBox}}}" CommandParameter="{Binding PlacementTarget.DataContext, RelativeSource={RelativeSource FindAncestor, AncestorType={x:Type ContextMenu}}}" />
+  </ContextMenu>
+  <Style x:Key="EllipseStyle" TargetType="{x:Type Ellipse}">
+    <Setter Property="Stroke" Value="{StaticResource ROIBaseColor}" />
+    <Setter Property="FrameworkElement.Cursor" Value="Hand" />
+    <Setter Property="Fill" Value="{StaticResource AnchorFreeColor}" />
+    <Setter Property="Margin" Value="{Binding MoveEllipseMargin, RelativeSource={RelativeSource Mode=TemplatedParent}}" />
+    <Setter Property="StrokeThickness" Value="{Binding HotStrokeThickness, RelativeSource={RelativeSource Mode=TemplatedParent}}" />
+    <Setter Property="Visibility" Value="{Binding IsSelected, RelativeSource={RelativeSource Mode=TemplatedParent}, Converter={StaticResource bv}}" />
+  </Style>
+  <Style x:Key="RectStyle" TargetType="{x:Type Rectangle}">
+    <Setter Property="Stroke" Value="{StaticResource AnchorBaseColor}" />
+    <Setter Property="FrameworkElement.Cursor" Value="Arrow" />
+    <Setter Property="Fill" Value="{StaticResource AnchorBaseColor}" />
+    <Setter Property="Margin" Value="{Binding MoveRectMargin, RelativeSource={RelativeSource Mode=TemplatedParent}}" />
+    <Setter Property="StrokeThickness" Value="{Binding HotStrokeThickness, RelativeSource={RelativeSource Mode=TemplatedParent}}" />
+    <Setter Property="Visibility" Value="{Binding IsSelected, RelativeSource={RelativeSource Mode=TemplatedParent}, Converter={StaticResource bv}}" />
+  </Style>
+  <Style x:Key="leftRightRectStyle" TargetType="{x:Type Rectangle}">
+    <Setter Property="FrameworkElement.Cursor" Value="Arrow" />
+    <Setter Property="Fill" Value="#00FFFFFF" />
+    <Setter Property="Margin" Value="{Binding MoveRectMargin, RelativeSource={RelativeSource Mode=TemplatedParent}}" />
+    <Setter Property="StrokeThickness" Value="0" />
+  </Style>
+  <Style x:Key="VerticalArrowStyle" TargetType="{x:Type Path}">
+    <Setter Property="Stroke" Value="{StaticResource ROIBaseColor}" />
+    <Setter Property="UIElement.IsHitTestVisible" Value="False" />
+    <Setter Property="Fill" Value="{StaticResource ROIBaseColor}" />
+    <Setter Property="StrokeThickness" Value="{Binding HotStrokeThickness, RelativeSource={RelativeSource Mode=TemplatedParent}}" />
+    <Setter Property="Shape.Stretch" Value="Fill" />
+    <Setter Property="Data">
+      <Setter.Value>
+        <GeometryGroup>
+          <PathGeometry>
+            <PathFigure StartPoint="0,0" IsClosed="True">
+              <LineSegment Point="-6,6" />
+              <LineSegment Point="-12,0" />
+            </PathFigure>
+          </PathGeometry>
+        </GeometryGroup>
+      </Setter.Value>
+    </Setter>
+  </Style>
+  <Style x:Key="HorizontalArrowStyle" TargetType="{x:Type Path}">
+    <Setter Property="Stroke" Value="{StaticResource ROIBaseColor}" />
+    <Setter Property="UIElement.IsHitTestVisible" Value="False" />
+    <Setter Property="Fill" Value="{StaticResource ROIBaseColor}" />
+    <Setter Property="StrokeThickness" Value="{Binding HotStrokeThickness, RelativeSource={RelativeSource Mode=TemplatedParent}}" />
+    <Setter Property="Shape.Stretch" Value="Fill" />
+    <Setter Property="Data">
+      <Setter.Value>
+        <GeometryGroup>
+          <PathGeometry>
+            <PathFigure StartPoint="0,0" IsClosed="True">
+              <LineSegment Point="-6,-6" />
+              <LineSegment Point="-6,6" />
+            </PathFigure>
+          </PathGeometry>
+        </GeometryGroup>
+      </Setter.Value>
+    </Setter>
+  </Style>
+  <Style x:Key="ROIControlBaseStyle" TargetType="{x:Type local:ROIControlBase}">
+    <Setter Property="local:ROIControlBase.DataChangedCommand" Value="{Binding Path=(Interface:IROI.DataChangedCommand), Mode=OneWay}" />
+    <Setter Property="local:ROIControlFrame.ControlToImageRadio" Value="{Binding ControlToImageRadio, RelativeSource={RelativeSource Mode=FindAncestor, AncestorType=baseControl:ROIItem}}" />
+    <Setter Property="local:ROIControlFrame.ThicknessScale" Value="{Binding ThicknessScale, RelativeSource={RelativeSource Mode=FindAncestor, AncestorType=baseControl:ROIItem}}" />
+    <Setter Property="local:ROIControlFrame.IsSelected" Value="{Binding IsSelected}" />
+    <Setter Property="Visibility" Value="{Binding IsVisible, Converter={StaticResource bv}}" />
+    <Style.Triggers>
+      <DataTrigger Value="Mul" Binding="{Binding UseType}">
+        <Setter Property="FrameworkElement.ContextMenu" Value="{StaticResource MulOperateMenu}" />
+      </DataTrigger>
+      <DataTrigger Value="Avoid" Binding="{Binding UseType}">
+        <Setter Property="FrameworkElement.ContextMenu" Value="{StaticResource DelOperateMenu}" />
+      </DataTrigger>
+    </Style.Triggers>
+  </Style>
+</ResourceDictionary>

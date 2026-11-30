@@ -1,0 +1,143 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <AssemblyName>MVDSDK.VMBaseControls</AssemblyName>
+    <GenerateAssemblyInfo>False</GenerateAssemblyInfo>
+    <UseWPF>True</UseWPF>
+    <TargetFramework>net461</TargetFramework>
+  </PropertyGroup>
+  <PropertyGroup>
+    <LangVersion>14.0</LangVersion>
+    <AllowUnsafeBlocks>True</AllowUnsafeBlocks>
+    <CheckForOverflowUnderflow>False</CheckForOverflowUnderflow>
+  </PropertyGroup>
+  <PropertyGroup>
+    <RootNamespace />
+  </PropertyGroup>
+  <ItemGroup>
+    <None Remove="VMBaseControls.Resources.鼠标双向箭头.png" />
+    <None Remove="VMBaseControls.Resources.鼠标旋转箭头.png" />
+    <None Remove="VMBaseControls.Resources.旋转光标.png" />
+    <EmbeddedResource Include="VMBaseControls.Resources.鼠标双向箭头.png" LogicalName="VMBaseControls.Resources.鼠标双向箭头.png" />
+    <EmbeddedResource Include="VMBaseControls.Resources.鼠标旋转箭头.png" LogicalName="VMBaseControls.Resources.鼠标旋转箭头.png" />
+    <EmbeddedResource Include="VMBaseControls.Resources.旋转光标.png" LogicalName="VMBaseControls.Resources.旋转光标.png" />
+    <Page Remove="base\imageview\imageviewitemspagestyle.xaml" />
+    <Page Remove="base\imageview\roi\circlecaliperroi\circlecaliperroistyle.xaml" />
+    <Page Remove="base\imageview\roi\circlemesroi\circlemesroistyle.xaml" />
+    <Page Remove="base\imageview\roi\circleroi\circleroistyle.xaml" />
+    <Page Remove="base\imageview\roi\ellipseroi\ellipseroistyle.xaml" />
+    <Page Remove="base\imageview\roi\linecaliperroi\linecaliperroistyle.xaml" />
+    <Page Remove="base\imageview\roi\lineroi\lineroistyle.xaml" />
+    <Page Remove="base\imageview\roi\pointroi\pointroistyle.xaml" />
+    <Page Remove="base\imageview\roi\polygonroi\polygonroistyle.xaml" />
+    <Page Remove="base\imageview\roi\rectroi\rectroistyle.xaml" />
+    <Page Remove="base\imageview\roi\roicontrolbasestyle.xaml" />
+    <Page Remove="base\imageview\roi\roiitemspagestyle.xaml" />
+    <Page Remove="base\imageview\roi\sectorcaliperroi\sectorcaliperroistyle.xaml" />
+    <Page Remove="base\imageview\roi\sectorroi\sectorroistyle.xaml" />
+    <Page Remove="base\imageview\shape\annularsectorshape\annularsectorshapestyle.xaml" />
+    <Page Remove="base\imageview\shape\arrowpathshape\arrowpathshapestyle.xaml" />
+    <Page Remove="base\imageview\shape\circleshape\circelshapestyle.xaml" />
+    <Page Remove="base\imageview\shape\coordinateshape\coordinateshapestyle.xaml" />
+    <Page Remove="base\imageview\shape\crossshape\crossshapestyle.xaml" />
+    <Page Remove="base\imageview\shape\lineangleshape\lineangleshapestyle.xaml" />
+    <Page Remove="base\imageview\shape\lineshape\lineshapestyle.xaml" />
+    <Page Remove="base\imageview\shape\multipointshape\multipointshapestyle.xaml" />
+    <Page Remove="base\imageview\shape\pointshape\pointshapestyle.xaml" />
+    <Page Remove="base\imageview\shape\polygonshape\polygonshapestyle.xaml" />
+    <Page Remove="base\imageview\shape\rectshape\rectshapestyle.xaml" />
+    <Page Remove="base\imageview\shape\shapecontainerstyle.xaml" />
+    <Page Remove="base\imageview\shape\shapecontrolbasestyle.xaml" />
+    <Page Remove="base\imageview\shape\shapeitemspagestyle.xaml" />
+    <Page Remove="base\imageview\shape\textshape\textshapestyle.xaml" />
+    <Page Remove="themes\generic.xaml" />
+    <Page Remove="VMBaseControls.Base.ImageView.ROI\BottomLeftRotateArea.xaml" />
+    <Page Remove="VMBaseControls.Base.ImageView.ROI\BottomRightRotateArea.xaml" />
+    <Page Remove="VMBaseControls.Base.ImageView.ROI\CircleCaliperROISubstitute.xaml" />
+    <Page Remove="VMBaseControls.Base.ImageView.ROI\CircleROISubstitute.xaml" />
+    <Page Remove="VMBaseControls.Base.ImageView.ROI\EllipseROISubstitute.xaml" />
+    <Page Remove="VMBaseControls.Base.ImageView.ROI\LineCaliperROISubstitute.xaml" />
+    <Page Remove="VMBaseControls.Base.ImageView.ROI\LineROISubstitute.xaml" />
+    <Page Remove="VMBaseControls.Base.ImageView.ROI\MoveArea.xaml" />
+    <Page Remove="VMBaseControls.Base.ImageView.ROI\MoveAreaPage.xaml" />
+    <Page Remove="VMBaseControls.Base.ImageView.ROI\PolygonROISubstitute.xaml" />
+    <Page Remove="VMBaseControls.Base.ImageView.ROI\RectROISubstitute.xaml" />
+    <Page Remove="VMBaseControls.Base.ImageView.ROI\SectorCaliperROISubstitute.xaml" />
+    <Page Remove="VMBaseControls.Base.ImageView.ROI\SectorROISubstitute.xaml" />
+    <Page Remove="VMBaseControls.Base.ImageView.ROI\TopLeftRotateArea.xaml" />
+    <Page Remove="VMBaseControls.Base.ImageView.ROI\TopRightRotateArea.xaml" />
+    <Page Remove="VMBaseControls.Base.ImageView.Shape\CrossControl.xaml" />
+    <Page Remove="VMBaseControls.Base.ImageView.Shape\LineAndAngle.xaml" />
+    <Page Remove="VMBaseControls.Base.ImageView\ContainerItem.xaml" />
+    <Page Remove="VMBaseControls.Base.ImageView\ROIItem.xaml" />
+    <Page Remove="VMBaseControls.Base.ImageView\ShapeItem.xaml" />
+    <Page Remove="VMBaseControls\ImageViewBox.xaml" />
+    <Page Include="base\imageview\imageviewitemspagestyle.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="base/imageview/imageviewitemspagestyle.xaml" />
+    <Page Include="base\imageview\roi\circlecaliperroi\circlecaliperroistyle.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="base/imageview/roi/circlecaliperroi/circlecaliperroistyle.xaml" />
+    <Page Include="base\imageview\roi\circlemesroi\circlemesroistyle.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="base/imageview/roi/circlemesroi/circlemesroistyle.xaml" />
+    <Page Include="base\imageview\roi\circleroi\circleroistyle.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="base/imageview/roi/circleroi/circleroistyle.xaml" />
+    <Page Include="base\imageview\roi\ellipseroi\ellipseroistyle.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="base/imageview/roi/ellipseroi/ellipseroistyle.xaml" />
+    <Page Include="base\imageview\roi\linecaliperroi\linecaliperroistyle.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="base/imageview/roi/linecaliperroi/linecaliperroistyle.xaml" />
+    <Page Include="base\imageview\roi\lineroi\lineroistyle.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="base/imageview/roi/lineroi/lineroistyle.xaml" />
+    <Page Include="base\imageview\roi\pointroi\pointroistyle.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="base/imageview/roi/pointroi/pointroistyle.xaml" />
+    <Page Include="base\imageview\roi\polygonroi\polygonroistyle.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="base/imageview/roi/polygonroi/polygonroistyle.xaml" />
+    <Page Include="base\imageview\roi\rectroi\rectroistyle.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="base/imageview/roi/rectroi/rectroistyle.xaml" />
+    <Page Include="base\imageview\roi\roicontrolbasestyle.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="base/imageview/roi/roicontrolbasestyle.xaml" />
+    <Page Include="base\imageview\roi\roiitemspagestyle.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="base/imageview/roi/roiitemspagestyle.xaml" />
+    <Page Include="base\imageview\roi\sectorcaliperroi\sectorcaliperroistyle.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="base/imageview/roi/sectorcaliperroi/sectorcaliperroistyle.xaml" />
+    <Page Include="base\imageview\roi\sectorroi\sectorroistyle.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="base/imageview/roi/sectorroi/sectorroistyle.xaml" />
+    <Page Include="base\imageview\shape\annularsectorshape\annularsectorshapestyle.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="base/imageview/shape/annularsectorshape/annularsectorshapestyle.xaml" />
+    <Page Include="base\imageview\shape\arrowpathshape\arrowpathshapestyle.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="base/imageview/shape/arrowpathshape/arrowpathshapestyle.xaml" />
+    <Page Include="base\imageview\shape\circleshape\circelshapestyle.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="base/imageview/shape/circleshape/circelshapestyle.xaml" />
+    <Page Include="base\imageview\shape\coordinateshape\coordinateshapestyle.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="base/imageview/shape/coordinateshape/coordinateshapestyle.xaml" />
+    <Page Include="base\imageview\shape\crossshape\crossshapestyle.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="base/imageview/shape/crossshape/crossshapestyle.xaml" />
+    <Page Include="base\imageview\shape\lineangleshape\lineangleshapestyle.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="base/imageview/shape/lineangleshape/lineangleshapestyle.xaml" />
+    <Page Include="base\imageview\shape\lineshape\lineshapestyle.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="base/imageview/shape/lineshape/lineshapestyle.xaml" />
+    <Page Include="base\imageview\shape\multipointshape\multipointshapestyle.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="base/imageview/shape/multipointshape/multipointshapestyle.xaml" />
+    <Page Include="base\imageview\shape\pointshape\pointshapestyle.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="base/imageview/shape/pointshape/pointshapestyle.xaml" />
+    <Page Include="base\imageview\shape\polygonshape\polygonshapestyle.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="base/imageview/shape/polygonshape/polygonshapestyle.xaml" />
+    <Page Include="base\imageview\shape\rectshape\rectshapestyle.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="base/imageview/shape/rectshape/rectshapestyle.xaml" />
+    <Page Include="base\imageview\shape\shapecontainerstyle.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="base/imageview/shape/shapecontainerstyle.xaml" />
+    <Page Include="base\imageview\shape\shapecontrolbasestyle.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="base/imageview/shape/shapecontrolbasestyle.xaml" />
+    <Page Include="base\imageview\shape\shapeitemspagestyle.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="base/imageview/shape/shapeitemspagestyle.xaml" />
+    <Page Include="base\imageview\shape\textshape\textshapestyle.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="base/imageview/shape/textshape/textshapestyle.xaml" />
+    <Page Include="themes\generic.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="themes/generic.xaml" />
+    <Page Include="VMBaseControls.Base.ImageView.ROI\BottomLeftRotateArea.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="base/imageview/roi/rectroi/bottomleftrotatearea.xaml" />
+    <Page Include="VMBaseControls.Base.ImageView.ROI\BottomRightRotateArea.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="base/imageview/roi/rectroi/bottomrightrotatearea.xaml" />
+    <Page Include="VMBaseControls.Base.ImageView.ROI\CircleCaliperROISubstitute.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="base/imageview/roi/circlecaliperroi/circlecaliperroisubstitute.xaml" />
+    <Page Include="VMBaseControls.Base.ImageView.ROI\CircleROISubstitute.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="base/imageview/roi/circleroi/circleroisubstitute.xaml" />
+    <Page Include="VMBaseControls.Base.ImageView.ROI\EllipseROISubstitute.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="base/imageview/roi/ellipseroi/ellipseroisubstitute.xaml" />
+    <Page Include="VMBaseControls.Base.ImageView.ROI\LineCaliperROISubstitute.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="base/imageview/roi/linecaliperroi/linecaliperroisubstitute.xaml" />
+    <Page Include="VMBaseControls.Base.ImageView.ROI\LineROISubstitute.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="base/imageview/roi/lineroi/lineroisubstitute.xaml" />
+    <Page Include="VMBaseControls.Base.ImageView.ROI\MoveArea.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="base/imageview/roi/movearea.xaml" />
+    <Page Include="VMBaseControls.Base.ImageView.ROI\MoveAreaPage.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="base/imageview/roi/moveareapage.xaml" />
+    <Page Include="VMBaseControls.Base.ImageView.ROI\PolygonROISubstitute.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="base/imageview/roi/polygonroi/polygonroisubstitute.xaml" />
+    <Page Include="VMBaseControls.Base.ImageView.ROI\RectROISubstitute.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="base/imageview/roi/rectroi/rectroisubstitute.xaml" />
+    <Page Include="VMBaseControls.Base.ImageView.ROI\SectorCaliperROISubstitute.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="base/imageview/roi/sectorcaliperroi/sectorcaliperroisubstitute.xaml" />
+    <Page Include="VMBaseControls.Base.ImageView.ROI\SectorROISubstitute.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="base/imageview/roi/sectorroi/sectorroisubstitute.xaml" />
+    <Page Include="VMBaseControls.Base.ImageView.ROI\TopLeftRotateArea.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="base/imageview/roi/rectroi/topleftrotatearea.xaml" />
+    <Page Include="VMBaseControls.Base.ImageView.ROI\TopRightRotateArea.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="base/imageview/roi/rectroi/toprightrotatearea.xaml" />
+    <Page Include="VMBaseControls.Base.ImageView.Shape\CrossControl.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="base/imageview/shape/crossshape/crosscontrol.xaml" />
+    <Page Include="VMBaseControls.Base.ImageView.Shape\LineAndAngle.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="base/imageview/shape/lineangleshape/lineandangle.xaml" />
+    <Page Include="VMBaseControls.Base.ImageView\ContainerItem.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="base/imageview/containeritem.xaml" />
+    <Page Include="VMBaseControls.Base.ImageView\ROIItem.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="base/imageview/roi/roiitem.xaml" />
+    <Page Include="VMBaseControls.Base.ImageView\ShapeItem.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="base/imageview/shape/shapeitem.xaml" />
+    <Page Include="VMBaseControls\ImageViewBox.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="imageviewbox.xaml" />
+  </ItemGroup>
+  <ItemGroup>
+    <Reference Include="MVDSDK.VMControls.RenderInterface" />
+    <Reference Include="MVDSDK.Apps.UIHelper" />
+    <Reference Include="MVDSDK.Apps.BaseData">
+      <HintPath>C:\Program Files\VisionMaster4.4.0\MVDAlgorithmSDK\ReferencedAssemblies\VMControls\MVDSDK.Apps.BaseData.dll</HintPath>
+    </Reference>
+    <Reference Include="System.Core" />
+    <Reference Include="Mvvm">
+      <HintPath>C:\Program Files\VisionMaster4.4.0\MVDAlgorithmSDK\ReferencedAssemblies\VMControls\Mvvm.dll</HintPath>
+    </Reference>
+    <Reference Include="MVDSDK.Apps.Localization" />
+    <Reference Include="MVDSDK.Apps.Data" />
+    <Reference Include="MVDSDK.VM.Controls" />
+    <Reference Include="WriteableBitmapEx.Wpf">
+      <HintPath>C:\Program Files\VisionMaster4.4.0\MVDAlgorithmSDK\ReferencedAssemblies\VMControls\WriteableBitmapEx.Wpf.dll</HintPath>
+    </Reference>
+  </ItemGroup>
+</Project>

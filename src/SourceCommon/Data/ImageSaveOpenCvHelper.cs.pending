@@ -10,8 +10,8 @@ using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Media;
 using SunEyeVision.SourceCommon.Data.ShapeDefine;
-using HikExternalCall.Common;
-using HikPcUI.ImageView;
+using SunEyeVision.SourceCommon.ExternalCall.Common;
+using SunEyeVision.SourceCommon.PcUI.ImageView;
 using HikVision.Utility;
 using OpenCvSharp;
 

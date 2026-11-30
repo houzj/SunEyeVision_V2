@@ -1,0 +1,3 @@
+namespace VM.PlatformSDKCS;
+
+public delegate void ModuleSolutionLoadProcessCallBack(ImvsSdkDefine.IMVS_SOLUTION_LOAD_PROCESS_INFO solutionLoadProcessInfo);

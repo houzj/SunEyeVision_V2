@@ -1,0 +1,3 @@
+namespace VM.PlatformSDKCS;
+
+public delegate void ProcessImportEndCallBack(ImvsSdkDefine.IMVS_IMPORT_PROCESS_END_INFO processImportEndInfo);

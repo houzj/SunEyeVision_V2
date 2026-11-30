@@ -1,3 +1,13 @@
+**2026-12-01 `#148` 首个失败用例归因（诊断，未改码）**：
+- 用例：`CanvasSessionTests.Node_open_keeps_the_old_selection_through_close_and_rejects_disabled_nodes`（`CanvasSessionTests.cs:48`），
+  失败为 `Assert.Single() Failure: The collection was empty`——第二次打开调试窗后窗口集合为空。
+- 代码事实：`MainWindowViewModel.ExecuteOpenDebugWindow`（`:1200`）是 **async void** 且整体 try/catch 把异常写进 `StatusText` + `PluginLogger`；
+  真正的窗口在 `MainWindowRuntimeEditing.OpenFormalNodeEditor`（`:152`）构造，随即 `InitializeRuntimeEditor`（`:194-195`）失败会
+  关窗并重抛。
+- 推论（未证实，需实测确认）：第二次打开时 `InitializeRuntimeEditor` 抛异常 → 被 async void 吞进 `StatusText`，
+  窗口被关闭 → 测试看到“集合为空”。也就是说失败表现是“静默”，根因在初始化阶段。
+- 下一步建议：在用例里读取 `StatusText` / `PluginLogger` 输出，把被吞掉的异常显出来，再针对初始化失败点修；不要先按“窗口没创建”去改创建逻辑。
+
 **2026-12-01 多行变量写回实测通过（索引与排序）**：
 - 实测：空白方案 → 打开迁移版窗口 → 连点两次「添加变量」→ 关闭 → 重开，
   表格为 `var0`（序号 0）/ `var1`（序号 1），类型均为 `int`，当前值均 `0`，底部计数“共 2 条”。

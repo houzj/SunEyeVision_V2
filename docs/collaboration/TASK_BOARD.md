@@ -218,3 +218,37 @@ P0 资源自包含（已完成）
 
 结论：**工具层服务链不完整**。硬断点三处：参数页宿主（#7）、执行入口（#15/#16）、图像共享空间（E8）；
 另有两处双轨待归一：工具箱声明（#1）、工具插件运行时（#6）。
+
+## 八、控件归属架构规则（2026-12-01 立，配合 P6-4）
+
+对照原厂分库（实测：`VM.Controls` 333 类 / `VMControls.WPF` 376 类 / `Apps.XmlUI` 171 类 / `VM.PcUI` 179 类 / `Apps.Style` 1 类 930KB 纯资源 / `VMControls.Interface` 16 类契约），本方合为一库后按目录分层：
+
+| 层 | 目录 | 允许放什么 | 原厂对应 |
+|---|---|---|---|
+| 基类 | `Controls/Foundation/` | `BaseWindow` 等基类 | `VM.Controls` |
+| 迁移件 | `Controls/Native/**` | **只放迁移件**，保持原厂类型层级与命名空间 | `VMControls.WPF` / `Apps.XmlUI` / `VM.PcUI` |
+| 公共呈现 | `Presenters/**` | 工具唯一可见面（自研） | — |
+| 适配 | `Adapters/**` | 声明 → 控件映射（自研，内部） | — |
+| 契约 | `SourceContracts` / `Plugin.Contracts` | 工具可见接口（`IToolResultView` 等） | `VMControls.Interface` |
+| 样式 | `Themes/**` | 样式/图标/品牌 | `Apps.Style` |
+
+### 硬规则
+
+1. `Controls/Native/**` 不得出现自研类（迁移件专属）
+2. 自研类命名不得使用 `Native` 前缀（它表示"迁移控件"，不是"面向迁移控件的适配器"）
+3. 工具只允许引用 `Presenters/**` + 契约，禁止直引 `Controls/Native/**`
+4. 迁移件的命名空间必须与原厂类型一一对应，便于回溯证据行号
+
+### 当前实测违规
+
+| 违规 | 数量 | 位置 |
+|---|---|---|
+| 自研件放在迁移目录 | 6 文件 | `Controls/Native/Composition/Parameters/NativeToolEditorFrame.xaml(.cs)`、`Controls/Native/Composition/Results/PropertyList/*`（4） |
+| 自研类用 Native 前缀 | 61 文件 | `Adapters/*/Native*.cs`（20）、`Presenters/*/Native*.cs`（41） |
+| 工具直引迁移内部类 | 10 工具 | `Controls.Native.Composition.Results.PropertyList` |
+
+### 归位顺序
+
+1. **S1 目录归位**（6 文件，低风险，先做）
+2. **S3 边界收口**（工具改引公共面 + 迁移类型 `internal` 化，编译器守边界）
+3. **S2 命名归位**（61 文件去 `Native` 前缀，纯机械，放最后，避免与功能改动冲突）

@@ -122,3 +122,39 @@
 ### E. 已完成的重大批次
 
 资源自包含验证（移出 `myLibs` + 删 498 个原厂模块 dll 仍可启动）、引导页 S2（17 个矢量图标 + `Generic.xaml` 并入 BaseWindow 治本 + `ShowEnable` 配置）、`PlatformKernel` 与 `.Sev` 持久化、卡尺 41 类迁移、画布核心强连通块、注释层、参数页数值校验回退等（细节见 `CURRENT_TASK.md` 与 `git log`）。
+
+## 八、原厂壳接入路线（一步一步接实际实现）
+
+### 8.0 前提
+
+原厂壳（`MainWindow` + `VmMainViewConfigControl`）本身只是**视图**，它不认识我们的工具与引擎。实际实现通过 6 个接缝注入，每个接缝可独立接、独立验证、独立回退——不要一次全接。
+
+### 8.1 六个接缝（实测位置）
+
+| # | 接缝 | 位置 | 现状 |
+|---|---|---|---|
+| S1 | 窗口与区域装配 | `Views/Main/MainWindow.xaml` → `VmMainViewConfigControl` → `MainViewControl` | ✅ 已通（壳能显示各区域） |
+| S2 | 工具箱数据源 | `Shell/External/ToolBoxData.cs:268 LoadData()`（读 `Module(sp)` + `ModulePathGenerate.txt`） | ⚠️ 读的是原厂模块声明 |
+| S3 | 节点创建 | `ToolItemGrid.cs:145 PreviewMouseMove` → `DiagramPage._dragDrop`（OLE 拖拽） | ⚠️ 拖拽链未验证；依赖 `ExtensionItemDecorator.Services` |
+| S4 | 参数页 | `MainWindowRuntimeEditing.cs:152` `new RuntimeToolEditorWindow(control, node.ToolType)` | ⚠️ 自研窗口；迁移版 `ParamsTabControlBase` 未接 |
+| S5 | 执行 | `RootWorkflowConfigurationWindow` 构造注入 `_run/_repeat/_stop` 委托（`xaml.cs:24`），按钮调 `await (_run ?? throw ...)()`（`:98`） | ⚠️ 委托目标是自研引擎；内核 `IMVS_ExecuteOnce_V30` 未被调用 |
+| S6 | 结果 | `ModuleResultView.xaml:238 resultTreeView.ItemsSource="{Binding ResultData}"`；`ModuleDisplayDecorator.cs:1199 ResultData.Add(vmModule)` | ⚠️ 行对象必须是 `VmModule`，本方工具尚未是 `VmModule` |
+
+### 8.2 接入顺序（每步都能独立看到效果）
+
+| 阶段 | 接什么 | 怎么接 | 验证（看得见的现象） | 失败表现 |
+|---|---|---|---|---|
+| **A. 工具上架** | S2 | 生成 `Module(sp)` 声明（`ToolGroup.xml` + `ToolItemInfo.xml`）+ `ModulePathGenerate.txt` 指向本方工具 | 工具箱分类里出现**本方工具名** | 工具箱空 / 仍是 IMVS* 原厂模块 |
+| **B. 拖出节点** | S3 | 先解决 `ExtensionItemDecorator.Services` 在 Popup 内取不到画布服务；再验证拖拽落点 | 画布出现本方工具节点，双击无异常 | 拖不动（已确认现象）/ 节点出现但 `ModuleTypeName` 错 |
+| **C. 打开参数** | S4 | 把 `MainWindowRuntimeEditing.cs:152` 的目标换成 `ParamsTabControlBase`（携带 `AlgorithmTabRoot` 数据源） | 参数页显示本方工具的参数分组 | 空窗 / 参数不显示 / 四键不可用 |
+| **D. 执行一次** | S5 | 把构造时传入的 `_run` 委托改指内核 `IMVS_ExecuteOnce_V30`（同方案与自研引擎对比） | 点击单次执行，结果表出现数值 | 抛 `正式执行入口尚未接入` / 结果表空 |
+| **E. 结果显示** | S6 | 让工具成为 `VmModule` 后，`ResultData` 自动有行；工具声明→结果行映射接上 | 结果树/结果表显示工具声明的字段 | 结果树空（`ResultData` 无行） |
+| **F. 真源统一** | S1+S5+S6 | UI 数据源统一 `VmSolution`，`DocumentSession` 退场 | 保存/重开后流程与结果一致 | 双份数据不同步 |
+
+### 8.3 关键约束
+
+1. **B 必须在 A 之后**：没有本方工具声明，拖出来的还是原厂模块。
+2. **D 必须在 C 之后**：参数没接上，执行时模块参数为空，结果没有意义。
+3. **E 依赖 D**：`ResultData` 的行是 `VmModule`，只有工具走内核模块体系才有行。
+4. **S3 的 OLE 拖拽无法自动化**：B 阶段验证必须人工拖一次，或用代码直接构造 `VmModule` 走"模型级"验证再回到 UI。
+5. 每阶段完成都要**全量 Rebuild + Release 运行**，不要累积到 F 才验。

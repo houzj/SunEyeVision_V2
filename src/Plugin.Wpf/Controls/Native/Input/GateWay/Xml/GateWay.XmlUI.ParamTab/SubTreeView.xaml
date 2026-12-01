@@ -3,9 +3,9 @@
   <FrameworkElement.Resources>
     <ResourceDictionary>
       <ResourceDictionary.MergedDictionaries>
-        <ResourceDictionary Source="/GateWay.Xml;component/XmlUI/ResourceDictionaries/GlobalResources.xaml" />
-        <ResourceDictionary Source="/GateWay.Xml;component/Styles/ButtonStyle/ToggleButtonStyle.xaml" />
-        <ResourceDictionary Source="/GateWay.Xml;component/Styles/CheckBoxStyle/CheckBoxStyle.xaml" />
+        <ResourceDictionary Source="/SunEyeVision.Plugin.Wpf;component/Controls/Native/Input/GateWay/Xml/xmlui/resourcedictionaries/globalresources.xaml" />
+        <ResourceDictionary Source="/SunEyeVision.Plugin.Wpf;component/Controls/Native/Input/GateWay/Xml/styles/buttonstyle/togglebuttonstyle.xaml" />
+        <ResourceDictionary Source="/SunEyeVision.Plugin.Wpf;component/Controls/Native/Input/GateWay/Xml/styles/checkboxstyle/checkboxstyle.xaml" />
       </ResourceDictionary.MergedDictionaries>
       <convert:LeftMarginMultiplierConverter x:Key="lengthConverter" Length="14" />
       <Style x:Key="TreeViewItemFocusVisual">

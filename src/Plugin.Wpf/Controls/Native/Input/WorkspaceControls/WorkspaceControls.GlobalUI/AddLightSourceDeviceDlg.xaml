@@ -3,9 +3,9 @@
   <FrameworkElement.Resources>
     <ResourceDictionary>
       <ResourceDictionary.MergedDictionaries>
-        <ResourceDictionary Source="/ParameterPresentation;component/ResourceDictionaries/GlobalResources.xaml" />
+        <ResourceDictionary Source="/SunEyeVision.Plugin.Wpf;component/Controls/Native/Input/GateWay/Xml/xmlui/resourcedictionaries/globalresources.xaml" />
         <ResourceDictionary Source="/SunEyeVision.Plugin.Wpf;component/Themes/Native/Composition/SharedStyles/TextBoxStyle/TextBoxStyle.xaml" />
-        <ResourceDictionary Source="/ParameterPresentation;component/Styles/ParamUserControlDataTemplate.xaml" />
+        <ResourceDictionary Source="/SunEyeVision.Plugin.Wpf;component/Controls/Native/Input/GateWay/Xml/styles/paramusercontroldatatemplate.xaml" />
         <x:StaticExtension Member="np2:ColorThemesResourceDictionary.Instance" />
       </ResourceDictionary.MergedDictionaries>
       <DataTemplate x:Key="MyInteger">

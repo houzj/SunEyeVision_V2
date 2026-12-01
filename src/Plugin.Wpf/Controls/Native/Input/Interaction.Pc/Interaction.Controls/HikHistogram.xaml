@@ -167,7 +167,7 @@
             <Border.Background>
               <VisualBrush Stretch="None" TileMode="Tile" ViewportUnits="Absolute" Viewport="0,0,14,14">
                 <VisualBrush.Visual>
-                  <Image Source="/VM.PcUI;component/Resources/GridBrushImg.png" />
+                  <Image Source="/SunEyeVision.Plugin.Wpf;component/Themes/Assets/Native/Composition/SharedStyles/resources/gridbrushimg.png" />
                 </VisualBrush.Visual>
               </VisualBrush>
             </Border.Background>

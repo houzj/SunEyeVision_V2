@@ -236,12 +236,29 @@ public partial class App : System.Windows.Application
         var probeArgument = Array.Find(e.Args, argument => argument.StartsWith("--vmsol-probe=", StringComparison.OrdinalIgnoreCase));
         if (!string.IsNullOrEmpty(probeArgument))
         {
+            var steps = Path.Combine(Path.GetTempPath(), "suneye-vmsol-steps.txt");
+            void Step(string text) => File.AppendAllText(steps, DateTime.Now.ToString("O") + " " + text + Environment.NewLine);
+            // 先切到显式关闭：Hide 加载窗的瞬间没有可见窗口，默认 OnLastWindowClose 会直接结束应用。
+            ShutdownMode = System.Windows.ShutdownMode.OnExplicitShutdown;
+            // 该分支早于全局异常处理器注册，先挂一个专用处理器，把崩溃原因写进步骤日志。
+            DispatcherUnhandledException += (_, args) =>
+            {
+                File.AppendAllText(steps, DateTime.Now.ToString("O") + " UNHANDLED " + args.Exception + Environment.NewLine);
+                args.Handled = true;
+            };
             _startupLoadingWindow?.Hide();
             try
             {
+                Step("before-new-window");
                 var probeWindow = new VmSolutionProbeWindow();
+                Step("after-new-window");
                 probeWindow.LoadSolution(probeArgument.Substring("--vmsol-probe=".Length).Trim('"'));
+                Step("after-load-solution");
+                // 必须设为 MainWindow 持有强引用：否则局部变量被回收后窗口关闭，
+                // OnLastWindowClose 会立刻结束整个应用（表现为“显示后秒退”）。
+                System.Windows.Application.Current.MainWindow = probeWindow;
                 probeWindow.Show();
+                Step("after-show");
             }
             catch (Exception probeError)
             {

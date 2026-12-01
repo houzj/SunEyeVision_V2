@@ -4,7 +4,7 @@
     <ResourceDictionary>
       <ResourceDictionary.MergedDictionaries>
         <ResourceDictionary Source="/SunEyeVision.SourceControls;component/Styles/ButtonsStyle.xaml" />
-        <ResourceDictionary Source="/PasswordWindowUI;component/ResourceDictionary.xaml" />
+        <ResourceDictionary Source="/SunEyeVision.Plugin.Wpf;component/Controls/Native/Common/Password/ResourceDictionary.xaml" />
         <x:StaticExtension Member="Lang:LocalizationResourceDictionary.Instance" />
       </ResourceDictionary.MergedDictionaries>
     </ResourceDictionary>

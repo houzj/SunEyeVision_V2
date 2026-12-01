@@ -50,7 +50,7 @@
     <Setter Property="Template">
       <Setter.Value>
         <ControlTemplate TargetType="{x:Type ToggleButton}">
-          <Image Name="icon" Height="12" Width="12" Source="/GateWay.Xml;component/Resources/btn_高级参数_uparrow.png" VerticalAlignment="Center" HorizontalAlignment="Center" />
+          <Image Name="icon" Height="12" Width="12" Source="/SunEyeVision.Plugin.Wpf;component/Controls/Native/Input/GateWay/Framework/Resources/btn_高级参数_uparrow.png" VerticalAlignment="Center" HorizontalAlignment="Center" />
           <ControlTemplate.Triggers>
             <Trigger Property="ToggleButton.IsChecked" Value="True">
               <Setter TargetName="icon" Property="Image.Source" Value="/GateWay.Xml;component/Resources/btn_高级参数_downarrow.png" />
@@ -71,7 +71,7 @@
                 <ColumnDefinition Width="auto" />
               </Grid.ColumnDefinitions>
               <Grid>
-                <Image Name="icon" Margin="0,3,0,0" Height="12" Width="12" Source="/GateWay.Xml;component/Resources/btn_高级参数_uparrow.png" VerticalAlignment="Center" HorizontalAlignment="Center" />
+                <Image Name="icon" Margin="0,3,0,0" Height="12" Width="12" Source="/SunEyeVision.Plugin.Wpf;component/Controls/Native/Input/GateWay/Framework/Resources/btn_高级参数_uparrow.png" VerticalAlignment="Center" HorizontalAlignment="Center" />
               </Grid>
               <ContentPresenter HorizontalAlignment="Center" Margin="0,4,0,0" Grid.Column="1" RecognizesAccessKey="True" SnapsToDevicePixels="True" VerticalAlignment="Top" />
             </Grid>
@@ -90,7 +90,7 @@
     <Setter Property="Template">
       <Setter.Value>
         <ControlTemplate TargetType="{x:Type ToggleButton}">
-          <Image Name="icon" Height="20" Width="20" Source="/GateWay.Xml;component/Resources/add_normal.png" VerticalAlignment="Center" HorizontalAlignment="Center" />
+          <Image Name="icon" Height="20" Width="20" Source="/SunEyeVision.Plugin.Wpf;component/Controls/Native/Input/GateWay/Framework/Resources/add_normal.png" VerticalAlignment="Center" HorizontalAlignment="Center" />
           <ControlTemplate.Triggers>
             <Trigger Property="ToggleButton.IsChecked" Value="True">
               <Setter TargetName="icon" Property="Image.Source" Value="/GateWay.Xml;component/Resources/add_click.png" />
@@ -104,7 +104,7 @@
     <Setter Property="Template">
       <Setter.Value>
         <ControlTemplate TargetType="{x:Type ToggleButton}">
-          <Image Name="icon" Source="/GateWay.Xml;component/Resources/swith_off.png" Stretch="None" />
+          <Image Name="icon" Source="/SunEyeVision.Plugin.Wpf;component/Controls/Native/Input/GateWay/Framework/Resources/swith_off.png" Stretch="None" />
           <ControlTemplate.Triggers>
             <Trigger Property="ToggleButton.IsChecked" Value="True">
               <Setter TargetName="icon" Property="Image.Source" Value="/GateWay.Xml;component/Resources/swith_on.png" />
@@ -118,7 +118,7 @@
     <Setter Property="Template">
       <Setter.Value>
         <ControlTemplate TargetType="{x:Type ToggleButton}">
-          <Image Name="icon" Source="/GateWay.Xml;component/Resources/swith_off_dark.png" Stretch="None" />
+          <Image Name="icon" Source="/SunEyeVision.Plugin.Wpf;component/Controls/Native/Input/GateWay/Framework/Resources/swith_off_dark.png" Stretch="None" />
           <ControlTemplate.Triggers>
             <Trigger Property="ToggleButton.IsChecked" Value="True">
               <Setter TargetName="icon" Property="Image.Source" Value="/GateWay.Xml;component/Resources/swith_on_dark.png" />
@@ -239,7 +239,7 @@
               <ColumnDefinition Width="auto" />
               <ColumnDefinition />
             </Grid.ColumnDefinitions>
-            <Image Name="icon" Stretch="None" Source="/GateWay.Xml;component/Resources/ic_topbar_see_disable.png" HorizontalAlignment="{TemplateBinding Control.HorizontalContentAlignment}" SnapsToDevicePixels="{TemplateBinding UIElement.SnapsToDevicePixels}" VerticalAlignment="{TemplateBinding Control.VerticalContentAlignment}" />
+            <Image Name="icon" Stretch="None" Source="/SunEyeVision.Plugin.Wpf;component/Themes/Assets/Native/Composition/SharedStyles/resources/ic_topbar_see_disable.png" HorizontalAlignment="{TemplateBinding Control.HorizontalContentAlignment}" SnapsToDevicePixels="{TemplateBinding UIElement.SnapsToDevicePixels}" VerticalAlignment="{TemplateBinding Control.VerticalContentAlignment}" />
             <ContentPresenter Name="contentPresenter" Grid.Column="1" Focusable="False" HorizontalAlignment="Left" Margin="{TemplateBinding Control.Padding}" RecognizesAccessKey="True" SnapsToDevicePixels="{TemplateBinding UIElement.SnapsToDevicePixels}" VerticalAlignment="{TemplateBinding Control.VerticalContentAlignment}" />
           </Grid>
           <ControlTemplate.Triggers>
@@ -264,7 +264,7 @@
               <ColumnDefinition Width="auto" />
               <ColumnDefinition />
             </Grid.ColumnDefinitions>
-            <Image Name="icon" Stretch="None" Source="/GateWay.Xml;component/Resources/ic_topbar_frameChange_disable.png" HorizontalAlignment="{TemplateBinding Control.HorizontalContentAlignment}" SnapsToDevicePixels="{TemplateBinding UIElement.SnapsToDevicePixels}" VerticalAlignment="{TemplateBinding Control.VerticalContentAlignment}" />
+            <Image Name="icon" Stretch="None" Source="/SunEyeVision.Plugin.Wpf;component/Themes/Assets/Native/Composition/SharedStyles/resources/ic_topbar_framechange_disable.png" HorizontalAlignment="{TemplateBinding Control.HorizontalContentAlignment}" SnapsToDevicePixels="{TemplateBinding UIElement.SnapsToDevicePixels}" VerticalAlignment="{TemplateBinding Control.VerticalContentAlignment}" />
             <ContentPresenter Name="contentPresenter" Grid.Column="1" Focusable="False" HorizontalAlignment="Left" Margin="{TemplateBinding Control.Padding}" RecognizesAccessKey="True" SnapsToDevicePixels="{TemplateBinding UIElement.SnapsToDevicePixels}" VerticalAlignment="{TemplateBinding Control.VerticalContentAlignment}" />
           </Grid>
           <ControlTemplate.Triggers>
@@ -283,7 +283,7 @@
     <Setter Property="Template">
       <Setter.Value>
         <ControlTemplate TargetType="{x:Type ToggleButton}">
-          <Image Name="icon" Source="/GateWay.Xml;component/Resources/add_normal.png" Stretch="None" />
+          <Image Name="icon" Source="/SunEyeVision.Plugin.Wpf;component/Controls/Native/Input/GateWay/Framework/Resources/add_normal.png" Stretch="None" />
           <ControlTemplate.Triggers>
             <Trigger Property="ToggleButton.IsChecked" Value="True">
               <Setter TargetName="icon" Property="Image.Source" Value="/GateWay.Xml;component/Resources/add_click.png" />
@@ -338,7 +338,7 @@
       <Setter.Value>
         <ControlTemplate TargetType="{x:Type ToggleButton}">
           <Grid HorizontalAlignment="Stretch" VerticalAlignment="Stretch" Background="#00FFFFFF">
-            <Image Name="icon" Height="28" Width="28" Source="/GateWay.Xml;component/Resources/edit_normal.png" VerticalAlignment="Bottom" HorizontalAlignment="Right" />
+            <Image Name="icon" Height="28" Width="28" Source="/SunEyeVision.Plugin.Wpf;component/Controls/Native/Input/GateWay/Framework/Resources/edit_normal.png" VerticalAlignment="Bottom" HorizontalAlignment="Right" />
           </Grid>
           <ControlTemplate.Triggers>
             <Trigger Property="UIElement.IsMouseOver" Value="True">
@@ -359,7 +359,7 @@
       <Setter.Value>
         <ControlTemplate TargetType="{x:Type ToggleButton}">
           <Grid>
-            <Image Name="icon" Stretch="None" Source="/GateWay.Xml;component/Resources/ic_add_list_normal.png" />
+            <Image Name="icon" Stretch="None" Source="/SunEyeVision.Plugin.Wpf;component/Themes/Assets/Native/Composition/SharedStyles/resources/ic_add_list_normal.png" />
             <Popup Name="Popup" Placement="Bottom" Focusable="False" AllowsTransparency="True" PopupAnimation="Slide" StaysOpen="False" IsOpen="{Binding IsChecked, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}">
               <Border Background="#303033" MinWidth="140" MinHeight="60" CornerRadius="4" BorderThickness="1" BorderBrush="#66666666">
                 <ItemsControl Margin="5" ItemsSource="{Binding Options}">
@@ -449,7 +449,7 @@
       <Setter.Value>
         <ControlTemplate TargetType="{x:Type ToggleButton}">
           <Grid>
-            <Image Name="icon" Stretch="None" Source="/GateWay.Xml;component/Resources/ic_item_add_normal.png" />
+            <Image Name="icon" Stretch="None" Source="/SunEyeVision.Plugin.Wpf;component/Themes/Assets/Native/Composition/SharedStyles/resources/ic_item_add_normal.png" />
             <Popup Name="Popup" Placement="Bottom" Focusable="False" AllowsTransparency="True" PopupAnimation="Slide" StaysOpen="False" IsOpen="{Binding IsChecked, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}">
               <Border Background="#303033" MinWidth="140" MinHeight="60" CornerRadius="4" BorderThickness="1" BorderBrush="#66666666">
                 <ItemsControl Margin="5" ItemsSource="{Binding Options}">
@@ -539,7 +539,7 @@
       <Setter.Value>
         <ControlTemplate TargetType="{x:Type ToggleButton}">
           <Grid>
-            <Image Name="icon" Stretch="None" Source="/GateWay.Xml;component/Resources/ic_item_more_normal.png" />
+            <Image Name="icon" Stretch="None" Source="/SunEyeVision.Plugin.Wpf;component/Themes/Assets/Native/Composition/SharedStyles/resources/ic_item_more_normal.png" />
             <Popup Name="Popup" Placement="Bottom" Focusable="False" AllowsTransparency="True" PopupAnimation="Slide" StaysOpen="False" IsOpen="{Binding IsChecked, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}">
               <Border Background="#303033" MinWidth="140" MinHeight="60" CornerRadius="4" BorderThickness="1" BorderBrush="#66666666">
                 <ItemsControl Margin="5" ItemsSource="{Binding MoreOptions}">
@@ -634,7 +634,7 @@
               <ColumnDefinition Width="auto" />
               <ColumnDefinition />
             </Grid.ColumnDefinitions>
-            <Image Name="icon" Stretch="None" Source="/GateWay.Xml;component/Resources/ic_operate_more_normal.png" HorizontalAlignment="{TemplateBinding Control.HorizontalContentAlignment}" SnapsToDevicePixels="{TemplateBinding UIElement.SnapsToDevicePixels}" VerticalAlignment="{TemplateBinding Control.VerticalContentAlignment}" />
+            <Image Name="icon" Stretch="None" Source="/SunEyeVision.Plugin.Wpf;component/Themes/Assets/Native/Composition/SharedStyles/resources/ic_operate_more_normal.png" HorizontalAlignment="{TemplateBinding Control.HorizontalContentAlignment}" SnapsToDevicePixels="{TemplateBinding UIElement.SnapsToDevicePixels}" VerticalAlignment="{TemplateBinding Control.VerticalContentAlignment}" />
             <ContentPresenter Name="contentPresenter" Grid.Column="1" Focusable="False" HorizontalAlignment="Left" Margin="{TemplateBinding Control.Padding}" RecognizesAccessKey="True" SnapsToDevicePixels="{TemplateBinding UIElement.SnapsToDevicePixels}" VerticalAlignment="{TemplateBinding Control.VerticalContentAlignment}" />
           </Grid>
           <ControlTemplate.Triggers>
@@ -661,7 +661,7 @@
               <ColumnDefinition Width="auto" />
               <ColumnDefinition />
             </Grid.ColumnDefinitions>
-            <Image Name="icon" Stretch="None" Source="/GateWay.Xml;component/Resources/ic_add_list_normal.png" HorizontalAlignment="{TemplateBinding Control.HorizontalContentAlignment}" SnapsToDevicePixels="{TemplateBinding UIElement.SnapsToDevicePixels}" VerticalAlignment="{TemplateBinding Control.VerticalContentAlignment}" />
+            <Image Name="icon" Stretch="None" Source="/SunEyeVision.Plugin.Wpf;component/Themes/Assets/Native/Composition/SharedStyles/resources/ic_add_list_normal.png" HorizontalAlignment="{TemplateBinding Control.HorizontalContentAlignment}" SnapsToDevicePixels="{TemplateBinding UIElement.SnapsToDevicePixels}" VerticalAlignment="{TemplateBinding Control.VerticalContentAlignment}" />
             <ContentPresenter Name="contentPresenter" Grid.Column="1" Focusable="False" HorizontalAlignment="Left" Margin="{TemplateBinding Control.Padding}" RecognizesAccessKey="True" SnapsToDevicePixels="{TemplateBinding UIElement.SnapsToDevicePixels}" VerticalAlignment="{TemplateBinding Control.VerticalContentAlignment}" />
           </Grid>
           <ControlTemplate.Triggers>
@@ -685,7 +685,7 @@
           <Grid>
             <StackPanel Orientation="Horizontal">
               <TextBlock Text="{DynamicResource 展开更多}" Foreground="#FFBEBEBE" FontSize="12" VerticalAlignment="Center" />
-              <Image Name="icon" Stretch="None" Source="/GateWay.Xml;component/Resources/ic_operate_more_normal.png" />
+              <Image Name="icon" Stretch="None" Source="/SunEyeVision.Plugin.Wpf;component/Themes/Assets/Native/Composition/SharedStyles/resources/ic_operate_more_normal.png" />
             </StackPanel>
             <Popup Name="Popup" Placement="Bottom" Focusable="False" AllowsTransparency="True" PopupAnimation="Slide" StaysOpen="False" IsOpen="{Binding IsChecked, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}">
               <Border Background="#4C4E53">

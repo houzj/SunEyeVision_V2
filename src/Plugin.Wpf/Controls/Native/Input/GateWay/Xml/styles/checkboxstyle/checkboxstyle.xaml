@@ -30,7 +30,7 @@
           <Grid Background="#00FFFFFF">
             <BulletDecorator Background="#00FFFFFF" SnapsToDevicePixels="True" VerticalAlignment="Center">
               <BulletDecorator.Bullet>
-                <Image Name="im" Source="/GateWay.Xml;component/Resources/check2-box_off.png" Stretch="None" VerticalAlignment="Center" />
+                <Image Name="im" Source="/SunEyeVision.Plugin.Wpf;component/Themes/Assets/Native/Composition/ParameterPresentation/resources/check2-box_off.png" Stretch="None" VerticalAlignment="Center" />
               </BulletDecorator.Bullet>
               <ContentPresenter HorizontalAlignment="{TemplateBinding Control.HorizontalContentAlignment}" RecognizesAccessKey="True" SnapsToDevicePixels="{TemplateBinding UIElement.SnapsToDevicePixels}" VerticalAlignment="{TemplateBinding Control.VerticalContentAlignment}" />
             </BulletDecorator>

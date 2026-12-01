@@ -26,10 +26,16 @@ public partial class VmSolutionProbeWindow : Window
         {
             throw new FileNotFoundException("方案文件不存在。", path);
         }
+        var steps = Path.Combine(Path.GetTempPath(), "suneye-vmsol-steps.txt");
+        void Step(string text) => File.AppendAllText(steps, DateTime.Now.ToString("O") + " " + text + Environment.NewLine);
+        Step("  import.begin");
 #pragma warning disable CS0618
         VmSolution.Import(path, null);
 #pragma warning restore CS0618
+        Step("  import.end");
         VmSolution.Instance.ReloadFromKernel();
+        Step("  reload.end");
         WorkspaceView.Solution = VmSolution.Instance;
+        Step("  set-solution.end");
     }
 }

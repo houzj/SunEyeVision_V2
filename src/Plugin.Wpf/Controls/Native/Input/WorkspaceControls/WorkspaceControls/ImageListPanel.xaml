@@ -164,7 +164,7 @@
       <Control.Template>
         <ControlTemplate TargetType="{x:Type Button}">
           <Border Name="bd" BorderThickness="1" Background="{DynamicResource Col_DisplayImage_ImageSource_Button_Background}" BorderBrush="{DynamicResource Col_DisplayImage_ImageSource_Button_BoderBrush}">
-            <Image Name="ImageBackground" Source="/ParameterPresentation;component/Resources/ic_btn_从头执行_normal.png" />
+            <Image Name="ImageBackground" Source="/SunEyeVision.Plugin.Wpf;component/Themes/Assets/Native/Composition/ParameterPresentation/resources/ic_btn_从头执行_normal.png" />
           </Border>
           <ControlTemplate.Triggers>
             <Trigger Property="UIElement.IsMouseOver" Value="True">
@@ -200,7 +200,7 @@
             <Button Name="BtnDelete" Margin="0,1,1,0" VerticalAlignment="Top" HorizontalAlignment="Right" Content="×" Height="16" Width="16" Visibility="Collapsed" Tag="{Binding}" Click="BtnDelete_Click">
               <Control.Template>
                 <ControlTemplate TargetType="{x:Type Button}">
-                  <Image Name="ImageBackground" Width="16" Height="16" Source="/ParameterPresentation;component/Resources/image_ic_delete_normal.png" />
+                  <Image Name="ImageBackground" Width="16" Height="16" Source="/SunEyeVision.Plugin.Wpf;component/Themes/Assets/Native/Composition/ParameterPresentation/resources/image_ic_delete_normal.png" />
                   <ControlTemplate.Triggers>
                     <Trigger Property="UIElement.IsMouseOver" Value="True">
                       <Setter TargetName="ImageBackground" Property="Image.Source" Value="/ParameterPresentation;component/Resources/image_ic_delete_click.png" />
@@ -256,7 +256,7 @@
       <Button Name="BtnImageAdd" ToolTip="{DynamicResource Lang_ImageAdd}" Content="{DynamicResource 添加图片}" HorizontalAlignment="Left" Height="34" Width="34" Margin="5,0,0,0" Click="BtnImageAdd_Click">
         <Control.Template>
           <ControlTemplate TargetType="{x:Type Button}">
-            <Image Name="ImageBackground" Width="34" Height="34" Source="/ParameterPresentation;component/Resources/tabbar_ic_addimage_normal.png" />
+            <Image Name="ImageBackground" Width="34" Height="34" Source="/SunEyeVision.Plugin.Wpf;component/Themes/Assets/Native/Composition/ParameterPresentation/resources/tabbar_ic_addimage_normal.png" />
             <ControlTemplate.Triggers>
               <Trigger Property="UIElement.IsMouseOver" Value="True">
                 <Setter TargetName="ImageBackground" Property="Image.Source" Value="/ParameterPresentation;component/Resources/tabbar_ic_addimage_click.png" />
@@ -287,7 +287,7 @@
       <Button Name="BtnImageAddFolder" ToolTip="{DynamicResource 添加图像文件夹}" Foreground="{DynamicResource LogForeground}" Background="{DynamicResource MainviewBaground}" Content="{DynamicResource 添加目录}" HorizontalAlignment="Left" Height="34" Width="34" Margin="44,0,0,0" Click="BtnImageAddFolder_Click">
         <Control.Template>
           <ControlTemplate TargetType="{x:Type Button}">
-            <Image Name="ImageBackground" Width="34" Height="34" Source="/ParameterPresentation;component/Resources/tabbar_ic_add-directory_normal.png" />
+            <Image Name="ImageBackground" Width="34" Height="34" Source="/SunEyeVision.Plugin.Wpf;component/Themes/Assets/Native/Composition/ParameterPresentation/resources/tabbar_ic_add-directory_normal.png" />
             <ControlTemplate.Triggers>
               <Trigger Property="UIElement.IsMouseOver" Value="True">
                 <Setter TargetName="ImageBackground" Property="Image.Source" Value="/ParameterPresentation;component/Resources/tabbar_ic_add-directory_click.png" />
@@ -319,7 +319,7 @@
         <Button Name="BtnImageAddRpFolder" ToolTip="{DynamicResource AddRpFolder}" Margin="0,0,10,0" Foreground="{DynamicResource LogForeground}" Background="{DynamicResource MainviewBaground}" Content="{DynamicResource 添加目录}" HorizontalAlignment="Left" Height="34" Width="34" Visibility="{Binding IsExistAddition, Source={x:Static Unity:CheckAdditionManager.Instance}, Converter={StaticResource BooleanToVisibilityConverter}}" Click="BtnImageAddRpFolder_Click">
           <Control.Template>
             <ControlTemplate TargetType="{x:Type Button}">
-              <Image Name="ImageBackground" Width="34" Height="34" Source="/ParameterPresentation;component/Resources/tabbar_ic_add-directory_normal.png" />
+              <Image Name="ImageBackground" Width="34" Height="34" Source="/SunEyeVision.Plugin.Wpf;component/Themes/Assets/Native/Composition/ParameterPresentation/resources/tabbar_ic_add-directory_normal.png" />
               <ControlTemplate.Triggers>
                 <Trigger Property="UIElement.IsMouseOver" Value="True">
                   <Setter TargetName="ImageBackground" Property="Image.Source" Value="/ParameterPresentation;component/Resources/tabbar_ic_add-directory_click.png" />
@@ -337,7 +337,7 @@
         <Button Name="BtnImageClear" ToolTip="{DynamicResource 清空图像}" Foreground="{DynamicResource LogForeground}" Background="{DynamicResource MainviewBaground}" Content="{DynamicResource 清空图片}" HorizontalAlignment="Left" Height="34" Width="34" Click="BtnImageClear_Click">
           <Control.Template>
             <ControlTemplate TargetType="{x:Type Button}">
-              <Image Name="ImageBackground" Width="34" Height="34" Source="/ParameterPresentation;component/Resources/tabbar_ic_remove_normal.png" />
+              <Image Name="ImageBackground" Width="34" Height="34" Source="/SunEyeVision.Plugin.Wpf;component/Themes/Assets/Native/Composition/ParameterPresentation/resources/tabbar_ic_remove_normal.png" />
               <ControlTemplate.Triggers>
                 <Trigger Property="UIElement.IsMouseOver" Value="True">
                   <Setter TargetName="ImageBackground" Property="Image.Source" Value="/ParameterPresentation;component/Resources/tabbar_ic_remove_click.png" />

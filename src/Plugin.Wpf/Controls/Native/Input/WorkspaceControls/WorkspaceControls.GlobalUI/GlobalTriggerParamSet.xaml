@@ -3,7 +3,7 @@
   <FrameworkElement.Resources>
     <ResourceDictionary>
       <ResourceDictionary.MergedDictionaries>
-        <ResourceDictionary Source="/ParameterPresentation;component/Styles/ParamUserControlDataTemplate.xaml" />
+        <ResourceDictionary Source="/SunEyeVision.Plugin.Wpf;component/Controls/Native/Input/GateWay/Xml/styles/paramusercontroldatatemplate.xaml" />
         <ResourceDictionary Source="/SunEyeVision.Plugin.Wpf;component/Themes/Native/Composition/SharedStyles/ButtonStyle/NormalButtonStyle.xaml" />
         <ResourceDictionary Source="/SunEyeVision.Plugin.Wpf;component/Themes/Native/Composition/SharedStyles/CheckBoxStyle/CheckBoxStyle.xaml" />
         <ResourceDictionary Source="/SunEyeVision.Plugin.Wpf;component/Themes/Native/Composition/SharedStyles/ScrollBarStyle/RecScrollBarStyle.xaml" />

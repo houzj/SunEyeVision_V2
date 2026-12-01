@@ -3,7 +3,7 @@
   <FrameworkElement.Resources>
     <ResourceDictionary>
       <ResourceDictionary.MergedDictionaries>
-        <ResourceDictionary Source="/GateWay.Xml;component/XmlUI/ResourceDictionaries/GlobalResources.xaml" />
+        <ResourceDictionary Source="/SunEyeVision.Plugin.Wpf;component/Controls/Native/Input/GateWay/Xml/xmlui/resourcedictionaries/globalresources.xaml" />
       </ResourceDictionary.MergedDictionaries>
       <Style x:Key="TabControlStyle" TargetType="{x:Type TabControl}">
         <Setter Property="Foreground" Value="{DynamicResource {x:Static SystemColors.ControlTextBrushKey}}" />

@@ -3,7 +3,7 @@
   <FrameworkElement.Resources>
     <ResourceDictionary>
       <ResourceDictionary.MergedDictionaries>
-        <ResourceDictionary Source="/GateWay.Xml;component/Styles/TextBoxStyle/TextBoxStyle.xaml" />
+        <ResourceDictionary Source="/SunEyeVision.Plugin.Wpf;component/Controls/Native/Input/GateWay/Xml/styles/textboxstyle/textboxstyle.xaml" />
       </ResourceDictionary.MergedDictionaries>
       <Style x:Key="{x:Type controls:NumbericTextBox}" TargetType="{x:Type controls:NumbericTextBox}">
         <Setter Property="Background" Value="{DynamicResource {x:Static SystemColors.WindowBrushKey}}" />

@@ -3,7 +3,7 @@
   <FrameworkElement.Resources>
     <ResourceDictionary>
       <ResourceDictionary.MergedDictionaries>
-        <ResourceDictionary Source="/ParameterPresentation;component/ParamTabControl/ParamTabUI/FrequentlyStyle.xaml" />
+        <ResourceDictionary Source="/SunEyeVision.Plugin.Wpf;component/Themes/Native/Composition/ParameterPresentation/paramtabcontrol/paramtabui/frequentlystyle.xaml" />
         <ResourceDictionary Source="/SunEyeVision.Plugin.Wpf;component/Themes/Native/Composition/SharedStyles/ComboBoxStyle/ListViewComboBoxStyle.xaml" />
         <ResourceDictionary Source="/SunEyeVision.Plugin.Wpf;component/Themes/Native/Composition/SharedStyles/ButtonStyle/ToggleButtonStyle.xaml" />
         <x:StaticExtension Member="np1:ColorThemesResourceDictionary.Instance" />
@@ -11,10 +11,10 @@
       <DataTemplate x:Key="Boolean_sub">
         <localcontrol:BooleanControl Margin="5,4,0,0" IsChecked="{Binding CurValueA, Mode=TwoWay}">
           <localcontrol:BooleanControl.OffContent>
-            <Image Stretch="None" Source="/ParameterPresentation;component/Resources/swith_off_dark.png" />
+            <Image Stretch="None" Source="/SunEyeVision.Plugin.Wpf;component/Controls/Native/Input/GateWay/Framework/Resources/swith_off_dark.png" />
           </localcontrol:BooleanControl.OffContent>
           <localcontrol:BooleanControl.OnContent>
-            <Image Stretch="None" Source="/ParameterPresentation;component/Resources/swith_on_dark.png" />
+            <Image Stretch="None" Source="/SunEyeVision.Plugin.Wpf;component/Controls/Native/Input/GateWay/Framework/Resources/swith_on_dark.png" />
           </localcontrol:BooleanControl.OnContent>
           <i:Interaction.Triggers>
             <i:EventTrigger EventName="OnCheckedChange">

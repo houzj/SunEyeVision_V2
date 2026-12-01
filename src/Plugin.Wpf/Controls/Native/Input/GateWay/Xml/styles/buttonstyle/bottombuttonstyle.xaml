@@ -138,7 +138,7 @@
                 <ColumnDefinition Width="22" />
               </Grid.ColumnDefinitions>
               <ContentPresenter Name="cp" Content="{TemplateBinding ContentControl.Content}" HorizontalAlignment="{TemplateBinding Control.HorizontalContentAlignment}" Margin="{TemplateBinding Control.Padding}" RecognizesAccessKey="True" SnapsToDevicePixels="{TemplateBinding UIElement.SnapsToDevicePixels}" VerticalAlignment="{TemplateBinding Control.VerticalContentAlignment}" />
-              <Image Name="icon" Grid.Column="1" Margin="6,5,4,5" Stretch="None" Height="12" Width="12" Source="/GateWay.Xml;component/Resources/btn_高级参数_downarrow.png" />
+              <Image Name="icon" Grid.Column="1" Margin="6,5,4,5" Stretch="None" Height="12" Width="12" Source="/SunEyeVision.Plugin.Wpf;component/Controls/Native/Input/GateWay/Framework/Resources/btn_高级参数_downarrow.png" />
             </Grid>
           </Border>
           <ControlTemplate.Triggers>

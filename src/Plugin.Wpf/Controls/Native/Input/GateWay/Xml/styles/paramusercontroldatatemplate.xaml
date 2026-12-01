@@ -1,13 +1,13 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
 <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:localcontrol="clr-namespace:SunEyeVision.Plugin.Wpf.Native.Input.GateWay.XmlUI.ParamTabControl" xmlns:localParamTab="clr-namespace:SunEyeVision.Plugin.Wpf.Native.Input.GateWay.XmlUI.ParamTab" xmlns:PControl="clr-namespace:SunEyeVision.Plugin.Wpf.Native.Input.GateWay.Xml.Controls" xmlns:i="clr-namespace:Microsoft.Xaml.Behaviors;assembly=Microsoft.Xaml.Behaviors" xmlns:PCommon="clr-namespace:SunEyeVision.Plugin.Wpf.Native.Input.GateWay.Xml.Controls" xmlns:ei="http://schemas.microsoft.com/expression/2010/interactions" xmlns:Lang="clr-namespace:SunEyeVision.SourceCommon.GateWay.Localization;assembly=SunEyeVision.SourceCommon" xmlns:local="clr-namespace:SunEyeVision.Plugin.Wpf.Native.Input.GateWay.XmlUI" xmlns:appslocal="clr-namespace:SunEyeVision.SourceCommon.GateWay.Localization;assembly=SunEyeVision.SourceCommon" xmlns:data="clr-namespace:SunEyeVision.Plugin.Wpf.Native.Input.GateWay.XmlParser.ParamTab">
   <ResourceDictionary.MergedDictionaries>
-    <ResourceDictionary Source="/GateWay.Xml;component/Styles/ComboBoxStyle/ListViewComboBoxStyle.xaml" />
-    <ResourceDictionary Source="/GateWay.Xml;component/Styles/ButtonStyle/BottomButtonStyle.xaml" />
-    <ResourceDictionary Source="/GateWay.Xml;component/Styles/PcUIStyle.xaml" />
-    <ResourceDictionary Source="/GateWay.Xml;component/Styles/ListBoxStyle/ListBoxStyle.xaml" />
-    <ResourceDictionary Source="/GateWay.Xml;component/Styles/ButtonStyle/NormalButtonStyle.xaml" />
-    <ResourceDictionary Source="/GateWay.Xml;component/Styles/TextBoxStyle/TextBoxStyle.xaml" />
-    <ResourceDictionary Source="/GateWay.Xml;component/Styles/DataGridStyle/DataGridStyle.xaml" />
+    <ResourceDictionary Source="/SunEyeVision.Plugin.Wpf;component/Controls/Native/Input/GateWay/Xml/styles/comboboxstyle/listviewcomboboxstyle.xaml" />
+    <ResourceDictionary Source="/SunEyeVision.Plugin.Wpf;component/Controls/Native/Input/GateWay/Xml/styles/buttonstyle/bottombuttonstyle.xaml" />
+    <ResourceDictionary Source="/SunEyeVision.Plugin.Wpf;component/Controls/Native/Input/GateWay/Xml/styles/pcuistyle.xaml" />
+    <ResourceDictionary Source="/SunEyeVision.Plugin.Wpf;component/Controls/Native/Input/GateWay/Xml/styles/listboxstyle/listboxstyle.xaml" />
+    <ResourceDictionary Source="/SunEyeVision.Plugin.Wpf;component/Controls/Native/Input/GateWay/Xml/styles/buttonstyle/normalbuttonstyle.xaml" />
+    <ResourceDictionary Source="/SunEyeVision.Plugin.Wpf;component/Controls/Native/Input/GateWay/Xml/styles/textboxstyle/textboxstyle.xaml" />
+    <ResourceDictionary Source="/SunEyeVision.Plugin.Wpf;component/Controls/Native/Input/GateWay/Xml/styles/datagridstyle/datagridstyle.xaml" />
   </ResourceDictionary.MergedDictionaries>
   <local:FgConverter x:Key="FgConverter" />
   <local:WidthConverter x:Key="WidthConverter" />
@@ -20,10 +20,10 @@
   <DataTemplate x:Key="Boolean_sub">
     <localcontrol:BooleanControl IsChecked="{Binding CurValueA, Mode=TwoWay}">
       <localcontrol:BooleanControl.OffContent>
-        <Image Stretch="None" Source="/GateWay.xml;component/Resources/swith_off.png" />
+        <Image Stretch="None" Source="/SunEyeVision.Plugin.Wpf;component/Controls/Native/Input/GateWay/Framework/Resources/swith_off.png" />
       </localcontrol:BooleanControl.OffContent>
       <localcontrol:BooleanControl.OnContent>
-        <Image Stretch="None" Source="/GateWay.xml;component/Resources/swith_on.png" />
+        <Image Stretch="None" Source="/SunEyeVision.Plugin.Wpf;component/Controls/Native/Input/GateWay/Framework/Resources/swith_on.png" />
       </localcontrol:BooleanControl.OnContent>
       <i:Interaction.Triggers>
         <i:EventTrigger EventName="OnCheckedChange">
@@ -288,7 +288,7 @@
     <Setter Property="Template">
       <Setter.Value>
         <ControlTemplate TargetType="{x:Type Button}">
-          <Image Name="imgRefresh" Width="30" Height="30" Source="/GateWay.Xml;component/Resources/ic_refresh_gray_normal.png" />
+          <Image Name="imgRefresh" Width="30" Height="30" Source="/SunEyeVision.Plugin.Wpf;component/Themes/Assets/Native/Composition/ParameterPresentation/resources/ic_refresh_gray_normal.png" />
           <ControlTemplate.Triggers>
             <Trigger Property="UIElement.IsMouseOver" Value="True">
               <Setter TargetName="imgRefresh" Property="Image.Source" Value="/GateWay.Xml;component/Resources/ic_refresh_gray_click.png" />
@@ -368,7 +368,7 @@
       <Button Grid.Column="2" VerticalAlignment="Center" Content="{Lang:LangResource 刷新}" Command="{Binding ClickCommand}">
         <Control.Template>
           <ControlTemplate TargetType="{x:Type Button}">
-            <Image Name="ImageBackground" Width="34" Height="34" Source="/GateWay.Xml;component/Resources/tabbar_ic_refresh_normal.png" />
+            <Image Name="ImageBackground" Width="34" Height="34" Source="/SunEyeVision.Plugin.Wpf;component/Themes/Assets/Native/Composition/ParameterPresentation/resources/tabbar_ic_refresh_normal.png" />
             <ControlTemplate.Triggers>
               <Trigger Property="UIElement.IsMouseOver" Value="True">
                 <Setter TargetName="ImageBackground" Property="Image.Source" Value="/GateWay.Xml;component/Resources/tabbar_ic_refresh_click.png" />
@@ -454,13 +454,13 @@
       <TextBox Grid.Column="0" Background="#00FFFFFF" BorderThickness="0" VerticalAlignment="Center" FontSize="14" Foreground="#808080" IsReadOnly="{Binding IsReadOnlyFlagA}" Text="{Binding CurValueA, Mode=TwoWay, UpdateSourceTrigger=LostFocus}" ToolTip="{Binding CurValueA}" />
       <PCommon:SuperImageButton x:Name="Build" Grid.Column="1" Margin="0,-1,0,1">
         <PCommon:SuperImageButton.NormalConnent>
-          <Image Source="/GateWay.Xml;component/Resources/ic_文件路径_normal.png" Stretch="None" />
+          <Image Source="/SunEyeVision.Plugin.Wpf;component/Themes/Assets/Native/Composition/ParameterPresentation/resources/ic_文件路径_normal.png" Stretch="None" />
         </PCommon:SuperImageButton.NormalConnent>
         <PCommon:SuperImageButton.PressedConnent>
-          <Image Source="/GateWay.Xml;component/Resources/ic_文件路径_click.png" Stretch="None" />
+          <Image Source="/SunEyeVision.Plugin.Wpf;component/Themes/Assets/Native/Composition/ParameterPresentation/resources/ic_文件路径_click.png" Stretch="None" />
         </PCommon:SuperImageButton.PressedConnent>
         <PCommon:SuperImageButton.MOverConnent>
-          <Image Source="/GateWay.Xml;component/Resources/ic_文件路径_hover.png" Stretch="None" />
+          <Image Source="/SunEyeVision.Plugin.Wpf;component/Themes/Assets/Native/Composition/ParameterPresentation/resources/ic_文件路径_hover.png" Stretch="None" />
         </PCommon:SuperImageButton.MOverConnent>
         <i:Interaction.Triggers>
           <i:EventTrigger EventName="Click">

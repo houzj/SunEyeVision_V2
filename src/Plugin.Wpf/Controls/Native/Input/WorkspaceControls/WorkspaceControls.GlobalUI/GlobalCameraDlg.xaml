@@ -25,7 +25,7 @@
   <FrameworkElement.Resources>
     <ResourceDictionary>
       <ResourceDictionary.MergedDictionaries>
-        <ResourceDictionary Source="/ParameterPresentation;component/Styles/ParamUserControlDataTemplate.xaml" />
+        <ResourceDictionary Source="/SunEyeVision.Plugin.Wpf;component/Controls/Native/Input/GateWay/Xml/styles/paramusercontroldatatemplate.xaml" />
         <x:StaticExtension Member="np3:ColorThemesResourceDictionary.Instance" />
         <x:StaticExtension Member="np0:LocalizationResourceDictionary.Instance" />
       </ResourceDictionary.MergedDictionaries>

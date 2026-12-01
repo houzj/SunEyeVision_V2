@@ -3,11 +3,11 @@
   <FrameworkElement.Resources>
     <ResourceDictionary>
       <ResourceDictionary.MergedDictionaries>
-        <ResourceDictionary Source="/GateWay.Xml;component/Styles/ButtonStyle/NormalButtonStyle.xaml" />
-        <ResourceDictionary Source="/GateWay.Xml;component/Styles/ButtonStyle/RadioButtonStyle.xaml" />
-        <ResourceDictionary Source="/GateWay.Xml;component/Styles/ButtonStyle/ToggleButtonStyle.xaml" />
-        <ResourceDictionary Source="/GateWay.Xml;component/Styles/ComboBoxStyle/ComboBoxStyle.xaml" />
-        <ResourceDictionary Source="/GateWay.Xml;component/Styles/MenuStyle/MenuStyle.xaml" />
+        <ResourceDictionary Source="/SunEyeVision.Plugin.Wpf;component/Controls/Native/Input/GateWay/Xml/styles/buttonstyle/normalbuttonstyle.xaml" />
+        <ResourceDictionary Source="/SunEyeVision.Plugin.Wpf;component/Controls/Native/Input/GateWay/Xml/styles/buttonstyle/radiobuttonstyle.xaml" />
+        <ResourceDictionary Source="/SunEyeVision.Plugin.Wpf;component/Controls/Native/Input/GateWay/Xml/styles/buttonstyle/togglebuttonstyle.xaml" />
+        <ResourceDictionary Source="/SunEyeVision.Plugin.Wpf;component/Controls/Native/Input/GateWay/Xml/styles/comboboxstyle/comboboxstyle.xaml" />
+        <ResourceDictionary Source="/SunEyeVision.Plugin.Wpf;component/Controls/Native/Input/GateWay/Xml/styles/menustyle/menustyle.xaml" />
       </ResourceDictionary.MergedDictionaries>
       <HierarchicalDataTemplate x:Key="MenueDataTemplate" ItemsSource="{Binding MenuItems}">
         <TextBlock VerticalAlignment="Center" HorizontalAlignment="Center" Text="{appsXml:ResourceBinding Name}" />

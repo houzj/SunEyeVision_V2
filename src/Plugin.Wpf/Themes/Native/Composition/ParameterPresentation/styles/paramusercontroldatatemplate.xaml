@@ -10,7 +10,7 @@
     <ResourceDictionary Source="/SunEyeVision.Plugin.Wpf;component/Themes/Native/Composition/SharedStyles/ButtonStyle/ToggleButtonStyle.xaml" />
     <ResourceDictionary Source="/SunEyeVision.Plugin.Wpf;component/Themes/Native/Composition/SharedStyles/TextBlockStyle/TextBlockStyle.xaml" />
     <ResourceDictionary Source="/SunEyeVision.Plugin.Wpf;component/Themes/Native/Composition/SharedStyles/TextBoxStyle/TextBoxStyle.xaml" />
-    <ResourceDictionary Source="/Apps.PcUI;component/Styles/PcUIStyle.xaml" />
+    <ResourceDictionary Source="/SunEyeVision.Plugin.Wpf;component/Controls/Native/Input/GateWay/Xml/styles/pcuistyle.xaml" />
   </ResourceDictionary.MergedDictionaries>
   <local:IsCaliperRoiConverter x:Key="caliperConverter" />
   <paramcontrols:FgConverter x:Key="FgConverter" />

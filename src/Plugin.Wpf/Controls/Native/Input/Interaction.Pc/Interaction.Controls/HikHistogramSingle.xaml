@@ -53,7 +53,7 @@
         </Viewbox>
       </Border>
       <Panel.Background>
-        <ImageBrush ImageSource="/VM.PcUI;component/Resources/GridBrushImg.png" Stretch="None" TileMode="Tile" ViewportUnits="Absolute">
+        <ImageBrush ImageSource="/SunEyeVision.Plugin.Wpf;component/Themes/Assets/Native/Composition/SharedStyles/resources/gridbrushimg.png" Stretch="None" TileMode="Tile" ViewportUnits="Absolute">
           <TileBrush.Viewport>
             <Rect X="0" Y="0" Width="13" Height="13" />
           </TileBrush.Viewport>

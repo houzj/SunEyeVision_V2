@@ -3,9 +3,9 @@
   <FrameworkElement.Resources>
     <ResourceDictionary>
       <ResourceDictionary.MergedDictionaries>
-        <ResourceDictionary Source="/GateWay.Xml;component/Styles/TabControlStyle/TabControlStyle.xaml" />
-        <ResourceDictionary Source="/GateWay.Xml;component/Styles/ButtonStyle/NormalButtonStyle.xaml" />
-        <ResourceDictionary Source="/GateWay.Xml;component/Styles/ComboBoxStyle/ComboBoxStyle.xaml" />
+        <ResourceDictionary Source="/SunEyeVision.Plugin.Wpf;component/Controls/Native/Input/GateWay/Xml/styles/tabcontrolstyle/tabcontrolstyle.xaml" />
+        <ResourceDictionary Source="/SunEyeVision.Plugin.Wpf;component/Controls/Native/Input/GateWay/Xml/styles/buttonstyle/normalbuttonstyle.xaml" />
+        <ResourceDictionary Source="/SunEyeVision.Plugin.Wpf;component/Controls/Native/Input/GateWay/Xml/styles/comboboxstyle/comboboxstyle.xaml" />
         <ResourceDictionary Source="/SunEyeVision.Plugin.Wpf;component/Controls/Native/Input/GateWay/Framework/communicationdatatemplate.xaml" />
         <x:StaticExtension Member="local:WindowExt.ColorResources" />
       </ResourceDictionary.MergedDictionaries>

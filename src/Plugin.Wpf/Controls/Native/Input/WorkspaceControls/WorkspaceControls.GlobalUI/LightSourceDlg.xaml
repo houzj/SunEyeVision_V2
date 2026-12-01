@@ -3,8 +3,8 @@
   <FrameworkElement.Resources>
     <ResourceDictionary>
       <ResourceDictionary.MergedDictionaries>
-        <ResourceDictionary Source="/ParameterPresentation;component/ResourceDictionaries/GlobalResources.xaml" />
-        <ResourceDictionary Source="/ParameterPresentation;component/Styles/ParamUserControlDataTemplate.xaml" />
+        <ResourceDictionary Source="/SunEyeVision.Plugin.Wpf;component/Controls/Native/Input/GateWay/Xml/xmlui/resourcedictionaries/globalresources.xaml" />
+        <ResourceDictionary Source="/SunEyeVision.Plugin.Wpf;component/Controls/Native/Input/GateWay/Xml/styles/paramusercontroldatatemplate.xaml" />
       </ResourceDictionary.MergedDictionaries>
       <Style x:Key="boolean" TargetType="{x:Type ToggleButton}">
         <Setter Property="BorderThickness" Value="0" />

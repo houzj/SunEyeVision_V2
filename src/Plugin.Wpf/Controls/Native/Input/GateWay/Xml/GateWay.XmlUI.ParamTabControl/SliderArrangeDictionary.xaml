@@ -112,7 +112,7 @@
             <UIElement.RenderTransform>
               <TranslateTransform Y="-2" />
             </UIElement.RenderTransform>
-            <Image Name="im" Source="/GateWay.Xml;component/Resources/滑块_normal.png" />
+            <Image Name="im" Source="/SunEyeVision.Plugin.Wpf;component/Themes/Assets/Native/Composition/ParameterPresentation/resources/滑块_normal.png" />
           </Canvas>
           <ControlTemplate.Triggers>
             <Trigger Property="Thumb.IsDragging" Value="True">

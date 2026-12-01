@@ -346,7 +346,7 @@
         <Rectangle Width="1" Height="30" Fill="{DynamicResource Col_ProcessBar_BorderBrush}" />
       </StackPanel>
       <StackPanel x:Key="RunButtons" Orientation="Horizontal">
-        <appUiCommon:PerSuperImageButton ToolTip="{DynamicResource Lang_SigRun}" NormalSource="/WorkspaceControls;component/Resources/ic_play_单流程_normal.png" MoveOverSource="/WorkspaceControls;component/Resources/ic_play_单流程_hover.png" PressedSource="/WorkspaceControls;component/Resources/ic_play_单流程_click.png" DisableSource="/WorkspaceControls;component/Resources/ic_play_单流程_disable.png" Style="{StaticResource SuperImageButtonRunOnceStyle}" Command="{Binding RunOnceCommand}" />
+        <appUiCommon:PerSuperImageButton ToolTip="{DynamicResource Lang_SigRun}" NormalSource="/SunEyeVision.Plugin.Wpf;component/Themes/Assets/Native/Input/WorkspaceControls/resources/ic_play_单流程_normal.png" MoveOverSource="/SunEyeVision.Plugin.Wpf;component/Themes/Assets/Native/Input/WorkspaceControls/resources/ic_play_单流程_hover.png" PressedSource="/SunEyeVision.Plugin.Wpf;component/Themes/Assets/Native/Input/WorkspaceControls/resources/ic_play_单流程_click.png" DisableSource="/SunEyeVision.Plugin.Wpf;component/Themes/Assets/Native/Input/WorkspaceControls/resources/ic_play_单流程_disable.png" Style="{StaticResource SuperImageButtonRunOnceStyle}" Command="{Binding RunOnceCommand}" />
         <ContentPresenter Style="{StaticResource ContentPresenterContinousRunStyle}" ContentTemplate="{StaticResource RunStopButton}" Content="{Binding}" />
       </StackPanel>
       <DataTemplate x:Key="btnUp">

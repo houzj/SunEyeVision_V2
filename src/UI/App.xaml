@@ -19,6 +19,9 @@
                 <!-- 原件数值控件样式：整数与小数输入统一使用原件外观 -->
                 <ResourceDictionary Source="/SunEyeVision.Plugin.Wpf;component/Themes/Native/Numeric/PresentationControls/controls/numericupdown/themes/generic.xaml"/>
                 <ResourceDictionary Source="Resources/Styles/ConnectionStyleResources.xaml"/>
+                <!-- 窗口基类默认样式：BaseWindow 通过 DefaultStyleKey 查隐式样式，
+                     必须注册在应用级（窗口自身 Resources 不参与自身样式查找），否则 Template 为空、内容区 0x0。 -->
+                <ResourceDictionary Source="/SunEyeVision.Plugin.Wpf;component/Themes/Foundation/BaseWindow.xaml"/>
                 <!-- Canvas样式资源 -->
                 <ResourceDictionary Source="Resources/Styles/CanvasStyleResources.xaml"/>
                 <!-- 通用样式资源 -->

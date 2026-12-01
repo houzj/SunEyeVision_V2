@@ -28,7 +28,21 @@ public sealed class DeferredWorkspaceHostControl : ContentControl
         }
 
         _inner.Initialize(viewModel);
+
+        // D1 验证开关：SUNEYE_CANVAS=native 时用原厂画布替换可见内容（自研控件仍初始化，
+        // 保证 GetCurrentWorkflowCanvas 等宿主 API 可用）；默认保持自研画布。
+        if (IsNativeCanvasRequested())
+        {
+            var native = new SunEyeVision.Plugin.Wpf.Native.Input.WorkspaceControls.MainViewControl
+            {
+                Solution = SunEyeVision.SourceModel.Model.VmSolution.Instance
+            };
+            Content = native;
+        }
     }
+
+    private static bool IsNativeCanvasRequested()
+        => string.Equals(Environment.GetEnvironmentVariable("SUNEYE_CANVAS"), "native", StringComparison.OrdinalIgnoreCase);
 
     public WorkflowCanvasControl? GetCurrentWorkflowCanvas() => _inner?.GetCurrentWorkflowCanvas();
 

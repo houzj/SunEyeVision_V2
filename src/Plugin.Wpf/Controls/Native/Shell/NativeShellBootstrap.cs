@@ -51,7 +51,10 @@ public static class NativeShellBootstrap
         NativeTypeRegistry.EnsureRegistered();
         MainWindowData data = new MainWindowData();
         Program.MainData = data;
+        string modulesDir = SunEyeVision.Plugin.Wpf.Native.Shell.ApplicationData.AppData.ModulesDir;
+        B3Trace($"before-PreLoad modulesDir={modulesDir} exists={System.IO.Directory.Exists(modulesDir)}");
         data.PreLoad();
+        B3Trace("after-PreLoad");
         s_mainData = data;
         return s_mainData;
     }
@@ -192,5 +195,12 @@ public static class NativeShellBootstrap
         {
             return "ERR:" + ex.GetType().Name + ":" + ex.Message;
         }
+    }
+
+    private static void B3Trace(string message)
+    {
+        System.IO.File.AppendAllText(
+            System.IO.Path.Combine(System.IO.Path.GetTempPath(), "suneye-native-shell-b3.txt"),
+            DateTime.Now.ToString("O") + " " + message + Environment.NewLine);
     }
 }

@@ -16,6 +16,36 @@ public static class NativeShellBootstrap
 {
     private static MainWindowData s_mainData;
 
+    /// <summary>
+    /// 界面版本文本提供者，由宿主注册（版本单一真源在 version.json，界面只能经 AppVersionInfo 读取，rule-022）。
+    /// 未注册时回退到入口程序集的 InformationalVersion —— 那是同一真源，不另造版本字符串。
+    /// </summary>
+    public static Func<string> VersionTextProvider { get; set; }
+
+    /// <summary>取界面要显示的版本文本（"V" + 产品版本，不含提交后缀）。</summary>
+    public static string GetVersionText()
+    {
+        string provided = VersionTextProvider?.Invoke();
+        if (!string.IsNullOrWhiteSpace(provided))
+        {
+            return provided;
+        }
+
+        System.Reflection.Assembly entry = System.Reflection.Assembly.GetEntryAssembly();
+        string informational = entry?.GetCustomAttributes(typeof(System.Reflection.AssemblyInformationalVersionAttribute), false)
+            is object[] attributes && attributes.Length > 0
+            && attributes[0] is System.Reflection.AssemblyInformationalVersionAttribute version
+                ? version.InformationalVersion
+                : null;
+        if (string.IsNullOrWhiteSpace(informational))
+        {
+            return string.Empty;
+        }
+
+        int plus = informational.IndexOf('+');
+        return "V" + (plus > 0 ? informational.Substring(0, plus) : informational);
+    }
+
     /// <summary>原厂数据根（等价于原厂 <c>Program.MainData</c>），未创建前为 null。</summary>
     public static MainWindowData MainData => s_mainData;
 

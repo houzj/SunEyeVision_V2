@@ -1,4 +1,5 @@
-﻿using ConfigurationHelper = SunEyeVision.SourceCommon.Utility.ConfigurationHelper;
+using SunEyeVision.Plugin.Wpf.Native.Shell;
+using ConfigurationHelper = SunEyeVision.SourceCommon.Utility.ConfigurationHelper;
 using BaseWindow = SunEyeVision.Plugin.Wpf.Controls.Foundation.BaseWindow;
 using System;
 using System.CodeDom.Compiler;
@@ -67,6 +68,8 @@ public partial class GuideWindow : BaseWindow, IComponentConnector
 	public GuideWindow()
 	{
 		InitializeComponent();
+		// 版本单一真源（rule-022）：不再取语言包里的 Lang_version（那是原厂版本号），走宿主注册的版本提供者。
+		titleVersion.Text = NativeShellBootstrap.GetVersionText();
 		Loaded += GuideWindow_Loaded;
 		AppData appData = AppDataFactory.Instance();
 		if (appData.IsUseCustomName)

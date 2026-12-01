@@ -232,6 +232,47 @@ public partial class App : System.Windows.Application
             return;
         }
 
+        // 界面版本一律经 AppVersionInfo（rule-022 单一真源），由宿主注册给框架层。
+        SunEyeVision.Plugin.Wpf.Native.Shell.NativeShellBootstrap.VersionTextProvider =
+            () => "V" + SunEyeVision.Foundation.Versioning.AppVersionInfo.Product;
+
+        // S2 渲染验证入口：--guide-probe 单独显示启动引导页，用于核验本方品牌图标（不参与正常启动）。
+        var guideProbeArgument = Array.Find(e.Args, argument => string.Equals(argument, "--guide-probe", StringComparison.OrdinalIgnoreCase));
+        if (!string.IsNullOrEmpty(guideProbeArgument))
+        {
+            ShutdownMode = System.Windows.ShutdownMode.OnExplicitShutdown;
+            _startupLoadingWindow?.Hide();
+            var guideSteps = Path.Combine(Path.GetTempPath(), "suneye-guide-probe-steps.txt");
+            void GuideStep(string text) => File.AppendAllText(guideSteps, DateTime.Now.ToString("O") + " " + text + Environment.NewLine);
+            DispatcherUnhandledException += (_, args2) =>
+            {
+                File.AppendAllText(guideSteps, DateTime.Now.ToString("O") + " UNHANDLED " + args2.Exception + Environment.NewLine);
+                args2.Handled = true;
+            };
+            try
+            {
+                GuideStep("before-EnsureMainData");
+                var guideData = SunEyeVision.Plugin.Wpf.Native.Shell.NativeShellBootstrap.EnsureMainData();
+                GuideStep("after-EnsureMainData");
+                GuideStep("before-new-GuideWindow");
+                var guideWindow = new SunEyeVision.Plugin.Wpf.Native.Shell.Views.Guide.GuideWindow
+                {
+                    DataContext = guideData
+                };
+                GuideStep("after-new-GuideWindow");
+                System.Windows.Application.Current.MainWindow = guideWindow;
+                guideWindow.Show();
+                GuideStep("after-show");
+            }
+            catch (Exception guideError)
+            {
+                File.WriteAllText(Path.Combine(Path.GetTempPath(), "suneye-guide-probe-error.txt"), guideError.ToString());
+                ThemeMessageDialog.Show("引导页验证失败：" + guideError.Message, "验证失败", MessageBoxButton.OK, ThemeMessageDialog.MessageIcon.Error);
+            }
+            StopStartupWatchdog();
+            return;
+        }
+
         // B3 可行性验证入口：--native-shell 直接用原厂主窗（BaseWindow + TitleBar + 工作区）替换自研壳，
         // 不影响正常启动路径；跑通后再改默认分支。
         var nativeShellArgument = Array.Find(e.Args, argument => string.Equals(argument, "--native-shell", StringComparison.OrdinalIgnoreCase));

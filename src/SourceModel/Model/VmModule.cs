@@ -1762,7 +1762,9 @@ public class VmModule : VmFrameTreeBase, IVmModule, IVmFrameBase, IParent, IDisp
 	private void Init(ImvsSdkDefine.IMVS_MODULE_INFO module, ModelBase vmModuleSet = null)
 	{
 		moduleInfo = module;
-		name = SunEyeVision.SourceCommon.UtilSpace.StringUtil.UTF8GetString(module.strDisplayName);
+		// 原厂此处直接解析 strDisplayName；本方按 235 行的口径补空保护，避免伪模块（如局部变量模块）
+		// 传入未填显示名时抛 ArgumentNullException。
+		name = module.strDisplayName == null ? string.Empty : SunEyeVision.SourceCommon.UtilSpace.StringUtil.UTF8GetString(module.strDisplayName);
 		InitBase();
 		InitIO();
 		if (vmModuleSet != null)

@@ -140,14 +140,25 @@ public class ActivatorWrap
 
 	public static object CreateInstance(Type type, object[] args)
 	{
+		if (type == null)
+		{
+			throw new ArgumentNullException(nameof(type), "无法实例化：目标类型为空（程序集中没有匹配的类型）。");
+		}
+		object result;
 		try
 		{
-			return type.Assembly.CreateInstance(type.FullName, ignoreCase: true, BindingFlags.Default, null, args, null, null);
+			result = type.Assembly.CreateInstance(type.FullName, ignoreCase: true, BindingFlags.Default, null, args, null, null);
 		}
 		catch (Exception ex)
 		{
-			throw ex.InnerException;
+			// 原厂此处 throw ex.InnerException；InnerException 为 null 时会抛 NRE，丢掉真实原因。
+			throw new InvalidOperationException($"实例化类型 {type.FullName} 失败：{ex.InnerException?.Message ?? ex.Message}", ex.InnerException ?? ex);
 		}
+		if (result == null)
+		{
+			throw new InvalidOperationException($"实例化类型 {type.FullName} 失败：没有匹配参数个数 {args?.Length ?? 0} 的构造函数。");
+		}
+		return result;
 	}
 
 	public static Assembly GetAssemblyByFile(string asmFile)

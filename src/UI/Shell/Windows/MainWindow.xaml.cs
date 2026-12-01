@@ -486,10 +486,73 @@ namespace SunEyeVision.UI.Shell.Windows
             SunEyeVision.UI.Shell.Controls.Shell.MainWorkspaceLayout.Capture(config, RightPanelColumn, RightPanelSplitter);
             if (!config.Save()) throw new System.IO.IOException("窗口布局配置保存失败，原配置保留。");
         }
+        private static bool _visualTreeDumped;
+
+        /// <summary>临时诊断：把主窗可视树写到 %TEMP%\suneye-visualtree.txt，用于确认顶层条是否重复。</summary>
+        private void DumpVisualTreeOnce()
+        {
+            if (_visualTreeDumped)
+            {
+                return;
+            }
+            _visualTreeDumped = true;
+            try
+            {
+                var builder = new System.Text.StringBuilder();
+                if (Content is Visual root)
+                {
+                    Walk(root, 0);
+                }
+                File.WriteAllText(System.IO.Path.Combine(System.IO.Path.GetTempPath(), "suneye-visualtree.txt"), builder.ToString(), new System.Text.UTF8Encoding(false));
+
+                void Walk(Visual node, int depth)
+                {
+                    if (depth > 16)
+                    {
+                        return;
+                    }
+                    if (node is FrameworkElement element)
+                    {
+                        var header = new string(' ', depth * 2) + element.GetType().Name
+                            + (string.IsNullOrEmpty(element.Name) ? string.Empty : "#" + element.Name);
+                        if (element is TextBlock text && !string.IsNullOrWhiteSpace(text.Text))
+                        {
+                            string value = text.Text.Length > 24 ? text.Text[..24] : text.Text;
+                            header += " \"" + value + "\"";
+                        }
+                        try
+                        {
+                            Point origin = element.TranslatePoint(new Point(0, 0), this);
+                            builder.AppendLine($"{header} @({(int)origin.X},{(int)origin.Y}) {element.ActualWidth:0}x{element.ActualHeight:0} vis={element.Visibility}");
+                        }
+                        catch (Exception)
+                        {
+                            builder.AppendLine(header);
+                        }
+                    }
+                    int count = VisualTreeHelper.GetChildrenCount(node);
+                    for (int i = 0; i < count; i++)
+                    {
+                        DependencyObject child = VisualTreeHelper.GetChild(node, i);
+                        if (child is Visual visualChild)
+                        {
+                            Walk(visualChild, depth + 1);
+                        }
+                    }
+                }
+            }
+            catch (Exception error)
+            {
+                File.AppendAllText(System.IO.Path.Combine(System.IO.Path.GetTempPath(), "suneye-visualtree.txt"), "dump failed: " + error);
+            }
+        }
+
         private void MainWindow_Loaded(object sender, RoutedEventArgs e)
         {
             if (_viewModel is null)
                 return;
+            // 临时诊断：转储主窗可视树（类型/尺寸/相对窗口坐标），用于确认是否出现重复的顶层条。
+            Dispatcher.BeginInvoke(new Action(DumpVisualTreeOnce), System.Windows.Threading.DispatcherPriority.ApplicationIdle);
             try
             {
                 // 工具插件现在通过ToolboxViewModel自动加载

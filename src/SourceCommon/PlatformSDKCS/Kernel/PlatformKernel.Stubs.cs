@@ -252,9 +252,6 @@ public static partial class PlatformKernel
 	/// <summary>未实现：原厂内核导出 <c>IMVS_ClearModuleHistoryResult</c>。</summary>
 	public static int IMVS_ClearModuleHistoryResult(IntPtr handle, uint nModuleId) => throw KernelNotSupportedException.For(nameof(IMVS_ClearModuleHistoryResult));
 
-	/// <summary>未实现：原厂内核导出 <c>IMVS_GetMultiObjectLoadState</c>。</summary>
-	public static int IMVS_GetMultiObjectLoadState(IntPtr handle, ref ImvsSdkDefine.IMVS_MODULE_ID_LIST pastModuleId, IntPtr pstModuStateInfo) => throw KernelNotSupportedException.For(nameof(IMVS_GetMultiObjectLoadState));
-
 	/// <summary>未实现：原厂内核导出 <c>IMVS_GetAutoSaveSolState</c>。</summary>
 	public static int IMVS_GetAutoSaveSolState(IntPtr handle, ref uint pnStatus) => throw KernelNotSupportedException.For(nameof(IMVS_GetAutoSaveSolState));
 

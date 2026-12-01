@@ -731,7 +731,9 @@ public static partial class PlatformKernel
 		}
 		if (!TryGetModule(nObjectID, out KernelModule module))
 		{
-			return ImvsSdkDefine.IMVS_EC_MODULE_NOT_FOUND;
+			// 客户端只把 IMVS_EC_PARAM 当作“没有该参数”，其它码会抛 VmException。
+			// 界面在方案重载期间可能短暂持有已注销模块的引用，这里按“参数不存在”返回，避免抛异常。
+			return ImvsSdkDefine.IMVS_EC_PARAM;
 		}
 		byte[] payload;
 		lock (Sync)

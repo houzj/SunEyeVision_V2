@@ -256,6 +256,7 @@ public static partial class PlatformKernel
 		Processes.Clear();
 		Modules.Clear();
 		Subscriptions.Clear();
+		ContainerRelates.Clear();
 		currentSolutionPath = string.Empty;
 	}
 

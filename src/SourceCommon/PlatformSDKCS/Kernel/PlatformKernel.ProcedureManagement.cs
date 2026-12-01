@@ -17,6 +17,12 @@ namespace SunEyeVision.SourceCommon.PlatformSDKCS.Kernel;
 /// </remarks>
 public static partial class PlatformKernel
 {
+	/// <summary>
+	/// 容器（流程/Group）→ 关联伪模块绑定。容器可能是流程，不在 <c>Modules</c> 表里，
+	/// 所以单独按容器 id 保存，方案关闭时随模块一起清空。
+	/// </summary>
+	private static readonly Dictionary<uint, ImvsSdkDefine.IMVS_CONTAINER_RELATE_MODULE_INFO> ContainerRelates = new();
+
 	/// <summary>设置流程屏蔽（禁用）标志（<c>VmProcedure.IsForbidden</c> setter）。</summary>
 	public static int IMVS_ShieldProcess(IntPtr handle, uint nProcessID, uint nShieldFlag)
 	{
@@ -381,7 +387,54 @@ public static partial class PlatformKernel
 	}
 
 	/// <summary>
+	/// 批量取模块加载状态（<c>ModuleManager.GetMultiObjectLoadState</c>，
+	/// 调用点 <c>VmModuleSet.cs:577</c>：nEnable==0 视为模块加载失败、==1 为正常）。
+	/// 托管内核里模块构造成功即已加载，未登记视为加载失败。
+	/// </summary>
+	public static int IMVS_GetMultiObjectLoadState(IntPtr handle, ref ImvsSdkDefine.IMVS_MODULE_ID_LIST pastModuleId, IntPtr pstModuStateInfo)
+	{
+		if (!HandleExists(handle))
+		{
+			return ImvsSdkDefine.IMVS_EC_INVALID_HANDLE;
+		}
+		if (pstModuStateInfo == IntPtr.Zero)
+		{
+			return ImvsSdkDefine.IMVS_EC_NULL_PTR;
+		}
+		if (pastModuleId.nNum <= 0 || pastModuleId.anModuleId == null)
+		{
+			return ImvsSdkDefine.IMVS_EC_PARAM;
+		}
+		lock (Sync)
+		{
+			var list = new ImvsSdkDefine.IMVS_MODULE_STATE_LIST
+			{
+				astModuState = new ImvsSdkDefine.IMVS_MODULE_STATE_INFO[2064],
+				nReserved = new uint[4]
+			};
+			int index = 0;
+			int moduleCount = Math.Min(pastModuleId.nNum, pastModuleId.anModuleId.Length);
+			for (int i = 0; i < moduleCount && index < list.astModuState.Length; i++)
+			{
+				uint moduleId = pastModuleId.anModuleId[i];
+				list.astModuState[index] = new ImvsSdkDefine.IMVS_MODULE_STATE_INFO
+				{
+					nModuleId = moduleId,
+					nEnable = Modules.ContainsKey(moduleId) ? 1u : 0u,
+					nCallback = 0u
+				};
+				index++;
+			}
+			list.nNum = index;
+			Marshal.StructureToPtr(list, pstModuStateInfo, false);
+		}
+		return IMVS_OK;
+	}
+
+	/// <summary>
 	/// 设置容器（Group/流程）与关联模块的绑定（<c>ProcessManager.AddContainerRelateModule</c>，<c>ProcessManager.cs:775-779</c>）。
+	/// 原厂由服务端创建该关联（伪）模块并回填 <c>nRelateModuleId</c>；客户端随后用这个 id 访问模块 UI 参数
+	/// （如局部变量模块写 <c>GUID</c>），所以必须在内核里登记模块，否则参数读写会返回模块不存在。
 	/// </summary>
 	public static int IMVS_AddContainerRelateModule(IntPtr handle, ref ImvsSdkDefine.IMVS_CONTAINER_RELATE_MODULE_INFO pstRelateModuleInfo)
 	{
@@ -391,19 +444,70 @@ public static partial class PlatformKernel
 		}
 		lock (Sync)
 		{
-			if (!Modules.TryGetValue(pstRelateModuleInfo.nContainerModuleId, out KernelModule container))
+			if (!ContainerExists(pstRelateModuleInfo.nContainerModuleId))
 			{
 				return ImvsSdkDefine.IMVS_EC_MODULE_NOT_FOUND;
 			}
-			container.ContainerRelate = pstRelateModuleInfo;
-			container.HasContainerRelate = true;
+			EnsureContainerRelate(ref pstRelateModuleInfo);
 		}
 		return IMVS_OK;
 	}
 
+	/// <summary>容器可以是模块（Group）也可以是流程（<c>Processes</c> 里登记）。</summary>
+	private static bool ContainerExists(uint containerId)
+	{
+		return TryGetModule(containerId, out _) || Processes.ContainsKey(containerId);
+	}
+
+	/// <summary>
+	/// 保证容器已有一个关联（伪）模块，并把它的 id 回填到结构里。
+	/// 原厂由服务端在首次访问时创建该模块，所以 Get 与 Add 都必须保证它存在——
+	/// 否则客户端拿 <c>nRelateModuleId=0</c> 去读写 UI 参数（如局部变量模块的 <c>GUID</c>）会失败。
+	/// </summary>
+	private static void EnsureContainerRelate(ref ImvsSdkDefine.IMVS_CONTAINER_RELATE_MODULE_INFO pstRelateModuleInfo)
+	{
+		uint containerId = pstRelateModuleInfo.nContainerModuleId;
+		if (ContainerRelates.TryGetValue(containerId, out ImvsSdkDefine.IMVS_CONTAINER_RELATE_MODULE_INFO existed)
+			&& existed.nRelateModuleId != 0
+			&& Modules.ContainsKey((uint)existed.nRelateModuleId))
+		{
+			uint existedId = (uint)existed.nRelateModuleId;
+			pstRelateModuleInfo.nRelateModuleId = existed.nRelateModuleId;
+			pstRelateModuleInfo.strRelateModuleName = existed.strRelateModuleName;
+			return;
+		}
+		string defaultName = pstRelateModuleInfo.strRelateModuleDefaultName == null
+			? "LocalVariableModule"
+			: StringUtil.UTF8GetString(pstRelateModuleInfo.strRelateModuleDefaultName);
+		if (string.IsNullOrEmpty(defaultName))
+		{
+			defaultName = "LocalVariableModule";
+		}
+		uint relateId = nextNodeId++;
+		KernelModule container = TryGetModule(containerId, out KernelModule found) ? found : null;
+		uint processId = container != null ? container.ProcessId : containerId;
+		Modules[relateId] = new KernelModule
+		{
+			ParentNodeId = containerId,
+			ProcessId = processId,
+			DisplayName = defaultName,
+			ModuleDllName = "GlobalVariableModule",
+			ModuleGuid = string.Empty,
+			Enabled = true
+		};
+		pstRelateModuleInfo.nRelateModuleId = (int)relateId;
+		pstRelateModuleInfo.strRelateModuleName = StringUtil.UTF8GetFixLenBytes(defaultName, 256);
+		ContainerRelates[containerId] = pstRelateModuleInfo;
+		if (container != null)
+		{
+			container.ContainerRelate = pstRelateModuleInfo;
+			container.HasContainerRelate = true;
+		}
+	}
+
 	/// <summary>
 	/// 取容器与关联模块的绑定（<c>ProcessManager.GetContainerRelateModule</c>，<c>ProcessManager.cs:781-785</c>）。
-	/// 未设置时返回全零结构（<c>nRelateModuleId=0</c> 表示无关联），而不是抛“未实现”。
+	/// 原厂由服务端保证关联模块存在：首次获取时就创建并返回它的 id；容器本身不在模块表时返回全零结构。
 	/// </summary>
 	public static int IMVS_GetContainerRelateModuleInfo(IntPtr handle, ref ImvsSdkDefine.IMVS_CONTAINER_RELATE_MODULE_INFO pstRelateModuleInfo)
 	{
@@ -413,9 +517,9 @@ public static partial class PlatformKernel
 		}
 		lock (Sync)
 		{
-			if (Modules.TryGetValue(pstRelateModuleInfo.nContainerModuleId, out KernelModule container) && container.HasContainerRelate)
+			if (ContainerExists(pstRelateModuleInfo.nContainerModuleId))
 			{
-				pstRelateModuleInfo = container.ContainerRelate;
+				EnsureContainerRelate(ref pstRelateModuleInfo);
 				return IMVS_OK;
 			}
 		}

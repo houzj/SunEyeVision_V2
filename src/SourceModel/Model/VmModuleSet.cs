@@ -755,6 +755,13 @@ public abstract class VmModuleSet : VmModule, IVmModuleSet, IVmFrameBase, IParen
 			return new VmModule(proInfo, moduleName);
 		}
 		Type type = assembly.GetTypes().FirstOrDefault((Type p) => typeof(VmModule).IsAssignableFrom(p));
+		if (type == null)
+		{
+			// 程序集里没有模块类型（如 GlobalVariableModule 这类伪模块，或本方装配目录与原厂 Module(sp) 结构不同）。
+			// 与原厂 assembly==null 的分支同义：按通用模块构造。
+			LogHelper.Info($"模块 {moduleName} 的程序集 {assembly.GetName().Name} 中没有 VmModule 派生类型，按通用模块构造。");
+			return new VmModule(proInfo, moduleName);
+		}
 		return ActivatorWrap.CreateInstance(type, new object[1] { proInfo }) as VmModule;
 	}
 
@@ -1545,11 +1552,15 @@ public abstract class VmModuleSet : VmModule, IVmModuleSet, IVmFrameBase, IParen
 			throw new VmException(num);
 		case 0:
 		{
+			// 关联模块名可能未被服务端回填（本方内核只存 id）；按默认名兜底解析，避免空字节数组崩溃。
+			string relateName = pstRelateModuleInfo.strRelateModuleName == null
+				? "LocalVariableModule"
+				: SunEyeVision.SourceCommon.PlatformSDKCS.StringUtil.UTF8GetString(pstRelateModuleInfo.strRelateModuleName);
 			VmModule vmModule = CreateModuleToolRe("GlobalVariableModule", new ImvsSdkDefine.IMVS_MODULE_INFO
 			{
 				nNodeID = (uint)pstRelateModuleInfo.nRelateModuleId,
 				strModuleName = SunEyeVision.SourceCommon.PlatformSDKCS.StringUtil.UTF8GetFixLenBytes("LocalVariableModule", 64),
-				strDisplayName = SunEyeVision.SourceCommon.PlatformSDKCS.StringUtil.UTF8GetFixLenBytes(AppLocalizationService.GetLang(SunEyeVision.SourceCommon.PlatformSDKCS.StringUtil.UTF8GetString(pstRelateModuleInfo.strRelateModuleName)), 256),
+				strDisplayName = SunEyeVision.SourceCommon.PlatformSDKCS.StringUtil.UTF8GetFixLenBytes(AppLocalizationService.GetLang(relateName), 256),
 				nModuleType = 25u
 			});
 			vmModule.Parent = this;

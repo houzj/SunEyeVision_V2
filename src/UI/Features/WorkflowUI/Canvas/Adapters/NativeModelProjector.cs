@@ -59,11 +59,14 @@ internal static class NativeModelProjector
         foreach (WorkflowDefinition workflow in session.GetWorkflows())
         {
             var processInfo = default(ImvsSdkDefine.IMVS_PROCESS_INFO);
-            if (ServerSDKAPI.IMVS_AddOneProcess(handle, workflow.Name, ref processInfo) != 0)
+            int processCode = ServerSDKAPI.IMVS_AddOneProcess(handle, workflow.Name, ref processInfo);
+            if (processCode != 0)
             {
+                SunEyeVision.SourceCommon.Log.LogHelper.Info($"[NativeProjector] 建流程失败 code={processCode} name={workflow.Name}");
                 continue;
             }
             IReadOnlyList<NodeDefinition> nodes = session.GetNodes(workflow.Id);
+            SunEyeVision.SourceCommon.Log.LogHelper.Info($"[NativeProjector] 流程 {workflow.Name} pid={processInfo.nProcID} 节点数={nodes.Count}");
             foreach (NodeDefinition node in nodes)
             {
                 if (!ToolDllNames.TryGetValue(node.ToolType, out string? dllName))
@@ -84,7 +87,9 @@ internal static class NativeModelProjector
                     nReserved = new uint[4]
                 };
                 var info = default(ImvsSdkDefine.IMVS_MODULE_INFO);
-                if (ServerSDKAPI.IMVS_AddOneModule(handle, ref input, ref info) == 0)
+                int moduleCode = ServerSDKAPI.IMVS_AddOneModule(handle, ref input, ref info);
+                SunEyeVision.SourceCommon.Log.LogHelper.Info($"[NativeProjector] 建模块 {node.ToolType} dll={dllName} code={moduleCode} nodeId={info.nNodeID}");
+                if (moduleCode == 0)
                 {
                     nodeIds[node.Id] = info.nNodeID;
                 }
@@ -109,6 +114,10 @@ internal static class NativeModelProjector
         }
 
         SunEyeVision.SourceModel.Model.VmSolution.Instance.ReloadFromKernel();
+        var solution = SunEyeVision.SourceModel.Model.VmSolution.Instance;
+        var children = ((SunEyeVision.SourceContracts.IChildren)solution).Children;
+        int firstModules = children.Count > 0 && children[0] is SunEyeVision.SourceModel.Model.VmProcedure first ? first.Modules.Count : -1;
+        SunEyeVision.SourceCommon.Log.LogHelper.Info($"[NativeProjector] 投影完成 流程={children.Count} 首流程模块数={firstModules} 节点映射={nodeIds.Count}");
         return new ProjectionResult(nodeIds, unmapped);
     }
 

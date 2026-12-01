@@ -19,9 +19,10 @@ namespace SunEyeVision.UI.Features.WorkflowUI.Canvas.Adapters;
 internal static class NativeModelProjector
 {
     /// <summary>自研工具标识 → 原厂模块 DLL。缺失的工具不会静默跳过，会记入未映射清单。</summary>
+    /// <remarks>标识取自各工具 <c>public const string Id</c>；图像源实际是 <c>ImageLoad</c>（不是 ImageSource）。</remarks>
     private static readonly Dictionary<string, string> ToolDllNames = new(StringComparer.OrdinalIgnoreCase)
     {
-        ["ImageSource"] = "ImageSourceModule.dll",
+        ["ImageLoad"] = "ImageSourceModule.dll",
         ["BlobAnalysis"] = "IMVSBlobFindModu.dll",
         ["BlobLabels"] = "IMVSBlobFindLabelsModu.dll",
         ["CircleCircleMeasure"] = "IMVSC2CMeasureModu.dll",

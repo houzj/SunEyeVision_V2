@@ -175,9 +175,12 @@ function Split-VmControlsPrefixes([string]$text) {
     if ($needPc) { $inject += ' xmlns:pc="clr-namespace:SunEyeVision.Plugin.Wpf.Native.Display.PresentationControls"' }
     if ($needCtl) { $inject += ' xmlns:srcctl="clr-namespace:SunEyeVision.SourceCommon.Controls;assembly=SunEyeVision.SourceControls"' }
     if ($needKbn) { $inject += ' xmlns:kbn="clr-namespace:System.Windows.Input;assembly=PresentationFramework"' }
-    if ($text.Contains('Lang:LocalizationResourceDictionary')) {
-        # 原厂 LocalizationResourceDictionary 与 AppLocalizationService 同命名空间；本方拆到 Common.Localization。
+    if ($text.Contains('Lang:LocalizationResourceDictionary') -or $text.Contains('Lang:ResourceBinding')) {
+        # 原厂 LocalizationResourceDictionary / ResourceBinding 与 AppLocalizationService 同命名空间（Apps.Localization）；
+        # 本方把这两个拆到 Common.Localization（ResourceBinding 是 Binding 子类，可作 Setter.Value），
+        # AppLocalizationService 仍在 GateWay.Localization，因此按类型分前缀。
         $text = $text.Replace('Lang:LocalizationResourceDictionary', 'loc:LocalizationResourceDictionary')
+        $text = $text.Replace('Lang:ResourceBinding', 'loc:ResourceBinding')
         $inject += ' xmlns:loc="clr-namespace:SunEyeVision.Plugin.Wpf.Native.Common.Localization"'
     }
     if ($inject.Length -gt 0) { $text = $text.Replace($anchor, $anchor + $inject) }

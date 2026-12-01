@@ -16,7 +16,7 @@
         <TextBlock>
           <FrameworkElement.Style>
             <Style TargetType="{x:Type TextBlock}">
-              <Setter Property="Text" Value="{Lang:ResourceBinding Name}" />
+              <Setter Property="Text" Value="{loc:ResourceBinding Name}" />
               <Style.Triggers>
                 <DataTrigger Value="True" Binding="{Binding IsSolutionPath}">
                   <Setter Property="Text" Value="{Binding Name, Mode=OneWay}" />

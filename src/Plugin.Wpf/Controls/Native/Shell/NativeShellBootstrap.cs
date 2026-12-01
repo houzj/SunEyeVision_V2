@@ -46,6 +46,18 @@ public static class NativeShellBootstrap
         return "V" + (plus > 0 ? informational.Substring(0, plus) : informational);
     }
 
+    /// <summary>
+    /// 原厂 <c>Program.BeforeStartPart</c>（后台初始化：权限 → 解决方案接管 → Ioc 注册）。
+    /// 宿主按原厂启动序列调用，顺序见 <c>App.cs:145-171</c>。
+    /// </summary>
+    public static void RunBeforeStartPart() => Program.BeforeStartPart();
+
+    /// <summary>原厂 <c>Program.BeforeStartMian</c>（主窗数据 + PreLoad）。</summary>
+    public static void RunBeforeStartMian() => Program.BeforeStartMian();
+
+    /// <summary>原厂 <c>Program.AppAfterStart</c>。</summary>
+    public static void RunAppAfterStart() => Program.AppAfterStart();
+
     /// <summary>原厂数据根（等价于原厂 <c>Program.MainData</c>），未创建前为 null。</summary>
     public static MainWindowData MainData => s_mainData;
 

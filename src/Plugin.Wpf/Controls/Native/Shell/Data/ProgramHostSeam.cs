@@ -1,5 +1,8 @@
 using System;
 using SunEyeVision.SourceCommon.Log;
+using SunEyeVision.Plugin.Wpf.Native.Shell.Data.AppMainWindow;
+using SunEyeVision.Plugin.Wpf.Native.Shell.User;
+using SunEyeVision.SourceContracts;
 
 namespace SunEyeVision.Plugin.Wpf.Native.Shell.Data;
 
@@ -66,5 +69,61 @@ internal static class Program
         }
 
         return StartPageProvider();
+    }
+
+    /// <summary>
+    /// 原厂 <c>Program.BeforeStartPart</c>（<c>Program.cs:111-133</c>，后台最高优先级线程执行）。
+    ///
+    /// 原厂顺序：SoftEncrypt → InitColor → TrialVersionInit → CPUConfig → 默认区域 → <c>LoadAccessInfo</c>
+    /// → <c>VmSolution</c> 接管判断 → <c>Ioc.Set&lt;IApplicationOperation&gt;</c>。
+    ///
+    /// 本方对应：加密/授权占位在内核（<c>PlatformKernel.Protection</c>），主题色由应用级资源字典加载，
+    /// CPU 亲和性无对应需求；此处只执行有实际语义的两步与 Ioc 注册，保持原厂顺序。
+    /// 权限配置失败必须抛出（原厂 <c>Program.cs:124-129</c> 即为抛异常终止启动），不得静默跳过。
+    /// </summary>
+    internal static void BeforeStartPart()
+    {
+        LogHelper.Info("BeforeStartPart begin");
+        if (!AccessManagerHelper.LoadAccessInfo())
+        {
+            LogHelper.Error("权限配置文件异常");
+            throw new InvalidOperationException("权限配置异常");
+        }
+
+        if (!SunEyeVision.SourceModel.Model.VmSolution.GetSolutionTakeState())
+        {
+            SunEyeVision.SourceModel.Model.VmSolution.StartNewInstance();
+        }
+
+        Ioc.Set<IApplicationOperation>(new ApplicationOperation());
+        LogHelper.Info("BeforeStartPart end");
+    }
+
+    /// <summary>
+    /// 原厂 <c>Program.BeforeStartMian</c> → <c>InitMainWindow</c>（<c>Program.cs:136-154</c>，主线程执行）。
+    ///
+    /// 原厂：<c>MainData = new MainWindowData(); MainData.PreLoad();
+    /// ServerManager.Instance.InitServer(TitleMenueItemData.GetToolFunctionSources);</c>
+    ///
+    /// 本方没有 <c>ServerManager</c>（原厂用它启动服务端进程），执行由托管内核 <c>PlatformKernel</c> 承担且**惰性初始化**，
+    /// 因此这里不伪造 <c>InitServer</c> 调用；内核在首次执行时自初始化。若将来引入显式初始化，在此处接入。
+    /// </summary>
+    internal static void BeforeStartMian()
+    {
+        // 复用 NativeShellBootstrap 的同一份主窗数据：原厂 Program.MainData 与 App 用的是同一个对象，
+        // 这里若各建一份，菜单/工具箱与主窗绑定会分属两个实例。
+        MainData = NativeShellBootstrap.EnsureMainData();
+        LogHelper.Info("BeforeStartMian end（内核惰性初始化，无 ServerManager 调用）");
+    }
+
+    /// <summary>
+    /// 原厂 <c>Program.AppAfterStart</c>（<c>Program.cs:179-...</c>）。
+    /// 负责命令行方案参数与引导页判断；本平台命令行方案由宿主启动流程处理，这里只做引导页判定所需的登录态准备。
+    /// </summary>
+    internal static void AppAfterStart()
+    {
+        LogHelper.Info("AppAfterStart begin");
+        var loginUser = CodeManager.GetInstance().GetLoginUser();
+        LogHelper.Info($"AppAfterStart end（loginUser={loginUser}）");
     }
 }

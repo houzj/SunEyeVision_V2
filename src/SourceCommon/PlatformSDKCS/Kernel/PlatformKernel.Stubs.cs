@@ -80,8 +80,16 @@ public static partial class PlatformKernel
 	/// <summary>未实现：原厂内核导出 <c>IMVS_GetBinaryDataEx</c>。</summary>
 	public static int IMVS_GetBinaryDataEx(IntPtr handle, uint nModuleID, ref ImvsSdkDefine.IMVS_GET_BINARY_DATA_INFO strValue, uint nRecvWaitTime) => throw KernelNotSupportedException.For(nameof(IMVS_GetBinaryDataEx));
 
-	/// <summary>未实现：原厂内核导出 <c>IMVS_GetTakeoverStatus</c>。</summary>
-	public static int IMVS_GetTakeoverStatus(IntPtr handle, ref ImvsSdkDefine.IMVS_STATUS_TAKEOVER_INFO stTakeoverInfo) => throw KernelNotSupportedException.For(nameof(IMVS_GetTakeoverStatus));
+	/// <summary>
+	/// 原厂内核导出 <c>IMVS_GetTakeoverStatus</c>：查询解决方案接管状态。
+	/// 语义依据：调用点 <c>VmSolution.cs:2371-2395</c> 只把 <c>nTakeoverStatus == 1</c> 判为「已被接管」，
+	/// 返回 0 表示查询成功。本平台没有独立服务端进程，单实例内未被接管，故固定回未接管。
+	/// </summary>
+	public static int IMVS_GetTakeoverStatus(IntPtr handle, ref ImvsSdkDefine.IMVS_STATUS_TAKEOVER_INFO stTakeoverInfo)
+	{
+		stTakeoverInfo.nTakeoverStatus = 0;
+		return 0;
+	}
 
 	/// <summary>未实现：原厂内核导出 <c>IMVS_GetPlatformDetailedInfo</c>。</summary>
 	public static int IMVS_GetPlatformDetailedInfo(IntPtr handle, ref ImvsSdkDefine.IMVS_PLATFORM_DETAILED_INFO stPlatformInfo) => throw KernelNotSupportedException.For(nameof(IMVS_GetPlatformDetailedInfo));

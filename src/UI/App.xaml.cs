@@ -273,6 +273,40 @@ public partial class App : System.Windows.Application
             return;
         }
 
+        // 原厂启动序列入口：--native-boot 按 App.cs:92-231 的顺序执行
+        // （BeforeStartPart → BeforeStartMian → AppAfterStart → 显示主窗）。
+        var nativeBootArgument = Array.Find(e.Args, argument => string.Equals(argument, "--native-boot", StringComparison.OrdinalIgnoreCase));
+        if (!string.IsNullOrEmpty(nativeBootArgument))
+        {
+            ShutdownMode = System.Windows.ShutdownMode.OnExplicitShutdown;
+            _startupLoadingWindow?.Hide();
+            var bootSteps = Path.Combine(Path.GetTempPath(), "suneye-native-boot-steps.txt");
+            void BootStep(string text) => File.AppendAllText(bootSteps, DateTime.Now.ToString("O") + " " + text + Environment.NewLine);
+            try
+            {
+                BootStep("before-BeforeStartPart");
+                SunEyeVision.Plugin.Wpf.Native.Shell.NativeShellBootstrap.RunBeforeStartPart();
+                BootStep("after-BeforeStartPart");
+                SunEyeVision.Plugin.Wpf.Native.Shell.NativeShellBootstrap.RunBeforeStartMian();
+                BootStep("after-BeforeStartMian");
+                SunEyeVision.Plugin.Wpf.Native.Shell.NativeShellBootstrap.RunAppAfterStart();
+                BootStep("after-AppAfterStart");
+                SunEyeVision.Plugin.Wpf.Native.Shell.NativeShellBootstrap.RegisterShowMainWindow(() => { });
+                var bootWindow = SunEyeVision.Plugin.Wpf.Native.Shell.NativeShellBootstrap.CreateMainWindow();
+                System.Windows.Application.Current.MainWindow = bootWindow;
+                bootWindow.Show();
+                BootStep("after-show");
+                SunEyeVision.Plugin.Wpf.Native.Shell.NativeShellBootstrap.WriteTemplateDiagnostics(bootWindow, "native-boot");
+            }
+            catch (Exception bootError)
+            {
+                BootStep("FAILED " + bootError);
+                ThemeMessageDialog.Show("启动失败：" + bootError.Message, "启动失败", MessageBoxButton.OK, ThemeMessageDialog.MessageIcon.Error);
+            }
+            StopStartupWatchdog();
+            return;
+        }
+
         // B3 可行性验证入口：--native-shell 直接用原厂主窗（BaseWindow + TitleBar + 工作区）替换自研壳，
         // 不影响正常启动路径；跑通后再改默认分支。
         var nativeShellArgument = Array.Find(e.Args, argument => string.Equals(argument, "--native-shell", StringComparison.OrdinalIgnoreCase));

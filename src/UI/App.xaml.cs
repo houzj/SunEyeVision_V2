@@ -95,6 +95,107 @@ public partial class App : System.Windows.Application
         ResetStartupTrace();
         WriteStartupMarker("after-reset");
         // First-run directory dialogs may temporarily be the only window; do not exit when they close.
+        // 参数页框架能力探针：--params-probe [模块类型名]
+        // 验证：迁移过来的参数页控件能否用「VmModule 实例」作为参数宿主直接渲染。
+        int paramsProbeIndex = Array.FindIndex(e.Args, a => string.Equals(a, "--params-probe", StringComparison.OrdinalIgnoreCase));
+        if (paramsProbeIndex >= 0)
+        {
+            string moduleType = paramsProbeIndex + 1 < e.Args.Length ? e.Args[paramsProbeIndex + 1] : "ImageSourceModuleTool";
+            var probeSteps = Path.Combine(Path.GetTempPath(), "suneye-params-probe.txt");
+            void ProbeStep(string text) => File.AppendAllText(probeSteps, DateTime.Now.ToString("O") + " " + text + Environment.NewLine);
+            try
+            {
+                ShutdownMode = ShutdownMode.OnExplicitShutdown;
+                StopStartupWatchdog();
+                _startupLoadingWindow?.Hide();
+
+                string baseDir = AppContext.BaseDirectory;
+                string[] candidates =
+                {
+                    Path.Combine(baseDir, "SunEyeVision.Tool.ImageSource.Runtime.dll"),
+                    Path.Combine(baseDir, "SunEyeVision.Tool.BlobAnalysis.Runtime.dll")
+                };
+
+                Type? target = null;
+                foreach (string file in candidates.Where(File.Exists))
+                {
+                    var asm = Assembly.LoadFrom(file);
+                    target = asm.GetTypes().FirstOrDefault(t => t.Name == moduleType);
+                    if (target != null)
+                    {
+                        break;
+                    }
+                }
+
+                if (target == null)
+                {
+                    ProbeStep("type-not-found: " + moduleType);
+                    Shutdown(2);
+                    return;
+                }
+
+                ProbeStep("type=" + target.FullName);
+                // 参数页靠 VmModule.ModuleDir 定位 AlgorithmTab.xml；
+                // 无参构造不会设置模块名，这里优先用 (object) 构造（内部固定模块名 = ImageSourceModule）。
+                object? instance;
+                var namedCtor = target.GetConstructor(new[] { typeof(object) });
+                if (namedCtor != null)
+                {
+                    instance = namedCtor.Invoke(new object?[] { null });
+                    ProbeStep("ctor=named");
+                }
+                else
+                {
+                    instance = Activator.CreateInstance(target);
+                    ProbeStep("ctor=default");
+                }
+
+                // 参数页靠 StrModuleName → ModuleDir → AlgorithmTab.xml；
+                // 手工实例不带模块名，这里显式设置，让框架能按原厂目录定位声明。
+                target.GetProperty("StrModuleName", BindingFlags.Public | BindingFlags.Instance)
+                    ?.SetValue(instance, moduleType.Replace("ModuleTool", "Module"));
+
+                string moduleName = instance?.GetType()
+                    .GetProperty("StrModuleName", BindingFlags.Public | BindingFlags.Instance)
+                    ?.GetValue(instance)?.ToString() ?? "(null)";
+                string moduleDir = (instance as SunEyeVision.SourceContracts.IVmModule)?.ModuleDir ?? "(null)";
+                ProbeStep($"instance={instance != null} moduleName={moduleName} moduleDir={moduleDir}");
+                if (instance is not SunEyeVision.SourceContracts.IParamsConfig config)
+                {
+                    ProbeStep("not-IParamsConfig");
+                    Shutdown(3);
+                    return;
+                }
+
+                // 参数页渲染前会检查 IParamsConfig.XmlPath 是否存在（原厂 VmModule.cs:1819 在模块初始化时赋值）。
+                string xmlPath = Path.Combine(moduleDir, moduleName + "AlgorithmTab.xml");
+                config.XmlPath = xmlPath;
+                ProbeStep("xmlPath=" + xmlPath + " exists=" + File.Exists(xmlPath));
+
+                var window = new SunEyeVision.Plugin.Wpf.Native.Input.WorkspaceControls.ParamsConfigControlBase
+                {
+                    ParamsConfig = config,
+                    Width = 960,
+                    Height = 720
+                };
+                var host = new System.Windows.Window
+                {
+                    Title = "参数页探针 - " + moduleType,
+                    Content = window,
+                    Width = 980,
+                    Height = 760
+                };
+                System.Windows.Application.Current.MainWindow = host;
+                host.Show();
+                ProbeStep("shown");
+            }
+            catch (Exception probeError)
+            {
+                ProbeStep("FAILED " + probeError);
+            }
+            return;
+        }
+
         BootStep("onstartup-enter");
         ShutdownMode = ShutdownMode.OnExplicitShutdown;
         // 与 VM 原件一致：工作目录固定为程序目录，保证从快捷方式、文件关联或任意目录启动时相对路径可用。

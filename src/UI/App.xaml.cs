@@ -291,8 +291,8 @@ public partial class App : System.Windows.Application
                     SunEyeVision.Plugin.Wpf.Native.Shell.NativeShellBootstrap.WriteTemplateDiagnostics(bootWindow, "native-boot");
                 });
 
-                var boot = new SunEyeVision.Plugin.Wpf.Native.Shell.AppBoot { Args = e.Args };
-                boot.Run();
+                var boot = new SunEyeVision.Plugin.Wpf.Native.Shell.AppBoot(this) { args = e.Args };
+                boot.Run(e);
             }
             catch (Exception bootError)
             {

@@ -164,3 +164,34 @@ P0 资源自包含（已完成）
 - 已完成 11 条 → 从待办移除（见 6.1）
 - 部分完成 12 条 → 并入 P1–P3、P6 对应条目（见 6.2 的"并入"列）
 - 未做 12 组 → 保留在 P1–P6（见 6.3）
+
+## 七、工作流引擎迁移线（E 批，2026-12-01 补入）
+
+> 之前只在 P2/P3 里粗提，漏建独立任务卡。此线独立于主界面线，可并行。
+
+### 7.1 现状（代码证据）
+
+| 事实 | 证据 |
+|---|---|
+| UI / Application / Execution **零引用** `PlatformKernel` | `grep -rl PlatformKernel src/Execution src/Application src/UI` → 空 |
+| 运行按钮走自研引擎 | `DocumentSession.cs`、`DocumentRunBatch.cs` → `WorkflowExecutionEngine` |
+| 内核只服务 SDK 接口层 | 引用者：`PlatformSDKCS/CVmObjectBase.cs`、`GlobalModuleManager.cs`、内核自身 |
+| 编号仍是跨流程全局池 | `DocumentSession.NodeClipboard.cs:161` `FirstFree(global, …)` |
+
+结论：**两套执行并存，真源未切**，不满足闭口条件（AGENTS.md「闭口」= 功能链完整贯通且自测通过）。
+
+### 7.2 批次与顺序
+
+| 编号 | 任务 | 为什么这个顺序 | 依赖 | 状态 |
+|---|---|---|---|---|
+| E1 | 复验内核执行链（`PlatformModuleProbe` + `Scope=Framework` 定向） | 不能拿历史 PASS 当结论；成本最低，先确认地基 | — | 待开始 |
+| E2 | 修节点编号归属（跨流程干涉） | 独立缺陷，切真源前必须清掉，否则一起搬过去 | — | 待开始 |
+| E3 | 内核最短链：UI 单次执行 → `ExecuteOnce`（图像源→Blob→结果），与自研引擎对比 | 切真源前先证明内核能跑出同样结果 | E1 | 待开始 |
+| E4 | 真源切换（执行/结果走内核 + UI 切 `VmSolution` = #229 + #222） | 有了 E2/E3 的实证才敢切 | E2、E3 | 待开始 |
+| E5 | 删除自研执行引擎（逐层，= #231 第一层） | 切换稳定后才删，保留回退期 | E4 | 待开始 |
+
+### 7.3 闭口判定口径
+
+- **可提前闭口**：`PlatformKernel` 组件本身（226 路由/219 错误码/206 显式桩）、`.Sev` 方案持久化
+- **必须 E1–E5 全绿才闭口**：工作流引擎"迁移完成"——判据是「UI 运行入口 → 内核 → 结果」单链贯通，且自研引擎已删除或仅作显式回退
+- 未验证项单列：内核执行链在 UI 路径下的表现、`IMVS_GetModuleState` 实现后的端到端效果

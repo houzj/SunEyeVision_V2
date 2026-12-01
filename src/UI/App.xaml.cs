@@ -185,6 +185,31 @@ public partial class App : System.Windows.Application
                     Width = 980,
                     Height = 760
                 };
+
+                // 参数行是「隐式 DataTemplate（按 DataType 匹配）」：把迁移过来的参数页资源字典挂进作用域，
+                // 字段才会渲染成下拉框/数值框等真实控件，而不是退化为文本。
+                string[] dictionaries =
+                {
+                    "/SunEyeVision.Plugin.Wpf;component/Themes/Native/Composition/ParameterPresentation/resourcedictionaries/ParamRowDataTemplates.xaml",
+                    "/SunEyeVision.Plugin.Wpf;component/Themes/Native/Composition/SharedStyles/configuration/ConfigurationControls.xaml",
+                    "/SunEyeVision.Plugin.Wpf;component/Themes/Combo.xaml",
+                    "/SunEyeVision.Plugin.Wpf;component/Themes/FieldStyles.xaml"
+                };
+                foreach (string dictionaryPath in dictionaries)
+                {
+                    try
+                    {
+                        host.Resources.MergedDictionaries.Add(new System.Windows.ResourceDictionary
+                        {
+                            Source = new Uri(dictionaryPath, UriKind.Relative)
+                        });
+                        ProbeStep("dict-ok: " + Path.GetFileName(dictionaryPath));
+                    }
+                    catch (Exception dictionaryError)
+                    {
+                        ProbeStep("dict-failed: " + Path.GetFileName(dictionaryPath) + " " + dictionaryError.Message);
+                    }
+                }
                 System.Windows.Application.Current.MainWindow = host;
                 host.Show();
                 ProbeStep("shown");

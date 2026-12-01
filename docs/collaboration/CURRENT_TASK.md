@@ -1,3 +1,40 @@
+**2026-12-01 整批迁移取证（工具→节点→执行→显示）**：
+
+用户决定：完整逆向对标取证后整批迁移，把自研执行链与自研界面壳替换掉。
+
+一、本轮产出（四份对照文档，全部带 文件:行号）
+
+| 文档 | 覆盖 | 关键结论 |
+|---|---|---|
+| `docs/collaboration/acceptance/执行入口对照.md` | 运行一次/连续/停止的按钮与命令 | 入口 UI 与命令两边**逐字一致**（`ProcedureConfigControl.xaml:295/350`、`VmProcedureDecorator.cs:469/494`），缺的只是父控件未接进主窗 |
+| `docs/collaboration/acceptance/结果显示对照.md` | 结果 → 图像/图元/文本/结果树 | 原厂是**声明驱动**：界面内容来自 `VmSolution.Instance[FullPath+".[Display]"]` 参数根（`ModuleDisplayDecorator.cs:1126-1127`），不是强类型结果类；显示规则在 `<工具>Display.xml` 的 `Object.Type` + `Feature.Mapping` |
+| `docs/collaboration/acceptance/执行调度对照.md` | 顺序来源、并发、跳过 | 顺序只来自连线（`SourceIndex/TargetIndex`），无执行序号字段；**批次内是否并行未取证**（服务端未反编译） |
+| `docs/collaboration/acceptance/工具三件套迁移清单.md` | 18 个工具可行性 | 18/18 均具备四类 XML + `Cs.dll`；PixelCount/GrayMatch 必须用 **VA 变体**（`isVisible=false` 的隐藏模块不能取） |
+
+二、本轮新增的前置缺口（E1 之前必须先补）
+
+| 缺口 | 影响 | 证据 |
+|---|---|---|
+| `IMVS_GetModuleState` 仍是桩 | `ModuleManager.SyncSelfRun:312` 调用它 → 参数窗“执行一次”直接抛异常 | `PlatformKernel.Stubs.cs:38-39` |
+| `IMVS_PF_ExecuteOnceEX_V30` 仍是桩 | 带执行计数的接口执行不可用 | `ProcessManager.cs:299-308` |
+| `IMVS_FuzzyQueryUIParamValue` 仍是桩 | 原厂画布打开方案时读不回连线 | `VmModuleSet.LoadConnections:494,519` |
+| 缺少模块级工作状态回调 | 单模块自执行的等待标志无法解除 | `ModuleManager.cs:317-337` |
+
+三、整批迁移方案（`docs/collaboration/acceptance/整批迁移方案.md`）
+
+批次：**E0 内核缺口** → E1 执行入口接线 / E2 工具三件套（16 个）/ E3 画布+参数窗 → E4 结果显示 → E5 逐层删自研。
+
+五段结论：全部是“移植 + 接线 + 删自研”，**没有一段需要重写引擎**。
+
+四、未取证（不进入实施）
+
+1. 原厂批次内是否并行执行（需实机：两个互不相连模块看日志时间是否重叠）。
+2. 无连线模块的执行次序。
+3. 分支/禁用的跳过语义（需读 `IfModule`/`IfBranchModule` 的 Cs.dll）。
+4. 多流程运行按钮 `RunButtonControl` 的宿主。
+5. `[Display]` 参数根的注册时机。
+6. `ModuleCurrentResultList`（当前结果表）的填充规则。
+
 **2026-12-01 工具链路联调打通（图像源 → BLOB 分析）**：
 
 一、本轮落地（全部带原厂证据）

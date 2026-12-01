@@ -250,6 +250,8 @@ public partial class App : System.Windows.Application
                 File.WriteAllText(report, probeError.ToString());
                 ThemeMessageDialog.Show("原厂画布验证失败：" + probeError.Message, "验证失败", MessageBoxButton.OK, ThemeMessageDialog.MessageIcon.Error);
             }
+            // 验证窗口已就绪，必须停掉启动看门狗，否则 30 秒后误报“启动超时”。
+            StopStartupWatchdog();
             return;
         }
 

@@ -1,5 +1,6 @@
 using System;
 using System.Globalization;
+using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Windows;
@@ -34,13 +35,10 @@ public class AppBoot : IDisposable
 
     private static DispatcherTimer? dispatcherTimer;
 
-    private readonly AutoResetEvent mWaitEvent = new(false);
 
-    private readonly AutoResetEvent mWaitEventBefore = new(false);
 
     private Exception? _subThreadException;
 
-    private WelcomeDialog? _splash;
 
     private readonly Application _app;
 
@@ -93,121 +91,68 @@ public class AppBoot : IDisposable
     /// 三个虚方法对应原厂的三处调用点，宿主在此注入本方初始化，不重写顺序。
     /// </summary>
     /// <summary>入口：等价原厂 <c>App.OnStartup</c>。宿主在自身 OnStartup 中调用。</summary>
+    /// <summary>
+    /// 启动入口：**全程同步**，按原厂 App.OnStartup 的先后顺序执行。
+    ///
+    /// 原厂用两个 AutoResetEvent + 两个后台线程把「闪屏显示」「BeforeStartPart」「主线程初始化」错开；
+    /// 那套结构的窗口销毁依赖 WinForms 承载（原厂 WelcomeDialog 是 WindowsFormsHost + PictureBox）。
+    /// 本平台的闪屏是纯 WPF 品牌窗、初始化也很快，跨线程反而引入竞态与残留，
+    /// 因此改为同步顺序执行：顺序与原厂一致，线程时序问题不存在。
+    /// </summary>
     public void Run(StartupEventArgs e)
     {
-        Step("run-begin");
         Program.SetArguments(e.Args);
-        args = e.Args;
 
-        // 原厂 App.cs:96-117：ShowEnable 为真 → 后台 STA 线程显示闪屏，主流程完成后由 mWaitEvent 关闭。
-        WelcomeDialog? animatedSplashScreenWindow = null;
+        // 1) 闪屏（原厂 App.cs:96-117）：ShowEnable 为真才显示。
+        WelcomeDialog? splash = null;
         if (Convert.ToBoolean(ConfigurationHelper.GetConfig("ShowEnable")))
         {
-            Thread thread = new(() =>
-            {
-                LogHelper.Info("WelcomeDialog----begin");
-                animatedSplashScreenWindow = new WelcomeDialog();
-                _splash = animatedSplashScreenWindow;
-                animatedSplashScreenWindow.Show();
-                // 原厂写法是 Show() → mWaitEvent.WaitOne() → Dispatcher.InvokeShutdown()。
-                // 纯 WPF 下该线程没有消息循环，InvokeShutdown 只是排队不执行，且 Set() 可能早于窗口创建（竞态）。
-                // 这里补两件 WPF 必需的事：跑起消息循环 + 用定时器轮询信号，关闭后退出循环。
-                Dispatcher dispatcher = Dispatcher.CurrentDispatcher;
-                DispatcherTimer? closeWatch = null;
-                closeWatch = new DispatcherTimer(
-                    TimeSpan.FromMilliseconds(50),
-                    DispatcherPriority.Background,
-                    (_, _) =>
-                    {
-                        if (!mWaitEvent.WaitOne(0))
-                        {
-                            return;
-                        }
-
-                        closeWatch?.Stop();
-                        _splash = null;
-                        animatedSplashScreenWindow.Close();
-                        animatedSplashScreenWindow = null;
-                        dispatcher.InvokeShutdown();
-                    },
-                    dispatcher);
-                closeWatch.Start();
-                Dispatcher.Run();
-                LogHelper.Info("WelcomeDialog----closed");
-                LogHelper.Info("WelcomeDialog----end");
-            })
-            {
-                IsBackground = true
-            };
-            thread.SetApartmentState(ApartmentState.STA);
-            thread.Start();
+            LogHelper.Info("WelcomeDialog----begin");
+            splash = new WelcomeDialog();
+            splash.Show();
+            // 同步流程下让闪屏先完成一次渲染，否则会被后续同步步骤挡住而看不见。
+            PumpDispatcher();
         }
 
-        // 原厂 App.cs:118-137：后台最高优先级线程执行 BeforeStartPart。
-        Thread thread2 = new(() =>
-        {
-            try
-            {
-                LogHelper.Info("BeforeStartPart-----begin");
-                Step("before-BeforeStartPart");
-                OnBeforeStartPart();
-                Step("after-BeforeStartPart");
-                LogHelper.Info("BeforeStartPart-----end");
-            }
-            catch (Exception subThreadException)
-            {
-                _subThreadException = subThreadException;
-            }
-            finally
-            {
-                mWaitEventBefore.Set();
-            }
-        })
-        {
-            IsBackground = true,
-            Priority = ThreadPriority.Highest
-        };
-        thread2.SetApartmentState(ApartmentState.STA);
-        thread2.Start();
+        // 2) BeforeStartPart（原厂在后台线程；这里同步，顺序一致）。
+        LogHelper.Info("BeforeStartPart-----begin");
+        OnBeforeStartPart();
+        LogHelper.Info("BeforeStartPart-----end");
 
-        // 原厂 App.cs:145-158：主线程 BeforeStartMian + 加载页（只创建，不显示）。
-        PreLoadPage? preLoadPage = null;
-        try
+        // 3) BeforeStartMian + 加载页（原厂 App.cs:145-158：加载页只创建，不显示）。
+        LogHelper.Info("Main-----begin");
+        OnBeforeStartMian();
+        LogHelper.Info("PreLoadPage-----begin");
+        PreLoadPage? preLoadPage = new PreLoadPage();
+        LogHelper.Info("PreLoadPage-----end");
+        LogHelper.Info("初始化完成");
+        PumpDispatcher();
+
+        // 4) 关闪屏（原厂 mWaitEvent.Set() 的位置）
+        if (splash != null)
         {
-            LogHelper.Info("Main-----begin");
-            Step("before-BeforeStartMian");
-            OnBeforeStartMian();
-            Step("after-BeforeStartMian");
-            LogHelper.Info("PreLoadPage-----begin");
-            preLoadPage = new PreLoadPage();
-            LogHelper.Info("PreLoadPage-----end");
-            LogHelper.Info("初始化完成");
+            LogHelper.Info("关闭闪屏前：" + DumpWindows());
+            splash.Close();
+            splash = null;
+            LogHelper.Info("关闭闪屏后：" + DumpWindows());
+            // 窗口已关闭（无障碍树中不再存在），但它覆盖的桌面区域不会自动重绘，
+            // 表现为「闪屏画面仍在」。强制刷新该区域。
+            ForceRedraw();
         }
-        catch (Exception ex)
+        else
         {
-            DoneException(ex);
+            Step("splash-was-null");
         }
 
-        // 原厂 App.cs:159-169
-        Step("wait-before");
-        mWaitEventBefore.WaitOne();
-        Step("wait-after");
-        LogHelper.Info("初始化完成---线程前---waitone后");
-        if (_subThreadException != null)
-        {
-            DoneException(_subThreadException);
-        }
+        // 诊断：记录关闭后仍存在的窗口，用于区分「窗口没关」与「画面残留」。
+        Step("windows-after-close: " + string.Join(" | ", _app.Windows.Cast<Window>()
+            .Select(w => w.GetType().Name + ":visible=" + w.IsVisible)));
 
-        mWaitEvent.Set();
-        LogHelper.Info("thread----start后---AppAfterStart前");
-        Step("before-AppAfterStart");
+        // 5) AppAfterStart（原厂 App.cs:170，内含引导页模态）
         OnAppAfterStart();
-        Step("after-AppAfterStart");
-        LogHelper.Info("thread----start后---AppAfterStart后");
 
-        // 原厂 App.cs:171-183：登录用户与前端开关决定界面形态。
-        var loginUser = CodeManager.GetInstance().GetLoginUser();
-        LogHelper.Info("GetLoginUser后");
+        // 6) 主窗（原厂 App.cs:171-183）
+        _ = preLoadPage;
         if (Convert.ToBoolean(ConfigurationHelper.GetConfig("FrontendFirst")))
         {
             ShowFrontendUI();
@@ -215,26 +160,64 @@ public class AppBoot : IDisposable
         else
         {
             LogHelper.Info("ShowMainWindow------begin");
-            Step("before-ShowMainWindow");
             ShowMainWindow();
-            Step("after-ShowMainWindow");
             LogHelper.Info("ShowMainWindow------end");
         }
 
         LogHelper.Info("MainWindow----display---end");
-
-        // 原厂 App.cs:187-195：最近方案恢复。
         OnRestoreRecentSolution();
-
-        // 原厂 App.cs:196-212：授权提醒（原厂在此起线程判断并弹框）。
         OnLicenseRemind();
-
-        // 原厂 App.cs:213-217：IUnRedoService 由外部 dll 注入；本平台未提供实现，显式记录。
         LogHelper.Info("IUnRedoService 注入：本平台未提供实现（原厂 App.cs:213-217），跳过");
-
-        // 原厂 App.cs:218-231：标题绑定与窗口最大化/全屏。
         ApplyWindowPresentation();
     }
+
+    [System.Runtime.InteropServices.DllImport("user32.dll")]
+    private static extern bool RedrawWindow(IntPtr hWnd, IntPtr lprcUpdate, IntPtr hrgnUpdate, uint flags);
+
+    /// <summary>诊断：列出当前 Application 持有的全部窗口及其可见性/句柄。</summary>
+    private string DumpWindows()
+    {
+        System.Text.StringBuilder builder = new();
+        foreach (Window window in _app.Windows)
+        {
+            try
+            {
+                System.Windows.Interop.WindowInteropHelper helper = new(window);
+                builder.Append(window.GetType().Name)
+                    .Append("(visible=").Append(window.IsVisible)
+                    .Append(",hwnd=").Append(helper.Handle)
+                    .Append(") ");
+            }
+            catch (Exception ex)
+            {
+                builder.Append(window.GetType().Name).Append("(err=").Append(ex.Message).Append(") ");
+            }
+        }
+
+        return builder.Length == 0 ? "empty" : builder.ToString();
+    }
+
+    /// <summary>强制重绘桌面，清除已关闭窗口留下的画面残留。</summary>
+    private static void ForceRedraw()
+    {
+        const uint RDW_INVALIDATE = 0x0001;
+        const uint RDW_ERASE = 0x0004;
+        const uint RDW_ALLCHILDREN = 0x0080;
+        const uint RDW_UPDATENOW = 0x0100;
+        RedrawWindow(IntPtr.Zero, IntPtr.Zero, IntPtr.Zero,
+            RDW_INVALIDATE | RDW_ERASE | RDW_ALLCHILDREN | RDW_UPDATENOW);
+    }
+
+    /// <summary>让 Dispatcher 处理一轮排队操作（同步流程下用于让闪屏/加载页真正绘制出来）。</summary>
+    private static void PumpDispatcher()
+    {
+        DispatcherFrame frame = new();
+        Dispatcher.CurrentDispatcher.BeginInvoke(
+            DispatcherPriority.Background,
+            new Action(() => frame.Continue = false));
+        Dispatcher.PushFrame(frame);
+    }
+
 
     // ---------- 三处注入点（宿主 override，不重写顺序） ----------
 
@@ -371,8 +354,6 @@ public class AppBoot : IDisposable
     /// <summary>原厂 <c>App.DeEventWait</c>：释放两个同步事件。</summary>
     public void Dispose()
     {
-        mWaitEvent.Dispose();
-        mWaitEventBefore.Dispose();
     }
 
     private void App_DispatcherUnhandledException(object sender, DispatcherUnhandledExceptionEventArgs e)

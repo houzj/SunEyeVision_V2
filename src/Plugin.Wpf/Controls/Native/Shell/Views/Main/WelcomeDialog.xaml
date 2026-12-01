@@ -1,11 +1,10 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <Window x:Class="SunEyeVision.Plugin.Wpf.Native.Shell.Views.Main.WelcomeDialog"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="WelcomeDialog" Height="360" Width="640"
         ResizeMode="NoResize" WindowStartupLocation="CenterScreen"
-        ShowInTaskbar="True" WindowStyle="None"
-        AllowsTransparency="True" Background="Transparent">
+        ShowInTaskbar="True" WindowStyle="None" Background="#121518">
     <!--
         启动闪屏：原厂用 WindowsFormsHost + PictureBox 加载 <exe>\WelcomePage.GIF（原厂启动动画）。
         本平台不取用原厂像素：改为本方深色品牌闪屏（色板同 StartupBranding：底 #121518 / 边框 #3C444B），
@@ -18,7 +17,7 @@
             </ResourceDictionary.MergedDictionaries>
         </ResourceDictionary>
     </Window.Resources>
-    <Border CornerRadius="10" Background="#121518" BorderBrush="#3C444B" BorderThickness="1">
+    <Border Background="#121518" BorderBrush="#3C444B" BorderThickness="1">
         <Grid Margin="36,28,36,24">
             <Grid.RowDefinitions>
                 <RowDefinition Height="*" />

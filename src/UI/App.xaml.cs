@@ -418,6 +418,11 @@ public partial class App : System.Windows.Application
             SunEyeVision.Plugin.Wpf.Native.Shell.NativeShellBootstrap.WriteTemplateDiagnostics(window, "appboot");
         });
 
+        // 原厂启动序列包含模态引导页（WecPage → ShowDialog），会长时间阻塞；
+        // 启动看门狗按 30s 超时判失败并触发取消，必须在此之前停掉。
+        StopStartupWatchdog();
+        _startupLoadingWindow?.Hide();
+
         BootStep("before-AppBoot");
         using (var boot = new SunEyeVision.Plugin.Wpf.Native.Shell.AppBoot(this) { args = e.Args })
         {

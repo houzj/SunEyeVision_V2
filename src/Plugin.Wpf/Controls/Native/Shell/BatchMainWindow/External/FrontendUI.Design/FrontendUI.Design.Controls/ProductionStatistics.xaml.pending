@@ -1,0 +1,64 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<local:BaseControl x:Class="FrontendUI.Design.Controls.ProductionStatistics" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" xmlns:d="http://schemas.microsoft.com/expression/blend/2008" xmlns:local="clr-namespace:FrontendUI.Design.Controls" xmlns:Color="clr-namespace:Apps.ColorFun;assembly=Apps.ColorFun" xmlns:Lang="clr-namespace:Apps.Localization;assembly=Apps.Localization" x:Name="productionStatistics" IsEnabled="{Binding Path=IsOperatorEnabled, UpdateSourceTrigger=PropertyChanged, RelativeSource={RelativeSource Self}}">
+  <FrameworkElement.Resources>
+    <ResourceDictionary>
+      <ResourceDictionary.MergedDictionaries>
+        <ResourceDictionary Source="/Apps.Style;component/ScrollBarStyle/RecScrollBarStyle.xaml" />
+        <ResourceDictionary Source="/Apps.Style;component/ButtonStyle/NormalButtonStyle.xaml" />
+        <ResourceDictionary Source="/Apps.Style;component/TextBoxStyle/TextBoxStyle.xaml" />
+        <x:StaticExtension Member="Lang:LocalizationResourceDictionary.Instance" />
+        <x:StaticExtension Member="Color:ColorThemesResourceDictionary.Instance" />
+      </ResourceDictionary.MergedDictionaries>
+      <Style x:Key="{x:Type DataGridColumnHeader}" TargetType="{x:Type DataGridColumnHeader}">
+        <Setter Property="HorizontalContentAlignment" Value="Center" />
+        <Setter Property="Background" Value="{Binding Path=GridHeadColor, RelativeSource={RelativeSource Mode=FindAncestor, AncestorType={x:Type local:BaseControl}}}" />
+        <Setter Property="Height" Value="24" />
+        <Setter Property="Foreground" Value="{Binding Path=GridHeadTextColor, RelativeSource={RelativeSource Mode=FindAncestor, AncestorType={x:Type local:BaseControl}}}" />
+        <Setter Property="BorderBrush" Value="#383838" />
+        <Setter Property="BorderThickness" Value="0,0,1,0" />
+      </Style>
+      <Style x:Key="contentCenterStyle" TargetType="{x:Type TextBlock}">
+        <Setter Property="HorizontalAlignment" Value="Center" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="Height" Value="24" />
+        <Setter Property="Foreground" Value="{Binding Path=ForeColor, ElementName=productionStatistics}" />
+      </Style>
+      <Style x:Key="contentLeftStyle" TargetType="{x:Type TextBlock}">
+        <Setter Property="HorizontalAlignment" Value="Left" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+      </Style>
+    </ResourceDictionary>
+  </FrameworkElement.Resources>
+  <Grid>
+    <Grid.RowDefinitions>
+      <RowDefinition Height="auto" />
+      <RowDefinition Height="*" />
+    </Grid.RowDefinitions>
+    <Grid Height="24" Background="{Binding TitleColor, ElementName=productionStatistics}">
+      <FrameworkElement.Style>
+        <Style TargetType="{x:Type Grid}">
+          <Setter Property="Visibility" Value="Visible" />
+          <Style.Triggers>
+            <DataTrigger Value="False" Binding="{Binding ShowTitleBar, ElementName=productionStatistics}">
+              <Setter Property="Visibility" Value="Collapsed" />
+            </DataTrigger>
+          </Style.Triggers>
+        </Style>
+      </FrameworkElement.Style>
+      <TextBlock HorizontalAlignment="Left" Margin="10,4,0,4" Width="Auto" TextTrimming="CharacterEllipsis" FontSize="12" TextAlignment="Left" VerticalAlignment="Center" FontFamily="Microsoft YaHei" Text="{Binding Path=Title, ElementName=productionStatistics}" ToolTip="{Binding Path=Title, ElementName=productionStatistics}" Foreground="{Binding Path=TitleTextColor, ElementName=productionStatistics}" />
+    </Grid>
+    <ScrollViewer Name="scrollViewer" Grid.Row="2" Style="{StaticResource RecScrollViewer}" HorizontalScrollBarVisibility="Visible" Focusable="False" SnapsToDevicePixels="True" CanContentScroll="True">
+      <DataGrid Name="statisticsContent" BorderThickness="0" HorizontalGridLinesBrush="#00FFFFFF" VerticalGridLinesBrush="#383838" IsReadOnly="True" SelectionUnit="FullRow" CanUserAddRows="False" CanUserSortColumns="True" CanUserResizeRows="False" CanUserResizeColumns="False" AlternationCount="2" VirtualizingPanel.IsVirtualizing="True" GridLinesVisibility="Vertical" RowHeaderWidth="0" AutoGenerateColumns="False" FontSize="12" RowHeight="24" FontFamily="Microsoft YaHei" Background="#454545" FontWeight="Light" ItemsSource="{Binding ShowItems, RelativeSource={RelativeSource Mode=FindAncestor, AncestorType={x:Type local:ProductionStatistics}}}" AlternatingRowBackground="{Binding Path=ZebraStripeColor, ElementName=productionStatistics}" RowHeaderStyle="{x:Null}" Foreground="{Binding Path=ForeColor, ElementName=productionStatistics}" RowBackground="{Binding Path=GridBackgroud, ElementName=productionStatistics}">
+        <DataGrid.Columns>
+          <DataGridTextColumn x:Name="varName" Width="68" ElementStyle="{StaticResource contentCenterStyle}" Binding="{Binding Path=VarName}" />
+          <DataGridTextColumn x:Name="curValue" Width="68" Visibility="Collapsed" ElementStyle="{StaticResource contentCenterStyle}" Binding="{Binding Path=CurValue}" />
+          <DataGridTextColumn x:Name="maxValue" Width="68" Visibility="Collapsed" ElementStyle="{StaticResource contentCenterStyle}" Binding="{Binding Path=MaxValue}" />
+          <DataGridTextColumn x:Name="minValue" Width="68" Visibility="Collapsed" ElementStyle="{StaticResource contentCenterStyle}" Binding="{Binding Path=MinValue}" />
+          <DataGridTextColumn x:Name="averageValue" Width="68" Visibility="Collapsed" ElementStyle="{StaticResource contentCenterStyle}" Binding="{Binding Path=AverageValue}" />
+          <DataGridTextColumn x:Name="range" Width="68" Visibility="Collapsed" ElementStyle="{StaticResource contentCenterStyle}" Binding="{Binding Path=Range}" />
+          <DataGridTextColumn x:Name="standardDeviation" Width="68" Visibility="Collapsed" ElementStyle="{StaticResource contentCenterStyle}" Binding="{Binding Path=StandardDeviation}" />
+        </DataGrid.Columns>
+      </DataGrid>
+    </ScrollViewer>
+  </Grid>
+</local:BaseControl>

@@ -1,0 +1,11 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:local="clr-namespace:FrontendUI.Design">
+  <ResourceDictionary.MergedDictionaries>
+    <ResourceDictionary Source="/FrontendUI.Design;component/Controls/Themes/TitleBarHandle.xaml" />
+  </ResourceDictionary.MergedDictionaries>
+  <Style x:Key="TitleBarHandleForRoot" TargetType="{x:Type local:TitleBarHandle}" BasedOn="{StaticResource TitleBarHandle}">
+    <Setter Property="local:TitleBarHandle.MoveAble" Value="{Binding MoveAble, Mode=TwoWay, RelativeSource={RelativeSource Mode=FindAncestor, AncestorType={x:Type local:TitleBar}}}" />
+    <Setter Property="local:TitleBarHandle.TopmostAble" Value="{Binding TopmostAble, RelativeSource={RelativeSource Mode=FindAncestor, AncestorType={x:Type local:TitleBar}}}" />
+    <Setter Property="local:TitleBarHandle.HideTaskBarEnable" Value="{Binding HideTaskBarEnable, RelativeSource={RelativeSource Mode=FindAncestor, AncestorType={x:Type local:TitleBar}}}" />
+  </Style>
+</ResourceDictionary>

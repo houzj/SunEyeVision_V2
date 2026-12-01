@@ -107,9 +107,31 @@ public partial class GuideWindow : BaseWindow, IComponentConnector
 		GuideHelper.GetHelp(local: false);
 	}
 
+	/// <summary>是否以模态方式打开（<see cref="ShowDialog"/>）；非模态时不得设置 <c>DialogResult</c>，
+	/// 否则 WPF 抛 “只能在创建 Window 并且作为对话框显示之后才能设置 DialogResult” 并终止进程。</summary>
+	private bool _shownModal;
+
+	/// <summary>以模态方式打开（原厂 <c>Program.WecPage</c> 的语义：返回值即 DialogResult）。</summary>
+	public new bool? ShowDialog()
+	{
+		_shownModal = true;
+		try
+		{
+			return base.ShowDialog();
+		}
+		finally
+		{
+			_shownModal = false;
+		}
+	}
+
 	private void Close_OnClick(object sender, RoutedEventArgs e)
 	{
-		DialogResult = true;
+		if (_shownModal)
+		{
+			DialogResult = true;
+		}
+
 		Close();
 	}
 

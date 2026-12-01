@@ -279,6 +279,9 @@ public partial class App : System.Windows.Application
         if (!string.IsNullOrEmpty(nativeBootArgument))
         {
             ShutdownMode = System.Windows.ShutdownMode.OnExplicitShutdown;
+            // 原厂序列里引导页是模态（WecPage 返回 DialogResult），会阻塞当前流程；
+            // 启动看门狗按超时判失败，必须在此前停掉，否则合法阻塞会被误判为启动失败。
+            StopStartupWatchdog();
             _startupLoadingWindow?.Hide();
             var bootSteps = Path.Combine(Path.GetTempPath(), "suneye-native-boot-steps.txt");
             void BootStep(string text) => File.AppendAllText(bootSteps, DateTime.Now.ToString("O") + " " + text + Environment.NewLine);
@@ -324,8 +327,9 @@ public partial class App : System.Windows.Application
                     {
                         DataContext = SunEyeVision.Plugin.Wpf.Native.Shell.NativeShellBootstrap.MainData
                     };
-                    guideWindow.Show();
-                    BootStep("guide-shown");
+                    BootStep("guide-before-dialog");
+                    guideWindow.ShowDialog();
+                    BootStep("guide-closed");
                 }
 
                 // 7) 主窗

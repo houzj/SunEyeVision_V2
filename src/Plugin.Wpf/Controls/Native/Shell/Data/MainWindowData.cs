@@ -459,11 +459,9 @@ public class MainWindowData : NotifyPropertyChangedBase
 	{
 		get
 		{
-			BitmapImage bitmapImage = new BitmapImage();
-			bitmapImage.BeginInit();
-			bitmapImage.UriSource = new Uri(AppDomain.CurrentDomain.BaseDirectory + "Resources\\logo_VM.png", UriKind.RelativeOrAbsolute);
-			bitmapImage.EndInit();
-			return bitmapImage;
+			// 品牌接缝：标题栏 logo 用自研品牌图形（Themes/Branding/Logo.xaml 的 SunEyeVision.BrandLogo），
+			// 不加载原厂 Resources\logo_VM.png（原厂品牌标识按用户决定不取用）。
+			return Application.Current?.TryFindResource("SunEyeVision.BrandLogo") as ImageSource;
 		}
 	}
 

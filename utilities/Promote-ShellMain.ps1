@@ -136,6 +136,22 @@ foreach ($name in $names) {
         $extra += 'using SunEyeVision.Plugin.Wpf.Native.Shell.Views.Main;' + $nl
     }
     if ($extra.Length -gt 0) { $text = $extra + $text }
+    if ($name -eq 'MainWindowData') {
+        # 品牌接缝：标题栏 logo 用自研品牌图形，不加载原厂 Resources\logo_VM.png。
+        $logoReplacement = @'
+	public ImageSource LogoImage
+	{
+		get
+		{
+			// 品牌接缝：标题栏 logo 用自研品牌图形（Themes/Branding/Logo.xaml 的 SunEyeVision.BrandLogo），
+			// 不加载原厂 Resources\logo_VM.png（原厂品牌标识按用户决定不取用）。
+			return Application.Current?.TryFindResource("SunEyeVision.BrandLogo") as ImageSource;
+		}
+	}
+'@
+        $text = [regex]::Replace($text, '(?s)	public ImageSource LogoImage\s*\{.*??
+	\}', $logoReplacement.TrimEnd())
+    }
     if ($name -eq 'SoftWareData') {
         # 开机自启依赖原厂 Interop.TaskScheduler COM，本平台归安装器/系统集成，未接入前显式失败。
         $text = $text.Replace('using SunEyeVision.Plugin.Wpf.Native.Shell.Unmigrated.TaskScheduler;' + $nl, '')

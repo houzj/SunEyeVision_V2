@@ -85,7 +85,11 @@ public static class NativeShellBootstrap
                 $"window={window.ActualWidth}x{window.ActualHeight}",
                 $"content={root?.ActualWidth}x{root?.ActualHeight}",
                 $"contentType={root?.GetType().Name}",
-                $"dataContext={window.DataContext?.GetType().Name}");
+                $"dataContext={window.DataContext?.GetType().Name}",
+                $"menuCount={(s_mainData?.MenuSource?.Items as System.Collections.ICollection)?.Count ?? -1}",
+                $"menuToolCount={(s_mainData?.MenuToolSource as System.Collections.ICollection)?.Count ?? -1}",
+                $"logoNull={s_mainData?.LogoImage == null}",
+                $"title={window.Title}");
             System.IO.File.AppendAllText(path, DateTime.Now.ToString("O") + " " + line + Environment.NewLine);
         }
         catch (Exception ex)

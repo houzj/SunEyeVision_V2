@@ -3,6 +3,8 @@ using System.Collections.Generic;
 using System.Runtime.InteropServices;
 using SunEyeVision.SourceCommon.ExternalCall.Common;
 
+using SunEyeVision.SourceCommon.PlatformSDKCS.Kernel;
+
 namespace SunEyeVision.SourceCommon.PlatformSDKCS;
 
 public class GlobalModuleManager
@@ -53,9 +55,37 @@ public class GlobalModuleManager
 
 	public ImvsSdkDefine.IMVS_BIND_GLOBALVAR_PARAM_INFO[] GetBindGlobalVarParam(uint nModuleId)
 	{
-		// 变量与模块参数的绑定关系在原厂由内核维护（iMVS-6000PlatformSDK.dll），本仓不可分发；
-		// 托管变量模块暂不支持绑定，这里如实返回“无绑定”，不伪造数据。
-		return Array.Empty<ImvsSdkDefine.IMVS_BIND_GLOBALVAR_PARAM_INFO>();
+		List<ImvsSdkDefine.IMVS_BIND_GLOBALVAR_PARAM_INFO> list = new List<ImvsSdkDefine.IMVS_BIND_GLOBALVAR_PARAM_INFO>();
+		ImvsSdkDefine.IMVS_GET_BIND_GLOBALVAR_PARAM_INFO_LIST iMVS_GET_BIND_GLOBALVAR_PARAM_INFO_LIST = default;
+		try
+		{
+			iMVS_GET_BIND_GLOBALVAR_PARAM_INFO_LIST = ServerSDKManager.serverSDKManager.mGlobalModuleManager.GetBindGlobalVarParam(nModuleId, 0, 128).Value;
+			int num = 0;
+			while (num < iMVS_GET_BIND_GLOBALVAR_PARAM_INFO_LIST.nTotalNum)
+			{
+				for (int i = 0; i < iMVS_GET_BIND_GLOBALVAR_PARAM_INFO_LIST.nNum; i++)
+				{
+					list.Add(iMVS_GET_BIND_GLOBALVAR_PARAM_INFO_LIST.astBindGlobalVarList[i]);
+					num++;
+				}
+				if (num < iMVS_GET_BIND_GLOBALVAR_PARAM_INFO_LIST.nTotalNum)
+				{
+					try
+					{
+						iMVS_GET_BIND_GLOBALVAR_PARAM_INFO_LIST = ServerSDKManager.serverSDKManager.mGlobalModuleManager.GetBindGlobalVarParam(nModuleId, num, 128).Value;
+					}
+					catch (VmException ex)
+					{
+						throw ex;
+					}
+				}
+			}
+		}
+		catch (VmException ex2)
+		{
+			throw ex2;
+		}
+		return list.ToArray();
 	}
 
 	public ImvsSdkDefine.IMVS_GET_BIND_GLOBALVAR_PARAM_INFO_LIST? GetBindGlobalVarParam(uint nModuleId, int nIndex, int nQueNum)
@@ -164,7 +194,7 @@ public class GlobalModuleManager
 	/// <returns></returns>
 	public int GlobalScriptOpen()
 	{
-		int num = NativeMethods.IMVS_OpenGlobalScriptInteface(CVmObjectBase.mhandle);
+		int num = PlatformKernel.IMVS_OpenGlobalScriptInteface(CVmObjectBase.mhandle);
 		if (num != 0)
 		{
 			VmException ex = new VmException(num);
@@ -179,7 +209,7 @@ public class GlobalModuleManager
 	/// <returns></returns>
 	public int GlobalScriptStartRunOnce()
 	{
-		int num = NativeMethods.IMVS_ExecuteOnce4GlobalScript(CVmObjectBase.mhandle);
+		int num = PlatformKernel.IMVS_ExecuteOnce4GlobalScript(CVmObjectBase.mhandle);
 		if (num != 0)
 		{
 			VmException ex = new VmException(num);
@@ -194,7 +224,7 @@ public class GlobalModuleManager
 	/// <returns></returns>
 	public int GlobalScriptStartContinueRun()
 	{
-		int num = NativeMethods.IMVS_ContinousRunStart4GlobalScript(CVmObjectBase.mhandle);
+		int num = PlatformKernel.IMVS_ContinousRunStart4GlobalScript(CVmObjectBase.mhandle);
 		if (num != 0)
 		{
 			VmException ex = new VmException(num);
@@ -209,7 +239,7 @@ public class GlobalModuleManager
 	/// <returns></returns>
 	public int GlobalScriptStopRun()
 	{
-		int num = NativeMethods.IMVS_StopExecute4GlobalScript(CVmObjectBase.mhandle);
+		int num = PlatformKernel.IMVS_StopExecute4GlobalScript(CVmObjectBase.mhandle);
 		if (num != 0)
 		{
 			VmException ex = new VmException(num);
@@ -225,7 +255,7 @@ public class GlobalModuleManager
 	/// <returns></returns>
 	public int GlobalSetParams(string paramters)
 	{
-		int num = NativeMethods.IMVS_SetParamValue4GlobalScript(CVmObjectBase.mhandle, paramters);
+		int num = PlatformKernel.IMVS_SetParamValue4GlobalScript(CVmObjectBase.mhandle, paramters);
 		if (num != 0)
 		{
 			VmException ex = new VmException(num);
@@ -243,7 +273,7 @@ public class GlobalModuleManager
 	public int GlobalGetParams(string reqParamters, ref string respParamters)
 	{
 		IntPtr intPtr = Marshal.AllocHGlobal(4096);
-		int num = NativeMethods.IMVS_GetParamValue4GlobalScript(CVmObjectBase.mhandle, reqParamters, 4096u, intPtr);
+		int num = PlatformKernel.IMVS_GetParamValue4GlobalScript(CVmObjectBase.mhandle, reqParamters, 4096u, intPtr);
 		if (num == 0)
 		{
 			respParamters = (string)UTF8Marshaler.GetInstance("cookie").MarshalNativeToManaged(intPtr);
@@ -265,7 +295,7 @@ public class GlobalModuleManager
 	{
 		int num = 0;
 		IntPtr intPtr = Marshal.AllocHGlobal(2048);
-		num = NativeMethods.IMVS_StartGlobalScript(CVmObjectBase.mhandle, 2048u, intPtr);
+		num = PlatformKernel.IMVS_StartGlobalScript(CVmObjectBase.mhandle, 2048u, intPtr);
 		if (num != 0)
 		{
 			Marshal.FreeHGlobal(intPtr);

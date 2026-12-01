@@ -10,6 +10,8 @@
     <ResourceDictionary Source="/SunEyeVision.SourceControls;component/Styles/ExpanderButton.xaml" />
     <ResourceDictionary Source="/SunEyeVision.SourceControls;component/Styles/IconMenuStyle.xaml" />
     <ResourceDictionary Source="/SunEyeVision.SourceControls;component/Controls/Themes/Generic.xaml" />
+    <!-- 原厂 Apps.PcUI/themes/generic.xaml:3-5,9,58：HeadReNameTextBox / SuperImageButton 的默认样式就在主题字典里，本仓拆到 PcUI/generic.xaml，这里并回主题字典 -->
+    <ResourceDictionary Source="/SunEyeVision.SourceControls;component/PcUI/generic.xaml" />
   </ResourceDictionary.MergedDictionaries>
   <Style x:Key="{x:Type TextBox}" TargetType="{x:Type TextBox}">
     <Setter Property="FrameworkElement.ContextMenu">

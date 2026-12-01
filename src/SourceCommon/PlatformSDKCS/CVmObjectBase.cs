@@ -414,10 +414,19 @@ public class CVmObjectBase
 			}
 		}
 		mhandle = IntPtr.Zero;
-		// 本产品不随包分发原厂平台内核（iMVS-6000PlatformSDK.dll），平台句柄恒为零。
-		// 句柄创建与全局脚本启动原在此处调用原生，会让任何 new VmModule() 都加载原厂运行时
-		// （开发机 PATH 含原厂目录时会崩在 PlatformManager.dll，宿主无原厂时抛 DllNotFoundException），
-		// 因此移到 ConnectServer 显式连接时执行，类型初始化阶段不触达原生。
+		// 进程内托管内核（PlatformKernel）：句柄由内核注册表创建，不连接外部服务端，也没有 GlobalScript 进程。
+		// 原厂在此之后还会启动 GlobalScript 并登记输出回调；全局脚本宿主尚未在托管内核中实现，这里只登记回调。
+		int num = -536870657;
+		num = ServerSDKAPI.IMVS_PF_CreateHandle(ref mhandle);
+		if (num != 0)
+		{
+			VmException ex2 = new VmException(num);
+			throw ex2;
+		}
+		IsSDK = true;
+		IntPtr user = default;
+		PlatformInfoCallBack = delegateOutputCallBackFunc;
+		num = ServerSDKAPI.IMVS_RegisterOutputPlatformInfoCallBack(mhandle, PlatformInfoCallBack, user);
 		if (moduleNameIndexMap == null)
 		{
 			moduleNameIndexMap = new Dictionary<string, int>();

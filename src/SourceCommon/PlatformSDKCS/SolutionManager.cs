@@ -4,6 +4,8 @@ using SunEyeVision.SourceCommon.Log;
 using SunEyeVision.SourceCommon.UtilSpace;
 using SunEyeVision.SourceCommon.ExternalCall.Common;
 
+using SunEyeVision.SourceCommon.PlatformSDKCS.Kernel;
+
 namespace SunEyeVision.SourceCommon.PlatformSDKCS;
 
 /// <summary>
@@ -324,10 +326,27 @@ public class SolutionManager
 
 	public ImvsSdkDefine.IMVS_PROCESS_INFO_LIST? GetAllProcessList()
 	{
-		// 进程由原厂内核创建（iMVS_GetAllProcessList）。托管态只有一个进程内的方案，
-		// 不存在内核级进程，因此如实返回“零个进程”；跨进程链接栈随之自然为空，
-		// 不伪造进程，也不假装链接已存在。
-		return default(ImvsSdkDefine.IMVS_PROCESS_INFO_LIST);
+		int num = -536870657;
+		ImvsSdkDefine.IMVS_PROCESS_INFO_LIST structure = default;
+		IntPtr intPtr = Marshal.AllocHGlobal(Marshal.SizeOf(typeof(ImvsSdkDefine.IMVS_PROCESS_INFO_LIST)));
+		if (intPtr != IntPtr.Zero)
+		{
+			num = ServerSDKAPI.IMVS_GetAllProcessList(CVmObjectBase.mhandle, intPtr);
+			if (num != 0)
+			{
+				Marshal.FreeHGlobal(intPtr);
+				intPtr = IntPtr.Zero;
+				VmException ex = new VmException(num);
+				if (num != -536870122)
+				{
+					throw ex;
+				}
+				return structure;
+			}
+			ExternalCallHelper.PtrToStructure(intPtr, ref structure);
+			return structure;
+		}
+		return null;
 	}
 
 	public void CheckSolution(string strPath, ref uint nHasPwd, ref uint nValidFormat)
@@ -446,7 +465,7 @@ public class SolutionManager
 	{
 		int num = -536870657;
 		IntPtr intPtr = Marshal.AllocHGlobal(2048);
-		num = NativeMethods.IMVS_StartGlobalScript(CVmObjectBase.mhandle, 2048u, intPtr);
+		num = PlatformKernel.IMVS_StartGlobalScript(CVmObjectBase.mhandle, 2048u, intPtr);
 		Marshal.FreeHGlobal(intPtr);
 		if (num != 0)
 		{

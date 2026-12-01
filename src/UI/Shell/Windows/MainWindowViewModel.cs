@@ -2191,9 +2191,15 @@ SplitterPosition = position;
                     DecorateSource = module
                 };
                 using var registration = TrackParameterWindow(dialog);
-                dialog.ShowDialog();
-
-                ApplyVariableEdits(session, originals, dialog);
+                try
+                {
+                    dialog.ShowDialog();
+                    ApplyVariableEdits(session, originals, dialog);
+                }
+                finally
+                {
+                    module.Close();
+                }
             }
             catch (Exception ex)
             {

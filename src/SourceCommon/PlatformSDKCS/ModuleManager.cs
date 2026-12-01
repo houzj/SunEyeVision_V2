@@ -15,10 +15,6 @@ namespace SunEyeVision.SourceCommon.PlatformSDKCS;
 /// </summary>
 public class ModuleManager
 {
-	private static readonly System.Collections.Concurrent.ConcurrentDictionary<uint, ImvsSdkDefine.IMVS_MODULE_IO_INFO_LIST> managedInputIoInfos = new System.Collections.Concurrent.ConcurrentDictionary<uint, ImvsSdkDefine.IMVS_MODULE_IO_INFO_LIST>();
-
-	private static readonly System.Collections.Concurrent.ConcurrentDictionary<uint, ImvsSdkDefine.IMVS_MODULE_IO_INFO_LIST> managedOutputIoInfos = new System.Collections.Concurrent.ConcurrentDictionary<uint, ImvsSdkDefine.IMVS_MODULE_IO_INFO_LIST>();
-
 	public enum ParamTypeEnum
 	{
 		IntType = 1,
@@ -347,8 +343,12 @@ public class ModuleManager
 
 	public void SetModuDisplayName(uint nModuleID, string strDisplayName)
 	{
-		// 模块显示名原由内核保存（iMVS-6000PlatformSDK.dll），托管态写入参数存储。
-		ManagedModuleStore.SetString(nModuleID, "ModuleDisplayName", strDisplayName);
+		int num = ServerSDKAPI.IMVS_SetModuDisplayName(CVmObjectBase.mhandle, nModuleID, strDisplayName);
+		if (num != 0)
+		{
+			VmException ex = new VmException(num);
+			throw ex;
+		}
 	}
 
 	public void SetDefaultParamList(uint nModuleID)
@@ -720,7 +720,13 @@ public class ModuleManager
 
 	public void SetParamValue(uint nModuleId, string strParamName, string strParamValue, bool bThrowException = false)
 	{
-		ManagedModuleStore.SetString(nModuleId, strParamName, strParamValue);
+		int num = -536870657;
+		num = ServerSDKAPI.IMVS_SetParamValue(CVmObjectBase.mhandle, nModuleId, strParamName, strParamValue);
+		if (num != 0 && bThrowException)
+		{
+			VmException ex = new VmException(num);
+			throw ex;
+		}
 		string text = strParamName.ToLower();
 		if (!(text == "password") && !(text == "pwd") && !(text == "key"))
 		{
@@ -742,16 +748,13 @@ public class ModuleManager
 
 	public void GetParamValue(uint nModuleID, string strName, int nStrValueSize, ref string strValue, bool bThrowException = false)
 	{
-		if (ManagedModuleStore.TryGetString(nModuleID, strName, out string stored))
+		int num = -536870657;
+		num = ServerSDKAPI.IMVS_GetParamValue(CVmObjectBase.mhandle, nModuleID, strName, nStrValueSize, ref strValue);
+		if (num != 0 && bThrowException)
 		{
-			strValue = stored;
-			return;
+			VmException ex = new VmException(num);
+			throw ex;
 		}
-		if (bThrowException)
-		{
-			throw new VmException(-536870911);
-		}
-		strValue = "";
 	}
 
 	public void GetParamValue(uint nModuleID, string strName, ref string strValue, bool bThrowException = false)
@@ -1427,11 +1430,53 @@ public class ModuleManager
 
 	public int GetBinaryData(uint moduleId, string paramName, ref byte[] data, uint recvTimeOut = 3000u)
 	{
-		if (!ManagedModuleStore.TryGetBytes(moduleId, paramName, out byte[] stored) || stored.Length == 0)
+		ImvsSdkDefine.IMVS_GET_BINARY_LENGTH_INFO strValue = new ImvsSdkDefine.IMVS_GET_BINARY_LENGTH_INFO
+		{
+			strName = StringUtil.UTF8GetFixLenBytes(paramName, 256)
+		};
+		int num = ServerSDKAPI.IMVS_GetBinaryLength(CVmObjectBase.mhandle, moduleId, ref strValue, recvTimeOut);
+		if (num != 0)
+		{
+			return num;
+		}
+		if (strValue.nBinaryLength == 0)
 		{
 			return -536870911;
 		}
-		data = stored;
+		ImvsSdkDefine.IMVS_GET_BINARY_DATA_INFO strValue2 = new ImvsSdkDefine.IMVS_GET_BINARY_DATA_INFO
+		{
+			strName = StringUtil.UTF8GetFixLenBytes(paramName, 256),
+			nBinaryDataMallocSize = strValue.nBinaryLength,
+			nBinaryLength = strValue.nBinaryLength
+		};
+		data = new byte[strValue.nBinaryLength];
+		GCHandle gCHandle = GCHandle.Alloc(data, GCHandleType.Pinned);
+		try
+		{
+			strValue2.pBinaryData = gCHandle.AddrOfPinnedObject();
+			if (!gCHandle.IsAllocated)
+			{
+				return -536870911;
+			}
+			num = ServerSDKAPI.IMVS_GetBinaryData(CVmObjectBase.mhandle, moduleId, ref strValue2, recvTimeOut);
+			if (num != 0)
+			{
+				data = null;
+				return num;
+			}
+			gCHandle.Free();
+		}
+		catch (Exception)
+		{
+			throw;
+		}
+		finally
+		{
+			if (gCHandle.IsAllocated)
+			{
+				gCHandle.Free();
+			}
+		}
 		return 0;
 	}
 
@@ -1489,25 +1534,47 @@ public class ModuleManager
 	public int GetBinaryData(uint moduleId, string paramName, out IntPtr data, uint recvTimeOut = 3000u)
 	{
 		data = IntPtr.Zero;
-		if (!ManagedModuleStore.TryGetBytes(moduleId, paramName, out byte[] stored) || stored.Length == 0)
+		ImvsSdkDefine.IMVS_GET_BINARY_LENGTH_INFO strValue = new ImvsSdkDefine.IMVS_GET_BINARY_LENGTH_INFO
+		{
+			strName = StringUtil.UTF8GetFixLenBytes(paramName, 256)
+		};
+		if (ServerSDKAPI.IMVS_GetBinaryLength(CVmObjectBase.mhandle, moduleId, ref strValue, recvTimeOut) != 0)
+		{
+			return -536870911;
+		}
+		if (strValue.nBinaryLength == 0)
 		{
 			return -536870894;
 		}
-		data = Marshal.AllocHGlobal(stored.Length);
-		Marshal.Copy(stored, 0, data, stored.Length);
-		return stored.Length;
+		ImvsSdkDefine.IMVS_GET_BINARY_DATA_INFO strValue2 = new ImvsSdkDefine.IMVS_GET_BINARY_DATA_INFO
+		{
+			strName = StringUtil.UTF8GetFixLenBytes(paramName, 256),
+			nBinaryDataMallocSize = strValue.nBinaryLength,
+			nBinaryLength = strValue.nBinaryLength
+		};
+		data = Marshal.AllocHGlobal((int)strValue.nBinaryLength);
+		strValue2.pBinaryData = data;
+		if (ServerSDKAPI.IMVS_GetBinaryData(CVmObjectBase.mhandle, moduleId, ref strValue2, recvTimeOut) != 0)
+		{
+			return -536870911;
+		}
+		return (int)strValue.nBinaryLength;
 	}
 
 	public int SetBinaryData(uint moduleId, string paramName, IntPtr dataPtr, int len, uint recvTimeOut = 3000u)
 	{
-		byte[] payload = new byte[len];
-		if (len > 0)
+		ImvsSdkDefine.IMVS_SET_BINARY_DATA_INFO strValue = new ImvsSdkDefine.IMVS_SET_BINARY_DATA_INFO
 		{
-			Marshal.Copy(dataPtr, payload, 0, len);
+			pBinaryData = dataPtr,
+			nBinaryLenth = (uint)len,
+			strName = StringUtil.UTF8GetFixLenBytes(paramName, 256)
+		};
+		int num = ServerSDKAPI.IMVS_SetBinaryData(CVmObjectBase.mhandle, moduleId, ref strValue, recvTimeOut);
+		if (num == 0)
+		{
+			ParamSeted = true;
 		}
-		ManagedModuleStore.SetBytes(moduleId, paramName, payload);
-		ParamSeted = true;
-		return 0;
+		return num;
 	}
 
 	public int SetBinaryData(uint moduleId, string paramName, byte[] data, uint recvTimeOut = 3000u)
@@ -1774,14 +1841,44 @@ public class ModuleManager
 
 	public ImvsSdkDefine.IMVS_MODULE_IO_INFO_LIST GetModuInputIOInfo(uint nModuId)
 	{
-		// 托管态没有内核，返回最近一次提交的输入端口信息；没有提交过则如实返回 null。
-		return managedInputIoInfos.TryGetValue(nModuId, out ImvsSdkDefine.IMVS_MODULE_IO_INFO_LIST stored) ? stored : null;
+		int num = -536870657;
+		ImvsSdkDefine.IMVS_MODULE_IO_INFO_LIST structure = new ImvsSdkDefine.IMVS_MODULE_IO_INFO_LIST();
+		IntPtr pstModuIOInfo = IntPtr.Zero;
+		num = ServerSDKAPI.IMVS_GetModuInputIOInfo(CVmObjectBase.mhandle, nModuId, ref pstModuIOInfo);
+		if (num != 0)
+		{
+			VmException ex = new VmException(num);
+			throw ex;
+		}
+		if (pstModuIOInfo != IntPtr.Zero)
+		{
+			ExternalCallHelper.PtrToStructureWithoutFree(pstModuIOInfo, ref structure);
+			Marshal.FreeHGlobal(pstModuIOInfo);
+			pstModuIOInfo = IntPtr.Zero;
+			return structure;
+		}
+		return null;
 	}
 
 	public ImvsSdkDefine.IMVS_MODULE_IO_INFO_LIST GetModuOutputIOInfo(uint nModuId)
 	{
-		// 托管态没有内核，返回最近一次提交的输出端口信息；没有提交过则如实返回 null。
-		return managedOutputIoInfos.TryGetValue(nModuId, out ImvsSdkDefine.IMVS_MODULE_IO_INFO_LIST stored) ? stored : null;
+		int num = -536870657;
+		ImvsSdkDefine.IMVS_MODULE_IO_INFO_LIST structure = new ImvsSdkDefine.IMVS_MODULE_IO_INFO_LIST();
+		IntPtr pstModuIOInfo = IntPtr.Zero;
+		num = ServerSDKAPI.IMVS_GetModuOutputIOInfo(CVmObjectBase.mhandle, nModuId, 2u, ref pstModuIOInfo);
+		if (num != 0)
+		{
+			VmException ex = new VmException(num);
+			throw ex;
+		}
+		if (pstModuIOInfo != IntPtr.Zero)
+		{
+			ExternalCallHelper.PtrToStructureWithoutFree(pstModuIOInfo, ref structure);
+			Marshal.FreeHGlobal(pstModuIOInfo);
+			pstModuIOInfo = IntPtr.Zero;
+			return structure;
+		}
+		return null;
 	}
 
 	public ImvsSdkDefine.IMVS_MODULE_IO_INFO_LIST GetModuDisplayIOInfo(uint nModuId)
@@ -1807,14 +1904,50 @@ public class ModuleManager
 
 	public void SetModuInputIOInfo(uint nObjectId, ImvsSdkDefine.IMVS_MODULE_IO_INFO_LIST stModuInfo)
 	{
-		// 端口的输入 IO 信息原由内核保存（iMVS-6000PlatformSDK.dll），托管态只保留最近一次提交值。
-		managedInputIoInfos[nObjectId] = stModuInfo;
+		IntPtr intPtr = new IntPtr(0);
+		intPtr = Marshal.AllocHGlobal(Marshal.SizeOf(typeof(ImvsSdkDefine.IMVS_MODULE_IO_INFO_LIST)));
+		if (IntPtr.Zero != intPtr)
+		{
+			Marshal.StructureToPtr(stModuInfo, intPtr, fDeleteOld: true);
+			int num = ServerSDKAPI.IMVS_SetModuInputIOInfo(CVmObjectBase.mhandle, nObjectId, intPtr);
+			if (num != 0)
+			{
+				Marshal.FreeHGlobal(intPtr);
+				intPtr = IntPtr.Zero;
+				VmException ex = new VmException(num);
+				throw ex;
+			}
+			GC.KeepAlive(stModuInfo);
+			Marshal.FreeHGlobal(intPtr);
+			intPtr = IntPtr.Zero;
+			return;
+		}
+		VmException ex2 = new VmException(-536870910);
+		throw ex2;
 	}
 
 	public void SetModuOutputIOInfo(uint nObjectId, ImvsSdkDefine.IMVS_MODULE_IO_INFO_LIST stOutputInfo)
 	{
-		// 端口的输出 IO 信息原由内核保存（iMVS-6000PlatformSDK.dll），托管态只保留最近一次提交值。
-		managedOutputIoInfos[nObjectId] = stOutputInfo;
+		IntPtr intPtr = new IntPtr(0);
+		intPtr = Marshal.AllocHGlobal(Marshal.SizeOf(typeof(ImvsSdkDefine.IMVS_MODULE_IO_INFO_LIST)));
+		if (IntPtr.Zero != intPtr)
+		{
+			Marshal.StructureToPtr(stOutputInfo, intPtr, fDeleteOld: true);
+			int num = ServerSDKAPI.IMVS_SetModuOutputIOInfo(CVmObjectBase.mhandle, nObjectId, intPtr);
+			if (num != 0)
+			{
+				Marshal.FreeHGlobal(intPtr);
+				intPtr = IntPtr.Zero;
+				VmException ex = new VmException(num);
+				throw ex;
+			}
+			GC.KeepAlive(stOutputInfo);
+			Marshal.FreeHGlobal(intPtr);
+			intPtr = IntPtr.Zero;
+			return;
+		}
+		VmException ex2 = new VmException(-536870910);
+		throw ex2;
 	}
 
 	public void SetModuleParamBinding(ImvsSdkDefine.IMVS_BIND_MODULE_PARAM_INFO_LIST stModuleVarInfo)

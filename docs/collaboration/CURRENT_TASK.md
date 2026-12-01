@@ -1,3 +1,73 @@
+**2026-12-01 沟通基线（提交前状态）**：
+
+一、K1 已落地并构建通过
+- 内核：`src/SourceCommon/PlatformSDKCS/Kernel/`（`PlatformKernel` + `PlatformKernel.Binding` + `PlatformKernel.ErrorMessages` 219 条 + `PlatformKernel.Stubs` 206 条 + `KernelNotSupportedException`）。
+- 路由：`ServerSDKAPI` 226 个函数、`GlobalModuleManager`/`SolutionManager` 直调处全部改走内核；删除 `NativeMethods.cs`、`ManagedModuleStore.cs`。
+- 句柄：`CVmObjectBase` 静态构造经 `IMVS_PF_CreateHandle` 取真实句柄。
+- 验证：`dotnet build src\UI\SunEyeVision.UI.csproj -c Release --no-restore` 0 错误；`Scope=Framework` 202 通过 / 4 失败，与既有基线一致（`CanvasNodeVisualAdapterTests`×2、`CanvasSessionTests.Tool_parameter_windows…`、`EditorDebugSessionTests.Blob_roi…`）。
+
+二、K2 已完成（全局变量优化随后由用户挂起）
+- 变量模块命令：`AddVar`/`ModifyVar`/`DeleteVar`/`AddGroup`/`DeleteGroup`/`ReNameGroup`/`VarGroupInfo`/`GlobalScipt-<var>`，协议依据原厂 `VariableManager` 写端（931-979、1013-1022、1137-1293、1420-1543、1636-1670、1762-1771）。
+- 内核 `RegisterModule` 增字符串参数处理器；变量窗口关闭时注销 13000（修复二次打开报“模块已登记”）。
+- 控件主题：`SourceControls/themes/generic.xaml` 并入 `PcUI/generic.xaml`（对应原厂 `Apps.PcUI/themes/generic.xaml:9,58`），修正 `/Apps.PcUI;component/Styles/HorizontalScrollViewer.xaml` 悬空引用。
+- 实机：分组页签显示“分组0 / 分组1”，点击“添加变量”生成 `var0` 行、无“添加变量异常”。
+
+三、挂起与未决（用户 2026-12-01 决定全局变量优化暂挂）
+- 页签后的“+”按钮未确认（UIA 树里无该按钮节点）。
+- 打开窗口约 7–13 秒出现堆损坏 `0xc0000374`（pid 11780/14008/28592）；转储在 `%LOCALAPPDATA%\CrashDumps\SunEyeVision.UI.exe.*.dmp`，`dotnet-dump 9.0.661903` 已装。
+- 变量行“详情”打开 `RunParamsSelectWindow` 抛 `XamlParseException`，内层 `FileNotFoundException 'Presentation.Controls'`；仍有 `/Presentation.Controls;component/...` 旧 pack URI（SharedStyles 目录已排除，具体环未定位）。
+
+四、工具调试窗口迁移：取证已补，待用户选路线
+- 原厂桌面链由 `VmSolution.Instance` 驱动：`VMControls.WPF.Release` 已反编译（`VmMainViewConfigControl.xaml:3` 内嵌 `MainViewControl`；`.xaml.cs:171/217` 注入 `Solution`、`SelectionChanged→SelectedModule`）。
+- 原厂无独立“调试窗口”，即 `ParamsTabControlBase : TabWinBase`；`Vm*Config*` 系列是 SDK/COM 嵌面。
+- 工具自带窗口真实存在（72 个工具 dll 中 13 个带窗口，6 个是 `ParamsTabControl4*`），但编译期绑定 `VMControls.WPF` 程序集身份，本方改名后无法直接加载。
+- 底部命令组：162 份 `AlgorithmTab.xml` 中 128 份引用 `BottomCommandGroup`，`BottomCommandGroup2` 零引用。
+- 待决策：路线 A（托管 `VmModule` + 原厂链，治本）/ 路线 B（只迁壳）；下一步先跑 `VmModule` + `AlgorithmTabRoot` 探针。
+
+**2026-12-01 内核重写 K1 设计（先定边界，再写代码）**：
+
+路线已由用户裁决：重写内核（“把这个 dll 反编译，把它的功能做到我们的软件上”）。
+
+一、原厂证据（`iMVS-6000PlatformSDK.dll` 反编译，产物 `build_temp/ghidra-out/*.c`）
+
+| 事实 | 证据 |
+|---|---|
+| 句柄模型：全局句柄槽表；`CreateHandle` 取槽初始化，成功返回 0 并写回句柄 | `IMVS_CreateHandle @180645480`（`CreateHandle.c`） |
+| `DestroyHandle` 释放并从表移除 | `IMVS_DestroyHandle @180645600`（`DestroyHandle.c`） |
+| 所有业务导出先查句柄表，查不到/上下文空 → `0xE0000006`=`IMVS_EC_INVALID_HANDLE`(-536870906) | `IMVS_SetParamValue @1806468d0`、`IMVS_GetParamValue @180646a40`、`IMVS_SetBinaryData @180647300`、`IMVS_GetBinaryData @180647520` |
+| 名空/值空 → `0xE0000001`=`IMVS_EC_PARAM` | `CServerManager::SM_SetParamValue @180667770`（`SetParamCore.c`） |
+| 命令串 `"%d-%u-Set*%s*%s"` / `"%d-%u-Get*%s*%u"`，缓冲 1024 字节 | 同上 + `GetParamCore.c` |
+| 缓冲长度为 0 或值长 ≥ 缓冲 → `0xE0000012`=`IMVS_EC_PARAM_BUF_LEN`(-536870894) | `SM_GetParamValue @1806679c0`（`GetParamCore.c`） |
+| 二进制：结构空或模块 ID ≥ `0x80000000` → `IMVS_EC_PARAM` | `SM_SetBinaryData @18066f150`（`SetBinaryCore.c`） |
+| 错误消息：纯客户端查表 `NAME:English message`，未知码 `"%d:No such error!"` | `IMVS_PF_GetErrorMsg @180641080`（`GetErrorMsg.c`） |
+| 原厂模型层对“无进程”的内核返回码 `-536870122`(`IMVS_EC_MODULE_PROCEDURE_NOT_FOUND`) 容错为空表 | `ModuleManager`/`SolutionManager.GetAllProcessList`（提交 `c34a7d5ab` 原貌） |
+| 真正存储/执行在服务端 `PlatformManager.dll`（字符串混淆），客户端只是薄壳 | `SetParamCore.c` 的 `SendAndRecvCommand` |
+
+二、设计决策
+
+1. **对外签名不变**：`ServerSDKAPI` 226 个函数全部改路由到托管 `PlatformKernel`
+   （`src/SourceCommon/PlatformSDKCS/Kernel/`，命名空间 `SunEyeVision.SourceCommon.PlatformSDKCS.Kernel`）；
+   删除 `NativeMethods.cs` 对原厂 DLL 的 P/Invoke，产品不再引用该原生库。
+2. **进程内内核**：句柄为内核注册表中的真实句柄；`CVmObjectBase` 静态构造调用 `IMVS_PF_CreateHandle` 取得句柄，
+   恢复原厂模型层“句柄处处校验”的结构，不再用零句柄特判。
+3. **恢复模型层原貌**：撤回此前在 `ModuleManager`/`SolutionManager`/`GlobalModuleManager`/`CVmObjectBase` 里的 5 处就地托管分叉，
+   一律回到提交 `c34a7d5ab` 的原厂结构；语义全部收进内核。删除 `ManagedModuleStore`。
+4. **失败策略**：未实现的函数抛 `KernelNotSupportedException`（带函数名），不返回 0、不返回假数据；
+   参数校验/句柄错误按上表返回原厂错误码。
+5. **K1 实现域**：句柄生命周期、输出平台回调登记、错误消息整表、参数字符串读写、二进制长度/读写、
+   模块显示名、模块输入/输出 IO 信息、进程列表（无进程 → `IMVS_EC_MODULE_PROCEDURE_NOT_FOUND`）。
+6. **模块登记**：模块必须先登记才能读写参数；登记时可挂二进制参数处理器（变量模块的导入/导出命令）。
+
+三、推断项（服务端行为不可见，按原厂错误码表语义选定，待原厂实机校准）
+
+- 未登记模块的参数读写 → `IMVS_EC_MODULE_NOT_FOUND`；
+- 已登记模块的未知参数读取 → `IMVS_EC_MODULE_PARAM_NOT_SUPPORT`。
+
+四、K1 明确不做（后续批次）
+
+- `IMVS_AddOneModule` 起的模块创建/连线/订阅/执行/结果链（需与宿主执行引擎的桥接设计）；
+- 方案保存/加载、Group 导入导出、全局脚本宿主（`IMVS_StartGlobalScript`）、FTP、相机、通信。
+
 **2026-12-01 `#148` 诊断纠偏：是参数页重复挂载，不是窗口未释放**：
 - 在 `EnsureAttachable` 的异常里带上身份后实测得到：
   `控件=DeclaredFieldRow#64777607 父级=null`。

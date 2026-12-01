@@ -264,6 +264,8 @@ public void SuppressFieldRows(IEnumerable<string> fieldIds)
    return;
   }
   ValidateCondition(condition);
+  // 与排队重放路径保持一致：同页重复安装按幂等跳过；跨页冲突仍由 EnsureAttachable 拒绝。
+  if(_positions.TryGetValue(view,out var alreadyInstalled)&&ReferenceEquals(alreadyInstalled.Page,page))return;
   EnsureAttachable(view);
   // Reuse declared section metadata. Input-only sections use the same native
   // group host as settings rows, even when the settings schema has no field in

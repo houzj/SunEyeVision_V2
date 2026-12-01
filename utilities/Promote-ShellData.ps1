@@ -18,7 +18,7 @@ $map['using VMControls.Interface;'] = 'using SunEyeVision.SourceContracts;'
 $map['using Hik.Util;'] = 'using SunEyeVision.SourceCommon.Utility;'
 $map['using Hik.Xml;'] = 'using SunEyeVision.SourceCommon.Xml;'
 $map['using HikPcUI.ImageView;'] = 'using SunEyeVision.SourceCommon.Controls.HikPcUI.ImageView;'
-$map['using Mvvm.Commands;'] = ''
+$map['using Mvvm.Commands;'] = 'using SunEyeVision.SourceCommon.Mvvm.Commands;'
 $map['using VM.User;'] = 'using SunEyeVision.Plugin.Wpf.Native.Shell.User;'
 $map['using VM.AppData;'] = ''
 
@@ -49,9 +49,9 @@ foreach ($job in $jobs) {
             $text = 'using SunEyeVision.SourceCommon.UtilSpace;' + $nl + $text
         }
         if ($text.Contains('DelegateCommand')) {
-            $text = $text.Replace('DelegateCommand<', 'SunEyeVision.SourceCommon.Mvvm.Commands.DelegateCommand<')
-            $text = $text.Replace('new DelegateCommand(', 'new SunEyeVision.SourceCommon.Mvvm.Commands.DelegateCommand(')
-            $text = $text.Replace(' DelegateCommand ', ' SunEyeVision.SourceCommon.Mvvm.Commands.DelegateCommand ')
+            # 本方同时存在 Mvvm.Commands 与 Utility 两个 DelegateCommand；本批文件无泛型用法，
+            # 用别名锁定到 Mvvm.Commands（与仓内 142 处引用一致）。
+            $text = 'using DelegateCommand = SunEyeVision.SourceCommon.Mvvm.Commands.DelegateCommand;' + $nl + $text
         }
 
         [System.IO.File]::WriteAllText((Join-Path (Get-Location) (Join-Path $dstRoot "$name.cs")), $text, $utf8)

@@ -1,0 +1,98 @@
+using System;
+using System.Windows;
+using SunEyeVision.Plugin.Wpf.Native.Shell.Data;
+using SunEyeVision.Plugin.Wpf.Native.Shell.Views.Main;
+
+namespace SunEyeVision.Plugin.Wpf.Native.Shell;
+
+/// <summary>
+/// 原厂主界面的唯一宿主入口：创建数据根（<see cref="MainWindowData"/>）、完成菜单/工具箱预加载，
+/// 并把数据根挂到原厂主窗（BaseWindow + TitleBar + VmMainViewConfigControl）。
+///
+/// 这是"宿主接缝"而不是框架逻辑：宿主（SunEyeVision.UI）负责调用时机、单实例、启动页与方案生命周期；
+/// 本类只按原厂装配顺序把数据根与主窗接起来。
+/// </summary>
+public static class NativeShellBootstrap
+{
+    private static MainWindowData s_mainData;
+
+    /// <summary>原厂数据根（等价于原厂 <c>Program.MainData</c>），未创建前为 null。</summary>
+    public static MainWindowData MainData => s_mainData;
+
+    /// <summary>
+    /// 创建原厂主窗并返回，宿主负责 <c>Show()</c> 与设为 <c>Application.MainWindow</c>。
+    /// </summary>
+    public static Window CreateMainWindow()
+    {
+        EnsureMainData();
+        MainWindow window = new MainWindow
+        {
+            DataContext = s_mainData
+        };
+        // 原厂 BaseWindow 依赖隐式样式（DefaultStyleKey）。跨程序集时应用级隐式样式查找偶发取不到，
+        // 直接在应用资源里按类型取出并显式赋值，保证 Template/PART_View 一定存在。
+        object implicitStyle = Application.Current?.TryFindResource(typeof(SunEyeVision.Plugin.Wpf.Controls.Foundation.BaseWindow));
+        if (implicitStyle is Style baseWindowStyle && window.Style == null)
+        {
+            window.Style = baseWindowStyle;
+        }
+
+        return window;
+    }
+
+    /// <summary>创建（或复用）数据根并执行原厂预加载：菜单树、工具箱、语言与授权信息。</summary>
+    public static MainWindowData EnsureMainData()
+    {
+        if (s_mainData != null)
+        {
+            return s_mainData;
+        }
+
+        MainWindowData data = new MainWindowData();
+        Program.MainData = data;
+        data.PreLoad();
+        s_mainData = data;
+        return s_mainData;
+    }
+
+    /// <summary>宿主注册"显示主窗"，供原厂菜单/命令内部调用 <c>Program.ShowMainWindow()</c>。</summary>
+    public static void RegisterShowMainWindow(Action showMainWindow)
+    {
+        Program.ShowMainWindowHandler = showMainWindow ?? throw new ArgumentNullException(nameof(showMainWindow));
+    }
+
+    /// <summary>
+    /// B3 接入期诊断：把模板、PART_View、标题栏与内容区的实际状态写到临时文件，
+    /// 用于判断"有内容但不可见"与"模板未应用"两类问题。定位完成后随批次一并删除。
+    /// </summary>
+    public static void WriteTemplateDiagnostics(Window window, string tag)
+    {
+        try
+        {
+            string path = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "suneye-native-shell-diag.txt");
+            FrameworkElement root = window.Content as FrameworkElement;
+            window.UpdateLayout();
+            object partView = window.Template?.FindName("PART_View", window);
+            object titlebar = window.Template?.FindName("titlebar", window);
+            string line = string.Join(" | ",
+                tag,
+                $"templateNull={window.Template == null}",
+                $"templateType={window.Template?.GetType().Name}",
+                $"partViewFound={partView != null}",
+                $"titlebarFound={titlebar != null}",
+                $"partViewSize={(partView as FrameworkElement)?.ActualWidth}x{(partView as FrameworkElement)?.ActualHeight}",
+                $"titlebarSize={(titlebar as FrameworkElement)?.ActualWidth}x{(titlebar as FrameworkElement)?.ActualHeight}",
+                $"window={window.ActualWidth}x{window.ActualHeight}",
+                $"content={root?.ActualWidth}x{root?.ActualHeight}",
+                $"contentType={root?.GetType().Name}",
+                $"dataContext={window.DataContext?.GetType().Name}");
+            System.IO.File.AppendAllText(path, DateTime.Now.ToString("O") + " " + line + Environment.NewLine);
+        }
+        catch (Exception ex)
+        {
+            System.IO.File.AppendAllText(
+                System.IO.Path.Combine(System.IO.Path.GetTempPath(), "suneye-native-shell-diag.txt"),
+                "diag failed: " + ex + Environment.NewLine);
+        }
+    }
+}

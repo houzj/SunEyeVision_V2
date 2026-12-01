@@ -116,7 +116,10 @@
         </Grid.RowDefinitions>
         <b08n0:FouerColorBorder Grid.Row="1" Margin="-1" Background="{TemplateBinding Control.Background}" LeftBorderBrush="{TemplateBinding b08n0:BaseWindow.LeftBorderBrush}" RightBorderBrush="{TemplateBinding b08n0:BaseWindow.RightBorderBrush}" BottomBorderBrush="{TemplateBinding b08n0:BaseWindow.BottomBorderBrush}" BorderBrush="{TemplateBinding Control.BorderBrush}" CornerRadius="{TemplateBinding CornerRadius, Converter={StaticResource BottomCornerRadiusConvert}}" BorderThickness="{TemplateBinding BorderThickness, Converter={StaticResource TopThicknessConvert2}}">
           <AdornerDecorator>
-            <ContentPresenter />
+            <!-- 原厂 BaseWindow 模板的内容承载区名为 PART_View（主窗用它承载工作区与进度遮罩）。 -->
+            <Grid x:Name="PART_View">
+              <ContentPresenter />
+            </Grid>
           </AdornerDecorator>
         </b08n0:FouerColorBorder>
         <HeaderedContentControl Name="Header" Grid.Row="0" Grid.Column="0">

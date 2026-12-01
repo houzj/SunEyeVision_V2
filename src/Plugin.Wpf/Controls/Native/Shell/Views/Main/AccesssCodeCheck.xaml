@@ -1,12 +1,12 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
-<controls:BaseWindow x:Class="SunEyeVision.Plugin.Wpf.Native.Shell.Views.Main.AccesssCodeCheck" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:controls="clr-namespace:SunEyeVision.Plugin.Wpf.Controls.Foundation" xmlns:input="clr-namespace:System.Windows.Input;assembly=PresentationCore" xmlns:Lang="clr-namespace:SunEyeVision.SourceCommon.GateWay.Localization;assembly=SunEyeVision.SourceCommon" x:Name="accessCodeCheckWindow" WindowStartupLocation="CenterScreen" Title="{DynamicResource 验证管理员密码}" Height="206" Width="370" BorderBrush="#FF161617" BorderThickness="1" MinButtonVisibility="Collapsed" ShowInTaskbar="False" xmlns:visionmastermain="clr-namespace:SunEyeVision.Plugin.Wpf.Native.Shell.Views.Main">
+<controls:BaseWindow x:Class="SunEyeVision.Plugin.Wpf.Native.Shell.Views.Main.AccesssCodeCheck" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:loc="clr-namespace:SunEyeVision.Plugin.Wpf.Native.Common.Localization" xmlns:controls="clr-namespace:SunEyeVision.Plugin.Wpf.Controls.Foundation" xmlns:input="clr-namespace:System.Windows.Input;assembly=PresentationCore" xmlns:Lang="clr-namespace:SunEyeVision.SourceCommon.GateWay.Localization;assembly=SunEyeVision.SourceCommon" x:Name="accessCodeCheckWindow" WindowStartupLocation="CenterScreen" Title="{DynamicResource 验证管理员密码}" Height="206" Width="370" BorderBrush="#FF161617" BorderThickness="1" MinButtonVisibility="Collapsed" ShowInTaskbar="False" xmlns:visionmastermain="clr-namespace:SunEyeVision.Plugin.Wpf.Native.Shell.Views.Main">
   <FrameworkElement.Resources>
     <ResourceDictionary>
       <ResourceDictionary.MergedDictionaries>
         <ResourceDictionary Source="/SunEyeVision.Plugin.Wpf;component/Themes/Native/Composition/SharedStyles/passwordboxstyle/passwordboxstyle.xaml" />
         <ResourceDictionary Source="/SunEyeVision.Plugin.Wpf;component/Themes/Native/Composition/SharedStyles/buttonstyle/bottombuttonstyle.xaml" />
         <ResourceDictionary Source="/SunEyeVision.Plugin.Wpf;component/Themes/Native/Composition/SharedStyles/buttonstyle/togglebuttonstyle.xaml" />
-        <x:StaticExtension Member="Lang:LocalizationResourceDictionary.Instance" />
+        <x:StaticExtension Member="loc:LocalizationResourceDictionary.Instance" />
       </ResourceDictionary.MergedDictionaries>
     </ResourceDictionary>
   </FrameworkElement.Resources>

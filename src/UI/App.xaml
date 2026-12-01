@@ -22,6 +22,8 @@
                 <!-- 窗口基类默认样式：BaseWindow 通过 DefaultStyleKey 查隐式样式，
                      必须注册在应用级（窗口自身 Resources 不参与自身样式查找），否则 Template 为空、内容区 0x0。 -->
                 <ResourceDictionary Source="/SunEyeVision.Plugin.Wpf;component/Themes/Foundation/BaseWindow.xaml"/>
+                <!-- 原厂标题栏用 PopupButton（仪表盘/下拉按钮），其模板键 PopbuttonTemplate 由该字典提供。 -->
+                <ResourceDictionary Source="/SunEyeVision.Plugin.Wpf;component/Themes/Native/Input/Interaction.Pc/controls/commomdictionary.xaml"/>
                 <!-- Canvas样式资源 -->
                 <ResourceDictionary Source="Resources/Styles/CanvasStyleResources.xaml"/>
                 <!-- 通用样式资源 -->

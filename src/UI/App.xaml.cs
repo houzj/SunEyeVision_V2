@@ -232,9 +232,44 @@ public partial class App : System.Windows.Application
             return;
         }
 
+        // B3 可行性验证入口：--native-shell 直接用原厂主窗（BaseWindow + TitleBar + 工作区）替换自研壳，
+        // 不影响正常启动路径；跑通后再改默认分支。
+        var nativeShellArgument = Array.Find(e.Args, argument => string.Equals(argument, "--native-shell", StringComparison.OrdinalIgnoreCase));
+        if (!string.IsNullOrEmpty(nativeShellArgument))
+        {
+            var nativeSteps = Path.Combine(Path.GetTempPath(), "suneye-native-shell-steps.txt");
+            void NativeStep(string text) => File.AppendAllText(nativeSteps, DateTime.Now.ToString("O") + " " + text + Environment.NewLine);
+            ShutdownMode = System.Windows.ShutdownMode.OnExplicitShutdown;
+            DispatcherUnhandledException += (_, args) =>
+            {
+                File.AppendAllText(nativeSteps, DateTime.Now.ToString("O") + " UNHANDLED " + args.Exception + Environment.NewLine);
+                args.Handled = true;
+            };
+            _startupLoadingWindow?.Hide();
+            try
+            {
+                NativeStep("before-create-native-shell");
+                SunEyeVision.Plugin.Wpf.Native.Shell.NativeShellBootstrap.RegisterShowMainWindow(() => { });
+                var nativeShell = SunEyeVision.Plugin.Wpf.Native.Shell.NativeShellBootstrap.CreateMainWindow();
+                NativeStep("after-create-native-shell");
+                System.Windows.Application.Current.MainWindow = nativeShell;
+                nativeShell.Show();
+                SunEyeVision.Plugin.Wpf.Native.Shell.NativeShellBootstrap.WriteTemplateDiagnostics(nativeShell, "after-show");
+                NativeStep("after-show-native-shell");
+            }
+            catch (Exception nativeShellError)
+            {
+                var report = Path.Combine(Path.GetTempPath(), "suneye-native-shell-error.txt");
+                File.WriteAllText(report, nativeShellError.ToString());
+                NativeStep("FAILED " + nativeShellError.Message);
+                ThemeMessageDialog.Show("原厂主窗创建失败：" + nativeShellError.Message, "验证失败", MessageBoxButton.OK, ThemeMessageDialog.MessageIcon.Error);
+            }
+            StopStartupWatchdog();
+            return;
+        }
+
         // P2-D 接线前的可行性验证入口：--vmsol-probe=<方案路径> 直接打开原厂画布，不影响正常启动。
-        var probeArgument = Array.Find(e.Args, argument => argument.StartsWith("--vmsol-probe=", StringComparison.OrdinalIgnoreCase));
-        if (!string.IsNullOrEmpty(probeArgument))
+        var probeArgument = Array.Find(e.Args, argument => argument.StartsWith("--vmsol-probe=", StringComparison.OrdinalIgnoreCase));        if (!string.IsNullOrEmpty(probeArgument))
         {
             var steps = Path.Combine(Path.GetTempPath(), "suneye-vmsol-steps.txt");
             void Step(string text) => File.AppendAllText(steps, DateTime.Now.ToString("O") + " " + text + Environment.NewLine);

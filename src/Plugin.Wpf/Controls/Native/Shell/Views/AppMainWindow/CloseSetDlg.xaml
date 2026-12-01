@@ -1,12 +1,12 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
-<controls:BaseWindow x:Class="SunEyeVision.Plugin.Wpf.Native.Shell.Views.AppMainWindow.CloseSetDlg" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:controls="clr-namespace:SunEyeVision.Plugin.Wpf.Controls.Foundation" xmlns:Lang="clr-namespace:SunEyeVision.SourceCommon.GateWay.Localization;assembly=SunEyeVision.SourceCommon" x:Name="CloseSet" Title="{DynamicResource Lang_CloseSet}" Height="200" Width="300" xmlns:appmainwindow="clr-namespace:SunEyeVision.Plugin.Wpf.Native.Shell.Views.AppMainWindow" Loaded="dlgModify_Loaded">
+<controls:BaseWindow x:Class="SunEyeVision.Plugin.Wpf.Native.Shell.Views.AppMainWindow.CloseSetDlg" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:loc="clr-namespace:SunEyeVision.Plugin.Wpf.Native.Common.Localization" xmlns:controls="clr-namespace:SunEyeVision.Plugin.Wpf.Controls.Foundation" xmlns:Lang="clr-namespace:SunEyeVision.SourceCommon.GateWay.Localization;assembly=SunEyeVision.SourceCommon" x:Name="CloseSet" Title="{DynamicResource Lang_CloseSet}" Height="200" Width="300" xmlns:appmainwindow="clr-namespace:SunEyeVision.Plugin.Wpf.Native.Shell.Views.AppMainWindow" Loaded="dlgModify_Loaded">
   <FrameworkElement.Resources>
     <ResourceDictionary>
       <ResourceDictionary.MergedDictionaries>
         <ResourceDictionary Source="/SunEyeVision.Plugin.Wpf;component/Themes/Native/Composition/SharedStyles/buttonstyle/bottombuttonstyle.xaml" />
         <ResourceDictionary Source="/SunEyeVision.Plugin.Wpf;component/Themes/Native/Composition/SharedStyles/checkboxstyle/checkboxstyle.xaml" />
         <ResourceDictionary Source="/SunEyeVision.Plugin.Wpf;component/Themes/Native/Composition/SharedStyles/radiobuttonstyle/radiobuttonstyle.xaml" />
-        <x:StaticExtension Member="Lang:LocalizationResourceDictionary.Instance" />
+        <x:StaticExtension Member="loc:LocalizationResourceDictionary.Instance" />
       </ResourceDictionary.MergedDictionaries>
       <Style x:Key="{x:Type RadioButton}" TargetType="{x:Type RadioButton}" BasedOn="{StaticResource NormalRadioButton}" />
     </ResourceDictionary>

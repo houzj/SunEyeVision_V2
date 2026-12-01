@@ -95,6 +95,8 @@
     <Resource Include="Resources\Workflow\*.png" />
     <Resource Include="..\Plugin.Editing.Wpf\Metadata\ToolGroups.xml" Link="Resources\Toolbox\ToolGroups.xml" />
     <Content Include="..\Plugin.Editing.Wpf\Metadata\ToolGroups.xml" Link="ToolGroups.xml" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <!-- 原厂主窗菜单定义（TitleMenueItemData.loadXml 读 Resources\MenuItems.xml） -->
+    <Content Include="..\Plugin.Wpf\Controls\Native\Shell\NativeData\MenuItems.xml" Link="Resources\MenuItems.xml" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
   </ItemGroup>
   <!-- Group/legacy parameter editor source is retained, but unavailable until its Runtime migration. -->
   <ItemGroup>

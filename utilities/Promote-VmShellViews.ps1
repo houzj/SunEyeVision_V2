@@ -175,13 +175,19 @@ function Split-VmControlsPrefixes([string]$text) {
     if ($needPc) { $inject += ' xmlns:pc="clr-namespace:SunEyeVision.Plugin.Wpf.Native.Display.PresentationControls"' }
     if ($needCtl) { $inject += ' xmlns:srcctl="clr-namespace:SunEyeVision.SourceCommon.Controls;assembly=SunEyeVision.SourceControls"' }
     if ($needKbn) { $inject += ' xmlns:kbn="clr-namespace:System.Windows.Input;assembly=PresentationFramework"' }
+    if ($text.Contains('Lang:LocalizationResourceDictionary')) {
+        # 原厂 LocalizationResourceDictionary 与 AppLocalizationService 同命名空间；本方拆到 Common.Localization。
+        $text = $text.Replace('Lang:LocalizationResourceDictionary', 'loc:LocalizationResourceDictionary')
+        $inject += ' xmlns:loc="clr-namespace:SunEyeVision.Plugin.Wpf.Native.Common.Localization"'
+    }
     if ($inject.Length -gt 0) { $text = $text.Replace($anchor, $anchor + $inject) }
     return $text
 }
 
 # pack URI 改写（确定性规则，不依赖"就近猜测"）
 function Rewrite-PackUri([string]$text) {
-    $pattern = 'Source\s*=\s*"/([A-Za-z0-9_.]+);component([^"]*)"'
+    # 除 Source 外，原厂还用 NormalIcon/ClickIcon/HoverIcon/BackImage 等属性承载 pack URI。
+    $pattern = '"/([A-Za-z0-9_.]+);component([^"]*)"'
     $result = [regex]::Replace($text, $pattern, {
         param($m)
         $asm = $m.Groups[1].Value
@@ -190,20 +196,24 @@ function Rewrite-PackUri([string]$text) {
         if ($asm -eq 'VisionMasterMain') {
             $leaf = [System.IO.Path]::GetFileName($path).ToLowerInvariant()
             if ($path -match '/Resources/') {
-                return 'Source="/SunEyeVision.Plugin.Wpf;component/Themes/Assets/Native/Shell/resources/' + $leaf + '"'
+                return '"/SunEyeVision.Plugin.Wpf;component/Themes/Assets/Native/Shell/resources/' + $leaf + '"'
             }
             if ($path -match '/Styles/') {
-                return 'Source="/SunEyeVision.Plugin.Wpf;component/Controls/Native/Shell/Views/Styles/' + $leaf + '"'
+                return '"/SunEyeVision.Plugin.Wpf;component/Controls/Native/Shell/Views/Styles/' + $leaf + '"'
             }
             return $m.Value
         }
         if ($asm -eq 'Apps.Style') {
             $rel = $path.TrimStart('/').ToLowerInvariant()
-            return 'Source="/SunEyeVision.Plugin.Wpf;component/Themes/Native/Composition/SharedStyles/' + $rel + '"'
+            # 字典(.xaml)在 Themes/Native 下，图标等二进制在 Themes/Assets/Native 下（本仓既有布局）。
+            if ($rel.EndsWith('.xaml')) {
+                return '"/SunEyeVision.Plugin.Wpf;component/Themes/Native/Composition/SharedStyles/' + $rel + '"'
+            }
+            return '"/SunEyeVision.Plugin.Wpf;component/Themes/Assets/Native/Composition/SharedStyles/' + $rel + '"'
         }
         if ($asm -eq 'Apps.XmlUI') {
             $leaf = [System.IO.Path]::GetFileName($path).ToLowerInvariant()
-            return 'Source="/SunEyeVision.Plugin.Wpf;component/Themes/Native/Composition/ParameterPresentation/styles/' + $leaf + '"'
+            return '"/SunEyeVision.Plugin.Wpf;component/Themes/Native/Composition/ParameterPresentation/styles/' + $leaf + '"'
         }
         return $m.Value
     })

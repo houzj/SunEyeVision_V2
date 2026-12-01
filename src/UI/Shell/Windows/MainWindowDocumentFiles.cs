@@ -86,6 +86,16 @@ public partial class MainWindowViewModel
    prepared=await Task.Run(()=>DocumentManager.PrepareOpen(bytes,path,data=>VariableVocabularyCapture.FromCandidate(data.Span),scope=>new ComplexVariableValueCodec(scope),DocumentJsonOptions));
    var current=DocumentManager.OpenPrepared(prepared,discardPendingEdits:true);
    RuntimeLifecycleProbe.Log($"solution-open-installed path={Path.GetFileName(path)}");
+   // M2：把同一份自研方案投影到内核，供原厂画布显示；失败只记日志，不影响自研编辑。
+   try
+   {
+    var projection=SunEyeVision.UI.Features.WorkflowUI.Canvas.Adapters.NativeModelProjector.Project(DocumentManager.CurrentSession!);
+    if(projection.UnmappedTools.Count>0)LogInfo("原厂投影未映射的工具："+string.Join("、",projection.UnmappedTools));
+   }
+   catch(Exception nativeError)
+   {
+    LogInfo("原厂模型投影失败（原厂画布不可用）："+nativeError.Message);
+   }
 
    UpdateCurrentSolutionInfo();
    if(DocumentManager.LastObserverError is {} observerError)throw new InvalidOperationException("方案已切换，但部分界面观察者未完成更新。",observerError);

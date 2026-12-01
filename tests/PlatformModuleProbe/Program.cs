@@ -68,8 +68,9 @@ internal static class Program
             var toolOk = VerifyImageSourceTool();
             var processOk = VerifyProcessGraph();
             var chainOk = VerifyTwoToolChain();
-            var ok = tabs > 0 && buttons > 0 && runOk && addOk && resultOk && mapOk && toolOk && processOk && chainOk;
-            Console.WriteLine($"[probe] RESULT={(ok ? "PASS" : "FAIL")} tabs={tabs} buttons={buttons} selfExecute={runOk} addModule={addOk} result={resultOk} mapping={mapOk} tool={toolOk} process={processOk} chain={chainOk}");
+            var gapsOk = VerifyKernelGaps();
+            var ok = tabs > 0 && buttons > 0 && runOk && addOk && resultOk && mapOk && toolOk && processOk && chainOk && gapsOk;
+            Console.WriteLine($"[probe] RESULT={(ok ? "PASS" : "FAIL")} tabs={tabs} buttons={buttons} selfExecute={runOk} addModule={addOk} result={resultOk} mapping={mapOk} tool={toolOk} process={processOk} chain={chainOk} gaps={gapsOk}");
             return ok ? 0 : 2;
 
         }
@@ -287,6 +288,90 @@ internal static class Program
         PlatformKernel.UnregisterModule(source);
         PlatformKernel.UnregisterModule(blob);
         return ok;
+    }
+
+    /// <summary>
+    /// 验证 E0 补齐的四个内核缺口：模块启用状态、带计数的流程执行、UI 参数模糊查询、
+    /// 模块执行状态上报（客户端靠它解除单模块执行等待）。
+    /// </summary>
+    private static bool VerifyKernelGaps()
+    {
+        var handle = SunEyeVision.SourceCommon.PlatformSDKCS.CVmObjectBase.mhandle;
+        const uint moduleId = 21010u;
+        PlatformKernel.RegisterModule(moduleId, selfExecuteHandler: () => 0);
+        try
+        {
+            uint stateValue = 0u;
+            var stateCode = ServerSDKAPI.IMVS_GetModuleState(handle, moduleId, ref stateValue);
+            var enabledOk = stateCode == 0 && stateValue == 1u;
+            ServerSDKAPI.IMVS_EnableModule(handle, moduleId, 0u);
+            uint disabledValue = 1u;
+            ServerSDKAPI.IMVS_GetModuleState(handle, moduleId, ref disabledValue);
+            var disabledOk = disabledValue == 0u;
+            ServerSDKAPI.IMVS_EnableModule(handle, moduleId, 1u);
+
+            var key = "SourceIndexProbe模块";
+            var payload = System.Text.Encoding.UTF8.GetBytes("{\"x\":1}");
+            var dataPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(payload.Length);
+            try
+            {
+                System.Runtime.InteropServices.Marshal.Copy(payload, 0, dataPtr, payload.Length);
+                ServerSDKAPI.IMVS_SetUIParamValue(handle, moduleId, key, dataPtr, (uint)payload.Length, 1000u);
+            }
+            finally
+            {
+                System.Runtime.InteropServices.Marshal.FreeHGlobal(dataPtr);
+            }
+            var ids = new ImvsSdkDefine.IMVS_MODULE_ID_LIST { anModuleId = new uint[2064], nReserved = new uint[4] };
+            ids.anModuleId[0] = moduleId;
+            ids.nNum = 1;
+            var fuzzy = ServerSDKManager.serverSDKManager.mModuleManager.FuzzyQueryUIParamValue(ids, "SourceIndex", true);
+            var exact = ServerSDKManager.serverSDKManager.mModuleManager.FuzzyQueryUIParamValue(ids, "Position", false);
+            var fuzzyOk = fuzzy.nNum == 1 && fuzzy.astUiParamInfo[0].nValNum == 1;
+            var exactOk = exact.nNum == 0;
+
+            // 模块执行状态上报：单模块执行后客户端应收到 bIsSelfRun=1 的记录。
+            var reported = new List<uint>();
+            SunEyeVision.SourceCommon.PlatformSDKCS.ReportModuleStatusCallBack onReport = list =>
+            {
+                for (var i = 0; i < list.nNum; i++)
+                {
+                    if (list.pstModuleStatuInfo[i].bIsSelfRun == 1)
+                    {
+                        reported.Add(list.pstModuleStatuInfo[i].nModuleID);
+                    }
+                }
+            };
+            SunEyeVision.SourceCommon.PlatformSDKCS.CVmObjectBase.OnReportModuleStatusCallBack += onReport;
+            int runCode;
+            try
+            {
+                ServerSDKAPI.IMVS_SelfExecuteOneModule(handle, moduleId);
+                runCode = 0;
+            }
+            finally
+            {
+                SunEyeVision.SourceCommon.PlatformSDKCS.CVmObjectBase.OnReportModuleStatusCallBack -= onReport;
+            }
+            var reportOk = reported.Contains(moduleId);
+
+            // 带计数的流程执行
+            var procInfo = default(ImvsSdkDefine.IMVS_PROCESS_INFO);
+            ServerSDKAPI.IMVS_AddOneProcess(handle, "E0流程", ref procInfo);
+            var procModule = AddModuleToProcess(procInfo.nProcID, "ImageSourceModule.dll", "E0模块");
+            PlatformKernel.RegisterModule(procModule, selfExecuteHandler: () => 0);
+            uint executeCount = 0u;
+            var exCode = ServerSDKAPI.IMVS_PF_ExecuteOnceEX_V30(handle, procInfo.nProcID, null, ref executeCount);
+            var exOk = exCode == 0 && executeCount == 1u;
+            PlatformKernel.UnregisterModule(procModule);
+
+            Console.WriteLine($"[probe] E0 启用={enabledOk} 禁用={disabledOk} 模糊查={fuzzyOk} 精确查空={exactOk} 状态上报={reportOk} 计数执行={exOk}(count={executeCount}) 单模块={runCode}");
+            return enabledOk && disabledOk && fuzzyOk && exactOk && reportOk && exOk;
+        }
+        finally
+        {
+            PlatformKernel.UnregisterModule(moduleId);
+        }
     }
 
     /// <summary>按原厂入口在指定流程下建一个模块，返回节点号。</summary>

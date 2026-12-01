@@ -52,6 +52,9 @@ public static partial class PlatformKernel
 		/// <summary>所属流程 ID（原厂 <c>IMVS_MODULE_INFO.nProcessID</c>）。</summary>
 		public uint ProcessId;
 
+		/// <summary>模块启用状态（原厂 <c>IMVS_EnableModule</c>/<c>IMVS_GetModuleState</c>，新建默认启用）。</summary>
+		public bool Enabled = true;
+
 		/// <summary>上游模块 ID（连接图的反向边，供流程执行拓扑排序）。</summary>
 		public readonly List<uint> PredecessorIds = new List<uint>();
 
@@ -104,6 +107,14 @@ public static partial class PlatformKernel
 	private static readonly Dictionary<uint, KernelModule> Modules = new Dictionary<uint, KernelModule>();
 
 	private static readonly Dictionary<uint, IntPtr> ErrorMessageBuffers = new Dictionary<uint, IntPtr>();
+
+	/// <summary>
+	/// 原厂 <see cref="ImvsSdkDefine.IMVS_UIPARAM_INFO_EX"/> 的值数组指针字段是私有的，
+	/// 由内核在组装 <c>IMVS_FuzzyQueryUIParamValue</c> 结果时写入。
+	/// </summary>
+	private static readonly System.Reflection.FieldInfo ParamValuePtrField =
+		typeof(ImvsSdkDefine.IMVS_UIPARAM_INFO_EX).GetField("pastParamValPtr", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)
+		?? throw new InvalidOperationException("原厂结构 IMVS_UIPARAM_INFO_EX 缺少 pastParamValPtr 字段，无法组装 UI 参数查询结果。");
 
 	private static long nextHandleValue = 0x10000L;
 
@@ -530,6 +541,49 @@ public static partial class PlatformKernel
 		return IMVS_OK;
 	}
 
+	/// <summary>
+	/// 设置模块启用状态（原厂 <c>ModuleManager.EnableModule</c>，<c>ModuleManager.cs:364-372</c>）。
+	/// <paramref name="nEnableFlag"/> 非 0 为启用、0 为禁用。
+	/// </summary>
+	public static int IMVS_EnableModule(IntPtr handle, uint nModuleID, uint nEnableFlag = 0u)
+	{
+		if (!HandleExists(handle))
+		{
+			return ImvsSdkDefine.IMVS_EC_INVALID_HANDLE;
+		}
+		if (!TryGetModule(nModuleID, out KernelModule module))
+		{
+			return ImvsSdkDefine.IMVS_EC_MODULE_NOT_FOUND;
+		}
+		lock (Sync)
+		{
+			module.Enabled = nEnableFlag != 0u;
+		}
+		return IMVS_OK;
+	}
+
+	/// <summary>
+	/// 取模块启用状态（原厂 <c>ModuleManager.GetModuleState</c>，<c>ModuleManager.cs:374-382</c>）。
+	/// 客户端把 0 视为“模块不可执行”并抛 <c>IMVS_EC_NOT_SUPPORT</c>
+	/// （<c>ModuleManager.SyncSelfRun:312-316</c>），因此这里回填 1=启用、0=禁用。
+	/// </summary>
+	public static int IMVS_GetModuleState(IntPtr handle, uint nModuleID, ref uint nModuleState)
+	{
+		if (!HandleExists(handle))
+		{
+			return ImvsSdkDefine.IMVS_EC_INVALID_HANDLE;
+		}
+		if (!TryGetModule(nModuleID, out KernelModule module))
+		{
+			return ImvsSdkDefine.IMVS_EC_MODULE_NOT_FOUND;
+		}
+		lock (Sync)
+		{
+			nModuleState = module.Enabled ? 1u : 0u;
+		}
+		return IMVS_OK;
+	}
+
 	// ---- 模块创建（IMVS_AddOneModule / IMVS_AddOneModuleWithProcId）----
 
 	/// <summary>
@@ -720,6 +774,120 @@ public static partial class PlatformKernel
 		return IMVS_OK;
 	}
 
+	/// <summary>
+	/// 按参数名模糊/精确查询多个模块的 UI 参数（原厂 <c>ModuleManager.FuzzyQueryUIParamValue</c>，
+	/// <c>ModuleManager.cs:1722-1750</c>）。客户端用它读回连线
+	/// （<c>VmModuleSet.LoadConnections:494,519</c> 查 <c>SourceIndex</c>/<c>TargetIndex</c>）
+	/// 与节点位置（`:536` 精确查 <c>Position</c>）。
+	/// </summary>
+	/// <remarks>
+	/// 返回块布局：<see cref="ImvsSdkDefine.IMVS_UIPARAM_INFO_LIST_EX"/> 头（含
+	/// <c>astUiParamInfo</c> 内联数组）+ 各模块的 <see cref="ImvsSdkDefine.IMVS_UIPARAM_VALUE_EX"/> 数组
+	/// + 各值数据；客户端只释放块首指针。没有匹配时返回 <c>IMVS_EC_PARAM</c>，客户端按空表处理
+	/// （同文件 <c>case -536870911: return result;</c>）。
+	/// </remarks>
+	public static int IMVS_FuzzyQueryUIParamValue(IntPtr handle, ref ImvsSdkDefine.IMVS_MODULE_ID_LIST pastModuleId, string strParamName, bool bIsFuzzyQuery, ref IntPtr pUiParamInfoList)
+	{
+		if (!HandleExists(handle))
+		{
+			return ImvsSdkDefine.IMVS_EC_INVALID_HANDLE;
+		}
+		if (string.IsNullOrEmpty(strParamName) || pastModuleId.nNum <= 0 || pastModuleId.anModuleId == null)
+		{
+			return ImvsSdkDefine.IMVS_EC_PARAM;
+		}
+		var matched = new List<(uint ObjectId, List<KeyValuePair<string, byte[]>> Values)>();
+		lock (Sync)
+		{
+			int moduleCount = Math.Min(pastModuleId.nNum, pastModuleId.anModuleId.Length);
+			for (int i = 0; i < moduleCount; i++)
+			{
+				uint objectId = pastModuleId.anModuleId[i];
+				if (!Modules.TryGetValue(objectId, out KernelModule module))
+				{
+					continue;
+				}
+				var values = new List<KeyValuePair<string, byte[]>>();
+				foreach (KeyValuePair<string, byte[]> pair in module.BinaryParams)
+				{
+					bool hit = bIsFuzzyQuery
+						? pair.Key.IndexOf(strParamName, StringComparison.OrdinalIgnoreCase) >= 0
+						: string.Equals(pair.Key, strParamName, StringComparison.OrdinalIgnoreCase);
+					if (hit)
+					{
+						values.Add(pair);
+					}
+				}
+				if (values.Count > 0)
+				{
+					matched.Add((objectId, values));
+				}
+			}
+		}
+		if (matched.Count == 0)
+		{
+			return ImvsSdkDefine.IMVS_EC_PARAM;
+		}
+		int headerSize = Marshal.SizeOf(typeof(ImvsSdkDefine.IMVS_UIPARAM_INFO_LIST_EX));
+		int infoSize = Marshal.SizeOf(typeof(ImvsSdkDefine.IMVS_UIPARAM_INFO_EX));
+		int valueSize = Marshal.SizeOf(typeof(ImvsSdkDefine.IMVS_UIPARAM_VALUE_EX));
+		long total = headerSize;
+		foreach ((uint ObjectId, List<KeyValuePair<string, byte[]>> Values) item in matched)
+		{
+			total += (long)item.Values.Count * valueSize;
+			foreach (KeyValuePair<string, byte[]> pair in item.Values)
+			{
+				total += pair.Value?.Length ?? 0;
+			}
+		}
+		IntPtr block = Marshal.AllocHGlobal((IntPtr)total);
+		// 先写表头（astUiParamInfo 是内联数组，写表头会覆盖整段，因此必须先清零再逐项填）。
+		var header = new ImvsSdkDefine.IMVS_UIPARAM_INFO_LIST_EX
+		{
+			nNum = matched.Count,
+			astUiParamInfo = new ImvsSdkDefine.IMVS_UIPARAM_INFO_EX[2064],
+			nReserved = new uint[4]
+		};
+		Marshal.StructureToPtr(header, block, false);
+		long itemsBase = (long)block + Marshal.OffsetOf(typeof(ImvsSdkDefine.IMVS_UIPARAM_INFO_LIST_EX), nameof(ImvsSdkDefine.IMVS_UIPARAM_INFO_LIST_EX.astUiParamInfo)).ToInt64();
+		long cursor = (long)block + headerSize;
+		for (int i = 0; i < matched.Count; i++)
+		{
+			(uint ObjectId, List<KeyValuePair<string, byte[]>> Values) item = matched[i];
+			long valuesBase = cursor;
+			cursor += (long)item.Values.Count * valueSize;
+			for (int k = 0; k < item.Values.Count; k++)
+			{
+				byte[] data = item.Values[k].Value;
+				long dataAddress = cursor;
+				if (data != null && data.Length > 0)
+				{
+					Marshal.Copy(data, 0, (IntPtr)cursor, data.Length);
+					cursor += data.Length;
+				}
+				var value = new ImvsSdkDefine.IMVS_UIPARAM_VALUE_EX
+				{
+					strParamName = StringUtil.UTF8GetFixLenBytes(item.Values[k].Key, 128),
+					pData = data != null && data.Length > 0 ? (IntPtr)dataAddress : IntPtr.Zero,
+					nLen = (uint)(data?.Length ?? 0)
+				};
+				Marshal.StructureToPtr(value, (IntPtr)(valuesBase + (long)k * valueSize), false);
+			}
+			var info = new ImvsSdkDefine.IMVS_UIPARAM_INFO_EX
+			{
+				nObjectId = (int)item.ObjectId,
+				nValNum = item.Values.Count
+			};
+			// pastParamValPtr 是原厂结构里的私有字段：必须改装箱副本再拆箱封送，
+			// 直接对局部值类型调用 SetValue 只会改箱子，原变量仍是空指针。
+			object boxed = info;
+			ParamValuePtrField.SetValue(boxed, (IntPtr)valuesBase);
+			Marshal.StructureToPtr((ImvsSdkDefine.IMVS_UIPARAM_INFO_EX)boxed, (IntPtr)(itemsBase + (long)i * infoSize), false);
+		}
+		pUiParamInfoList = block;
+		return IMVS_OK;
+	}
+
 	/// <summary>释放内核分配并交给客户端的动态内存（原厂 <c>IMVS_ReleaseDynamicMemory</c>）。</summary>
 	public static int IMVS_ReleaseDynamicMemory(IntPtr handle, ImvsSdkDefine.IMVS_RELEASE_MEMORY_TYPE eMemType, IntPtr pData)
 	{
@@ -784,6 +952,7 @@ public static partial class PlatformKernel
 				module.Results.RemoveAt(0);
 			}
 		}
+		NotifyModuleStatus(nModuleId, code == 0, 0f);
 		return code;
 	}
 

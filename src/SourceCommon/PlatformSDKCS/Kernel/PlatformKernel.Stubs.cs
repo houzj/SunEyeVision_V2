@@ -32,12 +32,6 @@ public static partial class PlatformKernel
 	/// <summary>未实现：原厂内核导出 <c>IMVS_StopExecute</c>。</summary>
 	public static int IMVS_StopExecute(IntPtr handle, uint nWaitTime) => throw KernelNotSupportedException.For(nameof(IMVS_StopExecute));
 
-	/// <summary>未实现：原厂内核导出 <c>IMVS_EnableModule</c>。</summary>
-	public static int IMVS_EnableModule(IntPtr handle, uint nModuleID, uint nEnableFlag = 0u) => throw KernelNotSupportedException.For(nameof(IMVS_EnableModule));
-
-	/// <summary>未实现：原厂内核导出 <c>IMVS_GetModuleState</c>。</summary>
-	public static int IMVS_GetModuleState(IntPtr handle, uint nModuleID, ref uint nModuleState) => throw KernelNotSupportedException.For(nameof(IMVS_GetModuleState));
-
 	/// <summary>未实现：原厂内核导出 <c>IMVS_ExecuteOnce</c>。</summary>
 	public static int IMVS_ExecuteOnce(IntPtr handle, IntPtr p) => throw KernelNotSupportedException.For(nameof(IMVS_ExecuteOnce));
 
@@ -288,9 +282,6 @@ public static partial class PlatformKernel
 	/// <summary>未实现：原厂内核导出 <c>IMVS_GetSolModifyInfo</c>。</summary>
 	public static int IMVS_GetSolModifyInfo(IntPtr handle, ref uint nSolModify) => throw KernelNotSupportedException.For(nameof(IMVS_GetSolModifyInfo));
 
-	/// <summary>未实现：原厂内核导出 <c>IMVS_FuzzyQueryUIParamValue</c>。</summary>
-	public static int IMVS_FuzzyQueryUIParamValue(IntPtr handle, ref ImvsSdkDefine.IMVS_MODULE_ID_LIST pastModuleId, string strParamName, bool bIsFuzzyQuery, ref IntPtr pUiParamInfoList) => throw KernelNotSupportedException.For(nameof(IMVS_FuzzyQueryUIParamValue));
-
 	/// <summary>未实现：原厂内核导出 <c>IMVS_DeleteAllUIParamValue</c>。</summary>
 	public static int IMVS_DeleteAllUIParamValue(IntPtr handle, uint nObjectID) => throw KernelNotSupportedException.For(nameof(IMVS_DeleteAllUIParamValue));
 
@@ -431,9 +422,6 @@ public static partial class PlatformKernel
 
 	/// <summary>未实现：原厂内核导出 <c>IMVS_GetGroupIOReportMode</c>。</summary>
 	public static int IMVS_GetGroupIOReportMode(IntPtr handle, IntPtr pstGroupIOInfoList) => throw KernelNotSupportedException.For(nameof(IMVS_GetGroupIOReportMode));
-
-	/// <summary>未实现：原厂内核导出 <c>IMVS_PF_ExecuteOnceEX_V30</c>。</summary>
-	public static int IMVS_PF_ExecuteOnceEX_V30(IntPtr handle, uint nProcessID, string strCommand, ref uint pnExecuteCount) => throw KernelNotSupportedException.For(nameof(IMVS_PF_ExecuteOnceEX_V30));
 
 	/// <summary>未实现：原厂内核导出 <c>IMVS_PF_CtrlCallBackModuResult</c>。</summary>
 	public static int IMVS_PF_CtrlCallBackModuResult(IntPtr handle, uint nModuleID, uint nCallbackStatus) => throw KernelNotSupportedException.For(nameof(IMVS_PF_CtrlCallBackModuResult));

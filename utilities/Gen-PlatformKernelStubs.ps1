@@ -29,7 +29,8 @@ $Implemented = @(
     'IMVS_QueryModuleRunningState',
     'IMVS_SubscribeResultEx', 'IMVS_UnSubscribeResultEx',
     'IMVS_SetInputInt', 'IMVS_SetInputFloat', 'IMVS_SetInputString', 'IMVS_SetInputImage', 'IMVS_SetInputBytes',
-    'IMVS_SetParamValueForImageSource'
+    'IMVS_SetParamValueForImageSource',
+    'IMVS_EnableModule', 'IMVS_GetModuleState', 'IMVS_PF_ExecuteOnceEX_V30', 'IMVS_FuzzyQueryUIParamValue'
 )
 
 if (-not (Test-Path $nativePath)) {

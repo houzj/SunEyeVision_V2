@@ -18,6 +18,16 @@ public static partial class PlatformKernel
 	/// <summary>平台回调类型：模块工作状态（<c>CVmObjectBase.delegateOutputCallBackFunc</c> case 14）。</summary>
 	private const uint PlatformInfoWorkStatus = 14u;
 
+	/// <summary>平台回调类型：模块执行状态列表（同文件 case 825）。</summary>
+	private const uint PlatformInfoReportModuleStatus = 825u;
+
+	/// <summary>
+	/// 原厂 <see cref="ImvsSdkDefine.IMVS_REPORT_MODULE_STATUS_INFO_LIST_EX"/> 的模块状态数组指针字段是私有的。
+	/// </summary>
+	private static readonly System.Reflection.FieldInfo ModuleStatusPtrField =
+		typeof(ImvsSdkDefine.IMVS_REPORT_MODULE_STATUS_INFO_LIST_EX).GetField("pstModuleStatuInfoPtr", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)
+		?? throw new InvalidOperationException("原厂结构 IMVS_REPORT_MODULE_STATUS_INFO_LIST_EX 缺少 pstModuleStatuInfoPtr 字段。");
+
 	/// <summary>
 	/// 执行一次流程（原厂 <c>ProcessManager.SyncExecuteOnce</c> → 本导出，
 	/// <c>ProcessManager.cs:277-297</c>）。按连接图拓扑顺序执行流程内模块，
@@ -34,6 +44,26 @@ public static partial class PlatformKernel
 			return ImvsSdkDefine.IMVS_EC_MODULE_NOT_FOUND;
 		}
 		return ExecuteProcessOnce(nProcessID, strCommand, bIsP2P, out _);
+	}
+
+	/// <summary>
+	/// 执行一次并回填流程执行计数（原厂 <c>ProcessManager.ExecuteOnceEX</c>，
+	/// <c>ProcessManager.cs:299-308</c> → <c>IMVS_PF_ExecuteOnceEX_V30</c>）。
+	/// 与 <see cref="IMVS_ExecuteOnce_V30"/> 同一条执行路径，额外返回本次执行后的计数。
+	/// </summary>
+	public static int IMVS_PF_ExecuteOnceEX_V30(IntPtr handle, uint nProcessID, string strCommand, ref uint pnExecuteCount)
+	{
+		if (!HandleExists(handle))
+		{
+			return ImvsSdkDefine.IMVS_EC_INVALID_HANDLE;
+		}
+		if (!ProcessExists(nProcessID))
+		{
+			return ImvsSdkDefine.IMVS_EC_MODULE_NOT_FOUND;
+		}
+		int code = ExecuteProcessOnce(nProcessID, strCommand, false, out uint executeCount);
+		pnExecuteCount = executeCount;
+		return code;
 	}
 
 	/// <summary>
@@ -315,6 +345,57 @@ public static partial class PlatformKernel
 		finally
 		{
 			Marshal.FreeHGlobal(ptr);
+		}
+	}
+
+	/// <summary>
+	/// 投递模块执行状态（<c>nInfoType=825</c>，负载 <see cref="ImvsSdkDefine.IMVS_REPORT_MODULE_STATUS_INFO_LIST_EX"/>）。
+	/// 客户端在 <c>ModuleManager.GetReportModuleStatusCallBackInfo</c>（<c>ModuleManager.cs:477-500</c>）
+	/// 按 <c>bIsSelfRun==1</c> 置位对应模块的等待标志，单模块“执行一次”靠它解除阻塞。
+	/// </summary>
+	private static void NotifyModuleStatus(uint moduleId, bool success, float elapsedMs)
+	{
+		uint processId = 0u;
+		lock (Sync)
+		{
+			if (Modules.TryGetValue(moduleId, out KernelModule module))
+			{
+				processId = module.ProcessId;
+			}
+		}
+		int itemSize = Marshal.SizeOf(typeof(ImvsSdkDefine.IMVS_REPORT_MODULE_STATUS_INFO));
+		int headerSize = Marshal.SizeOf(typeof(ImvsSdkDefine.IMVS_REPORT_MODULE_STATUS_INFO_LIST_EX));
+		IntPtr block = Marshal.AllocHGlobal(headerSize + itemSize);
+		try
+		{
+			long itemsAddress = (long)block + headerSize;
+			var item = new ImvsSdkDefine.IMVS_REPORT_MODULE_STATUS_INFO
+			{
+				nModuleID = moduleId,
+				nModuProcessStatus = 0u,
+				nModuleStatus = success ? 0u : 1u,
+				fModuleTime = elapsedMs,
+				fAlgorithmTime = elapsedMs,
+				fProcessTime = elapsedMs,
+				bIsSelfRun = 1
+			};
+			Marshal.StructureToPtr(item, (IntPtr)itemsAddress, false);
+			var header = new ImvsSdkDefine.IMVS_REPORT_MODULE_STATUS_INFO_LIST_EX
+			{
+				nNum = 1,
+				nProcID = processId,
+				nReserved = new uint[4]
+			};
+			// pstModuleStatuInfoPtr 是原厂结构里的私有指针字段：必须改装箱副本再拆箱封送，
+			// 直接对局部值类型调用 SetValue 只会改箱子，原变量仍是空指针。
+			object boxed = header;
+			ModuleStatusPtrField.SetValue(boxed, (IntPtr)itemsAddress);
+			Marshal.StructureToPtr((ImvsSdkDefine.IMVS_REPORT_MODULE_STATUS_INFO_LIST_EX)boxed, block, false);
+			CVmObjectBase.DispatchPlatformCallback(PlatformInfoReportModuleStatus, block, (uint)(headerSize + itemSize));
+		}
+		finally
+		{
+			Marshal.FreeHGlobal(block);
 		}
 	}
 

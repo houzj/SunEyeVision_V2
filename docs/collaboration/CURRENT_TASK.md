@@ -1,3 +1,21 @@
+**2026-12-01 E0 内核缺口补齐（整批迁移前置）**：
+
+用户决定“开工”，从 E0 起手。本轮补齐 4 个导出 + 1 个新发现（`IMVS_EnableModule` 与状态查询成对）。
+
+| 导出 | 实现 | 证据 |
+|---|---|---|
+| `IMVS_GetModuleState` | 回填 1=启用 / 0=禁用；未登记返回 `MODULE_NOT_FOUND` | `ModuleManager.cs:312`（0 视为不可执行并抛 `IMVS_EC_NOT_SUPPORT`）、`:374-382` |
+| `IMVS_EnableModule` | 设置模块启用状态（默认启用） | `ModuleManager.cs:364-372` |
+| `IMVS_PF_ExecuteOnceEX_V30` | 复用流程执行路径（拓扑串行 + 结果记录 + `nInfoType=14` 回调），回填执行计数 | `ProcessManager.cs:299-308` |
+| `IMVS_FuzzyQueryUIParamValue` | 按模块收集 UI 参数（模糊=包含、精确=相等），返回 `IMVS_UIPARAM_INFO_LIST_EX` 块；无匹配返回 `IMVS_EC_PARAM` | `ModuleManager.cs:1722-1750`；`VmModuleSet.cs:494/519/536` |
+| 模块执行状态上报 | `IMVS_SelfExecuteOneModule` 后投递 `nInfoType=825`（`bIsSelfRun=1`） | `CVmObjectBase.cs:1062-1071`；`ModuleManager.cs:139/477-500` |
+
+验证：UI Release 构建 0 错误；探针 `RESULT=PASS ... gaps=True`（退出码 0）；`Scope=Framework` 202 通过 / 4 失败，与既有基线一致。
+
+实现要点（踩过的坑）：`IMVS_UIPARAM_INFO_EX.pastParamValPtr` 与 `IMVS_REPORT_MODULE_STATUS_INFO_LIST_EX.pstModuleStatuInfoPtr` 是私有指针字段，反射写入**必须改装箱副本再拆箱封送**，直接对局部值类型 `SetValue` 只改箱子，会封送出空指针（实测触发 `IntPtr2Structures` 空引用）。
+
+下一步：E1（执行入口接线）——把 `ProcedureConfigControl`/`RunButtonControl` 接进主窗，运行按钮即可驱动 `VmProcedure.Run()` → 内核执行。
+
 **2026-12-01 整批迁移取证（工具→节点→执行→显示）**：
 
 用户决定：完整逆向对标取证后整批迁移，把自研执行链与自研界面壳替换掉。

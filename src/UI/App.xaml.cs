@@ -273,79 +273,32 @@ public partial class App : System.Windows.Application
             return;
         }
 
-        // 原厂启动序列入口：--native-boot 按 App.cs:92-231 的顺序执行
-        // （BeforeStartPart → BeforeStartMian → AppAfterStart → 显示主窗）。
+        // 原厂启动编排：--native-boot 走迁移件 AppBoot（对应原厂 App.cs 的 OnStartup 结构）。
         var nativeBootArgument = Array.Find(e.Args, argument => string.Equals(argument, "--native-boot", StringComparison.OrdinalIgnoreCase));
         if (!string.IsNullOrEmpty(nativeBootArgument))
         {
             ShutdownMode = System.Windows.ShutdownMode.OnExplicitShutdown;
-            // 原厂序列里引导页是模态（WecPage 返回 DialogResult），会阻塞当前流程；
-            // 启动看门狗按超时判失败，必须在此前停掉，否则合法阻塞会被误判为启动失败。
+            // 原厂序列含模态引导页（WecPage → ShowDialog），会阻塞当前流程，看门狗须先停。
             StopStartupWatchdog();
             _startupLoadingWindow?.Hide();
-            var bootSteps = Path.Combine(Path.GetTempPath(), "suneye-native-boot-steps.txt");
-            void BootStep(string text) => File.AppendAllText(bootSteps, DateTime.Now.ToString("O") + " " + text + Environment.NewLine);
-            SunEyeVision.Plugin.Wpf.Native.Shell.Views.Main.WelcomeDialog? splash = null;
-            SunEyeVision.Plugin.Wpf.Native.Composition.ParameterPresentation.ParamTabControl.PreLoadPage? preLoad = null;
             try
             {
-                // 1) 闪屏（原厂 App.cs:96-117：ShowEnable 为真才显示）
-                if (Convert.ToBoolean(SunEyeVision.SourceCommon.GateWay.Localization.ConfigurationHelper.GetConfig("ShowEnable")))
+                SunEyeVision.Plugin.Wpf.Native.Shell.NativeShellBootstrap.RegisterShowMainWindow(() =>
                 {
-                    splash = new SunEyeVision.Plugin.Wpf.Native.Shell.Views.Main.WelcomeDialog();
-                    splash.Show();
-                    BootStep("splash-shown");
-                }
+                    var bootWindow = SunEyeVision.Plugin.Wpf.Native.Shell.NativeShellBootstrap.CreateMainWindow();
+                    System.Windows.Application.Current.MainWindow = bootWindow;
+                    bootWindow.Show();
+                    SunEyeVision.Plugin.Wpf.Native.Shell.NativeShellBootstrap.WriteTemplateDiagnostics(bootWindow, "native-boot");
+                });
 
-                // 2) BeforeStartPart（原厂在后台最高优先级线程执行；此处同步执行，顺序一致）
-                BootStep("before-BeforeStartPart");
-                splash?.UpdateStatus("正在准备运行环境");
-                SunEyeVision.Plugin.Wpf.Native.Shell.NativeShellBootstrap.RunBeforeStartPart();
-                BootStep("after-BeforeStartPart");
-
-                // 3) BeforeStartMian + 加载页（原厂 App.cs:145-158）
-                SunEyeVision.Plugin.Wpf.Native.Shell.NativeShellBootstrap.RunBeforeStartMian();
-                BootStep("after-BeforeStartMian");
-                preLoad = new SunEyeVision.Plugin.Wpf.Native.Composition.ParameterPresentation.ParamTabControl.PreLoadPage();
-                preLoad.Show();
-                BootStep("preload-shown");
-
-                // 4) AppAfterStart（原厂 App.cs:170）
-                SunEyeVision.Plugin.Wpf.Native.Shell.NativeShellBootstrap.RunAppAfterStart();
-                BootStep("after-AppAfterStart");
-
-                // 5) 关闪屏与加载页
-                splash?.Close();
-                preLoad?.Close();
-                BootStep("splash-closed");
-
-                // 6) 引导页（原厂 Program.cs:206：非自动加载且 ShowEnable 时显示）
-                if (SunEyeVision.Plugin.Wpf.Native.Shell.Views.Guide.GuideHelper.IsGuideWindowShow()
-                    && !SunEyeVision.Plugin.Wpf.Native.Shell.Data.SystemConfigManager.IsAutoLoad())
-                {
-                    var guideWindow = new SunEyeVision.Plugin.Wpf.Native.Shell.Views.Guide.GuideWindow
-                    {
-                        DataContext = SunEyeVision.Plugin.Wpf.Native.Shell.NativeShellBootstrap.MainData
-                    };
-                    BootStep("guide-before-dialog");
-                    guideWindow.ShowDialog();
-                    BootStep("guide-closed");
-                }
-
-                // 7) 主窗
-                SunEyeVision.Plugin.Wpf.Native.Shell.NativeShellBootstrap.RegisterShowMainWindow(() => { });
-                var bootWindow = SunEyeVision.Plugin.Wpf.Native.Shell.NativeShellBootstrap.CreateMainWindow();
-                System.Windows.Application.Current.MainWindow = bootWindow;
-                bootWindow.Show();
-                BootStep("after-show");
-                SunEyeVision.Plugin.Wpf.Native.Shell.NativeShellBootstrap.WriteTemplateDiagnostics(bootWindow, "native-boot");
+                var boot = new SunEyeVision.Plugin.Wpf.Native.Shell.AppBoot { Args = e.Args };
+                boot.Run();
             }
             catch (Exception bootError)
             {
-                BootStep("FAILED " + bootError);
+                File.WriteAllText(Path.Combine(Path.GetTempPath(), "suneye-native-boot-error.txt"), bootError.ToString());
                 ThemeMessageDialog.Show("启动失败：" + bootError.Message, "启动失败", MessageBoxButton.OK, ThemeMessageDialog.MessageIcon.Error);
             }
-            StopStartupWatchdog();
             return;
         }
 

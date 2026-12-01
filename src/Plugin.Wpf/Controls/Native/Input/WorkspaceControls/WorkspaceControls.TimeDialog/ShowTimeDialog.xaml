@@ -3,7 +3,6 @@
   <FrameworkElement.Resources>
     <ResourceDictionary>
       <ResourceDictionary.MergedDictionaries>
-        <ResourceDictionary Source="/Presentation.Controls;component/Styles/BaseWindowStyle.xaml" />
         <ResourceDictionary Source="/SunEyeVision.Plugin.Wpf;component/Themes/Native/Composition/SharedStyles/ScrollBarStyle/RecScrollBarStyle.xaml" />
         <x:StaticExtension Member="np0:LocalizationResourceDictionary.Instance" />
       </ResourceDictionary.MergedDictionaries>

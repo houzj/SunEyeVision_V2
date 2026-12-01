@@ -5,7 +5,6 @@
       <ResourceDictionary.MergedDictionaries>
         <ResourceDictionary Source="/SunEyeVision.Plugin.Wpf;component/Themes/Native/Composition/SharedStyles/ScrollBarStyle/RecScrollBarStyle.xaml" />
         <ResourceDictionary Source="pack://application:,,,/SunEyeVision.Plugin.Wpf;component/Themes/Native/Input/WorkspaceControls/styles/commonstyle.xaml" />
-        <ResourceDictionary Source="/Presentation.Controls;component/Styles/MenuItemStyle.xaml" />
         <x:StaticExtension Member="np0:LocalizationResourceDictionary.Instance" />
         <x:StaticExtension Member="np2:ColorThemesResourceDictionary.Instance" />
       </ResourceDictionary.MergedDictionaries>

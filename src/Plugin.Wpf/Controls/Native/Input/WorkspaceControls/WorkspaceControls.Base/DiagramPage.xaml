@@ -4,7 +4,6 @@
     <ResourceDictionary>
       <ResourceDictionary.MergedDictionaries>
         <ResourceDictionary Source="/SunEyeVision.Plugin.Wpf;component/Themes/Native/Composition/SharedStyles/ResourceDictionaries/GlobalResources.xaml" />
-        <ResourceDictionary Source="/Presentation.Controls;component/Styles/MenuItemStyle.xaml" />
         <x:StaticExtension Member="np0:LocalizationResourceDictionary.Instance" />
       </ResourceDictionary.MergedDictionaries>
       <local:RectDragPanal x:Key="rectDragPanal" Loaded="RectDragPanal_Loaded" LostFocus="RectDragPanal_LostFocus" PreviewMouseDown="RectDragPanalBase_PreviewMouseDown" Focusable="True" Cursor="SizeAll" Area="{Binding RectDragPanalRect, Mode=TwoWay, RelativeSource={RelativeSource Mode=FindAncestor, AncestorType=local:ItemsPage}}" />

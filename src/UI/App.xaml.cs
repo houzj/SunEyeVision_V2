@@ -232,6 +232,27 @@ public partial class App : System.Windows.Application
             return;
         }
 
+        // P2-D 接线前的可行性验证入口：--vmsol-probe=<方案路径> 直接打开原厂画布，不影响正常启动。
+        var probeArgument = Array.Find(e.Args, argument => argument.StartsWith("--vmsol-probe=", StringComparison.OrdinalIgnoreCase));
+        if (!string.IsNullOrEmpty(probeArgument))
+        {
+            _startupLoadingWindow?.Hide();
+            try
+            {
+                var probeWindow = new VmSolutionProbeWindow();
+                probeWindow.LoadSolution(probeArgument.Substring("--vmsol-probe=".Length).Trim('"'));
+                probeWindow.Show();
+            }
+            catch (Exception probeError)
+            {
+                // 该分支早于全局异常处理器注册，必须自己留痕，否则进程静默退出无从定位。
+                var report = Path.Combine(Path.GetTempPath(), "suneye-vmsol-probe-error.txt");
+                File.WriteAllText(report, probeError.ToString());
+                ThemeMessageDialog.Show("原厂画布验证失败：" + probeError.Message, "验证失败", MessageBoxButton.OK, ThemeMessageDialog.MessageIcon.Error);
+            }
+            return;
+        }
+
         // 只有方案管理器完成选择后，才创建最终主窗口并显示方案加载遮罩。
         // 直接文件启动或用户关闭/隐藏方案管理器时仍走同一轻量壳路径。
         try

@@ -3,7 +3,6 @@
   <FrameworkElement.Resources>
     <ResourceDictionary>
       <ResourceDictionary.MergedDictionaries>
-        <ResourceDictionary Source="/Presentation.Controls;component/Styles/ScrollbarStyle.xaml" />
         <ResourceDictionary Source="/SunEyeVision.Plugin.Wpf;component/Themes/Native/Composition/SharedStyles/CheckBoxStyle/CheckBoxStyle.xaml" />
       </ResourceDictionary.MergedDictionaries>
       <np0:LeftMarginMultiplierConverter x:Key="lengthConverter" Length="14" />

@@ -2477,6 +2477,17 @@ public class VmSolution : VmModuleSet, IVmSolution, IChildren, IZoomIndex, IVMRu
 	}
 
 	/// <summary>
+	/// 方案加载后重建流程集合与流程内节点（对应懒加载集合的 <c>ResetLazyBuilder</c>）。
+	/// 顺序要求：先加载方案，再调本方法，最后绑定 UI；UI 若已先访问过 <c>Children</c>，
+	/// 不调本方法会看到空列表。
+	/// </summary>
+	public void ReloadFromKernel()
+	{
+		ResetLazyBuilder();
+		OnPropertyChanged("Children");
+	}
+
+	/// <summary>
 	/// CH:设置默认打开方案 | EN: Set Default Open Solution
 	/// <param name="solInfo">CH: 方案信息 | EN:Solution Info</param>
 	/// </summary>

@@ -5,7 +5,6 @@
       <ResourceDictionary.MergedDictionaries>
         <x:StaticExtension Member="np0:LocalizationResourceDictionary.Instance" />
         <ResourceDictionary Source="/SunEyeVision.Plugin.Wpf;component/Themes/Native/Composition/SharedStyles/TextBoxStyle/TextBoxStyle.xaml" />
-        <ResourceDictionary Source="/Presentation.Controls;component/Styles/ButtonsStyle.xaml" />
         <ResourceDictionary Source="/ParameterPresentation;component/Styles/ParamUserControlDataTemplate.xaml" />
       </ResourceDictionary.MergedDictionaries>
     </ResourceDictionary>

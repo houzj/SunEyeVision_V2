@@ -3,7 +3,6 @@
   <FrameworkElement.Resources>
     <ResourceDictionary>
       <ResourceDictionary.MergedDictionaries>
-        <ResourceDictionary Source="/Presentation.Controls;component/Styles/BaseWindowStyle.xaml" />
         <ResourceDictionary Source="/ParameterPresentation;component/Styles/ParamUserControlDataTemplate.xaml" />
         <x:StaticExtension Member="pal0:ColorThemesResourceDictionary.Instance" />
       </ResourceDictionary.MergedDictionaries>

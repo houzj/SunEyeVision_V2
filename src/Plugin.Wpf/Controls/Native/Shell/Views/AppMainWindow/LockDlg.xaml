@@ -1,0 +1,34 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<controls:BaseWindow x:Class="SunEyeVision.Plugin.Wpf.Native.Shell.Views.AppMainWindow.LockDlg" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:controls="clr-namespace:SunEyeVision.Plugin.Wpf.Controls.Foundation" xmlns:Lang="clr-namespace:SunEyeVision.SourceCommon.GateWay.Localization;assembly=SunEyeVision.SourceCommon" x:Name="baseWindow" Title="{DynamicResource Lang_InfoTips}" Height="200" Width="350" xmlns:appmainwindow="clr-namespace:SunEyeVision.Plugin.Wpf.Native.Shell.Views.AppMainWindow">
+  <FrameworkElement.Resources>
+    <ResourceDictionary>
+      <ResourceDictionary.MergedDictionaries>
+        <ResourceDictionary Source="/SunEyeVision.Plugin.Wpf;component/Themes/Native/Composition/SharedStyles/buttonstyle/bottombuttonstyle.xaml" />
+        <ResourceDictionary Source="/SunEyeVision.Plugin.Wpf;component/Themes/Native/Composition/SharedStyles/checkboxstyle/checkboxstyle.xaml" />
+        <x:StaticExtension Member="Lang:LocalizationResourceDictionary.Instance" />
+      </ResourceDictionary.MergedDictionaries>
+    </ResourceDictionary>
+  </FrameworkElement.Resources>
+  <Grid>
+    <Grid.RowDefinitions>
+      <RowDefinition Height="*" />
+      <RowDefinition Height="32" />
+    </Grid.RowDefinitions>
+    <StackPanel Grid.Row="0" Margin="30,3,30,0" VerticalAlignment="Center">
+      <TextBlock Text="{DynamicResource Lang_LockingTips}" TextWrapping="Wrap" FontSize="12" />
+    </StackPanel>
+    <Border Grid.Row="1" BorderThickness="0" Background="#E4E5E7">
+      <Grid>
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="auto" />
+          <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+        <CheckBox Grid.Column="0" Content="{DynamicResource 不再显示}" HorizontalAlignment="Left" Margin="10,0,0,0" Style="{StaticResource CheckBoxStyle1}" FontSize="12" Height="26" IsChecked="{Binding IsNotifyLock, ElementName=baseWindow, Mode=TwoWay}" />
+        <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right">
+          <Button x:Name="btnOK" FontSize="12" Style="{StaticResource BottomButtonStyle}" Content="{DynamicResource Yes}" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" Height="24" Width="60" Margin="0,0,10,0" HorizontalAlignment="Right" VerticalAlignment="Center" Click="btnOK_Click" />
+          <Button x:Name="btnNO" FontSize="12" Style="{StaticResource BottomButtonStyle}" Content="{DynamicResource No}" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" Height="24" Width="60" Margin="0,0,10,0" HorizontalAlignment="Right" VerticalAlignment="Center" Click="btnNO_Click" />
+        </StackPanel>
+      </Grid>
+    </Border>
+  </Grid>
+</controls:BaseWindow>

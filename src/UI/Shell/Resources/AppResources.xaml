@@ -6,7 +6,7 @@
                     xmlns:base="clr-namespace:SunEyeVision.UI.Themes.Base">
 
     <ResourceDictionary.MergedDictionaries>
-        <ResourceDictionary Source="/SunEyeVision.UI;component/Resources/Branding/Logo.xaml"/>
+        <ResourceDictionary Source="/SunEyeVision.Plugin.Wpf;component/Themes/Branding/Logo.xaml"/>
 
         
 

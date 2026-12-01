@@ -7,7 +7,7 @@ using SunEyeVision.SourceCommon.GateWay.Localization;
 using SunEyeVision.SourceCommon.Utility;
 using SunEyeVision.SourceCommon.Utility.SingleInstance;
 
-namespace SunEyeVision.Plugin.Wpf.Native.Shell.AppData;
+namespace SunEyeVision.Plugin.Wpf.Native.Shell.ApplicationData;
 
 public class AppData
 {

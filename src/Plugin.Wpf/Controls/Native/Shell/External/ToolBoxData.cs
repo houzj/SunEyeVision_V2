@@ -269,7 +269,7 @@ public class ToolBoxData : NotifyPropertyChangedBase
 	{
 		LogHelper.Info("ToolBoxData.LoadData(start)");
 		ToolBoxItemData toolBoxItemData = new ToolBoxItemData();
-		string modulesDir = SunEyeVision.Plugin.Wpf.Native.Shell.AppData.AppData.ModulesDir;
+		string modulesDir = SunEyeVision.Plugin.Wpf.Native.Shell.ApplicationData.AppData.ModulesDir;
 		DirectoryInfo directoryInfo = new DirectoryInfo(modulesDir);
 		DirectoryInfo[] directories = directoryInfo.GetDirectories();
 		DirectoryInfo[] array = directories;

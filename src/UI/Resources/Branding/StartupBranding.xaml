@@ -3,7 +3,7 @@
                     xmlns:po="http://schemas.microsoft.com/winfx/2006/xaml/presentation/options">
     <!-- 复用应用正式品牌图形，避免欢迎页出现与产品标识不一致的占位标记。 -->
     <ResourceDictionary.MergedDictionaries>
-        <ResourceDictionary Source="/SunEyeVision.UI;component/Resources/Branding/Logo.xaml"/>
+        <ResourceDictionary Source="/SunEyeVision.Plugin.Wpf;component/Themes/Branding/Logo.xaml"/>
     </ResourceDictionary.MergedDictionaries>
     <!-- Local to the two startup windows; independent of the main application theme. -->
     <SolidColorBrush x:Key="Startup.Background" Color="#121518"/>

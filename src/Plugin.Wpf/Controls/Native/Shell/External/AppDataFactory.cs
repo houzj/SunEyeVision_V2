@@ -2,7 +2,7 @@ using System;
 using System.IO;
 using SunEyeVision.SourceCommon.Utility;
 
-namespace SunEyeVision.Plugin.Wpf.Native.Shell.AppData;
+namespace SunEyeVision.Plugin.Wpf.Native.Shell.ApplicationData;
 
 public static class AppDataFactory
 {

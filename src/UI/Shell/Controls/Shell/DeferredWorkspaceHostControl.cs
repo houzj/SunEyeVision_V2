@@ -31,6 +31,9 @@ public sealed class DeferredWorkspaceHostControl : ContentControl
 
         // D1 验证开关：SUNEYE_CANVAS=native 时用原厂画布替换可见内容（自研控件仍初始化，
         // 保证 GetCurrentWorkflowCanvas 等宿主 API 可用）；默认保持自研画布。
+        System.IO.File.AppendAllText(
+            System.IO.Path.Combine(System.IO.Path.GetTempPath(), "suneye-canvas-flag.txt"),
+            DateTime.Now.ToString("O") + " SUNEYE_CANVAS=[" + Environment.GetEnvironmentVariable("SUNEYE_CANVAS") + "] native=" + IsNativeCanvasRequested() + Environment.NewLine);
         if (IsNativeCanvasRequested())
         {
             var native = new SunEyeVision.Plugin.Wpf.Native.Input.WorkspaceControls.MainViewControl

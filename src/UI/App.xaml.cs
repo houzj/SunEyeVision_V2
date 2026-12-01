@@ -188,12 +188,10 @@ public partial class App : System.Windows.Application
 
                 // 参数行是「隐式 DataTemplate（按 DataType 匹配）」：把迁移过来的参数页资源字典挂进作用域，
                 // 字段才会渲染成下拉框/数值框等真实控件，而不是退化为文本。
+                // 只加载完整原厂模板（3994 行），避免与管理器里的 309 行精简版互相覆盖 mydt/ParamObject。
                 string[] dictionaries =
                 {
-                    "/SunEyeVision.Plugin.Wpf;component/Themes/Native/Composition/ParameterPresentation/resourcedictionaries/ParamRowDataTemplates.xaml",
-                    "/SunEyeVision.Plugin.Wpf;component/Themes/Native/Composition/SharedStyles/configuration/ConfigurationControls.xaml",
-                    "/SunEyeVision.Plugin.Wpf;component/Themes/Combo.xaml",
-                    "/SunEyeVision.Plugin.Wpf;component/Themes/FieldStyles.xaml"
+                    "/SunEyeVision.Plugin.Wpf;component/Themes/Native/Composition/ParameterPresentation/styles/paramusercontroldatatemplate.xaml"
                 };
                 foreach (string dictionaryPath in dictionaries)
                 {

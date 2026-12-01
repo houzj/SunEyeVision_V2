@@ -94,8 +94,19 @@ public static partial class PlatformKernel
 	/// <summary>未实现：原厂内核导出 <c>IMVS_GetPlatformDetailedInfo</c>。</summary>
 	public static int IMVS_GetPlatformDetailedInfo(IntPtr handle, ref ImvsSdkDefine.IMVS_PLATFORM_DETAILED_INFO stPlatformInfo) => throw KernelNotSupportedException.For(nameof(IMVS_GetPlatformDetailedInfo));
 
-	/// <summary>未实现：原厂内核导出 <c>IMVS_GetAutoLoadSolution</c>。</summary>
-	public static int IMVS_GetAutoLoadSolution(IntPtr handle, ref ImvsSdkDefine.IMVS_AUTO_LOAD_SOLUTION_INFO stSolInfo) => throw KernelNotSupportedException.For(nameof(IMVS_GetAutoLoadSolution));
+	/// <summary>
+	/// 原厂内核导出 <c>IMVS_GetAutoLoadSolution</c>：查询启动时是否自动加载方案。
+	/// 语义依据：调用点 <c>SystemConfigManager.cs:218-226</c> 只看 <c>nIfAutoLoad == 1</c>；
+	/// 本方 <c>App.config</c> 中 <c>IsAutoLoadPath=False</c>（原厂 VisionMaster.exe.config:78），即不自动加载。
+	/// 结构体含定长数组字段，必须初始化，否则调用方读取会 NRE。
+	/// </summary>
+	public static int IMVS_GetAutoLoadSolution(IntPtr handle, ref ImvsSdkDefine.IMVS_AUTO_LOAD_SOLUTION_INFO stSolInfo)
+	{
+		stSolInfo.nIfAutoLoad = 0;
+		stSolInfo.strSolutionPath ??= new byte[780];
+		stSolInfo.strPassWord ??= new byte[32];
+		return 0;
+	}
 
 	/// <summary>未实现：原厂内核导出 <c>IMVS_SetAutoLoadSolution</c>。</summary>
 	public static int IMVS_SetAutoLoadSolution(IntPtr handle, ref ImvsSdkDefine.IMVS_AUTO_LOAD_SOLUTION_INFO stSolInfo) => throw KernelNotSupportedException.For(nameof(IMVS_SetAutoLoadSolution));

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 本方程序集（SunEyeVision.Plugin.Wpf）的参数行模板契约文件。
+     原厂机制（Apps.XmlUI ParamUserControl.xaml.cs:59-72）：行对象所属程序集若非参数模型程序集，
+     动态合并 /{程序集};component/DataTemplate/ParamUserControlDataTemplate.xaml。
+     NativeParameterRow（自研声明参数行）位于本程序集，模板按此契约提供：
+     DeclaredParameterRow 行模板 + 既有 ParamRowDataTemplates 键集。 -->
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <ResourceDictionary.MergedDictionaries>
+    <ResourceDictionary Source="/SunEyeVision.Plugin.Wpf;component/Themes/Native/Composition/ParameterPresentation/resourcedictionaries/ParamRowDataTemplates.xaml"/>
+  </ResourceDictionary.MergedDictionaries>
+  <DataTemplate x:Key="DeclaredParameterRow">
+    <ContentPresenter Content="{Binding View}"/>
+  </DataTemplate>
+</ResourceDictionary>

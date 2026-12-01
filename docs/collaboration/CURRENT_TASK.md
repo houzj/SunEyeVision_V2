@@ -1,5 +1,15 @@
 > 任务清单已于 2026-12-01 重整到 [`TASK_BOARD.md`](TASK_BOARD.md)：本文件只保留当前批次摘要，完整任务（含编号、依赖、验收口径）在任务板维护。
 
+**2026-12-01 P0-3 前置·参数页渲染断点已修复（原厂 XML 参数行 → 真实控件）**：
+
+- 根因：迁移件 `ParamUserControl` 被改写为只认自研 `NativeParameterRow` 的 `TryFindResource` 模板选择；原厂 XmlParser 行对象取不到键 → ContentTemplate=null → 参数行显示 ToString 文本。原厂版 `UserTempConverter`（惰性加载 3994 行基座模板）早已在仓但未接线，`globalresources.xaml.pending` 里的 `userTempConverter` 资源行也未落地。
+- 修复（对齐原厂 `Apps.XmlUI.ParamUserControl.xaml.cs` 整类）：
+  - `ParamUserControl.xaml.cs`：还原 `SetDefaultBinding`（DisplayType 绑定 + UserTempConverter）、`ExternDisplayType`、`OnPropertyChanged` 按行对象程序集动态合并 `/{程序集};component/DataTemplate/ParamUserControlDataTemplate.xaml`（排除 `SunEyeVision.SourceParameter`＝原厂排除 Apps.XmlParser、WindowsBase）；保留行选中命令的代码触发适配。
+  - `GlobalResources.xaml`：补 `<local:UserTempConverter x:Key="userTempConverter"/>`（原厂 `globalresources.xaml:9`）。
+  - 新增 `src/Plugin.Wpf/DataTemplate/ParamUserControlDataTemplate.xaml`：本程序集行模板契约（合并精简版 ParamRowDataTemplates + `DeclaredParameterRow` 行模板），保证自研声明参数链（`DeclaredFieldsView`/`NativeRoiScene`）不回退。
+- 验证：`--params-probe`（ImageSourceModule + 原厂 AlgorithmTab.xml）参数行由「Enumeration ImageSourceType Lang_ImgSoc」文本变为真实控件（图像源/像素格式组合框、显示图像名称/拼接使能开关，agent-desktop 快照 `s17ikx4t10my5n` 取证）；UI Release 构建 0 错误；`Scope=Framework` 202/206 通过，4 失败经 stash 基线对照确认为存量（节点图标路径×2、参数窗口 ContextMenu、Blob ROI 命令，与本次改动无关）。
+- 账本修正：P0-1（切默认路径到原厂壳）实际早已完成并经用户验收，任务板漏记已回填。
+
 **2026-12-01 P1 方案持久化（.Sev 保存/加载/关闭）已完成**：
 
 | 导出 | 实现 | 依据 |

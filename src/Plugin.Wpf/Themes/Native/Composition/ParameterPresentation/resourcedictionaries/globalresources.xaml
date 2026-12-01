@@ -6,6 +6,7 @@
 </ResourceDictionary.MergedDictionaries>
 <SolidColorBrush x:Key="ListBorder" Color="#828790"/>
 <BooleanToVisibilityConverter x:Key="bool2VisibilityConverter"/>
+<local:UserTempConverter x:Key="userTempConverter"/>
 <local:ItemCheckConverter x:Key="CheckConverter"/>
 <local:LeftWidthConverter x:Key="LeftWidthConverter"/>
 <CollectionViewSource x:Key="src" IsLiveGroupingRequested="True" Source="{Binding Collection}"><CollectionViewSource.GroupDescriptions><PropertyGroupDescription PropertyName="GroupName"/></CollectionViewSource.GroupDescriptions></CollectionViewSource>

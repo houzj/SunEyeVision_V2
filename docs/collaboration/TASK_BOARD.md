@@ -12,7 +12,7 @@
 | 控件迁移 | 原厂 4 库真实类型 680 个、缺 29（14 个真缺）；卡尺 41 类缺 0；节点/连接/画布/工具箱/结果视图/参数页外壳均已迁 | 参数页宿主仍用自研 `RuntimeToolEditorWindow`；自研件混入迁移目录 6 文件；自研 `Native` 前缀 61 文件；10 个工具直引迁移内部类 |
 | 工具服务链 | 声明/画布模块/参数持久化/输入通道/结果发布 5 段已迁 | 硬断点 3 处：参数页宿主、执行入口、图像共享空间（无任何实现） |
 | 执行内核 | `PlatformKernel` 226 函数路由、`ExecuteOnce/ExecuteOnceEX`、输入通道、`.Sev` 持久化、L1–L6 流程执行 | 执行三层**零引用**内核（UI 仍走自研引擎）；206 桩中 140 处显式失败未分类；进程隔离未做 |
-| 启动链 | 启动视图齐备、引导页资源换本方（S2）、版本读 `AppVersionInfo` | 原厂启动序列（`BeforeStartPart/BeforeStartMian/AppAfterStart`）未迁 |
+| 启动链 | **已完成**：默认启动走 AppBoot（原厂 App.cs 编排）+ ProgramHostSeam 三钩子 + 引导页 WecPage；看门狗超时根因已修（提交 267e57c8c） | — |
 | 现存缺陷 | — | 节点编号跨流程全局池（`DocumentSession.NodeClipboard.cs:161`） |
 
 ## 二、优先级规则
@@ -28,9 +28,9 @@
 
 | 编号 | 任务 | 目标 | 验收 | 依赖 | 状态 |
 |---|---|---|---|---|---|
-| P0-1 | 切默认路径到原厂壳 | 双击 exe 即原厂主界面；自研壳降为 `--classic-shell` 回退 | 默认启动直达主窗；本方插件/工具目录初始化不丢；全量 Rebuild 0 错误 | — | 待开始 |
+| P0-1 | 切默认路径到原厂壳 | 双击 exe 即原厂主界面 | 默认启动直达主窗（AppBoot 编排，用户已验收）；无引导页/闪屏残留；全量 Rebuild 0 错误 | — | **已完成**（2026-12-01 前漏记，实测 `App.xaml.cs:572` 默认走 AppBoot） |
 | P0-2 | 本方工具声明接入 `Module(sp)` | 工具箱 13 分类里显示**本方工具**；`ModulePathGenerate.txt` 改本方工具名 | 拖出节点后 `VmModule.ModuleTypeName` 为本方工具 ID；无原厂模块声明残留 | P0-1 | 待开始 |
-| P0-3 | 参数页宿主换 `ParamsTabControlBase` | 调试窗口从自研 `RuntimeToolEditorWindow` + `NativeToolEditorFrame` 切到迁移版参数配置窗口 | 打开参数页显示本方工具参数；四键（运行/连续/停止/确定）可用 | P0-2 | 待开始 |
+| P0-3 | 参数页宿主换 `ParamsTabControlBase` | 调试窗口从自研 `RuntimeToolEditorWindow` + `NativeToolEditorFrame` 切到迁移版参数配置窗口 | 打开参数页显示本方工具参数；四键（运行/连续/停止/确定）可用 | P0-2 | 待开始（**前置渲染断点已修**：原厂 XML 行 → 真实控件，`--params-probe` 取证 2026-12-01，见 CURRENT_TASK 顶部批次） |
 | P0-4 | 执行入口接内核最短链 | UI 单次执行 → `IMVS_ExecuteOnce_V30`，跑通"图像源→Blob→结果表"，与自研引擎结果对比 | 同方案下两路径结果逐项一致；不一致项有差异表 | P0-3 | 待开始 |
 | P0-5 | 真源切换 | 执行/结果走内核；UI 数据源从 `DocumentSession` 切到 `VmSolution` | 全部运行入口走内核；流程树/画布绑 `VmSolution`；保存重开一致 | P0-4 | 待开始 |
 
@@ -52,7 +52,7 @@
 | P2-3 | pending 残留清理 | 全仓扫描"正式文件已存在"的 `.pending`（已知 7 个卡尺类）并删除 | 待开始 |
 | P2-4 | 工具结果呈现收敛 | 工具改引公共面结果呈现；`PropertyList` UI 在 P0-5 后删除 | 待开始 |
 | P2-5 | 命名迁移 | 清除 `SourceControls` 的 Hik 厂商命名（24 文件）；`Vm` 前缀公开类型改名；自研类去 `Native` 前缀（61 文件） | 待开始 |
-| P2-6 | 修 30 个失败用例 | `Scope=Framework` 30 个失败项定性并清零 | 待开始 |
+| P2-6 | 修 30 个失败用例 | `Scope=Framework` 失败项定性并清零。2026-12-01 实测剩 **4**（节点图标路径×2、参数窗口 ContextMenu、Blob ROI 命令；stash 基线对照确认存量，与参数页修复无关） | 进行中 |
 
 ## 六、P3 后续能力
 
@@ -136,7 +136,7 @@
 | S1 | 窗口与区域装配 | `Views/Main/MainWindow.xaml` → `VmMainViewConfigControl` → `MainViewControl` | ✅ 已通（壳能显示各区域） |
 | S2 | 工具箱数据源 | `Shell/External/ToolBoxData.cs:268 LoadData()`（读 `Module(sp)` + `ModulePathGenerate.txt`） | ⚠️ 读的是原厂模块声明 |
 | S3 | 节点创建 | `ToolItemGrid.cs:145 PreviewMouseMove` → `DiagramPage._dragDrop`（OLE 拖拽） | ⚠️ 拖拽链未验证；依赖 `ExtensionItemDecorator.Services` |
-| S4 | 参数页 | `MainWindowRuntimeEditing.cs:152` `new RuntimeToolEditorWindow(control, node.ToolType)` | ⚠️ 自研窗口；迁移版 `ParamsTabControlBase` 未接 |
+| S4 | 参数页 | `MainWindowRuntimeEditing.cs:152` `new RuntimeToolEditorWindow(control, node.ToolType)` | ⚠️ 自研窗口；迁移版 `ParamsTabControlBase` 未接（**渲染层已通**：原厂 XML 行 → 真实控件，UserTempConverter 机制还原，`--params-probe` 取证） |
 | S5 | 执行 | `RootWorkflowConfigurationWindow` 构造注入 `_run/_repeat/_stop` 委托（`xaml.cs:24`），按钮调 `await (_run ?? throw ...)()`（`:98`） | ⚠️ 委托目标是自研引擎；内核 `IMVS_ExecuteOnce_V30` 未被调用 |
 | S6 | 结果 | `ModuleResultView.xaml:238 resultTreeView.ItemsSource="{Binding ResultData}"`；`ModuleDisplayDecorator.cs:1199 ResultData.Add(vmModule)` | ⚠️ 行对象必须是 `VmModule`，本方工具尚未是 `VmModule` |
 

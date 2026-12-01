@@ -312,7 +312,6 @@
                   </TabItem>
                   <TabItem Name="SendTab" Width="100" Height="36" Style="{StaticResource NorTablItemStyle}" HorizontalAlignment="Right" Header="{Lang:LangResource 发送数据}" Visibility="{Binding CurCommDeviceA.IsAddress, Converter={StaticResource booltoBackVisible}}">
                     <Grid Name="gridSendData">
-                      <Grid.RowDefinitions />
                       <Grid>
                         <Grid.RowDefinitions>
                           <RowDefinition Height="*" />

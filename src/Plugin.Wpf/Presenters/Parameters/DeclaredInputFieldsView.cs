@@ -11,7 +11,7 @@ using NativeHost=SunEyeVision.Plugin.Wpf.Native.Composition.ParameterPresentatio
 namespace SunEyeVision.Plugin.Wpf.Presenters.Parameters;
 
 /// <summary>Original grouped input rows, without an inner scroll owner.
-/// The accepting settings view owns this composition; field values remain host-owned.</summary>
+/// The accepting settings view owns this composition; element values remain host-owned.</summary>
 public sealed class DeclaredInputFieldsView : NativeHost, INativeInputComposition, IRoiInputAccess
 {
     private readonly NativeParameterPage _page=new();
@@ -36,9 +36,9 @@ public sealed class DeclaredInputFieldsView : NativeHost, INativeInputCompositio
     // VM's CustomVisible branches only participate in validation while their
     // projected row is active. Assist/ROI compositions own the hidden branches
     // and expose the active branch through their own commit contract.
-    private bool IsActive(DeclaredFieldRow field)
-        => !_movedFields.ContainsKey(field.FieldId) && !_externallyValidatedFields.Contains(field.FieldId)
-            && field.Visibility == Visibility.Visible && field.IsEnabled;
+    private bool IsActive(DeclaredFieldRow element)
+        => !_movedFields.ContainsKey(element.FieldId) && !_externallyValidatedFields.Contains(element.FieldId)
+            && element.Visibility == Visibility.Visible && element.IsEnabled;
     /// <summary>Transfers validation ownership to an original composite such as Blob Assist.</summary>
     public void MarkExternallyValidated(IEnumerable<string> fieldIds)
     {
@@ -52,10 +52,10 @@ public sealed class DeclaredInputFieldsView : NativeHost, INativeInputCompositio
     /// </summary>
     public bool ContainsField(string fieldId) => _fieldRows.ContainsKey(fieldId);
 
-    public bool HasInvalidInput=>_fields.Any(field=>IsActive(field)&&field.HasInvalidText);
-    public string? InvalidInputDiagnostic=>_fields.FirstOrDefault(field=>IsActive(field)&&field.HasInvalidText)?.Error;
-    public string InvalidInputFieldIds=>string.Join(",",_fields.Where(field=>IsActive(field)&&field.HasInvalidText).Select(field=>field.FieldId));
-    public bool HasPendingEdits=>_fields.Any(field=>IsActive(field)&&field.HasPendingEdits);
+    public bool HasInvalidInput=>_fields.Any(element=>IsActive(element)&&element.HasInvalidText);
+    public string? InvalidInputDiagnostic=>_fields.FirstOrDefault(element=>IsActive(element)&&element.HasInvalidText)?.Error;
+    public string InvalidInputFieldIds=>string.Join(",",_fields.Where(element=>IsActive(element)&&element.HasInvalidText).Select(element=>element.FieldId));
+    public bool HasPendingEdits=>_fields.Any(element=>IsActive(element)&&element.HasPendingEdits);
     public event Action? Changed;
     public void SetFieldRowsVisibility(IEnumerable<string> fieldIds,bool visible)
     {
@@ -67,18 +67,18 @@ public sealed class DeclaredInputFieldsView : NativeHost, INativeInputCompositio
         {
             if(!_fieldRows.TryGetValue(id,out var row))continue;
             row.View!.Visibility=visible?Visibility.Visible:Visibility.Collapsed;
-            if(!visible)_fields.Single(field=>field.FieldId==id).RetireInteractions();
+            if(!visible)_fields.Single(element=>element.FieldId==id).RetireInteractions();
         }
         SetRows(_page.Rows);
     }
     public IReadOnlyList<NumericModelReadResult> ReadNumericModels(NumericModelReadScope scope,string? fieldId,bool pageKnown,bool currentPage,Func<bool> current,
         IReadOnlyDictionary<string,ConstantSetting?>? currentValues=null)
     {
-        var candidates=_fields.Where(field=>IsActive(field)&&(scope==NumericModelReadScope.Field?field.FieldId==fieldId:field.HasNumericModel)).ToArray();
+        var candidates=_fields.Where(element=>IsActive(element)&&(scope==NumericModelReadScope.Field?element.FieldId==fieldId:element.HasNumericModel)).ToArray();
         if(scope==NumericModelReadScope.CurrentPage&&!currentPage)
-            return pageKnown?Array.Empty<NumericModelReadResult>():Array.AsReadOnly(candidates.Select(field=>new NumericModelReadResult(field.FieldId,NumericModelReadStatus.NotApplicable,"输入组合未声明可证明的页面归属。" )).ToArray());
-        return Array.AsReadOnly(candidates.Select(field=>field.ReadNumericModel(()=>!_disposed&&current(),
-            currentValues is not null&&currentValues.TryGetValue(field.FieldId,out var value)?()=>value:null)).ToArray());
+            return pageKnown?Array.Empty<NumericModelReadResult>():Array.AsReadOnly(candidates.Select(element=>new NumericModelReadResult(element.FieldId,NumericModelReadStatus.NotApplicable,"输入组合未声明可证明的页面归属。" )).ToArray());
+        return Array.AsReadOnly(candidates.Select(element=>element.ReadNumericModel(()=>!_disposed&&current(),
+            currentValues is not null&&currentValues.TryGetValue(element.FieldId,out var value)?()=>value:null)).ToArray());
     }
     public DeclaredInputFieldsView(ToolSchema schema,Func<Port,ParameterSetting> read,
         Action<Port,ParameterSetting> write,ReferenceFieldOptions references,
@@ -99,8 +99,8 @@ public sealed class DeclaredInputFieldsView : NativeHost, INativeInputCompositio
                 return;
             }
             var declarations=presentation.Fields
-                .Select(field=>(Field:field,Port:schema.Inputs.Single(port=>port.Id==field.FieldId),
-                    Section:field.Layout?.Section??throw new ArgumentException("Input section is required."))).ToArray();
+                .Select(element=>(Field:element,Port:schema.Inputs.Single(port=>port.Id==element.FieldId),
+                    Section:element.Layout?.Section??throw new ArgumentException("Input section is required."))).ToArray();
             if(declarations.Select(item=>item.Port.Id).Distinct(StringComparer.Ordinal).Count()!=declarations.Length)
                 throw new ArgumentException("Duplicate input presentation.");
             Style=(Style)FindResource("ParamListViewStyleNoScro");
@@ -109,13 +109,13 @@ public sealed class DeclaredInputFieldsView : NativeHost, INativeInputCompositio
             foreach(var group in declarations.GroupBy(item=>item.Section))
             {
                 var metadata=new NativeParameterGroup(group.Key);
-                foreach(var (field,port,_) in group)
+                foreach(var (element,port,_) in group)
                 {
                     var editor=new DeclaredFieldRow(port with{EditModes=FieldEditModes.Reference},
-                        field.DisplayName,read(port),setting=>write(port,setting),references,formatReference:format,
-                        presentation:field,allowUnboundReference:!port.Required||schema.WorkflowImageInputId==port.Id);
+                        element.DisplayName,read(port),setting=>write(port,setting),references,formatReference:format,
+                        presentation:element,allowUnboundReference:!port.Required||schema.WorkflowImageInputId==port.Id);
                     _fields.Add(editor);
-                    _inputFields.Add(new NativeInputField(field.FieldId, field.Layout?.Section ?? throw new ArgumentException("Input section is required."), field.Order, port, field, editor));
+                    _inputFields.Add(new NativeInputField(element.FieldId, element.Layout?.Section ?? throw new ArgumentException("Input section is required."), element.Order, port, element, editor));
                     if(port.Id==schema.WorkflowImageInputId)
                         editor.UseImageSourceSelector(()=>references.ReadCandidates(port));
                     var row=new NativeParameterRow(metadata,editor,()=>editor.NativeItemState,
@@ -134,17 +134,17 @@ public sealed class DeclaredInputFieldsView : NativeHost, INativeInputCompositio
     }
     ParameterSetting IRoiInputAccess.Read(string fieldId)=>ReadUnpresentedInput(fieldId);
     void IRoiInputAccess.Write(string fieldId,ParameterSetting setting)=>WriteUnpresentedInput(fieldId,setting);
-    /// <summary>A tool's nonvisual pure-value input uses the same formal owner callbacks; no extra field state is retained.</summary>
+    /// <summary>A tool's nonvisual pure-value input uses the same formal owner callbacks; no extra element state is retained.</summary>
     public ParameterSetting ReadUnpresentedInput(string id)
     {
         ObjectDisposedException.ThrowIf(_disposed,this);
         var port=Unpresented(id);return _read(port);
     }
-    /// <summary>Project a field changed by an accepted owner edit without proposing a second edit.</summary>
+    /// <summary>Project a element changed by an accepted owner edit without proposing a second edit.</summary>
     public void RefreshInputProjection(string id,ConstantSetting? defaultWhenUnset=null)
     {
         ObjectDisposedException.ThrowIf(_disposed,this);
-        var row = _fields.Single(field => field.FieldId == id);
+        var row = _fields.Single(element => element.FieldId == id);
         var state = row.StateForHost;
         ParameterSetting ReadAccepted()
         {
@@ -165,7 +165,7 @@ public sealed class DeclaredInputFieldsView : NativeHost, INativeInputCompositio
     /// </summary>
     public string? WorkflowImageInputId => _schema.WorkflowImageInputId;
     /// <summary>Creates a real declared input editor for a tool's original composite layout.
-    /// The view retains the editor and the same host write/reference callbacks; no second field owner is created.</summary>
+    /// The view retains the editor and the same host write/reference callbacks; no second element owner is created.</summary>
     public DeclaredFieldRow ComposeInputEditor(string id,string label,bool numericSequence=false,bool imageSource=false,ConstantSetting? defaultWhenUnset=null,
         bool referenceOnly=false,NativeIntegerRadioOptions? integerRadioOptions=null, bool showClearButton=true)
     {
@@ -174,13 +174,13 @@ public sealed class DeclaredInputFieldsView : NativeHost, INativeInputCompositio
         // 对齐原厂"节点唯一"语义：原厂节点树（NameValueItem）按 id 唯一存在，
         // 切页只是重新呈现节点，从不重建节点。因此同一字段的编辑器实例也必须唯一——
         // 重复请求返回已有实例，而不是抛异常（否则页面重建必然失败）。
-        var existing=_fields.FirstOrDefault(field=>field.FieldId==id);
+        var existing=_fields.FirstOrDefault(element=>element.FieldId==id);
         if(existing is not null)
         {
             if(_fieldRows.ContainsKey(id)) return TakeField(id);
             return existing;
         }
-        if(_schema.Presentation!.Fields.Any(field=>field.FieldId==id))
+        if(_schema.Presentation!.Fields.Any(element=>element.FieldId==id))
             throw new ArgumentException("输入已有编辑器。");
         var value = _read(port);
         ObjectDisposedException.ThrowIf(_disposed,this);
@@ -200,7 +200,7 @@ public sealed class DeclaredInputFieldsView : NativeHost, INativeInputCompositio
             ObjectDisposedException.ThrowIf(_disposed,this);
             if(imageSource)editor.UseImageSourceSelector(()=>_references.ReadCandidates(port));
             ObjectDisposedException.ThrowIf(_disposed,this);
-            if(_fields.Any(field=>field.FieldId==id))throw new InvalidOperationException("输入编辑器在创建期间已被安装。");
+            if(_fields.Any(element=>element.FieldId==id))throw new InvalidOperationException("输入编辑器在创建期间已被安装。");
             _fields.Add(editor);
             return editor;
         }
@@ -228,7 +228,7 @@ public sealed class DeclaredInputFieldsView : NativeHost, INativeInputCompositio
     private Port Unpresented(string id)
     {
         var port=_schema.Inputs.SingleOrDefault(port=>port.Id==id)??throw new ArgumentException("输入未声明。");
-        if(_schema.Presentation!.Fields.Any(field=>field.FieldId==id)||port.Type.Shape==ValueShape.Resource
+        if(_schema.Presentation!.Fields.Any(element=>element.FieldId==id)||port.Type.Shape==ValueShape.Resource
             ||port.EditModes!=FieldEditModes.Constant)throw new ArgumentException("此入口仅供未呈现的纯值常量输入。");
         return port;
     }
@@ -246,13 +246,13 @@ public sealed class DeclaredInputFieldsView : NativeHost, INativeInputCompositio
         }
         catch {row.Dispose();throw;}
     }
-    /// <summary>Move an input visual to its associated settings row; this host retains its field ownership.</summary>
+    /// <summary>Move an input visual to its associated settings row; this host retains its element ownership.</summary>
     public DeclaredFieldRow TakeField(string fieldId)
     {
         ObjectDisposedException.ThrowIf(_disposed,this);
         if(_movedFields.TryGetValue(fieldId,out var moved))return moved;
         if(!_fieldRows.Remove(fieldId,out var row))throw new ArgumentException("输入字段不存在或已移出。",nameof(fieldId));
-        var editor=_fields.Single(field=>field.FieldId==fieldId);
+        var editor=_fields.Single(element=>element.FieldId==fieldId);
         var handler=_handlers.Single(item=>ReferenceEquals(item.Field,editor));
         editor.Changed-=handler.Handler;_handlers.Remove(handler);
         _page.Rows.Remove(row);row.Dispose();
@@ -262,24 +262,24 @@ public sealed class DeclaredInputFieldsView : NativeHost, INativeInputCompositio
     public bool TryValidate(out string error)
     {
         ObjectDisposedException.ThrowIf(_disposed,this);
-        foreach(var field in _fields.Where(IsActive))
+        foreach(var element in _fields.Where(IsActive))
         {
-            if(field.TryCommitPending())continue;
-            error=field.Error.Length==0?"输入参数未能提交。":field.Error;
+            if(element.TryCommitPending())continue;
+            error=element.Error.Length==0?"输入参数未能提交。":element.Error;
             return false;
         }
-        error=_fields.FirstOrDefault(field=>IsActive(field)&&field.HasInvalidText)?.Error??"";
+        error=_fields.FirstOrDefault(element=>IsActive(element)&&element.HasInvalidText)?.Error??"";
         return error.Length==0;
     }
     public void Dispose()
     {
         if(_disposed)return;_disposed=true;
         var cleanup=new List<Action>();
-        foreach(var (field,handler) in _handlers)cleanup.Add(()=>field.Changed-=handler);
+        foreach(var (element,handler) in _handlers)cleanup.Add(()=>element.Changed-=handler);
         _handlers.Clear();
         cleanup.Add(()=>SetRows(null));cleanup.Add(_page.Dispose);
         cleanup.AddRange(_additionalContents.Select(content=>(Action)content.Dispose));_additionalContents.Clear();_fieldRows.Clear();
-        cleanup.AddRange(_fields.Select(field=>(Action)field.Dispose));
+        cleanup.AddRange(_fields.Select(element=>(Action)element.Dispose));
         cleanup.Add(()=>Changed=null);
         _inputFields.Clear();_movedFields.Clear();_externallyValidatedFields.Clear();_referenceOnlyFields.Clear();
         cleanup.Add(()=>{BindingOperations.ClearBinding(this,ChildLeftWidthProperty);BindingOperations.ClearBinding(this,ChildMarginProperty);BindingOperations.ClearBinding(this,ChildHeaderMarginProperty);});

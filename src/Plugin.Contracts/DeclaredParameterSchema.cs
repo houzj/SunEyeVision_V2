@@ -233,8 +233,8 @@ public sealed class DeclaredParameterSchema
     public IReadOnlyList<string> InputIds => _inputs.Keys.ToArray();
 
     public IReadOnlyDictionary<string, string> BindingNames => _fields.Values
-        .Where(field => Boolean(field, "allowReference"))
-        .ToDictionary(field => FieldId(field, "fieldId"), field => Required(field, "bindingName"), StringComparer.Ordinal);
+        .Where(element => Boolean(element, "allowReference"))
+        .ToDictionary(element => FieldId(element, "fieldId"), element => Required(element, "bindingName"), StringComparer.Ordinal);
 
     public string SettingsFieldId(string property) => _fields.TryGetValue(property, out var field)
         ? FieldId(field, "fieldId")

@@ -98,14 +98,14 @@ public sealed partial class DeclaredFieldsView : UserControl,IDisposable
    RealizePage(_tabKeys[value]);
   }
  }
- public bool HasInvalidActiveFields=>ChoiceReadinessError() is not null||_fields.Any(field=>IsFieldActive(field.FieldId)&&field.HasInvalidText)||AssistCompletenessError() is not null;
+ public bool HasInvalidActiveFields=>ChoiceReadinessError() is not null||_fields.Any(element=>IsFieldActive(element.FieldId)&&element.HasInvalidText)||AssistCompletenessError() is not null;
  public string? InvalidActiveFieldDiagnostic=>ChoiceReadinessError()
-  ??_fields.FirstOrDefault(field=>IsFieldActive(field.FieldId)&&field.HasInvalidText)?.Error
+  ??_fields.FirstOrDefault(element=>IsFieldActive(element.FieldId)&&element.HasInvalidText)?.Error
   ??AssistCompletenessError();
- public string InvalidActiveFieldIds=>string.Join(",",_fields.Where(field=>IsFieldActive(field.FieldId)&&field.HasInvalidText).Select(field=>field.FieldId));
- public bool HasPendingActiveFields=>ChoiceReadinessError() is not null||_fields.Any(field=>IsFieldActive(field.FieldId)&&field.HasPendingEdits)||AssistCompletenessError() is not null;
+ public string InvalidActiveFieldIds=>string.Join(",",_fields.Where(element=>IsFieldActive(element.FieldId)&&element.HasInvalidText).Select(element=>element.FieldId));
+ public bool HasPendingActiveFields=>ChoiceReadinessError() is not null||_fields.Any(element=>IsFieldActive(element.FieldId)&&element.HasPendingEdits)||AssistCompletenessError() is not null;
  internal bool HasPendingActiveFieldsOutside(IReadOnlySet<string> excludedFields)=>ChoiceReadinessError() is not null
-  ||_fields.Any(field=>!excludedFields.Contains(field.FieldId)&&IsFieldActive(field.FieldId)&&(field.HasInvalidText||field.HasPendingEdits))
+  ||_fields.Any(element=>!excludedFields.Contains(element.FieldId)&&IsFieldActive(element.FieldId)&&(element.HasInvalidText||element.HasPendingEdits))
   ||AssistCompletenessError() is not null;
  public IReadOnlyList<DeclaredFieldAccess> Fields=>_fields.AsReadOnly();
  internal IReadOnlyCollection<string> RealizedPageKeys=>Array.AsReadOnly(_builtPages.ToArray());
@@ -219,15 +219,15 @@ public void SuppressFieldRows(IEnumerable<string> fieldIds)
   // Flat-native composition may register a formal input before its declared
   // page is materialized. The row is already queued for that page and will
   // receive its position during the page transaction before PageBuilt runs.
-  // Keep the field identity now so the same input can be addressed by the
+  // Keep the element identity now so the same input can be addressed by the
   // tool-specific composition callback without inventing a second row.
   if(!_positions.ContainsKey(view)&&!_pendingContent.Contains(view))
       throw new ArgumentException("外部字段必须先安装到参数页。",nameof(view));
   _rows.Add(fieldId,view);
   // A tool-specific original composition may have been declared while the
   // page was being built, before FlatNative installed its formal input row.
-  // Replay that field's queued anchor actions now that the real row owns the
-  // field identity. This keeps the original host topology without creating a
+  // Replay that element's queued anchor actions now that the real row owns the
+  // element identity. This keeps the original host topology without creating a
   // second editor or a tool-side fallback visual.
   if(_pendingPageActions.Remove(fieldId,out var actions))
       foreach(var action in actions.ToArray())action();
@@ -268,7 +268,7 @@ public void SuppressFieldRows(IEnumerable<string> fieldIds)
   if(_positions.TryGetValue(view,out var alreadyInstalled)&&ReferenceEquals(alreadyInstalled.Page,page))return;
   EnsureAttachable(view);
   // Reuse declared section metadata. Input-only sections use the same native
-  // group host as settings rows, even when the settings schema has no field in
+  // group host as settings rows, even when the settings schema has no element in
   // that section yet.
   var metadata=_groupMetadata.GetValueOrDefault(metadataKey)
       ?? (metadataKey==pageOrGroup&&index.HasValue&&page.Rows.FirstOrDefault()?.GroupName is {DisplayType:"CategoryNoHead"} existing
@@ -390,18 +390,18 @@ public void SuppressFieldRows(IEnumerable<string> fieldIds)
  {
   if(ChoiceReadinessError() is {} unavailable){error=unavailable;return false;}
   var checkedRanges=new HashSet<FrameworkElement>();
-  foreach(var field in _fields.Where(field=>IsFieldActive(field.FieldId)))
+  foreach(var element in _fields.Where(element=>IsFieldActive(element.FieldId)))
   {
-   var view=field.View;
+   var view=element.View;
    if(view is DeclaredRangeRow&&!checkedRanges.Add(view))continue;
-   if(!field.TryCommitPending())
+   if(!element.TryCommitPending())
    {
-    error=_fields.FirstOrDefault(other=>view is not null&&ReferenceEquals(other.View,view)&&other.HasInvalidText)?.Error??field.Error;
+    error=_fields.FirstOrDefault(other=>view is not null&&ReferenceEquals(other.View,view)&&other.HasInvalidText)?.Error??element.Error;
     if(error.Length==0)error="参数未能提交。";
     return false;
    }
   }
-  error=_fields.FirstOrDefault(field=>IsFieldActive(field.FieldId)&&field.HasInvalidText)?.Error??AssistCompletenessError()??"";return error.Length==0;
+  error=_fields.FirstOrDefault(element=>IsFieldActive(element.FieldId)&&element.HasInvalidText)?.Error??AssistCompletenessError()??"";return error.Length==0;
  }
  public DeclaredFieldsView(IEnumerable<(Port Port,FieldPresentation Presentation,ParameterSetting Value)> fields,
   Action<IReadOnlyDictionary<string,ParameterSetting>> writeDraft,ReferenceFieldOptions? references=null,
@@ -438,20 +438,20 @@ public void SuppressFieldRows(IEnumerable<string> fieldIds)
   Resources.MergedDictionaries.Add(EditorResources.Shared);Background=new SolidColorBrush(Color.FromRgb(242,243,245));Foreground=new SolidColorBrush(Color.FromRgb(102,102,102));FontSize=14;FontWeight=FontWeights.Normal;
   try
   {
-  var all=fields.OrderBy(field=>field.Presentation.Order).ToArray();
-  var declarations=all.ToDictionary(field=>field.Port.Id,StringComparer.Ordinal);
+  var all=fields.OrderBy(element=>element.Presentation.Order).ToArray();
+  var declarations=all.ToDictionary(element=>element.Port.Id,StringComparer.Ordinal);
   _choiceDisplays=choiceDisplays?.ToDictionary(entry=>entry.Key,entry=>entry.Value,StringComparer.Ordinal)??new Dictionary<string,DeclaredChoiceDisplayOptions>(StringComparer.Ordinal);
   foreach(var (id,option) in _choiceDisplays)
   {
-   if(!declarations.TryGetValue(id,out var field)||option is null||field.Presentation.Editor!=FieldEditorKind.Choice)
+   if(!declarations.TryGetValue(id,out var element)||option is null||element.Presentation.Editor!=FieldEditorKind.Choice)
     throw new ArgumentException("枚举展示配置引用了未知或非枚举字段。");
-   option.ValidatePort(field.Port);
+   option.ValidatePort(element.Port);
   }
   if(pageLabelWidths is not null&&pageLabelWidths.Any(entry=>string.IsNullOrWhiteSpace(entry.Key)
       ||!double.IsFinite(entry.Value)||entry.Value<0||entry.Value>500
-      ||!all.Any(field=>(field.Presentation.Layout?.Page??field.Presentation.Group)==entry.Key)))
+      ||!all.Any(element=>(element.Presentation.Layout?.Page??element.Presentation.Group)==entry.Key)))
    throw new ArgumentException("页面标签列宽必须引用已有页面并处于有效范围。",nameof(pageLabelWidths));
-  _groupPresentations=all.ToDictionary(field=>field.Port.Id,field=>field.Presentation,StringComparer.Ordinal);
+  _groupPresentations=all.ToDictionary(element=>element.Port.Id,element=>element.Presentation,StringComparer.Ordinal);
   var paired=new HashSet<string>(StringComparer.Ordinal);
   var radios=integerRadios?.ToDictionary(x=>x.Key,x=>x.Value,StringComparer.Ordinal)??new(StringComparer.Ordinal);
   var assist=ConfigureAssists(declarations,assistCompositions,radios,parentConditions,inlineConstants,imageSources,
@@ -460,9 +460,9 @@ public void SuppressFieldRows(IEnumerable<string> fieldIds)
   foreach(var option in _assists)
   {
    var ids=new[]{option.EnabledFieldId,option.ModeFieldId}.Concat(AssistSources(option)).ToArray();
-   var own=ids.ToHashSet(StringComparer.Ordinal);var anchor=Array.FindIndex(all,field=>field.Port.Id==option.EnabledFieldId);
-   all=all.Take(anchor).Where(field=>!own.Contains(field.Port.Id)).Concat(ids.Select(id=>declarations[id]))
-       .Concat(all.Skip(anchor).Where(field=>!own.Contains(field.Port.Id))).ToArray();
+   var own=ids.ToHashSet(StringComparer.Ordinal);var anchor=Array.FindIndex(all,element=>element.Port.Id==option.EnabledFieldId);
+   all=all.Take(anchor).Where(element=>!own.Contains(element.Port.Id)).Concat(ids.Select(id=>declarations[id]))
+       .Concat(all.Skip(anchor).Where(element=>!own.Contains(element.Port.Id))).ToArray();
   }
   _integerRadios=radios;
   foreach(var option in radios)
@@ -473,17 +473,17 @@ public void SuppressFieldRows(IEnumerable<string> fieldIds)
     throw new ArgumentException("整数单选不能同时声明范围配对或显示弹层。");
   }
   // Validate the complete topology before constructing any original view or subscribing listeners.
-  foreach(var field in all)
+  foreach(var element in all)
   {
-   if(field.Presentation.FieldId!=field.Port.Id)throw new ArgumentException("字段与布局身份不一致。");
-   if(field.Presentation.Layout?.PairWith is not {} id)continue;
-   if(id==field.Port.Id||!declarations.TryGetValue(id,out var other))throw new ArgumentException("配对字段缺失或自引用。");
-   var a=field.Presentation.Layout;var b=other.Presentation.Layout;
-   if(b is null||b.PairWith is not null||!paired.Add(field.Port.Id)||!paired.Add(id))throw new ArgumentException("范围端点重复、形成链或循环。");
-   if(a.Page!=b.Page||a.Section!=b.Section||a.Advanced!=b.Advanced||a.VisibleWhen!=b.VisibleWhen||a.OrVisibleWhen!=b.OrVisibleWhen||field.Presentation.Group!=other.Presentation.Group)
+   if(element.Presentation.FieldId!=element.Port.Id)throw new ArgumentException("字段与布局身份不一致。");
+   if(element.Presentation.Layout?.PairWith is not {} id)continue;
+   if(id==element.Port.Id||!declarations.TryGetValue(id,out var other))throw new ArgumentException("配对字段缺失或自引用。");
+   var a=element.Presentation.Layout;var b=other.Presentation.Layout;
+   if(b is null||b.PairWith is not null||!paired.Add(element.Port.Id)||!paired.Add(id))throw new ArgumentException("范围端点重复、形成链或循环。");
+   if(a.Page!=b.Page||a.Section!=b.Section||a.Advanced!=b.Advanced||a.VisibleWhen!=b.VisibleWhen||a.OrVisibleWhen!=b.OrVisibleWhen||element.Presentation.Group!=other.Presentation.Group)
     throw new ArgumentException("范围两端必须属于相同页面、分组、层级与活动条件。");
    if(a.DialogGroup is not null||b.DialogGroup is not null)throw new ArgumentException("范围与显示弹层组合冲突。");
-   if(field.Port.Type.Shape!=ValueShape.Scalar||field.Port.Type.Scalar is not (ScalarKind.Int64 or ScalarKind.Float64)||field.Port.Type!=other.Port.Type)
+   if(element.Port.Type.Shape!=ValueShape.Scalar||element.Port.Type.Scalar is not (ScalarKind.Int64 or ScalarKind.Float64)||element.Port.Type!=other.Port.Type)
     throw new ArgumentException("原双端范围要求相同数值语义类型。");
    if(a.DecimalPlaces!=b.DecimalPlaces||a.DecimalPlaces is <0 or >9||a.Increment!=b.Increment||!double.IsFinite(a.Increment)||a.Increment<=0)
     throw new ArgumentException("原双端范围无法表达冲突的精度或步长。");
@@ -503,11 +503,11 @@ public void SuppressFieldRows(IEnumerable<string> fieldIds)
   var textOptions=textExpressions?.ToDictionary(pair=>pair.Key,pair=>pair.Value,StringComparer.Ordinal)??new(StringComparer.Ordinal);
   foreach(var (id,option) in textOptions)
   {
-   if(option is null||!declarations.TryGetValue(id,out var field))throw new ArgumentException("文本表达式配置引用未知字段。");
-   option.Validate(field.Port);
+   if(option is null||!declarations.TryGetValue(id,out var element))throw new ArgumentException("文本表达式配置引用未知字段。");
+   option.Validate(element.Port);
    if(paired.Contains(id)||radios.ContainsKey(id)||imageProviders.ContainsKey(id)||_inlineConstants.Contains(id)
-       ||field.Presentation.Layout?.DialogPrimary==true)throw new ArgumentException("文本表达式与其他字段组合冲突。");
-   if(field.Value is ConstantSetting {Value:string text})
+       ||element.Presentation.Layout?.DialogPrimary==true)throw new ArgumentException("文本表达式与其他字段组合冲突。");
+   if(element.Value is ConstantSetting {Value:string text})
    {
     if(!CurrentGroup())throw new InvalidOperationException("文本初值所属范围已失效。");
     var error=option.ValidateText?.Invoke(text);
@@ -530,34 +530,34 @@ public void SuppressFieldRows(IEnumerable<string> fieldIds)
   foreach(var option in textDisplayOptions)
   {
    var ids=TextIds(option);var own=ids.ToHashSet(StringComparer.Ordinal);
-   var anchor=Array.FindIndex(all,field=>field.Port.Id==option.ContentFieldId);
-   all=all.Take(anchor).Where(field=>!own.Contains(field.Port.Id)).Concat(ids.Select(id=>declarations[id]))
-       .Concat(all.Skip(anchor).Where(field=>!own.Contains(field.Port.Id))).ToArray();
+   var anchor=Array.FindIndex(all,element=>element.Port.Id==option.ContentFieldId);
+   all=all.Take(anchor).Where(element=>!own.Contains(element.Port.Id)).Concat(ids.Select(id=>declarations[id]))
+       .Concat(all.Skip(anchor).Where(element=>!own.Contains(element.Port.Id))).ToArray();
   }
-  _numericPageKeys=all.Select(field=>field.Presentation.Layout?.Page??field.Presentation.Group).Distinct(StringComparer.Ordinal).ToArray();
+  _numericPageKeys=all.Select(element=>element.Presentation.Layout?.Page??element.Presentation.Group).Distinct(StringComparer.Ordinal).ToArray();
   var states=new Dictionary<string,DeclaredFieldState>(StringComparer.Ordinal);
-  foreach(var field in all)
+  foreach(var element in all)
   {
-   if(field.Presentation.Layout is {VisibleWhen:{} activity} layout)
-    _fieldConditions.Add(field.Port.Id,(activity,layout.OrVisibleWhen));
-   var state=new DeclaredFieldState(field.Port,field.Value,value=>writeDraft(new Dictionary<string,ParameterSetting>{{field.Port.Id,value}}),constantBackup?.Invoke(field.Port.Id),
-       propose:proposal=>ProposeSingle(field.Port.Id,proposal),readCurrentValue:references?.ReadCurrentValue is {} read?()=>read(field.Port):null,referenceBehavior:references?.ReadBehavior?.Invoke(field.Port)??ParameterReferenceBehavior.StrictExactlyOne);
-   _fieldStates.Add(state);states.Add(field.Port.Id,state);
-   _numericModelPages[field.Port.Id]=field.Presentation.Layout?.Page??field.Presentation.Group;
-   if(!radios.ContainsKey(field.Port.Id)&&!_inlineConstants.Contains(field.Port.Id)
-       &&(paired.Contains(field.Port.Id)||field.Port.EditModes!=FieldEditModes.Reference)&&field.Port.Choices is null&&field.Port.Type.Shape==ValueShape.Scalar
-       &&field.Port.Type.Scalar is ScalarKind.Int64 or ScalarKind.Float64)state.EnableNumericModel(field.Presentation.Layout);
+   if(element.Presentation.Layout is {VisibleWhen:{} activity} layout)
+    _fieldConditions.Add(element.Port.Id,(activity,layout.OrVisibleWhen));
+   var state=new DeclaredFieldState(element.Port,element.Value,value=>writeDraft(new Dictionary<string,ParameterSetting>{{element.Port.Id,value}}),constantBackup?.Invoke(element.Port.Id),
+       propose:proposal=>ProposeSingle(element.Port.Id,proposal),readCurrentValue:references?.ReadCurrentValue is {} read?()=>read(element.Port):null,referenceBehavior:references?.ReadBehavior?.Invoke(element.Port)??ParameterReferenceBehavior.StrictExactlyOne);
+   _fieldStates.Add(state);states.Add(element.Port.Id,state);
+   _numericModelPages[element.Port.Id]=element.Presentation.Layout?.Page??element.Presentation.Group;
+   if(!radios.ContainsKey(element.Port.Id)&&!_inlineConstants.Contains(element.Port.Id)
+       &&(paired.Contains(element.Port.Id)||element.Port.EditModes!=FieldEditModes.Reference)&&element.Port.Choices is null&&element.Port.Type.Shape==ValueShape.Scalar
+       &&element.Port.Type.Scalar is ScalarKind.Int64 or ScalarKind.Float64)state.EnableNumericModel(element.Presentation.Layout);
   }
-   foreach(var field in all)
+   foreach(var element in all)
    {
-    var item=new DeclaredFieldAccess(states[field.Port.Id],CurrentGroup);_fieldsById.Add(field.Port.Id,item);_fields.Add(item);item.Changed+=UpdateVisibility;
+    var item=new DeclaredFieldAccess(states[element.Port.Id],CurrentGroup);_fieldsById.Add(element.Port.Id,item);_fields.Add(item);item.Changed+=UpdateVisibility;
    }
    // 页签外壳用原厂 ParamsTabUserControl：页签项来自桥接模型，页内容是本方已装配好的面板
    // （Panal 形态，Collection[0] 即面板本身），面板内部的行、边距、分组与门控保持原状。
    var host=_host=new ParamsTabUserControl();
    var model=_hostModel=new ParamTabHostModel(OnHostPageChanged);
    host.DataContext=model;
-   var presentationTree=ParameterPresentationTree.Create(all.Select(field=>field.Presentation),pageOnlyPages);
+   var presentationTree=ParameterPresentationTree.Create(all.Select(element=>element.Presentation),pageOnlyPages);
    foreach(var pageNode in presentationTree.Pages)
    {
     var pageRows=new NativeParameterPage();_groups[pageNode.Key]=pageRows;
@@ -590,7 +590,7 @@ public void SuppressFieldRows(IEnumerable<string> fieldIds)
        UpdateVisibility();
        return;
       }
-      var pageFields=pageNode.Fields.Select(field=>declarations[field.FieldId]).ToArray();var pageIds=pageFields.Select(field=>field.Port.Id).ToHashSet(StringComparer.Ordinal);
+      var pageFields=pageNode.Fields.Select(element=>declarations[element.FieldId]).ToArray();var pageIds=pageFields.Select(element=>element.Port.Id).ToHashSet(StringComparer.Ordinal);
       var body=new NativeHost();if(pageLabelWidths?.TryGetValue(pageNode.Key,out var width)==true)body.ChildLeftWidth=width;
       _pages.Add((pageRows,body));
       // PROBE-KEEP：页构建细分计时（行控件创建/行装配布局），经 LastBuildStageMs 由宿主 PageBuilt 埋点输出。
@@ -614,25 +614,25 @@ public void SuppressFieldRows(IEnumerable<string> fieldIds)
        _fieldsById[id].AttachVisual(new(id,graphic,()=>state.Accepted,()=>state.HasInvalidInput,()=>false,()=>state.Error,()=>graphic.Input(id),
         value=>graphic.TrySetConstant(id,value),()=>!state.HasInvalidInput,handler=>state.Changed+=handler,handler=>state.Changed-=handler,()=>!state.IsDisposed));
       }
-      foreach(var field in pageFields)
+      foreach(var element in pageFields)
       {
        var fieldProbe=System.Diagnostics.Stopwatch.StartNew();
        try
        {
        var templateKey=DeclaredFieldTemplateRegistry.ResolveTemplateKey(
-        field.Port,
-        field.Presentation,
-        isNumericPair:field.Presentation.Layout?.PairWith is not null,
-        hasIntegerRadio:radios.ContainsKey(field.Port.Id),
-        inlineConstantReference:_inlineConstants.Contains(field.Port.Id),
-        isDialogPrimary:field.Presentation.Layout?.DialogPrimary==true);
-       _templateKinds[field.Port.Id]=templateKey;
-       if(graphicIds.Contains(field.Port.Id))continue;
-       if(field.Presentation.Layout?.PairWith is {} id)
+        element.Port,
+        element.Presentation,
+        isNumericPair:element.Presentation.Layout?.PairWith is not null,
+        hasIntegerRadio:radios.ContainsKey(element.Port.Id),
+        inlineConstantReference:_inlineConstants.Contains(element.Port.Id),
+        isDialogPrimary:element.Presentation.Layout?.DialogPrimary==true);
+       _templateKinds[element.Port.Id]=templateKey;
+       if(graphicIds.Contains(element.Port.Id))continue;
+       if(element.Presentation.Layout?.PairWith is {} id)
        {
-        var other=declarations[id];var left=states[field.Port.Id];var right=states[id];
+        var other=declarations[id];var left=states[element.Port.Id];var right=states[id];
         // 范围行：视觉（SliderArrange between）由模板在实现时声明，构建期只创建轻量宿主与会话。
-        var range=new DeclaredRangeRow(left,right,field.Presentation,other.Presentation,writeDraft,references,formatReference,SubmitRange,BeginRange);
+        var range=new DeclaredRangeRow(left,right,element.Presentation,other.Presentation,writeDraft,references,formatReference,SubmitRange,BeginRange);
         _ranges.Add(range);
         foreach(var (state,endpoint) in new[]{(left,0),(right,1)})
         {
@@ -642,31 +642,31 @@ public void SuppressFieldRows(IEnumerable<string> fieldIds)
         }
         _rows.Add(left.Port.Id,range);_rows.Add(right.Port.Id,range);
        }
-       else if(!paired.Contains(field.Port.Id))
+       else if(!paired.Contains(element.Port.Id))
        {
         // 行宿主只创建行视图模型（ContentControl），视觉由模板选择器在实现时实例化；会话类逻辑在行 Loaded 后挂接。
-        var fieldId=field.Port.Id;
+        var fieldId=element.Port.Id;
         var ctorProbe=System.Diagnostics.Stopwatch.StartNew();
-        var row=new DeclaredFieldRow(states[field.Port.Id],field.Presentation.DisplayName,references,formatReference,field.Presentation.ChoiceLabels,field.Presentation,
-         integerRadioOptions:radios.GetValueOrDefault(field.Port.Id),inlineConstantReference:_inlineConstants.Contains(field.Port.Id),choiceDisplay:_choiceDisplays.GetValueOrDefault(field.Port.Id),
-         showClearButton:field.Presentation.Layout?.ShowClearButton ?? true);
-        _editors[field.Port.Id]=row;
+        var row=new DeclaredFieldRow(states[element.Port.Id],element.Presentation.DisplayName,references,formatReference,element.Presentation.ChoiceLabels,element.Presentation,
+         integerRadioOptions:radios.GetValueOrDefault(element.Port.Id),inlineConstantReference:_inlineConstants.Contains(element.Port.Id),choiceDisplay:_choiceDisplays.GetValueOrDefault(element.Port.Id),
+         showClearButton:element.Presentation.Layout?.ShowClearButton ?? true);
+        _editors[element.Port.Id]=row;
         var ctorMs=ctorProbe.ElapsedMilliseconds;ctorProbe.Restart();
-        if(textOptions.TryGetValue(field.Port.Id,out var textOption))row.UseTextExpressions(textOption);
-        if(cameraSources is not null&&cameraSources.TryGetValue(field.Port.Id,out var cameraSource))row.UseCameraSelector(cameraSource);
-        if(imageProviders.TryGetValue(field.Port.Id,out var provider))row.UseImageSourceSelector(() =>
+        if(textOptions.TryGetValue(element.Port.Id,out var textOption))row.UseTextExpressions(textOption);
+        if(cameraSources is not null&&cameraSources.TryGetValue(element.Port.Id,out var cameraSource))row.UseCameraSelector(cameraSource);
+        if(imageProviders.TryGetValue(element.Port.Id,out var provider))row.UseImageSourceSelector(() =>
         {if(!CurrentGroup())throw new InvalidOperationException("图像来源编辑范围已失效。");var candidates=provider();if(!CurrentGroup())throw new InvalidOperationException("图像来源编辑范围已重绑。");return candidates;});
         _fieldsById[fieldId].AttachVisual(new(row));
-        _editorCtorMs[field.Port.Id]=ctorMs;_editorOptionsMs[field.Port.Id]=ctorProbe.ElapsedMilliseconds;
+        _editorCtorMs[element.Port.Id]=ctorMs;_editorOptionsMs[element.Port.Id]=ctorProbe.ElapsedMilliseconds;
         _rows.Add(fieldId,row);
        }
        }
-       finally{_lastFieldBuildMs[$"{field.Port.Id}|{field.Presentation.DisplayName}|{field.Port.Type}"]=fieldProbe.ElapsedMilliseconds;}
+       finally{_lastFieldBuildMs[$"{element.Port.Id}|{element.Presentation.DisplayName}|{element.Port.Type}"]=fieldProbe.ElapsedMilliseconds;}
       }
       var rowsMs=buildProbe.ElapsedMilliseconds;
       foreach(var sectionNode in pageNode.Sections)
       {
-       var section=sectionNode.Fields.Select(field=>declarations[field.FieldId]).ToArray();
+       var section=sectionNode.Fields.Select(element=>declarations[element.FieldId]).ToArray();
        // 原厂 Category 级的「不显示标题」由声明直给（ParameterPresentationSection.NoHeader），
        // 折叠区（原厂 Expand）同样不显示标题行；不再由工具按锚点字段指定。
        var metadata=new NativeParameterGroup(sectionNode.Key,sectionNode.IsAdvanced||sectionNode.NoHeader);
@@ -676,19 +676,19 @@ public void SuppressFieldRows(IEnumerable<string> fieldIds)
        {
         advanced=new NativeAdvancedPresenter();_advanced.Add(advanced);advanced.Changed+=UpdateVisibility;
         var buttonRow=BorrowRow(metadata,advanced);pageRows.Rows.Add(buttonRow);_positions.Add(advanced,(pageRows,buttonRow));
-        _advancedFields.Add(advanced,section.Select(field=>field.Port.Id).ToArray());_visibility.Add(advanced,(null,null));
+        _advancedFields.Add(advanced,section.Select(element=>element.Port.Id).ToArray());_visibility.Add(advanced,(null,null));
        }
        var rightEnds=section.Where(f=>f.Presentation.Layout?.PairWith is not null).Select(f=>f.Presentation.Layout!.PairWith!).ToHashSet();
-       foreach(var field in section)
+       foreach(var element in section)
        {
-        if(rightEnds.Contains(field.Port.Id)||field.Presentation.Layout?.DialogGroup is {} dialog&&!field.Presentation.Layout.DialogPrimary)continue;
+        if(rightEnds.Contains(element.Port.Id)||element.Presentation.Layout?.DialogGroup is {} dialog&&!element.Presentation.Layout.DialogPrimary)continue;
         var rowProbe=System.Diagnostics.Stopwatch.StartNew();
-        var view=_rows[field.Port.Id];BindNativeRowMargin(view,body);
-        var affected=field.Presentation.Layout?.DialogGroup is {} displayGroup?section.Where(item=>item.Presentation.Layout?.DialogGroup==displayGroup).Select(item=>item.Port.Id).ToArray():
-         field.Presentation.Layout?.PairWith is {} other?new[]{field.Port.Id,other}:new[]{field.Port.Id};
+        var view=_rows[element.Port.Id];BindNativeRowMargin(view,body);
+        var affected=element.Presentation.Layout?.DialogGroup is {} displayGroup?section.Where(item=>item.Presentation.Layout?.DialogGroup==displayGroup).Select(item=>item.Port.Id).ToArray():
+         element.Presentation.Layout?.PairWith is {} other?new[]{element.Port.Id,other}:new[]{element.Port.Id};
         var row=BorrowRow(metadata,view,()=>NativeParameterRow.ProjectState(affected.Select(id=>states[id])));pageRows.Rows.Add(row);_positions.Add(view,(pageRows,row));
-        _rowAssemblyMs[field.Port.Id]=rowProbe.ElapsedMilliseconds;
-        _visibility.Add(view,(advanced,null));_rowGateAnchors.Add(view,field.Port.Id);
+        _rowAssemblyMs[element.Port.Id]=rowProbe.ElapsedMilliseconds;
+        _visibility.Add(view,(advanced,null));_rowGateAnchors.Add(view,element.Port.Id);
        }
       }
       // Attach once after the declared rows are assembled. Later slot edits still use the live collection.
@@ -823,7 +823,7 @@ public void SuppressFieldRows(IEnumerable<string> fieldIds)
   foreach(var (page,host) in _pages.ToArray()){cleanup.Add(()=>host.SetRows(null));cleanup.Add(page.Dispose);}
   if(_tabTextScope is not null){var scope=_tabTextScope;cleanup.Add(()=>scope.Dispose());}
   cleanup.AddRange(_displayCompositions.ToArray().Select(composition=>(Action)composition.Dispose));
-  foreach(var field in _fields.ToArray())cleanup.Add(()=>field.Changed-=UpdateVisibility);
+  foreach(var element in _fields.ToArray())cleanup.Add(()=>element.Changed-=UpdateVisibility);
   cleanup.AddRange(_ranges.ToArray().Select(range=>(Action)range.Dispose));
   cleanup.AddRange(_editors.Values.ToArray().Select(editor=>(Action)editor.Dispose));
   cleanup.AddRange(_fieldStates.ToArray().Select(state=>(Action)state.Dispose));

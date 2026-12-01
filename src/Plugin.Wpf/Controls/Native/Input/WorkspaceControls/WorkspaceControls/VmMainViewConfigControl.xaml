@@ -1,20 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
 <UserControl x:Class="SunEyeVision.Plugin.Wpf.Native.Input.WorkspaceControls.VmMainViewConfigControl"
+             x:Name="us"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:local="clr-namespace:SunEyeVision.Plugin.Wpf.Native.Input.WorkspaceControls">
-  <!--
-    原厂 VMControls.WPF.Release.VmMainViewConfigControl（token 0x02000005）是主窗工作区的唯一接缝：
-    持有 6 个依赖属性、SectionChanged 事件与内部 MainViewControl，并订阅方案加载/执行回调。
-    此处按同构最小面重组：属性/事件齐全，内部工作区仍是 MainViewControl。
-  -->
-  <Grid Name="PART_View">
-    <local:MainViewControl x:Name="mainViewControl"
-                           SelectedModule="{Binding SelectedModule, Mode=TwoWay, RelativeSource={RelativeSource AncestorType={x:Type local:VmMainViewConfigControl}}}"
-                           ZoomIndex="{Binding ZoomIndex, Mode=TwoWay, RelativeSource={RelativeSource AncestorType={x:Type local:VmMainViewConfigControl}}}"
-                           IsLockWorkArea="{Binding IsLockWorkArea, Mode=OneWay, RelativeSource={RelativeSource AncestorType={x:Type local:VmMainViewConfigControl}}}"
-                           IsOpenParams="{Binding IsOpenParams, Mode=TwoWay, RelativeSource={RelativeSource AncestorType={x:Type local:VmMainViewConfigControl}}}"
-                           IsShowProgressMask="{Binding IsShowProgressMask, Mode=OneWay, RelativeSource={RelativeSource AncestorType={x:Type local:VmMainViewConfigControl}}}"
-                           IsParamsEditState="{Binding IsParamsEditState, Mode=OneWay, RelativeSource={RelativeSource AncestorType={x:Type local:VmMainViewConfigControl}}}" />
-  </Grid>
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:local="clr-namespace:SunEyeVision.Plugin.Wpf.Native.Input.WorkspaceControls"
+             mc:Ignorable="d">
+  <!-- 原厂 VmMainViewConfigControl.xaml（ilspy 反编译，第 3 行）：只有一个 MainViewControl，
+       5 个绑定，绑定源是根元素 us；SelectedModule 不走 XAML，由 SelectionChanged 回填。 -->
+  <local:MainViewControl x:Name="mainViewControl"
+                         IsLockWorkArea="{Binding IsLockWorkArea, ElementName=us}"
+                         IsOpenParams="{Binding IsOpenParams, Mode=TwoWay, ElementName=us}"
+                         IsShowProgressMask="{Binding IsShowProgressMask, Mode=TwoWay, ElementName=us}"
+                         ZoomIndex="{Binding ZoomIndex, ElementName=us, Mode=TwoWay}"
+                         IsParamsEditState="{Binding IsParamsEditState, Mode=OneWay, ElementName=us}" />
 </UserControl>

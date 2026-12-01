@@ -259,6 +259,127 @@ public static partial class PlatformKernel
 		return IMVS_OK;
 	}
 
+	/// <summary>原厂 <see cref="ImvsSdkDefine.IMVS_MODULE_CONNECT_INFO_LIST_EX"/> 的连接数组指针字段是私有的。</summary>
+	private static readonly System.Reflection.FieldInfo ModuleConnectPtrField =
+		typeof(ImvsSdkDefine.IMVS_MODULE_CONNECT_INFO_LIST_EX).GetField("pModuleConnectInfo", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)
+		?? throw new InvalidOperationException("原厂结构 IMVS_MODULE_CONNECT_INFO_LIST_EX 缺少 pModuleConnectInfo 字段。");
+
+	/// <summary>
+	/// 批量取模块连接关系（<c>ModuleManager.GetMultiModuleConnect</c>，调用点 <c>VmModule.cs:2144</c>）。
+	/// 后继由其它模块的前驱反查得到（内核只存反向边）。
+	/// </summary>
+	public static int IMVS_GetMultiModuleConnect(IntPtr handle, ref ImvsSdkDefine.IMVS_MODULE_ID_LIST pastModuleId, ref IntPtr pstModuConnectInfoList)
+	{
+		if (!HandleExists(handle))
+		{
+			return ImvsSdkDefine.IMVS_EC_INVALID_HANDLE;
+		}
+		if (pastModuleId.nNum <= 0 || pastModuleId.anModuleId == null)
+		{
+			return ImvsSdkDefine.IMVS_EC_PARAM;
+		}
+		var items = new List<ImvsSdkDefine.IMVS_MODULE_CONNECT_INFO>();
+		lock (Sync)
+		{
+			int moduleCount = Math.Min(pastModuleId.nNum, pastModuleId.anModuleId.Length);
+			for (int i = 0; i < moduleCount; i++)
+			{
+				uint moduleId = pastModuleId.anModuleId[i];
+				if (!Modules.TryGetValue(moduleId, out KernelModule module))
+				{
+					continue;
+				}
+				var next = new List<uint>();
+				foreach (KeyValuePair<uint, KernelModule> pair in Modules)
+				{
+					if (pair.Value.PredecessorIds.Contains(moduleId))
+					{
+						next.Add(pair.Key);
+					}
+				}
+				var info = new ImvsSdkDefine.IMVS_MODULE_CONNECT_INFO
+				{
+					nModuleId = (int)moduleId,
+					nNextModuNum = next.Count,
+					anNextModuleId = new uint[2064],
+					nPreModuNum = module.PredecessorIds.Count,
+					anPreModuleId = new uint[2064]
+				};
+				for (int k = 0; k < next.Count && k < info.anNextModuleId.Length; k++)
+				{
+					info.anNextModuleId[k] = next[k];
+				}
+				for (int k = 0; k < module.PredecessorIds.Count && k < info.anPreModuleId.Length; k++)
+				{
+					info.anPreModuleId[k] = module.PredecessorIds[k];
+				}
+				items.Add(info);
+			}
+		}
+		int itemSize = Marshal.SizeOf(typeof(ImvsSdkDefine.IMVS_MODULE_CONNECT_INFO));
+		int headerSize = Marshal.SizeOf(typeof(ImvsSdkDefine.IMVS_MODULE_CONNECT_INFO_LIST_EX));
+		IntPtr block = Marshal.AllocHGlobal(headerSize + itemSize * Math.Max(items.Count, 1));
+		long itemsAddress = (long)block + headerSize;
+		for (int i = 0; i < items.Count; i++)
+		{
+			Marshal.StructureToPtr(items[i], (IntPtr)(itemsAddress + (long)i * itemSize), false);
+		}
+		var header = new ImvsSdkDefine.IMVS_MODULE_CONNECT_INFO_LIST_EX
+		{
+			nNum = items.Count,
+			nReserved = new uint[4]
+		};
+		object boxed = header;
+		ModuleConnectPtrField.SetValue(boxed, (IntPtr)itemsAddress);
+		Marshal.StructureToPtr((ImvsSdkDefine.IMVS_MODULE_CONNECT_INFO_LIST_EX)boxed, block, false);
+		pstModuConnectInfoList = block;
+		return IMVS_OK;
+	}
+
+	/// <summary>
+	/// 批量取模块启用状态（<c>ModuleManager.GetMultiModuEnableState</c>，
+	/// 调用点 <c>VmModuleSet.cs:561</c>：加载方案后按 nEnable==0 标禁用）。
+	/// </summary>
+	public static int IMVS_GetMultiModuEnableState(IntPtr handle, ref ImvsSdkDefine.IMVS_MODULE_ID_LIST pastModuleId, IntPtr pstModuStateInfo)
+	{
+		if (!HandleExists(handle))
+		{
+			return ImvsSdkDefine.IMVS_EC_INVALID_HANDLE;
+		}
+		if (pstModuStateInfo == IntPtr.Zero)
+		{
+			return ImvsSdkDefine.IMVS_EC_NULL_PTR;
+		}
+		if (pastModuleId.nNum <= 0 || pastModuleId.anModuleId == null)
+		{
+			return ImvsSdkDefine.IMVS_EC_PARAM;
+		}
+		lock (Sync)
+		{
+			var list = new ImvsSdkDefine.IMVS_MODULE_STATE_LIST
+			{
+				astModuState = new ImvsSdkDefine.IMVS_MODULE_STATE_INFO[2064],
+				nReserved = new uint[4]
+			};
+			int index = 0;
+			int moduleCount = Math.Min(pastModuleId.nNum, pastModuleId.anModuleId.Length);
+			for (int i = 0; i < moduleCount && index < list.astModuState.Length; i++)
+			{
+				uint moduleId = pastModuleId.anModuleId[i];
+				list.astModuState[index] = new ImvsSdkDefine.IMVS_MODULE_STATE_INFO
+				{
+					nModuleId = moduleId,
+					nEnable = Modules.TryGetValue(moduleId, out KernelModule module) && module.Enabled ? 1u : 0u,
+					nCallback = 0u
+				};
+				index++;
+			}
+			list.nNum = index;
+			Marshal.StructureToPtr(list, pstModuStateInfo, false);
+		}
+		return IMVS_OK;
+	}
+
 	/// <summary>
 	/// 取可执行流程列表（<c>SolutionManager.GetAllExecutableProcedure</c>，<c>SolutionManager.cs:800-830</c>）。
 	/// 语义：未被屏蔽的流程。

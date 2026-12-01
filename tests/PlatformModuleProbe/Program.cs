@@ -72,8 +72,9 @@ internal static class Program
             var persistOk = VerifySolutionPersistence();
             var processMgmtOk = VerifyProcessManagement();
             var treeOk = VerifyModuleTree();
-            var ok = tabs > 0 && buttons > 0 && runOk && addOk && resultOk && mapOk && toolOk && processOk && chainOk && gapsOk && persistOk && processMgmtOk && treeOk;
-            Console.WriteLine($"[probe] RESULT={(ok ? "PASS" : "FAIL")} tabs={tabs} buttons={buttons} selfExecute={runOk} addModule={addOk} result={resultOk} mapping={mapOk} tool={toolOk} process={processOk} chain={chainOk} gaps={gapsOk} persist={persistOk} procMgmt={processMgmtOk} tree={treeOk}");
+            var originalLoadOk = VerifyOriginalSolutionLoad();
+            var ok = tabs > 0 && buttons > 0 && runOk && addOk && resultOk && mapOk && toolOk && processOk && chainOk && gapsOk && persistOk && processMgmtOk && treeOk && originalLoadOk;
+            Console.WriteLine($"[probe] RESULT={(ok ? "PASS" : "FAIL")} tabs={tabs} buttons={buttons} selfExecute={runOk} addModule={addOk} result={resultOk} mapping={mapOk} tool={toolOk} process={processOk} chain={chainOk} gaps={gapsOk} persist={persistOk} procMgmt={processMgmtOk} tree={treeOk} vmsol={originalLoadOk}");
             return ok ? 0 : 2;
 
         }
@@ -629,6 +630,72 @@ internal static class Program
                  && wrongTypeCode == ImvsSdkDefine.IMVS_EC_PARAM
                  && missingCode == ImvsSdkDefine.IMVS_EC_MODULE_PROCEDURE_NOT_FOUND;
         Console.WriteLine($"[probe] 画布树 子节点={childCount} 命中={namesOk} 错类型={wrongTypeCode} 缺流程={missingCode}");
+        return ok;
+    }
+
+    /// <summary>
+    /// 验证 P2-D 地基：`VmSolution.Load` 能把 .Sev 加载成原厂模型（流程集合 + 流程内节点）。
+    /// 这是主窗画布 `Procedures="{Binding Solution.Children}"` 的数据源。
+    /// </summary>
+    private static bool VerifyOriginalSolutionLoad()
+    {
+        var handle = SunEyeVision.SourceCommon.PlatformSDKCS.CVmObjectBase.mhandle;
+        var directory = Path.Combine(Path.GetTempPath(), "suneye-vmsol-" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(directory);
+        var path = Path.Combine(directory, "load.Sev");
+
+        var procInfo = default(ImvsSdkDefine.IMVS_PROCESS_INFO);
+        if (ServerSDKAPI.IMVS_AddOneProcess(handle, "原厂加载流程", ref procInfo) != 0)
+        {
+            return false;
+        }
+        var source = AddModuleToProcess(procInfo.nProcID, "ImageSourceModule.dll", "图像源1");
+        var blob = AddModuleToProcess(procInfo.nProcID, "IMVSBlobFindModu.dll", "BLOB分析1");
+        if (source == 0u || blob == 0u)
+        {
+            return false;
+        }
+        ServerSDKAPI.IMVS_ConnectOneModule(handle, source, blob);
+        if (ServerSDKAPI.IMVS_SaveSolution(handle, path, null, IntPtr.Zero, 0u) != 0)
+        {
+            return false;
+        }
+
+        int processCount;
+        int moduleCount;
+        var linked = false;
+        try
+        {
+            SunEyeVision.SourceModel.Model.TempVmSolution.Init();
+#pragma warning disable CS0618
+            SunEyeVision.SourceModel.Model.VmSolution.Import(path, null);
+#pragma warning restore CS0618
+            var solution = SunEyeVision.SourceModel.Model.VmSolution.Instance;
+            // 方案加载后必须让懒加载集合重建：产品里是“先加载方案、后绑定画布”，
+            // 绑定首次访问才会 LoadModules；探针已提前访问过，这里显式重置。
+            typeof(SunEyeVision.SourceModel.Model.VmSolution)
+                .GetMethod("ResetLazyBuilder", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)
+                ?.Invoke(solution, null);
+            var children = ((SunEyeVision.SourceContracts.IChildren)solution).Children;
+            processCount = children.Count;
+            moduleCount = 0;
+            var target = children.OfType<SunEyeVision.SourceModel.Model.VmProcedure>()
+                .FirstOrDefault(item => item.Name == "原厂加载流程");
+            if (target != null)
+            {
+                moduleCount = target.Modules.Count;
+                var predecessor = target.Modules.FirstOrDefault(item => item.ID == source);
+                linked = predecessor != null && predecessor.GetNextModules().Cast<object>()
+                    .Any(item => item is SunEyeVision.SourceModel.Model.VmModule next && next.ID == blob);
+            }
+        }
+        catch (Exception error)
+        {
+            Console.WriteLine($"[probe] 原厂加载失败: {error}");
+            return false;
+        }
+        var ok = processCount > 0 && moduleCount == 2 && linked;
+        Console.WriteLine($"[probe] 原厂加载 流程={processCount} 命中节点={moduleCount} 连线={linked}");
         return ok;
     }
 

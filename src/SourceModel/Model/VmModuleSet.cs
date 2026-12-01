@@ -610,13 +610,13 @@ public abstract class VmModuleSet : VmModule, IVmModuleSet, IVmFrameBase, IParen
 
 	protected static VmModule CreatModuleByInfo(ImvsSdkDefine.IMVS_PROCESS_INFO proInfo)
 	{
-		string text = "ProcedureModule";
-		VmModule vmModule = CreateModuleToolRe(text, proInfo);
-		if (vmModule != null)
+		// 流程模块就是 VmProcedure：原厂经字符串工厂（"ProcedureModule"）查表得到该类型，
+		// 改名后类型表不再有原厂键，必须直接按类型构造，否则拿到基类 VmModule、流程不会初始化。
+		var procedure = new VmProcedure(proInfo)
 		{
-			vmModule.StrModuleName = text;
-		}
-		return vmModule;
+			StrModuleName = "ProcedureModule"
+		};
+		return procedure;
 	}
 
 	internal static VmModule CreatModuleByInfo(ImvsSdkDefine.IMVS_MODULE_INFO proInfo)
@@ -743,7 +743,7 @@ public abstract class VmModuleSet : VmModule, IVmModuleSet, IVmFrameBase, IParen
 
 	private static VmModule CreateFaceModule(string moduleName, object proInfo)
 	{
-		return ActivatorWrap.CreateInstance("VM.Core.VmProxyModule", new object[2] { proInfo, moduleName }) as VmModule;
+		return new VmProxyModule(proInfo, moduleName);
 	}
 
 	private static VmModule CreateModuleToolRe(string moduleName, object proInfo)
@@ -751,7 +751,8 @@ public abstract class VmModuleSet : VmModule, IVmModuleSet, IVmFrameBase, IParen
 		Assembly assembly = LoadModuleDLL(moduleName);
 		if (assembly == null)
 		{
-			return ActivatorWrap.CreateInstance("VM.Core.VmModule", new object[2] { proInfo, moduleName }) as VmModule;
+			// 原厂此处经字符串工厂建通用模块；本方直接按类型构造，避免对改名前类型名的依赖。
+			return new VmModule(proInfo, moduleName);
 		}
 		Type type = assembly.GetTypes().FirstOrDefault((Type p) => typeof(VmModule).IsAssignableFrom(p));
 		return ActivatorWrap.CreateInstance(type, new object[1] { proInfo }) as VmModule;

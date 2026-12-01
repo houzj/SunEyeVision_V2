@@ -222,9 +222,6 @@ public static partial class PlatformKernel
 	/// <summary>未实现：原厂内核导出 <c>IMVS_ExportMultiModuleData</c>。</summary>
 	public static int IMVS_ExportMultiModuleData(IntPtr handle, ref ImvsSdkDefine.IMVS_MODULE_ID_LIST pastModuleId, uint nWaitTime, ref IntPtr pstModuExportData) => throw KernelNotSupportedException.For(nameof(IMVS_ExportMultiModuleData));
 
-	/// <summary>未实现：原厂内核导出 <c>IMVS_GetMultiModuleConnect</c>。</summary>
-	public static int IMVS_GetMultiModuleConnect(IntPtr handle, ref ImvsSdkDefine.IMVS_MODULE_ID_LIST pastModuleId, ref IntPtr pstModuConnectInfoList) => throw KernelNotSupportedException.For(nameof(IMVS_GetMultiModuleConnect));
-
 	/// <summary>未实现：原厂内核导出 <c>IMVS_GetMultiModuleSubscribe</c>。</summary>
 	public static int IMVS_GetMultiModuleSubscribe(IntPtr handle, ref ImvsSdkDefine.IMVS_MODULE_ID_LIST pastModuleId, ref IntPtr pstModuSubInfoList) => throw KernelNotSupportedException.For(nameof(IMVS_GetMultiModuleSubscribe));
 
@@ -254,9 +251,6 @@ public static partial class PlatformKernel
 
 	/// <summary>未实现：原厂内核导出 <c>IMVS_ClearModuleHistoryResult</c>。</summary>
 	public static int IMVS_ClearModuleHistoryResult(IntPtr handle, uint nModuleId) => throw KernelNotSupportedException.For(nameof(IMVS_ClearModuleHistoryResult));
-
-	/// <summary>未实现：原厂内核导出 <c>IMVS_GetMultiModuEnableState</c>。</summary>
-	public static int IMVS_GetMultiModuEnableState(IntPtr handle, ref ImvsSdkDefine.IMVS_MODULE_ID_LIST pastModuleId, IntPtr pstModuStateInfo) => throw KernelNotSupportedException.For(nameof(IMVS_GetMultiModuEnableState));
 
 	/// <summary>未实现：原厂内核导出 <c>IMVS_GetMultiObjectLoadState</c>。</summary>
 	public static int IMVS_GetMultiObjectLoadState(IntPtr handle, ref ImvsSdkDefine.IMVS_MODULE_ID_LIST pastModuleId, IntPtr pstModuStateInfo) => throw KernelNotSupportedException.For(nameof(IMVS_GetMultiObjectLoadState));

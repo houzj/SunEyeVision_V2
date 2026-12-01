@@ -230,7 +230,11 @@ public static partial class PlatformKernel
 			nProcID = processId,
 			nReserved = new uint[4]
 		};
-		Marshal.StructureToPtr(header, block, false);
+		// pstModuleStatuInfoPtr 是原厂结构里的私有指针字段：必须改装箱副本再拆箱封送。
+		// 漏写会让客户端 IntPtr2Structures 拿到 null 直接抛（原厂 LoadModules 路径会撞上）。
+		object boxed = header;
+		ModuleStatusPtrField.SetValue(boxed, (IntPtr)itemsAddress);
+		Marshal.StructureToPtr((ImvsSdkDefine.IMVS_REPORT_MODULE_STATUS_INFO_LIST_EX)boxed, block, false);
 		pQueryModuStaInfoList = block;
 		return IMVS_OK;
 	}

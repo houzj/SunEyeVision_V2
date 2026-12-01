@@ -62,7 +62,7 @@ public partial class StartPageWindow : Window
     }
     private void Open_Click(object sender, RoutedEventArgs e)
     {
-        var dialog = new OpenFileDialog { Filter = "方案文件 (*.solution)|*.solution", CheckFileExists = true, Title = "打开方案" };
+        var dialog = new OpenFileDialog { Filter = "方案文件 (*.Sev)|*.Sev", CheckFileExists = true, Title = "打开方案" };
         if (dialog.ShowDialog(this) == true) Finish(StartPageAction.OpenFile, dialog.FileName);
     }
     private void RefreshRows()

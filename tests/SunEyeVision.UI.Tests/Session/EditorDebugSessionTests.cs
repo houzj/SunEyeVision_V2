@@ -544,7 +544,7 @@ public sealed class EditorDebugSessionTests
   fixture.Save();
   UiRuntime.Await(ServiceInitializer.DisposeCommunicationRuntimeAsync().AsTask());
   var reopened = ServiceInitializer.SolutionManager.Open(
-   System.IO.Path.Combine(fixture.DirectoryPath, "document.solution"),
+   System.IO.Path.Combine(fixture.DirectoryPath, "document.Sev"),
    _ => new SunEyeVision.Domain.Persistence.FrozenVariableTypeCatalog(Array.Empty<KeyValuePair<string, string>>()),
    _ => null, new System.Text.Json.JsonSerializerOptions());
   UiRuntime.Pump();
@@ -1073,7 +1073,7 @@ public sealed class EditorDebugSessionTests
   fixture.Save();
   UiRuntime.Await(ServiceInitializer.DisposeCommunicationRuntimeAsync().AsTask());
   var reopened = ServiceInitializer.SolutionManager.Open(
-   System.IO.Path.Combine(fixture.DirectoryPath, "document.solution"),
+   System.IO.Path.Combine(fixture.DirectoryPath, "document.Sev"),
    _ => new SunEyeVision.Domain.Persistence.FrozenVariableTypeCatalog(Array.Empty<KeyValuePair<string, string>>()),
    _ => null, new System.Text.Json.JsonSerializerOptions());
   var restored = reopened.FindNode(fixture.Root.Id, consumer.Id)!;
@@ -1421,7 +1421,7 @@ public sealed class EditorDebugSessionTests
   // newly installed session below.
   UiRuntime.Await(ServiceInitializer.DisposeCommunicationRuntimeAsync().AsTask());
   UiRuntime.Await(ServiceInitializer.DisposeCameraRuntimeAsync().AsTask());
-  var reopened=ServiceInitializer.SolutionManager.Open(System.IO.Path.Combine(fixture.DirectoryPath,"document.solution"),
+  var reopened=ServiceInitializer.SolutionManager.Open(System.IO.Path.Combine(fixture.DirectoryPath,"document.Sev"),
    _=>new SunEyeVision.Domain.Persistence.FrozenVariableTypeCatalog(Array.Empty<KeyValuePair<string,string>>()),
    _=>null,new System.Text.Json.JsonSerializerOptions());
   UiRuntime.Pump();

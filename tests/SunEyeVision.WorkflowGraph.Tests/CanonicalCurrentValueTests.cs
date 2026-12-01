@@ -14,7 +14,7 @@ public sealed class CanonicalCurrentValueTests
   {
    writer.Write((ushort)0x4d42);writer.Write(54+8*8*3);writer.Write(0);writer.Write(54);writer.Write(40);writer.Write(8);writer.Write(8);writer.Write((ushort)1);writer.Write((ushort)24);writer.Write(0);writer.Write(8*8*3);for(int i=0;i<4;i++)writer.Write(0);for(int i=0;i<8*8*3;i++)writer.Write((byte)100);
   }
-  f.Save("base.solution");
+  f.Save("base.Sev");
   var a=f.Session.Editing.Host.BeginEdit(f.Root.Id,source.Id); var paths=a.SettingsSchema.Inputs.Single(p=>p.Id=="local.paths");
   a.ApplyFields(new Dictionary<string,ParameterSetting>{{"local.paths",new ConstantSetting(new SequenceValue(paths.Type,new object?[]{Path.GetFileName(image)}))}});
   var b=f.Session.Editing.Host.BeginEdit(f.Root.Id,blob.Id);var port=f.Session.GetNodeSchema(f.Root.Id,source.Id)!.Outputs.Single(p=>p.Id=="output.image");

@@ -15,7 +15,7 @@ public partial class MainWindowViewModel
     public ICommand OpenSolutionCommand => _openSolutionEntryCommand ??= new RelayCommand(async () =>
     {
         if (!CanAcceptExternalActivation) return;
-        var dialog = new OpenFileDialog { Filter = "方案文件 (*.solution)|*.solution", CheckFileExists = true, Title = "打开方案" };
+        var dialog = new OpenFileDialog { Filter = "方案文件 (*.Sev)|*.Sev", CheckFileExists = true, Title = "打开方案" };
         if (dialog.ShowDialog(System.Windows.Application.Current?.MainWindow) == true) await OpenExternalSolutionAsync(dialog.FileName);
     });
     private ICommand? _reloadSolutionCommand;

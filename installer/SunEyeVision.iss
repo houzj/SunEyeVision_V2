@@ -107,18 +107,18 @@ ChangesAssociations=yes
 Source: "{#ReleaseDir}\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
 
 [Registry]
-; 文件关联（仅当前用户 HKCU，无需管理员）：使 .solution 在资源管理器中显示应用图标，且双击可打开。
+; 文件关联（仅当前用户 HKCU，无需管理员）：使 .Sev 在资源管理器中显示应用图标，且双击可打开。
 ; 与程序内 FileAssociationService 写入同一 ProgID（SunEyeVision.SolutionFile）；安装后即刻生效，
 ; 不再依赖"程序首次运行"（旧行为导致注册表指向失效路径后永不更新）。
 #if Channel != "local"
-Root: HKCU; Subkey: "Software\Classes\.solution"; ValueType: string; ValueName: ""; ValueData: "{#AssociationId}"; Check: ShouldRegisterDefaultAssociation
+Root: HKCU; Subkey: "Software\Classes\.Sev"; ValueType: string; ValueName: ""; ValueData: "{#AssociationId}"; Check: ShouldRegisterDefaultAssociation
 Root: HKLM; Subkey: "Software\SunEyeVision"; ValueType: string; ValueName: "InstallLocation"; ValueData: "{app}"; Flags: uninsdeletevalue
 Root: HKCU; Subkey: "Software\Classes\Applications\SunEyeVision.UI.exe\DefaultIcon"; ValueType: string; ValueName: ""; ValueData: """{app}\Icons\solution.ico"",0"; Flags: uninsdeletekey
 Root: HKCU; Subkey: "Software\Classes\Applications\SunEyeVision.UI.exe\shell\open\command"; ValueType: string; ValueName: ""; ValueData: """{app}\{#AppExeName}"" ""%1"""; Flags: uninsdeletekey
 #else
 Root: HKLM; Subkey: "Software\SunEyeVision\Local"; ValueType: string; ValueName: "InstallLocation"; ValueData: "{app}"; Flags: uninsdeletevalue
 #endif
-Root: HKCU; Subkey: "Software\Classes\.solution\OpenWithProgids"; ValueType: string; ValueName: "{#AssociationId}"; ValueData: ""; Flags: uninsdeletevalue
+Root: HKCU; Subkey: "Software\Classes\.Sev\OpenWithProgids"; ValueType: string; ValueName: "{#AssociationId}"; ValueData: ""; Flags: uninsdeletevalue
 Root: HKCU; Subkey: "Software\Classes\{#AssociationId}"; ValueType: string; ValueName: ""; ValueData: "{#AppDisplayName} 解决方案文件"; Flags: uninsdeletekey
 Root: HKCU; Subkey: "Software\Classes\{#AssociationId}\DefaultIcon"; ValueType: string; ValueName: ""; ValueData: """{app}\Icons\solution.ico"",0"
 Root: HKCU; Subkey: "Software\Classes\{#AssociationId}\shell\open\command"; ValueType: string; ValueName: ""; ValueData: """{app}\{#AppExeName}"" ""%1"""
@@ -247,8 +247,8 @@ function ShouldRegisterDefaultAssociation: Boolean;
 var
   Existing: String;
 begin
-  if not RegQueryStringValue(HKCU, 'Software\Classes\.solution', '', Existing) then
-    RegQueryStringValue(HKCR, '.solution', '', Existing);
+  if not RegQueryStringValue(HKCU, 'Software\Classes\.Sev', '', Existing) then
+    RegQueryStringValue(HKCR, '.Sev', '', Existing);
   Result := (Existing = '') or (Pos('SunEyeVision.', Existing) = 1) or
     (Existing = 'Applications\SunEyeVision.UI.exe');
 end;
@@ -280,7 +280,7 @@ begin
     if not RequireApplicationStopped then
       RaiseException('SunEyeVision 未退出，卸载已取消。');
   if CurUninstallStep = usUninstall then
-    if RegQueryStringValue(HKCU, 'Software\Classes\.solution', '', CurrentProgId) then
+    if RegQueryStringValue(HKCU, 'Software\Classes\.Sev', '', CurrentProgId) then
       if CurrentProgId = '{#AssociationId}' then
-        RegDeleteValue(HKCU, 'Software\Classes\.solution', '');
+        RegDeleteValue(HKCU, 'Software\Classes\.Sev', '');
 end;

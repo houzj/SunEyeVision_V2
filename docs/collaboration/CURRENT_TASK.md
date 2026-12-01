@@ -1,3 +1,25 @@
+**2026-12-01 P0-1 方案扩展名改 .Sev（已完成）**：
+
+用户决定：不使用原厂 `.solution`，统一改 `.Sev`。
+
+替换范围（全仓 `.solution` 已清零，`docs/` 与 `.codebuddy/` 历史不动）：
+
+| 位置 | 内容 |
+|---|---|
+| `src/Persistence/SolutionMetadataReader.cs:36` | `searchPattern="*.Sev"` |
+| `src/UI/App.xaml.cs:822` | 启动参数扩展名判断 |
+| `src/UI/Services/FileAssociationService.cs` | `Extension` 常量 + 注册表键（`Software\Classes\.Sev`、`OpenWithProgids`）共 5 处 |
+| `src/UI/Services/Startup/StartupLaunchContext.cs:29` | 启动参数过滤 |
+| `src/UI/Shell/Windows/MainWindowDocumentFiles.cs:36` | 保存对话框 Filter + DefaultExt |
+| `src/UI/Shell/Windows/MainWindowStartupEntries.cs:18`、`StartPageWindow.xaml.cs:65` | 打开对话框 Filter |
+| `installer/SunEyeVision.iss` | 关联/卸载清理/注释 7 处 |
+| `tests/` | 32 个文件 + `manual-path-v3.golden.Sev`（git mv 并同步 csproj） |
+| `scripts/` | 28 个验证脚本 |
+
+验证：全仓 grep `\.solution`（排除 docs/.codebuddy）为 0；UI Release 构建 0 错误；`Scope=Framework` 202 通过 / 4 失败（与既有基线一致）。
+
+未验证：`SunEyeVision.WorkflowGraph.Tests` 需 `S2_PRODUCT_ROOT` 载荷，运行时报「Approved dependency has no unique declared runtime winner: Microsoft.Win32.SystemEvents」，属载荷依赖校验环境问题，与扩展名改动无关。
+
 **2026-12-01 方案生命周期取证 + 加密占位（用户决策两条）**：
 
 用户要求：启动 → 新建/打开 → 保存 → 关闭方案 → 关闭软件 → 节点/方案持久化 整链逆向取证并替换自研；

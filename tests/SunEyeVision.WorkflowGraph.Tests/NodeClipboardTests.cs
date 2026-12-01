@@ -107,7 +107,7 @@ public sealed class NodeClipboardTests
   var path=f.Save();var json=System.Text.Json.Nodes.JsonNode.Parse(File.ReadAllText(path))!;
   var flows=json["Workflows"]!.AsArray();var second=flows[0]!.DeepClone();second["Id"]=Guid.NewGuid().ToString("N");second["Name"]="目标";
   second["Nodes"]=new System.Text.Json.Nodes.JsonArray();second["Connections"]=new System.Text.Json.Nodes.JsonArray();flows.Add(second);
-  var multi=Path.Combine(f.CaseDirectory,"multi.solution");File.WriteAllText(multi,json.ToJsonString());
+  var multi=Path.Combine(f.CaseDirectory,"multi.Sev");File.WriteAllText(multi,json.ToJsonString());
   var session=f.Manager.Open(multi,_=>SessionGraphFixture.Types,_=>null,SessionGraphFixture.Options);
   var source=session.GetWorkflows().Single(flow=>flow.Id==f.Root.Id);var target=session.GetWorkflows().Single(flow=>flow.Name=="目标");
   var originalSource=session.FindNode(source.Id,a.Id)!;var originalTarget=session.FindNode(source.Id,b.Id)!;
@@ -209,10 +209,10 @@ public sealed class NodeClipboardTests
   edit.ApplyFields(new Dictionary<string,ParameterSetting>{{field,new ReferenceSetting(reference)}});
   f.Session.CommitEdit(DocumentEditProposal.Prepare(f.Session.Editing.Host,nodes:new[]{edit}));
   var types=new SunEyeVision.Domain.Persistence.FrozenVariableTypeCatalog(new Dictionary<string,string>{{"Integer","System.Int64"},{"Double","System.Double"}});
-  var original=Path.Combine(f.CaseDirectory,"inactive.solution");f.Session.SaveAs(original,Path.Combine(f.CaseDirectory,"backup"),f.CaseDirectory,types,SessionGraphFixture.Options,_=>null);
+  var original=Path.Combine(f.CaseDirectory,"inactive.Sev");f.Session.SaveAs(original,Path.Combine(f.CaseDirectory,"backup"),f.CaseDirectory,types,SessionGraphFixture.Options,_=>null);
   var json=System.Text.Json.Nodes.JsonNode.Parse(File.ReadAllText(original))!;var flows=json["Workflows"]!.AsArray();var second=flows[0]!.DeepClone();
   second["Id"]=Guid.NewGuid().ToString("N");second["Name"]="目标";second["Nodes"]=new System.Text.Json.Nodes.JsonArray();second["Connections"]=new System.Text.Json.Nodes.JsonArray();flows.Add(second);
-  var path=Path.Combine(f.CaseDirectory,"inactive-multi.solution");File.WriteAllText(path,json.ToJsonString());
+  var path=Path.Combine(f.CaseDirectory,"inactive-multi.Sev");File.WriteAllText(path,json.ToJsonString());
   var session=f.Manager.Open(path,_=>types,_=>null,SessionGraphFixture.Options);var sourceFlow=session.GetWorkflows().Single(flow=>flow.Id==f.Root.Id);var targetFlow=session.GetWorkflows().Single(flow=>flow.Name=="目标");
   var currentTarget=session.FindNode(sourceFlow.Id,target.Id)!;var fragment=session.CaptureNodeClipboard(sourceFlow.Id,new[]{currentTarget});
   var accepted=session.PasteNodeClipboard(sourceFlow.Id,fragment,new CanvasPoint(400,200));Assert.Single(accepted.Nodes);Assert.True(session.Undo());

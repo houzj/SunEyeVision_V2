@@ -130,7 +130,7 @@ internal static class S2DocumentEditingCases
         var ids=BlobRoiInheritance.RectangleMembers.Select(member=>BlobRoiInheritance.Leaf(BlobRoiInheritance.RectangleParameters,member)).ToArray();
         var edit=host.BeginEdit(flowId,node.Id);var fields=new Dictionary<string,ParameterSetting>{{BlobRoiInheritance.ModeId,new ConstantSetting(BlobRoiInheritance.RectangleParameters)}};var numbers=new[]{20d,20d,12d,4d,30d};for(var i=0;i<ids.Length;i++)fields[ids[i]]=new ConstantSetting(new[]{numbers[i]});edit.Node.RuntimeConfiguration=edit.Node.RuntimeConfiguration!.WithFieldSettings(fields);host.Commit(edit);
         var run=vm.RunSelectedImageAsync();PumpUntil(()=>run.IsCompleted);run.GetAwaiter().GetResult();Pump();SelectInput();
-        var path=Path.Combine(folder,"preview.solution");Require(solutions.SaveCurrentDocument(path).FileWritten,"预览夹具保存失败");
+        var path=Path.Combine(folder,"preview.Sev");Require(solutions.SaveCurrentDocument(path).FileWritten,"预览夹具保存失败");
         var context=(WorkflowContext)typeof(MainWindowViewModel).GetProperty("CurrentWorkflowContext",Flags)!.GetValue(vm)!;
         DeclaredOutputSnapshot Published(string id)=>context.GetNodeResult(id)?.Result as DeclaredOutputSnapshot??throw new Exception("缺少真实publication："+id);
         var requested=ids.Concat(new[]{BlobTool.ImageInput,BlobRoiInheritance.ModeId}).ToArray();

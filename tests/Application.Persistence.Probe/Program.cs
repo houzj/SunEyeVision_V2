@@ -14,7 +14,7 @@ try {
  var directory=new ReleasePayloadAuthority(productRoot).PrepareRuntimeDirectory();
  using var manager=new DocumentSessionManager(directory); var session=manager.CreateNew("新方案"); var flow=session.GetWorkflows().Single();
  var draft=session.PrepareGraphEdit(flow.Id);var node=session.CreateNode(draft,"ImageLoad",new CanvasPoint(0,0));session.CommitGraphEdit(draft,"新增");
- var catalog=new FrozenVariableTypeCatalog(Array.Empty<KeyValuePair<string,string>>()); var path=Path.Combine(root,"new.solution");
+ var catalog=new FrozenVariableTypeCatalog(Array.Empty<KeyValuePair<string,string>>()); var path=Path.Combine(root,"new.Sev");
  var receipt=session.SaveAs(path,Path.Combine(root,"backup"),root,catalog,new JsonSerializerOptions(),_=>null);
  if(!File.Exists(path)||session.LastWrittenSnapshot!=receipt.WrittenSnapshot)throw new Exception("保存基线错误");
  var reopened=manager.Open(path,_=>catalog,_=>null,new JsonSerializerOptions());
@@ -25,7 +25,7 @@ try {
  bool activeRestoreRejected=false;
  try { manager.RestoreInactive(path,path,hash,hash,_=>catalog,_=>null,new JsonSerializerOptions()); } catch(InvalidOperationException) { activeRestoreRejected=true; }
  if(!activeRestoreRejected || !ReferenceEquals(manager.CurrentSession,reopened)) throw new Exception("活动方案恢复未受保护");
- var offlineTarget=Path.Combine(root,"offline.solution"); var offlineBackup=Path.Combine(root,"offline.backup");
+ var offlineTarget=Path.Combine(root,"offline.Sev"); var offlineBackup=Path.Combine(root,"offline.backup");
  File.Copy(path,offlineBackup); File.WriteAllText(offlineTarget,"previous");
  var beforeHash=Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(File.ReadAllBytes(offlineTarget)));
  manager.RestoreInactive(offlineTarget,offlineBackup,beforeHash,hash,_=>catalog,_=>null,new JsonSerializerOptions());
@@ -34,7 +34,7 @@ try {
  try { manager.RestoreInactive(offlineTarget,offlineBackup,new string('0',64),hash,_=>catalog,_=>null,new JsonSerializerOptions()); } catch(IOException) { wrongHashRejected=true; }
  if(!wrongHashRejected || !File.ReadAllBytes(offlineTarget).SequenceEqual(File.ReadAllBytes(offlineBackup))) throw new Exception("恢复身份冲突未保全文件");
  Console.WriteLine("PASS 非活动方案受验证恢复、活动路径保护与 SHA 冲突保全");
- reopened.SaveCopy(Path.Combine(root,"copy.solution"),Path.Combine(root,"copy.backup"),root,catalog,new JsonSerializerOptions(),_=>null);
+ reopened.SaveCopy(Path.Combine(root,"copy.Sev"),Path.Combine(root,"copy.backup"),root,catalog,new JsonSerializerOptions(),_=>null);
  if(!ReferenceEquals(reopened.LastWrittenSnapshot,samePathReceipt.WrittenSnapshot))throw new Exception("保存副本改变当前基线");
  var rejectedCopy=false; try { reopened.SaveCopy(path,Path.Combine(root,"copy.backup"),root,catalog,new JsonSerializerOptions(),_=>null,TargetExpectation.Match(Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(File.ReadAllBytes(path))))); } catch(InvalidOperationException) { rejectedCopy=true; }
  if(!rejectedCopy)throw new Exception("副本覆盖当前方案");
@@ -60,7 +60,7 @@ try {
   if(archiveCandidate.Variables.Count!=4 || !((BinaryValue)archiveCandidate.Variables.Single(v=>v.Name=="数据").Value!).ToArray().SequenceEqual(new byte[]{1,2,255}))throw new Exception("变量档案2非空值回读失败");
  var variableJson=System.Text.Json.Nodes.JsonNode.Parse(archive)!["Variables"]!.DeepClone();
  var solutionJson=System.Text.Json.Nodes.JsonNode.Parse(File.ReadAllText(path))!; solutionJson["GlobalVariables"]=variableJson;
- var imagePath=Path.Combine(root,"image.solution");File.WriteAllText(imagePath,solutionJson.ToJsonString());
+ var imagePath=Path.Combine(root,"image.Sev");File.WriteAllText(imagePath,solutionJson.ToJsonString());
  using var cancelOpen=new CancellationTokenSource(); TrackingCodec? tracking=null;
  try { manager.Open(imagePath,bytes=>SunEyeVision.Infrastructure.Persistence.VariableVocabularyCapture.FromCandidate(bytes.Span),
      scope=>{tracking=new TrackingCodec(scope);cancelOpen.Cancel();return tracking;},new JsonSerializerOptions(),cancellationToken:cancelOpen.Token);throw new Exception("打开未取消"); } catch(OperationCanceledException) { }
@@ -82,7 +82,7 @@ try {
  if(!loadedBinary.ToArray().SequenceEqual(new byte[]{1,2,255}) || loadedMatrices.Count!=2 || ((RecordValue)loadedMatrices[1]!).Get<double>("offset-y")!=6d || !((RecordValue)loadedRoi[0]!).Get<bool>("major-arc"))throw new Exception("方案 V5 复杂值回读失败");
  var rasterVariable=imageSession.Document.GlobalVariables.Single(v=>v.Name=="图像");
  var untrusted=new UntrustedRaster();rasterVariable.Value=untrusted;
- var rejectedPath=Path.Combine(root,"untrusted.solution");var rejectedCodecTypes=SunEyeVision.Infrastructure.Persistence.VariableVocabularyCapture.FromCandidate(File.ReadAllBytes(imagePath));
+ var rejectedPath=Path.Combine(root,"untrusted.Sev");var rejectedCodecTypes=SunEyeVision.Infrastructure.Persistence.VariableVocabularyCapture.FromCandidate(File.ReadAllBytes(imagePath));
  try { imageSession.SaveAs(rejectedPath,Path.Combine(root,"untrusted-recovery"),root,rejectedCodecTypes,new JsonSerializerOptions(),scope=>new SunEyeVision.Infrastructure.Persistence.ComplexVariableValueCodec(scope)); throw new Exception("伪造像素资产被接受"); }
  catch(NotSupportedException) { }
  if(untrusted.Calls!=0 || File.Exists(rejectedPath))throw new Exception("拒绝伪造资产时发生外部回调或写入文件");
@@ -90,7 +90,7 @@ try {
  Console.WriteLine("PASS 真实会话保存拒绝伪造像素资产：无外部回调、无目标文件");
  if(IsDisposed(loaded) || IsDisposed(original))throw new Exception("图像未正确接纳");
  var nativeMoved=Path.Combine(root,"native-moved"); Directory.CreateDirectory(nativeMoved);
- var nativeMovedPath=Path.Combine(nativeMoved,"image.solution");
+ var nativeMovedPath=Path.Combine(nativeMoved,"image.Sev");
  var nativeTypes=SunEyeVision.Infrastructure.Persistence.VariableVocabularyCapture.FromCandidate(File.ReadAllBytes(imagePath));
  var codecs=new List<TrackingCodec>();
  SunEyeVision.Persistence.Variables.IVariableValueExtensionCodec NewCodec(DecodedResourcesScope scope)

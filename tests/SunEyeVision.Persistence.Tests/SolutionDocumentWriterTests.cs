@@ -30,9 +30,9 @@ public sealed class SolutionDocumentWriterTests
         ((List<WorkflowDefinition>)typeof(SolutionDefinition).GetProperty("MutableWorkflows",System.Reflection.BindingFlags.Instance|System.Reflection.BindingFlags.NonPublic)!.GetValue(doc)!).Add(flow);
         var declarations=new Dictionary<string,FrozenToolDeclarations>{{"tool",declaration}}; var types=new FrozenVariableTypeCatalog(Array.Empty<KeyValuePair<string,string>>());
         var capture=SolutionDocumentWriter.Capture(doc,declarations,types,new JsonSerializerOptions(),baseDirectory:source);
-        Assert.Throws<InvalidOperationException>(()=>capture.BindTarget(Path.Combine(target,"file.solution")));
+        Assert.Throws<InvalidOperationException>(()=>capture.BindTarget(Path.Combine(target,"file.Sev")));
         var rebased=capture.Rebase(target,declarations,types,new JsonSerializerOptions());
-        var targetFile=Path.Combine(target,"file.solution"); SolutionFileCommit.Write(rebased.BindTarget(targetFile,TargetExpectation.Missing),Path.Combine(target,"recovery"));
+        var targetFile=Path.Combine(target,"file.Sev"); SolutionFileCommit.Write(rebased.BindTarget(targetFile,TargetExpectation.Missing),Path.Combine(target,"recovery"));
         using var scope=new DecodedResourcesScope(); using var restored=SolutionDocumentReader.Read(File.ReadAllBytes(targetFile),declarations,types,new JsonSerializerOptions(),scope,baseDirectory:target);
         Assert.Equal(Path.Combine(source,"image.png"),Assert.Single(restored.ResourcePlan).AbsolutePath);
     }
@@ -58,7 +58,7 @@ public sealed class SolutionDocumentWriterTests
         using(var changed=SolutionDocumentReader.Read(second.CopyBytes(),declarations,types,new JsonSerializerOptions(),secondScope))
             Assert.Equal("edited-again",Assert.Single(Assert.Single(changed.Workflows).Nodes).Name);
         var root=Path.Combine(Environment.GetEnvironmentVariable("S2_CASE_ROOT")!,Guid.NewGuid().ToString("N")); Directory.CreateDirectory(root);
-        var target=Path.Combine(root,"edited.solution"); var saved=SolutionFileCommit.Write(encoded.BindTarget(target,TargetExpectation.Missing),Path.Combine(root,"backup.solution"));
+        var target=Path.Combine(root,"edited.Sev"); var saved=SolutionFileCommit.Write(encoded.BindTarget(target,TargetExpectation.Missing),Path.Combine(root,"backup.Sev"));
         Assert.Equal(encoded.CopyBytes(),saved.WrittenSnapshot.CopyBytes());
         using var scope=new DecodedResourcesScope(); using var candidate=SolutionDocumentReader.Read(File.ReadAllBytes(target),declarations,types,new JsonSerializerOptions(),scope);
         var restored=Assert.Single(Assert.Single(candidate.Workflows).Nodes);

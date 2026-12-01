@@ -200,7 +200,7 @@ internal static class S2DocumentEditingCases
                 using var fixture=new Fixture(documentHistory:true);var manager=fixture.Manager;var host=fixture.Host;
                 using var context=new SunEyeVision.UI.Services.Editing.ProductionEditorContext(host,fixture.Flow.Id,fixture.Node,()=>true,_=>{},documentEdits:fixture.Editing);
                 var service=new SunEyeVision.UI.Services.Solutions.SolutionApplicationService(manager);
-                var path=Path.Combine(Environment.GetEnvironmentVariable("S2_CASE_ROOT")!,fixture.Flow.Id+"-editor.solution");
+                var path=Path.Combine(Environment.GetEnvironmentVariable("S2_CASE_ROOT")!,fixture.Flow.Id+"-editor.Sev");
                 context.DraftNode.RuntimeConfiguration=context.DraftNode.RuntimeConfiguration!.WithFieldValues(new Dictionary<string,object?>{{fixture.Threshold,89L}});
                 var saved=service.Save(path,()=>fixture.Editing!.AcceptAll());
                 Require(saved.FileWritten&&!manager.HasUnsavedChanges&&fixture.Current==89,"整体保存未接纳真实参数编辑："+saved.Error);
@@ -379,7 +379,7 @@ internal static class S2DocumentEditingCases
                 publishedOwner:Document.ExecutionOwner,solutionId:Document.Id,variables:Document.GlobalVariables,sourceWorkflows:Document.Workflows);
         public Solution SaveReopen(string suffix)
         {
-            var repository=new SolutionRepository();var path=Path.Combine(Environment.GetEnvironmentVariable("S2_CASE_ROOT")!,Flow.Id+"-"+suffix+".solution");
+            var repository=new SolutionRepository();var path=Path.Combine(Environment.GetEnvironmentVariable("S2_CASE_ROOT")!,Flow.Id+"-"+suffix+".Sev");
             Require(repository.Save(Document,path),repository.LastError??"保存失败");
             return repository.LoadCandidate(path).Candidate??throw new Exception(repository.LastError??"重开失败");
         }

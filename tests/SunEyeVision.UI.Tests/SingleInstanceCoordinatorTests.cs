@@ -59,7 +59,7 @@ public sealed class SingleInstanceCoordinatorTests
         }, name);
         Assert.NotNull(owner);
         Assert.True((await SingleInstanceCoordinator.SendAsync(null, name)).Accepted);
-        var path = @"D:\Isolated Tests\方案 1.solution";
+        var path = @"D:\Isolated Tests\方案 1.Sev";
         Assert.True((await SingleInstanceCoordinator.SendAsync(path, name)).Accepted);
         Assert.Equal(new string?[] { null, path }, received.ToArray());
     }
@@ -141,7 +141,7 @@ public sealed class SingleInstanceCoordinatorTests
     {
         var name = Name();
         using var owner = SingleInstanceCoordinator.TryStart(_ => Task.FromResult(new InstanceActivationResult(false, "正在切换方案")), name);
-        var result = await SingleInstanceCoordinator.SendAsync(@"D:\test.solution", name);
+        var result = await SingleInstanceCoordinator.SendAsync(@"D:\test.Sev", name);
         Assert.False(result.Accepted);
         Assert.Equal("正在切换方案", result.Message);
         Assert.Null(SingleInstanceCoordinator.TryStart(Accept, name));

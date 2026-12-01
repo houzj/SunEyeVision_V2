@@ -399,7 +399,7 @@ internal static class S2DocumentEditingCases
             var live = new GlobalVariable { Id = "v", Name = "Count", Type = "Integer", Value = 10 }; document.GlobalVariables.Add(live);
             var editing = manager.Session!.Editing; var node = new Participant(editing, "a"); var variables = new VariableParticipant(editing);
             var service = new SunEyeVision.UI.Services.Solutions.SolutionApplicationService(manager);
-            var path = Path.Combine(folder, "s2-trial.solution");
+            var path = Path.Combine(folder, "s2-trial.Sev");
             node.Parameters.Threshold = 181; variables.Draft.Configuration.GlobalVariables[0].Name = "SavedCount"; variables.Draft.SetValue("v", 20);
             var first = service.Save(path, () => editing.AcceptAll());
             Require(first.FileWritten && !manager.HasUnsavedChanges, "首次整批保存失败或仍报告未保存：" + first.Error);

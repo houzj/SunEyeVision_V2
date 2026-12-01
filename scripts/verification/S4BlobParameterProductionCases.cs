@@ -204,7 +204,7 @@ internal static class S2DocumentEditingCases
             });
             Case("非空未知流程扩展仍受正式格式门禁，保存失败不覆盖已有文件",()=>
             {
-                using var f=new Fixture();var path=Path.Combine(Environment.GetEnvironmentVariable("S2_CASE_ROOT")!,f.Flow.Id+"-extension-save.solution");
+                using var f=new Fixture();var path=Path.Combine(Environment.GetEnvironmentVariable("S2_CASE_ROOT")!,f.Flow.Id+"-extension-save.Sev");
                 var repository=new SolutionRepository();Require(repository.Save(f.Document,path),repository.LastError??"初始合法保存失败");var bytes=File.ReadAllBytes(path);
                 f.Flow.AdditionalData=new Dictionary<string,JsonElement>{{"test-unknown-extension",JsonSerializer.SerializeToElement(17)}};
                 Require(!repository.Save(f.Document,path)&&File.ReadAllBytes(path).SequenceEqual(bytes),"未知扩展突破格式门禁或覆盖文件");
@@ -359,7 +359,7 @@ internal static class S2DocumentEditingCases
         }
         public (Solution Document,string Path) LoadUnavailableMode(BlobSegmentationMode mode)
         {
-            var path=System.IO.Path.Combine(Environment.GetEnvironmentVariable("S2_CASE_ROOT")!,Flow.Id+"-old-mode-"+mode+".solution");
+            var path=System.IO.Path.Combine(Environment.GetEnvironmentVariable("S2_CASE_ROOT")!,Flow.Id+"-old-mode-"+mode+".Sev");
             var repository=new SolutionRepository();Require(repository.Save(Document,path),repository.LastError??"准备合法方案失败");
             // Explicit external persisted-input fixture. This is not a successful product Save of an unavailable mode.
             var root=JsonNode.Parse(File.ReadAllText(path))!;
@@ -402,7 +402,7 @@ internal static class S2DocumentEditingCases
         }
         public Solution SaveReopen(string suffix)
         {
-            var repository=new SolutionRepository();var path=Path.Combine(Environment.GetEnvironmentVariable("S2_CASE_ROOT")!,Flow.Id+"-"+suffix+".solution");
+            var repository=new SolutionRepository();var path=Path.Combine(Environment.GetEnvironmentVariable("S2_CASE_ROOT")!,Flow.Id+"-"+suffix+".Sev");
             Require(repository.Save(Document,path),repository.LastError??"保存失败");
             return repository.LoadCandidate(path).Candidate??throw new Exception(repository.LastError??"重开失败");
         }

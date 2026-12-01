@@ -1,7 +1,7 @@
 [CmdletBinding()]
 param(
     [string]$App = 'D:\MyWork\SunEyeVision_V2\Release\SunEyeVision_v1.0.0\SunEyeVision\SunEyeVision.UI.exe',
-    [string]$SourceSolution = 'C:\Users\Administrator\AppData\Local\SunEyeVision\Solutions\11111.solution',
+    [string]$SourceSolution = 'C:\Users\Administrator\AppData\Local\SunEyeVision\Solutions\11111.Sev',
     [string]$OutputRoot = 'D:\MyWork\SunEyeVision_V2\Release\_validation\AgentDesktopToolReview\batch-all',
     [switch]$KeepOpen
 )
@@ -19,7 +19,7 @@ if (-not (Test-Path -LiteralPath $App)) { throw "Release 程序不存在: $App" 
 if (-not (Test-Path -LiteralPath $SourceSolution)) { throw "源方案不存在: $SourceSolution" }
 New-Item -ItemType Directory -Force -Path $OutputRoot | Out-Null
 
-$solutionPath = Join-Path $OutputRoot 'batch-all.solution'
+$solutionPath = Join-Path $OutputRoot 'batch-all.Sev'
 $document = Get-Content -Raw -LiteralPath $SourceSolution | ConvertFrom-Json
 $selectedNames = [System.Collections.Generic.List[string]]::new()
 $selectedToolIds = [System.Collections.Generic.HashSet[string]]::new([StringComparer]::Ordinal)

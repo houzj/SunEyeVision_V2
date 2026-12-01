@@ -163,11 +163,11 @@ internal static class Program
             session.CommitEdit(DocumentEditProposal.Prepare(session.Editing.Host,nodes:new[]{resetBlob},roots:new[]{resetRoot},variables:variables));
         }
         var types=new FrozenVariableTypeCatalog(new Dictionary<string,string> { ["Integer"]="System.Int64" });
-        var saved=Path.Combine(data,"single.solution");
+        var saved=Path.Combine(data,"single.Sev");
         session.SaveAs(saved,Path.Combine(data,"backup"),data,types,new JsonSerializerOptions(),_=>null);
         var json=JsonNode.Parse(File.ReadAllText(saved))!;var workflows=json["Workflows"]!.AsArray();
         var copied=workflows[0]!.DeepClone();copied["Id"]=Guid.NewGuid().ToString("N");copied["Name"]="跨流程";copied["Nodes"]=new JsonArray();copied["Connections"]=new JsonArray();workflows.Add(copied);
-        var multi=Path.Combine(data,"multi.solution");File.WriteAllText(multi,json.ToJsonString());
+        var multi=Path.Combine(data,"multi.Sev");File.WriteAllText(multi,json.ToJsonString());
         var reopened=manager.Open(multi,_=>types,_=>null,new JsonSerializerOptions());
         var sourceFlow=reopened.GetWorkflows().Single(item=>item.Id==flow.Id);
         var targetFlow=reopened.GetWorkflows().Single(item=>item.Name=="跨流程");

@@ -33,9 +33,9 @@ public sealed class SourceAndVariablesSessionTests
         using(var file=File.Create(image))encoder.Save(file);
         f.ConfigureImage(source,image);f.Fields(source,("local.save-images",new ConstantSetting(true)));
         f.Fields(blob,("LowThreshold",new ConstantSetting(100L)));
-        f.Save("embedded-production.solution");File.Delete(image);
+        f.Save("embedded-production.Sev");File.Delete(image);
         UiRuntime.Await(ServiceInitializer.DisposeCommunicationRuntimeAsync().AsTask());
-        var session=ServiceInitializer.SolutionManager.Open(Path.Combine(f.DirectoryPath,"embedded-production.solution"),
+        var session=ServiceInitializer.SolutionManager.Open(Path.Combine(f.DirectoryPath,"embedded-production.Sev"),
             bytes=>VariableVocabularyCapture.FromCandidate(bytes.Span),scope=>new ComplexVariableValueCodec(scope),new System.Text.Json.JsonSerializerOptions());
         var actual=session.FindNode(f.Root.Id,source.Id)!;var root=session.GetWorkflows().Single(flow=>flow.Id==f.Root.Id);
         using var binding=new ImageSourceProjectionBinding(session,root,actual,()=>true,()=>true,()=>true);
@@ -151,9 +151,9 @@ public sealed class SourceAndVariablesSessionTests
         CheckImage(fixture.Session, 0, 2);
         fixture.Run();
         CheckImage(fixture.Session, 200, 3);
-        fixture.Save("source-state.solution");
+        fixture.Save("source-state.Sev");
         UiRuntime.Await(ServiceInitializer.DisposeCommunicationRuntimeAsync().AsTask());
-        var session = ServiceInitializer.SolutionManager.Open(Path.Combine(fixture.DirectoryPath, "source-state.solution"),
+        var session = ServiceInitializer.SolutionManager.Open(Path.Combine(fixture.DirectoryPath, "source-state.Sev"),
             bytes => VariableVocabularyCapture.FromCandidate(bytes.Span), scope => new ComplexVariableValueCodec(scope),
             new System.Text.Json.JsonSerializerOptions());
         Assert.NotEqual(fixture.Session.EditSessionId, session.EditSessionId);
@@ -461,12 +461,12 @@ public sealed class SourceAndVariablesSessionTests
         Assert.Equal(count + 1, completed.CompletedRunCount);
         CheckFrame("0-new.bmp", 0);
         fixture.Fields(source, ("local.trigger-folder-run", new ConstantSetting(false)));
-        fixture.Save("folder.solution");
+        fixture.Save("folder.Sev");
         // The production solution-switch path drains communication and camera
         // runtimes before replacing the session. Mirror that lifecycle before
         // exercising the lower-level persistence reopen below.
         UiRuntime.Await(ServiceInitializer.DisposeCommunicationRuntimeAsync().AsTask());
-        var reopened = ServiceInitializer.SolutionManager.Open(Path.Combine(fixture.DirectoryPath, "folder.solution"),
+        var reopened = ServiceInitializer.SolutionManager.Open(Path.Combine(fixture.DirectoryPath, "folder.Sev"),
             _ => new SunEyeVision.Domain.Persistence.FrozenVariableTypeCatalog(Array.Empty<KeyValuePair<string, string>>()),
             _ => null, new System.Text.Json.JsonSerializerOptions());
         var restored = reopened.FindNode(fixture.Root.Id, source.Id)!;
@@ -489,8 +489,8 @@ public sealed class SourceAndVariablesSessionTests
         var raster = codec.CreateRaster(new StoredRasterLayout(4, 1, 4, StoredRasterFormat.Gray8), new byte[] { 0, 99, 100, 255 });
         var variable = new GlobalVariable("图像", raster, "Image");
         var options = new System.Text.Json.JsonSerializerOptions();
-        fixture.Save("image-variable.solution");
-        var file = Path.Combine(fixture.DirectoryPath, "image-variable.solution");
+        fixture.Save("image-variable.Sev");
+        var file = Path.Combine(fixture.DirectoryPath, "image-variable.Sev");
         var archive = VariableArchive.Encode(new[] { variable }, options, codec);
         var solution = System.Text.Json.Nodes.JsonNode.Parse(File.ReadAllText(file))!;
         solution["GlobalVariables"] = System.Text.Json.Nodes.JsonNode.Parse(archive)!["Variables"]!.DeepClone();

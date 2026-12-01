@@ -84,7 +84,7 @@ public sealed class CanvasInteractionSessionTests
   Assert.True(f.Main.PasteCanvasSelection());UiRuntime.Pump();var second=Assert.Single(f.Canvas.Nodes.Where(item=>item.IsSelected));
   Assert.Equal(first.PositionX,second.PositionX);Assert.Equal(first.PositionY,second.PositionY);
   Assert.True(f.Session.Undo());UiRuntime.Pump();Assert.Equal(2,f.Canvas.Nodes.Count);
-  f.Save();var source=f.Session.LastWrittenSnapshot!.TargetPath;var path=System.IO.Path.Combine(f.DirectoryPath,"other.solution");System.IO.File.Copy(source,path);
+  f.Save();var source=f.Session.LastWrittenSnapshot!.TargetPath;var path=System.IO.Path.Combine(f.DirectoryPath,"other.Sev");System.IO.File.Copy(source,path);
   var opened=(Task<bool>)UiRuntime.Call(f.Main,"OpenExternalSolutionAsync",path,false)!;UiRuntime.Await(opened);
   Assert.True(opened.Result);Assert.False(f.Main.CanPasteCanvasSelection);
  });

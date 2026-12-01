@@ -184,7 +184,7 @@ internal static class S2DocumentEditingCases
             var manual=blob.Clone();var explicitSource=ImageBinding(manual)! with {OriginId=null};manual.RuntimeConfiguration=manual.RuntimeConfiguration!.WithFieldSettings(new Dictionary<string,ParameterSetting>{{BlobTool.ImageInput,explicitSource}});
             Require(!ConnectionBindingPolicy.RemoveAutomaticImageBinding(manual,"input-blob")&&Equals(ImageBinding(manual),explicitSource),"删除旧连线清除了显式来源");
         });
-        var path=Path.Combine(folder,"runtime-host.solution");
+        var path=Path.Combine(folder,"runtime-host.Sev");
         Case("正式保存重开恢复唯一Runtime模型、语义来源及自动连线所有权，再运行真实HALCON",()=>
         {
             var saved=solutions.SaveCurrentDocument(path);Require(saved.FileWritten,"正式保存失败："+solutions.LastError+" "+System.Text.Json.JsonSerializer.Serialize(saved));var text=File.ReadAllText(path);
@@ -196,7 +196,7 @@ internal static class S2DocumentEditingCases
             {
                 var malformed=System.Text.Json.Nodes.JsonNode.Parse(File.ReadAllText(path))!;
                 var stored=malformed["Workflows"]![0]!["Nodes"]!.AsArray().Single(n=>n!["Id"]!.GetValue<string>()==blob.Id)!["RuntimeConfiguration"]!["Fields"]![BlobTool.ImageInput]!;
-                stored[key]=17;var invalid=Path.Combine(folder,"invalid-"+key+".solution");File.WriteAllText(invalid,malformed.ToJsonString());
+                stored[key]=17;var invalid=Path.Combine(folder,"invalid-"+key+".Sev");File.WriteAllText(invalid,malformed.ToJsonString());
                 var repository=new SolutionRepository();Require(repository.LoadCandidate(invalid).Candidate is null&&
                     !string.IsNullOrEmpty(repository.LastError),"持久化未按错型所有权或未知字段拒绝："+repository.LastError);
             }
@@ -283,7 +283,7 @@ internal static class S2DocumentEditingCases
             f.Apply();Require(f.Target.RuntimeConfiguration.Fields.Read(f.Threshold) is ReferenceSetting {Conversion:BindingConversion.Float64ToInt64Checked}&&!f.Target.ParamSettings.Settings.Any(),"根应用没有发布唯一Map");
             RootProxyFixture.Invoke(f.Context,"Undo");Require(f.Target.RuntimeConfiguration.Fields.Read(f.Threshold) is ConstantSetting {Value:128L}&&f.Root.RootConfiguration.RunParameters.Length==0,"根撤销没有恢复配置与代理");
             RootProxyFixture.Invoke(f.Context,"Redo");Require(f.Target.RuntimeConfiguration.Fields.Read(f.Threshold) is ReferenceSetting {Conversion:BindingConversion.Float64ToInt64Checked}&&f.Root.RootConfiguration.RunParameters.Length==1,"根重做丢引用或代理");
-            var path=Path.Combine(Environment.GetEnvironmentVariable("S2_CASE_ROOT")!,"root-proxies.solution");var repository=new SolutionRepository();Require(repository.Save(f.Session.Document,path),repository.LastError??"保存失败");
+            var path=Path.Combine(Environment.GetEnvironmentVariable("S2_CASE_ROOT")!,"root-proxies.Sev");var repository=new SolutionRepository();Require(repository.Save(f.Session.Document,path),repository.LastError??"保存失败");
             var reopened=repository.LoadCandidate(path).Candidate??throw new Exception(repository.LastError);var restored=reopened.Workflows.Single().Nodes.Single(node=>node.Id==f.Target.Id);
             Require(restored.RuntimeConfiguration!.Fields.Read(f.Threshold) is ReferenceSetting {Conversion:BindingConversion.Float64ToInt64Checked}&&!restored.ParamSettings.Settings.Any(),"根代理保存重开丢转换或恢复旧容器");
             f.Write(proxy,new ConstantSetting(99L));RootProxyFixture.Invoke(f.Context,"Cancel");Require(f.Target.RuntimeConfiguration.Fields.Read(f.Threshold) is ReferenceSetting,"取消发布了新常量");

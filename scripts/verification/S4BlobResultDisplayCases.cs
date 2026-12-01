@@ -330,15 +330,15 @@ internal static class S2DocumentEditingCases
                 var racedBlocked=false;try{using var ignored=racedSession.BeginInitialPresentationMaterialization();}catch(InvalidOperationException){racedBlocked=true;}
                 Require(racedBlocked&&racedHeld==0&&ReferenceEquals(racedHost,racedSession.Host),"取得门禁期间启动的运行未阻止重建或门禁泄漏");racedSession.Close();racedSolution.ExecutionOwner.Retire();
                 var managerRoot=Path.Combine(folder,"presentation-guard-manager");var manager=new SolutionManager(managerRoot,admission.Runtime);
-                var document=manager.CreateUntitledSolution();var sourcePath=Path.Combine(managerRoot,"before.solution");Require(manager.SaveCurrentDocument(sourcePath).FileWritten,"无法准备当前方案复制夹具");
+                var document=manager.CreateUntitledSolution();var sourcePath=Path.Combine(managerRoot,"before.Sev");Require(manager.SaveCurrentDocument(sourcePath).FileWritten,"无法准备当前方案复制夹具");
                 var originalSession=manager.Session!;var managerEditing=originalSession.Editing;_=managerEditing.Host;
                 using(var preparation=managerEditing.BeginInitialPresentationMaterialization())
                 {
                     var switchBlocked=false;try{manager.SetCurrentSolution(new Solution());}catch(InvalidOperationException){switchBlocked=true;}
                     var closeBlocked=false;try{manager.CloseSolution(false);}catch(InvalidOperationException){closeBlocked=true;}
-                    var saveBlocked=false;try{manager.SaveCurrentDocument(Path.Combine(managerRoot,"unexpected.solution"));}catch(InvalidOperationException){saveBlocked=true;}
+                    var saveBlocked=false;try{manager.SaveCurrentDocument(Path.Combine(managerRoot,"unexpected.Sev"));}catch(InvalidOperationException){saveBlocked=true;}
                     var copyBlocked=false;try{manager.CopySolution(sourcePath,"blocked",targetDirectory:managerRoot);}catch(InvalidOperationException){copyBlocked=true;}
-                    Require(switchBlocked&&closeBlocked&&saveBlocked&&copyBlocked&&!File.Exists(Path.Combine(managerRoot,"blocked.solution"))&&ReferenceEquals(manager.Session,originalSession)&&ReferenceEquals(manager.CurrentSolution,document),"准备期间切换、关闭、保存或复制改变了当前方案");
+                    Require(switchBlocked&&closeBlocked&&saveBlocked&&copyBlocked&&!File.Exists(Path.Combine(managerRoot,"blocked.Sev"))&&ReferenceEquals(manager.Session,originalSession)&&ReferenceEquals(manager.CurrentSolution,document),"准备期间切换、关闭、保存或复制改变了当前方案");
                 }
                 _=document.ExecutionOwner.Begin("test/still-live",Guid.NewGuid(),FoundationContract.Major+"."+FoundationContract.Minor);
                 manager.CloseSolution(false);
@@ -423,7 +423,7 @@ internal static class S2DocumentEditingCases
             vm.AddNodeToWorkflow(textSourceB);
             Require(vm.AddConnectionToWorkflow(new WorkflowConnection{Id=Guid.NewGuid().ToString("N"),SourceNodeId=textSourceB.Id,TargetNodeId=source.Id}),"第二文本来源控制前驱连接失败");
         }
-        Run();var path=Path.Combine(folder,"display.solution");Require(solutions.SaveCurrentDocument(path).FileWritten,"正式夹具保存失败");
+        Run();var path=Path.Combine(folder,"display.Sev");Require(solutions.SaveCurrentDocument(path).FileWritten,"正式夹具保存失败");
         if(scope=="CanvasLayout")
         {
             Case("真实画布手工路径移动撤销复制保存重开并运行图像源与Blob",()=>{

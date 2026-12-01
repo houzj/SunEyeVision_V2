@@ -108,10 +108,10 @@ foreach($track in $Tracks){
  $env:S1_PRODUCT_ROOT=$product;$env:S1_TEST_HELPERS=Join-Path $root 'tests/bin/Release';$env:S1_CASE_ROOT=Join-Path $dir 'out'
  $argsForHost=@()
  if($track -eq 'Snapshot'){
-  $fixture=Join-Path $validation 'Owner/out/fixtures/current.solution'
+  $fixture=Join-Path $validation 'Owner/out/fixtures/current.Sev'
   $doc=Get-Content -LiteralPath $fixture -Raw | ConvertFrom-Json
   foreach($node in $doc.Workflows[0].Nodes){if($node.Id -eq 'consumer'){$node.Id='filter-consumer'}}
-  $fixture=Join-Path $dir 'baseline.solution';$doc | ConvertTo-Json -Depth 100 | Set-Content -LiteralPath $fixture -Encoding utf8
+  $fixture=Join-Path $dir 'baseline.Sev';$doc | ConvertTo-Json -Depth 100 | Set-Content -LiteralPath $fixture -Encoding utf8
   $recovery=if($CrossVolumeDataRoot){[IO.Path]::GetFullPath($CrossVolumeDataRoot)}else{Join-Path $dir 'cross-volume-not-used'}
   $argsForHost=@($fixture,$SnapshotFilter,$recovery)
  }

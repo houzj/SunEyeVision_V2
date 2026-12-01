@@ -75,7 +75,7 @@ internal static class Program
             _ = held.Values;
         }
         RunOnce(session, copyId, copyBlob.Id);
-        var solutionPath = Path.Combine(data,"copy.solution");
+        var solutionPath = Path.Combine(data,"copy.Sev");
         var types = new FrozenVariableTypeCatalog(new Dictionary<string,string>());
         session.SaveAs(solutionPath, Path.Combine(data,"backup"), data, types, new JsonSerializerOptions(), _ => null);
         var reopened = manager.Open(solutionPath, _ => types, _ => null, new JsonSerializerOptions());

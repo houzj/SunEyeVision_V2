@@ -95,7 +95,7 @@ public sealed class ImageSourceRuntimeTests
         Directory.CreateDirectory(Path.Combine(data, "assets"));
         File.WriteAllBytes(Path.Combine(data, files[0]), new byte[] { 1 });
         File.WriteAllBytes(Path.Combine(data, files[1]), new byte[] { 2 });
-        var target = Path.Combine(data, "source.solution");
+        var target = Path.Combine(data, "source.Sev");
         var types = new FrozenVariableTypeCatalog(new Dictionary<string,string>());
         session.SaveAs(target, Path.Combine(data, "backup"), data, types, new JsonSerializerOptions(), _ => null);
         var json = File.ReadAllText(target);
@@ -116,7 +116,7 @@ public sealed class ImageSourceRuntimeTests
         var withoutCache = System.Text.Json.Nodes.JsonNode.Parse(json)!;
         var fields = withoutCache["Workflows"]![0]!["Nodes"]![0]!["Configuration"]!["Fields"]!.AsObject();
         Assert.True(fields.Remove(ImageSourceFields.PathCache));
-        var withoutCachePath = Path.Combine(data, "source-no-cache-field.solution");
+        var withoutCachePath = Path.Combine(data, "source-no-cache-field.Sev");
         File.WriteAllText(withoutCachePath, withoutCache.ToJsonString());
         var defaulted = manager.Open(withoutCachePath, _ => types, _ => null, new JsonSerializerOptions());
         Assert.Equal(0L, defaulted.GetNodes(flow.Id).Single().Configuration.Fields.Get<long>(ImageSourceFields.PathCache));

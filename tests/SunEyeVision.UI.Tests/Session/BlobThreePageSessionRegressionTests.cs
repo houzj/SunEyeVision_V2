@@ -205,7 +205,7 @@ public sealed class BlobThreePageSessionRegressionTests
             // opening the persisted document directly in this regression.
             UiRuntime.Await(ServiceInitializer.DisposeCommunicationRuntimeAsync().AsTask());
             var reopened = ServiceInitializer.SolutionManager.Open(
-                Path.Combine(fixture.DirectoryPath, "document.solution"),
+                Path.Combine(fixture.DirectoryPath, "document.Sev"),
                 _ => new SunEyeVision.Domain.Persistence.FrozenVariableTypeCatalog(Array.Empty<KeyValuePair<string, string>>()),
                 _ => null, new System.Text.Json.JsonSerializerOptions());
             var reloaded = reopened.FindNode(fixture.Root.Id, consumer.Id)!;

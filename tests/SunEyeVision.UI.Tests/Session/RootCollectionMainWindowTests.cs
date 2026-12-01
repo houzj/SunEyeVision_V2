@@ -128,7 +128,7 @@ public sealed class RootCollectionMainWindowTests
         Assert.Equal(17,SequenceOf(copiedImage));Assert.Equal(400,copied.WorkspaceSettings.OverviewX);Assert.Single(copied.Connections);Assert.Equal(copiedImage.Id,copied.Connections.Single().SourceNodeId);
         var reference=Assert.IsType<ReferenceSetting>(copiedBlob.Configuration.Fields.Read("input.image")).Reference;Assert.Equal(copied.Id,reference.ScopeId);Assert.Equal(copiedImage.Id,reference.NodeId);Assert.False(window.IsCurrent);
         f.Run();using var reader=f.Session.AcquirePublishedResult(copied.Id,copiedBlob.Id);Assert.True(reader?.Snapshot.IsSuccess,f.Main.StatusText);
-        f.Save();var file=System.IO.Path.Combine(f.DirectoryPath,"reopened.solution");System.IO.File.Copy(System.IO.Path.Combine(f.DirectoryPath,"document.solution"),file);var open=(Task<bool>)UiRuntime.Call(f.Main,"OpenExternalSolutionAsync",file,false)!;UiRuntime.Await(open);Assert.True(open.Result);
+        f.Save();var file=System.IO.Path.Combine(f.DirectoryPath,"reopened.Sev");System.IO.File.Copy(System.IO.Path.Combine(f.DirectoryPath,"document.Sev"),file);var open=(Task<bool>)UiRuntime.Call(f.Main,"OpenExternalSolutionAsync",file,false)!;UiRuntime.Await(open);Assert.True(open.Result);
         var current=SunEyeVision.UI.Features.WorkflowUI.Canvas.Adapters.ServiceInitializer.SolutionManager.CurrentSession!;Assert.NotSame(f.Session,current);Assert.Equal(2,current.GetWorkflows().Count);var reopened=current.GetWorkflows().Single(root=>root.Id==copied.Id);f.Main.SetSelectedTab(f.Main.WorkflowTabViewModel.Tabs.Single(tab=>tab.Id==reopened.Id));f.Run();using var again=current.AcquirePublishedResult(reopened.Id,copiedBlob.Id);Assert.True(again?.Snapshot.IsSuccess);
     });
 

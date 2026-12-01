@@ -26,7 +26,7 @@ internal sealed class SessionGraphFixture : IDisposable
  { var draft=Session.PrepareGraphEdit(Root.Id);var node=Session.CreateNode(draft,tool,new CanvasPoint(x,y));Session.CommitGraphEdit(draft,"添加节点");return node; }
  public ConnectionDefinition Connect(NodeDefinition from,NodeDefinition to)
  { var edge=new ConnectionDefinition(Guid.NewGuid().ToString("N"),from.Id,to.Id,"RightPort","LeftPort");var draft=Session.PrepareGraphEdit(Root.Id);draft.AddConnection(edge);Session.CommitGraphEdit(draft,"连接节点");return edge; }
- public string Save(string name="document.solution")
+ public string Save(string name="document.Sev")
  {var path=Path.Combine(CaseDirectory,name);Session.SaveAs(path,Path.Combine(CaseDirectory,"backup"),CaseDirectory,Types,Options,_=>null);return path;}
  public void Dispose()=>Manager.Dispose();
 }

@@ -256,7 +256,7 @@ internal static class Program
         Console.WriteLine("PASS: 取消不产生读取收据，删除和撤销隔离游标代次");
         var dataDir = Path.Combine(Path.GetDirectoryName(path)!, "_validation", "cross-flow-" + Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(dataDir);
-        var savedPath = Path.Combine(dataDir, "original.solution");
+        var savedPath = Path.Combine(dataDir, "original.Sev");
         var types = new FrozenVariableTypeCatalog(new Dictionary<string,string> { ["Integer"] = "System.Int64" });
         session.SaveAs(savedPath, Path.Combine(dataDir,"backup"), dataDir, types, new JsonSerializerOptions(), _ => null);
         var document = JsonNode.Parse(File.ReadAllText(savedPath))!;
@@ -265,7 +265,7 @@ internal static class Program
         second["Id"] = Guid.NewGuid().ToString("N"); second["Name"] = "跨流程测试";
         second["Nodes"] = new JsonArray(); second["Connections"] = new JsonArray();
         workflows.Add(second);
-        var multiPath = Path.Combine(dataDir, "multi.solution");
+        var multiPath = Path.Combine(dataDir, "multi.Sev");
         File.WriteAllText(multiPath, document.ToJsonString());
         var reopened = manager.Open(multiPath, _ => types, _ => null, new JsonSerializerOptions());
         var sourceFlow = reopened.GetWorkflows().Single(item => item.Id == flow.Id);

@@ -124,7 +124,7 @@ internal static class RootWorkspaceScenario
             (proposal, _) => rebased = session.Editing.Host.RebaseAcceptedDraft(rebased, proposal));
         session.Editing.Register(participant);
         session.SetOverviewPosition(flow, new CanvasPoint(350, 450));
-        var path = Path.Combine(dataRoot, "workspace.solution");
+        var path = Path.Combine(dataRoot, "workspace.Sev");
         var types = new FrozenVariableTypeCatalog(Array.Empty<KeyValuePair<string, string>>());
         session.SaveAs(path, Path.Combine(dataRoot, "workspace-backup"), dataRoot, types, new System.Text.Json.JsonSerializerOptions(), _ => null);
         Check(flow.WorkspaceSettings.RunIntervalMs == 500 && !participant.HasPendingChanges, "保存前须统一接纳运行设置。");

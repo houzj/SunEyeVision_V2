@@ -262,7 +262,7 @@ internal static class S2DocumentEditingCases
         try{Reject(()=>host.Commit(rollback));}finally{injection.SetValue(host,-1);}
         Require(host.Capture().Version==revision&&Threshold(node.RuntimeConfiguration!)==73&&host.HasPendingChanges(rollback),
             "接受失败后Runtime设置/历史版本未回滚或私有编辑被丢失");
-        var path=Path.Combine(Environment.GetEnvironmentVariable("S2_CASE_ROOT")!,"runtime-config.solution");
+        var path=Path.Combine(Environment.GetEnvironmentVariable("S2_CASE_ROOT")!,"runtime-config.Sev");
         var repository=new SolutionRepository();Require(repository.Save(solution,path),"Runtime配置无法经过正式方案保存门："+repository.LastError);
         var json=File.ReadAllText(path);var stored=JsonNode.Parse(json)!["Workflows"]![0]!["Nodes"]![0]!;
         Require(stored["Parameters"] is null&&stored["RuntimeConfiguration"]!["ToolId"]!.GetValue<string>()=="BlobAnalysis",

@@ -517,7 +517,7 @@ internal static class S2DocumentEditingCases
             Require(!old.Combo.IsDropDownOpen&&savedA.SequenceEqual(File.ReadAllBytes(pathA)),"旧Popup未关或取消改变文件");
             var target=transition=="reopen-A"?((SunEyeVision.UI.Shared.WorkflowNode)vm.WorkflowTabViewModel.SelectedTab!.WorkflowNodes.Single(n=>n.Id==fixture.Target.Id)):Populate().Target;
             Require(transition!="reopen-A"||destination.Id==document.Id&&target.Id==fixture.Target.Id,"同ID新文档会话前提失败");
-            var pathB=transition=="reopen-A"?pathA:Path.Combine(directory,"image-combo-B.solution");Require(manager.SaveCurrentDocument(pathB).FileWritten,"目标保存失败");
+            var pathB=transition=="reopen-A"?pathA:Path.Combine(directory,"image-combo-B.Sev");Require(manager.SaveCurrentDocument(pathB).FileWritten,"目标保存失败");
             var current=Open(target);var control=Control(current);var context=(ProductionEditorContext)ToolEditorCommit.GetDraftContext(control)!;var next=ImageCombo(current);OpenCombo(current,next.Combo);
             var draft=Stamp(context.DraftNode.RuntimeConfiguration!);var currentFormal=Stamp(target.RuntimeConfiguration!);var imageDraft=ImageState(context.DraftNode.RuntimeConfiguration!);var imageFormal=ImageState(target.RuntimeConfiguration!);var history=manager.Session!.History.Position;var version=manager.Session.Editing.Host.Capture().Version;var registered=manager.Session.Editing.RegisteredScopeCount;var savedB=File.ReadAllBytes(pathB);
             old.Combo.SelectedItem=alternate;
@@ -703,7 +703,7 @@ internal static class S2DocumentEditingCases
             foreach(var transition in transitions)foreach(var kind in kinds)
             {
                 Trace("BEGIN "+transition+" "+kind);manager.CreateUntitledSolution();Pump();Trace("POPULATE "+kind);var a=Populate();Trace("POPULATED "+kind);var oldDocument=manager.CurrentSolution!;var oldSession=manager.Session!;var oldEditing=oldSession.Editing;
-                var pathA=Path.Combine(directory,transition+"-"+kind+"-A.solution");Require(manager.SaveCurrentDocument(pathA).FileWritten,"原方案保存前提失败");
+                var pathA=Path.Combine(directory,transition+"-"+kind+"-A.Sev");Require(manager.SaveCurrentDocument(pathA).FileWritten,"原方案保存前提失败");
                 if(kind=="image-combo"){VerifyImageCombo(transition,a,pathA);reports.Add(new{transition,kind,passed=true});continue;}
                 if(languageLayoutOnly){VerifyLanguageLayout(a);reports.Add(new{transition,kind,passed=true});continue;}
                 if(behaviorUiOnly){VerifyBehaviorHost(a);reports.Add(new{transition,kind,passed=true});continue;}
@@ -780,7 +780,7 @@ internal static class S2DocumentEditingCases
                 Require(transition!="reopen-A"||destination!.Id==oldDocument.Id&&b.Target.Id==a.Target.Id,"同ID新会话的真实重开前提不成立");
                 var loadedImage=(ReferenceSetting)b.Target.RuntimeConfiguration!.Fields.Read(b.Target.RuntimeConfiguration.Schema.WorkflowImageInputId!);
                 Require(loadedImage.Reference.NodeId==b.SourceId&&loadedImage.Reference.ScopeId==vm.WorkflowTabViewModel.SelectedTab!.CurrentWorkflowId&&loadedImage.OriginId is not null&&destination!.Workflows.SelectMany(w=>w.Connections).Any(e=>loadedImage.OriginId=="connection:"+e.Id&&e.SourceNodeId==b.SourceId&&e.TargetNodeId==b.Target.Id)&&b.Target.ParamSettings.Count==0,"保存重开/新方案没有保持正式图像来源及真实连线归属");
-                var pathB=transition=="reopen-A"?pathA:Path.Combine(directory,kind+"-B.solution");Require(manager.SaveCurrentDocument(pathB).FileWritten,"目标方案保存前提失败");
+                var pathB=transition=="reopen-A"?pathA:Path.Combine(directory,kind+"-B.Sev");Require(manager.SaveCurrentDocument(pathB).FileWritten,"目标方案保存前提失败");
                 var nextWindow=Open(b.Target);var nextControl=Control(nextWindow);var nextContext=(ProductionEditorContext)ToolEditorCommit.GetDraftContext(nextControl)!;
                 var nextFields=Fields(nextWindow);nextFields.SelectedPageIndex=1;Pump();
                 var nextLow=nextFields.Fields.Single(f=>f.FieldId==low);var nextSession=Session(nextLow);Command(nextSession,"PopSubscribeWindowCommand");Pump();

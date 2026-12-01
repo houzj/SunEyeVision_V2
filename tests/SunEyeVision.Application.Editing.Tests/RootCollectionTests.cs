@@ -115,7 +115,7 @@ public sealed class RootCollectionTests
         Assert.Same(copy, session.GetWorkflows().Single(flow => flow.Id == copy.Id));
         var dataPath = Path.Combine(Environment.GetEnvironmentVariable("SUNEYE_EDITING_TEST_PAYLOAD")!, "_root-tests", Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(dataPath);
-        var file = Path.Combine(dataPath, "copy.solution");
+        var file = Path.Combine(dataPath, "copy.Sev");
         var types = new SunEyeVision.Domain.Persistence.FrozenVariableTypeCatalog(new Dictionary<string, string>());
         session.SaveAs(file, Path.Combine(dataPath, "backup"), dataPath, types, new System.Text.Json.JsonSerializerOptions(), _ => null);
         var reopened = manager.Open(file, _ => types, _ => null, new System.Text.Json.JsonSerializerOptions());
@@ -243,13 +243,13 @@ public sealed class RootCollectionTests
         session.CommitEdit(DocumentEditProposal.Prepare(host, collection: draft));
         var data = Path.Combine(Environment.GetEnvironmentVariable("SUNEYE_EDITING_TEST_PAYLOAD")!, "_root-tests", Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(data);
-        var original = Path.Combine(data, "valid.solution");
+        var original = Path.Combine(data, "valid.Sev");
         var types = new SunEyeVision.Domain.Persistence.FrozenVariableTypeCatalog(new Dictionary<string, string>());
         session.SaveAs(original, Path.Combine(data,"backup"), data, types, new System.Text.Json.JsonSerializerOptions(), _ => null);
         var json = System.Text.Json.Nodes.JsonNode.Parse(File.ReadAllBytes(original))!;
         var roots = json["Workflows"]!.AsArray();
         roots[1]!["Name"] = fault == "duplicate" ? roots[0]!["Name"]!.GetValue<string>() : "bad?name";
-        var invalid = Path.Combine(data, "invalid.solution");
+        var invalid = Path.Combine(data, "invalid.Sev");
         File.WriteAllText(invalid, json.ToJsonString());
         var before = System.Security.Cryptography.SHA256.HashData(File.ReadAllBytes(invalid));
         Assert.ThrowsAny<Exception>(() => manager.Open(invalid, _ => types, _ => null, new System.Text.Json.JsonSerializerOptions()));

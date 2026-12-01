@@ -20,9 +20,9 @@ public sealed class ContinuousMainWindowTests
  [Fact] public void All_roots_filters_only_empty_roots_and_rejects_unready_nonempty_batch()=>UiRuntime.Run(()=>
  {
   using var f=new DocumentUiFixture();var source=f.Add();f.ConfigureImage(source,f.Image());f.Fields(source,("local.auto-switch",new ConstantSetting(false)));Interval(f,500);f.Save();
-  var file=System.IO.Path.Combine(f.DirectoryPath,"document.solution");var document=System.Text.Json.Nodes.JsonNode.Parse(System.IO.File.ReadAllText(file))!;
+  var file=System.IO.Path.Combine(f.DirectoryPath,"document.Sev");var document=System.Text.Json.Nodes.JsonNode.Parse(System.IO.File.ReadAllText(file))!;
   var flows=document["Workflows"]!.AsArray();var empty=flows[0]!.DeepClone();empty["Id"]="empty-root";empty["Name"]="空根";empty["Nodes"]=new System.Text.Json.Nodes.JsonArray();empty["Connections"]=new System.Text.Json.Nodes.JsonArray();flows.Add(empty);
-  var mixed=System.IO.Path.Combine(f.DirectoryPath,"mixed.solution");System.IO.File.WriteAllText(mixed,document.ToJsonString());
+  var mixed=System.IO.Path.Combine(f.DirectoryPath,"mixed.Sev");System.IO.File.WriteAllText(mixed,document.ToJsonString());
   var firstOpen=(Task<bool>)UiRuntime.Call(f.Main,"OpenExternalSolutionAsync",mixed,false)!;UiRuntime.Await(firstOpen);Assert.True(firstOpen.Result);
   f.Main.ToggleContinuousAllCommand.Execute(null);var task=Running(f);var run=UiRuntime.Field<DocumentContinuousRun>(f.Main,"_formalContinuousRun")!;var summaries=new List<ContinuousRoundSummary>();run.RoundCompleted+=summaries.Add;Until(()=>run.State.Phase==ContinuousPhase.Waiting);
   Assert.Single(summaries.Single().Workflows);Assert.Equal(f.Root.Id,summaries.Single().Workflows.Single().WorkflowId);Assert.False(f.Main.WorkflowTabViewModel.Tabs.Single(tab=>tab.RootWorkflowId=="empty-root").IsRunning);
@@ -30,7 +30,7 @@ public sealed class ContinuousMainWindowTests
   var invalid=flows[0]!.DeepClone();invalid["Id"]="unready-root";invalid["Name"]="未就绪非空根";var node=invalid["Nodes"]![0]!;node["Id"]="unready-node";
   // Break an automatically owned image binding through genuine graph edits,
   // after reopening the same V4 document with both actual nonempty roots.
-  flows.Add(invalid);var bad=System.IO.Path.Combine(f.DirectoryPath,"bad.solution");System.IO.File.WriteAllText(bad,document.ToJsonString());
+  flows.Add(invalid);var bad=System.IO.Path.Combine(f.DirectoryPath,"bad.Sev");System.IO.File.WriteAllText(bad,document.ToJsonString());
   var opened=(Task<bool>)UiRuntime.Call(f.Main,"OpenExternalSolutionAsync",bad,false)!;UiRuntime.Await(opened);Assert.True(opened.Result);
   var session=SunEyeVision.UI.Features.WorkflowUI.Canvas.Adapters.ServiceInitializer.SolutionManager.CurrentSession!;var graph=session.PrepareGraphEdit("unready-root");var blob=session.CreateNode(graph,"BlobAnalysis",new(350,210));var edge=new SunEyeVision.Domain.Workflows.ConnectionDefinition("broken-input","unready-node",blob.Id,"BottomPort","TopPort");graph.AddConnection(edge);session.CommitGraphEdit(graph,"建立实际自动图像绑定");var disconnect=session.PrepareGraphEdit("unready-root");disconnect.RemoveConnection(edge);session.CommitGraphEdit(disconnect,"删除来源后保留明确待重绑状态");Assert.NotEmpty(session.CheckWorkflowReadiness("unready-root"));UiRuntime.Pump();
   f.Main.ToggleContinuousAllCommand.Execute(null);Assert.False(f.Main.IsRunning);Assert.All(f.Main.WorkflowTabViewModel.Tabs,tab=>Assert.False(tab.IsRunning));

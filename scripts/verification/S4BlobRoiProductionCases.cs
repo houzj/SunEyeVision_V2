@@ -128,7 +128,7 @@ internal static class S2DocumentEditingCases
         });
         var run=vm.RunSelectedImageAsync();PumpUntil(()=>run.IsCompleted);run.GetAwaiter().GetResult();Pump();
         workspace.SelectedOutputItem=workspace.OutputItems.Cast<object>().First(item=>(string)Get(item,"Key")!=key);Pump();
-        var path=Path.Combine(folder,"roi.solution");Require(solutions.SaveCurrentDocument(path).FileWritten,"建立方案位置失败");var bytes=File.ReadAllBytes(path);
+        var path=Path.Combine(folder,"roi.Sev");Require(solutions.SaveCurrentDocument(path).FileWritten,"建立方案位置失败");var bytes=File.ReadAllBytes(path);
         var displayTrace=new List<object>();
         var initialViewport=(SunEyeVision.Plugin.Wpf.Presenters.Display.NativeResultViewport)Get(Get(Get(resultView,"_workspacePresenter"),"OutputPane"),"Viewport");
         var initialReceipt=initialViewport.CurrentFrame!;var initialRaster=Get(initialViewport,"_frame");

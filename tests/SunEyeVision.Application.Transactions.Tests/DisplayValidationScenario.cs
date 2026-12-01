@@ -75,7 +75,7 @@ internal static class DisplayValidationScenario
         Reject(() => Apply(new DisplayExpressionSetting("{name}", new[] { new DisplayExpressionSlot("name", text, "F2") })));
         Reject(() => Apply(front, new ReferenceSetting(text)));
         var types = new FrozenVariableTypeCatalog(Array.Empty<KeyValuePair<string, string>>());
-        var path = Path.Combine(dataRoot, "display.solution");
+        var path = Path.Combine(dataRoot, "display.Sev");
         session.SaveAs(path, Path.Combine(dataRoot, "display-backup"), dataRoot, types, new System.Text.Json.JsonSerializerOptions(), _ => null);
         var reopened = manager.Open(path, _ => types, _ => null, new System.Text.Json.JsonSerializerOptions());
         Check(reopened.GetNodes(flow.Id).Single(node => node.Id == second.Id).Configuration.Fields.Read("text") is DisplayExpressionSetting,

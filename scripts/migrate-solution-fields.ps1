@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-    方案文件字段迁移：从 .solution JSON 中删除指定前缀的工具设置字段。
+    方案文件字段迁移：从 .Sev JSON 中删除指定前缀的工具设置字段。
 
 .DESCRIPTION
     工具声明演进（例如结果页去掉「质心」显示项）后，存量方案里会残留已不存在的字段，
@@ -13,7 +13,7 @@
       - Nodes[].Configuration.ParameterBindingOrder 绑定顺序数组
 
 .PARAMETER Path
-    要处理的 .solution 文件或目录（目录会递归处理）。
+    要处理的 .Sev 文件或目录（目录会递归处理）。
 
 .PARAMETER FieldPrefix
     要删除的字段前缀，默认 display.centroids.
@@ -29,14 +29,14 @@ param(
 
 $files = @()
 if (Test-Path $Path -PathType Container) {
-    $files = Get-ChildItem -Path $Path -Recurse -Filter *.solution -File
+    $files = Get-ChildItem -Path $Path -Recurse -Filter *.Sev -File
 } elseif (Test-Path $Path) {
     $files = @(Get-Item $Path)
 } else {
     throw "路径不存在：$Path"
 }
 
-if ($files.Count -eq 0) { Write-Host '未找到 .solution 文件'; return }
+if ($files.Count -eq 0) { Write-Host '未找到 .Sev 文件'; return }
 
 $totalRemoved = 0
 foreach ($file in $files) {

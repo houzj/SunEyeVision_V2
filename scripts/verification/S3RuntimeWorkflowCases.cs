@@ -105,7 +105,7 @@ internal static class S2DocumentEditingCases
                     second.RuntimeConfiguration=second.RuntimeConfiguration!.WithFieldSettings(new Dictionary<string,ParameterSetting>{{threshold,((ReferenceSetting)second.RuntimeConfiguration.Fields.Read(threshold)) with {Conversion=BindingConversion.Float64ToInt64Checked}}});
                     using(var converted=Run(flow))Require(converted.Success&&((BlobOutput)Result(converted,second.Id).Output!).TotalArea==16,"显式数值转换未进入设置模型");
                     var document=new Solution{Name="设置字段订阅"};document.Workflows.Add(flow);
-                    var path=Path.Combine(Environment.GetEnvironmentVariable("S2_CASE_ROOT")!,"runtime-setting-binding.solution");
+                    var path=Path.Combine(Environment.GetEnvironmentVariable("S2_CASE_ROOT")!,"runtime-setting-binding.Sev");
                     var repository=new SolutionRepository();Require(repository.Save(document,path),repository.LastError??"设置引用保存失败");
                     var restored=repository.LoadCandidate(path).Candidate?.Workflows.Single()??throw new Exception(repository.LastError);
                     Require(((BlobSettings)restored.Nodes[0].RuntimeConfiguration!.CaptureSettings()).Connectivity==BlobConnectivity.Connected_4,"保存重开丢失4连通选择");
@@ -147,7 +147,7 @@ internal static class S2DocumentEditingCases
                     catch(InvalidOperationException error) when(error.Message.Contains("旧ParamSettings",StringComparison.Ordinal)){legacyRejected=true;}
                     Require(legacyRejected,"重复旧参数存储未在执行快照准入前明确拒绝");
                     var document=new Solution{Name="拒绝重复常量"};document.Workflows.Add(flow);
-                    var repository=new SolutionRepository();Require(!repository.Save(document,Path.Combine(Environment.GetEnvironmentVariable("S2_CASE_ROOT")!,"invalid-settings.solution")),"重复设置常量可持久化");
+                    var repository=new SolutionRepository();Require(!repository.Save(document,Path.Combine(Environment.GetEnvironmentVariable("S2_CASE_ROOT")!,"invalid-settings.Sev")),"重复设置常量可持久化");
                 }
                 finally{second.ParamSettings.RemoveSetting(threshold);}
                 using var normal=Run(flow);Require(normal.Success&&((BlobOutput)Result(normal,second.Id).Output!).TotalArea==16,"非法提案污染正式设置或下一次运行");
@@ -182,7 +182,7 @@ internal static class S2DocumentEditingCases
             Case("保存重开保留Runtime设置及两个稳定输入引用，不写SDK参数",()=>
             {
                 var document=new Solution{Name="Runtime调度保存"};document.Workflows.Add(flow);
-                var path=Path.Combine(Environment.GetEnvironmentVariable("S2_CASE_ROOT")!,"runtime-workflow.solution");
+                var path=Path.Combine(Environment.GetEnvironmentVariable("S2_CASE_ROOT")!,"runtime-workflow.Sev");
                 var repository=new SolutionRepository();Require(repository.Save(document,path),repository.LastError??"保存失败");
                 var json=JsonNode.Parse(File.ReadAllText(path))!;
                 Require(json["Workflows"]![0]!["Nodes"]!.AsArray().All(n=>n!["Parameters"] is null),"新节点还写出SDK参数");

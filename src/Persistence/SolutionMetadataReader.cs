@@ -33,6 +33,6 @@ public static class SolutionMetadataReader
     }
     public static IReadOnlyList<SolutionMetadataReadResult> ReadBatch(IEnumerable<string> paths)
         => Array.AsReadOnly((paths ?? throw new ArgumentNullException(nameof(paths))).Select(Read).ToArray());
-    public static IReadOnlyList<SolutionMetadataReadResult> Scan(string directory,string searchPattern="*.solution")
+    public static IReadOnlyList<SolutionMetadataReadResult> Scan(string directory,string searchPattern="*.Sev")
         => ReadBatch(Directory.EnumerateFiles(Path.GetFullPath(directory),searchPattern,SearchOption.TopDirectoryOnly));
 }

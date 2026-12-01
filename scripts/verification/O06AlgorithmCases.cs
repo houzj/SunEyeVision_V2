@@ -93,11 +93,11 @@ internal static class S2DocumentEditingCases
                     var flow=new Workflow("flow","分割");flow.Nodes.Add(new WorkflowNodeBase("blob","blob","blob",BlobTool.Id){RuntimeConfiguration=RuntimeToolConfiguration.Create(BlobTool.Id).WithSettings(settings)});
                     var solution=new Solution();solution.Workflows.Add(flow);
                     var folder=Path.Combine(Environment.GetEnvironmentVariable("S2_CASE_ROOT")!,"modes",mode.ToString());Directory.CreateDirectory(folder);
-                    var path=Path.Combine(folder,"new.solution");var repository=new SolutionRepository();Require(repository.Save(solution,path),repository.LastError??"保存失败");
+                    var path=Path.Combine(folder,"new.Sev");var repository=new SolutionRepository();Require(repository.Save(solution,path),repository.LastError??"保存失败");
                     var loaded=repository.LoadCandidate(path).Candidate??throw new Exception("重开失败");
                     Require(((BlobSettings)loaded.Workflows[0].Nodes[0].RuntimeConfiguration!.CaptureSettings()).SegmentationMode==mode,"分割模式丢失");
                     var missing=JsonNode.Parse(File.ReadAllText(path))!;missing["Workflows"]![0]!["Nodes"]![0]!["RuntimeConfiguration"]!["Settings"]!.AsObject().Remove("Threshold");
-                    var invalid=Path.Combine(folder,"invalid.solution");File.WriteAllText(invalid,missing.ToJsonString());var bytes=File.ReadAllBytes(invalid);
+                    var invalid=Path.Combine(folder,"invalid.Sev");File.WriteAllText(invalid,missing.ToJsonString());var bytes=File.ReadAllBytes(invalid);
                     Require(repository.LoadCandidate(invalid).Candidate is null&&bytes.SequenceEqual(File.ReadAllBytes(invalid)),"缺字段被默认值掩盖或源文件被修改");
                 }
             });

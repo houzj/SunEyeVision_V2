@@ -4,7 +4,7 @@
     [string]$SolutionText,
     [string]$VmSolutionText = 'test',
     [string]$ProductSolutionText = '11111',
-    [string]$ProductSolutionPath = 'D:\MyWork\SunEyeVision_V2\.testdata\agent-desktop\blob-connected\blob-connected.solution',
+    [string]$ProductSolutionPath = 'D:\MyWork\SunEyeVision_V2\.testdata\agent-desktop\blob-connected\blob-connected.Sev',
     [Parameter(Mandatory = $true)][string[]]$NodeText,
     [string]$OutputRoot = 'D:\MyWork\SunEyeVision_V2\Release\_validation\AgentDesktopToolReview\real-ui-comparison',
     [string]$Agent = 'E:\SunEyeVision_V2\.tools\agent-desktop\agent-desktop.cmd'

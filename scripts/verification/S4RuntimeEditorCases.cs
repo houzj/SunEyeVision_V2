@@ -73,7 +73,7 @@ internal static class S2DocumentEditingCases
         ReferenceSetting? ImageBinding(WorkflowNodeBase value)=>value.RuntimeConfiguration!.Fields.Read(BlobTool.ImageInput) as ReferenceSetting;
         int Formal()=>(int)((BlobSettings)node.RuntimeConfiguration!.CaptureSettings()).Threshold;
         WorkflowContext Context()=>(WorkflowContext)typeof(MainWindowViewModel).GetProperty("CurrentWorkflowContext",BindingFlags.Instance|BindingFlags.NonPublic)!.GetValue(vm)!;
-        var path=Path.Combine(folder,"runtime-editor.solution");
+        var path=Path.Combine(folder,"runtime-editor.Sev");
         Require(solutions.SaveCurrentDocument(path).FileWritten,"初始化测试文件位置失败");
             var source=vm.WorkflowTabViewModel.SelectedTab!.CreateNode("ImageLoad");
             var imageFile=Path.Combine(folder,"input.png");var png=new PngBitmapEncoder();
@@ -269,7 +269,7 @@ internal static class S2DocumentEditingCases
             });
             reopened.Close();Pump();
             Require(solutions.Session!.Editing.RegisteredScopeCount==0,"真实窗口全部关闭后编辑范围未清空");
-            var modeBaselinePath=Path.Combine(folder,"mode-window-baseline.solution");
+            var modeBaselinePath=Path.Combine(folder,"mode-window-baseline.Sev");
             Require(new SolutionRepository().Save(solutions.CurrentSolution!,modeBaselinePath),"准备真实旧模式窗口基线失败");
             var modeBaseline=File.ReadAllText(modeBaselinePath);
             var modeScope=solutions.CurrentSolution!.Workflows.Single(flow=>flow.Nodes.Any(value=>value.Id==node.Id)).Id;
@@ -282,7 +282,7 @@ internal static class S2DocumentEditingCases
                 var serialized=System.Text.Json.JsonSerializer.SerializeToNode(modeConfiguration);
                 var jsonNode=legacy["Workflows"]!.AsArray().SelectMany(flow=>flow!["Nodes"]!.AsArray()).Single(value=>value!["Id"]!.GetValue<string>()==node.Id)!;
                 jsonNode["RuntimeConfiguration"]=serialized;
-                var oldPath=Path.Combine(folder,"old-mode-"+oldMode+".solution");File.WriteAllText(oldPath,legacy.ToJsonString());
+                var oldPath=Path.Combine(folder,"old-mode-"+oldMode+".Sev");File.WriteAllText(oldPath,legacy.ToJsonString());
                 var load=new SolutionRepository().LoadCandidate(oldPath);var loaded=load.Candidate??throw new Exception("旧模式真实文件读取失败");
                 solutions.SetCurrentSolution(loaded,registerInCatalog:false);Pump();
                 var target=loaded.Workflows.SelectMany(flow=>flow.Nodes).Single(value=>value.Id==node.Id);

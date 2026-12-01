@@ -13,7 +13,7 @@ public sealed class DocumentFilesSessionTests
   f.Save();Assert.False(f.Session.HasUnsavedChanges);var target=f.Session.LastWrittenSnapshot!.TargetPath;
   f.Fields(node,("sequence.initial",new ConstantSetting(17L)));Assert.True(f.Session.HasUnsavedChanges);
   Assert.True((bool)UiRuntime.Call(f.Main,"SaveCurrentDocumentWithPrompt",f.Host,false)!);Assert.False(f.Session.HasUnsavedChanges);
-  var copy=Path.Combine(f.DirectoryPath,"copy.solution");File.Copy(target,copy);
+  var copy=Path.Combine(f.DirectoryPath,"copy.Sev");File.Copy(target,copy);
   var opened=(Task<bool>)UiRuntime.Call(f.Main,"OpenExternalSolutionAsync",copy,false)!;UiRuntime.Await(opened);Assert.True(opened.Result);
   var current=SunEyeVision.UI.Features.WorkflowUI.Canvas.Adapters.ServiceInitializer.SolutionManager.CurrentSession!;
   Assert.NotSame(f.Session,current);Assert.False(cap.IsCurrent);Assert.Null(f.Main.SelectedNode);Assert.False(current.HasUnsavedChanges);
@@ -30,7 +30,7 @@ public sealed class DocumentFilesSessionTests
   using var f=new DocumentUiFixture();var node=f.Add("PixelCount");
   f.Fields(node,("roi.output-mask",new ConstantSetting(true)));
   f.Save();Assert.False(f.Session.HasUnsavedChanges);
-  var copy=Path.Combine(f.DirectoryPath,"pixel-count.solution");File.Copy(f.Session.LastWrittenSnapshot!.TargetPath,copy);
+  var copy=Path.Combine(f.DirectoryPath,"pixel-count.Sev");File.Copy(f.Session.LastWrittenSnapshot!.TargetPath,copy);
   var opened=(Task<bool>)UiRuntime.Call(f.Main,"OpenExternalSolutionAsync",copy,false)!;UiRuntime.Await(opened);Assert.True(opened.Result);
   var current=SunEyeVision.UI.Features.WorkflowUI.Canvas.Adapters.ServiceInitializer.SolutionManager.CurrentSession!;
   var actual=current.GetNodes(f.Root.Id).Single();

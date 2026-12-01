@@ -1132,7 +1132,7 @@ public sealed class BlobAlgorithmChainRegressionTests
         var pasted=host.Session.PasteNodeClipboard(host.Flow.Id,fragment,new CanvasPoint(200,0));
         var copied=Assert.Single(pasted.Nodes);Assert.NotEqual(host.Node.Id,copied.Id);Check(copied);
         var path=Path.Combine(SunEyeVision.TestShared.ProductRuntimeTestHost.ProductRoot,"..","..","_validation","blob-chain","cases",Guid.NewGuid().ToString("N"));
-        Directory.CreateDirectory(path);var file=Path.Combine(path,"blob.solution");
+        Directory.CreateDirectory(path);var file=Path.Combine(path,"blob.Sev");
         var types=new SunEyeVision.Domain.Persistence.FrozenVariableTypeCatalog(Array.Empty<KeyValuePair<string,string>>());
         host.Session.SaveAs(file,Path.Combine(path,"recovery"),path,types,new System.Text.Json.JsonSerializerOptions(),_=>null);
         var reopened=host.Manager.Open(file,_=>types,_=>null,new System.Text.Json.JsonSerializerOptions());

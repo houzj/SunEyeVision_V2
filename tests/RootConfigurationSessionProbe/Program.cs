@@ -56,7 +56,7 @@ internal static class Program
    pending.Remove(root.RootConfiguration.RunParameters[0]);
    var dataPath = Path.Combine(Path.GetFullPath(args[0]), "_root-probe-data", Guid.NewGuid().ToString("N"));
    Directory.CreateDirectory(dataPath);
-   var path = Path.Combine(dataPath, "root.solution");
+   var path = Path.Combine(dataPath, "root.Sev");
    var types = new FrozenVariableTypeCatalog(new Dictionary<string, string> { ["Integer"] = "System.Int64", ["Integer[]"] = "System.Int64" });
    session.SaveAs(path, Path.Combine(dataPath, "backup"), dataPath, types, new JsonSerializerOptions(), _ => null);
    if (pending.HasPendingChanges || root.RootConfiguration.RunParameters.Length != 0)
@@ -112,7 +112,7 @@ internal static class Program
    reopened.CommitEdit(DocumentEditProposal.Prepare(reopened.Editing.Host, nodes: new[] { imageDraft }));
    reopened.Save(path, Path.Combine(dataPath, "backup"), types, new JsonSerializerOptions());
    var targetDir = Path.Combine(dataPath, "moved"); Directory.CreateDirectory(targetDir);
-   var movedPath = Path.Combine(targetDir, "moved.solution");
+   var movedPath = Path.Combine(targetDir, "moved.Sev");
    var moved = reopened.SaveAs(movedPath, Path.Combine(dataPath, "backup"), dataPath, types, new JsonSerializerOptions(), _ => null);
    var live = reopened.CreateResourcePathResolver().Resolve("local.paths", "asset.bmp", ResourcePurpose.FileRead);
    if (!live.Exists || !string.Equals(live.Address, asset, StringComparison.OrdinalIgnoreCase) ||

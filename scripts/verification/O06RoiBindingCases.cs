@@ -184,7 +184,7 @@ internal static class S2DocumentEditingCases
     private static void Persistence()
     {
         var c=new Chain();c.Rectangles();var roi=Composed(c,true);
-        var folder=Path.Combine(Root,"save-reopen");Directory.CreateDirectory(folder);var path=Path.Combine(folder,"roi.solution");
+        var folder=Path.Combine(Root,"save-reopen");Directory.CreateDirectory(folder);var path=Path.Combine(folder,"roi.Sev");
         var solution=new Solution{Id="roi-fixture",SchemaVersion=2};solution.Workflows.Add(c.Flow);var repository=new SolutionRepository(Path.Combine(folder,"recovery"));
         Require(repository.Save(solution,path),repository.LastError??"保存失败");var loaded=repository.LoadCandidate(path).Candidate??throw new Exception(repository.LastError??"重开失败");
         var flow=loaded.Workflows.Single();var restored=(RoiParameters)flow.Nodes.Single(n=>n.Id=="blob").Parameters;var saved=restored.InspectionRois.Rois.Single();

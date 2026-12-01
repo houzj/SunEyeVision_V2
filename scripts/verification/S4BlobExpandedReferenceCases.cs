@@ -94,7 +94,7 @@ internal static class S2DocumentEditingCases
         ReferenceSetting? ImageBinding(WorkflowNodeBase value)=>value.RuntimeConfiguration!.Fields.Read(BlobTool.ImageInput) as ReferenceSetting;
         int Formal()=>(int)((BlobSettings)node.RuntimeConfiguration!.CaptureSettings()).Threshold;
         WorkflowContext Context()=>(WorkflowContext)typeof(MainWindowViewModel).GetProperty("CurrentWorkflowContext",BindingFlags.Instance|BindingFlags.NonPublic)!.GetValue(vm)!;
-        var path=Path.Combine(folder,"runtime-editor.solution");
+        var path=Path.Combine(folder,"runtime-editor.Sev");
         Require(solutions.SaveCurrentDocument(path).FileWritten,"初始化测试文件位置失败");
             var source=vm.WorkflowTabViewModel.SelectedTab!.CreateNode("ImageLoad");
             var imageFile=Path.Combine(folder,"input.png");var png=new PngBitmapEncoder();

@@ -290,7 +290,7 @@ var saveParticipant = new SaveParticipant("保存参数与根配置",
 saveSession.Editing.Register(saveParticipant);
 var saveRoot = Path.Combine(AppContext.BaseDirectory, "_validation", "accepted-edit-save", Guid.NewGuid().ToString("N"));
 Directory.CreateDirectory(saveRoot);
-var savePath = Path.Combine(saveRoot, "accepted.solution");
+var savePath = Path.Combine(saveRoot, "accepted.Sev");
 var saveTypes = new SunEyeVision.Domain.Persistence.FrozenVariableTypeCatalog(Array.Empty<KeyValuePair<string, string>>());
 var saveOptions = new System.Text.Json.JsonSerializerOptions();
 saveSession.SaveAs(savePath, Path.Combine(saveRoot, "backup"), saveRoot, saveTypes, saveOptions, _ => null);
@@ -301,7 +301,7 @@ ChangeSavedThreshold(32L);
 saveSession.Save(savePath, Path.Combine(saveRoot, "backup"), saveTypes, saveOptions);
 Check(acknowledgeCount == 2 && !saveParticipant.HasPendingChanges, "保存必须接受重基后的第二次编辑。");
 ChangeSavedThreshold(33L);
-var copyPath = Path.Combine(saveRoot, "copy.solution");
+var copyPath = Path.Combine(saveRoot, "copy.Sev");
 saveSession.SaveCopy(copyPath, Path.Combine(saveRoot, "copy-backup"), saveRoot, saveTypes, saveOptions, _ => null);
 Check(saveSession.HasUnsavedChanges, "SaveCopy must not acknowledge current edits as saved to the active file.");
 Check(acknowledgeCount == 3 && saveSession.LastWrittenSnapshot!.TargetPath == savePath, "保存副本接受编辑但不改活动文件身份。");
@@ -371,7 +371,7 @@ var resourceRoot = Path.Combine(saveRoot, "resources");
 var movedRoot = Path.Combine(resourceRoot, "moved"); var copyRoot = Path.Combine(resourceRoot, "copy");
 Directory.CreateDirectory(movedRoot); Directory.CreateDirectory(copyRoot);
 var absoluteResource = Path.Combine(resourceRoot, "asset.txt"); File.WriteAllText(absoluteResource, "resource");
-var originalPath = Path.Combine(resourceRoot, "original.solution"); var movedPath = Path.Combine(movedRoot, "moved.solution");
+var originalPath = Path.Combine(resourceRoot, "original.Sev"); var movedPath = Path.Combine(movedRoot, "moved.Sev");
 resourceSession.SaveAs(originalPath, Path.Combine(resourceRoot, "backup"), resourceRoot, saveTypes, saveOptions, _ => null);
 var movedReceipt = resourceSession.SaveAs(movedPath, Path.Combine(resourceRoot, "backup"), resourceRoot, saveTypes, saveOptions, _ => null);
 Check(movedReceipt.WrittenSnapshot.ResourcePlan.Single().AbsolutePath == absoluteResource && resourceSession.ResourceBaseDirectory == resourceRoot,
@@ -383,7 +383,7 @@ var resourceSavedAgain = resourceSession.Save(movedPath, Path.Combine(resourceRo
 Check(resourceSavedAgain.WrittenSnapshot.ResourcePlan.Single().AbsolutePath == absoluteResource,
     "跨目录另存后再次保存必须保持资源绝对身份。");
 Reject(() => resourceSession.Save(movedPath, Path.Combine(resourceRoot, "backup"), saveTypes, saveOptions, sourceDirectory: movedRoot));
-var resourceCopyPath = Path.Combine(copyRoot, "copy.solution");
+var resourceCopyPath = Path.Combine(copyRoot, "copy.Sev");
 var resourceCopy = resourceSession.SaveCopy(resourceCopyPath, Path.Combine(resourceRoot, "backup"), resourceRoot, saveTypes, saveOptions, _ => null);
 Check(resourceCopy.WrittenSnapshot.ResourcePlan.Single().AbsolutePath == absoluteResource && resourceSession.LastWrittenSnapshot!.TargetPath == movedPath,
     "副本不能改变live基址和当前文件。");

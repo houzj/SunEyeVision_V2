@@ -153,7 +153,7 @@ internal static class S2DocumentEditingCases
                 f.Host.Commit(f.Draft(new VariableSetting(f.VariableReference(variable,new BindingSelection.AtConstant(1)))));
                 using(var run=f.Run())f.Expect(run,80);
                 Require(variable.Value is null,"批次生产值回写了设计初值");
-                var path=Path.Combine(f.Directory,"produced-array.solution");var saved=f.Manager.SaveCurrentDocument(path);
+                var path=Path.Combine(f.Directory,"produced-array.Sev");var saved=f.Manager.SaveCurrentDocument(path);
                 Require(saved.FileWritten,"合法数组生产者保存失败："+saved.Error);
                 var reopened=new SolutionRepository().LoadCandidate(path).Candidate??throw new Exception("合法数组生产者重开失败");
                 Require(reopened.GlobalVariables.Single().Type=="Double[]"&&reopened.GlobalVariables.Single().Value is null,"重开缩减数组声明或填造设计值");
@@ -180,7 +180,7 @@ internal static class S2DocumentEditingCases
                 Require(variable.Name=="renamed-array"&&variable.Type=="Double[]"&&((double[])variable.Value!).SequenceEqual(new double[]{43,44}),"失败批次发布了部分数组配置/值");
                 f.Host.Commit(f.Draft(new VariableSetting(f.VariableReference(variable,new BindingSelection.AtConstant(1)))));
                 using(var run=f.Run())f.Expect(run,44);
-                var path=Path.Combine(f.Directory,"literal-array.solution");Require(f.Manager.SaveCurrentDocument(path).FileWritten,"显式数组保存失败");
+                var path=Path.Combine(f.Directory,"literal-array.Sev");Require(f.Manager.SaveCurrentDocument(path).FileWritten,"显式数组保存失败");
                 var reopened=new SolutionRepository().LoadCandidate(path).Candidate??throw new Exception("显式数组重开失败");
                 Require(reopened.GlobalVariables.Single().Type=="Double[]"&&((double[])reopened.GlobalVariables.Single().Value!).SequenceEqual(new double[]{43,44}),"保存重开改变显式数组基数或值");
                 f.Manager.SetCurrentSolution(reopened,registerInCatalog:false);using var restored=f.Run(reopened,f.Manager.Session!.Editing.Host);f.Expect(restored,44);
@@ -192,7 +192,7 @@ internal static class S2DocumentEditingCases
                 f.AddVariable("numbers",new double[]{1.5,2.5},"Double[]");
                 f.AddVariable("texts",new string[]{"a,b",""},"String[]");
                 f.AddVariable("flags",new bool[]{true,false},"Boolean[]");
-                var path=Path.Combine(f.Directory,"pure-array-families.solution");Require(f.Manager.SaveCurrentDocument(path).FileWritten,"纯值数组保存失败");
+                var path=Path.Combine(f.Directory,"pure-array-families.Sev");Require(f.Manager.SaveCurrentDocument(path).FileWritten,"纯值数组保存失败");
                 var reopened=new SolutionRepository().LoadCandidate(path).Candidate??throw new Exception("纯值数组重开失败");
                 Require(reopened.GlobalVariables.Single(variable=>variable.Type=="Integer[]").Value is long[] {Length:2},"整数数组声明或载体改变");
                 Require(reopened.GlobalVariables.Single(variable=>variable.Type=="Double[]").Value is double[] {Length:2},"浮点数组声明或载体改变");
@@ -237,7 +237,7 @@ internal static class S2DocumentEditingCases
                 f.Parallel.DispName=f.Source.DispName;f.Parallel.Name=f.Source.Name;f.Host.SynchronizeStructure();
                 Require(((ReferenceSetting)f.Target.RuntimeConfiguration!.Fields.Read(Probe.NumberInput)).Reference.NodeId==f.Source.Id,"改名重绑定到同名对象");
                 using(var run=f.Run())f.Expect(run,5);
-                var path=Path.Combine(f.Directory,"qualified.solution");var service=new SolutionApplicationService(f.Manager);
+                var path=Path.Combine(f.Directory,"qualified.Sev");var service=new SolutionApplicationService(f.Manager);
                 var saved=service.Save(path,()=>f.Editing.AcceptAll());Require(saved.FileWritten,"保存失败："+saved.Error);
                 var reopened=new SolutionRepository().LoadCandidate(path).Candidate??throw new Exception("资格配置重开失败");
                 f.Manager.SetCurrentSolution(reopened,registerInCatalog:false);

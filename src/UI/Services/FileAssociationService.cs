@@ -8,7 +8,7 @@ namespace SunEyeVision.UI.Services;
 
 public class FileAssociationService
 {
-    private const string Extension = ".solution";
+    private const string Extension = ".Sev";
     private static string ProgId => SunEyeVision.Foundation.Versioning.AppVersionInfo.Channel == "local" ? "SunEyeVision.Local.SolutionFile" : "SunEyeVision.SolutionFile";
     [DllImport("shell32.dll")] private static extern void SHChangeNotify(uint eventId, uint flags, IntPtr item1, IntPtr item2);
     public static bool IsInstalledLocation()
@@ -24,7 +24,7 @@ public class FileAssociationService
         var executable = Environment.ProcessPath ?? throw new InvalidOperationException("无法识别当前程序路径。");
         var icon = System.IO.Path.Combine(AppContext.BaseDirectory, "Icons", "solution.ico");
         if (!File.Exists(icon)) throw new FileNotFoundException("方案图标缺失。", icon);
-        using (var extension = Registry.CurrentUser.CreateSubKey(@"Software\Classes\.solution"))
+        using (var extension = Registry.CurrentUser.CreateSubKey(@"Software\Classes\.Sev"))
         {
             var current = extension?.GetValue("")?.ToString() ?? "";
             if (string.IsNullOrEmpty(current))
@@ -36,7 +36,7 @@ public class FileAssociationService
                 (string.IsNullOrEmpty(current) || current.StartsWith("SunEyeVision.", StringComparison.OrdinalIgnoreCase) || current == @"Applications\SunEyeVision.UI.exe"))
                 extension?.SetValue("", ProgId);
         }
-        using (var openWith = Registry.CurrentUser.CreateSubKey(@"Software\Classes\.solution\OpenWithProgids")) openWith?.SetValue(ProgId, "");
+        using (var openWith = Registry.CurrentUser.CreateSubKey(@"Software\Classes\.Sev\OpenWithProgids")) openWith?.SetValue(ProgId, "");
         WriteType(ProgId, executable, icon);
         // Repair our own Windows Open With identity without changing UserChoice or another application.
         if (SunEyeVision.Foundation.Versioning.AppVersionInfo.Channel != "local") WriteType(@"Applications\SunEyeVision.UI.exe", executable, icon);
@@ -65,9 +65,9 @@ public class FileAssociationService
         using var command = Registry.CurrentUser.OpenSubKey(@"Software\Classes\" + ProgId + @"\shell\open\command");
         if (command?.GetValue("")?.ToString() != $"\"{Environment.ProcessPath}\" \"%1\"") return;
         Registry.CurrentUser.DeleteSubKeyTree(@"Software\Classes\" + ProgId, false);
-        using var extension = Registry.CurrentUser.OpenSubKey(@"Software\Classes\.solution", true);
+        using var extension = Registry.CurrentUser.OpenSubKey(@"Software\Classes\.Sev", true);
         if (extension?.GetValue("")?.ToString() == ProgId) extension.DeleteValue("", false);
-        using var openWith = Registry.CurrentUser.OpenSubKey(@"Software\Classes\.solution\OpenWithProgids", true);
+        using var openWith = Registry.CurrentUser.OpenSubKey(@"Software\Classes\.Sev\OpenWithProgids", true);
         openWith?.DeleteValue(ProgId, false);
     }
 }

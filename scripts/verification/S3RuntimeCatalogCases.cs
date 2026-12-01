@@ -50,7 +50,7 @@ internal static class S2DocumentEditingCases
                 var field=((IToolSettingsFields)definition).SettingsSchema.Presentation!.Fields.Single(f=>f.DisplayName=="阈值").FieldId;
                 node.RuntimeConfiguration=node.RuntimeConfiguration!.WithFieldValues(new Dictionary<string,object?>{{field,201L}});
                 var solution=new Solution{Name="Runtime目录保存"};solution.Workflows.Add(flow);
-                var file=Path.Combine(Environment.GetEnvironmentVariable("S2_CASE_ROOT")!,"runtime-catalog.solution");var repository=new SolutionRepository();
+                var file=Path.Combine(Environment.GetEnvironmentVariable("S2_CASE_ROOT")!,"runtime-catalog.Sev");var repository=new SolutionRepository();
                 Require(repository.Save(solution,file),repository.LastError??"保存失败");
                 Require(JsonNode.Parse(File.ReadAllText(file))!["Workflows"]![0]!["Nodes"]![0]!["Parameters"] is null,"保存写入SDK参数");
                 var restored=repository.LoadCandidate(file).Candidate?.Workflows.Single()??throw new Exception(repository.LastError);

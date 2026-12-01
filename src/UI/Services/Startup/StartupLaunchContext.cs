@@ -26,7 +26,7 @@ public sealed class StartupLaunchContext
                 throw new InvalidDataException("隔离验收目录必须有 .suneye-startup-test 标记。");
         }
         var files = args.Where((s,i) => i != at + 1 || at < 0)
-            .Where(x => x.EndsWith(".solution", StringComparison.OrdinalIgnoreCase)).ToArray();
+            .Where(x => x.EndsWith(".Sev", StringComparison.OrdinalIgnoreCase)).ToArray();
         if (files.Length > 1) throw new ArgumentException("一次只能打开一个方案文件。");
         var result = new StartupLaunchContext { SolutionPath = files.FirstOrDefault(), IsolatedRoot = root };
         if (result.SolutionPath != null) result.ValidatePath(result.SolutionPath);

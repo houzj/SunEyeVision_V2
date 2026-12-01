@@ -33,7 +33,7 @@ public partial class MainWindowViewModel
    var target=saveAs?null:session.LastWrittenSnapshot?.TargetPath;
    if(string.IsNullOrEmpty(target))
    {
-    var dialog=new SaveFileDialog{Title=saveAs?"另存方案":"保存方案",Filter="方案文件 (*.solution)|*.solution",DefaultExt=".solution",AddExtension=true,OverwritePrompt=true,
+    var dialog=new SaveFileDialog{Title=saveAs?"另存方案":"保存方案",Filter="方案文件 (*.Sev)|*.Sev",DefaultExt=".Sev",AddExtension=true,OverwritePrompt=true,
      InitialDirectory=SunEyeVision.UI.Features.WorkflowUI.Canvas.Adapters.ServiceInitializer.DocumentFilesDirectory,FileName=session.Document.Name};
     if(dialog.ShowDialog(owner)!=true)return false;target=Path.GetFullPath(dialog.FileName);
    }

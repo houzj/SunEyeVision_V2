@@ -819,7 +819,7 @@ public partial class App : System.Windows.Application
             try
             {
                 path = Path.GetFullPath(request.SolutionPath);
-                if (!path.EndsWith(".solution", StringComparison.OrdinalIgnoreCase) || !File.Exists(path))
+                if (!path.EndsWith(".Sev", StringComparison.OrdinalIgnoreCase) || !File.Exists(path))
                     return new InstanceActivationResult(false, "方案文件不存在或扩展名不正确。");
             }
             catch (Exception ex) when (ex is ArgumentException or NotSupportedException or PathTooLongException)

@@ -253,3 +253,4 @@ installer/Release.Local.props
 
 # 临时提交消息文件
 .commit-msg.txt
+libs/visionmaster/runtime/

@@ -249,6 +249,13 @@ public partial class App : System.Windows.Application
             try
             {
                 NativeStep("before-create-native-shell");
+                // 资源来源开关：SUNEYE_OWN_RESOURCES=1 时强制走 exe 目录（等价原厂 StartClientMode=0），
+                // 用于验证"运行期依赖全部来自本方发布目录"。默认不改变原行为。
+                if (string.Equals(Environment.GetEnvironmentVariable("SUNEYE_OWN_RESOURCES"), "1", StringComparison.Ordinal))
+                {
+                    SunEyeVision.SourceCommon.Utility.SingleInstance.CurrentPathHelper.Instance.IsSDKMode = false;
+                }
+
                 SunEyeVision.Plugin.Wpf.Native.Shell.NativeShellBootstrap.RegisterShowMainWindow(() => { });
                 var nativeShell = SunEyeVision.Plugin.Wpf.Native.Shell.NativeShellBootstrap.CreateMainWindow();
                 NativeStep("after-create-native-shell");

@@ -1,3 +1,16 @@
+using LocalizationResourceDictionary = SunEyeVision.Plugin.Wpf.Native.Common.Localization.LocalizationResourceDictionary;
+using LogHelper = SunEyeVision.SourceCommon.Log.LogHelper;
+using BaseWindow = SunEyeVision.Plugin.Wpf.Controls.Foundation.BaseWindow;
+using AccessUser = SunEyeVision.Plugin.Wpf.Native.Shell.User.AccessUser;
+using MessageButtons = SunEyeVision.SourceCommon.Controls.MessageButtons;
+using CodeManager = SunEyeVision.Plugin.Wpf.Native.Shell.User.CodeManager;
+using ShowMessage = SunEyeVision.Plugin.Wpf.Native.Dependencies.WindowUtilities.Extern.ShowMessage;
+using DialogResult = SunEyeVision.SourceCommon.Controls.DialogResult;
+using MessageIcons = SunEyeVision.SourceCommon.Controls.MessageIcons;
+using SunEyeVision.SourceCommon.Controls;
+using ConfigurationHelper = SunEyeVision.SourceCommon.Utility.ConfigurationHelper;
+using SunEyeVision.Plugin.Wpf.Native.Shell.Views.Guide;
+using SunEyeVision.Plugin.Wpf.Native.Shell.Views.Main;
 using MainWindow = SunEyeVision.Plugin.Wpf.Native.Input.GlobalScript.MainWindow;
 using DelegateCommand = SunEyeVision.SourceCommon.Mvvm.Commands.DelegateCommand;
 using System;
@@ -35,7 +48,7 @@ using SunEyeVision.SourceCommon.Mvvm.Commands;
 using SunEyeVision.Plugin.Wpf.Native.Input.PasswordWindowUI;
 using SunEyeVision.SourceCommon.VersionControl;
 using SunEyeVision.Plugin.Wpf.Native.Shell.Unmigrated.CalibGuide;
-using SunEyeVision.SourceCommon.Controls;
+using SunEyeVision.Plugin.Wpf.Controls.Foundation;
 using SunEyeVision.SourceModel.Model;
 using SunEyeVision.SourceCommon.PlatformSDKCS;
 using SunEyeVision.Plugin.Wpf.Native.Shell.User;
@@ -45,7 +58,7 @@ using SunEyeVision.SourceContracts;
 using SunEyeVision.Plugin.Wpf.Native.Input.WorkspaceControls.DataForUI;
 using SunEyeVision.Plugin.Wpf.Native.Input.WorkspaceControls.GlobalUI;
 using SunEyeVision.Plugin.Wpf.Native.Shell.Data.Project;
-using SunEyeVision.Plugin.Wpf.Native.Shell.Views;
+using SunEyeVision.Plugin.Wpf.Native.Shell.Views.Main;
 using SunEyeVision.Plugin.Wpf.Native.Shell.Views.AppMainWindow;
 
 namespace SunEyeVision.Plugin.Wpf.Native.Shell.Data.AppMainWindow;
@@ -126,9 +139,9 @@ public class TitleMenueItemData : ItemData
 
 	private static ObservableCollection<DelegateCommand> _commands = new ObservableCollection<DelegateCommand>
 	{
-		new DelegateCommand(),
-		new DelegateCommand(),
-		new DelegateCommand()
+		new DelegateCommand(() => { }),
+		new DelegateCommand(() => { }),
+		new DelegateCommand(() => { })
 	};
 
 	private static bool isInit = false;
@@ -403,7 +416,7 @@ public class TitleMenueItemData : ItemData
 		{
 			switch (HikMessageBox.Show(AppLocalizationService.GetLang("Lang_SolSave"), AppLocalizationService.GetLang("Lang_SolCurSave"), MessageButtons.YesOrNoOrCancel, MessageIcons.Question))
 			{
-			case VM.Controls.DialogResult.Yes:
+			case SunEyeVision.SourceCommon.Controls.DialogResult.Yes:
 			{
 				LogHelper.Info("CreateNewSolution SaveSolution.");
 				bool isRemoteSave = false;
@@ -416,7 +429,7 @@ public class TitleMenueItemData : ItemData
 			default:
 				ProjectManager.GetInstance().IsCreating = false;
 				return;
-			case VM.Controls.DialogResult.No:
+			case SunEyeVision.SourceCommon.Controls.DialogResult.No:
 				break;
 			}
 		}
@@ -515,7 +528,7 @@ public class TitleMenueItemData : ItemData
 			LogHelper.Info("OpenSamples");
 			UILogManager.logCreate("信息", "Lang_OpenExmSol", true, true);
 			string path = default;
-			GuideHelper.OpenSolution(true, ref path);
+			GuideHelper.OpenSolution(true, out path);
 			if (File.Exists(path))
 			{
 				LoadSolution(path);
@@ -715,7 +728,7 @@ public class TitleMenueItemData : ItemData
 	{
 		if (Program.MainData.SoftWareData.GetIsRestart())
 		{
-			if (VM.Controls.DialogResult.Yes == HikMessageBox.Show(AppLocalizationService.GetLang("Lang_ReStartVM"), MessageButtons.YesOrNo, MessageIcons.Question))
+			if (SunEyeVision.SourceCommon.Controls.DialogResult.Yes == HikMessageBox.Show(AppLocalizationService.GetLang("Lang_ReStartVM"), MessageButtons.YesOrNo, MessageIcons.Question))
 			{
 				Program.MainData.SolutionData.SaveSolInfo();
 				Program.MainData.ProcRunPolicyData.SetRunPolicyConfig();
@@ -1653,7 +1666,7 @@ public class TitleMenueItemData : ItemData
 					}
 					else
 					{
-						App.ShowMainWindow();
+						Program.ShowMainWindow();
 					}
 				}));
 			})

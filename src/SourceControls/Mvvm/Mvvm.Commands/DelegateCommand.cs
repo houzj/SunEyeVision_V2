@@ -32,6 +32,23 @@ public class DelegateCommand : DelegateCommandBase
 	///     called
 	/// </param>
 	/// <param name="isAutomaticRequeryDisabled"></param>
+	/// <summary>
+	///     原厂 <c>VM.Utility.DelegateCommand.SetAction</c>：运行期替换执行体，供命令容器先占位后绑定实际动作。
+	/// </summary>
+	public void SetAction(Action executeMethod)
+	{
+		if (executeMethod == null)
+		{
+			throw new ArgumentNullException(nameof(executeMethod));
+		}
+
+		ExecuteMethod = o =>
+		{
+			executeMethod();
+			return Task.CompletedTask;
+		};
+	}
+
 	public DelegateCommand(Action executeMethod, Func<bool> canExecuteMethod, bool isAutomaticRequeryDisabled = false)
 		: base((object o) =>
 		{

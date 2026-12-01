@@ -1,3 +1,4 @@
+using LogHelper = SunEyeVision.SourceCommon.Log.LogHelper;
 using System.Collections.ObjectModel;
 using SunEyeVision.SourceCommon.Data;
 using SunEyeVision.SourceCommon.Log;

@@ -1,3 +1,6 @@
+using BaseWindow = SunEyeVision.Plugin.Wpf.Controls.Foundation.BaseWindow;
+using MessageIcons = SunEyeVision.SourceCommon.Controls.MessageIcons;
+using SunEyeVision.SourceCommon.Controls;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -10,7 +13,7 @@ using SunEyeVision.SourceCommon.GateWay.Localization;
 using SunEyeVision.SourceCommon.Xml;
 using SunEyeVision.Plugin.Wpf.Native.Shell.Unmigrated.ModuleParamTool;
 using SunEyeVision.SourceCommon.VersionControl;
-using SunEyeVision.SourceCommon.Controls;
+using SunEyeVision.Plugin.Wpf.Controls.Foundation;
 
 namespace SunEyeVision.Plugin.Wpf.Native.Shell.Data.AppMainWindow;
 

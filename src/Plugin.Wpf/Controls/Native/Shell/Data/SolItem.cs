@@ -1,3 +1,5 @@
+using OpenFileDialog = Microsoft.Win32.OpenFileDialog;
+using ConfigurationHelper = SunEyeVision.SourceCommon.Utility.ConfigurationHelper;
 using DelegateCommand = SunEyeVision.SourceCommon.Mvvm.Commands.DelegateCommand;
 using System;
 using System.ComponentModel;
@@ -213,7 +215,7 @@ public class SolItem : BaseNode, INotifyPropertyChanged
 			Filter = $"Solution Files (*.{AppFileExtension.Solution})|*.{AppFileExtension.Solution}"
 		};
 		string path = ConfigurationHelper.INIGetStringValue("OpenSol");
-		Apps.UIHelper.Extern.UIHelper.CheckInitDirectory(openFileDialog, path);
+		SunEyeVision.Plugin.Wpf.Native.Dependencies.WindowUtilities.Extern.UIHelper.CheckInitDirectory(openFileDialog, path);
 		if (openFileDialog.ShowDialog() == true)
 		{
 			SolPath = openFileDialog.FileName;

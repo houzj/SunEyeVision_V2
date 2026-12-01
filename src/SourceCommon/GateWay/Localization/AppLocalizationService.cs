@@ -106,4 +106,13 @@ public static class AppLocalizationService
 			LanguageChangeEvent(null, null);
 		}
 	}
+
+    /// <summary>
+    /// 原厂 <c>Apps.Localization.AppLocalizationService.GetLangParm()</c>：返回当前界面语言标识（如 zh-cn）。
+    /// 本平台语言由 LanguageSet 配置与资源字典统一承载，这里返回同一语义的语言标识。
+    /// </summary>
+    public static string GetLangParm()
+    {
+        return CurLanguageDefine.Name;
+    }
 }

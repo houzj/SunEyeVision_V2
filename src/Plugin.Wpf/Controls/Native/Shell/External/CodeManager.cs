@@ -13,12 +13,14 @@ using SunEyeVision.SourceCommon.Utility;
 
 namespace SunEyeVision.Plugin.Wpf.Native.Shell.User;
 
+/// <summary>原厂 VM.User 命名空间下的权限变更回调委托（原为顶层类型，生成代码以裸名引用）。</summary>
+public delegate bool AccessEnableCallBack(bool bEnable, AccessUser curLoginUser);
+
+/// <summary>原厂 VM.User 命名空间下的全权限变更回调委托。</summary>
+public delegate bool IsAllAccessCallBack(bool bEnable);
+
 public class CodeManager : NotifyPropertyChangedBase
 {
-	public delegate bool AccessEnableCallBack(bool bEnable, AccessUser curLoginUser);
-
-	public delegate bool IsAllAccessCallBack(bool bEnable);
-
 	public AccessEnableCallBack OnAccessEnableCallBack;
 
 	public IsAllAccessCallBack OnAllAccessCallBack;

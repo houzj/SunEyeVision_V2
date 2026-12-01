@@ -1,15 +1,20 @@
-using MainWindow = SunEyeVision.Plugin.Wpf.Native.Shell.Views.MainWindow;
+using LogHelper = SunEyeVision.SourceCommon.Log.LogHelper;
+using BaseWindow = SunEyeVision.Plugin.Wpf.Controls.Foundation.BaseWindow;
+using AccessUser = SunEyeVision.Plugin.Wpf.Native.Shell.User.AccessUser;
+using CodeManager = SunEyeVision.Plugin.Wpf.Native.Shell.User.CodeManager;
+using ConfigurationHelper = SunEyeVision.SourceCommon.Utility.ConfigurationHelper;
+using MainWindow = SunEyeVision.Plugin.Wpf.Native.Shell.Views.Main.MainWindow;
 using System;
 using System.Windows;
 using SunEyeVision.SourceCommon.Data;
 using SunEyeVision.SourceCommon.Log;
 using SunEyeVision.Plugin.Wpf.Native.Common.Logging;
 using SunEyeVision.Plugin.Wpf.Native.Shell.FrontendDesign;
-using SunEyeVision.SourceCommon.Controls;
+using SunEyeVision.Plugin.Wpf.Controls.Foundation;
 using SunEyeVision.Plugin.Wpf.Native.Shell.User;
 using SunEyeVision.SourceCommon.Utility;
 using SunEyeVision.SourceContracts;
-using SunEyeVision.Plugin.Wpf.Native.Shell.Views;
+using SunEyeVision.Plugin.Wpf.Native.Shell.Views.Main;
 
 namespace SunEyeVision.Plugin.Wpf.Native.Shell.Data.AppMainWindow;
 
@@ -91,7 +96,7 @@ public class AccessManagerHelper
 		{
 			CodeManager.GetInstance().OnAccessEnableCallBack.Invoke(true, loginUser);
 		}
-		switch (loginUser - 1)
+		switch ((int)loginUser - 1)
 		{
 		case 0:
 			UILogManager.logCreate("信息", "管理员登录", true, true);

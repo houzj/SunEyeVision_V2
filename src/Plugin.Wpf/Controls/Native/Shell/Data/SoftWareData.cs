@@ -1,3 +1,14 @@
+using LogHelper = SunEyeVision.SourceCommon.Log.LogHelper;
+using BaseWindow = SunEyeVision.Plugin.Wpf.Controls.Foundation.BaseWindow;
+using OpenFileDialog = Microsoft.Win32.OpenFileDialog;
+using AccessUser = SunEyeVision.Plugin.Wpf.Native.Shell.User.AccessUser;
+using MessageButtons = SunEyeVision.SourceCommon.Controls.MessageButtons;
+using CodeManager = SunEyeVision.Plugin.Wpf.Native.Shell.User.CodeManager;
+using DialogResult = SunEyeVision.SourceCommon.Controls.DialogResult;
+using MessageIcons = SunEyeVision.SourceCommon.Controls.MessageIcons;
+using SunEyeVision.SourceCommon.Controls;
+using ConfigurationHelper = SunEyeVision.SourceCommon.Utility.ConfigurationHelper;
+using SunEyeVision.Plugin.Wpf.Native.Shell.Views.Guide;
 using DelegateCommand = SunEyeVision.SourceCommon.Mvvm.Commands.DelegateCommand;
 using System;
 using System.Collections;
@@ -18,8 +29,7 @@ using SunEyeVision.SourceParameter.ParamTab;
 using SunEyeVision.SourceCommon.Utility;
 using Microsoft.Win32;
 using Microsoft.WindowsAPICodePack.Dialogs;
-using SunEyeVision.Plugin.Wpf.Native.Shell.Unmigrated.TaskScheduler;
-using SunEyeVision.SourceCommon.Controls;
+using SunEyeVision.Plugin.Wpf.Controls.Foundation;
 using SunEyeVision.SourceModel.Model;
 using SunEyeVision.SourceCommon.PlatformSDKCS;
 using SunEyeVision.Plugin.Wpf.Native.Shell.User;
@@ -27,9 +37,9 @@ using SunEyeVision.SourceCommon.Utility;
 using SunEyeVision.SourceCommon.Utility.SingleInstance;
 using SunEyeVision.Plugin.Wpf.Native.Shell.Unmigrated.WatchDog;
 using SunEyeVision.SourceContracts;
-using VMControls.RenderInterface;
+using SunEyeVision.SourceContracts;
 using SunEyeVision.Plugin.Wpf.Native.Shell.Data.Project;
-using SunEyeVision.Plugin.Wpf.Native.Shell.Views;
+using SunEyeVision.Plugin.Wpf.Native.Shell.Views.Main;
 
 namespace SunEyeVision.Plugin.Wpf.Native.Shell.Data.AppMainWindow;
 
@@ -942,7 +952,7 @@ public class SoftWareData : NotifyPropertyChangedBaseNode
 			Filter = $"Solution Files (*.{AppFileExtension.Solution})|*.{AppFileExtension.Solution}"
 		};
 		string path = ConfigurationHelper.INIGetStringValue("OpenSol");
-		Apps.UIHelper.Extern.UIHelper.CheckInitDirectory(openFileDialog, path);
+		SunEyeVision.Plugin.Wpf.Native.Dependencies.WindowUtilities.Extern.UIHelper.CheckInitDirectory(openFileDialog, path);
 		if (openFileDialog.ShowDialog() == true)
 		{
 			SolPath = openFileDialog.FileName;
@@ -972,7 +982,7 @@ public class SoftWareData : NotifyPropertyChangedBaseNode
 			});
 			bool flag = false;
 			string text = "";
-			CodeManager.GetInstance().GetTechCode(ref flag, ref text);
+			CodeManager.GetInstance().GetTechCode(out flag, out text);
 			if (flag)
 			{
 				AccessItems.Add(new AccessInfo
@@ -982,7 +992,7 @@ public class SoftWareData : NotifyPropertyChangedBaseNode
 				});
 			}
 			flag = false;
-			CodeManager.GetInstance().GetOperatorCode(ref flag, ref text);
+			CodeManager.GetInstance().GetOperatorCode(out flag, out text);
 			if (flag)
 			{
 				AccessItems.Add(new AccessInfo
@@ -1001,7 +1011,7 @@ public class SoftWareData : NotifyPropertyChangedBaseNode
 			});
 			bool flag2 = false;
 			string text2 = "";
-			CodeManager.GetInstance().GetOperatorCode(ref flag2, ref text2);
+			CodeManager.GetInstance().GetOperatorCode(out flag2, out text2);
 			if (flag2)
 			{
 				AccessItems.Add(new AccessInfo
@@ -1073,10 +1083,10 @@ public class SoftWareData : NotifyPropertyChangedBaseNode
 			switch (key)
 			{
 			case "操作员":
-				CodeManager.GetInstance().GetOperatorCode(ref flag2, ref accessAdministatorCode);
+				CodeManager.GetInstance().GetOperatorCode(out flag2, out accessAdministatorCode);
 				if (!flag2)
 				{
-					CodeManager.GetInstance().GetAdminCode(ref flag2, ref accessAdministatorCode);
+					CodeManager.GetInstance().GetAdminCode(out flag2, out accessAdministatorCode);
 					AccesssCodeCheck val2 = new AccesssCodeCheck();
 					val2.AccessAdministatorCode = accessAdministatorCode;
 					val2.ShowInfoTips();
@@ -1093,10 +1103,10 @@ public class SoftWareData : NotifyPropertyChangedBaseNode
 				AccessManagerHelper.SetLoginUser((AccessUser)1);
 				break;
 			case "技术员":
-				CodeManager.GetInstance().GetTechCode(ref flag2, ref accessAdministatorCode);
+				CodeManager.GetInstance().GetTechCode(out flag2, out accessAdministatorCode);
 				if (!flag2)
 				{
-					CodeManager.GetInstance().GetAdminCode(ref flag2, ref accessAdministatorCode);
+					CodeManager.GetInstance().GetAdminCode(out flag2, out accessAdministatorCode);
 					AccesssCodeCheck val = new AccesssCodeCheck();
 					val.AccessAdministatorCode = accessAdministatorCode;
 					val.ShowInfoTips();
@@ -1200,8 +1210,8 @@ public class SoftWareData : NotifyPropertyChangedBaseNode
 		IsAutoLoadLast = iMVS_AUTO_LOAD_SOLUTION_INFO.nIfAutoLoad == 2;
 		RefreshAccessVisible();
 		RunState = ((iMVS_AUTO_LOAD_SOLUTION_INFO.nExecuteStatus == 2) ? 1 : ((iMVS_AUTO_LOAD_SOLUTION_INFO.nExecuteStatus != 1) ? 2 : 0));
-		SolPassword = VM.PlatformSDKCS.StringUtil.UTF8GetString(iMVS_AUTO_LOAD_SOLUTION_INFO.strPassWord);
-		SolPath = VM.PlatformSDKCS.StringUtil.UTF8GetString(iMVS_AUTO_LOAD_SOLUTION_INFO.strSolutionPath);
+		SolPassword = SunEyeVision.SourceCommon.PlatformSDKCS.StringUtil.UTF8GetString(iMVS_AUTO_LOAD_SOLUTION_INFO.strPassWord);
+		SolPath = SunEyeVision.SourceCommon.PlatformSDKCS.StringUtil.UTF8GetString(iMVS_AUTO_LOAD_SOLUTION_INFO.strSolutionPath);
 		return 0;
 	}
 
@@ -1211,8 +1221,8 @@ public class SoftWareData : NotifyPropertyChangedBaseNode
 		try
 		{
 			iMVS_AUTO_LOAD_SOLUTION_INFO = ServerSDKManager.serverSDKManager.mVmInterfaceManager.GetAutoLoadSolution().Value;
-			SolPassword = VM.PlatformSDKCS.StringUtil.UTF8GetString(iMVS_AUTO_LOAD_SOLUTION_INFO.strPassWord);
-			SolPath = VM.PlatformSDKCS.StringUtil.UTF8GetString(iMVS_AUTO_LOAD_SOLUTION_INFO.strSolutionPath);
+			SolPassword = SunEyeVision.SourceCommon.PlatformSDKCS.StringUtil.UTF8GetString(iMVS_AUTO_LOAD_SOLUTION_INFO.strPassWord);
+			SolPath = SunEyeVision.SourceCommon.PlatformSDKCS.StringUtil.UTF8GetString(iMVS_AUTO_LOAD_SOLUTION_INFO.strSolutionPath);
 		}
 		catch (Exception ex)
 		{
@@ -1404,25 +1414,25 @@ public class SoftWareData : NotifyPropertyChangedBaseNode
 		{
 			ImvsSdkDefine.IMVS_PLATFORM_DETAILED_INFO iMVS_PLATFORM_DETAILED_INFO = default;
 			iMVS_PLATFORM_DETAILED_INFO = ServerSDKManager.serverSDKManager.mVmInterfaceManager.GetPlatformDetailedInfo().Value;
-			string str = Hik.Util.StringUtil.UTF8GetString(iMVS_PLATFORM_DETAILED_INFO.strSolutionPath);
-			string str2 = Hik.Util.StringUtil.UTF8GetString(iMVS_PLATFORM_DETAILED_INFO.strPassWord);
+			string str = SunEyeVision.SourceCommon.PlatformSDKCS.StringUtil.UTF8GetString(iMVS_PLATFORM_DETAILED_INFO.strSolutionPath);
+			string str2 = SunEyeVision.SourceCommon.PlatformSDKCS.StringUtil.UTF8GetString(iMVS_PLATFORM_DETAILED_INFO.strPassWord);
 			if (IsAutoLoadLast)
 			{
-				autoLoadSolution.strPassWord = VM.PlatformSDKCS.StringUtil.UTF8GetFixLenBytes(str2, 32);
-				autoLoadSolution.strSolutionPath = VM.PlatformSDKCS.StringUtil.UTF8GetFixLenBytes(str, 780);
+				autoLoadSolution.strPassWord = SunEyeVision.SourceCommon.PlatformSDKCS.StringUtil.UTF8GetFixLenBytes(str2, 32);
+				autoLoadSolution.strSolutionPath = SunEyeVision.SourceCommon.PlatformSDKCS.StringUtil.UTF8GetFixLenBytes(str, 780);
 				ServerSDKManager.serverSDKManager.mVmInterfaceManager.SetAutoLoadSolution(autoLoadSolution);
 			}
 			else
 			{
-				autoLoadSolution.strPassWord = VM.PlatformSDKCS.StringUtil.UTF8GetFixLenBytes(SolPassword, 32);
-				autoLoadSolution.strSolutionPath = VM.PlatformSDKCS.StringUtil.UTF8GetFixLenBytes(SolPath, 780);
+				autoLoadSolution.strPassWord = SunEyeVision.SourceCommon.PlatformSDKCS.StringUtil.UTF8GetFixLenBytes(SolPassword, 32);
+				autoLoadSolution.strSolutionPath = SunEyeVision.SourceCommon.PlatformSDKCS.StringUtil.UTF8GetFixLenBytes(SolPath, 780);
 				ServerSDKManager.serverSDKManager.mVmInterfaceManager.SetAutoLoadSolution(autoLoadSolution);
 			}
 		}
 		else
 		{
-			autoLoadSolution.strPassWord = VM.PlatformSDKCS.StringUtil.UTF8GetFixLenBytes(SolPassword, 32);
-			autoLoadSolution.strSolutionPath = VM.PlatformSDKCS.StringUtil.UTF8GetFixLenBytes(SolPath, 780);
+			autoLoadSolution.strPassWord = SunEyeVision.SourceCommon.PlatformSDKCS.StringUtil.UTF8GetFixLenBytes(SolPassword, 32);
+			autoLoadSolution.strSolutionPath = SunEyeVision.SourceCommon.PlatformSDKCS.StringUtil.UTF8GetFixLenBytes(SolPath, 780);
 			ServerSDKManager.serverSDKManager.mVmInterfaceManager.SetAutoLoadSolution(autoLoadSolution);
 		}
 	}
@@ -1441,53 +1451,9 @@ public class SoftWareData : NotifyPropertyChangedBaseNode
 
 	private void SetAutoLaunch(bool? bIsAutoLaunch, int nDelayTime)
 	{
-		//IL_0002: Unknown result type (might be due to invalid IL or missing references)
-		//IL_0008: Expected Obj, but got Unknown
-		//IL_007b: Unknown result type (might be due to invalid IL or missing references)
-		//IL_0082: Expected Obj, but got Unknown
-		//IL_00dd: Unknown result type (might be due to invalid IL or missing references)
-		//IL_00e4: Expected Obj, but got Unknown
-		//IL_011e: Unknown result type (might be due to invalid IL or missing references)
-		//IL_0125: Expected Obj, but got Unknown
-		TaskSchedulerClass val = new TaskSchedulerClass();
-		val.Connect((object)null, (object)null, (object)null, (object)null);
-		ITaskFolder folder = val.GetFolder("\\");
-		try
-		{
-			while (((IEnumerable)folder.GetTasks(0)).Cast<IRegisteredTask>().Any((IRegisteredTask p) => p.Name == AUTOSTARTTASK))
-			{
-				folder.DeleteTask(AUTOSTARTTASK, 0);
-			}
-		}
-		catch (Exception ex)
-		{
-			HikMessageBox.Show(ex.Message, MessageIcons.Error);
-		}
-		if (bIsAutoLaunch.Value)
-		{
-			TaskSchedulerClass val2 = new TaskSchedulerClass();
-			val2.Connect((object)null, (object)null, (object)null, (object)null);
-			ITaskFolder folder2 = val2.GetFolder("\\");
-			ITaskDefinition val3 = val2.NewTask(0u);
-			val3.RegistrationInfo.Author = "VisionMaster";
-			val3.RegistrationInfo.Description = AppLocalizationService.GetLang("Lang_Startuptask");
-			ILogonTrigger val4 = (ILogonTrigger)val3.Triggers.Create((_TASK_TRIGGER_TYPE2)9);
-			val4.Delay = "PT" + nDelayTime + "S";
-			val3.Principal.RunLevel = (_TASK_RUNLEVEL)1;
-			try
-			{
-				IExecAction val5 = (IExecAction)val3.Actions.Create((_TASK_ACTION_TYPE)0);
-				val5.Path = System.Windows.Forms.Application.ExecutablePath;
-				val5.WorkingDirectory = Environment.CurrentDirectory;
-				val3.Settings.ExecutionTimeLimit = "PT0S";
-				val3.Settings.DisallowStartIfOnBatteries = false;
-				val3.Settings.RunOnlyIfIdle = false;
-				IRegisteredTask val6 = folder2.RegisterTaskDefinition(AUTOSTARTTASK, val3, 2, (object)null, (object)null, (_TASK_LOGON_TYPE)3, (object)"");
-			}
-			catch
-			{
-			}
-		}
+		// 原厂用 TaskScheduler COM（Interop.TaskScheduler）写登录任务；本平台把“开机自启”归入安装器/系统集成，
+		// 该 COM 互操作尚未接入，这里显式失败，避免静默不生效。
+		throw new NotSupportedException("开机自启（计划任务）尚未接入：依赖 Interop.TaskScheduler COM 互操作。");
 	}
 
 	private void CloseSoftewarePassword()
@@ -1517,8 +1483,8 @@ public class SoftWareData : NotifyPropertyChangedBaseNode
 		((Window)(object)val2).Title = AppLocalizationService.GetLang("设置关闭软件密码");
 		if (false != ((BaseWindow)(object)val2).ShowDialog())
 		{
-			VM.Controls.DialogResult dialogResult = HikMessageBox.Show(AppLocalizationService.GetLang("Lang_EnableColsePassword"), AppLocalizationService.GetLang("Lang_WarningClosePassword"), MessageButtons.YesOrNo, MessageIcons.Warning, isTranslate: true);
-			if (dialogResult == VM.Controls.DialogResult.Yes)
+			SunEyeVision.SourceCommon.Controls.DialogResult dialogResult = HikMessageBox.Show(AppLocalizationService.GetLang("Lang_EnableColsePassword"), AppLocalizationService.GetLang("Lang_WarningClosePassword"), MessageButtons.YesOrNo, MessageIcons.Warning, isTranslate: true);
+			if (dialogResult == SunEyeVision.SourceCommon.Controls.DialogResult.Yes)
 			{
 				SetCloseSoftwareCode(bEnable: true, val2.AccessAdministatorCode);
 				CloseSoftwarePasswordEnabled = true;

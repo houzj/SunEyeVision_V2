@@ -1,3 +1,9 @@
+using LogHelper = SunEyeVision.SourceCommon.Log.LogHelper;
+using MessageButtons = SunEyeVision.SourceCommon.Controls.MessageButtons;
+using DialogResult = SunEyeVision.SourceCommon.Controls.DialogResult;
+using MessageIcons = SunEyeVision.SourceCommon.Controls.MessageIcons;
+using SunEyeVision.SourceCommon.Controls;
+using ConfigurationHelper = SunEyeVision.SourceCommon.Utility.ConfigurationHelper;
 using DelegateCommand = SunEyeVision.SourceCommon.Mvvm.Commands.DelegateCommand;
 using System;
 using System.Collections.ObjectModel;
@@ -9,7 +15,7 @@ using System.Windows.Threading;
 using SunEyeVision.SourceCommon.GateWay.Localization;
 using SunEyeVision.SourceCommon.Log;
 using SunEyeVision.SourceCommon.Xml;
-using SunEyeVision.SourceCommon.Controls;
+using SunEyeVision.Plugin.Wpf.Controls.Foundation;
 using SunEyeVision.SourceModel.Model;
 using SunEyeVision.SourceCommon.PlatformSDKCS;
 using SunEyeVision.SourceCommon.Utility;

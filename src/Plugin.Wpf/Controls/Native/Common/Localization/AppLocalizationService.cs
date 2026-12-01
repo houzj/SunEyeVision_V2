@@ -29,4 +29,10 @@ public static class AppLocalizationService
     }
 
     public static string GetLangType() => LocalizationResourceDictionary.Instance.CultureName;
+
+    /// <summary>
+    /// 原厂 <c>Apps.Localization.AppLocalizationService.GetLangParm()</c>：返回当前界面语言标识（如 zh-cn）。
+    /// 本方本地化由 LocalizationResourceDictionary 统一承载，这里只做同一语义的读取，不另建语言配置文件。
+    /// </summary>
+    public static string GetLangParm() => GetLangType();
 }

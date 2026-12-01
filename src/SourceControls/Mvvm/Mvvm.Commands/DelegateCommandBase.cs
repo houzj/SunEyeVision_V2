@@ -16,7 +16,7 @@ public abstract class DelegateCommandBase : ICommand, IActiveAware
 
 	protected readonly Func<object, bool> CanExecuteMethod;
 
-	protected readonly Func<object, Task> ExecuteMethod;
+	protected Func<object, Task> ExecuteMethod;
 
 	private List<WeakReference> _canExecuteChangedHandlers;
 

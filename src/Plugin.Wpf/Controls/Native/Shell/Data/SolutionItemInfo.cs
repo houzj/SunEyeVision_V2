@@ -1,3 +1,5 @@
+using BaseWindow = SunEyeVision.Plugin.Wpf.Controls.Foundation.BaseWindow;
+using SunEyeVision.Plugin.Wpf.Native.Shell.Views.Guide;
 using DelegateCommand = SunEyeVision.SourceCommon.Mvvm.Commands.DelegateCommand;
 using System;
 using System.IO;
@@ -6,7 +8,7 @@ using System.Xml.Serialization;
 using SunEyeVision.SourceCommon.Data;
 using SunEyeVision.SourceCommon.GateWay.Localization;
 using SunEyeVision.SourceCommon.Mvvm.Commands;
-using SunEyeVision.SourceCommon.Controls;
+using SunEyeVision.Plugin.Wpf.Controls.Foundation;
 using SunEyeVision.Plugin.Wpf.Native.Shell.Data.AppMainWindow;
 
 namespace SunEyeVision.Plugin.Wpf.Native.Shell.Data.Project;

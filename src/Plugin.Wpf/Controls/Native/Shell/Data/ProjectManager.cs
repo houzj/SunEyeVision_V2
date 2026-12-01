@@ -1,3 +1,14 @@
+using LogHelper = SunEyeVision.SourceCommon.Log.LogHelper;
+using BaseWindow = SunEyeVision.Plugin.Wpf.Controls.Foundation.BaseWindow;
+using OpenFileDialog = Microsoft.Win32.OpenFileDialog;
+using MessageButtons = SunEyeVision.SourceCommon.Controls.MessageButtons;
+using ShowMessage = SunEyeVision.Plugin.Wpf.Native.Dependencies.WindowUtilities.Extern.ShowMessage;
+using DialogResult = SunEyeVision.SourceCommon.Controls.DialogResult;
+using SaveFileDialog = SunEyeVision.SourceCommon.DirectoryBrowser.SaveFileDialog;
+using MessageIcons = SunEyeVision.SourceCommon.Controls.MessageIcons;
+using SunEyeVision.SourceCommon.Controls;
+using ConfigurationHelper = SunEyeVision.SourceCommon.Utility.ConfigurationHelper;
+using SunEyeVision.Plugin.Wpf.Native.Shell.Views.Guide;
 using DelegateCommand = SunEyeVision.SourceCommon.Mvvm.Commands.DelegateCommand;
 using System;
 using System.Collections.Generic;
@@ -21,7 +32,7 @@ using SunEyeVision.Plugin.Wpf.Native.Common.Logging;
 using SunEyeVision.SourceCommon.DirectoryBrowser;
 using Microsoft.Win32;
 using SunEyeVision.SourceCommon.Mvvm.Commands;
-using SunEyeVision.SourceCommon.Controls;
+using SunEyeVision.Plugin.Wpf.Controls.Foundation;
 using SunEyeVision.SourceModel.Model;
 using SunEyeVision.SourceCommon.PlatformSDKCS;
 using SunEyeVision.SourceCommon.Utility;
@@ -422,7 +433,7 @@ public class ProjectManager : NotifyPropertyChangedBase
 
 	internal bool CreateNewSolution()
 	{
-		Ioc.Get<IUnRedoService>()?.Register(new VM.Core.RootOperation
+		Ioc.Get<IUnRedoService>()?.Register(new SunEyeVision.SourceModel.Model.RootOperation
 		{
 			RootOperType = "SolutionCreate"
 		}, string.Format("{0}", AppLocalizationService.GetLang("ChangeSolution")));
@@ -461,7 +472,7 @@ public class ProjectManager : NotifyPropertyChangedBase
 				Path = solutionPath
 			}), displayName);
 		}
-		VMControls.WPF.DataForUI.Clipboard.instance.ClearCopyInfo();
+		SunEyeVision.Plugin.Wpf.Native.Input.WorkspaceControls.DataForUI.Clipboard.instance.ClearCopyInfo();
 		try
 		{
 			((IVmSolution)VmSolution.Instance).CreatNewInstance();
@@ -527,7 +538,7 @@ public class ProjectManager : NotifyPropertyChangedBase
 			{
 				Filter = AppLocalizationService.GetLang("解决方案") + $"|*.{AppFileExtension.Solution}"
 			};
-			Apps.UIHelper.Extern.UIHelper.CheckInitDirectory(openFileDialog, path);
+			SunEyeVision.Plugin.Wpf.Native.Dependencies.WindowUtilities.Extern.UIHelper.CheckInitDirectory(openFileDialog, path);
 			flag = openFileDialog.ShowDialog();
 			if (flag != true)
 			{
@@ -539,7 +550,7 @@ public class ProjectManager : NotifyPropertyChangedBase
 		else
 		{
 			string initialDirectory2 = ((initialDirectory == null) ? ConfigurationHelper.INIGetStringValue("OpenSolRemote") : initialDirectory);
-			OpenFileDialog val = new OpenFileDialog
+			SunEyeVision.SourceCommon.DirectoryBrowser.OpenFileDialog val = new SunEyeVision.SourceCommon.DirectoryBrowser.OpenFileDialog
 			{
 				Filter = "Solution Files (*.solx)|*.solx",
 				CheckFileExists = true,
@@ -616,7 +627,7 @@ public class ProjectManager : NotifyPropertyChangedBase
 					}
 					else
 					{
-						Ioc.Get<IUnRedoService>()?.Register(new VM.Core.RootOperation(), string.Format("{0}", AppLocalizationService.GetLang("ChangeSolution")));
+						Ioc.Get<IUnRedoService>()?.Register(new SunEyeVision.SourceModel.Model.RootOperation(), string.Format("{0}", AppLocalizationService.GetLang("ChangeSolution")));
 						string solutionPath = VmSolution.Instance.SolutionPath;
 						string displayStr = string.Format("{0}", AppLocalizationService.GetLang("Lang_Edit"));
 						if (string.IsNullOrEmpty(solutionPath))
@@ -761,7 +772,7 @@ public class ProjectManager : NotifyPropertyChangedBase
 						}
 					}
 				});
-				VMControls.WPF.DataForUI.Clipboard.instance.ClearCopyInfo();
+				SunEyeVision.Plugin.Wpf.Native.Input.WorkspaceControls.DataForUI.Clipboard.instance.ClearCopyInfo();
 				if (VmSolution.Instance.Modules.Count > 0)
 				{
 					if (isFromAppArgs && !string.IsNullOrEmpty(VmSolution.Instance.SolutionPath))

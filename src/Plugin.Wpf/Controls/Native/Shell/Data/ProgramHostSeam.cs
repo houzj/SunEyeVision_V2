@@ -20,6 +20,20 @@ internal static class Program
     /// <summary>品牌启动页提供者（原厂为 GuideWindow），由宿主注册；未注册时调用方直接失败。</summary>
     internal static Func<object> StartPageProvider;
 
+    /// <summary>主窗显示入口（原厂 <c>App.ShowMainWindow</c>），由宿主注册。</summary>
+    internal static Action ShowMainWindowHandler;
+
+    /// <summary>原厂 <c>App.ShowMainWindow</c>：把主窗显示出来（宿主负责实例化与显示）。</summary>
+    internal static void ShowMainWindow()
+    {
+        if (ShowMainWindowHandler == null)
+        {
+            throw new NotSupportedException("主窗显示未接入：宿主须先注册 Program.ShowMainWindowHandler。");
+        }
+
+        ShowMainWindowHandler();
+    }
+
     private static string[] s_arguments = Array.Empty<string>();
 
     /// <summary>宿主传入的启动参数（原厂由 Main(string[] args) 保存）。</summary>

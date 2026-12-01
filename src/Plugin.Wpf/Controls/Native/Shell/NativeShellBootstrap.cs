@@ -48,6 +48,7 @@ public static class NativeShellBootstrap
             return s_mainData;
         }
 
+        NativeTypeRegistry.EnsureRegistered();
         MainWindowData data = new MainWindowData();
         Program.MainData = data;
         data.PreLoad();
@@ -89,7 +90,11 @@ public static class NativeShellBootstrap
                 $"menuCount={(s_mainData?.MenuSource?.Items as System.Collections.ICollection)?.Count ?? -1}",
                 $"menuToolCount={(s_mainData?.MenuToolSource as System.Collections.ICollection)?.Count ?? -1}",
                 $"logoNull={s_mainData?.LogoImage == null}",
-                $"title={window.Title}");
+                $"title={window.Title}",
+                $"typeTable={SunEyeVision.SourceCommon.GateWay.Util.ActivatorWrap.TypeTable.Count}",
+                $"menuTypeRegistered={SunEyeVision.SourceCommon.GateWay.Util.ActivatorWrap.TypeTable.ContainsKey("SunEyeVision.Plugin.Wpf.Native.Shell.Data.AppMainWindow.TitleMenueItemData")}",
+                $"rawItems={RawItemCount(s_mainData?.MenuSource)}",
+                $"defaultFileName={s_mainData?.MenuSource?.GetType().GetProperty("DefaultFileName")?.GetValue(s_mainData.MenuSource)}");
             System.IO.File.AppendAllText(path, DateTime.Now.ToString("O") + " " + line + Environment.NewLine);
         }
         catch (Exception ex)
@@ -98,5 +103,26 @@ public static class NativeShellBootstrap
                 System.IO.Path.Combine(System.IO.Path.GetTempPath(), "suneye-native-shell-diag.txt"),
                 "diag failed: " + ex + Environment.NewLine);
         }
+    }
+
+    private static int RawItemCount(object node)
+    {
+        if (node == null)
+        {
+            return -1;
+        }
+
+        for (Type type = node.GetType(); type != null; type = type.BaseType)
+        {
+            System.Reflection.FieldInfo field = type.GetField("items",
+                System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.Public |
+                System.Reflection.BindingFlags.NonPublic);
+            if (field != null)
+            {
+                return (field.GetValue(node) as System.Collections.ICollection)?.Count ?? -1;
+            }
+        }
+
+        return -2;
     }
 }

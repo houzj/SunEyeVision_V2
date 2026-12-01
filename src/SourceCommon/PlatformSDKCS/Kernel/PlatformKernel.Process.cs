@@ -38,6 +38,21 @@ public static partial class PlatformKernel
 		/// </summary>
 		public uint IntervalMs = 100u;
 
+		/// <summary>流程屏蔽标志（<c>VmProcedure.IsForbidden</c>，<c>VmProcedure.cs:235-285</c>）。</summary>
+		public bool Shielded;
+
+		/// <summary>NG 时停止运行（<c>VmProcedure.IsProcessRunStop</c>，<c>VmProcedure.cs:305-319</c>）。</summary>
+		public uint StopAction;
+
+		/// <summary>执行等待时间（<c>ProcessManager.SetProcedureWaitTime</c>）。</summary>
+		public uint WaitTime;
+
+		/// <summary>是否已上报流程 IO（<c>ProcessManager.SetGroupIO</c> → <c>IMVS_SetProcedureIO</c>）。</summary>
+		public bool HasProcedureIo;
+
+		/// <summary>流程输入输出声明（原厂 <c>IMVS_PROCEDURE_IO_INFO_LIST</c>）。</summary>
+		public ImvsSdkDefine.IMVS_PROCEDURE_IO_INFO_LIST ProcedureIo;
+
 		public readonly List<uint> ModuleIds = new List<uint>();
 
 		/// <summary>连续运行线程（未运行为 null）。</summary>

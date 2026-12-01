@@ -70,8 +70,9 @@ internal static class Program
             var chainOk = VerifyTwoToolChain();
             var gapsOk = VerifyKernelGaps();
             var persistOk = VerifySolutionPersistence();
-            var ok = tabs > 0 && buttons > 0 && runOk && addOk && resultOk && mapOk && toolOk && processOk && chainOk && gapsOk && persistOk;
-            Console.WriteLine($"[probe] RESULT={(ok ? "PASS" : "FAIL")} tabs={tabs} buttons={buttons} selfExecute={runOk} addModule={addOk} result={resultOk} mapping={mapOk} tool={toolOk} process={processOk} chain={chainOk} gaps={gapsOk} persist={persistOk}");
+            var processMgmtOk = VerifyProcessManagement();
+            var ok = tabs > 0 && buttons > 0 && runOk && addOk && resultOk && mapOk && toolOk && processOk && chainOk && gapsOk && persistOk && processMgmtOk;
+            Console.WriteLine($"[probe] RESULT={(ok ? "PASS" : "FAIL")} tabs={tabs} buttons={buttons} selfExecute={runOk} addModule={addOk} result={resultOk} mapping={mapOk} tool={toolOk} process={processOk} chain={chainOk} gaps={gapsOk} persist={persistOk} procMgmt={processMgmtOk}");
             return ok ? 0 : 2;
 
         }
@@ -519,6 +520,66 @@ internal static class Program
         {
             System.Runtime.InteropServices.Marshal.FreeHGlobal(listPtr);
         }
+    }
+
+    /// <summary>
+    /// 验证流程管理导出：屏蔽/启用、NG 停止参数、等待时间、可执行流程列表。
+    /// </summary>
+    private static bool VerifyProcessManagement()
+    {
+        var handle = SunEyeVision.SourceCommon.PlatformSDKCS.CVmObjectBase.mhandle;
+        var procInfo = default(ImvsSdkDefine.IMVS_PROCESS_INFO);
+        if (ServerSDKAPI.IMVS_AddOneProcess(handle, "流程管理", ref procInfo) != 0)
+        {
+            return false;
+        }
+        var processId = procInfo.nProcID;
+        var shieldCode = ServerSDKAPI.IMVS_ShieldProcess(handle, processId, 1u);
+        uint shieldedFlag = 0u;
+        ServerSDKAPI.IMVS_GetProcedureShieldGlobalCtrl(handle, processId, ref shieldedFlag);
+        uint allFlag = 0u;
+        ServerSDKAPI.IMVS_GetAllProcedureShieldState(handle, ref allFlag);
+
+        var listSize = System.Runtime.InteropServices.Marshal.SizeOf(typeof(ImvsSdkDefine.IMVS_PROCESS_INFO_LIST));
+        var listPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(listSize);
+        var excluded = true;
+        try
+        {
+            var empty = new ImvsSdkDefine.IMVS_PROCESS_INFO_LIST { astProcessInfo = new ImvsSdkDefine.IMVS_PROCESS_INFO[1000], nReserved = new uint[4] };
+            System.Runtime.InteropServices.Marshal.StructureToPtr(empty, listPtr, false);
+            ServerSDKAPI.IMVS_GetAllExecutableProcedure(handle, listPtr);
+            var list = (ImvsSdkDefine.IMVS_PROCESS_INFO_LIST)System.Runtime.InteropServices.Marshal.PtrToStructure(listPtr, typeof(ImvsSdkDefine.IMVS_PROCESS_INFO_LIST));
+            for (var i = 0; i < list.nNum; i++)
+            {
+                if (list.astProcessInfo[i].nProcID == processId)
+                {
+                    excluded = false;
+                    break;
+                }
+            }
+        }
+        finally
+        {
+            System.Runtime.InteropServices.Marshal.FreeHGlobal(listPtr);
+        }
+
+        ServerSDKAPI.IMVS_SetProcRunParam(handle, processId, 1u);
+        uint stopAction = 0u;
+        ServerSDKAPI.IMVS_GetProcRunParam(handle, processId, ref stopAction);
+        ServerSDKAPI.IMVS_SetProcedureWaitTime(handle, processId, 500u);
+        uint waitTime = 0u;
+        ServerSDKAPI.IMVS_GetProcedureWaitTime(handle, processId, ref waitTime);
+
+        var unshieldCode = ServerSDKAPI.IMVS_ShieldProcess(handle, processId, 0u);
+        uint restoredFlag = 1u;
+        ServerSDKAPI.IMVS_GetProcedureShieldGlobalCtrl(handle, processId, ref restoredFlag);
+
+        var ok = shieldCode == 0 && unshieldCode == 0
+                 && shieldedFlag == 1u && allFlag == 1u && excluded
+                 && stopAction == 1u && waitTime == 500u && restoredFlag == 0u;
+        Console.WriteLine($"[probe] 流程管理 屏蔽={shieldCode}/{shieldedFlag} 汇总={allFlag} 排除={excluded} " +
+            $"停止参数={stopAction} 等待={waitTime} 恢复={restoredFlag}");
+        return ok;
     }
 
     /// <summary>按原厂入口在指定流程下建一个模块，返回节点号。</summary>

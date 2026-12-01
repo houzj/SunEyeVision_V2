@@ -34,7 +34,10 @@ $Implemented = @(
     'IMVS_CheckSolution', 'IMVS_CheckPassword', 'IMVS_GetSolutionVersion',
     'IMVS_CheckDataEncryptByDongle', 'IMVS_GetEncryptionFromDongle', 'IMVS_DataEncryptByDongle', 'IMVS_DataDecryptByDongle',
     'IMVS_GetDongleSeries', 'IMVS_GetDongleInfo', 'IMVS_PF_GetDongleAuthority', 'IMVS_MakeServerReportDongleInfo',
-    'IMVS_SaveSolution', 'IMVS_LoadSolution', 'IMVS_CloseSolution', 'IMVS_GetSolutionPath'
+    'IMVS_SaveSolution', 'IMVS_LoadSolution', 'IMVS_CloseSolution', 'IMVS_GetSolutionPath',
+    'IMVS_ShieldProcess', 'IMVS_GetProcedureShieldGlobalCtrl', 'IMVS_GetAllProcedureShieldState',
+    'IMVS_SetProcRunParam', 'IMVS_GetProcRunParam', 'IMVS_SetProcedureWaitTime', 'IMVS_GetProcedureWaitTime',
+    'IMVS_SetProcedureIO', 'IMVS_GetAllExecutableProcedure'
 )
 
 if (-not (Test-Path $nativePath)) {

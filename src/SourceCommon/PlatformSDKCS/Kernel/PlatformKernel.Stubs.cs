@@ -62,9 +62,6 @@ public static partial class PlatformKernel
 	/// <summary>未实现：原厂内核导出 <c>IMVS_ExecuteOnce4GlobalScript</c>。</summary>
 	public static int IMVS_ExecuteOnce4GlobalScript(IntPtr handle) => throw KernelNotSupportedException.For(nameof(IMVS_ExecuteOnce4GlobalScript));
 
-	/// <summary>未实现：原厂内核导出 <c>IMVS_GetAllExecutableProcedure</c>。</summary>
-	public static int IMVS_GetAllExecutableProcedure(IntPtr handle, IntPtr pstProcessInfoList) => throw KernelNotSupportedException.For(nameof(IMVS_GetAllExecutableProcedure));
-
 	/// <summary>未实现：原厂内核导出 <c>IMVS_ContinousRunStart4GlobalScript</c>。</summary>
 	public static int IMVS_ContinousRunStart4GlobalScript(IntPtr handle) => throw KernelNotSupportedException.For(nameof(IMVS_ContinousRunStart4GlobalScript));
 
@@ -97,12 +94,6 @@ public static partial class PlatformKernel
 
 	/// <summary>未实现：原厂内核导出 <c>IMVS_ShieldModuleCbResult</c>。</summary>
 	public static int IMVS_ShieldModuleCbResult(IntPtr handle, uint nShiledFlag = 0u) => throw KernelNotSupportedException.For(nameof(IMVS_ShieldModuleCbResult));
-
-	/// <summary>未实现：原厂内核导出 <c>IMVS_ShieldProcess</c>。</summary>
-	public static int IMVS_ShieldProcess(IntPtr handle, uint nProcessID, uint nShiledFlag) => throw KernelNotSupportedException.For(nameof(IMVS_ShieldProcess));
-
-	/// <summary>未实现：原厂内核导出 <c>IMVS_GetProcedureShieldGlobalCtrl</c>。</summary>
-	public static int IMVS_GetProcedureShieldGlobalCtrl(IntPtr handle, uint nProcessID, ref uint nShiledFlag) => throw KernelNotSupportedException.For(nameof(IMVS_GetProcedureShieldGlobalCtrl));
 
 	/// <summary>未实现：原厂内核导出 <c>IMVS_CopyModuleParam</c>。</summary>
 	public static int IMVS_CopyModuleParam(IntPtr handle, uint nSrcModuleId, uint nDstModuleId) => throw KernelNotSupportedException.For(nameof(IMVS_CopyModuleParam));
@@ -178,12 +169,6 @@ public static partial class PlatformKernel
 
 	/// <summary>未实现：原厂内核导出 <c>IMVS_SyncImportProcess</c>。</summary>
 	public static int IMVS_SyncImportProcess(IntPtr handle, string strPath, string strPassword, uint nIsIgnoreGlobal, uint nIdAllocateWay, ref ImvsSdkDefine.IMVS_PROCESS_INFO pstProcessInfo) => throw KernelNotSupportedException.For(nameof(IMVS_SyncImportProcess));
-
-	/// <summary>未实现：原厂内核导出 <c>IMVS_SetProcRunParam</c>。</summary>
-	public static int IMVS_SetProcRunParam(IntPtr handle, uint nProcessID, uint nStopNGAction) => throw KernelNotSupportedException.For(nameof(IMVS_SetProcRunParam));
-
-	/// <summary>未实现：原厂内核导出 <c>IMVS_GetProcRunParam</c>。</summary>
-	public static int IMVS_GetProcRunParam(IntPtr handle, uint nProcessID, ref uint pnStopNGAction) => throw KernelNotSupportedException.For(nameof(IMVS_GetProcRunParam));
 
 	/// <summary>未实现：原厂内核导出 <c>IMVS_GetObjectLimits</c>。</summary>
 	public static int IMVS_GetObjectLimits(IntPtr handle, ref uint pnMaxProcessNum, ref uint pnMaxModuleNum) => throw KernelNotSupportedException.For(nameof(IMVS_GetObjectLimits));
@@ -276,17 +261,11 @@ public static partial class PlatformKernel
 	/// <summary>未实现：原厂内核导出 <c>IMVS_ClearModuleHistoryResult</c>。</summary>
 	public static int IMVS_ClearModuleHistoryResult(IntPtr handle, uint nModuleId) => throw KernelNotSupportedException.For(nameof(IMVS_ClearModuleHistoryResult));
 
-	/// <summary>未实现：原厂内核导出 <c>IMVS_GetAllProcedureShieldState</c>。</summary>
-	public static int IMVS_GetAllProcedureShieldState(IntPtr handle, ref uint nShiledFlag) => throw KernelNotSupportedException.For(nameof(IMVS_GetAllProcedureShieldState));
-
 	/// <summary>未实现：原厂内核导出 <c>IMVS_GetMultiModuEnableState</c>。</summary>
 	public static int IMVS_GetMultiModuEnableState(IntPtr handle, ref ImvsSdkDefine.IMVS_MODULE_ID_LIST pastModuleId, IntPtr pstModuStateInfo) => throw KernelNotSupportedException.For(nameof(IMVS_GetMultiModuEnableState));
 
 	/// <summary>未实现：原厂内核导出 <c>IMVS_GetMultiObjectLoadState</c>。</summary>
 	public static int IMVS_GetMultiObjectLoadState(IntPtr handle, ref ImvsSdkDefine.IMVS_MODULE_ID_LIST pastModuleId, IntPtr pstModuStateInfo) => throw KernelNotSupportedException.For(nameof(IMVS_GetMultiObjectLoadState));
-
-	/// <summary>未实现：原厂内核导出 <c>IMVS_SetProcedureIO</c>。</summary>
-	public static int IMVS_SetProcedureIO(IntPtr handle, IntPtr pstPrcIOInfoList) => throw KernelNotSupportedException.For(nameof(IMVS_SetProcedureIO));
 
 	/// <summary>未实现：原厂内核导出 <c>IMVS_GetAutoSaveSolState</c>。</summary>
 	public static int IMVS_GetAutoSaveSolState(IntPtr handle, ref uint pnStatus) => throw KernelNotSupportedException.For(nameof(IMVS_GetAutoSaveSolState));
@@ -299,12 +278,6 @@ public static partial class PlatformKernel
 
 	/// <summary>未实现：原厂内核导出 <c>IMVS_GetThirdSoftwareInfo</c>。</summary>
 	public static int IMVS_GetThirdSoftwareInfo(IntPtr handle, ref ImvsSdkDefine.IMVS_THIRD_SOFTWARE_INFO_LIST pstThirdSoftwareInfo) => throw KernelNotSupportedException.For(nameof(IMVS_GetThirdSoftwareInfo));
-
-	/// <summary>未实现：原厂内核导出 <c>IMVS_SetProcedureWaitTime</c>。</summary>
-	public static int IMVS_SetProcedureWaitTime(IntPtr handle, uint nProcessID, uint nWaitTime) => throw KernelNotSupportedException.For(nameof(IMVS_SetProcedureWaitTime));
-
-	/// <summary>未实现：原厂内核导出 <c>IMVS_GetProcedureWaitTime</c>。</summary>
-	public static int IMVS_GetProcedureWaitTime(IntPtr handle, uint nProcessID, ref uint nWaitTime) => throw KernelNotSupportedException.For(nameof(IMVS_GetProcedureWaitTime));
 
 	/// <summary>未实现：原厂内核导出 <c>IMVS_SetExecuteDelayTime</c>。</summary>
 	public static int IMVS_SetExecuteDelayTime(IntPtr handle, uint nDelayTime) => throw KernelNotSupportedException.For(nameof(IMVS_SetExecuteDelayTime));

@@ -1,6 +1,7 @@
 using System;
 using SunEyeVision.SourceCommon.Log;
 using SunEyeVision.Plugin.Wpf.Native.Shell.Data.AppMainWindow;
+using SunEyeVision.Plugin.Wpf.Native.Shell.Data.Project;
 using SunEyeVision.Plugin.Wpf.Native.Shell.User;
 using SunEyeVision.SourceContracts;
 
@@ -60,15 +61,22 @@ internal static class Program
         LogHelper.Info($"授权工具语言设置跳过：本平台无独立授权工具（isChinese={isChinese}）");
     }
 
-    /// <summary>原厂 Program.WecPage：打开启动引导页；本平台使用自研品牌启动页。</summary>
+    /// <summary>
+    /// 原厂 <c>Program.WecPage</c>（<c>Program.cs:243-256</c>）：
+    /// 创建 <c>GuideWindow</c>、数据上下文指向 <c>ProjectManager</c>、绑定最近方案与打开命令，然后以**模态**显示。
+    /// </summary>
     internal static object WecPage()
     {
-        if (StartPageProvider == null)
-        {
-            throw new NotSupportedException("启动引导页未接入：宿主须先注册 Program.StartPageProvider。");
-        }
-
-        return StartPageProvider();
+        SunEyeVision.Plugin.Wpf.Native.Shell.Views.Guide.GuideWindow window =
+            new SunEyeVision.Plugin.Wpf.Native.Shell.Views.Guide.GuideWindow();
+        window.DataContext = ProjectManager.GetInstance();
+        window.SetBinding(
+            SunEyeVision.Plugin.Wpf.Native.Shell.Views.Guide.GuideWindow.RecentlySolutionsProperty,
+            new System.Windows.Data.Binding("RecentlySolutions") { Mode = System.Windows.Data.BindingMode.OneWay });
+        window.SetBinding(
+            SunEyeVision.Plugin.Wpf.Native.Shell.Views.Guide.GuideWindow.OpenSolutionCommandProperty,
+            new System.Windows.Data.Binding("OpenSolutionCommand"));
+        return window.ShowDialog();
     }
 
     /// <summary>
@@ -84,6 +92,12 @@ internal static class Program
     internal static void BeforeStartPart()
     {
         LogHelper.Info("BeforeStartPart begin");
+
+        // TODO(加密占位)：原厂 Program.cs:113 SoftEncrypt() —— 本平台加密为占位实现，不落地具体逻辑。
+        // TODO(主题色)：原厂 Program.cs:114 InitColor() —— 由应用级主题资源字典承担，无需运行期初始化。
+        // TODO(授权)：原厂 Program.cs:115 EncryptAPI.TrialVersionInit() —— 授权占位（PlatformKernel.Protection）。
+        // TODO(CPU 亲和性)：原厂 Program.cs:116 CPUConfig() —— 本平台不设置进程亲和性。
+
         if (!AccessManagerHelper.LoadAccessInfo())
         {
             LogHelper.Error("权限配置文件异常");
@@ -113,7 +127,13 @@ internal static class Program
         // 复用 NativeShellBootstrap 的同一份主窗数据：原厂 Program.MainData 与 App 用的是同一个对象，
         // 这里若各建一份，菜单/工具箱与主窗绑定会分属两个实例。
         MainData = NativeShellBootstrap.EnsureMainData();
-        LogHelper.Info("BeforeStartMian end（内核惰性初始化，无 ServerManager 调用）");
+
+        // TODO(模块宿主初始化)：原厂 Program.cs:164
+        //   ServerManager.Instance.InitServer(TitleMenueItemData.GetToolFunctionSources);
+        // 本平台的模块宿主由托管内核 PlatformKernel 承担且为惰性初始化，尚无与之对应的显式入口；
+        // 迁移 ServerManager 或给内核补显式初始化后，在此处按原厂位置接入。
+
+        LogHelper.Info("BeforeStartMian end");
     }
 
     /// <summary>
@@ -124,6 +144,21 @@ internal static class Program
     {
         LogHelper.Info("AppAfterStart begin");
         var loginUser = CodeManager.GetInstance().GetLoginUser();
+
+        // 原厂 Program.cs:206-216：非自动加载、非 SDK 模式、未接管、且非操作员时，弹出引导页（模态）。
+        bool isSdkMode = IsSdkMode();
+        bool isTakeOver = SunEyeVision.SourceModel.Model.VmSolution.GetSolutionTakeState();
+        if (!isSdkMode
+            && !isTakeOver
+            && !SystemConfigManager.IsAutoLoad()
+            && SunEyeVision.Plugin.Wpf.Native.Shell.Views.Guide.GuideHelper.IsGuideWindowShow()
+            && (int)loginUser != 3)
+        {
+            LogHelper.Info("AppAfterStart-------GuideWindow---begin");
+            WecPage();
+            LogHelper.Info("AppAfterStart-------GuideWindow---end");
+        }
+
         LogHelper.Info($"AppAfterStart end（loginUser={loginUser}）");
     }
 }

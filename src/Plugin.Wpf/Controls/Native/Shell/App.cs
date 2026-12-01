@@ -28,7 +28,7 @@ namespace SunEyeVision.Plugin.Wpf.Native.Shell;
 /// 5. 原厂不存在于本平台的依赖（<c>IsCancelClose</c>、<c>IsShowProgressMask</c> 绑定、授权提醒、
 ///    <c>IUnRedoService</c>、前端 UI）按"缺失即显式"处理：能跳过的记日志，语义必需的抛异常。
 /// </summary>
-public class AppBoot
+public class AppBoot : IDisposable
 {
     public string[] args = Array.Empty<string>();
 
@@ -93,6 +93,7 @@ public class AppBoot
     /// <summary>入口：等价原厂 <c>App.OnStartup</c>。宿主在自身 OnStartup 中调用。</summary>
     public void Run(StartupEventArgs e)
     {
+        Step("run-begin");
         Program.SetArguments(e.Args);
         args = e.Args;
 
@@ -123,7 +124,9 @@ public class AppBoot
             try
             {
                 LogHelper.Info("BeforeStartPart-----begin");
+                Step("before-BeforeStartPart");
                 OnBeforeStartPart();
+                Step("after-BeforeStartPart");
                 LogHelper.Info("BeforeStartPart-----end");
             }
             catch (Exception subThreadException)
@@ -147,7 +150,9 @@ public class AppBoot
         try
         {
             LogHelper.Info("Main-----begin");
+            Step("before-BeforeStartMian");
             OnBeforeStartMian();
+            Step("after-BeforeStartMian");
             LogHelper.Info("PreLoadPage-----begin");
             preLoadPage = new PreLoadPage();
             LogHelper.Info("PreLoadPage-----end");
@@ -159,7 +164,9 @@ public class AppBoot
         }
 
         // 原厂 App.cs:159-169
+        Step("wait-before");
         mWaitEventBefore.WaitOne();
+        Step("wait-after");
         LogHelper.Info("初始化完成---线程前---waitone后");
         if (_subThreadException != null)
         {
@@ -168,7 +175,9 @@ public class AppBoot
 
         mWaitEvent.Set();
         LogHelper.Info("thread----start后---AppAfterStart前");
+        Step("before-AppAfterStart");
         OnAppAfterStart();
+        Step("after-AppAfterStart");
         LogHelper.Info("thread----start后---AppAfterStart后");
 
         // 原厂 App.cs:171-183：登录用户与前端开关决定界面形态。
@@ -181,7 +190,9 @@ public class AppBoot
         else
         {
             LogHelper.Info("ShowMainWindow------begin");
+            Step("before-ShowMainWindow");
             ShowMainWindow();
+            Step("after-ShowMainWindow");
             LogHelper.Info("ShowMainWindow------end");
         }
 
@@ -201,6 +212,19 @@ public class AppBoot
     }
 
     // ---------- 三处注入点（宿主 override，不重写顺序） ----------
+
+    private static void Step(string text)
+    {
+        try
+        {
+            System.IO.File.AppendAllText(
+                System.IO.Path.Combine(System.IO.Path.GetTempPath(), "suneye-appboot2-steps.txt"),
+                DateTime.Now.ToString("O") + " " + text + Environment.NewLine);
+        }
+        catch
+        {
+        }
+    }
 
     /// <summary>原厂 <c>Program.BeforeStartPart()</c> 的注入点（后台最高优先级线程）。未注入时走原厂实现。</summary>
     public Action? BeforeStartPartHook { get; set; }
@@ -317,6 +341,13 @@ public class AppBoot
         LogHelper.objLog?.Error("启动失败:" + ex.Message);
         LogHelper.Info("启动失败：" + ex);
         _app.Shutdown(-1);
+    }
+
+    /// <summary>原厂 <c>App.DeEventWait</c>：释放两个同步事件。</summary>
+    public void Dispose()
+    {
+        mWaitEvent.Dispose();
+        mWaitEventBefore.Dispose();
     }
 
     private void App_DispatcherUnhandledException(object sender, DispatcherUnhandledExceptionEventArgs e)

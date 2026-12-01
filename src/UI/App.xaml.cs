@@ -95,6 +95,7 @@ public partial class App : System.Windows.Application
         ResetStartupTrace();
         WriteStartupMarker("after-reset");
         // First-run directory dialogs may temporarily be the only window; do not exit when they close.
+        BootStep("onstartup-enter");
         ShutdownMode = ShutdownMode.OnExplicitShutdown;
         // 与 VM 原件一致：工作目录固定为程序目录，保证从快捷方式、文件关联或任意目录启动时相对路径可用。
         Directory.SetCurrentDirectory(AppContext.BaseDirectory);
@@ -222,6 +223,7 @@ public partial class App : System.Windows.Application
             _startupLoadingWindow.Show();
             _ = MonitorStartupTimeoutAsync();
             InitializeDataPathsAndPreferences();
+        BootStep("datapaths-ok");
         }
         catch (Exception ex)
         {
@@ -401,121 +403,28 @@ public partial class App : System.Windows.Application
             Shutdown(1); return;
         }
 
-        // 添加全局异常处理
-        AppDomain.CurrentDomain.UnhandledException += OnUnhandledException;
-        DispatcherUnhandledException += OnDispatcherUnhandledException;
+        // 本方服务注册：原厂对应 Program.InitMainWindow 内的服务初始化（模块宿主之外的部分）。
+        BootStep("before-service-init");
+        ServiceInitializer.InitializeServices();
+        BootStep("after-service-init");
 
-        // 注册文件关联（仅当前用户，无需管理员权限）
-        if (!StartupLaunchContext.Current.IsIsolated) RegisterFileAssociation();
-
-        // 工具目录必须先于实际文档准入就绪。
-        _mainWindow?.UpdateSolutionLoadingOverlay("正在加载模块", "校验发布文件并读取工具目录");
-        // 语言资源必须先于工具声明编译：原厂声明的显示名是语言键，工具不再自带语言子集，
-        // 由这里把宿主语言解析器注入契约层（ParameterLocalization.HostResolver）。
-        _ = SunEyeVision.Plugin.Wpf.Native.Common.Localization.LocalizationResourceDictionary.Instance;
-        var pluginManager = new PluginManager(VisionLogger.Instance);
-        _pluginManager = pluginManager;
-        LogStartupStage("Plugin.Load begin", "source=release-payload.productComponents");
-        // Admission is filesystem/assembly work and has no WPF affinity. Keep it off
-        // the dispatcher so the visible startup surface can continue to receive input
-        // while the approved runtime generation is prepared.
-        try
+        // 原厂启动编排（App.cs 迁移件）：闪屏 → BeforeStartPart → BeforeStartMian → AppAfterStart → 引导页 → 主窗。
+        // 主窗创建由宿主提供（原厂 App.ShowMainWindow 内部 new MainWindow）。
+        SunEyeVision.Plugin.Wpf.Native.Shell.NativeShellBootstrap.RegisterShowMainWindow(() =>
         {
-            await Task.Run(() => pluginManager.LoadPluginsAsync(_startupCancellation.Token), _startupCancellation.Token);
-        }
-        catch (OperationCanceledException) when (_startupCancellation.IsCancellationRequested)
+            var window = SunEyeVision.Plugin.Wpf.Native.Shell.NativeShellBootstrap.CreateMainWindow();
+            System.Windows.Application.Current.MainWindow = window;
+            window.Show();
+            SunEyeVision.Plugin.Wpf.Native.Shell.NativeShellBootstrap.WriteTemplateDiagnostics(window, "appboot");
+        });
+
+        BootStep("before-AppBoot");
+        using (var boot = new SunEyeVision.Plugin.Wpf.Native.Shell.AppBoot(this) { args = e.Args })
         {
-            await CancelStartupAsync();
-            return;
+            boot.Run(e);
         }
-        catch (Exception ex)
-        {
-            // 载荷哈希与磁盘程序不一致时，明确提示重新封存，而不是落到
-            // Dispatcher 未处理异常对话框里只显示堆栈。
-            LogStartupStage("Plugin.Load failed", ex.ToString());
-            _startupRejected = true;
-            ThemeMessageDialog.Show(
-                "模块加载失败：" + ex.Message +
-                "\n\n如果刚刚重新构建过程序，请重新封存 Release 载荷，或使用 scripts/verification/Invoke-ReleaseLaunch.ps1 启动。",
-                "启动失败", MessageBoxButton.OK, ThemeMessageDialog.MessageIcon.Error);
-            Shutdown(1);
-            return;
-        }
-        if (await StopStartupIfRequestedAsync()) return;
-        LogStartupStage("Plugin.Load task joined");
-        LogStartupStage("Plugin.Load stages",
-            string.Join(", ", pluginManager.LastAdmissionStageMs.Select(item => $"{item.Key}={item.Value}ms")));
-        LogStartupStage("Plugin.Assert begin");
-        try
-        {
-            pluginManager.AssertCompleteReleaseToolSet();
-            LogStartupStage("Plugin.Assert completed");
-        }
-        catch (Exception ex)
-        {
-            LogStartupStage("Plugin.Assert failed", ex.ToString());
-            _startupRejected = true;
-            ThemeMessageDialog.Show("模块加载不完整：" + ex.Message, "启动失败", MessageBoxButton.OK, ThemeMessageDialog.MessageIcon.Error);
-            Shutdown(1); return;
-        }
-        _mainWindow?.UpdateSolutionLoadingOverlay("正在加载模块", "工具目录读取完成");
-        LogStartupStage("Plugin.Load completed");
-        var desktopAdmission = pluginManager.DesktopAdmission ?? throw new InvalidOperationException("缺少已准入运行目录。");
-
-        // 2. 标记插件已加载（全局状态）
 
 
-        // 3. 初始化服务（包括节点显示适配器）
-        _mainWindow?.UpdateSolutionLoadingOverlay("正在初始化服务", "注册运行时服务和图像适配器");
-        LogStartupStage("Service.Initialize begin");
-        // Service registration, adapter registration and log-writer admission are
-        // filesystem/static-service work. They do not create a DocumentSession or
-        // touch WPF objects, so keep them off the dispatcher while the startup
-        // surface remains visible and movable.
-        await Task.Run(() => ServiceInitializer.InitializeServices());
-        if (await StopStartupIfRequestedAsync()) return;
-        LogStartupStage("Service.Initialize completed");
-        // 日志系统已完成初始化，此处记录实际运行文件身份，避免启动早期埋点丢失。
-        LogRuntimeIdentity();
-        // 日志系统进入稳定态后自查一次文件写入是否已经在失败：降级必须可见，不能只留计数器没人读。
-        ServiceInitializer.ReportFileLogWriteFailure();
-
-        // 4. 使用默认路径
-        var defaultPath = _dataPaths!.SolutionsDirectory;
-
-        // 5. 初始化解决方案管理器
-        _mainWindow?.UpdateSolutionLoadingOverlay("正在初始化解决方案", "准备方案仓库和用户设置");
-        LogStartupStage("SolutionManager.Initialize begin", $"defaultPath={defaultPath}");
-        _desktopDirectoryPin=pluginManager.PinDesktopHost();
-        if (await StopStartupIfRequestedAsync()) return;
-        LogStartupStage("SolutionManager directory pinned");
-        var solutionManagerClock = Stopwatch.StartNew();
-        ServiceInitializer.InitializeSolutionManager(_dataPaths!, desktopAdmission.Runtime);
-        solutionManagerClock.Stop();
-        _servicesReady = true;
-        _mainWindow?.UpdateSolutionLoadingOverlay("正在初始化解决方案", "解决方案管理器准备完成");
-        LogStartupStage("SolutionManager.Initialize completed", $"elapsedMs={solutionManagerClock.Elapsed.TotalMilliseconds:F1}");
-        if (await StopStartupIfRequestedAsync()) return;
-
-        // 5.2 校验唯一主题字典的语义键契约（VM 原件只有一套固定主题，不提供运行时切换）
-        InitializeFixedTheme();
-
-        // 初始化DispatcherTimer监控
-        InitializeMonitoring();
-
-        // 启动决策
-        LogStartupStage("Startup decision begin");
-        StopStartupWatchdog();
-        // The startup loading window ends before the welcome page. The main
-        // workspace remains hidden until the user chooses a solution.
-        _startupLoadingWindow?.CloseProgrammatically();
-        _startupLoadingWindow = null;
-        // 原厂 GuideWindow 语义（证据见 docs/07-工具逆向/证据-原厂引导窗口启动语义-20261117.md）：
-        // 工作区必须先就绪，引导页只是盖在其上的模态引导层；关闭它不创建任何方案。
-        await HandleStartupDecisionAsync(desktopAdmission, _mainWindow);
-        _startupActivationReady = true;
-        LogStartupStage("HandleStartupDecision returned");
-        StartExecutionJitWarmup(desktopAdmission);
     }
 
     // The execution chain is managed code, so the CLR compiles its methods the first time a
@@ -679,6 +588,20 @@ public partial class App : System.Windows.Application
             if (!Dispatcher.HasShutdownStarted) Shutdown(1);
         }
         await Task.CompletedTask;
+    }
+
+
+    private static void BootStep(string text)
+    {
+        try
+        {
+            File.AppendAllText(
+                Path.Combine(Path.GetTempPath(), "suneye-ui-boot-steps.txt"),
+                DateTime.Now.ToString("O") + " " + text + Environment.NewLine);
+        }
+        catch
+        {
+        }
     }
 
     private void StopStartupWatchdog()

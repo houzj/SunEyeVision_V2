@@ -44,20 +44,11 @@ public static partial class PlatformKernel
 	/// <summary>未实现：原厂内核导出 <c>IMVS_GetAllModuleList</c>。</summary>
 	public static int IMVS_GetAllModuleList(IntPtr handle, IntPtr pstModuleInfoList) => throw KernelNotSupportedException.For(nameof(IMVS_GetAllModuleList));
 
-	/// <summary>未实现：原厂内核导出 <c>IMVS_CloseSolution</c>。</summary>
-	public static int IMVS_CloseSolution(IntPtr handle) => throw KernelNotSupportedException.For(nameof(IMVS_CloseSolution));
-
 	/// <summary>未实现：原厂内核导出 <c>IMVS_GetLastError</c>。</summary>
 	public static string IMVS_GetLastError() => throw KernelNotSupportedException.For(nameof(IMVS_GetLastError));
 
 	/// <summary>未实现：原厂内核导出 <c>IMVS_CtrlCallBackModuResult</c>。</summary>
 	public static int IMVS_CtrlCallBackModuResult(IntPtr handle, uint nModuleID, uint nCallbackStatus) => throw KernelNotSupportedException.For(nameof(IMVS_CtrlCallBackModuResult));
-
-	/// <summary>未实现：原厂内核导出 <c>IMVS_SaveSolution</c>。</summary>
-	public static int IMVS_SaveSolution(IntPtr handle, string strPath, string strPassWord, IntPtr pData, uint nDataLen) => throw KernelNotSupportedException.For(nameof(IMVS_SaveSolution));
-
-	/// <summary>未实现：原厂内核导出 <c>IMVS_LoadSolution</c>。</summary>
-	public static int IMVS_LoadSolution(IntPtr handle, string strPath, string strPassWord, bool bCheckSolFlag, bool bReportSilenceRunFlag) => throw KernelNotSupportedException.For(nameof(IMVS_LoadSolution));
 
 	/// <summary>未实现：原厂内核导出 <c>IMVS_SetCustomOutputSubscribeInfo</c>。</summary>
 	public static int IMVS_SetCustomOutputSubscribeInfo(IntPtr handle, ref ImvsSdkDefine.IMVS_CUSTOM_SUBSCRIBE_INFO pstCustomSubInfo) => throw KernelNotSupportedException.For(nameof(IMVS_SetCustomOutputSubscribeInfo));
@@ -130,9 +121,6 @@ public static partial class PlatformKernel
 
 	/// <summary>未实现：原厂内核导出 <c>IMVS_GetProcedureRunPolicy</c>。</summary>
 	public static int IMVS_GetProcedureRunPolicy(IntPtr handle, ref ImvsSdkDefine.IMVS_PROCEDURE_RUN_POLICY stProcRunPolicyInfo) => throw KernelNotSupportedException.For(nameof(IMVS_GetProcedureRunPolicy));
-
-	/// <summary>未实现：原厂内核导出 <c>IMVS_GetSolutionPath</c>。</summary>
-	public static int IMVS_GetSolutionPath(IntPtr handle, uint nPathSize, IntPtr strSolPath, ref uint nRealPathSize, uint nPasswordSize, IntPtr strPassword, ref uint nRealPwdSize) => throw KernelNotSupportedException.For(nameof(IMVS_GetSolutionPath));
 
 	/// <summary>未实现：原厂内核导出 <c>IMVS_GetProcessorInfo</c>。</summary>
 	public static int IMVS_GetProcessorInfo(IntPtr handle, ref ImvsSdkDefine.IMVS_PROCESSOR_INFO pstProcessorInfo) => throw KernelNotSupportedException.For(nameof(IMVS_GetProcessorInfo));

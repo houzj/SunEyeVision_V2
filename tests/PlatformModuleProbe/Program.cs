@@ -69,8 +69,9 @@ internal static class Program
             var processOk = VerifyProcessGraph();
             var chainOk = VerifyTwoToolChain();
             var gapsOk = VerifyKernelGaps();
-            var ok = tabs > 0 && buttons > 0 && runOk && addOk && resultOk && mapOk && toolOk && processOk && chainOk && gapsOk;
-            Console.WriteLine($"[probe] RESULT={(ok ? "PASS" : "FAIL")} tabs={tabs} buttons={buttons} selfExecute={runOk} addModule={addOk} result={resultOk} mapping={mapOk} tool={toolOk} process={processOk} chain={chainOk} gaps={gapsOk}");
+            var persistOk = VerifySolutionPersistence();
+            var ok = tabs > 0 && buttons > 0 && runOk && addOk && resultOk && mapOk && toolOk && processOk && chainOk && gapsOk && persistOk;
+            Console.WriteLine($"[probe] RESULT={(ok ? "PASS" : "FAIL")} tabs={tabs} buttons={buttons} selfExecute={runOk} addModule={addOk} result={resultOk} mapping={mapOk} tool={toolOk} process={processOk} chain={chainOk} gaps={gapsOk} persist={persistOk}");
             return ok ? 0 : 2;
 
         }
@@ -371,6 +372,152 @@ internal static class Program
         finally
         {
             PlatformKernel.UnregisterModule(moduleId);
+        }
+    }
+
+    /// <summary>
+    /// 验证方案持久化：建流程+两模块+连线+参数+UI 参数 → 保存 .Sev → 关闭 → 加载 → 逐项比对。
+    /// </summary>
+    private static bool VerifySolutionPersistence()
+    {
+        var handle = SunEyeVision.SourceCommon.PlatformSDKCS.CVmObjectBase.mhandle;
+        var directory = Path.Combine(Path.GetTempPath(), "suneye-sev-" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(directory);
+        var path = Path.Combine(directory, "probe.Sev");
+
+        var procInfo = default(ImvsSdkDefine.IMVS_PROCESS_INFO);
+        if (ServerSDKAPI.IMVS_AddOneProcess(handle, "持久化流程", ref procInfo) != 0)
+        {
+            return false;
+        }
+        var first = AddModuleToProcess(procInfo.nProcID, "ImageSourceModule.dll", "图像源1");
+        var second = AddModuleToProcess(procInfo.nProcID, "IMVSBlobFindModu.dll", "BLOB分析1");
+        if (first == 0u || second == 0u)
+        {
+            return false;
+        }
+        ServerSDKAPI.IMVS_ConnectOneModule(handle, first, second);
+        PlatformKernel.SetModuleStringParam(second, "LowThreshold", "123");
+        var position = new byte[8];
+        BitConverter.GetBytes(12).CopyTo(position, 0);
+        BitConverter.GetBytes(34).CopyTo(position, 4);
+        var positionPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(position.Length);
+        try
+        {
+            System.Runtime.InteropServices.Marshal.Copy(position, 0, positionPtr, position.Length);
+            ServerSDKAPI.IMVS_SetUIParamValue(handle, second, "Position", positionPtr, (uint)position.Length, 1000u);
+        }
+        finally
+        {
+            System.Runtime.InteropServices.Marshal.FreeHGlobal(positionPtr);
+        }
+
+        var savedCount = 0;
+        var loadedCount = 0;
+        // 保存的是整个方案（本轮所有用例建的流程都会入文件），断言按“保存前流程数”比对。
+        var beforeProcesses = CountProcesses(handle);
+        SunEyeVision.SourceCommon.PlatformSDKCS.ModuleSolutionSaveEndCallBack onSaved = _ => savedCount++;
+        SunEyeVision.SourceCommon.PlatformSDKCS.ModuleSolutionLoadEndCallBack onLoaded = _ => loadedCount++;
+        SunEyeVision.SourceCommon.PlatformSDKCS.CVmObjectBase.OnModuleSolutionSaveEndCallBack += onSaved;
+        SunEyeVision.SourceCommon.PlatformSDKCS.CVmObjectBase.OnModuleSolutionLoadEndCallBack += onLoaded;
+        int saveCode, closeCode, loadCode;
+        try
+        {
+            saveCode = ServerSDKAPI.IMVS_SaveSolution(handle, path, null, IntPtr.Zero, 0u);
+            closeCode = ServerSDKAPI.IMVS_CloseSolution(handle);
+            loadCode = ServerSDKAPI.IMVS_LoadSolution(handle, path, null, true, true);
+        }
+        finally
+        {
+            SunEyeVision.SourceCommon.PlatformSDKCS.CVmObjectBase.OnModuleSolutionSaveEndCallBack -= onSaved;
+            SunEyeVision.SourceCommon.PlatformSDKCS.CVmObjectBase.OnModuleSolutionLoadEndCallBack -= onLoaded;
+        }
+
+        var fileOk = File.Exists(path);
+        // 关闭后应为空表，加载后应恢复一个流程两个模块。
+        var processList = new ImvsSdkDefine.IMVS_PROCESS_INFO_LIST { astProcessInfo = new ImvsSdkDefine.IMVS_PROCESS_INFO[1000], nReserved = new uint[4] };
+        var listSize = System.Runtime.InteropServices.Marshal.SizeOf(typeof(ImvsSdkDefine.IMVS_PROCESS_INFO_LIST));
+        var listPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(listSize);
+        var restoredProcesses = 0;
+        var restoredModules = 0;
+        var lowOk = false;
+        var positionOk = false;
+        try
+        {
+            System.Runtime.InteropServices.Marshal.StructureToPtr(processList, listPtr, false);
+            if (ServerSDKAPI.IMVS_GetAllProcessList(handle, listPtr) == 0)
+            {
+                var list = (ImvsSdkDefine.IMVS_PROCESS_INFO_LIST)System.Runtime.InteropServices.Marshal.PtrToStructure(listPtr, typeof(ImvsSdkDefine.IMVS_PROCESS_INFO_LIST));
+                restoredProcesses = (int)list.nNum;
+            }
+            var moduleListPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(System.Runtime.InteropServices.Marshal.SizeOf(typeof(ImvsSdkDefine.IMVS_MODULE_INFO_LIST)));
+            try
+            {
+                var emptyModules = new ImvsSdkDefine.IMVS_MODULE_INFO_LIST { astModuleInfo = new ImvsSdkDefine.IMVS_MODULE_INFO[2064], nReserved = new uint[4] };
+                System.Runtime.InteropServices.Marshal.StructureToPtr(emptyModules, moduleListPtr, false);
+                if (ServerSDKAPI.IMVS_GetModuleListInProcess(handle, procInfo.nProcID, moduleListPtr) == 0)
+                {
+                    var modules = (ImvsSdkDefine.IMVS_MODULE_INFO_LIST)System.Runtime.InteropServices.Marshal.PtrToStructure(moduleListPtr, typeof(ImvsSdkDefine.IMVS_MODULE_INFO_LIST));
+                    restoredModules = (int)modules.nNum;
+                }
+            }
+            finally
+            {
+                System.Runtime.InteropServices.Marshal.FreeHGlobal(moduleListPtr);
+            }
+            lowOk = PlatformKernel.TryGetModuleStringParam(second, "LowThreshold", out string low) && low == "123";
+            var ids = new ImvsSdkDefine.IMVS_MODULE_ID_LIST { anModuleId = new uint[2064], nReserved = new uint[4] };
+            ids.anModuleId[0] = second;
+            ids.nNum = 1;
+            var positions = ServerSDKManager.serverSDKManager.mModuleManager.FuzzyQueryUIParamValue(ids, "Position", false);
+            if (positions.nNum == 1 && positions.astUiParamInfo[0].nValNum == 1)
+            {
+                byte[] data = positions.astUiParamInfo[0].astParamVal[0].pParamData;
+                positionOk = data != null && data.Length >= 8 && BitConverter.ToInt32(data, 0) == 12 && BitConverter.ToInt32(data, 4) == 34;
+            }
+        }
+        finally
+        {
+            System.Runtime.InteropServices.Marshal.FreeHGlobal(listPtr);
+        }
+
+        // 加载后的模型仍可执行：补执行体后按连线顺序跑。
+        var executed = new List<uint>();
+        PlatformKernel.RegisterModule(first, selfExecuteHandler: () => { executed.Add(first); return 0; });
+        PlatformKernel.RegisterModule(second, selfExecuteHandler: () => { executed.Add(second); return 0; });
+        var executeCode = ServerSDKAPI.IMVS_ExecuteOnce_V30(handle, procInfo.nProcID, null, false);
+        PlatformKernel.UnregisterModule(first);
+        PlatformKernel.UnregisterModule(second);
+        var orderOk = executed.Count == 2 && executed[0] == first && executed[1] == second;
+
+        var ok = saveCode == 0 && closeCode == 0 && loadCode == 0 && fileOk
+                 && savedCount > 0 && loadedCount > 0
+                 && restoredProcesses == beforeProcesses && restoredModules == 2 && lowOk && positionOk && orderOk;
+        Console.WriteLine($"[probe] 持久化 保存={saveCode} 关闭={closeCode} 加载={loadCode} 文件={fileOk} 回调={savedCount}/{loadedCount} " +
+            $"流程={restoredProcesses}/{beforeProcesses} 模块={restoredModules} 参数={lowOk} 位置={positionOk} 顺序={orderOk} exec={executeCode}");
+        return ok;
+    }
+
+    /// <summary>读当前方案里的流程数（无流程时按 0 处理）。</summary>
+    private static int CountProcesses(IntPtr handle)
+    {
+        var listSize = System.Runtime.InteropServices.Marshal.SizeOf(typeof(ImvsSdkDefine.IMVS_PROCESS_INFO_LIST));
+        var listPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(listSize);
+        try
+        {
+            var empty = new ImvsSdkDefine.IMVS_PROCESS_INFO_LIST { astProcessInfo = new ImvsSdkDefine.IMVS_PROCESS_INFO[1000], nReserved = new uint[4] };
+            System.Runtime.InteropServices.Marshal.StructureToPtr(empty, listPtr, false);
+            var code = ServerSDKAPI.IMVS_GetAllProcessList(handle, listPtr);
+            if (code != 0 && code != ImvsSdkDefine.IMVS_EC_MODULE_PROCEDURE_NOT_FOUND)
+            {
+                return -1;
+            }
+            var list = (ImvsSdkDefine.IMVS_PROCESS_INFO_LIST)System.Runtime.InteropServices.Marshal.PtrToStructure(listPtr, typeof(ImvsSdkDefine.IMVS_PROCESS_INFO_LIST));
+            return (int)list.nNum;
+        }
+        finally
+        {
+            System.Runtime.InteropServices.Marshal.FreeHGlobal(listPtr);
         }
     }
 

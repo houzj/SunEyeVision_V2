@@ -33,7 +33,8 @@ $Implemented = @(
     'IMVS_EnableModule', 'IMVS_GetModuleState', 'IMVS_PF_ExecuteOnceEX_V30', 'IMVS_FuzzyQueryUIParamValue',
     'IMVS_CheckSolution', 'IMVS_CheckPassword', 'IMVS_GetSolutionVersion',
     'IMVS_CheckDataEncryptByDongle', 'IMVS_GetEncryptionFromDongle', 'IMVS_DataEncryptByDongle', 'IMVS_DataDecryptByDongle',
-    'IMVS_GetDongleSeries', 'IMVS_GetDongleInfo', 'IMVS_PF_GetDongleAuthority', 'IMVS_MakeServerReportDongleInfo'
+    'IMVS_GetDongleSeries', 'IMVS_GetDongleInfo', 'IMVS_PF_GetDongleAuthority', 'IMVS_MakeServerReportDongleInfo',
+    'IMVS_SaveSolution', 'IMVS_LoadSolution', 'IMVS_CloseSolution', 'IMVS_GetSolutionPath'
 )
 
 if (-not (Test-Path $nativePath)) {

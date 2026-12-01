@@ -1,3 +1,24 @@
+**2026-12-01 P1 方案持久化（.Sev 保存/加载/关闭）已完成**：
+
+| 导出 | 实现 | 依据 |
+|---|---|---|
+| `IMVS_SaveSolution` | 内核模型 → `.Sev`（JSON，原子写：临时文件 + Move 覆盖），完成后投递 `nInfoType=17` | `SolutionManager.cs:295-325`；`CVmObjectBase.cs:699-705` |
+| `IMVS_LoadSolution` | `.Sev` → 重建流程/模块/参数/前驱/图像源路径，重设 `nextNodeId`/`nextProcessId`，完成后投递 `nInfoType=20` | `SolutionManager.cs:261-293`；`CVmObjectBase.cs:726-732` |
+| `IMVS_CloseSolution` | 停连续运行 → 清流程/模块/订阅/路径，投递 `nInfoType=832` | `SolutionManager.cs:488-497`；`CVmObjectBase.cs:1081-1087` |
+| `IMVS_GetSolutionPath` | 返回当前方案路径，密码空（占位） | `SolutionManager.cs:733-777` |
+| `IMVS_GetAllProcessList` | **原为空实现**，已按 `IMVS_PROCESS_INFO_LIST`（1000 项）填表；无流程返回 `-536870122` | `SolutionManager.cs:327-350` |
+
+文件内容：`SchemaVersion/SavedAt/Processes[]`，模块含 `NodeId/ParentNodeId/DisplayName/ModuleDllName/ModuleGuid/Enabled/ExecuteCount/PredecessorIds/StringParams/BinaryParams(Base64)/ImageSourcePaths/SelectedImagePath`。UI 参数（`Position`/`SourceIndex*`/`TargetIndex*`）随 `BinaryParams` 入文件。运行期数据（输入端口值、执行结果、IO 声明）不入文件。
+
+验证：探针「持久化 保存=0 关闭=0 加载=0 文件=True 回调=1/1 流程=4/4 模块=2 参数=True 位置=True 顺序=True exec=0」→ `RESULT=PASS`；UI Release 构建 0 错误；`Scope=Framework` 202 通过 / 4 失败（基线一致）。
+
+**流程管理缺陷（用户本轮提出，已开始定位）**：
+
+- 现象：流程内节点删除时，不同流程之间相互干涉。
+- 已排除：节点 Id 为 Guid（`NodeCreation.cs:52`），不存在跨流程 ID 冲突；画布删除有归属校验（`DocumentCanvasProjection.cs:84`）；原厂 `CommonDispose` 只按 `Parent` 解绑本流程端口（`VmModule.cs:2702-2720`、`VmModuleSet.cs:789-798`）。
+- 高度可疑：节点编号 `GlobalIndex` 用**跨流程全局池**分配（`DocumentSession.NodeCreation.cs:65-66` 把其它流程节点并入 `FirstFree`），原厂 `strDisplayName` 只传本地化名、不带序号（`VmModule.cs:2338-2339`），序号语义待取证。
+- 原厂归属机制已证实：`nParentNodeType` + `nParentNodeID` 决定节点属于哪个流程（`VmModule.cs:2332-2333`）。
+
 **2026-12-01 P0-1 方案扩展名改 .Sev（已完成）**：
 
 用户决定：不使用原厂 `.solution`，统一改 `.Sev`。

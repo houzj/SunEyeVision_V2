@@ -1205,7 +1205,38 @@ public static partial class PlatformKernel
 		{
 			return ImvsSdkDefine.IMVS_EC_NULL_PTR;
 		}
-		return ImvsSdkDefine.IMVS_EC_MODULE_PROCEDURE_NOT_FOUND;
+		uint count;
+		lock (Sync)
+		{
+			var list = new ImvsSdkDefine.IMVS_PROCESS_INFO_LIST
+			{
+				astProcessInfo = new ImvsSdkDefine.IMVS_PROCESS_INFO[1000],
+				nReserved = new uint[4]
+			};
+			int index = 0;
+			foreach (KernelProcess process in Processes.Values)
+			{
+				if (index >= list.astProcessInfo.Length)
+				{
+					break;
+				}
+				list.astProcessInfo[index] = new ImvsSdkDefine.IMVS_PROCESS_INFO
+				{
+					nProcID = process.ProcessId,
+					strProcName = StringUtil.UTF8GetFixLenBytes(process.Name ?? string.Empty, 64),
+					nModuleType = process.ModuleType,
+					strProcGUID = StringUtil.UTF8GetFixLenBytes(process.Guid ?? string.Empty, 256),
+					nInitErrorCode = 0,
+					nReserved = new uint[4]
+				};
+				index++;
+			}
+			list.nNum = (uint)index;
+			count = list.nNum;
+			Marshal.StructureToPtr(list, pstProcessInfoList, false);
+		}
+		// 原厂对“无流程”返回 -536870122；SolutionManager.GetAllProcessList 对该码容错为空表。
+		return count == 0u ? ImvsSdkDefine.IMVS_EC_MODULE_PROCEDURE_NOT_FOUND : IMVS_OK;
 	}
 
 	private static long CreateHandleEntry()

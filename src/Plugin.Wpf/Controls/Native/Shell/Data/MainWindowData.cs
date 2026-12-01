@@ -1034,6 +1034,9 @@ public class MainWindowData : NotifyPropertyChangedBase
 			LogHelper.Info("PreLoad-------初始化TitleMenueItemData--Start");
 			menuSource = new TitleMenueItemData();
 			LogHelper.Info("PreLoad-------TitleMenueItemData--构造结束");
+			// 原厂 BaseNode.defaultNameSpace 是 static 且只赋值一次；本方进程内已解析过其它 XML，
+			// 这里按即将解析的根类型重设，否则节点名会拼到别的命名空间导致类型查表失败（菜单为空）。
+			SunEyeVision.SourceCommon.Xml.BaseNode.defaultNameSpace = typeof(TitleMenueItemData).Namespace;
 			menuSource.loadXml("Resources//" + MenuItems);
 			ImvsSdkDefine.IMVS_DONGLE_INFO pstDongleInfo = default;
 			if (ServerSDKManager.serverSDKManager.mSolutionManager.MakeServerReportDongleInfo(ref pstDongleInfo) == 0)

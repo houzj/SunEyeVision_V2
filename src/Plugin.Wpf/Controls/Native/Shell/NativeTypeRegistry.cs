@@ -1,14 +1,16 @@
 using System;
-using SunEyeVision.SourceCommon.GateWay.Util;
 using SunEyeVision.Plugin.Wpf.Native.Shell.Data;
+using XmlActivator = SunEyeVision.SourceCommon.UtilSpace.ActivatorWrap;
 
 namespace SunEyeVision.Plugin.Wpf.Native.Shell;
 
 /// <summary>
-/// 原厂 XML 节点按"命名空间 + 节点名"反射建型（<c>BaseNode.LoadNodeListE</c>），
-/// 并且只认 <c>ActivatorWrap.TypeTable</c> 里已注册的类型；该表在原厂由 exe 目录的
-/// <c>Librarys.Config</c> 驱动加载。本平台没有该清单，因此在装配原厂主界面前把本程序集
-/// 的 public 类型显式登记，等价于原厂的"程序集清单已加载"这一前置条件。
+/// 原厂 XML 节点按"命名空间 + 节点名"反射建型，并且只认 <c>ActivatorWrap.TypeTable</c> 里已注册的类型；
+/// 该表在原厂由 <c>myLibs\Librarys.Config</c>（或 AssemblyFoldersEx 注册表）驱动加载。
+///
+/// 本方 <c>BaseNode</c> 使用的是 <c>SourceCommon.UtilSpace.ActivatorWrap</c>（与 GateWay 下那份不是同一张表），
+/// 该类型自带 <c>RegisterAssembly</c> 入口就是为此准备：程序集按职责改名后必须显式登记，
+/// 否则节点名查不到类型会被静默跳过（表现为菜单/节点树为空）。
 /// </summary>
 internal static class NativeTypeRegistry
 {
@@ -21,24 +23,7 @@ internal static class NativeTypeRegistry
             return;
         }
 
-        System.Collections.Hashtable table = ActivatorWrap.TypeTable;
-        lock (table)
-        {
-            foreach (Type type in typeof(MainWindowData).Assembly.GetTypes())
-            {
-                if (!type.IsPublic || type.FullName == null)
-                {
-                    continue;
-                }
-
-                if (table.ContainsKey(type.FullName))
-                {
-                    continue;
-                }
-
-                table.Add(type.FullName, type);
-            }
-        }
+        XmlActivator.RegisterAssembly(typeof(MainWindowData).Assembly);
 
         s_registered = true;
     }

@@ -95,6 +95,9 @@
     <Resource Include="Resources\Workflow\*.png" />
     <Resource Include="..\Plugin.Editing.Wpf\Metadata\ToolGroups.xml" Link="Resources\Toolbox\ToolGroups.xml" />
     <Content Include="..\Plugin.Editing.Wpf\Metadata\ToolGroups.xml" Link="ToolGroups.xml" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <!-- 原厂语言字典：AppLocalizationService 按 <exe>/Lang/<culture>.xaml 加载，菜单/参数页文字走它翻译。 -->
+    <Content Include="..\Plugin.Wpf\Themes\Native\Localization\zh-cn.xaml" Link="Lang\zh-cn.xaml" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <Content Include="..\Plugin.Wpf\Themes\Native\Localization\en-us.xaml" Link="Lang\en-us.xaml" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
     <!-- 原厂主窗菜单定义（TitleMenueItemData.loadXml 读 Resources\MenuItems.xml） -->
     <Content Include="..\Plugin.Wpf\Controls\Native\Shell\NativeData\MenuItems.xml" Link="Resources\MenuItems.xml" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
   </ItemGroup>

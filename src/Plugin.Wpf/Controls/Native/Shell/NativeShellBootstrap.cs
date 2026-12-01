@@ -91,10 +91,14 @@ public static class NativeShellBootstrap
                 $"menuToolCount={(s_mainData?.MenuToolSource as System.Collections.ICollection)?.Count ?? -1}",
                 $"logoNull={s_mainData?.LogoImage == null}",
                 $"title={window.Title}",
-                $"typeTable={SunEyeVision.SourceCommon.GateWay.Util.ActivatorWrap.TypeTable.Count}",
-                $"menuTypeRegistered={SunEyeVision.SourceCommon.GateWay.Util.ActivatorWrap.TypeTable.ContainsKey("SunEyeVision.Plugin.Wpf.Native.Shell.Data.AppMainWindow.TitleMenueItemData")}",
+                $"typeTable={SunEyeVision.SourceCommon.UtilSpace.ActivatorWrap.TypeTable.Count}",
+                $"menuTypeRegistered={SunEyeVision.SourceCommon.UtilSpace.ActivatorWrap.TypeTable.ContainsKey("SunEyeVision.Plugin.Wpf.Native.Shell.Data.AppMainWindow.TitleMenueItemData")}",
                 $"rawItems={RawItemCount(s_mainData?.MenuSource)}",
-                $"defaultFileName={s_mainData?.MenuSource?.GetType().GetProperty("DefaultFileName")?.GetValue(s_mainData.MenuSource)}");
+                $"xmlNs={SunEyeVision.SourceCommon.Xml.BaseNode.defaultNameSpace}",
+                $"xmlExists={System.IO.File.Exists("Resources//MenuItems.xml")}",
+                $"rootTag={ReadMenuRootTag()}",
+                $"itemsField={DescribeItemsField()}",
+                $"probeInit={ProbeMenuInit()}");
             System.IO.File.AppendAllText(path, DateTime.Now.ToString("O") + " " + line + Environment.NewLine);
         }
         catch (Exception ex)
@@ -124,5 +128,69 @@ public static class NativeShellBootstrap
         }
 
         return -2;
+    }
+
+    private static string ReadMenuRootTag()
+    {
+        try
+        {
+            System.Xml.XmlDocument document = new System.Xml.XmlDocument();
+            document.Load("Resources//MenuItems.xml");
+            return document.DocumentElement?.Name + "/" + document.DocumentElement?.ChildNodes.Count;
+        }
+        catch (Exception ex)
+        {
+            return "ERR:" + ex.GetType().Name;
+        }
+    }
+
+    private static string DescribeItemsField()
+    {
+        System.Reflection.FieldInfo field = typeof(SunEyeVision.Plugin.Wpf.Native.Shell.Data.AppMainWindow.TitleMenueItemData)
+            .GetField("items", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic);
+        if (field == null)
+        {
+            return "missing";
+        }
+
+        object created = null;
+        try
+        {
+            created = SunEyeVision.SourceCommon.UtilSpace.ActivatorWrap.CreateInstance(field.FieldType);
+        }
+        catch (Exception ex)
+        {
+            return "createFail:" + ex.GetType().Name;
+        }
+
+        return (created == null ? "createNull" : created.GetType().Name) + "/" + field.FieldType.Name;
+    }
+
+    private static string ProbeMenuInit()
+    {
+        try
+        {
+            System.Xml.XmlDocument document = new System.Xml.XmlDocument();
+            document.Load("Resources//MenuItems.xml");
+            SunEyeVision.SourceCommon.Xml.BaseNode.defaultNameSpace =
+                typeof(SunEyeVision.Plugin.Wpf.Native.Shell.Data.AppMainWindow.TitleMenueItemData).Namespace;
+            var probe = new SunEyeVision.Plugin.Wpf.Native.Shell.Data.AppMainWindow.TitleMenueItemData();
+            probe.Init(document.DocumentElement);
+            int count = RawItemCount(probe);
+
+            var itemsNode = document.DocumentElement.ChildNodes[0];
+            var field = typeof(SunEyeVision.Plugin.Wpf.Native.Shell.Data.AppMainWindow.TitleMenueItemData)
+                .GetField("items", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic);
+            var direct = new SunEyeVision.Plugin.Wpf.Native.Shell.Data.AppMainWindow.TitleMenueItemData();
+            direct.SetValueByTypeCode(field, itemsNode);
+            int directCount = RawItemCount(direct);
+
+            return "init=" + count + "/direct=" + directCount + "/node=" + itemsNode.Name + "/kids=" + itemsNode.ChildNodes.Count
+                + "/fieldNull=" + (field == null);
+        }
+        catch (Exception ex)
+        {
+            return "ERR:" + ex.GetType().Name + ":" + ex.Message;
+        }
     }
 }

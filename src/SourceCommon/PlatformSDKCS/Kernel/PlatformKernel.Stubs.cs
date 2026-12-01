@@ -56,17 +56,8 @@ public static partial class PlatformKernel
 	/// <summary>未实现：原厂内核导出 <c>IMVS_SaveSolution</c>。</summary>
 	public static int IMVS_SaveSolution(IntPtr handle, string strPath, string strPassWord, IntPtr pData, uint nDataLen) => throw KernelNotSupportedException.For(nameof(IMVS_SaveSolution));
 
-	/// <summary>未实现：原厂内核导出 <c>IMVS_CheckSolution</c>。</summary>
-	public static int IMVS_CheckSolution(string strPath, ref uint pnHasPwd, ref uint pnValidFormat) => throw KernelNotSupportedException.For(nameof(IMVS_CheckSolution));
-
 	/// <summary>未实现：原厂内核导出 <c>IMVS_LoadSolution</c>。</summary>
 	public static int IMVS_LoadSolution(IntPtr handle, string strPath, string strPassWord, bool bCheckSolFlag, bool bReportSilenceRunFlag) => throw KernelNotSupportedException.For(nameof(IMVS_LoadSolution));
-
-	/// <summary>未实现：原厂内核导出 <c>IMVS_CheckPassword</c>。</summary>
-	public static int IMVS_CheckPassword(string strPath, string strPassWord, ref int pnIsCorrect) => throw KernelNotSupportedException.For(nameof(IMVS_CheckPassword));
-
-	/// <summary>未实现：原厂内核导出 <c>IMVS_GetSolutionVersion</c>。</summary>
-	public static int IMVS_GetSolutionVersion(IntPtr handle, string strPath, string strPassWord, ref ImvsSdkDefine.IMVS_SOLUTION_VERSION_INFO pstSolutionVersionInfo) => throw KernelNotSupportedException.For(nameof(IMVS_GetSolutionVersion));
 
 	/// <summary>未实现：原厂内核导出 <c>IMVS_SetCustomOutputSubscribeInfo</c>。</summary>
 	public static int IMVS_SetCustomOutputSubscribeInfo(IntPtr handle, ref ImvsSdkDefine.IMVS_CUSTOM_SUBSCRIBE_INFO pstCustomSubInfo) => throw KernelNotSupportedException.For(nameof(IMVS_SetCustomOutputSubscribeInfo));
@@ -378,26 +369,11 @@ public static partial class PlatformKernel
 	/// <summary>未实现：原厂内核导出 <c>IMVS_DeleteDynamicRelateUIParamValue</c>。</summary>
 	public static int IMVS_DeleteDynamicRelateUIParamValue(IntPtr handle, uint nObjectId, string strName, ImvsSdkDefine.IMVS_FUZZY_MATCH eFuzzyMatchType, string strOptionalParam) => throw KernelNotSupportedException.For(nameof(IMVS_DeleteDynamicRelateUIParamValue));
 
-	/// <summary>未实现：原厂内核导出 <c>IMVS_CheckDataEncryptByDongle</c>。</summary>
-	public static int IMVS_CheckDataEncryptByDongle(IntPtr handle, IntPtr pData, uint nDataLen, ref bool bIsEncrypted) => throw KernelNotSupportedException.For(nameof(IMVS_CheckDataEncryptByDongle));
-
-	/// <summary>未实现：原厂内核导出 <c>IMVS_GetEncryptionFromDongle</c>。</summary>
-	public static int IMVS_GetEncryptionFromDongle(IntPtr handle, IntPtr pKeyBuff, uint nBuffSize, ref bool bIsContainKey) => throw KernelNotSupportedException.For(nameof(IMVS_GetEncryptionFromDongle));
-
-	/// <summary>未实现：原厂内核导出 <c>IMVS_DataEncryptByDongle</c>。</summary>
-	public static int IMVS_DataEncryptByDongle(IntPtr handle, IntPtr pDataIn, uint nDataLenIn, IntPtr pKeyBuff, IntPtr pDataOut, uint nDataSizeOut, ref uint nDataLenOut) => throw KernelNotSupportedException.For(nameof(IMVS_DataEncryptByDongle));
-
-	/// <summary>未实现：原厂内核导出 <c>IMVS_DataDecryptByDongle</c>。</summary>
-	public static int IMVS_DataDecryptByDongle(IntPtr handle, IntPtr pDataIn, uint nDataLenIn, IntPtr pKeyBuff, IntPtr pDataOut, uint nDataSizeOut, ref uint nDataLenOut) => throw KernelNotSupportedException.For(nameof(IMVS_DataDecryptByDongle));
-
 	/// <summary>未实现：原厂内核导出 <c>IMVS_AddContainerRelateModule</c>。</summary>
 	public static int IMVS_AddContainerRelateModule(IntPtr handle, ref ImvsSdkDefine.IMVS_CONTAINER_RELATE_MODULE_INFO pstRelateModuleInfo) => throw KernelNotSupportedException.For(nameof(IMVS_AddContainerRelateModule));
 
 	/// <summary>未实现：原厂内核导出 <c>IMVS_GetContainerRelateModuleInfo</c>。</summary>
 	public static int IMVS_GetContainerRelateModuleInfo(IntPtr handle, ref ImvsSdkDefine.IMVS_CONTAINER_RELATE_MODULE_INFO pstRelateModuleInfo) => throw KernelNotSupportedException.For(nameof(IMVS_GetContainerRelateModuleInfo));
-
-	/// <summary>未实现：原厂内核导出 <c>IMVS_GetDongleSeries</c>。</summary>
-	public static int IMVS_GetDongleSeries(IntPtr handle, ref int nDongleSeries) => throw KernelNotSupportedException.For(nameof(IMVS_GetDongleSeries));
 
 	/// <summary>未实现：原厂内核导出 <c>IMVS_SetVarReportState</c>。</summary>
 	public static int IMVS_SetVarReportState(IntPtr handle, uint nModuleID, int nState) => throw KernelNotSupportedException.For(nameof(IMVS_SetVarReportState));
@@ -447,20 +423,11 @@ public static partial class PlatformKernel
 	/// <summary>未实现：原厂内核导出 <c>IMVS_GetProcedureReentrant</c>。</summary>
 	public static int IMVS_GetProcedureReentrant(IntPtr handle, ref bool bReentrantEnable, ref uint nReentrantNum) => throw KernelNotSupportedException.For(nameof(IMVS_GetProcedureReentrant));
 
-	/// <summary>未实现：原厂内核导出 <c>IMVS_PF_GetDongleAuthority</c>。</summary>
-	public static int IMVS_PF_GetDongleAuthority(IntPtr handle) => throw KernelNotSupportedException.For(nameof(IMVS_PF_GetDongleAuthority));
-
 	/// <summary>未实现：原厂内核导出 <c>IMVS_PF_SetFileSuffixVerify</c>。</summary>
 	public static int IMVS_PF_SetFileSuffixVerify(IntPtr handle, bool bVerifyEnable) => throw KernelNotSupportedException.For(nameof(IMVS_PF_SetFileSuffixVerify));
 
 	/// <summary>未实现：原厂内核导出 <c>IMVS_PF_GetModuleIDByFullName</c>。</summary>
 	public static int IMVS_PF_GetModuleIDByFullName(IntPtr handle, string strFullName, bool bIsIndependentGro, ref uint nModuleId) => throw KernelNotSupportedException.For(nameof(IMVS_PF_GetModuleIDByFullName));
-
-	/// <summary>未实现：原厂内核导出 <c>IMVS_GetDongleInfo</c>。</summary>
-	public static int IMVS_GetDongleInfo() => throw KernelNotSupportedException.For(nameof(IMVS_GetDongleInfo));
-
-	/// <summary>未实现：原厂内核导出 <c>IMVS_MakeServerReportDongleInfo</c>。</summary>
-	public static int IMVS_MakeServerReportDongleInfo(IntPtr handle, ref ImvsSdkDefine.IMVS_DONGLE_INFO pstDongleInfo) => throw KernelNotSupportedException.For(nameof(IMVS_MakeServerReportDongleInfo));
 
 	/// <summary>未实现：原厂内核导出 <c>IMVS_PF_SetImageData3D</c>。</summary>
 	public static int IMVS_PF_SetImageData3D(IntPtr handle, IntPtr pInputImageInfo) => throw KernelNotSupportedException.For(nameof(IMVS_PF_SetImageData3D));

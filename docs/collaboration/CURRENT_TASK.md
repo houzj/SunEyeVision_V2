@@ -1,3 +1,40 @@
+**2026-12-01 方案生命周期取证 + 加密占位（用户决策两条）**：
+
+用户要求：启动 → 新建/打开 → 保存 → 关闭方案 → 关闭软件 → 节点/方案持久化 整链逆向取证并替换自研；
+**保留自研启动页/欢迎页 UI、logo、图，不用原厂图标与 logo**；**加密先占位**（不接原厂、不阻塞启动）；**扩展名用 `.Sev`**（不用原厂 `.solution`）。
+
+一、已落地：加密与校验占位（`src/SourceCommon/PlatformSDKCS/Kernel/PlatformKernel.Protection.cs`）
+
+| 导出 | 占位行为 |
+|---|---|
+| `IMVS_CheckSolution` | 无密码；`nValidFormat` 按文件是否存在给 0/1，**文件不存在也返回成功**，避免抛异常卡住启动 |
+| `IMVS_CheckPassword` | 恒返回正确 |
+| `IMVS_GetSolutionVersion` | 返回 `SunEyeVision-1` |
+| `IMVS_CheckDataEncryptByDongle` / `IMVS_GetEncryptionFromDongle` | 未加密、无密钥 |
+| `IMVS_DataEncryptByDongle` / `IMVS_DataDecryptByDongle` | 原样透传 |
+| `IMVS_GetDongleSeries` / `IMVS_GetDongleInfo` / `IMVS_PF_GetDongleAuthority` / `IMVS_MakeServerReportDongleInfo` | 无加密狗、放行 |
+
+验证：UI Release 构建 0 错误（`dotnet build src\UI\SunEyeVision.UI.csproj -c Release --no-restore`）。
+
+二、取证产出（两份文档）
+
+| 文档 | 覆盖 | 关键结论 |
+|---|---|---|
+| `docs/collaboration/acceptance/方案生命周期对照.md` | 启动、加载、保存、关闭方案、关闭软件、校验、节点持久化 | 原厂方案文件由**服务端整体序列化**（`IMVS_SaveSolution`/`LoadSolution`）；`GetModel/ImportModel` 只用于撤销与模型导入，**不是方案保存路径**；加载/保存/关闭靠回调 `nInfoType=20/17/832` 解除等待 |
+| `docs/collaboration/acceptance/方案生命周期迁移方案.md` | 边界、批次 P0-P5、`.Sev` 改造清单 | **UI 与文件格式自持，流程与时序对齐**；`.Sev` 共 13 处替换点已列全 |
+
+三、启动与关闭链（原厂证据）
+
+- 启动：`App.cs:100-119`（WelcomeDialog）→ `:121-165`（后台初始化 + `BeforeStartMian`）→ `:167-185`（FrontendFirst 分支）→ `ShowMainWindow():354-363` → `:187-194`（打开最近方案，失败提示移除）。
+- 关闭：`App.cs:385-397`（`IsCancelClose` → `ApplicationOperation.Dispose` → `Environment.Exit(0)`）→ `ApplicationOperation.cs:37-69`（`DoClose` → `ShieldModuleCbResult` → `VmSolution.Dispose` → `DestoryHandle` → 杀 CompatibleTool）。
+
+四、未取证 / 待做
+
+1. 我方关闭软件的清理序列行号（P4 依据）。
+2. 原厂 `Program.IsCancelClose()` 的未保存判定细节。
+3. `.Sev` 13 处尚未替换（清单见迁移方案第三节）。
+4. P1 内核方案序列化（`IMVS_SaveSolution`/`LoadSolution`/`CloseSolution`/`GetSolutionPath`）仍为桩。
+
 **2026-12-01 E0 内核缺口补齐（整批迁移前置）**：
 
 用户决定“开工”，从 E0 起手。本轮补齐 4 个导出 + 1 个新发现（`IMVS_EnableModule` 与状态查询成对）。

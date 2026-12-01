@@ -40,6 +40,8 @@ public class AppBoot : IDisposable
 
     private Exception? _subThreadException;
 
+    private WelcomeDialog? _splash;
+
     private readonly Application _app;
 
     public AppBoot(Application app)
@@ -105,10 +107,33 @@ public class AppBoot : IDisposable
             {
                 LogHelper.Info("WelcomeDialog----begin");
                 animatedSplashScreenWindow = new WelcomeDialog();
+                _splash = animatedSplashScreenWindow;
                 animatedSplashScreenWindow.Show();
-                mWaitEvent.WaitOne();
-                animatedSplashScreenWindow.Dispatcher.InvokeShutdown();
-                animatedSplashScreenWindow = null;
+                // 原厂写法是 Show() → mWaitEvent.WaitOne() → Dispatcher.InvokeShutdown()。
+                // 纯 WPF 下该线程没有消息循环，InvokeShutdown 只是排队不执行，且 Set() 可能早于窗口创建（竞态）。
+                // 这里补两件 WPF 必需的事：跑起消息循环 + 用定时器轮询信号，关闭后退出循环。
+                Dispatcher dispatcher = Dispatcher.CurrentDispatcher;
+                DispatcherTimer? closeWatch = null;
+                closeWatch = new DispatcherTimer(
+                    TimeSpan.FromMilliseconds(50),
+                    DispatcherPriority.Background,
+                    (_, _) =>
+                    {
+                        if (!mWaitEvent.WaitOne(0))
+                        {
+                            return;
+                        }
+
+                        closeWatch?.Stop();
+                        _splash = null;
+                        animatedSplashScreenWindow.Close();
+                        animatedSplashScreenWindow = null;
+                        dispatcher.InvokeShutdown();
+                    },
+                    dispatcher);
+                closeWatch.Start();
+                Dispatcher.Run();
+                LogHelper.Info("WelcomeDialog----closed");
                 LogHelper.Info("WelcomeDialog----end");
             })
             {

@@ -1,0 +1,105 @@
+# 任务板（TASK_BOARD）
+
+> 2026-12-01 重整。会话任务列表已归并到这里：**后续只在本文件维护任务**，会话里只保留当前批次的活动卡。
+> 原则（rule-004 / rule-008 / rule-023）：不做兼容层；一切对标以原厂证据为准；不引用原厂 dll，能力在本方框架逆向实现。
+
+## 一、主线与边界
+
+| 项 | 结论 |
+|---|---|
+| 主线 | A 路线：整块逆向迁移原厂**框架层**（壳/画布/参数页/数据模型），工具与算法用本方实现 |
+| 不搬 | 原厂 498 个模块 dll、`myLibs`（VM.Core/VM.Controls 等）——已从发布目录移除，验证过：无它们壳仍可启动 |
+| 外部数据 | `Module(sp)` 的 XML 声明、`ModulePathGenerate.txt`、`Lang/*.xaml`、`Resources/*`、`RelatioData.xaml` |
+| 当前入口 | `SunEyeVision.UI.exe --native-shell`（探针），默认仍走自研壳，直到本板 P1 完成 |
+
+## 二、批次与依赖
+
+```
+P0 资源自包含（已完成）
+  └─ P1 主界面接管（进行中）──┬─ P2 本方工具接入框架
+                              └─ P3 参数页/结果/执行链
+                                    └─ P4 删除自研壳
+                                          └─ P5 后续大块（全局变量/相机/通讯/隔离/标定）
+```
+
+## 三、任务清单
+
+### P1 主界面接管（当前批次）
+
+| 编号 | 任务 | 目标 | 验收口径 | 依赖 | 状态 |
+|---|---|---|---|---|---|
+| P1-1 | 原厂主窗接入 | 主窗 = `Views.Main.MainWindow` + `MainWindowData`，菜单/工具栏/工具箱/画布/结果区/状态栏全部来自本方迁移代码 | `--native-shell` 下 `templateNull=False`、`menuCount=6`、`menuToolCount=15`、`partView 1366×687` | — | 已完成 |
+| P1-2 | 资源自包含 | 运行期不依赖 `C:\Program Files\VisionMaster4.4.0` | 移除 myLibs + 498 个原厂 dll 后仍能启动（已实测） | P1-1 | 已完成 |
+| P1-3 | 本方工具声明接入 `Module(sp)` | 工具箱显示本方工具；`ModulePathGenerate.txt` 改本方工具名；为每个工具生成 `ToolGroup.xml` + `ToolItemInfo.xml`（Runtime 指向 `SunEyeVision.Tool.*`） | 工具箱 13 分类里出现本方工具；拖出节点后 `VmModule.ModuleTypeName` 为本方工具 ID | P1-2 | 进行中 |
+| P1-4 | 交互验收（人工） | 拖工具→节点出现→参数页→单次执行 | 人工操作录像/截图；OLE 拖拽无法自动化（已记录边界） | P1-3 | 待开始 |
+| P1-5 | 切默认路径 | `App.config` 写 `StartClientMode=0`，默认启动即原厂壳；自研壳同批回归 | 默认启动直达原厂主窗；起始页/方案管理器仍正常 | P1-4 | 待开始 |
+| P1-6 | 删自研壳 | 删除 `ShellTopBarControl`、`DeferredWorkspaceHostControl`、`DeferredImageResultHostControl`、`StatusBarControl`、`SUNEYE_CANVAS`、`VmSolutionProbeWindow` 与 `MainWindow` 的 12 个 partial | 全量 Rebuild 0 错误；无残留引用 | P1-5 | 待开始 |
+
+### P2 本方工具接入框架
+
+| 编号 | 任务 | 目标 | 验收口径 | 依赖 | 状态 |
+|---|---|---|---|---|---|
+| P2-1 | 工具声明生成器 | 从 `ToolManifest` 批量生成 `ToolGroup.xml` + `ToolItemInfo.xml` | 18 个工具生成成功且字段与原厂 schema 对齐 | P1-3 | 待开始 |
+| P2-2 | 工具 Runtime 加载接缝 | 框架按 `ModuleTypeName` 找到本方 Runtime 并实例化 | 拖出节点后参数页能拿到本方工具参数对象 | P2-1 | 待开始 |
+| P2-3 | 工具三件套批量（18 个） | 每个工具补齐算法/参数页/结果显示三件套 | 每工具一条端到端用例 | P2-2 | 待开始 |
+
+### P3 参数页 / 结果 / 执行链
+
+| 编号 | 任务 | 目标 | 验收口径 | 依赖 | 状态 |
+|---|---|---|---|---|---|
+| P3-1 | 窗口壳替换 | `ParamsTabControlBase` 替换自研 `RuntimeToolEditorWindow` | 双击参数页打开原厂参数窗 | P1-5 | 待开始 |
+| P3-2 | 参数页数据源 | `ParamsConfigControlBase` + `AlgorithmTabRoot` 接本方参数 | 参数读写往返一致 | P3-1 | 待开始 |
+| P3-3 | 结果区 | `ModuleResultView` + `ModuleDisplayDecorator` 接本方结果 | 结果表与图像显示一致 | P3-1 | 待开始 |
+| P3-4 | 执行四键 | `BottomCommand` 运行/连续/停止/确定 接本方执行引擎 | 单次/连续/停止可用 | P3-2 | 待开始 |
+| P3-5 | ROI 链切换 | 生产链切原厂 ROI 链（`ROISelecter` 及四个子类 + `FromIROI` 转换器），删自研三件套 | 参数页 ROI 编辑与绘制一致；自研三件套 0 引用 | P3-2 | 待开始 |
+| P3-6 | 修 30 个既有失败用例 | `Scope=Framework` 30 个失败项清零 | 定向套件全绿 | P3-1 | 待开始 |
+
+### P4 画布与节点（可与 P2/P3 并行）
+
+| 编号 | 任务 | 目标 | 验收口径 | 依赖 | 状态 |
+|---|---|---|---|---|---|
+| P4-1 | 节点/端口/画布容器四件转正 | 整组转正，替掉自研容器 | 节点可选/可拖/可连线 | P1-5 | 待开始 |
+| P4-2 | 节点视觉主体换 `DiagramNodeHost` | 视觉与模板与原厂一致 | 六种 displayType 截图对照通过 | P4-1 | 待开始 |
+| P4-3 | 改名通道兼容 adapter | 双击改名在主窗链路可用 | 改名后保存重开保持 | P4-1 | 待开始 |
+| P4-4 | 删自研画布（约 6900 行） | 自研画布实现整块删除 | 全量 Rebuild 0 错误 + 画布用例全绿 | P4-2 | 待开始 |
+
+### P5 后续大块
+
+| 编号 | 任务 | 备注 |
+|---|---|---|
+| P5-1 | 全局变量 / 相机 / 通讯触发 | 依赖 P2（工具接入）完成 |
+| P5-2 | 模块进程隔离 | 原厂 B8 |
+| P5-3 | 标定引导与多语言/帮助 | 原厂 B9；标定引导当前为显式失败占位 |
+| P5-4 | 外观对照与整体验收发版 | 最后一批，含原厂截图对照 |
+
+### P6 命名与清理（贯穿）
+
+| 编号 | 任务 | 备注 |
+|---|---|---|
+| P6-1 | 清除 `SourceControls` 的 Hik 厂商目录/命名空间/类型 | 架构边界要求 |
+| P6-2 | `Vm` 前缀公开类型改名 | 同上 |
+| P6-3 | 流程编号与归属统一、流程导入 | 对应既有流程删除干涉缺陷 |
+
+## 四、已完成历史（归档，不再逐条维护）
+
+2026-11 至 2026-12-01 已完成的大批次（细节见 `CURRENT_TASK.md` 与 `git log`）：
+
+| 批次 | 内容 |
+|---|---|
+| A-base | SourceCommon 数据底座（约 700 文件）、Apps.BaseLog、starshipxac 文件对话框（172 文件） |
+| A1–A8 | VM.Core 模型层（114 文件）、UIVersionControlManager、DynamicResourceDictionary、参数运行时闭包（103 类型）、SourceControls/SourceParameter 工程落地 |
+| N0–N1 | Apps.UIHelper designer 扩展框架、DataForUI 装饰器族、VMControls.Interface（90 文件） |
+| S1–S5 | 画布渲染/命令触发三层/共享图像租约取证；方案生命周期迁移方案 |
+| P0–P1 | 方案扩展名改 `.Sev`、`.Sev` 保存/加载/关闭、`IMVS_*` 内核实现 |
+| K1–K2 | 托管内核骨架与路由、参数存储域、全局变量命令处理 |
+| L1–L6 | 流程内核（流程表/连接图/模块导出）、执行（单次/连续/停止）、输入通道、Blob 三件套、探针联调 |
+| V/E | 运行入口与结果映射取证、20 个工具转三件套可行性、`IMVS_GetModuleState` 等 5 个内核导出 |
+| 主界面 P0/P1 | 视图层 57 文件、数据层 19 类、主窗接入、资源自包含（本轮） |
+| 其他 | 注释工具栏、剪贴板撤销粒度、节点右键菜单、样式族转正、参数页数值校验回退等 |
+
+## 五、维护约定
+
+1. 新任务先在本文件建条目（编号连续，不重用），再在会话里建对应活动卡；
+2. 任务完成时更新本文件状态列，会话卡标完成；
+3. 范围变更（拆分/合并/废弃）在本文件留一行说明，不静默删除；
+4. 每条任务必须能回答"改了什么、怎么证明好了"。

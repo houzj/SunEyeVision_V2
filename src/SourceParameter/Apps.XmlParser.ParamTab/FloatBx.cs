@@ -5,7 +5,7 @@ using SunEyeVision.SourceCommon.Data;
 using SunEyeVision.SourceCommon.Xml;
 using SunEyeVision.SourceModel.Model;
 using SunEyeVision.SourceCommon.PlatformSDKCS;
-using SunEyeVision.SourceCommon.VMUtility.SingleInstance;
+using SunEyeVision.SourceCommon.Utility.SingleInstance;
 using SunEyeVision.SourceContracts;
 
 namespace SunEyeVision.SourceParameter.ParamTab;

@@ -28,7 +28,7 @@ using SunEyeVision.SourceContracts;
 using SunEyeVision.SourceContracts;
 using SunEyeVision.SourceCommon.Interface;
 
-using SunEyeVision.SourceCommon.VMUtility.SingleInstance;
+using SunEyeVision.SourceCommon.Utility.SingleInstance;
 
 using SunEyeVision.Plugin.Wpf.Controls.Parameters;
 

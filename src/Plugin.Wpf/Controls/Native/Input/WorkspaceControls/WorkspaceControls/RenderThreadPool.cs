@@ -1,5 +1,5 @@
 using System;
-using SunEyeVision.SourceCommon.VMUtility;
+using SunEyeVision.SourceCommon.Utility;
 
 namespace SunEyeVision.Plugin.Wpf.Native.Input.WorkspaceControls;
 

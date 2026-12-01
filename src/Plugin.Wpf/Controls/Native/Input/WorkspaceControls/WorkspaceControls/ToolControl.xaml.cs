@@ -43,7 +43,7 @@ using EndEventArgs = SunEyeVision.SourceContracts.EndEventArgs;
 
 using SunEyeVision.SourceCommon.Controls.Data;
 
-using SunEyeVision.SourceCommon.VMUtility.SingleInstance;
+using SunEyeVision.SourceCommon.Utility.SingleInstance;
 
 using AppLocalizationService = SunEyeVision.SourceCommon.Localization.AppLocalizationService;
 

@@ -23,7 +23,7 @@ using SunEyeVision.SourceCommon.Controls.Data;
 
 using SunEyeVision.SourceCommon.AppData;
 
-using SunEyeVision.SourceCommon.VMUtility;
+using SunEyeVision.SourceCommon.Utility;
 
 using SunEyeVision.Plugin.Wpf.Native.Display.PresentationControls.Core.Utilities;
 

@@ -4,7 +4,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Data;
 
-namespace SunEyeVision.SourceCommon.VMUtility.Convert;
+namespace SunEyeVision.SourceCommon.Utility.Convert;
 
 public class LeftMarginMultiplierConverter : IValueConverter
 {

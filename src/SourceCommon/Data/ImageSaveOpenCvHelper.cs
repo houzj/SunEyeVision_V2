@@ -16,7 +16,7 @@ using System.Windows.Media;
 using SunEyeVision.SourceCommon.Localization;
 using SunEyeVision.SourceCommon.ExternalCall.Common;
 using OpenCvSharp;
-using SunEyeVision.SourceCommon.VMUtility;
+using SunEyeVision.SourceCommon.Utility;
 using SunEyeVision.SourceContracts;
 
 namespace SunEyeVision.SourceCommon.Data.Common;

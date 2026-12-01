@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:controls="clr-namespace:SunEyeVision.SourceCommon.Controls;assembly=SunEyeVision.SourceControls" xmlns:Color="clr-namespace:SunEyeVision.SourceCommon.ColorFun;assembly=SunEyeVision.SourceCommon" xmlns:convert="clr-namespace:SunEyeVision.SourceCommon.VMUtility.Convert;assembly=SunEyeVision.SourceControls">
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:controls="clr-namespace:SunEyeVision.SourceCommon.Controls;assembly=SunEyeVision.SourceControls" xmlns:Color="clr-namespace:SunEyeVision.SourceCommon.ColorFun;assembly=SunEyeVision.SourceCommon" xmlns:convert="clr-namespace:SunEyeVision.SourceCommon.Utility.Convert;assembly=SunEyeVision.SourceControls">
   <ResourceDictionary.MergedDictionaries>
     <x:StaticExtension Member="Color:ColorThemesResourceDictionary.Instance" />
   </ResourceDictionary.MergedDictionaries>

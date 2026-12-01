@@ -2,7 +2,7 @@ using System;
 using System.IO;
 using System.Threading;
 using SunEyeVision.SourceCommon.BaseData;
-using SunEyeVision.SourceCommon.VMUtility.SingleInstance;
+using SunEyeVision.SourceCommon.Utility.SingleInstance;
 
 
 namespace SunEyeVision.SourceCommon.Localization;

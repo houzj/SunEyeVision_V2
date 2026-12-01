@@ -3,8 +3,8 @@ using System.IO;
 using System.Linq;
 using System.Xml.Linq;
 using SunEyeVision.SourceCommon.Localization;
-using SunEyeVision.SourceCommon.VMUtility;
-using SunEyeVision.SourceCommon.VMUtility.SingleInstance;
+using SunEyeVision.SourceCommon.Utility;
+using SunEyeVision.SourceCommon.Utility.SingleInstance;
 
 namespace SunEyeVision.SourceCommon.AppData;
 

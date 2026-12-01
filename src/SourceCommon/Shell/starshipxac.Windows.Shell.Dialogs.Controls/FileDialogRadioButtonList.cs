@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Threading;
-using SunEyeVision.SourceCommon.HikCostomDialog;
+using SunEyeVision.SourceCommon.CustomDialog;
 
 namespace SunEyeVision.SourceCommon.Shell.Windows.Shell.Dialogs.Controls;
 

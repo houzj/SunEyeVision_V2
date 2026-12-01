@@ -2,7 +2,7 @@ using System;
 using System.Collections.ObjectModel;
 using System.Windows.Input;
 using SunEyeVision.SourceCommon.Localization;
-using SunEyeVision.SourceCommon.VMUtility;
+using SunEyeVision.SourceCommon.Utility;
 
 namespace SunEyeVision.SourceParameter.ParamTab;
 

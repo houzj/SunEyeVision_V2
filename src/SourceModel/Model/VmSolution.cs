@@ -19,8 +19,8 @@ using SunEyeVision.SourceContracts;
 using SunEyeVision.SourceCommon.UtilSpace;
 using SunEyeVision.SourceCommon.VersionControl;
 using SunEyeVision.SourceCommon.PlatformSDKCS;
-using SunEyeVision.SourceCommon.VMUtility;
-using SunEyeVision.SourceCommon.VMUtility.SingleInstance;
+using SunEyeVision.SourceCommon.Utility;
+using SunEyeVision.SourceCommon.Utility.SingleInstance;
 using SunEyeVision.SourceContracts;
 
 namespace SunEyeVision.SourceModel.Model;

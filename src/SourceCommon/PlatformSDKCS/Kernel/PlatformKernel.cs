@@ -42,6 +42,59 @@ public static partial class PlatformKernel
 		public Func<string, byte[], int> BinaryParamHandler;
 
 		public Func<string, string, int> StringParamHandler;
+
+		public Func<int> SelfExecuteHandler;
+
+		public string ModuleDllName = string.Empty;
+
+		public uint ParentNodeId;
+
+		/// <summary>所属流程 ID（原厂 <c>IMVS_MODULE_INFO.nProcessID</c>）。</summary>
+		public uint ProcessId;
+
+		/// <summary>上游模块 ID（连接图的反向边，供流程执行拓扑排序）。</summary>
+		public readonly List<uint> PredecessorIds = new List<uint>();
+
+		/// <summary>输入端口值（按端口名归一化后保存；图像为像素字节，宽高格式为 int 字节）。</summary>
+		public readonly Dictionary<string, byte[]> InputValues = new Dictionary<string, byte[]>(StringComparer.OrdinalIgnoreCase);
+
+		/// <summary>图像源模块登记的图像路径列表（<c>IMVS_SetParamValueForImageSource</c> 命令的副作用）。</summary>
+		public readonly List<string> ImageSourcePaths = new List<string>();
+
+		/// <summary>图像源当前选中的图像路径（未选中时为空）。</summary>
+		public string SelectedImagePath = string.Empty;
+
+		public string ModuleGuid = string.Empty;
+
+		public int ExecuteCount;
+
+		public readonly List<KernelModuleResult> Results = new List<KernelModuleResult>();
+
+		public byte[] PendingResultPayload;
+
+		public int PendingResultCount;
+	}
+
+	/// <summary>一代执行结果（原厂由服务端保存，进程内内核按执行顺序保留）。</summary>
+	private sealed class KernelModuleResult
+	{
+		public uint Status;
+
+		public uint ErrorCode;
+
+		public uint CycleId;
+
+		public uint ExecuteCount;
+
+		public uint IsSelfExecute;
+
+		public float ModuleTime;
+
+		public float AlgorithmTime;
+
+		public byte[] Payload;
+
+		public int ResultCount;
 	}
 
 	private static readonly object Sync = new object();
@@ -53,6 +106,8 @@ public static partial class PlatformKernel
 	private static readonly Dictionary<uint, IntPtr> ErrorMessageBuffers = new Dictionary<uint, IntPtr>();
 
 	private static long nextHandleValue = 0x10000L;
+
+	private static uint nextNodeId = 1000u;
 
 	/// <summary>
 	/// 登记一个模块，使其可以读写参数。重复登记同一 ID 直接报错。
@@ -66,15 +121,41 @@ public static partial class PlatformKernel
 	/// 可选的字符串参数处理器：模块收到 <c>IMVS_SetParamValue</c> 时先交给它，返回 0 表示已处理。
 	/// 处理器为 null 时按通用参数表保存。
 	/// </param>
-	public static void RegisterModule(uint moduleId, Func<string, byte[], int> binaryParamHandler = null, Func<string, string, int> stringParamHandler = null)
+	/// <param name="selfExecuteHandler">
+	/// 可选的“运行一次”处理器：内核收到 <c>IMVS_SelfExecuteOneModule</c> 时调用它，返回原厂错误码（0 成功）。
+	/// 对应原厂由模块插件/服务端执行的算法。
+	/// </param>
+	public static void RegisterModule(uint moduleId, Func<string, byte[], int> binaryParamHandler = null, Func<string, string, int> stringParamHandler = null, Func<int> selfExecuteHandler = null)
 	{
 		lock (Sync)
 		{
-			if (Modules.ContainsKey(moduleId))
+			if (Modules.TryGetValue(moduleId, out KernelModule existing))
 			{
-				throw new InvalidOperationException($"模块 {moduleId} 已在托管内核登记，不能重复登记。");
+				// 模块条目可能已由 IMVS_AddOneModule 建立；此时只补充执行体/参数处理器，
+				// 对应原厂“模块实现随 DLL 加载后接管已创建的模块条目”。
+				if (selfExecuteHandler != null)
+				{
+					if (existing.SelfExecuteHandler != null)
+					{
+						throw new InvalidOperationException($"模块 {moduleId} 已绑定执行体，不能重复绑定。");
+					}
+					existing.SelfExecuteHandler = selfExecuteHandler;
+				}
+				if (binaryParamHandler != null)
+				{
+					existing.BinaryParamHandler = existing.BinaryParamHandler == null
+						? binaryParamHandler
+						: throw new InvalidOperationException($"模块 {moduleId} 已绑定二进制参数处理器，不能重复绑定。");
+				}
+				if (stringParamHandler != null)
+				{
+					existing.StringParamHandler = existing.StringParamHandler == null
+						? stringParamHandler
+						: throw new InvalidOperationException($"模块 {moduleId} 已绑定字符串参数处理器，不能重复绑定。");
+				}
+				return;
 			}
-			Modules[moduleId] = new KernelModule { BinaryParamHandler = binaryParamHandler, StringParamHandler = stringParamHandler };
+			Modules[moduleId] = new KernelModule { BinaryParamHandler = binaryParamHandler, StringParamHandler = stringParamHandler, SelfExecuteHandler = selfExecuteHandler };
 		}
 	}
 
@@ -88,6 +169,28 @@ public static partial class PlatformKernel
 				throw new InvalidOperationException($"模块 {moduleId} 未在托管内核登记，无法注销。");
 			}
 		}
+		DetachModuleFromProcess(moduleId);
+	}
+
+	/// <summary>
+	/// 关闭并注销一个模块（原厂 <c>IMVS_CloseOneModule</c>，<c>ModuleManager.cs:171-179</c>）。
+	/// 模块不存在时返回 <c>IMVS_EC_MODULE_NOT_FOUND</c>。
+	/// </summary>
+	public static int IMVS_CloseOneModule(IntPtr handle, uint nModuleId)
+	{
+		if (!HandleExists(handle))
+		{
+			return ImvsSdkDefine.IMVS_EC_INVALID_HANDLE;
+		}
+		lock (Sync)
+		{
+			if (!Modules.Remove(nModuleId))
+			{
+				return ImvsSdkDefine.IMVS_EC_MODULE_NOT_FOUND;
+			}
+		}
+		DetachModuleFromProcess(nModuleId);
+		return IMVS_OK;
 	}
 
 	/// <summary>模块是否已登记。</summary>
@@ -114,10 +217,26 @@ public static partial class PlatformKernel
 		}
 	}
 
+	/// <summary>
+	/// 读取模块字符串参数（供托管模块执行体读原厂参数名对应的值；
+	/// 对应原厂执行体在服务端读参数表的动作）。
+	/// </summary>
+	public static bool TryGetModuleStringParam(uint moduleId, string name, out string value)
+	{
+		value = null;
+		if (name == null || !TryGetModule(moduleId, out KernelModule module))
+		{
+			return false;
+		}
+		lock (Sync)
+		{
+			return module.StringParams.TryGetValue(name, out value);
+		}
+	}
+
 	/// <summary>模块插件写自己的二进制参数；失败抛异常而不是返回错误码。</summary>
 	public static void SetModuleBinaryParam(uint moduleId, string name, byte[] value)
-	{
-		if (!TryGetModule(moduleId, out KernelModule module))
+	{		if (!TryGetModule(moduleId, out KernelModule module))
 		{
 			throw new InvalidOperationException($"模块 {moduleId} 未在托管内核登记，不能写二进制参数 \"{name}\"。");
 		}
@@ -411,8 +530,424 @@ public static partial class PlatformKernel
 		return IMVS_OK;
 	}
 
-	// ---- 模块属性 ----
+	// ---- 模块创建（IMVS_AddOneModule / IMVS_AddOneModuleWithProcId）----
 
+	/// <summary>
+	/// 创建一个模块节点。原厂按 <c>strModuleDllName</c> 加载模块实现并分配节点号；
+	/// 进程内内核分配节点号、建立参数表条目并回填 <see cref="ImvsSdkDefine.IMVS_MODULE_INFO"/>。
+	/// 模块名取 DLL 文件名（去扩展名）、流程 ID 取父节点 ID，属推断项，待原厂实机校准。
+	/// </summary>
+	public static int IMVS_AddOneModule(IntPtr handle, ref ImvsSdkDefine.IMVS_SYNC_ADD_ONE_MODULE_INFO pstSyncAddModuInput, ref ImvsSdkDefine.IMVS_MODULE_INFO pstModuleInfo)
+	{
+		if (!HandleExists(handle))
+		{
+			return ImvsSdkDefine.IMVS_EC_INVALID_HANDLE;
+		}
+		string dllName = ReadFixedString(pstSyncAddModuInput.strModuleDllName);
+		if (string.IsNullOrEmpty(dllName))
+		{
+			return ImvsSdkDefine.IMVS_EC_PARAM;
+		}
+		string displayName = ReadFixedString(pstSyncAddModuInput.strDisplayName);
+		string moduleName = System.IO.Path.GetFileNameWithoutExtension(dllName);
+		string guid = Guid.NewGuid().ToString("D");
+		uint nodeId;
+		uint processId;
+		lock (Sync)
+		{
+			nodeId = nextNodeId++;
+			if (!Modules.TryGetValue(nodeId, out KernelModule created))
+			{
+				created = new KernelModule();
+				Modules[nodeId] = created;
+			}
+			created.ModuleDllName = dllName;
+			created.DisplayName = displayName;
+			created.ParentNodeId = pstSyncAddModuInput.nParentNodeID;
+			created.ModuleGuid = guid;
+			// 原厂 CreateToModuleSet 传 nParentNodeType：1=流程、20=Group（VmModule.cs:1679/1684）。
+			// 流程下模块的流程 ID 即父节点 ID；Group 下模块继承 Group 的流程 ID。
+			processId = 0u;
+			if (pstSyncAddModuInput.nParentNodeType == 1u && Processes.ContainsKey(pstSyncAddModuInput.nParentNodeID))
+			{
+				processId = pstSyncAddModuInput.nParentNodeID;
+			}
+			else if (pstSyncAddModuInput.nParentNodeType == 20u && Modules.TryGetValue(pstSyncAddModuInput.nParentNodeID, out KernelModule groupModule))
+			{
+				processId = groupModule.ProcessId;
+			}
+			created.ProcessId = processId;
+		}
+		if (processId != 0u)
+		{
+			AttachModuleToProcess(processId, nodeId);
+		}
+		pstModuleInfo = new ImvsSdkDefine.IMVS_MODULE_INFO
+		{
+			nNodeID = nodeId,
+			strDisplayName = StringUtil.UTF8GetFixLenBytes(displayName, 256),
+			strModuleName = StringUtil.UTF8GetFixLenBytes(moduleName, 64),
+			nProcessID = processId,
+			strModuleGUID = StringUtil.UTF8GetFixLenBytes(guid, 256),
+			nReserved = new uint[4]
+		};
+		return IMVS_OK;
+	}
+
+	/// <summary>按“模块 DLL 名 + 流程 ID”创建模块，语义同 <see cref="IMVS_AddOneModule"/>。</summary>
+	public static int IMVS_AddOneModuleWithProcId(IntPtr handle, string strModuleName, uint nProcessID)
+	{
+		if (!HandleExists(handle))
+		{
+			return ImvsSdkDefine.IMVS_EC_INVALID_HANDLE;
+		}
+		if (string.IsNullOrEmpty(strModuleName))
+		{
+			return ImvsSdkDefine.IMVS_EC_PARAM;
+		}
+		ImvsSdkDefine.IMVS_SYNC_ADD_ONE_MODULE_INFO input = new ImvsSdkDefine.IMVS_SYNC_ADD_ONE_MODULE_INFO
+		{
+			nParentNodeID = nProcessID,
+			strModuleDllName = StringUtil.UTF8GetFixLenBytes(strModuleName, 64),
+			strDisplayName = StringUtil.UTF8GetFixLenBytes(strModuleName, 256),
+			nReserved = new uint[4]
+		};
+		ImvsSdkDefine.IMVS_MODULE_INFO info = default;
+		return IMVS_AddOneModule(handle, ref input, ref info);
+	}
+
+	// ---- UI 参数（IMVS_CheckUIParamExist）----
+
+	/// <summary>
+	/// 查询模块是否存在某个 UI 参数（原厂 <c>VmModule.UserData</c>，如 <c>GUID</c>）。
+	/// 进程内内核把 UI 参数落在模块的字符串/二进制参数表里；存在返回 0。
+	/// </summary>
+	public static int IMVS_CheckUIParamExist(IntPtr handle, uint nObjectID, string strParamName)
+	{
+		if (!HandleExists(handle))
+		{
+			return ImvsSdkDefine.IMVS_EC_INVALID_HANDLE;
+		}
+		if (string.IsNullOrEmpty(strParamName))
+		{
+			return ImvsSdkDefine.IMVS_EC_PARAM;
+		}
+		if (!TryGetModule(nObjectID, out KernelModule module))
+		{
+			return ImvsSdkDefine.IMVS_EC_MODULE_NOT_FOUND;
+		}
+		lock (Sync)
+		{
+			if (module.StringParams.ContainsKey(strParamName) || module.BinaryParams.ContainsKey(strParamName))
+			{
+				return IMVS_OK;
+			}
+		}
+		return ImvsSdkDefine.IMVS_EC_MODULE_PARAM_NOT_SUPPORT;
+	}
+
+	// ---- UI 参数读写（IMVS_GetUIParamValueByKey / IMVS_SetUIParamValue）----
+
+	/// <summary>
+	/// 读取 UI 参数（原厂 <c>VmModule.UserData</c>）。客户端拿到指针后按
+	/// <c>IMVS_ReleaseDynamicMemory(RELEASE_MEMORY_BASE_ARRAY)</c> 释放；参数不存在返回
+	/// <c>IMVS_EC_PARAM</c>，客户端据此得到 null。
+	/// </summary>
+	public static int IMVS_GetUIParamValueByKey(IntPtr handle, uint nObjectID, string strParamName, ref IntPtr pData, ref uint nDataLen, uint nRecvWaitTime)
+	{
+		if (!HandleExists(handle))
+		{
+			return ImvsSdkDefine.IMVS_EC_INVALID_HANDLE;
+		}
+		if (string.IsNullOrEmpty(strParamName))
+		{
+			return ImvsSdkDefine.IMVS_EC_PARAM;
+		}
+		if (!TryGetModule(nObjectID, out KernelModule module))
+		{
+			return ImvsSdkDefine.IMVS_EC_MODULE_NOT_FOUND;
+		}
+		byte[] payload;
+		lock (Sync)
+		{
+			if (module.BinaryParams.TryGetValue(strParamName, out byte[] stored))
+			{
+				payload = stored;
+			}
+			else if (module.StringParams.TryGetValue(strParamName, out string text))
+			{
+				payload = Encoding.UTF8.GetBytes(text);
+			}
+			else
+			{
+				return ImvsSdkDefine.IMVS_EC_PARAM;
+			}
+		}
+		IntPtr buffer = Marshal.AllocHGlobal(Math.Max(payload.Length, 1));
+		if (payload.Length > 0)
+		{
+			Marshal.Copy(payload, 0, buffer, payload.Length);
+		}
+		pData = buffer;
+		nDataLen = (uint)payload.Length;
+		return IMVS_OK;
+	}
+
+	/// <summary>写入 UI 参数（原厂 <c>VmModule.UserData</c>），落在模块二进制参数表。</summary>
+	public static int IMVS_SetUIParamValue(IntPtr handle, uint nObjectID, string strParamName, IntPtr pData, uint nDataLen, uint nRecvWaitTime)
+	{
+		if (!HandleExists(handle))
+		{
+			return ImvsSdkDefine.IMVS_EC_INVALID_HANDLE;
+		}
+		if (string.IsNullOrEmpty(strParamName) || (pData == IntPtr.Zero && nDataLen > 0))
+		{
+			return ImvsSdkDefine.IMVS_EC_PARAM;
+		}
+		if (!TryGetModule(nObjectID, out KernelModule module))
+		{
+			return ImvsSdkDefine.IMVS_EC_MODULE_NOT_FOUND;
+		}
+		byte[] payload = new byte[nDataLen];
+		if (nDataLen > 0)
+		{
+			Marshal.Copy(pData, payload, 0, (int)nDataLen);
+		}
+		lock (Sync)
+		{
+			module.BinaryParams[strParamName] = payload;
+		}
+		return IMVS_OK;
+	}
+
+	/// <summary>释放内核分配并交给客户端的动态内存（原厂 <c>IMVS_ReleaseDynamicMemory</c>）。</summary>
+	public static int IMVS_ReleaseDynamicMemory(IntPtr handle, ImvsSdkDefine.IMVS_RELEASE_MEMORY_TYPE eMemType, IntPtr pData)
+	{
+		if (!HandleExists(handle))
+		{
+			return ImvsSdkDefine.IMVS_EC_INVALID_HANDLE;
+		}
+		if (pData != IntPtr.Zero)
+		{
+			Marshal.FreeHGlobal(pData);
+		}
+		return IMVS_OK;
+	}
+
+	// ---- 模块执行（IMVS_SelfExecuteOneModule）----
+
+	/// <summary>
+	/// 运行一次指定模块。原厂由服务端模块执行算法；进程内内核把执行交给登记时挂的处理器
+	/// （托管工具模块即在此调用工具算法）。未登记执行处理器的模块按“无执行过程”返回
+	/// <c>IMVS_EC_MODULE_PROCEDURE_NOT_FOUND</c>，不返回成功、也不返回假结果。
+	/// </summary>
+	public static int IMVS_SelfExecuteOneModule(IntPtr handle, uint nModuleId)
+	{
+		if (!HandleExists(handle))
+		{
+			return ImvsSdkDefine.IMVS_EC_INVALID_HANDLE;
+		}
+		if (!TryGetModule(nModuleId, out KernelModule module))
+		{
+			return ImvsSdkDefine.IMVS_EC_MODULE_NOT_FOUND;
+		}
+		Func<int> handler;
+		uint executeCount;
+		lock (Sync)
+		{
+			handler = module.SelfExecuteHandler;
+		}
+		if (handler == null)
+		{
+			return ImvsSdkDefine.IMVS_EC_MODULE_PROCEDURE_NOT_FOUND;
+		}
+		int code = handler();
+		lock (Sync)
+		{
+			executeCount = (uint)(++module.ExecuteCount);
+			byte[] payload = module.PendingResultPayload;
+			int resultCount = module.PendingResultCount;
+			module.PendingResultPayload = null;
+			module.PendingResultCount = 0;
+			module.Results.Add(new KernelModuleResult
+			{
+				// 原厂 nStatus=0 表示本次执行成功；失败按错误码记录，由结果视图读取。
+				Status = code == 0 ? 0u : 1u,
+				ErrorCode = (uint)code,
+				ExecuteCount = executeCount,
+				IsSelfExecute = 1u,
+				Payload = payload,
+				ResultCount = resultCount
+			});
+			if (module.Results.Count > 100)
+			{
+				module.Results.RemoveAt(0);
+			}
+		}
+		return code;
+	}
+
+	/// <summary>
+	/// 发布本次执行的模块结果。原厂由服务端保存结果结构（<c>IMVS_MODULE_RESULT_INFO_EX[]</c>）；
+	/// 进程内内核只做存储与转发，结果结构由模块实现按原厂布局自行组包（<paramref name="payload"/>）。
+	/// 只有在“运行一次”期间调用才会被记录到该次结果里。
+	/// </summary>
+	public static void PublishModuleResult(uint moduleId, byte[] payload, int resultCount)
+	{
+		if (!TryGetModule(moduleId, out KernelModule module))
+		{
+			throw new InvalidOperationException($"模块 {moduleId} 未在托管内核登记，不能发布结果。");
+		}
+		lock (Sync)
+		{
+			module.PendingResultPayload = payload == null ? Array.Empty<byte>() : (byte[])payload.Clone();
+			module.PendingResultCount = Math.Max(resultCount, 0);
+		}
+	}
+
+	/// <summary>
+	/// 同步运行一次。原厂 <c>ImageSourceModuleTool.Run()</c> 等工具类调 <c>ModuleManager.SyncSelfRun</c>，
+	/// 最终走本导出；进程内执行体本身就是同步的，因此与 <see cref="IMVS_SelfExecuteOneModule"/> 同一路径。
+	/// </summary>
+	public static int IMVS_SyncSelfExecuteOneModule(IntPtr handle, uint nModuleId)
+	{
+		return IMVS_SelfExecuteOneModule(handle, nModuleId);
+	}
+
+	// ---- 模块结果（IMVS_QueryModuleHistoryResult）----
+
+	/// <summary>
+	/// 查询模块历史结果。原厂由服务端保存每代结果；进程内内核在“运行一次”出口记录一条结果，
+	/// 按最新优先分页返回。列表头与结果数组分配在同一块非托管内存里，客户端只释放列表指针即可。
+	/// 结果负载（<c>nResultNum</c>/<c>pInfo</c>/<c>pstResultReservedInfo</c>）暂不携带，属未实现范围。
+	/// </summary>
+	public static int IMVS_QueryModuleHistoryResult(IntPtr handle, uint nModuleID, int nIndex, uint nRequestNum, ref IntPtr pQueryModuResInfoList, bool bResBuffFirst, bool bNeedImage, bool bUseResStructMap, bool bQueryByRunCount, uint nRunCount)
+	{
+		if (!HandleExists(handle))
+		{
+			return ImvsSdkDefine.IMVS_EC_INVALID_HANDLE;
+		}
+		if (nIndex < 0 || nRequestNum == 0)
+		{
+			return ImvsSdkDefine.IMVS_EC_PARAM;
+		}
+		if (!TryGetModule(nModuleID, out KernelModule module))
+		{
+			return ImvsSdkDefine.IMVS_EC_MODULE_NOT_FOUND;
+		}
+		List<KernelModuleResult> page;
+		uint total;
+		lock (Sync)
+		{
+			total = (uint)module.Results.Count;
+			// 最新优先：客户端 nIndex=0 取最近一代。
+			page = new List<KernelModuleResult>();
+			for (int i = module.Results.Count - 1 - nIndex; i >= 0 && page.Count < (int)nRequestNum; i--)
+			{
+				page.Add(module.Results[i]);
+			}
+		}
+		int itemSize = Marshal.SizeOf(typeof(ImvsSdkDefine.IMVS_MODULE_RESULT_INFO_LIST_EX));
+		int headerSize = Marshal.SizeOf(typeof(ImvsSdkDefine.IMVS_QUERY_MODULE_RES_INFO_LIST));
+		int payloadSize = 0;
+		for (int i = 0; i < page.Count; i++)
+		{
+			payloadSize += page[i].Payload == null ? 0 : page[i].Payload.Length;
+		}
+		IntPtr block = Marshal.AllocHGlobal(headerSize + itemSize * page.Count + payloadSize);
+		long itemsAddress = (long)block + headerSize;
+		long payloadAddress = itemsAddress + (long)itemSize * page.Count;
+		for (int i = 0; i < page.Count; i++)
+		{
+			KernelModuleResult record = page[i];
+			byte[] payload = record.Payload;
+			long entryPayload = 0;
+			if (payload != null && payload.Length > 0)
+			{
+				entryPayload = payloadAddress;
+				Marshal.Copy(payload, 0, (IntPtr)payloadAddress, payload.Length);
+				RelocateResultPointers(payloadAddress, record.ResultCount);
+				payloadAddress += payload.Length;
+			}
+			var entry = new ImvsSdkDefine.IMVS_MODULE_RESULT_INFO_LIST_EX
+			{
+				nStatus = record.Status,
+				nErrorCode = record.ErrorCode,
+				nCycleID = record.CycleId,
+				nModuleID = nModuleID,
+				fModuleTime = record.ModuleTime,
+				fAlgorithmTime = record.AlgorithmTime,
+				bInCycle = 0u,
+				pstrModuleName = IntPtr.Zero,
+				pstrDisplayName = IntPtr.Zero,
+				pstResultReservedInfo = IntPtr.Zero,
+				pReserved = new IntPtr[7],
+				strPubAddress = string.Empty,
+				bIsSelfExecute = record.IsSelfExecute,
+				nExecuteCount = record.ExecuteCount,
+				nReserved = new uint[1],
+				nResultNum = record.ResultCount,
+				pInfo = (IntPtr)entryPayload,
+				strReCommand = new byte[16],
+				nReservedEx = new uint[4]
+			};
+			Marshal.StructureToPtr(entry, (IntPtr)(itemsAddress + (long)i * itemSize), false);
+		}
+		var header = new ImvsSdkDefine.IMVS_QUERY_MODULE_RES_INFO_LIST
+		{
+			nNum = page.Count,
+			pPbResultList = (IntPtr)itemsAddress,
+			nTotalNum = (int)total,
+			nReserved = new uint[4]
+		};
+		Marshal.StructureToPtr(header, block, false);
+		pQueryModuResInfoList = block;
+		return IMVS_OK;
+	}
+
+	/// <summary>
+	/// 结果项里的值指针在载荷中按“相对载荷起点的偏移”表示；写出到客户端内存时改成绝对地址。
+	/// 原厂由服务端持有真实指针，进程内内核没有跨调用有效的地址，因此必须在拷贝时重定位。
+	/// </summary>
+	private static void RelocateResultPointers(long payloadAddress, int count)
+	{
+		int itemSize = Marshal.SizeOf(typeof(ImvsSdkDefine.IMVS_MODULE_RESULT_INFO_EX));
+		int chunkSize = Marshal.SizeOf(typeof(ImvsSdkDefine.IMVS_MODULE_CHUNK_VALUE_EX));
+		for (int i = 0; i < count; i++)
+		{
+			IntPtr entryPtr = (IntPtr)(payloadAddress + (long)i * itemSize);
+			var entry = (ImvsSdkDefine.IMVS_MODULE_RESULT_INFO_EX)Marshal.PtrToStructure(entryPtr, typeof(ImvsSdkDefine.IMVS_MODULE_RESULT_INFO_EX));
+			entry.pIntValue = RelocatePointer(entry.pIntValue, payloadAddress);
+			entry.pFloatValue = RelocatePointer(entry.pFloatValue, payloadAddress);
+			entry.pStringValue = RelocatePointer(entry.pStringValue, payloadAddress);
+			entry.pImageValue = RelocatePointer(entry.pImageValue, payloadAddress);
+			entry.pChunkValue = RelocatePointer(entry.pChunkValue, payloadAddress);
+			entry.pByteValue = RelocatePointer(entry.pByteValue, payloadAddress);
+			// chunk 数组里的 pData 同样是“相对载荷起点的偏移”，必须一并重定位，
+			// 否则客户端 ModuleManager.LargeObject 会把它当绝对地址读取（访问冲突）。
+			if (entry.nParamType == 4 && entry.pImageValue != IntPtr.Zero && entry.nValueNum > 0)
+			{
+				for (int k = 0; k < entry.nValueNum; k++)
+				{
+					IntPtr chunkPtr = (IntPtr)(entry.pImageValue.ToInt64() + (long)k * chunkSize);
+					var chunk = (ImvsSdkDefine.IMVS_MODULE_CHUNK_VALUE_EX)Marshal.PtrToStructure(chunkPtr, typeof(ImvsSdkDefine.IMVS_MODULE_CHUNK_VALUE_EX));
+					if (chunk.pData != IntPtr.Zero)
+					{
+						chunk.pData = RelocatePointer(chunk.pData, payloadAddress);
+						Marshal.StructureToPtr(chunk, chunkPtr, false);
+					}
+				}
+			}
+			Marshal.StructureToPtr(entry, entryPtr, false);
+		}
+	}
+
+	private static IntPtr RelocatePointer(IntPtr offset, long baseAddress)
+	{
+		return offset == IntPtr.Zero ? IntPtr.Zero : (IntPtr)(baseAddress + offset.ToInt64());
+	}
+
+	// ---- 模块属性 ----
 	/// <summary>设置模块显示名。</summary>
 	public static int IMVS_SetModuDisplayName(IntPtr handle, uint nModuleID, string strDisplayName)
 	{

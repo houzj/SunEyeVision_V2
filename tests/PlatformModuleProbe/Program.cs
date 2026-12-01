@@ -1,0 +1,478 @@
+using System;
+using System.Collections;
+using System.IO;
+using System.Linq;
+using System.Xml.Linq;
+using SunEyeVision.SourceCommon.ExternalCall.Common;
+using SunEyeVision.SourceCommon.PlatformSDKCS;
+using SunEyeVision.SourceCommon.PlatformSDKCS.Kernel;
+using SunEyeVision.SourceModel.Model;
+using SunEyeVision.SourceParameter.ParamTab;
+
+// P0 探针：验证「托管 VmModule + 原厂 XML」能否建出 AlgorithmTabRoot。
+// 只读原厂证据目录，不修改产品代码；结论用于判定工具调试窗迁移路线 A 是否成立。
+internal static class Program
+{
+    private const uint ModuleId = 21001u;
+
+    private static int Main()
+    {
+        var dir = @"D:\MyWork\SunEyeVision_V2\docs\evidence\original-release-units\BlobAnalysis";
+        var moduleXml = Path.Combine(dir, "IMVSBlobFindModu.xml");
+        var tabXml = Path.Combine(dir, "IMVSBlobFindModuAlgorithmTab.xml");
+        Console.WriteLine($"[probe] 证据目录存在={Directory.Exists(dir)} moduleXml={File.Exists(moduleXml)} tabXml={File.Exists(tabXml)}");
+
+        try
+        {
+            if (PlatformKernel.IsModuleRegistered(ModuleId))
+            {
+                PlatformKernel.UnregisterModule(ModuleId);
+            }
+            PlatformKernel.RegisterModule(ModuleId);
+
+            var seeded = SeedParams(moduleXml);
+            Console.WriteLine($"[probe] 播种参数 {seeded} 条（来自 {Path.GetFileName(moduleXml)}）");
+
+            var typeTable = SunEyeVision.SourceCommon.UtilSpace.ActivatorWrap.TypeTable;
+            Console.WriteLine($"[probe] ParamTab 程序集={typeof(AlgorithmTabRoot).Assembly.GetName().Name} 初始化错误={SunEyeVision.SourceCommon.UtilSpace.ActivatorWrap.InitializationError ?? "<无>"}");
+            Console.WriteLine($"[probe] ActivatorWrap 类型表条目={typeTable.Count}");
+            var tabKeys = typeTable.Keys.Cast<string>().Where(k => k.EndsWith("Tab", StringComparison.Ordinal) || k.Contains("ParamTab.")).Take(12).ToList();
+            Console.WriteLine($"[probe] 含 Tab 的键 {tabKeys.Count} 个: {string.Join(" | ", tabKeys)}");
+            Console.WriteLine($"[probe] 键 \"Tab\" 命中={typeTable.ContainsKey("Tab")} 值={(typeTable["Tab"] as Type)?.AssemblyQualifiedName ?? "<null>"}");
+
+            var module = new VmModule { ID = ModuleId, StrModuleName = "IMVSBlobFindModu" };
+            module.Params.XmlPath = tabXml;
+            Console.WriteLine($"[probe] VmModule 构造完成 id={module.ID} type={module.StrModuleName} xmlPath={module.Params.XmlPath}");
+
+            var root = new AlgorithmTabRoot(module.Params);
+            Console.WriteLine($"[probe] AlgorithmTabRoot 构造完成 owner={(root.Owner as VmModule)?.StrModuleName ?? root.Owner?.GetType().Name}");
+
+            Report("Tabs(解析结果)", root.Tabs);
+            Report("TabsA", root.TabsA);
+            root.DoIniter();
+            Console.WriteLine("[probe] DoIniter() 完成");
+            Report("TabsA(after)", root.TabsA);
+            Report("VisibleTabsA", root.VisibleTabsA);
+            Report("BottomExcuteButtons", root.BottomExcuteButtons);
+            Report("BottomExcuteButtonsA", root.BottomExcuteButtonsA);
+            Report("BottomExcuteButtonsLeft", root.BottomExcuteButtonsLeft);
+            Report("ExternParamsList", root.ExternParamsList);
+            Report("ExternParamsListA", root.ExternParamsListA);
+
+            var tabs = root.TabsA?.Count ?? 0;
+            var buttons = root.BottomExcuteButtonsA?.Count ?? 0;
+            var runOk = VerifySelfExecute();
+            var addOk = VerifyAddOneModule();
+            var resultOk = VerifyModuleResult();
+            var mapOk = VerifyResultMapping();
+            var toolOk = VerifyImageSourceTool();
+            var processOk = VerifyProcessGraph();
+            var chainOk = VerifyTwoToolChain();
+            var ok = tabs > 0 && buttons > 0 && runOk && addOk && resultOk && mapOk && toolOk && processOk && chainOk;
+            Console.WriteLine($"[probe] RESULT={(ok ? "PASS" : "FAIL")} tabs={tabs} buttons={buttons} selfExecute={runOk} addModule={addOk} result={resultOk} mapping={mapOk} tool={toolOk} process={processOk} chain={chainOk}");
+            return ok ? 0 : 2;
+
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine("[probe] RESULT=FAIL");
+            Console.WriteLine(ex.ToString());
+            return 1;
+        }
+    }
+
+    /// <summary>
+    /// 验证内核“运行一次”出口：VmModule.Run() 最终经 ModuleManager.SelfRun 调用 IMVS_SelfExecuteOneModule。
+    /// </summary>
+    private static bool VerifySelfExecute()
+    {
+        const uint hostedId = 21002u;
+        var invoked = 0;
+        PlatformKernel.RegisterModule(hostedId, selfExecuteHandler: () => { invoked++; return 0; });
+        try
+        {
+            var handle = SunEyeVision.SourceCommon.PlatformSDKCS.CVmObjectBase.mhandle;
+            var okRun = ServerSDKAPI.IMVS_SelfExecuteOneModule(handle, hostedId) == 0 && invoked == 1;
+            var okSync = ServerSDKAPI.IMVS_SyncSelfExecuteOneModule(handle, hostedId) == 0 && invoked == 2;
+            const uint noHandlerId = 21003u;
+            PlatformKernel.RegisterModule(noHandlerId);
+            var expected = ImvsSdkDefine.IMVS_EC_MODULE_PROCEDURE_NOT_FOUND;
+            var okNoHandler = ServerSDKAPI.IMVS_SelfExecuteOneModule(handle, noHandlerId) == expected;
+            var okUnknown = ServerSDKAPI.IMVS_SelfExecuteOneModule(handle, 29999u) == ImvsSdkDefine.IMVS_EC_MODULE_NOT_FOUND;
+            Console.WriteLine($"[probe] selfExecute 调用={invoked} okRun={okRun} okSync={okSync} okNoHandler={okNoHandler} okUnknown={okUnknown}");
+            return okRun && okSync && okNoHandler && okUnknown;
+        }
+        finally
+        {
+            if (PlatformKernel.IsModuleRegistered(hostedId)) PlatformKernel.UnregisterModule(hostedId);
+            if (PlatformKernel.IsModuleRegistered(21003u)) PlatformKernel.UnregisterModule(21003u);
+        }
+    }
+
+    /// <summary>
+    /// 验证原厂模块创建出口：IMVS_AddOneModule 分配节点号并按 DLL 名回填模块名。
+    /// </summary>
+    private static bool VerifyAddOneModule()
+    {
+        var input = new ImvsSdkDefine.IMVS_SYNC_ADD_ONE_MODULE_INFO
+        {
+            nParentNodeID = 7u,
+            strModuleDllName = StringUtil.UTF8GetFixLenBytes("IMVSBlobFindModu.dll", 64),
+            strDisplayName = StringUtil.UTF8GetFixLenBytes("BLOB分析1", 256),
+            nReserved = new uint[4]
+        };
+        var info = default(ImvsSdkDefine.IMVS_MODULE_INFO);
+        var code = ServerSDKAPI.IMVS_AddOneModule(SunEyeVision.SourceCommon.PlatformSDKCS.CVmObjectBase.mhandle, ref input, ref info);
+        var name = StringUtil.UTF8GetString(info.strModuleName);
+        Console.WriteLine($"[probe] AddOneModule code={code} node={info.nNodeID} name={name} pid={info.nProcessID} guid={StringUtil.UTF8GetString(info.strModuleGUID)}");
+        if (code != 0 || info.nNodeID == 0u || name != "IMVSBlobFindModu")
+        {
+            return false;
+        }
+        try
+        {
+            var module = new VmModule((object)info);
+            Console.WriteLine($"[probe] VmModule(info) 构造 id={module.ID} type={((SunEyeVision.SourceContracts.IVmModule)module).ModuleTypeName}");
+            return true;
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"[probe] VmModule(info) 构造失败: {ex.GetType().Name}: {ex.Message}");
+            return false;
+        }
+    }
+
+    /// <summary>
+    /// 验证流程内核：建流程 → 两个模块挂到该流程 → 建立连接 → 按流程取模块列表。
+    /// </summary>
+    private static bool VerifyProcessGraph()
+    {
+        var handle = SunEyeVision.SourceCommon.PlatformSDKCS.CVmObjectBase.mhandle;
+        var procInfo = default(ImvsSdkDefine.IMVS_PROCESS_INFO);
+        var procCode = ServerSDKAPI.IMVS_AddOneProcess(handle, "Probe流程", ref procInfo);
+        if (procCode != 0 || procInfo.nProcID < 10000u)
+        {
+            Console.WriteLine($"[probe] AddOneProcess 失败 code={procCode}");
+            return false;
+        }
+        var first = AddModuleToProcess(procInfo.nProcID, "ImageSourceModule.dll", "图像源1");
+        var second = AddModuleToProcess(procInfo.nProcID, "IMVSBlobFindModu.dll", "BLOB分析1");
+        if (first == 0u || second == 0u)
+        {
+            Console.WriteLine($"[probe] 流程内建模块失败 first={first} second={second}");
+            return false;
+        }
+        var connectCode = ServerSDKAPI.IMVS_ConnectOneModule(handle, first, second);
+        var executed = new List<uint>();
+        PlatformKernel.RegisterModule(first, selfExecuteHandler: () => { executed.Add(first); return 0; });
+        PlatformKernel.RegisterModule(second, selfExecuteHandler: () => { executed.Add(second); return 0; });
+        var callbacks = new List<uint>();
+        SunEyeVision.SourceCommon.PlatformSDKCS.WorkStatusCallBack onWorkStatus = status => callbacks.Add(status.nProcessID);
+        SunEyeVision.SourceCommon.PlatformSDKCS.CVmObjectBase.OnWorkStatusCallBack += onWorkStatus;
+        int executeCode;
+        try
+        {
+            executeCode = ServerSDKAPI.IMVS_ExecuteOnce_V30(handle, procInfo.nProcID, null, false);
+        }
+        finally
+        {
+            SunEyeVision.SourceCommon.PlatformSDKCS.CVmObjectBase.OnWorkStatusCallBack -= onWorkStatus;
+        }
+        var orderOk = executed.Count == 2 && executed[0] == first && executed[1] == second;
+        var callbackOk = callbacks.Contains(procInfo.nProcID);
+        var listSize = System.Runtime.InteropServices.Marshal.SizeOf(typeof(ImvsSdkDefine.IMVS_MODULE_INFO_LIST));
+        var listPtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(listSize);
+        try
+        {
+            var empty = new ImvsSdkDefine.IMVS_MODULE_INFO_LIST { astModuleInfo = new ImvsSdkDefine.IMVS_MODULE_INFO[2064], nReserved = new uint[4] };
+            System.Runtime.InteropServices.Marshal.StructureToPtr(empty, listPtr, false);
+            var listCode = ServerSDKAPI.IMVS_GetModuleListInProcess(handle, procInfo.nProcID, listPtr);
+            var list = (ImvsSdkDefine.IMVS_MODULE_INFO_LIST)System.Runtime.InteropServices.Marshal.PtrToStructure(listPtr, typeof(ImvsSdkDefine.IMVS_MODULE_INFO_LIST));
+            var names = new List<string>();
+            for (var i = 0; i < list.nNum; i++)
+            {
+                names.Add(StringUtil.UTF8GetString(list.astModuleInfo[i].strModuleName));
+            }
+            var ok = listCode == 0 && list.nNum == 2u && connectCode == 0 && executeCode == 0 && orderOk && callbackOk;
+            Console.WriteLine($"[probe] 流程 pid={procInfo.nProcID} 模块数={list.nNum} 名称={string.Join(",", names)} connect={connectCode} listCode={listCode} exec={executeCode} order={(orderOk ? "上游→下游" : string.Join(">", executed))} callback={callbackOk}");
+            return ok;
+        }
+        finally
+        {
+            System.Runtime.InteropServices.Marshal.FreeHGlobal(listPtr);
+            PlatformKernel.UnregisterModule(first);
+            PlatformKernel.UnregisterModule(second);
+        }
+    }
+
+    /// <summary>
+    /// 联调：图像源 → BLOB 分析。建流程与两个模块，上报端口订阅
+    /// （BLOB 的 <c>InImage</c> ← 图像源的 <c>Image</c>），执行一次并读 BLOB 结果。
+    /// </summary>
+    private static bool VerifyTwoToolChain()
+    {
+        var handle = SunEyeVision.SourceCommon.PlatformSDKCS.CVmObjectBase.mhandle;
+        var procInfo = default(ImvsSdkDefine.IMVS_PROCESS_INFO);
+        if (ServerSDKAPI.IMVS_AddOneProcess(handle, "联调流程", ref procInfo) != 0)
+        {
+            Console.WriteLine("[probe] 联调流程创建失败");
+            return false;
+        }
+        var source = AddModuleToProcess(procInfo.nProcID, "ImageSourceModule.dll", "图像源1");
+        var blob = AddModuleToProcess(procInfo.nProcID, "IMVSBlobFindModu.dll", "BLOB分析1");
+        if (source == 0u || blob == 0u)
+        {
+            Console.WriteLine($"[probe] 联调建模块失败 source={source} blob={blob}");
+            return false;
+        }
+        // 用户提供的标定测试图，作为图像源的真实输入。
+        string imagePath = @"D:\MyWork\测试图片\标定\1.jpg";
+        if (!File.Exists(imagePath))
+        {
+            Console.WriteLine($"[probe] 测试图不存在: {imagePath}");
+            return false;
+        }
+        ServerSDKAPI.IMVS_SetParamValueForImageSource(handle, source, "AddImageCheck", imagePath);
+        PlatformKernel.SetModuleStringParam(blob, "LowThreshold", "100");
+        PlatformKernel.SetModuleStringParam(blob, "HightThreshold", "255");
+
+        int subscribeCode;
+        int subscribeSize = System.Runtime.InteropServices.Marshal.SizeOf(typeof(ImvsSdkDefine.IMVS_SUBSCRIBE_INFO));
+        IntPtr subscribePtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(subscribeSize);
+        try
+        {
+            var subscribe = new ImvsSdkDefine.IMVS_SUBSCRIBE_INFO
+            {
+                nSubModuleID = blob,
+                strSubInput = StringUtil.UTF8GetFixLenBytes("InImage", 256),
+                nPubModuleID = source,
+                strPubOutput = StringUtil.UTF8GetFixLenBytes("Image", 256),
+                strIndex = StringUtil.UTF8GetFixLenBytes(string.Empty, 256),
+                nReserved = new uint[4]
+            };
+            System.Runtime.InteropServices.Marshal.StructureToPtr(subscribe, subscribePtr, false);
+            subscribeCode = ServerSDKAPI.IMVS_SubscribeResultEx(handle, subscribePtr);
+        }
+        finally
+        {
+            System.Runtime.InteropServices.Marshal.FreeHGlobal(subscribePtr);
+        }
+
+        PlatformKernel.RegisterModule(source, selfExecuteHandler: () => SunEyeVision.Tool.ImageSource.Native.ImageSourceExecutor.Execute(source));
+        PlatformKernel.RegisterModule(blob, selfExecuteHandler: () => SunEyeVision.Tool.BlobAnalysis.Native.BlobFindExecutor.Execute(blob));
+        var executeCode = ServerSDKAPI.IMVS_ExecuteOnce_V30(handle, procInfo.nProcID, null, false);
+
+        SunEyeVision.SourceCommon.PlatformSDKCS.CModuleResultBase sourceResultBase = new SunEyeVision.Tool.ImageSource.Native.ImageSourceResult();
+        var sourceRaw = ServerSDKManager.serverSDKManager.mModuleManager.QueryModuleOneResult(source);
+        if (sourceRaw.HasValue)
+        {
+            var raw = sourceRaw.Value;
+            new SunEyeVision.SourceCommon.PlatformSDKCS.ModuleResultManager().SetModuleResult(ref raw, ref sourceResultBase);
+        }
+        var sourceResult = (SunEyeVision.Tool.ImageSource.Native.ImageSourceResult)sourceResultBase;
+        SunEyeVision.SourceCommon.PlatformSDKCS.CModuleResultBase blobResultBase = new SunEyeVision.Tool.BlobAnalysis.Native.BlobFindResult();
+        var blobRaw = ServerSDKManager.serverSDKManager.mModuleManager.QueryModuleOneResult(blob);
+        if (blobRaw.HasValue)
+        {
+            var raw = blobRaw.Value;
+            new SunEyeVision.SourceCommon.PlatformSDKCS.ModuleResultManager().SetModuleResult(ref raw, ref blobResultBase);
+        }
+        var blobResult = (SunEyeVision.Tool.BlobAnalysis.Native.BlobFindResult)blobResultBase;
+        var ok = subscribeCode == 0 && executeCode == 0
+                 && sourceResult.ImageData.Width > 0 && sourceResult.ImageData.Height > 0
+                 && blobResult.BlobNum > 0 && blobResult.Area.Count == blobResult.BlobNum;
+        Console.WriteLine($"[probe] 联调 图像源={sourceResult.ImageData.Width}x{sourceResult.ImageData.Height} " +
+            $"blobNum={blobResult.BlobNum} areas={(blobResult.Area.Count > 0 ? string.Join(",", blobResult.Area) : "空")} " +
+            $"subscribe={subscribeCode} exec={executeCode}");
+        PlatformKernel.UnregisterModule(source);
+        PlatformKernel.UnregisterModule(blob);
+        return ok;
+    }
+
+    /// <summary>按原厂入口在指定流程下建一个模块，返回节点号。</summary>
+    private static uint AddModuleToProcess(uint processId, string dllName, string displayName)
+    {
+        var input = new ImvsSdkDefine.IMVS_SYNC_ADD_ONE_MODULE_INFO
+        {
+            nParentNodeType = 1u,
+            nParentNodeID = processId,
+            strModuleDllName = StringUtil.UTF8GetFixLenBytes(dllName, 64),
+            strDisplayName = StringUtil.UTF8GetFixLenBytes(displayName, 256),
+            nReserved = new uint[4]
+        };
+        var info = default(ImvsSdkDefine.IMVS_MODULE_INFO);
+        var code = ServerSDKAPI.IMVS_AddOneModule(SunEyeVision.SourceCommon.PlatformSDKCS.CVmObjectBase.mhandle, ref input, ref info);
+        return code == 0 ? info.nNodeID : 0u;
+    }
+
+    /// <summary>
+    /// 验证结果链：模块发布结果 → 跑一次 → 内核记录 → IMVS_QueryModuleHistoryResult 带回结果负载。
+    /// </summary>
+    private static bool VerifyModuleResult()
+    {
+        const uint id = 21006u;
+        PlatformKernel.RegisterModule(id, selfExecuteHandler: () => 0);
+        try
+        {
+            var handle = SunEyeVision.SourceCommon.PlatformSDKCS.CVmObjectBase.mhandle;
+            var entry = new ImvsSdkDefine.IMVS_MODULE_RESULT_INFO_EX
+            {
+                nValueStatus = 0,
+                strParamName = StringUtil.UTF8GetFixLenBytes("Score", 128),
+                nParamType = 0,
+                nValueNum = 0,
+                nReserved = new uint[4]
+            };
+            var payload = ExternalCallHelper.StructToBytes(entry, System.Runtime.InteropServices.Marshal.SizeOf(typeof(ImvsSdkDefine.IMVS_MODULE_RESULT_INFO_EX)));
+            PlatformKernel.PublishModuleResult(id, payload, 1);
+            ServerSDKAPI.IMVS_SelfExecuteOneModule(handle, id);
+
+            IntPtr ptr = IntPtr.Zero;
+            var code = ServerSDKAPI.IMVS_QueryModuleHistoryResult(handle, id, 0, 1u, ref ptr);
+            if (code != 0 || ptr == IntPtr.Zero)
+            {
+                Console.WriteLine($"[probe] 结果查询失败 code={code}");
+                return false;
+            }
+            var list = default(ImvsSdkDefine.IMVS_QUERY_MODULE_RES_INFO_LIST);
+            ExternalCallHelper.PtrToStructureWithoutFree(ptr, ref list);
+            var items = list.pastModuResultList();
+            string name = string.Empty;
+            int resultNum = 0;
+            if (items.Length == 1 && items[0].pInfo != IntPtr.Zero)
+            {
+                resultNum = items[0].nResultNum;
+                var payloadItems = ExternalCallHelper.PtrToStructurs<ImvsSdkDefine.IMVS_MODULE_RESULT_INFO_EX>(items[0].pInfo, resultNum);
+                name = payloadItems.Length > 0 ? StringUtil.UTF8GetString(payloadItems[0].strParamName) : string.Empty;
+            }
+            var ok = list.nNum == 1 && items.Length == 1 && items[0].nModuleID == id
+                     && items[0].nExecuteCount == 1 && items[0].nStatus == 0 && resultNum == 1 && name == "Score";
+            Console.WriteLine($"[probe] 结果查询 nNum={list.nNum} total={list.nTotalNum} 结果数={resultNum} 名称={name} execCount={(items.Length > 0 ? items[0].nExecuteCount : 0)}");
+            ServerSDKAPI.IMVS_ReleaseDynamicMemory(handle, ImvsSdkDefine.IMVS_RELEASE_MEMORY_TYPE.RELEASE_MEMORY_BASE_ARRAY, ptr);
+            return ok;
+        }
+        finally
+        {
+            PlatformKernel.UnregisterModule(id);
+        }
+    }
+
+    private sealed class ProbeResult : SunEyeVision.SourceCommon.PlatformSDKCS.CModuleResultBase
+    {
+        // 与原件结果类同修饰符（BlobFindResult 等均为 internal set），用于验证跨程序集反射写入。
+        public float Score { get; internal set; }
+    }
+
+    /// <summary>
+    /// 端到端验证：模块组包发布结果（指针用偏移）→ 查询重定位 → SetModuleResult 映射到强类型结果对象。
+    /// </summary>
+    private static bool VerifyResultMapping()
+    {
+        const uint id = 21007u;
+        int entrySize = System.Runtime.InteropServices.Marshal.SizeOf(typeof(ImvsSdkDefine.IMVS_MODULE_RESULT_INFO_EX));
+        PlatformKernel.RegisterModule(id, selfExecuteHandler: () =>
+        {
+            byte[] payload = new byte[entrySize + sizeof(float)];
+            var entry = new ImvsSdkDefine.IMVS_MODULE_RESULT_INFO_EX
+            {
+                strParamName = StringUtil.UTF8GetFixLenBytes("Score", 128),
+                nParamType = 2,
+                nValueNum = 1,
+                pFloatValue = (IntPtr)entrySize,
+                nReserved = new uint[4]
+            };
+            byte[] entryBytes = ExternalCallHelper.StructToBytes(entry, entrySize);
+            Buffer.BlockCopy(entryBytes, 0, payload, 0, entrySize);
+            Buffer.BlockCopy(BitConverter.GetBytes(0.75f), 0, payload, entrySize, sizeof(float));
+            PlatformKernel.PublishModuleResult(id, payload, 1);
+            return 0;
+        });
+        try
+        {
+            var handle = SunEyeVision.SourceCommon.PlatformSDKCS.CVmObjectBase.mhandle;
+            ServerSDKAPI.IMVS_SelfExecuteOneModule(handle, id);
+            IntPtr ptr = IntPtr.Zero;
+            var code = ServerSDKAPI.IMVS_QueryModuleHistoryResult(handle, id, 0, 1u, ref ptr);
+            if (code != 0 || ptr == IntPtr.Zero)
+            {
+                Console.WriteLine($"[probe] 结果映射查询失败 code={code}");
+                return false;
+            }
+            var list = default(ImvsSdkDefine.IMVS_QUERY_MODULE_RES_INFO_LIST);
+            ExternalCallHelper.PtrToStructureWithoutFree(ptr, ref list);
+            var items = list.pastModuResultList();
+            SunEyeVision.SourceCommon.PlatformSDKCS.CModuleResultBase result = new ProbeResult();
+            if (items.Length == 1)
+            {
+                var item = items[0];
+                new SunEyeVision.SourceCommon.PlatformSDKCS.ModuleResultManager().SetModuleResult(ref item, ref result);
+            }
+            var score = ((ProbeResult)result).Score;
+            Console.WriteLine($"[probe] 结果映射 Score={score} ErrorCode={result.ErrorCode} execCount={(items.Length > 0 ? items[0].nExecuteCount : 0)}");
+            ServerSDKAPI.IMVS_ReleaseDynamicMemory(handle, ImvsSdkDefine.IMVS_RELEASE_MEMORY_TYPE.RELEASE_MEMORY_BASE_ARRAY, ptr);
+            return Math.Abs(score - 0.75f) < 1e-6f;
+        }
+        finally
+        {
+            PlatformKernel.UnregisterModule(id);
+        }
+    }
+
+    /// <summary>
+    /// 验证移植后的原厂工具三件套：ImageSourceModuleTool : VmModule，参数类按原厂参数名读写内核参数表。
+    /// </summary>
+    private static bool VerifyImageSourceTool()
+    {
+        const uint id = 21008u;
+        PlatformKernel.RegisterModule(id);
+        PlatformKernel.SetModuleStringParam(id, "Interval", "42");
+        try
+        {
+            var tool = new SunEyeVision.Tool.ImageSource.Native.ImageSourceModuleTool();
+            tool.ID = id;
+            tool.ModuParams.ModuleID = id;
+            var interval = tool.ModuParams.Interval;
+            Console.WriteLine($"[probe] ImageSourceModuleTool 基类={tool.GetType().BaseType?.Name} Interval={interval}");
+            return interval == 42 && tool.GetType().BaseType?.Name == "VmModule";
+        }
+        finally
+        {
+            PlatformKernel.UnregisterModule(id);
+        }
+    }
+
+    private static int SeedParams(string moduleXml)    {
+        var doc = XDocument.Load(moduleXml);
+        var count = 0;
+        foreach (var element in doc.Descendants())
+        {
+            var name = element.Attribute("Name")?.Value;
+            if (string.IsNullOrEmpty(name))
+            {
+                continue;
+            }
+            var cur = element.Element("CurValue");
+            if (cur is null)
+            {
+                continue;
+            }
+            PlatformKernel.SetModuleStringParam(ModuleId, name, cur.Value);
+            count++;
+        }
+        return count;
+    }
+
+    private static void Report(string label, IEnumerable items)
+    {
+        var list = items?.Cast<object>().Where(x => x is not null).ToList() ?? new List<object>();
+        Console.WriteLine($"[probe] {label} = {list.Count}");
+        foreach (var item in list.Take(40))
+        {
+            var type = item.GetType();
+            var name = type.GetProperty("NameA")?.GetValue(item)
+                       ?? type.GetProperty("Name")?.GetValue(item)
+                       ?? type.GetProperty("Text")?.GetValue(item);
+            Console.WriteLine($"[probe]   {label}: {type.Name} name={name}");
+        }
+    }
+}

@@ -1,6 +1,6 @@
 using System;
 using System.Reflection;
-using SunEyeVision.SourceCommon.VMUtility.SingleInstance;
+using SunEyeVision.SourceCommon.Utility.SingleInstance;
 
 namespace SunEyeVision.Plugin.Wpf.Native.Input.GlobalScript;
 

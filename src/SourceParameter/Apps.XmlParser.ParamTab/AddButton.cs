@@ -6,7 +6,7 @@ using System.Xml;
 using SunEyeVision.SourceCommon.Localization;
 using SunEyeVision.SourceCommon.Xml;
 using SunEyeVision.SourceCommon.Controls;
-using SunEyeVision.SourceCommon.VMUtility;
+using SunEyeVision.SourceCommon.Utility;
 
 namespace SunEyeVision.SourceParameter.ParamTab;
 

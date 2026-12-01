@@ -24,13 +24,13 @@ using SunEyeVision.SourceModel.Model;
 using SunEyeVision.SourceCommon.PlatformSDKCS;
 using SunEyeVision.Plugin.Wpf.Native.Dependencies.View.Utility;
 using SunEyeVision.Plugin.Wpf.Native.Display.ViewUtility;
-using SunEyeVision.SourceCommon.VMUtility.SingleInstance;
+using SunEyeVision.SourceCommon.Utility.SingleInstance;
 using SunEyeVision.SourceContracts;
 using SunEyeVision.SourceContracts;
 using SunEyeVision.SourceCommon.Interface;
 using SunEyeVision.Plugin.Wpf.Native.Input.WorkspaceControls.GlobalUI.GlobalTrigger;
 
-using SunEyeVision.SourceCommon.VMUtility;
+using SunEyeVision.SourceCommon.Utility;
 
 namespace SunEyeVision.Plugin.Wpf.Native.Input.WorkspaceControls.GlobalUI;
 

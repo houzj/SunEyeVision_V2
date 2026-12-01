@@ -10,7 +10,7 @@ using System.Windows.Markup;
 using System.Windows.Media;
 using SunEyeVision.Plugin.Wpf.Native.Input.Interaction.ImageView;
 using SunEyeVision.SourceCommon.Controls.HikPcUI.ImageView;
-using SunEyeVision.SourceCommon.VMUtility;
+using SunEyeVision.SourceCommon.Utility;
 
 namespace SunEyeVision.Plugin.Wpf.Native.Input.Interaction.Controls;
 

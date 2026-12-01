@@ -5,7 +5,7 @@ using System.IO;
 using System.Windows;
 using SunEyeVision.SourceCommon.Localization;
 using SunEyeVision.SourceCommon.Log;
-using SunEyeVision.SourceCommon.VMUtility.SingleInstance;
+using SunEyeVision.SourceCommon.Utility.SingleInstance;
 
 namespace SunEyeVision.SourceCommon.ErrorCodes;
 

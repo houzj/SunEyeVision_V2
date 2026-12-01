@@ -9,8 +9,8 @@ using SunEyeVision.SourceCommon.Data;
 using SunEyeVision.SourceCommon.Log;
 using SunEyeVision.SourceCommon.Mvvm.Commands;
 using SunEyeVision.SourceCommon.AppData;
-using SunEyeVision.SourceCommon.VMUtility;
-using SunEyeVision.SourceCommon.VMUtility.SingleInstance;
+using SunEyeVision.SourceCommon.Utility;
+using SunEyeVision.SourceCommon.Utility.SingleInstance;
 
 namespace SunEyeVision.SourceCommon.Controls.Data;
 

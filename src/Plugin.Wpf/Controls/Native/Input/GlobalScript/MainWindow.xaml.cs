@@ -22,8 +22,8 @@ using Microsoft.Win32;
 using SunEyeVision.SourceCommon.Controls;
 using SunEyeVision.SourceCommon.Controls.Utility;
 using SunEyeVision.SourceCommon.PlatformSDKCS;
-using SunEyeVision.SourceCommon.VMUtility;
-using SunEyeVision.SourceCommon.VMUtility.SingleInstance;
+using SunEyeVision.SourceCommon.Utility;
+using SunEyeVision.SourceCommon.Utility.SingleInstance;
 
 using ShowMessage = SunEyeVision.Plugin.Wpf.Native.Dependencies.WindowUtilities.Extern.ShowMessage;
 

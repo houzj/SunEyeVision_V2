@@ -2,7 +2,7 @@ using System;
 using System.Globalization;
 using System.Windows.Data;
 
-namespace SunEyeVision.SourceCommon.VMUtility.Convert;
+namespace SunEyeVision.SourceCommon.Utility.Convert;
 
 public class CheckedConvert : IValueConverter
 {

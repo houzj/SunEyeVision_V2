@@ -5,7 +5,7 @@ using System.Runtime.CompilerServices;
 using System.Windows;
 using System.Windows.Interop;
 using System.Windows.Markup;
-using SunEyeVision.SourceCommon.HikCostomDialog;
+using SunEyeVision.SourceCommon.CustomDialog;
 using SunEyeVision.SourceCommon.Shell.Shell;
 using SunEyeVision.SourceCommon.Shell.Shell.Interop;
 using SunEyeVision.SourceCommon.Shell.Windows.Shell.Dialogs.Controls;

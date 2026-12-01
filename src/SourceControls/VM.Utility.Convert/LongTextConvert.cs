@@ -1,11 +1,11 @@
 using System;
-using SunEyeVision.SourceCommon.VMUtility;
+using SunEyeVision.SourceCommon.Utility;
 using SunEyeVision.SourceCommon.Controls.Utility;
 using SunEyeVision.SourceCommon.Controls.Styles;
 using System.Globalization;
 using System.Windows.Data;
 
-namespace SunEyeVision.SourceCommon.VMUtility.Convert;
+namespace SunEyeVision.SourceCommon.Utility.Convert;
 
 public class LongTextConvert : IValueConverter
 {

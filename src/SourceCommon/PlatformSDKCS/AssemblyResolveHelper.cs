@@ -1,5 +1,5 @@
 using System;
-using SunEyeVision.SourceCommon.VMUtility.SingleInstance;
+using SunEyeVision.SourceCommon.Utility.SingleInstance;
 using System.IO;
 using System.Reflection;
 using Microsoft.Win32;

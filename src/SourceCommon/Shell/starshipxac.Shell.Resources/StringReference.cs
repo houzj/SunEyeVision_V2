@@ -1,7 +1,7 @@
 using System;
 using System.Globalization;
 using System.Text;
-using SunEyeVision.SourceCommon.HikCostomDialog;
+using SunEyeVision.SourceCommon.CustomDialog;
 using SunEyeVision.SourceCommon.Shell.Shell.Interop;
 
 namespace SunEyeVision.SourceCommon.Shell.Shell.Resources;

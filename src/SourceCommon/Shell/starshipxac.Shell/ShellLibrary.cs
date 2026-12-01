@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Runtime.InteropServices;
-using SunEyeVision.SourceCommon.HikCostomDialog;
+using SunEyeVision.SourceCommon.CustomDialog;
 using SunEyeVision.SourceCommon.Shell.Shell.Interop;
 using SunEyeVision.SourceCommon.Shell.Shell.Interop.Library;
 using SunEyeVision.SourceCommon.Shell.Shell.Resources;

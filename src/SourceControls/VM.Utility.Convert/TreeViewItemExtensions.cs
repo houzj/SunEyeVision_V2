@@ -2,7 +2,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
 
-namespace SunEyeVision.SourceCommon.VMUtility.Convert;
+namespace SunEyeVision.SourceCommon.Utility.Convert;
 
 public static class TreeViewItemExtensions
 {

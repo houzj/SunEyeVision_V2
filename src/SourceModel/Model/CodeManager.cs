@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Linq;
 using System.Management;
 using System.Runtime.InteropServices;
@@ -8,7 +8,7 @@ using System.Xml.Linq;
 using SunEyeVision.SourceCommon.Controls;
 using SunEyeVision.SourceCommon.Data;
 using SunEyeVision.SourceCommon.Log;
-using SunEyeVision.SourceCommon.VMUtility;
+using SunEyeVision.SourceCommon.Utility;
 
 namespace SunEyeVision.SourceModel.Model;
 

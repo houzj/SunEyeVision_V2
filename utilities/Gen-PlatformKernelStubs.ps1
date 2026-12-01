@@ -18,7 +18,18 @@ $Implemented = @(
     'IMVS_SetModuDisplayName', 'IMVS_GetAllProcessList',
     'IMVS_GetBindGlobalVarParam', 'IMVS_SetModuleParamBinding', 'IMVS_DelModuleParamBinding', 'IMVS_GetModuleParamBindingList',
     'IMVS_BindGlobalVarParam', 'IMVS_UnBindGlobalVarParam',
-    'IMVS_GetModuInputIOInfo', 'IMVS_SetModuInputIOInfo', 'IMVS_GetModuOutputIOInfo', 'IMVS_SetModuOutputIOInfo'
+    'IMVS_GetModuInputIOInfo', 'IMVS_SetModuInputIOInfo', 'IMVS_GetModuOutputIOInfo', 'IMVS_SetModuOutputIOInfo',
+    'IMVS_SelfExecuteOneModule', 'IMVS_AddOneModule', 'IMVS_AddOneModuleWithProcId', 'IMVS_CheckUIParamExist',
+    'IMVS_GetUIParamValueByKey', 'IMVS_SetUIParamValue', 'IMVS_ReleaseDynamicMemory', 'IMVS_QueryModuleHistoryResult',
+    'IMVS_SyncSelfExecuteOneModule',
+    'IMVS_AddOneProcess', 'IMVS_DeleteOneProcess', 'IMVS_SetProcName', 'IMVS_GetModuleListInProcess',
+    'IMVS_ConnectOneModule', 'IMVS_DisConnectOneModule', 'IMVS_CloseOneModule',
+    'IMVS_ExecuteOnce_V30', 'IMVS_ContinousRunStart_V30', 'IMVS_StopExecute_V30',
+    'IMVS_SetContinousRunInterval', 'IMVS_SetContinousRunInterval_V30', 'IMVS_GetProcContinousRunInterval',
+    'IMVS_QueryModuleRunningState',
+    'IMVS_SubscribeResultEx', 'IMVS_UnSubscribeResultEx',
+    'IMVS_SetInputInt', 'IMVS_SetInputFloat', 'IMVS_SetInputString', 'IMVS_SetInputImage', 'IMVS_SetInputBytes',
+    'IMVS_SetParamValueForImageSource'
 )
 
 if (-not (Test-Path $nativePath)) {

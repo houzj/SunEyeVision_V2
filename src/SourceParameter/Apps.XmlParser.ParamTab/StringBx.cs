@@ -6,7 +6,7 @@ using SunEyeVision.SourceCommon.Localization;
 using SunEyeVision.SourceCommon.Mvvm.Commands;
 using SunEyeVision.SourceModel.Model;
 using SunEyeVision.SourceCommon.PlatformSDKCS;
-using SunEyeVision.SourceCommon.VMUtility.SingleInstance;
+using SunEyeVision.SourceCommon.Utility.SingleInstance;
 using SunEyeVision.SourceContracts;
 
 namespace SunEyeVision.SourceParameter.ParamTab;

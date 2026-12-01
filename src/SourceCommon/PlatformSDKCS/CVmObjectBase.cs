@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.Runtime.InteropServices;
 using SunEyeVision.SourceCommon.Log;
-using SunEyeVision.SourceCommon.VMUtility;
+using SunEyeVision.SourceCommon.Utility;
 
 namespace SunEyeVision.SourceCommon.PlatformSDKCS;
 
@@ -1129,6 +1129,36 @@ public class CVmObjectBase
 		{
 			LogHelper.Error("delegateOutputCallBackFunc内部抛出异常：" + ex2.Message + ", 堆栈信息：" + ex2.StackTrace);
 			throw;
+		}
+	}
+
+	/// <summary>
+	/// 向客户端分发一次平台回调。原厂由内核在收到服务端消息时回调
+	/// <see cref="delegateOutputCallBackFunc"/>；进程内托管内核没有服务端通道，
+	/// 因此在流程执行结束时用同一入口投递（例如 <c>nInfoType=14</c> 的模块工作状态）。
+	/// </summary>
+	/// <param name="infoType">回调类型（原厂 <c>IMVS_OUTPUT_PLATFORM_INFO.nInfoType</c>）。</param>
+	/// <param name="dataPtr">负载指针。</param>
+	/// <param name="dataSize">负载字节数。</param>
+	internal static void DispatchPlatformCallback(uint infoType, IntPtr dataPtr, uint dataSize)
+	{
+		var info = new ImvsSdkDefine.IMVS_OUTPUT_PLATFORM_INFO
+		{
+			nInfoType = infoType,
+			pData = dataPtr,
+			nDataSize = dataSize,
+			nDataLen = dataSize,
+			nReserved = new uint[4]
+		};
+		IntPtr infoPtr = Marshal.AllocHGlobal(Marshal.SizeOf(typeof(ImvsSdkDefine.IMVS_OUTPUT_PLATFORM_INFO)));
+		try
+		{
+			Marshal.StructureToPtr(info, infoPtr, false);
+			delegateOutputCallBackFunc(infoPtr, IntPtr.Zero);
+		}
+		finally
+		{
+			Marshal.FreeHGlobal(infoPtr);
 		}
 	}
 }

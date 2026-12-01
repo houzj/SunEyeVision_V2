@@ -19,8 +19,8 @@ using SunEyeVision.SourceCommon.Mvvm.Commands;
 using SunEyeVision.Plugin.Wpf.Native.Common.Password;
 using SunEyeVision.SourceCommon.Controls;
 using SunEyeVision.SourceCommon.PlatformSDKCS;
-using SunEyeVision.SourceCommon.VMUtility;
-using SunEyeVision.SourceCommon.VMUtility.SingleInstance;
+using SunEyeVision.SourceCommon.Utility;
+using SunEyeVision.SourceCommon.Utility.SingleInstance;
 using SunEyeVision.Plugin.Wpf.Native.Input.WorkspaceControls.DataForUI;
 using SunEyeVision.SourceContracts;
 

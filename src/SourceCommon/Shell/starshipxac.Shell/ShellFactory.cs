@@ -1,7 +1,7 @@
 using System;
 using System.Globalization;
 using System.IO;
-using SunEyeVision.SourceCommon.HikCostomDialog;
+using SunEyeVision.SourceCommon.CustomDialog;
 using SunEyeVision.SourceCommon.Shell.Shell.Interop;
 using SunEyeVision.SourceCommon.Shell.Shell.Interop.KnownFolder;
 

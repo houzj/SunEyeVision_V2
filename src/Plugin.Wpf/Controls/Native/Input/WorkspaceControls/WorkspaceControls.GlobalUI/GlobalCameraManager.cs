@@ -20,7 +20,7 @@ using SunEyeVision.Plugin.Wpf.Native.Numeric.Presentation.Controls;
 using SunEyeVision.SourceModel.Model;
 using SunEyeVision.SourceCommon.PlatformSDKCS;
 using SunEyeVision.SourceModel.Model;
-using SunEyeVision.SourceCommon.VMUtility.SingleInstance;
+using SunEyeVision.SourceCommon.Utility.SingleInstance;
 using SunEyeVision.SourceContracts;
 using SunEyeVision.SourceContracts;
 using SunEyeVision.SourceCommon.Interface;

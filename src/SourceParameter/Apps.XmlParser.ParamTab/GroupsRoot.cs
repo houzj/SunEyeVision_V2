@@ -2,7 +2,7 @@ using System.Collections;
 using System.Collections.ObjectModel;
 using System.Xml;
 using SunEyeVision.SourceCommon.Xml;
-using SunEyeVision.SourceCommon.VMUtility.SingleInstance;
+using SunEyeVision.SourceCommon.Utility.SingleInstance;
 
 namespace SunEyeVision.SourceParameter.ParamTab;
 

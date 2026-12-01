@@ -13,7 +13,7 @@ using SunEyeVision.SourceCommon.GateWay.CommonLib;
 using SunEyeVision.SourceCommon.Controls;
 using SunEyeVision.SourceCommon.Mvvm.Commands;
 
-using SunEyeVision.SourceCommon.VMUtility.SingleInstance;
+using SunEyeVision.SourceCommon.Utility.SingleInstance;
 
 namespace SunEyeVision.Plugin.Wpf.Native.Input.GateWay.Framework;
 

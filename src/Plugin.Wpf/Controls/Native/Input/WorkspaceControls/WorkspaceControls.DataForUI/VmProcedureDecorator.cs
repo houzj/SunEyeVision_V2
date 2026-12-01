@@ -20,7 +20,7 @@ using SunEyeVision.Plugin.Wpf.Native.Common.Password;
 using SunEyeVision.SourceCommon.Controls;
 using SunEyeVision.SourceModel.Model;
 using SunEyeVision.SourceCommon.PlatformSDKCS;
-using SunEyeVision.SourceCommon.VMUtility;
+using SunEyeVision.SourceCommon.Utility;
 using SunEyeVision.SourceContracts;
 using SunEyeVision.Plugin.Wpf.Native.Input.WorkspaceControls.Base;
 

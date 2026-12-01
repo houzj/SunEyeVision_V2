@@ -1,3 +1,34 @@
+**2026-12-01 工具链路联调打通（图像源 → BLOB 分析）**：
+
+一、本轮落地（全部带原厂证据）
+
+| 层 | 内容 | 证据 |
+|---|---|---|
+| 流程 | `IMVS_AddOneProcess`/`DeleteOneProcess`/`SetProcName`/`GetModuleListInProcess`/`ConnectOneModule`/`DisConnectOneModule`/`CloseOneModule` | `IMVS_PROCESS_INFO`(:111)、`IMVS_MODULE_INFO`(:132)、`IMVS_MODULE_INFO_LIST`(:190)；`VmModule.CreateToModuleSet` 传 `nParentNodeType=1`+流程ID(:1679)、`20`+Group(:1684)；`NextModules_CollectionChanged` 上报连接(:2485/2504)；`ProcessManager.GetModuleListInProcess`(:445-470) |
+| 执行 | `IMVS_ExecuteOnce_V30`（拓扑排序）、`ContinousRunStart_V30`/`StopExecute_V30`/`SetContinousRunInterval(_V30)`/`GetProcContinousRunInterval`/`QueryModuleRunningState`；结束投递 `nInfoType=14` 工作状态 | `ProcessManager.SyncExecuteOnce`(:277-297)、`GetWorkStatusCallBackInfo`(:630-651)、`CVmObjectBase.delegateOutputCallBackFunc` case 14(:763-771)、间隔表单初值 100ms(`SysParamSet.xaml.cs:52`) |
+| 端口 | `IMVS_SubscribeResultEx`/`UnSubscribeResultEx`（端口级映射）；`IMVS_SetInputInt/Float/String/Image/Bytes`；`IMVS_SetParamValueForImageSource` | `VmModule.Subscribe`→`SubscribeResult`(:1831-1842)、`IMVS_SUBSCRIBE_INFO`(`nSubModuleID/strSubInput/nPubModuleID/strPubOutput`)、`CModuleParamBase.SetInput*`(:277-411，端口名加 `%`)、`IMVS_SetParamValueForImageSource @1806469a0` 仅句柄校验后转发(`build_temp/ghidra-out/SetParamValue.c`) |
+| 结果 | `ModuleResultPublisher` 按 `IMVS_MODULE_RESULT_INFO_EX` 组包；`RelocateResultPointers` 同时重定位 chunk 内 `pData` | 类型码 1=int/2=float/3=string/4=image(`ModuleResultManager.cs:189/220/252`)、图像值名 `Image/Width/Height/PixelFormat`(:260-271)、chunk `nUseRealData=1`(`ModuleManager.LargeObject:594-599`) |
+| 工具 | Blob 三件套照抄移植（4 类，只改命名空间）；`ImageSourceExecutor` / `BlobFindExecutor` 托管执行体 | `BlobFindParam.cs:1958` 输入端口 `InImage/InImageWidth/InImageHeight/InImagePixelFormat`；`IMVSBlobFindModuTool : VmModule` |
+
+二、实测结果（`tests/PlatformModuleProbe`，真实标定图 `D:\MyWork\测试图片\标定\1.jpg`）
+
+```
+[probe] 流程 pid=10000 模块数=2 名称=ImageSourceModule,IMVSBlobFindModu connect=0 listCode=0 exec=0 order=上游→下游 callback=True
+[probe] 联调 图像源=1280x960 blobNum=998 areas=718420,11,2,3,...
+[probe] RESULT=PASS ... process=True chain=True
+```
+
+- UI Release 构建 0 错误（`dotnet build src\UI\SunEyeVision.UI.csproj -c Release --no-restore`）。
+- 探针构建需加 `-p:SunEyeVisionSkipPayloadSeal=true`，产物在 `Release\_validation\bin\PlatformModuleProbe\Release`。
+
+三、未做/未验（不当作已实现）
+
+1. 执行体是联调口径：`ImageSourceExecutor` 只读本地图并统一输出 Mono8，相机采集/多图轮播/自动播放未接；`BlobFindExecutor` 只做阈值+连通域+面积/圆度，形状筛选、掩膜、ROI、二值图输出未接，算法完整语义仍待按原厂对齐。
+2. `IMVS_ContinousRunStart_V30` 用后台线程实现，未做实机连续运行验收；`IntervalMs` 未设置时取参数页表单初值 100ms。
+3. 图像格式只支持 Mono8 链路；`PixelFormat` 非 17301505 时 Blob 执行体直接返回 `IMVS_EC_PARAM`。
+4. 结果值未覆盖图形类（`RectI`/`RectBox`/`PointF` 等）与 `pChunkValue`；`QueryModuleRunningState` 字段取中性值（推断）。
+5. 真实工具窗口（`ParamsTabControlBase`）仍未接线，双击节点打开的仍是自研 `RuntimeToolEditorWindow`。
+
 **2026-12-01 沟通基线（提交前状态）**：
 
 一、K1 已落地并构建通过

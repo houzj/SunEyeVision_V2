@@ -11,7 +11,7 @@ using SunEyeVision.SourceCommon.Localization;
 using SunEyeVision.SourceCommon.Log;
 using SunEyeVision.SourceCommon.UtilSpace;
 using SunEyeVision.SourceCommon.PlatformSDKCS;
-using SunEyeVision.SourceCommon.VMUtility.SingleInstance;
+using SunEyeVision.SourceCommon.Utility.SingleInstance;
 using SunEyeVision.SourceContracts;
 
 namespace SunEyeVision.SourceModel.Model;

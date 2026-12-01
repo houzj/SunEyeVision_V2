@@ -5,7 +5,7 @@ using System.Windows;
 using System.Xml;
 using SunEyeVision.SourceCommon.BaseData;
 using SunEyeVision.SourceCommon.Log;
-using SunEyeVision.SourceCommon.VMUtility.SingleInstance;
+using SunEyeVision.SourceCommon.Utility.SingleInstance;
 
 namespace SunEyeVision.SourceCommon.ColorFun;
 

@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:local="clr-namespace:SunEyeVision.SourceCommon.Controls" xmlns:convert="clr-namespace:SunEyeVision.SourceCommon.VMUtility.Convert">
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:local="clr-namespace:SunEyeVision.SourceCommon.Controls" xmlns:convert="clr-namespace:SunEyeVision.SourceCommon.Utility.Convert">
   <convert:OrMultiValueConvertor x:Key="OrConverter" />
   <Style x:Key="{x:Type local:EditableTextBlock}" TargetType="{x:Type local:EditableTextBlock}">
     <Setter Property="Template">

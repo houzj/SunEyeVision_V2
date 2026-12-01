@@ -6,8 +6,8 @@ using SunEyeVision.SourceCommon.DirectoryBrowser;
 using Microsoft.Win32;
 using SunEyeVision.SourceCommon.Mvvm.Commands;
 using SunEyeVision.SourceCommon.Controls;
-using SunEyeVision.SourceCommon.VMUtility;
-using SunEyeVision.SourceCommon.VMUtility.SingleInstance;
+using SunEyeVision.SourceCommon.Utility;
+using SunEyeVision.SourceCommon.Utility.SingleInstance;
 using DelegateCommand = SunEyeVision.SourceCommon.Mvvm.Commands.DelegateCommand;
 using SunEyeVision.SourceContracts;
 

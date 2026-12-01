@@ -29,26 +29,8 @@ public static partial class PlatformKernel
 	/// <summary>未实现：原厂内核导出 <c>IMVS_GetPlatformDetailedInfo</c>。</summary>
 	public static int IMVS_GetPlatformDetailedInfo(IntPtr handle, IntPtr pstPlatformDetailedInfo) => throw KernelNotSupportedException.For(nameof(IMVS_GetPlatformDetailedInfo));
 
-	/// <summary>未实现：原厂内核导出 <c>IMVS_SubscribeResultEx</c>。</summary>
-	public static int IMVS_SubscribeResultEx(IntPtr handle, IntPtr pstSubscribeInfo) => throw KernelNotSupportedException.For(nameof(IMVS_SubscribeResultEx));
-
-	/// <summary>未实现：原厂内核导出 <c>IMVS_UnSubscribeResultEx</c>。</summary>
-	public static int IMVS_UnSubscribeResultEx(IntPtr handle, IntPtr pstSubscribeInfo) => throw KernelNotSupportedException.For(nameof(IMVS_UnSubscribeResultEx));
-
-	/// <summary>未实现：原厂内核导出 <c>IMVS_StopExecute_V30</c>。</summary>
-	public static int IMVS_StopExecute_V30(IntPtr handle, uint nProcessID, uint nWaitTime) => throw KernelNotSupportedException.For(nameof(IMVS_StopExecute_V30));
-
 	/// <summary>未实现：原厂内核导出 <c>IMVS_StopExecute</c>。</summary>
 	public static int IMVS_StopExecute(IntPtr handle, uint nWaitTime) => throw KernelNotSupportedException.For(nameof(IMVS_StopExecute));
-
-	/// <summary>未实现：原厂内核导出 <c>IMVS_ConnectOneModule</c>。</summary>
-	public static int IMVS_ConnectOneModule(IntPtr handle, uint nPreModuleId, uint nNextModuleId) => throw KernelNotSupportedException.For(nameof(IMVS_ConnectOneModule));
-
-	/// <summary>未实现：原厂内核导出 <c>IMVS_DisConnectOneModule</c>。</summary>
-	public static int IMVS_DisConnectOneModule(IntPtr handle, uint nPreModuleId, uint nNextModuleId) => throw KernelNotSupportedException.For(nameof(IMVS_DisConnectOneModule));
-
-	/// <summary>未实现：原厂内核导出 <c>IMVS_CloseOneModule</c>。</summary>
-	public static int IMVS_CloseOneModule(IntPtr handle, uint nModuleId) => throw KernelNotSupportedException.For(nameof(IMVS_CloseOneModule));
 
 	/// <summary>未实现：原厂内核导出 <c>IMVS_EnableModule</c>。</summary>
 	public static int IMVS_EnableModule(IntPtr handle, uint nModuleID, uint nEnableFlag = 0u) => throw KernelNotSupportedException.For(nameof(IMVS_EnableModule));
@@ -68,38 +50,11 @@ public static partial class PlatformKernel
 	/// <summary>未实现：原厂内核导出 <c>IMVS_GetAllModuleList</c>。</summary>
 	public static int IMVS_GetAllModuleList(IntPtr handle, IntPtr pstModuleInfoList) => throw KernelNotSupportedException.For(nameof(IMVS_GetAllModuleList));
 
-	/// <summary>未实现：原厂内核导出 <c>IMVS_GetModuleListInProcess</c>。</summary>
-	public static int IMVS_GetModuleListInProcess(IntPtr handle, uint nProcessID, IntPtr pstModuleInfoList) => throw KernelNotSupportedException.For(nameof(IMVS_GetModuleListInProcess));
-
-	/// <summary>未实现：原厂内核导出 <c>IMVS_ExecuteOnce_V30</c>。</summary>
-	public static int IMVS_ExecuteOnce_V30(IntPtr handle, uint nProcessID, string strCommand, bool bIsP2P = false) => throw KernelNotSupportedException.For(nameof(IMVS_ExecuteOnce_V30));
-
-	/// <summary>未实现：原厂内核导出 <c>IMVS_ContinousRunStart_V30</c>。</summary>
-	public static int IMVS_ContinousRunStart_V30(IntPtr handle, uint nProcessID) => throw KernelNotSupportedException.For(nameof(IMVS_ContinousRunStart_V30));
-
 	/// <summary>未实现：原厂内核导出 <c>IMVS_CloseSolution</c>。</summary>
 	public static int IMVS_CloseSolution(IntPtr handle) => throw KernelNotSupportedException.For(nameof(IMVS_CloseSolution));
 
-	/// <summary>未实现：原厂内核导出 <c>IMVS_SetContinousRunInterval</c>。</summary>
-	public static int IMVS_SetContinousRunInterval(IntPtr handle, uint millSecond) => throw KernelNotSupportedException.For(nameof(IMVS_SetContinousRunInterval));
-
-	/// <summary>未实现：原厂内核导出 <c>IMVS_SetContinousRunInterval_V30</c>。</summary>
-	public static int IMVS_SetContinousRunInterval_V30(IntPtr handle, uint processID, uint millSecond) => throw KernelNotSupportedException.For(nameof(IMVS_SetContinousRunInterval_V30));
-
-	/// <summary>未实现：原厂内核导出 <c>IMVS_GetProcContinousRunInterval</c>。</summary>
-	public static int IMVS_GetProcContinousRunInterval(IntPtr handle, uint processID, ref uint millSecond) => throw KernelNotSupportedException.For(nameof(IMVS_GetProcContinousRunInterval));
-
-	/// <summary>未实现：原厂内核导出 <c>IMVS_SelfExecuteOneModule</c>。</summary>
-	public static int IMVS_SelfExecuteOneModule(IntPtr handle, uint nModuleId) => throw KernelNotSupportedException.For(nameof(IMVS_SelfExecuteOneModule));
-
-	/// <summary>未实现：原厂内核导出 <c>IMVS_SyncSelfExecuteOneModule</c>。</summary>
-	public static int IMVS_SyncSelfExecuteOneModule(IntPtr handle, uint nModuleId) => throw KernelNotSupportedException.For(nameof(IMVS_SyncSelfExecuteOneModule));
-
 	/// <summary>未实现：原厂内核导出 <c>IMVS_GetLastError</c>。</summary>
 	public static string IMVS_GetLastError() => throw KernelNotSupportedException.For(nameof(IMVS_GetLastError));
-
-	/// <summary>未实现：原厂内核导出 <c>IMVS_AddOneModule</c>。</summary>
-	public static int IMVS_AddOneModule(IntPtr handle, ref ImvsSdkDefine.IMVS_SYNC_ADD_ONE_MODULE_INFO pstSyncAddModuInput, ref ImvsSdkDefine.IMVS_MODULE_INFO pstModuleInfo) => throw KernelNotSupportedException.For(nameof(IMVS_AddOneModule));
 
 	/// <summary>未实现：原厂内核导出 <c>IMVS_CtrlCallBackModuResult</c>。</summary>
 	public static int IMVS_CtrlCallBackModuResult(IntPtr handle, uint nModuleID, uint nCallbackStatus) => throw KernelNotSupportedException.For(nameof(IMVS_CtrlCallBackModuResult));
@@ -149,23 +104,8 @@ public static partial class PlatformKernel
 	/// <summary>未实现：原厂内核导出 <c>IMVS_StartGlobalScript</c>。</summary>
 	public static int IMVS_StartGlobalScript(IntPtr handle, uint nTransDataSize, IntPtr strTransData) => throw KernelNotSupportedException.For(nameof(IMVS_StartGlobalScript));
 
-	/// <summary>未实现：原厂内核导出 <c>IMVS_SetParamValueForImageSource</c>。</summary>
-	public static int IMVS_SetParamValueForImageSource(IntPtr handle, uint nModuleID, string strName, string strPath) => throw KernelNotSupportedException.For(nameof(IMVS_SetParamValueForImageSource));
-
 	/// <summary>未实现：原厂内核导出 <c>IMVS_GetBinaryDataEx</c>。</summary>
 	public static int IMVS_GetBinaryDataEx(IntPtr handle, uint nModuleID, ref ImvsSdkDefine.IMVS_GET_BINARY_DATA_INFO strValue, uint nRecvWaitTime) => throw KernelNotSupportedException.For(nameof(IMVS_GetBinaryDataEx));
-
-	/// <summary>未实现：原厂内核导出 <c>IMVS_AddOneProcess</c>。</summary>
-	public static int IMVS_AddOneProcess(IntPtr handle, string strDisplayName, ref ImvsSdkDefine.IMVS_PROCESS_INFO pstPrcInfo) => throw KernelNotSupportedException.For(nameof(IMVS_AddOneProcess));
-
-	/// <summary>未实现：原厂内核导出 <c>IMVS_SetProcName</c>。</summary>
-	public static int IMVS_SetProcName(IntPtr handle, uint nModuleID, string strName) => throw KernelNotSupportedException.For(nameof(IMVS_SetProcName));
-
-	/// <summary>未实现：原厂内核导出 <c>IMVS_DeleteOneProcess</c>。</summary>
-	public static int IMVS_DeleteOneProcess(IntPtr handle, uint nProcessID) => throw KernelNotSupportedException.For(nameof(IMVS_DeleteOneProcess));
-
-	/// <summary>未实现：原厂内核导出 <c>IMVS_AddOneModuleWithProcId</c>。</summary>
-	public static int IMVS_AddOneModuleWithProcId(IntPtr handle, string strModuleName, uint nProcessID) => throw KernelNotSupportedException.For(nameof(IMVS_AddOneModuleWithProcId));
 
 	/// <summary>未实现：原厂内核导出 <c>IMVS_GetTakeoverStatus</c>。</summary>
 	public static int IMVS_GetTakeoverStatus(IntPtr handle, ref ImvsSdkDefine.IMVS_STATUS_TAKEOVER_INFO stTakeoverInfo) => throw KernelNotSupportedException.For(nameof(IMVS_GetTakeoverStatus));
@@ -278,15 +218,6 @@ public static partial class PlatformKernel
 	/// <summary>未实现：原厂内核导出 <c>IMVS_SetMaxModuleNum</c>。</summary>
 	public static int IMVS_SetMaxModuleNum(IntPtr handle, uint pnMaxModuleNum) => throw KernelNotSupportedException.For(nameof(IMVS_SetMaxModuleNum));
 
-	/// <summary>未实现：原厂内核导出 <c>IMVS_CheckUIParamExist</c>。</summary>
-	public static int IMVS_CheckUIParamExist(IntPtr handle, uint nObjectID, string strParamName) => throw KernelNotSupportedException.For(nameof(IMVS_CheckUIParamExist));
-
-	/// <summary>未实现：原厂内核导出 <c>IMVS_SetUIParamValue</c>。</summary>
-	public static int IMVS_SetUIParamValue(IntPtr handle, uint nObjectID, string strParamName, IntPtr pData, uint nDataLen, uint nRecvWaitTime) => throw KernelNotSupportedException.For(nameof(IMVS_SetUIParamValue));
-
-	/// <summary>未实现：原厂内核导出 <c>IMVS_GetUIParamValueByKey</c>。</summary>
-	public static int IMVS_GetUIParamValueByKey(IntPtr handle, uint nObjectID, string strParamName, ref IntPtr pData, ref uint nDataLen, uint nRecvWaitTime) => throw KernelNotSupportedException.For(nameof(IMVS_GetUIParamValueByKey));
-
 	/// <summary>未实现：原厂内核导出 <c>IMVS_GetUIParamValueByObject</c>。</summary>
 	public static int IMVS_GetUIParamValueByObject(IntPtr handle, uint nObjectID, ref IntPtr pUIObjParamInfoList) => throw KernelNotSupportedException.For(nameof(IMVS_GetUIParamValueByObject));
 
@@ -317,11 +248,6 @@ public static partial class PlatformKernel
 	/// <summary>未实现：原厂内核导出 <c>IMVS_KeepModuleLastResult</c>。</summary>
 	public static int IMVS_KeepModuleLastResult(IntPtr handle, uint nModuleID, bool bIsUnchanged) => throw KernelNotSupportedException.For(nameof(IMVS_KeepModuleLastResult));
 
-	/// <summary>未实现：原厂内核导出 <c>IMVS_QueryModuleRunningState</c>。</summary>
-	public static int IMVS_QueryModuleRunningState(IntPtr handle, ref ImvsSdkDefine.IMVS_MODULE_ID_LIST pastModuleId, ref IntPtr pQueryModuStaInfoList) => throw KernelNotSupportedException.For(nameof(IMVS_QueryModuleRunningState));
-
-	/// <summary>未实现：原厂内核导出 <c>IMVS_QueryModuleHistoryResult</c>。</summary>
-	public static int IMVS_QueryModuleHistoryResult(IntPtr handle, uint nModuleID, int nIndex, uint nRequestNum, ref IntPtr pQueryModuResInfoList, bool bResBuffFirst, bool bNeedImage, bool bUseResStructMap, bool bQueryByRunCount, uint nRunCount) => throw KernelNotSupportedException.For(nameof(IMVS_QueryModuleHistoryResult));
 
 	/// <summary>未实现：原厂内核导出 <c>IMVS_GetDataForExportOperator</c>。</summary>
 	public static int IMVS_GetDataForExportOperator(IntPtr handle, ref ImvsSdkDefine.IMVS_MODULE_ID_LIST pastModuleId, IntPtr pDataBuff, uint nBuffSize, ref uint nDataLen) => throw KernelNotSupportedException.For(nameof(IMVS_GetDataForExportOperator));
@@ -335,23 +261,8 @@ public static partial class PlatformKernel
 	/// <summary>未实现：原厂内核导出 <c>IMVS_ImportModuleDataEx</c>。</summary>
 	public static int IMVS_ImportModuleDataEx(IntPtr handle, ref ImvsSdkDefine.IMVS_IMPORT_MODULE_DATA_INFO pstModuImportData, ref ImvsSdkDefine.IMVS_MODULE_INFO pstModuleInfo) => throw KernelNotSupportedException.For(nameof(IMVS_ImportModuleDataEx));
 
-	/// <summary>未实现：原厂内核导出 <c>IMVS_SetInputInt</c>。</summary>
-	public static int IMVS_SetInputInt(IntPtr handle, uint nModuleID, ref ImvsSdkDefine.IMVS_INPUT_INT_LIST_INFO pstIntListInfo) => throw KernelNotSupportedException.For(nameof(IMVS_SetInputInt));
-
-	/// <summary>未实现：原厂内核导出 <c>IMVS_SetInputFloat</c>。</summary>
-	public static int IMVS_SetInputFloat(IntPtr handle, uint nModuleID, ref ImvsSdkDefine.IMVS_INPUT_FLOAT_LIST_INFO pstFloatListInfo) => throw KernelNotSupportedException.For(nameof(IMVS_SetInputFloat));
-
-	/// <summary>未实现：原厂内核导出 <c>IMVS_SetInputString</c>。</summary>
-	public static int IMVS_SetInputString(IntPtr handle, uint nModuleID, ref ImvsSdkDefine.IMVS_INPUT_STRING_LIST_INFO pstStringListInfo) => throw KernelNotSupportedException.For(nameof(IMVS_SetInputString));
-
-	/// <summary>未实现：原厂内核导出 <c>IMVS_SetInputImage</c>。</summary>
-	public static int IMVS_SetInputImage(IntPtr handle, uint nModuleID, ref ImvsSdkDefine.IMVS_MODULE_INPUT_DATA_INFO pstImageInfo) => throw KernelNotSupportedException.For(nameof(IMVS_SetInputImage));
-
 	/// <summary>未实现：原厂内核导出 <c>IMVS_SetInputPointset</c>。</summary>
 	public static int IMVS_SetInputPointset(IntPtr handle, uint nModuleID, ref ImvsSdkDefine.IMVS_MODULE_INPUT_DATA_INFO pstPointsetInfo) => throw KernelNotSupportedException.For(nameof(IMVS_SetInputPointset));
-
-	/// <summary>未实现：原厂内核导出 <c>IMVS_SetInputBytes</c>。</summary>
-	public static int IMVS_SetInputBytes(IntPtr handle, uint nModuleID, ref ImvsSdkDefine.IMVS_MODULE_INPUT_DATA_INFO pstBytesInfo) => throw KernelNotSupportedException.For(nameof(IMVS_SetInputBytes));
 
 	/// <summary>未实现：原厂内核导出 <c>IMVS_DeleteUIParamValue</c>。</summary>
 	public static int IMVS_DeleteUIParamValue(IntPtr handle, uint nObjectID, string strParamName, uint nBlurDelete) => throw KernelNotSupportedException.For(nameof(IMVS_DeleteUIParamValue));
@@ -475,9 +386,6 @@ public static partial class PlatformKernel
 
 	/// <summary>未实现：原厂内核导出 <c>IMVS_DeleteDynamicRelateUIParamValue</c>。</summary>
 	public static int IMVS_DeleteDynamicRelateUIParamValue(IntPtr handle, uint nObjectId, string strName, ImvsSdkDefine.IMVS_FUZZY_MATCH eFuzzyMatchType, string strOptionalParam) => throw KernelNotSupportedException.For(nameof(IMVS_DeleteDynamicRelateUIParamValue));
-
-	/// <summary>未实现：原厂内核导出 <c>IMVS_ReleaseDynamicMemory</c>。</summary>
-	public static int IMVS_ReleaseDynamicMemory(IntPtr handle, ImvsSdkDefine.IMVS_RELEASE_MEMORY_TYPE eMemType, IntPtr pData) => throw KernelNotSupportedException.For(nameof(IMVS_ReleaseDynamicMemory));
 
 	/// <summary>未实现：原厂内核导出 <c>IMVS_CheckDataEncryptByDongle</c>。</summary>
 	public static int IMVS_CheckDataEncryptByDongle(IntPtr handle, IntPtr pData, uint nDataLen, ref bool bIsEncrypted) => throw KernelNotSupportedException.For(nameof(IMVS_CheckDataEncryptByDongle));

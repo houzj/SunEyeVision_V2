@@ -19,7 +19,7 @@ using ICSharpCode.AvalonEdit.Document;
 using SunEyeVision.Plugin.Wpf.Native.Input.GlobalScript.CodeCompletion;
 using SunEyeVision.SourceCommon.Controls;
 using SunEyeVision.SourceCommon.PlatformSDKCS;
-using SunEyeVision.SourceCommon.VMUtility.SingleInstance;
+using SunEyeVision.SourceCommon.Utility.SingleInstance;
 
 namespace SunEyeVision.Plugin.Wpf.Native.Input.GlobalScript;
 

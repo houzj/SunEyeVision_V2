@@ -1,6 +1,6 @@
 using System.IO;
 using System.Xml;
-using SunEyeVision.SourceCommon.VMUtility.SingleInstance;
+using SunEyeVision.SourceCommon.Utility.SingleInstance;
 
 namespace SunEyeVision.SourceCommon.Data;
 

@@ -98,6 +98,10 @@
     <!-- 原厂语言字典：AppLocalizationService 按 <exe>/Lang/<culture>.xaml 加载，菜单/参数页文字走它翻译。 -->
     <Content Include="..\Plugin.Wpf\Themes\Native\Localization\zh-cn.xaml" Link="Lang\zh-cn.xaml" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
     <Content Include="..\Plugin.Wpf\Themes\Native\Localization\en-us.xaml" Link="Lang\en-us.xaml" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <!-- 原厂标题栏工具按钮图标：MenuItem 的 ImageEnablePath 以 pack://SiteOfOrigin 指向 <exe>/Resources/ToolBar，
+         属外置文件而非程序集资源，必须按原路径复制到输出目录。 -->
+    <Content Include="Resources\ToolBar\*.png" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <Resource Remove="Resources\ToolBar\*.png" />
     <!-- 原厂主窗菜单定义（TitleMenueItemData.loadXml 读 Resources\MenuItems.xml） -->
     <Content Include="..\Plugin.Wpf\Controls\Native\Shell\NativeData\MenuItems.xml" Link="Resources\MenuItems.xml" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
   </ItemGroup>

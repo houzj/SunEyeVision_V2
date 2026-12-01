@@ -73,6 +73,12 @@ public static partial class PlatformKernel
 		/// <summary>是否已上报 Group IO。</summary>
 		public bool HasGroupIo;
 
+		/// <summary>容器与关联模块的绑定（<c>IMVS_AddContainerRelateModule</c>/<c>IMVS_GetContainerRelateModuleInfo</c>）。</summary>
+		public ImvsSdkDefine.IMVS_CONTAINER_RELATE_MODULE_INFO ContainerRelate;
+
+		/// <summary>是否已设置容器关联。</summary>
+		public bool HasContainerRelate;
+
 		public string ModuleGuid = string.Empty;
 
 		public int ExecuteCount;

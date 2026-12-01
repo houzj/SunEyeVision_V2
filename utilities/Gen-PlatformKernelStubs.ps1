@@ -39,7 +39,7 @@ $Implemented = @(
     'IMVS_SetProcRunParam', 'IMVS_GetProcRunParam', 'IMVS_SetProcedureWaitTime', 'IMVS_GetProcedureWaitTime',
     'IMVS_SetProcedureIO', 'IMVS_GetAllExecutableProcedure',
     'IMVS_GetFirstLayerModuleTree', 'IMVS_SetGroupIO', 'IMVS_GetMultiModuEnableState',
-    'IMVS_GetMultiModuleConnect'
+    'IMVS_GetMultiModuleConnect', 'IMVS_AddContainerRelateModule', 'IMVS_GetContainerRelateModuleInfo'
 )
 
 if (-not (Test-Path $nativePath)) {

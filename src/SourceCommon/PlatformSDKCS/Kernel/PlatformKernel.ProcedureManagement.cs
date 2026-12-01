@@ -381,6 +381,58 @@ public static partial class PlatformKernel
 	}
 
 	/// <summary>
+	/// 设置容器（Group/流程）与关联模块的绑定（<c>ProcessManager.AddContainerRelateModule</c>，<c>ProcessManager.cs:775-779</c>）。
+	/// </summary>
+	public static int IMVS_AddContainerRelateModule(IntPtr handle, ref ImvsSdkDefine.IMVS_CONTAINER_RELATE_MODULE_INFO pstRelateModuleInfo)
+	{
+		if (!HandleExists(handle))
+		{
+			return ImvsSdkDefine.IMVS_EC_INVALID_HANDLE;
+		}
+		lock (Sync)
+		{
+			if (!Modules.TryGetValue(pstRelateModuleInfo.nContainerModuleId, out KernelModule container))
+			{
+				return ImvsSdkDefine.IMVS_EC_MODULE_NOT_FOUND;
+			}
+			container.ContainerRelate = pstRelateModuleInfo;
+			container.HasContainerRelate = true;
+		}
+		return IMVS_OK;
+	}
+
+	/// <summary>
+	/// 取容器与关联模块的绑定（<c>ProcessManager.GetContainerRelateModule</c>，<c>ProcessManager.cs:781-785</c>）。
+	/// 未设置时返回全零结构（<c>nRelateModuleId=0</c> 表示无关联），而不是抛“未实现”。
+	/// </summary>
+	public static int IMVS_GetContainerRelateModuleInfo(IntPtr handle, ref ImvsSdkDefine.IMVS_CONTAINER_RELATE_MODULE_INFO pstRelateModuleInfo)
+	{
+		if (!HandleExists(handle))
+		{
+			return ImvsSdkDefine.IMVS_EC_INVALID_HANDLE;
+		}
+		lock (Sync)
+		{
+			if (Modules.TryGetValue(pstRelateModuleInfo.nContainerModuleId, out KernelModule container) && container.HasContainerRelate)
+			{
+				pstRelateModuleInfo = container.ContainerRelate;
+				return IMVS_OK;
+			}
+		}
+		pstRelateModuleInfo = new ImvsSdkDefine.IMVS_CONTAINER_RELATE_MODULE_INFO
+		{
+			nContainerModuleType = pstRelateModuleInfo.nContainerModuleType,
+			nContainerModuleId = pstRelateModuleInfo.nContainerModuleId,
+			nRelateModuleType = 0,
+			strRelateModuleDefaultName = StringUtil.UTF8GetFixLenBytes(string.Empty, 256),
+			nRelateModuleId = 0,
+			strRelateModuleName = StringUtil.UTF8GetFixLenBytes(string.Empty, 256),
+			nReserved = new uint[4]
+		};
+		return IMVS_OK;
+	}
+
+	/// <summary>
 	/// 取可执行流程列表（<c>SolutionManager.GetAllExecutableProcedure</c>，<c>SolutionManager.cs:800-830</c>）。
 	/// 语义：未被屏蔽的流程。
 	/// </summary>

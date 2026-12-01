@@ -318,12 +318,6 @@ public static partial class PlatformKernel
 	/// <summary>未实现：原厂内核导出 <c>IMVS_DeleteDynamicRelateUIParamValue</c>。</summary>
 	public static int IMVS_DeleteDynamicRelateUIParamValue(IntPtr handle, uint nObjectId, string strName, ImvsSdkDefine.IMVS_FUZZY_MATCH eFuzzyMatchType, string strOptionalParam) => throw KernelNotSupportedException.For(nameof(IMVS_DeleteDynamicRelateUIParamValue));
 
-	/// <summary>未实现：原厂内核导出 <c>IMVS_AddContainerRelateModule</c>。</summary>
-	public static int IMVS_AddContainerRelateModule(IntPtr handle, ref ImvsSdkDefine.IMVS_CONTAINER_RELATE_MODULE_INFO pstRelateModuleInfo) => throw KernelNotSupportedException.For(nameof(IMVS_AddContainerRelateModule));
-
-	/// <summary>未实现：原厂内核导出 <c>IMVS_GetContainerRelateModuleInfo</c>。</summary>
-	public static int IMVS_GetContainerRelateModuleInfo(IntPtr handle, ref ImvsSdkDefine.IMVS_CONTAINER_RELATE_MODULE_INFO pstRelateModuleInfo) => throw KernelNotSupportedException.For(nameof(IMVS_GetContainerRelateModuleInfo));
-
 	/// <summary>未实现：原厂内核导出 <c>IMVS_SetVarReportState</c>。</summary>
 	public static int IMVS_SetVarReportState(IntPtr handle, uint nModuleID, int nState) => throw KernelNotSupportedException.For(nameof(IMVS_SetVarReportState));
 

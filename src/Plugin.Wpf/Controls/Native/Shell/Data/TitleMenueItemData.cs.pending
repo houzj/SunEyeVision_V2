@@ -1,3 +1,4 @@
+using MainWindow = SunEyeVision.Plugin.Wpf.Native.Input.GlobalScript.MainWindow;
 using DelegateCommand = SunEyeVision.SourceCommon.Mvvm.Commands.DelegateCommand;
 using System;
 using System.Collections;
@@ -17,7 +18,7 @@ using System.Windows.Input;
 using SunEyeVision.SourceCommon.ColorFun;
 using SunEyeVision.SourceCommon.Data;
 using SunEyeVision.SourceCommon.ErrorCodes;
-using Apps.Json;
+
 using SunEyeVision.SourceCommon.GateWay.Localization;
 using SunEyeVision.SourceCommon.Log;
 using SunEyeVision.SourceCommon.PcUI;
@@ -29,7 +30,7 @@ using SunEyeVision.Plugin.Wpf.Native.Shell.FrontendDesign;
 using SunEyeVision.Plugin.Wpf.Native.Shell.FrontendDesign;
 using SunEyeVision.Plugin.Wpf.Native.Shell.FrontendDesign;
 using SunEyeVision.Plugin.Wpf.Native.Shell.FrontendDesign;
-using SunEyeVision.Plugin.Wpf.Native.Shell.Unmigrated.GlobalScriptUI;
+using SunEyeVision.Plugin.Wpf.Native.Input.GlobalScript;
 using SunEyeVision.SourceCommon.Mvvm.Commands;
 using SunEyeVision.Plugin.Wpf.Native.Input.PasswordWindowUI;
 using SunEyeVision.SourceCommon.VersionControl;

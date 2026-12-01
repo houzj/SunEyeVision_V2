@@ -1,3 +1,5 @@
+using AppData = SunEyeVision.Plugin.Wpf.Native.Shell.AppData.AppData;
+using EndEventArgs = SunEyeVision.SourceContracts.EndEventArgs;
 using DelegateCommand = SunEyeVision.SourceCommon.Mvvm.Commands.DelegateCommand;
 using System;
 using System.Collections.Generic;

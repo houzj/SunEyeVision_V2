@@ -51,16 +51,26 @@ $map['using VisionMaster.Project;'] = 'using SunEyeVision.Plugin.Wpf.Native.Shel
 $map['using VisionMasterMain.AppMainWindow;'] = 'using SunEyeVision.Plugin.Wpf.Native.Shell.Views.AppMainWindow;'
 $map['using VisionMasterMain;'] = 'using SunEyeVision.Plugin.Wpf.Native.Shell.Views;'
 # 未迁移子功能（占位类型集中在本方 Unmigrated 命名空间，见 UnmigratedSeams.cs）
-$map['using GlobalScriptUI;'] = 'using SunEyeVision.Plugin.Wpf.Native.Shell.Unmigrated.GlobalScriptUI;'
+$map['using GlobalScriptUI;'] = 'using SunEyeVision.Plugin.Wpf.Native.Input.GlobalScript;'
 $map['using ModuleParamTool;'] = 'using SunEyeVision.Plugin.Wpf.Native.Shell.Unmigrated.ModuleParamTool;'
 $map['using VM.CalibGuide;'] = 'using SunEyeVision.Plugin.Wpf.Native.Shell.Unmigrated.CalibGuide;'
 $map['using VM.WatchDog;'] = 'using SunEyeVision.Plugin.Wpf.Native.Shell.Unmigrated.WatchDog;'
 $map['using TaskScheduler;'] = 'using SunEyeVision.Plugin.Wpf.Native.Shell.Unmigrated.TaskScheduler;'
+# 原厂 Apps.Json 是内嵌 Json.NET 副本，本方无对应；全批仅一处只读解析，转正时改 System.Text.Json.JsonDocument
+$map['using Apps.Json;'] = ''
 
 $nsMap = [ordered]@{}
 $nsMap['namespace VisionMaster.AppMainWindow;'] = 'namespace SunEyeVision.Plugin.Wpf.Native.Shell.Data.AppMainWindow;'
 $nsMap['namespace VisionMaster.Project;'] = 'namespace SunEyeVision.Plugin.Wpf.Native.Shell.Data.Project;'
 $nsMap['namespace VisionMaster;'] = 'namespace SunEyeVision.Plugin.Wpf.Native.Shell.Data;'
+
+# 同名类型消歧义别名（原厂分处两个程序集，合并到一个程序集后简单名会 CS0104）
+$alias = @{
+    'MainWindowData'       = @('using AppData = SunEyeVision.Plugin.Wpf.Native.Shell.AppData.AppData;',
+                               'using EndEventArgs = SunEyeVision.SourceContracts.EndEventArgs;')
+    'AccessManagerHelper'  = @('using MainWindow = SunEyeVision.Plugin.Wpf.Native.Shell.Views.MainWindow;')
+    'TitleMenueItemData'   = @('using MainWindow = SunEyeVision.Plugin.Wpf.Native.Input.GlobalScript.MainWindow;')
+}
 
 $names = @('MainWindowData', 'TitleMenueItemData', 'SolutionItemsData', 'SolItem', 'SoftWareData',
            'AccessManagerHelper', 'AccessInfo', 'CPURelateInfo', 'ExternTitleMenueItemData',
@@ -76,6 +86,9 @@ foreach ($name in $names) {
     foreach ($key in $nsMap.Keys) { $text = $text.Replace($key, $nsMap[$key]) }
     if ($text.Contains('DelegateCommand')) {
         $text = 'using DelegateCommand = SunEyeVision.SourceCommon.Mvvm.Commands.DelegateCommand;' + $nl + $text
+    }
+    if ($alias.ContainsKey($name)) {
+        $text = (($alias[$name] -join $nl) + $nl) + $text
     }
     [System.IO.File]::WriteAllText((Join-Path (Get-Location) (Join-Path $dst "$name.cs")), $text, $utf8)
     Write-Output "generated: $name"

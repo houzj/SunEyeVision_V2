@@ -1,3 +1,4 @@
+using MainWindow = SunEyeVision.Plugin.Wpf.Native.Shell.Views.MainWindow;
 using System;
 using System.Windows;
 using SunEyeVision.SourceCommon.Data;

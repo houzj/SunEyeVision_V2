@@ -172,6 +172,27 @@ public partial class App : System.Windows.Application
                 config.XmlPath = xmlPath;
                 ProbeStep("xmlPath=" + xmlPath + " exists=" + File.Exists(xmlPath));
 
+                // 诊断：手工建参数树，打印节点实际类型与属性，用于比对模板绑定（VisibilityA/CurValueA）。
+                var probeRoot = new SunEyeVision.SourceParameter.ParamTab.AlgorithmTabRoot(config);
+                ProbeStep($"tabs={probeRoot.Tabs.Count}");
+                object? firstTab = probeRoot.Tabs.Count > 0 ? probeRoot.Tabs[0] : null;
+                ProbeStep("tab-type=" + firstTab?.GetType().FullName);
+                if (firstTab != null)
+                {
+                    ProbeStep("tab-props=" + string.Join(",", firstTab.GetType().GetProperties().Select(pp => pp.Name).Take(20)));
+
+                    var cats = firstTab.GetType().GetProperty("CategorysA")?.GetValue(firstTab) as System.Collections.IEnumerable;
+                    object? firstCat = cats?.Cast<object>().FirstOrDefault();
+                    ProbeStep("cat-type=" + firstCat?.GetType().FullName);
+                    var items = firstCat?.GetType().GetProperty("Items")?.GetValue(firstCat) as System.Collections.IEnumerable;
+                    object? firstItem = items?.Cast<object>().FirstOrDefault();
+                    ProbeStep("item-type=" + firstItem?.GetType().FullName);
+                    if (firstItem != null)
+                    {
+                        ProbeStep("item-props=" + string.Join(",", firstItem.GetType().GetProperties().Select(pp => pp.Name).Take(24)));
+                    }
+                }
+
                 var window = new SunEyeVision.Plugin.Wpf.Native.Input.WorkspaceControls.ParamsConfigControlBase
                 {
                     ParamsConfig = config,

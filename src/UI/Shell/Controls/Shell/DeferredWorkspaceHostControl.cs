@@ -36,10 +36,9 @@ public sealed class DeferredWorkspaceHostControl : ContentControl
             DateTime.Now.ToString("O") + " SUNEYE_CANVAS=[" + Environment.GetEnvironmentVariable("SUNEYE_CANVAS") + "] native=" + IsNativeCanvasRequested() + Environment.NewLine);
         if (IsNativeCanvasRequested())
         {
-            var native = new SunEyeVision.Plugin.Wpf.Native.Input.WorkspaceControls.MainViewControl
-            {
-                Solution = SunEyeVision.SourceModel.Model.VmSolution.Instance
-            };
+            // S2 过渡：用原厂式工作区宿主（VmMainViewConfigControl → MainViewControl）替换可见内容，
+            // 自研控件仍初始化，保证 GetCurrentWorkflowCanvas 等宿主 API 可用。
+            var native = new SunEyeVision.Plugin.Wpf.Native.Input.WorkspaceControls.VmMainViewConfigControl();
             Content = native;
         }
     }

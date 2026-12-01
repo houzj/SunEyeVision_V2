@@ -71,8 +71,9 @@ internal static class Program
             var gapsOk = VerifyKernelGaps();
             var persistOk = VerifySolutionPersistence();
             var processMgmtOk = VerifyProcessManagement();
-            var ok = tabs > 0 && buttons > 0 && runOk && addOk && resultOk && mapOk && toolOk && processOk && chainOk && gapsOk && persistOk && processMgmtOk;
-            Console.WriteLine($"[probe] RESULT={(ok ? "PASS" : "FAIL")} tabs={tabs} buttons={buttons} selfExecute={runOk} addModule={addOk} result={resultOk} mapping={mapOk} tool={toolOk} process={processOk} chain={chainOk} gaps={gapsOk} persist={persistOk} procMgmt={processMgmtOk}");
+            var treeOk = VerifyModuleTree();
+            var ok = tabs > 0 && buttons > 0 && runOk && addOk && resultOk && mapOk && toolOk && processOk && chainOk && gapsOk && persistOk && processMgmtOk && treeOk;
+            Console.WriteLine($"[probe] RESULT={(ok ? "PASS" : "FAIL")} tabs={tabs} buttons={buttons} selfExecute={runOk} addModule={addOk} result={resultOk} mapping={mapOk} tool={toolOk} process={processOk} chain={chainOk} gaps={gapsOk} persist={persistOk} procMgmt={processMgmtOk} tree={treeOk}");
             return ok ? 0 : 2;
 
         }
@@ -579,6 +580,55 @@ internal static class Program
                  && stopAction == 1u && waitTime == 500u && restoredFlag == 0u;
         Console.WriteLine($"[probe] 流程管理 屏蔽={shieldCode}/{shieldedFlag} 汇总={allFlag} 排除={excluded} " +
             $"停止参数={stopAction} 等待={waitTime} 恢复={restoredFlag}");
+        return ok;
+    }
+
+    /// <summary>
+    /// 验证画布树导出：流程下第一层模块树（nObjectType=1）。
+    /// </summary>
+    private static bool VerifyModuleTree()
+    {
+        var handle = SunEyeVision.SourceCommon.PlatformSDKCS.CVmObjectBase.mhandle;
+        var procInfo = default(ImvsSdkDefine.IMVS_PROCESS_INFO);
+        if (ServerSDKAPI.IMVS_AddOneProcess(handle, "树流程", ref procInfo) != 0)
+        {
+            return false;
+        }
+        var processId = procInfo.nProcID;
+        var first = AddModuleToProcess(processId, "ImageSourceModule.dll", "图像源1");
+        var second = AddModuleToProcess(processId, "IMVSBlobFindModu.dll", "BLOB分析1");
+        if (first == 0u || second == 0u)
+        {
+            return false;
+        }
+        var treeSize = System.Runtime.InteropServices.Marshal.SizeOf(typeof(ImvsSdkDefine.IMVS_NODE_TREE_INFO));
+        var treePtr = System.Runtime.InteropServices.Marshal.AllocHGlobal(treeSize);
+        int childCount;
+        bool namesOk;
+        int wrongTypeCode;
+        int missingCode;
+        try
+        {
+            ServerSDKAPI.IMVS_GetFirstLayerModuleTree(handle, processId, 1u, treePtr);
+            var tree = (ImvsSdkDefine.IMVS_NODE_TREE_INFO)System.Runtime.InteropServices.Marshal.PtrToStructure(treePtr, typeof(ImvsSdkDefine.IMVS_NODE_TREE_INFO));
+            childCount = tree.nChildNodeNum;
+            var ids = new List<uint>();
+            for (var i = 0; i < tree.nChildNodeNum; i++)
+            {
+                ids.Add(tree.astChildNodeInfo[i].nNodeID);
+            }
+            namesOk = ids.Contains(first) && ids.Contains(second);
+            wrongTypeCode = ServerSDKAPI.IMVS_GetFirstLayerModuleTree(handle, processId, 7u, treePtr);
+            missingCode = ServerSDKAPI.IMVS_GetFirstLayerModuleTree(handle, 65000u, 1u, treePtr);
+        }
+        finally
+        {
+            System.Runtime.InteropServices.Marshal.FreeHGlobal(treePtr);
+        }
+        var ok = childCount == 2 && namesOk
+                 && wrongTypeCode == ImvsSdkDefine.IMVS_EC_PARAM
+                 && missingCode == ImvsSdkDefine.IMVS_EC_MODULE_PROCEDURE_NOT_FOUND;
+        Console.WriteLine($"[probe] 画布树 子节点={childCount} 命中={namesOk} 错类型={wrongTypeCode} 缺流程={missingCode}");
         return ok;
     }
 

@@ -149,9 +149,6 @@ public static partial class PlatformKernel
 	/// <summary>未实现：原厂内核导出 <c>IMVS_SyncImportGroupModule</c>。</summary>
 	public static int IMVS_SyncImportGroupModule(IntPtr handle, uint nProcessID, uint nGroupID, string strPath, string strPassword, uint nIdAllocateWay, ref ImvsSdkDefine.IMVS_MODULE_INFO pstModuleInfo) => throw KernelNotSupportedException.For(nameof(IMVS_SyncImportGroupModule));
 
-	/// <summary>未实现：原厂内核导出 <c>IMVS_SetGroupIO</c>。</summary>
-	public static int IMVS_SetGroupIO(IntPtr handle, IntPtr pstGroupIOInfoList) => throw KernelNotSupportedException.For(nameof(IMVS_SetGroupIO));
-
 	/// <summary>未实现：原厂内核导出 <c>IMVS_LightSaveSolution</c>。</summary>
 	public static int IMVS_LightSaveSolution(IntPtr handle, uint nRecvWaitTime) => throw KernelNotSupportedException.For(nameof(IMVS_LightSaveSolution));
 
@@ -178,9 +175,6 @@ public static partial class PlatformKernel
 
 	/// <summary>未实现：原厂内核导出 <c>IMVS_GetUIParamValueByObject</c>。</summary>
 	public static int IMVS_GetUIParamValueByObject(IntPtr handle, uint nObjectID, ref IntPtr pUIObjParamInfoList) => throw KernelNotSupportedException.For(nameof(IMVS_GetUIParamValueByObject));
-
-	/// <summary>未实现：原厂内核导出 <c>IMVS_GetFirstLayerModuleTree</c>。</summary>
-	public static int IMVS_GetFirstLayerModuleTree(IntPtr handle, uint nObjectID, uint nObjectType, IntPtr pNodeTreeInfoList) => throw KernelNotSupportedException.For(nameof(IMVS_GetFirstLayerModuleTree));
 
 	/// <summary>未实现：原厂内核导出 <c>IMVS_GetFirstLayerModuleConnect</c>。</summary>
 	public static int IMVS_GetFirstLayerModuleConnect(IntPtr handle, uint nProcessID, uint nObjectType, ref IntPtr pModuConnectInfoList) => throw KernelNotSupportedException.For(nameof(IMVS_GetFirstLayerModuleConnect));

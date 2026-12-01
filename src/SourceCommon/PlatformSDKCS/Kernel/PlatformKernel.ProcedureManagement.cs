@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Runtime.InteropServices;
 using SunEyeVision.SourceCommon.PlatformSDKCS;
 
@@ -172,6 +173,88 @@ public static partial class PlatformKernel
 			}
 			process.ProcedureIo = ioInfo;
 			process.HasProcedureIo = true;
+		}
+		return IMVS_OK;
+	}
+
+	/// <summary>
+	/// 取容器下的第一层模块树（<c>ProcessManager.GetFirstLayerModuleTree</c>，<c>ProcessManager.cs:514-531</c>）。
+	/// </summary>
+	/// <param name="nObjectType">1=流程（10000-10999）、20=Group（21000-21999、101000-105999），
+	/// 语义见 <c>ProcessManager.GetFirstLayerModuleTreeEx:534-544</c>。</param>
+	public static int IMVS_GetFirstLayerModuleTree(IntPtr handle, uint nObjectID, uint nObjectType, IntPtr pNodeTreeInfoList)
+	{
+		if (!HandleExists(handle))
+		{
+			return ImvsSdkDefine.IMVS_EC_INVALID_HANDLE;
+		}
+		if (pNodeTreeInfoList == IntPtr.Zero)
+		{
+			return ImvsSdkDefine.IMVS_EC_NULL_PTR;
+		}
+		if (nObjectType != 1u && nObjectType != 20u)
+		{
+			return ImvsSdkDefine.IMVS_EC_PARAM;
+		}
+		lock (Sync)
+		{
+			if (nObjectType == 1u && !Processes.ContainsKey(nObjectID))
+			{
+				return ImvsSdkDefine.IMVS_EC_MODULE_PROCEDURE_NOT_FOUND;
+			}
+			var tree = new ImvsSdkDefine.IMVS_NODE_TREE_INFO
+			{
+				astChildNodeInfo = new ImvsSdkDefine.IMVS_MODULE_INFO[2064]
+			};
+			int index = 0;
+			foreach (KeyValuePair<uint, KernelModule> pair in Modules)
+			{
+				KernelModule module = pair.Value;
+				if (module.ParentNodeId != nObjectID || index >= tree.astChildNodeInfo.Length)
+				{
+					continue;
+				}
+				tree.astChildNodeInfo[index] = new ImvsSdkDefine.IMVS_MODULE_INFO
+				{
+					nNodeID = pair.Key,
+					strDisplayName = StringUtil.UTF8GetFixLenBytes(module.DisplayName ?? string.Empty, 256),
+					strModuleName = StringUtil.UTF8GetFixLenBytes(module.ModuleDllName ?? string.Empty, 64),
+					nIsFatherLoop = 0u,
+					nAlgorithmInitResult = 0u,
+					nProcessID = module.ProcessId,
+					// 原厂用 nModuleType==20 判定子节点是 Group（SearchModuleModel.cs:93）。
+					nModuleType = module.ProcessId == nObjectID ? 1u : 20u,
+					strModuleGUID = StringUtil.UTF8GetFixLenBytes(module.ModuleGuid ?? string.Empty, 256),
+					nReserved = new uint[4]
+				};
+				index++;
+			}
+			tree.nChildNodeNum = index;
+			Marshal.StructureToPtr(tree, pNodeTreeInfoList, false);
+		}
+		return IMVS_OK;
+	}
+
+	/// <summary>上报 Group 模块的输入输出声明（<c>ModuleManager.SetGroupIO</c> → 本导出）。</summary>
+	public static int IMVS_SetGroupIO(IntPtr handle, IntPtr pstGroupIOInfoList)
+	{
+		if (!HandleExists(handle))
+		{
+			return ImvsSdkDefine.IMVS_EC_INVALID_HANDLE;
+		}
+		if (pstGroupIOInfoList == IntPtr.Zero)
+		{
+			return ImvsSdkDefine.IMVS_EC_NULL_PTR;
+		}
+		var ioInfo = (ImvsSdkDefine.IMVS_GROUP_IO_INFO_LIST)Marshal.PtrToStructure(pstGroupIOInfoList, typeof(ImvsSdkDefine.IMVS_GROUP_IO_INFO_LIST));
+		lock (Sync)
+		{
+			if (!Modules.TryGetValue(ioInfo.nGroupId, out KernelModule module))
+			{
+				return ImvsSdkDefine.IMVS_EC_MODULE_NOT_FOUND;
+			}
+			module.GroupIo = ioInfo;
+			module.HasGroupIo = true;
 		}
 		return IMVS_OK;
 	}

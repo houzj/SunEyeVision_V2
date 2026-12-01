@@ -67,6 +67,12 @@ public static partial class PlatformKernel
 		/// <summary>图像源当前选中的图像路径（未选中时为空）。</summary>
 		public string SelectedImagePath = string.Empty;
 
+		/// <summary>Group 模块的输入输出声明（<c>ModuleManager.SetGroupIO</c> → <c>IMVS_SetGroupIO</c>）。</summary>
+		public ImvsSdkDefine.IMVS_GROUP_IO_INFO_LIST GroupIo;
+
+		/// <summary>是否已上报 Group IO。</summary>
+		public bool HasGroupIo;
+
 		public string ModuleGuid = string.Empty;
 
 		public int ExecuteCount;

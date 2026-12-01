@@ -37,7 +37,8 @@ $Implemented = @(
     'IMVS_SaveSolution', 'IMVS_LoadSolution', 'IMVS_CloseSolution', 'IMVS_GetSolutionPath',
     'IMVS_ShieldProcess', 'IMVS_GetProcedureShieldGlobalCtrl', 'IMVS_GetAllProcedureShieldState',
     'IMVS_SetProcRunParam', 'IMVS_GetProcRunParam', 'IMVS_SetProcedureWaitTime', 'IMVS_GetProcedureWaitTime',
-    'IMVS_SetProcedureIO', 'IMVS_GetAllExecutableProcedure'
+    'IMVS_SetProcedureIO', 'IMVS_GetAllExecutableProcedure',
+    'IMVS_GetFirstLayerModuleTree', 'IMVS_SetGroupIO'
 )
 
 if (-not (Test-Path $nativePath)) {

@@ -20,6 +20,7 @@
   <ItemGroup>
     <ProjectReference Include="../SunEyeVision.Controls/SunEyeVision.Controls.csproj" />
     <ProjectReference Include="../SunEyeVision.Controls.BaseInterface/SunEyeVision.Controls.BaseInterface.csproj" />
+    <ProjectReference Include="../SunEyeVision.Controls.Wpf/SunEyeVision.Controls.Wpf.csproj" />
     <ProjectReference Include="../SunEyeVision.Controls.Interface/SunEyeVision.Controls.Interface.csproj" />
     <ProjectReference Include="../SunEyeVision.BaseControls/SunEyeVision.BaseControls.csproj" />
     <ProjectReference Include="../SunEyeVision.Controls.RenderInterface/SunEyeVision.Controls.RenderInterface.csproj" />

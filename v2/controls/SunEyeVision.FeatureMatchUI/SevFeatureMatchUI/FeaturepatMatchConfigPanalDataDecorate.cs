@@ -83,7 +83,7 @@ public class FeaturepatMatchConfigPanalDataDecorate : NotifyPropertyChangedBase,
 				{
 					SelectedModel = _ModelList.Last() as ModelItem;
 				}
-				((NotifyPropertyChangedBase)this).OnPropertyChanged("HasUnCorrect");
+				OnPropertyChanged("HasUnCorrect");
 			}
 			return _ModelList;
 		}
@@ -112,9 +112,9 @@ public class FeaturepatMatchConfigPanalDataDecorate : NotifyPropertyChangedBase,
 			if (_SelectedModel != value)
 			{
 				_SelectedModel = value;
-				((NotifyPropertyChangedBase)this).OnPropertyChanged("SelectedModel");
+				OnPropertyChanged("SelectedModel");
 				_ImageSource = null;
-				((NotifyPropertyChangedBase)this).OnPropertyChanged("ImageSource");
+				OnPropertyChanged("ImageSource");
 			}
 		}
 	}
@@ -336,7 +336,7 @@ public class FeaturepatMatchConfigPanalDataDecorate : NotifyPropertyChangedBase,
 		{
 			SelectedModel = modelItem;
 			modelItem.modelData.ModelData = null;
-			((NotifyPropertyChangedBase)this).OnPropertyChanged("HasUnCorrect");
+			OnPropertyChanged("HasUnCorrect");
 		}
 	}
 
@@ -386,7 +386,7 @@ public class FeaturepatMatchConfigPanalDataDecorate : NotifyPropertyChangedBase,
 				openWinMethod.Invoke();
 			}
 			EditModel(_ModelList);
-			((NotifyPropertyChangedBase)this).OnPropertyChanged("ImageSource");
+			OnPropertyChanged("ImageSource");
 		}
 	}
 
@@ -427,7 +427,7 @@ public class FeaturepatMatchConfigPanalDataDecorate : NotifyPropertyChangedBase,
 			item.DeleteUserData(_DecorateSource);
 		}
 		_ModelList.Clear();
-		((NotifyPropertyChangedBase)this).OnPropertyChanged("HasUnCorrect");
+		OnPropertyChanged("HasUnCorrect");
 	}
 
 	protected virtual void UpCmdExecute(object data)
@@ -448,7 +448,7 @@ public class FeaturepatMatchConfigPanalDataDecorate : NotifyPropertyChangedBase,
 	{
 		ModelItem modelItem = data as ModelItem;
 		modelItem.DelCmdExecute(_ModelList);
-		((NotifyPropertyChangedBase)this).OnPropertyChanged("HasUnCorrect");
+		OnPropertyChanged("HasUnCorrect");
 		SelectedModel = _ModelList.FirstOrDefault() as ModelItem;
 	}
 

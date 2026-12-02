@@ -92,12 +92,24 @@ internal sealed class SevCorePlatformBackend : ISevPlatformHostBackend
 
 	private static List<ISevModule> ChildrenOf(SevModuleSet set)
 	{
-		IChildren children = set as IChildren;
-		if (children?.Children == null)
+		// 注意：不能用 IChildren.Children —— 它是懒加载入口，取子节点会触发 LoadModules，
+		// 而 LoadModules 又回头查本后端的节点树，形成递归。这里改读扁平索引，按 Parent 归属过滤。
+		List<ISevModule> result = new List<ISevModule>();
+		SevSolution solution = SevSolution.Instance;
+		if (solution?.AllModules == null)
 		{
-			return new List<ISevModule>();
+			return result;
 		}
-		return children.Children.OfType<ISevModule>().ToList();
+		foreach (KeyValuePair<uint, SevModule> pair in solution.AllModules)
+		{
+			SevModule module = pair.Value;
+			if (module != null && object.ReferenceEquals(module.Parent, set))
+			{
+				result.Add(module);
+			}
+		}
+		result.Sort((ISevModule left, ISevModule right) => left.ID.CompareTo(right.ID));
+		return result;
 	}
 
 	private static ImvsSdkDefine.IMVS_MODULE_INFO MakeModuleInfo(ISevModule module)

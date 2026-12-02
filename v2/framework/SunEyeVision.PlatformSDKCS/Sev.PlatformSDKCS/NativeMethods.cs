@@ -1109,13 +1109,16 @@ internal static class NativeMethods
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
 	public static int IMVS_AddContainerRelateModule(IntPtr handle, ref ImvsSdkDefine.IMVS_CONTAINER_RELATE_MODULE_INFO pstRelateModuleInfo)
 	{
-		throw new NotImplementedException("原生入口 IMVS_AddContainerRelateModule 尚未托管实现");
+		// 与查询保持同一语义：没有全局模块可关联，返回“无关联模块”，不伪造创建。
+		return -536870142;
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
 	public static int IMVS_GetContainerRelateModuleInfo(IntPtr handle, ref ImvsSdkDefine.IMVS_CONTAINER_RELATE_MODULE_INFO pstRelateModuleInfo)
 	{
-		throw new NotImplementedException("原生入口 IMVS_GetContainerRelateModuleInfo 尚未托管实现");
+		// 原厂语义：容器没有关联的全局模块时返回 -536870142，上层据此返回 null 并跳过。
+		// 本产品当前尚未接入全局模块（LocalVariableModule / ProcedureComm 等），如实返回“无关联模块”。
+		return -536870142;
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。

@@ -1188,10 +1188,12 @@ public class SevSolution : SevModuleSet, ISevSolution, IChildren, IZoomIndex, IS
 
 	static SevSolution()
 	{
-		// 平台查询 → 本地对象图的桥接已实现（SevCorePlatformBackend），但启用后
-		// SevModuleSet.LoadModules 会与对象图互递归（GetFirstLayerModuleTree → 建子模块 → 再查树）。
-		// 需先按原厂的加载边界（服务端返回整棵树、客户端只建一次）改造后再注册，批次 D 处理。
-		// SevPlatformHostBackend.Current = new SevCorePlatformBackend();
+		// 平台查询 → 本地对象图：原厂由原生服务端回答，本产品直接读对象图。
+		// 后端只读扁平索引（不做懒加载），避免 LoadModules 与查树互递归。
+		if (SevPlatformHostBackend.Current == null)
+		{
+			SevPlatformHostBackend.Current = new SevCorePlatformBackend();
+		}
 		_failReflashFlag = true;
 		_failFlagObject = new object();
 		SolObj = new object();

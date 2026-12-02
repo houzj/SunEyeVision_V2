@@ -1,101 +1,63 @@
 using System;
 using System.Collections.Generic;
-using HalconDotNet;
+using SunEyeVision.CvEngine.Halcon;
 
 namespace SunEyeVision.CvEngine;
 
 /// <summary>
-/// 算子层统一入口。工具算法只通过本类调用 HALCON，不直接使用 HOperatorSet，
-/// 以便集中管理句柄生命周期、异常语义与后续替换实现（例如局部改 OpenCV）。
-/// 授权由 HALCON 自身按加密狗解析，本类不做任何 license 配置。
+/// 算子层统一入口（门面）。工具算法只通过本类调用视觉算子，
+/// 不直接使用 HOperatorSet / Cv2，便于集中管理句柄生命周期、异常语义与引擎替换。
+///
+/// 引擎由 <see cref="Current"/> 决定：默认 HALCON，宿主可在启动时替换为其它实现；
+/// 工具要引擎私有能力时把 <see cref="ICvImage"/> / <see cref="ICvRegion"/> 自行向下转型。
 /// </summary>
 public static class CvEngine
 {
-	/// <summary>读取图像；文件不存在或格式不支持时由 HALCON 抛出异常（不静默返回空图）。</summary>
-	public static HImage ReadImage(string path)
+	private static ICvEngine _current = new HalconCvEngine();
+
+	/// <summary>当前引擎实现。设置后对之后的所有调用生效。</summary>
+	public static ICvEngine Current
 	{
-		if (string.IsNullOrWhiteSpace(path))
+		get
 		{
-			throw new ArgumentException("图像路径不能为空。", nameof(path));
+			return _current;
 		}
-		HOperatorSet.ReadImage(out HObject image, path);
-		return new HImage(image);
+		set
+		{
+			_current = value ?? throw new ArgumentNullException(nameof(value));
+		}
 	}
 
-	/// <summary>阈值分割，返回区域。</summary>
-	public static HRegion Threshold(HImage image, double minGray, double maxGray)
+	/// <summary>当前引擎标识。</summary>
+	public static string EngineName => _current.Name;
+
+	public static ICvImage ReadImage(string path)
 	{
-		if (image == null)
-		{
-			throw new ArgumentNullException(nameof(image));
-		}
-		if (minGray > maxGray)
-		{
-			throw new ArgumentException($"灰度下限 {minGray} 不能大于上限 {maxGray}。");
-		}
-		HOperatorSet.Threshold(image, out HObject region, minGray, maxGray);
-		return new HRegion(region);
+		return _current.ReadImage(path);
 	}
 
-	/// <summary>连通域拆分。</summary>
-	public static HRegion Connection(HRegion region)
+	public static ICvRegion Threshold(ICvImage image, double minGray, double maxGray)
 	{
-		if (region == null)
-		{
-			throw new ArgumentNullException(nameof(region));
-		}
-		HOperatorSet.Connection(region, out HObject connected);
-		return new HRegion(connected);
+		return _current.Threshold(image, minGray, maxGray);
 	}
 
-	/// <summary>按面积筛选区域。</summary>
-	public static HRegion SelectShapeArea(HRegion region, double minArea, double maxArea)
+	public static ICvRegion Connection(ICvRegion region)
 	{
-		if (region == null)
-		{
-			throw new ArgumentNullException(nameof(region));
-		}
-		HOperatorSet.SelectShape(region, out HObject selected, "area", "and", minArea, maxArea);
-		return new HRegion(selected);
+		return _current.Connection(region);
 	}
 
-	/// <summary>形态学开运算（先腐蚀后膨胀），se 为结构元素尺寸。</summary>
-	public static HRegion Opening(HRegion region, double radius)
+	public static ICvRegion SelectShapeArea(ICvRegion region, double minArea, double maxArea)
 	{
-		if (region == null)
-		{
-			throw new ArgumentNullException(nameof(region));
-		}
-		HOperatorSet.GenCircle(out HObject disk, 0, 0, radius);
-		using HRegion element = new HRegion(disk);
-		HOperatorSet.Opening(region, element, out HObject opened);
-		return new HRegion(opened);
+		return _current.SelectShapeArea(region, minArea, maxArea);
 	}
 
-	/// <summary>区域数量。</summary>
-	public static int CountObjects(HRegion region)
+	public static ICvRegion Opening(ICvRegion region, double radius)
 	{
-		if (region == null)
-		{
-			throw new ArgumentNullException(nameof(region));
-		}
-		HOperatorSet.CountObj(region, out HTuple count);
-		return count.Length == 0 ? 0 : count[0].I;
+		return _current.Opening(region, radius);
 	}
 
-	/// <summary>逐区域取面积。</summary>
-	public static IReadOnlyList<double> RegionAreas(HRegion region)
+	public static IReadOnlyList<double> RegionAreas(ICvRegion region)
 	{
-		if (region == null)
-		{
-			throw new ArgumentNullException(nameof(region));
-		}
-		HOperatorSet.AreaCenter(region, out HTuple areas, out HTuple _, out HTuple __);
-		double[] result = new double[areas.Length];
-		for (int i = 0; i < areas.Length; i++)
-		{
-			result[i] = areas[i].D;
-		}
-		return result;
+		return _current.RegionAreas(region);
 	}
 }

@@ -150,5 +150,58 @@ code{background:#f1f4f7;padding:1px 5px;border-radius:3px;font-family:Consolas,m
 <tr><td>参数页 GroupLinkItem 语义</td><td><code>LinkName</code> 指向的分组如何复用到本工具</td><td>B2 参数页</td></tr>
 <tr><td>方案文件格式</td><td>原厂 .solx 为私有二进制，只确认入口，不追格式（按零兼容决策改自有 JSON）</td><td>B4</td></tr>
 </table>
+
+<h2>§9 轮廓匹配（ContourMatch）P1 实机验证与 P2 依赖闭包（2026-12-02 补）</h2>
+
+<h3>9.1 P1 实机结论</h3>
+<table>
+<tr><th>环节</th><th>实测</th><th>依据</th></tr>
+<tr><td>工具箱分组</td><td>「定位」显示正常，条目「轮廓匹配」带包内图标</td><td>原厂 <code>Module(sp)d\Location\ToolGroup.xml</code> 的 <code>&lt;name&gt;</code> 是 <code>Locating</code>（不是目录名 Location），语言包 <code>Locating → 定位</code>；v2 曾误写为 <code>Location</code> 导致显示英文，已改回原厂值</td></tr>
+<tr><td>节点创建</td><td>矩形节点（原厂 <code>ToolItemInfo.xml</code> 无 <code>displayType</code> → 默认 NORMAL）+ 端口齐全，无异常弹窗</td><td>原厂节点形状由 ToolItemInfo 决定；端口按包内 <code>IMVSContourMatchModu.xml</code> 迁移（Input 31 / Output 58）</td></tr>
+<tr><td>模块目录解析</td><td><code>ModuleDir</code> 命中 <code>Modules\Location\ContourMatch</code>，端口与显示声明均可读</td><td><code>ModulePathGenerate.txt</code> 格式「类型名 # 相对路径 # 显示类型」，与原厂同名表一致；缺条目时 <code>ModuleDir</code> 为空，表现为「无端口 + 拖放空引用」</td></tr>
+<tr><td>条目→模块实例</td><td><code>AddNewItem</code> 走 <code>customInstanceFullName</code> 分支创建自有模块类</td><td>原厂条目靠 <code>Info + "Cs"</code> 程序集反射（需要 <code>IMVSContourMatchModuCs.dll</code>）；本产品无该程序集，条目必须声明 <code>customInstanceFullName</code>，否则 <code>assembly.GetTypes()</code> 空引用</td></tr>
+<tr><td>参数页</td><td>4 页签可打开：基本参数（ROI 区域未渲染）、特征模板（空）、运行参数（完整）、结果显示</td><td>页签名与顺序来自 <code>IMVSContourMatchModuAlgorithmTab.xml</code>（Tab_Basic Params / Tab_Feature Template / Tab_Run Params / ResultShow）</td></tr>
+</table>
+
+<h3>9.2 页签切换框架缺陷（影响全部工具）</h3>
+<div class="note">
+原厂 <code>ParamListView</code>/<code>ContainerFidScroller</code> 的 ItemsSource 取资源 <code>src</code>
+（<code>CollectionViewSource Source="{{Binding Collection}}"</code>，按 <code>GroupName</code> 分组）。
+.NET 10 下该资源实例固定沿用第一次解析时的 DataContext，切换页签后仍显示旧页签集合（实测：四个页签都显示「ROI区域」）。
+改为每次 DataContext 变化重建 CollectionViewSource（同一 <code>Collection</code> 路径 + 同一分组），
+语义不变而换页签生效。修复后「运行参数」页签渲染出原厂控件：全部搜索模式、最小匹配分数 0.50、
+最大匹配个数 1、匹配极性、角度范围 -45~45、尺度范围类型、尺度范围 1.00~1.00、高级参数。
+</div>
+
+<h3>9.3 P2（特征模板 / 模型）依赖闭包——取证结果</h3>
+<table>
+<tr><th>层</th><th>程序集 / 路径</th><th>规模</th><th>本产品现状</th></tr>
+<tr><td>工具专属面板数据</td><td>包内 <code>IMVSContourMatchModuControl.dll</code>：<code>Apps.XmlParser.ParamTab.PyramidFeaturepatMatchConfigPanalData</code>（36 行）、<code>HPPyramidFeaturepatMatchDialogData</code>（197 行）、<code>ParamsTabControlHPPyramidFeatureMatch</code>（49 行 XAML + 104 行 cs）、<code>HPPyramidFeaturepatMatchDialogUIStyle.xaml</code>（935 行）</td><td>~1.5K 行</td><td>未迁移（缺类型时 XmlParser 静默跳过该节点，所以「特征模板」页签空白）</td></tr>
+<tr><td>特征匹配公共控件</td><td><code>Module(sp)d\.CommonControl\FeatureMatchCommonControl.dll</code>：<code>FeaturepatMatchConfigPanalDataBase</code>、<code>FeaturepatMatchDialogUIBase</code>、<code>FeatureMatchConfigPanal</code>、<code>ModelItem</code> 等 9 个类型 + <code>featurematchconfigpanal.xaml</code></td><td>46KB / ~1.8K 行</td><td>未迁移</td></tr>
+<tr><td>HP 特征匹配控件</td><td>包内 <code>IMVSHPFeatureMatchModuControl.dll</code>：<code>FeaturepatMatchConfigPanalData</code>（385 行）、<code>HPFeaturepatMatchDialogData</code>（559 行）、<code>HPFeaturepatMatchDialogUI</code>（1874 行）、两张样式（930 + 48 行）、<code>ParamsTabControl4HPFeatureMatch</code></td><td>115KB / ~4.1K 行</td><td>未迁移</td></tr>
+<tr><td>框架参数页基类</td><td><code>myLibs\VM.ModuleControl.dll</code>：<code>ParamsTabControl4FeatureMatch</code>、<code>FeaturepatMatchConfigPanalDataBase</code> 依赖的 <code>FeaturepatMatchDialogDataBase</code>、<code>ModelItem</code>、<code>SDKFeatureMatchData</code>、<code>ModuleCommonMethodMgr</code> 等</td><td>305KB / 74 文件 / 10.2K 行</td><td>未迁移（含 3D 匹配、OCR 过滤等本阶段不需要的类型，需按需裁剪而非整包）</td></tr>
+</table>
+
+<h3>9.4 ROI 区域的真实来源（基本参数页签空白原因）</h3>
+<div class="note">
+原厂 <code>ContourMatchParam</code> 构造时建立 <code>ContourMatchRoiManager(this, "RoiType", "Full Box Polygon")</code>，
+ROI 参数 <code>RoiType</code> 是<b>二进制参数</b>，由模块参数对象写入（<code>RoiManager.SetDrawRoi()</code> 写
+<code>bRoiType=1</code> 的全图 ROI）；它不在 <code>Algorithm.xml</code> 的默认值表里。
+v2 目前没有「模块参数对象（<code>CModuleParamBase</code>/<code>ParamItem</code>）」这一层，
+<code>ROISelecter</code> 读 <code>RoiType</code> 得到 <code>E0000001</code>（参数不存在）→ 控件不渲染。
+结论：ROI 默认值不是单独补一个键，而是要先落「工具参数对象」这层框架能力，属于 P2 的骨架。
+</div>
+
+<h3>9.5 本批已完成 / 未完成</h3>
+<table>
+<tr><th>项</th><th>状态</th></tr>
+<tr><td>分组名改回原厂 <code>Locating</code></td><td>已完成，实测显示「定位」</td></tr>
+<tr><td><code>ModulePathGenerate.txt</code> 登记 ContourMatch</td><td>已完成，节点端口与显示可读</td></tr>
+<tr><td>条目补 <code>customInstanceFullName</code></td><td>已完成，拖放不再空引用</td></tr>
+<tr><td>参数页页签切换</td><td>已完成，运行参数页签控件完整</td></tr>
+<tr><td>ROI 区域默认值</td><td>未完成（需模块参数对象层）</td></tr>
+<tr><td>特征模板 / 模型面板</td><td>未完成（需 9.3 四个程序集按需迁移）</td></tr>
+<tr><td>结果显示页签</td><td>未验证</td></tr>
+</table>
 </body>
 </html>

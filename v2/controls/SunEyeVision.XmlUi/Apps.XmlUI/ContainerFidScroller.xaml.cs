@@ -10,6 +10,9 @@ public partial class ContainerFidScroller : ItemsControl, IComponentConnector
 {
 	private double CustomParamCHWidth = 120.0;
 
+	/// <summary>当前 DataContext 对应的参数视图（切换页签时重建）。</summary>
+	private CollectionViewSource _viewSource;
+
 	public static readonly DependencyProperty CustomParamENWidthProperty = DependencyProperty.Register("CustomParamENWidth", typeof(double), typeof(ContainerFidScroller), new PropertyMetadata(200.0, CustomParamENWidthChanged));
 
 	public static readonly DependencyProperty ChildLeftWidthProperty = DependencyProperty.Register("ChildLeftWidth", typeof(double), typeof(ContainerFidScroller), new PropertyMetadata(89.0));
@@ -91,9 +94,22 @@ public partial class ContainerFidScroller : ItemsControl, IComponentConnector
 
 	private void ContainerFidScroller_DataContextChanged(object sender, DependencyPropertyChangedEventArgs e)
 	{
-		if (TryFindResource("src") is CollectionViewSource source)
+		// 与 ParamListView 同一原因：资源里的 CollectionViewSource 会沿用首次解析的 DataContext，
+		// 这里按当前 DataContext 重建视图，保证切换页签/切换模块后显示的是当前集合。
+		if (_viewSource != null)
 		{
-			ItemsSource = source.View;
+			BindingOperations.ClearBinding(_viewSource, CollectionViewSource.SourceProperty);
+			_viewSource = null;
 		}
+		if (e.NewValue == null)
+		{
+			ItemsSource = null;
+			return;
+		}
+		CollectionViewSource viewSource = new CollectionViewSource();
+		viewSource.GroupDescriptions.Add(new PropertyGroupDescription("GroupName"));
+		BindingOperations.SetBinding(viewSource, CollectionViewSource.SourceProperty, new Binding("Collection") { Source = e.NewValue });
+		_viewSource = viewSource;
+		ItemsSource = viewSource.View;
 	}
 }

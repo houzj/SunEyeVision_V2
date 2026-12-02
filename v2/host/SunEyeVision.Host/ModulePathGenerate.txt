@@ -190,3 +190,4 @@ IMVSBoxOverlapCalculationModu # Module(sp)\x64\SplitCombination\IMVSBoxOverlapCa
 IMVSDivideImageModu # Module(sp)\x64\SplitCombination\IMVSDivideImageModu # NORMAL
 IMVSMultiLabelFilterModu # Module(sp)\x64\SplitCombination\IMVSMultiLabelFilterModu # NORMAL
 ImageSource # Modules\Collection\ImageSource # IMAGE
+ContourMatch # Modules\Location\ContourMatch # NORMAL

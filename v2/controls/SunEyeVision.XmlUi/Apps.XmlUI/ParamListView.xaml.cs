@@ -10,6 +10,9 @@ public partial class ParamListView : ItemsControl, IComponentConnector
 {
 	private double CustomParamCHWidth = 89.0;
 
+	/// <summary>当前 DataContext 对应的参数视图（切换页签时重建）。</summary>
+	private CollectionViewSource _viewSource;
+
 	public static readonly DependencyProperty CustomParamENWidthProperty = DependencyProperty.Register("CustomParamENWidth", typeof(double), typeof(ParamListView), new PropertyMetadata(170.0, CustomParamENWidthChanged));
 
 	public static readonly DependencyProperty ChildLeftWidthProperty = DependencyProperty.Register("ChildLeftWidth", typeof(double), typeof(ParamListView), new PropertyMetadata(89.0));
@@ -92,9 +95,23 @@ public partial class ParamListView : ItemsControl, IComponentConnector
 
 	private void ParamListView_DataContextChanged(object sender, DependencyPropertyChangedEventArgs e)
 	{
-		if (TryFindResource("src") is CollectionViewSource source)
+		// 原件用资源 src（CollectionViewSource，Source={Binding Collection}，按 GroupName 分组）。
+		// 资源字典里的实例会沿用第一次解析时的 DataContext，切换页签后仍是旧页签的集合；
+		// 这里每次 DataContext 变化都重建一份绑定到当前 DataContext 的视图，语义与原件一致。
+		if (_viewSource != null)
 		{
-			ItemsSource = source.View;
+			BindingOperations.ClearBinding(_viewSource, CollectionViewSource.SourceProperty);
+			_viewSource = null;
 		}
+		if (e.NewValue == null)
+		{
+			ItemsSource = null;
+			return;
+		}
+		CollectionViewSource viewSource = new CollectionViewSource();
+		viewSource.GroupDescriptions.Add(new PropertyGroupDescription("GroupName"));
+		BindingOperations.SetBinding(viewSource, CollectionViewSource.SourceProperty, new Binding("Collection") { Source = e.NewValue });
+		_viewSource = viewSource;
+		ItemsSource = viewSource.View;
 	}
 }

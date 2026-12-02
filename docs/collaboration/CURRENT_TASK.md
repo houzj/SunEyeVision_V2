@@ -1,5 +1,13 @@
 > 任务清单已于 2026-12-01 重整到 [`TASK_BOARD.md`](TASK_BOARD.md)：本文件只保留当前批次摘要，完整任务（含编号、依赖、验收口径）在任务板维护。
 
+**2026-12-02 重构交接：框架层结构重排 + 算法层替换（新对话在 `D:\MyWork\SunEyeVision_V2-refactor` 继续，详见 `docs/collaboration/handoff/2026/12/交接-框架分层重构-20261202-120000.md`）**：
+
+- 分支 `refactor/layer-restructure`（基线 `1cb51c9c9`），与主树同一提交；新树尚未构建
+- 目标：四层结构（框架/模块/工程算法/算子库）、废除双轨、参数模块化、框架整体迁移、算法换本方
+- 已取证：节点=ModuleID+参数门面+结果门面；参数由执行侧按 `IMVS_Get/SetParamValue` 存取；`Run()` 只转发 `SyncSelfRun(ID)`；算法在执行侧按模块名映射
+- 下一步：新树准备依赖+首次构建 → 确认 slnx/Directory.Build 修改授权 → 阶段 1 只搬不改
+
+
 **2026-12-02 交接 Codex：模块目录作为工具程序集唯一住所（P0-2 收尾，详见 `docs/collaboration/handoff/2026/12/交接-模块目录作为程序集唯一住所-20261202-070000.md`）**：
 
 - 已完成：8 个工具清单分类改原厂标识（Location/Measurement/ColorProcessing/SplitCombination/ImageProcessing）；声明导出器与生成器可用（实测 emitted=1，产出 5 份原厂形状声明）；生成时机改为打包期 `--emit-module-declarations`，已接入 `installer/Pack-Release.ps1` 封存前；组件身份重复已隔离解除，Release 构建 0 错误

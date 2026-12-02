@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+  原厂 Apps.Log 的日志适配层（命名空间中立化）：
+    来源 docs/07-工具逆向/decompiled/Managed/Apps.Log.Project
+    原程序集 Apps.Log
+    源命名空间 Apps.Log → SunEyeVision.Log
+
+  日志内核由本项目自建工程 SunEyeVision.BaseLog 承载（原厂 log4net 内核的托管重构），
+  LogHelper 只做入口封装与配置装载，不改原件业务逻辑。
+  -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <AssemblyName>SunEyeVision.Log</AssemblyName>
+    <RootNamespace>SunEyeVision.Log</RootNamespace>
+    <Nullable>disable</Nullable>
+    <NoWarn>$(NoWarn);$(SevPortedNoWarn)</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../SunEyeVision.BaseLog/SunEyeVision.BaseLog.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Update="Config/SunEyeVision.BaseLog.config">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+  </ItemGroup>
+</Project>

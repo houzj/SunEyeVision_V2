@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+  直接接入的原厂程序集（命名空间中立化）：
+    来源 docs/07-工具逆向/decompiled/Managed/VM.AppData
+    原程序集 VM.AppData
+    源命名空间 VM.AppData → SunEyeVision.AppData
+
+  依赖改名：VM.Utility → SunEyeVision.Utility、Apps.Localization → SunEyeVision.Localization
+  -->
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <AssemblyName>SunEyeVision.AppData</AssemblyName>
+    <RootNamespace>SunEyeVision.AppData</RootNamespace>
+    <Nullable>disable</Nullable>
+    <NoWarn>$(NoWarn);$(SevPortedNoWarn)</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../SunEyeVision.Localization/SunEyeVision.Localization.csproj" />
+    <ProjectReference Include="../SunEyeVision.Utility/SunEyeVision.Utility.csproj" />
+  </ItemGroup>
+</Project>

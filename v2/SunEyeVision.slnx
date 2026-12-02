@@ -23,6 +23,8 @@
     <Project Path="framework/SunEyeVision.VersionControl/SunEyeVision.VersionControl.csproj" />
     <Project Path="framework/SunEyeVision.Core/SunEyeVision.Core.csproj" />
     <Project Path="framework/SunEyeVision.VisionSdk/SunEyeVision.VisionSdk.csproj" />
+    <Project Path="framework/SunEyeVision.AppData/SunEyeVision.AppData.csproj" />
+    <Project Path="framework/SunEyeVision.UIVersionControlManager/SunEyeVision.UIVersionControlManager.csproj" />
   </Folder>
 
   <Folder Name="/Controls/">
@@ -35,6 +37,12 @@
     <Project Path="controls/SunEyeVision.Controls.BaseInterface/SunEyeVision.Controls.BaseInterface.csproj" />
     <Project Path="controls/SunEyeVision.Controls.Interface/SunEyeVision.Controls.Interface.csproj" />
     <Project Path="controls/SunEyeVision.Controls.RenderInterface/SunEyeVision.Controls.RenderInterface.csproj" />
+    <Project Path="controls/SunEyeVision.Controls.Data/SunEyeVision.Controls.Data.csproj" />
+    <Project Path="controls/SunEyeVision.PasswordWindowUI/SunEyeVision.PasswordWindowUI.csproj" />
+  </Folder>
+
+  <Folder Name="/GateWay/">
+    <Project Path="gateway/SunEyeVision.GateWay.Localization/SunEyeVision.GateWay.Localization.csproj" />
   </Folder>
 
   <Folder Name="/Host/">

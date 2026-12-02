@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+  直接接入的原厂程序集（命名空间中立化）：
+    来源 docs/07-工具逆向/decompiled/Managed/UIVersionControlManager.Project
+    原程序集 UIVersionControlManager
+    源命名空间 UIVersionControlManager → SunEyeVision.UIVersionControlManager
+
+  依赖改名：Apps.BaseData → SunEyeVision.BaseData
+  -->
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <AssemblyName>SunEyeVision.UIVersionControlManager</AssemblyName>
+    <RootNamespace>SunEyeVision.UIVersionControlManager</RootNamespace>
+    <Nullable>disable</Nullable>
+    <NoWarn>$(NoWarn);$(SevPortedNoWarn)</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../SunEyeVision.BaseData/SunEyeVision.BaseData.csproj" />
+  </ItemGroup>
+</Project>

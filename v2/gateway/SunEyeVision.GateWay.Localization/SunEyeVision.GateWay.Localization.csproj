@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+  直接接入的原厂程序集（命名空间中立化 + 平台适配）：
+    来源 docs/07-工具逆向/decompiled/Managed/GateWay.Localization.Project
+    原程序集 GateWay.Localization
+    源命名空间 GateWay.Localization → SunEyeVision.GateWay.Localization
+
+  平台适配：
+    System.Configuration（.NET Framework 内置的 AppSettings 读取）→ .NET 10 Windows Desktop 框架自带同能力类型，无需额外包引用
+  -->
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <AssemblyName>SunEyeVision.GateWay.Localization</AssemblyName>
+    <RootNamespace>SunEyeVision.GateWay.Localization</RootNamespace>
+    <Nullable>disable</Nullable>
+    <NoWarn>$(NoWarn);$(SevPortedNoWarn)</NoWarn>
+  </PropertyGroup>
+</Project>

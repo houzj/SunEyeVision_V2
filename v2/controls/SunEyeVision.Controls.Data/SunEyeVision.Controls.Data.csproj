@@ -1,0 +1,37 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+  直接接入的原厂程序集（命名空间中立化）：
+    来源 docs/07-工具逆向/decompiled/Managed/VMControls.Data
+    原程序集 VMControls.Data
+    源命名空间 VMControls.Data → SunEyeVision.Controls.Data
+
+  依赖改名：Apps.Data → SunEyeVision.Data、Apps.Log → SunEyeVision.Log、Hik.Xml → SunEyeVision.Xml、
+            VM.Utility[.SingleInstance] → SunEyeVision.Utility[.SingleInstance]、VM.Util → SunEyeVision.Util、
+            VMControls.Interface → SunEyeVision.Controls.Interface、VM.PcUI → SunEyeVision.PcUi、
+            VM.AppData → SunEyeVision.AppData
+  Mvvm（第三方轻量 ICommand 库）→ NuGet Mvvm 1.0.4
+  -->
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <AssemblyName>SunEyeVision.Controls.Data</AssemblyName>
+    <RootNamespace>SunEyeVision.Controls.Data</RootNamespace>
+    <Nullable>disable</Nullable>
+    <!-- NU1701：Mvvm 1.0.4 只发布 .NET Framework 目标（原件实际引用的第三方库），
+         仅提供 ICommand 实现（Mvvm.Commands.DelegateCommand），不依赖 .NET Framework 专有 API。 -->
+    <NoWarn>$(NoWarn);$(SevPortedNoWarn);NU1701</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Mvvm" Version="1.0.4" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../SunEyeVision.Controls.Interface/SunEyeVision.Controls.Interface.csproj" />
+    <ProjectReference Include="../SunEyeVision.PcUi/SunEyeVision.PcUi.csproj" />
+    <ProjectReference Include="../../framework/SunEyeVision.Data/SunEyeVision.Data.csproj" />
+    <ProjectReference Include="../../framework/SunEyeVision.Log/SunEyeVision.Log.csproj" />
+    <ProjectReference Include="../../framework/SunEyeVision.Xml/SunEyeVision.Xml.csproj" />
+    <ProjectReference Include="../../framework/SunEyeVision.Util/SunEyeVision.Util.csproj" />
+    <ProjectReference Include="../../framework/SunEyeVision.Utility/SunEyeVision.Utility.csproj" />
+    <ProjectReference Include="../../framework/SunEyeVision.AppData/SunEyeVision.AppData.csproj" />
+  </ItemGroup>
+</Project>

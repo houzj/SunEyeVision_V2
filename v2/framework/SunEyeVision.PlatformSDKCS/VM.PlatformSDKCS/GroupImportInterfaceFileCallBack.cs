@@ -1,0 +1,3 @@
+namespace SunEyeVision.PlatformSDKCS;
+
+public delegate void GroupImportInterfaceFileCallBack(ImvsSdkDefine.IMVS_GROUP_IMPORT_INTERFACE_FILE_INFO groupImportInterfaceFileInfo);

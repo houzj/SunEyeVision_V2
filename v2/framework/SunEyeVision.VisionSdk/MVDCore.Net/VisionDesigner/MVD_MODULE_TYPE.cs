@@ -1,0 +1,17 @@
+using System;
+
+namespace SunEyeVision.VisionSdk;
+
+[Serializable]
+public enum MVD_MODULE_TYPE
+{
+	MVD_MODULE_UNDEFINE,
+	MVD_MODULE_ALGOR,
+	MVD_MODUL_IMAGE,
+	MVD_MODUL_SHAPE,
+	MVD_MODUL_TOOL,
+	MVD_MODUL_RENDER,
+	MVD_MODUL_APP,
+	MVD_MODUL_ALGOR_INTEG,
+	MVD_MODUL_CAMERA
+}

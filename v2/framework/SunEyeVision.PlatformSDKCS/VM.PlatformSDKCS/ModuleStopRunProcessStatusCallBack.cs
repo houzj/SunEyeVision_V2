@@ -1,0 +1,3 @@
+namespace SunEyeVision.PlatformSDKCS;
+
+public delegate void ModuleStopRunProcessStatusCallBack(ImvsSdkDefine.IMVS_STATUS_PROCESS_STOP_INFO statusInfo);

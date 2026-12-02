@@ -1,0 +1,5 @@
+using SunEyeVision.Framework.Container.Interception.PolicyInjection.Pipeline;
+
+namespace SunEyeVision.Framework.Container.Interception.InterceptionBehaviors;
+
+public delegate IMethodReturn InvokeInterceptionBehaviorDelegate(IMethodInvocation input, GetNextInterceptionBehaviorDelegate getNext);

@@ -1,0 +1,61 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+  直接接入的原厂程序集（命名空间中立化 + 平台适配）：
+    来源 docs/07-工具逆向/decompiled/Controls（原厂 VM.Controls 完整反编译副本）
+    原程序集 VM.Controls
+    源命名空间 VM.Controls.*        → SunEyeVision.Controls.*
+               HikVision.Styles     → SunEyeVision.Controls.Styles
+               VM.Utility.*         → SunEyeVision.Utility.*
+    原程序集引用 MVDSDK.Apps.ColorFun → SunEyeVision.ColorTheme
+                 Apps.Localization    → SunEyeVision.Localization
+                 HikVisionControl     → SunEyeVision.Controls（原厂早期独立程序集，已并入本程序集）
+
+  类型/资源键改名：Hik* → Sev*（HikMessageBox→SevMessageBox、HikColors→SevColors、
+  HikScrollBar→SevScrollBar、HikTabControl→SevTabControl、HikContextMenu→SevContextMenu、
+  HikMenuItem→SevMenuItem、HikScrollViewer→SevScrollViewer、HikFontGray→SevFontGray 等）。
+
+  平台适配：
+    System.Windows.Interactivity（.NET Framework 版 Blend Behaviors）→ Microsoft.Xaml.Behaviors.Wpf
+    System.Management（WMI）→ System.Management 包
+    XAML 中 assembly=mscorlib → assembly=System.Runtime
+  -->
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <UseWindowsForms>true</UseWindowsForms>
+    <AssemblyName>SunEyeVision.Controls</AssemblyName>
+    <RootNamespace>SunEyeVision.Controls</RootNamespace>
+    <Nullable>disable</Nullable>
+    <!-- 原件按 .NET Framework 逐文件显式 using；隐式 using 会额外引入 System.Drawing / System.Windows.Forms，
+         与 WPF 的 Point/Brush/Pen/ListBox/TreeView 产生二义性。 -->
+    <ImplicitUsings>disable</ImplicitUsings>
+    <NoWarn>$(NoWarn);$(SevPortedNoWarn)</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="System.Management" Version="9.0.0" />
+    <PackageReference Include="Microsoft.Xaml.Behaviors.Wpf" Version="1.1.135" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../../framework/SunEyeVision.Utility/SunEyeVision.Utility.csproj" />
+    <ProjectReference Include="../../framework/SunEyeVision.Localization/SunEyeVision.Localization.csproj" />
+    <ProjectReference Include="../SunEyeVision.ColorTheme/SunEyeVision.ColorTheme.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- 控件图标：原厂以 Resource 打包，按原相对路径保留。 -->
+    <Resource Include="resources\**\*.png" />
+    <Resource Include="controls\**\*.png" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- 资源清单：ResourceManager 按原基名读取，改名后显式指定 LogicalName。 -->
+    <EmbeddedResource Update="SevControls.Core.ErrorMessages.resx">
+      <LogicalName>SunEyeVision.Controls.Core.ErrorMessages.resources</LogicalName>
+    </EmbeddedResource>
+    <EmbeddedResource Update="SevControls.Properties.Resources.resx">
+      <LogicalName>SunEyeVision.Controls.Properties.Resources.resources</LogicalName>
+    </EmbeddedResource>
+  </ItemGroup>
+</Project>

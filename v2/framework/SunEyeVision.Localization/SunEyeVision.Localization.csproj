@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+  直接接入的原厂程序集（命名空间中立化 + 平台适配）：
+    来源 docs/07-工具逆向/decompiled/Managed/Apps.Localization.Project
+    原程序集 Apps.Localization
+    源命名空间 Apps.Localization → SunEyeVision.Localization
+
+  说明：原厂 Apps.UIData（仅一个 7 行的 DynamicResourceDictionary，声明在 Apps.BaseData 命名空间）
+  已并入 SunEyeVision.BaseData，不再单独建工程。
+  Apps.UIData 中原有的应用数据层其余内容不在此程序集内。
+  -->
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <AssemblyName>SunEyeVision.Localization</AssemblyName>
+    <RootNamespace>SunEyeVision.Localization</RootNamespace>
+    <Nullable>disable</Nullable>
+    <NoWarn>$(NoWarn);$(SevPortedNoWarn)</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../SunEyeVision.Log/SunEyeVision.Log.csproj" />
+    <ProjectReference Include="../SunEyeVision.Utility/SunEyeVision.Utility.csproj" />
+    <ProjectReference Include="../SunEyeVision.BaseData/SunEyeVision.BaseData.csproj" />
+  </ItemGroup>
+</Project>

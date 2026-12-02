@@ -1,5 +1,16 @@
 > 任务清单已于 2026-12-01 重整到 [`TASK_BOARD.md`](TASK_BOARD.md)：本文件只保留当前批次摘要，完整任务（含编号、依赖、验收口径）在任务板维护。
 
+**2026-12-02 v2 新框架树：内核层整体接入完成（26 工程，Release 0 错 0 警告）**：
+
+- 位置 `v2/`（独立解决方案 `v2/SunEyeVision.slnx`，旧树未改动）；分支 `refactor/layer-restructure`，基线 `06a28000f`
+- 路线：原厂 4.4 反编译源码**按原目录结构整层接入**，命名空间/标识符中立化（`VM.*→SunEyeVision.*`、`Hik*→Sev*`），零二进制引用、零原生库链接
+- 本轮新增 8 个工程：`Xml`(18 文件)/`AppInterface`(42)/`UIHelper`(44)/`PlatformSDKCS`(168)/`Data`(123)/`VisionSdk`(71)/`VersionControl`(2)/`Core`(113)
+- 两处取证修正（重要）：①`PlatformSDKCS` 以 `VM.PlatformSDKCS.Project`（158 文件，ImvsSdkDefine 14877 行）为准，`MVDSDK.VM.PlatformSDKCS.Project`（152）是残缺旧提取，缺 `CameraConnectStatusCallBack`/`ImageBaseData3D_V2`/`RangeImageBaseData_V2`/`IVarModule`/`ModuResultMemoryTypeEnum` 及两个 `IMVS_*` 结构；②`Apps.Data` 以 `Apps.Data.Full`（126）为准，`.Project`（57）缺 `ImageData` 完整实现（449→1029 行）与全部 ROI/形状模型。`ExternalCallHelper` 旧端口既缺 `IntPtrs2Structures` 等成员，又把 `double[]` 分支误写成 `float[]`，已按完整版重做
+- 原生边界：`NativeMethods` 228 处、`CMvdImage` 20 处 `DllImport` 全部收敛为同名托管方法并显式抛 `NotImplementedException("原生入口 XXX 尚未托管实现")`，作为唯一 seam；`AssemblyResolveHelper` 去掉注册表 `AssemblyFoldersEx\VisionMaster`，只从本程序目录解析
+- 授权：按既定决定不实现加密狗，删除 `DefaultVersionControlManager`（P/Invoke `VersionControl.dll`），`IsDongleLowerThanConfig` 恒 false
+- 自测：`dotnet build v2/SunEyeVision.slnx -c Release` → 0 错 0 警告；`SunEyeVision.Host.exe` 冒烟存活，`ColorStyleSet.cfg` 与语言资源加载日志正常（无回归）
+- 未做/未验证：启动链仍是仿写实现（`App.xaml.cs` + `Startup/StartupSequence.cs`），原厂 `App.cs`(565)/`Program.cs`(682)/`MainWindowData.cs`(1303) 未搬入；主界面 UI 栈未接入（AppsStyle 27 xaml、PcUi 223、BaseControls 218、VMControls.WPF 272、WPF.Release 99、XmlParser 365、XmlUI 197、HostShell 107）；`Mvvm`/`WriteableBitmapEx.Wpf` 两个 NuGet 未确认版本；XAML 层需批量改名 `assembly=VM.*` 与 `/XXX;component`（其中 `/Apps.Style;component` 1763 处）
+
 **2026-12-02 重构交接：框架层结构重排 + 算法层替换（新对话在 `D:\MyWork\SunEyeVision_V2-refactor` 继续，详见 `docs/collaboration/handoff/2026/12/交接-框架分层重构-20261202-120000.md`）**：
 
 - 分支 `refactor/layer-restructure`（基线 `1cb51c9c9`），与主树同一提交；新树尚未构建

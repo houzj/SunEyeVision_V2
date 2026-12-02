@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+  直接接入的原厂程序集（零改写，仅命名空间中立化）：
+    来源 docs/07-工具逆向/decompiled/Managed/VMControls.RenderInterface.Project
+    原程序集 VMControls.RenderInterface
+    源命名空间 VMControls.RenderInterface → SunEyeVision.Controls.RenderInterface
+  -->
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <!-- 原厂代码按可空引用关闭的语义编译；直接接入层保持原语义，不去改原件。 -->
+    <Nullable>disable</Nullable>
+    <AssemblyName>SunEyeVision.Controls.RenderInterface</AssemblyName>
+    <RootNamespace>SunEyeVision.Controls.RenderInterface</RootNamespace>
+  </PropertyGroup>
+</Project>

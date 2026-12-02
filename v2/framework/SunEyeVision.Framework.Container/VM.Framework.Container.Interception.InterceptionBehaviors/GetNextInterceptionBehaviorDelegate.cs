@@ -1,0 +1,3 @@
+namespace SunEyeVision.Framework.Container.Interception.InterceptionBehaviors;
+
+public delegate InvokeInterceptionBehaviorDelegate GetNextInterceptionBehaviorDelegate();

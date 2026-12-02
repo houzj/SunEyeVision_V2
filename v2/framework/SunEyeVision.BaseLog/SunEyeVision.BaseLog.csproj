@@ -1,0 +1,45 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+  直接接入的原厂程序集（仅命名空间中立化 + 平台适配）：
+    来源 docs/07-工具逆向/decompiled/Managed/Apps.BaseLog.Project
+    原程序集 Apps.BaseLog（log4net 派生）
+    源命名空间 Apps.BaseLog.* → SunEyeVision.BaseLog.*
+
+  平台适配说明：原件编译于 .NET Framework，下列成员在 .NET 10 已移除，
+  且与本产品（WPF 桌面）无关，从编译中排除；对应源文件原样保留在工程内以便追溯。
+  -->
+  <PropertyGroup>
+    <AssemblyName>SunEyeVision.BaseLog</AssemblyName>
+    <RootNamespace>SunEyeVision.BaseLog</RootNamespace>
+    <!-- 原厂代码按可空引用关闭的语义编译。 -->
+    <Nullable>disable</Nullable>
+    <!--
+    原厂代码按 .NET Framework 编写，下列警告来自 Framework 专属 API 的平台差异与弃用提示
+    （CAS 权限、AppDomain、WebRequest 等）。接入层不改写原件内部实现，统一抑制；
+    真正影响行为的差异已被移除或改写（见下方 Compile Remove 与 AsyncLocal 改写）。
+    -->
+    <NoWarn>$(NoWarn);$(SevPortedNoWarn)</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- 原厂依赖的 Framework 类型在 .NET 上的等价包。 -->
+    <PackageReference Include="System.Configuration.ConfigurationManager" Version="9.0.0" />
+    <PackageReference Include="System.Diagnostics.EventLog" Version="9.0.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- System.Web.HttpContext：ASP.NET 专用 appender/converter，桌面端不存在该运行时。 -->
+    <Compile Remove="Apps.BaseLog.Appender\AspNetTraceAppender.cs" />
+    <Compile Remove="Apps.BaseLog.Layout.Pattern\AspNetCachePatternConverter.cs" />
+    <Compile Remove="Apps.BaseLog.Layout.Pattern\AspNetContextPatternConverter.cs" />
+    <Compile Remove="Apps.BaseLog.Layout.Pattern\AspNetPatternLayoutConverter.cs" />
+    <Compile Remove="Apps.BaseLog.Layout.Pattern\AspNetRequestPatternConverter.cs" />
+    <Compile Remove="Apps.BaseLog.Layout.Pattern\AspNetSessionPatternConverter.cs" />
+    <!-- .NET Remoting（System.Runtime.Remoting）：.NET Core 起整体移除。 -->
+    <Compile Remove="Apps.BaseLog.Appender\RemotingAppender.cs" />
+    <Compile Remove="Apps.BaseLog.Plugin\RemoteLoggingServerPlugin.cs" />
+    <!-- System.Runtime.Remoting.Messaging：已改写为 AsyncLocal，见 LogicalThreadContextProperties.cs。 -->
+    <!-- System.Security.Principal.WindowsImpersonationContext：.NET Core 起移除模拟身份。 -->
+    <Compile Remove="Apps.BaseLog.Util\WindowsSecurityContext.cs" />
+  </ItemGroup>
+</Project>

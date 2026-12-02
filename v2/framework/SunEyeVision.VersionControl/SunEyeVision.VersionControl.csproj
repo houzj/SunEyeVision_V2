@@ -1,0 +1,27 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+  直接接入的原厂程序集（命名空间中立化 + 平台适配）：
+    来源 docs/07-工具逆向/decompiled/Managed/UIVersionControlManager.Project
+    原程序集 UIVersionControlManager
+    源命名空间 UIVersionControlManager → SunEyeVision.VersionControl
+    依赖改名：Apps.BaseData→SunEyeVision.BaseData、VmExceptionBase→SevExceptionBase
+
+  未接入（原因）：
+    DefaultVersionControlManager.cs 通过 P/Invoke 调用原厂 VersionControl.dll
+    （HelloWorld/GetDongleSeries/LoginDongle）做加密狗授权判定，
+    按既定决定不实现授权/加密狗，已删除该实现；
+    IVersionControlManager 保留（原件 VM.Core/VMVersionControlManager 实现的是
+    方案版本控制，不是加密狗），等级判定恒为"不低于配置等级"。
+  -->
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <AssemblyName>SunEyeVision.VersionControl</AssemblyName>
+    <RootNamespace>SunEyeVision.VersionControl</RootNamespace>
+    <Nullable>disable</Nullable>
+    <NoWarn>$(NoWarn);$(SevPortedNoWarn)</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../SunEyeVision.BaseData/SunEyeVision.BaseData.csproj" />
+  </ItemGroup>
+</Project>

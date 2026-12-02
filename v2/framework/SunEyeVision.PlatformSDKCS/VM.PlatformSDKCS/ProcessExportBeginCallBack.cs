@@ -1,0 +1,3 @@
+namespace SunEyeVision.PlatformSDKCS;
+
+public delegate void ProcessExportBeginCallBack(ImvsSdkDefine.IMVS_EXPORT_PROCESS_BEGIN_INFO processExportBeginInfo);

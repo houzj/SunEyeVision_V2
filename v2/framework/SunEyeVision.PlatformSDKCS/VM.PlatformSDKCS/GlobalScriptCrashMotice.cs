@@ -1,0 +1,3 @@
+namespace SunEyeVision.PlatformSDKCS;
+
+public delegate void GlobalScriptCrashMotice(ImvsSdkDefine.IMVS_GLOBALSCRIPT_CRASH_INFO gloabalScriptCrashInfo);

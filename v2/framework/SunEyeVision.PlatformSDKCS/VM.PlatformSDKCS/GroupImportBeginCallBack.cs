@@ -1,0 +1,3 @@
+namespace SunEyeVision.PlatformSDKCS;
+
+public delegate void GroupImportBeginCallBack(ImvsSdkDefine.IMVS_IMPORT_GROUP_BEGIN_INFO groupImportBeginInfo);

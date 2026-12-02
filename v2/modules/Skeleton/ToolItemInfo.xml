@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ToolBoxItemData>
+    <name>Skeleton</name>
+    <priority>0</priority>
+    <displayType>DEFAULT</displayType>
+    <toolTip>骨架工具（空架构占位，不接产品）</toolTip>
+    <helpUrl></helpUrl>
+</ToolBoxItemData>

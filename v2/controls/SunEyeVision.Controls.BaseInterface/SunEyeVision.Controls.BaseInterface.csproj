@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+  直接接入的原厂程序集（零改写，仅命名空间中立化）：
+    来源 docs/07-工具逆向/decompiled/Managed/VMControls.BaseInterface.Project
+    原程序集 VMControls.BaseInterface
+    源命名空间 VMControls.BaseInterface → SunEyeVision.Controls.BaseInterface
+    类型 IVMException → ISevException（去除 VM 标识）
+  -->
+  <PropertyGroup>
+    <AssemblyName>SunEyeVision.Controls.BaseInterface</AssemblyName>
+    <RootNamespace>SunEyeVision.Controls.BaseInterface</RootNamespace>
+  </PropertyGroup>
+</Project>

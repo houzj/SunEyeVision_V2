@@ -1,0 +1,30 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- 宿主：窗口、画布、工具箱、调试窗壳。只做组装，不含工具逻辑。 -->
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <AssemblyName>SunEyeVision.Host</AssemblyName>
+    <RootNamespace>SunEyeVision.Host</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../contracts/SunEyeVision.Contracts/SunEyeVision.Contracts.csproj" />
+    <ProjectReference Include="../../framework/SunEyeVision.Framework/SunEyeVision.Framework.csproj" />
+    <ProjectReference Include="../../framework/SunEyeVision.Localization/SunEyeVision.Localization.csproj" />
+    <ProjectReference Include="../../controls/SunEyeVision.Controls/SunEyeVision.Controls.csproj" />
+    <ProjectReference Include="../../controls/SunEyeVision.ColorTheme/SunEyeVision.ColorTheme.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <!--
+    语言字典与语言设置是运行期按路径读取的数据（原件布局：Applications/Lang、Applications/LangCFG），
+    不能编译成程序集资源，按数据文件复制到输出根目录。
+    -->
+    <Page Remove="Lang\**\*.xaml" />
+    <None Include="Lang\zh-cn.xaml">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <None Update="LangCFG\LanguageSet.cfg">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+  </ItemGroup>
+</Project>

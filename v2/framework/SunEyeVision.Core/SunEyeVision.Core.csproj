@@ -1,0 +1,48 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+  直接接入的原厂程序集（命名空间中立化 + 平台适配）：
+    来源 docs/07-工具逆向/decompiled/Managed/VM.Core.Project
+    原程序集 VM.Core
+    源命名空间 VM.Core → SunEyeVision.Core
+    依赖改名：VM.PlatformSDKCS→SunEyeVision.PlatformSDKCS、
+              VMControls.Interface(.CustomAttribute)→SunEyeVision.Controls.Interface(.CustomAttribute)、
+              VMControls.BaseInterface→SunEyeVision.Controls.BaseInterface、
+              VM.Controls→SunEyeVision.Controls、VM.Util→SunEyeVision.Util、
+              VM.Utility(.SingleInstance)→SunEyeVision.Utility(.SingleInstance)、
+              Apps.Data→SunEyeVision.Data、Apps.UIHelper→SunEyeVision.UIHelper、
+              Apps.Log/Localization/ErrorCode→SunEyeVision.*、
+              HikExternalCall.Common→SunEyeVision.ExternalCall.Common、
+              UIVersionControlManager→SunEyeVision.VersionControl、
+              Hik.Util.StringUtil→SunEyeVision.Util.StringUtil、
+              HikMessageBox→SevMessageBox、IVMException→ISevException
+
+  命名口径：本层类型名 VmSolution/VmModule/VmProcedure 属领域模型（方案/模块/流程）而非厂商标识，
+  与已接入的 PlatformSDKCS（ImvsSdkDefine/IMVS_* 结构体）保持同一口径保留原名，
+  只把 Hik* 前缀标识改为 Sev*；目录名保留原原子目录名以便与取证树逐文件对照。
+  -->
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <AssemblyName>SunEyeVision.Core</AssemblyName>
+    <RootNamespace>SunEyeVision.Core</RootNamespace>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <Nullable>disable</Nullable>
+    <NoWarn>$(NoWarn);$(SevPortedNoWarn)</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../SunEyeVision.PlatformSDKCS/SunEyeVision.PlatformSDKCS.csproj" />
+    <ProjectReference Include="../SunEyeVision.Util/SunEyeVision.Util.csproj" />
+    <ProjectReference Include="../SunEyeVision.UIHelper/SunEyeVision.UIHelper.csproj" />
+    <ProjectReference Include="../SunEyeVision.Data/SunEyeVision.Data.csproj" />
+    <ProjectReference Include="../SunEyeVision.VersionControl/SunEyeVision.VersionControl.csproj" />
+    <ProjectReference Include="../SunEyeVision.ExternalCall/SunEyeVision.ExternalCall.csproj" />
+    <ProjectReference Include="../SunEyeVision.Log/SunEyeVision.Log.csproj" />
+    <ProjectReference Include="../SunEyeVision.Localization/SunEyeVision.Localization.csproj" />
+    <ProjectReference Include="../SunEyeVision.ErrorCode/SunEyeVision.ErrorCode.csproj" />
+    <ProjectReference Include="../SunEyeVision.Utility/SunEyeVision.Utility.csproj" />
+    <ProjectReference Include="../../controls/SunEyeVision.Controls/SunEyeVision.Controls.csproj" />
+    <ProjectReference Include="../../controls/SunEyeVision.Controls.BaseInterface/SunEyeVision.Controls.BaseInterface.csproj" />
+    <ProjectReference Include="../../controls/SunEyeVision.Controls.Interface/SunEyeVision.Controls.Interface.csproj" />
+  </ItemGroup>
+</Project>

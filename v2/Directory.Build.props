@@ -1,0 +1,50 @@
+<Project>
+  <!--
+  v2 = 重新搭建的框架解决方案根。
+  只作用于 v2/ 下的工程：仓库根的 Directory.Build.props 不会叠加进来
+  （MSBuild 只导入最近的一个 Directory.Build.props），因此新框架与旧树的
+  dev/Debug、Release 载荷、Halcon 部署等规则完全隔离。
+  -->
+  <PropertyGroup>
+    <Configuration Condition="'$(Configuration)'==''">Debug</Configuration>
+
+    <TargetFramework>net10.0</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+
+    <V2ArtifactsRoot>$(MSBuildThisFileDirectory)artifacts\$(Configuration)\</V2ArtifactsRoot>
+    <OutDir>$(V2ArtifactsRoot)$(MSBuildProjectName)\</OutDir>
+    <OutputPath>$(OutDir)</OutputPath>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+
+    <!--
+    接入的原厂程序集统一抑制的警告（各 ported 工程以 <NoWarn>$(NoWarn);$(SevPortedNoWarn)</NoWarn> 显式声明）。
+    只覆盖"Framework → .NET 10 平台差异"与"原厂历史写法"两类，不影响本产品自建工程：
+      CA1416     平台兼容性（Windows 专用 API）
+      CA2022     非精确 Stream.Read
+      CA2200     重复抛出捕获的异常
+      SYSLIB0003  Code Access Security
+      SYSLIB0005  Assembly.GlobalAssemblyCache
+      SYSLIB0006  Thread.Abort / ResetAbort（.NET Core 起不支持，见 Utility 工程说明）
+      SYSLIB0011  BinaryFormatter
+      SYSLIB0014  WebRequest
+      SYSLIB0021  派生加密类型（MD5CryptoServiceProvider 等）
+      SYSLIB0022  Rijndael
+      SYSLIB0050/51 序列化相关过时 API
+      CS0067     事件从未使用
+      CS0108     隐藏继承成员（原厂未加 new）
+      CS0169     私有字段未使用
+      CS0219     变量赋值未使用
+      CS0436     源文件类型与引用程序集同名（原厂多程序集共享源码）
+      CS0618     过时成员
+      CS0649     字段未赋值
+      CS0672     override 过时成员
+      CS1717     自我赋值
+      CS3001/03/14 CLS 合规
+      CS8632     可空引用注释
+      WFO1000    WinForms 设计器序列化
+    -->
+    <SevPortedNoWarn>CA1416;CA2022;CA2200;SYSLIB0003;SYSLIB0005;SYSLIB0006;SYSLIB0011;SYSLIB0014;SYSLIB0021;SYSLIB0022;SYSLIB0050;SYSLIB0051;CS0067;CS0108;CS0169;CS0219;CS0436;CS0618;CS0649;CS0672;CS1717;CS3001;CS3003;CS3014;CS8632;WFO1000</SevPortedNoWarn>
+  </PropertyGroup>
+</Project>

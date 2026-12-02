@@ -1,0 +1,14 @@
+<Application x:Class="SunEyeVision.Host.App"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             ShutdownMode="OnExplicitShutdown">
+  <!--
+  应用级资源不在此声明：颜色主题与语言字典由原件的运行期入口加载——
+    Program.cs:115  InitColor() → ColorThemesResourceDictionary.GetInstance()
+    数据文件：<exe>/ColorCFG/ColorStyleSet.cfg + <exe>/ColorStyle/<配色>.xaml
+    MainWindowData.cs:971 把 LocalizationResourceDictionary.Instance 合入窗口资源
+    数据文件：<exe>/LangCFG/LanguageSet.cfg + <exe>/Lang/<语言>.xaml
+  两者都是磁盘数据，不是程序集内嵌资源，因此在 App.xaml 里静态合并会指向错误来源。
+  -->
+  <Application.Resources />
+</Application>

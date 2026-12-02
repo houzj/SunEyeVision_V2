@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- 契约层：只有声明与接口，不依赖 WPF、不依赖宿主、不依赖任何工具。 -->
+  <PropertyGroup>
+    <AssemblyName>SunEyeVision.Contracts</AssemblyName>
+    <RootNamespace>SunEyeVision.Contracts</RootNamespace>
+  </PropertyGroup>
+</Project>

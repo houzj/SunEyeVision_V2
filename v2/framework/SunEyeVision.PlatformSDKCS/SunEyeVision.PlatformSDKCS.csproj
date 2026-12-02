@@ -1,0 +1,47 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+  直接接入的原厂程序集（命名空间中立化 + 平台适配）：
+    来源 docs/07-工具逆向/decompiled/Managed/VM.PlatformSDKCS.Project（158 文件，
+          含 ImvsSdkDefine 14877 行、NativeMethods 775 行，是完整版反编译）
+         + Managed/MVDSDK.VM.PlatformSDKCS.Project 独有的 11 个 Io*Array/Io* 包装文件
+           （完整版未导出这些类型，两版按并集接入，无同名冲突）
+    原程序集 MVDSDK.VM.PlatformSDKCS / VM.PlatformSDKCS
+    源命名空间 VM.PlatformSDKCS → SunEyeVision.PlatformSDKCS
+    依赖改名：VMControls.BaseInterface/RenderInterface→SunEyeVision.Controls.*、
+              VM.Util→SunEyeVision.Util、Apps.Log/Localization→SunEyeVision.*、
+              HikExternalCall.Common→SunEyeVision.ExternalCall.Common、
+              VM.Utility(.SingleInstance)→SunEyeVision.Utility(.SingleInstance)、
+              HikMessageBox→SevMessageBox、IVMException→ISevException
+
+  原生边界（平台适配核心）：
+    原件 NativeMethods.cs 有 228 处 DllImport(".\\iMVS-6000PlatformSDK.dll")，
+    全部指向原厂原生内核。本产品不链接任何原厂二进制，已把每条 extern 声明
+    收敛为同名托管方法并显式抛 NotImplementedException("原生入口 XXX 尚未托管实现")，
+    后续按 Solution/Module/Param → Execute/Subscribe/Report → Process/Procedure/Group
+    → Import/Export/相机 四批用 C# 实现（唯一 seam，不静默降级）。
+    MemoryNativeMethods/MemoryHelper 保留 kernel32/gdi32/msvcrt 系统 API 调用（操作系统能力）。
+    AssemblyResolveHelper 原本按注册表 AssemblyFoldersEx\\VisionMaster 加载原厂程序集，
+    已改为只从本程序目录解析。
+    CollectionManager.OpenExportDialog(out bool exportFlag) 原件依赖 starshipxac.Shell
+    （未发布 .NET 版包）且当前无调用方，保留签名并显式抛异常。
+  -->
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <AssemblyName>SunEyeVision.PlatformSDKCS</AssemblyName>
+    <RootNamespace>SunEyeVision.PlatformSDKCS</RootNamespace>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <Nullable>disable</Nullable>
+    <NoWarn>$(NoWarn);$(SevPortedNoWarn)</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../SunEyeVision.Util/SunEyeVision.Util.csproj" />
+    <ProjectReference Include="../SunEyeVision.Log/SunEyeVision.Log.csproj" />
+    <ProjectReference Include="../SunEyeVision.Localization/SunEyeVision.Localization.csproj" />
+    <ProjectReference Include="../SunEyeVision.ExternalCall/SunEyeVision.ExternalCall.csproj" />
+    <ProjectReference Include="../SunEyeVision.Utility/SunEyeVision.Utility.csproj" />
+    <ProjectReference Include="../../controls/SunEyeVision.Controls.BaseInterface/SunEyeVision.Controls.BaseInterface.csproj" />
+    <ProjectReference Include="../../controls/SunEyeVision.Controls.RenderInterface/SunEyeVision.Controls.RenderInterface.csproj" />
+  </ItemGroup>
+</Project>

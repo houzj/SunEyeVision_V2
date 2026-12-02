@@ -1,0 +1,40 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+  接入的原厂程序集（命名空间中立化 + 平台适配）：
+    来源 docs/07-工具逆向/decompiled/ColorFun
+    原程序集 MVDSDK.Apps.ColorFun
+    源命名空间 Apps.ColorFun → SunEyeVision.ColorTheme
+    原厂配置根节点 VisionMasterCfgRoot → SunEyeVisionCfgRoot
+
+  职责：配色主题资源字典 + ColorResourceBinding（按资源键取主题色）。
+  运行期从 <exe>/ColorCFG/ColorStyleSet.cfg 读出当前配色名，
+  再加载 <exe>/ColorStyle/<配色名>.xaml；ColorStyle.xaml 作为内嵌资源字典提供基础键。
+  ColorStyle1..3.xaml 与 ColorCFG 随构建复制到输出目录（与原厂部署布局一致）。
+  -->
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <AssemblyName>SunEyeVision.ColorTheme</AssemblyName>
+    <RootNamespace>SunEyeVision.ColorTheme</RootNamespace>
+    <Nullable>disable</Nullable>
+    <NoWarn>$(NoWarn);$(SevPortedNoWarn)</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../../framework/SunEyeVision.Log/SunEyeVision.Log.csproj" />
+    <ProjectReference Include="../../framework/SunEyeVision.Utility/SunEyeVision.Utility.csproj" />
+    <ProjectReference Include="../../framework/SunEyeVision.BaseData/SunEyeVision.BaseData.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- 内嵌基础字典（代码里以 component/ColorStyle.xaml 引用）；SDK 默认已把 ColorStyle.xaml 作为 Page。 -->
+    <!-- 配色数据：运行期按 <exe>/ColorStyle 读取，是数据不是资源，故移出 Page 并按文件复制。 -->
+    <Page Remove="ColorStyle\*.xaml" />
+    <None Include="ColorStyle\ColorStyle1.xaml;ColorStyle\ColorStyle2.xaml;ColorStyle\ColorStyle3.xaml">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <None Update="ColorCFG\ColorStyleSet.cfg">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+  </ItemGroup>
+</Project>

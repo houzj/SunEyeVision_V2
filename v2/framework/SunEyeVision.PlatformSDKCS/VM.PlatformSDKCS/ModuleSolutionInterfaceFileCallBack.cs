@@ -1,0 +1,3 @@
+namespace SunEyeVision.PlatformSDKCS;
+
+public delegate void ModuleSolutionInterfaceFileCallBack(ImvsSdkDefine.IMVS_SOLUTION_LOAD_INTERFACE_FILE_INFO solutionLoadInterfaceFileInfo);

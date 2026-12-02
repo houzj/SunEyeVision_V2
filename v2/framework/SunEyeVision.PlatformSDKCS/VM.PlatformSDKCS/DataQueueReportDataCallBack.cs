@@ -1,0 +1,3 @@
+namespace SunEyeVision.PlatformSDKCS;
+
+public delegate void DataQueueReportDataCallBack(ImvsSdkDefine.IMVS_REPORT_DATAQUEUE_INFO dataQueueReportInfo);

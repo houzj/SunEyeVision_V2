@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+  直接接入的原厂程序集（命名空间中立化）：
+    来源 docs/07-工具逆向/decompiled/Managed/Apps.ErrorCode.Project
+    原程序集 Apps.ErrorCode
+    源命名空间 Apps.ErrorCode → SunEyeVision.ErrorCode
+
+  职责：按错误码读取 <exe>/ErrorCode/ 下的错误描述文本（随语言切换）。
+  -->
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <AssemblyName>SunEyeVision.ErrorCode</AssemblyName>
+    <RootNamespace>SunEyeVision.ErrorCode</RootNamespace>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <NoWarn>$(NoWarn);$(SevPortedNoWarn)</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../SunEyeVision.Localization/SunEyeVision.Localization.csproj" />
+    <ProjectReference Include="../SunEyeVision.Log/SunEyeVision.Log.csproj" />
+    <ProjectReference Include="../SunEyeVision.Utility/SunEyeVision.Utility.csproj" />
+  </ItemGroup>
+</Project>

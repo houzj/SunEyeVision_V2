@@ -1,0 +1,27 @@
+using System;
+using System.IO;
+using System.Text;
+
+namespace SunEyeVision.BaseLog.Util;
+
+public class ReusableStringWriter : StringWriter
+{
+	public ReusableStringWriter(IFormatProvider formatProvider)
+		: base(formatProvider)
+	{
+	}
+
+	protected override void Dispose(bool disposing)
+	{
+	}
+
+	public void Reset(int maxCapacity, int defaultSize)
+	{
+		StringBuilder stringBuilder = GetStringBuilder();
+		stringBuilder.Length = 0;
+		if (stringBuilder.Capacity > maxCapacity)
+		{
+			stringBuilder.Capacity = defaultSize;
+		}
+	}
+}

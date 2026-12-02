@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+  直接接入的原厂程序集（命名空间中立化 + 平台适配）：
+    来源 docs/07-工具逆向/decompiled/Managed/Apps.Interface.Project
+    原程序集 Apps.Interface
+    源命名空间 Apps.Interface → SunEyeVision.AppInterface（应用层对象模型接口集）
+    仅依赖 VM.Xml，无其他原厂程序集引用。
+  -->
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <AssemblyName>SunEyeVision.AppInterface</AssemblyName>
+    <RootNamespace>SunEyeVision.AppInterface</RootNamespace>
+    <Nullable>disable</Nullable>
+    <NoWarn>$(NoWarn);$(SevPortedNoWarn)</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../SunEyeVision.Xml/SunEyeVision.Xml.csproj" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,16 @@
+<Window x:Class="SunEyeVision.Host.SplashWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="SunEyeVision" Width="420" Height="240"
+        WindowStartupLocation="CenterScreen" WindowStyle="None"
+        ResizeMode="NoResize" ShowInTaskbar="False"
+        Background="#FF1B1E24">
+  <Border BorderBrush="#FF2F3540" BorderThickness="1">
+    <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
+      <TextBlock Text="SunEyeVision" FontSize="30" FontWeight="SemiBold"
+                 Foreground="#FFE6E9EF" HorizontalAlignment="Center" />
+      <TextBlock Text="正在启动…" FontSize="13" Margin="0,12,0,0"
+                 Foreground="#FF9AA3B2" HorizontalAlignment="Center" />
+    </StackPanel>
+  </Border>
+</Window>

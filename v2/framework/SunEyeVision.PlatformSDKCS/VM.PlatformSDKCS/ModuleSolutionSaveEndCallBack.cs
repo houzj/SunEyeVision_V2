@@ -1,0 +1,3 @@
+namespace SunEyeVision.PlatformSDKCS;
+
+public delegate void ModuleSolutionSaveEndCallBack(ImvsSdkDefine.IMVS_SOLUTION_SAVE_END_INFO solutionSaveEndInfo);

@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- 框架层：执行、方案、生命周期等与界面无关的能力。只依赖契约。 -->
+  <PropertyGroup>
+    <AssemblyName>SunEyeVision.Framework</AssemblyName>
+    <RootNamespace>SunEyeVision.Framework</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../contracts/SunEyeVision.Contracts/SunEyeVision.Contracts.csproj" />
+  </ItemGroup>
+</Project>

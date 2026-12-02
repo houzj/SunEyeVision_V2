@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+  直接接入的原厂程序集（零改写，仅命名空间中立化）：
+    来源 docs/07-工具逆向/decompiled/Managed/VM.Framework.Container.Project
+    原程序集 VM.Framework.Container（Unity 风格依赖注入容器派生）
+    源命名空间 VM.Framework.Container.* → SunEyeVision.Framework.Container.*
+  -->
+  <PropertyGroup>
+    <AssemblyName>SunEyeVision.Framework.Container</AssemblyName>
+    <RootNamespace>SunEyeVision.Framework.Container</RootNamespace>
+    <Nullable>disable</Nullable>
+    <!-- 原件 BuilderContext 使用指针操作。 -->
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <NoWarn>$(NoWarn);$(SevPortedNoWarn)</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- 拦截子系统依赖 .NET Remoting（RealProxy/IMessage/ContextBoundObject），
+         .NET Core 起整体移除；本产品不使用透明代理拦截。 -->
+    <Compile Remove="VM.Framework.Container.Interception*\**" />
+  </ItemGroup>
+</Project>

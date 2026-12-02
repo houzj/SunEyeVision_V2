@@ -1,0 +1,47 @@
+<Solution>
+  <!-- 解决方案 → 层文件夹 → 工程，最多三层；不再为每个工程多套一层同名文件夹。 -->
+  <Folder Name="/Contracts/">
+    <Project Path="contracts/SunEyeVision.Contracts/SunEyeVision.Contracts.csproj" />
+  </Folder>
+
+  <Folder Name="/Framework/">
+    <Project Path="framework/SunEyeVision.Framework/SunEyeVision.Framework.csproj" />
+    <Project Path="framework/SunEyeVision.BaseLog/SunEyeVision.BaseLog.csproj" />
+    <Project Path="framework/SunEyeVision.Log/SunEyeVision.Log.csproj" />
+    <Project Path="framework/SunEyeVision.Localization/SunEyeVision.Localization.csproj" />
+    <Project Path="framework/SunEyeVision.ErrorCode/SunEyeVision.ErrorCode.csproj" />
+    <Project Path="framework/SunEyeVision.Util/SunEyeVision.Util.csproj" />
+    <Project Path="framework/SunEyeVision.Framework.Container/SunEyeVision.Framework.Container.csproj" />
+    <Project Path="framework/SunEyeVision.Utility/SunEyeVision.Utility.csproj" />
+    <Project Path="framework/SunEyeVision.ExternalCall/SunEyeVision.ExternalCall.csproj" />
+    <Project Path="framework/SunEyeVision.BaseData/SunEyeVision.BaseData.csproj" />
+    <Project Path="framework/SunEyeVision.Xml/SunEyeVision.Xml.csproj" />
+    <Project Path="framework/SunEyeVision.AppInterface/SunEyeVision.AppInterface.csproj" />
+    <Project Path="framework/SunEyeVision.UIHelper/SunEyeVision.UIHelper.csproj" />
+    <Project Path="framework/SunEyeVision.PlatformSDKCS/SunEyeVision.PlatformSDKCS.csproj" />
+    <Project Path="framework/SunEyeVision.Data/SunEyeVision.Data.csproj" />
+    <Project Path="framework/SunEyeVision.VersionControl/SunEyeVision.VersionControl.csproj" />
+    <Project Path="framework/SunEyeVision.Core/SunEyeVision.Core.csproj" />
+    <Project Path="framework/SunEyeVision.VisionSdk/SunEyeVision.VisionSdk.csproj" />
+  </Folder>
+
+  <Folder Name="/Controls/">
+    <Project Path="controls/SunEyeVision.Controls/SunEyeVision.Controls.csproj" />
+    <Project Path="controls/SunEyeVision.ColorTheme/SunEyeVision.ColorTheme.csproj" />
+    <Project Path="controls/SunEyeVision.Controls.BaseInterface/SunEyeVision.Controls.BaseInterface.csproj" />
+    <Project Path="controls/SunEyeVision.Controls.Interface/SunEyeVision.Controls.Interface.csproj" />
+    <Project Path="controls/SunEyeVision.Controls.RenderInterface/SunEyeVision.Controls.RenderInterface.csproj" />
+  </Folder>
+
+  <Folder Name="/Host/">
+    <Project Path="host/SunEyeVision.Host/SunEyeVision.Host.csproj" />
+  </Folder>
+
+  <Folder Name="/Algorithms/">
+    <Project Path="algorithms/Skeleton/SunEyeVision.Algorithm.Skeleton.csproj" />
+  </Folder>
+
+  <Folder Name="/Modules/" />
+
+  <Folder Name="/Tests/" />
+</Solution>

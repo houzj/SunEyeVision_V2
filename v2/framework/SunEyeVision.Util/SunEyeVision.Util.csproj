@@ -1,0 +1,33 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+  直接接入的原厂程序集（命名空间与标识符中立化 + 平台适配）：
+    来源 docs/07-工具逆向/decompiled/Managed/VM.Util.Project
+    原程序集 VM.Util
+    源命名空间 Hik.Util.* → SunEyeVision.Util.*
+    类型 HikException/HikMatrix/HikVector/HikMatrixColon/LogicHikMatrix/LogicHikVector/HikXmlSecurityInfo
+        → SevException/SevMatrix/SevVector/SevMatrixColon/LogicSevMatrix/LogicSevVector/SevXmlSecurityInfo
+  -->
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <!-- 原件含 System.Windows.Forms 的 CryptForm（口令窗体），保留原实现。 -->
+    <UseWindowsForms>true</UseWindowsForms>
+    <UseWPF>true</UseWPF>
+    <AssemblyName>SunEyeVision.Util</AssemblyName>
+    <RootNamespace>SunEyeVision.Util</RootNamespace>
+    <Nullable>disable</Nullable>
+    <NoWarn>$(NoWarn);$(SevPortedNoWarn)</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="SharpZipLib" Version="1.4.2" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Office COM 互操作：桌面宿主不需要，且 .NET 10 无对应互操作程序集。 -->
+    <Compile Remove="Microsoft.Office.Interop.Excel\**" />
+    <Compile Remove="Hik.Util\DataExportUtil.cs" />
+    <!-- BinaryFormatter 在 .NET 9 起已移除（调用即抛），方案序列化统一走 System.Text.Json。 -->
+    <Compile Remove="Hik.Util.Model\SerializationUnit.cs" />
+    <Compile Remove="Hik.Util.Serialize\BinSerializer.cs" />
+  </ItemGroup>
+</Project>

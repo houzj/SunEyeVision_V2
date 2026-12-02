@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+  直接接入的原厂程序集（命名空间中立化 + 平台适配）：
+    来源 docs/07-工具逆向/decompiled/Managed/MVDCore.Net.Project（60 文件，纯托管：Mvd* 数据类型/枚举/公共helper）
+         docs/07-工具逆向/decompiled/Managed/MVDImage.Net.Project（13 文件：CMvdImage 图像容器与像素格式转换）
+    原程序集 MVDCore.Net / MVDImage.Net（原厂 MVD 图像 SDK 托管包装层）
+    源命名空间 VisionDesigner → SunEyeVision.VisionSdk
+              MVD.Internal.Comm → SunEyeVision.VisionSdk.Internal.Comm
+              MVD.VMSDK.Comm    → SunEyeVision.VisionSdk.Comm
+    两个原程序集原本共用 VisionDesigner 命名空间，此处仍合并为同一命名空间（同一工程）。
+
+  原生边界：
+    CMvdImage 有 20 处 DllImport("MVDMediaProcess.dll")；本产品不链接原厂原生库，
+    已收敛为同名托管方法并显式抛 NotImplementedException（像素格式转换等能力待托管实现）。
+
+  类型名 Mvd*/MVD_* 属 SDK 值类型，保留原名以便与取证树逐文件对照。
+  -->
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <AssemblyName>SunEyeVision.VisionSdk</AssemblyName>
+    <RootNamespace>SunEyeVision.VisionSdk</RootNamespace>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <Nullable>disable</Nullable>
+    <NoWarn>$(NoWarn);$(SevPortedNoWarn)</NoWarn>
+  </PropertyGroup>
+</Project>

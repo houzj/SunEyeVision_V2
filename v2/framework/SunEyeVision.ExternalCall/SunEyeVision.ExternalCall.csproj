@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+  接入的原厂程序集（部分接入，命名空间中立化 + 平台适配）：
+    来源 docs/07-工具逆向/decompiled/Managed/VM.ExternalCall.Project（391 行完整版；
+         MVDSDK.VM.ExternalCall.Project 为缺 UnsafeBytes2IntPtr/FreeCoTaskMemIntPtr/
+         IntPtrs2Structures 的旧提取，且其 double[] 分支曾被误写成 float[]，已弃用）
+    原程序集 MVDSDK.VM.ExternalCall / VM.ExternalCall
+    源命名空间 HikExternalCall.Common → SunEyeVision.ExternalCall.Common
+
+  只接入当前依赖闭包需要的 Common 部分（互操作内存/字节转换helpers）。
+  MvbOCR / ImageProcess / PatCreate 三组依赖原厂 MVDSDK.VM.Controls 与原生算法库，尚未接入，
+  后续接入算法层时按需补充；原件源码保留在反编译树中。
+
+  平台适配说明：
+    DeepCopy<T> 依赖 BinaryFormatter，该类型在 .NET 9 起已从框架移除；
+    原件全树无调用方，故不纳入接入（方案序列化统一走 System.Text.Json）。
+  -->
+  <PropertyGroup>
+    <AssemblyName>SunEyeVision.ExternalCall</AssemblyName>
+    <RootNamespace>SunEyeVision.ExternalCall</RootNamespace>
+    <Nullable>disable</Nullable>
+    <NoWarn>$(NoWarn);$(SevPortedNoWarn)</NoWarn>
+  </PropertyGroup>
+</Project>

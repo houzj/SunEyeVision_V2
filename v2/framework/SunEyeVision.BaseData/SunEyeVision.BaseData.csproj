@@ -1,0 +1,29 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+  直接接入的原厂程序集（命名空间中立化 + 平台适配）：
+    来源 docs/07-工具逆向/decompiled/Managed/Apps.BaseData.Project
+    原程序集 Apps.BaseData
+    源命名空间 Apps.BaseData → SunEyeVision.BaseData
+               VM.PlatformSDKCS → SunEyeVision.PlatformSDKCS
+    类型改名：VmExceptionBase → SevExceptionBase
+              ImvsSdkDefineBase → SevSdkDefineBase
+              MVBPATMATCH_EDGEPOINT_OUT → SevPatMatchEdgePointOut
+              IVMException → ISevException（由 Controls.BaseInterface 提供）
+  -->
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <AssemblyName>SunEyeVision.BaseData</AssemblyName>
+    <RootNamespace>SunEyeVision.BaseData</RootNamespace>
+    <!-- 原件用 unsafe 做位图/内存映射拷贝（csproj 亦声明 AllowUnsafeBlocks）。 -->
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <Nullable>disable</Nullable>
+    <NoWarn>$(NoWarn);$(SevPortedNoWarn)</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../controls/SunEyeVision.Controls.RenderInterface/SunEyeVision.Controls.RenderInterface.csproj" />
+    <ProjectReference Include="../../controls/SunEyeVision.Controls.BaseInterface/SunEyeVision.Controls.BaseInterface.csproj" />
+    <ProjectReference Include="../SunEyeVision.Utility/SunEyeVision.Utility.csproj" />
+    <ProjectReference Include="../SunEyeVision.ExternalCall/SunEyeVision.ExternalCall.csproj" />
+  </ItemGroup>
+</Project>

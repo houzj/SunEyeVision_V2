@@ -1,0 +1,29 @@
+using System;
+using System.Runtime.InteropServices;
+
+namespace SunEyeVision.VisionSdk;
+
+[Serializable]
+[StructLayout(LayoutKind.Explicit, Size = 24)]
+public struct MVD_ROI_ELEMENT
+{
+	[FieldOffset(0)]
+	[MarshalAs(UnmanagedType.ByValArray, SizeConst = 16)]
+	public byte[] stRectIRoi;
+
+	[FieldOffset(0)]
+	[MarshalAs(UnmanagedType.ByValArray, SizeConst = 20)]
+	public byte[] stBoxFRoi;
+
+	[FieldOffset(0)]
+	[MarshalAs(UnmanagedType.ByValArray, SizeConst = 12)]
+	public byte[] stCircleFRoi;
+
+	[FieldOffset(0)]
+	[MarshalAs(UnmanagedType.ByValArray, SizeConst = 24)]
+	public byte[] stAnnulusFRoi;
+
+	[FieldOffset(0)]
+	[MarshalAs(UnmanagedType.ByValArray, SizeConst = 8)]
+	public byte[] stPolygonIRoi;
+}

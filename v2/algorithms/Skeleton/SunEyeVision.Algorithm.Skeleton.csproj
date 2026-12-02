@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- 算法层：只依赖契约，不引用 WPF、宿主或任何模块程序集。 -->
+  <PropertyGroup>
+    <AssemblyName>SunEyeVision.Algorithm.Skeleton</AssemblyName>
+    <RootNamespace>SunEyeVision.Algorithm.Skeleton</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../contracts/SunEyeVision.Contracts/SunEyeVision.Contracts.csproj" />
+  </ItemGroup>
+</Project>

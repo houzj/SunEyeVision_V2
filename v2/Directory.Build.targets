@@ -1,0 +1,7 @@
+<Project>
+  <!--
+  新框架不继承仓库根的 Directory.Build.targets。
+  MSBuild 向上查找时只取最近的一个，本文件存在即在此截断，
+  因此根目录的 Halcon 部署、载荷封存、旧工具拦截等规则不会作用到 v2。
+  -->
+</Project>

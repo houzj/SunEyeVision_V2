@@ -24,6 +24,9 @@ public class ImageSourceModule : SevModule, IImageSourceNode
 	/// <summary>本地图片列表（顺序即导入顺序，与参数 ImagePath{i} 一一对应）。</summary>
 	private readonly System.Collections.Generic.List<string> imagePaths = new System.Collections.Generic.List<string>();
 
+	/// <summary>最近一次执行的结果摘要（历史结果表的「模块数据」列）。</summary>
+	private string lastResultSummary = string.Empty;
+
 	/// <summary>
 	/// 图像模型变化通知。原厂由 ImageSourceModuleTool 实现 <c>IImageSourceNode</c> 提供，
 	/// 显示层据此判定「这是图像源节点」并显示本地图片列表。
@@ -134,5 +137,13 @@ public class ImageSourceModule : SevModule, IImageSourceNode
 		PublishOutputValue(imageDataPort.Children["PixelFormat"], new object[] { (int)image.DetailedPixelFormat });
 		PublishOutputValue(Outputs["CurImagePath"], new object[] { path });
 		PublishOutputValue(Outputs["CurImageName"], new object[] { Path.GetFileName(path) });
+
+		lastResultSummary = $"{image.Width}x{image.Height} {Path.GetFileName(path)}";
+	}
+
+	/// <inheritdoc/>
+	protected override string BuildResultSummary()
+	{
+		return lastResultSummary;
 	}
 }

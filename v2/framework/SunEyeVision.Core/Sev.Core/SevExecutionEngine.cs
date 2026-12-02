@@ -56,6 +56,7 @@ internal static class SevExecutionEngine
 				module.ExecuteModule();
 				watch.Stop();
 				ReportModuleState(module, true, watch.Elapsed.TotalMilliseconds);
+				module.RecordExecution();
 			}
 			catch (Exception ex)
 			{

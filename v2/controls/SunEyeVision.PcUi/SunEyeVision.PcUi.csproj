@@ -1,0 +1,244 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+  直接接入的原厂程序集（命名空间中立化 + 平台适配）：
+    来源 docs/07-工具逆向/decompiled/PcUi
+    原程序集 VM.PcUI
+    源命名空间 HikPcUI[.Commom|.Common|.Controls|.Converts|.ImageView|.ListView|.Models|.Utility]
+                 → SunEyeVision.PcUi[同上后缀]
+               Apps.PcUI.Common → SunEyeVision.PcUi.AppCommon（原程序集内的应用层接口 IGetImageView）
+    类型/资源键改名：Hik* → Sev*（SevImageView、SevCover、SevCircleCaliper、SevContextMenu 等）
+
+    依赖改名：VM.Controls → SunEyeVision.Controls、VMControls.Interface → SunEyeVision.Controls.Interface、
+              VMControls.RenderInterface → SunEyeVision.Controls.RenderInterface、Apps.Data → SunEyeVision.Data、
+              Apps.Interface → SunEyeVision.AppInterface、Hik.Xml → SunEyeVision.Xml、
+              HikExternalCall.Common → SunEyeVision.ExternalCall.Common、VM.Utility → SunEyeVision.Utility、
+              Apps.Localization → SunEyeVision.Localization、Apps.Log → SunEyeVision.Log、
+              Apps.ColorFun → SunEyeVision.ColorTheme
+
+  Page 的 LogicalName 保持原件的小写路径映射（HikPcUI.ImageView\HikCircleArc.xaml → imageview/hikcirclearc.xaml），
+  本程序集与其他程序集都以 pack URI 引用这些逻辑路径（/SunEyeVision.PcUi;component/imageview/...）。
+
+  未接入：
+    Properties/AssemblyInfo.cs（SDK 自动生成程序集信息）
+    VM.PcUI.Properties/Resources.cs、Settings.cs（反编译产物无对应 .resx，ResourceManager 资源不存在且无调用方）
+
+  平台适配：
+    System.Windows.Interactivity（.NET Framework 版 Blend Behaviors）→ Microsoft.Xaml.Behaviors.Wpf
+    Microsoft.Expression.Interactions 的 CallMethodAction/ChangePropertyAction → Microsoft.Xaml.Behaviors.Core
+    Mvvm（第三方轻量 ICommand 库，Mvvm.Commands.DelegateCommand）→ NuGet Mvvm 1.0.4
+  -->
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <UseWindowsForms>true</UseWindowsForms>
+    <AssemblyName>SunEyeVision.PcUi</AssemblyName>
+    <RootNamespace>SunEyeVision.PcUi</RootNamespace>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <!-- NU1701：Mvvm 1.0.4 与 WriteableBitmapEx 1.0.9 只发布 .NET Framework 目标，二者都是原件实际引用的第三方库；
+         前者仅提供 ICommand 实现（Mvvm.Commands.DelegateCommand），后者只用到 WriteableBitmap 的像素绘制扩展，
+         都不依赖 .NET Framework 专有 API，.NET 10 WPF 可直接加载。 -->
+    <NoWarn>$(NoWarn);$(SevPortedNoWarn);NU1701</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Xaml.Behaviors.Wpf" Version="1.1.135" />
+    <PackageReference Include="Mvvm" Version="1.0.4" />
+    <!-- 第三方位图绘制库（原件引用 myLibs\WriteableBitmapEx.Wpf.dll）：NuGet 包内含同名的 net40 WPF 程序集，
+         .NET 10 WPF 可直接加载；NU1701 属于"第三方库旧目标框架"平台差异，与其他 ported 警告一并抑制。 -->
+    <PackageReference Include="WriteableBitmapEx" Version="1.0.9" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Remove="SunEyeVision.PcUi.Resources.鼠标旋转箭头.png" />
+    <None Remove="SunEyeVision.PcUi.Resources.鼠标双向箭头.png" />
+    <EmbeddedResource Include="SunEyeVision.PcUi.Resources.鼠标旋转箭头.png" LogicalName="SunEyeVision.PcUi.Resources.鼠标旋转箭头.png" />
+    <EmbeddedResource Include="SunEyeVision.PcUi.Resources.鼠标双向箭头.png" LogicalName="SunEyeVision.PcUi.Resources.鼠标双向箭头.png" />
+    <Page Remove="controls\commomdictionary.xaml" />
+    <Page Remove="HikPcUI.Commom\SuperImageButton.xaml" />
+    <Page Remove="HikPcUI.Commom\SuperRadioButton.xaml" />
+    <Page Remove="HikPcUI.Common\ArrowRadioButton.xaml" />
+    <Page Remove="HikPcUI.Common\AssistCrossRadioButton.xaml" />
+    <Page Remove="HikPcUI.Common\ClearImageButton.xaml" />
+    <Page Remove="HikPcUI.Common\CrossRadioButton.xaml" />
+    <Page Remove="HikPcUI.Common\ImageViewController.xaml" />
+    <Page Remove="HikPcUI.Common\RectRadioButton.xaml" />
+    <Page Remove="HikPcUI.Common\XYRadioButton.xaml" />
+    <Page Remove="HikPcUI.Controls\ArrowTreeViewControl.xaml" />
+    <Page Remove="HikPcUI.Controls\ChromaticDiagram.xaml" />
+    <Page Remove="HikPcUI.Controls\CrossLine.xaml" />
+    <Page Remove="HikPcUI.Controls\HikCheckBox.xaml" />
+    <Page Remove="HikPcUI.Controls\HikHistogram.xaml" />
+    <Page Remove="HikPcUI.Controls\HikHistogramSingle.xaml" />
+    <Page Remove="HikPcUI.Controls\ImageButton.xaml" />
+    <Page Remove="HikPcUI.Controls\LightnessBar.xaml" />
+    <Page Remove="HikPcUI.Controls\LineAndAngle.xaml" />
+    <Page Remove="HikPcUI.Controls\NumericUpDown.xaml" />
+    <Page Remove="HikPcUI.Controls\PopupButton.xaml" />
+    <Page Remove="HikPcUI.Controls\ResultOverviewPopupButton.xaml" />
+    <Page Remove="HikPcUI.ImageView\CircleArea.xaml" />
+    <Page Remove="HikPcUI.ImageView\HikCircleArc.xaml" />
+    <Page Remove="HikPcUI.ImageView\HikCircleCaliper.xaml" />
+    <Page Remove="HikPcUI.ImageView\HikCircleMeasure.xaml" />
+    <Page Remove="HikPcUI.ImageView\HikCover.xaml" />
+    <Page Remove="HikPcUI.ImageView\HikCoverCircle.xaml" />
+    <Page Remove="HikPcUI.ImageView\HikCoverCircle2.xaml" />
+    <Page Remove="HikPcUI.ImageView\HikCoverHollow.xaml" />
+    <Page Remove="HikPcUI.ImageView\HikCross.xaml" />
+    <Page Remove="HikPcUI.ImageView\HikCruciform.xaml" />
+    <Page Remove="HikPcUI.ImageView\HikDoubleCover.xaml" />
+    <Page Remove="HikPcUI.ImageView\HikImageView.xaml" />
+    <Page Remove="HikPcUI.ImageView\HikIndexPoint.xaml" />
+    <Page Remove="HikPcUI.ImageView\HikLine.xaml" />
+    <Page Remove="HikPcUI.ImageView\HikLineCaliper.xaml" />
+    <Page Remove="HikPcUI.ImageView\HikPaster.xaml" />
+    <Page Remove="HikPcUI.ImageView\HikPath.xaml" />
+    <Page Remove="HikPcUI.ImageView\HikPoint.xaml" />
+    <Page Remove="HikPcUI.ImageView\HikPolygon.xaml" />
+    <Page Remove="HikPcUI.ImageView\HikQuadraCover.xaml" />
+    <Page Remove="HikPcUI.ImageView\HikShowCross.xaml" />
+    <Page Remove="HikPcUI.ImageView\HikXY.xaml" />
+    <Page Remove="HikPcUI.ImageView\MoveArea.xaml" />
+    <Page Remove="HikPcUI.ImageView\RectangleArea.xaml" />
+    <Page Remove="HikPcUI.ImageView\Rubber2.xaml" />
+    <Page Remove="HikPcUI.ImageView\SpinArea.xaml" />
+    <Page Remove="HikPcUI.ImageView\SquareArea.xaml" />
+    <Page Remove="HikPcUI.ListView\AdvancedColorPickerDialog.xaml" />
+    <Page Remove="HikPcUI.ListView\BooleanControl.xaml" />
+    <Page Remove="HikPcUI.ListView\ColorPickerControlView.xaml" />
+    <Page Remove="HikPcUI.ListView\ColorPickerFirstItem.xaml" />
+    <Page Remove="HikPcUI.ListView\ColorPickerSecondItem.xaml" />
+    <Page Remove="HikPcUI.ListView\IPTextBox.xaml" />
+    <Page Remove="HikPcUI.ListView\NumericControl.xaml" />
+    <Page Remove="HikPcUI.ListView\SliderArrange.xaml" />
+    <Page Remove="HikPcUI.ListView\SliderArrangeDictionary.xaml" />
+    <Page Remove="HikPcUI.ListView\SliderArrangeFloat.xaml" />
+    <Page Remove="imageview\roidictionary.xaml" />
+    <Page Remove="themes\generic.xaml" />
+    <Page Include="controls\commomdictionary.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="controls/commomdictionary.xaml" />
+    <Page Include="HikPcUI.Commom\SuperImageButton.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="commom/superimagebutton.xaml" />
+    <Page Include="HikPcUI.Commom\SuperRadioButton.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="commom/superradiobutton.xaml" />
+    <Page Include="HikPcUI.Common\ArrowRadioButton.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="imageviewcontroller/arrowradiobutton.xaml" />
+    <Page Include="HikPcUI.Common\AssistCrossRadioButton.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="imageviewcontroller/assistcrossradiobutton.xaml" />
+    <Page Include="HikPcUI.Common\ClearImageButton.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="imageviewcontroller/clearimagebutton.xaml" />
+    <Page Include="HikPcUI.Common\CrossRadioButton.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="imageviewcontroller/crossradiobutton.xaml" />
+    <Page Include="HikPcUI.Common\ImageViewController.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="imageviewcontroller/imageviewcontroller.xaml" />
+    <Page Include="HikPcUI.Common\RectRadioButton.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="imageviewcontroller/rectradiobutton.xaml" />
+    <Page Include="HikPcUI.Common\XYRadioButton.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="imageviewcontroller/xyradiobutton.xaml" />
+    <Page Include="HikPcUI.Controls\ArrowTreeViewControl.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="controls/arrowtreeview/arrowtreeviewcontrol.xaml" />
+    <Page Include="HikPcUI.Controls\ChromaticDiagram.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="controls/chromaticdiagram.xaml" />
+    <Page Include="HikPcUI.Controls\CrossLine.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="controls/crossline.xaml" />
+    <Page Include="HikPcUI.Controls\HikCheckBox.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="controls/hikcheckbox.xaml" />
+    <Page Include="HikPcUI.Controls\HikHistogram.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="controls/hikhistogram.xaml" />
+    <Page Include="HikPcUI.Controls\HikHistogramSingle.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="controls/hikhistogramsingle.xaml" />
+    <Page Include="HikPcUI.Controls\ImageButton.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="controls/imagebutton.xaml" />
+    <Page Include="HikPcUI.Controls\LightnessBar.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="controls/lightnessbar.xaml" />
+    <Page Include="HikPcUI.Controls\LineAndAngle.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="controls/lineandangle.xaml" />
+    <Page Include="HikPcUI.Controls\NumericUpDown.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="controls/numericupdown.xaml" />
+    <Page Include="HikPcUI.Controls\PopupButton.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="controls/popupbutton.xaml" />
+    <Page Include="HikPcUI.Controls\ResultOverviewPopupButton.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="controls/resultoverviewpopupbutton.xaml" />
+    <Page Include="HikPcUI.ImageView\CircleArea.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="imageview/circlearea.xaml" />
+    <Page Include="HikPcUI.ImageView\HikCircleArc.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="imageview/hikcirclearc.xaml" />
+    <Page Include="HikPcUI.ImageView\HikCircleCaliper.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="imageview/hikcirclecaliper.xaml" />
+    <Page Include="HikPcUI.ImageView\HikCircleMeasure.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="imageview/hikcirclemeasure.xaml" />
+    <Page Include="HikPcUI.ImageView\HikCover.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="imageview/hikcover.xaml" />
+    <Page Include="HikPcUI.ImageView\HikCoverCircle.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="imageview/hikcovercircle.xaml" />
+    <Page Include="HikPcUI.ImageView\HikCoverCircle2.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="imageview/hikcovercircle2.xaml" />
+    <Page Include="HikPcUI.ImageView\HikCoverHollow.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="imageview/hikcoverhollow.xaml" />
+    <Page Include="HikPcUI.ImageView\HikCross.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="imageview/hikcross.xaml" />
+    <Page Include="HikPcUI.ImageView\HikCruciform.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="imageview/hikcruciform.xaml" />
+    <Page Include="HikPcUI.ImageView\HikDoubleCover.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="imageview/hikdoublecover.xaml" />
+    <Page Include="HikPcUI.ImageView\HikImageView.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="imageview/hikimageview.xaml" />
+    <Page Include="HikPcUI.ImageView\HikIndexPoint.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="imageview/hikindexpoint.xaml" />
+    <Page Include="HikPcUI.ImageView\HikLine.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="imageview/hikline.xaml" />
+    <Page Include="HikPcUI.ImageView\HikLineCaliper.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="imageview/hiklinecaliper.xaml" />
+    <Page Include="HikPcUI.ImageView\HikPaster.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="imageview/hikpaster.xaml" />
+    <Page Include="HikPcUI.ImageView\HikPath.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="imageview/hikpath.xaml" />
+    <Page Include="HikPcUI.ImageView\HikPoint.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="imageview/hikpoint.xaml" />
+    <Page Include="HikPcUI.ImageView\HikPolygon.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="imageview/hikpolygon.xaml" />
+    <Page Include="HikPcUI.ImageView\HikQuadraCover.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="imageview/hikquadruplecover.xaml" />
+    <Page Include="HikPcUI.ImageView\HikShowCross.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="imageview/hikshowcross.xaml" />
+    <Page Include="HikPcUI.ImageView\HikXY.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="imageview/hikxy.xaml" />
+    <Page Include="HikPcUI.ImageView\MoveArea.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="imageview/movearea.xaml" />
+    <Page Include="HikPcUI.ImageView\RectangleArea.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="imageview/rectanglearea.xaml" />
+    <Page Include="HikPcUI.ImageView\Rubber2.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="imageview/rubber2.xaml" />
+    <Page Include="HikPcUI.ImageView\SpinArea.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="imageview/spinarea.xaml" />
+    <Page Include="HikPcUI.ImageView\SquareArea.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="imageview/squarearea.xaml" />
+    <Page Include="HikPcUI.ListView\AdvancedColorPickerDialog.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="listview/colorpicker/advancedcolorpickerdialog.xaml" />
+    <Page Include="HikPcUI.ListView\BooleanControl.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="listview/booleancontrol.xaml" />
+    <Page Include="HikPcUI.ListView\ColorPickerControlView.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="listview/colorpicker/colorpickercontrolview.xaml" />
+    <Page Include="HikPcUI.ListView\ColorPickerFirstItem.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="listview/colorpicker/colorpickerfirstitem.xaml" />
+    <Page Include="HikPcUI.ListView\ColorPickerSecondItem.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="listview/colorpicker/colorpickerseconditem.xaml" />
+    <Page Include="HikPcUI.ListView\IPTextBox.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="listview/iptextbox.xaml" />
+    <Page Include="HikPcUI.ListView\NumericControl.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="listview/numericcontrol.xaml" />
+    <Page Include="HikPcUI.ListView\SliderArrange.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="listview/sliderarrange.xaml" />
+    <Page Include="HikPcUI.ListView\SliderArrangeDictionary.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="listview/sliderarrangedictionary.xaml" />
+    <Page Include="HikPcUI.ListView\SliderArrangeFloat.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="listview/sliderarrangefloat.xaml" />
+    <Page Include="imageview\roidictionary.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="imageview/roidictionary.xaml" />
+    <Page Include="themes\generic.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="themes/generic.xaml" />
+    <Resource Remove="resources\colorchart.png" />
+    <Resource Remove="resources\combo_ic_bottom_click.png" />
+    <Resource Remove="resources\combo_ic_bottom_normal.png" />
+    <Resource Remove="resources\combo_ic_top_click.png" />
+    <Resource Remove="resources\combo_ic_top_normal.png" />
+    <Resource Remove="resources\gridbrushimg.png" />
+    <Resource Remove="resources\ic_save-the-rendering_normal.png" />
+    <Resource Remove="resources\ic_save_normal.png" />
+    <Resource Remove="resources\ic_view-the-rendering_normal.png" />
+    <Resource Remove="resources\imagebg.bmp" />
+    <Resource Remove="resources\inputbox_ic_triangle_top_click.png" />
+    <Resource Remove="resources\inputbox_ic_triangle_top_normal.png" />
+    <Resource Remove="resources\microup.png" />
+    <Resource Remove="resources\microup_click.png" />
+    <Resource Remove="resources\swith_off_dark.png" />
+    <Resource Remove="resources\swith_on_dark.png" />
+    <Resource Remove="resources\view-original-image-_normal.png" />
+    <Resource Remove="resources\zoomin.png" />
+    <Resource Remove="resources\zoomin_1.png" />
+    <Resource Remove="resources\zoomout.png" />
+    <Resource Remove="resources\zoomout_1.png" />
+    <Resource Remove="resources\滑块_click.png" />
+    <Resource Remove="resources\滑块_normal.png" />
+    <Resource Include="resources\colorchart.png" LogicalName="resources/colorchart.png" />
+    <Resource Include="resources\combo_ic_bottom_click.png" LogicalName="resources/combo_ic_bottom_click.png" />
+    <Resource Include="resources\combo_ic_bottom_normal.png" LogicalName="resources/combo_ic_bottom_normal.png" />
+    <Resource Include="resources\combo_ic_top_click.png" LogicalName="resources/combo_ic_top_click.png" />
+    <Resource Include="resources\combo_ic_top_normal.png" LogicalName="resources/combo_ic_top_normal.png" />
+    <Resource Include="resources\gridbrushimg.png" LogicalName="resources/gridbrushimg.png" />
+    <Resource Include="resources\ic_save-the-rendering_normal.png" LogicalName="resources/ic_save the rendering_normal.png" />
+    <Resource Include="resources\ic_save_normal.png" LogicalName="resources/ic_save_normal.png" />
+    <Resource Include="resources\ic_view-the-rendering_normal.png" LogicalName="resources/ic_view the rendering_normal.png" />
+    <Resource Include="resources\imagebg.bmp" LogicalName="resources/imagebg.bmp" />
+    <Resource Include="resources\inputbox_ic_triangle_top_click.png" LogicalName="resources/inputbox_ic_triangle_top_click.png" />
+    <Resource Include="resources\inputbox_ic_triangle_top_normal.png" LogicalName="resources/inputbox_ic_triangle_top_normal.png" />
+    <Resource Include="resources\microup.png" LogicalName="resources/microup.png" />
+    <Resource Include="resources\microup_click.png" LogicalName="resources/microup_click.png" />
+    <Resource Include="resources\swith_off_dark.png" LogicalName="resources/swith_off_dark.png" />
+    <Resource Include="resources\swith_on_dark.png" LogicalName="resources/swith_on_dark.png" />
+    <Resource Include="resources\view-original-image-_normal.png" LogicalName="resources/view original image _normal.png" />
+    <Resource Include="resources\zoomin.png" LogicalName="resources/zoomin.png" />
+    <Resource Include="resources\zoomin_1.png" LogicalName="resources/zoomin_1.png" />
+    <Resource Include="resources\zoomout.png" LogicalName="resources/zoomout.png" />
+    <Resource Include="resources\zoomout_1.png" LogicalName="resources/zoomout_1.png" />
+    <Resource Include="resources\滑块_click.png" LogicalName="resources/滑块_click.png" />
+    <Resource Include="resources\滑块_normal.png" LogicalName="resources/滑块_normal.png" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../SunEyeVision.Controls/SunEyeVision.Controls.csproj" />
+    <ProjectReference Include="../SunEyeVision.PcUi.App/SunEyeVision.PcUi.App.csproj" />
+    <ProjectReference Include="../SunEyeVision.Controls.Interface/SunEyeVision.Controls.Interface.csproj" />
+    <ProjectReference Include="../SunEyeVision.Controls.RenderInterface/SunEyeVision.Controls.RenderInterface.csproj" />
+    <ProjectReference Include="../../framework/SunEyeVision.Data/SunEyeVision.Data.csproj" />
+    <ProjectReference Include="../../framework/SunEyeVision.Xml/SunEyeVision.Xml.csproj" />
+    <ProjectReference Include="../../framework/SunEyeVision.AppInterface/SunEyeVision.AppInterface.csproj" />
+    <ProjectReference Include="../../framework/SunEyeVision.ExternalCall/SunEyeVision.ExternalCall.csproj" />
+    <ProjectReference Include="../../framework/SunEyeVision.Utility/SunEyeVision.Utility.csproj" />
+    <ProjectReference Include="../../framework/SunEyeVision.Localization/SunEyeVision.Localization.csproj" />
+    <ProjectReference Include="../../framework/SunEyeVision.Log/SunEyeVision.Log.csproj" />
+    <ProjectReference Include="../../framework/SunEyeVision.BaseData/SunEyeVision.BaseData.csproj" />
+    <ProjectReference Include="../../framework/SunEyeVision.PlatformSDKCS/SunEyeVision.PlatformSDKCS.csproj" />
+    <ProjectReference Include="../../framework/SunEyeVision.VisionSdk/SunEyeVision.VisionSdk.csproj" />
+  </ItemGroup>
+</Project>

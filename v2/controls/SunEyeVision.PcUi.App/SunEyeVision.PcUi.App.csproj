@@ -1,0 +1,70 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+  直接接入的原厂程序集（命名空间中立化 + 平台适配）：
+    来源 docs/07-工具逆向/decompiled/Managed/Apps.PcUI.Full
+    原程序集 Apps.PcUI（应用层界面件：拖放、全屏窗口、加密/解密窗口、进度遮罩、文本/按钮控件）
+    源命名空间 Apps.PcUI[.Common|.Controls|.DragDropControl] → SunEyeVision.PcUi.App[同上后缀]
+               HikPcUI.Controls（FullScreen）→ SunEyeVision.PcUi.Controls（原件与 VM.PcUI 共用该命名空间，分属两个程序集）
+    类型/资源键改名：Hik* → Sev*（SevTextBox 等）
+
+  Page 的 LogicalName 保持原件的小写路径映射（themes\generic.xaml → themes/generic.xaml），
+  其他程序集以 pack URI 引用这些逻辑路径（/SunEyeVision.PcUi.App;component/...）。
+
+  未接入：Properties/AssemblyInfo.cs（SDK 自动生成程序集信息）
+
+  平台适配：System.Windows.Interactivity → Microsoft.Xaml.Behaviors.Wpf
+  -->
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <UseWindowsForms>true</UseWindowsForms>
+    <AssemblyName>SunEyeVision.PcUi.App</AssemblyName>
+    <RootNamespace>SunEyeVision.PcUi.App</RootNamespace>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <NoWarn>$(NoWarn);$(SevPortedNoWarn)</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Xaml.Behaviors.Wpf" Version="1.1.135" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Page Remove="Apps.PcUI.Common\ImageRadioButton.xaml" />
+    <Page Remove="Apps.PcUI.Common\ImageWordRadioButton.xaml" />
+    <Page Remove="Apps.PcUI.Common\PerSuperImageButton.xaml" />
+    <Page Remove="Apps.PcUI.Controls\PopupButton.xaml" />
+    <Page Remove="Apps.PcUI.Controls\ProgressMask.xaml" />
+    <Page Remove="Apps.PcUI\Decryption.xaml" />
+    <Page Remove="Apps.PcUI\Encryption.xaml" />
+    <Page Remove="controls\commomdictionary.xaml" />
+    <Page Remove="HikPcUI.Controls\FullScreen.xaml" />
+    <Page Remove="styles\horizontalscrollviewer.xaml" />
+    <Page Remove="styles\pcuistyle.xaml" />
+    <Page Remove="themes\generic.xaml" />
+    <Page Include="Apps.PcUI.Common\ImageRadioButton.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="common/imageradiobutton.xaml" />
+    <Page Include="Apps.PcUI.Common\ImageWordRadioButton.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="common/imagewordradiobutton.xaml" />
+    <Page Include="Apps.PcUI.Common\PerSuperImageButton.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="common/persuperimagebutton.xaml" />
+    <Page Include="Apps.PcUI.Controls\PopupButton.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="controls/popupbutton.xaml" />
+    <Page Include="Apps.PcUI.Controls\ProgressMask.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="controls/progressdialog/progressmask.xaml" />
+    <Page Include="Apps.PcUI\Decryption.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="decryption.xaml" />
+    <Page Include="Apps.PcUI\Encryption.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="encryption.xaml" />
+    <Page Include="controls\commomdictionary.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="controls/commomdictionary.xaml" />
+    <Page Include="HikPcUI.Controls\FullScreen.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="fullscreen.xaml" />
+    <Page Include="styles\horizontalscrollviewer.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="styles/horizontalscrollviewer.xaml" />
+    <Page Include="styles\pcuistyle.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="styles/pcuistyle.xaml" />
+    <Page Include="themes\generic.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="themes/generic.xaml" />
+    <Resource Remove="resources\ic_loading.png" />
+    <Resource Include="resources\ic_loading.png" LogicalName="resources/ic_loading.png" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../SunEyeVision.Controls/SunEyeVision.Controls.csproj" />
+    <ProjectReference Include="../SunEyeVision.Style/SunEyeVision.Style.csproj" />
+    <ProjectReference Include="../../framework/SunEyeVision.Localization/SunEyeVision.Localization.csproj" />
+    <ProjectReference Include="../../framework/SunEyeVision.PlatformSDKCS/SunEyeVision.PlatformSDKCS.csproj" />
+    <ProjectReference Include="../../framework/SunEyeVision.BaseData/SunEyeVision.BaseData.csproj" />
+    <ProjectReference Include="../../framework/SunEyeVision.Data/SunEyeVision.Data.csproj" />
+  </ItemGroup>
+</Project>

@@ -28,6 +28,9 @@
   <Folder Name="/Controls/">
     <Project Path="controls/SunEyeVision.Controls/SunEyeVision.Controls.csproj" />
     <Project Path="controls/SunEyeVision.ColorTheme/SunEyeVision.ColorTheme.csproj" />
+    <Project Path="controls/SunEyeVision.Style/SunEyeVision.Style.csproj" />
+    <Project Path="controls/SunEyeVision.PcUi/SunEyeVision.PcUi.csproj" />
+    <Project Path="controls/SunEyeVision.PcUi.App/SunEyeVision.PcUi.App.csproj" />
     <Project Path="controls/SunEyeVision.Controls.BaseInterface/SunEyeVision.Controls.BaseInterface.csproj" />
     <Project Path="controls/SunEyeVision.Controls.Interface/SunEyeVision.Controls.Interface.csproj" />
     <Project Path="controls/SunEyeVision.Controls.RenderInterface/SunEyeVision.Controls.RenderInterface.csproj" />

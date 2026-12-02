@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Button x:Class="SunEyeVision.PcUi.App.Common.PerSuperImageButton" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" xmlns:d="http://schemas.microsoft.com/expression/blend/2008" xmlns:local="clr-namespace:SunEyeVision.PcUi.App.Common" xmlns:BaseDataConver="clr-namespace:SunEyeVision.BaseData;assembly=SunEyeVision.BaseData">
+  <Control.Template>
+    <ControlTemplate TargetType="{x:Type Button}">
+      <FrameworkTemplate.Resources>
+        <ResourceDictionary>
+          <BaseDataConver:NULLJudgeConverter x:Key="NULLJudgeConverter" />
+        </ResourceDictionary>
+      </FrameworkTemplate.Resources>
+      <Image Name="con" Stretch="None" Source="{Binding NormalSource, RelativeSource={RelativeSource TemplatedParent}}" />
+      <ControlTemplate.Triggers>
+        <MultiDataTrigger>
+          <MultiDataTrigger.Conditions>
+            <Condition Value="true" Binding="{Binding IsMouseOver, RelativeSource={RelativeSource Mode=Self}}" />
+            <Condition Value="false" Binding="{Binding PressedSource, Converter={StaticResource NULLJudgeConverter}, RelativeSource={RelativeSource Mode=Self}}" />
+          </MultiDataTrigger.Conditions>
+          <Setter TargetName="con" Property="Image.Source" Value="{Binding MoveOverSource, RelativeSource={RelativeSource TemplatedParent}}" />
+        </MultiDataTrigger>
+        <MultiDataTrigger>
+          <MultiDataTrigger.Conditions>
+            <Condition Value="true" Binding="{Binding IsPressed, RelativeSource={RelativeSource Mode=Self}}" />
+            <Condition Value="false" Binding="{Binding PressedSource, Converter={StaticResource NULLJudgeConverter}, RelativeSource={RelativeSource Mode=Self}}" />
+          </MultiDataTrigger.Conditions>
+          <Setter TargetName="con" Property="Image.Source" Value="{Binding PressedSource, RelativeSource={RelativeSource TemplatedParent}}" />
+        </MultiDataTrigger>
+        <MultiDataTrigger>
+          <MultiDataTrigger.Conditions>
+            <Condition Value="false" Binding="{Binding IsEnabled, RelativeSource={RelativeSource Mode=Self}}" />
+            <Condition Value="false" Binding="{Binding DisableSource, Converter={StaticResource NULLJudgeConverter}, RelativeSource={RelativeSource Mode=Self}}" />
+          </MultiDataTrigger.Conditions>
+          <Setter TargetName="con" Property="Image.Source" Value="{Binding DisableSource, RelativeSource={RelativeSource TemplatedParent}}" />
+        </MultiDataTrigger>
+      </ControlTemplate.Triggers>
+    </ControlTemplate>
+  </Control.Template>
+</Button>

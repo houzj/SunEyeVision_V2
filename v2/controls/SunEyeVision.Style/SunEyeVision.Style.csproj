@@ -1,0 +1,38 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+  直接接入的原厂程序集（资源层，零业务代码）：
+    来源 docs/07-工具逆向/decompiled/AppsStyle
+    原程序集 Apps.Style（27 个样式 ResourceDictionary + 约 700 个图标/位图资源）
+    引用改名：/Apps.Style;component/ → /SunEyeVision.Style;component/
+              clr-namespace:Apps.ColorFun → SunEyeVision.ColorTheme（原件 Apps.ColorFun 已改名为 ColorTheme）
+              assembly=Apps.Localization / Apps.UIHelper / Apps.Data → SunEyeVision.*
+              /Apps.XmlUI;component/ → /SunEyeVision.XmlUI;component/（目标待接入，运行期解析）
+    原件 csproj 的 Page Remove/Include 与 Resource Remove/Include 成对出现、逻辑名等于相对路径，
+    等价于 SDK 默认行为，故这里只显式声明位图资源。
+  -->
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <AssemblyName>SunEyeVision.Style</AssemblyName>
+    <RootNamespace>SunEyeVision.Style</RootNamespace>
+    <Nullable>disable</Nullable>
+    <NoWarn>$(NoWarn);$(SevPortedNoWarn)</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Xaml.Behaviors.Wpf" Version="1.1.135" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Resource Include="resources\**\*.png" />
+    <Resource Include="resources\**\*.bmp" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../SunEyeVision.ColorTheme/SunEyeVision.ColorTheme.csproj" />
+    <ProjectReference Include="../SunEyeVision.Controls/SunEyeVision.Controls.csproj" />
+    <ProjectReference Include="../../framework/SunEyeVision.Localization/SunEyeVision.Localization.csproj" />
+    <ProjectReference Include="../../framework/SunEyeVision.UIHelper/SunEyeVision.UIHelper.csproj" />
+    <ProjectReference Include="../../framework/SunEyeVision.Data/SunEyeVision.Data.csproj" />
+  </ItemGroup>
+</Project>

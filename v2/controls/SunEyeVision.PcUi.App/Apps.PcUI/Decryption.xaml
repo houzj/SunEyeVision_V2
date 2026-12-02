@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<controls:BaseWindow x:Class="SunEyeVision.PcUi.App.Decryption" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" xmlns:d="http://schemas.microsoft.com/expression/blend/2008" xmlns:controls="clr-namespace:SunEyeVision.Controls;assembly=SunEyeVision.Controls" xmlns:Lang="clr-namespace:SunEyeVision.Localization;assembly=SunEyeVision.Localization" xmlns:input="clr-namespace:System.Windows.Input;assembly=PresentationCore" x:Name="decryptionWindow" AllowsTransparency="True" WindowStartupLocation="CenterScreen" Title="{DynamicResource Lang_SolutionPassword}" Height="206" Width="370" BorderBrush="#FF161617" BorderThickness="1" MinButtonVisibility="Collapsed" ShowInTaskbar="False" xmlns:pcui="clr-namespace:SunEyeVision.PcUi.App;assembly=SunEyeVision.PcUi.App">
+  <FrameworkElement.Resources>
+    <ResourceDictionary>
+      <ResourceDictionary.MergedDictionaries>
+        <ResourceDictionary Source="/SunEyeVision.Controls;component/Styles/ButtonsStyle.xaml" />
+        <ResourceDictionary Source="/PasswordWindowUI;component/ResourceDictionary.xaml" />
+        <x:StaticExtension Member="Lang:LocalizationResourceDictionary.Instance" />
+      </ResourceDictionary.MergedDictionaries>
+    </ResourceDictionary>
+  </FrameworkElement.Resources>
+  <Grid Background="#FFF2F3F5">
+    <Grid.RowDefinitions>
+      <RowDefinition Height="50" />
+      <RowDefinition Height="52" />
+      <RowDefinition Height="22" />
+      <RowDefinition Height="*" />
+    </Grid.RowDefinitions>
+    <StackPanel Grid.Row="1" Orientation="Horizontal">
+      <Border VerticalAlignment="Center" Width="{Binding TextWidth, ElementName=decryptionWindow}">
+        <TextBlock Text="{DynamicResource Lang_SolutionPassword}" HorizontalAlignment="Right" Margin="0,0,5,0" ToolTip="{Binding Text, RelativeSource={RelativeSource Mode=Self}}" />
+      </Border>
+      <Grid>
+        <PasswordBox Name="textCodeSet" Margin="10,0,0,0" Width="182" Height="32" Style="{StaticResource textCodeBoxStyle}" input:InputMethod.IsInputMethodEnabled="False" Tag="{DynamicResource 请输入密码}" MaxLength="{Binding MaxLength, ElementName=passwordSet}" PreviewTextInput="tb_PreviewTextInput" PreviewKeyDown="text_PreviewKeyDown">
+          <UIElement.CommandBindings>
+            <input:CommandBinding Command="ApplicationCommands.Paste" CanExecute="CommandBinding_CanExecute" />
+          </UIElement.CommandBindings>
+        </PasswordBox>
+        <TextBox Name="passwordSet" Margin="10,0,0,0" Width="182" VerticalAlignment="Center" VerticalContentAlignment="Center" Visibility="Collapsed" Style="{StaticResource textBoxStyle}" Tag="{DynamicResource 请输入密码}" input:InputMethod.IsInputMethodEnabled="False" Text="{Binding ElementName=textCodeSet, Path=Password, Mode=TwoWay}" PreviewTextInput="tb_PreviewTextInput" PreviewKeyDown="text_PreviewKeyDown" TextChanged="text_TextChanged" />
+      </Grid>
+      <ToggleButton Style="{StaticResource eyeToggleButton}" Width="40" Margin="-40,0,10,0" IsChecked="{Binding ElementName=decryptionWindow, Path=IfShowCode, Mode=TwoWay}" />
+    </StackPanel>
+    <TextBlock Name="txtCodeErrorTips" Grid.Row="2" Margin="138,0,0,0" Text="{DynamicResource 密码输入错误}" Foreground="#FFFF1A1A" Visibility="Collapsed" />
+    <StackPanel Background="#FFE4E4E7" Grid.Row="4" Height="32" VerticalAlignment="Bottom" Orientation="Horizontal" FlowDirection="RightToLeft">
+      <Button Height="24" Width="66" VerticalAlignment="Center" Content="{DynamicResource Lang_Msg_Cancel}" Margin="4,0,0,0" Style="{StaticResource BottomButtonStyle}" Click="CancelButtonClick" />
+      <Button Height="24" Width="66" VerticalAlignment="Center" Content="{DynamicResource Confirm}" Margin="4,0,0,0" Style="{StaticResource BottomButtonStyle}" Click="ApplyButtonClick" />
+    </StackPanel>
+  </Grid>
+</controls:BaseWindow>

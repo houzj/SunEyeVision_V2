@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RadioButton x:Class="SunEyeVision.PcUi.App.Common.ImageRadioButton" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" xmlns:d="http://schemas.microsoft.com/expression/blend/2008" xmlns:local="clr-namespace:SunEyeVision.PcUi.App.Common" BorderThickness="0" HorizontalAlignment="Center" VerticalAlignment="Center">
+  <Control.Template>
+    <ControlTemplate TargetType="{x:Type RadioButton}">
+      <Border Name="border" BorderBrush="{TemplateBinding Control.BorderBrush}" BorderThickness="{TemplateBinding Control.BorderThickness}" Background="{TemplateBinding Control.Background}" SnapsToDevicePixels="True">
+        <Image Name="contentPresenter" Stretch="None" Focusable="False" HorizontalAlignment="{TemplateBinding Control.HorizontalContentAlignment}" Margin="{TemplateBinding Control.Padding}" SnapsToDevicePixels="{TemplateBinding UIElement.SnapsToDevicePixels}" VerticalAlignment="{TemplateBinding Control.VerticalContentAlignment}" Source="{Binding NormalImage, RelativeSource={RelativeSource Mode=FindAncestor, AncestorType=local:ImageRadioButton}}" />
+      </Border>
+      <ControlTemplate.Triggers>
+        <Trigger Property="Button.IsDefaulted" Value="True">
+          <Setter TargetName="border" Value="{DynamicResource {x:Static SystemColors.HighlightBrushKey}}" Property="Border.BorderBrush" />
+        </Trigger>
+        <Trigger Property="ToggleButton.IsChecked" Value="true">
+          <Setter TargetName="contentPresenter" Property="Image.Source" Value="{Binding CheckedImage, RelativeSource={RelativeSource Mode=FindAncestor, AncestorType=local:ImageRadioButton}}" />
+        </Trigger>
+      </ControlTemplate.Triggers>
+    </ControlTemplate>
+  </Control.Template>
+</RadioButton>

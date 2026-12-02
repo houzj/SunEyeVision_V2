@@ -9,11 +9,10 @@
               Hik.VM.Server→SunEyeVision.PlatformSDKCS（IMVS_MODULE_CHUNK_VALUE_EX_Data
               改为 ImvsSdkDefine 嵌套类型的限定名引用）
 
-  未接入（原因）：
-    Apps.Data.Common/ImageSaveHelper.cs 与 ImageSaveOpenCvHelper.cs 是"把结果图叠加标注后另存"
-    的实现，依赖 HikPcUI.ImageView（PcUI 图像显示层，尚未接入）与 OpenCvSharp 绘制，
-    仅被 VMBaseControls/ImageViewBox 与少数模块控件的保存对话框使用，
-    随图像显示层一起接入，不在当前内核链路上留半成品。
+  结果图另存：
+    Apps.Data.Common/ImageSaveHelper.cs 与 ImageSaveOpenCvHelper.cs 是"把结果图叠加标注后另存"的实现，
+    依赖 OpenCvSharp（NuGet OpenCvSharp4）与 VMControls.RenderInterface 的图形契约，
+    随图像显示层（SunEyeVision.PcUi）接入一并纳入。
   -->
   <PropertyGroup>
     <TargetFramework>net10.0-windows</TargetFramework>
@@ -28,6 +27,10 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <PackageReference Include="OpenCvSharp4" Version="4.13.0.20260222" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="../SunEyeVision.Xml/SunEyeVision.Xml.csproj" />
     <ProjectReference Include="../SunEyeVision.AppInterface/SunEyeVision.AppInterface.csproj" />
     <ProjectReference Include="../SunEyeVision.ExternalCall/SunEyeVision.ExternalCall.csproj" />
@@ -35,5 +38,6 @@
     <ProjectReference Include="../SunEyeVision.VisionSdk/SunEyeVision.VisionSdk.csproj" />
     <ProjectReference Include="../../controls/SunEyeVision.Controls.RenderInterface/SunEyeVision.Controls.RenderInterface.csproj" />
     <ProjectReference Include="../SunEyeVision.Utility/SunEyeVision.Utility.csproj" />
+    <ProjectReference Include="../SunEyeVision.Localization/SunEyeVision.Localization.csproj" />
   </ItemGroup>
 </Project>

@@ -14,6 +14,8 @@ namespace SunEyeVision.Core;
 /// </summary>
 internal static class SevExecutionEngine
 {
+	private static uint _executeCount;
+
 	/// <summary>
 	/// 执行整个流程；返回 false 表示对象图里没有该流程。
 	/// <paramref name="isNormal"/> 为 false 表示某个模块执行失败（流程按 NG 上报，不抛到全局异常）。
@@ -37,8 +39,13 @@ internal static class SevExecutionEngine
 		{
 			return false;
 		}
+		// 执行次数：原厂由服务端递增并随结果回传；这里在托管侧递增后同步给流程与各模块，
+		// 模块写输出端口时带同一计数，显示侧据此判断值是否属于当前这次执行。
+		_executeCount++;
+		set.ExecuteCount = _executeCount;
 		foreach (SevModule module in ChildrenOf(set))
 		{
+			module.ExecuteCount = _executeCount;
 			try
 			{
 				module.ExecuteModule();

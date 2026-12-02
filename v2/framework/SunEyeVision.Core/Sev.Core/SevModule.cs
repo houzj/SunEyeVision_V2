@@ -3855,6 +3855,25 @@ public class SevModule : SevFrameTreeBase, ISevModule, ISevFrameBase, IParent, I
 	}
 
 	/// <summary>
+	/// 给输出端口写值并驱动显示刷新。
+	///
+	/// 显示侧是订阅 <see cref="SevIO.ValueChanged"/> 的（FeatureBase.SetOutputFilter），
+	/// 原厂由服务端回传结果结构触发；本产品改由模块执行完直接写端口并触发同一事件，
+	/// 界面链路（Object → RenderDataCenter）无需改动。
+	/// 端口为空直接报错，避免拼错端口名后静默丢结果。
+	/// </summary>
+	protected void PublishOutputValue(SevIO io, object[] values)
+	{
+		if (io == null)
+		{
+			throw new InvalidOperationException($"模块 {StrModuleName ?? GetType().Name} 的输出端口为空");
+		}
+		io.ExecuteCount = ExecuteCount;
+		io.Value = values;
+		io.InvokeValueChangedEvent();
+	}
+
+	/// <summary>
 	/// 强刷状态用于userdata与isready不同步的情况
 	/// </summary>
 	private void ReflashReadyStateToServer()

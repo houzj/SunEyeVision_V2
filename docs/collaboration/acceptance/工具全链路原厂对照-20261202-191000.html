@@ -255,5 +255,38 @@ v2 目前没有「模块参数对象（<code>CModuleParamBase</code>/<code>Param
 <tr><td>特征模板页签</td><td>仍空——依赖闭包见 §9.3（VM.ModuleControl + FeatureMatchCommonControl + HP 控件 + 包内面板）</td></tr>
 <tr><td>ROI 图像编辑面</td><td>控件已出，但未提供图像预览区域（ROIPartUI 由结果视图传入，当前无输入图像）</td></tr>
 </table>
+
+<h2>§11 特征模板面板取证细化：算法归属与窗口接缝（2026-12-02 第 11 批）</h2>
+
+<h3>11.1 面板「训练」不是 UI 逻辑，而是原厂建模算法</h3>
+<table>
+<tr><th>层</th><th>证据</th><th>说明</th></tr>
+<tr><td>面板数据基类</td><td><code>FeatureMatchCommonControl.dll</code> 的 <code>FeaturepatMatchConfigPanalDataBase.Assembly</code></td><td>反射加载 <code>Module(sp)\x64\.CommonControl\PatCreateCSharp.dll</code>，并取 <code>PatCreateCSharp.PatCreateManagerCSharp</code></td></tr>
+<tr><td>训练入口</td><td><code>IMVSContourMatchModuControl.HPPyramidFeaturepatMatchDialogUI.CreatePatE(...)</code></td><td><code>dynamicObject.CreateDipolePyramid(featurepatMatchData)</code>（dynamicObject 即上面的 PatCreate 管理器）</td></tr>
+<tr><td>引擎本体</td><td><code>PatCreateCSharp.dll</code> 265,728 字节，含 CLR 头（BSJB）</td><td>托管壳层，内部调用原厂匹配算法（轮廓/金字塔建模）</td></tr>
+</table>
+<div class="note">
+结论：<b>迁移面板 UI 无法绕开原厂建模算法</b>。按本项目「算法走 HALCON、不引入原厂算法」的决策，
+特征模板面板只能「迁界面 + 模型数据存取」，训练/匹配必须换成我们自己的实现，
+不能把 <code>PatCreateCSharp.dll</code> 作为发布依赖搬进来。
+</div>
+
+<h3>11.2 专用参数窗口的接入接缝（已存在，无需改造）</h3>
+<div class="note">
+<code>ProcedureConfigControl.GetExternTabWin(sevModule)</code> 按约定找专用窗口：
+先看当前 AppDomain 里名为 <code>&lt;模块类型名&gt;Control</code> 的程序集，找不到就加载
+<code>Path.GetDirectoryName(Params.XmlPath)\&lt;模块类型名&gt;Control.dll</code>，
+再取其中第一个 <code>TabWinBase</code> 子类实例化；找不到才回退通用 <code>ParamsTabControlBase</code>。
+即：工具只要在自己的包目录放一个 <code>&lt;类型名&gt;Control.dll</code>（内含 TabWinBase 子类），
+就接管参数窗口——与原厂 <code>IMVSContourMatchModuControl.dll</code> 的机制一致。
+</div>
+
+<h3>11.3 本轮实证：失败态无法触发</h3>
+<div class="note">
+对未配置参数的轮廓匹配点「单次执行」，被原厂同一判据拦下并弹「流程:1 轮廓匹配 模块参数未配置完整」，
+执行未进入模块，因此节点状态条保持初始灰色（<code>RunState</code> 未置 OK/NG）。
+节点模板里 <code>StateFlag</code>/<code>errorBorder</code>/<code>IsForbidden</code>/<code>IsLoadFailed</code>
+触发器均已存在（各 10–22 处），NG 红条需在模块真正执行失败时才可见。
+</div>
 </body>
 </html>

@@ -487,7 +487,8 @@ public class ImageListPanelBase : UserControl, INotifyPropertyChanged
 			}
 			catch (Exception ex)
 			{
-				LogHelper.Error("图像列表初始化异常:" + ex.Message);
+				// 只记 Message 时「Error in the application.」这类 COM/SEH 异常看不出抛点，连堆栈一起记。
+				LogHelper.Error("图像列表初始化异常:" + ex);
 			}
 		}));
 	}

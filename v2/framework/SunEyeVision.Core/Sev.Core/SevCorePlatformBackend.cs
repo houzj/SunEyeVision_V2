@@ -146,6 +146,30 @@ internal sealed class SevCorePlatformBackend : ISevPlatformHostBackend
 			return false;
 		}
 		module.ParamValues[key] = value;
+		// 落库后通知模块：原厂由服务端解释参数写入的业务含义（如图像源 AddImage 回写图片列表）。
+		module.NotifyParamChanged(key, value);
+		return true;
+	}
+
+	public bool TryGetBinaryParam(uint moduleId, string key, out byte[] value)
+	{
+		value = null;
+		SevModule module = FindModule(moduleId);
+		if (module == null)
+		{
+			return false;
+		}
+		return module.ParamBinary.TryGetValue(key, out value);
+	}
+
+	public bool SetBinaryParam(uint moduleId, string key, byte[] value)
+	{
+		SevModule module = FindModule(moduleId);
+		if (module == null)
+		{
+			return false;
+		}
+		module.ParamBinary[key] = value;
 		return true;
 	}
 

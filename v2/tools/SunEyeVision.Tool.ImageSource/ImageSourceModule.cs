@@ -21,6 +21,9 @@ public class ImageSourceModule : SevModule, IImageSourceNode
 {
 	private const string LocalImage = "1";
 
+	/// <summary>本地图片列表（顺序即导入顺序，与参数 ImagePath{i} 一一对应）。</summary>
+	private readonly System.Collections.Generic.List<string> imagePaths = new System.Collections.Generic.List<string>();
+
 	/// <summary>
 	/// 图像模型变化通知。原厂由 ImageSourceModuleTool 实现 <c>IImageSourceNode</c> 提供，
 	/// 显示层据此判定「这是图像源节点」并显示本地图片列表。
@@ -36,10 +39,69 @@ public class ImageSourceModule : SevModule, IImageSourceNode
 	public ImageSourceModule(object param, string typeName = null)
 		: base(param, typeName ?? "ImageSource")
 	{
+		// 图片列表面板一加载就会读 ImageNumber 重建列表（原件由服务端保证该参数存在），
+		// 这里在建节点时给初值，避免首次读取不到参数直接抛异常导致列表初始化失败。
+		Params["ImageNumber"] = "0";
+	}
+
+	/// <summary>
+	/// 接住图片列表相关的参数写入动作。
+	///
+	/// 原件这些动作只是写参数（AddImage / DeleteImage / ClearImage），由服务端把路径登记进图片列表，
+	/// 再以 ImageNumber + ImagePath{i} 的形式供界面面板读回重建列表；本产品没有服务端，
+	/// 在这里完成同一职责，参数命名与读取方式保持不变。
+	/// </summary>
+	protected override void OnParamChanged(string key, string value)
+	{
+		bool changed;
+		switch (key)
+		{
+		case "AddImage":
+			changed = AddImagePath(value);
+			break;
+		case "DeleteImage":
+			changed = imagePaths.Remove(value);
+			break;
+		case "ClearImage":
+			changed = imagePaths.Count > 0;
+			if (changed)
+			{
+				imagePaths.Clear();
+			}
+			break;
+		default:
+			// ImageNumber / ImagePath{i} 是回写结果，不再处理，避免自我递归。
+			return;
+		}
+		if (changed)
+		{
+			PublishImageList();
+		}
+	}
+
+	private bool AddImagePath(string path)
+	{
+		if (string.IsNullOrEmpty(path) || imagePaths.Contains(path))
+		{
+			return false;
+		}
+		imagePaths.Add(path);
+		return true;
+	}
+
+	/// <summary>把列表写回参数（ImageNumber + ImagePath{i}），界面面板据此重建缩略图列表。</summary>
+	private void PublishImageList()
+	{
+		Params["ImageNumber"] = imagePaths.Count.ToString();
+		for (int i = 0; i < imagePaths.Count; i++)
+		{
+			Params["ImagePath" + i] = imagePaths[i];
+		}
 	}
 
 	/// <inheritdoc/>
-	public override void ExecuteModule()	{
+	public override void ExecuteModule()
+	{
 		// 图像源类型：1=本地图像 2=相机 3=SDK（原厂 ImageSourceTypeEnum）。
 		string sourceType = Params["ImageSourceType"];
 		if (sourceType != LocalImage)

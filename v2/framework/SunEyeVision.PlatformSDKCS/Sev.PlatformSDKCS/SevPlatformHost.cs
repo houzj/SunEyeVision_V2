@@ -243,6 +243,72 @@ internal static class SevPlatformHost
 		return backend.SetParamValue(moduleId, name, value) ? Ok : Retryable;
 	}
 
+	internal static int SetBinaryParam(uint moduleId, ref ImvsSdkDefine.IMVS_SET_BINARY_DATA_INFO info)
+	{
+		ISevPlatformHostBackend backend = SevPlatformHostBackend.Current;
+		if (backend == null)
+		{
+			return Retryable;
+		}
+		string name = ReadFixedName(info.strName);
+		byte[] data = new byte[info.nBinaryLenth];
+		if (info.nBinaryLenth != 0 && info.pBinaryData != IntPtr.Zero)
+		{
+			Marshal.Copy(info.pBinaryData, data, 0, (int)info.nBinaryLenth);
+		}
+		return backend.SetBinaryParam(moduleId, name, data) ? Ok : Retryable;
+	}
+
+	internal static int GetBinaryLength(uint moduleId, ref ImvsSdkDefine.IMVS_GET_BINARY_LENGTH_INFO info)
+	{
+		ISevPlatformHostBackend backend = SevPlatformHostBackend.Current;
+		if (backend == null)
+		{
+			return Retryable;
+		}
+		byte[] data;
+		if (!backend.TryGetBinaryParam(moduleId, ReadFixedName(info.strName), out data) || data == null)
+		{
+			return ParamNotExist;
+		}
+		info.nBinaryLength = (uint)data.Length;
+		return Ok;
+	}
+
+	internal static int GetBinaryData(uint moduleId, ref ImvsSdkDefine.IMVS_GET_BINARY_DATA_INFO info)
+	{
+		ISevPlatformHostBackend backend = SevPlatformHostBackend.Current;
+		if (backend == null)
+		{
+			return Retryable;
+		}
+		byte[] data;
+		if (!backend.TryGetBinaryParam(moduleId, ReadFixedName(info.strName), out data) || data == null)
+		{
+			return ParamNotExist;
+		}
+		if (data.Length > info.nBinaryDataMallocSize)
+		{
+			// 调用方应先经 IMVS_GetBinaryLength 申请容量；容量不足属于调用方用法错误，直接报错不截断。
+			throw new InvalidOperationException($"二进制参数 {ReadFixedName(info.strName)} 长度 {data.Length} 超过调用方缓冲 {info.nBinaryDataMallocSize}");
+		}
+		if (data.Length != 0 && info.pBinaryData != IntPtr.Zero)
+		{
+			Marshal.Copy(data, 0, info.pBinaryData, data.Length);
+		}
+		info.nBinaryLength = (uint)data.Length;
+		return Ok;
+	}
+
+	private static string ReadFixedName(byte[] buffer)
+	{
+		if (buffer == null)
+		{
+			return string.Empty;
+		}
+		return Encoding.UTF8.GetString(buffer).TrimEnd('\0');
+	}
+
 	/// <summary>
 	/// 执行一次流程：驱动托管执行器后上报「空闲 + 执行是否正常」工作状态，
 	/// 让 ProcessManager 的运行等待标志与 SevSolution 的流程状态都走原有回调链路。

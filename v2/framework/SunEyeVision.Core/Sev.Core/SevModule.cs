@@ -77,6 +77,10 @@ public class SevModule : SevFrameTreeBase, ISevModule, ISevFrameBase, IParent, I
 	// 模块创建时按包内 <模块名>Algorithm.xml 的 DefaultValue 初始化。
 	internal readonly System.Collections.Concurrent.ConcurrentDictionary<string, string> ParamValues = new System.Collections.Concurrent.ConcurrentDictionary<string, string>();
 
+	// 二进制参数表（对应 Params 的 IUserBytesData 通道，走 IMVS_SetBinaryData/GetBinaryData）：
+	// 原厂同样由服务端按键保存字节块，例如图像源的 UseModel 标记、模型数据等。
+	internal readonly System.Collections.Concurrent.ConcurrentDictionary<string, byte[]> ParamBinary = new System.Collections.Concurrent.ConcurrentDictionary<string, byte[]>();
+
 	internal Dictionary<int, SevIO> leafIOs = new Dictionary<int, SevIO>();
 
 	private bool nextAndPreModules_IsLoaded = false;
@@ -3852,6 +3856,24 @@ public class SevModule : SevFrameTreeBase, ISevModule, ISevFrameBase, IParent, I
 	public virtual void ExecuteModule()
 	{
 		throw new NotSupportedException($"模块 {StrModuleName ?? GetType().Name} 未实现执行入口");
+	}
+
+	/// <summary>
+	/// 参数值变化钩子。
+	///
+	/// 原厂由服务端处理参数写入的业务含义（例如图像源把 <c>AddImage</c> 这个写入动作
+	/// 解释成「把该路径加入图片列表」，并回写 <c>ImageNumber</c> / <c>ImagePath{i}</c>）；
+	/// 本产品没有服务端，需要落地业务含义的模块在这里接住。
+	/// 默认不做任何事：参数的存取本身已由参数表完成。
+	/// </summary>
+	protected virtual void OnParamChanged(string key, string value)
+	{
+	}
+
+	/// <summary>由参数存储层在写入成功后调用 <see cref="OnParamChanged"/>（同程序集内的入口）。</summary>
+	internal void NotifyParamChanged(string key, string value)
+	{
+		OnParamChanged(key, value);
 	}
 
 	/// <summary>

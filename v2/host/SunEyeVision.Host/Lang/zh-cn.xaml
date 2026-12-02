@@ -7206,6 +7206,15 @@
         3.设置其他运行参数；
         4.运行。
    </sys:String>
+  <sys:String x:Key="ImageSource_HELP" xml:space="preserve">
+                        
+        功能：获取本地图像数据或从相机获取图像数据。
+        操作：
+        1.选择获取图像源的方式；
+        2.添加本地图像或关联全局相机；
+        3.设置其他运行参数；
+        4.运行。
+   </sys:String>
   <sys:String x:Key="IMVSImageResizeModu_HELP" xml:space="preserve">
                         
         功能：对输入图像按照一定宽高比例进行缩放。

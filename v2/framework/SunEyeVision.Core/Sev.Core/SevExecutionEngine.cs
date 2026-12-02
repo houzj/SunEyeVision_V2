@@ -87,6 +87,10 @@ internal static class SevExecutionEngine
 			fAlgorithmTime = elapsed,
 			fProcessTime = elapsed
 		});
+		// 框架级输出：原件这两个端口由服务端按模块状态填写，本产品由执行器统一写，
+		// 工具不必各自重复写（工具只负责业务输出）。
+		module.PublishFrameworkOutput("ModuStatus", new object[] { ok ? 1 : 0 });
+		module.PublishFrameworkOutput("ModuRunTime", new object[] { elapsed });
 	}
 
 	/// <summary>执行单个模块；返回 false 表示对象图里没有该模块。</summary>

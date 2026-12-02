@@ -125,18 +125,37 @@ public class ImageSourceModule : SevModule, IImageSourceNode
 		{
 			throw new InvalidOperationException($"读取图像失败或不是可解码图像:{path}");
 		}
+		// Mono8 通道：MONO8 模式主图本身即灰度，直接复用；RGB24 模式再解一次灰度图。
+		ImageData mono8 = pixelFormat == 1 ? image : ImageData.GetImageDataFromFileByWpf(path, 0, 0, true);
+		if (mono8 == null)
+		{
+			throw new InvalidOperationException($"读取图像 Mono8 通道失败:{path}");
+		}
 
 		SevIO imageDataPort = Outputs["ImageData"];
-		if (imageDataPort == null)
+		SevIO mono8Port = Outputs["ImageDataMono8"];
+		if (imageDataPort == null || mono8Port == null)
 		{
-			throw new InvalidOperationException("模块缺少 ImageData 输出端口");
+			throw new InvalidOperationException("模块缺少 ImageData / ImageDataMono8 输出端口");
 		}
 		PublishOutputValue(imageDataPort.Children["Image"], new object[] { image });
 		PublishOutputValue(imageDataPort.Children["Width"], new object[] { image.Width });
 		PublishOutputValue(imageDataPort.Children["Height"], new object[] { image.Height });
 		PublishOutputValue(imageDataPort.Children["PixelFormat"], new object[] { (int)image.DetailedPixelFormat });
+		PublishOutputValue(mono8Port.Children["ImageMono8"], new object[] { mono8 });
+		PublishOutputValue(mono8Port.Children["WidthMono8"], new object[] { mono8.Width });
+		PublishOutputValue(mono8Port.Children["HeightMono8"], new object[] { mono8.Height });
+		PublishOutputValue(mono8Port.Children["PixelFormatMono8"], new object[] { (int)mono8.DetailedPixelFormat });
+
+		// 原厂 ImageSourceResult 的其余 6 项字段。本地图像模式每次执行算一帧，
+		// 没有相机链路，丢帧/丢包/取图失败计数与 SN 都是本地模式的真实值（0），不是占位。
 		PublishOutputValue(Outputs["CurImagePath"], new object[] { path });
 		PublishOutputValue(Outputs["CurImageName"], new object[] { Path.GetFileName(path) });
+		PublishOutputValue(Outputs["FrameNum"], new object[] { 1 });
+		PublishOutputValue(Outputs["LostFrameCount"], new object[] { 0 });
+		PublishOutputValue(Outputs["LostPacketCount"], new object[] { 0 });
+		PublishOutputValue(Outputs["GetCameraFailCount"], new object[] { 0 });
+		PublishOutputValue(Outputs["SNCode"], new object[] { 0 });
 
 		lastResultSummary = $"{image.Width}x{image.Height} {Path.GetFileName(path)}";
 	}

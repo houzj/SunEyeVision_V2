@@ -3884,6 +3884,22 @@ public class SevModule : SevFrameTreeBase, ISevModule, ISevFrameBase, IParent, I
 	}
 
 	/// <summary>
+	/// 由框架填写的输出端口（模块状态、模块耗时等每个模块都有的框架级输出）。
+	/// 端口不存在时忽略：不同工具声明的端口集合不同，框架级输出属于「有则填」。
+	/// </summary>
+	internal void PublishFrameworkOutput(string ioName, object[] values)
+	{
+		foreach (SevIO io in Outputs)
+		{
+			if (io.Name == ioName)
+			{
+				PublishOutputValue(io, values);
+				return;
+			}
+		}
+	}
+
+	/// <summary>
 	/// 参数值变化钩子。
 	///
 	/// 原厂由服务端处理参数写入的业务含义（例如图像源把 <c>AddImage</c> 这个写入动作

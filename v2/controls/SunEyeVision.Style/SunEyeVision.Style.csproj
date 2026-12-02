@@ -35,4 +35,117 @@
     <ProjectReference Include="../../framework/SunEyeVision.UIHelper/SunEyeVision.UIHelper.csproj" />
     <ProjectReference Include="../../framework/SunEyeVision.Data/SunEyeVision.Data.csproj" />
   </ItemGroup>
+
+  <ItemGroup>
+    <!-- 资源逻辑名复刻原厂声明：原厂 LogicalName 与物理文件名不一致（空格/全角冒号等），
+         这里逐条 Remove + Include 还原同一资源身份，使原厂 XAML 的 pack URI 原样生效。 -->
+    <Resource Remove="resources\btn_新建模板-_disable.png" />
+    <Resource Include="resources\btn_新建模板-_disable.png" LogicalName="resources/btn_新建模板 _disable.png" />
+    <Resource Remove="resources\fine-tuning-box_up_disable.png" />
+    <Resource Include="resources\fine-tuning-box_up_disable.png" LogicalName="resources/fine-tuning box_up_disable.png" />
+    <Resource Remove="resources\fine-tuning-box_up_focus.png" />
+    <Resource Include="resources\fine-tuning-box_up_focus.png" LogicalName="resources/fine-tuning box_up_focus.png" />
+    <Resource Remove="resources\fine-tuning-box_up_normal.png" />
+    <Resource Include="resources\fine-tuning-box_up_normal.png" LogicalName="resources/fine-tuning box_up_normal.png" />
+    <Resource Remove="resources\frontend\ic_home-page切换_click.png" />
+    <Resource Include="resources\frontend\ic_home-page切换_click.png" LogicalName="resources/frontend/ic_home page切换_click.png" />
+    <Resource Remove="resources\frontend\ic_home-page切换_normal.png" />
+    <Resource Include="resources\frontend\ic_home-page切换_normal.png" LogicalName="resources/frontend/ic_home page切换_normal.png" />
+    <Resource Remove="resources\ic_1-1_normal.png" />
+    <Resource Include="resources\ic_1-1_normal.png" LogicalName="resources/ic_1：1_normal.png" />
+    <Resource Remove="resources\ic_add-list_click.png" />
+    <Resource Include="resources\ic_add-list_click.png" LogicalName="resources/ic_add list_click.png" />
+    <Resource Remove="resources\ic_add-list_disable.png" />
+    <Resource Include="resources\ic_add-list_disable.png" LogicalName="resources/ic_add list_disable.png" />
+    <Resource Remove="resources\ic_add-list_normal.png" />
+    <Resource Include="resources\ic_add-list_normal.png" LogicalName="resources/ic_add list_normal.png" />
+    <Resource Remove="resources\ic_bottom-bar_flow-view_click.png" />
+    <Resource Include="resources\ic_bottom-bar_flow-view_click.png" LogicalName="resources/ic_bottom bar_flow view_click.png" />
+    <Resource Remove="resources\ic_bottom-bar_flow-view_disable.png" />
+    <Resource Include="resources\ic_bottom-bar_flow-view_disable.png" LogicalName="resources/ic_bottom bar_flow view_disable.png" />
+    <Resource Remove="resources\ic_bottom-bar_flow-view_normal.png" />
+    <Resource Include="resources\ic_bottom-bar_flow-view_normal.png" LogicalName="resources/ic_bottom bar_flow view_normal.png" />
+    <Resource Remove="resources\ic_camera-settings_click.png" />
+    <Resource Include="resources\ic_camera-settings_click.png" LogicalName="resources/ic_camera settings_click.png" />
+    <Resource Remove="resources\ic_camera-settings_disable.png" />
+    <Resource Include="resources\ic_camera-settings_disable.png" LogicalName="resources/ic_camera settings_disable.png" />
+    <Resource Remove="resources\ic_camera-settings_normal.png" />
+    <Resource Include="resources\ic_camera-settings_normal.png" LogicalName="resources/ic_camera settings_normal .png" />
+    <Resource Remove="resources\ic_character-filter_click.png" />
+    <Resource Include="resources\ic_character-filter_click.png" LogicalName="resources/ic_character filter_click.png" />
+    <Resource Remove="resources\ic_character-filter_disable.png" />
+    <Resource Include="resources\ic_character-filter_disable.png" LogicalName="resources/ic_character filter_disable.png" />
+    <Resource Remove="resources\ic_character-filter_normal.png" />
+    <Resource Include="resources\ic_character-filter_normal.png" LogicalName="resources/ic_character filter_normal.png" />
+    <Resource Remove="resources\ic_dialog_image_draw-sector_click.png" />
+    <Resource Include="resources\ic_dialog_image_draw-sector_click.png" LogicalName="resources/ic_dialog_image_draw sector_click.png" />
+    <Resource Remove="resources\ic_dialog_image_draw-sector_disable.png" />
+    <Resource Include="resources\ic_dialog_image_draw-sector_disable.png" LogicalName="resources/ic_dialog_image_draw sector_disable.png" />
+    <Resource Remove="resources\ic_dialog_image_draw-sector_normal.png" />
+    <Resource Include="resources\ic_dialog_image_draw-sector_normal.png" LogicalName="resources/ic_dialog_image_draw sector_normal.png" />
+    <Resource Remove="resources\ic_execute-to-ng_click.png" />
+    <Resource Include="resources\ic_execute-to-ng_click.png" LogicalName="resources/ic_execute to ng_click.png" />
+    <Resource Remove="resources\ic_execute-to-ng_disable.png" />
+    <Resource Include="resources\ic_execute-to-ng_disable.png" LogicalName="resources/ic_execute to ng_disable.png" />
+    <Resource Remove="resources\ic_execute-to-ng_normal.png" />
+    <Resource Include="resources\ic_execute-to-ng_normal.png" LogicalName="resources/ic_execute to ng_normal.png" />
+    <Resource Remove="resources\ic_file-export_click.png" />
+    <Resource Include="resources\ic_file-export_click.png" LogicalName="resources/ic_file export_click.png" />
+    <Resource Remove="resources\ic_file-export_disable.png" />
+    <Resource Include="resources\ic_file-export_disable.png" LogicalName="resources/ic_file export_disable.png" />
+    <Resource Remove="resources\ic_file-export_normal.png" />
+    <Resource Include="resources\ic_file-export_normal.png" LogicalName="resources/ic_file export_normal.png" />
+    <Resource Remove="resources\ic_image-fold_click.png" />
+    <Resource Include="resources\ic_image-fold_click.png" LogicalName="resources/ic_image fold_click.png" />
+    <Resource Remove="resources\ic_image-fold_disable.png" />
+    <Resource Include="resources\ic_image-fold_disable.png" LogicalName="resources/ic_image fold_disable.png" />
+    <Resource Remove="resources\ic_image-fold_normal.png" />
+    <Resource Include="resources\ic_image-fold_normal.png" LogicalName="resources/ic_image fold_normal.png" />
+    <Resource Remove="resources\ic_image-unfold_click.png" />
+    <Resource Include="resources\ic_image-unfold_click.png" LogicalName="resources/ic_image unfold_click.png" />
+    <Resource Remove="resources\ic_image-unfold_disable.png" />
+    <Resource Include="resources\ic_image-unfold_disable.png" LogicalName="resources/ic_image unfold_disable.png" />
+    <Resource Remove="resources\ic_image-unfold_normal.png" />
+    <Resource Include="resources\ic_image-unfold_normal.png" LogicalName="resources/ic_image unfold_normal.png" />
+    <Resource Remove="resources\ic_light-off_click.png" />
+    <Resource Include="resources\ic_light-off_click.png" LogicalName="resources/ic_light off_click.png" />
+    <Resource Remove="resources\ic_light-off_disable.png" />
+    <Resource Include="resources\ic_light-off_disable.png" LogicalName="resources/ic_light off_disable.png" />
+    <Resource Remove="resources\ic_light-off_normal.png" />
+    <Resource Include="resources\ic_light-off_normal.png" LogicalName="resources/ic_light off_normal.png" />
+    <Resource Remove="resources\ic_light-open_click.png" />
+    <Resource Include="resources\ic_light-open_click.png" LogicalName="resources/ic_light open_click.png" />
+    <Resource Remove="resources\ic_light-open_disable.png" />
+    <Resource Include="resources\ic_light-open_disable.png" LogicalName="resources/ic_light open_disable.png" />
+    <Resource Remove="resources\ic_light-open_normal.png" />
+    <Resource Include="resources\ic_light-open_normal.png" LogicalName="resources/ic_light open_normal.png" />
+    <Resource Remove="resources\ic_local-variable_click.png" />
+    <Resource Include="resources\ic_local-variable_click.png" LogicalName="resources/ic_local variable_click.png" />
+    <Resource Remove="resources\ic_local-variable_disable.png" />
+    <Resource Include="resources\ic_local-variable_disable.png" LogicalName="resources/ic_local variable_disable.png" />
+    <Resource Remove="resources\ic_local-variable_hover.png" />
+    <Resource Include="resources\ic_local-variable_hover.png" LogicalName="resources/ic_local variable_hover.png" />
+    <Resource Remove="resources\ic_local-variable_normal.png" />
+    <Resource Include="resources\ic_local-variable_normal.png" LogicalName="resources/ic_local variable_normal.png" />
+    <Resource Remove="resources\ic_loop-execution_hover.png" />
+    <Resource Include="resources\ic_loop-execution_hover.png" LogicalName="resources/ic_loop execution_hover.png" />
+    <Resource Remove="resources\ic_more--option_click.png" />
+    <Resource Include="resources\ic_more--option_click.png" LogicalName="resources/ic_more  option_click.png" />
+    <Resource Remove="resources\ic_more--option_disable.png" />
+    <Resource Include="resources\ic_more--option_disable.png" LogicalName="resources/ic_more  option_disable.png" />
+    <Resource Remove="resources\ic_more--option_nor.png" />
+    <Resource Include="resources\ic_more--option_nor.png" LogicalName="resources/ic_more  option_nor.png" />
+    <Resource Remove="resources\ic_product-solution_disable.png" />
+    <Resource Include="resources\ic_product-solution_disable.png" LogicalName="resources/ic_product solution_disable.png" />
+    <Resource Remove="resources\ic_product-solution_focus.png" />
+    <Resource Include="resources\ic_product-solution_focus.png" LogicalName="resources/ic_product solution_focus.png" />
+    <Resource Remove="resources\ic_product-solution_normal.png" />
+    <Resource Include="resources\ic_product-solution_normal.png" LogicalName="resources/ic_product solution_normal.png" />
+    <Resource Remove="resources\ic_topbar_loop-execution_disable.png" />
+    <Resource Include="resources\ic_topbar_loop-execution_disable.png" LogicalName="resources/ic_topbar_loop execution_disable.png" />
+    <Resource Remove="resources\ic_topbar_loop-execution_normal.png" />
+    <Resource Include="resources\ic_topbar_loop-execution_normal.png" LogicalName="resources/ic_topbar_loop execution_normal.png" />
+    <Resource Remove="resources\result_pack-up_normal.png" />
+    <Resource Include="resources\result_pack-up_normal.png" LogicalName="resources/result_pack up_normal.png" />
+  </ItemGroup>
 </Project>

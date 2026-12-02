@@ -241,4 +241,15 @@
     <ProjectReference Include="../../framework/SunEyeVision.PlatformSDKCS/SunEyeVision.PlatformSDKCS.csproj" />
     <ProjectReference Include="../../framework/SunEyeVision.VisionSdk/SunEyeVision.VisionSdk.csproj" />
   </ItemGroup>
+
+  <ItemGroup>
+    <!-- 资源逻辑名复刻原厂声明：原厂 LogicalName 与物理文件名不一致（空格/全角冒号等），
+         这里逐条 Remove + Include 还原同一资源身份，使原厂 XAML 的 pack URI 原样生效。 -->
+    <Resource Remove="resources\ic_save-the-rendering_normal.png" />
+    <Resource Include="resources\ic_save-the-rendering_normal.png" LogicalName="resources/ic_save the rendering_normal.png" />
+    <Resource Remove="resources\ic_view-the-rendering_normal.png" />
+    <Resource Include="resources\ic_view-the-rendering_normal.png" LogicalName="resources/ic_view the rendering_normal.png" />
+    <Resource Remove="resources\view-original-image-_normal.png" />
+    <Resource Include="resources\view-original-image-_normal.png" LogicalName="resources/view original image _normal.png" />
+  </ItemGroup>
 </Project>

@@ -248,16 +248,16 @@
     <Setter Property="Template">
       <Setter.Value>
         <ControlTemplate TargetType="{x:Type ToggleButton}">
-          <Image Name="icon" Stretch="Fill" Source="/SunEyeVision.Style;component/resources/ic_light-open_normal.png" />
+          <Image Name="icon" Stretch="Fill" Source="/SunEyeVision.Style;component/resources/ic_light open_normal.png" />
           <ControlTemplate.Triggers>
             <Trigger Property="ToggleButton.IsChecked" Value="True">
-              <Setter TargetName="icon" Property="Image.Source" Value="/SunEyeVision.Style;component/resources/ic_light-open_click.png" />
+              <Setter TargetName="icon" Property="Image.Source" Value="/SunEyeVision.Style;component/resources/ic_light open_click.png" />
             </Trigger>
             <Trigger Property="UIElement.IsMouseOver" Value="True">
               <Setter Property="FrameworkElement.Cursor" Value="Hand" />
             </Trigger>
             <Trigger Property="IsEnabled" Value="False">
-              <Setter TargetName="icon" Property="Image.Source" Value="/SunEyeVision.Style;component/resources/ic_light-open_disable.png" />
+              <Setter TargetName="icon" Property="Image.Source" Value="/SunEyeVision.Style;component/resources/ic_light open_disable.png" />
             </Trigger>
           </ControlTemplate.Triggers>
         </ControlTemplate>
@@ -670,7 +670,7 @@
       <Setter.Value>
         <ControlTemplate TargetType="{x:Type ToggleButton}">
           <Grid>
-            <Image Name="icon" Stretch="None" Source="/SunEyeVision.Style;component/resources/ic_more--option_nor.png" />
+            <Image Name="icon" Stretch="None" Source="/SunEyeVision.Style;component/resources/ic_more  option_nor.png" />
             <Popup Name="Popup" Placement="Bottom" Focusable="False" AllowsTransparency="True" PopupAnimation="Slide" StaysOpen="False" IsOpen="{Binding IsChecked, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}">
               <Border Background="#303033" MinWidth="140" CornerRadius="4" BorderThickness="1" BorderBrush="#66666666">
                 <ItemsControl Margin="5" ItemsSource="{Binding MoreOptions}">
@@ -740,13 +740,13 @@
           </Grid>
           <ControlTemplate.Triggers>
             <Trigger Property="UIElement.IsMouseOver" Value="True">
-              <Setter TargetName="icon" Property="Image.Source" Value="/SunEyeVision.Style;component/resources/ic_more--option_click.png" />
+              <Setter TargetName="icon" Property="Image.Source" Value="/SunEyeVision.Style;component/resources/ic_more  option_click.png" />
             </Trigger>
             <Trigger Property="ToggleButton.IsChecked" Value="True">
-              <Setter TargetName="icon" Property="Image.Source" Value="/SunEyeVision.Style;component/resources/ic_more--option_click.png" />
+              <Setter TargetName="icon" Property="Image.Source" Value="/SunEyeVision.Style;component/resources/ic_more  option_click.png" />
             </Trigger>
             <Trigger Property="IsEnabled" Value="False">
-              <Setter TargetName="icon" Property="Image.Source" Value="/SunEyeVision.Style;component/resources/ic_more--option_nor.png" />
+              <Setter TargetName="icon" Property="Image.Source" Value="/SunEyeVision.Style;component/resources/ic_more  option_nor.png" />
             </Trigger>
           </ControlTemplate.Triggers>
         </ControlTemplate>
@@ -972,15 +972,15 @@
               <ColumnDefinition Width="auto" />
               <ColumnDefinition />
             </Grid.ColumnDefinitions>
-            <Image Name="icon" Stretch="None" Source="/SunEyeVision.Style;component/Resources/ic_add-list_normal.png" HorizontalAlignment="{TemplateBinding Control.HorizontalContentAlignment}" SnapsToDevicePixels="{TemplateBinding UIElement.SnapsToDevicePixels}" VerticalAlignment="{TemplateBinding Control.VerticalContentAlignment}" />
+            <Image Name="icon" Stretch="None" Source="/SunEyeVision.Style;component/resources/ic_add list_normal.png" HorizontalAlignment="{TemplateBinding Control.HorizontalContentAlignment}" SnapsToDevicePixels="{TemplateBinding UIElement.SnapsToDevicePixels}" VerticalAlignment="{TemplateBinding Control.VerticalContentAlignment}" />
             <ContentPresenter Name="contentPresenter" Grid.Column="1" Focusable="False" HorizontalAlignment="Left" Margin="{TemplateBinding Control.Padding}" RecognizesAccessKey="True" SnapsToDevicePixels="{TemplateBinding UIElement.SnapsToDevicePixels}" VerticalAlignment="{TemplateBinding Control.VerticalContentAlignment}" />
           </Grid>
           <ControlTemplate.Triggers>
             <Trigger Property="UIElement.IsMouseOver" Value="True">
-              <Setter TargetName="icon" Property="Image.Source" Value="/SunEyeVision.Style;component/Resources/ic_add-list_click.png" />
+              <Setter TargetName="icon" Property="Image.Source" Value="/SunEyeVision.Style;component/resources/ic_add list_click.png" />
             </Trigger>
             <Trigger Property="IsEnabled" Value="False">
-              <Setter TargetName="icon" Property="Image.Source" Value="/SunEyeVision.Style;component/Resources/ic_add-list_disable.png" />
+              <Setter TargetName="icon" Property="Image.Source" Value="/SunEyeVision.Style;component/resources/ic_add list_disable.png" />
             </Trigger>
           </ControlTemplate.Triggers>
         </ControlTemplate>
@@ -2195,7 +2195,7 @@
       <Setter.Value>
         <ControlTemplate TargetType="{x:Type ToggleButton}">
           <Grid Background="#00FFFFFF">
-            <Image Name="icon" Width="28" Height="28" VerticalAlignment="Center" HorizontalAlignment="Center" Source="/SunEyeVision.Style;component/resources/ic_image-fold_normal.png" />
+            <Image Name="icon" Width="28" Height="28" VerticalAlignment="Center" HorizontalAlignment="Center" Source="/SunEyeVision.Style;component/resources/ic_image fold_normal.png" />
           </Grid>
           <ControlTemplate.Triggers>
             <MultiTrigger>
@@ -2203,31 +2203,31 @@
                 <Condition Property="ToggleButton.IsChecked" Value="True" />
                 <Condition Property="UIElement.IsMouseOver" Value="True" />
               </MultiTrigger.Conditions>
-              <Setter TargetName="icon" Property="Image.Source" Value="/SunEyeVision.Style;component/resources/ic_image-fold_click.png" />
+              <Setter TargetName="icon" Property="Image.Source" Value="/SunEyeVision.Style;component/resources/ic_image fold_click.png" />
             </MultiTrigger>
             <MultiTrigger>
               <MultiTrigger.Conditions>
                 <Condition Property="ToggleButton.IsChecked" Value="True" />
                 <Condition Property="IsEnabled" Value="False" />
               </MultiTrigger.Conditions>
-              <Setter TargetName="icon" Property="Image.Source" Value="/SunEyeVision.Style;component/resources/ic_image-fold_disable.png" />
+              <Setter TargetName="icon" Property="Image.Source" Value="/SunEyeVision.Style;component/resources/ic_image fold_disable.png" />
             </MultiTrigger>
             <Trigger Property="ToggleButton.IsChecked" Value="False">
-              <Setter TargetName="icon" Property="Image.Source" Value="/SunEyeVision.Style;component/resources/ic_image-unfold_normal.png" />
+              <Setter TargetName="icon" Property="Image.Source" Value="/SunEyeVision.Style;component/resources/ic_image unfold_normal.png" />
             </Trigger>
             <MultiTrigger>
               <MultiTrigger.Conditions>
                 <Condition Property="ToggleButton.IsChecked" Value="False" />
                 <Condition Property="UIElement.IsMouseOver" Value="True" />
               </MultiTrigger.Conditions>
-              <Setter TargetName="icon" Property="Image.Source" Value="/SunEyeVision.Style;component/resources/ic_image-unfold_click.png" />
+              <Setter TargetName="icon" Property="Image.Source" Value="/SunEyeVision.Style;component/resources/ic_image unfold_click.png" />
             </MultiTrigger>
             <MultiTrigger>
               <MultiTrigger.Conditions>
                 <Condition Property="ToggleButton.IsChecked" Value="False" />
                 <Condition Property="IsEnabled" Value="False" />
               </MultiTrigger.Conditions>
-              <Setter TargetName="icon" Property="Image.Source" Value="/SunEyeVision.Style;component/resources/ic_image-unfold_disable.png" />
+              <Setter TargetName="icon" Property="Image.Source" Value="/SunEyeVision.Style;component/resources/ic_image unfold_disable.png" />
             </MultiTrigger>
           </ControlTemplate.Triggers>
         </ControlTemplate>

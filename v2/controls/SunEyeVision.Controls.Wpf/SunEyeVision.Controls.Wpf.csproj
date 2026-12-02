@@ -1312,4 +1312,43 @@
     <Resource Include="resources\统计当前图像.png" LogicalName="resources/统计当前图像.png" />
     <Resource Include="resources\统计当前图像_小.png" LogicalName="resources/统计当前图像_小.png" />
   </ItemGroup>
+
+  <ItemGroup>
+    <!-- 资源逻辑名复刻原厂声明：原厂 LogicalName 与物理文件名不一致（空格/全角冒号等），
+         这里逐条 Remove + Include 还原同一资源身份，使原厂 XAML 的 pack URI 原样生效。 -->
+    <Resource Remove="resources\btn_add-color_click.png" />
+    <Resource Include="resources\btn_add-color_click.png" LogicalName="resources/btn_add color_click.png" />
+    <Resource Remove="resources\btn_add-color_disable.png" />
+    <Resource Include="resources\btn_add-color_disable.png" LogicalName="resources/btn_add color_disable.png" />
+    <Resource Remove="resources\btn_add-color_hover.png" />
+    <Resource Include="resources\btn_add-color_hover.png" LogicalName="resources/btn_add color_hover.png" />
+    <Resource Remove="resources\btn_add-color_normal.png" />
+    <Resource Include="resources\btn_add-color_normal.png" LogicalName="resources/btn_add color_normal.png" />
+    <Resource Remove="resources\btn_add-image_click.png" />
+    <Resource Include="resources\btn_add-image_click.png" LogicalName="resources/btn_add image_click.png" />
+    <Resource Remove="resources\btn_add-image_disable.png" />
+    <Resource Include="resources\btn_add-image_disable.png" LogicalName="resources/btn_add image_disable.png" />
+    <Resource Remove="resources\btn_add-image_hover.png" />
+    <Resource Include="resources\btn_add-image_hover.png" LogicalName="resources/btn_add image_hover.png" />
+    <Resource Remove="resources\btn_新建模板-_disable.png" />
+    <Resource Include="resources\btn_新建模板-_disable.png" LogicalName="resources/btn_新建模板 _disable.png" />
+    <Resource Remove="resources\guide_open_click.png" />
+    <Resource Include="resources\guide_open_click.png" LogicalName="resources/guide_open_click .png" />
+    <Resource Remove="resources\ic_add-image.png" />
+    <Resource Include="resources\ic_add-image.png" LogicalName="resources/ic_add image.png" />
+    <Resource Remove="resources\ic_add-rectangle_normal.png" />
+    <Resource Include="resources\ic_add-rectangle_normal.png" LogicalName="resources/ic_add rectangle_normal.png" />
+    <Resource Remove="resources\ic_bottom-bar_flow-view_click.png" />
+    <Resource Include="resources\ic_bottom-bar_flow-view_click.png" LogicalName="resources/ic_bottom bar_flow view_click.png" />
+    <Resource Remove="resources\ic_bottom-bar_flow-view_disable.png" />
+    <Resource Include="resources\ic_bottom-bar_flow-view_disable.png" LogicalName="resources/ic_bottom bar_flow view_disable.png" />
+    <Resource Remove="resources\ic_bottom-bar_flow-view_normal.png" />
+    <Resource Include="resources\ic_bottom-bar_flow-view_normal.png" LogicalName="resources/ic_bottom bar_flow view_normal.png" />
+    <Resource Remove="resources\不统计当前图像-copy.png" />
+    <Resource Include="resources\不统计当前图像-copy.png" LogicalName="resources/不统计当前图像 copy.png" />
+    <Resource Remove="resources\字符格式化_回车-换行_click.png" />
+    <Resource Include="resources\字符格式化_回车-换行_click.png" LogicalName="resources/字符格式化_回车+换行_click.png" />
+    <Resource Remove="resources\字符格式化_回车-换行_normal.png" />
+    <Resource Include="resources\字符格式化_回车-换行_normal.png" LogicalName="resources/字符格式化_回车+换行_normal.png" />
+  </ItemGroup>
 </Project>

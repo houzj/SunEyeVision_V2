@@ -237,4 +237,44 @@
     <ProjectReference Include="../SunEyeVision.GateWay.CommonLib/SunEyeVision.GateWay.CommonLib.csproj" />
     <ProjectReference Include="../SunEyeVision.GateWay.Localization/SunEyeVision.GateWay.Localization.csproj" />
   </ItemGroup>
+
+  <ItemGroup>
+    <!-- 资源逻辑名复刻原厂声明：原厂 LogicalName 与物理文件名不一致（空格/全角冒号等），
+         这里逐条 Remove + Include 还原同一资源身份，使原厂 XAML 的 pack URI 原样生效。 -->
+    <Page Remove="GateWayFramework\AddCommunicationAddressDlg.xaml" />
+    <Page Include="GateWayFramework\AddCommunicationAddressDlg.xaml" LogicalName="communicateui/addcommunicationaddressdlg.xaml" />
+    <Page Remove="GateWayFramework\AddCommunicationDeviceDlg.xaml" />
+    <Page Include="GateWayFramework\AddCommunicationDeviceDlg.xaml" LogicalName="communicateui/addcommunicationdevicedlg.xaml" />
+    <Page Remove="GateWayFramework\AddEventDlg.xaml" />
+    <Page Include="GateWayFramework\AddEventDlg.xaml" LogicalName="eventconfigui/addeventdlg.xaml" />
+    <Page Remove="GateWayFramework\AddressRecvRecordDlg.xaml" />
+    <Page Include="GateWayFramework\AddressRecvRecordDlg.xaml" LogicalName="communicateui/addressrecvrecorddlg.xaml" />
+    <Page Remove="GateWayFramework\AddressSendDataDlg.xaml" />
+    <Page Include="GateWayFramework\AddressSendDataDlg.xaml" LogicalName="communicateui/addresssenddatadlg.xaml" />
+    <Page Remove="GateWayFramework\CommunicateMainUI.xaml" />
+    <Page Include="GateWayFramework\CommunicateMainUI.xaml" LogicalName="communicateui/communicatemainui.xaml" />
+    <Page Remove="GateWayFramework\ComTypeParamsControl.xaml" />
+    <Page Include="GateWayFramework\ComTypeParamsControl.xaml" LogicalName="communicateui/comtypeparamscontrol.xaml" />
+    <Page Remove="GateWayFramework\EventConfigMainUI.xaml" />
+    <Page Include="GateWayFramework\EventConfigMainUI.xaml" LogicalName="eventconfigui/eventconfigmainui.xaml" />
+    <Page Remove="GateWayFramework\HeartBeatManagerUI.xaml" />
+    <Page Include="GateWayFramework\HeartBeatManagerUI.xaml" LogicalName="heartbeatui/heartbeatmanagerui.xaml" />
+    <Page Remove="GateWayFramework\MainArea.xaml" />
+    <Page Include="GateWayFramework\MainArea.xaml" LogicalName="appmainwindow/mainarea.xaml" />
+    <Page Remove="GateWayFramework\MainWindow.xaml" />
+    <Page Include="GateWayFramework\MainWindow.xaml" LogicalName="mainwindow.xaml" />
+    <Page Remove="GateWayFramework\ModifyCommunicationDeviceDlg.xaml" />
+    <Page Include="GateWayFramework\ModifyCommunicationDeviceDlg.xaml" LogicalName="communicateui/modifycommunicationdevicedlg.xaml" />
+    <Page Remove="GateWayFramework\ModifyEventDlg.xaml" />
+    <Page Include="GateWayFramework\ModifyEventDlg.xaml" LogicalName="eventconfigui/modifyeventdlg.xaml" />
+    <Page Remove="GateWayFramework\TitleBar.xaml" />
+    <Page Include="GateWayFramework\TitleBar.xaml" LogicalName="appmainwindow/titlebar.xaml" />
+    <Resource Remove="resources\ic_add-list_click.png" />
+    <Resource Include="resources\ic_add-list_click.png" LogicalName="resources/ic_add list_click.png" />
+    <Resource Remove="resources\ic_add-list_normal.png" />
+    <Resource Include="resources\ic_add-list_normal.png" LogicalName="resources/ic_add list_normal.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <Resource Include="resources/btn_normal.png" LogicalName="Resources/btn_normal.png" />
+  </ItemGroup>
 </Project>

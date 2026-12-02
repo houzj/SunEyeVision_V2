@@ -18,11 +18,11 @@
                         <TextBlock Text="{DynamicResource Lang_Process}" Margin="0,0,2,0" VerticalAlignment="Center" />
                         <TextBlock Margin="5,0,0,0" VerticalAlignment="Center" Text="{Binding ProcessTime, Mode=OneWay, StringFormat=N2}" />
                         <TextBlock Text="ms" VerticalAlignment="Center" />
-                        <Image Name="icon" Stretch="None" Margin="5,0,0,0" Source="/SunEyeVision.Style;component/resources/ic_bottom-bar_flow-view_normal.png" />
+                        <Image Name="icon" Stretch="None" Margin="5,0,0,0" Source="/SunEyeVision.Style;component/resources/ic_bottom bar_flow view_normal.png" />
                       </StackPanel>
                       <ControlTemplate.Triggers>
                         <Trigger Property="UIElement.IsMouseOver" Value="True">
-                          <Setter TargetName="icon" Property="Image.Source" Value="/SunEyeVision.Style;component/resources/ic_bottom-bar_flow-view_click.png" />
+                          <Setter TargetName="icon" Property="Image.Source" Value="/SunEyeVision.Style;component/resources/ic_bottom bar_flow view_click.png" />
                         </Trigger>
                       </ControlTemplate.Triggers>
                     </ControlTemplate>

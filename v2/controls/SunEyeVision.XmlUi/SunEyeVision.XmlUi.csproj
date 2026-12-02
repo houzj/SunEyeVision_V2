@@ -819,4 +819,157 @@
     <Resource Include="resources\统计当前图像.png" LogicalName="resources/统计当前图像.png" />
     <Resource Include="resources\统计当前图像_小.png" LogicalName="resources/统计当前图像_小.png" />
   </ItemGroup>
+
+  <ItemGroup>
+    <!-- 资源逻辑名复刻原厂声明：原厂 LogicalName 与物理文件名不一致（空格/全角冒号等），
+         这里逐条 Remove + Include 还原同一资源身份，使原厂 XAML 的 pack URI 原样生效。 -->
+    <Page Remove="Apps.XmlUI.ParamTabControl.DisplayForGroupControl\DynamicRunParamDisplayWin.xaml" />
+    <Page Include="Apps.XmlUI.ParamTabControl.DisplayForGroupControl\DynamicRunParamDisplayWin.xaml" LogicalName="paramtabcontrol/displayforgroupcontrol/dynamicrunparamdisplaywin.xaml" />
+    <Page Remove="Apps.XmlUI.ParamTabControl.DisplayForGroupControl\ROIConfigControl.xaml" />
+    <Page Include="Apps.XmlUI.ParamTabControl.DisplayForGroupControl\ROIConfigControl.xaml" LogicalName="paramtabcontrol/displayforgroupcontrol/roiconfigcontrol.xaml" />
+    <Page Remove="Apps.XmlUI.ParamTabControl\AdvancedColorPickerDialog.xaml" />
+    <Page Include="Apps.XmlUI.ParamTabControl\AdvancedColorPickerDialog.xaml" LogicalName="paramtabcontrol/listview/colorpicker/advancedcolorpickerdialog.xaml" />
+    <Page Remove="Apps.XmlUI.ParamTabControl\BooleanControl.xaml" />
+    <Page Include="Apps.XmlUI.ParamTabControl\BooleanControl.xaml" LogicalName="paramtabcontrol/listview/booleancontrol.xaml" />
+    <Page Remove="Apps.XmlUI.ParamTabControl\Box3DROIStack.xaml" />
+    <Page Include="Apps.XmlUI.ParamTabControl\Box3DROIStack.xaml" LogicalName="paramtabcontrol/listview/roidatasstack/box3droistack.xaml" />
+    <Page Remove="Apps.XmlUI.ParamTabControl\BoxROIStack.xaml" />
+    <Page Include="Apps.XmlUI.ParamTabControl\BoxROIStack.xaml" LogicalName="paramtabcontrol/listview/roidatasstack/boxroistack.xaml" />
+    <Page Remove="Apps.XmlUI.ParamTabControl\CircleCaliperROIStack.xaml" />
+    <Page Include="Apps.XmlUI.ParamTabControl\CircleCaliperROIStack.xaml" LogicalName="paramtabcontrol/listview/roidatasstack/circlecaliperroistack.xaml" />
+    <Page Remove="Apps.XmlUI.ParamTabControl\CircleMesROIStack.xaml" />
+    <Page Include="Apps.XmlUI.ParamTabControl\CircleMesROIStack.xaml" LogicalName="paramtabcontrol/listview/roidatasstack/circlemesroistack.xaml" />
+    <Page Remove="Apps.XmlUI.ParamTabControl\ClockSourceControl.xaml" />
+    <Page Include="Apps.XmlUI.ParamTabControl\ClockSourceControl.xaml" LogicalName="paramtabcontrol/listview/clocksourcecontrol.xaml" />
+    <Page Remove="Apps.XmlUI.ParamTabControl\ColorPickerControlView.xaml" />
+    <Page Include="Apps.XmlUI.ParamTabControl\ColorPickerControlView.xaml" LogicalName="paramtabcontrol/listview/colorpicker/colorpickercontrolview.xaml" />
+    <Page Remove="Apps.XmlUI.ParamTabControl\ColorPickerFirstItem.xaml" />
+    <Page Include="Apps.XmlUI.ParamTabControl\ColorPickerFirstItem.xaml" LogicalName="paramtabcontrol/listview/colorpicker/colorpickerfirstitem.xaml" />
+    <Page Remove="Apps.XmlUI.ParamTabControl\ColorPickerSecondItem.xaml" />
+    <Page Include="Apps.XmlUI.ParamTabControl\ColorPickerSecondItem.xaml" LogicalName="paramtabcontrol/listview/colorpicker/colorpickerseconditem.xaml" />
+    <Page Remove="Apps.XmlUI.ParamTabControl\CoordinateROIStack.xaml" />
+    <Page Include="Apps.XmlUI.ParamTabControl\CoordinateROIStack.xaml" LogicalName="paramtabcontrol/listview/roidatasstack/coordinateroistack.xaml" />
+    <Page Remove="Apps.XmlUI.ParamTabControl\IPTextBox.xaml" />
+    <Page Include="Apps.XmlUI.ParamTabControl\IPTextBox.xaml" LogicalName="paramtabcontrol/listview/iptextbox.xaml" />
+    <Page Remove="Apps.XmlUI.ParamTabControl\LineCaliperROIStack.xaml" />
+    <Page Include="Apps.XmlUI.ParamTabControl\LineCaliperROIStack.xaml" LogicalName="paramtabcontrol/listview/roidatasstack/linecaliperroistack.xaml" />
+    <Page Remove="Apps.XmlUI.ParamTabControl\LineROIStack.xaml" />
+    <Page Include="Apps.XmlUI.ParamTabControl\LineROIStack.xaml" LogicalName="paramtabcontrol/listview/roidatasstack/lineroistack.xaml" />
+    <Page Remove="Apps.XmlUI.ParamTabControl\MatrixCircleROIStack.xaml" />
+    <Page Include="Apps.XmlUI.ParamTabControl\MatrixCircleROIStack.xaml" LogicalName="paramtabcontrol/listview/roidatasstack/matrixcircleroistack.xaml" />
+    <Page Remove="Apps.XmlUI.ParamTabControl\NumericControl.xaml" />
+    <Page Include="Apps.XmlUI.ParamTabControl\NumericControl.xaml" LogicalName="paramtabcontrol/listview/numericcontrol.xaml" />
+    <Page Remove="Apps.XmlUI.ParamTabControl\PasswordTextBox.xaml" />
+    <Page Include="Apps.XmlUI.ParamTabControl\PasswordTextBox.xaml" LogicalName="paramtabcontrol/listview/passwordtextbox.xaml" />
+    <Page Remove="Apps.XmlUI.ParamTabControl\PointROIStack.xaml" />
+    <Page Include="Apps.XmlUI.ParamTabControl\PointROIStack.xaml" LogicalName="paramtabcontrol/listview/roidatasstack/pointroistack.xaml" />
+    <Page Remove="Apps.XmlUI.ParamTabControl\PolygonROIStack.xaml" />
+    <Page Include="Apps.XmlUI.ParamTabControl\PolygonROIStack.xaml" LogicalName="paramtabcontrol/listview/roidatasstack/polygonroistack.xaml" />
+    <Page Remove="Apps.XmlUI.ParamTabControl\PreLoadPage.xaml" />
+    <Page Include="Apps.XmlUI.ParamTabControl\PreLoadPage.xaml" LogicalName="paramtabcontrol/preloadpage.xaml" />
+    <Page Remove="Apps.XmlUI.ParamTabControl\RoiSelectControl.xaml" />
+    <Page Include="Apps.XmlUI.ParamTabControl\RoiSelectControl.xaml" LogicalName="paramtabcontrol/listview/roiselectcontrol.xaml" />
+    <Page Remove="Apps.XmlUI.ParamTabControl\RoiSelecterCombine.xaml" />
+    <Page Include="Apps.XmlUI.ParamTabControl\RoiSelecterCombine.xaml" LogicalName="paramtabcontrol/listview/roiselectercombine.xaml" />
+    <Page Remove="Apps.XmlUI.ParamTabControl\SectorCaliperStack.xaml" />
+    <Page Include="Apps.XmlUI.ParamTabControl\SectorCaliperStack.xaml" LogicalName="paramtabcontrol/listview/roidatasstack/sectorcaliperstack.xaml" />
+    <Page Remove="Apps.XmlUI.ParamTabControl\SectorRingROIStack.xaml" />
+    <Page Include="Apps.XmlUI.ParamTabControl\SectorRingROIStack.xaml" LogicalName="paramtabcontrol/listview/roidatasstack/sectorringroistack.xaml" />
+    <Page Remove="Apps.XmlUI.ParamTabControl\SectorROIStack.xaml" />
+    <Page Include="Apps.XmlUI.ParamTabControl\SectorROIStack.xaml" LogicalName="paramtabcontrol/listview/roidatasstack/sectorroistack.xaml" />
+    <Page Remove="Apps.XmlUI.ParamTabControl\SliderArrange.xaml" />
+    <Page Include="Apps.XmlUI.ParamTabControl\SliderArrange.xaml" LogicalName="paramtabcontrol/listview/sliderarrange.xaml" />
+    <Page Remove="Apps.XmlUI.ParamTabControl\SliderArrangeDictionary.xaml" />
+    <Page Include="Apps.XmlUI.ParamTabControl\SliderArrangeDictionary.xaml" LogicalName="paramtabcontrol/listview/sliderarrangedictionary.xaml" />
+    <Page Remove="Apps.XmlUI.ParamTabControl\SliderArrangeFloat.xaml" />
+    <Page Include="Apps.XmlUI.ParamTabControl\SliderArrangeFloat.xaml" LogicalName="paramtabcontrol/listview/sliderarrangefloat.xaml" />
+    <Page Remove="Apps.XmlUI.ParamTabControl\SliderArrangePoint.xaml" />
+    <Page Include="Apps.XmlUI.ParamTabControl\SliderArrangePoint.xaml" LogicalName="paramtabcontrol/listview/sliderarrangepoint.xaml" />
+    <Page Remove="Apps.XmlUI.ParamTab\AddListControl.xaml" />
+    <Page Include="Apps.XmlUI.ParamTab\AddListControl.xaml" LogicalName="paramtabcontrol/paramtabui/subui/addlistcontrol/addlistcontrol.xaml" />
+    <Page Remove="Apps.XmlUI.ParamTab\ArrayDisplayWindow.xaml" />
+    <Page Include="Apps.XmlUI.ParamTab\ArrayDisplayWindow.xaml" LogicalName="paramtabcontrol/paramtabui/subui/arraydisplaywindow.xaml" />
+    <Page Remove="Apps.XmlUI.ParamTab\CheckBoxConfigTreeView.xaml" />
+    <Page Include="Apps.XmlUI.ParamTab\CheckBoxConfigTreeView.xaml" LogicalName="paramtabcontrol/paramtabui/subui/checkboxconfigtreeview.xaml" />
+    <Page Remove="Apps.XmlUI.ParamTab\ComboboxTreeView.xaml" />
+    <Page Include="Apps.XmlUI.ParamTab\ComboboxTreeView.xaml" LogicalName="paramtabcontrol/paramtabui/subui/treeviewcombobox/comboboxtreeview.xaml" />
+    <Page Remove="Apps.XmlUI.ParamTab\DeleteTextBox.xaml" />
+    <Page Include="Apps.XmlUI.ParamTab\DeleteTextBox.xaml" LogicalName="paramtabcontrol/paramtabui/subui/deletetextbox.xaml" />
+    <Page Remove="Apps.XmlUI.ParamTab\EdgeInspGroupPanel.xaml" />
+    <Page Include="Apps.XmlUI.ParamTab\EdgeInspGroupPanel.xaml" LogicalName="paramtabcontrol/paramtabui/subui/addlistcontrol/edgeinspgrouppanel.xaml" />
+    <Page Remove="Apps.XmlUI.ParamTab\ExportAlgorithmWindow.xaml" />
+    <Page Include="Apps.XmlUI.ParamTab\ExportAlgorithmWindow.xaml" LogicalName="paramtabcontrol/paramtabui/subui/exportalgorithm/exportalgorithmwindow.xaml" />
+    <Page Remove="Apps.XmlUI.ParamTab\GlobalVariableSelectDlg.xaml" />
+    <Page Include="Apps.XmlUI.ParamTab\GlobalVariableSelectDlg.xaml" LogicalName="paramtabcontrol/paramtabui/subui/globalvariableselectdlg.xaml" />
+    <Page Remove="Apps.XmlUI.ParamTab\ImageStitchPanel.xaml" />
+    <Page Include="Apps.XmlUI.ParamTab\ImageStitchPanel.xaml" LogicalName="paramtabcontrol/paramtabui/subui/addlistcontrol/imagestitchpanel.xaml" />
+    <Page Remove="Apps.XmlUI.ParamTab\LeftRightControl.xaml" />
+    <Page Include="Apps.XmlUI.ParamTab\LeftRightControl.xaml" LogicalName="paramtabcontrol/paramtabui/subui/leftrightcontrol.xaml" />
+    <Page Remove="Apps.XmlUI.ParamTab\OutputConfigTreeView.xaml" />
+    <Page Include="Apps.XmlUI.ParamTab\OutputConfigTreeView.xaml" LogicalName="paramtabcontrol/paramtabui/subui/outputconfigtreeview.xaml" />
+    <Page Remove="Apps.XmlUI.ParamTab\PageNumControl.xaml" />
+    <Page Include="Apps.XmlUI.ParamTab\PageNumControl.xaml" LogicalName="paramtabcontrol/paramtabui/subui/pagenumcontrol.xaml" />
+    <Page Remove="Apps.XmlUI.ParamTab\ReverseLeftRightControl.xaml" />
+    <Page Include="Apps.XmlUI.ParamTab\ReverseLeftRightControl.xaml" LogicalName="paramtabcontrol/paramtabui/subui/reverseleftrightcontrol.xaml" />
+    <Page Remove="Apps.XmlUI.ParamTab\RunParamsSelectWindow.xaml" />
+    <Page Include="Apps.XmlUI.ParamTab\RunParamsSelectWindow.xaml" LogicalName="paramtabcontrol/paramtabui/subui/runparamsselectwindow.xaml" />
+    <Page Remove="Apps.XmlUI.ParamTab\ShapesConfigTreeView.xaml" />
+    <Page Include="Apps.XmlUI.ParamTab\ShapesConfigTreeView.xaml" LogicalName="paramtabcontrol/paramtabui/subui/shapesconfigtreeview.xaml" />
+    <Page Remove="Apps.XmlUI.ParamTab\SubTreeView.xaml" />
+    <Page Include="Apps.XmlUI.ParamTab\SubTreeView.xaml" LogicalName="paramtabcontrol/paramtabui/subui/subtreeview.xaml" />
+    <Page Remove="Apps.XmlUI.ParamTab\SysParamSet.xaml" />
+    <Page Include="Apps.XmlUI.ParamTab\SysParamSet.xaml" LogicalName="paramtabcontrol/paramtabui/subui/sysparamset.xaml" />
+    <Page Remove="Apps.XmlUI.ParamTab\TimeOutSet.xaml" />
+    <Page Include="Apps.XmlUI.ParamTab\TimeOutSet.xaml" LogicalName="paramtabcontrol/paramtabui/subui/timeoutset.xaml" />
+    <Page Remove="Apps.XmlUI.ParamTab\TreeViewCombobox.xaml" />
+    <Page Include="Apps.XmlUI.ParamTab\TreeViewCombobox.xaml" LogicalName="paramtabcontrol/paramtabui/subui/treeviewcombobox/treeviewcombobox.xaml" />
+    <Page Remove="Apps.XmlUI\ContainerFidScroller.xaml" />
+    <Page Include="Apps.XmlUI\ContainerFidScroller.xaml" LogicalName="paramtabcontrol/paramtabui/containerfidscroller.xaml" />
+    <Page Remove="Apps.XmlUI\ParamCategoryUI.xaml" />
+    <Page Include="Apps.XmlUI\ParamCategoryUI.xaml" LogicalName="paramtabcontrol/paramtabui/paramcategoryui.xaml" />
+    <Page Remove="Apps.XmlUI\ParamListView.xaml" />
+    <Page Include="Apps.XmlUI\ParamListView.xaml" LogicalName="paramtabcontrol/paramlistview.xaml" />
+    <Page Remove="Apps.XmlUI\ParamsTabUserControl.xaml" />
+    <Page Include="Apps.XmlUI\ParamsTabUserControl.xaml" LogicalName="paramtabcontrol/paramstabusercontrol.xaml" />
+    <Page Remove="Apps.XmlUI\ParamSubscribeWindow.xaml" />
+    <Page Include="Apps.XmlUI\ParamSubscribeWindow.xaml" LogicalName="paramtabcontrol/paramsubscribewindow.xaml" />
+    <Page Remove="Apps.XmlUI\ParamUserControl.xaml" />
+    <Page Include="Apps.XmlUI\ParamUserControl.xaml" LogicalName="paramtabcontrol/paramusercontrol.xaml" />
+    <Page Remove="Apps.XmlUI\TextEditingControl.xaml" />
+    <Page Include="Apps.XmlUI\TextEditingControl.xaml" LogicalName="paramtabcontrol/texteditingcontrol.xaml" />
+    <Page Remove="Apps.XmlUI\UILogManager.xaml" />
+    <Page Include="Apps.XmlUI\UILogManager.xaml" LogicalName="paramtabcontrol/logmanager.xaml" />
+    <Resource Remove="resources\btn_add-color_click.png" />
+    <Resource Include="resources\btn_add-color_click.png" LogicalName="resources/btn_add color_click.png" />
+    <Resource Remove="resources\btn_add-color_disable.png" />
+    <Resource Include="resources\btn_add-color_disable.png" LogicalName="resources/btn_add color_disable.png" />
+    <Resource Remove="resources\btn_add-color_hover.png" />
+    <Resource Include="resources\btn_add-color_hover.png" LogicalName="resources/btn_add color_hover.png" />
+    <Resource Remove="resources\btn_add-color_normal.png" />
+    <Resource Include="resources\btn_add-color_normal.png" LogicalName="resources/btn_add color_normal.png" />
+    <Resource Remove="resources\btn_新建模板-_disable.png" />
+    <Resource Include="resources\btn_新建模板-_disable.png" LogicalName="resources/btn_新建模板 _disable.png" />
+    <Resource Remove="resources\ic_add-image.png" />
+    <Resource Include="resources\ic_add-image.png" LogicalName="resources/ic_add image.png" />
+    <Resource Remove="resources\ic_add-rectangle_normal.png" />
+    <Resource Include="resources\ic_add-rectangle_normal.png" LogicalName="resources/ic_add rectangle_normal.png" />
+    <Resource Remove="resources\ic_image-fold_click.png" />
+    <Resource Include="resources\ic_image-fold_click.png" LogicalName="resources/ic_image fold_click.png" />
+    <Resource Remove="resources\ic_image-fold_disable.png" />
+    <Resource Include="resources\ic_image-fold_disable.png" LogicalName="resources/ic_image fold_disable.png" />
+    <Resource Remove="resources\ic_image-fold_normal.png" />
+    <Resource Include="resources\ic_image-fold_normal.png" LogicalName="resources/ic_image fold_normal.png" />
+    <Resource Remove="resources\ic_image-unfold_click.png" />
+    <Resource Include="resources\ic_image-unfold_click.png" LogicalName="resources/ic_image unfold_click.png" />
+    <Resource Remove="resources\ic_image-unfold_disable.png" />
+    <Resource Include="resources\ic_image-unfold_disable.png" LogicalName="resources/ic_image unfold_disable.png" />
+    <Resource Remove="resources\ic_image-unfold_normal.png" />
+    <Resource Include="resources\ic_image-unfold_normal.png" LogicalName="resources/ic_image unfold_normal.png" />
+    <Resource Remove="resources\不统计当前图像-copy.png" />
+    <Resource Include="resources\不统计当前图像-copy.png" LogicalName="resources/不统计当前图像 copy.png" />
+    <Resource Remove="resources\字符格式化_回车-换行_click.png" />
+    <Resource Include="resources\字符格式化_回车-换行_click.png" LogicalName="resources/字符格式化_回车+换行_click.png" />
+    <Resource Remove="resources\字符格式化_回车-换行_normal.png" />
+    <Resource Include="resources\字符格式化_回车-换行_normal.png" LogicalName="resources/字符格式化_回车+换行_normal.png" />
+  </ItemGroup>
 </Project>

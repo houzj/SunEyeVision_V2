@@ -1,5 +1,6 @@
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Data;
 using System.Windows.Markup;
 using SunEyeVision.Localization;
 
@@ -82,6 +83,17 @@ public partial class ContainerFidScroller : ItemsControl, IComponentConnector
 	public ContainerFidScroller()
 	{
 		InitializeComponent();
+		// 同 ParamListView：根标签的 StaticResource 在 .NET 10 下早于 Resources 解析而失败，
+		// 改为 DataContext 就绪后取同名 CollectionViewSource 的 View。
+		DataContextChanged += ContainerFidScroller_DataContextChanged;
 		ChildLeftWidth = ((AppLocalizationService.GetLang("Language") == "English") ? CustomParamENWidth : CustomParamCHWidth);
+	}
+
+	private void ContainerFidScroller_DataContextChanged(object sender, DependencyPropertyChangedEventArgs e)
+	{
+		if (TryFindResource("src") is CollectionViewSource source)
+		{
+			ItemsSource = source.View;
+		}
 	}
 }

@@ -7194,6 +7194,9 @@
   <sys:String x:Key="颜色模型不存在">颜色模型不存在</sys:String>
   <sys:String x:Key="Lang_ImageEmpty">图像不能为空</sys:String>
   <sys:String x:Key="ImageSourceModule">图像源</sys:String>
+  <!-- 自有工具包按中立名 ImageSource 注册（包目录 Modules\Collection\ImageSource），
+       界面按模块名查语言条目；原厂条目名是 ImageSourceModule，这里为中立名补同一条文案。 -->
+  <sys:String x:Key="ImageSource">图像源</sys:String>
   <sys:String x:Key="ImageSourceModule_HELP" xml:space="preserve">
                         
         功能：获取本地图像数据或从相机获取图像数据。

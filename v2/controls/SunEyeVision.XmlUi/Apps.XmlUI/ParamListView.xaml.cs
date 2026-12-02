@@ -1,5 +1,6 @@
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Data;
 using System.Windows.Markup;
 using SunEyeVision.Localization;
 
@@ -82,6 +83,18 @@ public partial class ParamListView : ItemsControl, IComponentConnector
 	public ParamListView()
 	{
 		InitializeComponent();
+		// 原件在根标签用 ItemsSource="{Binding Source={StaticResource src}}"；.NET 10 下根标签的
+		// StaticResource 会早于 Resources 建立而失败，改为在 DataContext 就绪后取同名
+		// CollectionViewSource 的 View（该资源定义见 GlobalResources.xaml，绑定同一 Collection 并分组）。
+		DataContextChanged += ParamListView_DataContextChanged;
 		ChildLeftWidth = ((AppLocalizationService.GetLang("Language") == "English") ? CustomParamENWidth : CustomParamCHWidth);
+	}
+
+	private void ParamListView_DataContextChanged(object sender, DependencyPropertyChangedEventArgs e)
+	{
+		if (TryFindResource("src") is CollectionViewSource source)
+		{
+			ItemsSource = source.View;
+		}
 	}
 }

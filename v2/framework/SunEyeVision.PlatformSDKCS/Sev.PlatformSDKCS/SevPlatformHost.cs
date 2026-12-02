@@ -322,11 +322,12 @@ internal static class SevPlatformHost
 			return Retryable;
 		}
 		bool isNormal;
-		if (!backend.TryExecuteProcedure(processId, out isNormal))
+		uint executeCount;
+		if (!backend.TryExecuteProcedure(processId, out isNormal, out executeCount))
 		{
 			return ParamNotExist;
 		}
-		ReportIdle(processId, isNormal);
+		ReportIdle(processId, isNormal, executeCount);
 		return Ok;
 	}
 
@@ -364,7 +365,12 @@ internal static class SevPlatformHost
 		}
 	}
 
-	private static void ReportIdle(uint processId, bool isNormal = true)
+	/// <summary>
+	/// 上报流程空闲状态。
+	/// <paramref name="executeCount"/> 必须是本次执行的次数：渲染侧用它与模块写端口时的计数比对
+	/// （ModuleResultView 在 nWorkStatus==0 时按该计数触发缓存交换），给错会导致画面不刷新。
+	/// </summary>
+	private static void ReportIdle(uint processId, bool isNormal = true, uint executeCount = 0)
 	{
 		ImvsSdkDefine.IMVS_MODULE_WORK_STAUS status = new ImvsSdkDefine.IMVS_MODULE_WORK_STAUS
 		{
@@ -372,7 +378,7 @@ internal static class SevPlatformHost
 			nProcessID = processId,
 			nIsTimeValid = 0u,
 			fProcessTime = 0f,
-			nExecuteCount = 0u,
+			nExecuteCount = executeCount,
 			strReCommand = new byte[16],
 			nIsExecuteNormal = isNormal ? 1u : 0u,
 			nReserved = new uint[3]

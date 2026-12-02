@@ -23,9 +23,10 @@ internal static class SevExecutionEngine
 	/// <paramref name="isNormal"/> 为 false 表示某个模块执行失败（流程按 NG 上报，不抛到全局异常）。
 	/// 失败时中止后续模块：原厂的失败传播与重试策略尚无证据，这里先不臆造。
 	/// </summary>
-	internal static bool ExecuteProcedure(uint processId, out bool isNormal)
+	internal static bool ExecuteProcedure(uint processId, out bool isNormal, out uint executeCount)
 	{
 		isNormal = true;
+		executeCount = 0;
 		SevSolution solution = SevSolution.Instance;
 		if (solution?.AllModules == null)
 		{
@@ -45,6 +46,7 @@ internal static class SevExecutionEngine
 		// 模块写输出端口时带同一计数，显示侧据此判断值是否属于当前这次执行。
 		_executeCount++;
 		set.ExecuteCount = _executeCount;
+		executeCount = _executeCount;
 		foreach (SevModule module in ChildrenOf(set))
 		{
 			module.ExecuteCount = _executeCount;

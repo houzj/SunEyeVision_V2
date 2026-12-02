@@ -173,9 +173,9 @@ internal sealed class SevCorePlatformBackend : ISevPlatformHostBackend
 		return true;
 	}
 
-	public bool TryExecuteProcedure(uint processId, out bool isNormal)
+	public bool TryExecuteProcedure(uint processId, out bool isNormal, out uint executeCount)
 	{
-		return SevExecutionEngine.ExecuteProcedure(processId, out isNormal);
+		return SevExecutionEngine.ExecuteProcedure(processId, out isNormal, out executeCount);
 	}
 
 	public bool TryExecuteModule(uint moduleId)

@@ -25,9 +25,9 @@
   <ItemGroup>
     <!-- Office COM 互操作：桌面宿主不需要，且 .NET 10 无对应互操作程序集。 -->
     <Compile Remove="Microsoft.Office.Interop.Excel\**" />
-    <Compile Remove="Hik.Util\DataExportUtil.cs" />
+    <Compile Remove="Sev.Util\DataExportUtil.cs" />
     <!-- BinaryFormatter 在 .NET 9 起已移除（调用即抛），方案序列化统一走 System.Text.Json。 -->
-    <Compile Remove="Hik.Util.Model\SerializationUnit.cs" />
-    <Compile Remove="Hik.Util.Serialize\BinSerializer.cs" />
+    <Compile Remove="Sev.Util.Model\SerializationUnit.cs" />
+    <Compile Remove="Sev.Util.Serialize\BinSerializer.cs" />
   </ItemGroup>
 </Project>

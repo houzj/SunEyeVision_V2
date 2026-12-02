@@ -748,7 +748,7 @@
   <sys:String x:Key="借助检测工具查找工件缺陷">借助檢測工具查找工件缺陷</sys:String>
   <sys:String x:Key="用于识别">用于識別</sys:String>
   <sys:String x:Key="通过识别工具进行方案设计">通過識別工具進行方案設計</sys:String>
-  <sys:String x:Key="学习使用VISIONMASTER">學習使用VISIONMASTER</sys:String>
+  <sys:String x:Key="学习使用SUNEYEVISION">學習使用SUNEYEVISION</sys:String>
   <sys:String x:Key="查看示例方案">查看示例方案</sys:String>
   <sys:String x:Key="获取更多支持和帮助">獲取更多支持和幫助</sys:String>
   <sys:String x:Key="不再显示">不再顯示</sys:String>

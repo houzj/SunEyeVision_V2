@@ -5,6 +5,7 @@
   </Folder>
 
   <Folder Name="/Framework/">
+    <Project Path="framework/SunEyeVision.Identity/SunEyeVision.Identity.csproj" />
     <Project Path="framework/SunEyeVision.Framework/SunEyeVision.Framework.csproj" />
     <Project Path="framework/SunEyeVision.BaseLog/SunEyeVision.BaseLog.csproj" />
     <Project Path="framework/SunEyeVision.Log/SunEyeVision.Log.csproj" />

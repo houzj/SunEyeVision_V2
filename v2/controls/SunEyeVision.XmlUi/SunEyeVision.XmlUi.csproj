@@ -127,8 +127,8 @@
     <Page Remove="styles\paramusercontroldatatemplate.xaml" />
     <Page Remove="styles\treeviewcomboboxstyle.xaml" />
     <Page Remove="themes\generic.xaml" />
-    <Page Remove="VisionMaster.ParamTab\ParamsTabControl.xaml" />
-    <Page Remove="VisionMaster.ParamTab\ParamsTabControlPanal.xaml" />
+    <Page Remove="ParamTab\ParamsTabControl.xaml" />
+    <Page Remove="ParamTab\ParamsTabControlPanal.xaml" />
     <Page Include="Apps.XmlUI.ParamTabControl.DisplayForGroupControl\DynamicRunParamDisplayWin.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="paramtabcontrol/displayforgroupcontrol/dynamicrunparamdisplaywin.xaml" />
     <Page Include="Apps.XmlUI.ParamTabControl.DisplayForGroupControl\ROIConfigControl.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="paramtabcontrol/displayforgroupcontrol/roiconfigcontrol.xaml" />
     <Page Include="Apps.XmlUI.ParamTabControl\AdvancedColorPickerDialog.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="paramtabcontrol/listview/colorpicker/advancedcolorpickerdialog.xaml" />
@@ -194,8 +194,8 @@
     <Page Include="styles\paramusercontroldatatemplate.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="styles/paramusercontroldatatemplate.xaml" />
     <Page Include="styles\treeviewcomboboxstyle.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="styles/treeviewcomboboxstyle.xaml" />
     <Page Include="themes\generic.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="themes/generic.xaml" />
-    <Page Include="VisionMaster.ParamTab\ParamsTabControl.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="paramtabcontrol/paramstabcontrol.xaml" />
-    <Page Include="VisionMaster.ParamTab\ParamsTabControlPanal.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="paramtabcontrol/paramstabcontrolpanal.xaml" />
+    <Page Include="ParamTab\ParamsTabControl.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="paramtabcontrol/paramstabcontrol.xaml" />
+    <Page Include="ParamTab\ParamsTabControlPanal.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="paramtabcontrol/paramstabcontrolpanal.xaml" />
     <Resource Remove="resources\add_click.png" />
     <Resource Remove="resources\add_normal.png" />
     <Resource Remove="resources\baseplaneroi_click.png" />

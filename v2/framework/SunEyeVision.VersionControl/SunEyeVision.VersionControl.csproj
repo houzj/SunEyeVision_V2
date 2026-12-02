@@ -10,7 +10,7 @@
     DefaultVersionControlManager.cs 通过 P/Invoke 调用原厂 VersionControl.dll
     （HelloWorld/GetDongleSeries/LoginDongle）做加密狗授权判定，
     按既定决定不实现授权/加密狗，已删除该实现；
-    IVersionControlManager 保留（原件 VM.Core/VMVersionControlManager 实现的是
+    IVersionControlManager 保留（原件 Sev.Core/VMVersionControlManager 实现的是
     方案版本控制，不是加密狗），等级判定恒为"不低于配置等级"。
   -->
   <PropertyGroup>

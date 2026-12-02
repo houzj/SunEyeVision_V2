@@ -92,8 +92,8 @@
 
   <ItemGroup>
     <!-- 原厂 MVS 相机 SDK 托管封装（MvCamCtrl.NET）无 C# 对等实现，实时取流控件本批不纳入编译。 -->
-    <Compile Remove="VMControls.WPF.CameraAcq/**" />
-    <Page Remove="VMControls.WPF.CameraAcq/**" />
+    <Compile Remove="SevControls.WPF.CameraAcq/**" />
+    <Page Remove="SevControls.WPF.CameraAcq/**" />
   </ItemGroup>
 
   <ItemGroup>
@@ -107,52 +107,52 @@
     <Page Remove="styles\commonstyle.xaml" />
     <Page Remove="styles\moduleviewstyle.xaml" />
     <Page Remove="themes\generic.xaml" />
-    <Page Remove="VMControls.WPF.Base\Connection.xaml" />
-    <Page Remove="VMControls.WPF.Base\Connector.xaml" />
-    <Page Remove="VMControls.WPF.Base\DiagramArea.xaml" />
-    <Page Remove="VMControls.WPF.Base\DiagramGroupListUI.xaml" />
-    <Page Remove="VMControls.WPF.Base\DiagramItem.xaml" />
-    <Page Remove="VMControls.WPF.Base\DiagramPage.xaml" />
-    <Page Remove="VMControls.WPF.Base\HoverPot.xaml" />
-    <Page Remove="VMControls.WPF.Base\ModifyName.xaml" />
-    <Page Remove="VMControls.WPF.Base\RectDragPanal.xaml" />
-    <Page Remove="VMControls.WPF.Base\StatusBar.xaml" />
-    <Page Remove="VMControls.WPF.Base\WindowLockModeTipsView.xaml" />
-    <Page Remove="VMControls.WPF.Base\ZoomArea.xaml" />
-    <Page Remove="VMControls.WPF.GlobalUI.GlobalTrigger\GlobalTriggerConfigContent.xaml" />
-    <Page Remove="VMControls.WPF.GlobalUI\AddDeviceType.xaml" />
-    <Page Remove="VMControls.WPF.GlobalUI\AddLightSourceDeviceDlg.xaml" />
-    <Page Remove="VMControls.WPF.GlobalUI\GloablTriggleConfigUI.xaml" />
-    <Page Remove="VMControls.WPF.GlobalUI\GlobalCameraDlg.xaml" />
-    <Page Remove="VMControls.WPF.GlobalUI\GlobalCommunication.xaml" />
-    <Page Remove="VMControls.WPF.GlobalUI\GlobalTriggerParamSet.xaml" />
-    <Page Remove="VMControls.WPF.GlobalUI\GlobalVariableDialog.xaml" />
-    <Page Remove="VMControls.WPF.GlobalUI\LightSourceDlg.xaml" />
-    <Page Remove="VMControls.WPF.GlobalUI\OutputConfigWindow.xaml" />
-    <Page Remove="VMControls.WPF.GlobalUI\TriggerProcedurePanel.xaml" />
-    <Page Remove="VMControls.WPF.TimeDialog\ShowTimeDialog.xaml" />
-    <Page Remove="VMControls.WPF\ComprehensiveConfigControlBase.xaml" />
-    <Page Remove="VMControls.WPF\ComprehensiveConfigWithRenderControlBase.xaml" />
-    <Page Remove="VMControls.WPF\CrossConfig.xaml" />
-    <Page Remove="VMControls.WPF\ImageListPanel.xaml" />
-    <Page Remove="VMControls.WPF\ImageView.xaml" />
-    <Page Remove="VMControls.WPF\LocalImageListView.xaml" />
-    <Page Remove="VMControls.WPF\LogView.xaml" />
-    <Page Remove="VMControls.WPF\MainViewControl.xaml" />
-    <Page Remove="VMControls.WPF\ModuleResultView.xaml" />
-    <Page Remove="VMControls.WPF\ModuleSetShapesConfig.xaml" />
-    <Page Remove="VMControls.WPF\OneProcedureConfigControl.xaml" />
-    <Page Remove="VMControls.WPF\ParamsConfigControlBase.xaml" />
-    <Page Remove="VMControls.WPF\ParamsConfigWithRenderControlBase.xaml" />
-    <Page Remove="VMControls.WPF\ParamsConfigWithResultViewControl.xaml" />
-    <Page Remove="VMControls.WPF\ParamsTabControlBase.xaml" />
-    <Page Remove="VMControls.WPF\ProcedureConfigControl.xaml" />
-    <Page Remove="VMControls.WPF\RenderControlBase.xaml" />
-    <Page Remove="VMControls.WPF\RunButtonControl.xaml" />
-    <Page Remove="VMControls.WPF\SearchModuleView.xaml" />
-    <Page Remove="VMControls.WPF\SingleModuleSetControl.xaml" />
-    <Page Remove="VMControls.WPF\ToolBox.xaml" />
-    <Page Remove="VMControls.WPF\ToolControl.xaml" />
+    <Page Remove="SevControls.WPF.Base\Connection.xaml" />
+    <Page Remove="SevControls.WPF.Base\Connector.xaml" />
+    <Page Remove="SevControls.WPF.Base\DiagramArea.xaml" />
+    <Page Remove="SevControls.WPF.Base\DiagramGroupListUI.xaml" />
+    <Page Remove="SevControls.WPF.Base\DiagramItem.xaml" />
+    <Page Remove="SevControls.WPF.Base\DiagramPage.xaml" />
+    <Page Remove="SevControls.WPF.Base\HoverPot.xaml" />
+    <Page Remove="SevControls.WPF.Base\ModifyName.xaml" />
+    <Page Remove="SevControls.WPF.Base\RectDragPanal.xaml" />
+    <Page Remove="SevControls.WPF.Base\StatusBar.xaml" />
+    <Page Remove="SevControls.WPF.Base\WindowLockModeTipsView.xaml" />
+    <Page Remove="SevControls.WPF.Base\ZoomArea.xaml" />
+    <Page Remove="SevControls.WPF.GlobalUI.GlobalTrigger\GlobalTriggerConfigContent.xaml" />
+    <Page Remove="SevControls.WPF.GlobalUI\AddDeviceType.xaml" />
+    <Page Remove="SevControls.WPF.GlobalUI\AddLightSourceDeviceDlg.xaml" />
+    <Page Remove="SevControls.WPF.GlobalUI\GloablTriggleConfigUI.xaml" />
+    <Page Remove="SevControls.WPF.GlobalUI\GlobalCameraDlg.xaml" />
+    <Page Remove="SevControls.WPF.GlobalUI\GlobalCommunication.xaml" />
+    <Page Remove="SevControls.WPF.GlobalUI\GlobalTriggerParamSet.xaml" />
+    <Page Remove="SevControls.WPF.GlobalUI\GlobalVariableDialog.xaml" />
+    <Page Remove="SevControls.WPF.GlobalUI\LightSourceDlg.xaml" />
+    <Page Remove="SevControls.WPF.GlobalUI\OutputConfigWindow.xaml" />
+    <Page Remove="SevControls.WPF.GlobalUI\TriggerProcedurePanel.xaml" />
+    <Page Remove="SevControls.WPF.TimeDialog\ShowTimeDialog.xaml" />
+    <Page Remove="SevControls.WPF\ComprehensiveConfigControlBase.xaml" />
+    <Page Remove="SevControls.WPF\ComprehensiveConfigWithRenderControlBase.xaml" />
+    <Page Remove="SevControls.WPF\CrossConfig.xaml" />
+    <Page Remove="SevControls.WPF\ImageListPanel.xaml" />
+    <Page Remove="SevControls.WPF\ImageView.xaml" />
+    <Page Remove="SevControls.WPF\LocalImageListView.xaml" />
+    <Page Remove="SevControls.WPF\LogView.xaml" />
+    <Page Remove="SevControls.WPF\MainViewControl.xaml" />
+    <Page Remove="SevControls.WPF\ModuleResultView.xaml" />
+    <Page Remove="SevControls.WPF\ModuleSetShapesConfig.xaml" />
+    <Page Remove="SevControls.WPF\OneProcedureConfigControl.xaml" />
+    <Page Remove="SevControls.WPF\ParamsConfigControlBase.xaml" />
+    <Page Remove="SevControls.WPF\ParamsConfigWithRenderControlBase.xaml" />
+    <Page Remove="SevControls.WPF\ParamsConfigWithResultViewControl.xaml" />
+    <Page Remove="SevControls.WPF\ParamsTabControlBase.xaml" />
+    <Page Remove="SevControls.WPF\ProcedureConfigControl.xaml" />
+    <Page Remove="SevControls.WPF\RenderControlBase.xaml" />
+    <Page Remove="SevControls.WPF\RunButtonControl.xaml" />
+    <Page Remove="SevControls.WPF\SearchModuleView.xaml" />
+    <Page Remove="SevControls.WPF\SingleModuleSetControl.xaml" />
+    <Page Remove="SevControls.WPF\ToolBox.xaml" />
+    <Page Remove="SevControls.WPF\ToolControl.xaml" />
     <Page Include="base\commentboxsetting\commentsetting.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="base/commentboxsetting/commentsetting.xaml" />
     <Page Include="base\commentboxstyle.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="base/commentboxstyle.xaml" />
     <Page Include="base\connection\connectionstyle.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="base/connection/connectionstyle.xaml" />
@@ -163,52 +163,52 @@
     <Page Include="styles\commonstyle.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="styles/commonstyle.xaml" />
     <Page Include="styles\moduleviewstyle.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="styles/moduleviewstyle.xaml" />
     <Page Include="themes\generic.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="themes/generic.xaml" />
-    <Page Include="VMControls.WPF.Base\Connection.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="base/connection/connection.xaml" />
-    <Page Include="VMControls.WPF.Base\Connector.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="base/connector.xaml" />
-    <Page Include="VMControls.WPF.Base\DiagramArea.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="base/diagramarea.xaml" />
-    <Page Include="VMControls.WPF.Base\DiagramGroupListUI.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="base/diagramgrouplistui.xaml" />
-    <Page Include="VMControls.WPF.Base\DiagramItem.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="base/diagramitem.xaml" />
-    <Page Include="VMControls.WPF.Base\DiagramPage.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="base/diagrampage.xaml" />
-    <Page Include="VMControls.WPF.Base\HoverPot.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="base/connection/hoverpot.xaml" />
-    <Page Include="VMControls.WPF.Base\ModifyName.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="base/commentboxsetting/modifyname.xaml" />
-    <Page Include="VMControls.WPF.Base\RectDragPanal.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="base/rectdragpanal.xaml" />
-    <Page Include="VMControls.WPF.Base\StatusBar.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="base/statusbar.xaml" />
-    <Page Include="VMControls.WPF.Base\WindowLockModeTipsView.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="base/lockview/windowlockmodetipsview.xaml" />
-    <Page Include="VMControls.WPF.Base\ZoomArea.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="base/zoomarea.xaml" />
-    <Page Include="VMControls.WPF.GlobalUI.GlobalTrigger\GlobalTriggerConfigContent.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="globalui/globaltrigger/globaltriggerconfigcontent.xaml" />
-    <Page Include="VMControls.WPF.GlobalUI\AddDeviceType.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="globalui/globalcamera/adddevicetype.xaml" />
-    <Page Include="VMControls.WPF.GlobalUI\AddLightSourceDeviceDlg.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="globalui/lightsource/addlightsourcedevicedlg.xaml" />
-    <Page Include="VMControls.WPF.GlobalUI\GloablTriggleConfigUI.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="globalui/globaltrigger/globaltriggerconfigui.xaml" />
-    <Page Include="VMControls.WPF.GlobalUI\GlobalCameraDlg.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="globalui/globalcamera/globalcameradlg.xaml" />
-    <Page Include="VMControls.WPF.GlobalUI\GlobalCommunication.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="globalui/globalcommunication/globalcommunication.xaml" />
-    <Page Include="VMControls.WPF.GlobalUI\GlobalTriggerParamSet.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="globalui/globaltrigger/globaltriggerparamset.xaml" />
-    <Page Include="VMControls.WPF.GlobalUI\GlobalVariableDialog.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="globalui/globalvariable/globalvariabledialog.xaml" />
-    <Page Include="VMControls.WPF.GlobalUI\LightSourceDlg.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="globalui/lightsource/lightsourcedlg.xaml" />
-    <Page Include="VMControls.WPF.GlobalUI\OutputConfigWindow.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="globalui/outputconfig/outputconfigwindow.xaml" />
-    <Page Include="VMControls.WPF.GlobalUI\TriggerProcedurePanel.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="globalui/lightsource/triggerprocedurepanel.xaml" />
-    <Page Include="VMControls.WPF.TimeDialog\ShowTimeDialog.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="base/timedialog/showtimedialog.xaml" />
-    <Page Include="VMControls.WPF\ComprehensiveConfigControlBase.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="comprehensiveconfigcontrolbase.xaml" />
-    <Page Include="VMControls.WPF\ComprehensiveConfigWithRenderControlBase.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="comprehensiveconfigwithrendercontrolbase.xaml" />
-    <Page Include="VMControls.WPF\CrossConfig.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="base/moduleresultview/crossconfig.xaml" />
-    <Page Include="VMControls.WPF\ImageListPanel.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="base/moduleresultview/imageconfig/imagelistpanel.xaml" />
-    <Page Include="VMControls.WPF\ImageView.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="base/moduleresultview/imageconfig/imageview.xaml" />
-    <Page Include="VMControls.WPF\LocalImageListView.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="base/moduleresultview/imageconfig/localimagelistview.xaml" />
-    <Page Include="VMControls.WPF\LogView.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="logview.xaml" />
-    <Page Include="VMControls.WPF\MainViewControl.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="mainviewcontrol.xaml" />
-    <Page Include="VMControls.WPF\ModuleResultView.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="moduleresultview.xaml" />
-    <Page Include="VMControls.WPF\ModuleSetShapesConfig.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="base/moduleresultview/modulesetshapesconfig.xaml" />
-    <Page Include="VMControls.WPF\OneProcedureConfigControl.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="oneprocedureconfigcontrol.xaml" />
-    <Page Include="VMControls.WPF\ParamsConfigControlBase.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="paramsconfigcontrolbase.xaml" />
-    <Page Include="VMControls.WPF\ParamsConfigWithRenderControlBase.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="paramsconfigwithrendercontrolbase.xaml" />
-    <Page Include="VMControls.WPF\ParamsConfigWithResultViewControl.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="paramsconfigwithresultviewcontrol.xaml" />
-    <Page Include="VMControls.WPF\ParamsTabControlBase.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="paramstabcontrolbase.xaml" />
-    <Page Include="VMControls.WPF\ProcedureConfigControl.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="procedureconfigcontrol.xaml" />
-    <Page Include="VMControls.WPF\RenderControlBase.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="rendercontrolbase.xaml" />
-    <Page Include="VMControls.WPF\RunButtonControl.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="other/runbuttoncontrol.xaml" />
-    <Page Include="VMControls.WPF\SearchModuleView.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="base/searchmodule/searchmoduleview.xaml" />
-    <Page Include="VMControls.WPF\SingleModuleSetControl.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="singlemodulesetcontrol.xaml" />
-    <Page Include="VMControls.WPF\ToolBox.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="toolbox.xaml" />
-    <Page Include="VMControls.WPF\ToolControl.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="toolcontrol.xaml" />
+    <Page Include="SevControls.WPF.Base\Connection.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="base/connection/connection.xaml" />
+    <Page Include="SevControls.WPF.Base\Connector.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="base/connector.xaml" />
+    <Page Include="SevControls.WPF.Base\DiagramArea.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="base/diagramarea.xaml" />
+    <Page Include="SevControls.WPF.Base\DiagramGroupListUI.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="base/diagramgrouplistui.xaml" />
+    <Page Include="SevControls.WPF.Base\DiagramItem.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="base/diagramitem.xaml" />
+    <Page Include="SevControls.WPF.Base\DiagramPage.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="base/diagrampage.xaml" />
+    <Page Include="SevControls.WPF.Base\HoverPot.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="base/connection/hoverpot.xaml" />
+    <Page Include="SevControls.WPF.Base\ModifyName.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="base/commentboxsetting/modifyname.xaml" />
+    <Page Include="SevControls.WPF.Base\RectDragPanal.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="base/rectdragpanal.xaml" />
+    <Page Include="SevControls.WPF.Base\StatusBar.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="base/statusbar.xaml" />
+    <Page Include="SevControls.WPF.Base\WindowLockModeTipsView.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="base/lockview/windowlockmodetipsview.xaml" />
+    <Page Include="SevControls.WPF.Base\ZoomArea.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="base/zoomarea.xaml" />
+    <Page Include="SevControls.WPF.GlobalUI.GlobalTrigger\GlobalTriggerConfigContent.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="globalui/globaltrigger/globaltriggerconfigcontent.xaml" />
+    <Page Include="SevControls.WPF.GlobalUI\AddDeviceType.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="globalui/globalcamera/adddevicetype.xaml" />
+    <Page Include="SevControls.WPF.GlobalUI\AddLightSourceDeviceDlg.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="globalui/lightsource/addlightsourcedevicedlg.xaml" />
+    <Page Include="SevControls.WPF.GlobalUI\GloablTriggleConfigUI.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="globalui/globaltrigger/globaltriggerconfigui.xaml" />
+    <Page Include="SevControls.WPF.GlobalUI\GlobalCameraDlg.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="globalui/globalcamera/globalcameradlg.xaml" />
+    <Page Include="SevControls.WPF.GlobalUI\GlobalCommunication.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="globalui/globalcommunication/globalcommunication.xaml" />
+    <Page Include="SevControls.WPF.GlobalUI\GlobalTriggerParamSet.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="globalui/globaltrigger/globaltriggerparamset.xaml" />
+    <Page Include="SevControls.WPF.GlobalUI\GlobalVariableDialog.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="globalui/globalvariable/globalvariabledialog.xaml" />
+    <Page Include="SevControls.WPF.GlobalUI\LightSourceDlg.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="globalui/lightsource/lightsourcedlg.xaml" />
+    <Page Include="SevControls.WPF.GlobalUI\OutputConfigWindow.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="globalui/outputconfig/outputconfigwindow.xaml" />
+    <Page Include="SevControls.WPF.GlobalUI\TriggerProcedurePanel.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="globalui/lightsource/triggerprocedurepanel.xaml" />
+    <Page Include="SevControls.WPF.TimeDialog\ShowTimeDialog.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="base/timedialog/showtimedialog.xaml" />
+    <Page Include="SevControls.WPF\ComprehensiveConfigControlBase.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="comprehensiveconfigcontrolbase.xaml" />
+    <Page Include="SevControls.WPF\ComprehensiveConfigWithRenderControlBase.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="comprehensiveconfigwithrendercontrolbase.xaml" />
+    <Page Include="SevControls.WPF\CrossConfig.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="base/moduleresultview/crossconfig.xaml" />
+    <Page Include="SevControls.WPF\ImageListPanel.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="base/moduleresultview/imageconfig/imagelistpanel.xaml" />
+    <Page Include="SevControls.WPF\ImageView.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="base/moduleresultview/imageconfig/imageview.xaml" />
+    <Page Include="SevControls.WPF\LocalImageListView.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="base/moduleresultview/imageconfig/localimagelistview.xaml" />
+    <Page Include="SevControls.WPF\LogView.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="logview.xaml" />
+    <Page Include="SevControls.WPF\MainViewControl.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="mainviewcontrol.xaml" />
+    <Page Include="SevControls.WPF\ModuleResultView.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="moduleresultview.xaml" />
+    <Page Include="SevControls.WPF\ModuleSetShapesConfig.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="base/moduleresultview/modulesetshapesconfig.xaml" />
+    <Page Include="SevControls.WPF\OneProcedureConfigControl.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="oneprocedureconfigcontrol.xaml" />
+    <Page Include="SevControls.WPF\ParamsConfigControlBase.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="paramsconfigcontrolbase.xaml" />
+    <Page Include="SevControls.WPF\ParamsConfigWithRenderControlBase.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="paramsconfigwithrendercontrolbase.xaml" />
+    <Page Include="SevControls.WPF\ParamsConfigWithResultViewControl.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="paramsconfigwithresultviewcontrol.xaml" />
+    <Page Include="SevControls.WPF\ParamsTabControlBase.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="paramstabcontrolbase.xaml" />
+    <Page Include="SevControls.WPF\ProcedureConfigControl.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="procedureconfigcontrol.xaml" />
+    <Page Include="SevControls.WPF\RenderControlBase.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="rendercontrolbase.xaml" />
+    <Page Include="SevControls.WPF\RunButtonControl.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="other/runbuttoncontrol.xaml" />
+    <Page Include="SevControls.WPF\SearchModuleView.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="base/searchmodule/searchmoduleview.xaml" />
+    <Page Include="SevControls.WPF\SingleModuleSetControl.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="singlemodulesetcontrol.xaml" />
+    <Page Include="SevControls.WPF\ToolBox.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="toolbox.xaml" />
+    <Page Include="SevControls.WPF\ToolControl.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="toolcontrol.xaml" />
     <Resource Remove="resources\11.png" />
     <Resource Remove="resources\add_click.png" />
     <Resource Remove="resources\add_normal.png" />

@@ -32,6 +32,7 @@
 
   <ItemGroup>
     <ProjectReference Include="../SunEyeVision.PlatformSDKCS/SunEyeVision.PlatformSDKCS.csproj" />
+    <ProjectReference Include="../SunEyeVision.Identity/SunEyeVision.Identity.csproj" />
     <ProjectReference Include="../SunEyeVision.Util/SunEyeVision.Util.csproj" />
     <ProjectReference Include="../SunEyeVision.UIHelper/SunEyeVision.UIHelper.csproj" />
     <ProjectReference Include="../SunEyeVision.Data/SunEyeVision.Data.csproj" />

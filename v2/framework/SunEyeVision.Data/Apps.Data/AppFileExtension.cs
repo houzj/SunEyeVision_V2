@@ -66,7 +66,7 @@ public static class AppFileExtension
 		if (File.Exists(text))
 		{
 			xmlDocument.Load(text);
-			XmlNode xmlNode = xmlDocument.SelectSingleNode("VisionMasterCfgRoot/VersionSet");
+			XmlNode xmlNode = xmlDocument.SelectSingleNode("SunEyeVisionCfgRoot/VersionSet");
 			string innerText = xmlNode.InnerText;
 			if (innerText == "1")
 			{

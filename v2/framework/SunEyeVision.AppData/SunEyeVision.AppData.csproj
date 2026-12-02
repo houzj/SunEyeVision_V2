@@ -16,6 +16,7 @@
     <NoWarn>$(NoWarn);$(SevPortedNoWarn)</NoWarn>
   </PropertyGroup>
   <ItemGroup>
+    <ProjectReference Include="../SunEyeVision.Identity/SunEyeVision.Identity.csproj" />
     <ProjectReference Include="../SunEyeVision.Localization/SunEyeVision.Localization.csproj" />
     <ProjectReference Include="../SunEyeVision.Utility/SunEyeVision.Utility.csproj" />
   </ItemGroup>

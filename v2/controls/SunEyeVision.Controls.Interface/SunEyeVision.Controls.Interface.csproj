@@ -15,8 +15,8 @@
   </PropertyGroup>
   <ItemGroup>
     <!-- AOP 透明代理依赖 .NET Remoting（RealProxy/ContextBoundObject），.NET Core 起移除。 -->
-    <Compile Remove="VMControls.Interface.CustomAttribute\AopProxy.cs" />
-    <Compile Remove="VMControls.Interface.CustomAttribute\LazyLoadAttribute.cs" />
+    <Compile Remove="SevControls.Interface.CustomAttribute\AopProxy.cs" />
+    <Compile Remove="SevControls.Interface.CustomAttribute\LazyLoadAttribute.cs" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="../SunEyeVision.Controls.BaseInterface/SunEyeVision.Controls.BaseInterface.csproj" />

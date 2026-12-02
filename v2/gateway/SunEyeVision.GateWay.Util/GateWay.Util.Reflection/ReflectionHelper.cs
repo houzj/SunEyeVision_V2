@@ -3,7 +3,6 @@ using System.Collections;
 using System.IO;
 using System.Reflection;
 using System.Windows.Forms;
-using Microsoft.Win32;
 
 namespace SunEyeVision.GateWay.Util.Reflection;
 
@@ -17,8 +16,6 @@ public class ReflectionHelper
 
 	private static Hashtable assemblyTable;
 
-	private static readonly string _registrykeyPathName;
-
 	public static Hashtable TypeTable => typeTable;
 
 	public static Hashtable AssemblyTable => assemblyTable;
@@ -29,8 +26,6 @@ public class ReflectionHelper
 		LibConfigFile = strAppDir + "\\Librarys.Config";
 		typeTable = new Hashtable();
 		assemblyTable = new Hashtable();
-		_registrykeyPathName = "SOFTWARE\\WOW6432Node\\Microsoft\\.NETFramework\\v4.0.30319\\AssemblyFoldersEx\\VisionMaster";
-		ConvertDLLPath();
 		lock (typeTable)
 		{
 			LoadAssembly();
@@ -478,46 +473,5 @@ public class ReflectionHelper
 		{
 			throw new Exception("加载程序集异常！", innerException);
 		}
-	}
-
-	private static void ConvertDLLPath()
-	{
-		if (!File.Exists(LibConfigFile))
-		{
-			string registrykeyPath = GetRegistrykeyPath();
-			if (!string.IsNullOrWhiteSpace(registrykeyPath))
-			{
-				strAppDir = registrykeyPath;
-				LibConfigFile = registrykeyPath + "\\Librarys.Config";
-			}
-		}
-	}
-
-	private static string GetRegistrykeyPath()
-	{
-		string result = string.Empty;
-		try
-		{
-			RegistryKey localMachine = Registry.LocalMachine;
-			RegistryKey registryKey = localMachine.OpenSubKey(_registrykeyPathName);
-			object value = registryKey.GetValue("");
-			if (value != null && value is string text)
-			{
-				if (string.IsNullOrWhiteSpace(text))
-				{
-					return result;
-				}
-				if (Directory.Exists(text))
-				{
-					result = text;
-				}
-			}
-			registryKey.Close();
-			localMachine.Close();
-		}
-		catch
-		{
-		}
-		return result;
 	}
 }

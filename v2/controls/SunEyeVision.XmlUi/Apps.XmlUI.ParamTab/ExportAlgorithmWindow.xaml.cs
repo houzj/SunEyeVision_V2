@@ -14,7 +14,6 @@ using SunEyeVision.Localization;
 using SunEyeVision.Log;
 using SunEyeVision.UIHelper.Extern;
 using SunEyeVision.XmlUi.ParamTabControl.ParamTabUI.SubUI.ExportAlgorithm;
-using Microsoft.Win32;
 using Mvvm.Commands;
 using SunEyeVision.Controls;
 using SunEyeVision.PlatformSDKCS;
@@ -59,88 +58,6 @@ public partial class ExportAlgorithmWindow : BaseWindow, IComponentConnector
 
 	public ICommand FilePathCommand { get; set; }
 
-	private static string GetVauleByKey(RegistryKey type, string path, string key)
-	{
-		try
-		{
-			using RegistryKey registryKey = type.OpenSubKey(path);
-			return registryKey?.GetValue(key)?.ToString();
-		}
-		catch (Exception)
-		{
-			return null;
-		}
-	}
-
-	private static string GetLocalMachineVauleByKey(string path, string key)
-	{
-		RegistryKey localMachine = Registry.LocalMachine;
-		return GetVauleByKey(localMachine, path, key);
-	}
-
-	private static string GetVMDefaultVersion()
-	{
-		string result = null;
-		string path = "SOFTWARE\\WOW6432Node\\Microsoft\\.NETFramework\\v4.0.30319\\AssemblyFoldersEx\\VisionMaster";
-		string text = GetLocalMachineVauleByKey(path, "")?.ToString();
-		if (!string.IsNullOrEmpty(text))
-		{
-			result = new DirectoryInfo($"{text}..\\..\\..\\..\\..\\")?.FullName;
-		}
-		return result;
-	}
-
-	private static Dictionary<string, string> GetMVDAlgorithmSDKVersionInfos(out string mvdDefaultId)
-	{
-		mvdDefaultId = null;
-		Dictionary<string, string> dictionary = new Dictionary<string, string>();
-		string name = "SOFTWARE\\WOW6432Node\\MVDAlgorithmSDK_4";
-		using (RegistryKey registryKey = Registry.LocalMachine.OpenSubKey(name))
-		{
-			if (registryKey == null)
-			{
-				name = "SOFTWARE\\WOW6432Node\\MVDAlgorithmSDK";
-				using (RegistryKey registryKey2 = Registry.LocalMachine.OpenSubKey(name))
-				{
-					string value = registryKey2.GetValue("Path")?.ToString();
-					mvdDefaultId = "0";
-					dictionary.Add(mvdDefaultId, value);
-				}
-				return dictionary;
-			}
-			string text = registryKey.GetValue("ID")?.ToString();
-			if (!string.IsNullOrEmpty(text))
-			{
-				mvdDefaultId = text;
-			}
-			string[] subKeyNames = registryKey.GetSubKeyNames();
-			string[] array = subKeyNames;
-			foreach (string name2 in array)
-			{
-				using RegistryKey registryKey3 = registryKey.OpenSubKey(name2);
-				if (registryKey3 == null)
-				{
-					continue;
-				}
-				string[] subKeyNames2 = registryKey3.GetSubKeyNames();
-				string[] array2 = subKeyNames2;
-				foreach (string text2 in array2)
-				{
-					using RegistryKey registryKey4 = registryKey3.OpenSubKey(text2);
-					if (registryKey4 != null)
-					{
-						string value2 = registryKey4.GetValue("Path")?.ToString();
-						if (!string.IsNullOrEmpty(value2) && !dictionary.ContainsKey(text2))
-						{
-							dictionary.Add(text2, value2);
-						}
-					}
-				}
-			}
-		}
-		return dictionary;
-	}
-
 	static ExportAlgorithmWindow()
 	{
 		VmModuleTreeNodeListProperty = DependencyProperty.Register("VmModuleTreeNodeList", typeof(ObservableCollection<EaVmModuleTreeNode>), typeof(ExportAlgorithmWindow), new PropertyMetadata(null));
@@ -148,31 +65,11 @@ public partial class ExportAlgorithmWindow : BaseWindow, IComponentConnector
 		string text = "..\\MVDAlgorithmSDK\\MVDTools\\ExportMVDCode";
 		if (!Directory.Exists(text))
 		{
-			using (RegistryKey registryKey = Registry.LocalMachine)
-			{
-				if (registryKey != null)
-				{
-					string vMDefaultVersion = GetVMDefaultVersion();
-					if (!string.IsNullOrEmpty(vMDefaultVersion))
-					{
-						text = new DirectoryInfo($"{vMDefaultVersion}\\MVDAlgorithmSDK\\MVDTools\\ExportMVDCode").FullName;
-					}
-					if (!Directory.Exists(text))
-					{
-						Dictionary<string, string> mVDAlgorithmSDKVersionInfos = GetMVDAlgorithmSDKVersionInfos(out var mvdDefaultId);
-						if (mVDAlgorithmSDKVersionInfos != null && Enumerable.Count(mVDAlgorithmSDKVersionInfos) > 0 && !string.IsNullOrEmpty(mvdDefaultId) && mVDAlgorithmSDKVersionInfos.ContainsKey(mvdDefaultId))
-						{
-							text = new DirectoryInfo($"{mVDAlgorithmSDKVersionInfos[mvdDefaultId]}\\MVDTools\\ExportMVDCode").FullName;
-						}
-					}
-				}
-			}
-			if (!Directory.Exists(text))
-			{
-				LogHelper.objLog.Error(AppLocalizationService.GetLang("Lang_Export_operator"));
-				SevMessageBox.Show(AppLocalizationService.GetLang("Lang_Export_operator"), MessageIcons.Warning);
-				return;
-			}
+			// 导出算子依赖 MVDAlgorithmSDK 的 ExportMVDCode 工具。本产品不引用原厂算法 SDK，
+			// 因此只在自身安装目录下查找，不再按注册表探测原厂/第三方 SDK 安装路径。
+			LogHelper.objLog.Error(AppLocalizationService.GetLang("Lang_Export_operator"));
+			SevMessageBox.Show(AppLocalizationService.GetLang("Lang_Export_operator"), MessageIcons.Warning);
+			return;
 		}
 		string environmentVariable = Environment.GetEnvironmentVariable("PATH");
 		string[] array = environmentVariable?.Split(';');

@@ -39,7 +39,7 @@
     <Page Remove="Apps.PcUI\Decryption.xaml" />
     <Page Remove="Apps.PcUI\Encryption.xaml" />
     <Page Remove="controls\commomdictionary.xaml" />
-    <Page Remove="HikPcUI.Controls\FullScreen.xaml" />
+    <Page Remove="SevPcUI.Controls\FullScreen.xaml" />
     <Page Remove="styles\horizontalscrollviewer.xaml" />
     <Page Remove="styles\pcuistyle.xaml" />
     <Page Remove="themes\generic.xaml" />
@@ -51,7 +51,7 @@
     <Page Include="Apps.PcUI\Decryption.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="decryption.xaml" />
     <Page Include="Apps.PcUI\Encryption.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="encryption.xaml" />
     <Page Include="controls\commomdictionary.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="controls/commomdictionary.xaml" />
-    <Page Include="HikPcUI.Controls\FullScreen.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="fullscreen.xaml" />
+    <Page Include="SevPcUI.Controls\FullScreen.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="fullscreen.xaml" />
     <Page Include="styles\horizontalscrollviewer.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="styles/horizontalscrollviewer.xaml" />
     <Page Include="styles\pcuistyle.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="styles/pcuistyle.xaml" />
     <Page Include="themes\generic.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="themes/generic.xaml" />

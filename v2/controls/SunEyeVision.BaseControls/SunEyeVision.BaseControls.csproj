@@ -6,7 +6,7 @@
     源命名空间 VMBaseControls[.Base[.ImageView[.ROI|.Shape]]] → SunEyeVision.BaseControls[同上后缀]
     类型/资源键改名：Hik* → Sev*（SevMessageBox、SevMultiLineRoiParameter 等）
 
-    依赖改名：VMControls.Interface/RenderInterface → SunEyeVision.Controls.Interface/RenderInterface、
+    依赖改名：SevControls.Interface/RenderInterface → SunEyeVision.Controls.Interface/RenderInterface、
               VM.PcUI → SunEyeVision.PcUi（图像显示层）、VM.Controls → SunEyeVision.Controls、
               Apps.Data → SunEyeVision.Data、Apps.BaseData → SunEyeVision.BaseData、
               Apps.UIHelper → SunEyeVision.UIHelper、Apps.Localization → SunEyeVision.Localization、
@@ -97,41 +97,41 @@
     <Page Remove="base\imageview\shape\textshape\textshapestyle.xaml" />
     <Page Remove="base\imageview\specialroi\crossroi\crossroistyle.xaml" />
     <Page Remove="themes\generic.xaml" />
-    <Page Remove="VMBaseControls.Base.ImageView.ROI\AreaLeft.xaml" />
-    <Page Remove="VMBaseControls.Base.ImageView.ROI\AreaLeftRect.xaml" />
-    <Page Remove="VMBaseControls.Base.ImageView.ROI\AreaLeftTop.xaml" />
-    <Page Remove="VMBaseControls.Base.ImageView.ROI\AreaLeftTopRect.xaml" />
-    <Page Remove="VMBaseControls.Base.ImageView.ROI\AreaRightTop.xaml" />
-    <Page Remove="VMBaseControls.Base.ImageView.ROI\AreaRightTopRect.xaml" />
-    <Page Remove="VMBaseControls.Base.ImageView.ROI\AreaTop.xaml" />
-    <Page Remove="VMBaseControls.Base.ImageView.ROI\AreaTopRect.xaml" />
-    <Page Remove="VMBaseControls.Base.ImageView.ROI\BottomLeftRotateArea.xaml" />
-    <Page Remove="VMBaseControls.Base.ImageView.ROI\BottomRightRotateArea.xaml" />
-    <Page Remove="VMBaseControls.Base.ImageView.ROI\CircleCaliperROISubstitute.xaml" />
-    <Page Remove="VMBaseControls.Base.ImageView.ROI\CircleROISubstitute.xaml" />
-    <Page Remove="VMBaseControls.Base.ImageView.ROI\EditRoundedWindow.xaml" />
-    <Page Remove="VMBaseControls.Base.ImageView.ROI\EllipseROISubstitute.xaml" />
-    <Page Remove="VMBaseControls.Base.ImageView.ROI\LineCaliperROISubstitute.xaml" />
-    <Page Remove="VMBaseControls.Base.ImageView.ROI\LineROISubstitute.xaml" />
-    <Page Remove="VMBaseControls.Base.ImageView.ROI\MartrixCircleBackControl.xaml" />
-    <Page Remove="VMBaseControls.Base.ImageView.ROI\MoveArea.xaml" />
-    <Page Remove="VMBaseControls.Base.ImageView.ROI\MoveAreaPage.xaml" />
-    <Page Remove="VMBaseControls.Base.ImageView.ROI\MultiLineROISubstitute.xaml" />
-    <Page Remove="VMBaseControls.Base.ImageView.ROI\PolygonROISubstitute.xaml" />
-    <Page Remove="VMBaseControls.Base.ImageView.ROI\PolylineROISubstitute.xaml" />
-    <Page Remove="VMBaseControls.Base.ImageView.ROI\RectROISubstitute.xaml" />
-    <Page Remove="VMBaseControls.Base.ImageView.ROI\RightRotateArea.xaml" />
-    <Page Remove="VMBaseControls.Base.ImageView.ROI\SectorCaliperROISubstitute.xaml" />
-    <Page Remove="VMBaseControls.Base.ImageView.ROI\SectorROISubstitute.xaml" />
-    <Page Remove="VMBaseControls.Base.ImageView.ROI\TopLeftRotateArea.xaml" />
-    <Page Remove="VMBaseControls.Base.ImageView.ROI\TopRightRotateArea.xaml" />
-    <Page Remove="VMBaseControls.Base.ImageView.Shape\CrossControl.xaml" />
-    <Page Remove="VMBaseControls.Base.ImageView.Shape\LineAndAngle.xaml" />
-    <Page Remove="VMBaseControls.Base.ImageView\ContainerItem.xaml" />
-    <Page Remove="VMBaseControls.Base.ImageView\ROIItem.xaml" />
-    <Page Remove="VMBaseControls.Base.ImageView\RubberControl.xaml" />
-    <Page Remove="VMBaseControls.Base.ImageView\ShapeItem.xaml" />
-    <Page Remove="VMBaseControls\ImageViewBox.xaml" />
+    <Page Remove="SevBaseControls.Base.ImageView.ROI\AreaLeft.xaml" />
+    <Page Remove="SevBaseControls.Base.ImageView.ROI\AreaLeftRect.xaml" />
+    <Page Remove="SevBaseControls.Base.ImageView.ROI\AreaLeftTop.xaml" />
+    <Page Remove="SevBaseControls.Base.ImageView.ROI\AreaLeftTopRect.xaml" />
+    <Page Remove="SevBaseControls.Base.ImageView.ROI\AreaRightTop.xaml" />
+    <Page Remove="SevBaseControls.Base.ImageView.ROI\AreaRightTopRect.xaml" />
+    <Page Remove="SevBaseControls.Base.ImageView.ROI\AreaTop.xaml" />
+    <Page Remove="SevBaseControls.Base.ImageView.ROI\AreaTopRect.xaml" />
+    <Page Remove="SevBaseControls.Base.ImageView.ROI\BottomLeftRotateArea.xaml" />
+    <Page Remove="SevBaseControls.Base.ImageView.ROI\BottomRightRotateArea.xaml" />
+    <Page Remove="SevBaseControls.Base.ImageView.ROI\CircleCaliperROISubstitute.xaml" />
+    <Page Remove="SevBaseControls.Base.ImageView.ROI\CircleROISubstitute.xaml" />
+    <Page Remove="SevBaseControls.Base.ImageView.ROI\EditRoundedWindow.xaml" />
+    <Page Remove="SevBaseControls.Base.ImageView.ROI\EllipseROISubstitute.xaml" />
+    <Page Remove="SevBaseControls.Base.ImageView.ROI\LineCaliperROISubstitute.xaml" />
+    <Page Remove="SevBaseControls.Base.ImageView.ROI\LineROISubstitute.xaml" />
+    <Page Remove="SevBaseControls.Base.ImageView.ROI\MartrixCircleBackControl.xaml" />
+    <Page Remove="SevBaseControls.Base.ImageView.ROI\MoveArea.xaml" />
+    <Page Remove="SevBaseControls.Base.ImageView.ROI\MoveAreaPage.xaml" />
+    <Page Remove="SevBaseControls.Base.ImageView.ROI\MultiLineROISubstitute.xaml" />
+    <Page Remove="SevBaseControls.Base.ImageView.ROI\PolygonROISubstitute.xaml" />
+    <Page Remove="SevBaseControls.Base.ImageView.ROI\PolylineROISubstitute.xaml" />
+    <Page Remove="SevBaseControls.Base.ImageView.ROI\RectROISubstitute.xaml" />
+    <Page Remove="SevBaseControls.Base.ImageView.ROI\RightRotateArea.xaml" />
+    <Page Remove="SevBaseControls.Base.ImageView.ROI\SectorCaliperROISubstitute.xaml" />
+    <Page Remove="SevBaseControls.Base.ImageView.ROI\SectorROISubstitute.xaml" />
+    <Page Remove="SevBaseControls.Base.ImageView.ROI\TopLeftRotateArea.xaml" />
+    <Page Remove="SevBaseControls.Base.ImageView.ROI\TopRightRotateArea.xaml" />
+    <Page Remove="SevBaseControls.Base.ImageView.Shape\CrossControl.xaml" />
+    <Page Remove="SevBaseControls.Base.ImageView.Shape\LineAndAngle.xaml" />
+    <Page Remove="SevBaseControls.Base.ImageView\ContainerItem.xaml" />
+    <Page Remove="SevBaseControls.Base.ImageView\ROIItem.xaml" />
+    <Page Remove="SevBaseControls.Base.ImageView\RubberControl.xaml" />
+    <Page Remove="SevBaseControls.Base.ImageView\ShapeItem.xaml" />
+    <Page Remove="SevBaseControls\ImageViewBox.xaml" />
     <Page Include="base\imageview\imageviewitemspagestyle.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="base/imageview/imageviewitemspagestyle.xaml" />
     <Page Include="base\imageview\normalizedroi\normalizedcirclecaliperroi\normalizedcirclecaliperroistyle.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="base/imageview/normalizedroi/normalizedcirclecaliperroi/normalizedcirclecaliperroistyle.xaml" />
     <Page Include="base\imageview\normalizedroi\normalizedcirclemesroi\normalizedcirclemesroistyle.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="base/imageview/normalizedroi/normalizedcirclemesroi/normalizedcirclemesroistyle.xaml" />
@@ -182,41 +182,41 @@
     <Page Include="base\imageview\shape\textshape\textshapestyle.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="base/imageview/shape/textshape/textshapestyle.xaml" />
     <Page Include="base\imageview\specialroi\crossroi\crossroistyle.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="base/imageview/specialroi/crossroi/crossroistyle.xaml" />
     <Page Include="themes\generic.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="themes/generic.xaml" />
-    <Page Include="VMBaseControls.Base.ImageView.ROI\AreaLeft.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="base/imageview/cursor/arealeft.xaml" />
-    <Page Include="VMBaseControls.Base.ImageView.ROI\AreaLeftRect.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="base/imageview/cursor/arealeftrect.xaml" />
-    <Page Include="VMBaseControls.Base.ImageView.ROI\AreaLeftTop.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="base/imageview/cursor/arealefttop.xaml" />
-    <Page Include="VMBaseControls.Base.ImageView.ROI\AreaLeftTopRect.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="base/imageview/cursor/arealefttoprect.xaml" />
-    <Page Include="VMBaseControls.Base.ImageView.ROI\AreaRightTop.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="base/imageview/cursor/arearighttop.xaml" />
-    <Page Include="VMBaseControls.Base.ImageView.ROI\AreaRightTopRect.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="base/imageview/cursor/arearighttoprect.xaml" />
-    <Page Include="VMBaseControls.Base.ImageView.ROI\AreaTop.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="base/imageview/cursor/areatop.xaml" />
-    <Page Include="VMBaseControls.Base.ImageView.ROI\AreaTopRect.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="base/imageview/cursor/areatoprect.xaml" />
-    <Page Include="VMBaseControls.Base.ImageView.ROI\BottomLeftRotateArea.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="base/imageview/roi/rectroi/bottomleftrotatearea.xaml" />
-    <Page Include="VMBaseControls.Base.ImageView.ROI\BottomRightRotateArea.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="base/imageview/roi/rectroi/bottomrightrotatearea.xaml" />
-    <Page Include="VMBaseControls.Base.ImageView.ROI\CircleCaliperROISubstitute.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="base/imageview/roi/circlecaliperroi/circlecaliperroisubstitute.xaml" />
-    <Page Include="VMBaseControls.Base.ImageView.ROI\CircleROISubstitute.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="base/imageview/roi/circleroi/circleroisubstitute.xaml" />
-    <Page Include="VMBaseControls.Base.ImageView.ROI\EditRoundedWindow.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="base/imageview/roi/roundedrectroi/editroundedwindow.xaml" />
-    <Page Include="VMBaseControls.Base.ImageView.ROI\EllipseROISubstitute.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="base/imageview/roi/ellipseroi/ellipseroisubstitute.xaml" />
-    <Page Include="VMBaseControls.Base.ImageView.ROI\LineCaliperROISubstitute.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="base/imageview/roi/linecaliperroi/linecaliperroisubstitute.xaml" />
-    <Page Include="VMBaseControls.Base.ImageView.ROI\LineROISubstitute.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="base/imageview/roi/lineroi/lineroisubstitute.xaml" />
-    <Page Include="VMBaseControls.Base.ImageView.ROI\MartrixCircleBackControl.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="base/imageview/roi/matrixcircleroi/matrixcirclebackcontrol.xaml" />
-    <Page Include="VMBaseControls.Base.ImageView.ROI\MoveArea.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="base/imageview/roi/movearea.xaml" />
-    <Page Include="VMBaseControls.Base.ImageView.ROI\MoveAreaPage.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="base/imageview/roi/moveareapage.xaml" />
-    <Page Include="VMBaseControls.Base.ImageView.ROI\MultiLineROISubstitute.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="base/imageview/roi/multilineroi/multilineroisubstitute.xaml" />
-    <Page Include="VMBaseControls.Base.ImageView.ROI\PolygonROISubstitute.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="base/imageview/roi/polygonroi/polygonroisubstitute.xaml" />
-    <Page Include="VMBaseControls.Base.ImageView.ROI\PolylineROISubstitute.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="base/imageview/roi/polylineroi/polylineroisubstitute.xaml" />
-    <Page Include="VMBaseControls.Base.ImageView.ROI\RectROISubstitute.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="base/imageview/roi/rectroi/rectroisubstitute.xaml" />
-    <Page Include="VMBaseControls.Base.ImageView.ROI\RightRotateArea.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="base/imageview/roi/ellipseroi/rightrotatearea.xaml" />
-    <Page Include="VMBaseControls.Base.ImageView.ROI\SectorCaliperROISubstitute.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="base/imageview/roi/sectorcaliperroi/sectorcaliperroisubstitute.xaml" />
-    <Page Include="VMBaseControls.Base.ImageView.ROI\SectorROISubstitute.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="base/imageview/roi/sectorroi/sectorroisubstitute.xaml" />
-    <Page Include="VMBaseControls.Base.ImageView.ROI\TopLeftRotateArea.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="base/imageview/roi/rectroi/topleftrotatearea.xaml" />
-    <Page Include="VMBaseControls.Base.ImageView.ROI\TopRightRotateArea.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="base/imageview/roi/rectroi/toprightrotatearea.xaml" />
-    <Page Include="VMBaseControls.Base.ImageView.Shape\CrossControl.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="base/imageview/shape/crossshape/crosscontrol.xaml" />
-    <Page Include="VMBaseControls.Base.ImageView.Shape\LineAndAngle.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="base/imageview/shape/lineangleshape/lineandangle.xaml" />
-    <Page Include="VMBaseControls.Base.ImageView\ContainerItem.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="base/imageview/containeritem.xaml" />
-    <Page Include="VMBaseControls.Base.ImageView\ROIItem.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="base/imageview/roi/roiitem.xaml" />
-    <Page Include="VMBaseControls.Base.ImageView\RubberControl.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="base/imageview/rubbercontrol.xaml" />
-    <Page Include="VMBaseControls.Base.ImageView\ShapeItem.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="base/imageview/shape/shapeitem.xaml" />
-    <Page Include="VMBaseControls\ImageViewBox.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="imageviewbox.xaml" />
+    <Page Include="SevBaseControls.Base.ImageView.ROI\AreaLeft.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="base/imageview/cursor/arealeft.xaml" />
+    <Page Include="SevBaseControls.Base.ImageView.ROI\AreaLeftRect.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="base/imageview/cursor/arealeftrect.xaml" />
+    <Page Include="SevBaseControls.Base.ImageView.ROI\AreaLeftTop.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="base/imageview/cursor/arealefttop.xaml" />
+    <Page Include="SevBaseControls.Base.ImageView.ROI\AreaLeftTopRect.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="base/imageview/cursor/arealefttoprect.xaml" />
+    <Page Include="SevBaseControls.Base.ImageView.ROI\AreaRightTop.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="base/imageview/cursor/arearighttop.xaml" />
+    <Page Include="SevBaseControls.Base.ImageView.ROI\AreaRightTopRect.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="base/imageview/cursor/arearighttoprect.xaml" />
+    <Page Include="SevBaseControls.Base.ImageView.ROI\AreaTop.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="base/imageview/cursor/areatop.xaml" />
+    <Page Include="SevBaseControls.Base.ImageView.ROI\AreaTopRect.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="base/imageview/cursor/areatoprect.xaml" />
+    <Page Include="SevBaseControls.Base.ImageView.ROI\BottomLeftRotateArea.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="base/imageview/roi/rectroi/bottomleftrotatearea.xaml" />
+    <Page Include="SevBaseControls.Base.ImageView.ROI\BottomRightRotateArea.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="base/imageview/roi/rectroi/bottomrightrotatearea.xaml" />
+    <Page Include="SevBaseControls.Base.ImageView.ROI\CircleCaliperROISubstitute.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="base/imageview/roi/circlecaliperroi/circlecaliperroisubstitute.xaml" />
+    <Page Include="SevBaseControls.Base.ImageView.ROI\CircleROISubstitute.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="base/imageview/roi/circleroi/circleroisubstitute.xaml" />
+    <Page Include="SevBaseControls.Base.ImageView.ROI\EditRoundedWindow.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="base/imageview/roi/roundedrectroi/editroundedwindow.xaml" />
+    <Page Include="SevBaseControls.Base.ImageView.ROI\EllipseROISubstitute.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="base/imageview/roi/ellipseroi/ellipseroisubstitute.xaml" />
+    <Page Include="SevBaseControls.Base.ImageView.ROI\LineCaliperROISubstitute.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="base/imageview/roi/linecaliperroi/linecaliperroisubstitute.xaml" />
+    <Page Include="SevBaseControls.Base.ImageView.ROI\LineROISubstitute.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="base/imageview/roi/lineroi/lineroisubstitute.xaml" />
+    <Page Include="SevBaseControls.Base.ImageView.ROI\MartrixCircleBackControl.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="base/imageview/roi/matrixcircleroi/matrixcirclebackcontrol.xaml" />
+    <Page Include="SevBaseControls.Base.ImageView.ROI\MoveArea.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="base/imageview/roi/movearea.xaml" />
+    <Page Include="SevBaseControls.Base.ImageView.ROI\MoveAreaPage.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="base/imageview/roi/moveareapage.xaml" />
+    <Page Include="SevBaseControls.Base.ImageView.ROI\MultiLineROISubstitute.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="base/imageview/roi/multilineroi/multilineroisubstitute.xaml" />
+    <Page Include="SevBaseControls.Base.ImageView.ROI\PolygonROISubstitute.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="base/imageview/roi/polygonroi/polygonroisubstitute.xaml" />
+    <Page Include="SevBaseControls.Base.ImageView.ROI\PolylineROISubstitute.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="base/imageview/roi/polylineroi/polylineroisubstitute.xaml" />
+    <Page Include="SevBaseControls.Base.ImageView.ROI\RectROISubstitute.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="base/imageview/roi/rectroi/rectroisubstitute.xaml" />
+    <Page Include="SevBaseControls.Base.ImageView.ROI\RightRotateArea.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="base/imageview/roi/ellipseroi/rightrotatearea.xaml" />
+    <Page Include="SevBaseControls.Base.ImageView.ROI\SectorCaliperROISubstitute.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="base/imageview/roi/sectorcaliperroi/sectorcaliperroisubstitute.xaml" />
+    <Page Include="SevBaseControls.Base.ImageView.ROI\SectorROISubstitute.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="base/imageview/roi/sectorroi/sectorroisubstitute.xaml" />
+    <Page Include="SevBaseControls.Base.ImageView.ROI\TopLeftRotateArea.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="base/imageview/roi/rectroi/topleftrotatearea.xaml" />
+    <Page Include="SevBaseControls.Base.ImageView.ROI\TopRightRotateArea.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="base/imageview/roi/rectroi/toprightrotatearea.xaml" />
+    <Page Include="SevBaseControls.Base.ImageView.Shape\CrossControl.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="base/imageview/shape/crossshape/crosscontrol.xaml" />
+    <Page Include="SevBaseControls.Base.ImageView.Shape\LineAndAngle.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="base/imageview/shape/lineangleshape/lineandangle.xaml" />
+    <Page Include="SevBaseControls.Base.ImageView\ContainerItem.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="base/imageview/containeritem.xaml" />
+    <Page Include="SevBaseControls.Base.ImageView\ROIItem.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="base/imageview/roi/roiitem.xaml" />
+    <Page Include="SevBaseControls.Base.ImageView\RubberControl.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="base/imageview/rubbercontrol.xaml" />
+    <Page Include="SevBaseControls.Base.ImageView\ShapeItem.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="base/imageview/shape/shapeitem.xaml" />
+    <Page Include="SevBaseControls\ImageViewBox.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="imageviewbox.xaml" />
   </ItemGroup>
 
   <ItemGroup>

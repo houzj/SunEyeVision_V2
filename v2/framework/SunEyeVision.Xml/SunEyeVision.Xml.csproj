@@ -15,7 +15,7 @@
     myLibs\VM.Xml.dll 不是同一构建：myLibs 版多出 CloneAsBase / DeepCloneObjectAsBase /
     CompareValues / CloneExcludeAttribute / unsafe MemcmpCompare 与带名构造函数，
     而 myLibs 下的 Apps.*（如 Apps.XmlParser 的 Integer_CircleFind:96 调 CloneAsBase）
-    正是按 myLibs 版编译。故 Hik.Xml/BaseNode.cs 与 Hik.Xml/CloneExcludeAttribute.cs
+    正是按 myLibs 版编译。故 Sev.Xml/BaseNode.cs 与 Sev.Xml/CloneExcludeAttribute.cs
     改按 myLibs\VM.Xml.dll 反编译接入，其余文件两版一致（ConstConfig/NodeListCompare
     仅反编译器 return 位置差异）。
   -->

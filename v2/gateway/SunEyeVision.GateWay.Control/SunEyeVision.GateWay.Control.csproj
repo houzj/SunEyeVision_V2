@@ -72,8 +72,8 @@
     <Page Remove="controls\timespanupdown\themes\generic.xaml" />
     <Page Remove="controls\watermarktextbox\themes\aero2.normalcolor.xaml" />
     <Page Remove="controls\watermarktextbox\themes\generic.xaml" />
-    <Page Remove="HikVision.Controls\CollectionControlDialog.xaml" />
-    <Page Remove="HikVision.Controls\HikMessageBox.xaml" />
+    <Page Remove="Sev.Controls\CollectionControlDialog.xaml" />
+    <Page Remove="Sev.Controls\HikMessageBox.xaml" />
     <Page Remove="styles\basewindowstyle.xaml" />
     <Page Remove="styles\buttonsstyle.xaml" />
     <Page Remove="styles\editabletextblockstyle.xaml" />
@@ -128,8 +128,8 @@
     <Page Include="controls\timespanupdown\themes\generic.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="controls/timespanupdown/themes/generic.xaml" />
     <Page Include="controls\watermarktextbox\themes\aero2.normalcolor.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="controls/watermarktextbox/themes/aero2.normalcolor.xaml" />
     <Page Include="controls\watermarktextbox\themes\generic.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="controls/watermarktextbox/themes/generic.xaml" />
-    <Page Include="HikVision.Controls\CollectionControlDialog.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="controls/collectioncontrol/implementation/collectioncontroldialog.xaml" />
-    <Page Include="HikVision.Controls\HikMessageBox.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="controls/hikmessagebox.xaml" />
+    <Page Include="Sev.Controls\CollectionControlDialog.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="controls/collectioncontrol/implementation/collectioncontroldialog.xaml" />
+    <Page Include="Sev.Controls\HikMessageBox.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="controls/hikmessagebox.xaml" />
     <Page Include="styles\basewindowstyle.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="styles/basewindowstyle.xaml" />
     <Page Include="styles\buttonsstyle.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="styles/buttonsstyle.xaml" />
     <Page Include="styles\editabletextblockstyle.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="styles/editabletextblockstyle.xaml" />

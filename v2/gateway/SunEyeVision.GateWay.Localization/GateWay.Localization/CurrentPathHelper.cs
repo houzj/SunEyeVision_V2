@@ -1,13 +1,9 @@
 using System;
-using System.IO;
-using Microsoft.Win32;
 
 namespace SunEyeVision.GateWay.Localization;
 
 public class CurrentPathHelper
 {
-	private readonly string _registrykeyPathName = "SOFTWARE\\WOW6432Node\\Microsoft\\.NETFramework\\v4.0.30319\\AssemblyFoldersEx\\VisionMaster";
-
 	public bool IsSDKMode;
 
 	public bool IsExeMode;
@@ -35,52 +31,16 @@ public class CurrentPathHelper
 	{
 	}
 
+	/// <summary>
+	/// 网关资源根目录。原件在 SDK 形态下按注册表 AssemblyFoldersEx\VisionMaster 定位，
+	/// 机器上装有原厂程序时会静默指向原厂目录；本产品统一取自身安装目录。
+	/// </summary>
 	public string GetCurrentPath()
 	{
-		string result = AppDomain.CurrentDomain.BaseDirectory;
-		if (!IsExeMode)
+		if (IsExeMode)
 		{
-			if (IsSDKMode)
-			{
-				string text = GetRegistrykeyPath() + "\\SunEyeVision.GateWay";
-				if (!string.IsNullOrWhiteSpace(text))
-				{
-					result = text;
-				}
-			}
-			else
-			{
-				result = AppDomain.CurrentDomain.BaseDirectory + "\\SunEyeVision.GateWay";
-			}
+			return AppDomain.CurrentDomain.BaseDirectory;
 		}
-		return result;
-	}
-
-	private string GetRegistrykeyPath()
-	{
-		string result = string.Empty;
-		try
-		{
-			RegistryKey localMachine = Registry.LocalMachine;
-			RegistryKey registryKey = localMachine.OpenSubKey(_registrykeyPathName);
-			object value = registryKey.GetValue("");
-			if (value != null && value is string text)
-			{
-				if (string.IsNullOrWhiteSpace(text))
-				{
-					return result;
-				}
-				if (Directory.Exists(text))
-				{
-					result = text;
-				}
-			}
-			registryKey.Close();
-			localMachine.Close();
-		}
-		catch
-		{
-		}
-		return result;
+		return AppDomain.CurrentDomain.BaseDirectory + "\\SunEyeVision.GateWay";
 	}
 }

@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+  SunEyeVision 平台身份单一真源（本产品自建工程，不来自原厂反编译）。
+
+  产品必须与原厂 VisionMaster 同机独立运行：进程名、Windows 服务名、本机通信端点、
+  模块代理端口池、辅助进程名、文件关联都只在这里定义，其它工程一律引用，不另写字面量。
+  没有依赖、没有外部包，任何层（含 Core 与 Host）都可直接引用而不引入循环。
+  -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <AssemblyName>SunEyeVision.Identity</AssemblyName>
+    <RootNamespace>SunEyeVision.Identity</RootNamespace>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+  </PropertyGroup>
+</Project>

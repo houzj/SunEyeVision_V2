@@ -27,6 +27,7 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <ProjectReference Include="../../framework/SunEyeVision.Identity/SunEyeVision.Identity.csproj" />
     <ProjectReference Include="../../framework/SunEyeVision.Core/SunEyeVision.Core.csproj" />
     <ProjectReference Include="../../framework/SunEyeVision.PlatformSDKCS/SunEyeVision.PlatformSDKCS.csproj" />
     <ProjectReference Include="../../framework/SunEyeVision.Utility/SunEyeVision.Utility.csproj" />
@@ -55,52 +56,52 @@
 
   <ItemGroup>
 
-    <Page Remove="appmainwindow\softwareset\styles\solcontrolstyle.xaml" />
-    <Page Remove="VisionMaster.AppMainWindow\AboutMessageBox.xaml" />
-    <Page Remove="VisionMaster.AppMainWindow\GuideWindow.xaml" />
-    <Page Remove="VisionMasterMain.AppMainWindow.SoftwareSet\RemoteServerVerification.xaml" />
-    <Page Remove="VisionMasterMain.AppMainWindow.SoftwareSet\ReSetPassCommonWindow.xaml" />
-    <Page Remove="VisionMasterMain.AppMainWindow\CloseSetDlg.xaml" />
-    <Page Remove="VisionMasterMain.AppMainWindow\LockDlg.xaml" />
-    <Page Remove="VisionMasterMain.AppMainWindow\TitleBar.xaml" />
-    <Page Remove="VisionMasterMain.AppMainWindow\TitleToolBar.xaml" />
-    <Page Remove="VisionMasterMain\AccessCodeSet.xaml" />
-    <Page Remove="VisionMasterMain\AccessPage.xaml" />
-    <Page Remove="VisionMasterMain\AccesssCodeCheck.xaml" />
-    <Page Remove="VisionMasterMain\CollectionPage.xaml" />
-    <Page Remove="VisionMasterMain\LoginWindow.xaml" />
-    <Page Remove="VisionMasterMain\MainWindow.xaml" />
-    <Page Remove="VisionMasterMain\ProcedureRunPage.xaml" />
-    <Page Remove="VisionMasterMain\ReSetPassCode.xaml" />
-    <Page Remove="VisionMasterMain\SoftwarePage.xaml" />
-    <Page Remove="VisionMasterMain\SoftwareSetDlg.xaml" />
-    <Page Remove="VisionMasterMain\SolPage.xaml" />
-    <Page Remove="VisionMasterMain\SolutionManagerDialog.xaml" />
-    <Page Remove="VisionMasterMain\WelcomeDialog.xaml" />
-    <Page Remove="VisionMaster\AccessManagerWin.xaml" />
-    <Page Include="appmainwindow\softwareset\styles\solcontrolstyle.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="appmainwindow/softwareset/styles/solcontrolstyle.xaml" />
-    <Page Include="VisionMaster.AppMainWindow\AboutMessageBox.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="appmainwindow/aboutmessagebox.xaml" />
-    <Page Include="VisionMaster.AppMainWindow\GuideWindow.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="appmainwindow/guidewindow.xaml" />
-    <Page Include="VisionMasterMain.AppMainWindow.SoftwareSet\RemoteServerVerification.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="appmainwindow/softwareset/remoteserververification.xaml" />
-    <Page Include="VisionMasterMain.AppMainWindow.SoftwareSet\ReSetPassCommonWindow.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="appmainwindow/softwareset/resetpasscommonwindow.xaml" />
-    <Page Include="VisionMasterMain.AppMainWindow\CloseSetDlg.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="appmainwindow/closeset/closesetdlg.xaml" />
-    <Page Include="VisionMasterMain.AppMainWindow\LockDlg.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="appmainwindow/lockdlg/lockdlg.xaml" />
-    <Page Include="VisionMasterMain.AppMainWindow\TitleBar.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="appmainwindow/titlebar.xaml" />
-    <Page Include="VisionMasterMain.AppMainWindow\TitleToolBar.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="appmainwindow/titletoolbar.xaml" />
-    <Page Include="VisionMasterMain\AccessCodeSet.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="accessmanager/accesscodeset.xaml" />
-    <Page Include="VisionMasterMain\AccessPage.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="appmainwindow/softwareset/accesspage.xaml" />
-    <Page Include="VisionMasterMain\AccesssCodeCheck.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="accessmanager/accessscodecheck.xaml" />
-    <Page Include="VisionMasterMain\CollectionPage.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="appmainwindow/softwareset/collectionpage.xaml" />
-    <Page Include="VisionMasterMain\LoginWindow.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="accessmanager/loginwindow.xaml" />
-    <Page Include="VisionMasterMain\MainWindow.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="mainwindow.xaml" />
-    <Page Include="VisionMasterMain\ProcedureRunPage.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="appmainwindow/softwareset/procedurerunpage.xaml" />
-    <Page Include="VisionMasterMain\ReSetPassCode.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="appmainwindow/softwareset/resetpasscode.xaml" />
-    <Page Include="VisionMasterMain\SoftwarePage.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="appmainwindow/softwareset/softwarepage.xaml" />
-    <Page Include="VisionMasterMain\SoftwareSetDlg.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="appmainwindow/softwareset/softwaresetdlg.xaml" />
-    <Page Include="VisionMasterMain\SolPage.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="appmainwindow/softwareset/solpage.xaml" />
-    <Page Include="VisionMasterMain\SolutionManagerDialog.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="appmainwindow/softwareset/solutionmanagerdialog.xaml" />
-    <Page Include="VisionMasterMain\WelcomeDialog.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="welcomedialog/welcomedialog.xaml" />
-    <Page Include="VisionMaster\AccessManagerWin.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="accessmanager/accessmanagerwin.xaml" />
+    <Page Remove="AppMainWindow\softwareset\styles\solcontrolstyle.xaml" />
+    <Page Remove="AppMainWindow\AboutMessageBox.xaml" />
+    <Page Remove="AppMainWindow\GuideWindow.xaml" />
+    <Page Remove="Main.AppMainWindow.SoftwareSet\RemoteServerVerification.xaml" />
+    <Page Remove="Main.AppMainWindow.SoftwareSet\ReSetPassCommonWindow.xaml" />
+    <Page Remove="Main.AppMainWindow\CloseSetDlg.xaml" />
+    <Page Remove="Main.AppMainWindow\LockDlg.xaml" />
+    <Page Remove="Main.AppMainWindow\TitleBar.xaml" />
+    <Page Remove="Main.AppMainWindow\TitleToolBar.xaml" />
+    <Page Remove="Main\AccessCodeSet.xaml" />
+    <Page Remove="Main\AccessPage.xaml" />
+    <Page Remove="Main\AccesssCodeCheck.xaml" />
+    <Page Remove="Main\CollectionPage.xaml" />
+    <Page Remove="Main\LoginWindow.xaml" />
+    <Page Remove="Main\MainWindow.xaml" />
+    <Page Remove="Main\ProcedureRunPage.xaml" />
+    <Page Remove="Main\ReSetPassCode.xaml" />
+    <Page Remove="Main\SoftwarePage.xaml" />
+    <Page Remove="Main\SoftwareSetDlg.xaml" />
+    <Page Remove="Main\SolPage.xaml" />
+    <Page Remove="Main\SolutionManagerDialog.xaml" />
+    <Page Remove="Main\WelcomeDialog.xaml" />
+    <Page Remove="AccessManager\AccessManagerWin.xaml" />
+    <Page Include="AppMainWindow\softwareset\styles\solcontrolstyle.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="appmainwindow/softwareset/styles/solcontrolstyle.xaml" />
+    <Page Include="AppMainWindow\AboutMessageBox.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="appmainwindow/aboutmessagebox.xaml" />
+    <Page Include="AppMainWindow\GuideWindow.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="appmainwindow/guidewindow.xaml" />
+    <Page Include="Main.AppMainWindow.SoftwareSet\RemoteServerVerification.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="appmainwindow/softwareset/remoteserververification.xaml" />
+    <Page Include="Main.AppMainWindow.SoftwareSet\ReSetPassCommonWindow.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="appmainwindow/softwareset/resetpasscommonwindow.xaml" />
+    <Page Include="Main.AppMainWindow\CloseSetDlg.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="appmainwindow/closeset/closesetdlg.xaml" />
+    <Page Include="Main.AppMainWindow\LockDlg.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="appmainwindow/lockdlg/lockdlg.xaml" />
+    <Page Include="Main.AppMainWindow\TitleBar.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="appmainwindow/titlebar.xaml" />
+    <Page Include="Main.AppMainWindow\TitleToolBar.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="appmainwindow/titletoolbar.xaml" />
+    <Page Include="Main\AccessCodeSet.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="accessmanager/accesscodeset.xaml" />
+    <Page Include="Main\AccessPage.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="appmainwindow/softwareset/accesspage.xaml" />
+    <Page Include="Main\AccesssCodeCheck.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="accessmanager/accessscodecheck.xaml" />
+    <Page Include="Main\CollectionPage.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="appmainwindow/softwareset/collectionpage.xaml" />
+    <Page Include="Main\LoginWindow.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="accessmanager/loginwindow.xaml" />
+    <Page Include="Main\MainWindow.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="mainwindow.xaml" />
+    <Page Include="Main\ProcedureRunPage.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="appmainwindow/softwareset/procedurerunpage.xaml" />
+    <Page Include="Main\ReSetPassCode.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="appmainwindow/softwareset/resetpasscode.xaml" />
+    <Page Include="Main\SoftwarePage.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="appmainwindow/softwareset/softwarepage.xaml" />
+    <Page Include="Main\SoftwareSetDlg.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="appmainwindow/softwareset/softwaresetdlg.xaml" />
+    <Page Include="Main\SolPage.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="appmainwindow/softwareset/solpage.xaml" />
+    <Page Include="Main\SolutionManagerDialog.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="appmainwindow/softwareset/solutionmanagerdialog.xaml" />
+    <Page Include="Main\WelcomeDialog.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="welcomedialog/welcomedialog.xaml" />
+    <Page Include="AccessManager\AccessManagerWin.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="accessmanager/accessmanagerwin.xaml" />
     <Resource Remove="resources\check-box_off.png" />
     <Resource Remove="resources\check-box_on.png" />
     <Resource Remove="resources\combo_ic_triangle.png" />

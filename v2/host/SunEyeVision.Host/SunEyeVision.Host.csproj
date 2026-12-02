@@ -39,6 +39,7 @@
   <ItemGroup>
     <ProjectReference Include="../../contracts/SunEyeVision.Contracts/SunEyeVision.Contracts.csproj" />
     <ProjectReference Include="../../framework/SunEyeVision.Framework/SunEyeVision.Framework.csproj" />
+    <ProjectReference Include="../../framework/SunEyeVision.Identity/SunEyeVision.Identity.csproj" />
     <ProjectReference Include="../../framework/SunEyeVision.Core/SunEyeVision.Core.csproj" />
     <ProjectReference Include="../../framework/SunEyeVision.PlatformSDKCS/SunEyeVision.PlatformSDKCS.csproj" />
     <ProjectReference Include="../../framework/SunEyeVision.Utility/SunEyeVision.Utility.csproj" />

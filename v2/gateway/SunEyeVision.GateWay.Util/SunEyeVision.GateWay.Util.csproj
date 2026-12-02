@@ -16,7 +16,7 @@
     （DecompressToBytes/DecompressToStream 逐行一致，已比对），统一用本工程内实现，不再单列程序集。
 
   已移除的重复文件：
-    HikUtil.Release/ReleaseHelper.cs —— 与 SunEyeVision.Util 工程已接入的 SunEyeVision.Util.Release.ReleaseHelper
+    SevUtil.Release/ReleaseHelper.cs —— 与 SunEyeVision.Util 工程已接入的 SunEyeVision.Util.Release.ReleaseHelper
     同源同语义，且全树无调用方；保留会造成同名类型双份声明。
   -->
   <PropertyGroup>

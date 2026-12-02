@@ -17,6 +17,6 @@
   <ItemGroup>
     <!-- 拦截子系统依赖 .NET Remoting（RealProxy/IMessage/ContextBoundObject），
          .NET Core 起整体移除；本产品不使用透明代理拦截。 -->
-    <Compile Remove="VM.Framework.Container.Interception*\**" />
+    <Compile Remove="Sev.Framework.Container.Interception*\**" />
   </ItemGroup>
 </Project>

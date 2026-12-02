@@ -1,0 +1,30 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+  直接接入的原厂程序集（命名空间中立化）：
+    来源 docs/07-工具逆向/decompiled/Frontend.Base（23 个源文件，反编译自 myLibs\Frontend.Base.dll）
+    原程序集 Frontend.Base
+    源命名空间 Frontend.Base[.Interface|.Utility|.UpgradeCore]
+              → SunEyeVision.Frontend.Base[同上后缀]
+
+  职责（原厂事实）：前端（HMI）运行基础层——ServerManager（本地服务进程连接与初始化）、
+  ToolFunctionSourceModle、ModuleTagInfoProxy、DataSourceHelper 等前端数据源与属性映射。
+  原件由 VisionMaster.exe 的启动链调用：ServerManager.Instance.InitServer(TitleMenueItemData.GetToolFunctionSources)。
+  -->
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <AssemblyName>SunEyeVision.Frontend.Base</AssemblyName>
+    <RootNamespace>SunEyeVision.Frontend.Base</RootNamespace>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <NoWarn>$(NoWarn);$(SevPortedNoWarn);NU1701</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../SunEyeVision.Core/SunEyeVision.Core.csproj" />
+    <ProjectReference Include="../SunEyeVision.PlatformSDKCS/SunEyeVision.PlatformSDKCS.csproj" />
+    <ProjectReference Include="../SunEyeVision.Utility/SunEyeVision.Utility.csproj" />
+    <ProjectReference Include="../SunEyeVision.Xml/SunEyeVision.Xml.csproj" />
+    <ProjectReference Include="../SunEyeVision.Data/SunEyeVision.Data.csproj" />
+    <ProjectReference Include="../SunEyeVision.AppInterface/SunEyeVision.AppInterface.csproj" />
+  </ItemGroup>
+</Project>

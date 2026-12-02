@@ -12,6 +12,7 @@
     <Project Path="framework/SunEyeVision.ErrorCode/SunEyeVision.ErrorCode.csproj" />
     <Project Path="framework/SunEyeVision.Util/SunEyeVision.Util.csproj" />
     <Project Path="framework/SunEyeVision.Framework.Container/SunEyeVision.Framework.Container.csproj" />
+    <Project Path="framework/SunEyeVision.Frontend.Base/SunEyeVision.Frontend.Base.csproj" />
     <Project Path="framework/SunEyeVision.Utility/SunEyeVision.Utility.csproj" />
     <Project Path="framework/SunEyeVision.ExternalCall/SunEyeVision.ExternalCall.csproj" />
     <Project Path="framework/SunEyeVision.BaseData/SunEyeVision.BaseData.csproj" />

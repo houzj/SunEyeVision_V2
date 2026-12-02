@@ -1,0 +1,76 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+  直接接入的原厂程序集（命名空间中立化 + 平台适配）：
+    来源 docs/07-工具逆向/decompiled/WpfControls.Release（53 个源文件、46 个 XAML）
+    原程序集 VMControls.WPF.Release
+    源命名空间 VMControls.WPF.Release[.Convert|.Front|.Properties|.Themes]
+              → SunEyeVision.Controls.Wpf.Release[同上后缀]
+    依赖：VMControls.WPF[.Base|.CameraAcq]→SunEyeVision.Controls.Wpf[同上后缀]
+
+  职责（原厂事实）：主视图与参数/结果宿主——VmMainViewConfigControl（主界面七区布局：
+  标题栏、工具箱、画布、参数页、结果页、日志、状态栏）、VmProcedureConfigControl、
+  VmParamsConfig*、VmComprehensiveConfigWithRenderControl、VmGlobalToolControl 等。
+
+  未接入（缺基础，占位不可误用）：
+    FrontendUI.Design（原厂前端 HMI 设计器，myLibs 二进制，无 C# 对等实现）：
+      VMControls.WPF.Release.Front/* 与 front/styles/* 及 VmFrontendControl 不纳入编译；
+      FrontendFirst（前端运行模式）入口在宿主侧显式拒绝。
+    MvCamCtrl.NET（MVS 相机托管封装）：VmRealTimeAcqControl 不纳入编译。
+  -->
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <AssemblyName>SunEyeVision.Controls.Wpf.Release</AssemblyName>
+    <RootNamespace>SunEyeVision.Controls.Wpf.Release</RootNamespace>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <NoWarn>$(NoWarn);$(SevPortedNoWarn);NU1701</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../../framework/SunEyeVision.Core/SunEyeVision.Core.csproj" />
+    <ProjectReference Include="../../framework/SunEyeVision.PlatformSDKCS/SunEyeVision.PlatformSDKCS.csproj" />
+    <ProjectReference Include="../../framework/SunEyeVision.Utility/SunEyeVision.Utility.csproj" />
+    <ProjectReference Include="../../framework/SunEyeVision.UIHelper/SunEyeVision.UIHelper.csproj" />
+    <ProjectReference Include="../../framework/SunEyeVision.Localization/SunEyeVision.Localization.csproj" />
+    <ProjectReference Include="../../framework/SunEyeVision.Log/SunEyeVision.Log.csproj" />
+    <ProjectReference Include="../../framework/SunEyeVision.ErrorCode/SunEyeVision.ErrorCode.csproj" />
+    <ProjectReference Include="../../framework/SunEyeVision.Data/SunEyeVision.Data.csproj" />
+    <ProjectReference Include="../../framework/SunEyeVision.User/SunEyeVision.User.csproj" />
+    <ProjectReference Include="../SunEyeVision.ColorTheme/SunEyeVision.ColorTheme.csproj" />
+    <ProjectReference Include="../SunEyeVision.Controls/SunEyeVision.Controls.csproj" />
+    <ProjectReference Include="../SunEyeVision.Controls.BaseInterface/SunEyeVision.Controls.BaseInterface.csproj" />
+    <ProjectReference Include="../SunEyeVision.Controls.Interface/SunEyeVision.Controls.Interface.csproj" />
+    <ProjectReference Include="../SunEyeVision.Controls.RenderInterface/SunEyeVision.Controls.RenderInterface.csproj" />
+    <ProjectReference Include="../SunEyeVision.Controls.Data/SunEyeVision.Controls.Data.csproj" />
+    <ProjectReference Include="../SunEyeVision.XmlUi/SunEyeVision.XmlUi.csproj" />
+    <ProjectReference Include="../SunEyeVision.Controls.Wpf/SunEyeVision.Controls.Wpf.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Page Remove="VMControls.WPF.Release\VmComprehensiveConfigWithRenderControl.xaml" />
+    <Page Remove="VMControls.WPF.Release\VmGlobalToolControl.xaml" />
+    <Page Remove="VMControls.WPF.Release\VmMainViewConfigControl.xaml" />
+    <Page Remove="VMControls.WPF.Release\VmParamsConfigControl.xaml" />
+    <Page Remove="VMControls.WPF.Release\VmParamsConfigWithRenderControl.xaml" />
+    <Page Remove="VMControls.WPF.Release\VmProcedureConfigControl.xaml" />
+    <Page Remove="VMControls.WPF.Release\VmRenderControl.xaml" />
+    <Page Remove="VMControls.WPF.Release\VmSingleModuleSetConfigControl.xaml" />
+    <Page Remove="themes\commstyle.xaml" />
+    <Page Remove="themes\generic.xaml" />
+    <Page Remove="themes\vmwpfcontrol.xaml" />
+    <Page Remove="themes\vmwpfusercontrol.xaml" />
+    <Page Include="VMControls.WPF.Release\VmComprehensiveConfigWithRenderControl.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="VMControls.WPF.Release/VmComprehensiveConfigWithRenderControl.xaml" />
+    <Page Include="VMControls.WPF.Release\VmGlobalToolControl.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="VMControls.WPF.Release/VmGlobalToolControl.xaml" />
+    <Page Include="VMControls.WPF.Release\VmMainViewConfigControl.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="VMControls.WPF.Release/VmMainViewConfigControl.xaml" />
+    <Page Include="VMControls.WPF.Release\VmParamsConfigControl.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="VMControls.WPF.Release/VmParamsConfigControl.xaml" />
+    <Page Include="VMControls.WPF.Release\VmParamsConfigWithRenderControl.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="VMControls.WPF.Release/VmParamsConfigWithRenderControl.xaml" />
+    <Page Include="VMControls.WPF.Release\VmProcedureConfigControl.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="VMControls.WPF.Release/VmProcedureConfigControl.xaml" />
+    <Page Include="VMControls.WPF.Release\VmRenderControl.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="VMControls.WPF.Release/VmRenderControl.xaml" />
+    <Page Include="VMControls.WPF.Release\VmSingleModuleSetConfigControl.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="VMControls.WPF.Release/VmSingleModuleSetConfigControl.xaml" />
+    <Page Include="themes\commstyle.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="themes/commstyle.xaml" />
+    <Page Include="themes\generic.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="themes/generic.xaml" />
+    <Page Include="themes\vmwpfcontrol.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="themes/vmwpfcontrol.xaml" />
+    <Page Include="themes\vmwpfusercontrol.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="themes/vmwpfusercontrol.xaml" />
+  </ItemGroup>
+</Project>

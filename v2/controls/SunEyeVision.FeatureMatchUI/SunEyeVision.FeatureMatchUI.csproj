@@ -14,6 +14,7 @@
   <ItemGroup>
     <!-- 原件第三方依赖：Mvvm 1.0.4 只提供 ICommand 实现（Mvvm.Commands.DelegateCommand），与其它迁移层一致走 NuGet。 -->
     <PackageReference Include="Mvvm" Version="1.0.4" />
+    <PackageReference Include="Microsoft.Xaml.Behaviors.Wpf" Version="1.1.135" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="../SunEyeVision.Controls/SunEyeVision.Controls.csproj" />

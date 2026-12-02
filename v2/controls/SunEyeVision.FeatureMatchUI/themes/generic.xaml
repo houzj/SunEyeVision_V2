@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  原厂 FeatureMatchCommonControl/themes/generic.xaml 只做一件事：把 Base/FeatureMatchConfigPanal.xaml 并入主题字典。
+  WPF 通过 /Themes/Generic.xaml 找 DefaultStyleKey 对应的模板，故这里的逻辑名与路径必须保持原厂写法。
+-->
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <ResourceDictionary.MergedDictionaries>
+    <ResourceDictionary Source="/SunEyeVision.FeatureMatchUI;component/base/featurematchconfigpanal.xaml" />
+  </ResourceDictionary.MergedDictionaries>
+</ResourceDictionary>

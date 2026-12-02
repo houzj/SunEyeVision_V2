@@ -10,7 +10,7 @@ namespace SunEyeVision.AppData;
 
 public class AppData
 {
-	public static string ModulesDir = CurrentPathHelper.Instance.GetCurrentPath() + "//Module(sp)//x64//";
+	public static string ModulesDir = CurrentPathHelper.Instance.GetCurrentPath() + "//Modules//";
 
 	public static string ApplicationTemplateDir = AppDomain.CurrentDomain.SetupInformation.ApplicationBase + "//ApplicationTemplate//";
 

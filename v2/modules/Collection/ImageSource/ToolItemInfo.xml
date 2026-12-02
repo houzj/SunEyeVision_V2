@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ToolBoxItemData>
+    <name>ImageSource</name>
+    <priority>0</priority>
+    <displayType>IMAGE</displayType>
+    <toolTip>ImageSource</toolTip>
+    <helpUrl>GUID-8D7949F0-EB91-4794-BD3C-D4182726D931</helpUrl>
+    <customInstanceFullName>SunEyeVision.Tool.ImageSource.ImageSourceModule</customInstanceFullName>
+</ToolBoxItemData>

@@ -189,3 +189,4 @@ IMVSBoxMergeModu # Module(sp)\x64\SplitCombination\IMVSBoxMergeModu # NORMAL
 IMVSBoxOverlapCalculationModu # Module(sp)\x64\SplitCombination\IMVSBoxOverlapCalculationModu # NORMAL
 IMVSDivideImageModu # Module(sp)\x64\SplitCombination\IMVSDivideImageModu # NORMAL
 IMVSMultiLabelFilterModu # Module(sp)\x64\SplitCombination\IMVSMultiLabelFilterModu # NORMAL
+ImageSource # Modules\Collection\ImageSource # IMAGE

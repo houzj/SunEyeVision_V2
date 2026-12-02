@@ -1252,7 +1252,16 @@ public class SevSolution : SevModuleSet, ISevSolution, IChildren, IZoomIndex, IS
 		{
 			while ((text = streamReader.ReadLine()) != null)
 			{
+				if (string.IsNullOrWhiteSpace(text))
+				{
+					continue;
+				}
 				string[] array = text.Split(new string[1] { " # " }, StringSplitOptions.None);
+				if (array.Length < 2)
+				{
+					// 配置格式错误直接报错（原先会抛越界异常，掩盖真实原因）。
+					throw new FormatException("ModulePathGenerate.txt 行格式错误（需要\"名称 # 相对路径 # 显示类型\"）：" + text);
+				}
 				ModulePathList.TryAdd(array[0], currentPath + array[1]);
 			}
 		}

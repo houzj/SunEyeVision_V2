@@ -278,6 +278,9 @@ public class ToolBoxItemData : ItemData, IToolBoxData
 
 	public object AddNewItem(object param)
 	{
+		// 包内程序集清单：原厂按包放在 <包目录>\Librarys.Config，创建前按需装载，
+		// 这样自定义类型入口（customInstanceFullName）也能在类型表里被找到。
+		LoadPackageAssemblies();
 		if (!string.IsNullOrEmpty(customInstanceFullName))
 		{
 			return ActivatorWrap.CreateInstance(customInstanceFullName, new object[2] { param, Name });
@@ -291,19 +294,6 @@ public class ToolBoxItemData : ItemData, IToolBoxData
 		}
 		if (assembly2 == null)
 		{
-			string text = $"{DirPath}\\Librarys.Config";
-			if (File.Exists(text))
-			{
-				string[] libs = GetLibs(text);
-				libs.ToList().ForEach((string p) =>
-				{
-					string text2 = $"{DirPath}\\{p}";
-					if (File.Exists(text2))
-					{
-						ActivatorWrap.LoadAssembly(text2);
-					}
-				});
-			}
 			if (File.Exists($"{DirPath}\\{Info}Control.dll"))
 			{
 				ActivatorWrap.LoadAssembly($"{DirPath}\\{Info}Control.dll");
@@ -311,6 +301,27 @@ public class ToolBoxItemData : ItemData, IToolBoxData
 		}
 		Type type = assembly.GetTypes().FirstOrDefault((Type p) => typeof(ISevModule).IsAssignableFrom(p));
 		return ActivatorWrap.CreateInstance(type, new object[1] { param });
+	}
+
+	/// <summary>
+	/// 装载包内 <c>Librarys.Config</c> 列出的程序集（原厂按包按需装载）。
+	/// 包目录里没有该文件时不做任何事（不是所有包都需要额外程序集）。
+	/// </summary>
+	private void LoadPackageAssemblies()
+	{
+		string config = $"{DirPath}\\Librarys.Config";
+		if (!File.Exists(config))
+		{
+			return;
+		}
+		foreach (string lib in GetLibs(config))
+		{
+			string path = $"{DirPath}\\{lib}";
+			if (File.Exists(path))
+			{
+				ActivatorWrap.LoadAssembly(path);
+			}
+		}
 	}
 
 	private string[] GetLibs(string libPath)

@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+  直接接入的原厂程序集（命名空间中立化）：
+    来源 docs/07-工具逆向/decompiled/Managed/GateWay.Base.Xml.Project
+    原程序集 GateWay.Base.Xml
+    源命名空间 GateWay.Base.Xml → SunEyeVision.GateWay.Base.Xml
+
+  BaseNode 的压缩解压改由 SunEyeVision.GateWay.Util.Compress.CompressUtil 提供（原件经 GateWay.Compress.dll 提供，
+  与 GateWay.Util 内实现同源、解压实现逐行一致）。
+  -->
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <UseWindowsForms>true</UseWindowsForms>
+    <AssemblyName>SunEyeVision.GateWay.Base.Xml</AssemblyName>
+    <RootNamespace>SunEyeVision.GateWay.Base.Xml</RootNamespace>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <Nullable>disable</Nullable>
+    <NoWarn>$(NoWarn);$(SevPortedNoWarn)</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../SunEyeVision.GateWay.Util/SunEyeVision.GateWay.Util.csproj" />
+  </ItemGroup>
+</Project>

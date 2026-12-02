@@ -43,6 +43,12 @@
 
   <Folder Name="/GateWay/">
     <Project Path="gateway/SunEyeVision.GateWay.Localization/SunEyeVision.GateWay.Localization.csproj" />
+    <Project Path="gateway/SunEyeVision.GateWay.Util/SunEyeVision.GateWay.Util.csproj" />
+    <Project Path="gateway/SunEyeVision.GateWay.Base.Xml/SunEyeVision.GateWay.Base.Xml.csproj" />
+    <Project Path="gateway/SunEyeVision.GateWay.Interface/SunEyeVision.GateWay.Interface.csproj" />
+    <Project Path="gateway/SunEyeVision.GateWay.Data/SunEyeVision.GateWay.Data.csproj" />
+    <Project Path="gateway/SunEyeVision.GateWay.CommonLib/SunEyeVision.GateWay.CommonLib.csproj" />
+    <Project Path="gateway/SunEyeVision.GateWay.Server/SunEyeVision.GateWay.Server.csproj" />
   </Folder>
 
   <Folder Name="/Host/">

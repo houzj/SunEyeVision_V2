@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+  直接接入的原厂程序集（命名空间中立化）：
+    来源 docs/07-工具逆向/decompiled/Managed/GatwWay.Interface.Project
+    原程序集 GatwWay.Interface（原厂程序集名中的拼写如此）
+    源命名空间 GatwWay.Interface → SunEyeVision.GateWay.Interface
+                GeneralFrameworkRender.Data → SunEyeVision.GateWay.Interface.GeneralFrameworkRender.Data
+  -->
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <AssemblyName>SunEyeVision.GateWay.Interface</AssemblyName>
+    <RootNamespace>SunEyeVision.GateWay.Interface</RootNamespace>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <Nullable>disable</Nullable>
+    <NoWarn>$(NoWarn);$(SevPortedNoWarn)</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../SunEyeVision.GateWay.Base.Xml/SunEyeVision.GateWay.Base.Xml.csproj" />
+  </ItemGroup>
+</Project>

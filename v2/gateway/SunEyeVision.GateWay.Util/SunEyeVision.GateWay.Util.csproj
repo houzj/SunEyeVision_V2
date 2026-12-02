@@ -1,0 +1,37 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+  直接接入的原厂程序集（命名空间中立化 + 平台适配）：
+    来源 docs/07-工具逆向/decompiled/Managed/GateWay.Util.Project
+    原程序集 GateWay.Util
+    源命名空间 GateWay.Util[.*] → SunEyeVision.GateWay.Util[.*]
+
+  类型改名：HikMatrix → SevMatrix、HikVector → SevVector、HikException → SevException
+  （HikXmlSecurityInfo_A1 → SunEyeVisionXmlSecurityInfo_A1、Hik.Communication.Commands → SunEyeVision.Communication.Commands）
+
+  平台适配：
+    ICSharpCode.SharpZipLib（原件由 GateWay.Compress.dll 携带）→ NuGet SharpZipLib 1.4.2（包名 SharpZipLib，命名空间不变）
+    Apps.Json 的 JsonConvert（原件 GateWay\Apps.Json.dll，API 与 Newtonsoft.Json 一致）→ NuGet Newtonsoft.Json
+    Microsoft.Office.Interop.Excel（原件引用的 Excel 互操作程序集）→ 反编译出的互操作声明随本工程编译（仅 ComImport 声明，无实现）
+    原件对 GateWay.Compress.dll 的引用：其 CompressUtil 与 GateWay.Util.Compress.CompressUtil 同源
+    （DecompressToBytes/DecompressToStream 逐行一致，已比对），统一用本工程内实现，不再单列程序集。
+
+  已移除的重复文件：
+    HikUtil.Release/ReleaseHelper.cs —— 与 SunEyeVision.Util 工程已接入的 SunEyeVision.Util.Release.ReleaseHelper
+    同源同语义，且全树无调用方；保留会造成同名类型双份声明。
+  -->
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <UseWindowsForms>true</UseWindowsForms>
+    <AssemblyName>SunEyeVision.GateWay.Util</AssemblyName>
+    <RootNamespace>SunEyeVision.GateWay.Util</RootNamespace>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <Nullable>disable</Nullable>
+    <NoWarn>$(NoWarn);$(SevPortedNoWarn);NU1701</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="SharpZipLib" Version="1.4.2" />
+    <PackageReference Include="Newtonsoft.Json" Version="13.0.3" />
+  </ItemGroup>
+</Project>

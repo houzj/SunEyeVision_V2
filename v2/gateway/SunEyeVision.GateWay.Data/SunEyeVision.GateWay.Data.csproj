@@ -1,0 +1,27 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+  直接接入的原厂程序集（命名空间中立化）：
+    来源 docs/07-工具逆向/decompiled/Managed/GateWay.Data.Project
+    原程序集 GateWay.Data
+    源命名空间 GateWay.Data[.Common|.ShapeDefine] → SunEyeVision.GateWay.Data[同上后缀]
+
+  依赖改名：GateWay.Base.Xml → SunEyeVision.GateWay.Base.Xml、GateWay.Util → SunEyeVision.GateWay.Util、
+            GatwWay.Interface → SunEyeVision.GateWay.Interface、GateWay.Localization → SunEyeVision.GateWay.Localization
+  -->
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <AssemblyName>SunEyeVision.GateWay.Data</AssemblyName>
+    <RootNamespace>SunEyeVision.GateWay.Data</RootNamespace>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <Nullable>disable</Nullable>
+    <NoWarn>$(NoWarn);$(SevPortedNoWarn)</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../SunEyeVision.GateWay.Base.Xml/SunEyeVision.GateWay.Base.Xml.csproj" />
+    <ProjectReference Include="../SunEyeVision.GateWay.Interface/SunEyeVision.GateWay.Interface.csproj" />
+    <ProjectReference Include="../SunEyeVision.GateWay.Util/SunEyeVision.GateWay.Util.csproj" />
+    <ProjectReference Include="../SunEyeVision.GateWay.Localization/SunEyeVision.GateWay.Localization.csproj" />
+  </ItemGroup>
+</Project>

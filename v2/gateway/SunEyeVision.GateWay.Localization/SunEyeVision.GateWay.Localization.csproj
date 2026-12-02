@@ -13,6 +13,7 @@
     <UseWPF>true</UseWPF>
     <AssemblyName>SunEyeVision.GateWay.Localization</AssemblyName>
     <RootNamespace>SunEyeVision.GateWay.Localization</RootNamespace>
+    <ImplicitUsings>disable</ImplicitUsings>
     <Nullable>disable</Nullable>
     <NoWarn>$(NoWarn);$(SevPortedNoWarn)</NoWarn>
   </PropertyGroup>

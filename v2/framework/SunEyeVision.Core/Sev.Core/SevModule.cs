@@ -1865,6 +1865,12 @@ public class SevModule : SevFrameTreeBase, ISevModule, ISevFrameBase, IParent, I
 		{
 			ParamValues.TryAdd(pair.Key, pair.Value);
 		}
+		// 界面声明里连带声明的公共参数（Group.xml / AlgorithmTab 的 DefaultValue）：
+		// 原厂由服务端建参数，本产品在这里补齐，避免参数页读到「参数不存在」导致整页打不开。
+		foreach (KeyValuePair<string, string> pair in SevModuleDeclaration.GetDeclaredDefaults(moduleDir, moduleName))
+		{
+			ParamValues.TryAdd(pair.Key, pair.Value);
+		}
 	}
 
 	internal virtual void UpdateContinusRunStatus(bool isRun)
@@ -3934,6 +3940,18 @@ public class SevModule : SevFrameTreeBase, ISevModule, ISevFrameBase, IParent, I
 	protected bool HasBinaryParam(string key)
 	{
 		return ParamBinary.ContainsKey(key);
+	}
+
+	/// <summary>
+	/// 写入二进制参数的默认值（仅在该参数不存在时写入，已存在则保持原值）。
+	/// 原厂这些参数由模块参数对象/原生模块在创建时建立，本产品由工具在 OnModuleCreated 里补。
+	/// </summary>
+	protected void SetBinaryParamDefault(string key, byte[] value)
+	{
+		if (!ParamBinary.ContainsKey(key))
+		{
+			ParamBinary[key] = value ?? Array.Empty<byte>();
+		}
 	}
 
 	/// <summary>

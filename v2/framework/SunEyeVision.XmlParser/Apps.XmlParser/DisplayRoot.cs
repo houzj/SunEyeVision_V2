@@ -18,7 +18,7 @@ public class DisplayRoot : BaseNode
 		lock (syncObj)
 		{
 			instance = new DisplayRoot();
-			instance.loadXml(CurrentPathHelper.Instance.GetCurrentPath() + "\\Module(sp)\\Display.xml");
+			instance.loadXml(CurrentPathHelper.Instance.GetCurrentPath() + "\\Modules\\Display.xml");
 		}
 		return instance;
 	}

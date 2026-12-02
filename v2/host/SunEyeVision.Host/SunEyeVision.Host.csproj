@@ -159,4 +159,10 @@
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
   </ItemGroup>
+  <ItemGroup>
+    <!-- 错误码文案（原厂 Applications/ErrorCode，key 形如 0xE0000001），ErrorCodeInfo 按 BaseDirectory 读取 -->
+    <None Include="ErrorCode\*.xaml" Link="ErrorCode\%(Filename)%(Extension)">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+  </ItemGroup>
 </Project>

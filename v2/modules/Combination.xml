@@ -1,0 +1,1831 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CombinRoot>
+  <Items>
+	<Combination Name="ImageData" Style="IMAGE" AccessMode="RW">
+	  <Filters>
+		<Filter Name="Image" ValueType="image" IsForce="true" IsShow="true" AccessMode="RO">
+		</Filter>
+		<Filter Name="ImageWidth" ValueType="int" IsForce="true" IsShow="true" AccessMode="RO">
+		</Filter>
+		<Filter Name="ImageHeight" ValueType="int" IsForce="true" IsShow="true" AccessMode="RO">
+		</Filter>
+		<Filter Name="ImagePixelFormat" ValueType="int" IsForce="true" IsShow="true" AccessMode="RO">
+		</Filter>
+	  </Filters>
+	</Combination>
+	
+	<Combination Name="Point" Style="POINT" AccessMode="RW">
+	  <Filters>
+		<Filter Name="pointx" ValueType="float" AutoSubscribe="false" IsForce="false" IsShow="true" AccessMode="RW">
+		</Filter>
+		<Filter Name="pointy" ValueType="float" AutoSubscribe="false" IsForce="false" IsShow="true" AccessMode="RW">
+		</Filter>
+	  </Filters>
+	</Combination>
+	
+	<Combination Name="OutputLine" Style="LINE" AccessMode="RW">
+	  <Filters>
+		<Combination Name="LineStartPoint" Style="POINT" AccessMode="RW">
+		  <Filters>
+			<Filter Name="LineStartPointX" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW">
+			</Filter>
+			<Filter Name="LineStartPointY" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW">
+			</Filter>
+		  </Filters>
+		</Combination>
+		<Combination Name="LineEndPoint" Style="POINT" AccessMode="RW">
+		  <Filters>
+			<Filter Name="LineEndPointX" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW">
+			</Filter>
+			<Filter Name="LineEndPointY" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW">
+			</Filter>
+		  </Filters>
+		</Combination>
+	  </Filters>
+	</Combination>
+	
+	<Combination Name="InputROI" Style="ROIBOX" AccessMode="RW">
+	  <Filters>
+		<Combination Name="ROI CenterPoint" Style="POINT" AccessMode="RW">
+		  <Filters>
+			<Filter Name="roicenterx" ValueType="float" IsForce="false" IsShow="true" AccessMode="RW">
+			</Filter>
+			<Filter Name="roicentery" ValueType="float" IsForce="false" IsShow="true" AccessMode="RW">
+			</Filter>
+		  </Filters>
+		</Combination>
+		<Filter Name="roiwidth" ValueType="float" IsForce="false" IsShow="true" AccessMode="RW">
+		</Filter>
+		<Filter Name="roiheight" ValueType="float" IsForce="false" IsShow="true" AccessMode="RW">
+		</Filter>
+		<Filter Name="roiangle" ValueType="float" IsForce="false" IsShow="true" AccessMode="RW">
+		</Filter>
+	  </Filters>
+	</Combination>
+	
+	<Combination Name="Position Correction Info" Style="FIXTURE" AccessMode="RW">
+	  <Filters>
+		<Combination Name="Fixtured Point" Style="POINT" AccessMode="RW">
+		  <Filters>
+			<Filter Name="FixtureInitPointX" ValueType="float" IsForce="false" IsShow="true" AccessMode="RO">
+			</Filter>
+			<Filter Name="FixtureInitPointY" ValueType="float" IsForce="false" IsShow="true" AccessMode="RO">
+			</Filter>
+		  </Filters>
+		</Combination>
+		<Filter Name="FixtureInitAngle" ValueType="float" IsForce="false" IsShow="true" AccessMode="RO">
+		</Filter>
+		<Filter Name="FixtureInitScaleX" ValueType="float" IsForce="false" IsShow="true" AccessMode="RO">
+		</Filter>
+		<Filter Name="FixtureInitScaleY" ValueType="float" IsForce="false" IsShow="true" AccessMode="RO">
+		</Filter>
+		<Combination Name="Unfixtured Point" Style="POINT" AccessMode="RW">
+		  <Filters>
+			<Filter Name="FixtureRunPointX" ValueType="float" IsForce="false" IsShow="true" AccessMode="RO">
+			</Filter>
+			<Filter Name="FixtureRunPointY" ValueType="float" IsForce="false" IsShow="true" AccessMode="RO">
+			</Filter>
+		  </Filters>
+		</Combination>
+		<Filter Name="FixtureRunAngle" ValueType="float" IsForce="false" IsShow="true" AccessMode="RO">
+		</Filter>
+		<Filter Name="FixtureRunScaleX" ValueType="float" IsForce="false" IsShow="true" AccessMode="RO">
+		</Filter>
+		<Filter Name="FixtureRunScaleY" ValueType="float" IsForce="false" IsShow="true" AccessMode="RO">
+		</Filter>
+	  </Filters>
+	</Combination>
+	
+	<Combination Name="Circle" Style="CIRCLE" AccessMode="RW">
+	  <Filters>
+		<Filter Name="radius" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW">
+		</Filter>
+		<Combination Name="Center Point" Style="POINT" AccessMode="RW">
+		  <Filters>
+			<Filter Name="centerx" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW">
+			</Filter>
+			<Filter Name="centery" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW">
+			</Filter>
+		  </Filters>
+		</Combination>
+	  </Filters>
+	</Combination>
+
+	<Combination Name="OutputAnnulus" Style="ANNULUS" AccessMode="RW">
+		<Filters>
+			<Filter Name="AnnulusCenterX" StructName="AnnulusCenterX" ValueType="float" IsForce="false" IsShow="true" AccessMode="RW">
+			</Filter>
+			<Filter Name="AnnulusCenterY" StructName="AnnulusCenterY" ValueType="float" IsForce="false" IsShow="true" AccessMode="RW">
+			</Filter>
+			<Filter Name="AnnulusInnerRadius" StructName="AnnulusInnerRadius" ValueType="float" IsForce="false" IsShow="true" AccessMode="RW">
+			</Filter>
+			<Filter Name="AnnulusOuterRadius" StructName="AnnulusOuterRadius" ValueType="float" IsForce="false" IsShow="true" AccessMode="RW">
+			</Filter>
+			<Filter Name="AnnulusStartAngle" StructName="AnnulusStartAngle" ValueType="float" IsForce="false" IsShow="true" AccessMode="RW">
+			</Filter>
+			<Filter Name="AnnulusAngleExtend" StructName="AnnulusAngleExtend" ValueType="float" IsForce="false" IsShow="true" AccessMode="RW">
+			</Filter>
+		</Filters>
+	</Combination>
+	
+	<Combination Name="ROIAnnulus" Style="ROIANNULUS" AccessMode="RW">
+	  <Filters>
+		<Combination Name="DetectAnnulusCenterPoint" Style="POINT" AccessMode="RO">
+		  <Filters>
+			<Filter Name="DetectAnnulusCenterX" ValueType="float" IsForce="false" IsShow="true" AccessMode="RO">
+			</Filter>
+			<Filter Name="DetectAnnulusCenterY" ValueType="float" IsForce="false" IsShow="true" AccessMode="RO">
+			</Filter>
+		  </Filters>
+		</Combination>
+		<Filter Name="DetectAnnulusInnerRadius" ValueType="float" IsForce="false" IsShow="true" AccessMode="RO">
+		</Filter>
+		<Filter Name="DetectAnnulusOuterRadius" ValueType="float" IsForce="false" IsShow="true" AccessMode="RO">
+		</Filter>
+		<Filter Name="DetectAnnulusStartAngle" ValueType="float" IsForce="false" IsShow="true" AccessMode="RO">
+		</Filter>
+		<Filter Name="DetectAnnulusAngleExtend" ValueType="float" IsForce="false" IsShow="true" AccessMode="RO">
+		</Filter>
+	  </Filters>
+	</Combination>
+    
+
+	
+	<Combination Name="ContourPoints" Style="CONTOURPOINTS" AccessMode="RW">
+		<Filters>
+			<Filter Name="ContourInfo" ValueType="pointset" IsForce="false" IsShow="true" AccessMode="RW">
+			</Filter>
+			<Filter Name="ContourNum" ValueType="int" IsForce="false" IsShow="true" AccessMode="RW" AutoSubscribe="false">
+			</Filter>
+		</Filters>
+	</Combination>
+	
+	<Combination Name="BlobRect" Style="Rect" AccessMode="RW">
+	  <Filters>
+		<Combination Name="RectPoint" Style="POINT" AccessMode="RW">
+		  <Filters>
+			<Filter Name="BlobRectX" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW">
+			</Filter>
+			<Filter Name="BlobRectY" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW">
+			</Filter>
+		  </Filters>
+		</Combination>
+		<Filter Name="BlobRectWidth" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW">
+		</Filter>
+		<Filter Name="BlobRectHeight" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW">
+		</Filter>
+	  </Filters>
+	</Combination>
+	
+	<Combination Name="ClassInfo" Style="CLASSINFO" AccessMode="RW" IsArray="true">
+          <Filters>
+            <Filter Name="ClassName" ValueType="string" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true">
+            </Filter>
+            <Filter Name="GrayValue" ValueType="int" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true">
+            </Filter>
+          </Filters>
+    </Combination>
+    
+	<Combination Name="ClassImageInfo" Style="PIXELIMAGE" AccessMode="RW" IsArray="false">
+          <Filters>
+            <Combination Name="ClassImageData" Style="IMAGE" AccessMode="RW" IsArray="false">
+			  <Filters>
+				<Filter Name="ClassImage" ValueType="image" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false">
+				</Filter>
+				<Filter Name="ClassImageWidth" ValueType="int" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false">
+				</Filter>
+				<Filter Name="ClassImageHeight" ValueType="int" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false">
+				</Filter>
+				<Filter Name="ClassImagePixelFormat" ValueType="int" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false">
+				</Filter>
+			  </Filters>
+			</Combination>
+			<Combination Name="ClassInfo" Style="CLASSINFO" AccessMode="RW" IsArray="true">
+			  <Filters>
+				<Filter Name="ClassName" ValueType="string" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true">
+				</Filter>
+				<Filter Name="GrayValue" ValueType="int" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true">
+				</Filter>
+			  </Filters>
+			</Combination>
+          </Filters>
+    </Combination>	
+	
+	<Combination Name="Posture" Style="POSTURE" AccessMode="RW">
+		<Filters>
+			<Combination Name="Point" Style="POINT" AccessMode="RW">
+				<Filters>
+					<Filter Name="X" ValueType="float" AutoSubscribe="false" IsForce="false" IsShow="true" AccessMode="RW">
+					</Filter>
+					<Filter Name="Y" ValueType="float" AutoSubscribe="false" IsForce="false" IsShow="true" AccessMode="RW">
+					</Filter>
+				</Filters>
+			</Combination>
+			<Filter Name="R" ValueType="float" AutoSubscribe="false" IsForce="false" IsShow="true" AccessMode="RW">
+			</Filter>
+		</Filters>	
+	</Combination>
+	
+	<Combination Name="BlindPolygon" Style="ROIPOLYGON" AccessMode="RW" IsArray="true">
+	  <Filters>
+		<Filter Name="BlindPolygonPointNum" ValueType="int" IsForce="false" IsShow="true" AccessMode="RO" IsArray="true">
+		</Filter>
+		<Combination Name="BlindPolygonPoints" Style="POINT" AccessMode="RO" IsArray="true">
+		  <Filters>
+			<Filter Name="BlindPolygonPointsX" ValueType="float" IsForce="false" IsShow="true" AccessMode="RO" IsArray="true">
+			</Filter>
+			<Filter Name="BlindPolygonPointsY" ValueType="float" IsForce="false" IsShow="true" AccessMode="RO" IsArray="true">
+			</Filter>
+		  </Filters>
+		</Combination>
+	  </Filters>
+    </Combination>
+	
+	<Combination Name="Ellipse" Style="ELLIPSE">
+	  <Filters>
+	  <Combination Name="Center Point" Style="POINT">
+		  <Filters>
+			<Filter Name="CenterX" ValueType="float" IsForce="true"></Filter>
+			<Filter Name="CenterY" ValueType="float" IsForce="true"></Filter>
+		  </Filters>
+		</Combination>
+		<Filter Name="MajorRadius" ValueType="float" IsForce="true"></Filter>
+		<Filter Name="MinorRadius" ValueType="float" IsForce="true"></Filter>
+		<Filter Name="Angle" ValueType="float" IsForce="true"></Filter>		
+	  </Filters>
+	</Combination>
+	
+	 <!-- 3D新增 -->
+        <Combination Name="StereoImageData" Style="STEREOIMAGE" AccessMode="RW" IsArray="false">
+            <Filters>
+                <!--图像来源，0-轮廓仪，1-RGBD-->
+                <Filter Name="StereoImageSource" ValueType="int" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                <!--轮廓仪深度图-->
+                <Combination Name="ProfileRangeImageData" Style="IMAGE" AccessMode="RW" IsArray="false">
+                    <Filters>
+                        <Filter Name="ProfileRangeImage" ValueType="image" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                        <Filter Name="ProfileRangeImageWidth" ValueType="int" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                        <Filter Name="ProfileRangeImageHeight" ValueType="int" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                        <Filter Name="ProfileRangeImagePixelFormat" ValueType="int" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                    </Filters>
+                </Combination>
+                <!--轮廓仪亮度图-->
+                <Combination Name="ProfileIntensityImageData" Style="IMAGE" AccessMode="RW" IsArray="false">
+                    <Filters>
+                        <Filter Name="ProfileIntensityImage" ValueType="image" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                        <Filter Name="ProfileIntensityImageWidth" ValueType="int" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                        <Filter Name="ProfileIntensityImageHeight" ValueType="int" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                        <Filter Name="ProfileIntensityImagePixelFormat" ValueType="int" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                    </Filters>
+                </Combination>
+                <!--RGBD深度图-->
+                <Combination Name="RGBDRangeImageData" Style="IMAGE" AccessMode="RW" IsArray="false">
+                    <Filters>
+                        <Filter Name="RGBDRangeImage" ValueType="image" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                        <Filter Name="RGBDRangeImageWidth" ValueType="int" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                        <Filter Name="RGBDRangeImageHeight" ValueType="int" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                        <Filter Name="RGBDRangeImagePixelFormat" ValueType="int" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                    </Filters>
+                </Combination>
+                <!--RGBDrgb图-->
+                <Combination Name="RGBDRgbImageData" Style="IMAGE" AccessMode="RW" IsArray="false">
+                    <Filters>
+                        <Filter Name="RGBDRgbImage" ValueType="image" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                        <Filter Name="RGBDRgbImageWidth" ValueType="int" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                        <Filter Name="RGBDRgbImageHeight" ValueType="int" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                        <Filter Name="RGBDRgbImagePixelFormat" ValueType="int" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                    </Filters>
+                </Combination>
+                <!--深度图属性-->
+                <Combination Name="RangeAttribute" Style="RANGE_ATTRIBUTE" AccessMode="RW" IsArray="false">
+                    <Filters>
+                        <Filter Name="Xoffset" ValueType="int" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                        <Filter Name="Yoffset" ValueType="int" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                        <Filter Name="Zoffset" ValueType="int" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                        <Filter Name="Xscale" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                        <Filter Name="Yscale" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                        <Filter Name="Zscale" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                    </Filters>
+                </Combination>
+                <!--RGBD属性-->
+                <Combination Name="RGBDInnerParam" Style="RGBD_InnerParam" AccessMode="RW" IsArray="false">
+                    <Filters>
+                        <!--深度图到rbg的变换-->
+                        <Combination Name="Depth2Rgb" Style="Matrix4" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false">
+                            <Filters>
+                                <Filter Name="Depth2Rgb0" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                                <Filter Name="Depth2Rgb1" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                                <Filter Name="Depth2Rgb2" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                                <Filter Name="Depth2Rgb3" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                                <Filter Name="Depth2Rgb4" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                                <Filter Name="Depth2Rgb5" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                                <Filter Name="Depth2Rgb6" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                                <Filter Name="Depth2Rgb7" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                                <Filter Name="Depth2Rgb8" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                                <Filter Name="Depth2Rgb9" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                                <Filter Name="Depth2Rgb10" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                                <Filter Name="Depth2Rgb11" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                                <Filter Name="Depth2Rgb12" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                                <Filter Name="Depth2Rgb13" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                                <Filter Name="Depth2Rgb14" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                                <Filter Name="Depth2Rgb15" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                            </Filters>
+                        </Combination>
+                        <!--rbg相机内参矩阵-->
+                        <Combination Name="RgbCamMatrix" Style="Matrix3" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false">
+                            <Filters>
+                                <Filter Name="RgbCamMatrix0" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                                <Filter Name="RgbCamMatrix1" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                                <Filter Name="RgbCamMatrix2" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                                <Filter Name="RgbCamMatrix3" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                                <Filter Name="RgbCamMatrix4" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                                <Filter Name="RgbCamMatrix5" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                                <Filter Name="RgbCamMatrix6" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                                <Filter Name="RgbCamMatrix7" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                                <Filter Name="RgbCamMatrix8" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                            </Filters>
+                        </Combination>
+                        <!--rbg相机畸变系数-->
+                        <Combination Name="RgbDisCoeffs" Style="Array5" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false">
+                            <Filters>
+                                <Filter Name="RgbDisCoeffs0" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                                <Filter Name="RgbDisCoeffs1" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                                <Filter Name="RgbDisCoeffs2" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                                <Filter Name="RgbDisCoeffs3" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                                <Filter Name="RgbDisCoeffs4" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                            </Filters>
+                        </Combination>
+                        <!--depth相机畸变系数-->
+                        <Combination Name="DepthDisCoeffs" Style="Array5" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false">
+                            <Filters>
+                                <Filter Name="DepthDisCoeffs0" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                                <Filter Name="DepthDisCoeffs1" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                                <Filter Name="DepthDisCoeffs2" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                                <Filter Name="DepthDisCoeffs3" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                                <Filter Name="DepthDisCoeffs4" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                            </Filters>
+                        </Combination>
+                    </Filters>
+                </Combination>
+            </Filters>
+        </Combination>
+        <Combination Name="RGBDInnerParam" Style="RGBD_InnerParam" AccessMode="RW" IsArray="false">
+            <Filters>
+                <!--深度图到rbg的变换-->
+                <Combination Name="Depth2Rgb" Style="Matrix4" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false">
+                    <Filters>
+                        <Filter Name="Depth2Rgb0" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                        <Filter Name="Depth2Rgb1" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                        <Filter Name="Depth2Rgb2" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                        <Filter Name="Depth2Rgb3" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                        <Filter Name="Depth2Rgb4" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                        <Filter Name="Depth2Rgb5" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                        <Filter Name="Depth2Rgb6" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                        <Filter Name="Depth2Rgb7" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                        <Filter Name="Depth2Rgb8" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                        <Filter Name="Depth2Rgb9" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                        <Filter Name="Depth2Rgb10" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                        <Filter Name="Depth2Rgb11" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                        <Filter Name="Depth2Rgb12" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                        <Filter Name="Depth2Rgb13" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                        <Filter Name="Depth2Rgb14" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                        <Filter Name="Depth2Rgb15" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                    </Filters>
+                </Combination>
+                <!--rbgd相机内参矩阵-->
+                <Combination Name="RgbCamMatrix" Style="Matrix3" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false">
+                    <Filters>
+                        <Filter Name="RgbCamMatrix0" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                        <Filter Name="RgbCamMatrix1" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                        <Filter Name="RgbCamMatrix2" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                        <Filter Name="RgbCamMatrix3" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                        <Filter Name="RgbCamMatrix4" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                        <Filter Name="RgbCamMatrix5" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                        <Filter Name="RgbCamMatrix6" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                        <Filter Name="RgbCamMatrix7" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                        <Filter Name="RgbCamMatrix8" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                    </Filters>
+                </Combination>
+                <!--rbgd相机畸变系数-->
+                <Combination Name="RgbDisCoeffs" Style="Array5" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false">
+                    <Filters>
+                        <Filter Name="RgbDisCoeffs0" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                        <Filter Name="RgbDisCoeffs1" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                        <Filter Name="RgbDisCoeffs2" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                        <Filter Name="RgbDisCoeffs3" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                        <Filter Name="RgbDisCoeffs4" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                    </Filters>
+                </Combination>
+                <!--depth相机畸变系数-->
+                <Combination Name="DepthDisCoeffs" Style="Array5" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false">
+                    <Filters>
+                        <Filter Name="DepthDisCoeffs0" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                        <Filter Name="DepthDisCoeffs1" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                        <Filter Name="DepthDisCoeffs2" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                        <Filter Name="DepthDisCoeffs3" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                        <Filter Name="DepthDisCoeffs4" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                    </Filters>
+                </Combination>
+            </Filters>
+        </Combination>
+        <Combination Name="RangeAttribute" Style="RANGE_ATTRIBUTE" AccessMode="RW" IsArray="false">
+            <Filters>
+                <Filter Name="Xoffset" ValueType="int" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                <Filter Name="Yoffset" ValueType="int" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                <Filter Name="Zoffset" ValueType="int" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                <Filter Name="Xscale" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                <Filter Name="Yscale" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                <Filter Name="Zscale" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+            </Filters>
+        </Combination>
+        <Combination Name="MatrixData" Style="Matrix4" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false">
+            <Filters>
+                <Filter Name="MatrixData0" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                <Filter Name="MatrixData1" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                <Filter Name="MatrixData2" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                <Filter Name="MatrixData3" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                <Filter Name="MatrixData4" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                <Filter Name="MatrixData5" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                <Filter Name="MatrixData6" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                <Filter Name="MatrixData7" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                <Filter Name="MatrixData8" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                <Filter Name="MatrixData9" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                <Filter Name="MatrixData10" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                <Filter Name="MatrixData11" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                <Filter Name="MatrixData12" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                <Filter Name="MatrixData13" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                <Filter Name="MatrixData14" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                <Filter Name="MatrixData15" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+            </Filters>
+        </Combination>
+        <Combination Name="RgbDisCoeffs" Style="Array5" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false">
+            <Filters>
+                <Filter Name="RgbDisCoeffs0" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                <Filter Name="RgbDisCoeffs1" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                <Filter Name="RgbDisCoeffs2" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                <Filter Name="RgbDisCoeffs3" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                <Filter Name="RgbDisCoeffs4" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+            </Filters>
+        </Combination>
+        <Combination Name="Point3D" Style="POINT3D" AccessMode="RW">
+            <Filters>
+                <Filter Name="Point3DX"  ValueType="float" IsForce="true" isShow="true" AccessMode="RW"/>
+                <Filter Name="Point3DY"  ValueType="float" IsForce="true" isShow="true" AccessMode="RW"/>
+                <Filter Name="Point3DZ"  ValueType="float" IsForce="true" isShow="true" AccessMode="RW"/>
+            </Filters>
+        </Combination>
+        <Combination Name="Position Correction Info 3D" Style="FIXTURE3D" isShow="true" IsForce="false" AccessMode="RW">
+            <Filters>
+                <Combination Name="RTMatrixOut" Style="Matrix4" AccessMode="RO">
+                    <Filters>
+                        <Filter Name="RTMatrixOut0" StructName="RTMatrixOut0" ValueType="double" IsForce="false" isShow="true" AccessMode="RO"/>
+                        <Filter Name="RTMatrixOut1" StructName="RTMatrixOut1" ValueType="double" IsForce="false" isShow="true" AccessMode="RO"/>
+                        <Filter Name="RTMatrixOut2" StructName="RTMatrixOut2" ValueType="double" IsForce="false" isShow="true" AccessMode="RO"/>
+                        <Filter Name="RTMatrixOut3" StructName="RTMatrixOut3" ValueType="double" IsForce="false" isShow="true" AccessMode="RO"/>
+                        <Filter Name="RTMatrixOut4" StructName="RTMatrixOut4" ValueType="double" IsForce="false" isShow="true" AccessMode="RO"/>
+                        <Filter Name="RTMatrixOut5" StructName="RTMatrixOut5" ValueType="double" IsForce="false" isShow="true" AccessMode="RO"/>
+                        <Filter Name="RTMatrixOut6" StructName="RTMatrixOut6" ValueType="double" IsForce="false" isShow="true" AccessMode="RO"/>
+                        <Filter Name="RTMatrixOut7" StructName="RTMatrixOut7" ValueType="double" IsForce="false" isShow="true" AccessMode="RO"/>
+                        <Filter Name="RTMatrixOut8" StructName="RTMatrixOut8" ValueType="double" IsForce="false" isShow="true" AccessMode="RO"/>
+                        <Filter Name="RTMatrixOut9" StructName="RTMatrixOut9" ValueType="double" IsForce="false" isShow="true" AccessMode="RO"/>
+                        <Filter Name="RTMatrixOut10" StructName="RTMatrixOut10" ValueType="double" IsForce="false" isShow="true" AccessMode="RO"/>
+                        <Filter Name="RTMatrixOut11" StructName="RTMatrixOut11" ValueType="double" IsForce="false" isShow="true" AccessMode="RO"/>
+                        <Filter Name="RTMatrixOut12" StructName="RTMatrixOut12" ValueType="double" IsForce="false" isShow="true" AccessMode="RO"/>
+                        <Filter Name="RTMatrixOut13" StructName="RTMatrixOut13" ValueType="double" IsForce="false" isShow="true" AccessMode="RO"/>
+                        <Filter Name="RTMatrixOut14" StructName="RTMatrixOut14" ValueType="double" IsForce="false" isShow="true" AccessMode="RO"/>
+                        <Filter Name="RTMatrixOut15" StructName="RTMatrixOut15" ValueType="double" IsForce="false" isShow="true" AccessMode="RO"/>
+                    </Filters>
+                </Combination>
+                <Combination Name="OutputStereoImageData" Style="STEREOIMAGE" AccessMode="RW" IsArray="false" Visible="false">
+                    <Filters>
+                        <!--图像来源，0-轮廓仪，1-RGBD-->
+                        <Filter Name="OutputStereoImageSource" ValueType="int" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                        <!--轮廓仪深度图-->
+                        <Combination Name="OutputProfileRangeImageData" Style="IMAGE" AccessMode="RW" IsArray="false">
+                            <Filters>
+                                <Filter Name="OutputProfileRangeImage" ValueType="image" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                                <Filter Name="OutputProfileRangeImageWidth" ValueType="int" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                                <Filter Name="OutputProfileRangeImageHeight" ValueType="int" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                                <Filter Name="OutputProfileRangeImagePixelFormat" ValueType="int" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                            </Filters>
+                        </Combination>
+                        <!--轮廓仪亮度图-->
+                        <Combination Name="OutputProfileIntensityImageData" Style="IMAGE" AccessMode="RW" IsArray="false">
+                            <Filters>
+                                <Filter Name="OutputProfileIntensityImage" ValueType="image" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                                <Filter Name="OutputProfileIntensityImageWidth" ValueType="int" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                                <Filter Name="OutputProfileIntensityImageHeight" ValueType="int" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                                <Filter Name="OutputProfileIntensityImagePixelFormat" ValueType="int" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                            </Filters>
+                        </Combination>
+                        <!--RGBD深度图-->
+                        <Combination Name="OutputRGBDRangeImageData" Style="IMAGE" AccessMode="RW" IsArray="false">
+                            <Filters>
+                                <Filter Name="OutputRGBDRangeImage" ValueType="image" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                                <Filter Name="OutputRGBDRangeImageWidth" ValueType="int" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                                <Filter Name="OutputRGBDRangeImageHeight" ValueType="int" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                                <Filter Name="OutputRGBDRangeImagePixelFormat" ValueType="int" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                            </Filters>
+                        </Combination>
+                        <!--RGBDrgb图-->
+                        <Combination Name="OutputRGBDRgbImageData" Style="IMAGE" AccessMode="RW" IsArray="false">
+                            <Filters>
+                                <Filter Name="OutputRGBDRgbImage" ValueType="image" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                                <Filter Name="OutputRGBDRgbImageWidth" ValueType="int" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                                <Filter Name="OutputRGBDRgbImageHeight" ValueType="int" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                                <Filter Name="OutputRGBDRgbImagePixelFormat" ValueType="int" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                            </Filters>
+                        </Combination>
+                        <!--深度图属性-->
+                        <Combination Name="OutputRangeAttribute" Style="RANGE_ATTRIBUTE" AccessMode="RW" IsArray="false">
+                            <Filters>
+                                <Filter Name="OutputXoffset" ValueType="int" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                                <Filter Name="OutputYoffset" ValueType="int" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                                <Filter Name="OutputZoffset" ValueType="int" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                                <Filter Name="OutputXscale" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                                <Filter Name="OutputYscale" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                                <Filter Name="OutputZscale" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                            </Filters>
+                        </Combination>
+                        <!--RGBD属性-->
+                        <Combination Name="OutputRGBDInnerParam" Style="RGBD_InnerParam" AccessMode="RW" IsArray="false">
+                            <Filters>
+                                <!--深度图到rbg的变换-->
+                                <Combination Name="OutputDepth2Rgb" Style="Matrix4" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false">
+                                    <Filters>
+                                        <Filter Name="OutputDepth2Rgb0" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                                        <Filter Name="OutputDepth2Rgb1" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                                        <Filter Name="OutputDepth2Rgb2" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                                        <Filter Name="OutputDepth2Rgb3" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                                        <Filter Name="OutputDepth2Rgb4" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                                        <Filter Name="OutputDepth2Rgb5" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                                        <Filter Name="OutputDepth2Rgb6" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                                        <Filter Name="OutputDepth2Rgb7" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                                        <Filter Name="OutputDepth2Rgb8" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                                        <Filter Name="OutputDepth2Rgb9" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                                        <Filter Name="OutputDepth2Rgb10" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                                        <Filter Name="OutputDepth2Rgb11" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                                        <Filter Name="OutputDepth2Rgb12" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                                        <Filter Name="OutputDepth2Rgb13" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                                        <Filter Name="OutputDepth2Rgb14" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                                        <Filter Name="OutputDepth2Rgb15" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                                    </Filters>
+                                </Combination>
+                                <!--rbgd相机内参矩阵-->
+                                <Combination Name="OutputRgbCamMatrix" Style="Matrix3" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false">
+                                    <Filters>
+                                        <Filter Name="OutputRgbCamMatrix0" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                                        <Filter Name="OutputRgbCamMatrix1" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                                        <Filter Name="OutputRgbCamMatrix2" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                                        <Filter Name="OutputRgbCamMatrix3" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                                        <Filter Name="OutputRgbCamMatrix4" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                                        <Filter Name="OutputRgbCamMatrix5" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                                        <Filter Name="OutputRgbCamMatrix6" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                                        <Filter Name="OutputRgbCamMatrix7" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                                        <Filter Name="OutputRgbCamMatrix8" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                                    </Filters>
+                                </Combination>
+                                <!--rbgd相机畸变系数-->
+                                <Combination Name="OutputRgbDisCoeffs" Style="Array5" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false">
+                                    <Filters>
+                                        <Filter Name="OutputRgbDisCoeffs0" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                                        <Filter Name="OutputRgbDisCoeffs1" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                                        <Filter Name="OutputRgbDisCoeffs2" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                                        <Filter Name="OutputRgbDisCoeffs3" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                                        <Filter Name="OutputRgbDisCoeffs4" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                                    </Filters>
+                                </Combination>
+                                <!--depth相机畸变系数-->
+                                <Combination Name="OutputDepthDisCoeffs" Style="Array5" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false">
+                                    <Filters>
+                                        <Filter Name="OutputDepthDisCoeffs0" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                                        <Filter Name="OutputDepthDisCoeffs1" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                                        <Filter Name="OutputDepthDisCoeffs2" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                                        <Filter Name="OutputDepthDisCoeffs3" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                                        <Filter Name="OutputDepthDisCoeffs4" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                                    </Filters>
+                                </Combination>
+                            </Filters>
+                        </Combination>
+                    </Filters>
+                </Combination>
+            </Filters>
+        </Combination>
+        <Combination Name="Plane3D" Style="PLANE3D" AccessMode="RW">
+            <Filters>
+                <Filter Name="Plane_A" StructName="Plane_A" ValueType="float" IsForce="true" isShow="true" AccessMode="RW"/>
+                <Filter Name="Plane_B" StructName="Plane_B" ValueType="float" IsForce="true" isShow="true" AccessMode="RW"/>
+                <Filter Name="Plane_C" StructName="Plane_C" ValueType="float" IsForce="true" isShow="true" AccessMode="RW"/>
+                <Filter Name="Plane_D" StructName="Plane_D" ValueType="float" IsForce="true" isShow="true" AccessMode="RW"/>
+            </Filters>
+        </Combination>
+        <Combination Name="PathPoint3DAssemble" Style="PathPoint3D" AccessMode="RW">
+            <Filters>
+                <Combination Name="Path1Point" Style="POINT" AccessMode="RW">
+                    <Filters>
+                        <Filter Name="Path1PointX" ValueType="float" IsForce="true" IsShow="true" AccessMode="RO" IsArray="true"/>
+                        <Filter Name="Path1PointY" ValueType="float" IsForce="true" IsShow="true" AccessMode="RO" IsArray="true" />
+                    </Filters>
+                </Combination>
+                <Combination Name="Norm1Point" Style="POINT" AccessMode="RW">
+                    <Filters>
+                        <Filter Name="Path1NormX" ValueType="float" IsForce="true" IsShow="true" AccessMode="RO" IsArray="true" />
+                        <Filter Name="Path1NormY" ValueType="float" IsForce="true" IsShow="true" AccessMode="RO" IsArray="true" />
+                    </Filters>
+                </Combination>
+            </Filters>
+        </Combination>
+        <Combination Name="Parabolic" Style="PARACOE" AccessMode="RW">
+            <Filters>
+                <Filter Name="Para_A"  StructName="Para_A" ValueType="float" IsForce="true" isShow="true" AccessMode="RW"  IsArray = "true"/>
+                <Filter Name="Para_B"  StructName="Para_B" ValueType="float" IsForce="true" isShow="true" AccessMode="RW"  IsArray = "true"/>
+                <Filter Name="Para_C"  StructName="Para_C" ValueType="float" IsForce="true" isShow="true" AccessMode="RW"  IsArray = "true"/>
+            </Filters>
+        </Combination>
+        <Combination Name="RTVecMatrixOut" Style="Matrix3" AccessMode="RO">
+            <Filters>
+                <Filter Name="RTVecMatrixOut0" StructName="RTMatrixOut0" ValueType="double" IsForce="true" isShow="true" AccessMode="RO"/>
+                <Filter Name="RTVecMatrixOut1" StructName="RTMatrixOut1" ValueType="double" IsForce="true" isShow="true" AccessMode="RO"/>
+                <Filter Name="RTVecMatrixOut2" StructName="RTMatrixOut2" ValueType="double" IsForce="true" isShow="true" AccessMode="RO"/>
+                <Filter Name="RTVecMatrixOut3" StructName="RTMatrixOut3" ValueType="double" IsForce="true" isShow="true" AccessMode="RO"/>
+                <Filter Name="RTVecMatrixOut4" StructName="RTMatrixOut4" ValueType="double" IsForce="true" isShow="true" AccessMode="RO"/>
+                <Filter Name="RTVecMatrixOut5" StructName="RTMatrixOut5" ValueType="double" IsForce="true" isShow="true" AccessMode="RO"/>
+                <Filter Name="RTVecMatrixOut6" StructName="RTMatrixOut6" ValueType="double" IsForce="true" isShow="true" AccessMode="RO"/>
+                <Filter Name="RTVecMatrixOut7" StructName="RTMatrixOut7" ValueType="double" IsForce="true" isShow="true" AccessMode="RO"/>
+                <Filter Name="RTVecMatrixOut8" StructName="RTMatrixOut8" ValueType="double" IsForce="true" isShow="true" AccessMode="RO"/>
+            </Filters>
+        </Combination>
+        <Combination Name="Intersecting Line" Style="LINE3D" AccessMode="RW">
+            <Filters>
+                <Combination Name="LineStartPoint" Style="POINT3D" AccessMode="RW">
+                    <Filters>
+                        <Filter Name="LinePointStartX" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW">
+						</Filter>
+                        <Filter Name="LinePointStartY" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW">
+						</Filter>
+                        <Filter Name="LinePointStartZ" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW">
+						</Filter>
+                    </Filters>
+                </Combination>
+                <Combination Name="LineEndPoint" Style="POINT3D" AccessMode="RW">
+                    <Filters>
+                        <Filter Name="LinePointEndX" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW">
+						</Filter>
+                        <Filter Name="LinePointEndY" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW">
+						</Filter>
+                        <Filter Name="LinePointEndZ" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW">
+						</Filter>
+                    </Filters>
+                </Combination>
+            </Filters>
+        </Combination>
+        <Combination Name="3DPointCloudV2" Style="POINTCLOUD" AccessMode="RW" IsArray="true">
+            <!-- 注：新增结构体3DPointCloudV2-->
+            <Filters>
+                <Filter Name="Capacity" ValueType="int" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                <Filter Name="PntNum" ValueType="int" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                <Filter Name="NormalsNum" ValueType="int" IsForce="true" IsShow="false" AccessMode="RW" IsArray="true"/>
+                <Filter Name="ColorsNum" ValueType="int" IsForce="true" IsShow="false" AccessMode="RW" IsArray="true"/>
+                <!--3D点云-->
+                <Combination Name="PcdInputImageData" Style="IMAGE" AccessMode="RW" IsArray="true">
+                    <Filters>
+                        <Filter Name="PcdInputImage" ValueType="image" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                        <Filter Name="PcdInputWidth" ValueType="int" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true" />
+                        <Filter Name="PcdInputHeight" ValueType="int" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true" />
+                        <Filter Name="PcdInputPixelFormat" ValueType="int" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true" />
+                    </Filters>
+                </Combination>
+                <!--法向量+曲率-->
+                <Combination Name="NormalsInputImageData" Style="IMAGE" AccessMode="RW" IsArray="true">
+                    <Filters>
+                        <Filter Name="NormalsInputImage" ValueType="image" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                        <Filter Name="NormalsInputWidth" ValueType="int" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true" />
+                        <Filter Name="NormalsInputHeight" ValueType="int" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true" />
+                        <Filter Name="NormalsInputPixelFormat" ValueType="int" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true" />
+                    </Filters>
+                </Combination>
+                <!--rgb数据-->
+                <Combination Name="ColorsInputImageData" Style="IMAGE" AccessMode="RW" IsArray="true">
+                    <Filters>
+                        <Filter Name="ColorsInputImage" ValueType="image" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                        <Filter Name="ColorsInputWidth" ValueType="int" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true" />
+                        <Filter Name="ColorsInputHeight" ValueType="int" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true" />
+                        <Filter Name="ColorsInputPixelFormat" ValueType="int" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true" />
+                    </Filters>
+                </Combination>
+                <!--拓展信息-->
+                <Combination Name="ExtInfo" Style="PCDEXTINFO" AccessMode="RW" IsArray="true">
+                    <!-- 注：新增结构体PCDEXTINFO-->
+                    <Filters>
+                        <Combination Name="ExtInfoData" Style="ExtInfoData" AccessMode="RW" IsArray="true">
+                            <!-- 注：新增结构体NORM4-->
+                            <Filters>
+                                <Filter Name="CoorType" ValueType="int" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                                <Filter Name="FlagSize" ValueType="int" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                                <Filter Name="Length" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                                <Filter Name="Width" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                                <Filter Name="FlagHeight" ValueType="int" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                                <Filter Name="Height" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                                <Filter Name="FlagArea" ValueType="int" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                                <Filter Name="Area" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                                <Filter Name="FlagDensity" ValueType="int" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                                <Filter Name="Density" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                                <Filter Name="FlagVolume" ValueType="int" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                                <Filter Name="Volume" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                            </Filters>
+                        </Combination>
+                        <Filter Name="FlagCenter" ValueType="int" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                        <Combination Name="Center" Style="POINT3D" AccessMode="RW" IsArray="true">
+                            <Filters>
+                                <Filter Name="Center_X" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                                <Filter Name="Center_Y" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                                <Filter Name="Center_Z" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                            </Filters>
+                        </Combination>
+                        <Filter Name="FlagCvx" ValueType="int" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                        <Combination Name="CvxHull" Style="CVXHULL3D" AccessMode="RW" IsArray="true">
+                            <Filters>
+                                <Combination Name="CvxHull1" Style="CvxHull" AccessMode="RW" IsArray="true">
+                                    <!-- 注：新增结构体NORM4-->
+                                    <Filters>
+                                        <Filter Name="CvxHull1_X" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                                        <Filter Name="CvxHull1_Y" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                                        <Filter Name="CvxHull1_Z" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                                        <Filter Name="CvxHull2_X" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                                        <Filter Name="CvxHull2_Y" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                                        <Filter Name="CvxHull2_Z" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                                        <Filter Name="CvxHull3_X" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                                        <Filter Name="CvxHull3_Y" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                                        <Filter Name="CvxHull3_Z" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                                        <Filter Name="CvxHull4_X" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                                        <Filter Name="CvxHull4_Y" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                                        <Filter Name="CvxHull4_Z" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                                        <Filter Name="CvxHull5_X" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                                        <Filter Name="CvxHull5_Y" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                                        <Filter Name="CvxHull5_Z" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                                        <Filter Name="CvxHull6_X" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                                        <Filter Name="CvxHull6_Y" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                                        <Filter Name="CvxHull6_Z" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                                        <Filter Name="CvxHull7_X" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                                        <Filter Name="CvxHull7_Y" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                                        <Filter Name="CvxHull7_Z" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                                        <Filter Name="CvxHull8_X" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                                        <Filter Name="CvxHull8_Y" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                                        <Filter Name="CvxHull8_Z" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                                    </Filters>
+                                </Combination>
+                                <Combination Name="CvxHull2" Style="CvxHull" AccessMode="RW" IsArray="true">
+                                    <!-- 注：新增结构体NORM4-->
+                                    <Filters>
+                                        <Filter Name="CvxHull9_X" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                                        <Filter Name="CvxHull9_Y" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                                        <Filter Name="CvxHull9_Z" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                                        <Filter Name="CvxHull10_X" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                                        <Filter Name="CvxHull10_Y" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                                        <Filter Name="CvxHull10_Z" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                                        <Filter Name="CvxHull11_X" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                                        <Filter Name="CvxHull11_Y" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                                        <Filter Name="CvxHull11_Z" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                                        <Filter Name="CvxHull12_X" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                                        <Filter Name="CvxHull12_Y" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                                        <Filter Name="CvxHull12_Z" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                                        <Filter Name="CvxHull13_X" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                                        <Filter Name="CvxHull13_Y" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                                        <Filter Name="CvxHull13_Z" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                                        <Filter Name="CvxHull14_X" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                                        <Filter Name="CvxHull14_Y" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                                        <Filter Name="CvxHull14_Z" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                                        <Filter Name="CvxHull15_X" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                                        <Filter Name="CvxHull15_Y" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                                        <Filter Name="CvxHull15_Z" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                                        <Filter Name="CvxHull16_X" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                                        <Filter Name="CvxHull16_Y" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                                        <Filter Name="CvxHull16_Z" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                                    </Filters>
+                                </Combination>
+                            </Filters>
+                        </Combination>
+                        <Filter Name="CvxPntNum" ValueType="int" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                        <!--外接矩-->
+                        <Filter Name="FlagRect" ValueType="int" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                        <Combination Name="RectPt" Style="RECTPT3D" AccessMode="RW" IsArray="true">
+                            <Filters>
+                                <Filter Name="RectPt1_X" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                                <Filter Name="RectPt1_Y" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                                <Filter Name="RectPt1_Z" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                                <Filter Name="RectPt2_X" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                                <Filter Name="RectPt2_Y" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                                <Filter Name="RectPt2_Z" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                                <Filter Name="RectPt3_X" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                                <Filter Name="RectPt3_Y" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                                <Filter Name="RectPt3_Z" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                                <Filter Name="RectPt4_X" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                                <Filter Name="RectPt4_Y" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                                <Filter Name="RectPt4_Z" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                            </Filters>
+                        </Combination>
+                        <Filter Name="FlagRectRat" ValueType="int" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                        <Filter Name="RectRat" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                        <!--平面方程-->
+                        <Filter Name="FlagPlane" ValueType="int" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                        <Combination Name="PlaneCoe" Style="PLANE3D" AccessMode="RW" IsArray="false">
+                            <!--注：新增3D平面参数PLANECOE-->
+                            <Filters>
+                                <Filter Name="PlaneCoe_a" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                                <Filter Name="PlaneCoe_b" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                                <Filter Name="PlaneCoe_c" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                                <Filter Name="PlaneCoe_d" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                            </Filters>
+                        </Combination>
+                        <!--法向量-->
+                        <Filter Name="FlagNormal" ValueType="int" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                        <Combination Name="PcdNormal" Style="POINT3D" AccessMode="RW" IsArray="true">
+                            <!--注：新增点向量信息POINT3D-->
+                            <Filters>
+                                <Filter Name="PcdNormal_X" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                                <Filter Name="PcdNormal_Y" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                                <Filter Name="PcdNormal_Z" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                            </Filters>
+                        </Combination>
+                        <!--坐标范围-->
+                        <Filter Name="FlagRange" ValueType="int" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                        <Combination Name="Range" Style="BOX3D" AccessMode="RW" IsArray="true">
+                            <!--注：新增无角度包围盒BOX3D-->
+                            <Filters>
+                                <Filter Name="RangeMin_X" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                                <Filter Name="RangeMin_Y" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                                <Filter Name="RangeMin_Z" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                                <Filter Name="RangeMax_X" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                                <Filter Name="RangeMax_Y" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                                <Filter Name="RangeMax_Z" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                            </Filters>
+                        </Combination>
+                        <!--包围盒-->
+                        <Filter Name="FlagBbox" ValueType="int" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                        <Combination Name="Bbox" Style="BBOX3D" AccessMode="RW" IsArray="true">
+                            <!--注：3D包围盒角点-->
+                            <Filters>
+                                <Filter Name="Bbox1_X" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                                <Filter Name="Bbox1_Y" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                                <Filter Name="Bbox1_Z" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                                <Filter Name="Bbox2_X" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                                <Filter Name="Bbox2_Y" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                                <Filter Name="Bbox2_Z" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                                <Filter Name="Bbox3_X" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                                <Filter Name="Bbox3_Y" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                                <Filter Name="Bbox3_Z" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                                <Filter Name="Bbox4_X" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                                <Filter Name="Bbox4_Y" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                                <Filter Name="Bbox4_Z" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                                <Filter Name="Bbox5_X" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                                <Filter Name="Bbox5_Y" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                                <Filter Name="Bbox5_Z" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                                <Filter Name="Bbox6_X" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                                <Filter Name="Bbox6_Y" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                                <Filter Name="Bbox6_Z" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                                <Filter Name="Bbox7_X" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                                <Filter Name="Bbox7_Y" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                                <Filter Name="Bbox7_Z" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                                <Filter Name="Bbox8_X" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                                <Filter Name="Bbox8_Y" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                                <Filter Name="Bbox8_Z" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                            </Filters>
+                        </Combination>
+                        <!--内切圆-->
+                        <Filter Name="FlagIncircle" ValueType="int" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                        <Combination Name="IncircleCenter" Style="POINT3D" AccessMode="RW" IsArray="true">
+                            <Filters>
+                                <Filter Name="IncircleCenter_X" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                                <Filter Name="IncircleCenter_Y" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                                <Filter Name="IncircleCenter_Z" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                            </Filters>
+                        </Combination>
+                        <Filter Name="LongAxis" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                        <Filter Name="ShortAxis" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                        <!--外接圆-->
+                        <Filter Name="FlagOutcircle" ValueType="int" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                        <Combination Name="OutcircleCenter" Style="POINT3D" AccessMode="RW" IsArray="true">
+                            <Filters>
+                                <Filter Name="OutcircleCenter_X" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                                <Filter Name="OutcircleCenter_Y" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                                <Filter Name="OutcircleCenter_Z" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                            </Filters>
+                        </Combination>
+                        <Filter Name="OutcircleRadius" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                        <Filter Name="FlagPose" ValueType="int" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                        <Combination Name="Pose" Style="Matrix4" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true">
+                            <Filters>
+                                <Filter Name="Pose0" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                                <Filter Name="Pose1" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                                <Filter Name="Pose2" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                                <Filter Name="Pose3" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                                <Filter Name="Pose4" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                                <Filter Name="Pose5" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                                <Filter Name="Pose6" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                                <Filter Name="Pose7" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                                <Filter Name="Pose8" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                                <Filter Name="Pose9" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                                <Filter Name="Pose10" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                                <Filter Name="Pose11" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                                <Filter Name="Pose12" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                                <Filter Name="Pose13" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                                <Filter Name="Pose14" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                                <Filter Name="Pose15" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                            </Filters>
+                        </Combination>
+                        <Filter Name="FlagClass" ValueType="int" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                        <Filter Name="ClassType" ValueType="int" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                        <Filter Name="FlagDimension" ValueType="int" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                        <Filter Name="DimensionScale" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                    </Filters>
+                </Combination>
+            </Filters>
+        </Combination>
+        <!--点云拓展信息-->
+        <!--拓展信息-->
+        <Combination Name="ExtInfo" Style="PCDEXTINFO" AccessMode="RW" IsArray="true">
+            <!-- 注：新增结构体PCDEXTINFO-->
+            <Filters>
+                <Combination Name="ExtInfoData" Style="ExtInfoData" AccessMode="RW" IsArray="true">
+                    <!-- 注：新增结构体POINT3D-->
+                    <Filters>
+                        <Filter Name="CoorType" ValueType="int" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                        <Filter Name="FlagSize" ValueType="int" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                        <Filter Name="Length" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                        <Filter Name="Width" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                        <Filter Name="FlagHeight" ValueType="int" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                        <Filter Name="Height" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                        <Filter Name="FlagArea" ValueType="int" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                        <Filter Name="Area" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                        <Filter Name="FlagDensity" ValueType="int" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                        <Filter Name="Density" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                        <Filter Name="FlagVolume" ValueType="int" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                        <Filter Name="Volume" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                    </Filters>
+                </Combination>
+                <Filter Name="FlagCenter" ValueType="int" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                <Combination Name="Center" Style="POINT3D" AccessMode="RW" IsArray="true">
+                    <Filters>
+                        <Filter Name="Center_X" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                        <Filter Name="Center_Y" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                        <Filter Name="Center_Z" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                    </Filters>
+                </Combination>
+                <Filter Name="FlagCvx" ValueType="int" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                <Combination Name="CvxHull" Style="CVXHULL3D" AccessMode="RW" IsArray="true">
+                    <Filters>
+                        <Combination Name="CvxHull1" Style="CvxHull" AccessMode="RW" IsArray="true">
+                            <!-- 注：新增结构体POINT3D-->
+                            <Filters>
+                                <Filter Name="CvxHull1_X" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                                <Filter Name="CvxHull1_Y" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                                <Filter Name="CvxHull1_Z" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                                <Filter Name="CvxHull2_X" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                                <Filter Name="CvxHull2_Y" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                                <Filter Name="CvxHull2_Z" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                                <Filter Name="CvxHull3_X" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                                <Filter Name="CvxHull3_Y" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                                <Filter Name="CvxHull3_Z" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                                <Filter Name="CvxHull4_X" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                                <Filter Name="CvxHull4_Y" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                                <Filter Name="CvxHull4_Z" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                                <Filter Name="CvxHull5_X" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                                <Filter Name="CvxHull5_Y" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                                <Filter Name="CvxHull5_Z" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                                <Filter Name="CvxHull6_X" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                                <Filter Name="CvxHull6_Y" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                                <Filter Name="CvxHull6_Z" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                                <Filter Name="CvxHull7_X" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                                <Filter Name="CvxHull7_Y" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                                <Filter Name="CvxHull7_Z" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                                <Filter Name="CvxHull8_X" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                                <Filter Name="CvxHull8_Y" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                                <Filter Name="CvxHull8_Z" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                            </Filters>
+                        </Combination>
+                        <Combination Name="CvxHull2" Style="CvxHull" AccessMode="RW" IsArray="true">
+                            <!-- 注：新增结构体POINT3D-->
+                            <Filters>
+                                <Filter Name="CvxHull9_X" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                                <Filter Name="CvxHull9_Y" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                                <Filter Name="CvxHull9_Z" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                                <Filter Name="CvxHull10_X" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                                <Filter Name="CvxHull10_Y" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                                <Filter Name="CvxHull10_Z" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                                <Filter Name="CvxHull11_X" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                                <Filter Name="CvxHull11_Y" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                                <Filter Name="CvxHull11_Z" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                                <Filter Name="CvxHull12_X" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                                <Filter Name="CvxHull12_Y" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                                <Filter Name="CvxHull12_Z" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                                <Filter Name="CvxHull13_X" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                                <Filter Name="CvxHull13_Y" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                                <Filter Name="CvxHull13_Z" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                                <Filter Name="CvxHull14_X" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                                <Filter Name="CvxHull14_Y" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                                <Filter Name="CvxHull14_Z" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                                <Filter Name="CvxHull15_X" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                                <Filter Name="CvxHull15_Y" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                                <Filter Name="CvxHull15_Z" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                                <Filter Name="CvxHull16_X" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                                <Filter Name="CvxHull16_Y" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                                <Filter Name="CvxHull16_Z" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                            </Filters>
+                        </Combination>
+                    </Filters>
+                </Combination>
+                <Filter Name="CvxPntNum" ValueType="int" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                <!--外接矩-->
+                <Filter Name="FlagRect" ValueType="int" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                <Combination Name="RectPt" Style="RECTPT3D" AccessMode="RW" IsArray="true">
+                    <Filters>
+                        <Filter Name="RectPt1_X" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                        <Filter Name="RectPt1_Y" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                        <Filter Name="RectPt1_Z" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                        <Filter Name="RectPt2_X" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                        <Filter Name="RectPt2_Y" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                        <Filter Name="RectPt2_Z" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                        <Filter Name="RectPt3_X" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                        <Filter Name="RectPt3_Y" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                        <Filter Name="RectPt3_Z" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                        <Filter Name="RectPt4_X" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                        <Filter Name="RectPt4_Y" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                        <Filter Name="RectPt4_Z" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                    </Filters>
+                </Combination>
+                <Filter Name="FlagRectRat" ValueType="int" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                <Filter Name="RectRat" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                <!--平面方程-->
+                <Filter Name="FlagPlane" ValueType="int" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                <Combination Name="PlaneCoe" Style="PLANE3D" AccessMode="RW" IsArray="false">
+                    <!--注：新增3D平面参数PLANECOE-->
+                    <Filters>
+                        <Filter Name="PlaneCoe_a" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                        <Filter Name="PlaneCoe_b" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                        <Filter Name="PlaneCoe_c" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                        <Filter Name="PlaneCoe_d" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                    </Filters>
+                </Combination>
+                <!--法向量-->
+                <Filter Name="FlagNormal" ValueType="int" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                <Combination Name="PcdNormal" Style="POINT3D" AccessMode="RW" IsArray="true">
+                    <!--注：新增点向量信息POINT3D-->
+                    <Filters>
+                        <Filter Name="PcdNormal_X" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                        <Filter Name="PcdNormal_Y" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                        <Filter Name="PcdNormal_Z" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                    </Filters>
+                </Combination>
+                <!--坐标范围-->
+                <Filter Name="FlagRange" ValueType="int" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                <Combination Name="Range" Style="BOX3D" AccessMode="RW" IsArray="true">
+                    <!--注：新增无角度包围盒BOX3D-->
+                    <Filters>
+                        <Filter Name="RangeMin_X" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                        <Filter Name="RangeMin_Y" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                        <Filter Name="RangeMin_Z" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                        <Filter Name="RangeMax_X" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                        <Filter Name="RangeMax_Y" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                        <Filter Name="RangeMax_Z" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                    </Filters>
+                </Combination>
+                <!--包围盒-->
+                <Filter Name="FlagBbox" ValueType="int" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                <Combination Name="Bbox" Style="BBOX3D" AccessMode="RW" IsArray="true">
+                    <!--注：3D包围盒角点-->
+                    <Filters>
+                        <Filter Name="Bbox1_X" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                        <Filter Name="Bbox1_Y" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                        <Filter Name="Bbox1_Z" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                        <Filter Name="Bbox2_X" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                        <Filter Name="Bbox2_Y" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                        <Filter Name="Bbox2_Z" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                        <Filter Name="Bbox3_X" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                        <Filter Name="Bbox3_Y" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                        <Filter Name="Bbox3_Z" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                        <Filter Name="Bbox4_X" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                        <Filter Name="Bbox4_Y" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                        <Filter Name="Bbox4_Z" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                        <Filter Name="Bbox5_X" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                        <Filter Name="Bbox5_Y" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                        <Filter Name="Bbox5_Z" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                        <Filter Name="Bbox6_X" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                        <Filter Name="Bbox6_Y" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                        <Filter Name="Bbox6_Z" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                        <Filter Name="Bbox7_X" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                        <Filter Name="Bbox7_Y" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                        <Filter Name="Bbox7_Z" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                        <Filter Name="Bbox8_X" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                        <Filter Name="Bbox8_Y" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                        <Filter Name="Bbox8_Z" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                    </Filters>
+                </Combination>
+                <!--内切圆-->
+                <Filter Name="FlagIncircle" ValueType="int" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                <Combination Name="IncircleCenter" Style="POINT3D" AccessMode="RW" IsArray="true">
+                    <Filters>
+                        <Filter Name="IncircleCenter_X" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                        <Filter Name="IncircleCenter_Y" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                        <Filter Name="IncircleCenter_Z" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                    </Filters>
+                </Combination>
+                <Filter Name="LongAxis" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                <Filter Name="ShortAxis" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                <!--外接圆-->
+                <Filter Name="FlagOutcircle" ValueType="int" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                <Combination Name="OutcircleCenter" Style="POINT3D" AccessMode="RW" IsArray="true">
+                    <Filters>
+                        <Filter Name="OutcircleCenter_X" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                        <Filter Name="OutcircleCenter_Y" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                        <Filter Name="OutcircleCenter_Z" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                    </Filters>
+                </Combination>
+                <Filter Name="OutcircleRadius" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                <Filter Name="FlagPose" ValueType="int" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                <Combination Name="Pose" Style="Matrix4" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true">
+                    <Filters>
+                        <Filter Name="Pose0" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                        <Filter Name="Pose1" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                        <Filter Name="Pose2" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                        <Filter Name="Pose3" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                        <Filter Name="Pose4" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                        <Filter Name="Pose5" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                        <Filter Name="Pose6" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                        <Filter Name="Pose7" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                        <Filter Name="Pose8" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                        <Filter Name="Pose9" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                        <Filter Name="Pose10" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                        <Filter Name="Pose11" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                        <Filter Name="Pose12" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                        <Filter Name="Pose13" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                        <Filter Name="Pose14" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                        <Filter Name="Pose15" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                    </Filters>
+                </Combination>
+                <Filter Name="FlagClass" ValueType="int" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                <Filter Name="ClassType" ValueType="int" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                <Filter Name="FlagDimension" ValueType="int" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                <Filter Name="DimensionScale" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+            </Filters>
+        </Combination>
+        <Combination Name="ExtInfoData" Style="ExtInfoData" AccessMode="RW" IsArray="true">
+            <!-- 注：新增结构体POINT3D-->
+            <Filters>
+                <Filter Name="CoorType" ValueType="int" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                <Filter Name="FlagSize" ValueType="int" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                <Filter Name="Length" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                <Filter Name="Width" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                <Filter Name="FlagHeight" ValueType="int" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                <Filter Name="Height" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                <Filter Name="FlagArea" ValueType="int" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                <Filter Name="Area" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                <Filter Name="FlagDensity" ValueType="int" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                <Filter Name="Density" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                <Filter Name="FlagVolume" ValueType="int" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                <Filter Name="Volume" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+            </Filters>
+        </Combination>
+        <Combination Name="PcdNormal" Style="POINT3D" AccessMode="RW" IsArray="true">
+            <!--注：新增点向量信息POINT3D-->
+            <Filters>
+                <Filter Name="PcdNormal_X" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                <Filter Name="PcdNormal_Y" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                <Filter Name="PcdNormal_Z" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+            </Filters>
+        </Combination>
+        <Combination Name="Range" Style="BOX3D" AccessMode="RW" IsArray="true">
+            <!--注：新增无角度包围盒BOX3D-->
+            <Filters>
+                <Filter Name="RangeMin_X" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                <Filter Name="RangeMin_Y" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                <Filter Name="RangeMin_Z" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                <Filter Name="RangeMax_X" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                <Filter Name="RangeMax_Y" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                <Filter Name="RangeMax_Z" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+            </Filters>
+        </Combination>
+        <Combination Name="InputRobotVisionParam" Style="ROBOTVISION"  IsShow="true" AccessMode="RW">
+            <!-- 注：新增结构体ROBOTVISION-->
+            <Filters>
+                <Filter Name="CameraCalibFlag" ValueType="int" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                <!-- RGB相机内参-->
+                <Combination Name="RGBInstrinc" Style="INSTRINC" AccessMode="RW" IsArray="false">
+                    <!-- 注：新增结构体INSTRINC-->
+                    <Filters>
+                        <Filter Name="RGBInstrincFx" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                        <Filter Name="RGBInstrincFy" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                        <Filter Name="RGBInstrincCx" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                        <Filter Name="RGBInstrincCy" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                        <Filter Name="RGBInstrincDistort" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                        <Filter Name="RGBInstrincFlagDistort" ValueType="int"   IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                    </Filters>
+                </Combination>
+                <!-- 深度相机内参-->
+                <Combination Name="DepthInstrinc" Style="INSTRINC" AccessMode="RW" IsArray="false">
+                    <Filters>
+                        <Filter Name="DepthInstrincFx" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                        <Filter Name="DepthInstrincFy" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                        <Filter Name="DepthInstrincCx" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                        <Filter Name="DepthInstrincCy" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                        <Filter Name="DepthInstrincDistort" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+                        <Filter Name="DepthInstrincFlagDistort" ValueType="int"   IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                    </Filters>
+                </Combination>
+                <!-- RGB相机分辨率-->
+                <Combination Name="RgbImgSize" Style="SIZE_I" AccessMode="RW" IsArray="false">
+                    <!-- 注：新增结构体SIZE_I-->
+                    <Filters>
+                        <Filter Name="RgbWidth" ValueType="int" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                        <Filter Name="RgbHeight" ValueType="int" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                    </Filters>
+                </Combination>
+                <!--深度相机分辨率-->
+                <Combination Name="DepthImgSize" Style="SIZE_I" AccessMode="RW" IsArray="false">
+                    <Filters>
+                        <Filter Name="DepthWidth" ValueType="int" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                        <Filter Name="DepthHeight" ValueType="int" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                    </Filters>
+                </Combination>
+                <!-- RGB相机到深度相机的变换-->
+                <Combination Name="PcdRgb2Depth" Style="Matrix4"  IsForce="true" IsShow="true" AccessMode="RW" IsArray="false">
+                    <Filters>
+                        <Filter Name="PcdRgb2Depth0" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                        <Filter Name="PcdRgb2Depth1" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                        <Filter Name="PcdRgb2Depth2" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                        <Filter Name="PcdRgb2Depth3" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                        <Filter Name="PcdRgb2Depth4" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                        <Filter Name="PcdRgb2Depth5" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                        <Filter Name="PcdRgb2Depth6" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                        <Filter Name="PcdRgb2Depth7" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                        <Filter Name="PcdRgb2Depth8" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                        <Filter Name="PcdRgb2Depth9" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                        <Filter Name="PcdRgb2Depth10" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                        <Filter Name="PcdRgb2Depth11" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                        <Filter Name="PcdRgb2Depth12" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                        <Filter Name="PcdRgb2Depth13" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                        <Filter Name="PcdRgb2Depth14" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                        <Filter Name="PcdRgb2Depth15" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                    </Filters>
+                </Combination>
+                <!--深度相机到RGB相机的变换-->
+                <Combination Name="PcdDepth2Rgb" Style="Matrix4" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false">
+                    <Filters>
+                        <Filter Name="PcdDepth2Rgb0" ValueType="double"  IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                        <Filter Name="PcdDepth2Rgb1" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                        <Filter Name="PcdDepth2Rgb2" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                        <Filter Name="PcdDepth2Rgb3" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                        <Filter Name="PcdDepth2Rgb4" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                        <Filter Name="PcdDepth2Rgb5" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                        <Filter Name="PcdDepth2Rgb6" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                        <Filter Name="PcdDepth2Rgb7" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                        <Filter Name="PcdDepth2Rgb8" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                        <Filter Name="PcdDepth2Rgb9" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                        <Filter Name="PcdDepth2Rgb10" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                        <Filter Name="PcdDepth2Rgb11" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                        <Filter Name="PcdDepth2Rgb12" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                        <Filter Name="PcdDepth2Rgb13" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                        <Filter Name="PcdDepth2Rgb14" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                        <Filter Name="PcdDepth2Rgb15" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                    </Filters>
+                </Combination>
+                <Filter Name="FlagMultiCameraCalib" ValueType="int" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                <!--当前RGB相机到主RGB相机的变换-->
+                <Combination Name="RgbToMajorRgb" Style="Matrix4" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false">
+                    <Filters>
+                        <Filter Name="RgbToMajorRgb0" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                        <Filter Name="RgbToMajorRgb1" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                        <Filter Name="RgbToMajorRgb2" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                        <Filter Name="RgbToMajorRgb3" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                        <Filter Name="RgbToMajorRgb4" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                        <Filter Name="RgbToMajorRgb5" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                        <Filter Name="RgbToMajorRgb6" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                        <Filter Name="RgbToMajorRgb7" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                        <Filter Name="RgbToMajorRgb8" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                        <Filter Name="RgbToMajorRgb9" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                        <Filter Name="RgbToMajorRgb10" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                        <Filter Name="RgbToMajorRgb11" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                        <Filter Name="RgbToMajorRgb12" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                        <Filter Name="RgbToMajorRgb13" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                        <Filter Name="RgbToMajorRgb14" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                        <Filter Name="RgbToMajorRgb15" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                    </Filters>
+                </Combination>
+                <!--当前深度相机到主深度相机的变换-->
+                <Combination Name="DepthToMajorDepth" Style="Matrix4" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false">
+                    <Filters>
+                        <Filter Name="DepthToMajorDepth0" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                        <Filter Name="DepthToMajorDepth1" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                        <Filter Name="DepthToMajorDepth2" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                        <Filter Name="DepthToMajorDepth3" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                        <Filter Name="DepthToMajorDepth4" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                        <Filter Name="DepthToMajorDepth5" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                        <Filter Name="DepthToMajorDepth6" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                        <Filter Name="DepthToMajorDepth7" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                        <Filter Name="DepthToMajorDepth8" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                        <Filter Name="DepthToMajorDepth9" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                        <Filter Name="DepthToMajorDepth10" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                        <Filter Name="DepthToMajorDepth11" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                        <Filter Name="DepthToMajorDepth12" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                        <Filter Name="DepthToMajorDepth13" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                        <Filter Name="DepthToMajorDepth14" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                        <Filter Name="DepthToMajorDepth15" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                    </Filters>
+                </Combination>
+                <Filter Name="FlagRobotCalib" ValueType="int" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                <Filter Name="RobotHecType" ValueType="int" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                <!--机器人法兰到RGB相机的变换(EIH)-->
+                <Combination Name="ToolToRgb" Style="Matrix4" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false">
+                    <Filters>
+                        <Filter Name="ToolToRgb0" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                        <Filter Name="ToolToRgb1" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                        <Filter Name="ToolToRgb2" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                        <Filter Name="ToolToRgb3" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                        <Filter Name="ToolToRgb4" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                        <Filter Name="ToolToRgb5" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                        <Filter Name="ToolToRgb6" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                        <Filter Name="ToolToRgb7" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                        <Filter Name="ToolToRgb8" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                        <Filter Name="ToolToRgb9" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                        <Filter Name="ToolToRgb10" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                        <Filter Name="ToolToRgb11" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                        <Filter Name="ToolToRgb12" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                        <Filter Name="ToolToRgb13" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                        <Filter Name="ToolToRgb14" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                        <Filter Name="ToolToRgb15" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                    </Filters>
+                </Combination>
+                <!--机器人到RGB相机的变换(ETH)-->
+                <Combination Name="RobotToRgb" Style="Matrix4" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false">
+                    <Filters>
+                        <Filter Name="RobotToRgb0" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                        <Filter Name="RobotToRgb1" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                        <Filter Name="RobotToRgb2" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                        <Filter Name="RobotToRgb3" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                        <Filter Name="RobotToRgb4" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                        <Filter Name="RobotToRgb5" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                        <Filter Name="RobotToRgb6" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                        <Filter Name="RobotToRgb7" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                        <Filter Name="RobotToRgb8" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                        <Filter Name="RobotToRgb9" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                        <Filter Name="RobotToRgb10" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                        <Filter Name="RobotToRgb11" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                        <Filter Name="RobotToRgb12" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                        <Filter Name="RobotToRgb13" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                        <Filter Name="RobotToRgb14" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                        <Filter Name="RobotToRgb15" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                    </Filters>
+                </Combination>
+                <!--RGB相机到机器人的变换-->
+                <Combination Name="RgbToRobot" Style="Matrix4" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false">
+                    <Filters>
+                        <Filter Name="RgbToRobot0" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                        <Filter Name="RgbToRobot1" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                        <Filter Name="RgbToRobot2" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                        <Filter Name="RgbToRobot3" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                        <Filter Name="RgbToRobot4" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                        <Filter Name="RgbToRobot5" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                        <Filter Name="RgbToRobot6" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                        <Filter Name="RgbToRobot7" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                        <Filter Name="RgbToRobot8" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                        <Filter Name="RgbToRobot9" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                        <Filter Name="RgbToRobot10" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                        <Filter Name="RgbToRobot11" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                        <Filter Name="RgbToRobot12" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                        <Filter Name="RgbToRobot13" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                        <Filter Name="RgbToRobot14" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                        <Filter Name="RgbToRobot15" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                    </Filters>
+                </Combination>
+                <!--机器人到深度相机的变换-->
+                <Combination Name="RobotToDepth" Style="Matrix4" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false">
+                    <Filters>
+                        <Filter Name="RobotToDepth0" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                        <Filter Name="RobotToDepth1" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                        <Filter Name="RobotToDepth2" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                        <Filter Name="RobotToDepth3" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                        <Filter Name="RobotToDepth4" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                        <Filter Name="RobotToDepth5" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                        <Filter Name="RobotToDepth6" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                        <Filter Name="RobotToDepth7" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                        <Filter Name="RobotToDepth8" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                        <Filter Name="RobotToDepth9" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                        <Filter Name="RobotToDepth10" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                        <Filter Name="RobotToDepth11" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                        <Filter Name="RobotToDepth12" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                        <Filter Name="RobotToDepth13" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                        <Filter Name="RobotToDepth14" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                        <Filter Name="RobotToDepth15" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                    </Filters>
+                </Combination>
+                <!--深度相机到机器人的变换-->
+                <Combination Name="DepthToRobot" Style="Matrix4" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false">
+                    <Filters>
+                        <Filter Name="DepthToRobot0" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                        <Filter Name="DepthToRobot1" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                        <Filter Name="DepthToRobot2" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                        <Filter Name="DepthToRobot3" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                        <Filter Name="DepthToRobot4" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                        <Filter Name="DepthToRobot5" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                        <Filter Name="DepthToRobot6" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                        <Filter Name="DepthToRobot7" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                        <Filter Name="DepthToRobot8" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                        <Filter Name="DepthToRobot9" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                        <Filter Name="DepthToRobot10" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                        <Filter Name="DepthToRobot11" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                        <Filter Name="DepthToRobot12" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                        <Filter Name="DepthToRobot13" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                        <Filter Name="DepthToRobot14" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                        <Filter Name="DepthToRobot15" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                    </Filters>
+                </Combination>
+                <!--机器人法兰位姿(EIH时使用)-->
+                <Combination Name="ToolToRobot" Style="Matrix4" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false">
+                    <Filters>
+                        <Filter Name="ToolToRobot0" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                        <Filter Name="ToolToRobot1" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                        <Filter Name="ToolToRobot2" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                        <Filter Name="ToolToRobot3" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                        <Filter Name="ToolToRobot4" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                        <Filter Name="ToolToRobot5" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                        <Filter Name="ToolToRobot6" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                        <Filter Name="ToolToRobot7" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                        <Filter Name="ToolToRobot8" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                        <Filter Name="ToolToRobot9" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                        <Filter Name="ToolToRobot10" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                        <Filter Name="ToolToRobot11" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                        <Filter Name="ToolToRobot12" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                        <Filter Name="ToolToRobot13" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                        <Filter Name="ToolToRobot14" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                        <Filter Name="ToolToRobot15" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                    </Filters>
+                </Combination>
+                <Filter Name="FlagWorkPlane" ValueType="int" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                <!--工作台到RGB相机变换-->
+                <Combination Name="WorkToRgb" Style="Matrix4" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false">
+                    <Filters>
+                        <Filter Name="WorkToRgb0" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                        <Filter Name="WorkToRgb1" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                        <Filter Name="WorkToRgb2" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                        <Filter Name="WorkToRgb3" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                        <Filter Name="WorkToRgb4" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                        <Filter Name="WorkToRgb5" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                        <Filter Name="WorkToRgb6" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                        <Filter Name="WorkToRgb7" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                        <Filter Name="WorkToRgb8" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                        <Filter Name="WorkToRgb9" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                        <Filter Name="WorkToRgb10" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                        <Filter Name="WorkToRgb11" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                        <Filter Name="WorkToRgb12" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                        <Filter Name="WorkToRgb13" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                        <Filter Name="WorkToRgb14" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                        <Filter Name="WorkToRgb15" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                    </Filters>
+                </Combination>
+                <!--RGB相机到工作台变换-->
+                <Combination Name="RgbToWork" Style="Matrix4" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false">
+                    <Filters>
+                        <Filter Name="RgbToWork0" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                        <Filter Name="RgbToWork1" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                        <Filter Name="RgbToWork2" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                        <Filter Name="RgbToWork3" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                        <Filter Name="RgbToWork4" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                        <Filter Name="RgbToWork5" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                        <Filter Name="RgbToWork6" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                        <Filter Name="RgbToWork7" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                        <Filter Name="RgbToWork8" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                        <Filter Name="RgbToWork9" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                        <Filter Name="RgbToWork10" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                        <Filter Name="RgbToWork11" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                        <Filter Name="RgbToWork12" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                        <Filter Name="RgbToWork13" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                        <Filter Name="RgbToWork14" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                        <Filter Name="RgbToWork15" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                    </Filters>
+                </Combination>
+                <!--工作台到深度相机变换-->
+                <Combination Name="WorkToDepth" Style="Matrix4" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false">
+                    <Filters>
+                        <Filter Name="WorkToDepth0" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                        <Filter Name="WorkToDepth1" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                        <Filter Name="WorkToDepth2" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                        <Filter Name="WorkToDepth3" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                        <Filter Name="WorkToDepth4" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                        <Filter Name="WorkToDepth5" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                        <Filter Name="WorkToDepth6" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                        <Filter Name="WorkToDepth7" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                        <Filter Name="WorkToDepth8" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                        <Filter Name="WorkToDepth9" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                        <Filter Name="WorkToDepth10" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                        <Filter Name="WorkToDepth11" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                        <Filter Name="WorkToDepth12" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                        <Filter Name="WorkToDepth13" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                        <Filter Name="WorkToDepth14" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                        <Filter Name="WorkToDepth15" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                    </Filters>
+                </Combination>
+                <!--深度相机到工作台变换-->
+                <Combination Name="DepthToWork" Style="Matrix4" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false">
+                    <Filters>
+                        <Filter Name="DepthToWork0" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                        <Filter Name="DepthToWork1" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                        <Filter Name="DepthToWork2" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                        <Filter Name="DepthToWork3" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                        <Filter Name="DepthToWork4" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                        <Filter Name="DepthToWork5" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                        <Filter Name="DepthToWork6" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                        <Filter Name="DepthToWork7" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                        <Filter Name="DepthToWork8" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                        <Filter Name="DepthToWork9" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                        <Filter Name="DepthToWork10" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                        <Filter Name="DepthToWork11" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                        <Filter Name="DepthToWork12" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                        <Filter Name="DepthToWork13" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                        <Filter Name="DepthToWork14" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                        <Filter Name="DepthToWork15" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                    </Filters>
+                </Combination>
+                <!--工作台到机器人变换-->
+                <Combination Name="WorkToRobot" Style="Matrix4" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false">
+                    <Filters>
+                        <Filter Name="WorkToRobot0" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                        <Filter Name="WorkToRobot1" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                        <Filter Name="WorkToRobot2" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                        <Filter Name="WorkToRobot3" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                        <Filter Name="WorkToRobot4" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                        <Filter Name="WorkToRobot5" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                        <Filter Name="WorkToRobot6" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                        <Filter Name="WorkToRobot7" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                        <Filter Name="WorkToRobot8" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                        <Filter Name="WorkToRobot9" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                        <Filter Name="WorkToRobot10" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                        <Filter Name="WorkToRobot11" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                        <Filter Name="WorkToRobot12" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                        <Filter Name="WorkToRobot13" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                        <Filter Name="WorkToRobot14" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                        <Filter Name="WorkToRobot15" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                    </Filters>
+                </Combination>
+                <!--机器人到工作台变换-->
+                <Combination Name="RobotToWork" Style="Matrix4" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false">
+                    <Filters>
+                        <Filter Name="RobotToWork0" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                        <Filter Name="RobotToWork1" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                        <Filter Name="RobotToWork2" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                        <Filter Name="RobotToWork3" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                        <Filter Name="RobotToWork4" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                        <Filter Name="RobotToWork5" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                        <Filter Name="RobotToWork6" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                        <Filter Name="RobotToWork7" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                        <Filter Name="RobotToWork8" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                        <Filter Name="RobotToWork9" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                        <Filter Name="RobotToWork10" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                        <Filter Name="RobotToWork11" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                        <Filter Name="RobotToWork12" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                        <Filter Name="RobotToWork13" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                        <Filter Name="RobotToWork14" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                        <Filter Name="RobotToWork15" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                    </Filters>
+                </Combination>
+            </Filters>
+        </Combination>
+        <Combination Name="PoseInfo" Style="POSEINFO" AccessMode="RW" IsArray="false">
+            <!-- 注：新增结构体POSEINFO-->
+            <Filters>
+                <Filter Name="PoseType" ValueType="int" IsForce="true" isShow="true" AccessMode="RW" IsArray="false"/>
+                <Filter Name="PoseCoorType" ValueType="int" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                <!--欧拉/旋转向量位姿-->
+                <Combination Name="Trans" Style="TRANS" AccessMode="RW" IsArray="true">
+                    <Filters>
+                        <Filter Name="Trans_Tx" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                        <Filter Name="Trans_Ty" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                        <Filter Name="Trans_Tz" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                        <Filter Name="Trans_Rx" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                        <Filter Name="Trans_Ry" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                        <Filter Name="Trans_Rz" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                    </Filters>
+                </Combination>
+                <Filter Name="RotType" ValueType="int" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                <!--四元数位姿-->
+                <Combination Name="QuatPose" Style="Quat" AccessMode="RW" IsArray="false">
+                    <Filters>
+                        <Filter Name="Quat_Rotate1" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                        <Filter Name="Quat_Rotate2" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                        <Filter Name="Quat_Rotate3" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                        <Filter Name="Quat_Rotate4" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                        <Filter Name="Quat_Tx" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false" />
+                        <Filter Name="Quat_Ty" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false" />
+                        <Filter Name="Quat_Tz" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false" />
+                    </Filters>
+                </Combination>
+                <!--变换矩阵-->
+                <Combination Name="PoseMat" Style="Matrix4" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false">
+                    <Filters>
+                        <Filter Name="PoseMat0" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                        <Filter Name="PoseMat1" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                        <Filter Name="PoseMat2" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                        <Filter Name="PoseMat3" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                        <Filter Name="PoseMat4" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                        <Filter Name="PoseMat5" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                        <Filter Name="PoseMat6" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                        <Filter Name="PoseMat7" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                        <Filter Name="PoseMat8" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                        <Filter Name="PoseMat9" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                        <Filter Name="PoseMat10" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                        <Filter Name="PoseMat11" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                        <Filter Name="PoseMat12" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                        <Filter Name="PoseMat13" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                        <Filter Name="PoseMat14" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                        <Filter Name="PoseMat15" ValueType="double" IsForce="true" IsShow="true" AccessMode="RW" IsArray="false"/>
+                    </Filters>
+                </Combination>
+            </Filters>
+        </Combination>
+        <Combination Name="Rect3DOut" Style="3DRectBox" AccessMode="RO" IsArray="True">
+            <Filters>
+                <!--角点空间坐标1-->
+                <Combination Name="SpacePointOut1" Style="POINT3D" AccessMode="RO" IsArray="True">
+                    <Filters>
+                        <Filter Name="SpacePointOut1_X" ValueType="float" IsForce="true" IsShow="true" AccessMode="RO" IsArray="True"/>
+                        <Filter Name="SpacePointOut1_Y" ValueType="float" IsForce="true" IsShow="true" AccessMode="RO" IsArray="True"/>
+                        <Filter Name="SpacePointOut1_Z" ValueType="float" IsForce="true" IsShow="true" AccessMode="RO" IsArray="True"/>
+                    </Filters>
+                </Combination>
+                <!--角点空间坐标2-->
+                <Combination Name="SpacePointOut2" Style="POINT3D" AccessMode="RO" IsArray="True">
+                    <Filters>
+                        <Filter Name="SpacePointOut2_X" ValueType="float" IsForce="true" IsShow="true" AccessMode="RO" IsArray="True"/>
+                        <Filter Name="SpacePointOut2_Y" ValueType="float" IsForce="true" IsShow="true" AccessMode="RO" IsArray="True"/>
+                        <Filter Name="SpacePointOut2_Z" ValueType="float" IsForce="true" IsShow="true" AccessMode="RO" IsArray="True"/>
+                    </Filters>
+                </Combination>
+                <!--角点空间坐标3-->
+                <Combination Name="SpacePointOut3" Style="POINT3D" AccessMode="RO" IsArray="True">
+                    <Filters>
+                        <Filter Name="SpacePointOut3_X" ValueType="float" IsForce="true" IsShow="true" AccessMode="RO" IsArray="True"/>
+                        <Filter Name="SpacePointOut3_Y" ValueType="float" IsForce="true" IsShow="true" AccessMode="RO" IsArray="True"/>
+                        <Filter Name="SpacePointOut3_Z" ValueType="float" IsForce="true" IsShow="true" AccessMode="RO" IsArray="True"/>
+                    </Filters>
+                </Combination>
+                <!--角点空间坐标4-->
+                <Combination Name="SpacePointOut4" Style="POINT3D" AccessMode="RO" IsArray="True">
+                    <Filters>
+                        <Filter Name="SpacePointOut4_X" ValueType="float" IsForce="true" IsShow="true" AccessMode="RO" IsArray="True"/>
+                        <Filter Name="SpacePointOut4_Y" ValueType="float" IsForce="true" IsShow="true" AccessMode="RO" IsArray="True"/>
+                        <Filter Name="SpacePointOut4_Z" ValueType="float" IsForce="true" IsShow="true" AccessMode="RO" IsArray="True"/>
+                    </Filters>
+                </Combination>
+                <!--角点空间中心-->
+                <Combination Name="SpaceCenterOut" Style="POINT3D" AccessMode="RO" IsArray="True">
+                    <Filters>
+                        <Filter Name="SpaceCenterOut_X" ValueType="float" IsForce="true" IsShow="true" AccessMode="RO" IsArray="True"/>
+                        <Filter Name="SpaceCenterOut_Y" ValueType="float" IsForce="true" IsShow="true" AccessMode="RO" IsArray="True"/>
+                        <Filter Name="SpaceCenterOut_Z" ValueType="float" IsForce="true" IsShow="true" AccessMode="RO" IsArray="True"/>
+                    </Filters>
+                </Combination>
+                <!--角点图像坐标1-->
+                <Combination Name="ImagePointOut1" Style="POINT" AccessMode="RO" IsArray="True">
+                    <Filters>
+                        <Filter Name="ImagePointOut1X" ValueType="float" IsForce="true" IsShow="true" AccessMode="RO"  IsArray="True"/>
+                        <Filter Name="ImagePointOut1Y" ValueType="float" IsForce="true" IsShow="true" AccessMode="RO"  IsArray="True"/>
+                    </Filters>
+                </Combination>
+                <!--角点图像坐标2-->
+                <Combination Name="ImagePointOut2" Style="POINT" AccessMode="RO" IsArray="True">
+                    <Filters>
+                        <Filter Name="ImagePointOut2X" ValueType="float" IsForce="true" IsShow="true" AccessMode="RO"  IsArray="True"/>
+                        <Filter Name="ImagePointOut2Y" ValueType="float" IsForce="true" IsShow="true" AccessMode="RO"  IsArray="True"/>
+                    </Filters>
+                </Combination>
+                <!--角点图像坐标3-->
+                <Combination Name="ImagePointOut3" Style="POINT" AccessMode="RO" IsArray="True">
+                    <Filters>
+                        <Filter Name="ImagePointOut3X" ValueType="float" IsForce="true" IsShow="true" AccessMode="RO"  IsArray="True"/>
+                        <Filter Name="ImagePointOut3Y" ValueType="float" IsForce="true" IsShow="true" AccessMode="RO"  IsArray="True"/>
+                    </Filters>
+                </Combination>
+                <!--角点图像坐标4-->
+                <Combination Name="ImagePointOut4" Style="POINT" AccessMode="RO" IsArray="True">
+                    <Filters>
+                        <Filter Name="ImagePointOut4X" ValueType="float" IsForce="true" IsShow="true" AccessMode="RO"  IsArray="True"/>
+                        <Filter Name="ImagePointOut4Y" ValueType="float" IsForce="true" IsShow="true" AccessMode="RO"  IsArray="True"/>
+                    </Filters>
+                </Combination>
+                <!--角点图像中心-->
+                <Combination Name="ImageCenterOut" Style="POINT" AccessMode="RO" IsArray="True">
+                    <Filters>
+                        <Filter Name="ImageCenterOutX" ValueType="float" IsForce="true" IsShow="true" AccessMode="RO"  IsArray="True"/>
+                        <Filter Name="ImageCenterOutY" ValueType="float" IsForce="true" IsShow="true" AccessMode="RO"  IsArray="True"/>
+                    </Filters>
+                </Combination>
+                <!--是否为深度边缘-->
+                <Filter Name="IsDepthEdgeOut1"  ValueType="int" IsForce="true" isShow="true" AccessMode="RO"  IsArray="True"/>
+                <Filter Name="IsDepthEdgeOut2"  ValueType="int" IsForce="true" isShow="true" AccessMode="RO"  IsArray="True"/>
+                <Filter Name="IsDepthEdgeOut3"  ValueType="int" IsForce="true" isShow="true" AccessMode="RO"  IsArray="True"/>
+                <Filter Name="IsDepthEdgeOut4"  ValueType="int" IsForce="true" isShow="true" AccessMode="RO"  IsArray="True"/>
+                <!--主方向标记-->
+                <Filter Name="FlagDirOut"  StructName="FlagDir" ValueType="int" IsForce="true" isShow="true" AccessMode="RO"  IsArray="True"/>
+                <!--3D主方向-->
+                <Combination Name="MajorDir3DOut" Style="POINT3D" AccessMode="RO" IsArray="True">
+                    <Filters>
+                        <Filter Name="MajorDir3DOutX" ValueType="float" IsForce="true" IsShow="true" AccessMode="RO" IsArray="True"/>
+                        <Filter Name="MajorDir3DOutY" ValueType="float" IsForce="true" IsShow="true" AccessMode="RO" IsArray="True"/>
+                        <Filter Name="MajorDir3DOutZ" ValueType="float" IsForce="true" IsShow="true" AccessMode="RO" IsArray="True"/>
+                    </Filters>
+                </Combination>
+                <!--2D主方向-->
+                <Filter Name="MajorDir2DOut_1"  ValueType="float" IsForce="true" isShow="true" AccessMode="RO" IsArray="True"/>
+                <Filter Name="MajorDir2DOut_2"  ValueType="float" IsForce="true" isShow="true" AccessMode="RO" IsArray="True"/>
+                <!--得分标记-->
+                <Filter Name="FlagScoreOut"  ValueType="int" IsForce="true" isShow="true" AccessMode="RO" IsArray="True"/>
+                <!--矩形得分-->
+                <Filter Name="RectScoreOut" ValueType="float" IsForce="true" isShow="true" AccessMode="RO" IsArray="True"/>
+                <!--实例分割标记-->
+                <Filter Name="FlagInsegOut"  ValueType="int" IsForce="true" isShow="true" AccessMode="RO" IsArray="True"/>
+                <!--矩形查找标记-->
+                <Filter Name="IsRectFindOut"  ValueType="int" IsForce="true" isShow="true" AccessMode="RO" IsArray="True"/>
+                <!--隶属实例分割ID-->
+                <Filter Name="InsegIdxOut"  ValueType="int" IsForce="true" isShow="true" AccessMode="RO" IsArray="True"/>
+                <!--类别标记-->
+                <Filter Name="RectFlagClassOut" ValueType="int" IsForce="true" isShow="true" AccessMode="RO" IsArray="True"/>
+                <!--所属类别-->
+                <Filter Name="ClassTypeOut"  ValueType="int" IsForce="true" isShow="true" AccessMode="RO" IsArray="True"/>
+            </Filters>
+        </Combination>
+		
+		<!--3D有角度包围盒输入-->
+		<Combination Name="InputBox3D" Style="ORIENTBOX3D"  IsShow="true" AccessMode="RW"> 
+			<Filters>
+				<Combination Name="Box3DCenterPoint" Style="POINT3D" AccessMode="RW" IsArray="true">
+					<Filters>
+						<Filter Name="Box3DCenterPoint_X" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+						<Filter Name="Box3DCenterPoint_Y" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+						<Filter Name="Box3DCenterPoint_Z" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+					</Filters>
+				</Combination>
+				<Filter Name="Box3DWidth"  ValueType="float" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+				<Filter Name="Box3DLength" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+				<Filter Name="Box3DHeight" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+				<Filter Name="Box3DAngle_X" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+				<Filter Name="Box3DAngle_Y" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+				<Filter Name="Box3DAngle_Z" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+			</Filters>
+		</Combination>	
+		<!--3D有角度包围盒输出-->		
+		<Combination Name="OutputBox3D" Style="ORIENTBOX3D"  IsShow="true" AccessMode="RW"> 
+			<Filters>
+				<Combination Name="OutputBox3DCenterPoint" Style="POINT3D" AccessMode="RW" IsArray="true">
+					<Filters>
+						<Filter Name="OutputBox3DCenterPoint_X" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+						<Filter Name="OutputBox3DCenterPoint_Y" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+						<Filter Name="OutputBox3DCenterPoint_Z" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+					</Filters>
+				</Combination>
+				<Filter Name="OutputBox3DWidth"  ValueType="float" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+				<Filter Name="OutputBox3DLength" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+				<Filter Name="OutputBox3DHeight" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+				<Filter Name="OutputBox3DAngle_X" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+				<Filter Name="OutputBox3DAngle_Y" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+				<Filter Name="OutputBox3DAngle_Z" ValueType="float" IsForce="true" IsShow="true" AccessMode="RW" IsArray="true"/>
+			</Filters>
+		</Combination>	
+		
+		<!--3D圆环输入-->		
+		<Combination Name="InputRing3D" Style="RING3D"  IsShow="true" AccessMode="RW"> 
+			<Filters>
+				<Combination Name="Ring3DCenterPoint" Style="POINT3D" AccessMode="RW" IsArray="true">
+					<Filters>
+						<Filter Name="Ring3DCenterPoint_X" ValueType="float" IsForce="false" IsShow="true" AccessMode="RW" IsArray="true"/>
+						<Filter Name="Ring3DCenterPoint_Y" ValueType="float" IsForce="false" IsShow="true" AccessMode="RW" IsArray="true"/>
+						<Filter Name="Ring3DCenterPoint_Z" ValueType="float" IsForce="false" IsShow="true" AccessMode="RW" IsArray="true"/>
+					</Filters>
+				</Combination>
+				<Filter Name="Ring3DInsideDiameter"  ValueType="float" IsForce="false" IsShow="true" AccessMode="RW" IsArray="true"/>
+				<Filter Name="Ring3DOutsideDiameter" ValueType="float" IsForce="false" IsShow="true" AccessMode="RW" IsArray="true"/>
+				<Filter Name="Ring3DHeight" ValueType="float" IsForce="false" IsShow="true" AccessMode="RW" IsArray="true"/>
+				<Filter Name="Ring3DAngle_X" ValueType="float" IsForce="false" IsShow="true" AccessMode="RW" IsArray="true"/>
+				<Filter Name="Ring3DAngle_Y" ValueType="float" IsForce="false" IsShow="true" AccessMode="RW" IsArray="true"/>
+				<Filter Name="Ring3DAngle_Z" ValueType="float" IsForce="false" IsShow="true" AccessMode="RW" IsArray="true"/>
+			</Filters>
+		</Combination>
+		
+		<!--3D圆环输出-->		
+		<Combination Name="OutputRing3D" Style="RING3D"  IsShow="true" AccessMode="RW"> 
+			<Filters>
+				<Combination Name="OutputRing3DCenterPoint" Style="POINT3D" AccessMode="RW" IsArray="true">
+					<Filters>
+						<Filter Name="OutputRing3DCenterPoint_X" ValueType="float" IsForce="false" IsShow="true" AccessMode="RW" IsArray="true"/>
+						<Filter Name="OutputRing3DCenterPoint_Y" ValueType="float" IsForce="false" IsShow="true" AccessMode="RW" IsArray="true"/>
+						<Filter Name="OutputRing3DCenterPoint_Z" ValueType="float" IsForce="false" IsShow="true" AccessMode="RW" IsArray="true"/>
+					</Filters>
+				</Combination>
+				<Filter Name="OutputRing3DInsideDiameter"  ValueType="float" IsForce="false" IsShow="true" AccessMode="RW" IsArray="true"/>
+				<Filter Name="OutputRing3DOutsideDiameter" ValueType="float" IsForce="false" IsShow="true" AccessMode="RW" IsArray="true"/>
+				<Filter Name="OutputRing3DHeight" ValueType="float" IsForce="false" IsShow="true" AccessMode="RW" IsArray="true"/>
+				<Filter Name="OutputRing3DAngle_X" ValueType="float" IsForce="false" IsShow="true" AccessMode="RW" IsArray="true"/>
+				<Filter Name="OutputRing3DAngle_Y" ValueType="float" IsForce="false" IsShow="true" AccessMode="RW" IsArray="true"/>
+				<Filter Name="OutputRing3DAngle_Z" ValueType="float" IsForce="false" IsShow="true" AccessMode="RW" IsArray="true"/>
+			</Filters>
+		</Combination>
+ 
+   </Items>	
+</CombinRoot>

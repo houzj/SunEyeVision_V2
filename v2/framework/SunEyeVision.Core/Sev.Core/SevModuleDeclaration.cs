@@ -23,6 +23,8 @@ internal static class SevModuleDeclaration
 
 	private static readonly Dictionary<string, Dictionary<string, string>> DefaultCache = new Dictionary<string, Dictionary<string, string>>(StringComparer.OrdinalIgnoreCase);
 
+	private static readonly Dictionary<string, Dictionary<string, string>> DeclaredCache = new Dictionary<string, Dictionary<string, string>>(StringComparer.OrdinalIgnoreCase);
+
 	/// <summary>
 	/// 取模块参数默认值：包内 &lt;模块名&gt;Algorithm.xml 的 AlgorithmParamList/ParamItem（Name + DefaultValue）。
 	/// 原厂由服务端在创建模块时写入参数表；没有该文件时返回空表，由上层按「无默认值」处理。
@@ -67,6 +69,100 @@ internal static class SevModuleDeclaration
 		}
 		return result;
 	}
+
+	/// <summary>
+	/// 取「界面声明里连带声明的参数默认值」：包内 &lt;模块名&gt;AlgorithmTab.xml 以及它引用的
+	/// Module(sp)/Group.xml 分组，凡元素带 Name 且有 DefaultValue 子节点，都视为该模块应有的参数。
+	///
+	/// 原厂由服务端在创建模块时按这些声明建参数（例：ROIAreaType 出现在 25 个工具的界面里，
+	/// 但没有任何工具的 Algorithm.xml 声明它，默认值来自 Group.xml 的 &lt;DefaultValue&gt;0&lt;/DefaultValue&gt;）。
+	/// 本产品没有服务端，改在模块初始化时补齐，缺参数不会让整张参数页读取失败。
+	/// </summary>
+	internal static Dictionary<string, string> GetDeclaredDefaults(string moduleDir, string moduleName)
+	{
+		Dictionary<string, string> result = new Dictionary<string, string>(StringComparer.Ordinal);
+		if (string.IsNullOrEmpty(moduleDir) || string.IsNullOrEmpty(moduleName))
+		{
+			return result;
+		}
+		string tabPath = Path.Combine(moduleDir.TrimEnd('\\', '/'), moduleName + "AlgorithmTab.xml");
+		Dictionary<string, string> tabDefaults;
+		lock (SyncRoot)
+		{
+			if (!DeclaredCache.TryGetValue(tabPath, out tabDefaults))
+			{
+				tabDefaults = null;
+			}
+		}
+		if (tabDefaults == null)
+		{
+			tabDefaults = new Dictionary<string, string>(StringComparer.Ordinal);
+			if (File.Exists(tabPath))
+			{
+				CollectDeclaredDefaults(XDocument.Load(tabPath).Root, tabDefaults);
+			}
+			lock (SyncRoot)
+			{
+				DeclaredCache[tabPath] = tabDefaults;
+			}
+		}
+		foreach (KeyValuePair<string, string> pair in tabDefaults)
+		{
+			result[pair.Key] = pair.Value;
+		}
+		// 分组库里的同名参数（LinkName 引用），用同一规则补。
+		foreach (KeyValuePair<string, string> pair in GroupDefaults)
+		{
+			if (!result.ContainsKey(pair.Key))
+			{
+				result[pair.Key] = pair.Value;
+			}
+		}
+		return result;
+	}
+
+	/// <summary>把一棵声明树里「Name + DefaultValue」的节点收进结果（后出现的覆盖先出现的）。</summary>
+	private static void CollectDeclaredDefaults(XElement root, Dictionary<string, string> result)
+	{
+		if (root == null)
+		{
+			return;
+		}
+		foreach (XElement element in root.DescendantsAndSelf())
+		{
+			XAttribute name = element.Attribute("Name");
+			XElement defaultValue = element.Element("DefaultValue");
+			if (name == null || defaultValue == null)
+			{
+				continue;
+			}
+			result[name.Value] = defaultValue.Value;
+		}
+	}
+
+	/// <summary>分组库（Modules/Group.xml）声明的参数默认值，进程内只解析一次。</summary>
+	private static Dictionary<string, string> GroupDefaults
+	{
+		get
+		{
+			lock (SyncRoot)
+			{
+				if (_groupDefaults != null)
+				{
+					return _groupDefaults;
+				}
+				_groupDefaults = new Dictionary<string, string>(StringComparer.Ordinal);
+				string path = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Modules", "Group.xml");
+				if (File.Exists(path))
+				{
+					CollectDeclaredDefaults(XDocument.Load(path).Root, _groupDefaults);
+				}
+				return _groupDefaults;
+			}
+		}
+	}
+
+	private static Dictionary<string, string> _groupDefaults;
 
 	/// <summary>
 	/// 取模块某类端口声明。<paramref name="ioClass"/> 1 = 输入、2 = 输出（原厂 nIoClass）。

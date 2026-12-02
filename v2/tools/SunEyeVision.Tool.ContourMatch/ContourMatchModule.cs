@@ -18,8 +18,8 @@ public class ContourMatchModule : SevModule
 
 	/// <summary>
 	/// 模块创建完成后建立参数对象：原厂 <c>ContourMatchParam</c> 构造时即建立 ROI 管理器，
-	/// 首次创建时把默认 ROI（全图）写进 <c>RoiType</c> 二进制参数，参数页的 ROI 区域才有可读数据。
-	/// 已存在（重开方案）时保持原值，不覆盖用户 ROI。
+	/// 首次创建时把默认 ROI（全图）写进 <c>RoiType</c>、把「无屏蔽区」写进 <c>ExternRoiType</c>，
+	/// 参数页的 ROI 区域才有可读数据。已存在（重开方案）时保持原值，不覆盖用户设置。
 	/// </summary>
 	protected override void OnModuleCreated()
 	{
@@ -27,6 +27,10 @@ public class ContourMatchModule : SevModule
 		if (!HasBinaryParam(contourParam.RoiManager.RoiName))
 		{
 			contourParam.RoiManager.SetDrawRoi();
+		}
+		if (!HasBinaryParam("ExternRoiType"))
+		{
+			contourParam.EnsureEmptyExternRoi();
 		}
 	}
 }

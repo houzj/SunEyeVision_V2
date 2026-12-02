@@ -44,7 +44,14 @@ public class ErrorCodeInfo
 				ErrorInfo = new Dictionary<uint, string>();
 				foreach (DictionaryEntry item in resourceDictionary)
 				{
-					ErrorInfo.Add(Convert.ToUInt32(item.Key.ToString(), 16), item.Value.ToString());
+					// 原厂文案表的 key 形如 0xE0000001，Convert.ToUInt32(...,16) 不接受 0x 前缀，
+					// 不剥离会导致整张表加载失败、所有错误码只显示兜底话术。
+					string key = item.Key.ToString();
+					if (key.StartsWith("0x", StringComparison.OrdinalIgnoreCase))
+					{
+						key = key.Substring(2);
+					}
+					ErrorInfo.Add(Convert.ToUInt32(key, 16), item.Value.ToString());
 				}
 				LangSet = fileNameWithoutExtension;
 			}

@@ -203,5 +203,57 @@ v2 目前没有「模块参数对象（<code>CModuleParamBase</code>/<code>Param
 <tr><td>特征模板 / 模型面板</td><td>未完成（需 9.3 四个程序集按需迁移）</td></tr>
 <tr><td>结果显示页签</td><td>未验证</td></tr>
 </table>
+
+<h2>§10 共享声明库迁移与参数页闭环（2026-12-02 第 10 批）</h2>
+
+<h3>10.1 缺失的四个共享声明库</h3>
+<table>
+<tr><th>文件</th><th>大小</th><th>被谁读取</th><th>缺失时的表现</th></tr>
+<tr><td><code>Module(sp)\Group.xml</code></td><td>228KB / 34 个 GroupInfoItem</td><td><code>GroupsRoot</code>（参数页 GroupLinkItem 解析）</td><td>参数页里所有 <code>&lt;GroupLinkItem&gt;</code> 静默变空：基本参数只剩一个分类标题</td></tr>
+<tr><td><code>Module(sp)\Combination.xml</code></td><td>167KB</td><td><code>CombinRoot</code></td><td>组合端口/组合参数定义缺失</td></tr>
+<tr><td><code>Module(sp)\Display.xml</code></td><td>10.7KB</td><td><code>DisplayRoot</code></td><td>显示对象模板缺失：图像源下拉、结果列定义不出现</td></tr>
+<tr><td><code>Module(sp)\ShapePropertyConfig.xml</code></td><td>6.3KB</td><td><code>ShapePropertyConfigRoot</code></td><td>形状属性页签缺失</td></tr>
+</table>
+<div class="note">
+四份文件均不含厂商标识（已核对 IMVS / VisionMaster / Hik 均为 0），按原样迁入 <code>v2/modules/</code>，
+四个 Root 的读取路径由 <code>Module(sp)\xxx.xml</code> 改为 <code>Modules\xxx.xml</code>。
+效果实测：轮廓匹配右侧「图像」页签出现 <code>轮廓匹配.输出掩膜</code> 图像源选择；
+「当前结果」页签出现结果表列（序号 / 匹配框中心X / 匹配框中心Y / 匹配点X / 匹配点Y / 角度 / 尺度 / 尺度X…）。
+</div>
+
+<h3>10.2 参数页整页打不开的根因：界面声明的公共参数没有建</h3>
+<div class="note">
+迁入 Group.xml 后，参数页报 <code>E0000001</code> 整页打不开。加堆栈日志后定位到
+<code>RadioSelecterEx2.GetParamUnit()</code> 读 <code>ROIAreaType</code> 失败（该方法与原厂一致：读取在 try 之外）。
+取证：<code>ROIAreaType</code> 出现在 25 个工具的 AlgorithmTab/Group 里，但<b>没有任何工具的 Algorithm.xml 声明它</b>
+（全量扫描 0 命中），默认值来自 <code>Group.xml</code> 的 <code>&lt;DefaultValue&gt;0&lt;/DefaultValue&gt;</code>
+——说明原厂是服务端按界面声明建参数。
+实现：<code>SevModuleDeclaration.GetDeclaredDefaults</code> 扫描「包内 AlgorithmTab.xml + Modules/Group.xml」中
+所有「带 Name 且有 DefaultValue 子节点」的声明，模块初始化时用 <code>TryAdd</code> 补齐（Algorithm.xml 优先）。
+</div>
+
+<h3>10.3 ROI 二进制参数的默认值</h3>
+<table>
+<tr><th>参数</th><th>格式</th><th>默认值</th><th>来源</th></tr>
+<tr><td><code>RoiType</code></td><td>[ROIType(:byte)][条目数(:byte)] + 条目数据</td><td><code>[1][0]</code> 全图</td><td><code>RoiManager.SetDrawRoi()</code>（原厂 <code>SetBinaryData(...,2u)</code> 即只写 2 字节头）</td></tr>
+<tr><td><code>ExternRoiType</code></td><td>同上</td><td><code>[0][0]</code> 无屏蔽（0 = <code>ROIType.Avoid</code>）</td><td><code>ROIType</code> 枚举与 <code>ROISelecter</code> 解析循环；长度必须 &gt; 0，否则 <code>ModuleManager.GetBinaryData</code> 直接返回 <code>-536870911</code></td></tr>
+</table>
+
+<h3>10.4 错误码文案</h3>
+<div class="note">
+迁入 <code>Applications/ErrorCode/*.xaml</code>（zh-cn 250KB / en-us 283KB / zh-tw 189KB）并由宿主复制到 <code>ErrorCode/</code>。
+原厂文案 key 形如 <code>0xE0000001</code>，<code>ErrorCodeInfo</code> 用 <code>Convert.ToUInt32(key,16)</code> 不接受 0x 前缀，
+整表加载失败 → 所有错误码只显示「获取语言版本失败」。已改为先剥离前缀。
+</div>
+
+<h3>10.5 本批实测结论</h3>
+<table>
+<tr><th>项</th><th>结果</th></tr>
+<tr><td>基本参数页签</td><td>完整：图像输入/输入源；ROI区域（输出掩膜、ROI区域类型、ROI创建、形状、屏蔽区创建、屏蔽区、位置修正）；底部 连续执行/执行</td></tr>
+<tr><td>运行参数页签</td><td>完整，无回归</td></tr>
+<tr><td>结果显示页签</td><td>完整：结果判断（忽略匹配个数/数量/角度/尺度 + 高级参数）、图像显示（检测区域/匹配结果/匹配点/匹配轮廓，各带显示与编辑）</td></tr>
+<tr><td>特征模板页签</td><td>仍空——依赖闭包见 §9.3（VM.ModuleControl + FeatureMatchCommonControl + HP 控件 + 包内面板）</td></tr>
+<tr><td>ROI 图像编辑面</td><td>控件已出，但未提供图像预览区域（ROIPartUI 由结果视图传入，当前无输入图像）</td></tr>
+</table>
 </body>
 </html>

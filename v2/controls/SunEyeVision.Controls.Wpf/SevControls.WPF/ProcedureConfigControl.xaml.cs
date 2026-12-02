@@ -772,7 +772,8 @@ public partial class ProcedureConfigControl : ServiceProvideControl, INotifyProp
 		{
 			string text = AppLocalizationService.GetLang("errCode:") + $"{ex.errorCode:X}" + "\r\n";
 			text = text + AppLocalizationService.GetLang("errInfo:") + ErrorCodeInfo.GetErrorInfo(ex.errorCode);
-			LogHelper.Error("OpenParamsTabControl error: " + text);
+			// 参数页构造期抛的错误码（例如参数不存在）只有码没有位置，必须带堆栈才能定位是哪个参数控件。
+			LogHelper.Error("OpenParamsTabControl error: " + text + "\r\n" + ex);
 		}
 		catch (Exception ex2)
 		{

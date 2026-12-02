@@ -1787,11 +1787,22 @@ public class SevModule : SevFrameTreeBase, ISevModule, ISevFrameBase, IParent, I
 		if (ServerSDKManager.serverSDKManager.mModuleManager.CheckUIParamExist(ID, "GUID"))
 		{
 			GUID = new Guid(UserData["GUID"]).ToString();
+			OnModuleCreated();
 			return;
 		}
 		Guid guid = Guid.NewGuid();
 		UserData["GUID"] = guid.ToByteArray();
 		GUID = guid.ToString();
+		OnModuleCreated();
+	}
+
+	/// <summary>
+	/// 模块创建完成回调（ID 与 GUID 已就绪、端口与默认参数已建好）。
+	/// 原件由各工具自己的 XxxParam（CModuleParamBase）在构造时建立参数对象并写入派生默认值
+	/// （例如 ROI 的 RoiType 二进制参数），这些需要在模块 ID 可用之后执行，故放在这里。
+	/// </summary>
+	protected virtual void OnModuleCreated()
+	{
 	}
 
 	private void AddModuleTo(ModelBase set)
@@ -3915,6 +3926,14 @@ public class SevModule : SevFrameTreeBase, ISevModule, ISevFrameBase, IParent, I
 	internal void NotifyParamChanged(string key, string value)
 	{
 		OnParamChanged(key, value);
+	}
+
+	/// <summary>
+	/// 二进制参数是否已存在（例如 ROI 的 RoiType 由参数对象写入，首次创建时需要判断是否要写默认值）。
+	/// </summary>
+	protected bool HasBinaryParam(string key)
+	{
+		return ParamBinary.ContainsKey(key);
 	}
 
 	/// <summary>

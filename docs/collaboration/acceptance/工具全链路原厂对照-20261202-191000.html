@@ -288,5 +288,32 @@ v2 目前没有「模块参数对象（<code>CModuleParamBase</code>/<code>Param
 节点模板里 <code>StateFlag</code>/<code>errorBorder</code>/<code>IsForbidden</code>/<code>IsLoadFailed</code>
 触发器均已存在（各 10–22 处），NG 红条需在模块真正执行失败时才可见。
 </div>
+
+<h3>11.4 面板迁移的资源盘点与实施步骤</h3>
+<table>
+<tr><th>面板引用的资源/控件</th><th>v2 现状</th><th>处理</th></tr>
+<tr><td><code>PcUi.Commom.SuperImageButton</code></td><td>已有（<code>SevPcUI.Commom/SuperImageButton</code>）</td><td>直接引用</td></tr>
+<tr><td><code>ListViewStyle1</code> / <code>NormalCheckBoxStyle</code> / <code>TextBoxControlTemplate1</code></td><td>已有（Style 项目 itemscontrolstyle / checkboxstyle）</td><td>直接引用</td></tr>
+<tr><td><code>ImageButtonStyle</code>（上移/下移/删除三个按钮）</td><td><b>缺</b>：v2 只有 <code>ImageButtonStyle3</code>；原厂安装目录 XAML 里也搜不到该键（应在 BAML 资源里）</td><td>迁面板时按原厂 BAML 取键值补入，或按同族样式对齐后再用</td></tr>
+<tr><td><code>ListViewStyle</code></td><td><b>缺</b></td><td>同上</td></tr>
+<tr><td><code>BottomButtonStyle</code></td><td>已有</td><td>直接引用</td></tr>
+</table>
+<div class="note">
+<b>实施步骤（下一批按序执行，每步可编译）：</b><br>
+1. 新建 <code>controls/SunEyeVision.FeatureMatchUI</code>，先迁纯数据层：<code>ModelItem</code>、
+   <code>FeaturepatMatchDialogDataBase</code>、<code>CompressMaskData</code>、<code>SDKFeatureMatchData/UIData/ModelData</code>（无算法依赖）。<br>
+2. 迁面板基类与视图模型：<code>FeaturepatMatchConfigPanalDataBase</code>、<code>FeaturepatMatchConfigPanalDataDecorate</code>、
+   <code>FeatureMatchConfigPanal</code> + <code>featurematchconfigpanal.xaml</code>；训练相关调用改为委托
+   （默认实现直接抛「算法未接入」，按钮 tooltip 明确标注）。<br>
+3. 迁 HP 层：<code>FeaturepatMatchConfigPanalData</code>、<code>HPFeaturepatMatchDialogData</code>、
+   <code>HPFeaturepatMatchDialogUI</code> 与两张样式（930 + 48 行）。<br>
+4. 迁轮廓匹配专属层：<code>PyramidFeaturepatMatchConfigPanalData</code>（必须落在
+   <code>SunEyeVision.XmlParser.ParamTab</code> 命名空间，参数页按标签名反射）、
+   <code>HPPyramidFeaturepatMatchDialogData</code>、<code>ParamsTabControlHPPyramidFeatureMatch</code> 与其样式。<br>
+5. 模型存取：<code>ContourMatchModule.IsContainsModel =&gt; true</code>，模型走二进制参数，
+   与 <code>GetModel/ImportModel</code> 打通（方案持久化在 #45）。<br>
+6. 每步构建 0 错误再进下一步；完成后面板应显示模型列表（空）+ 新建/加载/编辑/删除按钮，
+   训练按钮点击给出「算法接入后可用」的明确提示。
+</div>
 </body>
 </html>

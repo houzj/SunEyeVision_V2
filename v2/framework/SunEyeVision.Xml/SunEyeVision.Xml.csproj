@@ -2,6 +2,7 @@
   <!--
   直接接入的原厂程序集（命名空间中立化 + 平台适配）：
     来源 docs/07-工具逆向/decompiled/Managed/MVDSDK.VM.Xml.Project
+        + C:\Program Files\VisionMaster4.4.0\Applications\myLibs\VM.Xml.dll
     原程序集 VM.Xml
     源命名空间 Hik.Xml → SunEyeVision.Xml
     反射按全名字符串查类型（ActivatorWrap.FindType），故字符串字面量
@@ -9,14 +10,14 @@
     默认命名空间前缀 "Hik.Communication.Commands" → "SunEyeVision.Xml"
     （该默认值在原厂即被各 Root 显式覆盖，属未使用的兜底值）。
 
-  平台适配：
-    原厂引用 MVDSDK.VM.Util 与 MVDSDK.VM.Compress 两个程序集；
-    后者只提供 CompressUtil。两处 CompressUtil 的 Deflater/Inflater 参数与
-    字节格式一致，仅 VM.Util 版多出 CompressBytesWithFlag/IsUnicodeText 等扩展，
-    故合并为单份 SunEyeVision.Util.Compress.CompressUtil（取 VM.Util 超集），
-    本工程显式 using SunEyeVision.Util.Compress。
-    WinForms 隐式 using 会引入 System.Drawing，与原件 using System.Windows 的
-    Point/Size 冲突，故关闭 ImplicitUsings（原件每个文件均已显式 using）。
+  版本一致性（2026-12-02 取证）：
+    反编译树 Managed/MVDSDK.VM.Xml.Project 取自 SDK 版 VM.Xml，与运行时
+    myLibs\VM.Xml.dll 不是同一构建：myLibs 版多出 CloneAsBase / DeepCloneObjectAsBase /
+    CompareValues / CloneExcludeAttribute / unsafe MemcmpCompare 与带名构造函数，
+    而 myLibs 下的 Apps.*（如 Apps.XmlParser 的 Integer_CircleFind:96 调 CloneAsBase）
+    正是按 myLibs 版编译。故 Hik.Xml/BaseNode.cs 与 Hik.Xml/CloneExcludeAttribute.cs
+    改按 myLibs\VM.Xml.dll 反编译接入，其余文件两版一致（ConstConfig/NodeListCompare
+    仅反编译器 return 位置差异）。
   -->
   <PropertyGroup>
     <TargetFramework>net10.0-windows</TargetFramework>
@@ -24,6 +25,8 @@
     <UseWindowsForms>true</UseWindowsForms>
     <!-- 原件用 System.Windows.Thickness/ThicknessConverter/PixelFormats 做字段反序列化。 -->
     <UseWPF>true</UseWPF>
+    <!-- 原件 BaseNode 用 unsafe + msvcrt!memcmp 做字节比较（myLibs 版新增）。 -->
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <AssemblyName>SunEyeVision.Xml</AssemblyName>
     <RootNamespace>SunEyeVision.Xml</RootNamespace>
     <Nullable>disable</Nullable>

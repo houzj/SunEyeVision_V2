@@ -1,0 +1,38 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <AssemblyName>DirectoryBrowser</AssemblyName>
+    <GenerateAssemblyInfo>False</GenerateAssemblyInfo>
+    <UseWPF>True</UseWPF>
+    <TargetFramework>net461</TargetFramework>
+  </PropertyGroup>
+  <PropertyGroup>
+    <LangVersion>14.0</LangVersion>
+    <AllowUnsafeBlocks>True</AllowUnsafeBlocks>
+    <CheckForOverflowUnderflow>False</CheckForOverflowUnderflow>
+  </PropertyGroup>
+  <PropertyGroup />
+  <ItemGroup>
+    <Page Remove="DirectoryBrowser\FolderBrowserDialog.xaml" />
+    <Page Remove="DirectoryBrowser\NameEditWindow.xaml" />
+    <Page Remove="DirectoryBrowser\OpenFileDialog.xaml" />
+    <Page Remove="DirectoryBrowser\SaveFileDialog.xaml" />
+    <Page Include="DirectoryBrowser\FolderBrowserDialog.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="folderbrowserdialog.xaml" />
+    <Page Include="DirectoryBrowser\NameEditWindow.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="nameeditwindow.xaml" />
+    <Page Include="DirectoryBrowser\OpenFileDialog.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="openfiledialog.xaml" />
+    <Page Include="DirectoryBrowser\SaveFileDialog.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="savefiledialog.xaml" />
+    <Resource Remove="img\back.png" />
+    <Resource Remove="img\folder.png" />
+    <Resource Remove="img\forward.png" />
+    <Resource Remove="img\home.png" />
+    <Resource Include="img\back.png" LogicalName="img/back.png" />
+    <Resource Include="img\folder.png" LogicalName="img/folder.png" />
+    <Resource Include="img\forward.png" LogicalName="img/forward.png" />
+    <Resource Include="img\home.png" LogicalName="img/home.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <Reference Include="VM.Controls" />
+    <Reference Include="VM.PlatformSDKCS" />
+    <Reference Include="System.Core" />
+    <Reference Include="Apps.Localization" />
+  </ItemGroup>
+</Project>

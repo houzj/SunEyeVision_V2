@@ -1,0 +1,42 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+  直接接入的原厂程序集（命名空间中立化 + 平台适配）：
+    来源 C:\Program Files\VisionMaster4.4.0\Applications\myLibs\DirectoryBrowser.dll（原件无公开源码树，
+         用 ilspycmd 反编译，2 个对话框实现 + 模型 + 工具类，共 13 个源文件、4 个 XAML、4 个图片资源）
+    原程序集 DirectoryBrowser
+    源命名空间 DirectoryBrowser[.Model|.Util] → SunEyeVision.DirectoryBrowser[.Model|.Util]
+
+  职责（取证结论，非推断）：
+    这三个对话框是**远端（FTP）文件浏览器**，不是本地文件对话框——
+    DirectoryItem 通过 ServerSDKAPI.FtpRemoteFileList(CVmObjectBase.mhandle, ...) 枚举
+    远端目录（DirectoryBrowser.Model/DirectoryItem.cs:126-131），因此只在
+    RemoteOperate.IsRemoteMode 为真时被调用；本地分支一律走 Microsoft.Win32 / WinForms 对话框。
+    远端 SDK 入口目前由 PlatformSDKCS 的 NativeMethods seam 显式抛异常，
+    即本控件在原生层托管实现前打开会直接报错，不做静默降级。
+
+  平台适配：
+    设计器生成的 DirectoryBrowser.Properties/Resources.cs 与 Settings.cs 全库无引用，
+    且原件工程无对应 .resx/.settings，按 rule-008 不纳入编译。
+  -->
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <AssemblyName>SunEyeVision.DirectoryBrowser</AssemblyName>
+    <RootNamespace>SunEyeVision.DirectoryBrowser</RootNamespace>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <NoWarn>$(NoWarn);$(SevPortedNoWarn)</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- 原件 XAML 以 Img/xxx.png 引用，资源逻辑名保持小写 img/xxx.png（与原件一致）。 -->
+    <Resource Include="img\*.png" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../../controls/SunEyeVision.Controls/SunEyeVision.Controls.csproj" />
+    <ProjectReference Include="../../framework/SunEyeVision.PlatformSDKCS/SunEyeVision.PlatformSDKCS.csproj" />
+    <ProjectReference Include="../../framework/SunEyeVision.Localization/SunEyeVision.Localization.csproj" />
+    <ProjectReference Include="../../controls/SunEyeVision.ColorTheme/SunEyeVision.ColorTheme.csproj" />
+  </ItemGroup>
+</Project>

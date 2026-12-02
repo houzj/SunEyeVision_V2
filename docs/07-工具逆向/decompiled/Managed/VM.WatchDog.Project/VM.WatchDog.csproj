@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <AssemblyName>VM.WatchDog</AssemblyName>
+    <GenerateAssemblyInfo>False</GenerateAssemblyInfo>
+    <TargetFramework>net461</TargetFramework>
+  </PropertyGroup>
+  <PropertyGroup>
+    <LangVersion>14.0</LangVersion>
+    <AllowUnsafeBlocks>True</AllowUnsafeBlocks>
+    <CheckForOverflowUnderflow>False</CheckForOverflowUnderflow>
+  </PropertyGroup>
+  <PropertyGroup />
+  <ItemGroup />
+  <ItemGroup>
+    <Reference Include="WindowsBase" />
+    <Reference Include="Microsoft.Diagnostics.Runtime" />
+    <Reference Include="VM.Utility" />
+    <Reference Include="VM.Core" />
+    <Reference Include="Apps.Log" />
+    <Reference Include="System.Core" />
+  </ItemGroup>
+</Project>

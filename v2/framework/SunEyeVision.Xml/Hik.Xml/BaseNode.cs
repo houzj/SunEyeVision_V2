@@ -6,6 +6,7 @@ using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Reflection;
+using System.Runtime.InteropServices;
 using System.Text;
 using System.Windows;
 using System.Windows.Forms;
@@ -79,11 +80,6 @@ public class BaseNode : IParentNode, ICloneable
 		nodeName = GetType().FullName;
 	}
 
-	/// <summary>
-	/// 带名构造函数。4.4 的 Apps.Data 明确以 <c>: base(nodeName)</c> 调用它
-	/// （取证：decompiled/Managed/Apps.Data.Full/Apps.Data/NotifyPropertyChangedBaseNode.cs:16），
-	/// 而 SDK 版 VM.Xml 反编译只导出了无参构造，此处按调用点补齐。
-	/// </summary>
 	protected BaseNode(string nodeName)
 	{
 		this.nodeName = nodeName;
@@ -128,14 +124,13 @@ public class BaseNode : IParentNode, ICloneable
 		}
 	}
 
-	public static object DeepCloneObject(BaseNode instance)
+	public static object DeepCloneObjectAsBase(BaseNode instance, Type parentType, bool isCloneExclude = false)
 	{
 		BaseNode baseNode = null;
 		try
 		{
-			string fullName = instance.GetType().FullName;
-			baseNode = ActivatorWrap.CreateInstance(fullName) as BaseNode;
-			baseNode.ApplyCloneValues(instance);
+			baseNode = ActivatorWrap.CreateInstance(parentType) as BaseNode;
+			baseNode.ApplyCloneValues(instance, isCloneExclude);
 		}
 		catch (Exception ex)
 		{
@@ -144,18 +139,96 @@ public class BaseNode : IParentNode, ICloneable
 		return baseNode;
 	}
 
-	private BaseNode ApplyCloneValues(BaseNode oldObj)
+	public static object DeepCloneObject(BaseNode instance, bool isCloneExclude = false)
 	{
-		string empty = string.Empty;
-		IEnumerable<FieldInfo> enumerable = from p in oldObj.GetType().GetFields(BindingFlags.Instance | BindingFlags.Public)
+		return DeepCloneObjectAsBase(instance, instance.GetType(), isCloneExclude);
+	}
+
+	private static IEnumerable GetFields(object obj, bool isCloneExclude = false)
+	{
+		IEnumerable<FieldInfo> enumerable = from p in obj.GetType().GetFields(BindingFlags.Instance | BindingFlags.Public)
 			where !p.IsStatic && !p.IsNotSerialized && !p.IsLiteral
 			select p;
-		foreach (FieldInfo item in enumerable)
+		if (isCloneExclude)
+		{
+			enumerable = enumerable.Where((FieldInfo p) => !p.IsDefined(typeof(CloneExcludeAttribute), inherit: false));
+		}
+		return enumerable;
+	}
+
+	private BaseNode ApplyCloneValues(BaseNode oldObj, bool isCloneExclude = false)
+	{
+		IEnumerable fields = GetFields(this, isCloneExclude);
+		foreach (FieldInfo item in fields)
 		{
 			SetValueByTypeCode(item, null, oldObj);
 		}
 		Init(null);
 		return this;
+	}
+
+	public bool CompareValues(BaseNode compareObj, bool isCloneExclude = false)
+	{
+		IEnumerable fields = GetFields(this, isCloneExclude);
+		foreach (FieldInfo item in fields)
+		{
+			if (!CompareValueByTypeCode(item, compareObj, isCloneExclude))
+			{
+				return false;
+			}
+		}
+		return true;
+	}
+
+	private bool CompareObjectValue(object obj, object cmpObj, bool isCloneExclude = false)
+	{
+		if (obj is byte[])
+		{
+			if (!MemcmpCompare(obj as byte[], cmpObj as byte[]))
+			{
+				return false;
+			}
+		}
+		else if (obj is BaseNode baseNode)
+		{
+			if (!baseNode.CompareValues(cmpObj as BaseNode, isCloneExclude))
+			{
+				return false;
+			}
+		}
+		else if (obj is IEnumerable)
+		{
+			if (!CompareNodeListE(cmpObj as IEnumerable, obj as IEnumerable, isCloneExclude))
+			{
+				return false;
+			}
+		}
+		else if (obj is Point)
+		{
+			if ((Point)obj != (Point)cmpObj)
+			{
+				return false;
+			}
+		}
+		else if (obj is Size)
+		{
+			if ((Size)obj != (Size)cmpObj)
+			{
+				return false;
+			}
+		}
+		else if (obj is PixelFormat)
+		{
+			if ((PixelFormat)obj != (PixelFormat)cmpObj)
+			{
+				return false;
+			}
+		}
+		else if (obj is Thickness && (Thickness)obj != (Thickness)cmpObj)
+		{
+			return false;
+		}
+		return true;
 	}
 
 	private void SetObjectValue(FieldInfo field, XmlNode xn, BaseNode oldObj = null, string value_Str = null)
@@ -168,8 +241,11 @@ public class BaseNode : IParentNode, ICloneable
 		object value;
 		if (field.FieldType == typeof(byte[]))
 		{
-			value = Convert.FromBase64String(value_Str);
-			field.SetValue(this, value);
+			if (value_Str != null)
+			{
+				value = Convert.FromBase64String(value_Str);
+				field.SetValue(this, value);
+			}
 			return;
 		}
 		if (field.FieldType.IsGenericType && field.FieldType.GetGenericTypeDefinition().Equals(typeof(Nullable<>)))
@@ -288,34 +364,81 @@ public class BaseNode : IParentNode, ICloneable
 		}
 		else if (value is Point)
 		{
-			value = Point.Parse(value_Str);
+			value = ((!flag) ? ((object)Point.Parse(value_Str)) : ((object)(Point)field.GetValue(oldObj)));
 			field.SetValue(this, value);
 		}
 		else if (value is Size)
 		{
-			value = Size.Parse(value_Str);
+			value = ((!flag) ? ((object)Size.Parse(value_Str)) : ((object)(Size)field.GetValue(oldObj)));
 			field.SetValue(this, value);
 		}
 		else if (value is PixelFormat)
 		{
-			string text3 = value_Str;
-			if (!(text3 == "Gray8"))
+			if (flag)
 			{
-				if (text3 == "Rgb24")
-				{
-					value = PixelFormats.Rgb24;
-				}
+				value = (PixelFormat)field.GetValue(oldObj);
 			}
 			else
 			{
-				value = PixelFormats.Gray8;
+				string text3 = value_Str;
+				if (!(text3 == "Gray8"))
+				{
+					if (text3 == "Rgb24")
+					{
+						value = PixelFormats.Rgb24;
+					}
+				}
+				else
+				{
+					value = PixelFormats.Gray8;
+				}
 			}
 			field.SetValue(this, value);
 		}
 		else if (value is Thickness)
 		{
-			field.SetValue(this, _thicknessConverter.ConvertFromString(null, CultureInfo.DefaultThreadCurrentCulture, value_Str));
+			value = ((!flag) ? _thicknessConverter.ConvertFromString(null, new CultureInfo("en-US"), value_Str) : ((object)(Thickness)field.GetValue(oldObj)));
+			field.SetValue(this, value);
 		}
+	}
+
+	public static BaseNode LoadXml(string result)
+	{
+		TextReader txtReader = new StringReader(result);
+		XmlDocument xmlDocument = new XmlDocument();
+		try
+		{
+			xmlDocument.Load(txtReader);
+			BaseNode baseNode = ActivatorWrap.CreateInstance(xmlDocument.LastChild.Name) as BaseNode;
+			baseNode.Init(xmlDocument.LastChild);
+			return baseNode;
+		}
+		catch (Exception ex)
+		{
+			throw new Exception(ex.Message);
+		}
+	}
+
+	public bool CompareNodeListE(IEnumerable oldList, IEnumerable theobj, bool isCloneExclude = false)
+	{
+		List<object> list = oldList.OfType<object>().ToList();
+		List<object> list2 = theobj.OfType<object>().ToList();
+		if (Enumerable.Count(list) != Enumerable.Count(list2))
+		{
+			return false;
+		}
+		for (int i = 0; i < Enumerable.Count(list); i++)
+		{
+			if (list[i] is BaseNode baseNode && !baseNode.CompareValues(list2[i] as BaseNode, isCloneExclude))
+			{
+				return false;
+			}
+			if (list[i] is NameList oldList2 && !CompareNodeListE(oldList2, list2[i] as IEnumerable, isCloneExclude))
+			{
+				return false;
+			}
+		}
+		return true;
 	}
 
 	public void LoadNodeListE(string nodeName, IEnumerable oldList, IEnumerable theobj)
@@ -338,7 +461,7 @@ public class BaseNode : IParentNode, ICloneable
 			}
 			if (className.ToLower().Equals("property"))
 			{
-				className = "SunEyeVision.Xml.Property";
+				className = "Hik.Xml.Property";
 			}
 			else if (!IsSpecialClassName(className) && !className.Contains("."))
 			{
@@ -513,25 +636,122 @@ public class BaseNode : IParentNode, ICloneable
 		return (byte)result != 0;
 	}
 
-	public void SetValueByTypeCode(FieldInfo field, XmlNode xn, BaseNode oldObj = null)
+	[DllImport("msvcrt.dll")]
+	private unsafe static extern int memcmp(byte* b1, byte* b2, int count);
+
+	public unsafe static bool MemcmpCompare(byte[] x, byte[] y)
+	{
+		if (x == y)
+		{
+			return true;
+		}
+		if (x == null || y == null)
+		{
+			return false;
+		}
+		if (x.Length != y.Length)
+		{
+			return false;
+		}
+		fixed (byte* b = x)
+		{
+			fixed (byte* b2 = y)
+			{
+				return memcmp(b, b2, x.Length) == 0;
+			}
+		}
+	}
+
+	private bool CompareValueByTypeCode(FieldInfo field, BaseNode compareObj, bool isCloneExclude = false)
+	{
+		if (field == null || field.IsLiteral)
+		{
+			return true;
+		}
+		Type reflectedType = field.ReflectedType;
+		Type type = compareObj.GetType();
+		if (!reflectedType.Equals(type))
+		{
+			return false;
+		}
+		object obj = field.GetValue(this);
+		object value = field.GetValue(compareObj);
+		if (obj == null)
+		{
+			return value == null;
+		}
+		if (value == null)
+		{
+			return false;
+		}
+		TypeCode typeCode = Type.GetTypeCode(field.FieldType);
+		bool flag = field.FieldType.IsGenericType && field.FieldType.GetGenericTypeDefinition().Equals(typeof(Nullable<>));
+		if (field.FieldType == typeof(byte[]))
+		{
+			if (!MemcmpCompare(obj as byte[], value as byte[]))
+			{
+				return false;
+			}
+		}
+		else if (flag)
+		{
+			typeCode = Type.GetTypeCode(field.FieldType.GetGenericArguments()[0]);
+			NullableConverter nullableConverter = new NullableConverter(field.FieldType);
+			obj = Convert.ChangeType(obj, nullableConverter.UnderlyingType);
+		}
+		switch (typeCode)
+		{
+		case TypeCode.String:
+			if (!string.Equals(obj as string, value as string))
+			{
+				return false;
+			}
+			break;
+		case TypeCode.Boolean:
+		case TypeCode.Byte:
+		case TypeCode.Int16:
+		case TypeCode.UInt16:
+		case TypeCode.Int32:
+		case TypeCode.UInt32:
+		case TypeCode.Int64:
+		case TypeCode.UInt64:
+		case TypeCode.Single:
+		case TypeCode.Double:
+		case TypeCode.DateTime:
+			if (!object.Equals(obj, value))
+			{
+				return false;
+			}
+			break;
+		default:
+			if (!CompareObjectValue(obj, value, isCloneExclude))
+			{
+				return false;
+			}
+			break;
+		}
+		return true;
+	}
+
+	private void SetValueByTypeCode(FieldInfo field, XmlNode xn, BaseNode oldObj = null)
 	{
 		string text = null;
 		bool flag = xn == null;
+		if (field == null || field.IsLiteral)
+		{
+			return;
+		}
 		if (flag)
 		{
 			object obj = null;
 			if ((obj = field.GetValue(oldObj)) != null)
 			{
-				text = obj.ToString();
+				text = ((!(field.FieldType == typeof(byte[]))) ? obj.ToString() : Convert.ToBase64String(obj as byte[]));
 			}
 		}
 		else
 		{
 			text = xn.InnerText;
-		}
-		if (field == null || field.IsLiteral)
-		{
-			return;
 		}
 		TypeCode typeCode = Type.GetTypeCode(field.FieldType);
 		if (typeCode == TypeCode.String)
@@ -553,9 +773,6 @@ public class BaseNode : IParentNode, ICloneable
 			}
 			switch (typeCode)
 			{
-			case TypeCode.String:
-				field.SetValue(this, text.Replace("&nbsp;", " "));
-				break;
 			case TypeCode.DateTime:
 				try
 				{
@@ -572,7 +789,14 @@ public class BaseNode : IParentNode, ICloneable
 			case TypeCode.Int32:
 				try
 				{
-					field.SetValue(this, StringUtil.ParseInt(text));
+					if (field.FieldType.IsEnum)
+					{
+						field.SetValue(this, Enum.Parse(field.FieldType, text));
+					}
+					else
+					{
+						field.SetValue(this, StringUtil.ParseInt(text));
+					}
 					break;
 				}
 				catch
@@ -583,7 +807,14 @@ public class BaseNode : IParentNode, ICloneable
 			case TypeCode.Single:
 				try
 				{
-					field.SetValue(this, float.Parse(text));
+					if (flag)
+					{
+						field.SetValue(this, field.GetValue(oldObj));
+					}
+					else
+					{
+						field.SetValue(this, float.Parse(text));
+					}
 					break;
 				}
 				catch
@@ -663,21 +894,24 @@ public class BaseNode : IParentNode, ICloneable
 			case TypeCode.Double:
 				try
 				{
-					field.SetValue(this, double.Parse(text));
+					if (flag)
+					{
+						field.SetValue(this, field.GetValue(oldObj));
+					}
+					else if (text.Contains("0x"))
+					{
+						field.SetValue(this, StringUtil.ParseUInt(text));
+					}
+					else
+					{
+						field.SetValue(this, double.Parse(text));
+					}
 					break;
 				}
 				catch
 				{
-					try
-					{
-						field.SetValue(this, StringUtil.ParseUInt(text));
-						break;
-					}
-					catch
-					{
-						field.SetValue(this, double.NaN);
-						break;
-					}
+					field.SetValue(this, double.NaN);
+					break;
 				}
 			default:
 				if (flag)
@@ -952,13 +1186,13 @@ public class BaseNode : IParentNode, ICloneable
 		defaultFileName = fileName;
 		lock (syncObj)
 		{
-			string path = fileName.Replace(".xml", ".zip");
+			string text = fileName.Replace(".xml", ".zip");
 			bool flag = false;
 			if (!File.Exists(fileName))
 			{
 				flag = true;
 			}
-			if (!File.Exists(fileName) && !File.Exists(path))
+			if (!File.Exists(fileName) && !File.Exists(text))
 			{
 				throw new FileNotFoundException("文件" + fileName + "不存在。");
 			}
@@ -976,6 +1210,10 @@ public class BaseNode : IParentNode, ICloneable
 						xmlDocument = new XmlDocument();
 						xmlDocument.LoadXml(xml);
 					}
+				}
+				else
+				{
+					xmlDocument.Load(CompressUtil.DecompressToStream(text));
 				}
 				Init(xmlDocument.LastChild);
 			}
@@ -1134,9 +1372,24 @@ public class BaseNode : IParentNode, ICloneable
 		return DeepCloneObject(this) as T;
 	}
 
+	public virtual T Clone<T>(bool isCloneExclude) where T : class
+	{
+		return DeepCloneObject(this, isCloneExclude) as T;
+	}
+
 	public virtual object Clone()
 	{
 		return DeepCloneObject(this);
+	}
+
+	public virtual object CloneAsBase(Type type)
+	{
+		return DeepCloneObjectAsBase(this, type);
+	}
+
+	public bool ComparerTo(BaseNode Target)
+	{
+		return false;
 	}
 
 	public int Add(object value)

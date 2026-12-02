@@ -1,0 +1,71 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+  直接接入的原厂程序集（命名空间中立化 + 平台适配）：
+    来源 docs/07-工具逆向/decompiled/Managed/Apps.XmlParser.Project（366 个源文件，无 XAML）
+    原程序集 Apps.XmlParser
+    源命名空间 Apps.XmlParser[.ItemInterface|.ParamTab|.UIData|.Variable] → SunEyeVision.XmlParser[.*]
+              App.XmlParser（表达式求值引擎：Calculator/Word/Operand）→ SunEyeVision.XmlParser.Expression
+              VisionMaster.ParamTab（与 Apps.XmlUI 共用的参数页命名空间）→ SunEyeVision.ParamTab
+    依赖改名：VM.Core→SunEyeVision.Core、Hik.Xml→SunEyeVision.Xml、
+              Apps.Interface→SunEyeVision.AppInterface、Apps.BaseData→SunEyeVision.BaseData、
+              Apps.Data[.Common|.ShapeDefine]→SunEyeVision.Data[*]、Apps.UIHelper→SunEyeVision.UIHelper、
+              VMControls.{Interface|BaseInterface|RenderInterface}→SunEyeVision.Controls.*、
+              VM.Controls[.Utility]→SunEyeVision.Controls[.Utility]、VM.Util→SunEyeVision.Util、
+              VM.Utility[.SingleInstance]→SunEyeVision.Utility[*]、VM.PlatformSDKCS→SunEyeVision.PlatformSDKCS、
+              HikPcUI[.ImageView|.Commom]→SunEyeVision.PcUi[*]、HikExternalCall.Common→SunEyeVision.ExternalCall.Common、
+              GateWayServer→SunEyeVision.GateWay.Server、DirectoryBrowser→SunEyeVision.DirectoryBrowser、
+              VM.WatchDog→SunEyeVision.WatchDog；
+              类型 HikMessageBox/HikFileOption/HikImageView/Hik*RoiParameter→Sev*，
+              RoiUIType 的 Hik* 枚举成员→Sev*（与已接入的 PcUi 枚举一致）
+
+  职责（原厂事实）：工具参数页的节点树与交互框架——参数节点（NameValueItem/BaseNode 体系）、
+  绑定、按钮、下拉、ROI 选择器、通信/相机/串口参数、底部命令与表达式求值。
+
+  平台适配：
+    Mvvm（第三方 DelegateCommand）→ NuGet Mvvm 1.0.4；
+    System.IO.Ports（串口枚举）→ NuGet System.IO.Ports 9.0.0（.NET 10 已不在框架内）。
+  -->
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <UseWindowsForms>true</UseWindowsForms>
+    <AssemblyName>SunEyeVision.XmlParser</AssemblyName>
+    <RootNamespace>SunEyeVision.XmlParser</RootNamespace>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <!-- NU1701：Mvvm 1.0.4 只发布 .NET Framework 目标（原件实际引用的第三方库），仅提供 ICommand 实现
+         （Mvvm.Commands.DelegateCommand），不依赖 .NET Framework 专有 API，.NET 10 WPF 可直接加载。 -->
+    <NoWarn>$(NoWarn);$(SevPortedNoWarn);NU1701</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Mvvm" Version="1.0.4" />
+    <PackageReference Include="System.IO.Ports" Version="9.0.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../SunEyeVision.Core/SunEyeVision.Core.csproj" />
+    <ProjectReference Include="../SunEyeVision.Xml/SunEyeVision.Xml.csproj" />
+    <ProjectReference Include="../SunEyeVision.AppInterface/SunEyeVision.AppInterface.csproj" />
+    <ProjectReference Include="../SunEyeVision.BaseData/SunEyeVision.BaseData.csproj" />
+    <ProjectReference Include="../SunEyeVision.Data/SunEyeVision.Data.csproj" />
+    <ProjectReference Include="../SunEyeVision.UIHelper/SunEyeVision.UIHelper.csproj" />
+    <ProjectReference Include="../SunEyeVision.Util/SunEyeVision.Util.csproj" />
+    <ProjectReference Include="../SunEyeVision.Utility/SunEyeVision.Utility.csproj" />
+    <ProjectReference Include="../SunEyeVision.PlatformSDKCS/SunEyeVision.PlatformSDKCS.csproj" />
+    <ProjectReference Include="../SunEyeVision.ExternalCall/SunEyeVision.ExternalCall.csproj" />
+    <ProjectReference Include="../SunEyeVision.Localization/SunEyeVision.Localization.csproj" />
+    <ProjectReference Include="../SunEyeVision.Log/SunEyeVision.Log.csproj" />
+    <ProjectReference Include="../SunEyeVision.ErrorCode/SunEyeVision.ErrorCode.csproj" />
+    <ProjectReference Include="../SunEyeVision.WatchDog/SunEyeVision.WatchDog.csproj" />
+    <ProjectReference Include="../../controls/SunEyeVision.Controls/SunEyeVision.Controls.csproj" />
+    <ProjectReference Include="../../controls/SunEyeVision.Controls.Interface/SunEyeVision.Controls.Interface.csproj" />
+    <ProjectReference Include="../../controls/SunEyeVision.Controls.BaseInterface/SunEyeVision.Controls.BaseInterface.csproj" />
+    <ProjectReference Include="../../controls/SunEyeVision.Controls.RenderInterface/SunEyeVision.Controls.RenderInterface.csproj" />
+    <ProjectReference Include="../../controls/SunEyeVision.PcUi/SunEyeVision.PcUi.csproj" />
+    <ProjectReference Include="../../controls/SunEyeVision.ColorTheme/SunEyeVision.ColorTheme.csproj" />
+    <ProjectReference Include="../../gateway/SunEyeVision.GateWay.Server/SunEyeVision.GateWay.Server.csproj" />
+    <ProjectReference Include="../../controls/SunEyeVision.DirectoryBrowser/SunEyeVision.DirectoryBrowser.csproj" />
+  </ItemGroup>
+</Project>

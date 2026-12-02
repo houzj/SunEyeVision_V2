@@ -1,0 +1,38 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+  直接接入的原厂程序集（命名空间中立化 + 平台适配）：
+    来源 C:\Program Files\VisionMaster4.4.0\Applications\myLibs\VM.WatchDog.dll（原件无公开源码树，
+         用 ilspycmd 反编译，15 个源文件）
+    原程序集 VM.WatchDog
+    源命名空间 VM.WatchDog → SunEyeVision.WatchDog
+
+  职责：看门狗服务（UI 卡顿检测 + GDI 句柄记录），由宿主在
+        ConfigurationHelper.GetConfig("IsEnableWatchDog") 为真时启动。
+        本产品默认不启用（用户既定决定：授权/加密狗、ZMQ、单实例、版权提醒同类处理），
+        源码按原件接入，不做任何降级改写。
+
+  平台适配：
+    GDIRecorder 原用 ClrMD 1.x 的 DataTarget.AttachToProcess + ClrThread.StackTrace 枚举
+    全线程托管堆栈；.NET 10 只能引用 ClrMD 4.x，API 变为 DataTarget.CreateSnapshotAndAttach
+    + ClrThread.EnumerateStackTrace，语义不变（快照附加自进程后逐线程打印托管栈）。
+  -->
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <AssemblyName>SunEyeVision.WatchDog</AssemblyName>
+    <RootNamespace>SunEyeVision.WatchDog</RootNamespace>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <NoWarn>$(NoWarn);$(SevPortedNoWarn)</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Diagnostics.Runtime" Version="4.2.751201" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../SunEyeVision.Log/SunEyeVision.Log.csproj" />
+    <ProjectReference Include="../SunEyeVision.Core/SunEyeVision.Core.csproj" />
+    <ProjectReference Include="../SunEyeVision.Utility/SunEyeVision.Utility.csproj" />
+  </ItemGroup>
+</Project>

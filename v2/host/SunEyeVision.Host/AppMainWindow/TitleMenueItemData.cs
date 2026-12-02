@@ -55,6 +55,8 @@ public class TitleMenueItemData : ItemData
 {
 	private const int CommunicationMgrID = 11000;
 
+	private static SunEyeVision.GlobalScriptUI.MainWindow globalScriptWindow;
+
 	public string customItemTemplateName;
 
 	public string getCustomItemDataContextMethodName;
@@ -1229,11 +1231,58 @@ public class TitleMenueItemData : ItemData
 		}
 	}
 
-	public void GlobalScript()
+		public void GlobalScript()
 	{
-		// 原件打开 GlobalScriptUI 全局脚本编辑器窗口（GlobalScriptUI.MainWindow）。
-		// 该程序集依赖 NRefactory 5.5.0，与可用版本不兼容，未接入 v2，按显式未实现处理。
-		throw new NotSupportedException("全局脚本编辑器（GlobalScriptUI）尚未接入 v2。");
+		try
+		{
+			if (globalScriptWindow == null)
+			{
+				globalScriptWindow = new SunEyeVision.GlobalScriptUI.MainWindow();
+				globalScriptWindow.ExcuteEvent += SigRun;
+			}
+			if (globalScriptWindow.IsClosing)
+			{
+				globalScriptWindow.ExcuteEvent -= SigRun;
+				globalScriptWindow = new SunEyeVision.GlobalScriptUI.MainWindow();
+				globalScriptWindow.ExcuteEvent += SigRun;
+			}
+			if (globalScriptWindow.GetShellParamer() != 0)
+			{
+				return;
+			}
+			if (globalScriptWindow.ObjShellRun != null && globalScriptWindow.ObjShellRun.IsPasswordEnabled)
+			{
+				string password = globalScriptWindow.ObjShellRun.Password;
+				SunEyeVision.PasswordWindowUI.PasswordCheckWindow checkWindow = new SunEyeVision.PasswordWindowUI.PasswordCheckWindow
+				{
+					OriginalPassword = password
+				};
+				checkWindow.ShowDialog();
+				if (checkWindow.IsPasswordOK)
+				{
+					globalScriptWindow.ShowDialog();
+				}
+			}
+			else
+			{
+				globalScriptWindow.ShowDialog();
+			}
+		}
+		catch (Exception ex)
+		{
+			SevCoreException sevException = null;
+			if (ex is SevCoreException || ex.InnerException is SevCoreException)
+			{
+				sevException = ex as SevCoreException ?? ex.InnerException as SevCoreException;
+				ShowMessage.ShowSevExceptionMessage(sevException);
+				LogHelper.Error(sevException.errorMessage);
+			}
+			else
+			{
+				SevMessageBox.Show(ex.Message, MessageIcons.Error);
+				LogHelper.Error(ex.Message);
+			}
+		}
 	}
 
 	public static void SevSolution_OnGlobalSciptReportData(object sender, ObjectEventArgs args)

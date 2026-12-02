@@ -1,0 +1,55 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+  直接接入的原厂程序集（命名空间中立化）：
+      来源 docs/07-工具逆向/decompiled/Managed/GlobalScriptUI
+      原程序集 GlobalScriptUI
+      源命名空间 GlobalScriptUI → SunEyeVision.GlobalScriptUI
+    依赖改名：VM.Controls → SunEyeVision.Controls、VM.Utility → SunEyeVision.Utility、
+              VM.PlatformSDKCS → SunEyeVision.PlatformSDKCS、VM.CodeCompletion → SunEyeVision.CodeCompletion、
+              Apps.BaseLog/Apps.Localization/Apps.UIHelper → SunEyeVision.*、
+              PasswordWindowUI → SunEyeVision.PasswordWindowUI、
+              Apps.Json（原件 Newtonsoft 私有副本）→ NuGet Newtonsoft.Json。
+    资源逻辑名保持原厂：mainwindow.xaml / refrenceeditui.xaml / resourcedictionary.xaml。
+  -->
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <UseWindowsForms>true</UseWindowsForms>
+    <AssemblyName>SunEyeVision.GlobalScriptUI</AssemblyName>
+    <RootNamespace>SunEyeVision.GlobalScriptUI</RootNamespace>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <NoWarn>$(NoWarn);NU1701;NU1702</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="AvalonEdit" Version="6.3.1.120" />
+    <PackageReference Include="ICSharpCode.NRefactory" Version="5.5.1" />
+    <PackageReference Include="Newtonsoft.Json" Version="13.0.3" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../../framework/SunEyeVision.BaseLog/SunEyeVision.BaseLog.csproj" />
+    <ProjectReference Include="../../framework/SunEyeVision.Localization/SunEyeVision.Localization.csproj" />
+    <ProjectReference Include="../../framework/SunEyeVision.UIHelper/SunEyeVision.UIHelper.csproj" />
+    <ProjectReference Include="../../framework/SunEyeVision.Utility/SunEyeVision.Utility.csproj" />
+    <ProjectReference Include="../../framework/SunEyeVision.PlatformSDKCS/SunEyeVision.PlatformSDKCS.csproj" />
+    <ProjectReference Include="../../framework/SunEyeVision.CodeCompletion/SunEyeVision.CodeCompletion.csproj" />
+    <ProjectReference Include="../SunEyeVision.Controls/SunEyeVision.Controls.csproj" />
+    <ProjectReference Include="../SunEyeVision.PasswordWindowUI/SunEyeVision.PasswordWindowUI.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Page Remove="SunEyeVision.GlobalScriptUI\MainWindow.xaml" />
+    <Page Remove="SunEyeVision.GlobalScriptUI\RefrenceEditUI.xaml" />
+    <Page Remove="resourcedictionary.xaml" />
+    <EmbeddedResource Include="GlobalScriptUI.Python-Mode.xshd" LogicalName="SunEyeVision.GlobalScriptUI.Python-Mode.xshd" />
+    <Page Include="SunEyeVision.GlobalScriptUI\MainWindow.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="mainwindow.xaml" />
+    <Page Include="SunEyeVision.GlobalScriptUI\RefrenceEditUI.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="refrenceeditui.xaml" />
+    <Page Include="resourcedictionary.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="resourcedictionary.xaml" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Resource Include="resources\**\*.png" />
+  </ItemGroup>
+</Project>

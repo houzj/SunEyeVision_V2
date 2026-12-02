@@ -97,18 +97,10 @@ public class AppData
 				{
 					return CustomVersion;
 				}
-				text = AppLocalizationService.GetLang("Lang_version") + " Build";
-				string text2 = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, ConfigurationHelper.GetConfig("ApplicationName") + ".exe");
-				if (File.Exists(text2))
-				{
-					FileInfo fileInfo = new FileInfo(text2);
-					text += fileInfo.LastWriteTime.ToString("yyyyMMdd");
-				}
-				else
-				{
-					DirectoryInfo directoryInfo = new DirectoryInfo(AppDomain.CurrentDomain.SetupInformation.ApplicationBase + "myLibs");
-					text += directoryInfo.LastWriteTime.ToString("yyyyMMdd");
-				}
+				// 原件回退到「语言包里的版本号 + exe 修改日期」，那两个值都不属于本产品自己的版本真源
+				// （语言包是原厂文案、exe 时间只是构建时间）。这里统一读程序集 InformationalVersion，
+				// 由打包脚本从仓库根 version.json 写入。
+				return AppVersionInfo.DisplayVersion;
 			}
 			return text;
 		}

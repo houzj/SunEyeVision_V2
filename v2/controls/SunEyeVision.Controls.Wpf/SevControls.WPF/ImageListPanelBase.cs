@@ -1293,10 +1293,12 @@ public class ImageListPanelBase : UserControl, INotifyPropertyChanged
 			ImageData imageData = null;
 			if (Islocal)
 			{
-				imageData = ((!(Path.GetExtension(imageEntity.ImagePath)?.ToLower() == ".raw")) ? ImageData.GetImageDataFromFile(imageEntity.ImagePath, 72, 52) : ImageData.GetImageDataFrom3DFile(imageEntity.ImagePath, 72, 52));
+				// 原件这里走 ImageData.GetImageDataFromFile（依赖 MVD 原生 SDK，缺运行时时只返回 null，
+				// 缩略图就整排黑块）；缩略图只是普通位图，改用 WPF 解码这条纯托管路径。
+				imageData = ((!(Path.GetExtension(imageEntity.ImagePath)?.ToLower() == ".raw")) ? ImageData.GetImageDataFromFileByWpf(imageEntity.ImagePath, 72, 52) : ImageData.GetImageDataFrom3DFile(imageEntity.ImagePath, 72, 52));
 				if (imageData != null)
 				{
-					LogHelper.Info("GetImageDataFromFile successfully");
+					LogHelper.Info("缩略图解码成功:" + imageEntity.ImagePath);
 					imageEntity.ImageSource = imageData;
 				}
 			}

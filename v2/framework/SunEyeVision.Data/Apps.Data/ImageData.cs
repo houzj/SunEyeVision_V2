@@ -636,6 +636,68 @@ public class ImageData : BaseNode, IImageData, IImageDataExtern, IRangeImageData
 		}
 	}
 
+	/// <summary>
+	/// 用 WPF 解码读取图像文件（不依赖 MVD 原生 SDK）。
+	///
+	/// 原版 <see cref="GetImageDataFromFile"/> 走 CMvdImage，需要部署原厂原生运行时，
+	/// 且失败时只返回 null、看不出原因；界面缩略图与工具取图都只要普通位图，
+	/// 因此提供这条纯托管路径，像素格式与显示层约定保持一致
+	/// （MONO8 → Gray8 / 17301505，RGB24 → Rgb24 / 35127316）。
+	/// 返回 null 表示文件不存在或不是可解码图像（调用方自行决定如何报错）。
+	/// </summary>
+	public static ImageData GetImageDataFromFileByWpf(string strPath, int width = 0, int height = 0, bool? forceMono = null)
+	{
+		if (string.IsNullOrEmpty(strPath) || !File.Exists(strPath))
+		{
+			return null;
+		}
+		try
+		{
+			using FileStream stream = File.OpenRead(strPath);
+			System.Windows.Media.Imaging.BitmapFrame frame = System.Windows.Media.Imaging.BitmapFrame.Create(
+				stream,
+				System.Windows.Media.Imaging.BitmapCreateOptions.PreservePixelFormat,
+				System.Windows.Media.Imaging.BitmapCacheOption.OnLoad);
+			System.Windows.Media.Imaging.BitmapSource source = frame;
+			bool mono = forceMono ?? (source.Format.BitsPerPixel <= 8);
+			System.Windows.Media.PixelFormat target = mono ? System.Windows.Media.PixelFormats.Gray8 : System.Windows.Media.PixelFormats.Rgb24;
+			if (source.Format != target)
+			{
+				System.Windows.Media.Imaging.FormatConvertedBitmap converted = new System.Windows.Media.Imaging.FormatConvertedBitmap(source, target, null, 0.0);
+				converted.Freeze();
+				source = converted;
+			}
+			if (width > 0 && height > 0)
+			{
+				double scale = Math.Min((double)width / source.PixelWidth, (double)height / source.PixelHeight);
+				if (scale > 0.0 && scale < 1.0)
+				{
+					System.Windows.Media.Imaging.TransformedBitmap scaled = new System.Windows.Media.Imaging.TransformedBitmap(
+						source,
+						new System.Windows.Media.ScaleTransform(scale, scale));
+					scaled.Freeze();
+					source = scaled;
+				}
+			}
+			int stride = (source.PixelWidth * source.Format.BitsPerPixel + 7) / 8;
+			byte[] buffer = new byte[stride * source.PixelHeight];
+			source.CopyPixels(buffer, stride, 0);
+			return new ImageData
+			{
+				Width = source.PixelWidth,
+				Height = source.PixelHeight,
+				PixelFormat = target,
+				DetailedPixelFormat = mono ? 17301505u : 35127316u,
+				Buffer = buffer
+			};
+		}
+		catch (Exception ex)
+		{
+			LogHelper.Error("WPF 解码图像失败:" + strPath + " " + ex.Message);
+			return null;
+		}
+	}
+
 	public static ImageData GetMono8ImageDataFromFile(string strPath, int width = 0, int height = 0, bool needGC = false)
 	{
 		ImageData imageData = null;

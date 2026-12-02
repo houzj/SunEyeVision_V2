@@ -117,7 +117,11 @@ public class ImageSourceModule : SevModule, IImageSourceNode
 
 		// 像素格式：1=MONO8 2=RGB24（原厂 PixelFormatEnum），默认值来自 ImageSourceAlgorithm.xml。
 		int pixelFormat = int.Parse(Params["PixelFormat"]);
-		ImageData image = LoadLocalImage(path, pixelFormat == 1);
+		ImageData image = ImageData.GetImageDataFromFileByWpf(path, 0, 0, pixelFormat == 1);
+		if (image == null)
+		{
+			throw new InvalidOperationException($"读取图像失败或不是可解码图像:{path}");
+		}
 
 		SevIO imageDataPort = Outputs["ImageData"];
 		if (imageDataPort == null)
@@ -130,41 +134,5 @@ public class ImageSourceModule : SevModule, IImageSourceNode
 		PublishOutputValue(imageDataPort.Children["PixelFormat"], new object[] { (int)image.DetailedPixelFormat });
 		PublishOutputValue(Outputs["CurImagePath"], new object[] { path });
 		PublishOutputValue(Outputs["CurImageName"], new object[] { Path.GetFileName(path) });
-	}
-
-	/// <summary>
-	/// 读本地图像为 <see cref="ImageData"/>。
-	///
-	/// 不用 <c>ImageData.GetImageDataFromFile</c>：那条路径依赖 MVD 原生 SDK（CMvdImage）且内部吞异常返回 null，
-	/// 既需要额外部署原厂运行时、失败时也看不出原因。这里用 WPF 解码，像素格式与显示层约定保持一致：
-	/// MONO8 → Gray8 / 17301505，RGB24 → Rgb24 / 35127316（同 ImageData.GetPixelFormatByProtocol）。
-	/// </summary>
-	private static ImageData LoadLocalImage(string path, bool mono)
-	{
-		if (!File.Exists(path))
-		{
-			throw new FileNotFoundException($"本地图像不存在:{path}", path);
-		}
-		using FileStream stream = File.OpenRead(path);
-		BitmapFrame frame = BitmapFrame.Create(stream, BitmapCreateOptions.PreservePixelFormat, BitmapCacheOption.OnLoad);
-		BitmapSource source = frame;
-		PixelFormat target = mono ? PixelFormats.Gray8 : PixelFormats.Rgb24;
-		if (source.Format != target)
-		{
-			FormatConvertedBitmap converted = new FormatConvertedBitmap(source, target, null, 0.0);
-			converted.Freeze();
-			source = converted;
-		}
-		int stride = (source.PixelWidth * source.Format.BitsPerPixel + 7) / 8;
-		byte[] buffer = new byte[stride * source.PixelHeight];
-		source.CopyPixels(buffer, stride, 0);
-		return new ImageData
-		{
-			Width = source.PixelWidth,
-			Height = source.PixelHeight,
-			PixelFormat = target,
-			DetailedPixelFormat = mono ? 17301505u : 35127316u,
-			Buffer = buffer
-		};
 	}
 }

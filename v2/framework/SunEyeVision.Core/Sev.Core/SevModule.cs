@@ -1771,6 +1771,9 @@ public class SevModule : SevFrameTreeBase, ISevModule, ISevFrameBase, IParent, I
 	{
 		moduleInfo = module;
 		name = SunEyeVision.Util.StringUtil.UTF8GetString(module.strDisplayName);
+		// 先登记再初始化：InitBase / UserData 初始化会经平台 seam 回查本模块（默认参数、GUID 等），
+		// 原厂由服务端在创建模块时就已登记，这里把登记提前到初始化之前，避免模块查不到自己。
+		SevSolution.Instance.AllModules.AddOrUpdate(ID, this, (uint oldKey, SevModule oldValue) => this);
 		InitBase();
 		InitIO();
 		if (sevModuleSet != null)
@@ -3837,6 +3840,18 @@ public class SevModule : SevFrameTreeBase, ISevModule, ISevFrameBase, IParent, I
 	public virtual void ReFlashReadyState()
 	{
 		IsReady = Inputs.IsReady;
+	}
+
+	/// <summary>
+	/// 托管执行入口。
+	///
+	/// 原厂每个工具的原生模块 dll 导出 <c>Process</c> 完成实际计算，服务端调度时调用它；
+	/// 本产品没有原生模块，改由模块类覆写本方法实现同一职责（读输入端口 → 计算 → 写输出端口）。
+	/// 基类明确报「未实现」，不静默返回成功，避免把还没迁移执行的工具当成跑通。
+	/// </summary>
+	public virtual void ExecuteModule()
+	{
+		throw new NotSupportedException($"模块 {StrModuleName ?? GetType().Name} 未实现执行入口");
 	}
 
 	/// <summary>

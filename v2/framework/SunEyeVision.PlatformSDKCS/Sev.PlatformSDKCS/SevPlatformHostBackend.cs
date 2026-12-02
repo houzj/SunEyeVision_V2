@@ -69,6 +69,12 @@ public interface ISevPlatformHostBackend
 
 	/// <summary>写模块运行参数；返回 false 表示对象图里没有该模块。</summary>
 	bool SetParamValue(uint moduleId, string key, string value);
+
+	/// <summary>执行整个流程（原厂由服务端调度各模块 Process）；返回 false 表示对象图里没有该流程。</summary>
+	bool TryExecuteProcedure(uint processId);
+
+	/// <summary>执行单个模块；返回 false 表示对象图里没有该模块。</summary>
+	bool TryExecuteModule(uint moduleId);
 }
 
 /// <summary>后端注册点。由 Core 在类型初始化时设置。</summary>

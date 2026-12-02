@@ -17,14 +17,21 @@ internal static class SevPlatformHost
 {
 	internal const int Ok = 0;
 
-	/// <summary>原厂语义：平台未连接，调用方可重试（SevSolution.GetSolutionTakeState 会容忍该码）。</summary>
-	internal const int NotConnected = -536870899;
+	/// <summary>
+	/// 0xE000000D：原厂码表原文「正在加载方案」。调用方对它的处理是「可重试」——
+	/// <c>SevSolution.GetSolutionTakeState</c> 不把它当成失败终止；本产品在「上游暂时给不出结果」时返回该码。
+	/// </summary>
+	internal const int Retryable = -536870899;
 
 	private static readonly object SyncRoot = new object();
 
 	private static readonly Dictionary<uint, string> Processes = new Dictionary<uint, string>();
 
-	private static uint _nextProcessId = 1;
+	private static readonly Dictionary<int, IntPtr> ErrorMessages = new Dictionary<int, IntPtr>();
+
+	// 流程 ID 从 10000 起：调用方 ProcessManager.SyncExecuteOnce 用 (nProcessID - 10000) 索引
+	// 1000 槽的运行标志表，即流程 ID 合法区间为 10000..10999。
+	private static uint _nextProcessId = 10000;
 
 	private static uint _nextModuleId = 1;
 
@@ -132,7 +139,7 @@ internal static class SevPlatformHost
 		ISevPlatformHostBackend backend = SevPlatformHostBackend.Current;
 		if (backend == null)
 		{
-			return NotConnected;
+			return Retryable;
 		}
 		return backend.TryGetUIParam(moduleId, key, out _) ? Ok : ParamNotExist;
 	}
@@ -143,7 +150,7 @@ internal static class SevPlatformHost
 		ISevPlatformHostBackend backend = SevPlatformHostBackend.Current;
 		if (backend == null)
 		{
-			return NotConnected;
+			return Retryable;
 		}
 		pData = IntPtr.Zero;
 		nDataLen = 0u;
@@ -164,14 +171,14 @@ internal static class SevPlatformHost
 		ISevPlatformHostBackend backend = SevPlatformHostBackend.Current;
 		if (backend == null)
 		{
-			return NotConnected;
+			return Retryable;
 		}
 		byte[] value = new byte[nDataLen];
 		if (nDataLen != 0 && pData != IntPtr.Zero)
 		{
 			Marshal.Copy(pData, value, 0, (int)nDataLen);
 		}
-		return backend.SetUIParam(moduleId, key, value) ? Ok : NotConnected;
+		return backend.SetUIParam(moduleId, key, value) ? Ok : Retryable;
 	}
 
 	internal static int DeleteUIParam(uint moduleId, string key, uint nBlurDelete)
@@ -179,7 +186,7 @@ internal static class SevPlatformHost
 		ISevPlatformHostBackend backend = SevPlatformHostBackend.Current;
 		if (backend == null)
 		{
-			return NotConnected;
+			return Retryable;
 		}
 		if (nBlurDelete != 0)
 		{
@@ -187,7 +194,7 @@ internal static class SevPlatformHost
 			// 也没有可核对的原厂行为证据；按报错优先处理，不猜匹配规则。
 			throw new NotSupportedException("界面参数模糊删除尚未实现（缺少原厂证据）");
 		}
-		return backend.DeleteUIParam(moduleId, key) ? Ok : NotConnected;
+		return backend.DeleteUIParam(moduleId, key) ? Ok : Retryable;
 	}
 
 	internal static int ClearUIParams(uint moduleId)
@@ -195,9 +202,9 @@ internal static class SevPlatformHost
 		ISevPlatformHostBackend backend = SevPlatformHostBackend.Current;
 		if (backend == null)
 		{
-			return NotConnected;
+			return Retryable;
 		}
-		return backend.ClearUIParams(moduleId) ? Ok : NotConnected;
+		return backend.ClearUIParams(moduleId) ? Ok : Retryable;
 	}
 
 	/// <summary>
@@ -209,7 +216,7 @@ internal static class SevPlatformHost
 		ISevPlatformHostBackend backend = SevPlatformHostBackend.Current;
 		if (backend == null)
 		{
-			return NotConnected;
+			return Retryable;
 		}
 		string value;
 		if (!backend.TryGetParamValue(moduleId, name, out value) || value == null)
@@ -231,9 +238,77 @@ internal static class SevPlatformHost
 		ISevPlatformHostBackend backend = SevPlatformHostBackend.Current;
 		if (backend == null)
 		{
-			return NotConnected;
+			return Retryable;
 		}
-		return backend.SetParamValue(moduleId, name, value) ? Ok : NotConnected;
+		return backend.SetParamValue(moduleId, name, value) ? Ok : Retryable;
+	}
+
+	/// <summary>
+	/// 执行一次流程：驱动托管执行器后上报「空闲 + 执行正常」工作状态，
+	/// 让 ProcessManager 的运行等待标志与 SevSolution 的流程状态都走原有回调链路。
+	/// </summary>
+	internal static int ExecuteProcedure(uint processId)
+	{
+		ISevPlatformHostBackend backend = SevPlatformHostBackend.Current;
+		if (backend == null)
+		{
+			return Retryable;
+		}
+		if (!backend.TryExecuteProcedure(processId))
+		{
+			return ParamNotExist;
+		}
+		ReportIdle(processId);
+		return Ok;
+	}
+
+	/// <summary>执行单个模块（原厂 IMVS_SelfExecuteOneModule）。</summary>
+	internal static int ExecuteModule(uint moduleId)
+	{
+		ISevPlatformHostBackend backend = SevPlatformHostBackend.Current;
+		if (backend == null)
+		{
+			return Retryable;
+		}
+		if (!backend.TryExecuteModule(moduleId))
+		{
+			return ParamNotExist;
+		}
+		return Ok;
+	}
+
+	/// <summary>
+	/// 取错误码文案（原厂 IMVS_PF_GetErrorMsg）：调用方用 PtrToStringAnsi 读取且不释放返回值，
+	/// 因此按错误码缓存一块非托管字符串（进程内复用，避免每次调用泄漏）。
+	/// </summary>
+	internal static IntPtr GetErrorMsg(int errorCode)
+	{
+		lock (SyncRoot)
+		{
+			if (ErrorMessages.TryGetValue(errorCode, out IntPtr cached))
+			{
+				return cached;
+			}
+			string text = SunEyeVision.ErrorCode.ErrorCodeInfo.GetErrorInfo(errorCode);
+			IntPtr pointer = Marshal.StringToHGlobalAnsi(text ?? string.Empty);
+			ErrorMessages[errorCode] = pointer;
+			return pointer;
+		}
+	}
+
+	private static void ReportIdle(uint processId)	{
+		ImvsSdkDefine.IMVS_MODULE_WORK_STAUS status = new ImvsSdkDefine.IMVS_MODULE_WORK_STAUS
+		{
+			nWorkStatus = 0u,
+			nProcessID = processId,
+			nIsTimeValid = 0u,
+			fProcessTime = 0f,
+			nExecuteCount = 0u,
+			strReCommand = new byte[16],
+			nIsExecuteNormal = 1u,
+			nReserved = new uint[3]
+		};
+		CSevObjectBase.RaiseWorkStatus(status);
 	}
 
 	/// <summary>释放平台返回的动态内存：本产品的数据块都由本类在非托管堆分配，统一按 HGlobal 释放。</summary>
@@ -316,12 +391,12 @@ internal static class SevPlatformHost
 		ISevPlatformHostBackend backend = SevPlatformHostBackend.Current;
 		if (backend == null)
 		{
-			return NotConnected;
+			return Retryable;
 		}
 		IList<SevModuleIoPort> ports = backend.GetModuleIoPorts(moduleId, ioClass);
 		if (ports == null)
 		{
-			return NotConnected;
+			return Retryable;
 		}
 		pstModuIOInfo = IntPtr.Zero;
 		if (ports.Count == 0)

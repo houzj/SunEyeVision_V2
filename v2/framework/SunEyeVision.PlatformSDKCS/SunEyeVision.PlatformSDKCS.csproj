@@ -41,6 +41,11 @@
     <ProjectReference Include="../SunEyeVision.Localization/SunEyeVision.Localization.csproj" />
     <ProjectReference Include="../SunEyeVision.ExternalCall/SunEyeVision.ExternalCall.csproj" />
     <ProjectReference Include="../SunEyeVision.Utility/SunEyeVision.Utility.csproj" />
+    <!--
+    错误码文案：SevCoreException(int) 用 IMVS_PF_GetErrorMsg 取错误文本，
+    该入口在托管侧直接复用 ErrorCode 程序集的查询（ErrorCode 不依赖本程序集，无循环）。
+    -->
+    <ProjectReference Include="../SunEyeVision.ErrorCode/SunEyeVision.ErrorCode.csproj" />
     <ProjectReference Include="../../controls/SunEyeVision.Controls.BaseInterface/SunEyeVision.Controls.BaseInterface.csproj" />
     <ProjectReference Include="../../controls/SunEyeVision.Controls.RenderInterface/SunEyeVision.Controls.RenderInterface.csproj" />
   </ItemGroup>

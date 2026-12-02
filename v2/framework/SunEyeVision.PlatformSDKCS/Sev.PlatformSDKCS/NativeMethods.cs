@@ -148,7 +148,7 @@ internal static class NativeMethods
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
 	public static int IMVS_ExecuteOnce_V30(IntPtr handle, uint nProcessID, [MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "SunEyeVision.PlatformSDKCS.UTF8Marshaler")] string strCommand, bool bIsP2P = false)
 	{
-		throw new NotImplementedException("原生入口 IMVS_ExecuteOnce_V30 尚未托管实现");
+		return SevPlatformHost.ExecuteProcedure(nProcessID);
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
@@ -185,7 +185,7 @@ internal static class NativeMethods
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
 	public static int IMVS_SelfExecuteOneModule(IntPtr handle, uint nModuleId)
 	{
-		throw new NotImplementedException("原生入口 IMVS_SelfExecuteOneModule 尚未托管实现");
+		return SevPlatformHost.ExecuteModule(nModuleId);
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
@@ -1180,7 +1180,7 @@ internal static class NativeMethods
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
 	public static IntPtr IMVS_PF_GetErrorMsg(uint nErrorCode)
 	{
-		throw new NotImplementedException("原生入口 IMVS_PF_GetErrorMsg 尚未托管实现");
+		return SevPlatformHost.GetErrorMsg((int)nErrorCode);
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。

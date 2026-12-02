@@ -181,6 +181,16 @@ public class CSevObjectBase
 	public static event WorkStatusCallBack OnWorkStatusCallBack;
 
 	/// <summary>
+	/// 由托管执行器上报一次流程工作状态。
+	/// 原厂该回调由原生服务端在执行结束（nWorkStatus=0 空闲）时推送，这里由 seam 主动触发同一事件，
+	/// 让 ProcessManager 的运行标志与 SevSolution 的流程状态都走原有处理链路。
+	/// </summary>
+	internal static void RaiseWorkStatus(ImvsSdkDefine.IMVS_MODULE_WORK_STAUS workStatusInfo)
+	{
+		OnWorkStatusCallBack?.Invoke(workStatusInfo);
+	}
+
+	/// <summary>
 	/// 相机取图结束信息回调
 	/// </summary>
 	public static event CameraCollectCallBack OnCameraCollectCallBack;

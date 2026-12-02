@@ -149,6 +149,16 @@ internal sealed class SevCorePlatformBackend : ISevPlatformHostBackend
 		return true;
 	}
 
+	public bool TryExecuteProcedure(uint processId)
+	{
+		return SevExecutionEngine.ExecuteProcedure(processId);
+	}
+
+	public bool TryExecuteModule(uint moduleId)
+	{
+		return SevExecutionEngine.ExecuteSingleModule(moduleId);
+	}
+
 	private static SevModule FindModule(uint id)
 	{
 		SevSolution solution = SevSolution.Instance;

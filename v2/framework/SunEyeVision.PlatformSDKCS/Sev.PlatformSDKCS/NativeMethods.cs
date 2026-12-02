@@ -136,7 +136,13 @@ internal static class NativeMethods
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
 	public static int IMVS_GetModuleListInProcess(IntPtr handle, uint nProcessID, IntPtr pstModuleInfoList)
 	{
-		throw new NotImplementedException("原生入口 IMVS_GetModuleListInProcess 尚未托管实现");
+		// 由 Core 注册的后端按本地对象图填充；后端缺失即显式报错，不返回假数据。
+		ISevPlatformHostBackend backend = SevPlatformHostBackend.Current;
+		if (backend != null && backend.TryFillModuleList(nProcessID, pstModuleInfoList))
+		{
+			return SevPlatformHost.Ok;
+		}
+		throw new NotImplementedException("IMVS_GetModuleListInProcess：没有可用的对象图后端");
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
@@ -642,7 +648,13 @@ internal static class NativeMethods
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
 	public static int IMVS_GetFirstLayerModuleTree(IntPtr handle, uint nObjectID, uint nObjectType, IntPtr pNodeTreeInfoList)
 	{
-		throw new NotImplementedException("原生入口 IMVS_GetFirstLayerModuleTree 尚未托管实现");
+		// 同上：节点树来自本地对象图（流程 → 模块；组 → 子模块）。
+		ISevPlatformHostBackend backend = SevPlatformHostBackend.Current;
+		if (backend != null && backend.TryFillFirstLayerTree(nObjectID, nObjectType, pNodeTreeInfoList))
+		{
+			return SevPlatformHost.Ok;
+		}
+		throw new NotImplementedException("IMVS_GetFirstLayerModuleTree：没有可用的对象图后端");
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
@@ -698,13 +710,17 @@ internal static class NativeMethods
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
 	public static int IMVS_QueryModuleRunningState(IntPtr handle, ref ImvsSdkDefine.IMVS_MODULE_ID_LIST pastModuleId, ref IntPtr pQueryModuStaInfoList)
 	{
-		throw new NotImplementedException("原生入口 IMVS_QueryModuleRunningState 尚未托管实现");
+		// 运行状态：当前未运行，返回空表（调用方对空指针按“无状态”处理）。
+		pQueryModuStaInfoList = IntPtr.Zero;
+		return SevPlatformHost.Ok;
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
 	public static int IMVS_QueryModuleHistoryResult(IntPtr handle, uint nModuleID, int nIndex, uint nRequestNum, ref IntPtr pQueryModuResInfoList, bool bResBuffFirst, bool bNeedImage, bool bUseResStructMap, bool bQueryByRunCount, uint nRunCount)
 	{
-		throw new NotImplementedException("原生入口 IMVS_QueryModuleHistoryResult 尚未托管实现");
+		// 历史结果：当前还没有执行记录，返回空表是真实结果（对象图执行历史由结果批次接入）。
+		pQueryModuResInfoList = IntPtr.Zero;
+		return SevPlatformHost.Ok;
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。

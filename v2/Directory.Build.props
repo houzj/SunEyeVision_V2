@@ -32,19 +32,24 @@
       SYSLIB0021  派生加密类型（MD5CryptoServiceProvider 等）
       SYSLIB0022  Rijndael
       SYSLIB0050/51 序列化相关过时 API
+      SYSLIB0032  HandleProcessCorruptedStateExceptions（.NET Core 起被忽略）
       CS0067     事件从未使用
       CS0108     隐藏继承成员（原厂未加 new）
+      CS0162     无法访问的代码（原厂防御性返回）
       CS0169     私有字段未使用
       CS0219     变量赋值未使用
+      CS0414     字段已赋值但值未被使用
       CS0436     源文件类型与引用程序集同名（原厂多程序集共享源码）
       CS0618     过时成员
       CS0649     字段未赋值
       CS0672     override 过时成员
+      CS1066     默认参数值在不可选上下文无效（原厂接口/实现签名不一致）
+      CS1522     空 switch 块
       CS1717     自我赋值
       CS3001/03/14 CLS 合规
       CS8632     可空引用注释
       WFO1000    WinForms 设计器序列化
     -->
-    <SevPortedNoWarn>CA1416;CA2022;CA2200;SYSLIB0003;SYSLIB0005;SYSLIB0006;SYSLIB0011;SYSLIB0014;SYSLIB0021;SYSLIB0022;SYSLIB0050;SYSLIB0051;CS0067;CS0108;CS0169;CS0219;CS0436;CS0618;CS0649;CS0672;CS1717;CS3001;CS3003;CS3014;CS8632;WFO1000</SevPortedNoWarn>
+    <SevPortedNoWarn>CA1416;CA2022;CA2200;SYSLIB0003;SYSLIB0005;SYSLIB0006;SYSLIB0011;SYSLIB0014;SYSLIB0021;SYSLIB0022;SYSLIB0032;SYSLIB0050;SYSLIB0051;CS0067;CS0108;CS0162;CS0169;CS0219;CS0414;CS0436;CS0618;CS0649;CS0672;CS1066;CS1522;CS1717;CS3001;CS3003;CS3014;CS8632;WFO1000</SevPortedNoWarn>
   </PropertyGroup>
 </Project>

@@ -496,8 +496,14 @@ public abstract class FeatureBase : BaseParamNode, IOwner, IReset, IGetResultVal
 			if (SevIO_Notnull_Count == valueStoreSumNum)
 			{
 				object value = GetValue(ValueStore, maxValueLenth, haveMaxLenth: true);
+				// 诊断：显示值组装完成（原厂由服务端结果驱动，本产品由模块直接写端口）。
+				SunEyeVision.Log.LogHelper.Debug($"显示值组装:{NameA},Type={Type},值类型={value?.GetType().Name ?? "null"},值数量={maxValueLenth}");
 				(parentNode as Object)?.FeatureNotifyValueChanged(this, ExecuteCount.Value, value, maxValueLenth);
 				ClearValueStore();
+			}
+			else
+			{
+				SunEyeVision.Log.LogHelper.Debug($"显示值待齐:{NameA},已收={valueStoreSumNum}/{SevIO_Notnull_Count},本次值类型={valueEventArgs.Value?.GetType().Name ?? "null"}");
 			}
 		}
 		catch (Exception ex)

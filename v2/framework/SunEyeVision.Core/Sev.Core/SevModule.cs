@@ -3890,6 +3890,7 @@ public class SevModule : SevFrameTreeBase, ISevModule, ISevFrameBase, IParent, I
 		{
 			throw new InvalidOperationException($"模块 {StrModuleName ?? GetType().Name} 的输出端口为空");
 		}
+		LogHelper.Debug($"发布输出端口:{io.Name},值元素={values?.Length ?? 0},订阅者={io.ValueChangedSubscriberCount},ExecuteCount={ExecuteCount}");
 		io.ExecuteCount = ExecuteCount;
 		io.Value = values;
 		io.InvokeValueChangedEvent();

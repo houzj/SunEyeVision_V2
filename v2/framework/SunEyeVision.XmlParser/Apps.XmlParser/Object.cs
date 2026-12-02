@@ -449,6 +449,9 @@ public class Object : ObjectBase, ISevFullPath
 		{
 			return obj;
 		}
+		// 图像值未命中：端口值没有以 ImageData 形式进入 ValueStore（原厂靠服务端结果结构组装，
+		// 本产品由模块直接写 ImageData）。留一条诊断，便于区分「没订阅到值」与「值类型不符」。
+		SunEyeVision.Log.LogHelper.Info($"图像值未命中:对象={NameA},TypeA={TypeA},取到类型={obj?.GetType().Name ?? "null"},索引槽数={FeaturesStoreIndexDic.Count},ExecuteCount={ExecuteCount}");
 		return null;
 	}
 

@@ -1,7 +1,9 @@
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using SunEyeVision.Controls.Interface;
 using SunEyeVision.Log;
+using SunEyeVision.PlatformSDKCS;
 
 namespace SunEyeVision.Core;
 
@@ -46,18 +48,42 @@ internal static class SevExecutionEngine
 		foreach (SevModule module in ChildrenOf(set))
 		{
 			module.ExecuteCount = _executeCount;
+			Stopwatch watch = Stopwatch.StartNew();
 			try
 			{
 				module.ExecuteModule();
+				watch.Stop();
+				ReportModuleState(module, true, watch.Elapsed.TotalMilliseconds);
 			}
 			catch (Exception ex)
 			{
+				watch.Stop();
+				ReportModuleState(module, false, watch.Elapsed.TotalMilliseconds);
 				LogHelper.Error($"模块执行失败:{module.Name}({module.ID}) {ex.Message}\r\n{ex.StackTrace}");
 				isNormal = false;
 				break;
 			}
 		}
 		return true;
+	}
+
+	/// <summary>
+	/// 上报模块执行状态。原厂由服务端在执行后回传模块状态（节点状态条、模块耗时都从这里取），
+	/// 本产品在执行器里按同一结构回填：nModuProcessStatus=0 表示正常结束、nModuleStatus=1 表示 OK；
+	/// 失败用 nModuProcessStatus=1（SevModule.SetModuleState 会置 IsRunOK=false）。
+	/// </summary>
+	private static void ReportModuleState(SevModule module, bool ok, double milliseconds)
+	{
+		float elapsed = (float)milliseconds;
+		module.SetModuleState(new ImvsSdkDefine.IMVS_REPORT_MODULE_STATUS_INFO
+		{
+			nModuleID = module.ID,
+			nModuProcessStatus = ok ? 0u : 1u,
+			nModuleStatus = ok ? 1u : 0u,
+			fModuleTime = elapsed,
+			fAlgorithmTime = elapsed,
+			fProcessTime = elapsed
+		});
 	}
 
 	/// <summary>执行单个模块；返回 false 表示对象图里没有该模块。</summary>

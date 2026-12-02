@@ -717,6 +717,9 @@ public class SevIO : SevFrameTreeBase, IDisposable, ISevIO, ISevFrameBase, IPare
 
 	public event SevIOEventHandler ValueChanged;
 
+	/// <summary>当前订阅值变化回调的数量（诊断用：区分「没有显示对象订阅」与「订阅了但链路断」）。</summary>
+	internal int ValueChangedSubscriberCount => ValueChanged?.GetInvocationList().Length ?? 0;
+
 	public event EventHandler RelatedIOChanged;
 
 	private bool GetReadyState()

@@ -5,7 +5,7 @@
       <TextBlock Foreground="{DynamicResource Col_SubForm_HeaderBrush_Foreground}" VerticalAlignment="Center" Margin="10,0,0,0" FontSize="13" FontWeight="Bold" Text="{Lang:LangResource Lang_CameraSet}" />
       <Button Margin="8,0" ToolTip="{DynamicResource Lang_Help}" WindowChrome.IsHitTestVisibleInChrome="True" Command="{Binding ElementName=GlobalModuleWindow, Path=OpenHelpCommand}">
         <ContentControl.Content>
-          <Image Name="img" Width="14" Height="14" Stretch="Uniform" Source="/Apps.Style;component/Resources/btn_help.png" />
+          <Image Name="img" Width="14" Height="14" Stretch="Uniform" Source="/SunEyeVision.Style;component/Resources/btn_help.png" />
         </ContentControl.Content>
         <Control.Template>
           <ControlTemplate TargetType="{x:Type Button}">
@@ -77,7 +77,7 @@
             <Setter.Value>
               <ControlTemplate TargetType="{x:Type ToggleButton}">
                 <Grid>
-                  <Image Name="icon" Stretch="None" Source="/Apps.Style;component/Resources/add_normal.png" />
+                  <Image Name="icon" Stretch="None" Source="/SunEyeVision.Style;component/Resources/add_normal.png" />
                   <Popup Name="Popup" Placement="Bottom" Focusable="False" AllowsTransparency="True" PopupAnimation="Slide" StaysOpen="False" IsOpen="{Binding IsChecked, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}">
                     <Border Background="#FCFCFC" MinWidth="132" MinHeight="124" CornerRadius="0" BorderThickness="1" BorderBrush="#CCCCCD">
                       <ItemsControl Margin="5" ItemsSource="{Binding Path=CameraListA}">
@@ -148,10 +148,10 @@
                 </Grid>
                 <ControlTemplate.Triggers>
                   <Trigger Property="UIElement.IsMouseOver" Value="True">
-                    <Setter TargetName="icon" Property="Image.Source" Value="/Apps.Style;component/Resources/add_click.png" />
+                    <Setter TargetName="icon" Property="Image.Source" Value="/SunEyeVision.Style;component/Resources/add_click.png" />
                   </Trigger>
                   <Trigger Property="ToggleButton.IsChecked" Value="True">
-                    <Setter TargetName="icon" Property="Image.Source" Value="/Apps.Style;component/Resources/add_click.png" />
+                    <Setter TargetName="icon" Property="Image.Source" Value="/SunEyeVision.Style;component/Resources/add_click.png" />
                   </Trigger>
                 </ControlTemplate.Triggers>
               </ControlTemplate>

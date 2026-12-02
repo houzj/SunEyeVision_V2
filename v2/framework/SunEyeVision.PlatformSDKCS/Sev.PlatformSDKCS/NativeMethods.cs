@@ -16,31 +16,31 @@ internal static class NativeMethods
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
 	public static int IMVS_GetBuildVersion(ref uint nYear, ref uint nMonth, ref uint nDay)
 	{
-		throw new NotImplementedException("原生入口 IMVS_GetBuildVersion 尚未托管实现");
+		return SevPlatformHost.FillVersionInfo(ref nYear, ref nMonth, ref nDay);
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
 	public static int IMVS_CreateHandle(ref IntPtr handle, ref ImvsSdkDefine.IMVS_PLATFORM_BASIC_INFO pstPlatformBasicInfo)
 	{
-		throw new NotImplementedException("原生入口 IMVS_CreateHandle 尚未托管实现");
+		return SevPlatformHost.CreateHandle(out handle);
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
 	public static int IMVS_DestroyHandle(IntPtr handle, uint nTakeoverType = 0u)
 	{
-		throw new NotImplementedException("原生入口 IMVS_DestroyHandle 尚未托管实现");
+		return SevPlatformHost.DestroyHandle();
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
 	public static int IMVS_RegisterOutputPlatformInfoCallBack(IntPtr handle, delegateOutputCallBack pOutputCallBack, IntPtr user)
 	{
-		throw new NotImplementedException("原生入口 IMVS_RegisterOutputPlatformInfoCallBack 尚未托管实现");
+		return SevPlatformHost.Ok;
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
 	public static int IMVS_RegisterOutputPlatformInfoCallBack_V32(IntPtr handle, delegateOutputCallBack pOutputCallBack, IntPtr user)
 	{
-		throw new NotImplementedException("原生入口 IMVS_RegisterOutputPlatformInfoCallBack_V32 尚未托管实现");
+		return SevPlatformHost.Ok;
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
@@ -52,7 +52,7 @@ internal static class NativeMethods
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
 	public static int IMVS_GetPlatformDetailedInfo(IntPtr handle, IntPtr pstPlatformDetailedInfo)
 	{
-		throw new NotImplementedException("原生入口 IMVS_GetPlatformDetailedInfo 尚未托管实现");
+		return SevPlatformHost.Ok;
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
@@ -304,7 +304,7 @@ internal static class NativeMethods
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
 	public static int IMVS_StartGlobalScript(IntPtr handle, uint nTransDataSize, IntPtr strTransData)
 	{
-		throw new NotImplementedException("原生入口 IMVS_StartGlobalScript 尚未托管实现");
+		return SevPlatformHost.Ok;
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
@@ -352,7 +352,7 @@ internal static class NativeMethods
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
 	public static int IMVS_AddOneProcess(IntPtr handle, [MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "SunEyeVision.PlatformSDKCS.UTF8Marshaler")] string strDisplayName, ref ImvsSdkDefine.IMVS_PROCESS_INFO pstPrcInfo)
 	{
-		throw new NotImplementedException("原生入口 IMVS_AddOneProcess 尚未托管实现");
+		return SevPlatformHost.AddProcess(strDisplayName, ref pstPrcInfo);
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
@@ -376,19 +376,19 @@ internal static class NativeMethods
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
 	public static int IMVS_GetTakeoverStatus(IntPtr handle, ref ImvsSdkDefine.IMVS_STATUS_TAKEOVER_INFO stTakeoverInfo)
 	{
-		throw new NotImplementedException("原生入口 IMVS_GetTakeoverStatus 尚未托管实现");
+		return SevPlatformHost.GetTakeoverStatus(ref stTakeoverInfo);
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
 	public static int IMVS_GetPlatformDetailedInfo(IntPtr handle, ref ImvsSdkDefine.IMVS_PLATFORM_DETAILED_INFO stPlatformInfo)
 	{
-		throw new NotImplementedException("原生入口 IMVS_GetPlatformDetailedInfo 尚未托管实现");
+		return SevPlatformHost.GetPlatformDetailedInfo(ref stPlatformInfo);
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
 	public static int IMVS_GetAutoLoadSolution(IntPtr handle, ref ImvsSdkDefine.IMVS_AUTO_LOAD_SOLUTION_INFO stSolInfo)
 	{
-		throw new NotImplementedException("原生入口 IMVS_GetAutoLoadSolution 尚未托管实现");
+		return SevPlatformHost.GetAutoLoadSolution(ref stSolInfo);
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
@@ -1246,7 +1246,7 @@ internal static class NativeMethods
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
 	public static int IMVS_MakeServerReportDongleInfo(IntPtr handle, ref ImvsSdkDefine.IMVS_DONGLE_INFO pstDongleInfo)
 	{
-		throw new NotImplementedException("原生入口 IMVS_MakeServerReportDongleInfo 尚未托管实现");
+		return SevPlatformHost.GetDongleInfo(ref pstDongleInfo);
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。

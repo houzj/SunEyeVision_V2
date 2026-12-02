@@ -11,7 +11,7 @@
     <ControlTemplate>
       <Border Width="Auto" MinWidth="134" Height="40" Margin="0 60 16 0" BorderThickness="1" SnapsToDevicePixels="True" BorderBrush="{DynamicResource Col_Theme}" CornerRadius="2" Background="#504B47">
         <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
-          <Image Name="icon" Stretch="None" Source="/Apps.Style;component/Resources/ic_lock.png" />
+          <Image Name="icon" Stretch="None" Source="/SunEyeVision.Style;component/Resources/ic_lock.png" />
           <TextBlock Text="{DynamicResource Lang_LockModeTips}" VerticalAlignment="Center" FontFamily="Microsoft YaHei" Foreground="#EBEBEB" FontSize="14" Margin="5 0" />
         </StackPanel>
       </Border>

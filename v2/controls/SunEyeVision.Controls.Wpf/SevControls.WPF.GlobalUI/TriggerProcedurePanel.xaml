@@ -4,11 +4,11 @@
     <FrameworkElement.Resources>
       <ResourceDictionary>
         <ResourceDictionary.MergedDictionaries>
-          <ResourceDictionary Source="/Apps.Style;component/ButtonStyle/NormalButtonStyle.xaml" />
-          <ResourceDictionary Source="/Apps.Style;component/TextBlockStyle/TextBlockStyle.xaml" />
-          <ResourceDictionary Source="/Apps.Style;component/ScrollBarStyle/RecScrollBarStyle.xaml" />
-          <ResourceDictionary Source="/Apps.Style;component/ComboBoxStyle/ListViewComboBoxStyle.xaml" />
-          <ResourceDictionary Source="/Apps.Style;component/TextBoxStyle/TextBoxStyle.xaml" />
+          <ResourceDictionary Source="/SunEyeVision.Style;component/ButtonStyle/NormalButtonStyle.xaml" />
+          <ResourceDictionary Source="/SunEyeVision.Style;component/TextBlockStyle/TextBlockStyle.xaml" />
+          <ResourceDictionary Source="/SunEyeVision.Style;component/ScrollBarStyle/RecScrollBarStyle.xaml" />
+          <ResourceDictionary Source="/SunEyeVision.Style;component/ComboBoxStyle/ListViewComboBoxStyle.xaml" />
+          <ResourceDictionary Source="/SunEyeVision.Style;component/TextBoxStyle/TextBoxStyle.xaml" />
           <ResourceDictionary Source="/SunEyeVision.XmlUi;component/Styles/ParamUserControlDataTemplate.xaml" />
         </ResourceDictionary.MergedDictionaries>
         <Style x:Key="{x:Type TextBlock}" TargetType="{x:Type TextBlock}" BasedOn="{StaticResource CategoryHeader}" />

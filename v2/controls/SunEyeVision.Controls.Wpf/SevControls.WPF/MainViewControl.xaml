@@ -4,7 +4,7 @@
     <ResourceDictionary>
       <ResourceDictionary.MergedDictionaries>
         <x:StaticExtension Member="Color:ColorThemesResourceDictionary.Instance" />
-        <ResourceDictionary Source="/Apps.Style;component/ButtonStyle/NormalButtonStyle.xaml" />
+        <ResourceDictionary Source="/SunEyeVision.Style;component/ButtonStyle/NormalButtonStyle.xaml" />
       </ResourceDictionary.MergedDictionaries>
       <BooleanToVisibilityConverter x:Key="bool2VisibilityConverter" />
       <localUI:AntiBoolToVisibleConverter x:Key="antiBoolToVisibleConverter" />

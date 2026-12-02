@@ -40,7 +40,7 @@
         <MenuItem Name="LeftAlg" Click="menuAlgClick">
           <HeaderedItemsControl.Header>
             <StackPanel Orientation="Horizontal">
-              <Image Stretch="None" Source="/Apps.Style;component/Resources/ic_align_left_normal.png" />
+              <Image Stretch="None" Source="/SunEyeVision.Style;component/Resources/ic_align_left_normal.png" />
               <TextBlock Text="{DynamicResource Lang_LeftAlg}" VerticalAlignment="Center" />
             </StackPanel>
           </HeaderedItemsControl.Header>
@@ -48,7 +48,7 @@
         <MenuItem Name="HorizonCenterAlg" Click="menuAlgClick">
           <HeaderedItemsControl.Header>
             <StackPanel Orientation="Horizontal">
-              <Image Stretch="None" Source="/Apps.Style;component/Resources/ic_align_center_normal.png" />
+              <Image Stretch="None" Source="/SunEyeVision.Style;component/Resources/ic_align_center_normal.png" />
               <TextBlock Text="{DynamicResource Lang_HorizonCenterAlg}" VerticalAlignment="Center" />
             </StackPanel>
           </HeaderedItemsControl.Header>
@@ -56,7 +56,7 @@
         <MenuItem Name="RightAlg" Click="menuAlgClick">
           <HeaderedItemsControl.Header>
             <StackPanel Orientation="Horizontal">
-              <Image Stretch="None" Source="/Apps.Style;component/Resources/ic_align_right_normal.png" />
+              <Image Stretch="None" Source="/SunEyeVision.Style;component/Resources/ic_align_right_normal.png" />
               <TextBlock Text="{DynamicResource Lang_RightAlg}" VerticalAlignment="Center" />
             </StackPanel>
           </HeaderedItemsControl.Header>
@@ -65,7 +65,7 @@
         <MenuItem Name="TopAlg" Click="menuAlgClick">
           <HeaderedItemsControl.Header>
             <StackPanel Orientation="Horizontal">
-              <Image Stretch="None" Source="/Apps.Style;component/Resources/ic_align_top_normal.png" />
+              <Image Stretch="None" Source="/SunEyeVision.Style;component/Resources/ic_align_top_normal.png" />
               <TextBlock Text="{DynamicResource Lang_TopAlg}" VerticalAlignment="Center" />
             </StackPanel>
           </HeaderedItemsControl.Header>
@@ -73,7 +73,7 @@
         <MenuItem Name="VerticalCenterAlg" Click="menuAlgClick">
           <HeaderedItemsControl.Header>
             <StackPanel Orientation="Horizontal">
-              <Image Stretch="None" Source="/Apps.Style;component/Resources/ic_align_middle_normal.png" />
+              <Image Stretch="None" Source="/SunEyeVision.Style;component/Resources/ic_align_middle_normal.png" />
               <TextBlock Text="{DynamicResource Lang_VerticalCenterAlg}" VerticalAlignment="Center" />
             </StackPanel>
           </HeaderedItemsControl.Header>
@@ -81,7 +81,7 @@
         <MenuItem Name="BtmAlg" Click="menuAlgClick">
           <HeaderedItemsControl.Header>
             <StackPanel Orientation="Horizontal">
-              <Image Stretch="None" Source="/Apps.Style;component/Resources/ic_align_bottom_normal.png" />
+              <Image Stretch="None" Source="/SunEyeVision.Style;component/Resources/ic_align_bottom_normal.png" />
               <TextBlock Text="{DynamicResource Lang_BtmAlg}" VerticalAlignment="Center" />
             </StackPanel>
           </HeaderedItemsControl.Header>

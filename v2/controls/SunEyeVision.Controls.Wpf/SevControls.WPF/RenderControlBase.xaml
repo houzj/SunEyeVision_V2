@@ -5,7 +5,7 @@
       <ResourceDictionary.MergedDictionaries>
         <x:StaticExtension Member="Color:ColorThemesResourceDictionary.Instance" />
         <x:StaticExtension Member="Lang:LocalizationResourceDictionary.Instance" />
-        <ResourceDictionary Source="/Apps.Style;component/ButtonStyle/BottomButtonStyle.xaml" />
+        <ResourceDictionary Source="/SunEyeVision.Style;component/ButtonStyle/BottomButtonStyle.xaml" />
         <ResourceDictionary Source="/SunEyeVision.Controls.Wpf;component/Styles/ModuleViewStyle.xaml" />
       </ResourceDictionary.MergedDictionaries>
       <BooleanToVisibilityConverter x:Key="b2v" />

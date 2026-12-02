@@ -3,9 +3,9 @@
   <FrameworkElement.Resources>
     <ResourceDictionary>
       <ResourceDictionary.MergedDictionaries>
-        <ResourceDictionary Source="/Apps.Style;component/ButtonStyle/ToggleButtonStyle.xaml" />
-        <ResourceDictionary Source="/Apps.Style;component/ItemsControlStyle/ItemsControlStyle.xaml" />
-        <ResourceDictionary Source="/Apps.Style;component/ScrollBarStyle/RecScrollBarStyle.xaml" />
+        <ResourceDictionary Source="/SunEyeVision.Style;component/ButtonStyle/ToggleButtonStyle.xaml" />
+        <ResourceDictionary Source="/SunEyeVision.Style;component/ItemsControlStyle/ItemsControlStyle.xaml" />
+        <ResourceDictionary Source="/SunEyeVision.Style;component/ScrollBarStyle/RecScrollBarStyle.xaml" />
         <x:StaticExtension Member="Color:ColorThemesResourceDictionary.Instance" />
       </ResourceDictionary.MergedDictionaries>
       <BooleanToVisibilityConverter x:Key="btv" />

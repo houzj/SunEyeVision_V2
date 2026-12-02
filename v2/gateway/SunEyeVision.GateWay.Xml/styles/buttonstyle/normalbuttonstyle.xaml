@@ -617,11 +617,11 @@
         <ControlTemplate TargetType="{x:Type Button}">
           <Grid>
             <Image Name="bg" Width="36" Height="36" />
-            <Image Name="fore" Width="36" Height="36" Source="/SunEyeVision.GateWay.Xml;component/Resources/ic_execute to NG_normal.png" />
+            <Image Name="fore" Width="36" Height="36" Source="/SunEyeVision.GateWay.Xml;component/resources/ic_execute-to-ng_normal.png" />
           </Grid>
           <ControlTemplate.Triggers>
             <Trigger Property="IsEnabled" Value="False">
-              <Setter TargetName="fore" Property="Image.Source" Value="/SunEyeVision.GateWay.Xml;component/Resources/ic_execute to NG_disable.png" />
+              <Setter TargetName="fore" Property="Image.Source" Value="/SunEyeVision.GateWay.Xml;component/resources/ic_execute-to-ng_disable.png" />
             </Trigger>
           </ControlTemplate.Triggers>
         </ControlTemplate>

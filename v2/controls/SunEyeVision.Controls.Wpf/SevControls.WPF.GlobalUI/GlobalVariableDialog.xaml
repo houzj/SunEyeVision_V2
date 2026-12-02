@@ -3,14 +3,14 @@
   <FrameworkElement.Resources>
     <ResourceDictionary>
       <ResourceDictionary.MergedDictionaries>
-        <ResourceDictionary Source="/Apps.Style;component/ButtonStyle/NormalButtonStyle.xaml" />
-        <ResourceDictionary Source="/Apps.Style;component/ButtonStyle/BottomButtonStyle.xaml" />
-        <ResourceDictionary Source="/Apps.Style;component/ComboBoxStyle/ComboBoxStyle.xaml" />
-        <ResourceDictionary Source="/Apps.Style;component/ComboBoxStyle/ListViewComboBoxStyle.xaml" />
-        <ResourceDictionary Source="/Apps.Style;component/TextBoxStyle/TextBoxStyle.xaml" />
-        <ResourceDictionary Source="/Apps.Style;component/ScrollBarStyle/RecScrollBarStyle.xaml" />
-        <ResourceDictionary Source="/Apps.Style;component/ItemsControlStyle/ItemsControlStyle.xaml" />
-        <ResourceDictionary Source="/Apps.Style;component/DataGridStyle/DataGridStyle.xaml" />
+        <ResourceDictionary Source="/SunEyeVision.Style;component/ButtonStyle/NormalButtonStyle.xaml" />
+        <ResourceDictionary Source="/SunEyeVision.Style;component/ButtonStyle/BottomButtonStyle.xaml" />
+        <ResourceDictionary Source="/SunEyeVision.Style;component/ComboBoxStyle/ComboBoxStyle.xaml" />
+        <ResourceDictionary Source="/SunEyeVision.Style;component/ComboBoxStyle/ListViewComboBoxStyle.xaml" />
+        <ResourceDictionary Source="/SunEyeVision.Style;component/TextBoxStyle/TextBoxStyle.xaml" />
+        <ResourceDictionary Source="/SunEyeVision.Style;component/ScrollBarStyle/RecScrollBarStyle.xaml" />
+        <ResourceDictionary Source="/SunEyeVision.Style;component/ItemsControlStyle/ItemsControlStyle.xaml" />
+        <ResourceDictionary Source="/SunEyeVision.Style;component/DataGridStyle/DataGridStyle.xaml" />
       </ResourceDictionary.MergedDictionaries>
     </ResourceDictionary>
   </FrameworkElement.Resources>
@@ -19,7 +19,7 @@
       <TextBlock Foreground="{DynamicResource Col_SubForm_HeaderBrush_Foreground}" VerticalAlignment="Center" Margin="10,0,0,0" FontSize="13" FontWeight="Bold" Text="{Binding DisplayName, ElementName=source}" />
       <Button Margin="8,0" ToolTip="{DynamicResource Lang_Help}" WindowChrome.IsHitTestVisibleInChrome="True" Command="{Binding ElementName=source, Path=ParamsConfig.OpenHelpCommand}">
         <ContentControl.Content>
-          <Image Name="img" Width="14" Height="14" Stretch="Uniform" Source="/Apps.Style;component/Resources/btn_help.png" />
+          <Image Name="img" Width="14" Height="14" Stretch="Uniform" Source="/SunEyeVision.Style;component/Resources/btn_help.png" />
         </ContentControl.Content>
         <Control.Template>
           <ControlTemplate TargetType="{x:Type Button}">
@@ -135,16 +135,16 @@
             <Setter.Value>
               <ControlTemplate TargetType="{x:Type Button}">
                 <Border BorderBrush="{TemplateBinding Control.BorderBrush}" Background="{TemplateBinding Control.Background}" BorderThickness="{TemplateBinding Control.BorderThickness}" CornerRadius="2">
-                  <Image Name="img" Stretch="None" Source="/Apps.Style;component/Resources/ic_top_normal.png" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                  <Image Name="img" Stretch="None" Source="/SunEyeVision.Style;component/Resources/ic_top_normal.png" HorizontalAlignment="Center" VerticalAlignment="Center" />
                 </Border>
                 <ControlTemplate.Triggers>
                   <Trigger Property="UIElement.IsMouseOver" Value="True">
-                    <Setter TargetName="img" Property="Image.Source" Value="/Apps.Style;component/Resources/ic_top_click.png" />
+                    <Setter TargetName="img" Property="Image.Source" Value="/SunEyeVision.Style;component/Resources/ic_top_click.png" />
                     <Setter Value="{DynamicResource Col_Theme}" Property="Background" />
                     <Setter Value="{DynamicResource Col_Theme}" Property="BorderBrush" />
                   </Trigger>
                   <Trigger Property="IsEnabled" Value="False">
-                    <Setter TargetName="img" Property="Image.Source" Value="/Apps.Style;component/Resources/ic_top_disable.png" />
+                    <Setter TargetName="img" Property="Image.Source" Value="/SunEyeVision.Style;component/Resources/ic_top_disable.png" />
                   </Trigger>
                 </ControlTemplate.Triggers>
               </ControlTemplate>
@@ -159,16 +159,16 @@
             <Setter.Value>
               <ControlTemplate TargetType="{x:Type Button}">
                 <Border BorderBrush="{TemplateBinding Control.BorderBrush}" Background="{TemplateBinding Control.Background}" BorderThickness="{TemplateBinding Control.BorderThickness}" CornerRadius="2">
-                  <Image Name="img" Stretch="None" Source="/Apps.Style;component/Resources/ic_up_normal.png" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                  <Image Name="img" Stretch="None" Source="/SunEyeVision.Style;component/Resources/ic_up_normal.png" HorizontalAlignment="Center" VerticalAlignment="Center" />
                 </Border>
                 <ControlTemplate.Triggers>
                   <Trigger Property="UIElement.IsMouseOver" Value="True">
-                    <Setter TargetName="img" Property="Image.Source" Value="/Apps.Style;component/Resources/ic_up_click.png" />
+                    <Setter TargetName="img" Property="Image.Source" Value="/SunEyeVision.Style;component/Resources/ic_up_click.png" />
                     <Setter Value="{DynamicResource Col_Theme}" Property="Background" />
                     <Setter Value="{DynamicResource Col_Theme}" Property="BorderBrush" />
                   </Trigger>
                   <Trigger Property="IsEnabled" Value="False">
-                    <Setter TargetName="img" Property="Image.Source" Value="/Apps.Style;component/Resources/ic_up_disable.png" />
+                    <Setter TargetName="img" Property="Image.Source" Value="/SunEyeVision.Style;component/Resources/ic_up_disable.png" />
                   </Trigger>
                 </ControlTemplate.Triggers>
               </ControlTemplate>
@@ -183,16 +183,16 @@
             <Setter.Value>
               <ControlTemplate TargetType="{x:Type Button}">
                 <Border BorderBrush="{TemplateBinding Control.BorderBrush}" Background="{TemplateBinding Control.Background}" BorderThickness="{TemplateBinding Control.BorderThickness}" CornerRadius="2">
-                  <Image Name="img" Stretch="None" Source="/Apps.Style;component/Resources/ic_down_normal.png" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                  <Image Name="img" Stretch="None" Source="/SunEyeVision.Style;component/Resources/ic_down_normal.png" HorizontalAlignment="Center" VerticalAlignment="Center" />
                 </Border>
                 <ControlTemplate.Triggers>
                   <Trigger Property="UIElement.IsMouseOver" Value="True">
-                    <Setter TargetName="img" Property="Image.Source" Value="/Apps.Style;component/Resources/ic_down_click.png" />
+                    <Setter TargetName="img" Property="Image.Source" Value="/SunEyeVision.Style;component/Resources/ic_down_click.png" />
                     <Setter Value="{DynamicResource Col_Theme}" Property="Background" />
                     <Setter Value="{DynamicResource Col_Theme}" Property="BorderBrush" />
                   </Trigger>
                   <Trigger Property="IsEnabled" Value="False">
-                    <Setter TargetName="img" Property="Image.Source" Value="/Apps.Style;component/Resources/ic_down_disable.png" />
+                    <Setter TargetName="img" Property="Image.Source" Value="/SunEyeVision.Style;component/Resources/ic_down_disable.png" />
                   </Trigger>
                 </ControlTemplate.Triggers>
               </ControlTemplate>
@@ -428,16 +428,16 @@
         </controls:SevContextMenu>
         <commomcontrol:SuperImageButton x:Key="Com" HorizontalAlignment="Left" Click="AddVarGroup_Click">
           <commomcontrol:SuperImageButton.NormalConnent>
-            <Image Source="/Apps.Style;component/Resources/ic_hu_add_normal.png" Stretch="None" />
+            <Image Source="/SunEyeVision.Style;component/Resources/ic_hu_add_normal.png" Stretch="None" />
           </commomcontrol:SuperImageButton.NormalConnent>
           <commomcontrol:SuperImageButton.DisableConnent>
-            <Image Source="/Apps.Style;component/Resources/ic_hu_add_disable.png" Stretch="None" />
+            <Image Source="/SunEyeVision.Style;component/Resources/ic_hu_add_disable.png" Stretch="None" />
           </commomcontrol:SuperImageButton.DisableConnent>
           <commomcontrol:SuperImageButton.PressedConnent>
-            <Image Source="/Apps.Style;component/Resources/ic_hu_add_click.png" Stretch="None" />
+            <Image Source="/SunEyeVision.Style;component/Resources/ic_hu_add_click.png" Stretch="None" />
           </commomcontrol:SuperImageButton.PressedConnent>
           <commomcontrol:SuperImageButton.MOverConnent>
-            <Image Source="/Apps.Style;component/Resources/ic_hu_add_hover.png" Stretch="None" />
+            <Image Source="/SunEyeVision.Style;component/Resources/ic_hu_add_hover.png" Stretch="None" />
           </commomcontrol:SuperImageButton.MOverConnent>
         </commomcontrol:SuperImageButton>
         <Style x:Key="TabControlStyle1" TargetType="{x:Type TabControl}">
@@ -615,7 +615,7 @@
             <Grid>
               <Border Visibility="{Binding ElementName=source, Path=EmptyStatus}">
                 <StackPanel VerticalAlignment="Center">
-                  <Image Height="50" Width="100" VerticalAlignment="Center" Source="/Apps.Style;component/Resources/ic_empty.png" />
+                  <Image Height="50" Width="100" VerticalAlignment="Center" Source="/SunEyeVision.Style;component/Resources/ic_empty.png" />
                   <TextBlock Text="{DynamicResource Lang_ContentEmpty}" Margin="0,10,0,0" HorizontalAlignment="Center" FontSize="14" FontFamily="Microsoft YaHei" />
                 </StackPanel>
               </Border>

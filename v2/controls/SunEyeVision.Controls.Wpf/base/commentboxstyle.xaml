@@ -3,8 +3,8 @@
   <ResourceDictionary.MergedDictionaries>
     <x:StaticExtension Member="Color:ColorThemesResourceDictionary.Instance" />
     <x:StaticExtension Member="Lang:LocalizationResourceDictionary.Instance" />
-    <ResourceDictionary Source="/Apps.Style;component/ButtonStyle/NormalButtonStyle.xaml" />
-    <ResourceDictionary Source="/Apps.Style;component/ButtonStyle/BottomButtonStyle.xaml" />
+    <ResourceDictionary Source="/SunEyeVision.Style;component/ButtonStyle/NormalButtonStyle.xaml" />
+    <ResourceDictionary Source="/SunEyeVision.Style;component/ButtonStyle/BottomButtonStyle.xaml" />
   </ResourceDictionary.MergedDictionaries>
   <SevControls:InverseBoolConverter x:Key="InverseBoolConverter" />
   <Style x:Key="GeometryThumb" TargetType="{x:Type Thumb}">

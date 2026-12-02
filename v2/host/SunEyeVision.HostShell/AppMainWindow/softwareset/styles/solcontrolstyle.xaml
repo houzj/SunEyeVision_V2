@@ -8,11 +8,11 @@
       <Setter.Value>
         <ControlTemplate TargetType="{x:Type Button}">
           <Border BorderBrush="#B8B6B6" CornerRadius="2">
-            <Image Name="icon" Height="32" Width="32" Source="/Apps.Style;component/Resources/ic_文件路径_normal.png" />
+            <Image Name="icon" Height="32" Width="32" Source="/SunEyeVision.Style;component/Resources/ic_文件路径_normal.png" />
           </Border>
           <ControlTemplate.Triggers>
             <Trigger Property="UIElement.IsMouseOver" Value="True">
-              <Setter TargetName="icon" Property="Image.Source" Value="/Apps.Style;component/Resources/ic_文件路径_hover.png" />
+              <Setter TargetName="icon" Property="Image.Source" Value="/SunEyeVision.Style;component/Resources/ic_文件路径_hover.png" />
             </Trigger>
           </ControlTemplate.Triggers>
         </ControlTemplate>
@@ -25,13 +25,13 @@
     <Setter Property="Template">
       <Setter.Value>
         <ControlTemplate TargetType="{x:Type Button}">
-          <Image Name="Image" Source="/Apps.Style;component/Resources/delete_normal.png" />
+          <Image Name="Image" Source="/SunEyeVision.Style;component/Resources/delete_normal.png" />
           <ControlTemplate.Triggers>
             <Trigger Property="UIElement.IsMouseOver" Value="True">
-              <Setter TargetName="Image" Property="Image.Source" Value="/Apps.Style;component/Resources/delete_click.png" />
+              <Setter TargetName="Image" Property="Image.Source" Value="/SunEyeVision.Style;component/Resources/delete_click.png" />
             </Trigger>
             <Trigger Property="IsPressed" Value="True">
-              <Setter TargetName="Image" Property="Image.Source" Value="/Apps.Style;component/Resources/delete_click.png" />
+              <Setter TargetName="Image" Property="Image.Source" Value="/SunEyeVision.Style;component/Resources/delete_click.png" />
             </Trigger>
           </ControlTemplate.Triggers>
         </ControlTemplate>
@@ -49,10 +49,10 @@
     <Setter Property="Template">
       <Setter.Value>
         <ControlTemplate TargetType="{x:Type ToggleButton}">
-          <Image Name="Image" Source="/Apps.Style;component/Resources/swith_off.png" />
+          <Image Name="Image" Source="/SunEyeVision.Style;component/Resources/swith_off.png" />
           <ControlTemplate.Triggers>
             <Trigger Property="ToggleButton.IsChecked" Value="True">
-              <Setter TargetName="Image" Property="Image.Source" Value="/Apps.Style;component/Resources/swith_on.png" />
+              <Setter TargetName="Image" Property="Image.Source" Value="/SunEyeVision.Style;component/Resources/swith_on.png" />
             </Trigger>
           </ControlTemplate.Triggers>
         </ControlTemplate>
@@ -60,10 +60,10 @@
     </Setter>
   </Style>
   <ControlTemplate x:Key="switchbutton" TargetType="{x:Type ToggleButton}">
-    <Image Name="icon" Source="/Apps.Style;component/Resources/swith_off.png" Stretch="None" />
+    <Image Name="icon" Source="/SunEyeVision.Style;component/Resources/swith_off.png" Stretch="None" />
     <ControlTemplate.Triggers>
       <Trigger Property="ToggleButton.IsChecked" Value="True">
-        <Setter TargetName="icon" Property="Image.Source" Value="/Apps.Style;component/Resources/swith_on.png" />
+        <Setter TargetName="icon" Property="Image.Source" Value="/SunEyeVision.Style;component/Resources/swith_on.png" />
       </Trigger>
     </ControlTemplate.Triggers>
   </ControlTemplate>

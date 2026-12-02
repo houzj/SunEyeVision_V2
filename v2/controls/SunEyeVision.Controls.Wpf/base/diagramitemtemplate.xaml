@@ -16,13 +16,13 @@
         <ResourceDictionary>
           <Style x:Key="ArrowImage" TargetType="{x:Type Image}">
             <Setter Property="Stretch" Value="None" />
-            <Setter Property="Source" Value="/Apps.Style;component/Resources/ic_cycle_right.png" />
+            <Setter Property="Source" Value="/SunEyeVision.Style;component/Resources/ic_cycle_right.png" />
             <Style.Triggers>
               <DataTrigger Value="True" Binding="{Binding IsModuleForbidden, RelativeSource={RelativeSource Mode=FindAncestor, AncestorType=local:DiagramItem}}">
-                <Setter Property="Source" Value="/Apps.Style;component/Resources/ic_cycle_right_disable.png" />
+                <Setter Property="Source" Value="/SunEyeVision.Style;component/Resources/ic_cycle_right_disable.png" />
               </DataTrigger>
               <DataTrigger Value="True" Binding="{Binding IsModuleFailed, RelativeSource={RelativeSource Mode=FindAncestor, AncestorType=local:DiagramItem}}">
-                <Setter Property="Source" Value="/Apps.Style;component/Resources/ic_cycle_right_disable.png" />
+                <Setter Property="Source" Value="/SunEyeVision.Style;component/Resources/ic_cycle_right_disable.png" />
               </DataTrigger>
             </Style.Triggers>
           </Style>
@@ -1380,16 +1380,16 @@
           <Line X1="0" Y1="0" X2="0" Y2="1" Stretch="Fill" Width="3" Height="18" Margin="5.5,0,3.5,0" StrokeThickness="1" Stroke="#575858" StrokeDashArray="3,1.2" VerticalAlignment="Center" />
           <commomcontrol:SuperImageButton Command="{Binding ConfigParamsCommand, RelativeSource={RelativeSource Mode=FindAncestor, AncestorType=local:DiagramArea}}" CommandParameter="{Binding}">
             <commomcontrol:SuperImageButton.NormalConnent>
-              <Image Source="/Apps.Style;component/Resources/ic_图形配置_normal.png" Stretch="None" />
+              <Image Source="/SunEyeVision.Style;component/Resources/ic_图形配置_normal.png" Stretch="None" />
             </commomcontrol:SuperImageButton.NormalConnent>
             <commomcontrol:SuperImageButton.DisableConnent>
-              <Image Source="/Apps.Style;component/Resources/ic_图形配置_normal.png" Stretch="None" />
+              <Image Source="/SunEyeVision.Style;component/Resources/ic_图形配置_normal.png" Stretch="None" />
             </commomcontrol:SuperImageButton.DisableConnent>
             <commomcontrol:SuperImageButton.PressedConnent>
-              <Image Source="/Apps.Style;component/Resources/ic_图形配置_click.png" Stretch="None" />
+              <Image Source="/SunEyeVision.Style;component/Resources/ic_图形配置_click.png" Stretch="None" />
             </commomcontrol:SuperImageButton.PressedConnent>
             <commomcontrol:SuperImageButton.MOverConnent>
-              <Image Source="/Apps.Style;component/Resources/ic_图形配置_hover.png" Stretch="None" />
+              <Image Source="/SunEyeVision.Style;component/Resources/ic_图形配置_hover.png" Stretch="None" />
             </commomcontrol:SuperImageButton.MOverConnent>
           </commomcontrol:SuperImageButton>
         </StackPanel>
@@ -1437,8 +1437,8 @@
                   <Setter.Value>
                     <ControlTemplate TargetType="{x:Type Button}">
                       <Grid Background="#00FFFFFF">
-                        <Image Name="bg" Source="/Apps.Style;component/Resources/ic_展开_click.png" Stretch="None" Visibility="Hidden" />
-                        <Image Source="/Apps.Style;component/Resources/ic_展开_normal.png" Stretch="None" />
+                        <Image Name="bg" Source="/SunEyeVision.Style;component/Resources/ic_展开_click.png" Stretch="None" Visibility="Hidden" />
+                        <Image Source="/SunEyeVision.Style;component/Resources/ic_展开_normal.png" Stretch="None" />
                       </Grid>
                       <ControlTemplate.Triggers>
                         <Trigger Property="UIElement.IsMouseOver" Value="True">
@@ -1460,7 +1460,7 @@
       </Border>
       <Canvas Name="ContansFail" Visibility="Collapsed" Grid.Row="1" VerticalAlignment="Bottom" HorizontalAlignment="Right" Width="20" Height="20" Margin="10,0,0,0">
         <Panel.Background>
-          <ImageBrush Stretch="None" ImageSource="/Apps.Style;component/Resources/ic_flow_group_notice.png" />
+          <ImageBrush Stretch="None" ImageSource="/SunEyeVision.Style;component/Resources/ic_flow_group_notice.png" />
         </Panel.Background>
       </Canvas>
       <ContentPresenter Name="leftConnector" Grid.RowSpan="2" Content="{x:Null}" />
@@ -1643,12 +1643,12 @@
       <Rectangle Name="Rec" Fill="#00FFFFFF" Margin="-10" />
       <Canvas Name="itemBorder">
         <Panel.Background>
-          <ImageBrush Stretch="None" ImageSource="/Apps.Style;component/Resources/group_bg.png" />
+          <ImageBrush Stretch="None" ImageSource="/SunEyeVision.Style;component/Resources/group_bg.png" />
         </Panel.Background>
       </Canvas>
       <Canvas Name="ContansFail" Visibility="Collapsed" HorizontalAlignment="Right" Width="20" Margin="10,20,0,0">
         <Panel.Background>
-          <ImageBrush Stretch="None" ImageSource="/Apps.Style;component/Resources/ic_flow_group_notice.png" />
+          <ImageBrush Stretch="None" ImageSource="/SunEyeVision.Style;component/Resources/ic_flow_group_notice.png" />
         </Panel.Background>
       </Canvas>
       <Grid TextBlock.Foreground="{DynamicResource ModuleForeground}" TextBlock.FontWeight="Bold" TextBlock.FontSize="12">
@@ -1659,19 +1659,19 @@
         <Button Grid.Column="0" Margin="7,0,0,0" Command="{Binding ConfigParamsCommand, RelativeSource={RelativeSource Mode=FindAncestor, AncestorType=local:DiagramArea}}" CommandParameter="{Binding}">
           <Control.Template>
             <ControlTemplate TargetType="{x:Type Button}">
-              <Image Name="ImageBackground" Stretch="None" Source="/Apps.Style;component/Resources/ic_group_configuration_normal.png" Tag="{Binding RelativeSource={RelativeSource Mode=FindAncestor, AncestorType=Button}}" />
+              <Image Name="ImageBackground" Stretch="None" Source="/SunEyeVision.Style;component/Resources/ic_group_configuration_normal.png" Tag="{Binding RelativeSource={RelativeSource Mode=FindAncestor, AncestorType=Button}}" />
               <ControlTemplate.Triggers>
                 <Trigger Property="UIElement.IsMouseOver" Value="True">
-                  <Setter TargetName="ImageBackground" Property="Image.Source" Value="/Apps.Style;component/Resources/ic_group_configuration_click.png" />
+                  <Setter TargetName="ImageBackground" Property="Image.Source" Value="/SunEyeVision.Style;component/Resources/ic_group_configuration_click.png" />
                 </Trigger>
                 <Trigger Property="UIElement.IsEnabled" Value="False">
-                  <Setter TargetName="ImageBackground" Property="Image.Source" Value="/Apps.Style;component/Resources/ic_group_configuration_disable.png" />
+                  <Setter TargetName="ImageBackground" Property="Image.Source" Value="/SunEyeVision.Style;component/Resources/ic_group_configuration_disable.png" />
                 </Trigger>
                 <DataTrigger Value="True" Binding="{Binding IsModuleForbidden, RelativeSource={RelativeSource Mode=FindAncestor, AncestorType=local:DiagramItem}}">
-                  <Setter TargetName="ImageBackground" Property="Image.Source" Value="/Apps.Style;component/Resources/ic_group_configuration_disable.png" />
+                  <Setter TargetName="ImageBackground" Property="Image.Source" Value="/SunEyeVision.Style;component/Resources/ic_group_configuration_disable.png" />
                 </DataTrigger>
                 <DataTrigger Value="True" Binding="{Binding IsModuleFailed, RelativeSource={RelativeSource Mode=FindAncestor, AncestorType=local:DiagramItem}}">
-                  <Setter TargetName="ImageBackground" Property="Image.Source" Value="/Apps.Style;component/Resources/ic_group_configuration_disable.png" />
+                  <Setter TargetName="ImageBackground" Property="Image.Source" Value="/SunEyeVision.Style;component/Resources/ic_group_configuration_disable.png" />
                 </DataTrigger>
               </ControlTemplate.Triggers>
             </ControlTemplate>
@@ -1713,21 +1713,21 @@
       <Trigger Property="ListBoxItem.IsSelected" Value="True">
         <Setter TargetName="itemBorder" Property="Panel.Background">
           <Setter.Value>
-            <ImageBrush Stretch="None" ImageSource="/Apps.Style;component/Resources/group_bg_focus.png" />
+            <ImageBrush Stretch="None" ImageSource="/SunEyeVision.Style;component/Resources/group_bg_focus.png" />
           </Setter.Value>
         </Setter>
       </Trigger>
       <Trigger Property="local:DiagramItem.RunState" Value="True">
         <Setter TargetName="itemBorder" Property="Panel.Background">
           <Setter.Value>
-            <ImageBrush Stretch="None" ImageSource="/Apps.Style;component/Resources/group_正常.png" />
+            <ImageBrush Stretch="None" ImageSource="/SunEyeVision.Style;component/Resources/group_正常.png" />
           </Setter.Value>
         </Setter>
       </Trigger>
       <Trigger Property="local:DiagramItem.RunState" Value="false">
         <Setter TargetName="itemBorder" Property="Panel.Background">
           <Setter.Value>
-            <ImageBrush Stretch="None" ImageSource="/Apps.Style;component/Resources/group_异常.png" />
+            <ImageBrush Stretch="None" ImageSource="/SunEyeVision.Style;component/Resources/group_异常.png" />
           </Setter.Value>
         </Setter>
       </Trigger>
@@ -1738,7 +1738,7 @@
         </MultiTrigger.Conditions>
         <Setter TargetName="itemBorder" Property="Panel.Background">
           <Setter.Value>
-            <ImageBrush Stretch="None" ImageSource="/Apps.Style;component/Resources/group_正常选中.png" />
+            <ImageBrush Stretch="None" ImageSource="/SunEyeVision.Style;component/Resources/group_正常选中.png" />
           </Setter.Value>
         </Setter>
       </MultiTrigger>
@@ -1749,21 +1749,21 @@
         </MultiTrigger.Conditions>
         <Setter TargetName="itemBorder" Property="Panel.Background">
           <Setter.Value>
-            <ImageBrush Stretch="None" ImageSource="/Apps.Style;component/Resources/group_异常选中.png" />
+            <ImageBrush Stretch="None" ImageSource="/SunEyeVision.Style;component/Resources/group_异常选中.png" />
           </Setter.Value>
         </Setter>
       </MultiTrigger>
       <Trigger Property="local:DiagramItem.IsModuleForbidden" Value="True">
         <Setter TargetName="itemBorder" Property="Panel.Background">
           <Setter.Value>
-            <ImageBrush Stretch="None" ImageSource="/Apps.Style;component/Resources/group_bg_forbidden.png" />
+            <ImageBrush Stretch="None" ImageSource="/SunEyeVision.Style;component/Resources/group_bg_forbidden.png" />
           </Setter.Value>
         </Setter>
       </Trigger>
       <Trigger Property="local:DiagramItem.IsModuleFailed" Value="True">
         <Setter TargetName="itemBorder" Property="Panel.Background">
           <Setter.Value>
-            <ImageBrush Stretch="None" ImageSource="/Apps.Style;component/Resources/group_bg_load_fail.png" />
+            <ImageBrush Stretch="None" ImageSource="/SunEyeVision.Style;component/Resources/group_bg_load_fail.png" />
           </Setter.Value>
         </Setter>
         <Setter TargetName="itemName" Property="UIElement.Opacity" Value="0.4" />

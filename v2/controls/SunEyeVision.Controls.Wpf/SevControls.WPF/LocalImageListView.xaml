@@ -4,8 +4,8 @@
     <ResourceDictionary>
       <ResourceDictionary.MergedDictionaries>
         <ResourceDictionary Source="/SunEyeVision.XmlUi;component/ParamTabControl/ParamTabUI/FrequentlyStyle.xaml" />
-        <ResourceDictionary Source="/Apps.Style;component/ComboBoxStyle/ListViewComboBoxStyle.xaml" />
-        <ResourceDictionary Source="/Apps.Style;component/ButtonStyle/ToggleButtonStyle.xaml" />
+        <ResourceDictionary Source="/SunEyeVision.Style;component/ComboBoxStyle/ListViewComboBoxStyle.xaml" />
+        <ResourceDictionary Source="/SunEyeVision.Style;component/ButtonStyle/ToggleButtonStyle.xaml" />
         <x:StaticExtension Member="Color:ColorThemesResourceDictionary.Instance" />
       </ResourceDictionary.MergedDictionaries>
       <DataTemplate x:Key="Boolean_sub">

@@ -3,8 +3,8 @@
   <ResourceDictionary.MergedDictionaries>
     <x:StaticExtension Member="Color:ColorThemesResourceDictionary.Instance" />
     <x:StaticExtension Member="Lang:LocalizationResourceDictionary.Instance" />
-    <ResourceDictionary Source="/Apps.Style;component/ButtonStyle/NormalButtonStyle.xaml" />
-    <ResourceDictionary Source="/Apps.Style;component/ButtonStyle/BottomButtonStyle.xaml" />
+    <ResourceDictionary Source="/SunEyeVision.Style;component/ButtonStyle/NormalButtonStyle.xaml" />
+    <ResourceDictionary Source="/SunEyeVision.Style;component/ButtonStyle/BottomButtonStyle.xaml" />
   </ResourceDictionary.MergedDictionaries>
   <BooleanToVisibilityConverter x:Key="BoolToVisibilityConverter" />
   <Style x:Key="cbx" TargetType="{x:Type ToggleButton}">
@@ -17,14 +17,14 @@
       <Setter.Value>
         <ControlTemplate TargetType="{x:Type ToggleButton}">
           <Grid HorizontalAlignment="Stretch" VerticalAlignment="Stretch" Background="#00FFFFFF">
-            <Image Name="icon" Height="16" Width="16" Source="/Apps.Style;component/Resources/combo_ic_triangle_normal.png" VerticalAlignment="Bottom" HorizontalAlignment="Right" />
+            <Image Name="icon" Height="16" Width="16" Source="/SunEyeVision.Style;component/Resources/combo_ic_triangle_normal.png" VerticalAlignment="Bottom" HorizontalAlignment="Right" />
           </Grid>
           <ControlTemplate.Triggers>
             <Trigger Property="UIElement.IsMouseOver" Value="True">
-              <Setter TargetName="icon" Property="Image.Source" Value="/Apps.Style;component/Resources/combo_ic_triangle_click.png" />
+              <Setter TargetName="icon" Property="Image.Source" Value="/SunEyeVision.Style;component/Resources/combo_ic_triangle_click.png" />
             </Trigger>
             <DataTrigger Value="True" Binding="{Binding IsChecked, RelativeSource={RelativeSource Self}}">
-              <Setter TargetName="icon" Property="Image.Source" Value="/Apps.Style;component/Resources/combo_ic_triangle_click.png" />
+              <Setter TargetName="icon" Property="Image.Source" Value="/SunEyeVision.Style;component/Resources/combo_ic_triangle_click.png" />
             </DataTrigger>
           </ControlTemplate.Triggers>
         </ControlTemplate>
@@ -185,28 +185,28 @@
                       <Setter.Value>
                         <ControlTemplate TargetType="{x:Type CheckBox}">
                           <Border BorderBrush="{TemplateBinding Control.BorderBrush}" Background="{TemplateBinding Control.Background}" BorderThickness="{TemplateBinding Control.BorderThickness}">
-                            <Image Name="im" Source="/Apps.Style;component/Resources/ic_note_search_normal.png" Stretch="None" />
+                            <Image Name="im" Source="/SunEyeVision.Style;component/Resources/ic_note_search_normal.png" Stretch="None" />
                             <UIElement.Effect>
                               <DropShadowEffect Opacity="1" ShadowDepth="2" BlurRadius="8" Color="Black" />
                             </UIElement.Effect>
                           </Border>
                           <ControlTemplate.Triggers>
                             <Trigger Property="ToggleButton.IsChecked" Value="true">
-                              <Setter TargetName="im" Property="Image.Source" Value="/Apps.Style;component/Resources/ic_rightarrow32_normal.png" />
+                              <Setter TargetName="im" Property="Image.Source" Value="/SunEyeVision.Style;component/Resources/ic_rightarrow32_normal.png" />
                             </Trigger>
                             <MultiTrigger>
                               <MultiTrigger.Conditions>
                                 <Condition Property="ToggleButton.IsChecked" Value="true" />
                                 <Condition Property="UIElement.IsMouseOver" Value="True" />
                               </MultiTrigger.Conditions>
-                              <Setter TargetName="im" Property="Image.Source" Value="/Apps.Style;component/Resources/ic_rightarrow32_click.png" />
+                              <Setter TargetName="im" Property="Image.Source" Value="/SunEyeVision.Style;component/Resources/ic_rightarrow32_click.png" />
                             </MultiTrigger>
                             <MultiTrigger>
                               <MultiTrigger.Conditions>
                                 <Condition Property="ToggleButton.IsChecked" Value="false" />
                                 <Condition Property="UIElement.IsMouseOver" Value="True" />
                               </MultiTrigger.Conditions>
-                              <Setter TargetName="im" Property="Image.Source" Value="/Apps.Style;component/Resources/ic_note_search_click.png" />
+                              <Setter TargetName="im" Property="Image.Source" Value="/SunEyeVision.Style;component/Resources/ic_note_search_click.png" />
                             </MultiTrigger>
                           </ControlTemplate.Triggers>
                         </ControlTemplate>

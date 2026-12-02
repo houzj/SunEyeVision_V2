@@ -114,7 +114,7 @@
         <TextBlock Grid.Column="0" FontSize="13" FontWeight="Bold" VerticalAlignment="Center" Margin="18,0,8,0" Foreground="{Color:ColorResourceBinding Col_SubForm_HeaderBrush_Foreground}" Text="{Binding Path=Title, RelativeSource={RelativeSource Mode=FindAncestor, AncestorType=SevControl:BaseWindow}}" />
         <Button Grid.Column="1" Margin="0,0,8,0" ToolTip="{DynamicResource Lang_Help}" WindowChrome.IsHitTestVisibleInChrome="True" Command="{Binding ElementName=globalCommunication, Path=ParamsConfig.OpenHelpCommand}">
           <ContentControl.Content>
-            <Image Name="img" Width="14" Height="14" Stretch="Uniform" Source="/Apps.Style;component/Resources/btn_help.png" />
+            <Image Name="img" Width="14" Height="14" Stretch="Uniform" Source="/SunEyeVision.Style;component/Resources/btn_help.png" />
           </ContentControl.Content>
           <Control.Template>
             <ControlTemplate TargetType="{x:Type Button}">
@@ -306,13 +306,13 @@
             <Image Stretch="None">
               <FrameworkElement.Style>
                 <Style TargetType="{x:Type Image}">
-                  <Setter Property="Source" Value="/Apps.Style;component/Resources/ic_响应配置_normal.png" />
+                  <Setter Property="Source" Value="/SunEyeVision.Style;component/Resources/ic_响应配置_normal.png" />
                   <Style.Triggers>
                     <DataTrigger Value="True" Binding="{Binding IsSelected, RelativeSource={RelativeSource Mode=FindAncestor, AncestorType=TabItem}}">
-                      <Setter Property="Source" Value="/Apps.Style;component/Resources/ic_响应配置_click.png" />
+                      <Setter Property="Source" Value="/SunEyeVision.Style;component/Resources/ic_响应配置_click.png" />
                     </DataTrigger>
                     <Trigger Property="IsEnabled" Value="False">
-                      <Setter Property="Source" Value="/Apps.Style;component/Resources/ic_响应配置_disable.png" />
+                      <Setter Property="Source" Value="/SunEyeVision.Style;component/Resources/ic_响应配置_disable.png" />
                     </Trigger>
                   </Style.Triggers>
                 </Style>

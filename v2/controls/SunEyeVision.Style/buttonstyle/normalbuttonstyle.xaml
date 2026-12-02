@@ -404,16 +404,16 @@
               <ColumnDefinition Width="auto" />
               <ColumnDefinition />
             </Grid.ColumnDefinitions>
-            <Image Name="icon" Stretch="Fill" Source="/SunEyeVision.Style;component/Resources/ic_topbar_loop execution_normal.png" HorizontalAlignment="{TemplateBinding Control.HorizontalContentAlignment}" SnapsToDevicePixels="{TemplateBinding UIElement.SnapsToDevicePixels}" VerticalAlignment="{TemplateBinding Control.VerticalContentAlignment}" />
+            <Image Name="icon" Stretch="Fill" Source="/SunEyeVision.Style;component/resources/ic_topbar_loop-execution_normal.png" HorizontalAlignment="{TemplateBinding Control.HorizontalContentAlignment}" SnapsToDevicePixels="{TemplateBinding UIElement.SnapsToDevicePixels}" VerticalAlignment="{TemplateBinding Control.VerticalContentAlignment}" />
             <ContentPresenter Name="contentPresenter" Grid.Column="1" Focusable="False" HorizontalAlignment="Left" Margin="{TemplateBinding Control.Padding}" RecognizesAccessKey="True" SnapsToDevicePixels="{TemplateBinding UIElement.SnapsToDevicePixels}" VerticalAlignment="{TemplateBinding Control.VerticalContentAlignment}" />
           </Grid>
           <ControlTemplate.Triggers>
             <Trigger Property="UIElement.IsMouseOver" Value="True">
-              <Setter TargetName="icon" Property="Image.Source" Value="/SunEyeVision.Style;component/Resources/ic_loop execution_hover.png" />
+              <Setter TargetName="icon" Property="Image.Source" Value="/SunEyeVision.Style;component/resources/ic_loop-execution_hover.png" />
               <Setter Property="FrameworkElement.Cursor" Value="Hand" />
             </Trigger>
             <Trigger Property="IsEnabled" Value="False">
-              <Setter TargetName="icon" Property="Image.Source" Value="/SunEyeVision.Style;component/Resources/ic_topbar_loop execution_disable.png" />
+              <Setter TargetName="icon" Property="Image.Source" Value="/SunEyeVision.Style;component/resources/ic_topbar_loop-execution_disable.png" />
             </Trigger>
           </ControlTemplate.Triggers>
         </ControlTemplate>
@@ -458,16 +458,16 @@
               <ColumnDefinition Width="auto" />
               <ColumnDefinition />
             </Grid.ColumnDefinitions>
-            <Image Name="icon" Stretch="Fill" Source="/SunEyeVision.Style;component/Resources/ic_light open_normal.png" HorizontalAlignment="{TemplateBinding Control.HorizontalContentAlignment}" SnapsToDevicePixels="{TemplateBinding UIElement.SnapsToDevicePixels}" VerticalAlignment="{TemplateBinding Control.VerticalContentAlignment}" />
+            <Image Name="icon" Stretch="Fill" Source="/SunEyeVision.Style;component/resources/ic_light-open_normal.png" HorizontalAlignment="{TemplateBinding Control.HorizontalContentAlignment}" SnapsToDevicePixels="{TemplateBinding UIElement.SnapsToDevicePixels}" VerticalAlignment="{TemplateBinding Control.VerticalContentAlignment}" />
             <ContentPresenter Name="contentPresenter" Grid.Column="1" Focusable="False" HorizontalAlignment="Left" Margin="{TemplateBinding Control.Padding}" RecognizesAccessKey="True" SnapsToDevicePixels="{TemplateBinding UIElement.SnapsToDevicePixels}" VerticalAlignment="{TemplateBinding Control.VerticalContentAlignment}" />
           </Grid>
           <ControlTemplate.Triggers>
             <Trigger Property="UIElement.IsMouseOver" Value="True">
-              <Setter TargetName="icon" Property="Image.Source" Value="/SunEyeVision.Style;component/Resources/ic_light open_click.png" />
+              <Setter TargetName="icon" Property="Image.Source" Value="/SunEyeVision.Style;component/resources/ic_light-open_click.png" />
               <Setter Property="FrameworkElement.Cursor" Value="Hand" />
             </Trigger>
             <Trigger Property="IsEnabled" Value="False">
-              <Setter TargetName="icon" Property="Image.Source" Value="/SunEyeVision.Style;component/Resources/ic_light open_disable.png" />
+              <Setter TargetName="icon" Property="Image.Source" Value="/SunEyeVision.Style;component/resources/ic_light-open_disable.png" />
             </Trigger>
           </ControlTemplate.Triggers>
         </ControlTemplate>
@@ -478,7 +478,7 @@
     <Setter Property="Template">
       <Setter.Value>
         <ControlTemplate TargetType="{x:Type Button}">
-          <Image Name="img" Source="/SunEyeVision.Style;component/Resources/result_pack up_normal.png" RenderTransformOrigin="0.5,0.5">
+          <Image Name="img" Source="/SunEyeVision.Style;component/resources/result_pack-up_normal.png" RenderTransformOrigin="0.5,0.5">
             <UIElement.RenderTransform>
               <RotateTransform x:Name="rotate" Angle="180" />
             </UIElement.RenderTransform>
@@ -619,15 +619,15 @@
               <ColumnDefinition Width="auto" />
               <ColumnDefinition />
             </Grid.ColumnDefinitions>
-            <Image Name="icon" Stretch="None" Source="/SunEyeVision.Style;component/Resources/ic_file export_normal.png" HorizontalAlignment="{TemplateBinding Control.HorizontalContentAlignment}" SnapsToDevicePixels="{TemplateBinding UIElement.SnapsToDevicePixels}" VerticalAlignment="{TemplateBinding Control.VerticalContentAlignment}" />
+            <Image Name="icon" Stretch="None" Source="/SunEyeVision.Style;component/resources/ic_file-export_normal.png" HorizontalAlignment="{TemplateBinding Control.HorizontalContentAlignment}" SnapsToDevicePixels="{TemplateBinding UIElement.SnapsToDevicePixels}" VerticalAlignment="{TemplateBinding Control.VerticalContentAlignment}" />
             <ContentPresenter Name="contentPresenter" Grid.Column="1" Focusable="False" HorizontalAlignment="Left" Margin="{TemplateBinding Control.Padding}" RecognizesAccessKey="True" SnapsToDevicePixels="{TemplateBinding UIElement.SnapsToDevicePixels}" VerticalAlignment="{TemplateBinding Control.VerticalContentAlignment}" />
           </Grid>
           <ControlTemplate.Triggers>
             <Trigger Property="UIElement.IsMouseOver" Value="True">
-              <Setter TargetName="icon" Property="Image.Source" Value="/SunEyeVision.Style;component/Resources/ic_file export_click.png" />
+              <Setter TargetName="icon" Property="Image.Source" Value="/SunEyeVision.Style;component/resources/ic_file-export_click.png" />
             </Trigger>
             <Trigger Property="IsEnabled" Value="False">
-              <Setter TargetName="icon" Property="Image.Source" Value="/SunEyeVision.Style;component/Resources/ic_file export_disable.png" />
+              <Setter TargetName="icon" Property="Image.Source" Value="/SunEyeVision.Style;component/resources/ic_file-export_disable.png" />
             </Trigger>
           </ControlTemplate.Triggers>
         </ControlTemplate>
@@ -1092,11 +1092,11 @@
         <ControlTemplate TargetType="{x:Type Button}">
           <Grid>
             <Image Name="bg" Width="36" Height="36" />
-            <Image Name="fore" Width="36" Height="36" Source="/SunEyeVision.Style;component/Resources/ic_execute to NG_normal.png" />
+            <Image Name="fore" Width="36" Height="36" Source="/SunEyeVision.Style;component/resources/ic_execute-to-ng_normal.png" />
           </Grid>
           <ControlTemplate.Triggers>
             <Trigger Property="IsEnabled" Value="False">
-              <Setter TargetName="fore" Property="Image.Source" Value="/SunEyeVision.Style;component/Resources/ic_execute to NG_disable.png" />
+              <Setter TargetName="fore" Property="Image.Source" Value="/SunEyeVision.Style;component/resources/ic_execute-to-ng_disable.png" />
             </Trigger>
           </ControlTemplate.Triggers>
         </ControlTemplate>
@@ -1544,7 +1544,7 @@
               <Setter Value="{DynamicResource BottomLineBtnEnableBG}" Property="Background" />
               <Setter Value="{DynamicResource BottomLineBtnEnableBB}" Property="BorderBrush" />
               <Setter Value="{DynamicResource btnEditTemplateEnableFG}" Property="Foreground" />
-              <Setter TargetName="addIcon" Property="Image.Source" Value="/SunEyeVision.Style;component/Resources/btn_新建模板 _disable.png" />
+              <Setter TargetName="addIcon" Property="Image.Source" Value="/SunEyeVision.Style;component/resources/btn_新建模板-_disable.png" />
             </Trigger>
           </ControlTemplate.Triggers>
         </ControlTemplate>

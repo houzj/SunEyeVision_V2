@@ -65,5 +65,8 @@ public partial class PopupButton : ComboBox, IComponentConnector
 	public PopupButton()
 	{
 		InitializeComponent();
+		// 模板定义在同文件合并的 controls/commomdictionary.xaml 中，
+		// XAML 里用 StaticResource 会在 Resources 合并前求值，故在资源就绪后赋值。
+		Template = (ControlTemplate)FindResource("PopbuttonTemplate");
 	}
 }

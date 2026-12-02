@@ -5,11 +5,11 @@
       <ResourceDictionary>
         <ResourceDictionary.MergedDictionaries>
           <ResourceDictionary Source="/SunEyeVision.XmlUi;component/Styles/ParamUserControlDataTemplate.xaml" />
-          <ResourceDictionary Source="/SunEyeVision.HostShell.Main;component/AppMainWindow/SoftwareSet/Styles/SolControlStyle.xaml" />
-          <ResourceDictionary Source="/Apps.Style;component/ComboBoxStyle/ListViewComboBoxStyle.xaml" />
-          <ResourceDictionary Source="/Apps.Style;component/ButtonStyle/NormalButtonStyle.xaml" />
-          <ResourceDictionary Source="/Apps.Style;component/ButtonStyle/ToggleButtonStyle.xaml" />
-          <ResourceDictionary Source="/Apps.Style;component/PasswordBoxStyle/PasswordBoxStyle.xaml" />
+          <ResourceDictionary Source="/SunEyeVision.HostShell;component/AppMainWindow/SoftwareSet/Styles/SolControlStyle.xaml" />
+          <ResourceDictionary Source="/SunEyeVision.Style;component/ComboBoxStyle/ListViewComboBoxStyle.xaml" />
+          <ResourceDictionary Source="/SunEyeVision.Style;component/ButtonStyle/NormalButtonStyle.xaml" />
+          <ResourceDictionary Source="/SunEyeVision.Style;component/ButtonStyle/ToggleButtonStyle.xaml" />
+          <ResourceDictionary Source="/SunEyeVision.Style;component/PasswordBoxStyle/PasswordBoxStyle.xaml" />
           <x:StaticExtension Member="Lang:LocalizationResourceDictionary.Instance" />
         </ResourceDictionary.MergedDictionaries>
         <Style x:Key="{x:Type ItemsControl}" TargetType="{x:Type ItemsControl}">

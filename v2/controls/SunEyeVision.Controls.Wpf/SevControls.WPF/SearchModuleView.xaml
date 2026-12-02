@@ -4,7 +4,7 @@
     <ResourceDictionary>
       <ResourceDictionary.MergedDictionaries>
         <x:StaticExtension Member="Lang:LocalizationResourceDictionary.Instance" />
-        <ResourceDictionary Source="/Apps.Style;component/TextBoxStyle/TextBoxStyle.xaml" />
+        <ResourceDictionary Source="/SunEyeVision.Style;component/TextBoxStyle/TextBoxStyle.xaml" />
         <ResourceDictionary Source="/SunEyeVision.Controls;component/Styles/ButtonsStyle.xaml" />
         <ResourceDictionary Source="/SunEyeVision.XmlUi;component/Styles/ParamUserControlDataTemplate.xaml" />
       </ResourceDictionary.MergedDictionaries>

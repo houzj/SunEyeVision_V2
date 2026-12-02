@@ -3,8 +3,8 @@
   <FrameworkElement.Resources>
     <ResourceDictionary>
       <ResourceDictionary.MergedDictionaries>
-        <ResourceDictionary Source="/Apps.Style;component/PasswordBoxStyle/PasswordBoxStyle.xaml" />
-        <ResourceDictionary Source="/Apps.Style;component/ButtonStyle/ToggleButtonStyle.xaml" />
+        <ResourceDictionary Source="/SunEyeVision.Style;component/PasswordBoxStyle/PasswordBoxStyle.xaml" />
+        <ResourceDictionary Source="/SunEyeVision.Style;component/ButtonStyle/ToggleButtonStyle.xaml" />
         <x:StaticExtension Member="Lang:LocalizationResourceDictionary.Instance" />
       </ResourceDictionary.MergedDictionaries>
       <Style x:Key="ImageButton" TargetType="{x:Type Button}">
@@ -65,15 +65,15 @@
                   <ColumnDefinition Width="24" />
                   <ColumnDefinition Width="*" />
                 </Grid.ColumnDefinitions>
-                <Image Name="icon" Width="24" Height="24" VerticalAlignment="Center" HorizontalAlignment="Center" Source="/SunEyeVision.HostShell.Main;component/Resources/check-box_off.png" />
+                <Image Name="icon" Width="24" Height="24" VerticalAlignment="Center" HorizontalAlignment="Center" Source="/SunEyeVision.HostShell;component/Resources/check-box_off.png" />
                 <ContentPresenter Name="presenter" Margin="3,0,0,0" Focusable="False" Grid.Column="1" VerticalAlignment="Center" HorizontalAlignment="Left" />
               </Grid>
               <ControlTemplate.Triggers>
                 <Trigger Property="ToggleButton.IsChecked" Value="True">
-                  <Setter TargetName="icon" Property="Image.Source" Value="/SunEyeVision.HostShell.Main;component/Resources/check-box_on.png" />
+                  <Setter TargetName="icon" Property="Image.Source" Value="/SunEyeVision.HostShell;component/Resources/check-box_on.png" />
                 </Trigger>
                 <Trigger Property="IsEnabled" Value="False">
-                  <Setter TargetName="icon" Property="Image.Source" Value="/SunEyeVision.HostShell.Main;component/Resources/radiobtn_off_disable.png" />
+                  <Setter TargetName="icon" Property="Image.Source" Value="/SunEyeVision.HostShell;component/Resources/radiobtn_off_disable.png" />
                   <Setter TargetName="presenter" Property="UIElement.Opacity" Value="0.4" />
                 </Trigger>
               </ControlTemplate.Triggers>
@@ -92,9 +92,9 @@
     <Border Background="{DynamicResource Col_SubForm_Background}" BorderThickness="1" BorderBrush="{DynamicResource Col_SubForm_BorderBrush}" CornerRadius="4" Margin="0,40,0,0">
       <Grid>
         <Rectangle Height="2" VerticalAlignment="Top" RadiusX="4" RadiusY="4" Stroke="{DynamicResource Col_Theme}" />
-        <Image Name="imgLogo" Stretch="None" Source="/SunEyeVision.HostShell.Main;component/Resources/logo.png" VerticalAlignment="Top" Margin="-37" MouseMove="Image_MouseMove" />
+        <Image Name="imgLogo" Stretch="None" Source="/SunEyeVision.HostShell;component/Resources/logo.png" VerticalAlignment="Top" Margin="-37" MouseMove="Image_MouseMove" />
         <Button Width="32" Height="32" Style="{StaticResource ImageButton}" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="5" Click="ButtonCose_Click">
-          <Image Stretch="None" Source="/SunEyeVision.HostShell.Main;component/Resources/ic_Shut-down.png" />
+          <Image Stretch="None" Source="/SunEyeVision.HostShell;component/Resources/ic_Shut-down.png" />
         </Button>
         <StackPanel Width="300" Margin="0,48,0,0">
           <UniformGrid Columns="3" Height="28">

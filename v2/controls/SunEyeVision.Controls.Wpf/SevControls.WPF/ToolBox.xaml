@@ -5,9 +5,9 @@
       <ResourceDictionary.MergedDictionaries>
         <x:StaticExtension Member="Color:ColorThemesResourceDictionary.Instance" />
         <x:StaticExtension Member="Lang:LocalizationResourceDictionary.Instance" />
-        <ResourceDictionary Source="/Apps.Style;component/ButtonStyle/ToggleButtonStyle.xaml" />
-        <ResourceDictionary Source="/Apps.Style;component/ItemsControlStyle/ItemsControlStyle.xaml" />
-        <ResourceDictionary Source="/Apps.Style;component/ScrollBarStyle/RecScrollBarStyle.xaml" />
+        <ResourceDictionary Source="/SunEyeVision.Style;component/ButtonStyle/ToggleButtonStyle.xaml" />
+        <ResourceDictionary Source="/SunEyeVision.Style;component/ItemsControlStyle/ItemsControlStyle.xaml" />
+        <ResourceDictionary Source="/SunEyeVision.Style;component/ScrollBarStyle/RecScrollBarStyle.xaml" />
       </ResourceDictionary.MergedDictionaries>
       <BooleanToVisibilityConverter x:Key="btv" />
       <Style x:Key="ToolItemGridStyle" TargetType="{x:Type base:ToolItemGrid}">
@@ -37,7 +37,7 @@
                     <ColumnDefinition Width="50" />
                   </Grid.ColumnDefinitions>
                   <ContentPresenter VerticalAlignment="Center" Margin="12,0,0,0" Grid.Column="0" HorizontalAlignment="Left" RecognizesAccessKey="True" SnapsToDevicePixels="True" />
-                  <Image Name="ImageBackground" Margin="0,0,16,0" VerticalAlignment="Center" RenderTransformOrigin="0.5,0.5" Grid.Column="1" Stretch="None" HorizontalAlignment="Right" Source="/Apps.Style;component/Resources/modal_右箭头_normal.png">
+                  <Image Name="ImageBackground" Margin="0,0,16,0" VerticalAlignment="Center" RenderTransformOrigin="0.5,0.5" Grid.Column="1" Stretch="None" HorizontalAlignment="Right" Source="/SunEyeVision.Style;component/Resources/modal_右箭头_normal.png">
                     <UIElement.RenderTransform>
                       <ScaleTransform ScaleX="1" />
                     </UIElement.RenderTransform>
@@ -64,7 +64,7 @@
               </Grid>
               <ControlTemplate.Triggers>
                 <Trigger Property="ToggleButton.IsChecked" Value="true">
-                  <Setter TargetName="ImageBackground" Property="Image.Source" Value="/Apps.Style;component/Resources/modal_fold_normal.png" />
+                  <Setter TargetName="ImageBackground" Property="Image.Source" Value="/SunEyeVision.Style;component/Resources/modal_fold_normal.png" />
                 </Trigger>
                 <Trigger Property="UIElement.IsMouseOver" Value="True" />
                 <Trigger Property="IsPressed" Value="True" />
@@ -390,11 +390,11 @@
                 <Setter.Value>
                   <ControlTemplate TargetType="{x:Type ToggleButton}">
                     <Grid Background="{DynamicResource Col_Toolbar_BottomExpand_Backgound}">
-                      <Image Name="fore" HorizontalAlignment="Right" Stretch="None" Source="/Apps.Style;component/Resources/toolbarTriangleOpen_Normal.png" />
+                      <Image Name="fore" HorizontalAlignment="Right" Stretch="None" Source="/SunEyeVision.Style;component/Resources/toolbarTriangleOpen_Normal.png" />
                     </Grid>
                     <ControlTemplate.Triggers>
                       <Trigger Property="UIElement.IsMouseOver" Value="True">
-                        <Setter TargetName="fore" Property="Image.Source" Value="/Apps.Style;component/Resources/toolbarTriangleOpen_Click.png" />
+                        <Setter TargetName="fore" Property="Image.Source" Value="/SunEyeVision.Style;component/Resources/toolbarTriangleOpen_Click.png" />
                       </Trigger>
                       <MultiDataTrigger>
                         <MultiDataTrigger.Conditions>

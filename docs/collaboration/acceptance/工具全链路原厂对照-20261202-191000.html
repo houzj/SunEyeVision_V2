@@ -315,5 +315,31 @@ v2 目前没有「模块参数对象（<code>CModuleParamBase</code>/<code>Param
 6. 每步构建 0 错误再进下一步；完成后面板应显示模型列表（空）+ 新建/加载/编辑/删除按钮，
    训练按钮点击给出「算法接入后可用」的明确提示。
 </div>
+
+<h3>11.5 更正：上一版「样式缺失」的判断有误（第 12 批取证）</h3>
+<div class="note">
+§11.4 曾记录 <code>ImageButtonStyle</code> / <code>ListViewStyle</code> 在 v2 与原厂目录 XAML 中都找不到。本轮核对
+<code>docs/07-工具逆向/decompiled/ModuleControls/FeatureMatchCommonControl/base/featurematchconfigpanal.xaml</code>
+第 8 行：<b>这两个样式就定义在面板自己的 xaml 里</b>（<code>ImageButtonStyle</code>、<code>TextBoxControlTemplate1</code>、
+<code>bool2VisibilityConverter</code> 均自带），外部只引用 <code>BottomButtonStyle</code>、<code>ListViewStyle1</code>、
+<code>NormalCheckBoxStyle</code>——三者 v2 的 Style 库已有。因此<b>不存在样式缺失</b>，无需从 BAML 取值。
+</div>
+
+<h3>11.6 面板迁移进展（第 1–2 步完成）</h3>
+<table>
+<tr><th>步</th><th>内容</th><th>提交</th><th>验证</th></tr>
+<tr><td>1</td><td>新工程 <code>SunEyeVision.FeatureMatchUI</code>；数据层 6 文件：CompressMaskData、SDKFeatureMatchData/UIData/ModelData、FeaturepatMatchDialogDataBase、ModelItem</td><td><code>b9a6a104a</code></td><td>Release 0 错误</td></tr>
+<tr><td>2</td><td>面板基类 FeaturepatMatchConfigPanalDataBase、视图模型 ...Decorate、控件 FeatureMatchConfigPanal + xaml、ForGroupDecorate、DialogUIBase/DataStore、themes/generic.xaml</td><td><code>317aeef73</code></td><td>Release 0 错误</td></tr>
+</table>
+<div class="note">
+第 2 步的四处迁移修正（均为原厂实现与 .NET 10 的差异，非猜测）：<br>
+① XAML 资源路径 <code>/Apps.Style</code> → <code>/SunEyeVision.Style</code>；<code>System.Windows.Interactivity</code>
+  → <code>Microsoft.Xaml.Behaviors</code>；删掉反编译产生的行内 <code>xmlns</code>（在属性元素上声明触发 MC3057）。<br>
+② 旧版边缘点用 <code>BinaryFormatter</code> 反序列化，.NET 9 起已移除且本项目不做旧文件兼容
+  → 改为明确抛「旧版边缘点数据（缺少 PointsNums）不再支持，请重新建模」。<br>
+③ <code>Byte2ImageSource</code> 在 BaseData 与 PcUi.ImageView 各有一份，按原件取 BaseData。<br>
+④ <code>RefreshModelImageData</code> 原实现会叠加 ROI 蒙版与边缘点，依赖尚未迁移的 HikCover/HikCruciform/HikPolygon
+  参数层 → 先只生成缩略图原图，叠加层随 ROI 层迁移补齐（日志明确提示，不静默）。
+</div>
 </body>
 </html>

@@ -7,5 +7,6 @@
   <ResourceDictionary.MergedDictionaries>
     <ResourceDictionary Source="/SunEyeVision.FeatureMatchUI;component/base/featurematchconfigpanal.xaml" />
     <ResourceDictionary Source="/SunEyeVision.FeatureMatchUI;component/SevFeatureMatchUI/HPFeaturepatMatchDialogUIStyle.xaml" />
+    <ResourceDictionary Source="/SunEyeVision.FeatureMatchUI;component/SevFeatureMatchUI/HPPyramidFeaturepatMatchDialogUIStyle.xaml" />
   </ResourceDictionary.MergedDictionaries>
 </ResourceDictionary>

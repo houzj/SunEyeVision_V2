@@ -101,7 +101,7 @@ internal static class MarkFindManifest
     private static ToolManifest Build() => new(
         MarkFindTool.Id, "图形定位",
         "按学习模板在搜索区域内定位标记，输出匹配点、角度、分数与匹配框",
-        "graph-locate", "定位", 30,
+        "graph-locate", "Location", 30,
         MarkFindFields.All.Select(Parameter).ToArray(),
         new ToolResultDeclaration(MarkFindSchema.Rows,
             new[]

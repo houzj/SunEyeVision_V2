@@ -66,7 +66,7 @@ internal static class IntensityMeasureManifest
     private static ToolManifest Build() => new(
         IntensityMeasureTool.Id, "亮度测量",
         "统计检测区域内灰度的最小值、最大值、均值、标准差与直方图对比度，并按上下限判定",
-        "intensity-measure", "测量", 8,
+        "intensity-measure", "Measurement", 8,
         Limits()
             .Concat(new[]
             {

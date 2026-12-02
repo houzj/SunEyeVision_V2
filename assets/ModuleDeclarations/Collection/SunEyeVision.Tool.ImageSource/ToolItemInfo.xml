@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ToolBoxItemData>
+    <name>SunEyeVision.Tool.ImageSource</name>
+    <priority>0</priority>
+    <displayType>IMAGE</displayType>
+    <toolTip>图像源</toolTip>
+    <helpUrl></helpUrl>
+</ToolBoxItemData>

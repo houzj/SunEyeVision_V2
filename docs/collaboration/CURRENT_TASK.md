@@ -1,5 +1,19 @@
 > 任务清单已于 2026-12-01 重整到 [`TASK_BOARD.md`](TASK_BOARD.md)：本文件只保留当前批次摘要，完整任务（含编号、依赖、验收口径）在任务板维护。
 
+**2026-12-02 交接 Codex：模块目录作为工具程序集唯一住所（P0-2 收尾，详见 `docs/collaboration/handoff/2026/12/交接-模块目录作为程序集唯一住所-20261202-070000.md`）**：
+
+- 已完成：8 个工具清单分类改原厂标识（Location/Measurement/ColorProcessing/SplitCombination/ImageProcessing）；声明导出器与生成器可用（实测 emitted=1，产出 5 份原厂形状声明）；生成时机改为打包期 `--emit-module-declarations`，已接入 `installer/Pack-Release.ps1` 封存前；组件身份重复已隔离解除，Release 构建 0 错误
+- 待 Codex：`ToolDirectoryCatalog`/`PluginManager` 改为从 `Module(sp)/x64/<分类>/<模块>/<模块>Cs.dll` 发现工具程序集，发布根目录不再保留同名组件副本（禁区 rule-021）
+- 验收未达成：工具箱出现本方工具并拖入生成节点，需上述加载改动合并后验证
+
+
+**2026-12-02 交接 Codex：工具箱拖拽断点 + 参数页直连（详见 `docs/collaboration/handoff/2026/12/交接-工具箱拖拽断点与参数页直连-20261202-020000.md`）**：
+
+- 基线 `282eda36f`；工作区未提交改动 7 项（正式 5 + 待清诊断 2），整链 Release 0 错误
+- 未完成项移交：拖拽断点已收窄到「画布实例类型 / 热区 CanHotVisible」二选一（诊断数据见交接单），6 条临时诊断日志随改动在 `ToolItemGrid.cs`/`AdornerLayer.cs`，接手后先删
+- 已完成的正式改动：`DeclaredParamsConfig`（通用 IParamsConfig）、`ToAlgorithmTabXml` 导出器（元素名=ParamTab 行类名）、`IToolDefinition.ManifestSource`、`MainWindowRuntimeEditing.TryOpenDeclaredParamsWindow` 直连接缝、`Release.Common.ps1` 封存增量哈希（实测 1.2 秒）
+- 并行状态：参数页渲染修复（`282eda36f`）已验证；参数页直连窗口外观待实机验收
+
 **2026-12-01 P0-3 前置·参数页渲染断点已修复（原厂 XML 参数行 → 真实控件）**：
 
 - 根因：迁移件 `ParamUserControl` 被改写为只认自研 `NativeParameterRow` 的 `TryFindResource` 模板选择；原厂 XmlParser 行对象取不到键 → ContentTemplate=null → 参数行显示 ToString 文本。原厂版 `UserTempConverter`（惰性加载 3994 行基座模板）早已在仓但未接线，`globalresources.xaml.pending` 里的 `userTempConverter` 资源行也未落地。

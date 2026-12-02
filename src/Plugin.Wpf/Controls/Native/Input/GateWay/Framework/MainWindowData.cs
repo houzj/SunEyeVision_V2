@@ -6,7 +6,7 @@ using SunEyeVision.SourceCommon.Mvvm.Commands;
 
 namespace SunEyeVision.Plugin.Wpf.Native.Input.GateWay.Framework;
 
-public class MainWindowData : NotifyPropertyChangedBase
+public partial class MainWindowData : NotifyPropertyChangedBase
 {
 	private static object syncObj = new object();
 

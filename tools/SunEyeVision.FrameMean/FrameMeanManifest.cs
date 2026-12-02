@@ -28,7 +28,7 @@ internal static class FrameMeanManifest
     });
 
     private static ToolManifest Build() => new(
-        "FrameMean", "帧平均", "多帧图像统计平均，输出累计平均图像", "frame-mean", "图像处理", 19,
+        "FrameMean", "帧平均", "多帧图像统计平均，输出累计平均图像", "frame-mean", "ImageProcessing", 19,
         new[]
         {
             // 原厂 ProcStep：文本枚举，取值 1/2/3，默认统计当前图像。

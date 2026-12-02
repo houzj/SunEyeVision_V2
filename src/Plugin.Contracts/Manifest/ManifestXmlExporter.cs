@@ -140,6 +140,235 @@ public static class ManifestXmlExporter
     }
 
     /// <summary>
+    /// 导出 <c>AlgorithmTab.xml</c>（参数页声明）：工具参数清单 → 原厂
+    /// <c>AlgorithmTabRoot/Tabs/Tab/Categorys/Category/Items</c> 结构。
+    /// 结构证据：原厂样本 <c>ImageSourceModule/ImageSourceModuleAlgorithmTab.xml</c>
+    /// （宽高 420/500 对应窗口尺寸绑定 ParamsTabControlBase.xaml:37-44）。
+    /// 条目元素名 = 行类名：解析器按元素名在 <c>SunEyeVision.SourceParameter.ParamTab</c>
+    /// 命名空间反射实例化（AlgorithmTabRoot.cs:577-582 defaultNameSpace），词表以该命名空间
+    /// 行类为准（Boolean/Enumeration/Float/Integer/String）；未知元素在
+    /// <c>loadXml(path, ignoreUnknown: true)</c>（AlgorithmTabRoot.cs:662）下被跳过。
+    /// 显隐规则导出为原厂 Triggers（原厂样本 AutoPlay/ImageSourceType 的
+    /// VisibleOperation/HiddenOperation 结构）。
+    /// </summary>
+    public static string ToAlgorithmTabXml(ToolManifest manifest)
+    {
+        ArgumentNullException.ThrowIfNull(manifest);
+
+        var itemsBySection = new Dictionary<string, List<XElement>>(StringComparer.Ordinal);
+        foreach (ToolParameterDeclaration parameter in manifest.Parameters)
+        {
+            if (parameter.Abandon)
+            {
+                // 原厂 IsAbandon：参数保留在算法与方案里，参数页不渲染该行。
+                continue;
+            }
+
+            var item = new XElement(ResolveItemTypeName(parameter),
+                new XElement("Description", parameter.Label),
+                new XElement("DisplayName", parameter.Label),
+                new XElement("AccessMode", "RW"),
+                new XElement("AlgorithmIndex", "0"),
+                new XElement("CurValue", FormatValue(parameter.DefaultValue)),
+                new XElement("DefaultValue", FormatValue(parameter.DefaultValue)));
+
+            if (parameter.Choices.Count > 0)
+            {
+                var entries = new XElement("EnumEntrys");
+                foreach (ToolChoice choice in parameter.Choices)
+                {
+                    entries.Add(new XElement("EnumEntry",
+                        new XAttribute("Name", choice.Value),
+                        new XElement("Description", choice.Label),
+                        new XElement("DisplayName", choice.Label),
+                        new XElement("IsImplemented", "0x1"),
+                        new XElement("Value", choice.Value)));
+                }
+
+                item.Add(entries);
+            }
+
+            var triggers = ToVisibilityTriggers(manifest, parameter);
+            if (triggers is not null)
+            {
+                item.Add(triggers);
+            }
+
+            if (!itemsBySection.TryGetValue(parameter.Section, out var list))
+            {
+                itemsBySection[parameter.Section] = list = new List<XElement>();
+            }
+
+            list.Add(item);
+        }
+
+        var tabs = new XElement("Tabs");
+        foreach (var grouping in GroupSections(manifest, itemsBySection))
+        {
+            var categorys = new XElement("Categorys");
+            foreach (var (sectionName, items) in grouping.Sections)
+            {
+                categorys.Add(new XElement("Category",
+                    new XAttribute("Name", sectionName),
+                    new XElement("Items", items)));
+            }
+
+            tabs.Add(new XElement("Tab", new XAttribute("Name", grouping.Page), categorys));
+        }
+
+        XDocument document = new(
+            new XDeclaration("1.0", "UTF-8", null),
+            new XElement("AlgorithmTabRoot",
+                new XElement("ZHCustomTabHeight", "500"),
+                new XElement("ZHCustomTabWidth", "420"),
+                tabs));
+
+        return document.ToString();
+    }
+
+    /// <summary>按 Sections 声明排列页/分组；未声明的分组挂到首个页或默认页名。</summary>
+    private static List<(string Page, List<(string Section, List<XElement> Items)> Sections)> GroupSections(
+        ToolManifest manifest, Dictionary<string, List<XElement>> itemsBySection)
+    {
+        var result = new List<(string Page, List<(string Section, List<XElement> Items)> Sections)>();
+        var consumed = new HashSet<string>(StringComparer.Ordinal);
+        foreach (ToolSectionDeclaration section in manifest.Sections)
+        {
+            if (!itemsBySection.TryGetValue(section.Section, out var items))
+            {
+                continue;
+            }
+
+            consumed.Add(section.Section);
+            int pageIndex = result.FindIndex(entry => entry.Page == section.Page);
+            if (pageIndex < 0)
+            {
+                result.Add((section.Page, new List<(string, List<XElement>)>()));
+                pageIndex = result.Count - 1;
+            }
+
+            result[pageIndex].Sections.Add((section.Section, items));
+        }
+
+        List<(string, List<XElement>)>? defaultPageSections = null;
+        foreach (var pair in itemsBySection)
+        {
+            if (consumed.Contains(pair.Key))
+            {
+                continue;
+            }
+
+            defaultPageSections ??= new List<(string, List<XElement>)>();
+            defaultPageSections.Add((pair.Key, pair.Value));
+        }
+
+        if (defaultPageSections is not null)
+        {
+            result.Insert(0, ("Tab_Basic Params", defaultPageSections));
+        }
+
+        return result;
+    }
+
+    /// <summary>
+    /// 显隐规则 → 原厂 Triggers：命中值 → VisibleOperation；源枚举的其余值 → HiddenOperation
+    /// （与原厂样本 ImageSourceType/CurValue=1/2 的 Setter 结构一致）。
+    /// </summary>
+    private static XElement? ToVisibilityTriggers(ToolManifest manifest, ToolParameterDeclaration parameter)
+    {
+        var triggers = new XElement("Triggers");
+        foreach (FieldVisibilityRule rule in manifest.Visibility)
+        {
+            if (!string.Equals(rule.SourceFieldId, parameter.Id, StringComparison.Ordinal))
+            {
+                continue;
+            }
+
+            foreach (string value in rule.Values)
+            {
+                triggers.Add(BuildTrigger(value, rule.TargetFieldIds, "VisibleOperation"));
+            }
+
+            foreach (ToolChoice choice in parameter.Choices.Where(c => !rule.Values.Contains(c.Value)))
+            {
+                triggers.Add(BuildTrigger(choice.Value, rule.TargetFieldIds, "HiddenOperation"));
+            }
+        }
+
+        return triggers.HasElements ? triggers : null;
+    }
+
+    private static XElement BuildTrigger(string value, IReadOnlyList<string> targets, string operation)
+    {
+        var setters = new XElement("Setters");
+        foreach (string target in targets)
+        {
+            setters.Add(new XElement("Setter",
+                new XElement("TargetName", target),
+                new XElement("OperationName", operation)));
+        }
+
+        return new XElement("Trigger",
+            new XElement("Property", "CurValue"),
+            new XElement("Value", value),
+            setters);
+    }
+
+    /// <summary>条目元素名 = 行类名（词表见方法说明）。</summary>
+    private static string ResolveItemTypeName(ToolParameterDeclaration parameter)
+    {
+        if (parameter.DisplayType is { } declared)
+        {
+            return declared switch
+            {
+                "Boolean" => "Boolean",
+                "String" => "String",
+                "Float" => "Float",
+                "Integer" => "Integer",
+                "Enumeration" => "Enumeration",
+                _ => throw new NotSupportedException($"参数 {parameter.Id} 的行类型 {declared} 没有 AlgorithmTab 条目映射。"),
+            };
+        }
+
+        return parameter.DefaultValue switch
+        {
+            bool => "Boolean",
+            string => "String",
+            int or long => "Integer",
+            _ => parameter.Choices.Count > 0 ? "Enumeration" : "Float",
+        };
+    }
+
+    private static string FormatValue(object? value)
+    {
+        return value switch
+        {
+            null => string.Empty,
+            bool flag => flag ? "True" : "False",
+            double number => number.ToString("R", CultureInfo.InvariantCulture),
+            IFormattable formattable => formattable.ToString(null, CultureInfo.InvariantCulture),
+            _ => value.ToString() ?? string.Empty,
+        };
+    }
+
+    /// <summary>
+    /// 把 <c>AlgorithmTab.xml</c> 写到文件（约定：随工具插件部署，声明目录为
+    /// 插件目录下 <c>declarations\</c>，文件名 <c>&lt;工具Id&gt;AlgorithmTab.xml</c>，
+    /// 对齐原厂 <c>&lt;模块目录&gt;/&lt;模块名&gt;AlgorithmTab.xml</c> 的 ModuleDir 约定）。
+    /// </summary>
+    public static string WriteAlgorithmTabXml(ToolManifest manifest, string directory, string fileName)
+    {
+        ArgumentNullException.ThrowIfNull(manifest);
+        ArgumentNullException.ThrowIfNull(directory);
+        ArgumentException.ThrowIfNullOrWhiteSpace(fileName);
+
+        System.IO.Directory.CreateDirectory(directory);
+        string path = System.IO.Path.Combine(directory, fileName);
+        System.IO.File.WriteAllText(path, ToAlgorithmTabXml(manifest), new UTF8Encoding(false));
+        return path;
+    }
+
+    /// <summary>
     /// 把导出结果写到文件（调用方决定落盘位置；返回写入的完整路径）。
     /// </summary>
     public static string WriteDisplayXml(IReadOnlyList<OutputDisplayNode> display, string directory, string fileName)

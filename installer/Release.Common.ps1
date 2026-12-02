@@ -278,12 +278,26 @@ function New-ReleasePayload {
     # 分类只描述共享分组，工具生产者只由产品组件清单和PE声明确定。
     if(@($directoryGroups.SelectNodes('/ToolGroups/Tool')).Count){throw '分类资源包含旧工具生产者'}
     $directoryGroups.Save((Join-Path $appRoot 'ToolGroups.xml'))
+    # 增量哈希缓存：按 mtime+size 复用上次清单的 SHA256，只对变更文件重算。
+    # 缓存文件不入完整性清单（下方排除），失效即重算，不影响封存正确性。
+    $hashCachePath=Join-Path $appRoot 'release-payload.hashcache.json'
+    $hashCache=@{}
+    if(Test-Path -LiteralPath $hashCachePath){ try{ $loaded=Get-Content -LiteralPath $hashCachePath -Raw|ConvertFrom-Json -AsHashtable; if($loaded -is [hashtable]){$hashCache=$loaded} }catch{ $hashCache=@{} } }
     $entries=@(Get-ChildItem -LiteralPath $appRoot -Recurse -File | Sort-Object FullName | ForEach-Object {
         $relative=[IO.Path]::GetRelativePath($appRoot,$_.FullName).Replace('\','/')
         # App.ini 是运维可改的数据根配置（原厂同样把路径配置放程序目录 ini）：只校验二进制与资源，
         # 不把可配置项绑进完整性清单，否则改一次配置就要重新封包才能启动。
-        if($relative -ne 'release-payload.json' -and $relative -ne 'App.ini') {
-            $entry=[ordered]@{path=$relative;sha256=(Get-FileHash -LiteralPath $_.FullName -Algorithm SHA256).Hash}
+        if($relative -ne 'release-payload.json' -and $relative -ne 'App.ini' -and $relative -ne 'release-payload.hashcache.json') {
+            $stampM=$_.LastWriteTimeUtc.Ticks
+            $stampS=$_.Length
+            $cached=$hashCache[$relative]
+            $hash=$null
+            if($cached -is [hashtable] -and $cached['m'] -eq $stampM -and $cached['s'] -eq $stampS){$hash=[string]$cached['sha']}
+            if(-not $hash){
+                $hash=(Get-FileHash -LiteralPath $_.FullName -Algorithm SHA256).Hash
+                $hashCache[$relative]=@{m=$stampM;s=$stampS;sha=$hash}
+            }
+            $entry=[ordered]@{path=$relative;sha256=$hash}
             if($_.Extension -in '.dll','.exe') {
                 try {
                     $entry.assemblyIdentity=[Reflection.AssemblyName]::GetAssemblyName($_.FullName).FullName
@@ -329,6 +343,7 @@ function New-ReleasePayload {
     }
     $frameworks=Get-ReleaseRuntimeFrameworks -AppPath $appRoot -Entries $entries -FrameworkOriginPath $FrameworkOriginPath -RuntimeConfigName $RuntimeConfigName
     if($NeutralHost -and @($frameworks.frameworks|Where-Object {$_.name -eq 'Microsoft.WindowsDesktop.App'}).Count){throw 'Neutral payload declares the desktop framework.'}
+    $hashCache|ConvertTo-Json -Depth 4|Set-Content -LiteralPath $hashCachePath -Encoding utf8
     [ordered]@{payloadSchemaVersion=2;buildId=$BuildId;sourceCommit=$SourceCommit;artifactVersion=$ArtifactVersion;productComponents=@($ProductComponents);runtimeFrameworks=$frameworks;entries=$entries}
 }
 

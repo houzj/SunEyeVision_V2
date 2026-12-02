@@ -118,4 +118,7 @@ public sealed class ImageSourceTool : IToolDefinition<ImageSourceSettings,ImageS
     public ToolCapabilities Capabilities()=>new(new[]{"halcon"});
     public void InitializeRuntime()=>HalconPlatform.Initialise();
     public IToolSession<ImageSourceSettings,ImageSourceOutput> CreateSession()=>new ImageSourceModule();
+
+    /// <summary>声明唯一真源：由原厂 ImageSourceModule 的 Algorithm/AlgorithmTab 声明映射而来。</summary>
+    public ToolManifest? ManifestSource => ImageSourceManifest.Value;
 }

@@ -384,6 +384,24 @@ public partial class App : System.Windows.Application
             () => "V" + SunEyeVision.Foundation.Versioning.AppVersionInfo.Product;
 
         // S2 渲染验证入口：--guide-probe 单独显示启动引导页，用于核验本方品牌图标（不参与正常启动）。
+        // 打包阶段入口（任务板 P0-2）：把本方工具翻译成原厂模块声明目录，写完即退出，不启动界面。
+        var emitArgument = Array.Find(e.Args, argument => string.Equals(argument, "--emit-module-declarations", StringComparison.OrdinalIgnoreCase));
+        if (!string.IsNullOrEmpty(emitArgument))
+        {
+            ShutdownMode = System.Windows.ShutdownMode.OnExplicitShutdown;
+            try
+            {
+                int emitted = SunEyeVision.Plugin.Wpf.Native.Shell.ToolModuleDeclarationEmitter.Emit(AppDomain.CurrentDomain.BaseDirectory);
+                File.WriteAllText(Path.Combine(Path.GetTempPath(), "suneye-emit-result.txt"), "emitted=" + emitted);
+            }
+            catch (Exception emitError)
+            {
+                File.WriteAllText(Path.Combine(Path.GetTempPath(), "suneye-emit-result.txt"), "failed: " + emitError);
+            }
+            Shutdown();
+            return;
+        }
+
         var guideProbeArgument = Array.Find(e.Args, argument => string.Equals(argument, "--guide-probe", StringComparison.OrdinalIgnoreCase));
         if (!string.IsNullOrEmpty(guideProbeArgument))
         {
@@ -531,22 +549,8 @@ public partial class App : System.Windows.Application
             return;
         }
 
-        // 只有方案管理器完成选择后，才创建最终主窗口并显示方案加载遮罩。
-        // 直接文件启动或用户关闭/隐藏方案管理器时仍走同一轻量壳路径。
-        try
-        {
-            _mainWindow = new MainWindow();
-            AttachMainWindowDiagnostics(_mainWindow);
-            System.Windows.Application.Current.MainWindow = _mainWindow;
-            _mainWindow.ShowSolutionLoadingOverlay("正在启动", "准备插件目录和运行环境");
-        }
-        catch (Exception ex)
-        {
-            LogStartupStage("MainWindow.Shell failed", ex.ToString());
-            _startupRejected = true;
-            ThemeMessageDialog.Show("主窗口壳创建失败：" + ex.Message, "启动失败", MessageBoxButton.OK, ThemeMessageDialog.MessageIcon.Error);
-            Shutdown(1); return;
-        }
+        // 单一启动路径：主窗口由原厂启动编排（AppBoot → NativeShellBootstrap.CreateMainWindow）创建，
+        // 这里不再提前创建自研壳窗口，避免同时存在两套壳。
 
         // 本方服务注册：原厂对应 Program.InitMainWindow 内的服务初始化（模块宿主之外的部分）。
         BootStep("before-service-init");

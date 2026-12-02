@@ -8,6 +8,7 @@ using SunEyeVision.Plugin.Wpf.Native.Dependencies.WindowUtilities.Extern;
 
 
 namespace SunEyeVision.Plugin.Wpf.Native.Dependencies.WindowUtilities.Service;
+using SunEyeVision.Plugin.Wpf.Native.Display.PresentationControls.Core.Utilities;
 
 public class AdornerLayer : Panel
 {
@@ -119,7 +120,7 @@ public class AdornerLayer : Panel
 
 	private void UpdateAdornersForElement(UIElement element, AdornerInfo info, bool forceInvalidate)
 	{
-		if (element.IsDescendantOf(_designPanel))
+		if (TreeHelper.IsDescendantOf(element, _designPanel))
 		{
 			if (!info.isVisible)
 			{
@@ -158,9 +159,16 @@ public class AdornerLayer : Panel
 
 	private Rect GetPositionCache(UIElement element)
 	{
-		GeneralTransform generalTransform = element.TransformToAncestor(_designPanel);
-		Point location = generalTransform.Transform(new Point(0.0, 0.0));
-		return new Rect(location, element.RenderSize);
+		try
+		{
+			GeneralTransform generalTransform = element.TransformToAncestor(_designPanel);
+			Point location = generalTransform.Transform(new Point(0.0, 0.0));
+			return new Rect(location, element.RenderSize);
+		}
+		catch (Exception ex)
+		{
+			return Rect.Empty;
+		}
 	}
 
 	private void AddAdorner(AdornerPanel adornerPanel)
@@ -195,7 +203,7 @@ public class AdornerLayer : Panel
 			{
 				if (adornerPanel.WorkAreaElement != null)
 				{
-					if (adornerPanel.AdornedElement.IsDescendantOf(adornerPanel.WorkAreaElement) && adornerPanel.WorkAreaElement.IsDescendantOf(_designPanel))
+					if (TreeHelper.IsDescendantOf(adornerPanel.AdornedElement, adornerPanel.WorkAreaElement) && TreeHelper.IsDescendantOf(adornerPanel.WorkAreaElement, _designPanel))
 					{
 						GeneralTransform generalTransform = adornerPanel.WorkAreaElement.TransformToAncestor(_designPanel);
 						MatrixTransform matrixTransform = generalTransform as MatrixTransform;
@@ -213,7 +221,7 @@ public class AdornerLayer : Panel
 						child.RenderTransform = generalTransformGroup.ToTransform();
 					}
 				}
-				else if (adornerPanel.AdornedElement.IsDescendantOf(_designPanel))
+				else if (TreeHelper.IsDescendantOf(adornerPanel.AdornedElement, _designPanel))
 				{
 					GeneralTransform generalTransform2 = adornerPanel.AdornedElement.TransformToAncestor(_designPanel);
 					MatrixTransform matrixTransform2 = generalTransform2 as MatrixTransform;
@@ -283,7 +291,7 @@ public class AdornerLayer : Panel
 		{
 			AdornerInfo adornerInfo = (_dict[adornedElement] = new AdornerInfo());
 			value = adornerInfo;
-			value.isVisible = adornedElement.IsDescendantOf(_designPanel);
+			value.isVisible = TreeHelper.IsDescendantOf(adornedElement, _designPanel);
 		}
 		return value;
 	}

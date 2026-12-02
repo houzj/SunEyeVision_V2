@@ -53,6 +53,9 @@ public abstract class ToolDefinition<TSettings, TOutput> :
     /// <summary>工具声明唯一真源。</summary>
     protected abstract ToolManifest Manifest { get; }
 
+    /// <summary>宿主可读的声明真源（IToolDefinition.ManifestSource 实现）。</summary>
+    public ToolManifest? ManifestSource => Manifest;
+
     /// <summary>
     /// 追加非属性型设置端口（槽位、动态子项）。默认不追加；追加的端口必须是可缺省的，
     /// 否则基类反射往返会因缺值失败。

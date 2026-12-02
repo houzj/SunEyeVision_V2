@@ -1,5 +1,7 @@
 namespace SunEyeVision.Plugin.Contracts;
 
+using SunEyeVision.Plugin.Contracts.Manifest;
+
 /// <summary>Host entry for a discovered Runtime. Settings and outputs retain their
 /// original strongly typed instances; this boundary does not create a second model.</summary>
 public interface IToolDefinition
@@ -18,6 +20,11 @@ public interface IToolDefinition
     /// 参数页建立 ROI 读写与会话（原件参数树 ROISelecter 常驻语义）。
     /// </summary>
     RoiEditDeclaration? RoiEdit => null;
+    /// <summary>
+    /// 工具声明唯一真源（原厂四份 XML 的合并视图）。宿主据此导出
+    /// declarations/&lt;工具Id&gt;AlgorithmTab.xml 供迁移版参数窗口直连渲染。
+    /// </summary>
+    ToolManifest? ManifestSource => null;
 }
 
 public interface IToolSession : IAsyncDisposable

@@ -20,7 +20,7 @@ internal static class PixelCountManifest
     private static ToolManifest Build() => new(
         // 目录身份沿用原件：名称、描述、分类与序号逐字对齐。
         "PixelCount", "像素统计", "统计图像中落在各灰度区间的像素数与占比，并按数量/比率判定",
-        "pixel-count", "测量", 9,
+        "pixel-count", "Measurement", 9,
         BuildParameters(),
         new ToolResultDeclaration(
             PixelCountOutput.Rows,

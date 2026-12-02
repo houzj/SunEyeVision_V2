@@ -1,4 +1,4 @@
-[CmdletBinding()]
+﻿[CmdletBinding()]
 param(
     [switch]$Local,
     [switch]$Repack,
@@ -101,6 +101,13 @@ try {
     Invoke-ReleaseNative dotnet (@('publish',$uiProject.FullName,'-c','Release','-r','win-x64','--self-contained','true','--no-build','--no-restore',
         '-p:PublishSingleFile=false',"-p:PublishDir=$stage/app/","-p:ReleaseFrameworkOriginPath=$frameworkOriginPath")+$buildArgs)
     $app="$stage/app"
+    # P0-2：把本方工具声明生成为原厂模块目录形状，必须在载荷组件校验与封存之前完成。
+    $emitExe=Join-Path $app 'SunEyeVision.UI.exe'
+    if(Test-Path $emitExe){
+        Invoke-ReleaseNative $emitExe @('--emit-module-declarations')
+        $emitResult=Join-Path $env:TEMP 'suneye-emit-result.txt'
+        if(Test-Path $emitResult){Write-Output ('模块声明生成：' + ([IO.File]::ReadAllText($emitResult)))}
+    }
     $components=@(Get-ProductToolComponents)
     Remove-RetiredProductToolOutputs -AppPath $app
     Assert-ReleasePayload $app $releaseVersion $components -IconSourceRoot "$root/src/UI/Icons"

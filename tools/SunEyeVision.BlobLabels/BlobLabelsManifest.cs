@@ -83,7 +83,7 @@ internal static class BlobLabelsManifest
     private static ToolManifest Build() => new(
         BlobLabelsTool.Id, "Blob标签",
         "按灰度阈值分割连通域，输出每个 Blob 的面积、周长、质心、形状特征与分类标签",
-        "blob-labels", "定位", 40,
+        "blob-labels", "Location", 40,
         BlobLabelsFields.All.Select(Parameter).ToArray(),
         new ToolResultDeclaration(BlobLabelsSchema.Rows,
             new[]

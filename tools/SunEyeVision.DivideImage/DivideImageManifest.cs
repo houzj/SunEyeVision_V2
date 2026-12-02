@@ -36,7 +36,7 @@ internal static class DivideImageManifest
     private static ToolManifest Build() => new(
         DivideImageTool.Id, "划片拆分",
         "按X/Y方向划片数量与重叠率计算分片矩形，输出分片矩形集合与分片个数",
-        "divide-image", "拆分组合", 10,
+        "divide-image", "SplitCombination", 10,
         new[]
         {
             // 原厂 ROISelecter 节点（AlgorithmTab.xml:14-22），形状只有 Box。

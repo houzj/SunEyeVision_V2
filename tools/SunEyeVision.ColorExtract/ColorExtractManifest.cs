@@ -41,7 +41,7 @@ internal static class ColorExtractManifest
     private static ToolManifest Build() => new(
         ColorExtractTool.Id, "颜色抽取",
         "按颜色区间提取符合范围的像素并输出提取面积与外接矩形",
-        "color-extract", "颜色处理", 10,
+        "color-extract", "ColorProcessing", 10,
         new[]
         {
             // 原厂 AlgorithmTab.xml:14-22 的 ROISelecter：普通节点行，不是工具自造容器。

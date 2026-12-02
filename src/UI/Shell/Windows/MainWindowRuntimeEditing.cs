@@ -100,6 +100,40 @@ public partial class MainWindowViewModel
     private bool CanOpenFormalEditor => !_documentHostReleased && !IsRunning
         && !_solutionTransitionPrepared && !_transitionPreparationInProgress;
 
+    /// <summary>
+    /// 原厂直连参数窗口：解析工具声明真源 → 惰性导出 declarations/&lt;工具Id&gt;AlgorithmTab.xml
+    /// → 迁移版 ParamsTabControlBase 吃 DeclaredParamsConfig（渲染链见
+    /// ParamsConfigControlBase.xaml.cs:217-257：XmlPath 校验 → new AlgorithmTabRoot → DoIniter → DataContext）。
+    /// Owner + 非模态 Show 对齐原厂打开链（:747-759）。工具未提供声明真源时返回 false。
+    /// </summary>
+    private bool TryOpenDeclaredParamsWindow(NodeDefinition node, Func<bool> requestCurrent, Func<bool> ownsTarget)
+    {
+        var definition = _directory.TryCreateDefinition(node.ToolType);
+        if (definition?.ManifestSource is not { } manifest) return false;
+        if (!requestCurrent() || !ownsTarget()) return true;
+        var pluginDirectory = System.IO.Path.GetDirectoryName(definition.GetType().Assembly.Location)
+            ?? throw new InvalidOperationException($"工具 {node.ToolType} 的插件程序集位置不可用，无法落盘参数声明。");
+        var xmlPath = SunEyeVision.Plugin.Contracts.Manifest.ManifestXmlExporter.WriteAlgorithmTabXml(
+            manifest,
+            System.IO.Path.Combine(pluginDirectory, "declarations"),
+            $"{manifest.Id}AlgorithmTab.xml");
+        var paramsWindow = new SunEyeVision.Plugin.Wpf.Native.Input.WorkspaceControls.ParamsTabControlBase
+        {
+            ParamsConfig = new SunEyeVision.SourceContracts.DeclaredParamsConfig { XmlPath = xmlPath },
+            Title = node.Name,
+        };
+        if (ResolveSolutionDialogOwner(null) is { } owner) paramsWindow.Owner = owner;
+        _openDebugWindow = paramsWindow;
+        paramsWindow.Closed += (_, _) =>
+        {
+            if (ReferenceEquals(_openDebugWindow, paramsWindow)) _openDebugWindow = null;
+            NotifyParameterWindowStateChanged();
+        };
+        paramsWindow.Show();
+        NotifyParameterWindowStateChanged();
+        return true;
+    }
+
     private async System.Threading.Tasks.Task OpenFormalNodeEditor(NodeDefinition node)
     {
         // PROBE-KEEP：窗口打开分段计时，仅超阈值时输出（见 PerfProbe）。
@@ -148,6 +182,15 @@ public partial class MainWindowViewModel
         }
         if (!SelectionCurrent() || !OwnsTarget() || !node.IsEnabled) return;
         perf.Mark("前置");
+        // 原厂直连链（原厂 ProcedureConfigControl.OpenParamsTabControl，反编译 :708-769）：
+        // 有声明真源的工具直接开迁移版 ParamsTabControlBase，吃导出的 declarations/<工具Id>AlgorithmTab.xml
+        // （随插件部署，XmlPath 对齐原厂 ModuleDir 约定）。未提供声明的工具暂走既有编辑器窗口，
+        // 声明覆盖全部工具后整批删除（P0-3 收口）。
+        if (TryOpenDeclaredParamsWindow(node, RequestCurrent, OwnsTarget))
+        {
+            perf.Mark("直连");
+            return;
+        }
         var control=new RuntimeNodeConfigurationControl();
         var window=new RuntimeToolEditorWindow(control,node.ToolType) {Title=node.Name};
         window.BeforeClose=CaptureEditorSnapshotForClose;

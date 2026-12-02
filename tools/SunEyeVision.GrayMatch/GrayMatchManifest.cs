@@ -68,7 +68,7 @@ internal static class GrayMatchManifest
     private static ToolManifest Build() => new(
         GrayMatchTool.Id, "灰度匹配",
         "按学习灰度模板在搜索区域内查找灰度相似的目标，输出匹配点、角度、分数与匹配框",
-        "gray-match", "定位", 35,
+        "gray-match", "Location", 35,
         GrayMatchFields.All.Select(Parameter).ToArray(),
         new ToolResultDeclaration(GrayMatchSchema.Rows,
             new[]

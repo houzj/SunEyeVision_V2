@@ -235,7 +235,19 @@ public class DecoratorBase : NotifyPropertyChangedBase, IDecorate
 						{
 							Ioc.Get<IUnRedoService>()?.Register(new RootOperation(), AppLocalizationService.GetLang("添加模块") ?? "");
 						}
-						object obj = toolBoxData.AddNewItem(DecorateSource);
+						object obj;
+						try
+						{
+							obj = toolBoxData.AddNewItem(DecorateSource);
+						}
+						catch (Exception ex)
+						{
+							// 过渡保护：工具模块尚未接入时创建必然抛异常（新增工具类型解析不到）。
+							// 原厂此处同样裸调用（DecoratorBase.decompiled.cs:234），依赖工具必定创建成功。
+							// 关键：异常绝不能从落点管道冒出去，且提示必须在 DoDragDrop 返回后再弹（见 DragSessionGate）。
+							LogHelper.Error("工具箱拖入创建失败:" + ex);
+							return;
+						}
 						LogHelper.Info("工具箱拖入创建:" + (obj as IVmModule)?.FullName);
 						if (obj is IVmProcedure)
 						{

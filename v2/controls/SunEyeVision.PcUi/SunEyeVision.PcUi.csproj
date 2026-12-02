@@ -36,18 +36,18 @@
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <Nullable>disable</Nullable>
     <ImplicitUsings>disable</ImplicitUsings>
-    <!-- NU1701：Mvvm 1.0.4 与 WriteableBitmapEx 1.0.9 只发布 .NET Framework 目标，二者都是原件实际引用的第三方库；
-         前者仅提供 ICommand 实现（Mvvm.Commands.DelegateCommand），后者只用到 WriteableBitmap 的像素绘制扩展，
-         都不依赖 .NET Framework 专有 API，.NET 10 WPF 可直接加载。 -->
+    <!-- NU1701：Mvvm 1.0.4 只发布 .NET Framework 目标（原件实际引用的第三方库），仅提供 ICommand 实现
+         （Mvvm.Commands.DelegateCommand），不依赖 .NET Framework 专有 API，.NET 10 WPF 可直接加载。
+         WriteableBitmapEx 取 1.6.11，含 netcoreapp3.0 目标，无需抑制。 -->
     <NoWarn>$(NoWarn);$(SevPortedNoWarn);NU1701</NoWarn>
   </PropertyGroup>
 
   <ItemGroup>
     <PackageReference Include="Microsoft.Xaml.Behaviors.Wpf" Version="1.1.135" />
     <PackageReference Include="Mvvm" Version="1.0.4" />
-    <!-- 第三方位图绘制库（原件引用 myLibs\WriteableBitmapEx.Wpf.dll）：NuGet 包内含同名的 net40 WPF 程序集，
-         .NET 10 WPF 可直接加载；NU1701 属于"第三方库旧目标框架"平台差异，与其他 ported 警告一并抑制。 -->
-    <PackageReference Include="WriteableBitmapEx" Version="1.0.9" />
+    <!-- 第三方位图绘制库（原件引用 myLibs\WriteableBitmapEx.Wpf.dll）：1.6.11 提供 netcoreapp3.0 目标，
+         与 .NET 10 WPF 二进制兼容，含原件使用的 Clear/DrawLineAa/DrawPolyline 等扩展。 -->
+    <PackageReference Include="WriteableBitmapEx" Version="1.6.11" />
   </ItemGroup>
 
   <ItemGroup>

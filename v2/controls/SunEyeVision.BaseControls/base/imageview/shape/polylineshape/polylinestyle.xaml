@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:local="clr-namespace:SunEyeVision.BaseControls.Base.ImageView.Shape" xmlns:Interface="clr-namespace:SunEyeVision.Controls.RenderInterface;assembly=SunEyeVision.Controls.RenderInterface" xmlns:baseControl="clr-namespace:SunEyeVision.BaseControls.Base.ImageView">
+  <ResourceDictionary.MergedDictionaries>
+    <ResourceDictionary Source="/SunEyeVision.BaseControls;component/Base/ImageView/Shape/ShapeControlBaseStyle.xaml" />
+  </ResourceDictionary.MergedDictionaries>
+  <BooleanToVisibilityConverter x:Key="bv" />
+  <Style x:Key="{x:Type local:PolylineShape}" TargetType="{x:Type local:PolylineShape}" BasedOn="{StaticResource ShapeControlBaseStyle}" />
+</ResourceDictionary>

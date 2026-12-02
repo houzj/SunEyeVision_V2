@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>工具全链路原厂对照-20261202-191000</title>
+<style>
+body{font-family:"Microsoft YaHei",Segoe UI,sans-serif;max-width:1180px;margin:32px auto;padding:0 20px;color:#1f2933;line-height:1.7;background:#fbfcfd}
+h1{font-size:23px;border-bottom:3px solid #0964AC;padding-bottom:8px}
+h2{font-size:18px;margin-top:28px;color:#0964AC;border-left:5px solid #0964AC;padding-left:10px}
+table{border-collapse:collapse;width:100%;margin:12px 0;font-size:13px;background:#fff}
+th,td{border:1px solid #d6dee6;padding:7px 9px;vertical-align:top}
+th{background:#eef4fa;text-align:left}
+code{background:#f1f4f7;padding:1px 5px;border-radius:3px;font-family:Consolas,monospace;font-size:12.5px}
+.ok{color:#1a7f37;font-weight:600}
+.diff{color:#b45309;font-weight:600}
+.miss{color:#b91c1c;font-weight:600}
+.note{background:#fff8e6;border-left:4px solid #F2AE16;padding:10px 14px;margin:14px 0}
+</style>
+</head>
+<body>
+<h1>工具全链路原厂对照（工具箱 → 节点 → 参数页 → 执行 → 结果 → 持久化）</h1>
+<p>记录时间：2026-12-02 ｜ 证据层：原厂安装包结构 + PE 导入/导出 + 反编译托管源码 ｜ 用途：作为批量迁移的唯一依据</p>
+
+<div class="note">
+<b>一句话结论：</b>「装箱—建节点—参数页—执行—结果—保存」六段里，原厂的每一段都由「包内声明 + 模块程序集 + 平台服务」三件东西共同决定，
+没有一段是框架凭空的。我们的迁移只需要按这六段逐段把声明与程序集补齐，不需要新造机制。
+</div>
+
+<h2>§1 装箱：工具箱如何由目录生成</h2>
+<table>
+<tr><th>环节</th><th>原厂事实</th><th>证据</th><th>v2 状态</th></tr>
+<tr><td>模块根</td><td><code>&lt;exe&gt;/Module(sp)/x64/</code></td><td>安装目录实测；v2 <code>AppData.cs:13</code>（已改为 <code>Modules/</code>）</td><td class="ok">已改自有 Modules</td></tr>
+<tr><td>扫描规则</td><td>一级目录=分类，必须含 <code>ToolGroup.xml</code>；二级=模块，必须含 <code>ToolItemInfo.xml</code>；<code>Global</code> 特例；<code>UserTools/GroupTools</code> 遍历全部</td><td><code>ToolBoxData.cs:266-329</code>（与原件同构）</td><td class="ok">一致</td></tr>
+<tr><td>分类字段</td><td><code>&lt;name&gt; &lt;priority&gt; &lt;priorityStrategyInfo&gt;</code></td><td>原厂 <code>Collection/ToolGroup.xml</code> 实测</td><td class="ok">已照抄</td></tr>
+<tr><td>工具字段</td><td><code>&lt;name&gt; &lt;priority&gt; &lt;displayType&gt; &lt;toolTip&gt; &lt;helpUrl&gt;</code></td><td>原厂 <code>ImageSourceModule/ToolItemInfo.xml</code> 实测</td><td class="ok">已照抄 + 增 <code>customInstanceFullName</code></td></tr>
+<tr><td>图标</td><td><code>&lt;包目录&gt;\&lt;目录名&gt;ImageEnable.png</code></td><td><code>ToolBoxItemData.cs:186-197</code></td><td class="ok">已按命名提供</td></tr>
+<tr><td>排序/懒加载</td><td>按 priority 排序；子项在展开时才加载</td><td><code>ToolBoxData.cs:196-260</code>、<code>ExpandCommand</code></td><td class="ok">一致（也是自动化点不到条目的原因）</td></tr>
+</table>
+
+<h2>§2 建节点：拖入后如何变成模块实例</h2>
+<table>
+<tr><th>环节</th><th>原厂事实</th><th>证据</th></tr>
+<tr><td>拖放入口</td><td><code>toolBoxData.AddNewItem(DecorateSource)</code>，DecorateSource=父流程/方案</td><td><code>DecoratorBase.cs:234</code></td></tr>
+<tr><td>实例创建</td><td>优先 <code>customInstanceFullName</code>（<code>ActivatorWrap.CreateInstance(name, {param, Name})</code>）；否则找 <code>&lt;Info&gt;Cs.dll</code>/<code>&lt;Info&gt;Control.dll</code> 里 <code>ISevModule</code> 类型</td><td><code>ToolBoxItemData.cs:279-304</code></td></tr>
+<tr><td>包内程序集</td><td>包目录可带 <code>Librarys.Config</code>，按包按需装载（原厂 <code>ProcedureModule</code> 包内即有此文件）</td><td>安装目录实测 + <code>ToolBoxItemData.cs</code>（已补 <code>LoadPackageAssemblies</code>）</td></tr>
+<tr><td>父级与登记</td><td>基类构造按 param 类型分派：<code>SevProcedure</code> / <code>IMVSGroup</code> / <code>SevSolution</code> / <code>IMVS_MODULE_INFO</code> / <code>IMVS_PROCESS_INFO</code>，随后登记 <code>AllModules</code></td><td><code>SevModule.cs:1672-1705</code></td></tr>
+<tr><td>装饰与定位</td><td>创建后包 <code>SevModuleDecorator</code>、设 Position、必要时自动连线</td><td><code>DecoratorBase.cs:235-262</code></td></tr>
+</table>
+
+<h2>§3 节点显示：装饰器读什么</h2>
+<table>
+<tr><th>环节</th><th>原厂事实</th><th>证据</th></tr>
+<tr><td>显示声明查找</td><td><code>SevSolution.Instance[FullPath + ".[Display]"] as ParamRoot</code></td><td><code>ModuleDisplayDecorator.cs:1133</code></td></tr>
+<tr><td>外部节点类型</td><td><code>[SevExternPath("[Display]")] public class ParamRoot</code>，由 <code>ActivatorWrap.TypeTable</code> 按 KeyName 查找</td><td><code>ParamRoot.cs:18</code>、<code>SevModule.cs:1610-1640</code></td></tr>
+<tr><td>显示内容</td><td><code>Display.xml</code>：<code>Category Name="Display"</code> + 每个 <code>Object</code> 的 okcolor/ngcolor/linewidth/IsDisplay</td><td>原厂 <code>ImageSourceModuleDisplay.xml</code> 实测</td></tr>
+<tr><td>依赖前提</td><td>类型表必须已装载所属程序集（<code>Librarys.Config</code>）</td><td>本轮已修：CRLF + BaseDirectory + 部分类型容错</td></tr>
+</table>
+
+<h2>§4 参数页：声明如何变成控件</h2>
+<table>
+<tr><th>环节</th><th>原厂事实</th><th>证据</th></tr>
+<tr><td>文件定位</td><td><code>Params.XmlPath = ModuleDir + "\" + 模块名 + "AlgorithmTab.xml"</code></td><td><code>SevModule.cs:1817</code></td></tr>
+<tr><td>结构解析</td><td><code>AlgorithmTabRoot(path, owner, …)</code> 解析 Tab/Category/GroupLinkItem</td><td><code>AlgorithmTabRoot.cs:662</code></td></tr>
+<tr><td>参数语义</td><td><code>Algorithm.xml</code>：<code>&lt;ParamItem&gt;&lt;Name&gt;&lt;DefaultValue&gt;</code></td><td>原厂 <code>ImageSourceModuleAlgorithm.xml</code> 实测</td></tr>
+<tr><td>控件渲染</td><td>按行对象的 DisplayType 选模板（XmlUi 的 ParamUserControl 模板链）</td><td>v2 <code>ParamUserControl.xaml.cs</code>（前批次已修）</td></tr>
+</table>
+
+<h2>§5 执行：谁驱动、谁算、谁判定</h2>
+<table>
+<tr><th>环节</th><th>原厂事实</th><th>证据</th></tr>
+<tr><td>执行入口</td><td><code>SevSolution.SyncRun()</code>：置运行标志 → 全局脚本启动 → 屏蔽态检查 → 等回调</td><td><code>SevSolution.cs:2871-2897</code></td></tr>
+<tr><td>流程/模块调度</td><td>平台 <code>mProcessManager</code>（原件为服务端）</td><td>同上；<code>ProcessManager.cs</code></td></tr>
+<tr><td>模块执行四段</td><td>参数 → 输入 → <code>ProcessAlg</code>（调 MVD*Cpp 算子）→ <code>LimitJudge</code> → <code>ProcessOutput</code></td><td>模块 dll 导出：<code>Process</code>/<code>ProcessAlg</code>/<code>ProcessOutput</code>/<code>LimitJudge</code>（PE export 实测）</td></tr>
+<tr><td>模块基类与服务</td><td>模块 dll 导入 <code>ModuleFrame.dll</code> 的 <code>CAbstractUserModule</code> 与 <code>VM_M_Set/GetFloat…</code>、<code>GetImage</code>、<code>GetDefaultConfigByFile</code>、<code>SaveModuleData</code></td><td>PE import 实测（<code>IMVSCircleEdgeInspModu.dll</code>）</td></tr>
+<tr><td>结果回调</td><td><code>OnModuleResultCallbackEvent</code> + <code>mSolutionManager.SetReportModuleResult*</code></td><td><code>SevSolution.cs:1009,1432,1439,1451,2262</code></td></tr>
+</table>
+
+<h2>§6 结果与持久化</h2>
+<table>
+<tr><th>环节</th><th>原厂事实</th><th>证据</th></tr>
+<tr><td>结果页签</td><td>当前结果 / 历史结果 / 帮助</td><td><code>ModuleResultView.xaml:292,303,330</code>；表格 <code>:299</code></td></tr>
+<tr><td>历史结果查询</td><td><code>IMVS_QueryModuleHistoryResult</code>（0 + 空指针=无记录）</td><td><code>ModuleManager.cs:974-993</code></td></tr>
+<tr><td>方案保存/加载</td><td><code>IMVS_SaveSolution</code>/<code>LoadSolution</code>/<code>CheckSolution</code>/<code>GetSolutionVersion</code></td><td><code>NativeMethods.cs:221-236</code>（v2 为 seam）</td></tr>
+<tr><td>模块级数据</td><td><code>CAbstractUserModule::SaveModuleData(SAVE_MODULE_DATA_PARAM)</code></td><td>PE import 实测</td></tr>
+<tr><td>应用数据</td><td><code>AppData.dat</code> + <code>VersionInfo.config</code> + 最近方案</td><td><code>AppDataFactory.cs:12-26,59-90</code></td></tr>
+</table>
+
+<h2>§7 批量迁移分批（按链路闭环，不按单点）</h2>
+<table>
+<tr><th>批次</th><th>范围</th><th>交付物</th><th>验收</th></tr>
+<tr><td><b>B1 装箱与建节点</b></td><td>§1+§2：包发现、包内程序集、模块类构造、父级登记</td><td>ImageSource 节点可从工具箱创建</td><td>工具箱出现 Collection/ImageSource；点击后画布出现节点；节点可选中</td></tr>
+<tr><td><b>B2 显示与参数页</b></td><td>§3+§4：Display 声明加载、参数页声明加载、控件渲染</td><td>节点显示颜色/图标；参数页可开可改</td><td>选中节点出现参数页；改参数后模型值变化并可保存</td></tr>
+<tr><td><b>B3 执行与结果</b></td><td>§5+§6：托管执行器、结果回传、结果表</td><td>运行/停止；节点状态；当前/历史结果</td><td>单节点流程可运行；结果表有值；停止后状态复位</td></tr>
+<tr><td><b>B4 持久化</b></td><td>§6 后半：方案 JSON、撤销重做、最近方案</td><td>保存/打开/另存</td><td>存盘重开流程/节点/参数一致</td></tr>
+</table>
+
+<div class="note">
+<b>执行规则：</b>每批先补该批的证据缺口（本文件 §1-§6 已覆盖主干），再一次成片实施该批全部代码与声明，
+最后统一构建 + 定向用例；不按单个功能点分批。未取证项一律标「待取证」，不计入已对齐。
+</div>
+
+<h2>§8 待取证清单（本批未闭环项）</h2>
+<table>
+<tr><th>项</th><th>缺什么</th><th>影响</th></tr>
+<tr><td>模块执行入口签名</td><td>原厂 <code>Process</code> 的输入/输出结构字段（<code>_MVDSDK_BASE_MODU_INPUT</code>）需反编译确认</td><td>B3 执行器实现</td></tr>
+<tr><td>结果表列来源</td><td><code>Display.xml</code> 的 Feature→列映射规则未逐项核对</td><td>B3 结果表</td></tr>
+<tr><td>参数页 GroupLinkItem 语义</td><td><code>LinkName</code> 指向的分组如何复用到本工具</td><td>B2 参数页</td></tr>
+<tr><td>方案文件格式</td><td>原厂 .solx 为私有二进制，只确认入口，不追格式（按零兼容决策改自有 JSON）</td><td>B4</td></tr>
+</table>
+</body>
+</html>

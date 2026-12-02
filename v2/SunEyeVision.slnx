@@ -65,6 +65,7 @@
 
   <Folder Name="/Host/">
     <Project Path="host/SunEyeVision.Host/SunEyeVision.Host.csproj" />
+    <Project Path="host/SunEyeVision.HostShell/SunEyeVision.HostShell.csproj" />
   </Folder>
 
   <Folder Name="/Algorithms/">

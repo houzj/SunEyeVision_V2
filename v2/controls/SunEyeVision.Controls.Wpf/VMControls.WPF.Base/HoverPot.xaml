@@ -1,0 +1,16 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<UserControl x:Class="SunEyeVision.Controls.Wpf.Base.HoverPot" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" xmlns:d="http://schemas.microsoft.com/expression/blend/2008" xmlns:i="http://schemas.microsoft.com/xaml/behaviors" xmlns:Color="clr-namespace:SunEyeVision.ColorTheme;assembly=SunEyeVision.ColorTheme" HorizontalAlignment="Left" VerticalAlignment="Top" xmlns:base="clr-namespace:SunEyeVision.Controls.Wpf.Base;assembly=SunEyeVision.Controls.Wpf" MouseLeftButtonDown="UserControl_MouseLeftButtonDown">
+  <FrameworkElement.Resources>
+    <ResourceDictionary>
+      <ResourceDictionary.MergedDictionaries>
+        <x:StaticExtension Member="Color:ColorThemesResourceDictionary.Instance" />
+      </ResourceDictionary.MergedDictionaries>
+    </ResourceDictionary>
+  </FrameworkElement.Resources>
+  <Grid Background="{DynamicResource Col_EditProcess_Selected_Ligature}" />
+  <i:Interaction.Triggers>
+    <i:EventTrigger EventName="HMouseLeftButtonDown">
+      <i:InvokeCommandAction Command="{Binding MouseDownCommand}" CommandParameter="{Binding}" />
+    </i:EventTrigger>
+  </i:Interaction.Triggers>
+</UserControl>

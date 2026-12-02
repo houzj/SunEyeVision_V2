@@ -25,6 +25,7 @@
     <Project Path="framework/SunEyeVision.VisionSdk/SunEyeVision.VisionSdk.csproj" />
     <Project Path="framework/SunEyeVision.AppData/SunEyeVision.AppData.csproj" />
     <Project Path="framework/SunEyeVision.UIVersionControlManager/SunEyeVision.UIVersionControlManager.csproj" />
+    <Project Path="framework/SunEyeVision.User/SunEyeVision.User.csproj" />
     <Project Path="framework/SunEyeVision.WatchDog/SunEyeVision.WatchDog.csproj" />
     <Project Path="framework/SunEyeVision.XmlParser/SunEyeVision.XmlParser.csproj" />
   </Folder>
@@ -43,6 +44,7 @@
     <Project Path="controls/SunEyeVision.PasswordWindowUI/SunEyeVision.PasswordWindowUI.csproj" />
     <Project Path="controls/SunEyeVision.DirectoryBrowser/SunEyeVision.DirectoryBrowser.csproj" />
     <Project Path="controls/SunEyeVision.XmlUi/SunEyeVision.XmlUi.csproj" />
+    <Project Path="controls/SunEyeVision.Controls.Wpf/SunEyeVision.Controls.Wpf.csproj" />
   </Folder>
 
   <Folder Name="/GateWay/">

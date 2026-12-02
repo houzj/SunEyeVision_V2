@@ -76,4 +76,20 @@ internal static class FeatureMatchHelper
 			tempData.PointsData.Add(point);
 		}
 	}
+
+	/// <summary>
+	/// 模型版本适配。原厂在版本为空（旧版模型）时按 HikImageView 设计宽度做一次坐标缩放；
+	/// 本项目不考虑旧文件兼容（方案持久化走自有格式），此处只更新版本号并通知界面刷新。
+	/// </summary>
+	public static void AdaptVersion(FeaturepatMatchDialogDataBase featurepatMatchDialogData)
+	{
+		if (featurepatMatchDialogData == null)
+		{
+			return;
+		}
+		featurepatMatchDialogData.NotifyPropertyChanged("ItemsData");
+		featurepatMatchDialogData.NotifyPropertyChanged("FixPointX");
+		featurepatMatchDialogData.NotifyPropertyChanged("FixPointY");
+		featurepatMatchDialogData.version = FeaturepatMatchDialogDataBase.curVersion;
+	}
 }

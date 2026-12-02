@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Window x:Class="SunEyeVision.ModuleControl.FullScreen" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:controls="clr-namespace:SunEyeVision.Controls;assembly=SunEyeVision.Controls" xmlns:Lang="clr-namespace:SunEyeVision.Localization;assembly=SunEyeVision.Localization" WindowStyle="None" Title="FullScreen" Height="300" Width="300" WindowStartupLocation="Manual" xmlns:modulecontrol="clr-namespace:SunEyeVision.ModuleControl;assembly=SunEyeVision.FeatureMatchUI">
+  <Grid Name="m_Grid" PreviewMouseLeftButtonDown="m_Grid_PreviewMouseLeftButtonDown" />
+</Window>

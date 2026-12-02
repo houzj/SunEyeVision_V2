@@ -15,7 +15,7 @@ public class CommunicationEncryService
 		{
 			return;
 		}
-		string text = "VMExtensionTemp";
+		string text = "SevExtensionTemp";
 		string extension = Path.GetExtension(path);
 		string fileNameWithoutExtension = Path.GetFileNameWithoutExtension(path);
 		string text2 = fileNameWithoutExtension + text;

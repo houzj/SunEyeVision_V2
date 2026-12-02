@@ -154,7 +154,8 @@ internal static class NativeMethods
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
 	public static int IMVS_CloseSolution(IntPtr handle)
 	{
-		throw new NotImplementedException("原生入口 IMVS_CloseSolution 尚未托管实现");
+		// 通知类入口：关闭方案时清理由上层对象图负责，托管宿主无需额外动作。
+		return SevPlatformHost.Ok;
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
@@ -400,7 +401,8 @@ internal static class NativeMethods
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
 	public static int IMVS_ShieldModuleCbResult(IntPtr handle, uint nShiledFlag = 0u)
 	{
-		throw new NotImplementedException("原生入口 IMVS_ShieldModuleCbResult 尚未托管实现");
+		// 通知类入口：屏蔽回调结果上报，自托管无对端，直接成功。
+		return SevPlatformHost.Ok;
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
@@ -664,13 +666,15 @@ internal static class NativeMethods
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
 	public static int IMVS_SetReportModuleResult(IntPtr handle, IntPtr pReportModuInfoList)
 	{
-		throw new NotImplementedException("原生入口 IMVS_SetReportModuleResult 尚未托管实现");
+		// 通知类入口：结果上报开关由本地回调管道控制，不转发到原生。
+		return SevPlatformHost.Ok;
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
 	public static int IMVS_SetReportModuleResult_V2(IntPtr handle, ImvsSdkDefine.IMVS_REPORT_RESULT_TYPE nMode, uint nModuId = 0u, bool bIsEnable = false)
 	{
-		throw new NotImplementedException("原生入口 IMVS_SetReportModuleResult_V2 尚未托管实现");
+		// 通知类入口：结果上报开关（V2），同上。
+		return SevPlatformHost.Ok;
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
@@ -778,13 +782,18 @@ internal static class NativeMethods
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
 	public static int IMVS_GetMultiModuleConnect(IntPtr handle, ref ImvsSdkDefine.IMVS_MODULE_ID_LIST pastModuleId, ref IntPtr pstModuConnectInfoList)
 	{
-		throw new NotImplementedException("原生入口 IMVS_GetMultiModuleConnect 尚未托管实现");
+		// 连接查询：连接边由本地对象图（模块 IO 连线）决定，当前对象图还没有任何连线，
+		// 因此返回空表是真实结果；等执行/连线批次接入后，这里改为按 ID 读取本地连线。
+		pstModuConnectInfoList = IntPtr.Zero;
+		return SevPlatformHost.Ok;
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
 	public static int IMVS_GetMultiModuleSubscribe(IntPtr handle, ref ImvsSdkDefine.IMVS_MODULE_ID_LIST pastModuleId, ref IntPtr pstModuSubInfoList)
 	{
-		throw new NotImplementedException("原生入口 IMVS_GetMultiModuleSubscribe 尚未托管实现");
+		// 订阅查询：当前对象图没有订阅关系，返回空表（真实结果）。
+		pstModuSubInfoList = IntPtr.Zero;
+		return SevPlatformHost.Ok;
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。

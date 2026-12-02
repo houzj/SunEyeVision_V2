@@ -1506,7 +1506,9 @@ public class SevSolution : SevModuleSet, ISevSolution, IChildren, IZoomIndex, IS
 		SolutionPassword = "";
 		ServerSDKManager.serverSDKManager.mSolutionManager.CloseSolution();
 		Instance = new SevSolution();
-		Instance.CreatNewProcedure();
+		// 走 CreateProcedure：先生成流程信息（含显示名），再在本地建 SevProcedure，
+		// 避免直接 new SevProcedure(this) 导致 FullPath/Name 为空，显示装饰器查不到节点。
+		((ISevSolution)Instance).CreateProcedure();
 	}
 
 	bool ISevSolution.CheckBeforeRun(ref string message)
@@ -2354,7 +2356,10 @@ public class SevSolution : SevModuleSet, ISevSolution, IChildren, IZoomIndex, IS
 	{
 		TempSevSolution.Init();
 		Instance = new SevSolution();
-		ServerSDKManager.serverSDKManager.mProcessManager.SyncAddOneProcess(AppLocalizationService.GetLang("Lang_Process"));
+		// 原厂由服务端建立首个流程并回传；本产品单进程，直接在本地对象图创建，主界面才有流程与画布。
+		// 走 CreateProcedure：先生成流程信息（含显示名），再在本地建 SevProcedure，
+		// 避免直接 new SevProcedure(this) 导致 FullPath/Name 为空，显示装饰器查不到节点。
+		((ISevSolution)Instance).CreateProcedure();
 	}
 
 	/// <summary>

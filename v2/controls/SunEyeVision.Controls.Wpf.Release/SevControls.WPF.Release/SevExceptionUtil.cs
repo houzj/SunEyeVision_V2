@@ -49,7 +49,7 @@ internal static class SevExceptionUtil
 		}
 		else
 		{
-			text = ((!ex.Message.Contains("SunEyeVision.Core.TempVmSolution")) ? AppLocalizationService.GetLang("Lang_StartErr") : AppLocalizationService.GetLang("Lang_EnvironmentAbnormalities"));
+			text = ((!ex.Message.Contains("SunEyeVision.Core.TempSevSolution")) ? AppLocalizationService.GetLang("Lang_StartErr") : AppLocalizationService.GetLang("Lang_EnvironmentAbnormalities"));
 		}
 		LogHelper.objLog.Error($"启动失败:{text}", ex);
 		if (needThrow)

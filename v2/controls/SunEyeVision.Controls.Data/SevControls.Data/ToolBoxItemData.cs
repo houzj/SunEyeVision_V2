@@ -44,7 +44,7 @@ public class ToolBoxItemData : ItemData, IToolBoxData
 
 	public string customInstanceFullName;
 
-	private const string DefaultClassName = "SunEyeVision.Core.VmModule";
+	private const string DefaultClassName = "SunEyeVision.Core.SevModule";
 
 	private DelegateCommand deleteItemCommand = null;
 

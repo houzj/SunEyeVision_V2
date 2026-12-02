@@ -150,4 +150,13 @@
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
   </ItemGroup>
+  <ItemGroup>
+    <!--
+    工具/流程包目录：Modules 是部署单位（对应原厂 Module(sp)d），
+    当前先迁入内置的 Global/ProcedureModule（声明与图标），后续工具包按分类放入。
+    -->
+    <None Include="..\..\modules\**\*" Link="Modules\%(RecursiveDir)%(Filename)%(Extension)">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+  </ItemGroup>
 </Project>

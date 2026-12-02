@@ -1,0 +1,34 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+  算子层：HALCON 24.5 的托管封装（halcondotnetxl）在本层统一引用与封装。
+    来源：libs/halcon/net/halcondotnetxl.dll（已入库，正版库，授权走加密狗）
+          libs/halcon/runtime/x64-win64/（原生 runtime，部署源，.gitignore 忽略）
+  约定：
+    1) 工具算法不得直接调用 HOperatorSet，统一经 CvEngine；
+    2) 本层不引用 WPF / 宿主 / 工具程序集，可在无界面进程中加载；
+    3) 许可证由 HALCON 自身按加密狗解析，本层不写任何 license 路径。
+  -->
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <AssemblyName>SunEyeVision.CvEngine</AssemblyName>
+    <RootNamespace>SunEyeVision.CvEngine</RootNamespace>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Reference Include="halcondotnetxl">
+      <HintPath>$(MSBuildThisFileDirectory)..\..\..\libs\halcon\net\halcondotnetxl.dll</HintPath>
+      <Private>true</Private>
+    </Reference>
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- HALCON 原生 runtime：按数据文件跟随本层输出（不编入程序集） -->
+    <None Include="$(MSBuildThisFileDirectory)..\..\..\libs\halcon\runtime\x64-win64\*.dll">
+      <Link>%(Filename)%(Extension)</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+  </ItemGroup>
+</Project>

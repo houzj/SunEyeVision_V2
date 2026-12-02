@@ -288,7 +288,7 @@ public class App : Application
 		else
 		{
 			LogHelper.objLog.Error("启动失败:" + ex.ToString());
-			if (ex.Message.Contains("SunEyeVision.Core.TempVmSolution"))
+			if (ex.Message.Contains("SunEyeVision.Core.TempSevSolution"))
 			{
 				SevMessageBox.Show(AppLocalizationService.GetLang("Lang_StartErr"), AppLocalizationService.GetLang("Lang_EnvironmentAbnormalities"), MessageIcons.Error);
 				OpenEnvironmentDetectionToolExe("Tools\\EnvironmentDetectionTool\\EnvironmentDetectionTool.exe");

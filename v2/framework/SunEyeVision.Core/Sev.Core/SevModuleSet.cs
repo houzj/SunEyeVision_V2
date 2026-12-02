@@ -743,7 +743,7 @@ public abstract class SevModuleSet : SevModule, ISevModuleSet, ISevFrameBase, IP
 
 	private static SevModule CreateFaceModule(string moduleName, object proInfo)
 	{
-		return ActivatorWrap.CreateInstance("SunEyeVision.Core.VmProxyModule", new object[2] { proInfo, moduleName }) as SevModule;
+		return ActivatorWrap.CreateInstance("SunEyeVision.Core.SevProxyModule", new object[2] { proInfo, moduleName }) as SevModule;
 	}
 
 	private static SevModule CreateModuleToolRe(string moduleName, object proInfo)
@@ -751,7 +751,13 @@ public abstract class SevModuleSet : SevModule, ISevModuleSet, ISevFrameBase, IP
 		Assembly assembly = LoadModuleDLL(moduleName);
 		if (assembly == null)
 		{
-			return ActivatorWrap.CreateInstance("SunEyeVision.Core.VmModule", new object[2] { proInfo, moduleName }) as SevModule;
+			// 流程容器在原厂由 Global\ProcedureModule 包提供；本产品不依赖原厂包，
+			// 直接用 Core 里的 SevProcedure 承载（它本身就是 ISevProcedure 实现）。
+			if (moduleName == "ProcedureModule")
+			{
+				return ActivatorWrap.CreateInstance("SunEyeVision.Core.SevProcedure", new object[1] { proInfo }) as SevModule;
+			}
+			return ActivatorWrap.CreateInstance("SunEyeVision.Core.SevModule", new object[2] { proInfo, moduleName }) as SevModule;
 		}
 		Type type = assembly.GetTypes().FirstOrDefault((Type p) => typeof(SevModule).IsAssignableFrom(p));
 		return ActivatorWrap.CreateInstance(type, new object[1] { proInfo }) as SevModule;

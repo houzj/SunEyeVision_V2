@@ -26,8 +26,10 @@ public class ActivatorWrap
 
 	static ActivatorWrap()
 	{
-		strAppDir = Application.StartupPath;
-		LibConfigFile = Application.StartupPath + "\\myLibs\\Librarys.Config";
+		// Application.StartupPath 在 .NET Core 的 WPF 宿主里可能为空，会导致类型表装载全部失败；
+		// 改用程序集基准目录，保证 Librarys.Config 与动态库都按绝对路径解析。
+		strAppDir = AppDomain.CurrentDomain.BaseDirectory.TrimEnd('\\');
+		LibConfigFile = strAppDir + "\\myLibs\\Librarys.Config";
 		typeTable = new Hashtable();
 		assemblyTable = new Hashtable();
 		IgnoreUnknown = false;
@@ -373,6 +375,12 @@ public class ActivatorWrap
 		try
 		{
 			types = assemblyByFullPathFile.GetTypes();
+		}
+		catch (ReflectionTypeLoadException ex)
+		{
+			// 单个类型加载失败不应让整个程序集从类型表消失：
+			// 原实现在此返回 null，导致该程序集所有公开类型都注册不上（表现为“未知类型:xxx”）。
+			types = ex.Types.Where((Type p) => p != null).ToArray();
 		}
 		catch
 		{

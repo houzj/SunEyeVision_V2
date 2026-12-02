@@ -80,7 +80,7 @@ ImageCollectModu # Module(sp)\x64\Global\ImageCollectModu # NORMAL
 LightControl # Module(sp)\x64\Global\LightControl # NONE
 LocalVariableModule # Module(sp)\x64\Global\LocalVariableModule # NONE
 ProcedureComm # Module(sp)\x64\Global\ProcedureComm # NORMAL
-ProcedureModule # Module(sp)\x64\Global\ProcedureModule # PROCESS
+ProcedureModule # Modules\Global\ProcedureModule # PROCESS
 GeometryCreate # Module(sp)\x64\ImageGeneration\GeometryCreate # NORMAL
 IMVSCircleFitModu # Module(sp)\x64\ImageGeneration\IMVSCircleFitModu # NORMAL
 IMVSEllipseFitModu # Module(sp)\x64\ImageGeneration\IMVSEllipseFitModu # NORMAL

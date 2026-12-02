@@ -21,6 +21,7 @@
     <Project Path="framework/SunEyeVision.AppInterface/SunEyeVision.AppInterface.csproj" />
     <Project Path="framework/SunEyeVision.UIHelper/SunEyeVision.UIHelper.csproj" />
     <Project Path="framework/SunEyeVision.PlatformSDKCS/SunEyeVision.PlatformSDKCS.csproj" />
+    <Project Path="framework/SunEyeVision.CvEngine/SunEyeVision.CvEngine.csproj" />
     <Project Path="framework/SunEyeVision.Data/SunEyeVision.Data.csproj" />
     <Project Path="framework/SunEyeVision.VersionControl/SunEyeVision.VersionControl.csproj" />
     <Project Path="framework/SunEyeVision.CodeCompletion/SunEyeVision.CodeCompletion.csproj" />

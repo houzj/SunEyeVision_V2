@@ -456,7 +456,7 @@ public class SevProcedure : SevModuleSet, ISevRun, ISevProcedure, ISevModuleSet,
 	/// 内部使用
 	/// </summary>
 	public SevProcedure(object param)
-		: base(param, "VmProcedure")
+		: base(param, "SevProcedure")
 	{
 		ModuParams = new ProcedureParam(ID, this);
 		ModuResult = new ProcedureResult(ID, this);

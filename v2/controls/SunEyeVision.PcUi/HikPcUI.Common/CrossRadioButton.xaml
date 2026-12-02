@@ -3,12 +3,12 @@
   <FrameworkElement.Resources>
     <ResourceDictionary>
       <ResourceDictionary.MergedDictionaries>
-        <ResourceDictionary Source="/Apps.Style;component/ButtonStyle/ToggleButtonStyle.xaml" />
+        <ResourceDictionary Source="/SunEyeVision.Style;component/ButtonStyle/ToggleButtonStyle.xaml" />
       </ResourceDictionary.MergedDictionaries>
     </ResourceDictionary>
   </FrameworkElement.Resources>
-  <Image Stretch="None" Source="/Apps.Style;component/Resources/ic_中心定位_normal.png" />
+  <Image Stretch="None" Source="/SunEyeVision.Style;component/Resources/ic_中心定位_normal.png" />
   <FrameworkElement.Tag>
-    <Image Stretch="None" Source="/Apps.Style;component/Resources/ic_中心定位_click.png" />
+    <Image Stretch="None" Source="/SunEyeVision.Style;component/Resources/ic_中心定位_click.png" />
   </FrameworkElement.Tag>
 </local:ImageViewControlButton>

@@ -3,12 +3,12 @@
   <FrameworkElement.Resources>
     <ResourceDictionary>
       <ResourceDictionary.MergedDictionaries>
-        <ResourceDictionary Source="/Apps.Style;component/ButtonStyle/ToggleButtonStyle.xaml" />
+        <ResourceDictionary Source="/SunEyeVision.Style;component/ButtonStyle/ToggleButtonStyle.xaml" />
       </ResourceDictionary.MergedDictionaries>
     </ResourceDictionary>
   </FrameworkElement.Resources>
-  <Image Stretch="None" Source="/Apps.Style;component/Resources/tabbar_ic_remove_normal.png" />
+  <Image Stretch="None" Source="/SunEyeVision.Style;component/Resources/tabbar_ic_remove_normal.png" />
   <FrameworkElement.Tag>
-    <Image Stretch="None" Source="/Apps.Style;component/Resources/tabbar_ic_remove_click.png" />
+    <Image Stretch="None" Source="/SunEyeVision.Style;component/Resources/tabbar_ic_remove_click.png" />
   </FrameworkElement.Tag>
 </local:ImageViewControlButton>

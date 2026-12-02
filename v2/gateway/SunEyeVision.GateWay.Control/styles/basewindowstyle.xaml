@@ -12,7 +12,7 @@
         <ControlTemplate TargetType="{x:Type Button}">
           <Grid>
             <Border Name="bg" Width="30" Height="28" Background="#00FFFFFF" CornerRadius="2" BorderThickness="0" BorderBrush="#1F0E01" VerticalAlignment="Center" HorizontalAlignment="Center" />
-            <Image Name="fore" Width="32" Height="32" Source="/GateWay.Control;component/Resources/windowshift_ic_minimize.png" />
+            <Image Name="fore" Width="32" Height="32" Source="/SunEyeVision.GateWay.Control;component/Resources/windowshift_ic_minimize.png" />
           </Grid>
           <ControlTemplate.Triggers>
             <Trigger Property="UIElement.IsMouseOver" Value="True">
@@ -24,7 +24,7 @@
               <Setter TargetName="bg" Property="Border.BorderThickness" Value="1" />
             </Trigger>
             <Trigger Property="IsEnabled" Value="False">
-              <Setter TargetName="fore" Property="Image.Source" Value="/GateWay.Control;component/Resources/windowshift_ic_minimize.png" />
+              <Setter TargetName="fore" Property="Image.Source" Value="/SunEyeVision.GateWay.Control;component/Resources/windowshift_ic_minimize.png" />
             </Trigger>
           </ControlTemplate.Triggers>
         </ControlTemplate>
@@ -43,7 +43,7 @@
         <ControlTemplate TargetType="{x:Type Button}">
           <Grid>
             <Border Name="bg" Width="30" Height="28" Background="#00FFFFFF" CornerRadius="2" BorderThickness="0" BorderBrush="#1F0E01" VerticalAlignment="Center" HorizontalAlignment="Center" />
-            <Image Name="fore" Width="32" Height="32" Source="/GateWay.Control;component/Resources/windowshift_ic_normal.png" />
+            <Image Name="fore" Width="32" Height="32" Source="/SunEyeVision.GateWay.Control;component/Resources/windowshift_ic_normal.png" />
           </Grid>
           <ControlTemplate.Triggers>
             <Trigger Property="UIElement.IsMouseOver" Value="True">
@@ -55,14 +55,14 @@
               <Setter TargetName="bg" Property="Border.BorderThickness" Value="1" />
             </Trigger>
             <Trigger Property="IsEnabled" Value="False">
-              <Setter TargetName="fore" Property="Image.Source" Value="/GateWay.Control;component/Resources/windowshift_ic_normal.png" />
+              <Setter TargetName="fore" Property="Image.Source" Value="/SunEyeVision.GateWay.Control;component/Resources/windowshift_ic_normal.png" />
             </Trigger>
             <DataTrigger Value="Normal" Binding="{Binding WindowState, RelativeSource={RelativeSource FindAncestor, AncestorType={x:Type Window}}}">
-              <Setter TargetName="fore" Property="Image.Source" Value="/GateWay.Control;component/Resources/windowshift_ic_maximize.png" />
+              <Setter TargetName="fore" Property="Image.Source" Value="/SunEyeVision.GateWay.Control;component/Resources/windowshift_ic_maximize.png" />
               <Setter Property="FrameworkElement.ToolTip" Value="{Binding MaximizeTip, RelativeSource={RelativeSource FindAncestor, AncestorType={x:Type local:BaseWindow}}}" />
             </DataTrigger>
             <DataTrigger Value="Maximized" Binding="{Binding WindowState, RelativeSource={RelativeSource FindAncestor, AncestorType={x:Type Window}}}">
-              <Setter TargetName="fore" Property="Image.Source" Value="/GateWay.Control;component/Resources/windowshift_ic_normal.png" />
+              <Setter TargetName="fore" Property="Image.Source" Value="/SunEyeVision.GateWay.Control;component/Resources/windowshift_ic_normal.png" />
             </DataTrigger>
           </ControlTemplate.Triggers>
         </ControlTemplate>
@@ -81,7 +81,7 @@
         <ControlTemplate TargetType="{x:Type Button}">
           <Grid>
             <Border Name="bg" Width="30" Height="28" Background="#00FFFFFF" CornerRadius="2" BorderThickness="0" BorderBrush="#1F0E01" VerticalAlignment="Center" HorizontalAlignment="Center" />
-            <Image Name="fore" Width="32" Height="32" Source="/GateWay.Control;component/Resources/windowClose.png" VerticalAlignment="Center" HorizontalAlignment="Center" />
+            <Image Name="fore" Width="32" Height="32" Source="/SunEyeVision.GateWay.Control;component/Resources/windowClose.png" VerticalAlignment="Center" HorizontalAlignment="Center" />
           </Grid>
           <ControlTemplate.Triggers>
             <Trigger Property="UIElement.IsMouseOver" Value="True">
@@ -93,7 +93,7 @@
               <Setter TargetName="bg" Property="Border.BorderThickness" Value="1" />
             </Trigger>
             <Trigger Property="IsEnabled" Value="False">
-              <Setter TargetName="fore" Property="Image.Source" Value="/GateWay.Control;component/Resources/windowClose.png" />
+              <Setter TargetName="fore" Property="Image.Source" Value="/SunEyeVision.GateWay.Control;component/Resources/windowClose.png" />
             </Trigger>
           </ControlTemplate.Triggers>
         </ControlTemplate>

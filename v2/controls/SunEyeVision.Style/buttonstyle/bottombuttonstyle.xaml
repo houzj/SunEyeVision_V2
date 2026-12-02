@@ -337,16 +337,16 @@
     <Setter Property="Template">
       <Setter.Value>
         <ControlTemplate TargetType="{x:Type Button}">
-          <Image Name="Image" Height="24" Width="24" Stretch="None" VerticalAlignment="Center" HorizontalAlignment="Center" Source="/SunEyeVision.XmlUI;component/Resources/特征模板_ic_排序上_normal.png" />
+          <Image Name="Image" Height="24" Width="24" Stretch="None" VerticalAlignment="Center" HorizontalAlignment="Center" Source="/SunEyeVision.XmlUi;component/Resources/特征模板_ic_排序上_normal.png" />
           <ControlTemplate.Triggers>
             <Trigger Property="UIElement.IsMouseOver" Value="True">
-              <Setter TargetName="Image" Property="Image.Source" Value="/SunEyeVision.XmlUI;component/Resources/特征模板_ic_排序上_click.png" />
+              <Setter TargetName="Image" Property="Image.Source" Value="/SunEyeVision.XmlUi;component/Resources/特征模板_ic_排序上_click.png" />
             </Trigger>
             <Trigger Property="IsPressed" Value="True">
-              <Setter TargetName="Image" Property="Image.Source" Value="/SunEyeVision.XmlUI;component/Resources/特征模板_ic_排序上_click.png" />
+              <Setter TargetName="Image" Property="Image.Source" Value="/SunEyeVision.XmlUi;component/Resources/特征模板_ic_排序上_click.png" />
             </Trigger>
             <Trigger Property="IsEnabled" Value="False">
-              <Setter TargetName="Image" Property="Image.Source" Value="/SunEyeVision.XmlUI;component/Resources/特征模板_ic_排序上_disable.png" />
+              <Setter TargetName="Image" Property="Image.Source" Value="/SunEyeVision.XmlUi;component/Resources/特征模板_ic_排序上_disable.png" />
             </Trigger>
           </ControlTemplate.Triggers>
         </ControlTemplate>
@@ -357,16 +357,16 @@
     <Setter Property="Template">
       <Setter.Value>
         <ControlTemplate TargetType="{x:Type Button}">
-          <Image Name="Image" Height="24" Width="24" Stretch="None" VerticalAlignment="Center" HorizontalAlignment="Center" Source="/SunEyeVision.XmlUI;component/Resources/特征模板_ic_排序下_normal.png" />
+          <Image Name="Image" Height="24" Width="24" Stretch="None" VerticalAlignment="Center" HorizontalAlignment="Center" Source="/SunEyeVision.XmlUi;component/Resources/特征模板_ic_排序下_normal.png" />
           <ControlTemplate.Triggers>
             <Trigger Property="UIElement.IsMouseOver" Value="True">
-              <Setter TargetName="Image" Property="Image.Source" Value="/SunEyeVision.XmlUI;component/Resources/特征模板_ic_排序下_click.png" />
+              <Setter TargetName="Image" Property="Image.Source" Value="/SunEyeVision.XmlUi;component/Resources/特征模板_ic_排序下_click.png" />
             </Trigger>
             <Trigger Property="IsPressed" Value="True">
-              <Setter TargetName="Image" Property="Image.Source" Value="/SunEyeVision.XmlUI;component/Resources/特征模板_ic_排序下_click.png" />
+              <Setter TargetName="Image" Property="Image.Source" Value="/SunEyeVision.XmlUi;component/Resources/特征模板_ic_排序下_click.png" />
             </Trigger>
             <Trigger Property="IsEnabled" Value="False">
-              <Setter TargetName="Image" Property="Image.Source" Value="/SunEyeVision.XmlUI;component/Resources/特征模板_ic_排序下_disable.png" />
+              <Setter TargetName="Image" Property="Image.Source" Value="/SunEyeVision.XmlUi;component/Resources/特征模板_ic_排序下_disable.png" />
             </Trigger>
           </ControlTemplate.Triggers>
         </ControlTemplate>

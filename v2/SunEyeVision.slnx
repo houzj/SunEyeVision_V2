@@ -42,6 +42,7 @@
     <Project Path="controls/SunEyeVision.Controls.Data/SunEyeVision.Controls.Data.csproj" />
     <Project Path="controls/SunEyeVision.PasswordWindowUI/SunEyeVision.PasswordWindowUI.csproj" />
     <Project Path="controls/SunEyeVision.DirectoryBrowser/SunEyeVision.DirectoryBrowser.csproj" />
+    <Project Path="controls/SunEyeVision.XmlUi/SunEyeVision.XmlUi.csproj" />
   </Folder>
 
   <Folder Name="/GateWay/">

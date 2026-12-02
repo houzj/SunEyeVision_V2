@@ -20,10 +20,10 @@
   <DataTemplate x:Key="Boolean_sub">
     <localcontrol:BooleanControl IsChecked="{Binding CurValueA, Mode=TwoWay}">
       <localcontrol:BooleanControl.OffContent>
-        <Image Stretch="None" Source="/GateWay.xml;component/Resources/swith_off.png" />
+        <Image Stretch="None" Source="/SunEyeVision.GateWay.Xml;component/Resources/swith_off.png" />
       </localcontrol:BooleanControl.OffContent>
       <localcontrol:BooleanControl.OnContent>
-        <Image Stretch="None" Source="/GateWay.xml;component/Resources/swith_on.png" />
+        <Image Stretch="None" Source="/SunEyeVision.GateWay.Xml;component/Resources/swith_on.png" />
       </localcontrol:BooleanControl.OnContent>
       <i:Interaction.Triggers>
         <i:EventTrigger EventName="OnCheckedChange">

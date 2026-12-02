@@ -73,6 +73,10 @@ public class SevModule : SevFrameTreeBase, ISevModule, ISevFrameBase, IParent, I
 	// 本产品没有服务端，改由模块自身持有；并发字典因为执行线程与 UI 线程都会读写。
 	internal readonly System.Collections.Concurrent.ConcurrentDictionary<string, byte[]> UIParams = new System.Collections.Concurrent.ConcurrentDictionary<string, byte[]>();
 
+	// 运行参数表：原厂服务端为每个模块保存「参数名 → 值字符串」（Params[key] 走 IMVS_GetParamValue），
+	// 模块创建时按包内 <模块名>Algorithm.xml 的 DefaultValue 初始化。
+	internal readonly System.Collections.Concurrent.ConcurrentDictionary<string, string> ParamValues = new System.Collections.Concurrent.ConcurrentDictionary<string, string>();
+
 	internal Dictionary<int, SevIO> leafIOs = new Dictionary<int, SevIO>();
 
 	private bool nextAndPreModules_IsLoaded = false;
@@ -1819,8 +1823,30 @@ public class SevModule : SevFrameTreeBase, ISevModule, ISevFrameBase, IParent, I
 		if (strModuleName != null)
 		{
 			Params.XmlPath = ((ISevModule)this).ModuleDir + "\\" + strModuleName + "AlgorithmTab.xml";
+			ApplyDefaultParams(strModuleName);
 		}
 		ParamSubManager = new SevParamSubManager(this);
+	}
+
+	/// <summary>
+	/// 按包内 &lt;模块名&gt;Algorithm.xml 的 DefaultValue 初始化参数表。
+	/// 原件由服务端在创建模块时把默认值写进参数表，本产品没有服务端，改在模块初始化时填写。
+	/// </summary>
+	private void ApplyDefaultParams(string moduleName)
+	{
+		if (ParamValues.Count != 0)
+		{
+			return;
+		}
+		string moduleDir = ((ISevModule)this).ModuleDir;
+		if (string.IsNullOrEmpty(moduleDir))
+		{
+			return;
+		}
+		foreach (KeyValuePair<string, string> pair in SevModuleDeclaration.GetDefaultParams(moduleDir, moduleName))
+		{
+			ParamValues.TryAdd(pair.Key, pair.Value);
+		}
 	}
 
 	internal virtual void UpdateContinusRunStatus(bool isRun)

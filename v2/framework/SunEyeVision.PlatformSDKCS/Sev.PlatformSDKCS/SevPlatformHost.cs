@@ -200,6 +200,42 @@ internal static class SevPlatformHost
 		return backend.ClearUIParams(moduleId) ? Ok : NotConnected;
 	}
 
+	/// <summary>
+	/// 读模块运行参数：把值以 UTF8 写入调用方提供的缓冲（原厂语义），参数不存在时返回
+	/// <see cref="ParamNotExist"/>，由调用方决定是否抛出。
+	/// </summary>
+	internal static int GetParamValue(uint moduleId, string name, uint bufferSize, IntPtr buffer)
+	{
+		ISevPlatformHostBackend backend = SevPlatformHostBackend.Current;
+		if (backend == null)
+		{
+			return NotConnected;
+		}
+		string value;
+		if (!backend.TryGetParamValue(moduleId, name, out value) || value == null)
+		{
+			return ParamNotExist;
+		}
+		byte[] bytes = Encoding.UTF8.GetBytes(value);
+		int copy = Math.Min(bytes.Length, (int)bufferSize - 1);
+		if (copy > 0 && buffer != IntPtr.Zero)
+		{
+			Marshal.Copy(bytes, 0, buffer, copy);
+			Marshal.WriteByte(buffer, copy, 0);
+		}
+		return Ok;
+	}
+
+	internal static int SetParamValue(uint moduleId, string name, string value)
+	{
+		ISevPlatformHostBackend backend = SevPlatformHostBackend.Current;
+		if (backend == null)
+		{
+			return NotConnected;
+		}
+		return backend.SetParamValue(moduleId, name, value) ? Ok : NotConnected;
+	}
+
 	/// <summary>释放平台返回的动态内存：本产品的数据块都由本类在非托管堆分配，统一按 HGlobal 释放。</summary>
 	internal static int ReleaseDynamicMemory(IntPtr pData)
 	{

@@ -63,6 +63,12 @@ public interface ISevPlatformHostBackend
 
 	/// <summary>清空模块的全部界面参数；返回 false 表示对象图里没有该模块。</summary>
 	bool ClearUIParams(uint moduleId);
+
+	/// <summary>读模块运行参数（Params[key]）；返回 false 表示对象图里没有该模块，参数不存在时 value 为 null。</summary>
+	bool TryGetParamValue(uint moduleId, string key, out string value);
+
+	/// <summary>写模块运行参数；返回 false 表示对象图里没有该模块。</summary>
+	bool SetParamValue(uint moduleId, string key, string value);
 }
 
 /// <summary>后端注册点。由 Core 在类型初始化时设置。</summary>

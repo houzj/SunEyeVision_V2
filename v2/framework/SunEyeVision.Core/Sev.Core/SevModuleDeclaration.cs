@@ -21,6 +21,53 @@ internal static class SevModuleDeclaration
 
 	private static readonly Dictionary<string, XElement> CategoryCache = new Dictionary<string, XElement>(StringComparer.OrdinalIgnoreCase);
 
+	private static readonly Dictionary<string, Dictionary<string, string>> DefaultCache = new Dictionary<string, Dictionary<string, string>>(StringComparer.OrdinalIgnoreCase);
+
+	/// <summary>
+	/// 取模块参数默认值：包内 &lt;模块名&gt;Algorithm.xml 的 AlgorithmParamList/ParamItem（Name + DefaultValue）。
+	/// 原厂由服务端在创建模块时写入参数表；没有该文件时返回空表，由上层按「无默认值」处理。
+	/// </summary>
+	internal static Dictionary<string, string> GetDefaultParams(string moduleDir, string moduleName)
+	{
+		Dictionary<string, string> result = new Dictionary<string, string>(StringComparer.Ordinal);
+		if (string.IsNullOrEmpty(moduleDir) || string.IsNullOrEmpty(moduleName))
+		{
+			return result;
+		}
+		string path = Path.Combine(moduleDir.TrimEnd('\\', '/'), moduleName + "Algorithm.xml");
+		lock (SyncRoot)
+		{
+			if (DefaultCache.TryGetValue(path, out Dictionary<string, string> cached))
+			{
+				return cached ?? result;
+			}
+		}
+		if (!File.Exists(path))
+		{
+			LogHelper.Info("模块参数默认值声明不存在:" + path);
+			lock (SyncRoot)
+			{
+				DefaultCache[path] = null;
+			}
+			return result;
+		}
+		XElement list = XDocument.Load(path).Root;
+		foreach (XElement item in list.Elements("ParamItem"))
+		{
+			string name = (string)item.Element("Name");
+			if (string.IsNullOrEmpty(name))
+			{
+				continue;
+			}
+			result[name] = (string)item.Element("DefaultValue") ?? string.Empty;
+		}
+		lock (SyncRoot)
+		{
+			DefaultCache[path] = result;
+		}
+		return result;
+	}
+
 	/// <summary>
 	/// 取模块某类端口声明。<paramref name="ioClass"/> 1 = 输入、2 = 输出（原厂 nIoClass）。
 	/// 返回 null 表示包目录里没有声明文件；返回空集合表示声明文件存在但该类别没有端口。

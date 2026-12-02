@@ -127,6 +127,28 @@ internal sealed class SevCorePlatformBackend : ISevPlatformHostBackend
 		return true;
 	}
 
+	public bool TryGetParamValue(uint moduleId, string key, out string value)
+	{
+		value = null;
+		SevModule module = FindModule(moduleId);
+		if (module == null)
+		{
+			return false;
+		}
+		return module.ParamValues.TryGetValue(key, out value);
+	}
+
+	public bool SetParamValue(uint moduleId, string key, string value)
+	{
+		SevModule module = FindModule(moduleId);
+		if (module == null)
+		{
+			return false;
+		}
+		module.ParamValues[key] = value;
+		return true;
+	}
+
 	private static SevModule FindModule(uint id)
 	{
 		SevSolution solution = SevSolution.Instance;

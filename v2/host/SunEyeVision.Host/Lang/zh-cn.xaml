@@ -35,7 +35,7 @@
   <!--帮助-->
   <sys:String x:Key="Lang_HelpDoc">帮助文档</sys:String>
   <sys:String x:Key="Lang_OnlineHelpDoc">帮助文档（在线）</sys:String>
-  <sys:String x:Key="Lang_LearnVM">学习VisionMaster</sys:String>
+  <sys:String x:Key="Lang_LearnVM">学习SunEyeVision.Host</sys:String>
   <sys:String x:Key="Lang_VerInfo">版本信息</sys:String>
   <sys:String x:Key="Lang_MoreInfo">更多支持</sys:String>
   <sys:String x:Key="Lang_WecPage">打开欢迎页</sys:String>
@@ -66,11 +66,11 @@
   <sys:String x:Key="Lang_HstRslt">历史结果</sys:String>
   <sys:String x:Key="Lang_Time">时间</sys:String>
   <sys:String x:Key="Lang_ModuData">模块数据</sys:String>
-  <!--HikMessageBox 第一版无-->
-  <!--HikMessageBox 按钮 -->
+  <!--SevMessageBox 第一版无-->
+  <!--SevMessageBox 按钮 -->
   <sys:String x:Key="Lang_Msg_Cancel">取消</sys:String>
-  <!--HikMessageBox 提示文字 -->
-  <!-- HikMessageBox Title-->
+  <!--SevMessageBox 提示文字 -->
+  <!-- SevMessageBox Title-->
   <sys:String x:Key="Lang_BackRun">后台运行</sys:String>
   <sys:String x:Key="Lang_StopBackRun">退出软件,停止运行</sys:String>
   <sys:String x:Key="Lang_UnNotify">记住我的选择</sys:String>
@@ -158,7 +158,7 @@
   <sys:String x:Key="Lang_CurFetLost">未找到当前模块</sys:String>
   <sys:String x:Key="Lang_NoImageErr">当前未加载图像</sys:String>
   <sys:String x:Key="Lang_FetSaveErrtoNew">未生成模型,无法保存,请先生成模型</sys:String>
-  <sys:String x:Key="Lang_UnknowErr">VisionMaster遇到未知错误，即将关闭！</sys:String>
+  <sys:String x:Key="Lang_UnknowErr">SunEyeVision.Host遇到未知错误，即将关闭！</sys:String>
   <sys:String x:Key="Lang_CheckToolItem">检查ToolItems.xml文件</sys:String>
   <sys:String x:Key="Lang_IfDelFlow">是否删除流程？</sys:String>
   <sys:String x:Key="Lang_LangLack">语言资源缺失</sys:String>
@@ -323,7 +323,7 @@
   <sys:String x:Key="Lang_ImageShowError">图像显示异常</sys:String>
   <sys:String x:Key="Lang_SolManagerMaxNum">方案数目超出限制</sys:String>
   <sys:String x:Key="Lang_ParamSetFail">参数设置失败！</sys:String>
-  <sys:String x:Key="Lang_VMRepeatStart">VisionMaster启动失败，检测到相同进程！</sys:String>
+  <sys:String x:Key="Lang_VMRepeatStart">SunEyeVision.Host启动失败，检测到相同进程！</sys:String>
   <sys:String x:Key="Lang_ServerNoExist">检测到服务异常关闭，程序即将退出！</sys:String>
   <sys:String x:Key="错误提示">错误提示</sys:String>
   <sys:String x:Key="基准点创建失败!">基准点创建失败，原因:参数[输入图像]未配置!</sys:String>
@@ -6468,7 +6468,7 @@
   <sys:String x:Key="RunParam_Fit Mode4">拟合方式4</sys:String>
   <sys:String x:Key="Lang_SaveAs">另存为</sys:String>
   <sys:String x:Key="获取SDK底层数据错误">获取SDK底层数据错误</sys:String>
-  <sys:String x:Key="Lang_Startuptask">VisionMaster开机自动启动任务计划</sys:String>
+  <sys:String x:Key="Lang_Startuptask">SunEyeVision.Host开机自动启动任务计划</sys:String>
   <sys:String x:Key="Lang_callbackok">回调全部打开成功</sys:String>
   <sys:String x:Key="Lang_callbackerror">回调全部打开失败</sys:String>
   <sys:String x:Key="模块创建失败">模块创建失败</sys:String>
@@ -9754,7 +9754,7 @@
   <sys:String x:Key="RunParam_SUB_LESS_EQ_BIN">(I1-(I2 + C))&gt;=0?0:255</sys:String>
   <sys:String x:Key="保存相机参数">保存相机参数</sys:String>
   <sys:String x:Key="SaveCameraParams">保存用户集1</sys:String>
-  <sys:String x:Key="Lang_MultiTip">更改可重入后，需关闭VisionMaster所有进程后重启软件生效，且运行参数订阅不可用。</sys:String>
+  <sys:String x:Key="Lang_MultiTip">更改可重入后，需关闭SunEyeVision.Host所有进程后重启软件生效，且运行参数订阅不可用。</sys:String>
   <sys:String x:Key="Box Result">矩形结果</sys:String>
   <sys:String x:Key="该模块未配置显示项">该模块未配置显示项</sys:String>
   <sys:String x:Key="Lang_ModelDescription">若模型大小超过500M，则不支持方案存模型操作！</sys:String>

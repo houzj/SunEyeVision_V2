@@ -1,19 +1,87 @@
 <Project Sdk="Microsoft.NET.Sdk">
-  <!-- 宿主：窗口、画布、工具箱、调试窗壳。只做组装，不含工具逻辑。 -->
+  <!--
+  宿主可执行（原厂 VisionMaster.exe，命名空间中立化 + 平台适配）：
+    来源 docs/07-工具逆向/decompiled/HostShell/ExeEntry（26 个源文件、3 个语言资源 Page、menuitems.xml）
+    原程序集 VisionMaster.exe
+    源命名空间 VisionMaster[.Project|.AppMainWindow|.Properties] → SunEyeVision.Host[同上后缀]
+
+  职责（原厂事实）：启动链与宿主装配——Program.Main → App.OnStartup（WelcomeDialog/PreLoadPage 双线程，
+  BeforeStartPart → BeforeStartMian → AppAfterStart）、MainWindowData（主界面数据装配）、
+  ProjectManager（方案打开/最近方案/撤销重做）、SystemConfigManager、ServiceManager、ApplicationOperation。
+
+  按既定决定不实现（用户决定，不是静默回退）：
+    授权/加密狗（EncryptAPI/EncryptDefine）、ZMQ 外部命令通道（Zmq*）、单实例（WindowsRecipes.TaskbarSingleInstance）、
+    软件授权到期提醒线程。
+  -->
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
     <TargetFramework>net10.0-windows</TargetFramework>
     <UseWPF>true</UseWPF>
+    <UseWindowsForms>true</UseWindowsForms>
     <AssemblyName>SunEyeVision.Host</AssemblyName>
     <RootNamespace>SunEyeVision.Host</RootNamespace>
+    <StartupObject>SunEyeVision.Host.Program</StartupObject>
+    <ApplicationIcon>app.ico</ApplicationIcon>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <NoWarn>$(NoWarn);$(SevPortedNoWarn);NU1701</NoWarn>
   </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Mvvm" Version="1.0.4" />
+    <PackageReference Include="Newtonsoft.Json" Version="13.0.3" />
+    <PackageReference Include="Microsoft.Xaml.Behaviors.Wpf" Version="1.1.135" />
+    <!-- 原厂 ServiceManager 通过 ServiceController 管理 Windows 服务（执行服务、授权服务），.NET 10 需独立包 -->
+    <PackageReference Include="System.ServiceProcess.ServiceController" Version="9.0.0" />
+  </ItemGroup>
+
   <ItemGroup>
     <ProjectReference Include="../../contracts/SunEyeVision.Contracts/SunEyeVision.Contracts.csproj" />
     <ProjectReference Include="../../framework/SunEyeVision.Framework/SunEyeVision.Framework.csproj" />
+    <ProjectReference Include="../../framework/SunEyeVision.Core/SunEyeVision.Core.csproj" />
+    <ProjectReference Include="../../framework/SunEyeVision.PlatformSDKCS/SunEyeVision.PlatformSDKCS.csproj" />
+    <ProjectReference Include="../../framework/SunEyeVision.Utility/SunEyeVision.Utility.csproj" />
+    <ProjectReference Include="../../framework/SunEyeVision.Util/SunEyeVision.Util.csproj" />
+    <ProjectReference Include="../../framework/SunEyeVision.AppData/SunEyeVision.AppData.csproj" />
+    <ProjectReference Include="../../framework/SunEyeVision.User/SunEyeVision.User.csproj" />
+    <ProjectReference Include="../../framework/SunEyeVision.UIHelper/SunEyeVision.UIHelper.csproj" />
     <ProjectReference Include="../../framework/SunEyeVision.Localization/SunEyeVision.Localization.csproj" />
+    <ProjectReference Include="../../framework/SunEyeVision.Log/SunEyeVision.Log.csproj" />
+    <ProjectReference Include="../../framework/SunEyeVision.BaseLog/SunEyeVision.BaseLog.csproj" />
+    <ProjectReference Include="../../framework/SunEyeVision.ErrorCode/SunEyeVision.ErrorCode.csproj" />
+    <ProjectReference Include="../../framework/SunEyeVision.Data/SunEyeVision.Data.csproj" />
+    <ProjectReference Include="../../framework/SunEyeVision.AppInterface/SunEyeVision.AppInterface.csproj" />
+    <ProjectReference Include="../../framework/SunEyeVision.Frontend.Base/SunEyeVision.Frontend.Base.csproj" />
+    <ProjectReference Include="../../framework/SunEyeVision.UIVersionControlManager/SunEyeVision.UIVersionControlManager.csproj" />
     <ProjectReference Include="../../controls/SunEyeVision.Controls/SunEyeVision.Controls.csproj" />
+    <ProjectReference Include="../../controls/SunEyeVision.Controls.Interface/SunEyeVision.Controls.Interface.csproj" />
+    <ProjectReference Include="../../controls/SunEyeVision.Controls.Data/SunEyeVision.Controls.Data.csproj" />
     <ProjectReference Include="../../controls/SunEyeVision.ColorTheme/SunEyeVision.ColorTheme.csproj" />
+    <ProjectReference Include="../../controls/SunEyeVision.BaseControls/SunEyeVision.BaseControls.csproj" />
+    <ProjectReference Include="../../controls/SunEyeVision.PcUi/SunEyeVision.PcUi.csproj" />
+    <ProjectReference Include="../../controls/SunEyeVision.PcUi.App/SunEyeVision.PcUi.App.csproj" />
+    <ProjectReference Include="../../controls/SunEyeVision.XmlUi/SunEyeVision.XmlUi.csproj" />
+    <ProjectReference Include="../../framework/SunEyeVision.XmlParser/SunEyeVision.XmlParser.csproj" />
+    <ProjectReference Include="../../controls/SunEyeVision.PasswordWindowUI/SunEyeVision.PasswordWindowUI.csproj" />
+    <ProjectReference Include="../../controls/SunEyeVision.DirectoryBrowser/SunEyeVision.DirectoryBrowser.csproj" />
+    <ProjectReference Include="../../controls/SunEyeVision.Controls.Wpf/SunEyeVision.Controls.Wpf.csproj" />
+    <ProjectReference Include="../../controls/SunEyeVision.Controls.Wpf.Release/SunEyeVision.Controls.Wpf.Release.csproj" />
+    <ProjectReference Include="../../gateway/SunEyeVision.CostomDialog/SunEyeVision.CostomDialog.csproj" />
+    <ProjectReference Include="../SunEyeVision.HostShell/SunEyeVision.HostShell.csproj" />
   </ItemGroup>
+
+  <ItemGroup>
+    <Page Remove="resources\en-us.xaml" />
+    <Page Remove="resources\zh-cn.xaml" />
+    <Page Remove="resources\zh-tw.xaml" />
+    <Page Include="resources\en-us.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="resources/en-us.xaml" />
+    <Page Include="resources\zh-cn.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="resources/zh-cn.xaml" />
+    <Page Include="resources\zh-tw.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="resources/zh-tw.xaml" />
+    <Resource Include="menuitems.xml" LogicalName="menuitems.xml" />
+    <Resource Include="resources\logo.ico" LogicalName="resources/logo.ico" />
+  </ItemGroup>
+
   <ItemGroup>
     <!--
     语言字典与语言设置是运行期按路径读取的数据（原件布局：Applications/Lang、Applications/LangCFG），

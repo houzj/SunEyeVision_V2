@@ -69,6 +69,10 @@ public class SevModule : SevFrameTreeBase, ISevModule, ISevFrameBase, IParent, I
 
 	internal Dictionary<int, SevIO> leafIOsWithoutTimeStamp = new Dictionary<int, SevIO>();
 
+	// 界面参数表：原厂由服务端为每个模块保存 key → 字节块（参数页、界面状态、GUID 等），
+	// 本产品没有服务端，改由模块自身持有；并发字典因为执行线程与 UI 线程都会读写。
+	internal readonly System.Collections.Concurrent.ConcurrentDictionary<string, byte[]> UIParams = new System.Collections.Concurrent.ConcurrentDictionary<string, byte[]>();
+
 	internal Dictionary<int, SevIO> leafIOs = new Dictionary<int, SevIO>();
 
 	private bool nextAndPreModules_IsLoaded = false;

@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Runtime.InteropServices;
 using System.Text;
 
 namespace SunEyeVision.PlatformSDKCS;
@@ -99,6 +100,126 @@ internal static class SevPlatformHost
 		}
 	}
 
+	/// <summary>
+	/// 创建模块：原厂由服务端分配模块 ID 并把模块登记到父对象下。
+	/// 本产品的模块对象就是当前托管实例，登记由 <c>SevModule.AddModuleTo</c> 完成，
+	/// 这里只负责分配 ID 并回填平台侧模块信息（名称/类型/GUID），供上层 <c>SevModule.Init</c> 使用。
+	/// </summary>
+	internal static int AddModule(ref ImvsSdkDefine.IMVS_SYNC_ADD_ONE_MODULE_INFO input, ref ImvsSdkDefine.IMVS_MODULE_INFO info)
+	{
+		uint id;
+		NextModuleId(out id);
+		info.nNodeID = id;
+		info.strDisplayName = CopyFixed(input.strDisplayName, 256);
+		info.strModuleName = CopyFixed(input.strModuleDllName, 64);
+		info.nIsFatherLoop = 0u;
+		info.nAlgorithmInitResult = 0u;
+		// 父节点是流程时可直接确定为所属流程；父节点是组时由上层按 Parent 链解析，这里不臆造。
+		info.nProcessID = input.nParentNodeType == 1u ? input.nParentNodeID : 0u;
+		// 普通工具模块的类型值（流程=1、组=20、局部变量=25 均已被消费方单独判定，普通模块为默认 0）。
+		info.nModuleType = 0u;
+		info.strModuleGUID = Fill(Guid.NewGuid().ToString("N"), 256);
+		info.nReserved = new uint[4];
+		return Ok;
+	}
+
+	/// <summary>界面参数不存在（原厂用该码让调用方返回 null，而不是当成错误）。</summary>
+	internal const int ParamNotExist = -536870911;
+
+	/// <summary>界面参数是否存在；存在返回 <see cref="Ok"/>。</summary>
+	internal static int CheckUIParamExist(uint moduleId, string key)
+	{
+		ISevPlatformHostBackend backend = SevPlatformHostBackend.Current;
+		if (backend == null)
+		{
+			return NotConnected;
+		}
+		return backend.TryGetUIParam(moduleId, key, out _) ? Ok : ParamNotExist;
+	}
+
+	/// <summary>读界面参数：成功时在非托管堆上分配字节块并写回指针，由调用方经 ReleaseDynamicMemory 释放。</summary>
+	internal static int GetUIParamValue(uint moduleId, string key, ref IntPtr pData, ref uint nDataLen)
+	{
+		ISevPlatformHostBackend backend = SevPlatformHostBackend.Current;
+		if (backend == null)
+		{
+			return NotConnected;
+		}
+		pData = IntPtr.Zero;
+		nDataLen = 0u;
+		byte[] value;
+		if (!backend.TryGetUIParam(moduleId, key, out value) || value == null)
+		{
+			return ParamNotExist;
+		}
+		IntPtr buffer = Marshal.AllocHGlobal(value.Length);
+		Marshal.Copy(value, 0, buffer, value.Length);
+		pData = buffer;
+		nDataLen = (uint)value.Length;
+		return Ok;
+	}
+
+	internal static int SetUIParamValue(uint moduleId, string key, IntPtr pData, uint nDataLen)
+	{
+		ISevPlatformHostBackend backend = SevPlatformHostBackend.Current;
+		if (backend == null)
+		{
+			return NotConnected;
+		}
+		byte[] value = new byte[nDataLen];
+		if (nDataLen != 0 && pData != IntPtr.Zero)
+		{
+			Marshal.Copy(pData, value, 0, (int)nDataLen);
+		}
+		return backend.SetUIParam(moduleId, key, value) ? Ok : NotConnected;
+	}
+
+	internal static int DeleteUIParam(uint moduleId, string key, uint nBlurDelete)
+	{
+		ISevPlatformHostBackend backend = SevPlatformHostBackend.Current;
+		if (backend == null)
+		{
+			return NotConnected;
+		}
+		if (nBlurDelete != 0)
+		{
+			// 原厂该参数表示「模糊删除」，但当前代码库没有任何调用方使用非 0 值，
+			// 也没有可核对的原厂行为证据；按报错优先处理，不猜匹配规则。
+			throw new NotSupportedException("界面参数模糊删除尚未实现（缺少原厂证据）");
+		}
+		return backend.DeleteUIParam(moduleId, key) ? Ok : NotConnected;
+	}
+
+	internal static int ClearUIParams(uint moduleId)
+	{
+		ISevPlatformHostBackend backend = SevPlatformHostBackend.Current;
+		if (backend == null)
+		{
+			return NotConnected;
+		}
+		return backend.ClearUIParams(moduleId) ? Ok : NotConnected;
+	}
+
+	/// <summary>释放平台返回的动态内存：本产品的数据块都由本类在非托管堆分配，统一按 HGlobal 释放。</summary>
+	internal static int ReleaseDynamicMemory(IntPtr pData)
+	{
+		if (pData != IntPtr.Zero)
+		{
+			Marshal.FreeHGlobal(pData);
+		}
+		return Ok;
+	}
+
+	private static byte[] CopyFixed(byte[] source, int size)	{
+		byte[] array = new byte[size];
+		if (source == null)
+		{
+			return array;
+		}
+		Array.Copy(source, array, Math.Min(source.Length, size));
+		return array;
+	}
+
 	/// <summary>本产品不存在「被其它客户端接管」的场景，固定返回未接管。</summary>
 	internal static int GetTakeoverStatus(ref ImvsSdkDefine.IMVS_STATUS_TAKEOVER_INFO info)
 	{
@@ -147,6 +268,66 @@ internal static class SevPlatformHost
 		info.nSoftLanguage = 0;
 		info.nReserved = new uint[3];
 		return Ok;
+	}
+
+	/// <summary>
+	/// 填充模块端口声明：按调用方约定在非托管堆上分配 IMVS_MODULE_IO_INFO_LIST 并写回指针，
+	/// 由调用方读完结构后自行 Marshal.FreeHGlobal（原厂同样由服务端分配、客户端释放）。
+	/// 模块存在但没有端口声明时返回 0 项、指针留空，调用方据此得到 null 而不是伪造端口。
+	/// </summary>
+	internal static int FillModuleIOInfo(uint moduleId, int ioClass, ref IntPtr pstModuIOInfo)
+	{
+		ISevPlatformHostBackend backend = SevPlatformHostBackend.Current;
+		if (backend == null)
+		{
+			return NotConnected;
+		}
+		IList<SevModuleIoPort> ports = backend.GetModuleIoPorts(moduleId, ioClass);
+		if (ports == null)
+		{
+			return NotConnected;
+		}
+		pstModuIOInfo = IntPtr.Zero;
+		if (ports.Count == 0)
+		{
+			return Ok;
+		}
+		ImvsSdkDefine.IMVS_MODULE_IO_INFO_LIST list = new ImvsSdkDefine.IMVS_MODULE_IO_INFO_LIST
+		{
+			nIoClass = ioClass,
+			nNum = ports.Count,
+			pstModuIoInfo = PackPortArray(ports),
+			nReserved = new uint[4]
+		};
+		IntPtr buffer = Marshal.AllocHGlobal(Marshal.SizeOf(typeof(ImvsSdkDefine.IMVS_MODULE_IO_INFO_LIST)));
+		Marshal.StructureToPtr(list, buffer, false);
+		// 所有权转移：数组指针已写进非托管结构，由调用方读完释放。
+		// 不清空的话，托管侧 IMVS_MODULE_IO_INFO_LIST 的终结器会再释放一次，造成堆损坏。
+		list.pstModuIoInfo = IntPtr.Zero;
+		pstModuIOInfo = buffer;
+		return Ok;
+	}
+
+	/// <summary>把端口声明数组打进非托管堆；组合端口的子项递归分配，读取方按 nNum 逐项读取。</summary>
+	private static IntPtr PackPortArray(IList<SevModuleIoPort> ports)
+	{
+		int unit = Marshal.SizeOf(typeof(ImvsSdkDefine.IMVS_MODULE_IO_INFO));
+		IntPtr array = Marshal.AllocHGlobal(unit * ports.Count);
+		for (int i = 0; i < ports.Count; i++)
+		{
+			SevModuleIoPort port = ports[i];
+			ImvsSdkDefine.IMVS_MODULE_IO_INFO info = new ImvsSdkDefine.IMVS_MODULE_IO_INFO
+			{
+				nDataType = port.IsCombination ? 2 : 1,
+				szParamName = Fill(port.Name ?? string.Empty, 128),
+				szParamType = Fill(port.TypeName ?? string.Empty, 128),
+				szExtraData = Fill(port.ExtraData ?? string.Empty, 512),
+				nNum = port.Children.Count,
+				pstCombInfo = port.Children.Count == 0 ? IntPtr.Zero : PackPortArray(port.Children)
+			};
+			Marshal.StructureToPtr(info, array + i * unit, false);
+		}
+		return array;
 	}
 
 	private static byte[] Fill(string value, int size)

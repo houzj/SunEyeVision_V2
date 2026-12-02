@@ -71,8 +71,82 @@ internal sealed class SevCorePlatformBackend : ISevPlatformHostBackend
 		return true;
 	}
 
-	private static SevModuleSet FindModuleSet(uint id)
+	public IList<SevModuleIoPort> GetModuleIoPorts(uint moduleId, int ioClass)
 	{
+		SevModule module = FindModule(moduleId);
+		if (module == null)
+		{
+			return null;
+		}
+		string moduleDir = ((ISevModule)module).ModuleDir;
+		return SevModuleDeclaration.GetPorts(moduleDir, ioClass) ?? new List<SevModuleIoPort>();
+	}
+
+	public bool TryGetUIParam(uint moduleId, string key, out byte[] value)
+	{
+		value = null;
+		SevModule module = FindModule(moduleId);
+		if (module == null)
+		{
+			return false;
+		}
+		return module.UIParams.TryGetValue(key, out value);
+	}
+
+	public bool SetUIParam(uint moduleId, string key, byte[] value)
+	{
+		SevModule module = FindModule(moduleId);
+		if (module == null)
+		{
+			return false;
+		}
+		module.UIParams[key] = value;
+		return true;
+	}
+
+	public bool DeleteUIParam(uint moduleId, string key)
+	{
+		SevModule module = FindModule(moduleId);
+		if (module == null)
+		{
+			return false;
+		}
+		byte[] removed;
+		module.UIParams.TryRemove(key, out removed);
+		return true;
+	}
+
+	public bool ClearUIParams(uint moduleId)
+	{
+		SevModule module = FindModule(moduleId);
+		if (module == null)
+		{
+			return false;
+		}
+		module.UIParams.Clear();
+		return true;
+	}
+
+	private static SevModule FindModule(uint id)
+	{
+		SevSolution solution = SevSolution.Instance;
+		if (solution == null)
+		{
+			return null;
+		}
+		if (((ISevModule)solution).ID == id)
+		{
+			return solution;
+		}
+		SevModule module;
+		if (solution.AllModules != null && solution.AllModules.TryGetValue(id, out module))
+		{
+			return module;
+		}
+		return null;
+	}
+
+	private static SevModuleSet FindModuleSet(uint id)	{
 		SevSolution solution = SevSolution.Instance;
 		if (solution == null)
 		{

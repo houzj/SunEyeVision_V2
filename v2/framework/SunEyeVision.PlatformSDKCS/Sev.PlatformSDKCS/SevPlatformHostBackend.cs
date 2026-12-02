@@ -1,6 +1,33 @@
 using System;
+using System.Collections.Generic;
 
 namespace SunEyeVision.PlatformSDKCS;
+
+/// <summary>
+/// 模块端口（IO）声明的一项。
+///
+/// 原厂由模块的原生实现从包目录内的 &lt;模块名&gt;.xml 读出，再经平台接口
+/// <c>IMVS_GetModuInputIOInfo</c> / <c>IMVS_GetModuOutputIOInfo</c> 返回；
+/// 本产品没有原生模块，改由托管对象图解析同一份 XML，模型保持同一语义：
+/// 叶子端口（Filter）给出名称与值类型，组合端口（Combination）再带子项。
+/// </summary>
+public sealed class SevModuleIoPort
+{
+	/// <summary>端口名（对应 XML 的 Filter/Combination 的 Name）。</summary>
+	public string Name { get; set; }
+
+	/// <summary>值类型：叶子端口取 ValueType（image/int/float/string/pointset/byte），组合端口取 Style（IMAGE/ROIBOX/...）。</summary>
+	public string TypeName { get; set; }
+
+	/// <summary>是否为组合端口（原厂 nDataType=2；叶子端口为 1）。</summary>
+	public bool IsCombination { get; set; }
+
+	/// <summary>原厂 szExtraData 的 "键=值;键=值" 串，按 XML 属性原样写出。</summary>
+	public string ExtraData { get; set; }
+
+	/// <summary>组合端口下的子端口；叶子端口为空集合。</summary>
+	public List<SevModuleIoPort> Children { get; } = new List<SevModuleIoPort>();
+}
 
 /// <summary>
 /// 平台查询的托管后端。
@@ -18,6 +45,24 @@ public interface ISevPlatformHostBackend
 
 	/// <summary>填充对象的第一层节点树（IMVS_NODE_TREE_INFO）。</summary>
 	bool TryFillFirstLayerTree(uint objectId, uint objectType, IntPtr buffer);
+
+	/// <summary>
+	/// 取模块的端口声明。<paramref name="ioClass"/> 1 = 输入、2 = 输出（原厂 IMVS_MODULE_IO_INFO_LIST.nIoClass）。
+	/// 返回 null 表示对象图里没有该模块；返回空集合表示模块存在但包内没有声明文件（无端口）。
+	/// </summary>
+	IList<SevModuleIoPort> GetModuleIoPorts(uint moduleId, int ioClass);
+
+	/// <summary>读模块的界面参数；返回 false 表示对象图里没有该模块。</summary>
+	bool TryGetUIParam(uint moduleId, string key, out byte[] value);
+
+	/// <summary>写模块的界面参数；返回 false 表示对象图里没有该模块。</summary>
+	bool SetUIParam(uint moduleId, string key, byte[] value);
+
+	/// <summary>删除模块的单个界面参数；返回 false 表示对象图里没有该模块。</summary>
+	bool DeleteUIParam(uint moduleId, string key);
+
+	/// <summary>清空模块的全部界面参数；返回 false 表示对象图里没有该模块。</summary>
+	bool ClearUIParams(uint moduleId);
 }
 
 /// <summary>后端注册点。由 Core 在类型初始化时设置。</summary>

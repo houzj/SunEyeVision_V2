@@ -99,6 +99,49 @@ code{background:#f1f4f7;padding:1px 5px;border-radius:3px;font-family:Consolas,m
 最后统一构建 + 定向用例；不按单个功能点分批。未取证项一律标「待取证」，不计入已对齐。
 </div>
 
+<h2>§7.1 B0 端口地基：已实施与验证（2026-12-02）</h2>
+<table>
+<tr><th>项</th><th>证据</th><th>实施</th><th>验证</th></tr>
+<tr>
+<td>包内端口声明真源</td>
+<td>原厂每个工具包目录内有与目录同名的 XML（如 <code>Module(sp)\x64\Collection\ImageSourceModule\ImageSourceModule.xml</code>），
+结构固定为 <code>Categorys</code> 下 <code>Base</code> / <code>Input</code> / <code>Output</code> / <code>TransmitInfo</code>；
+全量统计 164 个包：Base 164、Output 164、Input 161、TransmitInfo 154，另有 <code>Input2</code> 2 个、<code>Display</code> 2 个。
+端口叶子为 <code>Filter</code>（属性 <code>ValueType</code>），组合为 <code>Combination</code>（属性 <code>Style</code>，可递归嵌套）。</td>
+<td>迁入 <code>v2/modules/Collection/ImageSource/ImageSource.xml</code>，内容按原厂逐项对齐（Input 5 项、Output 11 项含 2 个 4 子项组合）。</td>
+<td>节点创建后端口出现在节点上（画布截图）。</td>
+</tr>
+<tr>
+<td>端口查询接口</td>
+<td>调用方 <code>ModuleManager.GetModuInputIOInfo/GetModuOutputIOInfo</code> 要求 seam 在非托管堆分配 <code>IMVS_MODULE_IO_INFO_LIST</code> 并写回指针，调用方读完 <code>FreeHGlobal</code>；
+消费端 <code>SevModule.AnalysisIOInfo</code> 按 <code>nDataType</code>(1 叶子 / 2 组合)、<code>nNum</code>、<code>pstCombInfo</code> 递归解析，<code>szExtraData</code> 为 <code>键=值;…</code> 串。</td>
+<td>新增 <code>ISevPlatformHostBackend.GetModuleIoPorts</code> + Core 侧 <code>SevModuleDeclaration</code>（按 <code>ISevModule.ModuleDir</code> 读同目录同名 XML）；
+<code>IMVS_GetModuInputIOInfo</code> / <code>IMVS_GetModuOutputIOInfo</code> 由 seam 打包返回。</td>
+<td>日志不再出现「IMVS_GetModu*IOInfo 尚未托管实现」。</td>
+</tr>
+<tr>
+<td>模块创建</td>
+<td><code>SevModule(object param, typeName)</code> → <code>CreateToModuleSet</code> → <code>IMVS_AddOneModule</code>（原厂由服务端分配模块 ID 并登记）。</td>
+<td><code>IMVS_AddOneModule</code> 分配 ID、回填名称/类型/GUID；普通模块 <code>nModuleType=0</code>（流程 1、组 20、局部变量 25 已被消费方单独判定）。</td>
+<td>拖入工具箱条目后节点进入画布，无错误弹窗；状态栏显示「添加模块: 流程,ImageSource」。</td>
+</tr>
+<tr>
+<td>界面参数存储</td>
+<td><code>UserData</code> 全部依赖 <code>GetUIParamValueByKey</code> / <code>SetUIParamValue</code> / <code>CheckUIParamExist</code>；
+<code>GetUIParamValueByKey</code> 约定 -536870911 = 该键不存在（调用方返回 null）。</td>
+<td>模块新增 <code>UIParams</code>（并发字典）；实现 Check/Get/Set/Delete/DeleteAll 与 <code>ReleaseDynamicMemory</code>、<code>ReleaseUIParamData</code>。</td>
+<td>节点创建不再报「IMVS_CheckUIParamExist 尚未托管实现」。</td>
+</tr>
+</table>
+
+<div class="note">
+<b>本批未闭环（如实记录）：</b>
+① <code>GetUIParamValueByObject</code>（参数页批量读取）仍为未实现 —— 属 B2 参数页批次；
+② <code>IMVS_DeleteUIParamValue</code> 的 <code>nBlurDelete≠0</code>（模糊删除）没有任何调用方，也缺原厂行为证据，按报错优先显式抛 <code>NotSupportedException</code>，不猜匹配规则；
+③ 「配置」按钮打开的是流程容器设置窗口（标题「1 流程」，页签 输入/输出/运行参数/显示/通信 全空白），节点参数页入口与流程容器设置页内容均未验证；
+④ <code>ModulePathGenerate.txt</code> 仍保留 190 条指向原厂 <code>Module(sp)\x64</code> 的历史条目（目录在 v2 不存在），当前只列真实存在的 <code>ProcedureModule</code> 与 <code>ImageSource</code>。
+</div>
+
 <h2>§8 待取证清单（本批未闭环项）</h2>
 <table>
 <tr><th>项</th><th>缺什么</th><th>影响</th></tr>

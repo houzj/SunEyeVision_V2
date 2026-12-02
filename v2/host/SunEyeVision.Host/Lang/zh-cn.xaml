@@ -4386,6 +4386,16 @@
         4.设置算法参数；
         5.运行。
         </sys:String>
+  <sys:String x:Key="ContourMatch_HELP" xml:space="preserve">
+		  		
+        功能：利用从图像中提取的特征，实现模板匹配，用于定位、计数和判断有无。
+        操作：
+        1.连接并配置好输入图像；
+        2.训练/加载模型；
+        3.设置待查找ROI；
+        4.设置算法参数；
+        5.运行。
+        </sys:String>
   <sys:String x:Key="IMVSGrayMatchModuVA_HELP" xml:space="preserve">
 		  		
         功能：利用从图像中提取的特征，实现模板匹配，用于定位、计数和判断有无。
@@ -10025,7 +10035,9 @@
   <sys:String x:Key="MergeBox Result">Box融合结果</sys:String>
   <sys:String x:Key="Obj Polygon">目标信息</sys:String>
   <sys:String x:Key="IMVSContourMatchModu">轮廓匹配</sys:String>
+  <sys:String x:Key="ContourMatch">轮廓匹配</sys:String>
   <sys:String x:Key="IMVSContourMatchModu_Tip">轮廓匹配查找形状相似的目标</sys:String>
+  <sys:String x:Key="ContourMatch_Tip">轮廓匹配查找形状相似的目标</sys:String>
   <sys:String x:Key="创建扇形掩膜">创建扇形掩膜</sys:String>
   <sys:String x:Key="Lang_CacheImage">缓存图像</sys:String>
   <sys:String x:Key="IMVSEllipseFitModu_HELP" xml:space="preserve">

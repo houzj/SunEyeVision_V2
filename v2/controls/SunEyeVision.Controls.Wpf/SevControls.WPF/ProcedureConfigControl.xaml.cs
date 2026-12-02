@@ -776,7 +776,9 @@ public partial class ProcedureConfigControl : ServiceProvideControl, INotifyProp
 		}
 		catch (Exception ex2)
 		{
-			LogHelper.Error("OpenParamsTabControl error: " + ex2.Message + "\r\n" + ex2.StackTrace);
+			// 参数页模板里的 StaticResource 解析失败时，最外层异常只剩「在 StaticResourceExtension 上
+			// 提供值时引发了异常」，真正的缺失键在 InnerException 里，必须一并记录才能定位。
+			LogHelper.Error("OpenParamsTabControl error: " + ex2);
 		}
 	}
 

@@ -2,6 +2,7 @@ using System;
 using System.IO;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
+using SunEyeVision.Controls.Interface;
 using SunEyeVision.Core;
 using SunEyeVision.Data;
 
@@ -16,9 +17,21 @@ namespace SunEyeVision.Tool.ImageSource;
 /// 执行：原厂由原生模块 dll 的 Process 完成取图，本产品在 <see cref="ExecuteModule"/> 里实现，
 /// 取到的图像按原厂输出端口声明写入 ImageData 组合端口，并驱动显示刷新。
 /// </summary>
-public class ImageSourceModule : SevModule
+public class ImageSourceModule : SevModule, IImageSourceNode
 {
 	private const string LocalImage = "1";
+
+	/// <summary>
+	/// 图像模型变化通知。原厂由 ImageSourceModuleTool 实现 <c>IImageSourceNode</c> 提供，
+	/// 显示层据此判定「这是图像源节点」并显示本地图片列表。
+	/// </summary>
+	public event EventHandler ModelChanged;
+
+	/// <summary>通知图像模型变更（原厂在导入/切换图像模型后调用）。</summary>
+	private void OnModelChanged()
+	{
+		ModelChanged?.Invoke(this, EventArgs.Empty);
+	}
 
 	public ImageSourceModule(object param, string typeName = null)
 		: base(param, typeName ?? "ImageSource")
@@ -26,8 +39,7 @@ public class ImageSourceModule : SevModule
 	}
 
 	/// <inheritdoc/>
-	public override void ExecuteModule()
-	{
+	public override void ExecuteModule()	{
 		// 图像源类型：1=本地图像 2=相机 3=SDK（原厂 ImageSourceTypeEnum）。
 		string sourceType = Params["ImageSourceType"];
 		if (sourceType != LocalImage)

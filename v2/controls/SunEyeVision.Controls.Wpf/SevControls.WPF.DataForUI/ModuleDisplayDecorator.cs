@@ -354,10 +354,17 @@ public class ModuleDisplayDecorator : DecoratorBase, IDecorate, IDisposable
 					{
 						isShowLocalImageList = true;
 					}
+					// 原件此处是空 catch，读失败只会让本地图片列表静默消失，排查时看不出原因。
+					SunEyeVision.Log.LogHelper.Info($"本地图片列表显示判定:ImageSourceType={text},IsShowLocalImageList={isShowLocalImageList}");
 				}
-				catch
+				catch (Exception ex)
 				{
+					SunEyeVision.Log.LogHelper.Error("读取 ImageSourceType 失败，本地图片列表按隐藏处理:" + ex.Message);
 				}
+			}
+			else
+			{
+				SunEyeVision.Log.LogHelper.Info("本地图片列表显示判定:ImageAlgorithmTabRoot 为空");
 			}
 			renderDataCenter.SelectedImage = selectedImage;
 			OnPropertyChanged("SelectedImage");

@@ -1,5 +1,7 @@
+using System;
 using System.Collections.Generic;
 using SunEyeVision.Controls.Interface;
+using SunEyeVision.Log;
 
 namespace SunEyeVision.Core;
 
@@ -12,9 +14,14 @@ namespace SunEyeVision.Core;
 /// </summary>
 internal static class SevExecutionEngine
 {
-	/// <summary>执行整个流程；返回 false 表示对象图里没有该流程。</summary>
-	internal static bool ExecuteProcedure(uint processId)
+	/// <summary>
+	/// 执行整个流程；返回 false 表示对象图里没有该流程。
+	/// <paramref name="isNormal"/> 为 false 表示某个模块执行失败（流程按 NG 上报，不抛到全局异常）。
+	/// 失败时中止后续模块：原厂的失败传播与重试策略尚无证据，这里先不臆造。
+	/// </summary>
+	internal static bool ExecuteProcedure(uint processId, out bool isNormal)
 	{
+		isNormal = true;
 		SevSolution solution = SevSolution.Instance;
 		if (solution?.AllModules == null)
 		{
@@ -32,7 +39,16 @@ internal static class SevExecutionEngine
 		}
 		foreach (SevModule module in ChildrenOf(set))
 		{
-			module.ExecuteModule();
+			try
+			{
+				module.ExecuteModule();
+			}
+			catch (Exception ex)
+			{
+				LogHelper.Error($"模块执行失败:{module.Name}({module.ID}) {ex.Message}\r\n{ex.StackTrace}");
+				isNormal = false;
+				break;
+			}
 		}
 		return true;
 	}

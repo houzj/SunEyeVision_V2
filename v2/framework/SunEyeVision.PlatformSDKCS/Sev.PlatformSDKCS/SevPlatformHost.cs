@@ -244,8 +244,9 @@ internal static class SevPlatformHost
 	}
 
 	/// <summary>
-	/// 执行一次流程：驱动托管执行器后上报「空闲 + 执行正常」工作状态，
+	/// 执行一次流程：驱动托管执行器后上报「空闲 + 执行是否正常」工作状态，
 	/// 让 ProcessManager 的运行等待标志与 SevSolution 的流程状态都走原有回调链路。
+	/// 模块执行失败按「执行异常」上报（流程 NG），不再抛到全局异常框。
 	/// </summary>
 	internal static int ExecuteProcedure(uint processId)
 	{
@@ -254,11 +255,12 @@ internal static class SevPlatformHost
 		{
 			return Retryable;
 		}
-		if (!backend.TryExecuteProcedure(processId))
+		bool isNormal;
+		if (!backend.TryExecuteProcedure(processId, out isNormal))
 		{
 			return ParamNotExist;
 		}
-		ReportIdle(processId);
+		ReportIdle(processId, isNormal);
 		return Ok;
 	}
 
@@ -296,7 +298,8 @@ internal static class SevPlatformHost
 		}
 	}
 
-	private static void ReportIdle(uint processId)	{
+	private static void ReportIdle(uint processId, bool isNormal = true)
+	{
 		ImvsSdkDefine.IMVS_MODULE_WORK_STAUS status = new ImvsSdkDefine.IMVS_MODULE_WORK_STAUS
 		{
 			nWorkStatus = 0u,
@@ -305,7 +308,7 @@ internal static class SevPlatformHost
 			fProcessTime = 0f,
 			nExecuteCount = 0u,
 			strReCommand = new byte[16],
-			nIsExecuteNormal = 1u,
+			nIsExecuteNormal = isNormal ? 1u : 0u,
 			nReserved = new uint[3]
 		};
 		CSevObjectBase.RaiseWorkStatus(status);

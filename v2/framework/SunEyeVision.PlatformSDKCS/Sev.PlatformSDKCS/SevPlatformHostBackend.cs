@@ -71,7 +71,7 @@ public interface ISevPlatformHostBackend
 	bool SetParamValue(uint moduleId, string key, string value);
 
 	/// <summary>执行整个流程（原厂由服务端调度各模块 Process）；返回 false 表示对象图里没有该流程。</summary>
-	bool TryExecuteProcedure(uint processId);
+	bool TryExecuteProcedure(uint processId, out bool isNormal);
 
 	/// <summary>执行单个模块；返回 false 表示对象图里没有该模块。</summary>
 	bool TryExecuteModule(uint moduleId);

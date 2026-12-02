@@ -94,5 +94,21 @@
     <None Update="LangCFG\LanguageSet.cfg">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
+    <!--
+    闪屏图片：原件 WelcomeDialog.xaml.cs:14 用 Image.FromFile("WelcomePage.GIF") 按工作目录相对路径读取，
+    原件放在 Applications/WelcomePage.GIF，必须作为数据文件复制到输出根目录（不能编成程序集资源）。
+    -->
+    <None Update="WelcomePage.GIF">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <!--
+    模块路径索引：VmSolution 静态构造函数按工作目录读取 "ModulePathGenerate.txt"
+    （每行 "模块名 # 相对路径 # 显示类型"），建立模块名 → Module(sp)\x64\... 目录的映射，
+    缺失会抛 FileNotFoundException 导致整个 VmSolution 类型初始化失败。
+    文件为原厂安装数据，按数据文件复制到输出根目录。
+    -->
+    <None Update="ModulePathGenerate.txt">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
   </ItemGroup>
 </Project>

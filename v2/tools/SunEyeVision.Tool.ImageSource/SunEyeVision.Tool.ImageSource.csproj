@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+  工具包：图像源（原厂 Collection/ImageSourceModule）。
+    程序集只依赖 Core（SevModule 基类）与算法契约，不引用 WPF / 宿主。
+    构建后把程序集与包内声明一起铺到 Modules/Collection/ImageSource/，
+    由框架的工具箱扫描与模块装载直接使用（原厂 Module(sp) 目录的等价物）。
+  -->
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <AssemblyName>SunEyeVision.Tool.ImageSource</AssemblyName>
+    <RootNamespace>SunEyeVision.Tool.ImageSource</RootNamespace>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <PackageDir>$(MSBuildThisFileDirectory)..\..\artifacts\Release\SunEyeVision.Host\Modules\Collection\ImageSource\</PackageDir>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\framework\SunEyeVision.Core\SunEyeVision.Core.csproj" />
+    <ProjectReference Include="..\..\contracts\SunEyeVision.Contracts\SunEyeVision.Contracts.csproj" />
+  </ItemGroup>
+
+  <Target Name="DeployToolPackage" AfterTargets="Build">
+    <MakeDir Directories="$(PackageDir)" />
+    <Copy SourceFiles="$(TargetPath)" DestinationFolder="$(PackageDir)" />
+  </Target>
+</Project>

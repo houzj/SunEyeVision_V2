@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<Page x:Class="SunEyeVision.HostShell.Main.SolPage" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" xmlns:d="http://schemas.microsoft.com/expression/blend/2008" xmlns:themes="clr-namespace:Microsoft.Windows.Themes;assembly=PresentationFramework.Aero" xmlns:input="clr-namespace:System.Windows.Input;assembly=PresentationCore" xmlns:tools="clr-namespace:SunEyeVision.XmlUi;assembly=SunEyeVision.XmlUi" xmlns:localcontrol="clr-namespace:SunEyeVision.PcUi.ListView;assembly=SunEyeVision.PcUi" xmlns:convert="clr-namespace:SunEyeVision.HostShell.Main" xmlns:Lang="clr-namespace:SunEyeVision.Localization;assembly=SunEyeVision.Localization" xmlns:VMControlsWPF="clr-namespace:SunEyeVision.Controls.Wpf.GlobalUI;assembly=SunEyeVision.Controls.Wpf" x:Name="solPage">
+<Page x:Class="SunEyeVision.HostShell.Main.SolPage" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" xmlns:d="http://schemas.microsoft.com/expression/blend/2008" xmlns:themes="clr-namespace:Microsoft.Windows.Themes;assembly=PresentationFramework.Aero" xmlns:input="clr-namespace:System.Windows.Input;assembly=PresentationCore" xmlns:tools="clr-namespace:SunEyeVision.XmlUi;assembly=SunEyeVision.XmlUi" xmlns:localcontrol="clr-namespace:SunEyeVision.PcUi.ListView;assembly=SunEyeVision.PcUi" xmlns:convert="clr-namespace:SunEyeVision.HostShell.Main" xmlns:Lang="clr-namespace:SunEyeVision.Localization;assembly=SunEyeVision.Localization" xmlns:SevControlsWPF="clr-namespace:SunEyeVision.Controls.Wpf.GlobalUI;assembly=SunEyeVision.Controls.Wpf" x:Name="solPage">
   <FrameworkElement.Resources>
     <ResourceDictionary>
       <ResourceDictionary.MergedDictionaries>
@@ -22,7 +22,7 @@
         </Setter>
         <Setter Property="ItemTemplate">
           <Setter.Value>
-            <DataTemplate DataType="VMControlsWPF:GlobalVariableItem">
+            <DataTemplate DataType="SevControlsWPF:GlobalVariableItem">
               <Grid Height="38px">
                 <FrameworkElement.Resources>
                   <ResourceDictionary>

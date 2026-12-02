@@ -350,7 +350,7 @@ public class ButtonSelecter : NameValueItem
 		{
 			return;
 		}
-		if (e.Param is VmIO { ModulePathName: var modulePathName })
+		if (e.Param is SevIO { ModulePathName: var modulePathName })
 		{
 			if (!string.IsNullOrEmpty(CurValue) && CurValue.Contains('['))
 			{
@@ -371,7 +371,7 @@ public class ButtonSelecter : NameValueItem
 			string displayNameA = (e.Param as Holder).DisplayNameA;
 			if (displayNameA.Equals("Lang_VariableManager"))
 			{
-				VmIO subFilteFromGlobalVariable = GetSubFilteFromGlobalVariable(e.Param);
+				SevIO subFilteFromGlobalVariable = GetSubFilteFromGlobalVariable(e.Param);
 				if (subFilteFromGlobalVariable != null)
 				{
 					string modulePathName2 = subFilteFromGlobalVariable.ModulePathName;
@@ -398,7 +398,7 @@ public class ButtonSelecter : NameValueItem
 		IsDropDownOpen = false;
 	}
 
-	protected VmIO GetSubFilteFromGlobalVariable(object obj)
+	protected SevIO GetSubFilteFromGlobalVariable(object obj)
 	{
 		if (obj == null)
 		{
@@ -409,7 +409,7 @@ public class ButtonSelecter : NameValueItem
 			object obj2 = ActivatorWrap.CreateInstance("SunEyeVision.XmlUi.ParamTab.GlobalVarDlgHelper");
 			string[] array = new string[0];
 			bool isInput = false;
-			VmModule vmModule = null;
+			SevModule sevModule = null;
 			if ((obj as Holder).HolderTarget is List<object> list)
 			{
 				if (list.Count < 2)
@@ -421,9 +421,9 @@ public class ButtonSelecter : NameValueItem
 				{
 					isInput = (bool)list[1];
 				}
-				else if (list[1] is VmModule vmModule2)
+				else if (list[1] is SevModule sevModule2)
 				{
-					vmModule = vmModule2;
+					sevModule = sevModule2;
 				}
 			}
 			else if ((obj as Holder).HolderTarget is string[] array2)
@@ -432,12 +432,12 @@ public class ButtonSelecter : NameValueItem
 			}
 			string[] array3 = null;
 			array3 = ((array.Length == 0) ? new string[3] { "int", "float", "string" } : array);
-			VmModule vmModule3 = ((vmModule != null) ? vmModule : GetVmModule());
-			IVmModule localVarModule = vmModule3.GetLocalVarModule(isInput);
+			SevModule sevModule3 = ((sevModule != null) ? sevModule : GetSevModule());
+			ISevModule localVarModule = sevModule3.GetLocalVarModule(isInput);
 			object returnObj = obj2.GetType().InvokeMember("ShowVarSelectDlg", BindingFlags.InvokeMethod, null, obj2, new object[3]
 			{
 				true,
-				(vmModule3 is IVmProcedure) ? null : localVarModule,
+				(sevModule3 is ISevProcedure) ? null : localVarModule,
 				array3
 			});
 			if (returnObj != null)
@@ -445,7 +445,7 @@ public class ButtonSelecter : NameValueItem
 				object owner = (returnObj as VarItem).Owner;
 				if (owner != null)
 				{
-					return (owner as VmModule).Outputs.FirstOrDefault((VmIO x) => x.Name == (returnObj as VarItem).Name);
+					return (owner as SevModule).Outputs.FirstOrDefault((SevIO x) => x.Name == (returnObj as VarItem).Name);
 				}
 			}
 		}
@@ -454,10 +454,10 @@ public class ButtonSelecter : NameValueItem
 
 	private void IndexClickCommandExecute(ObjectEventArgs e)
 	{
-		if (e.Param is VmIO vmIO)
+		if (e.Param is SevIO sevIO)
 		{
 			ClearBetweenBracket();
-			string value = vmIO.ModulePathName.ToString();
+			string value = sevIO.ModulePathName.ToString();
 			CurValueA = CurValueA.Insert(curSelectionStart, value);
 		}
 		else if (e.Param is Holder && (e.Param as Holder).HolderTarget != null && (e.Param as Holder).HolderTarget.ToString() == "null")
@@ -469,7 +469,7 @@ public class ButtonSelecter : NameValueItem
 			string displayNameA = (e.Param as Holder).DisplayNameA;
 			if (displayNameA.Equals("Lang_VariableManager"))
 			{
-				VmIO subFilteFromGlobalVariable = GetSubFilteFromGlobalVariable(e.Param);
+				SevIO subFilteFromGlobalVariable = GetSubFilteFromGlobalVariable(e.Param);
 				if (subFilteFromGlobalVariable != null)
 				{
 					string modulePathName = subFilteFromGlobalVariable.ModulePathName;
@@ -635,7 +635,7 @@ public class ButtonSelecter : NameValueItem
 			object obj = GetTopBaseNode();
 			if (obj is ParamRoot)
 			{
-				obj = ((obj as ParamRoot).Owner as VmModule)?.Params?.GetParamRoot();
+				obj = ((obj as ParamRoot).Owner as SevModule)?.Params?.GetParamRoot();
 			}
 			algorithmTabRoot = obj as AlgorithmTabRoot;
 		}

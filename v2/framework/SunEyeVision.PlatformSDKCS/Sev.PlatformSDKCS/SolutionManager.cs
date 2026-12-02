@@ -79,7 +79,7 @@ public class SolutionManager
 	/// <summary>
 	/// 底层模块上报数据到主界面
 	/// </summary>
-	public event ReportDataCallBack OnReportDataToVM;
+	public event ReportDataCallBack OnReportDataToSev;
 
 	/// <summary>
 	/// 底层包资源信息
@@ -180,68 +180,68 @@ public class SolutionManager
 
 	public SolutionManager()
 	{
-		CVmObjectBase.OnModuleSolutionSaveBeginCallBack += GetSolutionSaveBeginCallBackInfo;
-		CVmObjectBase.OnModuleSolutionSaveProcessCallBack += GetSolutionSaveProgressCallBackInfo;
-		CVmObjectBase.OnModuleSolutionSaveEndCallBack += GetSolutionSaveEndCallBackInfo;
-		CVmObjectBase.OnModuleSolutionLoadBeginCallBack += GetSolutionLoadBeginCallBackInfo;
-		CVmObjectBase.OnModuleSolutionLoadProcessCallBack += GetSolutionLoadProgressCallBackInfo;
-		CVmObjectBase.OnModuleSolutionLoadEndCallBack += GetSolutionLoadEndCallBackInfo;
-		CVmObjectBase.OnModuleSolutionInterfaceFileCallBack += GetSolutionInterfaceFileCallBackInfo;
-		CVmObjectBase.OnUIGlobalProcessObjectIDCallBack += GetUIGlobalProcessObjectIDCallBackInfo;
-		CVmObjectBase.OnGlobalScriptRecvDataCallBack += GlobalScriptReceiveDataCallBackInfo;
-		CVmObjectBase.OnReportDataToVM += CVmObjectBase_OnReportDataToVM;
-		CVmObjectBase.OnResourceUsagePush += CVmObjectBase_OnResourceUsagePush;
-		CVmObjectBase.OnDongleCallBack += CVmObjectBase_OnDongleCallBack;
-		CVmObjectBase.OnServerStatusCallBack += CVmObjectBase_OnServerStatusCallBack;
-		CVmObjectBase.OnProxyCrashNotice += CVmObjectBase_OnProxyCrashCallBack;
-		CVmObjectBase.OnGlobalScriptCrashNotice += CVmObjectBase_OnGlobalScriptCrashCallBack;
-		CVmObjectBase.OnExecuteAfterLoad += CVmObjectBase_ExecuteAfterLoad;
-		CVmObjectBase.OnModelLoadWarn += CVmObjectBase_OnModelLoadWarn;
-		CVmObjectBase.OnProcedureUnRegisterCallBack += GetProcedureUnRegisterCallBackInfo;
-		CVmObjectBase.OnCloseSolutionCallBack += GetCloseSolutionCallBackInfo;
-		CVmObjectBase.OnModuleContinousRunStatusCallBack += GetPlatformContinousRunStatusCallBack;
-		CVmObjectBase.OnDataQueueReportDataCallBack += GetDataQueueReportDataCallBack;
-		CVmObjectBase.OnCommuRecvDataCallBack += GetCommuRecvDataCallBack;
-		CVmObjectBase.OnCommuStatusCallBack += GetCommuStatusCallBack;
-		CVmObjectBase.OnCameraCollectCallBack += GetCameraCollectCallBack;
-		CVmObjectBase.OnCameraCollectStartCallBack += GetCameraCollectStartCallBack;
-		CVmObjectBase.OnCameraConnectStatusCallBack += GetCameraConnectStatusCallBack;
-		CVmObjectBase.OnCommuConnectCallBack += GetCommuConnectCallBack;
-		CVmObjectBase.OnVarValueChangeCallBack += GetVarValueChangeCallBack;
-		CVmObjectBase.OnSolutionRunEndCallBack += GetSolutionRunEndCallBack;
+		CSevObjectBase.OnModuleSolutionSaveBeginCallBack += GetSolutionSaveBeginCallBackInfo;
+		CSevObjectBase.OnModuleSolutionSaveProcessCallBack += GetSolutionSaveProgressCallBackInfo;
+		CSevObjectBase.OnModuleSolutionSaveEndCallBack += GetSolutionSaveEndCallBackInfo;
+		CSevObjectBase.OnModuleSolutionLoadBeginCallBack += GetSolutionLoadBeginCallBackInfo;
+		CSevObjectBase.OnModuleSolutionLoadProcessCallBack += GetSolutionLoadProgressCallBackInfo;
+		CSevObjectBase.OnModuleSolutionLoadEndCallBack += GetSolutionLoadEndCallBackInfo;
+		CSevObjectBase.OnModuleSolutionInterfaceFileCallBack += GetSolutionInterfaceFileCallBackInfo;
+		CSevObjectBase.OnUIGlobalProcessObjectIDCallBack += GetUIGlobalProcessObjectIDCallBackInfo;
+		CSevObjectBase.OnGlobalScriptRecvDataCallBack += GlobalScriptReceiveDataCallBackInfo;
+		CSevObjectBase.OnReportDataToSev += CSevObjectBase_OnReportDataToSev;
+		CSevObjectBase.OnResourceUsagePush += CSevObjectBase_OnResourceUsagePush;
+		CSevObjectBase.OnDongleCallBack += CSevObjectBase_OnDongleCallBack;
+		CSevObjectBase.OnServerStatusCallBack += CSevObjectBase_OnServerStatusCallBack;
+		CSevObjectBase.OnProxyCrashNotice += CSevObjectBase_OnProxyCrashCallBack;
+		CSevObjectBase.OnGlobalScriptCrashNotice += CSevObjectBase_OnGlobalScriptCrashCallBack;
+		CSevObjectBase.OnExecuteAfterLoad += CSevObjectBase_ExecuteAfterLoad;
+		CSevObjectBase.OnModelLoadWarn += CSevObjectBase_OnModelLoadWarn;
+		CSevObjectBase.OnProcedureUnRegisterCallBack += GetProcedureUnRegisterCallBackInfo;
+		CSevObjectBase.OnCloseSolutionCallBack += GetCloseSolutionCallBackInfo;
+		CSevObjectBase.OnModuleContinousRunStatusCallBack += GetPlatformContinousRunStatusCallBack;
+		CSevObjectBase.OnDataQueueReportDataCallBack += GetDataQueueReportDataCallBack;
+		CSevObjectBase.OnCommuRecvDataCallBack += GetCommuRecvDataCallBack;
+		CSevObjectBase.OnCommuStatusCallBack += GetCommuStatusCallBack;
+		CSevObjectBase.OnCameraCollectCallBack += GetCameraCollectCallBack;
+		CSevObjectBase.OnCameraCollectStartCallBack += GetCameraCollectStartCallBack;
+		CSevObjectBase.OnCameraConnectStatusCallBack += GetCameraConnectStatusCallBack;
+		CSevObjectBase.OnCommuConnectCallBack += GetCommuConnectCallBack;
+		CSevObjectBase.OnVarValueChangeCallBack += GetVarValueChangeCallBack;
+		CSevObjectBase.OnSolutionRunEndCallBack += GetSolutionRunEndCallBack;
 	}
 
-	private void CVmObjectBase_OnModelLoadWarn(ImvsSdkDefine.IMVS_LOAD_MODULE_ERROR_INFO_LIST stErrorInfo)
+	private void CSevObjectBase_OnModelLoadWarn(ImvsSdkDefine.IMVS_LOAD_MODULE_ERROR_INFO_LIST stErrorInfo)
 	{
 		OnModelLoadWarn?.Invoke(stErrorInfo);
 	}
 
-	private void CVmObjectBase_ExecuteAfterLoad(ImvsSdkDefine.IMVS_EXECUTE_STATE_AFTER_LOAD_INFO stExecuteState)
+	private void CSevObjectBase_ExecuteAfterLoad(ImvsSdkDefine.IMVS_EXECUTE_STATE_AFTER_LOAD_INFO stExecuteState)
 	{
 		OnExecuteAfterLoad?.Invoke(stExecuteState);
 	}
 
-	private void CVmObjectBase_OnGlobalScriptCrashCallBack(ImvsSdkDefine.IMVS_GLOBALSCRIPT_CRASH_INFO gloabalScriptCrashInfo)
+	private void CSevObjectBase_OnGlobalScriptCrashCallBack(ImvsSdkDefine.IMVS_GLOBALSCRIPT_CRASH_INFO gloabalScriptCrashInfo)
 	{
 		OnGlobalScriptCrashNotice?.Invoke(gloabalScriptCrashInfo);
 	}
 
-	private void CVmObjectBase_OnProxyCrashCallBack(ImvsSdkDefine.IMVS_PROXY_CRASH_SP_INFO proxyCrashInfo)
+	private void CSevObjectBase_OnProxyCrashCallBack(ImvsSdkDefine.IMVS_PROXY_CRASH_SP_INFO proxyCrashInfo)
 	{
 		OnProxyCrashNotice?.Invoke(proxyCrashInfo);
 	}
 
-	private void CVmObjectBase_OnServerStatusCallBack(ImvsSdkDefine.IMVS_SERVER_INFO serverInfo)
+	private void CSevObjectBase_OnServerStatusCallBack(ImvsSdkDefine.IMVS_SERVER_INFO serverInfo)
 	{
 		OnServerStatusCallBack?.Invoke(serverInfo);
 	}
 
-	private void CVmObjectBase_OnDongleCallBack(ImvsSdkDefine.IMVS_DONGLE_INFO moduleInfo)
+	private void CSevObjectBase_OnDongleCallBack(ImvsSdkDefine.IMVS_DONGLE_INFO moduleInfo)
 	{
 		OnDongleCallBack?.Invoke(moduleInfo);
 	}
 
-	private void CVmObjectBase_OnResourceUsagePush(ImvsSdkDefine.IMVS_RESOURCE_USAGE_INFO resourceInfo)
+	private void CSevObjectBase_OnResourceUsagePush(ImvsSdkDefine.IMVS_RESOURCE_USAGE_INFO resourceInfo)
 	{
 		OnResourceUsagePushCallBack?.Invoke(resourceInfo);
 	}
@@ -260,10 +260,10 @@ public class SolutionManager
 	{
 		int num = -536870657;
 		bool flag = true;
-		num = ServerSDKAPI.IMVS_LoadSolution(bCheckSolFlag: CVmObjectBase.GetIsSDKMode() ? true : false, handle: CVmObjectBase.mhandle, strPath: strPath, strPassWord: strPassword);
+		num = ServerSDKAPI.IMVS_LoadSolution(bCheckSolFlag: CSevObjectBase.GetIsSDKMode() ? true : false, handle: CSevObjectBase.mhandle, strPath: strPath, strPassWord: strPassword);
 		if (num != 0)
 		{
-			VmException ex = new VmException(num);
+			SevCoreException ex = new SevCoreException(num);
 			throw ex;
 		}
 		ServerSDKManager.serverSDKManager.mModuleManager.ParamSeted = false;
@@ -275,17 +275,17 @@ public class SolutionManager
 		bool flag = true;
 		nSolutionLoadErrorCode = 0;
 		mWaitLoadSolutionFlag = false;
-		num = ServerSDKAPI.IMVS_LoadSolution(bCheckSolFlag: CVmObjectBase.GetIsSDKMode() ? true : false, handle: CVmObjectBase.mhandle, strPath: strPath, strPassWord: strPassword, bReportSilenceRunFlag: isReportSilent);
+		num = ServerSDKAPI.IMVS_LoadSolution(bCheckSolFlag: CSevObjectBase.GetIsSDKMode() ? true : false, handle: CSevObjectBase.mhandle, strPath: strPath, strPassWord: strPassword, bReportSilenceRunFlag: isReportSilent);
 		if (num != 0)
 		{
-			VmException ex = new VmException(num);
+			SevCoreException ex = new SevCoreException(num);
 			throw ex;
 		}
 		ServerSDKManager.serverSDKManager.mModuleManager.ParamSeted = false;
 		SyncWaitor.Wait(ref mWaitLoadSolutionFlag);
-		if (CVmObjectBase.GetIsSDKMode() && nSolutionLoadErrorCode != 0)
+		if (CSevObjectBase.GetIsSDKMode() && nSolutionLoadErrorCode != 0)
 		{
-			VmException ex2 = new VmException(nSolutionLoadErrorCode);
+			SevCoreException ex2 = new SevCoreException(nSolutionLoadErrorCode);
 			throw ex2;
 		}
 	}
@@ -293,10 +293,10 @@ public class SolutionManager
 	public void SaveSolution(string strPath, string strPassword, IntPtr pData, uint nDataLen)
 	{
 		int num = -536870657;
-		num = ServerSDKAPI.IMVS_SaveSolution(CVmObjectBase.mhandle, strPath, strPassword, pData, nDataLen);
+		num = ServerSDKAPI.IMVS_SaveSolution(CSevObjectBase.mhandle, strPath, strPassword, pData, nDataLen);
 		if (num != 0)
 		{
-			VmException ex = new VmException(num);
+			SevCoreException ex = new SevCoreException(num);
 			throw ex;
 		}
 		ServerSDKManager.serverSDKManager.mModuleManager.ParamSeted = false;
@@ -307,17 +307,17 @@ public class SolutionManager
 		int num = -536870657;
 		nSolutionSaveErrorCode = 0;
 		mWaitSaveSolutionFlag = false;
-		num = ServerSDKAPI.IMVS_SaveSolution(CVmObjectBase.mhandle, strPath, strPassword, pData, nDataLen);
+		num = ServerSDKAPI.IMVS_SaveSolution(CSevObjectBase.mhandle, strPath, strPassword, pData, nDataLen);
 		if (num != 0)
 		{
-			VmException ex = new VmException(num);
+			SevCoreException ex = new SevCoreException(num);
 			throw ex;
 		}
 		ServerSDKManager.serverSDKManager.mModuleManager.ParamSeted = false;
 		SyncWaitor.Wait(ref mWaitSaveSolutionFlag);
-		if (CVmObjectBase.GetIsSDKMode() && nSolutionSaveErrorCode != 0)
+		if (CSevObjectBase.GetIsSDKMode() && nSolutionSaveErrorCode != 0)
 		{
-			VmException ex2 = new VmException(nSolutionSaveErrorCode);
+			SevCoreException ex2 = new SevCoreException(nSolutionSaveErrorCode);
 			throw ex2;
 		}
 	}
@@ -329,12 +329,12 @@ public class SolutionManager
 		IntPtr intPtr = Marshal.AllocHGlobal(Marshal.SizeOf(typeof(ImvsSdkDefine.IMVS_PROCESS_INFO_LIST)));
 		if (intPtr != IntPtr.Zero)
 		{
-			num = ServerSDKAPI.IMVS_GetAllProcessList(CVmObjectBase.mhandle, intPtr);
+			num = ServerSDKAPI.IMVS_GetAllProcessList(CSevObjectBase.mhandle, intPtr);
 			if (num != 0)
 			{
 				Marshal.FreeHGlobal(intPtr);
 				intPtr = IntPtr.Zero;
-				VmException ex = new VmException(num);
+				SevCoreException ex = new SevCoreException(num);
 				if (num != -536870122)
 				{
 					throw ex;
@@ -353,7 +353,7 @@ public class SolutionManager
 		num = ServerSDKAPI.IMVS_CheckSolution(strPath, ref nHasPwd, ref nValidFormat);
 		if (num != 0)
 		{
-			VmException ex = new VmException(num);
+			SevCoreException ex = new SevCoreException(num);
 			throw ex;
 		}
 	}
@@ -364,7 +364,7 @@ public class SolutionManager
 		num = ServerSDKAPI.IMVS_CheckPassword(strPath, strPassWord, ref nIsCorrect);
 		if (num != 0)
 		{
-			VmException ex = new VmException(num);
+			SevCoreException ex = new SevCoreException(num);
 			throw ex;
 		}
 	}
@@ -373,10 +373,10 @@ public class SolutionManager
 	{
 		int num = -536870657;
 		ImvsSdkDefine.IMVS_SOLUTION_VERSION_INFO pstSolutionVersionInfo = default;
-		num = ServerSDKAPI.IMVS_GetSolutionVersion(CVmObjectBase.mhandle, strPath, strPassWord, ref pstSolutionVersionInfo);
+		num = ServerSDKAPI.IMVS_GetSolutionVersion(CSevObjectBase.mhandle, strPath, strPassWord, ref pstSolutionVersionInfo);
 		if (num != 0)
 		{
-			VmException ex = new VmException(num);
+			SevCoreException ex = new SevCoreException(num);
 			throw ex;
 		}
 		return pstSolutionVersionInfo.strTargetSolutionInfo;
@@ -385,10 +385,10 @@ public class SolutionManager
 	public void ExecuteOnce()
 	{
 		int num = -536870657;
-		num = ServerSDKAPI.IMVS_ExecuteOnce(CVmObjectBase.mhandle);
+		num = ServerSDKAPI.IMVS_ExecuteOnce(CSevObjectBase.mhandle);
 		if (num != 0)
 		{
-			VmException ex = new VmException(num);
+			SevCoreException ex = new SevCoreException(num);
 			throw ex;
 		}
 	}
@@ -396,10 +396,10 @@ public class SolutionManager
 	public void ContinousRunStart()
 	{
 		int num = -536870657;
-		num = ServerSDKAPI.IMVS_ContinousRunStart(CVmObjectBase.mhandle);
+		num = ServerSDKAPI.IMVS_ContinousRunStart(CSevObjectBase.mhandle);
 		if (num != 0)
 		{
-			VmException ex = new VmException(num);
+			SevCoreException ex = new SevCoreException(num);
 			throw ex;
 		}
 	}
@@ -407,10 +407,10 @@ public class SolutionManager
 	public void StopExecute(uint nWaitTime = 3u)
 	{
 		int num = -536870657;
-		num = ServerSDKAPI.IMVS_StopExecute(CVmObjectBase.mhandle, nWaitTime);
+		num = ServerSDKAPI.IMVS_StopExecute(CSevObjectBase.mhandle, nWaitTime);
 		if (num != 0)
 		{
-			VmException ex = new VmException(num);
+			SevCoreException ex = new SevCoreException(num);
 			throw ex;
 		}
 	}
@@ -418,10 +418,10 @@ public class SolutionManager
 	public void SetcontinousRunInterval(uint nMillSecond)
 	{
 		int num = -536870657;
-		num = ServerSDKAPI.IMVS_SetContinousRunInterval(CVmObjectBase.mhandle, nMillSecond);
+		num = ServerSDKAPI.IMVS_SetContinousRunInterval(CSevObjectBase.mhandle, nMillSecond);
 		if (num != 0)
 		{
-			VmException ex = new VmException(num);
+			SevCoreException ex = new SevCoreException(num);
 			throw ex;
 		}
 	}
@@ -429,10 +429,10 @@ public class SolutionManager
 	public void GlobalScriptExecuteOnce()
 	{
 		int num = -536870657;
-		num = ServerSDKAPI.IMVS_ExecuteOnce4GlobalScript(CVmObjectBase.mhandle);
+		num = ServerSDKAPI.IMVS_ExecuteOnce4GlobalScript(CSevObjectBase.mhandle);
 		if (num != 0)
 		{
-			VmException ex = new VmException(num);
+			SevCoreException ex = new SevCoreException(num);
 			throw ex;
 		}
 	}
@@ -440,10 +440,10 @@ public class SolutionManager
 	public void GlobalScriptContinousRunStart()
 	{
 		int num = -536870657;
-		num = ServerSDKAPI.IMVS_ContinousRunStart4GlobalScript(CVmObjectBase.mhandle);
+		num = ServerSDKAPI.IMVS_ContinousRunStart4GlobalScript(CSevObjectBase.mhandle);
 		if (num != 0)
 		{
-			VmException ex = new VmException(num);
+			SevCoreException ex = new SevCoreException(num);
 			throw ex;
 		}
 	}
@@ -451,10 +451,10 @@ public class SolutionManager
 	public void GlobalScriptStopExecute()
 	{
 		int num = -536870657;
-		num = ServerSDKAPI.IMVS_StopExecute4GlobalScript(CVmObjectBase.mhandle);
+		num = ServerSDKAPI.IMVS_StopExecute4GlobalScript(CSevObjectBase.mhandle);
 		if (num != 0)
 		{
-			VmException ex = new VmException(num);
+			SevCoreException ex = new SevCoreException(num);
 			throw ex;
 		}
 	}
@@ -463,11 +463,11 @@ public class SolutionManager
 	{
 		int num = -536870657;
 		IntPtr intPtr = Marshal.AllocHGlobal(2048);
-		num = NativeMethods.IMVS_StartGlobalScript(CVmObjectBase.mhandle, 2048u, intPtr);
+		num = NativeMethods.IMVS_StartGlobalScript(CSevObjectBase.mhandle, 2048u, intPtr);
 		Marshal.FreeHGlobal(intPtr);
 		if (num != 0)
 		{
-			VmException ex = new VmException(num);
+			SevCoreException ex = new SevCoreException(num);
 			throw ex;
 		}
 	}
@@ -475,10 +475,10 @@ public class SolutionManager
 	public void GetDongleAuthority()
 	{
 		int num = -536870657;
-		num = ServerSDKAPI.IMVS_PF_GetDongleAuthority(CVmObjectBase.mhandle);
+		num = ServerSDKAPI.IMVS_PF_GetDongleAuthority(CSevObjectBase.mhandle);
 		if (num != 0)
 		{
-			VmException ex = new VmException(num);
+			SevCoreException ex = new SevCoreException(num);
 			throw ex;
 		}
 	}
@@ -486,10 +486,10 @@ public class SolutionManager
 	public void CloseSolution()
 	{
 		int num = -536870657;
-		num = ServerSDKAPI.IMVS_CloseSolution(CVmObjectBase.mhandle);
+		num = ServerSDKAPI.IMVS_CloseSolution(CSevObjectBase.mhandle);
 		if (num != 0)
 		{
-			VmException ex = new VmException(num);
+			SevCoreException ex = new SevCoreException(num);
 			throw ex;
 		}
 	}
@@ -497,10 +497,10 @@ public class SolutionManager
 	public void SetUIParamValue(uint nObjectID, string strParamName, IntPtr pData, uint nDataLen, uint nRecvWaitTime = 10000u)
 	{
 		int num = -536870657;
-		num = ServerSDKAPI.IMVS_SetUIParamValue(CVmObjectBase.mhandle, nObjectID, strParamName, pData, nDataLen, nRecvWaitTime);
+		num = ServerSDKAPI.IMVS_SetUIParamValue(CSevObjectBase.mhandle, nObjectID, strParamName, pData, nDataLen, nRecvWaitTime);
 		if (num != 0)
 		{
-			VmException ex = new VmException(num);
+			SevCoreException ex = new SevCoreException(num);
 			throw ex;
 		}
 	}
@@ -515,10 +515,10 @@ public class SolutionManager
 	public void DeleteUIParamValue(uint nObjectID, string strParamName, uint nBlurDelete = 0u)
 	{
 		int num = -536870657;
-		num = ServerSDKAPI.IMVS_DeleteUIParamValue(CVmObjectBase.mhandle, nObjectID, strParamName, nBlurDelete);
+		num = ServerSDKAPI.IMVS_DeleteUIParamValue(CSevObjectBase.mhandle, nObjectID, strParamName, nBlurDelete);
 		if (num != 0)
 		{
-			VmException ex = new VmException(num);
+			SevCoreException ex = new SevCoreException(num);
 			throw ex;
 		}
 	}
@@ -526,10 +526,10 @@ public class SolutionManager
 	public void DeleteAllUIParamValue(uint nObjectID)
 	{
 		int num = -536870657;
-		num = ServerSDKAPI.IMVS_DeleteAllUIParamValue(CVmObjectBase.mhandle, nObjectID);
+		num = ServerSDKAPI.IMVS_DeleteAllUIParamValue(CSevObjectBase.mhandle, nObjectID);
 		if (num != 0)
 		{
-			VmException ex = new VmException(num);
+			SevCoreException ex = new SevCoreException(num);
 			throw ex;
 		}
 	}
@@ -537,10 +537,10 @@ public class SolutionManager
 	public void ReleaseUIParamData()
 	{
 		int num = -536870657;
-		num = ServerSDKAPI.IMVS_ReleaseUIParamData(CVmObjectBase.mhandle);
+		num = ServerSDKAPI.IMVS_ReleaseUIParamData(CSevObjectBase.mhandle);
 		if (num != 0)
 		{
-			VmException ex = new VmException(num);
+			SevCoreException ex = new SevCoreException(num);
 			throw ex;
 		}
 	}
@@ -551,12 +551,12 @@ public class SolutionManager
 		IntPtr intPtr = new IntPtr(0);
 		intPtr = Marshal.AllocHGlobal(Marshal.SizeOf(typeof(ImvsSdkDefine.IMVS_REPORT_MODULE_RES_INFO_LIST)));
 		Marshal.StructureToPtr(stReportModuInfoList, intPtr, fDeleteOld: true);
-		num = ServerSDKAPI.IMVS_SetReportModuleResult(CVmObjectBase.mhandle, intPtr);
+		num = ServerSDKAPI.IMVS_SetReportModuleResult(CSevObjectBase.mhandle, intPtr);
 		if (num != 0)
 		{
 			Marshal.FreeHGlobal(intPtr);
 			intPtr = IntPtr.Zero;
-			VmException ex = new VmException(num);
+			SevCoreException ex = new SevCoreException(num);
 			throw ex;
 		}
 		Marshal.FreeHGlobal(intPtr);
@@ -566,10 +566,10 @@ public class SolutionManager
 	public void SetReportModuleResult_V2(ImvsSdkDefine.IMVS_REPORT_RESULT_TYPE nMode, uint nModuId = 0u, bool bIsEnable = false)
 	{
 		int num = -536870657;
-		num = ServerSDKAPI.IMVS_SetReportModuleResult_V2(CVmObjectBase.mhandle, nMode, nModuId, bIsEnable);
+		num = ServerSDKAPI.IMVS_SetReportModuleResult_V2(CSevObjectBase.mhandle, nMode, nModuId, bIsEnable);
 		if (num != 0)
 		{
-			VmException ex = new VmException(num);
+			SevCoreException ex = new SevCoreException(num);
 			throw ex;
 		}
 	}
@@ -577,10 +577,10 @@ public class SolutionManager
 	public void SetAllReportModuleResult()
 	{
 		int num = -536870657;
-		num = ServerSDKAPI.IMVS_SetAllReportModuleResult(CVmObjectBase.mhandle);
+		num = ServerSDKAPI.IMVS_SetAllReportModuleResult(CSevObjectBase.mhandle);
 		if (num != 0)
 		{
-			VmException ex = new VmException(num);
+			SevCoreException ex = new SevCoreException(num);
 			throw ex;
 		}
 	}
@@ -588,10 +588,10 @@ public class SolutionManager
 	public void SetNoneReportModuleResult()
 	{
 		int num = -536870657;
-		num = ServerSDKAPI.IMVS_SetNoneReportModuleResult(CVmObjectBase.mhandle);
+		num = ServerSDKAPI.IMVS_SetNoneReportModuleResult(CSevObjectBase.mhandle);
 		if (num != 0)
 		{
-			VmException ex = new VmException(num);
+			SevCoreException ex = new SevCoreException(num);
 			throw ex;
 		}
 	}
@@ -599,10 +599,10 @@ public class SolutionManager
 	public void SetExecuteDelayTime(uint nDelayTime)
 	{
 		int num = -536870657;
-		num = ServerSDKAPI.IMVS_SetExecuteDelayTime(CVmObjectBase.mhandle, nDelayTime);
+		num = ServerSDKAPI.IMVS_SetExecuteDelayTime(CSevObjectBase.mhandle, nDelayTime);
 		if (num != 0)
 		{
-			VmException ex = new VmException(num);
+			SevCoreException ex = new SevCoreException(num);
 			throw ex;
 		}
 	}
@@ -613,25 +613,25 @@ public class SolutionManager
 		IntPtr intPtr = Marshal.AllocHGlobal(Marshal.SizeOf(typeof(ImvsSdkDefine.IMVS_MODULE_INFO_LIST)));
 		if (intPtr == IntPtr.Zero)
 		{
-			VmException ex = new VmException(-536870909);
+			SevCoreException ex = new SevCoreException(-536870909);
 			throw ex;
 		}
-		int num = ServerSDKAPI.IMVS_GetAllModuleList(CVmObjectBase.mhandle, intPtr);
+		int num = ServerSDKAPI.IMVS_GetAllModuleList(CSevObjectBase.mhandle, intPtr);
 		if (num == 0)
 		{
 			ExternalCallHelper.PtrToStructure(intPtr, ref structure);
 			return structure;
 		}
 		Marshal.FreeHGlobal(intPtr);
-		throw new VmException(num);
+		throw new SevCoreException(num);
 	}
 
 	public void SetServerReadyEvent()
 	{
-		int num = ServerSDKAPI.IMVS_SetServerReadyEvent(CVmObjectBase.mhandle);
+		int num = ServerSDKAPI.IMVS_SetServerReadyEvent(CSevObjectBase.mhandle);
 		if (num != 0)
 		{
-			VmException ex = new VmException(num);
+			SevCoreException ex = new SevCoreException(num);
 			throw ex;
 		}
 	}
@@ -641,10 +641,10 @@ public class SolutionManager
 		int num = ServerSDKAPI.IMVS_MakeModulesPrepared(stCameraInfoList: new ImvsSdkDefine.IMVS_CAMERA_PIC_INFO_LIST
 		{
 			nIsAllModuRun = bIfAllModu
-		}, handle: CVmObjectBase.mhandle);
+		}, handle: CSevObjectBase.mhandle);
 		if (num != 0)
 		{
-			VmException ex = new VmException(num);
+			SevCoreException ex = new SevCoreException(num);
 			throw ex;
 		}
 	}
@@ -657,10 +657,10 @@ public class SolutionManager
 	public bool IsSolModifyInfo()
 	{
 		uint nSolModify = 0u;
-		int num = ServerSDKAPI.IMVS_GetSolModifyInfo(CVmObjectBase.mhandle, ref nSolModify);
+		int num = ServerSDKAPI.IMVS_GetSolModifyInfo(CSevObjectBase.mhandle, ref nSolModify);
 		if (num != 0)
 		{
-			VmException ex = new VmException(num);
+			SevCoreException ex = new SevCoreException(num);
 			throw ex;
 		}
 		if (nSolModify != 0)
@@ -673,10 +673,10 @@ public class SolutionManager
 	public void SetSolModifyFlag(uint nModifyFlag)
 	{
 		int num = -536870657;
-		num = ServerSDKAPI.IMVS_SetSolModifyFlag(CVmObjectBase.mhandle, nModifyFlag);
+		num = ServerSDKAPI.IMVS_SetSolModifyFlag(CSevObjectBase.mhandle, nModifyFlag);
 		if (num != 0)
 		{
-			VmException ex = new VmException(num);
+			SevCoreException ex = new SevCoreException(num);
 			throw ex;
 		}
 	}
@@ -686,10 +686,10 @@ public class SolutionManager
 	/// </summary>
 	public void ShieldModuleCbResult()
 	{
-		int num = ServerSDKAPI.IMVS_ShieldModuleCbResult(CVmObjectBase.mhandle);
+		int num = ServerSDKAPI.IMVS_ShieldModuleCbResult(CSevObjectBase.mhandle);
 		if (num != 0)
 		{
-			VmException ex = new VmException(num);
+			SevCoreException ex = new SevCoreException(num);
 			throw ex;
 		}
 	}
@@ -701,10 +701,10 @@ public class SolutionManager
 	public uint GetAutoSaveSolState()
 	{
 		uint pnStatus = 0u;
-		int num = ServerSDKAPI.IMVS_GetAutoSaveSolState(CVmObjectBase.mhandle, ref pnStatus);
+		int num = ServerSDKAPI.IMVS_GetAutoSaveSolState(CSevObjectBase.mhandle, ref pnStatus);
 		if (num != 0)
 		{
-			VmException ex = new VmException(num);
+			SevCoreException ex = new SevCoreException(num);
 			throw ex;
 		}
 		return pnStatus;
@@ -717,10 +717,10 @@ public class SolutionManager
 	/// <returns></returns>
 	public void SetAutoSaveSolState(uint nStatus)
 	{
-		int num = ServerSDKAPI.IMVS_SetAutoSaveSolState(CVmObjectBase.mhandle, nStatus);
+		int num = ServerSDKAPI.IMVS_SetAutoSaveSolState(CSevObjectBase.mhandle, nStatus);
 		if (num != 0)
 		{
-			VmException ex = new VmException(num);
+			SevCoreException ex = new SevCoreException(num);
 			throw ex;
 		}
 	}
@@ -738,10 +738,10 @@ public class SolutionManager
 		uint num3 = 32u;
 		IntPtr intPtr2 = Marshal.AllocHGlobal((int)num3);
 		uint nRealPwdSize = 0u;
-		num = ServerSDKAPI.IMVS_GetSolutionPath(CVmObjectBase.mhandle, num2, intPtr, ref nRealPathSize, num3, intPtr2, ref nRealPwdSize);
+		num = ServerSDKAPI.IMVS_GetSolutionPath(CSevObjectBase.mhandle, num2, intPtr, ref nRealPathSize, num3, intPtr2, ref nRealPwdSize);
 		if (num != 0 || nRealPathSize == 0)
 		{
-			VmException ex = new VmException(num);
+			SevCoreException ex = new SevCoreException(num);
 			throw ex;
 		}
 		byte[] array = new byte[nRealPathSize];
@@ -779,7 +779,7 @@ public class SolutionManager
 		{
 			astSoftwareInfo = new ImvsSdkDefine.IMVS_THIRD_SOFTWARE_INFO[16]
 		};
-		int num = ServerSDKAPI.IMVS_GetThirdSoftwareInfo(CVmObjectBase.mhandle, ref stThirdSoftwareInfo);
+		int num = ServerSDKAPI.IMVS_GetThirdSoftwareInfo(CSevObjectBase.mhandle, ref stThirdSoftwareInfo);
 		LogHelper.Info("bIsThirdSoftwareRun----end");
 		if (num != 0)
 		{
@@ -802,12 +802,12 @@ public class SolutionManager
 		zero = Marshal.AllocHGlobal(Marshal.SizeOf(typeof(ImvsSdkDefine.IMVS_PROCESS_INFO_LIST)));
 		if (IntPtr.Zero != zero)
 		{
-			num = ServerSDKAPI.IMVS_GetAllExecutableProcedure(CVmObjectBase.mhandle, zero);
+			num = ServerSDKAPI.IMVS_GetAllExecutableProcedure(CSevObjectBase.mhandle, zero);
 			if (num != 0)
 			{
 				Marshal.FreeHGlobal(zero);
 				zero = IntPtr.Zero;
-				VmException ex = new VmException(num);
+				SevCoreException ex = new SevCoreException(num);
 				throw ex;
 			}
 			ExternalCallHelper.PtrToStructureWithoutFree(zero, ref stProcessInfoList);
@@ -816,7 +816,7 @@ public class SolutionManager
 			return;
 		}
 		num = -536870909;
-		VmException ex2 = new VmException(num);
+		SevCoreException ex2 = new SevCoreException(num);
 		throw ex2;
 	}
 
@@ -837,7 +837,7 @@ public class SolutionManager
 			{
 				return -536870911;
 			}
-			num = ServerSDKAPI.IMVS_CheckDataEncryptByDongle(CVmObjectBase.mhandle, pData, (uint)dataByte.Length, ref isEncrypted);
+			num = ServerSDKAPI.IMVS_CheckDataEncryptByDongle(CSevObjectBase.mhandle, pData, (uint)dataByte.Length, ref isEncrypted);
 			if (num != 0)
 			{
 				return num;
@@ -875,7 +875,7 @@ public class SolutionManager
 			{
 				return -536870911;
 			}
-			num = ServerSDKAPI.IMVS_GetEncryptionFromDongle(CVmObjectBase.mhandle, pKeyBuff, 16u, ref bIsContainKey);
+			num = ServerSDKAPI.IMVS_GetEncryptionFromDongle(CSevObjectBase.mhandle, pKeyBuff, 16u, ref bIsContainKey);
 			if (num != 0)
 			{
 				return num;
@@ -920,7 +920,7 @@ public class SolutionManager
 			{
 				return -536870911;
 			}
-			num = ServerSDKAPI.IMVS_DataEncryptByDongle(CVmObjectBase.mhandle, pDataIn, (uint)dataIn.Length, pKeyBuff, pDataOut, (uint)num2, ref nDataLenOut);
+			num = ServerSDKAPI.IMVS_DataEncryptByDongle(CSevObjectBase.mhandle, pDataIn, (uint)dataIn.Length, pKeyBuff, pDataOut, (uint)num2, ref nDataLenOut);
 			if (num != 0)
 			{
 				return num;
@@ -951,10 +951,10 @@ public class SolutionManager
 	public int SetSaveImageModuBigFile(uint nModuleID, string strPath, bool bIsEnableSetBigFile)
 	{
 		int num = -536870657;
-		num = ServerSDKAPI.IMVS_SetSaveImageModuBigFile(CVmObjectBase.mhandle, nModuleID, strPath, bIsEnableSetBigFile);
+		num = ServerSDKAPI.IMVS_SetSaveImageModuBigFile(CSevObjectBase.mhandle, nModuleID, strPath, bIsEnableSetBigFile);
 		if (num != 0)
 		{
-			VmException ex = new VmException(num);
+			SevCoreException ex = new SevCoreException(num);
 			throw ex;
 		}
 		return num;
@@ -963,10 +963,10 @@ public class SolutionManager
 	public int GetSaveImageModuBigFile(uint nModuleID, ref string strPath, ref bool bIsEnableSetBigFile)
 	{
 		int num = -536870657;
-		num = ServerSDKAPI.IMVS_GetSaveImageModuBigFile(CVmObjectBase.mhandle, nModuleID, ref strPath, ref bIsEnableSetBigFile);
+		num = ServerSDKAPI.IMVS_GetSaveImageModuBigFile(CSevObjectBase.mhandle, nModuleID, ref strPath, ref bIsEnableSetBigFile);
 		if (num != 0)
 		{
-			VmException ex = new VmException(num);
+			SevCoreException ex = new SevCoreException(num);
 			throw ex;
 		}
 		return num;
@@ -997,7 +997,7 @@ public class SolutionManager
 			{
 				return -536870911;
 			}
-			num = ServerSDKAPI.IMVS_DataDecryptByDongle(CVmObjectBase.mhandle, pDataIn, (uint)dataIn.Length, pKeyBuff, pDataOut, (uint)num2, ref nDataLenOut);
+			num = ServerSDKAPI.IMVS_DataDecryptByDongle(CSevObjectBase.mhandle, pDataIn, (uint)dataIn.Length, pKeyBuff, pDataOut, (uint)num2, ref nDataLenOut);
 			if (num != 0)
 			{
 				return num;
@@ -1032,10 +1032,10 @@ public class SolutionManager
 	{
 		int num = -536870657;
 		int nDongleSeries = 0;
-		num = ServerSDKAPI.GetDongleSeries(CVmObjectBase.mhandle, ref nDongleSeries);
+		num = ServerSDKAPI.GetDongleSeries(CSevObjectBase.mhandle, ref nDongleSeries);
 		if (num != 0)
 		{
-			VmException ex = new VmException(num);
+			SevCoreException ex = new SevCoreException(num);
 			throw ex;
 		}
 		return nDongleSeries;
@@ -1051,7 +1051,7 @@ public class SolutionManager
 	public int GetModuleIDByFullName(string strFullName, bool bIsIndependentGro, ref uint nModuleId)
 	{
 		int num = -536870657;
-		return ServerSDKAPI.IMVS_PF_GetModuleIDByFullName(CVmObjectBase.mhandle, strFullName, bIsIndependentGro, ref nModuleId);
+		return ServerSDKAPI.IMVS_PF_GetModuleIDByFullName(CSevObjectBase.mhandle, strFullName, bIsIndependentGro, ref nModuleId);
 	}
 
 	/// <summary>
@@ -1061,7 +1061,7 @@ public class SolutionManager
 	/// <returns>错误码</returns>
 	public int SetGlobalConfig(uint nModuleID, string strName, string strValue)
 	{
-		return ServerSDKAPI.IMVS_SetGlobalConfig(CVmObjectBase.mhandle, nModuleID, strName, strValue);
+		return ServerSDKAPI.IMVS_SetGlobalConfig(CSevObjectBase.mhandle, nModuleID, strName, strValue);
 	}
 
 	/// <summary>
@@ -1071,12 +1071,12 @@ public class SolutionManager
 	/// <returns>错误码</returns>
 	public int GetGlobalConfig(uint nModuleID, string strName, ref string strValue)
 	{
-		return ServerSDKAPI.IMVS_GetGlobalConfig(CVmObjectBase.mhandle, nModuleID, strName, ref strValue);
+		return ServerSDKAPI.IMVS_GetGlobalConfig(CSevObjectBase.mhandle, nModuleID, strName, ref strValue);
 	}
 
 	public int MakeServerReportDongleInfo(ref ImvsSdkDefine.IMVS_DONGLE_INFO pstDongleInfo)
 	{
-		return ServerSDKAPI.IMVS_MakeServerReportDongleInfo(CVmObjectBase.mhandle, ref pstDongleInfo);
+		return ServerSDKAPI.IMVS_MakeServerReportDongleInfo(CSevObjectBase.mhandle, ref pstDongleInfo);
 	}
 
 	private void GetSolutionSaveBeginCallBackInfo(ImvsSdkDefine.IMVS_SOLUTION_SAVE_BEGEIN_INFO saveSolBeginInfo)
@@ -1140,9 +1140,9 @@ public class SolutionManager
 		OnGlobalScriptRecvDataCallBack?.Invoke(globalScrptReportInfo);
 	}
 
-	private void CVmObjectBase_OnReportDataToVM(ImvsSdkDefine.IMVS_ALGORITHM_INIT_RESULT_INFO algResultInfor)
+	private void CSevObjectBase_OnReportDataToSev(ImvsSdkDefine.IMVS_ALGORITHM_INIT_RESULT_INFO algResultInfor)
 	{
-		OnReportDataToVM?.Invoke(algResultInfor);
+		OnReportDataToSev?.Invoke(algResultInfor);
 	}
 
 	private void GetPlatformContinousRunStatusCallBack(ImvsSdkDefine.IMVS_STATUS_START_RUN_INFO statusInfo)

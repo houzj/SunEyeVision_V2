@@ -15,13 +15,13 @@ public class ProcedureRunPolicy : NotifyPropertyChangedBase, IDecorate
 
 	public object DecorateSource { get; set; }
 
-	public VmProcedure Owner
+	public SevProcedure Owner
 	{
 		get
 		{
-			if (DecorateSource != null && DecorateSource is VmProcedure)
+			if (DecorateSource != null && DecorateSource is SevProcedure)
 			{
-				return DecorateSource as VmProcedure;
+				return DecorateSource as SevProcedure;
 			}
 			return null;
 		}

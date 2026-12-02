@@ -113,7 +113,7 @@ public class AddList_EdgeInspGroup : AddList_MultiSubModel, ISubChild, ISubInfoC
 		{
 			flag = true;
 		}
-		if (!(GetTopBaseNode() is AlgorithmTabRoot { Owner: IVmModule owner } algorithmTabRoot))
+		if (!(GetTopBaseNode() is AlgorithmTabRoot { Owner: ISevModule owner } algorithmTabRoot))
 		{
 			return;
 		}
@@ -182,9 +182,9 @@ public class AddList_EdgeInspGroup : AddList_MultiSubModel, ISubChild, ISubInfoC
 		{
 			return;
 		}
-		VmModule vmModule = Operation as VmModule;
-		Dictionary<VmIO, Combination> dictionary = new Dictionary<VmIO, Combination>();
-		foreach (VmIO input in vmModule.Inputs)
+		SevModule sevModule = Operation as SevModule;
+		Dictionary<SevIO, Combination> dictionary = new Dictionary<SevIO, Combination>();
+		foreach (SevIO input in sevModule.Inputs)
 		{
 			string name = input.Name;
 			string[] array = name.Split('_');
@@ -211,10 +211,10 @@ public class AddList_EdgeInspGroup : AddList_MultiSubModel, ISubChild, ISubInfoC
 				}
 			}
 		}
-		foreach (VmIO key in dictionary.Keys)
+		foreach (SevIO key in dictionary.Keys)
 		{
-			vmModule.RemoveIo("Input", key);
-			vmModule.AddIO(dictionary[key], vmModule, vmModule.Inputs);
+			sevModule.RemoveIo("Input", key);
+			sevModule.AddIO(dictionary[key], sevModule, sevModule.Inputs);
 		}
 	}
 
@@ -230,11 +230,11 @@ public class AddList_EdgeInspGroup : AddList_MultiSubModel, ISubChild, ISubInfoC
 		{
 			return;
 		}
-		VmModule vmModule = moduleParamRoot.Owner as VmModule;
+		SevModule sevModule = moduleParamRoot.Owner as SevModule;
 		foreach (object item in paramCategoryByName.ItemsA)
 		{
 			ChangeParamName(item, newNode.HashCode);
-			DynamicVmIO dynamicVmIO = vmModule.AddIO(item, vmModule, vmModule.Inputs);
+			DynamicSevIO dynamicSevIO = sevModule.AddIO(item, sevModule, sevModule.Inputs);
 		}
 	}
 
@@ -260,11 +260,11 @@ public class AddList_EdgeInspGroup : AddList_MultiSubModel, ISubChild, ISubInfoC
 	internal void DeleteIo(string hashCode)
 	{
 		AlgorithmTabRoot algorithmTabRoot = GetTopBaseNode() as AlgorithmTabRoot;
-		VmModule vmModule = algorithmTabRoot.Owner as VmModule;
-		List<VmIO> list = vmModule.Inputs.Where((VmIO p) => p.Name.EndsWith(hashCode + "%")).ToList();
-		foreach (VmIO item in list)
+		SevModule sevModule = algorithmTabRoot.Owner as SevModule;
+		List<SevIO> list = sevModule.Inputs.Where((SevIO p) => p.Name.EndsWith(hashCode + "%")).ToList();
+		foreach (SevIO item in list)
 		{
-			vmModule.RemoveIo("Input", item);
+			sevModule.RemoveIo("Input", item);
 		}
 	}
 
@@ -331,8 +331,8 @@ public class AddList_EdgeInspGroup : AddList_MultiSubModel, ISubChild, ISubInfoC
 		}
 		if (GetTopBaseNode() is AlgorithmTabRoot algorithmTabRoot)
 		{
-			VmModule vmModule = algorithmTabRoot.Owner as VmModule;
-			vmModule.LoadModuleRelateIO();
+			SevModule sevModule = algorithmTabRoot.Owner as SevModule;
+			sevModule.LoadModuleRelateIO();
 		}
 	}
 
@@ -345,7 +345,7 @@ public class AddList_EdgeInspGroup : AddList_MultiSubModel, ISubChild, ISubInfoC
 			moduleTagInfo[ComName] = StringUtil.UTF8GetBytesPadZero(val);
 			return 0;
 		}
-		catch (VmException ex)
+		catch (SevCoreException ex)
 		{
 			MyItemState = ItemState.SetParamErro;
 			string errorInfo = ErrorCodeInfo.GetErrorInfo(ex.errorCode);

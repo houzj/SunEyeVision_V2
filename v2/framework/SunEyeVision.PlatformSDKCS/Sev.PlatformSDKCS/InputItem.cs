@@ -85,15 +85,15 @@ public class InputItem
 	{
 		if (inputValue == null || inputValue.Count == 0)
 		{
-			throw new VmException(-536870911);
+			throw new SevCoreException(-536870911);
 		}
 		if (InputType.INPUT_TYPE_INT != Type)
 		{
-			throw new VmException(-536870129);
+			throw new SevCoreException(-536870129);
 		}
 		if (1 != Names.Length)
 		{
-			throw new VmException(-536870129);
+			throw new SevCoreException(-536870129);
 		}
 		RefModuParams.SetInputInt(Names[0], inputValue.ToArray());
 	}
@@ -105,15 +105,15 @@ public class InputItem
 	{
 		if (inputValue == null || inputValue.Count == 0)
 		{
-			throw new VmException(-536870911);
+			throw new SevCoreException(-536870911);
 		}
 		if (InputType.INPUT_TYPE_FLOAT != Type)
 		{
-			throw new VmException(-536870129);
+			throw new SevCoreException(-536870129);
 		}
 		if (1 != Names.Length)
 		{
-			throw new VmException(-536870129);
+			throw new SevCoreException(-536870129);
 		}
 		RefModuParams.SetInputFloat(Names[0], inputValue.ToArray());
 	}
@@ -125,15 +125,15 @@ public class InputItem
 	{
 		if (inputValue == null || inputValue.Count == 0)
 		{
-			throw new VmException(-536870911);
+			throw new SevCoreException(-536870911);
 		}
 		if (InputType.INPUT_TYPE_STRING != Type)
 		{
-			throw new VmException(-536870129);
+			throw new SevCoreException(-536870129);
 		}
 		if (1 != Names.Length)
 		{
-			throw new VmException(-536870129);
+			throw new SevCoreException(-536870129);
 		}
 		InputStringData[] array = new InputStringData[inputValue.Count];
 		for (int i = 0; i < inputValue.Count; i++)
@@ -141,7 +141,7 @@ public class InputItem
 			string text = inputValue[i];
 			if (!(text != "TRIGGER_STRING") || !(text != "TRIGGER_STRING[]"))
 			{
-				throw new VmException(-536870911);
+				throw new SevCoreException(-536870911);
 			}
 			array[i].strValue = inputValue[i];
 		}
@@ -155,15 +155,15 @@ public class InputItem
 	{
 		if (inputValue == null || inputValue.Count == 0)
 		{
-			throw new VmException(-536870911);
+			throw new SevCoreException(-536870911);
 		}
 		if (InputType.INPUT_TYPE_POINT != Type)
 		{
-			throw new VmException(-536870129);
+			throw new SevCoreException(-536870129);
 		}
 		if (2 != Names.Length)
 		{
-			throw new VmException(-536870129);
+			throw new SevCoreException(-536870129);
 		}
 		float[] array = new float[inputValue.Count];
 		for (int i = 0; i < inputValue.Count; i++)
@@ -185,15 +185,15 @@ public class InputItem
 	{
 		if (inputValue == null || inputValue.Count == 0)
 		{
-			throw new VmException(-536870911);
+			throw new SevCoreException(-536870911);
 		}
 		if (InputType.INPUT_TYPE_LINE != Type)
 		{
-			throw new VmException(-536870129);
+			throw new SevCoreException(-536870129);
 		}
 		if (4 != Names.Length)
 		{
-			throw new VmException(-536870129);
+			throw new SevCoreException(-536870129);
 		}
 		float[] array = new float[inputValue.Count];
 		for (int i = 0; i < inputValue.Count; i++)
@@ -225,15 +225,15 @@ public class InputItem
 	{
 		if (inputValue == null || inputValue.Count == 0)
 		{
-			throw new VmException(-536870911);
+			throw new SevCoreException(-536870911);
 		}
 		if (InputType.INPUT_TYPE_BOX != Type)
 		{
-			throw new VmException(-536870129);
+			throw new SevCoreException(-536870129);
 		}
 		if (5 != Names.Length)
 		{
-			throw new VmException(-536870129);
+			throw new SevCoreException(-536870129);
 		}
 		float[] array = new float[inputValue.Count];
 		for (int i = 0; i < inputValue.Count; i++)
@@ -270,15 +270,15 @@ public class InputItem
 	{
 		if (inputValue == null || inputValue.Count == 0)
 		{
-			throw new VmException(-536870911);
+			throw new SevCoreException(-536870911);
 		}
 		if (InputType.INPUT_TYPE_ANNULUS != Type)
 		{
-			throw new VmException(-536870129);
+			throw new SevCoreException(-536870129);
 		}
 		if (6 != Names.Length)
 		{
-			throw new VmException(-536870129);
+			throw new SevCoreException(-536870129);
 		}
 		float[] array = new float[inputValue.Count];
 		for (int i = 0; i < inputValue.Count; i++)
@@ -320,15 +320,15 @@ public class InputItem
 	{
 		if (inputValue == null || inputValue.Count == 0)
 		{
-			throw new VmException(-536870911);
+			throw new SevCoreException(-536870911);
 		}
 		if (InputType.INPUT_TYPE_CIRCLE != Type)
 		{
-			throw new VmException(-536870129);
+			throw new SevCoreException(-536870129);
 		}
 		if (3 != Names.Length)
 		{
-			throw new VmException(-536870129);
+			throw new SevCoreException(-536870129);
 		}
 		float[] array = new float[inputValue.Count];
 		for (int i = 0; i < inputValue.Count; i++)
@@ -355,15 +355,15 @@ public class InputItem
 	{
 		if (inputValue == null)
 		{
-			throw new VmException(-536870911);
+			throw new SevCoreException(-536870911);
 		}
 		if (InputType.INPUT_TYPE_FIXTURE != Type)
 		{
-			throw new VmException(-536870129);
+			throw new SevCoreException(-536870129);
 		}
 		if (10 != Names.Length)
 		{
-			throw new VmException(-536870129);
+			throw new SevCoreException(-536870129);
 		}
 		RefModuParams.SetInputFloat(Names[0], new float[1] { inputValue.stInitPoint.X });
 		RefModuParams.SetInputFloat(Names[1], new float[1] { inputValue.stInitPoint.Y });
@@ -381,15 +381,15 @@ public class InputItem
 	{
 		if (inputValue == null || (17301505 == pixelformat && inputValue.DataLen < (uint)inputValue.Width * inputValue.Height) || ((35127316 == pixelformat || 35127329 == pixelformat) && inputValue.DataLen < (uint)inputValue.Width * inputValue.Height * 3))
 		{
-			throw new VmException(-536870911);
+			throw new SevCoreException(-536870911);
 		}
 		if (InputType.INPUT_TYPE_IMAGE != Type)
 		{
-			throw new VmException(-536870129);
+			throw new SevCoreException(-536870129);
 		}
 		if (4 != Names.Length)
 		{
-			throw new VmException(-536870129);
+			throw new SevCoreException(-536870129);
 		}
 		InputImageData inputImageData = new InputImageData();
 		inputImageData.Data = imageData;
@@ -419,7 +419,7 @@ public class InputItem
 	{
 		if (inputValue == null)
 		{
-			throw new VmException(-536870911);
+			throw new SevCoreException(-536870911);
 		}
 		SetInputImageValue(inputValue, (int)inputValue.Pixelformat, inputValue.ImageData);
 	}
@@ -431,7 +431,7 @@ public class InputItem
 	{
 		if (inputValue == null)
 		{
-			throw new VmException(-536870911);
+			throw new SevCoreException(-536870911);
 		}
 		try
 		{
@@ -449,15 +449,15 @@ public class InputItem
 	{
 		if (inputValue == null)
 		{
-			throw new VmException(-536870911);
+			throw new SevCoreException(-536870911);
 		}
 		if (InputType.INPUT_TYPE_IMAGE3D != Type)
 		{
-			throw new VmException(-536870129);
+			throw new SevCoreException(-536870129);
 		}
 		if (14 != Names.Length)
 		{
-			throw new VmException(-536870129);
+			throw new SevCoreException(-536870129);
 		}
 		int num = 0;
 		BytesData stBytesData = default;

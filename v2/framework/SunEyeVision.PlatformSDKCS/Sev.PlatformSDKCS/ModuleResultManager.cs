@@ -246,7 +246,7 @@ public class ModuleResultManager
 
 	public void InitImageObjBySharedMem(ref ImageBaseData imgObj, string strMemAddress, uint nExeCount)
 	{
-		imgObj.SharedMemObj = new SharedMemoryItemVM(strMemAddress, nExeCount);
+		imgObj.SharedMemObj = new SharedMemoryItemSev(strMemAddress, nExeCount);
 	}
 
 	private unsafe void SetImageResultData(PropertyInfo propInfo, ref int nIndexOffset, ref uint[] anResIndex, ref string[] astrResName, ref ImvsSdkDefine.IMVS_MODULE_RESULT_INFO_EX[] astModuRes, ref CModuleResultBase stModuBase, bool bIsShallowCopy, uint nExecuteCount)
@@ -446,7 +446,7 @@ public class ModuleResultManager
 				{
 					if (array[0].nUseRealData == 0 || 2 == array[0].nUseRealData)
 					{
-						(imageBaseData_Base as ImageBaseData).SharedMemObj = new SharedMemoryItemVM(array[0].strValue, nExecuteCount);
+						(imageBaseData_Base as ImageBaseData).SharedMemObj = new SharedMemoryItemSev(array[0].strValue, nExecuteCount);
 					}
 				}
 				else
@@ -1177,18 +1177,18 @@ public class ModuleResultManager
 			ImvsSdkDefine.IMVS_MODULE_CHUNK_VALUE_EX[] array = ExternalCallHelper.PtrToStructurs<ImvsSdkDefine.IMVS_MODULE_CHUNK_VALUE_EX>(astModuRes[num].pChunkValue, astModuRes[num].nValueNum);
 			if (array[0].nUseRealData == 0 || 2 == array[0].nUseRealData)
 			{
-				SharedMemoryItemVM sharedMemoryItemVM = new SharedMemoryItemVM(array[0].strValue, nExecuteCount);
+				SharedMemoryItemSev sharedMemoryItemSev = new SharedMemoryItemSev(array[0].strValue, nExecuteCount);
 				if (bIsShallowCopy)
 				{
-					matchOutline.sharedMemObj = sharedMemoryItemVM;
+					matchOutline.sharedMemObj = sharedMemoryItemSev;
 				}
 				else
 				{
-					IntPtr dataPtr = sharedMemoryItemVM.GetDataPtr();
+					IntPtr dataPtr = sharedMemoryItemSev.GetDataPtr();
 					if (IntPtr.Zero != dataPtr)
 					{
 						int num2 = Marshal.SizeOf(typeof(MatchPoint));
-						int num3 = (int)sharedMemoryItemVM.DataLen / num2;
+						int num3 = (int)sharedMemoryItemSev.DataLen / num2;
 						MatchPoint* ptr = (MatchPoint*)dataPtr.ToPointer();
 						matchOutline.MatchOutlinePoints = new List<MatchPoint>(num3);
 						for (int j = 0; j < num3; j++)
@@ -1196,7 +1196,7 @@ public class ModuleResultManager
 							matchOutline.MatchOutlinePoints.Add(ptr[j]);
 						}
 					}
-					GC.KeepAlive(sharedMemoryItemVM);
+					GC.KeepAlive(sharedMemoryItemSev);
 				}
 			}
 			if (1 == array[0].nUseRealData)
@@ -2409,7 +2409,7 @@ public class ModuleResultManager
 						{
 							if (isOptimizeImage)
 							{
-								(imageBaseData3D_Base as ImageBaseData3D_V2).RangeImageData.Pixelformat = (VMPixelFormat)iMVS_MODULE_RESULT_INFO_LIST_EX_Data.pInfo[j].pIntValue[0];
+								(imageBaseData3D_Base as ImageBaseData3D_V2).RangeImageData.Pixelformat = (SevPixelFormat)iMVS_MODULE_RESULT_INFO_LIST_EX_Data.pInfo[j].pIntValue[0];
 							}
 							else
 							{
@@ -2491,7 +2491,7 @@ public class ModuleResultManager
 					{
 						if (isOptimizeImage)
 						{
-							(imageBaseData3D_Base as ImageBaseData3D_V2).RangeImageData.IntensityImageData.Pixelformat = (VMPixelFormat)iMVS_MODULE_RESULT_INFO_LIST_EX_Data.pInfo[j].pIntValue[0];
+							(imageBaseData3D_Base as ImageBaseData3D_V2).RangeImageData.IntensityImageData.Pixelformat = (SevPixelFormat)iMVS_MODULE_RESULT_INFO_LIST_EX_Data.pInfo[j].pIntValue[0];
 						}
 						else
 						{

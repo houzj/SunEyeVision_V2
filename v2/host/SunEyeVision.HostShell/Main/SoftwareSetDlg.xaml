@@ -64,7 +64,7 @@
       </Grid.ColumnDefinitions>
       <StackPanel Grid.Column="0" Background="#E3E4E6">
         <RadioButton Name="rbt_accessset" Content="{DynamicResource 权限设置}" Style="{StaticResource SetTypeRBtn}" Click="SetType_Click" />
-        <RadioButton Name="rbt_vmset" Content="{DynamicResource 软件设置}" Style="{StaticResource SetTypeRBtn}" Click="SetType_Click" />
+        <RadioButton Name="rbt_sevset" Content="{DynamicResource 软件设置}" Style="{StaticResource SetTypeRBtn}" Click="SetType_Click" />
         <RadioButton Name="rbt_solset" Content="{DynamicResource 方案设置}" Style="{StaticResource SetTypeRBtn}" Click="SetType_Click" />
         <RadioButton Name="rbt_runstragety" Content="{DynamicResource 运行策略}" Style="{StaticResource SetTypeRBtn}" Click="SetType_Click" />
         <RadioButton Name="rbt_collectionstragety" Content="{DynamicResource 采集策略}" Style="{StaticResource SetTypeRBtn}" Click="SetType_Click" />

@@ -35,11 +35,11 @@ internal static class ExportAlgorithmUtil
 		return text;
 	}
 
-	private static bool GetEnableSetInputROI(IVmModule vmModule)
+	private static bool GetEnableSetInputROI(ISevModule sevModule)
 	{
-		if (vmModule != null)
+		if (sevModule != null)
 		{
-			string path = $"{vmModule.ModuleDir}\\{vmModule.ModuleTypeName}.xml";
+			string path = $"{sevModule.ModuleDir}\\{sevModule.ModuleTypeName}.xml";
 			if (File.Exists(path))
 			{
 				string text = File.ReadAllText(path);
@@ -52,29 +52,29 @@ internal static class ExportAlgorithmUtil
 		return false;
 	}
 
-	public static bool IsEnableByVmModule(this EaVmModuleTreeNode node)
+	public static bool IsEnableBySevModule(this EaSevModuleTreeNode node)
 	{
 		if (node.ModuleType == 2 && !node.IsEnableSetInputROI)
 		{
 			return false;
 		}
-		ObservableCollection<EaVmModuleTreeNode> childrenNodes = node.ChildrenNodes;
+		ObservableCollection<EaSevModuleTreeNode> childrenNodes = node.ChildrenNodes;
 		if (childrenNodes != null && Enumerable.Count(childrenNodes) > 0)
 		{
-			return node.ChildrenNodes.Where((EaVmModuleTreeNode n) => n.ModuleType == 2 && !n.IsEnableSetInputROI)?.Count() != node.ChildrenNodes.Count;
+			return node.ChildrenNodes.Where((EaSevModuleTreeNode n) => n.ModuleType == 2 && !n.IsEnableSetInputROI)?.Count() != node.ChildrenNodes.Count;
 		}
 		return true;
 	}
 
-	private static ObservableCollection<EaVmModuleTreeNode> GetGroupModules(VmModule subModule, EaVmModuleTreeNode moduleTreeNode)
+	private static ObservableCollection<EaSevModuleTreeNode> GetGroupModules(SevModule subModule, EaSevModuleTreeNode moduleTreeNode)
 	{
 		if (subModule is IMVSGroup { Modules: { Count: >0 } } iMVSGroup)
 		{
 			moduleTreeNode.ModuleType = 1;
-			ObservableCollection<EaVmModuleTreeNode> observableCollection = new ObservableCollection<EaVmModuleTreeNode>();
-			foreach (VmModule module in iMVSGroup.Modules)
+			ObservableCollection<EaSevModuleTreeNode> observableCollection = new ObservableCollection<EaSevModuleTreeNode>();
+			foreach (SevModule module in iMVSGroup.Modules)
 			{
-				EaVmModuleTreeNode eaVmModuleTreeNode = new EaVmModuleTreeNode
+				EaSevModuleTreeNode eaSevModuleTreeNode = new EaSevModuleTreeNode
 				{
 					ModuleID = module.ID,
 					ModuleName = module.Name,
@@ -83,25 +83,25 @@ internal static class ExportAlgorithmUtil
 					IsEnableSetInputROI = GetEnableSetInputROI(module),
 					ModuleType = 2
 				};
-				observableCollection.Add(eaVmModuleTreeNode);
-				ObservableCollection<EaVmModuleTreeNode> groupModules = GetGroupModules(module, eaVmModuleTreeNode);
-				eaVmModuleTreeNode.ChildrenNodes = groupModules;
+				observableCollection.Add(eaSevModuleTreeNode);
+				ObservableCollection<EaSevModuleTreeNode> groupModules = GetGroupModules(module, eaSevModuleTreeNode);
+				eaSevModuleTreeNode.ChildrenNodes = groupModules;
 			}
 			return observableCollection;
 		}
 		return null;
 	}
 
-	public static List<EaVmModuleTreeNode> LoadVmProcessTreeNode(bool isSolution, uint anModuleId = 0u)
+	public static List<EaSevModuleTreeNode> LoadSevProcessTreeNode(bool isSolution, uint anModuleId = 0u)
 	{
-		List<EaVmModuleTreeNode> list = new List<EaVmModuleTreeNode>();
-		IEnumerable<VmProcedure> enumerable = VmSolution.Instance.Modules.Where((VmModule p) => p is VmProcedure).Cast<VmProcedure>();
-		foreach (VmProcedure item2 in enumerable)
+		List<EaSevModuleTreeNode> list = new List<EaSevModuleTreeNode>();
+		IEnumerable<SevProcedure> enumerable = SevSolution.Instance.Modules.Where((SevModule p) => p is SevProcedure).Cast<SevProcedure>();
+		foreach (SevProcedure item2 in enumerable)
 		{
 			if (isSolution || (!isSolution && anModuleId == item2.ID))
 			{
-				ObservableCollection<EaVmModuleTreeNode> childrenNodes = new ObservableCollection<EaVmModuleTreeNode>();
-				EaVmModuleTreeNode item = new EaVmModuleTreeNode
+				ObservableCollection<EaSevModuleTreeNode> childrenNodes = new ObservableCollection<EaSevModuleTreeNode>();
+				EaSevModuleTreeNode item = new EaSevModuleTreeNode
 				{
 					ModuleID = item2.ID,
 					ModuleName = item2.Name,
@@ -114,65 +114,65 @@ internal static class ExportAlgorithmUtil
 		return list;
 	}
 
-	public static List<EaVmModuleTreeNode> LoadVmModuleTreeNode(uint anModuleId)
+	public static List<EaSevModuleTreeNode> LoadSevModuleTreeNode(uint anModuleId)
 	{
-		List<EaVmModuleTreeNode> list = new List<EaVmModuleTreeNode>();
-		VmProcedure vmProcedure = VmSolution.Instance.Modules.FirstOrDefault((VmModule p) => p is VmProcedure vmProcedure2 && vmProcedure2.ID == anModuleId) as VmProcedure;
-		ObservableCollection<EaVmModuleTreeNode> observableCollection = new ObservableCollection<EaVmModuleTreeNode>();
-		EaVmModuleTreeNode eaVmModuleTreeNode = new EaVmModuleTreeNode
+		List<EaSevModuleTreeNode> list = new List<EaSevModuleTreeNode>();
+		SevProcedure sevProcedure = SevSolution.Instance.Modules.FirstOrDefault((SevModule p) => p is SevProcedure sevProcedure2 && sevProcedure2.ID == anModuleId) as SevProcedure;
+		ObservableCollection<EaSevModuleTreeNode> observableCollection = new ObservableCollection<EaSevModuleTreeNode>();
+		EaSevModuleTreeNode eaSevModuleTreeNode = new EaSevModuleTreeNode
 		{
-			ModuleID = vmProcedure.ID,
-			ModuleName = vmProcedure.Name,
+			ModuleID = sevProcedure.ID,
+			ModuleName = sevProcedure.Name,
 			ChildrenNodes = observableCollection,
 			ModuleType = 0
 		};
-		list.Add(eaVmModuleTreeNode);
-		VmModuleCollection<VmModule> modules = vmProcedure.Modules;
+		list.Add(eaSevModuleTreeNode);
+		SevModuleCollection<SevModule> modules = sevProcedure.Modules;
 		if (modules != null && Enumerable.Count(modules) > 0)
 		{
-			foreach (VmModule item in modules)
+			foreach (SevModule item in modules)
 			{
-				EaVmModuleTreeNode eaVmModuleTreeNode2 = new EaVmModuleTreeNode
+				EaSevModuleTreeNode eaSevModuleTreeNode2 = new EaSevModuleTreeNode
 				{
 					ModuleID = item.ID,
 					ModuleName = item.Name,
-					ProcedureID = vmProcedure.ID,
-					ParentNode = eaVmModuleTreeNode,
+					ProcedureID = sevProcedure.ID,
+					ParentNode = eaSevModuleTreeNode,
 					ModuleType = 2,
 					IsEnableSetInputROI = GetEnableSetInputROI(item)
 				};
-				eaVmModuleTreeNode2.ChildrenNodes = GetGroupModules(item, eaVmModuleTreeNode2);
-				if (eaVmModuleTreeNode2.IsEnableByVmModule())
+				eaSevModuleTreeNode2.ChildrenNodes = GetGroupModules(item, eaSevModuleTreeNode2);
+				if (eaSevModuleTreeNode2.IsEnableBySevModule())
 				{
-					observableCollection.Add(eaVmModuleTreeNode2);
+					observableCollection.Add(eaSevModuleTreeNode2);
 				}
 			}
 		}
 		return list;
 	}
 
-	public static List<EaVmModuleTreeNode> GetAllVmModuleTreeNode(this IList<EaVmModuleTreeNode> vmNodes)
+	public static List<EaSevModuleTreeNode> GetAllSevModuleTreeNode(this IList<EaSevModuleTreeNode> sevNodes)
 	{
-		List<EaVmModuleTreeNode> list = new List<EaVmModuleTreeNode>();
-		if (vmNodes != null && vmNodes.Count > 0)
+		List<EaSevModuleTreeNode> list = new List<EaSevModuleTreeNode>();
+		if (sevNodes != null && sevNodes.Count > 0)
 		{
-			foreach (EaVmModuleTreeNode vmNode in vmNodes)
+			foreach (EaSevModuleTreeNode sevNode in sevNodes)
 			{
-				list.Add(vmNode);
-				List<EaVmModuleTreeNode> allVmModuleTreeNode = vmNode.ChildrenNodes.GetAllVmModuleTreeNode();
-				if (allVmModuleTreeNode != null && allVmModuleTreeNode.Count > 0)
+				list.Add(sevNode);
+				List<EaSevModuleTreeNode> allSevModuleTreeNode = sevNode.ChildrenNodes.GetAllSevModuleTreeNode();
+				if (allSevModuleTreeNode != null && allSevModuleTreeNode.Count > 0)
 				{
-					list.AddRange(allVmModuleTreeNode);
+					list.AddRange(allSevModuleTreeNode);
 				}
 			}
 		}
 		return list;
 	}
 
-	public static bool ExportCodeFromData(int nIDEVersion, int nProgLan, string pszPrjName, string pszPrjDir, IEnumerable<EaVmModuleTreeNode> allVmModuleTreeNode, out string errorInfo)
+	public static bool ExportCodeFromData(int nIDEVersion, int nProgLan, string pszPrjName, string pszPrjDir, IEnumerable<EaSevModuleTreeNode> allSevModuleTreeNode, out string errorInfo)
 	{
 		errorInfo = null;
-		uint[] moduleIds = allVmModuleTreeNode.Select((EaVmModuleTreeNode m) => m.ModuleID)?.ToArray();
+		uint[] moduleIds = allSevModuleTreeNode.Select((EaSevModuleTreeNode m) => m.ModuleID)?.ToArray();
 		uint num = 10485760u;
 		uint nDataLen = 0u;
 		IntPtr intPtr = Marshal.AllocHGlobal((int)num);
@@ -190,23 +190,23 @@ internal static class ExportAlgorithmUtil
 		{
 			pastModuleId.anModuleId[num2] = moduleIds[num2];
 		}
-		int num3 = ServerSDKAPI.IMVS_GetDataForExportOperator(CVmObjectBase.mhandle, ref pastModuleId, intPtr, num, ref nDataLen);
+		int num3 = ServerSDKAPI.IMVS_GetDataForExportOperator(CSevObjectBase.mhandle, ref pastModuleId, intPtr, num, ref nDataLen);
 		if (num3 == -536870894)
 		{
 			Marshal.FreeHGlobal(intPtr);
 			num = nDataLen;
 			intPtr = Marshal.AllocHGlobal((int)num);
-			num3 = ServerSDKAPI.IMVS_GetDataForExportOperator(CVmObjectBase.mhandle, ref pastModuleId, intPtr, num, ref nDataLen);
+			num3 = ServerSDKAPI.IMVS_GetDataForExportOperator(CSevObjectBase.mhandle, ref pastModuleId, intPtr, num, ref nDataLen);
 		}
 		if (num3 != 0)
 		{
-			VmException ex = new VmException(num3);
+			SevCoreException ex = new SevCoreException(num3);
 			throw ex;
 		}
 		num3 = ExportMVDCode.EXP_Initialize();
 		if (num3 == 0)
 		{
-			IEnumerable<EaVmModuleTreeNode> enumerable = allVmModuleTreeNode?.Where((EaVmModuleTreeNode v) =>
+			IEnumerable<EaSevModuleTreeNode> enumerable = allSevModuleTreeNode?.Where((EaSevModuleTreeNode v) =>
 			{
 				int result;
 				if (v.IsSelected == true)
@@ -225,7 +225,7 @@ internal static class ExportAlgorithmUtil
 			});
 			if (enumerable != null && enumerable.Count() > 0)
 			{
-				foreach (EaVmModuleTreeNode item in enumerable)
+				foreach (EaSevModuleTreeNode item in enumerable)
 				{
 					int moduleID = (int)item.ModuleID;
 					ExportMVDCode.ModuleConfig structure = new ExportMVDCode.ModuleConfig

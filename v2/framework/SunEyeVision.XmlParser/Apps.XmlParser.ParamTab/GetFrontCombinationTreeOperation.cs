@@ -33,24 +33,24 @@ public class GetFrontCombinationTreeOperation : IOperation
 		{
 			return;
 		}
-		VmModule vmModule = null;
+		SevModule sevModule = null;
 		object topBaseNode = parentNode.GetTopBaseNode();
 		if (topBaseNode is AlgorithmTabRoot)
 		{
 			AlgorithmTabRoot algorithmTabRoot = topBaseNode as AlgorithmTabRoot;
 			if (algorithmTabRoot.Owner != null)
 			{
-				vmModule = algorithmTabRoot.Owner as VmModule;
+				sevModule = algorithmTabRoot.Owner as SevModule;
 			}
 		}
 		else if (topBaseNode is BaseNode)
 		{
 			BaseNode baseNode = topBaseNode as BaseNode;
-			vmModule = (baseNode as IOwner).Owner as VmModule;
+			sevModule = (baseNode as IOwner).Owner as SevModule;
 		}
-		if (vmModule != null && vmModule != null)
+		if (sevModule != null && sevModule != null)
 		{
-			IList frontCombinationTree = vmModule.GetFrontCombinationTree((VmModule p) => true, "Output", text);
+			IList frontCombinationTree = sevModule.GetFrontCombinationTree((SevModule p) => true, "Output", text);
 			try
 			{
 				parentNode.SetPropertyValueByNameNotrigger(TargetName + "A", frontCombinationTree);

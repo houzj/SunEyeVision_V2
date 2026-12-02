@@ -16,7 +16,7 @@ using SunEyeVision.Controls.Interface;
 
 namespace SunEyeVision.XmlParser;
 
-public class ObjectBase : BaseParamNode, IGetResultValue, IDisplayObject, IIsVisible, IGetDataPath, IVmDisplayObject, IGetProcessID, IUpdateBridgeBase
+public class ObjectBase : BaseParamNode, IGetResultValue, IDisplayObject, IIsVisible, IGetDataPath, ISevDisplayObject, IGetProcessID, IUpdateBridgeBase
 {
 	[XmlMark(true)]
 	public string imagefilter;
@@ -84,7 +84,7 @@ public class ObjectBase : BaseParamNode, IGetResultValue, IDisplayObject, IIsVis
 	[XmlMark(true)]
 	public int profileShowByRangeRownum = 0;
 
-	private VmModule OwnerModule = null;
+	private SevModule OwnerModule = null;
 
 	private int? _okColor_int;
 
@@ -320,9 +320,9 @@ public class ObjectBase : BaseParamNode, IGetResultValue, IDisplayObject, IIsVis
 		}
 	}
 
-	int IGetProcessID.ProcessID => (int)(((Owner as IVmModule)?.Root as IVmModule)?.ID ?? 0);
+	int IGetProcessID.ProcessID => (int)(((Owner as ISevModule)?.Root as ISevModule)?.ID ?? 0);
 
-	int IGetProcessID.ModuleID => (int)((Owner as IVmModule)?.ID ?? 0);
+	int IGetProcessID.ModuleID => (int)((Owner as ISevModule)?.ID ?? 0);
 
 	public event EventHandler ValueChanged;
 
@@ -339,7 +339,7 @@ public class ObjectBase : BaseParamNode, IGetResultValue, IDisplayObject, IIsVis
 		IsValueChangedNull();
 	}
 
-	public VmModule GetVmModule()
+	public SevModule GetSevModule()
 	{
 		if (OwnerModule == null)
 		{
@@ -347,7 +347,7 @@ public class ObjectBase : BaseParamNode, IGetResultValue, IDisplayObject, IIsVis
 			{
 				return null;
 			}
-			OwnerModule = paramRoot.Owner as VmModule;
+			OwnerModule = paramRoot.Owner as SevModule;
 			return OwnerModule;
 		}
 		return OwnerModule;
@@ -383,10 +383,10 @@ public class ObjectBase : BaseParamNode, IGetResultValue, IDisplayObject, IIsVis
 	{
 		try
 		{
-			VmModule vmModule;
-			if ((vmModule = GetVmModule()) != null)
+			SevModule sevModule;
+			if ((sevModule = GetSevModule()) != null)
 			{
-				vmModule.UserData["[ParamRoot]_" + name + tailName] = ((data == null) ? null : StringUtil.UTF8GetBytesPadZero(data.ToString()));
+				sevModule.UserData["[ParamRoot]_" + name + tailName] = ((data == null) ? null : StringUtil.UTF8GetBytesPadZero(data.ToString()));
 			}
 		}
 		catch
@@ -549,17 +549,17 @@ public class ObjectBase : BaseParamNode, IGetResultValue, IDisplayObject, IIsVis
 
 	public virtual void SetOutputFilter()
 	{
-		if (Owner is IVmModule vmModule)
+		if (Owner is ISevModule sevModule)
 		{
-			vmModule.SubscribeCount++;
+			sevModule.SubscribeCount++;
 		}
 	}
 
 	public virtual void RemoveOutputFilter()
 	{
-		if (Owner is IVmModule { SubscribeCount: >0 } vmModule)
+		if (Owner is ISevModule { SubscribeCount: >0 } sevModule)
 		{
-			vmModule.SubscribeCount--;
+			sevModule.SubscribeCount--;
 		}
 	}
 
@@ -724,7 +724,7 @@ public class ObjectBase : BaseParamNode, IGetResultValue, IDisplayObject, IIsVis
 					imageData.Height = num;
 					imageData.PixelFormat = ImageData.GetPixelFormatByProtocol((uint)num3);
 					imageData.DetailedPixelFormat = (uint)num3;
-					imageData.ExecuteCount = (Owner as IVmModule)?.ExecuteCount ?? 0;
+					imageData.ExecuteCount = (Owner as ISevModule)?.ExecuteCount ?? 0;
 					return imageData;
 				}
 				if (value is ImageData)
@@ -929,7 +929,7 @@ public class ObjectBase : BaseParamNode, IGetResultValue, IDisplayObject, IIsVis
 
 	public string GetDataPath()
 	{
-		return (this as IVmFullPath)?.FullPath;
+		return (this as ISevFullPath)?.FullPath;
 	}
 
 	public void UpdateAllUserData()
@@ -939,7 +939,7 @@ public class ObjectBase : BaseParamNode, IGetResultValue, IDisplayObject, IIsVis
 	public void UpdateSignleBase(string key, IRefreshBridgeObject brigeBase)
 	{
 		string name = key.Replace("[ParamRoot]_" + Name, "");
-		byte[] array = GetVmModule()?.UserData[key];
+		byte[] array = GetSevModule()?.UserData[key];
 		if (array != null)
 		{
 			SetFiledValueByName(name, BuildFunDecator(array, name));

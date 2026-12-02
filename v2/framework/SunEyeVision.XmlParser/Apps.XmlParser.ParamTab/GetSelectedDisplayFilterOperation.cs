@@ -45,38 +45,38 @@ public class GetSelectedDisplayFilterOperation : IOperation
 			return;
 		}
 		BaseNode baseNode = parentNode.GetTopBaseNode() as BaseNode;
-		if ((baseNode as IOwner)?.Owner is VmModule vmModule)
+		if ((baseNode as IOwner)?.Owner is SevModule sevModule)
 		{
-			VmIO vmIO = null;
-			vmIO = vmModule.Inputs.GetLeafIO(text);
-			if (vmIO == null && baseNode is SubAlgorithmTabRoot subAlgorithmTabRoot)
+			SevIO sevIO = null;
+			sevIO = sevModule.Inputs.GetLeafIO(text);
+			if (sevIO == null && baseNode is SubAlgorithmTabRoot subAlgorithmTabRoot)
 			{
-				vmIO = vmModule.Inputs.GetLeafIO(AppLocalizationService.UnDoTranslate(text + "_" + subAlgorithmTabRoot.HashCode));
+				sevIO = sevModule.Inputs.GetLeafIO(AppLocalizationService.UnDoTranslate(text + "_" + subAlgorithmTabRoot.HashCode));
 			}
-			if (vmIO == null)
+			if (sevIO == null)
 			{
-				vmIO = vmModule.Outputs.GetLeafIO(text);
+				sevIO = sevModule.Outputs.GetLeafIO(text);
 			}
-			if (vmIO == null)
+			if (sevIO == null)
 			{
-				vmIO = vmModule.Outputs.GetLeafIO("%" + text + "%");
+				sevIO = sevModule.Outputs.GetLeafIO("%" + text + "%");
 			}
-			if (vmIO == null)
+			if (sevIO == null)
 			{
-				GetDisplaySelectedFilter(vmModule, parentNode, TargetName);
+				GetDisplaySelectedFilter(sevModule, parentNode, TargetName);
 			}
 			else
 			{
-				GetOutputSelectedFilter(vmIO, parentNode, TargetName);
+				GetOutputSelectedFilter(sevIO, parentNode, TargetName);
 			}
 		}
 	}
 
-	public static void GetDisplaySelectedFilter(VmModule node, NameValueItem parentItem, string TargetName)
+	public static void GetDisplaySelectedFilter(SevModule node, NameValueItem parentItem, string TargetName)
 	{
 		try
 		{
-			Feature feature = ((VmSolution.Instance[((IVmFullPath)node).FullPath + ".[Display]"] is ParamRoot paramRoot) ? (from a in paramRoot.GetDisplayList().OfType<Object>()
+			Feature feature = ((SevSolution.Instance[((ISevFullPath)node).FullPath + ".[Display]"] is ParamRoot paramRoot) ? (from a in paramRoot.GetDisplayList().OfType<Object>()
 				where a.Name == "Show Text"
 				select a).FirstOrDefault() : null)?.Features.Where((FeatureBase a) => a.Name == parentItem.Name).FirstOrDefault() as Feature;
 			parentItem.SetPropertyValueByNameNotrigger(TargetName + "A", (feature.Mapping == "NULL") ? feature.Value : node.GetIO(feature.Mapping)?.ModulePathName);
@@ -87,17 +87,17 @@ public class GetSelectedDisplayFilterOperation : IOperation
 		}
 	}
 
-	public static void GetOutputSelectedFilter(VmIO thisFilter, NameValueItem parentItem, string TargetName)
+	public static void GetOutputSelectedFilter(SevIO thisFilter, NameValueItem parentItem, string TargetName)
 	{
 		if (parentItem == null || thisFilter == null)
 		{
 			return;
 		}
 		string value = null;
-		VmIO relateIO = thisFilter.RelateIO;
+		SevIO relateIO = thisFilter.RelateIO;
 		if (relateIO != null)
 		{
-			value = ((!(relateIO is VmConstantIO)) ? thisFilter.SubscriptionInfo : relateIO.Name);
+			value = ((!(relateIO is SevConstantIO)) ? thisFilter.SubscriptionInfo : relateIO.Name);
 		}
 		try
 		{

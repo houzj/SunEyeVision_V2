@@ -64,7 +64,7 @@ public class ImageListPanelBase : UserControl, INotifyPropertyChanged
 
 	public static readonly DependencyProperty TargetValueProperty = DependencyProperty.Register("TargetValue", typeof(string), typeof(ImageListPanelBase), new PropertyMetadata(TargetValueChanged));
 
-	public static readonly DependencyProperty CurSelectedModuleProperty = DependencyProperty.Register("CurSelectedModule", typeof(IVmModule), typeof(ImageListPanelBase), new PropertyMetadata(null, CurSelectedModuleChanged));
+	public static readonly DependencyProperty CurSelectedModuleProperty = DependencyProperty.Register("CurSelectedModule", typeof(ISevModule), typeof(ImageListPanelBase), new PropertyMetadata(null, CurSelectedModuleChanged));
 
 	public static readonly DependencyProperty CurSelectedIndexProperty = DependencyProperty.Register("CurSelectedIndex", typeof(int), typeof(ImageListPanelBase), new PropertyMetadata(-1));
 
@@ -80,7 +80,7 @@ public class ImageListPanelBase : UserControl, INotifyPropertyChanged
 
 	private DateTime curTime = DateTime.Now;
 
-	public IntPtr ptr = CVmObjectBase.mhandle;
+	public IntPtr ptr = CSevObjectBase.mhandle;
 
 	private const int PATH_MAX = 255;
 
@@ -94,7 +94,7 @@ public class ImageListPanelBase : UserControl, INotifyPropertyChanged
 	/// <summary>
 	/// 所属模块
 	/// </summary>
-	private IVmModule OwnerModule = null;
+	private ISevModule OwnerModule = null;
 
 	private AlgorithmTabRoot root = null;
 
@@ -119,11 +119,11 @@ public class ImageListPanelBase : UserControl, INotifyPropertyChanged
 		}
 	}
 
-	public IVmModule CurSelectedModule
+	public ISevModule CurSelectedModule
 	{
 		get
 		{
-			return (IVmModule)GetValue(CurSelectedModuleProperty);
+			return (ISevModule)GetValue(CurSelectedModuleProperty);
 		}
 		set
 		{
@@ -357,7 +357,7 @@ public class ImageListPanelBase : UserControl, INotifyPropertyChanged
 		PropertyManager.Register("ExcuteType");
 		PropertyManager.UpdateDisplayStatus -= OnUpdateExcuteType;
 		PropertyManager.UpdateDisplayStatus += OnUpdateExcuteType;
-		VmSolution.OnReportModuleData += VmSolution_OnReportModuleData;
+		SevSolution.OnReportModuleData += SevSolution_OnReportModuleData;
 	}
 
 	private void ImageListPanel_Unloaded(object sender, RoutedEventArgs e)
@@ -369,7 +369,7 @@ public class ImageListPanelBase : UserControl, INotifyPropertyChanged
 		}
 		PropertyManager.UpdateDisplayStatus -= OnUpdateExcuteType;
 		PropertyManager.UnRegister("ExcuteType");
-		VmSolution.OnReportModuleData -= VmSolution_OnReportModuleData;
+		SevSolution.OnReportModuleData -= SevSolution_OnReportModuleData;
 	}
 
 	/// <summary>
@@ -414,11 +414,11 @@ public class ImageListPanelBase : UserControl, INotifyPropertyChanged
 	/// </summary>
 	/// <param name="sender"></param>
 	/// <param name="args"></param>
-	private void VmSolution_OnReportModuleData(object sender, ObjectEventArgs args)
+	private void SevSolution_OnReportModuleData(object sender, ObjectEventArgs args)
 	{
 		if (args.Param is ImvsSdkDefine.IMVS_ALGORITHM_INIT_RESULT_INFO iMVS_ALGORITHM_INIT_RESULT_INFO)
 		{
-			IVmModule vMModule = GetVMModule();
+			ISevModule vMModule = GetSevModule();
 			if (vMModule != null && vMModule.ID == iMVS_ALGORITHM_INIT_RESULT_INFO.nModuleID && iMVS_ALGORITHM_INIT_RESULT_INFO.nType == 268439552)
 			{
 				needReflashImages = true;
@@ -443,9 +443,9 @@ public class ImageListPanelBase : UserControl, INotifyPropertyChanged
 			try
 			{
 				string value = "";
-				if (GetVMModule() != null)
+				if (GetSevModule() != null)
 				{
-					value = ((IUserStringData)GetVMModule().Params)["ImageNumber"];
+					value = ((IUserStringData)GetSevModule().Params)["ImageNumber"];
 				}
 				if (!string.IsNullOrEmpty(value))
 				{
@@ -462,9 +462,9 @@ public class ImageListPanelBase : UserControl, INotifyPropertyChanged
 					for (int i = 0; i < num; i++)
 					{
 						string text = "";
-						if (GetVMModule() != null)
+						if (GetSevModule() != null)
 						{
-							text = ((IUserStringData)GetVMModule().Params)["ImagePath" + i];
+							text = ((IUserStringData)GetSevModule().Params)["ImagePath" + i];
 						}
 						AddImageToList(text);
 						if (list.Contains(text))
@@ -504,7 +504,7 @@ public class ImageListPanelBase : UserControl, INotifyPropertyChanged
 			{
 				if (GetRoot()?.FindBaseNodeByName("CurrentImagePath") is ButtonSelecter_ImageList)
 				{
-					object obj = ((GetVMModule() as VmModule)?["CurImagePath.Value"] as Array)?.GetValue(0);
+					object obj = ((GetSevModule() as SevModule)?["CurImagePath.Value"] as Array)?.GetValue(0);
 					if (obj is ImvsSdkDefine.IMVS_MODULE_STRING_VALUE_EX)
 					{
 						text = ((ImvsSdkDefine.IMVS_MODULE_STRING_VALUE_EX)obj).strValue;
@@ -570,11 +570,11 @@ public class ImageListPanelBase : UserControl, INotifyPropertyChanged
 		Ioc.Get<IUnRedoService>()?.Register(new RootOperation
 		{
 			RootOperType = "ModifyConfig"
-		}, AppLocalizationService.GetLang("修改配置") + ": " + GetVMModule().Name);
+		}, AppLocalizationService.GetLang("修改配置") + ": " + GetSevModule().Name);
 		byte[] value = new byte[4];
 		try
 		{
-			((IUserBytesData)GetVMModule().Params)["UseModel"] = value;
+			((IUserBytesData)GetSevModule().Params)["UseModel"] = value;
 		}
 		catch (Exception)
 		{
@@ -589,11 +589,11 @@ public class ImageListPanelBase : UserControl, INotifyPropertyChanged
 			CurImageIndexT = 0;
 		}
 		ImageList.Remove((ImageEntity)tag);
-		if (GetVMModule() != null)
+		if (GetSevModule() != null)
 		{
 			try
 			{
-				((IUserStringData)GetVMModule().Params)["DeleteImage"] = imageEntity.ImagePath;
+				((IUserStringData)GetSevModule().Params)["DeleteImage"] = imageEntity.ImagePath;
 			}
 			catch (Exception)
 			{
@@ -644,7 +644,7 @@ public class ImageListPanelBase : UserControl, INotifyPropertyChanged
 	/// 获取模块信息
 	/// </summary>
 	/// <returns></returns>
-	public IVmModule GetVMModule()
+	public ISevModule GetSevModule()
 	{
 		if (OwnerModule == null)
 		{
@@ -653,7 +653,7 @@ public class ImageListPanelBase : UserControl, INotifyPropertyChanged
 			{
 				return null;
 			}
-			OwnerModule = algorithmTabRoot.Owner as IVmModule;
+			OwnerModule = algorithmTabRoot.Owner as ISevModule;
 			return OwnerModule;
 		}
 		return OwnerModule;
@@ -684,11 +684,11 @@ public class ImageListPanelBase : UserControl, INotifyPropertyChanged
 		Ioc.Get<IUnRedoService>()?.Register(new RootOperation
 		{
 			RootOperType = "ModifyConfig"
-		}, AppLocalizationService.GetLang("修改配置") + ": " + GetVMModule().Name);
+		}, AppLocalizationService.GetLang("修改配置") + ": " + GetSevModule().Name);
 		byte[] value = new byte[4];
 		try
 		{
-			((IUserBytesData)GetVMModule().Params)["UseModel"] = value;
+			((IUserBytesData)GetSevModule().Params)["UseModel"] = value;
 		}
 		catch (Exception)
 		{
@@ -696,11 +696,11 @@ public class ImageListPanelBase : UserControl, INotifyPropertyChanged
 		}
 		ImageList.Clear();
 		CurImageIndexT = 0;
-		if (GetVMModule() != null)
+		if (GetSevModule() != null)
 		{
 			try
 			{
-				((IUserStringData)GetVMModule().Params)["ClearImage"] = "";
+				((IUserStringData)GetSevModule().Params)["ClearImage"] = "";
 			}
 			catch (Exception)
 			{
@@ -726,13 +726,13 @@ public class ImageListPanelBase : UserControl, INotifyPropertyChanged
 			openFileDialog.CheckPathExists = true;
 			openFileDialog.Multiselect = true;
 			string text = "|*.bmp;*.jpeg;*.jpg;*.png;*.tif;*.tiff";
-			if (GetVMModule()?.ModuleTypeName == "ImageSource3DModule")
+			if (GetSevModule()?.ModuleTypeName == "ImageSource3DModule")
 			{
 				text = "|*.raw";
 			}
 			string filter = (openFileDialog.Filter = AppLocalizationService.GetLang("图像文件") + text);
 			openFileDialog.Filter = filter;
-			string path = ConfigurationHelper.INIGetDefaultOpenPath(GetVMModule()?.ModuleDir);
+			string path = ConfigurationHelper.INIGetDefaultOpenPath(GetSevModule()?.ModuleDir);
 			SunEyeVision.UIHelper.Extern.UIHelper.CheckInitDirectory(openFileDialog, path);
 			if (openFileDialog.ShowDialog() == false)
 			{
@@ -741,7 +741,7 @@ public class ImageListPanelBase : UserControl, INotifyPropertyChanged
 			DoAddImages(openFileDialog.FileNames);
 			if (File.Exists(openFileDialog.FileName))
 			{
-				ConfigurationHelper.INISetDefaultOpenPath(Path.GetDirectoryName(openFileDialog.FileName), GetVMModule()?.ModuleDir);
+				ConfigurationHelper.INISetDefaultOpenPath(Path.GetDirectoryName(openFileDialog.FileName), GetSevModule()?.ModuleDir);
 			}
 		}
 		(GetRoot()?.FindBaseNodeByName("CurrentImagePath") as ButtonSelecter_ImageList).FreshImageListFlag++;
@@ -755,14 +755,14 @@ public class ImageListPanelBase : UserControl, INotifyPropertyChanged
 		openFileDialog.CheckPathExists = true;
 		openFileDialog.Multiselect = true;
 		openFileDialog.Filter = AppLocalizationService.GetLang("图像文件") + "|*.bmp;*.jpeg;*.jpg;*.png;*.tif;*.tiff";
-		string path = ConfigurationHelper.INIGetDefaultOpenPath(GetVMModule()?.ModuleDir);
+		string path = ConfigurationHelper.INIGetDefaultOpenPath(GetSevModule()?.ModuleDir);
 		SunEyeVision.UIHelper.Extern.UIHelper.CheckInitDirectory(openFileDialog, path);
 		if (openFileDialog.ShowDialog() != false)
 		{
 			DoAddImages(openFileDialog.FileNames);
 			if (File.Exists(openFileDialog.FileName))
 			{
-				ConfigurationHelper.INISetDefaultOpenPath(Path.GetDirectoryName(openFileDialog.FileName), GetVMModule()?.ModuleDir);
+				ConfigurationHelper.INISetDefaultOpenPath(Path.GetDirectoryName(openFileDialog.FileName), GetSevModule()?.ModuleDir);
 			}
 		}
 	}
@@ -773,13 +773,13 @@ public class ImageListPanelBase : UserControl, INotifyPropertyChanged
 		SunEyeVision.DirectoryBrowser.OpenFileDialog openFileDialog = new SunEyeVision.DirectoryBrowser.OpenFileDialog();
 		openFileDialog.CheckFileExists = true;
 		openFileDialog.Filter = AppLocalizationService.GetLang("图像文件") + "|*.bmp;*.jpeg;*.jpg;*.png;*.tif;*.tiff";
-		string initialDirectory = ConfigurationHelper.INIGetDefaultOpenRemotePath(GetVMModule()?.ModuleDir);
+		string initialDirectory = ConfigurationHelper.INIGetDefaultOpenRemotePath(GetSevModule()?.ModuleDir);
 		openFileDialog.InitialDirectory = initialDirectory;
 		if (openFileDialog.ShowDialog() != false)
 		{
 			DoAddImages(openFileDialog.FileNames);
 			string directoryName = openFileDialog.GetDirectoryName();
-			ConfigurationHelper.INISetDefaultOpenRemotePath(directoryName, GetVMModule()?.ModuleDir);
+			ConfigurationHelper.INISetDefaultOpenRemotePath(directoryName, GetSevModule()?.ModuleDir);
 		}
 	}
 
@@ -788,11 +788,11 @@ public class ImageListPanelBase : UserControl, INotifyPropertyChanged
 		Ioc.Get<IUnRedoService>()?.Register(new RootOperation
 		{
 			RootOperType = "ModifyConfig"
-		}, AppLocalizationService.GetLang("修改配置") + ": " + GetVMModule().Name);
+		}, AppLocalizationService.GetLang("修改配置") + ": " + GetSevModule().Name);
 		byte[] value = new byte[4];
 		try
 		{
-			((IUserBytesData)GetVMModule().Params)["UseModel"] = value;
+			((IUserBytesData)GetSevModule().Params)["UseModel"] = value;
 		}
 		catch (Exception)
 		{
@@ -860,7 +860,7 @@ public class ImageListPanelBase : UserControl, INotifyPropertyChanged
 		}
 		catch (Exception ex)
 		{
-			if (ex is VmException ex2)
+			if (ex is SevCoreException ex2)
 			{
 				SevMessageBox.Show(AppLocalizationService.GetLang("Lang_ImageAdd"), ErrorCodeInfo.GetErrorInfo(ex2.errorCode), MessageIcons.Error);
 			}
@@ -875,11 +875,11 @@ public class ImageListPanelBase : UserControl, INotifyPropertyChanged
 
 	private bool AddImageToLinux(string fileName, string strRemoteFile)
 	{
-		if (!ServerSDKAPI.FtpCreatDir(CVmObjectBase.mhandle, strRemoteFile))
+		if (!ServerSDKAPI.FtpCreatDir(CSevObjectBase.mhandle, strRemoteFile))
 		{
 		}
 		string path = fileName;
-		bool flag = ServerSDKAPI.FtpCheckFileName(CVmObjectBase.mhandle, strRemoteFile + Path.GetFileName(fileName));
+		bool flag = ServerSDKAPI.FtpCheckFileName(CSevObjectBase.mhandle, strRemoteFile + Path.GetFileName(fileName));
 		string text = fileName.GetHashCode().ToString();
 		if (!flag)
 		{
@@ -898,9 +898,9 @@ public class ImageListPanelBase : UserControl, INotifyPropertyChanged
 
 	private bool AddImageToServer(string fileName)
 	{
-		if (GetVMModule() != null && ImageList.FirstOrDefault((ImageEntity x) => x.ImagePath == fileName) == null)
+		if (GetSevModule() != null && ImageList.FirstOrDefault((ImageEntity x) => x.ImagePath == fileName) == null)
 		{
-			((IUserStringData)GetVMModule().Params)["AddImage"] = fileName;
+			((IUserStringData)GetSevModule().Params)["AddImage"] = fileName;
 		}
 		return true;
 	}
@@ -932,11 +932,11 @@ public class ImageListPanelBase : UserControl, INotifyPropertyChanged
 		Ioc.Get<IUnRedoService>()?.Register(new RootOperation
 		{
 			RootOperType = "ModifyConfig"
-		}, AppLocalizationService.GetLang("修改配置") + ": " + GetVMModule().Name);
+		}, AppLocalizationService.GetLang("修改配置") + ": " + GetSevModule().Name);
 		byte[] value = new byte[4];
 		try
 		{
-			((IUserBytesData)GetVMModule().Params)["UseModel"] = value;
+			((IUserBytesData)GetSevModule().Params)["UseModel"] = value;
 		}
 		catch (Exception)
 		{
@@ -956,14 +956,14 @@ public class ImageListPanelBase : UserControl, INotifyPropertyChanged
 			{
 				if (File.Exists(text))
 				{
-					if (GetVMModule()?.ModuleTypeName == "ImageSourceModule")
+					if (GetSevModule()?.ModuleTypeName == "ImageSourceModule")
 					{
 						if (Path.GetExtension(text).ToUpper() != ".JPG" && Path.GetExtension(text).ToUpper() != ".JPEG" && Path.GetExtension(text).ToUpper() != ".BMP" && Path.GetExtension(text).ToUpper() != ".PNG" && Path.GetExtension(text).ToUpper() != ".TIF" && Path.GetExtension(text).ToUpper() != ".TIFF")
 						{
 							continue;
 						}
 					}
-					else if (GetVMModule()?.ModuleTypeName == "ImageSource3DModule" && Path.GetExtension(text).ToUpper() != ".RAW")
+					else if (GetSevModule()?.ModuleTypeName == "ImageSource3DModule" && Path.GetExtension(text).ToUpper() != ".RAW")
 					{
 						continue;
 					}
@@ -1094,11 +1094,11 @@ public class ImageListPanelBase : UserControl, INotifyPropertyChanged
 		int nDataLength = 0;
 		byte[] dataByte = new byte[0];
 		string empty = string.Empty;
-		bool flag = ServerSDKAPI.FtpRemoteList(CVmObjectBase.mhandle, fileName, ref nDataLength, ref dataByte);
+		bool flag = ServerSDKAPI.FtpRemoteList(CSevObjectBase.mhandle, fileName, ref nDataLength, ref dataByte);
 		if (!flag && nDataLength > 0)
 		{
 			dataByte = new byte[nDataLength];
-			flag = ServerSDKAPI.FtpRemoteList(CVmObjectBase.mhandle, fileName, ref nDataLength, ref dataByte);
+			flag = ServerSDKAPI.FtpRemoteList(CSevObjectBase.mhandle, fileName, ref nDataLength, ref dataByte);
 		}
 		if (flag)
 		{
@@ -1119,11 +1119,11 @@ public class ImageListPanelBase : UserControl, INotifyPropertyChanged
 		Ioc.Get<IUnRedoService>()?.Register(new RootOperation
 		{
 			RootOperType = "ModifyConfig"
-		}, AppLocalizationService.GetLang("修改配置") + ": " + GetVMModule().Name);
+		}, AppLocalizationService.GetLang("修改配置") + ": " + GetSevModule().Name);
 		byte[] value = new byte[4];
 		try
 		{
-			((IUserBytesData)GetVMModule().Params)["UseModel"] = value;
+			((IUserBytesData)GetSevModule().Params)["UseModel"] = value;
 		}
 		catch (Exception)
 		{
@@ -1135,7 +1135,7 @@ public class ImageListPanelBase : UserControl, INotifyPropertyChanged
 			string text2 = "";
 			text2 = ((!(text.Substring(0, 21) == "/root/vmtempfiles/ftp")) ? (text + "//") : (text.Remove(0, 21) + "//"));
 			ImvsSdkDefine.FTP_REMOTE_FILE_LIST_INFO ftpFileInfo = default;
-			if (ServerSDKAPI.FtpRemoteFileList(CVmObjectBase.mhandle, text2, ref ftpFileInfo))
+			if (ServerSDKAPI.FtpRemoteFileList(CSevObjectBase.mhandle, text2, ref ftpFileInfo))
 			{
 				for (int i = 0; i < ftpFileInfo.FileNum; i++)
 				{
@@ -1147,7 +1147,7 @@ public class ImageListPanelBase : UserControl, INotifyPropertyChanged
 					{
 						string strRemoteDir = text.Remove(0, 21) + "/" + text3 + "//";
 						ImvsSdkDefine.FTP_REMOTE_FILE_LIST_INFO ftpFileInfo2 = default;
-						if (ServerSDKAPI.FtpRemoteFileList(CVmObjectBase.mhandle, strRemoteDir, ref ftpFileInfo2))
+						if (ServerSDKAPI.FtpRemoteFileList(CSevObjectBase.mhandle, strRemoteDir, ref ftpFileInfo2))
 						{
 							for (int j = 0; j < ftpFileInfo2.FileNum; j++)
 							{
@@ -1233,7 +1233,7 @@ public class ImageListPanelBase : UserControl, INotifyPropertyChanged
 			ImageList.Clear();
 			if (GetRoot()?.FindBaseNodeByName("AutoPlay") is SunEyeVision.XmlParser.ParamTab.Boolean boolean)
 			{
-				boolean.CurValueA = Convert.ToBoolean(((IUserStringData)GetVMModule().Params)["AutoPlay"]);
+				boolean.CurValueA = Convert.ToBoolean(((IUserStringData)GetSevModule().Params)["AutoPlay"]);
 			}
 		});
 		RefreshImageList();
@@ -1314,7 +1314,7 @@ public class ImageListPanelBase : UserControl, INotifyPropertyChanged
 	protected void lst_SelectionChanged(object sender, SelectionChangedEventArgs e)
 	{
 		CurImageIndexT = CurSelectedIndex + 1;
-		if (0 > CurImageIndex || !needSelectionTrigger || GetVMModule() == null)
+		if (0 > CurImageIndex || !needSelectionTrigger || GetSevModule() == null)
 		{
 			return;
 		}
@@ -1333,23 +1333,23 @@ public class ImageListPanelBase : UserControl, INotifyPropertyChanged
 			int num = list.IndexOf(ImageList[CurImageIndex]);
 			int index = ((num == 0) ? (list.Count - 1) : (num - 1));
 			string value = (flag ? list[index].ImagePath : list[num].ImagePath);
-			((IUserStringData)GetVMModule().Params)["CurrentImagePath"] = value;
-			VmProcedure vmProcedure = (GetVMModule() as VmModule).Root;
-			if (vmProcedure != null && !vmProcedure.IsVirtual)
+			((IUserStringData)GetSevModule().Params)["CurrentImagePath"] = value;
+			SevProcedure sevProcedure = (GetSevModule() as SevModule).Root;
+			if (sevProcedure != null && !sevProcedure.IsVirtual)
 			{
 				string workStateInfo = "";
-				if (!vmProcedure.RunCheck(ref workStateInfo))
+				if (!sevProcedure.RunCheck(ref workStateInfo))
 				{
-					string strMsg = vmProcedure.Name + ":" + workStateInfo;
+					string strMsg = sevProcedure.Name + ":" + workStateInfo;
 					SevMessageBox.Show(strMsg, MessageIcons.Error);
 				}
 				else
 				{
-					vmProcedure.Run(null, bIsWait: false);
+					sevProcedure.Run(null, bIsWait: false);
 				}
 			}
 		}
-		catch (VmException ex)
+		catch (SevCoreException ex)
 		{
 			string errorInfo = ErrorCodeInfo.GetErrorInfo(ex.errorCode);
 			SevMessageBox.Show(errorInfo, MessageIcons.Error);
@@ -1381,7 +1381,7 @@ public class ImageListPanelBase : UserControl, INotifyPropertyChanged
 			if (GetRoot()?.FindBaseNodeByName("CurrentImagePath") is ButtonSelecter_ImageList buttonSelecter_ImageList)
 			{
 				string curValueA = null;
-				object obj = ((GetVMModule() as VmModule)?["CurImagePath.Value"] as Array)?.GetValue(0);
+				object obj = ((GetSevModule() as SevModule)?["CurImagePath.Value"] as Array)?.GetValue(0);
 				if (obj is ImvsSdkDefine.IMVS_MODULE_STRING_VALUE_EX)
 				{
 					curValueA = ((ImvsSdkDefine.IMVS_MODULE_STRING_VALUE_EX)obj).strValue;
@@ -1504,20 +1504,20 @@ public class ImageListPanelBase : UserControl, INotifyPropertyChanged
 		ImageListPanelBase imageListPanelBase = sender as ImageListPanelBase;
 		ButtonSelecter_ImageList buttonSelecter_ImageList = e.OldValue as ButtonSelecter_ImageList;
 		ButtonSelecter_ImageList buttonSelecter_ImageList2 = e.NewValue as ButtonSelecter_ImageList;
-		IVmModule vmModule = (buttonSelecter_ImageList?.GetTopBaseNode() as AlgorithmTabRoot)?.Owner as IVmModule;
-		IVmModule vmModule2 = (buttonSelecter_ImageList2?.GetTopBaseNode() as AlgorithmTabRoot)?.Owner as IVmModule;
+		ISevModule sevModule = (buttonSelecter_ImageList?.GetTopBaseNode() as AlgorithmTabRoot)?.Owner as ISevModule;
+		ISevModule sevModule2 = (buttonSelecter_ImageList2?.GetTopBaseNode() as AlgorithmTabRoot)?.Owner as ISevModule;
 		if (imageListPanelBase == null)
 		{
 			return;
 		}
-		if (vmModule != null)
+		if (sevModule != null)
 		{
-			vmModule.SubscribeCount--;
-			if (vmModule.Root != null)
+			sevModule.SubscribeCount--;
+			if (sevModule.Root != null)
 			{
-				WeakEventManager<IVmProcedure, EventArgs>.RemoveHandler(vmModule.Root as IVmProcedure, "OnWorkEndStatusCallBack", OnPreduceResultCallBackArrived);
+				WeakEventManager<ISevProcedure, EventArgs>.RemoveHandler(sevModule.Root as ISevProcedure, "OnWorkEndStatusCallBack", OnPreduceResultCallBackArrived);
 			}
-			WeakEventManager<IImageSourceNode, EventArgs>.RemoveHandler(vmModule2 as IImageSourceNode, "ModelChanged", InterfaceUpdateImageList);
+			WeakEventManager<IImageSourceNode, EventArgs>.RemoveHandler(sevModule2 as IImageSourceNode, "ModelChanged", InterfaceUpdateImageList);
 			ChangeShadowDataSource(null);
 			if (IsSubscribeFolderMode is NameValueItem nameValueItem)
 			{
@@ -1528,19 +1528,19 @@ public class ImageListPanelBase : UserControl, INotifyPropertyChanged
 			root = null;
 		}
 		ImageList.Clear();
-		if (vmModule2 != null)
+		if (sevModule2 != null)
 		{
-			vmModule2.SubscribeCount++;
+			sevModule2.SubscribeCount++;
 			root = buttonSelecter_ImageList2.GetTopBaseNode() as AlgorithmTabRoot;
-			if (vmModule2.Root != null)
+			if (sevModule2.Root != null)
 			{
-				WeakEventManager<IVmProcedure, EventArgs>.AddHandler(vmModule2.Root as IVmProcedure, "OnWorkEndStatusCallBack", OnPreduceResultCallBackArrived);
+				WeakEventManager<ISevProcedure, EventArgs>.AddHandler(sevModule2.Root as ISevProcedure, "OnWorkEndStatusCallBack", OnPreduceResultCallBackArrived);
 			}
-			WeakEventManager<IImageSourceNode, EventArgs>.AddHandler(vmModule2 as IImageSourceNode, "ModelChanged", InterfaceUpdateImageList);
-			IVmModuleSet vmModuleSet = vmModule2.Root;
-			if (vmModuleSet != null)
+			WeakEventManager<IImageSourceNode, EventArgs>.AddHandler(sevModule2 as IImageSourceNode, "ModelChanged", InterfaceUpdateImageList);
+			ISevModuleSet sevModuleSet = sevModule2.Root;
+			if (sevModuleSet != null)
 			{
-				ChangeShadowDataSource(vmModuleSet);
+				ChangeShadowDataSource(sevModuleSet);
 			}
 		}
 		RefreshImageList();
@@ -1614,18 +1614,18 @@ public class ImageListPanelBase : UserControl, INotifyPropertyChanged
 		{
 			if (image.IsCheck)
 			{
-				((IUserStringData)GetVMModule().Params)["SelectExecutePic"] = image.ImagePath;
+				((IUserStringData)GetSevModule().Params)["SelectExecutePic"] = image.ImagePath;
 			}
 			else
 			{
-				((IUserStringData)GetVMModule().Params)["CancelExecutePic"] = image.ImagePath;
+				((IUserStringData)GetSevModule().Params)["CancelExecutePic"] = image.ImagePath;
 			}
 			OnExcuteTypeParamChanged();
 		}
 		catch (Exception ex)
 		{
 			string text = ex.Message;
-			if (ex is VmException ex2)
+			if (ex is SevCoreException ex2)
 			{
 				text = ErrorCodeInfo.GetErrorInfo(ex2.errorCode);
 			}
@@ -1646,7 +1646,7 @@ public class ImageListPanelBase : UserControl, INotifyPropertyChanged
 			{
 				return;
 			}
-			string[] array = ((IUserStringData)GetVMModule().Params)["GetAllExecutePic"]?.Split('|');
+			string[] array = ((IUserStringData)GetSevModule().Params)["GetAllExecutePic"]?.Split('|');
 			if (array == null || array.Length == 0)
 			{
 				return;
@@ -1666,7 +1666,7 @@ public class ImageListPanelBase : UserControl, INotifyPropertyChanged
 		catch (Exception ex)
 		{
 			string text = ex.Message;
-			if (ex is VmException ex2)
+			if (ex is SevCoreException ex2)
 			{
 				text = ErrorCodeInfo.GetErrorInfo(ex2.errorCode);
 			}
@@ -1695,7 +1695,7 @@ public class ImageListPanelBase : UserControl, INotifyPropertyChanged
 			{
 				if (!boolean.CurValue)
 				{
-					((IUserStringData)GetVMModule().Params)["CurrentImagePath"] = list[0].ImagePath;
+					((IUserStringData)GetSevModule().Params)["CurrentImagePath"] = list[0].ImagePath;
 					if (GetRoot()?.FindBaseNodeByName("CurrentImagePath") is ButtonSelecter_ImageList buttonSelecter_ImageList)
 					{
 						buttonSelecter_ImageList.CurValueA = list[0].ImagePath;
@@ -1703,7 +1703,7 @@ public class ImageListPanelBase : UserControl, INotifyPropertyChanged
 				}
 				else if (boolean.CurValue)
 				{
-					((IUserStringData)GetVMModule().Params)["CurrentImagePath"] = list[list.Count - 1].ImagePath;
+					((IUserStringData)GetSevModule().Params)["CurrentImagePath"] = list[list.Count - 1].ImagePath;
 					if (GetRoot()?.FindBaseNodeByName("CurrentImagePath") is ButtonSelecter_ImageList buttonSelecter_ImageList2)
 					{
 						buttonSelecter_ImageList2.CurValueA = list[list.Count - 1].ImagePath;
@@ -1715,7 +1715,7 @@ public class ImageListPanelBase : UserControl, INotifyPropertyChanged
 		{
 			if (!boolean2.CurValue)
 			{
-				((IUserStringData)GetVMModule().Params)["CurrentImagePath"] = ImageList[0].ImagePath;
+				((IUserStringData)GetSevModule().Params)["CurrentImagePath"] = ImageList[0].ImagePath;
 				if (GetRoot()?.FindBaseNodeByName("CurrentImagePath") is ButtonSelecter_ImageList buttonSelecter_ImageList3)
 				{
 					buttonSelecter_ImageList3.CurValueA = ImageList[0].ImagePath;
@@ -1723,7 +1723,7 @@ public class ImageListPanelBase : UserControl, INotifyPropertyChanged
 			}
 			else if (boolean2.CurValue)
 			{
-				((IUserStringData)GetVMModule().Params)["CurrentImagePath"] = ImageList[ImageCount - 1].ImagePath;
+				((IUserStringData)GetSevModule().Params)["CurrentImagePath"] = ImageList[ImageCount - 1].ImagePath;
 				if (GetRoot()?.FindBaseNodeByName("CurrentImagePath") is ButtonSelecter_ImageList buttonSelecter_ImageList4)
 				{
 					buttonSelecter_ImageList4.CurValueA = ImageList[ImageCount - 1].ImagePath;
@@ -1786,15 +1786,15 @@ public class ImageListPanelBase : UserControl, INotifyPropertyChanged
 			string value = ((CommonFileDialog)val).FileName.Trim();
 			try
 			{
-				((IUserStringData)GetVMModule().Params)["AddRpDir"] = value;
-				string text = ((IUserStringData)GetVMModule().Params)["RpRawDir"];
+				((IUserStringData)GetSevModule().Params)["AddRpDir"] = value;
+				string text = ((IUserStringData)GetSevModule().Params)["RpRawDir"];
 				if (Directory.Exists(text))
 				{
 					AddImageByDir(text);
 					UpdateImageListSource();
 				}
 			}
-			catch (VmException ex)
+			catch (SevCoreException ex)
 			{
 				string text2 = AppLocalizationService.GetLang("errCode:") + $"{ex.errorCode:X}" + "\r\n";
 				text2 = text2 + AppLocalizationService.GetLang("errInfo:") + ErrorCodeInfo.GetErrorInfo(ex.errorCode);

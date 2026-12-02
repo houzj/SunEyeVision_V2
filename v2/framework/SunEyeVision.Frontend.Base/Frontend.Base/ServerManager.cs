@@ -56,12 +56,12 @@ public class ServerManager
 		}
 	}
 
-	public List<VmModule> GetAllModules()
+	public List<SevModule> GetAllModules()
 	{
-		List<VmModule> list = new List<VmModule>();
-		foreach (VmProcedure item in VmSolution.Instance.Modules.OfType<VmProcedure>())
+		List<SevModule> list = new List<SevModule>();
+		foreach (SevProcedure item in SevSolution.Instance.Modules.OfType<SevProcedure>())
 		{
-			List<VmModule> list2 = new List<VmModule>();
+			List<SevModule> list2 = new List<SevModule>();
 			item.GetAllModule(list2);
 			list.AddRange(list2);
 		}
@@ -70,7 +70,7 @@ public class ServerManager
 
 	public List<ModuleTagInfoProxy> GetAllModulesForAccess()
 	{
-		List<VmModule> allModules = GetAllModules();
+		List<SevModule> allModules = GetAllModules();
 		return (from p in allModules
 			orderby p.ID
 			select new ModuleTagInfoProxy(p)
@@ -79,9 +79,9 @@ public class ServerManager
 			}).ToList();
 	}
 
-	public string FindProcessName(VmModule m)
+	public string FindProcessName(SevModule m)
 	{
 		object parent = m.Parent;
-		return (parent == null) ? string.Empty : (parent as VmModule).FullName;
+		return (parent == null) ? string.Empty : (parent as SevModule).FullName;
 	}
 }

@@ -47,13 +47,13 @@ public class ModuleInputSelectData : RunParamsSelectData
 
 	public override void GetSubRunParamsTree(Holder module, string[] valueType, ref Dictionary<int, IList<RunParamsBaseNode>> allrunParams, List<RunParamsBaseNode> selectrunParams, List<RunParamsBaseNode> otherSelectedParams, string varType, bool isAllType = true, string searchModuleFilter = "")
 	{
-		if (module.HolderTarget is IVmModule || module.HolderTarget is IVmModuleSet)
+		if (module.HolderTarget is ISevModule || module.HolderTarget is ISevModuleSet)
 		{
-			int moduleid = (int)(module.HolderTarget as VmModule).ID;
+			int moduleid = (int)(module.HolderTarget as SevModule).ID;
 			IList<RunParamsBaseNode> list = new List<RunParamsBaseNode>();
 			if (!allrunParams.ContainsKey(moduleid))
 			{
-				IList inputTreeNode = (module.HolderTarget as VmModule).GetInputTreeNode(valueType, ExceptType);
+				IList inputTreeNode = (module.HolderTarget as SevModule).GetInputTreeNode(valueType, ExceptType);
 				if (inputTreeNode != null && isAllType)
 				{
 					foreach (Holder item2 in inputTreeNode)
@@ -102,11 +102,11 @@ public class ModuleInputSelectData : RunParamsSelectData
 				module.EnumEntrysA = new ObservableCollection<object>(list);
 			}
 		}
-		if (!(module.HolderTarget is IVmModuleSet))
+		if (!(module.HolderTarget is ISevModuleSet))
 		{
 			return;
 		}
-		IEnumerable<Holder> moduleHolderTree = GetModuleHolderTree(module.HolderTarget as VmModuleSet, module, searchModuleFilter);
+		IEnumerable<Holder> moduleHolderTree = GetModuleHolderTree(module.HolderTarget as SevModuleSet, module, searchModuleFilter);
 		foreach (Holder item4 in moduleHolderTree)
 		{
 			GetSubRunParamsTree(item4, valueType, ref allrunParams, selectrunParams, otherSelectedParams, varType, isAllType, searchModuleFilter);

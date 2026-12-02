@@ -194,28 +194,28 @@ public partial class DiagramArea : Control, INotifyPropertyChanged, IComponentCo
 		DiagramArea diagramArea = (DiagramArea)d;
 		object oldValue = e.OldValue;
 		object newValue = e.NewValue;
-		if (newValue != null && newValue is VmProcedureDecorator vmProcedureDecorator)
+		if (newValue != null && newValue is SevProcedureDecorator sevProcedureDecorator)
 		{
-			if (!(vmProcedureDecorator.DecorateSource is IVmProcedure vmProcedure))
+			if (!(sevProcedureDecorator.DecorateSource is ISevProcedure sevProcedure))
 			{
 				return;
 			}
-			if (vmProcedure.CalibrationData != null)
+			if (sevProcedure.CalibrationData != null)
 			{
-				if (vmProcedure.CalibrationData is byte[] data)
+				if (sevProcedure.CalibrationData is byte[] data)
 				{
 					CalibrationGuideData calibrationGuideData = new CalibrationGuideData();
 					calibrationGuideData.loadXml(data);
-					vmProcedure.CalibrationData = calibrationGuideData;
-					calibrationGuideData.Parent = vmProcedure;
+					sevProcedure.CalibrationData = calibrationGuideData;
+					calibrationGuideData.Parent = sevProcedure;
 				}
-				if (vmProcedure.IsBootMode)
+				if (sevProcedure.IsBootMode)
 				{
 					Control guidePageControl = CalibHelper.GetGuidePageControl();
 					if (diagramArea.Guide != null && guidePageControl != null && guidePageControl is IGuidePage)
 					{
 						(guidePageControl as IGuidePage).Owner = diagramArea;
-						(guidePageControl as IGuidePage).CurDiagram = vmProcedureDecorator;
+						(guidePageControl as IGuidePage).CurDiagram = sevProcedureDecorator;
 						for (int i = 0; i < diagramArea.Guide.Children.Count; i++)
 						{
 							if (diagramArea.Guide.Children[i] is IDisposable disposable)
@@ -346,15 +346,15 @@ public partial class DiagramArea : Control, INotifyPropertyChanged, IComponentCo
 
 	private void ConfigParamsCommandExecute(object obj)
 	{
-		VmModuleBaseDecorator obj2 = obj as VmModuleBaseDecorator;
+		SevModuleBaseDecorator obj2 = obj as SevModuleBaseDecorator;
 		if (obj2 == null || !obj2.IsForbidden)
 		{
-			VmModuleBaseDecorator obj3 = obj as VmModuleBaseDecorator;
+			SevModuleBaseDecorator obj3 = obj as SevModuleBaseDecorator;
 			if (obj3 != null && obj3.IsLoadFailed == true)
 			{
-				SevMessageBox.Show(AppLocalizationService.GetLang(((obj as VmModuleBaseDecorator).DecorateSource as IVmModule).ModuleTypeName) + AppLocalizationService.GetLang("Lang_ModuleLoadErr"), MessageButtons.Normal, MessageIcons.Warning);
+				SevMessageBox.Show(AppLocalizationService.GetLang(((obj as SevModuleBaseDecorator).DecorateSource as ISevModule).ModuleTypeName) + AppLocalizationService.GetLang("Lang_ModuleLoadErr"), MessageButtons.Normal, MessageIcons.Warning);
 			}
-			else if (obj is VmGroupDecorator)
+			else if (obj is SevGroupDecorator)
 			{
 				ItemDoubleClick?.Invoke(this, new ObjectEventArgs
 				{
@@ -392,7 +392,7 @@ public partial class DiagramArea : Control, INotifyPropertyChanged, IComponentCo
 	/// </summary>
 	private void UpdateCalibGuide()
 	{
-		if (!(Procedure is VmProcedureDecorator { DecorateSource: IVmProcedure decorateSource } vmProcedureDecorator))
+		if (!(Procedure is SevProcedureDecorator { DecorateSource: ISevProcedure decorateSource } sevProcedureDecorator))
 		{
 			return;
 		}
@@ -411,7 +411,7 @@ public partial class DiagramArea : Control, INotifyPropertyChanged, IComponentCo
 				if (Guide != null && guidePageControl != null && guidePageControl is IGuidePage)
 				{
 					(guidePageControl as IGuidePage).Owner = this;
-					(guidePageControl as IGuidePage).CurDiagram = vmProcedureDecorator;
+					(guidePageControl as IGuidePage).CurDiagram = sevProcedureDecorator;
 					for (int i = 0; i < Guide.Children.Count; i++)
 					{
 						if (Guide.Children[i] is IDisposable disposable)
@@ -477,7 +477,7 @@ public partial class DiagramArea : Control, INotifyPropertyChanged, IComponentCo
 
 	private void btnBootMode_Click(object sender, RoutedEventArgs e)
 	{
-		if (!(Procedure is VmProcedureDecorator { DecorateSource: IVmProcedure decorateSource } vmProcedureDecorator))
+		if (!(Procedure is SevProcedureDecorator { DecorateSource: ISevProcedure decorateSource } sevProcedureDecorator))
 		{
 			return;
 		}
@@ -486,7 +486,7 @@ public partial class DiagramArea : Control, INotifyPropertyChanged, IComponentCo
 		if (Guide != null && guidePageControl != null && guidePageControl is IGuidePage)
 		{
 			(guidePageControl as IGuidePage).Owner = this;
-			(guidePageControl as IGuidePage).CurDiagram = vmProcedureDecorator;
+			(guidePageControl as IGuidePage).CurDiagram = sevProcedureDecorator;
 			for (int i = 0; i < Guide.Children.Count; i++)
 			{
 				if (Guide.Children[i] is IDisposable disposable)
@@ -518,7 +518,7 @@ public partial class DiagramArea : Control, INotifyPropertyChanged, IComponentCo
 
 	private void btnProcessMode_Click(object sender, RoutedEventArgs e)
 	{
-		if (!(Procedure is VmProcedureDecorator { DecorateSource: IVmProcedure decorateSource }))
+		if (!(Procedure is SevProcedureDecorator { DecorateSource: ISevProcedure decorateSource }))
 		{
 			return;
 		}

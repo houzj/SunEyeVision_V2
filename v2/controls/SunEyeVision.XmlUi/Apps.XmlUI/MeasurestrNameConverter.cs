@@ -10,11 +10,11 @@ public class MeasurestrNameConverter : IValueConverter
 {
 	public object Convert(object value, Type targetType, object parameter, CultureInfo culture)
 	{
-		if (!(value is VmModule vmModule))
+		if (!(value is SevModule sevModule))
 		{
 			return Visibility.Collapsed;
 		}
-		switch (vmModule.StrModuleName)
+		switch (sevModule.StrModuleName)
 		{
 		case "IMVSC2CMeasureModu":
 		case "IMVSL2CMeasureModu":

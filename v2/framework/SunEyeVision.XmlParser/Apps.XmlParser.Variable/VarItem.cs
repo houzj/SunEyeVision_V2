@@ -33,9 +33,9 @@ public class VarItem : IVariable
 	{
 		get
 		{
-			if (Owner is VmModule vmModule)
+			if (Owner is SevModule sevModule)
 			{
-				return (vmModule.ID == 13000) ? (AppLocalizationService.GetLang("RunParam_Global") + "." + AppLocalizationService.GetLang(Name)) : (AppLocalizationService.GetLang("RunParam_Local") + "." + AppLocalizationService.GetLang(Name));
+				return (sevModule.ID == 13000) ? (AppLocalizationService.GetLang("RunParam_Global") + "." + AppLocalizationService.GetLang(Name)) : (AppLocalizationService.GetLang("RunParam_Local") + "." + AppLocalizationService.GetLang(Name));
 			}
 			return "";
 		}

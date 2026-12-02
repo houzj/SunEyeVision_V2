@@ -31,7 +31,7 @@ public class ProcedureDelaySetOperation : IOperation
 		NameValueItem parentNode = Executor.GetParentNode<NameValueItem>();
 		try
 		{
-			VmSolution.SetProcedureDelayTime(uint.Parse(parentNode.Value));
+			SevSolution.SetProcedureDelayTime(uint.Parse(parentNode.Value));
 		}
 		catch (Exception)
 		{

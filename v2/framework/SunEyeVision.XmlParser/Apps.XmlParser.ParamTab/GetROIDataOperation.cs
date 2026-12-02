@@ -37,8 +37,8 @@ public class GetROIDataOperation : IOperation
 			Integer integer = Params[0] as Integer;
 			if (owner != null && owner.Owner != null)
 			{
-				VmModule vmModule = owner.Owner as VmModule;
-				((IUserStringData)vmModule.Params)[integer.ComName] = integer.CurValueA.ToString();
+				SevModule sevModule = owner.Owner as SevModule;
+				((IUserStringData)sevModule.Params)[integer.ComName] = integer.CurValueA.ToString();
 				if (Executor.TargetObj is ROISelecter rOISelecter)
 				{
 					rOISelecter.GetParamUnit();

@@ -76,7 +76,7 @@ public abstract class FilterBase : ParamItem, IAccessMode, ISelectable, IGetResu
 
 	private object _value;
 
-	public VmModule Owner { get; set; }
+	public SevModule Owner { get; set; }
 
 	public bool isConstantValue => Owner == null;
 

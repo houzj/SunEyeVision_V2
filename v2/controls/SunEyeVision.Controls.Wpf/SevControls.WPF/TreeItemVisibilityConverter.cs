@@ -16,7 +16,7 @@ public class TreeItemVisibilityConverter : IValueConverter
 		Visibility visibility = Visibility.Visible;
 		if (parameter == null)
 		{
-			if (value is VmIO vmIO && (!vmIO.VisibleInResultTree || !vmIO.Visible))
+			if (value is SevIO sevIO && (!sevIO.VisibleInResultTree || !sevIO.Visible))
 			{
 				visibility = Visibility.Collapsed;
 			}
@@ -25,7 +25,7 @@ public class TreeItemVisibilityConverter : IValueConverter
 		{
 			visibility = Visibility.Hidden;
 			string[] source = VariableManager.GetSupportIO().ToArray();
-			if (value is IVmIO vmIO2 && source.Contains(vmIO2.TypeName) && !(vmIO2.Owner is IVmProcedure))
+			if (value is ISevIO sevIO2 && source.Contains(sevIO2.TypeName) && !(sevIO2.Owner is ISevProcedure))
 			{
 				visibility = Visibility.Visible;
 			}

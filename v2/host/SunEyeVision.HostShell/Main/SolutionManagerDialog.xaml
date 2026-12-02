@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<controls:BaseWindow x:Class="SunEyeVision.HostShell.Main.SolutionManagerDialog" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:controls="clr-namespace:SunEyeVision.Controls;assembly=SunEyeVision.Controls" xmlns:themes="clr-namespace:Microsoft.Windows.Themes;assembly=PresentationFramework.Aero" xmlns:system="clr-namespace:System;assembly=mscorlib" xmlns:Lang="clr-namespace:SunEyeVision.Localization;assembly=SunEyeVision.Localization" xmlns:VMControlsWPF="clr-namespace:SunEyeVision.Controls.Wpf.GlobalUI;assembly=SunEyeVision.Controls.Wpf" xmlns:tools="clr-namespace:SunEyeVision.XmlUi;assembly=SunEyeVision.XmlUi" xmlns:input="clr-namespace:System.Windows.Input;assembly=PresentationCore" x:Name="source" Title="{DynamicResource Lang_SolSet}" Height="448" Width="680">
+<controls:BaseWindow x:Class="SunEyeVision.HostShell.Main.SolutionManagerDialog" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:controls="clr-namespace:SunEyeVision.Controls;assembly=SunEyeVision.Controls" xmlns:themes="clr-namespace:Microsoft.Windows.Themes;assembly=PresentationFramework.Aero" xmlns:system="clr-namespace:System;assembly=mscorlib" xmlns:Lang="clr-namespace:SunEyeVision.Localization;assembly=SunEyeVision.Localization" xmlns:SevControlsWPF="clr-namespace:SunEyeVision.Controls.Wpf.GlobalUI;assembly=SunEyeVision.Controls.Wpf" xmlns:tools="clr-namespace:SunEyeVision.XmlUi;assembly=SunEyeVision.XmlUi" xmlns:input="clr-namespace:System.Windows.Input;assembly=PresentationCore" x:Name="source" Title="{DynamicResource Lang_SolSet}" Height="448" Width="680">
   <Grid Background="#F2F3F5">
     <FrameworkElement.Resources>
       <ResourceDictionary>
@@ -23,7 +23,7 @@
           </Setter>
           <Setter Property="ItemTemplate">
             <Setter.Value>
-              <DataTemplate DataType="VMControlsWPF:GlobalVariableItem">
+              <DataTemplate DataType="SevControlsWPF:GlobalVariableItem">
                 <Grid Margin="0,0,0,6">
                   <FrameworkElement.Resources>
                     <ResourceDictionary>

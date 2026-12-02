@@ -36,7 +36,7 @@ namespace SunEyeVision.Controls.Wpf;
 /// </summary>
 public partial class ParamsConfigWithRenderControlBase : UserControl, IComponentConnector
 {
-	public static readonly DependencyProperty ModuleSourceProperty = DependencyProperty.Register("ModuleSource", typeof(IVmModule), typeof(ParamsConfigWithRenderControlBase), new PropertyMetadata(null, OnModuleSourceChanged));
+	public static readonly DependencyProperty ModuleSourceProperty = DependencyProperty.Register("ModuleSource", typeof(ISevModule), typeof(ParamsConfigWithRenderControlBase), new PropertyMetadata(null, OnModuleSourceChanged));
 
 	/// <summary>
 	/// 参数列表编辑状态属性
@@ -62,11 +62,11 @@ public partial class ParamsConfigWithRenderControlBase : UserControl, IComponent
 	/// <summary>
 	/// 数据源模块
 	/// </summary>
-	public IVmModule ModuleSource
+	public ISevModule ModuleSource
 	{
 		get
 		{
-			return (IVmModule)GetValue(ModuleSourceProperty);
+			return (ISevModule)GetValue(ModuleSourceProperty);
 		}
 		set
 		{
@@ -258,9 +258,9 @@ public partial class ParamsConfigWithRenderControlBase : UserControl, IComponent
 			AlgorithmTabRoot algorithmTabRoot = paramsConfigWithRenderControlBase.GetAlgorithmTabRoot();
 			paramsConfigWithRenderControlBase.RenderControl.AlgorithmItems = algorithmTabRoot;
 			paramsConfigWithRenderControlBase.RenderControl.ROIList = paramsConfigWithRenderControlBase.RenderControl.AlgorithmItems?.ROISelecters.Select((IROISelecter p) => p.ROIList).ToList();
-			if (paramsConfigWithRenderControlBase.ModuleSource is VmModuleSet)
+			if (paramsConfigWithRenderControlBase.ModuleSource is SevModuleSet)
 			{
-				BaseNode source = algorithmTabRoot.FindBaseNodeByName(VmModuleExtern.GroupParamsName);
+				BaseNode source = algorithmTabRoot.FindBaseNodeByName(SevModuleExtern.GroupParamsName);
 				Binding binding = new Binding("SelectedModule")
 				{
 					Source = source
@@ -282,9 +282,9 @@ public partial class ParamsConfigWithRenderControlBase : UserControl, IComponent
 	{
 		if (ParamsConfig.DataContext is AlgorithmTabRoot)
 		{
-			if (((IVmSolution)VmSolution.Instance).IsContinuousSelfExecute)
+			if (((ISevSolution)SevSolution.Instance).IsContinuousSelfExecute)
 			{
-				((IVmSolution)VmSolution.Instance).IsContinuousSelfExecute = false;
+				((ISevSolution)SevSolution.Instance).IsContinuousSelfExecute = false;
 			}
 			RenderControl.AlgorithmItems = null;
 			RenderControl.ROIList = null;
@@ -298,8 +298,8 @@ public partial class ParamsConfigWithRenderControlBase : UserControl, IComponent
 	/// <returns></returns>
 	public long GetBaseHandle()
 	{
-		TempVmSolution.Init();
-		return (long)VmSolution.Instance.BaseHandle;
+		TempSevSolution.Init();
+		return (long)SevSolution.Instance.BaseHandle;
 	}
 
 	/// <summary>
@@ -307,7 +307,7 @@ public partial class ParamsConfigWithRenderControlBase : UserControl, IComponent
 	/// </summary>
 	public void UpdateView()
 	{
-		RenderControl.UpdateVMResultShow();
+		RenderControl.UpdateSevResultShow();
 	}
 
 	/// <summary>
@@ -343,20 +343,20 @@ public partial class ParamsConfigWithRenderControlBase : UserControl, IComponent
 	/// <param name="shape"></param>
 	public IntPtr ImportSol(string path, string password)
 	{
-		VmSolution.Import(path, password);
-		return VmSolution.Instance.BaseHandle;
+		SevSolution.Import(path, password);
+		return SevSolution.Instance.BaseHandle;
 	}
 
 	public void BindParamById(uint Id)
 	{
-		VmModule moduleByID = VmSolution.Instance.GetModuleByID(Id);
+		SevModule moduleByID = SevSolution.Instance.GetModuleByID(Id);
 		if (moduleByID != null)
 		{
 			ModuleSource = moduleByID;
 		}
 	}
 
-	public bool SetBackgroundImage(IVmIO io)
+	public bool SetBackgroundImage(ISevIO io)
 	{
 		return RenderControl.SetBackgroundImage(io);
 	}
@@ -367,10 +367,10 @@ public partial class ParamsConfigWithRenderControlBase : UserControl, IComponent
 	/// <param name="shape"></param>
 	public IntPtr ImportIndependentGroup(string path, string password)
 	{
-		IMVSGroup iMVSGroup = (IMVSGroup)(ModuleSource = VmSolution.LoadIndependentGroup(path, password));
+		IMVSGroup iMVSGroup = (IMVSGroup)(ModuleSource = SevSolution.LoadIndependentGroup(path, password));
 		_independentGro = default;
 		_independentGro.nId = iMVSGroup.ID;
-		_independentGro.pHandle = VmSolution.Instance.BaseHandle;
+		_independentGro.pHandle = SevSolution.Instance.BaseHandle;
 		if (IntPtr.Zero == groupInfoPtr)
 		{
 			groupInfoPtr = Marshal.AllocCoTaskMem(Marshal.SizeOf(_independentGro));
@@ -387,9 +387,9 @@ public partial class ParamsConfigWithRenderControlBase : UserControl, IComponent
 		string moduleName = "IMVSGroup";
 		Assembly assembly = AppDomain.CurrentDomain.GetAssemblies().FirstOrDefault((Assembly p) => string.Equals(p.GetName().Name, moduleName + "Cs"));
 		string text = string.Empty;
-		if (VmSolution.ModulePathList.Keys.Contains(moduleName))
+		if (SevSolution.ModulePathList.Keys.Contains(moduleName))
 		{
-			text = VmSolution.ModulePathList[moduleName];
+			text = SevSolution.ModulePathList[moduleName];
 		}
 		else
 		{
@@ -401,7 +401,7 @@ public partial class ParamsConfigWithRenderControlBase : UserControl, IComponent
 					select p.Name).Contains(moduleName))
 				{
 					text = directoryInfo2.FullName + "\\" + moduleName;
-					VmSolution.ModulePathList.TryAdd(moduleName, text);
+					SevSolution.ModulePathList.TryAdd(moduleName, text);
 					break;
 				}
 			}
@@ -500,8 +500,8 @@ public partial class ParamsConfigWithRenderControlBase : UserControl, IComponent
 			IOwner owner = ParamsConfig.DataContext as AlgorithmTabRoot;
 			if (owner != null && owner.Owner != null)
 			{
-				VmModule vmModule = owner.Owner as VmModule;
-				if (vmModule.StrModuleName == "ShellModule")
+				SevModule sevModule = owner.Owner as SevModule;
+				if (sevModule.StrModuleName == "ShellModule")
 				{
 					ISpecialModuleParamTabVisible specialModuleParamTabVisible = SunEyeVision.UIHelper.Extern.UIHelper.FindAndConvertDataContext<ISpecialModuleParamTabVisible>(this);
 					if (specialModuleParamTabVisible != null)
@@ -522,7 +522,7 @@ public partial class ParamsConfigWithRenderControlBase : UserControl, IComponent
 		catch (Exception ex)
 		{
 			LogHelper.Error(ex.Message + ex.StackTrace);
-			VmException ex2 = new VmException(-536870911);
+			SevCoreException ex2 = new SevCoreException(-536870911);
 			throw ex2;
 		}
 		return list;
@@ -534,13 +534,13 @@ public partial class ParamsConfigWithRenderControlBase : UserControl, IComponent
 		{
 			if (string.IsNullOrEmpty(tabName))
 			{
-				throw new VmException(-536870911);
+				throw new SevCoreException(-536870911);
 			}
 			IOwner owner = ParamsConfig.DataContext as AlgorithmTabRoot;
 			if (owner != null && owner.Owner != null)
 			{
-				VmModule vmModule = owner.Owner as VmModule;
-				if (vmModule.StrModuleName == "ShellModule")
+				SevModule sevModule = owner.Owner as SevModule;
+				if (sevModule.StrModuleName == "ShellModule")
 				{
 					ISpecialModuleParamTabVisible specialModuleParamTabVisible = SunEyeVision.UIHelper.Extern.UIHelper.FindAndConvertDataContext<ISpecialModuleParamTabVisible>(this);
 					if (specialModuleParamTabVisible != null)
@@ -548,7 +548,7 @@ public partial class ParamsConfigWithRenderControlBase : UserControl, IComponent
 						List<string> paramTabNames = specialModuleParamTabVisible.GetParamTabNames();
 						if (!paramTabNames.Contains(tabName))
 						{
-							throw new VmException(-536870911);
+							throw new SevCoreException(-536870911);
 						}
 						specialModuleParamTabVisible.SetParamTabVisible(tabName, isVisible);
 					}
@@ -558,7 +558,7 @@ public partial class ParamsConfigWithRenderControlBase : UserControl, IComponent
 			Tab tab = (ParamsConfig.DataContext as AlgorithmTabRoot)?.Tabs.OfType<Tab>().ToList().FirstOrDefault((Tab p) => AppLocalizationService.GetLang(p.Name) == tabName);
 			if (tab == null)
 			{
-				throw new VmException(-536870911);
+				throw new SevCoreException(-536870911);
 			}
 			tab.IsVisible = isVisible;
 			int value = ((ParamsConfig.DataContext as AlgorithmTabRoot)?.Tabs.IndexOf(tab)).Value;
@@ -627,7 +627,7 @@ public partial class ParamsConfigWithRenderControlBase : UserControl, IComponent
 	/// </summary>
 	/// <param name="module"></param>
 	/// <param name="status"></param>
-	public void SetModuleAndStatusForRender(IVmModule module, RenderSatus status)
+	public void SetModuleAndStatusForRender(ISevModule module, RenderSatus status)
 	{
 		RenderControl.SetModuleAndStatusForRender(module, status);
 	}

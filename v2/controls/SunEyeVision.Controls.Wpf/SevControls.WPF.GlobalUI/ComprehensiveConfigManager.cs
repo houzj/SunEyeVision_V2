@@ -29,7 +29,7 @@ public class ComprehensiveConfigManager
 		TabWinBase solutionTabWin = GetSolutionTabWin();
 		if (solutionTabWin != null)
 		{
-			solutionTabWin.ParamsConfig = VmSolution.Instance.Params;
+			solutionTabWin.ParamsConfig = SevSolution.Instance.Params;
 			solutionTabWin.ShowInTaskbar = true;
 			ElementHost.EnableModelessKeyboardInterop(solutionTabWin);
 			solutionTabWin.ShowDialog();
@@ -38,8 +38,8 @@ public class ComprehensiveConfigManager
 
 	private static TabWinBase GetSolutionTabWin()
 	{
-		string moduleName = VmSolution.Instance.StrModuleName;
-		VmModuleSet.LoadModuleDLL(moduleName);
+		string moduleName = SevSolution.Instance.StrModuleName;
+		SevModuleSet.LoadModuleDLL(moduleName);
 		Assembly assembly = AppDomain.CurrentDomain.GetAssemblies().FirstOrDefault((Assembly p) => string.Equals(p.GetName().Name, moduleName + "Control"));
 		if (assembly != null)
 		{

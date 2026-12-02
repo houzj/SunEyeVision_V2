@@ -35,7 +35,7 @@
   <!--帮助-->
   <sys:String x:Key="Lang_HelpDoc">帮助文档</sys:String>
   <sys:String x:Key="Lang_OnlineHelpDoc">帮助文档（在线）</sys:String>
-  <sys:String x:Key="Lang_LearnVM">学习SunEyeVision.Host</sys:String>
+  <sys:String x:Key="Lang_LearnSev">学习SunEyeVision.Host</sys:String>
   <sys:String x:Key="Lang_VerInfo">版本信息</sys:String>
   <sys:String x:Key="Lang_MoreInfo">更多支持</sys:String>
   <sys:String x:Key="Lang_WecPage">打开欢迎页</sys:String>
@@ -323,7 +323,7 @@
   <sys:String x:Key="Lang_ImageShowError">图像显示异常</sys:String>
   <sys:String x:Key="Lang_SolManagerMaxNum">方案数目超出限制</sys:String>
   <sys:String x:Key="Lang_ParamSetFail">参数设置失败！</sys:String>
-  <sys:String x:Key="Lang_VMRepeatStart">SunEyeVision.Host启动失败，检测到相同进程！</sys:String>
+  <sys:String x:Key="Lang_SevRepeatStart">SunEyeVision.Host启动失败，检测到相同进程！</sys:String>
   <sys:String x:Key="Lang_ServerNoExist">检测到服务异常关闭，程序即将退出！</sys:String>
   <sys:String x:Key="错误提示">错误提示</sys:String>
   <sys:String x:Key="基准点创建失败!">基准点创建失败，原因:参数[输入图像]未配置!</sys:String>
@@ -6181,8 +6181,8 @@
   <sys:String x:Key="Lang_CopyFailed">复制失败</sys:String>
   <sys:String x:Key="样本移至...">样本移至...</sys:String>
   <sys:String x:Key="Lang_OutputConfig">输出配置</sys:String>
-  <sys:String x:Key="RunParam_Hikvision_I Calibration Board">海康I型标定板</sys:String>
-  <sys:String x:Key="RunParam_Hikvision_II Calibration Board">海康II型标定板</sys:String>
+  <sys:String x:Key="RunParam_Sev_I Calibration Board">海康I型标定板</sys:String>
+  <sys:String x:Key="RunParam_Sev_II Calibration Board">海康II型标定板</sys:String>
   <sys:String x:Key="标签已满">标签已满</sys:String>
   <sys:String x:Key="标签类已满">标签类已满</sys:String>
   <sys:String x:Key="IOControllerType">控制器型号</sys:String>
@@ -7502,7 +7502,7 @@
   <sys:String x:Key="平滑系数">平滑系数</sys:String>
   <sys:String x:Key="ThresholdType">阈值类型</sys:String>
   <sys:String x:Key="RunParam_Channel Brightness">通道亮度</sys:String>
-  <sys:String x:Key="Lang_VmModuleProxyUserAbnormal">代理进程启动用户与当前进程不一致，请尝试重启代理进程（通过任务栏托盘退出后重启）</sys:String>
+  <sys:String x:Key="Lang_SevModuleProxyUserAbnormal">代理进程启动用户与当前进程不一致，请尝试重启代理进程（通过任务栏托盘退出后重启）</sys:String>
   <sys:String x:Key="Lang_ModelFileFilter">模型文件|*.bin</sys:String>
   <sys:String x:Key="Generating">生成中</sys:String>
   <sys:String x:Key="Lang_ModelFile">模型文件</sys:String>
@@ -7972,7 +7972,7 @@
   <sys:String x:Key="Lang_CheckImageEmptyTip">图像数据为空，不支持叠加显示。</sys:String>
   <sys:String x:Key="输入输出数量超出最大限制！">输入输出数量超出最大限制！</sys:String>
   <sys:String x:Key="Lang_SendInterval(ms)">发送间隔(ms)</sys:String>
-  <sys:String x:Key="hik_Standard">自研定位</sys:String>
+  <sys:String x:Key="sev_Standard">自研定位</sys:String>
   <sys:String x:Key="Lang_OverwriteGalleryFileAsk">覆盖原有Gallery文件，是否继续？</sys:String>
   <sys:String x:Key="Lang_EmptyFolder">空文件夹</sys:String>
   <sys:String x:Key="Lang_NoImageOrRegisterLimit">无可注册图像或注册图像已达上限</sys:String>
@@ -8035,7 +8035,7 @@
   <sys:String x:Key="RunParam_15415">支持15415标准</sys:String>
   <sys:String x:Key="VerifyMode_Type">评级模式</sys:String>
   <sys:String x:Key="ISO_Mode">ISO模式</sys:String>
-  <sys:String x:Key="HIK_Mode">HIK模式</sys:String>
+  <sys:String x:Key="SEV_Mode">SEV模式</sys:String>
   <sys:String x:Key="Module Status:{0} area:{1}">模块状态:{0} 面积:{1}</sys:String>
   <sys:String x:Key="CurCornersPointNum:{0}ObjCornersPointNum:{1}ProCornersPointNum:{2}kx:{3}ky:{4}MapError:{5}Calib1:{6}Calib2:{7}">当前角点数:{0}目标角点数:{1}映射角点数:{2}X方向比例:{3}Y方向比例:{4}映射误差:{5}图像1标定状态:{6}图像2标定状态:{7}</sys:String>
   <sys:String x:Key="Sort Text Line">文本行排序</sys:String>
@@ -9934,7 +9934,7 @@
   <sys:String x:Key="QueryModuleIDFailedTip">查询失败，请确认模块ID是否正确</sys:String>
   <sys:String x:Key="Rate">下采样率</sys:String>
   <sys:String x:Key="Lang_DevlopmentAndRunBackground">二次开发程序已启动，关闭软件时请选择软件在后台运行</sys:String>
-  <sys:String x:Key="Lang_ReStartVM">重启后高级设置修改生效，注意提前保存方案，是否重启?</sys:String>
+  <sys:String x:Key="Lang_ReStartSev">重启后高级设置修改生效，注意提前保存方案，是否重启?</sys:String>
   <sys:String x:Key="ModuStatus:{0},CalibStatus{1},TransWorldError:{2},RotWorldError{3},CalibProgress:{4}/{5}">模块状态:{0},标定状态{1},平移估计真实误差:{2},旋转真实平均误差{3},标定进度:{4}/{5}</sys:String>
   <sys:String x:Key="请选择设备">请选择设备！</sys:String>
   <sys:String x:Key="开始采集成功">开始采集成功</sys:String>
@@ -10809,8 +10809,8 @@
   <sys:String x:Key="Fast">快速</sys:String>
   <sys:String x:Key="Lang_DataofLastestRunTimes">最新执行数据条数</sys:String>
   <sys:String x:Key="RunParam_By Image">按图像</sys:String>
-  <sys:String x:Key="RunParam_Hikvision_IV2 Calibration Board">海康扩展I型标定板</sys:String>
-  <sys:String x:Key="RunParam_Hikvision_IIV2 Calibration Board">海康扩展II型标定板</sys:String>
+  <sys:String x:Key="RunParam_Sev_IV2 Calibration Board">海康扩展I型标定板</sys:String>
+  <sys:String x:Key="RunParam_Sev_IIV2 Calibration Board">海康扩展II型标定板</sys:String>
   <sys:String x:Key="Lang_CacheDataLimits">数据记录模块缓存数据超限</sys:String>
   <sys:String x:Key="Lang_CacheDataNull">数据记录模块缓存数据为空</sys:String>
   <sys:String x:Key="请输入搜索条件">请输入搜索条件</sys:String>
@@ -10885,16 +10885,16 @@
   <sys:String x:Key="RunParam_GrayProjVertFeature">垂直投影</sys:String>
   <sys:String x:Key="GrayHis">灰度直方图</sys:String>
   <sys:String x:Key="RunParam_GrayHis">灰度直方图</sys:String>
-  <sys:String x:Key="SvmMaxIter">最大迭代次数</sys:String>
-  <sys:String x:Key="RunParam_SvmMaxIter">最大迭代次数</sys:String>
-  <sys:String x:Key="SvmEsp">最小迭代误差</sys:String>
-  <sys:String x:Key="RunParam_SvmEsp">最小迭代误差</sys:String>
-  <sys:String x:Key="Svm minimum iteration error">SVM最小迭代误差</sys:String>
-  <sys:String x:Key="SVM Max Iteration Times">SVM 最大迭代次数</sys:String>
+  <sys:String x:Key="SsevMaxIter">最大迭代次数</sys:String>
+  <sys:String x:Key="RunParam_SsevMaxIter">最大迭代次数</sys:String>
+  <sys:String x:Key="SsevEsp">最小迭代误差</sys:String>
+  <sys:String x:Key="RunParam_SsevEsp">最小迭代误差</sys:String>
+  <sys:String x:Key="Ssev minimum iteration error">SSev最小迭代误差</sys:String>
+  <sys:String x:Key="SSev Max Iteration Times">SSev 最大迭代次数</sys:String>
   <sys:String x:Key="ClassifyType">分类器类型</sys:String>
   <sys:String x:Key="RunParam_ClassifyType">分类器类型</sys:String>
-  <sys:String x:Key="SVM">SVM分类器</sys:String>
-  <sys:String x:Key="RunParam_SVM">SVM分类器</sys:String>
+  <sys:String x:Key="SSev">SSev分类器</sys:String>
+  <sys:String x:Key="RunParam_SSev">SSev分类器</sys:String>
   <sys:String x:Key="RF">RF分类器</sys:String>
   <sys:String x:Key="RunParam_RF">RF分类器</sys:String>
   <sys:String x:Key="GrayEntropyFeature">灰度能量</sys:String>
@@ -11658,7 +11658,7 @@
   <sys:String x:Key="Lang_GPUToolTip" xml:space="preserve">
   锁频功能是将GPU主频锁住，减少GPU模块耗时波动，设置成100%将使使频锁在最高值，设成80%将使频率锁在最高值的80%，
   百分比越高模块运行效率越高，但是功耗也越高，长时间运行在最高频率有减少显卡寿命的风险，用户可根据需求设置，
-  VM软件退出将自动解除锁频。
+  Sev软件退出将自动解除锁频。
   </sys:String>
   <sys:String x:Key="Lang_EdgeLearningDeleteCategoryAndModelTip">删除此标签类别将清空模型数据，确定删除吗？</sys:String>
   <sys:String x:Key="Similaritys Check">相似度判断</sys:String>

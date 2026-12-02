@@ -75,8 +75,8 @@ public class SpecRefOutputTypeHiddenOperation : IOperation
 				uniformGridCheck.CurValueA = true;
 				if (owner != null && owner.Owner != null)
 				{
-					VmModule vmModule = owner.Owner as VmModule;
-					((IUserStringData)vmModule.Params)[uniformGridCheck.ComName] = "true";
+					SevModule sevModule = owner.Owner as SevModule;
+					((IUserStringData)sevModule.Params)[uniformGridCheck.ComName] = "true";
 				}
 			}
 			else
@@ -107,8 +107,8 @@ public class SpecRefOutputTypeHiddenOperation : IOperation
 				uniformGridCheck.CurValueA = true;
 				if (owner != null && owner.Owner != null)
 				{
-					VmModule vmModule2 = owner.Owner as VmModule;
-					((IUserStringData)vmModule2.Params)[uniformGridCheck.ComName] = "true";
+					SevModule sevModule2 = owner.Owner as SevModule;
+					((IUserStringData)sevModule2.Params)[uniformGridCheck.ComName] = "true";
 				}
 			}
 		}

@@ -15,7 +15,7 @@ namespace SunEyeVision.Core;
 /// </summary>
 public class UserData : IUserData
 {
-	public VmModule Parent;
+	public SevModule Parent;
 
 	public bool isUsedForDynamicUIParam;
 
@@ -36,7 +36,7 @@ public class UserData : IUserData
 				LogHelper.Info($"获取userdata模块ID名为{Parent.ID} {Parent.Name},key为{key}");
 				return GetUIParamValue(key);
 			}
-			catch (VmException ex)
+			catch (SevCoreException ex)
 			{
 				LogHelper.Error(ex.errorMessage);
 				throw ex;
@@ -44,7 +44,7 @@ public class UserData : IUserData
 			catch (Exception ex2)
 			{
 				LogHelper.Error(ex2.Message);
-				throw VmSolution.GetVmException(ex2);
+				throw SevSolution.GetSevException(ex2);
 			}
 		}
 		set
@@ -180,10 +180,10 @@ public class UserData : IUserData
 		(unRedoParams.Dispatcher as Dispatcher).Invoke(() =>
 		{
 			UnRedo_UserData unRedo_UserData = data;
-			object obj = VmSolution.Instance[unRedo_UserData.ModuleFullName];
+			object obj = SevSolution.Instance[unRedo_UserData.ModuleFullName];
 			if (obj != null)
 			{
-				(obj as VmModule).SetUserData(unRedo_UserData.PropertyKey, unRedo_UserData.OldValue, data.IsEnd);
+				(obj as SevModule).SetUserData(unRedo_UserData.PropertyKey, unRedo_UserData.OldValue, data.IsEnd);
 			}
 		});
 	}
@@ -193,17 +193,17 @@ public class UserData : IUserData
 		(unRedoParams.Dispatcher as Dispatcher).Invoke(() =>
 		{
 			UnRedo_UserData unRedo_UserData = data;
-			object obj = VmSolution.Instance[unRedo_UserData.ModuleFullName];
+			object obj = SevSolution.Instance[unRedo_UserData.ModuleFullName];
 			if (obj != null)
 			{
-				(obj as VmModule).SetUserData(unRedo_UserData.PropertyKey, unRedo_UserData.NewValue, data.IsEnd);
+				(obj as SevModule).SetUserData(unRedo_UserData.PropertyKey, unRedo_UserData.NewValue, data.IsEnd);
 			}
 		});
 	}
 
 	internal void UserData_Update(UnRedo_UserData data)
 	{
-		object newValue = ((VmModule)VmSolution.Instance[data.ModuleFullName])?.GetAllUserData();
+		object newValue = ((SevModule)SevSolution.Instance[data.ModuleFullName])?.GetAllUserData();
 		data.NewValue = newValue;
 	}
 }

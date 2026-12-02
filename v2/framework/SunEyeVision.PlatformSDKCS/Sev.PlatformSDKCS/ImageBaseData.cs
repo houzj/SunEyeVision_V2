@@ -42,7 +42,7 @@ public class ImageBaseData : ImageBaseData_Base, IImageData
 	/// <summary>
 	/// 共享内存管理 用于二次开发浅拷贝模式 获取指针给ImageDataPtr
 	/// </summary>
-	private SharedMemoryItemVM sharedMemObj = null;
+	private SharedMemoryItemSev sharedMemObj = null;
 
 	int IImageData.Width => Width;
 
@@ -84,7 +84,7 @@ public class ImageBaseData : ImageBaseData_Base, IImageData
 
 	/// <summary>
 	/// 图像像素格式
-	/// 使用VMPixelFormat枚举,灰度图:VMPixelFormat.VM_PIXEL_MONO_08,彩色图:VMPixelFormat.VM_PIXEL_RGB24_C3
+	/// 使用SevPixelFormat枚举,灰度图:SevPixelFormat.Sev_PIXEL_MONO_08,彩色图:SevPixelFormat.Sev_PIXEL_RGB24_C3
 	/// </summary>
 	public int Pixelformat { get; set; }
 
@@ -166,7 +166,7 @@ public class ImageBaseData : ImageBaseData_Base, IImageData
 		}
 	}
 
-	internal SharedMemoryItemVM SharedMemObj
+	internal SharedMemoryItemSev SharedMemObj
 	{
 		get
 		{
@@ -192,7 +192,7 @@ public class ImageBaseData : ImageBaseData_Base, IImageData
 	/// <param name="dataLen">图像数据长度</param>
 	/// <param name="width">宽度</param>
 	/// <param name="height">高度</param>
-	/// <param name="pixelformat">图像格式:使用VMPixelFormat枚举</param>
+	/// <param name="pixelformat">图像格式:使用SevPixelFormat枚举</param>
 	public ImageBaseData(byte[] imageData, uint dataLen, int width, int height, int pixelformat)
 	{
 		ImageData = imageData;
@@ -210,7 +210,7 @@ public class ImageBaseData : ImageBaseData_Base, IImageData
 	/// <param name="width">宽度</param>
 	/// <param name="height">高度</param>
 	/// <param name="pixelformat">图像格式</param>
-	public ImageBaseData(byte[] imageData, uint dataLen, int width, int height, VMPixelFormat pixelformat)
+	public ImageBaseData(byte[] imageData, uint dataLen, int width, int height, SevPixelFormat pixelformat)
 	{
 		ImageData = imageData;
 		DataLen = dataLen;
@@ -227,7 +227,7 @@ public class ImageBaseData : ImageBaseData_Base, IImageData
 	/// <param name="width">宽度</param>
 	/// <param name="height">高度</param>
 	/// <param name="pixelformat">图像格式</param>
-	public ImageBaseData(IntPtr imageData, uint dataLen, int width, int height, VMPixelFormat pixelformat)
+	public ImageBaseData(IntPtr imageData, uint dataLen, int width, int height, SevPixelFormat pixelformat)
 	{
 		ImageDataPtr = imageData;
 		DataLen = dataLen;
@@ -310,7 +310,7 @@ public class ImageBaseData : ImageBaseData_Base, IImageData
 	/// <param name="bmpPixelFormat">BMP图片的格式</param>
 	/// <param name="vmPixelFormat">VM图片的格式</param>
 	/// <returns>Bitmap图片</returns>
-	private static Bitmap ByteToBitmap(IntPtr data, int width, int height, PixelFormat bmpPixelFormat, int vmPixelFormat)
+	private static Bitmap ByteToBitmap(IntPtr data, int width, int height, PixelFormat bmpPixelFormat, int sevPixelFormat)
 	{
 		if (PixelFormat.Format8bppIndexed == bmpPixelFormat)
 		{
@@ -318,9 +318,9 @@ public class ImageBaseData : ImageBaseData_Base, IImageData
 		}
 		if (PixelFormat.Format24bppRgb == bmpPixelFormat)
 		{
-			return ByteToRgbBitmap(data, width, height, vmPixelFormat);
+			return ByteToRgbBitmap(data, width, height, sevPixelFormat);
 		}
-		throw new VmException(-536870905);
+		throw new SevCoreException(-536870905);
 	}
 
 	/// <summary>
@@ -367,14 +367,14 @@ public class ImageBaseData : ImageBaseData_Base, IImageData
 	/// <param name="width">图片的宽度</param>
 	/// <param name="height">图片的高度</param>
 	/// <returns>Bitmap图片</returns>
-	private unsafe static Bitmap ByteToRgbBitmap(IntPtr data, int width, int height, int vmPixelFormat)
+	private unsafe static Bitmap ByteToRgbBitmap(IntPtr data, int width, int height, int sevPixelFormat)
 	{
 		Bitmap bitmap = new Bitmap(width, height, PixelFormat.Format24bppRgb);
 		BitmapData bitmapData = bitmap.LockBits(new Rectangle(0, 0, width, height), ImageLockMode.WriteOnly, PixelFormat.Format24bppRgb);
 		int num = bitmapData.Stride - width * 3;
 		byte* ptr = (byte*)data.ToPointer();
 		byte* ptr2 = (byte*)bitmapData.Scan0.ToPointer();
-		if (35127316 == vmPixelFormat)
+		if (35127316 == sevPixelFormat)
 		{
 			for (int i = 0; i < height; i++)
 			{
@@ -486,7 +486,7 @@ public class ImageBaseData : ImageBaseData_Base, IImageData
 			if (bitmap.PixelFormat != PixelFormat.Format24bppRgb)
 			{
 				bitmap.UnlockBits(bitmapData);
-				throw new VmException(-536870905);
+				throw new SevCoreException(-536870905);
 			}
 			int width2 = bitmapData.Width;
 			int height2 = bitmapData.Height;

@@ -98,10 +98,10 @@ internal static class Program
 			throw new Exception("权限配置异常");
 		}
 		LogHelper.Info("GetSolutionTakeState");
-		if (!VmSolution.GetSolutionTakeState())
+		if (!SevSolution.GetSolutionTakeState())
 		{
 			LogHelper.Info("StartNewInstance");
-			VmSolution.StartNewInstance();
+			SevSolution.StartNewInstance();
 		}
 		Ioc.Set<IApplicationOperation>(new ApplicationOperation());
 	}
@@ -141,10 +141,10 @@ internal static class Program
 	{
 		ServerManager.Instance.InitServer(TitleMenueItemData.GetToolFunctionSources);
 		LogHelper.Info("GetSolutionTakeState");
-		if (!VmSolution.GetSolutionTakeState())
+		if (!SevSolution.GetSolutionTakeState())
 		{
 			LogHelper.Info("StartNewInstance");
-			VmSolution.StartNewInstance();
+			SevSolution.StartNewInstance();
 		}
 	}
 
@@ -175,7 +175,7 @@ internal static class Program
 		}
 		LogHelper.Info("AppAfterStart-------mid");
 		AccessUser loginUser = CodeManager.GetInstance().GetLoginUser();
-		if (!flag && GuideHelper.IsGuideWindowShow() && !SystemConfigManager.IsAutoLoad() && !IsSdkMode() && !((IVmSolution)VmSolution.Instance).IsTakeOver && (int)loginUser != 3)
+		if (!flag && GuideHelper.IsGuideWindowShow() && !SystemConfigManager.IsAutoLoad() && !IsSdkMode() && !((ISevSolution)SevSolution.Instance).IsTakeOver && (int)loginUser != 3)
 		{
 			LogHelper.Info("AppAfterStart-------GuideWindow---begin");
 			GuideWindow win = null;
@@ -191,19 +191,19 @@ internal static class Program
 		SoftWareData.SetAutoLaunchAccess();
 		MainData.IsNormalMode = int.Parse(ConfigurationHelper.GetConfig("RunningMode")) != 1;
 		string config = ConfigurationHelper.GetConfig("IsIgnoreGlobalModule");
-		((IVmSolution)VmSolution.Instance).IsIgnoreGlobalModule = config == null || config == "1";
+		((ISevSolution)SevSolution.Instance).IsIgnoreGlobalModule = config == null || config == "1";
 		// 原件此处初始化 FrontendUI.Design.Helper.SolutionFileHelper（原厂 .sol 方案文件读写入口）。
 		// v2 方案文件按自有 JSON 结构持久化，不接入 FrontendUI.Design，故不执行该初始化。
-		((IVmSolution)VmSolution.Instance).IsClearLastExecuteResult = SystemConfigManager.Instance.IsClearLastExecuteResult;
+		((ISevSolution)SevSolution.Instance).IsClearLastExecuteResult = SystemConfigManager.Instance.IsClearLastExecuteResult;
 		ImageViewBox.IsDirectDownSampling = SystemConfigManager.Instance.IsDirectDownSampling;
-		VmSolution.IsCallBackCacheEnable = SystemConfigManager.Instance.IsCallBackCacheEnable;
-		if (VmSolution.IsCallBackCacheEnable)
+		SevSolution.IsCallBackCacheEnable = SystemConfigManager.Instance.IsCallBackCacheEnable;
+		if (SevSolution.IsCallBackCacheEnable)
 		{
-			VmSolution.ExpandCallBackQueueLength(SystemConfigManager.Instance.CallBackQueueLength);
+			SevSolution.ExpandCallBackQueueLength(SystemConfigManager.Instance.CallBackQueueLength);
 		}
 		else
 		{
-			VmSolution.ShutDownCallBackQueue();
+			SevSolution.ShutDownCallBackQueue();
 		}
 		LogHelper.Info("AppAfterStart-------end");
 	}
@@ -313,7 +313,7 @@ internal static class Program
 		return false;
 	}
 
-	public static void StartupVmFrontendWindowOnLinux()
+	public static void StartupSevFrontendWindowOnLinux()
 	{
 		MainData.IsShowProgressMask = false;
 		if (!RemoteOperate.IsRemoteMode || ConfigurationHelper.GetConfig("IsRunBackground") == "1")
@@ -328,7 +328,7 @@ internal static class Program
 		string config = ConfigurationHelper.GetConfig("ServerSetting");
 		if (config != null)
 		{
-			int num = ServerSDKAPI.StartupVmFrontendWindowOnLinux(config);
+			int num = ServerSDKAPI.StartupSevFrontendWindowOnLinux(config);
 			LogHelper.Info("ServerSDKAPI.StartupVmFrontendWindowOnLinux返回值：" + $"0x{num:x2}");
 			if (num != 0)
 			{

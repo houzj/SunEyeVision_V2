@@ -49,8 +49,8 @@ public class OpenFileForCalibDialog : OpenFileDialog, ISubInfo
 			}
 			try
 			{
-				VmModule vmModule = GetVmModule();
-				if (vmModule != null)
+				SevModule sevModule = GetSevModule();
+				if (sevModule != null)
 				{
 					if (IsSub)
 					{
@@ -61,7 +61,7 @@ public class OpenFileForCalibDialog : OpenFileDialog, ISubInfo
 						_SubData.CurValueA = null;
 						GetParamUnit();
 					}
-					vmModule.UserData["@" + ComName] = StringUtil.UTF8GetBytesPadZero(IsSub.ToString());
+					sevModule.UserData["@" + ComName] = StringUtil.UTF8GetBytesPadZero(IsSub.ToString());
 				}
 			}
 			catch (Exception ex)
@@ -115,10 +115,10 @@ public class OpenFileForCalibDialog : OpenFileDialog, ISubInfo
 				setter2.CreatOperateInstance();
 				_SubData.Initers.Add(setter2);
 				_SubData.SetParentNode(this);
-				VmModule vmModule = GetVmModule();
-				if (vmModule != null)
+				SevModule sevModule = GetSevModule();
+				if (sevModule != null)
 				{
-					string moduleParamBinding = vmModule.ParamSubManager.GetModuleParamBinding(ComName);
+					string moduleParamBinding = sevModule.ParamSubManager.GetModuleParamBinding(ComName);
 					_SubData.SetPropertyValueByNameNotrigger("CurValueA", moduleParamBinding);
 				}
 			}
@@ -134,10 +134,10 @@ public class OpenFileForCalibDialog : OpenFileDialog, ISubInfo
 						{
 							text = text.Remove(num);
 						}
-						VmModule vmModule2 = GetVmModule();
-						if (vmModule2 != null)
+						SevModule sevModule2 = GetSevModule();
+						if (sevModule2 != null)
 						{
-							VmIO ioByPathFromAround = vmModule2.GetIoByPathFromAround(text);
+							SevIO ioByPathFromAround = sevModule2.GetIoByPathFromAround(text);
 							if (ioByPathFromAround == null)
 							{
 								_SubData.CurValueA = null;
@@ -193,7 +193,7 @@ public class OpenFileForCalibDialog : OpenFileDialog, ISubInfo
 		}
 		try
 		{
-			byte[] array = GetVmModule()?.UserData["@" + ComName];
+			byte[] array = GetSevModule()?.UserData["@" + ComName];
 			if (array != null)
 			{
 				string value = StringUtil.UTF8GetString(array);
@@ -230,8 +230,8 @@ public class OpenFileForCalibDialog : OpenFileDialog, ISubInfo
 	{
 		if (isRemoteMode())
 		{
-			IVmModule vmModule = (GetTopBaseNode() as AlgorithmTabRoot).Owner as IVmModule;
-			FileInitDirectory = ConfigurationHelper.INIGetDefaultOpenRemotePath(vmModule?.ModuleDir);
+			ISevModule sevModule = (GetTopBaseNode() as AlgorithmTabRoot).Owner as ISevModule;
+			FileInitDirectory = ConfigurationHelper.INIGetDefaultOpenRemotePath(sevModule?.ModuleDir);
 			SunEyeVision.DirectoryBrowser.OpenFileDialog openFileDialog = new SunEyeVision.DirectoryBrowser.OpenFileDialog
 			{
 				Filter = FilterName,
@@ -246,7 +246,7 @@ public class OpenFileForCalibDialog : OpenFileDialog, ISubInfo
 					string curValueA = openFileDialog.FileNames.First();
 					CurValueA = curValueA;
 					string directoryName = openFileDialog.GetDirectoryName();
-					ConfigurationHelper.INISetDefaultOpenRemotePath(directoryName, vmModule?.ModuleDir);
+					ConfigurationHelper.INISetDefaultOpenRemotePath(directoryName, sevModule?.ModuleDir);
 				}
 				return;
 			}
@@ -260,8 +260,8 @@ public class OpenFileForCalibDialog : OpenFileDialog, ISubInfo
 		openFileDialog2.CheckFileExists = false;
 		openFileDialog2.CheckPathExists = true;
 		openFileDialog2.Filter = FilterName;
-		IVmModule vmModule2 = (GetTopBaseNode() as AlgorithmTabRoot).Owner as IVmModule;
-		FileInitDirectory = ConfigurationHelper.INIGetDefaultOpenPath(vmModule2?.ModuleDir);
+		ISevModule sevModule2 = (GetTopBaseNode() as AlgorithmTabRoot).Owner as ISevModule;
+		FileInitDirectory = ConfigurationHelper.INIGetDefaultOpenPath(sevModule2?.ModuleDir);
 		if (FileInitDirectory != null)
 		{
 			openFileDialog2.InitialDirectory = FileInitDirectory;
@@ -272,7 +272,7 @@ public class OpenFileForCalibDialog : OpenFileDialog, ISubInfo
 			{
 				CurValueA = null;
 				string path = (CurValueA = openFileDialog2.FileName);
-				ConfigurationHelper.INISetDefaultOpenPath(Path.GetDirectoryName(path), vmModule2?.ModuleDir);
+				ConfigurationHelper.INISetDefaultOpenPath(Path.GetDirectoryName(path), sevModule2?.ModuleDir);
 			}
 		}
 		catch (Exception ex2)
@@ -317,7 +317,7 @@ public class OpenFileForCalibDialog : OpenFileDialog, ISubInfo
 			{
 				text = text.Substring(0, num);
 			}
-			if (ServerSDKAPI.FtpCheckFileName(CVmObjectBase.mhandle, text))
+			if (ServerSDKAPI.FtpCheckFileName(CSevObjectBase.mhandle, text))
 			{
 				SevMessageBox.Show(AppLocalizationService.GetLang("Lang_FileOpenFail"), MessageIcons.Error);
 				LogHelper.Error("文件" + text + "不存在");

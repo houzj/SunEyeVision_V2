@@ -50,7 +50,7 @@ public class ApplicationOperation : IApplicationOperation
 		RunSyncWithEvent(() =>
 		{
 			LogHelper.Info("SDK destroy handle start.");
-			VmSolution.Instance.Dispose(isRunBackground);
+			SevSolution.Instance.Dispose(isRunBackground);
 			isDispose = true;
 			LogHelper.Info("SDK destroy handle end.");
 		});

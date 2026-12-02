@@ -118,7 +118,7 @@ public class RunParamsBaseNode : IOutputTree, IPropertyChanged, INotifyPropertyC
 		{
 			if (TargetObject is NameValueItem nameValueItem)
 			{
-				return nameValueItem.GetVmModule()?.ID;
+				return nameValueItem.GetSevModule()?.ID;
 			}
 			if (TargetObject is DynamicIO { IoDataSource: var ioDataSource })
 			{

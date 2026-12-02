@@ -817,7 +817,7 @@ public class LightSourceDevice : INotifyPropertyChanged
 	{
 		Guid = SunEyeVision.UIHelper.Extern.UIHelper.GenerateUniqueText();
 		CommType = "COM";
-		ServerSDKManager.serverSDKManager.mSolutionManager.OnReportDataToVM += ServerManager_OnReportDataToVM;
+		ServerSDKManager.serverSDKManager.mSolutionManager.OnReportDataToSev += ServerManager_OnReportDataToSev;
 	}
 
 	/// <summary>
@@ -1483,7 +1483,7 @@ public class LightSourceDevice : INotifyPropertyChanged
 		return array;
 	}
 
-	private void ServerManager_OnReportDataToVM(ImvsSdkDefine.IMVS_ALGORITHM_INIT_RESULT_INFO algResultInfor)
+	private void ServerManager_OnReportDataToSev(ImvsSdkDefine.IMVS_ALGORITHM_INIT_RESULT_INFO algResultInfor)
 	{
 		CurrentUIHelper.Instance.Dispatcher.BeginInvoke((Action)(() =>
 		{
@@ -1567,7 +1567,7 @@ public class LightSourceDevice : INotifyPropertyChanged
 				return;
 			}
 			LightSourceManager.Instance.DeleteDevice(this);
-			ServerSDKManager.serverSDKManager.mSolutionManager.OnReportDataToVM -= ServerManager_OnReportDataToVM;
+			ServerSDKManager.serverSDKManager.mSolutionManager.OnReportDataToSev -= ServerManager_OnReportDataToSev;
 		}
 	}
 }

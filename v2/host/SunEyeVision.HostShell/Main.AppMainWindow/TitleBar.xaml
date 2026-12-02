@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<Control x:Class="SunEyeVision.HostShell.Main.AppMainWindow.TitleBar" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" xmlns:d="http://schemas.microsoft.com/expression/blend/2008" xmlns:local="clr-namespace:SunEyeVision.HostShell.Main.AppMainWindow" xmlns:controls="clr-namespace:SunEyeVision.Controls;assembly=SunEyeVision.Controls" xmlns:PControl="clr-namespace:SunEyeVision.PcUi.Controls;assembly=SunEyeVision.PcUi" xmlns:DiagramData="clr-namespace:SunEyeVision.Data;assembly=SunEyeVision.Data" xmlns:i="http://schemas.microsoft.com/xaml/behaviors" xmlns:ei="http://schemas.microsoft.com/expression/2010/interactions" xmlns:Lang="clr-namespace:SunEyeVision.Localization;assembly=SunEyeVision.Localization" xmlns:system="clr-namespace:System;assembly=mscorlib" xmlns:VMInterface="clr-namespace:SunEyeVision.Controls.Interface;assembly=SunEyeVision.Controls.Interface" xmlns:convert="clr-namespace:SunEyeVision.Utility.Convert;assembly=SunEyeVision.Controls" xmlns:Color="clr-namespace:SunEyeVision.ColorTheme;assembly=SunEyeVision.ColorTheme">
+<Control x:Class="SunEyeVision.HostShell.Main.AppMainWindow.TitleBar" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" xmlns:d="http://schemas.microsoft.com/expression/blend/2008" xmlns:local="clr-namespace:SunEyeVision.HostShell.Main.AppMainWindow" xmlns:controls="clr-namespace:SunEyeVision.Controls;assembly=SunEyeVision.Controls" xmlns:PControl="clr-namespace:SunEyeVision.PcUi.Controls;assembly=SunEyeVision.PcUi" xmlns:DiagramData="clr-namespace:SunEyeVision.Data;assembly=SunEyeVision.Data" xmlns:i="http://schemas.microsoft.com/xaml/behaviors" xmlns:ei="http://schemas.microsoft.com/expression/2010/interactions" xmlns:Lang="clr-namespace:SunEyeVision.Localization;assembly=SunEyeVision.Localization" xmlns:system="clr-namespace:System;assembly=mscorlib" xmlns:SevInterface="clr-namespace:SunEyeVision.Controls.Interface;assembly=SunEyeVision.Controls.Interface" xmlns:convert="clr-namespace:SunEyeVision.Utility.Convert;assembly=SunEyeVision.Controls" xmlns:Color="clr-namespace:SunEyeVision.ColorTheme;assembly=SunEyeVision.ColorTheme">
   <FrameworkElement.Resources>
     <ResourceDictionary>
       <ResourceDictionary.MergedDictionaries>
@@ -91,15 +91,15 @@
                 <DropShadowEffect BlurRadius="3" Direction="280" Opacity="0.09" ShadowDepth="2" Color="Orange" />
               </UIElement.Effect>
             </Border>
-            <Border BorderThickness="1" CornerRadius="4" BorderBrush="{DynamicResource Col_Menubar_VMInfo_BorderBrush}" Background="{DynamicResource Col_Menubar_VMInfo_Background}">
+            <Border BorderThickness="1" CornerRadius="4" BorderBrush="{DynamicResource Col_Menubar_SevInfo_BorderBrush}" Background="{DynamicResource Col_Menubar_SevInfo_Background}">
               <StackPanel Margin="14" KeyboardNavigation.DirectionalNavigation="Contained">
                 <StackPanel Orientation="Horizontal">
-                  <TextBlock Text="{DynamicResource 内存利用率}" Foreground="{DynamicResource Col_Menubar_VMInfo_Foreground}" Width="{StaticResource leftWidth}" />
+                  <TextBlock Text="{DynamicResource 内存利用率}" Foreground="{DynamicResource Col_Menubar_SevInfo_Foreground}" Width="{StaticResource leftWidth}" />
                   <TextBlock Name="tb1">
                     <FrameworkElement.Style>
                       <Style TargetType="{x:Type TextBlock}">
                         <Setter Property="Text" Value="{Binding StringFormat=' {0}%', Path=MemeryUsed, Mode=OneWay}" />
-                        <Setter Property="Foreground" Value="{DynamicResource Col_Menubar_VMInfo_Foreground}" />
+                        <Setter Property="Foreground" Value="{DynamicResource Col_Menubar_SevInfo_Foreground}" />
                         <Style.Triggers>
                           <DataTrigger Value="-1" Binding="{Binding MemeryUsed}">
                             <Setter Property="Text" Value="{DynamicResource 未知}" />
@@ -113,12 +113,12 @@
                   </TextBlock>
                 </StackPanel>
                 <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
-                  <TextBlock Text="{DynamicResource CPU利用率}" Foreground="{DynamicResource Col_Menubar_VMInfo_Foreground}" Width="{StaticResource leftWidth}" />
+                  <TextBlock Text="{DynamicResource CPU利用率}" Foreground="{DynamicResource Col_Menubar_SevInfo_Foreground}" Width="{StaticResource leftWidth}" />
                   <TextBlock Name="tb2">
                     <FrameworkElement.Style>
                       <Style TargetType="{x:Type TextBlock}">
                         <Setter Property="Text" Value="{Binding StringFormat=' {0}%', Path=CPUUsed, Mode=OneWay}" />
-                        <Setter Property="Foreground" Value="{DynamicResource Col_Menubar_VMInfo_Foreground}" />
+                        <Setter Property="Foreground" Value="{DynamicResource Col_Menubar_SevInfo_Foreground}" />
                         <Style.Triggers>
                           <DataTrigger Value="-1" Binding="{Binding CPUUsed}">
                             <Setter Property="Text" Value="{DynamicResource 未知}" />
@@ -132,7 +132,7 @@
                   </TextBlock>
                 </StackPanel>
                 <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
-                  <TextBlock Foreground="{DynamicResource Col_Menubar_VMInfo_Foreground}" Width="{StaticResource leftWidth}">
+                  <TextBlock Foreground="{DynamicResource Col_Menubar_SevInfo_Foreground}" Width="{StaticResource leftWidth}">
                     <FrameworkElement.Style>
                       <Style TargetType="{x:Type TextBlock}">
                         <Setter Property="Text" Value="{Binding StrEncryptType}" />
@@ -143,7 +143,7 @@
                     <FrameworkElement.Style>
                       <Style TargetType="{x:Type TextBlock}">
                         <Setter Property="Text" Value="{DynamicResource 未知}" />
-                        <Setter Property="Foreground" Value="{DynamicResource Col_Menubar_VMInfo_Foreground}" />
+                        <Setter Property="Foreground" Value="{DynamicResource Col_Menubar_SevInfo_Foreground}" />
                         <Style.Triggers>
                           <DataTrigger Value="{x:Static DiagramData:DogStateEnum.NORMAL}" Binding="{Binding DogState}">
                             <Setter Property="Text" Value="{Binding StrDogState}" />
@@ -162,23 +162,23 @@
                   </TextBlock>
                 </StackPanel>
                 <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
-                  <TextBlock Foreground="{DynamicResource Col_Menubar_VMInfo_Foreground}" Width="{StaticResource leftWidth}" Tag="{Lang:LangResource Lang_DongleSeri}" Text="{Binding Tag, StringFormat='{}{0}:', RelativeSource={RelativeSource Mode=Self}}" />
+                  <TextBlock Foreground="{DynamicResource Col_Menubar_SevInfo_Foreground}" Width="{StaticResource leftWidth}" Tag="{Lang:LangResource Lang_DongleSeri}" Text="{Binding Tag, StringFormat='{}{0}:', RelativeSource={RelativeSource Mode=Self}}" />
                   <TextBlock>
                     <FrameworkElement.Style>
                       <Style TargetType="{x:Type TextBlock}">
                         <Setter Property="Text" Value="{Binding Path=StrDongleSerialNo, Mode=OneWay}" />
-                        <Setter Property="Foreground" Value="{DynamicResource Col_Menubar_VMInfo_Foreground}" />
+                        <Setter Property="Foreground" Value="{DynamicResource Col_Menubar_SevInfo_Foreground}" />
                       </Style>
                     </FrameworkElement.Style>
                   </TextBlock>
                 </StackPanel>
                 <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
-                  <TextBlock Text="{DynamicResource Camera_support}" Foreground="{DynamicResource Col_Menubar_VMInfo_Foreground}" Width="{StaticResource leftWidth}" />
+                  <TextBlock Text="{DynamicResource Camera_support}" Foreground="{DynamicResource Col_Menubar_SevInfo_Foreground}" Width="{StaticResource leftWidth}" />
                   <TextBlock Name="tb3">
                     <FrameworkElement.Style>
                       <Style TargetType="{x:Type TextBlock}">
                         <Setter Property="Text" Value="{Binding CameraNum, Mode=OneWay}" />
-                        <Setter Property="Foreground" Value="{DynamicResource Col_Menubar_VMInfo_Foreground}" />
+                        <Setter Property="Foreground" Value="{DynamicResource Col_Menubar_SevInfo_Foreground}" />
                         <Style.Triggers>
                           <DataTrigger Value="True" Binding="{Binding IsUnlimitOfCamera}">
                             <Setter Property="Text" Value="{DynamicResource Unlimit}" />
@@ -193,12 +193,12 @@
                   </TextBlock>
                 </StackPanel>
                 <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
-                  <TextBlock Text="{DynamicResource RemainTime}" Foreground="{DynamicResource Col_Menubar_VMInfo_Foreground}" Width="{StaticResource leftWidth}" />
+                  <TextBlock Text="{DynamicResource RemainTime}" Foreground="{DynamicResource Col_Menubar_SevInfo_Foreground}" Width="{StaticResource leftWidth}" />
                   <TextBlock Name="tb4">
                     <FrameworkElement.Style>
                       <Style TargetType="{x:Type TextBlock}">
                         <Setter Property="Text" Value="{Binding RemainTimeDay}" />
-                        <Setter Property="Foreground" Value="{DynamicResource Col_Menubar_VMInfo_Foreground}" />
+                        <Setter Property="Foreground" Value="{DynamicResource Col_Menubar_SevInfo_Foreground}" />
                         <Style.Triggers>
                           <DataTrigger Value="True" Binding="{Binding IsUnlimitOfRemainTime}">
                             <Setter Property="Text" Value="{DynamicResource Lang_Permanent}" />
@@ -214,7 +214,7 @@
                     <FrameworkElement.Style>
                       <Style TargetType="{x:Type TextBlock}">
                         <Setter Property="Text" Value="{DynamicResource Day}" />
-                        <Setter Property="Foreground" Value="{DynamicResource Col_Menubar_VMInfo_Foreground}" />
+                        <Setter Property="Foreground" Value="{DynamicResource Col_Menubar_SevInfo_Foreground}" />
                         <Style.Triggers>
                           <DataTrigger Value="True" Binding="{Binding IsUnlimitOfRemainTime}">
                             <Setter Property="Visibility" Value="Hidden" />
@@ -230,7 +230,7 @@
                     <FrameworkElement.Style>
                       <Style TargetType="{x:Type TextBlock}">
                         <Setter Property="Text" Value="{Binding RemainTimeHour}" />
-                        <Setter Property="Foreground" Value="{DynamicResource Col_Menubar_VMInfo_Foreground}" />
+                        <Setter Property="Foreground" Value="{DynamicResource Col_Menubar_SevInfo_Foreground}" />
                         <Style.Triggers>
                           <DataTrigger Value="True" Binding="{Binding IsUnlimitOfRemainTime}">
                             <Setter Property="Visibility" Value="Hidden" />
@@ -246,7 +246,7 @@
                     <FrameworkElement.Style>
                       <Style TargetType="{x:Type TextBlock}">
                         <Setter Property="Text" Value="{DynamicResource Hour}" />
-                        <Setter Property="Foreground" Value="{DynamicResource Col_Menubar_VMInfo_Foreground}" />
+                        <Setter Property="Foreground" Value="{DynamicResource Col_Menubar_SevInfo_Foreground}" />
                         <Style.Triggers>
                           <DataTrigger Value="True" Binding="{Binding IsUnlimitOfRemainTime}">
                             <Setter Property="Visibility" Value="Hidden" />
@@ -335,7 +335,7 @@
           <ItemsControl.ItemContainerStyle>
             <Style BasedOn="{StaticResource NormalMenuItemStyle}" TargetType="{x:Type MenuItem}">
               <Style.Triggers>
-                <DataTrigger Value="True" Binding="{Binding Path=RunData.(VMInterface:IVMRun.IsRunning)}">
+                <DataTrigger Value="True" Binding="{Binding Path=RunData.(SevInterface:ISevRun.IsRunning)}">
                   <Setter Property="IsEnabled" Value="False" />
                 </DataTrigger>
                 <DataTrigger Value="False" Binding="{Binding IsVisible}">

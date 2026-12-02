@@ -129,7 +129,7 @@ public static class MemoryHelper
 		return ReadFromMemory(imageDataSize, fileName, pBuffer, 0);
 	}
 
-	public static byte[] VMReadFromMemory(string fileName, int startOffset)
+	public static byte[] SevReadFromMemory(string fileName, int startOffset)
 	{
 		if (Is64)
 		{

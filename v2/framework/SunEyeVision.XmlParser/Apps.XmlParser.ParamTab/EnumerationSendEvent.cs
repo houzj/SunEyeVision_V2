@@ -166,8 +166,8 @@ public class EnumerationSendEvent : NameValueItem
 		}
 		if (CurValueA > 0)
 		{
-			VmModule vmModule = GetVmModule();
-			if (vmModule != null)
+			SevModule sevModule = GetSevModule();
+			if (sevModule != null)
 			{
 			}
 		}

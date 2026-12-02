@@ -143,7 +143,7 @@ public class ModuleDisplayDecorator : DecoratorBase, IDecorate, IDisposable
 
 	public IDecoratorAddition MosuleDecoratorAddition { get; set; }
 
-	public IVmModule VMModule => DecorateSource as IVmModule;
+	public ISevModule SevModule => DecorateSource as ISevModule;
 
 	/// <summary>
 	/// 模块参数
@@ -180,7 +180,7 @@ public class ModuleDisplayDecorator : DecoratorBase, IDecorate, IDisposable
 	/// <summary>
 	/// 是否为流程模块
 	/// </summary>
-	public bool IsProcedure => DecorateSource is IVmProcedure;
+	public bool IsProcedure => DecorateSource is ISevProcedure;
 
 	/// <summary>
 	/// 模块配置参数
@@ -379,16 +379,16 @@ public class ModuleDisplayDecorator : DecoratorBase, IDecorate, IDisposable
 		{
 			if (SelectedImage != null)
 			{
-				IVmModule vmModule = (SelectedImage.DisplayObject as SunEyeVision.XmlParser.Object)?.Owner as IVmModule;
-				if (!((vmModule is ISubjectModel subjectModel) ? (subjectModel.DepositModule is IImageSourceNode) : (vmModule is IImageSourceNode)))
+				ISevModule sevModule = (SelectedImage.DisplayObject as SunEyeVision.XmlParser.Object)?.Owner as ISevModule;
+				if (!((sevModule is ISubjectModel subjectModel) ? (subjectModel.DepositModule is IImageSourceNode) : (sevModule is IImageSourceNode)))
 				{
-					vmModule = vmModule?.GetRelatedImageSourceModule();
+					sevModule = sevModule?.GetRelatedImageSourceModule();
 				}
-				if (vmModule != null && vmModule.Parent == VMModule.Parent && (VMModule == vmModule || VMModule.FrontModules.Contains(vmModule)))
+				if (sevModule != null && sevModule.Parent == SevModule.Parent && (SevModule == sevModule || SevModule.FrontModules.Contains(sevModule)))
 				{
-					if (vmModule != imageAlgorithmTabRoot?.Owner)
+					if (sevModule != imageAlgorithmTabRoot?.Owner)
 					{
-						imageAlgorithmTabRoot = (vmModule.Params as ModuleParam)?.GetParamRoot();
+						imageAlgorithmTabRoot = (sevModule.Params as ModuleParam)?.GetParamRoot();
 						imageAlgorithmTabRoot?.GetItemsValueUnit();
 					}
 				}
@@ -451,7 +451,7 @@ public class ModuleDisplayDecorator : DecoratorBase, IDecorate, IDisposable
 			{
 				return false;
 			}
-			if ((VMModule.Params as IData).Data is AlgorithmTabRoot algorithmTabRoot)
+			if ((SevModule.Params as IData).Data is AlgorithmTabRoot algorithmTabRoot)
 			{
 				bool flag = CheckStatus(algorithmTabRoot);
 				if (!flag)
@@ -467,14 +467,14 @@ public class ModuleDisplayDecorator : DecoratorBase, IDecorate, IDisposable
 					}
 				}
 			}
-			VmIO vmIO = imageViewItem.DisplayValue as VmIO;
+			SevIO sevIO = imageViewItem.DisplayValue as SevIO;
 			bool returnVal = false;
 			IDecoratorAddition mosuleDecoratorAddition = MosuleDecoratorAddition;
-			if (mosuleDecoratorAddition != null && mosuleDecoratorAddition.IsCanDrawROIOut(vmIO, vmIO.Root, ImageInputs, out returnVal))
+			if (mosuleDecoratorAddition != null && mosuleDecoratorAddition.IsCanDrawROIOut(sevIO, sevIO.Root, ImageInputs, out returnVal))
 			{
 				return returnVal;
 			}
-			return ImageInputs.Contains(vmIO.FullName);
+			return ImageInputs.Contains(sevIO.FullName);
 		}
 	}
 
@@ -485,14 +485,14 @@ public class ModuleDisplayDecorator : DecoratorBase, IDecorate, IDisposable
 	{
 		get
 		{
-			List<VmIO> list = (VMModule.GetVmIOByType("Inputs", "IMAGE", "PIXELIMAGE", "STEREOIMAGE", "POINTCLOUD") as List<VmIO>)?.Select((VmIO p) => p.RelateIO)?.Where((VmIO p) => p != null)?.ToList();
+			List<SevIO> list = (SevModule.GetSevIOByType("Inputs", "IMAGE", "PIXELIMAGE", "STEREOIMAGE", "POINTCLOUD") as List<SevIO>)?.Select((SevIO p) => p.RelateIO)?.Where((SevIO p) => p != null)?.ToList();
 			if (list != null && list.Count > 0)
 			{
 				for (int num = 0; num < list.Count; num++)
 				{
-					if (list[num].Parent is VmIO { TypeName: "PIXELIMAGE" } vmIO)
+					if (list[num].Parent is SevIO { TypeName: "PIXELIMAGE" } sevIO)
 					{
-						list[num] = vmIO;
+						list[num] = sevIO;
 					}
 				}
 				foreach (ImageViewItem imageView in ImageViewList)
@@ -505,7 +505,7 @@ public class ModuleDisplayDecorator : DecoratorBase, IDecorate, IDisposable
 					}
 				}
 			}
-			return InputImageViewList.Select((ImageViewItem p) => (p.DisplayValue as VmIO)?.FullName).ToList();
+			return InputImageViewList.Select((ImageViewItem p) => (p.DisplayValue as SevIO)?.FullName).ToList();
 		}
 	}
 
@@ -557,9 +557,9 @@ public class ModuleDisplayDecorator : DecoratorBase, IDecorate, IDisposable
 	{
 		get
 		{
-			if (!(VMModule is IVmProcedure) && helperContent == null)
+			if (!(SevModule is ISevProcedure) && helperContent == null)
 			{
-				string text = VMModule.ModuleTypeName + "_HELP";
+				string text = SevModule.ModuleTypeName + "_HELP";
 				text = text.Replace("\"\\r\\n\"", "");
 				text = text.TrimStart('\n');
 				text = text.TrimEnd();
@@ -578,9 +578,9 @@ public class ModuleDisplayDecorator : DecoratorBase, IDecorate, IDisposable
 	{
 		get
 		{
-			if (VMModule != null)
+			if (SevModule != null)
 			{
-				return (VMModule.Parent as IMVSGroup)?.IsEnableLoop ?? false;
+				return (SevModule.Parent as IMVSGroup)?.IsEnableLoop ?? false;
 			}
 			return false;
 		}
@@ -735,14 +735,14 @@ public class ModuleDisplayDecorator : DecoratorBase, IDecorate, IDisposable
 	private AlgorithmTabRoot GetAlgorithmTabRoot()
 	{
 		AlgorithmTabRoot algorithmTabRoot = null;
-		if (VMModule.Params is ModuleParam param)
+		if (SevModule.Params is ModuleParam param)
 		{
 			algorithmTabRoot = param.GetParamRoot();
 		}
 		else
 		{
-			algorithmTabRoot = new AlgorithmTabRoot(VMModule.Params);
-			algorithmTabRoot.Owner = VMModule;
+			algorithmTabRoot = new AlgorithmTabRoot(SevModule.Params);
+			algorithmTabRoot.Owner = SevModule;
 		}
 		return algorithmTabRoot;
 	}
@@ -860,13 +860,13 @@ public class ModuleDisplayDecorator : DecoratorBase, IDecorate, IDisposable
 		{
 			ModuleDisplayInfoList.Clear();
 			ignoreRefreshRecordTimerTick = true;
-			if (VMModule == null)
+			if (SevModule == null)
 			{
 				return;
 			}
 			int index = 0;
 			int totalNum = 0;
-			ImvsSdkDefine.IMVS_QUERY_MODULE_RES_INFO_LIST? resultList = ServerSDKManager.serverSDKManager.mModuleManager.QueryModuleHistoryResult(VMModule.ID, 0, 1u, ref pstModuleResBuff);
+			ImvsSdkDefine.IMVS_QUERY_MODULE_RES_INFO_LIST? resultList = ServerSDKManager.serverSDKManager.mModuleManager.QueryModuleHistoryResult(SevModule.ID, 0, 1u, ref pstModuleResBuff);
 			if (!resultList.HasValue)
 			{
 				return;
@@ -884,7 +884,7 @@ public class ModuleDisplayDecorator : DecoratorBase, IDecorate, IDisposable
 				{
 					num3 = (uint)(totalNum - index);
 				}
-				resultList = ServerSDKManager.serverSDKManager.mModuleManager.QueryModuleHistoryResult(VMModule.ID, index, num3, ref pstModuleResBuff);
+				resultList = ServerSDKManager.serverSDKManager.mModuleManager.QueryModuleHistoryResult(SevModule.ID, index, num3, ref pstModuleResBuff);
 				if (!resultList.HasValue)
 				{
 					break;
@@ -896,7 +896,7 @@ public class ModuleDisplayDecorator : DecoratorBase, IDecorate, IDisposable
 				}
 			}
 		}
-		catch (VmException ex)
+		catch (SevCoreException ex)
 		{
 			LogHelper.Error($"ErrorCode:{ex.errorCode}, ErrorMessage:{ex.errorMessage}");
 		}
@@ -1048,26 +1048,26 @@ public class ModuleDisplayDecorator : DecoratorBase, IDecorate, IDisposable
 
 	internal void DeInit()
 	{
-		LogHelper.Info("模块" + VMModule?.Name + "装饰器数据清空开始");
-		WeakEventManager<IVmModule, EventArgs>.RemoveHandler(VMModule, "AsyncModuleResultCallBackArrived", ParentUI.OnModuleCallBackArrived);
+		LogHelper.Info("模块" + SevModule?.Name + "装饰器数据清空开始");
+		WeakEventManager<ISevModule, EventArgs>.RemoveHandler(SevModule, "AsyncModuleResultCallBackArrived", ParentUI.OnModuleCallBackArrived);
 		if (ModuleParams != null)
 		{
 			WeakEventManager<ParamRoot, EventArgs>.RemoveHandler(ModuleParams, "ParamRootReloadEnd", OnParamRootReloadEnd);
 		}
-		IVmModule vmModule = VMModule;
-		while (!(vmModule is IVmProcedure))
+		ISevModule sevModule = SevModule;
+		while (!(sevModule is ISevProcedure))
 		{
-			vmModule = vmModule.Parent as IVmModule;
-			if (vmModule == null)
+			sevModule = sevModule.Parent as ISevModule;
+			if (sevModule == null)
 			{
 				break;
 			}
 		}
-		if (vmModule is IVmProcedure)
+		if (sevModule is ISevProcedure)
 		{
-			WeakEventManager<IVmProcedure, EventArgs>.RemoveHandler(vmModule as IVmProcedure, "AsyncWorkStatusCallBack", ParentUI.OnPreduceResultCallBackArrived);
+			WeakEventManager<ISevProcedure, EventArgs>.RemoveHandler(sevModule as ISevProcedure, "AsyncWorkStatusCallBack", ParentUI.OnPreduceResultCallBackArrived);
 		}
-		WeakEventManager<ObservableCollection<VmModule>, NotifyCollectionChangedEventArgs>.RemoveHandler(VMModule.PreModules as ObservableCollection<VmModule>, "CollectionChanged", OnPreModulesChanged);
+		WeakEventManager<ObservableCollection<SevModule>, NotifyCollectionChangedEventArgs>.RemoveHandler(SevModule.PreModules as ObservableCollection<SevModule>, "CollectionChanged", OnPreModulesChanged);
 		UnRefreshShapeList();
 		groupOfImageDynamicObject.ForEach((DynamicObject p) =>
 		{
@@ -1090,18 +1090,18 @@ public class ModuleDisplayDecorator : DecoratorBase, IDecorate, IDisposable
 			}
 		}
 		curRelatedDisplayList = null;
-		if (VMModule?.Inputs != null)
+		if (SevModule?.Inputs != null)
 		{
-			foreach (object input in VMModule.Inputs)
+			foreach (object input in SevModule.Inputs)
 			{
-				if (input is IVmIO { TypeName: "IMAGE" } vmIO)
+				if (input is ISevIO { TypeName: "IMAGE" } sevIO)
 				{
-					WeakEventManager<IVmIO, EventArgs>.RemoveHandler(vmIO, "RelatedIOChanged", ParentUI.OnRelatedIOChanged);
+					WeakEventManager<ISevIO, EventArgs>.RemoveHandler(sevIO, "RelatedIOChanged", ParentUI.OnRelatedIOChanged);
 				}
 			}
-			if (VMModule is IVmModuleSet)
+			if (SevModule is ISevModuleSet)
 			{
-				WeakEventManager<VmIOCollection, NotifyCollectionChangedEventArgs>.RemoveHandler(VMModule.Inputs as VmIOCollection, "CollectionChanged", DynamicInputs_CollectionChanged);
+				WeakEventManager<SevIOCollection, NotifyCollectionChangedEventArgs>.RemoveHandler(SevModule.Inputs as SevIOCollection, "CollectionChanged", DynamicInputs_CollectionChanged);
 			}
 		}
 		ParentUI.Dispatcher.Invoke(() =>
@@ -1124,16 +1124,16 @@ public class ModuleDisplayDecorator : DecoratorBase, IDecorate, IDisposable
 
 	internal void Init()
 	{
-		if (!(DecorateSource is IVmModule vmModule))
+		if (!(DecorateSource is ISevModule sevModule))
 		{
 			return;
 		}
-		LogHelper.Info("模块" + vmModule.Name + "装饰器数据初始化开始");
+		LogHelper.Info("模块" + sevModule.Name + "装饰器数据初始化开始");
 		renderDataCenter.Init();
-		ModuleParams = VmSolution.Instance[(vmModule as IVmFullPath).FullPath + ".[Display]"] as ParamRoot;
-		WeakEventManager<ObservableCollection<VmModule>, NotifyCollectionChangedEventArgs>.RemoveHandler(vmModule.PreModules as ObservableCollection<VmModule>, "CollectionChanged", OnPreModulesChanged);
-		WeakEventManager<ObservableCollection<VmModule>, NotifyCollectionChangedEventArgs>.AddHandler(vmModule.PreModules as ObservableCollection<VmModule>, "CollectionChanged", OnPreModulesChanged);
-		if ((vmModule is IVmModuleSet || vmModule.IsDynamicModu) && ModuleParams != null)
+		ModuleParams = SevSolution.Instance[(sevModule as ISevFullPath).FullPath + ".[Display]"] as ParamRoot;
+		WeakEventManager<ObservableCollection<SevModule>, NotifyCollectionChangedEventArgs>.RemoveHandler(sevModule.PreModules as ObservableCollection<SevModule>, "CollectionChanged", OnPreModulesChanged);
+		WeakEventManager<ObservableCollection<SevModule>, NotifyCollectionChangedEventArgs>.AddHandler(sevModule.PreModules as ObservableCollection<SevModule>, "CollectionChanged", OnPreModulesChanged);
+		if ((sevModule is ISevModuleSet || sevModule.IsDynamicModu) && ModuleParams != null)
 		{
 			WeakEventManager<INotifyCollectionChanged, NotifyCollectionChangedEventArgs>.RemoveHandler(ModuleParams.GetDisplayList() as INotifyCollectionChanged, "CollectionChanged", OnPreModulesChanged);
 			WeakEventManager<INotifyCollectionChanged, NotifyCollectionChangedEventArgs>.AddHandler(ModuleParams.GetDisplayList() as INotifyCollectionChanged, "CollectionChanged", OnPreModulesChanged);
@@ -1173,31 +1173,31 @@ public class ModuleDisplayDecorator : DecoratorBase, IDecorate, IDisposable
 		{
 			RefreshShapeList();
 		}
-		if (VMModule?.Inputs != null)
+		if (SevModule?.Inputs != null)
 		{
-			foreach (object input in VMModule.Inputs)
+			foreach (object input in SevModule.Inputs)
 			{
-				if (input is IVmIO vmIO && (vmIO.TypeName == "IMAGE" || vmIO.TypeName == "STEREOIMAGE" || vmIO.TypeName == "POINTCLOUD") && vmIO.Name != "InputMask")
+				if (input is ISevIO sevIO && (sevIO.TypeName == "IMAGE" || sevIO.TypeName == "STEREOIMAGE" || sevIO.TypeName == "POINTCLOUD") && sevIO.Name != "InputMask")
 				{
-					WeakEventManager<IVmIO, EventArgs>.RemoveHandler(vmIO, "RelatedIOChanged", ParentUI.OnRelatedIOChanged);
-					WeakEventManager<IVmIO, EventArgs>.AddHandler(vmIO, "RelatedIOChanged", ParentUI.OnRelatedIOChanged);
+					WeakEventManager<ISevIO, EventArgs>.RemoveHandler(sevIO, "RelatedIOChanged", ParentUI.OnRelatedIOChanged);
+					WeakEventManager<ISevIO, EventArgs>.AddHandler(sevIO, "RelatedIOChanged", ParentUI.OnRelatedIOChanged);
 				}
 			}
-			if (VMModule is IVmModuleSet)
+			if (SevModule is ISevModuleSet)
 			{
-				WeakEventManager<VmIOCollection, NotifyCollectionChangedEventArgs>.RemoveHandler(VMModule.Inputs as VmIOCollection, "CollectionChanged", DynamicInputs_CollectionChanged);
-				WeakEventManager<VmIOCollection, NotifyCollectionChangedEventArgs>.AddHandler(VMModule.Inputs as VmIOCollection, "CollectionChanged", DynamicInputs_CollectionChanged);
+				WeakEventManager<SevIOCollection, NotifyCollectionChangedEventArgs>.RemoveHandler(SevModule.Inputs as SevIOCollection, "CollectionChanged", DynamicInputs_CollectionChanged);
+				WeakEventManager<SevIOCollection, NotifyCollectionChangedEventArgs>.AddHandler(SevModule.Inputs as SevIOCollection, "CollectionChanged", DynamicInputs_CollectionChanged);
 			}
 		}
-		if (VMModule?.Outputs != null)
+		if (SevModule?.Outputs != null)
 		{
-			RefreshGlobalBindingRelation(VMModule);
+			RefreshGlobalBindingRelation(SevModule);
 		}
-		ResultData.Add(vmModule);
-		if (VMModule != null)
+		ResultData.Add(sevModule);
+		if (SevModule != null)
 		{
-			WeakEventManager<IVmModule, EventArgs>.RemoveHandler(VMModule, "AsyncModuleResultCallBackArrived", ParentUI.OnModuleCallBackArrived);
-			WeakEventManager<IVmModule, EventArgs>.AddHandler(VMModule, "AsyncModuleResultCallBackArrived", ParentUI.OnModuleCallBackArrived);
+			WeakEventManager<ISevModule, EventArgs>.RemoveHandler(SevModule, "AsyncModuleResultCallBackArrived", ParentUI.OnModuleCallBackArrived);
+			WeakEventManager<ISevModule, EventArgs>.AddHandler(SevModule, "AsyncModuleResultCallBackArrived", ParentUI.OnModuleCallBackArrived);
 		}
 		if (ModuleParams != null)
 		{
@@ -1342,22 +1342,22 @@ public class ModuleDisplayDecorator : DecoratorBase, IDecorate, IDisposable
 	{
 		DeInitImageList();
 		ParentUI.ClearImageLayer();
-		IEnumerable<IVmModule> enumerable;
-		if (!(VMModule is IVmProcedure))
+		IEnumerable<ISevModule> enumerable;
+		if (!(SevModule is ISevProcedure))
 		{
-			enumerable = from p in VMModule.FrontModules.OfType<IVmModule>()
+			enumerable = from p in SevModule.FrontModules.OfType<ISevModule>()
 				where p.IsLoadFailed != true
 				select p;
 		}
 		else
 		{
-			IEnumerable<IVmModule> enumerable2 = new List<IVmModule>();
+			IEnumerable<ISevModule> enumerable2 = new List<ISevModule>();
 			enumerable = enumerable2;
 		}
-		IEnumerable<IVmModule> first = enumerable;
-		first = first.Concat(new IVmModule[1] { VMModule }).ToList();
-		(first as List<IVmModule>).Sort((IVmModule p1, IVmModule p2) => string.Compare(p1.Name, p2.Name));
-		IEnumerable<ParamRoot> source = first.Select((IVmModule p) => VmSolution.Instance[(p as IVmFullPath).FullPath + ".[Display]"]).OfType<ParamRoot>();
+		IEnumerable<ISevModule> first = enumerable;
+		first = first.Concat(new ISevModule[1] { SevModule }).ToList();
+		(first as List<ISevModule>).Sort((ISevModule p1, ISevModule p2) => string.Compare(p1.Name, p2.Name));
+		IEnumerable<ParamRoot> source = first.Select((ISevModule p) => SevSolution.Instance[(p as ISevFullPath).FullPath + ".[Display]"]).OfType<ParamRoot>();
 		IEnumerable<SunEyeVision.XmlParser.Object> source2 = from p in source.Select((ParamRoot p) => p.GetDisplayList()).SelectMany((IList<object> p) => p).OfType<SunEyeVision.XmlParser.Object>()
 			where p.TypeA == "image" || p.Type == "pixelinfoimage" || p.Type == "PointCloud3DImage"
 			select p;
@@ -1366,7 +1366,7 @@ public class ModuleDisplayDecorator : DecoratorBase, IDecorate, IDisposable
 			WeakEventManager<DynamicObject, EventArgs>.RemoveHandler(p, "MappingChanged", ModuleDisplayDecorator_MappingChanged);
 		});
 		groupOfImageDynamicObject.Clear();
-		if ((VMModule is IVmModuleSet) | VMModule.IsDynamicModu)
+		if ((SevModule is ISevModuleSet) | SevModule.IsDynamicModu)
 		{
 			groupOfImageDynamicObject = source2.OfType<DynamicObject>().ToList();
 			groupOfImageDynamicObject.ForEach((DynamicObject p) =>
@@ -1374,13 +1374,13 @@ public class ModuleDisplayDecorator : DecoratorBase, IDecorate, IDisposable
 				WeakEventManager<DynamicObject, EventArgs>.AddHandler(p, "MappingChanged", ModuleDisplayDecorator_MappingChanged);
 			});
 		}
-		List<SunEyeVision.XmlParser.Object> source3 = source2.Where((SunEyeVision.XmlParser.Object p) => (VMModule.Parent != p.Owner && (p.Owner as IVmModule).GetVmIOByType("Outputs", "IMAGE", "PIXELIMAGE", "POINTCLOUD").Contains(p.GetDirectMappingIO())) || (VMModule.Parent == p.Owner && (p.Owner as IVmModule).GetVmIOByType("Inputs", "IMAGE", "PIXELIMAGE", "POINTCLOUD").Contains(p.GetDirectMappingIO())) || (VMModule == p.Owner && VMModule is IVmModuleSet && VMModule.GetVmIOByType("Inputs", "IMAGE", "PIXELIMAGE", "POINTCLOUD").Contains(p.GetDirectMappingIO()))).ToList();
+		List<SunEyeVision.XmlParser.Object> source3 = source2.Where((SunEyeVision.XmlParser.Object p) => (SevModule.Parent != p.Owner && (p.Owner as ISevModule).GetSevIOByType("Outputs", "IMAGE", "PIXELIMAGE", "POINTCLOUD").Contains(p.GetDirectMappingIO())) || (SevModule.Parent == p.Owner && (p.Owner as ISevModule).GetSevIOByType("Inputs", "IMAGE", "PIXELIMAGE", "POINTCLOUD").Contains(p.GetDirectMappingIO())) || (SevModule == p.Owner && SevModule is ISevModuleSet && SevModule.GetSevIOByType("Inputs", "IMAGE", "PIXELIMAGE", "POINTCLOUD").Contains(p.GetDirectMappingIO()))).ToList();
 		source3 = source3.Where((SunEyeVision.XmlParser.Object p) => p.Name != "OutputMask").Concat(source3.Where((SunEyeVision.XmlParser.Object p) => p.Name == "OutputMask")).ToList();
 		source3.ForEach((SunEyeVision.XmlParser.Object p) =>
 		{
 			ImageViewItem item = new ImageViewItem
 			{
-				DisplayName = (p.Owner as IVmModule).Name + "." + AppLocalizationService.GetLang(p.Name),
+				DisplayName = (p.Owner as ISevModule).Name + "." + AppLocalizationService.GetLang(p.Name),
 				DisplayValue = p.GetDirectMappingIO(),
 				DisplayObject = p,
 				IsEnable = true
@@ -1431,14 +1431,14 @@ public class ModuleDisplayDecorator : DecoratorBase, IDecorate, IDisposable
 	internal void RefreshInputImageList(object selectedIO)
 	{
 		DeInitInputImageList();
-		List<VmIO> list = (VMModule.GetVmIOByType("Inputs", "IMAGE", "PIXELIMAGE") as List<VmIO>)?.Select((VmIO p) => p.RelateIO)?.Where((VmIO p) => p != null)?.ToList();
+		List<SevIO> list = (SevModule.GetSevIOByType("Inputs", "IMAGE", "PIXELIMAGE") as List<SevIO>)?.Select((SevIO p) => p.RelateIO)?.Where((SevIO p) => p != null)?.ToList();
 		if (list != null && list.Count > 0)
 		{
 			for (int num = 0; num < list.Count; num++)
 			{
-				if (list[num].Parent is VmIO { TypeName: "PIXELIMAGE" } vmIO)
+				if (list[num].Parent is SevIO { TypeName: "PIXELIMAGE" } sevIO)
 				{
-					list[num] = vmIO;
+					list[num] = sevIO;
 				}
 			}
 			foreach (ImageViewItem imageView in ImageViewList)
@@ -1482,7 +1482,7 @@ public class ModuleDisplayDecorator : DecoratorBase, IDecorate, IDisposable
 
 	private void DynamicInputs_CollectionChanged(object sender, NotifyCollectionChangedEventArgs e)
 	{
-		if (VMModule.IsOnDispose)
+		if (SevModule.IsOnDispose)
 		{
 			return;
 		}
@@ -1496,10 +1496,10 @@ public class ModuleDisplayDecorator : DecoratorBase, IDecorate, IDisposable
 			{
 				foreach (object item in newItems)
 				{
-					if (item is IVmIO { TypeName: "IMAGE" } vmIO && vmIO.Name != "InputMask")
+					if (item is ISevIO { TypeName: "IMAGE" } sevIO && sevIO.Name != "InputMask")
 					{
-						WeakEventManager<IVmIO, EventArgs>.RemoveHandler(vmIO, "RelatedIOChanged", ParentUI.OnRelatedIOChanged);
-						WeakEventManager<IVmIO, EventArgs>.AddHandler(vmIO, "RelatedIOChanged", ParentUI.OnRelatedIOChanged);
+						WeakEventManager<ISevIO, EventArgs>.RemoveHandler(sevIO, "RelatedIOChanged", ParentUI.OnRelatedIOChanged);
+						WeakEventManager<ISevIO, EventArgs>.AddHandler(sevIO, "RelatedIOChanged", ParentUI.OnRelatedIOChanged);
 					}
 				}
 				return;
@@ -1516,9 +1516,9 @@ public class ModuleDisplayDecorator : DecoratorBase, IDecorate, IDisposable
 		}
 		foreach (object item2 in oldItems)
 		{
-			if (item2 is IVmIO { TypeName: "IMAGE" } vmIO2 && vmIO2.Name != "InputMask")
+			if (item2 is ISevIO { TypeName: "IMAGE" } sevIO2 && sevIO2.Name != "InputMask")
 			{
-				WeakEventManager<IVmIO, EventArgs>.RemoveHandler(vmIO2, "RelatedIOChanged", ParentUI.OnRelatedIOChanged);
+				WeakEventManager<ISevIO, EventArgs>.RemoveHandler(sevIO2, "RelatedIOChanged", ParentUI.OnRelatedIOChanged);
 			}
 		}
 	}
@@ -1528,16 +1528,16 @@ public class ModuleDisplayDecorator : DecoratorBase, IDecorate, IDisposable
 	/// </summary>
 	/// <param name="vmModuleSet"></param>
 	/// <returns></returns>
-	private IEnumerable<IVmModule> GetDeepChildren(IVmModuleSet vmModuleSet)
+	private IEnumerable<ISevModule> GetDeepChildren(ISevModuleSet sevModuleSet)
 	{
-		return (from p in vmModuleSet.Children.OfType<IVmModule>()
-			where !(p is IVmModuleSet)
-			select p).Concat(vmModuleSet.Children.OfType<IVmModuleSet>().SelectMany((IVmModuleSet p) => GetDeepChildren(p)));
+		return (from p in sevModuleSet.Children.OfType<ISevModule>()
+			where !(p is ISevModuleSet)
+			select p).Concat(sevModuleSet.Children.OfType<ISevModuleSet>().SelectMany((ISevModuleSet p) => GetDeepChildren(p)));
 	}
 
 	private void OnPreModulesChanged(object sender, NotifyCollectionChangedEventArgs e)
 	{
-		if (!VMModule.IsOnDispose && (e.Action == NotifyCollectionChangedAction.Add || e.Action == NotifyCollectionChangedAction.Remove))
+		if (!SevModule.IsOnDispose && (e.Action == NotifyCollectionChangedAction.Add || e.Action == NotifyCollectionChangedAction.Remove))
 		{
 			ParentUI.Dispatcher.Invoke(() =>
 			{
@@ -1555,8 +1555,8 @@ public class ModuleDisplayDecorator : DecoratorBase, IDecorate, IDisposable
 		bool flag = false;
 		try
 		{
-			array = VMModule.UserData["CheckedImages"];
-			flag = VmSolution.Instance.IsSolModifyInfo();
+			array = SevModule.UserData["CheckedImages"];
+			flag = SevSolution.Instance.IsSolModifyInfo();
 		}
 		catch (Exception)
 		{
@@ -1616,7 +1616,7 @@ public class ModuleDisplayDecorator : DecoratorBase, IDecorate, IDisposable
 							if (text2 != text)
 							{
 								byte[] bytes = ByteUtil.GetBytes(text2);
-								VMModule.UserData["CheckedImages"] = bytes;
+								SevModule.UserData["CheckedImages"] = bytes;
 							}
 						}
 						catch (Exception)
@@ -1631,13 +1631,13 @@ public class ModuleDisplayDecorator : DecoratorBase, IDecorate, IDisposable
 			SelectedImage = imageViewItem;
 			return;
 		}
-		ImageViewItem imageViewItem4 = ImageViewList.FirstOrDefault((ImageViewItem p) => (p.DisplayObject as SunEyeVision.XmlParser.Object)?.Owner == VMModule && (p.DisplayObject as SunEyeVision.XmlParser.Object)?.NameA != "OutputMask");
+		ImageViewItem imageViewItem4 = ImageViewList.FirstOrDefault((ImageViewItem p) => (p.DisplayObject as SunEyeVision.XmlParser.Object)?.Owner == SevModule && (p.DisplayObject as SunEyeVision.XmlParser.Object)?.NameA != "OutputMask");
 		if (imageViewItem4 != null)
 		{
 			SelectedImage = imageViewItem4;
 			return;
 		}
-		VmIO relateIO = ((VMModule?.GetVmIOByType("Inputs", "IMAGE", "POINTCLOUD") as List<VmIO>)?.FirstOrDefault())?.RelateIO;
+		SevIO relateIO = ((SevModule?.GetSevIOByType("Inputs", "IMAGE", "POINTCLOUD") as List<SevIO>)?.FirstOrDefault())?.RelateIO;
 		ImageViewItem imageViewItem5 = ImageViewList.FirstOrDefault((ImageViewItem p) => p.DisplayValue == relateIO);
 		if (imageViewItem5 != null)
 		{
@@ -1673,7 +1673,7 @@ public class ModuleDisplayDecorator : DecoratorBase, IDecorate, IDisposable
 					stringBuilder.Append(";CheckedImage:").Append((imageView.DisplayObject as SunEyeVision.XmlParser.Object)?.FullName);
 				}
 			}
-			byte[] array = VMModule.UserData["CheckedImages"];
+			byte[] array = SevModule.UserData["CheckedImages"];
 			string text = ((array != null) ? ByteUtil.GetStringFromByte(array) : "NULL");
 			string[] array2 = text.Split(';');
 			string text2 = stringBuilder.ToString();
@@ -1681,7 +1681,7 @@ public class ModuleDisplayDecorator : DecoratorBase, IDecorate, IDisposable
 			bool flag = text != stringBuilder.ToString();
 			if (flag && array2.Length != 0 && array3.Length == array2.Length)
 			{
-				bool flag2 = VmSolution.Instance.IsSolModifyInfo();
+				bool flag2 = SevSolution.Instance.IsSolModifyInfo();
 				string text3 = array2[0];
 				string text4 = text.Remove(0, text3.Length);
 				string text5 = array3[0];
@@ -1694,7 +1694,7 @@ public class ModuleDisplayDecorator : DecoratorBase, IDecorate, IDisposable
 			if (flag)
 			{
 				byte[] bytes = ByteUtil.GetBytes(stringBuilder.ToString());
-				VMModule.UserData["CheckedImages"] = bytes;
+				SevModule.UserData["CheckedImages"] = bytes;
 			}
 		}
 		catch (Exception)
@@ -1708,7 +1708,7 @@ public class ModuleDisplayDecorator : DecoratorBase, IDecorate, IDisposable
 
 	private void SelectedCommandExecute(object param)
 	{
-		if (param is IVmFrameBase { FullName: var text })
+		if (param is ISevFrameBase { FullName: var text })
 		{
 			while (text.Contains("%"))
 			{
@@ -1752,28 +1752,28 @@ public class ModuleDisplayDecorator : DecoratorBase, IDecorate, IDisposable
 
 	private void RelatedGlobalVarCommandExecute(object param)
 	{
-		if (VmSolution.Instance.IsRunning)
+		if (SevSolution.Instance.IsRunning)
 		{
 			SevMessageBox.Show(AppLocalizationService.GetLang("Lang_PlzLoopStop"), MessageIcons.Error);
 			return;
 		}
 		LogHelper.Info("Begin RelatedGlobalVarCommandExecute");
-		if (!(param is IVmIO vmIO))
+		if (!(param is ISevIO sevIO))
 		{
 			return;
 		}
 		GlobalVariableSelectDlg globalVariableSelectDlg = new GlobalVariableSelectDlg(isAllowRepeatedSelection: true);
-		IVmModule localVarModule = vmIO.Owner.GetLocalVarModule(isInput: true);
-		globalVariableSelectDlg.Type = new string[1] { vmIO.TypeName };
+		ISevModule localVarModule = sevIO.Owner.GetLocalVarModule(isInput: true);
+		globalVariableSelectDlg.Type = new string[1] { sevIO.TypeName };
 		globalVariableSelectDlg.DecorateSource = localVarModule;
 		globalVariableSelectDlg.ShowDialog();
-		if (!globalVariableSelectDlg.IsConfirm || !(globalVariableSelectDlg.SelectedVarItem is VarItem { Name: var name } varItem) || !(name != (vmIO.Tag as IVariable)?.Name))
+		if (!globalVariableSelectDlg.IsConfirm || !(globalVariableSelectDlg.SelectedVarItem is VarItem { Name: var name } varItem) || !(name != (sevIO.Tag as IVariable)?.Name))
 		{
 			return;
 		}
 		try
 		{
-			vmIO.BindingGlobalVariable(varItem.Name, varItem.Owner);
+			sevIO.BindingGlobalVariable(varItem.Name, varItem.Owner);
 		}
 		catch (Exception ex)
 		{
@@ -1783,19 +1783,19 @@ public class ModuleDisplayDecorator : DecoratorBase, IDecorate, IDisposable
 
 	private void UnRelatedGlobalVarCommandExecute(object param)
 	{
-		if (VmSolution.Instance.IsRunning)
+		if (SevSolution.Instance.IsRunning)
 		{
 			SevMessageBox.Show(AppLocalizationService.GetLang("Lang_PlzLoopStop"), MessageIcons.Error);
 			return;
 		}
 		LogHelper.Info("Begin UnRelatedGlobalVarCommandExecute");
-		if (!(param is IVmIO vmIO))
+		if (!(param is ISevIO sevIO))
 		{
 			return;
 		}
 		try
 		{
-			vmIO.UnBindingGlobalVariable();
+			sevIO.UnBindingGlobalVariable();
 		}
 		catch (Exception ex)
 		{
@@ -1806,17 +1806,17 @@ public class ModuleDisplayDecorator : DecoratorBase, IDecorate, IDisposable
 	/// <summary>
 	/// 刷新模块输出与全局变量的绑定关系
 	/// </summary>
-	private void RefreshGlobalBindingRelation(IVmModule VMModule)
+	private void RefreshGlobalBindingRelation(ISevModule SevModule)
 	{
-		RefreshVarBindingRelation(VmModuleExtern.GetGlobalVarModule());
-		IVmModule localVarModule = VMModule.GetLocalVarModule(isInput: true);
-		RefreshVarBindingRelation(localVarModule as VmModule);
+		RefreshVarBindingRelation(SevModuleExtern.GetGlobalVarModule());
+		ISevModule localVarModule = SevModule.GetLocalVarModule(isInput: true);
+		RefreshVarBindingRelation(localVarModule as SevModule);
 	}
 
 	/// <summary>
 	/// 获取绑定
 	/// </summary>
-	private bool GetCombinBind(ref VmIO combinIO, ref VmIO varIO)
+	private bool GetCombinBind(ref SevIO combinIO, ref SevIO varIO)
 	{
 		if (varIO == null || combinIO == null)
 		{
@@ -1841,7 +1841,7 @@ public class ModuleDisplayDecorator : DecoratorBase, IDecorate, IDisposable
 		return false;
 	}
 
-	private void RefreshVarBindingRelation(VmModule module)
+	private void RefreshVarBindingRelation(SevModule module)
 	{
 		if (module == null)
 		{
@@ -1851,18 +1851,18 @@ public class ModuleDisplayDecorator : DecoratorBase, IDecorate, IDisposable
 		for (int i = 0; i < bindGlobalVarParam.Length; i++)
 		{
 			ImvsSdkDefine.IMVS_SUBSCRIBE_MODULE_PARAM_INFO stModuleParam = bindGlobalVarParam[i].stBindValue.stVariableValue.stModuleParam;
-			if (VMModule.ID != stModuleParam.nModuleId || !((VMModule as VmFrameTreeBase)?[SunEyeVision.PlatformSDKCS.StringUtil.UTF8GetString(stModuleParam.byParamName)] is VmIO { CombinRoot: var combinIO } vmIO))
+			if (SevModule.ID != stModuleParam.nModuleId || !((SevModule as SevFrameTreeBase)?[SunEyeVision.PlatformSDKCS.StringUtil.UTF8GetString(stModuleParam.byParamName)] is SevIO { CombinRoot: var combinIO } sevIO))
 			{
 				continue;
 			}
-			VmIO varIO = module?[SunEyeVision.PlatformSDKCS.StringUtil.UTF8GetString(bindGlobalVarParam[i].strParamName)] as VmIO;
+			SevIO varIO = module?[SunEyeVision.PlatformSDKCS.StringUtil.UTF8GetString(bindGlobalVarParam[i].strParamName)] as SevIO;
 			if (varIO == null)
 			{
 				continue;
 			}
-			if (combinIO == null || (vmIO?.TypeName == varIO?.TypeName && varIO?.CombinRoot == null))
+			if (combinIO == null || (sevIO?.TypeName == varIO?.TypeName && varIO?.CombinRoot == null))
 			{
-				vmIO.Tag = new VarItem
+				sevIO.Tag = new VarItem
 				{
 					Owner = module,
 					Name = SunEyeVision.PlatformSDKCS.StringUtil.UTF8GetString(bindGlobalVarParam[i].strParamName)
@@ -1881,7 +1881,7 @@ public class ModuleDisplayDecorator : DecoratorBase, IDecorate, IDisposable
 			}
 			else
 			{
-				vmIO.Tag = new VarItem
+				sevIO.Tag = new VarItem
 				{
 					Owner = module,
 					Name = SunEyeVision.PlatformSDKCS.StringUtil.UTF8GetString(bindGlobalVarParam[i].strParamName)
@@ -1897,8 +1897,8 @@ public class ModuleDisplayDecorator : DecoratorBase, IDecorate, IDisposable
 		{
 			return;
 		}
-		IVmProcedure vmProcedure = (VMModule as IVmProcedure) ?? (VMModule.Root as IVmProcedure);
-		if ((vmProcedure as IVMRun).IsRunning)
+		ISevProcedure sevProcedure = (SevModule as ISevProcedure) ?? (SevModule.Root as ISevProcedure);
+		if ((sevProcedure as ISevRun).IsRunning)
 		{
 			imageViewItem.IsCheck = !imageViewItem.IsCheck;
 			SevMessageBox.Show(AppLocalizationService.GetLang("Lang_PlzLoopStop"), MessageIcons.Warning);
@@ -2027,8 +2027,8 @@ public class ModuleDisplayDecorator : DecoratorBase, IDecorate, IDisposable
 		{
 			return;
 		}
-		IVmProcedure vmProcedure = (VMModule as IVmProcedure) ?? (VMModule.Root as IVmProcedure);
-		if ((vmProcedure as IVMRun).IsRunning)
+		ISevProcedure sevProcedure = (SevModule as ISevProcedure) ?? (SevModule.Root as ISevProcedure);
+		if ((sevProcedure as ISevRun).IsRunning)
 		{
 			SevMessageBox.Show(AppLocalizationService.GetLang("Lang_PlzLoopStop"), MessageIcons.Warning);
 		}
@@ -2061,7 +2061,7 @@ public class ModuleDisplayDecorator : DecoratorBase, IDecorate, IDisposable
 					}
 				}
 				ImageData imageData = null;
-				imageData = ((imageViewItem2.DisplayObject == null) ? ((imageViewItem2.DisplayValue as IVmIO).GetCombinationValueByType(ParentUI.ExecuteCount) as ImageData) : ((imageViewItem2.DisplayObject as SunEyeVision.XmlParser.Object).GetValue(ParentUI.ExecuteCount) as ImageData));
+				imageData = ((imageViewItem2.DisplayObject == null) ? ((imageViewItem2.DisplayValue as ISevIO).GetCombinationValueByType(ParentUI.ExecuteCount) as ImageData) : ((imageViewItem2.DisplayObject as SunEyeVision.XmlParser.Object).GetValue(ParentUI.ExecuteCount) as ImageData));
 				ParentUI.AddCheckImage(imageData, imageViewItem2.DisplayName);
 			}
 			RecordCheckedImages();

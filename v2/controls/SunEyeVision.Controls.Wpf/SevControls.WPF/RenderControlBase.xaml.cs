@@ -55,7 +55,7 @@ public partial class RenderControlBase : UserControl, INotifyPropertyChanged, IC
 
 	public static readonly DependencyProperty CoordinateInfoVisibleProperty = DependencyProperty.Register("CoordinateInfoVisible", typeof(bool), typeof(RenderControlBase), new PropertyMetadata(true, OnCoordinateInfoVisibleChanged));
 
-	public static readonly DependencyProperty ModuleSourceProperty = DependencyProperty.Register("ModuleSource", typeof(IVmModule), typeof(RenderControlBase), new PropertyMetadata(null, OnModuleSourceChanged));
+	public static readonly DependencyProperty ModuleSourceProperty = DependencyProperty.Register("ModuleSource", typeof(ISevModule), typeof(RenderControlBase), new PropertyMetadata(null, OnModuleSourceChanged));
 
 	private object imageDataSource;
 
@@ -148,7 +148,7 @@ public partial class RenderControlBase : UserControl, INotifyPropertyChanged, IC
 
 	private RenderSatus renderStatus = RenderSatus.ALL;
 
-	private IVmModule renderStatusModule = null;
+	private ISevModule renderStatusModule = null;
 
 	public static readonly DependencyProperty RenderToolbarVisibleProperty = DependencyProperty.Register("RenderToolbarVisible", typeof(bool), typeof(RenderControlBase), new PropertyMetadata(true, OnRenderToolbarVisibleChanged));
 
@@ -203,11 +203,11 @@ public partial class RenderControlBase : UserControl, INotifyPropertyChanged, IC
 	/// <summary>
 	/// 数据源模块
 	/// </summary>
-	public IVmModule ModuleSource
+	public ISevModule ModuleSource
 	{
 		get
 		{
-			return (IVmModule)GetValue(ModuleSourceProperty);
+			return (ISevModule)GetValue(ModuleSourceProperty);
 		}
 		set
 		{
@@ -531,44 +531,44 @@ public partial class RenderControlBase : UserControl, INotifyPropertyChanged, IC
 	private static void OnModuleSourceChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
 	{
 		RenderControlBase renderControlBase = d as RenderControlBase;
-		IVmModule vmModule = e.OldValue as IVmModule;
-		IVmModule vmModule2 = e.NewValue as IVmModule;
+		ISevModule sevModule = e.OldValue as ISevModule;
+		ISevModule sevModule2 = e.NewValue as ISevModule;
 		if (renderControlBase == null)
 		{
 			return;
 		}
-		if (vmModule != null)
+		if (sevModule != null)
 		{
-			renderControlBase.DeInitRenderControl(vmModule);
-			WeakEventManager<IVmModule, EventArgs>.RemoveHandler(vmModule, "AsyncModuleResultCallBackArrived", renderControlBase.OnModuleResultCallBackArrived);
-			IVmProcedure vmProcedure = (vmModule as IVmProcedure) ?? (vmModule.Root as IVmProcedure);
-			if (vmProcedure != null)
+			renderControlBase.DeInitRenderControl(sevModule);
+			WeakEventManager<ISevModule, EventArgs>.RemoveHandler(sevModule, "AsyncModuleResultCallBackArrived", renderControlBase.OnModuleResultCallBackArrived);
+			ISevProcedure sevProcedure = (sevModule as ISevProcedure) ?? (sevModule.Root as ISevProcedure);
+			if (sevProcedure != null)
 			{
-				WeakEventManager<IVmProcedure, EventArgs>.RemoveHandler(vmProcedure, "AsyncWorkStatusCallBack", renderControlBase.OnPreduceResultCallBackArrived);
+				WeakEventManager<ISevProcedure, EventArgs>.RemoveHandler(sevProcedure, "AsyncWorkStatusCallBack", renderControlBase.OnPreduceResultCallBackArrived);
 			}
 		}
-		if (vmModule2 != null)
+		if (sevModule2 != null)
 		{
-			renderControlBase.InitRenderControl(vmModule2);
-			WeakEventManager<IVmModule, EventArgs>.RemoveHandler(vmModule2, "AsyncModuleResultCallBackArrived", renderControlBase.OnModuleResultCallBackArrived);
-			WeakEventManager<IVmModule, EventArgs>.AddHandler(vmModule2, "AsyncModuleResultCallBackArrived", renderControlBase.OnModuleResultCallBackArrived);
-			IVmProcedure vmProcedure2 = (vmModule2 as IVmProcedure) ?? (vmModule2.Root as IVmProcedure);
-			if (vmProcedure2 != null)
+			renderControlBase.InitRenderControl(sevModule2);
+			WeakEventManager<ISevModule, EventArgs>.RemoveHandler(sevModule2, "AsyncModuleResultCallBackArrived", renderControlBase.OnModuleResultCallBackArrived);
+			WeakEventManager<ISevModule, EventArgs>.AddHandler(sevModule2, "AsyncModuleResultCallBackArrived", renderControlBase.OnModuleResultCallBackArrived);
+			ISevProcedure sevProcedure2 = (sevModule2 as ISevProcedure) ?? (sevModule2.Root as ISevProcedure);
+			if (sevProcedure2 != null)
 			{
-				renderControlBase.OwnerProcessID = (vmProcedure2 as IVmModule).ID;
+				renderControlBase.OwnerProcessID = (sevProcedure2 as ISevModule).ID;
 				LogHelper.Info($"VmRenderControl Binding Process [{renderControlBase.OwnerProcessID}]");
-				WeakEventManager<IVmProcedure, EventArgs>.RemoveHandler(vmProcedure2, "AsyncWorkStatusCallBack", renderControlBase.OnPreduceResultCallBackArrived);
-				WeakEventManager<IVmProcedure, EventArgs>.AddHandler(vmProcedure2, "AsyncWorkStatusCallBack", renderControlBase.OnPreduceResultCallBackArrived);
+				WeakEventManager<ISevProcedure, EventArgs>.RemoveHandler(sevProcedure2, "AsyncWorkStatusCallBack", renderControlBase.OnPreduceResultCallBackArrived);
+				WeakEventManager<ISevProcedure, EventArgs>.AddHandler(sevProcedure2, "AsyncWorkStatusCallBack", renderControlBase.OnPreduceResultCallBackArrived);
 			}
 		}
-		if (!((renderControlBase.ModuleSource as VmModuleSet)?.StrModuleName == "SolutionModule"))
+		if (!((renderControlBase.ModuleSource as SevModuleSet)?.StrModuleName == "SolutionModule"))
 		{
 		}
 	}
 
-	public bool SetBackgroundImage(IVmIO io)
+	public bool SetBackgroundImage(ISevIO io)
 	{
-		IVmModule owner;
+		ISevModule owner;
 		if ((owner = io.Owner) != null && ImageListDecorator != null)
 		{
 			foreach (ImageViewItem imageView in ImageListDecorator.ImageViewList)
@@ -636,9 +636,9 @@ public partial class RenderControlBase : UserControl, INotifyPropertyChanged, IC
 		imageViewBox2.OnFreshExtendContent = (ImageViewBox.FreshExtendContent)Delegate.Remove(imageViewBox2.OnFreshExtendContent, new ImageViewBox.FreshExtendContent(imageView_OnFreshExtendContent));
 	}
 
-	private void InitRenderControl(IVmModule newModule)
+	private void InitRenderControl(ISevModule newModule)
 	{
-		ModuleParams = VmSolution.Instance[(ModuleSource as IVmFullPath).FullPath + ".[Display]"] as ParamRoot;
+		ModuleParams = SevSolution.Instance[(ModuleSource as ISevFullPath).FullPath + ".[Display]"] as ParamRoot;
 		ImageListDecorator = new DisplayImageListDecorator
 		{
 			DecorateSource = ModuleSource,
@@ -696,7 +696,7 @@ public partial class RenderControlBase : UserControl, INotifyPropertyChanged, IC
 		WeakEventManager<DynamicObject, EventArgs>.AddHandler(source, "ValueChanged", P_ValueChanged);
 	}
 
-	private void DeInitRenderControl(IVmModule oldModule)
+	private void DeInitRenderControl(ISevModule oldModule)
 	{
 		if (ModuleParams != null)
 		{
@@ -732,7 +732,7 @@ public partial class RenderControlBase : UserControl, INotifyPropertyChanged, IC
 		}
 		if (renderStatusModule != null)
 		{
-			WeakEventManager<IVmModule, EventArgs>.RemoveHandler(renderStatusModule, "ModuleResultCallBackArrived", RenderStatusModule_ModuleResultCallBackArrived);
+			WeakEventManager<ISevModule, EventArgs>.RemoveHandler(renderStatusModule, "ModuleResultCallBackArrived", RenderStatusModule_ModuleResultCallBackArrived);
 			renderStatusModule.SubscribeCount--;
 			renderStatusModule = null;
 			renderStatus = RenderSatus.ALL;
@@ -800,9 +800,9 @@ public partial class RenderControlBase : UserControl, INotifyPropertyChanged, IC
 					return;
 				}
 			}
-			if (e != null && !((IVmSolution)VmSolution.Instance).IsRunning)
+			if (e != null && !((ISevSolution)SevSolution.Instance).IsRunning)
 			{
-				UpdateVMResultShow();
+				UpdateSevResultShow();
 			}
 		}
 		catch (Exception ex)
@@ -933,7 +933,7 @@ public partial class RenderControlBase : UserControl, INotifyPropertyChanged, IC
 		ImageData imageData = (tempImageStore.ContainsKey("SelectedImage") ? (tempImageStore["SelectedImage"] as ImageData) : null);
 		if (imageData != ImageDataSource)
 		{
-			if (imageData == null && ImageListDecorator?.SelectedImage?.DisplayObject is SunEyeVision.XmlParser.Object obj && (obj.Owner as IVmModule)?.ExecuteCount == ExecuteCount)
+			if (imageData == null && ImageListDecorator?.SelectedImage?.DisplayObject is SunEyeVision.XmlParser.Object obj && (obj.Owner as ISevModule)?.ExecuteCount == ExecuteCount)
 			{
 				imageData = obj.GetValue(uint.MaxValue) as ImageData;
 			}
@@ -976,7 +976,7 @@ public partial class RenderControlBase : UserControl, INotifyPropertyChanged, IC
 				return;
 			}
 		}
-		if (imageData == null && ImageListDecorator?.SelectedImage?.DisplayValue is IVmIO vmIO && vmIO.Owner == moduleSource && imageData != ImageDataSource)
+		if (imageData == null && ImageListDecorator?.SelectedImage?.DisplayValue is ISevIO sevIO && sevIO.Owner == moduleSource && imageData != ImageDataSource)
 		{
 			ImageDataSource = imageData;
 		}
@@ -1122,7 +1122,7 @@ public partial class RenderControlBase : UserControl, INotifyPropertyChanged, IC
 	/// <summary>
 	/// 更新模块结果显示
 	/// </summary>
-	public void UpdateVMResultShow()
+	public void UpdateSevResultShow()
 	{
 		try
 		{
@@ -1412,7 +1412,7 @@ public partial class RenderControlBase : UserControl, INotifyPropertyChanged, IC
 	{
 		if (color == null)
 		{
-			color = "#" + VMColors.Green.ToString("X");
+			color = "#" + SevColorId.Green.ToString("X");
 		}
 		if (opacity == 0.0)
 		{
@@ -1451,8 +1451,8 @@ public partial class RenderControlBase : UserControl, INotifyPropertyChanged, IC
 	/// <returns></returns>
 	public long GetBaseHandle()
 	{
-		TempVmSolution.Init();
-		return (long)VmSolution.Instance.BaseHandle;
+		TempSevSolution.Init();
+		return (long)SevSolution.Instance.BaseHandle;
 	}
 
 	/// <summary>
@@ -1463,7 +1463,7 @@ public partial class RenderControlBase : UserControl, INotifyPropertyChanged, IC
 	{
 		Dispatcher.Invoke(() =>
 		{
-			VmModule moduleByID = VmSolution.Instance.GetModuleByID(Id);
+			SevModule moduleByID = SevSolution.Instance.GetModuleByID(Id);
 			if (moduleByID != null)
 			{
 				ModuleSource = moduleByID;
@@ -1864,11 +1864,11 @@ public partial class RenderControlBase : UserControl, INotifyPropertyChanged, IC
 			}
 			if (jpgQuality <= 0 || jpgQuality > 100)
 			{
-				throw new VmException(-536870911);
+				throw new SevCoreException(-536870911);
 			}
 			ImageSaveOpenCvHelper.SaveRawImageSyn(fileName, imageData, jpgQuality);
 		}
-		catch (VmException ex)
+		catch (SevCoreException ex)
 		{
 			throw ex;
 		}
@@ -1894,11 +1894,11 @@ public partial class RenderControlBase : UserControl, INotifyPropertyChanged, IC
 			}
 			if (jpgQuality <= 0 || jpgQuality > 100)
 			{
-				throw new VmException(-536870911);
+				throw new SevCoreException(-536870911);
 			}
 			ImageSaveOpenCvHelper.SaveRoiImageSyn(fileName, imageData, shapesSource, null, jpgQuality);
 		}
-		catch (VmException ex)
+		catch (SevCoreException ex)
 		{
 			throw ex;
 		}
@@ -1994,7 +1994,7 @@ public partial class RenderControlBase : UserControl, INotifyPropertyChanged, IC
 					}
 				}
 				ImageListDecorator?.RecordCheckedImages();
-				UpdateVMResultShow();
+				UpdateSevResultShow();
 			}
 			ImageListDecorator.RecordCheckedImages();
 			if (!IsShowDoubleImage && ImageListDecorator.SelectedImage != null)
@@ -2308,7 +2308,7 @@ public partial class RenderControlBase : UserControl, INotifyPropertyChanged, IC
 	{
 		if (millseconds < 0 || millseconds > 10000)
 		{
-			throw new VmException(-536870911);
+			throw new SevCoreException(-536870911);
 		}
 		renderInterval = millseconds / 100 * 100;
 	}
@@ -2324,11 +2324,11 @@ public partial class RenderControlBase : UserControl, INotifyPropertyChanged, IC
 		return GetElapsedMillSeconds(timeStamp) >= (double)renderInterval;
 	}
 
-	public void SetModuleAndStatusForRender(IVmModule module, RenderSatus status)
+	public void SetModuleAndStatusForRender(ISevModule module, RenderSatus status)
 	{
 		if (renderStatusModule != null)
 		{
-			WeakEventManager<IVmModule, EventArgs>.RemoveHandler(renderStatusModule, "ModuleResultCallBackArrived", RenderStatusModule_ModuleResultCallBackArrived);
+			WeakEventManager<ISevModule, EventArgs>.RemoveHandler(renderStatusModule, "ModuleResultCallBackArrived", RenderStatusModule_ModuleResultCallBackArrived);
 			renderStatusModule.SubscribeCount--;
 		}
 		renderStatusModule = module ?? ModuleSource;
@@ -2337,8 +2337,8 @@ public partial class RenderControlBase : UserControl, INotifyPropertyChanged, IC
 			if (renderStatusModule != null)
 			{
 				renderStatus = status;
-				WeakEventManager<IVmModule, EventArgs>.RemoveHandler(renderStatusModule, "ModuleResultCallBackArrived", RenderStatusModule_ModuleResultCallBackArrived);
-				WeakEventManager<IVmModule, EventArgs>.AddHandler(renderStatusModule, "ModuleResultCallBackArrived", RenderStatusModule_ModuleResultCallBackArrived);
+				WeakEventManager<ISevModule, EventArgs>.RemoveHandler(renderStatusModule, "ModuleResultCallBackArrived", RenderStatusModule_ModuleResultCallBackArrived);
+				WeakEventManager<ISevModule, EventArgs>.AddHandler(renderStatusModule, "ModuleResultCallBackArrived", RenderStatusModule_ModuleResultCallBackArrived);
 				renderStatusModule.SubscribeCount++;
 			}
 			else
@@ -2357,13 +2357,13 @@ public partial class RenderControlBase : UserControl, INotifyPropertyChanged, IC
 	{
 		try
 		{
-			if (e is ValueEventArgs e2 && sender is VmModule vmModule && e2.Value is ImvsSdkDefine.IMVS_MODULE_RESULT_INFO_LIST_EX_Data)
+			if (e is ValueEventArgs e2 && sender is SevModule sevModule && e2.Value is ImvsSdkDefine.IMVS_MODULE_RESULT_INFO_LIST_EX_Data)
 			{
-				VmIO vmIO = vmModule["(ModuStatus)"] as VmIO;
+				SevIO sevIO = sevModule["(ModuStatus)"] as SevIO;
 				int num = 2;
-				if (vmIO != null)
+				if (sevIO != null)
 				{
-					num = (int)(vmIO.GetValue(uint.MaxValue, 0) ?? ((object)1));
+					num = (int)(sevIO.GetValue(uint.MaxValue, 0) ?? ((object)1));
 				}
 				if (renderStatus != RenderSatus.ALL && num != 2 && num != (int)renderStatus)
 				{
@@ -2402,19 +2402,19 @@ public partial class RenderControlBase : UserControl, INotifyPropertyChanged, IC
 		{
 			if (string.IsNullOrEmpty(backgroundImageName))
 			{
-				throw new VmException(-536870911);
+				throw new SevCoreException(-536870911);
 			}
 			ImageViewItem imageViewItem = ImageListDecorator?.ImageViewList.FirstOrDefault((ImageViewItem p) => p.DisplayName == backgroundImageName);
 			if (imageViewItem == null || imageViewItem.IsBackgroundImage || !imageViewItem.IsCheck)
 			{
-				throw new VmException(-536870911);
+				throw new SevCoreException(-536870911);
 			}
 			if (imageViewItem.IsCheck)
 			{
 				DisplayImageListDecorator displayImageListDecorator = ImageListDecorator;
 				if (displayImageListDecorator != null && displayImageListDecorator.ImageViewList.Count((ImageViewItem p) => p.IsCheck) == 1)
 				{
-					throw new VmException(-536870911);
+					throw new SevCoreException(-536870911);
 				}
 			}
 			try
@@ -2458,12 +2458,12 @@ public partial class RenderControlBase : UserControl, INotifyPropertyChanged, IC
 	{
 		if (string.IsNullOrEmpty(displayImageName))
 		{
-			throw new VmException(-536870911);
+			throw new SevCoreException(-536870911);
 		}
 		ImageViewItem imageViewItem = ImageListDecorator?.ImageViewList.FirstOrDefault((ImageViewItem p) => p.DisplayName == displayImageName);
 		if (imageViewItem == null)
 		{
-			throw new VmException(-536870911);
+			throw new SevCoreException(-536870911);
 		}
 		ImageListDecorator.SelectedImage = imageViewItem;
 	}
@@ -2480,14 +2480,14 @@ public partial class RenderControlBase : UserControl, INotifyPropertyChanged, IC
 					ImageViewItem imageViewItem = ImageListDecorator?.ImageViewList.FirstOrDefault((ImageViewItem p) => p.DisplayName == displayImageName);
 					if (imageViewItem == null || imageViewItem.IsCheck)
 					{
-						throw new VmException(-536870911);
+						throw new SevCoreException(-536870911);
 					}
 					imageViewItem.IsCheck = true;
 					ImageListDecorator?.TriggerSelectImageChange(imageViewItem);
 					return;
 				}
 			}
-			throw new VmException(-536870911);
+			throw new SevCoreException(-536870911);
 		});
 	}
 
@@ -2507,19 +2507,19 @@ public partial class RenderControlBase : UserControl, INotifyPropertyChanged, IC
 					ImageViewItem imageViewItem = ImageListDecorator?.ImageViewList.FirstOrDefault((ImageViewItem p) => p.IsBackgroundImage);
 					if (imageViewItem != null && imageViewItem.DisplayName == displayImageName && ImageListDecorator.ImageViewList.Count((ImageViewItem p) => p.IsCheck) == 0)
 					{
-						throw new VmException(-536870911);
+						throw new SevCoreException(-536870911);
 					}
 					ImageViewItem imageViewItem2 = ImageListDecorator?.ImageViewList.FirstOrDefault((ImageViewItem p) => p.DisplayName == displayImageName);
 					if (imageViewItem2 == null || !imageViewItem2.IsCheck)
 					{
-						throw new VmException(-536870911);
+						throw new SevCoreException(-536870911);
 					}
 					imageViewItem2.IsCheck = false;
 					ImageListDecorator?.TriggerSelectImageChange(imageViewItem2);
 					return;
 				}
 			}
-			throw new VmException(-536870911);
+			throw new SevCoreException(-536870911);
 		});
 	}
 }

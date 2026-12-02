@@ -41,8 +41,8 @@ public class OpenFolderDialogEx : OpenFolderDialog, ISubInfo
 			}
 			try
 			{
-				VmModule vmModule = GetVmModule();
-				if (vmModule != null)
+				SevModule sevModule = GetSevModule();
+				if (sevModule != null)
 				{
 					if (IsSub)
 					{
@@ -53,7 +53,7 @@ public class OpenFolderDialogEx : OpenFolderDialog, ISubInfo
 						_SubData.CurValueA = null;
 						GetParamUnit();
 					}
-					vmModule.UserData["@" + ComName] = StringUtil.UTF8GetBytesPadZero(IsSub.ToString());
+					sevModule.UserData["@" + ComName] = StringUtil.UTF8GetBytesPadZero(IsSub.ToString());
 				}
 			}
 			catch (Exception ex)
@@ -107,10 +107,10 @@ public class OpenFolderDialogEx : OpenFolderDialog, ISubInfo
 				setter2.CreatOperateInstance();
 				_SubData.Initers.Add(setter2);
 				_SubData.SetParentNode(this);
-				VmModule vmModule = GetVmModule();
-				if (vmModule != null)
+				SevModule sevModule = GetSevModule();
+				if (sevModule != null)
 				{
-					string moduleParamBinding = vmModule.ParamSubManager.GetModuleParamBinding(ComName);
+					string moduleParamBinding = sevModule.ParamSubManager.GetModuleParamBinding(ComName);
 					_SubData.SetPropertyValueByNameNotrigger("CurValueA", moduleParamBinding);
 				}
 			}
@@ -124,10 +124,10 @@ public class OpenFolderDialogEx : OpenFolderDialog, ISubInfo
 					{
 						text = text.Remove(num);
 					}
-					VmModule vmModule2 = GetVmModule();
-					if (vmModule2 != null)
+					SevModule sevModule2 = GetSevModule();
+					if (sevModule2 != null)
 					{
-						VmIO ioByPathFromAround = vmModule2.GetIoByPathFromAround(text);
+						SevIO ioByPathFromAround = sevModule2.GetIoByPathFromAround(text);
 						if (ioByPathFromAround == null)
 						{
 							_SubData.CurValueA = null;
@@ -178,8 +178,8 @@ public class OpenFolderDialogEx : OpenFolderDialog, ISubInfo
 		}
 		try
 		{
-			VmModule vmModule = GetVmModule();
-			byte[] array = vmModule.UserData["@" + ComName];
+			SevModule sevModule = GetSevModule();
+			byte[] array = sevModule.UserData["@" + ComName];
 			if (array != null)
 			{
 				string value = StringUtil.UTF8GetString(array);

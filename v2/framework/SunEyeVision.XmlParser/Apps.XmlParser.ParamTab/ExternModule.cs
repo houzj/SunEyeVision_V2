@@ -6,7 +6,7 @@ using SunEyeVision.Core;
 
 namespace SunEyeVision.XmlParser.ParamTab;
 
-public class ExternModule : VmModule, IItemsRoot
+public class ExternModule : SevModule, IItemsRoot
 {
 	public List<IFilter> ConstomFilters { get; set; } = new List<IFilter>();
 

@@ -4,6 +4,8 @@
     <ResourceDictionary>
       <ResourceDictionary.MergedDictionaries>
         <ResourceDictionary Source="/SunEyeVision.Controls;component/Styles/BaseWindowStyle.xaml" />
+        <ResourceDictionary Source="/SunEyeVision.Style;component/Branding/BrandLogo.xaml" />
+        <ResourceDictionary Source="/SunEyeVision.Style;component/Branding/GuideBranding.xaml" />
         <x:StaticExtension Member="Lang:LocalizationResourceDictionary.Instance" />
       </ResourceDictionary.MergedDictionaries>
       <convert:LongTextConvert x:Key="LongTextConvert" FontSize="16" MaxLen="138" FontFamily="Microsoft YaHei" />
@@ -96,12 +98,12 @@
           <Setter.Value>
             <ControlTemplate TargetType="{x:Type ToggleButton}">
               <StackPanel Orientation="Horizontal" Background="#00FFFFFF">
-                <Image Name="Image" Source="/SunEyeVision.HostShell.Main;component/Resources/guide_check-box_off.png" Cursor="Hand" Stretch="None" VerticalAlignment="Center" HorizontalAlignment="Left" />
+                <Image Name="Image" Source="{DynamicResource SunEyeVision.Guide.CheckOff}" Cursor="Hand" Stretch="None" VerticalAlignment="Center" HorizontalAlignment="Left" />
                 <ContentPresenter Content="{TemplateBinding ContentControl.Content}" Margin="6,0,0,0" ContentTemplate="{TemplateBinding ContentControl.ContentTemplate}" VerticalAlignment="Center" HorizontalAlignment="Left" RecognizesAccessKey="True" SnapsToDevicePixels="{TemplateBinding UIElement.SnapsToDevicePixels}" />
               </StackPanel>
               <ControlTemplate.Triggers>
                 <Trigger Property="ToggleButton.IsChecked" Value="True">
-                  <Setter TargetName="Image" Property="Image.Source" Value="/SunEyeVision.HostShell.Main;component/Resources/guide_check-box_on.png" />
+                  <Setter TargetName="Image" Property="Image.Source" Value="{DynamicResource SunEyeVision.Guide.CheckOn}" />
                 </Trigger>
               </ControlTemplate.Triggers>
             </ControlTemplate>
@@ -114,7 +116,7 @@
     <Border Height="130" Margin="-1" BorderThickness="1,1,1,0" BorderBrush="{DynamicResource Col_SubForm_BorderBrush}" Background="{DynamicResource Col_GuideWindow_Title_Background}">
       <Grid>
         <Rectangle StrokeThickness="2" Height="2" Margin="0,0,0,0" VerticalAlignment="Top" Stroke="{DynamicResource Col_Window_TopFill}" />
-        <Image Name="titleLogo" Source="/SunEyeVision.HostShell.Main;component/Resources/logo_VM.png" Margin="20,9,20,9" Width="100" Height="48" VerticalAlignment="Top" HorizontalAlignment="Left" />
+        <Image Name="titleLogo" Source="{DynamicResource SunEyeVision.BrandLogo}" Margin="20,9,20,9" Width="100" Height="48" VerticalAlignment="Top" HorizontalAlignment="Left" />
         <TextBlock Name="titleVersion" VerticalAlignment="Top" HorizontalAlignment="Left" Margin="138,37,0,0" Text="{DynamicResource Lang_version}" FontStyle="Italic" Foreground="{DynamicResource TextBlockFg}" />
         <ToggleButton Name="buttonShow" WindowChrome.IsHitTestVisibleInChrome="True" Content="{DynamicResource 不再显示}" Foreground="{DynamicResource ToggleButtonFg}" FontSize="14" Margin="0,0,45,0" VerticalContentAlignment="Center" HorizontalContentAlignment="Center" VerticalAlignment="Top" HorizontalAlignment="Right" Checked="DoNotShow_OnChecked" Unchecked="DoNotShow_OnUnchecked">
           <UIElement.RenderTransform>
@@ -147,16 +149,16 @@
       <Border Grid.Row="1" Background="{DynamicResource Col_GuideWindow_Bottom_Background}" BorderThickness="0,1,0,0" BorderBrush="{DynamicResource Col_GuideWindow_CenterLine}" />
       <Border Name="Border" Margin="55,0,0,56" Grid.Row="0" BorderThickness="0,0,1,0" BorderBrush="{DynamicResource Col_GuideWindow_RightLine}" Width="412" HorizontalAlignment="Left" VerticalAlignment="Bottom">
         <WrapPanel HorizontalAlignment="Left" VerticalAlignment="Top" Width="412">
-          <appMainWindow:GuideButton Click="GuideButton_OnClick" Width="188" Height="130" BackImageClick="/SunEyeVision.HostShell.Main;component/Resources/guide_general_click.png" BackImage="/SunEyeVision.HostShell.Main;component/Resources/guide_general.png" Margin="0,0,22,22" HelpContent="{DynamicResource 建立普通空白方案}" ToolBoxType="General">
+          <appMainWindow:GuideButton Click="GuideButton_OnClick" Width="188" Height="130" BackImageClick="{DynamicResource SunEyeVision.Guide.GeneralClick}" BackImage="{DynamicResource SunEyeVision.Guide.General}" Margin="0,0,22,22" HelpContent="{DynamicResource 建立普通空白方案}" ToolBoxType="General">
             <TextBlock Text="{DynamicResource 通用方案}" Margin="0,10,0,0" />
           </appMainWindow:GuideButton>
-          <appMainWindow:GuideButton Click="GuideButton_OnClick" Width="188" Height="130" BackImageClick="/SunEyeVision.HostShell.Main;component/Resources/guide_position_click.png" BackImage="/SunEyeVision.HostShell.Main;component/Resources/guide_position.png" Margin="0,0,0,22" HelpContent="{DynamicResource 通过定位、测量工具进行设计}" ToolBoxType="Position">
+          <appMainWindow:GuideButton Click="GuideButton_OnClick" Width="188" Height="130" BackImageClick="{DynamicResource SunEyeVision.Guide.PositionClick}" BackImage="{DynamicResource SunEyeVision.Guide.Position}" Margin="0,0,0,22" HelpContent="{DynamicResource 通过定位、测量工具进行设计}" ToolBoxType="Position">
             <TextBlock Text="{DynamicResource 定位测量}" Margin="0,10,0,0" />
           </appMainWindow:GuideButton>
-          <appMainWindow:GuideButton Click="GuideButton_OnClick" Width="188" Height="130" BackImageClick="/SunEyeVision.HostShell.Main;component/Resources/guide_defect_click.png" BackImage="/SunEyeVision.HostShell.Main;component/Resources/guide_defect.png" Margin="0,0,22,0" HelpContent="{DynamicResource 借助检测工具查找工件缺陷}" ToolBoxType="Defect">
+          <appMainWindow:GuideButton Click="GuideButton_OnClick" Width="188" Height="130" BackImageClick="{DynamicResource SunEyeVision.Guide.DefectClick}" BackImage="{DynamicResource SunEyeVision.Guide.Defect}" Margin="0,0,22,0" HelpContent="{DynamicResource 借助检测工具查找工件缺陷}" ToolBoxType="Defect">
             <TextBlock Text="{DynamicResource Defect Detection}" Margin="0,10,0,0" />
           </appMainWindow:GuideButton>
-          <appMainWindow:GuideButton Click="GuideButton_OnClick" Width="188" Height="130" BackImageClick="/SunEyeVision.HostShell.Main;component/Resources/guide_recognition_click.png" BackImage="/SunEyeVision.HostShell.Main;component/Resources/guide_recognition.png" HelpContent="{DynamicResource 通过识别工具进行方案设计}" ToolBoxType="Recognition">
+          <appMainWindow:GuideButton Click="GuideButton_OnClick" Width="188" Height="130" BackImageClick="{DynamicResource SunEyeVision.Guide.RecognitionClick}" BackImage="{DynamicResource SunEyeVision.Guide.Recognition}" HelpContent="{DynamicResource 通过识别工具进行方案设计}" ToolBoxType="Recognition">
             <TextBlock Text="{DynamicResource 用于识别}" Margin="0,10,0,0" />
           </appMainWindow:GuideButton>
         </WrapPanel>
@@ -178,7 +180,7 @@
             </GridViewColumn>
             <GridViewColumn Width="80">
               <GridViewColumn.Header>
-                <controls:IconMenuItem ShowMask="False" Height="32" Width="40" Margin="30,0,0,0" NormalIcon="/SunEyeVision.HostShell.Main;component/Resources/guide_open_normal.png" HoverIcon="/SunEyeVision.HostShell.Main;component/Resources/guide_open_click .png" ClickIcon="/SunEyeVision.HostShell.Main;component/Resources/guide_open_click .png" Click="OpenFile_OnClick" />
+                <controls:IconMenuItem ShowMask="False" Height="32" Width="40" Margin="30,0,0,0" NormalIcon="{DynamicResource SunEyeVision.Guide.Open}" HoverIcon="{DynamicResource SunEyeVision.Guide.Open}" ClickIcon="{DynamicResource SunEyeVision.Guide.Open}" Click="OpenFile_OnClick" />
               </GridViewColumn.Header>
               <GridViewColumn.CellTemplate>
                 <DataTemplate>
@@ -208,11 +210,11 @@
             </Style>
           </ResourceDictionary>
         </FrameworkElement.Resources>
-        <controls:IconMenuItem NormalIcon="/SunEyeVision.HostShell.Main;component/Resources/ic_1_normal.png" HoverIcon="/SunEyeVision.HostShell.Main;component/Resources/ic_1_click.png" ClickIcon="/SunEyeVision.HostShell.Main;component/Resources/ic_1_click.png" Header="{Binding LearnStr, ElementName=guide}" Click="LocalHelp_OnClick" />
+        <controls:IconMenuItem NormalIcon="{DynamicResource SunEyeVision.Guide.Help1}" HoverIcon="{DynamicResource SunEyeVision.Guide.Help1Click}" ClickIcon="{DynamicResource SunEyeVision.Guide.Help1Click}" Header="{Binding LearnStr, ElementName=guide}" Click="LocalHelp_OnClick" />
         <Separator Style="{StaticResource sp2}" />
-        <controls:IconMenuItem NormalIcon="/SunEyeVision.HostShell.Main;component/Resources/ic_2_normal.png" HoverIcon="/SunEyeVision.HostShell.Main;component/Resources/ic_2_click.png" ClickIcon="/SunEyeVision.HostShell.Main;component/Resources/ic_2_click.png" Header="{DynamicResource 查看示例方案}" Click="Open_Demo" />
+        <controls:IconMenuItem NormalIcon="{DynamicResource SunEyeVision.Guide.Help2}" HoverIcon="{DynamicResource SunEyeVision.Guide.Help2Click}" ClickIcon="{DynamicResource SunEyeVision.Guide.Help2Click}" Header="{DynamicResource 查看示例方案}" Click="Open_Demo" />
         <Separator Style="{StaticResource sp2}" />
-        <controls:IconMenuItem NormalIcon="/SunEyeVision.HostShell.Main;component/Resources/ic_3_normal.png" HoverIcon="/SunEyeVision.HostShell.Main;component/Resources/ic_3_click.png" ClickIcon="/SunEyeVision.HostShell.Main;component/Resources/ic_3_click.png" Header="{DynamicResource 获取更多支持和帮助}" Click="OnLineHelp_OnClick" />
+        <controls:IconMenuItem NormalIcon="{DynamicResource SunEyeVision.Guide.Help3}" HoverIcon="{DynamicResource SunEyeVision.Guide.Help3Click}" ClickIcon="{DynamicResource SunEyeVision.Guide.Help3Click}" Header="{DynamicResource 获取更多支持和帮助}" Click="OnLineHelp_OnClick" />
       </Menu>
     </Grid>
   </Border>

@@ -60,9 +60,9 @@ public class ProjectManager : NotifyPropertyChangedBase
 			bool result = false;
 			try
 			{
-				result = VmSolution.Instance.IsSolModifyInfo();
+				result = SevSolution.Instance.IsSolModifyInfo();
 			}
-			catch (VmException ex)
+			catch (SevCoreException ex)
 			{
 				string text = AppLocalizationService.GetLang("errCode:") + $"{ex.errorCode:X}" + "\r\n";
 				text = text + AppLocalizationService.GetLang("errInfo:") + ErrorCodeInfo.GetErrorInfo(ex.errorCode);
@@ -163,22 +163,22 @@ public class ProjectManager : NotifyPropertyChangedBase
 
 	public bool SaveSolution(Task afterSaveTask = null, bool bDisplayProgress = true, bool isRemoteSave = false)
 	{
-		if (!string.IsNullOrEmpty(VmSolution.Instance.SolutionPath) && ((isRemoteSave && VmSolution.Instance.SolutionPath.StartsWith("/root")) || (!isRemoteSave && !VmSolution.Instance.SolutionPath.StartsWith("/root"))))
+		if (!string.IsNullOrEmpty(SevSolution.Instance.SolutionPath) && ((isRemoteSave && SevSolution.Instance.SolutionPath.StartsWith("/root")) || (!isRemoteSave && !SevSolution.Instance.SolutionPath.StartsWith("/root"))))
 		{
-			LogHelper.Info("Save solution path: " + VmSolution.Instance.SolutionPath);
+			LogHelper.Info("Save solution path: " + SevSolution.Instance.SolutionPath);
 			if (!bDisplayProgress)
 			{
 				Application.Current.Dispatcher.Invoke(() =>
 				{
 					SaveCalibUserData();
 				});
-				VmSolution.Export(VmSolution.Instance.SolutionPath, null, bDisplayProgress);
+				SevSolution.Export(SevSolution.Instance.SolutionPath, null, bDisplayProgress);
 			}
 			else
 			{
-				SaveSolution(VmSolution.Instance.SolutionPath, null, afterSaveTask);
+				SaveSolution(SevSolution.Instance.SolutionPath, null, afterSaveTask);
 			}
-			UILogManager.logCreate("信息", AppLocalizationService.GetLang("保存方案，路径") + VmSolution.Instance.SolutionPath, false, true);
+			UILogManager.logCreate("信息", AppLocalizationService.GetLang("保存方案，路径") + SevSolution.Instance.SolutionPath, false, true);
 			return true;
 		}
 		return AnotherSaveSolution(afterSaveTask, bDisplayProgress, isRemoteSave);
@@ -186,15 +186,15 @@ public class ProjectManager : NotifyPropertyChangedBase
 
 	private void SaveCalibUserData()
 	{
-		foreach (VmProcedure item in VmSolution.Instance.Modules.OfType<VmProcedure>())
+		foreach (SevProcedure item in SevSolution.Instance.Modules.OfType<SevProcedure>())
 		{
-			((IVmProcedure)item).SaveCalibData();
+			((ISevProcedure)item).SaveCalibData();
 		}
 	}
 
 	public bool SaveSolution(string strPath, string strPassWord = null, Task afterSaveTask = null)
 	{
-		if (!VmSolution.Instance.IsHasPassword && strPassWord == null)
+		if (!SevSolution.Instance.IsHasPassword && strPassWord == null)
 		{
 			strPassWord = "";
 		}
@@ -202,7 +202,7 @@ public class ProjectManager : NotifyPropertyChangedBase
 		{
 			SaveCalibUserData();
 		});
-		if (VmSolution.Export(strPath, strPassWord))
+		if (SevSolution.Export(strPath, strPassWord))
 		{
 			Program.MainData.OnPropertyChanged("SolutionPath");
 			Program.MainData.OnPropertyChanged("SolutionName");
@@ -236,7 +236,7 @@ public class ProjectManager : NotifyPropertyChangedBase
 		//IL_0136: Invalid comparison between Unknown and I4
 		//IL_00e4: Unknown result type (might be due to invalid IL or missing references)
 		//IL_00ee: Expected Obj, but got Unknown
-		if (VmSolution.Instance.IsHasPassword)
+		if (SevSolution.Instance.IsHasPassword)
 		{
 			Decryption decryption = new Decryption();
 			decryption.SolutionPath = strCurrentSolutionFileName;
@@ -268,7 +268,7 @@ public class ProjectManager : NotifyPropertyChangedBase
 					{
 						SaveCalibUserData();
 					});
-					VmSolution.SaveAs(val3.FileName, text2);
+					SevSolution.SaveAs(val3.FileName, text2);
 				}
 				else
 				{
@@ -307,7 +307,7 @@ public class ProjectManager : NotifyPropertyChangedBase
 				{
 					SaveCalibUserData();
 				});
-				VmSolution.Export(val5.FilePath, text3, bDisplayProgress);
+				SevSolution.Export(val5.FilePath, text3, bDisplayProgress);
 			}
 			else
 			{
@@ -409,7 +409,7 @@ public class ProjectManager : NotifyPropertyChangedBase
 		{
 			RootOperType = "SolutionCreate"
 		}, AppLocalizationService.GetLang("ChangeSolution") ?? "");
-		string solutionPath = VmSolution.Instance.SolutionPath;
+		string solutionPath = SevSolution.Instance.SolutionPath;
 		string displayName = AppLocalizationService.GetLang("Lang_Edit") ?? "";
 		if (string.IsNullOrEmpty(solutionPath))
 		{
@@ -420,7 +420,7 @@ public class ProjectManager : NotifyPropertyChangedBase
 				{
 					SaveCalibUserData();
 				});
-				VmSolution.Export(solutionPath, "", bDisplayProgress: false);
+				SevSolution.Export(solutionPath, "", bDisplayProgress: false);
 				Ioc.Get<IUnRedoService>()?.Register(new SolutionUnRedoOperation(Redo_Solution, Undo_Solution, new UnRedo_SolutionData
 				{
 					SolutionType = "oldSolution",
@@ -447,11 +447,11 @@ public class ProjectManager : NotifyPropertyChangedBase
 		SunEyeVision.Controls.Wpf.DataForUI.Clipboard.instance.ClearCopyInfo();
 		try
 		{
-			((IVmSolution)VmSolution.Instance).CreatNewInstance();
+			((ISevSolution)SevSolution.Instance).CreatNewInstance();
 		}
-		catch (VmException vmException)
+		catch (SevCoreException sevException)
 		{
-			ShowMessage.ShowVmExceptionMessage(vmException);
+			ShowMessage.ShowSevExceptionMessage(sevException);
 		}
 		finally
 		{
@@ -545,9 +545,9 @@ public class ProjectManager : NotifyPropertyChangedBase
 			{
 				ServerSDKManager.serverSDKManager.mSolutionManager.CheckSolution(filename, ref nHasPwd, ref nValidFormat);
 			}
-			catch (VmException vmException)
+			catch (SevCoreException sevException)
 			{
-				ShowMessage.ShowVmExceptionMessage(vmException);
+				ShowMessage.ShowSevExceptionMessage(sevException);
 				return false;
 			}
 			string passWord = "";
@@ -577,7 +577,7 @@ public class ProjectManager : NotifyPropertyChangedBase
 					ServerSDKManager.serverSDKManager.mSolutionManager.CheckPassword(filename, solPassWord, ref nIsCorrect);
 					if (nIsCorrect == 0)
 					{
-						throw new VmException(-536868864);
+						throw new SevCoreException(-536868864);
 					}
 					passWord = solPassWord;
 				}
@@ -588,7 +588,7 @@ public class ProjectManager : NotifyPropertyChangedBase
 				Task task = new Task(() =>
 				{
 					ImvsSdkDefine.IMVS_SOLUTION_VERSION_INFO pstSolutionVersionInfo = default;
-					int num = ServerSDKAPI.IMVS_GetSolutionVersion(CVmObjectBase.mhandle, filename, passWord, ref pstSolutionVersionInfo);
+					int num = ServerSDKAPI.IMVS_GetSolutionVersion(CSevObjectBase.mhandle, filename, passWord, ref pstSolutionVersionInfo);
 					if (num != 0)
 					{
 						SevMessageBox.Show(AppLocalizationService.GetLang("errCode:") + " " + num.ToString("X") + Environment.NewLine + AppLocalizationService.GetLang(ErrorCodeInfo.GetErrorInfo(num)), MessageIcons.Error);
@@ -600,7 +600,7 @@ public class ProjectManager : NotifyPropertyChangedBase
 					else
 					{
 						Ioc.Get<IUnRedoService>()?.Register(new SunEyeVision.Core.RootOperation(), AppLocalizationService.GetLang("ChangeSolution") ?? "");
-						string solutionPath = VmSolution.Instance.SolutionPath;
+						string solutionPath = SevSolution.Instance.SolutionPath;
 						string displayStr = AppLocalizationService.GetLang("Lang_Edit") ?? "";
 						if (string.IsNullOrEmpty(solutionPath))
 						{
@@ -612,7 +612,7 @@ public class ProjectManager : NotifyPropertyChangedBase
 								{
 									SaveCalibUserData();
 								});
-								VmSolution.Export(solutionPath, "", bDisplayProgress: false);
+								SevSolution.Export(solutionPath, "", bDisplayProgress: false);
 								Application.Current.Dispatcher.Invoke(() =>
 								{
 									Ioc.Get<IUnRedoService>()?.Register(new SolutionUnRedoOperation(Redo_Solution, Undo_Solution, new UnRedo_SolutionData
@@ -708,14 +708,14 @@ public class ProjectManager : NotifyPropertyChangedBase
 						});
 						try
 						{
-							if (!((IVmSolution)VmSolution.Instance).IsLoading)
+							if (!((ISevSolution)SevSolution.Instance).IsLoading)
 							{
-								VmSolution.Load(filename, passWord);
+								SevSolution.Load(filename, passWord);
 							}
 						}
-						catch (VmException vmException2)
+						catch (SevCoreException sevException2)
 						{
-							ShowMessage.ShowVmExceptionMessage(vmException2);
+							ShowMessage.ShowSevExceptionMessage(sevException2);
 							return;
 						}
 						catch (Exception ex)
@@ -723,7 +723,7 @@ public class ProjectManager : NotifyPropertyChangedBase
 							SevMessageBox.Show(ex.Message);
 							return;
 						}
-						strCurrentSolutionFileName = VmSolution.Instance.SolutionPath;
+						strCurrentSolutionFileName = SevSolution.Instance.SolutionPath;
 						Program.MainData.OnPropertyChanged("SolutionPath");
 						Program.MainData.OnPropertyChanged("SolutionName");
 						UpdateRecentlySolutions(strCurrentSolutionFileName);
@@ -743,9 +743,9 @@ public class ProjectManager : NotifyPropertyChangedBase
 					}
 				});
 				SunEyeVision.Controls.Wpf.DataForUI.Clipboard.instance.ClearCopyInfo();
-				if (VmSolution.Instance.Modules.Count > 0)
+				if (SevSolution.Instance.Modules.Count > 0)
 				{
-					if (isFromAppArgs && !string.IsNullOrEmpty(VmSolution.Instance.SolutionPath))
+					if (isFromAppArgs && !string.IsNullOrEmpty(SevSolution.Instance.SolutionPath))
 					{
 						DialogResult dialogResult = SevMessageBox.Show(AppLocalizationService.GetLang("Lang_OpenSol"), AppLocalizationService.GetLang("Lang_AllowSwitchSolution"), MessageButtons.YesOrNo, MessageIcons.Question);
 						DialogResult dialogResult2 = dialogResult;
@@ -792,7 +792,7 @@ public class ProjectManager : NotifyPropertyChangedBase
 	public bool SolutionSaveCheck(bool bDisplayProgress = false)
 	{
 		bool result = false;
-		if (VmSolution.Instance.Modules.Count > 0 && NeedShowSaveNotice)
+		if (SevSolution.Instance.Modules.Count > 0 && NeedShowSaveNotice)
 		{
 			switch (SevMessageBox.Show(AppLocalizationService.GetLang("Lang_SolSave"), AppLocalizationService.GetLang("Lang_SolCurSave"), MessageButtons.YesOrNoOrCancel, MessageIcons.Question))
 			{
@@ -801,9 +801,9 @@ public class ProjectManager : NotifyPropertyChangedBase
 				{
 					SaveSolution(null, bDisplayProgress);
 				}
-				catch (VmException vmException)
+				catch (SevCoreException sevException)
 				{
-					ShowMessage.ShowVmExceptionMessage(vmException);
+					ShowMessage.ShowSevExceptionMessage(sevException);
 					result = true;
 				}
 				catch (Exception ex)
@@ -990,7 +990,7 @@ public class ProjectManager : NotifyPropertyChangedBase
 		{
 			ServerSDKManager.serverSDKManager.mSolutionManager.CheckSolution(path, ref nHasPwd, ref nValidFormat);
 		}
-		catch (VmException ex)
+		catch (SevCoreException ex)
 		{
 			throw ex;
 		}
@@ -1029,7 +1029,7 @@ public class ProjectManager : NotifyPropertyChangedBase
 		}
 		if (path != null)
 		{
-			VmSolution.Import(path, passWord);
+			SevSolution.Import(path, passWord);
 			Thread.Sleep(1000);
 		}
 		else
@@ -1055,7 +1055,7 @@ public class ProjectManager : NotifyPropertyChangedBase
 		}
 		if (path != null)
 		{
-			VmSolution.Import(path, passWord);
+			SevSolution.Import(path, passWord);
 			Thread.Sleep(1000);
 		}
 		else

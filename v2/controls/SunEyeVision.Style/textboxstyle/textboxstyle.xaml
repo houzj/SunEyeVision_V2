@@ -477,7 +477,7 @@
               </Grid.ColumnDefinitions>
               <ScrollViewer Name="PART_ContentHost" Focusable="False" HorizontalScrollBarVisibility="Hidden" VerticalScrollBarVisibility="Hidden" />
               <ContentPresenter Grid.Column="0" Content="{TemplateBinding FrameworkElement.Tag}" />
-              <Button Grid.Column="1" Width="24" Height="24" HorizontalAlignment="Right" Margin="5" Style="{StaticResource BtnPathSearcheStyle}" Command="{Binding SystemData.GetVMPathCommand}" />
+              <Button Grid.Column="1" Width="24" Height="24" HorizontalAlignment="Right" Margin="5" Style="{StaticResource BtnPathSearcheStyle}" Command="{Binding SystemData.GetSevPathCommand}" />
             </Grid>
           </Border>
           <ControlTemplate.Triggers>

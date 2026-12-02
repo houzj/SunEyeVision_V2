@@ -29,9 +29,9 @@ namespace SunEyeVision.Controls.Wpf;
 /// </summary>
 public partial class MainViewControl : Control, INotifyPropertyChanged, IDisposable, IComponentConnector, IStyleConnector
 {
-	public static readonly DependencyProperty SolutionProperty = DependencyProperty.Register("Solution", typeof(IVmSolution), typeof(MainViewControl), new PropertyMetadata(null, OnSolutionChanged));
+	public static readonly DependencyProperty SolutionProperty = DependencyProperty.Register("Solution", typeof(ISevSolution), typeof(MainViewControl), new PropertyMetadata(null, OnSolutionChanged));
 
-	public static readonly DependencyProperty SelectedModuleProperty = DependencyProperty.Register("SelectedModule", typeof(IVmModule), typeof(MainViewControl), new PropertyMetadata(null, OnSelectedModuleChanged));
+	public static readonly DependencyProperty SelectedModuleProperty = DependencyProperty.Register("SelectedModule", typeof(ISevModule), typeof(MainViewControl), new PropertyMetadata(null, OnSelectedModuleChanged));
 
 	public static readonly DependencyProperty IsLoadingFlagProperty = DependencyProperty.Register("IsLoadingFlag", typeof(bool), typeof(MainViewControl), new PropertyMetadata(false, null));
 
@@ -97,11 +97,11 @@ public partial class MainViewControl : Control, INotifyPropertyChanged, IDisposa
 
 	public object ProcedureConfigUI => proConfig;
 
-	public IVmSolution Solution
+	public ISevSolution Solution
 	{
 		get
 		{
-			return (IVmSolution)GetValue(SolutionProperty);
+			return (ISevSolution)GetValue(SolutionProperty);
 		}
 		set
 		{
@@ -109,11 +109,11 @@ public partial class MainViewControl : Control, INotifyPropertyChanged, IDisposa
 		}
 	}
 
-	public IVmModule SelectedModule
+	public ISevModule SelectedModule
 	{
 		get
 		{
-			return (IVmModule)GetValue(SelectedModuleProperty);
+			return (ISevModule)GetValue(SelectedModuleProperty);
 		}
 		set
 		{
@@ -250,7 +250,7 @@ public partial class MainViewControl : Control, INotifyPropertyChanged, IDisposa
 
 	public string VersionInfo => AppDataFactory.Instance().VersionInfo;
 
-	public bool IsSdkMode => CVmObjectBase.GetIsSDKMode();
+	public bool IsSdkMode => CSevObjectBase.GetIsSDKMode();
 
 	public string CurrentLogTime
 	{
@@ -329,8 +329,8 @@ public partial class MainViewControl : Control, INotifyPropertyChanged, IDisposa
 	private static void OnSolutionChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
 	{
 		MainViewControl mainViewControl = (MainViewControl)d;
-		IVmSolution vmSolution = (IVmSolution)e.OldValue;
-		IVmSolution vmSolution2 = (IVmSolution)e.NewValue;
+		ISevSolution sevSolution = (ISevSolution)e.OldValue;
+		ISevSolution sevSolution2 = (ISevSolution)e.NewValue;
 	}
 
 	private static void OnSelectedModuleChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)

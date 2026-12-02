@@ -36,7 +36,7 @@ public static class WindowManager
 		}
 	}
 
-	public static void ShowDialog(string key, object VM)
+	public static void ShowDialog(string key, object Sev)
 	{
 		if (!_RegisterWindow.ContainsKey(key))
 		{
@@ -54,7 +54,7 @@ public static class WindowManager
 				LogHelper.objLog.Error("Owner set is error:" + ex.ToString());
 			}
 		}
-		baseWindow.DataContext = VM;
+		baseWindow.DataContext = Sev;
 		if (baseWindow.Owner != null)
 		{
 			baseWindow.Topmost = true;
@@ -67,7 +67,7 @@ public static class WindowManager
 		}
 	}
 
-	public static object Show(string key, object VM)
+	public static object Show(string key, object Sev)
 	{
 		if (!_RegisterWindow.ContainsKey(key))
 		{
@@ -85,7 +85,7 @@ public static class WindowManager
 				LogHelper.objLog.Error("Owner set is error:" + ex.ToString());
 			}
 		}
-		baseWindow.DataContext = VM;
+		baseWindow.DataContext = Sev;
 		if (baseWindow.Owner != null)
 		{
 			baseWindow.Topmost = true;

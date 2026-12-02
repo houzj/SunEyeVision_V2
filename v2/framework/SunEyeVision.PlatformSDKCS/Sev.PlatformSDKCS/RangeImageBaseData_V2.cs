@@ -7,7 +7,7 @@ public class RangeImageBaseData_V2 : ImageBaseData_Base
 	/// <summary>
 	/// 图像像素格式 可选参数:ImvsSdkDefine.IMVS_IMG_FORMAT_Coord3D_C16
 	/// </summary>
-	public VMPixelFormat Pixelformat { get; internal set; }
+	public SevPixelFormat Pixelformat { get; internal set; }
 
 	/// <summary>
 	/// 图像数据
@@ -31,7 +31,7 @@ public class RangeImageBaseData_V2 : ImageBaseData_Base
 	public RangeImageBaseData_V2()
 	{
 		ImageData = IntPtr.Zero;
-		Pixelformat = VMPixelFormat.VM_PIXEL_MONO_08;
+		Pixelformat = SevPixelFormat.Sev_PIXEL_MONO_08;
 		IntensityImageData = null;
 		Xoffset = 0;
 		Yoffset = 0;
@@ -41,7 +41,7 @@ public class RangeImageBaseData_V2 : ImageBaseData_Base
 		Zscale = 0f;
 	}
 
-	public RangeImageBaseData_V2(IntPtr rangeImage, uint rangeImageDataLen, ImageBaseData_V2 intensityImageData, int width, int height, VMPixelFormat pixelformat, int xoffset, int yoffset, int zoffset, float xscale, float yscale, float zscale)
+	public RangeImageBaseData_V2(IntPtr rangeImage, uint rangeImageDataLen, ImageBaseData_V2 intensityImageData, int width, int height, SevPixelFormat pixelformat, int xoffset, int yoffset, int zoffset, float xscale, float yscale, float zscale)
 	{
 		ImageData = rangeImage;
 		DataLen = rangeImageDataLen;

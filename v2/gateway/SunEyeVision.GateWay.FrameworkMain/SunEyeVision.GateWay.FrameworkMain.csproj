@@ -114,7 +114,6 @@
     <Resource Remove="resources\leftarrow_hover.png" />
     <Resource Remove="resources\leftarrow_normal.png" />
     <Resource Remove="resources\logo.ico" />
-    <Resource Remove="resources\logo_vm.png" />
     <Resource Remove="resources\msg_close_click.png" />
     <Resource Remove="resources\msg_close_normal.png" />
     <Resource Remove="resources\off.png" />
@@ -204,7 +203,6 @@
     <Resource Include="resources\leftarrow_hover.png" LogicalName="resources/leftarrow_hover.png" />
     <Resource Include="resources\leftarrow_normal.png" LogicalName="resources/leftarrow_normal.png" />
     <Resource Include="resources\logo.ico" LogicalName="resources/logo.ico" />
-    <Resource Include="resources\logo_vm.png" LogicalName="resources/logo_vm.png" />
     <Resource Include="resources\msg_close_click.png" LogicalName="resources/msg_close_click.png" />
     <Resource Include="resources\msg_close_normal.png" LogicalName="resources/msg_close_normal.png" />
     <Resource Include="resources\off.png" LogicalName="resources/off.png" />

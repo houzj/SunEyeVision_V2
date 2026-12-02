@@ -369,7 +369,7 @@ public class SearchDryPopup : Control
 		if (!_popup.IsOpen)
 		{
 			string iD = ((_currentProcess.SelectedIndex == 0) ? null : SelectedProID);
-			allFullModuleList = VmSolution.Instance.GetFullModuleList(iD);
+			allFullModuleList = SevSolution.Instance.GetFullModuleList(iD);
 		}
 		IEnumerable<FullMoudleInfo> enumerable = allFullModuleList?.Where((FullMoudleInfo x) => x.Name.Contains(_ttbInput.Text));
 		if (enumerable == null || enumerable.Count() == 0)
@@ -483,7 +483,7 @@ public class SearchDryPopup : Control
 		if (!searchDryPopup._popup.IsOpen)
 		{
 			string iD = ((searchDryPopup._currentProcess.SelectedIndex == 0) ? null : searchDryPopup.SelectedProID);
-			searchDryPopup.allFullModuleList = VmSolution.Instance.GetFullModuleList(iD);
+			searchDryPopup.allFullModuleList = SevSolution.Instance.GetFullModuleList(iD);
 		}
 		IEnumerable<FullMoudleInfo> enumerable = searchDryPopup.allFullModuleList?.Where((FullMoudleInfo x) => x.Name.Contains(searchKey));
 		if (enumerable == null || enumerable.Count() == 0)

@@ -45,9 +45,9 @@ public class SetROIDataOperation : IOperation
 			{
 				return;
 			}
-			VmModule vmModule = owner.Owner as VmModule;
+			SevModule sevModule = owner.Owner as SevModule;
 			IData data;
-			if ((data = vmModule.Params) == null || !(data is ModuleParam param))
+			if ((data = sevModule.Params) == null || !(data is ModuleParam param))
 			{
 				return;
 			}

@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<VMControl:BaseWindow x:Class="SunEyeVision.HostShell.Main.MainWindow" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:d="http://schemas.microsoft.com/expression/blend/2008" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" xmlns:local="clr-namespace:SunEyeVision.HostShell.Main" xmlns:localApp="clr-namespace:SunEyeVision.HostShell.Main.AppMainWindow" xmlns:VMControl="clr-namespace:SunEyeVision.Controls;assembly=SunEyeVision.Controls" xmlns:Lang="clr-namespace:SunEyeVision.Localization;assembly=SunEyeVision.Localization" xmlns:VMWpf="clr-namespace:SunEyeVision.Controls.Wpf.Release;assembly=SunEyeVision.Controls.Wpf.Release" xmlns:i="http://schemas.microsoft.com/xaml/behaviors" xmlns:UIHelper="clr-namespace:SunEyeVision.UIHelper.Extern;assembly=SunEyeVision.UIHelper" xmlns:PCUICommon="clr-namespace:SunEyeVision.PcUi.Commom;assembly=SunEyeVision.PcUi" xmlns:Color="clr-namespace:SunEyeVision.ColorTheme;assembly=SunEyeVision.ColorTheme" xmlns:user="clr-namespace:SunEyeVision.User;assembly=SunEyeVision.User" WindowStyle="SingleBorderWindow" Title="SunEyeVision" Height="768" Width="1366" MinWidth="800" MinHeight="600" ResizeMode="CanResize" FontSize="13" FontFamily="Microsoft YaHei" ShowInTaskbar="True" SizeAble="True" CloseButtonVisibility="Collapsed" MinButtonVisibility="Collapsed" MaxButtonVisibility="Collapsed" BorderThickness="0" Closed="Window_Closed" PreviewKeyDown="BaseWindow_PreviewKeyDown" Closing="BaseWindow_Closing">
+<SevControl:BaseWindow x:Class="SunEyeVision.HostShell.Main.MainWindow" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:d="http://schemas.microsoft.com/expression/blend/2008" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" xmlns:local="clr-namespace:SunEyeVision.HostShell.Main" xmlns:localApp="clr-namespace:SunEyeVision.HostShell.Main.AppMainWindow" xmlns:SevControl="clr-namespace:SunEyeVision.Controls;assembly=SunEyeVision.Controls" xmlns:Lang="clr-namespace:SunEyeVision.Localization;assembly=SunEyeVision.Localization" xmlns:SevWpf="clr-namespace:SunEyeVision.Controls.Wpf.Release;assembly=SunEyeVision.Controls.Wpf.Release" xmlns:i="http://schemas.microsoft.com/xaml/behaviors" xmlns:UIHelper="clr-namespace:SunEyeVision.UIHelper.Extern;assembly=SunEyeVision.UIHelper" xmlns:PCUICommon="clr-namespace:SunEyeVision.PcUi.Commom;assembly=SunEyeVision.PcUi" xmlns:Color="clr-namespace:SunEyeVision.ColorTheme;assembly=SunEyeVision.ColorTheme" xmlns:user="clr-namespace:SunEyeVision.User;assembly=SunEyeVision.User" WindowStyle="SingleBorderWindow" Title="SunEyeVision" Height="768" Width="1366" MinWidth="800" MinHeight="600" ResizeMode="CanResize" FontSize="13" FontFamily="Microsoft YaHei" ShowInTaskbar="True" SizeAble="True" CloseButtonVisibility="Collapsed" MinButtonVisibility="Collapsed" MaxButtonVisibility="Collapsed" BorderThickness="0" Closed="Window_Closed" PreviewKeyDown="BaseWindow_PreviewKeyDown" Closing="BaseWindow_Closing">
   <FrameworkElement.Resources>
     <ResourceDictionary>
       <PCUICommon:NegateConverter x:Key="negateConverter" />
@@ -13,7 +13,7 @@
       </Style>
     </ResourceDictionary>
   </FrameworkElement.Resources>
-  <VMControl:BaseWindow.TitleBar>
+  <SevControl:BaseWindow.TitleBar>
     <Border BorderThickness="1" Margin="-1" BorderBrush="{DynamicResource Col_SubForm_BorderBrush}">
       <localApp:TitleBar x:Name="m_TitleMy" IsButtonClickEnabled="{Binding IsShowProgressMask, ElementName=MainView, Mode=OneWay, Converter={StaticResource negateConverter}}">
         <UIElement.Effect>
@@ -21,16 +21,16 @@
         </UIElement.Effect>
       </localApp:TitleBar>
     </Border>
-  </VMControl:BaseWindow.TitleBar>
+  </SevControl:BaseWindow.TitleBar>
   <Grid Name="PART_View" Style="{StaticResource WindowMainPanelStyle}">
     <Border BorderThickness="1" BorderBrush="{DynamicResource Col_SubForm_BorderBrush}">
-      <VMWpf:VmMainViewConfigControl Name="MainView" IsParamsEditState="{Binding IsAdmin, Source={x:Static user:CodeManager.Instance}}" SelectedModule="{Binding SelectedModule, Mode=TwoWay}" IsLockWorkArea="{Binding IsWorkAreaLocking, Mode=OneWay}" IsOpenParams="{Binding IsOpenParams, Mode=TwoWay}" ZoomIndex="{Binding ConfigZoomIndex, Mode=TwoWay}">
+      <SevWpf:SevMainViewConfigControl Name="MainView" IsParamsEditState="{Binding IsAdmin, Source={x:Static user:CodeManager.Instance}}" SelectedModule="{Binding SelectedModule, Mode=TwoWay}" IsLockWorkArea="{Binding IsWorkAreaLocking, Mode=OneWay}" IsOpenParams="{Binding IsOpenParams, Mode=TwoWay}" ZoomIndex="{Binding ConfigZoomIndex, Mode=TwoWay}">
         <i:Interaction.Triggers>
           <i:EventTrigger EventName="SectionChanged">
             <UIHelper:ParamsEventCommand Command="{Binding SelectionChangedCommand}" />
           </i:EventTrigger>
         </i:Interaction.Triggers>
-      </VMWpf:VmMainViewConfigControl>
+      </SevWpf:SevMainViewConfigControl>
     </Border>
   </Grid>
-</VMControl:BaseWindow>
+</SevControl:BaseWindow>

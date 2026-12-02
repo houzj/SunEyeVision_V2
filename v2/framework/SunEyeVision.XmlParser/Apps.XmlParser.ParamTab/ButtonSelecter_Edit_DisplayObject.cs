@@ -23,9 +23,9 @@ public class ButtonSelecter_Edit_DisplayObject : ButtonSelecter, IDelete
 			{
 				CurValueA = null;
 			}
-			else if ((e.Param as Holder).HolderTarget is VmModule)
+			else if ((e.Param as Holder).HolderTarget is SevModule)
 			{
-				string fullName = ((e.Param as Holder).HolderTarget as VmModule).FullName;
+				string fullName = ((e.Param as Holder).HolderTarget as SevModule).FullName;
 				CurValueA = fullName;
 			}
 		}

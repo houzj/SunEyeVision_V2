@@ -42,7 +42,7 @@ public class UIStuckMonitor : IMonitorBase, IDispose
 		{
 			return false;
 		}
-		if (VmSolution.Instance.GloalScriptContinusRunEnable)
+		if (SevSolution.Instance.GloalScriptContinusRunEnable)
 		{
 			AccumulateBusyNum = 0;
 			int num = Dog.ConsumeStatus(2);
@@ -125,7 +125,7 @@ public class UIStuckMonitor : IMonitorBase, IDispose
 		try
 		{
 			LogHelper.Info("----yytest----看门狗进入正向调节");
-			VmSolution.SetProcedureDelayTime(uint.Parse(text));
+			SevSolution.SetProcedureDelayTime(uint.Parse(text));
 		}
 		catch (Exception)
 		{
@@ -147,7 +147,7 @@ public class UIStuckMonitor : IMonitorBase, IDispose
 		try
 		{
 			LogHelper.Info("----yytest----看门狗进入反向调节");
-			VmSolution.SetProcedureDelayTime(uint.Parse(text));
+			SevSolution.SetProcedureDelayTime(uint.Parse(text));
 		}
 		catch (Exception)
 		{

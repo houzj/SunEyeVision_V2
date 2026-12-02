@@ -1,5 +1,5 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
-<Control x:Class="SunEyeVision.XmlUi.ParamTabControl.DisplayForGroupControl.ROIConfigControl" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" xmlns:d="http://schemas.microsoft.com/expression/blend/2008" xmlns:local="clr-namespace:SunEyeVision.XmlUi.ParamTabControl.DisplayForGroupControl" xmlns:BaseLocal="clr-namespace:SunEyeVision.XmlUi" xmlns:VMInterface="clr-namespace:SunEyeVision.Controls.Interface;assembly=SunEyeVision.Controls.Interface" xmlns:SunEyeVision.BaseControls="clr-namespace:SunEyeVision.BaseControls;assembly=SunEyeVision.BaseControls" xmlns:localcontrol="clr-namespace:SunEyeVision.XmlUi.ParamTabControl" xmlns:Lang="clr-namespace:SunEyeVision.Localization;assembly=SunEyeVision.Localization" xmlns:Color="clr-namespace:SunEyeVision.ColorTheme;assembly=SunEyeVision.ColorTheme" xmlns:controls="clr-namespace:SunEyeVision.PcUi.Controls;assembly=SunEyeVision.PcUi" Width="1000" Height="600">
+<Control x:Class="SunEyeVision.XmlUi.ParamTabControl.DisplayForGroupControl.ROIConfigControl" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" xmlns:d="http://schemas.microsoft.com/expression/blend/2008" xmlns:local="clr-namespace:SunEyeVision.XmlUi.ParamTabControl.DisplayForGroupControl" xmlns:BaseLocal="clr-namespace:SunEyeVision.XmlUi" xmlns:SevInterface="clr-namespace:SunEyeVision.Controls.Interface;assembly=SunEyeVision.Controls.Interface" xmlns:SunEyeVision.BaseControls="clr-namespace:SunEyeVision.BaseControls;assembly=SunEyeVision.BaseControls" xmlns:localcontrol="clr-namespace:SunEyeVision.XmlUi.ParamTabControl" xmlns:Lang="clr-namespace:SunEyeVision.Localization;assembly=SunEyeVision.Localization" xmlns:Color="clr-namespace:SunEyeVision.ColorTheme;assembly=SunEyeVision.ColorTheme" xmlns:controls="clr-namespace:SunEyeVision.PcUi.Controls;assembly=SunEyeVision.PcUi" Width="1000" Height="600">
   <FrameworkElement.Resources>
     <ResourceDictionary>
       <ResourceDictionary.MergedDictionaries>
@@ -16,7 +16,7 @@
           <ColumnDefinition Width="380" />
           <ColumnDefinition Width="*" />
         </Grid.ColumnDefinitions>
-        <localcontrol:RoiSelectControl VerticalAlignment="Top" Margin="10" DataContext="{Binding Path=(VMInterface:IDecorate.DecorateSource)}" ImageWidth="{Binding DataContext.ImageWidth, RelativeSource={RelativeSource Mode=TemplatedParent}}" ImageHeight="{Binding DataContext.ImageHeight, RelativeSource={RelativeSource Mode=TemplatedParent}}" />
+        <localcontrol:RoiSelectControl VerticalAlignment="Top" Margin="10" DataContext="{Binding Path=(SevInterface:IDecorate.DecorateSource)}" ImageWidth="{Binding DataContext.ImageWidth, RelativeSource={RelativeSource Mode=TemplatedParent}}" ImageHeight="{Binding DataContext.ImageHeight, RelativeSource={RelativeSource Mode=TemplatedParent}}" />
         <Grid Column="1">
           <Grid.RowDefinitions>
             <RowDefinition Height="40" />
@@ -29,7 +29,7 @@
             <Button Name="BtnToolFullScreen" Width="34" Height="34" Style="{StaticResource ClientFullScreenBtn}" Content="全屏" Click="m_btnFullScreen_Click" />
           </UniformGrid>
           <Grid Name="viewbox" Row="1">
-            <SunEyeVision.BaseControls:ImageViewBox Name="imageView" ImageDataSource="{Binding ImageSource}" ROIList="{Binding ROIList}" DrawROIType="{Binding Path=(VMInterface:IDecorate.DecorateSource).DrawROIType}" IsStateForDrawROI="{Binding Path=(VMInterface:IDecorate.DecorateSource).IsStateForDrawROI}" RoiAddCommand="{Binding Path=(VMInterface:IDecorate.DecorateSource).AddROICommand}" RoiSelectedCommand="{Binding Path=RoiSelectedCommand}" />
+            <SunEyeVision.BaseControls:ImageViewBox Name="imageView" ImageDataSource="{Binding ImageSource}" ROIList="{Binding ROIList}" DrawROIType="{Binding Path=(SevInterface:IDecorate.DecorateSource).DrawROIType}" IsStateForDrawROI="{Binding Path=(SevInterface:IDecorate.DecorateSource).IsStateForDrawROI}" RoiAddCommand="{Binding Path=(SevInterface:IDecorate.DecorateSource).AddROICommand}" RoiSelectedCommand="{Binding Path=RoiSelectedCommand}" />
           </Grid>
         </Grid>
       </Grid>

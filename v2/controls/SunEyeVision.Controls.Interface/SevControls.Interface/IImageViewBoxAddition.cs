@@ -20,7 +20,7 @@ public interface IImageViewBoxAddition
 
 	void OpenSettingWindow();
 
-	void RenderByActive(object renderObject, IVmModule module, IVmIO io);
+	void RenderByActive(object renderObject, ISevModule module, ISevIO io);
 
 	Type GetPatType(string type);
 }

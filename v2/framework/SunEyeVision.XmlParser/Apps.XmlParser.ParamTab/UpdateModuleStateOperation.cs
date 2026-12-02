@@ -29,11 +29,11 @@ public class UpdateModuleStateOperation : IOperation
 		{
 			NameValueItem parentNode = Executor.GetParentNode<NameValueItem>();
 			AlgorithmTabRoot root = parentNode.GetTopBaseNode() as AlgorithmTabRoot;
-			VmModule module = root.Owner as VmModule;
-			IVmModule vmModule;
-			if ((vmModule = module) != null)
+			SevModule module = root.Owner as SevModule;
+			ISevModule sevModule;
+			if ((sevModule = module) != null)
 			{
-				vmModule.InitDynamicIO();
+				sevModule.InitDynamicIO();
 			}
 			Task.Run(() =>
 			{

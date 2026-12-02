@@ -19,7 +19,7 @@ namespace SunEyeVision.Controls.Wpf.GlobalUI;
 /// <summary>
 /// 变量实体类
 /// </summary>
-public class GlobalVariableItem : NotifyPropertyChangedBase, IDecorate, IVmFrameBase, IParent
+public class GlobalVariableItem : NotifyPropertyChangedBase, IDecorate, ISevFrameBase, IParent
 {
 	private const string Collapsed = "Collapsed";
 
@@ -184,7 +184,7 @@ public class GlobalVariableItem : NotifyPropertyChangedBase, IDecorate, IVmFrame
 			{
 				IList<GlobalVariableItem> source = Parent as IList<GlobalVariableItem>;
 				string translateValue = AppLocalizationService.UnDoTranslate(value);
-				bool flag = DecorateSource != null && ((IVmModule)(DecorateSource as VmIO).Root).IsExistName(translateValue);
+				bool flag = DecorateSource != null && ((ISevModule)(DecorateSource as SevIO).Root).IsExistName(translateValue);
 				if (source.Any((GlobalVariableItem p) => p.Name == translateValue) | flag)
 				{
 					SevMessageBox.Show("Lang_ParamNameErr", "Lang_PmNameExited", MessageIcons.Error, isTranslate: true);
@@ -429,7 +429,7 @@ public class GlobalVariableItem : NotifyPropertyChangedBase, IDecorate, IVmFrame
 				_Index = value;
 				if (DecorateSource != null)
 				{
-					(DecorateSource as VmIO).Index = _Index;
+					(DecorateSource as SevIO).Index = _Index;
 				}
 				OnPropertyChanged("Index");
 			}
@@ -735,7 +735,7 @@ public class GlobalVariableItem : NotifyPropertyChangedBase, IDecorate, IVmFrame
 			return;
 		}
 		RunParamsSelectData runParamsSelectData = new RunParamsSelectData();
-		runParamsSelectData.DecorateSource = (DecorateSource as VmIO).Root;
+		runParamsSelectData.DecorateSource = (DecorateSource as SevIO).Root;
 		RunParamsSelectData paramsData = runParamsSelectData;
 		List<RunParamsBaseNode> list = new List<RunParamsBaseNode>();
 		if (Parent != null && Parent is IList<GlobalVariableItem> list2)
@@ -757,7 +757,7 @@ public class GlobalVariableItem : NotifyPropertyChangedBase, IDecorate, IVmFrame
 
 	private void DisplayValueArrayExecute()
 	{
-		string title = AppLocalizationService.GetLang((DecorateSource as VmIO)?.Root.StrModuleName) + "." + AppLocalizationService.GetLang(Name);
+		string title = AppLocalizationService.GetLang((DecorateSource as SevIO)?.Root.StrModuleName) + "." + AppLocalizationService.GetLang(Name);
 		arrayDisplay = new ArrayDisplayWindow(title, ArrayValue);
 		arrayDisplay.ShowDialog();
 	}
@@ -774,13 +774,13 @@ public class GlobalVariableItem : NotifyPropertyChangedBase, IDecorate, IVmFrame
 		}
 	}
 
-	T IVmFrameBase.GetParent<T>()
+	T ISevFrameBase.GetParent<T>()
 	{
 		if (!(this is T result))
 		{
 			if (Parent != null)
 			{
-				return (Parent as IVmFrameBase).GetParent<T>();
+				return (Parent as ISevFrameBase).GetParent<T>();
 			}
 			return null;
 		}

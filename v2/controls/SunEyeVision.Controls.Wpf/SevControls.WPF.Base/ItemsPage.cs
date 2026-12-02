@@ -191,23 +191,23 @@ public class ItemsPage : ListView, INotifyPropertyChanged
 			{
 				SetValue(CurBoxOfItemsOfDataProperty, null);
 			}
-			if (DataContext is VmModuleSetDecorator vmModuleSetDecorator && curBoxOfItems != null)
+			if (DataContext is SevModuleSetDecorator sevModuleSetDecorator && curBoxOfItems != null)
 			{
-				bool flag = curBoxOfItems.Any((DiagramItem p) => (p.DataContext as VmModuleBaseDecorator).IsForbidden);
-				if (!curBoxOfItems.Any((DiagramItem p) => (p.DataContext as VmModuleBaseDecorator).IsForbidden))
+				bool flag = curBoxOfItems.Any((DiagramItem p) => (p.DataContext as SevModuleBaseDecorator).IsForbidden);
+				if (!curBoxOfItems.Any((DiagramItem p) => (p.DataContext as SevModuleBaseDecorator).IsForbidden))
 				{
-					vmModuleSetDecorator.IsCollapsedEnableItems = true;
-					vmModuleSetDecorator.IsCollapsedForbiddenItems = false;
+					sevModuleSetDecorator.IsCollapsedEnableItems = true;
+					sevModuleSetDecorator.IsCollapsedForbiddenItems = false;
 				}
-				else if (!curBoxOfItems.Any((DiagramItem p) => !(p.DataContext as VmModuleBaseDecorator).IsForbidden))
+				else if (!curBoxOfItems.Any((DiagramItem p) => !(p.DataContext as SevModuleBaseDecorator).IsForbidden))
 				{
-					vmModuleSetDecorator.IsCollapsedEnableItems = false;
-					vmModuleSetDecorator.IsCollapsedForbiddenItems = true;
+					sevModuleSetDecorator.IsCollapsedEnableItems = false;
+					sevModuleSetDecorator.IsCollapsedForbiddenItems = true;
 				}
 				else
 				{
-					vmModuleSetDecorator.IsCollapsedEnableItems = false;
-					vmModuleSetDecorator.IsCollapsedForbiddenItems = false;
+					sevModuleSetDecorator.IsCollapsedEnableItems = false;
+					sevModuleSetDecorator.IsCollapsedForbiddenItems = false;
 				}
 			}
 		}
@@ -438,7 +438,7 @@ public class ItemsPage : ListView, INotifyPropertyChanged
 				Point point = new Point(0.0, 0.0);
 				DoPaste(point);
 			}
-			if ((Keyboard.Modifiers & ModifierKeys.Control) == ModifierKeys.Control && e.Key == Key.F && DataContext is VmModuleBaseDecorator { IsShowImportGroup: not false })
+			if ((Keyboard.Modifiers & ModifierKeys.Control) == ModifierKeys.Control && e.Key == Key.F && DataContext is SevModuleBaseDecorator { IsShowImportGroup: not false })
 			{
 				SearchOperation();
 			}
@@ -668,13 +668,13 @@ public class ItemsPage : ListView, INotifyPropertyChanged
 
 	private void AddCommentBox(Rect targetRect)
 	{
-		VMCommentInfo vMCommentInfo = new VMCommentInfo();
+		SevCommentInfo vMCommentInfo = new SevCommentInfo();
 		vMCommentInfo.Width = targetRect.Width;
 		vMCommentInfo.Height = targetRect.Height;
 		vMCommentInfo.Text = AppLocalizationService.GetLang(CommentBox.CommentDefaultText);
 		vMCommentInfo.ZIndex = 0;
 		vMCommentInfo.OriginPoint = new Point(targetRect.X, targetRect.Y);
-		((DataContext as VmModuleBaseDecorator)?.DecorateSource as IVmModuleSet)?.AddCommentSource(vMCommentInfo);
+		((DataContext as SevModuleBaseDecorator)?.DecorateSource as ISevModuleSet)?.AddCommentSource(vMCommentInfo);
 	}
 
 	private void Box_PreviewMouseDown(object sender, MouseButtonEventArgs e)

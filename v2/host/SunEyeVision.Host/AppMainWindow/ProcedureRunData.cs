@@ -65,7 +65,7 @@ public class ProcedureRunData : NotifyPropertyChangedBaseNode
 			if (procedureRunPolicyList == null)
 			{
 				procedureRunPolicyList = new List<ProcedureRunPolicy>();
-				VmSolution.Instance.Modules.OfType<VmProcedure>().ToList().ForEach((VmProcedure x) =>
+				SevSolution.Instance.Modules.OfType<SevProcedure>().ToList().ForEach((SevProcedure x) =>
 				{
 					ProcedureRunPolicy item = new ProcedureRunPolicy
 					{
@@ -136,7 +136,7 @@ public class ProcedureRunData : NotifyPropertyChangedBaseNode
 			if (cpuNum == -1)
 			{
 				ImvsSdkDefine.IMVS_PROCESSOR_INFO iMVS_PROCESSOR_INFO = default;
-				iMVS_PROCESSOR_INFO = ServerSDKManager.serverSDKManager.mVmInterfaceManager.GetProcessOrInfo().Value;
+				iMVS_PROCESSOR_INFO = ServerSDKManager.serverSDKManager.mSevInterfaceManager.GetProcessOrInfo().Value;
 				if (iMVS_PROCESSOR_INFO.nLogicProcessorNum <= 0)
 				{
 					throw new Exception("IMVS_GetProcessorInfo Error");
@@ -154,7 +154,7 @@ public class ProcedureRunData : NotifyPropertyChangedBaseNode
 		{
 			if (!procRunPolicy.HasValue)
 			{
-				List<VmProcedure> list = VmSolution.Instance.Modules.OfType<VmProcedure>().ToList();
+				List<SevProcedure> list = SevSolution.Instance.Modules.OfType<SevProcedure>().ToList();
 				int num = list.Count;
 				while (num > 0)
 				{
@@ -162,7 +162,7 @@ public class ProcedureRunData : NotifyPropertyChangedBaseNode
 					{
 						nCustomIndex = list.Count - num
 					};
-					iMVS_PROCEDURE_RUN_POLICY = ServerSDKManager.serverSDKManager.mVmInterfaceManager.GetProcedureRunPolicy().Value;
+					iMVS_PROCEDURE_RUN_POLICY = ServerSDKManager.serverSDKManager.mSevInterfaceManager.GetProcedureRunPolicy().Value;
 					num -= 32;
 					SetProcRunPolicy(iMVS_PROCEDURE_RUN_POLICY);
 				}
@@ -195,10 +195,10 @@ public class ProcedureRunData : NotifyPropertyChangedBaseNode
 	{
 		try
 		{
-			ServerSDKManager.serverSDKManager.mVmInterfaceManager.SetSetProcedureReentrant(IsProcesMulti, _processMutiNumForxy);
-			ServerSDKManager.serverSDKManager.mVmInterfaceManager.SetModuleResultBuffer(IsProcesMulti, ProcessMutiNum);
+			ServerSDKManager.serverSDKManager.mSevInterfaceManager.SetSetProcedureReentrant(IsProcesMulti, _processMutiNumForxy);
+			ServerSDKManager.serverSDKManager.mSevInterfaceManager.SetModuleResultBuffer(IsProcesMulti, ProcessMutiNum);
 		}
-		catch (VmException ex)
+		catch (SevCoreException ex)
 		{
 			LogHelper.Error("SetProcessMultiInfo is error:" + ex.errorMessage);
 		}
@@ -209,16 +209,16 @@ public class ProcedureRunData : NotifyPropertyChangedBaseNode
 		try
 		{
 			bool bReentrantEnable = false;
-			ServerSDKManager.serverSDKManager.mVmInterfaceManager.GetSetProcedureReentrant(ref bReentrantEnable, ref _processMutiNumForxy);
+			ServerSDKManager.serverSDKManager.mSevInterfaceManager.GetSetProcedureReentrant(ref bReentrantEnable, ref _processMutiNumForxy);
 			bool bBufferEnable = false;
-			ServerSDKManager.serverSDKManager.mVmInterfaceManager.GetModuleResultBuffer(ref bBufferEnable, ref _processMutiNum);
+			ServerSDKManager.serverSDKManager.mSevInterfaceManager.GetModuleResultBuffer(ref bBufferEnable, ref _processMutiNum);
 			_isProcesMulti = bReentrantEnable;
 			if (_isProcesMulti != bBufferEnable)
 			{
-				ServerSDKManager.serverSDKManager.mVmInterfaceManager.SetModuleResultBuffer(_isProcesMulti, ProcessMutiNum);
+				ServerSDKManager.serverSDKManager.mSevInterfaceManager.SetModuleResultBuffer(_isProcesMulti, ProcessMutiNum);
 			}
 		}
-		catch (VmException ex)
+		catch (SevCoreException ex)
 		{
 			LogHelper.Error("GetProcessMultiInfo is error:" + ex.errorMessage);
 		}
@@ -290,7 +290,7 @@ public class ProcedureRunData : NotifyPropertyChangedBaseNode
 			}
 			ImvsSdkDefine.IMVS_PROCEDURE_RUN_POLICY value = ProcRunPolicy.Value;
 			value.stCustomRunPolicy.nNum = num2;
-			ServerSDKManager.serverSDKManager.mVmInterfaceManager.SetProcedureRunPolicy(value);
+			ServerSDKManager.serverSDKManager.mSevInterfaceManager.SetProcedureRunPolicy(value);
 		}
 	}
 
@@ -304,10 +304,10 @@ public class ProcedureRunData : NotifyPropertyChangedBaseNode
 	{
 		try
 		{
-			ServerSDKManager.serverSDKManager.mVmInterfaceManager.GetSetProcedureReentrant(ref _isProcesMulti, ref _processMutiNumForxy);
-			ServerSDKManager.serverSDKManager.mVmInterfaceManager.SetModuleResultBuffer(_isProcesMulti, _processMutiNum);
+			ServerSDKManager.serverSDKManager.mSevInterfaceManager.GetSetProcedureReentrant(ref _isProcesMulti, ref _processMutiNumForxy);
+			ServerSDKManager.serverSDKManager.mSevInterfaceManager.SetModuleResultBuffer(_isProcesMulti, _processMutiNum);
 		}
-		catch (VmException ex)
+		catch (SevCoreException ex)
 		{
 			LogHelper.Error("GetSetProcedureReentrant is error:" + ex.errorMessage);
 		}

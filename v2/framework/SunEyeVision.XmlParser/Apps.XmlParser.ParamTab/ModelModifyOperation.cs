@@ -29,7 +29,7 @@ public class ModelModifyOperation : IOperation
 	public void Operate(object[] Params, string[] ExtraParams)
 	{
 		NameValueItem parentNode = Executor.GetParentNode<NameValueItem>();
-		VmSolution.IsModelModifyExecute = Convert.ToBoolean(parentNode.Value);
+		SevSolution.IsModelModifyExecute = Convert.ToBoolean(parentNode.Value);
 	}
 
 	public void ReOperate()

@@ -141,8 +141,8 @@ public class GlobalVarExtern
 		{
 			bindIDList.Add(x.nModuleID);
 		});
-		List<VmModule> list2 = new List<VmModule>();
-		VmSolution.Instance.GetAllModuleByIDs(list2, bindIDList.ToArray());
+		List<SevModule> list2 = new List<SevModule>();
+		SevSolution.Instance.GetAllModuleByIDs(list2, bindIDList.ToArray());
 		int i;
 		for (i = 0; i < value.Length; i++)
 		{
@@ -153,7 +153,7 @@ public class GlobalVarExtern
 			string text = StringUtil.UTF8GetString(value[i].chszRunParamName);
 			if (value[i].nModuleID >= 0 && !string.IsNullOrEmpty(text))
 			{
-				runParamsBaseNode.TargetObject = (list2.FirstOrDefault((VmModule x) => x.ID == value[i].nModuleID)?.Params?.GetParamRoot())?.FindBaseNodeByName(text) as NameValueItem;
+				runParamsBaseNode.TargetObject = (list2.FirstOrDefault((SevModule x) => x.ID == value[i].nModuleID)?.Params?.GetParamRoot())?.FindBaseNodeByName(text) as NameValueItem;
 			}
 			if (runParamsBaseNode.TargetObject != null)
 			{

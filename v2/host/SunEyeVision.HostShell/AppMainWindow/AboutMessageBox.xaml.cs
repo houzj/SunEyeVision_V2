@@ -44,7 +44,7 @@ public partial class AboutMessageBox : BaseWindow, IComponentConnector
 			}
 		}
 		List<VersionInfo> versionInfoList = new List<VersionInfo>();
-		AddVersionInfo(ref versionInfoList, "版本信息", "VM");
+		AddVersionInfo(ref versionInfoList, "版本信息", "Sev");
 		if (CheckAdditionExist.IsExistAddition)
 		{
 			VersionInfo versionInfo = new VersionInfo
@@ -97,7 +97,7 @@ public partial class AboutMessageBox : BaseWindow, IComponentConnector
 	{
 		VersionInfo versionInfo = new VersionInfo();
 		versionInfo.Title = AppLocalizationService.GetLang(title);
-		string text = ((!(verInfoKey == "VM")) ? AppDataFactory.Instance().GetVersionInfo(verInfoKey) : AppDataFactory.Instance().VersionInfo);
+		string text = ((!(verInfoKey == "Sev")) ? AppDataFactory.Instance().GetVersionInfo(verInfoKey) : AppDataFactory.Instance().VersionInfo);
 		if (!string.IsNullOrEmpty(text))
 		{
 			versionInfo.Value = GetBuildDate(text);

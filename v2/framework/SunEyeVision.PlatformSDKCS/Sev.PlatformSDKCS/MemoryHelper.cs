@@ -192,7 +192,7 @@ public static class MemoryHelper
 	public static extern void MemCopy(IntPtr dest, IntPtr src, int count);
 
 	[HandleProcessCorruptedStateExceptions]
-	internal static IntPtr VMReadFromMemoryPtr(IntPtr memoryPtr, int dataLenth, ref bool isExcOccur, bool bUseMemPool = true)
+	internal static IntPtr SevReadFromMemoryPtr(IntPtr memoryPtr, int dataLenth, ref bool isExcOccur, bool bUseMemPool = true)
 	{
 		IntPtr zero = IntPtr.Zero;
 		isExcOccur = false;
@@ -223,7 +223,7 @@ public static class MemoryHelper
 	/// <param name="fileName"></param>
 	/// <param name="startOffset"></param>
 	/// <returns></returns>
-	public static IntPtr VMReadFromMemory(string fileName, int startOffset, out int lenth, ref byte[] byteData, bool bUseMemPool = true)
+	public static IntPtr SevReadFromMemory(string fileName, int startOffset, out int lenth, ref byte[] byteData, bool bUseMemPool = true)
 	{
 		byte[] array = new byte[16];
 		long value = array.Length;
@@ -292,7 +292,7 @@ public static class MemoryHelper
 	/// <param name="openHandle">资源句柄 保证指针生命周期 外部释放</param>
 	/// <param name="mapHandle">资源句柄 保证指针生命周期 外部释放</param>
 	/// <returns>数据指针</returns>
-	public static IntPtr VMGetMemDataPtr(string memAddress, ref IntPtr openHandle, ref IntPtr mapHandle, ref long memDataLen, ref uint executeCount)
+	public static IntPtr SevGetMemDataPtr(string memAddress, ref IntPtr openHandle, ref IntPtr mapHandle, ref long memDataLen, ref uint executeCount)
 	{
 		IntPtr intPtr = OpenFileMapping(4L, bInheritHandle: false, memAddress);
 		if (IntPtr.Zero == intPtr)

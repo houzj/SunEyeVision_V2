@@ -173,7 +173,7 @@ public class VariableManager
 
 	public static Dictionary<uint, ImvsSdkDefine.IMVS_MODULE_INFO> AllModuleList = new Dictionary<uint, ImvsSdkDefine.IMVS_MODULE_INFO>();
 
-	private VmModule DataSource;
+	private SevModule DataSource;
 
 	private static List<string> ExceptType = new List<string> { "CIRCLE", "CONTOURPOINTS", "CLASSINFO", "PIXELIMAGE", "ANNULUS", "POSTURE", "COORDINATE", "DEBUG", "DOUBLE", "image" };
 
@@ -187,9 +187,9 @@ public class VariableManager
 
 	public VariableManager(object dataSource)
 	{
-		if (dataSource is VmModule)
+		if (dataSource is SevModule)
 		{
-			DataSource = (VmModule)dataSource;
+			DataSource = (SevModule)dataSource;
 		}
 	}
 
@@ -271,7 +271,7 @@ public class VariableManager
 			}
 			else
 			{
-				list.Add(VmSolution.Instance.GetGlobalVariabelInputModule(item.ModuleID, item.IoName, ref AllModuleList));
+				list.Add(SevSolution.Instance.GetGlobalVariabelInputModule(item.ModuleID, item.IoName, ref AllModuleList));
 			}
 		}
 		return list.ToArray();
@@ -307,7 +307,7 @@ public class VariableManager
 		return templist.ToArray();
 	}
 
-	private bool GetCombinBind(ref VmIO combinIO, ref VmIO varIO)
+	private bool GetCombinBind(ref SevIO combinIO, ref SevIO varIO)
 	{
 		if (varIO == null || combinIO == null)
 		{
@@ -359,7 +359,7 @@ public class VariableManager
 	private void GetGlobalBindingRelation(ref Dictionary<string, List<VarModuleResult>> moduelVarDict, List<VarItem> varList = null)
 	{
 		moduelVarDict.Clear();
-		VmModule dataSource = DataSource;
+		SevModule dataSource = DataSource;
 		if (dataSource == null)
 		{
 			return;
@@ -371,25 +371,25 @@ public class VariableManager
 			BindListId.Add(x.stBindValue.stVariableValue.stModuleParam.nModuleId);
 		});
 		List<ImvsSdkDefine.IMVS_UNBIND_GLOBALVAR_PARAM_INFO> list = new List<ImvsSdkDefine.IMVS_UNBIND_GLOBALVAR_PARAM_INFO>();
-		List<VmModule> vmModulesByIDArray = GetVmModulesByIDArray(BindListId);
+		List<SevModule> sevModulesByIDArray = GetSevModulesByIDArray(BindListId);
 		for (int num = 0; num < bindGlobalVarParam.Length; num++)
 		{
 			string text = StringUtil.UTF8GetString(bindGlobalVarParam[num].strParamName);
 			ImvsSdkDefine.IMVS_SUBSCRIBE_MODULE_PARAM_INFO param = bindGlobalVarParam[num].stBindValue.stVariableValue.stModuleParam;
-			VmModule vmModule = vmModulesByIDArray.FirstOrDefault((VmModule p) => p.ID == param.nModuleId);
-			if (vmModule == null)
+			SevModule sevModule = sevModulesByIDArray.FirstOrDefault((SevModule p) => p.ID == param.nModuleId);
+			if (sevModule == null)
 			{
 				list.Add(GetUnbindInfo(bindGlobalVarParam[num]));
 				continue;
 			}
-			VmIO io = vmModule?[StringUtil.UTF8GetString(param.byParamName)] as VmIO;
+			SevIO io = sevModule?[StringUtil.UTF8GetString(param.byParamName)] as SevIO;
 			if (io == null)
 			{
 				list.Add(GetUnbindInfo(bindGlobalVarParam[num]));
 				continue;
 			}
-			VmIO combinIO = io.CombinRoot;
-			VmIO varIO = dataSource?[text] as VmIO;
+			SevIO combinIO = io.CombinRoot;
+			SevIO varIO = dataSource?[text] as SevIO;
 			if (varIO == null && varList != null && varList.FirstOrDefault((VarItem x) => x.Name == io.Name && x.Type == io.TypeName) == null)
 			{
 				list.Add(GetUnbindInfo(bindGlobalVarParam[num]));
@@ -508,22 +508,22 @@ public class VariableManager
 		{
 			BindListId.Add(x.ModuleID);
 		});
-		List<VmModule> vmModulesByIDArray = GetVmModulesByIDArray(BindListId);
+		List<SevModule> sevModulesByIDArray = GetSevModulesByIDArray(BindListId);
 		List<VarModuleResult> list = ModuleVarDict[varName];
 		foreach (VarModuleResult item in list)
 		{
-			VmModule vmModule = vmModulesByIDArray.FirstOrDefault((VmModule p) => p.ID == item.ModuleID);
-			if (vmModule != null)
+			SevModule sevModule = sevModulesByIDArray.FirstOrDefault((SevModule p) => p.ID == item.ModuleID);
+			if (sevModule != null)
 			{
-				VmIO vmIO = vmModule.Outputs[item.IoName];
-				if (vmIO.IsLeafNode)
+				SevIO sevIO = sevModule.Outputs[item.IoName];
+				if (sevIO.IsLeafNode)
 				{
-					vmIO?.UnBindingVariableWithNoIo(varName, varType, DataSource);
-					vmIO.BindingGlobalVariable(varNewName, DataSource);
+					sevIO?.UnBindingVariableWithNoIo(varName, varType, DataSource);
+					sevIO.BindingGlobalVariable(varNewName, DataSource);
 				}
-				else if (vmIO.Tag != null)
+				else if (sevIO.Tag != null)
 				{
-					vmIO.Tag = new VarItem
+					sevIO.Tag = new VarItem
 					{
 						Owner = DataSource,
 						Name = varNewName
@@ -546,30 +546,30 @@ public class VariableManager
 		{
 			BindListId.Add(x.ModuleID);
 		});
-		List<VmModule> vmModulesByIDArray = GetVmModulesByIDArray(BindListId);
+		List<SevModule> sevModulesByIDArray = GetSevModulesByIDArray(BindListId);
 		List<VarModuleResult> list = moduelVarDict[varName];
 		foreach (VarModuleResult item in list)
 		{
-			VmModule vmModule = vmModulesByIDArray.FirstOrDefault((VmModule p) => p.ID == item.ModuleID);
-			if (vmModule == null)
+			SevModule sevModule = sevModulesByIDArray.FirstOrDefault((SevModule p) => p.ID == item.ModuleID);
+			if (sevModule == null)
 			{
 				continue;
 			}
-			VmIO vmIO = vmModule.Outputs[item.IoName];
-			if (vmIO == null)
+			SevIO sevIO = sevModule.Outputs[item.IoName];
+			if (sevIO == null)
 			{
 				return false;
 			}
 			try
 			{
-				vmIO.UnBindingGlobalVariable(varName, DataSource);
+				sevIO.UnBindingGlobalVariable(varName, DataSource);
 			}
 			catch (Exception ex)
 			{
-				VmException vmException = VmSolution.GetVmException(ex);
-				if (vmException != null)
+				SevCoreException sevException = SevSolution.GetSevException(ex);
+				if (sevException != null)
 				{
-					LogHelper.Error("UnBindGlobarVarItem is exception[" + varName + "],ex:" + vmException.errorMessage);
+					LogHelper.Error("UnBindGlobarVarItem is exception[" + varName + "],ex:" + sevException.errorMessage);
 				}
 				else
 				{
@@ -592,16 +592,16 @@ public class VariableManager
 		return UnBindGlobarVarItem(varName, moduelVarDict);
 	}
 
-	private IVmModule GetVmModuleById(int ModuleID)
+	private ISevModule GetSevModuleById(int ModuleID)
 	{
-		List<VmModule> list = new List<VmModule>();
-		return VmSolution.Instance.GetModuleByID((uint)ModuleID);
+		List<SevModule> list = new List<SevModule>();
+		return SevSolution.Instance.GetModuleByID((uint)ModuleID);
 	}
 
-	public List<VmModule> GetVmModulesByIDArray(List<int> nModuleID)
+	public List<SevModule> GetSevModulesByIDArray(List<int> nModuleID)
 	{
-		List<VmModule> list = new List<VmModule>();
-		VmSolution.Instance.GetAllModuleByIDs(list, nModuleID.ToArray());
+		List<SevModule> list = new List<SevModule>();
+		SevSolution.Instance.GetAllModuleByIDs(list, nModuleID.ToArray());
 		return list;
 	}
 
@@ -659,7 +659,7 @@ public class VariableManager
 		return result;
 	}
 
-	private void UpdateSendDatas(VmModule sendModule, int delIndex, int destIndex = 0, bool isDel = true, bool isReset = false, bool isSetTop = false, bool isChangeType = false)
+	private void UpdateSendDatas(SevModule sendModule, int delIndex, int destIndex = 0, bool isDel = true, bool isReset = false, bool isSetTop = false, bool isChangeType = false)
 	{
 		LogHelper.Info($"UpdateSendDatas start id:{sendModule.ID}");
 		try
@@ -704,7 +704,7 @@ public class VariableManager
 						if (num > 0)
 						{
 							num = 0;
-							VmIO iO = sendModule.GetIO(name);
+							SevIO iO = sendModule.GetIO(name);
 							if (iO != null)
 							{
 								iO.RelateIO = null;
@@ -716,7 +716,7 @@ public class VariableManager
 						if (num == delIndex)
 						{
 							num = 0;
-							VmIO iO2 = sendModule.GetIO(name);
+							SevIO iO2 = sendModule.GetIO(name);
 							if (iO2 != null)
 							{
 								iO2.RelateIO = null;
@@ -736,7 +736,7 @@ public class VariableManager
 						else if (delIndex == num)
 						{
 							num = 0;
-							VmIO iO3 = sendModule.GetIO(name);
+							SevIO iO3 = sendModule.GetIO(name);
 							if (iO3 != null)
 							{
 								iO3.RelateIO = null;
@@ -768,7 +768,7 @@ public class VariableManager
 		LogHelper.Info("UpdateSendDatas end");
 	}
 
-	private void UpdateReceiveDatas(VmModule receiveModule, int delIndex, int destIndex = 0, bool isDel = true, bool isReset = false, bool isSetTop = false, bool isChangeType = false)
+	private void UpdateReceiveDatas(SevModule receiveModule, int delIndex, int destIndex = 0, bool isDel = true, bool isReset = false, bool isSetTop = false, bool isChangeType = false)
 	{
 		try
 		{
@@ -858,10 +858,10 @@ public class VariableManager
 	public void ChangeToSendReceiveData(int delIndex, int destIndex = 0, bool isDel = true, bool isReset = false, bool isSetTop = false, bool isChangeType = false)
 	{
 		LogHelper.Info($"ChangeToSendReceiveData: delIndex:{delIndex},destIndex:{destIndex},isDel:{isDel},isReset:{isReset}");
-		List<VmModule> list = new List<VmModule>();
-		VmSolution.Instance.GetAllModuleByType(list, "SendDatasModule");
-		VmSolution.Instance.GetAllModuleByType(list, "ReadDatasModule");
-		foreach (VmModule item in list)
+		List<SevModule> list = new List<SevModule>();
+		SevSolution.Instance.GetAllModuleByType(list, "SendDatasModule");
+		SevSolution.Instance.GetAllModuleByType(list, "ReadDatasModule");
+		foreach (SevModule item in list)
 		{
 			if (item.StrModuleName == "SendDatasModule")
 			{
@@ -907,11 +907,11 @@ public class VariableManager
 	{
 		if (StringUtil.GetByteCountWithZero(varName) > 126)
 		{
-			throw new VmException("input name is too long");
+			throw new SevCoreException("input name is too long");
 		}
 		if (varName.Contains('?') || varName.Contains(';') || varName.Contains('.') || varName.Contains('/') || varName.Contains('\\') || varName.Contains('`') || varName.Contains('{') || varName.Contains('}') || varName.Contains('[') || varName.Contains(']') || varName.Contains('<') || varName.Contains('>') || varName.Contains('(') || varName.Contains(')'))
 		{
-			throw new VmException("input name contain special character");
+			throw new SevCoreException("input name contain special character");
 		}
 	}
 
@@ -921,7 +921,7 @@ public class VariableManager
 		{
 			(DataSource as IVarModule).VarValueReportEnable = isEnable;
 		}
-		catch (VmException ex)
+		catch (SevCoreException ex)
 		{
 			LogHelper.Error("SetReportState is error:" + ex.ToString());
 			((IUserStringData)DataSource.Params)["EnableReport"] = (isEnable ? "true" : "false");
@@ -932,7 +932,7 @@ public class VariableManager
 	{
 		if (string.IsNullOrEmpty(varName) || string.IsNullOrEmpty(varType))
 		{
-			throw new VmException(-536870888);
+			throw new SevCoreException(-536870888);
 		}
 		LogHelper.Info("AddVar: varname:" + varName + ",type:" + varType);
 		CheckVarName(varName);
@@ -941,8 +941,8 @@ public class VariableManager
 			defaultGroupName = strDefaultGroupName;
 		}
 		varName = RepairVarName(varName);
-		VmIO vmIO = DataSource.Outputs.FirstOrDefault((VmIO x) => x.Name == varName);
-		if (vmIO != null)
+		SevIO sevIO = DataSource.Outputs.FirstOrDefault((SevIO x) => x.Name == varName);
+		if (sevIO != null)
 		{
 			throw new Exception("name is already exit");
 		}
@@ -974,33 +974,33 @@ public class VariableManager
 		byte[] value = ExternalCallHelper.StructToBytes(iMVS_VARIABLE, Marshal.SizeOf(typeof(IMVS_VARIABLE)));
 		((IUserBytesData)DataSource.Params)["AddVar"] = value;
 		object ioType = GetIoType(varType);
-		VmIO vmIO2 = AddIoByType(ioType, varName, DataSource.Outputs);
-		vmIO2.Index = DataSource.Outputs.Count - 4;
+		SevIO sevIO2 = AddIoByType(ioType, varName, DataSource.Outputs);
+		sevIO2.Index = DataSource.Outputs.Count - 4;
 	}
 
-	public VmIO CheckVarAddIO(string varName, string varType, int nIndex)
+	public SevIO CheckVarAddIO(string varName, string varType, int nIndex)
 	{
 		if (string.IsNullOrEmpty(varName) || string.IsNullOrEmpty(varType))
 		{
 			return null;
 		}
 		varName = RepairVarName(varName);
-		VmIO vmIO = DataSource.Outputs.FirstOrDefault((VmIO x) => x.Name == varName);
-		if (vmIO == null)
+		SevIO sevIO = DataSource.Outputs.FirstOrDefault((SevIO x) => x.Name == varName);
+		if (sevIO == null)
 		{
 			object ioType = GetIoType(varType);
-			VmIO vmIO2 = AddIoByType(ioType, varName, DataSource.Outputs);
-			vmIO2.Index = nIndex;
-			return vmIO2;
+			SevIO sevIO2 = AddIoByType(ioType, varName, DataSource.Outputs);
+			sevIO2.Index = nIndex;
+			return sevIO2;
 		}
-		return vmIO;
+		return sevIO;
 	}
 
 	public void DeleteVarFromGroup(string varName, bool isFromUI = true, VarRunParamInfo[] runParaminfo = null)
 	{
 		if (string.IsNullOrEmpty(varName))
 		{
-			throw new VmException(-536870888);
+			throw new SevCoreException(-536870888);
 		}
 		varName = RepairVarName(varName);
 		DeleteIOLink(varName, isFromUI, runParaminfo);
@@ -1010,7 +1010,7 @@ public class VariableManager
 	{
 		if (string.IsNullOrEmpty(varName))
 		{
-			throw new VmException(-536870888);
+			throw new SevCoreException(-536870888);
 		}
 		LogHelper.Info("DeleteVar varName:" + varName);
 		varName = RepairVarName(varName);
@@ -1109,22 +1109,22 @@ public class VariableManager
 	{
 		if (string.IsNullOrEmpty(varName) || string.IsNullOrEmpty(varType))
 		{
-			throw new VmException(-536870888);
+			throw new SevCoreException(-536870888);
 		}
 		varName = RepairVarName(varName);
 		int num = -1;
-		VmIO vmIO = DataSource.Outputs.FirstOrDefault((VmIO x) => x.Name == varName);
-		if (vmIO == null)
+		SevIO sevIO = DataSource.Outputs.FirstOrDefault((SevIO x) => x.Name == varName);
+		if (sevIO == null)
 		{
 			throw new Exception("name is not exit");
 		}
-		num = vmIO.Index;
+		num = sevIO.Index;
 		object ioType = GetIoType(varType);
 		if (ioType == null)
 		{
 			throw new Exception("type is not support");
 		}
-		object ioType2 = GetIoType(vmIO.TypeName);
+		object ioType2 = GetIoType(sevIO.TypeName);
 		if (ioType2 == null)
 		{
 			throw new Exception("type is not support");
@@ -1133,7 +1133,7 @@ public class VariableManager
 		{
 			return;
 		}
-		LogHelper.Info("ModifyType: srcTyep:" + vmIO.TypeName + ",dstType:" + varType);
+		LogHelper.Info("ModifyType: srcTyep:" + sevIO.TypeName + ",dstType:" + varType);
 		IMVS_MODIFY_VAR iMVS_MODIFY_VAR = new IMVS_MODIFY_VAR
 		{
 			enumAction = MODIFYACTION.VAR_TYPE,
@@ -1141,23 +1141,23 @@ public class VariableManager
 			chszChangeValue = StringUtil.UTF8GetFixLenBytes(varType, 256)
 		};
 		IntPtr zero = IntPtr.Zero;
-		VmIO vmIO2 = null;
+		SevIO sevIO2 = null;
 		if (ioType is CombinationIOTypeEnum || ioType2 is CombinationIOTypeEnum || ioType is CombinationIOTypeEnumEx || ioType2 is CombinationIOTypeEnumEx)
 		{
 			DeleteIO(varName, isFromUI, runParaminfo, isChangeIndex: false);
-			vmIO2 = AddIoByType(ioType, varName, DataSource.Outputs);
-			vmIO2.Index = num;
+			sevIO2 = AddIoByType(ioType, varName, DataSource.Outputs);
+			sevIO2.Index = num;
 		}
 		else
 		{
-			vmIO.TypeName = varType;
+			sevIO.TypeName = varType;
 			try
 			{
 				UnBindGlobarVarItem(varName, isFromUI);
 			}
 			catch (Exception ex)
 			{
-				if (ex is VmException ex2)
+				if (ex is SevCoreException ex2)
 				{
 					LogHelper.Error("UnBindingGlobalVariable is error:" + ex2.errorMessage);
 				}
@@ -1166,14 +1166,14 @@ public class VariableManager
 					LogHelper.Error("UnBindingGlobalVariable is error:" + ex.ToString());
 				}
 			}
-			LogHelper.Info($"ModifyType varName:{varName} varType:{varType},index:{vmIO.Index}");
-			ChangeToSendReceiveData(vmIO.Index, 0, isDel: false, isReset: false, isSetTop: false, isChangeType: true);
+			LogHelper.Info($"ModifyType varName:{varName} varType:{varType},index:{sevIO.Index}");
+			ChangeToSendReceiveData(sevIO.Index, 0, isDel: false, isReset: false, isSetTop: false, isChangeType: true);
 			SetRunParamBind(varName, varType, runParaminfo, null);
 		}
 		IntPtr intPtr = IntPtr.Zero;
-		if ((ioType is CombinationIOTypeEnum || ioType is CombinationIOTypeEnumEx) && vmIO2 != null)
+		if ((ioType is CombinationIOTypeEnum || ioType is CombinationIOTypeEnumEx) && sevIO2 != null)
 		{
-			List<VmIO> allLeafIO = vmIO2.GetAllLeafIO();
+			List<SevIO> allLeafIO = sevIO2.GetAllLeafIO();
 			IMVS_SUB_VALUE[] array = new IMVS_SUB_VALUE[allLeafIO.Count];
 			for (int num2 = 0; num2 < array.Length; num2++)
 			{
@@ -1191,7 +1191,7 @@ public class VariableManager
 		{
 			SetBinaryData("ModifyVar", value);
 		}
-		catch (VmException ex3)
+		catch (SevCoreException ex3)
 		{
 			throw ex3;
 		}
@@ -1209,7 +1209,7 @@ public class VariableManager
 	{
 		if (string.IsNullOrEmpty(varName))
 		{
-			throw new VmException(-536870888);
+			throw new SevCoreException(-536870888);
 		}
 		varName = RepairVarName(varName);
 		byte[] value = ExternalCallHelper.StructToBytes(new IMVS_MODIFY_VAR
@@ -1230,13 +1230,13 @@ public class VariableManager
 		}
 		if (string.IsNullOrEmpty(varName) || string.IsNullOrEmpty(varNewName))
 		{
-			throw new VmException(-536870888);
+			throw new SevCoreException(-536870888);
 		}
 		CheckVarName(varNewName);
 		varName = RepairVarName(varName);
 		varNewName = RepairVarName(varNewName);
-		VmIO vmIO = DataSource.Outputs?.FirstOrDefault((VmIO x) => x.Name == varNewName);
-		if (vmIO != null)
+		SevIO sevIO = DataSource.Outputs?.FirstOrDefault((SevIO x) => x.Name == varNewName);
+		if (sevIO != null)
 		{
 			throw new Exception("name is already exit");
 		}
@@ -1247,21 +1247,21 @@ public class VariableManager
 			chszChangeValue = StringUtil.UTF8GetFixLenBytes(varNewName, 256)
 		}, Marshal.SizeOf(typeof(IMVS_MODIFY_VAR)));
 		SetBinaryData("ModifyVar", value);
-		VmIO vmIO2 = null;
+		SevIO sevIO2 = null;
 		try
 		{
-			vmIO2 = DataSource?.Outputs?[varName];
-			if (vmIO2 != null)
+			sevIO2 = DataSource?.Outputs?[varName];
+			if (sevIO2 != null)
 			{
-				vmIO2.Name = varNewName;
+				sevIO2.Name = varNewName;
 			}
 		}
 		catch (Exception ex)
 		{
-			VmException vmException = VmSolution.GetVmException(ex);
-			if (vmException != null)
+			SevCoreException sevException = SevSolution.GetSevException(ex);
+			if (sevException != null)
 			{
-				LogHelper.Error("change vario name [" + varName + "] to [" + varNewName + "] is exception:" + vmException.errorMessage);
+				LogHelper.Error("change vario name [" + varName + "] to [" + varNewName + "] is exception:" + sevException.errorMessage);
 			}
 			else
 			{
@@ -1269,16 +1269,16 @@ public class VariableManager
 			}
 		}
 		LogHelper.Info("ModifyVarName change result bind");
-		ChangeBind(varName, varNewName, vmIO2?.TypeName);
+		ChangeBind(varName, varNewName, sevIO2?.TypeName);
 		LogHelper.Info("ModifyVarName change runparam bind");
-		SetRunParamBindForName(varNewName, vmIO2?.TypeName, runParaminfo);
+		SetRunParamBindForName(varNewName, sevIO2?.TypeName, runParaminfo);
 	}
 
 	public void ModifyVarCommInit(string varName, bool isInit)
 	{
 		if (string.IsNullOrEmpty(varName))
 		{
-			throw new VmException(-536870888);
+			throw new SevCoreException(-536870888);
 		}
 		varName = RepairVarName(varName);
 		IMVS_MODIFY_VAR iMVS_MODIFY_VAR = new IMVS_MODIFY_VAR
@@ -1303,19 +1303,19 @@ public class VariableManager
 		{
 			BindListId.Add(x.nModuleID);
 		});
-		List<VmModule> vmModulesByIDArray = GetVmModulesByIDArray(BindListId);
+		List<SevModule> sevModulesByIDArray = GetSevModulesByIDArray(BindListId);
 		foreach (VarRunParamInfo item in linkModule)
 		{
 			if (!item.IsSupportSub || varType != item.Type)
 			{
 				continue;
 			}
-			VmModule vmModule = vmModulesByIDArray.FirstOrDefault((VmModule p) => p.ID == item.nModuleID);
-			if (vmModule != null)
+			SevModule sevModule = sevModulesByIDArray.FirstOrDefault((SevModule p) => p.ID == item.nModuleID);
+			if (sevModule != null)
 			{
-				if (vmModule.ParamSubManager.SetModuleParamBinding(item.Name, item.Type, ImvsSdkDefine.IMVS_ENUM_SUBSCRIBE_VAR_TYPE.SUBSCRIBE_VAR_VARIABLE, "", DataSource.ID, varName, ImvsSdkDefine.IMVS_ENUM_SUBSCRIBE_INDEX_TYPE.SUBSCRIBE_INDEX_ALL, "All"))
+				if (sevModule.ParamSubManager.SetModuleParamBinding(item.Name, item.Type, ImvsSdkDefine.IMVS_ENUM_SUBSCRIBE_VAR_TYPE.SUBSCRIBE_VAR_VARIABLE, "", DataSource.ID, varName, ImvsSdkDefine.IMVS_ENUM_SUBSCRIBE_INDEX_TYPE.SUBSCRIBE_INDEX_ALL, "All"))
 				{
-					vmModule.UserData["@" + item.Name] = StringUtil.UTF8GetBytesPadZero("true");
+					sevModule.UserData["@" + item.Name] = StringUtil.UTF8GetBytesPadZero("true");
 					(item.Owner as ISubInfo).SetInit();
 				}
 				else
@@ -1335,19 +1335,19 @@ public class VariableManager
 			{
 				BindListId.Add(x.nModuleID);
 			});
-			List<VmModule> vmModulesByIDArray = GetVmModulesByIDArray(BindListId);
+			List<SevModule> sevModulesByIDArray = GetSevModulesByIDArray(BindListId);
 			foreach (VarRunParamInfo item in oldModule)
 			{
 				if (!item.IsSupportSub)
 				{
 					continue;
 				}
-				VmModule vmModule = vmModulesByIDArray.FirstOrDefault((VmModule p) => p.ID == item.nModuleID);
-				if (vmModule != null)
+				SevModule sevModule = sevModulesByIDArray.FirstOrDefault((SevModule p) => p.ID == item.nModuleID);
+				if (sevModule != null)
 				{
-					if (vmModule.ParamSubManager.DelModuleParamBinding(item.Name, item.Type))
+					if (sevModule.ParamSubManager.DelModuleParamBinding(item.Name, item.Type))
 					{
-						vmModule.UserData["@" + item.Name] = StringUtil.UTF8GetBytesPadZero("false");
+						sevModule.UserData["@" + item.Name] = StringUtil.UTF8GetBytesPadZero("false");
 						(item.Owner as ISubInfo).SetInit();
 					}
 					else
@@ -1366,19 +1366,19 @@ public class VariableManager
 		{
 			BindListId2.Add(x.nModuleID);
 		});
-		List<VmModule> vmModulesByIDArray2 = GetVmModulesByIDArray(BindListId2);
+		List<SevModule> sevModulesByIDArray2 = GetSevModulesByIDArray(BindListId2);
 		foreach (VarRunParamInfo item2 in linkModule)
 		{
 			if (!item2.IsSupportSub || varType != item2.Type)
 			{
 				continue;
 			}
-			VmModule vmModule2 = vmModulesByIDArray2.FirstOrDefault((VmModule p) => p.ID == item2.nModuleID);
-			if (vmModule2 == null)
+			SevModule sevModule2 = sevModulesByIDArray2.FirstOrDefault((SevModule p) => p.ID == item2.nModuleID);
+			if (sevModule2 == null)
 			{
 				continue;
 			}
-			string moduleParamBinding = vmModule2.ParamSubManager.GetModuleParamBinding(item2.Name);
+			string moduleParamBinding = sevModule2.ParamSubManager.GetModuleParamBinding(item2.Name);
 			if (!string.IsNullOrEmpty(moduleParamBinding))
 			{
 				string[] array = moduleParamBinding.Split(' ');
@@ -1392,16 +1392,16 @@ public class VariableManager
 						VariableManager variableManager = new VariableManager();
 						variableManager.ModifyLinkModuleByParamBind(text, new VarRunParamInfo
 						{
-							nModuleID = (int)vmModule2.ID,
+							nModuleID = (int)sevModule2.ID,
 							Name = item2.Name,
 							Type = item2.Type
 						}, isBind: false, result);
 					}
 				}
 			}
-			if (vmModule2.ParamSubManager.SetModuleParamBinding(item2.Name, item2.Type, ImvsSdkDefine.IMVS_ENUM_SUBSCRIBE_VAR_TYPE.SUBSCRIBE_VAR_VARIABLE, "", DataSource.ID, varName, ImvsSdkDefine.IMVS_ENUM_SUBSCRIBE_INDEX_TYPE.SUBSCRIBE_INDEX_ALL, "All"))
+			if (sevModule2.ParamSubManager.SetModuleParamBinding(item2.Name, item2.Type, ImvsSdkDefine.IMVS_ENUM_SUBSCRIBE_VAR_TYPE.SUBSCRIBE_VAR_VARIABLE, "", DataSource.ID, varName, ImvsSdkDefine.IMVS_ENUM_SUBSCRIBE_INDEX_TYPE.SUBSCRIBE_INDEX_ALL, "All"))
 			{
-				vmModule2.UserData["@" + item2.Name] = StringUtil.UTF8GetBytesPadZero("true");
+				sevModule2.UserData["@" + item2.Name] = StringUtil.UTF8GetBytesPadZero("true");
 				(item2.Owner as ISubInfo).SetInit();
 			}
 			else
@@ -1456,9 +1456,9 @@ public class VariableManager
 			{
 				return;
 			}
-			throw new VmException(num);
+			throw new SevCoreException(num);
 		}
-		catch (VmException ex)
+		catch (SevCoreException ex)
 		{
 			LogHelper.Error("ModifyVar is exception:" + ex.errorCode);
 		}
@@ -1476,7 +1476,7 @@ public class VariableManager
 	{
 		if (string.IsNullOrEmpty(varName))
 		{
-			throw new VmException(-536870888);
+			throw new SevCoreException(-536870888);
 		}
 		varName = RepairVarName(varName);
 		IMVS_MODIFY_VAR iMVS_MODIFY_VAR = new IMVS_MODIFY_VAR
@@ -1512,7 +1512,7 @@ public class VariableManager
 		{
 			((IUserBytesData)DataSource.Params)["ModifyVar"] = value;
 		}
-		catch (VmException ex)
+		catch (SevCoreException ex)
 		{
 			throw ex;
 		}
@@ -1530,7 +1530,7 @@ public class VariableManager
 	{
 		if (string.IsNullOrEmpty(varName))
 		{
-			throw new VmException(-536870888);
+			throw new SevCoreException(-536870888);
 		}
 		varName = RepairVarName(varName);
 		byte[] value = ExternalCallHelper.StructToBytes(new IMVS_MODIFY_VAR
@@ -1567,7 +1567,7 @@ public class VariableManager
 	{
 		if (string.IsNullOrEmpty(strExportPath))
 		{
-			throw new VmException(-536870911);
+			throw new SevCoreException(-536870911);
 		}
 		((IUserBytesData)DataSource.Params)["GlobalValueExport"] = StringUtil.UTF8GetBytesPadZero(strExportPath);
 	}
@@ -1576,21 +1576,21 @@ public class VariableManager
 	{
 		if (string.IsNullOrEmpty(strImportFilePath))
 		{
-			throw new VmException(-536870911);
+			throw new SevCoreException(-536870911);
 		}
 		((IUserBytesData)DataSource.Params)["GlobalValueImport"] = StringUtil.UTF8GetBytesPadZero(strImportFilePath);
 		for (int num = DataSource.Outputs.Count - 1; num >= 0; num--)
 		{
-			VmIO vmIO = DataSource.Outputs[num];
-			if (vmIO.CustomVisibleA)
+			SevIO sevIO = DataSource.Outputs[num];
+			if (sevIO.CustomVisibleA)
 			{
 				try
 				{
-					UnBindGlobarVarItem(vmIO.Name, isFromUI);
+					UnBindGlobarVarItem(sevIO.Name, isFromUI);
 				}
 				catch (Exception ex)
 				{
-					if (ex is VmException ex2)
+					if (ex is SevCoreException ex2)
 					{
 						LogHelper.Error("UnBindingGlobalVariable is error:" + ex2.errorMessage);
 					}
@@ -1599,10 +1599,10 @@ public class VariableManager
 						LogHelper.Error("UnBindingGlobalVariable is error:" + ex.ToString());
 					}
 				}
-				ChangeToSendReceiveData(vmIO.Index);
-				if (runParaminfo.ContainsKey(vmIO.Name))
+				ChangeToSendReceiveData(sevIO.Index);
+				if (runParaminfo.ContainsKey(sevIO.Name))
 				{
-					SetRunParamBind(vmIO.Name, vmIO.TypeName, runParaminfo[vmIO.Name], null);
+					SetRunParamBind(sevIO.Name, sevIO.TypeName, runParaminfo[sevIO.Name], null);
 				}
 			}
 		}
@@ -1625,10 +1625,10 @@ public class VariableManager
 			{
 				leafIoNames = item.SubIOInfos.Select((VarItem x) => x.Name).ToList();
 			}
-			VmIO vmIO2 = AddIoByType(ioType, item.Name, DataSource.Outputs, leafIoNames);
-			if (vmIO2 != null)
+			SevIO sevIO2 = AddIoByType(ioType, item.Name, DataSource.Outputs, leafIoNames);
+			if (sevIO2 != null)
 			{
-				vmIO2.Index = item.Index;
+				sevIO2.Index = item.Index;
 			}
 		}
 	}
@@ -1637,7 +1637,7 @@ public class VariableManager
 	{
 		if (string.IsNullOrEmpty(groupName))
 		{
-			throw new VmException(-536870888);
+			throw new SevCoreException(-536870888);
 		}
 		((IUserStringData)DataSource.Params)["AddGroup"] = groupName;
 	}
@@ -1646,7 +1646,7 @@ public class VariableManager
 	{
 		if (string.IsNullOrEmpty(groupName))
 		{
-			throw new VmException(-536870888);
+			throw new SevCoreException(-536870888);
 		}
 		((IUserStringData)DataSource.Params)["DeleteGroup"] = groupName;
 	}
@@ -1655,7 +1655,7 @@ public class VariableManager
 	{
 		if (string.IsNullOrEmpty(oldGroupName) || string.IsNullOrEmpty(newGroupName))
 		{
-			throw new VmException(-536870888);
+			throw new SevCoreException(-536870888);
 		}
 		((IUserStringData)DataSource.Params)["ReNameGroup"] = oldGroupName + "\v" + newGroupName;
 	}
@@ -1664,7 +1664,7 @@ public class VariableManager
 	{
 		if (string.IsNullOrEmpty(groupName))
 		{
-			throw new VmException(-536870888);
+			throw new SevCoreException(-536870888);
 		}
 		((IUserStringData)DataSource.Params)["InitGroupInfo"] = groupName;
 	}
@@ -1675,7 +1675,7 @@ public class VariableManager
 		int binaryData = ServerSDKManager.serverSDKManager.mModuleManager.GetBinaryData(DataSource.ID, paramName, ref data);
 		if (binaryData != 0)
 		{
-			throw new VmException(binaryData);
+			throw new SevCoreException(binaryData);
 		}
 		return data;
 	}
@@ -1685,7 +1685,7 @@ public class VariableManager
 		int num = ServerSDKManager.serverSDKManager.mModuleManager.SetBinaryData(DataSource.ID, paramName, value);
 		if (num != 0)
 		{
-			throw new VmException(num);
+			throw new SevCoreException(num);
 		}
 	}
 
@@ -1695,7 +1695,7 @@ public class VariableManager
 		{
 			strName = StringUtil.UTF8GetFixLenBytes(paramName, 256)
 		};
-		int num = ServerSDKAPI.IMVS_GetBinaryLength(CVmObjectBase.mhandle, moduleId, ref strValue, recvTimeOut);
+		int num = ServerSDKAPI.IMVS_GetBinaryLength(CSevObjectBase.mhandle, moduleId, ref strValue, recvTimeOut);
 		if (num != 0)
 		{
 			return num;
@@ -1719,7 +1719,7 @@ public class VariableManager
 			{
 				return -536870911;
 			}
-			num = ServerSDKAPI.IMVS_GetBinaryData(CVmObjectBase.mhandle, moduleId, ref strValue2, recvTimeOut);
+			num = ServerSDKAPI.IMVS_GetBinaryData(CSevObjectBase.mhandle, moduleId, ref strValue2, recvTimeOut);
 			if (num != 0)
 			{
 				data = null;
@@ -1745,7 +1745,7 @@ public class VariableManager
 	{
 		if (string.IsNullOrEmpty(varName))
 		{
-			throw new VmException(-536870911);
+			throw new SevCoreException(-536870911);
 		}
 		string text = "";
 		string paramName = "GlobalScipt-" + varName;
@@ -1753,7 +1753,7 @@ public class VariableManager
 		int stringBinaryData = GetStringBinaryData(13000u, paramName, ref data);
 		if (stringBinaryData != 0)
 		{
-			VmException ex = new VmException(stringBinaryData);
+			SevCoreException ex = new SevCoreException(stringBinaryData);
 			throw ex;
 		}
 		return StringUtil.UTF8GetString(data);
@@ -1768,14 +1768,14 @@ public class VariableManager
 		varName = RepairVarName(varName);
 		string text = "GlobalScipt-" + varName;
 		int num = 0;
-		return (Encoding.UTF8.GetByteCount(varValue) <= 256) ? ServerSDKAPI.IMVS_SetParamValue(CVmObjectBase.mhandle, DataSource.ID, text, varValue) : ServerSDKManager.serverSDKManager.mModuleManager.SetBinaryData(DataSource.ID, text, StringUtil.UTF8GetBytesPadZero(varValue));
+		return (Encoding.UTF8.GetByteCount(varValue) <= 256) ? ServerSDKAPI.IMVS_SetParamValue(CSevObjectBase.mhandle, DataSource.ID, text, varValue) : ServerSDKManager.serverSDKManager.mModuleManager.SetBinaryData(DataSource.ID, text, StringUtil.UTF8GetBytesPadZero(varValue));
 	}
 
 	public void SetVarIntValue(string varName, int[] intList, string subIOName = "")
 	{
 		if (string.IsNullOrEmpty(varName) || intList == null || intList.Length < 1)
 		{
-			throw new VmException(-536870911);
+			throw new SevCoreException(-536870911);
 		}
 		varName = RepairVarName(varName);
 		IMVS_MODIFY_VAR iMVS_MODIFY_VAR = new IMVS_MODIFY_VAR
@@ -1802,7 +1802,7 @@ public class VariableManager
 		{
 			SetBinaryData("ModifyVar", value2);
 		}
-		catch (VmException ex)
+		catch (SevCoreException ex)
 		{
 			throw ex;
 		}
@@ -1817,7 +1817,7 @@ public class VariableManager
 	{
 		if (string.IsNullOrEmpty(varName) || floatList == null || floatList.Length < 1)
 		{
-			throw new VmException(-536870911);
+			throw new SevCoreException(-536870911);
 		}
 		varName = RepairVarName(varName);
 		IMVS_MODIFY_VAR iMVS_MODIFY_VAR = new IMVS_MODIFY_VAR
@@ -1844,7 +1844,7 @@ public class VariableManager
 		{
 			SetBinaryData("ModifyVar", value2);
 		}
-		catch (VmException ex)
+		catch (SevCoreException ex)
 		{
 			throw ex;
 		}
@@ -1859,7 +1859,7 @@ public class VariableManager
 	{
 		if (string.IsNullOrEmpty(varName) || stringList == null || stringList.Length < 1)
 		{
-			throw new VmException(-536870911);
+			throw new SevCoreException(-536870911);
 		}
 		varName = RepairVarName(varName);
 		IMVS_MODIFY_VAR iMVS_MODIFY_VAR = new IMVS_MODIFY_VAR
@@ -1896,7 +1896,7 @@ public class VariableManager
 		{
 			SetBinaryData("ModifyVar", value);
 		}
-		catch (VmException ex)
+		catch (SevCoreException ex)
 		{
 			throw ex;
 		}
@@ -1916,7 +1916,7 @@ public class VariableManager
 	{
 		if (string.IsNullOrEmpty(varName) || byteList == null || byteList.Length < 1)
 		{
-			throw new VmException(-536870911);
+			throw new SevCoreException(-536870911);
 		}
 		varName = RepairVarName(varName);
 		IMVS_MODIFY_VAR iMVS_MODIFY_VAR = new IMVS_MODIFY_VAR
@@ -1938,7 +1938,7 @@ public class VariableManager
 		{
 			SetBinaryData("ModifyVar", value);
 		}
-		catch (VmException ex)
+		catch (SevCoreException ex)
 		{
 			throw ex;
 		}
@@ -1953,7 +1953,7 @@ public class VariableManager
 	{
 		if (string.IsNullOrEmpty(varName) || nDataLen < 1)
 		{
-			throw new VmException(-536870911);
+			throw new SevCoreException(-536870911);
 		}
 		IMVS_MODIFY_VAR iMVS_MODIFY_VAR = new IMVS_MODIFY_VAR
 		{
@@ -1975,7 +1975,7 @@ public class VariableManager
 		{
 			SetBinaryData("ModifyVar", value);
 		}
-		catch (VmException ex)
+		catch (SevCoreException ex)
 		{
 			throw ex;
 		}
@@ -1986,15 +1986,15 @@ public class VariableManager
 		int num = -536870657;
 		IntPtr pstModuIOInfo = IntPtr.Zero;
 		ImvsSdkDefine.IMVS_MODULE_IO_INFO_LIST structure = new ImvsSdkDefine.IMVS_MODULE_IO_INFO_LIST();
-		num = ServerSDKAPI.IMVS_GetModuOutputIOInfo(CVmObjectBase.mhandle, DataSource.ID, 2u, ref pstModuIOInfo);
+		num = ServerSDKAPI.IMVS_GetModuOutputIOInfo(CSevObjectBase.mhandle, DataSource.ID, 2u, ref pstModuIOInfo);
 		if (num != 0)
 		{
-			VmException ex = new VmException(num);
+			SevCoreException ex = new SevCoreException(num);
 			throw ex;
 		}
 		if (IntPtr.Zero == pstModuIOInfo)
 		{
-			VmException ex2 = new VmException(-536870910);
+			SevCoreException ex2 = new SevCoreException(-536870910);
 			throw ex2;
 		}
 		ExternalCallHelper.PtrToStructureWithoutFree(pstModuIOInfo, ref structure);
@@ -2014,7 +2014,7 @@ public class VariableManager
 		}
 		if (!flag)
 		{
-			VmException ex3 = new VmException(-536870881);
+			SevCoreException ex3 = new SevCoreException(-536870881);
 			throw ex3;
 		}
 	}
@@ -2023,7 +2023,7 @@ public class VariableManager
 	{
 		if (string.IsNullOrEmpty(varName) || stImageData == null || (17301505 == stImageData.Pixelformat && (int)stImageData.DataLen < stImageData.Width * stImageData.Height) || ((35127316 == stImageData.Pixelformat || 35127329 == stImageData.Pixelformat) && (int)stImageData.DataLen < stImageData.Width * stImageData.Height * 3))
 		{
-			VmException ex = new VmException(-536870911);
+			SevCoreException ex = new SevCoreException(-536870911);
 			throw ex;
 		}
 		string text = RepairVarName(varName);
@@ -2033,7 +2033,7 @@ public class VariableManager
 		{
 			if ("IMAGE" != Encoding.Default.GetString(stModuleIOInfo.szParamType).TrimEnd(default(char)))
 			{
-				VmException ex3 = new VmException(-536870129);
+				SevCoreException ex3 = new SevCoreException(-536870129);
 				throw ex3;
 			}
 			int num4 = 0;
@@ -2042,7 +2042,7 @@ public class VariableManager
 				ImvsSdkDefine.IMVS_MODULE_IO_INFO iMVS_MODULE_IO_INFO = (ImvsSdkDefine.IMVS_MODULE_IO_INFO)Marshal.PtrToStructure(stModuleIOInfo.pstCombInfo + i * Marshal.SizeOf(typeof(ImvsSdkDefine.IMVS_MODULE_IO_INFO)), typeof(ImvsSdkDefine.IMVS_MODULE_IO_INFO));
 				if (1 != iMVS_MODULE_IO_INFO.nDataType)
 				{
-					VmException ex4 = new VmException(-536870129);
+					SevCoreException ex4 = new SevCoreException(-536870129);
 					throw ex4;
 				}
 				if ("int" == Encoding.Default.GetString(iMVS_MODULE_IO_INFO.szParamType).TrimEnd(default(char)))
@@ -2053,7 +2053,7 @@ public class VariableManager
 				{
 					if (!("image" == Encoding.Default.GetString(iMVS_MODULE_IO_INFO.szParamType).TrimEnd(default(char))))
 					{
-						VmException ex5 = new VmException(-536870129);
+						SevCoreException ex5 = new SevCoreException(-536870129);
 						throw ex5;
 					}
 					strImageParam[0] = Encoding.Default.GetString(iMVS_MODULE_IO_INFO.szParamName).TrimEnd(default(char));
@@ -2112,7 +2112,7 @@ public class VariableManager
 		}
 		ReleaseIntptr(array[0].pIntValue);
 		ReleaseIntptr(array[1].pIntValue);
-		VmException ex2 = new VmException(-536870911);
+		SevCoreException ex2 = new SevCoreException(-536870911);
 		throw ex2;
 	}
 
@@ -2120,7 +2120,7 @@ public class VariableManager
 	{
 		if (string.IsNullOrEmpty(varName) || stPointF == null || stPointF.Count == 0)
 		{
-			VmException ex = new VmException(-536870911);
+			SevCoreException ex = new SevCoreException(-536870911);
 			throw ex;
 		}
 		string text = RepairVarName(varName);
@@ -2129,7 +2129,7 @@ public class VariableManager
 		{
 			if ("POINT" != Encoding.Default.GetString(stModuleIOInfo.szParamType).TrimEnd(default(char)))
 			{
-				VmException ex2 = new VmException(-536870129);
+				SevCoreException ex2 = new SevCoreException(-536870129);
 				throw ex2;
 			}
 			int num2 = 0;
@@ -2138,7 +2138,7 @@ public class VariableManager
 				ImvsSdkDefine.IMVS_MODULE_IO_INFO iMVS_MODULE_IO_INFO = (ImvsSdkDefine.IMVS_MODULE_IO_INFO)Marshal.PtrToStructure(stModuleIOInfo.pstCombInfo + i * Marshal.SizeOf(typeof(ImvsSdkDefine.IMVS_MODULE_IO_INFO)), typeof(ImvsSdkDefine.IMVS_MODULE_IO_INFO));
 				if (1 != iMVS_MODULE_IO_INFO.nDataType)
 				{
-					VmException ex3 = new VmException(-536870129);
+					SevCoreException ex3 = new SevCoreException(-536870129);
 					throw ex3;
 				}
 				if ("float" == Encoding.Default.GetString(iMVS_MODULE_IO_INFO.szParamType).TrimEnd(default(char)))
@@ -2174,7 +2174,7 @@ public class VariableManager
 	{
 		if (string.IsNullOrEmpty(varName) || stRoiBox == null || stRoiBox.Count == 0)
 		{
-			VmException ex = new VmException(-536870911);
+			SevCoreException ex = new SevCoreException(-536870911);
 			throw ex;
 		}
 		string text = RepairVarName(varName);
@@ -2183,7 +2183,7 @@ public class VariableManager
 		{
 			if ("ROIBOX" != Encoding.Default.GetString(stModuleIOInfo.szParamType).TrimEnd(default(char)))
 			{
-				VmException ex2 = new VmException(-536870129);
+				SevCoreException ex2 = new SevCoreException(-536870129);
 				throw ex2;
 			}
 			int num4 = 0;
@@ -2194,7 +2194,7 @@ public class VariableManager
 				{
 					if ("float" != Encoding.Default.GetString(iMVS_MODULE_IO_INFO.szParamType).TrimEnd(default(char)))
 					{
-						VmException ex3 = new VmException(-536870129);
+						SevCoreException ex3 = new SevCoreException(-536870129);
 						throw ex3;
 					}
 					strParam[num4++] = Encoding.Default.GetString(iMVS_MODULE_IO_INFO.szParamName).TrimEnd(default(char));
@@ -2203,7 +2203,7 @@ public class VariableManager
 				{
 					if ("POINT" != Encoding.Default.GetString(iMVS_MODULE_IO_INFO.szParamType).TrimEnd(default(char)))
 					{
-						VmException ex4 = new VmException(-536870129);
+						SevCoreException ex4 = new SevCoreException(-536870129);
 						throw ex4;
 					}
 					for (int j = 0; j < iMVS_MODULE_IO_INFO.nNum; j++)
@@ -2211,7 +2211,7 @@ public class VariableManager
 						ImvsSdkDefine.IMVS_MODULE_IO_INFO iMVS_MODULE_IO_INFO2 = (ImvsSdkDefine.IMVS_MODULE_IO_INFO)Marshal.PtrToStructure(iMVS_MODULE_IO_INFO.pstCombInfo + j * Marshal.SizeOf(typeof(ImvsSdkDefine.IMVS_MODULE_IO_INFO)), typeof(ImvsSdkDefine.IMVS_MODULE_IO_INFO));
 						if ("float" != Encoding.Default.GetString(iMVS_MODULE_IO_INFO2.szParamType).TrimEnd(default(char)))
 						{
-							VmException ex5 = new VmException(-536870129);
+							SevCoreException ex5 = new SevCoreException(-536870129);
 							throw ex5;
 						}
 						strParam[num4++] = Encoding.Default.GetString(iMVS_MODULE_IO_INFO2.szParamName).TrimEnd(default(char));
@@ -2248,7 +2248,7 @@ public class VariableManager
 	{
 		if (string.IsNullOrEmpty(varName) || stAnnulus == null || stAnnulus.Count == 0)
 		{
-			VmException ex = new VmException(-536870911);
+			SevCoreException ex = new SevCoreException(-536870911);
 			throw ex;
 		}
 		string text = RepairVarName(varName);
@@ -2257,7 +2257,7 @@ public class VariableManager
 		{
 			if ("ROIANNULUS" != Encoding.Default.GetString(stModuleIOInfo.szParamType).TrimEnd(default(char)))
 			{
-				VmException ex2 = new VmException(-536870129);
+				SevCoreException ex2 = new SevCoreException(-536870129);
 				throw ex2;
 			}
 			int num4 = 0;
@@ -2268,7 +2268,7 @@ public class VariableManager
 				{
 					if ("float" != Encoding.Default.GetString(iMVS_MODULE_IO_INFO.szParamType).TrimEnd(default(char)))
 					{
-						VmException ex3 = new VmException(-536870129);
+						SevCoreException ex3 = new SevCoreException(-536870129);
 						throw ex3;
 					}
 					strParam[num4++] = Encoding.Default.GetString(iMVS_MODULE_IO_INFO.szParamName).TrimEnd(default(char));
@@ -2277,7 +2277,7 @@ public class VariableManager
 				{
 					if ("POINT" != Encoding.Default.GetString(iMVS_MODULE_IO_INFO.szParamType).TrimEnd(default(char)))
 					{
-						VmException ex4 = new VmException(-536870129);
+						SevCoreException ex4 = new SevCoreException(-536870129);
 						throw ex4;
 					}
 					for (int j = 0; j < iMVS_MODULE_IO_INFO.nNum; j++)
@@ -2285,7 +2285,7 @@ public class VariableManager
 						ImvsSdkDefine.IMVS_MODULE_IO_INFO iMVS_MODULE_IO_INFO2 = (ImvsSdkDefine.IMVS_MODULE_IO_INFO)Marshal.PtrToStructure(iMVS_MODULE_IO_INFO.pstCombInfo + j * Marshal.SizeOf(typeof(ImvsSdkDefine.IMVS_MODULE_IO_INFO)), typeof(ImvsSdkDefine.IMVS_MODULE_IO_INFO));
 						if ("float" != Encoding.Default.GetString(iMVS_MODULE_IO_INFO2.szParamType).TrimEnd(default(char)))
 						{
-							VmException ex5 = new VmException(-536870129);
+							SevCoreException ex5 = new SevCoreException(-536870129);
 							throw ex5;
 						}
 						strParam[num4++] = Encoding.Default.GetString(iMVS_MODULE_IO_INFO2.szParamName).TrimEnd(default(char));
@@ -2323,7 +2323,7 @@ public class VariableManager
 	{
 		if (string.IsNullOrEmpty(varName) || stCircle == null || stCircle.Count == 0)
 		{
-			VmException ex = new VmException(-536870911);
+			SevCoreException ex = new SevCoreException(-536870911);
 			throw ex;
 		}
 		string text = RepairVarName(varName);
@@ -2332,7 +2332,7 @@ public class VariableManager
 		{
 			if ("CIRCLE" != Encoding.Default.GetString(stModuleIOInfo.szParamType).TrimEnd(default(char)))
 			{
-				VmException ex2 = new VmException(-536870129);
+				SevCoreException ex2 = new SevCoreException(-536870129);
 				throw ex2;
 			}
 			int num4 = 0;
@@ -2343,7 +2343,7 @@ public class VariableManager
 				{
 					if ("POINT" != Encoding.Default.GetString(iMVS_MODULE_IO_INFO.szParamType).TrimEnd(default(char)))
 					{
-						VmException ex3 = new VmException(-536870129);
+						SevCoreException ex3 = new SevCoreException(-536870129);
 						throw ex3;
 					}
 					for (int j = 0; j < iMVS_MODULE_IO_INFO.nNum; j++)
@@ -2351,7 +2351,7 @@ public class VariableManager
 						ImvsSdkDefine.IMVS_MODULE_IO_INFO iMVS_MODULE_IO_INFO2 = (ImvsSdkDefine.IMVS_MODULE_IO_INFO)Marshal.PtrToStructure(iMVS_MODULE_IO_INFO.pstCombInfo + j * Marshal.SizeOf(typeof(ImvsSdkDefine.IMVS_MODULE_IO_INFO)), typeof(ImvsSdkDefine.IMVS_MODULE_IO_INFO));
 						if ("float" != Encoding.Default.GetString(iMVS_MODULE_IO_INFO2.szParamType).TrimEnd(default(char)))
 						{
-							VmException ex4 = new VmException(-536870129);
+							SevCoreException ex4 = new SevCoreException(-536870129);
 							throw ex4;
 						}
 						strParam[num4++] = Encoding.Default.GetString(iMVS_MODULE_IO_INFO2.szParamName).TrimEnd(default(char));
@@ -2361,7 +2361,7 @@ public class VariableManager
 				{
 					if ("float" != Encoding.Default.GetString(iMVS_MODULE_IO_INFO.szParamType).TrimEnd(default(char)))
 					{
-						VmException ex5 = new VmException(-536870129);
+						SevCoreException ex5 = new SevCoreException(-536870129);
 						throw ex5;
 					}
 					strParam[num4++] = Encoding.Default.GetString(iMVS_MODULE_IO_INFO.szParamName).TrimEnd(default(char));
@@ -2395,7 +2395,7 @@ public class VariableManager
 	{
 		if (string.IsNullOrEmpty(varName) || stEllipse == null || stEllipse.Count == 0)
 		{
-			VmException ex = new VmException(-536870911);
+			SevCoreException ex = new SevCoreException(-536870911);
 			throw ex;
 		}
 		string text = RepairVarName(varName);
@@ -2404,7 +2404,7 @@ public class VariableManager
 		{
 			if ("ELLIPSE" != Encoding.Default.GetString(stModuleIOInfo.szParamType).TrimEnd(default(char)))
 			{
-				VmException ex2 = new VmException(-536870129);
+				SevCoreException ex2 = new SevCoreException(-536870129);
 				throw ex2;
 			}
 			int num4 = 0;
@@ -2415,7 +2415,7 @@ public class VariableManager
 				{
 					if ("POINT" != Encoding.Default.GetString(iMVS_MODULE_IO_INFO.szParamType).TrimEnd(default(char)))
 					{
-						VmException ex3 = new VmException(-536870129);
+						SevCoreException ex3 = new SevCoreException(-536870129);
 						throw ex3;
 					}
 					for (int j = 0; j < iMVS_MODULE_IO_INFO.nNum; j++)
@@ -2423,7 +2423,7 @@ public class VariableManager
 						ImvsSdkDefine.IMVS_MODULE_IO_INFO iMVS_MODULE_IO_INFO2 = (ImvsSdkDefine.IMVS_MODULE_IO_INFO)Marshal.PtrToStructure(iMVS_MODULE_IO_INFO.pstCombInfo + j * Marshal.SizeOf(typeof(ImvsSdkDefine.IMVS_MODULE_IO_INFO)), typeof(ImvsSdkDefine.IMVS_MODULE_IO_INFO));
 						if ("float" != Encoding.Default.GetString(iMVS_MODULE_IO_INFO2.szParamType).TrimEnd(default(char)))
 						{
-							VmException ex4 = new VmException(-536870129);
+							SevCoreException ex4 = new SevCoreException(-536870129);
 							throw ex4;
 						}
 						strParam[num4++] = Encoding.Default.GetString(iMVS_MODULE_IO_INFO2.szParamName).TrimEnd(default(char));
@@ -2433,7 +2433,7 @@ public class VariableManager
 				{
 					if ("float" != Encoding.Default.GetString(iMVS_MODULE_IO_INFO.szParamType).TrimEnd(default(char)))
 					{
-						VmException ex5 = new VmException(-536870129);
+						SevCoreException ex5 = new SevCoreException(-536870129);
 						throw ex5;
 					}
 					strParam[num4++] = Encoding.Default.GetString(iMVS_MODULE_IO_INFO.szParamName).TrimEnd(default(char));
@@ -2469,7 +2469,7 @@ public class VariableManager
 	{
 		if (string.IsNullOrEmpty(varName) || stLine == null || stLine.Count == 0)
 		{
-			VmException ex = new VmException(-536870911);
+			SevCoreException ex = new SevCoreException(-536870911);
 			throw ex;
 		}
 		string text = RepairVarName(varName);
@@ -2478,7 +2478,7 @@ public class VariableManager
 		{
 			if ("LINE" != Encoding.Default.GetString(stModuleIOInfo.szParamType).TrimEnd(default(char)))
 			{
-				VmException ex2 = new VmException(-536870129);
+				SevCoreException ex2 = new SevCoreException(-536870129);
 				throw ex2;
 			}
 			int num4 = 0;
@@ -2489,7 +2489,7 @@ public class VariableManager
 				{
 					if ("POINT" != Encoding.Default.GetString(iMVS_MODULE_IO_INFO.szParamType).TrimEnd(default(char)))
 					{
-						VmException ex3 = new VmException(-536870129);
+						SevCoreException ex3 = new SevCoreException(-536870129);
 						throw ex3;
 					}
 					for (int j = 0; j < iMVS_MODULE_IO_INFO.nNum; j++)
@@ -2497,7 +2497,7 @@ public class VariableManager
 						ImvsSdkDefine.IMVS_MODULE_IO_INFO iMVS_MODULE_IO_INFO2 = (ImvsSdkDefine.IMVS_MODULE_IO_INFO)Marshal.PtrToStructure(iMVS_MODULE_IO_INFO.pstCombInfo + j * Marshal.SizeOf(typeof(ImvsSdkDefine.IMVS_MODULE_IO_INFO)), typeof(ImvsSdkDefine.IMVS_MODULE_IO_INFO));
 						if ("float" != Encoding.Default.GetString(iMVS_MODULE_IO_INFO2.szParamType).TrimEnd(default(char)))
 						{
-							VmException ex4 = new VmException(-536870129);
+							SevCoreException ex4 = new SevCoreException(-536870129);
 							throw ex4;
 						}
 						strParam[num4++] = Encoding.Default.GetString(iMVS_MODULE_IO_INFO2.szParamName).TrimEnd(default(char));
@@ -2533,7 +2533,7 @@ public class VariableManager
 	{
 		if (string.IsNullOrEmpty(varName) || stRectF == null || stRectF.Count == 0)
 		{
-			VmException ex = new VmException(-536870911);
+			SevCoreException ex = new SevCoreException(-536870911);
 			throw ex;
 		}
 		string text = RepairVarName(varName);
@@ -2542,7 +2542,7 @@ public class VariableManager
 		{
 			if ("Rect" != Encoding.Default.GetString(stModuleIOInfo.szParamType).TrimEnd(default(char)))
 			{
-				VmException ex2 = new VmException(-536870129);
+				SevCoreException ex2 = new SevCoreException(-536870129);
 				throw ex2;
 			}
 			int num4 = 0;
@@ -2553,7 +2553,7 @@ public class VariableManager
 				{
 					if ("float" != Encoding.Default.GetString(iMVS_MODULE_IO_INFO.szParamType).TrimEnd(default(char)))
 					{
-						VmException ex3 = new VmException(-536870129);
+						SevCoreException ex3 = new SevCoreException(-536870129);
 						throw ex3;
 					}
 					strParam[num4++] = Encoding.Default.GetString(iMVS_MODULE_IO_INFO.szParamName).TrimEnd(default(char));
@@ -2562,7 +2562,7 @@ public class VariableManager
 				{
 					if ("POINT" != Encoding.Default.GetString(iMVS_MODULE_IO_INFO.szParamType).TrimEnd(default(char)))
 					{
-						VmException ex4 = new VmException(-536870129);
+						SevCoreException ex4 = new SevCoreException(-536870129);
 						throw ex4;
 					}
 					for (int j = 0; j < iMVS_MODULE_IO_INFO.nNum; j++)
@@ -2570,7 +2570,7 @@ public class VariableManager
 						ImvsSdkDefine.IMVS_MODULE_IO_INFO iMVS_MODULE_IO_INFO2 = (ImvsSdkDefine.IMVS_MODULE_IO_INFO)Marshal.PtrToStructure(iMVS_MODULE_IO_INFO.pstCombInfo + j * Marshal.SizeOf(typeof(ImvsSdkDefine.IMVS_MODULE_IO_INFO)), typeof(ImvsSdkDefine.IMVS_MODULE_IO_INFO));
 						if ("float" != Encoding.Default.GetString(iMVS_MODULE_IO_INFO2.szParamType).TrimEnd(default(char)))
 						{
-							VmException ex5 = new VmException(-536870129);
+							SevCoreException ex5 = new SevCoreException(-536870129);
 							throw ex5;
 						}
 						strParam[num4++] = Encoding.Default.GetString(iMVS_MODULE_IO_INFO2.szParamName).TrimEnd(default(char));
@@ -2610,7 +2610,7 @@ public class VariableManager
 	{
 		if (string.IsNullOrEmpty(varName) || stFixture == null || stFixture.Count == 0)
 		{
-			VmException ex = new VmException(-536870911);
+			SevCoreException ex = new SevCoreException(-536870911);
 			throw ex;
 		}
 		string text = RepairVarName(varName);
@@ -2619,7 +2619,7 @@ public class VariableManager
 		{
 			if ("FIXTURE" != Encoding.Default.GetString(stModuleIOInfo.szParamType).TrimEnd(default(char)))
 			{
-				VmException ex2 = new VmException(-536870129);
+				SevCoreException ex2 = new SevCoreException(-536870129);
 				throw ex2;
 			}
 			int num4 = 0;
@@ -2630,7 +2630,7 @@ public class VariableManager
 				{
 					if ("float" != Encoding.Default.GetString(iMVS_MODULE_IO_INFO.szParamType).TrimEnd(default(char)))
 					{
-						VmException ex3 = new VmException(-536870129);
+						SevCoreException ex3 = new SevCoreException(-536870129);
 						throw ex3;
 					}
 					strParam[num4++] = Encoding.Default.GetString(iMVS_MODULE_IO_INFO.szParamName).TrimEnd(default(char));
@@ -2639,7 +2639,7 @@ public class VariableManager
 				{
 					if ("POINT" != Encoding.Default.GetString(iMVS_MODULE_IO_INFO.szParamType).TrimEnd(default(char)))
 					{
-						VmException ex4 = new VmException(-536870129);
+						SevCoreException ex4 = new SevCoreException(-536870129);
 						throw ex4;
 					}
 					for (int j = 0; j < iMVS_MODULE_IO_INFO.nNum; j++)
@@ -2647,7 +2647,7 @@ public class VariableManager
 						ImvsSdkDefine.IMVS_MODULE_IO_INFO iMVS_MODULE_IO_INFO2 = (ImvsSdkDefine.IMVS_MODULE_IO_INFO)Marshal.PtrToStructure(iMVS_MODULE_IO_INFO.pstCombInfo + j * Marshal.SizeOf(typeof(ImvsSdkDefine.IMVS_MODULE_IO_INFO)), typeof(ImvsSdkDefine.IMVS_MODULE_IO_INFO));
 						if ("float" != Encoding.Default.GetString(iMVS_MODULE_IO_INFO2.szParamType).TrimEnd(default(char)))
 						{
-							VmException ex5 = new VmException(-536870129);
+							SevCoreException ex5 = new SevCoreException(-536870129);
 							throw ex5;
 						}
 						strParam[num4++] = Encoding.Default.GetString(iMVS_MODULE_IO_INFO2.szParamName).TrimEnd(default(char));
@@ -2689,7 +2689,7 @@ public class VariableManager
 	{
 		if (string.IsNullOrEmpty(varName) || stPolygon == null || stPolygon.Count <= 0)
 		{
-			VmException ex = new VmException(-536870911);
+			SevCoreException ex = new SevCoreException(-536870911);
 			throw ex;
 		}
 		string text = RepairVarName(varName);
@@ -2698,7 +2698,7 @@ public class VariableManager
 		{
 			if ("ROIPOLYGON" != Encoding.Default.GetString(stModuleIOInfo.szParamType).TrimEnd(default(char)))
 			{
-				VmException ex2 = new VmException(-536870129);
+				SevCoreException ex2 = new SevCoreException(-536870129);
 				throw ex2;
 			}
 			int num8 = 0;
@@ -2709,7 +2709,7 @@ public class VariableManager
 				{
 					if ("POINT" != Encoding.Default.GetString(iMVS_MODULE_IO_INFO.szParamType).TrimEnd(default(char)))
 					{
-						VmException ex3 = new VmException(-536870129);
+						SevCoreException ex3 = new SevCoreException(-536870129);
 						throw ex3;
 					}
 					for (int j = 0; j < iMVS_MODULE_IO_INFO.nNum; j++)
@@ -2717,7 +2717,7 @@ public class VariableManager
 						ImvsSdkDefine.IMVS_MODULE_IO_INFO iMVS_MODULE_IO_INFO2 = (ImvsSdkDefine.IMVS_MODULE_IO_INFO)Marshal.PtrToStructure(iMVS_MODULE_IO_INFO.pstCombInfo + j * Marshal.SizeOf(typeof(ImvsSdkDefine.IMVS_MODULE_IO_INFO)), typeof(ImvsSdkDefine.IMVS_MODULE_IO_INFO));
 						if ("float" != Encoding.Default.GetString(iMVS_MODULE_IO_INFO2.szParamType).TrimEnd(default(char)))
 						{
-							VmException ex4 = new VmException(-536870129);
+							SevCoreException ex4 = new SevCoreException(-536870129);
 							throw ex4;
 						}
 						strParam[num8++] = Encoding.Default.GetString(iMVS_MODULE_IO_INFO2.szParamName).TrimEnd(default(char));
@@ -2727,7 +2727,7 @@ public class VariableManager
 				{
 					if ("int" != Encoding.Default.GetString(iMVS_MODULE_IO_INFO.szParamType).TrimEnd(default(char)))
 					{
-						VmException ex5 = new VmException(-536870129);
+						SevCoreException ex5 = new SevCoreException(-536870129);
 						throw ex5;
 					}
 					strParam[num8++] = Encoding.Default.GetString(iMVS_MODULE_IO_INFO.szParamName).TrimEnd(default(char));
@@ -2793,7 +2793,7 @@ public class VariableManager
 		{
 			SetBinaryData("ModifyVar", value);
 		}
-		catch (VmException ex)
+		catch (SevCoreException ex)
 		{
 			throw ex;
 		}
@@ -2814,7 +2814,7 @@ public class VariableManager
 	{
 		if (StringUtil.UTF8GetString(chszValueType) != typeName)
 		{
-			throw new VmException(-536870129);
+			throw new SevCoreException(-536870129);
 		}
 	}
 
@@ -2822,25 +2822,25 @@ public class VariableManager
 	{
 		if (string.IsNullOrEmpty(varName))
 		{
-			VmException ex = new VmException(-536870911);
+			SevCoreException ex = new SevCoreException(-536870911);
 			throw ex;
 		}
 		varName = RepairVarName(varName);
-		VmIO vmIO = DataSource.Outputs.FirstOrDefault((VmIO x) => x.Name == varName);
-		if (vmIO == null)
+		SevIO sevIO = DataSource.Outputs.FirstOrDefault((SevIO x) => x.Name == varName);
+		if (sevIO == null)
 		{
 			LogHelper.Error(varName + " name is not exit");
 			return null;
 		}
-		if (vmIO.TypeName == "int")
+		if (sevIO.TypeName == "int")
 		{
 			return Array.ConvertAll(GetVarIntValue(varName).pIntVal, (int x) => x.ToString());
 		}
-		if (vmIO.TypeName == "float")
+		if (sevIO.TypeName == "float")
 		{
 			return Array.ConvertAll(GetVarFloatValue(varName).pFloatVal, (float x) => x.ToString());
 		}
-		if (vmIO.TypeName == "string")
+		if (sevIO.TypeName == "string")
 		{
 			return GetVarStringValue(varName);
 		}
@@ -2851,7 +2851,7 @@ public class VariableManager
 	{
 		if (string.IsNullOrEmpty(varName))
 		{
-			VmException ex = new VmException(-536870911);
+			SevCoreException ex = new SevCoreException(-536870911);
 			throw ex;
 		}
 		varName = RepairVarName(varName);
@@ -2875,7 +2875,7 @@ public class VariableManager
 	{
 		if (string.IsNullOrEmpty(varName))
 		{
-			VmException ex = new VmException(-536870911);
+			SevCoreException ex = new SevCoreException(-536870911);
 			throw ex;
 		}
 		varName = RepairVarName(varName);
@@ -2899,7 +2899,7 @@ public class VariableManager
 	{
 		if (string.IsNullOrEmpty(varName))
 		{
-			VmException ex = new VmException(-536870911);
+			SevCoreException ex = new SevCoreException(-536870911);
 			throw ex;
 		}
 		string[] array = null;
@@ -2932,7 +2932,7 @@ public class VariableManager
 	{
 		if (string.IsNullOrEmpty(varName))
 		{
-			VmException ex = new VmException(-536870911);
+			SevCoreException ex = new SevCoreException(-536870911);
 			throw ex;
 		}
 		varName = RepairVarName(varName);
@@ -2961,7 +2961,7 @@ public class VariableManager
 	{
 		if (string.IsNullOrEmpty(varName))
 		{
-			VmException ex = new VmException(-536870911);
+			SevCoreException ex = new SevCoreException(-536870911);
 			throw ex;
 		}
 		varName = RepairVarName(varName);
@@ -2985,7 +2985,7 @@ public class VariableManager
 							int[] array2 = ExternalCallHelper.IntPtr2Ts<int>(array[i].pIntValue, (int)array[i].nValueNum);
 							if (array2 == null || array2.Length < 0)
 							{
-								VmException ex2 = new VmException(-536870888);
+								SevCoreException ex2 = new SevCoreException(-536870888);
 								throw ex2;
 							}
 							num = array2[0];
@@ -3050,7 +3050,7 @@ public class VariableManager
 	{
 		if (string.IsNullOrEmpty(varName))
 		{
-			VmException ex = new VmException(-536870911);
+			SevCoreException ex = new SevCoreException(-536870911);
 			throw ex;
 		}
 		varName = RepairVarName(varName);
@@ -3083,7 +3083,7 @@ public class VariableManager
 				}
 				if (array2.Length != array3.Length)
 				{
-					VmException ex2 = new VmException(-536870888);
+					SevCoreException ex2 = new SevCoreException(-536870888);
 					throw ex2;
 				}
 				for (int j = 0; j < array2.Length; j++)
@@ -3103,7 +3103,7 @@ public class VariableManager
 	{
 		if (string.IsNullOrEmpty(varName))
 		{
-			VmException ex = new VmException(-536870911);
+			SevCoreException ex = new SevCoreException(-536870911);
 			throw ex;
 		}
 		varName = RepairVarName(varName);
@@ -3126,7 +3126,7 @@ public class VariableManager
 						float[] array2 = ExternalCallHelper.IntPtr2Ts<float>(array[i].pFloatValue, (int)array[i].nValueNum);
 						if (num > 0 && num != array2.Length)
 						{
-							VmException ex2 = new VmException(-536870888);
+							SevCoreException ex2 = new SevCoreException(-536870888);
 							throw ex2;
 						}
 						num = array2.Length;
@@ -3135,7 +3135,7 @@ public class VariableManager
 				}
 				if (list2.Count < 4)
 				{
-					VmException ex3 = new VmException(-536870888);
+					SevCoreException ex3 = new SevCoreException(-536870888);
 					throw ex3;
 				}
 				for (int j = 0; j < num; j++)
@@ -3166,7 +3166,7 @@ public class VariableManager
 	{
 		if (string.IsNullOrEmpty(varName))
 		{
-			VmException ex = new VmException(-536870911);
+			SevCoreException ex = new SevCoreException(-536870911);
 			throw ex;
 		}
 		varName = RepairVarName(varName);
@@ -3188,7 +3188,7 @@ public class VariableManager
 						float[] array2 = ExternalCallHelper.IntPtr2Ts<float>(array[i].pFloatValue, (int)array[i].nValueNum);
 						if (num > 0 && num != array2.Length)
 						{
-							VmException ex2 = new VmException(-536870888);
+							SevCoreException ex2 = new SevCoreException(-536870888);
 							throw ex2;
 						}
 						num = array2.Length;
@@ -3197,7 +3197,7 @@ public class VariableManager
 				}
 				if (list2.Count < 3)
 				{
-					VmException ex3 = new VmException(-536870888);
+					SevCoreException ex3 = new SevCoreException(-536870888);
 					throw ex3;
 				}
 				for (int j = 0; j < num; j++)
@@ -3221,7 +3221,7 @@ public class VariableManager
 	{
 		if (string.IsNullOrEmpty(varName))
 		{
-			VmException ex = new VmException(-536870911);
+			SevCoreException ex = new SevCoreException(-536870911);
 			throw ex;
 		}
 		varName = RepairVarName(varName);
@@ -3244,7 +3244,7 @@ public class VariableManager
 						float[] array2 = ExternalCallHelper.IntPtr2Ts<float>(array[i].pFloatValue, (int)array[i].nValueNum);
 						if (num > 0 && num != array2.Length)
 						{
-							VmException ex2 = new VmException(-536870888);
+							SevCoreException ex2 = new SevCoreException(-536870888);
 							throw ex2;
 						}
 						num = array2.Length;
@@ -3253,7 +3253,7 @@ public class VariableManager
 				}
 				if (list2.Count < 5)
 				{
-					VmException ex3 = new VmException(-536870888);
+					SevCoreException ex3 = new SevCoreException(-536870888);
 					throw ex3;
 				}
 				for (int j = 0; j < num; j++)
@@ -3279,7 +3279,7 @@ public class VariableManager
 	{
 		if (string.IsNullOrEmpty(varName))
 		{
-			VmException ex = new VmException(-536870911);
+			SevCoreException ex = new SevCoreException(-536870911);
 			throw ex;
 		}
 		varName = RepairVarName(varName);
@@ -3302,7 +3302,7 @@ public class VariableManager
 						float[] array2 = ExternalCallHelper.IntPtr2Ts<float>(array[i].pFloatValue, (int)array[i].nValueNum);
 						if (num > 0 && num != array2.Length)
 						{
-							VmException ex2 = new VmException(-536870888);
+							SevCoreException ex2 = new SevCoreException(-536870888);
 							throw ex2;
 						}
 						num = array2.Length;
@@ -3311,7 +3311,7 @@ public class VariableManager
 				}
 				if (list2.Count < 5)
 				{
-					VmException ex3 = new VmException(-536870888);
+					SevCoreException ex3 = new SevCoreException(-536870888);
 					throw ex3;
 				}
 				for (int j = 0; j < num; j++)
@@ -3337,7 +3337,7 @@ public class VariableManager
 	{
 		if (string.IsNullOrEmpty(varName))
 		{
-			VmException ex = new VmException(-536870911);
+			SevCoreException ex = new SevCoreException(-536870911);
 			throw ex;
 		}
 		varName = RepairVarName(varName);
@@ -3360,7 +3360,7 @@ public class VariableManager
 						float[] array2 = ExternalCallHelper.IntPtr2Ts<float>(array[i].pFloatValue, (int)array[i].nValueNum);
 						if (num > 0 && num != array2.Length)
 						{
-							VmException ex2 = new VmException(-536870888);
+							SevCoreException ex2 = new SevCoreException(-536870888);
 							throw ex2;
 						}
 						num = array2.Length;
@@ -3369,7 +3369,7 @@ public class VariableManager
 				}
 				if (list2.Count < 4)
 				{
-					VmException ex3 = new VmException(-536870888);
+					SevCoreException ex3 = new SevCoreException(-536870888);
 					throw ex3;
 				}
 				for (int j = 0; j < num; j++)
@@ -3394,7 +3394,7 @@ public class VariableManager
 	{
 		if (string.IsNullOrEmpty(varName))
 		{
-			VmException ex = new VmException(-536870911);
+			SevCoreException ex = new SevCoreException(-536870911);
 			throw ex;
 		}
 		varName = RepairVarName(varName);
@@ -3417,7 +3417,7 @@ public class VariableManager
 						float[] array2 = ExternalCallHelper.IntPtr2Ts<float>(array[i].pFloatValue, (int)array[i].nValueNum);
 						if (num > 0 && num != array2.Length)
 						{
-							VmException ex2 = new VmException(-536870888);
+							SevCoreException ex2 = new SevCoreException(-536870888);
 							throw ex2;
 						}
 						num = array2.Length;
@@ -3426,7 +3426,7 @@ public class VariableManager
 				}
 				if (list2.Count < 6)
 				{
-					VmException ex3 = new VmException(-536870888);
+					SevCoreException ex3 = new SevCoreException(-536870888);
 					throw ex3;
 				}
 				for (int j = 0; j < num; j++)
@@ -3453,7 +3453,7 @@ public class VariableManager
 	{
 		if (string.IsNullOrEmpty(varName))
 		{
-			VmException ex = new VmException(-536870911);
+			SevCoreException ex = new SevCoreException(-536870911);
 			throw ex;
 		}
 		varName = RepairVarName(varName);
@@ -3491,7 +3491,7 @@ public class VariableManager
 	{
 		if (string.IsNullOrEmpty(varName))
 		{
-			VmException ex = new VmException(-536870911);
+			SevCoreException ex = new SevCoreException(-536870911);
 			throw ex;
 		}
 		varName = RepairVarName(varName);
@@ -3514,7 +3514,7 @@ public class VariableManager
 						float[] array2 = ExternalCallHelper.IntPtr2Ts<float>(array[i].pFloatValue, (int)array[i].nValueNum);
 						if (num > 0 && num != array2.Length)
 						{
-							VmException ex2 = new VmException(-536870888);
+							SevCoreException ex2 = new SevCoreException(-536870888);
 							throw ex2;
 						}
 						num = array2.Length;
@@ -3523,7 +3523,7 @@ public class VariableManager
 				}
 				if (list2.Count < 10)
 				{
-					VmException ex3 = new VmException(-536870888);
+					SevCoreException ex3 = new SevCoreException(-536870888);
 					throw ex3;
 				}
 				for (int j = 0; j < num; j++)
@@ -3557,7 +3557,7 @@ public class VariableManager
 	{
 		if (string.IsNullOrEmpty(varName))
 		{
-			VmException ex = new VmException(-536870911);
+			SevCoreException ex = new SevCoreException(-536870911);
 			throw ex;
 		}
 		varName = RepairVarName(varName);
@@ -3583,7 +3583,7 @@ public class VariableManager
 							float[] array3 = ExternalCallHelper.IntPtr2Ts<float>(array[i].pFloatValue, (int)array[i].nValueNum);
 							if (num > 0 && num != array3.Length)
 							{
-								VmException ex2 = new VmException(-536870888);
+								SevCoreException ex2 = new SevCoreException(-536870888);
 								throw ex2;
 							}
 							num = array3.Length;
@@ -3597,7 +3597,7 @@ public class VariableManager
 				}
 				if (list2.Count < 2 || array2 == null)
 				{
-					VmException ex3 = new VmException(-536870888);
+					SevCoreException ex3 = new SevCoreException(-536870888);
 					throw ex3;
 				}
 				int num2 = 0;
@@ -3750,7 +3750,7 @@ public class VariableManager
 				result = func(intPtr4, array.Length);
 			}
 		}
-		catch (VmException ex)
+		catch (SevCoreException ex)
 		{
 			throw ex;
 		}
@@ -3826,10 +3826,10 @@ public class VariableManager
 
 	private void DeleteIOLink(string varName, bool isFromUI = true, VarRunParamInfo[] runParaminfo = null)
 	{
-		VmIO vmIO = DataSource.Outputs[varName];
-		int index = vmIO.Index;
-		string typeName = vmIO.TypeName;
-		if (vmIO == null)
+		SevIO sevIO = DataSource.Outputs[varName];
+		int index = sevIO.Index;
+		string typeName = sevIO.TypeName;
+		if (sevIO == null)
 		{
 			return;
 		}
@@ -3839,7 +3839,7 @@ public class VariableManager
 		}
 		catch (Exception ex)
 		{
-			if (!(ex is VmException ex2))
+			if (!(ex is SevCoreException ex2))
 			{
 				throw ex;
 			}
@@ -3853,12 +3853,12 @@ public class VariableManager
 	private void DeleteIO(string varName, bool isFromUI = true, VarRunParamInfo[] runParaminfo = null, bool isChangeIndex = true)
 	{
 		LogHelper.Info("DeleteIO varName:" + varName);
-		VmIO vmIO = DataSource.Outputs[varName];
-		int index = vmIO.Index;
-		string typeName = vmIO.TypeName;
+		SevIO sevIO = DataSource.Outputs[varName];
+		int index = sevIO.Index;
+		string typeName = sevIO.TypeName;
 		if (isChangeIndex)
 		{
-			foreach (VmIO output in DataSource.Outputs)
+			foreach (SevIO output in DataSource.Outputs)
 			{
 				if (output.CustomVisibleA && output.Index > index)
 				{
@@ -3866,7 +3866,7 @@ public class VariableManager
 				}
 			}
 		}
-		if (vmIO == null)
+		if (sevIO == null)
 		{
 			return;
 		}
@@ -3876,7 +3876,7 @@ public class VariableManager
 		}
 		catch (Exception ex)
 		{
-			if (ex is VmException ex2)
+			if (ex is SevCoreException ex2)
 			{
 				LogHelper.Error("UnBindingGlobalVariable is error:" + ex2.errorMessage);
 			}
@@ -3887,7 +3887,7 @@ public class VariableManager
 		}
 		try
 		{
-			vmIO.RemoveSelf();
+			sevIO.RemoveSelf();
 		}
 		catch (Exception ex3)
 		{
@@ -3937,59 +3937,59 @@ public class VariableManager
 		return obj;
 	}
 
-	private VmIO AddIoByType(object ioType, string ioName, IList TargetVMIOs, List<string> leafIoNames = null)
+	private SevIO AddIoByType(object ioType, string ioName, IList TargetSevIOs, List<string> leafIoNames = null)
 	{
 		if (ioType is LeafIOTypeEnum)
 		{
-			return AddLeafIO(ioType.ToString(), DataSource, TargetVMIOs, ioName);
+			return AddLeafIO(ioType.ToString(), DataSource, TargetSevIOs, ioName);
 		}
 		if (ioType is CombinationIOTypeEnum || ioType is CombinationIOTypeEnumEx)
 		{
-			return AddCombinationIO(ioType.ToString(), DataSource, TargetVMIOs, ioName, leafIoNames);
+			return AddCombinationIO(ioType.ToString(), DataSource, TargetSevIOs, ioName, leafIoNames);
 		}
 		return null;
 	}
 
-	private VmIO AddLeafIO(string typeName, object parent, IList parentList, string ioName)
+	private SevIO AddLeafIO(string typeName, object parent, IList parentList, string ioName)
 	{
 		FixName(ref ioName);
-		DynamicVmIO dynamicVmIO = new DynamicVmIO
+		DynamicSevIO dynamicSevIO = new DynamicSevIO
 		{
 			Name = ioName,
 			Root = DataSource,
 			Parent = parent,
 			TypeName = typeName.ToLower()
 		};
-		parentList.Add(dynamicVmIO);
-		return dynamicVmIO;
+		parentList.Add(dynamicSevIO);
+		return dynamicSevIO;
 	}
 
-	private VmIO AddCombinationIO(string typeName, object parent, IList parentList, string ioName, List<string> leafIoNames = null)
+	private SevIO AddCombinationIO(string typeName, object parent, IList parentList, string ioName, List<string> leafIoNames = null)
 	{
 		CombinRoot instance = CombinRoot.GetInstance();
 		Combination obj = instance.Items.OfType<Combination>().FirstOrDefault((Combination p) => p.Style == typeName);
 		return AddIOFromCombination(obj, parent, parentList, ioName, leafIoNames);
 	}
 
-	private VmIO AddIOFromCombination(object obj, object parent, IList parentList, string ioName = null, List<string> leafIoNames = null)
+	private SevIO AddIOFromCombination(object obj, object parent, IList parentList, string ioName = null, List<string> leafIoNames = null)
 	{
 		if (obj is Combination combination)
 		{
 			string name = ((ioName == null) ? combination.Name : ioName);
 			FixName(ref name);
-			DynamicVmIO dynamicVmIO = new DynamicVmIO
+			DynamicSevIO dynamicSevIO = new DynamicSevIO
 			{
 				Name = GetUniqueName(name),
 				Root = DataSource,
 				Parent = parent,
 				TypeName = combination.Style
 			};
-			parentList.Add(dynamicVmIO);
+			parentList.Add(dynamicSevIO);
 			foreach (object filter2 in combination.Filters)
 			{
-				AddIOFromCombination(filter2, dynamicVmIO, dynamicVmIO.Childs, null, leafIoNames);
+				AddIOFromCombination(filter2, dynamicSevIO, dynamicSevIO.Childs, null, leafIoNames);
 			}
-			return dynamicVmIO;
+			return dynamicSevIO;
 		}
 		if (obj is Filter filter)
 		{

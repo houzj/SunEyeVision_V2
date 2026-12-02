@@ -65,7 +65,7 @@ public partial class ParamSubscribeWindow : BaseWindow, IComponentConnector
 		if (owner != null)
 		{
 			Owner = owner;
-			if (owner is BaseWindow || !CVmObjectBase.GetIsSDKMode())
+			if (owner is BaseWindow || !CSevObjectBase.GetIsSDKMode())
 			{
 				owner.LocationChanged += Owner_LocationOrSizeChanged;
 				owner.SizeChanged += Owner_LocationOrSizeChanged;

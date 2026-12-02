@@ -48,29 +48,29 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Page Remove="SevControls.WPF.Release\VmComprehensiveConfigWithRenderControl.xaml" />
-    <Page Remove="SevControls.WPF.Release\VmGlobalToolControl.xaml" />
-    <Page Remove="SevControls.WPF.Release\VmMainViewConfigControl.xaml" />
-    <Page Remove="SevControls.WPF.Release\VmParamsConfigControl.xaml" />
-    <Page Remove="SevControls.WPF.Release\VmParamsConfigWithRenderControl.xaml" />
-    <Page Remove="SevControls.WPF.Release\VmProcedureConfigControl.xaml" />
-    <Page Remove="SevControls.WPF.Release\VmRenderControl.xaml" />
-    <Page Remove="SevControls.WPF.Release\VmSingleModuleSetConfigControl.xaml" />
+    <Page Remove="SevControls.WPF.Release\SevComprehensiveConfigWithRenderControl.xaml" />
+    <Page Remove="SevControls.WPF.Release\SevGlobalToolControl.xaml" />
+    <Page Remove="SevControls.WPF.Release\SevMainViewConfigControl.xaml" />
+    <Page Remove="SevControls.WPF.Release\SevParamsConfigControl.xaml" />
+    <Page Remove="SevControls.WPF.Release\SevParamsConfigWithRenderControl.xaml" />
+    <Page Remove="SevControls.WPF.Release\SevProcedureConfigControl.xaml" />
+    <Page Remove="SevControls.WPF.Release\SevRenderControl.xaml" />
+    <Page Remove="SevControls.WPF.Release\SevSingleModuleSetConfigControl.xaml" />
     <Page Remove="themes\commstyle.xaml" />
     <Page Remove="themes\generic.xaml" />
-    <Page Remove="themes\vmwpfcontrol.xaml" />
-    <Page Remove="themes\vmwpfusercontrol.xaml" />
-    <Page Include="SevControls.WPF.Release\VmComprehensiveConfigWithRenderControl.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="SevControls.WPF.Release/VmComprehensiveConfigWithRenderControl.xaml" />
-    <Page Include="SevControls.WPF.Release\VmGlobalToolControl.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="SevControls.WPF.Release/VmGlobalToolControl.xaml" />
-    <Page Include="SevControls.WPF.Release\VmMainViewConfigControl.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="SevControls.WPF.Release/VmMainViewConfigControl.xaml" />
-    <Page Include="SevControls.WPF.Release\VmParamsConfigControl.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="SevControls.WPF.Release/VmParamsConfigControl.xaml" />
-    <Page Include="SevControls.WPF.Release\VmParamsConfigWithRenderControl.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="SevControls.WPF.Release/VmParamsConfigWithRenderControl.xaml" />
-    <Page Include="SevControls.WPF.Release\VmProcedureConfigControl.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="SevControls.WPF.Release/VmProcedureConfigControl.xaml" />
-    <Page Include="SevControls.WPF.Release\VmRenderControl.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="SevControls.WPF.Release/VmRenderControl.xaml" />
-    <Page Include="SevControls.WPF.Release\VmSingleModuleSetConfigControl.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="SevControls.WPF.Release/VmSingleModuleSetConfigControl.xaml" />
+    <Page Remove="themes\sevwpfcontrol.xaml" />
+    <Page Remove="themes\sevwpfusercontrol.xaml" />
+    <Page Include="SevControls.WPF.Release\SevComprehensiveConfigWithRenderControl.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="SevControls.WPF.Release/SevComprehensiveConfigWithRenderControl.xaml" />
+    <Page Include="SevControls.WPF.Release\SevGlobalToolControl.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="SevControls.WPF.Release/SevGlobalToolControl.xaml" />
+    <Page Include="SevControls.WPF.Release\SevMainViewConfigControl.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="SevControls.WPF.Release/SevMainViewConfigControl.xaml" />
+    <Page Include="SevControls.WPF.Release\SevParamsConfigControl.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="SevControls.WPF.Release/SevParamsConfigControl.xaml" />
+    <Page Include="SevControls.WPF.Release\SevParamsConfigWithRenderControl.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="SevControls.WPF.Release/SevParamsConfigWithRenderControl.xaml" />
+    <Page Include="SevControls.WPF.Release\SevProcedureConfigControl.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="SevControls.WPF.Release/SevProcedureConfigControl.xaml" />
+    <Page Include="SevControls.WPF.Release\SevRenderControl.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="SevControls.WPF.Release/SevRenderControl.xaml" />
+    <Page Include="SevControls.WPF.Release\SevSingleModuleSetConfigControl.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="SevControls.WPF.Release/SevSingleModuleSetConfigControl.xaml" />
     <Page Include="themes\commstyle.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="themes/commstyle.xaml" />
     <Page Include="themes\generic.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="themes/generic.xaml" />
-    <Page Include="themes\vmwpfcontrol.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="themes/vmwpfcontrol.xaml" />
-    <Page Include="themes\vmwpfusercontrol.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="themes/vmwpfusercontrol.xaml" />
+    <Page Include="themes\sevwpfcontrol.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="themes/sevwpfcontrol.xaml" />
+    <Page Include="themes\sevwpfusercontrol.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="themes/sevwpfusercontrol.xaml" />
   </ItemGroup>
 </Project>

@@ -167,7 +167,7 @@ public class LightSourceManager : INotifyPropertyChanged
 
 	private LightSourceManager()
 	{
-		VmSolution.OnSolutionLoadEndCallBack += VmSolution_OnEndCallBack;
+		SevSolution.OnSolutionLoadEndCallBack += SevSolution_OnEndCallBack;
 	}
 
 	/// <summary>
@@ -305,7 +305,7 @@ public class LightSourceManager : INotifyPropertyChanged
 	/// </summary>
 	/// <param name="sender"></param>
 	/// <param name="args"></param>
-	private void VmSolution_OnEndCallBack(object sender, EndEventArgs args)
+	private void SevSolution_OnEndCallBack(object sender, EndEventArgs args)
 	{
 		needForceRefresh = true;
 	}
@@ -357,7 +357,7 @@ public class LightSourceManager : INotifyPropertyChanged
 				Marshal.StructureToPtr(structure, intPtr, fDeleteOld: true);
 				result = ServerSDKManager.serverSDKManager.mModuleManager.SetBinaryData((uint)ModuleID, "LightDeviceList", intPtr, num, 60000u);
 			}
-			catch (VmException ex)
+			catch (SevCoreException ex)
 			{
 				SevMessageBox.Show(ex.Message, MessageIcons.Error);
 			}
@@ -490,7 +490,7 @@ public class LightSourceManager : INotifyPropertyChanged
 	public void GetAuthority()
 	{
 		AccessUser loginUser = CodeManager.GetInstance().GetLoginUser();
-		if (loginUser == AccessUser.Tech || loginUser == AccessUser.Operator || ((IVMRun)VmSolution.Instance).ContinuousRunEnable)
+		if (loginUser == AccessUser.Tech || loginUser == AccessUser.Operator || ((ISevRun)SevSolution.Instance).ContinuousRunEnable)
 		{
 			IsAddEnabled = false;
 		}

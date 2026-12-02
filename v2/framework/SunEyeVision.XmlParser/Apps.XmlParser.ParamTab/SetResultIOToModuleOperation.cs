@@ -85,31 +85,31 @@ public class SetResultIOToModuleOperation : IOperation
 		return false;
 	}
 
-	public static VmIO GetBindIndex(VmModule node, string bindingIndex)
+	public static SevIO GetBindIndex(SevModule node, string bindingIndex)
 	{
-		VmIO vmIO = null;
+		SevIO sevIO = null;
 		if (!string.IsNullOrEmpty(bindingIndex))
 		{
 			if (bindingIndex.Contains('.'))
 			{
-				vmIO = node.GetIoByPathFromAround(bindingIndex);
+				sevIO = node.GetIoByPathFromAround(bindingIndex);
 			}
 			else if (MathHelper.IsNumber(bindingIndex))
 			{
-				vmIO = new VmConstantIO
+				sevIO = new SevConstantIO
 				{
 					Name = bindingIndex
 				};
 			}
-			if (vmIO == null)
+			if (sevIO == null)
 			{
 				SevMessageBox.Show(AppLocalizationService.GetLang("订阅失败"), MessageIcons.Warning);
 			}
 		}
-		return vmIO;
+		return sevIO;
 	}
 
-	public static bool GetOutputInfo(VmModule node, string filterString, ref VmIO outputFilter, ref string BindingIndex, ref bool isBindGlobalVar, bool isShellModule = false)
+	public static bool GetOutputInfo(SevModule node, string filterString, ref SevIO outputFilter, ref string BindingIndex, ref bool isBindGlobalVar, bool isShellModule = false)
 	{
 		if (!string.IsNullOrEmpty(filterString))
 		{
@@ -126,14 +126,14 @@ public class SetResultIOToModuleOperation : IOperation
 			}
 			if ((MathHelper.IsNumber(filterString) || MathHelper.IsConst(filterString)) && filterString != "TRIGGER_STRING" && filterString != "TRIGGER_STRING[]")
 			{
-				outputFilter = new VmConstantIO
+				outputFilter = new SevConstantIO
 				{
 					Name = filterString
 				};
 			}
-			else if (filterString.Equals(VmSolution.ExternIO.Name + "[]") || filterString == VmSolution.ExternIO.Name)
+			else if (filterString.Equals(SevSolution.ExternIO.Name + "[]") || filterString == SevSolution.ExternIO.Name)
 			{
-				outputFilter = VmSolution.ExternIO;
+				outputFilter = SevSolution.ExternIO;
 			}
 			else
 			{
@@ -147,7 +147,7 @@ public class SetResultIOToModuleOperation : IOperation
 				outputFilter = node.GetIoByPathFromAround(filterString);
 				if (outputFilter == null)
 				{
-					outputFilter = VmSolution.Instance[filterString] as VmIO;
+					outputFilter = SevSolution.Instance[filterString] as SevIO;
 				}
 				if (outputFilter == null)
 				{
@@ -182,7 +182,7 @@ public class SetResultIOToModuleOperation : IOperation
 			return;
 		}
 		BaseNode baseNode = parentItem.GetTopBaseNode() as BaseNode;
-		if (!((baseNode as IOwner)?.Owner is VmModule vmModule) || ExtraParams.Length <= 1)
+		if (!((baseNode as IOwner)?.Owner is SevModule sevModule) || ExtraParams.Length <= 1)
 		{
 			return;
 		}
@@ -190,19 +190,19 @@ public class SetResultIOToModuleOperation : IOperation
 		string typeName = ExtraParams[1];
 		if (!string.IsNullOrEmpty(text2))
 		{
-			VmIO vmIO = vmModule.GetIO(text2);
-			if (vmIO != null)
+			SevIO sevIO = sevModule.GetIO(text2);
+			if (sevIO != null)
 			{
-				vmModule.Outputs.Remove(vmIO);
-				vmIO.IsResultShow = true;
+				sevModule.Outputs.Remove(sevIO);
+				sevIO.IsResultShow = true;
 			}
 			else
 			{
-				vmIO = new DynamicVmIO
+				sevIO = new DynamicSevIO
 				{
 					Name = text2,
-					Root = vmModule,
-					Parent = vmModule,
+					Root = sevModule,
+					Parent = sevModule,
 					TypeName = typeName,
 					IsResultShow = true,
 					Visible = false,
@@ -212,21 +212,21 @@ public class SetResultIOToModuleOperation : IOperation
 			}
 			if (!string.IsNullOrWhiteSpace(text))
 			{
-				vmModule.Outputs.Add(vmIO);
+				sevModule.Outputs.Add(sevIO);
 			}
 		}
 		if (!string.IsNullOrEmpty(text2))
 		{
-			VmIO iO = vmModule.GetIO(text2);
+			SevIO iO = sevModule.GetIO(text2);
 			if (iO == null && baseNode is SubAlgorithmTabRoot subAlgorithmTabRoot)
 			{
-				iO = vmModule.GetIO(AppLocalizationService.UnDoTranslate(text2 + "_" + subAlgorithmTabRoot.HashCode));
+				iO = sevModule.GetIO(AppLocalizationService.UnDoTranslate(text2 + "_" + subAlgorithmTabRoot.HashCode));
 			}
-			VmIO outputFilter = null;
+			SevIO outputFilter = null;
 			string BindingIndex = null;
 			bool isBindGlobalVar = false;
 			bool isShellModule = false;
-			if (!GetOutputInfo(vmModule, text, ref outputFilter, ref BindingIndex, ref isBindGlobalVar, isShellModule))
+			if (!GetOutputInfo(sevModule, text, ref outputFilter, ref BindingIndex, ref isBindGlobalVar, isShellModule))
 			{
 				if (buttonSelecter != null)
 				{
@@ -236,15 +236,15 @@ public class SetResultIOToModuleOperation : IOperation
 			}
 			if (outputFilter != null)
 			{
-				if (outputFilter != VmSolution.ExternIO && outputFilter.Root == null)
+				if (outputFilter != SevSolution.ExternIO && outputFilter.Root == null)
 				{
-					outputFilter.Root = vmModule;
+					outputFilter.Root = sevModule;
 				}
 				if (string.IsNullOrEmpty(outputFilter.TypeName))
 				{
 					outputFilter.TypeName = iO.TypeName;
 				}
-				if (outputFilter is VmConstantIO vmConstantIO && !CheckValue(vmConstantIO.Name, iO.TypeName))
+				if (outputFilter is SevConstantIO sevConstantIO && !CheckValue(sevConstantIO.Name, iO.TypeName))
 				{
 					SevMessageBox.Show(AppLocalizationService.GetLang("订阅失败"), MessageIcons.Warning);
 					return;
@@ -253,13 +253,13 @@ public class SetResultIOToModuleOperation : IOperation
 			if (iO != null)
 			{
 				IEnumerable enumerable = null;
-				enumerable = ((!(outputFilter is VmConstantIO vmConstantIO2)) ? iO.Value : vmConstantIO2.Value);
+				enumerable = ((!(outputFilter is SevConstantIO sevConstantIO2)) ? iO.Value : sevConstantIO2.Value);
 				iO.RelateIO = outputFilter;
-				iO.RelateIndex = GetBindIndex(vmModule, BindingIndex);
+				iO.RelateIndex = GetBindIndex(sevModule, BindingIndex);
 				iO.Value = enumerable;
 			}
 		}
-		Object obj = ((VmSolution.Instance[((IVmFullPath)vmModule).FullPath + ".[Display]"] is ParamRoot paramRoot) ? (from a in paramRoot.GetDisplayList().OfType<Object>()
+		Object obj = ((SevSolution.Instance[((ISevFullPath)sevModule).FullPath + ".[Display]"] is ParamRoot paramRoot) ? (from a in paramRoot.GetDisplayList().OfType<Object>()
 			where a.Name == "Show Text"
 			select a).FirstOrDefault() : null);
 		if (obj?.Features.Where((FeatureBase a) => a.Name == parentItem.Name).FirstOrDefault() is Feature feature)
@@ -273,6 +273,6 @@ public class SetResultIOToModuleOperation : IOperation
 				feature.SetMapping("NULL");
 			}
 		}
-		obj?.InitVmIOs();
+		obj?.InitSevIOs();
 	}
 }

@@ -207,8 +207,8 @@ public class App : Application
 			LogHelper.Error("撤销重做服务实现不存在，撤销/重做不可用：" + text);
 		}
 		Program.UpdateTitleBinding();
-		bool flag = Convert.ToBoolean(ConfigurationHelper.GetConfig("IsMaximizedForVM"));
-		bool flag2 = Convert.ToBoolean(ConfigurationHelper.GetConfig("IsFullScreenForVM"));
+		bool flag = Convert.ToBoolean(ConfigurationHelper.GetConfig("IsMaximizedForSev"));
+		bool flag2 = Convert.ToBoolean(ConfigurationHelper.GetConfig("IsFullScreenForSev"));
 		if (flag && Application.Current.MainWindow.WindowState != WindowState.Maximized)
 		{
 			Application.Current.MainWindow.WindowState = WindowState.Maximized;
@@ -235,14 +235,14 @@ public class App : Application
 
 	private void DoneException(Exception ex)
 	{
-		VmException vmException = GetVmException(ex);
-		if (vmException != null)
+		SevCoreException sevException = GetSevException(ex);
+		if (sevException != null)
 		{
-			LogHelper.objLog.Error("启动失败:" + vmException.errorMessage);
-			if (Program.IsNeedStartAuth(vmException.errorCode))
+			LogHelper.objLog.Error("启动失败:" + sevException.errorMessage);
+			if (Program.IsNeedStartAuth(sevException.errorCode))
 			{
 				string text = "";
-				DialogResult dialogResult = SevMessageBox.Show(strMsg: (vmException.errorCode != -536869115) ? AppLocalizationService.GetLang("软件授权已过期，是否进行重新授权？") : AppLocalizationService.GetLang("软件未激活，是否进行授权激活？"), title: AppLocalizationService.GetLang("Lang_Award"), messageButtons: MessageButtons.YesOrNo, icons: MessageIcons.Warning);
+				DialogResult dialogResult = SevMessageBox.Show(strMsg: (sevException.errorCode != -536869115) ? AppLocalizationService.GetLang("软件授权已过期，是否进行重新授权？") : AppLocalizationService.GetLang("软件未激活，是否进行授权激活？"), title: AppLocalizationService.GetLang("Lang_Award"), messageButtons: MessageButtons.YesOrNo, icons: MessageIcons.Warning);
 				if (dialogResult == DialogResult.Yes)
 				{
 					Program.StartAuthActivation();
@@ -254,10 +254,10 @@ public class App : Application
 					}
 					catch (Exception ex2)
 					{
-						VmException vmException2 = GetVmException(ex2);
-						if (vmException2 != null)
+						SevCoreException sevException2 = GetSevException(ex2);
+						if (sevException2 != null)
 						{
-							LogHelper.objLog.Error("重新启动失败:" + vmException2.errorMessage);
+							LogHelper.objLog.Error("重新启动失败:" + sevException2.errorMessage);
 						}
 						else
 						{
@@ -270,9 +270,9 @@ public class App : Application
 				DeInitExit();
 				return;
 			}
-			if (vmException.errorCode == -536869093)
+			if (sevException.errorCode == -536869093)
 			{
-				string strMsg = ErrorCodeInfo.GetErrorInfo(vmException.errorCode) + AppLocalizationService.GetLang("逗号") + AppLocalizationService.GetLang("是否打开帮助文档");
+				string strMsg = ErrorCodeInfo.GetErrorInfo(sevException.errorCode) + AppLocalizationService.GetLang("逗号") + AppLocalizationService.GetLang("是否打开帮助文档");
 				DialogResult dialogResult2 = SevMessageBox.Show(AppLocalizationService.GetLang("Lang_Award"), strMsg, MessageButtons.YesOrNo, MessageIcons.Warning);
 				if (dialogResult2 == DialogResult.Yes)
 				{
@@ -281,7 +281,7 @@ public class App : Application
 			}
 			else
 			{
-				SevMessageBox.Show(AppLocalizationService.GetLang("Lang_StartErr"), ErrorCodeInfo.GetErrorInfo(vmException.errorCode), MessageIcons.Error);
+				SevMessageBox.Show(AppLocalizationService.GetLang("Lang_StartErr"), ErrorCodeInfo.GetErrorInfo(sevException.errorCode), MessageIcons.Error);
 			}
 			DeInitExit();
 		}
@@ -323,9 +323,9 @@ public class App : Application
 	{
 		try
 		{
-			VmSolution.Instance.Dispose(isTakeOver: false);
+			SevSolution.Instance.Dispose(isTakeOver: false);
 		}
-		catch (VmException ex)
+		catch (SevCoreException ex)
 		{
 			LogHelper.objLog.Error("销毁句柄失败:" + ex.errorCode);
 		}
@@ -383,14 +383,14 @@ public class App : Application
 		}
 	}
 
-	private VmException GetVmException(Exception exception)
+	private SevCoreException GetSevException(Exception exception)
 	{
-		VmException result = null;
+		SevCoreException result = null;
 		while (exception != null)
 		{
-			if (exception is VmException)
+			if (exception is SevCoreException)
 			{
-				result = (VmException)exception;
+				result = (SevCoreException)exception;
 				break;
 			}
 			exception = exception.InnerException;
@@ -402,9 +402,9 @@ public class App : Application
 	{
 		MiniDumpUtil.TryWriteMiniDump(MiniDumpType.MiniDumpNormal);
 		LogHelper.Error(AppLocalizationService.GetLang("Lang_UnknowErr") + CommonHelper.GetExceptionString(e.ExceptionObject as Exception));
-		if (e.ExceptionObject is VmException vmException)
+		if (e.ExceptionObject is SevCoreException sevException)
 		{
-			ShowMessage.ShowVmExceptionMessage(vmException);
+			ShowMessage.ShowSevExceptionMessage(sevException);
 		}
 		else if (e.ExceptionObject is OutOfMemoryException)
 		{
@@ -427,7 +427,7 @@ public class App : Application
 		if (e.Exception != null)
 		{
 			LogHelper.Error(AppLocalizationService.GetLang("Lang_UnknowErr") + CommonHelper.GetExceptionString(e.Exception));
-			if (e.Exception is VmException ex)
+			if (e.Exception is SevCoreException ex)
 			{
 				if (ex.errorCode != -536869120)
 				{
@@ -473,7 +473,7 @@ public class App : Application
 			LogHelper.Error(string.Format(AppLocalizationService.GetLang("Lang_Type") + "：{0}{1}：{2}{3}" + AppLocalizationService.GetLang("RunParam_Content") + "：{4}", innerException.GetType(), Environment.NewLine, innerException.Source, Environment.NewLine, innerException.Message));
 		}
 		LogHelper.Error(e.Exception.InnerException.StackTrace);
-		if (e.Exception.InnerException is VmException ex)
+		if (e.Exception.InnerException is SevCoreException ex)
 		{
 			MessageBox.Show(ErrorCodeInfo.GetErrorInfo(ex.errorCode), AppLocalizationService.GetLang("Lang_PrgmErr"), MessageBoxButton.OK, MessageBoxImage.Hand);
 		}

@@ -176,19 +176,19 @@ internal class OutputconfigManger : INotifyPropertyChanged
 	{
 		DynamicIO.outputNumber = 0;
 		DynamicIO.overRun = false;
-		List<VmProcedure> list = VmSolution.Instance.Modules.OfType<VmProcedure>().ToList();
-		foreach (VmProcedure item in list)
+		List<SevProcedure> list = SevSolution.Instance.Modules.OfType<SevProcedure>().ToList();
+		foreach (SevProcedure item in list)
 		{
 			uint num = 0u;
 			ImvsSdkDefine.IMVS_GET_CUSTOM_SUBSCRIBE_INFO_LIST value;
 			do
 			{
-				value = ServerSDKManager.serverSDKManager.mVmInterfaceManager.GetCustomOutputSubscribeInfo(item.ID, num).Value;
+				value = ServerSDKManager.serverSDKManager.mSevInterfaceManager.GetCustomOutputSubscribeInfo(item.ID, num).Value;
 				num += (uint)value.nOutputNum;
 				for (int i = 0; i < value.nOutputNum; i++)
 				{
 					string infoKey = StringUtil.UTF8GetString(value.stCustomSubInfo[i].stVariableValue.chParamName);
-					VmModule moduleByID = VmSolution.Instance.GetModuleByID((uint)value.stCustomSubInfo[i].stVariableValue.nModuleId);
+					SevModule moduleByID = SevSolution.Instance.GetModuleByID((uint)value.stCustomSubInfo[i].stVariableValue.nModuleId);
 					if (moduleByID == null)
 					{
 						continue;
@@ -286,8 +286,8 @@ internal class OutputconfigManger : INotifyPropertyChanged
 	public IList GetAllOutput(ref List<DynamicIO> dylist, string[] ValueType, string SearchFilter = "")
 	{
 		List<Holder> list = new List<Holder>();
-		List<VmProcedure> list2 = VmSolution.Instance.Modules.OfType<VmProcedure>().ToList();
-		foreach (VmProcedure item in list2)
+		List<SevProcedure> list2 = SevSolution.Instance.Modules.OfType<SevProcedure>().ToList();
+		foreach (SevProcedure item in list2)
 		{
 			List<DynamicIO> dyList = new List<DynamicIO>();
 			Holder parentHolder = new Holder
@@ -302,11 +302,11 @@ internal class OutputconfigManger : INotifyPropertyChanged
 		return list.ToList();
 	}
 
-	public void GetAllOutputFilterTree(VmProcedure pro, ref Holder parentHolder, ref List<DynamicIO> dyList, string[] ValueType, string SearchFilter)
+	public void GetAllOutputFilterTree(SevProcedure pro, ref Holder parentHolder, ref List<DynamicIO> dyList, string[] ValueType, string SearchFilter)
 	{
-		List<VmModule> list = new List<VmModule>();
+		List<SevModule> list = new List<SevModule>();
 		pro.GetAllModule(list);
-		foreach (VmModule item in list)
+		foreach (SevModule item in list)
 		{
 			List<DynamicIO> list2 = new List<DynamicIO>();
 			Holder outputTreeNodeA = item.GetOutputTreeNodeA(list2, ValueType, SearchFilter);

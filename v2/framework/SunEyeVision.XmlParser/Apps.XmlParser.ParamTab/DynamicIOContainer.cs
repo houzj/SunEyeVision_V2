@@ -30,7 +30,7 @@ public class DynamicIOContainer<T> : BaseParamNode, IDynamic, IUpdateGroupItems,
 
 	private DelegateCommand addIOCommand = null;
 
-	public VmModule DataSource { get; set; }
+	public SevModule DataSource { get; set; }
 
 	public bool IsOutput { get; set; }
 
@@ -47,7 +47,7 @@ public class DynamicIOContainer<T> : BaseParamNode, IDynamic, IUpdateGroupItems,
 		}
 	}
 
-	public virtual VmIOCollection TargetVMIOs => (!IsOutput) ? DataSource?.Inputs : DataSource?.Outputs;
+	public virtual SevIOCollection TargetSevIOs => (!IsOutput) ? DataSource?.Inputs : DataSource?.Outputs;
 
 	public virtual string DefaultName
 	{
@@ -83,13 +83,13 @@ public class DynamicIOContainer<T> : BaseParamNode, IDynamic, IUpdateGroupItems,
 			{
 				_ItemsA = new ObservableCollection<object>();
 				int num = 0;
-				foreach (VmIO targetVMIO in TargetVMIOs)
+				foreach (SevIO targetSevIO in TargetSevIOs)
 				{
 					T val = new T
 					{
-						IoDataSource = targetVMIO
+						IoDataSource = targetSevIO
 					};
-					if (targetVMIO.CustomVisibleA)
+					if (targetSevIO.CustomVisibleA)
 					{
 						num++;
 						val.IndexA = num.ToString();
@@ -145,7 +145,7 @@ public class DynamicIOContainer<T> : BaseParamNode, IDynamic, IUpdateGroupItems,
 	{
 		IsOutput = name == "Output";
 		AlgorithmItems = dataSource;
-		DataSource = (VmModule)dataSource.Owner;
+		DataSource = (SevModule)dataSource.Owner;
 		SetParentNode(AlgorithmItems);
 	}
 
@@ -180,11 +180,11 @@ public class DynamicIOContainer<T> : BaseParamNode, IDynamic, IUpdateGroupItems,
 	private object AddIOMethod(string name, string type, int index)
 	{
 		string typeName = ((type == null) ? DefaultTypeName : type);
-		VmIO vmIO = null;
-		vmIO = AddIoByType(typeName, name, (index > -1) ? (index - 1) : (-1));
+		SevIO sevIO = null;
+		sevIO = AddIoByType(typeName, name, (index > -1) ? (index - 1) : (-1));
 		T val = new T
 		{
-			IoDataSource = vmIO,
+			IoDataSource = sevIO,
 			CustomVisibleA = true
 		};
 		if (index > -1)
@@ -212,7 +212,7 @@ public class DynamicIOContainer<T> : BaseParamNode, IDynamic, IUpdateGroupItems,
 		UpdateItemIndex();
 		try
 		{
-			((IVmIO)(dymaicIO as T).IoDataSource).UnBindingGlobalVariable();
+			((ISevIO)(dymaicIO as T).IoDataSource).UnBindingGlobalVariable();
 		}
 		catch (Exception ex)
 		{
@@ -245,7 +245,7 @@ public class DynamicIOContainer<T> : BaseParamNode, IDynamic, IUpdateGroupItems,
 		}
 	}
 
-	protected VmIO AddIoByType(string typeName, string ioName, int index = -1)
+	protected SevIO AddIoByType(string typeName, string ioName, int index = -1)
 	{
 		object obj = null;
 		try
@@ -258,19 +258,19 @@ public class DynamicIOContainer<T> : BaseParamNode, IDynamic, IUpdateGroupItems,
 		}
 		if (obj != null)
 		{
-			return AddLeafIO(typeName, DataSource, TargetVMIOs, ioName, index);
+			return AddLeafIO(typeName, DataSource, TargetSevIOs, ioName, index);
 		}
 		obj = Enum.Parse(typeof(CombinationIOTypeEnum), typeName);
 		if (obj == null && CheckAdditionExist.IsExistAddition)
 		{
 			obj = Enum.Parse(typeof(CombinationIOTypeEnumEx), typeName);
 		}
-		return (obj == null) ? null : AddCombinationIO(typeName, DataSource, TargetVMIOs, ioName, index);
+		return (obj == null) ? null : AddCombinationIO(typeName, DataSource, TargetSevIOs, ioName, index);
 	}
 
-	private VmIO AddLeafIO(string typeName, object parent, IList parentList, string ioName = null, int index = -1)
+	private SevIO AddLeafIO(string typeName, object parent, IList parentList, string ioName = null, int index = -1)
 	{
-		DynamicVmIO dynamicVmIO = new DynamicVmIO
+		DynamicSevIO dynamicSevIO = new DynamicSevIO
 		{
 			Root = DataSource,
 			Parent = parent,
@@ -279,49 +279,49 @@ public class DynamicIOContainer<T> : BaseParamNode, IDynamic, IUpdateGroupItems,
 		};
 		if (IsAddForceIO)
 		{
-			dynamicVmIO.SetIsForce(value: true);
+			dynamicSevIO.SetIsForce(value: true);
 		}
 		if (index > -1)
 		{
-			parentList.Insert(index, dynamicVmIO);
+			parentList.Insert(index, dynamicSevIO);
 		}
 		else
 		{
-			parentList.Add(dynamicVmIO);
+			parentList.Add(dynamicSevIO);
 		}
-		return dynamicVmIO;
+		return dynamicSevIO;
 	}
 
-	private VmIO AddCombinationIO(string typeName, object parent, IList parentList, string ioName = null, int index = -1)
+	private SevIO AddCombinationIO(string typeName, object parent, IList parentList, string ioName = null, int index = -1)
 	{
 		CombinRoot instance = CombinRoot.GetInstance();
 		Combination obj = instance.Items.OfType<Combination>().FirstOrDefault((Combination p) => p.Style == typeName);
 		return AddIOFromCombination(obj, parent, parentList, ioName, index);
 	}
 
-	private VmIO AddIOFromCombination(object obj, object parent, IList parentList, string ioName = null, int index = -1)
+	private SevIO AddIOFromCombination(object obj, object parent, IList parentList, string ioName = null, int index = -1)
 	{
 		if (obj is Combination combination)
 		{
-			DynamicVmIO dynamicVmIO = new DynamicVmIO();
-			dynamicVmIO.Root = DataSource;
-			dynamicVmIO.Parent = parent;
-			dynamicVmIO.Name = ((ioName == null) ? GetUniqueName((obj as Combination).Name) : ioName);
-			dynamicVmIO.TypeName = combination.Style;
-			DynamicVmIO dynamicVmIO2 = dynamicVmIO;
+			DynamicSevIO dynamicSevIO = new DynamicSevIO();
+			dynamicSevIO.Root = DataSource;
+			dynamicSevIO.Parent = parent;
+			dynamicSevIO.Name = ((ioName == null) ? GetUniqueName((obj as Combination).Name) : ioName);
+			dynamicSevIO.TypeName = combination.Style;
+			DynamicSevIO dynamicSevIO2 = dynamicSevIO;
 			if (index > -1)
 			{
-				parentList.Insert(index, dynamicVmIO2);
+				parentList.Insert(index, dynamicSevIO2);
 			}
 			else
 			{
-				parentList.Add(dynamicVmIO2);
+				parentList.Add(dynamicSevIO2);
 			}
 			foreach (object filter2 in combination.Filters)
 			{
-				AddIOFromCombination(filter2, dynamicVmIO2, dynamicVmIO2.Childs);
+				AddIOFromCombination(filter2, dynamicSevIO2, dynamicSevIO2.Childs);
 			}
-			return dynamicVmIO2;
+			return dynamicSevIO2;
 		}
 		if (obj is Filter filter)
 		{

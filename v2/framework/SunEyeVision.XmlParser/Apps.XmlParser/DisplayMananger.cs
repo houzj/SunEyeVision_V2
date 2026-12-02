@@ -5,7 +5,7 @@ namespace SunEyeVision.XmlParser;
 
 public class DisplayMananger
 {
-	public static List<object> GetDisplayShape(VmModule module, string path)
+	public static List<object> GetDisplayShape(SevModule module, string path)
 	{
 		List<object> list = new List<object>();
 		ParamRoot paramRoot = new ParamRoot(path)

@@ -88,7 +88,7 @@ public class Feature : FeatureBase
 				{
 					string text3 = text.Substring(text.IndexOf("{") + 1, text.IndexOf("}") - text.IndexOf("{") - 1);
 					string text4 = text3;
-					VmIO mapIO = GetMapIO(text3);
+					SevIO mapIO = GetMapIO(text3);
 					if (mapIO != null)
 					{
 						text4 = ((!text3.Contains('.')) ? mapIO.Name : (mapIO.Root.ID + " " + mapIO.Root.Name + "." + mapIO.Name));
@@ -107,7 +107,7 @@ public class Feature : FeatureBase
 			else
 			{
 				curReturnValue = value;
-				(GetParentNode() as Object)?.InitVmIOs();
+				(GetParentNode() as Object)?.InitSevIOs();
 			}
 			(GetParentNode() as Object)?.ClearTempValue();
 			(GetParentNode() as Object)?.OnValueChanged(new PropertyEventArgs
@@ -171,9 +171,9 @@ public class Feature : FeatureBase
 		return AppLocalizationService.GetLang(array[0]) ?? array[0];
 	}
 
-	public override void InitVmIOs()
+	public override void InitSevIOs()
 	{
-		base.InitVmIOs();
+		base.InitSevIOs();
 		Initializer();
 		RefreshParseValue();
 		if (needUpdateMapValue == true)
@@ -190,7 +190,7 @@ public class Feature : FeatureBase
 			curReturnValue = "0";
 		}
 		curReturnValue = curReturnValue.Replace("{ID}", "NEED_NOT_REPLACE_STTRING");
-		curReturnValue = curReturnValue.Replace("{ModuleDisplayName}", (Owner as VmModule)?.Name);
+		curReturnValue = curReturnValue.Replace("{ModuleDisplayName}", (Owner as SevModule)?.Name);
 		if (isMappingValid)
 		{
 			if (IsMultiMappingFlag)
@@ -252,32 +252,32 @@ public class Feature : FeatureBase
 	internal void RefreshResult()
 	{
 		ExecuteCount = null;
-		vmIOs.ForEach((VmIO p) =>
+		sevIOs.ForEach((SevIO p) =>
 		{
 			p.Root.RefreshResultForce();
 		});
 	}
 
-	public override VmModule GetModuleByNodeID(int nodeID)
+	public override SevModule GetModuleByNodeID(int nodeID)
 	{
 		throw new NotImplementedException();
 	}
 
-	public override VmIO GetOutputFilter(object owner, string mapValue)
+	public override SevIO GetOutputFilter(object owner, string mapValue)
 	{
-		return (owner as VmModule)?.GetIO(mapValue);
+		return (owner as SevModule)?.GetIO(mapValue);
 	}
 
 	public void PasteFeature(Dictionary<object, object> map)
 	{
 		string text = ValueA;
-		foreach (VmIO vmIO in vmIOs)
+		foreach (SevIO sevIO in sevIOs)
 		{
-			IVmModule root;
-			if ((root = vmIO.Root) != null && map.Keys.Contains(root) && map[root] is IVmModule)
+			ISevModule root;
+			if ((root = sevIO.Root) != null && map.Keys.Contains(root) && map[root] is ISevModule)
 			{
 				string text2 = $"{root.ID} {root.Name}";
-				string text3 = $"{(map[root] as IVmModule).ID} {(map[root] as IVmModule).Name}";
+				string text3 = $"{(map[root] as ISevModule).ID} {(map[root] as ISevModule).Name}";
 				if (!string.IsNullOrEmpty(text2) && !string.IsNullOrEmpty(text3))
 				{
 					text = text?.Replace(text2, text3);

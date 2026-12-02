@@ -58,17 +58,17 @@ public class SevVector
 	{
 		get
 		{
-			SevVector hikVector = new SevVector(VType, StationNums.Length);
+			SevVector sevVector = new SevVector(VType, StationNums.Length);
 			for (int i = 1; i <= StationNums.Length; i++)
 			{
 				if (StationNums[i] <= (double)Length)
 				{
-					hikVector[i] = this[(int)StationNums[i]];
+					sevVector[i] = this[(int)StationNums[i]];
 					continue;
 				}
 				throw new Exception("输入位置错误！");
 			}
-			return hikVector;
+			return sevVector;
 		}
 	}
 
@@ -98,12 +98,12 @@ public class SevVector
 		{
 			if (numEnd >= numStr && numEnd <= Length)
 			{
-				SevVector hikVector = new SevVector(vType, numEnd - numStr + 1);
+				SevVector sevVector = new SevVector(vType, numEnd - numStr + 1);
 				for (int i = 0; i < numEnd - numStr + 1; i++)
 				{
-					hikVector.elements[i] = elements[i + numStr - 1];
+					sevVector.elements[i] = elements[i + numStr - 1];
 				}
-				return hikVector;
+				return sevVector;
 			}
 			throw new Exception("越界！");
 		}

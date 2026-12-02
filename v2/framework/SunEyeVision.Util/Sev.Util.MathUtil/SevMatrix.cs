@@ -31,16 +31,16 @@ public class SevMatrix : Matrix
 				{
 					nCols = col;
 				}
-				SevMatrix hikMatrix = new SevMatrix(nRows, nCols);
+				SevMatrix sevMatrix = new SevMatrix(nRows, nCols);
 				for (int i = 0; i < RowsCount; i++)
 				{
 					for (int j = 0; j < ColumnsCount; j++)
 					{
-						hikMatrix.SetElement(i, j, base[i, j]);
+						sevMatrix.SetElement(i, j, base[i, j]);
 					}
 				}
 				Init(nRows, nCols);
-				elements = (double[])hikMatrix.elements.Clone();
+				elements = (double[])sevMatrix.elements.Clone();
 			}
 			base[row - 1, col - 1] = value;
 		}

@@ -205,7 +205,7 @@ public partial class GlobalVariableDialog : BaseWindow, IDecorate, IVarGroup, IC
 		{
 			if (_paramConfig == null && decorateSource != null)
 			{
-				_paramConfig = new AlgorithmTabRoot((decorateSource as IVmModule).Params);
+				_paramConfig = new AlgorithmTabRoot((decorateSource as ISevModule).Params);
 				_paramConfig.GetItemsValueUnit();
 			}
 			return _paramConfig;
@@ -249,7 +249,7 @@ public partial class GlobalVariableDialog : BaseWindow, IDecorate, IVarGroup, IC
 			{
 				return AppLocalizationService.GetLang("Lang_GlobalVariable");
 			}
-			return AppLocalizationService.GetLang((DecorateSource as VmModule).StrModuleName);
+			return AppLocalizationService.GetLang((DecorateSource as SevModule).StrModuleName);
 		}
 	}
 
@@ -266,7 +266,7 @@ public partial class GlobalVariableDialog : BaseWindow, IDecorate, IVarGroup, IC
 	/// <summary>
 	/// 是否显示通信初始化栏，局部变量不做显示
 	/// </summary>
-	public bool IsVisibleComInit => DecorateSource == null || (DecorateSource as VmModule).ID == 13000;
+	public bool IsVisibleComInit => DecorateSource == null || (DecorateSource as SevModule).ID == 13000;
 
 	/// <summary>
 	/// 选中的变量条目
@@ -524,17 +524,17 @@ public partial class GlobalVariableDialog : BaseWindow, IDecorate, IVarGroup, IC
 	/// <summary>
 	/// 方案信息
 	/// </summary>
-	public object SolutionData => VmSolution.Instance;
+	public object SolutionData => SevSolution.Instance;
 
 	/// <summary>
 	/// 是否可以进行编辑
 	/// </summary>
-	public bool IsEdit => (SolutionData as IVMRun).IsRunning;
+	public bool IsEdit => (SolutionData as ISevRun).IsRunning;
 
 	/// <summary>
 	/// 标识是否正在加载方案
 	/// </summary>
-	public bool IsLoading => ((IVmSolution)VmSolution.Instance).IsLoading;
+	public bool IsLoading => ((ISevSolution)SevSolution.Instance).IsLoading;
 
 	/// <summary>
 	/// 构造函数
@@ -549,8 +549,8 @@ public partial class GlobalVariableDialog : BaseWindow, IDecorate, IVarGroup, IC
 			varManager = new VariableManager(DecorateSource);
 			if (!init)
 			{
-				VmModule obj = DecorateSource as VmModule;
-				if (obj != null && obj.Outputs.Where((VmIO x) => x.CustomVisibleA).Count() > 0)
+				SevModule obj = DecorateSource as SevModule;
+				if (obj != null && obj.Outputs.Where((SevIO x) => x.CustomVisibleA).Count() > 0)
 				{
 					ProcessbarMessage = AppLocalizationService.GetLang("Lang_VarLoading");
 					EmptyStatus = "Collapsed";
@@ -664,7 +664,7 @@ public partial class GlobalVariableDialog : BaseWindow, IDecorate, IVarGroup, IC
 			}
 			catch (Exception ex)
 			{
-				LogHelper.Error("添加变量异常:" + item.Name + ",exception:" + VmSolution.GetVmException(ex).ToString());
+				LogHelper.Error("添加变量异常:" + item.Name + ",exception:" + SevSolution.GetSevException(ex).ToString());
 				SevMessageBox.Show(AppLocalizationService.GetLang("Lang_GlobalVariableAdd") + ":Failed", MessageIcons.Error);
 				return;
 			}
@@ -675,11 +675,11 @@ public partial class GlobalVariableDialog : BaseWindow, IDecorate, IVarGroup, IC
 		{
 			sortItemsList.Add(item);
 		}
-		VmIO vmIO = varManager.CheckVarAddIO(item.Name, item.Type, item.Index);
-		if (vmIO != null)
+		SevIO sevIO = varManager.CheckVarAddIO(item.Name, item.Type, item.Index);
+		if (sevIO != null)
 		{
-			item.DecorateSource = vmIO;
-			vmIO.Index = item.Index;
+			item.DecorateSource = sevIO;
+			sevIO.Index = item.Index;
 		}
 		item.SetVarManager(varManager);
 		WeakEventManager<GlobalVariableItem, PropertyChangedEventArgs>.AddHandler(item, "PropertyChanged", ValueChanged);
@@ -718,10 +718,10 @@ public partial class GlobalVariableDialog : BaseWindow, IDecorate, IVarGroup, IC
 			}
 			catch (Exception ex)
 			{
-				VmException vmException = VmSolution.GetVmException(ex);
-				if (vmException != null)
+				SevCoreException sevException = SevSolution.GetSevException(ex);
+				if (sevException != null)
 				{
-					LogHelper.Error("modify type [" + globalVariableItem.Type + "]  is exception:" + vmException.errorMessage);
+					LogHelper.Error("modify type [" + globalVariableItem.Type + "]  is exception:" + sevException.errorMessage);
 				}
 				else
 				{
@@ -741,10 +741,10 @@ public partial class GlobalVariableDialog : BaseWindow, IDecorate, IVarGroup, IC
 			}
 			catch (Exception ex2)
 			{
-				VmException vmException2 = VmSolution.GetVmException(ex2);
-				if (vmException2 != null)
+				SevCoreException sevException2 = SevSolution.GetSevException(ex2);
+				if (sevException2 != null)
 				{
-					LogHelper.Error("modify name [" + globalVariableItem2.strOldName + "] to [" + globalVariableItem2.Name + "] is exception:" + vmException2.errorMessage);
+					LogHelper.Error("modify name [" + globalVariableItem2.strOldName + "] to [" + globalVariableItem2.Name + "] is exception:" + sevException2.errorMessage);
 				}
 				else
 				{
@@ -788,10 +788,10 @@ public partial class GlobalVariableDialog : BaseWindow, IDecorate, IVarGroup, IC
 			}
 			catch (Exception ex3)
 			{
-				VmException vmException3 = VmSolution.GetVmException(ex3);
-				if (vmException3 != null)
+				SevCoreException sevException3 = SevSolution.GetSevException(ex3);
+				if (sevException3 != null)
 				{
-					LogHelper.Error("modify value is exception:" + globalVariableItem4.Name + "," + vmException3.errorMessage);
+					LogHelper.Error("modify value is exception:" + globalVariableItem4.Name + "," + sevException3.errorMessage);
 				}
 				else
 				{
@@ -1002,8 +1002,8 @@ public partial class GlobalVariableDialog : BaseWindow, IDecorate, IVarGroup, IC
 				Exception ex2 = ex;
 				IsShowProcessbar = "Collapsed";
 				string errorMsg = AppLocalizationService.GetLang("Lang_VarLoadFailed");
-				VmException vmex = VmSolution.GetVmException(ex2);
-				errorMsg = ((vmex == null) ? (errorMsg + "\r\n" + ex2.ToString()) : (errorMsg + "\r\n" + vmex.errorMessage));
+				SevCoreException sevex = SevSolution.GetSevException(ex2);
+				errorMsg = ((sevex == null) ? (errorMsg + "\r\n" + ex2.ToString()) : (errorMsg + "\r\n" + sevex.errorMessage));
 				LogHelper.Error("GetDataAsync is error:" + errorMsg);
 				SevMessageBox.Show(errorMsg, MessageIcons.Error);
 			}
@@ -1030,11 +1030,11 @@ public partial class GlobalVariableDialog : BaseWindow, IDecorate, IVarGroup, IC
 		{
 			lock (_lock)
 			{
-				if (DecorateSource == null || !(DecorateSource is IVmModule) || vARIABLEs == null)
+				if (DecorateSource == null || !(DecorateSource is ISevModule) || vARIABLEs == null)
 				{
 					return;
 				}
-				VmIOCollection inputs = (DecorateSource as VmModule).Inputs;
+				SevIOCollection inputs = (DecorateSource as SevModule).Inputs;
 				sortItemsList.Clear();
 				if (Items.Count > vARIABLEs.Length)
 				{
@@ -1058,13 +1058,13 @@ public partial class GlobalVariableDialog : BaseWindow, IDecorate, IVarGroup, IC
 				{
 					item2.Parent = Items;
 				}
-				VmModule vmModule = DecorateSource as VmModule;
-				List<string> list2 = vmModule.Outputs.Select((VmIO p) => p.Name).ToList();
+				SevModule sevModule = DecorateSource as SevModule;
+				List<string> list2 = sevModule.Outputs.Select((SevIO p) => p.Name).ToList();
 				foreach (string item in list2)
 				{
-					if (!VmModule.fTimeStamp.Contains(item) && list.FindIndex((string x) => x == item) < 0)
+					if (!SevModule.fTimeStamp.Contains(item) && list.FindIndex((string x) => x == item) < 0)
 					{
-						vmModule.Outputs.GetIO(item)?.Dispose();
+						sevModule.Outputs.GetIO(item)?.Dispose();
 					}
 				}
 				if (bFirstGetData)
@@ -1093,10 +1093,10 @@ public partial class GlobalVariableDialog : BaseWindow, IDecorate, IVarGroup, IC
 			LogHelper.Error("GetData is error:" + ex.ToString());
 			IsShowProcessbar = "Collapsed";
 			string text = AppLocalizationService.GetLang("Lang_VarLoadFailed");
-			VmException vmException = VmSolution.GetVmException(ex);
-			if (vmException != null)
+			SevCoreException sevException = SevSolution.GetSevException(ex);
+			if (sevException != null)
 			{
-				text = text + "\r\n" + vmException.errorMessage;
+				text = text + "\r\n" + sevException.errorMessage;
 			}
 			SevMessageBox.Show(text, MessageIcons.Error);
 		}
@@ -1109,7 +1109,7 @@ public partial class GlobalVariableDialog : BaseWindow, IDecorate, IVarGroup, IC
 	{
 		try
 		{
-			if (DecorateSource == null || !(DecorateSource is IVmModule))
+			if (DecorateSource == null || !(DecorateSource is ISevModule))
 			{
 				return;
 			}
@@ -1123,18 +1123,18 @@ public partial class GlobalVariableDialog : BaseWindow, IDecorate, IVarGroup, IC
 			{
 				string varname = StringUtil.UTF8GetString(vARIABLEs[i].chszValueName);
 				string typeName = StringUtil.UTF8GetString(vARIABLEs[i].chszValueType);
-				VmIO vmIO = (DecorateSource as VmModule).Outputs.FirstOrDefault((VmIO x) => x.Name == varname);
-				if (vmIO == null)
+				SevIO sevIO = (DecorateSource as SevModule).Outputs.FirstOrDefault((SevIO x) => x.Name == varname);
+				if (sevIO == null)
 				{
-					DynamicVmIO dynamicVmIO = new DynamicVmIO
+					DynamicSevIO dynamicSevIO = new DynamicSevIO
 					{
 						Name = varname,
 						TypeName = typeName,
-						Root = (VmModule)DecorateSource,
+						Root = (SevModule)DecorateSource,
 						Index = i + 1
 					};
-					dynamicVmIO.Parent = dynamicVmIO.Root;
-					(DecorateSource as VmModule).Outputs.Add(dynamicVmIO);
+					dynamicSevIO.Parent = dynamicSevIO.Root;
+					(DecorateSource as SevModule).Outputs.Add(dynamicSevIO);
 				}
 			}
 		}
@@ -1158,7 +1158,7 @@ public partial class GlobalVariableDialog : BaseWindow, IDecorate, IVarGroup, IC
 		}
 		catch (Exception ex)
 		{
-			LogHelper.Error("删除变量异常:" + dataContext.Name + ",exception:" + VmSolution.GetVmException(ex).ToString());
+			LogHelper.Error("删除变量异常:" + dataContext.Name + ",exception:" + SevSolution.GetSevException(ex).ToString());
 			SevMessageBox.Show(AppLocalizationService.GetLang("Lang_VariableDelete") + ":Failed", MessageIcons.Error);
 			WeakEventManager<GlobalVariableItem, PropertyChangedEventArgs>.AddHandler(dataContext, "PropertyChanged", ValueChanged);
 			return;
@@ -1279,17 +1279,17 @@ public partial class GlobalVariableDialog : BaseWindow, IDecorate, IVarGroup, IC
 		{
 			return;
 		}
-		if (string.IsNullOrEmpty(VmSolution.Instance.SolutionPath))
+		if (string.IsNullOrEmpty(SevSolution.Instance.SolutionPath))
 		{
 			SevMessageBox.Show(DisplayName + " " + AppLocalizationService.GetLang("Lang_SaveSuccess"), MessageIcons.Ok, MessageButtons.NoButton, 1000u);
 			return;
 		}
 		try
 		{
-			ServerSDKManager.serverSDKManager.mVmInterfaceManager.LightSaveSolutionEx();
+			ServerSDKManager.serverSDKManager.mSevInterfaceManager.LightSaveSolutionEx();
 			SevMessageBox.Show(DisplayName + " " + AppLocalizationService.GetLang("Lang_SaveSuccess"), MessageIcons.Ok, MessageButtons.NoButton, 1000u);
 		}
-		catch (VmException ex)
+		catch (SevCoreException ex)
 		{
 			LogHelper.objLog.Info("全局变量保存文件数据失败，错误码为:" + ex.errorCode);
 			SevMessageBox.Show(AppLocalizationService.GetLang("保存文件数据失败"), MessageIcons.Error);
@@ -1630,11 +1630,11 @@ public partial class GlobalVariableDialog : BaseWindow, IDecorate, IVarGroup, IC
 				{
 					Dispatcher?.Invoke(() =>
 					{
-						if (DecorateSource is VmModule vmModule)
+						if (DecorateSource is SevModule sevModule)
 						{
-							for (int num = vmModule.Outputs.Count - 1; num >= 0; num--)
+							for (int num = sevModule.Outputs.Count - 1; num >= 0; num--)
 							{
-								vmModule.Outputs[num].Dispose();
+								sevModule.Outputs[num].Dispose();
 							}
 						}
 					});
@@ -1730,13 +1730,13 @@ public partial class GlobalVariableDialog : BaseWindow, IDecorate, IVarGroup, IC
 			}
 			if (downLoadPath != "")
 			{
-				if (!ServerSDKAPI.FtpDownloadFile(CVmObjectBase.mhandle, downLoadPath, filePath, bCover: true) || !File.Exists(downLoadPath))
+				if (!ServerSDKAPI.FtpDownloadFile(CSevObjectBase.mhandle, downLoadPath, filePath, bCover: true) || !File.Exists(downLoadPath))
 				{
 					LogHelper.objLog.Error("Down load file error, local file path = " + downLoadPath + ", remote file path = " + filePath + ".");
 					SevMessageBox.Show(AppLocalizationService.GetLang("导出失败"), MessageIcons.Error);
 					return;
 				}
-				ServerSDKAPI.FtpRemoveFile(CVmObjectBase.mhandle, filePath);
+				ServerSDKAPI.FtpRemoveFile(CSevObjectBase.mhandle, filePath);
 			}
 			string msg = ((nRet == 0) ? "Lang_ExportSuccess" : "导出失败");
 			Dispatcher.Invoke(() =>
@@ -1831,7 +1831,7 @@ public partial class GlobalVariableDialog : BaseWindow, IDecorate, IVarGroup, IC
 		{
 			try
 			{
-				VmModule vmModule = DecorateSource as VmModule;
+				SevModule sevModule = DecorateSource as SevModule;
 				varManager.DeleteGroup(varGroup.Name);
 				List<GlobalVariableItem> tmplist = new List<GlobalVariableItem>();
 				Dispatcher.Invoke(() =>
@@ -1850,7 +1850,7 @@ public partial class GlobalVariableDialog : BaseWindow, IDecorate, IVarGroup, IC
 					});
 					tmplist.ForEach((GlobalVariableItem p) =>
 					{
-						vmModule.Outputs[p.Name]?.RemoveSelf();
+						sevModule.Outputs[p.Name]?.RemoveSelf();
 					});
 				});
 				List<VarItem> allVarList = new List<VarItem>();
@@ -1913,7 +1913,7 @@ public partial class GlobalVariableDialog : BaseWindow, IDecorate, IVarGroup, IC
 			}
 			if (stringBuilder.Length > 0)
 			{
-				(DecorateSource as VmModule).Params["VarGroupInfo"] = stringBuilder.ToString();
+				(DecorateSource as SevModule).Params["VarGroupInfo"] = stringBuilder.ToString();
 			}
 		}
 		catch (Exception ex)
@@ -1997,7 +1997,7 @@ public partial class GlobalVariableDialog : BaseWindow, IDecorate, IVarGroup, IC
 			string filePath = (flag.Value ? "/root/vmtempfiles/ftp/ModelFiles/temp.gvar" : "");
 			if (flag.Value)
 			{
-				if (!ServerSDKAPI.FtpUploadFile(CVmObjectBase.mhandle, openFileDialog.FileName, "/root/vmtempfiles/ftp/ModelFiles/temp.gvar", bCreatDir: true, bCover: true))
+				if (!ServerSDKAPI.FtpUploadFile(CSevObjectBase.mhandle, openFileDialog.FileName, "/root/vmtempfiles/ftp/ModelFiles/temp.gvar", bCreatDir: true, bCover: true))
 				{
 					SevMessageBox.Show(AppLocalizationService.GetLang("Lang_LoadFail"));
 					LogHelper.objLog.Error("Upload local file " + openFileDialog.FileName + " to remote path /root/vmtempfiles/ftp/ModelFiles/temp.gvar fail");
@@ -2046,7 +2046,7 @@ public partial class GlobalVariableDialog : BaseWindow, IDecorate, IVarGroup, IC
 			saveFileDialog.RestoreDirectory = true;
 			if (saveFileDialog.ShowDialog() == true)
 			{
-				ServerSDKAPI.FtpCreatDir(CVmObjectBase.mhandle, "/root/vmtempfiles/ftp/ModelFiles/");
+				ServerSDKAPI.FtpCreatDir(CSevObjectBase.mhandle, "/root/vmtempfiles/ftp/ModelFiles/");
 				ExportGlobalVar("/root/vmtempfiles/ftp/ModelFiles/temp.gvar", saveFileDialog.FileName);
 			}
 		}

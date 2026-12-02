@@ -17,7 +17,7 @@ using SunEyeVision.Controls.Interface;
 
 namespace SunEyeVision.Core;
 
-public class IMVSGroup : VmModuleSet, IVMGroup, IVmModuleSet, IVmFrameBase, IParent, IChildren, IDisposable, IVmModule
+public class IMVSGroup : SevModuleSet, ISevGroup, ISevModuleSet, ISevFrameBase, IParent, IChildren, IDisposable, ISevModule
 {
 	private bool isEnableLoop;
 
@@ -30,11 +30,11 @@ public class IMVSGroup : VmModuleSet, IVMGroup, IVmModuleSet, IVmFrameBase, IPar
 	{
 		get
 		{
-			if (VmSolution.IsLoading)
+			if (SevSolution.IsLoading)
 			{
 				Task.Run(() =>
 				{
-					while (VmSolution.IsLoading)
+					while (SevSolution.IsLoading)
 					{
 						Thread.Sleep(100);
 					}
@@ -139,24 +139,24 @@ public class IMVSGroup : VmModuleSet, IVMGroup, IVmModuleSet, IVmFrameBase, IPar
 		}
 		string strPath = text4;
 		ServerSDKManager.serverSDKManager.mCollectionManager.SyncExportGroupModule(ID, GetDeepLevel(), strPath, "");
-		VmModuleDataInfo vmModuleDataInfo = new VmModuleDataInfo();
-		if (Parent is VmSolution)
+		SevModuleDataInfo sevModuleDataInfo = new SevModuleDataInfo();
+		if (Parent is SevSolution)
 		{
-			vmModuleDataInfo.nParentNodeID = 10999u;
-			vmModuleDataInfo.strParentName = "VmSolution";
+			sevModuleDataInfo.nParentNodeID = 10999u;
+			sevModuleDataInfo.strParentName = "VmSolution";
 		}
 		else if (Parent != null)
 		{
-			vmModuleDataInfo.nParentNodeID = (Parent as VmModule).ID;
-			vmModuleDataInfo.strParentName = (Parent as VmModule).Name;
+			sevModuleDataInfo.nParentNodeID = (Parent as SevModule).ID;
+			sevModuleDataInfo.strParentName = (Parent as SevModule).Name;
 		}
-		vmModuleDataInfo.nModuleID = ID;
-		vmModuleDataInfo.strModuleFullName = FullName;
-		vmModuleDataInfo.strModuDisplayName = Name;
-		vmModuleDataInfo.strModuTypeName = StrModuleName;
-		vmModuleDataInfo.nWaitTime = 5000u;
-		vmModuleDataInfo.strPath = strPath;
-		return vmModuleDataInfo;
+		sevModuleDataInfo.nModuleID = ID;
+		sevModuleDataInfo.strModuleFullName = FullName;
+		sevModuleDataInfo.strModuDisplayName = Name;
+		sevModuleDataInfo.strModuTypeName = StrModuleName;
+		sevModuleDataInfo.nWaitTime = 5000u;
+		sevModuleDataInfo.strPath = strPath;
+		return sevModuleDataInfo;
 	}
 
 	/// <summary>
@@ -164,17 +164,17 @@ public class IMVSGroup : VmModuleSet, IVMGroup, IVmModuleSet, IVmFrameBase, IPar
 	/// </summary>
 	internal void RaiseGroupSubModuleValueChanged()
 	{
-		List<VmModule> list = VmSolution.Instance.AllModules.Values?.Where((VmModule p) => p.Parent == this)?.ToList();
+		List<SevModule> list = SevSolution.Instance.AllModules.Values?.Where((SevModule p) => p.Parent == this)?.ToList();
 		if (list == null)
 		{
 			return;
 		}
-		foreach (VmModule item in list)
+		foreach (SevModule item in list)
 		{
 			if (item.ReportResultEnable)
 			{
-				List<VmIO> list2 = item.Outputs.leafIOsWithoutTimeStamp.Values.ToList();
-				foreach (VmIO item2 in list2)
+				List<SevIO> list2 = item.Outputs.leafIOsWithoutTimeStamp.Values.ToList();
+				foreach (SevIO item2 in list2)
 				{
 					if (!item2.RaiseValueChanged)
 					{
@@ -196,7 +196,7 @@ public class IMVSGroup : VmModuleSet, IVMGroup, IVmModuleSet, IVmFrameBase, IPar
 	/// <summary>
 	/// 设置IO参数到底层（内部使用）
 	/// </summary>
-	void IVMGroup.SetIoParams()
+	void ISevGroup.SetIoParams()
 	{
 		ImvsSdkDefine.IMVS_GROUP_IO_INFO_LIST groupIO = new ImvsSdkDefine.IMVS_GROUP_IO_INFO_LIST
 		{
@@ -216,14 +216,14 @@ public class IMVSGroup : VmModuleSet, IVMGroup, IVmModuleSet, IVmFrameBase, IPar
 	/// <summary>
 	/// 内部使用
 	/// </summary>
-	private void GetGroupIoList(VmIOCollection inputs, ImvsSdkDefine.IMVS_GROUP_IO_INFO[] stGroupInput, ref uint inputNum)
+	private void GetGroupIoList(SevIOCollection inputs, ImvsSdkDefine.IMVS_GROUP_IO_INFO[] stGroupInput, ref uint inputNum)
 	{
-		IEnumerable<DynamicVmIO> enumerable = inputs.GetAllLeafIO().OfType<DynamicVmIO>();
-		foreach (DynamicVmIO item in enumerable)
+		IEnumerable<DynamicSevIO> enumerable = inputs.GetAllLeafIO().OfType<DynamicSevIO>();
+		foreach (DynamicSevIO item in enumerable)
 		{
 			if (inputNum >= 1024)
 			{
-				throw new VmException(0, "输入输出数量超出最大限制！");
+				throw new SevCoreException(0, "输入输出数量超出最大限制！");
 			}
 			AddFilterToList(ref stGroupInput[inputNum], item);
 			inputNum++;
@@ -233,7 +233,7 @@ public class IMVSGroup : VmModuleSet, IVMGroup, IVmModuleSet, IVmFrameBase, IPar
 	/// <summary>
 	/// 内部使用
 	/// </summary>
-	private void AddFilterToList(ref ImvsSdkDefine.IMVS_GROUP_IO_INFO iMVS_GROUP_IO_INFO, VmIO item)
+	private void AddFilterToList(ref ImvsSdkDefine.IMVS_GROUP_IO_INFO iMVS_GROUP_IO_INFO, SevIO item)
 	{
 		switch (item.TypeName)
 		{
@@ -310,9 +310,9 @@ public class IMVSGroup : VmModuleSet, IVMGroup, IVmModuleSet, IVmFrameBase, IPar
 		string moduleName = "IMVSGroup";
 		Assembly assembly = AppDomain.CurrentDomain.GetAssemblies().FirstOrDefault((Assembly p) => string.Equals(p.GetName().Name, moduleName + "Cs"));
 		string text = string.Empty;
-		if (VmSolution.ModulePathList.Keys.Contains(moduleName))
+		if (SevSolution.ModulePathList.Keys.Contains(moduleName))
 		{
-			text = VmSolution.ModulePathList[moduleName];
+			text = SevSolution.ModulePathList[moduleName];
 		}
 		else
 		{
@@ -324,7 +324,7 @@ public class IMVSGroup : VmModuleSet, IVMGroup, IVmModuleSet, IVmFrameBase, IPar
 					select p.Name).Contains(moduleName))
 				{
 					text = directoryInfo2.FullName + "\\" + moduleName;
-					VmSolution.ModulePathList.TryAdd(moduleName, text);
+					SevSolution.ModulePathList.TryAdd(moduleName, text);
 					break;
 				}
 			}
@@ -402,7 +402,7 @@ public class IMVSGroup : VmModuleSet, IVMGroup, IVmModuleSet, IVmFrameBase, IPar
 				}
 				return path;
 			}
-			catch (VmException ex)
+			catch (SevCoreException ex)
 			{
 				string text2 = AppLocalizationService.GetLang("errCode:") + $"{ex.errorCode:X}" + "\r\n";
 				text2 = text2 + AppLocalizationService.GetLang("errInfo:") + ErrorCodeInfo.GetErrorInfo(ex.errorCode);

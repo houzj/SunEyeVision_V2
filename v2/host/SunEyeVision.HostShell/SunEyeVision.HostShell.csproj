@@ -50,6 +50,7 @@
     <ProjectReference Include="../../controls/SunEyeVision.PasswordWindowUI/SunEyeVision.PasswordWindowUI.csproj" />
     <ProjectReference Include="../../controls/SunEyeVision.DirectoryBrowser/SunEyeVision.DirectoryBrowser.csproj" />
     <ProjectReference Include="../../controls/SunEyeVision.Controls.Wpf/SunEyeVision.Controls.Wpf.csproj" />
+    <ProjectReference Include="../../controls/SunEyeVision.Style/SunEyeVision.Style.csproj" />
     <ProjectReference Include="../../controls/SunEyeVision.Controls.Wpf.Release/SunEyeVision.Controls.Wpf.Release.csproj" />
     <ProjectReference Include="../../gateway/SunEyeVision.CostomDialog/SunEyeVision.CostomDialog.csproj" />
   </ItemGroup>
@@ -107,31 +108,12 @@
     <Resource Remove="resources\combo_ic_triangle.png" />
     <Resource Remove="resources\combo_ic_triangle_click.png" />
     <Resource Remove="resources\delete_click.png" />
-    <Resource Remove="resources\guide_check-box_off.png" />
-    <Resource Remove="resources\guide_check-box_on.png" />
-    <Resource Remove="resources\guide_defect.png" />
-    <Resource Remove="resources\guide_defect_click.png" />
-    <Resource Remove="resources\guide_general.png" />
-    <Resource Remove="resources\guide_general_click.png" />
-    <Resource Remove="resources\guide_logo.png" />
-    <Resource Remove="resources\guide_open_click.png" />
-    <Resource Remove="resources\guide_open_normal.png" />
-    <Resource Remove="resources\guide_position.png" />
-    <Resource Remove="resources\guide_position_click.png" />
-    <Resource Remove="resources\guide_recognition.png" />
-    <Resource Remove="resources\guide_recognition_click.png" />
-    <Resource Remove="resources\ic_1_click.png" />
-    <Resource Remove="resources\ic_1_normal.png" />
-    <Resource Remove="resources\ic_2_click.png" />
-    <Resource Remove="resources\ic_2_normal.png" />
-    <Resource Remove="resources\ic_3_click.png" />
-    <Resource Remove="resources\ic_3_normal.png" />
     <Resource Remove="resources\ic_shut-down.png" />
     <Resource Remove="resources\ic_文件路径_hover2.png" />
     <Resource Remove="resources\ic_文件路径_normal.png" />
     <Resource Remove="resources\img_模式选择.png" />
     <Resource Remove="resources\logo.png" />
-    <Resource Remove="resources\logo_vm.png" />
+    <Resource Remove="resources\logo_brand.png" />
     <Resource Remove="resources\radiobtn_off_disable.png" />
     <Resource Remove="resources\swith_off.png" />
     <Resource Remove="resources\swith_on.png" />
@@ -141,31 +123,12 @@
     <Resource Include="resources\combo_ic_triangle.png" LogicalName="resources/combo_ic_triangle.png" />
     <Resource Include="resources\combo_ic_triangle_click.png" LogicalName="resources/combo_ic_triangle_click.png" />
     <Resource Include="resources\delete_click.png" LogicalName="resources/delete_click.png" />
-    <Resource Include="resources\guide_check-box_off.png" LogicalName="resources/guide_check-box_off.png" />
-    <Resource Include="resources\guide_check-box_on.png" LogicalName="resources/guide_check-box_on.png" />
-    <Resource Include="resources\guide_defect.png" LogicalName="resources/guide_defect.png" />
-    <Resource Include="resources\guide_defect_click.png" LogicalName="resources/guide_defect_click.png" />
-    <Resource Include="resources\guide_general.png" LogicalName="resources/guide_general.png" />
-    <Resource Include="resources\guide_general_click.png" LogicalName="resources/guide_general_click.png" />
-    <Resource Include="resources\guide_logo.png" LogicalName="resources/guide_logo.png" />
-    <Resource Include="resources\guide_open_click.png" LogicalName="resources/guide_open_click .png" />
-    <Resource Include="resources\guide_open_normal.png" LogicalName="resources/guide_open_normal.png" />
-    <Resource Include="resources\guide_position.png" LogicalName="resources/guide_position.png" />
-    <Resource Include="resources\guide_position_click.png" LogicalName="resources/guide_position_click.png" />
-    <Resource Include="resources\guide_recognition.png" LogicalName="resources/guide_recognition.png" />
-    <Resource Include="resources\guide_recognition_click.png" LogicalName="resources/guide_recognition_click.png" />
-    <Resource Include="resources\ic_1_click.png" LogicalName="resources/ic_1_click.png" />
-    <Resource Include="resources\ic_1_normal.png" LogicalName="resources/ic_1_normal.png" />
-    <Resource Include="resources\ic_2_click.png" LogicalName="resources/ic_2_click.png" />
-    <Resource Include="resources\ic_2_normal.png" LogicalName="resources/ic_2_normal.png" />
-    <Resource Include="resources\ic_3_click.png" LogicalName="resources/ic_3_click.png" />
-    <Resource Include="resources\ic_3_normal.png" LogicalName="resources/ic_3_normal.png" />
     <Resource Include="resources\ic_shut-down.png" LogicalName="resources/ic_shut-down.png" />
     <Resource Include="resources\ic_文件路径_hover2.png" LogicalName="resources/ic_文件路径_hover2.png" />
     <Resource Include="resources\ic_文件路径_normal.png" LogicalName="resources/ic_文件路径_normal.png" />
     <Resource Include="resources\img_模式选择.png" LogicalName="resources/img_模式选择.png" />
     <Resource Include="resources\logo.png" LogicalName="resources/logo.png" />
-    <Resource Include="resources\logo_vm.png" LogicalName="resources/logo_vm.png" />
+    <Resource Include="resources\logo_brand.png" LogicalName="resources/logo_brand.png" />
     <Resource Include="resources\radiobtn_off_disable.png" LogicalName="resources/radiobtn_off_disable.png" />
     <Resource Include="resources\swith_off.png" LogicalName="resources/swith_off.png" />
     <Resource Include="resources\swith_on.png" LogicalName="resources/swith_on.png" />

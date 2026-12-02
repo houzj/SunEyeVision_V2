@@ -140,7 +140,7 @@ internal static class NativeMethods
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
-	public static int IMVS_ExecuteOnce_V30(IntPtr handle, uint nProcessID, [MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "VM.PlatformSDKCS.UTF8Marshaler")] string strCommand, bool bIsP2P = false)
+	public static int IMVS_ExecuteOnce_V30(IntPtr handle, uint nProcessID, [MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "SunEyeVision.PlatformSDKCS.UTF8Marshaler")] string strCommand, bool bIsP2P = false)
 	{
 		throw new NotImplementedException("原生入口 IMVS_ExecuteOnce_V30 尚未托管实现");
 	}
@@ -206,7 +206,7 @@ internal static class NativeMethods
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
-	public static int IMVS_SetModuDisplayName(IntPtr handle, uint nModuleID, [MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "VM.PlatformSDKCS.UTF8Marshaler")] string strDisplayName)
+	public static int IMVS_SetModuDisplayName(IntPtr handle, uint nModuleID, [MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "SunEyeVision.PlatformSDKCS.UTF8Marshaler")] string strDisplayName)
 	{
 		throw new NotImplementedException("原生入口 IMVS_SetModuDisplayName 尚未托管实现");
 	}
@@ -218,31 +218,31 @@ internal static class NativeMethods
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
-	public static int IMVS_SaveSolution(IntPtr handle, [MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "VM.PlatformSDKCS.UTF8Marshaler")] string strPath, string strPassWord, IntPtr pData, uint nDataLen)
+	public static int IMVS_SaveSolution(IntPtr handle, [MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "SunEyeVision.PlatformSDKCS.UTF8Marshaler")] string strPath, string strPassWord, IntPtr pData, uint nDataLen)
 	{
 		throw new NotImplementedException("原生入口 IMVS_SaveSolution 尚未托管实现");
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
-	public static int IMVS_CheckSolution([MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "VM.PlatformSDKCS.UTF8Marshaler")] string strPath, ref uint pnHasPwd, ref uint pnValidFormat)
+	public static int IMVS_CheckSolution([MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "SunEyeVision.PlatformSDKCS.UTF8Marshaler")] string strPath, ref uint pnHasPwd, ref uint pnValidFormat)
 	{
 		throw new NotImplementedException("原生入口 IMVS_CheckSolution 尚未托管实现");
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
-	public static int IMVS_LoadSolution(IntPtr handle, [MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "VM.PlatformSDKCS.UTF8Marshaler")] string strPath, string strPassWord, bool bCheckSolFlag, bool bReportSilenceRunFlag)
+	public static int IMVS_LoadSolution(IntPtr handle, [MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "SunEyeVision.PlatformSDKCS.UTF8Marshaler")] string strPath, string strPassWord, bool bCheckSolFlag, bool bReportSilenceRunFlag)
 	{
 		throw new NotImplementedException("原生入口 IMVS_LoadSolution 尚未托管实现");
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
-	public static int IMVS_CheckPassword([MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "VM.PlatformSDKCS.UTF8Marshaler")] string strPath, string strPassWord, ref int pnIsCorrect)
+	public static int IMVS_CheckPassword([MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "SunEyeVision.PlatformSDKCS.UTF8Marshaler")] string strPath, string strPassWord, ref int pnIsCorrect)
 	{
 		throw new NotImplementedException("原生入口 IMVS_CheckPassword 尚未托管实现");
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
-	public static int IMVS_GetSolutionVersion(IntPtr handle, [MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "VM.PlatformSDKCS.UTF8Marshaler")] string strPath, string strPassWord, ref ImvsSdkDefine.IMVS_SOLUTION_VERSION_INFO pstSolutionVersionInfo)
+	public static int IMVS_GetSolutionVersion(IntPtr handle, [MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "SunEyeVision.PlatformSDKCS.UTF8Marshaler")] string strPath, string strPassWord, ref ImvsSdkDefine.IMVS_SOLUTION_VERSION_INFO pstSolutionVersionInfo)
 	{
 		throw new NotImplementedException("原生入口 IMVS_GetSolutionVersion 尚未托管实现");
 	}
@@ -290,13 +290,13 @@ internal static class NativeMethods
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
-	public static int IMVS_SetParamValue4GlobalScript(IntPtr handle, [MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "VM.PlatformSDKCS.UTF8Marshaler")] string strTransData)
+	public static int IMVS_SetParamValue4GlobalScript(IntPtr handle, [MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "SunEyeVision.PlatformSDKCS.UTF8Marshaler")] string strTransData)
 	{
 		throw new NotImplementedException("原生入口 IMVS_SetParamValue4GlobalScript 尚未托管实现");
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
-	public static int IMVS_GetParamValue4GlobalScript(IntPtr handle, [MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "VM.PlatformSDKCS.UTF8Marshaler")] string strReqData, uint nTransDataSize, IntPtr strTransData)
+	public static int IMVS_GetParamValue4GlobalScript(IntPtr handle, [MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "SunEyeVision.PlatformSDKCS.UTF8Marshaler")] string strReqData, uint nTransDataSize, IntPtr strTransData)
 	{
 		throw new NotImplementedException("原生入口 IMVS_GetParamValue4GlobalScript 尚未托管实现");
 	}
@@ -308,19 +308,19 @@ internal static class NativeMethods
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
-	public static int IMVS_GetParamValue(IntPtr handle, uint nModuleID, [MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "VM.PlatformSDKCS.UTF8Marshaler")] string strName, uint nStrValueSize, IntPtr strValue)
+	public static int IMVS_GetParamValue(IntPtr handle, uint nModuleID, [MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "SunEyeVision.PlatformSDKCS.UTF8Marshaler")] string strName, uint nStrValueSize, IntPtr strValue)
 	{
 		throw new NotImplementedException("原生入口 IMVS_GetParamValue 尚未托管实现");
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
-	public static int IMVS_SetParamValue(IntPtr handle, uint nModuleID, [MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "VM.PlatformSDKCS.UTF8Marshaler")] string strName, [MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "VM.PlatformSDKCS.UTF8Marshaler")] string strValue)
+	public static int IMVS_SetParamValue(IntPtr handle, uint nModuleID, [MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "SunEyeVision.PlatformSDKCS.UTF8Marshaler")] string strName, [MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "SunEyeVision.PlatformSDKCS.UTF8Marshaler")] string strValue)
 	{
 		throw new NotImplementedException("原生入口 IMVS_SetParamValue 尚未托管实现");
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
-	public static int IMVS_SetParamValueForImageSource(IntPtr handle, uint nModuleID, [MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "VM.PlatformSDKCS.UTF8Marshaler")] string strName, [MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "VM.PlatformSDKCS.UTF8Marshaler")] string strPath)
+	public static int IMVS_SetParamValueForImageSource(IntPtr handle, uint nModuleID, [MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "SunEyeVision.PlatformSDKCS.UTF8Marshaler")] string strName, [MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "SunEyeVision.PlatformSDKCS.UTF8Marshaler")] string strPath)
 	{
 		throw new NotImplementedException("原生入口 IMVS_SetParamValueForImageSource 尚未托管实现");
 	}
@@ -350,13 +350,13 @@ internal static class NativeMethods
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
-	public static int IMVS_AddOneProcess(IntPtr handle, [MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "VM.PlatformSDKCS.UTF8Marshaler")] string strDisplayName, ref ImvsSdkDefine.IMVS_PROCESS_INFO pstPrcInfo)
+	public static int IMVS_AddOneProcess(IntPtr handle, [MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "SunEyeVision.PlatformSDKCS.UTF8Marshaler")] string strDisplayName, ref ImvsSdkDefine.IMVS_PROCESS_INFO pstPrcInfo)
 	{
 		throw new NotImplementedException("原生入口 IMVS_AddOneProcess 尚未托管实现");
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
-	public static int IMVS_SetProcName(IntPtr handle, uint nModuleID, [MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "VM.PlatformSDKCS.UTF8Marshaler")] string strName)
+	public static int IMVS_SetProcName(IntPtr handle, uint nModuleID, [MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "SunEyeVision.PlatformSDKCS.UTF8Marshaler")] string strName)
 	{
 		throw new NotImplementedException("原生入口 IMVS_SetProcName 尚未托管实现");
 	}
@@ -368,7 +368,7 @@ internal static class NativeMethods
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
-	public static int IMVS_AddOneModuleWithProcId(IntPtr handle, [MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "VM.PlatformSDKCS.UTF8Marshaler")] string strModuleName, uint nProcessID)
+	public static int IMVS_AddOneModuleWithProcId(IntPtr handle, [MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "SunEyeVision.PlatformSDKCS.UTF8Marshaler")] string strModuleName, uint nProcessID)
 	{
 		throw new NotImplementedException("原生入口 IMVS_AddOneModuleWithProcId 尚未托管实现");
 	}
@@ -494,19 +494,19 @@ internal static class NativeMethods
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
-	public static int IMVS_ExportGroupModule(IntPtr handle, uint nGroupId, uint nGroupLevel, [MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "VM.PlatformSDKCS.UTF8Marshaler")] string strPath, string strPassword)
+	public static int IMVS_ExportGroupModule(IntPtr handle, uint nGroupId, uint nGroupLevel, [MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "SunEyeVision.PlatformSDKCS.UTF8Marshaler")] string strPath, string strPassword)
 	{
 		throw new NotImplementedException("原生入口 IMVS_ExportGroupModule 尚未托管实现");
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
-	public static int IMVS_SyncExportGroupModule(IntPtr handle, uint nGroupId, uint nGroupLevel, [MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "VM.PlatformSDKCS.UTF8Marshaler")] string strPath, string strPassword)
+	public static int IMVS_SyncExportGroupModule(IntPtr handle, uint nGroupId, uint nGroupLevel, [MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "SunEyeVision.PlatformSDKCS.UTF8Marshaler")] string strPath, string strPassword)
 	{
 		throw new NotImplementedException("原生入口 IMVS_SyncExportGroupModule 尚未托管实现");
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
-	public static int IMVS_ImportGroupModule(IntPtr handle, uint nProcessID, uint nGroupID, [MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "VM.PlatformSDKCS.UTF8Marshaler")] string strPath, string strPassword, uint nIdAllocateWay)
+	public static int IMVS_ImportGroupModule(IntPtr handle, uint nProcessID, uint nGroupID, [MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "SunEyeVision.PlatformSDKCS.UTF8Marshaler")] string strPath, string strPassword, uint nIdAllocateWay)
 	{
 		throw new NotImplementedException("原生入口 IMVS_ImportGroupModule 尚未托管实现");
 	}
@@ -518,13 +518,13 @@ internal static class NativeMethods
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
-	public static int IMVS_ImportIndependentGroup(IntPtr handle, uint nProcessID, [MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "VM.PlatformSDKCS.UTF8Marshaler")] string strPath, string strPassword, uint nIdAllocateWay, ref ImvsSdkDefine.IMVS_MODULE_INFO pstModuleInfo)
+	public static int IMVS_ImportIndependentGroup(IntPtr handle, uint nProcessID, [MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "SunEyeVision.PlatformSDKCS.UTF8Marshaler")] string strPath, string strPassword, uint nIdAllocateWay, ref ImvsSdkDefine.IMVS_MODULE_INFO pstModuleInfo)
 	{
 		throw new NotImplementedException("原生入口 IMVS_ImportIndependentGroup 尚未托管实现");
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
-	public static int IMVS_SyncImportGroupModule(IntPtr handle, uint nProcessID, uint nGroupID, [MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "VM.PlatformSDKCS.UTF8Marshaler")] string strPath, string strPassword, uint nIdAllocateWay, ref ImvsSdkDefine.IMVS_MODULE_INFO pstModuleInfo)
+	public static int IMVS_SyncImportGroupModule(IntPtr handle, uint nProcessID, uint nGroupID, [MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "SunEyeVision.PlatformSDKCS.UTF8Marshaler")] string strPath, string strPassword, uint nIdAllocateWay, ref ImvsSdkDefine.IMVS_MODULE_INFO pstModuleInfo)
 	{
 		throw new NotImplementedException("原生入口 IMVS_SyncImportGroupModule 尚未托管实现");
 	}
@@ -566,25 +566,25 @@ internal static class NativeMethods
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
-	public static int IMVS_ExportProcess(IntPtr handle, uint nProcessId, [MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "VM.PlatformSDKCS.UTF8Marshaler")] string strPath, string strPassword)
+	public static int IMVS_ExportProcess(IntPtr handle, uint nProcessId, [MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "SunEyeVision.PlatformSDKCS.UTF8Marshaler")] string strPath, string strPassword)
 	{
 		throw new NotImplementedException("原生入口 IMVS_ExportProcess 尚未托管实现");
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
-	public static int IMVS_SyncExportProcess(IntPtr handle, uint nProcessId, [MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "VM.PlatformSDKCS.UTF8Marshaler")] string strPath, string strPassword)
+	public static int IMVS_SyncExportProcess(IntPtr handle, uint nProcessId, [MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "SunEyeVision.PlatformSDKCS.UTF8Marshaler")] string strPath, string strPassword)
 	{
 		throw new NotImplementedException("原生入口 IMVS_SyncExportProcess 尚未托管实现");
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
-	public static int IMVS_ImportProcess(IntPtr handle, [MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "VM.PlatformSDKCS.UTF8Marshaler")] string strPath, string strPassword, uint nIsIgnoreGlobal, uint nIdAllocateWay)
+	public static int IMVS_ImportProcess(IntPtr handle, [MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "SunEyeVision.PlatformSDKCS.UTF8Marshaler")] string strPath, string strPassword, uint nIsIgnoreGlobal, uint nIdAllocateWay)
 	{
 		throw new NotImplementedException("原生入口 IMVS_ImportProcess 尚未托管实现");
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
-	public static int IMVS_SyncImportProcess(IntPtr handle, [MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "VM.PlatformSDKCS.UTF8Marshaler")] string strPath, string strPassword, uint nIsIgnoreGlobal, uint nIdAllocateWay, ref ImvsSdkDefine.IMVS_PROCESS_INFO pstProcessInfo)
+	public static int IMVS_SyncImportProcess(IntPtr handle, [MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "SunEyeVision.PlatformSDKCS.UTF8Marshaler")] string strPath, string strPassword, uint nIsIgnoreGlobal, uint nIdAllocateWay, ref ImvsSdkDefine.IMVS_PROCESS_INFO pstProcessInfo)
 	{
 		throw new NotImplementedException("原生入口 IMVS_SyncImportProcess 尚未托管实现");
 	}
@@ -614,19 +614,19 @@ internal static class NativeMethods
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
-	public static int IMVS_CheckUIParamExist(IntPtr handle, uint nObjectID, [MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "VM.PlatformSDKCS.UTF8Marshaler")] string strParamName)
+	public static int IMVS_CheckUIParamExist(IntPtr handle, uint nObjectID, [MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "SunEyeVision.PlatformSDKCS.UTF8Marshaler")] string strParamName)
 	{
 		throw new NotImplementedException("原生入口 IMVS_CheckUIParamExist 尚未托管实现");
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
-	public static int IMVS_SetUIParamValue(IntPtr handle, uint nObjectID, [MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "VM.PlatformSDKCS.UTF8Marshaler")] string strParamName, IntPtr pData, uint nDataLen, uint nRecvWaitTime)
+	public static int IMVS_SetUIParamValue(IntPtr handle, uint nObjectID, [MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "SunEyeVision.PlatformSDKCS.UTF8Marshaler")] string strParamName, IntPtr pData, uint nDataLen, uint nRecvWaitTime)
 	{
 		throw new NotImplementedException("原生入口 IMVS_SetUIParamValue 尚未托管实现");
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
-	public static int IMVS_GetUIParamValueByKey(IntPtr handle, uint nObjectID, [MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "VM.PlatformSDKCS.UTF8Marshaler")] string strParamName, ref IntPtr pData, ref uint nDataLen, uint nRecvWaitTime)
+	public static int IMVS_GetUIParamValueByKey(IntPtr handle, uint nObjectID, [MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "SunEyeVision.PlatformSDKCS.UTF8Marshaler")] string strParamName, ref IntPtr pData, ref uint nDataLen, uint nRecvWaitTime)
 	{
 		throw new NotImplementedException("原生入口 IMVS_GetUIParamValueByKey 尚未托管实现");
 	}
@@ -710,7 +710,7 @@ internal static class NativeMethods
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
-	public static int IMVS_GetModuleExportData(IntPtr handle, uint nModuleID, [MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "VM.PlatformSDKCS.UTF8Marshaler")] string strModuDisplayName, uint nWaitTime, ref IntPtr pstModuExportData)
+	public static int IMVS_GetModuleExportData(IntPtr handle, uint nModuleID, [MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "SunEyeVision.PlatformSDKCS.UTF8Marshaler")] string strModuDisplayName, uint nWaitTime, ref IntPtr pstModuExportData)
 	{
 		throw new NotImplementedException("原生入口 IMVS_GetModuleExportData 尚未托管实现");
 	}
@@ -764,7 +764,7 @@ internal static class NativeMethods
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
-	public static int IMVS_DeleteUIParamValue(IntPtr handle, uint nObjectID, [MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "VM.PlatformSDKCS.UTF8Marshaler")] string strParamName, uint nBlurDelete)
+	public static int IMVS_DeleteUIParamValue(IntPtr handle, uint nObjectID, [MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "SunEyeVision.PlatformSDKCS.UTF8Marshaler")] string strParamName, uint nBlurDelete)
 	{
 		throw new NotImplementedException("原生入口 IMVS_DeleteUIParamValue 尚未托管实现");
 	}
@@ -812,7 +812,7 @@ internal static class NativeMethods
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
-	public static int IMVS_FuzzyQueryUIParamValue(IntPtr handle, ref ImvsSdkDefine.IMVS_MODULE_ID_LIST pastModuleId, [MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "VM.PlatformSDKCS.UTF8Marshaler")] string strParamName, bool bIsFuzzyQuery, ref IntPtr pUiParamInfoList)
+	public static int IMVS_FuzzyQueryUIParamValue(IntPtr handle, ref ImvsSdkDefine.IMVS_MODULE_ID_LIST pastModuleId, [MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "SunEyeVision.PlatformSDKCS.UTF8Marshaler")] string strParamName, bool bIsFuzzyQuery, ref IntPtr pUiParamInfoList)
 	{
 		throw new NotImplementedException("原生入口 IMVS_FuzzyQueryUIParamValue 尚未托管实现");
 	}
@@ -830,13 +830,13 @@ internal static class NativeMethods
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
-	public static int IMVS_QueryIOBeSubscribed(IntPtr handle, uint nModuleId, [MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "VM.PlatformSDKCS.UTF8Marshaler")] string strIOName, ImvsSdkDefine.IMVS_IO_BE_SUBSCRIBED_TYPE eIsIoBeSubscribed, ref IntPtr pstIOSubInfoList)
+	public static int IMVS_QueryIOBeSubscribed(IntPtr handle, uint nModuleId, [MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "SunEyeVision.PlatformSDKCS.UTF8Marshaler")] string strIOName, ImvsSdkDefine.IMVS_IO_BE_SUBSCRIBED_TYPE eIsIoBeSubscribed, ref IntPtr pstIOSubInfoList)
 	{
 		throw new NotImplementedException("原生入口 IMVS_QueryIOBeSubscribed 尚未托管实现");
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
-	public static int IMVS_DeleteIOBeSubscribedByParams(IntPtr handle, uint nModuleId, [MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "VM.PlatformSDKCS.UTF8Marshaler")] string strIOName)
+	public static int IMVS_DeleteIOBeSubscribedByParams(IntPtr handle, uint nModuleId, [MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "SunEyeVision.PlatformSDKCS.UTF8Marshaler")] string strIOName)
 	{
 		throw new NotImplementedException("原生入口 IMVS_DeleteIOBeSubscribedByParams 尚未托管实现");
 	}
@@ -914,13 +914,13 @@ internal static class NativeMethods
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
-	public static int IMVS_GetPrcVersion(IntPtr handle, [MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "VM.PlatformSDKCS.UTF8Marshaler")] string strPath, string strPassWord, ref ImvsSdkDefine.IMVS_FILE_VERSION_INFO pstVersionInfo)
+	public static int IMVS_GetPrcVersion(IntPtr handle, [MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "SunEyeVision.PlatformSDKCS.UTF8Marshaler")] string strPath, string strPassWord, ref ImvsSdkDefine.IMVS_FILE_VERSION_INFO pstVersionInfo)
 	{
 		throw new NotImplementedException("原生入口 IMVS_GetPrcVersion 尚未托管实现");
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
-	public static int IMVS_GetGroVersion(IntPtr handle, [MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "VM.PlatformSDKCS.UTF8Marshaler")] string strPath, string strPassWord, ref ImvsSdkDefine.IMVS_FILE_VERSION_INFO pstVersionInfo)
+	public static int IMVS_GetGroVersion(IntPtr handle, [MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "SunEyeVision.PlatformSDKCS.UTF8Marshaler")] string strPath, string strPassWord, ref ImvsSdkDefine.IMVS_FILE_VERSION_INFO pstVersionInfo)
 	{
 		throw new NotImplementedException("原生入口 IMVS_GetGroVersion 尚未托管实现");
 	}
@@ -968,19 +968,19 @@ internal static class NativeMethods
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
-	public static int IMVS_AddDynamicParam(IntPtr handle, uint nObjectId, [MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "VM.PlatformSDKCS.UTF8Marshaler")] string strName)
+	public static int IMVS_AddDynamicParam(IntPtr handle, uint nObjectId, [MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "SunEyeVision.PlatformSDKCS.UTF8Marshaler")] string strName)
 	{
 		throw new NotImplementedException("原生入口 IMVS_AddDynamicParam 尚未托管实现");
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
-	public static int IMVS_ModifyDynamicParam(IntPtr handle, uint nObjectId, [MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "VM.PlatformSDKCS.UTF8Marshaler")] string strNameOld, [MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "VM.PlatformSDKCS.UTF8Marshaler")] string strNameNew)
+	public static int IMVS_ModifyDynamicParam(IntPtr handle, uint nObjectId, [MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "SunEyeVision.PlatformSDKCS.UTF8Marshaler")] string strNameOld, [MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "SunEyeVision.PlatformSDKCS.UTF8Marshaler")] string strNameNew)
 	{
 		throw new NotImplementedException("原生入口 IMVS_ModifyDynamicParam 尚未托管实现");
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
-	public static int IMVS_DeleteDynamicParam(IntPtr handle, uint nObjectId, [MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "VM.PlatformSDKCS.UTF8Marshaler")] string strName)
+	public static int IMVS_DeleteDynamicParam(IntPtr handle, uint nObjectId, [MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "SunEyeVision.PlatformSDKCS.UTF8Marshaler")] string strName)
 	{
 		throw new NotImplementedException("原生入口 IMVS_DeleteDynamicParam 尚未托管实现");
 	}
@@ -992,61 +992,61 @@ internal static class NativeMethods
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
-	public static int IMVS_AddDynamicParamRelation(IntPtr handle, uint nDestinID, [MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "VM.PlatformSDKCS.UTF8Marshaler")] string strDestinName, uint nSourceID, [MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "VM.PlatformSDKCS.UTF8Marshaler")] string strSourceName)
+	public static int IMVS_AddDynamicParamRelation(IntPtr handle, uint nDestinID, [MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "SunEyeVision.PlatformSDKCS.UTF8Marshaler")] string strDestinName, uint nSourceID, [MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "SunEyeVision.PlatformSDKCS.UTF8Marshaler")] string strSourceName)
 	{
 		throw new NotImplementedException("原生入口 IMVS_AddDynamicParamRelation 尚未托管实现");
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
-	public static int IMVS_GetDynamicParamRelationByKey(IntPtr handle, uint nObjectID, [MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "VM.PlatformSDKCS.UTF8Marshaler")] string strName, IntPtr pstRelationList)
+	public static int IMVS_GetDynamicParamRelationByKey(IntPtr handle, uint nObjectID, [MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "SunEyeVision.PlatformSDKCS.UTF8Marshaler")] string strName, IntPtr pstRelationList)
 	{
 		throw new NotImplementedException("原生入口 IMVS_GetDynamicParamRelationByKey 尚未托管实现");
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
-	public static int IMVS_DeleteDynamicParamRelation(IntPtr handle, uint nDestinID, [MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "VM.PlatformSDKCS.UTF8Marshaler")] string strDestinName, uint nSourceID, [MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "VM.PlatformSDKCS.UTF8Marshaler")] string strSourceName)
+	public static int IMVS_DeleteDynamicParamRelation(IntPtr handle, uint nDestinID, [MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "SunEyeVision.PlatformSDKCS.UTF8Marshaler")] string strDestinName, uint nSourceID, [MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "SunEyeVision.PlatformSDKCS.UTF8Marshaler")] string strSourceName)
 	{
 		throw new NotImplementedException("原生入口 IMVS_DeleteDynamicParamRelation 尚未托管实现");
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
-	public static int IMVS_SetDynamicRunParamValue(IntPtr handle, uint nObjectId, [MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "VM.PlatformSDKCS.UTF8Marshaler")] string strName, [MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "VM.PlatformSDKCS.UTF8Marshaler")] string strValue, [MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "VM.PlatformSDKCS.UTF8Marshaler")] string strOptionalParam)
+	public static int IMVS_SetDynamicRunParamValue(IntPtr handle, uint nObjectId, [MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "SunEyeVision.PlatformSDKCS.UTF8Marshaler")] string strName, [MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "SunEyeVision.PlatformSDKCS.UTF8Marshaler")] string strValue, [MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "SunEyeVision.PlatformSDKCS.UTF8Marshaler")] string strOptionalParam)
 	{
 		throw new NotImplementedException("原生入口 IMVS_SetDynamicRunParamValue 尚未托管实现");
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
-	public static int IMVS_GetDynamicRunParamValue(IntPtr handle, uint nObjectId, [MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "VM.PlatformSDKCS.UTF8Marshaler")] string strName, uint nValueSize, IntPtr strValue, [MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "VM.PlatformSDKCS.UTF8Marshaler")] string strOptionalParam)
+	public static int IMVS_GetDynamicRunParamValue(IntPtr handle, uint nObjectId, [MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "SunEyeVision.PlatformSDKCS.UTF8Marshaler")] string strName, uint nValueSize, IntPtr strValue, [MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "SunEyeVision.PlatformSDKCS.UTF8Marshaler")] string strOptionalParam)
 	{
 		throw new NotImplementedException("原生入口 IMVS_GetDynamicRunParamValue 尚未托管实现");
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
-	public static int IMVS_SetDynamicBinaryParamValue(IntPtr handle, uint nObjectId, [MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "VM.PlatformSDKCS.UTF8Marshaler")] string strName, IntPtr pData, uint nDataLen, [MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "VM.PlatformSDKCS.UTF8Marshaler")] string strOptionalParam)
+	public static int IMVS_SetDynamicBinaryParamValue(IntPtr handle, uint nObjectId, [MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "SunEyeVision.PlatformSDKCS.UTF8Marshaler")] string strName, IntPtr pData, uint nDataLen, [MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "SunEyeVision.PlatformSDKCS.UTF8Marshaler")] string strOptionalParam)
 	{
 		throw new NotImplementedException("原生入口 IMVS_SetDynamicBinaryParamValue 尚未托管实现");
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
-	public static int IMVS_GetDynamicBinaryParamValue(IntPtr handle, uint nObjectId, [MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "VM.PlatformSDKCS.UTF8Marshaler")] string strName, ref IntPtr pData, ref uint pnDataLen, [MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "VM.PlatformSDKCS.UTF8Marshaler")] string strOptionalParam)
+	public static int IMVS_GetDynamicBinaryParamValue(IntPtr handle, uint nObjectId, [MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "SunEyeVision.PlatformSDKCS.UTF8Marshaler")] string strName, ref IntPtr pData, ref uint pnDataLen, [MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "SunEyeVision.PlatformSDKCS.UTF8Marshaler")] string strOptionalParam)
 	{
 		throw new NotImplementedException("原生入口 IMVS_GetDynamicBinaryParamValue 尚未托管实现");
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
-	public static int IMVS_SetDynamicUIParamValue(IntPtr handle, uint nObjectId, [MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "VM.PlatformSDKCS.UTF8Marshaler")] string strName, IntPtr pData, uint nDataLen, [MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "VM.PlatformSDKCS.UTF8Marshaler")] string strOptionalParam)
+	public static int IMVS_SetDynamicUIParamValue(IntPtr handle, uint nObjectId, [MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "SunEyeVision.PlatformSDKCS.UTF8Marshaler")] string strName, IntPtr pData, uint nDataLen, [MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "SunEyeVision.PlatformSDKCS.UTF8Marshaler")] string strOptionalParam)
 	{
 		throw new NotImplementedException("原生入口 IMVS_SetDynamicUIParamValue 尚未托管实现");
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
-	public static int IMVS_GetDynamicUIParamValue(IntPtr handle, uint nObjectId, [MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "VM.PlatformSDKCS.UTF8Marshaler")] string strName, ref IntPtr pData, ref uint pnDataLen, [MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "VM.PlatformSDKCS.UTF8Marshaler")] string strOptionalParam)
+	public static int IMVS_GetDynamicUIParamValue(IntPtr handle, uint nObjectId, [MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "SunEyeVision.PlatformSDKCS.UTF8Marshaler")] string strName, ref IntPtr pData, ref uint pnDataLen, [MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "SunEyeVision.PlatformSDKCS.UTF8Marshaler")] string strOptionalParam)
 	{
 		throw new NotImplementedException("原生入口 IMVS_GetDynamicUIParamValue 尚未托管实现");
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
-	public static int IMVS_DeleteDynamicRelateUIParamValue(IntPtr handle, uint nObjectId, [MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "VM.PlatformSDKCS.UTF8Marshaler")] string strName, ImvsSdkDefine.IMVS_FUZZY_MATCH eFuzzyMatchType, [MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "VM.PlatformSDKCS.UTF8Marshaler")] string strOptionalParam)
+	public static int IMVS_DeleteDynamicRelateUIParamValue(IntPtr handle, uint nObjectId, [MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "SunEyeVision.PlatformSDKCS.UTF8Marshaler")] string strName, ImvsSdkDefine.IMVS_FUZZY_MATCH eFuzzyMatchType, [MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "SunEyeVision.PlatformSDKCS.UTF8Marshaler")] string strOptionalParam)
 	{
 		throw new NotImplementedException("原生入口 IMVS_DeleteDynamicRelateUIParamValue 尚未托管实现");
 	}
@@ -1112,7 +1112,7 @@ internal static class NativeMethods
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
-	public static int IMVS_SetSaveImageModuBigFile(IntPtr handle, uint nModuleID, [MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "VM.PlatformSDKCS.UTF8Marshaler")] string strPath, bool bIsEnableSetBigFile)
+	public static int IMVS_SetSaveImageModuBigFile(IntPtr handle, uint nModuleID, [MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "SunEyeVision.PlatformSDKCS.UTF8Marshaler")] string strPath, bool bIsEnableSetBigFile)
 	{
 		throw new NotImplementedException("原生入口 IMVS_SetSaveImageModuBigFile 尚未托管实现");
 	}
@@ -1124,13 +1124,13 @@ internal static class NativeMethods
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
-	public static int IMVS_SetGlobalConfig(IntPtr handle, uint nModuleID, [MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "VM.PlatformSDKCS.UTF8Marshaler")] string strName, [MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "VM.PlatformSDKCS.UTF8Marshaler")] string strValue)
+	public static int IMVS_SetGlobalConfig(IntPtr handle, uint nModuleID, [MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "SunEyeVision.PlatformSDKCS.UTF8Marshaler")] string strName, [MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "SunEyeVision.PlatformSDKCS.UTF8Marshaler")] string strValue)
 	{
 		throw new NotImplementedException("原生入口 IMVS_SetGlobalConfig 尚未托管实现");
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
-	public static int IMVS_GetGlobalConfig(IntPtr handle, uint nModuleID, [MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "VM.PlatformSDKCS.UTF8Marshaler")] string strName, uint nStrValueSize, IntPtr strValue)
+	public static int IMVS_GetGlobalConfig(IntPtr handle, uint nModuleID, [MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "SunEyeVision.PlatformSDKCS.UTF8Marshaler")] string strName, uint nStrValueSize, IntPtr strValue)
 	{
 		throw new NotImplementedException("原生入口 IMVS_GetGlobalConfig 尚未托管实现");
 	}
@@ -1154,13 +1154,13 @@ internal static class NativeMethods
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
-	public static int IMVS_PF_CreateHandle(ref IntPtr handle, [MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "VM.PlatformSDKCS.UTF8Marshaler")] string strServerPath)
+	public static int IMVS_PF_CreateHandle(ref IntPtr handle, [MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "SunEyeVision.PlatformSDKCS.UTF8Marshaler")] string strServerPath)
 	{
 		throw new NotImplementedException("原生入口 IMVS_PF_CreateHandle 尚未托管实现");
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
-	public static int IMVS_PF_ExecuteOnceEX_V30(IntPtr handle, uint nProcessID, [MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "VM.PlatformSDKCS.UTF8Marshaler")] string strCommand, ref uint pnExecuteCount)
+	public static int IMVS_PF_ExecuteOnceEX_V30(IntPtr handle, uint nProcessID, [MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "SunEyeVision.PlatformSDKCS.UTF8Marshaler")] string strCommand, ref uint pnExecuteCount)
 	{
 		throw new NotImplementedException("原生入口 IMVS_PF_ExecuteOnceEX_V30 尚未托管实现");
 	}
@@ -1172,7 +1172,7 @@ internal static class NativeMethods
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
-	public static int IMVS_PF_ImportProcess(IntPtr handle, [MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "VM.PlatformSDKCS.UTF8Marshaler")] string strImportPath, string strPassword, bool bOverrideGlobal, uint nIdAllocateWay, ref ImvsSdkDefine.IMVS_SYNC_IMPORT_PROCESS_INFO pstProcessInfo)
+	public static int IMVS_PF_ImportProcess(IntPtr handle, [MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "SunEyeVision.PlatformSDKCS.UTF8Marshaler")] string strImportPath, string strPassword, bool bOverrideGlobal, uint nIdAllocateWay, ref ImvsSdkDefine.IMVS_SYNC_IMPORT_PROCESS_INFO pstProcessInfo)
 	{
 		throw new NotImplementedException("原生入口 IMVS_PF_ImportProcess 尚未托管实现");
 	}
@@ -1232,7 +1232,7 @@ internal static class NativeMethods
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
-	public static int IMVS_PF_GetModuleIDByFullName(IntPtr handle, [MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "VM.PlatformSDKCS.UTF8Marshaler")] string strFullName, bool bIsIndependentGro, ref uint nModuleId)
+	public static int IMVS_PF_GetModuleIDByFullName(IntPtr handle, [MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "SunEyeVision.PlatformSDKCS.UTF8Marshaler")] string strFullName, bool bIsIndependentGro, ref uint nModuleId)
 	{
 		throw new NotImplementedException("原生入口 IMVS_PF_GetModuleIDByFullName 尚未托管实现");
 	}
@@ -1256,19 +1256,19 @@ internal static class NativeMethods
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
-	public static bool IMVS_FtpInit(IntPtr handle, [MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "VM.PlatformSDKCS.UTF8Marshaler")] string strHost, uint uPort, [MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "VM.PlatformSDKCS.UTF8Marshaler")] string strLogin, [MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "VM.PlatformSDKCS.UTF8Marshaler")] string strPassword)
+	public static bool IMVS_FtpInit(IntPtr handle, [MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "SunEyeVision.PlatformSDKCS.UTF8Marshaler")] string strHost, uint uPort, [MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "SunEyeVision.PlatformSDKCS.UTF8Marshaler")] string strLogin, [MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "SunEyeVision.PlatformSDKCS.UTF8Marshaler")] string strPassword)
 	{
 		throw new NotImplementedException("原生入口 IMVS_FtpInit 尚未托管实现");
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
-	public static bool IMVS_FtpDownloadFile(IntPtr handle, [MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "VM.PlatformSDKCS.UTF8Marshaler")] string strLocalFile, [MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "VM.PlatformSDKCS.UTF8Marshaler")] string strRemoteFile, bool bCover = false)
+	public static bool IMVS_FtpDownloadFile(IntPtr handle, [MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "SunEyeVision.PlatformSDKCS.UTF8Marshaler")] string strLocalFile, [MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "SunEyeVision.PlatformSDKCS.UTF8Marshaler")] string strRemoteFile, bool bCover = false)
 	{
 		throw new NotImplementedException("原生入口 IMVS_FtpDownloadFile 尚未托管实现");
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
-	public static bool IMVS_FtpDownloadDir(IntPtr handle, [MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "VM.PlatformSDKCS.UTF8Marshaler")] string strLocalDir, [MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "VM.PlatformSDKCS.UTF8Marshaler")] string strRemoteDir, bool bCover = false)
+	public static bool IMVS_FtpDownloadDir(IntPtr handle, [MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "SunEyeVision.PlatformSDKCS.UTF8Marshaler")] string strLocalDir, [MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "SunEyeVision.PlatformSDKCS.UTF8Marshaler")] string strRemoteDir, bool bCover = false)
 	{
 		throw new NotImplementedException("原生入口 IMVS_FtpDownloadDir 尚未托管实现");
 	}
@@ -1278,7 +1278,7 @@ internal static class NativeMethods
 	/// </summary>
 	/// <returns></returns>
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
-	public static bool IMVS_FtpUploadFile(IntPtr handle, [MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "VM.PlatformSDKCS.UTF8Marshaler")] string strLocalFile, [MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "VM.PlatformSDKCS.UTF8Marshaler")] string strRemoteFile, bool bCreatDir = true, bool bCover = false)
+	public static bool IMVS_FtpUploadFile(IntPtr handle, [MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "SunEyeVision.PlatformSDKCS.UTF8Marshaler")] string strLocalFile, [MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "SunEyeVision.PlatformSDKCS.UTF8Marshaler")] string strRemoteFile, bool bCreatDir = true, bool bCover = false)
 	{
 		throw new NotImplementedException("原生入口 IMVS_FtpUploadFile 尚未托管实现");
 	}
@@ -1288,7 +1288,7 @@ internal static class NativeMethods
 	/// </summary>
 	/// <returns></returns>
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
-	public static bool IMVS_FtpUploadDir(IntPtr handle, [MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "VM.PlatformSDKCS.UTF8Marshaler")] string strLocalFile, [MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "VM.PlatformSDKCS.UTF8Marshaler")] string strRemoteFile, bool bCover = false)
+	public static bool IMVS_FtpUploadDir(IntPtr handle, [MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "SunEyeVision.PlatformSDKCS.UTF8Marshaler")] string strLocalFile, [MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "SunEyeVision.PlatformSDKCS.UTF8Marshaler")] string strRemoteFile, bool bCover = false)
 	{
 		throw new NotImplementedException("原生入口 IMVS_FtpUploadDir 尚未托管实现");
 	}
@@ -1298,7 +1298,7 @@ internal static class NativeMethods
 	/// </summary>
 	/// <returns></returns>
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
-	public static bool IMVS_FtpCheckFileName(IntPtr handle, [MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "VM.PlatformSDKCS.UTF8Marshaler")] string strRemoteFile)
+	public static bool IMVS_FtpCheckFileName(IntPtr handle, [MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "SunEyeVision.PlatformSDKCS.UTF8Marshaler")] string strRemoteFile)
 	{
 		throw new NotImplementedException("原生入口 IMVS_FtpCheckFileName 尚未托管实现");
 	}
@@ -1308,7 +1308,7 @@ internal static class NativeMethods
 	/// </summary>
 	/// <returns></returns>
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
-	public static bool IMVS_FtpCreateDir(IntPtr handle, [MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "VM.PlatformSDKCS.UTF8Marshaler")] string strRemoteDir)
+	public static bool IMVS_FtpCreateDir(IntPtr handle, [MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "SunEyeVision.PlatformSDKCS.UTF8Marshaler")] string strRemoteDir)
 	{
 		throw new NotImplementedException("原生入口 IMVS_FtpCreateDir 尚未托管实现");
 	}
@@ -1318,7 +1318,7 @@ internal static class NativeMethods
 	/// </summary>
 	/// <returns></returns>
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
-	public static bool IMVS_FtpRemoveFile(IntPtr handle, [MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "VM.PlatformSDKCS.UTF8Marshaler")] string strRemoteFile)
+	public static bool IMVS_FtpRemoveFile(IntPtr handle, [MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "SunEyeVision.PlatformSDKCS.UTF8Marshaler")] string strRemoteFile)
 	{
 		throw new NotImplementedException("原生入口 IMVS_FtpRemoveFile 尚未托管实现");
 	}
@@ -1328,7 +1328,7 @@ internal static class NativeMethods
 	/// </summary>
 	/// <returns></returns>
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
-	public static bool IMVS_FtpRemoveDir(IntPtr handle, [MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "VM.PlatformSDKCS.UTF8Marshaler")] string strRemoteDir)
+	public static bool IMVS_FtpRemoveDir(IntPtr handle, [MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "SunEyeVision.PlatformSDKCS.UTF8Marshaler")] string strRemoteDir)
 	{
 		throw new NotImplementedException("原生入口 IMVS_FtpRemoveDir 尚未托管实现");
 	}
@@ -1338,7 +1338,7 @@ internal static class NativeMethods
 	/// </summary>
 	/// <returns></returns>
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
-	public static bool IMVS_FtpRename(IntPtr handle, [MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "VM.PlatformSDKCS.UTF8Marshaler")] string strOldName, [MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "VM.PlatformSDKCS.UTF8Marshaler")] string strNewName)
+	public static bool IMVS_FtpRename(IntPtr handle, [MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "SunEyeVision.PlatformSDKCS.UTF8Marshaler")] string strOldName, [MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "SunEyeVision.PlatformSDKCS.UTF8Marshaler")] string strNewName)
 	{
 		throw new NotImplementedException("原生入口 IMVS_FtpRename 尚未托管实现");
 	}
@@ -1348,13 +1348,13 @@ internal static class NativeMethods
 	/// </summary>
 	/// <returns></returns>
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
-	public static bool IMVS_FtpRemoteList(IntPtr handle, [MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "VM.PlatformSDKCS.UTF8Marshaler")] string strRemoteDir, ref int nDataLength, IntPtr pData, bool bOnlyName = false)
+	public static bool IMVS_FtpRemoteList(IntPtr handle, [MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "SunEyeVision.PlatformSDKCS.UTF8Marshaler")] string strRemoteDir, ref int nDataLength, IntPtr pData, bool bOnlyName = false)
 	{
 		throw new NotImplementedException("原生入口 IMVS_FtpRemoteList 尚未托管实现");
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
-	public static bool IMVS_FtpRemoteFileList(IntPtr handle, [MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "VM.PlatformSDKCS.UTF8Marshaler")] string strRemoteDir, IntPtr struFTPFileInfo, bool bOnlyName = false)
+	public static bool IMVS_FtpRemoteFileList(IntPtr handle, [MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "SunEyeVision.PlatformSDKCS.UTF8Marshaler")] string strRemoteDir, IntPtr struFTPFileInfo, bool bOnlyName = false)
 	{
 		throw new NotImplementedException("原生入口 IMVS_FtpRemoteFileList 尚未托管实现");
 	}
@@ -1366,7 +1366,7 @@ internal static class NativeMethods
 	/// @param  waitingTime         [OUT] 等待时间，锁定时有效
 	/// @return IMVS_EC_OK（本机时返回）、需设置密码（IMVS_EC_AUTH_REMOTE_NO_PASSWORD）、已有密码（IMVS_EC_AUTH_ASSWORD_IS_EXIST）、账户已锁定（IMVS_EC_AUTH_USER_LOCKOUT）
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
-	public static int IMVS_CheckServerPasswordStatus([MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "VM.PlatformSDKCS.UTF8Marshaler")] string serverIP, uint serverPort, ref uint waitingTime)
+	public static int IMVS_CheckServerPasswordStatus([MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "SunEyeVision.PlatformSDKCS.UTF8Marshaler")] string serverIP, uint serverPort, ref uint waitingTime)
 	{
 		throw new NotImplementedException("原生入口 IMVS_CheckServerPasswordStatus 尚未托管实现");
 	}
@@ -1378,7 +1378,7 @@ internal static class NativeMethods
 	/// @param  password            [IN]  密码
 	/// @return 成功，返回CM_OK；失败，返回错误码
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
-	public static int IMVS_SetServerPassword([MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "VM.PlatformSDKCS.UTF8Marshaler")] string serverIP, uint serverPort, [MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "VM.PlatformSDKCS.UTF8Marshaler")] string password)
+	public static int IMVS_SetServerPassword([MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "SunEyeVision.PlatformSDKCS.UTF8Marshaler")] string serverIP, uint serverPort, [MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "SunEyeVision.PlatformSDKCS.UTF8Marshaler")] string password)
 	{
 		throw new NotImplementedException("原生入口 IMVS_SetServerPassword 尚未托管实现");
 	}
@@ -1389,7 +1389,7 @@ internal static class NativeMethods
 	/// @param  newPassword         [IN]  新密码
 	/// @return 成功，返回CM_OK；失败，返回错误码
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
-	public static int IMVS_ModifyServerPassword([MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "VM.PlatformSDKCS.UTF8Marshaler")] string oldPassword, [MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "VM.PlatformSDKCS.UTF8Marshaler")] string newPassword)
+	public static int IMVS_ModifyServerPassword([MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "SunEyeVision.PlatformSDKCS.UTF8Marshaler")] string oldPassword, [MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "SunEyeVision.PlatformSDKCS.UTF8Marshaler")] string newPassword)
 	{
 		throw new NotImplementedException("原生入口 IMVS_ModifyServerPassword 尚未托管实现");
 	}
@@ -1399,7 +1399,7 @@ internal static class NativeMethods
 	/// @param  serverAddress       [IN]  服务地址，形式如: 127.0.0.1:5556
 	/// @return 成功，返回IMVS_EC_OK；失败，返回错误码
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
-	public static int IMVS_StartupVmFrontendWindowOnLinux([MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "VM.PlatformSDKCS.UTF8Marshaler")] string serverIP)
+	public static int IMVS_StartupSevFrontendWindowOnLinux([MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "SunEyeVision.PlatformSDKCS.UTF8Marshaler")] string serverIP)
 	{
 		throw new NotImplementedException("原生入口 IMVS_StartupVmFrontendWindowOnLinux 尚未托管实现");
 	}
@@ -1437,7 +1437,7 @@ internal static class NativeMethods
 	/// @param  nDataLen                [IN]        调用者为pOutFilePath分配的长度，默认为0
 	/// @return 成功，返回CM_OK；失败，返回对应错误码
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
-	public static int IMVS_SetFilePathFromWindows(IntPtr handle, IntPtr pInputData, [MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "VM.PlatformSDKCS.UTF8Marshaler")] string strParamName, uint nModuleID, IntPtr pData, ref int nDataLen)
+	public static int IMVS_SetFilePathFromWindows(IntPtr handle, IntPtr pInputData, [MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "SunEyeVision.PlatformSDKCS.UTF8Marshaler")] string strParamName, uint nModuleID, IntPtr pData, ref int nDataLen)
 	{
 		throw new NotImplementedException("原生入口 IMVS_SetFilePathFromWindows 尚未托管实现");
 	}
@@ -1452,7 +1452,7 @@ internal static class NativeMethods
 	/// @param  bDelTempFile            [IN]        true：则SDK需要把linux文件拷贝到strLocalPath，然后删除linux下的文件。false：则不进行删除操作
 	/// @return 成功，返回CM_OK；失败，返回错误码
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
-	public static int IMVS_GenerateFileToWindows(IntPtr handle, [MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "VM.PlatformSDKCS.UTF8Marshaler")] string strLocalPath, [MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "VM.PlatformSDKCS.UTF8Marshaler")] string strParamName, uint nModuleID, IntPtr pTempPath, bool bDelTempFile = true)
+	public static int IMVS_GenerateFileToWindows(IntPtr handle, [MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "SunEyeVision.PlatformSDKCS.UTF8Marshaler")] string strLocalPath, [MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "SunEyeVision.PlatformSDKCS.UTF8Marshaler")] string strParamName, uint nModuleID, IntPtr pTempPath, bool bDelTempFile = true)
 	{
 		throw new NotImplementedException("原生入口 IMVS_GenerateFileToWindows 尚未托管实现");
 	}

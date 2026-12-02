@@ -4,7 +4,7 @@ namespace SunEyeVision.Core;
 
 public interface ISubjectModel
 {
-	IVmModule DepositModule { get; }
+	ISevModule DepositModule { get; }
 
 	void InitLoad();
 }

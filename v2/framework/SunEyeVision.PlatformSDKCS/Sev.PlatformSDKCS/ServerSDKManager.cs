@@ -40,7 +40,7 @@ public class ServerSDKManager
 	/// <summary>
 	/// 主界面管理
 	/// </summary>
-	public VmInterfaceManager mVmInterfaceManager;
+	public SevInterfaceManager mSevInterfaceManager;
 
 	/// <summary>
 	/// 集合类导入导出管理
@@ -74,7 +74,7 @@ public class ServerSDKManager
 		mProcessManager = new ProcessManager();
 		mSolutionManager = new SolutionManager();
 		mGlobalModuleManager = new GlobalModuleManager();
-		mVmInterfaceManager = new VmInterfaceManager();
+		mSevInterfaceManager = new SevInterfaceManager();
 		mCollectionManager = new CollectionManager();
 		mModuleResultManager = new ModuleResultManager();
 	}

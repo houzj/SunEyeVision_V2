@@ -235,7 +235,7 @@ public partial class ProcedureConfigControl : ServiceProvideControl, INotifyProp
 		}
 	}
 
-	public bool IsDisplaySingleModulesetSource => IsForSingleModulesetMode && (DecoratedProcedures.First() as VmProcedureDecorator).DisplayModuleSet.DecorateSource == SingleModulesetSource;
+	public bool IsDisplaySingleModulesetSource => IsForSingleModulesetMode && (DecoratedProcedures.First() as SevProcedureDecorator).DisplayModuleSet.DecorateSource == SingleModulesetSource;
 
 	/// <summary>
 	/// 是否单流程显示
@@ -416,9 +416,9 @@ public partial class ProcedureConfigControl : ServiceProvideControl, INotifyProp
 		}
 	}
 
-	public ObservableCollection<VmModuleBaseDecorator> DecoratedProcedures { get; set; } = new ObservableCollection<VmModuleBaseDecorator>();
+	public ObservableCollection<SevModuleBaseDecorator> DecoratedProcedures { get; set; } = new ObservableCollection<SevModuleBaseDecorator>();
 
-	public ObservableCollection<VmModuleBaseDecorator> DecoratedModules { get; set; } = new ObservableCollection<VmModuleBaseDecorator>();
+	public ObservableCollection<SevModuleBaseDecorator> DecoratedModules { get; set; } = new ObservableCollection<SevModuleBaseDecorator>();
 
 	/// <summary>
 	/// 流程列表
@@ -514,10 +514,10 @@ public partial class ProcedureConfigControl : ServiceProvideControl, INotifyProp
 	private static void OnSingleModulesetSourceChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
 	{
 		ProcedureConfigControl procedureConfigControl = d as ProcedureConfigControl;
-		IVmModuleSet vmModuleSet = e.OldValue as IVmModuleSet;
-		if (e.NewValue is IVmModuleSet && procedureConfigControl.IsForSingleModulesetMode && procedureConfigControl.SingleModulesetSource is IVMGroup && procedureConfigControl.DecoratedProcedures.Count > 0 && (procedureConfigControl.DecoratedProcedures.First() as VmProcedureDecorator).DisplayModuleSet.DecorateSource != procedureConfigControl.SingleModulesetSource)
+		ISevModuleSet sevModuleSet = e.OldValue as ISevModuleSet;
+		if (e.NewValue is ISevModuleSet && procedureConfigControl.IsForSingleModulesetMode && procedureConfigControl.SingleModulesetSource is ISevGroup && procedureConfigControl.DecoratedProcedures.Count > 0 && (procedureConfigControl.DecoratedProcedures.First() as SevProcedureDecorator).DisplayModuleSet.DecorateSource != procedureConfigControl.SingleModulesetSource)
 		{
-			(procedureConfigControl.DecoratedProcedures.First() as VmProcedureDecorator).DisplayModuleSet = new VmGroupDecorator
+			(procedureConfigControl.DecoratedProcedures.First() as SevProcedureDecorator).DisplayModuleSet = new SevGroupDecorator
 			{
 				DecorateSource = procedureConfigControl.SingleModulesetSource
 			};
@@ -543,11 +543,11 @@ public partial class ProcedureConfigControl : ServiceProvideControl, INotifyProp
 			}
 			return;
 		}
-		List<VmProcedureDecorator> list = DecoratedProcedures?.OfType<VmProcedureDecorator>()?.ToList();
-		VmProcedureDecorator vmProcedureDecorator = list?.FirstOrDefault((VmProcedureDecorator p) => p.Name == name);
-		if (vmProcedureDecorator == null)
+		List<SevProcedureDecorator> list = DecoratedProcedures?.OfType<SevProcedureDecorator>()?.ToList();
+		SevProcedureDecorator sevProcedureDecorator = list?.FirstOrDefault((SevProcedureDecorator p) => p.Name == name);
+		if (sevProcedureDecorator == null)
 		{
-			if (VmSolution.Instance.Modules.Any((VmModule p) => p.Name == name))
+			if (SevSolution.Instance.Modules.Any((SevModule p) => p.Name == name))
 			{
 				needShowSingleProcedureName = name;
 			}
@@ -559,7 +559,7 @@ public partial class ProcedureConfigControl : ServiceProvideControl, INotifyProp
 		}
 		needShowSingleProcedureName = null;
 		IsSingleProcedure = true;
-		foreach (VmProcedureDecorator item in list)
+		foreach (SevProcedureDecorator item in list)
 		{
 			if (item.Name == name)
 			{
@@ -593,14 +593,14 @@ public partial class ProcedureConfigControl : ServiceProvideControl, INotifyProp
 			SevMessageBox.Show("Lang_ProcessNameEmpty", MessageIcons.Error, isTranslate: true);
 			return;
 		}
-		List<VmProcedureDecorator> list = DecoratedProcedures?.OfType<VmProcedureDecorator>()?.ToList();
-		if (list?.Count((VmProcedureDecorator p) => nameList.Contains(p.Name)) != nameList.Count)
+		List<SevProcedureDecorator> list = DecoratedProcedures?.OfType<SevProcedureDecorator>()?.ToList();
+		if (list?.Count((SevProcedureDecorator p) => nameList.Contains(p.Name)) != nameList.Count)
 		{
 			SevMessageBox.Show("Lang_ProcessDontExist", MessageIcons.Error, isTranslate: true);
 			return;
 		}
 		IsSingleProcedure = true;
-		foreach (VmProcedureDecorator item in list)
+		foreach (SevProcedureDecorator item in list)
 		{
 			if (nameList.Contains(item.Name))
 			{
@@ -611,20 +611,20 @@ public partial class ProcedureConfigControl : ServiceProvideControl, INotifyProp
 				item.IsShowAtSingleProcedureMode = false;
 			}
 		}
-		DecoratorSelectedTabItem = list.FirstOrDefault((VmProcedureDecorator p) => p.IsShowAtSingleProcedureMode);
+		DecoratorSelectedTabItem = list.FirstOrDefault((SevProcedureDecorator p) => p.IsShowAtSingleProcedureMode);
 	}
 
 	private void ConfigParamsCommandExecute(object obj)
 	{
-		VmModuleBaseDecorator obj2 = obj as VmModuleBaseDecorator;
+		SevModuleBaseDecorator obj2 = obj as SevModuleBaseDecorator;
 		if (obj2 != null && obj2.IsForbidden)
 		{
 			return;
 		}
-		VmModuleBaseDecorator obj3 = obj as VmModuleBaseDecorator;
+		SevModuleBaseDecorator obj3 = obj as SevModuleBaseDecorator;
 		if (obj3 == null || obj3.IsLoadFailed != true)
 		{
-			if (obj is VmGroupDecorator)
+			if (obj is SevGroupDecorator)
 			{
 				DiagramArea_ItemDoubleClick(this, new ObjectEventArgs
 				{
@@ -663,10 +663,10 @@ public partial class ProcedureConfigControl : ServiceProvideControl, INotifyProp
 		IList<SearchPathInfo> currentPath = (ts.Param as IList<SearchPathInfo>).Reverse().ToList();
 		if (currentPath.Count() > 0)
 		{
-			VmModuleBaseDecorator vmModuleBaseDecorator = DecoratedProcedures.FirstOrDefault((VmModuleBaseDecorator x) => (x.DecorateSource as IVmModule).ID == currentPath[0].nodeID);
-			if (vmModuleBaseDecorator is VmProcedureDecorator vmProcedureDecorator)
+			SevModuleBaseDecorator sevModuleBaseDecorator = DecoratedProcedures.FirstOrDefault((SevModuleBaseDecorator x) => (x.DecorateSource as ISevModule).ID == currentPath[0].nodeID);
+			if (sevModuleBaseDecorator is SevProcedureDecorator sevProcedureDecorator)
 			{
-				vmProcedureDecorator.SearchModuleCommandExecute(ts);
+				sevProcedureDecorator.SearchModuleCommandExecute(ts);
 			}
 		}
 	}
@@ -677,10 +677,10 @@ public partial class ProcedureConfigControl : ServiceProvideControl, INotifyProp
 		string[] pathList = ts.FullPath.Split('.');
 		if (pathList.Length != 0)
 		{
-			VmModuleBaseDecorator vmModuleBaseDecorator = DecoratedProcedures.FirstOrDefault((VmModuleBaseDecorator x) => (x.DecorateSource as IVmModule).Name == pathList[0]);
-			if (vmModuleBaseDecorator is VmProcedureDecorator vmProcedureDecorator)
+			SevModuleBaseDecorator sevModuleBaseDecorator = DecoratedProcedures.FirstOrDefault((SevModuleBaseDecorator x) => (x.DecorateSource as ISevModule).Name == pathList[0]);
+			if (sevModuleBaseDecorator is SevProcedureDecorator sevProcedureDecorator)
 			{
-				vmProcedureDecorator.SearchModulePopupCommand(ts);
+				sevProcedureDecorator.SearchModulePopupCommand(ts);
 			}
 		}
 	}
@@ -694,12 +694,12 @@ public partial class ProcedureConfigControl : ServiceProvideControl, INotifyProp
 	{
 		bool flag = true;
 		AccessUser loginUser = CodeManager.Instance.GetLoginUser();
-		IVmModule vmModule = ((data is IDecorate decorate) ? decorate.DecorateSource : data) as IVmModule;
-		if (!vmModule.ConfigAvailable && (loginUser == AccessUser.Tech || loginUser == AccessUser.Operator))
+		ISevModule sevModule = ((data is IDecorate decorate) ? decorate.DecorateSource : data) as ISevModule;
+		if (!sevModule.ConfigAvailable && (loginUser == AccessUser.Tech || loginUser == AccessUser.Operator))
 		{
 			flag = false;
 		}
-		return flag && vmModule.ConfigCheck;
+		return flag && sevModule.ConfigCheck;
 	}
 
 	[DllImport("user32.dll")]
@@ -714,18 +714,18 @@ public partial class ProcedureConfigControl : ServiceProvideControl, INotifyProp
 				return;
 			}
 			LogHelper.Info("OpenParamsTabControl start.");
-			IVmModule vmModule = ((data is IDecorate decorate) ? decorate.DecorateSource : data) as IVmModule;
-			if (!CheckModelXmlIntact(vmModule))
+			ISevModule sevModule = ((data is IDecorate decorate) ? decorate.DecorateSource : data) as ISevModule;
+			if (!CheckModelXmlIntact(sevModule))
 			{
 				SevMessageBox.Show(AppLocalizationService.GetLang("模块XML缺失"));
 				return;
 			}
-			if (!vmModule.IsGlobalModu)
+			if (!sevModule.IsGlobalModu)
 			{
 				Ioc.Get<IUnRedoService>()?.Register(new SunEyeVision.Controls.Wpf.DataForUI.RootOperation
 				{
 					RootOperType = "ModifyConfig"
-				}, AppLocalizationService.GetLang("修改配置") + ": " + vmModule.Name);
+				}, AppLocalizationService.GetLang("修改配置") + ": " + sevModule.Name);
 			}
 			if (ROIPartUI is ModuleResultView { Tag: TabWinBase tag } moduleResultView)
 			{
@@ -736,11 +736,11 @@ public partial class ProcedureConfigControl : ServiceProvideControl, INotifyProp
 				TabWinBase tabWinBase = null;
 				moduleResultView.Tag = null;
 			}
-			TabWinBase tabWinBase2 = GetExternTabWin(vmModule) ?? new ParamsTabControlBase();
+			TabWinBase tabWinBase2 = GetExternTabWin(sevModule) ?? new ParamsTabControlBase();
 			tabWinBase2.ROIPartUI = partUI;
 			tabWinBase2.IsEditState = IsParamsEditState;
 			LogHelper.Info("ParamsConfig value start.");
-			tabWinBase2.ParamsConfig = vmModule.Params;
+			tabWinBase2.ParamsConfig = sevModule.Params;
 			LogHelper.Info("ParamsConfig value end.");
 			if (Application.Current != null)
 			{
@@ -768,7 +768,7 @@ public partial class ProcedureConfigControl : ServiceProvideControl, INotifyProp
 			DecoratorSelectedItem = data;
 			LogHelper.Info("OpenParamsTabControl end.");
 		}
-		catch (VmException ex)
+		catch (SevCoreException ex)
 		{
 			string text = AppLocalizationService.GetLang("errCode:") + $"{ex.errorCode:X}" + "\r\n";
 			text = text + AppLocalizationService.GetLang("errInfo:") + ErrorCodeInfo.GetErrorInfo(ex.errorCode);
@@ -780,7 +780,7 @@ public partial class ProcedureConfigControl : ServiceProvideControl, INotifyProp
 		}
 	}
 
-	private bool CheckModelXmlIntact(IVmModule module)
+	private bool CheckModelXmlIntact(ISevModule module)
 	{
 		try
 		{
@@ -801,13 +801,13 @@ public partial class ProcedureConfigControl : ServiceProvideControl, INotifyProp
 		}
 	}
 
-	private TabWinBase GetExternTabWin(IVmModule vmModule)
+	private TabWinBase GetExternTabWin(ISevModule sevModule)
 	{
-		string moduleName = vmModule.ModuleTypeName;
+		string moduleName = sevModule.ModuleTypeName;
 		Assembly assembly = AppDomain.CurrentDomain.GetAssemblies().FirstOrDefault((Assembly p) => string.Equals(p.GetName().Name, moduleName + "Control"));
 		if (assembly == null)
 		{
-			string text = Path.GetDirectoryName(vmModule.Params.XmlPath) + "\\" + moduleName + "Control.dll";
+			string text = Path.GetDirectoryName(sevModule.Params.XmlPath) + "\\" + moduleName + "Control.dll";
 			if (File.Exists(text))
 			{
 				ActivatorWrap.LoadAssembly(text);
@@ -896,7 +896,7 @@ public partial class ProcedureConfigControl : ServiceProvideControl, INotifyProp
 			{
 				decorate = decorate2;
 				obj = decorate2.DecorateSource;
-				if (obj is IVmProcedure)
+				if (obj is ISevProcedure)
 				{
 					procedureConfigControl.DecoratorSelectedTabItem = decorate2;
 				}
@@ -905,7 +905,7 @@ public partial class ProcedureConfigControl : ServiceProvideControl, INotifyProp
 			{
 				procedureConfigControl.SetCurrentValue(SelectedItemProperty, obj);
 			}
-			if (obj is IVmProcedure)
+			if (obj is ISevProcedure)
 			{
 				procedureConfigControl.SetCurrentValue(SelectedModuleProperty, null);
 				procedureConfigControl.SetCurrentValue(SelectedProProperty, obj);
@@ -926,7 +926,7 @@ public partial class ProcedureConfigControl : ServiceProvideControl, INotifyProp
 				obj2 = decorate4.DecorateSource;
 			}
 			procedureConfigControl.SetCurrentValue(SelectedItemProperty, null);
-			if (obj2 is IVmProcedure)
+			if (obj2 is ISevProcedure)
 			{
 				procedureConfigControl.SetCurrentValue(SelectedProProperty, null);
 			}
@@ -940,20 +940,20 @@ public partial class ProcedureConfigControl : ServiceProvideControl, INotifyProp
 	private static void OnSolutionChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
 	{
 		ProcedureConfigControl procedureConfigControl = (ProcedureConfigControl)d;
-		IVmSolution vmSolution = e.OldValue as IVmSolution;
-		IVmSolution vmSolution2 = e.NewValue as IVmSolution;
+		ISevSolution sevSolution = e.OldValue as ISevSolution;
+		ISevSolution sevSolution2 = e.NewValue as ISevSolution;
 		if (procedureConfigControl.curTabControlBase is BaseWindow { IsClosing: false })
 		{
 			procedureConfigControl.curTabControlBase?.Close();
 		}
-		if (vmSolution != null)
+		if (sevSolution != null)
 		{
 		}
-		if (vmSolution2 != null)
+		if (sevSolution2 != null)
 		{
-			procedureConfigControl.DecoratorSolution = new VmSolutionDecorator
+			procedureConfigControl.DecoratorSolution = new SevSolutionDecorator
 			{
-				DecorateSource = vmSolution2
+				DecorateSource = sevSolution2
 			};
 		}
 		else
@@ -1015,11 +1015,11 @@ public partial class ProcedureConfigControl : ServiceProvideControl, INotifyProp
 	{
 		foreach (object data in oldValue)
 		{
-			VmModuleBaseDecorator vmModuleBaseDecorator = DecoratedModules.FirstOrDefault((VmModuleBaseDecorator p) => p.DecorateSource == data);
-			if (vmModuleBaseDecorator != null)
+			SevModuleBaseDecorator sevModuleBaseDecorator = DecoratedModules.FirstOrDefault((SevModuleBaseDecorator p) => p.DecorateSource == data);
+			if (sevModuleBaseDecorator != null)
 			{
-				DecoratedProcedures.Remove(vmModuleBaseDecorator);
-				DecoratedModules.Remove(vmModuleBaseDecorator);
+				DecoratedProcedures.Remove(sevModuleBaseDecorator);
+				DecoratedModules.Remove(sevModuleBaseDecorator);
 			}
 		}
 	}
@@ -1032,11 +1032,11 @@ public partial class ProcedureConfigControl : ServiceProvideControl, INotifyProp
 	private void AddProcedures(IEnumerable newValue, bool isInit = false)
 	{
 		IList list;
-		if ((list = newValue as IList) != null && list.Count == 1 && !(list[0] is IVmProcedure))
+		if ((list = newValue as IList) != null && list.Count == 1 && !(list[0] is ISevProcedure))
 		{
 			Dispatcher.BeginInvoke((Action)(() =>
 			{
-				VmModuleDecorator item = new VmModuleDecorator
+				SevModuleDecorator item = new SevModuleDecorator
 				{
 					DecorateSource = list[0]
 				};
@@ -1048,14 +1048,14 @@ public partial class ProcedureConfigControl : ServiceProvideControl, INotifyProp
 		{
 			if (IsSingleProcedure && !IsForSingleModulesetMode)
 			{
-				needShowSingleProcedureName = (DecoratorSelectedTabItem as VmProcedureDecorator)?.Name;
+				needShowSingleProcedureName = (DecoratorSelectedTabItem as SevProcedureDecorator)?.Name;
 				IsSingleProcedure = false;
 			}
 			foreach (object item3 in newValue)
 			{
-				if (item3 is IVmProcedure)
+				if (item3 is ISevProcedure)
 				{
-					VmProcedureDecorator item = new VmProcedureDecorator
+					SevProcedureDecorator item = new SevProcedureDecorator
 					{
 						DecorateSource = item3
 					};
@@ -1064,14 +1064,14 @@ public partial class ProcedureConfigControl : ServiceProvideControl, INotifyProp
 				}
 				else
 				{
-					VmModuleDecorator item2 = new VmModuleDecorator
+					SevModuleDecorator item2 = new SevModuleDecorator
 					{
 						DecorateSource = item3
 					};
 					DecoratedModules.Add(item2);
 				}
 			}
-			if (newValue.OfType<object>().Any((object p) => p is IVmProcedure))
+			if (newValue.OfType<object>().Any((object p) => p is ISevProcedure))
 			{
 				if (isInit)
 				{
@@ -1084,11 +1084,11 @@ public partial class ProcedureConfigControl : ServiceProvideControl, INotifyProp
 			}
 			if (IsForSingleModulesetMode && DecoratedProcedures.Count > 0)
 			{
-				PropertyChangedEventManager.RemoveHandler(DecoratedProcedures.First() as VmProcedureDecorator, DisplayModuleSetChanged, "DisplayModuleSet");
-				PropertyChangedEventManager.AddHandler(DecoratedProcedures.First() as VmProcedureDecorator, DisplayModuleSetChanged, "DisplayModuleSet");
-				if (SingleModulesetSource != null && (DecoratedProcedures.First() as VmProcedureDecorator).DisplayModuleSet.DecorateSource != SingleModulesetSource)
+				PropertyChangedEventManager.RemoveHandler(DecoratedProcedures.First() as SevProcedureDecorator, DisplayModuleSetChanged, "DisplayModuleSet");
+				PropertyChangedEventManager.AddHandler(DecoratedProcedures.First() as SevProcedureDecorator, DisplayModuleSetChanged, "DisplayModuleSet");
+				if (SingleModulesetSource != null && (DecoratedProcedures.First() as SevProcedureDecorator).DisplayModuleSet.DecorateSource != SingleModulesetSource)
 				{
-					(DecoratedProcedures.First() as VmProcedureDecorator).DisplayModuleSet = new VmGroupDecorator
+					(DecoratedProcedures.First() as SevProcedureDecorator).DisplayModuleSet = new SevGroupDecorator
 					{
 						DecorateSource = SingleModulesetSource
 					};
@@ -1107,14 +1107,14 @@ public partial class ProcedureConfigControl : ServiceProvideControl, INotifyProp
 		{
 			if (IsSingleProcedure && !IsForSingleModulesetMode)
 			{
-				needShowSingleProcedureName = (DecoratorSelectedTabItem as VmProcedureDecorator)?.Name;
+				needShowSingleProcedureName = (DecoratorSelectedTabItem as SevProcedureDecorator)?.Name;
 				IsSingleProcedure = false;
 			}
 			foreach (object item3 in newValue)
 			{
-				if (item3 is IVmProcedure)
+				if (item3 is ISevProcedure)
 				{
-					VmProcedureDecorator item = new VmProcedureDecorator
+					SevProcedureDecorator item = new SevProcedureDecorator
 					{
 						DecorateSource = item3
 					};
@@ -1123,14 +1123,14 @@ public partial class ProcedureConfigControl : ServiceProvideControl, INotifyProp
 				}
 				else
 				{
-					VmModuleDecorator item2 = new VmModuleDecorator
+					SevModuleDecorator item2 = new SevModuleDecorator
 					{
 						DecorateSource = item3
 					};
 					DecoratedModules.Add(item2);
 				}
 			}
-			if (newValue.OfType<object>().Any((object p) => p is IVmProcedure))
+			if (newValue.OfType<object>().Any((object p) => p is ISevProcedure))
 			{
 				if (isInit)
 				{
@@ -1143,11 +1143,11 @@ public partial class ProcedureConfigControl : ServiceProvideControl, INotifyProp
 			}
 			if (IsForSingleModulesetMode && DecoratedProcedures.Count > 0)
 			{
-				PropertyChangedEventManager.RemoveHandler(DecoratedProcedures.First() as VmProcedureDecorator, DisplayModuleSetChanged, "DisplayModuleSet");
-				PropertyChangedEventManager.AddHandler(DecoratedProcedures.First() as VmProcedureDecorator, DisplayModuleSetChanged, "DisplayModuleSet");
-				if (SingleModulesetSource != null && (DecoratedProcedures.First() as VmProcedureDecorator).DisplayModuleSet.DecorateSource != SingleModulesetSource)
+				PropertyChangedEventManager.RemoveHandler(DecoratedProcedures.First() as SevProcedureDecorator, DisplayModuleSetChanged, "DisplayModuleSet");
+				PropertyChangedEventManager.AddHandler(DecoratedProcedures.First() as SevProcedureDecorator, DisplayModuleSetChanged, "DisplayModuleSet");
+				if (SingleModulesetSource != null && (DecoratedProcedures.First() as SevProcedureDecorator).DisplayModuleSet.DecorateSource != SingleModulesetSource)
 				{
-					(DecoratedProcedures.First() as VmProcedureDecorator).DisplayModuleSet = new VmGroupDecorator
+					(DecoratedProcedures.First() as SevProcedureDecorator).DisplayModuleSet = new SevGroupDecorator
 					{
 						DecorateSource = SingleModulesetSource
 					};
@@ -1162,16 +1162,16 @@ public partial class ProcedureConfigControl : ServiceProvideControl, INotifyProp
 
 	private void TabControl_Loaded(object sender, RoutedEventArgs e)
 	{
-		if (!((DecoratorSelectedTabItem as IDecorate)?.DecorateSource is IVmProcedure))
+		if (!((DecoratorSelectedTabItem as IDecorate)?.DecorateSource is ISevProcedure))
 		{
 			DecoratorSelectedTabItem = DecoratedProcedures.FirstOrDefault();
 			return;
 		}
-		if ((DecoratorSelectedItem as IDecorate)?.DecorateSource is IVmProcedure)
+		if ((DecoratorSelectedItem as IDecorate)?.DecorateSource is ISevProcedure)
 		{
 			DecoratorSelectedTabItem = DecoratorSelectedItem;
 		}
-		if (DecoratorSelectedItem != DecoratorSelectedTabItem && (DecoratorSelectedItem as IVmModule)?.Root != (DecoratorSelectedTabItem as IDecorate)?.DecorateSource && ((DecoratorSelectedItem as IDecorate)?.DecorateSource as IVmModule)?.Root != (DecoratorSelectedTabItem as IDecorate)?.DecorateSource)
+		if (DecoratorSelectedItem != DecoratorSelectedTabItem && (DecoratorSelectedItem as ISevModule)?.Root != (DecoratorSelectedTabItem as IDecorate)?.DecorateSource && ((DecoratorSelectedItem as IDecorate)?.DecorateSource as ISevModule)?.Root != (DecoratorSelectedTabItem as IDecorate)?.DecorateSource)
 		{
 			DecoratorSelectedItem = DecoratorSelectedTabItem;
 		}
@@ -1214,7 +1214,7 @@ public partial class ProcedureConfigControl : ServiceProvideControl, INotifyProp
 		if (DecoratorSelectedItem != DecoratorSelectedSubTabItem || DecoratorSelectedSubTabItem == null)
 		{
 			DecoratorSelectedItem = null;
-			DecoratorSelectedSubTabItem = ((sender as FrameworkElement).DataContext as VmProcedureDecorator)?.DisplayModuleSet;
+			DecoratorSelectedSubTabItem = ((sender as FrameworkElement).DataContext as SevProcedureDecorator)?.DisplayModuleSet;
 			SelectedItemToSelectedSubTabItem();
 		}
 	}
@@ -1281,7 +1281,7 @@ public partial class ProcedureConfigControl : ServiceProvideControl, INotifyProp
 
 	public long GetBaseHandle()
 	{
-		return (long)VmSolution.Instance.BaseHandle;
+		return (long)SevSolution.Instance.BaseHandle;
 	}
 
 	private void ProcedureConfigControl_Loaded(object sender, RoutedEventArgs e)
@@ -1486,9 +1486,9 @@ public partial class ProcedureConfigControl : ServiceProvideControl, INotifyProp
 		{
 			return;
 		}
-		if (decorate is VmProcedureDecorator vmProcedureDecorator)
+		if (decorate is SevProcedureDecorator sevProcedureDecorator)
 		{
-			if (DecoratorSelectedTabItem == vmProcedureDecorator)
+			if (DecoratorSelectedTabItem == sevProcedureDecorator)
 			{
 				SelectedItemToSelectedTabItem();
 			}
@@ -1509,13 +1509,13 @@ public partial class ProcedureConfigControl : ServiceProvideControl, INotifyProp
 
 	private void VarConfigParamsCommandExecute(object obj)
 	{
-		VmModuleBaseDecorator obj2 = obj as VmModuleBaseDecorator;
+		SevModuleBaseDecorator obj2 = obj as SevModuleBaseDecorator;
 		if (obj2 != null && obj2.IsForbidden)
 		{
 			return;
 		}
-		VmModuleBaseDecorator obj3 = obj as VmModuleBaseDecorator;
-		if ((obj3 == null || obj3.IsLoadFailed != true) && obj is VmModuleSetDecorator vmModuleSetDecorator)
+		SevModuleBaseDecorator obj3 = obj as SevModuleBaseDecorator;
+		if ((obj3 == null || obj3.IsLoadFailed != true) && obj is SevModuleSetDecorator sevModuleSetDecorator)
 		{
 			GlobalVariableDialog globalVariableDialog = new GlobalVariableDialog();
 			if (Application.Current != null)
@@ -1530,7 +1530,7 @@ public partial class ProcedureConfigControl : ServiceProvideControl, INotifyProp
 				};
 			}
 			ElementHost.EnableModelessKeyboardInterop(globalVariableDialog);
-			globalVariableDialog.DecorateSource = vmModuleSetDecorator.LocalVariableModule;
+			globalVariableDialog.DecorateSource = sevModuleSetDecorator.LocalVariableModule;
 			globalVariableDialog.ShowDialog();
 		}
 	}

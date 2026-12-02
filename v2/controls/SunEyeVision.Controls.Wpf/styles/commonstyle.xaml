@@ -1,8 +1,8 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
-<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:commomcontrol="clr-namespace:SunEyeVision.PcUi.Commom;assembly=SunEyeVision.PcUi" xmlns:VMInterface="clr-namespace:SunEyeVision.Controls.Interface;assembly=SunEyeVision.Controls.Interface" xmlns:local="clr-namespace:SunEyeVision.Controls.Wpf">
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:commomcontrol="clr-namespace:SunEyeVision.PcUi.Commom;assembly=SunEyeVision.PcUi" xmlns:SevInterface="clr-namespace:SunEyeVision.Controls.Interface;assembly=SunEyeVision.Controls.Interface" xmlns:local="clr-namespace:SunEyeVision.Controls.Wpf">
   <Style x:Key="SuperImageButtonRunOnceStyle" TargetType="{x:Type Control}">
     <Style.Triggers>
-      <DataTrigger Value="True" Binding="{Binding Path=DecorateSource.(VMInterface:IVMRun.IsRunning)}">
+      <DataTrigger Value="True" Binding="{Binding Path=DecorateSource.(SevInterface:ISevRun.IsRunning)}">
         <Setter Property="IsEnabled" Value="False" />
       </DataTrigger>
       <DataTrigger Value="0" Binding="{Binding DecorateSource.Modules.Count}">
@@ -14,8 +14,8 @@
     <Style.Triggers>
       <MultiDataTrigger>
         <MultiDataTrigger.Conditions>
-          <Condition Value="False" Binding="{Binding Path=DecorateSource.(VMInterface:IVMRun.ContinuousRunEnable)}" />
-          <Condition Value="True" Binding="{Binding Path=DecorateSource.(VMInterface:IVMRun.IsRunning)}" />
+          <Condition Value="False" Binding="{Binding Path=DecorateSource.(SevInterface:ISevRun.ContinuousRunEnable)}" />
+          <Condition Value="True" Binding="{Binding Path=DecorateSource.(SevInterface:ISevRun.IsRunning)}" />
         </MultiDataTrigger.Conditions>
         <Setter Property="IsEnabled" Value="False" />
       </MultiDataTrigger>

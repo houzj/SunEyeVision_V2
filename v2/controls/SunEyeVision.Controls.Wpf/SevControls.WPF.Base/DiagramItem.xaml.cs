@@ -371,7 +371,7 @@ public partial class DiagramItem : ListViewItem, IExtensionItem, IComponentConne
 		foreach (object data in newValue)
 		{
 			Connection connection = new Connection(ItemDiagramPage);
-			connection.DataContext = new VmConnectionDecorator
+			connection.DataContext = new SevConnectionDecorator
 			{
 				ConnectionSource = (DataContext as IDecorate).DecorateSource,
 				DecorateSource = data
@@ -410,7 +410,7 @@ public partial class DiagramItem : ListViewItem, IExtensionItem, IComponentConne
 		}
 		foreach (object data in oldValue)
 		{
-			Connection element = ConnectionPanel.Children.OfType<Connection>().Single((Connection p) => (p.DataContext as VmConnectionDecorator).DecorateSource == data && (p.DataContext as VmConnectionDecorator).ConnectionSource == tempDataContext.DecorateSource);
+			Connection element = ConnectionPanel.Children.OfType<Connection>().Single((Connection p) => (p.DataContext as SevConnectionDecorator).DecorateSource == data && (p.DataContext as SevConnectionDecorator).ConnectionSource == tempDataContext.DecorateSource);
 			ConnectionPanel.Children.Remove(element);
 		}
 	}
@@ -424,7 +424,7 @@ public partial class DiagramItem : ListViewItem, IExtensionItem, IComponentConne
 			num++;
 			FrameworkElement frameworkElement = ConnectionPanel.Children.OfType<FrameworkElement>().Single((FrameworkElement p) => (p.DataContext as IDecorate).DecorateSource == data);
 			int num2 = ConnectionPanel.Children.IndexOf(frameworkElement);
-			frameworkElement.DataContext = new VmConnectionDecorator
+			frameworkElement.DataContext = new SevConnectionDecorator
 			{
 				DecorateSource = decorateSource
 			};
@@ -533,23 +533,23 @@ public partial class DiagramItem : ListViewItem, IExtensionItem, IComponentConne
 	{
 		if (!(DataContext is IDecorate))
 		{
-			if (e.NewValue is IVmProcedure)
+			if (e.NewValue is ISevProcedure)
 			{
-				DataContext = new VmProcedureDecorator
+				DataContext = new SevProcedureDecorator
 				{
 					DecorateSource = e.NewValue
 				};
 			}
-			else if (e.NewValue is IVMGroup)
+			else if (e.NewValue is ISevGroup)
 			{
-				DataContext = new VmGroupDecorator
+				DataContext = new SevGroupDecorator
 				{
 					DecorateSource = e.NewValue
 				};
 			}
 			else
 			{
-				DataContext = new VmModuleDecorator
+				DataContext = new SevModuleDecorator
 				{
 					DecorateSource = e.NewValue
 				};
@@ -558,7 +558,7 @@ public partial class DiagramItem : ListViewItem, IExtensionItem, IComponentConne
 				where p.TargetItem == null
 				select p)
 			{
-				if (item.DataContext is VmConnectionDecorator vmConnectionDecorator && vmConnectionDecorator.DecorateSource == e.NewValue)
+				if (item.DataContext is SevConnectionDecorator sevConnectionDecorator && sevConnectionDecorator.DecorateSource == e.NewValue)
 				{
 					item.TargetItem = this;
 				}
@@ -573,7 +573,7 @@ public partial class DiagramItem : ListViewItem, IExtensionItem, IComponentConne
 
 	private void ReplaceCurBox()
 	{
-		DiagramItem diagramItem = ItemDiagramPage.CurBoxOfItems?.FirstOrDefault((DiagramItem x) => x?.ToolTip?.ToString() == (tempDataContext as VmModuleBaseDecorator)?.Name);
+		DiagramItem diagramItem = ItemDiagramPage.CurBoxOfItems?.FirstOrDefault((DiagramItem x) => x?.ToolTip?.ToString() == (tempDataContext as SevModuleBaseDecorator)?.Name);
 		if (diagramItem != null)
 		{
 			ItemDiagramPage.CurBoxOfItems?.Remove(diagramItem);

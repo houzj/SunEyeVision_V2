@@ -47,12 +47,12 @@ public class CameraDeviceTypeHelper
 		try
 		{
 			XmlDocument xmlDocument = new XmlDocument();
-			string path = GetVMInstallPath() + "mylibs\\Librarys.Config";
+			string path = GetSevInstallPath() + "mylibs\\Librarys.Config";
 			string[] array = File.ReadAllLines(path);
 			string text3 = array[array.Length - 1];
 			string[] array2 = text3.Split('.');
 			string text4 = array2[0];
-			text2 = GetVMInstallPath() + text4 + ".cfg";
+			text2 = GetSevInstallPath() + text4 + ".cfg";
 			xmlDocument.Load(text2);
 			XmlNode xmlNode = xmlDocument.SelectSingleNode("SunEyeVisionCfgRoot/IsShowIKCamera");
 			text = xmlNode.InnerText;
@@ -70,7 +70,7 @@ public class CameraDeviceTypeHelper
 	/// 原件按 AssemblyFoldersEx\VisionMaster 与卸载信息注册表定位安装路径，机器上装有原厂时会静默指向原厂目录；
 	/// 本产品只认自身安装目录，口径与 CurrentPathHelper 一致。
 	/// </summary>
-	private static string GetVMInstallPath()
+	private static string GetSevInstallPath()
 	{
 		string path = AppContext.BaseDirectory;
 		return path.EndsWith("\\") ? path : path + "\\";

@@ -13,7 +13,7 @@ public class ProcedureResult : CModuleResultBase
 	/// </summary>
 	private uint m_nModuleId;
 
-	private VmModule moduTool;
+	private SevModule moduTool;
 
 	private DynamicOutput dynamicOutput;
 
@@ -90,7 +90,7 @@ public class ProcedureResult : CModuleResultBase
 	/// <summary>
 	/// CH: 构造函数 | EN: Constructor
 	/// </summary>
-	public ProcedureResult(uint nModuId, VmModule ModuTool)
+	public ProcedureResult(uint nModuId, SevModule ModuTool)
 	{
 		m_nModuleId = nModuId;
 		moduTool = ModuTool;
@@ -265,7 +265,7 @@ public class ProcedureResult : CModuleResultBase
 	/// 获取所有输出名称信息（CONTOURPOINTS、POINTSET、小写的image,这三种类型不支持）
 	/// </summary>
 	/// <returns></returns>
-	public List<VmDynamicIODefine.IoNameInfo> GetAllOutputNameInfo()
+	public List<SevDynamicIODefine.IoNameInfo> GetAllOutputNameInfo()
 	{
 		return dynamicOutput?.GetAllOutputNameInfo();
 	}

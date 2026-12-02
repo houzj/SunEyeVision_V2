@@ -285,15 +285,15 @@ public partial class SquareArea : UserControl, IArea, INotifyPropertyChanged, IC
 
 	private void ChangeTX()
 	{
-		if (Container is SevPolygon hikPolygon)
+		if (Container is SevPolygon sevPolygon)
 		{
-			X = ((double)TX + 0.5) * hikPolygon.owner.Radio - hikPolygon.OriginPoint.X;
-			hikPolygon.polygon.Points[Index] = new Point(X, Y);
+			X = ((double)TX + 0.5) * sevPolygon.owner.Radio - sevPolygon.OriginPoint.X;
+			sevPolygon.polygon.Points[Index] = new Point(X, Y);
 		}
-		if (Container is SevPath hikPath)
+		if (Container is SevPath sevPath)
 		{
-			X = ((double)TX + 0.5) * hikPath.owner.Radio - hikPath.OriginPoint.X;
-			hikPath.Path.Points[Index] = new Point(X, Y);
+			X = ((double)TX + 0.5) * sevPath.owner.Radio - sevPath.OriginPoint.X;
+			sevPath.Path.Points[Index] = new Point(X, Y);
 		}
 	}
 
@@ -304,15 +304,15 @@ public partial class SquareArea : UserControl, IArea, INotifyPropertyChanged, IC
 
 	private void ChangeTY()
 	{
-		if (Container is SevPolygon hikPolygon)
+		if (Container is SevPolygon sevPolygon)
 		{
-			Y = ((double)TY + 0.5) * hikPolygon.owner.Radio - hikPolygon.OriginPoint.Y;
-			hikPolygon.polygon.Points[Index] = new Point(X, Y);
+			Y = ((double)TY + 0.5) * sevPolygon.owner.Radio - sevPolygon.OriginPoint.Y;
+			sevPolygon.polygon.Points[Index] = new Point(X, Y);
 		}
-		if (Container is SevPath hikPath)
+		if (Container is SevPath sevPath)
 		{
-			Y = ((double)TY + 0.5) * hikPath.owner.Radio - hikPath.OriginPoint.Y;
-			hikPath.Path.Points[Index] = new Point(X, Y);
+			Y = ((double)TY + 0.5) * sevPath.owner.Radio - sevPath.OriginPoint.Y;
+			sevPath.Path.Points[Index] = new Point(X, Y);
 		}
 	}
 
@@ -328,13 +328,13 @@ public partial class SquareArea : UserControl, IArea, INotifyPropertyChanged, IC
 		{
 			SetValue(Canvas.LeftProperty, num);
 		}
-		if (Container is SevPolygon hikPolygon)
+		if (Container is SevPolygon sevPolygon)
 		{
-			TX = (float)((X + hikPolygon.OriginPoint.X) / hikPolygon.owner.Radio - 0.5);
+			TX = (float)((X + sevPolygon.OriginPoint.X) / sevPolygon.owner.Radio - 0.5);
 		}
-		if (Container is SevPath hikPath)
+		if (Container is SevPath sevPath)
 		{
-			TX = (float)((X + hikPath.OriginPoint.X) / hikPath.owner.Radio - 0.5);
+			TX = (float)((X + sevPath.OriginPoint.X) / sevPath.owner.Radio - 0.5);
 		}
 	}
 
@@ -350,13 +350,13 @@ public partial class SquareArea : UserControl, IArea, INotifyPropertyChanged, IC
 		{
 			SetValue(Canvas.TopProperty, num);
 		}
-		if (Container is SevPolygon hikPolygon)
+		if (Container is SevPolygon sevPolygon)
 		{
-			TY = (float)((Y + hikPolygon.OriginPoint.Y) / hikPolygon.owner.Radio - 0.5);
+			TY = (float)((Y + sevPolygon.OriginPoint.Y) / sevPolygon.owner.Radio - 0.5);
 		}
-		if (Container is SevPath hikPath)
+		if (Container is SevPath sevPath)
 		{
-			TY = (float)((Y + hikPath.OriginPoint.Y) / hikPath.owner.Radio - 0.5);
+			TY = (float)((Y + sevPath.OriginPoint.Y) / sevPath.owner.Radio - 0.5);
 		}
 	}
 

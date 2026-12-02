@@ -76,11 +76,6 @@ public partial class GuideWindow : BaseWindow, IComponentConnector
 		{
 			LearnStr = AppLocalizationService.GetLang("Learn use") + PlatformIdentity.ProductName.ToUpperInvariant();
 		}
-		BitmapImage bitmapImage = new BitmapImage();
-		bitmapImage.BeginInit();
-		bitmapImage.UriSource = new Uri(AppDomain.CurrentDomain.BaseDirectory + "Resources\\guide_logo.png", UriKind.RelativeOrAbsolute);
-		bitmapImage.EndInit();
-		titleLogo.Source = bitmapImage;
 		if (appData.IsHideLogo)
 		{
 			titleLogo.Visibility = Visibility.Collapsed;

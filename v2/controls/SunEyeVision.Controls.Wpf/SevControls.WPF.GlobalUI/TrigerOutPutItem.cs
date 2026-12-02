@@ -258,7 +258,7 @@ public class TrigerOutPutItem : NotifyPropertyChangedBase, IParent
 				};
 				if (!GlobalTriggerConfig.CacheTabRoot.ContainsKey(item.ModuleID))
 				{
-					AlgorithmTabRoot value = new AlgorithmTabRoot(VmSolution.Instance.GetModuleByID((uint)item.ModuleID)?.Params);
+					AlgorithmTabRoot value = new AlgorithmTabRoot(SevSolution.Instance.GetModuleByID((uint)item.ModuleID)?.Params);
 					GlobalTriggerConfig.CacheTabRoot.Add(item.ModuleID, value);
 				}
 				runParamsBaseNode.TargetObject = GlobalTriggerConfig.CacheTabRoot[item.ModuleID].FindBaseNodeByName(item.ParamName) as NameValueItem;
@@ -322,12 +322,12 @@ public class TrigerOutPutItem : NotifyPropertyChangedBase, IParent
 				{
 					OutputEnabled = true
 				};
-				VmIO vmIO = VmSolution.Instance.GetModuleByID((uint)item.ModuleID)?.Inputs[item.ParamName];
-				if (vmIO != null)
+				SevIO sevIO = SevSolution.Instance.GetModuleByID((uint)item.ModuleID)?.Inputs[item.ParamName];
+				if (sevIO != null)
 				{
 					runParamsBaseNode.TargetObject = new DynamicIO
 					{
-						IoDataSource = vmIO
+						IoDataSource = sevIO
 					};
 					if (runParamsBaseNode.TargetObject != null)
 					{

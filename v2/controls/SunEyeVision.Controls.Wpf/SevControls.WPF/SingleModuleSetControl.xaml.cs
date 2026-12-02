@@ -16,7 +16,7 @@ namespace SunEyeVision.Controls.Wpf;
 /// </summary>
 public partial class SingleModuleSetControl : ServiceProvideControl, IComponentConnector
 {
-	public static readonly DependencyProperty ModuleSourceProperty = DependencyProperty.Register("ModuleSource", typeof(IVmModuleSet), typeof(SingleModuleSetControl), new PropertyMetadata(null, OnModuleSourceChanged));
+	public static readonly DependencyProperty ModuleSourceProperty = DependencyProperty.Register("ModuleSource", typeof(ISevModuleSet), typeof(SingleModuleSetControl), new PropertyMetadata(null, OnModuleSourceChanged));
 
 	public static readonly DependencyProperty SelectedItemProperty = DependencyProperty.Register("SelectedItem", typeof(object), typeof(SingleModuleSetControl), new PropertyMetadata(null));
 
@@ -32,11 +32,11 @@ public partial class SingleModuleSetControl : ServiceProvideControl, IComponentC
 	/// <summary>
 	/// 数据源模块
 	/// </summary>
-	public IVmModuleSet ModuleSource
+	public ISevModuleSet ModuleSource
 	{
 		get
 		{
-			return (IVmModuleSet)GetValue(ModuleSourceProperty);
+			return (ISevModuleSet)GetValue(ModuleSourceProperty);
 		}
 		set
 		{
@@ -89,18 +89,18 @@ public partial class SingleModuleSetControl : ServiceProvideControl, IComponentC
 	private static void OnModuleSourceChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
 	{
 		SingleModuleSetControl singleModuleSetControl = d as SingleModuleSetControl;
-		IVmModuleSet vmModuleSet = e.OldValue as IVmModuleSet;
-		IVmModuleSet vmModuleSet2 = e.NewValue as IVmModuleSet;
+		ISevModuleSet sevModuleSet = e.OldValue as ISevModuleSet;
+		ISevModuleSet sevModuleSet2 = e.NewValue as ISevModuleSet;
 		if (singleModuleSetControl != null)
 		{
-			if (vmModuleSet != null)
+			if (sevModuleSet != null)
 			{
 				singleModuleSetControl.SingleCollection.Clear();
 			}
-			if (vmModuleSet2 != null)
+			if (sevModuleSet2 != null)
 			{
 				singleModuleSetControl.SingleCollection.Clear();
-				singleModuleSetControl.SingleCollection.Add(vmModuleSet2.GetParent<IVmProcedure>());
+				singleModuleSetControl.SingleCollection.Add(sevModuleSet2.GetParent<ISevProcedure>());
 			}
 		}
 	}

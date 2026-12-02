@@ -309,11 +309,11 @@ public partial class SaveFileDialog : BaseWindow, IComponentConnector
 		if (nameEditWindow.ShowDialog() == true)
 		{
 			string text = targetDirectory.Parent.GetFullPath() + nameEditWindow.FileName;
-			if (!ServerSDKAPI.FtpCheckFileName(CVmObjectBase.mhandle, text))
+			if (!ServerSDKAPI.FtpCheckFileName(CSevObjectBase.mhandle, text))
 			{
 				MessageBox.Show("名字重复");
 			}
-			else if (!ServerSDKAPI.FtpRename(CVmObjectBase.mhandle, fullPath, text))
+			else if (!ServerSDKAPI.FtpRename(CSevObjectBase.mhandle, fullPath, text))
 			{
 				MessageBox.Show("重命名失败");
 			}
@@ -329,7 +329,7 @@ public partial class SaveFileDialog : BaseWindow, IComponentConnector
 		if (targetDirectory != null)
 		{
 			string fullPath = targetDirectory.GetFullPath();
-			if (!ServerSDKAPI.FtpRemoveDir(CVmObjectBase.mhandle, fullPath))
+			if (!ServerSDKAPI.FtpRemoveDir(CSevObjectBase.mhandle, fullPath))
 			{
 				MessageBox.Show("删除失败");
 			}
@@ -351,11 +351,11 @@ public partial class SaveFileDialog : BaseWindow, IComponentConnector
 		{
 			string fileName = nameEditWindow.FileName;
 			string text = targetDirectory.GetFullPath() + fileName;
-			if (!ServerSDKAPI.FtpCheckFileName(CVmObjectBase.mhandle, text))
+			if (!ServerSDKAPI.FtpCheckFileName(CSevObjectBase.mhandle, text))
 			{
 				MessageBox.Show("文件已存在");
 			}
-			else if (!ServerSDKAPI.FtpCreatDir(CVmObjectBase.mhandle, text))
+			else if (!ServerSDKAPI.FtpCreatDir(CSevObjectBase.mhandle, text))
 			{
 				MessageBox.Show("添加失败");
 			}
@@ -380,7 +380,7 @@ public partial class SaveFileDialog : BaseWindow, IComponentConnector
 			{
 				text += extension;
 			}
-			if (ServerSDKAPI.FtpCheckFileName(CVmObjectBase.mhandle, text) || MessageBox.Show(AppLocalizationService.GetLang("是否覆盖存储？"), "", MessageBoxButton.YesNo) == MessageBoxResult.Yes)
+			if (ServerSDKAPI.FtpCheckFileName(CSevObjectBase.mhandle, text) || MessageBox.Show(AppLocalizationService.GetLang("是否覆盖存储？"), "", MessageBoxButton.YesNo) == MessageBoxResult.Yes)
 			{
 				FilePath = "/root/vmtempfiles/ftp" + text;
 				DialogResult = true;

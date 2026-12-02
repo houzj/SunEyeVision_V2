@@ -1,5 +1,5 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
-<Control x:Class="SunEyeVision.Controls.Wpf.Base.StatusBar" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" xmlns:d="http://schemas.microsoft.com/expression/blend/2008" xmlns:local="clr-namespace:SunEyeVision.Controls.Wpf.Base" xmlns:dataForUI="clr-namespace:SunEyeVision.Controls.Wpf.DataForUI" xmlns:Lang="clr-namespace:SunEyeVision.Localization;assembly=SunEyeVision.Localization" xmlns:Color="clr-namespace:SunEyeVision.ColorTheme;assembly=SunEyeVision.ColorTheme" xmlns:VMInterface="clr-namespace:SunEyeVision.Controls.Interface;assembly=SunEyeVision.Controls.Interface">
+<Control x:Class="SunEyeVision.Controls.Wpf.Base.StatusBar" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" xmlns:d="http://schemas.microsoft.com/expression/blend/2008" xmlns:local="clr-namespace:SunEyeVision.Controls.Wpf.Base" xmlns:dataForUI="clr-namespace:SunEyeVision.Controls.Wpf.DataForUI" xmlns:Lang="clr-namespace:SunEyeVision.Localization;assembly=SunEyeVision.Localization" xmlns:Color="clr-namespace:SunEyeVision.ColorTheme;assembly=SunEyeVision.ColorTheme" xmlns:SevInterface="clr-namespace:SunEyeVision.Controls.Interface;assembly=SunEyeVision.Controls.Interface">
   <FrameworkElement.Resources>
     <ResourceDictionary>
       <ResourceDictionary.MergedDictionaries>
@@ -151,7 +151,7 @@
                       <Setter Property="ContentTemplate" Value="{StaticResource ProcessTimeTemplate}" />
                       <Setter Property="Content" Value="{Binding SelectedItem, RelativeSource={RelativeSource AncestorType=local:StatusBar}}" />
                     </DataTrigger>
-                    <DataTrigger Value="false" Binding="{Binding Path=SelectedItemSource.(VMInterface:IVMRun.RunEnable), RelativeSource={RelativeSource Mode=FindAncestor, AncestorType=local:StatusBar}}">
+                    <DataTrigger Value="false" Binding="{Binding Path=SelectedItemSource.(SevInterface:ISevRun.RunEnable), RelativeSource={RelativeSource Mode=FindAncestor, AncestorType=local:StatusBar}}">
                       <Setter Property="Content" Value="{x:Null}" />
                       <Setter Property="ContentTemplate" Value="{x:Null}" />
                     </DataTrigger>

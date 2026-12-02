@@ -26,7 +26,7 @@ public partial class ParamsConfigWithResultViewControl : BaseWindow, IComponentC
 	/// </summary>
 	public static readonly DependencyProperty IsParamsEditStateProperty = DependencyProperty.Register("IsParamsEditState", typeof(bool), typeof(ParamsConfigWithResultViewControl), new PropertyMetadata(true));
 
-	public static readonly DependencyProperty ModuleSourceProperty = DependencyProperty.Register("ModuleSource", typeof(IVmModule), typeof(ParamsConfigWithResultViewControl), new PropertyMetadata(null, OnModuleSourceChanged));
+	public static readonly DependencyProperty ModuleSourceProperty = DependencyProperty.Register("ModuleSource", typeof(ISevModule), typeof(ParamsConfigWithResultViewControl), new PropertyMetadata(null, OnModuleSourceChanged));
 
 	public static readonly DependencyProperty ParamsConfigProperty = DependencyProperty.Register("ParamsConfigSource", typeof(IParamsConfig), typeof(ParamsConfigWithResultViewControl), new PropertyMetadata(null));
 
@@ -60,11 +60,11 @@ public partial class ParamsConfigWithResultViewControl : BaseWindow, IComponentC
 	/// <summary>
 	/// 数据源模块
 	/// </summary>
-	public IVmModule ModuleSource
+	public ISevModule ModuleSource
 	{
 		get
 		{
-			return (IVmModule)GetValue(ModuleSourceProperty);
+			return (ISevModule)GetValue(ModuleSourceProperty);
 		}
 		set
 		{
@@ -175,9 +175,9 @@ public partial class ParamsConfigWithResultViewControl : BaseWindow, IComponentC
 	{
 		if (ParamsConfig.DataContext is AlgorithmTabRoot algorithmTabRoot)
 		{
-			if (((IVmSolution)VmSolution.Instance).IsContinuousSelfExecute)
+			if (((ISevSolution)SevSolution.Instance).IsContinuousSelfExecute)
 			{
-				((IVmSolution)VmSolution.Instance).IsContinuousSelfExecute = false;
+				((ISevSolution)SevSolution.Instance).IsContinuousSelfExecute = false;
 			}
 			algorithmTabRoot.Dispose();
 		}
@@ -189,8 +189,8 @@ public partial class ParamsConfigWithResultViewControl : BaseWindow, IComponentC
 	/// <returns></returns>
 	public long GetBaseHandle()
 	{
-		TempVmSolution.Init();
-		return (long)VmSolution.Instance.BaseHandle;
+		TempSevSolution.Init();
+		return (long)SevSolution.Instance.BaseHandle;
 	}
 
 	/// <summary>
@@ -199,13 +199,13 @@ public partial class ParamsConfigWithResultViewControl : BaseWindow, IComponentC
 	/// <param name="shape"></param>
 	public IntPtr ImportSol(string path, string password)
 	{
-		VmSolution.Import(path, password);
-		return VmSolution.Instance.BaseHandle;
+		SevSolution.Import(path, password);
+		return SevSolution.Instance.BaseHandle;
 	}
 
 	public void BindParamById(uint Id)
 	{
-		VmModule moduleByID = VmSolution.Instance.GetModuleByID(Id);
+		SevModule moduleByID = SevSolution.Instance.GetModuleByID(Id);
 		if (moduleByID != null)
 		{
 			ModuleSource = moduleByID;

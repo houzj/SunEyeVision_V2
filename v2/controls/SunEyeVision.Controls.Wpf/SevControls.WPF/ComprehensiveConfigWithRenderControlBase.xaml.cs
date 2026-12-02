@@ -27,7 +27,7 @@ namespace SunEyeVision.Controls.Wpf;
 /// </summary>
 public partial class ComprehensiveConfigWithRenderControlBase : UserControl, IComponentConnector
 {
-	public static readonly DependencyProperty SolutionSourceProperty = DependencyProperty.Register("SolutionSource", typeof(IVmModule), typeof(ComprehensiveConfigWithRenderControlBase), new PropertyMetadata(null, OnSolutionSourceChanged));
+	public static readonly DependencyProperty SolutionSourceProperty = DependencyProperty.Register("SolutionSource", typeof(ISevModule), typeof(ComprehensiveConfigWithRenderControlBase), new PropertyMetadata(null, OnSolutionSourceChanged));
 
 	public static readonly DependencyProperty ParamsConfigProperty = DependencyProperty.Register("ParamsConfigSource", typeof(IParamsConfig), typeof(ComprehensiveConfigWithRenderControlBase), new PropertyMetadata(null));
 
@@ -44,11 +44,11 @@ public partial class ComprehensiveConfigWithRenderControlBase : UserControl, ICo
 	/// <summary>
 	/// 数据源模块
 	/// </summary>
-	public IVmModule SolutionSource
+	public ISevModule SolutionSource
 	{
 		get
 		{
-			return (IVmModule)GetValue(SolutionSourceProperty);
+			return (ISevModule)GetValue(SolutionSourceProperty);
 		}
 		set
 		{
@@ -179,9 +179,9 @@ public partial class ComprehensiveConfigWithRenderControlBase : UserControl, ICo
 
 	private void DeInit()
 	{
-		if (ParamsConfig.DataContext is AlgorithmTabRoot && ((IVmSolution)VmSolution.Instance).IsContinuousSelfExecute)
+		if (ParamsConfig.DataContext is AlgorithmTabRoot && ((ISevSolution)SevSolution.Instance).IsContinuousSelfExecute)
 		{
-			((IVmSolution)VmSolution.Instance).IsContinuousSelfExecute = false;
+			((ISevSolution)SevSolution.Instance).IsContinuousSelfExecute = false;
 		}
 	}
 
@@ -191,8 +191,8 @@ public partial class ComprehensiveConfigWithRenderControlBase : UserControl, ICo
 	/// <returns></returns>
 	public long GetBaseHandle()
 	{
-		TempVmSolution.Init();
-		return (long)VmSolution.Instance.BaseHandle;
+		TempSevSolution.Init();
+		return (long)SevSolution.Instance.BaseHandle;
 	}
 
 	public List<string> GetParamTabNames()
@@ -209,7 +209,7 @@ public partial class ComprehensiveConfigWithRenderControlBase : UserControl, ICo
 		catch (Exception ex)
 		{
 			LogHelper.Error(ex.Message + ex.StackTrace);
-			VmException ex2 = new VmException(-536870911);
+			SevCoreException ex2 = new SevCoreException(-536870911);
 			throw ex2;
 		}
 		return result;
@@ -226,7 +226,7 @@ public partial class ComprehensiveConfigWithRenderControlBase : UserControl, ICo
 			catch (Exception ex)
 			{
 				LogHelper.Error(ex.Message + ex.StackTrace);
-				VmException ex2 = new VmException(-536870911);
+				SevCoreException ex2 = new SevCoreException(-536870911);
 				throw ex2;
 			}
 		});
@@ -283,7 +283,7 @@ public partial class ComprehensiveConfigWithRenderControlBase : UserControl, ICo
 	/// </summary>
 	public void BindingComprehensiveConfig()
 	{
-		SolutionSource = VmSolution.Instance;
+		SolutionSource = SevSolution.Instance;
 	}
 
 	/// <summary>

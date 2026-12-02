@@ -90,7 +90,7 @@ public class AppData
 	{
 		get
 		{
-			string text = GetVersionInfo("VM");
+			string text = GetVersionInfo("Sev");
 			if (string.IsNullOrEmpty(text))
 			{
 				if (IsUseCustomVersion)
@@ -149,7 +149,7 @@ public class AppData
 	public string GetVersionInfo(string key)
 	{
 		string text = "";
-		string text2 = Path.Combine(GetCurrentVMPath(), AppDataFactory.Instance().VersionCfg);
+		string text2 = Path.Combine(GetCurrentSevPath(), AppDataFactory.Instance().VersionCfg);
 		if (File.Exists(text2))
 		{
 			XElement xElement = (from x in XDocument.Load(text2).Root.Elements()
@@ -167,7 +167,7 @@ public class AppData
 		return text;
 	}
 
-	public string GetCurrentVMPath()
+	public string GetCurrentSevPath()
 	{
 		string text = CurrentPathHelper.Instance.GetCurrentPath();
 		if (text != AppDomain.CurrentDomain.BaseDirectory && Directory.Exists(text))

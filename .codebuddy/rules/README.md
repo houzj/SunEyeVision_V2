@@ -13,11 +13,11 @@ provider:
 ├── 01-coding-standards/
 │   ├── property-notification.mdc     # rule-001 属性更改通知
 │   ├── naming-conventions.mdc        # rule-002 命名规范
+│   ├── neutral-naming.mdc            # rule-026 命名中立（禁 Hik/VM/Vm/VisionMaster）
 │   ├── logging-system.mdc            # rule-003 日志系统
 │   ├── file-encoding.mdc             # rule-013 文件编码
 │   ├── halcon-operator-usage.mdc     # rule-014 Halcon 算子调用
-│   ├── no-silent-fallback.mdc        # rule-015 禁止兜底回退
-│   ├── data-driven-first.mdc         # rule-016 数据驱动优先
+│   ├── no-silent-fallback.mdc        # rule-015 禁止兜底回退│   ├── data-driven-first.mdc         # rule-016 数据驱动优先
 │   ├── gitignore-file-reading.mdc    # rule-017 gitignore 屏蔽目录读取规范
 │   ├── skill-priority.mdc            # rule-018 Skill 优先级与选择规范
 │   └── version-single-source.mdc     # rule-022 版本号单一真源
@@ -63,5 +63,6 @@ provider:
 | 020 | 计划任务归类 | 按语义归类提交，不依赖 hook 机械匹配 |
 | 021 | 双 AI 协作边界 | 同一目录单写者；禁区（执行链/SDK/主题/插件加载/发布）停止并转交 Codex；任务卡必读必更；代执行需明示 |
 | 022 | 版本号单一真源 | 版本只写 `version.json`；禁止硬编码版本号；发布必须走 `Pack-Release.ps1`；方案格式版本与产品版本解耦；界面读 `AppVersionInfo` |
+| 026 | 命名中立 | 目录/文件/命名空间/类型/成员/资源键/配置项/进程服务名禁止出现 `VisionMaster`、`Hik`、`VM`/`Vm`/`vm`；统一 `Sev` 或 `SunEyeVision`；迁移前先改名；仅原厂数据契约与证据注释例外 |
 | 024 | 验证成本纪律 | 改动中只跑 `--filter "Tool=X"` 定向；共享层改动同样只跑定向，**不构成全量理由**；全量仅在用户要求/发布前/契约或序列化边界/合并集成时跑；构建与测试不并发；大批失败先排除载荷过期假象 |
 | 025 | 对话任务列表 | 多步骤计划必须拆成会话任务并建卡；六个时刻回填状态；对话首贴全表、进展只报增量、收尾给终态表与未完成/未验证分列；只写文档不算执行 |

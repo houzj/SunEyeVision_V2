@@ -98,8 +98,8 @@ public class StringConfig : BridgeItemBase
 
 	private void IndexClickCommandExecute(ObjectEventArgs e)
 	{
-		VmIO vmIO;
-		if ((vmIO = e.Param as VmIO) == null)
+		SevIO sevIO;
+		if ((sevIO = e.Param as SevIO) == null)
 		{
 			return;
 		}
@@ -115,7 +115,7 @@ public class StringConfig : BridgeItemBase
 					int num2 = curSelectionStart + text.Substring(curSelectionStart).IndexOf('}');
 					text = text.Remove(num, num2 - num);
 					curSelectionStart = num;
-					string modulePathName = vmIO.ModulePathName;
+					string modulePathName = sevIO.ModulePathName;
 					ItemsHelper.SetBindingProperty(this, BindingPathA, text.Insert(curSelectionStart, modulePathName));
 				}
 				else

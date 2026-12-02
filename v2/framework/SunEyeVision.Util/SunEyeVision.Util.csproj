@@ -30,4 +30,13 @@
     <Compile Remove="Sev.Util.Model\SerializationUnit.cs" />
     <Compile Remove="Sev.Util.Serialize\BinSerializer.cs" />
   </ItemGroup>
+  <ItemGroup>
+    <!-- WinForms 窗体资源：ComponentResourceManager(typeof(...)) 按类型全名查找，必须显式指定逻辑名 -->
+    <EmbeddedResource Update="ReflectionExplore.resx">
+      <LogicalName>SunEyeVision.Util.Reflection.ReflectionExplore.resources</LogicalName>
+    </EmbeddedResource>
+    <EmbeddedResource Update="CryptForm.resx">
+      <LogicalName>SunEyeVision.Util.Security.UI.CryptForm.resources</LogicalName>
+    </EmbeddedResource>
+  </ItemGroup>
 </Project>

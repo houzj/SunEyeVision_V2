@@ -60,11 +60,11 @@ public partial class SoftwareSetDlg : BaseWindow, IComponentConnector
 		}
 		catch (Exception ex)
 		{
-			VmException vmException = VmSolution.GetVmException(ex);
-			if (vmException != null)
+			SevCoreException sevException = SevSolution.GetSevException(ex);
+			if (sevException != null)
 			{
-				SevMessageBox.Show(vmException.errorMessage, MessageIcons.Error);
-				LogHelper.Error(vmException.errorCode + vmException.errorMessage);
+				SevMessageBox.Show(sevException.errorMessage, MessageIcons.Error);
+				LogHelper.Error(sevException.errorCode + sevException.errorMessage);
 			}
 			else
 			{
@@ -117,7 +117,7 @@ public partial class SoftwareSetDlg : BaseWindow, IComponentConnector
 			rbt_accessset.IsChecked = true;
 			break;
 		case "itemvmset":
-			rbt_vmset.IsChecked = true;
+			rbt_sevset.IsChecked = true;
 			break;
 		case "itemsolset":
 			rbt_solset.IsChecked = true;

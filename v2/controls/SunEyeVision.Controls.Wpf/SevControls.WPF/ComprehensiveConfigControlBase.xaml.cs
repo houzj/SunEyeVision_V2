@@ -135,7 +135,7 @@ public partial class ComprehensiveConfigControlBase : Control, IComponentConnect
 	{
 		get
 		{
-			if (CVmObjectBase.GetIsSDKMode())
+			if (CSevObjectBase.GetIsSDKMode())
 			{
 				return false;
 			}
@@ -269,9 +269,9 @@ public partial class ComprehensiveConfigControlBase : Control, IComponentConnect
 				algorithmTabRoot2.CustomTabWidth = algorithmTabRoot2.CustomTabCHWidth;
 			}
 			algorithmTabRoot2.DoIniter();
-			if (Window.GetWindow(comprehensiveConfigControlBase) is BaseWindow || !CVmObjectBase.GetIsSDKMode())
+			if (Window.GetWindow(comprehensiveConfigControlBase) is BaseWindow || !CSevObjectBase.GetIsSDKMode())
 			{
-				algorithmTabRoot2.IsSubscribeInWindow = ((IVmSolution)VmSolution.Instance)?.IsSubscribeInWindow ?? false;
+				algorithmTabRoot2.IsSubscribeInWindow = ((ISevSolution)SevSolution.Instance)?.IsSubscribeInWindow ?? false;
 			}
 			algorithmTabRoot2.GetItemsValueUnit();
 			comprehensiveConfigControlBase.DataContext = algorithmTabRoot2;
@@ -321,7 +321,7 @@ public partial class ComprehensiveConfigControlBase : Control, IComponentConnect
 		catch (Exception ex)
 		{
 			LogHelper.Error(ex.Message + ex.StackTrace);
-			VmException ex2 = new VmException(-536870911);
+			SevCoreException ex2 = new SevCoreException(-536870911);
 			throw ex2;
 		}
 		return result;
@@ -338,7 +338,7 @@ public partial class ComprehensiveConfigControlBase : Control, IComponentConnect
 			catch (Exception ex)
 			{
 				LogHelper.Error(ex.Message + ex.StackTrace);
-				VmException ex2 = new VmException(-536870911);
+				SevCoreException ex2 = new SevCoreException(-536870911);
 				throw ex2;
 			}
 		});
@@ -386,9 +386,9 @@ public partial class ComprehensiveConfigControlBase : Control, IComponentConnect
 	{
 		if (DataContext is AlgorithmTabRoot algorithmTabRoot)
 		{
-			if (((IVmSolution)VmSolution.Instance).IsContinuousSelfExecute)
+			if (((ISevSolution)SevSolution.Instance).IsContinuousSelfExecute)
 			{
-				((IVmSolution)VmSolution.Instance).IsContinuousSelfExecute = false;
+				((ISevSolution)SevSolution.Instance).IsContinuousSelfExecute = false;
 			}
 			FunctionCameraManager.UnRegister("GetLight");
 			FunctionCameraManager.UnRegister("DeleteLight");
@@ -416,11 +416,11 @@ public partial class ComprehensiveConfigControlBase : Control, IComponentConnect
 	/// </summary>
 	private void LoadModuleControlDLL(IParamsConfig paramsConfig)
 	{
-		if (!((paramsConfig as IParent)?.Parent is IVmModule vmModule))
+		if (!((paramsConfig as IParent)?.Parent is ISevModule sevModule))
 		{
 			return;
 		}
-		string moduleName = vmModule.ModuleTypeName;
+		string moduleName = sevModule.ModuleTypeName;
 		Assembly assembly = AppDomain.CurrentDomain.GetAssemblies().FirstOrDefault((Assembly p) => string.Equals(p.GetName().Name, moduleName + "Control"));
 		if (!(assembly == null))
 		{
@@ -485,8 +485,8 @@ public partial class ComprehensiveConfigControlBase : Control, IComponentConnect
 	/// <returns></returns>
 	public long GetBaseHandle()
 	{
-		TempVmSolution.Init();
-		return (long)VmSolution.Instance.BaseHandle;
+		TempSevSolution.Init();
+		return (long)SevSolution.Instance.BaseHandle;
 	}
 
 	/// <summary>
@@ -495,11 +495,11 @@ public partial class ComprehensiveConfigControlBase : Control, IComponentConnect
 	/// <param name="shape"></param>
 	public IntPtr ImportIndependentGroup(string path, string password)
 	{
-		IMVSGroup iMVSGroup = VmSolution.LoadIndependentGroup(path, password);
+		IMVSGroup iMVSGroup = SevSolution.LoadIndependentGroup(path, password);
 		ParamsConfig = iMVSGroup.Params;
 		_independentGro = default;
 		_independentGro.nId = iMVSGroup.ID;
-		_independentGro.pHandle = VmSolution.Instance.BaseHandle;
+		_independentGro.pHandle = SevSolution.Instance.BaseHandle;
 		if (IntPtr.Zero == groupInfoPtr)
 		{
 			groupInfoPtr = Marshal.AllocCoTaskMem(Marshal.SizeOf(_independentGro));
@@ -516,9 +516,9 @@ public partial class ComprehensiveConfigControlBase : Control, IComponentConnect
 		string moduleName = "IMVSGroup";
 		Assembly assembly = AppDomain.CurrentDomain.GetAssemblies().FirstOrDefault((Assembly p) => string.Equals(p.GetName().Name, moduleName + "Cs"));
 		string text = string.Empty;
-		if (VmSolution.ModulePathList.Keys.Contains(moduleName))
+		if (SevSolution.ModulePathList.Keys.Contains(moduleName))
 		{
-			text = VmSolution.ModulePathList[moduleName];
+			text = SevSolution.ModulePathList[moduleName];
 		}
 		else
 		{
@@ -530,7 +530,7 @@ public partial class ComprehensiveConfigControlBase : Control, IComponentConnect
 					select p.Name).Contains(moduleName))
 				{
 					text = directoryInfo2.FullName + "\\" + moduleName;
-					VmSolution.ModulePathList.TryAdd(moduleName, text);
+					SevSolution.ModulePathList.TryAdd(moduleName, text);
 					break;
 				}
 			}
@@ -560,13 +560,13 @@ public partial class ComprehensiveConfigControlBase : Control, IComponentConnect
 	/// <param name="shape"></param>
 	public IntPtr ImportSol(string path, string password)
 	{
-		VmSolution.Import(path, password);
-		return VmSolution.Instance.BaseHandle;
+		SevSolution.Import(path, password);
+		return SevSolution.Instance.BaseHandle;
 	}
 
 	public void BindParamById(uint Id)
 	{
-		VmModule moduleByID = VmSolution.Instance.GetModuleByID(Id);
+		SevModule moduleByID = SevSolution.Instance.GetModuleByID(Id);
 		if (moduleByID != null)
 		{
 			ParamsConfig = moduleByID.Params;

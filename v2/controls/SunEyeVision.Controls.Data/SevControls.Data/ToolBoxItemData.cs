@@ -309,7 +309,7 @@ public class ToolBoxItemData : ItemData, IToolBoxData
 				ActivatorWrap.LoadAssembly($"{DirPath}\\{Info}Control.dll");
 			}
 		}
-		Type type = assembly.GetTypes().FirstOrDefault((Type p) => typeof(IVmModule).IsAssignableFrom(p));
+		Type type = assembly.GetTypes().FirstOrDefault((Type p) => typeof(ISevModule).IsAssignableFrom(p));
 		return ActivatorWrap.CreateInstance(type, new object[1] { param });
 	}
 

@@ -10,12 +10,12 @@ public class TreeDeepthConverter : IValueConverter
 	public object Convert(object value, Type targetType, object parameter, CultureInfo culture)
 	{
 		int num = 0;
-		if (value is IVmIO vmIO)
+		if (value is ISevIO sevIO)
 		{
-			for (IParent parent = vmIO.Parent as IParent; parent != null; parent = parent.Parent as IParent)
+			for (IParent parent = sevIO.Parent as IParent; parent != null; parent = parent.Parent as IParent)
 			{
 				num++;
-				if (!(parent is IVmIO))
+				if (!(parent is ISevIO))
 				{
 					break;
 				}

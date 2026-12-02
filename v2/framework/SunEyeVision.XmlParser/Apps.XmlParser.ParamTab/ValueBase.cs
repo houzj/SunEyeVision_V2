@@ -48,8 +48,8 @@ public class ValueBase : NameValueItem, ISubInfo, IGroupRunParam
 			}
 			try
 			{
-				VmModule vmModule = GetVmModule();
-				if (vmModule != null)
+				SevModule sevModule = GetSevModule();
+				if (sevModule != null)
 				{
 					if (IsSub)
 					{
@@ -62,7 +62,7 @@ public class ValueBase : NameValueItem, ISubInfo, IGroupRunParam
 						GetParamUnit();
 						IsGetFromModule = false;
 					}
-					vmModule.UserData["@" + ComName] = StringUtil.UTF8GetBytesPadZero(IsSub.ToString());
+					sevModule.UserData["@" + ComName] = StringUtil.UTF8GetBytesPadZero(IsSub.ToString());
 				}
 			}
 			catch (Exception ex)
@@ -130,14 +130,14 @@ public class ValueBase : NameValueItem, ISubInfo, IGroupRunParam
 				setter2.CreatOperateInstance();
 				_SubData.Initers.Add(setter2);
 				_SubData.SetParentNode(this);
-				VmModule vmModule = GetVmModule();
-				if (vmModule != null)
+				SevModule sevModule = GetSevModule();
+				if (sevModule != null)
 				{
-					string moduleParamBinding = vmModule.ParamSubManager.GetModuleParamBinding(ComName);
+					string moduleParamBinding = sevModule.ParamSubManager.GetModuleParamBinding(ComName);
 					_SubData.SetPropertyValueByNameNotrigger("CurValueA", moduleParamBinding);
 					if (IsSub && string.IsNullOrEmpty(moduleParamBinding))
 					{
-						vmModule.ParamSubManager.DelModuleParamBinding(ComName, ComType);
+						sevModule.ParamSubManager.DelModuleParamBinding(ComName, ComType);
 					}
 				}
 			}
@@ -151,10 +151,10 @@ public class ValueBase : NameValueItem, ISubInfo, IGroupRunParam
 					{
 						text = text.Remove(num);
 					}
-					VmModule vmModule2 = GetVmModule();
-					if (vmModule2 != null)
+					SevModule sevModule2 = GetSevModule();
+					if (sevModule2 != null)
 					{
-						VmIO ioByPathFromAround = vmModule2.GetIoByPathFromAround(text);
+						SevIO ioByPathFromAround = sevModule2.GetIoByPathFromAround(text);
 						if (ioByPathFromAround == null)
 						{
 							_SubData.CurValueA = null;
@@ -231,10 +231,10 @@ public class ValueBase : NameValueItem, ISubInfo, IGroupRunParam
 		}
 		try
 		{
-			VmModule vmModule = GetVmModule();
-			if (vmModule != null)
+			SevModule sevModule = GetSevModule();
+			if (sevModule != null)
 			{
-				byte[] array = vmModule.UserData["@" + ComName];
+				byte[] array = sevModule.UserData["@" + ComName];
 				if (array != null)
 				{
 					string value = StringUtil.UTF8GetString(array);

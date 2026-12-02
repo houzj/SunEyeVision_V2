@@ -60,14 +60,14 @@ public class EnumerationTrigger : Enumeration
 	public ObservableCollection<EnumEntry> GetAllProcess()
 	{
 		ObservableCollection<EnumEntry> observableCollection = new ObservableCollection<EnumEntry>();
-		object obj = GetVmModule()?.Parent;
-		while (!(obj is VmProcedure))
+		object obj = GetSevModule()?.Parent;
+		while (!(obj is SevProcedure))
 		{
-			obj = (obj as VmModuleSet).Parent;
+			obj = (obj as SevModuleSet).Parent;
 		}
-		foreach (VmProcedure item in VmSolution.Instance.Modules.OfType<VmProcedure>())
+		foreach (SevProcedure item in SevSolution.Instance.Modules.OfType<SevProcedure>())
 		{
-			if (item.ID != (obj as VmProcedure).ID)
+			if (item.ID != (obj as SevProcedure).ID)
 			{
 				observableCollection.Add(new EnumEntry
 				{
@@ -81,7 +81,7 @@ public class EnumerationTrigger : Enumeration
 
 	public override int GetParamUnit()
 	{
-		TriggerProcessID = int.Parse(GetVmModule().Params["TriggerProcedureID"]);
+		TriggerProcessID = int.Parse(GetSevModule().Params["TriggerProcedureID"]);
 		return 0;
 	}
 
@@ -89,7 +89,7 @@ public class EnumerationTrigger : Enumeration
 	{
 		if (!IsUnConnect())
 		{
-			GetVmModule().Params["TriggerProcedureID"] = TriggerProcessID.ToString();
+			GetSevModule().Params["TriggerProcedureID"] = TriggerProcessID.ToString();
 		}
 	}
 }

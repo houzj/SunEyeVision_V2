@@ -58,7 +58,7 @@ public class DynamicIO : BaseNode, INotifyPropertyChanged, IOutputTree, IPropert
 
 	private bool? checkEnabled = null;
 
-	public VmIO IoDataSource { get; set; }
+	public SevIO IoDataSource { get; set; }
 
 	public virtual List<string> IoSelectValueTypes => new List<string> { "int", "float", "string", "IMAGE", "byte", "double" };
 
@@ -82,12 +82,12 @@ public class DynamicIO : BaseNode, INotifyPropertyChanged, IOutputTree, IPropert
 			{
 				return;
 			}
-			if (!string.IsNullOrEmpty(tmpValue) && !IoDataSource.Root.Inputs.GetAllIO().Exists((VmIO p) => p.Name == tmpValue) && !IoDataSource.Root.Outputs.GetAllIO().Exists((VmIO p) => p.Name == tmpValue))
+			if (!string.IsNullOrEmpty(tmpValue) && !IoDataSource.Root.Inputs.GetAllIO().Exists((SevIO p) => p.Name == tmpValue) && !IoDataSource.Root.Outputs.GetAllIO().Exists((SevIO p) => p.Name == tmpValue))
 			{
 				string name = IoDataSource.Name;
 				try
 				{
-					string text = ((IVmIO)IoDataSource).UnBindingGlobalVariable();
+					string text = ((ISevIO)IoDataSource).UnBindingGlobalVariable();
 					IoDataSource.Name = tmpValue;
 					IoDataSource.OnPropertyChanged("Name");
 					SetParamUnit();
@@ -157,12 +157,12 @@ public class DynamicIO : BaseNode, INotifyPropertyChanged, IOutputTree, IPropert
 				}
 				else
 				{
-					IoDataSource.Childs = new VmIOCollection();
+					IoDataSource.Childs = new SevIOCollection();
 					RemoveImageObject(IoDataSource);
 				}
 				try
 				{
-					((IVmIO)IoDataSource).UnBindingGlobalVariable();
+					((ISevIO)IoDataSource).UnBindingGlobalVariable();
 				}
 				catch (Exception ex)
 				{
@@ -505,18 +505,18 @@ public class DynamicIO : BaseNode, INotifyPropertyChanged, IOutputTree, IPropert
 		SetImageObjectMapByIO(dynamicObject, IoDataSource);
 		foreach (FeatureBase item in dynamicObject.FeaturesB)
 		{
-			item.InitVmIOs();
+			item.InitSevIOs();
 		}
 	}
 
-	public void RemoveImageObject(VmIO vmIO)
+	public void RemoveImageObject(SevIO sevIO)
 	{
 		try
 		{
-			if (vmIO != null && vmIO.TypeName.Equals("IMAGE"))
+			if (sevIO != null && sevIO.TypeName.Equals("IMAGE"))
 			{
-				ParamRoot paramRoot = vmIO.Root["[Display]"] as ParamRoot;
-				paramRoot.GetDisplayList().OfType<DynamicObject>().FirstOrDefault((DynamicObject p) => p.RelateIO == vmIO)?.RemoveSelf();
+				ParamRoot paramRoot = sevIO.Root["[Display]"] as ParamRoot;
+				paramRoot.GetDisplayList().OfType<DynamicObject>().FirstOrDefault((DynamicObject p) => p.RelateIO == sevIO)?.RemoveSelf();
 			}
 		}
 		catch
@@ -524,12 +524,12 @@ public class DynamicIO : BaseNode, INotifyPropertyChanged, IOutputTree, IPropert
 		}
 	}
 
-	private DynamicObject AddDynamicObject(VmModule vmModule, ObjectTypeEnum type)
+	private DynamicObject AddDynamicObject(SevModule sevModule, ObjectTypeEnum type)
 	{
-		ParamRoot paramRoot = vmModule["[Display]"] as ParamRoot;
+		ParamRoot paramRoot = sevModule["[Display]"] as ParamRoot;
 		DynamicObject newObject = new DynamicObject();
 		newObject.SetParentNode(paramRoot.CategorysA.First());
-		newObject.Name = GetUniqueName(vmModule, AppLocalizationService.GetLang(GetDefaultObjectName(type)));
+		newObject.Name = GetUniqueName(sevModule, AppLocalizationService.GetLang(GetDefaultObjectName(type)));
 		newObject.TypeA = type.ToString();
 		newObject.IsDisplayA = true;
 		Object obj = DisplayRoot.GetInstance().Items.OfType<Object>().FirstOrDefault((Object p) => p.TypeA == newObject.TypeA);
@@ -552,9 +552,9 @@ public class DynamicIO : BaseNode, INotifyPropertyChanged, IOutputTree, IPropert
 		return newObject;
 	}
 
-	private string GetUniqueName(VmModule vmModule, string startName)
+	private string GetUniqueName(SevModule sevModule, string startName)
 	{
-		IEnumerable<string> source = from p in (vmModule["[Display]"] as ParamRoot).GetDisplayList().OfType<Object>()
+		IEnumerable<string> source = from p in (sevModule["[Display]"] as ParamRoot).GetDisplayList().OfType<Object>()
 			select p.NameA;
 		string text = startName;
 		if (!source.Contains("%" + text + "%"))
@@ -581,13 +581,13 @@ public class DynamicIO : BaseNode, INotifyPropertyChanged, IOutputTree, IPropert
 		return ((DisplayAttribute)field.GetCustomAttribute(typeof(DisplayAttribute)))?.Name ?? type.ToString();
 	}
 
-	private void SetImageObjectMapByIO(Object displayObj, VmIO io)
+	private void SetImageObjectMapByIO(Object displayObj, SevIO io)
 	{
-		List<VmIO> allLeafIO = io.GetAllLeafIO();
-		displayObj.FeaturesB.Single((FeatureBase p) => p.Name == "Image").MappingA = allLeafIO.Single((VmIO p) => p.Name.Contains("Image") && p.TypeName == "image").Name;
-		displayObj.FeaturesB.Single((FeatureBase p) => p.Name == "Width").MappingA = allLeafIO.Single((VmIO p) => p.Name.Contains("ImageWidth")).Name;
-		displayObj.FeaturesB.Single((FeatureBase p) => p.Name == "Height").MappingA = allLeafIO.Single((VmIO p) => p.Name.Contains("ImageHeight")).Name;
-		displayObj.FeaturesB.Single((FeatureBase p) => p.Name == "PixelFormat").MappingA = allLeafIO.Single((VmIO p) => p.Name.Contains("ImagePixelFormat")).Name;
+		List<SevIO> allLeafIO = io.GetAllLeafIO();
+		displayObj.FeaturesB.Single((FeatureBase p) => p.Name == "Image").MappingA = allLeafIO.Single((SevIO p) => p.Name.Contains("Image") && p.TypeName == "image").Name;
+		displayObj.FeaturesB.Single((FeatureBase p) => p.Name == "Width").MappingA = allLeafIO.Single((SevIO p) => p.Name.Contains("ImageWidth")).Name;
+		displayObj.FeaturesB.Single((FeatureBase p) => p.Name == "Height").MappingA = allLeafIO.Single((SevIO p) => p.Name.Contains("ImageHeight")).Name;
+		displayObj.FeaturesB.Single((FeatureBase p) => p.Name == "PixelFormat").MappingA = allLeafIO.Single((SevIO p) => p.Name.Contains("ImagePixelFormat")).Name;
 	}
 
 	private void DeleteIOCommandExecute()
@@ -602,7 +602,7 @@ public class DynamicIO : BaseNode, INotifyPropertyChanged, IOutputTree, IPropert
 
 	private void ServerSetOutput(string customName, bool outputEnabled)
 	{
-		VmProcedure root = IoDataSource.Root.Root;
+		SevProcedure root = IoDataSource.Root.Root;
 		if (root != null)
 		{
 			ImvsSdkDefine.IMVS_CUSTOM_SUBSCRIBE_INFO customOutputSubscribeInfo = new ImvsSdkDefine.IMVS_CUSTOM_SUBSCRIBE_INFO
@@ -617,13 +617,13 @@ public class DynamicIO : BaseNode, INotifyPropertyChanged, IOutputTree, IPropert
 			if (!outputEnabled)
 			{
 				customOutputSubscribeInfo.nIfDelete = 0;
-				ServerSDKManager.serverSDKManager.mVmInterfaceManager.SetCustomOutputSubscribeInfo(customOutputSubscribeInfo);
+				ServerSDKManager.serverSDKManager.mSevInterfaceManager.SetCustomOutputSubscribeInfo(customOutputSubscribeInfo);
 				customOutputSubscribeInfo.nIfDelete = ((!outputEnabled) ? 1 : 0);
-				ServerSDKManager.serverSDKManager.mVmInterfaceManager.SetCustomOutputSubscribeInfo(customOutputSubscribeInfo);
+				ServerSDKManager.serverSDKManager.mSevInterfaceManager.SetCustomOutputSubscribeInfo(customOutputSubscribeInfo);
 			}
 			else
 			{
-				ServerSDKManager.serverSDKManager.mVmInterfaceManager.SetCustomOutputSubscribeInfo(customOutputSubscribeInfo);
+				ServerSDKManager.serverSDKManager.mSevInterfaceManager.SetCustomOutputSubscribeInfo(customOutputSubscribeInfo);
 			}
 		}
 	}
@@ -679,17 +679,17 @@ public class DynamicIO : BaseNode, INotifyPropertyChanged, IOutputTree, IPropert
 
 	public void UpdateRunParamSubscribe(string oldName, string newName)
 	{
-		VmModule module = IoDataSource.Root;
+		SevModule module = IoDataSource.Root;
 		if (module == null)
 		{
 			return;
 		}
-		VmProcedure root = module.Root;
+		SevProcedure root = module.Root;
 		if (root == null)
 		{
 			return;
 		}
-		foreach (VmModule module2 in root.Modules)
+		foreach (SevModule module2 in root.Modules)
 		{
 			if (module2 == module || !(module2.Params.Data is AlgorithmTabRoot { Tabs: var tabs }))
 			{
@@ -717,7 +717,7 @@ public class DynamicIO : BaseNode, INotifyPropertyChanged, IOutputTree, IPropert
 		}
 	}
 
-	private void UpdateBinding(ISubInfo subInfo, VmModule module, string oldName, string newName)
+	private void UpdateBinding(ISubInfo subInfo, SevModule module, string oldName, string newName)
 	{
 		ButtonSelecter subData = subInfo.SubData;
 		string curValueA = subData.CurValueA;

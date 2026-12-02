@@ -164,7 +164,7 @@ public partial class GlobalCommunication : BaseWindow, IDecorate, IComponentConn
 		{
 			if (_paramConfig == null && _decorateSource != null)
 			{
-				_paramConfig = new AlgorithmTabRoot((_decorateSource as IVmModule).Params);
+				_paramConfig = new AlgorithmTabRoot((_decorateSource as ISevModule).Params);
 				_paramConfig.GetItemsValueUnit();
 			}
 			return _paramConfig;
@@ -195,7 +195,7 @@ public partial class GlobalCommunication : BaseWindow, IDecorate, IComponentConn
 		}
 	}
 
-	public object SolutionData => VmSolution.Instance;
+	public object SolutionData => SevSolution.Instance;
 
 	/// <summary>
 	/// 方案加载通信设备
@@ -599,9 +599,9 @@ public partial class GlobalCommunication : BaseWindow, IDecorate, IComponentConn
 		//IL_021f: Expected Obj, but got Unknown
 		InitializeComponent();
 		int result = -1;
-		VmModuleCollection<VmModule> modules = VmSolution.Instance.Modules;
-		VmModule vmModule = modules.FirstOrDefault((VmModule p) => p.ID == 11000);
-		if (vmModule != null)
+		SevModuleCollection<SevModule> modules = SevSolution.Instance.Modules;
+		SevModule sevModule = modules.FirstOrDefault((SevModule p) => p.ID == 11000);
+		if (sevModule != null)
 		{
 			string config = ConfigurationHelper.GetConfig("ServerSetting");
 			string text = "";
@@ -618,7 +618,7 @@ public partial class GlobalCommunication : BaseWindow, IDecorate, IComponentConn
 			{
 				text = "127.0.0.1";
 			}
-			string s = vmModule.Params["GetProxyInitPort"];
+			string s = sevModule.Params["GetProxyInitPort"];
 			if (int.TryParse(s, out result))
 			{
 				GateWayParams val = new GateWayParams
@@ -635,7 +635,7 @@ public partial class GlobalCommunication : BaseWindow, IDecorate, IComponentConn
 				catch (Exception ex)
 				{
 					LogHelper.Error("InitSource is exception:" + ex.ToString());
-					string text2 = ((ex is VmException ex2) ? ErrorCodeInfo.GetErrorInfo(ex2.errorCode) : ex.Message);
+					string text2 = ((ex is SevCoreException ex2) ? ErrorCodeInfo.GetErrorInfo(ex2.errorCode) : ex.Message);
 					throw new Exception("通信管理初始化失败:" + text2);
 				}
 				Unloaded += (object send, RoutedEventArgs e) =>
@@ -790,7 +790,7 @@ public partial class GlobalCommunication : BaseWindow, IDecorate, IComponentConn
 			}
 			if ((int)deviceOperate == 2 || (int)deviceOperate == 3)
 			{
-				UpdateModuleParams((VmModule m) => m.StrModuleName == "SendDatasModule" || m.StrModuleName == "ReadDatasModule", (VmModule module) =>
+				UpdateModuleParams((SevModule m) => m.StrModuleName == "SendDatasModule" || m.StrModuleName == "ReadDatasModule", (SevModule module) =>
 				{
 					string text = module.Params["OutputType"];
 					if (!(text != "1"))
@@ -811,7 +811,7 @@ public partial class GlobalCommunication : BaseWindow, IDecorate, IComponentConn
 									}
 									else
 									{
-										VmIO iO = module.GetIO("SendData1");
+										SevIO iO = module.GetIO("SendData1");
 										if (iO != null)
 										{
 											iO.RelateIO = null;
@@ -862,7 +862,7 @@ public partial class GlobalCommunication : BaseWindow, IDecorate, IComponentConn
 		}
 	}
 
-	private void DeleteDataAddress(VmModule module, string type, int delAddress = -1)
+	private void DeleteDataAddress(SevModule module, string type, int delAddress = -1)
 	{
 		if (module.StrModuleName == "SendDatasModule")
 		{
@@ -874,7 +874,7 @@ public partial class GlobalCommunication : BaseWindow, IDecorate, IComponentConn
 		}
 	}
 
-	private void DeleteSendDataAddress(VmModule module, string type, int delAddress = -1)
+	private void DeleteSendDataAddress(SevModule module, string type, int delAddress = -1)
 	{
 		byte[] array = null;
 		if (type == "plc" || type == "modbus")
@@ -908,7 +908,7 @@ public partial class GlobalCommunication : BaseWindow, IDecorate, IComponentConn
 			if (delAddress == -1 || num == delAddress)
 			{
 				num = 0;
-				VmIO iO = module.GetIO(name);
+				SevIO iO = module.GetIO(name);
 				if (iO != null)
 				{
 					iO.RelateIO = null;
@@ -926,7 +926,7 @@ public partial class GlobalCommunication : BaseWindow, IDecorate, IComponentConn
 		}
 	}
 
-	private void DeleteReadDataAddress(VmModule module, string type, int delAddress = -1)
+	private void DeleteReadDataAddress(SevModule module, string type, int delAddress = -1)
 	{
 		byte[] array = null;
 		if (type == "plc" || type == "modbus")
@@ -1028,12 +1028,12 @@ public partial class GlobalCommunication : BaseWindow, IDecorate, IComponentConn
 				{
 					return;
 				}
-				VmModule vmModule = VmSolution.Instance.Modules.FirstOrDefault((VmModule x) => x.ID == 14200);
-				if (vmModule != null)
+				SevModule sevModule = SevSolution.Instance.Modules.FirstOrDefault((SevModule x) => x.ID == 14200);
+				if (sevModule != null)
 				{
 					if ((int)operateParams.ParamOperate == 2)
 					{
-						ModuleParam moduleParam = vmModule.Params;
+						ModuleParam moduleParam = sevModule.Params;
 						object arg = eventItem.NodeID;
 						string arg2 = paramObject?.OldName;
 						ParamObject val = paramObject;
@@ -1041,14 +1041,14 @@ public partial class GlobalCommunication : BaseWindow, IDecorate, IComponentConn
 					}
 					else if ((int)operateParams.ParamOperate == 0)
 					{
-						ModuleParam moduleParam2 = vmModule.Params;
+						ModuleParam moduleParam2 = sevModule.Params;
 						object arg3 = eventItem.NodeID;
 						ParamObject val2 = paramObject;
 						((IUserStringData)moduleParam2)["DeleteRecvEventParam"] = $"{arg3}-{((val2 != null) ? val2.NameA : null)}";
 					}
 					else if ((int)operateParams.ParamOperate == 3)
 					{
-						((IUserStringData)vmModule.Params)["DeleteRecvEventId"] = eventItem.NodeID.ToString();
+						((IUserStringData)sevModule.Params)["DeleteRecvEventId"] = eventItem.NodeID.ToString();
 					}
 				}
 			}
@@ -1058,7 +1058,7 @@ public partial class GlobalCommunication : BaseWindow, IDecorate, IComponentConn
 				{
 					return;
 				}
-				UpdateModuleParams((VmModule m) => m.StrModuleName == "SendDatasModule", (VmModule module) =>
+				UpdateModuleParams((SevModule m) => m.StrModuleName == "SendDatasModule", (SevModule module) =>
 				{
 					//IL_00c5: Unknown result type (might be due to invalid IL or missing references)
 					//IL_00ca: Unknown result type (might be due to invalid IL or missing references)
@@ -1071,7 +1071,7 @@ public partial class GlobalCommunication : BaseWindow, IDecorate, IComponentConn
 						if (!(text2 != eventItem.NodeID.ToString()))
 						{
 							int indexA = paramObject.IndexA;
-							VmIO vmIO = module.GetIO("SendData" + indexA);
+							SevIO sevIO = module.GetIO("SendData" + indexA);
 							string text3 = module.Params["SendEventRule"];
 							string[] array = text3.Substring(text3.IndexOf('-') + 1).Split('\n');
 							EventParamOperate paramOperate = operateParams.ParamOperate;
@@ -1080,18 +1080,18 @@ public partial class GlobalCommunication : BaseWindow, IDecorate, IComponentConn
 							case 0:
 							{
 								int num = 1;
-								while (vmIO != null)
+								while (sevIO != null)
 								{
-									VmIO iO = module.GetIO("SendData" + (indexA + num));
+									SevIO iO = module.GetIO("SendData" + (indexA + num));
 									if (iO != null)
 									{
-										vmIO.RelateIO = iO.RelateIO;
+										sevIO.RelateIO = iO.RelateIO;
 									}
 									else
 									{
-										vmIO.RelateIO = null;
+										sevIO.RelateIO = null;
 									}
-									vmIO = iO;
+									sevIO = iO;
 									num++;
 								}
 								for (int j = 0; j < array.Length; j++)
@@ -1106,7 +1106,7 @@ public partial class GlobalCommunication : BaseWindow, IDecorate, IComponentConn
 							}
 							case 1:
 							{
-								vmIO.RelateIO = null;
+								sevIO.RelateIO = null;
 								for (int k = 0; k < array.Length; k++)
 								{
 									if (array[k].Contains(paramObject.NameA))
@@ -1142,7 +1142,7 @@ public partial class GlobalCommunication : BaseWindow, IDecorate, IComponentConn
 				{
 					return;
 				}
-				UpdateModuleParams((VmModule m) => m.StrModuleName == "SendDatasModule", (VmModule module) =>
+				UpdateModuleParams((SevModule m) => m.StrModuleName == "SendDatasModule", (SevModule module) =>
 				{
 					string text = module.Params["OutputType"];
 					if (!(text != "4"))
@@ -1166,19 +1166,19 @@ public partial class GlobalCommunication : BaseWindow, IDecorate, IComponentConn
 	{
 		try
 		{
-			((IUserStringData)((DecorateSource as IVmModule)?.Params))["DeviceChange"] = "";
+			((IUserStringData)((DecorateSource as ISevModule)?.Params))["DeviceChange"] = "";
 		}
 		catch
 		{
 		}
 	}
 
-	private void UpdateModuleParams(Func<VmModule, bool> predicate, Action<VmModule> act)
+	private void UpdateModuleParams(Func<SevModule, bool> predicate, Action<SevModule> act)
 	{
-		List<VmModule> list = new List<VmModule>();
-		VmSolution.Instance.GetAllModule(list);
-		IEnumerable<VmModule> enumerable = list.Where(predicate);
-		foreach (VmModule item in enumerable)
+		List<SevModule> list = new List<SevModule>();
+		SevSolution.Instance.GetAllModule(list);
+		IEnumerable<SevModule> enumerable = list.Where(predicate);
+		foreach (SevModule item in enumerable)
 		{
 			act?.Invoke(item);
 		}
@@ -1306,31 +1306,31 @@ public partial class GlobalCommunication : BaseWindow, IDecorate, IComponentConn
 		{
 			return;
 		}
-		VmModule vmModule = VmSolution.Instance.Modules.FirstOrDefault((VmModule x) => x.ID == 14200);
-		if (vmModule == null)
+		SevModule sevModule = SevSolution.Instance.Modules.FirstOrDefault((SevModule x) => x.ID == 14200);
+		if (sevModule == null)
 		{
 			string path = CurrentPathHelper.Instance.GetCurrentPath() + "module(sp)\\x64\\Global\\GlobalTriggerModule\\GlobalTriggerModuleCs.dll";
 			Assembly assembly = Assembly.LoadFile(path);
-			Type type = assembly.GetTypes().FirstOrDefault((Type p) => typeof(IVmModule).IsAssignableFrom(p));
-			Activator.CreateInstance(type, VmSolution.Instance);
+			Type type = assembly.GetTypes().FirstOrDefault((Type p) => typeof(ISevModule).IsAssignableFrom(p));
+			Activator.CreateInstance(type, SevSolution.Instance);
 		}
-		VmModuleCollection<VmModule> modules = VmSolution.Instance.Modules;
-		VmModule vmModule2 = modules.FirstOrDefault((VmModule p) => p.ID == 11000);
-		if (vmModule2 != null)
+		SevModuleCollection<SevModule> modules = SevSolution.Instance.Modules;
+		SevModule sevModule2 = modules.FirstOrDefault((SevModule p) => p.ID == 11000);
+		if (sevModule2 != null)
 		{
 			try
 			{
 				CommunicationEncryService.RegisterEncryOperation(text, isEbcry: false);
-				vmModule2.Params["ImportCommData"] = text;
+				sevModule2.Params["ImportCommData"] = text;
 				GlobalCommunicationMgr.Instance.ClearAll();
 				GlobalCommunicationMgr.Instance.GetData();
 				if (mainArea.GlobalTriggerControl is GlobalTriggerConfigContent globalTriggerConfigContent)
 				{
 					globalTriggerConfigContent.ResetPagaDisplay();
 				}
-				LoadTrigger(vmModule2);
+				LoadTrigger(sevModule2);
 			}
-			catch (VmException ex)
+			catch (SevCoreException ex)
 			{
 				string text2 = AppLocalizationService.GetLang("errCode:") + $"{ex.errorCode:X}" + "\r\n";
 				text2 = text2 + AppLocalizationService.GetLang("errInfo:") + ErrorCodeInfo.GetErrorInfo(ex.errorCode);
@@ -1347,7 +1347,7 @@ public partial class GlobalCommunication : BaseWindow, IDecorate, IComponentConn
 		SevMessageBox.Show(AppLocalizationService.GetLang("Lang_LoadSuccess"), MessageIcons.Ok);
 	}
 
-	private void LoadTrigger(VmModule module)
+	private void LoadTrigger(SevModule module)
 	{
 		_LoadSolution = null;
 		_SolutionTimeout = null;
@@ -1412,11 +1412,11 @@ public partial class GlobalCommunication : BaseWindow, IDecorate, IComponentConn
 			string text = ServerSDKManager.serverSDKManager.mCollectionManager.OpenExportDialogNotifyError(AppLocalizationService.GetLang("Lang_GlobalCommunication_File"), "|*.gtd");
 			if (!string.IsNullOrEmpty(text))
 			{
-				VmModuleCollection<VmModule> modules = VmSolution.Instance.Modules;
-				VmModule vmModule = modules.FirstOrDefault((VmModule p) => p.ID == 11000);
-				if (vmModule != null)
+				SevModuleCollection<SevModule> modules = SevSolution.Instance.Modules;
+				SevModule sevModule = modules.FirstOrDefault((SevModule p) => p.ID == 11000);
+				if (sevModule != null)
 				{
-					vmModule.Params["ExportCommData"] = text;
+					sevModule.Params["ExportCommData"] = text;
 					CommunicationEncryService.RegisterEncryOperation(text, isEbcry: true);
 				}
 				SevMessageBox.Show(AppLocalizationService.GetLang("Lang_ExportSuccess"), MessageIcons.Ok);
@@ -1437,25 +1437,25 @@ public partial class GlobalCommunication : BaseWindow, IDecorate, IComponentConn
 		switch (str)
 		{
 		case "LevelT":
-			ServerSDKAPI.IMVS_SetParamValue(CVmObjectBase.mhandle, 11000u, "LogLevel", "0");
+			ServerSDKAPI.IMVS_SetParamValue(CSevObjectBase.mhandle, 11000u, "LogLevel", "0");
 			break;
 		case "LevelD":
-			ServerSDKAPI.IMVS_SetParamValue(CVmObjectBase.mhandle, 11000u, "LogLevel", "1");
+			ServerSDKAPI.IMVS_SetParamValue(CSevObjectBase.mhandle, 11000u, "LogLevel", "1");
 			break;
 		case "LevelI":
-			ServerSDKAPI.IMVS_SetParamValue(CVmObjectBase.mhandle, 11000u, "LogLevel", "2");
+			ServerSDKAPI.IMVS_SetParamValue(CSevObjectBase.mhandle, 11000u, "LogLevel", "2");
 			break;
 		case "LevelW":
-			ServerSDKAPI.IMVS_SetParamValue(CVmObjectBase.mhandle, 11000u, "LogLevel", "3");
+			ServerSDKAPI.IMVS_SetParamValue(CSevObjectBase.mhandle, 11000u, "LogLevel", "3");
 			break;
 		case "LevelE":
-			ServerSDKAPI.IMVS_SetParamValue(CVmObjectBase.mhandle, 11000u, "LogLevel", "4");
+			ServerSDKAPI.IMVS_SetParamValue(CSevObjectBase.mhandle, 11000u, "LogLevel", "4");
 			break;
 		case "LevelC":
-			ServerSDKAPI.IMVS_SetParamValue(CVmObjectBase.mhandle, 11000u, "LogLevel", "5");
+			ServerSDKAPI.IMVS_SetParamValue(CSevObjectBase.mhandle, 11000u, "LogLevel", "5");
 			break;
 		case "LevelO":
-			ServerSDKAPI.IMVS_SetParamValue(CVmObjectBase.mhandle, 11000u, "LogLevel", "6");
+			ServerSDKAPI.IMVS_SetParamValue(CSevObjectBase.mhandle, 11000u, "LogLevel", "6");
 			break;
 		}
 	}

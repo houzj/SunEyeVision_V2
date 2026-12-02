@@ -47,7 +47,7 @@ public static class CommonLibExtensions
 	{
 		if (target is DynamicObject)
 		{
-			(target as DynamicObject).TrySetMember(new VmSetMemberBinder(PropertyName, ignoreCase: false), value);
+			(target as DynamicObject).TrySetMember(new SevSetMemberBinder(PropertyName, ignoreCase: false), value);
 		}
 		PropertyInfo[] properties = target.GetType().GetProperties();
 		PropertyInfo propertyInfo;

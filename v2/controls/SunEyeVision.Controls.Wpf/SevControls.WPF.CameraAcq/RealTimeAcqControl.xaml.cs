@@ -26,7 +26,7 @@ namespace SunEyeVision.Controls.Wpf.CameraAcq;
 /// </summary>
 public partial class RealTimeAcqControl : UserControl, IDisposable, INotifyPropertyChanged, IComponentConnector
 {
-	public static readonly DependencyProperty ModuleSourceProperty = DependencyProperty.Register("ModuleSource", typeof(IVmModule), typeof(RealTimeAcqControl), new PropertyMetadata(null, OnModuleSourceChanged));
+	public static readonly DependencyProperty ModuleSourceProperty = DependencyProperty.Register("ModuleSource", typeof(ISevModule), typeof(RealTimeAcqControl), new PropertyMetadata(null, OnModuleSourceChanged));
 
 	public static readonly DependencyProperty IsShowButtonProperty = DependencyProperty.Register("IsShowButton", typeof(bool), typeof(RealTimeAcqControl), new PropertyMetadata(true, OnVisibleChanged));
 
@@ -61,11 +61,11 @@ public partial class RealTimeAcqControl : UserControl, IDisposable, INotifyPrope
 	/// <summary>
 	/// 数据源模块
 	/// </summary>
-	public IVmModule ModuleSource
+	public ISevModule ModuleSource
 	{
 		get
 		{
-			return (IVmModule)GetValue(ModuleSourceProperty);
+			return (ISevModule)GetValue(ModuleSourceProperty);
 		}
 		set
 		{
@@ -154,13 +154,13 @@ public partial class RealTimeAcqControl : UserControl, IDisposable, INotifyPrope
 	private static void OnModuleSourceChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
 	{
 		RealTimeAcqControl realTimeAcqControl = d as RealTimeAcqControl;
-		VmModule vmModule = e.OldValue as VmModule;
-		VmModule vmModule2 = e.NewValue as VmModule;
-		if (vmModule != null)
+		SevModule sevModule = e.OldValue as SevModule;
+		SevModule sevModule2 = e.NewValue as SevModule;
+		if (sevModule != null)
 		{
-			realTimeAcqControl.StopOldGrabbing(vmModule);
+			realTimeAcqControl.StopOldGrabbing(sevModule);
 		}
-		if (vmModule2 != null && (realTimeAcqControl.SerialNumber == "" || realTimeAcqControl.SerialNumber == "0"))
+		if (sevModule2 != null && (realTimeAcqControl.SerialNumber == "" || realTimeAcqControl.SerialNumber == "0"))
 		{
 			SevMessageBox.Show("未连接相机", MessageIcons.Error, isTranslate: true);
 		}
@@ -472,22 +472,22 @@ public partial class RealTimeAcqControl : UserControl, IDisposable, INotifyPrope
 		}
 	}
 
-	public void StopOldGrabbing(VmModule vmModule)
+	public void StopOldGrabbing(SevModule sevModule)
 	{
 		try
 		{
-			string text = ((IUserStringData)(vmModule?.Params))["CameraPreviewInfo"];
+			string text = ((IUserStringData)(sevModule?.Params))["CameraPreviewInfo"];
 			string value = string.Empty;
 			string[] array = text?.Split('$');
 			if (array != null && array.Length == 7)
 			{
 				value = array[6];
 			}
-			if (vmModule == null || string.IsNullOrEmpty(value))
+			if (sevModule == null || string.IsNullOrEmpty(value))
 			{
 				return;
 			}
-			((IUserStringData)(vmModule?.Params))["RealTimeImgAcq"] = "False";
+			((IUserStringData)(sevModule?.Params))["RealTimeImgAcq"] = "False";
 			int num = device.MV_CC_StopGrabbing_NET();
 			if (num != 0)
 			{
@@ -544,7 +544,7 @@ public partial class RealTimeAcqControl : UserControl, IDisposable, INotifyPrope
 
 	public long GetBaseHandle()
 	{
-		return (long)VmSolution.Instance.BaseHandle;
+		return (long)SevSolution.Instance.BaseHandle;
 	}
 
 	/// <summary>
@@ -555,7 +555,7 @@ public partial class RealTimeAcqControl : UserControl, IDisposable, INotifyPrope
 	{
 		Dispatcher.Invoke(() =>
 		{
-			VmModule moduleByID = VmSolution.Instance.GetModuleByID(Id);
+			SevModule moduleByID = SevSolution.Instance.GetModuleByID(Id);
 			if (moduleByID != null)
 			{
 				ModuleSource = moduleByID;

@@ -4,5 +4,5 @@ namespace SunEyeVision.XmlParser.ParamTab;
 
 public class StopExecuteBottomCommand : BottomCommand
 {
-	public object Solution => VmSolution.Instance;
+	public object Solution => SevSolution.Instance;
 }

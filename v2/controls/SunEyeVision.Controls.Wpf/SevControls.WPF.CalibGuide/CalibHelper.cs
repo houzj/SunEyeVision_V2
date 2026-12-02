@@ -16,7 +16,7 @@ public class CalibHelper
 {
 	public static Control GetGuidePageControl()
 	{
-		string tmpName = (AppDataFactory.Instance().IsNeutral ? "CalibGuide" : "VM.CalibGuide");
+		string tmpName = (AppDataFactory.Instance().IsNeutral ? "CalibGuide" : "Sev.CalibGuide");
 		string text = AppDomain.CurrentDomain.BaseDirectory + "myLibs\\" + tmpName + ".dll";
 		Assembly assembly = AppDomain.CurrentDomain.GetAssemblies().FirstOrDefault((Assembly p) => string.Equals(p.GetName().Name, tmpName));
 		if (assembly == null && File.Exists(text))

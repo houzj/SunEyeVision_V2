@@ -174,7 +174,7 @@ internal class MvdSdkResultCommon
 		/// <summary>
 		/// CH: VmSDK数据 | EN: VmSDK data
 		/// </summary>
-		COMM_DATA_SOURCE_VMSDK
+		COMM_DATA_SOURCE_SDK
 	}
 
 	/// <summary>

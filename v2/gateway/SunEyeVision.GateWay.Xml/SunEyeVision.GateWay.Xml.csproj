@@ -258,12 +258,6 @@
     <Resource Remove="resources\ic_two2_normal.png" />
     <Resource Remove="resources\ic_two_focus.png" />
     <Resource Remove="resources\ic_two_normal.png" />
-    <Resource Remove="resources\ic_vm-result_click.png" />
-    <Resource Remove="resources\ic_vm-result_disable.png" />
-    <Resource Remove="resources\ic_vm-result_normal.png" />
-    <Resource Remove="resources\ic_vm_click.png" />
-    <Resource Remove="resources\ic_vm_disable.png" />
-    <Resource Remove="resources\ic_vm_normal.png" />
     <Resource Remove="resources\ic_中心定位_click.png" />
     <Resource Remove="resources\ic_中心定位_disable.png" />
     <Resource Remove="resources\ic_中心定位_normal.png" />
@@ -492,12 +486,6 @@
     <Resource Include="resources\ic_two2_normal.png" LogicalName="resources/ic_two2_normal.png" />
     <Resource Include="resources\ic_two_focus.png" LogicalName="resources/ic_two_focus.png" />
     <Resource Include="resources\ic_two_normal.png" LogicalName="resources/ic_two_normal.png" />
-    <Resource Include="resources\ic_vm-result_click.png" LogicalName="resources/ic_vm result_click.png" />
-    <Resource Include="resources\ic_vm-result_disable.png" LogicalName="resources/ic_vm result_disable.png" />
-    <Resource Include="resources\ic_vm-result_normal.png" LogicalName="resources/ic_vm result_normal .png" />
-    <Resource Include="resources\ic_vm_click.png" LogicalName="resources/ic_vm_click.png" />
-    <Resource Include="resources\ic_vm_disable.png" LogicalName="resources/ic_vm_disable.png" />
-    <Resource Include="resources\ic_vm_normal.png" LogicalName="resources/ic_vm_normal .png" />
     <Resource Include="resources\ic_中心定位_click.png" LogicalName="resources/ic_中心定位_click.png" />
     <Resource Include="resources\ic_中心定位_disable.png" LogicalName="resources/ic_中心定位_disable.png" />
     <Resource Include="resources\ic_中心定位_normal.png" LogicalName="resources/ic_中心定位_normal.png" />

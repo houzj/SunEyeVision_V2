@@ -363,7 +363,7 @@ public class SoftWareData : NotifyPropertyChangedBaseNode
 			if (_isAutoLoadLast)
 			{
 				GetServerSol();
-				ProjectManager.UpdateRecentlySolutions(VmSolution.Instance.SolutionPath);
+				ProjectManager.UpdateRecentlySolutions(SevSolution.Instance.SolutionPath);
 				if (_isAutoLoad)
 				{
 					IsAutoLoad = false;
@@ -870,7 +870,7 @@ public class SoftWareData : NotifyPropertyChangedBaseNode
 		}
 		catch (Exception ex)
 		{
-			if (ex is VmException ex2)
+			if (ex is SevCoreException ex2)
 			{
 				SevMessageBox.Show(ErrorCodeInfo.GetErrorInfo(ex2.errorCode), MessageIcons.Error);
 				LogHelper.Error("SetBigImageSave is error:" + ex2.errorMessage);
@@ -899,7 +899,7 @@ public class SoftWareData : NotifyPropertyChangedBaseNode
 		}
 		catch (Exception ex)
 		{
-			if (ex is VmException ex2)
+			if (ex is SevCoreException ex2)
 			{
 				SevMessageBox.Show(ex2.errorMessage, MessageIcons.Error);
 				LogHelper.Error("SetBigImageSave is error:" + ex2.errorMessage);
@@ -1021,8 +1021,8 @@ public class SoftWareData : NotifyPropertyChangedBaseNode
 		DelayTime = Convert.ToDouble(ConfigurationHelper.GetConfig("AutoLaunchDelayTime"));
 		CloseSoftwarePasswordEnabled = Convert.ToInt32(ConfigurationHelper.GetConfig("CloseSoftwarePasswordEnabled")) == 1;
 		HideGuideWindow = !Convert.ToBoolean(ConfigurationHelper.GetConfig("ShowEnable"));
-		IsMaxWhenStartUp = Convert.ToBoolean(ConfigurationHelper.GetConfig("IsMaximizedForVM"));
-		IsFullScreenWhenStartUp = Convert.ToBoolean(ConfigurationHelper.GetConfig("IsFullScreenForVM"));
+		IsMaxWhenStartUp = Convert.ToBoolean(ConfigurationHelper.GetConfig("IsMaximizedForSev"));
+		IsFullScreenWhenStartUp = Convert.ToBoolean(ConfigurationHelper.GetConfig("IsFullScreenForSev"));
 		IsFronted = Convert.ToBoolean(ConfigurationHelper.GetConfig("FrontendFirst"));
 		IsMaximizedWhenFrontendIndependently = bool.Parse(ConfigurationHelper.GetConfig("IsMaximizedWhenFrontendIndependently"));
 		string tmpAcess = ConfigurationHelper.GetConfig("AutoLaunchAccess");
@@ -1055,7 +1055,7 @@ public class SoftWareData : NotifyPropertyChangedBaseNode
 		try
 		{
 			ImvsSdkDefine.IMVS_AUTO_LOAD_SOLUTION_INFO iMVS_AUTO_LOAD_SOLUTION_INFO = default;
-			bool flag = ServerSDKManager.serverSDKManager.mVmInterfaceManager.GetAutoLoadSolution().Value.nIfAutoLoad == 1;
+			bool flag = ServerSDKManager.serverSDKManager.mSevInterfaceManager.GetAutoLoadSolution().Value.nIfAutoLoad == 1;
 			string tmpAcess = ConfigurationHelper.GetConfig("AutoLaunchAccess");
 			string key = accessMap.FirstOrDefault((KeyValuePair<string, string> q) => q.Value == tmpAcess).Key;
 			if (string.IsNullOrWhiteSpace(key))
@@ -1118,7 +1118,7 @@ public class SoftWareData : NotifyPropertyChangedBaseNode
 	{
 		try
 		{
-			VmSolution.Instance.Dispose(isTakeOver: false);
+			SevSolution.Instance.Dispose(isTakeOver: false);
 		}
 		catch (Exception ex)
 		{
@@ -1135,8 +1135,8 @@ public class SoftWareData : NotifyPropertyChangedBaseNode
 		ConfigurationHelper.SaveConfig("IsAutoLaunch", AutoStartEnable.ToString());
 		ConfigurationHelper.SaveConfig("AutoLaunchDelayTime", DelayTime.ToString());
 		ConfigurationHelper.SaveConfig("ShowEnable", (!HideGuideWindow).ToString());
-		ConfigurationHelper.SaveConfig("IsMaximizedForVM", IsMaxWhenStartUp.ToString());
-		ConfigurationHelper.SaveConfig("IsFullScreenForVM", IsFullScreenWhenStartUp.ToString());
+		ConfigurationHelper.SaveConfig("IsMaximizedForSev", IsMaxWhenStartUp.ToString());
+		ConfigurationHelper.SaveConfig("IsFullScreenForSev", IsFullScreenWhenStartUp.ToString());
 		ConfigurationHelper.SaveConfig("FrontendFirst", IsFronted.ToString());
 		ConfigurationHelper.SaveConfig("IsMaximizedWhenFrontendIndependently", IsMaximizedWhenFrontendIndependently.ToString());
 		ConfigurationHelper.SaveConfig("IsAutoLoadPath", IsAutoLoad.ToString());
@@ -1181,11 +1181,11 @@ public class SoftWareData : NotifyPropertyChangedBaseNode
 		ImvsSdkDefine.IMVS_AUTO_LOAD_SOLUTION_INFO iMVS_AUTO_LOAD_SOLUTION_INFO = default;
 		try
 		{
-			iMVS_AUTO_LOAD_SOLUTION_INFO = ServerSDKManager.serverSDKManager.mVmInterfaceManager.GetAutoLoadSolution().Value;
+			iMVS_AUTO_LOAD_SOLUTION_INFO = ServerSDKManager.serverSDKManager.mSevInterfaceManager.GetAutoLoadSolution().Value;
 		}
 		catch (Exception ex)
 		{
-			if (ex is VmException ex2)
+			if (ex is SevCoreException ex2)
 			{
 				string errorInfo = ErrorCodeInfo.GetErrorInfo(ex2.errorCode);
 				SevMessageBox.Show(errorInfo, MessageIcons.Error);
@@ -1208,13 +1208,13 @@ public class SoftWareData : NotifyPropertyChangedBaseNode
 		ImvsSdkDefine.IMVS_AUTO_LOAD_SOLUTION_INFO iMVS_AUTO_LOAD_SOLUTION_INFO = default;
 		try
 		{
-			iMVS_AUTO_LOAD_SOLUTION_INFO = ServerSDKManager.serverSDKManager.mVmInterfaceManager.GetAutoLoadSolution().Value;
+			iMVS_AUTO_LOAD_SOLUTION_INFO = ServerSDKManager.serverSDKManager.mSevInterfaceManager.GetAutoLoadSolution().Value;
 			SolPassword = SunEyeVision.PlatformSDKCS.StringUtil.UTF8GetString(iMVS_AUTO_LOAD_SOLUTION_INFO.strPassWord);
 			SolPath = SunEyeVision.PlatformSDKCS.StringUtil.UTF8GetString(iMVS_AUTO_LOAD_SOLUTION_INFO.strSolutionPath);
 		}
 		catch (Exception ex)
 		{
-			if (ex is VmException ex2)
+			if (ex is SevCoreException ex2)
 			{
 				string errorInfo = ErrorCodeInfo.GetErrorInfo(ex2.errorCode);
 				SevMessageBox.Show(errorInfo, MessageIcons.Error);
@@ -1228,12 +1228,12 @@ public class SoftWareData : NotifyPropertyChangedBaseNode
 	{
 		try
 		{
-			uint maxModuleNum = ServerSDKManager.serverSDKManager.mVmInterfaceManager.GetMaxModuleNum();
+			uint maxModuleNum = ServerSDKManager.serverSDKManager.mSevInterfaceManager.GetMaxModuleNum();
 			MaxModuleCount = Convert.ToInt32(maxModuleNum);
 		}
 		catch (Exception ex)
 		{
-			if (ex is VmException ex2)
+			if (ex is SevCoreException ex2)
 			{
 				SevMessageBox.Show(ex2.errorMessage, MessageIcons.Error);
 				LogHelper.Error("GetMaxModuleCount is error:" + ex2.errorMessage);
@@ -1248,11 +1248,11 @@ public class SoftWareData : NotifyPropertyChangedBaseNode
 	{
 		try
 		{
-			ServerSDKManager.serverSDKManager.mVmInterfaceManager.SetMaxModuleNum(Convert.ToUInt32(MaxModuleCount));
+			ServerSDKManager.serverSDKManager.mSevInterfaceManager.SetMaxModuleNum(Convert.ToUInt32(MaxModuleCount));
 		}
 		catch (Exception ex)
 		{
-			if (ex is VmException ex2)
+			if (ex is SevCoreException ex2)
 			{
 				SevMessageBox.Show(ex2.errorMessage, MessageIcons.Error);
 				LogHelper.Error("SetMaxModuleNum is error:" + ex2.errorMessage);
@@ -1273,13 +1273,13 @@ public class SoftWareData : NotifyPropertyChangedBaseNode
 			num = ServerSDKManager.serverSDKManager.mSolutionManager.GetGlobalConfig(nModuleID, strName, ref strValue);
 			if (num != 0)
 			{
-				VmException ex = new VmException(num);
+				SevCoreException ex = new SevCoreException(num);
 				throw ex;
 			}
 		}
 		catch (Exception ex2)
 		{
-			if (ex2 is VmException ex3)
+			if (ex2 is SevCoreException ex3)
 			{
 				SevMessageBox.Show(ErrorCodeInfo.GetErrorInfo(ex3.errorCode), MessageIcons.Error);
 				LogHelper.Error("GetMVDWarmupGpuEnable is error:" + ex3.errorMessage);
@@ -1301,13 +1301,13 @@ public class SoftWareData : NotifyPropertyChangedBaseNode
 			num = ServerSDKManager.serverSDKManager.mSolutionManager.SetGlobalConfig(nModuleID, strName, MVDWarmupGpuEnable.ToString().ToLower());
 			if (num != 0)
 			{
-				VmException ex = new VmException(num);
+				SevCoreException ex = new SevCoreException(num);
 				throw ex;
 			}
 		}
 		catch (Exception ex2)
 		{
-			if (ex2 is VmException ex3)
+			if (ex2 is SevCoreException ex3)
 			{
 				SevMessageBox.Show(ErrorCodeInfo.GetErrorInfo(ex3.errorCode), MessageIcons.Error);
 				LogHelper.Error("MVDWarmupGpuEnable is error:" + ex3.errorMessage);
@@ -1323,11 +1323,11 @@ public class SoftWareData : NotifyPropertyChangedBaseNode
 	{
 		try
 		{
-			VmSolution.SetProcedureDelayTime((uint)ProcedureDelayTime);
+			SevSolution.SetProcedureDelayTime((uint)ProcedureDelayTime);
 		}
 		catch (Exception ex)
 		{
-			if (ex is VmException ex2)
+			if (ex is SevCoreException ex2)
 			{
 				LogHelper.Error(ErrorCodeInfo.GetErrorInfo(ex2.errorCode) + "Error Code = " + ex2.errorCode);
 			}
@@ -1353,11 +1353,11 @@ public class SoftWareData : NotifyPropertyChangedBaseNode
 		try
 		{
 			int procedureDelayTime = Convert.ToInt32(ConfigurationHelper.GetConfig("ProcedureDelayTime"));
-			VmSolution.SetProcedureDelayTime((uint)procedureDelayTime);
+			SevSolution.SetProcedureDelayTime((uint)procedureDelayTime);
 		}
 		catch (Exception ex)
 		{
-			if (ex is VmException ex2)
+			if (ex is SevCoreException ex2)
 			{
 				LogHelper.Error(ErrorCodeInfo.GetErrorInfo(ex2.errorCode) + "Error Code = " + ex2.errorCode);
 			}
@@ -1401,40 +1401,40 @@ public class SoftWareData : NotifyPropertyChangedBaseNode
 		if (isSaveConfig)
 		{
 			ImvsSdkDefine.IMVS_PLATFORM_DETAILED_INFO iMVS_PLATFORM_DETAILED_INFO = default;
-			iMVS_PLATFORM_DETAILED_INFO = ServerSDKManager.serverSDKManager.mVmInterfaceManager.GetPlatformDetailedInfo().Value;
+			iMVS_PLATFORM_DETAILED_INFO = ServerSDKManager.serverSDKManager.mSevInterfaceManager.GetPlatformDetailedInfo().Value;
 			string str = SunEyeVision.Util.StringUtil.UTF8GetString(iMVS_PLATFORM_DETAILED_INFO.strSolutionPath);
 			string str2 = SunEyeVision.Util.StringUtil.UTF8GetString(iMVS_PLATFORM_DETAILED_INFO.strPassWord);
 			if (IsAutoLoadLast)
 			{
 				autoLoadSolution.strPassWord = SunEyeVision.PlatformSDKCS.StringUtil.UTF8GetFixLenBytes(str2, 32);
 				autoLoadSolution.strSolutionPath = SunEyeVision.PlatformSDKCS.StringUtil.UTF8GetFixLenBytes(str, 780);
-				ServerSDKManager.serverSDKManager.mVmInterfaceManager.SetAutoLoadSolution(autoLoadSolution);
+				ServerSDKManager.serverSDKManager.mSevInterfaceManager.SetAutoLoadSolution(autoLoadSolution);
 			}
 			else
 			{
 				autoLoadSolution.strPassWord = SunEyeVision.PlatformSDKCS.StringUtil.UTF8GetFixLenBytes(SolPassword, 32);
 				autoLoadSolution.strSolutionPath = SunEyeVision.PlatformSDKCS.StringUtil.UTF8GetFixLenBytes(SolPath, 780);
-				ServerSDKManager.serverSDKManager.mVmInterfaceManager.SetAutoLoadSolution(autoLoadSolution);
+				ServerSDKManager.serverSDKManager.mSevInterfaceManager.SetAutoLoadSolution(autoLoadSolution);
 			}
 		}
 		else
 		{
 			autoLoadSolution.strPassWord = SunEyeVision.PlatformSDKCS.StringUtil.UTF8GetFixLenBytes(SolPassword, 32);
 			autoLoadSolution.strSolutionPath = SunEyeVision.PlatformSDKCS.StringUtil.UTF8GetFixLenBytes(SolPath, 780);
-			ServerSDKManager.serverSDKManager.mVmInterfaceManager.SetAutoLoadSolution(autoLoadSolution);
+			ServerSDKManager.serverSDKManager.mSevInterfaceManager.SetAutoLoadSolution(autoLoadSolution);
 		}
 	}
 
 	private void SetParamModifyTrigger()
 	{
-		VmSolution.IsParamModifyExecute = IsModifyTriggerRun;
-		VmSolution.IsModelModifyExecute = IsModelTriggerRun;
+		SevSolution.IsParamModifyExecute = IsModifyTriggerRun;
+		SevSolution.IsModelModifyExecute = IsModelTriggerRun;
 	}
 
 	public static void StartSetParamModify()
 	{
-		VmSolution.IsParamModifyExecute = Convert.ToBoolean(ConfigurationHelper.GetConfig("ParamModifyTriggerRun"));
-		VmSolution.IsModelModifyExecute = Convert.ToBoolean(ConfigurationHelper.GetConfig("ModelModifyTriggerRun"));
+		SevSolution.IsParamModifyExecute = Convert.ToBoolean(ConfigurationHelper.GetConfig("ParamModifyTriggerRun"));
+		SevSolution.IsModelModifyExecute = Convert.ToBoolean(ConfigurationHelper.GetConfig("ModelModifyTriggerRun"));
 	}
 
 	private void SetAutoLaunch(bool? bIsAutoLaunch, int nDelayTime)

@@ -150,8 +150,8 @@ public class RectangleSelector : NameValueItem
 
 	private void RectChanged(object Roi)
 	{
-		SevCoverRoiParameter hikCoverRoiParameter;
-		if (Roi != null && (hikCoverRoiParameter = Roi as SevCoverRoiParameter) == null)
+		SevCoverRoiParameter sevCoverRoiParameter;
+		if (Roi != null && (sevCoverRoiParameter = Roi as SevCoverRoiParameter) == null)
 		{
 		}
 	}

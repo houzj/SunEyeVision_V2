@@ -57,7 +57,7 @@ public partial class SysParamSet : BaseWindow, INotifyPropertyChanged, IComponen
 			ServerSDKManager.serverSDKManager.mProcessManager.SetContinousRunInterval(ProcessID, (uint)timeSpan.StartValue);
 			DialogResult = true;
 		}
-		catch (VmException ex)
+		catch (SevCoreException ex)
 		{
 			string text = "IMVS_GetProcContinousRunInterval Failed!：" + ex.errorCode + ",:" + ex.errorMessage;
 			LogHelper.objLog.Error(text);

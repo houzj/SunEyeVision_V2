@@ -8,13 +8,13 @@ namespace SunEyeVision.Controls.Data;
 
 public class MainViewData : NotifyPropertyChangedBase
 {
-	private IVmModule selectedModule;
+	private ISevModule selectedModule;
 
-	private IVmModule selectedItem;
+	private ISevModule selectedItem;
 
 	private DelegateCommand<object> selectionChangedCommand = null;
 
-	public IVmModule SelectedModule
+	public ISevModule SelectedModule
 	{
 		get
 		{
@@ -30,7 +30,7 @@ public class MainViewData : NotifyPropertyChangedBase
 		}
 	}
 
-	public IVmModule SelectedItem
+	public ISevModule SelectedItem
 	{
 		get
 		{
@@ -50,6 +50,6 @@ public class MainViewData : NotifyPropertyChangedBase
 
 	private void SelectionChangedCommandExecute(object module)
 	{
-		SelectedModule = module as IVmModule;
+		SelectedModule = module as ISevModule;
 	}
 }

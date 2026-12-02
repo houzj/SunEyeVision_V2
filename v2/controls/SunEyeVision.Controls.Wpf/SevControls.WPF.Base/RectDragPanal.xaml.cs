@@ -123,9 +123,9 @@ public partial class RectDragPanal : RectDragPanalBase, IComponentConnector
 			if (flag)
 			{
 				item.SetCurrentValue(DiagramItem.PositionProperty, point);
-				if (item.DataContext is VmModuleBaseDecorator vmModuleBaseDecorator)
+				if (item.DataContext is SevModuleBaseDecorator sevModuleBaseDecorator)
 				{
-					vmModuleBaseDecorator.Position = point;
+					sevModuleBaseDecorator.Position = point;
 				}
 			}
 		}
@@ -197,9 +197,9 @@ public partial class RectDragPanal : RectDragPanalBase, IComponentConnector
 				item.SetCurrentValue(DiagramItem.PositionProperty, point);
 				num7 += Math.Round((item.ActualWidth + 5.0 + num5) / 5.0) * 5.0;
 			}
-			if (flag && item.DataContext is VmModuleBaseDecorator vmModuleBaseDecorator)
+			if (flag && item.DataContext is SevModuleBaseDecorator sevModuleBaseDecorator)
 			{
-				vmModuleBaseDecorator.Position = point;
+				sevModuleBaseDecorator.Position = point;
 			}
 		}
 	}

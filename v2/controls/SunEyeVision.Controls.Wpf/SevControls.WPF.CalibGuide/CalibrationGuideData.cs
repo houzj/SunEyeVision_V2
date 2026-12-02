@@ -511,9 +511,9 @@ public class CalibrationGuideData : NameValueItem, IParent
 			{
 				_NeedGetAllModulesCallBack = value;
 				OnPropertyChanged("NeedGetAllModulesCallBack");
-				if (Parent != null && Parent is IVmProcedure vmProcedure)
+				if (Parent != null && Parent is ISevProcedure sevProcedure)
 				{
-					vmProcedure.NeedGetAllModulesCallBack = _NeedGetAllModulesCallBack;
+					sevProcedure.NeedGetAllModulesCallBack = _NeedGetAllModulesCallBack;
 				}
 			}
 		}
@@ -531,10 +531,10 @@ public class CalibrationGuideData : NameValueItem, IParent
 			{
 				_Parent = value;
 				OnPropertyChanged("Parent");
-				if (_Parent != null && Parent is VmProcedure vmProcedure)
+				if (_Parent != null && Parent is SevProcedure sevProcedure)
 				{
-					vmProcedure.SaveCalibDataToUserData = (VmProcedure.SaveCalibrationData)Delegate.Remove(vmProcedure.SaveCalibDataToUserData, new VmProcedure.SaveCalibrationData(SaveData));
-					vmProcedure.SaveCalibDataToUserData = (VmProcedure.SaveCalibrationData)Delegate.Combine(vmProcedure.SaveCalibDataToUserData, new VmProcedure.SaveCalibrationData(SaveData));
+					sevProcedure.SaveCalibDataToUserData = (SevProcedure.SaveCalibrationData)Delegate.Remove(sevProcedure.SaveCalibDataToUserData, new SevProcedure.SaveCalibrationData(SaveData));
+					sevProcedure.SaveCalibDataToUserData = (SevProcedure.SaveCalibrationData)Delegate.Combine(sevProcedure.SaveCalibDataToUserData, new SevProcedure.SaveCalibrationData(SaveData));
 				}
 			}
 		}
@@ -542,9 +542,9 @@ public class CalibrationGuideData : NameValueItem, IParent
 
 	private void SaveData()
 	{
-		if (Parent != null && Parent is VmProcedure vmProcedure)
+		if (Parent != null && Parent is SevProcedure sevProcedure)
 		{
-			vmProcedure.UserData["CalibData"] = ByteUtil.GetBytes(ToXmlStringWithHead());
+			sevProcedure.UserData["CalibData"] = ByteUtil.GetBytes(ToXmlStringWithHead());
 		}
 	}
 }

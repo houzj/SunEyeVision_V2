@@ -1675,9 +1675,9 @@ public static class ServerSDKAPI
 		return NativeMethods.IMVS_ModifyServerPassword(oldPassword, newPassword);
 	}
 
-	public static int StartupVmFrontendWindowOnLinux(string strAddress)
+	public static int StartupSevFrontendWindowOnLinux(string strAddress)
 	{
-		return NativeMethods.IMVS_StartupVmFrontendWindowOnLinux(strAddress);
+		return NativeMethods.IMVS_StartupSevFrontendWindowOnLinux(strAddress);
 	}
 
 	public static int GetAlgorithmVersion(ref ImvsSdkDefine.IMVS_ALGORITHM_VERSION_INFO versions)

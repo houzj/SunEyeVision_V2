@@ -16,7 +16,7 @@ public class MainWindowData : NotifyPropertyChangedBase
 
 	private DelegateCommand _saveCommand;
 
-	private DelegateCommand showVMCommand;
+	private DelegateCommand showSevCommand;
 
 	public static MainWindowData Instance => GetInstance();
 
@@ -56,7 +56,7 @@ public class MainWindowData : NotifyPropertyChangedBase
 		}
 	}
 
-	public ICommand ShowVMCommand
+	public ICommand ShowSevCommand
 	{
 		get
 		{
@@ -64,12 +64,12 @@ public class MainWindowData : NotifyPropertyChangedBase
 			//IL_001c: Unknown result type (might be due to invalid IL or missing references)
 			//IL_001e: Expected Obj, but got Unknown
 			//IL_0023: Expected Obj, but got Unknown
-			DelegateCommand val = showVMCommand;
+			DelegateCommand val = showSevCommand;
 			if (val == null)
 			{
-				DelegateCommand val2 = new DelegateCommand((Action)ShowVMCommandExecute);
+				DelegateCommand val2 = new DelegateCommand((Action)ShowSevCommandExecute);
 				DelegateCommand val3 = val2;
-				showVMCommand = val2;
+				showSevCommand = val2;
 				val = val3;
 			}
 			return (ICommand)val;
@@ -110,7 +110,7 @@ public class MainWindowData : NotifyPropertyChangedBase
 		}
 	}
 
-	private void ShowVMCommandExecute()
+	private void ShowSevCommandExecute()
 	{
 	}
 
@@ -119,9 +119,9 @@ public class MainWindowData : NotifyPropertyChangedBase
 		GatewaySdkManager.Instance.DeInt();
 	}
 
-	public int InitSdk(int nPort, string strIP, bool isVM)
+	public int InitSdk(int nPort, string strIP, bool isSev)
 	{
-		return GatewaySdkManager.Instance.InitSDK(nPort, strIP, isVM);
+		return GatewaySdkManager.Instance.InitSDK(nPort, strIP, isSev);
 	}
 
 	public int DeInitSdk()

@@ -221,7 +221,7 @@ public class ROIContainer : Canvas, INotifyPropertyChanged, IRoiOwner
 				binding.Path = new PropertyPath("EndAngle");
 				(frameworkElement as SevCoverCircle2).SetBinding(SevCoverCircle2.EndAngleProperty, binding);
 				SevCoverCircle2 obj = frameworkElement as SevCoverCircle2;
-				obj.OnTheSizeChange = (SevCoverCircle2.SizeChange)Delegate.Combine(obj.OnTheSizeChange, new SevCoverCircle2.SizeChange(ParentView.hikImageView_OnROIParamChanged));
+				obj.OnTheSizeChange = (SevCoverCircle2.SizeChange)Delegate.Combine(obj.OnTheSizeChange, new SevCoverCircle2.SizeChange(ParentView.sevImageView_OnROIParamChanged));
 				frameworkElement.DataContext = roiParameter;
 				(frameworkElement as SevCoverCircle2).SetROITypeUI(ROITypeUI);
 			}
@@ -254,7 +254,7 @@ public class ROIContainer : Canvas, INotifyPropertyChanged, IRoiOwner
 				binding.Path = new PropertyPath("EndAngle");
 				(frameworkElement as SevCoverCircle2).SetBinding(SevCoverCircle2.EndAngleProperty, binding);
 				SevCoverCircle2 obj2 = frameworkElement as SevCoverCircle2;
-				obj2.OnTheSizeChange = (SevCoverCircle2.SizeChange)Delegate.Combine(obj2.OnTheSizeChange, new SevCoverCircle2.SizeChange(ParentView.hikImageView_OnROIParamChanged));
+				obj2.OnTheSizeChange = (SevCoverCircle2.SizeChange)Delegate.Combine(obj2.OnTheSizeChange, new SevCoverCircle2.SizeChange(ParentView.sevImageView_OnROIParamChanged));
 				frameworkElement.DataContext = roiParameter;
 				(frameworkElement as SevCoverCircle2).SetROITypeUI(ROITypeUI);
 			}
@@ -281,139 +281,139 @@ public class ROIContainer : Canvas, INotifyPropertyChanged, IRoiOwner
 				binding.Path = new PropertyPath("Height");
 				(frameworkElement as SevCover).SetBinding(SevCover.THeightProperty, binding);
 				SevCover obj3 = frameworkElement as SevCover;
-				obj3.OnTheSizeChange = (SevCover.SizeChange)Delegate.Combine(obj3.OnTheSizeChange, new SevCover.SizeChange(ParentView.hikImageView_OnROIParamChanged));
+				obj3.OnTheSizeChange = (SevCover.SizeChange)Delegate.Combine(obj3.OnTheSizeChange, new SevCover.SizeChange(ParentView.sevImageView_OnROIParamChanged));
 				frameworkElement.DataContext = roiParameter;
 				(frameworkElement as SevCover).SetROITypeUI(ROITypeUI);
 			}
 			else if (roiParameter is SevDoubleCoverRoiParameter)
 			{
 				frameworkElement = new SevDoubleCover();
-				SevDoubleCover hikDoubleCover = frameworkElement as SevDoubleCover;
-				hikDoubleCover.owner = ParentView;
-				hikDoubleCover.Init();
-				hikDoubleCover.SetBinding(SevDoubleCover.AngleFirstProperty, new Binding("AngleFirst")
+				SevDoubleCover sevDoubleCover = frameworkElement as SevDoubleCover;
+				sevDoubleCover.owner = ParentView;
+				sevDoubleCover.Init();
+				sevDoubleCover.SetBinding(SevDoubleCover.AngleFirstProperty, new Binding("AngleFirst")
 				{
 					Mode = BindingMode.TwoWay
 				});
-				hikDoubleCover.SetBinding(SevDoubleCover.OriginPointFirstProperty, new Binding("OriginPointFirst")
+				sevDoubleCover.SetBinding(SevDoubleCover.OriginPointFirstProperty, new Binding("OriginPointFirst")
 				{
 					Mode = BindingMode.TwoWay
 				});
-				hikDoubleCover.SetBinding(SevDoubleCover.WidthFirstProperty, new Binding("WidthFirst")
+				sevDoubleCover.SetBinding(SevDoubleCover.WidthFirstProperty, new Binding("WidthFirst")
 				{
 					Mode = BindingMode.TwoWay
 				});
-				hikDoubleCover.SetBinding(SevDoubleCover.HeightFirstProperty, new Binding("HeightFirst")
+				sevDoubleCover.SetBinding(SevDoubleCover.HeightFirstProperty, new Binding("HeightFirst")
 				{
 					Mode = BindingMode.TwoWay
 				});
-				hikDoubleCover.SetBinding(SevDoubleCover.AngleSecondProperty, new Binding("AngleSecond")
+				sevDoubleCover.SetBinding(SevDoubleCover.AngleSecondProperty, new Binding("AngleSecond")
 				{
 					Mode = BindingMode.TwoWay
 				});
-				hikDoubleCover.SetBinding(SevDoubleCover.OriginPointSecondProperty, new Binding("OriginPointSecond")
+				sevDoubleCover.SetBinding(SevDoubleCover.OriginPointSecondProperty, new Binding("OriginPointSecond")
 				{
 					Mode = BindingMode.TwoWay
 				});
-				hikDoubleCover.SetBinding(SevDoubleCover.WidthSecondProperty, new Binding("WidthSecond")
+				sevDoubleCover.SetBinding(SevDoubleCover.WidthSecondProperty, new Binding("WidthSecond")
 				{
 					Mode = BindingMode.TwoWay
 				});
-				hikDoubleCover.SetBinding(SevDoubleCover.HeightSecondProperty, new Binding("HeightSecond")
+				sevDoubleCover.SetBinding(SevDoubleCover.HeightSecondProperty, new Binding("HeightSecond")
 				{
 					Mode = BindingMode.TwoWay
 				});
-				hikDoubleCover.SetBinding(SevDoubleCover.SignProperty, "Sign");
-				hikDoubleCover.SetBinding(SevDoubleCover.TIsVisibleProperty, "TIsVisible");
-				hikDoubleCover.SetBinding(SevDoubleCover.IsSelectedProperty, new Binding("IsSelected")
+				sevDoubleCover.SetBinding(SevDoubleCover.SignProperty, "Sign");
+				sevDoubleCover.SetBinding(SevDoubleCover.TIsVisibleProperty, "TIsVisible");
+				sevDoubleCover.SetBinding(SevDoubleCover.IsSelectedProperty, new Binding("IsSelected")
 				{
 					Mode = BindingMode.TwoWay
 				});
-				hikDoubleCover.OnTheSizeChange = (SevDoubleCover.SizeChange)Delegate.Combine(hikDoubleCover.OnTheSizeChange, new SevDoubleCover.SizeChange(ParentView.hikImageView_OnROIParamChanged));
+				sevDoubleCover.OnTheSizeChange = (SevDoubleCover.SizeChange)Delegate.Combine(sevDoubleCover.OnTheSizeChange, new SevDoubleCover.SizeChange(ParentView.sevImageView_OnROIParamChanged));
 				frameworkElement.DataContext = roiParameter;
-				hikDoubleCover.SetROITypeUI(ROITypeUI);
-				hikDoubleCover.OnFremeMouseLeftButtonDown = (SevDoubleCover.FremeMouseLeftButtonDown)Delegate.Combine(hikDoubleCover.OnFremeMouseLeftButtonDown, new SevDoubleCover.FremeMouseLeftButtonDown(ParentView.hikFrame_OnFremeMouseLeftButtonDown));
+				sevDoubleCover.SetROITypeUI(ROITypeUI);
+				sevDoubleCover.OnFremeMouseLeftButtonDown = (SevDoubleCover.FremeMouseLeftButtonDown)Delegate.Combine(sevDoubleCover.OnFremeMouseLeftButtonDown, new SevDoubleCover.FremeMouseLeftButtonDown(ParentView.sevFrame_OnFremeMouseLeftButtonDown));
 			}
 			else if (roiParameter is SevQuadraCoverRoiParameter)
 			{
 				frameworkElement = new SevQuadraCover();
-				SevQuadraCover hikQuadraCover = frameworkElement as SevQuadraCover;
-				hikQuadraCover.owner = ParentView;
-				hikQuadraCover.Init();
-				hikQuadraCover.SetBinding(SevQuadraCover.AngleFirstProperty, new Binding("AngleFirst")
+				SevQuadraCover sevQuadraCover = frameworkElement as SevQuadraCover;
+				sevQuadraCover.owner = ParentView;
+				sevQuadraCover.Init();
+				sevQuadraCover.SetBinding(SevQuadraCover.AngleFirstProperty, new Binding("AngleFirst")
 				{
 					Mode = BindingMode.TwoWay
 				});
-				hikQuadraCover.SetBinding(SevQuadraCover.OriginPointFirstProperty, new Binding("OriginPointFirst")
+				sevQuadraCover.SetBinding(SevQuadraCover.OriginPointFirstProperty, new Binding("OriginPointFirst")
 				{
 					Mode = BindingMode.TwoWay
 				});
-				hikQuadraCover.SetBinding(SevQuadraCover.WidthFirstProperty, new Binding("WidthFirst")
+				sevQuadraCover.SetBinding(SevQuadraCover.WidthFirstProperty, new Binding("WidthFirst")
 				{
 					Mode = BindingMode.TwoWay
 				});
-				hikQuadraCover.SetBinding(SevQuadraCover.HeightFirstProperty, new Binding("HeightFirst")
+				sevQuadraCover.SetBinding(SevQuadraCover.HeightFirstProperty, new Binding("HeightFirst")
 				{
 					Mode = BindingMode.TwoWay
 				});
-				hikQuadraCover.SetBinding(SevQuadraCover.AngleSecondProperty, new Binding("AngleSecond")
+				sevQuadraCover.SetBinding(SevQuadraCover.AngleSecondProperty, new Binding("AngleSecond")
 				{
 					Mode = BindingMode.TwoWay
 				});
-				hikQuadraCover.SetBinding(SevQuadraCover.OriginPointSecondProperty, new Binding("OriginPointSecond")
+				sevQuadraCover.SetBinding(SevQuadraCover.OriginPointSecondProperty, new Binding("OriginPointSecond")
 				{
 					Mode = BindingMode.TwoWay
 				});
-				hikQuadraCover.SetBinding(SevQuadraCover.WidthSecondProperty, new Binding("WidthSecond")
+				sevQuadraCover.SetBinding(SevQuadraCover.WidthSecondProperty, new Binding("WidthSecond")
 				{
 					Mode = BindingMode.TwoWay
 				});
-				hikQuadraCover.SetBinding(SevQuadraCover.HeightSecondProperty, new Binding("HeightSecond")
+				sevQuadraCover.SetBinding(SevQuadraCover.HeightSecondProperty, new Binding("HeightSecond")
 				{
 					Mode = BindingMode.TwoWay
 				});
-				hikQuadraCover.SetBinding(SevQuadraCover.AngleThirdProperty, new Binding("AngleThird")
+				sevQuadraCover.SetBinding(SevQuadraCover.AngleThirdProperty, new Binding("AngleThird")
 				{
 					Mode = BindingMode.TwoWay
 				});
-				hikQuadraCover.SetBinding(SevQuadraCover.OriginPointThirdProperty, new Binding("OriginPointThird")
+				sevQuadraCover.SetBinding(SevQuadraCover.OriginPointThirdProperty, new Binding("OriginPointThird")
 				{
 					Mode = BindingMode.TwoWay
 				});
-				hikQuadraCover.SetBinding(SevQuadraCover.WidthThirdProperty, new Binding("WidthThird")
+				sevQuadraCover.SetBinding(SevQuadraCover.WidthThirdProperty, new Binding("WidthThird")
 				{
 					Mode = BindingMode.TwoWay
 				});
-				hikQuadraCover.SetBinding(SevQuadraCover.HeightThirdProperty, new Binding("HeightThird")
+				sevQuadraCover.SetBinding(SevQuadraCover.HeightThirdProperty, new Binding("HeightThird")
 				{
 					Mode = BindingMode.TwoWay
 				});
-				hikQuadraCover.SetBinding(SevQuadraCover.AngleFourthProperty, new Binding("AngleFourth")
+				sevQuadraCover.SetBinding(SevQuadraCover.AngleFourthProperty, new Binding("AngleFourth")
 				{
 					Mode = BindingMode.TwoWay
 				});
-				hikQuadraCover.SetBinding(SevQuadraCover.OriginPointFourthProperty, new Binding("OriginPointFourth")
+				sevQuadraCover.SetBinding(SevQuadraCover.OriginPointFourthProperty, new Binding("OriginPointFourth")
 				{
 					Mode = BindingMode.TwoWay
 				});
-				hikQuadraCover.SetBinding(SevQuadraCover.WidthFourthProperty, new Binding("WidthFourth")
+				sevQuadraCover.SetBinding(SevQuadraCover.WidthFourthProperty, new Binding("WidthFourth")
 				{
 					Mode = BindingMode.TwoWay
 				});
-				hikQuadraCover.SetBinding(SevQuadraCover.HeightFourthProperty, new Binding("HeightFourth")
+				sevQuadraCover.SetBinding(SevQuadraCover.HeightFourthProperty, new Binding("HeightFourth")
 				{
 					Mode = BindingMode.TwoWay
 				});
-				hikQuadraCover.SetBinding(SevQuadraCover.SignProperty, "Sign");
-				hikQuadraCover.SetBinding(SevQuadraCover.TIsVisibleProperty, "TIsVisible");
-				hikQuadraCover.SetBinding(SevQuadraCover.IsSelectedProperty, new Binding("IsSelected")
+				sevQuadraCover.SetBinding(SevQuadraCover.SignProperty, "Sign");
+				sevQuadraCover.SetBinding(SevQuadraCover.TIsVisibleProperty, "TIsVisible");
+				sevQuadraCover.SetBinding(SevQuadraCover.IsSelectedProperty, new Binding("IsSelected")
 				{
 					Mode = BindingMode.TwoWay
 				});
-				hikQuadraCover.OnTheSizeChange = (SevQuadraCover.SizeChange)Delegate.Combine(hikQuadraCover.OnTheSizeChange, new SevQuadraCover.SizeChange(ParentView.hikImageView_OnROIParamChanged));
+				sevQuadraCover.OnTheSizeChange = (SevQuadraCover.SizeChange)Delegate.Combine(sevQuadraCover.OnTheSizeChange, new SevQuadraCover.SizeChange(ParentView.sevImageView_OnROIParamChanged));
 				frameworkElement.DataContext = roiParameter;
-				hikQuadraCover.SetROITypeUI(ROITypeUI);
-				hikQuadraCover.OnFremeMouseLeftButtonDown = (SevQuadraCover.FremeMouseLeftButtonDown)Delegate.Combine(hikQuadraCover.OnFremeMouseLeftButtonDown, new SevQuadraCover.FremeMouseLeftButtonDown(ParentView.hikFrame_OnFremeMouseLeftButtonDown));
+				sevQuadraCover.SetROITypeUI(ROITypeUI);
+				sevQuadraCover.OnFremeMouseLeftButtonDown = (SevQuadraCover.FremeMouseLeftButtonDown)Delegate.Combine(sevQuadraCover.OnFremeMouseLeftButtonDown, new SevQuadraCover.FremeMouseLeftButtonDown(ParentView.sevFrame_OnFremeMouseLeftButtonDown));
 			}
 			else if (roiParameter is SevPolygonRoiParameter)
 			{
@@ -425,7 +425,7 @@ public class ROIContainer : Canvas, INotifyPropertyChanged, IRoiOwner
 				binding.Path = new PropertyPath("PolygonPoints");
 				(frameworkElement as SevPolygon).SetBinding(SevPolygon.PolygonPointsProperty, binding);
 				SevPolygon obj4 = frameworkElement as SevPolygon;
-				obj4.OnTheSizeChange = (SevPolygon.SizeChange)Delegate.Combine(obj4.OnTheSizeChange, new SevPolygon.SizeChange(ParentView.hikImageView_OnROIParamChanged));
+				obj4.OnTheSizeChange = (SevPolygon.SizeChange)Delegate.Combine(obj4.OnTheSizeChange, new SevPolygon.SizeChange(ParentView.sevImageView_OnROIParamChanged));
 				frameworkElement.DataContext = roiParameter;
 				(frameworkElement as SevPolygon).SetROITypeUI(ROITypeUI);
 			}
@@ -439,7 +439,7 @@ public class ROIContainer : Canvas, INotifyPropertyChanged, IRoiOwner
 				binding.Path = new PropertyPath("PathPoints");
 				(frameworkElement as SevPath).SetBinding(SevPath.PathPointsProperty, binding);
 				SevPath obj5 = frameworkElement as SevPath;
-				obj5.OnTheSizeChange = (SevPath.SizeChange)Delegate.Combine(obj5.OnTheSizeChange, new SevPath.SizeChange(ParentView.hikImageView_OnROIParamChanged));
+				obj5.OnTheSizeChange = (SevPath.SizeChange)Delegate.Combine(obj5.OnTheSizeChange, new SevPath.SizeChange(ParentView.sevImageView_OnROIParamChanged));
 				frameworkElement.DataContext = roiParameter;
 				(frameworkElement as SevPath).SetROITypeUI(ROITypeUI);
 			}
@@ -464,7 +464,7 @@ public class ROIContainer : Canvas, INotifyPropertyChanged, IRoiOwner
 				binding.Path = new PropertyPath("IsSelected");
 				(frameworkElement as SevPaster).SetBinding(SevPaster.IsSelectedProperty, binding);
 				SevPaster obj6 = frameworkElement as SevPaster;
-				obj6.OnCheckedChange = (SevPaster.CheckedChange)Delegate.Combine(obj6.OnCheckedChange, new SevPaster.CheckedChange(ParentView.hikImageView_OnROIParamChanged));
+				obj6.OnCheckedChange = (SevPaster.CheckedChange)Delegate.Combine(obj6.OnCheckedChange, new SevPaster.CheckedChange(ParentView.sevImageView_OnROIParamChanged));
 				frameworkElement.DataContext = roiParameter;
 			}
 			else

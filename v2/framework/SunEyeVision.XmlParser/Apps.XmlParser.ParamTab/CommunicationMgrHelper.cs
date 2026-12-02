@@ -120,7 +120,7 @@ public class CommunicationMgrHelper
 		{
 			value = ServerSDKManager.serverSDKManager.mGlobalModuleManager.GetModuleListByType(3u).Value;
 		}
-		catch (VmException)
+		catch (SevCoreException)
 		{
 			SevMessageBox.Show("Lang_GlobalCommGetModuleListERR", MessageIcons.Error, isTranslate: true);
 			return null;
@@ -203,7 +203,7 @@ public class CommunicationMgrHelper
 		{
 			value = ServerSDKManager.serverSDKManager.mGlobalModuleManager.GetModuleListByType(3u).Value;
 		}
-		catch (VmException)
+		catch (SevCoreException)
 		{
 			SevMessageBox.Show("Lang_GlobalCommGetModuleListERR", MessageIcons.Error, isTranslate: true);
 			return false;
@@ -300,7 +300,7 @@ public class CommunicationMgrHelper
 		{
 			value = ServerSDKManager.serverSDKManager.mGlobalModuleManager.GetModuleListByType(3u).Value;
 		}
-		catch (VmException)
+		catch (SevCoreException)
 		{
 			SevMessageBox.Show("Lang_GlobalCommGetModuleListERR", MessageIcons.Error, isTranslate: true);
 			return null;
@@ -429,7 +429,7 @@ public class CommunicationMgrHelper
 		{
 			value = ServerSDKManager.serverSDKManager.mGlobalModuleManager.GetModuleListByType(3u).Value;
 		}
-		catch (VmException)
+		catch (SevCoreException)
 		{
 			SevMessageBox.Show("Lang_GlobalCommGetModuleListERR", MessageIcons.Error, isTranslate: true);
 			return null;

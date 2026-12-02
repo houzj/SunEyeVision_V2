@@ -100,14 +100,14 @@ public class CommentBox : Control
 		isIniting = true;
 	}
 
-	public CommentBox(VMCommentInfo info)
+	public CommentBox(SevCommentInfo info)
 		: this()
 	{
 		Name = info.Name;
 		Width = info.Width;
 		Height = info.Height;
 		CommentText = info.Text;
-		DataContext = new VmCommentDecorator
+		DataContext = new SevCommentDecorator
 		{
 			Name = Name
 		};
@@ -290,14 +290,14 @@ public class CommentBox : Control
 
 	private void UpdateToData(CommentBox box)
 	{
-		VMCommentInfo vMCommentInfo = new VMCommentInfo();
+		SevCommentInfo vMCommentInfo = new SevCommentInfo();
 		vMCommentInfo.Name = box.Name;
 		vMCommentInfo.Text = box.CommentText;
 		vMCommentInfo.Width = box.Width;
 		vMCommentInfo.Height = box.Height;
 		vMCommentInfo.ZIndex = box.UpIndexStatus;
 		vMCommentInfo.OriginPoint = new Point(Canvas.GetLeft(box), Canvas.GetTop(box));
-		((DataContext as DecoratorBase)?.DecorateSource as IVmModuleSet)?.UpdateCommentSource(vMCommentInfo);
+		((DataContext as DecoratorBase)?.DecorateSource as ISevModuleSet)?.UpdateCommentSource(vMCommentInfo);
 	}
 
 	protected void DragFinished(DragDropEffects ret)

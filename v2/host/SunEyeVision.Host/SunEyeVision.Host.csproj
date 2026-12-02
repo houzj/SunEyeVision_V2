@@ -112,4 +112,40 @@
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
   </ItemGroup>
+
+  <ItemGroup>
+    <!--
+    动态类型装载清单：原件 ActivatorWrap 静态构造按 myLibs\Librarys.Config 逐行装载程序集
+    （原厂清单见 Applications\myLibs\Librarys.Config，12 个 myLibs 程序集 + VisionMaster.exe）。
+    本产品程序集均与主程序同目录，清单改为列自有程序集；缺该文件会抛「加载动态库配置文件异常」。
+    -->
+    <None Update="myLibs\Librarys.Config">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <!--
+    菜单配置：原件 GlobalToolData.loadXml("Resources//MenuItems.xml") 按物理路径读取，
+    原厂位于 Applications\Resources\MenuItems.xml，因此除程序集资源外还要按数据文件复制一份。
+    -->
+    <None Update="menuitems.xml">
+      <Link>Resources\MenuItems.xml</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+  </ItemGroup>
+
+  <ItemGroup>
+    <!--
+    品牌图片：原件从 Applications\Resources 目录按物理路径读取（MainWindowData.LogoImage、
+    GuideWindow、AboutMessageBox、LoginWindow），不能编成程序集资源，
+    这里从宿主外壳工程的资源目录链接复制到输出 Resources\。
+    -->
+    <None Include="..\SunEyeVision.HostShell\resources\logo_brand.png" Link="Resources\logo_brand.png">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <None Include="..\SunEyeVision.HostShell\resources\about_logo.png" Link="Resources\about_logo.png">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <None Include="..\SunEyeVision.HostShell\resources\logo.png" Link="Resources\logo.png">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+  </ItemGroup>
 </Project>

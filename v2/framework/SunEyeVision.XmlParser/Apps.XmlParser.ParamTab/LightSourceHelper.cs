@@ -37,7 +37,7 @@ public class LightSourceHelper
 
 	public const int TYPE_VC5000 = 114;
 
-	public static bool IsExitOldLightMoudle => VmSolution.Instance.Modules.FirstOrDefault((VmModule m) => m.ID == 14000) != null;
+	public static bool IsExitOldLightMoudle => SevSolution.Instance.Modules.FirstOrDefault((SevModule m) => m.ID == 14000) != null;
 
 	public static int GetNewLightTypeByOldLightType(int type)
 	{

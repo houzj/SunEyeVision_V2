@@ -4,34 +4,34 @@ using SunEyeVision.Controls.Interface;
 
 namespace SunEyeVision.Core;
 
-public class ModuleUnRedoOperation : DisplayNotify, IUnRedoActionOperation, IUnRedoOperation, IDisposable, IUnRedoDataDone<VmModuleDataInfo>
+public class ModuleUnRedoOperation : DisplayNotify, IUnRedoActionOperation, IUnRedoOperation, IDisposable, IUnRedoDataDone<SevModuleDataInfo>
 {
 	public bool IsPart { get; set; } = true;
 
-	public VmModuleDataInfo Data { get; set; }
+	public SevModuleDataInfo Data { get; set; }
 
 	public IUnRedoParams Params { get; set; }
 
 	public IBuilder ParentNode { get; set; }
 
-	public Action<VmModuleDataInfo, IUnRedoParams> RedoAction { get; set; }
+	public Action<SevModuleDataInfo, IUnRedoParams> RedoAction { get; set; }
 
-	public Action<VmModuleDataInfo, IUnRedoParams> UndoAction { get; set; }
+	public Action<SevModuleDataInfo, IUnRedoParams> UndoAction { get; set; }
 
-	public Action<VmModuleDataInfo> UpdateAction { get; set; }
+	public Action<SevModuleDataInfo> UpdateAction { get; set; }
 
 	public bool IsDataComplete { get; set; } = true;
 
 	public ExecutePriority ExecutePriority { get; set; }
 
-	public ModuleUnRedoOperation(Action<VmModuleDataInfo, IUnRedoParams> redoAction, Action<VmModuleDataInfo, IUnRedoParams> undoAction, VmModuleDataInfo data)
+	public ModuleUnRedoOperation(Action<SevModuleDataInfo, IUnRedoParams> redoAction, Action<SevModuleDataInfo, IUnRedoParams> undoAction, SevModuleDataInfo data)
 	{
 		RedoAction = redoAction;
 		UndoAction = undoAction;
 		Data = data;
 	}
 
-	public ModuleUnRedoOperation(Action<VmModuleDataInfo, IUnRedoParams> redoAction, Action<VmModuleDataInfo, IUnRedoParams> undoAction, VmModuleDataInfo data, Action<VmModuleDataInfo> updateAction)
+	public ModuleUnRedoOperation(Action<SevModuleDataInfo, IUnRedoParams> redoAction, Action<SevModuleDataInfo, IUnRedoParams> undoAction, SevModuleDataInfo data, Action<SevModuleDataInfo> updateAction)
 	{
 		RedoAction = redoAction;
 		UndoAction = undoAction;

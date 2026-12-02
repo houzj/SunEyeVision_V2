@@ -24,7 +24,7 @@ public class SetMutualExclusion : IOperation
 	public void Operate(object[] Params, string[] ExtraParams)
 	{
 		Integer parentNode = Executor.GetParentNode<Integer>();
-		if (parentNode != null && parentNode.GetTopBaseNode() is BaseNode baseNode && (baseNode as IOwner).Owner != null && (baseNode as IOwner).Owner is VmModule && (Executor.GetTopBaseNode() as AlgorithmTabRoot).FindBaseNodeByName(TargetName) is Integer integer)
+		if (parentNode != null && parentNode.GetTopBaseNode() is BaseNode baseNode && (baseNode as IOwner).Owner != null && (baseNode as IOwner).Owner is SevModule && (Executor.GetTopBaseNode() as AlgorithmTabRoot).FindBaseNodeByName(TargetName) is Integer integer)
 		{
 			integer.MinValueA = ((parentNode.CurValue == 0) ? 1 : 0);
 		}

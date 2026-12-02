@@ -461,7 +461,7 @@ public class BaseNode : IParentNode, ICloneable
 			}
 			if (className.ToLower().Equals("property"))
 			{
-				className = "Hik.Xml.Property";
+				className = "SunEyeVision.Xml.Property";
 			}
 			else if (!IsSpecialClassName(className) && !className.Contains("."))
 			{

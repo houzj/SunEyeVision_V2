@@ -34,7 +34,7 @@ public class Button_ResetAlgoParams : NameValueItem
 
 	private void ClickCommandCmdExecute()
 	{
-		if (!(GetTopBaseNode() is AlgorithmTabRoot { Owner: VmModule owner } algorithmTabRoot))
+		if (!(GetTopBaseNode() is AlgorithmTabRoot { Owner: SevModule owner } algorithmTabRoot))
 		{
 			return;
 		}

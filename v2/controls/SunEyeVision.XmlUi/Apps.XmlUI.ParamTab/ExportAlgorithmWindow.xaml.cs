@@ -24,7 +24,7 @@ public partial class ExportAlgorithmWindow : BaseWindow, IComponentConnector
 {
 	private static string LastDirectoryPath;
 
-	public static readonly DependencyProperty VmModuleTreeNodeListProperty;
+	public static readonly DependencyProperty SevModuleTreeNodeListProperty;
 
 	public static readonly DependencyProperty ProcessTreeNodeListProperty;
 
@@ -32,11 +32,11 @@ public partial class ExportAlgorithmWindow : BaseWindow, IComponentConnector
 
 	private uint AnModuleId { get; set; } = 0u;
 
-	public ObservableCollection<EaVmModuleTreeNode> ProcessTreeNodeList
+	public ObservableCollection<EaSevModuleTreeNode> ProcessTreeNodeList
 	{
 		get
 		{
-			return (ObservableCollection<EaVmModuleTreeNode>)GetValue(ProcessTreeNodeListProperty);
+			return (ObservableCollection<EaSevModuleTreeNode>)GetValue(ProcessTreeNodeListProperty);
 		}
 		set
 		{
@@ -44,15 +44,15 @@ public partial class ExportAlgorithmWindow : BaseWindow, IComponentConnector
 		}
 	}
 
-	public ObservableCollection<EaVmModuleTreeNode> VmModuleTreeNodeList
+	public ObservableCollection<EaSevModuleTreeNode> SevModuleTreeNodeList
 	{
 		get
 		{
-			return (ObservableCollection<EaVmModuleTreeNode>)GetValue(VmModuleTreeNodeListProperty);
+			return (ObservableCollection<EaSevModuleTreeNode>)GetValue(SevModuleTreeNodeListProperty);
 		}
 		set
 		{
-			SetValue(VmModuleTreeNodeListProperty, value);
+			SetValue(SevModuleTreeNodeListProperty, value);
 		}
 	}
 
@@ -60,8 +60,8 @@ public partial class ExportAlgorithmWindow : BaseWindow, IComponentConnector
 
 	static ExportAlgorithmWindow()
 	{
-		VmModuleTreeNodeListProperty = DependencyProperty.Register("VmModuleTreeNodeList", typeof(ObservableCollection<EaVmModuleTreeNode>), typeof(ExportAlgorithmWindow), new PropertyMetadata(null));
-		ProcessTreeNodeListProperty = DependencyProperty.Register("ProcessTreeNodeList", typeof(ObservableCollection<EaVmModuleTreeNode>), typeof(ExportAlgorithmWindow), new PropertyMetadata(null));
+		SevModuleTreeNodeListProperty = DependencyProperty.Register("VmModuleTreeNodeList", typeof(ObservableCollection<EaSevModuleTreeNode>), typeof(ExportAlgorithmWindow), new PropertyMetadata(null));
+		ProcessTreeNodeListProperty = DependencyProperty.Register("ProcessTreeNodeList", typeof(ObservableCollection<EaSevModuleTreeNode>), typeof(ExportAlgorithmWindow), new PropertyMetadata(null));
 		string text = "..\\MVDAlgorithmSDK\\MVDTools\\ExportMVDCode";
 		if (!Directory.Exists(text))
 		{
@@ -122,14 +122,14 @@ public partial class ExportAlgorithmWindow : BaseWindow, IComponentConnector
 	private void ExportAlgorithmWindow_Loaded(object sender, RoutedEventArgs e)
 	{
 		LoadData();
-		VmModuleTreeNodeList = new ObservableCollection<EaVmModuleTreeNode>();
-		List<EaVmModuleTreeNode> list = ExportAlgorithmUtil.LoadVmProcessTreeNode(IsSolution, AnModuleId);
+		SevModuleTreeNodeList = new ObservableCollection<EaSevModuleTreeNode>();
+		List<EaSevModuleTreeNode> list = ExportAlgorithmUtil.LoadSevProcessTreeNode(IsSolution, AnModuleId);
 		if (!IsSolution)
 		{
 			processListBox.Visibility = Visibility.Collapsed;
 		}
-		ProcessTreeNodeList = new ObservableCollection<EaVmModuleTreeNode>(list);
-		foreach (EaVmModuleTreeNode processTreeNode in ProcessTreeNodeList)
+		ProcessTreeNodeList = new ObservableCollection<EaSevModuleTreeNode>(list);
+		foreach (EaSevModuleTreeNode processTreeNode in ProcessTreeNodeList)
 		{
 			processTreeNode.PropertyChanged -= Process_PropertyChanged;
 			processTreeNode.PropertyChanged += Process_PropertyChanged;
@@ -139,8 +139,8 @@ public partial class ExportAlgorithmWindow : BaseWindow, IComponentConnector
 
 	private void Process_PropertyChanged(object sender, PropertyChangedEventArgs e)
 	{
-		EaVmModuleTreeNode vmProcedure;
-		if ((vmProcedure = sender as EaVmModuleTreeNode) == null)
+		EaSevModuleTreeNode sevProcedure;
+		if ((sevProcedure = sender as EaSevModuleTreeNode) == null)
 		{
 			return;
 		}
@@ -148,19 +148,19 @@ public partial class ExportAlgorithmWindow : BaseWindow, IComponentConnector
 			where p.IsSelected == true
 			select p.ModuleID).ToList();
 		btnExport.IsEnabled = list.Count != 0;
-		if (vmProcedure.IsSelected == true)
+		if (sevProcedure.IsSelected == true)
 		{
-			List<EaVmModuleTreeNode> list2 = ExportAlgorithmUtil.LoadVmModuleTreeNode(vmProcedure.ModuleID);
-			foreach (EaVmModuleTreeNode item2 in list2)
+			List<EaSevModuleTreeNode> list2 = ExportAlgorithmUtil.LoadSevModuleTreeNode(sevProcedure.ModuleID);
+			foreach (EaSevModuleTreeNode item2 in list2)
 			{
-				VmModuleTreeNodeList.Add(item2);
+				SevModuleTreeNodeList.Add(item2);
 			}
-			VmModuleTreeNodeList = new ObservableCollection<EaVmModuleTreeNode>(VmModuleTreeNodeList.OrderBy((EaVmModuleTreeNode d) => d.ModuleID));
+			SevModuleTreeNodeList = new ObservableCollection<EaSevModuleTreeNode>(SevModuleTreeNodeList.OrderBy((EaSevModuleTreeNode d) => d.ModuleID));
 		}
 		else
 		{
-			EaVmModuleTreeNode item = VmModuleTreeNodeList.FirstOrDefault((EaVmModuleTreeNode d) => d.ModuleID == vmProcedure.ModuleID);
-			VmModuleTreeNodeList.Remove(item);
+			EaSevModuleTreeNode item = SevModuleTreeNodeList.FirstOrDefault((EaSevModuleTreeNode d) => d.ModuleID == sevProcedure.ModuleID);
+			SevModuleTreeNodeList.Remove(item);
 		}
 	}
 
@@ -206,8 +206,8 @@ public partial class ExportAlgorithmWindow : BaseWindow, IComponentConnector
 				Directory.Delete(directory.FullName, recursive: true);
 			}
 			progressBar.Visibility = Visibility.Visible;
-			List<EaVmModuleTreeNode> allVmModuleTreeNode = VmModuleTreeNodeList.GetAllVmModuleTreeNode();
-			if (await Task.Run(() => ExportAlgorithmUtil.ExportCodeFromData(nIDEVersion, nProgLan, pszPrjName, pszPrjDir, allVmModuleTreeNode, out errorInfo)))
+			List<EaSevModuleTreeNode> allSevModuleTreeNode = SevModuleTreeNodeList.GetAllSevModuleTreeNode();
+			if (await Task.Run(() => ExportAlgorithmUtil.ExportCodeFromData(nIDEVersion, nProgLan, pszPrjName, pszPrjDir, allSevModuleTreeNode, out errorInfo)))
 			{
 				progressBar.Visibility = Visibility.Hidden;
 				SevMessageBox.Show(AppLocalizationService.GetLang("Lang_ExportSuccess"), MessageIcons.Ok);
@@ -227,12 +227,12 @@ public partial class ExportAlgorithmWindow : BaseWindow, IComponentConnector
 				SevMessageBox.Show(AppLocalizationService.GetLang("Lang_ExportFailed"), errorInfo, MessageIcons.Warning);
 			}
 		}
-		catch (VmException ex)
+		catch (SevCoreException ex)
 		{
-			VmException vmException = ex;
+			SevCoreException sevException = ex;
 			progressBar.Visibility = Visibility.Hidden;
-			LogHelper.objLog.Info(vmException);
-			ShowMessage.ShowVmExceptionMessage(vmException);
+			LogHelper.objLog.Info(sevException);
+			ShowMessage.ShowSevExceptionMessage(sevException);
 		}
 		catch (Exception ex2)
 		{
@@ -247,7 +247,7 @@ public partial class ExportAlgorithmWindow : BaseWindow, IComponentConnector
 	{
 		try
 		{
-			VmModuleTreeNodeList.GetAllVmModuleTreeNode()?.ToList()?.ForEach((EaVmModuleTreeNode item) =>
+			SevModuleTreeNodeList.GetAllSevModuleTreeNode()?.ToList()?.ForEach((EaSevModuleTreeNode item) =>
 			{
 				item.IsExpanded = false;
 			});

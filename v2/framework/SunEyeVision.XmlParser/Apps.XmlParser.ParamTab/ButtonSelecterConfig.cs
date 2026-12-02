@@ -173,7 +173,7 @@ public class ButtonSelecterConfig : BridgeItemBase
 
 	private void ClickCommandExecute(ObjectEventArgs e)
 	{
-		if (e.Param is VmIO { ModulePathName: var modulePathName })
+		if (e.Param is SevIO { ModulePathName: var modulePathName })
 		{
 			ItemsHelper.SetBindingProperty(this, BindingPathA, modulePathName);
 			IsDropDownOpen = false;
@@ -249,9 +249,9 @@ public class ButtonSelecterConfig : BridgeItemBase
 				.IndexOf('[');
 			int num2 = curSelectionStart + text.Substring(curSelectionStart).IndexOf(']');
 			curSelectionStart = num;
-			if (e.Param is VmIO vmIO && text != null)
+			if (e.Param is SevIO sevIO && text != null)
 			{
-				string modulePathName = vmIO.ModulePathName;
+				string modulePathName = sevIO.ModulePathName;
 				text = text.Remove(num, num2 - num);
 				ItemsHelper.SetBindingProperty(this, BindingPathA, text.Insert(curSelectionStart, modulePathName));
 				IsTextDropDownOpen = false;

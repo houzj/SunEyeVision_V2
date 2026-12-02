@@ -62,7 +62,7 @@ public class GatewaySdkManager
 		_Instance = new GatewaySdkManager();
 	}
 
-	public int Init(bool isVM = false)
+	public int Init(bool isSev = false)
 	{
 		if (IsInitSdk)
 		{
@@ -116,7 +116,7 @@ public class GatewaySdkManager
 		return num;
 	}
 
-	public int InitSDK(int nPort, string strIP = "127.0.0.1", bool isVM = false)
+	public int InitSDK(int nPort, string strIP = "127.0.0.1", bool isSev = false)
 	{
 		if (IsInitSdk)
 		{
@@ -126,7 +126,7 @@ public class GatewaySdkManager
 		int num = 0;
 		try
 		{
-			num = GW_Sdk_Init(isVM, strIP, nPort);
+			num = GW_Sdk_Init(isSev, strIP, nPort);
 			if (num != 0)
 			{
 				LogHelper.objLog.Error("网关Sdk初始化失败,错误码:" + num);
@@ -310,9 +310,9 @@ public class GatewaySdkManager
 		return NativeMethods.GP_Init(1, nPort, nPort + 1);
 	}
 
-	public int GW_Sdk_Init(bool isVM, string strIP, int nPort)
+	public int GW_Sdk_Init(bool isSev, string strIP, int nPort)
 	{
-		return NativeMethods.GW_PF_Init(isVM, strIP, nPort);
+		return NativeMethods.GW_PF_Init(isSev, strIP, nPort);
 	}
 
 	public int GW_Sdk_DeInit()

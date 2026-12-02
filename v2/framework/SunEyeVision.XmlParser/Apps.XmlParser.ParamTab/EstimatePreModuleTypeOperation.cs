@@ -37,9 +37,9 @@ public class EstimatePreModuleTypeOperation : IOperation
 		{
 			return;
 		}
-		VmModule vmModule = owner.Owner as VmModule;
-		IList frontModules = ((IVmModule)vmModule).FrontModules;
-		foreach (VmModule item in frontModules)
+		SevModule sevModule = owner.Owner as SevModule;
+		IList frontModules = ((ISevModule)sevModule).FrontModules;
+		foreach (SevModule item in frontModules)
 		{
 			if (item.StrModuleName == "ImageAcquisitionModule")
 			{

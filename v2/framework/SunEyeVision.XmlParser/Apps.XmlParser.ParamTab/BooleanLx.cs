@@ -13,10 +13,10 @@ public class BooleanLx : BooleanBx
 	{
 		if (MyItemState == ItemState.Normal)
 		{
-			VmModule vmModule = GetVmModule();
-			if (vmModule != null)
+			SevModule sevModule = GetSevModule();
+			if (sevModule != null)
 			{
-				int num = ServerSDKManager.serverSDKManager.mModuleManager.SetBinaryData(vmModule.ID, "ConnectIP", StringUtil.UTF8GetBytesPadZero(Value), 60000u);
+				int num = ServerSDKManager.serverSDKManager.mModuleManager.SetBinaryData(sevModule.ID, "ConnectIP", StringUtil.UTF8GetBytesPadZero(Value), 60000u);
 				if (num != 0)
 				{
 					SevMessageBox.Show(AppLocalizationService.GetLang("Lang_CamLinkFail"), MessageIcons.Error);

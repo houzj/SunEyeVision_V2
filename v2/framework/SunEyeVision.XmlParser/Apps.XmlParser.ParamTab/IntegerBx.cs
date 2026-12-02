@@ -97,8 +97,8 @@ public class IntegerBx : Integer, IDynamicCameraProperty
 	public override int GetParamUnit()
 	{
 		MyItemState = ItemState.Normal;
-		VmModule vmModule = GetVmModule();
-		if (vmModule == null)
+		SevModule sevModule = GetSevModule();
+		if (sevModule == null)
 		{
 			return -1;
 		}
@@ -113,7 +113,7 @@ public class IntegerBx : Integer, IDynamicCameraProperty
 			}
 			else
 			{
-				ServerSDKManager.serverSDKManager.mModuleManager.GetParamValue(vmModule.ID, Name, ref strValue);
+				ServerSDKManager.serverSDKManager.mModuleManager.GetParamValue(sevModule.ID, Name, ref strValue);
 			}
 			stringBuilder.Append(strValue);
 		}

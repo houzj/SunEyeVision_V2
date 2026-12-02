@@ -18,7 +18,7 @@ using SunEyeVision.Controls.RenderInterface;
 
 namespace SunEyeVision.XmlParser;
 
-public class Object : ObjectBase, IVmFullPath
+public class Object : ObjectBase, ISevFullPath
 {
 	private static int ImageStrCode;
 
@@ -74,7 +74,7 @@ public class Object : ObjectBase, IVmFullPath
 
 	public string FullName => "%" + Owner?.ToString() + "%." + NameA;
 
-	string IVmFullPath.FullPath => (Owner as IVmFullPath)?.FullPath + ".[Display]." + NameA;
+	string ISevFullPath.FullPath => (Owner as ISevFullPath)?.FullPath + ".[Display]." + NameA;
 
 	public bool StrokeThicknessConfigEnable
 	{
@@ -171,7 +171,7 @@ public class Object : ObjectBase, IVmFullPath
 		SetShapeProperty(0, new DataRecord(), "datarecord", GetValueByType);
 	}
 
-	public void SubscribeVmIOValueChangedEvent()
+	public void SubscribeSevIOValueChangedEvent()
 	{
 		foreach (Feature item in FeaturesB)
 		{
@@ -179,7 +179,7 @@ public class Object : ObjectBase, IVmFullPath
 		}
 	}
 
-	public void UnSubscribeVmIOValueChangedEvent()
+	public void UnSubscribeSevIOValueChangedEvent()
 	{
 		foreach (Feature item in FeaturesB)
 		{
@@ -187,9 +187,9 @@ public class Object : ObjectBase, IVmFullPath
 		}
 	}
 
-	internal void FeatureNotifyValueChanged(FeatureBase vmFeature, uint? executeCount, object value, int maxLenth = 0)
+	internal void FeatureNotifyValueChanged(FeatureBase sevFeature, uint? executeCount, object value, int maxLenth = 0)
 	{
-		if (vmFeature == null || (IsValueChangedNull() && !OutputEnable))
+		if (sevFeature == null || (IsValueChangedNull() && !OutputEnable))
 		{
 			return;
 		}
@@ -208,7 +208,7 @@ public class Object : ObjectBase, IVmFullPath
 			valueStoreSumNum = fixedNum;
 			maxValueLenth = 0;
 		}
-		int num2 = FeaturesStoreIndexDic[vmFeature.GetHashCode()];
+		int num2 = FeaturesStoreIndexDic[sevFeature.GetHashCode()];
 		if (ValueStore[num2] == null)
 		{
 			valueStoreSumNum++;
@@ -226,10 +226,10 @@ public class Object : ObjectBase, IVmFullPath
 		base.SetOutputFilter();
 		if (NameA == "Show Text")
 		{
-			List<IVmModule> mappingModules = GetMappingModules();
+			List<ISevModule> mappingModules = GetMappingModules();
 			if (mappingModules != null)
 			{
-				foreach (IVmModule item in mappingModules)
+				foreach (ISevModule item in mappingModules)
 				{
 					if (item != Owner)
 					{
@@ -238,15 +238,15 @@ public class Object : ObjectBase, IVmFullPath
 				}
 			}
 		}
-		else if (GetMappingIO() is VmIO { Root: var root })
+		else if (GetMappingIO() is SevIO { Root: var root })
 		{
-			IVmModule vmModule = root;
-			if (root != null && vmModule != Owner)
+			ISevModule sevModule = root;
+			if (root != null && sevModule != Owner)
 			{
-				vmModule.SubscribeCount++;
+				sevModule.SubscribeCount++;
 			}
 		}
-		InitVmIOs();
+		InitSevIOs();
 		OutputEnable = true;
 	}
 
@@ -255,10 +255,10 @@ public class Object : ObjectBase, IVmFullPath
 		base.RemoveOutputFilter();
 		if (NameA == "Show Text")
 		{
-			List<IVmModule> mappingModules = GetMappingModules();
+			List<ISevModule> mappingModules = GetMappingModules();
 			if (mappingModules != null)
 			{
-				foreach (IVmModule item in mappingModules)
+				foreach (ISevModule item in mappingModules)
 				{
 					if (item != Owner && item.SubscribeCount > 0)
 					{
@@ -267,12 +267,12 @@ public class Object : ObjectBase, IVmFullPath
 				}
 			}
 		}
-		else if (GetMappingIO() is VmIO { Root: var root })
+		else if (GetMappingIO() is SevIO { Root: var root })
 		{
-			IVmModule vmModule = root;
-			if (root != null && vmModule != Owner && vmModule.SubscribeCount > 0)
+			ISevModule sevModule = root;
+			if (root != null && sevModule != Owner && sevModule.SubscribeCount > 0)
 			{
-				vmModule.SubscribeCount--;
+				sevModule.SubscribeCount--;
 			}
 		}
 		OutputEnable = false;
@@ -522,12 +522,12 @@ public class Object : ObjectBase, IVmFullPath
 		return convertMatrix;
 	}
 
-	public void InitVmIOs()
+	public void InitSevIOs()
 	{
-		DeinitVmIOs();
+		DeinitSevIOs();
 		Features.ToList().ForEach((FeatureBase p) =>
 		{
-			p.InitVmIOs();
+			p.InitSevIOs();
 		});
 		FeaturesDic.Clear();
 		ValueStore = new object[Features.Count];
@@ -545,19 +545,19 @@ public class Object : ObjectBase, IVmFullPath
 			}
 			num++;
 		}
-		if (Owner is VmModule vmModule && ((Owner is VmProcedure) ? vmModule : vmModule.Root) is VmProcedure vmProcedure)
+		if (Owner is SevModule sevModule && ((Owner is SevProcedure) ? sevModule : sevModule.Root) is SevProcedure sevProcedure)
 		{
-			ownerProID = vmProcedure.ID;
-			if (!procedureSendExecuteCount.ContainsKey(vmProcedure.ID))
+			ownerProID = sevProcedure.ID;
+			if (!procedureSendExecuteCount.ContainsKey(sevProcedure.ID))
 			{
-				procedureSendExecuteCount.TryAdd(vmProcedure.ID, 0u);
+				procedureSendExecuteCount.TryAdd(sevProcedure.ID, 0u);
 			}
-			procedureSendExecuteCount[vmProcedure.ID] = vmProcedure.ExecuteCount;
+			procedureSendExecuteCount[sevProcedure.ID] = sevProcedure.ExecuteCount;
 		}
 		OnValueChanged(null);
 	}
 
-	private void DeinitVmIOs()
+	private void DeinitSevIOs()
 	{
 		FeaturesDic.Clear();
 		FeaturesStoreIndexDic.Clear();
@@ -610,9 +610,9 @@ public class Object : ObjectBase, IVmFullPath
 		{
 			return new List<object>();
 		}
-		bool isEmpty = (Owner as VmModule).IsEmpty;
-		VmProcedure vmProcedure = ((Owner is VmProcedure vmProcedure2) ? vmProcedure2 : ((Owner as IVmModule).Root as VmProcedure));
-		uint num = (((Owner as IVmModule).ExecuteCount > vmProcedure.ExecuteCount) ? (Owner as IVmModule).ExecuteCount : vmProcedure.ExecuteCount);
+		bool isEmpty = (Owner as SevModule).IsEmpty;
+		SevProcedure sevProcedure = ((Owner is SevProcedure sevProcedure2) ? sevProcedure2 : ((Owner as ISevModule).Root as SevProcedure));
+		uint num = (((Owner as ISevModule).ExecuteCount > sevProcedure.ExecuteCount) ? (Owner as ISevModule).ExecuteCount : sevProcedure.ExecuteCount);
 		if (!isEmpty && valueExecuteCount != 0 && num == valueExecuteCount)
 		{
 			return value;
@@ -620,7 +620,7 @@ public class Object : ObjectBase, IVmFullPath
 		string featureName = FeaturesB?.FirstOrDefault((FeatureBase p) => !p.isFixedValue)?.Name;
 		int valueCount = GetValueCount(featureName);
 		value = FillValueList(typeName, valueCount, customConfig, isGetValueFromCallBack: false);
-		valueExecuteCount = GetVmModule()?.ExecuteCount ?? 0;
+		valueExecuteCount = GetSevModule()?.ExecuteCount ?? 0;
 		return value;
 	}
 
@@ -1087,12 +1087,12 @@ public class Object : ObjectBase, IVmFullPath
 		return new string[1] { "" };
 	}
 
-	public List<VmIO> GetAllTopMappingIO()
+	public List<SevIO> GetAllTopMappingIO()
 	{
-		List<VmIO> ios = new List<VmIO>();
+		List<SevIO> ios = new List<SevIO>();
 		foreach (FeatureBase item in FeaturesB)
 		{
-			ios.AddRange(item.vmIOs);
+			ios.AddRange(item.sevIOs);
 		}
 		ios = ios.Distinct().ToList();
 		bool flag = true;
@@ -1103,7 +1103,7 @@ public class Object : ObjectBase, IVmFullPath
 			{
 				if (i < Enumerable.Count(ios))
 				{
-					if (ios.Any((VmIO p) => ios[i].Parent == p))
+					if (ios.Any((SevIO p) => ios[i].Parent == p))
 					{
 						break;
 					}
@@ -1115,15 +1115,15 @@ public class Object : ObjectBase, IVmFullPath
 				{
 					bool isDone = false;
 					ios = ios.Distinct().ToList();
-					IEnumerable<IGrouping<object, VmIO>> source = from p in ios
+					IEnumerable<IGrouping<object, SevIO>> source = from p in ios
 						group p by p.Parent;
-					source.ToList().ForEach((IGrouping<object, VmIO> p) =>
+					source.ToList().ForEach((IGrouping<object, SevIO> p) =>
 					{
-						if (p.Key is VmIO vmIO && vmIO.Children.Count == p.Count())
+						if (p.Key is SevIO sevIO && sevIO.Children.Count == p.Count())
 						{
-							foreach (VmIO item2 in p)
+							foreach (SevIO item2 in p)
 							{
-								ios[ios.IndexOf(item2)] = vmIO;
+								ios[ios.IndexOf(item2)] = sevIO;
 							}
 							isDone = true;
 						}
@@ -1136,18 +1136,18 @@ public class Object : ObjectBase, IVmFullPath
 				ios = ios.Distinct().ToList();
 				return ios;
 			}
-			ios[i] = ios[i].Parent as VmIO;
+			ios[i] = ios[i].Parent as SevIO;
 		}
 	}
 
-	public IVmIO GetDirectMappingIO()
+	public ISevIO GetDirectMappingIO()
 	{
-		List<IVmIO> list = new List<IVmIO>();
+		List<ISevIO> list = new List<ISevIO>();
 		foreach (FeatureBase item in FeaturesB)
 		{
 			if (item.MappingArray != null && item.MappingArray.Length == 1)
 			{
-				VmIO outputFilter = item.GetOutputFilter(Owner, item.MappingArray[0]);
+				SevIO outputFilter = item.GetOutputFilter(Owner, item.MappingArray[0]);
 				string type = null;
 				switch (Type)
 				{
@@ -1161,7 +1161,7 @@ public class Object : ObjectBase, IVmFullPath
 					type = "POINTCLOUD";
 					break;
 				}
-				IVmIO parentIOByType;
+				ISevIO parentIOByType;
 				if (outputFilter != null && (parentIOByType = GetParentIOByType(outputFilter, type)) != null && !list.Contains(parentIOByType))
 				{
 					list.Add(parentIOByType);
@@ -1171,15 +1171,15 @@ public class Object : ObjectBase, IVmFullPath
 		return (list.Count > 0) ? GetTopItem(list) : null;
 	}
 
-	private IVmIO GetParentIOByType(IVmIO io, string type = null)
+	private ISevIO GetParentIOByType(ISevIO io, string type = null)
 	{
 		if (io == null)
 		{
 			return null;
 		}
-		while (io.Parent is IVmIO)
+		while (io.Parent is ISevIO)
 		{
-			io = io.Parent as IVmIO;
+			io = io.Parent as ISevIO;
 			if (type != null && io.TypeName == type)
 			{
 				break;
@@ -1188,35 +1188,35 @@ public class Object : ObjectBase, IVmFullPath
 		return io;
 	}
 
-	private IVmIO GetTopItem(List<IVmIO> ios)
+	private ISevIO GetTopItem(List<ISevIO> ios)
 	{
-		IVmIO vmIO = ios[0];
+		ISevIO sevIO = ios[0];
 		if (ios.Count > 1)
 		{
 			for (int i = 1; i < ios.Count; i++)
 			{
-				if (vmIO.Parent == ios[i])
+				if (sevIO.Parent == ios[i])
 				{
-					vmIO = ios[i];
+					sevIO = ios[i];
 				}
 			}
 		}
-		return vmIO;
+		return sevIO;
 	}
 
-	public IVmIO GetMappingIO()
+	public ISevIO GetMappingIO()
 	{
-		List<IVmIO> list = new List<IVmIO>();
+		List<ISevIO> list = new List<ISevIO>();
 		foreach (FeatureBase item2 in FeaturesB)
 		{
 			if (item2.MappingArray != null && item2.MappingArray.Length == 1)
 			{
-				VmIO vmIO = item2.GetOutputFilter(Owner, item2.MappingArray[0]);
-				if (vmIO != null && !vmIO.IsOutput && vmIO?.RelateIO != null && !(vmIO.Root is IVmModuleSet))
+				SevIO sevIO = item2.GetOutputFilter(Owner, item2.MappingArray[0]);
+				if (sevIO != null && !sevIO.IsOutput && sevIO?.RelateIO != null && !(sevIO.Root is ISevModuleSet))
 				{
-					vmIO = vmIO.RelateIO;
+					sevIO = sevIO.RelateIO;
 				}
-				if (vmIO != null && vmIO.Parent is IVmIO item && !list.Contains(item))
+				if (sevIO != null && sevIO.Parent is ISevIO item && !list.Contains(item))
 				{
 					list.Add(item);
 				}
@@ -1225,15 +1225,15 @@ public class Object : ObjectBase, IVmFullPath
 		return (list.Count > 0) ? GetTopItem(list) : null;
 	}
 
-	private List<IVmModule> GetMappingModules()
+	private List<ISevModule> GetMappingModules()
 	{
-		List<VmIO> list = new List<VmIO>();
+		List<SevIO> list = new List<SevIO>();
 		foreach (FeatureBase item in FeaturesB)
 		{
-			list.AddRange(item.vmIOs);
+			list.AddRange(item.sevIOs);
 		}
 		list = list.Distinct().ToList();
-		return ((IEnumerable<VmIO>)list).Select((Func<VmIO, IVmModule>)((VmIO p) => p.Root)).Distinct().ToList();
+		return ((IEnumerable<SevIO>)list).Select((Func<SevIO, ISevModule>)((SevIO p) => p.Root)).Distinct().ToList();
 	}
 
 	public Feature GetFeatureByName(string name)

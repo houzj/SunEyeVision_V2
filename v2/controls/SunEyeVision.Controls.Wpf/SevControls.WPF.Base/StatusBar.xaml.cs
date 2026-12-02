@@ -219,8 +219,8 @@ public partial class StatusBar : Control, INotifyPropertyChanged, IComponentConn
 		StatusBar statusBar = d as StatusBar;
 		object oldValue = e.OldValue;
 		object newValue = e.NewValue;
-		statusBar.IsProcedure = newValue is IVmProcedure;
-		statusBar.IsModule = newValue is IVmModule && !statusBar.IsProcedure;
+		statusBar.IsProcedure = newValue is ISevProcedure;
+		statusBar.IsModule = newValue is ISevModule && !statusBar.IsProcedure;
 	}
 
 	private static void OnSelectedItemChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
@@ -272,7 +272,7 @@ public partial class StatusBar : Control, INotifyPropertyChanged, IComponentConn
 			return;
 		}
 		object curDiagramAreaSource = CurDiagramAreaSource;
-		if (curDiagramAreaSource is IVmModuleSet)
+		if (curDiagramAreaSource is ISevModuleSet)
 		{
 			TimeDialog = new ShowTimeDialog();
 			TimeDialog.DataContext = curDiagramAreaSource;

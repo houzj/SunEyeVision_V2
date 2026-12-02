@@ -82,7 +82,7 @@ public static class MemoryHelper
 		return ReadFromMemory(imageDataSize, fileName, pBuffer, 0);
 	}
 
-	public static byte[] VMReadFromMemory(string fileName, int startOffset)
+	public static byte[] SevReadFromMemory(string fileName, int startOffset)
 	{
 		byte[] array = new byte[4];
 		uint num = (uint)array.Length;

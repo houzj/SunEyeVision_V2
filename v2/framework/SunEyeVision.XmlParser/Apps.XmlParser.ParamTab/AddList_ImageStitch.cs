@@ -82,7 +82,7 @@ public class AddList_ImageStitch : AddList_MultiSubModel
 		{
 			flag = true;
 		}
-		if (!(GetTopBaseNode() is AlgorithmTabRoot { Owner: IVmModule owner } algorithmTabRoot) || AddItemTemplates == null)
+		if (!(GetTopBaseNode() is AlgorithmTabRoot { Owner: ISevModule owner } algorithmTabRoot) || AddItemTemplates == null)
 		{
 			return;
 		}
@@ -131,14 +131,14 @@ public class AddList_ImageStitch : AddList_MultiSubModel
 			return;
 		}
 		SunEyeVision.XmlParser.Category paramCategoryByName = moduleParamRoot.GetParamCategoryByName("Input");
-		if (paramCategoryByName == null || !(moduleParamRoot.Owner is VmModule vmModule))
+		if (paramCategoryByName == null || !(moduleParamRoot.Owner is SevModule sevModule))
 		{
 			return;
 		}
 		foreach (object item in paramCategoryByName.ItemsA)
 		{
 			ChangeParamName(item, newNode.HashCode);
-			DynamicVmIO dynamicVmIO = vmModule.AddIO(item, vmModule, vmModule.Inputs);
+			DynamicSevIO dynamicSevIO = sevModule.AddIO(item, sevModule, sevModule.Inputs);
 		}
 	}
 
@@ -164,11 +164,11 @@ public class AddList_ImageStitch : AddList_MultiSubModel
 	internal void DeleteIo(string hashCode)
 	{
 		AlgorithmTabRoot algorithmTabRoot = GetTopBaseNode() as AlgorithmTabRoot;
-		VmModule vmModule = algorithmTabRoot.Owner as VmModule;
-		List<VmIO> list = vmModule.Inputs.Where((VmIO p) => p.Name.EndsWith(hashCode + "%")).ToList();
-		foreach (VmIO item in list)
+		SevModule sevModule = algorithmTabRoot.Owner as SevModule;
+		List<SevIO> list = sevModule.Inputs.Where((SevIO p) => p.Name.EndsWith(hashCode + "%")).ToList();
+		foreach (SevIO item in list)
 		{
-			vmModule.RemoveIo("Input", item);
+			sevModule.RemoveIo("Input", item);
 		}
 	}
 
@@ -288,8 +288,8 @@ public class AddList_ImageStitch : AddList_MultiSubModel
 		}
 		if (GetTopBaseNode() is AlgorithmTabRoot algorithmTabRoot)
 		{
-			VmModule vmModule = algorithmTabRoot.Owner as VmModule;
-			vmModule.LoadModuleRelateIO();
+			SevModule sevModule = algorithmTabRoot.Owner as SevModule;
+			sevModule.LoadModuleRelateIO();
 		}
 	}
 
@@ -302,7 +302,7 @@ public class AddList_ImageStitch : AddList_MultiSubModel
 			moduleTagInfo[ComName] = Encoding.UTF8.GetBytes(val);
 			return 0;
 		}
-		catch (VmException ex)
+		catch (SevCoreException ex)
 		{
 			MyItemState = ItemState.SetParamErro;
 			string errorInfo = ErrorCodeInfo.GetErrorInfo(ex.errorCode);

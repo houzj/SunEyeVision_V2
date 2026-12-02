@@ -2,7 +2,7 @@ namespace SunEyeVision.Controls.Interface;
 
 public interface ISaveImage
 {
-	void AddObjectListener(IVmModule target);
+	void AddObjectListener(ISevModule target);
 
-	void RemoveObjectListener(IVmModule target);
+	void RemoveObjectListener(ISevModule target);
 }

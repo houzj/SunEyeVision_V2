@@ -242,7 +242,7 @@ public partial class DiagramPage : ItemsPage, IComponentConnector, IStyleConnect
 		}
 		foreach (object item in oldValue)
 		{
-			CommentBox commentBox = (Child as Panel).Children.OfType<CommentBox>().FirstOrDefault((CommentBox x) => x.Name == (item as VMCommentInfo).Name);
+			CommentBox commentBox = (Child as Panel).Children.OfType<CommentBox>().FirstOrDefault((CommentBox x) => x.Name == (item as SevCommentInfo).Name);
 			(Child as Panel).Children.Remove(commentBox);
 			commentBox.Dispose();
 		}
@@ -267,14 +267,14 @@ public partial class DiagramPage : ItemsPage, IComponentConnector, IStyleConnect
 		}
 		foreach (object item in newValue)
 		{
-			VMCommentInfo vMCommentInfo = item as VMCommentInfo;
+			SevCommentInfo vMCommentInfo = item as SevCommentInfo;
 			CommentBox commentBox = new CommentBox(vMCommentInfo);
 			commentBox.Visibility = ((!IsCommentShowModel) ? Visibility.Collapsed : Visibility.Visible);
 			(Child as Panel).Children.Insert(0, commentBox);
 			Canvas.SetLeft(commentBox, vMCommentInfo.OriginPoint.X);
 			Canvas.SetTop(commentBox, vMCommentInfo.OriginPoint.Y);
 			commentBox.UpIndexStatus = vMCommentInfo.ZIndex;
-			(commentBox.DataContext as DecoratorBase).DecorateSource = (DataContext as VmModuleBaseDecorator)?.DecorateSource;
+			(commentBox.DataContext as DecoratorBase).DecorateSource = (DataContext as SevModuleBaseDecorator)?.DecorateSource;
 			commentBox.SetCommentStatusComplate();
 		}
 	}
@@ -284,7 +284,7 @@ public partial class DiagramPage : ItemsPage, IComponentConnector, IStyleConnect
 		DialogResult dialogResult = SevMessageBox.Show(AppLocalizationService.GetLang("Lang_ClearComments"), AppLocalizationService.GetLang("Lang_ClearCommentsInfo"), MessageButtons.YesOrNo, MessageIcons.Question);
 		if (dialogResult == DialogResult.Yes)
 		{
-			((DataContext as VmModuleBaseDecorator)?.DecorateSource as IVmModuleSet)?.DeleteCommentSource();
+			((DataContext as SevModuleBaseDecorator)?.DecorateSource as ISevModuleSet)?.DeleteCommentSource();
 		}
 	}
 
@@ -339,24 +339,24 @@ public partial class DiagramPage : ItemsPage, IComponentConnector, IStyleConnect
 		}
 		if (!(DataContext is IDecorate))
 		{
-			IsGlobleMode = DataContext is IVmSolution;
-			if (DataContext is IVmSolution)
+			IsGlobleMode = DataContext is ISevSolution;
+			if (DataContext is ISevSolution)
 			{
-				DataContext = new VmSolutionDecorator
+				DataContext = new SevSolutionDecorator
 				{
 					DecorateSource = e.NewValue
 				};
 			}
-			else if (e.NewValue is IVMGroup)
+			else if (e.NewValue is ISevGroup)
 			{
-				DataContext = new VmGroupDecorator
+				DataContext = new SevGroupDecorator
 				{
 					DecorateSource = e.NewValue
 				};
 			}
 			else
 			{
-				DataContext = new VmProcedureDecorator
+				DataContext = new SevProcedureDecorator
 				{
 					DecorateSource = e.NewValue
 				};
@@ -364,7 +364,7 @@ public partial class DiagramPage : ItemsPage, IComponentConnector, IStyleConnect
 		}
 		else
 		{
-			IsGlobleMode = (DataContext as IDecorate).DecorateSource is IVmSolution;
+			IsGlobleMode = (DataContext as IDecorate).DecorateSource is ISevSolution;
 		}
 	}
 
@@ -757,7 +757,7 @@ public partial class DiagramPage : ItemsPage, IComponentConnector, IStyleConnect
 		ContextMenu parent = (sender as FrameworkElement).GetParent<ContextMenu>();
 		Point point = parent.TranslatePoint(new Point(0.0, 0.0), this);
 		DiagramItem diagramItem = new DiagramItem();
-		diagramItem.DataContext = new VmModuleDecorator
+		diagramItem.DataContext = new SevModuleDecorator
 		{
 			DecorateSource = (sender as FrameworkElement).DataContext
 		};

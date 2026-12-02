@@ -98,8 +98,8 @@ public class SaveFileDialog : NameValueItem
 
 	protected void SaveRemoteFile()
 	{
-		IVmModule vmModule = (GetTopBaseNode() as AlgorithmTabRoot).Owner as IVmModule;
-		FileInitDirectory = ConfigurationHelper.INIGetDefaultOpenRemotePath(vmModule?.ModuleDir);
+		ISevModule sevModule = (GetTopBaseNode() as AlgorithmTabRoot).Owner as ISevModule;
+		FileInitDirectory = ConfigurationHelper.INIGetDefaultOpenRemotePath(sevModule?.ModuleDir);
 		SunEyeVision.DirectoryBrowser.SaveFileDialog saveFileDialog = new SunEyeVision.DirectoryBrowser.SaveFileDialog
 		{
 			Filter = FileOption.FilterName,
@@ -124,10 +124,10 @@ public class SaveFileDialog : NameValueItem
 		{
 			SaveFile(saveFileDialog.FilePath);
 			string directoryName = saveFileDialog.GetDirectoryName();
-			ConfigurationHelper.INISetDefaultOpenRemotePath(directoryName, vmModule?.ModuleDir);
+			ConfigurationHelper.INISetDefaultOpenRemotePath(directoryName, sevModule?.ModuleDir);
 			SevMessageBox.Show(AppLocalizationService.GetLang("Lang_SaveSuccess"), MessageIcons.Ok);
 		}
-		catch (VmException ex)
+		catch (SevCoreException ex)
 		{
 			string[] strArrMsg = new string[3]
 			{
@@ -155,8 +155,8 @@ public class SaveFileDialog : NameValueItem
 		saveFileDialog.Filter = FileOption.FilterName;
 		saveFileDialog.FilterIndex = 1;
 		saveFileDialog.RestoreDirectory = true;
-		IVmModule vmModule = (GetTopBaseNode() as AlgorithmTabRoot).Owner as IVmModule;
-		FileInitDirectory = ConfigurationHelper.INIGetDefaultOpenPath(vmModule?.ModuleDir);
+		ISevModule sevModule = (GetTopBaseNode() as AlgorithmTabRoot).Owner as ISevModule;
+		FileInitDirectory = ConfigurationHelper.INIGetDefaultOpenPath(sevModule?.ModuleDir);
 		if (FileInitDirectory != null)
 		{
 			saveFileDialog.InitialDirectory = FileInitDirectory;
@@ -179,10 +179,10 @@ public class SaveFileDialog : NameValueItem
 		try
 		{
 			SaveFile(saveFileDialog.FileName);
-			ConfigurationHelper.INISetDefaultOpenPath(Path.GetDirectoryName(saveFileDialog.FileName), vmModule?.ModuleDir);
+			ConfigurationHelper.INISetDefaultOpenPath(Path.GetDirectoryName(saveFileDialog.FileName), sevModule?.ModuleDir);
 			SevMessageBox.Show(AppLocalizationService.GetLang("Lang_SaveSuccess"), MessageIcons.Ok);
 		}
-		catch (VmException ex)
+		catch (SevCoreException ex)
 		{
 			string[] strArrMsg = new string[3]
 			{

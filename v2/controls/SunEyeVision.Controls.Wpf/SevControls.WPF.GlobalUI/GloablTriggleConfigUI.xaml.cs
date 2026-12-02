@@ -25,7 +25,7 @@ public partial class GloablTriggleConfigUI : BaseWindow, IComponentConnector
 		{
 			if (_paramConfig == null && _decorateSource != null)
 			{
-				_paramConfig = new AlgorithmTabRoot((_decorateSource as IVmModule).Params);
+				_paramConfig = new AlgorithmTabRoot((_decorateSource as ISevModule).Params);
 				_paramConfig.GetItemsValueUnit();
 			}
 			return _paramConfig;
@@ -59,10 +59,10 @@ public partial class GloablTriggleConfigUI : BaseWindow, IComponentConnector
 	/// <summary>
 	/// 初始化
 	/// </summary>
-	public GloablTriggleConfigUI(VmModule vmModule)
+	public GloablTriggleConfigUI(SevModule sevModule)
 	{
 		InitializeComponent();
-		DecorateSource = vmModule;
+		DecorateSource = sevModule;
 	}
 
 	public override void Close()

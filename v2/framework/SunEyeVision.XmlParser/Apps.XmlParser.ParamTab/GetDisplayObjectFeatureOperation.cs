@@ -30,7 +30,7 @@ public class GetDisplayObjectFeatureOperation : IOperation
 			string featureName = ExtraParams[1];
 			if (parentNode != null && parentNode.GetTopBaseNode() is AlgorithmTabRoot { Owner: not null } algorithmTabRoot)
 			{
-				IVmModule node = algorithmTabRoot.Owner as IVmModule;
+				ISevModule node = algorithmTabRoot.Owner as ISevModule;
 				object displayObjectFeature = GetDisplayObjectFeature(node, objectName, featureName);
 				try
 				{
@@ -47,13 +47,13 @@ public class GetDisplayObjectFeatureOperation : IOperation
 		throw new Exception(AppLocalizationService.GetLang(parentNode.Name) + AppLocalizationService.GetLang("缺少参数") + " :" + AppLocalizationService.GetLang(Executor.OperationName));
 	}
 
-	public static object GetDisplayObjectFeature(IVmModule node, string objectName, string featureName)
+	public static object GetDisplayObjectFeature(ISevModule node, string objectName, string featureName)
 	{
 		if (node == null)
 		{
 			return null;
 		}
-		if (!(VmSolution.Instance[(node as IVmFullPath).FullPath + ".[Display]"] is ParamRoot paramRoot))
+		if (!(SevSolution.Instance[(node as ISevFullPath).FullPath + ".[Display]"] is ParamRoot paramRoot))
 		{
 			return null;
 		}

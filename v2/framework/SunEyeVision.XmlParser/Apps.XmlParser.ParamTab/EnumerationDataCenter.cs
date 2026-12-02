@@ -117,7 +117,7 @@ public class EnumerationDataCenter : Enumeration
 		{
 			iMVS_MODULE_BASIC_INFO_LIST = ServerSDKManager.serverSDKManager.mGlobalModuleManager.GetModuleListByType(4u).Value;
 		}
-		catch (VmException ex)
+		catch (SevCoreException ex)
 		{
 			string text = AppLocalizationService.GetLang("errCode:") + $"{ex.errorCode:X}" + Environment.NewLine;
 			text = text + AppLocalizationService.GetLang("errInfo:") + ErrorCodeInfo.GetErrorInfo(ex.errorCode);
@@ -255,12 +255,12 @@ public class EnumerationDataCenter : Enumeration
 	{
 		MyItemState = ItemState.Normal;
 		string text = string.Empty;
-		VmModule vmModule = GetVmModule();
+		SevModule sevModule = GetSevModule();
 		try
 		{
-			if (vmModule != null)
+			if (sevModule != null)
 			{
-				text = vmModule.Params[Name];
+				text = sevModule.Params[Name];
 			}
 			string text2 = text;
 			string value = Value;

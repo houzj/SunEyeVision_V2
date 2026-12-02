@@ -216,7 +216,7 @@ public class SystemConfigManager : NotifyPropertyChangedBase
 	public static bool IsAutoLoad()
 	{
 		ImvsSdkDefine.IMVS_AUTO_LOAD_SOLUTION_INFO iMVS_AUTO_LOAD_SOLUTION_INFO = default;
-		if (ServerSDKManager.serverSDKManager.mVmInterfaceManager.GetAutoLoadSolution().Value.nIfAutoLoad == 1)
+		if (ServerSDKManager.serverSDKManager.mSevInterfaceManager.GetAutoLoadSolution().Value.nIfAutoLoad == 1)
 		{
 			return true;
 		}

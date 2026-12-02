@@ -36,7 +36,7 @@ public class GetFrontFilterTreeOperation : IOperation
 		else if (topBaseNode is DynamicIOContainer<DynamicIO> { DataSource: var dataSource })
 		{
 			bool isNeedNull = true;
-			IList frontFilterTree = dataSource.GetFrontFilterTree((VmModule p) => true, "Output", ExtraParams, IsIncludeSelf: false, IsIncludeInside: false, isNeedNull);
+			IList frontFilterTree = dataSource.GetFrontFilterTree((SevModule p) => true, "Output", ExtraParams, IsIncludeSelf: false, IsIncludeInside: false, isNeedNull);
 			try
 			{
 				parentNode.SetPropertyValueByNameNotrigger(TargetName + "A", frontFilterTree);
@@ -49,9 +49,9 @@ public class GetFrontFilterTreeOperation : IOperation
 		}
 		if (owner != null && owner.Owner != null)
 		{
-			VmModule vmModule = owner.Owner as VmModule;
+			SevModule sevModule = owner.Owner as SevModule;
 			bool isNeedNull2 = true;
-			IList frontFilterTree2 = vmModule.GetFrontFilterTree((VmModule p) => true, "Output", ExtraParams, IsIncludeSelf: false, IsIncludeInside: false, isNeedNull2);
+			IList frontFilterTree2 = sevModule.GetFrontFilterTree((SevModule p) => true, "Output", ExtraParams, IsIncludeSelf: false, IsIncludeInside: false, isNeedNull2);
 			try
 			{
 				parentNode.SetPropertyValueByNameNotrigger(TargetName + "A", frontFilterTree2);

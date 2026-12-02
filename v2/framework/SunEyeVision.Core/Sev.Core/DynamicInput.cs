@@ -27,22 +27,22 @@ public class DynamicInput
 	{
 		if (string.IsNullOrEmpty(strParamName) || stImageData == null || (17301505 == stImageData.Pixelformat && (int)stImageData.DataLen < stImageData.Width * stImageData.Height) || ((35127316 == stImageData.Pixelformat || 35127329 == stImageData.Pixelformat) && (int)stImageData.DataLen < stImageData.Width * stImageData.Height * 3))
 		{
-			VmException ex = new VmException(-536870911);
+			SevCoreException ex = new SevCoreException(-536870911);
 			throw ex;
 		}
 		string text = ReName(strParamName);
 		int num = -536870657;
 		IntPtr pstModuIOInfo = IntPtr.Zero;
 		ImvsSdkDefine.IMVS_MODULE_IO_INFO_LIST structure = new ImvsSdkDefine.IMVS_MODULE_IO_INFO_LIST();
-		num = ServerSDKAPI.IMVS_GetModuInputIOInfo(CVmObjectBase.mhandle, ModuleID, ref pstModuIOInfo);
+		num = ServerSDKAPI.IMVS_GetModuInputIOInfo(CSevObjectBase.mhandle, ModuleID, ref pstModuIOInfo);
 		if (num != 0)
 		{
-			VmException ex2 = new VmException(num);
+			SevCoreException ex2 = new SevCoreException(num);
 			throw ex2;
 		}
 		if (IntPtr.Zero == pstModuIOInfo)
 		{
-			VmException ex3 = new VmException(-536870910);
+			SevCoreException ex3 = new SevCoreException(-536870910);
 			throw ex3;
 		}
 		ExternalCallHelper.PtrToStructureWithoutFree(pstModuIOInfo, ref structure);
@@ -62,7 +62,7 @@ public class DynamicInput
 			}
 			if ("IMAGE" != Encoding.Default.GetString(iMVS_MODULE_IO_INFO.szParamType).TrimEnd(default(char)))
 			{
-				VmException ex4 = new VmException(-536870129);
+				SevCoreException ex4 = new SevCoreException(-536870129);
 				throw ex4;
 			}
 			int num3 = 0;
@@ -81,10 +81,10 @@ public class DynamicInput
 						array[0] = Encoding.Default.GetString(iMVS_MODULE_IO_INFO2.szParamName).TrimEnd(default(char));
 						continue;
 					}
-					VmException ex5 = new VmException(-536870129);
+					SevCoreException ex5 = new SevCoreException(-536870129);
 					throw ex5;
 				}
-				VmException ex6 = new VmException(-536870129);
+				SevCoreException ex6 = new SevCoreException(-536870129);
 				throw ex6;
 			}
 			flag = true;
@@ -92,7 +92,7 @@ public class DynamicInput
 		}
 		if (!flag)
 		{
-			VmException ex7 = new VmException(-536870881);
+			SevCoreException ex7 = new SevCoreException(-536870881);
 			throw ex7;
 		}
 		ImvsSdkDefine.IMVS_INPUT_INT_LIST_INFO pstIntListInfo = new ImvsSdkDefine.IMVS_INPUT_INT_LIST_INFO
@@ -130,7 +130,7 @@ public class DynamicInput
 		{
 			if (35127316 != stImageData.Pixelformat && 35127329 != stImageData.Pixelformat)
 			{
-				VmException ex8 = new VmException(-536870911);
+				SevCoreException ex8 = new SevCoreException(-536870911);
 				throw ex8;
 			}
 			num4 = stImageData.Pixelformat;
@@ -147,7 +147,7 @@ public class DynamicInput
 			list.AddRange(DataTransf.Structure2Bytes(iMVS_INPUT_INT_INFO));
 		}
 		Marshal.Copy(list.ToArray(), 0, pstIntListInfo.pstIntValueList, list.Count);
-		num = ServerSDKAPI.IMVS_SetInputInt(CVmObjectBase.mhandle, ModuleID, ref pstIntListInfo);
+		num = ServerSDKAPI.IMVS_SetInputInt(CSevObjectBase.mhandle, ModuleID, ref pstIntListInfo);
 		for (int l = 0; l < pstIntListInfo.nNum; l++)
 		{
 			if (IntPtr.Zero != array3[l].pIntValue)
@@ -163,7 +163,7 @@ public class DynamicInput
 		}
 		if (num != 0)
 		{
-			VmException ex9 = new VmException(num);
+			SevCoreException ex9 = new SevCoreException(num);
 			throw ex9;
 		}
 		ImvsSdkDefine.IMVS_MODULE_INPUT_DATA_INFO pstImageInfo = default;
@@ -171,10 +171,10 @@ public class DynamicInput
 		pstImageInfo.strParamName = StringUtil.UTF8GetFixLenBytes(str4, 128);
 		pstImageInfo.nDataLen = stImageData.DataLen;
 		pstImageInfo.pData = stImageData.ImageDataPtr;
-		num = ServerSDKAPI.IMVS_SetInputImage(CVmObjectBase.mhandle, ModuleID, ref pstImageInfo);
+		num = ServerSDKAPI.IMVS_SetInputImage(CSevObjectBase.mhandle, ModuleID, ref pstImageInfo);
 		if (num != 0)
 		{
-			VmException ex10 = new VmException(num);
+			SevCoreException ex10 = new SevCoreException(num);
 			throw ex10;
 		}
 	}
@@ -183,22 +183,22 @@ public class DynamicInput
 	{
 		if (string.IsNullOrEmpty(strParamName) || stRoiBox == null || stRoiBox.Count == 0)
 		{
-			VmException ex = new VmException(-536870911);
+			SevCoreException ex = new SevCoreException(-536870911);
 			throw ex;
 		}
 		string text = ReName(strParamName);
 		int num = -536870657;
 		IntPtr pstModuIOInfo = IntPtr.Zero;
 		ImvsSdkDefine.IMVS_MODULE_IO_INFO_LIST structure = new ImvsSdkDefine.IMVS_MODULE_IO_INFO_LIST();
-		num = ServerSDKAPI.IMVS_GetModuInputIOInfo(CVmObjectBase.mhandle, ModuleID, ref pstModuIOInfo);
+		num = ServerSDKAPI.IMVS_GetModuInputIOInfo(CSevObjectBase.mhandle, ModuleID, ref pstModuIOInfo);
 		if (num != 0)
 		{
-			VmException ex2 = new VmException(num);
+			SevCoreException ex2 = new SevCoreException(num);
 			throw ex2;
 		}
 		if (IntPtr.Zero == pstModuIOInfo)
 		{
-			VmException ex3 = new VmException(-536870910);
+			SevCoreException ex3 = new SevCoreException(-536870910);
 			throw ex3;
 		}
 		ExternalCallHelper.PtrToStructureWithoutFree(pstModuIOInfo, ref structure);
@@ -217,7 +217,7 @@ public class DynamicInput
 			}
 			if ("ROIBOX" != Encoding.Default.GetString(iMVS_MODULE_IO_INFO.szParamType).TrimEnd(default(char)))
 			{
-				VmException ex4 = new VmException(-536870129);
+				SevCoreException ex4 = new SevCoreException(-536870129);
 				throw ex4;
 			}
 			int num3 = 0;
@@ -228,7 +228,7 @@ public class DynamicInput
 				{
 					if ("float" != Encoding.Default.GetString(iMVS_MODULE_IO_INFO2.szParamType).TrimEnd(default(char)))
 					{
-						VmException ex5 = new VmException(-536870129);
+						SevCoreException ex5 = new SevCoreException(-536870129);
 						throw ex5;
 					}
 					array[num3++] = Encoding.Default.GetString(iMVS_MODULE_IO_INFO2.szParamName).TrimEnd(default(char));
@@ -241,7 +241,7 @@ public class DynamicInput
 					}
 					if ("POINT" != Encoding.Default.GetString(iMVS_MODULE_IO_INFO2.szParamType).TrimEnd(default(char)))
 					{
-						VmException ex6 = new VmException(-536870129);
+						SevCoreException ex6 = new SevCoreException(-536870129);
 						throw ex6;
 					}
 					for (int k = 0; k < iMVS_MODULE_IO_INFO2.nNum; k++)
@@ -249,7 +249,7 @@ public class DynamicInput
 						ImvsSdkDefine.IMVS_MODULE_IO_INFO iMVS_MODULE_IO_INFO3 = (ImvsSdkDefine.IMVS_MODULE_IO_INFO)Marshal.PtrToStructure(iMVS_MODULE_IO_INFO2.pstCombInfo + k * Marshal.SizeOf(typeof(ImvsSdkDefine.IMVS_MODULE_IO_INFO)), typeof(ImvsSdkDefine.IMVS_MODULE_IO_INFO));
 						if ("float" != Encoding.Default.GetString(iMVS_MODULE_IO_INFO3.szParamType).TrimEnd(default(char)))
 						{
-							VmException ex7 = new VmException(-536870129);
+							SevCoreException ex7 = new SevCoreException(-536870129);
 							throw ex7;
 						}
 						array[num3++] = Encoding.Default.GetString(iMVS_MODULE_IO_INFO3.szParamName).TrimEnd(default(char));
@@ -307,7 +307,7 @@ public class DynamicInput
 				list2.AddRange(DataTransf.Structure2Bytes(iMVS_INPUT_FLOAT_INFO));
 			}
 			Marshal.Copy(list2.ToArray(), 0, pstFloatListInfo.pstFloatValueList, list2.Count);
-			num = ServerSDKAPI.IMVS_SetInputFloat(CVmObjectBase.mhandle, ModuleID, ref pstFloatListInfo);
+			num = ServerSDKAPI.IMVS_SetInputFloat(CSevObjectBase.mhandle, ModuleID, ref pstFloatListInfo);
 			for (int num5 = 0; num5 < pstFloatListInfo.nNum; num5++)
 			{
 				if (IntPtr.Zero != array7[num5].pFloatValue)
@@ -323,12 +323,12 @@ public class DynamicInput
 			}
 			if (num != 0)
 			{
-				VmException ex8 = new VmException(num);
+				SevCoreException ex8 = new SevCoreException(num);
 				throw ex8;
 			}
 			return;
 		}
-		VmException ex9 = new VmException(-536870881);
+		SevCoreException ex9 = new SevCoreException(-536870881);
 		throw ex9;
 	}
 
@@ -336,22 +336,22 @@ public class DynamicInput
 	{
 		if (string.IsNullOrEmpty(strParamName) || stAnnulus == null || stAnnulus.Count == 0)
 		{
-			VmException ex = new VmException(-536870911);
+			SevCoreException ex = new SevCoreException(-536870911);
 			throw ex;
 		}
 		string text = ReName(strParamName);
 		int num = -536870657;
 		IntPtr pstModuIOInfo = IntPtr.Zero;
 		ImvsSdkDefine.IMVS_MODULE_IO_INFO_LIST structure = new ImvsSdkDefine.IMVS_MODULE_IO_INFO_LIST();
-		num = ServerSDKAPI.IMVS_GetModuInputIOInfo(CVmObjectBase.mhandle, ModuleID, ref pstModuIOInfo);
+		num = ServerSDKAPI.IMVS_GetModuInputIOInfo(CSevObjectBase.mhandle, ModuleID, ref pstModuIOInfo);
 		if (num != 0)
 		{
-			VmException ex2 = new VmException(num);
+			SevCoreException ex2 = new SevCoreException(num);
 			throw ex2;
 		}
 		if (IntPtr.Zero == pstModuIOInfo)
 		{
-			VmException ex3 = new VmException(-536870910);
+			SevCoreException ex3 = new SevCoreException(-536870910);
 			throw ex3;
 		}
 		ExternalCallHelper.PtrToStructureWithoutFree(pstModuIOInfo, ref structure);
@@ -370,7 +370,7 @@ public class DynamicInput
 			}
 			if ("ROIANNULUS" != Encoding.Default.GetString(iMVS_MODULE_IO_INFO.szParamType).TrimEnd(default(char)))
 			{
-				VmException ex4 = new VmException(-536870129);
+				SevCoreException ex4 = new SevCoreException(-536870129);
 				throw ex4;
 			}
 			int num3 = 0;
@@ -381,7 +381,7 @@ public class DynamicInput
 				{
 					if ("float" != Encoding.Default.GetString(iMVS_MODULE_IO_INFO2.szParamType).TrimEnd(default(char)))
 					{
-						VmException ex5 = new VmException(-536870129);
+						SevCoreException ex5 = new SevCoreException(-536870129);
 						throw ex5;
 					}
 					array[num3++] = Encoding.Default.GetString(iMVS_MODULE_IO_INFO2.szParamName).TrimEnd(default(char));
@@ -394,7 +394,7 @@ public class DynamicInput
 					}
 					if ("POINT" != Encoding.Default.GetString(iMVS_MODULE_IO_INFO2.szParamType).TrimEnd(default(char)))
 					{
-						VmException ex6 = new VmException(-536870129);
+						SevCoreException ex6 = new SevCoreException(-536870129);
 						throw ex6;
 					}
 					for (int k = 0; k < iMVS_MODULE_IO_INFO2.nNum; k++)
@@ -402,7 +402,7 @@ public class DynamicInput
 						ImvsSdkDefine.IMVS_MODULE_IO_INFO iMVS_MODULE_IO_INFO3 = (ImvsSdkDefine.IMVS_MODULE_IO_INFO)Marshal.PtrToStructure(iMVS_MODULE_IO_INFO2.pstCombInfo + k * Marshal.SizeOf(typeof(ImvsSdkDefine.IMVS_MODULE_IO_INFO)), typeof(ImvsSdkDefine.IMVS_MODULE_IO_INFO));
 						if ("float" != Encoding.Default.GetString(iMVS_MODULE_IO_INFO3.szParamType).TrimEnd(default(char)))
 						{
-							VmException ex7 = new VmException(-536870129);
+							SevCoreException ex7 = new SevCoreException(-536870129);
 							throw ex7;
 						}
 						array[num3++] = Encoding.Default.GetString(iMVS_MODULE_IO_INFO3.szParamName).TrimEnd(default(char));
@@ -464,7 +464,7 @@ public class DynamicInput
 				list2.AddRange(DataTransf.Structure2Bytes(iMVS_INPUT_FLOAT_INFO));
 			}
 			Marshal.Copy(list2.ToArray(), 0, pstFloatListInfo.pstFloatValueList, list2.Count);
-			num = ServerSDKAPI.IMVS_SetInputFloat(CVmObjectBase.mhandle, ModuleID, ref pstFloatListInfo);
+			num = ServerSDKAPI.IMVS_SetInputFloat(CSevObjectBase.mhandle, ModuleID, ref pstFloatListInfo);
 			for (int num5 = 0; num5 < pstFloatListInfo.nNum; num5++)
 			{
 				if (IntPtr.Zero != array2[num5].pFloatValue)
@@ -480,12 +480,12 @@ public class DynamicInput
 			}
 			if (num != 0)
 			{
-				VmException ex8 = new VmException(num);
+				SevCoreException ex8 = new SevCoreException(num);
 				throw ex8;
 			}
 			return;
 		}
-		VmException ex9 = new VmException(-536870881);
+		SevCoreException ex9 = new SevCoreException(-536870881);
 		throw ex9;
 	}
 
@@ -493,22 +493,22 @@ public class DynamicInput
 	{
 		if (string.IsNullOrEmpty(strParamName) || stCircle == null || stCircle.Count == 0)
 		{
-			VmException ex = new VmException(-536870911);
+			SevCoreException ex = new SevCoreException(-536870911);
 			throw ex;
 		}
 		string text = ReName(strParamName);
 		int num = -536870657;
 		IntPtr pstModuIOInfo = IntPtr.Zero;
 		ImvsSdkDefine.IMVS_MODULE_IO_INFO_LIST structure = new ImvsSdkDefine.IMVS_MODULE_IO_INFO_LIST();
-		num = ServerSDKAPI.IMVS_GetModuInputIOInfo(CVmObjectBase.mhandle, ModuleID, ref pstModuIOInfo);
+		num = ServerSDKAPI.IMVS_GetModuInputIOInfo(CSevObjectBase.mhandle, ModuleID, ref pstModuIOInfo);
 		if (num != 0)
 		{
-			VmException ex2 = new VmException(num);
+			SevCoreException ex2 = new SevCoreException(num);
 			throw ex2;
 		}
 		if (IntPtr.Zero == pstModuIOInfo)
 		{
-			VmException ex3 = new VmException(-536870910);
+			SevCoreException ex3 = new SevCoreException(-536870910);
 			throw ex3;
 		}
 		ExternalCallHelper.PtrToStructureWithoutFree(pstModuIOInfo, ref structure);
@@ -527,7 +527,7 @@ public class DynamicInput
 			}
 			if ("CIRCLE" != Encoding.Default.GetString(iMVS_MODULE_IO_INFO.szParamType).TrimEnd(default(char)))
 			{
-				VmException ex4 = new VmException(-536870129);
+				SevCoreException ex4 = new SevCoreException(-536870129);
 				throw ex4;
 			}
 			int num3 = 0;
@@ -538,7 +538,7 @@ public class DynamicInput
 				{
 					if ("POINT" != Encoding.Default.GetString(iMVS_MODULE_IO_INFO2.szParamType).TrimEnd(default(char)))
 					{
-						VmException ex5 = new VmException(-536870129);
+						SevCoreException ex5 = new SevCoreException(-536870129);
 						throw ex5;
 					}
 					for (int k = 0; k < iMVS_MODULE_IO_INFO2.nNum; k++)
@@ -546,7 +546,7 @@ public class DynamicInput
 						ImvsSdkDefine.IMVS_MODULE_IO_INFO iMVS_MODULE_IO_INFO3 = (ImvsSdkDefine.IMVS_MODULE_IO_INFO)Marshal.PtrToStructure(iMVS_MODULE_IO_INFO2.pstCombInfo + k * Marshal.SizeOf(typeof(ImvsSdkDefine.IMVS_MODULE_IO_INFO)), typeof(ImvsSdkDefine.IMVS_MODULE_IO_INFO));
 						if ("float" != Encoding.Default.GetString(iMVS_MODULE_IO_INFO3.szParamType).TrimEnd(default(char)))
 						{
-							VmException ex6 = new VmException(-536870129);
+							SevCoreException ex6 = new SevCoreException(-536870129);
 							throw ex6;
 						}
 						array[num3++] = Encoding.Default.GetString(iMVS_MODULE_IO_INFO3.szParamName).TrimEnd(default(char));
@@ -556,7 +556,7 @@ public class DynamicInput
 				{
 					if ("float" != Encoding.Default.GetString(iMVS_MODULE_IO_INFO2.szParamType).TrimEnd(default(char)))
 					{
-						VmException ex7 = new VmException(-536870129);
+						SevCoreException ex7 = new SevCoreException(-536870129);
 						throw ex7;
 					}
 					array[num3++] = Encoding.Default.GetString(iMVS_MODULE_IO_INFO2.szParamName).TrimEnd(default(char));
@@ -608,7 +608,7 @@ public class DynamicInput
 				list2.AddRange(DataTransf.Structure2Bytes(iMVS_INPUT_FLOAT_INFO));
 			}
 			Marshal.Copy(list2.ToArray(), 0, pstFloatListInfo.pstFloatValueList, list2.Count);
-			num = ServerSDKAPI.IMVS_SetInputFloat(CVmObjectBase.mhandle, ModuleID, ref pstFloatListInfo);
+			num = ServerSDKAPI.IMVS_SetInputFloat(CSevObjectBase.mhandle, ModuleID, ref pstFloatListInfo);
 			for (int num5 = 0; num5 < pstFloatListInfo.nNum; num5++)
 			{
 				if (IntPtr.Zero != array2[num5].pFloatValue)
@@ -624,12 +624,12 @@ public class DynamicInput
 			}
 			if (num != 0)
 			{
-				VmException ex8 = new VmException(num);
+				SevCoreException ex8 = new SevCoreException(num);
 				throw ex8;
 			}
 			return;
 		}
-		VmException ex9 = new VmException(-536870881);
+		SevCoreException ex9 = new SevCoreException(-536870881);
 		throw ex9;
 	}
 
@@ -637,22 +637,22 @@ public class DynamicInput
 	{
 		if (string.IsNullOrEmpty(strParamName) || stEllipse == null || stEllipse.Count == 0)
 		{
-			VmException ex = new VmException(-536870911);
+			SevCoreException ex = new SevCoreException(-536870911);
 			throw ex;
 		}
 		string text = ReName(strParamName);
 		int num = -536870657;
 		IntPtr pstModuIOInfo = IntPtr.Zero;
 		ImvsSdkDefine.IMVS_MODULE_IO_INFO_LIST structure = new ImvsSdkDefine.IMVS_MODULE_IO_INFO_LIST();
-		num = ServerSDKAPI.IMVS_GetModuInputIOInfo(CVmObjectBase.mhandle, ModuleID, ref pstModuIOInfo);
+		num = ServerSDKAPI.IMVS_GetModuInputIOInfo(CSevObjectBase.mhandle, ModuleID, ref pstModuIOInfo);
 		if (num != 0)
 		{
-			VmException ex2 = new VmException(num);
+			SevCoreException ex2 = new SevCoreException(num);
 			throw ex2;
 		}
 		if (IntPtr.Zero == pstModuIOInfo)
 		{
-			VmException ex3 = new VmException(-536870910);
+			SevCoreException ex3 = new SevCoreException(-536870910);
 			throw ex3;
 		}
 		ExternalCallHelper.PtrToStructureWithoutFree(pstModuIOInfo, ref structure);
@@ -671,7 +671,7 @@ public class DynamicInput
 			}
 			if ("ELLIPSE" != Encoding.Default.GetString(iMVS_MODULE_IO_INFO.szParamType).TrimEnd(default(char)))
 			{
-				VmException ex4 = new VmException(-536870129);
+				SevCoreException ex4 = new SevCoreException(-536870129);
 				throw ex4;
 			}
 			int num3 = 0;
@@ -682,7 +682,7 @@ public class DynamicInput
 				{
 					if ("POINT" != Encoding.Default.GetString(iMVS_MODULE_IO_INFO2.szParamType).TrimEnd(default(char)))
 					{
-						VmException ex5 = new VmException(-536870129);
+						SevCoreException ex5 = new SevCoreException(-536870129);
 						throw ex5;
 					}
 					for (int k = 0; k < iMVS_MODULE_IO_INFO2.nNum; k++)
@@ -690,7 +690,7 @@ public class DynamicInput
 						ImvsSdkDefine.IMVS_MODULE_IO_INFO iMVS_MODULE_IO_INFO3 = (ImvsSdkDefine.IMVS_MODULE_IO_INFO)Marshal.PtrToStructure(iMVS_MODULE_IO_INFO2.pstCombInfo + k * Marshal.SizeOf(typeof(ImvsSdkDefine.IMVS_MODULE_IO_INFO)), typeof(ImvsSdkDefine.IMVS_MODULE_IO_INFO));
 						if ("float" != Encoding.Default.GetString(iMVS_MODULE_IO_INFO3.szParamType).TrimEnd(default(char)))
 						{
-							VmException ex6 = new VmException(-536870129);
+							SevCoreException ex6 = new SevCoreException(-536870129);
 							throw ex6;
 						}
 						array[num3++] = Encoding.Default.GetString(iMVS_MODULE_IO_INFO3.szParamName).TrimEnd(default(char));
@@ -700,7 +700,7 @@ public class DynamicInput
 				{
 					if ("float" != Encoding.Default.GetString(iMVS_MODULE_IO_INFO2.szParamType).TrimEnd(default(char)))
 					{
-						VmException ex7 = new VmException(-536870129);
+						SevCoreException ex7 = new SevCoreException(-536870129);
 						throw ex7;
 					}
 					array[num3++] = Encoding.Default.GetString(iMVS_MODULE_IO_INFO2.szParamName).TrimEnd(default(char));
@@ -758,7 +758,7 @@ public class DynamicInput
 				list2.AddRange(DataTransf.Structure2Bytes(iMVS_INPUT_FLOAT_INFO));
 			}
 			Marshal.Copy(list2.ToArray(), 0, pstFloatListInfo.pstFloatValueList, list2.Count);
-			num = ServerSDKAPI.IMVS_SetInputFloat(CVmObjectBase.mhandle, ModuleID, ref pstFloatListInfo);
+			num = ServerSDKAPI.IMVS_SetInputFloat(CSevObjectBase.mhandle, ModuleID, ref pstFloatListInfo);
 			for (int num5 = 0; num5 < pstFloatListInfo.nNum; num5++)
 			{
 				if (IntPtr.Zero != array2[num5].pFloatValue)
@@ -774,12 +774,12 @@ public class DynamicInput
 			}
 			if (num != 0)
 			{
-				VmException ex8 = new VmException(num);
+				SevCoreException ex8 = new SevCoreException(num);
 				throw ex8;
 			}
 			return;
 		}
-		VmException ex9 = new VmException(-536870881);
+		SevCoreException ex9 = new SevCoreException(-536870881);
 		throw ex9;
 	}
 
@@ -787,22 +787,22 @@ public class DynamicInput
 	{
 		if (string.IsNullOrEmpty(strParamName) || stLine == null || stLine.Count == 0)
 		{
-			VmException ex = new VmException(-536870911);
+			SevCoreException ex = new SevCoreException(-536870911);
 			throw ex;
 		}
 		string text = ReName(strParamName);
 		int num = -536870657;
 		IntPtr pstModuIOInfo = IntPtr.Zero;
 		ImvsSdkDefine.IMVS_MODULE_IO_INFO_LIST structure = new ImvsSdkDefine.IMVS_MODULE_IO_INFO_LIST();
-		num = ServerSDKAPI.IMVS_GetModuInputIOInfo(CVmObjectBase.mhandle, ModuleID, ref pstModuIOInfo);
+		num = ServerSDKAPI.IMVS_GetModuInputIOInfo(CSevObjectBase.mhandle, ModuleID, ref pstModuIOInfo);
 		if (num != 0)
 		{
-			VmException ex2 = new VmException(num);
+			SevCoreException ex2 = new SevCoreException(num);
 			throw ex2;
 		}
 		if (IntPtr.Zero == pstModuIOInfo)
 		{
-			VmException ex3 = new VmException(-536870910);
+			SevCoreException ex3 = new SevCoreException(-536870910);
 			throw ex3;
 		}
 		ExternalCallHelper.PtrToStructureWithoutFree(pstModuIOInfo, ref structure);
@@ -821,7 +821,7 @@ public class DynamicInput
 			}
 			if ("LINE" != Encoding.Default.GetString(iMVS_MODULE_IO_INFO.szParamType).TrimEnd(default(char)))
 			{
-				VmException ex4 = new VmException(-536870129);
+				SevCoreException ex4 = new SevCoreException(-536870129);
 				throw ex4;
 			}
 			int num3 = 0;
@@ -834,7 +834,7 @@ public class DynamicInput
 				}
 				if ("POINT" != Encoding.Default.GetString(iMVS_MODULE_IO_INFO2.szParamType).TrimEnd(default(char)))
 				{
-					VmException ex5 = new VmException(-536870129);
+					SevCoreException ex5 = new SevCoreException(-536870129);
 					throw ex5;
 				}
 				for (int k = 0; k < iMVS_MODULE_IO_INFO2.nNum; k++)
@@ -842,7 +842,7 @@ public class DynamicInput
 					ImvsSdkDefine.IMVS_MODULE_IO_INFO iMVS_MODULE_IO_INFO3 = (ImvsSdkDefine.IMVS_MODULE_IO_INFO)Marshal.PtrToStructure(iMVS_MODULE_IO_INFO2.pstCombInfo + k * Marshal.SizeOf(typeof(ImvsSdkDefine.IMVS_MODULE_IO_INFO)), typeof(ImvsSdkDefine.IMVS_MODULE_IO_INFO));
 					if ("float" != Encoding.Default.GetString(iMVS_MODULE_IO_INFO3.szParamType).TrimEnd(default(char)))
 					{
-						VmException ex6 = new VmException(-536870129);
+						SevCoreException ex6 = new SevCoreException(-536870129);
 						throw ex6;
 					}
 					array[num3++] = Encoding.Default.GetString(iMVS_MODULE_IO_INFO3.szParamName).TrimEnd(default(char));
@@ -897,7 +897,7 @@ public class DynamicInput
 				list2.AddRange(DataTransf.Structure2Bytes(iMVS_INPUT_FLOAT_INFO));
 			}
 			Marshal.Copy(list2.ToArray(), 0, pstFloatListInfo.pstFloatValueList, list2.Count);
-			num = ServerSDKAPI.IMVS_SetInputFloat(CVmObjectBase.mhandle, ModuleID, ref pstFloatListInfo);
+			num = ServerSDKAPI.IMVS_SetInputFloat(CSevObjectBase.mhandle, ModuleID, ref pstFloatListInfo);
 			for (int num5 = 0; num5 < pstFloatListInfo.nNum; num5++)
 			{
 				if (IntPtr.Zero != array2[num5].pFloatValue)
@@ -913,12 +913,12 @@ public class DynamicInput
 			}
 			if (num != 0)
 			{
-				VmException ex7 = new VmException(num);
+				SevCoreException ex7 = new SevCoreException(num);
 				throw ex7;
 			}
 			return;
 		}
-		VmException ex8 = new VmException(-536870881);
+		SevCoreException ex8 = new SevCoreException(-536870881);
 		throw ex8;
 	}
 
@@ -926,22 +926,22 @@ public class DynamicInput
 	{
 		if (string.IsNullOrEmpty(strParamName) || stPointF == null || stPointF.Count == 0)
 		{
-			VmException ex = new VmException(-536870911);
+			SevCoreException ex = new SevCoreException(-536870911);
 			throw ex;
 		}
 		string text = ReName(strParamName);
 		int num = -536870657;
 		IntPtr pstModuIOInfo = IntPtr.Zero;
 		ImvsSdkDefine.IMVS_MODULE_IO_INFO_LIST structure = new ImvsSdkDefine.IMVS_MODULE_IO_INFO_LIST();
-		num = ServerSDKAPI.IMVS_GetModuInputIOInfo(CVmObjectBase.mhandle, ModuleID, ref pstModuIOInfo);
+		num = ServerSDKAPI.IMVS_GetModuInputIOInfo(CSevObjectBase.mhandle, ModuleID, ref pstModuIOInfo);
 		if (num != 0)
 		{
-			VmException ex2 = new VmException(num);
+			SevCoreException ex2 = new SevCoreException(num);
 			throw ex2;
 		}
 		if (IntPtr.Zero == pstModuIOInfo)
 		{
-			VmException ex3 = new VmException(-536870910);
+			SevCoreException ex3 = new SevCoreException(-536870910);
 			throw ex3;
 		}
 		ExternalCallHelper.PtrToStructureWithoutFree(pstModuIOInfo, ref structure);
@@ -960,7 +960,7 @@ public class DynamicInput
 			}
 			if ("POINT" != Encoding.Default.GetString(iMVS_MODULE_IO_INFO.szParamType).TrimEnd(default(char)))
 			{
-				VmException ex4 = new VmException(-536870129);
+				SevCoreException ex4 = new SevCoreException(-536870129);
 				throw ex4;
 			}
 			int num3 = 0;
@@ -971,7 +971,7 @@ public class DynamicInput
 				{
 					if ("float" != Encoding.Default.GetString(iMVS_MODULE_IO_INFO2.szParamType).TrimEnd(default(char)))
 					{
-						VmException ex5 = new VmException(-536870129);
+						SevCoreException ex5 = new SevCoreException(-536870129);
 						throw ex5;
 					}
 					array[num3++] = Encoding.Default.GetString(iMVS_MODULE_IO_INFO2.szParamName).TrimEnd(default(char));
@@ -1020,7 +1020,7 @@ public class DynamicInput
 				list2.AddRange(DataTransf.Structure2Bytes(iMVS_INPUT_FLOAT_INFO));
 			}
 			Marshal.Copy(list2.ToArray(), 0, pstFloatListInfo.pstFloatValueList, list2.Count);
-			num = ServerSDKAPI.IMVS_SetInputFloat(CVmObjectBase.mhandle, ModuleID, ref pstFloatListInfo);
+			num = ServerSDKAPI.IMVS_SetInputFloat(CSevObjectBase.mhandle, ModuleID, ref pstFloatListInfo);
 			for (int num4 = 0; num4 < pstFloatListInfo.nNum; num4++)
 			{
 				if (IntPtr.Zero != array2[num4].pFloatValue)
@@ -1036,12 +1036,12 @@ public class DynamicInput
 			}
 			if (num != 0)
 			{
-				VmException ex6 = new VmException(num);
+				SevCoreException ex6 = new SevCoreException(num);
 				throw ex6;
 			}
 			return;
 		}
-		VmException ex7 = new VmException(-536870881);
+		SevCoreException ex7 = new SevCoreException(-536870881);
 		throw ex7;
 	}
 
@@ -1049,22 +1049,22 @@ public class DynamicInput
 	{
 		if (string.IsNullOrEmpty(strParamName) || stFixture == null)
 		{
-			VmException ex = new VmException(-536870911);
+			SevCoreException ex = new SevCoreException(-536870911);
 			throw ex;
 		}
 		string text = ReName(strParamName);
 		int num = -536870657;
 		IntPtr pstModuIOInfo = IntPtr.Zero;
 		ImvsSdkDefine.IMVS_MODULE_IO_INFO_LIST structure = new ImvsSdkDefine.IMVS_MODULE_IO_INFO_LIST();
-		num = ServerSDKAPI.IMVS_GetModuInputIOInfo(CVmObjectBase.mhandle, ModuleID, ref pstModuIOInfo);
+		num = ServerSDKAPI.IMVS_GetModuInputIOInfo(CSevObjectBase.mhandle, ModuleID, ref pstModuIOInfo);
 		if (num != 0)
 		{
-			VmException ex2 = new VmException(num);
+			SevCoreException ex2 = new SevCoreException(num);
 			throw ex2;
 		}
 		if (IntPtr.Zero == pstModuIOInfo)
 		{
-			VmException ex3 = new VmException(-536870910);
+			SevCoreException ex3 = new SevCoreException(-536870910);
 			throw ex3;
 		}
 		ExternalCallHelper.PtrToStructureWithoutFree(pstModuIOInfo, ref structure);
@@ -1083,7 +1083,7 @@ public class DynamicInput
 			}
 			if ("FIXTURE" != Encoding.Default.GetString(iMVS_MODULE_IO_INFO.szParamType).TrimEnd(default(char)))
 			{
-				VmException ex4 = new VmException(-536870129);
+				SevCoreException ex4 = new SevCoreException(-536870129);
 				throw ex4;
 			}
 			int num3 = 0;
@@ -1094,7 +1094,7 @@ public class DynamicInput
 				{
 					if ("float" != Encoding.Default.GetString(iMVS_MODULE_IO_INFO2.szParamType).TrimEnd(default(char)))
 					{
-						VmException ex5 = new VmException(-536870129);
+						SevCoreException ex5 = new SevCoreException(-536870129);
 						throw ex5;
 					}
 					array[num3++] = Encoding.Default.GetString(iMVS_MODULE_IO_INFO2.szParamName).TrimEnd(default(char));
@@ -1107,7 +1107,7 @@ public class DynamicInput
 					}
 					if ("POINT" != Encoding.Default.GetString(iMVS_MODULE_IO_INFO2.szParamType).TrimEnd(default(char)))
 					{
-						VmException ex6 = new VmException(-536870129);
+						SevCoreException ex6 = new SevCoreException(-536870129);
 						throw ex6;
 					}
 					for (int k = 0; k < iMVS_MODULE_IO_INFO2.nNum; k++)
@@ -1115,7 +1115,7 @@ public class DynamicInput
 						ImvsSdkDefine.IMVS_MODULE_IO_INFO iMVS_MODULE_IO_INFO3 = (ImvsSdkDefine.IMVS_MODULE_IO_INFO)Marshal.PtrToStructure(iMVS_MODULE_IO_INFO2.pstCombInfo + k * Marshal.SizeOf(typeof(ImvsSdkDefine.IMVS_MODULE_IO_INFO)), typeof(ImvsSdkDefine.IMVS_MODULE_IO_INFO));
 						if ("float" != Encoding.Default.GetString(iMVS_MODULE_IO_INFO3.szParamType).TrimEnd(default(char)))
 						{
-							VmException ex7 = new VmException(-536870129);
+							SevCoreException ex7 = new SevCoreException(-536870129);
 							throw ex7;
 						}
 						array[num3++] = Encoding.Default.GetString(iMVS_MODULE_IO_INFO3.szParamName).TrimEnd(default(char));
@@ -1162,7 +1162,7 @@ public class DynamicInput
 				list.AddRange(DataTransf.Structure2Bytes(iMVS_INPUT_FLOAT_INFO));
 			}
 			Marshal.Copy(list.ToArray(), 0, pstFloatListInfo.pstFloatValueList, list.Count);
-			num = ServerSDKAPI.IMVS_SetInputFloat(CVmObjectBase.mhandle, ModuleID, ref pstFloatListInfo);
+			num = ServerSDKAPI.IMVS_SetInputFloat(CSevObjectBase.mhandle, ModuleID, ref pstFloatListInfo);
 			for (int n = 0; n < pstFloatListInfo.nNum; n++)
 			{
 				if (IntPtr.Zero != array2[n].pFloatValue)
@@ -1178,12 +1178,12 @@ public class DynamicInput
 			}
 			if (num != 0)
 			{
-				VmException ex8 = new VmException(num);
+				SevCoreException ex8 = new SevCoreException(num);
 				throw ex8;
 			}
 			return;
 		}
-		VmException ex9 = new VmException(-536870881);
+		SevCoreException ex9 = new SevCoreException(-536870881);
 		throw ex9;
 	}
 
@@ -1191,22 +1191,22 @@ public class DynamicInput
 	{
 		if (string.IsNullOrEmpty(strParamName) || stMatchOutline == null || stMatchOutline.Count == 0)
 		{
-			VmException ex = new VmException(-536870911);
+			SevCoreException ex = new SevCoreException(-536870911);
 			throw ex;
 		}
 		string text = ReName(strParamName);
 		int num = -536870657;
 		IntPtr pstModuIOInfo = IntPtr.Zero;
 		ImvsSdkDefine.IMVS_MODULE_IO_INFO_LIST structure = new ImvsSdkDefine.IMVS_MODULE_IO_INFO_LIST();
-		num = ServerSDKAPI.IMVS_GetModuInputIOInfo(CVmObjectBase.mhandle, ModuleID, ref pstModuIOInfo);
+		num = ServerSDKAPI.IMVS_GetModuInputIOInfo(CSevObjectBase.mhandle, ModuleID, ref pstModuIOInfo);
 		if (num != 0)
 		{
-			VmException ex2 = new VmException(num);
+			SevCoreException ex2 = new SevCoreException(num);
 			throw ex2;
 		}
 		if (IntPtr.Zero == pstModuIOInfo)
 		{
-			VmException ex3 = new VmException(-536870910);
+			SevCoreException ex3 = new SevCoreException(-536870910);
 			throw ex3;
 		}
 		ExternalCallHelper.PtrToStructureWithoutFree(pstModuIOInfo, ref structure);
@@ -1225,7 +1225,7 @@ public class DynamicInput
 			}
 			if ("CONTOURPOINTS" != Encoding.Default.GetString(iMVS_MODULE_IO_INFO.szParamType).TrimEnd(default(char)))
 			{
-				VmException ex4 = new VmException(-536870129);
+				SevCoreException ex4 = new SevCoreException(-536870129);
 				throw ex4;
 			}
 			int num3 = 0;
@@ -1242,7 +1242,7 @@ public class DynamicInput
 		}
 		if (!flag)
 		{
-			VmException ex5 = new VmException(-536870881);
+			SevCoreException ex5 = new SevCoreException(-536870881);
 			throw ex5;
 		}
 		ImvsSdkDefine.IMVS_MODULE_INPUT_DATA_INFO pstPointsetInfo = default;
@@ -1259,11 +1259,11 @@ public class DynamicInput
 		pstPointsetInfo.nDataLen = (uint)list.Count;
 		pstPointsetInfo.pData = Marshal.AllocHGlobal(list.Count * Marshal.SizeOf(typeof(MatchPoint)));
 		Marshal.Copy(list.ToArray(), 0, pstPointsetInfo.pData, list.Count);
-		num = ServerSDKAPI.IMVS_SetInputPointset(CVmObjectBase.mhandle, ModuleID, ref pstPointsetInfo);
+		num = ServerSDKAPI.IMVS_SetInputPointset(CSevObjectBase.mhandle, ModuleID, ref pstPointsetInfo);
 		ExternalCallHelper.FreeBytesIntPtr(pstPointsetInfo.pData);
 		if (num != 0)
 		{
-			VmException ex6 = new VmException(num);
+			SevCoreException ex6 = new SevCoreException(num);
 			throw ex6;
 		}
 	}
@@ -1272,22 +1272,22 @@ public class DynamicInput
 	{
 		if (string.IsNullOrEmpty(strParamName) || stRectF == null || stRectF.Count == 0)
 		{
-			VmException ex = new VmException(-536870911);
+			SevCoreException ex = new SevCoreException(-536870911);
 			throw ex;
 		}
 		string text = ReName(strParamName);
 		int num = -536870657;
 		IntPtr pstModuIOInfo = IntPtr.Zero;
 		ImvsSdkDefine.IMVS_MODULE_IO_INFO_LIST structure = new ImvsSdkDefine.IMVS_MODULE_IO_INFO_LIST();
-		num = ServerSDKAPI.IMVS_GetModuInputIOInfo(CVmObjectBase.mhandle, ModuleID, ref pstModuIOInfo);
+		num = ServerSDKAPI.IMVS_GetModuInputIOInfo(CSevObjectBase.mhandle, ModuleID, ref pstModuIOInfo);
 		if (num != 0)
 		{
-			VmException ex2 = new VmException(num);
+			SevCoreException ex2 = new SevCoreException(num);
 			throw ex2;
 		}
 		if (IntPtr.Zero == pstModuIOInfo)
 		{
-			VmException ex3 = new VmException(-536870910);
+			SevCoreException ex3 = new SevCoreException(-536870910);
 			throw ex3;
 		}
 		ExternalCallHelper.PtrToStructureWithoutFree(pstModuIOInfo, ref structure);
@@ -1306,7 +1306,7 @@ public class DynamicInput
 			}
 			if ("Rect" != Encoding.Default.GetString(iMVS_MODULE_IO_INFO.szParamType).TrimEnd(default(char)))
 			{
-				VmException ex4 = new VmException(-536870129);
+				SevCoreException ex4 = new SevCoreException(-536870129);
 				throw ex4;
 			}
 			int num3 = 0;
@@ -1317,7 +1317,7 @@ public class DynamicInput
 				{
 					if ("float" != Encoding.Default.GetString(iMVS_MODULE_IO_INFO2.szParamType).TrimEnd(default(char)))
 					{
-						VmException ex5 = new VmException(-536870129);
+						SevCoreException ex5 = new SevCoreException(-536870129);
 						throw ex5;
 					}
 					array[num3++] = Encoding.Default.GetString(iMVS_MODULE_IO_INFO2.szParamName).TrimEnd(default(char));
@@ -1330,7 +1330,7 @@ public class DynamicInput
 					}
 					if ("POINT" != Encoding.Default.GetString(iMVS_MODULE_IO_INFO2.szParamType).TrimEnd(default(char)))
 					{
-						VmException ex6 = new VmException(-536870129);
+						SevCoreException ex6 = new SevCoreException(-536870129);
 						throw ex6;
 					}
 					for (int k = 0; k < iMVS_MODULE_IO_INFO2.nNum; k++)
@@ -1338,7 +1338,7 @@ public class DynamicInput
 						ImvsSdkDefine.IMVS_MODULE_IO_INFO iMVS_MODULE_IO_INFO3 = (ImvsSdkDefine.IMVS_MODULE_IO_INFO)Marshal.PtrToStructure(iMVS_MODULE_IO_INFO2.pstCombInfo + k * Marshal.SizeOf(typeof(ImvsSdkDefine.IMVS_MODULE_IO_INFO)), typeof(ImvsSdkDefine.IMVS_MODULE_IO_INFO));
 						if ("float" != Encoding.Default.GetString(iMVS_MODULE_IO_INFO3.szParamType).TrimEnd(default(char)))
 						{
-							VmException ex7 = new VmException(-536870129);
+							SevCoreException ex7 = new SevCoreException(-536870129);
 							throw ex7;
 						}
 						array[num3++] = Encoding.Default.GetString(iMVS_MODULE_IO_INFO3.szParamName).TrimEnd(default(char));
@@ -1394,7 +1394,7 @@ public class DynamicInput
 				list2.AddRange(DataTransf.Structure2Bytes(iMVS_INPUT_FLOAT_INFO));
 			}
 			Marshal.Copy(list2.ToArray(), 0, pstFloatListInfo.pstFloatValueList, list2.Count);
-			num = ServerSDKAPI.IMVS_SetInputFloat(CVmObjectBase.mhandle, ModuleID, ref pstFloatListInfo);
+			num = ServerSDKAPI.IMVS_SetInputFloat(CSevObjectBase.mhandle, ModuleID, ref pstFloatListInfo);
 			for (int num5 = 0; num5 < pstFloatListInfo.nNum; num5++)
 			{
 				if (IntPtr.Zero != array2[num5].pFloatValue)
@@ -1410,12 +1410,12 @@ public class DynamicInput
 			}
 			if (num != 0)
 			{
-				VmException ex8 = new VmException(num);
+				SevCoreException ex8 = new SevCoreException(num);
 				throw ex8;
 			}
 			return;
 		}
-		VmException ex9 = new VmException(-536870881);
+		SevCoreException ex9 = new SevCoreException(-536870881);
 		throw ex9;
 	}
 
@@ -1423,22 +1423,22 @@ public class DynamicInput
 	{
 		if (string.IsNullOrEmpty(strParamName) || stClassInfo == null || stClassInfo.Count == 0)
 		{
-			VmException ex = new VmException(-536870911);
+			SevCoreException ex = new SevCoreException(-536870911);
 			throw ex;
 		}
 		string text = ReName(strParamName);
 		int num = -536870657;
 		IntPtr pstModuIOInfo = IntPtr.Zero;
 		ImvsSdkDefine.IMVS_MODULE_IO_INFO_LIST structure = new ImvsSdkDefine.IMVS_MODULE_IO_INFO_LIST();
-		num = ServerSDKAPI.IMVS_GetModuInputIOInfo(CVmObjectBase.mhandle, ModuleID, ref pstModuIOInfo);
+		num = ServerSDKAPI.IMVS_GetModuInputIOInfo(CSevObjectBase.mhandle, ModuleID, ref pstModuIOInfo);
 		if (num != 0)
 		{
-			VmException ex2 = new VmException(num);
+			SevCoreException ex2 = new SevCoreException(num);
 			throw ex2;
 		}
 		if (IntPtr.Zero == pstModuIOInfo)
 		{
-			VmException ex3 = new VmException(-536870910);
+			SevCoreException ex3 = new SevCoreException(-536870910);
 			throw ex3;
 		}
 		ExternalCallHelper.PtrToStructureWithoutFree(pstModuIOInfo, ref structure);
@@ -1457,7 +1457,7 @@ public class DynamicInput
 			}
 			if ("CLASSINFO" != Encoding.Default.GetString(iMVS_MODULE_IO_INFO.szParamType).TrimEnd(default(char)))
 			{
-				VmException ex4 = new VmException(-536870129);
+				SevCoreException ex4 = new SevCoreException(-536870129);
 				throw ex4;
 			}
 			for (int j = 0; j < iMVS_MODULE_IO_INFO.nNum; j++)
@@ -1477,7 +1477,7 @@ public class DynamicInput
 					array[1] = Encoding.Default.GetString(iMVS_MODULE_IO_INFO2.szParamName).TrimEnd(default(char));
 					continue;
 				}
-				VmException ex5 = new VmException(-536870129);
+				SevCoreException ex5 = new SevCoreException(-536870129);
 				throw ex5;
 			}
 			flag = true;
@@ -1485,7 +1485,7 @@ public class DynamicInput
 		}
 		if (!flag)
 		{
-			VmException ex6 = new VmException(-536870881);
+			SevCoreException ex6 = new SevCoreException(-536870881);
 			throw ex6;
 		}
 		ImvsSdkDefine.IMVS_INPUT_INT_LIST_INFO pstIntListInfo = new ImvsSdkDefine.IMVS_INPUT_INT_LIST_INFO
@@ -1522,7 +1522,7 @@ public class DynamicInput
 			list2.AddRange(DataTransf.Structure2Bytes(iMVS_INPUT_INT_INFO));
 		}
 		Marshal.Copy(list2.ToArray(), 0, pstIntListInfo.pstIntValueList, list2.Count);
-		num = ServerSDKAPI.IMVS_SetInputInt(CVmObjectBase.mhandle, ModuleID, ref pstIntListInfo);
+		num = ServerSDKAPI.IMVS_SetInputInt(CSevObjectBase.mhandle, ModuleID, ref pstIntListInfo);
 		for (int num3 = 0; num3 < pstIntListInfo.nNum; num3++)
 		{
 			if (IntPtr.Zero != array2[num3].pIntValue)
@@ -1538,7 +1538,7 @@ public class DynamicInput
 		}
 		if (num != 0)
 		{
-			VmException ex7 = new VmException(num);
+			SevCoreException ex7 = new SevCoreException(num);
 			throw ex7;
 		}
 		ImvsSdkDefine.IMVS_INPUT_STRING_LIST_INFO pstStringListInfo = new ImvsSdkDefine.IMVS_INPUT_STRING_LIST_INFO
@@ -1579,7 +1579,7 @@ public class DynamicInput
 			list2.AddRange(DataTransf.Structure2Bytes(iMVS_INPUT_STRING_INFO));
 		}
 		Marshal.Copy(list2.ToArray(), 0, pstStringListInfo.pstStringValueList, list2.Count);
-		num = ServerSDKAPI.IMVS_SetInputString(CVmObjectBase.mhandle, ModuleID, ref pstStringListInfo);
+		num = ServerSDKAPI.IMVS_SetInputString(CSevObjectBase.mhandle, ModuleID, ref pstStringListInfo);
 		for (int num9 = 0; num9 < pstStringListInfo.nNum; num9++)
 		{
 			if (IntPtr.Zero != array6[num9].pstStringValue)
@@ -1595,7 +1595,7 @@ public class DynamicInput
 		}
 		if (num != 0)
 		{
-			VmException ex8 = new VmException(num);
+			SevCoreException ex8 = new SevCoreException(num);
 			throw ex8;
 		}
 	}
@@ -1604,22 +1604,22 @@ public class DynamicInput
 	{
 		if (string.IsNullOrEmpty(strParamName) || stPixelImage == null || (17301505 == stPixelImage.Image.Pixelformat && stPixelImage.Image.DataLen < (uint)stPixelImage.Image.Width * stPixelImage.Image.Height) || ((35127316 == stPixelImage.Image.Pixelformat || 35127329 == stPixelImage.Image.Pixelformat) && stPixelImage.Image.DataLen < (uint)stPixelImage.Image.Width * stPixelImage.Image.Height * 3))
 		{
-			VmException ex = new VmException(-536870911);
+			SevCoreException ex = new SevCoreException(-536870911);
 			throw ex;
 		}
 		string text = ReName(strParamName);
 		int num = -536870657;
 		IntPtr pstModuIOInfo = IntPtr.Zero;
 		ImvsSdkDefine.IMVS_MODULE_IO_INFO_LIST structure = new ImvsSdkDefine.IMVS_MODULE_IO_INFO_LIST();
-		num = ServerSDKAPI.IMVS_GetModuInputIOInfo(CVmObjectBase.mhandle, ModuleID, ref pstModuIOInfo);
+		num = ServerSDKAPI.IMVS_GetModuInputIOInfo(CSevObjectBase.mhandle, ModuleID, ref pstModuIOInfo);
 		if (num != 0)
 		{
-			VmException ex2 = new VmException(num);
+			SevCoreException ex2 = new SevCoreException(num);
 			throw ex2;
 		}
 		if (IntPtr.Zero == pstModuIOInfo)
 		{
-			VmException ex3 = new VmException(-536870910);
+			SevCoreException ex3 = new SevCoreException(-536870910);
 			throw ex3;
 		}
 		ExternalCallHelper.PtrToStructureWithoutFree(pstModuIOInfo, ref structure);
@@ -1640,7 +1640,7 @@ public class DynamicInput
 			}
 			if ("PIXELIMAGE" != Encoding.Default.GetString(iMVS_MODULE_IO_INFO.szParamType).TrimEnd(default(char)))
 			{
-				VmException ex4 = new VmException(-536870129);
+				SevCoreException ex4 = new SevCoreException(-536870129);
 				throw ex4;
 			}
 			int num3 = 0;
@@ -1669,15 +1669,15 @@ public class DynamicInput
 								array3[num3++] = Encoding.Default.GetString(iMVS_MODULE_IO_INFO3.szParamName).TrimEnd(default(char));
 								continue;
 							}
-							VmException ex5 = new VmException(-536870129);
+							SevCoreException ex5 = new SevCoreException(-536870129);
 							throw ex5;
 						}
 						continue;
 					}
-					VmException ex6 = new VmException(-536870129);
+					SevCoreException ex6 = new SevCoreException(-536870129);
 					throw ex6;
 				}
-				VmException ex7 = new VmException(-536870129);
+				SevCoreException ex7 = new SevCoreException(-536870129);
 				throw ex7;
 			}
 			flag = true;
@@ -1685,7 +1685,7 @@ public class DynamicInput
 		}
 		if (!flag)
 		{
-			VmException ex8 = new VmException(-536870881);
+			SevCoreException ex8 = new SevCoreException(-536870881);
 			throw ex8;
 		}
 		ImvsSdkDefine.IMVS_INPUT_INT_LIST_INFO pstIntListInfo = new ImvsSdkDefine.IMVS_INPUT_INT_LIST_INFO
@@ -1723,7 +1723,7 @@ public class DynamicInput
 		{
 			if (stPixelImage.Image.Pixelformat != 35127316 && stPixelImage.Image.Pixelformat != 35127329)
 			{
-				VmException ex9 = new VmException(-536870911);
+				SevCoreException ex9 = new SevCoreException(-536870911);
 				throw ex9;
 			}
 			num4 = stPixelImage.Image.Pixelformat;
@@ -1756,7 +1756,7 @@ public class DynamicInput
 			list.AddRange(DataTransf.Structure2Bytes(iMVS_INPUT_INT_INFO));
 		}
 		Marshal.Copy(list.ToArray(), 0, pstIntListInfo.pstIntValueList, list.Count);
-		num = ServerSDKAPI.IMVS_SetInputInt(CVmObjectBase.mhandle, ModuleID, ref pstIntListInfo);
+		num = ServerSDKAPI.IMVS_SetInputInt(CSevObjectBase.mhandle, ModuleID, ref pstIntListInfo);
 		for (int num5 = 0; num5 < pstIntListInfo.nNum; num5++)
 		{
 			if (IntPtr.Zero != array4[num5].pIntValue)
@@ -1772,7 +1772,7 @@ public class DynamicInput
 		}
 		if (num != 0)
 		{
-			VmException ex10 = new VmException(num);
+			SevCoreException ex10 = new SevCoreException(num);
 			throw ex10;
 		}
 		ImvsSdkDefine.IMVS_INPUT_STRING_LIST_INFO pstStringListInfo = new ImvsSdkDefine.IMVS_INPUT_STRING_LIST_INFO
@@ -1800,7 +1800,7 @@ public class DynamicInput
 		Marshal.Copy(list.ToArray(), 0, structure2.pstStringValue, list.Count);
 		pstStringListInfo.pstStringValueList = Marshal.AllocHGlobal(Marshal.SizeOf(typeof(ImvsSdkDefine.IMVS_INPUT_STRING_INFO)) * pstStringListInfo.nNum);
 		Marshal.StructureToPtr(structure2, pstStringListInfo.pstStringValueList, fDeleteOld: true);
-		num = ServerSDKAPI.IMVS_SetInputString(CVmObjectBase.mhandle, ModuleID, ref pstStringListInfo);
+		num = ServerSDKAPI.IMVS_SetInputString(CSevObjectBase.mhandle, ModuleID, ref pstStringListInfo);
 		if (IntPtr.Zero != structure2.pstStringValue)
 		{
 			Marshal.FreeHGlobal(structure2.pstStringValue);
@@ -1813,7 +1813,7 @@ public class DynamicInput
 		}
 		if (num != 0)
 		{
-			VmException ex11 = new VmException(num);
+			SevCoreException ex11 = new SevCoreException(num);
 			throw ex11;
 		}
 		ImvsSdkDefine.IMVS_MODULE_INPUT_DATA_INFO pstImageInfo = default;
@@ -1821,10 +1821,10 @@ public class DynamicInput
 		pstImageInfo.strParamName = StringUtil.UTF8GetFixLenBytes(str6, 128);
 		pstImageInfo.nDataLen = stPixelImage.Image.DataLen;
 		pstImageInfo.pData = stPixelImage.Image.ImageDataPtr;
-		num = ServerSDKAPI.IMVS_SetInputImage(CVmObjectBase.mhandle, ModuleID, ref pstImageInfo);
+		num = ServerSDKAPI.IMVS_SetInputImage(CSevObjectBase.mhandle, ModuleID, ref pstImageInfo);
 		if (num != 0)
 		{
-			VmException ex12 = new VmException(num);
+			SevCoreException ex12 = new SevCoreException(num);
 			throw ex12;
 		}
 	}
@@ -1838,22 +1838,22 @@ public class DynamicInput
 	{
 		if (string.IsNullOrEmpty(strParamName) || stPolygon == null || stPolygon.Count == 0)
 		{
-			VmException ex = new VmException(-536870911);
+			SevCoreException ex = new SevCoreException(-536870911);
 			throw ex;
 		}
 		string text = ReName(strParamName);
 		int num = -536870657;
 		IntPtr pstModuIOInfo = IntPtr.Zero;
 		ImvsSdkDefine.IMVS_MODULE_IO_INFO_LIST structure = new ImvsSdkDefine.IMVS_MODULE_IO_INFO_LIST();
-		num = ServerSDKAPI.IMVS_GetModuInputIOInfo(CVmObjectBase.mhandle, ModuleID, ref pstModuIOInfo);
+		num = ServerSDKAPI.IMVS_GetModuInputIOInfo(CSevObjectBase.mhandle, ModuleID, ref pstModuIOInfo);
 		if (num != 0)
 		{
-			VmException ex2 = new VmException(num);
+			SevCoreException ex2 = new SevCoreException(num);
 			throw ex2;
 		}
 		if (IntPtr.Zero == pstModuIOInfo)
 		{
-			VmException ex3 = new VmException(-536870910);
+			SevCoreException ex3 = new SevCoreException(-536870910);
 			throw ex3;
 		}
 		ExternalCallHelper.PtrToStructureWithoutFree(pstModuIOInfo, ref structure);
@@ -1872,7 +1872,7 @@ public class DynamicInput
 			}
 			if ("ROIPOLYGON" != Encoding.Default.GetString(iMVS_MODULE_IO_INFO.szParamType).TrimEnd(default(char)))
 			{
-				VmException ex4 = new VmException(-536870129);
+				SevCoreException ex4 = new SevCoreException(-536870129);
 				throw ex4;
 			}
 			int num3 = 0;
@@ -1883,7 +1883,7 @@ public class DynamicInput
 				{
 					if ("POINT" != Encoding.Default.GetString(iMVS_MODULE_IO_INFO2.szParamType).TrimEnd(default(char)))
 					{
-						VmException ex5 = new VmException(-536870129);
+						SevCoreException ex5 = new SevCoreException(-536870129);
 						throw ex5;
 					}
 					for (int k = 0; k < iMVS_MODULE_IO_INFO2.nNum; k++)
@@ -1891,7 +1891,7 @@ public class DynamicInput
 						ImvsSdkDefine.IMVS_MODULE_IO_INFO iMVS_MODULE_IO_INFO3 = (ImvsSdkDefine.IMVS_MODULE_IO_INFO)Marshal.PtrToStructure(iMVS_MODULE_IO_INFO2.pstCombInfo + k * Marshal.SizeOf(typeof(ImvsSdkDefine.IMVS_MODULE_IO_INFO)), typeof(ImvsSdkDefine.IMVS_MODULE_IO_INFO));
 						if ("float" != Encoding.Default.GetString(iMVS_MODULE_IO_INFO3.szParamType).TrimEnd(default(char)))
 						{
-							VmException ex6 = new VmException(-536870129);
+							SevCoreException ex6 = new SevCoreException(-536870129);
 							throw ex6;
 						}
 						array[num3++] = Encoding.Default.GetString(iMVS_MODULE_IO_INFO3.szParamName).TrimEnd(default(char));
@@ -1901,7 +1901,7 @@ public class DynamicInput
 				{
 					if ("int" != Encoding.Default.GetString(iMVS_MODULE_IO_INFO2.szParamType).TrimEnd(default(char)))
 					{
-						VmException ex7 = new VmException(-536870129);
+						SevCoreException ex7 = new SevCoreException(-536870129);
 						throw ex7;
 					}
 					array[num3++] = Encoding.Default.GetString(iMVS_MODULE_IO_INFO2.szParamName).TrimEnd(default(char));
@@ -1949,7 +1949,7 @@ public class DynamicInput
 				list2.AddRange(DataTransf.Structure2Bytes(iMVS_INPUT_INT_INFO));
 			}
 			Marshal.Copy(list2.ToArray(), 0, pstIntListInfo.pstIntValueList, list2.Count);
-			num = ServerSDKAPI.IMVS_SetInputInt(CVmObjectBase.mhandle, ModuleID, ref pstIntListInfo);
+			num = ServerSDKAPI.IMVS_SetInputInt(CSevObjectBase.mhandle, ModuleID, ref pstIntListInfo);
 			for (int num6 = 0; num6 < pstIntListInfo.nNum; num6++)
 			{
 				if (IntPtr.Zero != array2[num6].pIntValue)
@@ -1965,7 +1965,7 @@ public class DynamicInput
 			}
 			if (num != 0)
 			{
-				VmException ex8 = new VmException(num);
+				SevCoreException ex8 = new SevCoreException(num);
 				throw ex8;
 			}
 			ImvsSdkDefine.IMVS_INPUT_FLOAT_LIST_INFO pstFloatListInfo = new ImvsSdkDefine.IMVS_INPUT_FLOAT_LIST_INFO
@@ -2010,7 +2010,7 @@ public class DynamicInput
 				list2.AddRange(DataTransf.Structure2Bytes(iMVS_INPUT_FLOAT_INFO));
 			}
 			Marshal.Copy(list2.ToArray(), 0, pstFloatListInfo.pstFloatValueList, list2.Count);
-			num = ServerSDKAPI.IMVS_SetInputFloat(CVmObjectBase.mhandle, ModuleID, ref pstFloatListInfo);
+			num = ServerSDKAPI.IMVS_SetInputFloat(CSevObjectBase.mhandle, ModuleID, ref pstFloatListInfo);
 			for (int num13 = 0; num13 < pstFloatListInfo.nNum; num13++)
 			{
 				if (IntPtr.Zero != array7[num13].pFloatValue)
@@ -2026,12 +2026,12 @@ public class DynamicInput
 			}
 			if (num != 0)
 			{
-				VmException ex9 = new VmException(num);
+				SevCoreException ex9 = new SevCoreException(num);
 				throw ex9;
 			}
 			return;
 		}
-		VmException ex10 = new VmException(-536870881);
+		SevCoreException ex10 = new SevCoreException(-536870881);
 		throw ex10;
 	}
 
@@ -2044,22 +2044,22 @@ public class DynamicInput
 	{
 		if (string.IsNullOrEmpty(strParamName) || stPosture == null || stPosture.Count == 0)
 		{
-			VmException ex = new VmException(-536870911);
+			SevCoreException ex = new SevCoreException(-536870911);
 			throw ex;
 		}
 		string text = ReName(strParamName);
 		int num = -536870657;
 		IntPtr pstModuIOInfo = IntPtr.Zero;
 		ImvsSdkDefine.IMVS_MODULE_IO_INFO_LIST structure = new ImvsSdkDefine.IMVS_MODULE_IO_INFO_LIST();
-		num = ServerSDKAPI.IMVS_GetModuInputIOInfo(CVmObjectBase.mhandle, ModuleID, ref pstModuIOInfo);
+		num = ServerSDKAPI.IMVS_GetModuInputIOInfo(CSevObjectBase.mhandle, ModuleID, ref pstModuIOInfo);
 		if (num != 0)
 		{
-			VmException ex2 = new VmException(num);
+			SevCoreException ex2 = new SevCoreException(num);
 			throw ex2;
 		}
 		if (IntPtr.Zero == pstModuIOInfo)
 		{
-			VmException ex3 = new VmException(-536870910);
+			SevCoreException ex3 = new SevCoreException(-536870910);
 			throw ex3;
 		}
 		ExternalCallHelper.PtrToStructureWithoutFree(pstModuIOInfo, ref structure);
@@ -2078,7 +2078,7 @@ public class DynamicInput
 			}
 			if ("POSTURE" != Encoding.Default.GetString(iMVS_MODULE_IO_INFO.szParamType).TrimEnd(default(char)))
 			{
-				VmException ex4 = new VmException(-536870129);
+				SevCoreException ex4 = new SevCoreException(-536870129);
 				throw ex4;
 			}
 			int num3 = 0;
@@ -2089,7 +2089,7 @@ public class DynamicInput
 				{
 					if ("POINT" != Encoding.Default.GetString(iMVS_MODULE_IO_INFO2.szParamType).TrimEnd(default(char)))
 					{
-						VmException ex5 = new VmException(-536870129);
+						SevCoreException ex5 = new SevCoreException(-536870129);
 						throw ex5;
 					}
 					for (int k = 0; k < iMVS_MODULE_IO_INFO2.nNum; k++)
@@ -2097,7 +2097,7 @@ public class DynamicInput
 						ImvsSdkDefine.IMVS_MODULE_IO_INFO iMVS_MODULE_IO_INFO3 = (ImvsSdkDefine.IMVS_MODULE_IO_INFO)Marshal.PtrToStructure(iMVS_MODULE_IO_INFO2.pstCombInfo + k * Marshal.SizeOf(typeof(ImvsSdkDefine.IMVS_MODULE_IO_INFO)), typeof(ImvsSdkDefine.IMVS_MODULE_IO_INFO));
 						if ("float" != Encoding.Default.GetString(iMVS_MODULE_IO_INFO3.szParamType).TrimEnd(default(char)))
 						{
-							VmException ex6 = new VmException(-536870129);
+							SevCoreException ex6 = new SevCoreException(-536870129);
 							throw ex6;
 						}
 						array[num3++] = Encoding.Default.GetString(iMVS_MODULE_IO_INFO3.szParamName).TrimEnd(default(char));
@@ -2107,7 +2107,7 @@ public class DynamicInput
 				{
 					if ("float" != Encoding.Default.GetString(iMVS_MODULE_IO_INFO2.szParamType).TrimEnd(default(char)))
 					{
-						VmException ex7 = new VmException(-536870129);
+						SevCoreException ex7 = new SevCoreException(-536870129);
 						throw ex7;
 					}
 					array[num3++] = Encoding.Default.GetString(iMVS_MODULE_IO_INFO2.szParamName).TrimEnd(default(char));
@@ -2159,7 +2159,7 @@ public class DynamicInput
 				list2.AddRange(DataTransf.Structure2Bytes(iMVS_INPUT_FLOAT_INFO));
 			}
 			Marshal.Copy(list2.ToArray(), 0, pstFloatListInfo.pstFloatValueList, list2.Count);
-			num = ServerSDKAPI.IMVS_SetInputFloat(CVmObjectBase.mhandle, ModuleID, ref pstFloatListInfo);
+			num = ServerSDKAPI.IMVS_SetInputFloat(CSevObjectBase.mhandle, ModuleID, ref pstFloatListInfo);
 			for (int num5 = 0; num5 < pstFloatListInfo.nNum; num5++)
 			{
 				if (IntPtr.Zero != array2[num5].pFloatValue)
@@ -2175,39 +2175,39 @@ public class DynamicInput
 			}
 			if (num != 0)
 			{
-				VmException ex8 = new VmException(num);
+				SevCoreException ex8 = new SevCoreException(num);
 				throw ex8;
 			}
 			return;
 		}
-		VmException ex9 = new VmException(-536870881);
+		SevCoreException ex9 = new SevCoreException(-536870881);
 		throw ex9;
 	}
 
 	/// <summary>
 	/// 获取所有输出名称信息（CONTOURPOINTS、POINTSET、小写的image,这三种类型不支持）
 	/// </summary>
-	public List<VmDynamicIODefine.IoNameInfo> GetAllInputNameInfo()
+	public List<SevDynamicIODefine.IoNameInfo> GetAllInputNameInfo()
 	{
-		List<VmDynamicIODefine.IoNameInfo> list = new List<VmDynamicIODefine.IoNameInfo>();
+		List<SevDynamicIODefine.IoNameInfo> list = new List<SevDynamicIODefine.IoNameInfo>();
 		int num = -536870657;
 		IntPtr pstModuIOInfo = IntPtr.Zero;
 		ImvsSdkDefine.IMVS_MODULE_IO_INFO_LIST structure = new ImvsSdkDefine.IMVS_MODULE_IO_INFO_LIST();
-		num = ServerSDKAPI.IMVS_GetModuInputIOInfo(CVmObjectBase.mhandle, ModuleID, ref pstModuIOInfo);
+		num = ServerSDKAPI.IMVS_GetModuInputIOInfo(CSevObjectBase.mhandle, ModuleID, ref pstModuIOInfo);
 		if (num != 0)
 		{
-			VmException ex = new VmException(num);
+			SevCoreException ex = new SevCoreException(num);
 			throw ex;
 		}
 		if (IntPtr.Zero == pstModuIOInfo)
 		{
-			VmException ex2 = new VmException(-536870910);
+			SevCoreException ex2 = new SevCoreException(-536870910);
 			throw ex2;
 		}
 		ExternalCallHelper.PtrToStructureWithoutFree(pstModuIOInfo, ref structure);
 		Marshal.FreeHGlobal(pstModuIOInfo);
 		pstModuIOInfo = IntPtr.Zero;
-		VmDynamicIODefine.IoNameInfo item = default;
+		SevDynamicIODefine.IoNameInfo item = default;
 		for (int i = 0; i < structure.nNum; i++)
 		{
 			ImvsSdkDefine.IMVS_MODULE_IO_INFO stIo = (ImvsSdkDefine.IMVS_MODULE_IO_INFO)Marshal.PtrToStructure(structure.pstModuIoInfo + i * Marshal.SizeOf(typeof(ImvsSdkDefine.IMVS_MODULE_IO_INFO)), typeof(ImvsSdkDefine.IMVS_MODULE_IO_INFO));
@@ -2221,7 +2221,7 @@ public class DynamicInput
 				string text = DeleteSpecifyChar(Encoding.UTF8.GetString(stIo.szParamName).TrimEnd(default(char)), "%");
 				if (text.Length + 1 > 128)
 				{
-					VmException ex3 = new VmException(-536870657);
+					SevCoreException ex3 = new SevCoreException(-536870657);
 					throw ex3;
 				}
 				item.Name = text;
@@ -2331,24 +2331,24 @@ public class DynamicInput
 
 	public void SetRangeImageData(string strParamName, RangeImageBaseData_V2 stImageData)
 	{
-		if (string.IsNullOrEmpty(strParamName) || stImageData == null || (VMPixelFormat.VM_PIXEL_MONO_08 == stImageData.Pixelformat && stImageData.DataLen < stImageData.Width * stImageData.Height) || (VMPixelFormat.VM_PIXEL_RGB24_C3 == stImageData.Pixelformat && stImageData.DataLen < stImageData.Width * stImageData.Height * 3) || (VMPixelFormat.PixelType_Gvsp_Coord3D_ABC16 == stImageData.IntensityImageData.Pixelformat && stImageData.IntensityImageData.DataLen < stImageData.IntensityImageData.Height * stImageData.IntensityImageData.Width * 2 * 3) || (VMPixelFormat.PixelType_Gvsp_Coord3D_ABC16 == stImageData.IntensityImageData.Pixelformat && stImageData.IntensityImageData.DataLen < stImageData.IntensityImageData.Height * stImageData.IntensityImageData.Width * 2))
+		if (string.IsNullOrEmpty(strParamName) || stImageData == null || (SevPixelFormat.Sev_PIXEL_MONO_08 == stImageData.Pixelformat && stImageData.DataLen < stImageData.Width * stImageData.Height) || (SevPixelFormat.Sev_PIXEL_RGB24_C3 == stImageData.Pixelformat && stImageData.DataLen < stImageData.Width * stImageData.Height * 3) || (SevPixelFormat.PixelType_Gvsp_Coord3D_ABC16 == stImageData.IntensityImageData.Pixelformat && stImageData.IntensityImageData.DataLen < stImageData.IntensityImageData.Height * stImageData.IntensityImageData.Width * 2 * 3) || (SevPixelFormat.PixelType_Gvsp_Coord3D_ABC16 == stImageData.IntensityImageData.Pixelformat && stImageData.IntensityImageData.DataLen < stImageData.IntensityImageData.Height * stImageData.IntensityImageData.Width * 2))
 		{
-			VmException ex = new VmException(-536870911);
+			SevCoreException ex = new SevCoreException(-536870911);
 			throw ex;
 		}
 		string text = ReName(strParamName);
 		int num = -536870657;
 		IntPtr pstModuIOInfo = IntPtr.Zero;
 		ImvsSdkDefine.IMVS_MODULE_IO_INFO_LIST structure = new ImvsSdkDefine.IMVS_MODULE_IO_INFO_LIST();
-		num = ServerSDKAPI.IMVS_GetModuInputIOInfo(CVmObjectBase.mhandle, ModuleID, ref pstModuIOInfo);
+		num = ServerSDKAPI.IMVS_GetModuInputIOInfo(CSevObjectBase.mhandle, ModuleID, ref pstModuIOInfo);
 		if (num != 0)
 		{
-			VmException ex2 = new VmException(num);
+			SevCoreException ex2 = new SevCoreException(num);
 			throw ex2;
 		}
 		if (IntPtr.Zero == pstModuIOInfo)
 		{
-			VmException ex3 = new VmException(-536870910);
+			SevCoreException ex3 = new SevCoreException(-536870910);
 			throw ex3;
 		}
 		ExternalCallHelper.PtrToStructureWithoutFree(pstModuIOInfo, ref structure);
@@ -2366,7 +2366,7 @@ public class DynamicInput
 			}
 			if ("STEREOIMAGE" != Encoding.Default.GetString(iMVS_MODULE_IO_INFO.szParamType).TrimEnd(default(char)))
 			{
-				VmException ex4 = new VmException(-536870129);
+				SevCoreException ex4 = new SevCoreException(-536870129);
 				throw ex4;
 			}
 			int num2 = 0;
@@ -2392,14 +2392,14 @@ public class DynamicInput
 						array[num4++] = Encoding.Default.GetString(iMVS_MODULE_IO_INFO2.szParamName).TrimEnd(default(char));
 						continue;
 					}
-					VmException ex5 = new VmException(-536870129);
+					SevCoreException ex5 = new SevCoreException(-536870129);
 					throw ex5;
 				}
 				if (2 == iMVS_MODULE_IO_INFO2.nDataType)
 				{
 					if ("IMAGE" != Encoding.Default.GetString(iMVS_MODULE_IO_INFO2.szParamType).TrimEnd(default(char)))
 					{
-						VmException ex6 = new VmException(-536870129);
+						SevCoreException ex6 = new SevCoreException(-536870129);
 						throw ex6;
 					}
 					for (int k = 0; k < iMVS_MODULE_IO_INFO2.nNum; k++)
@@ -2415,12 +2415,12 @@ public class DynamicInput
 							array[num4++] = Encoding.Default.GetString(iMVS_MODULE_IO_INFO3.szParamName).TrimEnd(default(char));
 							continue;
 						}
-						VmException ex7 = new VmException(-536870129);
+						SevCoreException ex7 = new SevCoreException(-536870129);
 						throw ex7;
 					}
 					continue;
 				}
-				VmException ex8 = new VmException(-536870129);
+				SevCoreException ex8 = new SevCoreException(-536870129);
 				throw ex8;
 			}
 			flag = true;
@@ -2428,7 +2428,7 @@ public class DynamicInput
 		}
 		if (!flag)
 		{
-			VmException ex9 = new VmException(-536870130);
+			SevCoreException ex9 = new SevCoreException(-536870130);
 			throw ex9;
 		}
 		ImvsSdkDefine.IMVS_INPUT_INT_LIST_INFO pstIntListInfo = new ImvsSdkDefine.IMVS_INPUT_INT_LIST_INFO
@@ -2463,7 +2463,7 @@ public class DynamicInput
 			array4[l].nValueNum = 1;
 			if (2 == l || 5 == l)
 			{
-				VMPixelFormat vMPixelFormat = VMPixelFormat.VM_PIXEL_NULL;
+				SevPixelFormat vMPixelFormat = SevPixelFormat.Sev_PIXEL_NULL;
 				if (2 == l)
 				{
 					vMPixelFormat = stImageData.IntensityImageData.Pixelformat;
@@ -2474,11 +2474,11 @@ public class DynamicInput
 				}
 				array4[l].nValueNum = 1;
 				int num5 = 0;
-				if (VMPixelFormat.VM_PIXEL_MONO_08 != stImageData.Pixelformat)
+				if (SevPixelFormat.Sev_PIXEL_MONO_08 != stImageData.Pixelformat)
 				{
 					continue;
 				}
-				if (VMPixelFormat.VM_PIXEL_MONO_08 == vMPixelFormat)
+				if (SevPixelFormat.Sev_PIXEL_MONO_08 == vMPixelFormat)
 				{
 					num5 = array5[l];
 					array4[l].pIntValue = Marshal.AllocHGlobal(Marshal.SizeOf(typeof(int)) * array4[l].nValueNum);
@@ -2487,7 +2487,7 @@ public class DynamicInput
 					Marshal.Copy(list.ToArray(), 0, array4[l].pIntValue, list.Count);
 					continue;
 				}
-				if (VMPixelFormat.VM_PIXEL_RGB24_C3 == vMPixelFormat)
+				if (SevPixelFormat.Sev_PIXEL_RGB24_C3 == vMPixelFormat)
 				{
 					num5 = array5[l];
 					array4[l].pIntValue = Marshal.AllocHGlobal(Marshal.SizeOf(typeof(int)) * array4[l].nValueNum);
@@ -2496,7 +2496,7 @@ public class DynamicInput
 					Marshal.Copy(list.ToArray(), 0, array4[l].pIntValue, list.Count);
 					continue;
 				}
-				if (VMPixelFormat.PixelType_Gvsp_Coord3D_ABC16 == vMPixelFormat)
+				if (SevPixelFormat.PixelType_Gvsp_Coord3D_ABC16 == vMPixelFormat)
 				{
 					num5 = array5[l];
 					array4[l].pIntValue = Marshal.AllocHGlobal(Marshal.SizeOf(typeof(int)) * array4[l].nValueNum);
@@ -2505,9 +2505,9 @@ public class DynamicInput
 					Marshal.Copy(list.ToArray(), 0, array4[l].pIntValue, list.Count);
 					continue;
 				}
-				if (VMPixelFormat.PixelType_Gvsp_Coord3D_C16 != vMPixelFormat)
+				if (SevPixelFormat.PixelType_Gvsp_Coord3D_C16 != vMPixelFormat)
 				{
-					VmException ex10 = new VmException(-536870911);
+					SevCoreException ex10 = new SevCoreException(-536870911);
 					throw ex10;
 				}
 				num5 = array5[l];
@@ -2532,7 +2532,7 @@ public class DynamicInput
 			list.AddRange(DataTransf.Structure2Bytes(iMVS_INPUT_INT_INFO));
 		}
 		Marshal.Copy(list.ToArray(), 0, pstIntListInfo.pstIntValueList, list.Count);
-		num = ServerSDKAPI.IMVS_SetInputInt(CVmObjectBase.mhandle, ModuleID, ref pstIntListInfo);
+		num = ServerSDKAPI.IMVS_SetInputInt(CSevObjectBase.mhandle, ModuleID, ref pstIntListInfo);
 		for (int n = 0; n < pstIntListInfo.nNum; n++)
 		{
 			if (IntPtr.Zero != array4[n].pIntValue)
@@ -2548,7 +2548,7 @@ public class DynamicInput
 		}
 		if (num != 0)
 		{
-			VmException ex11 = new VmException(num);
+			SevCoreException ex11 = new SevCoreException(num);
 			throw ex11;
 		}
 		string[] array10 = array3;
@@ -2570,7 +2570,7 @@ public class DynamicInput
 			list2.AddRange(DataTransf.Structure2Bytes(iMVS_INPUT_FLOAT_INFO));
 		}
 		Marshal.Copy(list2.ToArray(), 0, pstFloatListInfo.pstFloatValueList, list2.Count);
-		num = ServerSDKAPI.IMVS_SetInputFloat(CVmObjectBase.mhandle, ModuleID, ref pstFloatListInfo);
+		num = ServerSDKAPI.IMVS_SetInputFloat(CSevObjectBase.mhandle, ModuleID, ref pstFloatListInfo);
 		for (int num8 = 0; num8 < pstFloatListInfo.nNum; num8++)
 		{
 			if (IntPtr.Zero != array6[num8].pFloatValue)
@@ -2586,7 +2586,7 @@ public class DynamicInput
 		}
 		if (num != 0)
 		{
-			VmException ex12 = new VmException(num);
+			SevCoreException ex12 = new SevCoreException(num);
 			throw ex12;
 		}
 		ImvsSdkDefine.IMVS_MODULE_INPUT_DATA_INFO pstImageInfo = default;
@@ -2594,10 +2594,10 @@ public class DynamicInput
 		pstImageInfo.strParamName = StringUtil.UTF8GetFixLenBytes(str, 128);
 		pstImageInfo.nDataLen = stImageData.DataLen;
 		pstImageInfo.pData = stImageData.ImageData;
-		num = ServerSDKAPI.IMVS_SetInputImage(CVmObjectBase.mhandle, ModuleID, ref pstImageInfo);
+		num = ServerSDKAPI.IMVS_SetInputImage(CSevObjectBase.mhandle, ModuleID, ref pstImageInfo);
 		if (num != 0)
 		{
-			VmException ex13 = new VmException(num);
+			SevCoreException ex13 = new SevCoreException(num);
 			throw ex13;
 		}
 		ImvsSdkDefine.IMVS_MODULE_INPUT_DATA_INFO pstImageInfo2 = default;
@@ -2605,10 +2605,10 @@ public class DynamicInput
 		pstImageInfo2.strParamName = StringUtil.UTF8GetFixLenBytes(str, 128);
 		pstImageInfo2.nDataLen = stImageData.IntensityImageData.DataLen;
 		pstImageInfo2.pData = stImageData.IntensityImageData.ImageData;
-		num = ServerSDKAPI.IMVS_SetInputImage(CVmObjectBase.mhandle, ModuleID, ref pstImageInfo2);
+		num = ServerSDKAPI.IMVS_SetInputImage(CSevObjectBase.mhandle, ModuleID, ref pstImageInfo2);
 		if (num != 0)
 		{
-			VmException ex14 = new VmException(num);
+			SevCoreException ex14 = new SevCoreException(num);
 			throw ex14;
 		}
 	}
@@ -2620,7 +2620,7 @@ public class DynamicInput
 			SetRangeImageData(strParamName, stImageData.RangeImageData);
 			return;
 		}
-		VmException ex = new VmException(-536870130);
+		SevCoreException ex = new SevCoreException(-536870130);
 		throw ex;
 	}
 }

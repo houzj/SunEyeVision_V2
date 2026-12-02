@@ -289,7 +289,7 @@ public partial class OpenFileDialog : BaseWindow, IComponentConnector
 						}
 					}
 				}
-				if (CheckFileExists && ServerSDKAPI.FtpCheckFileName(CVmObjectBase.mhandle, text))
+				if (CheckFileExists && ServerSDKAPI.FtpCheckFileName(CSevObjectBase.mhandle, text))
 				{
 					MessageBox.Show($"文件{text}不存在");
 					return;
@@ -315,7 +315,7 @@ public partial class OpenFileDialog : BaseWindow, IComponentConnector
 					}
 				}
 			}
-			if (CheckFileExists && ServerSDKAPI.FtpCheckFileName(CVmObjectBase.mhandle, text2))
+			if (CheckFileExists && ServerSDKAPI.FtpCheckFileName(CSevObjectBase.mhandle, text2))
 			{
 				MessageBox.Show($"文件{text2}不存在");
 				return;
@@ -398,11 +398,11 @@ public partial class OpenFileDialog : BaseWindow, IComponentConnector
 		if (nameEditWindow.ShowDialog() == true)
 		{
 			string text = targetDirectory.Parent.GetFullPath() + nameEditWindow.FileName;
-			if (!ServerSDKAPI.FtpCheckFileName(CVmObjectBase.mhandle, text))
+			if (!ServerSDKAPI.FtpCheckFileName(CSevObjectBase.mhandle, text))
 			{
 				MessageBox.Show("名字重复");
 			}
-			else if (!ServerSDKAPI.FtpRename(CVmObjectBase.mhandle, fullPath, text))
+			else if (!ServerSDKAPI.FtpRename(CSevObjectBase.mhandle, fullPath, text))
 			{
 				MessageBox.Show("重命名失败");
 			}
@@ -418,7 +418,7 @@ public partial class OpenFileDialog : BaseWindow, IComponentConnector
 		if (targetDirectory != null)
 		{
 			string fullPath = targetDirectory.GetFullPath();
-			if (!ServerSDKAPI.FtpRemoveDir(CVmObjectBase.mhandle, fullPath))
+			if (!ServerSDKAPI.FtpRemoveDir(CSevObjectBase.mhandle, fullPath))
 			{
 				MessageBox.Show("删除失败");
 			}
@@ -440,11 +440,11 @@ public partial class OpenFileDialog : BaseWindow, IComponentConnector
 		{
 			string fileName = nameEditWindow.FileName;
 			string text = targetDirectory.GetFullPath() + fileName;
-			if (!ServerSDKAPI.FtpCheckFileName(CVmObjectBase.mhandle, text))
+			if (!ServerSDKAPI.FtpCheckFileName(CSevObjectBase.mhandle, text))
 			{
 				MessageBox.Show("文件已存在");
 			}
-			else if (!ServerSDKAPI.FtpCreatDir(CVmObjectBase.mhandle, text))
+			else if (!ServerSDKAPI.FtpCreatDir(CSevObjectBase.mhandle, text))
 			{
 				MessageBox.Show("添加失败");
 			}

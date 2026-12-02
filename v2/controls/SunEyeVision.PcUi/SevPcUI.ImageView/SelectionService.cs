@@ -50,9 +50,9 @@ public class SelectionService
 		if (item is RoiParameter roiParameter)
 		{
 			roiParameter.IsSelected = true;
-			if (owner is SevImageView hikImageView)
+			if (owner is SevImageView sevImageView)
 			{
-				hikImageView.ChangeSelectedBaseROI(roiParameter);
+				sevImageView.ChangeSelectedBaseROI(roiParameter);
 			}
 		}
 	}
@@ -92,9 +92,9 @@ public class SelectionService
 		list.Add(roi);
 		if (roi.IsSelected)
 		{
-			if (owner is SevImageView hikImageView)
+			if (owner is SevImageView sevImageView)
 			{
-				hikImageView.ChangeSelectedBaseROI(null);
+				sevImageView.ChangeSelectedBaseROI(null);
 			}
 			if (owner.IsSelectMulRoiEnable)
 			{
@@ -138,9 +138,9 @@ public class SelectionService
 	{
 		foreach (RoiParameter item in CurrentSelection)
 		{
-			if (item != roi && item is SevCoverRoiParameter hikCoverRoiParameter)
+			if (item != roi && item is SevCoverRoiParameter sevCoverRoiParameter)
 			{
-				hikCoverRoiParameter.Angle += offset;
+				sevCoverRoiParameter.Angle += offset;
 			}
 		}
 	}
@@ -149,10 +149,10 @@ public class SelectionService
 	{
 		foreach (RoiParameter item in CurrentSelection)
 		{
-			if (item != roi && item is SevCoverRoiParameter hikCoverRoiParameter)
+			if (item != roi && item is SevCoverRoiParameter sevCoverRoiParameter)
 			{
-				Point originPoint = new Point(hikCoverRoiParameter.OriginPoint.X + xOffset, hikCoverRoiParameter.OriginPoint.Y + yOffset);
-				hikCoverRoiParameter.OriginPoint = originPoint;
+				Point originPoint = new Point(sevCoverRoiParameter.OriginPoint.X + xOffset, sevCoverRoiParameter.OriginPoint.Y + yOffset);
+				sevCoverRoiParameter.OriginPoint = originPoint;
 			}
 		}
 	}

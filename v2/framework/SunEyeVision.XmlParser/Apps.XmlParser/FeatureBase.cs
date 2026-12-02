@@ -34,7 +34,7 @@ public abstract class FeatureBase : BaseParamNode, IOwner, IReset, IGetResultVal
 
 	public string DefualtValue;
 
-	private int VmIO_Notnull_Count;
+	private int SevIO_Notnull_Count;
 
 	protected bool? needUpdateMapValue = null;
 
@@ -52,9 +52,9 @@ public abstract class FeatureBase : BaseParamNode, IOwner, IReset, IGetResultVal
 
 	private object[] ValueStore;
 
-	public List<VmIO> vmIOs = new List<VmIO>();
+	public List<SevIO> sevIOs = new List<SevIO>();
 
-	public Dictionary<int, int> vmIOKs = new Dictionary<int, int>();
+	public Dictionary<int, int> sevIOKs = new Dictionary<int, int>();
 
 	public bool isFixedValue;
 
@@ -110,7 +110,7 @@ public abstract class FeatureBase : BaseParamNode, IOwner, IReset, IGetResultVal
 			{
 				Mapping = value;
 				SaveMapping(value, (GetParentNode() as Object).NameA);
-				InitVmIOs();
+				InitSevIOs();
 				OnPropertyChanged("MappingA");
 			}
 		}
@@ -164,9 +164,9 @@ public abstract class FeatureBase : BaseParamNode, IOwner, IReset, IGetResultVal
 		isMappingValid = Mapping != null && Mapping != "NULL" && Mapping != "";
 	}
 
-	public virtual void InitVmIOs()
+	public virtual void InitSevIOs()
 	{
-		DeInitVmIOs();
+		DeInitSevIOs();
 		IsMultiMappingFlag = Name == "Content" || Name == "Tips";
 		IsColumeMappingFlag = Name == "Colume";
 		MappingArray = MappingA?.Split(',') ?? new string[0];
@@ -177,13 +177,13 @@ public abstract class FeatureBase : BaseParamNode, IOwner, IReset, IGetResultVal
 			string[] mappingArray = MappingArray;
 			foreach (string text in mappingArray)
 			{
-				VmIO mapIO = GetMapIO(text);
+				SevIO mapIO = GetMapIO(text);
 				if (mapIO != null)
 				{
-					if (!vmIOKs.ContainsKey(mapIO.GetHashCode()))
+					if (!sevIOKs.ContainsKey(mapIO.GetHashCode()))
 					{
-						vmIOs.Add(mapIO);
-						vmIOKs.Add(mapIO.GetHashCode(), vmIOKs.Count);
+						sevIOs.Add(mapIO);
+						sevIOKs.Add(mapIO.GetHashCode(), sevIOKs.Count);
 					}
 				}
 				else if (!needUpdateMapValue.HasValue && !string.IsNullOrEmpty(text) && text.Contains('.'))
@@ -197,45 +197,45 @@ public abstract class FeatureBase : BaseParamNode, IOwner, IReset, IGetResultVal
 			string[] valueArray = ValueArray;
 			foreach (string mapValue in valueArray)
 			{
-				VmIO mapIO2 = GetMapIO(mapValue);
+				SevIO mapIO2 = GetMapIO(mapValue);
 				if (mapIO2 != null)
 				{
-					vmIOs.Add(mapIO2);
-					vmIOKs.Add(mapIO2.GetHashCode(), vmIOKs.Count);
+					sevIOs.Add(mapIO2);
+					sevIOKs.Add(mapIO2.GetHashCode(), sevIOKs.Count);
 				}
 			}
 		}
 		else
 		{
-			VmIO mapIO3 = GetMapIO(Mapping);
+			SevIO mapIO3 = GetMapIO(Mapping);
 			if (mapIO3 == null && (parentNode as Object).Type == "datalist")
 			{
 				mapIO3 = GetMapIO(Value);
 			}
 			if (mapIO3 != null)
 			{
-				vmIOs.Add(mapIO3);
-				vmIOKs.Add(mapIO3.GetHashCode(), vmIOKs.Count);
+				sevIOs.Add(mapIO3);
+				sevIOKs.Add(mapIO3.GetHashCode(), sevIOKs.Count);
 			}
 		}
-		VmIO_Notnull_Count = vmIOs.Count;
-		isFixedValue = VmIO_Notnull_Count == 0;
+		SevIO_Notnull_Count = sevIOs.Count;
+		isFixedValue = SevIO_Notnull_Count == 0;
 		SetOutputFilter();
 	}
 
-	internal void DeInitVmIOs()
+	internal void DeInitSevIOs()
 	{
 		RemoveOutputFilter();
-		vmIOs.Clear();
-		vmIOKs.Clear();
+		sevIOs.Clear();
+		sevIOKs.Clear();
 	}
 
 	protected void UpdateMapValue()
 	{
 		needUpdateMapValue = false;
-		VmModule vmModule = Owner as VmModule;
-		VmModuleSet vmModuleSet = vmModule?.Parent as VmModuleSet;
-		if (vmModule == null || vmModuleSet == null)
+		SevModule sevModule = Owner as SevModule;
+		SevModuleSet sevModuleSet = sevModule?.Parent as SevModuleSet;
+		if (sevModule == null || sevModuleSet == null)
 		{
 			return;
 		}
@@ -247,8 +247,8 @@ public abstract class FeatureBase : BaseParamNode, IOwner, IReset, IGetResultVal
 			{
 				continue;
 			}
-			VmIO vmIO = vmIOs.FirstOrDefault((VmIO p) => map == $"{p.Root?.ID} {p.Root?.Name}.{p.Name}");
-			if (vmIO != null)
+			SevIO sevIO = sevIOs.FirstOrDefault((SevIO p) => map == $"{p.Root?.ID} {p.Root?.Name}.{p.Name}");
+			if (sevIO != null)
 			{
 				continue;
 			}
@@ -264,16 +264,16 @@ public abstract class FeatureBase : BaseParamNode, IOwner, IReset, IGetResultVal
 			{
 				continue;
 			}
-			if (vmModuleSet[sub] is VmModule vmModule2)
+			if (sevModuleSet[sub] is SevModule sevModule2)
 			{
-				if (vmModule2.ID != result)
+				if (sevModule2.ID != result)
 				{
-					text = text?.Replace(array[0], $"{vmModule2.ID} {vmModule2.Name}");
+					text = text?.Replace(array[0], $"{sevModule2.ID} {sevModule2.Name}");
 				}
 			}
-			else if (result >= 10000 && vmModuleSet.ID != result)
+			else if (result >= 10000 && sevModuleSet.ID != result)
 			{
-				text = text?.Replace(array[0], $"{vmModuleSet.ID} {vmModuleSet.Name}");
+				text = text?.Replace(array[0], $"{sevModuleSet.ID} {sevModuleSet.Name}");
 			}
 		}
 		if (text != MappingA)
@@ -284,7 +284,7 @@ public abstract class FeatureBase : BaseParamNode, IOwner, IReset, IGetResultVal
 
 	private void OwnerChanged(object sender, PropertyChangedEventArgs e)
 	{
-		InitVmIOs();
+		InitSevIOs();
 	}
 
 	public void Reset()
@@ -302,9 +302,9 @@ public abstract class FeatureBase : BaseParamNode, IOwner, IReset, IGetResultVal
 		return Name == "Colume";
 	}
 
-	public abstract VmModule GetModuleByNodeID(int nodeID);
+	public abstract SevModule GetModuleByNodeID(int nodeID);
 
-	public abstract VmIO GetOutputFilter(object node, string mapValue);
+	public abstract SevIO GetOutputFilter(object node, string mapValue);
 
 	public object GetValue(uint excuteCount, int index, Dictionary<string, string> customConfig = null)
 	{
@@ -346,7 +346,7 @@ public abstract class FeatureBase : BaseParamNode, IOwner, IReset, IGetResultVal
 				}
 				return text;
 			}
-			VmIO mapIO = GetMapIO(Mapping);
+			SevIO mapIO = GetMapIO(Mapping);
 			if (mapIO == null && (parentNode as Object).Type == "datalist")
 			{
 				mapIO = GetMapIO(Value);
@@ -372,7 +372,7 @@ public abstract class FeatureBase : BaseParamNode, IOwner, IReset, IGetResultVal
 				string[] valueArray = ValueArray;
 				foreach (string text4 in valueArray)
 				{
-					VmIO mapIO2 = GetMapIO(text4);
+					SevIO mapIO2 = GetMapIO(text4);
 					if (mapIO2 != null)
 					{
 						array[Array.IndexOf(ValueArray, text4)] = mapIO2.GetValue(excuteCount, index);
@@ -380,7 +380,7 @@ public abstract class FeatureBase : BaseParamNode, IOwner, IReset, IGetResultVal
 				}
 				return array;
 			}
-			VmIO mapIO3 = GetMapIO(Mapping);
+			SevIO mapIO3 = GetMapIO(Mapping);
 			if (mapIO3 == null && (parentNode as Object).Type == "datalist")
 			{
 				mapIO3 = GetMapIO(Value);
@@ -409,7 +409,7 @@ public abstract class FeatureBase : BaseParamNode, IOwner, IReset, IGetResultVal
 	{
 		try
 		{
-			if ((GetTopBaseNode() as ParamRoot).Owner is VmModule { UserData: var userData })
+			if ((GetTopBaseNode() as ParamRoot).Owner is SevModule { UserData: var userData })
 			{
 				userData["[ParamRoot]_" + parentName + "." + NameA + ".Value"] = ((data == null) ? null : StringUtil.UTF8GetBytesPadZero(data));
 			}
@@ -423,7 +423,7 @@ public abstract class FeatureBase : BaseParamNode, IOwner, IReset, IGetResultVal
 	{
 		try
 		{
-			if ((GetTopBaseNode() as ParamRoot).Owner is VmModule { UserData: var userData })
+			if ((GetTopBaseNode() as ParamRoot).Owner is SevModule { UserData: var userData })
 			{
 				userData["[ParamRoot]_" + parentName + "." + NameA + ".Mapping"] = ((data == null) ? null : StringUtil.UTF8GetBytesPadZero(Mapping));
 			}
@@ -448,17 +448,17 @@ public abstract class FeatureBase : BaseParamNode, IOwner, IReset, IGetResultVal
 
 	public void SetOutputFilter()
 	{
-		vmIOs.ForEach((VmIO p) =>
+		sevIOs.ForEach((SevIO p) =>
 		{
-			WeakEventManager<VmIO, ValueEventArgs>.AddHandler(p, "ValueChanged", IO_ValueChanged);
+			WeakEventManager<SevIO, ValueEventArgs>.AddHandler(p, "ValueChanged", IO_ValueChanged);
 		});
 	}
 
 	public void RemoveOutputFilter()
 	{
-		vmIOs.ForEach((VmIO p) =>
+		sevIOs.ForEach((SevIO p) =>
 		{
-			WeakEventManager<VmIO, ValueEventArgs>.RemoveHandler(p, "ValueChanged", IO_ValueChanged);
+			WeakEventManager<SevIO, ValueEventArgs>.RemoveHandler(p, "ValueChanged", IO_ValueChanged);
 		});
 	}
 
@@ -473,14 +473,14 @@ public abstract class FeatureBase : BaseParamNode, IOwner, IReset, IGetResultVal
 			if (ExecuteCount != valueEventArgs.ExecuteCount || ValueStore == null || needRebuidValueStore)
 			{
 				ExecuteCount = valueEventArgs.ExecuteCount;
-				ValueStore = new object[vmIOs.Count];
+				ValueStore = new object[sevIOs.Count];
 				valueStoreSumNum = 0;
 				maxValueLenth = 0;
 				needRebuidValueStore = false;
 			}
 			if (valueEventArgs.Value is Array array)
 			{
-				int num = vmIOKs[sender.GetHashCode()];
+				int num = sevIOKs[sender.GetHashCode()];
 				if (ValueStore[num] == null)
 				{
 					valueStoreSumNum++;
@@ -493,7 +493,7 @@ public abstract class FeatureBase : BaseParamNode, IOwner, IReset, IGetResultVal
 				}
 				maxValueLenth = Math.Max(maxValueLenth, val);
 			}
-			if (VmIO_Notnull_Count == valueStoreSumNum)
+			if (SevIO_Notnull_Count == valueStoreSumNum)
 			{
 				object value = GetValue(ValueStore, maxValueLenth, haveMaxLenth: true);
 				(parentNode as Object)?.FeatureNotifyValueChanged(this, ExecuteCount.Value, value, maxValueLenth);
@@ -525,7 +525,7 @@ public abstract class FeatureBase : BaseParamNode, IOwner, IReset, IGetResultVal
 			string[] array = new string[num];
 			for (int num2 = 0; num2 < num; num2++)
 			{
-				string text = ParseValue(ValueA, num2, isCallBackByVmIO: true);
+				string text = ParseValue(ValueA, num2, isCallBackBySevIO: true);
 				bool flag2 = false;
 				for (int num3 = 0; num3 < values.Length; num3++)
 				{
@@ -556,16 +556,16 @@ public abstract class FeatureBase : BaseParamNode, IOwner, IReset, IGetResultVal
 						flag2 = true;
 					}
 					int num4 = num3;
-					if (vmIOs.Count != MappingArray.Length && vmIOs.Count > num3)
+					if (sevIOs.Count != MappingArray.Length && sevIOs.Count > num3)
 					{
-						string name = vmIOs[num3].Name;
+						string name = sevIOs[num3].Name;
 						if (MappingArray.Contains(name))
 						{
 							num4 = Array.IndexOf(MappingArray, name);
 						}
 						else
 						{
-							string value2 = vmIOs[num3].Root.ID + " " + vmIOs[num3].Root.Name + "." + vmIOs[num3].Name;
+							string value2 = sevIOs[num3].Root.ID + " " + sevIOs[num3].Root.Name + "." + sevIOs[num3].Name;
 							if (MappingArray.Contains(value2))
 							{
 								num4 = Array.IndexOf(MappingArray, value2);
@@ -642,7 +642,7 @@ public abstract class FeatureBase : BaseParamNode, IOwner, IReset, IGetResultVal
 				string[] mappingArray = MappingArray;
 				foreach (string mapValue in mappingArray)
 				{
-					VmIO mapIO = GetMapIO(mapValue);
+					SevIO mapIO = GetMapIO(mapValue);
 					if (mapIO != null)
 					{
 						num = Math.Max(num, mapIO.GetValueCount());
@@ -657,7 +657,7 @@ public abstract class FeatureBase : BaseParamNode, IOwner, IReset, IGetResultVal
 			string[] valueArray = ValueArray;
 			foreach (string mapValue2 in valueArray)
 			{
-				VmIO mapIO2 = GetMapIO(mapValue2);
+				SevIO mapIO2 = GetMapIO(mapValue2);
 				if (mapIO2 != null)
 				{
 					num2 = Math.Max(num2, mapIO2.GetValueCount());
@@ -665,7 +665,7 @@ public abstract class FeatureBase : BaseParamNode, IOwner, IReset, IGetResultVal
 			}
 			return num2;
 		}
-		VmIO mapIO3 = GetMapIO(Mapping);
+		SevIO mapIO3 = GetMapIO(Mapping);
 		if (mapIO3 == null && (parentNode as Object).Type == "datalist")
 		{
 			mapIO3 = GetMapIO(Value);
@@ -681,7 +681,7 @@ public abstract class FeatureBase : BaseParamNode, IOwner, IReset, IGetResultVal
 		return 0;
 	}
 
-	private string ParseValue(string value, int index, bool isCallBackByVmIO = false)
+	private string ParseValue(string value, int index, bool isCallBackBySevIO = false)
 	{
 		if (value == null)
 		{
@@ -725,7 +725,7 @@ public abstract class FeatureBase : BaseParamNode, IOwner, IReset, IGetResultVal
 		return array2;
 	}
 
-	public VmIO GetMapIO(string mapValue)
+	public SevIO GetMapIO(string mapValue)
 	{
 		if (mapValue == null)
 		{
@@ -736,19 +736,19 @@ public abstract class FeatureBase : BaseParamNode, IOwner, IReset, IGetResultVal
 			return null;
 		}
 		string[] array = mapValue.Split('.');
-		VmModule node = Owner as VmModule;
+		SevModule node = Owner as SevModule;
 		if (array.Length > 1)
 		{
 			return node.GetIoByPathFromAround(mapValue);
 		}
-		VmIO vmIO = vmIOs.FirstOrDefault((VmIO p) => p.Name == mapValue);
-		if (vmIO == null)
+		SevIO sevIO = sevIOs.FirstOrDefault((SevIO p) => p.Name == mapValue);
+		if (sevIO == null)
 		{
-			vmIO = GetOutputFilter(node, mapValue);
+			sevIO = GetOutputFilter(node, mapValue);
 		}
-		if (vmIO != null)
+		if (sevIO != null)
 		{
-			return vmIO;
+			return sevIO;
 		}
 		return null;
 	}

@@ -18,15 +18,15 @@ public static class MatlabFunc
 
 	public static SevMatrix Matlab_abs(SevMatrix fm)
 	{
-		SevMatrix hikMatrix = new SevMatrix(fm.RowsCount, fm.ColumnsCount);
+		SevMatrix sevMatrix = new SevMatrix(fm.RowsCount, fm.ColumnsCount);
 		for (int i = 0; i < fm.RowsCount; i++)
 		{
 			for (int j = 0; j < fm.ColumnsCount; j++)
 			{
-				hikMatrix.SetElement(i, j, Math.Abs(fm.GetElement(i, j)));
+				sevMatrix.SetElement(i, j, Math.Abs(fm.GetElement(i, j)));
 			}
 		}
-		return hikMatrix;
+		return sevMatrix;
 	}
 
 	public static SevVector Matlab_sum(SevMatrix fm)
@@ -40,7 +40,7 @@ public static class MatlabFunc
 		{
 		case 1:
 		{
-			SevVector hikVector2 = new SevVector(VectorType.RowVector, fm.ColumnsCount);
+			SevVector sevVector2 = new SevVector(VectorType.RowVector, fm.ColumnsCount);
 			for (int l = 1; l <= fm.ColumnsCount; l++)
 			{
 				double num2 = 0.0;
@@ -48,13 +48,13 @@ public static class MatlabFunc
 				{
 					num2 += fm[m, l];
 				}
-				hikVector2[l] = num2;
+				sevVector2[l] = num2;
 			}
-			return hikVector2;
+			return sevVector2;
 		}
 		case 2:
 		{
-			SevVector hikVector = new SevVector(VectorType.ColVector, fm.RowsCount);
+			SevVector sevVector = new SevVector(VectorType.ColVector, fm.RowsCount);
 			for (int j = 1; j <= fm.RowsCount; j++)
 			{
 				double num = 0.0;
@@ -62,9 +62,9 @@ public static class MatlabFunc
 				{
 					num += fm[j, k];
 				}
-				hikVector[j] = num;
+				sevVector[j] = num;
 			}
-			return hikVector;
+			return sevVector;
 		}
 		default:
 			throw new Exception("输入的 i 有错误, i 应该等于1或2！");
@@ -83,17 +83,17 @@ public static class MatlabFunc
 
 	public static SevVector Matlab_findlast(SevVector fv, int num)
 	{
-		SevVector hikVector = new SevVector(VectorType.RowVector, num);
+		SevVector sevVector = new SevVector(VectorType.RowVector, num);
 		int num2 = 0;
 		for (int num3 = fv.Length; num3 > 0; num3--)
 		{
 			if (fv[num3] != 0.0 && num2 < num)
 			{
 				num2++;
-				hikVector[num2] = num3;
+				sevVector[num2] = num3;
 			}
 		}
-		return hikVector;
+		return sevVector;
 	}
 
 	public static SevMatrix Matlab_sort(SevMatrix fm)
@@ -108,26 +108,26 @@ public static class MatlabFunc
 
 	public static SevMatrix Matlab_sort(SevMatrix fm, int i, FuncSortType st)
 	{
-		SevMatrix hikMatrix = new SevMatrix(fm.RowsCount, fm.ColumnsCount);
+		SevMatrix sevMatrix = new SevMatrix(fm.RowsCount, fm.ColumnsCount);
 		switch (i)
 		{
 		case 1:
 		{
 			for (int k = 1; k <= fm.ColumnsCount; k++)
 			{
-				SevVector hikVector2 = Matlab_sort((SevVector)fm[SevMatrix.SevMatrixColon, k], st);
-				hikMatrix[SevMatrix.SevMatrixColon, k] = hikVector2;
+				SevVector sevVector2 = Matlab_sort((SevVector)fm[SevMatrix.SevMatrixColon, k], st);
+				sevMatrix[SevMatrix.SevMatrixColon, k] = sevVector2;
 			}
-			return hikMatrix;
+			return sevMatrix;
 		}
 		case 2:
 		{
 			for (int j = 1; j <= fm.RowsCount; j++)
 			{
-				SevVector hikVector = Matlab_sort((SevVector)fm[j, SevMatrix.SevMatrixColon], st);
-				hikMatrix[j, SevMatrix.SevMatrixColon] = hikVector;
+				SevVector sevVector = Matlab_sort((SevVector)fm[j, SevMatrix.SevMatrixColon], st);
+				sevMatrix[j, SevMatrix.SevMatrixColon] = sevVector;
 			}
-			return hikMatrix;
+			return sevMatrix;
 		}
 		default:
 			throw new Exception("输入的 i 有错误, i 应该等于1或2！");
@@ -221,16 +221,16 @@ public static class MatlabFunc
 		{
 			throw new Exception("两个向量类型不一致,无法合并！");
 		}
-		SevVector hikVector = new SevVector(v1.VType, v1.Length + v2.Length);
+		SevVector sevVector = new SevVector(v1.VType, v1.Length + v2.Length);
 		for (int i = 1; i <= v1.Length; i++)
 		{
-			hikVector[i] = v1[i];
+			sevVector[i] = v1[i];
 		}
 		for (int j = 1; j <= v2.Length; j++)
 		{
-			hikVector[j + v1.Length] = v2[j];
+			sevVector[j + v1.Length] = v2[j];
 		}
-		return hikVector;
+		return sevVector;
 	}
 
 	public static SevVector Matlab_uniteSevVector(double d, SevVector fv)
@@ -246,15 +246,15 @@ public static class MatlabFunc
 
 	public static SevMatrix Matlab_round(SevMatrix fm)
 	{
-		SevMatrix hikMatrix = new SevMatrix(fm.RowsCount, fm.ColumnsCount);
+		SevMatrix sevMatrix = new SevMatrix(fm.RowsCount, fm.ColumnsCount);
 		for (int i = 1; i <= fm.RowsCount; i++)
 		{
 			for (int j = 1; j <= fm.ColumnsCount; j++)
 			{
-				hikMatrix[i, j] = Math.Round(fm[i, j], MidpointRounding.AwayFromZero);
+				sevMatrix[i, j] = Math.Round(fm[i, j], MidpointRounding.AwayFromZero);
 			}
 		}
-		return hikMatrix;
+		return sevMatrix;
 	}
 
 	public static double Matlab_round(double d)

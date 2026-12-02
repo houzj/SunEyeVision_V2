@@ -191,7 +191,7 @@ public class CommunicationEncryService
 					int num = ServerSDKManager.serverSDKManager.mSolutionManager.DataDecryptByDongle(array, keyBuff, ref dataOut);
 					if (num != 0)
 					{
-						throw new VmException(num);
+						throw new SevCoreException(num);
 					}
 					array = dataOut;
 				}
@@ -219,7 +219,7 @@ public class CommunicationEncryService
 				int num = ServerSDKManager.serverSDKManager.mSolutionManager.DataEncryptByDongle(array, keyBuff, ref dataOut);
 				if (num != 0)
 				{
-					throw new VmException(num);
+					throw new SevCoreException(num);
 				}
 				array = dataOut;
 			}

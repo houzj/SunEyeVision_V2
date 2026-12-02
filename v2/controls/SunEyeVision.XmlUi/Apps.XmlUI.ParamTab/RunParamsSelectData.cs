@@ -192,9 +192,9 @@ public class RunParamsSelectData : INotifyPropertyChanged, IDecorate
 
 	public virtual void GetSubRunParamsTree(Holder module, string[] valueType, ref Dictionary<int, IList<RunParamsBaseNode>> allrunParams, List<RunParamsBaseNode> selectrunParams, List<RunParamsBaseNode> otherSelectedParams, string varType, bool isAllType = true, string searchModuleFilter = "")
 	{
-		if (module.HolderTarget is IVmModuleSet)
+		if (module.HolderTarget is ISevModuleSet)
 		{
-			IEnumerable<Holder> moduleHolderTree = GetModuleHolderTree(module.HolderTarget as VmModuleSet, module, searchModuleFilter);
+			IEnumerable<Holder> moduleHolderTree = GetModuleHolderTree(module.HolderTarget as SevModuleSet, module, searchModuleFilter);
 			{
 				foreach (Holder item2 in moduleHolderTree)
 				{
@@ -207,15 +207,15 @@ public class RunParamsSelectData : INotifyPropertyChanged, IDecorate
 				return;
 			}
 		}
-		if (!(module.HolderTarget is IVmModule))
+		if (!(module.HolderTarget is ISevModule))
 		{
 			return;
 		}
-		int moduleid = (int)(module.HolderTarget as VmModule).ID;
+		int moduleid = (int)(module.HolderTarget as SevModule).ID;
 		IList<RunParamsBaseNode> list = null;
 		if (!allrunParams.ContainsKey(moduleid))
 		{
-			AlgorithmTabRoot algorithmTabRoot = (module.HolderTarget as VmModule)?.Params?.GetParamRoot();
+			AlgorithmTabRoot algorithmTabRoot = (module.HolderTarget as SevModule)?.Params?.GetParamRoot();
 			if (algorithmTabRoot == null)
 			{
 				return;
@@ -300,7 +300,7 @@ public class RunParamsSelectData : INotifyPropertyChanged, IDecorate
 		}
 		foreach (Holder item in processHolderTree)
 		{
-			IEnumerable<Holder> moduleHolderTree = GetModuleHolderTree(item.HolderTarget as VmModuleSet, item, searchModuleFilter, isLocalModule);
+			IEnumerable<Holder> moduleHolderTree = GetModuleHolderTree(item.HolderTarget as SevModuleSet, item, searchModuleFilter, isLocalModule);
 			foreach (Holder item2 in moduleHolderTree)
 			{
 				GetSubRunParamsTree(item2, valueType, ref allrunParams, selectrunParams, OtherSelectedRunParmas, varType, isAllType, searchModuleFilter);
@@ -319,7 +319,7 @@ public class RunParamsSelectData : INotifyPropertyChanged, IDecorate
 		{
 			return false;
 		}
-		return ServerSDKManager.serverSDKManager.mModuleManager.CheckLocalVariableModule((int)(DecorateSource as IVmModule).ID);
+		return ServerSDKManager.serverSDKManager.mModuleManager.CheckLocalVariableModule((int)(DecorateSource as ISevModule).ID);
 	}
 
 	public IList<Holder> GetProcessHolderTree(bool isLocalModule = false)
@@ -328,32 +328,32 @@ public class RunParamsSelectData : INotifyPropertyChanged, IDecorate
 		{
 			return null;
 		}
-		if (DecorateSource is IVmModule vmModule)
+		if (DecorateSource is ISevModule sevModule)
 		{
-			if (isLocalModule && vmModule.Parent is IVmModuleSet vmModuleSet)
+			if (isLocalModule && sevModule.Parent is ISevModuleSet sevModuleSet)
 			{
 				Holder item = new Holder
 				{
-					DisplayNameA = vmModuleSet.Name,
-					HolderTarget = vmModuleSet
+					DisplayNameA = sevModuleSet.Name,
+					HolderTarget = sevModuleSet
 				};
 				return new List<Holder> { item };
 			}
-			if (vmModule.Parent is IVmSolution vmSolution)
+			if (sevModule.Parent is ISevSolution sevSolution)
 			{
-				return (from p in (vmSolution as VmSolution).Modules.OfType<VmProcedure>()
+				return (from p in (sevSolution as SevSolution).Modules.OfType<SevProcedure>()
 					select new Holder
 					{
 						DisplayNameA = p.Name,
 						HolderTarget = p
 					}).ToList();
 			}
-			if (vmModule.Parent is IVmModuleSet vmModuleSet2)
+			if (sevModule.Parent is ISevModuleSet sevModuleSet2)
 			{
 				Holder item2 = new Holder
 				{
-					DisplayNameA = vmModuleSet2.Name,
-					HolderTarget = vmModuleSet2
+					DisplayNameA = sevModuleSet2.Name,
+					HolderTarget = sevModuleSet2
 				};
 				return new List<Holder> { item2 };
 			}
@@ -361,14 +361,14 @@ public class RunParamsSelectData : INotifyPropertyChanged, IDecorate
 		return null;
 	}
 
-	public IList<Holder> GetModuleHolderTree(VmModuleSet proc, Holder parent, string filter, bool isLocalModule = false)
+	public IList<Holder> GetModuleHolderTree(SevModuleSet proc, Holder parent, string filter, bool isLocalModule = false)
 	{
-		return (from p in proc.Modules.Where((VmModule p) =>
+		return (from p in proc.Modules.Where((SevModule p) =>
 			{
 				bool flag = p.Name.Contains(filter);
 				if (isLocalModule)
 				{
-					flag = flag && !(p is IVmModuleSet);
+					flag = flag && !(p is ISevModuleSet);
 				}
 				return flag;
 			})

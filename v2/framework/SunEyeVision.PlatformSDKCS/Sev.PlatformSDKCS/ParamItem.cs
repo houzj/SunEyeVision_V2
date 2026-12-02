@@ -37,20 +37,20 @@ public class ParamItem
 		{
 			int num = -536870657;
 			string strValue = "";
-			num = ServerSDKAPI.IMVS_GetParamValue(CVmObjectBase.mhandle, RefModuParams.ModuleID, Name, ref strValue);
+			num = ServerSDKAPI.IMVS_GetParamValue(CSevObjectBase.mhandle, RefModuParams.ModuleID, Name, ref strValue);
 			if (num != 0)
 			{
-				throw new VmException(num);
+				throw new SevCoreException(num);
 			}
 			return strValue;
 		}
 		set
 		{
 			int num = -536870657;
-			num = ServerSDKAPI.IMVS_SetParamValue(CVmObjectBase.mhandle, RefModuParams.ModuleID, Name, value);
+			num = ServerSDKAPI.IMVS_SetParamValue(CSevObjectBase.mhandle, RefModuParams.ModuleID, Name, value);
 			if (num != 0)
 			{
-				throw new VmException(num);
+				throw new SevCoreException(num);
 			}
 		}
 	}
@@ -122,7 +122,7 @@ public class ParamItem
 	{
 		if ((double)value > MaxValue || (double)value < MinValue)
 		{
-			throw new VmException(-536870130);
+			throw new SevCoreException(-536870130);
 		}
 		Value = value.ToString();
 	}
@@ -142,7 +142,7 @@ public class ParamItem
 	{
 		if (value > MaxValue || value < MinValue)
 		{
-			throw new VmException(-536870130);
+			throw new SevCoreException(-536870130);
 		}
 		Value = value.ToString();
 	}

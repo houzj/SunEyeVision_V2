@@ -30,9 +30,9 @@ public class GlobalCameraManager : INotifyPropertyChanged
 {
 	private static readonly GlobalCameraManager instance;
 
-	private ObservableCollection<VmModule> items = new ObservableCollection<VmModule>();
+	private ObservableCollection<SevModule> items = new ObservableCollection<SevModule>();
 
-	private VmModule curDevice = null;
+	private SevModule curDevice = null;
 
 	private AlgorithmTabRoot root = null;
 
@@ -62,7 +62,7 @@ public class GlobalCameraManager : INotifyPropertyChanged
 	/// <summary>
 	/// 全局设备列表(每个item对应一个module)
 	/// </summary>
-	public ObservableCollection<VmModule> ItemsA
+	public ObservableCollection<SevModule> ItemsA
 	{
 		get
 		{
@@ -78,7 +78,7 @@ public class GlobalCameraManager : INotifyPropertyChanged
 		}
 	}
 
-	public VmModule CurDeviceA
+	public SevModule CurDeviceA
 	{
 		get
 		{
@@ -153,7 +153,7 @@ public class GlobalCameraManager : INotifyPropertyChanged
 	{
 		get
 		{
-			VmModule curDeviceA = CurDeviceA;
+			SevModule curDeviceA = CurDeviceA;
 			if (curDeviceA != null && !curDeviceA.ConfigAvailable && CodeManager.GetInstance().GetLoginUser() == AccessUser.Tech)
 			{
 				return true;
@@ -246,7 +246,7 @@ public class GlobalCameraManager : INotifyPropertyChanged
 		instance = new GlobalCameraManager();
 	}
 
-	public void ModuleRegister(VmModule module)
+	public void ModuleRegister(SevModule module)
 	{
 		foreach (CameraInfo camera in CameraList)
 		{
@@ -261,7 +261,7 @@ public class GlobalCameraManager : INotifyPropertyChanged
 	public void GetAuthority()
 	{
 		AccessUser loginUser = CodeManager.GetInstance().GetLoginUser();
-		if (loginUser == AccessUser.Tech || loginUser == AccessUser.Operator || ((IVMRun)VmSolution.Instance).ContinuousRunEnable || ((IVMRun)VmSolution.Instance).IsRunning)
+		if (loginUser == AccessUser.Tech || loginUser == AccessUser.Operator || ((ISevRun)SevSolution.Instance).ContinuousRunEnable || ((ISevRun)SevSolution.Instance).IsRunning)
 		{
 			IsAllowOperate = false;
 		}
@@ -311,9 +311,9 @@ public class GlobalCameraManager : INotifyPropertyChanged
 				CurDeviceA.Name = addLightSourceDeviceDlg.ConfigName;
 			}
 		}
-		catch (VmException vmException)
+		catch (SevCoreException sevException)
 		{
-			ShowMessage.ShowVmExceptionMessage(vmException);
+			ShowMessage.ShowSevExceptionMessage(sevException);
 		}
 	}
 
@@ -398,33 +398,33 @@ public class GlobalCameraManager : INotifyPropertyChanged
 		{
 			return;
 		}
-		Type type = assembly.GetTypes().FirstOrDefault((Type p) => typeof(IVmModule).IsAssignableFrom(p));
+		Type type = assembly.GetTypes().FirstOrDefault((Type p) => typeof(ISevModule).IsAssignableFrom(p));
 		try
 		{
-			if (Activator.CreateInstance(type, VmSolution.Instance) is VmModule vmModule)
+			if (Activator.CreateInstance(type, SevSolution.Instance) is SevModule sevModule)
 			{
-				ItemsA.Add(vmModule);
-				ModuleRegister(vmModule);
-				vmModule.Parent = VmSolution.Instance;
-				List<VmModuleBaseDecorator> decorates = (from p in VmSolution.Instance.Modules.OfType<IVmModule>()
-					select new VmModuleBaseDecorator
+				ItemsA.Add(sevModule);
+				ModuleRegister(sevModule);
+				sevModule.Parent = SevSolution.Instance;
+				List<SevModuleBaseDecorator> decorates = (from p in SevSolution.Instance.Modules.OfType<ISevModule>()
+					select new SevModuleBaseDecorator
 					{
 						DecorateSource = p
 					}).ToList();
-				SetDefaultPosition(vmModule, decorates);
+				SetDefaultPosition(sevModule, decorates);
 			}
 		}
 		catch (Exception ex)
 		{
-			VmException ex2 = null;
-			if (ex is VmException || ex.InnerException is VmException)
+			SevCoreException ex2 = null;
+			if (ex is SevCoreException || ex.InnerException is SevCoreException)
 			{
-				ex2 = ex as VmException;
+				ex2 = ex as SevCoreException;
 				if (ex2 == null)
 				{
-					ex2 = ex.InnerException as VmException;
+					ex2 = ex.InnerException as SevCoreException;
 				}
-				ShowMessage.ShowVmExceptionMessage(ex2);
+				ShowMessage.ShowSevExceptionMessage(ex2);
 				LogHelper.Error(ex2.errorMessage);
 			}
 			else
@@ -438,18 +438,18 @@ public class GlobalCameraManager : INotifyPropertyChanged
 	/// <summary>
 	/// 设置默认位置
 	/// </summary>
-	private void SetDefaultPosition(IVmModule module, List<VmModuleBaseDecorator> decorates)
+	private void SetDefaultPosition(ISevModule module, List<SevModuleBaseDecorator> decorates)
 	{
 		int distance = 300;
 		Rect rect = new Rect(300.0, 0.0, distance, distance);
 		for (int i = 0; i < decorates.Count + 1; i++)
 		{
-			if (decorates.Exists((VmModuleBaseDecorator p) => rect.Contains(new Rect(p.Position, p.Position + new Vector(distance / 2, distance / 2)))))
+			if (decorates.Exists((SevModuleBaseDecorator p) => rect.Contains(new Rect(p.Position, p.Position + new Vector(distance / 2, distance / 2)))))
 			{
-				rect.Offset(new Vector(VmSolution.Instance.Modules.Count, VmSolution.Instance.Modules.Count));
+				rect.Offset(new Vector(SevSolution.Instance.Modules.Count, SevSolution.Instance.Modules.Count));
 				continue;
 			}
-			new VmModuleBaseDecorator
+			new SevModuleBaseDecorator
 			{
 				DecorateSource = module,
 				Position = rect.Location
@@ -463,8 +463,8 @@ public class GlobalCameraManager : INotifyPropertyChanged
 	public void InitItems()
 	{
 		ItemsA.Clear();
-		List<VmModule> list = VmSolution.Instance.Modules.ToList();
-		foreach (VmModule item in list)
+		List<SevModule> list = SevSolution.Instance.Modules.ToList();
+		foreach (SevModule item in list)
 		{
 			if (FilterCameraModule(item.StrModuleName) && !ItemsA.Contains(item))
 			{
@@ -505,9 +505,9 @@ public class GlobalCameraManager : INotifyPropertyChanged
 	/// </summary>
 	/// <param name="vmModule"></param>
 	/// <returns></returns>
-	public bool GetCameraState(VmModule vmModule)
+	public bool GetCameraState(SevModule sevModule)
 	{
-		string text = vmModule.Params["CameraName"];
+		string text = sevModule.Params["CameraName"];
 		return text.Length > 0 && text[0] != '0';
 	}
 }

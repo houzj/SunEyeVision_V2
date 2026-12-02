@@ -66,8 +66,8 @@ public class ImageViewControlButton : RadioButton
 	{
 		if (ImageView != null)
 		{
-			SevImageView hikImageView = ImageView;
-			hikImageView.OnRoiCountChanged = (SevImageView.RoiCountChanged)Delegate.Combine(hikImageView.OnRoiCountChanged, new SevImageView.RoiCountChanged(OnRoiCountChanged));
+			SevImageView sevImageView = ImageView;
+			sevImageView.OnRoiCountChanged = (SevImageView.RoiCountChanged)Delegate.Combine(sevImageView.OnRoiCountChanged, new SevImageView.RoiCountChanged(OnRoiCountChanged));
 		}
 	}
 

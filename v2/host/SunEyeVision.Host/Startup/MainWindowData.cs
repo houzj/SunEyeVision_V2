@@ -78,7 +78,7 @@ public class MainWindowData : NotifyPropertyChangedBase
 
 	private double configZoomIndex;
 
-	private IVmModule selectedModule;
+	private ISevModule selectedModule;
 
 	private static bool IsDogStateAlerted;
 
@@ -267,13 +267,13 @@ public class MainWindowData : NotifyPropertyChangedBase
 		}
 	}
 
-	public string SolutionPath => AppLocalizationService.GetLang("Lang_Path") + "：" + VmSolution.Instance.SolutionPath;
+	public string SolutionPath => AppLocalizationService.GetLang("Lang_Path") + "：" + SevSolution.Instance.SolutionPath;
 
 	public string SolutionName
 	{
 		get
 		{
-			if (string.IsNullOrEmpty(VmSolution.Instance.SolutionPath))
+			if (string.IsNullOrEmpty(SevSolution.Instance.SolutionPath))
 			{
 				return "";
 			}
@@ -353,7 +353,7 @@ public class MainWindowData : NotifyPropertyChangedBase
 		}
 	}
 
-	public IVmModule SelectedModule
+	public ISevModule SelectedModule
 	{
 		get
 		{
@@ -371,23 +371,23 @@ public class MainWindowData : NotifyPropertyChangedBase
 
 	public string StrEncryptType => SystemConfigManager.Instance.StrEncryptType;
 
-	public DogStateEnum DogState => VmSolution.DogState;
+	public DogStateEnum DogState => SevSolution.DogState;
 
-	public int SoftLanguage => VmSolution.SoftLanguage;
+	public int SoftLanguage => SevSolution.SoftLanguage;
 
-	public string StrDongleSerialNo => VmSolution.StrDongleSerialNo;
+	public string StrDongleSerialNo => SevSolution.StrDongleSerialNo;
 
-	public bool IsUnlimitOfCamera => VmSolution.CameraNum >= 10000;
+	public bool IsUnlimitOfCamera => SevSolution.CameraNum >= 10000;
 
-	public bool IsUnlimitOfRemainTime => VmSolution.RemainTime >= 1000000;
+	public bool IsUnlimitOfRemainTime => SevSolution.RemainTime >= 1000000;
 
-	public int CameraNum => VmSolution.CameraNum;
+	public int CameraNum => SevSolution.CameraNum;
 
-	public int RemainTime => VmSolution.RemainTime;
+	public int RemainTime => SevSolution.RemainTime;
 
-	public int RemainTimeDay => VmSolution.RemainTime / 24;
+	public int RemainTimeDay => SevSolution.RemainTime / 24;
 
-	public int RemainTimeHour => VmSolution.RemainTime % 24;
+	public int RemainTimeHour => SevSolution.RemainTime % 24;
 
 	public string StrDogState
 	{
@@ -420,27 +420,27 @@ public class MainWindowData : NotifyPropertyChangedBase
 				}
 				return _strDogState;
 			}
-			return VmSolution.StrDogState;
+			return SevSolution.StrDogState;
 		}
 	}
 
 	public bool IsSoftEncrypt => SystemConfigManager.Instance.IsSoftEncrypt;
 
-	public int NetUsed => VmSolution.NetUsed;
+	public int NetUsed => SevSolution.NetUsed;
 
-	public int MemeryUsed => VmSolution.MemeryUsed;
+	public int MemeryUsed => SevSolution.MemeryUsed;
 
-	public int CPUUsed => VmSolution.CPUUsed;
+	public int CPUUsed => SevSolution.CPUUsed;
 
-	public bool IsAlert => RemainTimeAlert || MemeryAlert || NetAlert || CPUAlert || (VmSolution.DogState != DogStateEnum.NORMAL && VmSolution.DogState != DogStateEnum.Default);
+	public bool IsAlert => RemainTimeAlert || MemeryAlert || NetAlert || CPUAlert || (SevSolution.DogState != DogStateEnum.NORMAL && SevSolution.DogState != DogStateEnum.Default);
 
-	public bool NetAlert => VmSolution.NetUsed >= 99;
+	public bool NetAlert => SevSolution.NetUsed >= 99;
 
-	public bool MemeryAlert => VmSolution.MemeryUsed > 90;
+	public bool MemeryAlert => SevSolution.MemeryUsed > 90;
 
-	public bool CPUAlert => VmSolution.CPUUsed > 90;
+	public bool CPUAlert => SevSolution.CPUUsed > 90;
 
-	public bool RemainTimeAlert => VmSolution.RemainTime < 72 && VmSolution.RemainTime > 0;
+	public bool RemainTimeAlert => SevSolution.RemainTime < 72 && SevSolution.RemainTime > 0;
 
 	public ImageSource LogoImage
 	{
@@ -448,7 +448,7 @@ public class MainWindowData : NotifyPropertyChangedBase
 		{
 			BitmapImage bitmapImage = new BitmapImage();
 			bitmapImage.BeginInit();
-			bitmapImage.UriSource = new Uri(AppDomain.CurrentDomain.BaseDirectory + "Resources\\logo_VM.png", UriKind.RelativeOrAbsolute);
+			bitmapImage.UriSource = new Uri(AppDomain.CurrentDomain.BaseDirectory + "Resources\\logo_brand.png", UriKind.RelativeOrAbsolute);
 			bitmapImage.EndInit();
 			return bitmapImage;
 		}
@@ -469,20 +469,20 @@ public class MainWindowData : NotifyPropertyChangedBase
 	public MainWindowData()
 	{
 		LogHelper.Info("MainWindowData-------begin");
-		VmSolution.RestoreDefaultDisplay += VmSolution_RestoreDisplay;
-		VmSolution.OnSolutionLoadEndCallBack += VmSolution_LoadEnd;
-		VmSolution.OnSolutionLoadBeginCallBack += VmSolution_LoadBegin;
-		VmSolution.OnGlobalScriptReportCallBack += VmSolution_OnGlobalScriptReportCallBack;
-		VmSolution.OnExecuteAfterLoad += VmSolution_OnExecuteAfterLoad;
-		VmSolution.OnReportModuleData += VmSolution_OnReportModuleData;
-		VmSolution.OnProxyCrashNoticeCallBack += VmSolution_OnProxyCrashNotice;
-		VmSolution.OnServerStatusCallBack += VmSolution_OnServerStatusCallBack;
-		VmSolution.OnProcedureUpgradeBeginCallBack += VmSolution_OnSolutionUpgradeBeginCallBack;
-		VmSolution.OnProcedureUpgradeEndCallBack += VmSolution_OnSolutionUpgradeEndCallBack;
-		VmSolution.OnGroupUpgradeBeginCallBack += VmSolution_OnSolutionUpgradeBeginCallBack;
-		VmSolution.OnGroupUpgradeEndCallBack += VmSolution_OnSolutionUpgradeEndCallBack;
-		VmSolution.OnProcessImportEndCallBack += VmSolution_OnProcessImportEndCallBack;
-		VmSolution.Instance.PropertyChanged += SourcePropertyChanged;
+		SevSolution.RestoreDefaultDisplay += SevSolution_RestoreDisplay;
+		SevSolution.OnSolutionLoadEndCallBack += SevSolution_LoadEnd;
+		SevSolution.OnSolutionLoadBeginCallBack += SevSolution_LoadBegin;
+		SevSolution.OnGlobalScriptReportCallBack += SevSolution_OnGlobalScriptReportCallBack;
+		SevSolution.OnExecuteAfterLoad += SevSolution_OnExecuteAfterLoad;
+		SevSolution.OnReportModuleData += SevSolution_OnReportModuleData;
+		SevSolution.OnProxyCrashNoticeCallBack += SevSolution_OnProxyCrashNotice;
+		SevSolution.OnServerStatusCallBack += SevSolution_OnServerStatusCallBack;
+		SevSolution.OnProcedureUpgradeBeginCallBack += SevSolution_OnSolutionUpgradeBeginCallBack;
+		SevSolution.OnProcedureUpgradeEndCallBack += SevSolution_OnSolutionUpgradeEndCallBack;
+		SevSolution.OnGroupUpgradeBeginCallBack += SevSolution_OnSolutionUpgradeBeginCallBack;
+		SevSolution.OnGroupUpgradeEndCallBack += SevSolution_OnSolutionUpgradeEndCallBack;
+		SevSolution.OnProcessImportEndCallBack += SevSolution_OnProcessImportEndCallBack;
+		SevSolution.Instance.PropertyChanged += SourcePropertyChanged;
 		LogHelper.Info("MainWindowData-------事件注册完毕");
 		appData = AppDataFactory.Instance(true);
 		CheckIsNeutral();
@@ -490,7 +490,7 @@ public class MainWindowData : NotifyPropertyChangedBase
 		LogHelper.Info("MainWindowData-------end");
 	}
 
-	private void VmSolution_OnExecuteAfterLoad(object sender, ObjectEventArgs args)
+	private void SevSolution_OnExecuteAfterLoad(object sender, ObjectEventArgs args)
 	{
 		if (!(bool)args.Param)
 		{
@@ -501,17 +501,17 @@ public class MainWindowData : NotifyPropertyChangedBase
 			Task.Run(() =>
 			{
 				LogHelper.Info("开始执行静默");
-				VmSolution.Instance.SilentExecute(SystemConfigManager.Instance.IsAllModuSlientExecute);
+				SevSolution.Instance.SilentExecute(SystemConfigManager.Instance.IsAllModuSlientExecute);
 				LogHelper.Info("结束执行静默");
 			});
 		}
 		else
 		{
-			((IVmSolution)VmSolution.Instance).SetServerReadyEvent();
+			((ISevSolution)SevSolution.Instance).SetServerReadyEvent();
 		}
 	}
 
-	private void VmSolution_OnReportModuleData(object sender, ObjectEventArgs args)
+	private void SevSolution_OnReportModuleData(object sender, ObjectEventArgs args)
 	{
 		object param;
 		if (!((param = args.Param) is ImvsSdkDefine.IMVS_ALGORITHM_INIT_RESULT_INFO))
@@ -636,9 +636,9 @@ public class MainWindowData : NotifyPropertyChangedBase
 				UILogManager.logCreate("错误", text, false, true);
 			}
 		}
-		catch (VmException vmException)
+		catch (SevCoreException sevException)
 		{
-			ShowMessage.ShowVmExceptionMessage(vmException);
+			ShowMessage.ShowSevExceptionMessage(sevException);
 		}
 		catch (Exception ex)
 		{
@@ -677,45 +677,45 @@ public class MainWindowData : NotifyPropertyChangedBase
 		{
 			return;
 		}
-		VmProcedure vmProcedure = null;
+		SevProcedure sevProcedure = null;
 		if (processId == -1)
 		{
-			VmModule moduleByID = VmSolution.Instance.GetModuleByID((uint)result);
+			SevModule moduleByID = SevSolution.Instance.GetModuleByID((uint)result);
 			if (moduleByID != null)
 			{
-				vmProcedure = moduleByID.Parent as VmProcedure;
+				sevProcedure = moduleByID.Parent as SevProcedure;
 			}
 		}
 		else
 		{
-			vmProcedure = (from a in VmSolution.Instance.Modules.OfType<VmProcedure>()
+			sevProcedure = (from a in SevSolution.Instance.Modules.OfType<SevProcedure>()
 				where a.ID == (uint)processId
 				select a).FirstOrDefault();
 		}
-		if (vmProcedure != null && ((IVmProcedure)vmProcedure).CalibrationData != null)
+		if (sevProcedure != null && ((ISevProcedure)sevProcedure).CalibrationData != null)
 		{
-			vmProcedure.UpdateResult?.Invoke(data);
+			sevProcedure.UpdateResult?.Invoke(data);
 		}
 	}
 
 	public void DoClose()
 	{
-		VmSolution.RestoreDefaultDisplay -= VmSolution_RestoreDisplay;
-		VmSolution.OnSolutionLoadEndCallBack -= VmSolution_LoadEnd;
-		VmSolution.OnSolutionLoadBeginCallBack -= VmSolution_LoadBegin;
-		VmSolution.OnGlobalScriptReportCallBack -= VmSolution_OnGlobalScriptReportCallBack;
-		VmSolution.OnProxyCrashNoticeCallBack -= VmSolution_OnProxyCrashNotice;
-		VmSolution.OnReportModuleData -= VmSolution_OnReportModuleData;
-		VmSolution.OnServerStatusCallBack -= VmSolution_OnServerStatusCallBack;
-		VmSolution.OnProcessImportEndCallBack -= VmSolution_OnProcessImportEndCallBack;
+		SevSolution.RestoreDefaultDisplay -= SevSolution_RestoreDisplay;
+		SevSolution.OnSolutionLoadEndCallBack -= SevSolution_LoadEnd;
+		SevSolution.OnSolutionLoadBeginCallBack -= SevSolution_LoadBegin;
+		SevSolution.OnGlobalScriptReportCallBack -= SevSolution_OnGlobalScriptReportCallBack;
+		SevSolution.OnProxyCrashNoticeCallBack -= SevSolution_OnProxyCrashNotice;
+		SevSolution.OnReportModuleData -= SevSolution_OnReportModuleData;
+		SevSolution.OnServerStatusCallBack -= SevSolution_OnServerStatusCallBack;
+		SevSolution.OnProcessImportEndCallBack -= SevSolution_OnProcessImportEndCallBack;
 	}
 
-	private void VmSolution_RestoreDisplay(object sender, EventArgs e)
+	private void SevSolution_RestoreDisplay(object sender, EventArgs e)
 	{
-		VmSolution vmSolution = (e as ObjectEventArgs).Param as VmSolution;
-		vmSolution.PropertyChanged -= SourcePropertyChanged;
-		VmSolution.Instance.PropertyChanged -= SourcePropertyChanged;
-		VmSolution.Instance.PropertyChanged += SourcePropertyChanged;
+		SevSolution sevSolution = (e as ObjectEventArgs).Param as SevSolution;
+		sevSolution.PropertyChanged -= SourcePropertyChanged;
+		SevSolution.Instance.PropertyChanged -= SourcePropertyChanged;
+		SevSolution.Instance.PropertyChanged += SourcePropertyChanged;
 	}
 
 	private void Instance_PropertyChanged(object sender, PropertyChangedEventArgs e)
@@ -723,7 +723,7 @@ public class MainWindowData : NotifyPropertyChangedBase
 		throw new NotImplementedException();
 	}
 
-	private void VmSolution_LoadBegin(object sender, EventArgs e)
+	private void SevSolution_LoadBegin(object sender, EventArgs e)
 	{
 		if (GlobalCommunicationMgr.Instance.IsGet)
 		{
@@ -733,15 +733,15 @@ public class MainWindowData : NotifyPropertyChangedBase
 		TitleMenueItemData.ResetResource();
 	}
 
-	private void VmSolution_LoadEnd(object sender, EndEventArgs e)
+	private void SevSolution_LoadEnd(object sender, EndEventArgs e)
 	{
 		if (e != null && e.ErrorCode == 0)
 		{
-			if (VmSolution.Instance.GetModuleCount() >= NumOfDefLockModeModulesCount)
+			if (SevSolution.Instance.GetModuleCount() >= NumOfDefLockModeModulesCount)
 			{
 				IsWorkAreaLocking = true;
 			}
-			else if (VmSolution.Instance.GetModuleCount() >= PromptNumOfLockModeModulesCount && VmSolution.Instance.GetModuleCount() < NumOfDefLockModeModulesCount)
+			else if (SevSolution.Instance.GetModuleCount() >= PromptNumOfLockModeModulesCount && SevSolution.Instance.GetModuleCount() < NumOfDefLockModeModulesCount)
 			{
 				Application.Current.Dispatcher.BeginInvoke((Action)(() =>
 				{
@@ -769,8 +769,8 @@ public class MainWindowData : NotifyPropertyChangedBase
 			}
 			MenuSource.LoadOldLightMoudle();
 		}
-		ProjectManager.UpdateRecentlySolutions(VmSolution.Instance.SolutionPath);
-		UILogManager.logCreate("信息", AppLocalizationService.GetLang("加载方案，路径：") + " " + VmSolution.Instance.SolutionPath, true, true);
+		ProjectManager.UpdateRecentlySolutions(SevSolution.Instance.SolutionPath);
+		UILogManager.logCreate("信息", AppLocalizationService.GetLang("加载方案，路径：") + " " + SevSolution.Instance.SolutionPath, true, true);
 		if (SoftWareData.IsAutoLoadLast)
 		{
 			SoftWareData.SetAutoLoadSol(isSaveConfig: true);
@@ -779,14 +779,14 @@ public class MainWindowData : NotifyPropertyChangedBase
 		OnPropertyChanged("SolutionName");
 	}
 
-	private void VmSolution_OnGlobalScriptReportCallBack(object sender, ObjectEventArgs args)
+	private void SevSolution_OnGlobalScriptReportCallBack(object sender, ObjectEventArgs args)
 	{
-		TitleMenueItemData.VmSolution_OnGlobalSciptReportData(sender, args);
+		TitleMenueItemData.SevSolution_OnGlobalSciptReportData(sender, args);
 	}
 
-	private void VmSolution_OnProcessImportEndCallBack(object sender, EndEventArgs args)
+	private void SevSolution_OnProcessImportEndCallBack(object sender, EndEventArgs args)
 	{
-		if (!((IVmSolution)VmSolution.Instance).IsIgnoreGlobalModule)
+		if (!((ISevSolution)SevSolution.Instance).IsIgnoreGlobalModule)
 		{
 			if (GlobalCommunicationMgr.Instance.IsGet)
 			{
@@ -804,7 +804,7 @@ public class MainWindowData : NotifyPropertyChangedBase
 		if (e.PropertyName == "SoftLanguage")
 		{
 			LogHelper.Info("----加密狗触发切换语言---start");
-			DoChangeLanguage(VmSolution.SoftLanguage);
+			DoChangeLanguage(SevSolution.SoftLanguage);
 			LogHelper.Info("----加密狗触发切换语言---end");
 		}
 	}
@@ -839,7 +839,7 @@ public class MainWindowData : NotifyPropertyChangedBase
 		}
 	}
 
-	private void VmSolution_OnProxyCrashNotice(object sender, ObjectEventArgs args)
+	private void SevSolution_OnProxyCrashNotice(object sender, ObjectEventArgs args)
 	{
 		int status = (int)args.Param;
 		Application.Current.Dispatcher.BeginInvoke((Action)(() =>
@@ -850,7 +850,7 @@ public class MainWindowData : NotifyPropertyChangedBase
 				try
 				{
 					TitleMenueItemData.ResetResource();
-					VmSolution.Instance.Modules.Clear();
+					SevSolution.Instance.Modules.Clear();
 					Program.MainData.OnPropertyChanged("SolutionPath");
 					Program.MainData.OnPropertyChanged("SolutionName");
 				}
@@ -866,7 +866,7 @@ public class MainWindowData : NotifyPropertyChangedBase
 			}
 			else if (status == 1)
 			{
-				VmSolution.OnSolutionLoadBeginCallBack += ProxyCrash_LoadBegin;
+				SevSolution.OnSolutionLoadBeginCallBack += ProxyCrash_LoadBegin;
 				if (ProxyCrashBox != null)
 				{
 					ProxyCrashBox.ShowDialog();
@@ -876,21 +876,21 @@ public class MainWindowData : NotifyPropertyChangedBase
 		}));
 	}
 
-	private void VmSolution_OnServerSeizedCallBack(object sender, ObjectEventArgs args)
+	private void SevSolution_OnServerSeizedCallBack(object sender, ObjectEventArgs args)
 	{
 		Application.Current.Dispatcher.BeginInvoke((Action)(() =>
 		{
 			if (!isDisplayBox)
 			{
 				isDisplayBox = true;
-				ServerSDKManager.serverSDKManager.mVmInterfaceManager.DestoryHandle(1);
+				ServerSDKManager.serverSDKManager.mSevInterfaceManager.DestoryHandle(1);
 				SevMessageBox.Show("Lang_ServerSeized", MessageIcons.Error, isTranslate: true);
 				Environment.Exit(0);
 			}
 		}));
 	}
 
-	private void VmSolution_OnServerStatusCallBack(object sender, ObjectEventArgs args)
+	private void SevSolution_OnServerStatusCallBack(object sender, ObjectEventArgs args)
 	{
 		uint status = (uint)args.Param;
 		Application.Current.Dispatcher.BeginInvoke((Action)(() =>
@@ -913,7 +913,7 @@ public class MainWindowData : NotifyPropertyChangedBase
 	{
 		Application.Current.Dispatcher.Invoke(() =>
 		{
-			VmSolution.OnSolutionLoadBeginCallBack -= ProxyCrash_LoadBegin;
+			SevSolution.OnSolutionLoadBeginCallBack -= ProxyCrash_LoadBegin;
 			if (ProxyCrashBox != null)
 			{
 				ProxyCrashBox.Close();
@@ -939,18 +939,18 @@ public class MainWindowData : NotifyPropertyChangedBase
 	{
 		if (!RemoteOperate.IsRemoteMode && !string.IsNullOrEmpty(SolutionName))
 		{
-			string path = VmSolution.Instance.SolutionPath.Replace("\\" + SolutionName + "." + AppFileExtension.Solution, "");
+			string path = SevSolution.Instance.SolutionPath.Replace("\\" + SolutionName + "." + AppFileExtension.Solution, "");
 			if (!Directory.Exists(path))
 			{
 				SevMessageBox.Show(AppLocalizationService.GetLang("方案路径不存在!"), MessageIcons.Error);
 				return;
 			}
-			if (!File.Exists(VmSolution.Instance.SolutionPath))
+			if (!File.Exists(SevSolution.Instance.SolutionPath))
 			{
 				SevMessageBox.Show(AppLocalizationService.GetLang("方案不存在!"), MessageIcons.Error);
 				return;
 			}
-			string text = "\"" + VmSolution.Instance.SolutionPath + "\"";
+			string text = "\"" + SevSolution.Instance.SolutionPath + "\"";
 			Process.Start("Explorer", "/select," + text);
 		}
 	}
@@ -983,7 +983,7 @@ public class MainWindowData : NotifyPropertyChangedBase
 			}
 			else
 			{
-				DoChangeLanguage(VmSolution.SoftLanguage);
+				DoChangeLanguage(SevSolution.SoftLanguage);
 			}
 			menuSource.LangPropertyChanged += Refresh;
 			LogHelper.Info("PreLoad-------初始化TitleMenueItemData--end");
@@ -991,11 +991,11 @@ public class MainWindowData : NotifyPropertyChangedBase
 		}
 		catch (Exception ex)
 		{
-			VmException vmException = GetVmException(ex);
-			if (vmException != null)
+			SevCoreException sevException = GetSevException(ex);
+			if (sevException != null)
 			{
-				LogHelper.objLog.Error("重新启动失败:" + vmException.errorMessage);
-				SevMessageBox.Show(ErrorCodeInfo.GetErrorInfo(vmException.errorCode));
+				LogHelper.objLog.Error("重新启动失败:" + sevException.errorMessage);
+				SevMessageBox.Show(ErrorCodeInfo.GetErrorInfo(sevException.errorCode));
 			}
 			else
 			{
@@ -1006,14 +1006,14 @@ public class MainWindowData : NotifyPropertyChangedBase
 		}
 	}
 
-	private VmException GetVmException(Exception exception)
+	private SevCoreException GetSevException(Exception exception)
 	{
-		VmException result = null;
+		SevCoreException result = null;
 		while (exception != null)
 		{
-			if (exception is VmException)
+			if (exception is SevCoreException)
 			{
-				result = (VmException)exception;
+				result = (SevCoreException)exception;
 				break;
 			}
 			exception = exception.InnerException;
@@ -1050,12 +1050,12 @@ public class MainWindowData : NotifyPropertyChangedBase
 			OnPropertyChanged("StrEncryptType");
 			OnPropertyChanged("StrDogState");
 			CodeManager.GetInstance().RefreshTitleShowUserName();
-			List<VmProcedure> list = VmSolution.Instance.Modules.OfType<VmProcedure>().ToList();
+			List<SevProcedure> list = SevSolution.Instance.Modules.OfType<SevProcedure>().ToList();
 			if (list == null)
 			{
 				return;
 			}
-			foreach (VmProcedure item in list)
+			foreach (SevProcedure item in list)
 			{
 				item.OnPropertyChanged("WorkState");
 			}
@@ -1207,7 +1207,7 @@ public class MainWindowData : NotifyPropertyChangedBase
 		}
 	}
 
-	private void VmSolution_OnSolutionUpgradeBeginCallBack(object sender, ObjectEventArgs args)
+	private void SevSolution_OnSolutionUpgradeBeginCallBack(object sender, ObjectEventArgs args)
 	{
 		Application.Current.Dispatcher.BeginInvoke((Action)(() =>
 		{
@@ -1217,7 +1217,7 @@ public class MainWindowData : NotifyPropertyChangedBase
 		}));
 	}
 
-	private void VmSolution_OnSolutionUpgradeEndCallBack(object sender, ObjectEventArgs args)
+	private void SevSolution_OnSolutionUpgradeEndCallBack(object sender, ObjectEventArgs args)
 	{
 		Application.Current.Dispatcher.BeginInvoke((Action)(() =>
 		{
@@ -1227,11 +1227,11 @@ public class MainWindowData : NotifyPropertyChangedBase
 
 	private void InitComTrigger()
 	{
-		VmSolution.OnCommunicationRecvCallBackEvent += VmSolution_OnCommunicationRecvCallBackEvent;
+		SevSolution.OnCommunicationRecvCallBackEvent += SevSolution_OnCommunicationRecvCallBackEvent;
 		isShowSaveNotice = ConfigurationHelper.GetConfig("IsShowSaveNotice");
 	}
 
-	private void VmSolution_OnCommunicationRecvCallBackEvent(ImvsSdkDefine.IMVS_COMMU_REPORT_DATA_INFO reportDataInfo)
+	private void SevSolution_OnCommunicationRecvCallBackEvent(ImvsSdkDefine.IMVS_COMMU_REPORT_DATA_INFO reportDataInfo)
 	{
 		if (reportDataInfo.nLen < 2 || reportDataInfo.pData == IntPtr.Zero)
 		{
@@ -1256,27 +1256,27 @@ public class MainWindowData : NotifyPropertyChangedBase
 			isLoading = true;
 			Task.Run(() =>
 			{
-				while (!((IVmSolution)VmSolution.Instance).IsLoading && loadSolutionResult)
+				while (!((ISevSolution)SevSolution.Instance).IsLoading && loadSolutionResult)
 				{
 					Thread.Sleep(1);
 				}
 				isLoading = false;
 			});
-			if (!((IVmSolution)VmSolution.Instance).IsLoading && !ProjectManager.GetInstance().LoadSolution(solItem.SolPath, isGuid: false, (solItem.SolPassword == null) ? "" : solItem.SolPassword, null, isRemoteMode: false, isFromAppStart: false, isFromAppArgs: false, isShowSaveNotice == "1"))
+			if (!((ISevSolution)SevSolution.Instance).IsLoading && !ProjectManager.GetInstance().LoadSolution(solItem.SolPath, isGuid: false, (solItem.SolPassword == null) ? "" : solItem.SolPassword, null, isRemoteMode: false, isFromAppStart: false, isFromAppArgs: false, isShowSaveNotice == "1"))
 			{
 				loadSolutionResult = false;
 			}
 		}
 		catch (Exception ex)
 		{
-			VmException ex2 = null;
-			if (ex is VmException || ex.InnerException is VmException)
+			SevCoreException ex2 = null;
+			if (ex is SevCoreException || ex.InnerException is SevCoreException)
 			{
 				loadSolutionResult = false;
-				ex2 = ex as VmException;
+				ex2 = ex as SevCoreException;
 				if (ex2 == null)
 				{
-					ex2 = ex.InnerException as VmException;
+					ex2 = ex.InnerException as SevCoreException;
 				}
 				LogHelper.Error(ex2.errorMessage);
 			}

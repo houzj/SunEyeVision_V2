@@ -7,7 +7,7 @@ public class ModuleTagInfoProxy : INotifyPropertyChanged
 {
 	private bool _configAvailable;
 
-	public VmModule ModuleTagInfo;
+	public SevModule ModuleTagInfo;
 
 	private string _display;
 
@@ -74,7 +74,7 @@ public class ModuleTagInfoProxy : INotifyPropertyChanged
 
 	public event PropertyChangedEventHandler PropertyChanged;
 
-	public ModuleTagInfoProxy(VmModule module)
+	public ModuleTagInfoProxy(SevModule module)
 	{
 		ModuleTagInfo = module;
 		DisplayName = module.FullName;

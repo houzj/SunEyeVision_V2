@@ -165,7 +165,7 @@ public class EnumerationLx : NameValueItem
 		CurValueA = (EnumEntrysA[(int)value] as EnumEntryLx).StringValueA;
 		string displayNameA = (EnumEntrysA[(int)value] as EnumEntryLx).DisplayNameA;
 		displayNameA = displayNameA.Replace(" (" + CurValueA + ")", "");
-		VmModule module = GetVmModule();
+		SevModule module = GetSevModule();
 		Task.Run(() =>
 		{
 			int num2 = ServerSDKManager.serverSDKManager.mModuleManager.SetBinaryData(module.ID, "CameraName", StringUtil.UTF8GetBytesPadZero(CurValueA), 60000u);
@@ -192,10 +192,10 @@ public class EnumerationLx : NameValueItem
 			Task.Run(() =>
 			{
 				CanClick = false;
-				VmModule vmModule = GetVmModule();
-				if (vmModule != null)
+				SevModule sevModule = GetSevModule();
+				if (sevModule != null)
 				{
-					int num = ServerSDKManager.serverSDKManager.mModuleManager.SetBinaryData(vmModule.ID, "EnumCamera", StringUtil.UTF8GetBytesPadZero("1"), 60000u);
+					int num = ServerSDKManager.serverSDKManager.mModuleManager.SetBinaryData(sevModule.ID, "EnumCamera", StringUtil.UTF8GetBytesPadZero("1"), 60000u);
 					if (num != 0)
 					{
 						CurrentUIHelper.Instance.Dispatcher.Invoke(() =>
@@ -218,8 +218,8 @@ public class EnumerationLx : NameValueItem
 	public override int GetParamUnit()
 	{
 		MyItemState = ItemState.Normal;
-		VmModule vmModule = GetVmModule();
-		if (vmModule == null)
+		SevModule sevModule = GetSevModule();
+		if (sevModule == null)
 		{
 			return -1;
 		}
@@ -228,10 +228,10 @@ public class EnumerationLx : NameValueItem
 		byte[] data = null;
 		try
 		{
-			int binaryData = ServerSDKManager.serverSDKManager.mModuleManager.GetBinaryData(vmModule.ID, Name, ref data, 60000u);
+			int binaryData = ServerSDKManager.serverSDKManager.mModuleManager.GetBinaryData(sevModule.ID, Name, ref data, 60000u);
 			if (binaryData != 0)
 			{
-				VmException ex = new VmException(binaryData);
+				SevCoreException ex = new SevCoreException(binaryData);
 				LogHelper.Error("获取CameraName失败：" + ex.errorCode + " " + ex.errorMessage);
 				throw ex;
 			}
@@ -311,17 +311,17 @@ public class EnumerationLx : NameValueItem
 		return 0;
 	}
 
-	public void ServerManager_OnReportDataToVM(ImvsSdkDefine.IMVS_ALGORITHM_INIT_RESULT_INFO algResultInfor)
+	public void ServerManager_OnReportDataToSev(ImvsSdkDefine.IMVS_ALGORITHM_INIT_RESULT_INFO algResultInfor)
 	{
 		CurrentUIHelper.Instance.Dispatcher.BeginInvoke((Action)(() =>
 		{
 			AlgorithmTabRoot algorithmTabRoot = GetTopBaseNode() as AlgorithmTabRoot;
-			if (algResultInfor.nModuleID == (algorithmTabRoot.Owner as VmModule).ID && algResultInfor.nType == 3221225472u && algorithmTabRoot != null && algorithmTabRoot.Owner != null && algorithmTabRoot.FindBaseNodeByName("CameraName") is EnumerationLx enumerationLx)
+			if (algResultInfor.nModuleID == (algorithmTabRoot.Owner as SevModule).ID && algResultInfor.nType == 3221225472u && algorithmTabRoot != null && algorithmTabRoot.Owner != null && algorithmTabRoot.FindBaseNodeByName("CameraName") is EnumerationLx enumerationLx)
 			{
 				try
 				{
 					byte[] data = null;
-					if (ServerSDKManager.serverSDKManager.mModuleManager.GetBinaryData((algorithmTabRoot.Owner as VmModule).ID, Name, ref data, 60000u) == 0 && data != null)
+					if (ServerSDKManager.serverSDKManager.mModuleManager.GetBinaryData((algorithmTabRoot.Owner as SevModule).ID, Name, ref data, 60000u) == 0 && data != null)
 					{
 						string text = StringUtil.UTF8GetString(data);
 						string[] array = text.Split('$');

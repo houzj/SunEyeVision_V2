@@ -125,18 +125,18 @@ public class ModuleManager
 
 	public ModuleManager()
 	{
-		CVmObjectBase.OnModuleRegisterCallBack += GetModuleRegisterCallBackInfo;
-		CVmObjectBase.OnModuleResultExCallBack += GetModuleResultCallBack;
-		CVmObjectBase.OnGroupExportBeginCallBack += GetGroupExportBeginCallBack;
-		CVmObjectBase.OnGroupExportProcessCallBack += GetGroupExportProcessCallBack;
-		CVmObjectBase.OnGroupExportEndCallBack += GetGroupExportEndCallBack;
-		CVmObjectBase.OnGroupImportBeginCallBack += GetGroupImportBeginCallBack;
-		CVmObjectBase.OnGroupImportProcessCallBack += GetGroupImportProgressCallBack;
-		CVmObjectBase.OnGroupImportEndCallBack += GetGroupImportEndCallBack;
-		CVmObjectBase.OnGroupImportGuidCallBack += GetGroupImportGuidCallBack;
-		CVmObjectBase.OnGroupImportInterfaceFileCallBack += GetGroupImportInterfaceFileCallBack;
-		CVmObjectBase.OnGroupImportUiDataCallBack += GetGroupImportUiDataCallBackInfo;
-		CVmObjectBase.OnReportModuleStatusCallBack += GetReportModuleStatusCallBackInfo;
+		CSevObjectBase.OnModuleRegisterCallBack += GetModuleRegisterCallBackInfo;
+		CSevObjectBase.OnModuleResultExCallBack += GetModuleResultCallBack;
+		CSevObjectBase.OnGroupExportBeginCallBack += GetGroupExportBeginCallBack;
+		CSevObjectBase.OnGroupExportProcessCallBack += GetGroupExportProcessCallBack;
+		CSevObjectBase.OnGroupExportEndCallBack += GetGroupExportEndCallBack;
+		CSevObjectBase.OnGroupImportBeginCallBack += GetGroupImportBeginCallBack;
+		CSevObjectBase.OnGroupImportProcessCallBack += GetGroupImportProgressCallBack;
+		CSevObjectBase.OnGroupImportEndCallBack += GetGroupImportEndCallBack;
+		CSevObjectBase.OnGroupImportGuidCallBack += GetGroupImportGuidCallBack;
+		CSevObjectBase.OnGroupImportInterfaceFileCallBack += GetGroupImportInterfaceFileCallBack;
+		CSevObjectBase.OnGroupImportUiDataCallBack += GetGroupImportUiDataCallBackInfo;
+		CSevObjectBase.OnReportModuleStatusCallBack += GetReportModuleStatusCallBackInfo;
 		mModuSelfExecuteFlag = new bool[2064];
 		mComGroupSelfExecuteFlag = new bool[1000];
 		mSinGroupSelfExecuteFlag = new bool[5000];
@@ -147,10 +147,10 @@ public class ModuleManager
 	public void ModifyModuleSubInputName(uint nModuleId, string strNameOld, string strNameNew)
 	{
 		int num = -536870657;
-		num = ServerSDKAPI.IMVS_ModifyModuleSubInputName(CVmObjectBase.mhandle, nModuleId, strNameOld, strNameNew);
+		num = ServerSDKAPI.IMVS_ModifyModuleSubInputName(CSevObjectBase.mhandle, nModuleId, strNameOld, strNameNew);
 		if (num != 0)
 		{
-			VmException ex = new VmException(num);
+			SevCoreException ex = new SevCoreException(num);
 			throw ex;
 		}
 	}
@@ -159,10 +159,10 @@ public class ModuleManager
 	{
 		int num = -536870657;
 		ImvsSdkDefine.IMVS_MODULE_INFO pstModuleInfo = default;
-		num = ServerSDKAPI.IMVS_AddOneModule(CVmObjectBase.mhandle, ref stSyncAddModuInput, ref pstModuleInfo);
+		num = ServerSDKAPI.IMVS_AddOneModule(CSevObjectBase.mhandle, ref stSyncAddModuInput, ref pstModuleInfo);
 		if (num != 0)
 		{
-			VmException ex = new VmException(num);
+			SevCoreException ex = new SevCoreException(num);
 			throw ex;
 		}
 		return pstModuleInfo;
@@ -171,10 +171,10 @@ public class ModuleManager
 	public void CloseOneModule(uint nModuleId)
 	{
 		int num = -536870657;
-		num = ServerSDKAPI.IMVS_CloseOneModule(CVmObjectBase.mhandle, nModuleId);
+		num = ServerSDKAPI.IMVS_CloseOneModule(CSevObjectBase.mhandle, nModuleId);
 		if (num != 0)
 		{
-			VmException ex = new VmException(num);
+			SevCoreException ex = new SevCoreException(num);
 			throw ex;
 		}
 	}
@@ -182,10 +182,10 @@ public class ModuleManager
 	public void ConnectOneModule(uint nPreModuleId, uint nNextModuleId)
 	{
 		int num = -536870657;
-		num = ServerSDKAPI.IMVS_ConnectOneModule(CVmObjectBase.mhandle, nPreModuleId, nNextModuleId);
+		num = ServerSDKAPI.IMVS_ConnectOneModule(CSevObjectBase.mhandle, nPreModuleId, nNextModuleId);
 		if (num != 0)
 		{
-			VmException ex = new VmException(num);
+			SevCoreException ex = new SevCoreException(num);
 			throw ex;
 		}
 	}
@@ -193,10 +193,10 @@ public class ModuleManager
 	public void DisConnectOneModule(uint nPreModuleId, uint nNextModuleId)
 	{
 		int num = -536870657;
-		num = ServerSDKAPI.IMVS_DisConnectOneModule(CVmObjectBase.mhandle, nPreModuleId, nNextModuleId);
+		num = ServerSDKAPI.IMVS_DisConnectOneModule(CSevObjectBase.mhandle, nPreModuleId, nNextModuleId);
 		if (num != 0)
 		{
-			VmException ex = new VmException(num);
+			SevCoreException ex = new SevCoreException(num);
 			throw ex;
 		}
 	}
@@ -205,7 +205,7 @@ public class ModuleManager
 	{
 		int num = -536870657;
 		IntPtr subscribeResult = GetSubscribeResult(stSubInfo, stPubInfo);
-		num = ServerSDKAPI.IMVS_SubscribeResultEx(CVmObjectBase.mhandle, subscribeResult);
+		num = ServerSDKAPI.IMVS_SubscribeResultEx(CSevObjectBase.mhandle, subscribeResult);
 		if (IntPtr.Zero != subscribeResult)
 		{
 			Marshal.FreeHGlobal(subscribeResult);
@@ -213,7 +213,7 @@ public class ModuleManager
 		}
 		if (num != 0)
 		{
-			VmException ex = new VmException(num);
+			SevCoreException ex = new SevCoreException(num);
 			throw ex;
 		}
 	}
@@ -222,7 +222,7 @@ public class ModuleManager
 	{
 		int num = -536870657;
 		IntPtr subscribeResult = GetSubscribeResult(stSubInfo, stPubInfo);
-		num = ServerSDKAPI.IMVS_UnSubscribeResultEx(CVmObjectBase.mhandle, subscribeResult);
+		num = ServerSDKAPI.IMVS_UnSubscribeResultEx(CSevObjectBase.mhandle, subscribeResult);
 		if (IntPtr.Zero != subscribeResult)
 		{
 			Marshal.FreeHGlobal(subscribeResult);
@@ -230,7 +230,7 @@ public class ModuleManager
 		}
 		if (num != 0)
 		{
-			VmException ex = new VmException(num);
+			SevCoreException ex = new SevCoreException(num);
 			throw ex;
 		}
 	}
@@ -255,10 +255,10 @@ public class ModuleManager
 
 	public void SelfRun(uint nModuleId)
 	{
-		int num = ServerSDKAPI.IMVS_SelfExecuteOneModule(CVmObjectBase.mhandle, nModuleId);
+		int num = ServerSDKAPI.IMVS_SelfExecuteOneModule(CSevObjectBase.mhandle, nModuleId);
 		if (num != 0)
 		{
-			VmException ex = new VmException(num);
+			SevCoreException ex = new SevCoreException(num);
 			throw ex;
 		}
 	}
@@ -300,18 +300,18 @@ public class ModuleManager
 		}
 		if (!flag)
 		{
-			throw new VmException(-536870911);
+			throw new SevCoreException(-536870911);
 		}
-		int num2 = ServerSDKAPI.IMVS_SelfExecuteOneModule(CVmObjectBase.mhandle, nModuleId);
+		int num2 = ServerSDKAPI.IMVS_SelfExecuteOneModule(CSevObjectBase.mhandle, nModuleId);
 		if (num2 != 0)
 		{
-			VmException ex = new VmException(num2);
+			SevCoreException ex = new SevCoreException(num2);
 			throw ex;
 		}
 		uint nModuleState = 0u;
-		if (ServerSDKAPI.IMVS_GetModuleState(CVmObjectBase.mhandle, nModuleId, ref nModuleState) == 0 && nModuleState == 0)
+		if (ServerSDKAPI.IMVS_GetModuleState(CSevObjectBase.mhandle, nModuleId, ref nModuleState) == 0 && nModuleState == 0)
 		{
-			VmException ex2 = new VmException(-536870905);
+			SevCoreException ex2 = new SevCoreException(-536870905);
 			throw ex2;
 		}
 		if (nModuleId < 2064)
@@ -343,40 +343,40 @@ public class ModuleManager
 
 	public void SetModuDisplayName(uint nModuleID, string strDisplayName)
 	{
-		int num = ServerSDKAPI.IMVS_SetModuDisplayName(CVmObjectBase.mhandle, nModuleID, strDisplayName);
+		int num = ServerSDKAPI.IMVS_SetModuDisplayName(CSevObjectBase.mhandle, nModuleID, strDisplayName);
 		if (num != 0)
 		{
-			VmException ex = new VmException(num);
+			SevCoreException ex = new SevCoreException(num);
 			throw ex;
 		}
 	}
 
 	public void SetDefaultParamList(uint nModuleID)
 	{
-		int num = ServerSDKAPI.IMVS_SetDefaultParamList(CVmObjectBase.mhandle, nModuleID);
+		int num = ServerSDKAPI.IMVS_SetDefaultParamList(CSevObjectBase.mhandle, nModuleID);
 		if (num != 0)
 		{
-			VmException ex = new VmException(num);
+			SevCoreException ex = new SevCoreException(num);
 			throw ex;
 		}
 	}
 
 	public void EnableModule(uint nModuleID, uint nEnableFlag)
 	{
-		int num = ServerSDKAPI.IMVS_EnableModule(CVmObjectBase.mhandle, nModuleID, nEnableFlag);
+		int num = ServerSDKAPI.IMVS_EnableModule(CSevObjectBase.mhandle, nModuleID, nEnableFlag);
 		if (num != 0)
 		{
-			VmException ex = new VmException(num);
+			SevCoreException ex = new SevCoreException(num);
 			throw ex;
 		}
 	}
 
 	public void GetModuleState(uint nModuleID, ref uint nEnableFlag)
 	{
-		int num = ServerSDKAPI.IMVS_GetModuleState(CVmObjectBase.mhandle, nModuleID, ref nEnableFlag);
+		int num = ServerSDKAPI.IMVS_GetModuleState(CSevObjectBase.mhandle, nModuleID, ref nEnableFlag);
 		if (num != 0)
 		{
-			VmException ex = new VmException(num);
+			SevCoreException ex = new SevCoreException(num);
 			throw ex;
 		}
 	}
@@ -400,10 +400,10 @@ public class ModuleManager
 
 	public void ClearModuleHistoryResult(uint nModuleID)
 	{
-		int num = ServerSDKAPI.IMVS_ClearModuleHistoryResult(CVmObjectBase.mhandle, nModuleID);
+		int num = ServerSDKAPI.IMVS_ClearModuleHistoryResult(CSevObjectBase.mhandle, nModuleID);
 		if (num != 0)
 		{
-			VmException ex = new VmException(num);
+			SevCoreException ex = new SevCoreException(num);
 			throw ex;
 		}
 	}
@@ -411,10 +411,10 @@ public class ModuleManager
 	public void GetModuErrorInfoList(uint nObjectID, ref ImvsSdkDefine.IMVS_MODULE_RUN_ERROR_INFO_LIST pstErrorInfoList)
 	{
 		int num = -536870657;
-		num = ServerSDKAPI.IMVS_GetModuErrorInfoList(CVmObjectBase.mhandle, nObjectID, ref pstErrorInfoList);
+		num = ServerSDKAPI.IMVS_GetModuErrorInfoList(CSevObjectBase.mhandle, nObjectID, ref pstErrorInfoList);
 		if (num != 0)
 		{
-			VmException ex = new VmException(num);
+			SevCoreException ex = new SevCoreException(num);
 			throw ex;
 		}
 	}
@@ -721,10 +721,10 @@ public class ModuleManager
 	public void SetParamValue(uint nModuleId, string strParamName, string strParamValue, bool bThrowException = false)
 	{
 		int num = -536870657;
-		num = ServerSDKAPI.IMVS_SetParamValue(CVmObjectBase.mhandle, nModuleId, strParamName, strParamValue);
+		num = ServerSDKAPI.IMVS_SetParamValue(CSevObjectBase.mhandle, nModuleId, strParamName, strParamValue);
 		if (num != 0 && bThrowException)
 		{
-			VmException ex = new VmException(num);
+			SevCoreException ex = new SevCoreException(num);
 			throw ex;
 		}
 		string text = strParamName.ToLower();
@@ -738,10 +738,10 @@ public class ModuleManager
 	public void SetParamValueForImageSource(uint nModuleId, string strParamName, string strParamValue)
 	{
 		int num = -536870657;
-		num = ServerSDKAPI.IMVS_SetParamValueForImageSource(CVmObjectBase.mhandle, nModuleId, strParamName, strParamValue);
+		num = ServerSDKAPI.IMVS_SetParamValueForImageSource(CSevObjectBase.mhandle, nModuleId, strParamName, strParamValue);
 		if (num != 0)
 		{
-			VmException ex = new VmException(num);
+			SevCoreException ex = new SevCoreException(num);
 			throw ex;
 		}
 	}
@@ -749,10 +749,10 @@ public class ModuleManager
 	public void GetParamValue(uint nModuleID, string strName, int nStrValueSize, ref string strValue, bool bThrowException = false)
 	{
 		int num = -536870657;
-		num = ServerSDKAPI.IMVS_GetParamValue(CVmObjectBase.mhandle, nModuleID, strName, nStrValueSize, ref strValue);
+		num = ServerSDKAPI.IMVS_GetParamValue(CSevObjectBase.mhandle, nModuleID, strName, nStrValueSize, ref strValue);
 		if (num != 0 && bThrowException)
 		{
-			VmException ex = new VmException(num);
+			SevCoreException ex = new SevCoreException(num);
 			throw ex;
 		}
 	}
@@ -775,7 +775,7 @@ public class ModuleManager
 		{
 			IntPtr intPtr = Marshal.AllocHGlobal(data.Length);
 			Marshal.Copy(data, 0, intPtr, data.Length);
-			num = ServerSDKAPI.IMVS_SetUIParamValue(CVmObjectBase.mhandle, nObjectID, strParamName, intPtr, (uint)data.Length, nRecvWaitTime);
+			num = ServerSDKAPI.IMVS_SetUIParamValue(CSevObjectBase.mhandle, nObjectID, strParamName, intPtr, (uint)data.Length, nRecvWaitTime);
 			Marshal.FreeHGlobal(intPtr);
 			intPtr = IntPtr.Zero;
 		}
@@ -786,14 +786,14 @@ public class ModuleManager
 				DeleteUIParamValue(nObjectID, strParamName);
 				num = 0;
 			}
-			catch (VmException ex)
+			catch (SevCoreException ex)
 			{
 				num = ex.errorCode;
 			}
 		}
 		if (num != 0)
 		{
-			VmException ex2 = new VmException(num);
+			SevCoreException ex2 = new SevCoreException(num);
 			throw ex2;
 		}
 	}
@@ -801,7 +801,7 @@ public class ModuleManager
 	public bool CheckUIParamExist(uint nObjectID, string strParamName)
 	{
 		int num = -536870657;
-		num = ServerSDKAPI.IMVS_CheckUIParamExist(CVmObjectBase.mhandle, nObjectID, strParamName);
+		num = ServerSDKAPI.IMVS_CheckUIParamExist(CSevObjectBase.mhandle, nObjectID, strParamName);
 		return num == 0;
 	}
 
@@ -811,14 +811,14 @@ public class ModuleManager
 		IntPtr pData = IntPtr.Zero;
 		uint nDataLen = 0u;
 		byte[] array = null;
-		num = ServerSDKAPI.IMVS_GetUIParamValueByKey(CVmObjectBase.mhandle, nObjectID, strParamName, ref pData, ref nDataLen, 10000u);
+		num = ServerSDKAPI.IMVS_GetUIParamValueByKey(CSevObjectBase.mhandle, nObjectID, strParamName, ref pData, ref nDataLen, 10000u);
 		switch (num)
 		{
 		case -536870911:
 			return null;
 		default:
 		{
-			VmException ex3 = new VmException(num);
+			SevCoreException ex3 = new SevCoreException(num);
 			throw ex3;
 		}
 		case 0:
@@ -833,10 +833,10 @@ public class ModuleManager
 				{
 				}
 			}
-			num = ServerSDKAPI.IMVS_ReleaseDynamicMemory(CVmObjectBase.mhandle, ImvsSdkDefine.IMVS_RELEASE_MEMORY_TYPE.RELEASE_MEMORY_BASE_ARRAY, pData);
+			num = ServerSDKAPI.IMVS_ReleaseDynamicMemory(CSevObjectBase.mhandle, ImvsSdkDefine.IMVS_RELEASE_MEMORY_TYPE.RELEASE_MEMORY_BASE_ARRAY, pData);
 			if (num != 0)
 			{
-				VmException ex2 = new VmException(num);
+				SevCoreException ex2 = new SevCoreException(num);
 				throw ex2;
 			}
 			pData = IntPtr.Zero;
@@ -854,10 +854,10 @@ public class ModuleManager
 	public void DeleteUIParamValue(uint nObjectID, string strParamName, uint nBlurDelete = 0u)
 	{
 		int num = -536870657;
-		num = ServerSDKAPI.IMVS_DeleteUIParamValue(CVmObjectBase.mhandle, nObjectID, strParamName, nBlurDelete);
+		num = ServerSDKAPI.IMVS_DeleteUIParamValue(CSevObjectBase.mhandle, nObjectID, strParamName, nBlurDelete);
 		if (num != 0)
 		{
-			VmException ex = new VmException(num);
+			SevCoreException ex = new SevCoreException(num);
 			throw ex;
 		}
 	}
@@ -865,10 +865,10 @@ public class ModuleManager
 	public void DeleteAllUIParamValue(uint nObjectID)
 	{
 		int num = -536870657;
-		num = ServerSDKAPI.IMVS_DeleteAllUIParamValue(CVmObjectBase.mhandle, nObjectID);
+		num = ServerSDKAPI.IMVS_DeleteAllUIParamValue(CSevObjectBase.mhandle, nObjectID);
 		if (num != 0)
 		{
-			VmException ex = new VmException(num);
+			SevCoreException ex = new SevCoreException(num);
 			throw ex;
 		}
 	}
@@ -880,10 +880,10 @@ public class ModuleManager
 			int num = -536870657;
 			ImvsSdkDefine.IMVS_UI_OBJECT_PARAM_INFO_LIST_Ex structure = default;
 			IntPtr pUIObjParamInfoList = IntPtr.Zero;
-			num = ServerSDKAPI.IMVS_GetUIParamValueByObject(CVmObjectBase.mhandle, nObjectID, ref pUIObjParamInfoList);
+			num = ServerSDKAPI.IMVS_GetUIParamValueByObject(CSevObjectBase.mhandle, nObjectID, ref pUIObjParamInfoList);
 			if (num != 0)
 			{
-				VmException ex = new VmException(num);
+				SevCoreException ex = new SevCoreException(num);
 				throw ex;
 			}
 			if (pUIObjParamInfoList != IntPtr.Zero)
@@ -891,10 +891,10 @@ public class ModuleManager
 				ExternalCallHelper.PtrToStructureWithoutFree(pUIObjParamInfoList, ref structure);
 				ImvsSdkDefine.IMVS_UI_OBJECT_PARAM_INFO_LIST iMVS_UI_OBJECT_PARAM_INFO_LIST = (ImvsSdkDefine.IMVS_UI_OBJECT_PARAM_INFO_LIST)new ImvsSdkDefine.IMVS_UI_OBJECT_PARAM_INFO_LIST(structure).Clone();
 				iMVS_UI_OBJECT_PARAM_INFO_LIST.ResetPtr();
-				num = ServerSDKAPI.IMVS_ReleaseDynamicMemory(CVmObjectBase.mhandle, ImvsSdkDefine.IMVS_RELEASE_MEMORY_TYPE.RELEASE_MEMORY_STRUCT_UI_OBJECT_PARAM_LIST, pUIObjParamInfoList);
+				num = ServerSDKAPI.IMVS_ReleaseDynamicMemory(CSevObjectBase.mhandle, ImvsSdkDefine.IMVS_RELEASE_MEMORY_TYPE.RELEASE_MEMORY_STRUCT_UI_OBJECT_PARAM_LIST, pUIObjParamInfoList);
 				if (num != 0)
 				{
-					VmException ex2 = new VmException(num);
+					SevCoreException ex2 = new SevCoreException(num);
 					throw ex2;
 				}
 				pUIObjParamInfoList = IntPtr.Zero;
@@ -911,10 +911,10 @@ public class ModuleManager
 	public void ReleaseUIParamData()
 	{
 		int num = -536870657;
-		num = ServerSDKAPI.IMVS_ReleaseUIParamData(CVmObjectBase.mhandle);
+		num = ServerSDKAPI.IMVS_ReleaseUIParamData(CSevObjectBase.mhandle);
 		if (num != 0)
 		{
-			VmException ex = new VmException(num);
+			SevCoreException ex = new SevCoreException(num);
 			throw ex;
 		}
 	}
@@ -971,14 +971,14 @@ public class ModuleManager
 		int num = -536870657;
 		ImvsSdkDefine.IMVS_QUERY_MODULE_RES_INFO_LIST structure = default;
 		IntPtr pQueryModuResInfoList = IntPtr.Zero;
-		num = ServerSDKAPI.IMVS_QueryModuleHistoryResult(CVmObjectBase.mhandle, nModuleID, nIndex, nRequestNum, ref pQueryModuResInfoList, bResBuffFirst: false, bNeedImage: true, bUseResStructMap: false, bQueryByRunCount, nRunCount);
+		num = ServerSDKAPI.IMVS_QueryModuleHistoryResult(CSevObjectBase.mhandle, nModuleID, nIndex, nRequestNum, ref pQueryModuResInfoList, bResBuffFirst: false, bNeedImage: true, bUseResStructMap: false, bQueryByRunCount, nRunCount);
 		switch (num)
 		{
 		case -536870123:
 			return null;
 		default:
 		{
-			VmException ex = new VmException(num);
+			SevCoreException ex = new SevCoreException(num);
 			throw ex;
 		}
 		case 0:
@@ -998,7 +998,7 @@ public class ModuleManager
 	public int ReleaseModuleHistoryResult(ref IntPtr pstModuleResBuff)
 	{
 		int num = 0;
-		num = ServerSDKAPI.IMVS_ReleaseDynamicMemory(CVmObjectBase.mhandle, ImvsSdkDefine.IMVS_RELEASE_MEMORY_TYPE.RELEASE_MEMORY_STRUCT_MODU_HISTORY_RES_INFO_LIST, pstModuleResBuff);
+		num = ServerSDKAPI.IMVS_ReleaseDynamicMemory(CSevObjectBase.mhandle, ImvsSdkDefine.IMVS_RELEASE_MEMORY_TYPE.RELEASE_MEMORY_STRUCT_MODU_HISTORY_RES_INFO_LIST, pstModuleResBuff);
 		if (num != 0)
 		{
 			return num;
@@ -1015,10 +1015,10 @@ public class ModuleManager
 		int num = -536870657;
 		ImvsSdkDefine.IMVS_QUERY_MODULE_RES_INFO_LIST structure = default;
 		IntPtr pQueryModuResInfoList = IntPtr.Zero;
-		num = ServerSDKAPI.IMVS_QueryModuleHistoryResult(CVmObjectBase.mhandle, nModuleID, nIndex, nRequestNum, ref pQueryModuResInfoList, bResBuffFirst: false, bNeedImage: true, bUseResStructMap: false);
+		num = ServerSDKAPI.IMVS_QueryModuleHistoryResult(CSevObjectBase.mhandle, nModuleID, nIndex, nRequestNum, ref pQueryModuResInfoList, bResBuffFirst: false, bNeedImage: true, bUseResStructMap: false);
 		if (num != 0)
 		{
-			VmException ex = new VmException(num);
+			SevCoreException ex = new SevCoreException(num);
 			throw ex;
 		}
 		if (IntPtr.Zero != pQueryModuResInfoList)
@@ -1030,10 +1030,10 @@ public class ModuleManager
 			{
 				array2[i] = ServerSDKManager.serverSDKManager.mModuleManager.PreProData(array[i]);
 			}
-			num = ServerSDKAPI.IMVS_ReleaseDynamicMemory(CVmObjectBase.mhandle, ImvsSdkDefine.IMVS_RELEASE_MEMORY_TYPE.RELEASE_MEMORY_STRUCT_MODU_HISTORY_RES_INFO_LIST, pQueryModuResInfoList);
+			num = ServerSDKAPI.IMVS_ReleaseDynamicMemory(CSevObjectBase.mhandle, ImvsSdkDefine.IMVS_RELEASE_MEMORY_TYPE.RELEASE_MEMORY_STRUCT_MODU_HISTORY_RES_INFO_LIST, pQueryModuResInfoList);
 			if (num != 0)
 			{
-				VmException ex2 = new VmException(num);
+				SevCoreException ex2 = new SevCoreException(num);
 				throw ex2;
 			}
 			pQueryModuResInfoList = IntPtr.Zero;
@@ -1047,10 +1047,10 @@ public class ModuleManager
 		int num = -536870657;
 		ImvsSdkDefine.IMVS_QUERY_MODULE_RES_INFO_LIST structure = default;
 		IntPtr pQueryModuResInfoList = IntPtr.Zero;
-		num = ServerSDKAPI.IMVS_QueryModuleHistoryResult(CVmObjectBase.mhandle, nModuleID, 0, 1u, ref pQueryModuResInfoList, bResBuffFirst);
+		num = ServerSDKAPI.IMVS_QueryModuleHistoryResult(CSevObjectBase.mhandle, nModuleID, 0, 1u, ref pQueryModuResInfoList, bResBuffFirst);
 		if (num != 0)
 		{
-			VmException ex = new VmException(num);
+			SevCoreException ex = new SevCoreException(num);
 			throw ex;
 		}
 		if (pQueryModuResInfoList != IntPtr.Zero)
@@ -1071,20 +1071,20 @@ public class ModuleManager
 		int num = -536870657;
 		ImvsSdkDefine.IMVS_EXPORT_MODULE_DATA_INFO_EX structure = default;
 		IntPtr pstModuExportData = IntPtr.Zero;
-		num = ServerSDKAPI.IMVS_GetModuleExportData(CVmObjectBase.mhandle, nModuleID, strDisplayName, nWaitTime, ref pstModuExportData);
+		num = ServerSDKAPI.IMVS_GetModuleExportData(CSevObjectBase.mhandle, nModuleID, strDisplayName, nWaitTime, ref pstModuExportData);
 		if (num != 0)
 		{
-			VmException ex = new VmException(num);
+			SevCoreException ex = new SevCoreException(num);
 			throw ex;
 		}
 		if (IntPtr.Zero != pstModuExportData)
 		{
 			ExternalCallHelper.PtrToStructureWithoutFree(pstModuExportData, ref structure);
 			ImvsSdkDefine.IMVS_EXPORT_MODULE_DATA_INFO value = new ImvsSdkDefine.IMVS_EXPORT_MODULE_DATA_INFO(structure);
-			num = ServerSDKAPI.IMVS_ReleaseDynamicMemory(CVmObjectBase.mhandle, ImvsSdkDefine.IMVS_RELEASE_MEMORY_TYPE.RELEASE_MEMORY_STRUCT_MODU_EXPORT_DATA_INFO, pstModuExportData);
+			num = ServerSDKAPI.IMVS_ReleaseDynamicMemory(CSevObjectBase.mhandle, ImvsSdkDefine.IMVS_RELEASE_MEMORY_TYPE.RELEASE_MEMORY_STRUCT_MODU_EXPORT_DATA_INFO, pstModuExportData);
 			if (num != 0)
 			{
-				VmException ex2 = new VmException(num);
+				SevCoreException ex2 = new SevCoreException(num);
 				throw ex2;
 			}
 			pstModuExportData = IntPtr.Zero;
@@ -1098,20 +1098,20 @@ public class ModuleManager
 		int num = -536870657;
 		ImvsSdkDefine.IMVS_EXPORT_MODULE_DATA_INFO_EX structure = default;
 		IntPtr pstModuExportData = IntPtr.Zero;
-		num = ServerSDKAPI.IMVS_ExportMultiModuleData(CVmObjectBase.mhandle, ref stModuleIdList, nWaitTime, ref pstModuExportData);
+		num = ServerSDKAPI.IMVS_ExportMultiModuleData(CSevObjectBase.mhandle, ref stModuleIdList, nWaitTime, ref pstModuExportData);
 		if (num != 0)
 		{
-			VmException ex = new VmException(num);
+			SevCoreException ex = new SevCoreException(num);
 			throw ex;
 		}
 		if (IntPtr.Zero != pstModuExportData)
 		{
 			ExternalCallHelper.PtrToStructureWithoutFree(pstModuExportData, ref structure);
 			ImvsSdkDefine.IMVS_EXPORT_MODULE_DATA_INFO value = new ImvsSdkDefine.IMVS_EXPORT_MODULE_DATA_INFO(structure);
-			num = ServerSDKAPI.IMVS_ReleaseDynamicMemory(CVmObjectBase.mhandle, ImvsSdkDefine.IMVS_RELEASE_MEMORY_TYPE.RELEASE_MEMORY_STRUCT_MODU_EXPORT_DATA_INFO, pstModuExportData);
+			num = ServerSDKAPI.IMVS_ReleaseDynamicMemory(CSevObjectBase.mhandle, ImvsSdkDefine.IMVS_RELEASE_MEMORY_TYPE.RELEASE_MEMORY_STRUCT_MODU_EXPORT_DATA_INFO, pstModuExportData);
 			if (num != 0)
 			{
-				VmException ex2 = new VmException(num);
+				SevCoreException ex2 = new SevCoreException(num);
 				throw ex2;
 			}
 			pstModuExportData = IntPtr.Zero;
@@ -1124,10 +1124,10 @@ public class ModuleManager
 	{
 		int num = -536870657;
 		ImvsSdkDefine.IMVS_MODULE_INFO pstModuleInfo = default;
-		num = ServerSDKAPI.IMVS_ImportModuleDataEx(CVmObjectBase.mhandle, stModuImportData, ref pstModuleInfo);
+		num = ServerSDKAPI.IMVS_ImportModuleDataEx(CSevObjectBase.mhandle, stModuImportData, ref pstModuleInfo);
 		if (num != 0)
 		{
-			VmException ex = new VmException(num);
+			SevCoreException ex = new SevCoreException(num);
 			throw ex;
 		}
 		return pstModuleInfo;
@@ -1138,10 +1138,10 @@ public class ModuleManager
 		int num = -536870657;
 		ImvsSdkDefine.IMVS_MODULE_CONNECT_INFO_LIST_EX structure = default;
 		IntPtr pstModuConnectInfoList = IntPtr.Zero;
-		num = ServerSDKAPI.IMVS_GetMultiModuleConnect(CVmObjectBase.mhandle, ref stModuleId, ref pstModuConnectInfoList);
+		num = ServerSDKAPI.IMVS_GetMultiModuleConnect(CSevObjectBase.mhandle, ref stModuleId, ref pstModuConnectInfoList);
 		if (num != 0)
 		{
-			VmException ex = new VmException(num);
+			SevCoreException ex = new SevCoreException(num);
 			throw ex;
 		}
 		ImvsSdkDefine.IMVS_MODULE_CONNECT_INFO_LIST result = default;
@@ -1149,10 +1149,10 @@ public class ModuleManager
 		{
 			ExternalCallHelper.PtrToStructureWithoutFree(pstModuConnectInfoList, ref structure);
 			result = new ImvsSdkDefine.IMVS_MODULE_CONNECT_INFO_LIST(structure);
-			num = ServerSDKAPI.IMVS_ReleaseDynamicMemory(CVmObjectBase.mhandle, ImvsSdkDefine.IMVS_RELEASE_MEMORY_TYPE.RELEASE_MEMORY_STRUCT_MODU_CONNECT_INFO_LIST, pstModuConnectInfoList);
+			num = ServerSDKAPI.IMVS_ReleaseDynamicMemory(CSevObjectBase.mhandle, ImvsSdkDefine.IMVS_RELEASE_MEMORY_TYPE.RELEASE_MEMORY_STRUCT_MODU_CONNECT_INFO_LIST, pstModuConnectInfoList);
 			if (num != 0)
 			{
-				VmException ex2 = new VmException(num);
+				SevCoreException ex2 = new SevCoreException(num);
 				throw ex2;
 			}
 			pstModuConnectInfoList = IntPtr.Zero;
@@ -1165,10 +1165,10 @@ public class ModuleManager
 		int num = -536870657;
 		ImvsSdkDefine.IMVS_MODULE_SUBSCRIBE_INFO_LIST_Ex structure = default;
 		IntPtr pstModuSubInfoList = IntPtr.Zero;
-		num = ServerSDKAPI.IMVS_GetMultiModuleSubscribe(CVmObjectBase.mhandle, ref stModuleId, ref pstModuSubInfoList);
+		num = ServerSDKAPI.IMVS_GetMultiModuleSubscribe(CSevObjectBase.mhandle, ref stModuleId, ref pstModuSubInfoList);
 		if (num != 0)
 		{
-			VmException ex = new VmException(num);
+			SevCoreException ex = new SevCoreException(num);
 			throw ex;
 		}
 		ImvsSdkDefine.IMVS_MODULE_SUBSCRIBE_INFO_LIST iMVS_MODULE_SUBSCRIBE_INFO_LIST = new ImvsSdkDefine.IMVS_MODULE_SUBSCRIBE_INFO_LIST();
@@ -1177,10 +1177,10 @@ public class ModuleManager
 			ExternalCallHelper.PtrToStructureWithoutFree(pstModuSubInfoList, ref structure);
 			iMVS_MODULE_SUBSCRIBE_INFO_LIST = (ImvsSdkDefine.IMVS_MODULE_SUBSCRIBE_INFO_LIST)new ImvsSdkDefine.IMVS_MODULE_SUBSCRIBE_INFO_LIST(structure).Clone();
 			iMVS_MODULE_SUBSCRIBE_INFO_LIST.ResetPtr();
-			num = ServerSDKAPI.IMVS_ReleaseDynamicMemory(CVmObjectBase.mhandle, ImvsSdkDefine.IMVS_RELEASE_MEMORY_TYPE.RELEASE_MEMORY_STRUCT_MODU_SUBSCRIBE_INFO_LIST, pstModuSubInfoList);
+			num = ServerSDKAPI.IMVS_ReleaseDynamicMemory(CSevObjectBase.mhandle, ImvsSdkDefine.IMVS_RELEASE_MEMORY_TYPE.RELEASE_MEMORY_STRUCT_MODU_SUBSCRIBE_INFO_LIST, pstModuSubInfoList);
 			if (num != 0)
 			{
-				VmException ex2 = new VmException(num);
+				SevCoreException ex2 = new SevCoreException(num);
 				throw ex2;
 			}
 			pstModuSubInfoList = IntPtr.Zero;
@@ -1193,10 +1193,10 @@ public class ModuleManager
 		int num = -536870657;
 		ImvsSdkDefine.IMVS_MODULE_SUBSCRIBE_INFO_LIST_Ex structure = default;
 		IntPtr pstIOSubInfoList = IntPtr.Zero;
-		num = ServerSDKAPI.IMVS_QueryIOBeSubscribed(CVmObjectBase.mhandle, nModuleId, strIOName, ImvsSdkDefine.IMVS_IO_BE_SUBSCRIBED_TYPE.IO_BE_SUBSCRIBED_TYPE_GENARAL, ref pstIOSubInfoList);
+		num = ServerSDKAPI.IMVS_QueryIOBeSubscribed(CSevObjectBase.mhandle, nModuleId, strIOName, ImvsSdkDefine.IMVS_IO_BE_SUBSCRIBED_TYPE.IO_BE_SUBSCRIBED_TYPE_GENARAL, ref pstIOSubInfoList);
 		if (num != 0)
 		{
-			VmException ex = new VmException(num);
+			SevCoreException ex = new SevCoreException(num);
 			throw ex;
 		}
 		ImvsSdkDefine.IMVS_MODULE_SUBSCRIBE_INFO_LIST iMVS_MODULE_SUBSCRIBE_INFO_LIST = new ImvsSdkDefine.IMVS_MODULE_SUBSCRIBE_INFO_LIST();
@@ -1205,10 +1205,10 @@ public class ModuleManager
 			ExternalCallHelper.PtrToStructureWithoutFree(pstIOSubInfoList, ref structure);
 			iMVS_MODULE_SUBSCRIBE_INFO_LIST = (ImvsSdkDefine.IMVS_MODULE_SUBSCRIBE_INFO_LIST)new ImvsSdkDefine.IMVS_MODULE_SUBSCRIBE_INFO_LIST(structure).Clone();
 			iMVS_MODULE_SUBSCRIBE_INFO_LIST.ResetPtr();
-			num = ServerSDKAPI.IMVS_ReleaseDynamicMemory(CVmObjectBase.mhandle, ImvsSdkDefine.IMVS_RELEASE_MEMORY_TYPE.RELEASE_MEMORY_STRUCT_MODU_SUBSCRIBE_INFO_LIST, pstIOSubInfoList);
+			num = ServerSDKAPI.IMVS_ReleaseDynamicMemory(CSevObjectBase.mhandle, ImvsSdkDefine.IMVS_RELEASE_MEMORY_TYPE.RELEASE_MEMORY_STRUCT_MODU_SUBSCRIBE_INFO_LIST, pstIOSubInfoList);
 			if (num != 0)
 			{
-				VmException ex2 = new VmException(num);
+				SevCoreException ex2 = new SevCoreException(num);
 				throw ex2;
 			}
 			pstIOSubInfoList = IntPtr.Zero;
@@ -1221,10 +1221,10 @@ public class ModuleManager
 		int num = -536870657;
 		ImvsSdkDefine.IMVS_MODULE_SUBSCRIBE_INFO_LIST_Ex structure = default;
 		IntPtr pstIOSubInfoList = IntPtr.Zero;
-		num = ServerSDKAPI.IMVS_QueryIOBeSubscribed(CVmObjectBase.mhandle, nModuleId, strIOName, ImvsSdkDefine.IMVS_IO_BE_SUBSCRIBED_TYPE.IO_BE_SUBSCRIBED_TYPE_PARAMS, ref pstIOSubInfoList);
+		num = ServerSDKAPI.IMVS_QueryIOBeSubscribed(CSevObjectBase.mhandle, nModuleId, strIOName, ImvsSdkDefine.IMVS_IO_BE_SUBSCRIBED_TYPE.IO_BE_SUBSCRIBED_TYPE_PARAMS, ref pstIOSubInfoList);
 		if (num != 0)
 		{
-			VmException ex = new VmException(num);
+			SevCoreException ex = new SevCoreException(num);
 			throw ex;
 		}
 		ImvsSdkDefine.IMVS_MODULE_SUBSCRIBE_INFO_LIST iMVS_MODULE_SUBSCRIBE_INFO_LIST = new ImvsSdkDefine.IMVS_MODULE_SUBSCRIBE_INFO_LIST();
@@ -1233,10 +1233,10 @@ public class ModuleManager
 			ExternalCallHelper.PtrToStructureWithoutFree(pstIOSubInfoList, ref structure);
 			iMVS_MODULE_SUBSCRIBE_INFO_LIST = (ImvsSdkDefine.IMVS_MODULE_SUBSCRIBE_INFO_LIST)new ImvsSdkDefine.IMVS_MODULE_SUBSCRIBE_INFO_LIST(structure).Clone();
 			iMVS_MODULE_SUBSCRIBE_INFO_LIST.ResetPtr();
-			num = ServerSDKAPI.IMVS_ReleaseDynamicMemory(CVmObjectBase.mhandle, ImvsSdkDefine.IMVS_RELEASE_MEMORY_TYPE.RELEASE_MEMORY_STRUCT_MODU_SUBSCRIBE_INFO_LIST, pstIOSubInfoList);
+			num = ServerSDKAPI.IMVS_ReleaseDynamicMemory(CSevObjectBase.mhandle, ImvsSdkDefine.IMVS_RELEASE_MEMORY_TYPE.RELEASE_MEMORY_STRUCT_MODU_SUBSCRIBE_INFO_LIST, pstIOSubInfoList);
 			if (num != 0)
 			{
-				VmException ex2 = new VmException(num);
+				SevCoreException ex2 = new SevCoreException(num);
 				throw ex2;
 			}
 			pstIOSubInfoList = IntPtr.Zero;
@@ -1247,10 +1247,10 @@ public class ModuleManager
 	public void DeleteIOBeSubscribedByParams(uint nModuleId, string strIOName)
 	{
 		int num = -536870657;
-		num = ServerSDKAPI.IMVS_DeleteIOBeSubscribedByParams(CVmObjectBase.mhandle, nModuleId, strIOName);
+		num = ServerSDKAPI.IMVS_DeleteIOBeSubscribedByParams(CSevObjectBase.mhandle, nModuleId, strIOName);
 		if (num != 0)
 		{
-			VmException ex = new VmException(num);
+			SevCoreException ex = new SevCoreException(num);
 			throw ex;
 		}
 	}
@@ -1258,10 +1258,10 @@ public class ModuleManager
 	public void AddGroupSonModule(ImvsSdkDefine.IMVS_GROUP_MODULE_INFO stGroupModuInfo)
 	{
 		int num = -536870657;
-		num = ServerSDKAPI.IMVS_AddGroupSonModule(CVmObjectBase.mhandle, stGroupModuInfo);
+		num = ServerSDKAPI.IMVS_AddGroupSonModule(CSevObjectBase.mhandle, stGroupModuInfo);
 		if (num != 0)
 		{
-			VmException ex = new VmException(num);
+			SevCoreException ex = new SevCoreException(num);
 			throw ex;
 		}
 	}
@@ -1276,10 +1276,10 @@ public class ModuleManager
 		};
 		pstGroupModuInfo.anModuleId[0] = moduleId;
 		pstGroupModuInfo.nReserved = new uint[4];
-		int num = ServerSDKAPI.IMVS_AddGroupSonModule(CVmObjectBase.mhandle, pstGroupModuInfo);
+		int num = ServerSDKAPI.IMVS_AddGroupSonModule(CSevObjectBase.mhandle, pstGroupModuInfo);
 		if (num != 0)
 		{
-			VmException ex = new VmException(num);
+			SevCoreException ex = new SevCoreException(num);
 			throw ex;
 		}
 	}
@@ -1295,10 +1295,10 @@ public class ModuleManager
 		};
 		pstGroupModuInfo.anModuleId[0] = sonId;
 		pstGroupModuInfo.nReserved = new uint[4];
-		num = ServerSDKAPI.IMVS_RemoveGroupSonModule(CVmObjectBase.mhandle, pstGroupModuInfo);
+		num = ServerSDKAPI.IMVS_RemoveGroupSonModule(CSevObjectBase.mhandle, pstGroupModuInfo);
 		if (num != 0)
 		{
-			VmException ex = new VmException(num);
+			SevCoreException ex = new SevCoreException(num);
 			throw ex;
 		}
 	}
@@ -1306,10 +1306,10 @@ public class ModuleManager
 	public void RemoveGroupSonModule(ImvsSdkDefine.IMVS_GROUP_MODULE_INFO stGroupModuInfo)
 	{
 		int num = -536870657;
-		num = ServerSDKAPI.IMVS_RemoveGroupSonModule(CVmObjectBase.mhandle, stGroupModuInfo);
+		num = ServerSDKAPI.IMVS_RemoveGroupSonModule(CSevObjectBase.mhandle, stGroupModuInfo);
 		if (num != 0)
 		{
-			VmException ex = new VmException(num);
+			SevCoreException ex = new SevCoreException(num);
 			throw ex;
 		}
 	}
@@ -1317,10 +1317,10 @@ public class ModuleManager
 	public void DeleteGroupModule(uint nGroupModuleID)
 	{
 		int num = -536870657;
-		num = ServerSDKAPI.IMVS_DeleteGroupModule(CVmObjectBase.mhandle, nGroupModuleID);
+		num = ServerSDKAPI.IMVS_DeleteGroupModule(CSevObjectBase.mhandle, nGroupModuleID);
 		if (num != 0)
 		{
-			VmException ex = new VmException(num);
+			SevCoreException ex = new SevCoreException(num);
 			throw ex;
 		}
 	}
@@ -1328,10 +1328,10 @@ public class ModuleManager
 	public void ExportGroupModule(uint nGroupId, uint nGroupLevel, string strPath, string strPassword)
 	{
 		int num = -536870657;
-		num = ServerSDKAPI.IMVS_ExportGroupModule(CVmObjectBase.mhandle, nGroupId, nGroupLevel, strPath, strPassword);
+		num = ServerSDKAPI.IMVS_ExportGroupModule(CSevObjectBase.mhandle, nGroupId, nGroupLevel, strPath, strPassword);
 		if (num != 0)
 		{
-			VmException ex = new VmException(num);
+			SevCoreException ex = new SevCoreException(num);
 			throw ex;
 		}
 	}
@@ -1339,10 +1339,10 @@ public class ModuleManager
 	public void SyncExportGroupModule(uint nGroupId, uint nGroupLevel, string strPath, string strPassword)
 	{
 		int num = -536870657;
-		num = ServerSDKAPI.IMVS_SyncExportGroupModule(CVmObjectBase.mhandle, nGroupId, nGroupLevel, strPath, strPassword);
+		num = ServerSDKAPI.IMVS_SyncExportGroupModule(CSevObjectBase.mhandle, nGroupId, nGroupLevel, strPath, strPassword);
 		if (num != 0)
 		{
-			VmException ex = new VmException(num);
+			SevCoreException ex = new SevCoreException(num);
 			throw ex;
 		}
 	}
@@ -1350,10 +1350,10 @@ public class ModuleManager
 	public void ImportGroupModule(uint nProcessID, uint nGroupID, string strPath, string strPassword, uint nIdAllocateWay)
 	{
 		int num = -536870657;
-		num = ServerSDKAPI.IMVS_ImportGroupModule(CVmObjectBase.mhandle, nProcessID, nGroupID, strPath, strPassword, nIdAllocateWay);
+		num = ServerSDKAPI.IMVS_ImportGroupModule(CSevObjectBase.mhandle, nProcessID, nGroupID, strPath, strPassword, nIdAllocateWay);
 		if (num != 0)
 		{
-			VmException ex = new VmException(num);
+			SevCoreException ex = new SevCoreException(num);
 			throw ex;
 		}
 	}
@@ -1362,10 +1362,10 @@ public class ModuleManager
 	{
 		int num = -536870657;
 		ImvsSdkDefine.IMVS_MODULE_INFO pstModuleInfo = default;
-		num = ServerSDKAPI.IMVS_ImportIndependentGroup(CVmObjectBase.mhandle, nProcessID, strPath, strPassword, nIdAllocateWay, ref pstModuleInfo);
+		num = ServerSDKAPI.IMVS_ImportIndependentGroup(CSevObjectBase.mhandle, nProcessID, strPath, strPassword, nIdAllocateWay, ref pstModuleInfo);
 		if (num != 0)
 		{
-			VmException ex = new VmException(num);
+			SevCoreException ex = new SevCoreException(num);
 			throw ex;
 		}
 		return pstModuleInfo;
@@ -1375,10 +1375,10 @@ public class ModuleManager
 	{
 		int num = -536870657;
 		ImvsSdkDefine.IMVS_MODULE_INFO pstModuleInfo = default;
-		num = ServerSDKAPI.IMVS_SyncImportGroupModule(CVmObjectBase.mhandle, nProcessID, nGroupID, strPath, strPassword, nIdAllocateWay, ref pstModuleInfo);
+		num = ServerSDKAPI.IMVS_SyncImportGroupModule(CSevObjectBase.mhandle, nProcessID, nGroupID, strPath, strPassword, nIdAllocateWay, ref pstModuleInfo);
 		if (num != 0)
 		{
-			VmException ex = new VmException(num);
+			SevCoreException ex = new SevCoreException(num);
 			throw ex;
 		}
 		return pstModuleInfo;
@@ -1387,10 +1387,10 @@ public class ModuleManager
 	public void StopCallBackModuResult(uint nModuleId)
 	{
 		int num = -536870657;
-		num = ServerSDKAPI.IMVS_CtrlCallBackModuResult(CVmObjectBase.mhandle, nModuleId, 0u);
+		num = ServerSDKAPI.IMVS_CtrlCallBackModuResult(CSevObjectBase.mhandle, nModuleId, 0u);
 		if (num != 0)
 		{
-			VmException ex = new VmException(num);
+			SevCoreException ex = new SevCoreException(num);
 			throw ex;
 		}
 	}
@@ -1398,10 +1398,10 @@ public class ModuleManager
 	public void EnableCallBackModuResult(uint nModuleId)
 	{
 		int num = -536870657;
-		num = ServerSDKAPI.IMVS_CtrlCallBackModuResult(CVmObjectBase.mhandle, nModuleId, 1u);
+		num = ServerSDKAPI.IMVS_CtrlCallBackModuResult(CSevObjectBase.mhandle, nModuleId, 1u);
 		if (num != 0)
 		{
-			VmException ex = new VmException(num);
+			SevCoreException ex = new SevCoreException(num);
 			throw ex;
 		}
 	}
@@ -1409,10 +1409,10 @@ public class ModuleManager
 	public void CopyModuleAlgParam(uint nSrcModuID, uint nDstModuID)
 	{
 		int num = -536870657;
-		num = ServerSDKAPI.IMVS_CopyModuleAlgParam(CVmObjectBase.mhandle, nSrcModuID, nDstModuID);
+		num = ServerSDKAPI.IMVS_CopyModuleAlgParam(CSevObjectBase.mhandle, nSrcModuID, nDstModuID);
 		if (num != 0)
 		{
-			VmException ex = new VmException(num);
+			SevCoreException ex = new SevCoreException(num);
 			throw ex;
 		}
 	}
@@ -1420,10 +1420,10 @@ public class ModuleManager
 	public void CopyModuleParam(uint nSrcModuID, uint nDstModuID)
 	{
 		int num = -536870657;
-		num = ServerSDKAPI.IMVS_CopyModuleParam(CVmObjectBase.mhandle, nSrcModuID, nDstModuID);
+		num = ServerSDKAPI.IMVS_CopyModuleParam(CSevObjectBase.mhandle, nSrcModuID, nDstModuID);
 		if (num != 0)
 		{
-			VmException ex = new VmException(num);
+			SevCoreException ex = new SevCoreException(num);
 			throw ex;
 		}
 	}
@@ -1434,7 +1434,7 @@ public class ModuleManager
 		{
 			strName = StringUtil.UTF8GetFixLenBytes(paramName, 256)
 		};
-		int num = ServerSDKAPI.IMVS_GetBinaryLength(CVmObjectBase.mhandle, moduleId, ref strValue, recvTimeOut);
+		int num = ServerSDKAPI.IMVS_GetBinaryLength(CSevObjectBase.mhandle, moduleId, ref strValue, recvTimeOut);
 		if (num != 0)
 		{
 			return num;
@@ -1458,7 +1458,7 @@ public class ModuleManager
 			{
 				return -536870911;
 			}
-			num = ServerSDKAPI.IMVS_GetBinaryData(CVmObjectBase.mhandle, moduleId, ref strValue2, recvTimeOut);
+			num = ServerSDKAPI.IMVS_GetBinaryData(CSevObjectBase.mhandle, moduleId, ref strValue2, recvTimeOut);
 			if (num != 0)
 			{
 				data = null;
@@ -1504,7 +1504,7 @@ public class ModuleManager
 				{
 					return -536870911;
 				}
-				num = ServerSDKAPI.IMVS_GetBinaryData(CVmObjectBase.mhandle, moduleId, ref strValue, recvTimeOut);
+				num = ServerSDKAPI.IMVS_GetBinaryData(CSevObjectBase.mhandle, moduleId, ref strValue, recvTimeOut);
 				if (num != 0)
 				{
 					data = null;
@@ -1538,7 +1538,7 @@ public class ModuleManager
 		{
 			strName = StringUtil.UTF8GetFixLenBytes(paramName, 256)
 		};
-		if (ServerSDKAPI.IMVS_GetBinaryLength(CVmObjectBase.mhandle, moduleId, ref strValue, recvTimeOut) != 0)
+		if (ServerSDKAPI.IMVS_GetBinaryLength(CSevObjectBase.mhandle, moduleId, ref strValue, recvTimeOut) != 0)
 		{
 			return -536870911;
 		}
@@ -1554,7 +1554,7 @@ public class ModuleManager
 		};
 		data = Marshal.AllocHGlobal((int)strValue.nBinaryLength);
 		strValue2.pBinaryData = data;
-		if (ServerSDKAPI.IMVS_GetBinaryData(CVmObjectBase.mhandle, moduleId, ref strValue2, recvTimeOut) != 0)
+		if (ServerSDKAPI.IMVS_GetBinaryData(CSevObjectBase.mhandle, moduleId, ref strValue2, recvTimeOut) != 0)
 		{
 			return -536870911;
 		}
@@ -1569,7 +1569,7 @@ public class ModuleManager
 			nBinaryLenth = (uint)len,
 			strName = StringUtil.UTF8GetFixLenBytes(paramName, 256)
 		};
-		int num = ServerSDKAPI.IMVS_SetBinaryData(CVmObjectBase.mhandle, moduleId, ref strValue, recvTimeOut);
+		int num = ServerSDKAPI.IMVS_SetBinaryData(CSevObjectBase.mhandle, moduleId, ref strValue, recvTimeOut);
 		if (num == 0)
 		{
 			ParamSeted = true;
@@ -1603,12 +1603,12 @@ public class ModuleManager
 		{
 			Marshal.StructureToPtr(structure, intPtr, fDeleteOld: true);
 			int num = -536870657;
-			num = ServerSDKAPI.IMVS_GetParamList(CVmObjectBase.mhandle, nModuleID, intPtr);
+			num = ServerSDKAPI.IMVS_GetParamList(CSevObjectBase.mhandle, nModuleID, intPtr);
 			if (num != 0)
 			{
 				Marshal.FreeHGlobal(intPtr);
 				intPtr = IntPtr.Zero;
-				VmException ex = new VmException(num);
+				SevCoreException ex = new SevCoreException(num);
 				throw ex;
 			}
 			structure = (ImvsSdkDefine.IMVS_MODULE_PARAM_LIST)Marshal.PtrToStructure(intPtr, typeof(ImvsSdkDefine.IMVS_MODULE_PARAM_LIST));
@@ -1626,19 +1626,19 @@ public class ModuleManager
 		if (IntPtr.Zero != intPtr)
 		{
 			Marshal.StructureToPtr(stParamList, intPtr, fDeleteOld: true);
-			int num = ServerSDKAPI.IMVS_SetParamList(CVmObjectBase.mhandle, nModuleID, intPtr);
+			int num = ServerSDKAPI.IMVS_SetParamList(CSevObjectBase.mhandle, nModuleID, intPtr);
 			if (num != 0)
 			{
 				Marshal.FreeHGlobal(intPtr);
 				intPtr = IntPtr.Zero;
-				VmException ex = new VmException(num);
+				SevCoreException ex = new SevCoreException(num);
 				throw ex;
 			}
 			Marshal.FreeHGlobal(intPtr);
 			intPtr = IntPtr.Zero;
 			return;
 		}
-		VmException ex2 = new VmException(-536870910);
+		SevCoreException ex2 = new SevCoreException(-536870910);
 		throw ex2;
 	}
 
@@ -1649,10 +1649,10 @@ public class ModuleManager
 	public void SetGroupIO(ImvsSdkDefine.IMVS_GROUP_IO_INFO_LIST stGroupIOInfoList)
 	{
 		int num = -536870657;
-		num = ServerSDKAPI.IMVS_SetGroupIO(CVmObjectBase.mhandle, stGroupIOInfoList);
+		num = ServerSDKAPI.IMVS_SetGroupIO(CSevObjectBase.mhandle, stGroupIOInfoList);
 		if (num != 0)
 		{
-			VmException ex = new VmException(num);
+			SevCoreException ex = new SevCoreException(num);
 			throw ex;
 		}
 	}
@@ -1664,12 +1664,12 @@ public class ModuleManager
 		IntPtr intPtr = Marshal.AllocHGlobal(Marshal.SizeOf(typeof(ImvsSdkDefine.IMVS_NODE_TREE_INFO)));
 		if (intPtr != IntPtr.Zero)
 		{
-			num = ServerSDKAPI.IMVS_GetFirstLayerModuleTree(CVmObjectBase.mhandle, nObjectID, nObjectType, intPtr);
+			num = ServerSDKAPI.IMVS_GetFirstLayerModuleTree(CSevObjectBase.mhandle, nObjectID, nObjectType, intPtr);
 			if (num != 0)
 			{
 				Marshal.FreeHGlobal(intPtr);
 				intPtr = IntPtr.Zero;
-				VmException ex = new VmException(num);
+				SevCoreException ex = new SevCoreException(num);
 				throw ex;
 			}
 			ExternalCallHelper.PtrToStructure(intPtr, ref structure);
@@ -1694,12 +1694,12 @@ public class ModuleManager
 		IntPtr intPtr = Marshal.AllocHGlobal(Marshal.SizeOf(typeof(ImvsSdkDefine.IMVS_NODE_TREE_INFO)));
 		if (intPtr != IntPtr.Zero)
 		{
-			num = ServerSDKAPI.IMVS_GetFirstLayerModuleTree(CVmObjectBase.mhandle, nObjectID, nObjectType, intPtr);
+			num = ServerSDKAPI.IMVS_GetFirstLayerModuleTree(CSevObjectBase.mhandle, nObjectID, nObjectType, intPtr);
 			if (num != 0)
 			{
 				Marshal.FreeHGlobal(intPtr);
 				intPtr = IntPtr.Zero;
-				VmException ex = new VmException(num);
+				SevCoreException ex = new SevCoreException(num);
 				throw ex;
 			}
 			ExternalCallHelper.PtrToStructure(intPtr, ref structure);
@@ -1711,10 +1711,10 @@ public class ModuleManager
 	public void CtrlCallBackModuResult(uint nModuleID, uint nCallbackStatus)
 	{
 		int num = -536870657;
-		num = ServerSDKAPI.IMVS_PF_CtrlCallBackModuResult(CVmObjectBase.mhandle, nModuleID, nCallbackStatus);
+		num = ServerSDKAPI.IMVS_PF_CtrlCallBackModuResult(CSevObjectBase.mhandle, nModuleID, nCallbackStatus);
 		if (num != 0)
 		{
-			VmException ex = new VmException(num);
+			SevCoreException ex = new SevCoreException(num);
 			throw ex;
 		}
 	}
@@ -1724,14 +1724,14 @@ public class ModuleManager
 		int num = -536870657;
 		ImvsSdkDefine.IMVS_UIPARAM_INFO_LIST result = default;
 		IntPtr pUiParamInfoList = IntPtr.Zero;
-		num = ServerSDKAPI.IMVS_FuzzyQueryUIParamValue(CVmObjectBase.mhandle, ref astModuleId, strParamName, bIsFuzzyQuery, ref pUiParamInfoList);
+		num = ServerSDKAPI.IMVS_FuzzyQueryUIParamValue(CSevObjectBase.mhandle, ref astModuleId, strParamName, bIsFuzzyQuery, ref pUiParamInfoList);
 		switch (num)
 		{
 		case -536870911:
 			return result;
 		default:
 		{
-			VmException ex2 = new VmException(num);
+			SevCoreException ex2 = new SevCoreException(num);
 			throw ex2;
 		}
 		case 0:
@@ -1740,10 +1740,10 @@ public class ModuleManager
 				ImvsSdkDefine.IMVS_UIPARAM_INFO_LIST_EX structure = default;
 				ExternalCallHelper.PtrToStructureWithoutFree(pUiParamInfoList, ref structure);
 				result = new ImvsSdkDefine.IMVS_UIPARAM_INFO_LIST(structure);
-				num = ServerSDKAPI.IMVS_ReleaseDynamicMemory(CVmObjectBase.mhandle, ImvsSdkDefine.IMVS_RELEASE_MEMORY_TYPE.RELEASE_MEMORY_STRUCT_UI_PARAM_INFO_LIST, pUiParamInfoList);
+				num = ServerSDKAPI.IMVS_ReleaseDynamicMemory(CSevObjectBase.mhandle, ImvsSdkDefine.IMVS_RELEASE_MEMORY_TYPE.RELEASE_MEMORY_STRUCT_UI_PARAM_INFO_LIST, pUiParamInfoList);
 				if (num != 0)
 				{
-					VmException ex = new VmException(num);
+					SevCoreException ex = new SevCoreException(num);
 					throw ex;
 				}
 				pUiParamInfoList = IntPtr.Zero;
@@ -1755,10 +1755,10 @@ public class ModuleManager
 	public void SetImageBufferNodeNum(uint nModuleId, uint nBufferNodeNum)
 	{
 		int num = -536870657;
-		num = ServerSDKAPI.IMVS_PF_SetImageBufferNodeNum(CVmObjectBase.mhandle, nModuleId, nBufferNodeNum);
+		num = ServerSDKAPI.IMVS_PF_SetImageBufferNodeNum(CSevObjectBase.mhandle, nModuleId, nBufferNodeNum);
 		if (num != 0)
 		{
-			VmException ex = new VmException(num);
+			SevCoreException ex = new SevCoreException(num);
 			throw ex;
 		}
 	}
@@ -1766,20 +1766,20 @@ public class ModuleManager
 	public void KeepModuleLastResult(uint nModuleId, bool bIsUnchanged)
 	{
 		int num = -536870657;
-		num = ServerSDKAPI.IMVS_KeepModuleLastResult(CVmObjectBase.mhandle, nModuleId, bIsUnchanged);
+		num = ServerSDKAPI.IMVS_KeepModuleLastResult(CSevObjectBase.mhandle, nModuleId, bIsUnchanged);
 		if (num != 0)
 		{
-			VmException ex = new VmException(num);
+			SevCoreException ex = new SevCoreException(num);
 			throw ex;
 		}
 	}
 
 	public void SetImageData(ImvsSdkDefine.IMVS_PF_INPUT_IMAGE_INFO stInputImageInfo)
 	{
-		int num = ServerSDKAPI.IMVS_PF_SetImageData(CVmObjectBase.mhandle, stInputImageInfo);
+		int num = ServerSDKAPI.IMVS_PF_SetImageData(CSevObjectBase.mhandle, stInputImageInfo);
 		if (num != 0)
 		{
-			VmException ex = new VmException(num);
+			SevCoreException ex = new SevCoreException(num);
 			throw ex;
 		}
 	}
@@ -1791,14 +1791,14 @@ public class ModuleManager
 		IntPtr intPtr = Marshal.AllocHGlobal(Marshal.SizeOf(typeof(ImvsSdkDefine.IMVS_MODULE_STATE_LIST)));
 		if (IntPtr.Zero == intPtr)
 		{
-			VmException ex = new VmException(-536870909);
+			SevCoreException ex = new SevCoreException(-536870909);
 			throw ex;
 		}
-		num = ServerSDKAPI.IMVS_GetMultiObjectLoadState(CVmObjectBase.mhandle, ref stModuleId, intPtr);
+		num = ServerSDKAPI.IMVS_GetMultiObjectLoadState(CSevObjectBase.mhandle, ref stModuleId, intPtr);
 		if (num != 0)
 		{
 			Marshal.FreeHGlobal(intPtr);
-			VmException ex2 = new VmException(num);
+			SevCoreException ex2 = new SevCoreException(num);
 			throw ex2;
 		}
 		ExternalCallHelper.PtrToStructure(intPtr, ref structure);
@@ -1812,14 +1812,14 @@ public class ModuleManager
 		IntPtr intPtr = Marshal.AllocHGlobal(Marshal.SizeOf(typeof(ImvsSdkDefine.IMVS_MODULE_STATE_LIST)));
 		if (IntPtr.Zero == intPtr)
 		{
-			VmException ex = new VmException(-536870909);
+			SevCoreException ex = new SevCoreException(-536870909);
 			throw ex;
 		}
-		num = ServerSDKAPI.IMVS_GetMultiModuEnableState(CVmObjectBase.mhandle, ref stModuleId, intPtr);
+		num = ServerSDKAPI.IMVS_GetMultiModuEnableState(CSevObjectBase.mhandle, ref stModuleId, intPtr);
 		if (num != 0)
 		{
 			Marshal.FreeHGlobal(intPtr);
-			VmException ex2 = new VmException(num);
+			SevCoreException ex2 = new SevCoreException(num);
 			throw ex2;
 		}
 		ExternalCallHelper.PtrToStructure(intPtr, ref structure);
@@ -1830,10 +1830,10 @@ public class ModuleManager
 	{
 		int num = -536870657;
 		ImvsSdkDefine.IMVS_FILE_VERSION_INFO pstVersionInfo = default;
-		num = ServerSDKAPI.IMVS_GetGroVersion(CVmObjectBase.mhandle, strPath, strPassWord, ref pstVersionInfo);
+		num = ServerSDKAPI.IMVS_GetGroVersion(CSevObjectBase.mhandle, strPath, strPassWord, ref pstVersionInfo);
 		if (num != 0)
 		{
-			VmException ex = new VmException(num);
+			SevCoreException ex = new SevCoreException(num);
 			throw ex;
 		}
 		return pstVersionInfo.strCurrentVesionInfo;
@@ -1844,10 +1844,10 @@ public class ModuleManager
 		int num = -536870657;
 		ImvsSdkDefine.IMVS_MODULE_IO_INFO_LIST structure = new ImvsSdkDefine.IMVS_MODULE_IO_INFO_LIST();
 		IntPtr pstModuIOInfo = IntPtr.Zero;
-		num = ServerSDKAPI.IMVS_GetModuInputIOInfo(CVmObjectBase.mhandle, nModuId, ref pstModuIOInfo);
+		num = ServerSDKAPI.IMVS_GetModuInputIOInfo(CSevObjectBase.mhandle, nModuId, ref pstModuIOInfo);
 		if (num != 0)
 		{
-			VmException ex = new VmException(num);
+			SevCoreException ex = new SevCoreException(num);
 			throw ex;
 		}
 		if (pstModuIOInfo != IntPtr.Zero)
@@ -1865,10 +1865,10 @@ public class ModuleManager
 		int num = -536870657;
 		ImvsSdkDefine.IMVS_MODULE_IO_INFO_LIST structure = new ImvsSdkDefine.IMVS_MODULE_IO_INFO_LIST();
 		IntPtr pstModuIOInfo = IntPtr.Zero;
-		num = ServerSDKAPI.IMVS_GetModuOutputIOInfo(CVmObjectBase.mhandle, nModuId, 2u, ref pstModuIOInfo);
+		num = ServerSDKAPI.IMVS_GetModuOutputIOInfo(CSevObjectBase.mhandle, nModuId, 2u, ref pstModuIOInfo);
 		if (num != 0)
 		{
-			VmException ex = new VmException(num);
+			SevCoreException ex = new SevCoreException(num);
 			throw ex;
 		}
 		if (pstModuIOInfo != IntPtr.Zero)
@@ -1886,10 +1886,10 @@ public class ModuleManager
 		int num = -536870657;
 		ImvsSdkDefine.IMVS_MODULE_IO_INFO_LIST structure = new ImvsSdkDefine.IMVS_MODULE_IO_INFO_LIST();
 		IntPtr pstModuIOInfo = IntPtr.Zero;
-		num = ServerSDKAPI.IMVS_GetModuOutputIOInfo(CVmObjectBase.mhandle, nModuId, 3u, ref pstModuIOInfo);
+		num = ServerSDKAPI.IMVS_GetModuOutputIOInfo(CSevObjectBase.mhandle, nModuId, 3u, ref pstModuIOInfo);
 		if (num != 0)
 		{
-			VmException ex = new VmException(num);
+			SevCoreException ex = new SevCoreException(num);
 			throw ex;
 		}
 		if (pstModuIOInfo != IntPtr.Zero)
@@ -1909,12 +1909,12 @@ public class ModuleManager
 		if (IntPtr.Zero != intPtr)
 		{
 			Marshal.StructureToPtr(stModuInfo, intPtr, fDeleteOld: true);
-			int num = ServerSDKAPI.IMVS_SetModuInputIOInfo(CVmObjectBase.mhandle, nObjectId, intPtr);
+			int num = ServerSDKAPI.IMVS_SetModuInputIOInfo(CSevObjectBase.mhandle, nObjectId, intPtr);
 			if (num != 0)
 			{
 				Marshal.FreeHGlobal(intPtr);
 				intPtr = IntPtr.Zero;
-				VmException ex = new VmException(num);
+				SevCoreException ex = new SevCoreException(num);
 				throw ex;
 			}
 			GC.KeepAlive(stModuInfo);
@@ -1922,7 +1922,7 @@ public class ModuleManager
 			intPtr = IntPtr.Zero;
 			return;
 		}
-		VmException ex2 = new VmException(-536870910);
+		SevCoreException ex2 = new SevCoreException(-536870910);
 		throw ex2;
 	}
 
@@ -1933,12 +1933,12 @@ public class ModuleManager
 		if (IntPtr.Zero != intPtr)
 		{
 			Marshal.StructureToPtr(stOutputInfo, intPtr, fDeleteOld: true);
-			int num = ServerSDKAPI.IMVS_SetModuOutputIOInfo(CVmObjectBase.mhandle, nObjectId, intPtr);
+			int num = ServerSDKAPI.IMVS_SetModuOutputIOInfo(CSevObjectBase.mhandle, nObjectId, intPtr);
 			if (num != 0)
 			{
 				Marshal.FreeHGlobal(intPtr);
 				intPtr = IntPtr.Zero;
-				VmException ex = new VmException(num);
+				SevCoreException ex = new SevCoreException(num);
 				throw ex;
 			}
 			GC.KeepAlive(stOutputInfo);
@@ -1946,17 +1946,17 @@ public class ModuleManager
 			intPtr = IntPtr.Zero;
 			return;
 		}
-		VmException ex2 = new VmException(-536870910);
+		SevCoreException ex2 = new SevCoreException(-536870910);
 		throw ex2;
 	}
 
 	public void SetModuleParamBinding(ImvsSdkDefine.IMVS_BIND_MODULE_PARAM_INFO_LIST stModuleVarInfo)
 	{
 		int num = -536870657;
-		num = ServerSDKAPI.IMVS_SetModuleParamBinding(CVmObjectBase.mhandle, stModuleVarInfo);
+		num = ServerSDKAPI.IMVS_SetModuleParamBinding(CSevObjectBase.mhandle, stModuleVarInfo);
 		if (num != 0)
 		{
-			VmException ex = new VmException(num);
+			SevCoreException ex = new SevCoreException(num);
 			throw ex;
 		}
 	}
@@ -1964,10 +1964,10 @@ public class ModuleManager
 	public void DelModuleParamBinding(ImvsSdkDefine.IMVS_UNBIND_MODULE_PARAM_INFO_LIST stModuleVarInfo)
 	{
 		int num = -536870657;
-		num = ServerSDKAPI.IMVS_DelModuleParamBinding(CVmObjectBase.mhandle, stModuleVarInfo);
+		num = ServerSDKAPI.IMVS_DelModuleParamBinding(CSevObjectBase.mhandle, stModuleVarInfo);
 		if (num != 0)
 		{
-			VmException ex = new VmException(num);
+			SevCoreException ex = new SevCoreException(num);
 			throw ex;
 		}
 	}
@@ -1976,10 +1976,10 @@ public class ModuleManager
 	{
 		int num = -536870657;
 		ImvsSdkDefine.IMVS_GET_BIND_MODULE_PARAM_INFO_LIST stModuleVarInfo = default;
-		num = ServerSDKAPI.IMVS_GetModuleParamBindingList(CVmObjectBase.mhandle, nModuleId, nIndex, nQueNum, ref stModuleVarInfo);
+		num = ServerSDKAPI.IMVS_GetModuleParamBindingList(CSevObjectBase.mhandle, nModuleId, nIndex, nQueNum, ref stModuleVarInfo);
 		if (num != 0)
 		{
-			VmException ex = new VmException(num);
+			SevCoreException ex = new SevCoreException(num);
 			throw ex;
 		}
 		return stModuleVarInfo;
@@ -1993,10 +1993,10 @@ public class ModuleManager
 	public void AddDynamicParam(uint nObjectId, string strName)
 	{
 		int num = -536870657;
-		num = ServerSDKAPI.IMVS_AddDynamicParam(CVmObjectBase.mhandle, nObjectId, strName);
+		num = ServerSDKAPI.IMVS_AddDynamicParam(CSevObjectBase.mhandle, nObjectId, strName);
 		if (num != 0)
 		{
-			VmException ex = new VmException(num);
+			SevCoreException ex = new SevCoreException(num);
 			throw ex;
 		}
 	}
@@ -2010,10 +2010,10 @@ public class ModuleManager
 	public void ModifyDynamicParam(uint nObjectId, string strNameOld, string strNameNew)
 	{
 		int num = -536870657;
-		num = ServerSDKAPI.IMVS_ModifyDynamicParam(CVmObjectBase.mhandle, nObjectId, strNameOld, strNameNew);
+		num = ServerSDKAPI.IMVS_ModifyDynamicParam(CSevObjectBase.mhandle, nObjectId, strNameOld, strNameNew);
 		if (num != 0)
 		{
-			VmException ex = new VmException(num);
+			SevCoreException ex = new SevCoreException(num);
 			throw ex;
 		}
 	}
@@ -2026,10 +2026,10 @@ public class ModuleManager
 	public void DeleteDynamicParam(uint nObjectId, string strName)
 	{
 		int num = -536870657;
-		num = ServerSDKAPI.IMVS_DeleteDynamicParam(CVmObjectBase.mhandle, nObjectId, strName);
+		num = ServerSDKAPI.IMVS_DeleteDynamicParam(CSevObjectBase.mhandle, nObjectId, strName);
 		if (num != 0)
 		{
-			VmException ex = new VmException(num);
+			SevCoreException ex = new SevCoreException(num);
 			throw ex;
 		}
 	}
@@ -2047,12 +2047,12 @@ public class ModuleManager
 		{
 			Marshal.StructureToPtr(structure, intPtr, fDeleteOld: true);
 			int num = -536870657;
-			num = ServerSDKAPI.IMVS_GetAllDynamicParam(CVmObjectBase.mhandle, nObjectId, intPtr);
+			num = ServerSDKAPI.IMVS_GetAllDynamicParam(CSevObjectBase.mhandle, nObjectId, intPtr);
 			if (num != 0)
 			{
 				Marshal.FreeHGlobal(intPtr);
 				intPtr = IntPtr.Zero;
-				VmException ex = new VmException(num);
+				SevCoreException ex = new SevCoreException(num);
 				throw ex;
 			}
 			structure = (ImvsSdkDefine.IMVS_MODULE_PARAM_LIST)Marshal.PtrToStructure(intPtr, typeof(ImvsSdkDefine.IMVS_MODULE_PARAM_LIST));
@@ -2073,10 +2073,10 @@ public class ModuleManager
 	public void AddDynamicParamRelation(uint nDestinID, string strDestinName, uint nSourceID, string strSourceName)
 	{
 		int num = -536870657;
-		num = ServerSDKAPI.IMVS_AddDynamicParamRelation(CVmObjectBase.mhandle, nDestinID, strDestinName, nSourceID, strSourceName);
+		num = ServerSDKAPI.IMVS_AddDynamicParamRelation(CSevObjectBase.mhandle, nDestinID, strDestinName, nSourceID, strSourceName);
 		if (num != 0)
 		{
-			VmException ex = new VmException(num);
+			SevCoreException ex = new SevCoreException(num);
 			throw ex;
 		}
 	}
@@ -2096,12 +2096,12 @@ public class ModuleManager
 		if (IntPtr.Zero != zero)
 		{
 			Marshal.StructureToPtr(structure, zero, fDeleteOld: true);
-			num = ServerSDKAPI.IMVS_GetDynamicParamRelationByKey(CVmObjectBase.mhandle, nObjectID, strName, zero);
+			num = ServerSDKAPI.IMVS_GetDynamicParamRelationByKey(CSevObjectBase.mhandle, nObjectID, strName, zero);
 			if (num != 0)
 			{
 				Marshal.FreeHGlobal(zero);
 				zero = IntPtr.Zero;
-				VmException ex = new VmException(num);
+				SevCoreException ex = new SevCoreException(num);
 				throw ex;
 			}
 			structure = (ImvsSdkDefine.IMVS_DYNAMIC_PARAM_RELATION_LIST)Marshal.PtrToStructure(zero, typeof(ImvsSdkDefine.IMVS_DYNAMIC_PARAM_RELATION_LIST));
@@ -2122,10 +2122,10 @@ public class ModuleManager
 	public void DeleteDynamicParamRelation(uint nDestinID, string strDestinName, uint nSourceID, string strSourceName)
 	{
 		int num = -536870657;
-		num = ServerSDKAPI.IMVS_DeleteDynamicParamRelation(CVmObjectBase.mhandle, nDestinID, strDestinName, nSourceID, strSourceName);
+		num = ServerSDKAPI.IMVS_DeleteDynamicParamRelation(CSevObjectBase.mhandle, nDestinID, strDestinName, nSourceID, strSourceName);
 		if (num != 0)
 		{
-			VmException ex = new VmException(num);
+			SevCoreException ex = new SevCoreException(num);
 			throw ex;
 		}
 	}
@@ -2139,10 +2139,10 @@ public class ModuleManager
 	public void SetDynamicRunParamValue(uint nObjectId, string strName, string strValue, bool bThrowException = false, string strOptionalParam = "")
 	{
 		int num = -536870657;
-		num = ServerSDKAPI.IMVS_SetDynamicRunParamValue(CVmObjectBase.mhandle, nObjectId, strName, strValue, strOptionalParam);
+		num = ServerSDKAPI.IMVS_SetDynamicRunParamValue(CSevObjectBase.mhandle, nObjectId, strName, strValue, strOptionalParam);
 		if (num != 0 && bThrowException)
 		{
-			VmException ex = new VmException(num);
+			SevCoreException ex = new SevCoreException(num);
 			throw ex;
 		}
 	}
@@ -2155,10 +2155,10 @@ public class ModuleManager
 	public void GetDynamicRunParamValue(uint nObjectId, string strName, ref string strValue, bool bThrowException = false, string strOptionalParam = "")
 	{
 		int num = -536870657;
-		num = ServerSDKAPI.IMVS_GetDynamicRunParamValue(CVmObjectBase.mhandle, nObjectId, strName, ref strValue, strOptionalParam);
+		num = ServerSDKAPI.IMVS_GetDynamicRunParamValue(CSevObjectBase.mhandle, nObjectId, strName, ref strValue, strOptionalParam);
 		if (num != 0 && bThrowException)
 		{
-			VmException ex = new VmException(num);
+			SevCoreException ex = new SevCoreException(num);
 			throw ex;
 		}
 	}
@@ -2193,7 +2193,7 @@ public class ModuleManager
 	public int SetDynamicBinaryParamValue(uint nObjectId, string strName, IntPtr pData, int dataLen, string strOptionalParam = "")
 	{
 		int num = -536870657;
-		return ServerSDKAPI.IMVS_SetDynamicBinaryParamValue(CVmObjectBase.mhandle, nObjectId, strName, pData, (uint)dataLen, strOptionalParam);
+		return ServerSDKAPI.IMVS_SetDynamicBinaryParamValue(CSevObjectBase.mhandle, nObjectId, strName, pData, (uint)dataLen, strOptionalParam);
 	}
 
 	/// <summary>
@@ -2206,10 +2206,10 @@ public class ModuleManager
 	{
 		int num = -536870657;
 		uint nDataLen = 1024u;
-		num = ServerSDKAPI.IMVS_GetDynamicBinaryParamValue(CVmObjectBase.mhandle, nObjectId, strName, ref data, ref nDataLen, strOptionalParam);
+		num = ServerSDKAPI.IMVS_GetDynamicBinaryParamValue(CSevObjectBase.mhandle, nObjectId, strName, ref data, ref nDataLen, strOptionalParam);
 		if (num != 0)
 		{
-			VmException ex = new VmException(num);
+			SevCoreException ex = new SevCoreException(num);
 			throw ex;
 		}
 	}
@@ -2228,7 +2228,7 @@ public class ModuleManager
 		{
 			IntPtr intPtr = Marshal.AllocHGlobal(data.Length);
 			Marshal.Copy(data, 0, intPtr, data.Length);
-			num = ServerSDKAPI.IMVS_SetDynamicUIParamValue(CVmObjectBase.mhandle, nObjectId, strName, intPtr, (uint)data.Length, strOptionalParam);
+			num = ServerSDKAPI.IMVS_SetDynamicUIParamValue(CSevObjectBase.mhandle, nObjectId, strName, intPtr, (uint)data.Length, strOptionalParam);
 			Marshal.FreeHGlobal(intPtr);
 			intPtr = IntPtr.Zero;
 		}
@@ -2239,14 +2239,14 @@ public class ModuleManager
 				DeleteDynamicRelateUIParamValue(nObjectId, strName, strOptionalParam);
 				num = 0;
 			}
-			catch (VmException ex)
+			catch (SevCoreException ex)
 			{
 				num = ex.errorCode;
 			}
 		}
 		if (num != 0)
 		{
-			VmException ex2 = new VmException(num);
+			SevCoreException ex2 = new SevCoreException(num);
 			throw ex2;
 		}
 	}
@@ -2261,14 +2261,14 @@ public class ModuleManager
 		int num = -536870657;
 		byte[] data = null;
 		uint nDataLen = 0u;
-		num = ServerSDKAPI.IMVS_GetDynamicUIParamValue(CVmObjectBase.mhandle, nObjectId, strName, ref data, ref nDataLen, strOptionalParam);
+		num = ServerSDKAPI.IMVS_GetDynamicUIParamValue(CSevObjectBase.mhandle, nObjectId, strName, ref data, ref nDataLen, strOptionalParam);
 		switch (num)
 		{
 		case -536870911:
 			return null;
 		default:
 		{
-			VmException ex = new VmException(num);
+			SevCoreException ex = new SevCoreException(num);
 			throw ex;
 		}
 		case 0:
@@ -2285,10 +2285,10 @@ public class ModuleManager
 	public void DeleteDynamicRelateUIParamValue(uint nObjectId, string strName, string strOptionalParam)
 	{
 		int num = -536870657;
-		num = ServerSDKAPI.IMVS_DeleteDynamicRelateUIParamValue(CVmObjectBase.mhandle, nObjectId, strName, ImvsSdkDefine.IMVS_FUZZY_MATCH.FUZZY_MATCH_NO, strOptionalParam);
+		num = ServerSDKAPI.IMVS_DeleteDynamicRelateUIParamValue(CSevObjectBase.mhandle, nObjectId, strName, ImvsSdkDefine.IMVS_FUZZY_MATCH.FUZZY_MATCH_NO, strOptionalParam);
 		if (num != 0)
 		{
-			VmException ex = new VmException(num);
+			SevCoreException ex = new SevCoreException(num);
 			throw ex;
 		}
 	}
@@ -2301,10 +2301,10 @@ public class ModuleManager
 	public void SetVarReportState(uint nModuleID, int nState)
 	{
 		int num = -536870657;
-		num = ServerSDKAPI.SetVarReportState(CVmObjectBase.mhandle, nModuleID, nState);
+		num = ServerSDKAPI.SetVarReportState(CSevObjectBase.mhandle, nModuleID, nState);
 		if (num != 0)
 		{
-			VmException ex = new VmException(num);
+			SevCoreException ex = new SevCoreException(num);
 			throw ex;
 		}
 	}
@@ -2330,12 +2330,12 @@ public class ModuleManager
 		if (zero != IntPtr.Zero)
 		{
 			Marshal.StructureToPtr(stGroupIOModeList, zero, fDeleteOld: true);
-			int num = ServerSDKAPI.IMVS_SetGroupIOReportMode(CVmObjectBase.mhandle, zero);
+			int num = ServerSDKAPI.IMVS_SetGroupIOReportMode(CSevObjectBase.mhandle, zero);
 			Marshal.FreeHGlobal(zero);
 			zero = IntPtr.Zero;
 			if (num != 0)
 			{
-				VmException ex = new VmException(num);
+				SevCoreException ex = new SevCoreException(num);
 				throw ex;
 			}
 		}
@@ -2352,12 +2352,12 @@ public class ModuleManager
 		if (zero != IntPtr.Zero)
 		{
 			Marshal.StructureToPtr(stGroupIOModeList, zero, fDeleteOld: true);
-			int num = ServerSDKAPI.IMVS_GetGroupIOReportMode(CVmObjectBase.mhandle, zero);
+			int num = ServerSDKAPI.IMVS_GetGroupIOReportMode(CSevObjectBase.mhandle, zero);
 			if (num != 0)
 			{
 				Marshal.FreeHGlobal(zero);
 				zero = IntPtr.Zero;
-				VmException ex = new VmException(num);
+				SevCoreException ex = new SevCoreException(num);
 				throw ex;
 			}
 			ExternalCallHelper.PtrToStructure(zero, ref stGroupIOModeList);
@@ -2366,10 +2366,10 @@ public class ModuleManager
 
 	public void SetImageData3D(ImvsSdkDefine.IMVS_PF_INPUT_IMAGE_3D_INFO stInputImageInfo)
 	{
-		int num = ServerSDKAPI.IMVS_PF_SetImageData3D(CVmObjectBase.mhandle, stInputImageInfo);
+		int num = ServerSDKAPI.IMVS_PF_SetImageData3D(CSevObjectBase.mhandle, stInputImageInfo);
 		if (num != 0)
 		{
-			VmException ex = new VmException(num);
+			SevCoreException ex = new SevCoreException(num);
 			throw ex;
 		}
 	}

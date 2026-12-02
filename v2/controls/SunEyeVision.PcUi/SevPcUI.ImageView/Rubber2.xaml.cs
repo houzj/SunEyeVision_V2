@@ -166,12 +166,12 @@ public partial class Rubber2 : UserControl, INotifyPropertyChanged, IComponentCo
 			owner.PrepareRawRoi(RoiUIType.SevTool);
 			owner.MouseLeftButtonDown += owner_MouseLeftButtonDown;
 			owner.viewbox.MouseLeave += viewbox_MouseLeave;
-			SevImageView hikImageView = owner;
-			hikImageView.OnDrawRoi_MouseMoveChange = (SevImageView.DrawRoi_MouseMoveChange)Delegate.Combine(hikImageView.OnDrawRoi_MouseMoveChange, new SevImageView.DrawRoi_MouseMoveChange(owner_OnDrawRoi_MouseMoveChange));
-			SevImageView hikImageView2 = owner;
-			hikImageView2.OnDrawRoi_MouseUpChange = (SevImageView.DrawRoi_MouseUpChange)Delegate.Combine(hikImageView2.OnDrawRoi_MouseUpChange, new SevImageView.DrawRoi_MouseUpChange(owner_OnDrawRoi_MouseUpChange));
-			SevImageView hikImageView3 = owner;
-			hikImageView3.OnScaleChange = (SevImageView.ScaleChanged)Delegate.Combine(hikImageView3.OnScaleChange, new SevImageView.ScaleChanged(owner_OnScaleChange));
+			SevImageView sevImageView = owner;
+			sevImageView.OnDrawRoi_MouseMoveChange = (SevImageView.DrawRoi_MouseMoveChange)Delegate.Combine(sevImageView.OnDrawRoi_MouseMoveChange, new SevImageView.DrawRoi_MouseMoveChange(owner_OnDrawRoi_MouseMoveChange));
+			SevImageView sevImageView2 = owner;
+			sevImageView2.OnDrawRoi_MouseUpChange = (SevImageView.DrawRoi_MouseUpChange)Delegate.Combine(sevImageView2.OnDrawRoi_MouseUpChange, new SevImageView.DrawRoi_MouseUpChange(owner_OnDrawRoi_MouseUpChange));
+			SevImageView sevImageView3 = owner;
+			sevImageView3.OnScaleChange = (SevImageView.ScaleChanged)Delegate.Combine(sevImageView3.OnScaleChange, new SevImageView.ScaleChanged(owner_OnScaleChange));
 			owner.SourceImage.Cursor = Cursors.None;
 			bd.BorderThickness = new Thickness(2.0 / owner.sfr.ScaleX);
 		}
@@ -196,12 +196,12 @@ public partial class Rubber2 : UserControl, INotifyPropertyChanged, IComponentCo
 			owner.RemoveChild(this);
 			owner.SourceImage.Cursor = Cursors.Arrow;
 			owner.MouseLeftButtonDown -= owner_MouseLeftButtonDown;
-			SevImageView hikImageView = owner;
-			hikImageView.OnDrawRoi_MouseMoveChange = (SevImageView.DrawRoi_MouseMoveChange)Delegate.Remove(hikImageView.OnDrawRoi_MouseMoveChange, new SevImageView.DrawRoi_MouseMoveChange(owner_OnDrawRoi_MouseMoveChange));
-			SevImageView hikImageView2 = owner;
-			hikImageView2.OnDrawRoi_MouseUpChange = (SevImageView.DrawRoi_MouseUpChange)Delegate.Remove(hikImageView2.OnDrawRoi_MouseUpChange, new SevImageView.DrawRoi_MouseUpChange(owner_OnDrawRoi_MouseUpChange));
-			SevImageView hikImageView3 = owner;
-			hikImageView3.OnScaleChange = (SevImageView.ScaleChanged)Delegate.Remove(hikImageView3.OnScaleChange, new SevImageView.ScaleChanged(owner_OnScaleChange));
+			SevImageView sevImageView = owner;
+			sevImageView.OnDrawRoi_MouseMoveChange = (SevImageView.DrawRoi_MouseMoveChange)Delegate.Remove(sevImageView.OnDrawRoi_MouseMoveChange, new SevImageView.DrawRoi_MouseMoveChange(owner_OnDrawRoi_MouseMoveChange));
+			SevImageView sevImageView2 = owner;
+			sevImageView2.OnDrawRoi_MouseUpChange = (SevImageView.DrawRoi_MouseUpChange)Delegate.Remove(sevImageView2.OnDrawRoi_MouseUpChange, new SevImageView.DrawRoi_MouseUpChange(owner_OnDrawRoi_MouseUpChange));
+			SevImageView sevImageView3 = owner;
+			sevImageView3.OnScaleChange = (SevImageView.ScaleChanged)Delegate.Remove(sevImageView3.OnScaleChange, new SevImageView.ScaleChanged(owner_OnScaleChange));
 			owner.viewbox.MouseLeave -= viewbox_MouseLeave;
 		}
 	}

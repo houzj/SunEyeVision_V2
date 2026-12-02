@@ -13,7 +13,7 @@ public class ProcedureParam : CModuleParamBase
 {
 	private DynamicInput dynamicInput;
 
-	private VmModule moduTool;
+	private SevModule moduTool;
 
 	/// <summary>
 	/// 设置动态输入深度图像数据
@@ -48,7 +48,7 @@ public class ProcedureParam : CModuleParamBase
 	/// <summary>
 	/// CH: 构造函数 | EN: Constructor
 	/// </summary>
-	public ProcedureParam(uint moduleID, VmModule ModuTool)
+	public ProcedureParam(uint moduleID, SevModule ModuTool)
 		: base(moduleID)
 	{
 		if (ModuTool != null)
@@ -191,7 +191,7 @@ public class ProcedureParam : CModuleParamBase
 	/// <summary>
 	/// 获取所有输入名称信息（CONTOURPOINTS、POINTSET、小写的image,这三种类型不支持）
 	/// </summary>
-	public List<VmDynamicIODefine.IoNameInfo> GetAllInputNameInfo()
+	public List<SevDynamicIODefine.IoNameInfo> GetAllInputNameInfo()
 	{
 		return dynamicInput?.GetAllInputNameInfo();
 	}

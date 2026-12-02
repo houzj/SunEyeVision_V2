@@ -1,0 +1,97 @@
+---
+id: rule-026
+title: 命名中立（禁止原厂产品名进入产品代码）
+category: coding-standards
+priority: critical
+alwaysApply: true
+enabled: true
+version: "1.0"
+updatedAt: 2026-12-02
+---
+
+# rule-026: 命名中立
+
+## 目的
+
+本产品是独立软件，不是原厂 VisionMaster 的改名副本。任何交付物（目录、文件、程序集、
+命名空间、类型、成员、资源键、配置项、进程/服务/计划任务名、界面文案）都不得携带原厂产品名，
+否则会：与原厂同机运行时被识别为同一软件、注册表/服务/文件关联互相覆盖、
+用户与售后无法区分两套产品。
+
+**迁移代码合入前先改名**，不允许"先迁移、后统一改名"。
+
+## 禁用令牌（大小写不敏感，作为独立词或标识符组成部分均禁止）
+
+| 禁用令牌 | 说明 |
+|---|---|
+| `VisionMaster`、`Vision Master`、`VISIONMASTER` | 原厂产品全名 |
+| `Hik`、`HIK`、`hik`、`Hikvision`、`HIKVISION` | 原厂厂商名 |
+| `VM`、`Vm`、`vm` | 原厂产品缩写（作为令牌时；`MVD`、`IMVS_` 等第三方/SDK 契约名除外） |
+
+## 唯一允许的命名口径
+
+| 用途 | 口径 | 示例 |
+|---|---|---|
+| 命名空间 / 程序集 / 项目 | `SunEyeVision.*` | `SunEyeVision.Core` |
+| 类型 / 成员 / 方法 / 字段 / 局部变量 / 资源键 | `Sev` 前缀 | `SevImageView`、`SevSolution`、`sevInstallPath` |
+| 目录 / 文件名 | `Sev*` 或职责名 | `SevPcUI.ImageView/`、`SevSolution.cs` |
+| 产品显示名 / 配置前缀 | `SunEyeVision` | `ApplicationName=SunEyeVision` |
+| Windows 服务 / 进程 / 计划任务 | `SunEyeVision*` | `SunEyeVisionServer`、`SunEyeVisionAutoStart` |
+
+令牌替换映射（机械口径，禁止自由发挥）：
+
+```
+VisionMaster → SunEyeVision        VISIONMASTER → SUNEYEVISION
+HikVision/Hikvision → Sev          HIKVISION → SEV
+Hik → Sev    HIK → SEV    hik → sev
+VM → Sev     Vm → Sev     vm → sev
+```
+
+## 必须保留的例外（不得改名）
+
+1. **原厂数据契约字符串**（改了就读不到原厂文件/参数）：
+   `ImageCollectHikModu`（模块目录名）、`RunParam_Hikvision_*`（相机参数名）、
+   `VMGroup` / `VMSolution` / `VMProcedure`（进程参数）、原厂配置文件根节点原名。
+2. **证据与来源注释**：`docs/07-工具逆向/` 下的反编译源码、`*.csproj` 顶部的
+   "来源 / 原程序集" 说明、代码中标注原件文件与行号的注释。
+3. **第三方与 SDK 原名**：`MVDAlgorithmSDK`、`MVD*`、`IMVS_*`、`ImvsSdkDefine`、
+   外部 NuGet 包名（`SharpZipLib` 等）。
+
+例外只能出现在上述三类位置，**不允许**用它给新类型、新文件、新配置项命名。
+
+## 判定与检查
+
+合入前全树检查（应无输出，命中仅允许落在 `docs/`、`obj/`、`artifacts/`、证据注释）：
+
+```bash
+grep -rniI -E "vision ?master|\bhik|\bvm" \
+  --include=*.cs --include=*.xaml --include=*.csproj --include=*.config \
+  --include=*.json --include=*.props --include=*.targets --include=*.slnx \
+  v2/ | grep -v "/obj/" | grep -v "/artifacts/"
+```
+
+目录名检查（应为 0）：
+
+```bash
+find v2 -type d \( -iname "*hik*" -o -iname "vm*" -o -iname "*.vm*" \) \
+  -not -path "*/obj/*" -not -path "*/artifacts/*" | wc -l
+```
+
+文件名检查（应为 0，例外见上）：
+
+```bash
+find v2 -type f \( -iname "*hik*" -o -iname "*vm*" \) \
+  -not -path "*/obj/*" -not -path "*/artifacts/*" | wc -l
+```
+
+## 违规处理
+
+- 发现禁用令牌即改名，**不保留别名、兼容名、`[Obsolete]` 转发**（rule-008 零兼容）。
+- 改名必须同步其全部引用：csproj 的 `Page`/`Compile`/`Resource` 路径与 `LogicalName`、
+  XAML 的 `x:Class`/`x:Name`/`Binding Path`/资源键、序列化字段名、反射按名查找处。
+- 改名后必须全量构建通过（0 警告 0 错误）再合入。
+
+## 参考
+
+- `AGENTS.md`「架构边界」：产品目录、项目、程序集、命名空间、类型、接口、方法及资源键均按 SunEyeVision 职责命名。
+- rule-002 命名规范、rule-008 开发与代码纯净原则。

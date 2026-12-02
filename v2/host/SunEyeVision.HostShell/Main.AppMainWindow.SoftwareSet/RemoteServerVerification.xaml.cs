@@ -180,7 +180,7 @@ public partial class RemoteServerVerification : BaseWindow, IComponentConnector
 
 	private async Task<uint> ReconnectServer(string server)
 	{
-		uint status = await Task.Run(() => CVmObjectBase.ReconnectServer(server, ref waitingTime));
+		uint status = await Task.Run(() => CSevObjectBase.ReconnectServer(server, ref waitingTime));
 		LogHelper.Info($"CVmObjectBase.ReconnectServer返回值：{$"0x{status:x2}"}");
 		if (status == 0)
 		{

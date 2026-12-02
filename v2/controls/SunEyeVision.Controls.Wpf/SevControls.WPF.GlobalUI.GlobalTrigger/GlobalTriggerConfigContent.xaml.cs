@@ -43,7 +43,7 @@ public partial class GlobalTriggerConfigContent : UserControl, IComponentConnect
 		}
 	}
 
-	public object SolutionData => VmSolution.Instance;
+	public object SolutionData => SevSolution.Instance;
 
 	/// <summary>
 	/// 初始化
@@ -54,7 +54,7 @@ public partial class GlobalTriggerConfigContent : UserControl, IComponentConnect
 		GetAuthority();
 	}
 
-	private bool CheckConfigAvailable(VmModule module)
+	private bool CheckConfigAvailable(SevModule module)
 	{
 		AccessUser loginUser = CodeManager.Instance.GetLoginUser();
 		if (CodeManager.Instance.GetLoginUser() == AccessUser.Operator)
@@ -72,37 +72,37 @@ public partial class GlobalTriggerConfigContent : UserControl, IComponentConnect
 		try
 		{
 			GlobalTriggerConfig.CacheTabRoot.Clear();
-			VmModule vmModule = VmSolution.Instance.Modules.FirstOrDefault((VmModule x) => x.ID == 14200);
-			if (CheckConfigAvailable(vmModule))
+			SevModule sevModule = SevSolution.Instance.Modules.FirstOrDefault((SevModule x) => x.ID == 14200);
+			if (CheckConfigAvailable(sevModule))
 			{
 				return;
 			}
-			if (vmModule == null)
+			if (sevModule == null)
 			{
 				string path = CurrentPathHelper.Instance.GetCurrentPath() + "module(sp)\\x64\\Global\\GlobalTriggerModule\\GlobalTriggerModuleCs.dll";
 				Assembly assembly = Assembly.LoadFile(path);
-				Type type = assembly.GetTypes().FirstOrDefault((Type p) => typeof(IVmModule).IsAssignableFrom(p));
-				Activator.CreateInstance(type, VmSolution.Instance);
-				vmModule = VmSolution.Instance.Modules.FirstOrDefault((VmModule x) => x.ID == 14200);
+				Type type = assembly.GetTypes().FirstOrDefault((Type p) => typeof(ISevModule).IsAssignableFrom(p));
+				Activator.CreateInstance(type, SevSolution.Instance);
+				sevModule = SevSolution.Instance.Modules.FirstOrDefault((SevModule x) => x.ID == 14200);
 			}
-			if (vmModule != null)
+			if (sevModule != null)
 			{
 				GlobalTriggerConfig globalTriggerConfig = new GlobalTriggerConfig();
-				globalTriggerConfig.DecorateSource = vmModule;
+				globalTriggerConfig.DecorateSource = sevModule;
 				DataContext = globalTriggerConfig;
 			}
 		}
 		catch (Exception ex)
 		{
-			VmException ex2 = null;
-			if (ex is VmException || ex.InnerException is VmException)
+			SevCoreException ex2 = null;
+			if (ex is SevCoreException || ex.InnerException is SevCoreException)
 			{
-				ex2 = ex as VmException;
+				ex2 = ex as SevCoreException;
 				if (ex2 == null)
 				{
-					ex2 = ex.InnerException as VmException;
+					ex2 = ex.InnerException as SevCoreException;
 				}
-				ShowMessage.ShowVmExceptionMessage(ex2);
+				ShowMessage.ShowSevExceptionMessage(ex2);
 				LogHelper.Error(ex2.errorMessage);
 			}
 			else
@@ -115,11 +115,11 @@ public partial class GlobalTriggerConfigContent : UserControl, IComponentConnect
 
 	public void ResetPagaDisplay()
 	{
-		VmModule vmModule = VmSolution.Instance.Modules.FirstOrDefault((VmModule x) => x.ID == 14200);
-		if (vmModule != null)
+		SevModule sevModule = SevSolution.Instance.Modules.FirstOrDefault((SevModule x) => x.ID == 14200);
+		if (sevModule != null)
 		{
 			GlobalTriggerConfig globalTriggerConfig = new GlobalTriggerConfig();
-			globalTriggerConfig.DecorateSource = vmModule;
+			globalTriggerConfig.DecorateSource = sevModule;
 			DataContext = globalTriggerConfig;
 		}
 	}

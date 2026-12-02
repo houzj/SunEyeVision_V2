@@ -190,8 +190,8 @@ public class TriggerProcessItem : INotifyPropertyChanged
 	private ObservableCollection<EnumEntry> GetAllProcess()
 	{
 		ObservableCollection<EnumEntry> observableCollection = new ObservableCollection<EnumEntry>();
-		List<IVmModule> allModule = ((IVmSolution)VmSolution.Instance).GetAllModule();
-		foreach (VmProcedure item in allModule.OfType<VmProcedure>())
+		List<ISevModule> allModule = ((ISevSolution)SevSolution.Instance).GetAllModule();
+		foreach (SevProcedure item in allModule.OfType<SevProcedure>())
 		{
 			observableCollection.Add(new EnumEntry
 			{

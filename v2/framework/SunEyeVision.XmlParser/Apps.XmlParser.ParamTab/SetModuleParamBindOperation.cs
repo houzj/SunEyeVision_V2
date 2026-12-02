@@ -35,7 +35,7 @@ public class SetModuleParamBindOperation : IOperation
 		}
 		string operationParamsA = buttonSelecter.DropOpenSetterA.OperationParamsA;
 		string text = Params[1] as string;
-		if (!(((buttonSelecter.GetTopBaseNode() is IOwner owner) ? owner.Owner : null) is VmModule vmModule) || ExtraParams.Length == 0)
+		if (!(((buttonSelecter.GetTopBaseNode() is IOwner owner) ? owner.Owner : null) is SevModule sevModule) || ExtraParams.Length == 0)
 		{
 			return;
 		}
@@ -45,8 +45,8 @@ public class SetModuleParamBindOperation : IOperation
 		if (string.IsNullOrEmpty(text))
 		{
 			flag2 = false;
-			flag = vmModule.ParamSubManager.DelModuleParamBinding(paramName, operationParamsA);
-			vmModule.SetLinkWithVarNull(buttonSelecter.OldCurValue, (int)vmModule.ID, paramName, operationParamsA);
+			flag = sevModule.ParamSubManager.DelModuleParamBinding(paramName, operationParamsA);
+			sevModule.SetLinkWithVarNull(buttonSelecter.OldCurValue, (int)sevModule.ID, paramName, operationParamsA);
 		}
 		else
 		{
@@ -63,11 +63,11 @@ public class SetModuleParamBindOperation : IOperation
 			}
 			if ((MathHelper.IsNumber(text) || MathHelper.IsConst(text)) && text != "TRIGGER_STRING" && text != "TRIGGER_STRING[]")
 			{
-				flag = vmModule.ParamSubManager.SetModuleParamBinding(paramName, operationParamsA, ImvsSdkDefine.IMVS_ENUM_SUBSCRIBE_VAR_TYPE.SUBSCRIBE_VAR_CONSTANT, text);
+				flag = sevModule.ParamSubManager.SetModuleParamBinding(paramName, operationParamsA, ImvsSdkDefine.IMVS_ENUM_SUBSCRIBE_VAR_TYPE.SUBSCRIBE_VAR_CONSTANT, text);
 			}
-			else if (text.Equals(VmSolution.ExternIO.Name + "[]") || text == VmSolution.ExternIO.Name)
+			else if (text.Equals(SevSolution.ExternIO.Name + "[]") || text == SevSolution.ExternIO.Name)
 			{
-				flag = vmModule.ParamSubManager.SetModuleParamBinding(paramName, operationParamsA, ImvsSdkDefine.IMVS_ENUM_SUBSCRIBE_VAR_TYPE.SUBSCRIBE_VAR_GLOBAL, "", 0u, VmSolution.ExternIO.Name);
+				flag = sevModule.ParamSubManager.SetModuleParamBinding(paramName, operationParamsA, ImvsSdkDefine.IMVS_ENUM_SUBSCRIBE_VAR_TYPE.SUBSCRIBE_VAR_GLOBAL, "", 0u, SevSolution.ExternIO.Name);
 			}
 			else
 			{
@@ -79,35 +79,35 @@ public class SetModuleParamBindOperation : IOperation
 					text2 = text2.Replace("[", "").Replace("]", "");
 					text = text.Remove(text.IndexOf('[', 0));
 				}
-				VmIO vmIO = vmModule.GetIoByPathFromAround(text);
-				if (vmIO == null)
+				SevIO sevIO = sevModule.GetIoByPathFromAround(text);
+				if (sevIO == null)
 				{
-					vmIO = VmSolution.Instance[text] as VmIO;
+					sevIO = SevSolution.Instance[text] as SevIO;
 				}
-				if (vmIO == null)
+				if (sevIO == null)
 				{
 					SevMessageBox.Show(AppLocalizationService.GetLang("Lang_Err"), AppLocalizationService.GetLang("Lang_Subscribe_Nodata"), MessageIcons.Error, isTranslate: true);
 					return;
 				}
 				if (text2.Contains('.'))
 				{
-					VmIO ioByPathFromAround = vmModule.GetIoByPathFromAround(text2);
+					SevIO ioByPathFromAround = sevModule.GetIoByPathFromAround(text2);
 					if (ioByPathFromAround == null)
 					{
 						SevMessageBox.Show(AppLocalizationService.GetLang("Lang_Err"), AppLocalizationService.GetLang("Lang_Subscribe_Nodata"), MessageIcons.Error, isTranslate: true);
 						return;
 					}
-					flag = vmModule.ParamSubManager.SetModuleParamBinding(paramName, operationParamsA, ImvsSdkDefine.IMVS_ENUM_SUBSCRIBE_VAR_TYPE.SUBSCRIBE_VAR_VARIABLE, "", vmIO.Root.ID, vmIO.Name, ImvsSdkDefine.IMVS_ENUM_SUBSCRIBE_INDEX_TYPE.SUBSCRIBE_INDEX_VARIABLE, "", ioByPathFromAround.Root.ID, ioByPathFromAround.Name);
+					flag = sevModule.ParamSubManager.SetModuleParamBinding(paramName, operationParamsA, ImvsSdkDefine.IMVS_ENUM_SUBSCRIBE_VAR_TYPE.SUBSCRIBE_VAR_VARIABLE, "", sevIO.Root.ID, sevIO.Name, ImvsSdkDefine.IMVS_ENUM_SUBSCRIBE_INDEX_TYPE.SUBSCRIBE_INDEX_VARIABLE, "", ioByPathFromAround.Root.ID, ioByPathFromAround.Name);
 				}
 				else if (MathHelper.IsNumber(text2))
 				{
-					flag = vmModule.ParamSubManager.SetModuleParamBinding(paramName, operationParamsA, ImvsSdkDefine.IMVS_ENUM_SUBSCRIBE_VAR_TYPE.SUBSCRIBE_VAR_VARIABLE, "", vmIO.Root.ID, vmIO.Name, ImvsSdkDefine.IMVS_ENUM_SUBSCRIBE_INDEX_TYPE.SUBSCRIBE_INDEX_CONSTANT, text2);
+					flag = sevModule.ParamSubManager.SetModuleParamBinding(paramName, operationParamsA, ImvsSdkDefine.IMVS_ENUM_SUBSCRIBE_VAR_TYPE.SUBSCRIBE_VAR_VARIABLE, "", sevIO.Root.ID, sevIO.Name, ImvsSdkDefine.IMVS_ENUM_SUBSCRIBE_INDEX_TYPE.SUBSCRIBE_INDEX_CONSTANT, text2);
 				}
 				else
 				{
-					vmModule.SetLinkWithVarNull(buttonSelecter.OldCurValue, (int)vmModule.ID, paramName, operationParamsA);
-					flag = vmModule.ParamSubManager.SetModuleParamBinding(paramName, operationParamsA, ImvsSdkDefine.IMVS_ENUM_SUBSCRIBE_VAR_TYPE.SUBSCRIBE_VAR_VARIABLE, "", vmIO.Root.ID, vmIO.Name, ImvsSdkDefine.IMVS_ENUM_SUBSCRIBE_INDEX_TYPE.SUBSCRIBE_INDEX_ALL, "All");
-					vmModule.SetLinkWithVar(paramName, operationParamsA, vmIO);
+					sevModule.SetLinkWithVarNull(buttonSelecter.OldCurValue, (int)sevModule.ID, paramName, operationParamsA);
+					flag = sevModule.ParamSubManager.SetModuleParamBinding(paramName, operationParamsA, ImvsSdkDefine.IMVS_ENUM_SUBSCRIBE_VAR_TYPE.SUBSCRIBE_VAR_VARIABLE, "", sevIO.Root.ID, sevIO.Name, ImvsSdkDefine.IMVS_ENUM_SUBSCRIBE_INDEX_TYPE.SUBSCRIBE_INDEX_ALL, "All");
+					sevModule.SetLinkWithVar(paramName, operationParamsA, sevIO);
 				}
 			}
 		}

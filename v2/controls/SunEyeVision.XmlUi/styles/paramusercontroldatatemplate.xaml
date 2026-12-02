@@ -1,5 +1,5 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
-<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:localcontrol="clr-namespace:SunEyeVision.XmlUi.ParamTabControl" xmlns:localParamTab="clr-namespace:SunEyeVision.XmlUi.ParamTab" xmlns:localParserTab="clr-namespace:SunEyeVision.XmlParser.ParamTab;assembly=SunEyeVision.XmlParser" xmlns:PControl="clr-namespace:SunEyeVision.PcUi.App.Controls;assembly=SunEyeVision.PcUi.App" xmlns:i="http://schemas.microsoft.com/xaml/behaviors" xmlns:PCommon="clr-namespace:SunEyeVision.PcUi.App.Common;assembly=SunEyeVision.PcUi.App" xmlns:ei="http://schemas.microsoft.com/expression/2010/interactions" xmlns:local="clr-namespace:SunEyeVision.XmlUi" xmlns:Lang="clr-namespace:SunEyeVision.Localization;assembly=SunEyeVision.Localization" xmlns:PCImage="clr-namespace:SunEyeVision.PcUi.ImageView;assembly=SunEyeVision.PcUi" xmlns:PCListView="clr-namespace:SunEyeVision.PcUi.ListView;assembly=SunEyeVision.PcUi" xmlns:HPCommom="clr-namespace:SunEyeVision.PcUi.Commom;assembly=SunEyeVision.PcUi" xmlns:Color="clr-namespace:SunEyeVision.ColorTheme;assembly=SunEyeVision.ColorTheme" xmlns:VMInterface="clr-namespace:SunEyeVision.Controls.Interface;assembly=SunEyeVision.Controls.Interface" xmlns:core="clr-namespace:SunEyeVision.Core;assembly=SunEyeVision.Core" xmlns:DisplayForGroupControl="clr-namespace:SunEyeVision.XmlUi.ParamTabControl.DisplayForGroupControl" xmlns:input="clr-namespace:System.Windows.Input;assembly=PresentationCore" xmlns:baseData="clr-namespace:SunEyeVision.BaseData;assembly=SunEyeVision.BaseData" xmlns:system="clr-namespace:System;assembly=mscorlib" xmlns:sys="clr-namespace:System;assembly=mscorlib" xmlns:xmlParser="clr-namespace:SunEyeVision.XmlParser.ItemInterface;assembly=SunEyeVision.XmlParser">
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:localcontrol="clr-namespace:SunEyeVision.XmlUi.ParamTabControl" xmlns:localParamTab="clr-namespace:SunEyeVision.XmlUi.ParamTab" xmlns:localParserTab="clr-namespace:SunEyeVision.XmlParser.ParamTab;assembly=SunEyeVision.XmlParser" xmlns:PControl="clr-namespace:SunEyeVision.PcUi.App.Controls;assembly=SunEyeVision.PcUi.App" xmlns:i="http://schemas.microsoft.com/xaml/behaviors" xmlns:PCommon="clr-namespace:SunEyeVision.PcUi.App.Common;assembly=SunEyeVision.PcUi.App" xmlns:ei="http://schemas.microsoft.com/expression/2010/interactions" xmlns:local="clr-namespace:SunEyeVision.XmlUi" xmlns:Lang="clr-namespace:SunEyeVision.Localization;assembly=SunEyeVision.Localization" xmlns:PCImage="clr-namespace:SunEyeVision.PcUi.ImageView;assembly=SunEyeVision.PcUi" xmlns:PCListView="clr-namespace:SunEyeVision.PcUi.ListView;assembly=SunEyeVision.PcUi" xmlns:HPCommom="clr-namespace:SunEyeVision.PcUi.Commom;assembly=SunEyeVision.PcUi" xmlns:Color="clr-namespace:SunEyeVision.ColorTheme;assembly=SunEyeVision.ColorTheme" xmlns:SevInterface="clr-namespace:SunEyeVision.Controls.Interface;assembly=SunEyeVision.Controls.Interface" xmlns:core="clr-namespace:SunEyeVision.Core;assembly=SunEyeVision.Core" xmlns:DisplayForGroupControl="clr-namespace:SunEyeVision.XmlUi.ParamTabControl.DisplayForGroupControl" xmlns:input="clr-namespace:System.Windows.Input;assembly=PresentationCore" xmlns:baseData="clr-namespace:SunEyeVision.BaseData;assembly=SunEyeVision.BaseData" xmlns:system="clr-namespace:System;assembly=mscorlib" xmlns:sys="clr-namespace:System;assembly=mscorlib" xmlns:xmlParser="clr-namespace:SunEyeVision.XmlParser.ItemInterface;assembly=SunEyeVision.XmlParser">
   <ResourceDictionary.MergedDictionaries>
     <x:StaticExtension Member="Color:ColorThemesResourceDictionary.Instance" />
     <ResourceDictionary Source="/SunEyeVision.Style;component/ComboBoxStyle/ListViewComboBoxStyle.xaml" />
@@ -174,13 +174,13 @@
         <Style BasedOn="{StaticResource BottomButtonStyle}" TargetType="{x:Type Button}">
           <Setter Property="Command" Value="{Binding ClickCommand}" />
           <Style.Triggers>
-            <DataTrigger Value="True" Binding="{Binding Path=Solution.(VMInterface:IVmSolution.IsContinuousSelfExecute)}">
+            <DataTrigger Value="True" Binding="{Binding Path=Solution.(SevInterface:ISevSolution.IsContinuousSelfExecute)}">
               <Setter Property="Visibility" Value="Collapsed" />
             </DataTrigger>
-            <DataTrigger Value="True" Binding="{Binding Path=Procedure.(VMInterface:IVMRun.IsRunning)}">
+            <DataTrigger Value="True" Binding="{Binding Path=Procedure.(SevInterface:ISevRun.IsRunning)}">
               <Setter Property="IsEnabled" Value="False" />
             </DataTrigger>
-            <DataTrigger Value="False" Binding="{Binding Path=Procedure.(VMInterface:IVMRun.RunEnable)}">
+            <DataTrigger Value="False" Binding="{Binding Path=Procedure.(SevInterface:ISevRun.RunEnable)}">
               <Setter Property="Visibility" Value="Collapsed" />
             </DataTrigger>
           </Style.Triggers>
@@ -194,13 +194,13 @@
         <Style BasedOn="{StaticResource BottomButtonStyle}" TargetType="{x:Type Button}">
           <Setter Property="Command" Value="{Binding ClickCommand}" />
           <Style.Triggers>
-            <DataTrigger Value="True" Binding="{Binding Path=Solution.(VMInterface:IVmSolution.IsContinuousSelfExecute)}">
+            <DataTrigger Value="True" Binding="{Binding Path=Solution.(SevInterface:ISevSolution.IsContinuousSelfExecute)}">
               <Setter Property="Visibility" Value="Collapsed" />
             </DataTrigger>
-            <DataTrigger Value="True" Binding="{Binding Path=Procedure.(VMInterface:IVMRun.IsRunning)}">
+            <DataTrigger Value="True" Binding="{Binding Path=Procedure.(SevInterface:ISevRun.IsRunning)}">
               <Setter Property="IsEnabled" Value="False" />
             </DataTrigger>
-            <DataTrigger Value="False" Binding="{Binding Path=Procedure.(VMInterface:IVMRun.RunEnable)}">
+            <DataTrigger Value="False" Binding="{Binding Path=Procedure.(SevInterface:ISevRun.RunEnable)}">
               <Setter Property="Visibility" Value="Collapsed" />
             </DataTrigger>
           </Style.Triggers>
@@ -214,7 +214,7 @@
         <Style BasedOn="{StaticResource BottomButtonStyle}" TargetType="{x:Type Button}">
           <Setter Property="Command" Value="{Binding ClickCommand}" />
           <Style.Triggers>
-            <DataTrigger Value="False" Binding="{Binding Path=Solution.(VMInterface:IVmSolution.IsContinuousSelfExecute)}">
+            <DataTrigger Value="False" Binding="{Binding Path=Solution.(SevInterface:ISevSolution.IsContinuousSelfExecute)}">
               <Setter Property="Visibility" Value="Collapsed" />
             </DataTrigger>
           </Style.Triggers>
@@ -1075,7 +1075,7 @@
       </StackPanel>
     </StackPanel>
   </DataTemplate>
-  <Style x:Key="VMGroupOutputParamStyle" TargetType="{x:Type ListBoxItem}">
+  <Style x:Key="SevGroupOutputParamStyle" TargetType="{x:Type ListBoxItem}">
     <Setter Property="Template">
       <Setter.Value>
         <ControlTemplate TargetType="{x:Type ListBoxItem}">
@@ -1158,7 +1158,7 @@
     </Setter>
     <Setter Property="FrameworkElement.ToolTip" Value="{Binding Description}" />
   </Style>
-  <DataTemplate x:Key="VMGroupOutputParam">
+  <DataTemplate x:Key="SevGroupOutputParam">
     <StackPanel Margin="30,0,10,0">
       <Grid Margin="0,0,0,3">
         <Grid.ColumnDefinitions>
@@ -1170,7 +1170,7 @@
         <TextBlock Text="{DynamicResource Param Name}" Grid.Column="0" Style="{StaticResource ParamHeadTextBlock}" />
         <TextBlock Text="{DynamicResource Lang_GlobalVariableDefaultValue}" Grid.Column="1" Style="{StaticResource ParamHeadTextBlock}" />
       </Grid>
-      <ListBox Background="#00FFFFFF" BorderThickness="0" ScrollViewer.HorizontalScrollBarVisibility="Disabled" ItemContainerStyle="{StaticResource VMGroupOutputParamStyle}" localcontrol:ItemsControlExtension.ItemsSource="{Binding NameA}" />
+      <ListBox Background="#00FFFFFF" BorderThickness="0" ScrollViewer.HorizontalScrollBarVisibility="Disabled" ItemContainerStyle="{StaticResource SevGroupOutputParamStyle}" localcontrol:ItemsControlExtension.ItemsSource="{Binding NameA}" />
       <StackPanel Orientation="Horizontal" Margin="20,0,0,0">
         <localcontrol:ButtonControl Margin="0,0,0,0" Content="增加输出" HorizontalAlignment="Left" Style="{StaticResource IcAddBtnStyle}" DataName="{Binding AddParamCommandNameA}" />
         <localcontrol:ButtonControl Margin="10,0,0,0" Content="增加点输出" HorizontalAlignment="Left" Style="{StaticResource IcAddBtnStyle}" DataName="{Binding AddPointFCommandNameA}" />

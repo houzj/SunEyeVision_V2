@@ -47,7 +47,7 @@ public class ComTriggerItem : NotifyPropertyChangedBase
 
 	private IList _EnumEntrys = null;
 
-	private IVmModule _triggerSelectedModule;
+	private ISevModule _triggerSelectedModule;
 
 	private EnumEntry _triggerSelectedObject;
 
@@ -269,7 +269,7 @@ public class ComTriggerItem : NotifyPropertyChangedBase
 		}
 	}
 
-	public IVmModule TriggerSelectedModule
+	public ISevModule TriggerSelectedModule
 	{
 		get
 		{
@@ -312,7 +312,7 @@ public class ComTriggerItem : NotifyPropertyChangedBase
 			if (_triggerSelectedObject != value)
 			{
 				_triggerSelectedObject = value;
-				_triggerSelectedModule = value.ReservedProperty as IVmModule;
+				_triggerSelectedModule = value.ReservedProperty as ISevModule;
 				OnPropertyChanged("TriggerSelectedObject");
 			}
 		}
@@ -451,7 +451,7 @@ public class ComTriggerItem : NotifyPropertyChangedBase
 		}
 		if (Command == 3)
 		{
-			return GetAllModules((object p) => HaveModuleAction(p as VmModule), isContainGlobalModule: true);
+			return GetAllModules((object p) => HaveModuleAction(p as SevModule), isContainGlobalModule: true);
 		}
 		return new ObservableCollection<EnumEntry>();
 	}
@@ -462,29 +462,29 @@ public class ComTriggerItem : NotifyPropertyChangedBase
 		{
 			return;
 		}
-		if (module is IVmModuleSet)
+		if (module is ISevModuleSet)
 		{
 			ObservableCollection<object> observableCollection = new ObservableCollection<object>();
 			EnumEntry enumEntry2 = new EnumEntry();
-			foreach (object child in (module as IVmModuleSet).Children)
+			foreach (object child in (module as ISevModuleSet).Children)
 			{
 				GetSubModules(child, predicate, observableCollection, enumEntry);
 			}
-			GetSubModules((module as IVmModuleSet).LocalVariablModule, predicate, observableCollection, enumEntry);
+			GetSubModules((module as ISevModuleSet).LocalVariablModule, predicate, observableCollection, enumEntry);
 			if (observableCollection.Count > 0)
 			{
-				enumEntry2.DisplayNameA = (module as IVmModuleSet).Name;
-				enumEntry2.Value = (int)(module as IVmModule).ID;
+				enumEntry2.DisplayNameA = (module as ISevModuleSet).Name;
+				enumEntry2.Value = (int)(module as ISevModule).ID;
 				enumEntry2.EnumEntrys = observableCollection;
 				subEnumEntrys.Add(enumEntry2);
 			}
 		}
-		else if (module is IVmModule && predicate(module))
+		else if (module is ISevModule && predicate(module))
 		{
 			subEnumEntrys.Add(new EnumEntry
 			{
-				DisplayNameA = (module as IVmModule).Name,
-				Value = (int)(module as IVmModule).ID,
+				DisplayNameA = (module as ISevModule).Name,
+				Value = (int)(module as ISevModule).ID,
 				ReservedProperty = module
 			});
 		}
@@ -494,7 +494,7 @@ public class ComTriggerItem : NotifyPropertyChangedBase
 	{
 		ObservableCollection<EnumEntry> observableCollection = new ObservableCollection<EnumEntry>();
 		observableCollection.Clear();
-		foreach (VmModule module in VmSolution.Instance.Modules)
+		foreach (SevModule module in SevSolution.Instance.Modules)
 		{
 			if (module.IsGlobalModu & isContainGlobalModule)
 			{
@@ -507,17 +507,17 @@ public class ComTriggerItem : NotifyPropertyChangedBase
 				}
 			}
 		}
-		foreach (VmProcedure item in VmSolution.Instance.Modules.OfType<VmProcedure>())
+		foreach (SevProcedure item in SevSolution.Instance.Modules.OfType<SevProcedure>())
 		{
 			EnumEntry enumEntry2 = new EnumEntry();
 			ObservableCollection<object> subEnumEntrys = new ObservableCollection<object>();
-			item.Modules.ToList().ForEach((VmModule x) =>
+			item.Modules.ToList().ForEach((SevModule x) =>
 			{
 				GetSubModules(x, predicate, subEnumEntrys, enumEntry2);
 			});
 			if (isContainGlobalModule)
 			{
-				GetSubModules(((IVmModuleSet)item).LocalVariablModule, predicate, subEnumEntrys, enumEntry2);
+				GetSubModules(((ISevModuleSet)item).LocalVariablModule, predicate, subEnumEntrys, enumEntry2);
 			}
 			enumEntry2.EnumEntrys = subEnumEntrys;
 			if (enumEntry2.EnumEntrys != null && enumEntry2.EnumEntrys.Count > 0)
@@ -530,7 +530,7 @@ public class ComTriggerItem : NotifyPropertyChangedBase
 		return observableCollection;
 	}
 
-	private bool HaveModuleAction(VmModule module)
+	private bool HaveModuleAction(SevModule module)
 	{
 		if (module == null)
 		{
@@ -568,7 +568,7 @@ public class ComTriggerItem : NotifyPropertyChangedBase
 	public ObservableCollection<EnumEntry> GetAllProcess()
 	{
 		ObservableCollection<EnumEntry> observableCollection = new ObservableCollection<EnumEntry>();
-		foreach (VmProcedure item in VmSolution.Instance.Modules.OfType<VmProcedure>())
+		foreach (SevProcedure item in SevSolution.Instance.Modules.OfType<SevProcedure>())
 		{
 			observableCollection.Add(new EnumEntry
 			{

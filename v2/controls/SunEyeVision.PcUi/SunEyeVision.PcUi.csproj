@@ -15,7 +15,7 @@
               Apps.Localization → SunEyeVision.Localization、Apps.Log → SunEyeVision.Log、
               Apps.ColorFun → SunEyeVision.ColorTheme
 
-  Page 的 LogicalName 保持原件的小写路径映射（SevPcUI.ImageView\HikCircleArc.xaml → imageview/hikcirclearc.xaml），
+  Page 的 LogicalName 保持原件的小写路径映射（SevPcUI.ImageView\SevCircleArc.xaml → imageview/hikcirclearc.xaml），
   本程序集与其他程序集都以 pack URI 引用这些逻辑路径（/SunEyeVision.PcUi;component/imageview/...）。
 
   未接入：
@@ -68,9 +68,9 @@
     <Page Remove="SevPcUI.Controls\ArrowTreeViewControl.xaml" />
     <Page Remove="SevPcUI.Controls\ChromaticDiagram.xaml" />
     <Page Remove="SevPcUI.Controls\CrossLine.xaml" />
-    <Page Remove="SevPcUI.Controls\HikCheckBox.xaml" />
-    <Page Remove="SevPcUI.Controls\HikHistogram.xaml" />
-    <Page Remove="SevPcUI.Controls\HikHistogramSingle.xaml" />
+    <Page Remove="SevPcUI.Controls\SevCheckBox.xaml" />
+    <Page Remove="SevPcUI.Controls\SevHistogram.xaml" />
+    <Page Remove="SevPcUI.Controls\SevHistogramSingle.xaml" />
     <Page Remove="SevPcUI.Controls\ImageButton.xaml" />
     <Page Remove="SevPcUI.Controls\LightnessBar.xaml" />
     <Page Remove="SevPcUI.Controls\LineAndAngle.xaml" />
@@ -78,27 +78,27 @@
     <Page Remove="SevPcUI.Controls\PopupButton.xaml" />
     <Page Remove="SevPcUI.Controls\ResultOverviewPopupButton.xaml" />
     <Page Remove="SevPcUI.ImageView\CircleArea.xaml" />
-    <Page Remove="SevPcUI.ImageView\HikCircleArc.xaml" />
-    <Page Remove="SevPcUI.ImageView\HikCircleCaliper.xaml" />
-    <Page Remove="SevPcUI.ImageView\HikCircleMeasure.xaml" />
-    <Page Remove="SevPcUI.ImageView\HikCover.xaml" />
-    <Page Remove="SevPcUI.ImageView\HikCoverCircle.xaml" />
-    <Page Remove="SevPcUI.ImageView\HikCoverCircle2.xaml" />
-    <Page Remove="SevPcUI.ImageView\HikCoverHollow.xaml" />
-    <Page Remove="SevPcUI.ImageView\HikCross.xaml" />
-    <Page Remove="SevPcUI.ImageView\HikCruciform.xaml" />
-    <Page Remove="SevPcUI.ImageView\HikDoubleCover.xaml" />
-    <Page Remove="SevPcUI.ImageView\HikImageView.xaml" />
-    <Page Remove="SevPcUI.ImageView\HikIndexPoint.xaml" />
-    <Page Remove="SevPcUI.ImageView\HikLine.xaml" />
-    <Page Remove="SevPcUI.ImageView\HikLineCaliper.xaml" />
-    <Page Remove="SevPcUI.ImageView\HikPaster.xaml" />
-    <Page Remove="SevPcUI.ImageView\HikPath.xaml" />
-    <Page Remove="SevPcUI.ImageView\HikPoint.xaml" />
-    <Page Remove="SevPcUI.ImageView\HikPolygon.xaml" />
-    <Page Remove="SevPcUI.ImageView\HikQuadraCover.xaml" />
-    <Page Remove="SevPcUI.ImageView\HikShowCross.xaml" />
-    <Page Remove="SevPcUI.ImageView\HikXY.xaml" />
+    <Page Remove="SevPcUI.ImageView\SevCircleArc.xaml" />
+    <Page Remove="SevPcUI.ImageView\SevCircleCaliper.xaml" />
+    <Page Remove="SevPcUI.ImageView\SevCircleMeasure.xaml" />
+    <Page Remove="SevPcUI.ImageView\SevCover.xaml" />
+    <Page Remove="SevPcUI.ImageView\SevCoverCircle.xaml" />
+    <Page Remove="SevPcUI.ImageView\SevCoverCircle2.xaml" />
+    <Page Remove="SevPcUI.ImageView\SevCoverHollow.xaml" />
+    <Page Remove="SevPcUI.ImageView\SevCross.xaml" />
+    <Page Remove="SevPcUI.ImageView\SevCruciform.xaml" />
+    <Page Remove="SevPcUI.ImageView\SevDoubleCover.xaml" />
+    <Page Remove="SevPcUI.ImageView\SevImageView.xaml" />
+    <Page Remove="SevPcUI.ImageView\SevIndexPoint.xaml" />
+    <Page Remove="SevPcUI.ImageView\SevLine.xaml" />
+    <Page Remove="SevPcUI.ImageView\SevLineCaliper.xaml" />
+    <Page Remove="SevPcUI.ImageView\SevPaster.xaml" />
+    <Page Remove="SevPcUI.ImageView\SevPath.xaml" />
+    <Page Remove="SevPcUI.ImageView\SevPoint.xaml" />
+    <Page Remove="SevPcUI.ImageView\SevPolygon.xaml" />
+    <Page Remove="SevPcUI.ImageView\SevQuadraCover.xaml" />
+    <Page Remove="SevPcUI.ImageView\SevShowCross.xaml" />
+    <Page Remove="SevPcUI.ImageView\SevXY.xaml" />
     <Page Remove="SevPcUI.ImageView\MoveArea.xaml" />
     <Page Remove="SevPcUI.ImageView\RectangleArea.xaml" />
     <Page Remove="SevPcUI.ImageView\Rubber2.xaml" />
@@ -129,9 +129,9 @@
     <Page Include="SevPcUI.Controls\ArrowTreeViewControl.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="controls/arrowtreeview/arrowtreeviewcontrol.xaml" />
     <Page Include="SevPcUI.Controls\ChromaticDiagram.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="controls/chromaticdiagram.xaml" />
     <Page Include="SevPcUI.Controls\CrossLine.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="controls/crossline.xaml" />
-    <Page Include="SevPcUI.Controls\HikCheckBox.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="controls/hikcheckbox.xaml" />
-    <Page Include="SevPcUI.Controls\HikHistogram.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="controls/hikhistogram.xaml" />
-    <Page Include="SevPcUI.Controls\HikHistogramSingle.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="controls/hikhistogramsingle.xaml" />
+    <Page Include="SevPcUI.Controls\SevCheckBox.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="controls/hikcheckbox.xaml" />
+    <Page Include="SevPcUI.Controls\SevHistogram.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="controls/hikhistogram.xaml" />
+    <Page Include="SevPcUI.Controls\SevHistogramSingle.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="controls/hikhistogramsingle.xaml" />
     <Page Include="SevPcUI.Controls\ImageButton.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="controls/imagebutton.xaml" />
     <Page Include="SevPcUI.Controls\LightnessBar.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="controls/lightnessbar.xaml" />
     <Page Include="SevPcUI.Controls\LineAndAngle.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="controls/lineandangle.xaml" />
@@ -139,27 +139,27 @@
     <Page Include="SevPcUI.Controls\PopupButton.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="controls/popupbutton.xaml" />
     <Page Include="SevPcUI.Controls\ResultOverviewPopupButton.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="controls/resultoverviewpopupbutton.xaml" />
     <Page Include="SevPcUI.ImageView\CircleArea.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="imageview/circlearea.xaml" />
-    <Page Include="SevPcUI.ImageView\HikCircleArc.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="imageview/hikcirclearc.xaml" />
-    <Page Include="SevPcUI.ImageView\HikCircleCaliper.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="imageview/hikcirclecaliper.xaml" />
-    <Page Include="SevPcUI.ImageView\HikCircleMeasure.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="imageview/hikcirclemeasure.xaml" />
-    <Page Include="SevPcUI.ImageView\HikCover.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="imageview/hikcover.xaml" />
-    <Page Include="SevPcUI.ImageView\HikCoverCircle.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="imageview/hikcovercircle.xaml" />
-    <Page Include="SevPcUI.ImageView\HikCoverCircle2.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="imageview/hikcovercircle2.xaml" />
-    <Page Include="SevPcUI.ImageView\HikCoverHollow.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="imageview/hikcoverhollow.xaml" />
-    <Page Include="SevPcUI.ImageView\HikCross.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="imageview/hikcross.xaml" />
-    <Page Include="SevPcUI.ImageView\HikCruciform.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="imageview/hikcruciform.xaml" />
-    <Page Include="SevPcUI.ImageView\HikDoubleCover.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="imageview/hikdoublecover.xaml" />
-    <Page Include="SevPcUI.ImageView\HikImageView.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="imageview/hikimageview.xaml" />
-    <Page Include="SevPcUI.ImageView\HikIndexPoint.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="imageview/hikindexpoint.xaml" />
-    <Page Include="SevPcUI.ImageView\HikLine.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="imageview/hikline.xaml" />
-    <Page Include="SevPcUI.ImageView\HikLineCaliper.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="imageview/hiklinecaliper.xaml" />
-    <Page Include="SevPcUI.ImageView\HikPaster.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="imageview/hikpaster.xaml" />
-    <Page Include="SevPcUI.ImageView\HikPath.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="imageview/hikpath.xaml" />
-    <Page Include="SevPcUI.ImageView\HikPoint.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="imageview/hikpoint.xaml" />
-    <Page Include="SevPcUI.ImageView\HikPolygon.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="imageview/hikpolygon.xaml" />
-    <Page Include="SevPcUI.ImageView\HikQuadraCover.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="imageview/hikquadruplecover.xaml" />
-    <Page Include="SevPcUI.ImageView\HikShowCross.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="imageview/hikshowcross.xaml" />
-    <Page Include="SevPcUI.ImageView\HikXY.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="imageview/hikxy.xaml" />
+    <Page Include="SevPcUI.ImageView\SevCircleArc.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="imageview/hikcirclearc.xaml" />
+    <Page Include="SevPcUI.ImageView\SevCircleCaliper.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="imageview/hikcirclecaliper.xaml" />
+    <Page Include="SevPcUI.ImageView\SevCircleMeasure.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="imageview/hikcirclemeasure.xaml" />
+    <Page Include="SevPcUI.ImageView\SevCover.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="imageview/hikcover.xaml" />
+    <Page Include="SevPcUI.ImageView\SevCoverCircle.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="imageview/hikcovercircle.xaml" />
+    <Page Include="SevPcUI.ImageView\SevCoverCircle2.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="imageview/hikcovercircle2.xaml" />
+    <Page Include="SevPcUI.ImageView\SevCoverHollow.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="imageview/hikcoverhollow.xaml" />
+    <Page Include="SevPcUI.ImageView\SevCross.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="imageview/hikcross.xaml" />
+    <Page Include="SevPcUI.ImageView\SevCruciform.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="imageview/hikcruciform.xaml" />
+    <Page Include="SevPcUI.ImageView\SevDoubleCover.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="imageview/hikdoublecover.xaml" />
+    <Page Include="SevPcUI.ImageView\SevImageView.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="imageview/hikimageview.xaml" />
+    <Page Include="SevPcUI.ImageView\SevIndexPoint.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="imageview/hikindexpoint.xaml" />
+    <Page Include="SevPcUI.ImageView\SevLine.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="imageview/hikline.xaml" />
+    <Page Include="SevPcUI.ImageView\SevLineCaliper.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="imageview/hiklinecaliper.xaml" />
+    <Page Include="SevPcUI.ImageView\SevPaster.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="imageview/hikpaster.xaml" />
+    <Page Include="SevPcUI.ImageView\SevPath.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="imageview/hikpath.xaml" />
+    <Page Include="SevPcUI.ImageView\SevPoint.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="imageview/hikpoint.xaml" />
+    <Page Include="SevPcUI.ImageView\SevPolygon.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="imageview/hikpolygon.xaml" />
+    <Page Include="SevPcUI.ImageView\SevQuadraCover.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="imageview/hikquadruplecover.xaml" />
+    <Page Include="SevPcUI.ImageView\SevShowCross.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="imageview/hikshowcross.xaml" />
+    <Page Include="SevPcUI.ImageView\SevXY.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="imageview/hikxy.xaml" />
     <Page Include="SevPcUI.ImageView\MoveArea.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="imageview/movearea.xaml" />
     <Page Include="SevPcUI.ImageView\RectangleArea.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="imageview/rectanglearea.xaml" />
     <Page Include="SevPcUI.ImageView\Rubber2.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="imageview/rubber2.xaml" />

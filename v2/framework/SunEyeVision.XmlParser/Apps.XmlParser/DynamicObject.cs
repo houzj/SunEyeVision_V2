@@ -19,7 +19,7 @@ public class DynamicObject : Object, IObjectCollection
 
 	public const string SuffixKeyName = "_[Child]";
 
-	private VmIO relateIO;
+	private SevIO relateIO;
 
 	private bool isLoadedRelateIO = false;
 
@@ -39,14 +39,14 @@ public class DynamicObject : Object, IObjectCollection
 		{
 			if (Name != AppLocalizationService.UnDoTranslate(value))
 			{
-				string moduleName = ((IVmFullPath)this)?.FullPath;
+				string moduleName = ((ISevFullPath)this)?.FullPath;
 				string nameA = NameA;
 				Name = AppLocalizationService.UnDoTranslate(value);
 				OnPropertyChanged("NameA");
 				OnNameChanged(nameA);
-				if (!string.IsNullOrWhiteSpace(moduleName) && !string.IsNullOrWhiteSpace(((IVmFullPath)this)?.FullPath))
+				if (!string.IsNullOrWhiteSpace(moduleName) && !string.IsNullOrWhiteSpace(((ISevFullPath)this)?.FullPath))
 				{
-					((IVmSolution)VmSolution.Instance).OnModuleActionChanged("ReName", moduleName, ((IVmFullPath)this)?.FullPath);
+					((ISevSolution)SevSolution.Instance).OnModuleActionChanged("ReName", moduleName, ((ISevFullPath)this)?.FullPath);
 				}
 			}
 		}
@@ -56,7 +56,7 @@ public class DynamicObject : Object, IObjectCollection
 
 	internal bool IsLoading { get; set; }
 
-	public VmIO RelateIO
+	public SevIO RelateIO
 	{
 		get
 		{
@@ -66,7 +66,7 @@ public class DynamicObject : Object, IObjectCollection
 				string text = LoadExternInfo("RelateIO");
 				if (text != null)
 				{
-					relateIO = (Owner as VmModule).GetIO(text);
+					relateIO = (Owner as SevModule).GetIO(text);
 					PropertyChangedEventManager.AddHandler(relateIO, RelateIO_PropertyChanged, "Name");
 				}
 			}
@@ -89,15 +89,15 @@ public class DynamicObject : Object, IObjectCollection
 	protected override void OnNameChanged(string oldName)
 	{
 		base.OnNameChanged(oldName);
-		if (Owner is VmModule vmModule)
+		if (Owner is SevModule sevModule)
 		{
-			ReNameInfo(vmModule, oldName, NameA);
+			ReNameInfo(sevModule, oldName, NameA);
 		}
 	}
 
 	private void RelateIO_PropertyChanged(object sender, PropertyChangedEventArgs e)
 	{
-		SaveExternInfo("RelateIO", (sender as VmIO).Name);
+		SaveExternInfo("RelateIO", (sender as SevIO).Name);
 	}
 
 	void IObjectCollection.OnAddCollection(IList ls)
@@ -111,12 +111,12 @@ public class DynamicObject : Object, IObjectCollection
 		{
 			IsLoading = false;
 		}
-		else if (Owner is VmModule vmModule)
+		else if (Owner is SevModule sevModule)
 		{
 			string key = "DynamicObject";
-			vmModule.UserData[key] = StringUtil.UTF8GetBytesPadZero(string.Join(";", from p in ls.OfType<DynamicObject>()
+			sevModule.UserData[key] = StringUtil.UTF8GetBytesPadZero(string.Join(";", from p in ls.OfType<DynamicObject>()
 				select p.NameA));
-			vmModule.UserData["DynamicObject_" + NameA + "_[Child]"] = StringUtil.UTF8GetBytesPadZero(string.Join(";", FeaturesB.Select((FeatureBase p) => p.NameA)));
+			sevModule.UserData["DynamicObject_" + NameA + "_[Child]"] = StringUtil.UTF8GetBytesPadZero(string.Join(";", FeaturesB.Select((FeatureBase p) => p.NameA)));
 		}
 	}
 
@@ -124,12 +124,12 @@ public class DynamicObject : Object, IObjectCollection
 	{
 		FeaturesB.ToList().ForEach((FeatureBase p) =>
 		{
-			p.DeInitVmIOs();
+			p.DeInitSevIOs();
 		});
 		CollectionParent.Remove(this);
 		ClearPropertyInfo();
 		ClearExternInfo();
-		((IVmSolution)VmSolution.Instance).OnModuleActionChanged("DeleteObject", ((IVmFullPath)this)?.FullPath, string.Empty);
+		((ISevSolution)SevSolution.Instance).OnModuleActionChanged("DeleteObject", ((ISevFullPath)this)?.FullPath, string.Empty);
 	}
 
 	private void ClearPropertyInfo()
@@ -150,7 +150,7 @@ public class DynamicObject : Object, IObjectCollection
 	private void Feature_PropertyChanged(object sender, PropertyChangedEventArgs e)
 	{
 		Feature feature = sender as Feature;
-		if (Owner is VmModule && e.PropertyName == "MappingA")
+		if (Owner is SevModule && e.PropertyName == "MappingA")
 		{
 			MappingChanged?.Invoke(this, null);
 		}
@@ -159,62 +159,62 @@ public class DynamicObject : Object, IObjectCollection
 	void IObjectCollection.OnRemoveCollection()
 	{
 		IList collectionParent = CollectionParent;
-		if (!(Owner is VmModule vmModule))
+		if (!(Owner is SevModule sevModule))
 		{
 			return;
 		}
-		vmModule.UserData["DynamicObject_" + NameA] = null;
+		sevModule.UserData["DynamicObject_" + NameA] = null;
 		string key = "DynamicObject";
-		vmModule.UserData[key] = StringUtil.UTF8GetBytesPadZero(string.Join(";", from p in CollectionParent.OfType<DynamicObject>()
+		sevModule.UserData[key] = StringUtil.UTF8GetBytesPadZero(string.Join(";", from p in CollectionParent.OfType<DynamicObject>()
 			select p.Name));
 		foreach (FeatureBase item in FeaturesB)
 		{
-			vmModule.UserData["DynamicObject_" + NameA + "_" + item.NameA] = null;
+			sevModule.UserData["DynamicObject_" + NameA + "_" + item.NameA] = null;
 			item.RemoveOutputFilter();
 		}
-		vmModule.UserData["DynamicObject_" + NameA + "_[Child]"] = null;
+		sevModule.UserData["DynamicObject_" + NameA + "_[Child]"] = null;
 	}
 
-	private void ReNameInfo(VmModule vmModule, string oldName, string newName)
+	private void ReNameInfo(SevModule sevModule, string oldName, string newName)
 	{
-		byte[] array = vmModule.UserData["DynamicObject_" + oldName];
-		vmModule.UserData["DynamicObject_" + oldName] = null;
-		vmModule.UserData["DynamicObject_" + newName] = array;
+		byte[] array = sevModule.UserData["DynamicObject_" + oldName];
+		sevModule.UserData["DynamicObject_" + oldName] = null;
+		sevModule.UserData["DynamicObject_" + newName] = array;
 		string key = "DynamicObject";
-		vmModule.UserData[key] = StringUtil.UTF8GetBytesPadZero(string.Join(";", from p in CollectionParent.OfType<DynamicObject>()
+		sevModule.UserData[key] = StringUtil.UTF8GetBytesPadZero(string.Join(";", from p in CollectionParent.OfType<DynamicObject>()
 			select p.Name));
 		foreach (FeatureBase item in FeaturesB)
 		{
 			item.ReNameInfo(oldName, newName);
 		}
-		vmModule.UserData["DynamicObject_" + NameA + "_[Child]"] = StringUtil.UTF8GetBytesPadZero(string.Join(";", FeaturesB.Select((FeatureBase p) => p.NameA)));
+		sevModule.UserData["DynamicObject_" + NameA + "_[Child]"] = StringUtil.UTF8GetBytesPadZero(string.Join(";", FeaturesB.Select((FeatureBase p) => p.NameA)));
 		List<string> list = new List<string>();
 		string key2 = "ObjectExternInfos_" + oldName;
 		string key3 = "ObjectExternInfos_" + newName;
-		byte[] array2 = vmModule.UserData[key2];
-		vmModule.UserData[key3] = array2;
+		byte[] array2 = sevModule.UserData[key2];
+		sevModule.UserData[key3] = array2;
 		if (array2 != null)
 		{
 			list = StringUtil.UTF8GetString(array2).Split(';').ToList();
 			list.ForEach((string p) =>
 			{
-				vmModule.UserData[p + "_" + newName] = vmModule.UserData[p + "_" + oldName];
-				vmModule.UserData[p + "_" + oldName] = null;
+				sevModule.UserData[p + "_" + newName] = sevModule.UserData[p + "_" + oldName];
+				sevModule.UserData[p + "_" + oldName] = null;
 			});
 		}
-		vmModule.InvokeOnModuleDisplayParamNameChanged(oldName, newName);
+		sevModule.InvokeOnModuleDisplayParamNameChanged(oldName, newName);
 	}
 
 	private void ClearExternInfo()
 	{
-		VmModule vmModule;
-		if ((vmModule = Owner as VmModule) == null)
+		SevModule sevModule;
+		if ((sevModule = Owner as SevModule) == null)
 		{
 			return;
 		}
 		List<string> list = new List<string>();
 		string key = "ObjectExternInfos_" + Name;
-		byte[] array = vmModule.UserData[key];
+		byte[] array = sevModule.UserData[key];
 		if (array != null)
 		{
 			list = (from p in StringUtil.UTF8GetString(array).Split(';')
@@ -222,48 +222,48 @@ public class DynamicObject : Object, IObjectCollection
 				select p).ToList();
 			list.ForEach((string p) =>
 			{
-				vmModule.UserData[p + "_" + Name] = null;
+				sevModule.UserData[p + "_" + Name] = null;
 			});
-			vmModule.UserData[key] = null;
+			sevModule.UserData[key] = null;
 		}
 	}
 
 	public void SaveExternInfo(string key, string value)
 	{
-		if (!(Owner is VmModule vmModule))
+		if (!(Owner is SevModule sevModule))
 		{
 			return;
 		}
 		string key2 = key + "_" + Name;
 		List<string> list = new List<string>();
 		string key3 = "ObjectExternInfos_" + Name;
-		byte[] array = vmModule.UserData[key3];
+		byte[] array = sevModule.UserData[key3];
 		if (array != null)
 		{
 			list = StringUtil.UTF8GetString(array).Split(';').ToList();
 		}
-		vmModule.UserData[key2] = ((value == null) ? null : StringUtil.UTF8GetBytesPadZero(value));
+		sevModule.UserData[key2] = ((value == null) ? null : StringUtil.UTF8GetBytesPadZero(value));
 		if (value == null)
 		{
 			if (list.Contains(key))
 			{
 				list.Remove(key);
-				vmModule.UserData[key3] = StringUtil.UTF8GetBytesPadZero(string.Join(";", list));
+				sevModule.UserData[key3] = StringUtil.UTF8GetBytesPadZero(string.Join(";", list));
 			}
 		}
 		else if (!list.Contains(key))
 		{
 			list.Add(key);
-			vmModule.UserData[key3] = StringUtil.UTF8GetBytesPadZero(string.Join(";", list));
+			sevModule.UserData[key3] = StringUtil.UTF8GetBytesPadZero(string.Join(";", list));
 		}
 	}
 
 	public string LoadExternInfo(string key)
 	{
-		if (Owner is VmModule vmModule)
+		if (Owner is SevModule sevModule)
 		{
 			string key2 = key + "_" + Name;
-			byte[] array = vmModule.UserData[key2];
+			byte[] array = sevModule.UserData[key2];
 			if (array != null)
 			{
 				return StringUtil.UTF8GetString(array);

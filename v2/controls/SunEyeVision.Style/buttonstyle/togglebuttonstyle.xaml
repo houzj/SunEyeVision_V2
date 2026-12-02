@@ -1102,7 +1102,7 @@
       </Setter.Value>
     </Setter>
   </Style>
-  <Style x:Key="DisPlayVMToggleButton" TargetType="{x:Type ToggleButton}">
+  <Style x:Key="DisPlaySevToggleButton" TargetType="{x:Type ToggleButton}">
     <Setter Property="FrameworkElement.Cursor" Value="Hand" />
     <Setter Property="HorizontalContentAlignment" Value="Center" />
     <Setter Property="VerticalContentAlignment" Value="Center" />
@@ -1115,12 +1115,12 @@
               <ColumnDefinition Width="auto" />
               <ColumnDefinition />
             </Grid.ColumnDefinitions>
-            <Image Name="icon" Stretch="None" Source="/SunEyeVision.Style;component/Resources/ic_topbar_VM-see_normal.png" HorizontalAlignment="{TemplateBinding Control.HorizontalContentAlignment}" SnapsToDevicePixels="{TemplateBinding UIElement.SnapsToDevicePixels}" VerticalAlignment="{TemplateBinding Control.VerticalContentAlignment}" />
+            <Image Name="icon" Stretch="None" Source="/SunEyeVision.Style;component/Resources/ic_topbar_sev-see_normal.png" HorizontalAlignment="{TemplateBinding Control.HorizontalContentAlignment}" SnapsToDevicePixels="{TemplateBinding UIElement.SnapsToDevicePixels}" VerticalAlignment="{TemplateBinding Control.VerticalContentAlignment}" />
             <ContentPresenter Name="contentPresenter" Grid.Column="1" Focusable="False" HorizontalAlignment="Left" Margin="{TemplateBinding Control.Padding}" RecognizesAccessKey="True" SnapsToDevicePixels="{TemplateBinding UIElement.SnapsToDevicePixels}" VerticalAlignment="{TemplateBinding Control.VerticalContentAlignment}" />
           </Grid>
           <ControlTemplate.Triggers>
             <Trigger Property="ToggleButton.IsChecked" Value="true">
-              <Setter TargetName="icon" Property="Image.Source" Value="/SunEyeVision.Style;component/Resources/ic_topbar_VM-see_normal.png" />
+              <Setter TargetName="icon" Property="Image.Source" Value="/SunEyeVision.Style;component/Resources/ic_topbar_sev-see_normal.png" />
             </Trigger>
           </ControlTemplate.Triggers>
         </ControlTemplate>

@@ -343,12 +343,12 @@ public class EnumerationCommunication : NameValueItem
 	{
 		MyItemState = ItemState.Normal;
 		string text = string.Empty;
-		VmModule vmModule = GetVmModule();
+		SevModule sevModule = GetSevModule();
 		try
 		{
-			if (vmModule != null)
+			if (sevModule != null)
 			{
-				text = vmModule.Params[Name];
+				text = sevModule.Params[Name];
 			}
 			string text2 = text;
 			string value = Value;
@@ -412,16 +412,16 @@ public class EnumerationCommunication : NameValueItem
 			}
 			if (CurValueA > 0 && GetTopBaseNode() is AlgorithmTabRoot)
 			{
-				VmModule vmModule = GetVmModule();
-				if (vmModule != null && !(vmModule.StrModuleName != "ReadDatasModule"))
+				SevModule sevModule = GetSevModule();
+				if (sevModule != null && !(sevModule.StrModuleName != "ReadDatasModule"))
 				{
-					VmIOCollection outputs = vmModule.Outputs;
+					SevIOCollection outputs = sevModule.Outputs;
 					if (outputs != null)
 					{
-						VmIO vmIO = outputs.FirstOrDefault((VmIO p) => p?.CustomVisibleA ?? false);
-						if (vmIO != null)
+						SevIO sevIO = outputs.FirstOrDefault((SevIO p) => p?.CustomVisibleA ?? false);
+						if (sevIO != null)
 						{
-							vmIO.TypeName = "string";
+							sevIO.TypeName = "string";
 						}
 					}
 				}

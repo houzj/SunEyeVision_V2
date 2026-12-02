@@ -9,25 +9,25 @@ namespace SunEyeVision.UIHelper.Extern;
 
 public class ShowMessage
 {
-	public static void ShowVmExceptionMessage(ISevException vmException)
+	public static void ShowSevExceptionMessage(ISevException sevException)
 	{
-		ShowVmExceptionMessage(vmException, 0u);
+		ShowSevExceptionMessage(sevException, 0u);
 	}
 
-	public static void ShowVmExceptionMessage(ISevException vmException, uint autoTimes)
+	public static void ShowSevExceptionMessage(ISevException sevException, uint autoTimes)
 	{
-		LogHelper.Error("(ShowVmExceptionMessage)" + AppLocalizationService.GetLang("errCode:") + " " + vmException.errorCode.ToString("X"));
-		if (vmException.errorCode == 0)
+		LogHelper.Error("(ShowVmExceptionMessage)" + AppLocalizationService.GetLang("errCode:") + " " + sevException.errorCode.ToString("X"));
+		if (sevException.errorCode == 0)
 		{
-			SevMessageBox.Show(AppLocalizationService.GetLang(vmException.Message), MessageIcons.Error);
+			SevMessageBox.Show(AppLocalizationService.GetLang(sevException.Message), MessageIcons.Error);
 		}
 		else if (autoTimes != 0)
 		{
-			SevMessageBox.Show(AppLocalizationService.GetLang("errCode:") + " " + vmException.errorCode.ToString("X") + Environment.NewLine + AppLocalizationService.GetLang("errInfo:") + " " + AppLocalizationService.GetLang(ErrorCodeInfo.GetErrorInfo(vmException.errorCode)), MessageIcons.Error, MessageButtons.NoButton, autoTimes);
+			SevMessageBox.Show(AppLocalizationService.GetLang("errCode:") + " " + sevException.errorCode.ToString("X") + Environment.NewLine + AppLocalizationService.GetLang("errInfo:") + " " + AppLocalizationService.GetLang(ErrorCodeInfo.GetErrorInfo(sevException.errorCode)), MessageIcons.Error, MessageButtons.NoButton, autoTimes);
 		}
 		else
 		{
-			SevMessageBox.Show(AppLocalizationService.GetLang("errCode:") + " " + vmException.errorCode.ToString("X") + Environment.NewLine + AppLocalizationService.GetLang("errInfo:") + " " + AppLocalizationService.GetLang(ErrorCodeInfo.GetErrorInfo(vmException.errorCode)), MessageIcons.Error);
+			SevMessageBox.Show(AppLocalizationService.GetLang("errCode:") + " " + sevException.errorCode.ToString("X") + Environment.NewLine + AppLocalizationService.GetLang("errInfo:") + " " + AppLocalizationService.GetLang(ErrorCodeInfo.GetErrorInfo(sevException.errorCode)), MessageIcons.Error);
 		}
 	}
 }

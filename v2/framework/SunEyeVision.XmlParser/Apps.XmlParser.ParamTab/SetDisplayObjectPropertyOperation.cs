@@ -23,9 +23,9 @@ public class SetDisplayObjectPropertyOperation : IOperation
 	{
 	}
 
-	public void SetDisplayObjectProperty(IVmModule node, string objectName, string propertyName, object value)
+	public void SetDisplayObjectProperty(ISevModule node, string objectName, string propertyName, object value)
 	{
-		if (node != null && VmSolution.Instance[(node as IVmFullPath).FullPath + ".[Display]"] is ParamRoot paramRoot)
+		if (node != null && SevSolution.Instance[(node as ISevFullPath).FullPath + ".[Display]"] is ParamRoot paramRoot)
 		{
 			paramRoot.GetDisplayList().OfType<Object>().Single((Object p) => p.NameA == objectName)?.SetPropertyValueByName(propertyName + "A", value);
 		}

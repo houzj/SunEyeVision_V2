@@ -490,12 +490,12 @@ public class MultiLineROI : ROIControlBase
 
 	private int GetIndex(PolygonPoint curPoint)
 	{
-		SevMultiLineRoiParameter hikMultiLineRoiParameter = DataContext as SevMultiLineRoiParameter;
+		SevMultiLineRoiParameter sevMultiLineRoiParameter = DataContext as SevMultiLineRoiParameter;
 		Dictionary<int, Tuple<PolygonPoint, PolygonPoint>> dictionary = new Dictionary<int, Tuple<PolygonPoint, PolygonPoint>>();
 		Dictionary<int, double> dictionary2 = new Dictionary<int, double>();
-		for (int i = 0; i < hikMultiLineRoiParameter.PolygonPoints.Count - 1; i++)
+		for (int i = 0; i < sevMultiLineRoiParameter.PolygonPoints.Count - 1; i++)
 		{
-			dictionary.Add(i + 1, new Tuple<PolygonPoint, PolygonPoint>(hikMultiLineRoiParameter.PolygonPoints[i], hikMultiLineRoiParameter.PolygonPoints[i + 1]));
+			dictionary.Add(i + 1, new Tuple<PolygonPoint, PolygonPoint>(sevMultiLineRoiParameter.PolygonPoints[i], sevMultiLineRoiParameter.PolygonPoints[i + 1]));
 		}
 		foreach (KeyValuePair<int, Tuple<PolygonPoint, PolygonPoint>> item in dictionary)
 		{

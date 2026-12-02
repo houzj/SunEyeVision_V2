@@ -8352,7 +8352,7 @@ public class ImvsSdkDefine
 		/// <summary>
 		/// ch: SVM分类算法的惩罚因子参数错误
 		/// </summary>
-		MVALG_STS_ERR_MVBOCR_PARAM_SVM_C_VALUE = 269500461,
+		MVALG_STS_ERR_MVBOCR_PARAM_SSev_C_VALUE = 269500461,
 		/// <summary>
 		/// ch: 字符识别合格阈值参数错误
 		/// </summary>
@@ -13423,7 +13423,7 @@ public class ImvsSdkDefine
 	/// <summary>
 	/// CH: 流程包含在方案的界面文件中  | EN: The procedure is contained within interface file of solution
 	/// </summary>
-	public const int IMVS_EC_PROCESS_IN_VMFILE_SOL = -536870104;
+	public const int IMVS_EC_PROCESS_IN_SevFILE_SOL = -536870104;
 
 	/// <summary>
 	/// CH: 正在导出流程 | EN: Exporting procedure
@@ -13797,7 +13797,7 @@ public class ImvsSdkDefine
 	/// <summary>
 	/// CH: 程序在虚拟机运行 | EN: The program is running in a virtual machine
 	/// </summary>
-	public const int IMVS_EC_ENCRYPT_SOFT_VM_DETECTED = -536869107;
+	public const int IMVS_EC_ENCRYPT_SOFT_Sev_DETECTED = -536869107;
 
 	/// <summary>
 	/// CH: 功能未找到 | EN: Feature not found
@@ -14862,16 +14862,16 @@ public class ImvsSdkDefine
 	internal static IntPtr GetByteFromMemoryAddress(string memoryAddress, out int lenth)
 	{
 		byte[] byteData = null;
-		return MemoryHelper.VMReadFromMemory(memoryAddress, 16, out lenth, ref byteData);
+		return MemoryHelper.SevReadFromMemory(memoryAddress, 16, out lenth, ref byteData);
 	}
 
 	internal static IntPtr GetByteFromMemoryAddress(string memoryAddress, out int lenth, ref byte[] byteData, bool bUseMemPool = true)
 	{
-		return MemoryHelper.VMReadFromMemory(memoryAddress, 16, out lenth, ref byteData, bUseMemPool);
+		return MemoryHelper.SevReadFromMemory(memoryAddress, 16, out lenth, ref byteData, bUseMemPool);
 	}
 
 	internal static IntPtr GetByteFromMemoryIntptr(IntPtr memoryPtr, int size, ref bool isExcOccur, bool bUseMemPool = true)
 	{
-		return MemoryHelper.VMReadFromMemoryPtr(memoryPtr, size, ref isExcOccur, bUseMemPool);
+		return MemoryHelper.SevReadFromMemoryPtr(memoryPtr, size, ref isExcOccur, bUseMemPool);
 	}
 }

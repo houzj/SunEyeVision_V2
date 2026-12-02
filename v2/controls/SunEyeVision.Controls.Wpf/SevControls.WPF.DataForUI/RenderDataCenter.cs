@@ -111,7 +111,7 @@ public class RenderDataCenter
 		}
 		else
 		{
-			string text = (obj.Owner as IVmModule).Name + "." + AppLocalizationService.GetLang(obj.Name);
+			string text = (obj.Owner as ISevModule).Name + "." + AppLocalizationService.GetLang(obj.Name);
 			if (CheckImagesName != null && CheckImagesName.Contains(text))
 			{
 				if (store.ContainsKey(text))

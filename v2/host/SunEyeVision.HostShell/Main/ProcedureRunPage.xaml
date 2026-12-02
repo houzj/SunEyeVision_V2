@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<Page x:Class="SunEyeVision.HostShell.Main.ProcedureRunPage" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:d="http://schemas.microsoft.com/expression/blend/2008" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" xmlns:hikcontrols="clr-namespace:SunEyeVision.Controls;assembly=SunEyeVision.Controls" xmlns:PCImage="clr-namespace:SunEyeVision.PcUi.ListView;assembly=SunEyeVision.PcUi" xmlns:Lang="clr-namespace:SunEyeVision.Localization;assembly=SunEyeVision.Localization" xmlns:localUI="clr-namespace:SunEyeVision.HostShell.Main" Title="RunStrategyPage">
+<Page x:Class="SunEyeVision.HostShell.Main.ProcedureRunPage" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:d="http://schemas.microsoft.com/expression/blend/2008" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" xmlns:sevcontrols="clr-namespace:SunEyeVision.Controls;assembly=SunEyeVision.Controls" xmlns:PCImage="clr-namespace:SunEyeVision.PcUi.ListView;assembly=SunEyeVision.PcUi" xmlns:Lang="clr-namespace:SunEyeVision.Localization;assembly=SunEyeVision.Localization" xmlns:localUI="clr-namespace:SunEyeVision.HostShell.Main" Title="RunStrategyPage">
   <FrameworkElement.Resources>
     <ResourceDictionary>
       <ResourceDictionary.MergedDictionaries>
@@ -78,15 +78,15 @@
         <Setter Property="Template">
           <Setter.Value>
             <ControlTemplate TargetType="{x:Type TabItem}">
-              <hikcontrols:FouerColorBorder Name="Bd" Margin="2,0,4,0" CornerRadius="2" Width="107" Background="#00FFFFFF" BorderBrush="#00FFFFFF" BorderThickness="0,0,0,1" Padding="{TemplateBinding Control.Padding}">
+              <sevcontrols:FouerColorBorder Name="Bd" Margin="2,0,4,0" CornerRadius="2" Width="107" Background="#00FFFFFF" BorderBrush="#00FFFFFF" BorderThickness="0,0,0,1" Padding="{TemplateBinding Control.Padding}">
                 <Grid Height="32">
                   <ContentPresenter Name="PART_Header" VerticalAlignment="Center" HorizontalAlignment="Stretch" ContentSource="Header" />
                 </Grid>
-              </hikcontrols:FouerColorBorder>
+              </sevcontrols:FouerColorBorder>
               <ControlTemplate.Triggers>
                 <Trigger Property="TabItem.IsSelected" Value="True">
                   <Setter TargetName="Bd" Property="Border.Background" Value="#E2E0E0" />
-                  <Setter TargetName="Bd" Value="{DynamicResource Col_Theme}" Property="hikcontrols:FouerColorBorder.BottomBorderBrush" />
+                  <Setter TargetName="Bd" Value="{DynamicResource Col_Theme}" Property="sevcontrols:FouerColorBorder.BottomBorderBrush" />
                   <Setter Property="Foreground" Value="#4D4D4D" />
                 </Trigger>
                 <Trigger SourceName="Bd" Property="UIElement.IsMouseOver" Value="True">

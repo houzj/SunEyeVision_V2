@@ -37,42 +37,42 @@ public class GetSelectedCombinationOperation : IOperation
 		{
 			return;
 		}
-		VmModule vmModule = null;
+		SevModule sevModule = null;
 		object topBaseNode = parentNode.GetTopBaseNode();
 		if (topBaseNode is AlgorithmTabRoot algorithmTabRoot)
 		{
-			vmModule = algorithmTabRoot.Owner as VmModule;
+			sevModule = algorithmTabRoot.Owner as SevModule;
 		}
-		if (vmModule == null)
+		if (sevModule == null)
 		{
 		}
-		if (vmModule == null)
+		if (sevModule == null)
 		{
 			return;
 		}
 		try
 		{
-			VmIO vmIO = null;
+			SevIO sevIO = null;
 			if (num == 0)
 			{
-				vmIO = vmModule.GetInputIOWithLeafByName(text);
-				if (vmIO == null && topBaseNode is SubAlgorithmTabRoot subAlgorithmTabRoot)
+				sevIO = sevModule.GetInputIOWithLeafByName(text);
+				if (sevIO == null && topBaseNode is SubAlgorithmTabRoot subAlgorithmTabRoot)
 				{
-					vmIO = vmModule.GetInputIOWithLeafByName(AppLocalizationService.UnDoTranslate(text + "_" + subAlgorithmTabRoot.HashCode));
+					sevIO = sevModule.GetInputIOWithLeafByName(AppLocalizationService.UnDoTranslate(text + "_" + subAlgorithmTabRoot.HashCode));
 				}
-				if (vmIO == null)
+				if (sevIO == null)
 				{
-					vmIO = vmModule.GetOutputIOWithLeafByName(text);
+					sevIO = sevModule.GetOutputIOWithLeafByName(text);
 				}
 			}
 			if (parentNode is ButtonSelecter buttonSelecter)
 			{
 				buttonSelecter.ReadOnlyA = false;
 			}
-			string subscriptionInfo = vmIO.SubscriptionInfo;
+			string subscriptionInfo = sevIO.SubscriptionInfo;
 			if (string.IsNullOrEmpty(subscriptionInfo))
 			{
-				subscriptionInfo = vmIO.GetSubscriptionInfo();
+				subscriptionInfo = sevIO.GetSubscriptionInfo();
 				if (!string.IsNullOrEmpty(subscriptionInfo) && parentNode is ButtonSelecter buttonSelecter2)
 				{
 					buttonSelecter2.ReadOnlyA = true;

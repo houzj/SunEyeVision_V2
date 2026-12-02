@@ -16,7 +16,7 @@ public class ROISelecterHolder : FrameworkElement
 {
 	public static readonly DependencyProperty RoiChangedCommandProperty = DependencyProperty.Register("RoiChangedCommand", typeof(DelegateCommand<object>), typeof(ROISelecterHolder), new PropertyMetadata(null));
 
-	public static readonly DependencyProperty ROIListOfHikImageViewProperty = DependencyProperty.Register("ROIListOfHikImageView", typeof(IList), typeof(ROISelecterHolder), new PropertyMetadata(null, OnROIListOfHikImageViewChanged));
+	public static readonly DependencyProperty ROIListOfSevImageViewProperty = DependencyProperty.Register("ROIListOfHikImageView", typeof(IList), typeof(ROISelecterHolder), new PropertyMetadata(null, OnROIListOfSevImageViewChanged));
 
 	private static bool roiListImageFlag;
 
@@ -45,15 +45,15 @@ public class ROISelecterHolder : FrameworkElement
 		}
 	}
 
-	public IList ROIListOfHikImageView
+	public IList ROIListOfSevImageView
 	{
 		get
 		{
-			return (IList)GetValue(ROIListOfHikImageViewProperty);
+			return (IList)GetValue(ROIListOfSevImageViewProperty);
 		}
 		set
 		{
-			SetValue(ROIListOfHikImageViewProperty, value);
+			SetValue(ROIListOfSevImageViewProperty, value);
 		}
 	}
 
@@ -83,26 +83,26 @@ public class ROISelecterHolder : FrameworkElement
 		}
 	}
 
-	private static void OnROIListOfHikImageViewChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
+	private static void OnROIListOfSevImageViewChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
 	{
 		ROISelecterHolder rOISelecterHolder = (ROISelecterHolder)d;
 		IList list = e.OldValue as IList;
 		IList list2 = e.NewValue as IList;
 		if (list != null)
 		{
-			CollectionChangedEventManager.RemoveHandler(e.OldValue as INotifyCollectionChanged, rOISelecterHolder.ROIListOfHikImageView_CollectionChanged);
+			CollectionChangedEventManager.RemoveHandler(e.OldValue as INotifyCollectionChanged, rOISelecterHolder.ROIListOfSevImageView_CollectionChanged);
 			foreach (object item in list)
 			{
-				rOISelecterHolder.ROIListOfHikImageView.Remove(item);
+				rOISelecterHolder.ROIListOfSevImageView.Remove(item);
 			}
 		}
 		if (list2 != null)
 		{
-			CollectionChangedEventManager.AddHandler(list2 as INotifyCollectionChanged, rOISelecterHolder.ROIListOfHikImageView_CollectionChanged);
+			CollectionChangedEventManager.AddHandler(list2 as INotifyCollectionChanged, rOISelecterHolder.ROIListOfSevImageView_CollectionChanged);
 		}
 	}
 
-	private void ROIListOfHikImageView_CollectionChanged(object sender, NotifyCollectionChangedEventArgs e)
+	private void ROIListOfSevImageView_CollectionChanged(object sender, NotifyCollectionChangedEventArgs e)
 	{
 		if (roiListFlag)
 		{
@@ -138,7 +138,7 @@ public class ROISelecterHolder : FrameworkElement
 			CollectionChangedEventManager.RemoveHandler(e.OldValue as INotifyCollectionChanged, rOISelecterHolder.RoiList_CollectionChanged);
 			foreach (object item in list)
 			{
-				rOISelecterHolder.ROIListOfHikImageView.Remove(item);
+				rOISelecterHolder.ROIListOfSevImageView.Remove(item);
 			}
 		}
 		if (list2 != null)
@@ -152,9 +152,9 @@ public class ROISelecterHolder : FrameworkElement
 	{
 		foreach (object item in items)
 		{
-			if (!ROIListOfHikImageView.Contains(item))
+			if (!ROIListOfSevImageView.Contains(item))
 			{
-				ROIListOfHikImageView.Add(item);
+				ROIListOfSevImageView.Add(item);
 			}
 			ROIListHolder.Add(item);
 		}
@@ -175,7 +175,7 @@ public class ROISelecterHolder : FrameworkElement
 		case NotifyCollectionChangedAction.Reset:
 			foreach (object item in ROIListHolder)
 			{
-				ROIListOfHikImageView.Remove(item);
+				ROIListOfSevImageView.Remove(item);
 			}
 			ROIListHolder.Clear();
 			break;

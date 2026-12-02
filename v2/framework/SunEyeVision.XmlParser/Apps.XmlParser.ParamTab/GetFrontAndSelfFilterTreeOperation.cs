@@ -32,8 +32,8 @@ public class GetFrontAndSelfFilterTreeOperation : IOperation
 		{
 			return;
 		}
-		VmModule vmModule = (baseNode as IOwner).Owner as VmModule;
-		IList frontFilterTree = vmModule.GetFrontFilterTree((VmModule p) => true, "Output", ExtraParams, IsIncludeSelf: true, IsIncludeInside: true, IsNeedNull: false, IsGlobalVar: false);
+		SevModule sevModule = (baseNode as IOwner).Owner as SevModule;
+		IList frontFilterTree = sevModule.GetFrontFilterTree((SevModule p) => true, "Output", ExtraParams, IsIncludeSelf: true, IsIncludeInside: true, IsNeedNull: false, IsGlobalVar: false);
 		try
 		{
 			parentNode.SetPropertyValueByNameNotrigger(TargetName + "A", frontFilterTree);

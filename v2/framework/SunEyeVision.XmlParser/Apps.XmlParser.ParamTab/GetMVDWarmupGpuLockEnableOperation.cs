@@ -41,13 +41,13 @@ public class GetMVDWarmupGpuLockEnableOperation : IOperation
 			num = ServerSDKManager.serverSDKManager.mSolutionManager.GetGlobalConfig(nModuleID, strName, ref strValue);
 			if (num != 0)
 			{
-				VmException ex = new VmException(num);
+				SevCoreException ex = new SevCoreException(num);
 				throw ex;
 			}
 		}
 		catch (Exception ex2)
 		{
-			if (ex2 is VmException ex3)
+			if (ex2 is SevCoreException ex3)
 			{
 				SevMessageBox.Show(ErrorCodeInfo.GetErrorInfo(ex3.errorCode), MessageIcons.Error);
 				LogHelper.Error("GetMVDWarmupGpuEnable is error:" + ex3.errorMessage);

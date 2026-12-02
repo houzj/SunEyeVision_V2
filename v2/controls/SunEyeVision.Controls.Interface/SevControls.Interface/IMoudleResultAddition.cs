@@ -20,7 +20,7 @@ public interface IMoudleResultAddition
 
 	object SilderRangeRow { get; }
 
-	void ModuleSourceChangedOut(IVmModule module);
+	void ModuleSourceChangedOut(ISevModule module);
 
 	void OnRelatedIOChanged();
 
@@ -42,7 +42,7 @@ public interface IMoudleResultAddition
 
 	void SetLaser3DViewDeinit();
 
-	double GetRangeRowInfo(IVmModule module);
+	double GetRangeRowInfo(ISevModule module);
 
 	void SetImageDataSource(object image);
 

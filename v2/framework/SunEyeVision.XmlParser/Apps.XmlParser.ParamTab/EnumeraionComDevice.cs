@@ -157,12 +157,12 @@ public class EnumeraionComDevice : NameValueItem
 	{
 		MyItemState = ItemState.Normal;
 		string text = string.Empty;
-		VmModule vmModule = GetVmModule();
+		SevModule sevModule = GetSevModule();
 		try
 		{
-			if (vmModule != null)
+			if (sevModule != null)
 			{
-				text = vmModule.Params[Name];
+				text = sevModule.Params[Name];
 			}
 			string text2 = text;
 			string value = Value;

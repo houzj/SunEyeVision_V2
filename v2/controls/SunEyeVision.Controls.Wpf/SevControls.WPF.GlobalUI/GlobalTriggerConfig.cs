@@ -92,7 +92,7 @@ public class GlobalTriggerConfig : NameValueItem, ITriggerConfig, IDecorate
 	{
 		get
 		{
-			byte[] array = (DecorateSource as IVmModule)?.UserData["eventSelect"];
+			byte[] array = (DecorateSource as ISevModule)?.UserData["eventSelect"];
 			if (array != null)
 			{
 				string s = SunEyeVision.PlatformSDKCS.StringUtil.UTF8GetString(array);
@@ -105,9 +105,9 @@ public class GlobalTriggerConfig : NameValueItem, ITriggerConfig, IDecorate
 			if (_eventSelected != value)
 			{
 				_eventSelected = value;
-				if (DecorateSource is IVmModule vmModule && vmModule != null)
+				if (DecorateSource is ISevModule sevModule && sevModule != null)
 				{
-					vmModule.UserData["eventSelect"] = SunEyeVision.PlatformSDKCS.StringUtil.UTF8GetBytesPadZero(_eventSelected.ToString());
+					sevModule.UserData["eventSelect"] = SunEyeVision.PlatformSDKCS.StringUtil.UTF8GetBytesPadZero(_eventSelected.ToString());
 				}
 			}
 		}
@@ -284,8 +284,8 @@ public class GlobalTriggerConfig : NameValueItem, ITriggerConfig, IDecorate
 	{
 		if (AllReceiveList == null)
 		{
-			VmModule vmModule = VmSolution.Instance.Modules.FirstOrDefault((VmModule x) => x.ID == 11000);
-			if (vmModule == null)
+			SevModule sevModule = SevSolution.Instance.Modules.FirstOrDefault((SevModule x) => x.ID == 11000);
+			if (sevModule == null)
 			{
 				return null;
 			}
@@ -311,12 +311,12 @@ public class GlobalTriggerConfig : NameValueItem, ITriggerConfig, IDecorate
 		try
 		{
 			_isLoading = true;
-			string s = (DecorateSource as VmModule).Params["TriggerEventSize"];
+			string s = (DecorateSource as SevModule).Params["TriggerEventSize"];
 			int result = -1;
 			int.TryParse(s, out result);
 			for (int i = 0; i < result; i++)
 			{
-				byte[] valueByte = ((IUserBytesData)(DecorateSource as VmModule).Params)["TriggerEventInfo-" + i];
+				byte[] valueByte = ((IUserBytesData)(DecorateSource as SevModule).Params)["TriggerEventInfo-" + i];
 				ComTriggerItem triggerItem = GetTriggerItem(valueByte, isEventTri: true);
 				if (triggerItem != null)
 				{
@@ -326,12 +326,12 @@ public class GlobalTriggerConfig : NameValueItem, ITriggerConfig, IDecorate
 					WeakEventManager<GlobalTriggerEventItem, PropertyChangedEventArgs>.AddHandler((GlobalTriggerEventItem)triggerItem, "PropertyChanged", ValueChanged);
 				}
 			}
-			s = (DecorateSource as VmModule).Params["TriggerStringSize"];
+			s = (DecorateSource as SevModule).Params["TriggerStringSize"];
 			int result2 = -1;
 			int.TryParse(s, out result2);
 			for (int i = 0; i < result2; i++)
 			{
-				byte[] valueByte2 = ((IUserBytesData)(DecorateSource as VmModule).Params)["TriggerStringInfo-" + i];
+				byte[] valueByte2 = ((IUserBytesData)(DecorateSource as SevModule).Params)["TriggerStringInfo-" + i];
 				ComTriggerItem triggerItem2 = GetTriggerItem(valueByte2, isEventTri: false);
 				if (triggerItem2 != null)
 				{
@@ -341,13 +341,13 @@ public class GlobalTriggerConfig : NameValueItem, ITriggerConfig, IDecorate
 					WeakEventManager<GlobalTriggerStrItem, PropertyChangedEventArgs>.AddHandler((GlobalTriggerStrItem)triggerItem2, "PropertyChanged", ValueChanged);
 				}
 			}
-			string s2 = ((IUserStringData)(DecorateSource as VmModule).Params)["TriggerEventMaxNum"];
+			string s2 = ((IUserStringData)(DecorateSource as SevModule).Params)["TriggerEventMaxNum"];
 			int result3 = 0;
 			if (int.TryParse(s2, out result3))
 			{
 				MaxTriEventItemCount = result3;
 			}
-			s2 = ((IUserStringData)(DecorateSource as VmModule).Params)["TriggerStringMaxNum"];
+			s2 = ((IUserStringData)(DecorateSource as SevModule).Params)["TriggerStringMaxNum"];
 			result3 = 0;
 			if (int.TryParse(s2, out result3))
 			{
@@ -362,9 +362,9 @@ public class GlobalTriggerConfig : NameValueItem, ITriggerConfig, IDecorate
 		return 0;
 	}
 
-	private IVmModule getModuleById(int id)
+	private ISevModule getModuleById(int id)
 	{
-		VmModule moduleByID = VmSolution.Instance.GetModuleByID((uint)id);
+		SevModule moduleByID = SevSolution.Instance.GetModuleByID((uint)id);
 		if (moduleByID != null)
 		{
 			return moduleByID;
@@ -618,10 +618,10 @@ public class GlobalTriggerConfig : NameValueItem, ITriggerConfig, IDecorate
 			switch (action)
 			{
 			case ActionType.Add:
-				(DecorateSource as VmModule).Params[flag ? "AddTriggerEvent" : "AddTriggerString"] = "true";
+				(DecorateSource as SevModule).Params[flag ? "AddTriggerEvent" : "AddTriggerString"] = "true";
 				break;
 			case ActionType.Delete:
-				(DecorateSource as VmModule).Params[flag ? "DeleteTriggerEvent" : "DeleteTriggerString"] = (item.Index - 1).ToString();
+				(DecorateSource as SevModule).Params[flag ? "DeleteTriggerEvent" : "DeleteTriggerString"] = (item.Index - 1).ToString();
 				break;
 			case ActionType.Modify:
 			{
@@ -631,7 +631,7 @@ public class GlobalTriggerConfig : NameValueItem, ITriggerConfig, IDecorate
 					string key = (flag ? "ModifyTriggerEvent-" : "ModifyTriggerString-") + (item.Index - 1);
 					try
 					{
-						((IUserBytesData)(DecorateSource as VmModule).Params)[key] = array;
+						((IUserBytesData)(DecorateSource as SevModule).Params)[key] = array;
 					}
 					catch (Exception ex)
 					{
@@ -645,7 +645,7 @@ public class GlobalTriggerConfig : NameValueItem, ITriggerConfig, IDecorate
 		}
 		catch (Exception ex2)
 		{
-			if (ex2 is VmException ex3)
+			if (ex2 is SevCoreException ex3)
 			{
 				LogHelper.Error("下发数据错误," + ex3.errorMessage);
 			}

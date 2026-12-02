@@ -131,21 +131,21 @@ public class ProcessManager
 		{
 			mProcedureNormalFlag[i] = 1u;
 		}
-		CVmObjectBase.OnProcessRegisterCallBack += GetProcessRegisterCallBackInfo;
-		CVmObjectBase.OnWorkStatusCallBack += GetWorkStatusCallBackInfo;
-		CVmObjectBase.OnProcessImportUiDataCallBack += GetProcessImportUiDataCallBackInfo;
-		CVmObjectBase.OnProcessExportBeginCallBack += GetProcessExportBeginCallBackInfo;
-		CVmObjectBase.OnProcessExportProgressCallBack += GetProcessExportProgressCallBackInfo;
-		CVmObjectBase.OnProcessExportEndCallBack += GetProcessExportEndCallBackInfo;
-		CVmObjectBase.OnProcessImportBeginCallBack += GetProcessImportBeginCallBackInfo;
-		CVmObjectBase.OnProcessImportEndCallBack += GetProcessImportEndCallBackInfo;
-		CVmObjectBase.OnProcessImportGuidCallBack += GetProcessImportGuidCallBackInfo;
-		CVmObjectBase.OnProcessImportIgnoreGlobalVarCallBack += GetProcessImportIgnoreGlobalVarCallBackInfo;
-		CVmObjectBase.OnProcessImportInterfaceFileCallBack += GetProcessImportInterfaceFileCallBackInfo;
-		CVmObjectBase.OnProcessImportProgressCallBack += GetProcessImportProgressCallBackInfo;
-		CVmObjectBase.OnProcessExecuteStatusCallBack += GetProcessExecuteStatusCallBack;
-		CVmObjectBase.OnModuleStopRunProcessStatusCallBack += GetProcessStopRunStatusCallBack;
-		CVmObjectBase.OnModuleStartContinuouslyProcessStatusCallBack += GetPorcessContinuouslyProcessStatusCallBack;
+		CSevObjectBase.OnProcessRegisterCallBack += GetProcessRegisterCallBackInfo;
+		CSevObjectBase.OnWorkStatusCallBack += GetWorkStatusCallBackInfo;
+		CSevObjectBase.OnProcessImportUiDataCallBack += GetProcessImportUiDataCallBackInfo;
+		CSevObjectBase.OnProcessExportBeginCallBack += GetProcessExportBeginCallBackInfo;
+		CSevObjectBase.OnProcessExportProgressCallBack += GetProcessExportProgressCallBackInfo;
+		CSevObjectBase.OnProcessExportEndCallBack += GetProcessExportEndCallBackInfo;
+		CSevObjectBase.OnProcessImportBeginCallBack += GetProcessImportBeginCallBackInfo;
+		CSevObjectBase.OnProcessImportEndCallBack += GetProcessImportEndCallBackInfo;
+		CSevObjectBase.OnProcessImportGuidCallBack += GetProcessImportGuidCallBackInfo;
+		CSevObjectBase.OnProcessImportIgnoreGlobalVarCallBack += GetProcessImportIgnoreGlobalVarCallBackInfo;
+		CSevObjectBase.OnProcessImportInterfaceFileCallBack += GetProcessImportInterfaceFileCallBackInfo;
+		CSevObjectBase.OnProcessImportProgressCallBack += GetProcessImportProgressCallBackInfo;
+		CSevObjectBase.OnProcessExecuteStatusCallBack += GetProcessExecuteStatusCallBack;
+		CSevObjectBase.OnModuleStopRunProcessStatusCallBack += GetProcessStopRunStatusCallBack;
+		CSevObjectBase.OnModuleStartContinuouslyProcessStatusCallBack += GetPorcessContinuouslyProcessStatusCallBack;
 	}
 
 	private void GetProcessExecuteStatusCallBack(ImvsSdkDefine.IMVS_PROC_CONTIEXECUTE_INFO_LIST processStatusInfo)
@@ -224,16 +224,16 @@ public class ProcessManager
 		}
 		mnImportPrcErrorCode = 0;
 		mWaitImportProcessFlag = false;
-		num = ServerSDKAPI.IMVS_ImportProcess(CVmObjectBase.mhandle, strPath, strPassword, nIsIgnoreGlobal, nIdAllocateWay);
+		num = ServerSDKAPI.IMVS_ImportProcess(CSevObjectBase.mhandle, strPath, strPassword, nIsIgnoreGlobal, nIdAllocateWay);
 		if (num != 0)
 		{
-			VmException ex = new VmException(num);
+			SevCoreException ex = new SevCoreException(num);
 			throw ex;
 		}
 		SyncWaitor.Wait(ref mWaitImportProcessFlag);
 		if (mnImportPrcErrorCode != 0)
 		{
-			VmException ex2 = new VmException(mnImportPrcErrorCode);
+			SevCoreException ex2 = new SevCoreException(mnImportPrcErrorCode);
 			throw ex2;
 		}
 		return mImportProcInfo;
@@ -243,10 +243,10 @@ public class ProcessManager
 	{
 		int num = -536870657;
 		ImvsSdkDefine.IMVS_PROCESS_INFO stPrcInfo = default;
-		num = ServerSDKAPI.IMVS_AddOneProcess(CVmObjectBase.mhandle, strDisplayName, ref stPrcInfo);
+		num = ServerSDKAPI.IMVS_AddOneProcess(CSevObjectBase.mhandle, strDisplayName, ref stPrcInfo);
 		if (num != 0)
 		{
-			VmException ex = new VmException(num);
+			SevCoreException ex = new SevCoreException(num);
 			throw ex;
 		}
 		return stPrcInfo;
@@ -255,10 +255,10 @@ public class ProcessManager
 	public void DeleteOneProcess(uint nProcessId)
 	{
 		int num = -536870657;
-		num = ServerSDKAPI.IMVS_DeleteOneProcess(CVmObjectBase.mhandle, nProcessId);
+		num = ServerSDKAPI.IMVS_DeleteOneProcess(CSevObjectBase.mhandle, nProcessId);
 		if (num != 0)
 		{
-			VmException ex = new VmException(num);
+			SevCoreException ex = new SevCoreException(num);
 			throw ex;
 		}
 	}
@@ -266,10 +266,10 @@ public class ProcessManager
 	public void SetProcessName(uint nProcessID, string strProcName)
 	{
 		int num = -536870657;
-		num = ServerSDKAPI.IMVS_SetProcName(CVmObjectBase.mhandle, nProcessID, strProcName);
+		num = ServerSDKAPI.IMVS_SetProcName(CSevObjectBase.mhandle, nProcessID, strProcName);
 		if (num != 0)
 		{
-			VmException ex = new VmException(num);
+			SevCoreException ex = new SevCoreException(num);
 			throw ex;
 		}
 	}
@@ -280,14 +280,14 @@ public class ProcessManager
 		int num2 = (int)(nProcessID - 10000);
 		if (num2 < 0 || num2 >= 1000)
 		{
-			VmException ex = new VmException(-536870911);
+			SevCoreException ex = new SevCoreException(-536870911);
 			throw ex;
 		}
 		mProcessRunFlag[num2] = false;
-		num = ServerSDKAPI.IMVS_ExecuteOnce_V30(CVmObjectBase.mhandle, nProcessID, strCommand);
+		num = ServerSDKAPI.IMVS_ExecuteOnce_V30(CSevObjectBase.mhandle, nProcessID, strCommand);
 		if (num != 0)
 		{
-			VmException ex2 = new VmException(num);
+			SevCoreException ex2 = new SevCoreException(num);
 			throw ex2;
 		}
 		if (bIsWait)
@@ -299,10 +299,10 @@ public class ProcessManager
 	public void ExecuteOnceEX(uint nProcessID, string strCommand, ref uint nExecuteCount)
 	{
 		int num = -536870657;
-		num = ServerSDKAPI.IMVS_PF_ExecuteOnceEX_V30(CVmObjectBase.mhandle, nProcessID, strCommand, ref nExecuteCount);
+		num = ServerSDKAPI.IMVS_PF_ExecuteOnceEX_V30(CSevObjectBase.mhandle, nProcessID, strCommand, ref nExecuteCount);
 		if (num != 0)
 		{
-			VmException ex = new VmException(num);
+			SevCoreException ex = new SevCoreException(num);
 			throw ex;
 		}
 	}
@@ -313,7 +313,7 @@ public class ProcessManager
 		int num2 = (int)(nProcessID - 10000);
 		if (num2 < 0 || num2 >= 1000)
 		{
-			VmException ex = new VmException(-536870911);
+			SevCoreException ex = new SevCoreException(-536870911);
 			throw ex;
 		}
 		uint num3 = mProcessRunP2PIndex;
@@ -324,10 +324,10 @@ public class ProcessManager
 		}
 		mProcessRunP2PFlag[num3] = false;
 		NumOfRunP2PFlag++;
-		num = ServerSDKAPI.IMVS_ExecuteOnce_V30(CVmObjectBase.mhandle, nProcessID, num3.ToString(), bIsP2P: true);
+		num = ServerSDKAPI.IMVS_ExecuteOnce_V30(CSevObjectBase.mhandle, nProcessID, num3.ToString(), bIsP2P: true);
 		if (num != 0)
 		{
-			VmException ex2 = new VmException(num);
+			SevCoreException ex2 = new SevCoreException(num);
 			throw ex2;
 		}
 		SyncWaitor.PrecisionWait(mProcessRunP2PFlag, num3, nTimeout, bIsRespondToUI);
@@ -340,14 +340,14 @@ public class ProcessManager
 		int num2 = (int)(nProcessID - 10000);
 		if (num2 < 0 || num2 >= 1000)
 		{
-			VmException ex = new VmException(-536870911);
+			SevCoreException ex = new SevCoreException(-536870911);
 			throw ex;
 		}
 		mProcessRunFlag[num2] = false;
-		num = ServerSDKAPI.IMVS_PF_ExecuteOnceEX_V30(CVmObjectBase.mhandle, nProcessID, strCommand, ref nExecuteCount);
+		num = ServerSDKAPI.IMVS_PF_ExecuteOnceEX_V30(CSevObjectBase.mhandle, nProcessID, strCommand, ref nExecuteCount);
 		if (num != 0)
 		{
-			VmException ex2 = new VmException(num);
+			SevCoreException ex2 = new SevCoreException(num);
 			throw ex2;
 		}
 		if (bIsWait)
@@ -362,14 +362,14 @@ public class ProcessManager
 		int num2 = (int)(nProcessID - 10000);
 		if (num2 < 0 || num2 >= 1000)
 		{
-			VmException ex = new VmException(-536870911);
+			SevCoreException ex = new SevCoreException(-536870911);
 			throw ex;
 		}
 		mProcessRunFlag[num2] = false;
-		num = ServerSDKAPI.IMVS_ExecuteOnce_V30(CVmObjectBase.mhandle, nProcessID);
+		num = ServerSDKAPI.IMVS_ExecuteOnce_V30(CSevObjectBase.mhandle, nProcessID);
 		if (num != 0)
 		{
-			VmException ex2 = new VmException(num);
+			SevCoreException ex2 = new SevCoreException(num);
 			throw ex2;
 		}
 		SyncWaitor.SyncWait(ref mProcessRunFlag[num2]);
@@ -378,10 +378,10 @@ public class ProcessManager
 	public void ExecuteOnce(uint nProcessID)
 	{
 		int num = -536870657;
-		num = ServerSDKAPI.IMVS_ExecuteOnce_V30(CVmObjectBase.mhandle, nProcessID);
+		num = ServerSDKAPI.IMVS_ExecuteOnce_V30(CSevObjectBase.mhandle, nProcessID);
 		if (num != 0)
 		{
-			VmException ex = new VmException(num);
+			SevCoreException ex = new SevCoreException(num);
 			throw ex;
 		}
 	}
@@ -389,10 +389,10 @@ public class ProcessManager
 	public void ContinousRunStart(uint nProcessID)
 	{
 		int num = -536870657;
-		num = ServerSDKAPI.IMVS_ContinousRunStart_V30(CVmObjectBase.mhandle, nProcessID);
+		num = ServerSDKAPI.IMVS_ContinousRunStart_V30(CSevObjectBase.mhandle, nProcessID);
 		if (num != 0)
 		{
-			VmException ex = new VmException(num);
+			SevCoreException ex = new SevCoreException(num);
 			throw ex;
 		}
 	}
@@ -411,10 +411,10 @@ public class ProcessManager
 	public void StopExecute(uint nProcessID)
 	{
 		int num = -536870657;
-		num = ServerSDKAPI.IMVS_StopExecute_V30(CVmObjectBase.mhandle, nProcessID, 3u);
+		num = ServerSDKAPI.IMVS_StopExecute_V30(CSevObjectBase.mhandle, nProcessID, 3u);
 		if (num != 0)
 		{
-			VmException ex = new VmException(num);
+			SevCoreException ex = new SevCoreException(num);
 			throw ex;
 		}
 	}
@@ -422,10 +422,10 @@ public class ProcessManager
 	public void SetContinousRunInterval(uint nProcessID, uint nMilliSecond)
 	{
 		int num = -536870657;
-		num = ServerSDKAPI.IMVS_SetContinousRunInterval_V30(CVmObjectBase.mhandle, nProcessID, nMilliSecond);
+		num = ServerSDKAPI.IMVS_SetContinousRunInterval_V30(CSevObjectBase.mhandle, nProcessID, nMilliSecond);
 		if (num != 0)
 		{
-			VmException ex = new VmException(num);
+			SevCoreException ex = new SevCoreException(num);
 			throw ex;
 		}
 		ServerSDKManager.serverSDKManager.mModuleManager.ParamSeted = false;
@@ -434,10 +434,10 @@ public class ProcessManager
 	public void GetContinousRunInterval(uint nProcessID, ref uint nMilliSecond)
 	{
 		int num = -536870657;
-		num = ServerSDKAPI.IMVS_GetProcContinousRunInterval(CVmObjectBase.mhandle, nProcessID, ref nMilliSecond);
+		num = ServerSDKAPI.IMVS_GetProcContinousRunInterval(CSevObjectBase.mhandle, nProcessID, ref nMilliSecond);
 		if (num != 0)
 		{
-			VmException ex = new VmException(num);
+			SevCoreException ex = new SevCoreException(num);
 			throw ex;
 		}
 	}
@@ -453,12 +453,12 @@ public class ProcessManager
 		if (intPtr != IntPtr.Zero)
 		{
 			Marshal.StructureToPtr(structure, intPtr, fDeleteOld: false);
-			num = ServerSDKAPI.IMVS_GetModuleListInProcess(CVmObjectBase.mhandle, nProcessID, intPtr);
+			num = ServerSDKAPI.IMVS_GetModuleListInProcess(CSevObjectBase.mhandle, nProcessID, intPtr);
 			if (num != 0)
 			{
 				Marshal.FreeHGlobal(intPtr);
 				intPtr = IntPtr.Zero;
-				VmException ex = new VmException(num);
+				SevCoreException ex = new SevCoreException(num);
 				if (num != -536870142)
 				{
 					throw ex;
@@ -474,10 +474,10 @@ public class ProcessManager
 	public void SetUIParamValue(uint nObjectID, string strParamName, IntPtr pData, uint nDataLen, uint nRecvWaitTime = 10000u)
 	{
 		int num = -536870657;
-		num = ServerSDKAPI.IMVS_SetUIParamValue(CVmObjectBase.mhandle, nObjectID, strParamName, pData, nDataLen, nRecvWaitTime);
+		num = ServerSDKAPI.IMVS_SetUIParamValue(CSevObjectBase.mhandle, nObjectID, strParamName, pData, nDataLen, nRecvWaitTime);
 		if (num != 0)
 		{
-			VmException ex = new VmException(num);
+			SevCoreException ex = new SevCoreException(num);
 			throw ex;
 		}
 	}
@@ -492,10 +492,10 @@ public class ProcessManager
 	public void DeleteUIParamValue(uint nObjectID, string strParamName, uint nBlurDelete = 0u)
 	{
 		int num = -536870657;
-		num = ServerSDKAPI.IMVS_DeleteUIParamValue(CVmObjectBase.mhandle, nObjectID, strParamName, nBlurDelete);
+		num = ServerSDKAPI.IMVS_DeleteUIParamValue(CSevObjectBase.mhandle, nObjectID, strParamName, nBlurDelete);
 		if (num != 0)
 		{
-			VmException ex = new VmException(num);
+			SevCoreException ex = new SevCoreException(num);
 			throw ex;
 		}
 	}
@@ -503,10 +503,10 @@ public class ProcessManager
 	public void DeleteAllUIParamValue(uint nObjectID)
 	{
 		int num = -536870657;
-		num = ServerSDKAPI.IMVS_DeleteAllUIParamValue(CVmObjectBase.mhandle, nObjectID);
+		num = ServerSDKAPI.IMVS_DeleteAllUIParamValue(CSevObjectBase.mhandle, nObjectID);
 		if (num != 0)
 		{
-			VmException ex = new VmException(num);
+			SevCoreException ex = new SevCoreException(num);
 			throw ex;
 		}
 	}
@@ -518,12 +518,12 @@ public class ProcessManager
 		IntPtr intPtr = Marshal.AllocHGlobal(Marshal.SizeOf(typeof(ImvsSdkDefine.IMVS_NODE_TREE_INFO)));
 		if (intPtr != IntPtr.Zero)
 		{
-			num = ServerSDKAPI.IMVS_GetFirstLayerModuleTree(CVmObjectBase.mhandle, nObjectID, nObjectType, intPtr);
+			num = ServerSDKAPI.IMVS_GetFirstLayerModuleTree(CSevObjectBase.mhandle, nObjectID, nObjectType, intPtr);
 			if (num != 0)
 			{
 				Marshal.FreeHGlobal(intPtr);
 				intPtr = IntPtr.Zero;
-				VmException ex = new VmException(num);
+				SevCoreException ex = new SevCoreException(num);
 				throw ex;
 			}
 			ExternalCallHelper.PtrToStructure(intPtr, ref structure);
@@ -548,12 +548,12 @@ public class ProcessManager
 		IntPtr intPtr = Marshal.AllocHGlobal(Marshal.SizeOf(typeof(ImvsSdkDefine.IMVS_NODE_TREE_INFO)));
 		if (intPtr != IntPtr.Zero)
 		{
-			num = ServerSDKAPI.IMVS_GetFirstLayerModuleTree(CVmObjectBase.mhandle, nObjectID, nObjectType, intPtr);
+			num = ServerSDKAPI.IMVS_GetFirstLayerModuleTree(CSevObjectBase.mhandle, nObjectID, nObjectType, intPtr);
 			if (num != 0)
 			{
 				Marshal.FreeHGlobal(intPtr);
 				intPtr = IntPtr.Zero;
-				VmException ex = new VmException(num);
+				SevCoreException ex = new SevCoreException(num);
 				throw ex;
 			}
 			ExternalCallHelper.PtrToStructure(intPtr, ref structure);
@@ -565,10 +565,10 @@ public class ProcessManager
 	public void ReleaseUIParamData()
 	{
 		int num = -536870657;
-		num = ServerSDKAPI.IMVS_ReleaseUIParamData(CVmObjectBase.mhandle);
+		num = ServerSDKAPI.IMVS_ReleaseUIParamData(CSevObjectBase.mhandle);
 		if (num != 0)
 		{
-			VmException ex = new VmException(num);
+			SevCoreException ex = new SevCoreException(num);
 			throw ex;
 		}
 	}
@@ -579,12 +579,12 @@ public class ProcessManager
 		IntPtr intPtr = new IntPtr(0);
 		intPtr = Marshal.AllocHGlobal(Marshal.SizeOf(typeof(ImvsSdkDefine.IMVS_REPORT_MODULE_RES_INFO_LIST)));
 		Marshal.StructureToPtr(stReportModuInfoList, intPtr, fDeleteOld: true);
-		num = ServerSDKAPI.IMVS_SetReportModuleResult(CVmObjectBase.mhandle, intPtr);
+		num = ServerSDKAPI.IMVS_SetReportModuleResult(CSevObjectBase.mhandle, intPtr);
 		if (num != 0)
 		{
 			Marshal.FreeHGlobal(intPtr);
 			intPtr = IntPtr.Zero;
-			VmException ex = new VmException(num);
+			SevCoreException ex = new SevCoreException(num);
 			throw ex;
 		}
 		Marshal.FreeHGlobal(intPtr);
@@ -600,20 +600,20 @@ public class ProcessManager
 		pastModuleId.anModuleId = new uint[2064];
 		Array.Copy(nModuleId, pastModuleId.anModuleId, nModuleId.Length);
 		pastModuleId.nNum = nModuleId.Length;
-		num = ServerSDKAPI.IMVS_QueryModuleRunningState(CVmObjectBase.mhandle, ref pastModuleId, ref pQueryModuStaInfoList);
+		num = ServerSDKAPI.IMVS_QueryModuleRunningState(CSevObjectBase.mhandle, ref pastModuleId, ref pQueryModuStaInfoList);
 		if (num != 0)
 		{
-			VmException ex = new VmException(num);
+			SevCoreException ex = new SevCoreException(num);
 			throw ex;
 		}
 		if (pQueryModuStaInfoList != IntPtr.Zero)
 		{
 			ExternalCallHelper.PtrToStructureWithoutFree(pQueryModuStaInfoList, ref structure);
 			ImvsSdkDefine.IMVS_REPORT_MODULE_STATUS_INFO_LIST value = new ImvsSdkDefine.IMVS_REPORT_MODULE_STATUS_INFO_LIST(structure);
-			num = ServerSDKAPI.IMVS_ReleaseDynamicMemory(CVmObjectBase.mhandle, ImvsSdkDefine.IMVS_RELEASE_MEMORY_TYPE.RELEASE_MEMORY_STRUCT_MODU_STATUS_INFO_LIST, pQueryModuStaInfoList);
+			num = ServerSDKAPI.IMVS_ReleaseDynamicMemory(CSevObjectBase.mhandle, ImvsSdkDefine.IMVS_RELEASE_MEMORY_TYPE.RELEASE_MEMORY_STRUCT_MODU_STATUS_INFO_LIST, pQueryModuStaInfoList);
 			if (num != 0)
 			{
-				VmException ex2 = new VmException(num);
+				SevCoreException ex2 = new SevCoreException(num);
 				throw ex2;
 			}
 			pQueryModuStaInfoList = IntPtr.Zero;
@@ -658,10 +658,10 @@ public class ProcessManager
 	public void SetProcRunParam(uint nProcessID, uint nStopAction)
 	{
 		int num = -536870657;
-		num = ServerSDKAPI.IMVS_SetProcRunParam(CVmObjectBase.mhandle, nProcessID, nStopAction);
+		num = ServerSDKAPI.IMVS_SetProcRunParam(CSevObjectBase.mhandle, nProcessID, nStopAction);
 		if (num != 0)
 		{
-			VmException ex = new VmException(num);
+			SevCoreException ex = new SevCoreException(num);
 			throw ex;
 		}
 	}
@@ -669,10 +669,10 @@ public class ProcessManager
 	public void GetProcRunParam(uint nProcessID, ref uint nStopAction)
 	{
 		int num = -536870657;
-		num = ServerSDKAPI.IMVS_GetProcRunParam(CVmObjectBase.mhandle, nProcessID, ref nStopAction);
+		num = ServerSDKAPI.IMVS_GetProcRunParam(CSevObjectBase.mhandle, nProcessID, ref nStopAction);
 		if (num != 0)
 		{
-			VmException ex = new VmException(num);
+			SevCoreException ex = new SevCoreException(num);
 			throw ex;
 		}
 	}
@@ -680,10 +680,10 @@ public class ProcessManager
 	public void ShieldProcess(uint nProcessID, uint nShieldFlag)
 	{
 		int num = -536870657;
-		num = ServerSDKAPI.IMVS_ShieldProcess(CVmObjectBase.mhandle, nProcessID, nShieldFlag);
+		num = ServerSDKAPI.IMVS_ShieldProcess(CSevObjectBase.mhandle, nProcessID, nShieldFlag);
 		if (num != 0)
 		{
-			VmException ex = new VmException(num);
+			SevCoreException ex = new SevCoreException(num);
 			throw ex;
 		}
 	}
@@ -691,10 +691,10 @@ public class ProcessManager
 	public void GetProcedureShieldGlobalCtrl(uint nProcessID, ref uint nShieldFlag)
 	{
 		int num = -536870657;
-		num = ServerSDKAPI.IMVS_GetProcedureShieldGlobalCtrl(CVmObjectBase.mhandle, nProcessID, ref nShieldFlag);
+		num = ServerSDKAPI.IMVS_GetProcedureShieldGlobalCtrl(CSevObjectBase.mhandle, nProcessID, ref nShieldFlag);
 		if (num != 0)
 		{
-			VmException ex = new VmException(num);
+			SevCoreException ex = new SevCoreException(num);
 			throw ex;
 		}
 	}
@@ -702,10 +702,10 @@ public class ProcessManager
 	public void GetAllProcedureShieldState(ref uint nShieldFlag)
 	{
 		int num = -536870657;
-		num = ServerSDKAPI.IMVS_GetAllProcedureShieldState(CVmObjectBase.mhandle, ref nShieldFlag);
+		num = ServerSDKAPI.IMVS_GetAllProcedureShieldState(CSevObjectBase.mhandle, ref nShieldFlag);
 		if (num != 0)
 		{
-			VmException ex = new VmException(num);
+			SevCoreException ex = new SevCoreException(num);
 			throw ex;
 		}
 	}
@@ -713,10 +713,10 @@ public class ProcessManager
 	public void SetProcedureWaitTime(uint nProcessID, uint nWaitTime)
 	{
 		int num = -536870657;
-		num = ServerSDKAPI.IMVS_SetProcedureWaitTime(CVmObjectBase.mhandle, nProcessID, nWaitTime);
+		num = ServerSDKAPI.IMVS_SetProcedureWaitTime(CSevObjectBase.mhandle, nProcessID, nWaitTime);
 		if (num != 0)
 		{
-			VmException ex = new VmException(num);
+			SevCoreException ex = new SevCoreException(num);
 			throw ex;
 		}
 	}
@@ -725,10 +725,10 @@ public class ProcessManager
 	{
 		uint nWaitTime = 0u;
 		int num = -536870657;
-		num = ServerSDKAPI.IMVS_GetProcedureWaitTime(CVmObjectBase.mhandle, nProcessID, ref nWaitTime);
+		num = ServerSDKAPI.IMVS_GetProcedureWaitTime(CSevObjectBase.mhandle, nProcessID, ref nWaitTime);
 		if (num != 0)
 		{
-			VmException ex = new VmException(num);
+			SevCoreException ex = new SevCoreException(num);
 			throw ex;
 		}
 		return nWaitTime;
@@ -741,10 +741,10 @@ public class ProcessManager
 	public void SetGroupIO(ImvsSdkDefine.IMVS_PROCEDURE_IO_INFO_LIST stPrcIOInfoList)
 	{
 		int num = -536870657;
-		num = ServerSDKAPI.IMVS_SetProcedureIO(CVmObjectBase.mhandle, stPrcIOInfoList);
+		num = ServerSDKAPI.IMVS_SetProcedureIO(CSevObjectBase.mhandle, stPrcIOInfoList);
 		if (num != 0)
 		{
-			VmException ex = new VmException(num);
+			SevCoreException ex = new SevCoreException(num);
 			throw ex;
 		}
 	}
@@ -753,10 +753,10 @@ public class ProcessManager
 	{
 		int num = -536870657;
 		ImvsSdkDefine.IMVS_FILE_VERSION_INFO pstVersionInfo = default;
-		num = ServerSDKAPI.IMVS_GetPrcVersion(CVmObjectBase.mhandle, strPath, strPassWord, ref pstVersionInfo);
+		num = ServerSDKAPI.IMVS_GetPrcVersion(CSevObjectBase.mhandle, strPath, strPassWord, ref pstVersionInfo);
 		if (num != 0)
 		{
-			VmException ex = new VmException(num);
+			SevCoreException ex = new SevCoreException(num);
 			throw ex;
 		}
 		return pstVersionInfo.strCurrentVesionInfo;
@@ -775,12 +775,12 @@ public class ProcessManager
 	public int AddContainerRelateModule(ref ImvsSdkDefine.IMVS_CONTAINER_RELATE_MODULE_INFO pstRelateModuleInfo)
 	{
 		int num = -536870657;
-		return ServerSDKAPI.AddContainerRelateModule(CVmObjectBase.mhandle, ref pstRelateModuleInfo);
+		return ServerSDKAPI.AddContainerRelateModule(CSevObjectBase.mhandle, ref pstRelateModuleInfo);
 	}
 
 	public int GetContainerRelateModule(ref ImvsSdkDefine.IMVS_CONTAINER_RELATE_MODULE_INFO pstRelateModuleInfo)
 	{
 		int num = -536870657;
-		return ServerSDKAPI.GetContainerRelateModuleInfo(CVmObjectBase.mhandle, ref pstRelateModuleInfo);
+		return ServerSDKAPI.GetContainerRelateModuleInfo(CSevObjectBase.mhandle, ref pstRelateModuleInfo);
 	}
 }

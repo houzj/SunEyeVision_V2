@@ -295,7 +295,6 @@
     <Resource Remove="resources\guide_defect_click.png" />
     <Resource Remove="resources\guide_general.png" />
     <Resource Remove="resources\guide_general_click.png" />
-    <Resource Remove="resources\guide_logo.png" />
     <Resource Remove="resources\guide_open_click.png" />
     <Resource Remove="resources\guide_open_normal.png" />
     <Resource Remove="resources\guide_position.png" />
@@ -605,7 +604,6 @@
     <Resource Remove="resources\list_uparrow.png" />
     <Resource Remove="resources\logo.ico" />
     <Resource Remove="resources\logo.png" />
-    <Resource Remove="resources\logo_vm.png" />
     <Resource Remove="resources\menu_left_arrow.png" />
     <Resource Remove="resources\modal_fold_click.png" />
     <Resource Remove="resources\modal_fold_disable.png" />
@@ -848,7 +846,6 @@
     <Resource Include="resources\guide_defect_click.png" LogicalName="resources/guide_defect_click.png" />
     <Resource Include="resources\guide_general.png" LogicalName="resources/guide_general.png" />
     <Resource Include="resources\guide_general_click.png" LogicalName="resources/guide_general_click.png" />
-    <Resource Include="resources\guide_logo.png" LogicalName="resources/guide_logo.png" />
     <Resource Include="resources\guide_open_click.png" LogicalName="resources/guide_open_click .png" />
     <Resource Include="resources\guide_open_normal.png" LogicalName="resources/guide_open_normal.png" />
     <Resource Include="resources\guide_position.png" LogicalName="resources/guide_position.png" />
@@ -1158,7 +1155,6 @@
     <Resource Include="resources\list_uparrow.png" LogicalName="resources/list_uparrow.png" />
     <Resource Include="resources\logo.ico" LogicalName="resources/logo.ico" />
     <Resource Include="resources\logo.png" LogicalName="resources/logo.png" />
-    <Resource Include="resources\logo_vm.png" LogicalName="resources/logo_vm.png" />
     <Resource Include="resources\menu_left_arrow.png" LogicalName="resources/menu_left_arrow.png" />
     <Resource Include="resources\modal_fold_click.png" LogicalName="resources/modal_fold_click.png" />
     <Resource Include="resources\modal_fold_disable.png" LogicalName="resources/modal_fold_disable.png" />

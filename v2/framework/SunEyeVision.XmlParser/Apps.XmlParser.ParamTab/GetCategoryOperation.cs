@@ -29,11 +29,11 @@ public class GetCategoryOperation : IOperation
 			string text = ExtraParams[0];
 			if (parentNode != null && parentNode.GetTopBaseNode() is AlgorithmTabRoot { Owner: not null } algorithmTabRoot)
 			{
-				VmModule vmModule = algorithmTabRoot.Owner as VmModule;
+				SevModule sevModule = algorithmTabRoot.Owner as SevModule;
 				object inOutputByName = algorithmTabRoot.GetInOutputByName(text);
 				if (inOutputByName == null)
 				{
-					string typeName = GetType().Namespace + "." + ((IVmModule)vmModule).ModuleTypeName + "DynamicIO";
+					string typeName = GetType().Namespace + "." + ((ISevModule)sevModule).ModuleTypeName + "DynamicIO";
 					object obj = ActivatorWrap.CreateInstance(typeName, new object[2] { text, algorithmTabRoot });
 					inOutputByName = algorithmTabRoot.GetInOutputByName(text, obj);
 				}
@@ -52,7 +52,7 @@ public class GetCategoryOperation : IOperation
 		throw new Exception(AppLocalizationService.GetLang(parentNode.Name) + AppLocalizationService.GetLang("缺少参数") + " :" + AppLocalizationService.GetLang(Executor.OperationName));
 	}
 
-	public object GetCategory(VmModule node, string objectName)
+	public object GetCategory(SevModule node, string objectName)
 	{
 		return node?.GetInOutputByName(objectName);
 	}

@@ -13,7 +13,7 @@ namespace SunEyeVision.Core;
 /// </summary>
 public class ModuleParam : IParamsConfig, IUserStringData, IUserBytesData, IParent, IData
 {
-	public VmModule Parent;
+	public SevModule Parent;
 
 	public uint TimeOut { get; set; }
 
@@ -24,7 +24,7 @@ public class ModuleParam : IParamsConfig, IUserStringData, IUserBytesData, IPare
 			string strValue = "";
 			if (!Parent.IsOnDispose)
 			{
-				if (Parent is VmModuleSet && key.StartsWith("%"))
+				if (Parent is SevModuleSet && key.StartsWith("%"))
 				{
 					string[] array = key.Split(',');
 					ServerSDKManager.serverSDKManager.mModuleManager.GetDynamicRunParamValue(Parent.ID, array[0], ref strValue, bThrowException: true, (array.Count() > 1) ? array[1] : "");
@@ -59,7 +59,7 @@ public class ModuleParam : IParamsConfig, IUserStringData, IUserBytesData, IPare
 			byte[] data = null;
 			if (!Parent.IsOnDispose)
 			{
-				if (Parent is VmModuleSet && key.StartsWith("%"))
+				if (Parent is SevModuleSet && key.StartsWith("%"))
 				{
 					string[] array = key.Split(',');
 					ServerSDKManager.serverSDKManager.mModuleManager.GetDynamicBinaryParamValue(Parent.ID, array[0], ref data, (array.Count() > 1) ? array[1] : "");
@@ -93,7 +93,7 @@ public class ModuleParam : IParamsConfig, IUserStringData, IUserBytesData, IPare
 				}), displayName, (IBuilder builder, IUnRedoOperation operation) => CanRegisterModel(builder, operation));
 			}
 			int num = -536870657;
-			if (Parent is VmModuleSet && key.StartsWith("%"))
+			if (Parent is SevModuleSet && key.StartsWith("%"))
 			{
 				string[] array = key.Split(',');
 				num = ServerSDKManager.serverSDKManager.mModuleManager.SetDynamicBinaryParamValue(Parent.ID, array[0], value, (array.Count() > 1) ? array[1] : "");
@@ -127,7 +127,7 @@ public class ModuleParam : IParamsConfig, IUserStringData, IUserBytesData, IPare
 
 	private void RecordParamUnRedo(string key)
 	{
-		if (Parent is VmModuleSet && key.StartsWith("%"))
+		if (Parent is SevModuleSet && key.StartsWith("%"))
 		{
 			return;
 		}
@@ -154,7 +154,7 @@ public class ModuleParam : IParamsConfig, IUserStringData, IUserBytesData, IPare
 
 	private void SetValueBySDK(string key, string value)
 	{
-		if (Parent is VmModuleSet && key.StartsWith("%"))
+		if (Parent is SevModuleSet && key.StartsWith("%"))
 		{
 			string[] array = key.Split(',');
 			ServerSDKManager.serverSDKManager.mModuleManager.SetDynamicRunParamValue(Parent.ID, array[0], value, bThrowException: true, (array.Count() > 1) ? array[1] : "");
@@ -185,19 +185,19 @@ public class ModuleParam : IParamsConfig, IUserStringData, IUserBytesData, IPare
 
 	private void Model_Undo(UnRedo_ModelData data, IUnRedoParams unRedoParams)
 	{
-		object obj = VmSolution.Instance[data.ModuleFullName];
-		(obj as VmModule)?.ImportModel(data.OldModel);
+		object obj = SevSolution.Instance[data.ModuleFullName];
+		(obj as SevModule)?.ImportModel(data.OldModel);
 	}
 
 	private void Model_Redo(UnRedo_ModelData data, IUnRedoParams unRedoParams)
 	{
-		object obj = VmSolution.Instance[data.ModuleFullName];
-		(obj as VmModule)?.ImportModel(data.NewModel);
+		object obj = SevSolution.Instance[data.ModuleFullName];
+		(obj as SevModule)?.ImportModel(data.NewModel);
 	}
 
 	private void Model_Update(UnRedo_ModelData data)
 	{
-		byte[] newModel = ((VmModule)VmSolution.Instance[data.ModuleFullName])?.GetModel();
+		byte[] newModel = ((SevModule)SevSolution.Instance[data.ModuleFullName])?.GetModel();
 		data.NewModel = newModel;
 	}
 
@@ -212,7 +212,7 @@ public class ModuleParam : IParamsConfig, IUserStringData, IUserBytesData, IPare
 		{
 			return false;
 		}
-		if (VmSolution.Instance[unRedoDone.Data.ModuleFullName] is IVmProcedure)
+		if (SevSolution.Instance[unRedoDone.Data.ModuleFullName] is ISevProcedure)
 		{
 			return false;
 		}
@@ -225,39 +225,39 @@ public class ModuleParam : IParamsConfig, IUserStringData, IUserBytesData, IPare
 
 	private void Param_Undo(UnRedo_ParamsData data, IUnRedoParams unRedoParams)
 	{
-		object obj = VmSolution.Instance[data.ModuleFullName];
+		object obj = SevSolution.Instance[data.ModuleFullName];
 		try
 		{
-			(obj as VmModule)?.SetAllParams(data.OldParamList);
+			(obj as SevModule)?.SetAllParams(data.OldParamList);
 		}
 		catch (Exception)
 		{
 		}
 		if (!(obj is IMVSGroup))
 		{
-			(obj as VmModule)?.ReFlashReadyState();
+			(obj as SevModule)?.ReFlashReadyState();
 		}
 	}
 
 	private void Param_Redo(UnRedo_ParamsData data, IUnRedoParams unRedoParams)
 	{
-		object obj = VmSolution.Instance[data.ModuleFullName];
+		object obj = SevSolution.Instance[data.ModuleFullName];
 		try
 		{
-			(obj as VmModule)?.SetAllParams(data.NewParamList);
+			(obj as SevModule)?.SetAllParams(data.NewParamList);
 		}
 		catch (Exception)
 		{
 		}
 		if (!(obj is IMVSGroup))
 		{
-			(obj as VmModule)?.ReFlashReadyState();
+			(obj as SevModule)?.ReFlashReadyState();
 		}
 	}
 
 	private void Param_Update(UnRedo_ParamsData data)
 	{
-		object newParamList = ((VmModule)VmSolution.Instance[data.ModuleFullName])?.GetModuleAllParams();
+		object newParamList = ((SevModule)SevSolution.Instance[data.ModuleFullName])?.GetModuleAllParams();
 		data.NewParamList = newParamList;
 	}
 }

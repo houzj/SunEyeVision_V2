@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>启动链路原厂对照-20261202-163119</title>
+<style>
+body{font-family:"Microsoft YaHei",Segoe UI,sans-serif;max-width:1180px;margin:32px auto;padding:0 20px;color:#1f2933;line-height:1.7;background:#fbfcfd}
+h1{font-size:24px;border-bottom:3px solid #0964AC;padding-bottom:8px}
+h2{font-size:19px;margin-top:30px;color:#0964AC;border-left:5px solid #0964AC;padding-left:10px}
+h3{font-size:16px;margin-top:22px}
+table{border-collapse:collapse;width:100%;margin:12px 0;font-size:13.5px;background:#fff}
+th,td{border:1px solid #d6dee6;padding:7px 9px;vertical-align:top}
+th{background:#eef4fa;text-align:left;font-weight:600}
+code{background:#f1f4f7;padding:1px 5px;border-radius:3px;font-family:Consolas,monospace;font-size:12.5px}
+.tag-ok{color:#1a7f37;font-weight:600}
+.tag-diff{color:#b45309;font-weight:600}
+.tag-miss{color:#b91c1c;font-weight:600}
+.note{background:#fff8e6;border-left:4px solid #F2AE16;padding:10px 14px;margin:14px 0}
+</style>
+</head>
+<body>
+<h1>启动链路原厂对照（VisionMaster 4.4 → SunEyeVision v2）</h1>
+<p>记录时间：2026-12-02 16:31 ｜ 证据层：反编译托管源码 + 原厂安装配置 ｜ 结论口径：已证实 / 推断 / 未确认</p>
+
+<div class="note">
+<b>一句话结论：</b>v2 的启动序列与原厂逐段一致（App / Program 两侧结构未改动），
+真正卡住的是三处「宿主数据与程序集特性」缺失，而不是流程逻辑错。
+本轮已修好其中两处（缺 <code>ThemeInfo</code> 导致所有自绘窗口黑屏、缺 <code>myLibs\Librarys.Config</code>），
+第三处（<code>Resources\MenuItems.xml</code>）也已补齐；当前停在平台 SDK 托管 seam（<code>ServerSDKManager</code> 静态构造）。
+</div>
+
+<h2>一、原厂启动链路（逐段取证）</h2>
+<table>
+<tr><th>#</th><th>阶段</th><th>原厂行为</th><th>证据（文件:行号）</th></tr>
+<tr><td>1</td><td>进程入口</td><td>切工作目录 → <code>IsMultiApp</code> 判定；=0 时用 <code>SingleInstanceManager</code> 包住 <code>StartApp</code></td><td><code>VMStartup/exe/VisionMaster/Program.cs:60-74</code></td></tr>
+<tr><td>2</td><td>带参启动</td><td>有参数时 <code>RefreshRegistry()</code> 把 <code>.solx</code> 默认关联写成 ProgID <code>vm310</code></td><td><code>Program.cs:76-85, 99-109</code></td></tr>
+<tr><td>3</td><td>闪屏</td><td><code>ShowEnable</code> 为真 → 独立 STA 后台线程 <code>new WelcomeDialog().Show()</code>，主线程不等待，靠 <code>mWaitEvent</code> 收尾</td><td><code>App.cs:100-119</code></td></tr>
+<tr><td>4</td><td>后台初始化</td><td>最高优先级后台线程跑 <code>Program.BeforeStartPart()</code>，异常存 <code>_subThreadException</code>，finally 置 <code>mWaitEventBefore</code></td><td><code>App.cs:121-143</code></td></tr>
+<tr><td>5</td><td>主线程初始化</td><td><code>Program.BeforeStartMian()</code> → <code>InitMainWindow()</code> → <code>new PreLoadPage()</code>；异常 → <code>DoneException</code></td><td><code>App.cs:144-156</code>；<code>Program.cs:136-140</code></td></tr>
+<tr><td>6</td><td>同步点</td><td>等后台线程；有异常先 <code>DoneException</code>，然后 <code>mWaitEvent.Set()</code> 关闪屏</td><td><code>App.cs:157-163</code></td></tr>
+<tr><td>7</td><td>启动后处理</td><td><code>Program.AppAfterStart()</code>：命令行方案 → 引导页 → 工具箱优先级 → 运行模式 → 回调队列</td><td><code>App.cs:165</code>；<code>Program.cs:179-236</code></td></tr>
+<tr><td>8</td><td>引导页条件</td><td>无命令行方案 且 <code>GuideHelper.IsGuideWindowShow()</code> 且 非自动加载 且 非 SDK 模式 且 未被接管 且 非操作员登录 → <code>WecPage(out win)</code> 以 <code>ShowDialog</code> 阻塞</td><td><code>Program.cs:206-217, 257-270</code></td></tr>
+<tr><td>9</td><td>主界面</td><td>登录用户 ≠ 3 →（<code>FrontendFirst</code> 为真走前端运行窗口，否则）<code>ShowMainWindow()</code>：<code>new MainWindow()</code> + DataContext=<code>Program.MainData</code> + 绑定 <code>IsShowProgressMask</code>/<code>MaskMessage</code> + <code>Show()</code> + 恢复窗口状态</td><td><code>App.cs:167-185, 354-366</code></td></tr>
+<tr><td>10</td><td>启动后收尾</td><td>打开最近方案（失败问是否移除）、授权提醒线程、<code>UnRedoServiceImplement</code> 注入 IOC、标题绑定、最大化/全屏</td><td><code>App.cs:187-228</code></td></tr>
+<tr><td>11</td><td>启动失败</td><td><code>DoneException</code>：<code>SevException</code> 按错误码走授权/帮助；否则 <code>HikMessageBox.Show(Lang_StartErr, ex.Message)</code> → <code>DeInitExit()</code> → <code>Environment.Exit(0)</code></td><td><code>App.cs:249-315, 335-352</code></td></tr>
+</table>
+
+<h3>1.1 BeforeStartPart 内部顺序（原厂）</h3>
+<table>
+<tr><th>序</th><th>动作</th><th>证据</th><th>v2 现状</th></tr>
+<tr><td>1</td><td><code>SoftEncrypt()</code></td><td><code>Program.cs:114</code></td><td class="tag-ok">一致</td></tr>
+<tr><td>2</td><td><code>InitColor()</code>（<code>ColorThemesResourceDictionary.GetInstance()</code>，异常吞掉）</td><td><code>Program.cs:115, 284-293</code></td><td class="tag-ok">一致</td></tr>
+<tr><td>3</td><td><code>EncryptAPI.TrialVersionInit()</code></td><td><code>Program.cs:116</code></td><td class="tag-diff">按既定决定未接入（加密狗）</td></tr>
+<tr><td>4</td><td><code>CPUConfig()</code>，线程文化固定 en-US</td><td><code>Program.cs:118-120</code></td><td class="tag-ok">一致</td></tr>
+<tr><td>5</td><td><code>AccessManagerHelper.LoadAccessInfo()</code> 失败 → 抛「权限配置异常」</td><td><code>Program.cs:121-126</code></td><td class="tag-ok">一致</td></tr>
+<tr><td>6</td><td><code>SevSolution.GetSolutionTakeState()</code>，false 则 <code>StartNewInstance()</code></td><td><code>Program.cs:127-132</code></td><td class="tag-diff">调用一致，但内部托管 seam 未实现</td></tr>
+<tr><td>7</td><td><code>Ioc.Set&lt;IApplicationOperation&gt;(new ApplicationOperation())</code></td><td><code>Program.cs:133</code></td><td class="tag-ok">一致</td></tr>
+</table>
+
+<h3>1.2 InitMainWindow（原厂）</h3>
+<table>
+<tr><th>序</th><th>动作</th><th>证据</th><th>v2 现状</th></tr>
+<tr><td>1</td><td><code>MainData = new MainWindowData()</code></td><td><code>Program.cs:161</code></td><td class="tag-ok">一致</td></tr>
+<tr><td>2</td><td><code>MainData.PreLoad()</code></td><td><code>Program.cs:162</code></td><td class="tag-ok">一致（日志可见 TitleMenueItemData 构造完成）</td></tr>
+<tr><td>3</td><td><code>ServerManager.Instance.InitServer(TitleMenueItemData.GetToolFunctionSources)</code></td><td><code>Program.cs:164</code></td><td class="tag-diff">调用一致，落到平台 seam 后抛 <code>NotImplementedException</code></td></tr>
+<tr><td>4</td><td><code>NameValueItem.logManager = LogUIBridge.GetInstance()</code></td><td><code>Program.cs:165</code></td><td class="tag-ok">一致</td></tr>
+</table>
+
+<h2>二、v2 与原件逐段差异</h2>
+<table>
+<tr><th>项</th><th>原厂</th><th>v2</th><th>判定</th></tr>
+<tr><td>单实例</td><td><code>SingleInstanceManager.Initialize</code>（<code>Program.cs:70-73</code>），参数经 <code>ProcessCommandLineArgs</code> 转给已运行实例</td><td>无单实例包装，仅做「禁止在原厂目录启动」判定</td><td class="tag-miss">未实现（差异已记录）</td></tr>
+<tr><td>文件关联</td><td>带参启动改写 <code>.solx</code> 关联为 <code>vm310</code></td><td>刻意不写注册表（避免篡改原厂关联）</td><td class="tag-ok">按隔离要求有意偏离</td></tr>
+<tr><td>闪屏</td><td>WinForms PictureBox 读 <code>WelcomePage.GIF</code>（640×360）</td><td>同机制，仅把像素换成本方品牌（现为深色渐变 + 太阳眼标志）</td><td class="tag-ok">流程一致，素材自研</td></tr>
+<tr><td>App 启动序列</td><td><code>App.cs:92-229</code></td><td><code>Startup/App.cs</code> 552 行，逐语句对齐；差异仅命名、<code>FrontendUI.Design</code> 未接入（显式抛 NotSupported）、授权提醒线程去掉</td><td class="tag-ok">一致</td></tr>
+<tr><td>Program 启动序列</td><td><code>Program.cs:60-236</code></td><td>逐语句对齐；差异仅命名、单实例、<code>SolutionFileHelper</code>（原厂 .sol 读写）不接入、授权/加密狗部分显式不实现</td><td class="tag-ok">一致</td></tr>
+<tr><td>引导页条件</td><td>六条件与 <code>ShowDialog</code> 阻塞</td><td>一致（<code>Program.cs` 同段）</code></td><td class="tag-ok">一致</td></tr>
+<tr><td>主界面创建</td><td><code>new MainWindow()</code> + 两个绑定 + 恢复窗口状态</td><td>一致</td><td class="tag-ok">一致</td></tr>
+<tr><td><b>程序集主题特性</b></td><td>每个带 <code>themes/generic.xaml</code> 的 WPF 程序集都声明 <code>[assembly: ThemeInfo(None, SourceAssembly)]</code></td><td>v2 全部缺失</td><td class="tag-miss">本轮已修</td></tr>
+<tr><td><b>动态类型清单</b></td><td><code>myLibs\Librarys.Config</code> 列 12 个 myLibs 程序集 + 主 exe，<code>ActivatorWrap</code> 静态构造逐行装载</td><td>v2 无该文件</td><td class="tag-miss">本轮已补（列自有程序集）</td></tr>
+<tr><td><b>菜单配置</b></td><td><code>Resources\MenuItems.xml</code> 物理文件（<code>GlobalToolData.cs:57</code> 按路径读）</td><td>只有程序集资源 <code>menuitems.xml</code>，输出目录缺 <code>Resources\MenuItems.xml</code></td><td class="tag-miss">本轮已补</td></tr>
+<tr><td><b>平台 SDK seam</b></td><td><code>iMVS-6000PlatformSDK.dll</code> 原生实现（<code>CSevObjectBase</code> 构造里 <code>IMVS_CreateHandle</code> / <code>IMVS_StartGlobalScript</code> / <code>IMVS_GetTakeoverStatus</code> …）</td><td><code>NativeMethods</code> 对应入口全部 <code>throw new NotImplementedException</code></td><td class="tag-miss">未实现（当前阻塞点）</td></tr>
+</table>
+
+<h2>三、本轮实际故障链（实测）</h2>
+<table>
+<tr><th>序</th><th>现象</th><th>根因</th><th>证据</th><th>处置</th></tr>
+<tr><td>1</td><td>启动后弹出一个纯黑、无文字无按钮的窗口，只能靠标题栏关闭</td><td><code>BaseWindow</code> 覆写了 <code>DefaultStyleKey</code>，隐式样式在 <code>themes/generic.xaml</code>；v2 程序集缺 <code>ThemeInfo</code>，WPF 不加载主题字典 → 无模板 → 内容区全黑</td><td>探针实测：修前 <code>template=NULL</code>，修后 <code>template=SET</code>；原厂 <code>VM.Controls.Full/Properties/AssemblyInfo.cs:16</code></td><td class="tag-ok">已修：8 个 WPF 程序集补 <code>Properties/ThemeInfo.cs</code></td></tr>
+<tr><td>2</td><td>（黑窗修好后）提示 <code>The type initializer for 'SunEyeVision.Util.ActivatorWrap' threw an exception</code></td><td><code>ActivatorWrap</code> 静态构造读 <code>myLibs\Librarys.Config</code>，文件不存在 → 抛「加载动态库配置文件异常」</td><td><code>ActivatorWrap.cs:31-45, 395-414, 416-428</code></td><td class="tag-ok">已修：新增自有 <code>myLibs\Librarys.Config</code>（列自有程序集）并按数据文件复制</td></tr>
+<tr><td>3</td><td>提示 <code>文件Resources//MenuItems.xml不存在</code></td><td><code>GlobalToolData.loadXml("Resources//MenuItems.xml")</code> 走物理路径，v2 只有嵌入资源</td><td><code>GlobalToolData.cs:57</code></td><td class="tag-ok">已修：<code>menuitems.xml</code> 同时复制为 <code>Resources\MenuItems.xml</code></td></tr>
+<tr><td>4</td><td>提示 <code>The type initializer for 'SunEyeVision.PlatformSDKCS.ServerSDKManager' threw an exception</code></td><td><code>CSevObjectBase</code> 静态构造 → <code>ServerSDKAPI.IMVS_CreateHandle</code> → <code>NativeMethods</code> 抛 <code>NotImplementedException</code></td><td><code>CSevObjectBase.cs:404-517</code>；<code>NativeMethods.cs</code> 对应入口</td><td class="tag-miss">未修（下一刀）</td></tr>
+</table>
+
+<h2>四、结论与下一步</h2>
+<h3>4.1 已证实</h3>
+<ul>
+<li>v2 的 App / Program 启动序列与原厂逐语句同构，不是流程缺失导致启动失败。</li>
+<li>黑窗根因是程序集缺 <code>ThemeInfo</code>；原厂每个 WPF 程序集都声明该特性（多份证据一致）。</li>
+<li>当前启动推进顺序：闪屏 → <code>BeforeStartPart</code> → <code>InitMainWindow</code> → 停在 <code>ServerSDKManager</code> 静态构造（平台 seam）。</li>
+</ul>
+
+<h3>4.2 待实现（按依赖排序）</h3>
+<table>
+<tr><th>序</th><th>任务</th><th>验收口径</th></tr>
+<tr><td>1</td><td>实现平台 SDK 托管 seam 最小集：<code>IMVS_CreateHandle</code> / <code>IMVS_StartGlobalScript</code> / <code>IMVS_RegisterOutputPlatformInfoCallBack</code> / <code>IMVS_GetTakeoverStatus</code>（未接管返回 0/0）</td><td>启动日志过 <code>GetSolutionTakeState</code>，进入 <code>StartNewInstance</code></td></tr>
+<tr><td>2</td><td><code>SevSolution</code> 实例化与 <code>SyncAddOneProcess</code> 所需 seam</td><td>日志出现 <code>InitMainWindow--end</code> 且无异常框</td></tr>
+<tr><td>3</td><td>主窗口显示（<code>ShowMainWindow</code>）与引导页条件链</td><td>可见主界面；引导页与「最近打开方案」正常</td></tr>
+<tr><td>4</td><td>引导页视觉核对（卡片图形、标志、勾选框、底部帮助徽标均为自有矢量）</td><td>与原厂布局同构，无厂商像素</td></tr>
+</table>
+
+<h3>4.3 未确认</h3>
+<ul>
+<li>单实例保护是否需要按原厂恢复（当前无单实例，多个实例会争用同一配置文件）。</li>
+<li>平台 seam 是「进程内托管实现」还是「<code>SunEyeVision.Server</code> 独立进程 + 本机通信」，需在 seam 落地前定稿（影响后续模块加载与执行链）。</li>
+</ul>
+
+<h2>五、本轮验证记录</h2>
+<table>
+<tr><th>项</th><th>结果</th><th>证据</th></tr>
+<tr><td>全量 Release 构建</td><td class="tag-ok">0 警告 0 错误</td><td><code>dotnet build v2/SunEyeVision.slnx -c Release</code></td></tr>
+<tr><td>闪屏渲染</td><td class="tag-ok">通过</td><td>运行截图：深色渐变 + 太阳眼标志 + 版本点阵</td></tr>
+<tr><td>消息框渲染</td><td class="tag-ok">通过（修前全黑）</td><td>修后截图含图标、正文、确定按钮</td></tr>
+<tr><td>启动推进深度</td><td class="tag-diff">到 <code>ServerSDKManager</code> 静态构造</td><td>运行截图错误提示</td></tr>
+<tr><td>引导页渲染</td><td class="tag-diff">未在真实启动链中验证</td><td>启动未到 <code>AppAfterStart</code>；预览宿主可显示窗口但缺主题初始化，不作为通过依据</td></tr>
+</table>
+</body>
+</html>

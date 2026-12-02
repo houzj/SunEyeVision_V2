@@ -1,5 +1,5 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
-<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:local="clr-namespace:SunEyeVision.Controls.Wpf" xmlns:localParamTab="clr-namespace:SunEyeVision.XmlUi.ParamTab;assembly=SunEyeVision.XmlUi" xmlns:i="http://schemas.microsoft.com/xaml/behaviors" xmlns:PCommon="clr-namespace:SunEyeVision.PcUi.App.Common;assembly=SunEyeVision.PcUi.App" xmlns:Lang="clr-namespace:SunEyeVision.Localization;assembly=SunEyeVision.Localization" xmlns:VMInterface="clr-namespace:SunEyeVision.Controls.Interface;assembly=SunEyeVision.Controls.Interface" xmlns:Themes="clr-namespace:Microsoft.Windows.Themes;assembly=PresentationFramework.Aero" xmlns:Color="clr-namespace:SunEyeVision.ColorTheme;assembly=SunEyeVision.ColorTheme">
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:local="clr-namespace:SunEyeVision.Controls.Wpf" xmlns:localParamTab="clr-namespace:SunEyeVision.XmlUi.ParamTab;assembly=SunEyeVision.XmlUi" xmlns:i="http://schemas.microsoft.com/xaml/behaviors" xmlns:PCommon="clr-namespace:SunEyeVision.PcUi.App.Common;assembly=SunEyeVision.PcUi.App" xmlns:Lang="clr-namespace:SunEyeVision.Localization;assembly=SunEyeVision.Localization" xmlns:SevInterface="clr-namespace:SunEyeVision.Controls.Interface;assembly=SunEyeVision.Controls.Interface" xmlns:Themes="clr-namespace:Microsoft.Windows.Themes;assembly=PresentationFramework.Aero" xmlns:Color="clr-namespace:SunEyeVision.ColorTheme;assembly=SunEyeVision.ColorTheme">
   <ResourceDictionary.MergedDictionaries>
     <ResourceDictionary Source="/Apps.Style;component/ButtonStyle/NormalButtonStyle.xaml" />
     <ResourceDictionary Source="/Apps.Style;component/ButtonStyle/ToggleButtonStyle.xaml" />
@@ -382,7 +382,7 @@
                     <RowDefinition Height="1" />
                   </Grid.RowDefinitions>
                   <StackPanel Margin="10,0" VerticalAlignment="Center">
-                    <TextBlock VerticalAlignment="Center" HorizontalAlignment="Left" FontSize="14" Text="{Binding Path=(VMInterface:IVmIO.DisplayValue)}">
+                    <TextBlock VerticalAlignment="Center" HorizontalAlignment="Left" FontSize="14" Text="{Binding Path=(SevInterface:ISevIO.DisplayValue)}">
                       <FrameworkElement.ToolTip>
                         <ToolTip DataContext="{Binding Path=PlacementTarget, RelativeSource={x:Static RelativeSource.Self}}">
                           <TextBlock TextWrapping="Wrap" MaxWidth="600" Text="{Binding Text, Converter={StaticResource treeLengthConverter}}" />

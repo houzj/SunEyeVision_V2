@@ -73,7 +73,7 @@ public class Enumeration_ModuleSelector : Enumeration
 		{
 			return;
 		}
-		LogHelper.Info("GetCamera(): " + (algorithmTabRoot.Owner as VmModule).ID + " " + (algorithmTabRoot.Owner as VmModule).Name);
+		LogHelper.Info("GetCamera(): " + (algorithmTabRoot.Owner as SevModule).ID + " " + (algorithmTabRoot.Owner as SevModule).Name);
 		foreach (NameValueItem item in enumerable)
 		{
 			item.InniterBusiness();

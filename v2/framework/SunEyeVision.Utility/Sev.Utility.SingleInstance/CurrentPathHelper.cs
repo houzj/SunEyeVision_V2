@@ -42,7 +42,7 @@ public class CurrentPathHelper
 		return GetCurrentPath();
 	}
 
-	public string GetVMInstallPath()
+	public string GetSevInstallPath()
 	{
 		return GetCurrentPath();
 	}

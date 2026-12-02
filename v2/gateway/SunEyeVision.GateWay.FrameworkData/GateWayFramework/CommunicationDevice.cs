@@ -1082,7 +1082,7 @@ public class CommunicationDevice : ModuleTagInfo, ITreeNode
 				isUpdata = false;
 			}
 		}
-		if (!CommunicationDeviceMgr.IsVM || CommunicationDeviceMgr.IsShowMsg)
+		if (!CommunicationDeviceMgr.IsSev || CommunicationDeviceMgr.IsShowMsg)
 		{
 			if (isUpdata)
 			{

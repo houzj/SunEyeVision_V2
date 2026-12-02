@@ -1,0 +1,63 @@
+using SunEyeVision.VersionControl;
+using SunEyeVision.PlatformSDKCS;
+
+namespace SunEyeVision.Core;
+
+public class TempSevSolution
+{
+	static TempSevSolution()
+	{
+		UIVersionControlManagerCS.VersionControlManager = new SevVersionControlManager(ServerSDKManager.serverSDKManager.mSolutionManager);
+		ServerSDKManager.serverSDKManager.mSolutionManager.OnSolutionLoadBeginCallBack += SevSolution.MSolutionManager_OnSolutionLoadBeginCallBack;
+		ServerSDKManager.serverSDKManager.mSolutionManager.OnSolutionLoadEndCallBack += SevSolution.MSolutionManager_OnSolutionLoadEndCallBack;
+		ServerSDKManager.serverSDKManager.mSolutionManager.OnSolutionLoadProgressCallBack += SevSolution.MSolutionManager_OnSolutionLoadProgressCallBack;
+		ServerSDKManager.serverSDKManager.mSolutionManager.OnModelLoadWarn += SevSolution.MSolutionManager_OnModelLoadWarn;
+		ServerSDKManager.serverSDKManager.mSolutionManager.OnSolutionSaveBeginCallBack += SevSolution.MSolutionManager_OnSolutionSaveBeginCallBack;
+		ServerSDKManager.serverSDKManager.mSolutionManager.OnSolutionSaveEndCallBack += SevSolution.MSolutionManager_OnSolutionSaveEndCallBack;
+		ServerSDKManager.serverSDKManager.mSolutionManager.OnSolutionSaveProgressCallBack += SevSolution.MSolutionManager_OnSolutionSaveProgressCallBack;
+		ServerSDKManager.serverSDKManager.mSolutionManager.OnModuleContinousRunStatusCallBack += SevSolution.MSolutionManager_OnModuleContinousRunStatusCallBack;
+		ServerSDKManager.serverSDKManager.mModuleManager.OnModuleResultCallBack += SevSolution.MModuleManager_OnModuleResultCallBack;
+		ServerSDKManager.serverSDKManager.mProcessManager.OnWorkStatusCallBack += SevSolution.MProcessManager_OnWorkStatusCallBack;
+		ServerSDKManager.serverSDKManager.mProcessManager.OnModuleStartContinuouslyProcessStatusCallBack += SevSolution.MProcessManager_OnProcessStartContinuousStatusCallBack;
+		ServerSDKManager.serverSDKManager.mProcessManager.OnProcessExecuteStatusCallBack += SevSolution.MProcessManager_OnProcessExecuteStatusCallBack;
+		ServerSDKManager.serverSDKManager.mProcessManager.OnModuleStopRunProcessStatusCallBack += SevSolution.MProcessManager_OnModuleStopRunProcessStatusCallBack;
+		ServerSDKManager.serverSDKManager.mSolutionManager.OnUIGlobalProcessObjectIDCallBack += SevSolution.MSolutionManager_OnUIGlobalProcessObjectIDCallBack;
+		ServerSDKManager.serverSDKManager.mModuleManager.OnReportModuleStatusCallBack += SevSolution.MModuleManager_OnReportModuleStatusCallBack;
+		ServerSDKManager.serverSDKManager.mProcessManager.OnProcessImportBeginCallBack += SevSolution.MProcessManager_OnProcessImportBeginCallBack;
+		ServerSDKManager.serverSDKManager.mProcessManager.OnProcessImportProgressCallBack += SevSolution.MProcessManager_OnProcessImportProgressCallBack;
+		ServerSDKManager.serverSDKManager.mProcessManager.OnProcessImportUiDataCallBack += SevSolution.MProcessManager_OnProcessImportUiDataCallBack;
+		ServerSDKManager.serverSDKManager.mProcessManager.OnProcessImportEndCallBack += SevSolution.MProcessManager_OnProcessImportEndCallBack;
+		ServerSDKManager.serverSDKManager.mProcessManager.OnProcessExportBeginCallBack += SevSolution.MProcessManager_OnProcessExportBeginCallBack;
+		ServerSDKManager.serverSDKManager.mProcessManager.OnProcessExportProgressCallBack += SevSolution.MProcessManager_OnProcessExportProgressCallBack;
+		ServerSDKManager.serverSDKManager.mProcessManager.OnProcessExportEndCallBack += SevSolution.MProcessManager_OnProcessExportEndCallBack;
+		ServerSDKManager.serverSDKManager.mModuleManager.OnImportGroupBeginCallBack += SevSolution.MModuleManager_OnImportGroupBeginCallBack;
+		ServerSDKManager.serverSDKManager.mModuleManager.OnImportGroupProcessCallBack += SevSolution.MModuleManager_OnImportGroupProcessCallBack;
+		ServerSDKManager.serverSDKManager.mModuleManager.OnImportGroupUiDataCallBack += SevSolution.MModuleManager_OnImportGroupUiDataCallBack;
+		ServerSDKManager.serverSDKManager.mModuleManager.OnImportGroupEndCallBack += SevSolution.MModuleManager_OnImportGroupEndCallBack;
+		ServerSDKManager.serverSDKManager.mModuleManager.OnExportGroupBeginCallBack += SevSolution.MModuleManager_OnExportGroupBeginCallBack;
+		ServerSDKManager.serverSDKManager.mModuleManager.OnExportGroupProcessCallBack += SevSolution.MModuleManager_OnExportGroupProcessCallBack;
+		ServerSDKManager.serverSDKManager.mModuleManager.OnExportGroupEndCallBack += SevSolution.MModuleManager_OnExportGroupEndCallBack;
+		ServerSDKManager.serverSDKManager.mSolutionManager.OnGlobalScriptRecvDataCallBack += SevSolution.MSolutionManager_OnGlobalScriptRecvDataCallBack;
+		ServerSDKManager.serverSDKManager.mSolutionManager.OnVarValueChangeCallBack += SevSolution.MSolutionManager_OnVarValueChangeCallBack;
+		ServerSDKManager.serverSDKManager.mSolutionManager.OnResourceUsagePushCallBack += SevSolution.MSolutionManager_OnResourceUsagePushCallBack;
+		ServerSDKManager.serverSDKManager.mSolutionManager.OnDongleCallBack += SevSolution.MSolutionManager_OnDongleCallBack;
+		ServerSDKManager.serverSDKManager.mSolutionManager.OnProxyCrashNotice += SevSolution.MSolutionManager_OnProxyCrashNotice;
+		ServerSDKManager.serverSDKManager.mSolutionManager.OnServerStatusCallBack += SevSolution.MSolutionManager_OnServerStatusCallBack;
+		ServerSDKManager.serverSDKManager.mSolutionManager.OnExecuteAfterLoad += SevSolution.MSolutionManager_OnExecuteAfterLoad;
+		ServerSDKManager.serverSDKManager.mSolutionManager.OnReportDataToSev += SevSolution.MSolutionManager_OnReportDataToSev;
+		ServerSDKManager.serverSDKManager.mSolutionManager.OnCloseSolutionCallBack += SevSolution.MSolutionManager_OnCloseSolutionCallBack;
+		ServerSDKManager.serverSDKManager.mSolutionManager.OnProcedureUnRegister += SevSolution.MSolutionManager_OnProcedureUnRegister;
+		ServerSDKManager.serverSDKManager.mSolutionManager.OnDataQueueReportDataCallBack += SevSolution.MSolutionManager_DataQueueReportData;
+		ServerSDKManager.serverSDKManager.mSolutionManager.OnCommunicationRecvCallBack += SevSolution.MSolutionManager_OnCommuRecvData;
+		ServerSDKManager.serverSDKManager.mSolutionManager.OnCommunicationStatusCallBack += SevSolution.MSolutionManager_OnCommuStatus;
+		ServerSDKManager.serverSDKManager.mSolutionManager.OnCameraCollectCallBack += SevSolution.MSolutionManager_OnCameraCollect;
+		ServerSDKManager.serverSDKManager.mSolutionManager.OnCameraCollectStartCallBack += SevSolution.MSolutionManager_OnCameraCollectStart;
+		ServerSDKManager.serverSDKManager.mSolutionManager.OnCameraConnectStatusCallBack += SevSolution.MSolutionManager_OnCameraConnectStatus;
+		ServerSDKManager.serverSDKManager.mSolutionManager.OnCommuConnectCallBack += SevSolution.MSolutionManager_OnCommuConnect;
+		ServerSDKManager.serverSDKManager.mSolutionManager.OnSolutionRunEndCallBack += SevSolution.MSolutionManager_OnSolutionRunEndCallBack;
+	}
+
+	public static void Init()
+	{
+	}
+}

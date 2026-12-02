@@ -43,11 +43,11 @@ namespace SunEyeVision.Controls.Wpf;
 /// </summary>
 public partial class ToolControl : UserControl, IDisposable, IComponentConnector
 {
-	public static readonly DependencyProperty SolutionProperty = DependencyProperty.Register("Solution", typeof(IVmSolution), typeof(ToolControl), new PropertyMetadata(null, OnSolutionChanged));
+	public static readonly DependencyProperty SolutionProperty = DependencyProperty.Register("Solution", typeof(ISevSolution), typeof(ToolControl), new PropertyMetadata(null, OnSolutionChanged));
 
 	public static readonly DependencyProperty ItemsSourceProperty = DependencyProperty.Register("ItemsSource", typeof(IList), typeof(ToolControl), new PropertyMetadata(null));
 
-	private VmGlobalToolData toolData = new VmGlobalToolData();
+	private SevGlobalToolData toolData = new SevGlobalToolData();
 
 	private const int CommunicateID = 11000;
 
@@ -81,11 +81,11 @@ public partial class ToolControl : UserControl, IDisposable, IComponentConnector
 
 	private const string strGACFrontendDesignPath = "FrontendUI.Design.dll";
 
-	public IVmSolution Solution
+	public ISevSolution Solution
 	{
 		get
 		{
-			return (IVmSolution)GetValue(SolutionProperty);
+			return (ISevSolution)GetValue(SolutionProperty);
 		}
 		set
 		{
@@ -122,7 +122,7 @@ public partial class ToolControl : UserControl, IDisposable, IComponentConnector
 	private static void OnSolutionChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
 	{
 		ToolControl toolControl = (ToolControl)d;
-		toolControl.SetVmSolution((IVmSolution)e.NewValue);
+		toolControl.SetSevSolution((ISevSolution)e.NewValue);
 	}
 
 	public ToolControl()
@@ -147,37 +147,37 @@ public partial class ToolControl : UserControl, IDisposable, IComponentConnector
 		Init();
 	}
 
-	public void SetVmSolution(IVmSolution Solution)
+	public void SetSevSolution(ISevSolution Solution)
 	{
 	}
 
 	public long GetBaseHandle()
 	{
-		return (long)VmSolution.Instance.BaseHandle;
+		return (long)SevSolution.Instance.BaseHandle;
 	}
 
 	private void Init()
 	{
 		toolData.FunctionExecuteEvent -= ToolData_FunctionExecuteEvent;
 		toolData.FunctionExecuteEvent += ToolData_FunctionExecuteEvent;
-		VmSolution.RestoreDefaultDisplay -= VmSolution_RestoreDefaultDisplay;
-		VmSolution.RestoreDefaultDisplay += VmSolution_RestoreDefaultDisplay;
-		VmSolution.OnGlobalScriptReportCallBack -= VmSolution_OnGlobalSciptReportData;
-		VmSolution.OnGlobalScriptReportCallBack += VmSolution_OnGlobalSciptReportData;
-		VmSolution.OnProcessImportEndCallBack -= VmSolution_OnProcessImportEndCallBack;
-		VmSolution.OnProcessImportEndCallBack += VmSolution_OnProcessImportEndCallBack;
+		SevSolution.RestoreDefaultDisplay -= SevSolution_RestoreDefaultDisplay;
+		SevSolution.RestoreDefaultDisplay += SevSolution_RestoreDefaultDisplay;
+		SevSolution.OnGlobalScriptReportCallBack -= SevSolution_OnGlobalSciptReportData;
+		SevSolution.OnGlobalScriptReportCallBack += SevSolution_OnGlobalSciptReportData;
+		SevSolution.OnProcessImportEndCallBack -= SevSolution_OnProcessImportEndCallBack;
+		SevSolution.OnProcessImportEndCallBack += SevSolution_OnProcessImportEndCallBack;
 		if (toolData.DecorateSource is List<GlobalToolDataItem> list)
 		{
 			ItemsSource = new ObservableCollection<GlobalToolDataItem>(list);
 			GlobalToolDataItem value = list.FirstOrDefault((GlobalToolDataItem t) => t.Name == "Lang_ControllerSet");
 			ItemsSource.Remove(value);
 		}
-		VmSolution.OnSolutionLoadEndCallBack -= VmSolution_OnSolutionLoadEndCallBack;
-		VmSolution.OnSolutionLoadEndCallBack += VmSolution_OnSolutionLoadEndCallBack;
+		SevSolution.OnSolutionLoadEndCallBack -= SevSolution_OnSolutionLoadEndCallBack;
+		SevSolution.OnSolutionLoadEndCallBack += SevSolution_OnSolutionLoadEndCallBack;
 		toolData.Init();
 	}
 
-	private void VmSolution_OnSolutionLoadEndCallBack(object sender, EndEventArgs args)
+	private void SevSolution_OnSolutionLoadEndCallBack(object sender, EndEventArgs args)
 	{
 		if (args == null || args.ErrorCode != 0)
 		{
@@ -185,13 +185,13 @@ public partial class ToolControl : UserControl, IDisposable, IComponentConnector
 		}
 		Dispatcher?.Invoke(() =>
 		{
-			VmModule vmModule = VmSolution.Instance.Modules.FirstOrDefault((VmModule m) => m.ID == 14000);
+			SevModule sevModule = SevSolution.Instance.Modules.FirstOrDefault((SevModule m) => m.ID == 14000);
 			if (toolData.DecorateSource is List<GlobalToolDataItem> source)
 			{
 				GlobalToolDataItem globalToolDataItem = source.FirstOrDefault((GlobalToolDataItem t) => t.Name == "Lang_ControllerSet");
 				if (globalToolDataItem != null)
 				{
-					if (vmModule == null)
+					if (sevModule == null)
 					{
 						ItemsSource.Remove(globalToolDataItem);
 					}
@@ -204,7 +204,7 @@ public partial class ToolControl : UserControl, IDisposable, IComponentConnector
 		});
 	}
 
-	private void VmSolution_RestoreDefaultDisplay(object sender, EventArgs e)
+	private void SevSolution_RestoreDefaultDisplay(object sender, EventArgs e)
 	{
 		Dispatcher?.Invoke(() =>
 		{
@@ -225,7 +225,7 @@ public partial class ToolControl : UserControl, IDisposable, IComponentConnector
 		});
 	}
 
-	private void VmSolution_OnProcessImportEndCallBack(object sender, EndEventArgs args)
+	private void SevSolution_OnProcessImportEndCallBack(object sender, EndEventArgs args)
 	{
 		Dispatcher?.BeginInvoke((Action)(() =>
 		{
@@ -249,7 +249,7 @@ public partial class ToolControl : UserControl, IDisposable, IComponentConnector
 		}));
 	}
 
-	private void VmSolution_InstanceChanged(object sender, EventArgs e)
+	private void SevSolution_InstanceChanged(object sender, EventArgs e)
 	{
 		Dispatcher?.Invoke(() =>
 		{
@@ -272,10 +272,10 @@ public partial class ToolControl : UserControl, IDisposable, IComponentConnector
 
 	private void DeInit()
 	{
-		VmSolution.RestoreDefaultDisplay -= VmSolution_RestoreDefaultDisplay;
-		VmSolution.OnGlobalScriptReportCallBack -= VmSolution_OnGlobalSciptReportData;
-		VmSolution.OnProcessImportEndCallBack -= VmSolution_OnProcessImportEndCallBack;
-		VmSolution.OnSolutionLoadEndCallBack -= VmSolution_OnSolutionLoadEndCallBack;
+		SevSolution.RestoreDefaultDisplay -= SevSolution_RestoreDefaultDisplay;
+		SevSolution.OnGlobalScriptReportCallBack -= SevSolution_OnGlobalSciptReportData;
+		SevSolution.OnProcessImportEndCallBack -= SevSolution_OnProcessImportEndCallBack;
+		SevSolution.OnSolutionLoadEndCallBack -= SevSolution_OnSolutionLoadEndCallBack;
 		toolData.FunctionExecuteEvent -= ToolData_FunctionExecuteEvent;
 		toolData.Dispose();
 		DeintSource();
@@ -346,14 +346,14 @@ public partial class ToolControl : UserControl, IDisposable, IComponentConnector
 	{
 		try
 		{
-			VmModule vmModule = VmSolution.Instance.Modules.FirstOrDefault((VmModule x) => x.ID == id);
-			if (vmModule == null)
+			SevModule sevModule = SevSolution.Instance.Modules.FirstOrDefault((SevModule x) => x.ID == id);
+			if (sevModule == null)
 			{
 				string path2 = CurrentPathHelper.Instance.GetCurrentPath() + "\\" + path;
 				Assembly assembly = Assembly.LoadFile(path2);
-				Type type = assembly.GetTypes().FirstOrDefault((Type p) => typeof(IVmModule).IsAssignableFrom(p));
-				Activator.CreateInstance(type, VmSolution.Instance);
-				vmModule = VmSolution.Instance.Modules.FirstOrDefault((VmModule x) => x.ID == id);
+				Type type = assembly.GetTypes().FirstOrDefault((Type p) => typeof(ISevModule).IsAssignableFrom(p));
+				Activator.CreateInstance(type, SevSolution.Instance);
+				sevModule = SevSolution.Instance.Modules.FirstOrDefault((SevModule x) => x.ID == id);
 				if (id == 11000)
 				{
 					if (globalCommunication != null)
@@ -363,18 +363,18 @@ public partial class ToolControl : UserControl, IDisposable, IComponentConnector
 					globalCommunication = new GlobalCommunication();
 				}
 			}
-			if (vmModule != null)
+			if (sevModule != null)
 			{
-				action?.Invoke(vmModule);
+				action?.Invoke(sevModule);
 			}
 		}
 		catch (Exception ex)
 		{
-			VmException vmException = VmSolution.GetVmException(ex);
-			if (vmException != null)
+			SevCoreException sevException = SevSolution.GetSevException(ex);
+			if (sevException != null)
 			{
-				ShowMessage.ShowVmExceptionMessage(vmException);
-				SunEyeVision.Log.LogHelper.Error(vmException.errorMessage);
+				ShowMessage.ShowSevExceptionMessage(sevException);
+				SunEyeVision.Log.LogHelper.Error(sevException.errorMessage);
 			}
 			else
 			{
@@ -388,7 +388,7 @@ public partial class ToolControl : UserControl, IDisposable, IComponentConnector
 	/// </summary>
 	public static void RegesitGlobalModuleWinAction()
 	{
-		if (CVmObjectBase.GetIsSDKMode())
+		if (CSevObjectBase.GetIsSDKMode())
 		{
 			FunctionManager.Register("GlobalLightSet", LightSet);
 			FunctionManager.Register("GlobalCameraSet", CameraSet);
@@ -400,7 +400,7 @@ public partial class ToolControl : UserControl, IDisposable, IComponentConnector
 	/// </summary>
 	public static void UnRegesitGlobalModuleWinAction()
 	{
-		if (CVmObjectBase.GetIsSDKMode())
+		if (CSevObjectBase.GetIsSDKMode())
 		{
 			FunctionManager.UnRegister("GlobalLightSet");
 			FunctionManager.UnRegister("GlobalCameraSet");
@@ -532,17 +532,17 @@ public partial class ToolControl : UserControl, IDisposable, IComponentConnector
 	/// </summary>
 	public static void LightSet()
 	{
-		VmModule vmModule = VmSolution.Instance.Modules.FirstOrDefault((VmModule m) => m.ID == 14000);
-		if (vmModule != null)
+		SevModule sevModule = SevSolution.Instance.Modules.FirstOrDefault((SevModule m) => m.ID == 14000);
+		if (sevModule != null)
 		{
 			OpenGlobalModule("module(sp)\\x64\\Global\\LightControl\\LightControlCs.dll", 14000, (object module) =>
 			{
 				if (module != null)
 				{
-					VmModule vmModule2 = (VmModule)module;
-					LightSourceManager.Instance.ModuleID = (int)vmModule2.ID;
+					SevModule sevModule2 = (SevModule)module;
+					LightSourceManager.Instance.ModuleID = (int)sevModule2.ID;
 					LightSourceDlg lightSourceDlg = new LightSourceDlg();
-					LightSourceManager.Instance.ModuleID = (int)vmModule2.ID;
+					LightSourceManager.Instance.ModuleID = (int)sevModule2.ID;
 					LightSourceManager.Instance.GetData();
 					LightSourceManager.Instance.ReFreshComNum();
 					SetWindowOwner(lightSourceDlg);
@@ -567,18 +567,18 @@ public partial class ToolControl : UserControl, IDisposable, IComponentConnector
 			{
 				return;
 			}
-			List<VmModule> list = VmSolution.Instance.Modules.ToList();
-			foreach (VmModule item in list)
+			List<SevModule> list = SevSolution.Instance.Modules.ToList();
+			foreach (SevModule item in list)
 			{
 				if (GlobalCameraManager.Instance.FilterCameraModule(item.StrModuleName) && !GlobalCameraManager.Instance.ItemsA.Contains(item))
 				{
 					GlobalCameraManager.Instance.ItemsA.Add(item);
 				}
 			}
-			List<VmModule> list2 = GlobalCameraManager.Instance.ItemsA.ToList();
-			foreach (VmModule item2 in list2)
+			List<SevModule> list2 = GlobalCameraManager.Instance.ItemsA.ToList();
+			foreach (SevModule item2 in list2)
 			{
-				if (!VmSolution.Instance.Modules.Contains(item2))
+				if (!SevSolution.Instance.Modules.Contains(item2))
 				{
 					GlobalCameraManager.Instance.ItemsA.Remove(item2);
 					GlobalCameraManager.Instance.CurDeviceA = null;
@@ -629,7 +629,7 @@ public partial class ToolControl : UserControl, IDisposable, IComponentConnector
 		throw new NotSupportedException("全局脚本编辑器（GlobalScriptUI）尚未接入 v2 解决方案，待后续批次接入。");
 	}
 
-	public void VmSolution_OnGlobalSciptReportData(object sender, ObjectEventArgs args)
+	public void SevSolution_OnGlobalSciptReportData(object sender, ObjectEventArgs args)
 	{
 		if (args == null || args.Param == null || string.IsNullOrEmpty(args.Param.ToString()))
 		{
@@ -688,7 +688,7 @@ public partial class ToolControl : UserControl, IDisposable, IComponentConnector
 					{
 						DecorateSource = module
 					};
-					GloablTriggleConfigUI gloablTriggleConfigUI = new GloablTriggleConfigUI(module as VmModule)
+					GloablTriggleConfigUI gloablTriggleConfigUI = new GloablTriggleConfigUI(module as SevModule)
 					{
 						DataContext = dataContext
 					};
@@ -707,7 +707,7 @@ public partial class ToolControl : UserControl, IDisposable, IComponentConnector
 	/// </summary>
 	public void SaveSolution()
 	{
-		if (!string.IsNullOrEmpty(VmSolution.Instance.SolutionPath))
+		if (!string.IsNullOrEmpty(SevSolution.Instance.SolutionPath))
 		{
 			Dispatcher.Invoke(() =>
 			{
@@ -715,7 +715,7 @@ public partial class ToolControl : UserControl, IDisposable, IComponentConnector
 			});
 			Task.Run(() =>
 			{
-				VmSolution.SaveAs(VmSolution.Instance.SolutionPath);
+				SevSolution.SaveAs(SevSolution.Instance.SolutionPath);
 			}).ContinueWith((Task t) =>
 			{
 				GlobalCommunicationMgr.Instance.ResetParamStateFlag();
@@ -732,9 +732,9 @@ public partial class ToolControl : UserControl, IDisposable, IComponentConnector
 	/// </summary>
 	private void SaveCalibUserData()
 	{
-		foreach (VmProcedure item in VmSolution.Instance.Modules.OfType<VmProcedure>())
+		foreach (SevProcedure item in SevSolution.Instance.Modules.OfType<SevProcedure>())
 		{
-			((IVmProcedure)item).SaveCalibData();
+			((ISevProcedure)item).SaveCalibData();
 		}
 	}
 
@@ -751,7 +751,7 @@ public partial class ToolControl : UserControl, IDisposable, IComponentConnector
 	/// </summary>
 	public void OpenSolution()
 	{
-		((IVMRun)VmSolution.Instance).ContinuousRunEnable = false;
+		((ISevRun)SevSolution.Instance).ContinuousRunEnable = false;
 		bool flag = true;
 		string strFileName = "";
 		if (flag)
@@ -788,9 +788,9 @@ public partial class ToolControl : UserControl, IDisposable, IComponentConnector
 		{
 			ServerSDKManager.serverSDKManager.mSolutionManager.CheckSolution(strFileName, ref nHasPwd, ref nValidFormat);
 		}
-		catch (VmException vmException)
+		catch (SevCoreException sevException)
 		{
-			ShowMessage.ShowVmExceptionMessage(vmException);
+			ShowMessage.ShowSevExceptionMessage(sevException);
 			return;
 		}
 		string passWord = "";
@@ -809,7 +809,7 @@ public partial class ToolControl : UserControl, IDisposable, IComponentConnector
 			Task task = new Task(() =>
 			{
 				ImvsSdkDefine.IMVS_SOLUTION_VERSION_INFO stSolutionVersionInfo = default;
-				int num = ServerSDKAPI.IMVS_GetSolutionVersion(CVmObjectBase.mhandle, strFileName, passWord, ref stSolutionVersionInfo);
+				int num = ServerSDKAPI.IMVS_GetSolutionVersion(CSevObjectBase.mhandle, strFileName, passWord, ref stSolutionVersionInfo);
 				if (num != 0)
 				{
 					SevMessageBox.Show(AppLocalizationService.GetLang("errCode:") + " " + num.ToString("X") + Environment.NewLine + AppLocalizationService.GetLang(ErrorCodeInfo.GetErrorInfo(num)), MessageIcons.Error);
@@ -853,16 +853,16 @@ public partial class ToolControl : UserControl, IDisposable, IComponentConnector
 										GlobalCommunicationMgr.Instance.CloseComm();
 										GlobalCommunicationMgr.Instance.IsGet = false;
 									}
-									VmSolution.Load(strFileName, passWord);
+									SevSolution.Load(strFileName, passWord);
 									return;
 								}
-								catch (VmException ex2)
+								catch (SevCoreException ex2)
 								{
-									VmException ex3 = ex2;
-									VmException vmException2 = ex3;
+									SevCoreException ex3 = ex2;
+									SevCoreException sevException2 = ex3;
 									Dispatcher.Invoke(() =>
 									{
-										ShowMessage.ShowVmExceptionMessage(vmException2);
+										ShowMessage.ShowSevExceptionMessage(sevException2);
 									});
 									return;
 								}
@@ -888,12 +888,12 @@ public partial class ToolControl : UserControl, IDisposable, IComponentConnector
 				}
 			});
 			SunEyeVision.Controls.Wpf.DataForUI.Clipboard.instance.ClearCopyInfo();
-			if (VmSolution.Instance.Modules.Count > 0)
+			if (SevSolution.Instance.Modules.Count > 0)
 			{
 				bool flag2 = false;
 				try
 				{
-					flag2 = VmSolution.Instance.IsSolModifyInfo();
+					flag2 = SevSolution.Instance.IsSolModifyInfo();
 				}
 				catch (Exception ex)
 				{
@@ -926,7 +926,7 @@ public partial class ToolControl : UserControl, IDisposable, IComponentConnector
 	/// </summary>
 	private void SaveSolution(Task afterSaveTask)
 	{
-		if (!string.IsNullOrEmpty(VmSolution.Instance.SolutionPath))
+		if (!string.IsNullOrEmpty(SevSolution.Instance.SolutionPath))
 		{
 			Dispatcher.Invoke(() =>
 			{
@@ -936,15 +936,15 @@ public partial class ToolControl : UserControl, IDisposable, IComponentConnector
 			{
 				try
 				{
-					VmSolution.SaveAs(VmSolution.Instance.SolutionPath);
+					SevSolution.SaveAs(SevSolution.Instance.SolutionPath);
 				}
 				catch (Exception ex)
 				{
-					VmException vmException = VmSolution.GetVmException(ex);
-					if (vmException != null)
+					SevCoreException sevException = SevSolution.GetSevException(ex);
+					if (sevException != null)
 					{
-						ShowMessage.ShowVmExceptionMessage(vmException);
-						SunEyeVision.Log.LogHelper.Error(vmException.errorMessage);
+						ShowMessage.ShowSevExceptionMessage(sevException);
+						SunEyeVision.Log.LogHelper.Error(sevException.errorMessage);
 					}
 					else
 					{
@@ -968,10 +968,10 @@ public partial class ToolControl : UserControl, IDisposable, IComponentConnector
 	/// </summary>
 	private bool SaveAsSolutionProcess()
 	{
-		if (VmSolution.Instance.IsHasPassword)
+		if (SevSolution.Instance.IsHasPassword)
 		{
 			Decryption decryption = new Decryption();
-			decryption.SolutionPath = VmSolution.Instance.SolutionPath;
+			decryption.SolutionPath = SevSolution.Instance.SolutionPath;
 			if (decryption.ShowDialog() != true)
 			{
 				return false;
@@ -998,7 +998,7 @@ public partial class ToolControl : UserControl, IDisposable, IComponentConnector
 				{
 					SaveCalibUserData();
 				});
-				VmSolution.SaveAs(fileSaveDialog.ShellFile.Path, passWord);
+				SevSolution.SaveAs(fileSaveDialog.ShellFile.Path, passWord);
 				GlobalCommunicationMgr.Instance.ResetParamStateFlag();
 			}
 		}

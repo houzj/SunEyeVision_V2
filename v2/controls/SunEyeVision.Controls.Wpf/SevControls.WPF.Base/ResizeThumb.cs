@@ -21,14 +21,14 @@ public class ResizeThumb : Thumb
 		CommentBox parent = this.GetParent<CommentBox>();
 		if (parent != null)
 		{
-			VMCommentInfo vMCommentInfo = new VMCommentInfo();
+			SevCommentInfo vMCommentInfo = new SevCommentInfo();
 			vMCommentInfo.Name = parent.Name;
 			vMCommentInfo.Text = parent.CommentText;
 			vMCommentInfo.Width = parent.Width;
 			vMCommentInfo.Height = parent.Height;
 			vMCommentInfo.ZIndex = parent.UpIndexStatus;
 			vMCommentInfo.OriginPoint = new Point(Canvas.GetLeft(parent), Canvas.GetTop(parent));
-			((DataContext as DecoratorBase)?.DecorateSource as IVmModuleSet)?.UpdateCommentSource(vMCommentInfo);
+			((DataContext as DecoratorBase)?.DecorateSource as ISevModuleSet)?.UpdateCommentSource(vMCommentInfo);
 		}
 	}
 

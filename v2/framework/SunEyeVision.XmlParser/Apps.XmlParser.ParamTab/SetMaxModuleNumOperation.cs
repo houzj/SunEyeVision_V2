@@ -33,11 +33,11 @@ public class SetMaxModuleNumOperation : IOperation
 		NameValueItem parentNode = Executor.GetParentNode<NameValueItem>();
 		try
 		{
-			ServerSDKManager.serverSDKManager.mVmInterfaceManager.SetMaxModuleNum(Convert.ToUInt32(parentNode.Value));
+			ServerSDKManager.serverSDKManager.mSevInterfaceManager.SetMaxModuleNum(Convert.ToUInt32(parentNode.Value));
 		}
 		catch (Exception ex)
 		{
-			if (ex is VmException ex2)
+			if (ex is SevCoreException ex2)
 			{
 				if (parentNode is IConfirm confirm)
 				{

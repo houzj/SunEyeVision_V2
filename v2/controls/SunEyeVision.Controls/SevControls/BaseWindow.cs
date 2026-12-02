@@ -188,7 +188,7 @@ public class BaseWindow : Window, INotifyPropertyChanged
 
 		public const int WM_SETTINGCHANGE = 26;
 
-		public const int WM_DEVMODECHANGE = 27;
+		public const int WM_DESevODECHANGE = 27;
 
 		public const int WM_ACTIVATEAPP = 28;
 

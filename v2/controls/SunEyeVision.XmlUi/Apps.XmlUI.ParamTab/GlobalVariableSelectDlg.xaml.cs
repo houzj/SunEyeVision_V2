@@ -25,7 +25,7 @@ public partial class GlobalVariableSelectDlg : BaseWindow, IComponentConnector, 
 
 	private const string Collapsed = "Collapsed";
 
-	private VmModule _varGlobalModule = null;
+	private SevModule _varGlobalModule = null;
 
 	private bool _isAllowRepeatedSelection = false;
 
@@ -63,15 +63,15 @@ public partial class GlobalVariableSelectDlg : BaseWindow, IComponentConnector, 
 
 	public bool IsEnumGlobalVarModule { get; set; } = true;
 
-	private VmModule varLocalModule => DecorateSource as VmModule;
+	private SevModule varLocalModule => DecorateSource as SevModule;
 
-	private VmModule varGlobalModule
+	private SevModule varGlobalModule
 	{
 		get
 		{
 			if (_varGlobalModule == null)
 			{
-				_varGlobalModule = VmModuleExtern.GetGlobalVarModule();
+				_varGlobalModule = SevModuleExtern.GetGlobalVarModule();
 			}
 			return _varGlobalModule;
 		}
@@ -415,12 +415,12 @@ public partial class GlobalVariableSelectDlg : BaseWindow, IComponentConnector, 
 		{
 			enumEntries = new List<EnumEntry>();
 		}
-		IEnumerable<VmProcedure> enumerable = VmSolution.Instance.Modules.OfType<VmProcedure>();
-		foreach (VmProcedure item in enumerable)
+		IEnumerable<SevProcedure> enumerable = SevSolution.Instance.Modules.OfType<SevProcedure>();
+		foreach (SevProcedure item in enumerable)
 		{
 			EnumEntry enumPro = null;
 			VarItemEnumEntry varItemEnumEntry = new VarItemEnumEntry();
-			bool varModuleItem = GetVarModuleItem((((IVmModuleSet)item).LocalVariablModule as VmModule) ?? null, varItemEnumEntry);
+			bool varModuleItem = GetVarModuleItem((((ISevModuleSet)item).LocalVariablModule as SevModule) ?? null, varItemEnumEntry);
 			if (varModuleItem)
 			{
 				enumPro = new EnumEntry();
@@ -439,7 +439,7 @@ public partial class GlobalVariableSelectDlg : BaseWindow, IComponentConnector, 
 		return enumEntries.Count > 0;
 	}
 
-	private bool GetGroLocalVar(VmModuleSet moduSet, ref EnumEntry enumPro)
+	private bool GetGroLocalVar(SevModuleSet moduSet, ref EnumEntry enumPro)
 	{
 		IEnumerable<IMVSGroup> enumerable = moduSet.Modules.OfType<IMVSGroup>();
 		bool flag = false;
@@ -447,7 +447,7 @@ public partial class GlobalVariableSelectDlg : BaseWindow, IComponentConnector, 
 		{
 			EnumEntry enumPro2 = null;
 			VarItemEnumEntry varItemEnumEntry = new VarItemEnumEntry();
-			flag = GetVarModuleItem((((IVmModuleSet)item).LocalVariablModule as VmModule) ?? null, varItemEnumEntry);
+			flag = GetVarModuleItem((((ISevModuleSet)item).LocalVariablModule as SevModule) ?? null, varItemEnumEntry);
 			if (flag)
 			{
 				enumPro2 = new EnumEntry();
@@ -481,7 +481,7 @@ public partial class GlobalVariableSelectDlg : BaseWindow, IComponentConnector, 
 		return flag;
 	}
 
-	private bool GetVarModuleItem(VmModule module, VarItemEnumEntry enumentry)
+	private bool GetVarModuleItem(SevModule module, VarItemEnumEntry enumentry)
 	{
 		if (module == null)
 		{
@@ -492,7 +492,7 @@ public partial class GlobalVariableSelectDlg : BaseWindow, IComponentConnector, 
 		enumentry.DisplayName = AppLocalizationService.GetLang(module.StrModuleName);
 		enumentry.ValueA = (int)module.ID;
 		enumentry.VarItemsA = new ObservableCollection<VarItem>();
-		if (module.Outputs == null || module.Outputs.Count <= 4 || module.Outputs.Where((VmIO p) => !VmModule.fTimeStamp.Contains(p.Name)).Count((VmIO m) => m.Index == 0) > 1)
+		if (module.Outputs == null || module.Outputs.Count <= 4 || module.Outputs.Where((SevIO p) => !SevModule.fTimeStamp.Contains(p.Name)).Count((SevIO m) => m.Index == 0) > 1)
 		{
 			module.InitGlobalIo();
 		}
@@ -501,7 +501,7 @@ public partial class GlobalVariableSelectDlg : BaseWindow, IComponentConnector, 
 			List<VarItem> list = new List<VarItem>();
 			List<VarItem> varList = new List<VarItem>();
 			variableManager.GetAllVar(ref varList);
-			if (varList.Count != Enumerable.Count(module.Outputs, (VmIO p) => !VmModule.fTimeStamp.Contains(p.Name)))
+			if (varList.Count != Enumerable.Count(module.Outputs, (SevIO p) => !SevModule.fTimeStamp.Contains(p.Name)))
 			{
 				module.InitGlobalIo();
 			}
@@ -515,7 +515,7 @@ public partial class GlobalVariableSelectDlg : BaseWindow, IComponentConnector, 
 			}
 			foreach (VarItem item3 in varList)
 			{
-				if (Type.Contains(item3.Type) && !VmModule.fTimeStamp.Contains(item3.Name))
+				if (Type.Contains(item3.Type) && !SevModule.fTimeStamp.Contains(item3.Name))
 				{
 					item3.Owner = module;
 					list.Add(item3);

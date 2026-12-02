@@ -57,7 +57,7 @@ public partial class TimeOutSet : BaseWindow, INotifyPropertyChanged, IComponent
 			ServerSDKManager.serverSDKManager.mProcessManager.SetProcedureWaitTime(ProcessID, (uint)timeSpan.StartValue);
 			DialogResult = true;
 		}
-		catch (VmException ex)
+		catch (SevCoreException ex)
 		{
 			string text = "IMVS_GetProcContinousRunInterval Failed!：" + ex.errorCode + ",:" + ex.errorMessage;
 			LogHelper.objLog.Error(text);

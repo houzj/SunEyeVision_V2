@@ -15,8 +15,8 @@ using SunEyeVision.Controls.Interface.CustomAttribute;
 
 namespace SunEyeVision.XmlParser;
 
-[VmExternPath("[Display]")]
-public class ParamRoot : BaseNode, IOwner, IRoot, INotifyPropertyChanged, IVmExternPath, IReload
+[SevExternPath("[Display]")]
+public class ParamRoot : BaseNode, IOwner, IRoot, INotifyPropertyChanged, ISevExternPath, IReload
 {
 	internal const string SavePreName = "[ParamRoot]_";
 
@@ -150,7 +150,7 @@ public class ParamRoot : BaseNode, IOwner, IRoot, INotifyPropertyChanged, IVmExt
 		return null;
 	}
 
-	object IVmExternPath.GetExternNode(string sub)
+	object ISevExternPath.GetExternNode(string sub)
 	{
 		if (sub == null || sub.Length == 0)
 		{
@@ -161,14 +161,14 @@ public class ParamRoot : BaseNode, IOwner, IRoot, INotifyPropertyChanged, IVmExt
 		return GetDisplayList().OfType<Object>().Single((Object p) => p.NameA == subSplit[0]);
 	}
 
-	void IVmExternPath.PasteNode(object datas)
+	void ISevExternPath.PasteNode(object datas)
 	{
 		PasteNode(datas);
 	}
 
 	private void PasteNode(object datas)
 	{
-		if (!(Owner is IVmModule) || !(datas is Dictionary<object, object> dictionary))
+		if (!(Owner is ISevModule) || !(datas is Dictionary<object, object> dictionary))
 		{
 			return;
 		}
@@ -176,17 +176,17 @@ public class ParamRoot : BaseNode, IOwner, IRoot, INotifyPropertyChanged, IVmExt
 		{
 			Dictionary<object, object> dictionary2 = new Dictionary<object, object>(dictionary);
 			List<Object> list = GetDisplayList().OfType<Object>().ToList();
-			IVmModuleSet moduleSet;
-			if ((moduleSet = Owner as IVmModuleSet) != null && dictionary2.Where((KeyValuePair<object, object> p) => p.Value == moduleSet).FirstOrDefault().Key is IVmModuleSet { Children: var children })
+			ISevModuleSet moduleSet;
+			if ((moduleSet = Owner as ISevModuleSet) != null && dictionary2.Where((KeyValuePair<object, object> p) => p.Value == moduleSet).FirstOrDefault().Key is ISevModuleSet { Children: var children })
 			{
 				IList children2 = moduleSet.Children;
 				if (children != null && children2 != null && children.Count == children2.Count)
 				{
 					for (int num = 0; num < children.Count; num++)
 					{
-						IVmModule oldChild = children[num] as IVmModule;
-						IEnumerable<IVmModule> obj = children2 as IEnumerable<IVmModule>;
-						IVmModule value = ((obj != null) ? obj.FirstOrDefault((IVmModule p) => p.Name == oldChild?.Name) : null);
+						ISevModule oldChild = children[num] as ISevModule;
+						IEnumerable<ISevModule> obj = children2 as IEnumerable<ISevModule>;
+						ISevModule value = ((obj != null) ? obj.FirstOrDefault((ISevModule p) => p.Name == oldChild?.Name) : null);
 						dictionary2.Add(oldChild, value);
 					}
 				}
@@ -206,7 +206,7 @@ public class ParamRoot : BaseNode, IOwner, IRoot, INotifyPropertyChanged, IVmExt
 		catch (Exception ex)
 		{
 			string message = ex.Message;
-			if (ex is VmException ex2)
+			if (ex is SevCoreException ex2)
 			{
 				message = "ErrorCode = " + ex2.errorCode + ".ErrorMessage = " + ex2.errorMessage;
 			}
@@ -214,25 +214,25 @@ public class ParamRoot : BaseNode, IOwner, IRoot, INotifyPropertyChanged, IVmExt
 		}
 	}
 
-	void IVmExternPath.InitNode(object datas)
+	void ISevExternPath.InitNode(object datas)
 	{
 		InitNode(datas);
 	}
 
 	private void InitNode(object datas)
 	{
-		if (datas is IVmModule { ModuleTypeName: var moduleTypeName } vmModule)
+		if (datas is ISevModule { ModuleTypeName: var moduleTypeName } sevModule)
 		{
-			string fileName = vmModule.ModuleDir + "\\" + moduleTypeName + "Display.xml";
+			string fileName = sevModule.ModuleDir + "\\" + moduleTypeName + "Display.xml";
 			loadXml(fileName, ignoreUnknown: true);
-			owner = vmModule;
-			InitDynamicObject(vmModule);
+			owner = sevModule;
+			InitDynamicObject(sevModule);
 			ReloadProperty();
-			InitVmIOs();
+			InitSevIOs();
 		}
 	}
 
-	public void InitVmIOs()
+	public void InitSevIOs()
 	{
 		IList<object> displayList = GetDisplayList();
 		if (displayList == null)
@@ -241,11 +241,11 @@ public class ParamRoot : BaseNode, IOwner, IRoot, INotifyPropertyChanged, IVmExt
 		}
 		foreach (object item in displayList)
 		{
-			(item as Object).InitVmIOs();
+			(item as Object).InitSevIOs();
 		}
 	}
 
-	private void DeInitVmIOs()
+	private void DeInitSevIOs()
 	{
 		IList<object> displayList = GetDisplayList();
 		if (displayList == null)
@@ -256,7 +256,7 @@ public class ParamRoot : BaseNode, IOwner, IRoot, INotifyPropertyChanged, IVmExt
 		{
 			(item as Object).FeaturesB.ToList().ForEach((FeatureBase p) =>
 			{
-				p.DeInitVmIOs();
+				p.DeInitSevIOs();
 			});
 		}
 	}
@@ -266,9 +266,9 @@ public class ParamRoot : BaseNode, IOwner, IRoot, INotifyPropertyChanged, IVmExt
 		try
 		{
 			ImvsSdkDefine.IMVS_UI_OBJECT_PARAM_INFO_LIST iMVS_UI_OBJECT_PARAM_INFO_LIST = null;
-			if (owner is IVmModule vmModule)
+			if (owner is ISevModule sevModule)
 			{
-				iMVS_UI_OBJECT_PARAM_INFO_LIST = ServerSDKManager.serverSDKManager.mModuleManager.GetUIParamValueByObject(vmModule.ID);
+				iMVS_UI_OBJECT_PARAM_INFO_LIST = ServerSDKManager.serverSDKManager.mModuleManager.GetUIParamValueByObject(sevModule.ID);
 			}
 			List<Object> list = GetDisplayList().OfType<Object>().ToList();
 			if (list == null)
@@ -285,7 +285,7 @@ public class ParamRoot : BaseNode, IOwner, IRoot, INotifyPropertyChanged, IVmExt
 		catch (Exception ex)
 		{
 			string message = ex.Message;
-			if (ex is VmException ex2)
+			if (ex is SevCoreException ex2)
 			{
 				message = "ErrorCode = " + ex2.errorCode + ".ErrorMessage = " + ex2.errorMessage;
 			}
@@ -295,14 +295,14 @@ public class ParamRoot : BaseNode, IOwner, IRoot, INotifyPropertyChanged, IVmExt
 
 	void IReload.Reload()
 	{
-		DeInitVmIOs();
+		DeInitSevIOs();
 		_DisplayCategory = null;
 		Categorys = new ObservableCollection<object>();
 		InitNode(owner);
 		OnParamRootReloadEnd();
 	}
 
-	private void InitDynamicObject(IVmModule module)
+	private void InitDynamicObject(ISevModule module)
 	{
 		try
 		{
@@ -311,7 +311,7 @@ public class ParamRoot : BaseNode, IOwner, IRoot, INotifyPropertyChanged, IVmExt
 		catch (Exception ex)
 		{
 			string message = ex.Message;
-			if (ex is VmException ex2)
+			if (ex is SevCoreException ex2)
 			{
 				message = "ErrorCode = " + ex2.errorCode + ".ErrorMessage = " + ex2.errorMessage;
 			}
@@ -319,7 +319,7 @@ public class ParamRoot : BaseNode, IOwner, IRoot, INotifyPropertyChanged, IVmExt
 		}
 	}
 
-	private void InitDynamicObject(IVmModule module, byte[] Data, ObjectCollection objCollection)
+	private void InitDynamicObject(ISevModule module, byte[] Data, ObjectCollection objCollection)
 	{
 		if (Data == null)
 		{

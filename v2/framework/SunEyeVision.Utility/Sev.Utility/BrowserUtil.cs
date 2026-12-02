@@ -102,7 +102,7 @@ public static class BrowserUtil
 				string arg = CurrentPathHelper.Instance.GetCurrentPath();
 				if (CurrentPathHelper.Instance.IsSDKMode)
 				{
-					arg = Path.GetDirectoryName(CurrentPathHelper.Instance.GetVMInstallPath());
+					arg = Path.GetDirectoryName(CurrentPathHelper.Instance.GetSevInstallPath());
 				}
 				string text2 = $"{arg}\\Help\\{language}\\{text}.html";
 				if (!File.Exists(text2))

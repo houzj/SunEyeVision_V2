@@ -66,7 +66,7 @@ public class EnumerationLight : NameValueItem
 		{
 			try
 			{
-				byte[] array = GetVmModule().UserData[NameA + "CurVal"];
+				byte[] array = GetSevModule().UserData[NameA + "CurVal"];
 				if (array != null)
 				{
 					CurValue = Convert.ToInt32(SunEyeVision.PlatformSDKCS.StringUtil.UTF8GetString(array));
@@ -92,9 +92,9 @@ public class EnumerationLight : NameValueItem
 					list.Add(item as EnumEntry);
 				}
 				SelectedEnumEntry = list.FirstOrDefault((EnumEntry f) => f.ValueA == value);
-				if ((GetTopBaseNode() as AlgorithmTabRoot).Owner is VmModule vmModule)
+				if ((GetTopBaseNode() as AlgorithmTabRoot).Owner is SevModule sevModule)
 				{
-					vmModule.UserData[NameA + "CurVal"] = SunEyeVision.PlatformSDKCS.StringUtil.UTF8GetBytesPadZero(CurValue.ToString());
+					sevModule.UserData[NameA + "CurVal"] = SunEyeVision.PlatformSDKCS.StringUtil.UTF8GetBytesPadZero(CurValue.ToString());
 				}
 			}
 			catch (Exception)
@@ -204,7 +204,7 @@ public class EnumerationLight : NameValueItem
 		{
 			iMVS_MODULE_BASIC_INFO_LIST = ServerSDKManager.serverSDKManager.mGlobalModuleManager.GetModuleListByType(7u).Value;
 		}
-		catch (VmException)
+		catch (SevCoreException)
 		{
 			SevMessageBox.Show(AppLocalizationService.GetLang("Lang_GetGlobalLightListERR"), MessageIcons.Error);
 			return null;
@@ -278,8 +278,8 @@ public class EnumerationLight : NameValueItem
 	private IList GetAllRelativeDevices()
 	{
 		List<object> list = new List<object>();
-		VmModule vmModule = VmSolution.Instance.Modules.FirstOrDefault((VmModule m) => m.ID == 14000);
-		if (vmModule != null)
+		SevModule sevModule = SevSolution.Instance.Modules.FirstOrDefault((SevModule m) => m.ID == 14000);
+		if (sevModule != null)
 		{
 			List<object> allConnectedLightSourceDevices = GetAllConnectedLightSourceDevices();
 			if (allConnectedLightSourceDevices != null && allConnectedLightSourceDevices.Count > 0)
@@ -337,12 +337,12 @@ public class EnumerationLight : NameValueItem
 	{
 		MyItemState = ItemState.Normal;
 		string text = string.Empty;
-		VmModule vmModule = GetVmModule();
+		SevModule sevModule = GetSevModule();
 		try
 		{
-			if (vmModule != null)
+			if (sevModule != null)
 			{
-				text = vmModule.Params[Name];
+				text = sevModule.Params[Name];
 			}
 			string text2 = text;
 			string value = Value;
@@ -396,7 +396,7 @@ public class EnumerationLight : NameValueItem
 		if (OldValue != value && SetParamUnit() == 0)
 		{
 			OldValue = value;
-			if (DeviceType == "Light" && GetTopBaseNode() is AlgorithmTabRoot algorithmTabRoot && ((GetTopBaseNode() as AlgorithmTabRoot).Owner as VmModule).StrModuleName != "ImageAcquisitionModule")
+			if (DeviceType == "Light" && GetTopBaseNode() is AlgorithmTabRoot algorithmTabRoot && ((GetTopBaseNode() as AlgorithmTabRoot).Owner as SevModule).StrModuleName != "ImageAcquisitionModule")
 			{
 				algorithmTabRoot.GetItemsValueUnit();
 			}

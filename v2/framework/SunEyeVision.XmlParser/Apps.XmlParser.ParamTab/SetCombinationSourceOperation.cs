@@ -50,14 +50,14 @@ public class SetCombinationSourceOperation : IOperation
 		{
 			return;
 		}
-		VmModule vmModule = owner.Owner as VmModule;
+		SevModule sevModule = owner.Owner as SevModule;
 		string text2 = Params[1] as string;
 		string bindingIndex = null;
 		int num2 = -1;
-		VmIO iO = vmModule.GetIO(text);
+		SevIO iO = sevModule.GetIO(text);
 		if (iO == null && topBaseNode is SubAlgorithmTabRoot subAlgorithmTabRoot)
 		{
-			iO = vmModule.GetIO(AppLocalizationService.UnDoTranslate(text + "_" + subAlgorithmTabRoot.HashCode));
+			iO = sevModule.GetIO(AppLocalizationService.UnDoTranslate(text + "_" + subAlgorithmTabRoot.HashCode));
 		}
 		if (!string.IsNullOrEmpty(text2))
 		{
@@ -68,7 +68,7 @@ public class SetCombinationSourceOperation : IOperation
 				bindingIndex = bindingIndex.Replace("[", "").Replace("]", "");
 				text2 = text2.Remove(text2.IndexOf('[', 0));
 			}
-			VmIO ioByPathFromAround = vmModule.GetIoByPathFromAround(text2);
+			SevIO ioByPathFromAround = sevModule.GetIoByPathFromAround(text2);
 			if (ioByPathFromAround == null)
 			{
 				SevMessageBox.Show(AppLocalizationService.GetLang("订阅失败"), MessageIcons.Warning);
@@ -77,7 +77,7 @@ public class SetCombinationSourceOperation : IOperation
 			if (iO != null)
 			{
 				iO.RelateIO = ioByPathFromAround;
-				iO.RelateIndex = SetFilterSourceOperation.GetBindIndex(vmModule, bindingIndex);
+				iO.RelateIndex = SetFilterSourceOperation.GetBindIndex(sevModule, bindingIndex);
 			}
 		}
 		if (string.IsNullOrEmpty(text2) && iO != null)

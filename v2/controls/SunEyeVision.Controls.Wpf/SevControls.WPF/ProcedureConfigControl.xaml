@@ -1,5 +1,5 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
-<localBase:ServiceProvideControl x:Class="SunEyeVision.Controls.Wpf.ProcedureConfigControl" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:d="http://schemas.microsoft.com/expression/blend/2008" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" xmlns:Lang="clr-namespace:SunEyeVision.Localization;assembly=SunEyeVision.Localization" xmlns:appUi="clr-namespace:SunEyeVision.PcUi.App;assembly=SunEyeVision.PcUi.App" xmlns:appUiCommon="clr-namespace:SunEyeVision.PcUi.App.Common;assembly=SunEyeVision.PcUi.App" xmlns:xmlUi="clr-namespace:SunEyeVision.XmlUi;assembly=SunEyeVision.XmlUi" xmlns:controlls="clr-namespace:SunEyeVision.Controls;assembly=SunEyeVision.Controls" xmlns:commomcontrol="clr-namespace:SunEyeVision.PcUi.Commom;assembly=SunEyeVision.PcUi" xmlns:i="http://schemas.microsoft.com/xaml/behaviors" xmlns:local="clr-namespace:SunEyeVision.Controls.Wpf" xmlns:localBase="clr-namespace:SunEyeVision.Controls.Wpf.Base" xmlns:ei="http://schemas.microsoft.com/expression/2010/interactions" xmlns:Color="clr-namespace:SunEyeVision.ColorTheme;assembly=SunEyeVision.ColorTheme" xmlns:user="clr-namespace:SunEyeVision.User;assembly=SunEyeVision.User" xmlns:VMInterface="clr-namespace:SunEyeVision.Controls.Interface;assembly=SunEyeVision.Controls.Interface" xmlns:localParamTab="clr-namespace:SunEyeVision.XmlUi.ParamTab;assembly=SunEyeVision.XmlUi" xmlns:DataForUI="clr-namespace:SunEyeVision.Controls.Wpf.DataForUI">
+<localBase:ServiceProvideControl x:Class="SunEyeVision.Controls.Wpf.ProcedureConfigControl" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:d="http://schemas.microsoft.com/expression/blend/2008" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" xmlns:Lang="clr-namespace:SunEyeVision.Localization;assembly=SunEyeVision.Localization" xmlns:appUi="clr-namespace:SunEyeVision.PcUi.App;assembly=SunEyeVision.PcUi.App" xmlns:appUiCommon="clr-namespace:SunEyeVision.PcUi.App.Common;assembly=SunEyeVision.PcUi.App" xmlns:xmlUi="clr-namespace:SunEyeVision.XmlUi;assembly=SunEyeVision.XmlUi" xmlns:controlls="clr-namespace:SunEyeVision.Controls;assembly=SunEyeVision.Controls" xmlns:commomcontrol="clr-namespace:SunEyeVision.PcUi.Commom;assembly=SunEyeVision.PcUi" xmlns:i="http://schemas.microsoft.com/xaml/behaviors" xmlns:local="clr-namespace:SunEyeVision.Controls.Wpf" xmlns:localBase="clr-namespace:SunEyeVision.Controls.Wpf.Base" xmlns:ei="http://schemas.microsoft.com/expression/2010/interactions" xmlns:Color="clr-namespace:SunEyeVision.ColorTheme;assembly=SunEyeVision.ColorTheme" xmlns:user="clr-namespace:SunEyeVision.User;assembly=SunEyeVision.User" xmlns:SevInterface="clr-namespace:SunEyeVision.Controls.Interface;assembly=SunEyeVision.Controls.Interface" xmlns:localParamTab="clr-namespace:SunEyeVision.XmlUi.ParamTab;assembly=SunEyeVision.XmlUi" xmlns:DataForUI="clr-namespace:SunEyeVision.Controls.Wpf.DataForUI">
   <FrameworkElement.Resources>
     <ResourceDictionary>
       <ResourceDictionary.MergedDictionaries>
@@ -74,7 +74,7 @@
         <FrameworkElement.Style>
           <Style TargetType="{x:Type commomcontrol:SuperImageButton}">
             <Style.Triggers>
-              <DataTrigger Value="true" Binding="{Binding Path=DecoratorSolution.DecorateSource.(VMInterface:IVMRun.IsRunning), RelativeSource={RelativeSource Mode=FindAncestor, AncestorType=local:ProcedureConfigControl}}">
+              <DataTrigger Value="true" Binding="{Binding Path=DecoratorSolution.DecorateSource.(SevInterface:ISevRun.IsRunning), RelativeSource={RelativeSource Mode=FindAncestor, AncestorType=local:ProcedureConfigControl}}">
                 <Setter Property="IsEnabled" Value="False" />
               </DataTrigger>
               <DataTrigger Value="True" Binding="{Binding IsSingleProcedure, RelativeSource={RelativeSource Mode=FindAncestor, AncestorType=local:ProcedureConfigControl}}">
@@ -391,7 +391,7 @@
                       <FrameworkElement.Style>
                         <Style TargetType="{x:Type ContentPresenter}">
                           <Style.Triggers>
-                            <DataTrigger Value="False" Binding="{Binding Path=DecorateSource.(VMInterface:IVMRun.RunEnable)}">
+                            <DataTrigger Value="False" Binding="{Binding Path=DecorateSource.(SevInterface:ISevRun.RunEnable)}">
                               <Setter Property="Visibility" Value="Collapsed" />
                             </DataTrigger>
                           </Style.Triggers>
@@ -535,7 +535,7 @@
             <TabControl.ContentTemplate>
               <DataTemplate>
                 <Grid>
-                  <localBase:DiagramArea ItemDoubleClick="DiagramArea_ItemDoubleClick" Procedure="{Binding DisplayModuleSet}" IsEnabled="{Binding IsActive}" IsLockWorkArea="{Binding IsLockWorkArea, RelativeSource={RelativeSource Mode=FindAncestor, AncestorType=local:ProcedureConfigControl}}" IsOpenParams="{Binding IsOpenParams, RelativeSource={RelativeSource Mode=FindAncestor, AncestorType=local:ProcedureConfigControl}}" ZoomIndex="{Binding ZoomIndex, Mode=TwoWay, RelativeSource={RelativeSource Mode=FindAncestor, AncestorType=local:ProcedureConfigControl}}" SelectedItem="{Binding DecoratorSelectedItem, Mode=TwoWay, RelativeSource={RelativeSource Mode=FindAncestor, AncestorType=local:ProcedureConfigControl}}" ItemsSource="{Binding Path=DisplayModuleSet.DecorateSource.(VMInterface:IChildren.Children)}" SubSource="{Binding}" SearchModuleInfo="{Binding SelectedModule}" />
+                  <localBase:DiagramArea ItemDoubleClick="DiagramArea_ItemDoubleClick" Procedure="{Binding DisplayModuleSet}" IsEnabled="{Binding IsActive}" IsLockWorkArea="{Binding IsLockWorkArea, RelativeSource={RelativeSource Mode=FindAncestor, AncestorType=local:ProcedureConfigControl}}" IsOpenParams="{Binding IsOpenParams, RelativeSource={RelativeSource Mode=FindAncestor, AncestorType=local:ProcedureConfigControl}}" ZoomIndex="{Binding ZoomIndex, Mode=TwoWay, RelativeSource={RelativeSource Mode=FindAncestor, AncestorType=local:ProcedureConfigControl}}" SelectedItem="{Binding DecoratorSelectedItem, Mode=TwoWay, RelativeSource={RelativeSource Mode=FindAncestor, AncestorType=local:ProcedureConfigControl}}" ItemsSource="{Binding Path=DisplayModuleSet.DecorateSource.(SevInterface:IChildren.Children)}" SubSource="{Binding}" SearchModuleInfo="{Binding SelectedModule}" />
                 </Grid>
               </DataTemplate>
             </TabControl.ContentTemplate>

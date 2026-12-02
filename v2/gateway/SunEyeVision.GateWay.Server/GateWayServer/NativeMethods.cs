@@ -16,7 +16,7 @@ public class NativeMethods
 	public static extern int GP_DeInit();
 
 	[DllImport("GW-PlatformSDK.dll", CallingConvention = CallingConvention.StdCall)]
-	public static extern int GW_PF_Init(bool isVM, [MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "SunEyeVision.GateWay.Server.UTF8Marshaler")] string pIp, int nPort);
+	public static extern int GW_PF_Init(bool isSev, [MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "SunEyeVision.GateWay.Server.UTF8Marshaler")] string pIp, int nPort);
 
 	[DllImport("GW-PlatformSDK.dll", CallingConvention = CallingConvention.StdCall)]
 	public static extern int GW_PF_DeInit();

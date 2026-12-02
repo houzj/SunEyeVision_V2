@@ -124,7 +124,7 @@ public class DirectoryItem : INotifyPropertyChanged
 	{
 		List<DirectoryItem> list = new List<DirectoryItem>();
 		ImvsSdkDefine.FTP_REMOTE_FILE_LIST_INFO ftpFileInfo = default;
-		if (ServerSDKAPI.FtpRemoteFileList(CVmObjectBase.mhandle, GetFullPath() + "/", ref ftpFileInfo))
+		if (ServerSDKAPI.FtpRemoteFileList(CSevObjectBase.mhandle, GetFullPath() + "/", ref ftpFileInfo))
 		{
 			for (int i = 0; i < ftpFileInfo.FileNum; i++)
 			{
@@ -150,11 +150,11 @@ public class DirectoryItem : INotifyPropertyChanged
 		int nDataLength = 0;
 		byte[] dataByte = new byte[0];
 		string empty = string.Empty;
-		bool flag = ServerSDKAPI.FtpRemoteList(CVmObjectBase.mhandle, fileName, ref nDataLength, ref dataByte);
+		bool flag = ServerSDKAPI.FtpRemoteList(CSevObjectBase.mhandle, fileName, ref nDataLength, ref dataByte);
 		if (!flag && nDataLength > 0)
 		{
 			dataByte = new byte[nDataLength];
-			flag = ServerSDKAPI.FtpRemoteList(CVmObjectBase.mhandle, fileName, ref nDataLength, ref dataByte);
+			flag = ServerSDKAPI.FtpRemoteList(CSevObjectBase.mhandle, fileName, ref nDataLength, ref dataByte);
 		}
 		if (flag)
 		{

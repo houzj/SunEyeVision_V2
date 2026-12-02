@@ -43,33 +43,33 @@ public class GetSelectedFilterOperation : IOperation
 			return;
 		}
 		BaseNode baseNode = parentNode.GetTopBaseNode() as BaseNode;
-		if ((baseNode as IOwner)?.Owner is VmModule vmModule)
+		if ((baseNode as IOwner)?.Owner is SevModule sevModule)
 		{
-			VmIO vmIO = null;
-			vmIO = vmModule.Inputs.GetLeafIO(text);
-			if (vmIO == null && baseNode is SubAlgorithmTabRoot subAlgorithmTabRoot)
+			SevIO sevIO = null;
+			sevIO = sevModule.Inputs.GetLeafIO(text);
+			if (sevIO == null && baseNode is SubAlgorithmTabRoot subAlgorithmTabRoot)
 			{
-				vmIO = vmModule.Inputs.GetLeafIO(AppLocalizationService.UnDoTranslate(text + "_" + subAlgorithmTabRoot.HashCode));
+				sevIO = sevModule.Inputs.GetLeafIO(AppLocalizationService.UnDoTranslate(text + "_" + subAlgorithmTabRoot.HashCode));
 			}
-			if (vmIO == null)
+			if (sevIO == null)
 			{
-				vmIO = vmModule.Outputs.GetLeafIO(text);
+				sevIO = sevModule.Outputs.GetLeafIO(text);
 			}
-			GetOutputSelectedFilter(vmIO, parentNode, TargetName);
+			GetOutputSelectedFilter(sevIO, parentNode, TargetName);
 		}
 	}
 
-	public static void GetOutputSelectedFilter(VmIO thisFilter, NameValueItem parentItem, string TargetName)
+	public static void GetOutputSelectedFilter(SevIO thisFilter, NameValueItem parentItem, string TargetName)
 	{
 		if (thisFilter == null || parentItem == null)
 		{
 			return;
 		}
 		string value = null;
-		VmIO relateIO = thisFilter.RelateIO;
+		SevIO relateIO = thisFilter.RelateIO;
 		if (relateIO != null)
 		{
-			value = ((!(relateIO is VmConstantIO)) ? thisFilter.SubscriptionInfo : relateIO.Name);
+			value = ((!(relateIO is SevConstantIO)) ? thisFilter.SubscriptionInfo : relateIO.Name);
 		}
 		try
 		{

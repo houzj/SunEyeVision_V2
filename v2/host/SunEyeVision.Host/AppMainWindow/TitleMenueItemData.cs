@@ -97,7 +97,7 @@ public class TitleMenueItemData : ItemData
 
 	private const string _itemauth = "itemauth";
 
-	private const string _itemvmset = "itemvmset";
+	private const string _itemsevset = "itemvmset";
 
 	private const string _itemsolset = "itemsolset";
 
@@ -188,8 +188,8 @@ public class TitleMenueItemData : ItemData
 		{
 			if (runData == null && IsEnableByRun)
 			{
-				runData = VmSolution.Instance;
-				VmSolution.RestoreDefaultDisplay += VmSolution_RestoreDefaultDisplay;
+				runData = SevSolution.Instance;
+				SevSolution.RestoreDefaultDisplay += SevSolution_RestoreDefaultDisplay;
 			}
 			return runData;
 		}
@@ -200,7 +200,7 @@ public class TitleMenueItemData : ItemData
 				runData = value;
 				if (runData == null)
 				{
-					VmSolution.RestoreDefaultDisplay -= VmSolution_RestoreDefaultDisplay;
+					SevSolution.RestoreDefaultDisplay -= SevSolution_RestoreDefaultDisplay;
 				}
 				OnPropertyChanged("RunData");
 			}
@@ -303,12 +303,12 @@ public class TitleMenueItemData : ItemData
 
 	public void GetSolution()
 	{
-		CustomItemData = VmSolution.Instance;
-		VmSolution.RestoreDefaultDisplay -= VmSolution_RestoreDefaultDisplay;
-		VmSolution.RestoreDefaultDisplay += VmSolution_RestoreDefaultDisplay;
+		CustomItemData = SevSolution.Instance;
+		SevSolution.RestoreDefaultDisplay -= SevSolution_RestoreDefaultDisplay;
+		SevSolution.RestoreDefaultDisplay += SevSolution_RestoreDefaultDisplay;
 	}
 
-	private void VmSolution_RestoreDefaultDisplay(object sender, EventArgs e)
+	private void SevSolution_RestoreDefaultDisplay(object sender, EventArgs e)
 	{
 		CustomItemData = null;
 		RunData = null;
@@ -350,7 +350,7 @@ public class TitleMenueItemData : ItemData
 
 	public void CreateNewSolution()
 	{
-		if (ProjectManager.GetInstance().IsCreating || ((IVmSolution)VmSolution.Instance).IsSaving || ((IVmSolution)VmSolution.Instance).IsLoading)
+		if (ProjectManager.GetInstance().IsCreating || ((ISevSolution)SevSolution.Instance).IsSaving || ((ISevSolution)SevSolution.Instance).IsLoading)
 		{
 			return;
 		}
@@ -398,7 +398,7 @@ public class TitleMenueItemData : ItemData
 				});
 			}
 		});
-		if (VmSolution.Instance.Modules.Count > 0 && ProjectManager.GetInstance().NeedShowSaveNotice)
+		if (SevSolution.Instance.Modules.Count > 0 && ProjectManager.GetInstance().NeedShowSaveNotice)
 		{
 			switch (SevMessageBox.Show(AppLocalizationService.GetLang("Lang_SolSave"), AppLocalizationService.GetLang("Lang_SolCurSave"), MessageButtons.YesOrNoOrCancel, MessageIcons.Question))
 			{
@@ -442,7 +442,7 @@ public class TitleMenueItemData : ItemData
 
 	public static void OpenSolution()
 	{
-		if (!ProjectManager.GetInstance().IsCreating && !((IVmSolution)VmSolution.Instance).IsSaving && !((IVmSolution)VmSolution.Instance).IsLoading)
+		if (!ProjectManager.GetInstance().IsCreating && !((ISevSolution)SevSolution.Instance).IsSaving && !((ISevSolution)SevSolution.Instance).IsLoading)
 		{
 			StopRun();
 			LogHelper.Info("OpenSolution");
@@ -453,7 +453,7 @@ public class TitleMenueItemData : ItemData
 
 	public static void OpenSolutionNative()
 	{
-		if (!ProjectManager.GetInstance().IsCreating && !((IVmSolution)VmSolution.Instance).IsSaving && !((IVmSolution)VmSolution.Instance).IsLoading)
+		if (!ProjectManager.GetInstance().IsCreating && !((ISevSolution)SevSolution.Instance).IsSaving && !((ISevSolution)SevSolution.Instance).IsLoading)
 		{
 			StopRun();
 			LogHelper.Info("OpenSolution");
@@ -463,7 +463,7 @@ public class TitleMenueItemData : ItemData
 
 	public static void OpenSolutionRemote()
 	{
-		if (!ProjectManager.GetInstance().IsCreating && !((IVmSolution)VmSolution.Instance).IsSaving && !((IVmSolution)VmSolution.Instance).IsLoading)
+		if (!ProjectManager.GetInstance().IsCreating && !((ISevSolution)SevSolution.Instance).IsSaving && !((ISevSolution)SevSolution.Instance).IsLoading)
 		{
 			StopRun();
 			LogHelper.Info("OpenSolution");
@@ -479,7 +479,7 @@ public class TitleMenueItemData : ItemData
 
 	private static bool OpenRecentSolution(string path)
 	{
-		if (ProjectManager.GetInstance().IsCreating || ((IVmSolution)VmSolution.Instance).IsSaving || ((IVmSolution)VmSolution.Instance).IsLoading)
+		if (ProjectManager.GetInstance().IsCreating || ((ISevSolution)SevSolution.Instance).IsSaving || ((ISevSolution)SevSolution.Instance).IsLoading)
 		{
 			return false;
 		}
@@ -507,7 +507,7 @@ public class TitleMenueItemData : ItemData
 
 	public void OpenSamples()
 	{
-		if (!ProjectManager.GetInstance().IsCreating && !((IVmSolution)VmSolution.Instance).IsSaving && !((IVmSolution)VmSolution.Instance).IsLoading)
+		if (!ProjectManager.GetInstance().IsCreating && !((ISevSolution)SevSolution.Instance).IsSaving && !((ISevSolution)SevSolution.Instance).IsLoading)
 		{
 			LogHelper.Info("OpenSamples");
 			UILogManager.logCreate("信息", "Lang_OpenExmSol", true, true);
@@ -530,7 +530,7 @@ public class TitleMenueItemData : ItemData
 
 	public void SaveSolution()
 	{
-		if (!ProjectManager.GetInstance().IsCreating && !((IVmSolution)VmSolution.Instance).IsSaving && !((IVmSolution)VmSolution.Instance).IsLoading)
+		if (!ProjectManager.GetInstance().IsCreating && !((ISevSolution)SevSolution.Instance).IsSaving && !((ISevSolution)SevSolution.Instance).IsLoading)
 		{
 			LogHelper.Info("SaveSolution");
 			if (ProjectManager.GetInstance().SaveSolution())
@@ -542,7 +542,7 @@ public class TitleMenueItemData : ItemData
 
 	public void SaveSolutionNative()
 	{
-		if (!ProjectManager.GetInstance().IsCreating && !((IVmSolution)VmSolution.Instance).IsSaving && !((IVmSolution)VmSolution.Instance).IsLoading)
+		if (!ProjectManager.GetInstance().IsCreating && !((ISevSolution)SevSolution.Instance).IsSaving && !((ISevSolution)SevSolution.Instance).IsLoading)
 		{
 			LogHelper.Info("SaveSolution");
 			if (ProjectManager.GetInstance().SaveSolution())
@@ -554,7 +554,7 @@ public class TitleMenueItemData : ItemData
 
 	public void SaveSolutionRemote()
 	{
-		if (!ProjectManager.GetInstance().IsCreating && !((IVmSolution)VmSolution.Instance).IsSaving && !((IVmSolution)VmSolution.Instance).IsLoading)
+		if (!ProjectManager.GetInstance().IsCreating && !((ISevSolution)SevSolution.Instance).IsSaving && !((ISevSolution)SevSolution.Instance).IsLoading)
 		{
 			LogHelper.Info("SaveSolution");
 			UILogManager.logCreate("信息", "远程保存方案", true, true);
@@ -567,7 +567,7 @@ public class TitleMenueItemData : ItemData
 
 	public static void SaveAsSolution()
 	{
-		if (!ProjectManager.GetInstance().IsCreating && !((IVmSolution)VmSolution.Instance).IsSaving && !((IVmSolution)VmSolution.Instance).IsLoading)
+		if (!ProjectManager.GetInstance().IsCreating && !((ISevSolution)SevSolution.Instance).IsSaving && !((ISevSolution)SevSolution.Instance).IsLoading)
 		{
 			LogHelper.Info("SaveAsSolution");
 			UILogManager.logCreate("信息", "Lang_SaveAsSol", true, true);
@@ -580,7 +580,7 @@ public class TitleMenueItemData : ItemData
 
 	public void SaveAsSolutionNative()
 	{
-		if (!ProjectManager.GetInstance().IsCreating && !((IVmSolution)VmSolution.Instance).IsSaving && !((IVmSolution)VmSolution.Instance).IsLoading)
+		if (!ProjectManager.GetInstance().IsCreating && !((ISevSolution)SevSolution.Instance).IsSaving && !((ISevSolution)SevSolution.Instance).IsLoading)
 		{
 			LogHelper.Info("SaveAsSolutionNative");
 			UILogManager.logCreate("信息", "Lang_SaveAsSol", true, true);
@@ -593,7 +593,7 @@ public class TitleMenueItemData : ItemData
 
 	public void SaveAsSolutionRemote()
 	{
-		if (!ProjectManager.GetInstance().IsCreating && !((IVmSolution)VmSolution.Instance).IsSaving && !((IVmSolution)VmSolution.Instance).IsLoading)
+		if (!ProjectManager.GetInstance().IsCreating && !((ISevSolution)SevSolution.Instance).IsSaving && !((ISevSolution)SevSolution.Instance).IsLoading)
 		{
 			LogHelper.Info("SaveAsSolutionRemote");
 			UILogManager.logCreate("信息", "Lang_SaveAsSol", true, true);
@@ -626,20 +626,20 @@ public class TitleMenueItemData : ItemData
 			SevMessageBox.Show(AppLocalizationService.GetLang("errCode:") + "0xE000071D" + Environment.NewLine + AppLocalizationService.GetLang("errInfo:") + ErrorCodeInfo.GetErrorInfo(-536869091), MessageIcons.Error);
 			return;
 		}
-		IEnumerable<VmProcedureDecorator> source = from p in VmSolution.Instance.Modules.OfType<VmProcedure>()
-			select new VmProcedureDecorator
+		IEnumerable<SevProcedureDecorator> source = from p in SevSolution.Instance.Modules.OfType<SevProcedure>()
+			select new SevProcedureDecorator
 			{
 				DecorateSource = p
 			};
-		VmProcedureDecorator vmProcedureDecorator;
-		if ((vmProcedureDecorator = source.FirstOrDefault((VmProcedureDecorator p) => p.WorkState != StatusBarSymbol.Ready)) != null)
+		SevProcedureDecorator sevProcedureDecorator;
+		if ((sevProcedureDecorator = source.FirstOrDefault((SevProcedureDecorator p) => p.WorkState != StatusBarSymbol.Ready)) != null)
 		{
-			string strMsg = vmProcedureDecorator.VMProcedure.Name + ":" + vmProcedureDecorator.WorkStateInfo;
+			string strMsg = sevProcedureDecorator.SevProcedure.Name + ":" + sevProcedureDecorator.WorkStateInfo;
 			SevMessageBox.Show(AppLocalizationService.GetLang("Lang_ExportFailed"), strMsg, MessageIcons.Error);
 		}
 		else
 		{
-			uint iD = VmSolution.Instance.ID;
+			uint iD = SevSolution.Instance.ID;
 			ExportAlgorithmWindow.ShowDialog(iD, true);
 		}
 	}
@@ -715,7 +715,7 @@ public class TitleMenueItemData : ItemData
 				Program.MainData.ProcRunPolicyData.SetRunPolicyConfig();
 				Program.MainData.SoftWareData.SaveSoftWareInfo();
 				Program.MainData.SoftWareData.SaveAccessInfo();
-				ReStartVM();
+				ReStartSev();
 			}
 			return true;
 		}
@@ -726,7 +726,7 @@ public class TitleMenueItemData : ItemData
 		return true;
 	}
 
-	public void ReStartVM()
+	public void ReStartSev()
 	{
 		string text = ConfigurationHelper.GetConfig("ApplicationName") + ".exe";
 		string text2 = Environment.CurrentDirectory + "\\";
@@ -746,7 +746,7 @@ public class TitleMenueItemData : ItemData
 		SoftwareSetDlgShow("itemauth");
 	}
 
-	public void VMSet()
+	public void SevSet()
 	{
 		SoftwareSetDlgShow("itemvmset");
 	}
@@ -789,29 +789,29 @@ public class TitleMenueItemData : ItemData
 			Program.MainData.IsShowProgressMask = true;
 			Program.MainData.MaskMessage = AppLocalizationService.GetLang("Lang_LoadingCommManagerModule");
 			System.Windows.Forms.Application.DoEvents();
-			VmModule vmModule = null;
-			vmModule = VmSolution.Instance.Modules.FirstOrDefault((VmModule x) => x.ID == 11000);
-			if (CheckConfigAvailable(vmModule))
+			SevModule sevModule = null;
+			sevModule = SevSolution.Instance.Modules.FirstOrDefault((SevModule x) => x.ID == 11000);
+			if (CheckConfigAvailable(sevModule))
 			{
 				return;
 			}
-			if (vmModule == null)
+			if (sevModule == null)
 			{
 				string path = CurrentPathHelper.Instance.GetCurrentPath() + "module(sp)\\x64\\Global\\CommManagerModule\\CommManagerModuleCs.dll";
 				Assembly assembly = Assembly.LoadFile(path);
-				Type type = assembly.GetTypes().FirstOrDefault((Type p) => typeof(IVmModule).IsAssignableFrom(p));
-				Activator.CreateInstance(type, VmSolution.Instance);
-				vmModule = VmSolution.Instance.Modules.FirstOrDefault((VmModule x) => x.ID == 11000);
+				Type type = assembly.GetTypes().FirstOrDefault((Type p) => typeof(ISevModule).IsAssignableFrom(p));
+				Activator.CreateInstance(type, SevSolution.Instance);
+				sevModule = SevSolution.Instance.Modules.FirstOrDefault((SevModule x) => x.ID == 11000);
 				if (GlobalCommunicationMgr.globalCommunication != null)
 				{
 					GlobalCommunicationMgr.globalCommunication = null;
 				}
 			}
-			if (vmModule == null)
+			if (sevModule == null)
 			{
 				GlobalCommunicationMgr.globalCommunication = new GlobalCommunication();
 			}
-			if (vmModule != null)
+			if (sevModule != null)
 			{
 				if (GlobalCommunicationMgr.globalCommunication == null)
 				{
@@ -821,7 +821,7 @@ public class TitleMenueItemData : ItemData
 				{
 					GlobalCommunicationMgr.globalCommunication = new GlobalCommunication();
 				}
-				GlobalCommunicationMgr.globalCommunication.DecorateSource = vmModule;
+				GlobalCommunicationMgr.globalCommunication.DecorateSource = sevModule;
 				if (!GlobalCommunicationMgr.Instance.IsGet)
 				{
 					GlobalCommunicationMgr.Instance.IsGet = true;
@@ -848,15 +848,15 @@ public class TitleMenueItemData : ItemData
 		catch (Exception ex)
 		{
 			Program.MainData.IsShowProgressMask = false;
-			VmException ex2 = null;
-			if (ex is VmException || ex.InnerException is VmException)
+			SevCoreException ex2 = null;
+			if (ex is SevCoreException || ex.InnerException is SevCoreException)
 			{
-				ex2 = ex as VmException;
+				ex2 = ex as SevCoreException;
 				if (ex2 == null)
 				{
-					ex2 = ex.InnerException as VmException;
+					ex2 = ex.InnerException as SevCoreException;
 				}
-				ShowMessage.ShowVmExceptionMessage(ex2);
+				ShowMessage.ShowSevExceptionMessage(ex2);
 				LogHelper.Error(ex2.errorMessage);
 			}
 			else
@@ -871,17 +871,17 @@ public class TitleMenueItemData : ItemData
 	{
 		try
 		{
-			VmModule vmModule = VmSolution.Instance.Modules.FirstOrDefault((VmModule x) => x.ID == 14000);
-			if (!CheckConfigAvailable(vmModule))
+			SevModule sevModule = SevSolution.Instance.Modules.FirstOrDefault((SevModule x) => x.ID == 14000);
+			if (!CheckConfigAvailable(sevModule))
 			{
-				if (vmModule == null)
+				if (sevModule == null)
 				{
 					CommSet();
 				}
-				else if (vmModule != null)
+				else if (sevModule != null)
 				{
 					lightSourceDlg = new LightSourceDlg();
-					LightSourceManager.Instance.ModuleID = (int)vmModule.ID;
+					LightSourceManager.Instance.ModuleID = (int)sevModule.ID;
 					LightSourceManager.Instance.GetAuthority();
 					LightSourceManager.Instance.GetData();
 					LightSourceManager.Instance.ReFreshComNum();
@@ -892,15 +892,15 @@ public class TitleMenueItemData : ItemData
 		}
 		catch (Exception ex)
 		{
-			VmException ex2 = null;
-			if (ex is VmException || ex.InnerException is VmException)
+			SevCoreException ex2 = null;
+			if (ex is SevCoreException || ex.InnerException is SevCoreException)
 			{
-				ex2 = ex as VmException;
+				ex2 = ex as SevCoreException;
 				if (ex2 == null)
 				{
-					ex2 = ex.InnerException as VmException;
+					ex2 = ex.InnerException as SevCoreException;
 				}
-				ShowMessage.ShowVmExceptionMessage(ex2);
+				ShowMessage.ShowSevExceptionMessage(ex2);
 				LogHelper.Error(ex2.errorMessage);
 			}
 			else
@@ -921,18 +921,18 @@ public class TitleMenueItemData : ItemData
 			{
 				return;
 			}
-			List<VmModule> list = VmSolution.Instance.Modules.ToList();
-			foreach (VmModule item in list)
+			List<SevModule> list = SevSolution.Instance.Modules.ToList();
+			foreach (SevModule item in list)
 			{
 				if (GlobalCameraManager.Instance.FilterCameraModule(item.StrModuleName) && !GlobalCameraManager.Instance.ItemsA.Contains(item))
 				{
 					GlobalCameraManager.Instance.ItemsA.Add(item);
 				}
 			}
-			List<VmModule> list2 = GlobalCameraManager.Instance.ItemsA.ToList();
-			foreach (VmModule item2 in list2)
+			List<SevModule> list2 = GlobalCameraManager.Instance.ItemsA.ToList();
+			foreach (SevModule item2 in list2)
 			{
-				if (!VmSolution.Instance.Modules.Contains(item2))
+				if (!SevSolution.Instance.Modules.Contains(item2))
 				{
 					GlobalCameraManager.Instance.ItemsA.Remove(item2);
 					GlobalCameraManager.Instance.CurDeviceA = null;
@@ -944,15 +944,15 @@ public class TitleMenueItemData : ItemData
 		}
 		catch (Exception ex)
 		{
-			VmException ex2 = null;
-			if (ex is VmException || ex.InnerException is VmException)
+			SevCoreException ex2 = null;
+			if (ex is SevCoreException || ex.InnerException is SevCoreException)
 			{
-				ex2 = ex as VmException;
+				ex2 = ex as SevCoreException;
 				if (ex2 == null)
 				{
-					ex2 = ex.InnerException as VmException;
+					ex2 = ex.InnerException as SevCoreException;
 				}
-				ShowMessage.ShowVmExceptionMessage(ex2);
+				ShowMessage.ShowSevExceptionMessage(ex2);
 				LogHelper.Error(ex2.errorMessage);
 			}
 			else
@@ -965,7 +965,7 @@ public class TitleMenueItemData : ItemData
 	public void CreateCalibGuide()
 	{
 		// 原件打开 VM.CalibGuide.TypeSelectWindow（标定引导类型选择）。该程序集未接入 v2。
-		throw new NotSupportedException("标定引导（VM.CalibGuide）尚未接入 v2。");
+		throw new NotSupportedException("标定引导尚未接入。");
 	}
 
 	public void OnLangPropertyChanged()
@@ -1188,7 +1188,7 @@ public class TitleMenueItemData : ItemData
 	{
 		try
 		{
-			VmModule globalVarModule = VmModuleExtern.GetGlobalVarModule();
+			SevModule globalVarModule = SevModuleExtern.GetGlobalVarModule();
 			if (CheckConfigAvailable(globalVarModule))
 			{
 				return;
@@ -1197,9 +1197,9 @@ public class TitleMenueItemData : ItemData
 			{
 				string path = CurrentPathHelper.Instance.GetCurrentPath() + "module(sp)\\x64\\Global\\GlobalVariableModule\\GlobalVariableModuleCs.dll";
 				Assembly assembly = Assembly.LoadFile(path);
-				Type type = assembly.GetTypes().FirstOrDefault((Type p) => typeof(IVmModule).IsAssignableFrom(p));
-				Activator.CreateInstance(type, VmSolution.Instance);
-				globalVarModule = VmModuleExtern.GetGlobalVarModule();
+				Type type = assembly.GetTypes().FirstOrDefault((Type p) => typeof(ISevModule).IsAssignableFrom(p));
+				Activator.CreateInstance(type, SevSolution.Instance);
+				globalVarModule = SevModuleExtern.GetGlobalVarModule();
 			}
 			if (globalVarModule != null)
 			{
@@ -1210,15 +1210,15 @@ public class TitleMenueItemData : ItemData
 		}
 		catch (Exception ex)
 		{
-			VmException ex2 = null;
-			if (ex is VmException || ex.InnerException is VmException)
+			SevCoreException ex2 = null;
+			if (ex is SevCoreException || ex.InnerException is SevCoreException)
 			{
-				ex2 = ex as VmException;
+				ex2 = ex as SevCoreException;
 				if (ex2 == null)
 				{
-					ex2 = ex.InnerException as VmException;
+					ex2 = ex.InnerException as SevCoreException;
 				}
-				ShowMessage.ShowVmExceptionMessage(ex2);
+				ShowMessage.ShowSevExceptionMessage(ex2);
 				LogHelper.Error(ex2.errorMessage);
 			}
 			else
@@ -1236,7 +1236,7 @@ public class TitleMenueItemData : ItemData
 		throw new NotSupportedException("全局脚本编辑器（GlobalScriptUI）尚未接入 v2。");
 	}
 
-	public static void VmSolution_OnGlobalSciptReportData(object sender, ObjectEventArgs args)
+	public static void SevSolution_OnGlobalSciptReportData(object sender, ObjectEventArgs args)
 	{
 		if (args == null || args.Param == null || string.IsNullOrEmpty(args.Param.ToString()))
 		{
@@ -1288,39 +1288,39 @@ public class TitleMenueItemData : ItemData
 	{
 		try
 		{
-			VmModule vmModule = VmSolution.Instance.Modules.FirstOrDefault((VmModule x) => x.ID == 14200);
-			if (CheckConfigAvailable(vmModule))
+			SevModule sevModule = SevSolution.Instance.Modules.FirstOrDefault((SevModule x) => x.ID == 14200);
+			if (CheckConfigAvailable(sevModule))
 			{
 				return;
 			}
-			if (vmModule == null)
+			if (sevModule == null)
 			{
 				string path = CurrentPathHelper.Instance.GetCurrentPath() + "module(sp)\\x64\\Global\\GlobalTriggerModule\\GlobalTriggerModuleCs.dll";
 				Assembly assembly = Assembly.LoadFile(path);
-				Type type = assembly.GetTypes().FirstOrDefault((Type p) => typeof(IVmModule).IsAssignableFrom(p));
-				Activator.CreateInstance(type, VmSolution.Instance);
-				vmModule = VmSolution.Instance.Modules.FirstOrDefault((VmModule x) => x.ID == 14200);
+				Type type = assembly.GetTypes().FirstOrDefault((Type p) => typeof(ISevModule).IsAssignableFrom(p));
+				Activator.CreateInstance(type, SevSolution.Instance);
+				sevModule = SevSolution.Instance.Modules.FirstOrDefault((SevModule x) => x.ID == 14200);
 			}
-			if (vmModule != null)
+			if (sevModule != null)
 			{
 				GlobalTriggerConfig globalTriggerConfig = new GlobalTriggerConfig();
-				globalTriggerConfig.DecorateSource = vmModule;
-				globalTriggerDialog = new GloablTriggleConfigUI(vmModule);
+				globalTriggerConfig.DecorateSource = sevModule;
+				globalTriggerDialog = new GloablTriggleConfigUI(sevModule);
 				globalTriggerDialog.DataContext = globalTriggerConfig;
 				globalTriggerDialog.ShowDialog();
 			}
 		}
 		catch (Exception ex)
 		{
-			VmException ex2 = null;
-			if (ex is VmException || ex.InnerException is VmException)
+			SevCoreException ex2 = null;
+			if (ex is SevCoreException || ex.InnerException is SevCoreException)
 			{
-				ex2 = ex as VmException;
+				ex2 = ex as SevCoreException;
 				if (ex2 == null)
 				{
-					ex2 = ex.InnerException as VmException;
+					ex2 = ex.InnerException as SevCoreException;
 				}
-				ShowMessage.ShowVmExceptionMessage(ex2);
+				ShowMessage.ShowSevExceptionMessage(ex2);
 				LogHelper.Error(ex2.errorMessage);
 			}
 			else
@@ -1336,7 +1336,7 @@ public class TitleMenueItemData : ItemData
 		LoadGlobalTrigger();
 	}
 
-	private static bool CheckConfigAvailable(VmModule module)
+	private static bool CheckConfigAvailable(SevModule module)
 	{
 		//IL_0013: Unknown result type (might be due to invalid IL or missing references)
 		//IL_0018: Unknown result type (might be due to invalid IL or missing references)
@@ -1358,19 +1358,19 @@ public class TitleMenueItemData : ItemData
 
 	private static bool CheckRun()
 	{
-		IEnumerable<VmProcedureDecorator> enumerable = from p in VmSolution.Instance.Modules.OfType<VmProcedure>()
-			select new VmProcedureDecorator
+		IEnumerable<SevProcedureDecorator> enumerable = from p in SevSolution.Instance.Modules.OfType<SevProcedure>()
+			select new SevProcedureDecorator
 			{
 				DecorateSource = p
 			};
-		VmProcedureDecorator vmProcedureDecorator;
-		if ((vmProcedureDecorator = enumerable.FirstOrDefault((VmProcedureDecorator p) => p.WorkState != StatusBarSymbol.Ready && p.IsEnabled)) != null)
+		SevProcedureDecorator sevProcedureDecorator;
+		if ((sevProcedureDecorator = enumerable.FirstOrDefault((SevProcedureDecorator p) => p.WorkState != StatusBarSymbol.Ready && p.IsEnabled)) != null)
 		{
-			string strMsg = vmProcedureDecorator.VMProcedure.Name + ":" + vmProcedureDecorator.WorkStateInfo;
+			string strMsg = sevProcedureDecorator.SevProcedure.Name + ":" + sevProcedureDecorator.WorkStateInfo;
 			SevMessageBox.Show(strMsg, MessageIcons.Error);
 			return false;
 		}
-		if (enumerable != null && enumerable.Where((VmProcedureDecorator p) => !p.IsEnabled).Count() == enumerable.Count())
+		if (enumerable != null && enumerable.Where((SevProcedureDecorator p) => !p.IsEnabled).Count() == enumerable.Count())
 		{
 			SevMessageBox.Show(AppLocalizationService.GetLang("流程处于禁用状态"), MessageIcons.Warning);
 			return false;
@@ -1384,13 +1384,13 @@ public class TitleMenueItemData : ItemData
 		{
 			if (CheckRun())
 			{
-				VmSolution.Instance.Run();
+				SevSolution.Instance.Run();
 				UILogManager.logCreate("信息", AppLocalizationService.GetLang("Run Once"), false, true);
 			}
 		}
 		catch (Exception ex)
 		{
-			if (ex is VmException ex2)
+			if (ex is SevCoreException ex2)
 			{
 				string strMsg = AppLocalizationService.GetLang("Lang_GlobalScript") + ":" + ErrorCodeInfo.GetErrorInfo(ex2.errorCode);
 				SevMessageBox.Show(strMsg, MessageIcons.Error);
@@ -1410,7 +1410,7 @@ public class TitleMenueItemData : ItemData
 		}
 		catch (Exception ex)
 		{
-			if (ex is VmException ex2)
+			if (ex is SevCoreException ex2)
 			{
 				string strMsg = AppLocalizationService.GetLang("Lang_GlobalScript") + ":" + ErrorCodeInfo.GetErrorInfo(ex2.errorCode);
 				SevMessageBox.Show(strMsg, MessageIcons.Error);
@@ -1420,7 +1420,7 @@ public class TitleMenueItemData : ItemData
 
 	private static void MutiOrStopRun(bool isContinousRunEnable)
 	{
-		((IVMRun)VmSolution.Instance).ContinuousRunEnable = isContinousRunEnable;
+		((ISevRun)SevSolution.Instance).ContinuousRunEnable = isContinousRunEnable;
 	}
 
 	public static void StopRun()
@@ -1438,18 +1438,18 @@ public class TitleMenueItemData : ItemData
 	{
 		if (ServerSDKManager.serverSDKManager.mGlobalModuleManager.GlobalScriptStartContinueRun() == 0)
 		{
-			VmSolution.Instance.GloalScriptContinusRunEnable = true;
+			SevSolution.Instance.GloalScriptContinusRunEnable = true;
 			UILogManager.logCreate("信息", AppLocalizationService.GetLang("全局脚本连续运行开始"), false, true);
 		}
 	}
 
 	public void GlobalScriptStopRun()
 	{
-		if (VmSolution.Instance.GloalScriptContinusRunEnable)
+		if (SevSolution.Instance.GloalScriptContinusRunEnable)
 		{
 			if (ServerSDKManager.serverSDKManager.mGlobalModuleManager.GlobalScriptStopRun() == 0)
 			{
-				VmSolution.Instance.GloalScriptContinusRunEnable = false;
+				SevSolution.Instance.GloalScriptContinusRunEnable = false;
 				UILogManager.logCreate("信息", AppLocalizationService.GetLang("停止运行"), false, true);
 			}
 		}
@@ -1746,7 +1746,7 @@ public class TitleMenueItemData : ItemData
 
 	public void LoadOldLightMoudle()
 	{
-		VmModule vmModule = VmSolution.Instance.Modules.FirstOrDefault((VmModule m) => m.ID == 14000);
+		SevModule sevModule = SevSolution.Instance.Modules.FirstOrDefault((SevModule m) => m.ID == 14000);
 		TitleMenueItemData titleMenueItemData = Items.OfType<TitleMenueItemData>().FirstOrDefault((TitleMenueItemData p) => p.Name == "Lang_System");
 		if (titleMenueItemData != null)
 		{
@@ -1754,7 +1754,7 @@ public class TitleMenueItemData : ItemData
 			if (ControllerSet != null)
 			{
 				TitleMenueItemData controllerSet = ControllerSet;
-				bool flag = (ControllerSet.IsVisible = vmModule != null);
+				bool flag = (ControllerSet.IsVisible = sevModule != null);
 				controllerSet.IsDisplayInMenu = flag;
 			}
 		}
@@ -1762,7 +1762,7 @@ public class TitleMenueItemData : ItemData
 
 	public static void DeleteOldLightModule()
 	{
-		VmModule oldLightMoudle = VmSolution.Instance.Modules.FirstOrDefault((VmModule m) => m.ID == 14000);
+		SevModule oldLightMoudle = SevSolution.Instance.Modules.FirstOrDefault((SevModule m) => m.ID == 14000);
 		if (oldLightMoudle == null)
 		{
 			return;
@@ -1780,7 +1780,7 @@ public class TitleMenueItemData : ItemData
 			}
 			System.Windows.Application.Current.Dispatcher?.Invoke(() =>
 			{
-				VmSolution.Instance.Modules.Remove(oldLightMoudle);
+				SevSolution.Instance.Modules.Remove(oldLightMoudle);
 				ServerSDKManager.serverSDKManager.mModuleManager.CloseOneModule(oldLightMoudle.ID);
 				oldLightMoudle = null;
 			});

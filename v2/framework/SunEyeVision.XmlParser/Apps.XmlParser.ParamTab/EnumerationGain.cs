@@ -39,8 +39,8 @@ public class EnumerationGain : Enumeration
 	public override int GetParamUnit()
 	{
 		MyItemState = ItemState.Normal;
-		VmModule vmModule = GetVmModule();
-		if (vmModule == null)
+		SevModule sevModule = GetSevModule();
+		if (sevModule == null)
 		{
 			return -1;
 		}
@@ -48,7 +48,7 @@ public class EnumerationGain : Enumeration
 		string strValue = string.Empty;
 		try
 		{
-			ServerSDKManager.serverSDKManager.mModuleManager.GetParamValue(vmModule.ID, Name, ref strValue);
+			ServerSDKManager.serverSDKManager.mModuleManager.GetParamValue(sevModule.ID, Name, ref strValue);
 			stringBuilder.Append(strValue);
 		}
 		catch

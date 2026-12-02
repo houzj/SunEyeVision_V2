@@ -42,13 +42,13 @@ public class BooleanBx : Boolean, IDynamicCameraProperty
 	{
 		MyItemState = ItemState.Normal;
 		int num = -1;
-		VmModule vmModule = GetVmModule();
+		SevModule sevModule = GetSevModule();
 		string strValue = string.Empty;
-		if (vmModule != null)
+		if (sevModule != null)
 		{
 			try
 			{
-				ServerSDKManager.serverSDKManager.mModuleManager.GetParamValue(vmModule.ID, Name, ref strValue);
+				ServerSDKManager.serverSDKManager.mModuleManager.GetParamValue(sevModule.ID, Name, ref strValue);
 			}
 			catch
 			{
@@ -77,14 +77,14 @@ public class BooleanBx : Boolean, IDynamicCameraProperty
 	{
 		if (MyItemState == ItemState.Normal)
 		{
-			VmModule vmModule = GetVmModule();
-			if (vmModule != null)
+			SevModule sevModule = GetSevModule();
+			if (sevModule != null)
 			{
 				try
 				{
-					ServerSDKManager.serverSDKManager.mModuleManager.SetParamValue(vmModule.ID, Name, Value, bThrowException: true);
+					ServerSDKManager.serverSDKManager.mModuleManager.SetParamValue(sevModule.ID, Name, Value, bThrowException: true);
 				}
-				catch (VmException ex)
+				catch (SevCoreException ex)
 				{
 					LogHelper.Error("设置失败：" + Name + " " + ex.errorCode + " " + ex.errorMessage);
 					MyItemState = ItemState.SetParamErro;

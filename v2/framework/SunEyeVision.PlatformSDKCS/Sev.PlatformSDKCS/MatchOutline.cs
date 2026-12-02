@@ -14,7 +14,7 @@ public class MatchOutline : IBaseData
 	/// <summary>
 	/// 共享内存管理(指针互斥) 用于二次开发浅拷贝模式 获取指针解析到MatchOutlinePoints
 	/// </summary>
-	internal SharedMemoryItemVM sharedMemObj = null;
+	internal SharedMemoryItemSev sharedMemObj = null;
 
 	/// <summary>
 	/// 数据指针(共享内存互斥) 用于二次开发浅拷贝模式 需要时解析到MatchOutlinePoints

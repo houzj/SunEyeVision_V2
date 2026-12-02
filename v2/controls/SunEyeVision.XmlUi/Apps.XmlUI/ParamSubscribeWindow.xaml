@@ -1,5 +1,5 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
-<controls:BaseWindow x:Class="SunEyeVision.XmlUi.ParamSubscribeWindow" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:d="http://schemas.microsoft.com/expression/blend/2008" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" xmlns:controls="clr-namespace:SunEyeVision.Controls;assembly=SunEyeVision.Controls" xmlns:localParamTab="clr-namespace:SunEyeVision.XmlUi.ParamTab" xmlns:i="http://schemas.microsoft.com/xaml/behaviors" xmlns:PCommon="clr-namespace:SunEyeVision.PcUi.App.Common;assembly=SunEyeVision.PcUi.App" xmlns:Lang="clr-namespace:SunEyeVision.Localization;assembly=SunEyeVision.Localization" xmlns:VMInterface="clr-namespace:SunEyeVision.Controls.Interface;assembly=SunEyeVision.Controls.Interface" xmlns:local="clr-namespace:SunEyeVision.XmlUi.ParamTabControl" x:Name="win" Height="480" Width="240" MaxButtonVisibility="Collapsed" MinButtonVisibility="Collapsed" ShowInTaskbar="False" xmlns:xmlui="clr-namespace:SunEyeVision.XmlUi">
+<controls:BaseWindow x:Class="SunEyeVision.XmlUi.ParamSubscribeWindow" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:d="http://schemas.microsoft.com/expression/blend/2008" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" xmlns:controls="clr-namespace:SunEyeVision.Controls;assembly=SunEyeVision.Controls" xmlns:localParamTab="clr-namespace:SunEyeVision.XmlUi.ParamTab" xmlns:i="http://schemas.microsoft.com/xaml/behaviors" xmlns:PCommon="clr-namespace:SunEyeVision.PcUi.App.Common;assembly=SunEyeVision.PcUi.App" xmlns:Lang="clr-namespace:SunEyeVision.Localization;assembly=SunEyeVision.Localization" xmlns:SevInterface="clr-namespace:SunEyeVision.Controls.Interface;assembly=SunEyeVision.Controls.Interface" xmlns:local="clr-namespace:SunEyeVision.XmlUi.ParamTabControl" x:Name="win" Height="480" Width="240" MaxButtonVisibility="Collapsed" MinButtonVisibility="Collapsed" ShowInTaskbar="False" xmlns:xmlui="clr-namespace:SunEyeVision.XmlUi">
   <FrameworkElement.Resources>
     <ResourceDictionary>
       <ResourceDictionary.MergedDictionaries>
@@ -13,7 +13,7 @@
     <Grid WindowChrome.IsHitTestVisibleInChrome="True">
       <TextBlock Text="{DynamicResource Lang_ParamSubscription}" HorizontalAlignment="Left" FontFamily="Microsoft YaHei" VerticalAlignment="Center" FontSize="13" FontWeight="Bold" Foreground="#FFFFFFFF" Margin="10,0" />
       <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
-        <CheckBox Style="{StaticResource NormalCheckBoxStyle}" VerticalAlignment="Center" IsChecked="{Binding Path=Solution.(VMInterface:IVmSolution.IsSubscribeInWindow)}" />
+        <CheckBox Style="{StaticResource NormalCheckBoxStyle}" VerticalAlignment="Center" IsChecked="{Binding Path=Solution.(SevInterface:ISevSolution.IsSubscribeInWindow)}" />
         <TextBlock Text="{DynamicResource Lang_DefaultMethod}" FontFamily="Microsoft YaHei" VerticalAlignment="Center" FontSize="10" Foreground="#FFFFFFFF" TextAlignment="Center" />
       </StackPanel>
     </Grid>

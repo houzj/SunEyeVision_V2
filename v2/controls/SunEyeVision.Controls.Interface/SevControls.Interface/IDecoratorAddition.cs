@@ -13,7 +13,7 @@ public interface IDecoratorAddition
 
 	ObservableCollection<object> ProfilePointList { get; }
 
-	bool IsCanDrawROIOut(IVmIO outIo, IVmModule module, List<string> ImageInputs, out bool returnVal);
+	bool IsCanDrawROIOut(ISevIO outIo, ISevModule module, List<string> ImageInputs, out bool returnVal);
 
 	void DeInit();
 
@@ -23,7 +23,7 @@ public interface IDecoratorAddition
 
 	object GetSelectTargetObject();
 
-	IVmModule GetSelectTargetModule();
+	ISevModule GetSelectTargetModule();
 
 	void Set3DSelectedImage();
 }

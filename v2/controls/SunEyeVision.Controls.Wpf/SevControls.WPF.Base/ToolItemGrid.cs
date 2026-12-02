@@ -174,7 +174,7 @@ public class ToolItemGrid : ExtensionGrid
 		{
 			toolBoxData.Tag = null;
 		}
-		diagramItem.DataContext = new VmModuleDecorator
+		diagramItem.DataContext = new SevModuleDecorator
 		{
 			DecorateSource = dataContext,
 			DisplayType = DisplayType,

@@ -34,7 +34,7 @@ public class GetMaxModuleNumOperation : IOperation
 		{
 			comName = ExtraParams[0];
 		}
-		uint maxModuleNum = ServerSDKManager.serverSDKManager.mVmInterfaceManager.GetMaxModuleNum();
+		uint maxModuleNum = ServerSDKManager.serverSDKManager.mSevInterfaceManager.GetMaxModuleNum();
 		parentNode.SetPropertyValueByNameNotrigger(TargetName + "A", Convert.ToInt32(maxModuleNum));
 	}
 

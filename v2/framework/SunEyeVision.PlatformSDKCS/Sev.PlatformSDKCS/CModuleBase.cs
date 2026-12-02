@@ -5,7 +5,7 @@ namespace SunEyeVision.PlatformSDKCS;
 /// <summary>
 /// 模块基类 | Module base class
 /// </summary>
-public abstract class CModuleBase : CVmObjectBase, IBaseTool, IDisposable, ICloneable
+public abstract class CModuleBase : CSevObjectBase, IBaseTool, IDisposable, ICloneable
 {
 	/// <summary>
 	/// CH: 模块名称 | EN: Module name

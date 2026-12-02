@@ -22,10 +22,10 @@ public class CollectionManager
 
 	public CollectionManager()
 	{
-		CVmObjectBase.OnProcessExportEndCallBack += CVmObjectBase_OnProcessExportEndCallBack;
+		CSevObjectBase.OnProcessExportEndCallBack += CSevObjectBase_OnProcessExportEndCallBack;
 	}
 
-	private void CVmObjectBase_OnProcessExportEndCallBack(ImvsSdkDefine.IMVS_EXPORT_PROCESS_END_INFO processExportEndInfo)
+	private void CSevObjectBase_OnProcessExportEndCallBack(ImvsSdkDefine.IMVS_EXPORT_PROCESS_END_INFO processExportEndInfo)
 	{
 		mErrorCode = processExportEndInfo.nErrorCode;
 		mWaitSaveCollectionFlag = true;
@@ -34,10 +34,10 @@ public class CollectionManager
 	public void ExportProcess(uint nProcessId, string strPath, string strPassword)
 	{
 		int num = -536870657;
-		num = ServerSDKAPI.IMVS_ExportProcess(CVmObjectBase.mhandle, nProcessId, strPath, strPassword);
+		num = ServerSDKAPI.IMVS_ExportProcess(CSevObjectBase.mhandle, nProcessId, strPath, strPassword);
 		if (num != 0)
 		{
-			VmException ex = new VmException(num);
+			SevCoreException ex = new SevCoreException(num);
 			throw ex;
 		}
 	}
@@ -46,17 +46,17 @@ public class CollectionManager
 	{
 		int num = -536870657;
 		mWaitSaveCollectionFlag = false;
-		num = ServerSDKAPI.IMVS_ExportProcess(CVmObjectBase.mhandle, nProcessId, strPath, strPassword);
+		num = ServerSDKAPI.IMVS_ExportProcess(CSevObjectBase.mhandle, nProcessId, strPath, strPassword);
 		if (num != 0)
 		{
-			VmException ex = new VmException(num);
+			SevCoreException ex = new SevCoreException(num);
 			throw ex;
 		}
 		ServerSDKManager.serverSDKManager.mModuleManager.ParamSeted = false;
 		SyncWaitor.Wait(ref mWaitSaveCollectionFlag);
 		if (mErrorCode != 0)
 		{
-			VmException ex2 = new VmException(mErrorCode);
+			SevCoreException ex2 = new SevCoreException(mErrorCode);
 			mErrorCode = 0;
 			throw ex2;
 		}
@@ -65,10 +65,10 @@ public class CollectionManager
 	public void ImportProcess(string strPath, string strPassword, uint nIsIgnoreGlobal, uint nIdAllocateWay)
 	{
 		int num = -536870657;
-		num = ServerSDKAPI.IMVS_ImportProcess(CVmObjectBase.mhandle, strPath, strPassword, nIsIgnoreGlobal, nIdAllocateWay);
+		num = ServerSDKAPI.IMVS_ImportProcess(CSevObjectBase.mhandle, strPath, strPassword, nIsIgnoreGlobal, nIdAllocateWay);
 		if (num != 0)
 		{
-			VmException ex = new VmException(num);
+			SevCoreException ex = new SevCoreException(num);
 			throw ex;
 		}
 	}
@@ -77,10 +77,10 @@ public class CollectionManager
 	{
 		ImvsSdkDefine.IMVS_PROCESS_INFO stProcessInfo = default;
 		int num = -536870657;
-		num = ServerSDKAPI.IMVS_SyncImportProcess(CVmObjectBase.mhandle, strPath, strPassword, nIsIgnoreGlobal, nIdAllocateWay, ref stProcessInfo);
+		num = ServerSDKAPI.IMVS_SyncImportProcess(CSevObjectBase.mhandle, strPath, strPassword, nIsIgnoreGlobal, nIdAllocateWay, ref stProcessInfo);
 		if (num != 0)
 		{
-			VmException ex = new VmException(num);
+			SevCoreException ex = new SevCoreException(num);
 			throw ex;
 		}
 		return stProcessInfo;
@@ -89,10 +89,10 @@ public class CollectionManager
 	public void ExportGroup(uint nGroupId, uint nGroupLevel, string strPath, string strPassword)
 	{
 		int num = -536870657;
-		num = ServerSDKAPI.IMVS_ExportGroupModule(CVmObjectBase.mhandle, nGroupId, nGroupLevel, strPath, strPassword);
+		num = ServerSDKAPI.IMVS_ExportGroupModule(CSevObjectBase.mhandle, nGroupId, nGroupLevel, strPath, strPassword);
 		if (num != 0)
 		{
-			VmException ex = new VmException(num);
+			SevCoreException ex = new SevCoreException(num);
 			throw ex;
 		}
 	}
@@ -100,10 +100,10 @@ public class CollectionManager
 	public void SyncExportGroupModule(uint nGroupId, uint nGroupLevel, string strPath, string strPassword)
 	{
 		int num = -536870657;
-		num = ServerSDKAPI.IMVS_SyncExportGroupModule(CVmObjectBase.mhandle, nGroupId, nGroupLevel, strPath, strPassword);
+		num = ServerSDKAPI.IMVS_SyncExportGroupModule(CSevObjectBase.mhandle, nGroupId, nGroupLevel, strPath, strPassword);
 		if (num != 0)
 		{
-			VmException ex = new VmException(num);
+			SevCoreException ex = new SevCoreException(num);
 			throw ex;
 		}
 	}
@@ -111,10 +111,10 @@ public class CollectionManager
 	public void ImportGroup(uint nProcessID, uint nGroupID, string strPath, string strPassword, uint nIdAllocateWay)
 	{
 		int num = -536870657;
-		num = ServerSDKAPI.IMVS_ImportGroupModule(CVmObjectBase.mhandle, nProcessID, nGroupID, strPath, strPassword, nIdAllocateWay);
+		num = ServerSDKAPI.IMVS_ImportGroupModule(CSevObjectBase.mhandle, nProcessID, nGroupID, strPath, strPassword, nIdAllocateWay);
 		if (num != 0)
 		{
-			VmException ex = new VmException(num);
+			SevCoreException ex = new SevCoreException(num);
 			throw ex;
 		}
 	}
@@ -123,10 +123,10 @@ public class CollectionManager
 	{
 		int num = -536870657;
 		ImvsSdkDefine.IMVS_MODULE_INFO pstModuleInfo = default;
-		num = ServerSDKAPI.IMVS_ImportIndependentGroup(CVmObjectBase.mhandle, nProcessID, strPath, strPassword, nIdAllocateWay, ref pstModuleInfo);
+		num = ServerSDKAPI.IMVS_ImportIndependentGroup(CSevObjectBase.mhandle, nProcessID, strPath, strPassword, nIdAllocateWay, ref pstModuleInfo);
 		if (num != 0)
 		{
-			VmException ex = new VmException(num);
+			SevCoreException ex = new SevCoreException(num);
 			throw ex;
 		}
 		return pstModuleInfo;

@@ -40,13 +40,13 @@ public class SetMVDWarmupGpuEnableOperation : IOperation
 			num = ServerSDKManager.serverSDKManager.mSolutionManager.SetGlobalConfig(nModuleID, strName, parentNode.Value.ToString());
 			if (num != 0)
 			{
-				VmException ex = new VmException(num);
+				SevCoreException ex = new SevCoreException(num);
 				throw ex;
 			}
 		}
 		catch (Exception ex2)
 		{
-			if (ex2 is VmException ex3)
+			if (ex2 is SevCoreException ex3)
 			{
 				if (parentNode is IConfirm confirm)
 				{

@@ -1,5 +1,5 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
-<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:local="clr-namespace:SunEyeVision.Controls.Wpf.Base" xmlns:DataForUI="clr-namespace:SunEyeVision.Controls.Wpf.DataForUI" xmlns:commomcontrol="clr-namespace:SunEyeVision.PcUi.Commom;assembly=SunEyeVision.PcUi" xmlns:Lang="clr-namespace:SunEyeVision.Localization;assembly=SunEyeVision.Localization" xmlns:i="http://schemas.microsoft.com/xaml/behaviors" xmlns:UIHelper="clr-namespace:SunEyeVision.UIHelper.Extern;assembly=SunEyeVision.UIHelper" xmlns:UIHelperConvert="clr-namespace:SunEyeVision.UIHelper.Converter;assembly=SunEyeVision.UIHelper" xmlns:Attached="clr-namespace:SunEyeVision.UIHelper.Attach;assembly=SunEyeVision.UIHelper" xmlns:localwpf="clr-namespace:SunEyeVision.Controls.Wpf" xmlns:user="clr-namespace:SunEyeVision.User;assembly=SunEyeVision.User" xmlns:appUi="clr-namespace:SunEyeVision.PcUi.App;assembly=SunEyeVision.PcUi.App" xmlns:ei="http://schemas.microsoft.com/expression/2010/interactions" xmlns:VMInterface="clr-namespace:SunEyeVision.Controls.Interface;assembly=SunEyeVision.Controls.Interface" xmlns:Color="clr-namespace:SunEyeVision.ColorTheme;assembly=SunEyeVision.ColorTheme" xmlns:controls="clr-namespace:SunEyeVision.Controls;assembly=SunEyeVision.Controls">
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:local="clr-namespace:SunEyeVision.Controls.Wpf.Base" xmlns:DataForUI="clr-namespace:SunEyeVision.Controls.Wpf.DataForUI" xmlns:commomcontrol="clr-namespace:SunEyeVision.PcUi.Commom;assembly=SunEyeVision.PcUi" xmlns:Lang="clr-namespace:SunEyeVision.Localization;assembly=SunEyeVision.Localization" xmlns:i="http://schemas.microsoft.com/xaml/behaviors" xmlns:UIHelper="clr-namespace:SunEyeVision.UIHelper.Extern;assembly=SunEyeVision.UIHelper" xmlns:UIHelperConvert="clr-namespace:SunEyeVision.UIHelper.Converter;assembly=SunEyeVision.UIHelper" xmlns:Attached="clr-namespace:SunEyeVision.UIHelper.Attach;assembly=SunEyeVision.UIHelper" xmlns:localwpf="clr-namespace:SunEyeVision.Controls.Wpf" xmlns:user="clr-namespace:SunEyeVision.User;assembly=SunEyeVision.User" xmlns:appUi="clr-namespace:SunEyeVision.PcUi.App;assembly=SunEyeVision.PcUi.App" xmlns:ei="http://schemas.microsoft.com/expression/2010/interactions" xmlns:SevInterface="clr-namespace:SunEyeVision.Controls.Interface;assembly=SunEyeVision.Controls.Interface" xmlns:Color="clr-namespace:SunEyeVision.ColorTheme;assembly=SunEyeVision.ColorTheme" xmlns:controls="clr-namespace:SunEyeVision.Controls;assembly=SunEyeVision.Controls">
   <ResourceDictionary.MergedDictionaries>
     <x:StaticExtension Member="Color:ColorThemesResourceDictionary.Instance" />
     <ResourceDictionary Source="/SunEyeVision.Controls.Wpf;component/Styles/CommonStyle.xaml" />
@@ -1793,7 +1793,7 @@
         <Setter Property="local:DiagramItem.IsModuleForbidden" Value="{Binding IsForbidden}" />
         <Setter Property="local:DiagramItem.IsModuleFailed" Value="{Binding IsLoadFailed}" />
         <Setter Property="local:DiagramItem.RunState" Value="{Binding DecorateSource.IsRunOK}" />
-        <Setter Property="local:DiagramItem.NextItemsSource" Value="{Binding Path=DecorateSource.(VMInterface:IVmModule.NextModules)}" />
+        <Setter Property="local:DiagramItem.NextItemsSource" Value="{Binding Path=DecorateSource.(SevInterface:ISevModule.NextModules)}" />
         <Setter Property="local:DiagramItem.Position" Value="{Binding Position}" />
         <Setter Property="Attached:AttachedRoutedEvent.Event" Value="MouseDoubleClick" />
         <Setter Property="Attached:AttachedRoutedEventBase.Command" Value="{Binding ConfigParamsCommand, RelativeSource={RelativeSource Mode=FindAncestor, AncestorType=local:DiagramArea}}" />
@@ -1820,7 +1820,7 @@
         <Setter Property="Template" Value="{StaticResource PROCESS}" />
         <Setter Property="local:DiagramItem.IsModuleFailed" Value="{Binding IsLoadFailed}" />
         <Setter Property="local:DiagramItem.Position" Value="{Binding Position}" />
-        <Setter Property="local:DiagramItem.NextItemsSource" Value="{Binding Path=DecorateSource.(VMInterface:IVmModule.NextModules)}" />
+        <Setter Property="local:DiagramItem.NextItemsSource" Value="{Binding Path=DecorateSource.(SevInterface:ISevModule.NextModules)}" />
         <Setter Property="FrameworkElement.ContextMenu" Value="{StaticResource ProcessOperateMenu}" />
       </Trigger>
       <Trigger Property="local:DiagramItem.DisplayType" Value="{x:Static DataForUI:ModuleDisplayType.PROCESSADORNER}">
@@ -1832,7 +1832,7 @@
         <Setter Property="local:DiagramItem.RunState" Value="{Binding DecorateSource.IsRunOK}" />
         <Setter Property="Template" Value="{StaticResource GROUP}" />
         <Setter Property="local:DiagramItem.Position" Value="{Binding Position}" />
-        <Setter Property="local:DiagramItem.NextItemsSource" Value="{Binding Path=DecorateSource.(VMInterface:IVmModule.NextModules)}" />
+        <Setter Property="local:DiagramItem.NextItemsSource" Value="{Binding Path=DecorateSource.(SevInterface:ISevModule.NextModules)}" />
         <Setter Property="Attached:AttachedRoutedEvent.Event" Value="MouseDoubleClick" />
         <Setter Property="Attached:AttachedRoutedEventBase.Command" Value="{Binding SubSource.OpenGroupCommand, RelativeSource={RelativeSource Mode=FindAncestor, AncestorType=local:DiagramArea}}" />
         <Setter Property="Attached:AttachedRoutedEventBase.CommandParameter" Value="{Binding}" />

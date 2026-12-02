@@ -89,7 +89,7 @@ public class RoiManager
 			IntPtr intPtr = Marshal.AllocHGlobal(Marshal.SizeOf(structure));
 			if (IntPtr.Zero == intPtr)
 			{
-				throw new VmException(-536870910);
+				throw new SevCoreException(-536870910);
 			}
 			Marshal.StructureToPtr(structure, intPtr, fDeleteOld: true);
 			int num = RefModuParams.SetBinaryData(RoiName, intPtr, 2u);
@@ -100,11 +100,11 @@ public class RoiManager
 			}
 			if (num != 0)
 			{
-				throw new VmException(num);
+				throw new SevCoreException(num);
 			}
 			return;
 		}
-		throw new VmException(-536869612);
+		throw new SevCoreException(-536869612);
 	}
 
 	/// <summary>
@@ -114,7 +114,7 @@ public class RoiManager
 	{
 		if (roiValue == null || imgWidth == 0 || imgHeight == 0)
 		{
-			throw new VmException(-536870911);
+			throw new SevCoreException(-536870911);
 		}
 		if (RoiTypeAllowed.Contains(RoiType.ROI_TYPE_BOX))
 		{
@@ -130,7 +130,7 @@ public class RoiManager
 			IntPtr intPtr = Marshal.AllocHGlobal(Marshal.SizeOf(structure));
 			if (IntPtr.Zero == intPtr)
 			{
-				throw new VmException(-536870910);
+				throw new SevCoreException(-536870910);
 			}
 			Marshal.StructureToPtr(structure, intPtr, fDeleteOld: true);
 			int num = RefModuParams.SetBinaryData(RoiName, intPtr, (uint)Marshal.SizeOf(structure));
@@ -141,11 +141,11 @@ public class RoiManager
 			}
 			if (num != 0)
 			{
-				throw new VmException(num);
+				throw new SevCoreException(num);
 			}
 			return;
 		}
-		throw new VmException(-536869612);
+		throw new SevCoreException(-536869612);
 	}
 
 	/// <summary>
@@ -155,7 +155,7 @@ public class RoiManager
 	{
 		if (roiValue == null || imgWidth == 0 || imgHeight == 0)
 		{
-			throw new VmException(-536870911);
+			throw new SevCoreException(-536870911);
 		}
 		if (RoiTypeAllowed.Contains(RoiType.ROI_TYPE_ANNULUS))
 		{
@@ -175,7 +175,7 @@ public class RoiManager
 			IntPtr intPtr = Marshal.AllocHGlobal(Marshal.SizeOf(structure));
 			if (IntPtr.Zero == intPtr)
 			{
-				throw new VmException(-536870910);
+				throw new SevCoreException(-536870910);
 			}
 			Marshal.StructureToPtr(structure, intPtr, fDeleteOld: true);
 			int num = RefModuParams.SetBinaryData(RoiName, intPtr, (uint)Marshal.SizeOf(structure));
@@ -186,11 +186,11 @@ public class RoiManager
 			}
 			if (num != 0)
 			{
-				throw new VmException(num);
+				throw new SevCoreException(num);
 			}
 			return;
 		}
-		throw new VmException(-536869612);
+		throw new SevCoreException(-536869612);
 	}
 
 	/// <summary>
@@ -200,16 +200,16 @@ public class RoiManager
 	{
 		if (roiValue == null || imgWidth == 0 || imgHeight == 0)
 		{
-			throw new VmException(-536870911);
+			throw new SevCoreException(-536870911);
 		}
 		if (roiValue.VertexPoints == null)
 		{
-			throw new VmException(-536870911);
+			throw new SevCoreException(-536870911);
 		}
 		int num = roiValue.VertexPoints.Length;
 		if (num == 0 || 32 < num)
 		{
-			throw new VmException(-536870911);
+			throw new SevCoreException(-536870911);
 		}
 		if (RoiTypeAllowed.Contains(RoiType.ROI_TYPE_POLYGON))
 		{
@@ -227,7 +227,7 @@ public class RoiManager
 			IntPtr intPtr = Marshal.AllocHGlobal(Marshal.SizeOf(structure));
 			if (IntPtr.Zero == intPtr)
 			{
-				throw new VmException(-536870910);
+				throw new SevCoreException(-536870910);
 			}
 			Marshal.StructureToPtr(structure, intPtr, fDeleteOld: true);
 			int num3 = RefModuParams.SetBinaryData(RoiName, intPtr, num2);
@@ -238,11 +238,11 @@ public class RoiManager
 			}
 			if (num3 != 0)
 			{
-				throw new VmException(num3);
+				throw new SevCoreException(num3);
 			}
 			return;
 		}
-		throw new VmException(-536869612);
+		throw new SevCoreException(-536869612);
 	}
 
 	/// <summary>
@@ -252,12 +252,12 @@ public class RoiManager
 	{
 		if (roiValue == null)
 		{
-			throw new VmException(-536870911);
+			throw new SevCoreException(-536870911);
 		}
 		int num = RefModuParams.SetParamValue("ROIAreaType", "0");
 		if (num != 0)
 		{
-			VmException ex = new VmException(num);
+			SevCoreException ex = new SevCoreException(num);
 			throw ex;
 		}
 		InputItem inputItem = new InputItem(RefModuParams, InputItem.InputType.INPUT_TYPE_BOX, new string[5] { "roicenterx", "roicentery", "roiwidth", "roiheight", "roiangle" });
@@ -271,12 +271,12 @@ public class RoiManager
 	{
 		if (roiValue == null)
 		{
-			throw new VmException(-536870911);
+			throw new SevCoreException(-536870911);
 		}
 		int num = RefModuParams.SetParamValue("ROIAreaType", "0");
 		if (num != 0)
 		{
-			VmException ex = new VmException(num);
+			SevCoreException ex = new SevCoreException(num);
 			throw ex;
 		}
 		InputItem inputItem = new InputItem(RefModuParams, InputItem.InputType.INPUT_TYPE_ANNULUS, new string[6] { "roiAnnulusCenterX", "roiAnnulusCenterY", "roiAnnulusInnerRadius", "roiAnnulusOuterRadius", "roiAnnulusStartAngle", "roiAnnulusAngleExtend" });
@@ -290,12 +290,12 @@ public class RoiManager
 	{
 		if (blindValue == null)
 		{
-			throw new VmException(-536870911);
+			throw new SevCoreException(-536870911);
 		}
 		int num = RefModuParams.SetParamValue("ROIAreaType", "0");
 		if (num != 0)
 		{
-			VmException ex = new VmException(num);
+			SevCoreException ex = new SevCoreException(num);
 			throw ex;
 		}
 		InputItem inputItem = new InputItem(RefModuParams, InputItem.InputType.INPUT_TYPE_STRING, new string[1] { "InputBlindPolygonString" });
@@ -309,12 +309,12 @@ public class RoiManager
 	{
 		if (maskImage == null)
 		{
-			throw new VmException(-536870911);
+			throw new SevCoreException(-536870911);
 		}
 		int num = RefModuParams.SetParamValue("ROIAreaType", "1");
 		if (num != 0)
 		{
-			VmException ex = new VmException(num);
+			SevCoreException ex = new SevCoreException(num);
 			throw ex;
 		}
 		InputItem inputItem = new InputItem(RefModuParams, InputItem.InputType.INPUT_TYPE_IMAGE, new string[4] { "InMask", "InMaskWidth", "InMaskHeight", "InMaskPixelFormat" });

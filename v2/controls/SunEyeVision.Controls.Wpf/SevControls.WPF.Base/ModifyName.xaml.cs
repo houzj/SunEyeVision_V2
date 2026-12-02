@@ -18,10 +18,10 @@ public partial class ModifyName : BaseWindow, IComponentConnector
 		InitializeComponent();
 	}
 
-	public ModifyName(VmModuleBaseDecorator decorator)
+	public ModifyName(SevModuleBaseDecorator decorator)
 	{
 		InitializeComponent();
-		if (decorator is VmModuleDecorator dataContext)
+		if (decorator is SevModuleDecorator dataContext)
 		{
 			DataContext = dataContext;
 		}

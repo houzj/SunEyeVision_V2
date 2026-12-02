@@ -24,17 +24,17 @@ public class Boolean_SaveImage : Boolean
 
 	private void ClickCommandExecute()
 	{
-		VmModule vmModule = GetVmModule();
-		if (vmModule != null)
+		SevModule sevModule = GetSevModule();
+		if (sevModule != null)
 		{
 			try
 			{
 				string strValue = string.Empty;
-				ServerSDKManager.serverSDKManager.mModuleManager.GetParamValue(vmModule.ID, "TestFtp", ref strValue, bThrowException: true);
+				ServerSDKManager.serverSDKManager.mModuleManager.GetParamValue(sevModule.ID, "TestFtp", ref strValue, bThrowException: true);
 				SevMessageBox.Show(AppLocalizationService.GetLang("Lang_ConnectSuccess"), MessageIcons.Ok);
 				return;
 			}
-			catch (VmException ex)
+			catch (SevCoreException ex)
 			{
 				string strMsg = AppLocalizationService.GetLang("Lang_ConnectFailed") + Environment.NewLine + "(" + AppLocalizationService.GetLang("errInfo:") + ErrorCodeInfo.GetErrorInfo(ex.errorCode) + ")";
 				SevMessageBox.Show(strMsg, MessageIcons.Error);

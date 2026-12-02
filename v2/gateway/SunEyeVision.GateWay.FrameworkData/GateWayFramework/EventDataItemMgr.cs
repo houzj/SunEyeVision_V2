@@ -607,7 +607,7 @@ public class EventDataItemMgr : GwModule
 		Item.IsGetEventList = false;
 	}
 
-	public void VmGetAllEvent()
+	public void SevGetAllEvent()
 	{
 		GatewaySdkDefine.EVENT_ID pstEventIdList = default;
 		Dictionary<int, Dictionary<string, string>> RecvParamList = new Dictionary<int, Dictionary<string, string>>();

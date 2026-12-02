@@ -29,7 +29,7 @@ public class ParamModifyOperation : IOperation
 	public void Operate(object[] Params, string[] ExtraParams)
 	{
 		NameValueItem parentNode = Executor.GetParentNode<NameValueItem>();
-		VmSolution.IsParamModifyExecute = Convert.ToBoolean(parentNode.Value);
+		SevSolution.IsParamModifyExecute = Convert.ToBoolean(parentNode.Value);
 	}
 
 	public void ReOperate()

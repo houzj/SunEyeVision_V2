@@ -13,15 +13,15 @@ namespace SunEyeVision.Core;
 /// </summary>
 public class DynamicOutput
 {
-	private VmModule moduTool;
+	private SevModule moduTool;
 
 	private uint m_nModuleId;
 
-	public DynamicOutput(VmModule ModuTool)
+	public DynamicOutput(SevModule ModuTool)
 	{
 		if (ModuTool == null)
 		{
-			throw new VmException(-536870911);
+			throw new SevCoreException(-536870911);
 		}
 		m_nModuleId = ModuTool.ID;
 		moduTool = ModuTool;
@@ -36,13 +36,13 @@ public class DynamicOutput
 	{
 		if (string.IsNullOrEmpty(strParam))
 		{
-			VmException ex = new VmException(-536870911);
+			SevCoreException ex = new SevCoreException(-536870911);
 			throw ex;
 		}
 		if (!moduTool.GetOutputIOByName("%" + strParam + "%", out var _))
 		{
 			LogHelper.Error("Cannot Find IO Name " + strParam.ToString());
-			throw new VmException(-536870881, "Cannot Find IO " + strParam.ToString() + " From Name");
+			throw new SevCoreException(-536870881, "Cannot Find IO " + strParam.ToString() + " From Name");
 		}
 		IntDataArray result = default;
 		ImvsSdkDefine.IMVS_MODULE_RESULT_INFO_LIST_EX? iMVS_MODULE_RESULT_INFO_LIST_EX = ServerSDKManager.serverSDKManager.mModuleManager.QueryModuleOneResult(m_nModuleId);
@@ -81,13 +81,13 @@ public class DynamicOutput
 	{
 		if (string.IsNullOrEmpty(strParam))
 		{
-			VmException ex = new VmException(-536870911);
+			SevCoreException ex = new SevCoreException(-536870911);
 			throw ex;
 		}
 		if (!moduTool.GetOutputIOByName("%" + strParam + "%", out var _))
 		{
 			LogHelper.Error("Cannot Find IO Name " + strParam.ToString());
-			throw new VmException(-536870881, "Cannot Find IO " + strParam.ToString() + " From Name");
+			throw new SevCoreException(-536870881, "Cannot Find IO " + strParam.ToString() + " From Name");
 		}
 		FloatDataArray result = default;
 		ImvsSdkDefine.IMVS_MODULE_RESULT_INFO_LIST_EX? iMVS_MODULE_RESULT_INFO_LIST_EX = ServerSDKManager.serverSDKManager.mModuleManager.QueryModuleOneResult(m_nModuleId);
@@ -126,13 +126,13 @@ public class DynamicOutput
 	{
 		if (string.IsNullOrEmpty(strParam))
 		{
-			VmException ex = new VmException(-536870911);
+			SevCoreException ex = new SevCoreException(-536870911);
 			throw ex;
 		}
 		if (!moduTool.GetOutputIOByName("%" + strParam + "%", out var _))
 		{
 			LogHelper.Error("Cannot Find IO Name " + strParam.ToString());
-			throw new VmException(-536870881, "Cannot Find IO " + strParam.ToString() + " From Name");
+			throw new SevCoreException(-536870881, "Cannot Find IO " + strParam.ToString() + " From Name");
 		}
 		StringDataArray result = default;
 		ImvsSdkDefine.IMVS_MODULE_RESULT_INFO_LIST_EX? iMVS_MODULE_RESULT_INFO_LIST_EX = ServerSDKManager.serverSDKManager.mModuleManager.QueryModuleOneResult(m_nModuleId);
@@ -171,13 +171,13 @@ public class DynamicOutput
 	{
 		if (string.IsNullOrEmpty(strParam))
 		{
-			VmException ex = new VmException(-536870911);
+			SevCoreException ex = new SevCoreException(-536870911);
 			throw ex;
 		}
 		if (!moduTool.GetOutputIOByName("%" + strParam + "%", out var _))
 		{
 			LogHelper.Error("Cannot Find IO Name " + strParam.ToString());
-			throw new VmException(-536870881, "Cannot Find IO " + strParam.ToString() + " From Name");
+			throw new SevCoreException(-536870881, "Cannot Find IO " + strParam.ToString() + " From Name");
 		}
 		StringData result = default;
 		ImvsSdkDefine.IMVS_MODULE_RESULT_INFO_LIST_EX? iMVS_MODULE_RESULT_INFO_LIST_EX = ServerSDKManager.serverSDKManager.mModuleManager.QueryModuleOneResult(m_nModuleId);
@@ -213,13 +213,13 @@ public class DynamicOutput
 	{
 		if (string.IsNullOrEmpty(strParam))
 		{
-			VmException ex = new VmException(-536870911);
+			SevCoreException ex = new SevCoreException(-536870911);
 			throw ex;
 		}
 		if (!moduTool.GetOutputIOByName("%" + strParam + "%", out var _))
 		{
 			LogHelper.Error("Cannot Find IO Name " + strParam.ToString());
-			throw new VmException(-536870881, "Cannot Find IO " + strParam.ToString() + " From Name");
+			throw new SevCoreException(-536870881, "Cannot Find IO " + strParam.ToString() + " From Name");
 		}
 		ByteArrayData result = default;
 		ImvsSdkDefine.IMVS_MODULE_RESULT_INFO_LIST_EX? iMVS_MODULE_RESULT_INFO_LIST_EX = ServerSDKManager.serverSDKManager.mModuleManager.QueryModuleOneResult(m_nModuleId);
@@ -258,13 +258,13 @@ public class DynamicOutput
 	{
 		if (string.IsNullOrEmpty(strParam))
 		{
-			VmException ex = new VmException(-536870911);
+			SevCoreException ex = new SevCoreException(-536870911);
 			throw ex;
 		}
 		if (!moduTool.GetOutputIOByName("%" + strParam + "%", out var _))
 		{
 			LogHelper.Error("Cannot Find IO Name " + strParam.ToString());
-			throw new VmException(-536870881, "Cannot Find IO " + strParam.ToString() + " From Name");
+			throw new SevCoreException(-536870881, "Cannot Find IO " + strParam.ToString() + " From Name");
 		}
 		MatchOutline matchOutline = new MatchOutline();
 		ImvsSdkDefine.IMVS_MODULE_RESULT_INFO_LIST_EX? iMVS_MODULE_RESULT_INFO_LIST_EX = ServerSDKManager.serverSDKManager.mModuleManager.QueryModuleOneResult(m_nModuleId);
@@ -311,12 +311,12 @@ public class DynamicOutput
 	{
 		if (string.IsNullOrEmpty(strParam))
 		{
-			VmException ex = new VmException(-536870911);
+			SevCoreException ex = new SevCoreException(-536870911);
 			throw ex;
 		}
 		byte[] imageByteData = null;
 		string sharedMemAddress = null;
-		IVmImageData imageByteData2 = moduTool.GetImageByteData("%" + strParam + "%", ref imageByteData, ref sharedMemAddress);
+		ISevImageData imageByteData2 = moduTool.GetImageByteData("%" + strParam + "%", ref imageByteData, ref sharedMemAddress);
 		if (imageByteData2 == null)
 		{
 			return null;
@@ -345,22 +345,22 @@ public class DynamicOutput
 	{
 		if (string.IsNullOrEmpty(strParam))
 		{
-			VmException ex = new VmException(-536870911);
+			SevCoreException ex = new SevCoreException(-536870911);
 			throw ex;
 		}
-		IVmPoint[] vmIOPointValue = moduTool.GetVmIOPointValue("%" + strParam + "%");
-		if (vmIOPointValue == null)
+		ISevPointData[] sevIOPointValue = moduTool.GetSevIOPointValue("%" + strParam + "%");
+		if (sevIOPointValue == null)
 		{
 			return null;
 		}
 		PointF pointF = new PointF();
-		List<PointF> list = new List<PointF>(vmIOPointValue.Length);
-		IVmPoint[] array = vmIOPointValue;
-		foreach (IVmPoint vmPoint in array)
+		List<PointF> list = new List<PointF>(sevIOPointValue.Length);
+		ISevPointData[] array = sevIOPointValue;
+		foreach (ISevPointData sevPoint in array)
 		{
-			if (vmPoint != null)
+			if (sevPoint != null)
 			{
-				pointF = new PointF(vmPoint.X, vmPoint.Y);
+				pointF = new PointF(sevPoint.X, sevPoint.Y);
 				list.Add(pointF);
 			}
 		}
@@ -376,28 +376,28 @@ public class DynamicOutput
 	{
 		if (string.IsNullOrEmpty(strParam))
 		{
-			VmException ex = new VmException(-536870911);
+			SevCoreException ex = new SevCoreException(-536870911);
 			throw ex;
 		}
-		IVmROIPolygon[] vmIOROIPolygonValue = moduTool.GetVmIOROIPolygonValue("%" + strParam + "%");
-		if (vmIOROIPolygonValue == null)
+		ISevROIPolygon[] sevIOROIPolygonValue = moduTool.GetSevIOROIPolygonValue("%" + strParam + "%");
+		if (sevIOROIPolygonValue == null)
 		{
 			return null;
 		}
 		Polygon polygon = new Polygon();
 		PointF pointF = new PointF();
-		List<Polygon> list = new List<Polygon>(vmIOROIPolygonValue.Length);
-		IVmROIPolygon[] array = vmIOROIPolygonValue;
-		foreach (IVmROIPolygon vmROIPolygon in array)
+		List<Polygon> list = new List<Polygon>(sevIOROIPolygonValue.Length);
+		ISevROIPolygon[] array = sevIOROIPolygonValue;
+		foreach (ISevROIPolygon sevROIPolygon in array)
 		{
-			if (vmROIPolygon != null)
+			if (sevROIPolygon != null)
 			{
-				PointF[] array2 = new PointF[vmROIPolygon.Num];
+				PointF[] array2 = new PointF[sevROIPolygon.Num];
 				int num = 0;
-				IVmPoint[] points = vmROIPolygon.Points;
-				foreach (IVmPoint vmPoint in points)
+				ISevPointData[] points = sevROIPolygon.Points;
+				foreach (ISevPointData sevPoint in points)
 				{
-					pointF = new PointF(vmPoint.X, vmPoint.Y);
+					pointF = new PointF(sevPoint.X, sevPoint.Y);
 					array2[num] = pointF;
 					num++;
 				}
@@ -417,26 +417,26 @@ public class DynamicOutput
 	{
 		if (string.IsNullOrEmpty(strParam))
 		{
-			VmException ex = new VmException(-536870911);
+			SevCoreException ex = new SevCoreException(-536870911);
 			throw ex;
 		}
-		IVmLine[] vmIOLineValue = moduTool.GetVmIOLineValue("%" + strParam + "%");
-		if (vmIOLineValue == null)
+		ISevLineData[] sevIOLineValue = moduTool.GetSevIOLineValue("%" + strParam + "%");
+		if (sevIOLineValue == null)
 		{
 			return null;
 		}
 		PointF pointF = new PointF();
 		PointF pointF2 = new PointF();
 		Line line = new Line();
-		List<Line> list = new List<Line>(vmIOLineValue.Length);
-		IVmLine[] array = vmIOLineValue;
-		foreach (IVmLine vmLine in array)
+		List<Line> list = new List<Line>(sevIOLineValue.Length);
+		ISevLineData[] array = sevIOLineValue;
+		foreach (ISevLineData sevLine in array)
 		{
-			if (vmLine != null)
+			if (sevLine != null)
 			{
-				pointF = new PointF(vmLine.StartPoint.X, vmLine.StartPoint.Y);
-				pointF2 = new PointF(vmLine.EndPoint.X, vmLine.EndPoint.Y);
-				double num = Math.Atan2(vmLine.EndPoint.Y - vmLine.StartPoint.Y, vmLine.EndPoint.X - vmLine.StartPoint.X) * 180.0 / Math.PI;
+				pointF = new PointF(sevLine.StartPoint.X, sevLine.StartPoint.Y);
+				pointF2 = new PointF(sevLine.EndPoint.X, sevLine.EndPoint.Y);
+				double num = Math.Atan2(sevLine.EndPoint.Y - sevLine.StartPoint.Y, sevLine.EndPoint.X - sevLine.StartPoint.X) * 180.0 / Math.PI;
 				line = new Line(pointF, pointF2, (float)num);
 				list.Add(line);
 			}
@@ -448,24 +448,24 @@ public class DynamicOutput
 	{
 		if (string.IsNullOrEmpty(strParam))
 		{
-			VmException ex = new VmException(-536870911);
+			SevCoreException ex = new SevCoreException(-536870911);
 			throw ex;
 		}
-		IVmCircle[] vmIOCircleValue = moduTool.GetVmIOCircleValue("%" + strParam + "%");
-		if (vmIOCircleValue == null)
+		ISevCircle[] sevIOCircleValue = moduTool.GetSevIOCircleValue("%" + strParam + "%");
+		if (sevIOCircleValue == null)
 		{
 			return null;
 		}
 		Circle circle = new Circle();
 		PointF pointF = new PointF();
-		List<Circle> list = new List<Circle>(vmIOCircleValue.Length);
-		IVmCircle[] array = vmIOCircleValue;
-		foreach (IVmCircle vmCircle in array)
+		List<Circle> list = new List<Circle>(sevIOCircleValue.Length);
+		ISevCircle[] array = sevIOCircleValue;
+		foreach (ISevCircle sevCircle in array)
 		{
-			if (vmCircle != null)
+			if (sevCircle != null)
 			{
-				pointF = new PointF(vmCircle.CenterPoint.X, vmCircle.CenterPoint.Y);
-				circle = new Circle(pointF, vmCircle.Radius);
+				pointF = new PointF(sevCircle.CenterPoint.X, sevCircle.CenterPoint.Y);
+				circle = new Circle(pointF, sevCircle.Radius);
 				list.Add(circle);
 			}
 		}
@@ -476,24 +476,24 @@ public class DynamicOutput
 	{
 		if (string.IsNullOrEmpty(strParam))
 		{
-			VmException ex = new VmException(-536870911);
+			SevCoreException ex = new SevCoreException(-536870911);
 			throw ex;
 		}
-		IVmEllipse[] vmIOEllipseValue = moduTool.GetVmIOEllipseValue("%" + strParam + "%");
-		if (vmIOEllipseValue == null)
+		ISevEllipse[] sevIOEllipseValue = moduTool.GetSevIOEllipseValue("%" + strParam + "%");
+		if (sevIOEllipseValue == null)
 		{
 			return null;
 		}
 		Ellipse ellipse = new Ellipse();
 		PointF pointF = new PointF();
-		List<Ellipse> list = new List<Ellipse>(vmIOEllipseValue.Length);
-		IVmEllipse[] array = vmIOEllipseValue;
-		foreach (IVmEllipse vmEllipse in array)
+		List<Ellipse> list = new List<Ellipse>(sevIOEllipseValue.Length);
+		ISevEllipse[] array = sevIOEllipseValue;
+		foreach (ISevEllipse sevEllipse in array)
 		{
-			if (vmEllipse != null)
+			if (sevEllipse != null)
 			{
-				pointF = new PointF(vmEllipse.CenterPoint.X, vmEllipse.CenterPoint.Y);
-				ellipse = new Ellipse(pointF, vmEllipse.MajorRadius, vmEllipse.MinorRadius, vmEllipse.Angle);
+				pointF = new PointF(sevEllipse.CenterPoint.X, sevEllipse.CenterPoint.Y);
+				ellipse = new Ellipse(pointF, sevEllipse.MajorRadius, sevEllipse.MinorRadius, sevEllipse.Angle);
 				list.Add(ellipse);
 			}
 		}
@@ -504,24 +504,24 @@ public class DynamicOutput
 	{
 		if (string.IsNullOrEmpty(strParam))
 		{
-			VmException ex = new VmException(-536870911);
+			SevCoreException ex = new SevCoreException(-536870911);
 			throw ex;
 		}
-		IVmROIBox[] vmIORoiBoxValue = moduTool.GetVmIORoiBoxValue("%" + strParam + "%");
-		if (vmIORoiBoxValue == null)
+		ISevROIBox[] sevIORoiBoxValue = moduTool.GetSevIORoiBoxValue("%" + strParam + "%");
+		if (sevIORoiBoxValue == null)
 		{
 			return null;
 		}
 		RectBox rectBox = new RectBox();
 		PointF pointF = new PointF();
-		List<RectBox> list = new List<RectBox>(vmIORoiBoxValue.Length);
-		IVmROIBox[] array = vmIORoiBoxValue;
-		foreach (IVmROIBox vmROIBox in array)
+		List<RectBox> list = new List<RectBox>(sevIORoiBoxValue.Length);
+		ISevROIBox[] array = sevIORoiBoxValue;
+		foreach (ISevROIBox sevROIBox in array)
 		{
-			if (vmROIBox != null)
+			if (sevROIBox != null)
 			{
-				pointF = new PointF(vmROIBox.CenterPoint.X, vmROIBox.CenterPoint.Y);
-				rectBox = new RectBox(pointF, vmROIBox.Width, vmROIBox.Height, vmROIBox.Angle);
+				pointF = new PointF(sevROIBox.CenterPoint.X, sevROIBox.CenterPoint.Y);
+				rectBox = new RectBox(pointF, sevROIBox.Width, sevROIBox.Height, sevROIBox.Angle);
 				list.Add(rectBox);
 			}
 		}
@@ -532,24 +532,24 @@ public class DynamicOutput
 	{
 		if (string.IsNullOrEmpty(strParam))
 		{
-			VmException ex = new VmException(-536870911);
+			SevCoreException ex = new SevCoreException(-536870911);
 			throw ex;
 		}
-		IVmRect[] vmIORectValue = moduTool.GetVmIORectValue("%" + strParam + "%");
-		if (vmIORectValue == null)
+		ISevRect[] sevIORectValue = moduTool.GetSevIORectValue("%" + strParam + "%");
+		if (sevIORectValue == null)
 		{
 			return null;
 		}
 		RectF rectF = new RectF();
 		PointF pointF = new PointF();
-		List<RectF> list = new List<RectF>(vmIORectValue.Length);
-		IVmRect[] array = vmIORectValue;
-		foreach (IVmRect vmRect in array)
+		List<RectF> list = new List<RectF>(sevIORectValue.Length);
+		ISevRect[] array = sevIORectValue;
+		foreach (ISevRect sevRect in array)
 		{
-			if (vmRect != null)
+			if (sevRect != null)
 			{
-				pointF = new PointF(vmRect.CenterPoint.X, vmRect.CenterPoint.Y);
-				rectF = new RectF(pointF, vmRect.Width, vmRect.Height);
+				pointF = new PointF(sevRect.CenterPoint.X, sevRect.CenterPoint.Y);
+				rectF = new RectF(pointF, sevRect.Width, sevRect.Height);
 				list.Add(rectF);
 			}
 		}
@@ -560,26 +560,26 @@ public class DynamicOutput
 	{
 		if (string.IsNullOrEmpty(strParam))
 		{
-			VmException ex = new VmException(-536870911);
+			SevCoreException ex = new SevCoreException(-536870911);
 			throw ex;
 		}
-		IVmFixture[] vmIOFixtureValue = moduTool.GetVmIOFixtureValue("%" + strParam + "%");
-		if (vmIOFixtureValue == null)
+		ISevFixture[] sevIOFixtureValue = moduTool.GetSevIOFixtureValue("%" + strParam + "%");
+		if (sevIOFixtureValue == null)
 		{
 			return null;
 		}
 		PointF pointF = new PointF();
 		PointF pointF2 = new PointF();
 		Fixture fixture = new Fixture();
-		List<Fixture> list = new List<Fixture>(vmIOFixtureValue.Length);
-		IVmFixture[] array = vmIOFixtureValue;
-		foreach (IVmFixture vmFixture in array)
+		List<Fixture> list = new List<Fixture>(sevIOFixtureValue.Length);
+		ISevFixture[] array = sevIOFixtureValue;
+		foreach (ISevFixture sevFixture in array)
 		{
-			if (vmFixture != null)
+			if (sevFixture != null)
 			{
-				pointF = new PointF(vmFixture.FixtureInfo.Point.X, vmFixture.FixtureInfo.Point.Y);
-				pointF2 = new PointF(vmFixture.UnFixtureInfo.Point.X, vmFixture.UnFixtureInfo.Point.Y);
-				fixture = new Fixture(pointF, vmFixture.FixtureInfo.Angle, vmFixture.FixtureInfo.ScaleX, vmFixture.FixtureInfo.ScaleY, pointF2, vmFixture.UnFixtureInfo.Angle, vmFixture.UnFixtureInfo.ScaleX, vmFixture.UnFixtureInfo.ScaleY);
+				pointF = new PointF(sevFixture.FixtureInfo.Point.X, sevFixture.FixtureInfo.Point.Y);
+				pointF2 = new PointF(sevFixture.UnFixtureInfo.Point.X, sevFixture.UnFixtureInfo.Point.Y);
+				fixture = new Fixture(pointF, sevFixture.FixtureInfo.Angle, sevFixture.FixtureInfo.ScaleX, sevFixture.FixtureInfo.ScaleY, pointF2, sevFixture.UnFixtureInfo.Angle, sevFixture.UnFixtureInfo.ScaleX, sevFixture.UnFixtureInfo.ScaleY);
 				list.Add(fixture);
 			}
 		}
@@ -590,24 +590,24 @@ public class DynamicOutput
 	{
 		if (string.IsNullOrEmpty(strParam))
 		{
-			VmException ex = new VmException(-536870911);
+			SevCoreException ex = new SevCoreException(-536870911);
 			throw ex;
 		}
-		IVmROIAnnulus[] vmIOROIAnnulusValue = moduTool.GetVmIOROIAnnulusValue("%" + strParam + "%");
-		if (vmIOROIAnnulusValue == null)
+		ISevROIAnnulus[] sevIOROIAnnulusValue = moduTool.GetSevIOROIAnnulusValue("%" + strParam + "%");
+		if (sevIOROIAnnulusValue == null)
 		{
 			return null;
 		}
 		Annulus annulus = new Annulus();
 		PointF pointF = new PointF();
-		List<Annulus> list = new List<Annulus>(vmIOROIAnnulusValue.Length);
-		IVmROIAnnulus[] array = vmIOROIAnnulusValue;
-		foreach (IVmROIAnnulus vmROIAnnulus in array)
+		List<Annulus> list = new List<Annulus>(sevIOROIAnnulusValue.Length);
+		ISevROIAnnulus[] array = sevIOROIAnnulusValue;
+		foreach (ISevROIAnnulus sevROIAnnulus in array)
 		{
-			if (vmROIAnnulus != null)
+			if (sevROIAnnulus != null)
 			{
-				pointF = new PointF(vmROIAnnulus.CenterPoint.X, vmROIAnnulus.CenterPoint.Y);
-				annulus = new Annulus(pointF, vmROIAnnulus.InnerRadius, vmROIAnnulus.OuterRadius, vmROIAnnulus.StartAngle, vmROIAnnulus.AngleExtend);
+				pointF = new PointF(sevROIAnnulus.CenterPoint.X, sevROIAnnulus.CenterPoint.Y);
+				annulus = new Annulus(pointF, sevROIAnnulus.InnerRadius, sevROIAnnulus.OuterRadius, sevROIAnnulus.StartAngle, sevROIAnnulus.AngleExtend);
 				list.Add(annulus);
 			}
 		}
@@ -618,25 +618,25 @@ public class DynamicOutput
 	{
 		if (string.IsNullOrEmpty(strParam))
 		{
-			VmException ex = new VmException(-536870911);
+			SevCoreException ex = new SevCoreException(-536870911);
 			throw ex;
 		}
-		IVmClassInfo[] vmIOClassInfoValue = moduTool.GetVmIOClassInfoValue("%" + strParam + "%");
-		if (vmIOClassInfoValue == null)
+		ISevClassInfo[] sevIOClassInfoValue = moduTool.GetSevIOClassInfoValue("%" + strParam + "%");
+		if (sevIOClassInfoValue == null)
 		{
 			return null;
 		}
 		ClassInfo classInfo = new ClassInfo();
-		List<ClassInfo> list = new List<ClassInfo>(vmIOClassInfoValue.Length);
-		IVmClassInfo[] array = vmIOClassInfoValue;
-		foreach (IVmClassInfo vmClassInfo in array)
+		List<ClassInfo> list = new List<ClassInfo>(sevIOClassInfoValue.Length);
+		ISevClassInfo[] array = sevIOClassInfoValue;
+		foreach (ISevClassInfo sevClassInfo in array)
 		{
-			if (vmClassInfo != null)
+			if (sevClassInfo != null)
 			{
 				classInfo = new ClassInfo
 				{
-					Name = vmClassInfo.ClassName,
-					GrayValue = vmClassInfo.GrayValue
+					Name = sevClassInfo.ClassName,
+					GrayValue = sevClassInfo.GrayValue
 				};
 				list.Add(classInfo);
 			}
@@ -648,12 +648,12 @@ public class DynamicOutput
 	{
 		if (string.IsNullOrEmpty(strParam))
 		{
-			VmException ex = new VmException(-536870911);
+			SevCoreException ex = new SevCoreException(-536870911);
 			throw ex;
 		}
 		byte[] imageByteData = null;
 		string sharedMemAddress = null;
-		IVmPixelImageData pixelImageByteData = moduTool.GetPixelImageByteData("%" + strParam + "%", ref imageByteData, ref sharedMemAddress);
+		ISevPixelImageData pixelImageByteData = moduTool.GetPixelImageByteData("%" + strParam + "%", ref imageByteData, ref sharedMemAddress);
 		if (pixelImageByteData == null)
 		{
 			return null;
@@ -676,15 +676,15 @@ public class DynamicOutput
 			imageBaseData = new ImageBaseData(imageByteData, dataLen, pixelImageByteData.ImageData.Width, pixelImageByteData.ImageData.Height, pixelImageByteData.ImageData.ImageFormat);
 		}
 		List<ClassInfo> list = new List<ClassInfo>(pixelImageByteData.ClassInfo.Length);
-		IVmClassInfo[] classInfo = pixelImageByteData.ClassInfo;
-		foreach (IVmClassInfo vmClassInfo in classInfo)
+		ISevClassInfo[] classInfo = pixelImageByteData.ClassInfo;
+		foreach (ISevClassInfo sevClassInfo in classInfo)
 		{
-			if (vmClassInfo != null)
+			if (sevClassInfo != null)
 			{
 				ClassInfo item = new ClassInfo
 				{
-					Name = vmClassInfo.ClassName,
-					GrayValue = vmClassInfo.GrayValue
+					Name = sevClassInfo.ClassName,
+					GrayValue = sevClassInfo.GrayValue
 				};
 				list.Add(item);
 			}
@@ -700,24 +700,24 @@ public class DynamicOutput
 	{
 		if (string.IsNullOrEmpty(strParam))
 		{
-			VmException ex = new VmException(-536870911);
+			SevCoreException ex = new SevCoreException(-536870911);
 			throw ex;
 		}
-		IVmPosture[] vmIOPostureValue = moduTool.GetVmIOPostureValue("%" + strParam + "%");
-		if (vmIOPostureValue == null)
+		ISevPosture[] sevIOPostureValue = moduTool.GetSevIOPostureValue("%" + strParam + "%");
+		if (sevIOPostureValue == null)
 		{
 			return null;
 		}
 		Posture posture = new Posture();
 		PointF pointF = new PointF();
-		List<Posture> list = new List<Posture>(vmIOPostureValue.Length);
-		IVmPosture[] array = vmIOPostureValue;
-		foreach (IVmPosture vmPosture in array)
+		List<Posture> list = new List<Posture>(sevIOPostureValue.Length);
+		ISevPosture[] array = sevIOPostureValue;
+		foreach (ISevPosture sevPosture in array)
 		{
-			if (vmPosture != null)
+			if (sevPosture != null)
 			{
-				pointF = new PointF(vmPosture.Point.X, vmPosture.Point.Y);
-				posture = new Posture(pointF, vmPosture.R);
+				pointF = new PointF(sevPosture.Point.X, sevPosture.Point.Y);
+				posture = new Posture(pointF, sevPosture.R);
 				list.Add(posture);
 			}
 		}
@@ -727,17 +727,17 @@ public class DynamicOutput
 	/// <summary>
 	/// 获取所有输出名称信息（CONTOURPOINTS、POINTSET、小写的image,这三种类型不支持）
 	/// </summary>
-	public List<VmDynamicIODefine.IoNameInfo> GetAllOutputNameInfo()
+	public List<SevDynamicIODefine.IoNameInfo> GetAllOutputNameInfo()
 	{
-		List<VmDynamicIODefine.IoNameInfo> list = new List<VmDynamicIODefine.IoNameInfo>();
-		foreach (DynamicVmIO item in moduTool.Outputs.OfType<DynamicVmIO>())
+		List<SevDynamicIODefine.IoNameInfo> list = new List<SevDynamicIODefine.IoNameInfo>();
+		foreach (DynamicSevIO item in moduTool.Outputs.OfType<DynamicSevIO>())
 		{
 			if (item.Visible)
 			{
 				IMVS_MODULE_BASE_DATA_TYPE iMVS_MODULE_BASE_DATA_TYPE = ConvertTypeName(item.TypeName);
 				if (iMVS_MODULE_BASE_DATA_TYPE != IMVS_MODULE_BASE_DATA_TYPE.IMVS_BASE_TYPE_UNDEFINED)
 				{
-					list.Add(new VmDynamicIODefine.IoNameInfo
+					list.Add(new SevDynamicIODefine.IoNameInfo
 					{
 						Name = Regex.Replace(item.Name, "%(.+)%", "$1"),
 						TypeName = iMVS_MODULE_BASE_DATA_TYPE
@@ -824,28 +824,28 @@ public class DynamicOutput
 
 	public RangeImageBaseData_V2 GetOutputRangeImage(string strParam)
 	{
-		IVmRangeImageData vmIORangeImageValue = moduTool.GetVmIORangeImageValue("%" + strParam + "%");
-		if (vmIORangeImageValue == null)
+		ISevRangeImageData sevIORangeImageValue = moduTool.GetSevIORangeImageValue("%" + strParam + "%");
+		if (sevIORangeImageValue == null)
 		{
 			return null;
 		}
-		VMPixelFormat value = (VMPixelFormat)(vmIORangeImageValue.IntensityImageData?.ImageFormat).Value;
-		ImageBaseData_V2 intensityImageData = new ImageBaseData_V2(vmIORangeImageValue.IntensityImageData.Data, (uint)vmIORangeImageValue.IntensityImageData.DataLenth, vmIORangeImageValue.IntensityImageData.Width, vmIORangeImageValue.IntensityImageData.Height, value);
-		VMPixelFormat rangeImageFormat = (VMPixelFormat)vmIORangeImageValue.RangeImageFormat;
-		return new RangeImageBaseData_V2(vmIORangeImageValue.RangeData, (uint)vmIORangeImageValue.RangeDataLenth, intensityImageData, vmIORangeImageValue.RangeWidth, vmIORangeImageValue.RangeHeight, rangeImageFormat, vmIORangeImageValue.Xoffset, vmIORangeImageValue.Yoffset, vmIORangeImageValue.Zoffset, vmIORangeImageValue.Xscale, vmIORangeImageValue.Yscale, vmIORangeImageValue.Zscale);
+		SevPixelFormat value = (SevPixelFormat)(sevIORangeImageValue.IntensityImageData?.ImageFormat).Value;
+		ImageBaseData_V2 intensityImageData = new ImageBaseData_V2(sevIORangeImageValue.IntensityImageData.Data, (uint)sevIORangeImageValue.IntensityImageData.DataLenth, sevIORangeImageValue.IntensityImageData.Width, sevIORangeImageValue.IntensityImageData.Height, value);
+		SevPixelFormat rangeImageFormat = (SevPixelFormat)sevIORangeImageValue.RangeImageFormat;
+		return new RangeImageBaseData_V2(sevIORangeImageValue.RangeData, (uint)sevIORangeImageValue.RangeDataLenth, intensityImageData, sevIORangeImageValue.RangeWidth, sevIORangeImageValue.RangeHeight, rangeImageFormat, sevIORangeImageValue.Xoffset, sevIORangeImageValue.Yoffset, sevIORangeImageValue.Zoffset, sevIORangeImageValue.Xscale, sevIORangeImageValue.Yscale, sevIORangeImageValue.Zscale);
 	}
 
 	public ImageBaseData3D_V2 GetOutputImageBaseData3D(string strParam)
 	{
-		IVm3DImageData vmIO3DImageValue = moduTool.GetVmIO3DImageValue("%" + strParam + "%");
-		if (vmIO3DImageValue == null)
+		ISev3DImageData sevIO3DImageValue = moduTool.GetSevIO3DImageValue("%" + strParam + "%");
+		if (sevIO3DImageValue == null)
 		{
 			return null;
 		}
-		VMPixelFormat value = (VMPixelFormat)(vmIO3DImageValue.RangeImageData.IntensityImageData?.ImageFormat).Value;
-		ImageBaseData_V2 intensityImageData = new ImageBaseData_V2(vmIO3DImageValue.RangeImageData.IntensityImageData.Data, (uint)vmIO3DImageValue.RangeImageData.IntensityImageData.DataLenth, vmIO3DImageValue.RangeImageData.IntensityImageData.Width, vmIO3DImageValue.RangeImageData.IntensityImageData.Height, value);
-		VMPixelFormat rangeImageFormat = (VMPixelFormat)vmIO3DImageValue.RangeImageData.RangeImageFormat;
-		RangeImageBaseData_V2 rangeImageData = new RangeImageBaseData_V2(vmIO3DImageValue.RangeImageData.RangeData, (uint)vmIO3DImageValue.RangeImageData.RangeDataLenth, intensityImageData, vmIO3DImageValue.RangeImageData.RangeWidth, vmIO3DImageValue.RangeImageData.RangeHeight, rangeImageFormat, vmIO3DImageValue.RangeImageData.Xoffset, vmIO3DImageValue.RangeImageData.Yoffset, vmIO3DImageValue.RangeImageData.Zoffset, vmIO3DImageValue.RangeImageData.Xscale, vmIO3DImageValue.RangeImageData.Yscale, vmIO3DImageValue.RangeImageData.Zscale);
-		return new ImageBaseData3D_V2(vmIO3DImageValue.ImageMode, rangeImageData);
+		SevPixelFormat value = (SevPixelFormat)(sevIO3DImageValue.RangeImageData.IntensityImageData?.ImageFormat).Value;
+		ImageBaseData_V2 intensityImageData = new ImageBaseData_V2(sevIO3DImageValue.RangeImageData.IntensityImageData.Data, (uint)sevIO3DImageValue.RangeImageData.IntensityImageData.DataLenth, sevIO3DImageValue.RangeImageData.IntensityImageData.Width, sevIO3DImageValue.RangeImageData.IntensityImageData.Height, value);
+		SevPixelFormat rangeImageFormat = (SevPixelFormat)sevIO3DImageValue.RangeImageData.RangeImageFormat;
+		RangeImageBaseData_V2 rangeImageData = new RangeImageBaseData_V2(sevIO3DImageValue.RangeImageData.RangeData, (uint)sevIO3DImageValue.RangeImageData.RangeDataLenth, intensityImageData, sevIO3DImageValue.RangeImageData.RangeWidth, sevIO3DImageValue.RangeImageData.RangeHeight, rangeImageFormat, sevIO3DImageValue.RangeImageData.Xoffset, sevIO3DImageValue.RangeImageData.Yoffset, sevIO3DImageValue.RangeImageData.Zoffset, sevIO3DImageValue.RangeImageData.Xscale, sevIO3DImageValue.RangeImageData.Yscale, sevIO3DImageValue.RangeImageData.Zscale);
+		return new ImageBaseData3D_V2(sevIO3DImageValue.ImageMode, rangeImageData);
 	}
 }

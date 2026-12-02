@@ -46,7 +46,7 @@ public class DisplayImageListDecorator : DecoratorBase, IDecorate, IDisposable
 	/// </summary>
 	private DelegateCommand<object> clickImageCommand = null;
 
-	protected IVmModule VMModule => DecorateSource as IVmModule;
+	protected ISevModule SevModule => DecorateSource as ISevModule;
 
 	/// <summary>
 	/// 暂用属性
@@ -208,7 +208,7 @@ public class DisplayImageListDecorator : DecoratorBase, IDecorate, IDisposable
 
 	internal virtual void Init()
 	{
-		if (DecorateSource is IVmModule)
+		if (DecorateSource is ISevModule)
 		{
 			RefreshImageList();
 		}
@@ -221,22 +221,22 @@ public class DisplayImageListDecorator : DecoratorBase, IDecorate, IDisposable
 	{
 		DeInitImageList();
 		ParentUI.ClearImageLayer();
-		IEnumerable<IVmModule> enumerable;
-		if (!(VMModule is IVmProcedure))
+		IEnumerable<ISevModule> enumerable;
+		if (!(SevModule is ISevProcedure))
 		{
-			enumerable = from p in VMModule.FrontModules.OfType<IVmModule>()
+			enumerable = from p in SevModule.FrontModules.OfType<ISevModule>()
 				where p.IsLoadFailed != true
 				select p;
 		}
 		else
 		{
-			IEnumerable<IVmModule> enumerable2 = new List<IVmModule>();
+			IEnumerable<ISevModule> enumerable2 = new List<ISevModule>();
 			enumerable = enumerable2;
 		}
-		IEnumerable<IVmModule> first = enumerable;
-		first = first.Concat(new IVmModule[1] { VMModule }).ToList();
-		(first as List<IVmModule>).Sort((IVmModule p1, IVmModule p2) => string.Compare(p1.Name, p2.Name));
-		IEnumerable<ParamRoot> source = first.Select((IVmModule p) => VmSolution.Instance[(p as IVmFullPath).FullPath + ".[Display]"]).OfType<ParamRoot>();
+		IEnumerable<ISevModule> first = enumerable;
+		first = first.Concat(new ISevModule[1] { SevModule }).ToList();
+		(first as List<ISevModule>).Sort((ISevModule p1, ISevModule p2) => string.Compare(p1.Name, p2.Name));
+		IEnumerable<ParamRoot> source = first.Select((ISevModule p) => SevSolution.Instance[(p as ISevFullPath).FullPath + ".[Display]"]).OfType<ParamRoot>();
 		IEnumerable<SunEyeVision.XmlParser.Object> source2 = from p in source.Select((ParamRoot p) => p.GetDisplayList()).SelectMany((IList<object> p) => p).OfType<SunEyeVision.XmlParser.Object>()
 			where p.TypeA == "image" || p.Type == "pixelinfoimage"
 			select p;
@@ -245,7 +245,7 @@ public class DisplayImageListDecorator : DecoratorBase, IDecorate, IDisposable
 			WeakEventManager<DynamicObject, EventArgs>.RemoveHandler(p, "MappingChanged", ModuleDisplayDecorator_MappingChanged);
 		});
 		groupOfImageDynamicObject.Clear();
-		if ((VMModule is IVmModuleSet) | VMModule.IsDynamicModu)
+		if ((SevModule is ISevModuleSet) | SevModule.IsDynamicModu)
 		{
 			groupOfImageDynamicObject = source2.OfType<DynamicObject>().ToList();
 			groupOfImageDynamicObject.ForEach((DynamicObject p) =>
@@ -253,15 +253,15 @@ public class DisplayImageListDecorator : DecoratorBase, IDecorate, IDisposable
 				WeakEventManager<DynamicObject, EventArgs>.AddHandler(p, "MappingChanged", ModuleDisplayDecorator_MappingChanged);
 			});
 		}
-		List<SunEyeVision.XmlParser.Object> source3 = source2.Where((SunEyeVision.XmlParser.Object p) => (VMModule.Parent != p.Owner && (p.Owner as IVmModule).GetVmIOByType("Outputs", "IMAGE", "PIXELIMAGE").Contains(p.GetDirectMappingIO())) || (VMModule.Parent == p.Owner && (p.Owner as IVmModule).GetVmIOByType("Inputs", "IMAGE", "PIXELIMAGE").Contains(p.GetDirectMappingIO())) || (VMModule == p.Owner && VMModule is IVmModuleSet && VMModule.GetVmIOByType("Inputs", "IMAGE", "PIXELIMAGE").Contains(p.GetDirectMappingIO()))).ToList();
-		List<VmIO> inputImages = (VMModule.GetVmIOByType("Inputs", "IMAGE", "PIXELIMAGE") as List<VmIO>)?.Select((VmIO p) => p.RelateIO)?.Where((VmIO p) => p != null)?.ToList();
+		List<SunEyeVision.XmlParser.Object> source3 = source2.Where((SunEyeVision.XmlParser.Object p) => (SevModule.Parent != p.Owner && (p.Owner as ISevModule).GetSevIOByType("Outputs", "IMAGE", "PIXELIMAGE").Contains(p.GetDirectMappingIO())) || (SevModule.Parent == p.Owner && (p.Owner as ISevModule).GetSevIOByType("Inputs", "IMAGE", "PIXELIMAGE").Contains(p.GetDirectMappingIO())) || (SevModule == p.Owner && SevModule is ISevModuleSet && SevModule.GetSevIOByType("Inputs", "IMAGE", "PIXELIMAGE").Contains(p.GetDirectMappingIO()))).ToList();
+		List<SevIO> inputImages = (SevModule.GetSevIOByType("Inputs", "IMAGE", "PIXELIMAGE") as List<SevIO>)?.Select((SevIO p) => p.RelateIO)?.Where((SevIO p) => p != null)?.ToList();
 		if (inputImages != null && inputImages.Count > 0)
 		{
 			for (int num = 0; num < inputImages.Count; num++)
 			{
-				if (inputImages[num].Parent is VmIO { TypeName: "PIXELIMAGE" } vmIO)
+				if (inputImages[num].Parent is SevIO { TypeName: "PIXELIMAGE" } sevIO)
 				{
-					inputImages[num] = vmIO;
+					inputImages[num] = sevIO;
 				}
 			}
 		}
@@ -270,13 +270,13 @@ public class DisplayImageListDecorator : DecoratorBase, IDecorate, IDisposable
 		{
 			ImageViewItem imageViewItem = new ImageViewItem
 			{
-				DisplayName = (p.Owner as IVmModule).Name + "." + AppLocalizationService.GetLang(p.Name),
+				DisplayName = (p.Owner as ISevModule).Name + "." + AppLocalizationService.GetLang(p.Name),
 				DisplayValue = p.GetDirectMappingIO(),
 				DisplayObject = p,
 				IsEnable = true
 			};
 			ImageViewList.Add(imageViewItem);
-			List<VmIO> list = inputImages;
+			List<SevIO> list = inputImages;
 			if (list != null && list.Contains(imageViewItem.DisplayValue))
 			{
 				InputImageViewList.Add(imageViewItem.Clone());
@@ -340,7 +340,7 @@ public class DisplayImageListDecorator : DecoratorBase, IDecorate, IDisposable
 		byte[] array = null;
 		try
 		{
-			array = VMModule.UserData["CheckedImages"];
+			array = SevModule.UserData["CheckedImages"];
 		}
 		catch (Exception)
 		{
@@ -396,14 +396,14 @@ public class DisplayImageListDecorator : DecoratorBase, IDecorate, IDisposable
 		}
 		else
 		{
-			ImageViewItem imageViewItem4 = ImageViewList.FirstOrDefault((ImageViewItem p) => (p.DisplayObject as SunEyeVision.XmlParser.Object)?.Owner == VMModule && (p.DisplayObject as SunEyeVision.XmlParser.Object)?.NameA != "OutputMask");
+			ImageViewItem imageViewItem4 = ImageViewList.FirstOrDefault((ImageViewItem p) => (p.DisplayObject as SunEyeVision.XmlParser.Object)?.Owner == SevModule && (p.DisplayObject as SunEyeVision.XmlParser.Object)?.NameA != "OutputMask");
 			if (imageViewItem4 != null)
 			{
 				SelectedImage = imageViewItem4;
 			}
 			else
 			{
-				VmIO relateIO = ((VMModule?.GetVmIOByType("Inputs", "IMAGE") as List<VmIO>)?.FirstOrDefault())?.RelateIO;
+				SevIO relateIO = ((SevModule?.GetSevIOByType("Inputs", "IMAGE") as List<SevIO>)?.FirstOrDefault())?.RelateIO;
 				ImageViewItem imageViewItem5 = ImageViewList.FirstOrDefault((ImageViewItem p) => p.DisplayValue == relateIO);
 				if (imageViewItem5 != null)
 				{
@@ -446,7 +446,7 @@ public class DisplayImageListDecorator : DecoratorBase, IDecorate, IDisposable
 				}
 			}
 			byte[] bytes = ByteUtil.GetBytes(stringBuilder.ToString());
-			VMModule.UserData["CheckedImages"] = bytes;
+			SevModule.UserData["CheckedImages"] = bytes;
 		}
 		catch (Exception)
 		{
@@ -460,7 +460,7 @@ public class DisplayImageListDecorator : DecoratorBase, IDecorate, IDisposable
 		{
 			return;
 		}
-		if (((IVMRun)VmSolution.Instance).IsRunning)
+		if (((ISevRun)SevSolution.Instance).IsRunning)
 		{
 			imageViewItem.IsCheck = !imageViewItem.IsCheck;
 			SevMessageBox.Show(AppLocalizationService.GetLang("Lang_PlzLoopStop"), MessageIcons.Warning);
@@ -594,7 +594,7 @@ public class DisplayImageListDecorator : DecoratorBase, IDecorate, IDisposable
 		{
 			return;
 		}
-		if (((IVMRun)VmSolution.Instance).IsRunning)
+		if (((ISevRun)SevSolution.Instance).IsRunning)
 		{
 			SevMessageBox.Show(AppLocalizationService.GetLang("Lang_PlzLoopStop"), MessageIcons.Warning);
 		}
@@ -614,7 +614,7 @@ public class DisplayImageListDecorator : DecoratorBase, IDecorate, IDisposable
 			{
 				ParentUI.RemoveCheckImage(imageViewItem.DisplayName);
 				ImageData imageData = null;
-				imageData = ((imageViewItem2.DisplayObject == null) ? ((imageViewItem2.DisplayValue as IVmIO).GetCombinationValueByType(uint.MaxValue) as ImageData) : ((imageViewItem2.DisplayObject as SunEyeVision.XmlParser.Object).GetValue(uint.MaxValue) as ImageData));
+				imageData = ((imageViewItem2.DisplayObject == null) ? ((imageViewItem2.DisplayValue as ISevIO).GetCombinationValueByType(uint.MaxValue) as ImageData) : ((imageViewItem2.DisplayObject as SunEyeVision.XmlParser.Object).GetValue(uint.MaxValue) as ImageData));
 				ParentUI.AddCheckImage(imageData, imageViewItem2.DisplayName);
 				imageViewItem2.IsBackgroundImage = false;
 				imageViewItem.IsBackgroundImage = true;

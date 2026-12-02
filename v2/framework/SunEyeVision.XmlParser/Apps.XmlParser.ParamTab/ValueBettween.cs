@@ -55,7 +55,7 @@ public class ValueBettween : NameValueItem, ISubChild, ISubInfoCollection, IGrou
 		NameValueItem nameValueItem = null;
 		if (SubChildren != null && SubChildren.Count > 1)
 		{
-			bool flag = ParamsSource is IVmModuleSet && Name.StartsWith("%");
+			bool flag = ParamsSource is ISevModuleSet && Name.StartsWith("%");
 			for (int i = 0; i < 2; i++)
 			{
 				if (SubChildren[i] is NameValueItem nameValueItem2)

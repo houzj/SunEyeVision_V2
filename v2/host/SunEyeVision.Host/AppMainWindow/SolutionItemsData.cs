@@ -152,7 +152,7 @@ public class SolutionItemsData : BaseNode, INotifyPropertyChanged
 			uint autoSaveSolState = ServerSDKManager.serverSDKManager.mSolutionManager.GetAutoSaveSolState();
 			return autoSaveSolState == 1;
 		}
-		catch (VmException ex)
+		catch (SevCoreException ex)
 		{
 			LogHelper.Error("GetAutoSaveSolState" + ex.errorMessage);
 			return false;
@@ -177,7 +177,7 @@ public class SolutionItemsData : BaseNode, INotifyPropertyChanged
 			ServerSDKManager.serverSDKManager.mSolutionManager.SetAutoSaveSolState(flag ? 1u : 0u);
 			return true;
 		}
-		catch (VmException ex)
+		catch (SevCoreException ex)
 		{
 			SevMessageBox.Show("SetAutoSaveSolState" + ex.errorMessage);
 			LogHelper.Error("SetAutoSaveSolState" + ex.errorMessage);
@@ -203,7 +203,7 @@ public class SolutionItemsData : BaseNode, INotifyPropertyChanged
 
 	private void SaveTimer_Tick(object sender, EventArgs e)
 	{
-		if (VmSolution.Instance.IsSolModifyInfo() && !VmSolution.Instance.IsRunning && !VmSolution.Instance.ContinuousRunEnable && !CreatModel.Instance.IsCreatingModel)
+		if (SevSolution.Instance.IsSolModifyInfo() && !SevSolution.Instance.IsRunning && !SevSolution.Instance.ContinuousRunEnable && !CreatModel.Instance.IsCreatingModel)
 		{
 			ProjectManager.GetInstance().SaveSolution();
 		}
@@ -246,7 +246,7 @@ public class SolutionItemsData : BaseNode, INotifyPropertyChanged
 			ServerSDKManager.serverSDKManager.mModuleManager.EnableCallBackModuResult((uint)nModuleId);
 			SevMessageBox.Show(AppLocalizationService.GetLang("Lang_callbackok"), MessageIcons.Ok);
 		}
-		catch (VmException ex)
+		catch (SevCoreException ex)
 		{
 			SevMessageBox.Show(AppLocalizationService.GetLang("Lang_callbackerror") + ex.errorMessage);
 		}

@@ -12,7 +12,7 @@ public class ImageBaseData_V2 : ImageBaseData_Base
 	/// <summary>
 	/// 图像像素格式
 	/// </summary>
-	public VMPixelFormat Pixelformat { get; set; }
+	public SevPixelFormat Pixelformat { get; set; }
 
 	/// <summary>
 	/// 图像数据
@@ -31,10 +31,10 @@ public class ImageBaseData_V2 : ImageBaseData_Base
 	public ImageBaseData_V2()
 	{
 		ImageData = IntPtr.Zero;
-		Pixelformat = VMPixelFormat.VM_PIXEL_MONO_08;
+		Pixelformat = SevPixelFormat.Sev_PIXEL_MONO_08;
 	}
 
-	public ImageBaseData_V2(IntPtr imageData, uint dataLen, int width, int height, VMPixelFormat pixelformat)
+	public ImageBaseData_V2(IntPtr imageData, uint dataLen, int width, int height, SevPixelFormat pixelformat)
 	{
 		ImageData = imageData;
 		DataLen = dataLen;
@@ -53,7 +53,7 @@ public class ImageBaseData_V2 : ImageBaseData_Base
 		{
 			return null;
 		}
-		ImageBaseData_V2 imageBaseData_V = new ImageBaseData_V2(imageBaseData.ImageDataPtr, imageBaseData.DataLen, imageBaseData.Width, imageBaseData.Height, (VMPixelFormat)imageBaseData.Pixelformat);
+		ImageBaseData_V2 imageBaseData_V = new ImageBaseData_V2(imageBaseData.ImageDataPtr, imageBaseData.DataLen, imageBaseData.Width, imageBaseData.Height, (SevPixelFormat)imageBaseData.Pixelformat);
 		imageBaseData_V.ImageDataRef = imageBaseData;
 		return imageBaseData_V;
 	}

@@ -149,7 +149,7 @@ public partial class ModuleResultView : System.Windows.Controls.UserControl, INo
 
 	private bool isInit = false;
 
-	public static readonly DependencyProperty ModuleSourceProperty = DependencyProperty.Register("ModuleSource", typeof(IVmModule), typeof(ModuleResultView), new PropertyMetadata(null, ModuleSourceChanged));
+	public static readonly DependencyProperty ModuleSourceProperty = DependencyProperty.Register("ModuleSource", typeof(ISevModule), typeof(ModuleResultView), new PropertyMetadata(null, ModuleSourceChanged));
 
 	private List<object> datalist = null;
 
@@ -159,7 +159,7 @@ public partial class ModuleResultView : System.Windows.Controls.UserControl, INo
 
 	private readonly object _datalistlock = new object();
 
-	private IVmProcedure ownerProcedure = null;
+	private ISevProcedure ownerProcedure = null;
 
 	private bool isclose = false;
 
@@ -176,7 +176,7 @@ public partial class ModuleResultView : System.Windows.Controls.UserControl, INo
 
 	private LocalImageListView localView = null;
 
-	private string[] displayVmIOTypes = new string[5] { "int", "float", "string", "byte", "double" };
+	private string[] displaySevIOTypes = new string[5] { "int", "float", "string", "byte", "double" };
 
 	private int[] columMaxLens = null;
 
@@ -292,11 +292,11 @@ public partial class ModuleResultView : System.Windows.Controls.UserControl, INo
 	/// <summary>
 	/// 当前模块绑定信息
 	/// </summary>
-	public IVmModule ModuleSource
+	public ISevModule ModuleSource
 	{
 		get
 		{
-			return (IVmModule)GetValue(ModuleSourceProperty);
+			return (ISevModule)GetValue(ModuleSourceProperty);
 		}
 		set
 		{
@@ -416,8 +416,8 @@ public partial class ModuleResultView : System.Windows.Controls.UserControl, INo
 	public static void ModuleSourceChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
 	{
 		ModuleResultView ic = (ModuleResultView)d;
-		IVmModule oldValue = e.OldValue as IVmModule;
-		IVmModule newValue = e.NewValue as IVmModule;
+		ISevModule oldValue = e.OldValue as ISevModule;
+		ISevModule newValue = e.NewValue as ISevModule;
 		if (!ic.isInit)
 		{
 			ic.Dispatcher.BeginInvoke((Action)(() =>
@@ -436,7 +436,7 @@ public partial class ModuleResultView : System.Windows.Controls.UserControl, INo
 		ic.ResultViewAddition?.ModuleSourceChangedOut(newValue);
 	}
 
-	private void DoSourceChanged(IVmModule oldValue, IVmModule newValue)
+	private void DoSourceChanged(ISevModule oldValue, ISevModule newValue)
 	{
 		if (oldValue != null)
 		{
@@ -487,7 +487,7 @@ public partial class ModuleResultView : System.Windows.Controls.UserControl, INo
 		}
 		else if (e != null && !isclose)
 		{
-			IVMRun obj = ownerProcedure as IVMRun;
+			ISevRun obj = ownerProcedure as ISevRun;
 			if (obj != null && !obj.IsRunning)
 			{
 				UpdateModuleViewResultShow();
@@ -497,12 +497,12 @@ public partial class ModuleResultView : System.Windows.Controls.UserControl, INo
 
 	public void OnRelatedIOChanged(object sender, EventArgs e)
 	{
-		VmIO relatedIO;
-		if (e is ValueEventArgs e2 && (relatedIO = e2.Value as VmIO) != null)
+		SevIO relatedIO;
+		if (e is ValueEventArgs e2 && (relatedIO = e2.Value as SevIO) != null)
 		{
-			if (relatedIO.Parent is VmIO { TypeName: "PIXELIMAGE" } vmIO)
+			if (relatedIO.Parent is SevIO { TypeName: "PIXELIMAGE" } sevIO)
 			{
-				relatedIO = vmIO;
+				relatedIO = sevIO;
 			}
 			if (!IsShowDoubleImage && m_CurrentInfo != null)
 			{
@@ -567,7 +567,7 @@ public partial class ModuleResultView : System.Windows.Controls.UserControl, INo
 								flag = true;
 							}
 						}
-						else if (!flag && image == null && m_CurrentInfo.SelectedImage?.DisplayValue is IVmIO vmIO && vmIO.Owner == ModuleSource)
+						else if (!flag && image == null && m_CurrentInfo.SelectedImage?.DisplayValue is ISevIO sevIO && sevIO.Owner == ModuleSource)
 						{
 							image = (m_CurrentInfo.SelectedImage?.DisplayObject as SunEyeVision.XmlParser.Object)?.GetValue(uint.MaxValue) as ImageData;
 							if (m_CurrentInfo.ImageDataSource != image)
@@ -619,21 +619,21 @@ public partial class ModuleResultView : System.Windows.Controls.UserControl, INo
 		RenderThreadPool.ShutDown();
 	}
 
-	private void RefreshExecuteCount(IVmModule obj)
+	private void RefreshExecuteCount(ISevModule obj)
 	{
 		curHsiListShowCount = null;
-		IVmProcedure vmProcedure = (obj as IVmProcedure) ?? (obj.Root as IVmProcedure);
-		if (vmProcedure != null)
+		ISevProcedure sevProcedure = (obj as ISevProcedure) ?? (obj.Root as ISevProcedure);
+		if (sevProcedure != null)
 		{
-			ownerProcedure = vmProcedure;
-			OwnerProcessID = (vmProcedure as IVmModule).ID;
+			ownerProcedure = sevProcedure;
+			OwnerProcessID = (sevProcedure as ISevModule).ID;
 			LogHelper.Info($"ModuleResultView Binding Process [{OwnerProcessID}]");
-			if (!(vmProcedure as IVMRun).IsRunning)
+			if (!(sevProcedure as ISevRun).IsRunning)
 			{
-				ExecuteCount = (vmProcedure as IVmModule).ExecuteCount;
+				ExecuteCount = (sevProcedure as ISevModule).ExecuteCount;
 			}
-			WeakEventManager<IVmProcedure, EventArgs>.RemoveHandler(vmProcedure, "AsyncWorkStatusCallBack", OnPreduceResultCallBackArrived);
-			WeakEventManager<IVmProcedure, EventArgs>.AddHandler(vmProcedure, "AsyncWorkStatusCallBack", OnPreduceResultCallBackArrived);
+			WeakEventManager<ISevProcedure, EventArgs>.RemoveHandler(sevProcedure, "AsyncWorkStatusCallBack", OnPreduceResultCallBackArrived);
+			WeakEventManager<ISevProcedure, EventArgs>.AddHandler(sevProcedure, "AsyncWorkStatusCallBack", OnPreduceResultCallBackArrived);
 		}
 	}
 
@@ -940,7 +940,7 @@ public partial class ModuleResultView : System.Windows.Controls.UserControl, INo
 		shapeStore.Clear();
 		shapeStore = null;
 		curImageData = m_CurrentInfo.ImageDataSource as ImageData;
-		IVmModule moduleSource = ModuleSource;
+		ISevModule moduleSource = ModuleSource;
 		if (moduleSource != null && !moduleSource.IsForbidden && ModuleSource?.ExecuteCount == ExecuteCount)
 		{
 			if (!textUpdated)
@@ -964,7 +964,7 @@ public partial class ModuleResultView : System.Windows.Controls.UserControl, INo
 			}
 			if (datachartUpdated)
 			{
-				RefreshHikHistogramSelection();
+				RefreshSevHistogramSelection();
 			}
 			if (curHsiListShowCount.HasValue && m_CurrentInfo.ModuleParams.GetDisplayList()?.FirstOrDefault((object p) => p is SunEyeVision.XmlParser.Object obj4 && obj4.TypeA == "hsilist") is SunEyeVision.XmlParser.Object obj2)
 			{
@@ -987,14 +987,14 @@ public partial class ModuleResultView : System.Windows.Controls.UserControl, INo
 	{
 		imageView.ClearExternShapes();
 		m_CurrentInfo.ShapeList.Clear();
-		if (m_HikHistogram.Visibility == Visibility.Visible)
+		if (m_SevHistogram.Visibility == Visibility.Visible)
 		{
-			List<string> list = m_HikHistogram.DataPointsCollection.Select((KeyValuePair<string, PointCollection> p) => p.Key).ToList();
+			List<string> list = m_SevHistogram.DataPointsCollection.Select((KeyValuePair<string, PointCollection> p) => p.Key).ToList();
 			foreach (string item in list)
 			{
-				m_HikHistogram.DataPointsCollection[item] = new PointCollection();
+				m_SevHistogram.DataPointsCollection[item] = new PointCollection();
 			}
-			m_HikHistogram.DataPoints = null;
+			m_SevHistogram.DataPoints = null;
 		}
 		if (m_LeftResultTabItemGrid.Children.OfType<ISpecialParam>().Count() <= 0)
 		{
@@ -1093,7 +1093,7 @@ public partial class ModuleResultView : System.Windows.Controls.UserControl, INo
 		{
 			SetFirstVisibleTab();
 		}
-		if (m_CurrentInfo?.DecorateSource is IVmProcedure)
+		if (m_CurrentInfo?.DecorateSource is ISevProcedure)
 		{
 			return;
 		}
@@ -1194,7 +1194,7 @@ public partial class ModuleResultView : System.Windows.Controls.UserControl, INo
 		if (m_CurrentInfo?.DecorateSource != null)
 		{
 			SetCommonModuleView();
-			IVMRun obj = ownerProcedure as IVMRun;
+			ISevRun obj = ownerProcedure as ISevRun;
 			if (obj != null && !obj.IsRunning)
 			{
 				IList<object> displayList = m_CurrentInfo.ModuleParams.GetDisplayList();
@@ -1303,12 +1303,12 @@ public partial class ModuleResultView : System.Windows.Controls.UserControl, INo
 		m_CurrentInfo?.ClearCurrentResultList();
 		m_ResultDataGrid.Columns.Clear();
 		columMaxLens = null;
-		m_HikHistogram.HistogramTypes.Clear();
-		m_HikHistogram.DataPointsCollection.Clear();
-		m_HikHistogram.DataPoints = null;
-		if (m_HikHistogram.Visibility == Visibility.Visible)
+		m_SevHistogram.HistogramTypes.Clear();
+		m_SevHistogram.DataPointsCollection.Clear();
+		m_SevHistogram.DataPoints = null;
+		if (m_SevHistogram.Visibility == Visibility.Visible)
 		{
-			m_HikHistogram.Visibility = Visibility.Collapsed;
+			m_SevHistogram.Visibility = Visibility.Collapsed;
 		}
 	}
 
@@ -1350,7 +1350,7 @@ public partial class ModuleResultView : System.Windows.Controls.UserControl, INo
 				if ((list = m_CurrentInfo.ModuleParams.GetDisplayList()) != null)
 				{
 					ImageData imageData = null;
-					uint num = (((IVmSolution)VmSolution.Instance).IsClearLastExecuteResult ? ExecuteCount : uint.MaxValue);
+					uint num = (((ISevSolution)SevSolution.Instance).IsClearLastExecuteResult ? ExecuteCount : uint.MaxValue);
 					if (m_CurrentInfo.SelectedImage != null && m_CurrentInfo.SelectedImage.DisplayObject is SunEyeVision.XmlParser.Object obj)
 					{
 						imageData = (ImageData)obj.GetValue(num);
@@ -1370,7 +1370,7 @@ public partial class ModuleResultView : System.Windows.Controls.UserControl, INo
 					m_CurrentInfo.ShapeList.Clear();
 					ResultViewAddition?.UpdateShapesWithCallBackData();
 					UpdateImageView(imageData);
-					m_HikHistogram.Visibility = Visibility.Collapsed;
+					m_SevHistogram.Visibility = Visibility.Collapsed;
 					ActiveUpdateShapes(num);
 				}
 			}
@@ -1415,7 +1415,7 @@ public partial class ModuleResultView : System.Windows.Controls.UserControl, INo
 				DrawCurModuleUIResult(item, item.Type, list);
 			}
 		}
-		RefreshHikHistogramSelection();
+		RefreshSevHistogramSelection();
 		AddCrossLine();
 		if (m_CurrentInfo != null && m_CurrentInfo.IsShowLocalImageList && m_CurrentInfo.IsShowImageName && m_CurrentInfo.ImageDataSource != null)
 		{
@@ -1438,14 +1438,14 @@ public partial class ModuleResultView : System.Windows.Controls.UserControl, INo
 		{
 			return;
 		}
-		List<VmIO> list = (ModuleSource.Outputs as VmIOCollection)?.GetAllLeafIO();
+		List<SevIO> list = (ModuleSource.Outputs as SevIOCollection)?.GetAllLeafIO();
 		if (list == null)
 		{
 			return;
 		}
-		foreach (VmIO item in list)
+		foreach (SevIO item in list)
 		{
-			if (displayVmIOTypes.Contains(item.TypeName))
+			if (displaySevIOTypes.Contains(item.TypeName))
 			{
 				item.OnPropertyChanged("DisplayValue");
 			}
@@ -1455,17 +1455,17 @@ public partial class ModuleResultView : System.Windows.Controls.UserControl, INo
 	/// <summary>
 	/// 刷新直方图选中项
 	/// </summary>
-	private void RefreshHikHistogramSelection()
+	private void RefreshSevHistogramSelection()
 	{
-		if (m_HikHistogram.Visibility == Visibility.Visible)
+		if (m_SevHistogram.Visibility == Visibility.Visible)
 		{
-			int num = m_HikHistogram.SelectedHistogramTypeIndex;
+			int num = m_SevHistogram.SelectedHistogramTypeIndex;
 			if (num == -1)
 			{
 				num = 0;
 			}
-			m_HikHistogram.SelectedHistogramTypeIndex = num;
-			m_HikHistogram.HistogramTypeSelectionChanged();
+			m_SevHistogram.SelectedHistogramTypeIndex = num;
+			m_SevHistogram.HistogramTypeSelectionChanged();
 		}
 	}
 
@@ -1481,14 +1481,14 @@ public partial class ModuleResultView : System.Windows.Controls.UserControl, INo
 				return;
 			}
 			IList<object> list = m_CurrentInfo?.ModuleParams?.GetDisplayList();
-			if (m_HikHistogram.Visibility == Visibility.Visible && curImageData == null)
+			if (m_SevHistogram.Visibility == Visibility.Visible && curImageData == null)
 			{
 				SunEyeVision.XmlParser.Object obj = (SunEyeVision.XmlParser.Object)(list?.FirstOrDefault((object p) => (p as SunEyeVision.XmlParser.Object)?.Type == "datachart"));
 				if (obj != null)
 				{
 					List<object> shapes = obj.GetValue(uint.MaxValue) as List<object>;
 					DrawCurModuleUIResult(obj, obj.Type, shapes);
-					RefreshHikHistogramSelection();
+					RefreshSevHistogramSelection();
 				}
 			}
 			SunEyeVision.XmlParser.Object obj2 = (SunEyeVision.XmlParser.Object)(list?.FirstOrDefault((object p) => (p as SunEyeVision.XmlParser.Object)?.Type == "datalist"));
@@ -1662,7 +1662,7 @@ public partial class ModuleResultView : System.Windows.Controls.UserControl, INo
 				{
 					string value = ((IUserStringData)(ModuleSource?.Params))?["MinScore"];
 					int num = Convert.ToInt32(value);
-					m_HikHistogram.StartPositionX = num;
+					m_SevHistogram.StartPositionX = num;
 				}
 				catch
 				{
@@ -1830,28 +1830,28 @@ public partial class ModuleResultView : System.Windows.Controls.UserControl, INo
 	{
 		if (mapName != null)
 		{
-			m_HikHistogram.Visibility = Visibility.Visible;
+			m_SevHistogram.Visibility = Visibility.Visible;
 			if (width > 0)
 			{
-				m_HikHistogram.Width = width;
+				m_SevHistogram.Width = width;
 			}
 			else
 			{
-				m_HikHistogram.Width = 256.0;
+				m_SevHistogram.Width = 256.0;
 			}
 			PointCollection pointCollection = new PointCollection();
 			for (int i = 0; i < shapes.Count; i++)
 			{
 				pointCollection.Add(new System.Windows.Point(i, (shapes[i] as Datachart).VerticalAxis));
 			}
-			if (!m_HikHistogram.DataPointsCollection.ContainsKey(mapName))
+			if (!m_SevHistogram.DataPointsCollection.ContainsKey(mapName))
 			{
-				m_HikHistogram.HistogramTypes.Add(new MultiLangItem(mapName));
-				m_HikHistogram.DataPointsCollection.Add(mapName, pointCollection);
+				m_SevHistogram.HistogramTypes.Add(new MultiLangItem(mapName));
+				m_SevHistogram.DataPointsCollection.Add(mapName, pointCollection);
 			}
 			else
 			{
-				m_HikHistogram.DataPointsCollection[mapName] = pointCollection;
+				m_SevHistogram.DataPointsCollection[mapName] = pointCollection;
 			}
 		}
 	}
@@ -1939,25 +1939,25 @@ public partial class ModuleResultView : System.Windows.Controls.UserControl, INo
 
 	private void btnLeft_Click(object sender, RoutedEventArgs e)
 	{
-		if (m_CurrentInfo == null || ModuleSource == null || !(ownerProcedure is VmProcedure vmProcedure))
+		if (m_CurrentInfo == null || ModuleSource == null || !(ownerProcedure is SevProcedure sevProcedure))
 		{
 			return;
 		}
 		string workStateInfo = "";
-		if (!vmProcedure.RunCheck(ref workStateInfo))
+		if (!sevProcedure.RunCheck(ref workStateInfo))
 		{
-			string strMsg = vmProcedure.Name + ":" + workStateInfo;
+			string strMsg = sevProcedure.Name + ":" + workStateInfo;
 			SevMessageBox.Show(strMsg, MessageIcons.Error);
 			return;
 		}
-		if (vmProcedure.IsRunning)
+		if (sevProcedure.IsRunning)
 		{
 			SevMessageBox.Show(AppLocalizationService.GetLang("Lang_PlzLoopStop"), MessageIcons.Error);
 			return;
 		}
-		List<VmModule> list = new List<VmModule>();
-		vmProcedure.GetAllModuleByType(list, "ImageSourceModule", isCurrentLevel: true);
-		foreach (VmModule item in list)
+		List<SevModule> list = new List<SevModule>();
+		sevProcedure.GetAllModuleByType(list, "ImageSourceModule", isCurrentLevel: true);
+		foreach (SevModule item in list)
 		{
 			try
 			{
@@ -1969,36 +1969,36 @@ public partial class ModuleResultView : System.Windows.Controls.UserControl, INo
 		}
 		try
 		{
-			vmProcedure.Run(null, bIsWait: false);
+			sevProcedure.Run(null, bIsWait: false);
 		}
-		catch (VmException ex2)
+		catch (SevCoreException ex2)
 		{
-			string strMsg2 = vmProcedure.FullName + ":" + ErrorCodeInfo.GetErrorInfo(ex2.errorCode);
+			string strMsg2 = sevProcedure.FullName + ":" + ErrorCodeInfo.GetErrorInfo(ex2.errorCode);
 			SevMessageBox.Show(strMsg2, MessageIcons.Error);
 		}
 	}
 
 	private void btnRight_Click(object sender, RoutedEventArgs e)
 	{
-		if (m_CurrentInfo == null || ModuleSource == null || !(ownerProcedure is VmProcedure vmProcedure))
+		if (m_CurrentInfo == null || ModuleSource == null || !(ownerProcedure is SevProcedure sevProcedure))
 		{
 			return;
 		}
 		string workStateInfo = "";
-		if (!vmProcedure.RunCheck(ref workStateInfo))
+		if (!sevProcedure.RunCheck(ref workStateInfo))
 		{
-			string strMsg = vmProcedure.Name + ":" + workStateInfo;
+			string strMsg = sevProcedure.Name + ":" + workStateInfo;
 			SevMessageBox.Show(strMsg, MessageIcons.Error);
 			return;
 		}
-		if (vmProcedure.IsRunning)
+		if (sevProcedure.IsRunning)
 		{
 			SevMessageBox.Show(AppLocalizationService.GetLang("Lang_PlzLoopStop"), MessageIcons.Error);
 			return;
 		}
-		List<VmModule> list = new List<VmModule>();
-		vmProcedure.GetAllModuleByType(list, "ImageSourceModule", isCurrentLevel: true);
-		foreach (VmModule item in list)
+		List<SevModule> list = new List<SevModule>();
+		sevProcedure.GetAllModuleByType(list, "ImageSourceModule", isCurrentLevel: true);
+		foreach (SevModule item in list)
 		{
 			try
 			{
@@ -2010,11 +2010,11 @@ public partial class ModuleResultView : System.Windows.Controls.UserControl, INo
 		}
 		try
 		{
-			vmProcedure.Run(null, bIsWait: false);
+			sevProcedure.Run(null, bIsWait: false);
 		}
-		catch (VmException ex2)
+		catch (SevCoreException ex2)
 		{
-			string strMsg2 = vmProcedure.FullName + ":" + ErrorCodeInfo.GetErrorInfo(ex2.errorCode);
+			string strMsg2 = sevProcedure.FullName + ":" + ErrorCodeInfo.GetErrorInfo(ex2.errorCode);
 			SevMessageBox.Show(strMsg2, MessageIcons.Error);
 		}
 	}
@@ -2068,7 +2068,7 @@ public partial class ModuleResultView : System.Windows.Controls.UserControl, INo
 		catch (Exception ex)
 		{
 			string strMsg = ex.Message;
-			if (ex is VmException ex2)
+			if (ex is SevCoreException ex2)
 			{
 				strMsg = ErrorCodeInfo.GetErrorInfo(ex2.errorCode) + "," + AppLocalizationService.GetLang("errCode:") + ex2.errorCode;
 			}
@@ -2112,7 +2112,7 @@ public partial class ModuleResultView : System.Windows.Controls.UserControl, INo
 		}
 		System.Windows.Forms.SaveFileDialog saveFileDialog = new System.Windows.Forms.SaveFileDialog();
 		saveFileDialog.Filter = "(*.txt)|*.txt|(*.TXT)|*.TXT";
-		saveFileDialog.FileName = ((ModuleSource as VmModule).Name + "_" + DateTime.Now.ToString("yyyy-MM-dd_hh-mm-ss")) ?? "";
+		saveFileDialog.FileName = ((ModuleSource as SevModule).Name + "_" + DateTime.Now.ToString("yyyy-MM-dd_hh-mm-ss")) ?? "";
 		saveFileDialog.AddExtension = true;
 		saveFileDialog.RestoreDirectory = true;
 		System.Windows.Forms.SaveFileDialog saveFileDialog2 = saveFileDialog;
@@ -2481,7 +2481,7 @@ public partial class ModuleResultView : System.Windows.Controls.UserControl, INo
 		{
 			return;
 		}
-		VmIO io = (m_CurrentInfo.DecorateSource as VmModule)?.Root?.GetIoByPathFromAround(strDisplayImageName);
+		SevIO io = (m_CurrentInfo.DecorateSource as SevModule)?.Root?.GetIoByPathFromAround(strDisplayImageName);
 		if (io == null)
 		{
 			return;

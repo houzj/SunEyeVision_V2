@@ -115,7 +115,7 @@ public partial class SubTreeView : UserControl, IComponentConnector, IStyleConne
 		}
 	}
 
-	private VmIO GetVmIOByCurValueA(Holder hoder, string currentModulePathName)
+	private SevIO GetSevIOByCurValueA(Holder hoder, string currentModulePathName)
 	{
 		ObservableCollection<object> enumEntrysA = hoder.EnumEntrysA;
 		if (enumEntrysA != null && enumEntrysA.Count == 0)
@@ -123,9 +123,9 @@ public partial class SubTreeView : UserControl, IComponentConnector, IStyleConne
 			return null;
 		}
 		List<object> list = new List<object>(hoder.EnumEntrysA);
-		IEnumerable<VmIO> source = hoder.EnumEntrysA.Where((object h) => h is VmIO).Cast<VmIO>();
+		IEnumerable<SevIO> source = hoder.EnumEntrysA.Where((object h) => h is SevIO).Cast<SevIO>();
 		IEnumerable<Holder> enumerable = hoder.EnumEntrysA.Where((object h) => h is Holder).Cast<Holder>();
-		VmIO vmIO = source.FirstOrDefault((VmIO v) =>
+		SevIO sevIO = source.FirstOrDefault((SevIO v) =>
 		{
 			if (string.IsNullOrWhiteSpace(currentModulePathName))
 			{
@@ -140,18 +140,18 @@ public partial class SubTreeView : UserControl, IComponentConnector, IStyleConne
 			}
 			return false;
 		});
-		if (vmIO != null)
+		if (sevIO != null)
 		{
-			return vmIO;
+			return sevIO;
 		}
 		if (enumerable != null && enumerable.Count() > 0)
 		{
 			foreach (Holder item in enumerable)
 			{
-				VmIO vmIOByCurValueA = GetVmIOByCurValueA(item, currentModulePathName);
-				if (vmIOByCurValueA != null)
+				SevIO sevIOByCurValueA = GetSevIOByCurValueA(item, currentModulePathName);
+				if (sevIOByCurValueA != null)
 				{
-					return vmIOByCurValueA;
+					return sevIOByCurValueA;
 				}
 			}
 		}
@@ -211,10 +211,10 @@ public partial class SubTreeView : UserControl, IComponentConnector, IStyleConne
 				{
 					continue;
 				}
-				VmIO vmIOByCurValueA = GetVmIOByCurValueA(hoder, buttonSelecter.CurValueA);
-				if (vmIOByCurValueA != null)
+				SevIO sevIOByCurValueA = GetSevIOByCurValueA(hoder, buttonSelecter.CurValueA);
+				if (sevIOByCurValueA != null)
 				{
-					TreeViewItem treeViewItem = FindTreeViewItem(treeView, vmIOByCurValueA);
+					TreeViewItem treeViewItem = FindTreeViewItem(treeView, sevIOByCurValueA);
 					if (treeViewItem != null)
 					{
 						treeViewItem.IsSelected = true;
@@ -234,7 +234,7 @@ public partial class SubTreeView : UserControl, IComponentConnector, IStyleConne
 	{
 		try
 		{
-			if (e.OriginalSource is TreeViewItem { DataContext: VmIO { TypeName: var typeName } dataContext })
+			if (e.OriginalSource is TreeViewItem { DataContext: SevIO { TypeName: var typeName } dataContext })
 			{
 				if (LastItemName.ContainsKey(typeName))
 				{

@@ -216,7 +216,7 @@ public partial class SoftwarePage : Page, INotifyPropertyChanged, IComponentConn
 	private int GetAutoLoadSolState()
 	{
 		ImvsSdkDefine.IMVS_AUTO_LOAD_SOLUTION_INFO iMVS_AUTO_LOAD_SOLUTION_INFO = default;
-		iMVS_AUTO_LOAD_SOLUTION_INFO = ServerSDKManager.serverSDKManager.mVmInterfaceManager.GetAutoLoadSolution().Value;
+		iMVS_AUTO_LOAD_SOLUTION_INFO = ServerSDKManager.serverSDKManager.mSevInterfaceManager.GetAutoLoadSolution().Value;
 		if (iMVS_AUTO_LOAD_SOLUTION_INFO.nIfAutoLoad == 1)
 		{
 			autoLoadEnable.IsChecked = true;
@@ -273,7 +273,7 @@ public partial class SoftwarePage : Page, INotifyPropertyChanged, IComponentConn
 			strPassWord = SunEyeVision.Util.StringUtil.UTF8GetFixLenBytes(solCodeBox.Password, 32),
 			strSolutionPath = SunEyeVision.Util.StringUtil.UTF8GetFixLenBytes(loadPath.Text, 780)
 		};
-		ServerSDKManager.serverSDKManager.mVmInterfaceManager.SetAutoLoadSolution(autoLoadSolution);
+		ServerSDKManager.serverSDKManager.mSevInterfaceManager.SetAutoLoadSolution(autoLoadSolution);
 	}
 
 	private void SetAutoLaunch(bool? bIsAutoLaunch, int nDelayTime)

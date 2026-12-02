@@ -39,7 +39,7 @@ public class CommunicationDeviceMgr : GwModule
 
 	public static bool IsShowMsg;
 
-	public static bool IsVM;
+	public static bool IsSev;
 
 	public static bool IsRemoteMode;
 
@@ -455,7 +455,7 @@ public class CommunicationDeviceMgr : GwModule
 	static CommunicationDeviceMgr()
 	{
 		IsShowMsg = false;
-		IsVM = false;
+		IsSev = false;
 		IsRemoteMode = false;
 		lockObj = new object();
 		instance = new CommunicationDeviceMgr();

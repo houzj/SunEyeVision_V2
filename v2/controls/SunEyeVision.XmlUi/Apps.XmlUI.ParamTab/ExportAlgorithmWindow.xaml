@@ -228,8 +228,8 @@
     <TextBlock Grid.Row="2" Grid.Column="0" Margin="5,10,0,0" Text="{DynamicResource Lang_ExportProcess}" Style="{StaticResource DisplayTextBlock}" Height="{Binding ElementName=processListBox, Path=ActualHeight}" Visibility="{Binding ElementName=processListBox, Path=Visibility}" />
     <ListBox Name="processListBox" Grid.Row="2" Grid.Column="1" Grid.ColumnSpan="3" Margin="0,15,15,5" Height="96" BorderThickness="1" BorderBrush="#CCCCCD" ScrollViewer.CanContentScroll="True" ItemsSource="{Binding ElementName=exportAlgorithmWindow, Path=ProcessTreeNodeList}">
       <ItemsControl.ItemTemplate>
-        <DataTemplate DataType="{x:Type uiData:EaVmModuleTreeNode}">
-          <StackPanel Name="stackPanelVmNode" Orientation="Horizontal" ToolTipService.ShowOnDisabled="True" IsEnabled="{Binding Path=., Converter={x:Static uiData:EaVmModuleTreeNodeCvt.Cvt}}">
+        <DataTemplate DataType="{x:Type uiData:EaSevModuleTreeNode}">
+          <StackPanel Name="stackPanelSevNode" Orientation="Horizontal" ToolTipService.ShowOnDisabled="True" IsEnabled="{Binding Path=., Converter={x:Static uiData:EaSevModuleTreeNodeCvt.Cvt}}">
             <CheckBox VerticalAlignment="Center" Style="{StaticResource CheckBoxStyle1}" IsChecked="{Binding IsSelected}" />
             <TextBlock Name="moduleNameTextBlock" FontSize="13" VerticalAlignment="Center" Text="{Binding ModuleName}" />
           </StackPanel>
@@ -239,18 +239,18 @@
     <TextBlock Grid.Row="3" Grid.Column="0" Margin="10,5,15,5" Text="{DynamicResource Lang_ExportROISetting}" Style="{StaticResource DisplayTextBlock}" />
     <CheckBox Name="ChkOpenAllModules" Grid.Row="3" Grid.Column="1" Margin="-5,8" Grid.ColumnSpan="3" VerticalAlignment="Center" VerticalContentAlignment="Center" Content="{DynamicResource Lang_ExportROISettingTips}" Foreground="#666666" HorizontalAlignment="Left" Checked="ChkOpenAllModules_Checked" Unchecked="ChkOpenAllModules_Unchecked" />
     <TextBlock Grid.Row="4" Grid.Column="0" VerticalAlignment="Top" Margin="10,5,10,5" Text="{DynamicResource Lang_SelectedROITips}" Style="{StaticResource DisplayTextBlock}" Visibility="{Binding ElementName=tvAllModules, Path=Visibility}" />
-    <TreeView Name="tvAllModules" Grid.Row="4" Grid.Column="1" Grid.ColumnSpan="3" Margin="0,5,15,5" BorderThickness="1" BorderBrush="#CCCCCD" Padding="5,0" ScrollViewer.CanContentScroll="True" ItemsSource="{Binding ElementName=exportAlgorithmWindow, Path=VmModuleTreeNodeList}" Visibility="{Binding ElementName=ChkOpenAllModules, Path=IsChecked, Converter={StaticResource BoolToVisibilityCvt}}">
+    <TreeView Name="tvAllModules" Grid.Row="4" Grid.Column="1" Grid.ColumnSpan="3" Margin="0,5,15,5" BorderThickness="1" BorderBrush="#CCCCCD" Padding="5,0" ScrollViewer.CanContentScroll="True" ItemsSource="{Binding ElementName=exportAlgorithmWindow, Path=SevModuleTreeNodeList}" Visibility="{Binding ElementName=ChkOpenAllModules, Path=IsChecked, Converter={StaticResource BoolToVisibilityCvt}}">
       <ItemsControl.ItemTemplate>
-        <HierarchicalDataTemplate DataType="{x:Type uiData:EaVmModuleTreeNode}" ItemsSource="{Binding ChildrenNodes}">
-          <StackPanel Name="stackPanelVmNode" Orientation="Horizontal" ToolTipService.ShowOnDisabled="True" IsEnabled="{Binding Path=., Converter={x:Static uiData:EaVmModuleTreeNodeCvt.Cvt}}">
+        <HierarchicalDataTemplate DataType="{x:Type uiData:EaSevModuleTreeNode}" ItemsSource="{Binding ChildrenNodes}">
+          <StackPanel Name="stackPanelSevNode" Orientation="Horizontal" ToolTipService.ShowOnDisabled="True" IsEnabled="{Binding Path=., Converter={x:Static uiData:EaSevModuleTreeNodeCvt.Cvt}}">
             <CheckBox VerticalAlignment="Center" Style="{StaticResource CheckBoxStyle1}" IsChecked="{Binding IsSelected}" />
             <TextBlock Name="moduleIDTextBlock" Margin="4,0" FontSize="13" VerticalAlignment="Center" Text="{Binding ModuleID}" />
             <TextBlock Name="moduleNameTextBlock" FontSize="13" VerticalAlignment="Center" Text="{Binding ModuleName}" />
           </StackPanel>
           <DataTemplate.Triggers>
-            <DataTrigger Value="False" Binding="{Binding ElementName=stackPanelVmNode, Path=IsEnabled}">
-              <Setter TargetName="stackPanelVmNode" Property="UIElement.Opacity" Value="0.5" />
-              <Setter TargetName="stackPanelVmNode" Property="FrameworkElement.ToolTip" Value="{Lang:LangResource 模块不支持配置ROI}" />
+            <DataTrigger Value="False" Binding="{Binding ElementName=stackPanelSevNode, Path=IsEnabled}">
+              <Setter TargetName="stackPanelSevNode" Property="UIElement.Opacity" Value="0.5" />
+              <Setter TargetName="stackPanelSevNode" Property="FrameworkElement.ToolTip" Value="{Lang:LangResource 模块不支持配置ROI}" />
             </DataTrigger>
           </DataTemplate.Triggers>
         </HierarchicalDataTemplate>

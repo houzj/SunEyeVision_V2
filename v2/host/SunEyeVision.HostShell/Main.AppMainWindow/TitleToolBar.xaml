@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<UserControl x:Class="SunEyeVision.HostShell.Main.AppMainWindow.TitleToolBar" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" xmlns:d="http://schemas.microsoft.com/expression/blend/2008" xmlns:local="clr-namespace:SunEyeVision.HostShell.Main.AppMainWindow" xmlns:AppData="clr-namespace:SunEyeVision.Data.Common;assembly=SunEyeVision.Data" xmlns:Lang="clr-namespace:SunEyeVision.Localization;assembly=SunEyeVision.Localization" xmlns:i="http://schemas.microsoft.com/xaml/behaviors" xmlns:UIHelper="clr-namespace:SunEyeVision.UIHelper.Extern;assembly=SunEyeVision.UIHelper" xmlns:Color="clr-namespace:SunEyeVision.ColorTheme;assembly=SunEyeVision.ColorTheme" xmlns:VMInterface="clr-namespace:SunEyeVision.Controls.Interface;assembly=SunEyeVision.Controls.Interface" x:Name="us">
+<UserControl x:Class="SunEyeVision.HostShell.Main.AppMainWindow.TitleToolBar" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" xmlns:d="http://schemas.microsoft.com/expression/blend/2008" xmlns:local="clr-namespace:SunEyeVision.HostShell.Main.AppMainWindow" xmlns:AppData="clr-namespace:SunEyeVision.Data.Common;assembly=SunEyeVision.Data" xmlns:Lang="clr-namespace:SunEyeVision.Localization;assembly=SunEyeVision.Localization" xmlns:i="http://schemas.microsoft.com/xaml/behaviors" xmlns:UIHelper="clr-namespace:SunEyeVision.UIHelper.Extern;assembly=SunEyeVision.UIHelper" xmlns:Color="clr-namespace:SunEyeVision.ColorTheme;assembly=SunEyeVision.ColorTheme" xmlns:SevInterface="clr-namespace:SunEyeVision.Controls.Interface;assembly=SunEyeVision.Controls.Interface" x:Name="us">
   <FrameworkElement.Resources>
     <ResourceDictionary>
       <ResourceDictionary.MergedDictionaries>
@@ -19,7 +19,7 @@
           <FrameworkElement.Style>
             <Style TargetType="{x:Type Button}" BasedOn="{StaticResource ToolBarButtonStyle}">
               <Style.Triggers>
-                <DataTrigger Value="True" Binding="{Binding Path=CustomItemData.(VMInterface:IVMRun.IsRunning)}">
+                <DataTrigger Value="True" Binding="{Binding Path=CustomItemData.(SevInterface:ISevRun.IsRunning)}">
                   <Setter Property="IsEnabled" Value="False" />
                 </DataTrigger>
                 <DataTrigger Value="0" Binding="{Binding CustomItemData.Modules.Count}">
@@ -36,13 +36,13 @@
       <DataTemplate x:Key="ContinousRunTemplate">
         <ContentPresenter Name="cp" ContentTemplate="{StaticResource ToolButtonDataTemplate}" Content="{Binding Items[0]}" />
         <DataTemplate.Triggers>
-          <DataTrigger Value="True" Binding="{Binding Path=CustomItemData.(VMInterface:IVMRun.ContinuousRunEnable)}">
+          <DataTrigger Value="True" Binding="{Binding Path=CustomItemData.(SevInterface:ISevRun.ContinuousRunEnable)}">
             <Setter TargetName="cp" Property="ContentPresenter.Content" Value="{Binding Items[1]}" />
           </DataTrigger>
           <MultiDataTrigger>
             <MultiDataTrigger.Conditions>
-              <Condition Value="False" Binding="{Binding Path=CustomItemData.(VMInterface:IVMRun.ContinuousRunEnable)}" />
-              <Condition Value="True" Binding="{Binding Path=CustomItemData.(VMInterface:IVMRun.IsRunning)}" />
+              <Condition Value="False" Binding="{Binding Path=CustomItemData.(SevInterface:ISevRun.ContinuousRunEnable)}" />
+              <Condition Value="True" Binding="{Binding Path=CustomItemData.(SevInterface:ISevRun.IsRunning)}" />
             </MultiDataTrigger.Conditions>
             <Setter Property="UIElement.IsEnabled" Value="False" />
           </MultiDataTrigger>
@@ -79,7 +79,7 @@
                     <MultiDataTrigger.Conditions>
                       <Condition Value="True" Binding="{Binding CustomItemData.CanUndo}" />
                       <Condition Value="False" Binding="{Binding CustomItemData.LockAreaStatus}" />
-                      <Condition Value="False" Binding="{Binding Path=RunData.(VMInterface:IVMRun.IsRunning)}" />
+                      <Condition Value="False" Binding="{Binding Path=RunData.(SevInterface:ISevRun.IsRunning)}" />
                     </MultiDataTrigger.Conditions>
                     <MultiDataTrigger.Setters>
                       <Setter Property="IsEnabled" Value="True" />
@@ -144,7 +144,7 @@
                   <MultiDataTrigger.Conditions>
                     <Condition Value="True" Binding="{Binding CustomItemData.CanRedo}" />
                     <Condition Value="False" Binding="{Binding CustomItemData.LockAreaStatus}" />
-                    <Condition Value="False" Binding="{Binding Path=RunData.(VMInterface:IVMRun.IsRunning)}" />
+                    <Condition Value="False" Binding="{Binding Path=RunData.(SevInterface:ISevRun.IsRunning)}" />
                   </MultiDataTrigger.Conditions>
                   <MultiDataTrigger.Setters>
                     <Setter Property="IsEnabled" Value="True" />
@@ -160,7 +160,7 @@
           <FrameworkElement.Style>
             <Style TargetType="{x:Type Button}" BasedOn="{StaticResource ToolBarButtonStyle}">
               <Style.Triggers>
-                <DataTrigger Value="True" Binding="{Binding Path=RunData.(VMInterface:IVMRun.IsRunning)}">
+                <DataTrigger Value="True" Binding="{Binding Path=RunData.(SevInterface:ISevRun.IsRunning)}">
                   <Setter Property="IsEnabled" Value="False" />
                 </DataTrigger>
               </Style.Triggers>

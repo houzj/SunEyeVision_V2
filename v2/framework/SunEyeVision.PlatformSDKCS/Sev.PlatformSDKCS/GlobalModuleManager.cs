@@ -15,12 +15,12 @@ public class GlobalModuleManager
 		Marshal.StructureToPtr(structure, intPtr, fDeleteOld: false);
 		if (intPtr != IntPtr.Zero)
 		{
-			num = ServerSDKAPI.IMVS_GetModuleListByType(CVmObjectBase.mhandle, nModuleType, intPtr);
+			num = ServerSDKAPI.IMVS_GetModuleListByType(CSevObjectBase.mhandle, nModuleType, intPtr);
 			if (num != 0)
 			{
 				Marshal.FreeHGlobal(intPtr);
 				intPtr = IntPtr.Zero;
-				VmException ex = new VmException(num);
+				SevCoreException ex = new SevCoreException(num);
 				throw ex;
 			}
 			ExternalCallHelper.PtrToStructure(intPtr, ref structure);
@@ -32,10 +32,10 @@ public class GlobalModuleManager
 	public void BindGlobalVarParam(ImvsSdkDefine.IMVS_BIND_GLOBALVAR_PARAM_INFO_LIST stGlobalVarInfo)
 	{
 		int num = -536870657;
-		num = ServerSDKAPI.IMVS_BindGlobalVarParam(CVmObjectBase.mhandle, stGlobalVarInfo);
+		num = ServerSDKAPI.IMVS_BindGlobalVarParam(CSevObjectBase.mhandle, stGlobalVarInfo);
 		if (num != 0)
 		{
-			VmException ex = new VmException(num);
+			SevCoreException ex = new SevCoreException(num);
 			throw ex;
 		}
 	}
@@ -43,10 +43,10 @@ public class GlobalModuleManager
 	public void UnBindGlobalVarParam(ImvsSdkDefine.IMVS_UNBIND_GLOBALVAR_PARAM_INFO_LIST stGlobalVarInfo)
 	{
 		int num = -536870657;
-		num = ServerSDKAPI.IMVS_UnBindGlobalVarParam(CVmObjectBase.mhandle, stGlobalVarInfo);
+		num = ServerSDKAPI.IMVS_UnBindGlobalVarParam(CSevObjectBase.mhandle, stGlobalVarInfo);
 		if (num != 0)
 		{
-			VmException ex = new VmException(num);
+			SevCoreException ex = new SevCoreException(num);
 			throw ex;
 		}
 	}
@@ -72,14 +72,14 @@ public class GlobalModuleManager
 					{
 						iMVS_GET_BIND_GLOBALVAR_PARAM_INFO_LIST = ServerSDKManager.serverSDKManager.mGlobalModuleManager.GetBindGlobalVarParam(nModuleId, num, 128).Value;
 					}
-					catch (VmException ex)
+					catch (SevCoreException ex)
 					{
 						throw ex;
 					}
 				}
 			}
 		}
-		catch (VmException ex2)
+		catch (SevCoreException ex2)
 		{
 			throw ex2;
 		}
@@ -90,10 +90,10 @@ public class GlobalModuleManager
 	{
 		int num = -536870657;
 		ImvsSdkDefine.IMVS_GET_BIND_GLOBALVAR_PARAM_INFO_LIST stGlobalVarInfo = default;
-		num = ServerSDKAPI.IMVS_GetBindGlobalVarParam(CVmObjectBase.mhandle, nModuleId, nIndex, nQueNum, ref stGlobalVarInfo);
+		num = ServerSDKAPI.IMVS_GetBindGlobalVarParam(CSevObjectBase.mhandle, nModuleId, nIndex, nQueNum, ref stGlobalVarInfo);
 		if (num != 0)
 		{
-			VmException ex = new VmException(num);
+			SevCoreException ex = new SevCoreException(num);
 			throw ex;
 		}
 		return stGlobalVarInfo;
@@ -104,12 +104,12 @@ public class GlobalModuleManager
 		int num = -536870657;
 		ImvsSdkDefine.IMVS_MODULE_INFO_LIST structure = default;
 		IntPtr intPtr = Marshal.AllocHGlobal(Marshal.SizeOf(typeof(ImvsSdkDefine.IMVS_MODULE_INFO_LIST)));
-		num = ServerSDKAPI.IMVS_GetAllGlobalModule(CVmObjectBase.mhandle, intPtr);
+		num = ServerSDKAPI.IMVS_GetAllGlobalModule(CSevObjectBase.mhandle, intPtr);
 		if (num != 0)
 		{
 			Marshal.FreeHGlobal(intPtr);
 			intPtr = IntPtr.Zero;
-			VmException ex = new VmException(num);
+			SevCoreException ex = new SevCoreException(num);
 			throw ex;
 		}
 		ExternalCallHelper.PtrToStructure(intPtr, ref structure);
@@ -192,10 +192,10 @@ public class GlobalModuleManager
 	/// <returns></returns>
 	public int GlobalScriptOpen()
 	{
-		int num = NativeMethods.IMVS_OpenGlobalScriptInteface(CVmObjectBase.mhandle);
+		int num = NativeMethods.IMVS_OpenGlobalScriptInteface(CSevObjectBase.mhandle);
 		if (num != 0)
 		{
-			VmException ex = new VmException(num);
+			SevCoreException ex = new SevCoreException(num);
 			throw ex;
 		}
 		return num;
@@ -207,10 +207,10 @@ public class GlobalModuleManager
 	/// <returns></returns>
 	public int GlobalScriptStartRunOnce()
 	{
-		int num = NativeMethods.IMVS_ExecuteOnce4GlobalScript(CVmObjectBase.mhandle);
+		int num = NativeMethods.IMVS_ExecuteOnce4GlobalScript(CSevObjectBase.mhandle);
 		if (num != 0)
 		{
-			VmException ex = new VmException(num);
+			SevCoreException ex = new SevCoreException(num);
 			throw ex;
 		}
 		return num;
@@ -222,10 +222,10 @@ public class GlobalModuleManager
 	/// <returns></returns>
 	public int GlobalScriptStartContinueRun()
 	{
-		int num = NativeMethods.IMVS_ContinousRunStart4GlobalScript(CVmObjectBase.mhandle);
+		int num = NativeMethods.IMVS_ContinousRunStart4GlobalScript(CSevObjectBase.mhandle);
 		if (num != 0)
 		{
-			VmException ex = new VmException(num);
+			SevCoreException ex = new SevCoreException(num);
 			throw ex;
 		}
 		return num;
@@ -237,10 +237,10 @@ public class GlobalModuleManager
 	/// <returns></returns>
 	public int GlobalScriptStopRun()
 	{
-		int num = NativeMethods.IMVS_StopExecute4GlobalScript(CVmObjectBase.mhandle);
+		int num = NativeMethods.IMVS_StopExecute4GlobalScript(CSevObjectBase.mhandle);
 		if (num != 0)
 		{
-			VmException ex = new VmException(num);
+			SevCoreException ex = new SevCoreException(num);
 			throw ex;
 		}
 		return num;
@@ -253,10 +253,10 @@ public class GlobalModuleManager
 	/// <returns></returns>
 	public int GlobalSetParams(string paramters)
 	{
-		int num = NativeMethods.IMVS_SetParamValue4GlobalScript(CVmObjectBase.mhandle, paramters);
+		int num = NativeMethods.IMVS_SetParamValue4GlobalScript(CSevObjectBase.mhandle, paramters);
 		if (num != 0)
 		{
-			VmException ex = new VmException(num);
+			SevCoreException ex = new SevCoreException(num);
 			throw ex;
 		}
 		return num;
@@ -271,7 +271,7 @@ public class GlobalModuleManager
 	public int GlobalGetParams(string reqParamters, ref string respParamters)
 	{
 		IntPtr intPtr = Marshal.AllocHGlobal(4096);
-		int num = NativeMethods.IMVS_GetParamValue4GlobalScript(CVmObjectBase.mhandle, reqParamters, 4096u, intPtr);
+		int num = NativeMethods.IMVS_GetParamValue4GlobalScript(CSevObjectBase.mhandle, reqParamters, 4096u, intPtr);
 		if (num == 0)
 		{
 			respParamters = (string)UTF8Marshaler.GetInstance("cookie").MarshalNativeToManaged(intPtr);
@@ -281,7 +281,7 @@ public class GlobalModuleManager
 		}
 		Marshal.FreeHGlobal(intPtr);
 		intPtr = IntPtr.Zero;
-		VmException ex = new VmException(num);
+		SevCoreException ex = new SevCoreException(num);
 		throw ex;
 	}
 
@@ -293,12 +293,12 @@ public class GlobalModuleManager
 	{
 		int num = 0;
 		IntPtr intPtr = Marshal.AllocHGlobal(2048);
-		num = NativeMethods.IMVS_StartGlobalScript(CVmObjectBase.mhandle, 2048u, intPtr);
+		num = NativeMethods.IMVS_StartGlobalScript(CSevObjectBase.mhandle, 2048u, intPtr);
 		if (num != 0)
 		{
 			Marshal.FreeHGlobal(intPtr);
 			intPtr = IntPtr.Zero;
-			VmException ex = new VmException(num);
+			SevCoreException ex = new SevCoreException(num);
 			throw ex;
 		}
 		Marshal.FreeHGlobal(intPtr);

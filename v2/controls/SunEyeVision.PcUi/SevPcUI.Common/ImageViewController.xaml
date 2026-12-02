@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<Grid x:Class="SunEyeVision.PcUi.Common.ImageViewController" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" xmlns:d="http://schemas.microsoft.com/expression/blend/2008" xmlns:local="clr-namespace:SunEyeVision.PcUi.Common" xmlns:Lang="clr-namespace:SunEyeVision.Localization;assembly=SunEyeVision.Localization" xmlns:Color="clr-namespace:SunEyeVision.ColorTheme;assembly=SunEyeVision.ColorTheme" xmlns:controls="clr-namespace:SunEyeVision.PcUi.Controls" xmlns:vmControls="clr-namespace:SunEyeVision.Controls;assembly=SunEyeVision.Controls">
+<Grid x:Class="SunEyeVision.PcUi.Common.ImageViewController" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" xmlns:d="http://schemas.microsoft.com/expression/blend/2008" xmlns:local="clr-namespace:SunEyeVision.PcUi.Common" xmlns:Lang="clr-namespace:SunEyeVision.Localization;assembly=SunEyeVision.Localization" xmlns:Color="clr-namespace:SunEyeVision.ColorTheme;assembly=SunEyeVision.ColorTheme" xmlns:controls="clr-namespace:SunEyeVision.PcUi.Controls" xmlns:sevControls="clr-namespace:SunEyeVision.Controls;assembly=SunEyeVision.Controls">
   <FrameworkElement.Resources>
     <ResourceDictionary>
       <ResourceDictionary.MergedDictionaries>
@@ -39,9 +39,9 @@
       </FrameworkElement.Style>
     </TextBlock>
     <FrameworkElement.ContextMenu>
-      <vmControls:SevContextMenu>
+      <sevControls:SevContextMenu>
         <MenuItem Header="重命名" Click="OnModuleRename" />
-      </vmControls:SevContextMenu>
+      </sevControls:SevContextMenu>
     </FrameworkElement.ContextMenu>
   </Grid>
   <UniformGrid Name="g1" HorizontalAlignment="Left" />

@@ -383,13 +383,13 @@ public partial class MainArea : UserControl, IDisposable, IComponentConnector
 		InitSource();
 		if (gateWayParams.ThirdOwnr == 1)
 		{
-			CommunicationDeviceMgr.IsVM = true;
+			CommunicationDeviceMgr.IsSev = true;
 		}
 		if (gateWayParams.RemoteMode == 1)
 		{
 			CommunicationDeviceMgr.IsRemoteMode = true;
 		}
-		int num = MainWindowData.GetInstance().InitSdk(gateWayParams.SdkPort, gateWayParams.SdkIP, CommunicationDeviceMgr.IsVM);
+		int num = MainWindowData.GetInstance().InitSdk(gateWayParams.SdkPort, gateWayParams.SdkIP, CommunicationDeviceMgr.IsSev);
 		if (num != 0)
 		{
 			throw new Exception(num.ToString());
@@ -455,12 +455,12 @@ public partial class MainArea : UserControl, IDisposable, IComponentConnector
 		}
 	}
 
-	public void InitSDK(int nPort, bool isVM)
+	public void InitSDK(int nPort, bool isSev)
 	{
-		MainWindowData.GetInstance().InitSdk(nPort, "127.0.0.1", isVM);
-		if (isVM)
+		MainWindowData.GetInstance().InitSdk(nPort, "127.0.0.1", isSev);
+		if (isSev)
 		{
-			CommunicationDeviceMgr.IsVM = true;
+			CommunicationDeviceMgr.IsSev = true;
 		}
 	}
 

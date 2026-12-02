@@ -65,7 +65,7 @@ public class DecoratorBase : NotifyPropertyChangedBase, IDecorate
 	/// 检查是否正在运行
 	/// </summary>
 	/// <returns></returns>
-	public static bool CheckRunning(IVMRun vMRun)
+	public static bool CheckRunning(ISevRun vMRun)
 	{
 		if (vMRun.IsRunning)
 		{
@@ -77,7 +77,7 @@ public class DecoratorBase : NotifyPropertyChangedBase, IDecorate
 
 	public void DeleteItemsCommandExecute(IList obj)
 	{
-		if (!CheckRunning(DecorateSource as IVMRun))
+		if (!CheckRunning(DecorateSource as ISevRun))
 		{
 			return;
 		}
@@ -88,13 +88,13 @@ public class DecoratorBase : NotifyPropertyChangedBase, IDecorate
 		int num2 = 0;
 		foreach (IDecorate item in list)
 		{
-			if (item.DecorateSource is IVmProcedure)
+			if (item.DecorateSource is ISevProcedure)
 			{
 				num2++;
 			}
-			if (num < 3 && item.DecorateSource is IVmModule { IsGlobalModu: false })
+			if (num < 3 && item.DecorateSource is ISevModule { IsGlobalModu: false })
 			{
-				text = text + (item.DecorateSource as IVmFrameBase).Name + ",";
+				text = text + (item.DecorateSource as ISevFrameBase).Name + ",";
 			}
 			if (num == 2 && text.Length > 0)
 			{
@@ -104,20 +104,20 @@ public class DecoratorBase : NotifyPropertyChangedBase, IDecorate
 			num++;
 		}
 		flag = num2 > 0;
-		bool isForbid = (list as List<IDecorate>).Any((IDecorate x) => x.DecorateSource is IVmModule { IsLoadFailed: var isLoadFailed } && isLoadFailed != false);
-		if (obj.OfType<VmModuleBaseDecorator>().Any((VmModuleBaseDecorator p) => p.DecorateSource is IVmModuleSet) && SevMessageBox.Show(AppLocalizationService.GetLang("Lang_ConfirmDelete"), "", MessageButtons.YesOrNo, MessageIcons.Question) != DialogResult.Yes)
+		bool isForbid = (list as List<IDecorate>).Any((IDecorate x) => x.DecorateSource is ISevModule { IsLoadFailed: var isLoadFailed } && isLoadFailed != false);
+		if (obj.OfType<SevModuleBaseDecorator>().Any((SevModuleBaseDecorator p) => p.DecorateSource is ISevModuleSet) && SevMessageBox.Show(AppLocalizationService.GetLang("Lang_ConfirmDelete"), "", MessageButtons.YesOrNo, MessageIcons.Question) != DialogResult.Yes)
 		{
 			return;
 		}
-		if (this is VmSolutionDecorator)
+		if (this is SevSolutionDecorator)
 		{
-			UILogManager.logCreate("信息", AppLocalizationService.GetLang("删除多个流程") + string.Join(AppLocalizationService.GetPunctuation("，"), from x in obj.OfType<VmModuleBaseDecorator>().ToList()
-				select x.VMModule.FullName));
+			UILogManager.logCreate("信息", AppLocalizationService.GetLang("删除多个流程") + string.Join(AppLocalizationService.GetPunctuation("，"), from x in obj.OfType<SevModuleBaseDecorator>().ToList()
+				select x.SevModule.FullName));
 		}
 		else
 		{
-			UILogManager.logCreate("信息", AppLocalizationService.GetLang("删除多个模块") + string.Join(AppLocalizationService.GetPunctuation("，"), from x in obj.OfType<VmModuleBaseDecorator>().ToList()
-				select x.VMModule.FullName));
+			UILogManager.logCreate("信息", AppLocalizationService.GetLang("删除多个模块") + string.Join(AppLocalizationService.GetPunctuation("，"), from x in obj.OfType<SevModuleBaseDecorator>().ToList()
+				select x.SevModule.FullName));
 		}
 		if (num2 <= 1)
 		{
@@ -136,16 +136,16 @@ public class DecoratorBase : NotifyPropertyChangedBase, IDecorate
 					RootOperType = "DeleteModule"
 				}, AppLocalizationService.GetLang("删除模块") + ": " + text);
 			}
-			obj.OfType<VmModuleBaseDecorator>().ToList().ForEach((VmModuleBaseDecorator p) =>
+			obj.OfType<SevModuleBaseDecorator>().ToList().ForEach((SevModuleBaseDecorator p) =>
 			{
 				p.DeleteItemCommandExecute(isShowWarn: false);
 			});
 		}
 		else
 		{
-			obj.OfType<VmModuleBaseDecorator>().ToList().ForEach((VmModuleBaseDecorator p) =>
+			obj.OfType<SevModuleBaseDecorator>().ToList().ForEach((SevModuleBaseDecorator p) =>
 			{
-				if (p.DecorateSource is IVmProcedure)
+				if (p.DecorateSource is ISevProcedure)
 				{
 					Ioc.Get<IUnRedoService>()?.Register(new RootOperation
 					{
@@ -166,7 +166,7 @@ public class DecoratorBase : NotifyPropertyChangedBase, IDecorate
 		Ioc.Get<IUnRedoService>()?.RemoveEmptyOperation();
 	}
 
-	protected static void AutoLinkData(IVmModule source, IVmModule target)
+	protected static void AutoLinkData(ISevModule source, ISevModule target)
 	{
 		target.AutoLinkData(source);
 	}
@@ -178,52 +178,52 @@ public class DecoratorBase : NotifyPropertyChangedBase, IDecorate
 		DecoratorBase decoratorBase = null;
 		foreach (object[] item in ts.Param as IList)
 		{
-			VmModuleBaseDecorator vmModuleBaseDecorator = item[0] as VmModuleBaseDecorator;
+			SevModuleBaseDecorator sevModuleBaseDecorator = item[0] as SevModuleBaseDecorator;
 			Point position = (Point)item[1];
 			if (item.Length > 2)
 			{
 				decoratorBase = item[2] as DecoratorBase;
 			}
-			if (vmModuleBaseDecorator.DecorateSource is IToolBoxData toolBoxData)
+			if (sevModuleBaseDecorator.DecorateSource is IToolBoxData toolBoxData)
 			{
-				if (!CheckRunning(DecorateSource as IVMRun))
+				if (!CheckRunning(DecorateSource as ISevRun))
 				{
 					break;
 				}
-				VmConnectionDecorator vmConnectionDecorator = null;
-				if (toolBoxData.Tag is VmConnectionDecorator vmConnectionDecorator2)
+				SevConnectionDecorator sevConnectionDecorator = null;
+				if (toolBoxData.Tag is SevConnectionDecorator sevConnectionDecorator2)
 				{
-					vmConnectionDecorator = vmConnectionDecorator2;
+					sevConnectionDecorator = sevConnectionDecorator2;
 				}
 				if (toolBoxData.DirPath.Contains("GroupTools"))
 				{
 					string text2 = toolBoxData.DirPath.Substring(toolBoxData.DirPath.LastIndexOf('\\'));
 					string strPath = toolBoxData.DirPath + text2 + "." + AppFileExtension.Group;
 					UILogManager.logCreate("信息", "拖入自定义工具包");
-					IMVSGroup iMVSGroup = VmSolution.LoadGroup(DecorateSource as IVmModuleSet, strPath);
+					IMVSGroup iMVSGroup = SevSolution.LoadGroup(DecorateSource as ISevModuleSet, strPath);
 					if (iMVSGroup != null)
 					{
-						VmModuleDecorator vmModuleDecorator = new VmModuleDecorator
+						SevModuleDecorator sevModuleDecorator = new SevModuleDecorator
 						{
 							DecorateSource = iMVSGroup
 						};
-						vmModuleDecorator.Position = position;
+						sevModuleDecorator.Position = position;
 					}
 				}
 				else
 				{
 					try
 					{
-						if (toolBoxData.Info == "IMVSGroup" && DecorateSource is IVMGroup vMGroup)
+						if (toolBoxData.Info == "IMVSGroup" && DecorateSource is ISevGroup vMGroup)
 						{
-							int level = VmGroupDecorator.GetLevel(vMGroup);
+							int level = SevGroupDecorator.GetLevel(vMGroup);
 							if (level >= 2)
 							{
 								SevMessageBox.Show(AppLocalizationService.GetLang("Lang_GroupMuch"), MessageButtons.Normal, MessageIcons.Warning);
 								break;
 							}
 						}
-						if (this is VmSolutionDecorator)
+						if (this is SevSolutionDecorator)
 						{
 							Ioc.Get<IUnRedoService>()?.Register(new RootOperation(), AppLocalizationService.GetLang("添加流程") ?? "");
 						}
@@ -232,52 +232,52 @@ public class DecoratorBase : NotifyPropertyChangedBase, IDecorate
 							Ioc.Get<IUnRedoService>()?.Register(new RootOperation(), AppLocalizationService.GetLang("添加模块") ?? "");
 						}
 						object obj = toolBoxData.AddNewItem(DecorateSource);
-						LogHelper.Info("工具箱拖入创建:" + (obj as IVmModule)?.FullName);
-						if (obj is IVmProcedure)
+						LogHelper.Info("工具箱拖入创建:" + (obj as ISevModule)?.FullName);
+						if (obj is ISevProcedure)
 						{
-							vmModuleBaseDecorator = new VmProcedureDecorator
+							sevModuleBaseDecorator = new SevProcedureDecorator
 							{
 								DecorateSource = obj
 							};
-							UILogManager.logCreate("信息", AppLocalizationService.GetLang("添加流程") + AppLocalizationService.GetPunctuation("：") + (obj as IVmModule)?.FullName);
+							UILogManager.logCreate("信息", AppLocalizationService.GetLang("添加流程") + AppLocalizationService.GetPunctuation("：") + (obj as ISevModule)?.FullName);
 						}
 						else
 						{
-							vmModuleBaseDecorator = new VmModuleDecorator
+							sevModuleBaseDecorator = new SevModuleDecorator
 							{
 								DecorateSource = obj
 							};
-							UILogManager.logCreate("信息", AppLocalizationService.GetLang("添加模块") + AppLocalizationService.GetPunctuation("：") + (obj as IVmModule)?.FullName);
+							UILogManager.logCreate("信息", AppLocalizationService.GetLang("添加模块") + AppLocalizationService.GetPunctuation("：") + (obj as ISevModule)?.FullName);
 						}
-						if ((obj as IVmModule).Parent is IVmModuleSet vmModuleSet && vmModuleSet.Children.Count == 1)
+						if ((obj as ISevModule).Parent is ISevModuleSet sevModuleSet && sevModuleSet.Children.Count == 1)
 						{
-							AutoLinkData(vmModuleSet as IVmModule, obj as IVmModule);
+							AutoLinkData(sevModuleSet as ISevModule, obj as ISevModule);
 						}
-						Ioc.Get<IUnRedoService>()?.ModifyDisplayInfo((obj as IVmFrameBase).Name);
-						vmModuleBaseDecorator.Position = position;
-						if (obj is IVmModule { IsGlobalModu: not false })
+						Ioc.Get<IUnRedoService>()?.ModifyDisplayInfo((obj as ISevFrameBase).Name);
+						sevModuleBaseDecorator.Position = position;
+						if (obj is ISevModule { IsGlobalModu: not false })
 						{
 							Ioc.Get<IUnRedoService>()?.DeleteLastOperation();
 						}
 						if (decoratorBase != null)
 						{
-							VmModuleBaseDecorator.AddConnection(decoratorBase.DecorateSource as IVmModule, obj as IVmModule);
-							VmConnectionDecorator vmConnectionDecorator3 = new VmConnectionDecorator();
-							vmConnectionDecorator3.ConnectionSource = decoratorBase.DecorateSource as IVmModule;
-							vmConnectionDecorator3.DecorateSource = obj as IVmModule;
-							VmConnectionDecorator vmConnectionDecorator4 = vmConnectionDecorator3;
-							vmConnectionDecorator4.SourceIndex = 3;
-							vmConnectionDecorator4.TargetIndex = 1;
+							SevModuleBaseDecorator.AddConnection(decoratorBase.DecorateSource as ISevModule, obj as ISevModule);
+							SevConnectionDecorator sevConnectionDecorator3 = new SevConnectionDecorator();
+							sevConnectionDecorator3.ConnectionSource = decoratorBase.DecorateSource as ISevModule;
+							sevConnectionDecorator3.DecorateSource = obj as ISevModule;
+							SevConnectionDecorator sevConnectionDecorator4 = sevConnectionDecorator3;
+							sevConnectionDecorator4.SourceIndex = 3;
+							sevConnectionDecorator4.TargetIndex = 1;
 						}
-						if (vmConnectionDecorator != null)
+						if (sevConnectionDecorator != null)
 						{
-							vmConnectionDecorator.InsertModule(obj as IVmModule);
+							sevConnectionDecorator.InsertModule(obj as ISevModule);
 							toolBoxData.Tag = null;
 						}
 					}
-					catch (VmException ex)
+					catch (SevCoreException ex)
 					{
-						ShowMessage.ShowVmExceptionMessage(ex);
+						ShowMessage.ShowSevExceptionMessage(ex);
 						UILogManager.logCreate("错误", ErrorCodeInfo.GetErrorInfo(ex.errorCode));
 						LogHelper.Error(ex.errorMessage);
 						Ioc.Get<IUnRedoService>()?.DeleteLastOperation();
@@ -295,16 +295,16 @@ public class DecoratorBase : NotifyPropertyChangedBase, IDecorate
 			}
 			else
 			{
-				if (vmModuleBaseDecorator.DecorateSource is IVmModule { IsGlobalModu: false })
+				if (sevModuleBaseDecorator.DecorateSource is ISevModule { IsGlobalModu: false })
 				{
 					if (num == 0)
 					{
-						Ioc.Get<IUnRedoService>()?.Register(new RootOperation(), AppLocalizationService.GetLang("调整位置") + ": " + (vmModuleBaseDecorator.DecorateSource as IVmFrameBase).Name);
-						text = (vmModuleBaseDecorator.DecorateSource as IVmFrameBase).Name;
+						Ioc.Get<IUnRedoService>()?.Register(new RootOperation(), AppLocalizationService.GetLang("调整位置") + ": " + (sevModuleBaseDecorator.DecorateSource as ISevFrameBase).Name);
+						text = (sevModuleBaseDecorator.DecorateSource as ISevFrameBase).Name;
 					}
 					else if (num < 3)
 					{
-						text = text + "," + (vmModuleBaseDecorator.DecorateSource as IVmFrameBase).Name;
+						text = text + "," + (sevModuleBaseDecorator.DecorateSource as ISevFrameBase).Name;
 					}
 					if (num + 1 == (ts.Param as IList).Count)
 					{
@@ -313,7 +313,7 @@ public class DecoratorBase : NotifyPropertyChangedBase, IDecorate
 				}
 				try
 				{
-					vmModuleBaseDecorator.Position = position;
+					sevModuleBaseDecorator.Position = position;
 				}
 				finally
 				{
@@ -327,9 +327,9 @@ public class DecoratorBase : NotifyPropertyChangedBase, IDecorate
 	/// <summary>
 	/// 导入Group
 	/// </summary>
-	public static void ImportGroup(IVmModuleSet moduleSet, Point point, bool isRemoteMode = false)
+	public static void ImportGroup(ISevModuleSet moduleSet, Point point, bool isRemoteMode = false)
 	{
-		if (!CheckRunning(moduleSet as IVMRun))
+		if (!CheckRunning(moduleSet as ISevRun))
 		{
 			return;
 		}
@@ -361,14 +361,14 @@ public class DecoratorBase : NotifyPropertyChangedBase, IDecorate
 		}
 		if (text != null)
 		{
-			IMVSGroup iMVSGroup = VmSolution.LoadGroup(moduleSet, text);
+			IMVSGroup iMVSGroup = SevSolution.LoadGroup(moduleSet, text);
 			if (iMVSGroup != null)
 			{
-				VmModuleDecorator vmModuleDecorator = new VmModuleDecorator
+				SevModuleDecorator sevModuleDecorator = new SevModuleDecorator
 				{
 					DecorateSource = iMVSGroup
 				};
-				vmModuleDecorator.Position = point;
+				sevModuleDecorator.Position = point;
 				UILogManager.logCreate("信息", AppLocalizationService.GetLang("Lang_ImportGroup") + AppLocalizationService.GetPunctuation("：") + iMVSGroup.ModuleFilePath);
 			}
 			LogHelper.Info("Import group end.");
@@ -377,7 +377,7 @@ public class DecoratorBase : NotifyPropertyChangedBase, IDecorate
 
 	public static void ImportProcedure(Point point, bool isRemoteImport = false)
 	{
-		if (!CheckRunning(VmSolution.Instance))
+		if (!CheckRunning(SevSolution.Instance))
 		{
 			return;
 		}
@@ -422,14 +422,14 @@ public class DecoratorBase : NotifyPropertyChangedBase, IDecorate
 		if (!string.IsNullOrWhiteSpace(text))
 		{
 			Ioc.Get<IUnRedoService>()?.Register(new RootOperation(), AppLocalizationService.GetLang("Lang_ImportProcess") ?? "");
-			object obj = VmSolution.ImportProFile(ref text);
+			object obj = SevSolution.ImportProFile(ref text);
 			if (obj != null)
 			{
-				VmModuleDecorator vmModuleDecorator = new VmModuleDecorator
+				SevModuleDecorator sevModuleDecorator = new SevModuleDecorator
 				{
 					DecorateSource = obj
 				};
-				vmModuleDecorator.Position = point;
+				sevModuleDecorator.Position = point;
 				LogHelper.Info("Import procedure end. path: " + text);
 				UILogManager.logCreate("信息", AppLocalizationService.GetLang("Lang_ImportProcess") + AppLocalizationService.GetPunctuation("：") + text);
 			}

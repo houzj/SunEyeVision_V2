@@ -29,7 +29,7 @@
   <sys:String x:Key="Lang_AuthorEnable">启用权限管理</sys:String>
   <sys:String x:Key="Lang_AuthorDisable">取消权限管理</sys:String>
   <sys:String x:Key="Lang_HelpDoc">帮助文档</sys:String>
-  <sys:String x:Key="Lang_LearnVM">学习SunEyeVision.Host</sys:String>
+  <sys:String x:Key="Lang_LearnSev">学习SunEyeVision.Host</sys:String>
   <sys:String x:Key="Lang_VerInfo">版本信息</sys:String>
   <sys:String x:Key="Lang_MoreInfo">更多支持</sys:String>
   <sys:String x:Key="Lang_WecPage">打开欢迎页</sys:String>
@@ -304,7 +304,7 @@
   <sys:String x:Key="Lang_ImageShowError">图像显示异常</sys:String>
   <sys:String x:Key="Lang_SolManagerMaxNum">方案数目超出限制</sys:String>
   <sys:String x:Key="Lang_ParamSetFail">参数设置失败！</sys:String>
-  <sys:String x:Key="Lang_VMRepeatStart">SunEyeVision.Host启动失败，检测到相同进程！</sys:String>
+  <sys:String x:Key="Lang_SevRepeatStart">SunEyeVision.Host启动失败，检测到相同进程！</sys:String>
   <sys:String x:Key="Lang_ServerNoExist">检测到服务异常关闭，程序即将退出！</sys:String>
   <sys:String x:Key="错误提示">错误提示</sys:String>
   <sys:String x:Key="基准点创建失败!">基准点创建失败，原因:参数[输入图像]未配置!</sys:String>

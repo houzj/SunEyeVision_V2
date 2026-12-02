@@ -43,7 +43,7 @@ public class CModuleParamBase
 	public int GetParamValue(string strName, ref string strValue)
 	{
 		int num = -536870657;
-		return ServerSDKAPI.IMVS_GetParamValue(CVmObjectBase.mhandle, ModuleID, strName, ref strValue);
+		return ServerSDKAPI.IMVS_GetParamValue(CSevObjectBase.mhandle, ModuleID, strName, ref strValue);
 	}
 
 	/// <summary>
@@ -52,7 +52,7 @@ public class CModuleParamBase
 	public int SetParamValue(string strName, string strValue)
 	{
 		int num = -536870657;
-		return ServerSDKAPI.IMVS_SetParamValue(CVmObjectBase.mhandle, ModuleID, strName, strValue);
+		return ServerSDKAPI.IMVS_SetParamValue(CSevObjectBase.mhandle, ModuleID, strName, strValue);
 	}
 
 	/// <summary>
@@ -64,7 +64,7 @@ public class CModuleParamBase
 		ImvsSdkDefine.IMVS_GET_BINARY_LENGTH_INFO strValue = default;
 		ImvsSdkDefine.IMVS_GET_BINARY_DATA_INFO strValue2 = default;
 		strValue.strName = StringUtil.UTF8GetFixLenBytes(strName, 256);
-		num = ServerSDKAPI.IMVS_GetBinaryLength(CVmObjectBase.mhandle, ModuleID, ref strValue, 3000u);
+		num = ServerSDKAPI.IMVS_GetBinaryLength(CSevObjectBase.mhandle, ModuleID, ref strValue, 3000u);
 		if (num != 0)
 		{
 			return num;
@@ -77,7 +77,7 @@ public class CModuleParamBase
 		strValue2.strName = StringUtil.UTF8GetFixLenBytes(strName, 256);
 		strValue2.pBinaryData = pBinData;
 		strValue2.nBinaryDataMallocSize = nMemSize;
-		num = ServerSDKAPI.IMVS_GetBinaryData(CVmObjectBase.mhandle, ModuleID, ref strValue2, 3000u);
+		num = ServerSDKAPI.IMVS_GetBinaryData(CSevObjectBase.mhandle, ModuleID, ref strValue2, 3000u);
 		nDataLen = strValue2.nBinaryLength;
 		return num;
 	}
@@ -94,7 +94,7 @@ public class CModuleParamBase
 			pBinaryData = pBinData,
 			nBinaryLenth = nDataLen
 		};
-		return ServerSDKAPI.IMVS_SetBinaryData(CVmObjectBase.mhandle, ModuleID, ref strValue, 3000u);
+		return ServerSDKAPI.IMVS_SetBinaryData(CSevObjectBase.mhandle, ModuleID, ref strValue, 3000u);
 	}
 
 	/// <summary>
@@ -104,7 +104,7 @@ public class CModuleParamBase
 	{
 		if (anIntVal == null || anIntVal.Length == 0)
 		{
-			VmException ex = new VmException(-536870911);
+			SevCoreException ex = new SevCoreException(-536870911);
 			throw ex;
 		}
 		ImvsSdkDefine.IMVS_INPUT_INT_LIST_INFO pstIntListInfo = new ImvsSdkDefine.IMVS_INPUT_INT_LIST_INFO
@@ -133,7 +133,7 @@ public class CModuleParamBase
 			pstIntListInfo.pstIntValueList = Marshal.AllocHGlobal(Marshal.SizeOf(typeof(ImvsSdkDefine.IMVS_INPUT_INT_INFO)) * pstIntListInfo.nNum);
 			Marshal.StructureToPtr(structure, pstIntListInfo.pstIntValueList, fDeleteOld: true);
 		}
-		int num = ServerSDKAPI.IMVS_SetInputInt(CVmObjectBase.mhandle, ModuleID, ref pstIntListInfo);
+		int num = ServerSDKAPI.IMVS_SetInputInt(CSevObjectBase.mhandle, ModuleID, ref pstIntListInfo);
 		if (IntPtr.Zero != structure.pIntValue)
 		{
 			Marshal.FreeHGlobal(structure.pIntValue);
@@ -146,7 +146,7 @@ public class CModuleParamBase
 		}
 		if (num != 0)
 		{
-			VmException ex2 = new VmException(num);
+			SevCoreException ex2 = new SevCoreException(num);
 			throw ex2;
 		}
 	}
@@ -158,7 +158,7 @@ public class CModuleParamBase
 	{
 		if (anFloatVal == null || anFloatVal.Length == 0)
 		{
-			VmException ex = new VmException(-536870911);
+			SevCoreException ex = new SevCoreException(-536870911);
 			throw ex;
 		}
 		ImvsSdkDefine.IMVS_INPUT_FLOAT_LIST_INFO pstFloatListInfo = new ImvsSdkDefine.IMVS_INPUT_FLOAT_LIST_INFO
@@ -187,7 +187,7 @@ public class CModuleParamBase
 			pstFloatListInfo.pstFloatValueList = Marshal.AllocHGlobal(Marshal.SizeOf(typeof(ImvsSdkDefine.IMVS_INPUT_FLOAT_INFO)) * pstFloatListInfo.nNum);
 			Marshal.StructureToPtr(structure, pstFloatListInfo.pstFloatValueList, fDeleteOld: true);
 		}
-		int num = ServerSDKAPI.IMVS_SetInputFloat(CVmObjectBase.mhandle, ModuleID, ref pstFloatListInfo);
+		int num = ServerSDKAPI.IMVS_SetInputFloat(CSevObjectBase.mhandle, ModuleID, ref pstFloatListInfo);
 		if (IntPtr.Zero != structure.pFloatValue)
 		{
 			Marshal.FreeHGlobal(structure.pFloatValue);
@@ -200,7 +200,7 @@ public class CModuleParamBase
 		}
 		if (num != 0)
 		{
-			VmException ex2 = new VmException(num);
+			SevCoreException ex2 = new SevCoreException(num);
 			throw ex2;
 		}
 	}
@@ -212,7 +212,7 @@ public class CModuleParamBase
 	{
 		if (astStrData == null || astStrData.Length == 0)
 		{
-			VmException ex = new VmException(-536870911);
+			SevCoreException ex = new SevCoreException(-536870911);
 			throw ex;
 		}
 		ImvsSdkDefine.IMVS_INPUT_STRING_LIST_INFO pstStringListInfo = new ImvsSdkDefine.IMVS_INPUT_STRING_LIST_INFO
@@ -249,7 +249,7 @@ public class CModuleParamBase
 			pstStringListInfo.pstStringValueList = Marshal.AllocHGlobal(Marshal.SizeOf(typeof(ImvsSdkDefine.IMVS_INPUT_STRING_INFO)) * pstStringListInfo.nNum);
 			Marshal.StructureToPtr(structure, pstStringListInfo.pstStringValueList, fDeleteOld: true);
 		}
-		int num2 = ServerSDKAPI.IMVS_SetInputString(CVmObjectBase.mhandle, ModuleID, ref pstStringListInfo);
+		int num2 = ServerSDKAPI.IMVS_SetInputString(CSevObjectBase.mhandle, ModuleID, ref pstStringListInfo);
 		if (IntPtr.Zero != structure.pstStringValue)
 		{
 			Marshal.FreeHGlobal(structure.pstStringValue);
@@ -262,7 +262,7 @@ public class CModuleParamBase
 		}
 		if (num2 != 0)
 		{
-			VmException ex2 = new VmException(num2);
+			SevCoreException ex2 = new SevCoreException(num2);
 			throw ex2;
 		}
 	}
@@ -281,10 +281,10 @@ public class CModuleParamBase
 		pstBytesInfo.strParamName = StringUtil.UTF8GetFixLenBytes(str, 128);
 		pstBytesInfo.nDataLen = stBytesData.nDataLen;
 		pstBytesInfo.pData = stBytesData.pData;
-		int num = ServerSDKAPI.IMVS_SetInputBytes(CVmObjectBase.mhandle, ModuleID, ref pstBytesInfo);
+		int num = ServerSDKAPI.IMVS_SetInputBytes(CSevObjectBase.mhandle, ModuleID, ref pstBytesInfo);
 		if (num != 0)
 		{
-			VmException ex = new VmException(num);
+			SevCoreException ex = new SevCoreException(num);
 			throw ex;
 		}
 	}
@@ -296,7 +296,7 @@ public class CModuleParamBase
 	{
 		if (stImageData == null)
 		{
-			throw new VmException(-536870911);
+			throw new SevCoreException(-536870911);
 		}
 		if (stImageData.Width != 0 && stImageData.Height != 0 && stImageData.DataLen != 0)
 		{
@@ -358,7 +358,7 @@ public class CModuleParamBase
 				{
 					if (stImageData.Pixelformat != ImagePixelFormat.IMAGE_PIXEL_FORMAT_RGB24_P3)
 					{
-						VmException ex = new VmException(-536870911);
+						SevCoreException ex = new SevCoreException(-536870911);
 						throw ex;
 					}
 					num = 35127329;
@@ -375,7 +375,7 @@ public class CModuleParamBase
 					list.AddRange(DataTransf.Structure2Bytes(iMVS_INPUT_INT_INFO));
 				}
 				Marshal.Copy(list.ToArray(), 0, pstIntListInfo.pstIntValueList, list.Count);
-				int num2 = ServerSDKAPI.IMVS_SetInputInt(CVmObjectBase.mhandle, ModuleID, ref pstIntListInfo);
+				int num2 = ServerSDKAPI.IMVS_SetInputInt(CSevObjectBase.mhandle, ModuleID, ref pstIntListInfo);
 				for (int j = 0; j < pstIntListInfo.nNum; j++)
 				{
 					if (IntPtr.Zero != array[j].pIntValue)
@@ -391,7 +391,7 @@ public class CModuleParamBase
 				}
 				if (num2 != 0)
 				{
-					VmException ex2 = new VmException(num2);
+					SevCoreException ex2 = new SevCoreException(num2);
 					throw ex2;
 				}
 				ImvsSdkDefine.IMVS_MODULE_INPUT_DATA_INFO pstImageInfo = default;
@@ -403,15 +403,15 @@ public class CModuleParamBase
 				pstImageInfo.strParamName = StringUtil.UTF8GetFixLenBytes(str4, 128);
 				pstImageInfo.nDataLen = stImageData.DataLen;
 				pstImageInfo.pData = stImageData.Data;
-				num2 = ServerSDKAPI.IMVS_SetInputImage(CVmObjectBase.mhandle, ModuleID, ref pstImageInfo);
+				num2 = ServerSDKAPI.IMVS_SetInputImage(CSevObjectBase.mhandle, ModuleID, ref pstImageInfo);
 				if (num2 != 0)
 				{
-					VmException ex3 = new VmException(num2);
+					SevCoreException ex3 = new SevCoreException(num2);
 					throw ex3;
 				}
 				return;
 			}
 		}
-		throw new VmException(-536870911);
+		throw new SevCoreException(-536870911);
 	}
 }

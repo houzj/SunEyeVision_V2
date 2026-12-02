@@ -440,7 +440,7 @@ public partial class SevMessageBox : BaseWindow, INotifyPropertyChanged, ICompon
 		{
 			return messageBox.ShowDialog();
 		}
-		SevMessageBox hikMessageBox = messageBox;
+		SevMessageBox sevMessageBox = messageBox;
 		Window owner;
 		if (Application.Current == null)
 		{
@@ -454,7 +454,7 @@ public partial class SevMessageBox : BaseWindow, INotifyPropertyChanged, ICompon
 		{
 			owner = (Application.Current.MainWindow.IsActive ? Application.Current.MainWindow : null);
 		}
-		hikMessageBox.Owner = owner;
+		sevMessageBox.Owner = owner;
 		return Application.Current.Dispatcher.Invoke(() => messageBox.ShowDialog());
 	}
 

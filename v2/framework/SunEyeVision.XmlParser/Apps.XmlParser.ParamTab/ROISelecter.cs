@@ -1132,19 +1132,19 @@ public class ROISelecter : NameValueItem, IGetROI, IGroupRunParam, IROISelecter,
 		{
 			CurValueA = paramsSource[ComName];
 		}
-		catch (VmException ex)
+		catch (SevCoreException ex)
 		{
-			IVmModule vmModule = Root.Owner as IVmModule;
-			string message = $"error:{ErrorCodeInfo.GetErrorInfo(ex.errorCode)},name:{ComName},moduleId;{vmModule.ID},moduleName:{vmModule.ModuleTypeName}";
+			ISevModule sevModule = Root.Owner as ISevModule;
+			string message = $"error:{ErrorCodeInfo.GetErrorInfo(ex.errorCode)},name:{ComName},moduleId;{sevModule.ID},moduleName:{sevModule.ModuleTypeName}";
 			LogHelper.Error(message);
 			return;
 		}
 		catch (Exception ex2)
 		{
-			IVmModule vmModule2 = Root.Owner as IVmModule;
+			ISevModule sevModule2 = Root.Owner as ISevModule;
 			int result = 0;
 			string text = (int.TryParse(ex2.Message, NumberStyles.HexNumber, CultureInfo.CurrentCulture, out result) ? ErrorCodeInfo.GetErrorInfo(result) : ex2.Message);
-			string message2 = $"error:{text},name:{ComName},moduleId;{vmModule2.ID},moduleName:{vmModule2.ModuleTypeName}";
+			string message2 = $"error:{text},name:{ComName},moduleId;{sevModule2.ID},moduleName:{sevModule2.ModuleTypeName}";
 			LogHelper.Error(message2);
 			return;
 		}

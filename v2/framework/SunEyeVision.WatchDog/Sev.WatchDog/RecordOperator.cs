@@ -5,5 +5,5 @@ public enum RecordOperator
 	RecordGDI,
 	RecordComputerCPU,
 	RecordComputerMemory,
-	RecordVMMemory
+	RecordSevMemory
 }

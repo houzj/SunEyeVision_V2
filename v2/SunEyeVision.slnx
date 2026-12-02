@@ -38,6 +38,7 @@
     <Project Path="controls/SunEyeVision.Controls/SunEyeVision.Controls.csproj" />
     <Project Path="controls/SunEyeVision.ColorTheme/SunEyeVision.ColorTheme.csproj" />
     <Project Path="controls/SunEyeVision.Style/SunEyeVision.Style.csproj" />
+    <Project Path="controls/SunEyeVision.FeatureMatchUI/SunEyeVision.FeatureMatchUI.csproj" />
     <Project Path="controls/SunEyeVision.PcUi/SunEyeVision.PcUi.csproj" />
     <Project Path="controls/SunEyeVision.PcUi.App/SunEyeVision.PcUi.App.csproj" />
     <Project Path="controls/SunEyeVision.BaseControls/SunEyeVision.BaseControls.csproj" />

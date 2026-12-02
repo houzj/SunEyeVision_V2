@@ -24,6 +24,9 @@ public class ImageSourceModule : SevModule, IImageSourceNode
 	/// <summary>本地图片列表（顺序即导入顺序，与参数 ImagePath{i} 一一对应）。</summary>
 	private readonly System.Collections.Generic.List<string> imagePaths = new System.Collections.Generic.List<string>();
 
+	/// <summary>勾选执行（画面列表里打勾）的图片，顺序即勾选顺序。</summary>
+	private readonly System.Collections.Generic.List<string> selectedImages = new System.Collections.Generic.List<string>();
+
 	/// <summary>最近一次执行的结果摘要（历史结果表的「模块数据」列）。</summary>
 	private string lastResultSummary = string.Empty;
 
@@ -56,30 +59,81 @@ public class ImageSourceModule : SevModule, IImageSourceNode
 	/// </summary>
 	protected override void OnParamChanged(string key, string value)
 	{
-		bool changed;
 		switch (key)
 		{
 		case "AddImage":
-			changed = AddImagePath(value);
+			if (AddImagePath(value))
+			{
+				PublishImageList();
+			}
+			break;
+		case "AddRpDir":
+			if (AddImagesByDirectory(value))
+			{
+				PublishImageList();
+			}
 			break;
 		case "DeleteImage":
-			changed = imagePaths.Remove(value);
+			selectedImages.Remove(value);
+			if (imagePaths.Remove(value))
+			{
+				PublishImageList();
+			}
 			break;
 		case "ClearImage":
-			changed = imagePaths.Count > 0;
-			if (changed)
+			selectedImages.Clear();
+			if (imagePaths.Count > 0)
 			{
 				imagePaths.Clear();
+				PublishImageList();
+			}
+			break;
+		case "SelectExecutePic":
+			if (!string.IsNullOrEmpty(value) && selectedImages.IndexOf(value) < 0)
+			{
+				selectedImages.Add(value);
+				PublishSelectedImages();
+			}
+			break;
+		case "CancelExecutePic":
+			if (!string.IsNullOrEmpty(value) && selectedImages.Remove(value))
+			{
+				PublishSelectedImages();
 			}
 			break;
 		default:
-			// ImageNumber / ImagePath{i} 是回写结果，不再处理，避免自我递归。
-			return;
+			// ImageNumber / ImagePath{i} / GetAllExecutePic 是回写结果，不再处理，避免自我递归。
+			break;
 		}
-		if (changed)
+	}
+
+	/// <summary>把目录下的图像文件按扩展名加入列表（对应原件 AddRpDir 的目录导入）。</summary>
+	private bool AddImagesByDirectory(string directory)
+	{
+		if (string.IsNullOrWhiteSpace(directory) || !Directory.Exists(directory))
 		{
-			PublishImageList();
+			return false;
 		}
+		bool changed = false;
+		// 扩展名与原件文件对话框过滤器一致：bmp/jpeg/jpg/png/tif/tiff。
+		string[] patterns = { "*.bmp", "*.jpeg", "*.jpg", "*.png", "*.tif", "*.tiff" };
+		foreach (string pattern in patterns)
+		{
+			foreach (string file in Directory.GetFiles(directory, pattern, SearchOption.TopDirectoryOnly))
+			{
+				if (AddImagePath(file))
+				{
+					changed = true;
+				}
+			}
+		}
+		return changed;
+	}
+
+	/// <summary>把勾选执行的图片集合写回 GetAllExecutePic（原厂用 '|' 分隔）。</summary>
+	private void PublishSelectedImages()
+	{
+		Params["GetAllExecutePic"] = string.Join("|", selectedImages);
 	}
 
 	private bool AddImagePath(string path)
@@ -112,7 +166,15 @@ public class ImageSourceModule : SevModule, IImageSourceNode
 			throw new NotSupportedException($"图像源类型 {sourceType} 尚未实现，当前仅支持本地图像");
 		}
 
+		// 取图路径：有勾选集合且 AutoPlay 打开时按执行次数轮换（原件 SelectExecutePic/GetAllExecutePic 语义），
+		// 否则用当前选中图（CurrentImagePath）。
 		string path = Params["CurrentImagePath"];
+		if (selectedImages.Count > 0 && string.Equals(Params["AutoPlay"], "True", StringComparison.OrdinalIgnoreCase))
+		{
+			uint index = (ExecuteCount == 0 ? 0 : ExecuteCount - 1) % (uint)selectedImages.Count;
+			path = selectedImages[(int)index];
+			Params["CurrentImagePath"] = path;
+		}
 		if (string.IsNullOrWhiteSpace(path))
 		{
 			throw new InvalidOperationException("未设置本地图像路径（参数 CurrentImagePath 为空）");

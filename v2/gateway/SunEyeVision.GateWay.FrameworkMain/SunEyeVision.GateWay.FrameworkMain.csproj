@@ -1,0 +1,242 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+  直接接入的原厂程序集（命名空间中立化）：
+      来源 docs/07-工具逆向/decompiled/Managed/GateWayFrameworkMain
+      原程序集 GateWayFrameworkMain（通信管理主界面）
+      源命名空间 GateWayFrameworkMain → SunEyeVision.GateWay.FrameworkMain
+      Page 的 LogicalName 保持原件声明不变（appmainwindow/*、communicateui/*、eventconfigui/*、heartbeatui/*）。
+  -->
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <AssemblyName>SunEyeVision.GateWay.FrameworkMain</AssemblyName>
+    <RootNamespace>SunEyeVision.GateWay.FrameworkMain</RootNamespace>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <Nullable>disable</Nullable>
+    <NoWarn>$(NoWarn);$(SevPortedNoWarn)</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <Page Remove="communicateui\communicationdatatemplate.xaml" />
+    <Page Remove="eventconfigui\eventconfigdatatemplate.xaml" />
+    <Page Remove="GateWayFramework\AddCommunicationAddressDlg.xaml" />
+    <Page Remove="GateWayFramework\AddCommunicationDeviceDlg.xaml" />
+    <Page Remove="GateWayFramework\AddEventDlg.xaml" />
+    <Page Remove="GateWayFramework\AddressRecvRecordDlg.xaml" />
+    <Page Remove="GateWayFramework\AddressSendDataDlg.xaml" />
+    <Page Remove="GateWayFramework\CommunicateMainUI.xaml" />
+    <Page Remove="GateWayFramework\ComTypeParamsControl.xaml" />
+    <Page Remove="GateWayFramework\EventConfigMainUI.xaml" />
+    <Page Remove="GateWayFramework\HeartBeatManagerUI.xaml" />
+    <Page Remove="GateWayFramework\MainArea.xaml" />
+    <Page Remove="GateWayFramework\MainWindow.xaml" />
+    <Page Remove="GateWayFramework\ModifyCommunicationDeviceDlg.xaml" />
+    <Page Remove="GateWayFramework\ModifyEventDlg.xaml" />
+    <Page Remove="GateWayFramework\TitleBar.xaml" />
+    <Page Remove="heartbeatui\heartbeatdatatemplate.xaml" />
+    <Page Include="communicateui\communicationdatatemplate.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="communicateui/communicationdatatemplate.xaml" />
+    <Page Include="eventconfigui\eventconfigdatatemplate.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="eventconfigui/eventconfigdatatemplate.xaml" />
+    <Page Include="GateWayFramework\AddCommunicationAddressDlg.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="communicateui/addcommunicationaddressdlg.xaml" />
+    <Page Include="GateWayFramework\AddCommunicationDeviceDlg.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="communicateui/addcommunicationdevicedlg.xaml" />
+    <Page Include="GateWayFramework\AddEventDlg.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="eventconfigui/addeventdlg.xaml" />
+    <Page Include="GateWayFramework\AddressRecvRecordDlg.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="communicateui/addressrecvrecorddlg.xaml" />
+    <Page Include="GateWayFramework\AddressSendDataDlg.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="communicateui/addresssenddatadlg.xaml" />
+    <Page Include="GateWayFramework\CommunicateMainUI.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="communicateui/communicatemainui.xaml" />
+    <Page Include="GateWayFramework\ComTypeParamsControl.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="communicateui/comtypeparamscontrol.xaml" />
+    <Page Include="GateWayFramework\EventConfigMainUI.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="eventconfigui/eventconfigmainui.xaml" />
+    <Page Include="GateWayFramework\HeartBeatManagerUI.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="heartbeatui/heartbeatmanagerui.xaml" />
+    <Page Include="GateWayFramework\MainArea.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="appmainwindow/mainarea.xaml" />
+    <Page Include="GateWayFramework\MainWindow.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="mainwindow.xaml" />
+    <Page Include="GateWayFramework\ModifyCommunicationDeviceDlg.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="communicateui/modifycommunicationdevicedlg.xaml" />
+    <Page Include="GateWayFramework\ModifyEventDlg.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="eventconfigui/modifyeventdlg.xaml" />
+    <Page Include="GateWayFramework\TitleBar.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="appmainwindow/titlebar.xaml" />
+    <Page Include="heartbeatui\heartbeatdatatemplate.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="heartbeatui/heartbeatdatatemplate.xaml" />
+    <Resource Remove="resources\add_click.png" />
+    <Resource Remove="resources\add_click_big.png" />
+    <Resource Remove="resources\add_disable.png" />
+    <Resource Remove="resources\add_normal.png" />
+    <Resource Remove="resources\add_normal_big.png" />
+    <Resource Remove="resources\arrow_right.png" />
+    <Resource Remove="resources\btnbg_click.png" />
+    <Resource Remove="resources\btnbg_hover.png" />
+    <Resource Remove="resources\btn_高级参数_downarrow.png" />
+    <Resource Remove="resources\btn_高级参数_uparrow.png" />
+    <Resource Remove="resources\combo_ic_triangle__normal.png" />
+    <Resource Remove="resources\deletetab_click.png" />
+    <Resource Remove="resources\deletetab_normal.png" />
+    <Resource Remove="resources\delete_click.png" />
+    <Resource Remove="resources\delete_disable.png" />
+    <Resource Remove="resources\delete_normal.png" />
+    <Resource Remove="resources\down_click.png" />
+    <Resource Remove="resources\down_normal.png" />
+    <Resource Remove="resources\edit_click.png" />
+    <Resource Remove="resources\edit_normal.png" />
+    <Resource Remove="resources\ic_add-list_click.png" />
+    <Resource Remove="resources\ic_add-list_normal.png" />
+    <Resource Remove="resources\ic_add_folder.png" />
+    <Resource Remove="resources\ic_add_folder_click.png" />
+    <Resource Remove="resources\ic_add_folder_disable.png" />
+    <Resource Remove="resources\ic_btn_pdtadd_click.png" />
+    <Resource Remove="resources\ic_btn_pdtadd_disable.png" />
+    <Resource Remove="resources\ic_btn_pdtadd_normal.png" />
+    <Resource Remove="resources\ic_btn_通信置入_click.png" />
+    <Resource Remove="resources\ic_btn_通信置入_normal.png" />
+    <Resource Remove="resources\ic_communication_delete_click.png" />
+    <Resource Remove="resources\ic_communication_delete_normal.png" />
+    <Resource Remove="resources\ic_communication_down_click.png" />
+    <Resource Remove="resources\ic_communication_down_disable.png" />
+    <Resource Remove="resources\ic_communication_down_normal.png" />
+    <Resource Remove="resources\ic_communication_up_click.png" />
+    <Resource Remove="resources\ic_communication_up_disable.png" />
+    <Resource Remove="resources\ic_communication_up_normal.png" />
+    <Resource Remove="resources\ic_search_hover.png" />
+    <Resource Remove="resources\ic_search_normal.png" />
+    <Resource Remove="resources\ic_tab_delete_click.png" />
+    <Resource Remove="resources\ic_tab_delete_normal.png" />
+    <Resource Remove="resources\ic_全局触发_click.png" />
+    <Resource Remove="resources\ic_全局触发_disable.png" />
+    <Resource Remove="resources\ic_全局触发_normal.png" />
+    <Resource Remove="resources\ic_发送事件_click.png" />
+    <Resource Remove="resources\ic_发送事件_disable.png" />
+    <Resource Remove="resources\ic_发送事件_normal.png" />
+    <Resource Remove="resources\ic_响应配置_click.png" />
+    <Resource Remove="resources\ic_响应配置_disable.png" />
+    <Resource Remove="resources\ic_响应配置_normal.png" />
+    <Resource Remove="resources\ic_心跳管理_click.png" />
+    <Resource Remove="resources\ic_心跳管理_disable.png" />
+    <Resource Remove="resources\ic_心跳管理_normal.png" />
+    <Resource Remove="resources\ic_接收事件_click.png" />
+    <Resource Remove="resources\ic_接收事件_disable.png" />
+    <Resource Remove="resources\ic_接收事件_normal.png" />
+    <Resource Remove="resources\ic_设备管理_click.png" />
+    <Resource Remove="resources\ic_设备管理_disable.png" />
+    <Resource Remove="resources\ic_设备管理_normal.png" />
+    <Resource Remove="resources\inputbox_combo_ic_triangle_focus.png" />
+    <Resource Remove="resources\leftarrow_hover.png" />
+    <Resource Remove="resources\leftarrow_normal.png" />
+    <Resource Remove="resources\logo.ico" />
+    <Resource Remove="resources\logo_vm.png" />
+    <Resource Remove="resources\msg_close_click.png" />
+    <Resource Remove="resources\msg_close_normal.png" />
+    <Resource Remove="resources\off.png" />
+    <Resource Remove="resources\on.png" />
+    <Resource Remove="resources\pic_缺省.png" />
+    <Resource Remove="resources\remove_click.png" />
+    <Resource Remove="resources\remove_normal.png" />
+    <Resource Remove="resources\rightarrow_hover.png" />
+    <Resource Remove="resources\rightarrow_normal.png" />
+    <Resource Remove="resources\swith_off.png" />
+    <Resource Remove="resources\swith_off_dark.png" />
+    <Resource Remove="resources\swith_off_disable.png" />
+    <Resource Remove="resources\swith_on.png" />
+    <Resource Remove="resources\swith_on_dark.png" />
+    <Resource Remove="resources\swith_on_disable.png" />
+    <Resource Remove="resources\toolbarsave_disable.png" />
+    <Resource Remove="resources\toolbarsave_normal.png" />
+    <Resource Remove="resources\toolbartriangleopen_click.png" />
+    <Resource Remove="resources\toolbartriangleopen_normal.png" />
+    <Resource Remove="resources\toolbartrianglepackup_click.png" />
+    <Resource Remove="resources\toolbartrianglepackup_normal.png" />
+    <Resource Remove="resources\up_click.png" />
+    <Resource Remove="resources\up_normal.png" />
+    <Resource Remove="resources\using.png" />
+    <Resource Remove="resources\using_blue.png" />
+    <Resource Include="resources\add_click.png" LogicalName="resources/add_click.png" />
+    <Resource Include="resources\add_click_big.png" LogicalName="resources/add_click_big.png" />
+    <Resource Include="resources\add_disable.png" LogicalName="resources/add_disable.png" />
+    <Resource Include="resources\add_normal.png" LogicalName="resources/add_normal.png" />
+    <Resource Include="resources\add_normal_big.png" LogicalName="resources/add_normal_big.png" />
+    <Resource Include="resources\arrow_right.png" LogicalName="resources/arrow_right.png" />
+    <Resource Include="resources\btnbg_click.png" LogicalName="resources/btnbg_click.png" />
+    <Resource Include="resources\btnbg_hover.png" LogicalName="resources/btnbg_hover.png" />
+    <Resource Include="resources\btn_高级参数_downarrow.png" LogicalName="resources/btn_高级参数_downarrow.png" />
+    <Resource Include="resources\btn_高级参数_uparrow.png" LogicalName="resources/btn_高级参数_uparrow.png" />
+    <Resource Include="resources\combo_ic_triangle__normal.png" LogicalName="resources/combo_ic_triangle__normal.png" />
+    <Resource Include="resources\deletetab_click.png" LogicalName="resources/deletetab_click.png" />
+    <Resource Include="resources\deletetab_normal.png" LogicalName="resources/deletetab_normal.png" />
+    <Resource Include="resources\delete_click.png" LogicalName="resources/delete_click.png" />
+    <Resource Include="resources\delete_disable.png" LogicalName="resources/delete_disable.png" />
+    <Resource Include="resources\delete_normal.png" LogicalName="resources/delete_normal.png" />
+    <Resource Include="resources\down_click.png" LogicalName="resources/down_click.png" />
+    <Resource Include="resources\down_normal.png" LogicalName="resources/down_normal.png" />
+    <Resource Include="resources\edit_click.png" LogicalName="resources/edit_click.png" />
+    <Resource Include="resources\edit_normal.png" LogicalName="resources/edit_normal.png" />
+    <Resource Include="resources\ic_add-list_click.png" LogicalName="resources/ic_add list_click.png" />
+    <Resource Include="resources\ic_add-list_normal.png" LogicalName="resources/ic_add list_normal.png" />
+    <Resource Include="resources\ic_add_folder.png" LogicalName="resources/ic_add_folder.png" />
+    <Resource Include="resources\ic_add_folder_click.png" LogicalName="resources/ic_add_folder_click.png" />
+    <Resource Include="resources\ic_add_folder_disable.png" LogicalName="resources/ic_add_folder_disable.png" />
+    <Resource Include="resources\ic_btn_pdtadd_click.png" LogicalName="resources/ic_btn_pdtadd_click.png" />
+    <Resource Include="resources\ic_btn_pdtadd_disable.png" LogicalName="resources/ic_btn_pdtadd_disable.png" />
+    <Resource Include="resources\ic_btn_pdtadd_normal.png" LogicalName="resources/ic_btn_pdtadd_normal.png" />
+    <Resource Include="resources\ic_btn_通信置入_click.png" LogicalName="resources/ic_btn_通信置入_click.png" />
+    <Resource Include="resources\ic_btn_通信置入_normal.png" LogicalName="resources/ic_btn_通信置入_normal.png" />
+    <Resource Include="resources\ic_communication_delete_click.png" LogicalName="resources/ic_communication_delete_click.png" />
+    <Resource Include="resources\ic_communication_delete_normal.png" LogicalName="resources/ic_communication_delete_normal.png" />
+    <Resource Include="resources\ic_communication_down_click.png" LogicalName="resources/ic_communication_down_click.png" />
+    <Resource Include="resources\ic_communication_down_disable.png" LogicalName="resources/ic_communication_down_disable.png" />
+    <Resource Include="resources\ic_communication_down_normal.png" LogicalName="resources/ic_communication_down_normal.png" />
+    <Resource Include="resources\ic_communication_up_click.png" LogicalName="resources/ic_communication_up_click.png" />
+    <Resource Include="resources\ic_communication_up_disable.png" LogicalName="resources/ic_communication_up_disable.png" />
+    <Resource Include="resources\ic_communication_up_normal.png" LogicalName="resources/ic_communication_up_normal.png" />
+    <Resource Include="resources\ic_search_hover.png" LogicalName="resources/ic_search_hover.png" />
+    <Resource Include="resources\ic_search_normal.png" LogicalName="resources/ic_search_normal.png" />
+    <Resource Include="resources\ic_tab_delete_click.png" LogicalName="resources/ic_tab_delete_click.png" />
+    <Resource Include="resources\ic_tab_delete_normal.png" LogicalName="resources/ic_tab_delete_normal.png" />
+    <Resource Include="resources\ic_全局触发_click.png" LogicalName="resources/ic_全局触发_click.png" />
+    <Resource Include="resources\ic_全局触发_disable.png" LogicalName="resources/ic_全局触发_disable.png" />
+    <Resource Include="resources\ic_全局触发_normal.png" LogicalName="resources/ic_全局触发_normal.png" />
+    <Resource Include="resources\ic_发送事件_click.png" LogicalName="resources/ic_发送事件_click.png" />
+    <Resource Include="resources\ic_发送事件_disable.png" LogicalName="resources/ic_发送事件_disable.png" />
+    <Resource Include="resources\ic_发送事件_normal.png" LogicalName="resources/ic_发送事件_normal.png" />
+    <Resource Include="resources\ic_响应配置_click.png" LogicalName="resources/ic_响应配置_click.png" />
+    <Resource Include="resources\ic_响应配置_disable.png" LogicalName="resources/ic_响应配置_disable.png" />
+    <Resource Include="resources\ic_响应配置_normal.png" LogicalName="resources/ic_响应配置_normal.png" />
+    <Resource Include="resources\ic_心跳管理_click.png" LogicalName="resources/ic_心跳管理_click.png" />
+    <Resource Include="resources\ic_心跳管理_disable.png" LogicalName="resources/ic_心跳管理_disable.png" />
+    <Resource Include="resources\ic_心跳管理_normal.png" LogicalName="resources/ic_心跳管理_normal.png" />
+    <Resource Include="resources\ic_接收事件_click.png" LogicalName="resources/ic_接收事件_click.png" />
+    <Resource Include="resources\ic_接收事件_disable.png" LogicalName="resources/ic_接收事件_disable.png" />
+    <Resource Include="resources\ic_接收事件_normal.png" LogicalName="resources/ic_接收事件_normal.png" />
+    <Resource Include="resources\ic_设备管理_click.png" LogicalName="resources/ic_设备管理_click.png" />
+    <Resource Include="resources\ic_设备管理_disable.png" LogicalName="resources/ic_设备管理_disable.png" />
+    <Resource Include="resources\ic_设备管理_normal.png" LogicalName="resources/ic_设备管理_normal.png" />
+    <Resource Include="resources\inputbox_combo_ic_triangle_focus.png" LogicalName="resources/inputbox_combo_ic_triangle_focus.png" />
+    <Resource Include="resources\leftarrow_hover.png" LogicalName="resources/leftarrow_hover.png" />
+    <Resource Include="resources\leftarrow_normal.png" LogicalName="resources/leftarrow_normal.png" />
+    <Resource Include="resources\logo.ico" LogicalName="resources/logo.ico" />
+    <Resource Include="resources\logo_vm.png" LogicalName="resources/logo_vm.png" />
+    <Resource Include="resources\msg_close_click.png" LogicalName="resources/msg_close_click.png" />
+    <Resource Include="resources\msg_close_normal.png" LogicalName="resources/msg_close_normal.png" />
+    <Resource Include="resources\off.png" LogicalName="resources/off.png" />
+    <Resource Include="resources\on.png" LogicalName="resources/on.png" />
+    <Resource Include="resources\pic_缺省.png" LogicalName="resources/pic_缺省.png" />
+    <Resource Include="resources\remove_click.png" LogicalName="resources/remove_click.png" />
+    <Resource Include="resources\remove_normal.png" LogicalName="resources/remove_normal.png" />
+    <Resource Include="resources\rightarrow_hover.png" LogicalName="resources/rightarrow_hover.png" />
+    <Resource Include="resources\rightarrow_normal.png" LogicalName="resources/rightarrow_normal.png" />
+    <Resource Include="resources\swith_off.png" LogicalName="resources/swith_off.png" />
+    <Resource Include="resources\swith_off_dark.png" LogicalName="resources/swith_off_dark.png" />
+    <Resource Include="resources\swith_off_disable.png" LogicalName="resources/swith_off_disable.png" />
+    <Resource Include="resources\swith_on.png" LogicalName="resources/swith_on.png" />
+    <Resource Include="resources\swith_on_dark.png" LogicalName="resources/swith_on_dark.png" />
+    <Resource Include="resources\swith_on_disable.png" LogicalName="resources/swith_on_disable.png" />
+    <Resource Include="resources\toolbarsave_disable.png" LogicalName="resources/toolbarsave_disable.png" />
+    <Resource Include="resources\toolbarsave_normal.png" LogicalName="resources/toolbarsave_normal.png" />
+    <Resource Include="resources\toolbartriangleopen_click.png" LogicalName="resources/toolbartriangleopen_click.png" />
+    <Resource Include="resources\toolbartriangleopen_normal.png" LogicalName="resources/toolbartriangleopen_normal.png" />
+    <Resource Include="resources\toolbartrianglepackup_click.png" LogicalName="resources/toolbartrianglepackup_click.png" />
+    <Resource Include="resources\toolbartrianglepackup_normal.png" LogicalName="resources/toolbartrianglepackup_normal.png" />
+    <Resource Include="resources\up_click.png" LogicalName="resources/up_click.png" />
+    <Resource Include="resources\up_normal.png" LogicalName="resources/up_normal.png" />
+    <Resource Include="resources\using.png" LogicalName="resources/using.png" />
+    <Resource Include="resources\using_blue.png" LogicalName="resources/using_blue.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../SunEyeVision.GateWay.FrameworkData/SunEyeVision.GateWay.FrameworkData.csproj" />
+    <ProjectReference Include="../SunEyeVision.GateWay.Xml/SunEyeVision.GateWay.Xml.csproj" />
+    <ProjectReference Include="../SunEyeVision.GateWay.Control/SunEyeVision.GateWay.Control.csproj" />
+    <ProjectReference Include="../SunEyeVision.GateWay.Server/SunEyeVision.GateWay.Server.csproj" />
+    <ProjectReference Include="../SunEyeVision.GateWay.CommonLib/SunEyeVision.GateWay.CommonLib.csproj" />
+    <ProjectReference Include="../SunEyeVision.GateWay.Localization/SunEyeVision.GateWay.Localization.csproj" />
+  </ItemGroup>
+</Project>

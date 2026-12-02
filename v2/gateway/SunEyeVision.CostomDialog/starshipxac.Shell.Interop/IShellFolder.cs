@@ -1,0 +1,42 @@
+using System;
+using System.Runtime.CompilerServices;
+using System.Runtime.InteropServices;
+
+namespace starshipxac.Shell.Interop;
+
+[ComImport]
+[Guid("000214E6-0000-0000-C000-000000000046")]
+[InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+[ComConversionLoss]
+internal interface IShellFolder
+{
+	[MethodImpl(MethodImplOptions.InternalCall, MethodCodeType = MethodCodeType.Runtime)]
+	void ParseDisplayName(IntPtr hwnd, IntPtr pbc, [In][MarshalAs(UnmanagedType.LPWStr)] string pszDisplayName, [In][Out] ref uint pchEaten, out IntPtr ppidl, [In][Out] ref uint pdwAttributes);
+
+	[MethodImpl(MethodImplOptions.PreserveSig | MethodImplOptions.InternalCall, MethodCodeType = MethodCodeType.Runtime)]
+	HRESULT EnumObjects([In] IntPtr hwnd, [In] SHCONTF grfFlags, [MarshalAs(UnmanagedType.Interface)] out IEnumIDList ppenumIDList);
+
+	[MethodImpl(MethodImplOptions.PreserveSig | MethodImplOptions.InternalCall, MethodCodeType = MethodCodeType.Runtime)]
+	HRESULT BindToObject([In] IntPtr pidl, IntPtr pbc, [In] ref Guid riid, [MarshalAs(UnmanagedType.Interface)] out IShellFolder ppv);
+
+	[MethodImpl(MethodImplOptions.InternalCall, MethodCodeType = MethodCodeType.Runtime)]
+	void BindToStorage([In] ref IntPtr pidl, IntPtr pbc, [In] ref Guid riid, out IntPtr ppv);
+
+	[MethodImpl(MethodImplOptions.InternalCall, MethodCodeType = MethodCodeType.Runtime)]
+	void CompareIDs([In] IntPtr lParam, [In] ref IntPtr pidl1, [In] ref IntPtr pidl2);
+
+	[MethodImpl(MethodImplOptions.InternalCall, MethodCodeType = MethodCodeType.Runtime)]
+	void CreateViewObject([In] IntPtr hwndOwner, [In] ref Guid riid, out IntPtr ppv);
+
+	[MethodImpl(MethodImplOptions.InternalCall, MethodCodeType = MethodCodeType.Runtime)]
+	void GetAttributesOf([In] uint cidl, [In] IntPtr apidl, [In][Out] ref uint rgfInOut);
+
+	[MethodImpl(MethodImplOptions.InternalCall, MethodCodeType = MethodCodeType.Runtime)]
+	void GetUIObjectOf([In] IntPtr hwndOwner, [In] uint cidl, [In][MarshalAs(UnmanagedType.LPArray)] IntPtr[] apidl, [In] ref Guid riid, [In] IntPtr rgfReserved, out IntPtr ppv);
+
+	[MethodImpl(MethodImplOptions.InternalCall, MethodCodeType = MethodCodeType.Runtime)]
+	void GetDisplayNameOf([In] ref IntPtr pidl, [In] uint uFlags, out IntPtr pName);
+
+	[MethodImpl(MethodImplOptions.InternalCall, MethodCodeType = MethodCodeType.Runtime)]
+	void SetNameOf([In] IntPtr hwndOwner, [In] ref IntPtr pidl, [In][MarshalAs(UnmanagedType.LPWStr)] string pszName, [In] uint uFlags, [Out] IntPtr ppidlOut);
+}

@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+  直接接入的原厂程序集（命名空间中立化）：
+      来源 docs/07-工具逆向/decompiled/Managed/VM.CostomDialog.Project
+      原程序集 VM.CostomDialog
+      源命名空间 HikCostomDialog → SunEyeVision.CostomDialog
+      starshipxac.*（随原件源码一并反编译的第三方 Windows Shell 库）保持原命名空间不变
+
+    说明：本程序集即原厂的文件/文件夹选择对话框实现，后续目录浏览入口使用这里的实现，不再另行仿写。
+  -->
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <UseWindowsForms>true</UseWindowsForms>
+    <AssemblyName>SunEyeVision.CostomDialog</AssemblyName>
+    <RootNamespace>SunEyeVision.CostomDialog</RootNamespace>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <Nullable>disable</Nullable>
+    <NoWarn>$(NoWarn);$(SevPortedNoWarn)</NoWarn>
+  </PropertyGroup>
+</Project>

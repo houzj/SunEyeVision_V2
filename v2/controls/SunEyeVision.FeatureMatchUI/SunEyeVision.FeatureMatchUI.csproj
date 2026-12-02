@@ -10,6 +10,7 @@
     <RootNamespace>SunEyeVision.ModuleControl</RootNamespace>
     <Nullable>disable</Nullable>
     <ImplicitUsings>disable</ImplicitUsings>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
   </PropertyGroup>
   <ItemGroup>
     <!-- 原件第三方依赖：Mvvm 1.0.4 只提供 ICommand 实现（Mvvm.Commands.DelegateCommand），与其它迁移层一致走 NuGet。 -->
@@ -20,6 +21,7 @@
     <ProjectReference Include="../SunEyeVision.Controls/SunEyeVision.Controls.csproj" />
     <ProjectReference Include="../SunEyeVision.Controls.BaseInterface/SunEyeVision.Controls.BaseInterface.csproj" />
     <ProjectReference Include="../SunEyeVision.Controls.Interface/SunEyeVision.Controls.Interface.csproj" />
+    <ProjectReference Include="../SunEyeVision.BaseControls/SunEyeVision.BaseControls.csproj" />
     <ProjectReference Include="../SunEyeVision.Controls.RenderInterface/SunEyeVision.Controls.RenderInterface.csproj" />
     <ProjectReference Include="../SunEyeVision.PcUi/SunEyeVision.PcUi.csproj" />
     <ProjectReference Include="../../framework/SunEyeVision.Xml/SunEyeVision.Xml.csproj" />

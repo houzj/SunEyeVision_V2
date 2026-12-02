@@ -3,7 +3,6 @@ using System.Collections;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Linq;
-using System.Reflection;
 using System.Text;
 using SunEyeVision.Data;
 using SunEyeVision.Localization;
@@ -19,30 +18,10 @@ namespace SunEyeVision.ModuleControl;
 
 public class FeaturepatMatchConfigPanalDataBase : NameValueItem, IGroupRunParamWithMultiParams, IGroupRunParam
 {
-	private Assembly assembly = null;
 
 	protected virtual string OpenFileDialogFilter => "(*.hpmxml)|*.hpmxml";
 
-	public Assembly Assembly
-	{
-		get
-		{
-			if (assembly == null)
-			{
-				string currentPath = CurrentPathHelper.Instance.GetCurrentPath();
-				currentPath += "Module(sp)\\x64\\.CommonControl\\PatCreateCSharp.dll";
-				try
-				{
-					assembly = Assembly.UnsafeLoadFrom(currentPath);
-				}
-				catch (Exception arg)
-				{
-					LogHelper.objLog.Error($"Get assembly error:{arg},assembly path={currentPath}");
-				}
-			}
-			return assembly;
-		}
-	}
+
 
 	public FeaturepatMatchConfigPanalDataDecorate Decorate => new FeaturepatMatchConfigPanalDataDecorate
 	{
@@ -109,8 +88,7 @@ public class FeaturepatMatchConfigPanalDataBase : NameValueItem, IGroupRunParamW
 				}
 				if (!flag)
 				{
-					// 旧版边缘点用 BinaryFormatter 序列化，.NET 9 起已移除该类型，且本项目不考虑旧文件兼容
-					// （方案持久化统一走自有 JSON）。这里明确报错，避免静默读出空点集。
+					// 旧版边缘点用 BinaryFormatter 序列化，.NET 9 起已移除，且本项目不做旧文件兼容。
 					throw new NotSupportedException("旧版边缘点数据（缺少 PointsNums）不再支持，请重新建模");
 				}
 				else

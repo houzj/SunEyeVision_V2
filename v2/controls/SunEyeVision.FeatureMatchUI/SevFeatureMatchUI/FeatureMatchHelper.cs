@@ -1,5 +1,7 @@
 using System;
+using System.Collections.ObjectModel;
 using SunEyeVision.Data;
+using SunEyeVision.PcUi.ImageView;
 using SunEyeVision.Log;
 
 namespace SunEyeVision.ModuleControl;
@@ -36,5 +38,42 @@ internal static class FeatureMatchHelper
 			DetailedPixelFormat = source.DetailedPixelFormat
 		};
 		LogHelper.Info("模型缩略图叠加层（ROI 蒙版/边缘点）待 ROI 层迁移后补齐，当前仅显示原图");
+	}
+
+	/// <summary>模型大对象深拷贝（原厂同名方法：图像缓冲、模型图、掩膜、模型数据、边缘点）。</summary>
+	public static void DeepCopyModelBigData(FeaturepatMatchDialogDataBase curModelData, FeaturepatMatchDialogDataBase tempData)
+	{
+		if (curModelData == null || tempData == null)
+		{
+			return;
+		}
+		int length = curModelData.CurImageDataA.Height * curModelData.CurImageDataA.Width;
+		tempData.CurImageDataA.ImageBuffer = new byte[length];
+		Buffer.BlockCopy(curModelData.CurImageDataA.ImageBuffer, 0, tempData.CurImageDataA.ImageBuffer, 0, length);
+		if (curModelData.ModelImageData != null)
+		{
+			tempData.ModelImageData = new ImageData();
+			int num = curModelData.ModelImageData.Height * curModelData.ModelImageData.Width * 3;
+			tempData.ModelImageData.ImageBuffer = new byte[num];
+			Buffer.BlockCopy(curModelData.ModelImageData.ImageBuffer, 0, tempData.ModelImageData.ImageBuffer, 0, num);
+			tempData.ModelImageData.Height = curModelData.ModelImageData.Height;
+			tempData.ModelImageData.Width = curModelData.ModelImageData.Width;
+			tempData.ModelImageData.PixelFormat = curModelData.ModelImageData.PixelFormat;
+		}
+		if (curModelData.otherMask != null)
+		{
+			tempData.otherMask = new byte[length];
+			Buffer.BlockCopy(curModelData.otherMask, 0, tempData.otherMask, 0, length);
+		}
+		if (curModelData.ModelData != null)
+		{
+			tempData.ModelData = new byte[curModelData.ModelData.Length];
+			Buffer.BlockCopy(curModelData.ModelData, 0, tempData.ModelData, 0, curModelData.ModelData.Length);
+		}
+		tempData.PointsData = new ObservableCollection<MVBPATMATCH_EDGEPOINT_OUT>();
+		foreach (MVBPATMATCH_EDGEPOINT_OUT point in curModelData.PointsData)
+		{
+			tempData.PointsData.Add(point);
+		}
 	}
 }

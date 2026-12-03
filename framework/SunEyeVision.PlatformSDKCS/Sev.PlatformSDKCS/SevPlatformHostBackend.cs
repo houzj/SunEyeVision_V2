@@ -97,6 +97,50 @@ public interface ISevPlatformHostBackend
 	/// <summary>设置模块「失败时保留上次结果」（原厂 <c>IMVS_KeepModuleLastResult</c>）。</summary>
 	bool TrySetKeepLastResult(uint moduleId, bool keepLast);
 
+	/// <summary>登记动态参数（原厂 <c>IMVS_AddDynamicParam</c>）。</summary>
+	bool TryAddDynamicParam(uint objectId, string name);
+
+	/// <summary>动态参数改名（原厂 <c>IMVS_ModifyDynamicParam</c>）。</summary>
+	bool TryModifyDynamicParam(uint objectId, string oldName, string newName);
+
+	/// <summary>删除动态参数登记（原厂 <c>IMVS_DeleteDynamicParam</c>）。</summary>
+	bool TryDeleteDynamicParam(uint objectId, string name);
+
+	/// <summary>列出对象的动态参数名（原厂 <c>IMVS_GetAllDynamicParam</c>）。</summary>
+	bool TryGetAllDynamicParam(uint objectId, out string[] names);
+
+	/// <summary>登记动态参数来源关系（原厂 <c>IMVS_AddDynamicParamRelation</c>）。</summary>
+	bool TryAddDynamicParamRelation(uint destId, string destName, uint sourceId, string sourceName);
+
+	/// <summary>删除动态参数来源关系（原厂 <c>IMVS_DeleteDynamicParamRelation</c>）。</summary>
+	bool TryDeleteDynamicParamRelation(uint destId, string destName, uint sourceId, string sourceName);
+
+	/// <summary>查目标参数的来源列表（原厂 <c>IMVS_GetDynamicParamRelationByKey</c>），每项 = 源对象ID + 源参数名。</summary>
+	bool TryGetDynamicParamRelations(uint objectId, string name, out IList<KeyValuePair<uint, string>> sources);
+
+	/// <summary>登记组的自定义 IO 声明（原厂 <c>IMVS_SetGroupIO</c>）。</summary>
+	bool TrySetGroupIo(uint groupId, string[] inputNames, string[] outputNames);
+
+	/// <summary>写组 IO 上报模式（原厂 <c>IMVS_SetGroupIOReportMode</c>）。</summary>
+	bool TrySetGroupIoReportMode(uint groupId, uint mode);
+
+	/// <summary>读组 IO 上报模式（原厂 <c>IMVS_GetGroupIOReportMode</c>）。</summary>
+	bool TryGetGroupIoReportMode(uint groupId, out uint mode);
+
+	/// <summary>
+	/// 取流程最近一次执行的失败模块列表（原厂 <c>IMVS_GetModuErrorInfoList</c>）。
+	/// 每项：模块 ID、错误码、模块名、显示名。
+	/// </summary>
+	bool TryGetModuleErrors(uint processId,
+		out IList<(uint ModuleId, int ErrorCode, string ModuleName, string DisplayName)> errors);
+
+	/// <summary>登记/撤销自定义输出订阅（原厂 <c>IMVS_SetCustomOutputSubscribeInfo</c>，ifDelete 非 0 为撤销）。</summary>
+	bool TrySetCustomOutputSubscription(uint processId, int outputType, string inputName,
+		uint publishModuleId, string outputName, int ifDelete);
+
+	/// <summary>清空流程的自定义输出订阅（原厂 <c>IMVS_ClearCustomOutputInfo</c>）。</summary>
+	bool TryClearCustomOutputs(uint processId);
+
 	/// <summary>填充对象的第一层节点树（IMVS_NODE_TREE_INFO）。</summary>
 	bool TryFillFirstLayerTree(uint objectId, uint objectType, IntPtr buffer);
 

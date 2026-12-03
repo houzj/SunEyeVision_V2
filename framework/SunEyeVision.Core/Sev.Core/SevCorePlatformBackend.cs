@@ -291,6 +291,113 @@ internal sealed class SevCorePlatformBackend : ISevPlatformHostBackend
 		return true;
 	}
 
+	/// <summary>登记动态参数（原厂 IMVS_AddDynamicParam）。</summary>
+	public bool TryAddDynamicParam(uint objectId, string name)
+	{
+		return SevDynamicParamStore.Add(objectId, name);
+	}
+
+	/// <summary>动态参数改名（原厂 IMVS_ModifyDynamicParam）。</summary>
+	public bool TryModifyDynamicParam(uint objectId, string oldName, string newName)
+	{
+		return SevDynamicParamStore.Modify(objectId, oldName, newName);
+	}
+
+	/// <summary>删除动态参数登记（原厂 IMVS_DeleteDynamicParam）。</summary>
+	public bool TryDeleteDynamicParam(uint objectId, string name)
+	{
+		return SevDynamicParamStore.Delete(objectId, name);
+	}
+
+	/// <summary>列出对象的动态参数名（原厂 IMVS_GetAllDynamicParam）。</summary>
+	public bool TryGetAllDynamicParam(uint objectId, out string[] names)
+	{
+		names = SevDynamicParamStore.GetAll(objectId);
+		return true;
+	}
+
+	/// <summary>登记动态参数来源关系（原厂 IMVS_AddDynamicParamRelation）。</summary>
+	public bool TryAddDynamicParamRelation(uint destId, string destName, uint sourceId, string sourceName)
+	{
+		return SevDynamicParamStore.AddRelation(destId, destName, sourceId, sourceName);
+	}
+
+	/// <summary>删除动态参数来源关系（原厂 IMVS_DeleteDynamicParamRelation）。</summary>
+	public bool TryDeleteDynamicParamRelation(uint destId, string destName, uint sourceId, string sourceName)
+	{
+		return SevDynamicParamStore.DeleteRelation(destId, destName, sourceId, sourceName);
+	}
+
+	/// <summary>查目标参数的来源列表（原厂 IMVS_GetDynamicParamRelationByKey）。</summary>
+	public bool TryGetDynamicParamRelations(uint objectId, string name, out IList<KeyValuePair<uint, string>> sources)
+	{
+		IList<SevDynamicParamStore.Relation> relations = SevDynamicParamStore.GetRelations(objectId, name);
+		List<KeyValuePair<uint, string>> list = new List<KeyValuePair<uint, string>>(relations.Count);
+		foreach (SevDynamicParamStore.Relation relation in relations)
+		{
+			list.Add(new KeyValuePair<uint, string>(relation.SourceId, relation.SourceName));
+		}
+		sources = list;
+		return true;
+	}
+
+	/// <summary>登记组的自定义 IO 声明（原厂 IMVS_SetGroupIO）。</summary>
+	public bool TrySetGroupIo(uint groupId, string[] inputNames, string[] outputNames)
+	{
+		if (groupId == 0u)
+		{
+			return false;
+		}
+		SevPlatformStateStore.SetGroupIo(groupId, inputNames, outputNames);
+		return true;
+	}
+
+	/// <summary>写组 IO 上报模式（原厂 IMVS_SetGroupIOReportMode）。</summary>
+	public bool TrySetGroupIoReportMode(uint groupId, uint mode)
+	{
+		if (groupId == 0u)
+		{
+			return false;
+		}
+		SevPlatformStateStore.SetGroupIoReportMode(groupId, mode);
+		return true;
+	}
+
+	/// <summary>读组 IO 上报模式（原厂 IMVS_GetGroupIOReportMode）。</summary>
+	public bool TryGetGroupIoReportMode(uint groupId, out uint mode)
+	{
+		return SevPlatformStateStore.TryGetGroupIoReportMode(groupId, out mode);
+	}
+
+	/// <summary>流程最近一次执行的失败模块列表（原厂 IMVS_GetModuErrorInfoList）。</summary>
+	public bool TryGetModuleErrors(uint processId,
+		out IList<(uint ModuleId, int ErrorCode, string ModuleName, string DisplayName)> errors)
+	{
+		IList<SevModuleErrorLog.Entry> entries = SevModuleErrorLog.Get(processId);
+		List<(uint, int, string, string)> list = new List<(uint, int, string, string)>(entries.Count);
+		foreach (SevModuleErrorLog.Entry entry in entries)
+		{
+			list.Add((entry.ModuleId, entry.ErrorCode, entry.ModuleName, entry.DisplayName));
+		}
+		errors = list;
+		return true;
+	}
+
+	/// <summary>登记/撤销自定义输出订阅（原厂 IMVS_SetCustomOutputSubscribeInfo）。</summary>
+	public bool TrySetCustomOutputSubscription(uint processId, int outputType, string inputName,
+		uint publishModuleId, string outputName, int ifDelete)
+	{
+		return SevPlatformStateStore.SetCustomOutputSubscription(processId, outputType, inputName,
+			publishModuleId, outputName, ifDelete);
+	}
+
+	/// <summary>清空流程的自定义输出订阅（原厂 IMVS_ClearCustomOutputInfo）。</summary>
+	public bool TryClearCustomOutputs(uint processId)
+	{
+		SevPlatformStateStore.ClearCustomOutputs(processId);
+		return true;
+	}
+
 	public bool TryFillExecutableProcessList(IntPtr buffer)
 	{
 		SevSolution solution = SevSolution.Instance;

@@ -62,6 +62,8 @@ internal static class SevExecutionEngine
 
 		// 执行计数是「流程内」递增（原厂 nExecuteCount 随流程回传），不是跨流程共享的序号。
 		executeCount = set.ExecuteCount + 1;
+		// 每轮开始清空该流程的失败记录：GetModuErrorInfoList 语义是「最近一次执行」的失败项。
+		SevModuleErrorLog.ClearProcess(processId);
 		RunContext context = new RunContext
 		{
 			ExecuteCount = executeCount,
@@ -259,7 +261,15 @@ internal static class SevExecutionEngine
 		// 保留上次结果：失败轮不覆盖结果缓存、不推送结果回调，但状态与耗时照常上报。
 		if (!ok && module.KeepLastResult)
 		{
+			// 失败记录仍要落，否则「上次失败原因」在启用保留结果时永远查不到。
+			SevModuleErrorLog.Record(processId, module.ID, module.StrModuleName, module.Name,
+				SevModuleErrorLog.GenericFailureCode);
 			return;
+		}
+		if (!ok)
+		{
+			SevModuleErrorLog.Record(processId, module.ID, module.StrModuleName, module.Name,
+				SevModuleErrorLog.GenericFailureCode);
 		}
 
 		// 原厂由服务端回传结果列表（CModuleRstCache::AddModuleRstCache → 客户端 Query 取回）。

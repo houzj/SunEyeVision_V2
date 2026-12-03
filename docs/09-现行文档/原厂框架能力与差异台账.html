@@ -1165,6 +1165,7 @@ ROIControlBase.CompleteDraw(circleCaliperROI, rOIItemsPage);</code></pre>
 <p>本节只回答一件事：<b>原厂那层“平台统一能力”，我方还缺哪些件</b>。按用户 2026-12-03 决定，这些件由补平台能力的另一条分支承接，设备网关与通信模块归 C 线（菜单/工具栏线）自行落地，双方不交叉改同一层。每条都写明原厂承载物、我方现状与缺了会怎样，不写没有证据的推断。</p>
 
 <h3>13.1 原厂平台能力由谁承载（已实测，非推断）</h3>
+<p><b>独立交接版</b>：<code>docs/collaboration/handoff/2026/12/交接-平台能力缺口清单-20261203-225134.html</code>——内容与本节一致，另含每条的做法建议、验收口径、禁区和未取证清单，可直接转给承接平台能力的分支。</p>
 <ul>
   <li><b>客户接口层</b>：<code>Applications\PublicFile\x64\iMVS-6000PlatformSDK.dll</code>（13,422,592 B，715 导出）；托管壳 <code>VM.PlatformSDKCS</code> 的 <code>ServerSDKAPI</code> 逐方法只做 P/Invoke 转发（<code>decompiled/Managed/VM.PlatformSDKCS.Project/VM.PlatformSDKCS/ServerSDKAPI.cs</code>），本身不含语义。</li>
   <li><b>平台引擎</b>：<code>Applications\Server\PlatformManager.dll</code>（9,263,104 B，原生）。同目录 <code>PlugAuthorization.dll</code>、<code>PlugMonitorResource.dll</code>、<code>PCIEMQComm.dll</code>、<code>SMQComm.dll</code> 属平台级伴随库。</li>

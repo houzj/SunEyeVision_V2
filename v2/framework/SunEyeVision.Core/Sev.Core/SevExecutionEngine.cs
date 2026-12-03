@@ -93,7 +93,14 @@ internal static class SevExecutionEngine
 		module.PublishFrameworkOutput("ModuRunTime", new object[] { elapsed });
 	}
 
-	/// <summary>执行单个模块；返回 false 表示对象图里没有该模块。</summary>
+	/// <summary>
+	/// 执行单个模块（参数页「执行」按钮的通道：BottomCommand.SelfExcuteModule → VmModule.Run → SelfRun）。
+	///
+	/// 原厂由服务端完成执行并回传结果，服务端职责包含：递增执行次数、回传模块状态（节点状态条 + 模块耗时）、
+	/// 记录执行历史、执行结束后回调订阅方（连续执行靠该回调推进）。
+	/// 这里按同一序列补齐，缺任一步都会表现为「点了执行但界面无反应/连续执行卡住」。
+	/// 返回 false 表示对象图里没有该模块。
+	/// </summary>
 	internal static bool ExecuteSingleModule(uint moduleId)
 	{
 		SevSolution solution = SevSolution.Instance;
@@ -106,8 +113,31 @@ internal static class SevExecutionEngine
 		{
 			return false;
 		}
-		module.ExecuteModule();
-		return true;
+
+		_executeCount++;
+		module.ExecuteCount = _executeCount;
+		uint executeCount = _executeCount;
+		Stopwatch watch = Stopwatch.StartNew();
+		try
+		{
+			module.ExecuteModule();
+			watch.Stop();
+			ReportModuleState(module, true, watch.Elapsed.TotalMilliseconds);
+			module.RecordExecution();
+			return true;
+		}
+		catch (Exception ex)
+		{
+			watch.Stop();
+			ReportModuleState(module, false, watch.Elapsed.TotalMilliseconds);
+			LogHelper.Error($"模块执行失败:{module.Name}({module.ID}) {ex.Message} | {ex.StackTrace}");
+			throw;
+		}
+		finally
+		{
+			// 原厂服务端每次执行结束都会回调订阅方；参数页连续执行等这个回调才会继续下一轮。
+			module.OnModuleResultCallBack(null, executeCount);
+		}
 	}
 
 	/// <summary>

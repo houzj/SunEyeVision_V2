@@ -154,6 +154,12 @@ public class SevModule : SevFrameTreeBase, ISevModule, ISevFrameBase, IParent, I
 	/// </summary>
 	public ModuResultMemoryTypeEnum ModuResultMemType = ModuResultMemoryTypeEnum.Memory_Deep_Copy;
 
+	/// <summary>
+	/// 保留上次结果：为 true 时，本轮执行失败不覆盖结果缓存、也不推送回调（原厂 IMVS_KeepModuleLastResult）。
+	/// 节点状态条与耗时仍然照常上报，只有「结果内容」保持不变。
+	/// </summary>
+	public bool KeepLastResult { get; set; }
+
 	private int SyncBindingFlag = 0;
 
 	private int MaxConnecion { get; set; } = int.MaxValue;

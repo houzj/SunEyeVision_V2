@@ -94,6 +94,9 @@ public interface ISevPlatformHostBackend
 	/// </summary>
 	IList<KeyValuePair<string, byte[]>> GetUiParams(uint objectId);
 
+	/// <summary>设置模块「失败时保留上次结果」（原厂 <c>IMVS_KeepModuleLastResult</c>）。</summary>
+	bool TrySetKeepLastResult(uint moduleId, bool keepLast);
+
 	/// <summary>填充对象的第一层节点树（IMVS_NODE_TREE_INFO）。</summary>
 	bool TryFillFirstLayerTree(uint objectId, uint objectType, IntPtr buffer);
 

@@ -279,6 +279,18 @@ internal sealed class SevCorePlatformBackend : ISevPlatformHostBackend
 		return list;
 	}
 
+	/// <summary>设置模块「失败时保留上次结果」（原厂 IMVS_KeepModuleLastResult）。</summary>
+	public bool TrySetKeepLastResult(uint moduleId, bool keepLast)
+	{
+		SevSolution solution = SevSolution.Instance;
+		if (solution?.AllModules == null || !solution.AllModules.TryGetValue(moduleId, out SevModule module) || module == null)
+		{
+			return false;
+		}
+		module.KeepLastResult = keepLast;
+		return true;
+	}
+
 	public bool TryFillExecutableProcessList(IntPtr buffer)
 	{
 		SevSolution solution = SevSolution.Instance;

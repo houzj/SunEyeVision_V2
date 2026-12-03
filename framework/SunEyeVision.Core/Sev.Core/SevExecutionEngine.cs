@@ -256,6 +256,12 @@ internal static class SevExecutionEngine
 		module.PublishFrameworkOutput("ModuStatus", new object[] { ok ? 1 : 0 });
 		module.PublishFrameworkOutput("ModuRunTime", new object[] { elapsed });
 
+		// 保留上次结果：失败轮不覆盖结果缓存、不推送结果回调，但状态与耗时照常上报。
+		if (!ok && module.KeepLastResult)
+		{
+			return;
+		}
+
 		// 原厂由服务端回传结果列表（CModuleRstCache::AddModuleRstCache → 客户端 Query 取回）。
 		// 这里把本轮端口值快照写进结果缓存，客户端查询路径（IMVS_QueryModuleHistoryResult）
 		// 就能拿到与原厂同形状的 IMVS_MODULE_RESULT_INFO_LIST_EX_Data。

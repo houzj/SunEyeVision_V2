@@ -9,9 +9,10 @@
   3. `NativeMethods` 9 个 throw 改转发：`SetInputInt/Float/String/Image`、`CopyModuleParam`、`CopyModuleAlgParam`、`SetDefaultParamList`、`GetUIParamValueByObject`、`FuzzyQueryUIParamValue`。
   4. `SevCorePlatformBackend` 按对象图实现：输入写 `SevModule.Inputs` 叶子端口（`int?[]`/`float?[]`/`IMVS_MODULE_STRING_VALUE_EX[]`/`ImageData`），名字先按原样再按去 `%` 壳名找端口；复制参数 = `ParamValues`+`ParamBinary`(+`UIParams`)，**始终跳过 `GUID`**（模块身份）；重置 = 清 `ParamValues`（本方案默认值由工具读取时回落，参数表只存用户改过的值）。
   5. `SevExecutionEngine` 在调用 `ExecuteModule` 前把模块输入端口集合的执行次数对齐本轮次数：`SevIO.GetValue` 会把“次数不等于当前执行”的值判过期返回 null，主机写在执行前的常量输入（继承 ROI、掩膜等）原本会被丢弃。
-- 构建：`SunEyeVision.PlatformSDKCS` 0 警告 0 错误；`SunEyeVision.Core` 0 警告 0 错误。按验证成本纪律未跑全量、未跑测试。
-- 未验证：本轮**未启动程序**。人工验收项：①参数页画/改 ROI（矩形、环形、屏蔽多边形）不报错，执行时按新 ROI 生效 ②设置掩膜图像不报错、执行时掩膜生效 ③复制组/复制模块后参数与注释、索引、位置一并带过去 ④参数页「重置算法参数」后参数回落默认且已画 ROI 仍在 ⑤组加载时注释/索引/位置不丢（`FuzzyQueryUIParamValue`）。
-- 未做（登记，见台账第五之二节与第六节）：`SetInputPointset`/`SetInputBytes`（仅死路径 `DynamicInput` 调用）、`SetParamList`（`GetParamList` 恒空 + `SetAllParams` 以 `nParamNum!=0` 为门，永不触发）、`SetParamValueForImageSource`、`ModifyModuleSubInputName`、`GetModuErrorInfoList`（无调用者，且需新增「上次执行失败记录」模型）保留 throw；**输入端口的值目前不随方案存盘**（`SevSolutionFileStore` 只存参数/二进制/界面参数），保存重开后继承 ROI 与掩膜会丢，补法需加 `ModuleNode` 输入值字段 + IO 值存盘格式 + `SchemaVersion` 递增与迁移器，另立一批。
+  6. 输入端口值随方案存盘：`SevSolutionFileStore` 增 `ModuleNode.InputValues`，`SchemaVersion` 4→5（1–4 版按「无常量输入」读入）；只存无连线来源的叶子输入，数值/字符串存文本、图像存「宽高 + 像素格式 + 像素 base64」，点集/内存块类端口不存（无回读格式）。
+- 构建：`SunEyeVision.PlatformSDKCS` 0 警告 0 错误；`SunEyeVision.Core` 0 警告 0 错误；`SunEyeVision.Host` 0 错误（28 个既有警告，均在 `FeatureMatchUI`/`Halcon`）。按验证成本纪律未跑全量、未跑测试。
+- 未验证：本轮**未启动程序**。人工验收项：①参数页画/改 ROI（矩形、环形、屏蔽多边形）不报错，执行时按新 ROI 生效 ②设置掩膜图像不报错、执行时掩膜生效 ③复制组/复制模块后参数与注释、索引、位置一并带过去 ④参数页「重置算法参数」后参数回落默认且已画 ROI 仍在 ⑤组加载时注释/索引/位置不丢（`FuzzyQueryUIParamValue`）⑥继承 ROI / 掩膜设置保存后重开方案仍在（`SchemaVersion` 5）。
+- 未做（登记，见台账第五之二节与第六节）：`SetInputPointset`/`SetInputBytes`（仅死路径 `DynamicInput` 调用）、`SetParamList`（`GetParamList` 恒空 + `SetAllParams` 以 `nParamNum!=0` 为门，永不触发）、`SetParamValueForImageSource`、`ModifyModuleSubInputName`、`GetModuErrorInfoList`（无调用者，且需新增「上次执行失败记录」模型）保留 throw；点集/内存块类输入端口的载荷不随方案存盘（无定义过的回读格式）。
 
 **2026-12-03 C 线（`feature/parallel-dev`）：B1 客户端协议取证 + 流程参数/等待时间/IO/删除五族接线**：
 

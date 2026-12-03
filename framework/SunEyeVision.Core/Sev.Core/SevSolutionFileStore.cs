@@ -1,10 +1,13 @@
 ﻿using System;
+using System.Collections;
 using System.Collections.Generic;
+using System.Globalization;
 using System.IO;
 using System.IO.Compression;
 using System.Linq;
 using System.Text;
 using System.Text.Json;
+using SunEyeVision.Data;
 using SunEyeVision.PlatformSDKCS;
 
 namespace SunEyeVision.Core;
@@ -30,14 +33,16 @@ namespace SunEyeVision.Core;
 ///   - SchemaVersion 4：流程节点新增 StopWhenNg / WaitTime（原厂服务端按流程保存的 NG 停止动作与
 ///     执行等待时间，见 <c>IMVS_SetProcRunParam</c> 标志位 4/8）。1–3 版文件没有这两个字段，
 ///     按「不停止 / 0 毫秒」读入，仍可打开。
+///   - SchemaVersion 5：模块节点新增 InputValues（输入端口上的常量值，原厂由服务端保存）。
+///     1–4 版文件没有该字段，按「无常量输入」读入，仍可打开。
 ///   - 标定数据、模板图片等二进制大对象暂不写入方案文件（原厂由服务端单独管理），
 ///     需要时再按同一容器加条目，不改变 JSON 结构。
 /// </summary>
 internal static class SevSolutionFileStore
 {
-	public const int SchemaVersion = 4;
+	public const int SchemaVersion = 5;
 
-	/// <summary>仍可读入的最低格式版本（v1 无 GlobalModules 分区、v2 无模块禁用位、v3 无流程运行参数）。</summary>
+	/// <summary>仍可读入的最低格式版本（v1 无 GlobalModules 分区、v2 无模块禁用位、v3 无流程运行参数、v4 无输入端口常量）。</summary>
 	public const int MinSupportedSchemaVersion = 1;
 
 	private const string EntryName = "solution.json";
@@ -91,7 +96,38 @@ internal static class SevSolutionFileStore
 
 		public Dictionary<string, string> UiParams { get; set; } = new Dictionary<string, string>();
 
+		/// <summary>
+		/// 模块输入端口上的常量值（端口名 → 值）。
+		///
+		/// 原厂这些值由服务端保存（<c>IMVS_SetInputInt/Float/String/Image</c> 写服务端状态），
+		/// 本产品输入端口自身就是唯一状态，因此随模块一起存盘；只存「没有连线来源」的叶子输入
+		/// （<c>RelateIO</c> 为空的端口），有来源的输入由连线/订阅决定，存下来会变成第二份真源。
+		/// </summary>
+		public Dictionary<string, InputValueNode> InputValues { get; set; } = new Dictionary<string, InputValueNode>();
+
 		public List<ModuleNode> Children { get; set; } = new List<ModuleNode>();
+	}
+
+	/// <summary>
+	/// 输入端口常量值的存盘形态。按端口类型分四类：数值（<c>Values</c> 存不变文化文本）、
+	/// 字符串（同样存文本）、图像（宽高 + 像素格式 + 像素 base64）。点集/内存块类端口不存盘
+	/// （其载荷是执行期内存引用，没有定义过可回读的字节格式）。
+	/// </summary>
+	internal sealed class InputValueNode
+	{
+		/// <summary>值类型：int / float / double / string / image。</summary>
+		public string Kind { get; set; }
+
+		public List<string> Values { get; set; } = new List<string>();
+
+		public string Data { get; set; }
+
+		public int Width { get; set; }
+
+		public int Height { get; set; }
+
+		/// <summary>像素格式（gray8 / rgb24 / rgb24_p3，与 ImageData 构造参数同一口径）。</summary>
+		public string Format { get; set; }
 	}
 
 	/// <summary>写方案文件。失败直接抛出，由 SevSolution.Export 的既有错误处理呈现给用户。</summary>
@@ -286,6 +322,7 @@ internal static class SevSolutionFileStore
 		{
 			node.UiParams[pair3.Key] = Convert.ToBase64String(pair3.Value ?? Array.Empty<byte>());
 		}
+		CaptureInputValues(module, node);
 		if (module is SevModuleSet set)
 		{
 			foreach (SevModule child in set.Modules)
@@ -319,6 +356,7 @@ internal static class SevSolutionFileStore
 		{
 			module.UIParams[pair3.Key] = Convert.FromBase64String(pair3.Value);
 		}
+		RestoreInputValues(module, node);
 		if (!(module is SevModuleSet set))
 		{
 			return;
@@ -354,5 +392,224 @@ internal static class SevSolutionFileStore
 	{
 		solution.Modules.Clear();
 		solution.AllModules.Clear();
+	}
+
+	/// <summary>
+	/// 采集常量输入：只取没有连线来源（<c>RelateIO</c> 为空）且已有值的叶子端口。
+	/// 有来源的输入值是执行期由上游端口带过来的，存进方案会变成第二份真源。
+	/// </summary>
+	private static void CaptureInputValues(SevModule module, ModuleNode node)
+	{
+		SevIOCollection inputs = module.Inputs;
+		if (inputs == null || inputs.Count == 0)
+		{
+			return;
+		}
+		foreach (SevIO io in inputs.GetAllLeafIO())
+		{
+			if (io.RelateIO != null || io._value == null || string.IsNullOrEmpty(io.TypeName))
+			{
+				continue;
+			}
+			InputValueNode value = CaptureInputValue(io);
+			if (value != null)
+			{
+				node.InputValues[io.Name] = value;
+			}
+		}
+	}
+
+	private static InputValueNode CaptureInputValue(SevIO io)
+	{
+		switch (io.TypeName.ToLowerInvariant())
+		{
+		case "int":
+			return CaptureNumbers(io, "int", (object item) => Convert.ToInt32(item).ToString(CultureInfo.InvariantCulture));
+		case "float":
+			return CaptureNumbers(io, "float", (object item) => Convert.ToSingle(item).ToString("R", CultureInfo.InvariantCulture));
+		case "double":
+			return CaptureNumbers(io, "double", (object item) => Convert.ToDouble(item).ToString("R", CultureInfo.InvariantCulture));
+		case "string":
+			return CaptureStrings(io);
+		case "image":
+			return CaptureImage(io);
+		default:
+			// 点集/内存块类端口的载荷是执行期内存引用，没有定义过可回读的字节格式，不存盘。
+			return null;
+		}
+	}
+
+	private static InputValueNode CaptureNumbers(SevIO io, string kind, Func<object, string> format)
+	{
+		if (!(io._value is Array array) || array.Length == 0)
+		{
+			return null;
+		}
+		InputValueNode node = new InputValueNode
+		{
+			Kind = kind
+		};
+		for (int i = 0; i < array.Length; i++)
+		{
+			object item = array.GetValue(i);
+			if (item == null)
+			{
+				// 空值不落盘：半截数值表读回来会改变端口的值个数，宁可整项不存（该端口回到未写入状态）。
+				return null;
+			}
+			node.Values.Add(format(item));
+		}
+		return node;
+	}
+
+	private static InputValueNode CaptureStrings(SevIO io)
+	{
+		if (!(io._value is Array array) || array.Length == 0)
+		{
+			return null;
+		}
+		InputValueNode node = new InputValueNode
+		{
+			Kind = "string"
+		};
+		for (int i = 0; i < array.Length; i++)
+		{
+			if (!(array.GetValue(i) is ImvsSdkDefine.IMVS_MODULE_STRING_VALUE_EX item))
+			{
+				return null;
+			}
+			node.Values.Add(item.strValue ?? string.Empty);
+		}
+		return node;
+	}
+
+	private static InputValueNode CaptureImage(SevIO io)
+	{
+		if (!(io._value is Array array) || array.Length == 0)
+		{
+			return null;
+		}
+		ImageData image = array.GetValue(0) as ImageData;
+		if (image?.ImageBuffer == null)
+		{
+			return null;
+		}
+		string format;
+		switch (image.DetailedPixelFormat)
+		{
+		case 17301505:
+			format = "gray8";
+			break;
+		case 35127316:
+			format = "rgb24";
+			break;
+		case 35127329:
+			format = "rgb24_p3";
+			break;
+		default:
+			return null;
+		}
+		return new InputValueNode
+		{
+			Kind = "image",
+			Width = image.Width,
+			Height = image.Height,
+			Format = format,
+			Data = Convert.ToBase64String(image.ImageBuffer)
+		};
+	}
+
+	/// <summary>
+	/// 恢复常量输入：按端口名找回同一叶子端口再写值。
+	/// 模块包升级后端口可能改名或消失，对不上的端口跳过——旧方案仍要能打开。
+	/// </summary>
+	private static void RestoreInputValues(SevModule module, ModuleNode node)
+	{
+		if (node.InputValues == null || node.InputValues.Count == 0)
+		{
+			return;
+		}
+		SevIOCollection inputs = module.Inputs;
+		if (inputs == null)
+		{
+			return;
+		}
+		foreach (KeyValuePair<string, InputValueNode> pair in node.InputValues)
+		{
+			if (pair.Value == null)
+			{
+				continue;
+			}
+			SevIO io = inputs.GetLeafIO(pair.Key);
+			if (io == null)
+			{
+				continue;
+			}
+			IEnumerable value = BuildInputValue(pair.Value);
+			if (value == null)
+			{
+				continue;
+			}
+			io.Value = value;
+			io.ExecuteCount = module.ExecuteCount;
+		}
+	}
+
+	private static IEnumerable BuildInputValue(InputValueNode node)
+	{
+		switch (node.Kind)
+		{
+		case "int":
+		{
+			int?[] values = new int?[node.Values.Count];
+			for (int i = 0; i < values.Length; i++)
+			{
+				values[i] = int.Parse(node.Values[i], CultureInfo.InvariantCulture);
+			}
+			return values;
+		}
+		case "float":
+		{
+			float?[] values = new float?[node.Values.Count];
+			for (int i = 0; i < values.Length; i++)
+			{
+				values[i] = float.Parse(node.Values[i], CultureInfo.InvariantCulture);
+			}
+			return values;
+		}
+		case "double":
+		{
+			double?[] values = new double?[node.Values.Count];
+			for (int i = 0; i < values.Length; i++)
+			{
+				values[i] = double.Parse(node.Values[i], CultureInfo.InvariantCulture);
+			}
+			return values;
+		}
+		case "string":
+		{
+			ImvsSdkDefine.IMVS_MODULE_STRING_VALUE_EX[] values =
+				new ImvsSdkDefine.IMVS_MODULE_STRING_VALUE_EX[node.Values.Count];
+			for (int i = 0; i < values.Length; i++)
+			{
+				values[i] = new ImvsSdkDefine.IMVS_MODULE_STRING_VALUE_EX
+				{
+					strValue = node.Values[i]
+				};
+			}
+			return values;
+		}
+		case "image":
+		{
+			if (node.Data == null || node.Width <= 0 || node.Height <= 0 || string.IsNullOrEmpty(node.Format))
+			{
+				return null;
+			}
+			ImageData image = new ImageData(node.Width, node.Height, Convert.FromBase64String(node.Data), node.Format);
+			return new object[1] { image };
+		}
+		default:
+			return null;
+		}
 	}
 }

@@ -5,23 +5,23 @@ using SunEyeVision.Core;
 using SunEyeVision.Data;
 using SunEyeVision.PlatformSDKCS;
 
-namespace SunEyeVision.Tool.Binary;
+namespace SunEyeVision.Tool.ImageBinarization;
 
 /// <summary>
 /// 图像二值化模块（原厂 ImageProcessing/IMVSBinaryModu）。
 ///
-/// 端口与参数声明沿用原厂（包内 Binary.xml / BinaryAlgorithm.xml / BinaryAlgorithmTab.xml / BinaryDisplay.xml）。
+/// 端口与参数声明沿用原厂（包内 ImageBinarization.xml / ImageBinarizationAlgorithm.xml / ImageBinarizationAlgorithmTab.xml / ImageBinarizationDisplay.xml）。
 /// 执行链：输入图像 + ROI → 五种二值化之一 → 输出图像/掩膜 + 检测区结果。
 /// 未迁移的输入（扇环 ROI、夹具修正、屏蔽多边形）在连接时会明确报错，不静默忽略。
 /// </summary>
-public class BinaryModule : SevModule
+public class ImageBinarizationModule : SevModule
 {
 	private const int Mono8PixelFormat = 17301505;
 
-	private BinaryParam _param;
+	private ImageBinarizationParam _param;
 
-	public BinaryModule(object param, string typeName = null)
-		: base(param, typeName ?? "Binary")
+	public ImageBinarizationModule(object param, string typeName = null)
+		: base(param, typeName ?? "ImageBinarization")
 	{
 	}
 
@@ -31,7 +31,7 @@ public class BinaryModule : SevModule
 	/// </summary>
 	protected override void OnModuleCreated()
 	{
-		BinaryParam binaryParam = EnsureParam();
+		ImageBinarizationParam binaryParam = EnsureParam();
 		if (!HasBinaryParam(binaryParam.RoiManager.RoiName))
 		{
 			binaryParam.RoiManager.SetDrawRoi();
@@ -42,11 +42,11 @@ public class BinaryModule : SevModule
 		}
 	}
 
-	private BinaryParam EnsureParam()
+	private ImageBinarizationParam EnsureParam()
 	{
 		if (_param == null)
 		{
-			_param = new BinaryParam(ID);
+			_param = new ImageBinarizationParam(ID);
 		}
 		return _param;
 	}
@@ -67,7 +67,7 @@ public class BinaryModule : SevModule
 		RoiSelection roi = ReadRoi(image);
 		ImageData mask = Inputs["InMask"]?.GetValue(ExecuteCount, 0) as ImageData;
 
-		BinaryOutput output = BinaryAlgorithm.Run(image, options, roi, mask);
+		BinaryOutput output = ImageBinarizationAlgorithm.Run(image, options, roi, mask);
 
 		PublishImage("OutputImage", "OutImage", output.Image);
 		PublishImage("OutputMask", "OutMask", output.Mask);
@@ -147,7 +147,7 @@ public class BinaryModule : SevModule
 			}
 		}
 
-		BinaryParam param = EnsureParam();
+		ImageBinarizationParam param = EnsureParam();
 		RoiType roiType = param.RoiManager.GetRoiType();
 		if (roiType == RoiType.ROI_TYPE_BOX
 			&& param.RoiManager.TryGetDrawBox((uint)image.Width, (uint)image.Height, out RectBox box))
@@ -200,7 +200,7 @@ public class BinaryModule : SevModule
 		string text = Params[key];
 		if (string.IsNullOrWhiteSpace(text))
 		{
-			throw new InvalidOperationException($"二值化缺少参数 {key}（检查 BinaryAlgorithm.xml 声明）");
+			throw new InvalidOperationException($"二值化缺少参数 {key}（检查 ImageBinarizationAlgorithm.xml 声明）");
 		}
 		return double.Parse(text, CultureInfo.InvariantCulture);
 	}

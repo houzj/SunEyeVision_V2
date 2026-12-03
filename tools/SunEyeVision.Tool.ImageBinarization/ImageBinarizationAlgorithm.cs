@@ -4,7 +4,7 @@ using System.Windows.Media;
 using HalconDotNet;
 using SunEyeVision.Data;
 
-namespace SunEyeVision.Tool.Binary;
+namespace SunEyeVision.Tool.ImageBinarization;
 
 /// <summary>二值化参数快照（一次执行内不变，避免执行中途被界面改动影响）。</summary>
 internal sealed class BinaryOptions
@@ -49,10 +49,10 @@ internal struct RoiSelection
 /// 图像二值化算法（HALCON 链路，不经 CvEngine）。
 ///
 /// 原厂由原生 IMVSBinaryModu.dll 完成，本类按原厂参数语义实现五种二值化方式。
-/// 参数名与取值范围来自 ImageBinaryParam（docs/07-工具逆向/decompiled/Managed/Binary/Cs）。
+/// 参数名与取值范围来自 ImageImageBinarizationParam（docs/07-工具逆向/decompiled/Managed/Binary/Cs）。
 /// 无同图黄金样例，算法等价未确认项见差异清单。
 /// </summary>
-internal static class BinaryAlgorithm
+internal static class ImageBinarizationAlgorithm
 {
 	private const uint Mono8PixelFormat = 17301505u;
 

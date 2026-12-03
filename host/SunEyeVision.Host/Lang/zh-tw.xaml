@@ -3571,6 +3571,7 @@
   <sys:String x:Key="Changable Type">可變類型</sys:String>
   <sys:String x:Key="Aequilatus Type">等寬類型</sys:String>
   <sys:String x:Key="Binary Ratio">二值化系數</sys:String>
+  <sys:String x:Key="ImageBinarization">圖像二值化</sys:String>
   <sys:String x:Key="Binary">二進制</sys:String>
   <sys:String x:Key="Accept Threshold">合格閾值</sys:String>
   <sys:String x:Key="Dis Thre from cluster to baseline">團塊到基線距離閾值</sys:String>

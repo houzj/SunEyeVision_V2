@@ -8,7 +8,7 @@
 - C 线（`feature/parallel-dev`）：菜单栏/工具栏实际能力迁移，范围 `host/SunEyeVision.Host/AppMainWindow/**`、`host/SunEyeVision.HostShell/Main.AppMainWindow/**`、`host/SunEyeVision.Host/resources/ToolBar/**`
 - 技能《视觉工具构建》已按当前实现全量重写（旧 `ToolDebugControlBase`/`ParamValue<T>`/`src/Plugin.Wpf` 契约 7 份参考删除）：新增事实源 `references/00-tool-anatomy.md`（五件套 + 真实契约带行号）、通用参考 01–06、**07 框架共享能力地图**（执行/端口/参数/ROI/持久化/重做/日志/错误码/多语言 + 实现状态）、**08 错误台账**（证据/构建/执行/算法/协作五段，症状→根因→一次性查法）、分类卡 `references/categories/`（7 类）、自我迭代协议 `09-evolution.md`（含成熟度指标）、代码模板 `templates/`
 - 验收改为四级：**L0 开工前预检**（错误台账 + L0 清单 + 框架能力）→ L1 构建（分支闭口）→ L2 静态一致性 → L3 用户统一安排的实机；同一坑第二次出现固化为检查项，第三次改为脚本/硬门槛
-- A 线进度：二值化 `Binary` 已落地（`tools/SunEyeVision.Tool.Binary` + `modules/ImageProcessing/Binary`；工具/宿主 Release 0 错误，L2 通过；实机未验）；差异清单见 `acceptance/二值化Binary工具迁移差异清单-20261203-133356.md`
+- A 线进度：图像二值化 `ImageBinarization` 已落地（`tools/SunEyeVision.Tool.ImageBinarization` + `modules/ImageProcessing/ImageBinarization`；工具/宿主 Release 0 错误，L2 通过；实机未验）；差异清单见 `acceptance/二值化Binary工具迁移差异清单-20261203-133356.md`
 - 工具线节奏（2026-12-03 用户要求）：一个工具完整闭口（构建 + 静态 + 差异清单 + 技能回填）后**通知用户人工验收，验收通过再开下一个工具**
 - 未验证：技能为静态取证（原厂模块目录 + 当前代码），L3 实机未做；分类卡"待回填"项随代表工具迁移补齐
 

@@ -2,15 +2,15 @@
   <!--
   工具包：图像二值化（原厂 ImageProcessing/IMVSBinaryModu）。
     程序集只依赖 Core / Contracts / Data 与 HALCON 托管程序集，不引用 WPF / 宿主。
-    构建后把程序集铺到 Modules/ImageProcessing/Binary/，与声明包同目录。
+    构建后把程序集铺到 Modules/ImageProcessing/ImageBinarization/，与声明包同目录。
   -->
   <PropertyGroup>
     <TargetFramework>net10.0-windows</TargetFramework>
-    <AssemblyName>SunEyeVision.Tool.Binary</AssemblyName>
-    <RootNamespace>SunEyeVision.Tool.Binary</RootNamespace>
+    <AssemblyName>SunEyeVision.Tool.ImageBinarization</AssemblyName>
+    <RootNamespace>SunEyeVision.Tool.ImageBinarization</RootNamespace>
     <Nullable>disable</Nullable>
     <ImplicitUsings>disable</ImplicitUsings>
-    <PackageDir>$(MSBuildThisFileDirectory)..\..\artifacts\Release\SunEyeVision.Host\Modules\ImageProcessing\Binary\</PackageDir>
+    <PackageDir>$(MSBuildThisFileDirectory)..\..\artifacts\Release\SunEyeVision.Host\Modules\ImageProcessing\ImageBinarization\</PackageDir>
   </PropertyGroup>
 
   <ItemGroup>

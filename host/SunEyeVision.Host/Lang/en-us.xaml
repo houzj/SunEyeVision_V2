@@ -3588,6 +3588,7 @@
   <sys:String x:Key="Changable Type">Changable Type</sys:String>
   <sys:String x:Key="Aequilatus Type">Aequilatus Type</sys:String>
   <sys:String x:Key="Binary Ratio">Binary Ratio</sys:String>
+  <sys:String x:Key="ImageBinarization">Image Binarization</sys:String>
   <sys:String x:Key="Binary">Binary</sys:String>
   <sys:String x:Key="Accept Threshold">Accept Threshold</sys:String>
   <sys:String x:Key="Dis Thre from cluster to baseline">Dis Thre from cluster to baseline</sys:String>

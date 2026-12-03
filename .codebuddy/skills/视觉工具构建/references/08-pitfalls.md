@@ -21,6 +21,7 @@
 | A9 | 参数页某分组空白/整页失败 | `AlgorithmTab.xml` 的 `LinkName` 在 `Modules/Group.xml` 里没有同名分组 | `grep -c "Name=\"<分组>\"" modules/Group.xml`；缺则不复制该 LinkName 或补 Group.xml | 二值化实施发现 |
 | A10 | 整个分类在工具箱里不出现（工具本身声明齐全） | 分类根目录缺 `ToolGroup.xml`（`ToolBoxData.LoadData` 只认带该文件的目录，`Global` 除外） | `ls modules/<分类>/ToolGroup.xml`；同时补 `<分类>ImageEnable.png` / `<分类>ImageHover.png` | 二值化验收发现 |
 | A11 | 节点没有图标、状态条红色；双击参数页弹「模块XML缺失」 | 工具没登记到 `ModulePathGenerate.txt` → `SevModule.ModuleDir` 为空（回退扫描写死 `Module(sp)\x64`，扫不到 `Modules\`） | `grep -n "^<工具> # " host/SunEyeVision.Host/ModulePathGenerate.txt`；应为 `<工具> # Modules\\<分类>\\<工具> # NORMAL` | 二值化验收发现 |
+| A12 | 节点/工具箱显示的名字不是原厂名（如「二进制」） | 工具 `name` 撞上语言包里已有的同名资源键（`Binary` 早已存在且译作「二进制」） | 先在 `host/SunEyeVision.Host/Lang/*.xaml` 查 `x:Key="<工具名>"`；撞键就换更具体的名字（`ImageBinarization`）并补三语资源 | 二值化验收发现 |
 
 ## B 工程与构建
 

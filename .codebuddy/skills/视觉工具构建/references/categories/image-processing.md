@@ -1,7 +1,7 @@
 # 图像处理类分类卡（ImageProcessing，22 个模块）
 
 > 状态：**代表工具已落地**（构建 + L2 静态通过；实机未验）
-> 代表工具：二值化 `IMVSBinaryModu` → 本方 `Binary`
+> 代表工具：二值化 `IMVSBinaryModu` → 本方 `ImageBinarization`（显示名：图像二值化）
 
 ## 1 证据与落点
 
@@ -9,8 +9,8 @@
 |---|---|
 | 原厂模块 | `Module(sp)\x64\ImageProcessing\IMVSBinaryModu\`（AlgorithmTab 678 行 / Algorithm 63 行 / Display 137 行） |
 | 反编译参数类 | `docs/07-工具逆向/decompiled/Managed/Binary/Cs/IMVSBinaryModuCs/`（`ImageBinaryParam` / `ImageBinaryRoiManager` / `ImageBinaryResult`） |
-| 本方工具 | `tools/SunEyeVision.Tool.Binary/`（csproj + Module + Param + Algorithm） |
-| 本方声明包 | `modules/ImageProcessing/Binary/`（6 声明 + 3 图标） |
+| 本方工具 | `tools/SunEyeVision.Tool.ImageBinarization/`（csproj + Module + Param + Algorithm） |
+| 本方声明包 | `modules/ImageProcessing/ImageBinarization/`（6 声明 + 3 图标） |
 | 差异清单 | `docs/collaboration/acceptance/二值化Binary工具迁移差异清单-20261203-133356.md` |
 
 ## 2 已核实的结构（二值化实测）

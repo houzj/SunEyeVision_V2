@@ -7,7 +7,7 @@
           <CurValue>tcp://127.0.0.1:5555</CurValue>
         </String>
         <String Name="ModuleName">
-          <CurValue>Binary</CurValue>
+          <CurValue>ImageBinarization</CurValue>
         </String>
         <Bool Name="IsLoalModule">
           <CurValue>0</CurValue>
@@ -16,7 +16,7 @@
           <CurValue>1</CurValue>
         </Integer>
         <String Name="ModuleDisplayName">
-          <CurValue>Binary</CurValue>
+          <CurValue>ImageBinarization</CurValue>
         </String>
         <String Name="ModuleHelp">
           <CurValue>Reserve</CurValue>

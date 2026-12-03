@@ -67,6 +67,10 @@ C:\Program Files\VisionMaster4.4.0\Applications\Module(sp)\x64\<分类>\<模块�
 
 **参数名、端口名、`Mapping` 值一律保持原厂字符串**（它们是数据契约，翻译就读不到）；只改目录/文件名/类型名/显示名。
 
+> **工具名不要只取模块名尾词**：`IMVSBinaryModu` 的尾词 `Binary` 与语言包已有键冲突（`Binary` 早已译作「二进制」），
+> 节点会显示成错误的词。定名前先查 `host/SunEyeVision.Host/Lang/*.xaml` 的 `x:Key`，撞键就换更具体的名字
+> （如 `ImageBinarization`），并在三语语言包里补该键 → 原厂显示名（图像二值化 / 圖像二值化 / Image Binarization）。
+
 ## 6 取证命令（先跑，别猜）
 
 ```powershell

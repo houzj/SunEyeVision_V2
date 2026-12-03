@@ -135,5 +135,18 @@ code{background:#f3f5f7;padding:1px 4px;border-radius:3px;font-size:12px}
 </ol>
 <p><b>未取到</b>：逻辑模块（<code>IfBranchModule</code>/<code>IfModule</code>/<code>BranchModule_STD</code>）导出只有 <code>CreateModule</code>/<code>DestroyModule</code>，
 其执行入口在对象虚表里，未单独打点；分支判定依据需另行取证。子程序场景、NG 传播、连续运行间隔尚未实测。</p>
+
+<h3>7.1 更新方案（13 个 Blob 节点 + 条件分支 + 组）实测</h3>
+<p>方案：图像源 → 轮廓匹配 → 四路（Blob1、Blob2、条件分支、组合模块）；条件分支下挂 7/5/6，链式 5→13→14、6→12→16、7→15，汇聚到 17，再扇出 18/19。共 13 个 Blob 节点，实测 13 次 Blob 执行，无遗漏。</p>
+<table>
+<tr><th>波次</th><th>时间</th><th>线程</th><th>说明</th></tr>
+<tr><td>W0</td><td>22.942 / 22.946</td><td>30228</td><td>图像源 → 轮廓匹配（串行）</td></tr>
+<tr><td>W1</td><td>22.948–22.949</td><td>30228/30148/22800/352/12960</td><td><b>5 个 Blob 同波并发</b>：两条 Blob 分支 + 条件分支下的 3 个孩子（分支判定在同一波内瞬时完成）</td></tr>
+<tr><td>W2</td><td>22.952</td><td>22800</td><td>下一层 1 个</td></tr>
+<tr><td>W3</td><td>22.954</td><td>12960 / 29992</td><td>并行 2 个</td></tr>
+<tr><td>W4–W6</td><td>22.955 / 22.958 / 22.961</td><td>22800</td><td>链式单节点推进（依赖约束）</td></tr>
+<tr><td>W7</td><td>22.965</td><td>22800 / 30116</td><td>末端 17 → 18/19 扇出</td></tr>
+</table>
+<p><b>新增结论</b>：① 条件分支的判定与“孩子入队”在同一波内完成（分支本身极快）；② 汇聚节点 17 等到三条上游链都完成后才执行；③ 末端扇出 18/19 并行；④ 方案中显示为 NG 的节点 4 仍被正常执行，且其后流程继续运行——<code>StopWhenNG</code> 默认未开启（或 NG 不阻断），需用“失败节点带下游”的方案再确认。</p>
 </body>
 </html>

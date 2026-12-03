@@ -1,5 +1,14 @@
 > 任务清单已于 2026-12-01 重整到 [`TASK_BOARD.md`](TASK_BOARD.md)：本文件只保留当前批次摘要，完整任务（含编号、依赖、验收口径）在任务板维护。
 
+**2026-12-04 平台 API 面收口批次（228 入口，零桩零假实现）**：
+
+- 台账 `acceptance/平台API面盘点-客户端seam228入口-20261204-010224.html`：228 入口 = 已实现 185 / 不适用 43，**`throw` 0、假实现 0**
+- 本批落地（`f1bab3047`）：导入导出 7 个（`ImportProcess`/`SyncImportProcess`/`ImportGroupModule`/`SyncImportGroupModule`/`ImportIndependentGroup`/`ImportModuleDataEx`/`AddOneModuleWithProcId`）、参数绑定 3 个、容器关联模块 2 个、`ImportModuleData` 与全局脚本 3 个 + `GetLastError` 标不适用
+- 关键改动：`SevSolutionFileStore.ImportInto/ImportFromFile`（新 ID 重建子树、组用 `IMVSGroup` 承载）；`SevSolution.NextModuleId` 成为 ID 单一来源；修两处导入等待顺序（完成标志改在发起导入前置零，否则进程内同步回调会被冲掉导致 `SyncWaitor.Wait` 卡死）；独立组与 `SevModule.Import` 复用已建节点，避免同 ID 双实例丢参数
+- 原厂依据：`SevSolution.cs:3225/1716/1905-1930`、`SevProcedure.cs:1568`、`VmModule.cs:4114`、`FastFeatureMatch/IMVSFastFeatureMatchModuTool.cs:204-241`、`SevParamSubManager.cs:35-57/76-90/165-178`
+- 验证：容器解析 4 项 + 绑定表 12 项断言全通过；全量 Release 0 错误；台账与文档索引、主题台账已重生成
+- 未验：导入建节点、容器关联模块需完整宿主初始化（`CSevObjectBase` 静态构造要 `IMVS_CreateHandle`），按并行约定未启动程序，留待用户统一实机验收
+
 **2026-12-03 框架层对齐批次（进行中，先定义再实施）**：
 
 - 能力清单已定义（`acceptance/框架能力清单与迁移状态-20261203.html`，57 项）：完整迁移 6 / 语义实现 24 / 未实现 10 / 证据不足 17；范围为画布节点、工具、执行、结果工作区，**不含**标题栏/菜单/工具栏/启动/权限/帮助/脚本

@@ -115,7 +115,8 @@
 </table>
 <div class="note">
 本轮改动文件：<code>tools/SunEyeVision.Tool.ImageSource/ImageSourceModule.cs</code>、<code>controls/SunEyeVision.Controls.Wpf/SevControls.WPF/ImageListPanelBase.cs</code>（仅扩展名过滤判据）、<code>controls/SunEyeVision.Controls.Wpf/SevControls.WPF/ModuleResultView.xaml.cs</code>（仅模块查找方式）。后两个属控件线，按 2026-12-03 用户裁定登记即可。<br/>
-构建：Host <code>-c Release --no-restore</code> → 0 错误（28 个既有警告）；Tool.ImageSource → 0 错误 0 警告。仅构建，未启动程序，实机验收由用户执行。
+构建：Host <code>-c Release --no-restore</code> → 0 错误（28 个既有警告）；Tool.ImageSource → 0 错误 0 警告。仅构建，未启动程序，实机验收由用户执行。<br/>
+实机验收（2026-12-03，用户操作）：<span class="ok">通过</span>。覆盖添加图片（不再弹「参数错误」）、自动切换逐张前进与末张回卷、点图执行、结果视图上一张/下一张、运行选中、删除/清空后重开方案恢复、目录导入不再收入 <code>.iwcal</code>。本表「未实现」两行（AutoStop / Interval）与远端图源、相机/SDK/3D 模式仍未覆盖。
 </div>
 </body>
 </html>

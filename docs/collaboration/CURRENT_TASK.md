@@ -7,12 +7,12 @@
   - 新增 `framework/SunEyeVision.Core/Sev.Core/SevContinuousRunner.cs`：UI 线程 `DispatcherTimer` 串行驱动流程连续执行，不改 `ProcessManager` 停止链；`SevExecutionEngine.ExecuteSolutionOnce` 逐流程走 `SevProcedure.Run(bIsRespondToUI: true)`，单流程 NG 只回传状态、不算接口失败。
   - `SevPlatformHost` / `ISevPlatformHostBackend` / `SevCorePlatformBackend` 增加 9 个 `Try*` 入口；`TitleMenueItemData.SigRun/MutiRun` 删除 `-536870657` 占位分支，`StopRun` 的临时诊断日志已删除。
   - 构建：`dotnet build host/SunEyeVision.Host/SunEyeVision.Host.csproj -c Release --no-restore` → 0 错误（仅 2 个既有 NU1701 `Mvvm` 包警告）。
-- 批 2 图像源自动切换（tool + framework 一处；**未实机验证**）：
+- 批 2 图像源自动切换（tool + framework 一处；用户已实机验收通过 2026-12-03）：
   - 证据：`docs/collaboration/acceptance/图像源自动切换与选中索引-原厂证据-20261203.html`（E1–E11；原生 `ImageSourceModule.dll` sha256 `f88a455061f3ae2d5e2ef157e7b3caafd94a2b95c39b5bba096802e405ebc6c8`，Ghidra 12.1.4）。
   - 根因：本方以「执行次数取模」轮换算图，且 `CurImagePath` 以裸 string 发布，`ImageListPanelBase` 读 `["CurImagePath.Value"]`（约定载体 `IMVS_MODULE_STRING_VALUE_EX`）取不到值 → `GetModuleSel()` 无法同步缩略图选中索引。
   - 修复：`SevModule.PublishStringOutputValue` 按框架约定封装 string 输出；`ImageSourceModule` 改为原厂「列表 + 双游标」模型（`imageCursor`/`selectedCursor` 起 -1；AutoPlay 先前进一张再取图、越界归 0；`ExecuteType` 切换换算游标；`SelectExecutePic` 按主列表顺序插入；`DeleteImage`/`ClearImage` 同步回写 `GetAllExecutePic`；`RestoreFromParams` 由 `ImageNumber`+`ImagePath{i}` 与 `GetAllExecutePic` 重建两列表，游标不恢复）。
   - 构建：`dotnet build tools/SunEyeVision.Tool.ImageSource/SunEyeVision.Tool.ImageSource.csproj -c Release --no-restore` → 0 错误；Host 0 错误。
-- 批 3 图像源全链路取证与二次修正（声明 → 原生 Process → 面板 → 结果视图 → 持久化；**未实机验证**）：
+- 批 3 图像源全链路取证与二次修正（声明 → 原生 Process → 面板 → 结果视图 → 持久化；用户已实机验收通过 2026-12-03）：
   - 声明层逐字节相同：`modules/Collection/ImageSource/ImageSource{Algorithm,AlgorithmTab,Display}.xml` 与原厂 `Applications/Module(sp)/x64/Collection/ImageSourceModule/ImageSourceModule*.xml` 用 `diff` 对比无输出；差异只在 `ImageSource.xml`（去注释、`Base/ModuleName=ImageSource`）与 `ToolItemInfo.xml`（名字与 `customInstanceFullName`）。因此「列表里有非图片文件」「参数页项缺失」都不是声明层问题。
   - 面板层同构：原厂 `decompiled/WpfControls/VMControls.WPF/ImageListPanelBase.cs` 与我方 `controls/.../ImageListPanelBase.cs` 归一化命名后 `diff` 仅 163 行，全为命名/`HikMessageBox`→`SevMessageBox`/缩略图解码改 `GetImageDataFromFileByWpf`/异常日志含堆栈，无业务逻辑差异。
   - 原生 `Process` @0x18000d820 行号级证据（新增 E12–E18，见验收文档）：手动切图标志 `this[0x25a66]`（行 1140 清 0）、`Sleep(Interval)`（行 1141）、`AutoStop` 走 `VM_M_StopOwnerProcedure`（行 1214-1235，判据 `FUN_18000b8e0` = 游标已到末张）、`OutMono8`（`[0x25a65]`）为假时不发布 Mono8、`SNCode` 由 `+0x3b0` 自增、`CurImagePath` 三条写入分支（行 1184/1200/1307·1323）。
@@ -27,7 +27,10 @@
   - `controls/SunEyeVision.Controls.Wpf/SevControls.WPF/ImageListPanelBase.cs`（原控件线范围）：仅改 `AddImageByDir` 的扩展名过滤判据（原按模块类型名，我方类型名不同导致过滤失效）。改的是「图像源面板把哪些文件放进列表」，属本链路直接缺陷。
   - `controls/SunEyeVision.Controls.Wpf/SevControls.WPF/ModuleResultView.xaml.cs`（原控件线范围）：仅改「上一张/下一张」的模块查找方式（类型名 → 原件同款接口判据），让 `LastImage`/`NextImage` 能真正下发到图像源模块。
   - 主线合并提示：`SevModule` 是共享基类，框架层后续若调整端口发布契约，需保留 `PublishStringOutputValue` 的结构封装；本线未改 `SevModule` 其他成员。
-- 待人工验证（用户）：多图单次执行多次 → 缩略图高亮逐张前进并回卷；点某张后执行 → 执行的就是该张，高亮停在该张；结果视图「上一张/下一张」→ 手动切图（目标游标那张）；切「运行选中」→ 只跑勾选；删除/清空后重开方案 → 勾选恢复；目录导入 → 列表里不再出现 `.iwcal` 之类非图片文件。日志 `artifacts/Release/SunEyeVision.Host/log/UI/Ui.log` 的 `图像源执行` 行现含 `模式=`、`手动切图=`、`游标=`。
+- 人工验收记录（2026-12-03，用户操作，结论：**通过**）：
+  - 通过项：添加图片不再弹「参数错误」；多图自动切换逐张前进并在末张回卷；点某张后执行即该张且高亮停在该张；结果视图「上一张/下一张」切图生效；切「运行选中」只跑勾选；删除/清空后重开方案勾选恢复、重开后添加图片不覆盖已存列表；目录导入不再把 `.iwcal` 之类非图片文件加入列表。
+  - 验收后仍未覆盖（不得视为已验收）：下方「未覆盖」清单全部项目；主仓主线合并后的集成回归另计。
+  - 日志口径：`artifacts/Release/SunEyeVision.Host/log/UI/Ui.log` 的 `图像源执行` 行含 `模式=`、`手动切图=`、`游标=`、`列表数=`。
 - 未覆盖（未取证，不得视为已对齐）：远端 Linux/FTP 图源、相机模式、SDK 模式、3D RP 模式、`AutoStop`（原厂走 `VM_M_StopOwnerProcedure`，本方无对应能力）、`Interval` 取图间隔（原厂在 Process 内 `Sleep`）、`SolSaveImageData`、`PathCache`、`StitchEnable/StitchStartHeight/StitchHeight`、`ClearTrigger`、`IsSubscribeFolderMode`/`SubscribeFolderPath`/`RefreshImage`/`TriggerProcessRun`、`ShowImageName`、`InitialSN` 的参数回读（写入与自增已实现，`GetParam` 回读未实现）。
 
 **2026-12-03 C 线（`feature/parallel-dev`）：菜单/工具栏能力迁移首批（M1–M6 静态核对 + 统一失败出口）**：

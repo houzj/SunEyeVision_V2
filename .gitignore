@@ -21,7 +21,9 @@ bld/
 # User-specific files
 *.rsuser
 *.suo
-*.user
+# 仅忽略 VS 项目用户文件；原 *.user 会把 framework/SunEyeVision.User 目录一并吞掉
+*.csproj.user
+*.vbproj.user
 *.userosscache
 *.sln.docstates
 

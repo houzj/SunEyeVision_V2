@@ -149,6 +149,15 @@
     <None Include="..\SunEyeVision.HostShell\resources\logo.png" Link="Resources\logo.png">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
+    <!--
+    工具栏图标：标题栏工具栏项由 MenuItems.xml 的 imageEnablePath/imageDisablePath 给出
+    「Resources\ToolBar\xxx.png」，TitleMenueItemData.cs:244 按 pack://SiteOfOrigin 解析，
+    即从程序目录的物理文件读取（不是程序集资源）。缺这一层时工具栏只剩分组分隔线、按钮全空白。
+    资源取自原厂安装包 Applications\Resources\ToolBar 同名文件。
+    -->
+    <None Include="resources\ToolBar\*" Link="Resources\ToolBar\%(Filename)%(Extension)">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
   </ItemGroup>
   <ItemGroup>
     <!--
@@ -168,4 +177,14 @@
   <ItemGroup>
     <ProjectReference Include="..\..\controls\SunEyeVision.FeatureMatchUI\SunEyeVision.FeatureMatchUI.csproj" />
   </ItemGroup>
+
+  <!--
+  模块根目录：原厂安装包固定存在 Applications\Module(sp)\x64，框架按该路径枚举模块目录
+  （SevSolution 静态构造读 ModulePathGenerate.txt；SevModuleSet.cs:699、SevModule.cs:794 枚举 Module(sp)\x64）。
+  当前工具包先走 Modules\，但框架枚举路径仍是原厂结构：目录缺失会让 SevSolution 类型初始化抛
+  DirectoryNotFoundException，整个宿主启动失败。因此构建期保证目录存在，不依赖手工创建产物目录。
+  -->
+  <Target Name="EnsureModuleSpDirectory" AfterTargets="Build">
+    <MakeDir Directories="$(OutDir)Module(sp)\x64" />
+  </Target>
 </Project>

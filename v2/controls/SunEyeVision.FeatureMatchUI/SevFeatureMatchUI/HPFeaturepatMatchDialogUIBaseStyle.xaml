@@ -21,11 +21,11 @@
             <StatusBarItem Content="{DynamicResource 匹配中心}" />
             <StatusBarItem Content=":(" />
             <Border BorderThickness="1" CornerRadius="4">
-              <controls:SevTextBox Name="FixX" Width="76" TextAlignment="Center" HorizontalContentAlignment="Center" HorizontalAlignment="Left" Style="{StaticResource SevTextBoxStyle}" Text="{Binding FixPointX, Converter={StaticResource cvtDoubleToFloat}}" ToolTip="{Binding Path=Text, RelativeSource={RelativeSource Self}}" />
+              <appUI:SevTextBox Name="FixX" Width="76" TextAlignment="Center" HorizontalContentAlignment="Center" HorizontalAlignment="Left" Style="{StaticResource SevTextBoxStyle}" Text="{Binding FixPointX, Converter={StaticResource cvtDoubleToFloat}}" ToolTip="{Binding Path=Text, RelativeSource={RelativeSource Self}}" />
             </Border>
             <StatusBarItem Content="," />
             <Border BorderThickness="1" CornerRadius="4">
-              <controls:SevTextBox Name="FixY" Width="76" TextAlignment="Center" HorizontalContentAlignment="Center" HorizontalAlignment="Left" Style="{StaticResource SevTextBoxStyle}" Text="{Binding FixPointY, Converter={StaticResource cvtDoubleToFloat}}" ToolTip="{Binding Path=Text, RelativeSource={RelativeSource Self}}" />
+              <appUI:SevTextBox Name="FixY" Width="76" TextAlignment="Center" HorizontalContentAlignment="Center" HorizontalAlignment="Left" Style="{StaticResource SevTextBoxStyle}" Text="{Binding FixPointY, Converter={StaticResource cvtDoubleToFloat}}" ToolTip="{Binding Path=Text, RelativeSource={RelativeSource Self}}" />
             </Border>
             <StatusBarItem Content=")" />
             <CheckBox Name="isLock" Margin="5,0,0,0" VerticalAlignment="Center" Style="{StaticResource CheckBoxStyle1}" IsChecked="{Binding MatchPointLock, Mode=TwoWay}" />

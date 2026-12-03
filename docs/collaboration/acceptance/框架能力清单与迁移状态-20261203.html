@@ -18,7 +18,8 @@ code{background:#f3f5f7;padding:1px 4px;border-radius:3px;font-size:12px}
 </head>
 <body>
 <h1>节点 · 工具 · 执行：框架能力清单与迁移状态</h1>
-<p>时间：2026-12-03 ｜ 基线：<code>b278814e0</code> ｜ 范围：只覆盖<b>节点、工具、执行</b>三条主线及其直接支撑能力；启动外壳、帮助、脚本、相机/通讯/标定不在本表。</p>
+<p>时间：2026-12-03 ｜ 基线：<code>b278814e0</code> ｜ 范围：只覆盖<b>画布节点、工具、执行、结果工作区</b>及其直接支撑能力。</p>
+<p><b>明确排除</b>：标题栏 / 菜单 / 工具栏 / 启动外壳 / 权限与用户 / 帮助 / 脚本引擎 / 相机·通讯·标定——这些不属于本次节点运行链路的范围。</p>
 
 <div class="note">
 <b>状态口径</b>（四类，互斥）：<br>
@@ -75,7 +76,7 @@ code{background:#f3f5f7;padding:1px 4px;border-radius:3px;font-size:12px}
 <tr><td>E10</td><td>NG 传播 / StopWhenNG</td><td>原生服务端</td><td><span class="tag q">证据不足</span></td><td>已证实“NG 不阻断”；下游传播未测</td></tr>
 <tr><td>E11</td><td>执行计数</td><td>原生服务端</td><td><span class="tag s">语义实现</span></td><td>托管侧自增，随状态回传</td></tr>
 <tr><td>E12</td><td>流程/模块状态回调</td><td>原生服务端</td><td><span class="tag s">语义实现</span></td><td>回调通道迁移完成，驱动节奏自研</td></tr>
-<tr><td>E13</td><td>耗时统计（模块/算法/流程/关键路径）</td><td>原生服务端</td><td><span class="tag n">未实现</span></td><td>原厂“耗时查看”依赖；并行按关键路径</td></tr>
+<tr><td>E13</td><td>耗时统计（模块/算法/流程/关键路径）与状态栏显示</td><td>原生服务端</td><td><span class="tag n">未实现</span></td><td>原厂“耗时查看”与状态栏（流程/模块/算法 ms）依赖；并行按关键路径</td></tr>
 <tr><td>E14</td><td>停止 / 取消 / 排空</td><td>原生服务端</td><td><span class="tag s">语义实现</span></td><td>语义已实测；本方未实现</td></tr>
 <tr><td>E15</td><td>结果缓存交换（执行次数配对）</td><td>托管 RenderDataCenter</td><td><span class="tag q">证据不足</span></td><td>依赖 E11 时序，未验证</td></tr>
 </table>
@@ -89,17 +90,17 @@ code{background:#f3f5f7;padding:1px 4px;border-radius:3px;font-size:12px}
 <tr><td>S4</td><td>图像传递 / 共享池 / 租约</td><td>原生</td><td><span class="tag n">未实现</span></td><td>无实现</td></tr>
 <tr><td>S5</td><td>模块与工具装载路径</td><td>原生</td><td><span class="tag s">语义实现</span></td><td><code>ModulePathGenerate.txt</code></td></tr>
 <tr><td>S6</td><td>日志 / 错误码 / 多语言</td><td>托管</td><td><span class="tag m">完整迁移</span></td><td>已用于本轮诊断</td></tr>
-<tr><td>S7</td><td>权限 / 用户</td><td>托管</td><td><span class="tag m">完整迁移</span></td><td>AccessInfo 已按出厂值</td></tr>
+<tr><td>S7</td><td>结果工作区（流程图像 / 模块结果 / 历史结果）</td><td>托管</td><td><span class="tag q">证据不足</span></td><td>页签与列表在；内容依赖执行回调与缓存交换</td></tr>
 <tr><td>S8</td><td>方案/组导入导出</td><td>原生</td><td><span class="tag n">未实现</span></td><td>139 处调用命中未实现入口</td></tr>
 </table>
 
-<h2>5 汇总（本表 51 项）</h2>
+<h2>5 汇总（本表 45 项）</h2>
 <table>
 <tr><th>状态</th><th>数量</th><th>主要项</th></tr>
-<tr><td><span class="tag m">完整迁移</span></td><td>7</td><td>节点模型、交互、双击参数、工具箱、参数页渲染、日志错误码、权限</td></tr>
-<tr><td><span class="tag s">语义实现</span></td><td>17</td><td>节点创建/命名/删除、工具声明/装载/默认值/ROI/结果发布、单次与连续执行、状态回调、计数、持久化、装载路径</td></tr>
-<tr><td><span class="tag n">未实现</span></td><td>15</td><td>禁用剪枝、依赖调度、并行、分支、组、耗时、图像池、导入导出、全局变量、全屏 ROI</td></tr>
-<tr><td><span class="tag q">证据不足</span></td><td>12</td><td>节点状态回填、结果订阅/显示/缓存、参数订阅、NG 传播、子程序、撤销、外壳联动</td></tr>
+<tr><td><span class="tag m">完整迁移</span></td><td>6</td><td>节点模型、选中/拖动/连线、双击参数、工具箱上架、参数页渲染、日志错误码</td></tr>
+<tr><td><span class="tag s">语义实现</span></td><td>19</td><td>节点创建/命名/删除/就绪校验、工具声明/装载/默认值/ROI/结果发布、单次与连续执行、状态回调、计数、停止、持久化、装载路径</td></tr>
+<tr><td><span class="tag n">未实现</span></td><td>11</td><td>禁用剪枝、依赖调度、并行、分支、组、耗时统计、全屏 ROI、全局变量、图像池、导入导出</td></tr>
+<tr><td><span class="tag q">证据不足</span></td><td>9</td><td>节点状态回填、复制粘贴、结果显示、结果工作区、参数订阅、NG 传播、子程序、撤销、缓存交换</td></tr>
 </table>
 
 <h2>6 补证清单（按优先级）</h2>

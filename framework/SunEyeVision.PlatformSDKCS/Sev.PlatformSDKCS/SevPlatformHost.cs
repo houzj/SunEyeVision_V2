@@ -492,6 +492,12 @@ internal static class SevPlatformHost
 	/// <summary>界面参数不存在（原厂用该码让调用方返回 null，而不是当成错误）。</summary>
 	internal const int ParamNotExist = -536870911;
 
+	/// <summary>
+	/// 操作不支持（原厂 <c>0xE0000007</c>）。用于本产品明确不复刻的能力，
+	/// 例如导出算法代码：缓冲内容由原厂 <c>ExportMVDCode.dll</c> 私有格式解析，本产品没有等价实现。
+	/// </summary>
+	internal const int NotSupported = -536870905;
+
 	/// <summary>界面参数是否存在；存在返回 <see cref="Ok"/>。</summary>
 	internal static int CheckUIParamExist(uint moduleId, string key)
 	{

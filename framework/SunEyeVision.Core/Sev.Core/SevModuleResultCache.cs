@@ -95,6 +95,8 @@ internal static class SevModuleResultCache
 			Buckets.Clear();
 			Limits.Clear();
 			SevResultSharedMemory.Clear();
+			// 方案切换后恢复默认上报（全开），避免上一个方案的白名单影响新方案。
+			SevResultReportSwitch.Reset();
 		}
 	}
 

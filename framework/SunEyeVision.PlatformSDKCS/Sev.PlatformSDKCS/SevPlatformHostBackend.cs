@@ -153,6 +153,15 @@ public interface ISevPlatformHostBackend
 	/// <summary>写模块结果缓存开关与缓存数量。</summary>
 	bool TrySetModuleResultBuffer(bool enable, uint num);
 
+	/// <summary>
+	/// 设置模块结果上报开关（原厂 IMVS_SetReportModuleResult_V2 / SetAll / SetNone）。
+	/// <paramref name="mode"/> 取 <c>IMVS_REPORT_RESULT_TYPE</c>：1=NONE 全关、2=ALL 全开、3=PART 单模块。
+	/// </summary>
+	bool SetReportModuleResult(int mode, uint moduleId, bool enable);
+
+	/// <summary>设置上报白名单：只有列表内的模块上报（原厂 IMVS_SetReportModuleResult）。</summary>
+	bool SetReportModuleWhitelist(uint[] moduleIds);
+
 	/// <summary>保存方案到指定路径（原厂由服务端写私有格式，本产品写 ZIP+JSON 容器）。</summary>
 	bool TrySaveSolution(string path, string password);
 

@@ -465,6 +465,36 @@ internal sealed class SevCorePlatformBackend : ISevPlatformHostBackend
 		return true;
 	}
 
+	/// <summary>结果上报开关（原厂 IMVS_SetReportModuleResult_V2 / SetAll / SetNone）。</summary>
+	public bool SetReportModuleResult(int mode, uint moduleId, bool enable)
+	{
+		switch (mode)
+		{
+			case 1:
+				SevResultReportSwitch.SetAll(false);
+				return true;
+			case 2:
+				SevResultReportSwitch.SetAll(true);
+				return true;
+			case 3:
+				if (moduleId == 0u)
+				{
+					return false;
+				}
+				SevResultReportSwitch.SetOne(moduleId, enable);
+				return true;
+			default:
+				return false;
+		}
+	}
+
+	/// <summary>结果上报白名单（原厂 IMVS_SetReportModuleResult）。</summary>
+	public bool SetReportModuleWhitelist(uint[] moduleIds)
+	{
+		SevResultReportSwitch.SetWhitelist(moduleIds);
+		return true;
+	}
+
 	/// <summary>
 	/// 对象数量上限。原厂按授权狗给出；本产品不接狗，取内核对象图容量：
 	/// 模块上限即 SevSolution.MaxModuleCount，流程上限与 SDK 流程列表容量一致（1000）。

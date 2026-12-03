@@ -819,27 +819,66 @@ internal static class NativeMethods
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
 	public static int IMVS_SetReportModuleResult(IntPtr handle, IntPtr pReportModuInfoList)
 	{
-		// 通知类入口：结果上报开关由本地回调管道控制，不转发到原生。
-		return SevPlatformHost.Ok;
+		// 白名单语义：列表内的模块才上报结果（原厂 IMVS_REPORT_MODULE_RES_INFO_LIST）。
+		ISevPlatformHostBackend backend = SevPlatformHostBackend.Current;
+		if (backend == null)
+		{
+			return SevPlatformHost.Retryable;
+		}
+		if (pReportModuInfoList == IntPtr.Zero)
+		{
+			return SevPlatformHost.ParamNotExist;
+		}
+		ImvsSdkDefine.IMVS_REPORT_MODULE_RES_INFO_LIST list =
+			(ImvsSdkDefine.IMVS_REPORT_MODULE_RES_INFO_LIST)Marshal.PtrToStructure(
+				pReportModuInfoList, typeof(ImvsSdkDefine.IMVS_REPORT_MODULE_RES_INFO_LIST));
+		int count = list.nNum;
+		if (count < 0 || count > 2064)
+		{
+			return SevPlatformHost.ParamNotExist;
+		}
+		uint[] moduleIds = new uint[count];
+		for (int i = 0; i < count; i++)
+		{
+			moduleIds[i] = list.anReportModuIds[i];
+		}
+		return backend.SetReportModuleWhitelist(moduleIds) ? SevPlatformHost.Ok : SevPlatformHost.Retryable;
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
 	public static int IMVS_SetReportModuleResult_V2(IntPtr handle, ImvsSdkDefine.IMVS_REPORT_RESULT_TYPE nMode, uint nModuId = 0u, bool bIsEnable = false)
 	{
-		// 通知类入口：结果上报开关（V2），同上。
-		return SevPlatformHost.Ok;
+		// NONE=全关、ALL=全开、PART=单模块开关；只影响推送，不影响结果缓存。
+		ISevPlatformHostBackend backend = SevPlatformHostBackend.Current;
+		if (backend == null)
+		{
+			return SevPlatformHost.Retryable;
+		}
+		return backend.SetReportModuleResult((int)nMode, nModuId, bIsEnable)
+			? SevPlatformHost.Ok
+			: SevPlatformHost.ParamNotExist;
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
 	public static int IMVS_SetAllReportModuleResult(IntPtr handle)
 	{
-		throw new NotImplementedException("原生入口 IMVS_SetAllReportModuleResult 尚未托管实现");
+		ISevPlatformHostBackend backend = SevPlatformHostBackend.Current;
+		if (backend == null)
+		{
+			return SevPlatformHost.Retryable;
+		}
+		return backend.SetReportModuleResult(2, 0u, true) ? SevPlatformHost.Ok : SevPlatformHost.Retryable;
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
 	public static int IMVS_SetNoneReportModuleResult(IntPtr handle)
 	{
-		throw new NotImplementedException("原生入口 IMVS_SetNoneReportModuleResult 尚未托管实现");
+		ISevPlatformHostBackend backend = SevPlatformHostBackend.Current;
+		if (backend == null)
+		{
+			return SevPlatformHost.Retryable;
+		}
+		return backend.SetReportModuleResult(1, 0u, false) ? SevPlatformHost.Ok : SevPlatformHost.Retryable;
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
@@ -887,7 +926,10 @@ internal static class NativeMethods
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
 	public static int IMVS_GetDataForExportOperator(IntPtr handle, ref ImvsSdkDefine.IMVS_MODULE_ID_LIST pastModuleId, IntPtr pDataBuff, uint nBuffSize, ref uint nDataLen)
 	{
-		throw new NotImplementedException("原生入口 IMVS_GetDataForExportOperator 尚未托管实现");
+		// 缓冲内容是原厂 MVD 代码导出库（ExportMVDCode.dll）的私有格式，本产品没有等价实现，
+		// 明确返回「操作不支持」，让调用方走错误分支，而不是抛异常或返回伪造数据。
+		nDataLen = 0u;
+		return SevPlatformHost.NotSupported;
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。

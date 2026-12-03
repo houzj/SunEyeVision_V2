@@ -265,7 +265,11 @@ internal static class SevExecutionEngine
 
 		// 原厂由 CModuleRstDispatcher 在独立分发线程回调（DispatchModuleRst），
 		// 不在执行线程上直接回调，避免 UI 缓存交换与下一轮执行互相阻塞。
-		SevResultDispatcher.EnqueueModuleResult(processId, () => module.OnModuleResultCallBack(record, executeCount));
+		// 上报开关只拦「推送」，结果缓存照写（关掉上报后历史查询仍可取到本轮结果）。
+		if (SevResultReportSwitch.ShouldReport(module.ID))
+		{
+			SevResultDispatcher.EnqueueModuleResult(processId, () => module.OnModuleResultCallBack(record, executeCount));
+		}
 	}
 
 	/// <summary>

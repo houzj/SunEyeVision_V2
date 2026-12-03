@@ -22,6 +22,7 @@ internal static class EngineCommands
 		server.Register("Connect", Connect);
 		server.Register("ExecuteOnce", ExecuteOnce);
 		server.Register("DeleteOneModuleById", DeleteOneModule);
+		server.Register("QueryModuleHistoryResult", QueryModuleHistoryResult);
 	}
 
 	/// <summary>建流程（原厂 BuildAddOneProcedure）。body: {"procedureName": "..."}。</summary>
@@ -300,6 +301,88 @@ internal static class EngineCommands
 		catch (Exception ex)
 		{
 			return Error(PlatformCommand.NotSupported, "删除异常：" + ex.Message);
+		}
+	}
+
+	/// <summary>
+	/// 查询模块历史结果（原厂 CModuleRstCache::QueryModuleHistoryResult）。
+	/// body: {"moduleId":N,"executeCount":0,"index":0,"requestNum":50}；executeCount=0 表示不按执行号过滤。
+	/// </summary>
+	private static PlatformResponse QueryModuleHistoryResult(PlatformRequest request)
+	{
+		uint moduleId = ReadUInt(request.Body, "moduleId");
+		if (moduleId == 0u)
+		{
+			return Error(PlatformCommand.ParamInvalid, "moduleId 不能为空");
+		}
+		uint executeCount = ReadUInt(request.Body, "executeCount");
+		int index = (int)ReadUInt(request.Body, "index");
+		int requestNum = (int)ReadUInt(request.Body, "requestNum");
+		if (requestNum <= 0)
+		{
+			requestNum = 50;
+		}
+		try
+		{
+			EngineHost.Initialize();
+			ISevPlatformHostBackend backend = SevPlatformHostBackend.Current;
+			if (!backend.TryQueryModuleResults(moduleId, executeCount, index, requestNum,
+				out IList<ImvsSdkDefine.IMVS_MODULE_RESULT_INFO_LIST_EX_Data> results, out int totalNum))
+			{
+				return Error(PlatformCommand.NotSupported, "模块不存在：" + moduleId);
+			}
+			List<object> items = new List<object>();
+			if (results != null)
+			{
+				foreach (ImvsSdkDefine.IMVS_MODULE_RESULT_INFO_LIST_EX_Data record in results)
+				{
+					List<object> values = new List<object>();
+					foreach (ImvsSdkDefine.IMVS_MODULE_RESULT_INFO_EX_Data item in record.pInfo)
+					{
+						values.Add(new
+						{
+							name = item.strParamName,
+							paramType = item.nParamType,
+							status = item.nValueStatus,
+							num = item.nValueNum,
+							text = DescribeValues(item)
+						});
+					}
+					items.Add(new { executeCount = record.nExecuteCount, values });
+				}
+			}
+			return new PlatformResponse
+			{
+				Body = JsonSerializer.SerializeToElement(new { moduleId, totalNum, count = items.Count, items })
+			};
+		}
+		catch (Exception ex)
+		{
+			return Error(PlatformCommand.NotSupported, "查结果异常：" + ex.Message);
+		}
+	}
+
+	/// <summary>结果值转文本（int/float/string 直出，byte 报长度，图像/点集走共享内存不在文本里）。</summary>
+	private static string DescribeValues(ImvsSdkDefine.IMVS_MODULE_RESULT_INFO_EX_Data item)
+	{
+		if (item.nValueStatus == 0)
+		{
+			return string.Empty;
+		}
+		switch (item.nParamType)
+		{
+			case 1:
+				return item.pIntValue == null ? string.Empty : string.Join(",", item.pIntValue);
+			case 2:
+				return item.pFloatValue == null ? string.Empty
+					: string.Join(",", Array.ConvertAll(item.pFloatValue, v => v.ToString("0.####")));
+			case 3:
+				return item.pStringValue == null ? string.Empty
+					: string.Join(",", Array.ConvertAll(item.pStringValue, v => v.strValue));
+			case 6:
+				return item.pByteValue == null ? string.Empty : "bytes:" + item.pByteValue.Length;
+			default:
+				return string.Empty;
 		}
 	}
 

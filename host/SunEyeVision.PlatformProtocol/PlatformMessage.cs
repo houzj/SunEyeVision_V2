@@ -109,7 +109,8 @@ public static class PlatformCommand
 		"DeleteAllModule",
 		"SetContinueExecuteTimeGap",
 		"GetContinueExecuteState",
-		"SetRunWaitTime"
+		"SetRunWaitTime",
+		"QueryModuleHistoryResult"
 	};
 
 	private static readonly Dictionary<string, int> IdByName = BuildMap();

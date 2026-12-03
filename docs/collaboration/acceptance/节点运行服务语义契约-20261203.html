@@ -257,7 +257,14 @@ code{background:#f3f5f7;padding:1px 4px;border-radius:3px;font-size:12px}
 <tr><td>本方状态</td><td>全局脚本模块（GlobalScriptModule）未迁入 v2，入口显式返回错误码 <code>-536870657</code>（不静默）</td></tr>
 <tr><td>归属</td><td>属全局脚本迁移范围（C 线），不属于流程执行域；流程执行只在流程 Tab / 画布节点 / 缩略图三处</td></tr>
 </table>
-<p><b>仍待办</b>：入口 5（调试窗口连续）是 UI 轮询，与原厂服务端循环的差异需实测对照。</p>
+<h3>15.2 入口 4/5 已核对：调试窗口走单模块自执行，连续由 UI 轮询</h3>
+<table>
+<tr><th>项</th><th>结论</th><th>证据</th></tr>
+<tr><td>入口 4</td><td><code>BottomCommand.SelfExcuteModule</code> → <code>owner.Run()</code> → <code>IMVS_SelfExecuteOneModule</code></td><td>执行的是<b>当前模块</b>，输入取自上游端口已有值（<code>SevIO.Value</code> → <code>RelateIO.Value</code>）</td></tr>
+<tr><td>入口 5</td><td><code>BottomCommand.ContinuousSelfExcute</code>：<code>Thread.Sleep(300)</code> + <code>isModuleCallBackArrived</code> 标志轮询 <code>sevModule.Run()</code></td><td><code>BottomCommand</code> 是迁移件，原厂同源；因此「UI 轮询 vs 服务端循环」的差异<b>不存在</b>，两边都是 UI 轮询单模块</td></tr>
+<tr><td>输入来源</td><td>上游未执行过时取不到输入，报「未取到输入图像」</td><td><code>SevIO.GetValue</code> 要求模块计数 == 上游输出计数；参数页自执行已改为沿用当前计数</td></tr>
+</table>
+<p><b>执行域取证已完整</b>：7 条核心语义（异步投递 / 依赖并行 / 组串行聚合 / 连续周期与停止 / 禁用剪枝 / 全局变量不参与调度 / 运行态）与 6 条入口全部有结论，无残留「大概/应该」。</p>
 
 <h2>16 连续执行链路（入口 → 开关 → 间隔 → 每轮 → 停止）</h2>
 <table>

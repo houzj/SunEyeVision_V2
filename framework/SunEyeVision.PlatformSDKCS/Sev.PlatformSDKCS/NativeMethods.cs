@@ -1245,7 +1245,31 @@ internal static class NativeMethods
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
 	public static int IMVS_SetParamList(IntPtr handle, uint nModuleID, IntPtr pstModuleParamList)
 	{
-		throw new NotImplementedException("原生入口 IMVS_SetParamList 尚未托管实现");
+		// 列表项：IMVS_MODULE_PARAM{strParamName(128), strParamValue(512)}，逐项写入运行参数。
+		ISevPlatformHostBackend backend = SevPlatformHostBackend.Current;
+		if (backend == null)
+		{
+			return SevPlatformHost.Retryable;
+		}
+		if (pstModuleParamList == IntPtr.Zero)
+		{
+			return SevPlatformHost.ParamNotExist;
+		}
+		ImvsSdkDefine.IMVS_MODULE_PARAM_LIST list =
+			(ImvsSdkDefine.IMVS_MODULE_PARAM_LIST)Marshal.PtrToStructure(
+				pstModuleParamList, typeof(ImvsSdkDefine.IMVS_MODULE_PARAM_LIST));
+		int count = (int)Math.Min(list.nParamNum, 128u);
+		for (int i = 0; i < count; i++)
+		{
+			ImvsSdkDefine.IMVS_MODULE_PARAM item = list.stModuleParamList[i];
+			string name = StringUtil.UTF8GetString(item.strParamName);
+			string value = StringUtil.UTF8GetString(item.strParamValue);
+			if (!backend.SetParamValue(nModuleID, name, value))
+			{
+				return SevPlatformHost.ParamNotExist;
+			}
+		}
+		return SevPlatformHost.Ok;
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。

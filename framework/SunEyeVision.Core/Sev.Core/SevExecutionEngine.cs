@@ -64,12 +64,38 @@ internal static class SevExecutionEngine
 		};
 		set.ExecuteCount = executeCount;
 
+		// 原厂服务端在执行开始时推 nWorkStatus=1：界面进入运行态，并按 IsClearLastExecuteResult
+		// 清掉上一轮结果值。本产品没有服务端，在 seam 层补同一回调（不涉及运行等待标志，
+		// 等待由执行结束的 ReportIdle 释放）。
+		ReportBusy(processId, executeCount);
+
 		Stopwatch total = Stopwatch.StartNew();
 		bool ok = ExecuteScope(set, context);
 		total.Stop();
 		isNormal = context.IsNormal;
 		LogHelper.Info($"流程执行结束:{set.Name}({set.ID}) 第{executeCount}次 耗时={total.Elapsed.TotalMilliseconds:F2}ms 正常={isNormal}");
 		return ok;
+	}
+
+	/// <summary>上报流程「忙碌」工作状态（原厂执行开始由服务端推送）。</summary>
+	private static void ReportBusy(uint processId, uint executeCount)
+	{
+		try
+		{
+			SevSolution.MProcessManager_OnWorkStatusCallBack(new ImvsSdkDefine.IMVS_MODULE_WORK_STAUS
+			{
+				nWorkStatus = 1u,
+				nProcessID = processId,
+				nExecuteCount = executeCount,
+				nIsExecuteNormal = 1u,
+				strReCommand = new byte[16],
+				nReserved = new uint[3]
+			});
+		}
+		catch (Exception ex)
+		{
+			LogHelper.Error($"上报流程忙碌状态失败:{processId} {ex.Message}");
+		}
 	}
 
 	/// <summary>

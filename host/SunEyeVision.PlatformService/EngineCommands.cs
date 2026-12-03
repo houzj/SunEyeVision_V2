@@ -23,6 +23,10 @@ internal static class EngineCommands
 		server.Register("ExecuteOnce", ExecuteOnce);
 		server.Register("DeleteOneModuleById", DeleteOneModule);
 		server.Register("QueryModuleHistoryResult", QueryModuleHistoryResult);
+		server.Register("SetRunWaitTime", SetRunWaitTime);
+		server.Register("GetContinueExecuteState", GetContinueExecuteState);
+		server.Register("ContinueExecuteStart", ContinueExecuteStart);
+		server.Register("ContinueExecuteStop", ContinueExecuteStop);
 	}
 
 	/// <summary>建流程（原厂 BuildAddOneProcedure）。body: {"procedureName": "..."}。</summary>
@@ -383,6 +387,129 @@ internal static class EngineCommands
 				return item.pByteValue == null ? string.Empty : "bytes:" + item.pByteValue.Length;
 			default:
 				return string.Empty;
+		}
+	}
+
+	/// <summary>设置流程执行等待时间（原厂 SetRunWaitTime，单位毫秒，上限取 SevProcedure.MaxProcessWaitTime）。</summary>
+	private static PlatformResponse SetRunWaitTime(PlatformRequest request)
+	{
+		uint procedureId = ReadUInt(request.Body, "procedureId");
+		uint waitTime = ReadUInt(request.Body, "waitTime");
+		if (procedureId == 0u)
+		{
+			return Error(PlatformCommand.ParamInvalid, "procedureId 不能为空");
+		}
+		try
+		{
+			EngineHost.Initialize();
+			if (SevSolution.Instance.GetModule(procedureId) is not SevProcedure procedure)
+			{
+				return Error(PlatformCommand.NotSupported, "流程不存在：" + procedureId);
+			}
+			procedure.ProcessWaitTime = Math.Min(waitTime == 0u ? SevProcedure.DefaultProcessWaitTime : waitTime,
+				SevProcedure.MaxProcessWaitTime);
+			return new PlatformResponse
+			{
+				Body = JsonSerializer.SerializeToElement(new { procedureId, waitTime = procedure.ProcessWaitTime })
+			};
+		}
+		catch (Exception ex)
+		{
+			return Error(PlatformCommand.NotSupported, "设置等待时间异常：" + ex.Message);
+		}
+	}
+
+	/// <summary>取连续执行状态（原厂 GetContinueExecuteState）。</summary>
+	private static PlatformResponse GetContinueExecuteState(PlatformRequest request)
+	{
+		uint procedureId = ReadUInt(request.Body, "procedureId");
+		if (procedureId == 0u)
+		{
+			return Error(PlatformCommand.ParamInvalid, "procedureId 不能为空");
+		}
+		try
+		{
+			EngineHost.Initialize();
+			if (SevSolution.Instance.GetModule(procedureId) is not SevProcedure procedure)
+			{
+				return Error(PlatformCommand.NotSupported, "流程不存在：" + procedureId);
+			}
+			return new PlatformResponse
+			{
+				Body = JsonSerializer.SerializeToElement(new
+				{
+					procedureId,
+					enabled = procedure.ContinuousRunEnable,
+					waitTime = procedure.ProcessWaitTime
+				})
+			};
+		}
+		catch (Exception ex)
+		{
+			return Error(PlatformCommand.NotSupported, "取连续执行状态异常：" + ex.Message);
+		}
+	}
+
+	/// <summary>
+	/// 开始连续执行（原厂 ContinueExecuteStart）。body{procedureId, interval(ms, 可选)}。
+	/// 走 <see cref="SevProcedure.ContinuousRunEnable"/> 的 setter——它会经平台 seam 启动连续执行，
+	/// 与界面上的连续按钮同一条路径，不另建调度。
+	/// </summary>
+	private static PlatformResponse ContinueExecuteStart(PlatformRequest request)
+	{
+		uint procedureId = ReadUInt(request.Body, "procedureId");
+		uint interval = ReadUInt(request.Body, "interval");
+		if (procedureId == 0u)
+		{
+			return Error(PlatformCommand.ParamInvalid, "procedureId 不能为空");
+		}
+		try
+		{
+			EngineHost.Initialize();
+			if (SevSolution.Instance.GetModule(procedureId) is not SevProcedure procedure)
+			{
+				return Error(PlatformCommand.NotSupported, "流程不存在：" + procedureId);
+			}
+			if (interval > 0u)
+			{
+				procedure.SetContinousRunInterval(interval);
+			}
+			procedure.ContinuousRunEnable = true;
+			return new PlatformResponse
+			{
+				Body = JsonSerializer.SerializeToElement(new { procedureId, enabled = procedure.ContinuousRunEnable })
+			};
+		}
+		catch (Exception ex)
+		{
+			return Error(PlatformCommand.NotSupported, "连续执行启动异常：" + ex.Message);
+		}
+	}
+
+	/// <summary>停止连续执行（原厂 ContinueExecuteStop）。</summary>
+	private static PlatformResponse ContinueExecuteStop(PlatformRequest request)
+	{
+		uint procedureId = ReadUInt(request.Body, "procedureId");
+		if (procedureId == 0u)
+		{
+			return Error(PlatformCommand.ParamInvalid, "procedureId 不能为空");
+		}
+		try
+		{
+			EngineHost.Initialize();
+			if (SevSolution.Instance.GetModule(procedureId) is not SevProcedure procedure)
+			{
+				return Error(PlatformCommand.NotSupported, "流程不存在：" + procedureId);
+			}
+			procedure.ContinuousRunEnable = false;
+			return new PlatformResponse
+			{
+				Body = JsonSerializer.SerializeToElement(new { procedureId, enabled = procedure.ContinuousRunEnable })
+			};
+		}
+		catch (Exception ex)
+		{
+			return Error(PlatformCommand.NotSupported, "连续执行停止异常：" + ex.Message);
 		}
 	}
 

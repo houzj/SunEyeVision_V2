@@ -63,6 +63,7 @@
 | D6 | 点「连续执行」无反应或崩 | `IMVS_ContinousRunStart_V30` / `SetContinousRunInterval_V30` / `StopExecute_V30` 曾是未实现占位 | 三个入口应转接 `SevPlatformHost.ContinousRunStart/SetContinuousInterval/StopExecute`；周期默认 100ms | 2026-12-03 框架对齐 |
 | D7 | 参数页点执行后结果区不刷新 | 模块结果回调载荷 `bIsSelfExecute` 必须为 1（流程执行才是 0），传 null 或 0 时 UI 不做缓存交换 | `SevExecutionEngine.ReportModuleState(..., isSelfExecute: true)` | 2026-12-03 框架对齐 |
 | D8 | 多流程方案下结果错位/耗时栏为 0 | 执行计数必须是**流程内**递增；`ReportIdle` 需回填 `fProcessTime` | 查 `ExecuteProcedure` 是否 `set.ExecuteCount + 1`；查 `ReportIdle` 的 `nIsTimeValid/fProcessTime` | 2026-12-03 框架对齐 |
+| D9 | 参数页点执行报「未取到输入图像」 | `SevIO.GetValue(count,…)` 要求「传入计数 == 端口计数 == 上游输出计数」，否则返回 null 并清值；参数页自执行若把模块计数 +1 就必然不匹配 | 自执行路径沿用模块当前计数（不要 +1）；`ExecuteSingleModule` 已按此实现 | 2026-12-03 19:00 日志定位 |
 
 ## E 协作与流程
 

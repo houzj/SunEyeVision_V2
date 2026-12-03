@@ -1,0 +1,447 @@
+using System;
+using System.Collections.Generic;
+using SunEyeVision.PlatformSDKCS;
+
+namespace SunEyeVision.PlatformClient;
+
+/// <summary>
+/// 远程平台后端：把 ISevPlatformHostBackend 的调用转成对平台服务的命令。
+///
+/// 当前阶段为骨架：全部方法显式抛 NotSupportedException（明确失败，不返回假成功）。
+/// 后续按命令逐批替换实现；未替换的方法调用方会立刻看到明确异常，而不是静默错误结果。
+/// </summary>
+public sealed class RemotePlatformBackend : ISevPlatformHostBackend
+{
+	private readonly PlatformClient _client;
+
+	public RemotePlatformBackend(PlatformClient client)
+	{
+		_client = client ?? throw new ArgumentNullException(nameof(client));
+	}
+
+	public bool TryFillModuleList(uint processId, IntPtr buffer)
+	{
+		throw new NotSupportedException("远程后端尚未实现：TryFillModuleList");
+	}
+
+	public bool TryFillAllModuleList(IntPtr buffer)
+	{
+		throw new NotSupportedException("远程后端尚未实现：TryFillAllModuleList");
+	}
+
+	public bool TryFillModuleListByType(uint moduleType, IntPtr buffer)
+	{
+		throw new NotSupportedException("远程后端尚未实现：TryFillModuleListByType");
+	}
+
+	public bool TryFillModuleStateList(uint[] moduleIds, IntPtr buffer)
+	{
+		throw new NotSupportedException("远程后端尚未实现：TryFillModuleStateList");
+	}
+
+	public bool TryFillExecutableProcessList(IntPtr buffer)
+	{
+		throw new NotSupportedException("远程后端尚未实现：TryFillExecutableProcessList");
+	}
+
+	public bool SetModuleInputValues(uint moduleId, string name, object[] values)
+	{
+		throw new NotSupportedException("远程后端尚未实现：SetModuleInputValues");
+	}
+
+	public bool SetModuleInputPixels(uint moduleId, string name, byte[] pixels)
+	{
+		throw new NotSupportedException("远程后端尚未实现：SetModuleInputPixels");
+	}
+
+	public uint[] GetFirstLayerModuleIds(uint processId)
+	{
+		throw new NotSupportedException("远程后端尚未实现：GetFirstLayerModuleIds");
+	}
+
+	public uint[] GetProcedureIds()
+	{
+		throw new NotSupportedException("远程后端尚未实现：GetProcedureIds");
+	}
+
+	public bool TryGetProcedureWaitTime(uint processId, out uint waitTime)
+	{
+		throw new NotSupportedException("远程后端尚未实现：TryGetProcedureWaitTime");
+	}
+
+	public bool TrySetProcedureWaitTime(uint processId, uint waitTime)
+	{
+		throw new NotSupportedException("远程后端尚未实现：TrySetProcedureWaitTime");
+	}
+
+	public bool TryGetProcStopOnNg(uint processId, out uint stopAction)
+	{
+		throw new NotSupportedException("远程后端尚未实现：TryGetProcStopOnNg");
+	}
+
+	public bool TrySetProcStopOnNg(uint processId, uint stopAction)
+	{
+		throw new NotSupportedException("远程后端尚未实现：TrySetProcStopOnNg");
+	}
+
+	public IList<KeyValuePair<string, byte[]>> GetUiParams(uint objectId)
+	{
+		throw new NotSupportedException("远程后端尚未实现：GetUiParams");
+	}
+
+	public bool TrySetKeepLastResult(uint moduleId, bool keepLast)
+	{
+		throw new NotSupportedException("远程后端尚未实现：TrySetKeepLastResult");
+	}
+
+	public bool TryAddDynamicParam(uint objectId, string name)
+	{
+		throw new NotSupportedException("远程后端尚未实现：TryAddDynamicParam");
+	}
+
+	public bool TryModifyDynamicParam(uint objectId, string oldName, string newName)
+	{
+		throw new NotSupportedException("远程后端尚未实现：TryModifyDynamicParam");
+	}
+
+	public bool TryDeleteDynamicParam(uint objectId, string name)
+	{
+		throw new NotSupportedException("远程后端尚未实现：TryDeleteDynamicParam");
+	}
+
+	public bool TryGetAllDynamicParam(uint objectId, out string[] names)
+	{
+		throw new NotSupportedException("远程后端尚未实现：TryGetAllDynamicParam");
+	}
+
+	public bool TryAddDynamicParamRelation(uint destId, string destName, uint sourceId, string sourceName)
+	{
+		throw new NotSupportedException("远程后端尚未实现：TryAddDynamicParamRelation");
+	}
+
+	public bool TryDeleteDynamicParamRelation(uint destId, string destName, uint sourceId, string sourceName)
+	{
+		throw new NotSupportedException("远程后端尚未实现：TryDeleteDynamicParamRelation");
+	}
+
+	public bool TryGetDynamicParamRelations(uint objectId, string name, out IList<KeyValuePair<uint, string>> sources)
+	{
+		throw new NotSupportedException("远程后端尚未实现：TryGetDynamicParamRelations");
+	}
+
+	public bool TrySetGroupIo(uint groupId, string[] inputNames, string[] outputNames)
+	{
+		throw new NotSupportedException("远程后端尚未实现：TrySetGroupIo");
+	}
+
+	public bool TrySetProcedureIo(uint procedureId, string[] inputNames, string[] outputNames)
+	{
+		throw new NotSupportedException("远程后端尚未实现：TrySetProcedureIo");
+	}
+
+	public bool TryRenameModuleInput(uint moduleId, string oldName, string newName)
+	{
+		throw new NotSupportedException("远程后端尚未实现：TryRenameModuleInput");
+	}
+
+	public bool TryCopyModuleParams(uint sourceId, uint destId, bool algorithmOnly)
+	{
+		throw new NotSupportedException("远程后端尚未实现：TryCopyModuleParams");
+	}
+
+	public bool TryResetModuleParams(uint moduleId)
+	{
+		throw new NotSupportedException("远程后端尚未实现：TryResetModuleParams");
+	}
+
+	public bool NextModuleId(out uint moduleId)
+	{
+		throw new NotSupportedException("远程后端尚未实现：NextModuleId");
+	}
+
+	public bool TryGetContainerRelateModule(uint containerId, int relateModuleType, out uint relateModuleId, out string relateModuleName)
+	{
+		throw new NotSupportedException("远程后端尚未实现：TryGetContainerRelateModule");
+	}
+
+	public bool TryAddModule(uint processId, string moduleName, out uint moduleId)
+	{
+		throw new NotSupportedException("远程后端尚未实现：TryAddModule");
+	}
+
+	public bool TryExportModulesToBytes(uint[] moduleIds, out byte[] payload)
+	{
+		throw new NotSupportedException("远程后端尚未实现：TryExportModulesToBytes");
+	}
+
+	public bool TryImportProcess(string path, out uint processId, out string processName)
+	{
+		throw new NotSupportedException("远程后端尚未实现：TryImportProcess");
+	}
+
+	public bool TryImportGroupModule(uint processId, uint groupId, string path, out uint newGroupId, out string newGroupName)
+	{
+		throw new NotSupportedException("远程后端尚未实现：TryImportGroupModule");
+	}
+
+	public bool TryImportIndependentGroup(uint processId, string path, out uint newGroupId, out string newGroupName)
+	{
+		throw new NotSupportedException("远程后端尚未实现：TryImportIndependentGroup");
+	}
+
+	public bool TryImportModuleDataEx(uint parentId, string displayName, byte[] payload, out uint moduleId, out string moduleName, out uint moduleType, out uint processId)
+	{
+		throw new NotSupportedException("远程后端尚未实现：TryImportModuleDataEx");
+	}
+
+	public bool TrySetGroupIoReportMode(uint groupId, uint mode)
+	{
+		throw new NotSupportedException("远程后端尚未实现：TrySetGroupIoReportMode");
+	}
+
+	public bool TryGetGroupIoReportMode(uint groupId, out uint mode)
+	{
+		throw new NotSupportedException("远程后端尚未实现：TryGetGroupIoReportMode");
+	}
+
+	public bool TryGetModuleErrors(uint processId, out IList<(uint ModuleId, int ErrorCode, string ModuleName, string DisplayName)> errors)
+	{
+		throw new NotSupportedException("远程后端尚未实现：TryGetModuleErrors");
+	}
+
+	public bool TryAddGroupSonModule(uint groupId, uint[] moduleIds)
+	{
+		throw new NotSupportedException("远程后端尚未实现：TryAddGroupSonModule");
+	}
+
+	public bool TryRemoveGroupSonModule(uint groupId, uint[] moduleIds)
+	{
+		throw new NotSupportedException("远程后端尚未实现：TryRemoveGroupSonModule");
+	}
+
+	public bool TryDeleteGroupModule(uint groupId)
+	{
+		throw new NotSupportedException("远程后端尚未实现：TryDeleteGroupModule");
+	}
+
+	public bool TrySetCustomOutputSubscription(uint processId, int outputType, string inputName, uint publishModuleId, string outputName, int ifDelete)
+	{
+		throw new NotSupportedException("远程后端尚未实现：TrySetCustomOutputSubscription");
+	}
+
+	public bool TryClearCustomOutputs(uint processId)
+	{
+		throw new NotSupportedException("远程后端尚未实现：TryClearCustomOutputs");
+	}
+
+	public bool TryFillFirstLayerTree(uint objectId, uint objectType, IntPtr buffer)
+	{
+		throw new NotSupportedException("远程后端尚未实现：TryFillFirstLayerTree");
+	}
+
+	public IList<SevModuleIoPort> GetModuleIoPorts(uint moduleId, int ioClass)
+	{
+		throw new NotSupportedException("远程后端尚未实现：GetModuleIoPorts");
+	}
+
+	public bool TryGetUIParam(uint moduleId, string key, out byte[] value)
+	{
+		throw new NotSupportedException("远程后端尚未实现：TryGetUIParam");
+	}
+
+	public bool SetUIParam(uint moduleId, string key, byte[] value)
+	{
+		throw new NotSupportedException("远程后端尚未实现：SetUIParam");
+	}
+
+	public bool DeleteUIParam(uint moduleId, string key)
+	{
+		throw new NotSupportedException("远程后端尚未实现：DeleteUIParam");
+	}
+
+	public bool ClearUIParams(uint moduleId)
+	{
+		throw new NotSupportedException("远程后端尚未实现：ClearUIParams");
+	}
+
+	public bool TryGetParamValue(uint moduleId, string key, out string value)
+	{
+		throw new NotSupportedException("远程后端尚未实现：TryGetParamValue");
+	}
+
+	public bool SetParamValue(uint moduleId, string key, string value)
+	{
+		throw new NotSupportedException("远程后端尚未实现：SetParamValue");
+	}
+
+	public bool TryGetBinaryParam(uint moduleId, string key, out byte[] value)
+	{
+		throw new NotSupportedException("远程后端尚未实现：TryGetBinaryParam");
+	}
+
+	public bool SetBinaryParam(uint moduleId, string key, byte[] value)
+	{
+		throw new NotSupportedException("远程后端尚未实现：SetBinaryParam");
+	}
+
+	public bool TryExecuteProcedure(uint processId, out bool isNormal, out uint executeCount)
+	{
+		throw new NotSupportedException("远程后端尚未实现：TryExecuteProcedure");
+	}
+
+	public bool TryExecuteModule(uint moduleId)
+	{
+		throw new NotSupportedException("远程后端尚未实现：TryExecuteModule");
+	}
+
+	public bool TryQueryModuleResults(uint moduleId, uint executeCount, int index, int requestNum, out IList<ImvsSdkDefine.IMVS_MODULE_RESULT_INFO_LIST_EX_Data> results, out int totalNum)
+	{
+		throw new NotSupportedException("远程后端尚未实现：TryQueryModuleResults");
+	}
+
+	public bool TryGetModuleProcessId(uint moduleId, out uint processId)
+	{
+		throw new NotSupportedException("远程后端尚未实现：TryGetModuleProcessId");
+	}
+
+	public IList<KeyValuePair<uint, string>> GetProcesses()
+	{
+		throw new NotSupportedException("远程后端尚未实现：GetProcesses");
+	}
+
+	public bool TryGetAutoSaveSolState(out uint state)
+	{
+		throw new NotSupportedException("远程后端尚未实现：TryGetAutoSaveSolState");
+	}
+
+	public bool TrySetAutoSaveSolState(uint state)
+	{
+		throw new NotSupportedException("远程后端尚未实现：TrySetAutoSaveSolState");
+	}
+
+	public bool TryGetGlobalConfig(uint moduleId, string name, out string value)
+	{
+		throw new NotSupportedException("远程后端尚未实现：TryGetGlobalConfig");
+	}
+
+	public bool TrySetGlobalConfig(uint moduleId, string name, string value)
+	{
+		throw new NotSupportedException("远程后端尚未实现：TrySetGlobalConfig");
+	}
+
+	public bool TryGetSaveImageModuBigFile(uint moduleId, out string path, out bool enable)
+	{
+		throw new NotSupportedException("远程后端尚未实现：TryGetSaveImageModuBigFile");
+	}
+
+	public bool TrySetSaveImageModuBigFile(uint moduleId, string path, bool enable)
+	{
+		throw new NotSupportedException("远程后端尚未实现：TrySetSaveImageModuBigFile");
+	}
+
+	public bool TryGetSolModify(out uint state)
+	{
+		throw new NotSupportedException("远程后端尚未实现：TryGetSolModify");
+	}
+
+	public bool SetSolModify(uint state)
+	{
+		throw new NotSupportedException("远程后端尚未实现：SetSolModify");
+	}
+
+	public bool TryExportProcess(uint processId, string path)
+	{
+		throw new NotSupportedException("远程后端尚未实现：TryExportProcess");
+	}
+
+	public bool TryExportGroupModule(uint groupId, string path)
+	{
+		throw new NotSupportedException("远程后端尚未实现：TryExportGroupModule");
+	}
+
+	public bool TryGetProcedureReentrant(out bool enable, out uint num)
+	{
+		throw new NotSupportedException("远程后端尚未实现：TryGetProcedureReentrant");
+	}
+
+	public bool TrySetProcedureReentrant(bool enable, uint num)
+	{
+		throw new NotSupportedException("远程后端尚未实现：TrySetProcedureReentrant");
+	}
+
+	public bool TryGetProcedureRunPolicy(out ImvsSdkDefine.IMVS_PROCEDURE_RUN_POLICY policy)
+	{
+		throw new NotSupportedException("远程后端尚未实现：TryGetProcedureRunPolicy");
+	}
+
+	public bool TrySetProcedureRunPolicy(ImvsSdkDefine.IMVS_PROCEDURE_RUN_POLICY policy)
+	{
+		throw new NotSupportedException("远程后端尚未实现：TrySetProcedureRunPolicy");
+	}
+
+	public bool TryGetModuleResultBuffer(out bool enable, out uint num)
+	{
+		throw new NotSupportedException("远程后端尚未实现：TryGetModuleResultBuffer");
+	}
+
+	public bool TrySetModuleResultBuffer(bool enable, uint num)
+	{
+		throw new NotSupportedException("远程后端尚未实现：TrySetModuleResultBuffer");
+	}
+
+	public bool SetReportModuleResult(int mode, uint moduleId, bool enable)
+	{
+		throw new NotSupportedException("远程后端尚未实现：SetReportModuleResult");
+	}
+
+	public bool SetReportModuleWhitelist(uint[] moduleIds)
+	{
+		throw new NotSupportedException("远程后端尚未实现：SetReportModuleWhitelist");
+	}
+
+	public bool TrySaveSolution(string path, string password)
+	{
+		throw new NotSupportedException("远程后端尚未实现：TrySaveSolution");
+	}
+
+	public bool TryLoadSolution(string path, string password)
+	{
+		throw new NotSupportedException("远程后端尚未实现：TryLoadSolution");
+	}
+
+	public bool TryValidateSolution(string path, out bool hasPassword, out bool validFormat)
+	{
+		throw new NotSupportedException("远程后端尚未实现：TryValidateSolution");
+	}
+
+	public bool TryGetSolutionVersion(string path, out string targetVersion, out string currentVersion)
+	{
+		throw new NotSupportedException("远程后端尚未实现：TryGetSolutionVersion");
+	}
+
+	public bool TryGetSolutionPath(out string path, out string password)
+	{
+		throw new NotSupportedException("远程后端尚未实现：TryGetSolutionPath");
+	}
+
+	public bool TryLightSaveSolution()
+	{
+		throw new NotSupportedException("远程后端尚未实现：TryLightSaveSolution");
+	}
+
+	public bool TryGetFileVersion(string path, out string version)
+	{
+		throw new NotSupportedException("远程后端尚未实现：TryGetFileVersion");
+	}
+
+	public bool TryGetObjectLimits(out uint maxProcessNum, out uint maxModuleNum)
+	{
+		throw new NotSupportedException("远程后端尚未实现：TryGetObjectLimits");
+	}
+
+	public bool TrySetMaxModuleNum(uint maxModuleNum)
+	{
+		throw new NotSupportedException("远程后端尚未实现：TrySetMaxModuleNum");
+	}
+
+}

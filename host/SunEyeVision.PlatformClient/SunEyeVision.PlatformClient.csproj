@@ -10,6 +10,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\SunEyeVision.PlatformProtocol\SunEyeVision.PlatformProtocol.csproj" />
+    <ProjectReference Include="..\..\framework\SunEyeVision.PlatformSDKCS\SunEyeVision.PlatformSDKCS.csproj" />
   </ItemGroup>
 
 </Project>

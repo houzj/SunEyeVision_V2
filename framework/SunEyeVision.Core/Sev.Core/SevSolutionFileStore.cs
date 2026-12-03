@@ -232,6 +232,10 @@ internal static class SevSolutionFileStore
 		try
 		{
 			using MemoryStream stream = new MemoryStream(payload, writable: false);
+			if (payload.Length < 2 || payload[0] != (byte)'P' || payload[1] != (byte)'K')
+			{
+				return JsonSerializer.Deserialize<SolutionFile>(Encoding.UTF8.GetString(payload), JsonOptions);
+			}
 			using ZipArchive archive = new ZipArchive(stream, ZipArchiveMode.Read);
 			ZipArchiveEntry entry = archive.GetEntry(EntryName);
 			if (entry == null)
@@ -267,7 +271,15 @@ internal static class SevSolutionFileStore
 			{
 				return null;
 			}
+			// 早期方案文件是明文 JSON（非 ZIP 容器），必须能读，否则旧方案直接打不开。
 			using FileStream stream = File.OpenRead(path);
+			if (stream.Length < 2 || stream.ReadByte() != 'P' || stream.ReadByte() != 'K')
+			{
+				stream.Position = 0;
+				using StreamReader plain = new StreamReader(stream, Encoding.UTF8);
+				return JsonSerializer.Deserialize<SolutionFile>(plain.ReadToEnd(), JsonOptions);
+			}
+			stream.Position = 0;
 			using ZipArchive archive = new ZipArchive(stream, ZipArchiveMode.Read);
 			ZipArchiveEntry entry = archive.GetEntry(EntryName);
 			if (entry == null)

@@ -33,6 +33,7 @@ internal static class EngineCommands
 		server.Register("SetParameters", SetParameters);
 		server.Register("Disconnect", Disconnect);
 		server.Register("CheckModuleSet", CheckModuleSet);
+		server.Register("GetSolutionVersion", GetSolutionVersion);
 	}
 
 	/// <summary>建流程（原厂 BuildAddOneProcedure）。body: {"procedureName": "..."}。</summary>
@@ -788,6 +789,34 @@ internal static class EngineCommands
 		catch (Exception ex)
 		{
 			return Error(PlatformCommand.NotSupported, "校验模块集合异常：" + ex.Message);
+		}
+	}
+
+	/// <summary>
+	/// 读方案文件版本（原厂 IMVS_GetSolutionVersion）。body{path}：
+	/// 返回文件记录版本与当前产品版本；文件不可识别时返回明确错误码。
+	/// </summary>
+	private static PlatformResponse GetSolutionVersion(PlatformRequest request)
+	{
+		string path = ReadString(request.Body, "path");
+		if (string.IsNullOrWhiteSpace(path))
+		{
+			return Error(PlatformCommand.ParamInvalid, "path 不能为空");
+		}
+		try
+		{
+			if (!SevSolutionInfo.TryReadProductVersion(path, out string targetVersion, out string currentVersion))
+			{
+				return Error(PlatformCommand.ParamInvalid, "方案文件不存在或不是本产品格式：" + path);
+			}
+			return new PlatformResponse
+			{
+				Body = JsonSerializer.SerializeToElement(new { path, targetVersion, currentVersion })
+			};
+		}
+		catch (Exception ex)
+		{
+			return Error(PlatformCommand.NotSupported, "读方案版本异常：" + ex.Message);
 		}
 	}
 

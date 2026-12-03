@@ -1,5 +1,15 @@
 > 任务清单已于 2026-12-01 重整到 [`TASK_BOARD.md`](TASK_BOARD.md)：本文件只保留当前批次摘要，完整任务（含编号、依赖、验收口径）在任务板维护。
 
+**2026-12-03 C 线（`feature/parallel-dev`）：原生边界入口台账（126 项）+ 迁移方式结论（先取证再批量嵌入）**：
+
+- 起因：上一批 `5fcf2dddb` 的四个入口（`IMVS_EnableModule` 等）是按本方调用方推断实现的，未先反编译原厂；本批按“取证 → 迁移前处理 → 批量嵌入”重做。
+- 证据文档：`docs/collaboration/acceptance/原生边界入口批量台账-20261203.html`（逐项 126 行，含原厂托管调用点与本方调用点 `file:line`）。
+- 结论 1（已证实）：**原厂托管层已经逐语句嵌入并改名，缺口只剩末尾那一句原生调用**。实证：`SetInputFloat` 原厂 `MVDSDK.VM.PlatformSDKCS.Project/VM.PlatformSDKCS/CModuleParamBase.cs:144-170` ↔ 本方 `framework/SunEyeVision.PlatformSDKCS/Sev.PlatformSDKCS/CModuleParamBase.cs:157-206`，参数名 `%名%` 拼接、`IMVS_INPUT_FLOAT_LIST_INFO` 组装、两处 `FreeHGlobal`、非 0 抛异常全部逐语句一致；差异只有 `ServerSDKAPI.IMVS_SetInputFloat` 在本方抛未实现。
+- 结论 2（口径）：`NativeMethods.cs` 228 个入口中 **126 个方法体只有一句 `throw new NotImplementedException`**；其中 91 个原厂托管确实有调用点、90 个本方仍有调用点。处置分布：可嵌入（对象图映射）63、需文件格式/服务端证据 19、不实现并登记 44（无消费方，或本产品无加密狗/FTP/口令/Linux 前端）。
+- 结论 3（阻断，如实记录）：原生 `C:\Program Files\VisionMaster4.4.0\Applications\PublicFile\x64\iMVS-6000PlatformSDK.dll`（13,422,592 B，SHA-256 `f5129789…72a4e`，715 导出）在 REA/Ghidra 12.1.4 上导入分析超过 MCP 单次请求 60 s 上限，超时即终止临时库并丢弃（REA 限制原文：*Cancelling an active Ghidra request terminates its ephemeral database*），重开从头再来，**原生侧语义本轮未取得，不做推断**。同链路对 267 KB 的 `Applications\Server\PlugMonitorResource.dll` 60 s 内正常出结果（1238 函数 / 481 字符串），证明是文件体量而非链路故障。服务端 `Applications\Server\PlatformManager.dll`（9.2 MB）同样超限。
+- 批次（按功能链，一次设计一次构建）：B1 流程/组控制（屏蔽链 + 流程参数读写）→ B2 参数/输入写入 → B3 执行回调 + 句柄/图像 → B4 导入导出/方案版本号（**前置：先取 `.prc/.grp/.sol` 容器格式证据**）。
+- 本轮**未改代码、未启动程序**；`5fcf2dddb` 的实现保留为“待按原厂托管调用点复核的推断版本”。
+
 **2026-12-03 C 线（`feature/parallel-dev`）：全局变量窗口遗留项取证 + 批量迁移（局部变量模块 / 三个原生入口 / 命令错误码）**：
 
 - 证据文档：`docs/collaboration/acceptance/全局变量窗口-遗留取证与批量迁移-20261203-165829.html`（E1–E8；原生 `GlobalVariableModule.dll` sha256 `e2997c67…c6c5a`，Ghidra 12.1.4；`FUN_18001c5a0`=GetParam、`FUN_18001f8c0`=SetParam）。

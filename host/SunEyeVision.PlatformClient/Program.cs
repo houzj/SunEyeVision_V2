@@ -19,6 +19,10 @@ internal static class Program
 		string host = args.Length > 1 ? args[1] : "127.0.0.1";
 		int port = args.Length > 2 && int.TryParse(args[2], out int parsed) ? parsed : 6556;
 		using PlatformClient client = new PlatformClient(host, port);
+		if (args.Length > 0 && args[0] == "regression")
+		{
+			return RunRegression(client, args.Length > 3 ? args[3] : null);
+		}
 		if (args.Length > 0 && args[0] == "protocol")
 		{
 			return RunProtocol(client);
@@ -120,6 +124,64 @@ internal static class Program
 				}
 			}
 		}
+
+		Console.WriteLine(_failed == 0 ? "ALL PASS" : "FAILED=" + _failed);
+		return _failed == 0 ? 0 : 2;
+	}
+
+	/// <summary>回归自检（G 组）：旧明文方案可读、版本查询、删流程递归清理、导出导入保名。</summary>
+	private static int RunRegression(PlatformClient client, string oldSolutionPath)
+	{
+		// 1/2 方案版本：真实旧方案（明文 JSON）+ 不存在的文件
+		if (!string.IsNullOrEmpty(oldSolutionPath) && System.IO.File.Exists(oldSolutionPath))
+		{
+			JsonElement body = Send(client, "GetSolutionVersion", new { path = oldSolutionPath });
+			Check(ReadString(body, "targetVersion") == "V4.0.0",
+				"旧明文方案版本=" + ReadString(body, "targetVersion"));
+		}
+		else
+		{
+			Console.WriteLine("SKIP 旧方案文件未提供或不存在，跳过版本回归");
+		}
+		// 注意：PlatformClient.Send 返回应答对象，不因错误码抛异常（只有便捷封装才抛）。
+		PlatformResponse missing = client.Send("GetSolutionVersion", new { path = @"D:
+o-such-file.solution" });
+		Check(missing.Error != 0, "不存在的方案文件返回明确错误码 " + missing.Error);
+
+		// 3 删流程递归清理子模块
+		JsonElement created = Send(client, "AddOneProcedure", new { procedureName = "RegDel" });
+		uint procedureId = ReadUInt(created, "procedureId");
+		JsonElement modules = Send(client, "AddModule", new
+		{
+			procedureId,
+			moduleName = "ImageSource",
+			moduleTypeFullName = "SunEyeVision.Tool.ImageSource.ImageSourceModule"
+		});
+		uint moduleId = ReadUInt(modules, "moduleId");
+		Send(client, "DeleteProcedure", new { procedureId });
+		PlatformResponse gone = client.Send("GetModuleParam", new { moduleId, name = "X" });
+		Check(gone.Error != 0, "删流程后子模块已清理（id=" + moduleId + "，错误码 " + gone.Error + "）");
+
+		// 4 导出→导入保留显示名
+		JsonElement p2 = Send(client, "AddOneProcedure", new { procedureName = "RegExp" });
+		uint targetProcedure = ReadUInt(p2, "procedureId");
+		JsonElement m2 = Send(client, "AddModule", new
+		{
+			procedureId = targetProcedure,
+			moduleName = "ImageSource",
+			moduleTypeFullName = "SunEyeVision.Tool.ImageSource.ImageSourceModule",
+			displayName = "源-回归"
+		});
+		uint sourceModule = ReadUInt(m2, "moduleId");
+		JsonElement exported = Send(client, "ExportMultiModuleData", new { moduleIds = new uint[] { sourceModule } });
+		JsonElement imported = Send(client, "ImportMultiModuleData", new
+		{
+			parentId = targetProcedure,
+			data = ReadString(exported, "data")
+		});
+		Check(ReadString(imported, "importedName") == "源-回归",
+			"导出导入保留显示名=" + ReadString(imported, "importedName"));
+		Send(client, "DeleteProcedure", new { procedureId = targetProcedure });
 
 		Console.WriteLine(_failed == 0 ? "ALL PASS" : "FAILED=" + _failed);
 		return _failed == 0 ? 0 : 2;

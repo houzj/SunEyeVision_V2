@@ -28,6 +28,7 @@ internal static class SevResultBufferBuilder
 		int sizeInfoItem = Marshal.SizeOf(typeof(ImvsSdkDefine.IMVS_MODULE_RESULT_INFO_EX));
 		int sizeReserved = Marshal.SizeOf(typeof(ImvsSdkDefine.IMVS_MODULE_RESULT_RESERVED_INFO));
 		int sizeString = Marshal.SizeOf(typeof(ImvsSdkDefine.IMVS_MODULE_STRING_VALUE_EX));
+		int sizeByteItem = Marshal.SizeOf(typeof(ImvsSdkDefine.IMVS_MODULE_BYTEDATA_VALUE_EX));
 
 		int infoCount = 0;
 		for (int i = 0; i < listCount; i++)
@@ -48,6 +49,9 @@ internal static class SevResultBufferBuilder
 		int[] intOffsets = new int[infoCount];
 		int[] floatOffsets = new int[infoCount];
 		int[] stringOffsets = new int[infoCount];
+		byte[][][] byteValues = new byte[infoCount][][];
+		int[] byteArrayOffsets = new int[infoCount];
+		int[] byteItemOffsets = new int[infoCount];
 
 		int scanIndex = 0;
 		for (int i = 0; i < listCount; i++)
@@ -78,6 +82,24 @@ internal static class SevResultBufferBuilder
 						stringOffsets[scanIndex] = cursor;
 						cursor = Align(cursor + sizeString * item.pStringValue.Length);
 						break;
+					case 6 when item.pByteValue != null && item.pByteValue.Length > 0:
+						{
+							byte[][] values = new byte[item.pByteValue.Length][];
+							for (int b = 0; b < item.pByteValue.Length; b++)
+							{
+								values[b] = item.pByteValue[b].hexValue ?? Array.Empty<byte>();
+							}
+							byteValues[scanIndex] = values;
+							byteItemOffsets[scanIndex] = cursor;
+							cursor = Align(cursor + sizeByteItem * values.Length);
+							int arrayStart = cursor;
+							for (int b = 0; b < values.Length; b++)
+							{
+								cursor = Align(cursor + Math.Max(1, values[b].Length));
+							}
+							byteArrayOffsets[scanIndex] = arrayStart;
+							break;
+						}
 					default:
 						break;
 				}
@@ -174,6 +196,33 @@ internal static class SevResultBufferBuilder
 							info.pFloatValue = new IntPtr(block.ToInt64() + floatOffsets[localIndex]);
 							Marshal.Copy(floatValues[localIndex], 0,
 								info.pFloatValue, floatValues[localIndex].Length);
+							break;
+						case 6 when byteValues[localIndex] != null:
+							{
+								int arrayOffset = byteArrayOffsets[localIndex];
+								int itemOffset = byteItemOffsets[localIndex];
+								for (int k = 0; k < byteValues[localIndex].Length; k++)
+								{
+									byte[] bytes = byteValues[localIndex][k];
+									ImvsSdkDefine.IMVS_MODULE_BYTEDATA_VALUE_EX byteItem =
+										new ImvsSdkDefine.IMVS_MODULE_BYTEDATA_VALUE_EX
+										{
+											pData = bytes.Length > 0
+												? new IntPtr(block.ToInt64() + arrayOffset)
+												: IntPtr.Zero,
+											nLen = (uint)bytes.Length,
+											nReserved = new uint[4]
+										};
+									if (bytes.Length > 0)
+									{
+										Marshal.Copy(bytes, 0, byteItem.pData, bytes.Length);
+									}
+									WriteStruct(block, itemOffset + k * sizeByteItem, byteItem,
+										typeof(ImvsSdkDefine.IMVS_MODULE_BYTEDATA_VALUE_EX));
+									arrayOffset = Align(arrayOffset + Math.Max(1, bytes.Length));
+								}
+								info.pByteValue = new IntPtr(block.ToInt64() + itemOffset);
+							}
 							break;
 						case 3 when stringValues[localIndex] != null:
 							int baseOffset = stringOffsets[localIndex];

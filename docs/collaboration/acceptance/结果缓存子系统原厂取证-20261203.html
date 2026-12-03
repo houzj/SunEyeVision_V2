@@ -377,14 +377,16 @@ return lpAddress;</pre>
 <tr><td>ModuleDisplayDecorator.RefreshRecordResult 的 AppendExecutionHistory</td><td>删除</td><td>恢复原厂「查询为空直接 return」</td><td>已完成</td></tr>
 </table>
 
-<h3>11.1 第二批（未做，不冒充完成）</h3>
+<h3>11.1 第二批结果（byte 已补，图像/点集有明确边界）</h3>
 <table>
-<tr><th>项</th><th>原因</th></tr>
-<tr><td>图像结果（nParamType=4）</td><td>原生 <code>IMVS_MODULE_CHUNK_VALUE_EX</code> 含指针/共享内存语义，需单独设计托管承载</td></tr>
-<tr><td>点集结果（nParamType=5）</td><td>同上，走 chunk 通道</td></tr>
-<tr><td>byte 结果（nParamType=6）</td><td>元素 <code>IMVS_MODULE_BYTEDATA_VALUE_EX_Data.hexValue</code> 无 ByValArray，不可直接嵌入原生数组</td></tr>
-<tr><td>double 结果（nParamType=7）</td><td>原厂原生 <code>IMVS_MODULE_RESULT_INFO_EX</code> 无 double 字段，查询通道不支持；工具应避免用 double 发布结果</td></tr>
-<tr><td>CModuleRstDispatcher 的 <code>WaitProcedureFree</code> / <code>DispatchProcedureStatus</code> 完整接线</td><td>需与流程删除/停止路径一起接，避免只接一半</td></tr>
+<tr><th>项</th><th>结论</th><th>依据</th></tr>
+<tr><td>byte 结果（<code>nParamType=6</code>）</td><td><b>已实现</b>：值区按 <code>IMVS_MODULE_BYTEDATA_VALUE_EX{pData,nLen}</code> 布局，字节块与项数组同块分配</td><td>原厂 <code>NativeData2Data</code> case 6：按 <code>nLen</code> + <code>pData</code> 复制，<code>EX_Data</code> 侧再转 <code>hexValue</code></td></tr>
+<tr><td>图像结果（<code>nParamType=4</code>）</td><td><b>不走查询通道</b>（不是遗漏）：图像显示由 <code>RenderDataCenter</code> 消费 IO 值事件完成，不经过结果查询</td><td>原厂 chunk 走 <code>nUseRealData</code>（0=strValue 地址、2=pData+nLen），依赖共享内存/文件地址；<code>LargeObject</code> 反编译为证</td></tr>
+<tr><td>点集结果（<code>nParamType=5</code>）</td><td>同图像：chunk 通道，当前保持空值</td><td>同上</td></tr>
+<tr><td>double 结果（<code>nParamType=7</code>）</td><td><b>原厂不支持</b>：<code>NativeData2Data</code> case 7 只在 <code>nValueStatus==0</code> 时给默认数组，非空无处理</td><td>反编译原文</td></tr>
+<tr><td><code>WaitProcedureFree</code> / <code>DispatchProcedureStatus</code> 完整接线</td><td>待做：需与流程删除/停止路径一起接</td><td>避免只接一半</td></tr>
 </table>
+<p><b>若将来历史结果要显示图像</b>：需要单独设计进程内旁路（结果记录直接持 <code>ImageData</code> 引用），
+不复刻共享内存地址语义——这是新增设计，不属于迁移范围，需单独立项。</p>
 </body>
 </html>

@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
+using System.Linq;
 using SunEyeVision.Controls.Interface;
 using SunEyeVision.Log;
 using SunEyeVision.PlatformSDKCS;
@@ -65,6 +66,42 @@ internal static class SevExecutionEngine
 				LogHelper.Error($"模块执行失败:{module.Name}({module.ID}) {ex.Message}\r\n{ex.StackTrace}");
 				isNormal = false;
 				break;
+			}
+		}
+		return true;
+	}
+
+	/// <summary>
+	/// 执行方案内每个流程一次（原厂全局脚本 DefaultExecuteProcess 的默认行为：
+	/// Applications/GlobalScript/GlobalScript.txt「Single run, each flow execute once」）。
+	///
+	/// 逐个走 <see cref="SevProcedure.Run(bool)"/> 完整执行链，不直接驱动模块：
+	/// 进程注册、结果回调、工作状态上报都由同一条链完成，执行历史与参数页单次执行一致。
+	/// 返回 false 表示方案里没有流程。
+	/// </summary>
+	internal static bool ExecuteSolutionOnce(out bool isNormal)
+	{
+		isNormal = true;
+		SevSolution solution = SevSolution.Instance;
+		if (solution?.Modules == null)
+		{
+			return false;
+		}
+		List<SevProcedure> procedures = solution.Modules.OfType<SevProcedure>().ToList();
+		if (procedures.Count == 0)
+		{
+			return false;
+		}
+		foreach (SevProcedure procedure in procedures)
+		{
+			try
+			{
+				procedure.Run(bIsRespondToUI: true);
+			}
+			catch (Exception ex)
+			{
+				isNormal = false;
+				LogHelper.Error($"流程执行失败:{procedure.Name}({procedure.ID}) {ex.Message}\r\n{ex.StackTrace}");
 			}
 		}
 		return true;

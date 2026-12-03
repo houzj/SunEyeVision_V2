@@ -83,6 +83,37 @@ public interface ISevPlatformHostBackend
 	bool TryExecuteModule(uint moduleId);
 
 	/// <summary>
+	/// 执行方案内每个流程一次（原厂全局脚本 DefaultExecuteProcess 的默认行为：
+	/// Applications/GlobalScript/GlobalScript.txt「Single run, each flow execute once」）。
+	/// <paramref name="isNormal"/> 为 false 表示有流程按 NG 结束；返回 false 表示对象图里没有方案。
+	/// </summary>
+	bool TryExecuteSolutionOnce(out bool isNormal);
+
+	/// <summary>开启单个流程的连续运行（原厂 IMVS_PF_ContinousExecute_V30）；返回 false 表示对象图里没有该流程。</summary>
+	bool TryStartProcedureContinuous(uint processId);
+
+	/// <summary>
+	/// 停止单个流程的连续运行（原厂 IMVS_PF_StopExecute_V30，<paramref name="waitMilliseconds"/> 内等待在跑的一轮结束）。
+	/// 返回 false 表示对象图里没有该流程。
+	/// </summary>
+	bool TryStopProcedureContinuous(uint processId, uint waitMilliseconds);
+
+	/// <summary>设置流程连续运行两次之间的间隔（毫秒，原厂 IMVS_PF_SetContinousExecuteInterval_V30）。</summary>
+	bool TrySetProcedureContinuousInterval(uint processId, uint milliseconds);
+
+	/// <summary>读流程连续运行间隔（毫秒，原厂 IMVS_PF_GetProcContinousRunInterval）。</summary>
+	bool TryGetProcedureContinuousInterval(uint processId, out uint milliseconds);
+
+	/// <summary>开启方案级连续运行：方案内每个流程连续执行（原厂 IMVS_ContinousRunStart4GlobalScript）。</summary>
+	bool TryStartSolutionContinuous();
+
+	/// <summary>停止方案级连续运行（原厂 IMVS_StopExecute4GlobalScript）。</summary>
+	bool TryStopSolutionContinuous(uint waitMilliseconds);
+
+	/// <summary>设置方案级连续运行间隔（毫秒）：作用于方案内全部流程，并作为之后新建流程的默认间隔。</summary>
+	bool TrySetSolutionContinuousInterval(uint milliseconds);
+
+	/// <summary>
 	/// 读方案自动保存开关（原厂由服务端保存，1=开启、0=关闭）。
 	/// 返回 false 表示对象图里没有方案。
 	/// </summary>

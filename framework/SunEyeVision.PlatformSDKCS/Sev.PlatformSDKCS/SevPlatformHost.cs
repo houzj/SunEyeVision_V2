@@ -638,6 +638,108 @@ internal static class SevPlatformHost
 	}
 
 	/// <summary>
+	/// 执行方案内每个流程一次（原厂 IMVS_ExecuteOnce4GlobalScript）。
+	/// 单个流程按 NG 结束不算接口失败：原厂此时返回成功、由工作状态回传 NG。
+	/// </summary>
+	internal static int ExecuteSolutionOnce()
+	{
+		ISevPlatformHostBackend backend = SevPlatformHostBackend.Current;
+		if (backend == null)
+		{
+			return Retryable;
+		}
+		bool isNormal;
+		if (!backend.TryExecuteSolutionOnce(out isNormal))
+		{
+			return ParamNotExist;
+		}
+		return Ok;
+	}
+
+	/// <summary>开启方案级连续运行（原厂 IMVS_ContinousRunStart4GlobalScript）。</summary>
+	internal static int StartSolutionContinuous()
+	{
+		ISevPlatformHostBackend backend = SevPlatformHostBackend.Current;
+		if (backend == null)
+		{
+			return Retryable;
+		}
+		return backend.TryStartSolutionContinuous() ? Ok : ParamNotExist;
+	}
+
+	/// <summary>停止方案级连续运行（原厂 IMVS_StopExecute4GlobalScript）。</summary>
+	internal static int StopSolutionContinuous(uint waitMilliseconds)
+	{
+		ISevPlatformHostBackend backend = SevPlatformHostBackend.Current;
+		if (backend == null)
+		{
+			return Retryable;
+		}
+		return backend.TryStopSolutionContinuous(waitMilliseconds) ? Ok : ParamNotExist;
+	}
+
+	/// <summary>设置方案级连续运行间隔（原厂 IMVS_SetContinousRunInterval）。</summary>
+	internal static int SetSolutionContinuousInterval(uint milliseconds)
+	{
+		ISevPlatformHostBackend backend = SevPlatformHostBackend.Current;
+		if (backend == null)
+		{
+			return Retryable;
+		}
+		return backend.TrySetSolutionContinuousInterval(milliseconds) ? Ok : ParamNotExist;
+	}
+
+	/// <summary>开启单个流程的连续运行（原厂 IMVS_PF_ContinousExecute_V30）。</summary>
+	internal static int StartProcedureContinuous(uint processId)
+	{
+		ISevPlatformHostBackend backend = SevPlatformHostBackend.Current;
+		if (backend == null)
+		{
+			return Retryable;
+		}
+		return backend.TryStartProcedureContinuous(processId) ? Ok : ParamNotExist;
+	}
+
+	/// <summary>停止单个流程的连续运行（原厂 IMVS_PF_StopExecute_V30，等待时间单位毫秒）。</summary>
+	internal static int StopProcedureContinuous(uint processId, uint waitMilliseconds)
+	{
+		ISevPlatformHostBackend backend = SevPlatformHostBackend.Current;
+		if (backend == null)
+		{
+			return Retryable;
+		}
+		return backend.TryStopProcedureContinuous(processId, waitMilliseconds) ? Ok : ParamNotExist;
+	}
+
+	/// <summary>设置流程连续运行间隔（原厂 IMVS_PF_SetContinousExecuteInterval_V30）。</summary>
+	internal static int SetProcedureContinuousInterval(uint processId, uint milliseconds)
+	{
+		ISevPlatformHostBackend backend = SevPlatformHostBackend.Current;
+		if (backend == null)
+		{
+			return Retryable;
+		}
+		return backend.TrySetProcedureContinuousInterval(processId, milliseconds) ? Ok : ParamNotExist;
+	}
+
+	/// <summary>读流程连续运行间隔（原厂 IMVS_PF_GetProcContinousRunInterval）。</summary>
+	internal static int GetProcedureContinuousInterval(uint processId, ref uint milliseconds)
+	{
+		ISevPlatformHostBackend backend = SevPlatformHostBackend.Current;
+		if (backend == null)
+		{
+			return Retryable;
+		}
+		uint value;
+		if (!backend.TryGetProcedureContinuousInterval(processId, out value))
+		{
+			return ParamNotExist;
+		}
+		milliseconds = value;
+		return Ok;
+	}
+
+	/// <summary>
 	/// 取错误码文案（原厂 IMVS_PF_GetErrorMsg）：调用方用 PtrToStringAnsi 读取且不释放返回值，
 	/// 因此按错误码缓存一块非托管字符串（进程内复用，避免每次调用泄漏）。
 	/// </summary>

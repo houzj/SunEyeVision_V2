@@ -189,6 +189,46 @@ internal sealed class SevCorePlatformBackend : ISevPlatformHostBackend
 		return SevExecutionEngine.ExecuteSingleModule(moduleId);
 	}
 
+	public bool TryExecuteSolutionOnce(out bool isNormal)
+	{
+		return SevExecutionEngine.ExecuteSolutionOnce(out isNormal);
+	}
+
+	public bool TryStartProcedureContinuous(uint processId)
+	{
+		return SevContinuousRunner.Start(processId);
+	}
+
+	public bool TryStopProcedureContinuous(uint processId, uint waitMilliseconds)
+	{
+		return SevContinuousRunner.Stop(processId, waitMilliseconds);
+	}
+
+	public bool TrySetProcedureContinuousInterval(uint processId, uint milliseconds)
+	{
+		return SevContinuousRunner.SetInterval(processId, milliseconds);
+	}
+
+	public bool TryGetProcedureContinuousInterval(uint processId, out uint milliseconds)
+	{
+		return SevContinuousRunner.GetInterval(processId, out milliseconds);
+	}
+
+	public bool TryStartSolutionContinuous()
+	{
+		return SevContinuousRunner.StartAll();
+	}
+
+	public bool TryStopSolutionContinuous(uint waitMilliseconds)
+	{
+		return SevContinuousRunner.StopAll(waitMilliseconds);
+	}
+
+	public bool TrySetSolutionContinuousInterval(uint milliseconds)
+	{
+		return SevContinuousRunner.SetSolutionInterval(milliseconds);
+	}
+
 	/// <summary>
 	/// 方案自动保存开关。原厂该状态存在服务端（设置页 SaveSolTimerEnable 经
 	/// IMVS_Get/SetAutoSaveSolState 读写），本产品没有服务端，改为存在方案对象图上：

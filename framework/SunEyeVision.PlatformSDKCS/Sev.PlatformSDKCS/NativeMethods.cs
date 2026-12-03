@@ -70,13 +70,15 @@ internal static class NativeMethods
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
 	public static int IMVS_StopExecute_V30(IntPtr handle, uint nProcessID, uint nWaitTime)
 	{
-		throw new NotImplementedException("原生入口 IMVS_StopExecute_V30 尚未托管实现");
+		// 原厂头文件 iMVS-6000PlatformSDKC.h「停止执行，nWaitTime 单位秒」。
+		return SevPlatformHost.StopProcedureContinuous(nProcessID, nWaitTime * 1000u);
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
 	public static int IMVS_StopExecute(IntPtr handle, uint nWaitTime)
 	{
-		throw new NotImplementedException("原生入口 IMVS_StopExecute 尚未托管实现");
+		// 方案级停止：nWaitTime 单位秒（同上）。
+		return SevPlatformHost.StopSolutionContinuous(nWaitTime * 1000u);
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
@@ -120,7 +122,8 @@ internal static class NativeMethods
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
 	public static int IMVS_ContinousRunStart(IntPtr handle)
 	{
-		throw new NotImplementedException("原生入口 IMVS_ContinousRunStart 尚未托管实现");
+		// 方案级连续运行：方案内每个流程连续执行（原厂全局脚本「each flow execute continuous」）。
+		return SevPlatformHost.StartSolutionContinuous();
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
@@ -156,7 +159,7 @@ internal static class NativeMethods
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
 	public static int IMVS_ContinousRunStart_V30(IntPtr handle, uint nProcessID)
 	{
-		throw new NotImplementedException("原生入口 IMVS_ContinousRunStart_V30 尚未托管实现");
+		return SevPlatformHost.StartProcedureContinuous(nProcessID);
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
@@ -169,19 +172,20 @@ internal static class NativeMethods
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
 	public static int IMVS_SetContinousRunInterval(IntPtr handle, uint millSecond)
 	{
-		throw new NotImplementedException("原生入口 IMVS_SetContinousRunInterval 尚未托管实现");
+		// 方案级间隔：作用于方案内全部流程，并作为之后新建流程的默认间隔。
+		return SevPlatformHost.SetSolutionContinuousInterval(millSecond);
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
 	public static int IMVS_SetContinousRunInterval_V30(IntPtr handle, uint processID, uint millSecond)
 	{
-		throw new NotImplementedException("原生入口 IMVS_SetContinousRunInterval_V30 尚未托管实现");
+		return SevPlatformHost.SetProcedureContinuousInterval(processID, millSecond);
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
 	public static int IMVS_GetProcContinousRunInterval(IntPtr handle, uint processID, ref uint millSecond)
 	{
-		throw new NotImplementedException("原生入口 IMVS_GetProcContinousRunInterval 尚未托管实现");
+		return SevPlatformHost.GetProcedureContinuousInterval(processID, ref millSecond);
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
@@ -314,8 +318,9 @@ internal static class NativeMethods
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
 	public static int IMVS_ExecuteOnce4GlobalScript(IntPtr handle)
 	{
-		// 全局脚本模块（GlobalScriptModule）尚未迁入 v2，无脚本对象可执行。
-		return -536870657;
+		// 原厂全局脚本默认实现（Applications/GlobalScript/GlobalScript.txt：
+		// 「Single run, each flow execute once」+ DefaultExecuteProcess）＝方案内每个流程执行一次。
+		return SevPlatformHost.ExecuteSolutionOnce();
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
@@ -327,15 +332,15 @@ internal static class NativeMethods
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
 	public static int IMVS_ContinousRunStart4GlobalScript(IntPtr handle)
 	{
-		// 全局脚本模块尚未迁入 v2。
-		return -536870657;
+		// 原厂全局脚本连续运行：每个流程连续执行（GlobalScript.txt「Continuous run: each flow execute continuous」）。
+		return SevPlatformHost.StartSolutionContinuous();
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
 	public static int IMVS_StopExecute4GlobalScript(IntPtr handle)
 	{
-		// 全局脚本模块尚未迁入 v2；无运行中的脚本可停。
-		return -536870657;
+		// 全局脚本停止沿用停止链的 3 秒等待口径（ProcessManager.StopExecute 传 nWaitTime=3）。
+		return SevPlatformHost.StopSolutionContinuous(3000u);
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。

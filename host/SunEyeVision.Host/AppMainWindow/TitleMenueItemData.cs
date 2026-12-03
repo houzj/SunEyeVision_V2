@@ -1484,10 +1484,6 @@ public class TitleMenueItemData : ItemData
 		return true;
 	}
 
-	// 全局脚本入口的占位错误码：NativeMethods.IMVS_ExecuteOnce4GlobalScript /
-	// IMVS_ContinousRunStart4GlobalScript / IMVS_StopExecute4GlobalScript 在当前阶段直接返回该码。
-	private const int GlobalScriptNotImplementedErrorCode = -536870657;
-
 	public static void SigRun()
 	{
 		try
@@ -1502,11 +1498,6 @@ public class TitleMenueItemData : ItemData
 		{
 			if (ex is SevCoreException ex2)
 			{
-				if (ex2.errorCode == GlobalScriptNotImplementedErrorCode)
-				{
-					SevMessageBox.Show("全局脚本模块（GlobalScriptModule）尚未接入 v2，单次执行暂不可用。", MessageIcons.Warning);
-					return;
-				}
 				string strMsg = AppLocalizationService.GetLang("Lang_GlobalScript") + ":" + ErrorCodeInfo.GetErrorInfo(ex2.errorCode);
 				SevMessageBox.Show(strMsg, MessageIcons.Error);
 			}
@@ -1527,11 +1518,6 @@ public class TitleMenueItemData : ItemData
 		{
 			if (ex is SevCoreException ex2)
 			{
-				if (ex2.errorCode == GlobalScriptNotImplementedErrorCode)
-				{
-					SevMessageBox.Show("全局脚本模块（GlobalScriptModule）尚未接入 v2，连续执行暂不可用。", MessageIcons.Warning);
-					return;
-				}
 				string strMsg = AppLocalizationService.GetLang("Lang_GlobalScript") + ":" + ErrorCodeInfo.GetErrorInfo(ex2.errorCode);
 				SevMessageBox.Show(strMsg, MessageIcons.Error);
 			}
@@ -1545,16 +1531,6 @@ public class TitleMenueItemData : ItemData
 
 	public static void StopRun()
 	{
-		// 原厂停止链：ContinuousRunEnable=false → 每个流程 RefreshUIStopExecute →
-		// 同步等待 StopExecute 完成。当前 IMVS_StopExecute_V30 尚未托管实现
-		// （NativeMethods.cs:71），后台任务先抛异常、等待标志永不置位，宿主会卡在
-		// SyncWaitor.Wait（framework/SunEyeVision.Util/Sev.Util/SyncWaitor.cs:10-27）。
-		// 未在连续运行时提前返回，与原生「无运行任务时停止为空操作」一致，
-		// 避免占位入口把界面挂死。
-		if (!SevSolution.Instance.ContinuousRunEnable)
-		{
-			return;
-		}
 		MutiOrStopRun(isContinousRunEnable: false);
 	}
 

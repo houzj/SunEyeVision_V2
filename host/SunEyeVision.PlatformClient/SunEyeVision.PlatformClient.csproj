@@ -9,6 +9,10 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <PackageReference Include="System.ServiceProcess.ServiceController" Version="9.0.0" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\SunEyeVision.PlatformProtocol\SunEyeVision.PlatformProtocol.csproj" />
     <ProjectReference Include="..\..\framework\SunEyeVision.PlatformSDKCS\SunEyeVision.PlatformSDKCS.csproj" />
   </ItemGroup>

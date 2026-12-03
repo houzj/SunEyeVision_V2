@@ -18,6 +18,11 @@ internal static class Program
 		Console.OutputEncoding = System.Text.Encoding.UTF8;
 		string host = args.Length > 1 ? args[1] : "127.0.0.1";
 		int port = args.Length > 2 && int.TryParse(args[2], out int parsed) ? parsed : 6556;
+		// launch 模式要在“建连接之前”处理：此时服务可能还没起来。
+		if (args.Length > 0 && args[0] == "launch")
+		{
+			return RunLaunch(host, port, args.Length > 3 ? args[3] : null);
+		}
 		using PlatformClient client = new PlatformClient(host, port);
 		if (args.Length > 0 && args[0] == "determinism")
 		{
@@ -137,6 +142,28 @@ internal static class Program
 			}
 		}
 
+		Console.WriteLine(_failed == 0 ? "ALL PASS" : "FAILED=" + _failed);
+		return _failed == 0 ? 0 : 2;
+	}
+
+	/// <summary>
+	/// 拉起自检：模拟主程序启动时“确保平台服务可用”的流程（原厂 StartServerByExe 语义）。
+	/// 参数 3：服务 exe 路径（不给则只做系统服务形式检查）。
+	/// </summary>
+	private static int RunLaunch(string host, int port, string serviceExePath)
+	{
+		bool ready = PlatformServiceLauncher.EnsureRunning(host, port,
+			string.IsNullOrEmpty(serviceExePath) ? PlatformServiceLauncher.ModeSystemService : PlatformServiceLauncher.ModeSpawnExe,
+			"SunEyeVisionServer", serviceExePath, 30000, Console.WriteLine);
+		Check(ready, "平台服务可达（" + host + ":" + port + "）");
+		if (ready)
+		{
+			using PlatformClient client = new PlatformClient(host, port);
+			JsonElement body = Send(client, "AddOneProcedure", new { procedureName = "LaunchProbe" });
+			uint id = ReadUInt(body, "procedureId");
+			Check(id > 0u, "拉起后能正常调用命令（procedureId=" + id + "）");
+			Send(client, "DeleteProcedure", new { procedureId = id });
+		}
 		Console.WriteLine(_failed == 0 ? "ALL PASS" : "FAILED=" + _failed);
 		return _failed == 0 ? 0 : 2;
 	}

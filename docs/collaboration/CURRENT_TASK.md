@@ -1,5 +1,21 @@
 > 任务清单已于 2026-12-01 重整到 [`TASK_BOARD.md`](TASK_BOARD.md)：本文件只保留当前批次摘要，完整任务（含编号、依赖、验收口径）在任务板维护。
 
+**2026-12-03 C 线（`feature/parallel-dev`）：运行入口接线 + 图像源自动切换对齐（跨到框架层与图像源工具，待 A 线确认归属）**：
+
+- 批 1 运行入口（framework + host，用户已实机确认可点可运行）：
+  - `NativeMethods`：`IMVS_ExecuteOnce4GlobalScript`、`IMVS_ContinousRunStart4GlobalScript`、`IMVS_StopExecute4GlobalScript`、`IMVS_ContinousRunStart`、`IMVS_ContinousRunStart_V30`、`IMVS_StopExecute`、`IMVS_StopExecute_V30`、`IMVS_SetContinousRunInterval(_V30)`、`IMVS_GetProcContinousRunInterval` 由「抛未实现 / 返回 `-536870657`」改为转调托管 seam（原厂口径：`Applications/GlobalScript/GlobalScript.txt` 的默认实现＝每个流程执行一次 / 每个流程连续执行）。
+  - 新增 `framework/SunEyeVision.Core/Sev.Core/SevContinuousRunner.cs`：UI 线程 `DispatcherTimer` 串行驱动流程连续执行，不改 `ProcessManager` 停止链；`SevExecutionEngine.ExecuteSolutionOnce` 逐流程走 `SevProcedure.Run(bIsRespondToUI: true)`，单流程 NG 只回传状态、不算接口失败。
+  - `SevPlatformHost` / `ISevPlatformHostBackend` / `SevCorePlatformBackend` 增加 9 个 `Try*` 入口；`TitleMenueItemData.SigRun/MutiRun` 删除 `-536870657` 占位分支，`StopRun` 的临时诊断日志已删除。
+  - 构建：`dotnet build host/SunEyeVision.Host/SunEyeVision.Host.csproj -c Release --no-restore` → 0 错误（仅 2 个既有 NU1701 `Mvvm` 包警告）。
+- 批 2 图像源自动切换（tool + framework 一处；**未实机验证**）：
+  - 证据：`docs/collaboration/acceptance/图像源自动切换与选中索引-原厂证据-20261203.html`（E1–E11；原生 `ImageSourceModule.dll` sha256 `f88a455061f3ae2d5e2ef157e7b3caafd94a2b95c39b5bba096802e405ebc6c8`，Ghidra 12.1.4）。
+  - 根因：本方以「执行次数取模」轮换算图，且 `CurImagePath` 以裸 string 发布，`ImageListPanelBase` 读 `["CurImagePath.Value"]`（约定载体 `IMVS_MODULE_STRING_VALUE_EX`）取不到值 → `GetModuleSel()` 无法同步缩略图选中索引。
+  - 修复：`SevModule.PublishStringOutputValue` 按框架约定封装 string 输出；`ImageSourceModule` 改为原厂「列表 + 双游标」模型（`imageCursor`/`selectedCursor` 起 -1；AutoPlay 先前进一张再取图、越界归 0；`ExecuteType` 切换换算游标；`SelectExecutePic` 按主列表顺序插入；`DeleteImage`/`ClearImage` 同步回写 `GetAllExecutePic`；`RestoreFromParams` 由 `ImageNumber`+`ImagePath{i}` 与 `GetAllExecutePic` 重建两列表，游标不恢复）。
+  - 构建：`dotnet build tools/SunEyeVision.Tool.ImageSource/SunEyeVision.Tool.ImageSource.csproj -c Release --no-restore` → 0 错误；Host 0 错误。
+- 越界说明（待 A 线裁定）：批 2 改动落在 `tools/SunEyeVision.Tool.ImageSource/ImageSourceModule.cs`、`framework/SunEyeVision.Core/Sev.Core/SevModule.cs`，超出本线原声明目录；根因在工具层与框架层，宿主侧规避无法对齐原厂。
+- 待人工验证（用户）：多图单次执行多次 → 缩略图高亮逐张前进并回卷；点某张后执行 → 执行该张（AutoPlay 开时再进一张）；切「运行选中」→ 只跑勾选；删除/清空后重开方案 → 勾选恢复。日志 `artifacts/Release/SunEyeVision.Host/log/UI/Ui.log` 的 `图像源执行` 行现含 `模式=`、`游标=`。
+- 未覆盖（未取证，不得视为已对齐）：远端 Linux/FTP 图源、相机模式、3D RP 模式、`Interval` 取图间隔、`RefreshImage`/`IsSubscribeFolderMode` 触发链、`InitialSN`、`AutoStop`。
+
 **2026-12-03 C 线（`feature/parallel-dev`）：菜单/工具栏能力迁移首批（M1–M6 静态核对 + 统一失败出口）**：
 
 - 范围：仅 `host/SunEyeVision.Host/AppMainWindow/**`、`host/SunEyeVision.Host/Startup/MainWindowData.cs`、`host/SunEyeVision.HostShell/Main.AppMainWindow/**`、`host/SunEyeVision.Host/resources/ToolBar/**`；未动 `tools/**`、`modules/**`、`FeatureMatchUI`、技能目录及冻结文件（`Directory.Build.*`、`slnx`、`Librarys.Config`）。

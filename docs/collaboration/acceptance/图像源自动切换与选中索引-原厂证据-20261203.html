@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<title>图像源「自动切换 / 选中索引」原厂证据与差异对照（2026-12-03）</title>
+<style>
+  body{margin:0;padding:28px 36px 60px;background:#f7f9fa;color:#1f2933;font:14px/1.7 "Segoe UI","Microsoft YaHei",sans-serif;}
+  h1{margin:0 0 4px;font-size:22px;}
+  .sub{color:#5b6770;margin-bottom:18px;}
+  h2{font-size:16px;margin:26px 0 8px;}
+  table{width:100%;border-collapse:collapse;background:#fff;border:1px solid #d8dee4;margin-bottom:10px;}
+  th,td{padding:7px 10px;border-bottom:1px solid #d8dee4;text-align:left;vertical-align:top;font-size:13px;}
+  th{background:#eef2f5;}
+  code{background:#eef2f5;padding:1px 4px;border-radius:4px;font-size:12.5px;}
+  .ok{color:#1b7a45;font-weight:600;}
+  .bad{color:#b3261e;font-weight:600;}
+  .warn{color:#a15c00;font-weight:600;}
+  .note{background:#fff;border:1px solid #d8dee4;border-left:4px solid #a15c00;padding:10px 14px;margin:12px 0;color:#3b4652;}
+</style>
+</head>
+<body>
+<h1>图像源「自动切换 / 选中索引」原厂证据与差异对照</h1>
+<div class="sub">2026-12-03 · 结论层：先取证后改码；本表用于说明「缩略图索引为什么不跟随执行切换」及同链路的勾选集合问题</div>
+
+<h2>一、证据（已证实）</h2>
+<table>
+<thead><tr><th>#</th><th>结论</th><th>证据</th></tr></thead>
+<tbody>
+<tr><td>E1</td><td>原厂图像源模块用「列表 + 游标」表示当前图像：主列表游标 <code>+0x248c8</code>、勾选列表游标 <code>+0x24878</code>，构造时均为 <code>-1</code>；<code>ExecuteType</code> 默认 1、<code>AutoPlay</code> 默认 <code>"True"</code>。</td><td>原生 <code>ImageSourceModule.dll</code>（sha256 <code>f88a4550…c6c8</code>）<code>CMyAlgorithmManager::CMyAlgorithmManager</code> @0x18000ca30</td></tr>
+<tr><td>E2</td><td><code>GetParam("CurrentImagePath")</code> 不是读字符串参数，而是 <code>ExecuteType==1 ? 主列表[主游标] : 勾选列表[勾选游标]</code>（越界/空返回空串）。</td><td>同 dll <code>CMyAlgorithmManager::GetParam</code> @0x180012770，CurrentImagePath 分支</td></tr>
+<tr><td>E3</td><td><code>SetParam("CurrentImagePath", path)</code> 把两个游标都移动到该路径在各自列表中的位置（主列表为空则直接返回）。</td><td>同 dll <code>CMyAlgorithmManager::SetParam</code> @0x1800145f0，CurrentImagePath 分支</td></tr>
+<tr><td>E4</td><td>执行时推进规则：<code>AutoPlay=="True"</code> 且非 NextImage/LastImage 手动切换 → 游标前进一张（<code>cursor+1</code>，到末尾回 0，<code>-1</code>→<code>0</code>）再取图；<code>AutoPlay!="True"</code> 或刚做过手动切换 → 取当前游标那张（当前游标无效时才前进）。</td><td>同 dll <code>CMyAlgorithmManager::Process</code> @0x18000d820（行 1084-1140）；前进函数 @0x18000b4c0</td></tr>
+<tr><td>E5</td><td>执行后输出 <code>CurImagePath</code>/<code>CurImageName</code> 取的就是「推进后的那张」。</td><td>同 <code>Process</code>：<code>GetParam("CurrentImagePath")</code> → <code>VM_M_SetString("CurImagePath",…)</code></td></tr>
+<tr><td>E6</td><td><code>GetAllExecutePic</code> = 勾选列表按主列表顺序用 <code>|</code> 拼接；<code>ImageNumber</code> = 主列表条数；<code>ImagePath{i}</code> = 主列表第 i 项。</td><td>同 <code>GetParam</code>：GetAllExecutePic / ImageNumber / ImagePath 分支</td></tr>
+<tr><td>E7</td><td>切换 <code>ExecuteType</code> 时两游标互为换算：转「运行全部」时主游标取勾选游标所指那张在主列表的位置；转「运行选中」时勾选游标取主游标那张在勾选列表中的位置（找不到 -1）。</td><td>同 <code>SetParam</code> 末尾 ExecuteType 分支</td></tr>
+<tr><td>E8</td><td>删除图片时同时从主列表和勾选列表移除，并重排勾选节点的显示序号；清空图片时两列表清空、两游标置 -1。</td><td>同 <code>SetParam</code>：DeleteImage / ClearImage 分支</td></tr>
+<tr><td>E9</td><td>UI 侧补偿：AutoPlay 开时，点击缩略图第 i 张写回参数的是「第 i-1 张」，随后立即执行；「回到首图」在 AutoPlay 开时写回「最后一张」。这正是「执行前推进一张」的配套写法。</td><td><code>docs/07-工具逆向/decompiled/WpfControls/VMControls.WPF/ImageListPanelBase.cs:1333-1348</code>、<code>:1704-1711</code></td></tr>
+<tr><td>E10</td><td>UI 侧回读：执行结束回调 → 读模块输出 <code>["CurImagePath.Value"]</code> 的 <code>IMVS_MODULE_STRING_VALUE_EX.strValue</code> → 写 <code>ButtonSelecter_ImageList.CurValueA</code> → 列表 <code>SelectedIndex</code> 跟随。</td><td>同上文件 <code>:1362-1401</code>（OnPreduceResultCallBackArrived / DoRefreshLocalImage）、<code>:505-535</code>（GetModuleSel）</td></tr>
+<tr><td>E11</td><td>框架中 string 端口的约定载体是 <code>IMVS_MODULE_STRING_VALUE_EX[]</code>：默认值生成与显示取值都按该结构处理，裸 string 会被显示层与读端忽略。</td><td><code>framework/SunEyeVision.Core/Sev.Core/SevIO.cs:1247-1260</code>（SetValueFromDefault string 分支）、<code>:387-400</code>（DisplayValue string 分支）</td></tr>
+</tbody>
+</table>
+
+<h2>二、七段链路（对照用）</h2>
+<table>
+<thead><tr><th>段</th><th>原厂行为</th><th>证据</th></tr></thead>
+<tbody>
+<tr><td>1 入口</td><td>执行流程（单次/连续）由平台调模块 Process；点击缩略图另触发一次流程执行</td><td>E4 / E9</td></tr>
+<tr><td>2 数据源</td><td>主列表 + 勾选列表两个列表，各有独立游标</td><td>E1/E2</td></tr>
+<tr><td>3 状态</td><td>AutoPlay 决定是否推进；ExecuteType 决定用哪个列表；手动切换标志只由 NextImage/LastImage 置位</td><td>E4</td></tr>
+<tr><td>4 列表变更</td><td>AddImage 追加；SelectExecutePic 按主列表顺序插入勾选列表；DeleteImage 两列表同删</td><td>E6/E8</td></tr>
+<tr><td>5 写回</td><td>CurrentImagePath 是「计算参数」，由游标决定，不落字符串</td><td>E2/E3</td></tr>
+<tr><td>6 显示</td><td>CurImagePath 输出 → 面板选中索引 → 高亮跟随</td><td>E10</td></tr>
+<tr><td>7 清除与上限</td><td>ClearImage 清两列表并置 -1；越界游标在 Process 里被推进修正</td><td>E4/E8</td></tr>
+</tbody>
+</table>
+
+<h2>三、本方差异（改前）</h2>
+<table>
+<thead><tr><th>项</th><th>原厂</th><th>本方改前</th><th>判定</th></tr></thead>
+<tbody>
+<tr><td>CurImagePath 输出值类型</td><td><code>IMVS_MODULE_STRING_VALUE_EX[]</code></td><td>裸 <code>string</code></td><td class="bad">不一致 → 面板拿不到值，缩略图索引不跟随（本次主因）</td></tr>
+<tr><td>推进基准</td><td>当前游标（= 参数 CurrentImagePath 所指那张）前进一张</td><td>全局执行次数取模</td><td class="bad">不一致 → 手动选图后执行的不是所选那张</td></tr>
+<tr><td>活动列表</td><td>ExecuteType==2 用勾选列表，否则主列表</td><td>恒用勾选集合（有勾选就只跑勾选）</td><td class="bad">不一致 → 「运行全部」被勾选集合劫持</td></tr>
+<tr><td>勾选集合恢复</td><td>勾选列表是独立数据（UI 从 GetAllExecutePic 回读）</td><td>重开方案时用 ImagePath{i}（全部图片）填充</td><td class="bad">不一致 → 运行选中退化为运行全部</td></tr>
+<tr><td>CurrentImagePath 写入</td><td>不写字符串参数，只动游标</td><td>每次执行写 <code>Params["CurrentImagePath"]</code></td><td class="warn">副作用：每次运行标脏方案/产生参数编辑记录</td></tr>
+<tr><td>删除/清空后的勾选参数</td><td>GetAllExecutePic 由勾选列表实时计算</td><td>仅清内存集合，不回写 GetAllExecutePic</td><td class="bad">不一致 → 参数里残留已删路径</td></tr>
+</tbody>
+</table>
+
+<h2>四、结论与实施顺序</h2>
+<div class="note">
+已证实：E1–E11 均能指到原生地址或反编译行号。<br/>
+实施顺序：① string 输出按 <code>IMVS_MODULE_STRING_VALUE_EX[]</code> 发布（治「索引不跟随」）→ ② 游标改为「当前游标前进一张」并按 ExecuteType 选活动列表 → ③ 勾选集合从 GetAllExecutePic 恢复、删除/清空后回写 → ④ 不再在每次执行写 CurrentImagePath 参数。<br/>
+未确认：远端/Linux 图源、相机模式、3D(RP) 模式不在本次范围；<code>GetThumbnail-</code> 缩略图读取接口未接入。
+</div>
+</body>
+</html>

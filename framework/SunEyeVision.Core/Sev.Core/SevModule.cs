@@ -3978,6 +3978,31 @@ public class SevModule : SevFrameTreeBase, ISevModule, ISevFrameBase, IParent, I
 	}
 
 	/// <summary>
+	/// 给 string 类型输出端口写值。
+	///
+	/// 原厂服务端把 string 结果写成 <see cref="ImvsSdkDefine.IMVS_MODULE_STRING_VALUE_EX"/> 数组，
+	/// 框架内所有 string 读端都按该结构取值（<see cref="SevIO.DisplayValue"/>、
+	/// <c>SevIO.GetValue</c>、参数/结果显示绑定）；工具层直接写裸字符串会让读端取不到值。
+	/// 本方法按同一结构封装后再走 <see cref="PublishOutputValue"/>。
+	/// </summary>
+	protected void PublishStringOutputValue(SevIO io, params string[] values)
+	{
+		if (values == null)
+		{
+			throw new ArgumentNullException(nameof(values));
+		}
+		ImvsSdkDefine.IMVS_MODULE_STRING_VALUE_EX[] wrapped = new ImvsSdkDefine.IMVS_MODULE_STRING_VALUE_EX[values.Length];
+		for (int i = 0; i < values.Length; i++)
+		{
+			wrapped[i] = new ImvsSdkDefine.IMVS_MODULE_STRING_VALUE_EX
+			{
+				strValue = values[i]
+			};
+		}
+		PublishOutputValue(io, wrapped.Cast<object>().ToArray());
+	}
+
+	/// <summary>
 	/// 强刷状态用于userdata与isready不同步的情况
 	/// </summary>
 	private void ReflashReadyStateToServer()

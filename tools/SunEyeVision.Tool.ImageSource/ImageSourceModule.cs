@@ -25,8 +25,18 @@ public class ImageSourceModule : SevModule, IImageSourceNode
 	/// <summary>本地图片列表（顺序即导入顺序，与参数 ImagePath{i} 一一对应）。</summary>
 	private readonly System.Collections.Generic.List<string> imagePaths = new System.Collections.Generic.List<string>();
 
-	/// <summary>勾选执行（画面列表里打勾）的图片，顺序即勾选顺序。</summary>
+	/// <summary>勾选执行（画面列表里打勾）的图片，顺序即主列表顺序。</summary>
 	private readonly System.Collections.Generic.List<string> selectedImages = new System.Collections.Generic.List<string>();
+
+	/// <summary>
+	/// 主列表游标（原厂 <c>CMyAlgorithmManager</c> 主列表游标 +0x248c8，构造时 -1）。
+	/// 原厂的 CurrentImagePath 参数是按游标计算出来的值，不是独立字符串；本产品没有服务端，
+	/// 在这里保持同一「列表 + 游标」状态。
+	/// </summary>
+	private int imageCursor = -1;
+
+	/// <summary>勾选列表游标（原厂 +0x24878，构造时 -1）。</summary>
+	private int selectedCursor = -1;
 
 	/// <summary>最近一次执行的结果摘要（历史结果表的「模块数据」列）。</summary>
 	private string lastResultSummary = string.Empty;
@@ -63,6 +73,7 @@ public class ImageSourceModule : SevModule, IImageSourceNode
 		switch (key)
 		{
 		case "AddImage":
+		case "AddImageCheck":
 			if (AddImagePath(value))
 			{
 				PublishImageList();
@@ -75,26 +86,34 @@ public class ImageSourceModule : SevModule, IImageSourceNode
 			}
 			break;
 		case "DeleteImage":
+			// 原厂删除时主列表与勾选列表同时移除，并把剩余勾选项的显示序号重排（GetAllExecutePic 由勾选列表实时生成）。
 			selectedImages.Remove(value);
-			if (imagePaths.Remove(value))
+			bool removed = imagePaths.Remove(value);
+			if (removed)
 			{
 				PublishImageList();
+			}
+			if (removed || !string.IsNullOrEmpty(value))
+			{
+				PublishSelectedImages();
 			}
 			break;
 		case "ClearImage":
+			// 原厂清空两列表并把两个游标置 -1。
+			imagePaths.Clear();
 			selectedImages.Clear();
-			if (imagePaths.Count > 0)
-			{
-				imagePaths.Clear();
-				PublishImageList();
-			}
+			imageCursor = -1;
+			selectedCursor = -1;
+			PublishImageList();
+			PublishSelectedImages();
+			break;
+		case "DelAllExecutePic":
+			selectedImages.Clear();
+			selectedCursor = -1;
+			PublishSelectedImages();
 			break;
 		case "SelectExecutePic":
-			if (!string.IsNullOrEmpty(value) && selectedImages.IndexOf(value) < 0)
-			{
-				selectedImages.Add(value);
-				PublishSelectedImages();
-			}
+			SelectImage(value);
 			break;
 		case "CancelExecutePic":
 			if (!string.IsNullOrEmpty(value) && selectedImages.Remove(value))
@@ -102,9 +121,70 @@ public class ImageSourceModule : SevModule, IImageSourceNode
 				PublishSelectedImages();
 			}
 			break;
+		case "CurrentImagePath":
+			// 原厂把「当前图像」写成两个游标（各自列表里该路径的位置），不是字符串参数。
+			if (imagePaths.Count > 0)
+			{
+				imageCursor = imagePaths.IndexOf(value);
+			}
+			selectedCursor = selectedImages.IndexOf(value);
+			break;
+		case "ExecuteType":
+			// 原厂切换「运行全部/运行选中」时按当前游标指的那张图换算另一列表的游标。
+			SyncCursorOnExecuteTypeChanged(value);
+			break;
 		default:
 			// ImageNumber / ImagePath{i} / GetAllExecutePic 是回写结果，不再处理，避免自我递归。
 			break;
+		}
+	}
+
+	/// <summary>
+	/// 勾选一张执行图。原厂 <c>SelectExecutePic</c> 按主列表顺序插入勾选列表，
+	/// 因此这里按主列表位置找到插入点，保证 <c>GetAllExecutePic</c> 与列表显示顺序一致。
+	/// </summary>
+	private void SelectImage(string path)
+	{
+		if (string.IsNullOrEmpty(path))
+		{
+			return;
+		}
+		int imageIndex = imagePaths.IndexOf(path);
+		if (imageIndex < 0 || selectedImages.Contains(path))
+		{
+			return;
+		}
+		int insertIndex = selectedImages.Count;
+		for (int i = 0; i < selectedImages.Count; i++)
+		{
+			if (imagePaths.IndexOf(selectedImages[i]) > imageIndex)
+			{
+				insertIndex = i;
+				break;
+			}
+		}
+		selectedImages.Insert(insertIndex, path);
+		PublishSelectedImages();
+	}
+
+	/// <summary>
+	/// 运行模式切换时的游标换算（原厂 SetParam 的 ExecuteType 分支）：
+	/// 转「运行全部」时主游标 = 勾选游标所指那张在主列表的位置；
+	/// 转「运行选中」时勾选游标 = 主游标那张在勾选列表中的位置（找不到为 -1）。
+	/// </summary>
+	private void SyncCursorOnExecuteTypeChanged(string value)
+	{
+		bool selectMode = string.Equals(value, "2", StringComparison.Ordinal);
+		if (selectMode)
+		{
+			selectedCursor = imageCursor >= 0 && imageCursor < imagePaths.Count
+				? selectedImages.IndexOf(imagePaths[imageCursor])
+				: -1;
+			return;
+		}
+		if (selectedCursor >= 0 && selectedCursor < selectedImages.Count)
+		{
+			imageCursor = imagePaths.IndexOf(selectedImages[selectedCursor]);
 		}
 	}
 
@@ -132,27 +212,37 @@ public class ImageSourceModule : SevModule, IImageSourceNode
 	}
 
 	/// <summary>
-	/// 从已保存的参数（ImageNumber + ImagePath{i}）重建勾选集合。
-	/// 原厂由服务端保存图像列表、执行时按列表取图；本产品的列表是模块内存态，
-	/// 重开方案后必须按参数恢复，否则只剩 CurrentImagePath 一条路径可用。
+	/// 从已保存的参数重建主列表与勾选列表。
+	///
+	/// 主列表来自 ImageNumber + ImagePath{i}（原厂 GetModelData/SetModelData 的等价持久化）；
+	/// 勾选列表来自 GetAllExecutePic（原厂该参数就是勾选列表按主列表顺序用 '|' 拼接的结果，
+	/// 界面 GetModuleSelectMode 也按它回读勾选状态）。游标不恢复：原厂每次装载两游标都从 -1 开始。
 	/// </summary>
-	private void RestoreSelectedImagesFromParams()
+	private void RestoreFromParams()
 	{
+		if (imagePaths.Count == 0 && int.TryParse(Params["ImageNumber"], out int count) && count > 0)
+		{
+			for (int i = 0; i < count; i++)
+			{
+				AddImagePath(Params["ImagePath" + i]);
+			}
+		}
 		if (selectedImages.Count > 0)
 		{
 			return;
 		}
-		if (!int.TryParse(Params["ImageNumber"], out int count) || count <= 0)
+		string all = Params["GetAllExecutePic"];
+		if (string.IsNullOrEmpty(all))
 		{
 			return;
 		}
-		for (int i = 0; i < count; i++)
+		string[] checkedPaths = all.Split(new[] { '|' }, StringSplitOptions.RemoveEmptyEntries);
+		// 按主列表顺序重建，保持原厂「勾选列表按主列表顺序排列」的语义。
+		foreach (string path in imagePaths)
 		{
-			string path = Params["ImagePath" + i];
-			if (!string.IsNullOrWhiteSpace(path) && !selectedImages.Contains(path))
+			if (System.Array.IndexOf(checkedPaths, path) >= 0)
 			{
 				selectedImages.Add(path);
-				AddImagePath(path);
 			}
 		}
 	}
@@ -193,24 +283,36 @@ public class ImageSourceModule : SevModule, IImageSourceNode
 			throw new NotSupportedException($"图像源类型 {sourceType} 尚未实现，当前仅支持本地图像");
 		}
 
-		// 勾选集合在内存里；重新打开方案时它为空，需要按已保存的 ImageNumber/ImagePath{i} 重建，
-		// 否则「自动切换/运行全部」会退化成只用 CurrentImagePath（可能指向已失效的旧文件）。
-		RestoreSelectedImagesFromParams();
+		// 主列表与勾选列表在内存里；重新打开方案时为空，需要按已保存的参数重建，
+		// 否则「自动切换/运行选中」都会退化成只用一条路径。
+		RestoreFromParams();
 
-		// 取图路径：有勾选集合且 AutoPlay 打开时按执行次数轮换（原件 SelectExecutePic/GetAllExecutePic 语义），
-		// 否则用当前选中图（CurrentImagePath）。
-		string path = Params["CurrentImagePath"];
-		LogHelper.Info($"图像源执行: SourceType={sourceType}, CurrentImagePath='{path}', AutoPlay={Params["AutoPlay"]}, 勾选数={selectedImages.Count}, 执行次数={ExecuteCount}");
-		if (selectedImages.Count > 0 && string.Equals(Params["AutoPlay"], "True", StringComparison.OrdinalIgnoreCase))
+		// 取图列表：ExecuteType==2（运行选中）用勾选列表，否则用全部图片（原厂 SetParam/Process 的 ExecuteType 分支）。
+		bool selectMode = string.Equals(Params["ExecuteType"], "2", StringComparison.Ordinal);
+		System.Collections.Generic.List<string> activeImages = selectMode ? selectedImages : imagePaths;
+		if (activeImages.Count == 0)
 		{
-			uint index = (ExecuteCount == 0 ? 0 : ExecuteCount - 1) % (uint)selectedImages.Count;
-			path = selectedImages[(int)index];
-			Params["CurrentImagePath"] = path;
+			throw new InvalidOperationException(selectMode ? "运行选中模式下没有勾选的图像" : "图像源没有已添加的本地图像");
 		}
-		if (string.IsNullOrWhiteSpace(path))
+
+		// 原厂 Process：AutoPlay 为真时先让当前游标前进一张再取图（末尾回 0、-1 起于 0）；
+		// AutoPlay 为假沿用当前游标，只有当前游标无效时才前进。
+		int cursor = selectMode ? selectedCursor : imageCursor;
+		bool autoPlay = string.Equals(Params["AutoPlay"], "True", StringComparison.OrdinalIgnoreCase);
+		if (autoPlay || cursor < 0 || cursor >= activeImages.Count)
 		{
-			throw new InvalidOperationException("未设置本地图像路径（参数 CurrentImagePath 为空）");
+			cursor = NextCursor(cursor, activeImages.Count);
 		}
+		if (selectMode)
+		{
+			selectedCursor = cursor;
+		}
+		else
+		{
+			imageCursor = cursor;
+		}
+		string path = activeImages[cursor];
+		LogHelper.Info($"图像源执行: SourceType={sourceType}, 模式={(selectMode ? "运行选中" : "运行全部")}, AutoPlay={autoPlay}, 列表数={activeImages.Count}, 游标={cursor}, CurrentImagePath='{path}', 执行次数={ExecuteCount}");
 
 		// 像素格式：1=MONO8 2=RGB24（原厂 PixelFormatEnum），默认值来自 ImageSourceAlgorithm.xml。
 		int pixelFormat = int.Parse(Params["PixelFormat"]);
@@ -243,8 +345,10 @@ public class ImageSourceModule : SevModule, IImageSourceNode
 
 		// 原厂 ImageSourceResult 的其余 6 项字段。本地图像模式每次执行算一帧，
 		// 没有相机链路，丢帧/丢包/取图失败计数与 SN 都是本地模式的真实值（0），不是占位。
-		PublishOutputValue(Outputs["CurImagePath"], new object[] { path });
-		PublishOutputValue(Outputs["CurImageName"], new object[] { Path.GetFileName(path) });
+		// CurImagePath / CurImageName 是 string 端口，按框架约定的 IMVS_MODULE_STRING_VALUE_EX 发布，
+		// 显示层（图像列表选中索引、结果绑定）才读得到值。
+		PublishStringOutputValue(Outputs["CurImagePath"], path);
+		PublishStringOutputValue(Outputs["CurImageName"], Path.GetFileName(path));
 		PublishOutputValue(Outputs["FrameNum"], new object[] { 1 });
 		PublishOutputValue(Outputs["LostFrameCount"], new object[] { 0 });
 		PublishOutputValue(Outputs["LostPacketCount"], new object[] { 0 });
@@ -252,6 +356,15 @@ public class ImageSourceModule : SevModule, IImageSourceNode
 		PublishOutputValue(Outputs["SNCode"], new object[] { 0 });
 
 		lastResultSummary = $"{image.Width}x{image.Height} {Path.GetFileName(path)}";
+	}
+
+	/// <summary>
+	/// 游标前进一张，到末尾回到 0（原厂前进函数：cursor+1，索引达到列表长度即归 0；-1 前进得 0）。
+	/// </summary>
+	private static int NextCursor(int cursor, int count)
+	{
+		int next = cursor + 1;
+		return next >= count ? 0 : next;
 	}
 
 	/// <inheritdoc/>

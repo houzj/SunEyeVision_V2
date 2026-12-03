@@ -23,6 +23,7 @@ using SunEyeVision.Utility.SingleInstance;
 using SunEyeVision.Controls.BaseInterface;
 using SunEyeVision.Controls.Interface;
 using SunEyeVision.Controls.Wpf.DataForUI;
+using SunEyeVision.XmlParser.GlobalModules;
 
 namespace SunEyeVision.Controls.Wpf.GlobalUI;
 
@@ -367,52 +368,31 @@ public class GlobalCameraManager : INotifyPropertyChanged
 
 	private void ClickCommandExecute(object obj)
 	{
-		Assembly assembly = null;
 		string content = (obj as CameraInfo).Type;
 		CameraInfo cameraInfo = CameraList.FirstOrDefault((CameraInfo p) => p.Type == content);
-		if (cameraInfo != null)
-		{
-			string path = CurrentPathHelper.Instance.GetCurrentPath() + "module(sp)\\x64\\Global\\" + cameraInfo.Type + "\\" + cameraInfo.Type + "Cs.dll";
-			assembly = Assembly.LoadFile(path);
-			string text = CurrentPathHelper.Instance.GetCurrentPath() + "module(sp)\\x64\\Global\\" + cameraInfo.Type + "\\" + cameraInfo.Type + "Control.dll";
-			string dirPath = CurrentPathHelper.Instance.GetCurrentPath() + "module(sp)\\x64\\Global\\" + cameraInfo.Type;
-			string text2 = dirPath + "\\Librarys.Config";
-			if (File.Exists(text2))
-			{
-				string[] libs = ActivatorWrap.GetLibs(text2);
-				libs.ToList().ForEach((string p) =>
-				{
-					string text3 = dirPath + "\\" + p;
-					if (File.Exists(text3))
-					{
-						ActivatorWrap.LoadAssembly(text3);
-					}
-				});
-			}
-			if (File.Exists(text))
-			{
-				ActivatorWrap.LoadAssembly(text);
-			}
-		}
-		if (assembly == null)
+		if (cameraInfo == null)
 		{
 			return;
 		}
-		Type type = assembly.GetTypes().FirstOrDefault((Type p) => typeof(ISevModule).IsAssignableFrom(p));
+		SevModule created = CreateCameraModule(cameraInfo.Type);
+		if (created == null)
+		{
+			// 原件按「<Type>Cs.dll + <Type>Control.dll」加载相机模块包；本产品不带原厂插件包，
+			// 尚未接入实现的相机类型必须显式告知，不能静默返回让用户以为没反应。
+			SevMessageBox.Show($"相机类型 {cameraInfo.Type} 的模块包尚未接入，无法添加该设备。", MessageIcons.Warning);
+			return;
+		}
 		try
 		{
-			if (Activator.CreateInstance(type, SevSolution.Instance) is SevModule sevModule)
-			{
-				ItemsA.Add(sevModule);
-				ModuleRegister(sevModule);
-				sevModule.Parent = SevSolution.Instance;
-				List<SevModuleBaseDecorator> decorates = (from p in SevSolution.Instance.Modules.OfType<ISevModule>()
-					select new SevModuleBaseDecorator
-					{
-						DecorateSource = p
-					}).ToList();
-				SetDefaultPosition(sevModule, decorates);
-			}
+			ItemsA.Add(created);
+			ModuleRegister(created);
+			created.Parent = SevSolution.Instance;
+			List<SevModuleBaseDecorator> decorates = (from p in SevSolution.Instance.Modules.OfType<ISevModule>()
+				select new SevModuleBaseDecorator
+				{
+					DecorateSource = p
+				}).ToList();
+			SetDefaultPosition(created, decorates);
 		}
 		catch (Exception ex)
 		{
@@ -433,6 +413,18 @@ public class GlobalCameraManager : INotifyPropertyChanged
 				LogHelper.Error(ex.Message);
 			}
 		}
+	}
+
+	/// <summary>
+	/// 按相机类型创建本方模块；未接入实现的类型返回 null（由调用方显式提示）。
+	/// </summary>
+	private static SevModule CreateCameraModule(string typeName)
+	{
+		if (typeName == "GlobalCameraModule")
+		{
+			return new SevGlobalCameraModule(SevSolution.Instance);
+		}
+		return null;
 	}
 
 	/// <summary>

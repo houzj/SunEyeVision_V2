@@ -28,6 +28,7 @@ using SunEyeVision.User;
 using SunEyeVision.Utility.SingleInstance;
 using SunEyeVision.Controls.Data;
 using SunEyeVision.Controls.Interface;
+using SunEyeVision.XmlParser.GlobalModules;
 using SunEyeVision.Controls.Wpf.DataForUI;
 using SunEyeVision.Controls.Wpf.GlobalUI;
 using starshipxac.Windows.Shell.Dialogs;
@@ -354,14 +355,6 @@ public partial class ToolControl : UserControl, IDisposable, IComponentConnector
 				Type type = assembly.GetTypes().FirstOrDefault((Type p) => typeof(ISevModule).IsAssignableFrom(p));
 				Activator.CreateInstance(type, SevSolution.Instance);
 				sevModule = SevSolution.Instance.Modules.FirstOrDefault((SevModule x) => x.ID == id);
-				if (id == 11000)
-				{
-					if (globalCommunication != null)
-					{
-						globalCommunication = null;
-					}
-					globalCommunication = new GlobalCommunication();
-				}
 			}
 			if (sevModule != null)
 			{
@@ -496,35 +489,37 @@ public partial class ToolControl : UserControl, IDisposable, IComponentConnector
 	/// </summary>
 	public static void CommSet()
 	{
-		OpenGlobalModule("module(sp)\\x64\\Global\\CommManagerModule\\CommManagerModuleCs.dll", 11000, (object module) =>
+		SevModule sevModule = SevSolution.Instance.Modules.FirstOrDefault((SevModule m) => m.ID == 11000);
+		if (sevModule == null)
 		{
-			if (module != null)
-			{
-				Langauge = AppLocalizationService.GetLangParm();
-				if (globalCommunication == null || globalCommunication.IsClosing)
-				{
-					globalCommunication = new GlobalCommunication();
-				}
-				globalCommunication.DecorateSource = module;
-				if (!GlobalCommunicationMgr.Instance.IsGet)
-				{
-					GlobalCommunicationMgr.Instance.IsGet = true;
-					GlobalCommunicationMgr.Instance.GetData();
-					globalCommunication.UpdateLanguage(string.IsNullOrEmpty(Langauge) ? "zh-cn" : Langauge);
-					GlobalCommunicationMgr.Instance.IsOpen = true;
-					GlobalCommunicationMgr.Instance.ResetParamStateFlag();
-					SetWindowOwner(globalCommunication);
-					globalCommunication.ShowDialog();
-				}
-				else
-				{
-					globalCommunication.UpdateLanguage(string.IsNullOrEmpty(Langauge) ? "zh-cn" : Langauge);
-					GlobalCommunicationMgr.Instance.IsOpen = true;
-					SetWindowOwner(globalCommunication);
-					globalCommunication.ShowDialog();
-				}
-			}
-		});
+			// 原件按 module(sp)\...\CommManagerModuleCs.dll 加载通信管理模块包；
+			// 本产品不带原厂插件包，改由 XmlParser 里逐语句迁移的同名模块创建。
+			sevModule = new SevCommManagerModule(SevSolution.Instance);
+			sevModule.Parent = SevSolution.Instance;
+		}
+		Langauge = AppLocalizationService.GetLangParm();
+		if (globalCommunication == null || globalCommunication.IsClosing)
+		{
+			globalCommunication = new GlobalCommunication();
+		}
+		globalCommunication.DecorateSource = sevModule;
+		if (!GlobalCommunicationMgr.Instance.IsGet)
+		{
+			GlobalCommunicationMgr.Instance.IsGet = true;
+			GlobalCommunicationMgr.Instance.GetData();
+			globalCommunication.UpdateLanguage(string.IsNullOrEmpty(Langauge) ? "zh-cn" : Langauge);
+			GlobalCommunicationMgr.Instance.IsOpen = true;
+			GlobalCommunicationMgr.Instance.ResetParamStateFlag();
+			SetWindowOwner(globalCommunication);
+			globalCommunication.ShowDialog();
+		}
+		else
+		{
+			globalCommunication.UpdateLanguage(string.IsNullOrEmpty(Langauge) ? "zh-cn" : Langauge);
+			GlobalCommunicationMgr.Instance.IsOpen = true;
+			SetWindowOwner(globalCommunication);
+			globalCommunication.ShowDialog();
+		}
 	}
 
 	/// <summary>

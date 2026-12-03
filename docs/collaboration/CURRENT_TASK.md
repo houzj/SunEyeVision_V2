@@ -1,5 +1,32 @@
 > 任务清单已于 2026-12-01 重整到 [`TASK_BOARD.md`](TASK_BOARD.md)：本文件只保留当前批次摘要，完整任务（含编号、依赖、验收口径）在任务板维护。
 
+**2026-12-03 C 线（`feature/parallel-dev`）：相机管理 / 通信管理模块身份接入（设备枚举仍 pending）**：
+
+- 取证：原厂 `Global\GlobalCameraModule\GlobalCameraModuleCs.dll`（sha256 `ac55d46c…9a90`）与 `Global\CommManagerModule\CommManagerModuleCs.dll`（sha256 `ddfd8cc8…7d9f`），用 ilspycmd 11.2.0 反编译得 3 + 1 个源文件；两个模块目录里的 `ToolItemInfo.xml` 等声明文件本身不含原厂令牌，原样复制到 `modules/Global/…`。
+- 迁移（改名）：新增 `framework/SunEyeVision.XmlParser/Apps.XmlParser.GlobalModules/`，含 `SevGlobalCameraModule`、`SevGlobalCameraParam`、`SevGlobalCameraParamItem`、`SevCommManagerModule`。注意：相机参数项必须显式指向 SDK 的 `ParamItem`（`SevGlobalCameraParamItem : SdkParamItem`），否则同命名空间会绑到参数页的 `ParamItem`（`Value` 受保护、构造签名不同），首次构建即在 `SevGlobalCameraParamItem.cs:14` 报错。
+- 接入：`SevModuleSet.CreateModuleToolRe` 增加 `GlobalCameraModule` / `CommManagerModule` 分支；`ModulePathGenerate.txt` 两行由 `Module(sp)\x64\Global\…` 改为 `Modules\Global\…`；`GlobalCameraManager.ClickCommandExecute` 与 `ToolControl.CommSet` 去掉 `Assembly.LoadFile(<原厂路径>Cs.dll)`，改为直接创建本方模块；未接入的相机类型显式弹提示，不再静默返回；`OpenGlobalModule` 中仅为 11000 服务的分支已成死代码，删除。
+- 构建：`SunEyeVision.XmlParser`、`SunEyeVision.Controls.Wpf`、`SunEyeVision.Host` 均 0 错误（Host 28 个既有警告）。
+- 未验证：**未启动程序**。人工验收：①标题栏「相机管理」能打开，添加 `GlobalCameraModule` 后列表出现该节点 ②「通信管理」能打开且不再报找不到 `CommManagerModuleCs.dll` ③保存重开后两个节点仍在（按名字重建）。
+- 未做（pending，逐条登记）：
+  1. **设备枚举/连接没有生产者**：客户端链路为 `SetBinaryData(id,"EnumCamera","1")` → `GetBinaryData(id,"CameraName")`；`EnumerationLx.cs:246-267` 证明 `CameraName` 是 6 段 `$` 分隔（前 5 段索引/状态 + `\r` 分隔的 `名称(序列号)` 列表），**前 5 段语义无原厂服务端证据**，不按猜测实现；`SevCorePlatformBackend` 现有通路只读写 `ParamBinary`。MVS SDK 位置：托管 `D:\软件安装\MVS\Development\DotNet\win64\MvCameraControl.Net.dll`，原生库 `C:\Program Files (x86)\Common Files\MVS\Runtime\Win64_x64\MvCameraControl.dll`。
+  2. 相机品牌模块（`ImageCollectHikModu` / `ImageCollectDalsaModu` / `ImageCollectIKModu` / `ImageCollectModu`）与 `SCGlobalCameraModule` 未迁；点击添加时显式提示「模块包尚未接入」。
+  3. 通信设备枚举（`CommunicationMgrHelper` 读 `GetAllModules`、`GetModuleAllAddressInfo-*` 等二进制键）无生产者。
+  4. `SevCommManagerModule.SetGlobalLightParam` 依赖光源域的光源参数结构，未迁。
+  5. `SevControls.WPF.CameraAcq/**` 仍排除编译（未引用 MVS 托管封装）。
+- 口径更正：`NativeMethods.cs` 未实现入口按方法体边界重数为 **94**（此前 108 是把相邻方法的 `throw` 计入扫描窗口导致的误计）。
+
+**2026-12-03 C 线（`feature/parallel-dev`）：全局变量“绑定族”未闭环（只读核查，未改码）**：
+
+- 结论：全局变量窗口的**本体功能**（增删改变量、分组、类型、上报、局部变量模块、模块枚举）已在前几批落地；**绑定关系这一族 6 个入口仍 `throw`**，窗口不是闭环状态。
+- 代码证据（当前 HEAD `6c12c2cbc`）：
+  1. `NativeMethods.cs:640/646/652`（`Bind/UnBind/GetBindGlobalVarParam`）、`:1150/1156/1162`（`Set/Del/GetModuleParamBindingList`）均只有一句 `throw new NotImplementedException`。
+  2. **读路径会弹框**：`VariableManager.cs:373` → `GlobalModuleManager.cs:94-104`（只 `catch (SevCoreException)`，`NotImplementedException` 直接穿透）→ `GlobalVariableDialog.xaml.cs:1000-1008` `catch (Exception)` 弹「变量加载失败 + 异常文本」，每次刷新中断，绑定列表与分组关系刷不出来。
+  3. **变量改名同步绑定会抛**：`VariableManager.cs:527` → `SevIO.cs:1399` `UnBindingVariableWithNoIo` → `SevIO.cs:1455`，`SevIO.cs:1459-1462` 原样 `throw ex`，改名失败。
+  4. **参数订阅静默失败**：`SevParamSubManager.cs:55-68` 接 `Exception` 后 `return false` 只记日志，界面看似设置成功、实际不生效（与 rule-015 冲突，需按报错优先处理）。
+  5. 解绑全部参数：`GlobalModuleManager.cs:131-163` 先读绑定列表，同样落到 `:652` 抛。
+- 归属待定：实现该族需要「绑定表模型 + 存盘（再升 `schemaVersion`）+ 6 个入口」，属内核与方案格式范围，与 B2 同一边界。本线**未动**，等明确归属后再实施；若归本线，按一次设计、一次构建、单独提交执行。
+- 本轮未改代码、未构建、未启动程序。
+
 **2026-12-03 C 线（`feature/parallel-dev`）：B2 参数/输入写入接线（9 个入口 + 执行引擎输入次数对齐）**：
 
 - 口径沿用台账第一节：原厂托管层已逐语句嵌入并改名，缺口只是末尾那一句原生调用；服务端无托管源码可抄，因此按「对象图即服务端状态本体」落接缝，不重写参数语义。

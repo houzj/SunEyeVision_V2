@@ -770,6 +770,19 @@ public abstract class SevModuleSet : SevModule, ISevModuleSet, ISevFrameBase, IP
 			{
 				return ActivatorWrap.CreateInstance("SunEyeVision.XmlParser.Variable.SevGlobalVariableModule", new object[1] { proInfo }) as SevModule;
 			}
+			// 相机管理/通信管理在原厂由 Global 下的插件包提供；本产品不带该插件包，
+			// 由 XmlParser 里的托管实现承载同一模块身份、参数命令与改名通知。
+			// 原件证据：GlobalCameraModuleCs.dll（sha256 ac55d46c…9a90）、
+			// CommManagerModuleCs.dll（sha256 ddfd8cc8…7d9f）已逐语句迁移到
+			// SunEyeVision.XmlParser.GlobalModules。
+			if (moduleName == "GlobalCameraModule")
+			{
+				return ActivatorWrap.CreateInstance("SunEyeVision.XmlParser.GlobalModules.SevGlobalCameraModule", new object[1] { proInfo }) as SevModule;
+			}
+			if (moduleName == "CommManagerModule")
+			{
+				return ActivatorWrap.CreateInstance("SunEyeVision.XmlParser.GlobalModules.SevCommManagerModule", new object[1] { proInfo }) as SevModule;
+			}
 			return ActivatorWrap.CreateInstance("SunEyeVision.Core.SevModule", new object[2] { proInfo, moduleName }) as SevModule;
 		}
 		Type type = assembly.GetTypes().FirstOrDefault((Type p) => typeof(SevModule).IsAssignableFrom(p));

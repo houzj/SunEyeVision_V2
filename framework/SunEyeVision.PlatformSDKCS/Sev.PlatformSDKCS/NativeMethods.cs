@@ -539,7 +539,31 @@ internal static class NativeMethods
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
 	public static int IMVS_GetSolutionPath(IntPtr handle, uint nPathSize, IntPtr strSolPath, ref uint nRealPathSize, uint nPasswordSize, IntPtr strPassword, ref uint nRealPwdSize)
 	{
-		throw new NotImplementedException("原生入口 IMVS_GetSolutionPath 尚未托管实现");
+		// 输出为 UTF8 字节缓冲（含结尾 0）；缓冲不足时回写实际所需长度，由调用方重分配重试。
+		int ret = SevPlatformHost.GetSolutionPath(out string path, out string password);
+		if (ret != SevPlatformHost.Ok)
+		{
+			nRealPathSize = 0u;
+			nRealPwdSize = 0u;
+			return ret;
+		}
+		byte[] pathBytes = System.Text.Encoding.UTF8.GetBytes(path ?? string.Empty);
+		byte[] pwdBytes = System.Text.Encoding.UTF8.GetBytes(password ?? string.Empty);
+		uint needPath = (uint)pathBytes.Length + 1u;
+		uint needPwd = (uint)pwdBytes.Length + 1u;
+		if (nPathSize < needPath || nPasswordSize < needPwd)
+		{
+			nRealPathSize = needPath;
+			nRealPwdSize = needPwd;
+			return SevPlatformHost.BufferTooSmall;
+		}
+		Marshal.Copy(pathBytes, 0, strSolPath, pathBytes.Length);
+		Marshal.WriteByte(strSolPath, pathBytes.Length, 0);
+		Marshal.Copy(pwdBytes, 0, strPassword, pwdBytes.Length);
+		Marshal.WriteByte(strPassword, pwdBytes.Length, 0);
+		nRealPathSize = needPath;
+		nRealPwdSize = needPwd;
+		return SevPlatformHost.Ok;
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
@@ -683,7 +707,8 @@ internal static class NativeMethods
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
 	public static int IMVS_LightSaveSolution(IntPtr handle, uint nRecvWaitTime)
 	{
-		throw new NotImplementedException("原生入口 IMVS_LightSaveSolution 尚未托管实现");
+		// 保存到当前方案路径；nRecvWaitTime 是原厂服务端的确认等待时间，单进程无意义。
+		return SevPlatformHost.LightSaveSolution();
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
@@ -1189,13 +1214,27 @@ internal static class NativeMethods
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
 	public static int IMVS_GetPrcVersion(IntPtr handle, [MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "SunEyeVision.PlatformSDKCS.UTF8Marshaler")] string strPath, string strPassWord, ref ImvsSdkDefine.IMVS_FILE_VERSION_INFO pstVersionInfo)
 	{
-		throw new NotImplementedException("原生入口 IMVS_GetPrcVersion 尚未托管实现");
+		int ret = SevPlatformHost.GetFileVersion(strPath, out string version);
+		if (ret != SevPlatformHost.Ok)
+		{
+			return ret;
+		}
+		pstVersionInfo.strCurrentVesionInfo = version;
+		pstVersionInfo.nReserved = new uint[4];
+		return SevPlatformHost.Ok;
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
 	public static int IMVS_GetGroVersion(IntPtr handle, [MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "SunEyeVision.PlatformSDKCS.UTF8Marshaler")] string strPath, string strPassWord, ref ImvsSdkDefine.IMVS_FILE_VERSION_INFO pstVersionInfo)
 	{
-		throw new NotImplementedException("原生入口 IMVS_GetGroVersion 尚未托管实现");
+		int ret = SevPlatformHost.GetFileVersion(strPath, out string version);
+		if (ret != SevPlatformHost.Ok)
+		{
+			return ret;
+		}
+		pstVersionInfo.strCurrentVesionInfo = version;
+		pstVersionInfo.nReserved = new uint[4];
+		return SevPlatformHost.Ok;
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。

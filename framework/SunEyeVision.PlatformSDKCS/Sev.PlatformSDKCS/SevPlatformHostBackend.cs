@@ -177,6 +177,15 @@ public interface ISevPlatformHostBackend
 	/// </summary>
 	bool TryGetSolutionVersion(string path, out string targetVersion, out string currentVersion);
 
+	/// <summary>取当前方案路径与密码（原厂 <c>IMVS_GetSolutionPath</c>）。</summary>
+	bool TryGetSolutionPath(out string path, out string password);
+
+	/// <summary>保存到当前方案路径（原厂 <c>IMVS_LightSaveSolution</c>）。</summary>
+	bool TryLightSaveSolution();
+
+	/// <summary>读流程/组导出文件记录的产品版本（原厂 <c>IMVS_GetPrcVersion</c> / <c>IMVS_GetGroVersion</c>）。</summary>
+	bool TryGetFileVersion(string path, out string version);
+
 	/// <summary>读对象数量上限（最大流程数、最大模块数），原厂按授权狗给出。</summary>
 	bool TryGetObjectLimits(out uint maxProcessNum, out uint maxModuleNum);
 

@@ -498,6 +498,56 @@ internal static class SevPlatformHost
 	/// </summary>
 	internal const int NotSupported = -536870905;
 
+	/// <summary>缓冲区不足（原厂 <c>0xE0000002</c>）：调用方按回写的实际长度重新分配后重试。</summary>
+	internal const int BufferTooSmall = -536870910;
+
+	/// <summary>读当前方案路径与密码（原厂 IMVS_GetSolutionPath）。</summary>
+	internal static int GetSolutionPath(out string path, out string password)
+	{
+		ISevPlatformHostBackend backend = SevPlatformHostBackend.Current;
+		path = string.Empty;
+		password = string.Empty;
+		if (backend == null)
+		{
+			return Retryable;
+		}
+		if (!backend.TryGetSolutionPath(out string currentPath, out string currentPassword))
+		{
+			return ParamNotExist;
+		}
+		path = currentPath ?? string.Empty;
+		password = currentPassword ?? string.Empty;
+		return Ok;
+	}
+
+	/// <summary>保存到当前方案路径（原厂 IMVS_LightSaveSolution）。</summary>
+	internal static int LightSaveSolution()
+	{
+		ISevPlatformHostBackend backend = SevPlatformHostBackend.Current;
+		if (backend == null)
+		{
+			return Retryable;
+		}
+		return backend.TryLightSaveSolution() ? Ok : ParamNotExist;
+	}
+
+	/// <summary>读流程/组导出文件版本（原厂 IMVS_GetPrcVersion / IMVS_GetGroVersion）。</summary>
+	internal static int GetFileVersion(string path, out string version)
+	{
+		version = null;
+		ISevPlatformHostBackend backend = SevPlatformHostBackend.Current;
+		if (backend == null)
+		{
+			return Retryable;
+		}
+		if (!backend.TryGetFileVersion(path, out string value))
+		{
+			return ParamNotExist;
+		}
+		version = value;
+		return Ok;
+	}
+
 	/// <summary>界面参数是否存在；存在返回 <see cref="Ok"/>。</summary>
 	internal static int CheckUIParamExist(uint moduleId, string key)
 	{

@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Runtime.InteropServices;
 using SunEyeVision.Controls.Interface;
+using SunEyeVision.Log;
 using SunEyeVision.PlatformSDKCS;
 using SunEyeVision.Utility;
 
@@ -451,6 +452,53 @@ internal sealed class SevCorePlatformBackend : ISevPlatformHostBackend
 	public bool TryGetSolutionVersion(string path, out string targetVersion, out string currentVersion)
 	{
 		return SevSolutionFileStore.TryReadProductVersion(path, out targetVersion, out currentVersion);
+	}
+
+	/// <summary>当前方案路径与密码（原厂 IMVS_GetSolutionPath）。</summary>
+	public bool TryGetSolutionPath(out string path, out string password)
+	{
+		SevSolution solution = SevSolution.Instance;
+		path = solution?.SolutionPath ?? string.Empty;
+		password = solution?.PlatformPassword ?? string.Empty;
+		return solution != null;
+	}
+
+	/// <summary>保存到当前方案路径（原厂 IMVS_LightSaveSolution）。</summary>
+	public bool TryLightSaveSolution()
+	{
+		SevSolution solution = SevSolution.Instance;
+		if (solution == null || string.IsNullOrEmpty(solution.SolutionPath))
+		{
+			return false;
+		}
+		try
+		{
+			SevSolutionFileStore.Save(solution, solution.SolutionPath);
+			SevSolution.ClearModified();
+			return true;
+		}
+		catch (System.IO.IOException ex)
+		{
+			LogHelper.Error($"轻量保存方案失败:{solution.SolutionPath} {ex.Message}");
+			return false;
+		}
+		catch (System.UnauthorizedAccessException ex)
+		{
+			LogHelper.Error($"轻量保存方案无写入权限:{solution.SolutionPath} {ex.Message}");
+			return false;
+		}
+	}
+
+	/// <summary>流程/组导出文件的版本（原厂 IMVS_GetPrcVersion / IMVS_GetGroVersion）。</summary>
+	public bool TryGetFileVersion(string path, out string version)
+	{
+		version = null;
+		if (!SevSolutionFileStore.TryReadProductVersion(path, out string targetVersion, out string _))
+		{
+			return false;
+		}
+		version = targetVersion;
+		return true;
 	}
 
 	public bool TrySetModuleResultBuffer(bool enable, uint num)

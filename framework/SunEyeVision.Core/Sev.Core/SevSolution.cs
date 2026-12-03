@@ -460,12 +460,14 @@ public class SevSolution : SevModuleSet, ISevSolution, IChildren, IZoomIndex, IS
 		}
 	}
 
+	/// <summary>当前方案密码（平台 seam 读取方案信息用，不对界面公开）。</summary>
+	internal string PlatformPassword => SolutionPassword;
+
 	/// <summary>
 	/// 当前方案路径是否包含密码
 	/// </summary>
 	public bool IsHasPassword
-	{
-		get
+	{		get
 		{
 			if (!string.IsNullOrEmpty(SolutionPassword))
 			{

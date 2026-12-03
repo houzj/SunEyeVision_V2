@@ -121,5 +121,23 @@ code{background:#f4f4f4;padding:1px 4px;border-radius:3px;font-size:12px}
 <li>S2 剩余 82 个后端方法转发（多数无对应命令，需按 IMVS 入口重新定义命令）；</li>
 <li>4 条明确不支持的命令（关联模块/循环/二进制长度）。</li>
 </ul>
+
+<h2>7 最终验收记录（2026-12-04）</h2>
+<p><b>一次连跑 7 套客户端自检，全部 ALL PASS</b>（命令逐条统计后为 71 条；另有日志 6 条、看护 3 条，总计 80 条自动化）。</p>
+<table>
+<tr><th>套件</th><th>条数</th><th>结果</th></tr>
+<tr><td><code>selftest</code></td><td>11</td><td>ALL PASS</td></tr>
+<tr><td><code>suite</code></td><td>10</td><td>ALL PASS</td></tr>
+<tr><td><code>protocol</code></td><td>6</td><td>ALL PASS</td></tr>
+<tr><td><code>regression</code></td><td>4</td><td>ALL PASS</td></tr>
+<tr><td><code>reconnect</code></td><td>2</td><td>ALL PASS</td></tr>
+<tr><td><code>negative</code></td><td>35</td><td>ALL PASS</td></tr>
+<tr><td><code>determinism</code></td><td>3</td><td>ALL PASS</td></tr>
+<tr><td><code>Test-LogService.ps1</code></td><td>6</td><td>ALL PASS</td></tr>
+<tr><td><code>Test-Watchdog.ps1</code></td><td>3（+4 人工）</td><td>ALL PASS</td></tr>
+<tr><th>合计</th><th>80</th><th>0 失败</th></tr>
+</table>
+<p><b>阶段性结论</b>：方案第 5 节的交付判据中，“全量构建 0 错误”“自动化全绿”“对照表无第三态”三项已满足；
+剩余两项（真实方案两进程比对、看护 4 条桌面项）需要实机与桌面交互，已单列，不混入已完成。</p>
 </body>
 </html>

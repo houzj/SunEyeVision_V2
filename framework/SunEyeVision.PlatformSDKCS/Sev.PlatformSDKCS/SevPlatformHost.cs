@@ -1210,6 +1210,26 @@ internal static class SevPlatformHost
 		return Ok;
 	}
 
+	/// <summary>
+	/// 删除某模块某个输入端口上的参数订阅（原厂 <c>IMVS_DeleteIOBeSubscribedByParams</c>）。
+	/// 订阅表按「订阅方模块 + 输入端口名」定位；名字为空表示该模块全部输入端口。
+	/// </summary>
+	internal static int DeleteIoSubscribedByParams(uint moduleId, string ioName)
+	{
+		lock (ResultSubscriptions)
+		{
+			int removed = ResultSubscriptions.RemoveAll(x =>
+				x.nSubModuleID == moduleId
+				&& (string.IsNullOrEmpty(ioName)
+					|| StringUtil.UTF8GetString(x.strSubInput) == ioName));
+			if (removed == 0)
+			{
+				return ParamNotExist;
+			}
+		}
+		return Ok;
+	}
+
 	internal static int GetBinaryLength(uint moduleId, ref ImvsSdkDefine.IMVS_GET_BINARY_LENGTH_INFO info)
 	{
 		ISevPlatformHostBackend backend = SevPlatformHostBackend.Current;

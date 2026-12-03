@@ -236,7 +236,19 @@ internal static class NativeMethods
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
 	public static int IMVS_CtrlCallBackModuResult(IntPtr handle, uint nModuleID, uint nCallbackStatus)
 	{
-		throw new NotImplementedException("原生入口 IMVS_CtrlCallBackModuResult 尚未托管实现");
+		// 单模块结果回调开关：0 = 关闭、非 0 = 开启。落到与 SetReportModuleResult_V2 的 PART 模式同一张开关表。
+		ISevPlatformHostBackend backend = SevPlatformHostBackend.Current;
+		if (backend == null)
+		{
+			return SevPlatformHost.Retryable;
+		}
+		if (nModuleID == 0u)
+		{
+			return SevPlatformHost.ParamNotExist;
+		}
+		return backend.SetReportModuleResult(3, nModuleID, nCallbackStatus != 0u)
+			? SevPlatformHost.Ok
+			: SevPlatformHost.ParamNotExist;
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
@@ -1274,7 +1286,8 @@ internal static class NativeMethods
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
 	public static int IMVS_DeleteIOBeSubscribedByParams(IntPtr handle, uint nModuleId, [MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "SunEyeVision.PlatformSDKCS.UTF8Marshaler")] string strIOName)
 	{
-		throw new NotImplementedException("原生入口 IMVS_DeleteIOBeSubscribedByParams 尚未托管实现");
+		// 删除该模块该输入端口上的参数订阅；没有匹配项返回 ParamNotExist，不静默成功。
+		return SevPlatformHost.DeleteIoSubscribedByParams(nModuleId, strIOName);
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。

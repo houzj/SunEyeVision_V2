@@ -1,4 +1,9 @@
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using HalconDotNet;
 using SunEyeVision.Core;
+using SunEyeVision.Data;
 
 namespace SunEyeVision.Tool.ContourMatch;
 
@@ -32,5 +37,77 @@ public class ContourMatchModule : SevModule
 		{
 			contourParam.EnsureEmptyExternRoi();
 		}
+	}
+
+	/// <summary>
+	/// 执行：取输入图像 → 按 ROI 建模板 → 在当前图中查找 → 发布匹配结果。
+	/// 参数语义对齐原厂 Algorithm.xml（MinScore / MaxMatchNum / MaxOverlap / AngleStart..End）；
+	/// 模型暂按每次执行重建（模型持久化见后续批次），先打通执行链。
+	/// </summary>
+	public override void ExecuteModule()
+	{
+		ImageData image = Inputs["InputImage"]?.Children["InImage"]?.GetValue(ExecuteCount, 0) as ImageData;
+		if (image?.ImageBuffer == null)
+		{
+			throw new InvalidOperationException("轮廓匹配未取到输入图像（InputImage.InImage）");
+		}
+
+		double minScore = ParseDouble("MinScore", 0.5);
+		int maxMatches = (int)ParseDouble("MaxMatchNum", 1);
+		double maxOverlap = ParseDouble("MaxOverlap", 0.5);
+		double angleStart = ParseDouble("AngleStart", -45);
+		double angleEnd = ParseDouble("AngleEnd", 45);
+
+		// ROI：优先用输入端口，缺省则整幅图
+		double roiX = ParseInputDouble("InputROI", "roicenterx", image.Width / 2.0);
+		double roiY = ParseInputDouble("InputROI", "roicentery", image.Height / 2.0);
+		double roiW = ParseInputDouble("InputROI", "roiwidth", 0);
+		double roiH = ParseInputDouble("InputROI", "roiheight", 0);
+
+		HObject halconImage = ContourMatchAlgorithm.ToHImage(image);
+		List<ContourMatchResult> results;
+		try
+		{
+			HTuple modelId = ContourMatchAlgorithm.CreateModel(halconImage, roiX, roiY, roiW, roiH, angleStart, angleEnd);
+			try
+			{
+				results = ContourMatchAlgorithm.Find(halconImage, modelId, angleStart, angleEnd, minScore, maxMatches, maxOverlap);
+			}
+			finally
+			{
+				HOperatorSet.ClearShapeModel(modelId);
+			}
+		}
+		finally
+		{
+			halconImage.Dispose();
+		}
+
+		SevIO output = Outputs["OutputImage"];
+		PublishOutputValue(output.Children["MatchNum"], new object[] { results.Count });
+		PublishOutputValue(output.Children["MatchStatus"], new object[] { results.Count > 0 });
+		PublishOutputValue(output.Children["MatchBoxCenterX"], results.ConvertAll(p => (object)p.CenterX).ToArray());
+		PublishOutputValue(output.Children["MatchBoxCenterY"], results.ConvertAll(p => (object)p.CenterY).ToArray());
+		PublishOutputValue(output.Children["MatchBoxWidth"], results.ConvertAll(p => (object)p.Width).ToArray());
+		PublishOutputValue(output.Children["MatchBoxHeight"], results.ConvertAll(p => (object)p.Height).ToArray());
+		PublishOutputValue(output.Children["MatchBoxAngle"], results.ConvertAll(p => (object)p.AngleDeg).ToArray());
+		PublishOutputValue(output.Children["MatchPointX"], results.ConvertAll(p => (object)p.CenterX).ToArray());
+		PublishOutputValue(output.Children["MatchPointY"], results.ConvertAll(p => (object)p.CenterY).ToArray());
+		PublishOutputValue(output.Children["MatchScale"], results.ConvertAll(p => (object)p.Scale).ToArray());
+	}
+
+	private double ParseDouble(string key, double fallback)
+	{
+		string text = Params[key];
+		return string.IsNullOrWhiteSpace(text)
+			? fallback
+			: double.Parse(text, CultureInfo.InvariantCulture);
+	}
+
+	private double ParseInputDouble(string portName, string childName, double fallback)
+	{
+		SevIO port = Inputs[portName];
+		object value = port?.Children[childName]?.GetValue(ExecuteCount, 0);
+		return value == null ? fallback : Convert.ToDouble(value, CultureInfo.InvariantCulture);
 	}
 }

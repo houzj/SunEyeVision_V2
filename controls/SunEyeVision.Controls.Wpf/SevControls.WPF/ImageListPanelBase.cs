@@ -957,16 +957,23 @@ public class ImageListPanelBase : UserControl, INotifyPropertyChanged
 			{
 				if (File.Exists(text))
 				{
-					if (GetSevModule()?.ModuleTypeName == "ImageSourceModule")
+					// 原件按模块类型名判断：ImageSourceModule 只收图片扩展名、ImageSource3DModule 只收 .RAW。
+					// 本方图像源模块的类型名是 ImageSource（包目录名），按名比较会两个分支都不命中，
+					// 于是目录导入把 .iwcal 之类的非图像文件也加进列表（执行时才会报解码失败）。
+					// 这里改用接口判 2D 图像源，3D 分支保持原件判断。
+					if (GetSevModule()?.ModuleTypeName == "ImageSource3DModule")
+					{
+						if (Path.GetExtension(text).ToUpper() != ".RAW")
+						{
+							continue;
+						}
+					}
+					else if (GetSevModule() is IImageSourceNode)
 					{
 						if (Path.GetExtension(text).ToUpper() != ".JPG" && Path.GetExtension(text).ToUpper() != ".JPEG" && Path.GetExtension(text).ToUpper() != ".BMP" && Path.GetExtension(text).ToUpper() != ".PNG" && Path.GetExtension(text).ToUpper() != ".TIF" && Path.GetExtension(text).ToUpper() != ".TIFF")
 						{
 							continue;
 						}
-					}
-					else if (GetSevModule()?.ModuleTypeName == "ImageSource3DModule" && Path.GetExtension(text).ToUpper() != ".RAW")
-					{
-						continue;
 					}
 					string path = "/Picture/";
 					if (Islocal)

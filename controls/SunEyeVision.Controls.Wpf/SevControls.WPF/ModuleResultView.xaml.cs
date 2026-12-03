@@ -1958,9 +1958,7 @@ public partial class ModuleResultView : System.Windows.Controls.UserControl, INo
 			SevMessageBox.Show(AppLocalizationService.GetLang("Lang_PlzLoopStop"), MessageIcons.Error);
 			return;
 		}
-		List<SevModule> list = new List<SevModule>();
-		sevProcedure.GetAllModuleByType(list, "ImageSourceModule", isCurrentLevel: true);
-		foreach (SevModule item in list)
+		foreach (SevModule item in GetImageSourceModules(sevProcedure))
 		{
 			try
 			{
@@ -1999,9 +1997,7 @@ public partial class ModuleResultView : System.Windows.Controls.UserControl, INo
 			SevMessageBox.Show(AppLocalizationService.GetLang("Lang_PlzLoopStop"), MessageIcons.Error);
 			return;
 		}
-		List<SevModule> list = new List<SevModule>();
-		sevProcedure.GetAllModuleByType(list, "ImageSourceModule", isCurrentLevel: true);
-		foreach (SevModule item in list)
+		foreach (SevModule item in GetImageSourceModules(sevProcedure))
 		{
 			try
 			{
@@ -2020,6 +2016,33 @@ public partial class ModuleResultView : System.Windows.Controls.UserControl, INo
 			string strMsg2 = sevProcedure.FullName + ":" + ErrorCodeInfo.GetErrorInfo(ex2.errorCode);
 			SevMessageBox.Show(strMsg2, MessageIcons.Error);
 		}
+	}
+
+	/// <summary>
+	/// 当前流程层的图像源模块清单（结果视图「上一张/下一张」按它下发 LastImage / NextImage）。
+	///
+	/// 原件按模块类型名取：<c>GetAllModuleByType(list, "ImageSourceModule", isCurrentLevel: true)</c>
+	/// （<c>decompiled/WpfControls/VMControls.WPF/ModuleResultView.xaml.cs:1959/2000</c>），因为原件图像源模块
+	/// 的类型名就叫 ImageSourceModule。我方图像源模块类型名是 ImageSource（模块包 ImageSource.xml 的
+	/// <c>Base/ModuleName</c>），按名比较取不到任何模块，按钮会变成只触发一次流程运行。
+	/// 这里改用原件自身在别处使用的接口判据
+	/// （<c>decompiled/XmlParser/.../VmModuleExtern.cs:2074</c>：<c>DepositModule is IImageSourceNode</c>），
+	/// 语义等价：当前层里所有图像源模块各写一次参数。
+	/// </summary>
+	private static List<SevModule> GetImageSourceModules(SevProcedure sevProcedure)
+	{
+		List<SevModule> modules = new List<SevModule>();
+		foreach (SevModule module in sevProcedure.Modules)
+		{
+			bool isImageSource = (module is ISubjectModel subjectModel)
+				? subjectModel.DepositModule is IImageSourceNode
+				: module is IImageSourceNode;
+			if (isImageSource)
+			{
+				modules.Add(module);
+			}
+		}
+		return modules;
 	}
 
 	private void m_ResultDataGrid_SelectionChanged(object sender, SelectionChangedEventArgs e)

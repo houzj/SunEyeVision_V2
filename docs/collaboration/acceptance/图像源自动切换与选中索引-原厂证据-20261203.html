@@ -37,6 +37,16 @@
 <tr><td>E9</td><td>UI 侧补偿：AutoPlay 开时，点击缩略图第 i 张写回参数的是「第 i-1 张」，随后立即执行；「回到首图」在 AutoPlay 开时写回「最后一张」。这正是「执行前推进一张」的配套写法。</td><td><code>docs/07-工具逆向/decompiled/WpfControls/VMControls.WPF/ImageListPanelBase.cs:1333-1348</code>、<code>:1704-1711</code></td></tr>
 <tr><td>E10</td><td>UI 侧回读：执行结束回调 → 读模块输出 <code>["CurImagePath.Value"]</code> 的 <code>IMVS_MODULE_STRING_VALUE_EX.strValue</code> → 写 <code>ButtonSelecter_ImageList.CurValueA</code> → 列表 <code>SelectedIndex</code> 跟随。</td><td>同上文件 <code>:1362-1401</code>（OnPreduceResultCallBackArrived / DoRefreshLocalImage）、<code>:505-535</code>（GetModuleSel）</td></tr>
 <tr><td>E11</td><td>框架中 string 端口的约定载体是 <code>IMVS_MODULE_STRING_VALUE_EX[]</code>：默认值生成与显示取值都按该结构处理，裸 string 会被显示层与读端忽略。</td><td><code>framework/SunEyeVision.Core/Sev.Core/SevIO.cs:1247-1260</code>（SetValueFromDefault string 分支）、<code>:387-400</code>（DisplayValue string 分支）</td></tr>
+<tr><td>E12</td><td>手动切图标志 <code>this[0x25a66]</code>：<code>NextImage</code>/<code>LastImage</code> 置位，<code>Process</code> 在算完游标后清 0（行 1140），因此一次手动切换只影响紧接的那一次执行；<code>FirstImage</code> 只把游标置 0、不置该标志。</td><td>同 dll <code>CMyAlgorithmManager::SetParam</code> @0x1800145f0（NextImage/LastImage/FirstImage 分支）、<code>Process</code> @0x18000d820 行 1084-1140</td></tr>
+<tr><td>E13</td><td>取图间隔：<code>Sleep(*(DWORD*)(this+0x3ac))</code>，该字段即参数 <code>Interval</code>；位置在 <code>Process</code> 推进游标之后（行 1141）。</td><td>同 <code>Process</code> 行 1141</td></tr>
+<tr><td>E14</td><td><code>AutoStop</code>（<code>this[0x25a64]</code>）为真、<code>VM_M_GetOwnerProcedureRunningParam</code> 成功且「游标已到列表末张」时，调 <code>VM_M_StopOwnerProcedure</code> 停止所属流程；末张判据在 <code>FUN_18000b8e0</code>（<code>cursor == 列表长度-1</code>）。</td><td>同 <code>Process</code> 行 1214-1235；<code>FUN_18000b8e0</code> @0x18000b8e0</td></tr>
+<tr><td>E15</td><td>Mono8 端口只在 <code>OutMono8</code>（<code>this[0x25a65]</code>）为真时才有值；每条取图分支（相机、主列表、勾选列表）都在取图前先判该开关，关闭时不写 <code>ImageDataMono8</code>。</td><td>同 <code>Process</code> 行 622/644-646、960-1007、1602-1654、1734、1880-1910</td></tr>
+<tr><td>E16</td><td><code>SNCode</code> 是自增计数：<code>*(int*)(this+0x3b0) += 1</code> 后 <code>VM_M_SetInt(…,"SNCode",…)</code>；<code>FrameNum</code> 取 <code>+0x259f0</code>；<code>InitialSN</code> 的 SetParam/GetParam 分支按上限 100000 截断。</td><td>同 <code>Process</code> 行 892/897-898、2245-2246；<code>SetParam</code> InitialSN 分支</td></tr>
+<tr><td>E17</td><td><code>CurImagePath</code> 有三条写入分支：相机/订阅图路径（行 1184）、主列表 <code>GetParam("CurrentImagePath")</code>（行 1200）、勾选列表（行 1307/1323）。</td><td>同 <code>Process</code></td></tr>
+<tr><td>E18</td><td>原生字符串表确认的参数名：<code>AddImage</code>/<code>AddImageCheck</code>/<code>AddImageList</code>/<code>SelectedImageList</code>/<code>ImageNameList</code>/<code>ImagePathList</code>/<code>Exec</code>/<code>selectExecutePic</code>/<code>CancelExecutePic</code>/<code>DelAllExecutePic</code>/<code>GetAllExecutePic</code>/<code>FirstImage</code>/<code>LastImage</code>/<code>NextImage</code>/<code>ExecuteOnce</code>/<code>useLocalPic</code>/<code>useCamPic</code>。</td><td>同 dll 字符串表（Ghidra 12.1.4 <code>list_strings</code>）</td></tr>
+<tr><td>E19</td><td>声明层无差异：本方 <code>modules/Collection/ImageSource/ImageSourceAlgorithm.xml</code>、<code>ImageSourceAlgorithmTab.xml</code>、<code>ImageSourceDisplay.xml</code> 与原厂 <code>Applications/Module(sp)/x64/Collection/ImageSourceModule/ImageSourceModule*.xml</code> 逐字节相同（<code>diff</code> 无输出）。差异只在 <code>ImageSource.xml</code>（去注释、<code>Base/ModuleName=ImageSource</code>）与 <code>ToolItemInfo.xml</code>（显示名、<code>customInstanceFullName</code>）。</td><td>本机原厂安装目录 <code>C:\Program Files\VisionMaster4.4.0\Applications\Module(sp)\x64\Collection\ImageSourceModule\</code></td></tr>
+<tr><td>E20</td><td>面板逻辑同构：原厂 <code>ImageListPanelBase.cs</code> 与我方同名文件归一化命名后仅 163 行差异，全部是命名、<code>HikMessageBox</code>→<code>SevMessageBox</code>、缩略图解码改 <code>GetImageDataFromFileByWpf</code>、异常日志含堆栈；无业务逻辑差异。</td><td><code>docs/07-工具逆向/decompiled/WpfControls/VMControls.WPF/ImageListPanelBase.cs</code> vs <code>controls/SunEyeVision.Controls.Wpf/SevControls.WPF/ImageListPanelBase.cs</code></td></tr>
+<tr><td>E21</td><td>结果视图「上一张/下一张」按模块类型名找图像源模块（<code>GetAllModuleByType(list, "ImageSourceModule", isCurrentLevel: true)</code>）后写 <code>LastImage</code>/<code>NextImage</code> 再执行流程；原件模块类型名就叫 <code>ImageSourceModule</code>，我方模块类型名是 <code>ImageSource</code>（模块包 <code>ImageSource.xml</code> 的 <code>Base/ModuleName</code>）。</td><td><code>decompiled/WpfControls/VMControls.WPF/ModuleResultView.xaml.cs:1959/2000</code>；<code>modules/Collection/ImageSource/ImageSource.xml:16-18</code></td></tr>
 </tbody>
 </table>
 
@@ -87,6 +97,25 @@
 提交：<code>c77dbc0ed</code>（运行入口 + 连续运行器）、<code>17c140163</code>（图像源游标模型 + 本文档）；分支 <code>feature/parallel-dev</code>。<br/>
 状态：两条均只过构建，图像源链路待用户实机验证；未覆盖项见第四节。<br/>
 合并提示：<code>SevModule</code> 是共享基类，框架层后续若调整端口发布契约，需保留 <code>PublishStringOutputValue</code> 的结构封装。
+</div>
+<h2>六、第二轮修正（2026-12-03，声明/原生/面板/结果视图逐层对照后）</h2>
+<table>
+<thead><tr><th>项</th><th>原厂（证据）</th><th>本方改前</th><th>本轮处理</th></tr></thead>
+<tbody>
+<tr><td>手动切图</td><td>NextImage/LastImage 置标志，Process 消费后清 0（E12）</td><td>无此标志，执行恒按 AutoPlay 推进</td><td class="ok">已按原厂实现（标志在执行时消费）</td></tr>
+<tr><td>首图</td><td>FirstImage 只置游标 0，不置手动标志（E12）</td><td>无分支</td><td class="ok">已实现</td></tr>
+<tr><td>Mono8 输出</td><td>OutMono8 为假不发布该端口（E15）</td><td>无论开关都解码并发布</td><td class="ok">已按开关收敛（默认 False 时下游接 ImageData）</td></tr>
+<tr><td>SNCode</td><td>计数器自增后发布，初值 InitialSN、上限 100000（E16）</td><td>恒发 0</td><td class="ok">已实现自增；参数回读仍缺</td></tr>
+<tr><td>重开方案后的列表</td><td>列表是模块数据，装载即有（E6）</td><td>仅在执行时重建；首次「添加/勾选」会用空列表覆盖已存列表</td><td class="ok">改为首次触碰列表前懒恢复</td></tr>
+<tr><td>目录导入的扩展名过滤</td><td>按模块类型名分 2D/3D 两分支过滤（<code>ImageListPanelBase.cs:959</code>）</td><td>按名比较 <code>ImageSourceModule</code>，我方类型名不同 → 两分支都不命中，<code>.iwcal</code> 等进列表</td><td class="ok">3D 分支保留原名判断，2D 分支改按 <code>IImageSourceNode</code> 判据</td></tr>
+<tr><td>结果视图切图按钮</td><td>按类型名取图像源模块写 LastImage/NextImage（E21）</td><td>同一个名比较取不到我方模块 → 按钮只触发一次运行</td><td class="ok">改用原件自有接口判据（<code>VmModuleExtern.cs:2074</code>）</td></tr>
+<tr><td>AutoStop</td><td>到末张停止所属流程（E14）</td><td>无</td><td class="warn">未实现：本方无 <code>VM_M_StopOwnerProcedure</code> 对应能力，需先有流程级停止入口</td></tr>
+<tr><td>Interval</td><td>Process 内 Sleep(Interval)（E13）</td><td>无</td><td class="warn">未实现：连续运行间隔目前由运行器控制，不在模块内</td></tr>
+</tbody>
+</table>
+<div class="note">
+本轮改动文件：<code>tools/SunEyeVision.Tool.ImageSource/ImageSourceModule.cs</code>、<code>controls/SunEyeVision.Controls.Wpf/SevControls.WPF/ImageListPanelBase.cs</code>（仅扩展名过滤判据）、<code>controls/SunEyeVision.Controls.Wpf/SevControls.WPF/ModuleResultView.xaml.cs</code>（仅模块查找方式）。后两个属控件线，按 2026-12-03 用户裁定登记即可。<br/>
+构建：Host <code>-c Release --no-restore</code> → 0 错误（28 个既有警告）；Tool.ImageSource → 0 错误 0 警告。仅构建，未启动程序，实机验收由用户执行。
 </div>
 </body>
 </html>

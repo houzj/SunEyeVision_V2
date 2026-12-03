@@ -392,7 +392,8 @@ internal static class NativeMethods
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
 	public static int IMVS_SetParamValueForImageSource(IntPtr handle, uint nModuleID, [MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "SunEyeVision.PlatformSDKCS.UTF8Marshaler")] string strName, [MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "SunEyeVision.PlatformSDKCS.UTF8Marshaler")] string strPath)
 	{
-		throw new NotImplementedException("原生入口 IMVS_SetParamValueForImageSource 尚未托管实现");
+		// 与 IMVS_SetParamValue 同形，第四个参数是图像路径；图像源模块的参数就是按名字存的路径。
+		return SevPlatformHost.SetParamValue(nModuleID, strName, strPath);
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
@@ -410,7 +411,8 @@ internal static class NativeMethods
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
 	public static int IMVS_GetBinaryDataEx(IntPtr handle, uint nModuleID, ref ImvsSdkDefine.IMVS_GET_BINARY_DATA_INFO strValue, uint nRecvWaitTime)
 	{
-		throw new NotImplementedException("原生入口 IMVS_GetBinaryDataEx 尚未托管实现");
+		// 与 IMVS_GetBinaryData 同签名同结构，Ex 版在本产品走同一读取路径。
+		return SevPlatformHost.GetBinaryData(nModuleID, ref strValue);
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。

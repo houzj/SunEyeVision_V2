@@ -69,60 +69,76 @@ public static class PlatformCommand
 
 	public const int ParamInvalid = unchecked((int)0xE0000001);
 
-	private static readonly string[] Names =
+	/// <summary>
+	/// 命令名与编号的<b>显式固定</b>对照。编号一旦发布不得改动（客户端按名+编号双校验，
+	/// 服务端按名查编号核对 nCmd）；新增命令只能追加新编号，不能复用或重排。
+	/// </summary>
+	private static readonly (int Id, string Name)[] Table =
 	{
-		"AddProcedureList",
-		"AddOneProcedure",
-		"UpdateProcedure",
-		"DeleteProcedure",
-		"AddModule",
-		"AddModuleSync",
-		"AddOneModuleSync",
-		"AddModuleList",
-		"UpdateModule",
-		"DeleteModule",
-		"AddSonModule",
-		"RemoveSonModule",
-		"AddRelatedModule",
-		"ResetRelatedModule",
-		"AddLoop",
-		"Connect",
-		"Disconnect",
-		"ConnectMap",
-		"GetModuleParam",
-		"SetModuleParam",
-		"SetParameters",
-		"GetBinaryDataLen",
-		"UnSubscribe",
-		"ExportMultiModuleData",
-		"ImportMultiModuleData",
-		"CheckModuleSet",
-		"SetMultiModuUiParam",
-		// 以下命令名同样取自 PlatformManager.dll 的 .rdata 字面量（执行/删除/连续执行）
-		"ExecuteOnce",
-		"ExecuteOnceEx",
-		"ContinueExecuteStart",
-		"ContinueExecuteStop",
-		"StartRun",
-		"StopRun",
-		"DeleteOneModuleById",
-		"DeleteAllModule",
-		"SetContinueExecuteTimeGap",
-		"GetContinueExecuteState",
-		"SetRunWaitTime",
-		"QueryModuleHistoryResult"
+		(1, "AddProcedureList"),
+		(2, "AddOneProcedure"),
+		(3, "UpdateProcedure"),
+		(4, "DeleteProcedure"),
+		(5, "AddModule"),
+		(6, "AddModuleSync"),
+		(7, "AddOneModuleSync"),
+		(8, "AddModuleList"),
+		(9, "UpdateModule"),
+		(10, "DeleteModule"),
+		(11, "AddSonModule"),
+		(12, "RemoveSonModule"),
+		(13, "AddRelatedModule"),
+		(14, "ResetRelatedModule"),
+		(15, "AddLoop"),
+		(16, "Connect"),
+		(17, "Disconnect"),
+		(18, "ConnectMap"),
+		(19, "GetModuleParam"),
+		(20, "SetModuleParam"),
+		(21, "SetParameters"),
+		(22, "GetBinaryDataLen"),
+		(23, "UnSubscribe"),
+		(24, "ExportMultiModuleData"),
+		(25, "ImportMultiModuleData"),
+		(26, "CheckModuleSet"),
+		(27, "SetMultiModuUiParam"),
+		(28, "ExecuteOnce"),
+		(29, "ExecuteOnceEx"),
+		(30, "ContinueExecuteStart"),
+		(31, "ContinueExecuteStop"),
+		(32, "StartRun"),
+		(33, "StopRun"),
+		(34, "DeleteOneModuleById"),
+		(35, "DeleteAllModule"),
+		(36, "SetContinueExecuteTimeGap"),
+		(37, "GetContinueExecuteState"),
+		(38, "SetRunWaitTime"),
+		(39, "QueryModuleHistoryResult")
 	};
 
-	private static readonly Dictionary<string, int> IdByName = BuildMap();
+	private static readonly Dictionary<string, int> IdByName = new Dictionary<string, int>(StringComparer.Ordinal);
 
-	private static Dictionary<string, int> BuildMap()
+	private static readonly List<string> NameList = new List<string>();
+
+	static PlatformCommand()
 	{
-		Dictionary<string, int> map = new Dictionary<string, int>(Names.Length, StringComparer.Ordinal);
-		for (int i = 0; i < Names.Length; i++)
+		foreach ((int id, string name) in Table)
 		{
-			map[Names[i]] = i + 1;
+			if (id <= 0)
+			{
+				throw new InvalidOperationException("命令编号必须为正：" + name);
+			}
+			if (IdByName.ContainsKey(name))
+			{
+				throw new InvalidOperationException("命令名重复：" + name);
+			}
+			if (IdByName.ContainsValue(id))
+			{
+				throw new InvalidOperationException("命令编号重复：" + id + "（" + name + "）");
+			}
+			IdByName[name] = id;
+			NameList.Add(name);
 		}
-		return map;
 	}
 
 	/// <summary>命令名 → 我方编号；未知命令返回 0。</summary>
@@ -135,7 +151,7 @@ public static class PlatformCommand
 		return IdByName.TryGetValue(name, out int id) ? id : 0;
 	}
 
-	public static IReadOnlyList<string> AllNames => Names;
+	public static IReadOnlyList<string> AllNames => NameList;
 }
 
 /// <summary>长度前缀（4 字节小端）+ UTF8 JSON 的分帧读写。</summary>

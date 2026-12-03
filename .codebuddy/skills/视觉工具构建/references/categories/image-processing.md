@@ -29,6 +29,7 @@
 
 1. **声明包整包抄**：`<模块>.xml` / `Algorithm.xml` / `AlgorithmTab.xml` / `Display.xml` + `ToolItemInfo.xml`（补 `customInstanceFullName`）+ `Librarys.Config`（内容=工具 dll 名）+ 三图标。
 2. **参数类**：ROI 形状串必须与反编译一致；`EnsureEmptyExternRoi` 写 `[0][0]` 两字节头。
+   执行侧取 ROI：输入端口优先 → `TryGetDrawBox`（参数页绘制）→ 整幅图；绘制的扇环/多边形明确报错。
 3. **算法**：五种二值化分别映射 HALCON：
    - 硬阈值 → `threshold` + 比较类型（`difference` 取反）
    - 均值 → `mean_image` + `sub_image`(+128) + `threshold`
@@ -43,7 +44,6 @@
 
 | 症状 | 根因 | 一次性查法 |
 |---|---|---|
-| 参数页画的检测区对执行不生效 | `RoiManager` 只有写入 API，执行侧只能读输入端口 | 查 `RoiManager` 成员（无 getter）；见 `08 A8` |
 | 参数页分组空白/整页失败 | `AlgorithmTab` 的 `LinkName` 在 `Modules/Group.xml` 缺失 | `grep -c "Name=\"<分组>\"" modules/Group.xml`；见 `08 A9` |
 | 新建工程首次 `--no-restore` 构建报 `NETSDK1004` | 新工程没有 `project.assets.json` | 首次构建不带 `--no-restore`；见 `08 B13` |
 

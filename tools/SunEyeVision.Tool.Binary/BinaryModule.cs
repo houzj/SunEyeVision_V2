@@ -3,6 +3,7 @@ using System.Diagnostics;
 using System.Globalization;
 using SunEyeVision.Core;
 using SunEyeVision.Data;
+using SunEyeVision.PlatformSDKCS;
 
 namespace SunEyeVision.Tool.Binary;
 
@@ -17,6 +18,8 @@ public class BinaryModule : SevModule
 {
 	private const int Mono8PixelFormat = 17301505;
 
+	private BinaryParam _param;
+
 	public BinaryModule(object param, string typeName = null)
 		: base(param, typeName ?? "Binary")
 	{
@@ -28,7 +31,7 @@ public class BinaryModule : SevModule
 	/// </summary>
 	protected override void OnModuleCreated()
 	{
-		BinaryParam binaryParam = new BinaryParam(ID);
+		BinaryParam binaryParam = EnsureParam();
 		if (!HasBinaryParam(binaryParam.RoiManager.RoiName))
 		{
 			binaryParam.RoiManager.SetDrawRoi();
@@ -37,6 +40,15 @@ public class BinaryModule : SevModule
 		{
 			binaryParam.EnsureEmptyExternRoi();
 		}
+	}
+
+	private BinaryParam EnsureParam()
+	{
+		if (_param == null)
+		{
+			_param = new BinaryParam(ID);
+		}
+		return _param;
 	}
 
 	public override void ExecuteModule()
@@ -52,7 +64,7 @@ public class BinaryModule : SevModule
 		EnsureUnsupportedInputsAbsent();
 
 		BinaryOptions options = ReadOptions();
-		RoiSelection roi = ReadRoi();
+		RoiSelection roi = ReadRoi(image);
 		ImageData mask = Inputs["InMask"]?.GetValue(ExecuteCount, 0) as ImageData;
 
 		BinaryOutput output = BinaryAlgorithm.Run(image, options, roi, mask);
@@ -113,16 +125,47 @@ public class BinaryModule : SevModule
 		};
 	}
 
-	private RoiSelection ReadRoi()
+	/// <summary>
+	/// ROI 优先级：输入端口（继承）→ 参数页绘制 → 整幅图。
+	/// 绘制的扇环/多边形尚未迁移，命中即报错，不退化成整幅图。
+	/// </summary>
+	private RoiSelection ReadRoi(ImageData image)
 	{
-		return new RoiSelection
+		if (IsConnected("roicenterx") || IsConnected("roiwidth") || IsConnected("roiheight"))
 		{
-			CenterX = ReadInputDouble("roicenterx", 0),
-			CenterY = ReadInputDouble("roicentery", 0),
-			Width = ReadInputDouble("roiwidth", 0),
-			Height = ReadInputDouble("roiheight", 0),
-			AngleDeg = ReadInputDouble("roiangle", 0)
-		};
+			RoiSelection portRoi = new RoiSelection
+			{
+				CenterX = ReadInputDouble("roicenterx", 0),
+				CenterY = ReadInputDouble("roicentery", 0),
+				Width = ReadInputDouble("roiwidth", 0),
+				Height = ReadInputDouble("roiheight", 0),
+				AngleDeg = ReadInputDouble("roiangle", 0)
+			};
+			if (!portRoi.IsFullImage)
+			{
+				return portRoi;
+			}
+		}
+
+		BinaryParam param = EnsureParam();
+		RoiType roiType = param.RoiManager.GetRoiType();
+		if (roiType == RoiType.ROI_TYPE_BOX
+			&& param.RoiManager.TryGetDrawBox((uint)image.Width, (uint)image.Height, out RectBox box))
+		{
+			return new RoiSelection
+			{
+				CenterX = box.CenterPoint.X,
+				CenterY = box.CenterPoint.Y,
+				Width = box.BoxWidth,
+				Height = box.BoxHeight,
+				AngleDeg = box.Angle
+			};
+		}
+		if (roiType == RoiType.ROI_TYPE_ANNULUS || roiType == RoiType.ROI_TYPE_POLYGON)
+		{
+			throw new NotSupportedException($"二值化 {roiType} ROI 尚未迁移（参数页绘制）");
+		}
+		return new RoiSelection();
 	}
 
 	private void PublishImage(string portName, string childName, ImageData image)

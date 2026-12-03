@@ -49,6 +49,21 @@ public ContourMatchParam(uint moduleId) : base(moduleId)
 
 **ROI 数据格式属参数契约**：二进制布局变了，方案文件里的旧 ROI 就读不出来。改格式必须同时处理旧方案（rule-022 schemaVersion）。
 
+### 3.1 执行侧读 ROI（2026-12-03 起可用）
+
+```csharp
+// 优先级：输入端口（继承）> 参数页绘制 > 整幅图
+RoiType type = param.RoiManager.GetRoiType();                       // IMAGE/BOX/ANNULUS/POLYGON
+if (param.RoiManager.TryGetDrawBox((uint)image.Width, (uint)image.Height, out RectBox box))
+{
+    // box.CenterPoint / BoxWidth / BoxHeight / Angle 已是像素坐标
+}
+```
+
+- 绘制 ROI 按**归一化坐标**存储（除以了绘制时的图像宽高），读取必须传当前图像宽高还原。
+- 扇环/多边形分别用 `TryGetDrawAnnulus` / `TryGetDrawPolygon`；工具不支持该形状时要**明确报错**，不许退回整幅图。
+- 输入端口已连接（`RelateIO != null`）时以端口为准（继承 ROI 由上游写入端口）。
+
 ## 4 读输入端口
 
 ```csharp

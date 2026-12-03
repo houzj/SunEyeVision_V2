@@ -17,7 +17,7 @@
 | A5 | 工具不进工具箱 | 缺 `ToolItemInfo.xml`，或声明包没进 `Modules/<分类>/<工具>/` | `ls modules/<分类>/<工具>/ToolItemInfo.xml`；`ls artifacts/Release/SunEyeVision.Host/Modules/<分类>/<工具>/` | 00-tool-anatomy §4 |
 | A6 | 拖出节点时报创建失败 | `customInstanceFullName` 写错，或构造函数签名不是 `(object, string)` | `ActivatorWrap.CreateInstance` 传的是 `new object[2]{param, Name}`；核对类型全名与 ctor | `ToolBoxItemData.cs:286` |
 | A7 | 端口取不到值/发布抛错 | 端口名或子项名与 `<工具>.xml` 不一致（大小写、层级） | `Inputs["…"].Children["…"]` 与声明逐层对照 | 03-params-io §4/§5 |
-| A8 | 参数页画的 ROI 对执行不生效 | `RoiManager` 只有写入 API；执行只读输入端口 | 查 `RoiManager` 有无读取成员；确认 `ExecuteModule` 的 ROI 来源（当前所有工具都取端口） | 二值化实施发现 |
+| A8 | 参数页画的 ROI 对执行不生效 | `RoiManager` 原先只有写入 API，执行侧取不到绘制 ROI | **已消除**（2026-12-03 增加 `GetRoiType` / `TryGetDrawBox/Annulus/Polygon`）；新工具按"输入端口 → 参数页绘制 → 整幅图"取值 | 二值化实施发现 → 已修复 |
 | A9 | 参数页某分组空白/整页失败 | `AlgorithmTab.xml` 的 `LinkName` 在 `Modules/Group.xml` 里没有同名分组 | `grep -c "Name=\"<分组>\"" modules/Group.xml`；缺则不复制该 LinkName 或补 Group.xml | 二值化实施发现 |
 
 ## B 工程与构建

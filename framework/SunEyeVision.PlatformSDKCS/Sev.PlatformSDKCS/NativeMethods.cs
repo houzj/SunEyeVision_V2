@@ -370,7 +370,8 @@ internal static class NativeMethods
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
 	public static int IMVS_OpenGlobalScriptInteface(IntPtr handle)
 	{
-		throw new NotImplementedException("原生入口 IMVS_OpenGlobalScriptInteface 尚未托管实现");
+				// NA: 本产品未迁入全局脚本宿主，没有可打开的脚本编辑界面
+		return SevPlatformHost.NotSupported;
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
@@ -403,13 +404,15 @@ internal static class NativeMethods
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
 	public static int IMVS_SetParamValue4GlobalScript(IntPtr handle, [MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "SunEyeVision.PlatformSDKCS.UTF8Marshaler")] string strTransData)
 	{
-		throw new NotImplementedException("原生入口 IMVS_SetParamValue4GlobalScript 尚未托管实现");
+				// NA: 全局脚本宿主不存在，参数无处落地
+		return SevPlatformHost.NotSupported;
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
 	public static int IMVS_GetParamValue4GlobalScript(IntPtr handle, [MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "SunEyeVision.PlatformSDKCS.UTF8Marshaler")] string strReqData, uint nTransDataSize, IntPtr strTransData)
 	{
-		throw new NotImplementedException("原生入口 IMVS_GetParamValue4GlobalScript 尚未托管实现");
+				// NA: 全局脚本宿主不存在，参数无处读取
+		return SevPlatformHost.NotSupported;
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
@@ -1288,7 +1291,8 @@ internal static class NativeMethods
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
 	public static int IMVS_SetInputPointset(IntPtr handle, uint nModuleID, ref ImvsSdkDefine.IMVS_MODULE_INPUT_DATA_INFO pstPointsetInfo)
 	{
-		throw new NotImplementedException("原生入口 IMVS_SetInputPointset 尚未托管实现");
+				// NA: 点集块的每点字节布局没有证据（float 对与 double 对都是 16 字节，无法区分）
+		return SevPlatformHost.NotSupported;
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
@@ -2509,7 +2513,8 @@ internal static class NativeMethods
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
 	public static int IMVS_SetFilePathFromWindows(IntPtr handle, IntPtr pInputData, [MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "SunEyeVision.PlatformSDKCS.UTF8Marshaler")] string strParamName, uint nModuleID, IntPtr pData, ref int nDataLen)
 	{
-		throw new NotImplementedException("原生入口 IMVS_SetFilePathFromWindows 尚未托管实现");
+				// NA: 入参 pInputData 的结构未公开，无法解析路径来源
+		return SevPlatformHost.NotSupported;
 	}
 
 	/// @fn     IMVS_GenerateFileToWindows
@@ -2524,7 +2529,8 @@ internal static class NativeMethods
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
 	public static int IMVS_GenerateFileToWindows(IntPtr handle, [MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "SunEyeVision.PlatformSDKCS.UTF8Marshaler")] string strLocalPath, [MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "SunEyeVision.PlatformSDKCS.UTF8Marshaler")] string strParamName, uint nModuleID, IntPtr pTempPath, bool bDelTempFile = true)
 	{
-		throw new NotImplementedException("原生入口 IMVS_GenerateFileToWindows 尚未托管实现");
+				// NA: 入参语义与 pTempPath 结构未公开，无法确定落盘位置
+		return SevPlatformHost.NotSupported;
 	}
 
 	/// <summary>

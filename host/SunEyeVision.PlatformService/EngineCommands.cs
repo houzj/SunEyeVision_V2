@@ -204,8 +204,10 @@ internal static class EngineCommands
 			{
 				return Error(PlatformCommand.NotSupported, "模块不存在：" + (source == null ? srcModuleId : dstModuleId));
 			}
-			SevIO output = source.Outputs[srcPort];
-			SevIO input = target.Inputs[dstPort];
+			// 端口可以是嵌套通路（工具里按 imageDataPort.Children["Image"] 发布），
+			// 因此按 "/" 分段逐层解析：先在集合里取第一段，再沿 Children 取子端口。
+			SevIO output = ResolvePort(source.Outputs, srcPort);
+			SevIO input = ResolvePort(target.Inputs, dstPort);
 			if (output == null || input == null)
 			{
 				return Error(PlatformCommand.NotSupported, "端口不存在：" + (output == null ? srcPort : dstPort));
@@ -220,6 +222,22 @@ internal static class EngineCommands
 		{
 			return Error(PlatformCommand.NotSupported, "连线异常：" + ex.Message);
 		}
+	}
+
+	/// <summary>按 "父端口/子端口/..." 逐层解析端口；任一段不存在返回 null。</summary>
+	private static SevIO ResolvePort(SevIOCollection collection, string path)
+	{
+		if (collection == null || string.IsNullOrEmpty(path))
+		{
+			return null;
+		}
+		string[] segments = path.Split('/', StringSplitOptions.RemoveEmptyEntries);
+		SevIO current = collection[segments[0]];
+		for (int i = 1; i < segments.Length && current != null; i++)
+		{
+			current = current.Children[segments[i]];
+		}
+		return current;
 	}
 
 	private static PlatformResponse Error(int code, string message)

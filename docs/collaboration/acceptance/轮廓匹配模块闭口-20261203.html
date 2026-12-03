@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<title>轮廓匹配模块闭口（模型槽位存储）— 2026-12-03</title>
+<style>
+  body { font-family: "Microsoft YaHei", Segoe UI, sans-serif; margin: 24px auto; max-width: 1180px; line-height: 1.6; color: #222; }
+  h1 { font-size: 22px; border-bottom: 2px solid #ddd; padding-bottom: 8px; }
+  h2 { font-size: 17px; margin-top: 26px; border-left: 4px solid #4a6fa5; padding-left: 8px; }
+  table { border-collapse: collapse; width: 100%; margin: 10px 0 16px; font-size: 13px; }
+  th, td { border: 1px solid #ccc; padding: 6px 8px; text-align: left; vertical-align: top; }
+  th { background: #f2f5fa; }
+  code { background: #f5f5f5; padding: 1px 4px; border-radius: 3px; font-size: 12.5px; }
+  .note { background: #fbf8e8; border: 1px solid #e6d9a2; padding: 10px 12px; margin: 12px 0; }
+  .ok { color: #1a7f37; font-weight: 600; }
+  .todo { color: #b35900; font-weight: 600; }
+  .bad { color: #b42318; font-weight: 600; }
+</style>
+</head>
+<body>
+
+<h1>轮廓匹配模块闭口：模型槽位存储与命令协议（T19）</h1>
+
+<p>范围：<code>tools/SunEyeVision.Tool.ContourMatch</code> 的模型数据通道——训练产出的模型如何进入模块、如何被参数页读回、如何随方案保存与重开。
+本批<strong>不含</strong>执行侧改用已训练模型（T20）、结果端口对齐（T21）、训练后列表联动（T22）。</p>
+
+<h2>一、一句话结论</h2>
+<p>参数页（模板配置窗）与模块之间原本已经存在一套<strong>「命令写字符串/二进制参数、模块按命令改槽位」</strong>的协议，
+但模块侧一条都没实现，导致训练结果只能停在界面对象里、保存重开必丢。本批把这套协议在
+<code>ContourMatchModule</code> 里补齐，并使 <code>IsContainsModel = true</code> 生效，模型槽位随方案文件持久化。</p>
+
+<h2>二、证据（原厂 / 迁移件，带文件与行号）</h2>
+
+<table>
+<tr><th>#</th><th>环节</th><th>证据</th><th>原厂行为</th></tr>
+<tr><td>E1</td><td>取下一个空槽位</td><td><code>controls/SunEyeVision.FeatureMatchUI/SevFeatureMatchUI/FeaturepatMatchConfigPanalDataBase.cs:119</code></td><td>新增模型前读 <code>GetNextAddModelIndex</code>，得到 <code>result</code>，模型 <code>Id = result + 1</code></td></tr>
+<tr><td>E2</td><td>新增前写入模板名</td><td>同文件 <code>:138</code></td><td>写字符串参数 <code>SpareModelName</code></td></tr>
+<tr><td>E3</td><td>新增模型数据</td><td>同文件 <code>:149</code></td><td>写二进制参数 <code>AddSpareModel</code>；失败时用 <code>DeleteCandidateByIndex</code> 回滚（<code>:159</code>）</td></tr>
+<tr><td>E4</td><td>读回模型字节</td><td>同文件 <code>:290</code></td><td>按序读 <code>CandidateData{i}</code>（<code>i</code> 从 0 起）</td></tr>
+<tr><td>E5</td><td>打开面板时恢复列表</td><td><code>.../FeaturepatMatchConfigPanalDataDecorate.cs:266</code></td><td>循环读 <code>CandidateName{i}</code>，读到空串即结束</td></tr>
+<tr><td>E6</td><td>恢复勾选状态</td><td>同文件 <code>:292</code></td><td>读 <code>SelectedModule{i}</code>，<code>"1"</code> 表示选中</td></tr>
+<tr><td>E7</td><td>勾选/取消勾选</td><td><code>.../ModelItem.cs:408-411</code></td><td>写字符串参数 <code>SelectedModule</code>，值为<strong>「序号,0/1」</strong></td></tr>
+<tr><td>E8</td><td>删除模型</td><td><code>.../ModelItem.cs:276-278</code></td><td>写二进制参数 <code>DeleteCandidateByIndex</code>，内容为 UTF8 的序号</td></tr>
+<tr><td>E9</td><td>上移 / 下移</td><td><code>.../ModelItem.cs:317-319</code> / <code>:364-366</code></td><td>写 <code>UpCandidate</code> / <code>DownCandidate</code>，内容为 UTF8 序号</td></tr>
+<tr><td>E10</td><td>改名</td><td><code>.../ModelItem.cs:444</code> + <code>:460</code></td><td>先写 <code>ChooseSpareModelIndex</code> 指定槽位，再写 <code>ChangeSpareModelName</code>（UTF8 新名）</td></tr>
+<tr><td>E11</td><td>改模型内容</td><td><code>.../FeaturepatMatchConfigPanalData.cs:343</code> + <code>:355</code></td><td>先写 <code>ChooseSpareModelIndex</code>，再写 <code>ChangeSpareModel</code>（模型字节）</td></tr>
+<tr><td>E12</td><td>清空全部模型</td><td><code>.../FeaturepatMatchConfigPanalDataDecorate.cs:414</code></td><td>写二进制参数 <code>ClearCandidate</code></td></tr>
+<tr><td>E13</td><td>同族模块的模型存取范式</td><td><code>docs/07-工具逆向/decompiled/Managed/FastFeatureMatch/IMVSFastFeatureMatchModuCs/IMVSFastFeatureMatchModuTool.cs:74-129</code>（GetModel）、<code>:131-201</code>（ImportModel）、<code>:20</code>（模型上限常量）</td><td>模型<strong>存在二进制参数</strong>里（<code>CandidateData{i}</code> + <code>CandidateName{i}</code>）；<code>GetModel</code> 把全部槽位聚成一个字节块，<code>ImportModel</code> 回灌；配套上限常量</td></tr>
+<tr><td>E14</td><td>框架：模块带模型的开关与钩子</td><td><code>framework/SunEyeVision.Core/Sev.Core/SevModule.cs:384</code>（<code>IsContainsModel</code>）、<code>:4074</code>（<code>GetModel</code> 虚方法）、<code>:4083</code>（<code>ImportModel</code>）</td><td><code>IsContainsModel=true</code> 时框架按模型登记撤销；<code>GetModel/ImportModel</code> 由模块实现</td></tr>
+<tr><td>E15</td><td>框架：二进制写入前登记模型撤销</td><td><code>framework/SunEyeVision.Core/Sev.Core/ModuleParam.cs:84-94</code></td><td>二进制参数写入前调用 <code>Parent.GetModel()</code> 做撤销快照（说明模型写入走二进制通道）</td></tr>
+<tr><td>E16</td><td>持久化边界</td><td><code>framework/SunEyeVision.Core/Sev.Core/SevSolutionFileStore.cs:201-208</code>（保存 <code>ParamValues</code> + <code>ParamBinary</code>）、<code>:225-232</code>（重开回填）</td><td>方案文件按模块整体保存字符串参数与二进制参数，模型槽位因此在保存/重开后原样回填</td></tr>
+<tr><td>E17</td><td>原厂 Cs 成员</td><td><code>C:\Program Files\VisionMaster4.4.0\Applications\Module(sp)\x64\Location\IMVSContourMatchModu\IMVSContourMatchModuCs.xml:35</code>（<code>IsContainsModel</code>）、<code>:38</code>（<code>ImportModelData</code>）、<code>:493</code>/<code>:501</code>（<code>GetModelStatus</code>/<code>SetModelStatus</code>）</td><td>原件模块确实带模型，且参数对象对外提供「单个模型是否选中」的查询/设置</td></tr>
+</table>
+
+<h2>三、协议（实现依据 E1–E12）</h2>
+<table>
+<tr><th>键</th><th>方向</th><th>类型</th><th>模块行为</th></tr>
+<tr><td><code>GetNextAddModelIndex</code></td><td>模块 → 界面</td><td>字符串</td><td>返回第一个空槽位号（= 当前模型数）</td></tr>
+<tr><td><code>CandidateName{i}</code></td><td>模块 → 界面</td><td>字符串</td><td>槽位 <code>i</code> 的模板名；空串表示列表结束</td></tr>
+<tr><td><code>CandidateData{i}</code></td><td>模块 → 界面</td><td>二进制</td><td>槽位 <code>i</code> 的模型字节</td></tr>
+<tr><td><code>SelectedModule{i}</code></td><td>模块 → 界面</td><td>字符串</td><td><code>"1"</code> 参与匹配、<code>"0"</code> 不参与</td></tr>
+<tr><td><code>SpareModelName</code></td><td>界面 → 模块</td><td>字符串</td><td>暂存待新增模板名</td></tr>
+<tr><td><code>AddSpareModel</code></td><td>界面 → 模块</td><td>二进制</td><td>用暂存名在末尾追加槽位；缺名直接报错</td></tr>
+<tr><td><code>ChooseSpareModelIndex</code></td><td>界面 → 模块</td><td>字符串</td><td>指定后续改数据/改名的目标槽位</td></tr>
+<tr><td><code>ChangeSpareModel</code></td><td>界面 → 模块</td><td>二进制</td><td>替换目标槽位模型字节</td></tr>
+<tr><td><code>ChangeSpareModelName</code></td><td>界面 → 模块</td><td>二进制（UTF8 文本）</td><td>重命名目标槽位；空名报错</td></tr>
+<tr><td><code>DeleteCandidateByIndex</code></td><td>界面 → 模块</td><td>二进制（UTF8 序号）</td><td>删除并整体前移；越界报错</td></tr>
+<tr><td><code>UpCandidate</code> / <code>DownCandidate</code></td><td>界面 → 模块</td><td>二进制（UTF8 序号）</td><td>与相邻槽位交换；越界报错</td></tr>
+<tr><td><code>SelectedModule</code></td><td>界面 → 模块</td><td>字符串（<code>序号,0/1</code>）</td><td>落到 <code>SelectedModule{i}</code></td></tr>
+<tr><td><code>ClearCandidate</code></td><td>界面 → 模块</td><td>二进制</td><td>清空全部槽位</td></tr>
+</table>
+
+<h2>四、实施（本批改动）</h2>
+<table>
+<tr><th>文件</th><th>改动</th><th>依据</th></tr>
+<tr><td><code>framework/SunEyeVision.Core/Sev.Core/SevModule.cs</code></td>
+    <td>新增 <code>OnBinaryParamChanged</code> 钩子与 <code>NotifyBinaryParamChanged</code> 内部入口；新增模块自有参数的读写助手 <code>TryGetParam</code> / <code>TryGetBinaryParam</code> / <code>SetParamValue</code> / <code>SetBinaryParamValue</code> / <code>RemoveParam</code></td>
+    <td>E13–E16：模型写入走二进制通道，原来只有字符串参数有业务钩子，二进制命令没有落点</td></tr>
+<tr><td><code>framework/SunEyeVision.Core/Sev.Core/SevCorePlatformBackend.cs</code></td>
+    <td><code>SetBinaryParam</code> 落库后通知模块（与字符串参数 <code>SetParamValue</code> 的处理一致）</td>
+    <td>E1–E12 的命令都是二进制参数写入</td></tr>
+<tr><td><code>tools/SunEyeVision.Tool.ContourMatch/ContourMatchModule.cs</code></td>
+    <td><code>IsContainsModel =&gt; true</code>；实现全部槽位命令与 <code>GetModel</code>/<code>ImportModel</code>；<code>OnModuleCreated</code> 刷新 <code>GetNextAddModelIndex</code></td>
+    <td>E1–E12、E17</td></tr>
+<tr><td><code>tools/SunEyeVision.Tool.ContourMatch/ContourMatchModelData.cs</code>（新增）</td>
+    <td>模型快照数据结构（名称 + 字节 + 是否选中），System.Text.Json 序列化</td>
+    <td>E13 的 <code>GetModel/ImportModel</code> 聚合语义；格式为本方自有</td></tr>
+<tr><td><code>tools/SunEyeVision.Tool.ContourMatch/ContourMatchAlgorithm.cs</code></td>
+    <td>新增 <code>DeserializeModel</code>（模型字节 → 形状模板句柄）；结果对象增加命中槽位号与模板名</td>
+    <td>E4/E13：模型字节就是模板本体，执行时还原即可，不必再用当前图像重建</td></tr>
+<tr><td><code>tools/SunEyeVision.Tool.ContourMatch/ContourMatchModule.cs</code>（执行段）</td>
+    <td>执行时先对<strong>勾选且已有模型</strong>的槽位逐个匹配（<code>SelectedModule{i}=="1"</code>），结果带上 <code>MatchModelIndex</code>/<code>MatchModelName</code>；一个可用模板都没有时才走原来的现场建模；新增发布 <code>MatchModelIndex</code>、<code>MatchModelName</code>、<code>MatchScore</code> 三个已有真实值的结果端口</td>
+    <td>E6（勾选状态语义）、<code>modules/Location/ContourMatch/ContourMatch.xml:91-92</code>（端口声明）、<code>:115</code>（<code>MatchScore</code>）</td></tr>
+</table>
+
+<div class="note">
+<b>为什么要有框架改动：</b>界面写模型数据用的是二进制参数（E3/E8/E9/E10/E11/E12），而本产品框架此前只在<strong>字符串</strong>参数写入后回调模块
+（<code>SevModule.OnParamChanged</code>），二进制写入没有回调点，命令到模块就断了。若不补这一段，
+界面点「确定」会显示成功、模块里却没有任何模型，保存重开后必然丢——这正是本批要闭口的断点。
+</div>
+
+<h2>五、状态三分</h2>
+
+<h3>已做</h3>
+<ul>
+<li>模型槽位存储与全部增删改移清命令（E1–E12），越界/缺数据/缺名一律抛异常，不静默吞掉。</li>
+<li><code>IsContainsModel = true</code>，模型操作进入撤销重做通道（<code>GetModel</code>/<code>ImportModel</code>）。</li>
+<li>模型槽位随方案文件保存与重开（E16：<code>ParamValues</code> + <code>ParamBinary</code> 整体保存）。</li>
+<li>执行侧改用已训练模板：勾选且有模型的槽位逐个匹配，结果记录命中的模板序号与名称（T20 主体）。</li>
+<li>结果端口补充发布 <code>MatchModelIndex</code> / <code>MatchModelName</code> / <code>MatchScore</code>（均有真实值来源）。</li>
+<li>构建：<code>SunEyeVision.Tool.ContourMatch</code> 0 错误；宿主 <code>SunEyeVision.Host</code> 0 错误（28 个既存警告，均在 FeatureMatchUI，与本批无关）。</li>
+</ul>
+
+<h3>未做（后续批次）</h3>
+<ul>
+<li><span class="todo">T21</span>：结果端口仍未逐项发齐。当前已发 13 项（原 10 项 + <code>MatchModelIndex</code>/<code>MatchModelName</code>/<code>MatchScore</code>）；未发的 <code>ModuRunTime</code>、<code>ModuStatus</code>、<code>MatchScaleX</code>/<code>MatchScaleY</code>、<code>SkewX</code>、ROI 检出矩形等，需先确认取值语义（如尺度未启用时是否发 1、SkewX 的口径），不得凭名字填值。</li>
+<li><span class="todo">T22</span>：训练完成 → 列表缩略图与匹配参数联动（<code>AddModelToModuleCommandExecute</code> 之后的可视化环节）。</li>
+<li><span class="todo">尺度匹配</span>：仍只有 <code>CreateShapeModel</code>，未接 <code>CreateScaledShapeModel</code>；<code>MatchScale</code> 固定 1.0。</li>
+<li><span class="todo">排序</span>：原厂有 <code>SortType</code> 参数（<code>ContourMatchAlgorithm.xml:108</code>），多模板合并结果目前未按其排序。</li>
+</ul>
+
+<h3>未验证</h3>
+<ul>
+<li><span class="bad">实机未验</span>：本批只做构建与代码路径核对，<strong>没有启动程序</strong>。需人工确认：训练窗「确定」后列表出现模型 → 保存方案 → 关闭重开 → 模型仍在且名字/勾选状态正确。</li>
+<li><span class="bad">未确认</span>：原厂模型字节格式（原厂用 <code>ModelCommonHelper</code> 加密 XML，见 E13 的 <code>GetModel</code>）未取证字段布局；<strong>本方快照格式与原厂模型文件不互通</strong>，本条不得宣称同构。</li>
+<li><span class="bad">未确认</span>：原厂 <code>GetModelStatus/SetModelStatus</code>（E17）的调用时机与语义未取证；本批按界面实际读写的 <code>SelectedModule{i}</code> 落地，两者是否等价待补证。</li>
+</ul>
+
+<h2>六、风险</h2>
+<ul>
+<li><code>GetNextAddModelIndex</code> 是模块维护的派生值：只在增/删/清/导入时刷新。若历史方案文件里存在模型但没有该键（本功能上线前的文件），重开后会拿到 0 并覆盖第一个槽位。<strong>上线前没有此类文件</strong>，后续如需兼容旧文件需补一次重算入口。</li>
+<li>模型字节直接放在二进制参数里，随方案文件保存；模型较大时方案文件会明显变大（原厂同样按模型存，属既有设计）。</li>
+</ul>
+
+<h2>六点五、缺陷记录：模板配置窗打开即报 TypeConverterMarkupExtension（2026-12-03 验收发现）</h2>
+
+<table>
+<tr><th>项</th><th>内容</th></tr>
+<tr><td>现象</td><td>实机点「创建」打开「模板配置」窗，图像已显示，随后弹框：<code>在 System.Windows.Baml2006.TypeConverterMarkupExtension 上提供值时引发了异常。</code></td></tr>
+<tr><td>真实异常（日志内层）</td><td><code>类型引用无法找到名为 "{clr-namespace:VMControls.RenderInterface;assembly=VMControls.RenderInterface}IROIVisible" 的类型。</code><br/>栈：<code>PropertyPath.GetTypeFromName</code> → <code>PropertyPath.ResolvePathParts</code> → <code>PropertyPathConverter.ConvertFrom</code> → <code>ClrObjectRuntime.CallProvideValue</code>；外层由布局期 <code>ContextLayoutManager.UpdateLayout</code> 触发（日志：<code>artifacts/Release/SunEyeVision.Host/log/UI/Ui.log</code>，2026-12-03 13:57）</td></tr>
+<tr><td>定位</td><td><code>controls/SunEyeVision.FeatureMatchUI/SevFeatureMatchUI/HPFeaturepatMatchDialogUIStyle.xaml</code>、<code>HPPyramidFeaturepatMatchDialogUIStyle.xaml</code> 的命名空间声明仍是原厂程序集：<br/><code>xmlns:Interface="clr-namespace:VMControls.RenderInterface;assembly=VMControls.RenderInterface"</code><br/>同文件另有 <code>xmlns:baseData="clr-namespace:FeatureMatchCommonControl;assembly=FeatureMatchCommonControl"</code>，而 <code>FeaturepatMatchDialogUIBase</code> 实际在 <code>SunEyeVision.ModuleControl</code>（<code>controls/SunEyeVision.FeatureMatchUI/SevFeatureMatchUI/FeaturepatMatchDialogUIBase.cs:6</code>）</td></tr>
+<tr><td>判定</td><td><strong>资源/命名残留，不是能力缺失，也不是转换器本身的逻辑问题。</strong>WPF 的 <code>PropertyPathConverter</code> 只是报错点：Binding Path 里 <code>(Interface:IROIVisible.IsVisible)</code> 是附加属性语法，需要先把前缀解析成类型；前缀指向已不存在的原厂程序集，于是抛 <code>Type reference cannot find type</code>。<br/>与 rule-026（命名中立）直接冲突：迁移时未同步改 XAML 命名空间。</td></tr>
+<tr><td>影响面</td><td><code>Interface:IROIVisible.IsVisible</code> 的两处绑定（<code>roicontrolbasestyle.xaml:114</code>、<code>subroiitemspagestyle.xaml:18</code>）+ 模板配置窗「眼睛」显示开关（样式 <code>:829</code>）；<code>baseData:FeaturepatMatchDialogUIBase</code> 的 <code>FindAncestor</code> 查找（Sign 下拉、删除按钮命令，样式 <code>:835-836</code>）</td></tr>
+<tr><td>修复</td><td>两个文件的 <code>xmlns:Interface</code> 改为 <code>clr-namespace:SunEyeVision.Controls.RenderInterface;assembly=SunEyeVision.Controls.RenderInterface</code>；<code>xmlns:baseData</code> 改为 <code>clr-namespace:SunEyeVision.ModuleControl;assembly=SunEyeVision.FeatureMatchUI</code></td></tr>
+<tr><td>范围核对</td><td><code>grep -rln "assembly=VM\|assembly=Hik\|assembly=FeatureMatchCommonControl" --include=*.xaml controls host framework</code> → 仅上述两个文件命中，无其它残留</td></tr>
+<tr><td>验证</td><td>宿主 Release 构建 0 错误（17 个既存警告）；程序重启后待人工确认：模板配置窗不再弹框、「眼睛」开关能切换 ROI 显示、Sign 下拉可选、删除按钮可用</td></tr>
+</table>
+
+<h2>七、结果端口逐项状态（T21）</h2>
+<p>声明来源：<code>modules/Location/ContourMatch/ContourMatch.xml:85-183</code>（Output 分类）。<code>Display.xml</code> 的映射已同步核对，
+下表“影响显示”列指出不发布时结果图上缺什么。</p>
+<table>
+<tr><th>端口</th><th>状态</th><th>说明 / 依据</th></tr>
+<tr><td>ModuStatus、ModuRunTime</td><td>框架发布</td><td>执行引擎统一写（<code>framework/SunEyeVision.Core/Sev.Core/SevExecutionEngine.cs:92-93</code>），工具不重复发</td></tr>
+<tr><td>MatchNum</td><td class="ok">已发</td><td>结果条数</td></tr>
+<tr><td>MatchStatus</td><td class="ok">已发（语义部分）</td><td>声明为逐条数组、显示按条对齐（<code>Display.xml:40</code> <code>ArrayMatch="true"</code>）；当前每条给“命中”。<strong>分数/个数/角度/尺度限值判定未实现</strong>，不等于原厂的完整 NG 判定</td></tr>
+<tr><td>MatchModelIndex、MatchModelName</td><td class="ok">已发</td><td>命中的模板槽位号与模板名；现场建模路径为 -1 / 空</td></tr>
+<tr><td>MatchBoxCenterX/Y、MatchBoxWidth/Height/Angle</td><td class="ok">已发</td><td>匹配框（HALCON 模板轮廓外接矩形，随匹配位姿）</td></tr>
+<tr><td>MatchPointX/Y</td><td class="ok">已发</td><td>当前取匹配框中心（与框同心），原厂“匹配点”与框中心是否可能不同未取证</td></tr>
+<tr><td>MatchScore</td><td class="ok">已发</td><td>HALCON 匹配分数</td></tr>
+<tr><td>MatchScale</td><td class="ok">已发（受限）</td><td>固定 1.0：未接入尺度匹配（<code>CreateScaledShapeModel</code>）</td></tr>
+<tr><td>DetectCenterX/Y、DetectWidth/Height/Angle</td><td class="ok">已发</td><td>本次实际使用的检测区域；本工具 ROI 为轴对齐矩形，角度恒 0</td></tr>
+<tr><td>MatchScaleX、MatchScaleY</td><td class="todo">未发 · unconfirmed</td><td>未做尺度匹配，横向/纵向尺度无真实值；不发比填猜测值安全</td></tr>
+<tr><td>SkewX</td><td class="todo">未发 · unconfirmed</td><td>斜切未取证、未计算</td></tr>
+<tr><td>MatchOutline、MatchOutlineNum</td><td class="todo">未发 · unconfirmed</td><td>HALCON 可出模板轮廓并随位姿变换，但“点集端口”的封装格式未取证；<strong>影响显示</strong>：结果图“Feature Match Contour Points”为空</td></tr>
+<tr><td>ContourPointsX/Y、ContourIndex</td><td class="todo">未发 · unconfirmed</td><td>同上，语义（点数、索引含义）未取证</td></tr>
+<tr><td>BlindPolygonPointNum、BlindPolygonPointsX/Y、BlindPolygonString</td><td class="todo">未发 · unconfirmed</td><td>屏蔽区结果回读语义未取证</td></tr>
+<tr><td>OutputMask（OutMask/Width/Height/PixelFormat）</td><td class="todo">未发 · 未实现</td><td>掩膜输出图像能力本工具未实现</td></tr>
+<tr><td>Output Position Correction Info 整组</td><td class="todo">未发 · 未接入</td><td>位置修正链未接入本工具（声明中 <code>Visible="false"</code>）</td></tr>
+</table>
+
+<h2>八、人工验收清单（轮廓匹配）</h2>
+<ol>
+<li>打开方案 → 拖出轮廓匹配节点 → 参数页「特征模板」页签。</li>
+<li>点「创建」打开模板配置窗 → 画 ROI →「训练」→「确定」，列表出现一项（名称、缩略图、勾选）。</li>
+<li>再训练第二个模板（勾选两个），确认列表两项都在、可上下移、可改名、可删除。</li>
+<li>连线 `图像源 → 轮廓匹配` → 单次执行：结果表 <code>MatchNum</code>/<code>MatchModelIndex</code>/<code>MatchModelName</code>/<code>MatchScore</code> 有值；结果图出现匹配框，ROI 蓝框位置正确。</li>
+<li>取消勾选其中一个模板 → 再执行 → 只按剩下的模板命中（<code>MatchModelName</code> 只出现该名称）。</li>
+<li>全部取消勾选 → 再执行 → 走现场建模路径（不报错、结果仍出）。</li>
+<li>保存方案 → 关闭程序 → 重开方案 → 模板列表、名称、勾选状态保持；再执行结果与保存前一致。</li>
+<li>删除第一个模板 → 保存重开 → 第二个模板的数据与名称没有串位。</li>
+</ol>
+
+<h2>九、流程闸门（2026-12-03 用户要求）</h2>
+<div class="note">
+每个工具必须<strong>完整闭口</strong>后提交人工验收，验收通过才允许开始下一个工具。本工具（轮廓匹配）闭口状态见上；
+下一工具（直线查找）在人工验收结论出来前不启动。
+</div>
+
+<h2>十、原厂执行语义完整取证（T29–T33，结论级）</h2>
+
+<p><strong>一句话结论：原厂没有「两种匹配算法」，只有一条匹配流水线；所谓「两种方式」是同一个匹配器上「喂一个模板还是喂全部模板」的输出范围开关。</strong>
+默认只喂第一个有效模板（单模板结果），打开「全部搜索模式」后逐个喂入全部有效模板并汇总，参数 <code>MultiModelMaxOverlap</code> 只在该模式下才出现在参数页。</p>
+
+<h3>10.1 取证对象（可复现）</h3>
+<table>
+<tr><th>件</th><th>路径</th><th>SHA256 / 版本</th></tr>
+<tr><td>原厂模块（原生）</td><td><code>C:\Program Files\VisionMaster4.4.0\Applications\Module(sp)\x64\Location\IMVSContourMatchModu\IMVSContourMatchModu.dll</code></td><td><code>56156a8707fa92ce758485772beb18a5289cb97599533d86897a9391817fcf64</code>，x86_64，1056 函数，含 PDB 符号（<code>CIMVSContourMatchModu::*</code>）</td></tr>
+<tr><td>原厂模块（托管）</td><td>同目录 <code>IMVSContourMatchModuCs.dll</code></td><td><code>AEE906888A4C9CF6DF5917828665DEE83B1EA06C02F3A02E214CD9787FB96B80</code>；反编译件 <code>artifacts/tmp-decompile/ContourMatch/IMVSContourMatchModuCs.decompiled.cs</code>（临时目录，未入库）</td></tr>
+<tr><td>算法托管封装</td><td><code>MVDAlgorithmSDK\ReferencedAssemblies\Algorithms\MVDContourPatMatch.Net.dll</code></td><td><code>A2A632B06D76BDC09F01228E00DFF6C629D81875CA4621CB386CCEFF0FCB5964</code>；反编译件 <code>artifacts/tmp-decompile/MVDContourPatMatch/</code></td></tr>
+<tr><td>算法原生库</td><td><code>MVDAlgorithmSDK\Runtime\x64\MVDContourPatMatchCpp.dll</code>（190,976 B）、<code>MVD_Algorithm.dll</code>、<code>MVD_PatMatchV1_Algorithm.dll</code></td><td>算法参数表以 XML 内嵌在这两个库里（见 10.4）</td></tr>
+<tr><td>算法头文件</td><td><code>MVDAlgorithmSDK\Includes\Algorithms\ContourPatMatchCpp.h</code>（901 行）</td><td>全文无 <code>Overlap</code>/<code>SortType</code>/<code>MatchAll</code> 字样；运行参数只走 <code>SetRunParam(key,value)</code>（<code>:343/:351</code>、<code>:711/:720</code>）</td></tr>
+</table>
+
+<h3>10.2 执行流水线（原生地址级证据）</h3>
+<table>
+<tr><th>#</th><th>函数</th><th>地址</th><th>实际做的事</th></tr>
+<tr><td>N1</td><td><code>CIMVSContourMatchModu::Process</code></td><td><code>0x1800235e0</code></td><td>校验入参 → 调输入对象的就绪判定（<code>vtable+0x20</code>）→ <code>ProcessAlg</code> → <code>LimitJudge</code> → <code>ProcessOutput</code>。**没有第二条匹配支路**</td></tr>
+<tr><td>N2</td><td><code>CIMVSContourMatchModu::ProcessAlg</code></td><td><code>0x1800239b0</code></td><td><code>CreateToolInstance</code> → <code>SetMultiThread</code> → <code>SetInputImage</code> → <code>SetMaskImage</code> → <code>SetROI</code>（仅当入参 ROI 容器非空）→ <code>GetResult</code>。<strong>全程没有任何建模调用</strong></td></tr>
+<tr><td>N3</td><td><code>CIMVSContourMatchModu::GetResult</code></td><td><code>0x180022840</code></td><td>见下表逐条</td></tr>
+<tr><td>N4</td><td><code>CIMVSContourMatchModu::UpdateMatchResult</code></td><td><code>0x1800267c0</code></td><td>遍历算法结果集合，取包围框/分数等字段，按一个<strong>整数键</strong>（结果对象 <code>vtable+0x48</code>）插入有序容器 <code>this+0x15ec8</code></td></tr>
+<tr><td>N5</td><td><code>CIMVSContourMatchModu::LimitJudge</code></td><td><code>0x180022ee0</code></td><td>对每条结果依次做 9 项限值判定（<code>this+0x15de4…0x15e44</code> 的 9 个判定器），把「本条是否全部通过」写进 <code>StatusArray</code>；再把这些标志与总状态按位与进 <code>this+0x15d94</code>。<strong>只打状态、不删结果</strong></td></tr>
+<tr><td>N6</td><td><code>CIMVSContourMatchModu::ProcessOutput</code></td><td><code>0x180023d00</code></td><td>发 <code>ModuStatus</code>（= <code>this+0x15d94</code>）；<code>MatchNum</code> = min(结果数, <code>MaxMatchNum</code>)；逐条发 <code>MatchModelIndex/MatchModelName/MatchBox*/MatchPoint*/MatchScale*/MatchScore/SkewX/MatchStatus</code>；<code>OutLineEnable</code> 控制 <code>MatchOutline</code>，<code>OutLinePointEnable</code> 控制 <code>ContourPointsX/Y/Index</code>，<code>MatchOutlineNum</code>=轮廓点总数</td></tr>
+</table>
+
+<p><code>GetResult</code>（<code>0x180022840</code>）的关键分支，按出现顺序：</p>
+<table>
+<tr><th>步</th><th>代码事实</th><th>语义</th></tr>
+<tr><td>G1</td><td><code>ClearMatchResult(this)</code></td><td>每次执行先清空上次结果</td></tr>
+<tr><td>G2</td><td><code>if (this[0x15d90] == 1) { basicParam->vtable+0x10(OutLineEnable || OutLinePointEnable) ; this[0x15d90]=0 }</code></td><td>首轮把「是否输出轮廓」写进算法基础参数，只写一次</td></tr>
+<tr><td>G3</td><td><code>tool->vtable+0x108()</code></td><td>算法侧运行前准备（发生在设模板之前）</td></tr>
+<tr><td>G4</td><td><code>for (i=0;i&lt;100;i++){ slot = base + i*0x228; if (slot[0x210]!=0 &amp;&amp; slot[0x218]!=0){ tool->vtable+0xf0(model, slot[0x220]); 记录模板序号; if (this[0x15e50]==0) break; } }</code></td><td>槽位固定 100 个、步长 <code>0x228</code>；只对「有模型且有效」的槽位设模板。<strong><code>this[0x15e50]</code> 即 <code>UseMatchAllMode</code>，为 0（默认）时设完第一个就跳出</strong></td></tr>
+<tr><td>G5</td><td><code>tool->vtable+0x88()</code> → <code>UpdateMatchResult(this)</code></td><td>设完模板后<strong>只调用一次匹配</strong>，再汇总结果</td></tr>
+<tr><td>G6</td><td><code>param_1[0x24]=param_1[8]=结果数; if (this[0x15e64]==0){ 状态 = 结果数&gt;0 } else { 状态 = 1 }</code></td><td><code>this[0x15e64]</code> 即 <code>OKWhenNumIsZero</code>：未开时「零结果 = NG」，开了恒 OK；随后被 N5 的逐条判定再次按位与</td></tr>
+</table>
+
+<h3>10.3 「两种匹配方式」判定</h3>
+<table>
+<tr><th>说法</th><th>判定</th><th>依据</th></tr>
+<tr><td>有两种匹配算法（例如轮廓匹配走一套、金字塔匹配走另一套）</td><td class="bad">不成立</td><td>N2 只有一条 <code>CreateToolInstance→GetResult</code> 链；模块参数表里 <code>MultiModelMaxOverlap</code> 属于「金字塔模板匹配多模板最大重叠率」共用的算法参数（10.4），不是第二套算法</td></tr>
+<tr><td>有两种输出范围：单模板 / 全部模板</td><td class="ok">成立</td><td>G4 的 <code>UseMatchAllMode</code> 开关；默认 <code>False</code>（<code>IMVSContourMatchModuAlgorithmTab.xml:66-86</code>），只在开启后才显示 <code>MultiModelMaxOverlap</code>（<code>:87-98</code>，0–100，界面默认 50）；语言包文案「开启全部搜索模式后对所有模板进行逐一匹配，并按分数排序，输出符合要求的匹配结果」（<code>zh-cn.xaml:8409-8410</code>）</td></tr>
+<tr><td>可能还有「训练/建模模式」与「搜索模式」两条路</td><td class="bad">不成立</td><td>建模只由托管侧命令触发（<code>AddSpareModel</code>/<code>ChangeSpareModel</code> 等，见 E1–E12）；执行入口 <code>ProcessAlg</code> 内没有任何建模调用，也没有「未勾选模板就现场建模」的分支</td></tr>
+</table>
+
+<h3>10.4 参数归属与默认值（原厂算法库内嵌 XML）</h3>
+<table>
+<tr><th>参数</th><th>归属</th><th>默认 / 范围</th><th>原文</th></tr>
+<tr><td><code>MultiModelMaxOverlap</code></td><td>算法参数表（<code>MVD_Algorithm.dll</code> 内嵌 XML，<code>AlgorithmIndex 0x10F33</code>）</td><td>默认 <code>0x28</code>=40，0–100</td><td>「金字塔模板匹配多模板最大重叠率」</td></tr>
+<tr><td><code>MaxOverlap</code></td><td>算法参数表（<code>MVD_PatMatchV1_Algorithm.dll</code>，<code>0x10108</code>）</td><td>默认 <code>0x28</code>=40，0–100</td><td>「灰度模板匹配最大重叠率」</td></tr>
+<tr><td><code>SortType</code></td><td>算法参数表（同上，<code>0x10109</code>）</td><td>默认 <code>0x2</code>；<code>None=1</code>、<code>Score=2</code>（按分数降序）、<code>Angle=3</code>（按角度降序）</td><td>「灰度模板匹配排序类型」</td></tr>
+<tr><td><code>AngleStart/AngleEnd</code></td><td>算法参数表</td><td><code>-180</code> / <code>180</code></td><td>「灰度模板匹配起始/终止角度」</td></tr>
+<tr><td><code>Polarity</code></td><td>算法参数表</td><td>默认 <code>1</code>，0–1</td><td>「灰度模板匹配匹配极性」</td></tr>
+<tr><td><code>UseMatchAllMode</code></td><td>模块参数（<code>IMVSContourMatchModuAlgorithmTab.xml:66-86</code>）</td><td>默认 <code>False</code></td><td>「全部搜索模式」</td></tr>
+</table>
+
+<h3>10.5 未确认项（不得据此写实现）</h3>
+<ul>
+<li><span class="todo">未确认</span>：重叠抑制（<code>MultiModelMaxOverlap</code>）的<strong>实现位置</strong>。本模块 DLL 内没有 Overlap 命名的函数，字符串 <code>MultiModelMaxOverlap</code> 只出现在 <code>GetParam</code>(<code>0x180021e39</code>) 与 <code>SetParam</code>(<code>0x180025e8f</code>)，<code>MVDContourPatMatchCpp.dll</code> 内也没有该字符串，因此<strong>推断</strong>由算法库按算法参数执行，本层不实现；不得把「模块自己做 NMS」当依据。</li>
+<li><span class="todo">未确认</span>：N4 的排序键（结果对象 <code>vtable+0x48</code>）在反编译中表现为整数，与界面文案「按分数降序」不是同一量纲，二者的对应关系未确认。</li>
+<li><span class="todo">未确认</span>：<code>MatchStatus</code> 的判定项共 9 个（N5 的 9 个判定器），但每个判定器对应的具体参数（分数/个数/角度/尺度/框/匹配点）未逐项定位到参数名。</li>
+</ul>
+
+<h3>10.6 与本方实现的差异（据此得结论，不改代码）</h3>
+<table>
+<tr><th>#</th><th>原厂</th><th>本方现状</th><th>性质</th></tr>
+<tr><td>D1</td><td>执行期只做「取已训练模型 → 匹配」</td><td><code>ContourMatchModule.cs:162-174</code>：没有勾选模板时执行 <code>CreateShapeModel</code> + <code>Find</code> 现场建模</td><td class="bad">自造分支，无原厂依据</td></tr>
+<tr><td>D2</td><td><code>UseMatchAllMode=false</code> 只用第一个有效模板</td><td>不论开关，全部勾选模板依次匹配后 <code>AddRange</code> 合并（<code>:460-461</code>）</td><td class="bad">行为不一致</td></tr>
+<tr><td>D3</td><td><code>MatchNum = min(结果数, MaxMatchNum)</code>，<code>ModuStatus</code> 由「有结果/OKWhenNumIsZero」与逐条限值共同决定</td><td><code>MatchStatus</code> 恒为「命中」，无 <code>MaxMatchNum</code> 截断、无限值判定</td><td class="bad">结果语义缺失</td></tr>
+<tr><td>D4</td><td>重叠率取 0–100</td><td><code>MaxOverlap</code> 直接按 0–1 传给 HALCON（<code>ContourMatchModule.cs:147</code>），默认 0.5 未 ÷100</td><td class="bad">量纲错误（实机已触发 <code>HALCON error #1306</code>）</td></tr>
+<tr><td>D5</td><td>轮廓输出由 <code>OutLineEnable</code>/<code>OutLinePointEnable</code> 控制，未通过限值的结果轮廓点 z 写 2.0</td><td>轮廓端口整组未发</td><td class="todo">未实现</td></tr>
+</table>
+
+<h3>10.7 建模算子参数对照：HALCON <code>CreateShapeModel</code> vs 原厂</h3>
+
+<p>结论先行：<strong>能对齐的只有 4 项，另有 4 项在原厂是「训练产物/运行期参数」，在 HALCON 侧根本没有对应入口，不能强行映射。</strong>
+原厂训练入口是 <code>PatCreateManagerCSharp.Instance.CreateDipolePatE(featurepatMatchData)</code>（<code>docs/07-工具逆向/decompiled/ModuleControls/IMVSHPFeatureMatchModuControl/IMVSHPFeatureMatchModuControl/HPFeaturepatMatchDialogUI.cs:1690-1703</code>、<code>:1664-1667</code>），入参是整份模板数据（图像 + ROI/屏蔽掩膜 + 参数），不是一组建模参数。</p>
+
+<table>
+<tr><th>HALCON 形参（<code>halcondotnetxl.xml:38372-38383</code>）</th><th>原厂对应</th><th>证据</th><th>判定</th></tr>
+<tr><td><code>template</code>（域=建模区域）</td><td>ROI 集合（并入/扣除）+ 屏蔽掩膜</td><td><code>HalconFeatureMatchEngine.cs:39-45</code>、<code>:110-198</code>（<code>GenCircle</code>/<code>GenRectangle2</code>/<code>GenRegionPolygon</code>+<code>Union2</code>+<code>Difference</code>+<code>ReduceDomain</code>）</td><td class="ok">已对齐</td></tr>
+<tr><td><code>numLevels</code></td><td><code>IContourPatternData::GetPyramidLevel</code>（只读，训练产物）</td><td><code>ContourPatMatchCpp.h:176</code></td><td class="ok">语义对齐：原厂也无用户入口，用 <code>"auto"</code></td></tr>
+<tr><td><code>angleStart</code>/<code>angleExtent</code></td><td><code>AngleStart</code>/<code>AngleEnd</code>（0x0304/0x0305，默认 ±180）——<strong>原厂这是运行参数</strong></td><td><code>ContourMatchAlgorithmTab.xml:154-174</code></td><td class="ok">行为已对齐（模型给满 ±180、<code>FindShapeModel</code> 收窄）；<strong>不要把参数烘进模型</strong>，否则改参数就得重训，反而破坏原厂语义</td></tr>
+<tr><td><code>angleStep</code></td><td>无</td><td>—</td><td>无可对齐项，<code>"auto"</code></td></tr>
+<tr><td><code>optimization</code></td><td><code>OptimizedFlag</code>：<code>NONE=0</code> 默认模板、<code>IMG=1</code> 模板不带原图</td><td><code>MVD_AlgoParamDefine.h:213-217</code>、<code>ContourPatMatchCpp.h:122-129</code></td><td class="bad">不可对齐：原厂管「导出是否带原图」，HALCON 管「点数优化」，语义不同</td></tr>
+<tr><td><code>metric</code></td><td><code>Polarity</code>：<code>No=0 Ignored</code> / <code>Yes=1 Considered</code>，默认 1</td><td><code>ContourMatchAlgorithmTab.xml:122-143</code></td><td class="todo">部分：1→<code>use_polarity</code>（当前已如此）；0→<code>ignore_local_polarity</code> 还是 <code>ignore_global_polarity</code> <strong>未确认</strong></td></tr>
+<tr><td><code>contrast</code></td><td><code>MatchThresholdFlag</code>(Auto=0/Model=1/Manual=2) + <code>MatchThresholdHigh</code>(1–255，默认 40，仅 Manual 可见)</td><td><code>ContourMatchAlgorithmTab.xml:470-529</code></td><td class="todo">部分：Manual→<code>Contrast=[低,40]</code>（低值原厂不外露）；Auto→<code>"auto"</code>；Model→<strong>HALCON 的 <code>GetShapeModelParams</code> 不返回 contrast</strong>（<code>halcondotnetxl.xml:38131-38143</code>），读不回来</td></tr>
+<tr><td><code>minContrast</code></td><td>无对等项（<code>MatchExtentRate</code> 延拓阈值 0–90 语义不同）</td><td><code>ContourMatchAlgorithmTab.xml:538-548</code></td><td class="bad">不可对齐，<code>"auto"</code></td></tr>
+<tr><td>基准点（模型原点）</td><td><code>IContourPatternBasicParam::Get/SetFixPoint</code></td><td><code>ContourMatchCpp.h:108-115</code>；HALCON 侧 <code>SetShapeModelOrigin</code>（<code>halcondotnetxl.xml:38150-38155</code>）</td><td class="todo">可对齐，当前未做</td></tr>
+<tr><td>尺度 / 斜切</td><td><code>ScaleStart/ScaleEnd</code>、<code>SkewXStart/SkewXEnd</code>（运行参数）</td><td><code>ContourMatchAlgorithmTab.xml</code>（Scale/SkewX 组）</td><td class="todo">需换 <code>CreateScaledShapeModel</code>/<code>CreateAnisoShapeModel</code>，未接</td></tr>
+<tr><td>最短链长</td><td><code>IContourPatternData::GetMinChainLen</code>（只读训练产物）</td><td><code>ContourPatMatchCpp.h:204</code></td><td class="bad">HALCON 无对应</td></tr>
+</table>
+
+<p><strong>关键风险（必须如实记录，不得宣称已对齐）</strong>：HALCON 的 <code>FindShapeModel</code> 没有 contrast 形参，对比度只在建模时生效；原厂的「阈值类型」是<strong>运行期</strong>切换（Auto/模板阈值/手动），运行期从 Auto 改成 Manual 在 HALCON 侧不会生效。
+因此本工具的阈值类型只能保证「训练时按 Manual 值建模型」，运行期改值必须提示需重新训练，不能假装即时生效。</p>
+
+<p><strong>原厂自研里最接近 <code>CreateShapeModel</code> 的是「轮廓匹配」</strong>（模块 <code>IMVSContourMatchModu</code> ↔ 算法 <code>MVDContourPatMatchCpp.dll</code>/<code>ContourPatMatchCpp.h</code>）：
+其接口就是「边缘点 <code>IPatMatchEdgePoint</code>（位置/得分/权重）+ 轮廓 <code>IPatMatchOutline</code> + 模板数据（金字塔层级/高低阈值/最短链长）」（<code>ContourPatMatchCpp.h:30-205</code>），与 HALCON「图像边缘 → 形状模板 → 旋转搜索」是同一种模型。
+<code>HPFeaturePatMatchCpp.h</code>、<code>FastFeaturePatMatchCpp.h</code> 是同一族的精度/速度变体（同样以 <code>IPatMatchEdgePoint</code> 描述模型），而「灰度匹配」走 <code>GrayPatMatchV2Cpp.h</code> / <code>MVD_PatMatchV1_Algorithm.dll</code>，对应的是 HALCON 的 <code>create_ncc_model</code>，不是形状模板。</p>
+
+<h3>10.8 缩放系数对照（原厂尺度组 vs HALCON 尺度模型）</h3>
+
+<table>
+<tr><th>原厂参数</th><th>取值</th><th>证据</th></tr>
+<tr><td><code>RangeScaleType</code>（单选）</td><td><code>ScaleRange=0</code>（等比，默认）/ <code>ScaleRangeXY=1</code>（X/Y 分别）</td><td><code>ContourMatchAlgorithmTab.xml:178-224</code></td></tr>
+<tr><td><code>ScaleStart</code>/<code>ScaleEnd</code></td><td>默认 1 / 1，范围 0.1–10，步 0.01（0x0307/0x0308）</td><td>同文件 <code>:236-257</code></td></tr>
+<tr><td><code>ScaleXStart/End</code>、<code>ScaleYStart/End</code></td><td>同上默认与范围</td><td>同文件 <code>:272-329</code>（X/Y 组的 <code>AlgorithmIndex</code> 与等比组同为 0x0307/0x0308，声明层存疑，<span class="todo">未确认</span>算法侧是否真按 X/Y 区分）</td></tr>
+<tr><td><code>SkewXStart</code>/<code>SkewXEnd</code></td><td>±45，步 1（0x10F16/0x10F17），仅 XY 模式可见</td><td>同文件 <code>:333-367</code>，可见性触发器 <code>:205-222</code></td></tr>
+<tr><td>结果 <code>MatchScale</code> / <code>MatchScaleX</code> / <code>MatchScaleY</code></td><td>尺度、尺度X、尺度Y</td><td><code>IMVSContourMatchModuCs.xml:565-579</code></td></tr>
+</table>
+
+<table>
+<tr><th>HALCON 算子</th><th>可承接的原厂项</th><th>证据</th><th>判定</th></tr>
+<tr><td><code>CreateScaledShapeModel</code> + <code>FindScaledShapeModel</code></td><td>等比 <code>ScaleStart/ScaleEnd</code>；返回单一 <code>scale</code> → <code>MatchScale</code></td><td><code>halcondotnetxl.xml:38356</code>（创建）、<code>:38242-38261</code>（查找，出参 <code>scale</code>）</td><td class="ok">可对齐</td></tr>
+<tr><td><code>CreateAnisoShapeModel</code> + <code>FindAnisoShapeModel</code></td><td>X/Y 两向尺度；返回 <code>scaleR</code>/<code>scaleC</code> → <code>MatchScaleY</code>/<code>MatchScaleX</code></td><td><code>halcondotnetxl.xml:38337-38355</code>（创建，只有 row/col 两个尺度）、<code>:38219-38241</code>（查找）</td><td class="ok">可对齐（行=Y、列=X）</td></tr>
+<tr><td>—（无 skew 形参）</td><td><code>SkewXStart/SkewXEnd</code></td><td><code>CreateAnisoShapeModel</code> 形参清单无倾斜项（同上 <code>:38339-38354</code>）</td><td class="bad">不可对齐：HALCON 形状模型只有 row/col 两个尺度，没有横向斜切</td></tr>
+</table>
+
+<p><strong>硬限制（与阈值同性质，必须告知用户）</strong>：HALCON 的尺度范围是<strong>建模属性</strong>，在 <code>CreateScaledShapeModel</code>/<code>CreateAnisoShapeModel</code> 时定下来；<code>FindShapeModel</code> 系列不接受尺度形参。
+纠正一个容易说错的点：不是「改尺度一定要重训」，而是<strong>搜索范围不能超出建模范围</strong>。因此有三种可选做法：
+1. <strong>普通模型</strong>（现状 <code>CreateShapeModel</code>）：完全没有尺度能力，<code>MatchScale</code> 恒 1.0。原厂默认 <code>ScaleStart=ScaleEnd=1</code> 时行为与此完全一致，所以「默认不启用尺度」时普通模型就够。
+2. <strong>按允许范围 0.1–10 建尺度模型</strong>：运行期在 0.1–10 内改 <code>ScaleStart/End</code> 立即生效，与原厂「运行参数」语义一致；代价是模型体积与建立/搜索耗时随范围增长，<span class="todo">具体倍数未实测</span>。
+3. <strong>按当前参数范围建窄模型</strong>：资源最省，但把范围改宽就要重新训练，与原厂语义不符。
+建议：默认走 1（与原厂默认一致）；一旦要做尺度匹配就走 2，并实测全范围模型的开销，不行再退回 3 且明确提示需重训。<code>SkewX</code> 无论哪种都无对应，单列为不可对齐。</p>
+
+<h2>十一、HALCON 参数对齐实施记录（T34–T37，2026-12-03 第二批）</h2>
+
+<p><strong>结论</strong>：建模与匹配统一到<strong>同一种模型族（各向异性形状模型）</strong>；页面参数逐项对齐 HALCON 形参——HALCON 没有对应能力的删除，HALCON 有而页面没给的补出。HALCON 形参证据统一取本机 <code>libs/halcon/net/halcondotnetxl.xml</code>（运行时 <code>libs/halcon/runtime/x64-win64/halcon.dll</code> 文件版本 24.05）。</p>
+
+<h3>11.1 建模期（训练窗 → CreateAnisoShapeModel，<code>:38337-38354</code>）</h3>
+<table>
+<tr><th>HALCON 形参</th><th>取值来源</th><th>状态</th></tr>
+<tr><td><code>template</code>/domain</td><td>模板配置窗 ROI（<code>ItemsData</code>，Sign=false 扣除）</td><td>已实现（原有）</td></tr>
+<tr><td><code>numLevels</code></td><td>训练窗「金字塔尺度」：Auto→<code>"auto"</code>；手动→<code>[PyramidScaleLevel, -PyramidScaleRLevel]</code></td><td>新接入（原硬编码 <code>"auto"</code>）</td></tr>
+<tr><td><code>angleStart</code>/<code>angleExtent</code></td><td>固定 −180°/360°（训练窗无角度项，运行页角度可随时改）</td><td>已实现</td></tr>
+<tr><td><code>angleStep</code></td><td><code>"auto"</code></td><td>未暴露（待定项 2）</td></tr>
+<tr><td><code>scaleRMin/Max</code>、<code>scaleCMin/Max</code></td><td><code>RangeScaleType=0</code>→R=C=<code>[ScaleStart,ScaleEnd]</code>；<code>=1</code>→R=<code>[ScaleXStart,ScaleXEnd]</code>、C=<code>[ScaleYStart,ScaleYEnd]</code></td><td>新接入（原未传，走 HALCON 默认 0.9–1.1）</td></tr>
+<tr><td><code>scaleRStep</code>/<code>scaleCStep</code></td><td><code>"auto"</code></td><td>未暴露（待定项 2）</td></tr>
+<tr><td><code>optimization</code></td><td><code>"auto"</code></td><td>未暴露（待定项 2）</td></tr>
+<tr><td><code>metric</code></td><td>极向 <code>Polarity</code> 四值：0 <code>ignore_global_polarity</code>／1 <code>use_polarity</code>／2 <code>ignore_local_polarity</code>／3 <code>ignore_color_polarity</code></td><td>新接入（原硬编码 <code>use_polarity</code>；枚举由 2 值扩为 4 值）</td></tr>
+<tr><td><code>contrast</code></td><td>训练窗「阈值模式」Auto→<code>"auto"</code>；手动→<code>EdgeThreshold</code>，链长手动时追加 <code>MinChainLen</code> 作对象最小尺寸</td><td>新接入（原硬编码 <code>"auto"</code>）</td></tr>
+<tr><td><code>minContrast</code></td><td><code>"auto"</code></td><td>未暴露（待定项 2）</td></tr>
+</table>
+
+<h3>11.2 运行期（运行页 → FindAnisoShapeModel <code>:38219-38240</code>／FindAnisoShapeModels <code>:38156-38199</code>）</h3>
+<table>
+<tr><th>HALCON 形参</th><th>页面参数</th><th>状态</th></tr>
+<tr><td><code>angleStart</code>/<code>angleExtent</code></td><td><code>AngleStart</code>/<code>AngleEnd</code></td><td>已实现；校验 −180≤起点&lt;终点≤180</td></tr>
+<tr><td><code>scaleRMin/Max</code>、<code>scaleCMin/Max</code></td><td>同上表（<code>RangeScaleType</code> + <code>Scale*</code>）</td><td>已实现；校验不得超出训练范围</td></tr>
+<tr><td><code>minScore</code></td><td><code>MinScore</code></td><td>已实现；默认值统一为 0.5（原来 <code>Algorithm.xml</code>=0.5、参数页=0.8，两处不一致）</td></tr>
+<tr><td><code>numMatches</code></td><td><code>MaxMatchNum</code></td><td>已实现；结果按 <code>MaxMatchNum</code> 截断</td></tr>
+<tr><td><code>maxOverlap</code></td><td><code>MaxOverlap</code>（0–100）÷100</td><td><strong>已修 #1306</strong>：原来把 50 当 0.5 的百分数直接传给 HALCON</td></tr>
+<tr><td><code>subPixel</code></td><td>新增 <code>SubPixel</code>（无／插值／最小二乘，默认最小二乘）</td><td>新暴露（原硬编码 <code>least_squares</code>）</td></tr>
+<tr><td><code>numLevels</code></td><td>新增 <code>FindLevels</code>（0 = 用模型全部层）</td><td>新暴露（原硬编码 0）</td></tr>
+<tr><td><code>greediness</code></td><td>新增 <code>Greediness</code>（0–1，默认 0.9）</td><td>新暴露（原硬编码 0.9）</td></tr>
+<tr><td>超时</td><td><code>TimeOut</code>（毫秒，0=不限）</td><td>改为 <code>SetShapeModelParam(modelId,"timeout",ms)</code>（<code>:38286</code>）；<span class="todo">支持性待实测</span></td></tr>
+<tr><td>多模板</td><td><code>UseMatchAllMode</code> + <code>MultiModelMaxOverlap</code></td><td>已实现：关闭时只匹配第一个勾选模板（原厂 <code>0x15e50==0</code> 只喂第一个）；开启时一次 <code>FindAnisoShapeModels</code>，跨模板重叠由 <code>MultiModelMaxOverlap÷100</code> 控制</td></tr>
+</table>
+
+<h3>11.3 删除项（HALCON 无对应能力）</h3>
+<table>
+<tr><th>删除</th><th>理由</th></tr>
+<tr><td><code>RangSkewX</code>／<code>SkewXStart</code>／<code>SkewXEnd</code>、输出端口 <code>SkewX</code></td><td>HALCON 各向异性模型只有 row/col 两个尺度，没有横向斜切（<code>:38339-38354</code> 无形参）</td></tr>
+<tr><td><code>SpotterFlag</code>（杂斑）</td><td>HALCON 形状匹配无对应参数</td></tr>
+<tr><td><code>MatchExtentRate</code>（延伸率）</td><td>HALCON 形状匹配无对应参数</td></tr>
+<tr><td><code>MatchThresholdFlag</code>／<code>MatchThresholdHigh</code></td><td>与训练窗「阈值模式／边缘阈值」重复，且 HALCON 的 <code>contrast</code> 是<strong>建模期</strong>参数，放在运行页改了不生效</td></tr>
+</table>
+
+<h3>11.4 保留但属于宿主逻辑（不是 HALCON 形参）</h3>
+<p><code>SortType</code>（结果排序：2 分数降序／3 角度降序／4 X 升序／5 Y 升序／6 XY／7 YX）、<code>OKWhenNumIsZero</code>、9 组结果限值判定、<code>MatchModelIndex</code>／<code>MatchModelName</code>、<code>MatchStatus</code>。</p>
+
+<h3>11.5 关键决策</h3>
+<ol>
+<li><strong>统一各向异性模型族</strong>：HALCON 的模型字节不含类型标记，普通／缩放／各向异性三种模型互相查找必然报错；统一一族后「统一缩放」只是行列范围相同的特例，「XY 分离缩放」也保留。这也修正了 §10.8 当时建议的「默认走普通模型」——那样会在用户开启缩放时踩到成对约束。</li>
+<li><strong>缩放范围是建模属性</strong>：训练时按运行页当前值建模型，并把该范围写进槽位参数 <code>CandidateTrained{i}</code>（行/列上下限 + 极向）；执行期校验，越界明确报错「模板按 X 训练，当前搜索 Y 超出建模范围」，<strong>不自动重训</strong>。</li>
+<li><strong>建模角度固定 ±180°</strong>：训练窗没有角度项，运行页角度可随时改；固定全角后改角度不必重训（HALCON 要求查找范围 ⊆ 建模范围）。</li>
+<li><strong>执行期不再现场建模</strong>：无可用模板直接报错，依据 §10.2 <code>ProcessAlg</code> 链路无建模调用。</li>
+</ol>
+
+<h3>11.6 改动文件</h3>
+<table>
+<tr><th>文件</th><th>改动</th></tr>
+<tr><td><code>controls/.../FeatureMatchModelEngine.cs</code></td><td>新增 <code>FeatureMatchTrainOptions</code>（缩放范围／极向 + <code>AngleStepDegrees</code>／<code>ScaleXStep</code>／<code>ScaleYStep</code>／<code>Optimization</code>／<code>MinContrast</code>）；<code>CreatePattern</code> 增加建模参数快照形参</td></tr>
+<tr><td><code>controls/.../HPFeaturepatMatchDialogUI.cs</code></td><td><code>CreatePatE</code> 传入 <code>CreateTrainOptions()</code>（基类默认不限定缩放）</td></tr>
+<tr><td><code>controls/.../HPPyramidFeaturepatMatchDialogUI.cs</code></td><td>从 <code>OwnerModuleParam</code> 读缩放范围、极向与 5 个高级建模参数（值 ≤0 视为 auto）</td></tr>
+<tr><td><code>framework/.../HalconFeatureMatchEngine.cs</code></td><td>金字塔模板改 <code>CreateAnisoShapeModel</code>，接入 numLevels/metric/contrast/scale，并按形参位接通 angleStep／scaleRStep／scaleCStep／optimization／minContrast（未设＝<code>"auto"</code>）</td></tr>
+<tr><td><code>tools/.../ContourMatchAlgorithm.cs</code></td><td>改 <code>FindAnisoShapeModel</code>／<code>FindAnisoShapeModels</code>；删现场建模；结果回填 scaleR/scaleC 与框尺寸</td></tr>
+<tr><td><code>tools/.../ContourMatchModule.cs</code></td><td>参数翻译与校验、无模板报错、多模板、超时、<code>CandidateTrained</code>、结果排序与截断、补发 <code>MatchScaleX/Y</code></td></tr>
+<tr><td><code>modules/Location/ContourMatch/*.xml</code></td><td>删 4 组参数与 <code>SkewX</code> 端口；增 <code>SubPixel</code>／<code>FindLevels</code>／<code>Greediness</code>；<code>MinScore</code> 默认统一 0.5；极向扩 4 值；高级参数区新增 5 项建模参数（§11.10）</td></tr>
+<tr><td><code>host/SunEyeVision.Host/Lang/*.xaml</code></td><td>新增 3 个文案键（三语言）；删除 <code>MaskModelFlag</code>／<code>全轮廓</code>／<code>外轮廓</code> 三键（三语言）；新增 10 个建模参数文案键（三语言）</td></tr>
+<tr><td><code>controls/.../HPPyramidFeaturepatMatchDialogData.cs</code></td><td>删除 <code>_maskModelFlag</code> 字段、<code>MaskModelFlag</code> 属性与 <code>CopyParam</code> 同步（§11.9 P1）</td></tr>
+<tr><td><code>controls/.../HPPyramidFeaturepatMatchDialogUIStyle.xaml</code></td><td>删除「建模类型」标签行与下拉框，行定义 8→7（训练窗恢复原厂 7 项）</td></tr>
+</table>
+
+<h3>11.7 验证状态</h3>
+<p>已做：<code>dotnet build host/SunEyeVision.Host/SunEyeVision.Host.csproj -c Release -t:Rebuild</code> → <strong>0 错误</strong>；部署目录 <code>artifacts/Release/SunEyeVision.Host/Modules/Location/ContourMatch/</code> 的四份 XML 已更新（无 <code>SkewX</code>／<code>SpotterFlag</code>／<code>MatchThreshold</code>，含新增三项）；参数页 <code>TargetName</code> 无新增悬空（仅既存 <code>BridgeObj</code>）。<br/>
+删除 <code>MaskModelFlag</code> 后增量构建 → <strong>0 错误</strong>（17 条警告全部是既存的 NU1701／CS0105／CS0108／CS0414）；部署的 <code>SunEyeVision.FeatureMatchUI.dll</code> 与 <code>SunEyeVision.Tool.ContourMatch.dll</code> 内已无 <code>MaskModelFlag</code> 标识（UTF-8／UTF-16 均搜不到），全树源码／XAML 亦无残留引用。<br/>
+新增 5 个建模参数后增量构建 → <strong>0 错误</strong>（同为 17 条既存警告）。<br/>
+按用户意见调整：<b>训练窗保持原厂 7 项不放精细参数</b>，5 个精细建模参数落到运行页「高级参数」折叠区（<code>&lt;Expand&gt;</code>），训练时从模块参数读取；再次构建 → <strong>0 错误</strong>（同为 17 条既存警告），部署 <code>ContourMatchAlgorithmTab.xml</code> 17:10:06、<code>ContourMatchAlgorithm.xml</code> 17:10:11 均已含新项；XML 结构校验：5 个新参数与既存参数同属参数页 <code>Items</code> 容器，全部 <code>Setter.TargetName</code> 无悬空。<br/>
+未做：未启动程序，实机现象未知。</p>
+
+<h3>11.8 待实测（未验证不得当结论）</h3>
+<table>
+<tr><th>#</th><th>待测</th><th>影响</th></tr>
+<tr><td>M1</td><td><code>CreateAnisoShapeModel</code> 是否接受 <code>scaleMin==scaleMax</code>（默认 1–1）</td><td>不接受则默认缩放范围需留极小余量</td></tr>
+<tr><td>M2</td><td><code>maxOverlap=1.0</code>（<code>MaxOverlap=100</code>）是否被接受</td><td>不接受则该档需给提示</td></tr>
+<tr><td>M3</td><td><code>SetShapeModelParam(...,"timeout",ms)</code> 是否支持</td><td>不支持则 <code>TimeOut</code> 无法落地</td></tr>
+<tr><td>M4</td><td><code>GetShapeModelContours</code> 对各向异性模型返回的基准尺度</td><td>决定结果框宽高是否要额外换算</td></tr>
+<tr><td>M5</td><td>手动金字塔层数超过模板可支持层数时的行为</td><td>过大层数是自动下调还是报错</td></tr>
+<tr><td>M6</td><td>运行页高级参数填非 0 值（如角度步长 0.5 度、缩放步长 0.1%）时 <code>CreateAnisoShapeModel</code> 是否接受、模型是否正常</td><td>不接受则该档需收窄范围或给提示</td></tr>
+</table>
+
+<h3>11.9 未做／待定</h3>
+<table>
+<tr><th>#</th><th>项</th><th>现状与原因</th></tr>
+<tr><td>P1</td><td>训练窗 <code>MaskModelFlag</code>（建模类型：原图建模／掩膜图建模）</td><td><b>已删除</b>。取证：原厂算法程序集 <code>C:\Program Files\VisionMaster4.4.0\Applications\Module(sp)\x64\.CommonControl\PatCreateCSharp.dll</code> 内不存在 <code>MaskModelFlag</code> 标识符（UTF-8／UTF-16 两种编码均无），但有 <code>GetMaskImage</code> 与 <code>get_MaskType</code>（取自 <code>RoiBaseParameter.MaskType</code>）：原厂建模侧是「用 ROI 生成掩膜图」，与开关无关，开关在算法侧从未被读取。本方 <code>BuildRegion</code>+<code>ReduceDomain</code> 正对应 <code>GetMaskImage</code> 行为，保留；删除该开关不丢能力。已删字段 <code>_maskModelFlag</code>、属性、<code>CopyParam</code> 同步、XAML 第 8 行、三语言 <code>MaskModelFlag</code>/<code>全轮廓</code>/<code>外轮廓</code> 键（旧模型文件内同名节点由 <code>BaseNode.SetValueByTypeCode</code> 的 <code>field==null</code> 分支忽略，不会加载失败）。</td></tr>
+<tr><td>P2</td><td><code>angleStep</code>／<code>scaleRStep</code>／<code>scaleCStep</code>／<code>optimization</code>／<code>minContrast</code> 五个建模参数</td><td><b>已做，落运行页高级参数</b>。用户口径：训练窗尽量和原厂一样简单便捷，精细参数放运行参数。证据：<code>CreateAnisoShapeModel</code> 15 个形参与默认值见 <code>libs/halcon/net/halcondotnetxl.xml:38337-38355</code>，五项默认 <code>"auto"</code>；原厂训练窗只有 7 项。实施：参数页第一个 <code>&lt;Expand&gt;</code>（高级参数，<code>ContourMatchAlgorithmTab.xml:342</code>）新增 5 项并纳入折叠，默认 0＝自动，因此不改值时不改变任何训练结果。映射见 §11.10。</td></tr>
+<tr><td>P3</td><td><code>OutLineEnable</code>／<code>OutLinePointEnable</code> 与 <code>MatchOutline</code>／<code>ContourPoints</code></td><td>依赖 <code>pointset</code> 输出结构 <code>IMVS_MODULE_CHUNK_VALUE_EX_Data[]</code>，本批未实现，仍为空转</td></tr>
+<tr><td>P4</td><td>9 组结果限值判定</td><td>未实现，<code>MatchStatus</code> 目前只表示「有命中」</td></tr>
+<tr><td>P5</td><td>模型字节与原厂模型文件互通</td><td>不互通（保底口径不变）</td></tr>
+<tr><td>P6</td><td>语言资源里 <code>SkewXStart</code>／<code>SkewXEnd</code>／<code>RangSkewX</code> 三键</td><td>v2 内已无引用；保留未删（共享语言字典，避免影响 legacy 树）</td></tr>
+</table>
+
+<h3>11.10 新增建模参数映射（运行页高级参数 → HALCON）</h3>
+<p>五项都是 <code>CreateAnisoShapeModel</code> 的形参，训练时写进模型，运行期不能再改；默认全部 0（＝「自动」，对应 HALCON 的 <code>"auto"</code>），因此不打开高级参数、不改值时训练行为与改动前完全一致。它们不在训练窗里，训练窗仍只有原厂 7 项。</p>
+<table>
+<tr><th>HALCON 形参</th><th>序号</th><th>运行页参数（高级参数内）</th><th>单位／换算</th><th>取值</th></tr>
+<tr><td><code>angleStep</code></td><td>第 5</td><td><code>AngleStep</code></td><td>界面按度，传参前 ×π/180</td><td>0＝自动；0.5–10 度</td></tr>
+<tr><td><code>scaleRStep</code></td><td>第 8</td><td><code>ScaleXStep</code></td><td>界面按 %，传参前 ÷100</td><td>0＝自动；0.1%–10%</td></tr>
+<tr><td><code>scaleCStep</code></td><td>第 11</td><td><code>ScaleYStep</code></td><td>界面按 %，传参前 ÷100</td><td>0＝自动；0.1%–10%</td></tr>
+<tr><td><code>optimization</code></td><td>第 12</td><td><code>Optimization</code></td><td>枚举直传</td><td>0 auto／1 none／2 low／3 medium／4 high</td></tr>
+<tr><td><code>minContrast</code></td><td>第 15</td><td><code>MinContrast</code></td><td>整数直传</td><td>0＝自动；1–255</td></tr>
+</table>
+<p>异常口径：传给算子的值小于等于 0（角度／缩放步长）、<code>minContrast</code> 越出 1–255、优化档非 0–4，一律抛 <code>InvalidOperationException</code> 并带当前值，不做静默兜底。0 在 <code>CreateTrainOptions</code> 里即被判为「自动」，不会把 0 传给 HALCON。</p>
+
+</body>
+</html>

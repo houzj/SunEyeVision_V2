@@ -20,8 +20,6 @@ public class HPPyramidFeaturepatMatchDialogData : HPFeaturepatMatchDialogData
 
 	private int _lowThreshold;
 
-	public int _maskModelFlag;
-
 	public int IncludeImageFlag
 	{
 		get
@@ -142,26 +140,6 @@ public class HPPyramidFeaturepatMatchDialogData : HPFeaturepatMatchDialogData
 		}
 	}
 
-	public int MaskModelFlag
-	{
-		get
-		{
-			return _maskModelFlag;
-		}
-		set
-		{
-			if (_maskModelFlag != value)
-			{
-				_maskModelFlag = value;
-				NotifyPropertyChanged("MaskModelFlag");
-				if (_maskModelFlag == 0 && !IsMatching)
-				{
-					OnMatchCommand();
-				}
-			}
-		}
-	}
-
 	protected override void Init()
 	{
 		FeatureMatchName = "IMVSContourMatchModu";
@@ -181,7 +159,6 @@ public class HPPyramidFeaturepatMatchDialogData : HPFeaturepatMatchDialogData
 			((HPFeaturepatMatchDialogData)hPPyramidFeaturepatMatchDialogData).MinChainLen = ((HPFeaturepatMatchDialogData)hPPyramidFeaturepatMatchDialogData2).MinChainLen;
 			hPPyramidFeaturepatMatchDialogData.HighThreshold = hPPyramidFeaturepatMatchDialogData2.HighThreshold;
 			hPPyramidFeaturepatMatchDialogData.LowThreshold = hPPyramidFeaturepatMatchDialogData2.LowThreshold;
-			hPPyramidFeaturepatMatchDialogData.MaskModelFlag = hPPyramidFeaturepatMatchDialogData2.MaskModelFlag;
 		}
 	}
 

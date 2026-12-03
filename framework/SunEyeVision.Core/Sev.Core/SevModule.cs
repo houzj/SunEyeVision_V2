@@ -3938,6 +3938,26 @@ public class SevModule : SevFrameTreeBase, ISevModule, ISevFrameBase, IParent, I
 	}
 
 	/// <summary>
+	/// 二进制参数变化钩子。
+	///
+	/// 原厂由服务端解释二进制写入的业务含义（匹配类模块的 <c>AddSpareModel</c> /
+	/// <c>ChangeSpareModel</c> / <c>DeleteCandidateByIndex</c> / <c>UpCandidate</c> /
+	/// <c>DownCandidate</c> / <c>ClearCandidate</c> 都是「命令 + 数据」写在二进制参数上，
+	/// 证据见 <c>decompiled/ModuleControls/FeatureMatchCommonControl/FeatureMatchCommonControl/FeaturepatMatchConfigPanalDataBase.cs:149</c>
+	/// 与 <c>ModelItem.cs:278/319/366/465</c>）。本产品没有服务端，需要落地业务含义的模块在这里接住。
+	/// 默认不做任何事。
+	/// </summary>
+	protected virtual void OnBinaryParamChanged(string key)
+	{
+	}
+
+	/// <summary>由参数存储层在二进制写入成功后调用 <see cref="OnBinaryParamChanged"/>（同程序集内的入口）。</summary>
+	internal void NotifyBinaryParamChanged(string key)
+	{
+		OnBinaryParamChanged(key);
+	}
+
+	/// <summary>
 	/// 二进制参数是否已存在（例如 ROI 的 RoiType 由参数对象写入，首次创建时需要判断是否要写默认值）。
 	/// </summary>
 	protected bool HasBinaryParam(string key)
@@ -3955,6 +3975,42 @@ public class SevModule : SevFrameTreeBase, ISevModule, ISevFrameBase, IParent, I
 		{
 			ParamBinary[key] = value ?? Array.Empty<byte>();
 		}
+	}
+
+	/// <summary>读取字符串参数（不存在返回 false，不抛异常；用于模块自有派生参数）。</summary>
+	protected bool TryGetParam(string key, out string value)
+	{
+		return ParamValues.TryGetValue(key, out value);
+	}
+
+	/// <summary>读取二进制参数（不存在返回 false，不抛异常）。</summary>
+	protected bool TryGetBinaryParam(string key, out byte[] value)
+	{
+		return ParamBinary.TryGetValue(key, out value);
+	}
+
+	/// <summary>
+	/// 写入模块自有的字符串参数（模块内部派生的状态，如模型槽位名/序号），
+	/// 不触发 <see cref="OnParamChanged"/>，避免把内部写回当成用户命令再次执行。
+	/// </summary>
+	protected void SetParamValue(string key, string value)
+	{
+		ParamValues[key] = value ?? string.Empty;
+		SevSolution.MarkModified();
+	}
+
+	/// <summary>写入模块自有的二进制参数，不触发 <see cref="OnBinaryParamChanged"/>。</summary>
+	protected void SetBinaryParamValue(string key, byte[] value)
+	{
+		ParamBinary[key] = value ?? Array.Empty<byte>();
+		SevSolution.MarkModified();
+	}
+
+	/// <summary>移除模块自有参数（字符串与二进制同键一并移除，用于模型槽位收缩）。</summary>
+	protected void RemoveParam(string key)
+	{
+		ParamValues.TryRemove(key, out _);
+		ParamBinary.TryRemove(key, out _);
 	}
 
 	/// <summary>

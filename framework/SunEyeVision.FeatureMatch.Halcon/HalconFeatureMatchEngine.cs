@@ -6,6 +6,7 @@ using HalconDotNet;
 using SunEyeVision.Controls.RenderInterface;
 using SunEyeVision.Data;
 using SunEyeVision.ModuleControl;
+using SunEyeVision.XmlParser.ParamTab;
 
 namespace SunEyeVision.FeatureMatch.Halcon;
 
@@ -23,11 +24,15 @@ namespace SunEyeVision.FeatureMatch.Halcon;
 public sealed class HalconFeatureMatchEngine : IFeatureMatchModelEngine
 {
 	/// <inheritdoc/>
-	public int CreatePattern(object modelData, FeatureMatchPatternMode mode)
+	public int CreatePattern(object modelData, FeatureMatchPatternMode mode, FeatureMatchTrainOptions options)
 	{
 		if (!(modelData is FeaturepatMatchDialogDataBase data))
 		{
 			throw new ArgumentException($"建模数据必须是 {nameof(FeaturepatMatchDialogDataBase)}", nameof(modelData));
+		}
+		if (options == null)
+		{
+			throw new ArgumentNullException(nameof(options), "建模参数快照不能为空");
 		}
 		ImageData image = data.CurImageDataA ?? throw new InvalidOperationException("没有用于建模的图像（CurImageData 为空）");
 
@@ -44,8 +49,9 @@ public sealed class HalconFeatureMatchEngine : IFeatureMatchModelEngine
 				template = reduced;
 			}
 
-			HOperatorSet.CreateShapeModel(template, "auto", -Math.PI, 2 * Math.PI, "auto", "auto",
-				"use_polarity", "auto", "auto", out HTuple modelId);
+			HTuple modelId = mode == FeatureMatchPatternMode.Pyramid
+				? CreatePyramidModel(template, data as HPPyramidFeaturepatMatchDialogData, options)
+				: CreatePatternModel(template);
 			try
 			{
 				HOperatorSet.SerializeShapeModel(modelId, out HTuple serialized);
@@ -62,6 +68,153 @@ public sealed class HalconFeatureMatchEngine : IFeatureMatchModelEngine
 			reduced?.Dispose();
 			region?.Dispose();
 			halconImage.Dispose();
+		}
+	}
+
+	/// <summary>常规特征模板（原厂 CreateDipolePatE）：全角度范围 + auto 金字塔。</summary>
+	private static HTuple CreatePatternModel(HObject template)
+	{
+		HOperatorSet.CreateShapeModel(template, "auto", -Math.PI, 2 * Math.PI, "auto", "auto",
+			"use_polarity", "auto", "auto", out HTuple modelId);
+		return modelId;
+	}
+
+	/// <summary>
+	/// 轮廓匹配模板（原厂 CreateDipolePyramid → HALCON 各向异性形状模型）：
+	/// 用各向异性族统一「统一缩放」与「XY 分离缩放」两种模式，匹配端固定用 FindAnisoShapeModel，
+	/// 建模与查找因此始终成对，不会出现「按普通模型建、按缩放模型找」这类 HALCON 直接报错的组合。
+	///
+	/// 角度范围固定 -180°..180°：训练窗没有角度项，运行页的角度可随时改；
+	/// HALCON 要求查找范围落在建模范围内，固定全角后改角度就不必重训。
+	/// </summary>
+	private static HTuple CreatePyramidModel(HObject template, HPPyramidFeaturepatMatchDialogData pyramid,
+		FeatureMatchTrainOptions options)
+	{
+		HTuple numLevels = "auto";
+		HTuple contrast = "auto";
+		if (pyramid != null)
+		{
+			// 原厂训练窗「金字塔尺度」手动模式：层数 + 返回层（HALCON 两值写法 = [最大层, -最低层]）。
+			if (pyramid.PyramidScaleFlag == 0)
+			{
+				numLevels = new HTuple(pyramid.PyramidScaleLevel, -pyramid.PyramidScaleRLevel);
+			}
+			// 原厂训练窗「阈值模式」手动模式：边缘阈值就是 HALCON 的 contrast；
+			// 链长手动时把最小链长作为 contrast 的第三个值（对象最小尺寸）。
+			if (pyramid.EdgeThresholdFlag == 0)
+			{
+				contrast = pyramid.ChainFlag == 0
+					? new HTuple(pyramid.EdgeThreshold, pyramid.EdgeThreshold, pyramid.MinChainLen)
+					: new HTuple(pyramid.EdgeThreshold);
+			}
+		}
+
+		double rMin;
+		double rMax;
+		double cMin;
+		double cMax;
+		if (options.RangeScaleType == 0)
+		{
+			rMin = options.ScaleStart;
+			rMax = options.ScaleEnd;
+			cMin = options.ScaleStart;
+			cMax = options.ScaleEnd;
+		}
+		else
+		{
+			rMin = options.ScaleXStart;
+			rMax = options.ScaleXEnd;
+			cMin = options.ScaleYStart;
+			cMax = options.ScaleYEnd;
+		}
+		ValidateScaleRange(rMin, rMax, "行方向（X）");
+		ValidateScaleRange(cMin, cMax, "列方向（Y）");
+
+		string metric = ToMetric(options.Polarity);
+
+		// 运行页高级参数：未开（null）时按 HALCON 的 "auto"，行为与不暴露时一致。
+		if (options.AngleStepDegrees.HasValue && options.AngleStepDegrees.Value <= 0)
+		{
+			throw new InvalidOperationException($"建模失败：角度步长必须大于 0（当前 {options.AngleStepDegrees.Value} 度）");
+		}
+		ValidateScaleStep(options.ScaleXStep, "行方向（X）缩放步长");
+		ValidateScaleStep(options.ScaleYStep, "列方向（Y）缩放步长");
+		if (options.MinContrast.HasValue && (options.MinContrast.Value < 1 || options.MinContrast.Value > 255))
+		{
+			throw new InvalidOperationException($"建模失败：最小对比度必须在 1–255（当前 {options.MinContrast.Value}）");
+		}
+
+		HTuple angleStep = options.AngleStepDegrees.HasValue
+			? new HTuple(options.AngleStepDegrees.Value * Math.PI / 180.0)
+			: new HTuple("auto");
+		HTuple scaleRStep = options.ScaleXStep.HasValue ? new HTuple(options.ScaleXStep.Value) : new HTuple("auto");
+		HTuple scaleCStep = options.ScaleYStep.HasValue ? new HTuple(options.ScaleYStep.Value) : new HTuple("auto");
+		HTuple optimization = new HTuple(ToOptimization(options.Optimization));
+		HTuple minContrast = options.MinContrast.HasValue ? new HTuple(options.MinContrast.Value) : new HTuple("auto");
+
+		HOperatorSet.CreateAnisoShapeModel(template, numLevels, -Math.PI, 2 * Math.PI, angleStep,
+			rMin, rMax, scaleRStep, cMin, cMax, scaleCStep, optimization, metric, contrast, minContrast,
+			out HTuple modelId);
+		return modelId;
+	}
+
+	/// <summary>优化档 → HALCON optimization 字符串；不接受未定义值。</summary>
+	private static string ToOptimization(int optimization)
+	{
+		switch (optimization)
+		{
+			case 0:
+				return "auto";
+			case 1:
+				return "none";
+			case 2:
+				return "point_reduction_low";
+			case 3:
+				return "point_reduction_medium";
+			case 4:
+				return "point_reduction_high";
+			default:
+				throw new InvalidOperationException($"优化档取值 {optimization} 不是支持的取值（0 自动 / 1 无 / 2 低 / 3 中 / 4 高）");
+		}
+	}
+
+	/// <summary>缩放步长校验：给了就必须大于 0（null 表示 auto）。</summary>
+	private static void ValidateScaleStep(double? step, string direction)
+	{
+		if (step.HasValue && step.Value <= 0)
+		{
+			throw new InvalidOperationException($"建模失败：{direction}必须大于 0（当前 {step.Value}）");
+		}
+	}
+
+	/// <summary>极向（原厂 Polarity）→ HALCON metric；四个取值一一对应，不接受未定义值。</summary>
+	private static string ToMetric(int polarity)
+	{
+		switch (polarity)
+		{
+			case 0:
+				return "ignore_global_polarity";
+			case 1:
+				return "use_polarity";
+			case 2:
+				return "ignore_local_polarity";
+			case 3:
+				return "ignore_color_polarity";
+			default:
+				throw new InvalidOperationException($"极向取值 {polarity} 不是支持的取值（0 忽略全局 / 1 考虑 / 2 忽略局部 / 3 忽略颜色）");
+		}
+	}
+
+	/// <summary>缩放范围校验：HALCON 要求 0 &lt; min ≤ max，且原厂控件只给到 0.1–10。</summary>
+	private static void ValidateScaleRange(double min, double max, string direction)
+	{
+		if (min <= 0 || max <= 0)
+		{
+			throw new InvalidOperationException($"建模失败：{direction}缩放范围必须大于 0（当前 {min}–{max}）");
+		}
+		if (min > max)
+		{
+			throw new InvalidOperationException($"建模失败：{direction}缩放下限不能大于上限（当前 {min}–{max}）");
 		}
 	}
 

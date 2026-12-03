@@ -124,6 +124,12 @@ internal sealed class WatchdogForm : Form
 		{
 			return "未安装";
 		}
+		catch (System.ComponentModel.Win32Exception)
+		{
+			// 服务不存在时 .NET 在不同版本抛的异常类型不同（Win32 1060 等），
+			// 托盘状态显示不能因此让看护程序崩溃。
+			return "未安装";
+		}
 	}
 
 	private void Check()

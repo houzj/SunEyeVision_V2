@@ -173,5 +173,16 @@ code{background:#f3f5f7;padding:1px 4px;border-radius:3px;font-size:12px}
 </table>
 <p><b>实测</b>：方案含独立节点 <code>22 图像源2</code>、<code>23 Blob分析16</code>（均未连线）。执行被拒绝，提示 <code>流程1:23 Blob分析16 模块参数未配置完整</code>。说明 22 号（图像源）<code>IsReady</code> 为真、不阻断；23 号（Blob，必填输入未连）<code>IsReady=false</code> 阻断。禁用节点不参与该校验（与 §7 禁用剪枝一致）。</p>
 <p><b>本方缺口</b>：<code>SevSolution.CheckBeforeRun</code> 已迁移存在，但全仓<b>无任何调用点</b>；<code>SevExecutionEngine</code> 未做执行前校验，未就绪模块会被直接执行。</p>
+
+<h2>10 组/子程序嵌套（实测）</h2>
+<p>方案：<code>流程1 &gt; 组合模块1</code> 内含 8Blob→9条件检测→10/11Blob，且 10 号再挂一个嵌套 <code>组合模块1</code>，其内为 22→23→24Blob。共新增 3 个 Blob 实例。</p>
+<table>
+<tr><th>时间（10:46:01）</th><th>线程</th><th>模块实例</th><th>说明</th></tr>
+<tr><td>.588</td><td>30228/30148/22800/16820</td><td>Blob ×4</td><td>主流程分支波次</td></tr>
+<tr><td>.603</td><td>22800/29992/16820</td><td>Blob ×3</td><td>主流程后续</td></tr>
+<tr><td>.606–.619</td><td><b>30116</b>（同一线程）</td><td>嵌套组内 Blob ×3（22/23/24）</td><td>嵌套组子模块<b>串行</b>执行，位于其他分支之后</td></tr>
+</table>
+<p><b>结论</b>：① 组/子程序本身不产生 <code>Process</code> 调用（容器，无算法入口）；② 嵌套组内的子模块按依赖<b>串行</b>执行（同一线程），组之间可并行；③ 组耗时由容器聚合子模块（与 §7 耗时表一致：组合模块 7.27 / 算法 0）；④ 多层嵌套不改变调度模型，仍是“依赖就绪即执行”。</p>
+<p><b>本方缺口</b>：<code>SevExecutionEngine</code> 目前按 <code>AllModules</code> 顺序平铺执行，没有“流程 / 组 / 子程序”作用域与聚合语义。</p>
 </body>
 </html>

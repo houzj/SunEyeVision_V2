@@ -171,4 +171,31 @@ code{background:#f5f5f5;padding:0 3px;font-size:12px}
 <tr><td><code>IMVS_DeleteIOBeSubscribedByParams</code></td><td>VM.PlatformSDKCS.Project/VM.PlatformSDKCS/ModuleManager.cs:1250</td><td>framework/SunEyeVision.PlatformSDKCS/Sev.PlatformSDKCS/ModuleManager.cs:1250</td><td><span class="tag b">需文件格式/服务端证据</span></td></tr>
 </table>
 <h2>四、批次计划（按功能链，不按单点）</h2><table><tr><th>批</th><th>范围</th><th>前置</th><th>验收</th></tr><tr><td>B1</td><td>G3 流程/组控制：屏蔽链（<code>IMVS_ShieldProcess</code>、<code>IMVS_GetAllProcedureShieldState</code>、<code>IMVS_GetProcedureShieldGlobalCtrl</code>）+ 流程参数读写（<code>Set/GetProcRunParam</code>、<code>Set/GetProcedureWaitTime</code>、<code>SetProcedureIO</code>、<code>SetProcName</code>、<code>DeleteOneProcess</code>）</td><td>原厂 <code>ProcessManager.cs:620-730</code> 与 <code>VmProcedure</code> 屏蔽位用法</td><td>右键屏蔽生效、执行跳过、保存重开保持；流程改名/删除/等待时间读写不抛</td></tr><tr><td>B2</td><td>G1 参数/输入写入：<code>SetInputFloat/Int/Image/String/Bytes/Pointset</code>、<code>SetParamList</code>、<code>SetDefaultParamList</code>、<code>CopyModuleParam*</code>、动态参数组</td><td>本方 <code>SevModule</code> IO/参数存储模型（已有）</td><td>脚本/工具写输入后执行读到值；复制参数与默认参数不抛</td></tr><tr><td>B3</td><td>G4 执行与结果回调 + G5 句柄/图像</td><td>已有执行引擎与图像源接缝</td><td>单模块执行、结果回调、图像写入 BMP 不抛</td></tr><tr><td>B4</td><td>G2 导入导出/方案版本号</td><td>先取证原厂 <code>.prc/.grp/.sol</code> 容器格式</td><td>导入流程/组、查询方案版本</td></tr></table><p>纪律：每批一次设计 + 一次构建，不逐入口试；无消费方与无硬件项如实留空并保留 throw，不写假实现。</p>
-<h2>五、未确认项</h2><ul><li>原生 <code>iMVS-6000PlatformSDK.dll</code> 与 <code>PlatformManager.dll</code> 的服务端语义本轮未取得（见第一节阻断记录）。</li><li>导入导出（B4）依赖的原厂容器格式尚无字节级证据。</li><li>加密狗/口令/FTP/Linux 前端在本产品无对应实现，不登记为待办。</li></ul></body></html>
+<h2>五、服务端判据（已取得，B1 屏蔽链）</h2>
+<p>材料：<code>C:\Program Files\VisionMaster4.4.0\Applications\Server\PlatformManager.dll</code>
+（9,263,104 B，SHA-256 <code>bcfe0fa1…b901b</code>）的反编译 dump
+<code>C:\Users\Administrator\AppData\Local\SunEyeVision\ghidra-projects\PlatformManager-exec-dump2.txt</code>
+（复用既有逆向材料，Ghidra 12.1.4；dump 内每条日志都带 <code>[%s@%d]</code> 的原始函数名与源码行号，可直接定位）。</p>
+<table>
+<tr><th>服务端函数</th><th>判据（dump 原文）</th><th>错误码</th></tr>
+<tr><td><code>CiMVSWorkJob::SetProcedureShieldGlobalCtrl</code><br>@0x1806246b0（日志行 0x1295/0x129a/0x12a2/0x12aa）</td>
+<td>参数必须 3 段（否则 <code>Invalid param, [%d] != vctStr.size()</code>）；取第 1 段 <code>atoi</code> 为流程 ID、第 2 段为屏蔽位；按 ID 查流程对象，命中后调用流程对象 vtable <code>+0x218</code> 槽 <code>+0x20</code> 写入屏蔽位，回 <code>OK</code></td>
+<td>查不到流程：<code>0xe0000316</code> 且记 <code>Can not find procedure by id[%d]</code>；参数段数不符：<code>0xe0000109</code></td></tr>
+<tr><td><code>CiMVSWorkJob::GetProcedureShieldGlobalCtrl</code><br>@0x1806265b0（日志行 0x1411/0x1418/0x1422/0x1430）</td>
+<td>参数必须 2 段；按 ID 查流程，命中后调用 vtable <code>+0x28</code> 取屏蔽位，回 <code>OK-%d</code></td>
+<td>查不到流程：<code>0xe0000316</code>；段数不符：<code>0xe0000109</code></td></tr>
+<tr><td><code>CiMVSWorkJob::GetAllProcedureShieldState</code><br>@0x180626e10（日志行 0x143f/0x1452）</td>
+<td>遍历方案内全部流程，逐个取屏蔽位（vtable <code>+0x28</code>）；<b>全部非 0 才回 <code>OK-1</code>，任一为 0 回 <code>OK-0</code></b>；日志 <code>Get all procedure shield state[%d]</code></td>
+<td>流程集合为空：<code>0xe0000316</code> 且记 <code>procedure is empty</code></td></tr>
+</table>
+<p><code>0xe0000316</code> = -536870122 = <code>ImvsSdkDefine.IMVS_EC_MODULE_PROCEDURE_NOT_FOUND</code>。</p>
+<p>落地对照（B1 屏蔽链，代码未提交）：</p>
+<table>
+<tr><th>入口</th><th>判据要求</th><th>本方实现</th><th>一致性</th></tr>
+<tr><td><code>IMVS_ShieldProcess</code></td><td>按 ID 找流程 → 写屏蔽位；找不到回 -536870122</td><td><code>SevPlatformHost.SetProcedureShield</code> → 后端按 ID 找 <code>SevProcedure</code>，写 <code>isForbidden</code>；找不到回 -536870122</td><td>一致</td></tr>
+<tr><td><code>IMVS_GetProcedureShieldGlobalCtrl</code></td><td>同上取位；找不到回 -536870122</td><td><code>SevPlatformHost.GetProcedureShieldGlobalCtrl(processId, …)</code>（原实现丢 ID 恒回 0，已改）</td><td>一致</td></tr>
+<tr><td><code>IMVS_GetAllProcedureShieldState</code></td><td>全部屏蔽 → 1；否则 0；<b>流程为空 → 报错</b></td><td>后端遍历 <code>SevProcedure</code>；<b>无流程时返回 false → 报 -536870122</b>（先按“空方案不算全屏蔽”的推断实现，取到判据后已改）</td><td>一致</td></tr>
+</table>
+<p>写入口写字段 <code>isForbidden</code> 而不写属性：属性 setter 会回调 <code>ShieldProcess</code>（<code>SevProcedure.cs:259-275</code>）并再下发一次；原厂服务端直接落流程对象字段，客户端随后同步本地字段，语义相同。</p>
+<p>B1 其余 12 项（<code>Set/GetProcRunParam</code>、<code>Set/GetProcedureWaitTime</code>、<code>SetProcedureIO</code>、<code>SetProcName</code>、<code>DeleteOneProcess</code>、组子模块与组 IO 上报等）在这份 dump 里<b>没有对应函数</b>（<code>CiMVSWorkJob::&lt;名&gt;</code> 检索为 0），需扩大服务端 dump 覆盖后再批量实施，不在本轮凭语义补。</p>
+<h2>六、未确认项</h2><ul><li>客户端 <code>iMVS-6000PlatformSDK.dll</code>（13.4 MB）本轮改用独立进程跑 Ghidra（REA 60 s 限制绕过，PID 17280），结果未回；服务端 <code>PlatformManager.dll</code> 只覆盖到屏蔽三入口，其余入口判据未取得。</li><li>导入导出（B4）依赖的原厂容器格式尚无字节级证据。</li><li>加密狗/口令/FTP/Linux 前端在本产品无对应实现，不登记为待办。</li></ul></body></html>

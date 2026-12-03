@@ -319,6 +319,74 @@ internal sealed class SevCorePlatformBackend : ISevPlatformHostBackend
 	}
 
 	/// <summary>
+	/// 设置流程屏蔽位（<c>IMVS_ShieldProcess</c>：1=屏蔽、0=解除）。原厂由服务端保存该位
+	/// （<c>VM.Core.Project/VM.Core/VmProcedure.cs:267</c>），本产品对象图即状态本体。
+	/// 写字段而不写属性：属性 setter 会回调本入口（<c>SevProcedure.cs:259-275</c>）并再次下发。
+	/// </summary>
+	public bool TrySetProcedureShield(uint processId, bool shielded)
+	{
+		SevProcedure procedure = FindModule(processId) as SevProcedure;
+		if (procedure == null)
+		{
+			return false;
+		}
+		procedure.isForbidden = shielded;
+		return true;
+	}
+
+	/// <summary>读流程屏蔽位（<c>IMVS_GetProcedureShieldGlobalCtrl</c>：非 0 = 受全局屏蔽控制）。</summary>
+	public bool TryGetProcedureShield(uint processId, out bool shielded)
+	{
+		SevProcedure procedure = FindModule(processId) as SevProcedure;
+		if (procedure == null)
+		{
+			shielded = false;
+			return false;
+		}
+		shielded = procedure.isForbidden;
+		return true;
+	}
+
+	/// <summary>
+	/// 读全部流程屏蔽状态（<c>IMVS_GetAllProcedureShieldState</c>）：1 = 所有流程都被屏蔽。
+	/// 原厂 <c>VmSolution.SyncRun</c> 在返回 1 时抛 -536870115（<c>VM.Core.Project/VM.Core/VmSolution.cs:2890-2896</c>）。
+	/// 服务端判据（<c>PlatformManager.dll</c> 反编译 <c>CiMVSWorkJob::GetAllProcedureShieldState</c>）：
+	/// 逐个取流程屏蔽位，全部非 0 才回 <c>OK-1</c>，否则 <c>OK-0</c>；流程集合为空时直接返回
+	/// <c>0xe0000316</c>（= -536870122，<c>IMVS_EC_MODULE_PROCEDURE_NOT_FOUND</c>）并记 "procedure is empty"。
+	/// 故这里无流程时返回 false，不虚构「全部屏蔽」或「未屏蔽」。
+	/// </summary>
+	public bool TryGetAllProcedureShield(out bool allShielded)
+	{
+		allShielded = false;
+		SevSolution solution = SevSolution.Instance;
+		if (solution?.AllModules == null)
+		{
+			return false;
+		}
+		List<SevProcedure> procedures = new List<SevProcedure>();
+		foreach (KeyValuePair<uint, SevModule> pair in solution.AllModules)
+		{
+			if (pair.Value is SevProcedure procedure)
+			{
+				procedures.Add(procedure);
+			}
+		}
+		if (procedures.Count == 0)
+		{
+			return false;
+		}
+		foreach (SevProcedure procedure in procedures)
+		{
+			if (!procedure.isForbidden)
+			{
+				return true;
+			}
+		}
+		allShielded = true;
+		return true;
+	}
+
+	/// <summary>
 	/// 确认模块显示名变更（<c>IMVS_SetModuDisplayName</c>）：只校验模块存在。
 	/// 显示名由 <c>SevModule.Name</c> 在本次确认后写入本地字段并迁移连线索引（与原件的客户端分工一致）。
 	/// </summary>

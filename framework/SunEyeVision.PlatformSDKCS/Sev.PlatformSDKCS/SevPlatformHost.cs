@@ -494,10 +494,48 @@ internal static class SevPlatformHost
 			: ImvsSdkDefine.IMVS_EC_MODULE_NOT_FOUND;
 	}
 
-	/// <summary>流程屏蔽全局控制标记：本产品暂不支持该开关，返回 0（未屏蔽）。</summary>
-	internal static int GetProcedureShieldGlobalCtrl(ref uint shieldFlag)
+	/// <summary>设置流程屏蔽位（原厂 <c>IMVS_ShieldProcess</c>：1=屏蔽、0=解除）。</summary>
+	internal static int SetProcedureShield(uint processId, uint shieldFlag)
 	{
-		shieldFlag = 0u;
+		ISevPlatformHostBackend backend = SevPlatformHostBackend.Current;
+		if (backend == null)
+		{
+			return Retryable;
+		}
+		return backend.TrySetProcedureShield(processId, shieldFlag != 0)
+			? Ok
+			: ImvsSdkDefine.IMVS_EC_MODULE_PROCEDURE_NOT_FOUND;
+	}
+
+	/// <summary>读流程屏蔽位（原厂 <c>IMVS_GetProcedureShieldGlobalCtrl</c>：非 0 = 受全局屏蔽控制）。</summary>
+	internal static int GetProcedureShieldGlobalCtrl(uint processId, ref uint shieldFlag)
+	{
+		ISevPlatformHostBackend backend = SevPlatformHostBackend.Current;
+		if (backend == null)
+		{
+			return Retryable;
+		}
+		if (!backend.TryGetProcedureShield(processId, out bool shielded))
+		{
+			return ImvsSdkDefine.IMVS_EC_MODULE_PROCEDURE_NOT_FOUND;
+		}
+		shieldFlag = shielded ? 1u : 0u;
+		return Ok;
+	}
+
+	/// <summary>读全部流程屏蔽状态（原厂 <c>IMVS_GetAllProcedureShieldState</c>：1 = 所有流程都被屏蔽）。</summary>
+	internal static int GetAllProcedureShieldState(ref uint shieldFlag)
+	{
+		ISevPlatformHostBackend backend = SevPlatformHostBackend.Current;
+		if (backend == null)
+		{
+			return Retryable;
+		}
+		if (!backend.TryGetAllProcedureShield(out bool allShielded))
+		{
+			return ImvsSdkDefine.IMVS_EC_MODULE_PROCEDURE_NOT_FOUND;
+		}
+		shieldFlag = allShielded ? 1u : 0u;
 		return Ok;
 	}
 

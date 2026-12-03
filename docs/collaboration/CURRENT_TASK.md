@@ -9,6 +9,12 @@
 - 结论 3（阻断，如实记录）：原生 `C:\Program Files\VisionMaster4.4.0\Applications\PublicFile\x64\iMVS-6000PlatformSDK.dll`（13,422,592 B，SHA-256 `f5129789…72a4e`，715 导出）在 REA/Ghidra 12.1.4 上导入分析超过 MCP 单次请求 60 s 上限，超时即终止临时库并丢弃（REA 限制原文：*Cancelling an active Ghidra request terminates its ephemeral database*），重开从头再来，**原生侧语义本轮未取得，不做推断**。同链路对 267 KB 的 `Applications\Server\PlugMonitorResource.dll` 60 s 内正常出结果（1238 函数 / 481 字符串），证明是文件体量而非链路故障。服务端 `Applications\Server\PlatformManager.dll`（9.2 MB）同样超限。
 - 批次（按功能链，一次设计一次构建）：B1 流程/组控制（屏蔽链 + 流程参数读写）→ B2 参数/输入写入 → B3 执行回调 + 句柄/图像 → B4 导入导出/方案版本号（**前置：先取 `.prc/.grp/.sol` 容器格式证据**）。
 - 本轮**未改代码、未启动程序**；`5fcf2dddb` 的实现保留为“待按原厂托管调用点复核的推断版本”。
+- 同日追补（服务端判据 + B1 屏蔽链，见台账第五节）：
+  - 复用既有逆向产物 `PlatformManager-exec-dump2.txt`（`Server\PlatformManager.dll`，9,263,104 B，SHA-256 `bcfe0fa1…b901b`，Ghidra 12.1.4；dump 内日志带 `[%s@%d]` 原始函数名与源码行号）取到屏蔽三入口判据：`SetProcedureShieldGlobalCtrl`@0x1806246b0（3 段参数、按 ID 查流程、调 vtable +0x218/+0x20 写位）、`GetProcedureShieldGlobalCtrl`@0x1806265b0（2 段、vtable +0x28 读位）、`GetAllProcedureShieldState`@0x180626e10（遍历全部流程，全非 0 回 `OK-1`，否则 `OK-0`；**流程为空直接 0xe0000316 并记 procedure is empty**）。`0xe0000316` = -536870122 = `IMVS_EC_MODULE_PROCEDURE_NOT_FOUND`。
+  - 改动：`ISevPlatformHostBackend` 新增 `TrySetProcedureShield/TryGetProcedureShield/TryGetAllProcedureShield`；`SevPlatformHost` 三个转发（原 `GetProcedureShieldGlobalCtrl` 丢 ID 恒回 0，已改为按 ID）；`NativeMethods` 两个 throw 改转发；`SevCorePlatformBackend` 按 `SevProcedure.isForbidden` 实现，空流程集合按判据报错。
+  - 构建：`PlatformSDKCS` 0 错误、`Core` 0 错误、`Host` 0 错误（23 个既有警告）。
+  - B1 其余 12 项（`Set/GetProcRunParam`、`Set/GetProcedureWaitTime`、`SetProcedureIO`、`SetProcName`、`DeleteOneProcess`、组子模块/组 IO 上报）在该 dump 中检索 `CiMVSWorkJob::<名>` 为 0，需扩大服务端 dump 覆盖后再批量实施。
+  - 客户端 `iMVS-6000PlatformSDK.dll` 改由独立进程跑 Ghidra（PID 17280，绕过 REA 60 s 限制），结果未回。
 
 **2026-12-03 C 线（`feature/parallel-dev`）：全局变量窗口遗留项取证 + 批量迁移（局部变量模块 / 三个原生入口 / 命令错误码）**：
 

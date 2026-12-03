@@ -476,13 +476,13 @@ internal static class NativeMethods
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
 	public static int IMVS_ShieldProcess(IntPtr handle, uint nProcessID, uint nShiledFlag)
 	{
-		throw new NotImplementedException("原生入口 IMVS_ShieldProcess 尚未托管实现");
+		return SevPlatformHost.SetProcedureShield(nProcessID, nShiledFlag);
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
 	public static int IMVS_GetProcedureShieldGlobalCtrl(IntPtr handle, uint nProcessID, ref uint nShiledFlag)
 	{
-		return SevPlatformHost.GetProcedureShieldGlobalCtrl(ref nShiledFlag);
+		return SevPlatformHost.GetProcedureShieldGlobalCtrl(nProcessID, ref nShiledFlag);
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
@@ -1026,7 +1026,7 @@ internal static class NativeMethods
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
 	public static int IMVS_GetAllProcedureShieldState(IntPtr handle, ref uint nShiledFlag)
 	{
-		throw new NotImplementedException("原生入口 IMVS_GetAllProcedureShieldState 尚未托管实现");
+		return SevPlatformHost.GetAllProcedureShieldState(ref nShiledFlag);
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。

@@ -100,6 +100,26 @@ public interface ISevPlatformHostBackend
 	/// </summary>
 	bool TryConfirmModuleDisplayName(uint moduleId, string displayName);
 
+	/// <summary>
+	/// 设置流程屏蔽位（原厂 <c>IMVS_ShieldProcess</c>：1=屏蔽、0=解除）。
+	/// 原厂由服务端保存该位，客户端 <c>VmProcedure.IsForbidden</c> 据此判禁用
+	/// （<c>VM.Core.Project/VM.Core/VmProcedure.cs:244/267</c>）。返回 false 表示对象图里没有该流程。
+	/// </summary>
+	bool TrySetProcedureShield(uint processId, bool shielded);
+
+	/// <summary>
+	/// 读流程屏蔽位（原厂 <c>IMVS_GetProcedureShieldGlobalCtrl</c>：非 0 表示该流程受全局屏蔽控制，
+	/// 同 <c>VmProcedure.cs:244</c>）。返回 false 表示对象图里没有该流程。
+	/// </summary>
+	bool TryGetProcedureShield(uint processId, out bool shielded);
+
+	/// <summary>
+	/// 读全部流程的屏蔽状态（原厂 <c>IMVS_GetAllProcedureShieldState</c>：1 = 所有流程都被屏蔽，
+	/// <c>VmSolution.SyncRun</c> 据此抛 -536870115，见 <c>VM.Core.Project/VM.Core/VmSolution.cs:2890-2896</c>）。
+	/// 返回 false 表示方案对象图不可用。
+	/// </summary>
+	bool TryGetAllProcedureShield(out bool allShielded);
+
 	/// <summary>填充对象的第一层节点树（IMVS_NODE_TREE_INFO）。</summary>
 	bool TryFillFirstLayerTree(uint objectId, uint objectType, IntPtr buffer);
 

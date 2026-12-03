@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>全局变量窗口 · 遗留取证与批量迁移（2026-12-03）</title>
+<style>
+body{font-family:"Microsoft YaHei",Segoe UI,sans-serif;line-height:1.7;margin:24px;max-width:1180px;color:#1f2328}
+h1{font-size:24px;border-bottom:2px solid #d0d7de;padding-bottom:8px}
+h2{font-size:19px;margin-top:28px;border-left:4px solid #0969da;padding-left:8px}
+h3{font-size:16px;margin-top:20px}
+table{border-collapse:collapse;width:100%;margin:10px 0;font-size:13px}
+th,td{border:1px solid #d0d7de;padding:6px 8px;text-align:left;vertical-align:top}
+th{background:#f6f8fa}
+code{background:#f6f8fa;padding:1px 4px;border-radius:3px;font-family:Consolas,monospace;font-size:12.5px}
+.tag-ok{color:#0a7d32;font-weight:600}
+.tag-no{color:#b42318;font-weight:600}
+.tag-wait{color:#9a6700;font-weight:600}
+.note{background:#fff8e5;border-left:4px solid #d4a72c;padding:8px 12px;margin:12px 0}
+</style>
+</head>
+<body>
+
+<h1>全局变量窗口 · 遗留取证与批量迁移</h1>
+<p>记录上一批交付（提交 <code>048a96428</code>）列出的四类遗留项的取证结论、实施内容与未做项。取证对象为原厂 VisionMaster 4.4.0 的 <code>GlobalVariableModule.dll</code>（原生）与托管侧反编译源码；本方实施在 <code>framework/</code> 下。</p>
+
+<h2>一、证据来源与身份</h2>
+<table>
+<tr><th>编号</th><th>证据</th><th>身份 / 位置</th><th>用途</th></tr>
+<tr><td>E1</td><td>原厂原生模块</td><td><code>C:\Program Files\VisionMaster4.4.0\Applications\Module(sp)\x64\Global\GlobalVariableModule\GlobalVariableModule.dll</code><br>sha256 <code>e2997c67316e4428211494f8dfddc95cb3a3682e010b870d67dfb231bc0c6c5a</code><br>x86_64，image_base <code>0x180000000</code></td><td>GetParam / SetParam 语义</td></tr>
+<tr><td>E2</td><td>GetParam 函数</td><td><code>FUN_18001c5a0</code>（0x18001c5a0–0x18001f83f，12,928 字节，8 段非连续）</td><td>读参数现场合成</td></tr>
+<tr><td>E3</td><td>SetParam 函数</td><td><code>FUN_18001f8c0</code>（3525 条指令 / 648 基本块）</td><td>AddVar / DeleteVar / ModifyVar / 分组命令</td></tr>
+<tr><td>E4</td><td>托管容器关联</td><td><code>docs/07-工具逆向/decompiled/Managed/VM.Core.Project/VM.Core/VmModuleSet.cs:1518-1580</code></td><td>局部变量模块建立流程</td></tr>
+<tr><td>E5</td><td>托管 ID 区间</td><td><code>framework/SunEyeVision.PlatformSDKCS/Sev.PlatformSDKCS/ImvsSdkDefine.cs:14042-14052</code>（<code>MODULE_MIN/MAX_ID_PROC_LOCAL_VARIABLE</code> 24000/25999、<code>..._GROUP_LOCAL_VARIABLE</code> 31000/33999、<code>INDEPENDENT_GROUP_LOCAL_VARIABLE_*</code> 105000/108999）</td><td>局部变量模块 ID 分配</td></tr>
+<tr><td>E6</td><td>模块类型枚举</td><td><code>ImvsSdkDefine.cs:16-26</code> <code>IMVS_MODULE_TYPE</code>（3 通信 / 4 队列 / 5 全局变量 / 6 相机 / 7 光源 / 20 组 / 25 局部变量 / 26 流程通信）</td><td>类型查询与全局模块判定</td></tr>
+<tr><td>E7</td><td>错误码</td><td><code>ImvsSdkDefine.cs:12886</code> <code>IMVS_EC_PARAM=-536870911</code>；<code>:13236</code> <code>IMVS_EC_MODULE_NOT_FOUND=-536870142</code>；<code>:12896</code> <code>IMVS_EC_OUTOFMEMORY=-536870909</code>；<code>:13036</code> <code>IMVS_EC_DYNAMICIO_PARAM_NOT_FOUND=-536870881</code>；<code>:13001</code> <code>IMVS_EC_DATA_ERROR=-536870888</code></td><td>命令返回值对齐</td></tr>
+<tr><td>E8</td><td>上报状态调用点</td><td><code>docs/07-工具逆向/decompiled/Managed/GlobalVariableModuleCs/GlobalVariableModuleCs.decompiled.cs:44-63</code></td><td><code>SetVarReportState(ID,1/0)</code> 的引用计数时机</td></tr>
+</table>
+
+<h2>二、GetParam 支持的读参数（E2 实测）</h2>
+<table>
+<tr><th>参数名</th><th>伪代码行</th><th>返回内容</th><th>长度</th></tr>
+<tr><td><code>VarCount</code></td><td>:340</td><td>变量条数（字符串）</td><td>变长</td></tr>
+<tr><td><code>GlobalValueList</code></td><td>:291</td><td>变量表字节块</td><td>条数 × <code>IMVS_VARIABLE</code></td></tr>
+<tr><td><code>GlobalValueList-str</code></td><td>:359</td><td>变量表字符串形式</td><td>变长</td></tr>
+<tr><td><code>VarGroupInfo</code></td><td>:975-1014</td><td>分组名以 <code>\v</code> 连接</td><td>变长</td></tr>
+<tr><td><code>GlobalScipt-&lt;名&gt;</code></td><td>:955</td><td>脚本取值通道</td><td>变长</td></tr>
+<tr><td><code>VarValue-&lt;模块ID|"null"&gt;-&lt;名&gt;</code></td><td>:824-953</td><td>整条 <code>IMVS_VARIABLE</code>（值字段为指针）</td><td><code>0x498</code> = 1176</td></tr>
+<tr><td><code>VarValueForCplus-&lt;…&gt;</code></td><td>:696-822</td><td>C++ 侧变量结构</td><td><code>0xb408</code></td></tr>
+<tr><td><code>VarIOValue-&lt;名&gt;</code> / <code>VarSubValue-&lt;名&gt;</code></td><td>:597-695</td><td><code>IMVS_VARIABLE_VALUE</code></td><td><code>0x38</code> = 56</td></tr>
+<tr><td><code>VarSubIO-&lt;名&gt;</code></td><td>:497-596</td><td><code>IMVS_SUB_VALUE[]</code>（组合变量子项）</td><td><code>nValueNum × 0x130</code> = 304/项</td></tr>
+<tr><td><code>GlobalVarAddr</code> / <code>ShellScript</code> / <code>IsCurrentParamListEmpty</code> / <code>GlobalValueIndex-…</code></td><td>:458 / :394 / :957 / :970</td><td>地址、脚本、空判定、索引表</td><td>—</td></tr>
+</table>
+
+<p>关键交叉验证（说明结构布局解读正确）：<code>VarSubIO-</code> 分支读取 <code>obj+0x448</code>（<code>bCombination</code>）、<code>obj+0x450</code>（<code>stVarValue.nValueNum</code>）、<code>obj+0x470</code>（<code>stVarValue.pIoValue</code>）；<code>AddVar</code> 分支把变量名取在 <code>param_3+0x29</code>（<code>chszValueName</code>），<code>ModifyVar</code> 的改名取 <code>param_3+0x204</code>（<code>chszChangeValue</code>）、改类型写 <code>obj+0x129</code>（<code>chszValueType</code>）——这些偏移与 <code>IMVS_VARIABLE</code> 的顺序布局逐一吻合。</p>
+
+<h2>三、SetParam 命令语义（E3 实测）</h2>
+<table>
+<tr><th>命令</th><th>伪代码行</th><th>原厂行为</th><th>返回值</th></tr>
+<tr><td><code>AddVar</code></td><td>:1726-1812</td><td>按 <code>chszValueName</code> 查重；查重通过后分配 0x498 字节、整块拷贝调用方传入的 <code>IMVS_VARIABLE</code>、写入映射表、<code>nIndex = map.size()</code>、置 <code>stVarValue.nReserved[0]=1</code>、执行新增后回调</td><td>重名 <code>IMVS_EC_PARAM</code>；分配失败 <code>IMVS_EC_OUTOFMEMORY</code>；成功 0</td></tr>
+<tr><td><code>DeleteVar</code></td><td>:1813-1881</td><td>按名查找；命中则执行删除前回调、删除表项、把序号大于被删项的条目序号减一</td><td>不存在 <code>IMVS_EC_DYNAMICIO_PARAM_NOT_FOUND</code></td></tr>
+<tr><td><code>ModifyVar</code></td><td>:1883-1917 + 分支</td><td>按 <code>chszVarName</code> 查找后按 <code>enumAction</code> 分派（0 改名 / 1 改类型 …）；改名时新名重名返回 <code>IMVS_EC_PARAM</code></td><td>变量不存在 <code>IMVS_EC_DYNAMICIO_PARAM_NOT_FOUND</code></td></tr>
+<tr><td><code>AddGroup</code></td><td>:1413-1426</td><td>把参数按长度追加进分组清单，无空值/重复校验</td><td>0</td></tr>
+<tr><td><code>ReNameGroup</code></td><td>:1438-…</td><td>按 <code>\v</code> 分段（<code>"旧名\v新名"</code>）；段数 &lt; 2 或旧组不存在</td><td><code>IMVS_EC_DATA_ERROR</code></td></tr>
+<tr><td><code>DeleteGroup</code></td><td>:1549-1671</td><td>遍历变量把分组字段命中项的保留位清零，再重建分组清单</td><td>0</td></tr>
+<tr><td><code>EnableReport</code></td><td>:1894-1917</td><td>按 <code>"true"</code> 比较写入 <code>obj+0x105e0</code></td><td>0</td></tr>
+</table>
+
+<h2>四、四类遗留项逐项结论</h2>
+
+<h3>① 局部变量模块（容器关联模块）——已实施</h3>
+<table>
+<tr><th>项</th><th>原厂证据</th><th>本方实现</th></tr>
+<tr><td>调用契约</td><td><code>IMVS_CONTAINER_RELATE_MODULE_INFO</code>：容器类型 1=流程 / 20=组，<code>nRelateModuleType=25</code>，默认名 <code>LocalVariableModule</code>（E4 :1535-1551）</td><td>同结构同参数，未改调用方</td></tr>
+<tr><td>ID 归属区间</td><td>流程 24000–25999、组 31000–33999（E5）；<code>ModuleManager.CheckLocalVariableModule</code> 按同一区间判定（<code>ModuleManager.cs:2317-2319</code>）</td><td>按容器类型在对应区间取首个空闲 ID；<code>AllModules</code> 已占用的跳过</td></tr>
+<tr><td>查不到时的返回</td><td><code>-536870142</code>（<code>IMVS_EC_MODULE_NOT_FOUND</code>），上层 <code>AddOrGetLocalVariableModule</code> 据此返回 null（E4 :1554）</td><td>同码返回，上层语义未变</td></tr>
+<tr><td>模块类型</td><td><code>nModuleType = 25</code>（E4 :1559-1566）</td><td>同值；据此在容器的直属子模块中认定局部变量模块</td></tr>
+<tr><td>已存在时的处理</td><td>原厂由服务端持有状态，客户端可另建包装对象</td><td><span class="tag-ok">差异（必要）</span>：本产品对象即状态本体，按 ID 命中已装模块时直接返回同一实例，否则重建会把已装载的变量表抹成空表</td></tr>
+<tr><td>挂到容器清单</td><td>服务端登记</td><td><span class="tag-ok">差异（必要）</span>：本产品显式加入容器 <code>Modules</code>，否则方案保存遍历不到该模块</td></tr>
+<tr><td>其它关联类型（流程通信 26）</td><td>E4 :1587-1626 走同一对方 API，但 ID 分配规则在服务端，托管侧无区间常量</td><td><span class="tag-wait">未做</span>：返回「无关联模块」（原厂无模块时的同码），不臆造 ID</td></tr>
+</table>
+
+<h3>② 三个未实现原生入口——已实施</h3>
+<table>
+<tr><th>入口</th><th>原厂语义证据</th><th>本方实现</th></tr>
+<tr><td><code>IMVS_GetModuleListByType(type, list)</code></td><td>类型值 3/4/7 的调用点：<code>CommunicationMgrHelper.cs:121/204/301/430</code>、<code>EnumerationDataCenter.cs:118</code>、<code>EnumerationLight.cs:205</code>；列表结构 <code>IMVS_MODULE_BASIC_INFO_LIST</code></td><td>按 <code>ISevModule.ModuleType</code> 在 <code>AllModules</code> 中筛选并填 <code>nNum</code> + 基础信息；该类型没有模块时为 0 项（真实结果）</td></tr>
+<tr><td><code>IMVS_GetAllGlobalModule(list)</code></td><td>消费方 <code>SevSolution.LoadGlobleModules</code>（<code>SevSolution.cs:2147</code>）用于回填方案级模块；类型枚举见 E6</td><td>按模块类型 3–7（通信/队列/变量/相机/光源）筛选并填 <code>IMVS_MODULE_INFO_LIST</code></td></tr>
+<tr><td><code>IMVS_SetVarReportState(id, state)</code></td><td>E8：首个订阅者到来时传 1、最后一个离开时传 0</td><td>seam → 后端 → 模块上报开关（<code>ISevVarReportSink</code>）；模块端按同一引用计数时机调用该入口</td></tr>
+</table>
+
+<h3>③ 未确认项——已确认</h3>
+<table>
+<tr><th>原未确认项</th><th>结论</th><th>证据</th></tr>
+<tr><td>AddVar 错误码顺序</td><td>先查重（重名返回 <code>IMVS_EC_PARAM</code>），再分配（失败 <code>IMVS_EC_OUTOFMEMORY</code>），成功后写表并编号</td><td>E3 :1737-1812</td></tr>
+<tr><td>变量条数上限</td><td><code>AddVar</code> 无条数上限判断，只有重名校验；原生串表中也搜不到「最多」类提示</td><td>E3 :1726-1812；<code>search_strings "最多"</code> 空</td></tr>
+<tr><td>组合变量 SubIOInfo 建立路径</td><td>子项存于 <code>stVarValue.pIoValue</code>（<code>obj+0x470</code>），数量为 <code>stVarValue.nValueNum</code>（<code>obj+0x450</code>），每项 <code>IMVS_SUB_VALUE</code> 304 字节；读通道 <code>VarSubIO-&lt;名&gt;</code>，非组合变量时返回 <code>IMVS_EC_DATA_ERROR</code></td><td>E2 :497-596（0x448/0x450/0x470）</td></tr>
+<tr><td><code>VarValue-null-&lt;名&gt;</code> 的生成与消费</td><td>不是持久化参数，而是 GetParam 读取时现场合成；消费方按指针解引用取值</td><td>E2 :824-953</td></tr>
+</table>
+
+<h3>④ 与原厂差异——处理结论</h3>
+<table>
+<tr><th>差异</th><th>处理</th><th>理由</th></tr>
+<tr><td>不生成 <code>VarValue-null-&lt;名&gt;</code>（值是指针）</td><td><span class="tag-wait">保持不实现</span>，并补注释说明</td><td>指针指向原生内存，托管进程内无意义；全树 grep：<code>GetVar*Value</code> 零调用方，值读取已由 <code>IVarModule</code> 提供同一份表数据。若将来接入调用方，应改走 <code>IVarModule</code>，不做指针块</td></tr>
+<tr><td>组合变量子项（<code>VarSubIO-</code>）</td><td><span class="tag-wait">未做</span></td><td>本方变量模型是「一名一字符串」，没有多值/子项存储；变量窗口与 XAML 也无组合变量的创建与编辑入口（grep <code>Combination</code>/<code>SubIOInfo</code> 在 GlobalUI 下为空），当前不可达</td></tr>
+<tr><td>数组变量（<code>stVarValue.nValueNum &gt; 1</code>）</td><td><span class="tag-wait">未做</span></td><td>同上：<code>AddVar</code> 本身只传 <code>chszValue</code>，数组值只能经指针通道写回，依赖多值模型</td></tr>
+<tr><td>分组重复名/空名</td><td>本方去重并忽略空名</td><td>原厂 <code>AddGroup</code> 直接追加（允许重复、允许空串）。本方分组清单是界面下拉数据源，重复项无意义；记录为有意差异</td></tr>
+</table>
+
+<h2>五、本次代码改动</h2>
+<table>
+<tr><th>文件</th><th>改动</th></tr>
+<tr><td><code>framework/SunEyeVision.PlatformSDKCS/Sev.PlatformSDKCS/SevPlatformHostBackend.cs</code></td><td>后端契约新增 <code>TryFillModuleListByType</code> / <code>TryFillGlobalModuleList</code> / <code>GetContainerRelateModuleInfo</code> / <code>AddContainerRelateModule</code> / <code>SetVarReportState</code></td></tr>
+<tr><td><code>framework/SunEyeVision.PlatformSDKCS/Sev.PlatformSDKCS/NativeMethods.cs</code></td><td>四个原生入口由抛 <code>NotImplementedException</code> 改为转发后端</td></tr>
+<tr><td><code>framework/SunEyeVision.PlatformSDKCS/Sev.PlatformSDKCS/GlobalModuleManager.cs</code></td><td><code>ByValArray</code> 字段先分配再 <code>StructureToPtr</code>（null 数组无法按 <code>SizeConst</code> 封送）</td></tr>
+<tr><td><code>framework/SunEyeVision.Core/Sev.Core/SevCorePlatformBackend.cs</code></td><td>五个后端实现 + <code>ISevVarReportSink</code> 契约 + 全局模块判定（类型 3–7）+ 关联模块查找（类型 25/26）+ 区间内空闲 ID 分配</td></tr>
+<tr><td><code>framework/SunEyeVision.Core/Sev.Core/SevModuleSet.cs</code></td><td><code>AddOrGetLocalVariableModule</code> 命中已存在模块时直接复用；新模块显式加入容器 <code>Modules</code></td></tr>
+<tr><td><code>framework/SunEyeVision.Core/Sev.Core/SevSolution.cs</code></td><td>方案级全局变量模块类型由 25 改为 5（<code>IMVS_MODULE_TYPE_GLOBAL_VARIABLE</code>）</td></tr>
+<tr><td><code>framework/SunEyeVision.XmlParser/Apps.XmlParser.Variable/SevGlobalVariableModule.cs</code></td><td>实现 <code>ISevVarReportSink</code>；上报开关按原厂 0↔1 时机下发；<code>DeleteVar</code>/<code>ModifyVar</code> 名不存在改 <code>IMVS_EC_DYNAMICIO_PARAM_NOT_FOUND</code>；<code>ReNameGroup</code> 改 <code>IMVS_EC_DATA_ERROR</code>；分组命令去掉原厂没有的空值校验</td></tr>
+<tr><td><code>framework/SunEyeVision.XmlParser/Apps.XmlParser.Variable/VariableManager.cs</code></td><td><code>GetVarValue</code> 前缀补注释：读通道是原厂 GetParam 现场合成，本方改走 <code>IVarModule</code></td></tr>
+</table>
+
+<h2>六、验证状态（三分）</h2>
+<table>
+<tr><th>项</th><th>状态</th><th>说明</th></tr>
+<tr><td>Core / XmlParser / PlatformSDKCS / Host 构建</td><td class="tag-ok">已通过</td><td>四个项目 <code>-c Release --no-restore</code> 均 0 错误（Host 28 个既有警告不变）</td></tr>
+<tr><td>全量 <code>SunEyeVision.slnx -c Release</code></td><td class="tag-wait">待跑</td><td>见第七节步骤</td></tr>
+<tr><td>局部变量窗口（流程/组）可打开、与全局变量互不串表</td><td class="tag-wait">未验（待人工）</td><td>本轮未启动程序</td></tr>
+<tr><td>局部变量模块随方案保存/重开后仍在</td><td class="tag-wait">未验（待人工）</td><td>依赖「显式加入容器清单」这一改动</td></tr>
+<tr><td>通信/光源/枚举数据页的类型下拉不再抛异常</td><td class="tag-wait">未验（待人工）</td><td>本方暂无这些全局模块，列表为空</td></tr>
+<tr><td>流程导入结束回调不再因 <code>GetAllGlobalModule</code> 抛异常</td><td class="tag-wait">未验（待人工）</td><td>原抛 <code>NotImplementedException</code></td></tr>
+<tr><td><code>VarValue-null-</code> 指针读通道</td><td class="tag-no">不做</td><td>见第四节 ④</td></tr>
+<tr><td>组合变量 / 数组变量</td><td class="tag-no">未做</td><td>缺多值存储模型，当前无入口可达</td></tr>
+</table>
+
+<h2>七、人工验收项</h2>
+<ol>
+<li>打开方案 → 右键流程（或组）→「变量设置/局部变量」：窗口应正常打开，列表为空但可新增变量；此前该入口拿到的是 null。</li>
+<li>在流程局部变量里新增一个 int 变量 → 关闭窗口 → 再次打开：变量仍在（说明模块被复用而不是重建）。</li>
+<li>保存方案 → 关闭 → 重开：局部变量仍在，且与方案级全局变量窗口互不可见。</li>
+<li>打开任一含「通信设置 / 光源 / 枚举数据」参数页的工具（若有）：不应弹出 <code>NotImplementedException</code> 相关异常。</li>
+<li>菜单「导入流程」：应能正常完成（此前结束回调里 <code>GetAllGlobalModule</code> 会抛异常）。</li>
+</ol>
+
+<div class="note">本轮仍未启动程序、未做桌面自动化；以上验收项按第 7 节交人工执行。构建证据见第六节。</div>
+
+</body>
+</html>

@@ -1,0 +1,15 @@
+feat(globalvariable): 打通局部变量模块并补齐三个原生入口
+
+取证（GlobalVariableModule.dll sha256 e2997c67…c6c5a，GetParam FUN_18001c5a0 / SetParam FUN_18001f8c0）：
+- 读参数 VarCount/GlobalValueList/VarGroupInfo/GlobalScipt-/VarValue-(1176B)/VarIOValue-(56B)/VarSubIO-(304B×n) 均为读取时现场合成，值字段是原生指针；
+- AddVar 先查重（重名 IMVS_EC_PARAM）再分配（失败 IMVS_EC_OUTOFMEMORY）；DeleteVar/ModifyVar 名不存在返回 IMVS_EC_DYNAMICIO_PARAM_NOT_FOUND；ReNameGroup 段数不足或旧组不存在返回 IMVS_EC_DATA_ERROR；原生无变量条数上限判断。
+
+实施：
+- 局部变量模块：新增 GetContainerRelateModuleInfo/AddContainerRelateModule 后端，按容器类型在 24000–25999（流程）/31000–33999（组）取空闲 ID；命中已存在模块时复用同一实例并显式加入容器 Modules，避免重建清空变量表。
+- 三个原生入口：IMVS_GetModuleListByType（按 IMVS_MODULE_TYPE 筛选）、IMVS_GetAllGlobalModule（类型 3–7）、IMVS_SetVarReportState（落到模块上报开关）由抛未实现改为转发后端；GlobalModuleManager 的 ByValArray 先分配再 StructureToPtr。
+- 命令错误码对齐；分组命令去掉原厂没有的空值校验。
+- 方案级全局变量模块类型 25 → 5（IMVS_MODULE_TYPE_GLOBAL_VARIABLE，[UserVar] 路径解析按 5 查找）。
+
+未做（如实登记）：VarValue-null- 指针读通道（托管进程内无意义，15 个 GetVar*Value 全树零调用方，值读取走 IVarModule）；组合变量子项与数组变量（缺多值存储模型，窗口无创建入口）；流程通信关联模块 26（ID 分配规则在服务端，无区间证据）。
+
+构建：Core / XmlParser / PlatformSDKCS / Host 单项目 0 错误；SunEyeVision.slnx -c Release 0 错误（19 个既有警告）。本轮未启动程序，人工验收项见 docs/collaboration/acceptance/全局变量窗口-遗留取证与批量迁移-20261203-165829.html 第七节。

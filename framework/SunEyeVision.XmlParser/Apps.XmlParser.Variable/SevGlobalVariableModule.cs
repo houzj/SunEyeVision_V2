@@ -30,12 +30,16 @@ namespace SunEyeVision.XmlParser.Variable;
 ///             GlobalScipt-&lt;名&gt;(:1771，&gt;256 字节)
 ///   派生读参数：VarCount(:1026) / VarGroupInfo(:1551) / GlobalValueList(:1030) / GlobalScipt-&lt;名&gt;(:1753)
 ///
-/// 与原厂实现的一处差异：原厂 <c>VarValue-null-&lt;名&gt;</c> 参数里放的是指向原生值的指针，
-/// 供 <see cref="VariableManager.GetVarIntValue"/> 等按指针读回；本产品没有原生进程，
-/// 这些读值入口改由 <see cref="IVarModule"/> 从本类变量表直接返回（同一份值，不复制数据），
-/// 不再生成带指针的参数块。
+/// 与原厂实现的差异：原厂模块的 <c>GetParam</c> 在读取时现场合成读参数
+/// （<c>GlobalVariableModule.dll</c> sha256 <c>e2997c67…</c>，<c>FUN_18001c5a0</c>）：
+/// <c>VarValue-&lt;模块ID|"null"&gt;-&lt;名&gt;</c> 返回整条 <c>IMVS_VARIABLE</c>（1176 字节）、
+/// <c>VarIOValue-</c>/<c>VarSubValue-</c> 返回 <c>IMVS_VARIABLE_VALUE</c>（56 字节）、
+/// <c>VarSubIO-&lt;名&gt;</c> 返回 <c>IMVS_SUB_VALUE[]</c>（每项 304 字节）；
+/// 这些块里的值是指向原生内存的指针，只有原生进程才有意义。
+/// 本产品没有原生进程，读值改由 <see cref="IVarModule"/> 从本类变量表直接返回（同一份值，不复制数据），
+/// 因此不生成带指针的读参数块。
 /// </summary>
-public sealed class SevGlobalVariableModule : SevModule, IVarModule
+public sealed class SevGlobalVariableModule : SevModule, IVarModule, ISevVarReportSink
 {
 	/// <summary>方案级全局变量模块 ID（<c>ToolControl.xaml.cs:72</c> <c>globalVarID = 13000</c>）。</summary>
 	public const uint GlobalVariableModuleId = 13000u;
@@ -114,6 +118,9 @@ public sealed class SevGlobalVariableModule : SevModule, IVarModule
 	private bool syncing;
 
 	private int reportUseCount;
+
+	/// <summary>值上报开关：由平台入口 <c>IMVS_SetVarReportState</c> 设置（原厂该状态在服务端）。</summary>
+	private bool reportEnabled;
 
 	private event EventHandler varValueReport;
 
@@ -523,7 +530,8 @@ public sealed class SevGlobalVariableModule : SevModule, IVarModule
 			VariableEntry entry = FindEntry(name);
 			if (entry == null)
 			{
-				throw new SevCoreException(ImvsSdkDefine.IMVS_EC_PARAM);
+				// 原厂 SetParam「ModifyVar」名不存在返回该码（见 <c>SetParam</c> 伪代码 :1976）。
+				throw new SevCoreException(ImvsSdkDefine.IMVS_EC_DYNAMICIO_PARAM_NOT_FOUND);
 			}
 			string changeValue = StringUtil.UTF8GetString(modify.chszChangeValue);
 			switch (modify.enumAction)
@@ -657,20 +665,16 @@ public sealed class SevGlobalVariableModule : SevModule, IVarModule
 		}
 	}
 
-	/// <summary>删除变量（VariableManager.cs:1019）。</summary>
+	/// <summary>删除变量（VariableManager.cs:1019；原厂 SetParam「DeleteVar」名不存在返回 <c>IMVS_EC_DYNAMICIO_PARAM_NOT_FOUND</c>）。</summary>
 	private void HandleDeleteVar(string name)
 	{
-		if (string.IsNullOrEmpty(name))
-		{
-			throw new SevCoreException(ImvsSdkDefine.IMVS_EC_PARAM);
-		}
 		lock (gate)
 		{
 			EnsureLoaded();
 			VariableEntry entry = FindEntry(name);
 			if (entry == null)
 			{
-				throw new SevCoreException(ImvsSdkDefine.IMVS_EC_PARAM);
+				throw new SevCoreException(ImvsSdkDefine.IMVS_EC_DYNAMICIO_PARAM_NOT_FOUND);
 			}
 			entries.Remove(entry);
 			for (int i = 0; i < entries.Count; i++)
@@ -709,13 +713,9 @@ public sealed class SevGlobalVariableModule : SevModule, IVarModule
 		}
 	}
 
-	/// <summary>新增分组（VariableManager.cs:1642）。</summary>
+	/// <summary>新增分组（VariableManager.cs:1642）。原厂只是把分组名追加进清单，不做空值校验。</summary>
 	private void HandleAddGroup(string groupName)
 	{
-		if (string.IsNullOrEmpty(groupName))
-		{
-			throw new SevCoreException(ImvsSdkDefine.IMVS_EC_PARAM);
-		}
 		lock (gate)
 		{
 			EnsureLoaded();
@@ -727,10 +727,6 @@ public sealed class SevGlobalVariableModule : SevModule, IVarModule
 	/// <summary>删除分组（VariableManager.cs:1651）。分组内变量由界面先删除，这里只处理分组清单。</summary>
 	private void HandleDeleteGroup(string groupName)
 	{
-		if (string.IsNullOrEmpty(groupName))
-		{
-			throw new SevCoreException(ImvsSdkDefine.IMVS_EC_PARAM);
-		}
 		lock (gate)
 		{
 			EnsureLoaded();
@@ -739,13 +735,16 @@ public sealed class SevGlobalVariableModule : SevModule, IVarModule
 		}
 	}
 
-	/// <summary>分组改名，值为 "旧名\v新名"（VariableManager.cs:1660）。</summary>
+	/// <summary>
+	/// 分组改名，值为 "旧名\v新名"（VariableManager.cs:1660）。
+	/// 原厂 SetParam「ReNameGroup」在分段不足或旧组不存在时返回 <c>IMVS_EC_DATA_ERROR</c>。
+	/// </summary>
 	private void HandleRenameGroup(string value)
 	{
 		string[] parts = (value ?? string.Empty).Split('\v');
 		if (parts.Length != 2 || string.IsNullOrEmpty(parts[0]) || string.IsNullOrEmpty(parts[1]))
 		{
-			throw new SevCoreException(ImvsSdkDefine.IMVS_EC_PARAM);
+			throw new SevCoreException(ImvsSdkDefine.IMVS_EC_DATA_ERROR);
 		}
 		lock (gate)
 		{
@@ -753,7 +752,7 @@ public sealed class SevGlobalVariableModule : SevModule, IVarModule
 			int index = groups.IndexOf(parts[0]);
 			if (index < 0)
 			{
-				throw new SevCoreException(ImvsSdkDefine.IMVS_EC_PARAM);
+				throw new SevCoreException(ImvsSdkDefine.IMVS_EC_DATA_ERROR);
 			}
 			groups[index] = parts[1];
 			foreach (VariableEntry entry in entries)
@@ -770,10 +769,6 @@ public sealed class SevGlobalVariableModule : SevModule, IVarModule
 	/// <summary>重置分组清单（VariableManager.SetDefaultGroupInfo:1669）。</summary>
 	private void HandleInitGroupInfo(string groupName)
 	{
-		if (string.IsNullOrEmpty(groupName))
-		{
-			throw new SevCoreException(ImvsSdkDefine.IMVS_EC_PARAM);
-		}
 		lock (gate)
 		{
 			EnsureLoaded();
@@ -977,7 +972,7 @@ public sealed class SevGlobalVariableModule : SevModule, IVarModule
 	/// </summary>
 	private void NotifyValueReport(VariableEntry entry)
 	{
-		if (reportUseCount <= 0 || varValueReport == null)
+		if (!reportEnabled || varValueReport == null)
 		{
 			return;
 		}
@@ -1074,12 +1069,48 @@ public sealed class SevGlobalVariableModule : SevModule, IVarModule
 	{
 		set
 		{
-			// 原厂在首个订阅者到来/离开时调用 SetVarReportState(ID, 1/0) 让原生模块开始/停止上报；
-			// 本产品没有原生模块，只维护订阅计数（IVarModule 的语义即“有几个订阅者”）。
+			// 与原厂一致（GlobalVariableModuleCs.VarValueReportEnable）：首个订阅者到来时打开上报，
+			// 最后一个离开时关闭；开关本身由平台入口 IMVS_SetVarReportState 落到模块上。
+			bool enable = false;
+			bool disable = false;
 			lock (gate)
 			{
-				reportUseCount = value ? reportUseCount + 1 : Math.Max(0, reportUseCount - 1);
+				if (value)
+				{
+					if (reportUseCount == 0)
+					{
+						enable = true;
+					}
+					reportUseCount++;
+				}
+				else if (reportUseCount != 0)
+				{
+					reportUseCount--;
+					if (reportUseCount == 0)
+					{
+						disable = true;
+					}
+				}
 			}
+			if (enable)
+			{
+				ServerSDKManager.serverSDKManager.mModuleManager.SetVarReportState(ID, 1);
+			}
+			else if (disable)
+			{
+				ServerSDKManager.serverSDKManager.mModuleManager.SetVarReportState(ID, 0);
+			}
+		}
+	}
+
+	/// <summary>
+	/// 值上报开关（原厂由服务端持有，经 <c>IMVS_SetVarReportState</c> 设置）。
+	/// </summary>
+	void ISevVarReportSink.SetVarReportState(bool enabled)
+	{
+		lock (gate)
+		{
+			reportEnabled = enabled;
 		}
 	}
 

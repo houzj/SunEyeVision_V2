@@ -43,6 +43,37 @@ public interface ISevPlatformHostBackend
 	/// <summary>填充流程下的模块列表（IMVS_MODULE_INFO_LIST）。</summary>
 	bool TryFillModuleList(uint processId, IntPtr buffer);
 
+	/// <summary>
+	/// 按模块类型填充模块基础信息列表（原厂 <c>IMVS_GetModuleListByType</c>，列表结构 <c>IMVS_MODULE_BASIC_INFO_LIST</c>）。
+	/// 返回 false 表示对象图不可用（由 seam 显式报错），模块类型的真实状态为空集合而不是伪造项。
+	/// </summary>
+	bool TryFillModuleListByType(uint moduleType, IntPtr buffer);
+
+	/// <summary>
+	/// 填充全局模块列表（原厂 <c>IMVS_GetAllGlobalModule</c>，列表结构 <c>IMVS_MODULE_INFO_LIST</c>）。
+	/// 全局模块按模块类型 3–7 判定（通信/队列/变量/相机/光源，见 <c>ImvsSdkDefine.IMVS_MODULE_TYPE</c>）。
+	/// </summary>
+	bool TryFillGlobalModuleList(IntPtr buffer);
+
+	/// <summary>
+	/// 取容器的关联模块（原厂 <c>IMVS_GetContainerRelateModuleInfo</c>）：
+	/// 成功回填 <c>nRelateModuleId</c> / <c>strRelateModuleName</c> 并返回 0；
+	/// 没有关联模块时返回 <see cref="ImvsSdkDefine.IMVS_EC_MODULE_NOT_FOUND"/>（原厂同码）。
+	/// </summary>
+	int GetContainerRelateModuleInfo(ref ImvsSdkDefine.IMVS_CONTAINER_RELATE_MODULE_INFO info);
+
+	/// <summary>
+	/// 为容器创建关联模块（原厂 <c>IMVS_AddContainerRelateModule</c>）；已存在时回填同一个模块。
+	/// </summary>
+	int AddContainerRelateModule(ref ImvsSdkDefine.IMVS_CONTAINER_RELATE_MODULE_INFO info);
+
+	/// <summary>
+	/// 设置变量模块的值上报开关（原厂 <c>IMVS_SetVarReportState</c>，1=上报、0=停止）。
+	/// 目标模块不存在返回 <see cref="ImvsSdkDefine.IMVS_EC_MODULE_NOT_FOUND"/>，
+	/// 目标模块不是变量模块返回 <see cref="ImvsSdkDefine.IMVS_EC_MODULE_PARAM_NOT_SUPPORT"/>。
+	/// </summary>
+	int SetVarReportState(uint moduleId, int state);
+
 	/// <summary>填充对象的第一层节点树（IMVS_NODE_TREE_INFO）。</summary>
 	bool TryFillFirstLayerTree(uint objectId, uint objectType, IntPtr buffer);
 

@@ -2200,14 +2200,16 @@ public class SevSolution : SevModuleSet, ISevSolution, IChildren, IZoomIndex, IS
 		{
 			return exist;
 		}
-		// 类型值 25 与局部变量模块一致（SevModuleSet.AddOrGetLocalVariableModule:1541 nRelateModuleType = 25，
-		// 同方法 :1559 建模块时 nModuleType = 25）；全局/局部变量模块共用同一类型判定。
+		// 方案级全局变量模块的类型是「全局变量」（ImvsSdkDefine.IMVS_MODULE_TYPE_GLOBAL_VARIABLE = 5）：
+		// 原厂 [UserVar] 路径解析按 ModuleType == 5 找方案级变量模块（本文件 GetSelfExternNode 同判据），
+		// 绑定入口接受 5 或 25（SevModuleExtern.SetLinkWithVar）；局部变量模块才是 25
+		// （SevModuleSet.AddOrGetLocalVariableModule:1541/1559）。
 		ImvsSdkDefine.IMVS_MODULE_INFO info = new ImvsSdkDefine.IMVS_MODULE_INFO
 		{
 			nNodeID = GlobalVariableModuleId,
 			strModuleName = SunEyeVision.PlatformSDKCS.StringUtil.UTF8GetFixLenBytes("GlobalVariableModule", 64),
 			strDisplayName = SunEyeVision.PlatformSDKCS.StringUtil.UTF8GetFixLenBytes(AppLocalizationService.GetLang("GlobalVariableModule"), 256),
-			nModuleType = 25u,
+			nModuleType = 5u,
 			strModuleGUID = new byte[256],
 			nReserved = new uint[4]
 		};

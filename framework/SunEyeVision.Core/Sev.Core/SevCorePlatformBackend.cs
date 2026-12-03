@@ -9,6 +9,19 @@ using SunEyeVision.Utility;
 namespace SunEyeVision.Core;
 
 /// <summary>
+/// 变量模块的值上报开关。
+///
+/// 原厂该状态由服务端持有（<c>ModuleManager.SetVarReportState</c> → <c>IMVS_SetVarReportState</c>，
+/// 见 <c>GlobalVariableModuleCs</c> 的 <c>VarValueReportEnable</c>：首个订阅者到来时传 1、最后一个离开时传 0）；
+/// 本产品没有服务端，状态挂在模块自身，seam 经本接口下发。
+/// </summary>
+public interface ISevVarReportSink
+{
+	/// <summary>打开/关闭值上报。</summary>
+	void SetVarReportState(bool enabled);
+}
+
+/// <summary>
 /// 平台查询的本地对象图实现。
 ///
 /// 原厂这些查询由原生平台回答；本产品不跑原生服务端，改为直接读 <see cref="SevSolution"/> 对象图：
@@ -70,6 +83,175 @@ internal sealed class SevCorePlatformBackend : ISevPlatformHostBackend
 		}
 		Marshal.StructureToPtr(info, buffer, false);
 		return true;
+	}
+
+	/// <summary>
+	/// 按模块类型筛选模块（原厂 <c>IMVS_GetModuleListByType</c>）。
+	/// 类型值取 <c>ImvsSdkDefine.IMVS_MODULE_TYPE</c>（3=通信、4=队列/枚举数据、7=光源等）；
+	/// 该类型没有模块时返回 0 项，而不是拿别的类型顶替。
+	/// </summary>
+	public bool TryFillModuleListByType(uint moduleType, IntPtr buffer)
+	{
+		if (buffer == IntPtr.Zero)
+		{
+			return false;
+		}
+		SevSolution solution = SevSolution.Instance;
+		if (solution?.AllModules == null)
+		{
+			return false;
+		}
+		List<SevModule> modules = solution.AllModules.Values
+			.Where((SevModule p) => p != null && ((ISevModule)p).ModuleType == moduleType)
+			.OrderBy((SevModule p) => p.ID)
+			.Take(MaxNodeCount)
+			.ToList();
+		ImvsSdkDefine.IMVS_MODULE_BASIC_INFO_LIST list = new ImvsSdkDefine.IMVS_MODULE_BASIC_INFO_LIST
+		{
+			nNum = (uint)modules.Count,
+			astModuleInfo = new ImvsSdkDefine.IMVS_MODULE_BASIC_INFO[MaxNodeCount],
+			nReserved = new uint[4]
+		};
+		for (int i = 0; i < modules.Count; i++)
+		{
+			list.astModuleInfo[i] = new ImvsSdkDefine.IMVS_MODULE_BASIC_INFO
+			{
+				nModuleID = modules[i].ID,
+				strDisplayName = Utf8Fix(modules[i].Name, 256),
+				strModuleName = Utf8Fix(((ISevModule)modules[i]).ModuleTypeName, 64),
+				nReserved = new uint[16]
+			};
+		}
+		Marshal.StructureToPtr(list, buffer, false);
+		return true;
+	}
+
+	/// <summary>
+	/// 全局模块清单（原厂 <c>IMVS_GetAllGlobalModule</c>）：模块类型 3–7 即
+	/// 通信 / 队列 / 变量 / 相机 / 光源（<c>ImvsSdkDefine.IMVS_MODULE_TYPE</c>）。
+	/// </summary>
+	public bool TryFillGlobalModuleList(IntPtr buffer)
+	{
+		if (buffer == IntPtr.Zero)
+		{
+			return false;
+		}
+		SevSolution solution = SevSolution.Instance;
+		if (solution?.AllModules == null)
+		{
+			return false;
+		}
+		List<SevModule> modules = solution.AllModules.Values
+			.Where(IsGlobalModule)
+			.OrderBy((SevModule p) => p.ID)
+			.Take(MaxNodeCount)
+			.ToList();
+		ImvsSdkDefine.IMVS_MODULE_INFO_LIST list = new ImvsSdkDefine.IMVS_MODULE_INFO_LIST
+		{
+			nNum = (uint)modules.Count,
+			astModuleInfo = new ImvsSdkDefine.IMVS_MODULE_INFO[MaxNodeCount],
+			nReserved = new uint[4]
+		};
+		for (int i = 0; i < modules.Count; i++)
+		{
+			list.astModuleInfo[i] = MakeModuleInfo(modules[i]);
+		}
+		Marshal.StructureToPtr(list, buffer, false);
+		return true;
+	}
+
+	/// <summary>
+	/// 取容器的关联模块（原厂 <c>IMVS_GetContainerRelateModuleInfo</c>）。
+	/// 关联模块按 <c>nModuleType</c> 认定：局部变量 = 25、流程通信 = 26（<c>ImvsSdkDefine.MODULE_TYPE_*</c>）。
+	/// </summary>
+	public int GetContainerRelateModuleInfo(ref ImvsSdkDefine.IMVS_CONTAINER_RELATE_MODULE_INFO info)
+	{
+		SevModuleSet set = FindModuleSet(info.nContainerModuleId);
+		if (set == null)
+		{
+			return ImvsSdkDefine.IMVS_EC_MODULE_NOT_FOUND;
+		}
+		SevModule relate = FindRelateModule(set, info.nRelateModuleType);
+		if (relate == null)
+		{
+			return ImvsSdkDefine.IMVS_EC_MODULE_NOT_FOUND;
+		}
+		info.nRelateModuleId = (int)relate.ID;
+		info.strRelateModuleName = Utf8Fix(relate.Name, 256);
+		return 0;
+	}
+
+	/// <summary>
+	/// 为容器创建关联模块（原厂 <c>IMVS_AddContainerRelateModule</c>）。
+	/// ID 只有局部变量模块有原厂区间常量可依：流程 24000–25999、组 31000–33999
+	/// （<c>ImvsSdkDefine.MODULE_MIN_ID_PROC_LOCAL_VARIABLE</c> / <c>MODULE_MIN_ID_GROUP_LOCAL_VARIABLE</c>）。
+	/// 其它关联类型没有区间证据，如实返回「无关联模块」，不臆造 ID。
+	/// </summary>
+	public int AddContainerRelateModule(ref ImvsSdkDefine.IMVS_CONTAINER_RELATE_MODULE_INFO info)
+	{
+		if (GetContainerRelateModuleInfo(ref info) == 0)
+		{
+			return 0;
+		}
+		if (info.nRelateModuleType != ImvsSdkDefine.MODULE_TYPE_LOCAL_VARIABLE)
+		{
+			return ImvsSdkDefine.IMVS_EC_MODULE_NOT_FOUND;
+		}
+		SevModuleSet set = FindModuleSet(info.nContainerModuleId);
+		if (set == null)
+		{
+			return ImvsSdkDefine.IMVS_EC_MODULE_NOT_FOUND;
+		}
+		uint minId;
+		uint maxId;
+		if (set is ISevProcedure)
+		{
+			minId = ImvsSdkDefine.MODULE_MIN_ID_PROC_LOCAL_VARIABLE;
+			maxId = ImvsSdkDefine.MODULE_MAX_ID_PROC_LOCAL_VARIABLE;
+		}
+		else if (set is ISevGroup)
+		{
+			minId = (uint)ImvsSdkDefine.MODULE_MIN_ID_GROUP_LOCAL_VARIABLE;
+			maxId = (uint)ImvsSdkDefine.MODULE_MAX_ID_GROUP_LOCAL_VARIABLE;
+		}
+		else
+		{
+			return ImvsSdkDefine.IMVS_EC_MODULE_NOT_FOUND;
+		}
+		SevSolution solution = SevSolution.Instance;
+		if (solution?.AllModules == null)
+		{
+			return ImvsSdkDefine.IMVS_EC_MODULE_NOT_FOUND;
+		}
+		for (uint id = minId; id <= maxId; id++)
+		{
+			if (solution.AllModules.ContainsKey(id))
+			{
+				continue;
+			}
+			info.nRelateModuleId = (int)id;
+			info.strRelateModuleName = Utf8Fix(
+				SunEyeVision.PlatformSDKCS.StringUtil.UTF8GetString(info.strRelateModuleDefaultName), 256);
+			return 0;
+		}
+		// 区间内已无空闲 ID（原厂由服务端分配，分配失败按内存不足上报）。
+		return ImvsSdkDefine.IMVS_EC_OUTOFMEMORY;
+	}
+
+	/// <summary>设置变量模块的值上报开关（原厂 <c>IMVS_SetVarReportState</c>）。</summary>
+	public int SetVarReportState(uint moduleId, int state)
+	{
+		SevModule module = FindModule(moduleId);
+		if (module == null)
+		{
+			return ImvsSdkDefine.IMVS_EC_MODULE_NOT_FOUND;
+		}
+		if (!(module is ISevVarReportSink sink))
+		{
+			return ImvsSdkDefine.IMVS_EC_MODULE_PARAM_NOT_SUPPORT;
+		}
+		sink.SetVarReportState(state != 0);
+		return 0;
 	}
 
 	public IList<SevModuleIoPort> GetModuleIoPorts(uint moduleId, int ioClass)
@@ -545,8 +727,37 @@ internal sealed class SevCorePlatformBackend : ISevPlatformHostBackend
 		return result;
 	}
 
-	private static ImvsSdkDefine.IMVS_MODULE_INFO MakeModuleInfo(ISevModule module)
+	/// <summary>全局模块判定：模块类型 3–7（通信 / 队列 / 变量 / 相机 / 光源）。</summary>
+	private static bool IsGlobalModule(SevModule module)
 	{
+		if (module == null)
+		{
+			return false;
+		}
+		uint type = ((ISevModule)module).ModuleType;
+		return type >= (uint)ImvsSdkDefine.IMVS_MODULE_TYPE.IMVS_ENUM_MODULE_TYPE_GLOBAL_COMMUNICATION
+			&& type <= (uint)ImvsSdkDefine.IMVS_MODULE_TYPE.IMVS_ENUM_MODULE_TYPE_GLOBAL_LIGHT;
+	}
+
+	/// <summary>容器的关联模块：按模块类型（局部变量 25 / 流程通信 26）在直属子模块里找。</summary>
+	private static SevModule FindRelateModule(SevModuleSet set, int relateModuleType)
+	{
+		if (relateModuleType != ImvsSdkDefine.MODULE_TYPE_LOCAL_VARIABLE
+			&& relateModuleType != ImvsSdkDefine.MODULE_TYPE_PROCEDURE_COMMUNICAT)
+		{
+			return null;
+		}
+		foreach (SevModule child in ChildrenOf(set))
+		{
+			if (((ISevModule)child).ModuleType == (uint)relateModuleType)
+			{
+				return child;
+			}
+		}
+		return null;
+	}
+
+	private static ImvsSdkDefine.IMVS_MODULE_INFO MakeModuleInfo(ISevModule module)	{
 		SevModule sevModule = module as SevModule;
 		return new ImvsSdkDefine.IMVS_MODULE_INFO
 		{

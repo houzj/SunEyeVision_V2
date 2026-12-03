@@ -1557,14 +1557,30 @@ public abstract class SevModuleSet : SevModule, ISevModuleSet, ISevFrameBase, IP
 			throw new SevCoreException(num);
 		case 0:
 		{
+			uint relateModuleId = (uint)pstRelateModuleInfo.nRelateModuleId;
+			// 原厂模块状态在服务端，客户端随时可以新建一个包装对象；本产品的对象就是状态本体，
+			// 方案里已经存在同一 ID 的局部变量模块时必须直接复用，重建会把已装载的变量表覆盖成空表。
+			SevSolution solution = SevSolution.Instance;
+			SevModule exist = null;
+			if (solution?.AllModules != null)
+			{
+				solution.AllModules.TryGetValue(relateModuleId, out exist);
+			}
+			if (exist != null)
+			{
+				return exist;
+			}
 			SevModule sevModule = CreateModuleToolRe("GlobalVariableModule", new ImvsSdkDefine.IMVS_MODULE_INFO
 			{
-				nNodeID = (uint)pstRelateModuleInfo.nRelateModuleId,
+				nNodeID = relateModuleId,
 				strModuleName = SunEyeVision.PlatformSDKCS.StringUtil.UTF8GetFixLenBytes("LocalVariableModule", 64),
 				strDisplayName = SunEyeVision.PlatformSDKCS.StringUtil.UTF8GetFixLenBytes(AppLocalizationService.GetLang(SunEyeVision.PlatformSDKCS.StringUtil.UTF8GetString(pstRelateModuleInfo.strRelateModuleName)), 256),
 				nModuleType = 25u
 			});
 			sevModule.Parent = this;
+			// 原厂由服务端把模块挂到容器的模块清单里；本产品的容器清单在内存中，必须显式加入，
+			// 否则方案保存时遍历不到这个局部变量模块。
+			((IChildren)this).Children.Add(sevModule);
 			if (this is ISevProcedure)
 			{
 				sevModule.StrModuleName = "ProcessLocalVariableModule";

@@ -181,6 +181,12 @@ public class VariableManager
 
 	private static List<string> VarSupportIO = null;
 
+	/// <summary>
+	/// 原厂读值参数前缀：模块 GetParam 现场合成整条 <c>IMVS_VARIABLE</c>，值字段是指向原生内存的指针
+	/// （<c>GlobalVariableModule.dll</c> 的 <c>FUN_18001c5a0</c>）。
+	/// 本产品没有原生进程，下面的 <c>GetVar*Value</c> 因此读不到参数块；这些入口当前在全仓没有调用方，
+	/// 需要读值时请走模块的 <see cref="SunEyeVision.Controls.Interface.IVarModule"/>（同一份变量表）。
+	/// </summary>
 	private const string GetVarValue = "VarValue-null-";
 
 	private string strDefaultGroupName => AppLocalizationService.GetLang("Lang_VarGroup") + "0";

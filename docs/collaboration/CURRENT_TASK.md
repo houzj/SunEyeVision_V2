@@ -1,5 +1,18 @@
 > 任务清单已于 2026-12-01 重整到 [`TASK_BOARD.md`](TASK_BOARD.md)：本文件只保留当前批次摘要，完整任务（含编号、依赖、验收口径）在任务板维护。
 
+**2026-12-03 C 线（`feature/parallel-dev`）：全局变量窗口遗留项取证 + 批量迁移（局部变量模块 / 三个原生入口 / 命令错误码）**：
+
+- 证据文档：`docs/collaboration/acceptance/全局变量窗口-遗留取证与批量迁移-20261203-165829.html`（E1–E8；原生 `GlobalVariableModule.dll` sha256 `e2997c67…c6c5a`，Ghidra 12.1.4；`FUN_18001c5a0`=GetParam、`FUN_18001f8c0`=SetParam）。
+- 取证结论（已证实）：`VarCount`/`GlobalValueList`/`VarGroupInfo`/`GlobalScipt-<名>`/`VarValue-<模块ID|"null">-<名>`(1176B)/`VarIOValue-`/`VarSubValue-`(56B)/`VarSubIO-<名>`(304B×n) 全部是 GetParam **读取时现场合成**；`AddVar` 先查重（重名 `IMVS_EC_PARAM`）再分配（失败 `IMVS_EC_OUTOFMEMORY`）；`DeleteVar`/`ModifyVar` 名不存在返回 `IMVS_EC_DYNAMICIO_PARAM_NOT_FOUND`；`ReNameGroup` 段数不足或旧组不存在返回 `IMVS_EC_DATA_ERROR`；原生无「变量条数上限」判断。
+- 改动（构建通过）：
+  1. 局部变量模块打通：`ISevPlatformHostBackend` 新增 `GetContainerRelateModuleInfo`/`AddContainerRelateModule`，`SevCorePlatformBackend` 按容器类型在 24000–25999（流程）/31000–33999（组）取空闲 ID；`SevModuleSet.AddOrGetLocalVariableModule` 命中已存在模块时**直接复用同一实例**并显式加入容器 `Modules`（本产品对象即状态本体，重建会清空已装载变量表）。
+  2. 三个原生入口：`IMVS_GetModuleListByType`（按 `IMVS_MODULE_TYPE` 筛选）、`IMVS_GetAllGlobalModule`（类型 3–7）、`IMVS_SetVarReportState`（→ 模块上报开关），seam 转发后端。
+  3. 命令错误码对齐：`DeleteVar`/`ModifyVar` 名不存在 → `IMVS_EC_DYNAMICIO_PARAM_NOT_FOUND`；`ReNameGroup` → `IMVS_EC_DATA_ERROR`；分组命令去掉原厂没有的空值校验；`GlobalModuleManager` 的 `ByValArray` 先分配再 `StructureToPtr`。
+  4. 方案级全局变量模块类型 25 → **5**（`IMVS_MODULE_TYPE_GLOBAL_VARIABLE`；`[UserVar]` 路径解析按 5 查找，绑定入口接受 5/25）。
+- 未做（如实登记）：`VarValue-null-` 指针读通道（托管进程内无意义；全树 grep 该 15 个 `GetVar*Value` 零调用方，值读取走 `IVarModule`）；组合变量子项与数组变量（缺多值存储模型，变量窗口无创建入口）；流程通信关联模块 26（ID 分配规则在服务端，无区间证据，仍返回「无关联模块」）。
+- 构建：Core / XmlParser / PlatformSDKCS / Host 单项目 0 错误；`dotnet build SunEyeVision.slnx -c Release`（含还原）0 错误（19 个既有警告，均在未改动的 `FeatureMatchUI` 与 NU1701）。
+- 未验证：本轮**未启动程序**。人工验收项见证据文档第七节（局部变量窗口可开、保存重开后仍在、类型下拉不再抛异常、流程导入不再抛异常）。
+
 **2026-12-03 C 线（`feature/parallel-dev`）：全局变量窗口生态链取证 + 内置全局变量模块批 1–4**：
 
 - 证据与方案：`docs/collaboration/acceptance/全局变量窗口-原厂证据与批量迁移方案-20261203-154425.html`（E1–E22；原生 `GlobalVariableModule.dll` sha256 `e2997c67…c6c5a`，Ghidra 12.1.4；托管原件 `docs/07-工具逆向/decompiled/Managed/GlobalVariableModuleCs/GlobalVariableModuleCs.decompiled.cs`）。

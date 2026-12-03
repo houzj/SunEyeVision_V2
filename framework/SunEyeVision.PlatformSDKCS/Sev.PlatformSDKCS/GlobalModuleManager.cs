@@ -10,7 +10,12 @@ public class GlobalModuleManager
 	public ImvsSdkDefine.IMVS_MODULE_BASIC_INFO_LIST? GetModuleListByType(uint nModuleType)
 	{
 		int num = -536870657;
-		ImvsSdkDefine.IMVS_MODULE_BASIC_INFO_LIST structure = default;
+		// ByValArray 字段必须先分配再 StructureToPtr：null 数组无法按 SizeConst 固定长度封送。
+		ImvsSdkDefine.IMVS_MODULE_BASIC_INFO_LIST structure = new ImvsSdkDefine.IMVS_MODULE_BASIC_INFO_LIST
+		{
+			astModuleInfo = new ImvsSdkDefine.IMVS_MODULE_BASIC_INFO[ImvsSdkDefine.IMVS_MAX_MODULE_NUM],
+			nReserved = new uint[4]
+		};
 		IntPtr intPtr = Marshal.AllocHGlobal(Marshal.SizeOf(structure));
 		Marshal.StructureToPtr(structure, intPtr, fDeleteOld: false);
 		if (intPtr != IntPtr.Zero)
@@ -102,7 +107,11 @@ public class GlobalModuleManager
 	public ImvsSdkDefine.IMVS_MODULE_INFO_LIST? GetAllGlobalModule()
 	{
 		int num = -536870657;
-		ImvsSdkDefine.IMVS_MODULE_INFO_LIST structure = default;
+		ImvsSdkDefine.IMVS_MODULE_INFO_LIST structure = new ImvsSdkDefine.IMVS_MODULE_INFO_LIST
+		{
+			astModuleInfo = new ImvsSdkDefine.IMVS_MODULE_INFO[ImvsSdkDefine.IMVS_MAX_MODULE_NUM],
+			nReserved = new uint[4]
+		};
 		IntPtr intPtr = Marshal.AllocHGlobal(Marshal.SizeOf(typeof(ImvsSdkDefine.IMVS_MODULE_INFO_LIST)));
 		num = ServerSDKAPI.IMVS_GetAllGlobalModule(CSevObjectBase.mhandle, intPtr);
 		if (num != 0)

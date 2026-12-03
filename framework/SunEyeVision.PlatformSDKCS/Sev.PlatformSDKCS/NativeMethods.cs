@@ -129,7 +129,18 @@ internal static class NativeMethods
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
 	public static int IMVS_GetModuleListByType(IntPtr handle, uint nModuleType, IntPtr pstModuleInfoList)
 	{
-		throw new NotImplementedException("原生入口 IMVS_GetModuleListByType 尚未托管实现");
+		// 原厂由服务端按模块类型（ImvsSdkDefine.IMVS_MODULE_TYPE）筛出模块清单。
+		// 本产品按同一类型值在对象图里筛选；该类型没有模块时为 0 项（真实结果），不伪造。
+		ISevPlatformHostBackend backend = SevPlatformHostBackend.Current;
+		if (backend == null)
+		{
+			throw new NotImplementedException("IMVS_GetModuleListByType：没有可用的对象图后端");
+		}
+		if (!backend.TryFillModuleListByType(nModuleType, pstModuleInfoList))
+		{
+			throw new NotImplementedException("IMVS_GetModuleListByType：对象图不可用（方案未建立）");
+		}
+		return SevPlatformHost.Ok;
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
@@ -914,7 +925,18 @@ internal static class NativeMethods
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
 	public static int IMVS_GetAllGlobalModule(IntPtr handle, IntPtr pstModuleInfoList)
 	{
-		throw new NotImplementedException("原生入口 IMVS_GetAllGlobalModule 尚未托管实现");
+		// 原厂由服务端返回全局模块清单（SevSolution.LoadGlobleModules 据此回填方案级模块）。
+		// 本产品按模块类型 3–7 在对象图里筛选（通信/队列/变量/相机/光源）。
+		ISevPlatformHostBackend backend = SevPlatformHostBackend.Current;
+		if (backend == null)
+		{
+			throw new NotImplementedException("IMVS_GetAllGlobalModule：没有可用的对象图后端");
+		}
+		if (!backend.TryFillGlobalModuleList(pstModuleInfoList))
+		{
+			throw new NotImplementedException("IMVS_GetAllGlobalModule：对象图不可用（方案未建立）");
+		}
+		return SevPlatformHost.Ok;
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
@@ -1259,16 +1281,26 @@ internal static class NativeMethods
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
 	public static int IMVS_AddContainerRelateModule(IntPtr handle, ref ImvsSdkDefine.IMVS_CONTAINER_RELATE_MODULE_INFO pstRelateModuleInfo)
 	{
-		// 与查询保持同一语义：没有全局模块可关联，返回“无关联模块”，不伪造创建。
-		return -536870142;
+		// 原厂由服务端为容器（流程/组）分配一个关联模块（局部变量模块 nRelateModuleType=25）。
+		// 本产品在对象图里按同一关联类型查找，没有时在对应 ID 区间分配一个空闲 ID。
+		ISevPlatformHostBackend backend = SevPlatformHostBackend.Current;
+		if (backend == null)
+		{
+			throw new NotImplementedException("IMVS_AddContainerRelateModule：没有可用的对象图后端");
+		}
+		return backend.AddContainerRelateModule(ref pstRelateModuleInfo);
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
 	public static int IMVS_GetContainerRelateModuleInfo(IntPtr handle, ref ImvsSdkDefine.IMVS_CONTAINER_RELATE_MODULE_INFO pstRelateModuleInfo)
 	{
 		// 原厂语义：容器没有关联的全局模块时返回 -536870142，上层据此返回 null 并跳过。
-		// 本产品当前尚未接入全局模块（LocalVariableModule / ProcedureComm 等），如实返回“无关联模块”。
-		return -536870142;
+		ISevPlatformHostBackend backend = SevPlatformHostBackend.Current;
+		if (backend == null)
+		{
+			throw new NotImplementedException("IMVS_GetContainerRelateModuleInfo：没有可用的对象图后端");
+		}
+		return backend.GetContainerRelateModuleInfo(ref pstRelateModuleInfo);
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
@@ -1280,7 +1312,13 @@ internal static class NativeMethods
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
 	public static int IMVS_SetVarReportState(IntPtr handle, uint nModuleID, int nState)
 	{
-		throw new NotImplementedException("原生入口 IMVS_SetVarReportState 尚未托管实现");
+		// 原厂由服务端打开/关闭变量模块的值上报；本产品由变量模块自身的上报开关承载。
+		ISevPlatformHostBackend backend = SevPlatformHostBackend.Current;
+		if (backend == null)
+		{
+			throw new NotImplementedException("IMVS_SetVarReportState：没有可用的对象图后端");
+		}
+		return backend.SetVarReportState(nModuleID, nState);
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。

@@ -30,6 +30,14 @@ internal static class SevSolutionFileStore
 {
 	public const int SchemaVersion = 1;
 
+	/// <summary>
+	/// 早期方案文件没有产品版本字段时的声明版本。
+	/// 取值依据：打开方案的两处判据都把 <c>4.0.0</c> 当作"可接受的最低版本"
+	/// （<c>host/SunEyeVision.Host/Project/ProjectManager.cs:597</c>、<c>controls/.../ToolControl.xaml.cs:822</c>），
+	/// 因此旧文件声明为该版本既不误报"过旧"，也不假装是当前版本。
+	/// </summary>
+	public const string LegacyProductVersion = "V4.0.0";
+
 	private const string EntryName = "solution.json";
 
 	private static readonly JsonSerializerOptions JsonOptions = new JsonSerializerOptions
@@ -41,6 +49,9 @@ internal static class SevSolutionFileStore
 	internal sealed class SolutionFile
 	{
 		public int SchemaVersion { get; set; }
+
+		/// <summary>保存时写入的产品版本（形如 <c>V2.0.0</c>），供打开前做版本比对。</summary>
+		public string ProductVersion { get; set; }
 
 		public string SavedAt { get; set; }
 
@@ -72,6 +83,7 @@ internal static class SevSolutionFileStore
 		SolutionFile file = new SolutionFile
 		{
 			SchemaVersion = SchemaVersion,
+			ProductVersion = CurrentProductVersion(),
 			SavedAt = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss")
 		};
 		foreach (SevModule module in solution.Modules)
@@ -119,6 +131,7 @@ internal static class SevSolutionFileStore
 		SolutionFile file = new SolutionFile
 		{
 			SchemaVersion = SchemaVersion,
+			ProductVersion = CurrentProductVersion(),
 			SavedAt = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss")
 		};
 		foreach (SevModule module in modules)
@@ -157,6 +170,29 @@ internal static class SevSolutionFileStore
 			RestoreModule(procedure, node);
 		}
 		return true;
+	}
+
+	/// <summary>
+	/// 读方案文件记录的产品版本（原厂 <c>IMVS_GetSolutionVersion</c> 的数据来源）。
+	/// 返回 false 表示文件不是本产品格式（无法读取容器），调用方应给"文件不存在/格式不识别"。
+	/// </summary>
+	public static bool TryReadProductVersion(string path, out string targetVersion, out string currentVersion)
+	{
+		targetVersion = null;
+		currentVersion = CurrentProductVersion();
+		SolutionFile file = ReadFile(path);
+		if (file == null)
+		{
+			return false;
+		}
+		targetVersion = string.IsNullOrEmpty(file.ProductVersion) ? LegacyProductVersion : file.ProductVersion;
+		return true;
+	}
+
+	/// <summary>当前产品版本串（形如 <c>V2.0.0.0</c>），统一从版本真源读取，不在此处硬编码。</summary>
+	private static string CurrentProductVersion()
+	{
+		return "V" + SunEyeVision.Utility.AppVersionInfo.DisplayVersion;
 	}
 
 	/// <summary>只校验容器与版本（IMVS_CheckSolution 用）。</summary>

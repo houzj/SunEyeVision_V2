@@ -447,6 +447,12 @@ internal sealed class SevCorePlatformBackend : ISevPlatformHostBackend
 		return validFormat;
 	}
 
+	/// <summary>方案版本：读文件记录的产品版本与当前产品版本（原厂 IMVS_GetSolutionVersion）。</summary>
+	public bool TryGetSolutionVersion(string path, out string targetVersion, out string currentVersion)
+	{
+		return SevSolutionFileStore.TryReadProductVersion(path, out targetVersion, out currentVersion);
+	}
+
 	public bool TrySetModuleResultBuffer(bool enable, uint num)
 	{
 		SevSolution solution = SevSolution.Instance;

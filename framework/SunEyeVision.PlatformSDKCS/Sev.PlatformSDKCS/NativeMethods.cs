@@ -291,7 +291,19 @@ internal static class NativeMethods
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
 	public static int IMVS_GetSolutionVersion(IntPtr handle, [MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "SunEyeVision.PlatformSDKCS.UTF8Marshaler")] string strPath, string strPassWord, ref ImvsSdkDefine.IMVS_SOLUTION_VERSION_INFO pstSolutionVersionInfo)
 	{
-		throw new NotImplementedException("原生入口 IMVS_GetSolutionVersion 尚未托管实现");
+		ISevPlatformHostBackend backend = SevPlatformHostBackend.Current;
+		if (backend == null)
+		{
+			return SevPlatformHost.Retryable;
+		}
+		if (!backend.TryGetSolutionVersion(strPath, out string targetVersion, out string currentVersion))
+		{
+			return SevPlatformHost.ParamNotExist;
+		}
+		pstSolutionVersionInfo.strTargetSolutionInfo = targetVersion;
+		pstSolutionVersionInfo.strCurrentSolutionInfo = currentVersion;
+		pstSolutionVersionInfo.nReserved = new uint[4];
+		return SevPlatformHost.Ok;
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。

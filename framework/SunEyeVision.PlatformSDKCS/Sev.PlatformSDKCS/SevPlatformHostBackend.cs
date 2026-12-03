@@ -162,6 +162,12 @@ public interface ISevPlatformHostBackend
 	/// <summary>校验方案文件：是否本产品可识别、是否带密码。</summary>
 	bool TryValidateSolution(string path, out bool hasPassword, out bool validFormat);
 
+	/// <summary>
+	/// 读方案文件记录的产品版本与当前产品版本（原厂 <c>IMVS_GetSolutionVersion</c>）。
+	/// 返回 false 表示文件不是本产品可识别的容器。
+	/// </summary>
+	bool TryGetSolutionVersion(string path, out string targetVersion, out string currentVersion);
+
 	/// <summary>读对象数量上限（最大流程数、最大模块数），原厂按授权狗给出。</summary>
 	bool TryGetObjectLimits(out uint maxProcessNum, out uint maxModuleNum);
 

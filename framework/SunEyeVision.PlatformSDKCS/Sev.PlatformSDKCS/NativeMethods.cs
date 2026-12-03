@@ -1328,7 +1328,24 @@ internal static class NativeMethods
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
 	public static int IMVS_GetAllGlobalModule(IntPtr handle, IntPtr pstModuleInfoList)
 	{
-		throw new NotImplementedException("原生入口 IMVS_GetAllGlobalModule 尚未托管实现");
+				// 本产品尚未迁入全局变量/全局脚本模块（没有 override IsGlobalModu 的类型），如实返回空列表。
+		ISevPlatformHostBackend backend = SevPlatformHostBackend.Current;
+		if (backend == null)
+		{
+		    return SevPlatformHost.Retryable;
+		}
+		if (pstModuleInfoList == IntPtr.Zero)
+		{
+		    return SevPlatformHost.ParamNotExist;
+		}
+		ImvsSdkDefine.IMVS_MODULE_INFO_LIST list = new ImvsSdkDefine.IMVS_MODULE_INFO_LIST
+		{
+		    nNum = 0u,
+		    astModuleInfo = new ImvsSdkDefine.IMVS_MODULE_INFO[2064],
+		    nReserved = new uint[4]
+		};
+		Marshal.StructureToPtr(list, pstModuleInfoList, false);
+		return SevPlatformHost.Ok;
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。

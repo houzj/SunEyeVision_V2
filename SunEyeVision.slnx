@@ -54,6 +54,7 @@
     <Project Path="controls/SunEyeVision.GlobalScriptUI/SunEyeVision.GlobalScriptUI.csproj" />
     <Project Path="tools/SunEyeVision.Tool.ImageSource/SunEyeVision.Tool.ImageSource.csproj" />
     <Project Path="tools/SunEyeVision.Tool.ContourMatch/SunEyeVision.Tool.ContourMatch.csproj" />
+    <Project Path="tools/SunEyeVision.Tool.Binary/SunEyeVision.Tool.Binary.csproj" />
   </Folder>
 
   <Folder Name="/GateWay/">

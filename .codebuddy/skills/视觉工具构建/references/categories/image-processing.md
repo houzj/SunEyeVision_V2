@@ -1,34 +1,51 @@
 # 图像处理类分类卡（ImageProcessing，22 个模块）
 
-> 状态：**未开始**
-> 代表工具：二值化 `IMVSBinaryModu`（AlgorithmTab 678 行 / Algorithm 63 行）
+> 状态：**代表工具已落地**（构建 + L2 静态通过；实机未验）
+> 代表工具：二值化 `IMVSBinaryModu` → 本方 `Binary`
 
-## 1 证据
+## 1 证据与落点
 
-```
-C:\Program Files\VisionMaster4.4.0\Applications\Module(sp)\x64\ImageProcessing\IMVSBinaryModu\
-```
+| 项 | 位置 |
+|---|---|
+| 原厂模块 | `Module(sp)\x64\ImageProcessing\IMVSBinaryModu\`（AlgorithmTab 678 行 / Algorithm 63 行 / Display 137 行） |
+| 反编译参数类 | `docs/07-工具逆向/decompiled/Managed/Binary/Cs/IMVSBinaryModuCs/`（`ImageBinaryParam` / `ImageBinaryRoiManager` / `ImageBinaryResult`） |
+| 本方工具 | `tools/SunEyeVision.Tool.Binary/`（csproj + Module + Param + Algorithm） |
+| 本方声明包 | `modules/ImageProcessing/Binary/`（6 声明 + 3 图标） |
+| 差异清单 | `docs/collaboration/acceptance/二值化Binary工具迁移差异清单-20261203-133356.md` |
 
-## 2 已核实的结构
+## 2 已核实的结构（二值化实测）
 
 | 维度 | 事实 |
 |---|---|
 | 页签 | `Tab_Basic Params` / `Tab_Run Params` / `ResultShow`（3 个） |
-| 分组 | `Tab_ROI Area` / `Tab_Run Params` / `Tab_Image Display`（无 `Tab_Check Result`） |
-| 端口形态 | 单图像进（`InputImage.InImage`），输出图像 + 统计/区域（**待按 `<模块>.xml` 核实具体叶子名**） |
-| 参数形态 | 阈值区间（`*Bettween` 类元素）、枚举（`Enumeration` + `EnumEntrys`）、整数/浮点、布尔开关 |
+| 分组 | 基本页：`ImageSourceGroup` + `Tab_ROI Area`（`OutputMaskImageGroup`、`InputMaskImageGroup`、`RoiSelectGroup`、`ROISelecter RoiType`、`InheritWayGroup2`、`ExternROITypeGroup`、`AssistGroup`）；运行页：`Tab_Run Params`；结果页：`Tab_Image Display` |
+| 端口 | **输入 30 叶子**：`InputImage`(4)、`InputMask`(4)、`InputROI`(5，含嵌套 `ROI CenterPoint`)、`InputROIAnnulus`(6)、`Fixture*`(10)、`InputBlindPolygonString`；**输出 46 叶子**：`ModuRunTime/ModuStatus`、`OutputImage`(4)、`OutputMask`(4)、`ROI`(5)、`ROIsBox`(5，数组)、`ROIAnnulus`(6)、`ROIAnnuluss`(6，数组)、`BlindPolygon`(3+2)、`Output Position Correction Info`(10) |
+| 参数 | 15 项：`NonROIPrcType`、`BinaryType`、`CompareType`、`Low/HighThreshold`、`ThresholdOffset`、`KernelWidth/Height`、`GaussKernelSize`、`GaussSigma`、`SauvolaAdjustCoef/Range/SegType/WinWidth/WinHeight` |
+| 枚举 | `BinaryType`：Hard=1 / Mean=2 / Gaussian=3 / OTSU=4 / Sauvola=8；`CompareType`：`>=` / `<=` / `==` / `!=`；`NonROIPrcType`：Zero / Src；`SauvolaSegType`：Dark / Bright |
+| ROI 管理器 | `new RoiManager(param, "RoiType", "Full Box SectorRing Polygon Sector")`（四种形状，与反编译一致） |
+| 结果显示 | `Display.xml`：`InputImage`、`OutputImage`、`OutputMask`（image）、`ROI`（rect）、`ExternROI`（polygon）、`Fixtured/Unfixtured Point`、`Data Record`、`Annular`（annularsector） |
 
-## 3 实现要点（开工时按此顺序）
+## 3 实现要点（本类复制时照此）
 
-1. 先抄声明包：`<模块>.xml` / `Algorithm.xml` / `AlgorithmTab.xml` / `Display.xml` / `ToolItemInfo.xml`，
-   全部改名为 `<工具>`，`ModuleName` 同步。
-2. 参数类：有 ROI（检测区/屏蔽区）就照 `ContourMatchParam` 建 `RoiManager`；无 ROI 的（如 Resize）不建。
-3. 算法：HALCON 阈值/形态学算子按 `Algorithm.xml` 参数名映射；`*Bettween` 对应上下限。
-4. 结果：图像输出 + 区域输出；`Display.xml` 用 `image` 与 `region` 两类 `Object`。
+1. **声明包整包抄**：`<模块>.xml` / `Algorithm.xml` / `AlgorithmTab.xml` / `Display.xml` + `ToolItemInfo.xml`（补 `customInstanceFullName`）+ `Librarys.Config`（内容=工具 dll 名）+ 三图标。
+2. **参数类**：ROI 形状串必须与反编译一致；`EnsureEmptyExternRoi` 写 `[0][0]` 两字节头。
+3. **算法**：五种二值化分别映射 HALCON：
+   - 硬阈值 → `threshold` + 比较类型（`difference` 取反）
+   - 均值 → `mean_image` + `sub_image`(+128) + `threshold`
+   - 高斯 → `gauss_filter` + `threshold`
+   - OTSU → `binary_threshold("max_separability", dark/light)`
+   - Sauvola → `local_threshold("adapted", mask_size, dyn_range)`
+   - ROI 外处理：Zero = 黑底 + `paint_region(region,255)`；Src = 复制原图 + 区域内 255 + `difference(domain,region)` 涂 0
+4. **结果**：`OutImage/OutMask` 转回 `ImageData`（`GetImagePointer1` + `Marshal.Copy`，`DetailedPixelFormat=17301505`）；ROI 结果与 `ROIs*` 单元素数组一并发布。
+5. **未迁移输入**（扇环/屏蔽多边形/夹具）连接即抛 `NotSupportedException`，不静默忽略。
 
-## 4 陷阱
+## 4 陷阱（本类实测）
 
-跨类已知坑见 `08-pitfalls.md`（A 段证据与声明、B 段构建）。本节只记**本类实测**的新坑，未实施前为空。
+| 症状 | 根因 | 一次性查法 |
+|---|---|---|
+| 参数页画的检测区对执行不生效 | `RoiManager` 只有写入 API，执行侧只能读输入端口 | 查 `RoiManager` 成员（无 getter）；见 `08 A8` |
+| 参数页分组空白/整页失败 | `AlgorithmTab` 的 `LinkName` 在 `Modules/Group.xml` 缺失 | `grep -c "Name=\"<分组>\"" modules/Group.xml`；见 `08 A9` |
+| 新建工程首次 `--no-restore` 构建报 `NETSDK1004` | 新工程没有 `project.assets.json` | 首次构建不带 `--no-restore`；见 `08 B13` |
 
 ## 5 同类工具（22）
 
@@ -38,9 +55,19 @@ C:\Program Files\VisionMaster4.4.0\Applications\Module(sp)\x64\ImageProcessing\I
 `IMVSImageResizeModu`、`IMVSImageSharpnessModu`、`IMVSImgStitchCalibModu`、`IMVSInverseAffineTransformModu`、
 `IMVSMultiImageFusionModu`、`IMVSPolarUnwarpModu`、`IMVSRegionCopyModu`、`IMVSShadeCorrectModu`
 
-## 6 待回填（实施后补）
+## 6 复制差异项（下一个同类工具只改这些）
 
-- [ ] 二值化实际端口叶子名与结果对象
-- [ ] 阈值区间参数的真实默认值与单位
-- [ ] 与滤波/形态学的复用边界（哪些算子直接复用 Halcon）
-- [ ] 本类中"无 ROI"工具的最小声明清单
+| 项 | 二值化取值 | 同类工具要改的 |
+|---|---|---|
+| 参数集合 | 15 项阈值/核/枚举 | 换成该工具 `Algorithm.xml` 的参数 |
+| 算法 | 五种二值化 | 换成该工具的算子链 |
+| ROI 组 | 4 形状（Box/SectorRing/Polygon/Sector） | 按反编译 ROI 类型串 |
+| 结果对象 | image/rect/polygon/point/datarecord/annularsector | 按 `Display.xml` |
+| 端口 | 30 进 / 46 出 | 按 `<模块>.xml` |
+
+## 7 成熟度（二值化首轮）
+
+- `newPitfalls` = 3（ROI 读取缺口、Group.xml 链接缺失、新工程 restore）
+- `l0Hits` = 2（`ExternRoiType` 字节头、`customInstanceFullName` 构造函数签名）
+- `reworkCount` = 0
+- 未实机项：L3 全部（按约定由用户统一验证）

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ToolBoxItemData>
+  <name>Binary</name>
+  <priority>0</priority>
+  <toolTip>Binary</toolTip>
+  <helpUrl>GUID-DBCA7DED-F21F-44EB-BA0A-1D61CB7CDE45</helpUrl>
+  <customInstanceFullName>SunEyeVision.Tool.Binary.BinaryModule</customInstanceFullName>
+</ToolBoxItemData>

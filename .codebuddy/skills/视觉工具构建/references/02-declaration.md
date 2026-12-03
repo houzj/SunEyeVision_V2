@@ -13,7 +13,7 @@
 | `<工具>AlgorithmTab.xml` | `AlgorithmTabRoot` | 参数页页签/分组/控件/底栏按钮 |
 | `<工具>Display.xml` | `ParamRoot` | 结果树与图像叠加的呈现映射 |
 | `ToolItemInfo.xml` | `ToolBoxItemData` | 工具箱条目与实例化类型 |
-| `Librarys.Config` | — | 程序集加载配置（**冻结**，改前沟通） |
+| `Librarys.Config` | — | 模块级加载配置：内容为工具 dll 文件名（每行一个，如 `SunEyeVision.Tool.Binary.dll`）；**宿主目录**的同名文件才是冻结文件，改前沟通 |
 
 图标：`<工具>_NormalLogo.png`、`<工具>_StateLogo.png`、`<工具>ImageEnable.png`（节点与工具箱）。
 

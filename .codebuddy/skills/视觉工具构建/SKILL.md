@@ -59,7 +59,7 @@ S7 静态验收 + 回填  → L2 六项核对（06）；分类卡与框架能力
 
 | 分类 | 代表工具 | 卡 | 状态 |
 |---|---|---|---|
-| 图像处理 | 二值化 | [image-processing](references/categories/image-processing.md) | 未开始 |
+| 图像处理 | 二值化 | [image-processing](references/categories/image-processing.md) | 已落地（构建 + L2 通过，实机未验） |
 | 区域/Blob | Blob 分析 | [blob-region](references/categories/blob-region.md) | 未开始 |
 | 卡尺查找 | 直线查找 | [caliper-find](references/categories/caliper-find.md) | 未开始 |
 | 匹配 | 轮廓匹配 | [match](references/categories/match.md) | 已打通执行链（实机未验） |

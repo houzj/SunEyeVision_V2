@@ -37,7 +37,7 @@ dotnet build tools/SunEyeVision.Tool.<工具>/SunEyeVision.Tool.<工具>.csproj 
 |---|---|---|---|
 | 1 | 参数名 | 代码里 `Params["X"]` 的每个 X 在 `Algorithm.xml` 或 `AlgorithmTab.xml` 存在 | 参数页改的值算法读不到 |
 | 2 | 端口名 | 代码里 `Inputs["P"]`/`Outputs["P"]`/`Children["C"]` 在 `<工具>.xml` 存在 | 取值/发布抛错或空 |
-| 3 | 显示映射 | `Display.xml` 每个 `Mapping` 是输出叶子名 | 结果图不显示 |
+| 3 | 显示映射 | `Display.xml` 的单值 `Mapping` 是输出叶子名（排除输入端口映射如 `InImage`，排除 `Tips` 的逗号列表） | 结果图不显示 |
 | 4 | 实例化 | `ToolItemInfo.customInstanceFullName` 指向真实类型且构造函数为 `(object, string)` | 拖拽节点创建失败 |
 | 5 | 声明齐全 | 六个文件 + 3 个图标存在 | 工具不出现/参数页空 |
 | 6 | 污染 | 包目录只有工具 dll + 声明与图标 | 加载冲突 |

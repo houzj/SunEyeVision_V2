@@ -17,6 +17,8 @@
 | A5 | 工具不进工具箱 | 缺 `ToolItemInfo.xml`，或声明包没进 `Modules/<分类>/<工具>/` | `ls modules/<分类>/<工具>/ToolItemInfo.xml`；`ls artifacts/Release/SunEyeVision.Host/Modules/<分类>/<工具>/` | 00-tool-anatomy §4 |
 | A6 | 拖出节点时报创建失败 | `customInstanceFullName` 写错，或构造函数签名不是 `(object, string)` | `ActivatorWrap.CreateInstance` 传的是 `new object[2]{param, Name}`；核对类型全名与 ctor | `ToolBoxItemData.cs:286` |
 | A7 | 端口取不到值/发布抛错 | 端口名或子项名与 `<工具>.xml` 不一致（大小写、层级） | `Inputs["…"].Children["…"]` 与声明逐层对照 | 03-params-io §4/§5 |
+| A8 | 参数页画的 ROI 对执行不生效 | `RoiManager` 只有写入 API；执行只读输入端口 | 查 `RoiManager` 有无读取成员；确认 `ExecuteModule` 的 ROI 来源（当前所有工具都取端口） | 二值化实施发现 |
+| A9 | 参数页某分组空白/整页失败 | `AlgorithmTab.xml` 的 `LinkName` 在 `Modules/Group.xml` 里没有同名分组 | `grep -c "Name=\"<分组>\"" modules/Group.xml`；缺则不复制该 LinkName 或补 Group.xml | 二值化实施发现 |
 
 ## B 工程与构建
 
@@ -34,6 +36,7 @@
 | B10 | 类型进不了 `TypeTable`、节点被当未登记类型丢弃 | `ActivatorWrap` 按 `Librarys.Config` 里的 `.exe` 加载，但 .NET 下是原生 apphost | 查 `LoadAssembly` 是否做 `.exe`→`.dll` 解析 | 同上 |
 | B11 | 构建报 `MSB3027/MSB3021` 文件锁 | 构建与测试并发争用同一 `Release/` 载荷 | 串行执行；不要一边 test 一边 build | rule-024 §4 |
 | B12 | 大批用例同时红（`Payload SHA mismatch`） | 源码已改但载荷未重建 | 先 `-t:Rebuild`，再只重跑受影响套件 | rule-024 §5 |
+| B13 | 新建工程首次构建报 `NETSDK1004`（找不到 `project.assets.json`） | 新工程尚未还原就用 `--no-restore` | 首次构建去掉 `--no-restore`；之后可加回 | 二值化实施发现 |
 
 ## C 执行与结果
 

@@ -9,7 +9,7 @@
 
 | # | 分类（原厂目录） | 模块数 | 代表工具 | 证据规模 | 卡 | 状态 |
 |---|---|---|---|---|---|---|
-| 1 | ImageProcessing 图像处理 | 22 | 二值化 `IMVSBinaryModu` | 678 / 63 | [image-processing](image-processing.md) | 未开始 |
+| 1 | ImageProcessing 图像处理 | 22 | 二值化 `IMVSBinaryModu` | 678 / 63 | [image-processing](image-processing.md) | 已落地（构建 + L2，实机未验） |
 | 2 | Location·区域/Blob | — | Blob 分析 `IMVSBlobFindModu` | 2733 / 435 | [blob-region](blob-region.md) | 未开始 |
 | 3 | Location·卡尺查找 | — | 直线查找 `IMVSLineFindModu` | 624 / 102 | [caliper-find](caliper-find.md) | 未开始 |
 | 4 | Location·匹配 | — | 轮廓匹配 `IMVSContourMatchModu` | 1397 / 227 | [match](match.md) | **已打通执行链**（模型持久化未做） |

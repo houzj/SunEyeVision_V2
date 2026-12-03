@@ -3,7 +3,7 @@
   <FrameworkElement.Resources>
     <ResourceDictionary>
       <ResourceDictionary.MergedDictionaries>
-        <ResourceDictionary Source="/VM.PcUI;component/ListView/SliderArrangeDictionary.xaml" />
+        <ResourceDictionary Source="/SunEyeVision.PcUi;component/SevPcUI.ListView/SliderArrangeDictionary.xaml" />
         <x:StaticExtension Member="Color:ColorThemesResourceDictionary.Instance" />
       </ResourceDictionary.MergedDictionaries>
       <Style x:Key="HorizontalSliderDownThumbKStyle" TargetType="{x:Type Thumb}">

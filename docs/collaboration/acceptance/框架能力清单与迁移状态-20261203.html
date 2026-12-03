@@ -130,5 +130,17 @@ code{background:#f3f5f7;padding:1px 4px;border-radius:3px;font-size:12px}
 <tr><td>4</td><td>缓存交换与实例序号</td><td>切节点/执行后对比下拉与结果树</td><td>S3/F5</td></tr>
 <tr><td>5</td><td>全屏 ROI 态</td><td>原厂成对截图（选中/开窗/关窗）</td><td>N10</td></tr>
 </table>
+
+<h2>12 证据不足项：取证方式与第一批静态结论（2026-12-03）</h2>
+<p>分组：<b>静态可定</b>（反编译/迁移件即可定机制）→ 按代码行号定稿；<b>运行期可定</b>（需一次实机执行 + 日志/Frida）；<b>需原厂场景</b>（缺失方案，如 NG/子程序）。</p>
+<table>
+<tr><th>项</th><th>类型</th><th>第一批结论（静态）</th></tr>
+<tr><td>R1 / R2 选中与切换</td><td>静态已定机制</td><td>顺序：<code>ModuleSourceChanged</code> → 装饰器 <code>DeInit</code>（<code>ModuleDisplayDecorator:1168-1180</code>：扩展服务 DeInit、<code>DeInitImageList</code>、<code>renderDataCenter.DeInit()</code> 清 6 个 store）→ <code>Init</code>（<code>:1220</code> 起：<code>renderDataCenter.Init()</code> → <code>RefreshImageList</code> → <code>RefreshShapeList</code>）。行为一致性待运行期</td></tr>
+<tr><td>R4 / R6 / B-012 卡住</td><td>静态已定根因</td><td><code>RenderDataCenter.Exchange</code>（<code>:238-248</code>）会 <code>while (Object.GetDataSendFinishState(procID, executeCount)) Thread.Sleep(3);</code> 忙等；该标志由 <code>numStoreForSent/numStoreForReceived</code> 环形数组比对（<code>Object.cs:147-160</code>），**依赖执行计数与接收配对**。本方执行计数自增但接收侧未配对时，会一直忙等 → UI 蒙版卡住</td></tr>
+<tr><td>R8 删除后清理</td><td>静态已定机制</td><td><code>DeleteItemCommandExecute</code>（<code>SevModuleBaseDecorator:864-895</code>）：取 <code>SevSolution[FullPath+".[Display]"]</code> → 逐个 <code>RemoveOutputFilter</code> → <code>CheckAndClearDisplayObjectFromParent</code> → 重连前后驱 → <code>Dispose</code>。结果区是否残留待运行期截图</td></tr>
+<tr><td>E15 / R11 缓存与结果树</td><td>静态已定机制</td><td><code>BeforeExchange</code> 置 <code>NeedFixed/NeedFixedSpare</code>；<code>Exchange</code> 交换 buffer 后清标志；<code>DeInit</code> 全清。结果树历史由 <code>RecordExecution</code> 驱动（<code>SevModule:3897</code>，上限 500）</td></tr>
+<tr><td>S2 撤销（删除/参数）</td><td>静态已定</td><td>撤销依赖 <code>SevModule.Export()</code> → <code>IMVS_GetModuleExportData</code>（未实现）与 <code>ImportModule</code>（要求 <code>&lt;名&gt;Cs.dll</code>）→ 现状<b>删除不可撤销</b></td></tr>
+<tr><td>E10 NG / E8 子程序 / T7 订阅</td><td>需原厂场景</td><td>缺“失败节点带下游”“子程序调用”“订阅条件”三类方案，暂无法定稿</td></tr>
+</table>
 </body>
 </html>

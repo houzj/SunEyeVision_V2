@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>节点运行服务语义契约（第一版）-20261203</title>
+<style>
+body{font-family:"Microsoft YaHei",sans-serif;max-width:1100px;margin:24px auto;line-height:1.6;color:#222}
+h1{font-size:22px;border-bottom:2px solid #d9dee5;padding-bottom:8px}
+h2{font-size:17px;margin-top:26px;color:#1f4e79}
+table{border-collapse:collapse;width:100%;margin:10px 0 18px;font-size:13px}
+th,td{border:1px solid #ccd4dd;padding:6px 8px;vertical-align:top}
+th{background:#eef3f8;text-align:left}
+code{background:#f3f5f7;padding:1px 4px;border-radius:3px;font-size:12px}
+.tag{display:inline-block;padding:1px 6px;border-radius:3px;font-size:12px}
+.ok{background:#e6f4ea;color:#1e6b34}.q{background:#fff4e5;color:#8a5a00}.gap{background:#fdecea;color:#a12622}
+.note{background:#f7f9fb;border-left:3px solid #7aa7d9;padding:10px 12px;margin:12px 0}
+</style>
+</head>
+<body>
+<h1>节点运行服务语义契约（第一版）</h1>
+<p>记录时间：2026-12-03 ｜ 依据：<code>ProcessManager.cs</code>、<code>ImvsSdkDefine.cs</code>（PlatformSDK 契约，非推测） ｜ 状态：语义层已定，顺序/并行等待反编译</p>
+
+<div class="note">
+本文件只写<b>接口契约能确定</b>的语义（方法、参数、状态机、数据结构、等待方式）。
+<b>不写</b>没有证据的东西：模块执行顺序、是否并行、失败后是否继续——这些列为“待反编译/实机确认”。
+</div>
+
+<h2>1 执行命令语义（ProcessManager）</h2>
+<table>
+<tr><th>方法</th><th>底层入口</th><th>语义</th></tr>
+<tr><td><code>SyncExecuteOnce(processId, command, bIsWait, bIsRespondToUI)</code><br><code>ProcessManager.cs:277</code></td>
+<td><code>IMVS_ExecuteOnce_V30</code></td>
+<td>先置 <code>mProcessRunFlag[proc-10000]=false</code> → 发命令 → <code>bIsWait</code> 时 <code>SyncWaitor.PrecisionWait</code> 阻塞到该流程回到空闲（见 §3）</td></tr>
+<tr><td><code>SyncExecuteOnceEX(processId, command, ref executeCount, …)</code><br><code>:337</code></td>
+<td><code>IMVS_PF_ExecuteOnceEX_V30</code></td>
+<td>同单次执行，带回本次执行计数 <code>nExecuteCount</code></td></tr>
+<tr><td><code>ExecuteOnce(processId)</code><br><code>:379</code></td>
+<td><code>IMVS_ExecuteOnce_V30</code></td>
+<td>只发命令、不等待（异步发起）</td></tr>
+<tr><td><code>ContinousRunStart(processId)</code><br><code>:389</code></td>
+<td><code>IMVS_ContinousRunStart_V30</code></td>
+<td>启动连续运行；间隔由 <code>SetContinousRunInterval(processId, ms)</code> 设置（<code>:417</code>，底层 <code>IMVS_SetContinousRunInterval_V30</code>）</td></tr>
+<tr><td><code>StopExecute(processId)</code><br><code>:411</code></td>
+<td><code>IMVS_StopExecute_V30(..., 3)</code></td>
+<td>停止连续运行（第三参数为等待秒数，日志中 <code>SetContinueExecuteTimeGap</code> 默认 100）</td></tr>
+<tr><td><code>RefreshUIStopExecute</code><br><code>:400</code></td>
+<td>同上（后台线程 + 等待）</td>
+<td>UI 侧停止：后台执行 Stop 并等其完成，避免界面卡住</td></tr>
+</table>
+
+<h2>2 执行状态机（已由结构字段确定）</h2>
+<table>
+<tr><th>状态</th><th>值</th><th>语义与触发</th></tr>
+<tr><td>空闲</td><td><code>nWorkStatus = 0</code></td><td>流程本次执行结束（成功或失败）→ 回调里置 <code>mProcessRunFlag=true</code> 释放等待，并记录 <code>nIsExecuteNormal</code></td></tr>
+<tr><td>忙碌</td><td><code>1</code></td><td>执行中；连续运行时持续处于该态</td></tr>
+<tr><td>停止</td><td><code>2</code></td><td>连续运行被停止后上报</td></tr>
+</table>
+<p>证据：<code>ImvsSdkDefine.cs:713-731</code>（<code>nWorkStatus</code> 注释“0是空闲，1是忙碌，2是停止”）；
+<code>ProcessManager.cs:630-650</code>（收到 0 时置运行标志并回调 <code>OnWorkStatusCallBack</code>）。</p>
+
+<h2>3 状态回调载荷</h2>
+<table>
+<tr><th>结构</th><th>关键字段</th><th>用途</th></tr>
+<tr><td><code>IMVS_MODULE_WORK_STAUS</code></td><td><code>nWorkStatus</code>、<code>nProcessID</code>、<code>nExecuteCount</code>、<code>nIsExecuteNormal</code>、<code>fProcessTime</code>、<code>strReCommand</code></td><td>流程级工作状态；同步执行等待、P2P 命令路由</td></tr>
+<tr><td><code>IMVS_REPORT_MODULE_STATUS_INFO_LIST</code></td><td>每模块：<code>nModuleID</code>、<code>nModuProcessStatus</code>、<code>nModuleStatus</code>、<code>fModuleTime</code>、<code>fAlgorithmTime</code>、<code>bIsSelfRun</code></td><td>模块级状态（节点状态条/耗时）</td></tr>
+<tr><td><code>IMVS_MODULE_RESULT_INFO_LIST_EX_Data</code></td><td><code>nStatus</code>、<code>nErrorCode</code>、<code>nCycleID</code>、<code>nModuleID</code>、<code>bIsSelfExecute</code>、<code>nExecuteCount</code>、<code>nResultNum</code>、<code>pInfo</code></td><td>模块结果：端口值、耗时、自执行标记</td></tr>
+<tr><td><code>IMVS_MODULE_RESULT_INFO_EX_Data</code></td><td><code>nValueStatus</code>、<code>strParamName</code>、<code>nParamType</code>、<code>pIntValue/pFloatValue/pStringValue/pImageValue</code></td><td>单个输出项</td></tr>
+</table>
+
+<h2>4 可以确定的设计含义</h2>
+<ol>
+<li><b>单次执行是“发命令 + 等空闲”</b>：等待由状态回调释放，不是轮询 UI；我们的托管执行器必须复刻这个“回调释放等待”的模型。</li>
+<li><b>执行计数属于流程</b>：<code>nExecuteCount</code> 随状态/结果回传；渲染缓存（<code>RenderDataCenter.BeforeExchange/Exchange</code>）依赖它配对。</li>
+<li><b>连续运行 = 服务端循环 + 间隔</b>：UI 只负责 Start/Stop 与间隔，不能在托管侧自建 while 循环抢状态。</li>
+<li><b>停止有等待窗口</b>：<code>StopExecute</code> 传 3（秒），UI 用 <code>RefreshUIStopExecute</code> 后台等待。</li>
+<li><b>自执行标记 <code>bIsSelfExecute</code></b>：区分“本次是模块自执行”还是流程执行，渲染只对自执行结果做交换（见 <code>ModuleResultView.OnModuleCallBackArrived</code>）。</li>
+</ol>
+
+<h2>5 未确认（不在本文件下结论）</h2>
+<table>
+<tr><th>#</th><th>问题</th><th>取证方式</th></tr>
+<tr><td>U1</td><td>流程内模块的执行顺序（集合顺序？依赖顺序？）</td><td>反编译 <code>CProcedureMngForSp::ExecuteOnce</code>/<code>FilterNodeManagerForSP::SPExecuteOnce</code>（进行中）+ 原厂实机日志</td></tr>
+<tr><td>U2</td><td>是否并行执行（分支/多输入）</td><td>同上</td></tr>
+<tr><td>U3</td><td>某模块失败后后续是否继续、如何上报</td><td>同上 + NG 场景实机</td></tr>
+<tr><td>U4</td><td>结果订阅（<code>SubscribeResult</code>）在什么条件下回传</td><td><code>VmModule.cs:1841</code> 调用链 + 实机</td></tr>
+<tr><td>U5</td><td>连续运行间隔单位与最小值</td><td><code>IMVS_SetContinousRunInterval_V30</code> 参数 + 实机</td></tr>
+</table>
+</body>
+</html>

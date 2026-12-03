@@ -199,7 +199,8 @@ internal static class NativeMethods
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
 	public static int IMVS_SyncSelfExecuteOneModule(IntPtr handle, uint nModuleId)
 	{
-		throw new NotImplementedException("原生入口 IMVS_SyncSelfExecuteOneModule 尚未托管实现");
+		// 与 IMVS_SelfExecuteOneModule 同一语义：本产品模块执行是同步的，调用返回即已执行完。
+		return SevPlatformHost.ExecuteModule(nModuleId);
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
@@ -498,7 +499,8 @@ internal static class NativeMethods
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
 	public static int IMVS_SetServerReadyEvent(IntPtr handle)
 	{
-		throw new NotImplementedException("原生入口 IMVS_SetServerReadyEvent 尚未托管实现");
+		// 单进程形态没有独立服务端，「服务端就绪」在引擎初始化完成时即成立，这里只确认后端可用。
+		return SevPlatformHostBackend.Current != null ? SevPlatformHost.Ok : SevPlatformHost.Retryable;
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
@@ -716,7 +718,8 @@ internal static class NativeMethods
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
 	public static int IMVS_NotifyLoadSolutionEnd(IntPtr handle, uint nClientType, int nErrorCode)
 	{
-		throw new NotImplementedException("原生入口 IMVS_NotifyLoadSolutionEnd 尚未托管实现");
+		// 通知类入口：原厂客户端用它告知服务端「我已加载完」，本产品同进程加载，加载返回即完成。
+		return SevPlatformHost.Ok;
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。

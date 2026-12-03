@@ -1,5 +1,18 @@
 > 任务清单已于 2026-12-01 重整到 [`TASK_BOARD.md`](TASK_BOARD.md)：本文件只保留当前批次摘要，完整任务（含编号、依赖、验收口径）在任务板维护。
 
+**2026-12-04 平台三服务形态批次（服务端+日志+看护+客户端+启动拉起，已闭环交付）**：
+
+- 服务端 `SunEyeVision.PlatformService`：36 条命令（JSON 协议 + `nCmd` 校验 + 结果推送），承载真实引擎与真实工具模块；4 条明确不支持（`AddRelatedModule`/`ResetRelatedModule`/`AddLoop`/`GetBinaryDataLen`，原因见对照表）
+- 客户端 `SunEyeVision.PlatformClient`：连接器 + 7 个后端方法转发 + 8 套自检（selftest/suite/protocol/regression/reconnect/negative/determinism/launch）
+- 日志服务 `SunEyeVision.LogService`：UDP syslog、50MB 轮转、级别过滤、install/uninstall
+- 看护 `SunEyeVision.Watchdog`：单实例、托盘、状态检测、dump 记录、接管/退出
+- 启动拉起：`PlatformServiceLauncher`（Utility）按原厂 `StartServerByExe` 语义（0=系统服务 / 1=exe 拉起），宿主 `StartApp` 最早处调用
+- 测试：**80 条自动化全绿**（命令 71 + 日志 6 + 看护 3）；未做项单列在方案 §6.3
+- 关键修复（均由测试暴露）：旧明文方案读取、端口声明 `ParamRoot` 解析、`Modules` 目录部署、结果通知早退、删除释放崩溃、看护 `Win32Exception`、`ActivatorWrap` 异常吞没
+- 文档：`acceptance/平台三服务取证-*.html`、`acceptance/入口到命令对照表-*.html`、`01-方案设计/2026/12/04/平台三服务单批落地方案与测试清单-*.html`（含 §6 执行结果、§7 最终验收记录）
+- 未完成（下一步唯一大工程）：界面仍直连 Core（82 个文件），尚未改走 `ISevPlatformHostBackend` 远程实现；完成后宿主即可“服务可用走远程、否则进程内”，与原厂完全同构
+
+
 **2026-12-04 平台 API 面收口批次（228 入口，零桩零假实现）**：
 
 - 台账 `acceptance/平台API面盘点-客户端seam228入口-20261204-010224.html`：228 入口 = 已实现 185 / 不适用 43，**`throw` 0、假实现 0**

@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>最终架构与工程结构 · SunEyeVision</title>
+<style>
+  :root{
+    --bg:#f4f6f9; --card:#ffffff; --ink:#1f2937; --muted:#6b7280;
+    --line:#e3e8ef; --brand:#2563eb; --brand-soft:#eff5ff;
+    --ok:#059669; --ok-soft:#ecfdf5; --warn:#d97706; --warn-soft:#fffbeb;
+    --no:#dc2626; --no-soft:#fef2f2; --gray-soft:#f8fafc;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; padding:32px 20px 64px; background:var(--bg); color:var(--ink);
+    font-family:"Microsoft YaHei","PingFang SC","Hiragino Sans GB",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+    line-height:1.7; font-size:15px;
+  }
+  .wrap{max-width:1080px;margin:0 auto}
+  header{margin-bottom:28px}
+  h1{font-size:30px;line-height:1.3;margin:0 0 8px;letter-spacing:.5px}
+  .sub{color:var(--muted);font-size:15px;margin:0}
+  .meta{color:#94a3b8;font-size:13px;margin-top:10px}
+
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px 24px;margin:18px 0;
+        box-shadow:0 1px 2px rgba(16,24,40,.04),0 8px 24px -18px rgba(16,24,40,.18)}
+  h2{font-size:20px;margin:0 0 4px;display:flex;align-items:center;gap:10px}
+  h2 .num{display:inline-flex;width:26px;height:26px;border-radius:8px;background:var(--brand);color:#fff;
+          font-size:14px;align-items:center;justify-content:center;font-weight:600;flex:none}
+  h2 + .note{color:var(--muted);font-size:13.5px;margin:0 0 18px}
+
+  .verdict{border-left:4px solid var(--brand);background:var(--brand-soft);border-radius:10px;padding:16px 18px;margin:0 0 8px}
+  .verdict p{margin:0;font-size:15.5px}
+  .verdict b{color:var(--brand)}
+
+  /* 架构层 */
+  .layer{border:1px solid var(--line);border-radius:12px;padding:14px 16px;background:var(--gray-soft);position:relative}
+  .layer .t{font-weight:600;font-size:15px}
+  .layer .d{color:var(--muted);font-size:13px;margin-top:2px}
+  .layer.host{background:#fff7ed;border-color:#fed7aa}
+  .layer.fw{background:var(--brand-soft);border-color:#bfdbfe}
+  .layer.contract{background:#f5f3ff;border-color:#ddd6fe}
+  .layer.ui{background:#eef2ff;border-color:#c7d2fe}
+  .layer.mod{background:var(--ok-soft);border-color:#a7f3d0}
+  .layer.algo{background:var(--warn-soft);border-color:#fde68a}
+  .layer.ext{background:#f1f5f9;border-color:#cbd5e1}
+  .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+  .chip{background:#fff;border:1px solid #dbeafe;color:#1e40af;border-radius:999px;padding:2px 10px;font-size:12.5px}
+  .arrow{text-align:center;color:#94a3b8;font-size:15px;line-height:1.2;margin:6px 0}
+  .arrow small{display:block;font-size:12px;color:#94a3b8;margin-top:-2px}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  @media(max-width:760px){.two{grid-template-columns:1fr}}
+
+  /* ID 串三处 */
+  .idband{display:flex;align-items:center;justify-content:center;gap:10px;margin:6px 0 16px}
+  .idchip{background:#111827;color:#fff;border-radius:10px;padding:8px 16px;font-weight:600;font-size:14px;letter-spacing:.4px}
+  .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+  @media(max-width:760px){.steps{grid-template-columns:1fr}}
+  .step{border:1px solid var(--line);border-radius:12px;padding:14px;background:#fff}
+  .step h3{margin:0 0 6px;font-size:15px}
+  .step ol{margin:6px 0 0 18px;padding:0;color:#374151;font-size:13.5px}
+  .step li{margin:3px 0}
+  .tag{display:inline-block;font-size:11.5px;padding:1px 8px;border-radius:6px;background:#eef2ff;color:#4338ca;margin-bottom:6px}
+
+  pre.tree{background:#0f172a;color:#e2e8f0;border-radius:12px;padding:18px 20px;overflow:auto;
+           font-family:Consolas,"Cascadia Mono",Menlo,monospace;font-size:13px;line-height:1.65;margin:0}
+  pre.tree .c{color:#7dd3fc}
+  pre.tree .g{color:#86efac}
+  pre.tree .y{color:#fcd34d}
+  pre.tree .m{color:#94a3b8}
+
+  table{width:100%;border-collapse:collapse;margin:6px 0 0;font-size:13.5px}
+  th,td{border:1px solid var(--line);padding:9px 11px;text-align:left;vertical-align:top}
+  th{background:#f1f5f9;font-weight:600;white-space:nowrap}
+  tbody tr:nth-child(even){background:#fafbfc}
+  code{background:#f1f5f9;border-radius:4px;padding:1px 5px;font-family:Consolas,Menlo,monospace;font-size:12.5px;color:#0f172a}
+
+  .no-list{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  @media(max-width:760px){.no-list{grid-template-columns:1fr}}
+  .no-item{border:1px solid #fecaca;background:var(--no-soft);border-radius:10px;padding:10px 14px;font-size:13.5px}
+  .no-item b{color:var(--no);display:block;font-size:13.5px}
+  .no-item span{color:#7f1d1d;font-size:12.5px}
+
+  footer{margin-top:26px;color:#94a3b8;font-size:12.5px;text-align:center}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <h1>最终架构与工程结构</h1>
+  <p class="sub">工程算法 · 模块声明 · 框架，三者解耦，靠一个 <code>ToolId</code> 串起来</p>
+  <p class="meta">SunEyeVision V2 · 2026-12-02 · 依据原厂 VisionMaster 4.4 实机结构与本方契约层现状</p>
+</header>
+
+<div class="card">
+  <div class="verdict">
+    <p>模块只交<b>声明</b>，框架负责<b>组装节点和调试窗口</b>，<b>通用控件库</b>负责把它们画出来，算法<b>单独成 dll</b>；三者唯一的连接是 <b>ToolId</b> 和<b>参数名</b>。<br>
+    我们自己<b>不造算法引擎</b> —— 运算全部交给 Halcon；也<b>不为每个工具写专用控件</b> —— 控件全部来自公共库。</p>
+  </div>
+</div>
+
+<!-- 1 架构总图 -->
+<div class="card">
+  <h2><span class="num">1</span>架构总图</h2>
+  <p class="note">从上往下是调用关系，框内是该层负责的事。契约层是唯一被三方共同引用的共享面。</p>
+
+  <div class="layer host">
+    <div class="t">宿主 Host</div>
+    <div class="d">主窗口 · 工作流画布 · 工具箱 · 调试窗口外壳 · 方案文件</div>
+  </div>
+  <div class="arrow">▼</div>
+
+  <div class="two">
+    <div class="layer fw">
+      <div class="t">框架 Framework · 决定「放什么」</div>
+      <div class="d">不认识任何具体工具，全部按声明工作</div>
+      <div class="chips">
+        <span class="chip">声明编译 → Schema</span>
+        <span class="chip">节点组装</span>
+        <span class="chip">调试窗口组装</span>
+        <span class="chip">参数读写 / 校验 / 绑定</span>
+        <span class="chip">执行引擎（按 ToolId 解析算法）</span>
+        <span class="chip">持久化 / 撤销重做</span>
+      </div>
+    </div>
+    <div class="layer ui">
+      <div class="t">控件库 Component Library · 决定「长什么样」</div>
+      <div class="d"><code>src/Plugin.Wpf</code>：通用控件，不为单个工具写专用参数页</div>
+      <div class="chips">
+        <span class="chip">节点模板 / 端口 / 连线</span>
+        <span class="chip">参数行控件（数值/枚举/开关/按钮组）</span>
+        <span class="chip">图像显示 / ROI 编辑</span>
+        <span class="chip">结果树 / 属性表</span>
+        <span class="chip">主题 / 图标 / 样式</span>
+      </div>
+    </div>
+  </div>
+  <div class="arrow">▼<small>读声明　·　按 ToolId 找算法　·　渲染交给控件库</small></div>
+
+  <div class="layer contract">
+    <div class="t">契约 Contracts（唯一共享面）</div>
+    <div class="d">模块和算法都只引用这里，互相不引用</div>
+    <div class="chips">
+      <span class="chip">ToolManifest（声明模型）</span>
+      <span class="chip">ToolSchema / Descriptor</span>
+      <span class="chip">ToolId</span>
+      <span class="chip">IToolAlgorithm</span>
+      <span class="chip">IParameterReader / IResultWriter</span>
+      <span class="chip">ToolOutcome（判定 / 分支）</span>
+    </div>
+  </div>
+
+  <div class="arrow">▼</div>
+  <div class="two">
+    <div class="layer mod">
+      <div class="t">模块包 Module（只有声明）</div>
+      <div class="d">零代码。一个 ToolId + 一份声明 + 图标</div>
+      <div class="chips">
+        <span class="chip">节点元数据</span>
+        <span class="chip">端口模板</span>
+        <span class="chip">参数行声明</span>
+        <span class="chip">结果字段声明</span>
+        <span class="chip">显示项</span>
+      </div>
+    </div>
+    <div class="layer algo">
+      <div class="t">工程算法 Algorithm（独立 dll）</div>
+      <div class="d">只认 ToolId 和参数名，按名读参、写结果、给判定、选分支</div>
+      <div class="chips">
+        <span class="chip">AlgorithmId = ToolId</span>
+        <span class="chip">Execute()</span>
+        <span class="chip">按名读参数</span>
+        <span class="chip">写结果 / 判定 / 分支</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="arrow">▼</div>
+  <div class="layer ext">
+    <div class="t">算法公共层 HalAdapter</div>
+    <div class="d">图像/区域桥接 · 阈值 · 连通域管道 · 拟合 · 标定 · 显示收集（现已有，14 个工具在共用）</div>
+  </div>
+  <div class="arrow">▼</div>
+  <div class="layer ext">
+    <div class="t">Halcon（第三方）</div>
+    <div class="d">真正的像素运算与形状匹配，不再自己写算子</div>
+  </div>
+
+  <h3 style="margin:22px 0 6px;font-size:16px">组装的两半：声明只说到「是什么」，控件库负责「长什么样」</h3>
+  <table>
+    <thead><tr><th style="width:30%">声明里写的</th><th style="width:34%">框架做（决定放什么）</th><th>控件库给（决定长什么样）</th></tr></thead>
+    <tbody>
+      <tr><td>参数行：<code>Kind=Enum</code> + 选项表</td><td>生成一行字段模型，套用显隐 / 默认值 / 校验</td><td>下拉框控件 + 主题配色</td></tr>
+      <tr><td>参数行：<code>Kind=Numeric</code> + 范围 / 小数位</td><td>同上，附加范围校验</td><td>数值框 + 滑杆</td></tr>
+      <tr><td>参数行：<code>Kind=Boolean</code></td><td>生成开关行</td><td>开关控件</td></tr>
+      <tr><td>参数行：按钮选择器（如颜色 / 形状）</td><td>生成一行多选按钮组模型</td><td>按钮组控件</td></tr>
+      <tr><td>参数行：允许绑定上游输出 / 变量</td><td>生成绑定入口与可用来源列表</td><td>绑定按钮 + 来源选择弹窗</td></tr>
+      <tr><td>ROI 编辑声明</td><td>生成 ROI 编辑模型与约束</td><td>图像框 + ROI 手柄 / 拖动</td></tr>
+      <tr><td>结果字段声明</td><td>生成结果树与判定</td><td>结果表 / 属性列表</td></tr>
+    </tbody>
+  </table>
+  <p class="note" style="margin-top:10px">所以框架不写任何一个 <code>ComboBox</code>，控件库不认识任何一个工具 —— 两边只通过「字段怎么描述」交接。</p>
+</div>
+
+<!-- 2 一个 ID 串三处 -->
+<div class="card">
+  <h2><span class="num">2</span>一个 ToolId 串三处</h2>
+  <p class="note">同一个 ID，在节点、窗口、执行三条链上各用一次，三边不需要互相认识。</p>
+
+  <div class="idband">
+    <span class="idchip">ToolId · 例如 PixelCount</span>
+  </div>
+
+  <div class="steps">
+    <div class="step">
+      <span class="tag">拖到画布</span>
+      <h3>框架组装节点</h3>
+      <ol>
+        <li>拿 ToolId 找到模块声明</li>
+        <li>读分类 / 图标 / 显示名 / displayType</li>
+        <li>读端口模板 → 生成输入输出端口</li>
+        <li>节点外观交给控件库的节点模板</li>
+      </ol>
+    </div>
+    <div class="step">
+      <span class="tag">双击打开</span>
+      <h3>框架组装调试窗口</h3>
+      <ol>
+        <li>同一份声明，读参数行</li>
+        <li>按行从控件库取模板（下拉 / 数值 / 开关 / 按钮组）</li>
+        <li>按声明套用显隐、默认值、范围</li>
+        <li>参数值按名字读写，不认具体类型类</li>
+      </ol>
+    </div>
+    <div class="step">
+      <span class="tag">点运行</span>
+      <h3>执行引擎串起算法</h3>
+      <ol>
+        <li>拿 ToolId 在算法表里找到 dll</li>
+        <li>把参数按名、图像按端口递进去</li>
+        <li>算法执行并写回结果、判定、分支</li>
+        <li>框架按结果声明显示，不解析算法内部</li>
+      </ol>
+    </div>
+  </div>
+</div>
+
+<!-- 3 工程树 -->
+<div class="card">
+  <h2><span class="num">3</span>工程树</h2>
+  <p class="note">这是完整产品树，不只是代码工程 —— 源码、模块声明、算法、资源、原生依赖、开发包、发布产物、安装器都在图上。</p>
+
+<pre class="tree">SunEyeVision/                                  <span class="m">← 仓库根 = 源码树</span>
+├─ <span class="c">src/</span>                                       <span class="m">源代码工程</span>
+│  ├─ UI/                                    <span class="m">宿主：窗口 / 画布 / 工具箱 / 调试窗壳</span>
+│  ├─ Core/ Foundation/ Domain/              <span class="m">框架基础</span>
+│  ├─ Application/ Execution/ Persistence/   <span class="m">业务流程 / 执行引擎 / 持久化</span>
+│  ├─ <span class="c">Plugin.Contracts/</span>                     <span class="m">契约：ToolManifest · ToolSchema · ToolId</span>
+│  │                                          <span class="m">　　　IToolAlgorithm · IParameterReader</span>
+│  ├─ <span class="c">Plugin.Wpf/</span>                          <span class="m">控件库：Controls/ · Fields/ · Themes/ · DataTemplate/</span>
+│  ├─ Plugin.Editing.Wpf/                    <span class="m">编辑会话：命令 / 校验 / 脚本</span>
+│  ├─ Plugin.Runtime/ Plugin.Infrastructure/ <span class="m">插件运行时 / 插件加载</span>
+│  ├─ Plugin.Tooling/ Plugin.TemplateStudio/ <span class="m">工具装配 / 模板</span>
+│  ├─ SourceControls/ SourceModel/ SourceParameter/   <span class="m">图像源控件与模型</span>
+│  ├─ DeviceDriver/ DeviceDriver.Camera/     <span class="m">设备与相机</span>
+│  └─ <span class="y">SunEyeVision.HalAdapter/</span>             <span class="m">算法公共层：图像/区域/阈值/拟合/显示</span>
+│
+├─ <span class="g">modules/</span>                                 <span class="m">← 目标：模块声明（每工具一份，零代码）</span>
+│  ├─ Collection/ImageSource/
+│  ├─ Location/BlobAnalysis/  Location/BlobLabels/
+│  ├─ Location/CircleFind/  Location/LineFind/
+│  ├─ Measurement/PixelCount/  Measurement/IntensityMeasure/
+│  └─ ColorProcessing/ColorExtract/ …       <span class="m">共 19 个，按原厂分类摆放</span>
+│
+├─ <span class="y">algorithms/</span>                            <span class="m">← 目标：工程算法 dll（每工具一个）</span>
+│  ├─ ImageSource/                          <span class="m">设备取图</span>
+│  ├─ BlobAnalysis/                         <span class="m">Halcon 流程编排</span>
+│  └─ …                                      <span class="m">与 modules 一一对应，靠 ToolId 关联</span>
+│
+├─ <span class="m">assets/</span>                                 <span class="m">资源：图标 / 主题 / 语言包（原厂 Resources·ColorStyle·Lang 对位）</span>
+├─ <span class="m">libs/halcon/runtime/x64-win64/</span>           <span class="m">原生依赖（27 文件 / 375 MB）</span>
+├─ <span class="m">third_party/</span>                            <span class="m">第三方源码</span>
+├─ <span class="m">PluginDevKit/</span>                           <span class="m">插件开发包：sdk / samples / templates / scripts</span>
+├─ <span class="m">samples/PluginFoundation/</span>                <span class="m">示例</span>
+├─ <span class="m">Help/</span>                                   <span class="m">帮助文档（Source / Output）</span>
+├─ <span class="m">tests/</span>                                  <span class="m">测试</span>
+├─ <span class="m">utilities/</span>                              <span class="m">工具：ApiDocGenerator / PythonService / verify-export …</span>
+├─ <span class="m">scripts/</span>                                <span class="m">构建 / 文档 / 验证 / 取证脚本</span>
+├─ <span class="m">product/ToolComponents.props</span>             <span class="m">发布组件清单</span>
+├─ <span class="m">installer/</span>                              <span class="m">安装器与打包（Pack-Release.ps1 / .iss / templates）</span>
+│
+└─ <span class="g">Release/SunEyeVision_v1.0.0/SunEyeVision/</span> <span class="m">发布产物 = 部署根（原厂 Applications 对位）</span>
+</pre>
+
+  <h3 style="margin:22px 0 6px;font-size:16px">原厂四块 → 我方完整对位</h3>
+  <table>
+    <thead><tr><th style="width:32%">原厂（安装根）</th><th style="width:26%">我方</th><th style="width:12%">状态</th><th>说明</th></tr></thead>
+    <tbody>
+      <tr><td><code>Applications\</code>（宿主 + myLibs + Module(sp) + PublicFile + 资源 + Tools）</td><td><code>src/</code> 各工程 → 发布后的 <code>Release/…/SunEyeVision/</code></td><td>已有</td><td>部署根对应 Applications</td></tr>
+      <tr><td><code>Applications\myLibs\</code>（68 dll）+ <code>VMControls.WPF</code> + <code>Apps.Style</code></td><td><code>src/</code> 框架工程 + <code>src/Plugin.Wpf</code>（含 Themes）</td><td>已有</td><td>框架与控件库</td></tr>
+      <tr><td><code>Module(sp)\x64\&lt;分类&gt;\&lt;模块&gt;\</code>（194 个，含壳 dll）</td><td><code>modules/&lt;分类&gt;/&lt;Tool&gt;/</code></td><td>目标</td><td>我方进一步简化为纯声明</td></tr>
+      <tr><td><code>…\*Control.dll</code>（81 个模块专用参数页）</td><td>—</td><td>不建</td><td>声明 + 通用控件库替代</td></tr>
+      <tr><td><code>PublicFile\x64\</code>（<code>VM.PlatformSDKCS</code> 等）</td><td><code>Plugin.Contracts</code> + <code>Plugin.Runtime</code></td><td>已有</td><td>模块与框架的托管接口</td></tr>
+      <tr><td><code>MVDAlgorithmSDK\Runtime\x64\MVD*Cpp.dll</code>（129 个）</td><td><code>algorithms/&lt;Tool&gt;/</code></td><td>目标</td><td>工程算法独立 dll</td></tr>
+      <tr><td><code>MVD_Algorithm.dll</code>（51 MB）+ 其 IPP / libCNN</td><td><code>libs/halcon</code> + <code>HalAdapter</code></td><td>替代</td><td>不造引擎，运算交给 Halcon</td></tr>
+      <tr><td><code>MVDAlgorithmSDK\Includes · Libraries · Samples</code></td><td><code>PluginDevKit/sdk</code></td><td>已有</td><td>开发包</td></tr>
+      <tr><td><code>Development\V4.x\</code>（ComControls + 191 头 + Samples + 文档）</td><td><code>PluginDevKit/</code> + <code>samples/</code> + <code>Help/</code></td><td>已有 / 部分</td><td>缺模块开发模板工程</td></tr>
+      <tr><td><code>Applications\Resources · ColorStyle · Lang</code></td><td><code>assets/</code> + <code>Plugin.Wpf/Themes</code></td><td>部分</td><td>资源尚未集中到 assets</td></tr>
+      <tr><td><code>Applications\3rdLib\</code>（40 dll）</td><td>NuGet 引用</td><td>不建目录</td><td>走包管理，不铺目录</td></tr>
+      <tr><td><code>Applications\Tools\</code>（20 个运维工具）</td><td><code>utilities/</code> + <code>scripts/</code></td><td>已有</td><td>生成器、验证、取证</td></tr>
+      <tr><td><code>Applications\Help\</code>（1,462 文件）</td><td><code>Help/</code></td><td>已有 / 较少</td><td>体量待补</td></tr>
+      <tr><td><code>Applications\ModuleProxy\</code>（Python 宿主，进程隔离）</td><td>—</td><td>不建</td><td>当前单进程；需评估插件崩溃影响</td></tr>
+      <tr><td><code>Applications\Server · ServerApp · GateWay</code></td><td>—</td><td>不建</td><td>不在当前产品范围</td></tr>
+      <tr><td><code>Drivers\</code>（各类安装器）+ <code>uninstall.exe</code></td><td><code>installer/</code>（Pack-Release.ps1 / .iss）</td><td>已有</td><td>安装与卸载</td></tr>
+    </tbody>
+  </table>
+
+  <table>
+    <thead><tr><th style="width:34%">现在的位置</th><th style="width:33%">目标位置</th><th>处理</th></tr></thead>
+    <tbody>
+      <tr><td><code>tools/&lt;Tool&gt;/&lt;Tool&gt;Tool.cs</code></td><td><code>modules/&lt;分类&gt;/&lt;Tool&gt;/</code></td><td>只留 ToolManifest 声明</td></tr>
+      <tr><td><code>tools/&lt;Tool&gt;/Parameters/</code></td><td>参数行声明</td><td>并入 ToolManifest</td></tr>
+      <tr><td><code>tools/&lt;Tool&gt;/Results/</code></td><td>结果字段声明</td><td>并入 ToolManifest</td></tr>
+      <tr><td><code>tools/&lt;Tool&gt;/Editor/</code></td><td>—</td><td>删除，框架按声明生成</td></tr>
+      <tr><td><code>tools/&lt;Tool&gt;/Algorithms/*.cs</code></td><td><code>algorithms/&lt;Tool&gt;/</code></td><td>独立成 dll，改按名读写</td></tr>
+    </tbody>
+  </table>
+
+  <h3 style="margin:22px 0 6px;font-size:16px">如实标注的四处缺口</h3>
+  <table>
+    <thead><tr><th style="width:26%">缺口</th><th style="width:37%">现状</th><th>影响</th></tr></thead>
+    <tbody>
+      <tr><td><b>资源没有集中</b></td><td><code>assets/</code> 目前只有 <code>ModuleDeclarations</code>，主题与图标仍在 <code>Plugin.Wpf/Themes</code>、<code>UI/Icons</code></td><td>原厂 Resources / ColorStyle / Lang 是三个独立目录，我方归属分散</td></tr>
+      <tr><td><b>缺模块开发模板</b></td><td><code>PluginDevKit</code> 有 sdk / samples / templates / scripts，但没有原厂 <code>VM4\ExampleModuCs</code> 那种「壳 + 控件」双工程模板</td><td>外部开发者无法照模板新建一个模块</td></tr>
+      <tr><td><b>帮助文档体量小</b></td><td><code>Help/</code> 19 个文件；原厂 <code>Help/</code> 1,462 个文件 / 238 MB</td><td>属内容工作量，非架构问题</td></tr>
+      <tr><td><b>没有进程隔离宿主</b></td><td>单进程运行；原厂有 <code>ModuleProxy</code> 宿主进程</td><td>插件崩溃会拖垮主程序，需评估是否补</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<!-- 4 原厂对照 -->
+<div class="card">
+  <h2><span class="num">4</span>原厂为什么分这么多层</h2>
+  <p class="note">上一张表回答「放哪」，这张表回答「每一层各自解决什么、我方留不留」。</p>
+
+  <table>
+    <thead><tr><th style="width:34%">原厂这一层（实测）</th><th style="width:30%">它解决什么</th><th>我方处理</th></tr></thead>
+    <tbody>
+      <tr>
+        <td><code>MVD_Algorithm.dll</code><br>51,454 KB · 19 个导出</td>
+        <td>句柄、参数键值、工作内存、执行调度、版本、授权</td>
+        <td><b>不建</b> —— Halcon 接管句柄与内存，参数走声明</td>
+      </tr>
+      <tr>
+        <td><code>MVD*Cpp.dll</code><br>129 个 · 平均 73 KB · 合计 9.3 MB</td>
+        <td>单个工具的流程编排（只做编排，不做运算）</td>
+        <td><code>algorithms/&lt;Tool&gt;/</code> 独立 dll</td>
+      </tr>
+      <tr>
+        <td>Intel IPP（<code>ippi.dll</code> / <code>ippcc.dll</code>）+ <code>libCNN</code></td>
+        <td>像素原语、彩色转换、深度学习推理</td>
+        <td><b>Halcon</b></td>
+      </tr>
+      <tr>
+        <td><code>Module(sp)\…\*Control.dll</code><br>81 个模块专用参数页</td>
+        <td>每个模块自己的参数界面控件</td>
+        <td><b>不建</b> —— 声明 + 通用控件库</td>
+      </tr>
+      <tr>
+        <td><code>Development\V4.x\Includes\IVm*.h</code><br>191 个</td>
+        <td>模块接口契约：枚举、参数基类、结果基类</td>
+        <td><code>Plugin.Contracts/Manifest</code></td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<!-- 5 明确不做 -->
+<div class="card">
+  <h2><span class="num">5</span>明确不做</h2>
+  <p class="note">这些是原厂有、但我们不需要的，写清楚是为了避免后面又照抄回来。</p>
+  <div class="no-list">
+    <div class="no-item"><b>不建算法引擎</b><span>Halcon 自己管句柄和内存，不需要 51 MB 的中心引擎</span></div>
+    <div class="no-item"><b>不做字符串参数总线</b><span>参数按名取，但名字来自声明，不是自由拼字符串</span></div>
+    <div class="no-item"><b>不做图像内存池</b><span>HImage / HRegion 自带生命周期，using 释放</span></div>
+    <div class="no-item"><b>不做算法版本切换</b><span>无整包换算法版本的业务需求</span></div>
+    <div class="no-item"><b>不做加密狗 / 加解密</b><span>原厂用于授权保护，我方不需要</span></div>
+    <div class="no-item"><b>不做一工具一 C++ dll</b><span>编排用 C# 调 Halcon 即可，native 在 Halcon 内部</span></div>
+    <div class="no-item"><b>不为每个工具写专用参数页控件</b><span>原厂有 81 个 *Control.dll；我方用声明 + 通用控件库替代</span></div>
+  </div>
+</div>
+
+<!-- 6 改造三步 -->
+<div class="card">
+  <h2><span class="num">6</span>改造只有三步</h2>
+  <p class="note">框架侧已经建好，剩下的是剪掉唯一那条强类型耦合线。</p>
+
+  <table>
+    <thead><tr><th style="width:6%">步</th><th style="width:46%">做什么</th><th>怎么算通过</th></tr></thead>
+    <tbody>
+      <tr>
+        <td><b>1</b></td>
+        <td>定义 <code>IToolAlgorithm</code> / <code>IAlgorithmContext</code>，加一个按 ToolId 的算法注册表</td>
+        <td>空算法能注册、能按 ID 解析、能释放</td>
+      </tr>
+      <tr>
+        <td><b>2</b></td>
+        <td>挑最简工具（PixelCount）改成「声明 + 独立算法」，跑通整链</td>
+        <td>能拖节点、能开窗口、能执行、结果正确 —— 这是架构成立的关键验证点</td>
+      </tr>
+      <tr>
+        <td><b>3</b></td>
+        <td><code>ToolDefinition</code> 去泛型，其余工具逐个迁；清理 Parameters / Results / Editor 残留</td>
+        <td>每个工具 <code>Tool=&lt;名&gt;</code> 定向用例通过 + 全量 Release 构建 0 错误</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<!-- 7 还要定的 -->
+<div class="card">
+  <h2><span class="num">7</span>还要定的两件事</h2>
+  <p class="note">这两条不定死，解耦会在运行时出问题。</p>
+
+  <table>
+    <thead><tr><th style="width:26%">问题</th><th>为什么必须定</th><th style="width:30%">建议</th></tr></thead>
+    <tbody>
+      <tr>
+        <td><b>参数名从哪来</b></td>
+        <td>算法按名取参数，名字打错不会编译报错，只会在运行时炸</td>
+        <td>以 ToolManifest 为唯一真源，生成参数名常量或编译期校验</td>
+      </tr>
+      <tr>
+        <td><b>设备类模块归谁</b></td>
+        <td>图像源、通信类工具没法只靠声明，必须有人碰设备</td>
+        <td>算法侧承担设备调用（ImageSource 的「算法」就是取图）</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<footer>
+  依据：原厂安装目录实测（myLibs 68 dll · Module(sp) 194 模块 / 498 dll · MVDAlgorithmSDK 362 dll / 129 个 MVD*Cpp 平均 73 KB · MVD_Algorithm.dll 51 MB / 19 导出）
+  ＋ 本方契约层现状（ToolManifest / ManifestCompiler / ManifestXmlExporter 已具备，12 个工具算法仍绑定 Settings）。
+</footer>
+
+</div>
+</body>
+</html>

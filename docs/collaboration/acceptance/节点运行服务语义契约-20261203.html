@@ -98,5 +98,15 @@ code{background:#f3f5f7;padding:1px 4px;border-radius:3px;font-size:12px}
 <tr><td>模块级入口单独存在</td><td><code>CProcessCtrlModuForSp::ExecuteOnce</code>（0x1806a6340）</td></tr>
 </table>
 <p><b>U1 状态</b>：仍未确认。模块顺序位于 <code>FilterNodeManagerForSP</code> 的虚函数执行路径内，需继续定点反编译该路径或动态挂钩取证。<b>本文件暂不写“拓扑序/编号序”结论。</b></p>
+
+<h3>6.1 运行策略相关键（服务端字符串证据）</h3>
+<table>
+<tr><th>键 / 字符串</th><th>含义（由字符串与调用点确定）</th></tr>
+<tr><td><code>StopWhenNG</code>、<code>CProcedureMngForSp::SetStopWhenNgState</code></td><td>流程级“NG 时是否停止”开关，随流程保存；不是全局固定行为</td></tr>
+<tr><td><code>ProcessContinueExecuteInterval</code>（默认 <code>0x1e</code> = 30）</td><td>连续执行间隔参数的默认值（单位待实机确认，倾向 ms）</td></tr>
+<tr><td><code>ContinueExecuteTimGap</code> / <code>SetContinueExecuteTimeGap</code></td><td>连续执行时间间隔的配置键（服务端日志显示运行期被设为 100）</td></tr>
+<tr><td><code>Auto load solution execute state[%d]</code>：0 不运行 / 1 单次 / 2 连续</td><td>方案自动加载后的执行状态枚举</td></tr>
+<tr><td><code>CProcessCtrlModuForSp::ContinueExecuteStart</code></td><td>模块级连续执行入口，与流程级 <code>ContinueExecuteStart</code> 分离</td></tr>
+</table>
 </body>
 </html>

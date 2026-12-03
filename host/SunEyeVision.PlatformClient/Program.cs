@@ -19,6 +19,10 @@ internal static class Program
 		string host = args.Length > 1 ? args[1] : "127.0.0.1";
 		int port = args.Length > 2 && int.TryParse(args[2], out int parsed) ? parsed : 6556;
 		using PlatformClient client = new PlatformClient(host, port);
+		if (args.Length > 0 && args[0] == "protocol")
+		{
+			return RunProtocol(client);
+		}
 		if (args.Length > 0 && args[0] == "suite")
 		{
 			return RunSuite(client);
@@ -116,6 +120,44 @@ internal static class Program
 				}
 			}
 		}
+
+		Console.WriteLine(_failed == 0 ? "ALL PASS" : "FAILED=" + _failed);
+		return _failed == 0 ? 0 : 2;
+	}
+
+	/// <summary>协议层自检（C 组）：命令编号表、未知命令拒绝、双连接并发、编号一致性。</summary>
+	private static int RunProtocol(PlatformClient client)
+	{
+		Check(PlatformCommand.GetId("ExecuteOnce") == 28, "ExecuteOnce 编号=28");
+		Check(PlatformCommand.GetId("AddModule") == 5, "AddModule 编号=5");
+		Check(PlatformCommand.GetId("NoSuchCommand") == 0, "未知命令编号=0");
+
+		bool threw = false;
+		try
+		{
+			client.Send("NoSuchCommand", new { });
+		}
+		catch (ArgumentException)
+		{
+			threw = true;
+		}
+		Check(threw, "客户端拒绝未登记命令名");
+
+		uint first;
+		uint second;
+		JsonElement body = Send(client, "AddOneProcedure", new { procedureName = "P-A" });
+		first = ReadUInt(body, "procedureId");
+		Check(first > 0u, "连接1建流程 " + first);
+
+		// 新建第二个连接，验证并发下 ID 不冲突（注意不能 dispose 主连接）。
+		using (PlatformClient other = new PlatformClient("127.0.0.1", 6556))
+		{
+			JsonElement otherBody = Send(other, "AddOneProcedure", new { procedureName = "P-B" });
+			second = ReadUInt(otherBody, "procedureId");
+			Check(second > 0u && second != first, "连接2并发建流程 " + second + "（与连接1不冲突）");
+			Send(other, "DeleteProcedure", new { procedureId = second });
+		}
+		Send(client, "DeleteProcedure", new { procedureId = first });
 
 		Console.WriteLine(_failed == 0 ? "ALL PASS" : "FAILED=" + _failed);
 		return _failed == 0 ? 0 : 2;

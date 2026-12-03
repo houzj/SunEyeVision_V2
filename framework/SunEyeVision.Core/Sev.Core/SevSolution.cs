@@ -125,6 +125,43 @@ public class SevSolution : SevModuleSet, ISevSolution, IChildren, IZoomIndex, IS
 	/// </summary>
 	internal ConcurrentDictionary<uint, SevModule> AllModules = new ConcurrentDictionary<uint, SevModule>();
 
+	private static readonly object ModuleIdLock = new object();
+
+	private static uint nextModuleIdCache;
+
+	/// <summary>
+	/// 分配新的模块 ID（原厂由服务端统一分配，客户端只接收 <c>nNodeID</c>）。
+	/// 单一来源：UI 新建节点与导入/复制都走这里，避免两套计数器撞号。
+	/// 从当前对象图最大 ID 之后取号，保证加载旧方案后新建节点不与既有节点冲突。
+	/// </summary>
+	internal static uint NextModuleId()
+	{
+		lock (ModuleIdLock)
+		{
+			ConcurrentDictionary<uint, SevModule> map = Instance?.AllModules;
+			if (map != null)
+			{
+				uint max = 0u;
+				foreach (uint key in map.Keys)
+				{
+					if (key > max)
+					{
+						max = key;
+					}
+				}
+				if (nextModuleIdCache <= max)
+				{
+					nextModuleIdCache = max + 1;
+				}
+			}
+			if (nextModuleIdCache == 0u)
+			{
+				nextModuleIdCache = 1u;
+			}
+			return nextModuleIdCache++;
+		}
+	}
+
 	public static SevIO ExternIO;
 
 	private int proceZoomIndex = 9;
@@ -1679,11 +1716,24 @@ public class SevSolution : SevModuleSet, ISevSolution, IChildren, IZoomIndex, IS
 			ImvsSdkDefine.IMVS_MODULE_INFO proInfo = ServerSDKManager.serverSDKManager.mCollectionManager.ImportIndependentGroup(100000u, path, password, 0u);
 			string str = "IMVSGroup";
 			proInfo.strModuleName = SunEyeVision.Util.StringUtil.UTF8GetFixLenBytes(str, 64);
-			IMVSGroup iMVSGroup = SevModuleSet.CreatModuleByInfo(proInfo) as IMVSGroup;
+			// 单进程：导入已在进程内按 proInfo.nNodeID 就地建好节点（原厂由服务端建、客户端再建一份本地副本），
+			// 存在则直接复用，避免同一 ID 出现两个实例、参数丢失。
+			IMVSGroup iMVSGroup = null;
+			if (Instance != null && Instance.AllModules.TryGetValue(proInfo.nNodeID, out SevModule created))
+			{
+				iMVSGroup = created as IMVSGroup;
+			}
+			if (iMVSGroup == null)
+			{
+				iMVSGroup = SevModuleSet.CreatModuleByInfo(proInfo) as IMVSGroup;
+			}
 			iMVSGroup.Parent = VirtualPro;
 			iMVSGroup.ModuleFilePath = path;
 			iMVSGroup.ModuleFilePassword = password;
-			VirtualPro.Modules.Add(iMVSGroup);
+			if (!VirtualPro.Modules.Contains(iMVSGroup))
+			{
+				VirtualPro.Modules.Add(iMVSGroup);
+			}
 			return iMVSGroup;
 		}
 		catch (Exception ex)
@@ -1872,6 +1922,9 @@ public class SevSolution : SevModuleSet, ISevSolution, IChildren, IZoomIndex, IS
 			{
 				LogHelper.Info("Import group path: " + text);
 				instance.importGroupModuleSet = moduleSet;
+				// 先置等待标志再发起导入：本产品导入在进程内同步完成并立刻回调，
+				// 若在调用之后才清零，会把刚置上的完成标志冲掉，导致 Wait 永远等不到。
+				mbImportGroupEndFlag = false;
 				if (moduleSet is IMVSGroup)
 				{
 					ServerSDKManager.serverSDKManager.mCollectionManager.ImportGroup(sevModuleSet.Root.ID, sevModuleSet.ID, text, strPassword ?? "", nIdAllocateWay);
@@ -1880,7 +1933,6 @@ public class SevSolution : SevModuleSet, ISevSolution, IChildren, IZoomIndex, IS
 				{
 					ServerSDKManager.serverSDKManager.mCollectionManager.ImportGroup(sevModuleSet.ID, 0u, text, strPassword ?? "", nIdAllocateWay);
 				}
-				mbImportGroupEndFlag = false;
 				SyncWaitor.Wait(ref mbImportGroupEndFlag);
 				instance.importGroupModuleSet = null;
 				if (instance.importedGroupModule != null)
@@ -3183,8 +3235,10 @@ public class SevSolution : SevModuleSet, ISevSolution, IChildren, IZoomIndex, IS
 						flag4 = true;
 					}
 				}
-				ServerSDKManager.serverSDKManager.mCollectionManager.ImportProcess(strPath, "", isFromCopy ? 2u : (flag ? 1u : 0u), nIdAllocateWay);
+				// 先置等待标志再发起导入：本产品导入在进程内同步完成并立刻回调，
+				// 若在调用之后才清零，会把刚置上的完成标志冲掉，导致 Wait 永远等不到。
 				mbImportProcedureEndFlag = false;
+				ServerSDKManager.serverSDKManager.mCollectionManager.ImportProcess(strPath, "", isFromCopy ? 2u : (flag ? 1u : 0u), nIdAllocateWay);
 				if (calibData != null)
 				{
 					instance.importCalibData = calibData;
@@ -4686,6 +4740,54 @@ public class SevSolution : SevModuleSet, ISevSolution, IChildren, IZoomIndex, IS
 					Instance.importedGroupModule.NotifyReadyStateToParent();
 				}
 			}
+		}
+		mbImportGroupEndFlag = true;
+	}
+
+	/// <summary>
+	/// 进程内「流程导入完成」通知（原厂由服务端回推 <c>IMVS_IMPORT_PROCESS_END_INFO</c>）。
+	/// 节点已由导入实现建好，这里只设置结果、置等待标志并通知界面，不重复建节点；
+	/// 与 <see cref="MProcessManager_OnProcessImportEndCallBack"/> 的差别仅在于后者还要按 info 新建节点（原厂服务端负责那一步）。
+	/// </summary>
+	internal static void NotifyProcedureImported(SevProcedure procedure, int errorCode)
+	{
+		EndEventArgs e = new EndEventArgs
+		{
+			ClientType = 0u,
+			ErrorCode = errorCode
+		};
+		if (errorCode != 0)
+		{
+			e.BoxTitle = AppLocalizationService.GetLang("Lang_LoopAddErr");
+		}
+		OnProcessImportEndCallBack?.Invoke(SolObj, e);
+		if (Instance != null)
+		{
+			Instance.importedProcedure = procedure;
+			// 与原厂链路一致：全局模块来自当前方案，不从导入文件里带（文件导入只补流程自身内容）。
+			Instance.LoadGlobleModules(Instance.Modules);
+		}
+		mbImportProcedureEndFlag = true;
+	}
+
+	/// <summary>
+	/// 进程内「组导入完成」通知（原厂由服务端回推 <c>IMVS_IMPORT_GROUP_END_INFO</c>），语义同 <see cref="NotifyProcedureImported"/>。
+	/// </summary>
+	internal static void NotifyGroupImported(SevModule group, int errorCode)
+	{
+		EndEventArgs e = new EndEventArgs
+		{
+			ClientType = 0u,
+			ErrorCode = errorCode
+		};
+		if (errorCode != 0)
+		{
+			e.BoxTitle = AppLocalizationService.GetLang("Lang_GroupImportError");
+		}
+		OnGroupImportEndCallBack?.Invoke(SolObj, e);
+		if (Instance != null)
+		{
+			Instance.importedGroupModule = group;
 		}
 		mbImportGroupEndFlag = true;
 	}

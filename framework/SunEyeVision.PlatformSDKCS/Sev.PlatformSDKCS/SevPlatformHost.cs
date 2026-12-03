@@ -412,6 +412,184 @@ internal static class SevPlatformHost
 		};
 	}
 
+	/// <summary>
+	/// 模块运行参数绑定表（原厂由服务端持有）：键 = 目标模块 ID + 参数名，
+	/// 值 = 绑定源（常量 / 全局变量 / 另一模块的输出，可带下标）。
+	/// 原厂三条命令：<c>IMVS_SetModuleParamBinding</c> / <c>IMVS_DelModuleParamBinding</c> /
+	/// <c>IMVS_GetModuleParamBindingList</c>；顺序即插入顺序，分页必须稳定，因此用 List。
+	/// </summary>
+	private static readonly List<ImvsSdkDefine.IMVS_BIND_MODULE_PARAM_INFO> ModuleParamBinds =
+		new List<ImvsSdkDefine.IMVS_BIND_MODULE_PARAM_INFO>();
+
+	/// <summary>绑定模块运行参数（原厂 IMVS_SetModuleParamBinding）。同一「模块 + 参数名」重复设置按覆盖。</summary>
+	internal static int SetModuleParamBinding(IntPtr pstModuParamInfo)
+	{
+		if (pstModuParamInfo == IntPtr.Zero)
+		{
+			return ParamInvalid;
+		}
+		ImvsSdkDefine.IMVS_BIND_MODULE_PARAM_INFO_LIST list =
+			(ImvsSdkDefine.IMVS_BIND_MODULE_PARAM_INFO_LIST)Marshal.PtrToStructure(
+				pstModuParamInfo, typeof(ImvsSdkDefine.IMVS_BIND_MODULE_PARAM_INFO_LIST));
+		int count = (int)list.nNum;
+		if (count < 0 || list.astBindModuVarList == null || count > list.astBindModuVarList.Length)
+		{
+			return ParamInvalid;
+		}
+		lock (SyncRoot)
+		{
+			for (int i = 0; i < count; i++)
+			{
+				ImvsSdkDefine.IMVS_BIND_MODULE_PARAM_INFO item = list.astBindModuVarList[i];
+				string paramName = ReadFixedUtf8(item.strParamName);
+				if (item.nModuleId == 0u || string.IsNullOrEmpty(paramName))
+				{
+					return ParamInvalid;
+				}
+				ImvsSdkDefine.IMVS_BIND_MODULE_PARAM_INFO copy = CloneBindInfo(item);
+				int existing = ModuleParamBinds.FindIndex(
+					x => x.nModuleId == copy.nModuleId && ReadFixedUtf8(x.strParamName) == paramName);
+				if (existing >= 0)
+				{
+					ModuleParamBinds[existing] = copy;
+				}
+				else
+				{
+					ModuleParamBinds.Add(copy);
+				}
+			}
+		}
+		return Ok;
+	}
+
+	/// <summary>解绑模块运行参数（原厂 IMVS_DelModuleParamBinding）。解绑不存在的绑定视为成功。</summary>
+	internal static int DelModuleParamBinding(ref ImvsSdkDefine.IMVS_UNBIND_MODULE_PARAM_INFO_LIST list)
+	{
+		int count = (int)list.nNum;
+		if (count < 0 || list.astBindModuVarList == null || count > list.astBindModuVarList.Length)
+		{
+			return ParamInvalid;
+		}
+		lock (SyncRoot)
+		{
+			for (int i = 0; i < count; i++)
+			{
+				ImvsSdkDefine.IMVS_UNBIND_MODULE_PARAM_INFO item = list.astBindModuVarList[i];
+				string paramName = ReadFixedUtf8(item.strParamName);
+				if (item.nModuleId == 0u || string.IsNullOrEmpty(paramName))
+				{
+					continue;
+				}
+				ModuleParamBinds.RemoveAll(
+					x => x.nModuleId == item.nModuleId && ReadFixedUtf8(x.strParamName) == paramName);
+			}
+		}
+		return Ok;
+	}
+
+	/// <summary>
+	/// 查询模块的参数绑定（原厂 IMVS_GetModuleParamBindingList）。
+	/// 调用方一次取一页（<c>nIndex</c> 偏移 / <c>nQueNum</c> 页大小），
+	/// <b>绝不允许</b>返回 <c>nTotalNum &gt; 0 且 nNum == 0</c>（会造成分页死循环）。
+	/// </summary>
+	internal static int GetModuleParamBindingList(uint moduleId, int index, int queNum, IntPtr pOutput)
+	{
+		if (pOutput == IntPtr.Zero)
+		{
+			return ParamInvalid;
+		}
+		const int Capacity = 128;
+		ImvsSdkDefine.IMVS_BIND_MODULE_PARAM_INFO[] buffer = new ImvsSdkDefine.IMVS_BIND_MODULE_PARAM_INFO[Capacity];
+		for (int i = 0; i < Capacity; i++)
+		{
+			buffer[i] = CreateEmptyModuleBindInfo();
+		}
+		int total;
+		int copied = 0;
+		lock (SyncRoot)
+		{
+			int start = index < 0 ? 0 : index;
+			int pageSize = queNum < 0 ? 0 : Math.Min(queNum, Capacity);
+			int seen = 0;
+			for (int i = 0; i < ModuleParamBinds.Count; i++)
+			{
+				if (ModuleParamBinds[i].nModuleId != moduleId)
+				{
+					continue;
+				}
+				if (seen >= start && copied < pageSize)
+				{
+					buffer[copied] = CloneBindInfo(ModuleParamBinds[i]);
+					copied++;
+				}
+				seen++;
+			}
+			total = seen;
+		}
+		ImvsSdkDefine.IMVS_GET_BIND_MODULE_PARAM_INFO_LIST output =
+			new ImvsSdkDefine.IMVS_GET_BIND_MODULE_PARAM_INFO_LIST
+			{
+				nTotalNum = (uint)total,
+				nNum = (uint)copied,
+				astBindModuVarList = buffer,
+				nReserved = new uint[4]
+			};
+		Marshal.StructureToPtr(output, pOutput, false);
+		return Ok;
+	}
+
+	/// <summary>构造一个字段已初始化的模块参数绑定项（ByValArray 不能为 null）。</summary>
+	private static ImvsSdkDefine.IMVS_BIND_MODULE_PARAM_INFO CreateEmptyModuleBindInfo()
+	{
+		return new ImvsSdkDefine.IMVS_BIND_MODULE_PARAM_INFO
+		{
+			strParamName = new byte[128],
+			stBindValue = new ImvsSdkDefine.IMVS_SUBSCRIBE_MODU_PARAM_INFO
+			{
+				strConstantValue = new byte[256],
+				stVariableValue = new ImvsSdkDefine.IMVS_VARIABLE_VALUE_INFO
+				{
+					strIndexConstant = new byte[256],
+					stIndexVariable = CreateEmptyModuleParamInfo(),
+					stModuleParam = CreateEmptyModuleParamInfo()
+				}
+			}
+		};
+	}
+
+	/// <summary>深拷贝绑定项：其中的定长字节字段是数组引用，复制时不能共用同一缓冲。</summary>
+	private static ImvsSdkDefine.IMVS_BIND_MODULE_PARAM_INFO CloneBindInfo(ImvsSdkDefine.IMVS_BIND_MODULE_PARAM_INFO source)
+	{
+		ImvsSdkDefine.IMVS_BIND_MODULE_PARAM_INFO copy = CreateEmptyModuleBindInfo();
+		copy.nModuleId = source.nModuleId;
+		copy.eVarType = source.eVarType;
+		copy.strParamName = CopyBytes(source.strParamName, 128);
+		copy.stBindValue.eVarType = source.stBindValue.eVarType;
+		copy.stBindValue.strConstantValue = CopyBytes(source.stBindValue.strConstantValue, 256);
+		copy.stBindValue.stVariableValue.eIndexType = source.stBindValue.stVariableValue.eIndexType;
+		copy.stBindValue.stVariableValue.strIndexConstant =
+			CopyBytes(source.stBindValue.stVariableValue.strIndexConstant, 256);
+		copy.stBindValue.stVariableValue.stModuleParam.nModuleId =
+			source.stBindValue.stVariableValue.stModuleParam.nModuleId;
+		copy.stBindValue.stVariableValue.stModuleParam.byParamName =
+			CopyBytes(source.stBindValue.stVariableValue.stModuleParam.byParamName, 128);
+		copy.stBindValue.stVariableValue.stIndexVariable.nModuleId =
+			source.stBindValue.stVariableValue.stIndexVariable.nModuleId;
+		copy.stBindValue.stVariableValue.stIndexVariable.byParamName =
+			CopyBytes(source.stBindValue.stVariableValue.stIndexVariable.byParamName, 128);
+		return copy;
+	}
+
+	private static byte[] CopyBytes(byte[] source, int length)
+	{
+		byte[] copy = new byte[length];
+		if (source != null)
+		{
+			Array.Copy(source, copy, Math.Min(source.Length, length));
+		}
+		return copy;
+	}
+
 	/// <summary>0xE0000327 名称重复。</summary>
 	internal const int NameDuplicated = unchecked((int)0xE0000327);
 
@@ -459,6 +637,12 @@ internal static class SevPlatformHost
 
 	internal static int NextModuleId(out uint moduleId)
 	{
+		// 统一由对象图分配（原厂由服务端分配）；后端不可用时退到本地计数器。
+		ISevPlatformHostBackend backend = SevPlatformHostBackend.Current;
+		if (backend != null && backend.NextModuleId(out moduleId))
+		{
+			return Ok;
+		}
 		lock (SyncRoot)
 		{
 			moduleId = _nextModuleId++;
@@ -491,6 +675,12 @@ internal static class SevPlatformHost
 
 	/// <summary>界面参数不存在（原厂用该码让调用方返回 null，而不是当成错误）。</summary>
 	internal const int ParamNotExist = -536870911;
+
+	/// <summary>
+	/// 0xE0000302 容器下没有该类型的关联模块。
+	/// 调用方（<c>SevModuleSet.AddOrGetLocalVariableModule</c>）按该码返回 null，不当错误处理。
+	/// </summary>
+	internal const int ModuleNotRelated = unchecked((int)0xE0000302);
 
 	/// <summary>
 	/// 操作不支持（原厂 <c>0xE0000007</c>）。用于本产品明确不复刻的能力，

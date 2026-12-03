@@ -444,6 +444,180 @@ internal sealed class SevCorePlatformBackend : ISevPlatformHostBackend
 		return payload != null && payload.Length > 0;
 	}
 
+	/// <summary>分配模块 ID：与 UI 新建节点同一来源，避免两套计数器撞号。</summary>
+	public bool NextModuleId(out uint moduleId)
+	{
+		moduleId = SevSolution.NextModuleId();
+		return true;
+	}
+
+	/// <summary>
+	/// 查容器下的关联模块（原厂 IMVS_GetContainerRelateModuleInfo）：按模块类型匹配直属子节点。
+	/// 本产品尚未迁入局部变量/流程通信模块，因此通常返回 false，由 seam 回「无关联模块」。
+	/// </summary>
+	public bool TryGetContainerRelateModule(uint containerId, int relateModuleType,
+		out uint relateModuleId, out string relateModuleName)
+	{
+		relateModuleId = 0u;
+		relateModuleName = string.Empty;
+		SevSolution solution = SevSolution.Instance;
+		if (solution?.AllModules == null
+			|| !solution.AllModules.TryGetValue(containerId, out SevModule container)
+			|| container is not SevModuleSet set)
+		{
+			return false;
+		}
+		foreach (SevModule child in set.Modules)
+		{
+			if (child != null && ((ISevModule)child).ModuleType == (uint)relateModuleType)
+			{
+				relateModuleId = child.ID;
+				relateModuleName = string.IsNullOrEmpty(child.StrModuleName) ? child.Name : child.StrModuleName;
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/// <summary>按模块类型名在流程下新建模块（原厂 IMVS_AddOneModuleWithProcId）。</summary>
+	public bool TryAddModule(uint processId, string moduleName, out uint moduleId)
+	{
+		moduleId = 0u;
+		SevSolution solution = SevSolution.Instance;
+		if (solution?.AllModules == null || string.IsNullOrEmpty(moduleName))
+		{
+			return false;
+		}
+		SevModule parent = null;
+		if (processId != 0u && !solution.AllModules.TryGetValue(processId, out parent))
+		{
+			return false;
+		}
+		SevModuleSet target = parent as SevModuleSet ?? solution;
+		ImvsSdkDefine.IMVS_MODULE_INFO info = new ImvsSdkDefine.IMVS_MODULE_INFO
+		{
+			nNodeID = SevSolution.NextModuleId(),
+			strDisplayName = SunEyeVision.PlatformSDKCS.StringUtil.UTF8GetFixLenBytes(moduleName, 256),
+			strModuleName = SunEyeVision.PlatformSDKCS.StringUtil.UTF8GetFixLenBytes(moduleName, 64),
+			nModuleType = 0u,
+			nProcessID = processId,
+			strModuleGUID = new byte[256],
+			nReserved = new uint[4]
+		};
+		SevModule created = target.AddModuleByInfo(info);
+		if (created == null)
+		{
+			return false;
+		}
+		moduleId = created.ID;
+		return true;
+	}
+
+	/// <summary>导入流程（原厂 IMVS_ImportProcess / SyncImportProcess 的服务端侧动作）。</summary>
+	public bool TryImportProcess(string path, out uint processId, out string processName)
+	{
+		processId = 0u;
+		processName = string.Empty;
+		SevModule imported;
+		if (!SevSolutionFileStore.ImportFromFile(null, path, out imported) || imported == null)
+		{
+			return false;
+		}
+		processId = imported.ID;
+		processName = imported.Name ?? string.Empty;
+		if (imported is SevProcedure procedure)
+		{
+			SevSolution.NotifyProcedureImported(procedure, 0);
+		}
+		return true;
+	}
+
+	/// <summary>导入组（原厂 IMVS_ImportGroupModule / SyncImportGroupModule 的服务端侧动作）。</summary>
+	public bool TryImportGroupModule(uint processId, uint groupId, string path, out uint newGroupId, out string newGroupName)
+	{
+		newGroupId = 0u;
+		newGroupName = string.Empty;
+		SevSolution solution = SevSolution.Instance;
+		if (solution?.AllModules == null)
+		{
+			return false;
+		}
+		SevModule parent = null;
+		if (groupId != 0u)
+		{
+			solution.AllModules.TryGetValue(groupId, out parent);
+		}
+		if (parent == null && processId != 0u)
+		{
+			solution.AllModules.TryGetValue(processId, out parent);
+		}
+		SevModule imported;
+		if (!SevSolutionFileStore.ImportFromFile(parent, path, out imported) || imported == null)
+		{
+			return false;
+		}
+		newGroupId = imported.ID;
+		newGroupName = imported.Name ?? string.Empty;
+		SevSolution.NotifyGroupImported(imported, 0);
+		return true;
+	}
+
+	/// <summary>独立组导入（原厂 IMVS_ImportIndependentGroup）。</summary>
+	public bool TryImportIndependentGroup(uint processId, string path, out uint newGroupId, out string newGroupName)
+	{
+		newGroupId = 0u;
+		newGroupName = string.Empty;
+		SevModule imported;
+		if (!SevSolutionFileStore.ImportFromFile(null, path, out imported) || imported == null)
+		{
+			return false;
+		}
+		// 独立组不挂在方案根上：原厂由客户端把它挂到虚拟流程下，这里先摘掉根集合的成员关系。
+		if (imported.Parent is IChildren owner)
+		{
+			owner.Children.Remove(imported);
+		}
+		imported.Parent = null;
+		newGroupId = imported.ID;
+		newGroupName = imported.Name ?? string.Empty;
+		SevSolution.NotifyGroupImported(imported, 0);
+		return true;
+	}
+
+	/// <summary>按导出数据建模块（原厂 IMVS_ImportModuleDataEx）。</summary>
+	public bool TryImportModuleDataEx(uint parentId, string displayName, byte[] payload,
+		out uint moduleId, out string moduleName, out uint moduleType, out uint processId)
+	{
+		moduleId = 0u;
+		moduleName = string.Empty;
+		moduleType = 0u;
+		processId = 0u;
+		SevSolution solution = SevSolution.Instance;
+		if (solution?.AllModules == null)
+		{
+			return false;
+		}
+		SevModule parent = null;
+		if (parentId != 0u && !solution.AllModules.TryGetValue(parentId, out parent))
+		{
+			return false;
+		}
+		SevModule imported;
+		if (!SevSolutionFileStore.ImportInto(parent, payload, out imported) || imported == null)
+		{
+			return false;
+		}
+		if (!string.IsNullOrEmpty(displayName))
+		{
+			imported.Name = displayName;
+		}
+		moduleId = imported.ID;
+		moduleName = imported.StrModuleName ?? string.Empty;
+		moduleType = ((ISevModule)imported).ModuleType;
+		processId = (imported.Parent as SevModule)?.ID ?? 0u;
+		return true;
+	}
+
 	/// <summary>恢复模块默认参数（原厂 IMVS_SetDefaultParamList）：清用户覆盖层，默认值仍来自模块 XML。</summary>
 	public bool TryResetModuleParams(uint moduleId)
 	{

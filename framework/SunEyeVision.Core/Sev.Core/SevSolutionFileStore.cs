@@ -5,6 +5,7 @@ using System.IO.Compression;
 using System.Linq;
 using System.Text;
 using System.Text.Json;
+using SunEyeVision.Controls.Interface;
 using SunEyeVision.PlatformSDKCS;
 
 namespace SunEyeVision.Core;
@@ -327,28 +328,174 @@ internal static class SevSolutionFileStore
 		{
 			module.UIParams[pair3.Key] = Convert.FromBase64String(pair3.Value);
 		}
-		if (!(module is SevModuleSet set))
+		if (module is not SevModuleSet set)
 		{
 			return;
 		}
 		foreach (ModuleNode childNode in node.Children)
 		{
-			ImvsSdkDefine.IMVS_MODULE_INFO info = new ImvsSdkDefine.IMVS_MODULE_INFO
+			// 读整个方案时沿用文件里的 ID（整图替换，不会撞号）。
+			AttachChild(set, childNode, childNode.Id);
+		}
+	}
+
+	/// <summary>
+	/// 导入：把导出容器里的顶层节点恢复到指定父节点下（原厂 <c>IMVS_ImportProcess</c> /
+	/// <c>IMVS_ImportGroupModule</c> / <c>IMVS_ImportModuleDataEx</c> 的服务端侧动作）。
+	/// <paramref name="parent"/> 为 null 时顶层流程挂到方案根，否则挂到该父节点下。
+	/// 所有节点重新分配 ID（原厂由服务端分配，不复用文件里的 ID），并调用模块的
+	/// <see cref="SevModule.ImportProcess"/> 钩子（原厂 <c>VmSolution.ModifyImportGroup</c> 同款后处理）。
+	/// </summary>
+	/// <returns>至少恢复出一个节点返回 true；容器不可读或版本不符返回 false。</returns>
+	public static bool ImportInto(SevModule parent, byte[] payload, out SevModule imported)
+	{
+		imported = null;
+		SolutionFile file = DeserializeFromBytes(payload);
+		if (file == null || file.SchemaVersion != SchemaVersion)
+		{
+			return false;
+		}
+		SevSolution solution = SevSolution.Instance;
+		if (solution == null || file.Procedures == null)
+		{
+			return false;
+		}
+		List<SevModule> created = new List<SevModule>();
+		foreach (ModuleNode node in file.Procedures)
+		{
+			SevModule module = ImportNode(solution, parent, node, created);
+			if (module != null && imported == null)
 			{
-				nNodeID = childNode.Id,
-				strDisplayName = SunEyeVision.PlatformSDKCS.StringUtil.UTF8GetFixLenBytes(childNode.Name ?? string.Empty, 256),
-				strModuleName = SunEyeVision.PlatformSDKCS.StringUtil.UTF8GetFixLenBytes(childNode.ModuleName ?? string.Empty, 64),
-				nModuleType = childNode.ModuleType,
-				nProcessID = node.Id,
-				strModuleGUID = new byte[256],
-				nReserved = new uint[4]
-			};
-			SevModule child = set.AddModuleByInfo(info);
-			if (child != null)
-			{
-				RestoreModule(child, childNode);
+				imported = module;
 			}
 		}
+		if (created.Count == 0)
+		{
+			return false;
+		}
+		// 原厂导入后对被标记为「需特殊处理」的模块调用 ImportProcess()（VmSolution.ModifyImportGroup）。
+		foreach (SevModule module in created)
+		{
+			if (module.IsImportProcess)
+			{
+				module.ImportProcess();
+			}
+		}
+		return true;
+	}
+
+	/// <summary>从文件导入（原厂导入入口的参数是文件路径）。文件不可读返回 false，由调用方给错误码。</summary>
+	public static bool ImportFromFile(SevModule parent, string path, out SevModule imported)
+	{
+		imported = null;
+		if (string.IsNullOrEmpty(path) || !File.Exists(path))
+		{
+			return false;
+		}
+		byte[] payload;
+		try
+		{
+			payload = File.ReadAllBytes(path);
+		}
+		catch (IOException ex)
+		{
+			SunEyeVision.Log.LogHelper.Error("导入文件读取失败:" + path + " " + ex.Message);
+			return false;
+		}
+		catch (UnauthorizedAccessException ex)
+		{
+			SunEyeVision.Log.LogHelper.Error("导入文件无访问权限:" + path + " " + ex.Message);
+			return false;
+		}
+		return ImportInto(parent, payload, out imported);
+	}
+
+	/// <summary>恢复一个顶层节点：流程作为新流程挂到方案根，其它类型挂到父节点下。</summary>
+	private static SevModule ImportNode(SevSolution solution, SevModule parent, ModuleNode node, List<SevModule> created)
+	{
+		if (node == null)
+		{
+			return null;
+		}
+		if (node.ModuleType == ProcedureModuleType && parent == null)
+		{
+			ImvsSdkDefine.IMVS_PROCESS_INFO info = new ImvsSdkDefine.IMVS_PROCESS_INFO
+			{
+				nProcID = SevSolution.NextModuleId(),
+				strProcName = SunEyeVision.PlatformSDKCS.StringUtil.UTF8GetFixLenBytes(node.Name ?? string.Empty, 64),
+				nModuleType = ProcedureModuleType,
+				strProcGUID = new byte[256],
+				nInitErrorCode = 0,
+				nReserved = new uint[4]
+			};
+			SevModule procedure = solution.AddModuleByInfo(info);
+			if (procedure == null)
+			{
+				return null;
+			}
+			if (!string.IsNullOrEmpty(node.ModuleName))
+			{
+				procedure.StrModuleName = node.ModuleName;
+			}
+			created.Add(procedure);
+			RestoreModule(procedure, node);
+			return procedure;
+		}
+		SevModuleSet target = parent as SevModuleSet ?? solution;
+		return AttachChild(target, node, SevSolution.NextModuleId(), created);
+	}
+
+	private const uint ProcedureModuleType = 1u;
+
+	private const uint GroupModuleType = 20u;
+
+	/// <summary>
+	/// 在父集合下建一个节点并递归恢复子树。
+	/// 组节点必须用 <see cref="IMVSGroup"/> 承载，否则子模块会丢失（组是容器，不能退化成普通模块）。
+	/// </summary>
+	private static SevModule AttachChild(SevModuleSet set, ModuleNode node, uint id, List<SevModule> created = null)
+	{
+		ImvsSdkDefine.IMVS_MODULE_INFO info = new ImvsSdkDefine.IMVS_MODULE_INFO
+		{
+			nNodeID = id,
+			strDisplayName = SunEyeVision.PlatformSDKCS.StringUtil.UTF8GetFixLenBytes(node.Name ?? string.Empty, 256),
+			strModuleName = SunEyeVision.PlatformSDKCS.StringUtil.UTF8GetFixLenBytes(ModuleNameOf(node), 64),
+			nModuleType = node.ModuleType,
+			nProcessID = ((SevModule)set).ID,
+			strModuleGUID = new byte[256],
+			nReserved = new uint[4]
+		};
+		SevModule child;
+		if (node.ModuleType == GroupModuleType)
+		{
+			child = new IMVSGroup(info);
+			child.PreAddModuleTo(set);
+			((IChildren)set).Children.Add(child);
+		}
+		else
+		{
+			child = set.AddModuleByInfo(info);
+		}
+		if (child == null)
+		{
+			return null;
+		}
+		created?.Add(child);
+		RestoreModule(child, node);
+		return child;
+	}
+
+	private static string ModuleNameOf(ModuleNode node)
+	{
+		if (!string.IsNullOrEmpty(node.ModuleName))
+		{
+			return node.ModuleName;
+		}
+		if (node.ModuleType == GroupModuleType)
+		{
+			return "IMVSGroup";
+		}
+		return node.ModuleType == ProcedureModuleType ? "ProcedureModule" : string.Empty;
 	}
 
 	private static void ClearGraph(SevSolution solution)

@@ -145,11 +145,51 @@ public interface ISevPlatformHostBackend
 	/// </summary>
 	bool TryResetModuleParams(uint moduleId);
 
+	/// <summary>分配新的模块 ID（原厂由服务端统一分配，客户端只接收 nNodeID）。</summary>
+	bool NextModuleId(out uint moduleId);
+
+	/// <summary>
+	/// 查容器（流程/组）下指定类型的关联模块（原厂 <c>IMVS_GetContainerRelateModuleInfo</c>）。
+	/// 关联类型：25 = 局部变量模块、26 = 流程通信模块。找不到返回 false（原厂回「无关联模块」）。
+	/// </summary>
+	bool TryGetContainerRelateModule(uint containerId, int relateModuleType, out uint relateModuleId, out string relateModuleName);
+
+	/// <summary>
+	/// 按模块类型名在指定流程下新建模块（原厂 <c>IMVS_AddOneModuleWithProcId</c>）。
+	/// 显示名默认取类型名，与原厂新建节点一致。
+	/// </summary>
+	bool TryAddModule(uint processId, string moduleName, out uint moduleId);
+
 	/// <summary>
 	/// 把一组模块序列化成与方案文件同格式的字节流（原厂 <c>IMVS_ExportMultiModuleData</c> /
 	/// <c>IMVS_GetModuleExportData</c>）。返回 false 表示模块不存在或没有可导出内容。
 	/// </summary>
 	bool TryExportModulesToBytes(uint[] moduleIds, out byte[] payload);
+
+	/// <summary>
+	/// 从导出文件导入流程（原厂 <c>IMVS_ImportProcess</c> / <c>IMVS_SyncImportProcess</c> 的服务端侧动作）：
+	/// 建流程节点与整棵子树，并置好「导入结果」，由既有客户端链读取 <c>importedProcedure</c> 完成收尾。
+	/// </summary>
+	bool TryImportProcess(string path, out uint processId, out string processName);
+
+	/// <summary>
+	/// 从导出文件导入组（原厂 <c>IMVS_ImportGroupModule</c> / <c>IMVS_SyncImportGroupModule</c>）：
+	/// <paramref name="processId"/> 与 <paramref name="groupId"/> 都非 0 时挂到该组下，
+	/// 仅 <paramref name="processId"/> 非 0 时挂到该流程下。
+	/// </summary>
+	bool TryImportGroupModule(uint processId, uint groupId, string path, out uint newGroupId, out string newGroupName);
+
+	/// <summary>
+	/// 独立组导入（原厂 <c>IMVS_ImportIndependentGroup</c>）：返回新建组节点的模块信息，由客户端挂到虚拟流程下。
+	/// </summary>
+	bool TryImportIndependentGroup(uint processId, string path, out uint newGroupId, out string newGroupName);
+
+	/// <summary>
+	/// 按导出数据建模块（原厂 <c>IMVS_ImportModuleDataEx</c>）：在 <paramref name="parentId"/> 下用
+	/// <paramref name="displayName"/> 建出容器里的节点，返回其模块信息字段。
+	/// </summary>
+	bool TryImportModuleDataEx(uint parentId, string displayName, byte[] payload,
+		out uint moduleId, out string moduleName, out uint moduleType, out uint processId);
 
 	/// <summary>写组 IO 上报模式（原厂 <c>IMVS_SetGroupIOReportMode</c>）。</summary>
 	bool TrySetGroupIoReportMode(uint groupId, uint mode);

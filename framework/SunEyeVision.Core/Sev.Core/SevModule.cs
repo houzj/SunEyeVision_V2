@@ -4297,8 +4297,21 @@ public class SevModule : SevFrameTreeBase, ISevModule, ISevFrameBase, IParent, I
 	/// <returns></returns>
 	public virtual object Import(ImvsSdkDefine.IMVS_IMPORT_MODULE_DATA_INFO info, ModelBase moduset)
 	{
-		IList children = (moduset as IChildren).Children;
-		Init(ServerSDKManager.serverSDKManager.mModuleManager.ImportModuleDataEx(info), moduset);
+		ImvsSdkDefine.IMVS_MODULE_INFO created = ServerSDKManager.serverSDKManager.mModuleManager.ImportModuleDataEx(info);
+		// 单进程：导入已在对象图里按 created.nNodeID 就地建好节点（原厂由服务端建、客户端再建本地副本），
+		// 存在则直接挂到父节点下复用，不再用 info 另建实例（否则同 ID 两个对象，参数会丢）。
+		if (SevSolution.Instance.AllModules.TryGetValue(created.nNodeID, out SevModule existing)
+			&& existing != null && !ReferenceEquals(existing, this))
+		{
+			if (existing.Parent == null && moduset != null)
+			{
+				existing.PreAddModuleTo(moduset);
+				(moduset as IChildren)?.Children.Add(existing);
+			}
+			SevSolution.MarkModified();
+			return null;
+		}
+		Init(created, moduset);
 		SevSolution.Instance.AllModules.AddOrUpdate(ID, this, (uint oldKey, SevModule oldValue) => this);
 		SevSolution.MarkModified();
 		return null;

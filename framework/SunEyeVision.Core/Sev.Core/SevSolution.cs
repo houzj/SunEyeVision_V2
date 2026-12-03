@@ -4,6 +4,7 @@ using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
+using System.Reflection;
 using System.Linq;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
@@ -3366,6 +3367,75 @@ public class SevSolution : SevModuleSet, ISevSolution, IChildren, IZoomIndex, IS
 		{
 			throw GetSevException(ex);
 		}
+	}
+
+	/// <summary>
+	/// 按工具类型全名建模块（服务端动作）。原厂按 <c>Module(sp)</c> 目录名加载模块 DLL，
+	/// 本产品工具以程序集类型标识（与 ToolBoxItemData 创建节点同一条路径），故需类型全名。
+	/// </summary>
+	public SevModule CreateModuleByType(uint parentId, string typeFullName, ImvsSdkDefine.IMVS_MODULE_INFO info)
+	{
+		if (string.IsNullOrWhiteSpace(typeFullName))
+		{
+			return null;
+		}
+		SevModuleSet parent;
+		if (parentId == 0u)
+		{
+			parent = this;
+		}
+		else if (AllModules.TryGetValue(parentId, out SevModule existing) && existing is SevModuleSet set)
+		{
+			parent = set;
+		}
+		else
+		{
+			return null;
+		}
+		info.nProcessID = parent.ID;
+		// 工具程序集不在 Librarys.Config 的类型表里（该表只列框架程序集），
+		// 按“程序集全名 + 类型全名”从基准目录直接加载；找不到就返回 null，不做静默回退。
+		Type type = ResolveType(typeFullName);
+		if (type == null)
+		{
+			throw new TypeLoadException("找不到工具类型：" + typeFullName);
+		}
+		object instance = ActivatorWrap.CreateInstance(type, new object[] { info });
+		if (instance is not SevModule module)
+		{
+			return null;
+		}
+		module.PreAddModuleTo(parent);
+		((IChildren)parent).Children.Add(module);
+		return module;
+	}
+
+	/// <summary>
+	/// 解析工具类型：先查已加载程序集，再按类型全名推断程序集名从基准目录加载。
+	/// 只做“按名加载”，不做任何隐式替换。
+	/// </summary>
+	private static Type ResolveType(string typeFullName)
+	{
+		foreach (Assembly assembly in AppDomain.CurrentDomain.GetAssemblies())
+		{
+			Type found = assembly.GetType(typeFullName, throwOnError: false);
+			if (found != null)
+			{
+				return found;
+			}
+		}
+		int index = typeFullName.LastIndexOf('.');
+		if (index <= 0)
+		{
+			return null;
+		}
+		string assemblyName = typeFullName.Substring(0, index);
+		string path = Path.Combine(AppContext.BaseDirectory, assemblyName + ".dll");
+		if (!File.Exists(path))
+		{
+			return null;
+		}
+		return Assembly.LoadFrom(path).GetType(typeFullName, throwOnError: false);
 	}
 
 	/// <summary>按 ID 取模块（服务端命令按 moduleId 定位节点）。</summary>

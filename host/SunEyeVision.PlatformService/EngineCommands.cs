@@ -73,6 +73,8 @@ internal static class EngineCommands
 		uint procedureId = ReadUInt(request.Body, "procedureId");
 		string moduleName = ReadString(request.Body, "moduleName");
 		string displayName = ReadString(request.Body, "displayName");
+		// 真实工具模块按类型全名创建（与 ToolBoxItemData 同路径）；不给则按模块名走工厂链。
+		string typeFullName = ReadString(request.Body, "moduleTypeFullName");
 		if (procedureId == 0u || string.IsNullOrWhiteSpace(moduleName))
 		{
 			return Error(PlatformCommand.ParamInvalid, "procedureId 与 moduleName 不能为空");
@@ -97,7 +99,9 @@ internal static class EngineCommands
 				strModuleGUID = new byte[256],
 				nReserved = new uint[4]
 			};
-			SevModule module = SevSolution.Instance.CreateModule(procedureId, info);
+			SevModule module = string.IsNullOrEmpty(typeFullName)
+				? SevSolution.Instance.CreateModule(procedureId, info)
+				: SevSolution.Instance.CreateModuleByType(procedureId, typeFullName, info);
 			if (module == null)
 			{
 				return Error(PlatformCommand.NotSupported, "父节点不存在或建模块失败：" + procedureId);

@@ -91,6 +91,20 @@ internal static class SevResultDispatcher
 		}
 	}
 
+	/// <summary>
+	/// 模块结果产生通知（服务端对外推送用）。进程内客户端不走这里——它由既有回调链接收；
+	/// 进程外服务宿主订阅此事件，把结果编码后推给客户端（对应原厂服务端向上推送结果）。
+	/// </summary>
+	internal static Action<SevModule, object, uint> ResultProduced;
+
+	/// <summary>触发结果产生通知；无订阅者时什么也不做。</summary>
+	internal static void NotifyResultProduced(SevModule module, object result, uint executeCount)
+	{
+		// 进程内订阅者（可选）与进程外推送桥互相独立：任一为 null 都不影响另一个。
+		ResultProduced?.Invoke(module, result, executeCount);
+		SevResultPush.Raise(module.ID, executeCount, result);
+	}
+
 	/// <summary>投递一条模块结果分发（原厂 DispatchModuleRst）。</summary>
 	/// <param name="processId">所属流程 ID；0 表示不计入流程等待</param>
 	/// <param name="dispatch">回调</param>

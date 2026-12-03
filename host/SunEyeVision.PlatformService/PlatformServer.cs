@@ -32,6 +32,13 @@ internal sealed class PlatformServer : IDisposable
 
 	private volatile bool _running;
 
+	private readonly List<NetworkStream> _sessions = new List<NetworkStream>();
+
+	private readonly object _sessionLock = new object();
+
+	/// <summary>写锁：应答与主动推送可能来自不同线程，必须串行写同一连接，否则帧交错。</summary>
+	private readonly object _writeLock = new object();
+
 	public PlatformServer(ServiceConfig config)
 	{
 		_config = config;
@@ -96,6 +103,9 @@ internal sealed class PlatformServer : IDisposable
 		{
 			client.ReceiveTimeout = _config.IdleTimeoutMs;
 			using NetworkStream stream = client.GetStream();
+			RegisterSession(stream);
+			try
+			{
 			while (_running)
 			{
 				byte[] payload;
@@ -132,7 +142,62 @@ internal sealed class PlatformServer : IDisposable
 						Message = "处理异常：" + ex.Message
 					};
 				}
-				PlatformFraming.WriteFrame(stream, response);
+				lock (_writeLock)
+				{
+					PlatformFraming.WriteFrame(stream, response);
+				}
+			}
+			}
+			finally
+			{
+				UnregisterSession(stream);
+			}
+		}
+	}
+
+	private void RegisterSession(NetworkStream stream)
+	{
+		lock (_sessionLock)
+		{
+			_sessions.Add(stream);
+		}
+	}
+
+	private void UnregisterSession(NetworkStream stream)
+	{
+		lock (_sessionLock)
+		{
+			_sessions.Remove(stream);
+		}
+	}
+
+	/// <summary>
+	/// 向所有已连接客户端推送一条消息（服务端主动上报，例如模块结果）。
+	/// 单条连接写失败即剔除该连接，不影响其他客户端。
+	/// </summary>
+	public void Broadcast(object message)
+	{
+		NetworkStream[] snapshot;
+		lock (_sessionLock)
+		{
+			snapshot = _sessions.ToArray();
+		}
+		foreach (NetworkStream stream in snapshot)
+		{
+			try
+			{
+				lock (_writeLock)
+				{
+					PlatformFraming.WriteFrame(stream, message);
+				}
+			}
+			catch (IOException)
+			{
+				UnregisterSession(stream);
+			}
+			catch (ObjectDisposedException)
+			{
+				UnregisterSession(stream);
 			}
 		}
 	}

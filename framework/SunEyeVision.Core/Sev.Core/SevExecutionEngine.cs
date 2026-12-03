@@ -284,7 +284,9 @@ internal static class SevExecutionEngine
 		// 上报开关只拦「推送」，结果缓存照写（关掉上报后历史查询仍可取到本轮结果）。
 		if (SevResultReportSwitch.ShouldReport(module.ID))
 		{
-			SevResultDispatcher.EnqueueModuleResult(processId, () => module.OnModuleResultCallBack(record, executeCount));
+			// 服务端（进程外宿主）订阅此通知后编码推送；进程内客户端仍走下面的既有回调。
+		SevResultDispatcher.NotifyResultProduced(module, record, executeCount);
+		SevResultDispatcher.EnqueueModuleResult(processId, () => module.OnModuleResultCallBack(record, executeCount));
 		}
 	}
 

@@ -1,6 +1,8 @@
 using System;
 using System.IO;
 using System.ServiceProcess;
+using SunEyeVision.Core;
+using SunEyeVision.PlatformProtocol;
 
 namespace SunEyeVision.PlatformService;
 
@@ -50,6 +52,15 @@ internal static class PlatformRuntime
 		ServiceConfig config = ServiceConfig.Load(configPath);
 		PlatformServer server = new PlatformServer(config);
 		EngineCommands.Register(server);
+		// 结果主动上报：引擎产生结果 → 广播给所有已连接客户端（原厂服务端向上推送结果那一跳）。
+		SevResultPush.Handler = (moduleId, executeCount, record) =>
+			server.Broadcast(new PlatformResponse
+			{
+				Response = "ReportModuleResult",
+				CommandId = 0,
+				Body = System.Text.Json.JsonSerializer.SerializeToElement(
+					EngineCommands.BuildPushBody(moduleId, executeCount, record))
+			});
 		server.Start();
 		return server;
 	}

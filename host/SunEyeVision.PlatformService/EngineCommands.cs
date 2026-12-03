@@ -369,6 +369,28 @@ internal static class EngineCommands
 		}
 	}
 
+	/// <summary>构造推送给客户端的结果体（服务端主动上报用，字段与查询结果一致）。</summary>
+	internal static object BuildPushBody(uint moduleId, uint executeCount, object record)
+	{
+		List<object> values = new List<object>();
+		if (record is ImvsSdkDefine.IMVS_MODULE_RESULT_INFO_LIST_EX_Data data)
+		{
+			foreach (ImvsSdkDefine.IMVS_MODULE_RESULT_INFO_EX_Data item in data.pInfo)
+			{
+				values.Add(new
+				{
+					name = item.strParamName,
+					paramType = item.nParamType,
+					status = item.nValueStatus,
+					num = item.nValueNum,
+					text = DescribeValues(item)
+				});
+			}
+			executeCount = data.nExecuteCount;
+		}
+		return new { moduleId, executeCount, values };
+	}
+
 	/// <summary>结果值转文本（int/float/string 直出，byte 报长度，图像/点集走共享内存不在文本里）。</summary>
 	private static string DescribeValues(ImvsSdkDefine.IMVS_MODULE_RESULT_INFO_EX_Data item)
 	{

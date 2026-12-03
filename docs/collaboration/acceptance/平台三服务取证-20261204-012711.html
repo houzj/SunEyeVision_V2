@@ -70,7 +70,19 @@ pre{background:#f7f7f7;border:1px solid #ddd;padding:10px;overflow-x:auto;font-s
 <tr><td>长度约束</td><td><strong>最小 0x200 = 512 字节</strong>，否则返回 <code>0xe0000012</code> 并打日志 “Param length too small”</td><td>512 是“最小包长”还是“固定报头长度”</td></tr>
 <tr><td>分发</td><td>转到 <code>FUN_180602df0(&amp;DAT_1808f6af0, …)</code></td><td><strong>该函数体（命令号 → 分支 → 结构体偏移）</strong></td></tr>
 </table>
-<p><span class="tag guess">推断</span> 512 字节下限更像<strong>定长命令结构体</strong>（而不是变长 protobuf）；若成立，报文格式是“512 字节命令块 + 变长负载指针”，实现成本远低于协议栈重建。此推断未证实，不得作为设计依据。</p>
+<h3>1.2 报文形态：JSON（已证实）</h3>
+<p>平台引擎里存在专门负责构造/解析命令报文的类 <code>CModuleJson</code>，方法名直接说明了每条命令的负载是什么：</p>
+<table>
+<tr><th>方法</th><th>含义</th><th>证据</th></tr>
+<tr><td><code>CModuleJson::BuildExecuteOnce</code></td><td>构造「单次执行」命令</td><td><code>PlatformManager-exec-dump2.txt:63308</code>（日志串 "<code>CModuleJson::BuildExecuteOnce</code>"，函数体内 <code>GetJsonString fail.</code>）</td></tr>
+<tr><td><code>CModuleJson::BuildExecuteOnceEx</code></td><td>构造「单次执行 Ex」命令</td><td>同文件 <code>:63644</code></td></tr>
+<tr><td><code>CModuleJson::ParseExecuteOnceExInfo</code></td><td>解析「单次执行 Ex」入参</td><td>同文件 <code>:64367</code>、<code>:64384</code></td></tr>
+<tr><td><code>CModuleJson::BuildContinueExecuteStart / Stop</code></td><td>构造「连续执行开始/停止」</td><td>同文件 <code>:63922</code> 附近</td></tr>
+<tr><td><code>CModuleJson::BuildSelfExecuteOneModule</code></td><td>构造「单模块自执行」</td><td>同文件 <code>:64206</code></td></tr>
+</table>
+<p>函数体可见：先把键值对压进一个每项 0x20 字节的数组（键指针 + 值），再调 <code>FUN_18063b3c0</code> 生成字符串，失败日志为 <code>GetJsonString fail.</code>（<code>:63240-63308</code>）。</p>
+<div class="note"><strong>结论（已证实）</strong>：客户端与服务端之间的命令负载是 <strong>JSON 文本</strong>。<code>PF_M_MsgDeal</code> 里那个 512 字节下限是<strong>接收缓冲容量下限</strong>（缓冲小于 512 直接 <code>0xe0000012</code>），不是“报文必须 512 字节”。</div>
+<p><span class="tag todo">仍待确认</span> 每条命令的 <code>nCmd</code> 编号与 JSON 键名清单（需按命令逐个取 <code>BuildXxx</code> 函数体）；这决定“能否与原厂客户端互通”。即使不互通，我方取值也会用独立编号，不与原厂冲突。</p>
 
 <h2>2 日志服务 MVDLogServer</h2>
 <table>
@@ -102,7 +114,7 @@ pre{background:#f7f7f7;border:1px solid #ddd;padding:10px;overflow-x:auto;font-s
 <h2>4 待取证（阻碍主服务实现的部分）</h2>
 <table>
 <tr><th>#</th><th>待取内容</th><th>方法</th><th>影响</th></tr>
-<tr><td>1</td><td><code>FUN_180602df0</code>（消息分发）与命令结构体偏移</td><td>Ghidra headless 全量分析 PlatformManager（9.26MB，需新建工程，约 20–40 分钟），或 REA <code>analyze_function</code> 命中缓存</td><td>决定报文格式：能否与原厂客户端互通</td></tr>
+<tr><td>1</td><td>各命令的 <code>nCmd</code> 编号与 JSON 键名清单</td><td>逐个反编译 <code>CModuleJson::BuildXxx</code> / <code>ParseXxx</code>（工程已建好：<code>%LOCALAPPDATA%\SunEyeVision\ghidra-proj-pm\pmproj</code>，可直接 <code>-noanalysis</code> 复用）</td><td>决定报文内容；<code>FUN_180602df0</code> 反编译为空体（Ghidra 未定出函数体），改从 CModuleJson 侧取证</td></tr>
 <tr><td>2</td><td><code>VisionMasterServer.exe</code> 壳本体</td><td>向原厂安装包取；本机不存在</td><td>决定服务外壳的启动参数与代理拉起细节</td></tr>
 <tr><td>3</td><td><code>PF_M_MsgDeal</code> 的 <code>p1/p2</code> 语义</td><td>随 #1 一起出（调用点上下文）</td><td>句柄/会话模型</td></tr>
 </table>
@@ -133,9 +145,9 @@ pre{background:#f7f7f7;border:1px solid #ddd;padding:10px;overflow-x:auto;font-s
 <h2>7 已证实 / 推断 / 未确认（三分）</h2>
 <table>
 <tr><th>类别</th><th>内容</th></tr>
-<tr><td>已证实</td><td>三组件形态；引擎 9 个导出与地址；MsgDeal 最小 512 字节与 0xe0000012；日志服务 UDP + 12 个导出；LogConfig.ini 全部参数；看护程序全部行为行号</td></tr>
-<tr><td>推断</td><td>512 字节为定长命令结构体（未证实）；<code>p1/p2</code> 为句柄/会话（未证实）</td></tr>
-<tr><td>未确认</td><td>命令号表与结构体偏移；服务外壳启动参数；<code>DbgHelper.dll</code> 是否在位；MQ 报文是否 protobuf</td></tr>
+<tr><td>已证实</td><td>三组件形态；引擎 9 个导出与地址；MsgDeal 最小 512 字节缓冲与 0xe0000012；<strong>命令负载是 JSON（CModuleJson 构造/解析）</strong>；日志服务 UDP + 12 个导出；LogConfig.ini 全部参数；看护程序全部行为行号</td></tr>
+<tr><td>推断</td><td><code>p1/p2</code> 为句柄/会话（未证实）；报文体是否“定长 512 字节块内联 JSON”还是“块内含 JSON 指针”（未证实）</td></tr>
+<tr><td>未确认</td><td>各命令号与 JSON 键名清单；服务外壳启动参数；<code>DbgHelper.dll</code> 是否在位；MQ 消息层（<code>SMQComm</code>）的封包格式</td></tr>
 </table>
 </body>
 </html>

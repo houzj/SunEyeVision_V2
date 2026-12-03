@@ -145,6 +145,12 @@ public interface ISevPlatformHostBackend
 	/// </summary>
 	bool TryResetModuleParams(uint moduleId);
 
+	/// <summary>
+	/// 把一组模块序列化成与方案文件同格式的字节流（原厂 <c>IMVS_ExportMultiModuleData</c> /
+	/// <c>IMVS_GetModuleExportData</c>）。返回 false 表示模块不存在或没有可导出内容。
+	/// </summary>
+	bool TryExportModulesToBytes(uint[] moduleIds, out byte[] payload);
+
 	/// <summary>写组 IO 上报模式（原厂 <c>IMVS_SetGroupIOReportMode</c>）。</summary>
 	bool TrySetGroupIoReportMode(uint groupId, uint mode);
 

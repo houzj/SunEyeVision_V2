@@ -419,6 +419,31 @@ internal sealed class SevCorePlatformBackend : ISevPlatformHostBackend
 		return true;
 	}
 
+	/// <summary>把一组模块序列化成字节流（原厂 IMVS_ExportMultiModuleData / GetModuleExportData）。</summary>
+	public bool TryExportModulesToBytes(uint[] moduleIds, out byte[] payload)
+	{
+		payload = null;
+		SevSolution solution = SevSolution.Instance;
+		if (solution?.AllModules == null || moduleIds == null || moduleIds.Length == 0)
+		{
+			return false;
+		}
+		List<SevModule> modules = new List<SevModule>(moduleIds.Length);
+		foreach (uint moduleId in moduleIds)
+		{
+			if (solution.AllModules.TryGetValue(moduleId, out SevModule module) && module != null)
+			{
+				modules.Add(module);
+			}
+		}
+		if (modules.Count == 0)
+		{
+			return false;
+		}
+		payload = SevSolutionFileStore.SaveSubsetToBytes(modules);
+		return payload != null && payload.Length > 0;
+	}
+
 	/// <summary>恢复模块默认参数（原厂 IMVS_SetDefaultParamList）：清用户覆盖层，默认值仍来自模块 XML。</summary>
 	public bool TryResetModuleParams(uint moduleId)
 	{

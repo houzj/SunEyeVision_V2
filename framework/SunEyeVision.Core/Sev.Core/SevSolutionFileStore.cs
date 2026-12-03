@@ -195,6 +195,63 @@ internal static class SevSolutionFileStore
 		return "V" + SunEyeVision.Utility.AppVersionInfo.DisplayVersion;
 	}
 
+	/// <summary>
+	/// 把一组模块序列化成与方案文件同格式的字节流（原厂 IMVS_ExportMultiModuleData / GetModuleExportData）。
+	/// 与 SaveSubset 共用 Capture，只是不走文件。
+	/// </summary>
+	public static byte[] SaveSubsetToBytes(IEnumerable<SevModule> modules)
+	{
+		SolutionFile file = new SolutionFile
+		{
+			SchemaVersion = SchemaVersion,
+			ProductVersion = CurrentProductVersion(),
+			SavedAt = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss")
+		};
+		foreach (SevModule module in modules)
+		{
+			file.Procedures.Add(Capture(module));
+		}
+		using MemoryStream stream = new MemoryStream();
+		using (ZipArchive archive = new ZipArchive(stream, ZipArchiveMode.Create, leaveOpen: true))
+		{
+			ZipArchiveEntry entry = archive.CreateEntry(EntryName, CompressionLevel.Optimal);
+			using StreamWriter writer = new StreamWriter(entry.Open(), new UTF8Encoding(false));
+			writer.Write(JsonSerializer.Serialize(file, JsonOptions));
+		}
+		return stream.ToArray();
+	}
+
+	/// <summary>从字节流解析容器（与 ReadFile 同一格式）；不可识别返回 null。</summary>
+	public static SolutionFile DeserializeFromBytes(byte[] payload)
+	{
+		if (payload == null || payload.Length == 0)
+		{
+			return null;
+		}
+		try
+		{
+			using MemoryStream stream = new MemoryStream(payload, writable: false);
+			using ZipArchive archive = new ZipArchive(stream, ZipArchiveMode.Read);
+			ZipArchiveEntry entry = archive.GetEntry(EntryName);
+			if (entry == null)
+			{
+				return null;
+			}
+			using StreamReader reader = new StreamReader(entry.Open(), Encoding.UTF8);
+			return JsonSerializer.Deserialize<SolutionFile>(reader.ReadToEnd(), JsonOptions);
+		}
+		catch (Exception)
+		{
+			return null;
+		}
+	}
+
+	/// <summary>取容器里的顶层节点列表（导入时按顺序恢复）。</summary>
+	public static IList<ModuleNode> NodesOf(SolutionFile file)
+	{
+		return file?.Procedures ?? (IList<ModuleNode>)new List<ModuleNode>();
+	}
+
 	/// <summary>只校验容器与版本（IMVS_CheckSolution 用）。</summary>
 	public static bool Validate(string path)
 	{

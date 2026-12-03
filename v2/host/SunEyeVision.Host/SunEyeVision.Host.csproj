@@ -168,4 +168,14 @@
   <ItemGroup>
     <ProjectReference Include="..\..\controls\SunEyeVision.FeatureMatchUI\SunEyeVision.FeatureMatchUI.csproj" />
   </ItemGroup>
+  <ItemGroup>
+    <!-- HALCON 运行库：算法工具（如轮廓匹配）在宿主进程内直接调用 HalconDotNet，必须随宿主部署。 -->
+    <Reference Include="halcondotnetxl">
+      <HintPath>../../../libs/halcon/net/halcondotnetxl.dll</HintPath>
+    </Reference>
+    <None Include="../../../libs/halcon/runtime/x64-win64/*.dll">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      <Visible>false</Visible>
+    </None>
+  </ItemGroup>
 </Project>

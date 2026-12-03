@@ -58,13 +58,13 @@ internal static class NativeMethods
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
 	public static int IMVS_SubscribeResultEx(IntPtr handle, IntPtr pstSubscribeInfo)
 	{
-		throw new NotImplementedException("原生入口 IMVS_SubscribeResultEx 尚未托管实现");
+		return SevPlatformHost.SubscribeResult(pstSubscribeInfo);
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
 	public static int IMVS_UnSubscribeResultEx(IntPtr handle, IntPtr pstSubscribeInfo)
 	{
-		throw new NotImplementedException("原生入口 IMVS_UnSubscribeResultEx 尚未托管实现");
+		return SevPlatformHost.UnsubscribeResult(pstSubscribeInfo);
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。

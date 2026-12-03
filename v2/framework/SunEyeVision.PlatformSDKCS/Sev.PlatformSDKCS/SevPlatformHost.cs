@@ -259,6 +259,43 @@ internal static class SevPlatformHost
 		return backend.SetBinaryParam(moduleId, name, data) ? Ok : Retryable;
 	}
 
+	/// <summary>
+	/// 已登记的结果订阅（原厂由平台服务端维护；本产品同进程内保存，供诊断与后续结果分发使用）。
+	///
+	/// 说明：本产品的模块输入数据由 <c>SevModule.Subscribe</c> 建立端口级关联（RelateIO）后直接传递，
+	/// 结果页按模块 ID 读取自身结果，因此这里不需要像原厂那样跨进程转发结果；
+	/// 但订阅关系必须被接受并记录，否则连接流程会因原生入口未实现而失败。
+	/// </summary>
+	internal static readonly List<ImvsSdkDefine.IMVS_SUBSCRIBE_INFO> ResultSubscriptions = new List<ImvsSdkDefine.IMVS_SUBSCRIBE_INFO>();
+
+	internal static int SubscribeResult(IntPtr pstSubscribeInfo)
+	{
+		if (pstSubscribeInfo == IntPtr.Zero)
+		{
+			return ParamNotExist;
+		}
+		ImvsSdkDefine.IMVS_SUBSCRIBE_INFO info =
+			Marshal.PtrToStructure<ImvsSdkDefine.IMVS_SUBSCRIBE_INFO>(pstSubscribeInfo);
+		ResultSubscriptions.Add(info);
+		return Ok;
+	}
+
+	internal static int UnsubscribeResult(IntPtr pstSubscribeInfo)
+	{
+		if (pstSubscribeInfo == IntPtr.Zero)
+		{
+			return ParamNotExist;
+		}
+		ImvsSdkDefine.IMVS_SUBSCRIBE_INFO info =
+			Marshal.PtrToStructure<ImvsSdkDefine.IMVS_SUBSCRIBE_INFO>(pstSubscribeInfo);
+		if (info.strSubInput != null && info.strPubOutput != null)
+		{
+			ResultSubscriptions.RemoveAll(x => x.nSubModuleID == info.nSubModuleID
+				&& x.nPubModuleID == info.nPubModuleID);
+		}
+		return Ok;
+	}
+
 	internal static int GetBinaryLength(uint moduleId, ref ImvsSdkDefine.IMVS_GET_BINARY_LENGTH_INFO info)
 	{
 		ISevPlatformHostBackend backend = SevPlatformHostBackend.Current;

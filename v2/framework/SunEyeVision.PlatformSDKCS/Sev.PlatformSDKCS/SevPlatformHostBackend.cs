@@ -109,6 +109,9 @@ public interface ISevPlatformHostBackend
 	/// <summary>读方案修改标记（1=有未保存修改，0=无）。</summary>
 	bool TryGetSolModify(out uint state);
 
+	/// <summary>写方案修改标记（1=有未保存修改，0=已保存/已加载后再清零）。</summary>
+	bool SetSolModify(uint state);
+
 	/// <summary>读流程可重入开关与次数（运行策略页）。</summary>
 	bool TryGetProcedureReentrant(out bool enable, out uint num);
 

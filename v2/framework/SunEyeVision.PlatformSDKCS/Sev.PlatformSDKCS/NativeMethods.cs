@@ -897,7 +897,22 @@ internal static class NativeMethods
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
 	public static int IMVS_GetParamList(IntPtr handle, uint nModuleID, IntPtr pstModuleParamList)
 	{
-		throw new NotImplementedException("原生入口 IMVS_GetParamList 尚未托管实现");
+		// 原厂由服务端返回模块参数清单（主要供撤销/重做快照使用）；本产品参数存于模块自身，
+		// 目前没有对应的清单枚举接口，这里返回「空清单」而不是抛异常——否则任何触发该查询的
+		// 界面操作（如向图像源添加图片后的快照）都会直接失败。空清单的含义是「无参数需要快照」，
+		// 撤销/重做对该模块的参数回放能力受限，已列为待补能力。
+		if (pstModuleParamList == IntPtr.Zero)
+		{
+			return SevPlatformHost.ParamNotExist;
+		}
+		ImvsSdkDefine.IMVS_MODULE_PARAM_LIST empty = new ImvsSdkDefine.IMVS_MODULE_PARAM_LIST
+		{
+			nParamNum = 0u,
+			stModuleParamList = new ImvsSdkDefine.IMVS_MODULE_PARAM[128],
+			nReserved = new uint[4]
+		};
+		Marshal.StructureToPtr(empty, pstModuleParamList, false);
+		return SevPlatformHost.Ok;
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
@@ -935,7 +950,13 @@ internal static class NativeMethods
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
 	public static int IMVS_SetSolModifyFlag(IntPtr handle, uint nModifyFlag)
 	{
-		throw new NotImplementedException("原生入口 IMVS_SetSolModifyFlag 尚未托管实现");
+		// 原厂由服务端记录方案脏标记；本产品写内核方案对象（与 IMVS_GetSolModifyInfo 同一来源）。
+		ISevPlatformHostBackend backend = SevPlatformHostBackend.Current;
+		if (backend != null && backend.SetSolModify(nModifyFlag))
+		{
+			return SevPlatformHost.Ok;
+		}
+		throw new NotImplementedException("IMVS_SetSolModifyFlag：没有可用的对象图后端");
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。

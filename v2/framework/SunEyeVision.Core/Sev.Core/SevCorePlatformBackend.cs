@@ -266,6 +266,24 @@ internal sealed class SevCorePlatformBackend : ISevPlatformHostBackend
 		return true;
 	}
 
+	/// <summary>写方案修改标记：与读取共用 SevSolution.IsModified，保证两端口径一致。</summary>
+	public bool SetSolModify(uint state)
+	{
+		if (SevSolution.Instance == null)
+		{
+			return false;
+		}
+		if (state == 0)
+		{
+			SevSolution.ClearModified();
+		}
+		else
+		{
+			SevSolution.MarkModified();
+		}
+		return true;
+	}
+
 	/// <summary>流程可重入（运行策略页）。原厂存在服务端，本产品挂在方案对象图上。</summary>
 	public bool TryGetProcedureReentrant(out bool enable, out uint num)
 	{

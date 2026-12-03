@@ -10,11 +10,12 @@
 - 批次（按功能链，一次设计一次构建）：B1 流程/组控制（屏蔽链 + 流程参数读写）→ B2 参数/输入写入 → B3 执行回调 + 句柄/图像 → B4 导入导出/方案版本号（**前置：先取 `.prc/.grp/.sol` 容器格式证据**）。
 - 本轮**未改代码、未启动程序**；`5fcf2dddb` 的实现保留为“待按原厂托管调用点复核的推断版本”。
 - 同日追补（服务端判据 + B1 屏蔽链，见台账第五节）：
-  - 复用既有逆向产物 `PlatformManager-exec-dump2.txt`（`Server\PlatformManager.dll`，9,263,104 B，SHA-256 `bcfe0fa1…b901b`，Ghidra 12.1.4；dump 内日志带 `[%s@%d]` 原始函数名与源码行号）取到屏蔽三入口判据：`SetProcedureShieldGlobalCtrl`@0x1806246b0（3 段参数、按 ID 查流程、调 vtable +0x218/+0x20 写位）、`GetProcedureShieldGlobalCtrl`@0x1806265b0（2 段、vtable +0x28 读位）、`GetAllProcedureShieldState`@0x180626e10（遍历全部流程，全非 0 回 `OK-1`，否则 `OK-0`；**流程为空直接 0xe0000316 并记 procedure is empty**）。`0xe0000316` = -536870122 = `IMVS_EC_MODULE_PROCEDURE_NOT_FOUND`。
+  - 复用既有逆向产物 `PlatformManager-exec-dump2.txt`（`Server\PlatformManager.dll`，9,263,104 B，SHA-256 `bcfe0fa1…b901b`，Ghidra 12.1.4；dump 内日志带 `[%s@%d]` 原始函数名与源码行号）取到屏蔽三入口判据：`SetProcedureShieldGlobalCtrl`@0x1806246b0（3 段参数、按 ID 查流程、调 vtable +0x218/+0x20 写位）、`GetProcedureShieldGlobalCtrl`@0x1806265b0（2 段、vtable +0x28 读位）、`GetAllProcedureShieldState`@0x180626800（遍历全部流程，全非 0 回 `OK-1`，否则 `OK-0`；**流程为空直接 0xe0000316 并记 procedure is empty**）。`0xe0000316` = -536870122 = `IMVS_EC_MODULE_PROCEDURE_NOT_FOUND`。
   - 改动：`ISevPlatformHostBackend` 新增 `TrySetProcedureShield/TryGetProcedureShield/TryGetAllProcedureShield`；`SevPlatformHost` 三个转发（原 `GetProcedureShieldGlobalCtrl` 丢 ID 恒回 0，已改为按 ID）；`NativeMethods` 两个 throw 改转发；`SevCorePlatformBackend` 按 `SevProcedure.isForbidden` 实现，空流程集合按判据报错。
   - 构建：`PlatformSDKCS` 0 错误、`Core` 0 错误、`Host` 0 错误（23 个既有警告）。
   - B1 其余 12 项（`Set/GetProcRunParam`、`Set/GetProcedureWaitTime`、`SetProcedureIO`、`SetProcName`、`DeleteOneProcess`、组子模块/组 IO 上报）在该 dump 中检索 `CiMVSWorkJob::<名>` 为 0，需扩大服务端 dump 覆盖后再批量实施。
   - 客户端 `iMVS-6000PlatformSDK.dll` 改由独立进程跑 Ghidra（PID 17280，绕过 REA 60 s 限制），结果未回。
+  - 同日第三批（上一批复核，见台账第七节）：用同一 dump 复核 `5fcf2dddb` 四个入口——`SetModuleState`@0x180626e10（4 段参数含 callback 标志）、`GetModuleState`@0x180627150（模块不存在 0xe0000302 = -536870142，与本方常量同码）、`GetMultiModuleState`@0x180627410（批量序列化，缓冲不足 -536870894）、`SetModuleDisplayName`@0x180622890。结论：错误码与写读方向一致，可保留；两处未建模（callback 标志、批量缓冲不足判断）如实登记。另修正 B1 判据表中 `GetAllProcedureShieldState` 地址为 0x180626800（原记 0x180626e10 实为 `SetModuleState`）。
 
 **2026-12-03 C 线（`feature/parallel-dev`）：全局变量窗口遗留项取证 + 批量迁移（局部变量模块 / 三个原生入口 / 命令错误码）**：
 

@@ -184,7 +184,7 @@ code{background:#f5f5f5;padding:0 3px;font-size:12px}
 <tr><td><code>CiMVSWorkJob::GetProcedureShieldGlobalCtrl</code><br>@0x1806265b0（日志行 0x1411/0x1418/0x1422/0x1430）</td>
 <td>参数必须 2 段；按 ID 查流程，命中后调用 vtable <code>+0x28</code> 取屏蔽位，回 <code>OK-%d</code></td>
 <td>查不到流程：<code>0xe0000316</code>；段数不符：<code>0xe0000109</code></td></tr>
-<tr><td><code>CiMVSWorkJob::GetAllProcedureShieldState</code><br>@0x180626e10（日志行 0x143f/0x1452）</td>
+<tr><td><code>CiMVSWorkJob::GetAllProcedureShieldState</code><br>@0x180626800（日志行 0x143f/0x1452）</td>
 <td>遍历方案内全部流程，逐个取屏蔽位（vtable <code>+0x28</code>）；<b>全部非 0 才回 <code>OK-1</code>，任一为 0 回 <code>OK-0</code></b>；日志 <code>Get all procedure shield state[%d]</code></td>
 <td>流程集合为空：<code>0xe0000316</code> 且记 <code>procedure is empty</code></td></tr>
 </table>
@@ -213,4 +213,18 @@ code{background:#f5f5f5;padding:0 3px;font-size:12px}
 </table>
 <p><b>统一规则</b>（本节所有流程类命令一致）：按第 1 段 ID 查流程对象，找不到一律 <code>0xe0000316</code>（-536870122）；参数段数不符一律 <code>0xe0000109</code>（= -0x1ffffef7）。</p>
 <p>B1 落地前提：运行参数、等待时间、流程 IO 在本产品对象图上<b>还没有对应字段</b>，必须随 B1 一并补模型并给保存/重开通道；因此这批要一次设计、一次实施、一次构建，不逐入口插桩。</p>
-<h2>六、未确认项</h2><ul><li>等待时间 / 流程 IO / 组子模块这几族的服务端函数尚未取到：已用独立进程对 <code>PlatformManager.dll</code> 重跑 Ghidra（项目 <code>PlatformSrv2</code>，PID 30528，关键词 <code>ProcedureWaitTime</code>/<code>SetProcedureIO</code>/<code>GroupSonModule</code>/<code>GroupIO</code>），结果未回。</li><li>客户端 <code>iMVS-6000PlatformSDK.dll</code>（13.4 MB）用独立进程跑 Ghidra（项目 <code>PlatformSdkClient2</code>，PID 17280，按导出地址 0x180648ad0 等 7 个入口反编译），结果未回；该文件在 REA 上受 60 s 单请求上限限制，已改用此路径。</li><li>导入导出（B4）依赖的原厂容器格式尚无字节级证据。</li><li>加密狗/口令/FTP/Linux 前端在本产品无对应实现，不登记为待办。</li></ul></body></html>
+<h2>六、未确认项</h2><ul><li>等待时间 / 流程 IO / 组子模块这几族的服务端函数尚未取到：已用独立进程对 <code>PlatformManager.dll</code> 重跑 Ghidra（项目 <code>PlatformSrv2</code>，PID 30528，关键词 <code>ProcedureWaitTime</code>/<code>SetProcedureIO</code>/<code>GroupSonModule</code>/<code>GroupIO</code>），结果未回。</li><li>客户端 <code>iMVS-6000PlatformSDK.dll</code>（13.4 MB）用独立进程跑 Ghidra（项目 <code>PlatformSdkClient2</code>，PID 17280，按导出地址 0x180648ad0 等 7 个入口反编译），结果未回；该文件在 REA 上受 60 s 单请求上限限制，已改用此路径。</li><li>导入导出（B4）依赖的原厂容器格式尚无字节级证据。</li><li>加密狗/口令/FTP/Linux 前端在本产品无对应实现，不登记为待办。</li></ul><h2>七、上一批（5fcf2dddb）复核</h2>
+<p>用同一份服务端 dump 复核上一批按调用方推断实现的四个入口：</p>
+<table>
+<tr><th>入口</th><th>服务端判据</th><th>本方实现</th><th>结论</th></tr>
+<tr><td><code>IMVS_EnableModule</code></td><td><code>CiMVSWorkJob::SetModuleState</code> @0x180626e10：<b>4 段参数</b>（id、enable 非 0、callback 非 0），按 ID 写模块状态，失败回 <code>Err*%d</code></td>
+<td>只建模 enable 位（<code>isForbidden</code>）；不建模 callback 标志</td><td>可用。原生客户端 <code>IMVS_EnableModule</code> 只有 3 参，callback 由客户端层固定传入；本产品无服务端回调通道，没有可落地的语义</td></tr>
+<tr><td><code>IMVS_GetModuleState</code></td><td><code>CiMVSWorkJob::GetModuleState</code> @0x180627150：2 段参数；<b>模块不存在回 <code>0xe0000302</code></b>（= -536870142）</td>
+<td>找不到返回 <code>IMVS_EC_MODULE_NOT_FOUND</code></td><td><b>一致</b>：常量值实测 -536870142，与服务端同码</td></tr>
+<tr><td><code>IMVS_GetMultiModuEnableState</code></td><td><code>CiMVSWorkJob::GetMultiModuleState</code> @0x180627410：批量序列化返回（日志 <code>Client send[%s]</code> / <code>state [%s]</code>），<b>输出缓冲不足回 <code>-0x1fffffee</code></b>（= -536870894）</td>
+<td>按请求顺序逐项填 <code>IMVS_MODULE_STATE_LIST</code>；任一 ID 不存在整体失败（不虚构状态）；未建模缓冲不足</td><td>差异两处：① 服务端判据里没有「某个 ID 缺失就整体失败」，本方更严格；② 未做缓冲不足判断（调用方按 2064 项预分配，当前无触发路径）。均登记，不冒充一致</td></tr>
+<tr><td><code>IMVS_SetModuDisplayName</code></td><td><code>CiMVSWorkJob::SetModuleDisplayName</code> @0x180622890：找不到模块记 <code>SetModuleDisplayName can not find module id.</code> 并回 <code>Err*%d</code></td>
+<td>只做模块存在性确认，写入由 <code>SevModule.Name</code> setter 在客户端完成</td><td>一致（服务端只保存显示名，客户端随后改本地字段并迁移连线索引）</td></tr>
+</table>
+<p>结论：上一批 4 个入口的<b>错误码与写读方向与服务端判据一致</b>，可保留；两处未建模（callback 标志、批量缓冲不足）如实登记，不作为已完成项。</p>
+</body></html>

@@ -47,6 +47,19 @@ internal static class SevPlatformHost
 
 	private static uint _nextModuleId = 1;
 
+	/// <summary>
+	/// 原厂服务端为通信管理模块保留的固定 ID（<c>ImvsSdkDefine.IMVS_COMMU_CONTROL_MODULE</c>）。
+	/// 界面按 ID 11000 查找该模块：原件 <c>TitleMenueItemData.cs:797</c>、<c>GlobalCommunication.xaml.cs:604</c>、
+	/// <c>GlobalTriggerConfig.cs:287</c>；服务端把 ID 分给模块后，界面才能取到它并打开通信管理窗口。
+	/// </summary>
+	private const uint CommunicationModuleId = 11000u;
+
+	/// <summary>按模块包名取服务端保留 ID；非保留模块返回 0。</summary>
+	private static uint GetReservedModuleId(string moduleName)
+	{
+		return moduleName == "CommManagerModule" ? CommunicationModuleId : 0u;
+	}
+
 	private static IntPtr _handle = IntPtr.Zero;
 
 	internal static IntPtr Handle
@@ -114,7 +127,12 @@ internal static class SevPlatformHost
 	{
 		lock (SyncRoot)
 		{
-			moduleId = _nextModuleId++;
+			// 保留 ID 已由固定模块占用，顺序分配必须跳过，避免与通信管理撞号。
+			do
+			{
+				moduleId = _nextModuleId++;
+			}
+			while (moduleId == CommunicationModuleId);
 			return Ok;
 		}
 	}
@@ -126,8 +144,12 @@ internal static class SevPlatformHost
 	/// </summary>
 	internal static int AddModule(ref ImvsSdkDefine.IMVS_SYNC_ADD_ONE_MODULE_INFO input, ref ImvsSdkDefine.IMVS_MODULE_INFO info)
 	{
-		uint id;
-		NextModuleId(out id);
+		string moduleName = Encoding.UTF8.GetString(CopyFixed(input.strModuleDllName, 64)).TrimEnd('\0');
+		uint id = GetReservedModuleId(moduleName);
+		if (id == 0u)
+		{
+			NextModuleId(out id);
+		}
 		info.nNodeID = id;
 		info.strDisplayName = CopyFixed(input.strDisplayName, 256);
 		info.strModuleName = CopyFixed(input.strModuleDllName, 64);
@@ -236,10 +258,15 @@ internal static class SevPlatformHost
 			return ParamNotExist;
 		}
 		byte[] bytes = Encoding.UTF8.GetBytes(value);
-		int copy = Math.Min(bytes.Length, (int)bufferSize - 1);
-		if (copy > 0 && buffer != IntPtr.Zero)
+		// 空值（如相机模块的 ConnectIP 默认值为空）也必须写入终止符：调用方按 C 字符串读取缓冲区，
+		// 不写终止符会把未初始化的堆内容当成参数值（实测读出 'i;?N'，布尔参数解析直接抛 FormatException）。
+		if (buffer != IntPtr.Zero && bufferSize > 0)
 		{
-			Marshal.Copy(bytes, 0, buffer, copy);
+			int copy = Math.Min(bytes.Length, (int)bufferSize - 1);
+			if (copy > 0)
+			{
+				Marshal.Copy(bytes, 0, buffer, copy);
+			}
 			Marshal.WriteByte(buffer, copy, 0);
 		}
 		return Ok;

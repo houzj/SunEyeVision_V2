@@ -6,7 +6,17 @@
 - 迁移（改名）：新增 `framework/SunEyeVision.XmlParser/Apps.XmlParser.GlobalModules/`，含 `SevGlobalCameraModule`、`SevGlobalCameraParam`、`SevGlobalCameraParamItem`、`SevCommManagerModule`。注意：相机参数项必须显式指向 SDK 的 `ParamItem`（`SevGlobalCameraParamItem : SdkParamItem`），否则同命名空间会绑到参数页的 `ParamItem`（`Value` 受保护、构造签名不同），首次构建即在 `SevGlobalCameraParamItem.cs:14` 报错。
 - 接入：`SevModuleSet.CreateModuleToolRe` 增加 `GlobalCameraModule` / `CommManagerModule` 分支；`ModulePathGenerate.txt` 两行由 `Module(sp)\x64\Global\…` 改为 `Modules\Global\…`；`GlobalCameraManager.ClickCommandExecute` 与 `ToolControl.CommSet` 去掉 `Assembly.LoadFile(<原厂路径>Cs.dll)`，改为直接创建本方模块；未接入的相机类型显式弹提示，不再静默返回；`OpenGlobalModule` 中仅为 11000 服务的分支已成死代码，删除。
 - 构建：`SunEyeVision.XmlParser`、`SunEyeVision.Controls.Wpf`、`SunEyeVision.Host` 均 0 错误（Host 28 个既有警告）。
-- 未验证：**未启动程序**。人工验收：①标题栏「相机管理」能打开，添加 `GlobalCameraModule` 后列表出现该节点 ②「通信管理」能打开且不再报找不到 `CommManagerModuleCs.dll` ③保存重开后两个节点仍在（按名字重建）。
+- 运行验证（已启动 Release 程序，pid 25712）：
+  1. 「相机管理」→ `GlobalCameraDlg`（`automation_id=GlobalModuleWindow`）打开；点加号弹出「全局相机」，确认后左侧出现「1 全局相机」，右侧参数页渲染完整（GenTL相机 / 类型选择 / 加载用户集1 / 触发模式 Off / 触发源 LINE0 / 触发延迟 3.50 / 条件触发数 0），无异常弹窗。
+  2. 「通信管理」→ 弹出占位提示「通信管理依赖网关运行时，当前版本尚未接入，功能暂不可用。」（`automation_id=messagebox`），确定后回主界面，不崩溃、不再报「参数错误」。
+  3. 保存 → 关闭 → 重开：`global_module.sol` 内 `solution.json` 含 `GlobalModules[0]={Id:1,Name:全局相机,ModuleName:GlobalCameraModule}`、`Procedures[0]={Id:10000,Name:流程}`。
+- 运行验证暴露并已修的四项（本轮同批提交）：
+  1. 模块包路径：`GlobalCameraManager.AddDevCommandExecute`、`AddDeviceType` 构造里 `Module(sp)\x64\Global\` → `Modules\Global\`（本产品模块装在 `Modules`，`Host.csproj:194`）。
+  2. 入口不再 `Assembly.LoadFile` 原厂 Cs.dll：`TitleMenueItemData.CommSet()` 直接 `new SevCommManagerModule(SevSolution.Instance)`。
+  3. `SevPlatformHost.GetParamValue`：`copy==0`（空值）时也写字符串终止符，否则调用方读到堆垃圾（`ConnectIP` 空值 → `FormatException: The input string ''`，`log/UI/Ui.log:47325-47337`）。
+  4. 布尔控件初值以界面声明为准：`SevModule.ApplyDefaultParams` 改用 `SevModuleDeclaration` 新增的 `BooleanParamCache/NormalizeBooleanText`（根因：`GlobalCameraModuleAlgorithm.xml:128-130` 的 `FlashEnable` 默认 `3.5`，而 `GlobalCameraModuleAlgorithmTab.xml:2372-2375` 是 `BooleanBx DefaultValue=True`）。
+- 保留 ID：`SevPlatformHost` 增 `CommunicationModuleId=11000`、`GetReservedModuleId`（`CommManagerModule`→11000）、`NextModuleId` 跳过 11000（依据 `ImvsSdkDefine.cs:14038` `IMVS_COMMU_CONTROL_MODULE = 11000u`）。编译通过，**未运行验证**——入口已被下面的运行时判定拦下，ID 路径本轮走不到。
+- 通信管理占位判据：`GlobalCommunicationMgr.IsRuntimeAvailable()` 检查 `GW-PlatformSDK.dll` 与 `GatewayProxy.dll` 是否在 `AppDomain.CurrentDomain.BaseDirectory`；缺则提示后返回。原厂这两个原生库部署在 `ModuleProxy\x64\`，本机 4.4.0 安装里 `Server\` 只有 DLL 与安装脚本、无 `VisionMasterServer.exe`，5556 实际无人监听，本地模式由 `VisionMaster.exe` 进程内加载 `Server\PlatformManager.dll` + `iMVS-6000PlatformSDK.dll` 承载。
 - 未做（pending，逐条登记）：
   1. **设备枚举/连接没有生产者**：客户端链路为 `SetBinaryData(id,"EnumCamera","1")` → `GetBinaryData(id,"CameraName")`；`EnumerationLx.cs:246-267` 证明 `CameraName` 是 6 段 `$` 分隔（前 5 段索引/状态 + `\r` 分隔的 `名称(序列号)` 列表），**前 5 段语义无原厂服务端证据**，不按猜测实现；`SevCorePlatformBackend` 现有通路只读写 `ParamBinary`。MVS SDK 位置：托管 `D:\软件安装\MVS\Development\DotNet\win64\MvCameraControl.Net.dll`，原生库 `C:\Program Files (x86)\Common Files\MVS\Runtime\Win64_x64\MvCameraControl.dll`。
   2. 相机品牌模块（`ImageCollectHikModu` / `ImageCollectDalsaModu` / `ImageCollectIKModu` / `ImageCollectModu`）与 `SCGlobalCameraModule` 未迁；点击添加时显式提示「模块包尚未接入」。

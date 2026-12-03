@@ -25,6 +25,8 @@ internal static class SevModuleDeclaration
 
 	private static readonly Dictionary<string, Dictionary<string, string>> DeclaredCache = new Dictionary<string, Dictionary<string, string>>(StringComparer.OrdinalIgnoreCase);
 
+	private static readonly Dictionary<string, HashSet<string>> BooleanParamCache = new Dictionary<string, HashSet<string>>(StringComparer.OrdinalIgnoreCase);
+
 	/// <summary>
 	/// 取模块参数默认值：包内 &lt;模块名&gt;Algorithm.xml 的 AlgorithmParamList/ParamItem（Name + DefaultValue）。
 	/// 原厂由服务端在创建模块时写入参数表；没有该文件时返回空表，由上层按「无默认值」处理。
@@ -97,13 +99,15 @@ internal static class SevModuleDeclaration
 		if (tabDefaults == null)
 		{
 			tabDefaults = new Dictionary<string, string>(StringComparer.Ordinal);
+			HashSet<string> booleanNames = new HashSet<string>(StringComparer.Ordinal);
 			if (File.Exists(tabPath))
 			{
-				CollectDeclaredDefaults(XDocument.Load(tabPath).Root, tabDefaults);
+				CollectDeclaredDefaults(XDocument.Load(tabPath).Root, tabDefaults, booleanNames);
 			}
 			lock (SyncRoot)
 			{
 				DeclaredCache[tabPath] = tabDefaults;
+				BooleanParamCache[tabPath] = booleanNames;
 			}
 		}
 		foreach (KeyValuePair<string, string> pair in tabDefaults)
@@ -121,8 +125,35 @@ internal static class SevModuleDeclaration
 		return result;
 	}
 
+	/// <summary>
+	/// 取界面声明里被当作布尔控件使用的参数名（Boolean / BooleanBx / BooleanLx 等）。
+	/// 这些参数的取值必须能按布尔解析，界面读取时不做兼容（BooleanBx 直接 Convert.ToBoolean）。
+	/// </summary>
+	internal static HashSet<string> GetBooleanParamNames(string moduleDir, string moduleName)
+	{
+		HashSet<string> result = new HashSet<string>(StringComparer.Ordinal);
+		if (string.IsNullOrEmpty(moduleDir) || string.IsNullOrEmpty(moduleName))
+		{
+			return result;
+		}
+		string tabPath = Path.Combine(moduleDir.TrimEnd('\\', '/'), moduleName + "AlgorithmTab.xml");
+		// 先保证声明默认值已解析（同一个解析过程顺带收集布尔参数名）。
+		GetDeclaredDefaults(moduleDir, moduleName);
+		lock (SyncRoot)
+		{
+			if (BooleanParamCache.TryGetValue(tabPath, out HashSet<string> cached) && cached != null)
+			{
+				foreach (string name in cached)
+				{
+					result.Add(name);
+				}
+			}
+		}
+		return result;
+	}
+
 	/// <summary>把一棵声明树里「Name + DefaultValue」的节点收进结果（后出现的覆盖先出现的）。</summary>
-	private static void CollectDeclaredDefaults(XElement root, Dictionary<string, string> result)
+	private static void CollectDeclaredDefaults(XElement root, Dictionary<string, string> result, HashSet<string> booleanNames)
 	{
 		if (root == null)
 		{
@@ -136,8 +167,28 @@ internal static class SevModuleDeclaration
 			{
 				continue;
 			}
+			if (booleanNames != null && element.Name.LocalName.StartsWith("Boolean", StringComparison.OrdinalIgnoreCase))
+			{
+				booleanNames.Add(name.Value);
+				result[name.Value] = NormalizeBooleanText(defaultValue.Value);
+				continue;
+			}
 			result[name.Value] = defaultValue.Value;
 		}
+	}
+
+	/// <summary>布尔声明里的 0/1 是原厂配置的常见写法，统一成 BooleanBx 能解析的 True/False。</summary>
+	private static string NormalizeBooleanText(string value)
+	{
+		if (value == "0")
+		{
+			return bool.FalseString;
+		}
+		if (value == "1")
+		{
+			return bool.TrueString;
+		}
+		return value;
 	}
 
 	/// <summary>分组库（Modules/Group.xml）声明的参数默认值，进程内只解析一次。</summary>
@@ -155,7 +206,7 @@ internal static class SevModuleDeclaration
 				string path = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Modules", "Group.xml");
 				if (File.Exists(path))
 				{
-					CollectDeclaredDefaults(XDocument.Load(path).Root, _groupDefaults);
+					CollectDeclaredDefaults(XDocument.Load(path).Root, _groupDefaults, null);
 				}
 				return _groupDefaults;
 			}

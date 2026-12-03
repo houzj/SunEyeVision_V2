@@ -347,7 +347,9 @@ public class GlobalCameraManager : INotifyPropertyChanged
 		CameraList.Clear();
 		if (CameraList.Count == 0)
 		{
-			string path = CurrentPathHelper.Instance.GetCurrentPath() + "Module(sp)\\x64\\Global\\";
+			// 原件从 Module(sp)\x64\Global 枚举相机模块包；本产品的模块部署根是
+			// Modules（Host csproj 的部署单位，对应原厂 Module(sp)\x64），Global 分类同名。
+			string path = CurrentPathHelper.Instance.GetCurrentPath() + "Modules\\Global\\";
 			string[] directories = Directory.GetDirectories(path);
 			string[] array = directories;
 			foreach (string path2 in array)

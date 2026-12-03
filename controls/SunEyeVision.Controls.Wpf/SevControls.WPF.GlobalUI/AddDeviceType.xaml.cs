@@ -31,7 +31,8 @@ public partial class AddDeviceType : BaseWindow, INotifyPropertyChanged, ICompon
 		CameraList.Clear();
 		if (CameraList.Count == 0)
 		{
-			string path = CurrentPathHelper.Instance.GetCurrentPath() + "Module(sp)\\x64\\Global\\";
+			// 与 GlobalCameraManager 一致：本产品模块部署根是 Modules\Global（对应原厂 Module(sp)\x64\Global）。
+			string path = CurrentPathHelper.Instance.GetCurrentPath() + "Modules\\Global\\";
 			string[] directories = Directory.GetDirectories(path);
 			string[] array = directories;
 			foreach (string path2 in array)

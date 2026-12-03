@@ -21,6 +21,7 @@ using SunEyeVision.Localization;
 using SunEyeVision.Log;
 using SunEyeVision.PcUi.App;
 using SunEyeVision.UIHelper.Extern;
+using SunEyeVision.XmlParser.GlobalModules;
 using SunEyeVision.XmlParser.ParamTab;
 using SunEyeVision.XmlUi;
 using SunEyeVision.XmlUi.ParamTab;
@@ -805,6 +806,13 @@ public class TitleMenueItemData : ItemData
 		//IL_01fa: Invalid comparison between Unknown and I4
 		try
 		{
+			if (!GlobalCommunicationMgr.IsRuntimeAvailable())
+			{
+				// 占位入口：通信管理依赖网关运行时（GW-PlatformSDK / GatewayProxy）与
+				// 服务端提供的 GetProxyInitPort 参数，当前版本未接入，明确告知而不打开空窗口。
+				SevMessageBox.Show(AppLocalizationService.GetLang("通信管理依赖网关运行时，当前版本尚未接入，功能暂不可用。"), MessageIcons.Warning);
+				return;
+			}
 			if (Program.MainData.IsShowProgressMask)
 			{
 				return;
@@ -820,10 +828,10 @@ public class TitleMenueItemData : ItemData
 			}
 			if (sevModule == null)
 			{
-				string path = CurrentPathHelper.Instance.GetCurrentPath() + "module(sp)\\x64\\Global\\CommManagerModule\\CommManagerModuleCs.dll";
-				Assembly assembly = Assembly.LoadFile(path);
-				Type type = assembly.GetTypes().FirstOrDefault((Type p) => typeof(ISevModule).IsAssignableFrom(p));
-				Activator.CreateInstance(type, SevSolution.Instance);
+				// 原件按 module(sp)\...\CommManagerModuleCs.dll 加载通信管理模块包；
+				// 本产品不带原厂插件包，改由 XmlParser 里逐语句迁移的同名模块创建。
+				sevModule = new SevCommManagerModule(SevSolution.Instance);
+				sevModule.Parent = SevSolution.Instance;
 				sevModule = SevSolution.Instance.Modules.FirstOrDefault((SevModule x) => x.ID == 11000);
 				if (GlobalCommunicationMgr.globalCommunication != null)
 				{
@@ -855,6 +863,7 @@ public class TitleMenueItemData : ItemData
 					GlobalCommunicationMgr.Instance.ResetParamStateFlag();
 					Program.MainData.IsShowProgressMask = false;
 					GlobalCommunicationMgr.globalCommunication.ShowDialog();
+					LogHelper.Info("[诊断]通信管理 ShowDialog 返回");
 					return;
 				}
 				GlobalCommunicationMgr.globalCommunication.UpdateLanguage(string.IsNullOrEmpty(langcur) ? AppLocalizationService.GetLangParm() : langcur);
@@ -864,6 +873,7 @@ public class TitleMenueItemData : ItemData
 					GlobalCommunicationMgr.Instance.IsOpen = true;
 					Program.MainData.IsShowProgressMask = false;
 					GlobalCommunicationMgr.globalCommunication.ShowDialog();
+					LogHelper.Info("[诊断]通信管理 ShowDialog(二次) 返回");
 				}
 			}
 			Program.MainData.IsShowProgressMask = false;

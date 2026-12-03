@@ -1869,9 +1869,20 @@ public class SevModule : SevFrameTreeBase, ISevModule, ISevFrameBase, IParent, I
 		}
 		// 界面声明里连带声明的公共参数（Group.xml / AlgorithmTab 的 DefaultValue）：
 		// 原厂由服务端建参数，本产品在这里补齐，避免参数页读到「参数不存在」导致整页打不开。
-		foreach (KeyValuePair<string, string> pair in SevModuleDeclaration.GetDeclaredDefaults(moduleDir, moduleName))
+		Dictionary<string, string> declaredDefaults = SevModuleDeclaration.GetDeclaredDefaults(moduleDir, moduleName);
+		foreach (KeyValuePair<string, string> pair in declaredDefaults)
 		{
 			ParamValues.TryAdd(pair.Key, pair.Value);
+		}
+		// 界面按布尔控件读取的参数，初值必须以界面声明的布尔默认值为准：
+		// 原件 GlobalCameraModuleAlgorithm.xml 把 FlashEnable 写成 3.5，而界面是 BooleanBx（默认 True），
+		// 沿用算法默认值会让 BooleanBx 的 Convert.ToBoolean 直接抛 FormatException。
+		foreach (string booleanName in SevModuleDeclaration.GetBooleanParamNames(moduleDir, moduleName))
+		{
+			if (declaredDefaults.TryGetValue(booleanName, out string booleanDefault))
+			{
+				ParamValues[booleanName] = booleanDefault;
+			}
 		}
 	}
 

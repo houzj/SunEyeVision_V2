@@ -82,13 +82,13 @@ internal static class NativeMethods
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
 	public static int IMVS_ConnectOneModule(IntPtr handle, uint nPreModuleId, uint nNextModuleId)
 	{
-		throw new NotImplementedException("原生入口 IMVS_ConnectOneModule 尚未托管实现");
+		return SevPlatformHost.ConnectModules(nPreModuleId, nNextModuleId);
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
 	public static int IMVS_DisConnectOneModule(IntPtr handle, uint nPreModuleId, uint nNextModuleId)
 	{
-		throw new NotImplementedException("原生入口 IMVS_DisConnectOneModule 尚未托管实现");
+		return SevPlatformHost.DisconnectModules(nPreModuleId, nNextModuleId);
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
@@ -799,10 +799,7 @@ internal static class NativeMethods
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
 	public static int IMVS_GetMultiModuleConnect(IntPtr handle, ref ImvsSdkDefine.IMVS_MODULE_ID_LIST pastModuleId, ref IntPtr pstModuConnectInfoList)
 	{
-		// 连接查询：连接边由本地对象图（模块 IO 连线）决定，当前对象图还没有任何连线，
-		// 因此返回空表是真实结果；等执行/连线批次接入后，这里改为按 ID 读取本地连线。
-		pstModuConnectInfoList = IntPtr.Zero;
-		return SevPlatformHost.Ok;
+		return SevPlatformHost.GetMultiModuleConnect(ref pastModuleId, ref pstModuConnectInfoList);
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。

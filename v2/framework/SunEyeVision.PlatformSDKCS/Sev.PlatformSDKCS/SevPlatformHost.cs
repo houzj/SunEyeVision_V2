@@ -259,6 +259,123 @@ internal static class SevPlatformHost
 		return backend.SetBinaryParam(moduleId, name, data) ? Ok : Retryable;
 	}
 
+	/// <summary>非托管 IMVS_MODULE_CONNECT_INFO_LIST_EX 的托管镜像（原类型指针字段为 private）。</summary>
+	[StructLayout(LayoutKind.Sequential)]
+	private struct ConnectInfoListHeader
+	{
+		public int nNum;
+		public IntPtr pModuleConnectInfo;
+		[MarshalAs(UnmanagedType.ByValArray, SizeConst = 4, ArraySubType = UnmanagedType.U4)]
+		public uint[] nReserved;
+	}
+
+	/// <summary>
+	/// 本地连接图（前置模块 ID → 后继模块 ID 集合）。
+	/// 原厂由平台服务端维护模块连接拓扑；本产品没有服务端，连接边在画布连线/断开时经
+	/// IMVS_ConnectOneModule / IMVS_DisConnectOneModule 登记到此处，供
+	/// GetMultiModuleConnect（前置/后置模块查询）与「输入源」枚举使用。
+	/// </summary>
+	private static readonly Dictionary<uint, HashSet<uint>> ConnectionEdges = new Dictionary<uint, HashSet<uint>>();
+
+	internal static int ConnectModules(uint preModuleId, uint nextModuleId)
+	{
+		lock (ConnectionEdges)
+		{
+			if (!ConnectionEdges.TryGetValue(preModuleId, out HashSet<uint> nexts))
+			{
+				nexts = new HashSet<uint>();
+				ConnectionEdges[preModuleId] = nexts;
+			}
+			nexts.Add(nextModuleId);
+		}
+		return Ok;
+	}
+
+	internal static int DisconnectModules(uint preModuleId, uint nextModuleId)
+	{
+		lock (ConnectionEdges)
+		{
+			if (ConnectionEdges.TryGetValue(preModuleId, out HashSet<uint> nexts))
+			{
+				nexts.Remove(nextModuleId);
+			}
+		}
+		return Ok;
+	}
+
+	/// <summary>
+	/// 批量查询模块连接关系：按请求的模块 ID 逐个填前置/后置列表。
+	/// 调用方会读取返回的非托管结构并在读完后调用 IMVS_ReleaseDynamicMemory 释放，
+	/// 因此这里用 Marshal.AllocHGlobal 分配（不能指向托管内存）。
+	/// </summary>
+	internal static int GetMultiModuleConnect(ref ImvsSdkDefine.IMVS_MODULE_ID_LIST moduleIds, ref IntPtr connectInfoList)
+	{
+		int count = Math.Max(moduleIds.nNum, 0);
+		if (count == 0)
+		{
+			connectInfoList = IntPtr.Zero;
+			return Ok;
+		}
+
+		int itemSize = Marshal.SizeOf<ImvsSdkDefine.IMVS_MODULE_CONNECT_INFO>();
+		IntPtr items = Marshal.AllocHGlobal(itemSize * count);
+		lock (ConnectionEdges)
+		{
+			Dictionary<uint, List<uint>> reverse = new Dictionary<uint, List<uint>>();
+			foreach (KeyValuePair<uint, HashSet<uint>> pair in ConnectionEdges)
+			{
+				foreach (uint next in pair.Value)
+				{
+					if (!reverse.TryGetValue(next, out List<uint> pres))
+					{
+						pres = new List<uint>();
+						reverse[next] = pres;
+					}
+					if (!pres.Contains(pair.Key))
+					{
+						pres.Add(pair.Key);
+					}
+				}
+			}
+			for (int i = 0; i < count; i++)
+			{
+				uint id = moduleIds.anModuleId[i];
+				List<uint> nexts = ConnectionEdges.TryGetValue(id, out HashSet<uint> set)
+					? new List<uint>(set)
+					: new List<uint>();
+				List<uint> pres = reverse.TryGetValue(id, out List<uint> presList) ? presList : new List<uint>();
+				ImvsSdkDefine.IMVS_MODULE_CONNECT_INFO info = new ImvsSdkDefine.IMVS_MODULE_CONNECT_INFO
+				{
+					nModuleId = (int)id,
+					nNextModuNum = nexts.Count,
+					anNextModuleId = new uint[2064],
+					nPreModuNum = pres.Count,
+					anPreModuleId = new uint[2064]
+				};
+				for (int n = 0; n < nexts.Count && n < 2064; n++)
+				{
+					info.anNextModuleId[n] = nexts[n];
+				}
+				for (int p2 = 0; p2 < pres.Count && p2 < 2064; p2++)
+				{
+					info.anPreModuleId[p2] = pres[p2];
+				}
+				Marshal.StructureToPtr(info, IntPtr.Add(items, i * itemSize), false);
+			}
+		}
+
+		ConnectInfoListHeader header = new ConnectInfoListHeader
+		{
+			nNum = count,
+			pModuleConnectInfo = items,
+			nReserved = new uint[4]
+		};
+		IntPtr headerPtr = Marshal.AllocHGlobal(Marshal.SizeOf<ConnectInfoListHeader>());
+		Marshal.StructureToPtr(header, headerPtr, false);
+		connectInfoList = headerPtr;
+		return Ok;
+	}
+
 	/// <summary>
 	/// 批量查询模块加载状态：按传入的模块 ID 列表逐个填「已加载、可回传结果」，
 	/// 供节点状态条、连线可连接性判断与「输入源」枚举使用。

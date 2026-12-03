@@ -41,6 +41,7 @@
     <ProjectReference Include="../../framework/SunEyeVision.Framework/SunEyeVision.Framework.csproj" />
     <ProjectReference Include="../../framework/SunEyeVision.Identity/SunEyeVision.Identity.csproj" />
     <ProjectReference Include="../../framework/SunEyeVision.Core/SunEyeVision.Core.csproj" />
+    <ProjectReference Include="../../framework/SunEyeVision.UnRedo/SunEyeVision.UnRedo.csproj" />
     <ProjectReference Include="../../framework/SunEyeVision.PlatformSDKCS/SunEyeVision.PlatformSDKCS.csproj" />
     <ProjectReference Include="../../framework/SunEyeVision.Utility/SunEyeVision.Utility.csproj" />
     <ProjectReference Include="../../framework/SunEyeVision.Util/SunEyeVision.Util.csproj" />
@@ -91,7 +92,16 @@
     不能编译成程序集资源，按数据文件复制到输出根目录。
     -->
     <Page Remove="Lang\**\*.xaml" />
-    <None Include="Lang\zh-cn.xaml">
+    <!--
+    语言切换（帮助→中文/English）由 LocalizationResourceDictionary.SetLangResource 按
+    「<程序目录>/Lang/<语言>.xaml」与「Resources/<语言>.xaml」两处物理文件读取；
+    原厂 Applications/Lang 下五种字典齐全，缺任一种切过去就是空白/无效，故整目录部署。
+    -->
+    <None Include="Lang\*.xaml">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <None Include="resources\en-us.xaml;resources\zh-tw.xaml;resources\zh-cn.xaml">
+      <Link>Resources\%(Filename)%(Extension)</Link>
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
     <None Update="LangCFG\LanguageSet.cfg">
@@ -195,5 +205,13 @@
   -->
   <Target Name="EnsureModuleSpDirectory" AfterTargets="Build">
     <MakeDir Directories="$(OutDir)Module(sp)\x64" />
+  </Target>
+  <!--
+  撤销/重做服务按原厂布局从 myLibs\ 动态装载（app.config: UnRedoServiceImplement），
+  工程引用保证编出来，构建后把 dll 复制进 myLibs，否则 App.cs 会记录
+  「撤销重做服务实现不存在」，工具栏撤销/重做与撤销记录都不可用。
+  -->
+  <Target Name="CopyUnRedoServiceToMyLibs" AfterTargets="Build">
+    <Copy SourceFiles="$(OutDir)SunEyeVision.UnRedo.dll" DestinationFolder="$(OutDir)myLibs" SkipUnchangedFiles="true" />
   </Target>
 </Project>

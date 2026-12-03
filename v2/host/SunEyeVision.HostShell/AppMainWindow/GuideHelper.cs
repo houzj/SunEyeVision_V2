@@ -132,6 +132,8 @@ public static class GuideHelper
 				processStartInfo.FileName = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, text);
 				processStartInfo.WindowStyle = ProcessWindowStyle.Maximized;
 				processStartInfo.WorkingDirectory = text;
+				// .NET 默认 UseShellExecute=false，无法用系统默认程序打开 PDF/URL（原件为 Framework，默认 true）。
+				processStartInfo.UseShellExecute = true;
 				Process.Start(processStartInfo);
 				return;
 			}
@@ -150,7 +152,7 @@ public static class GuideHelper
 		}
 		try
 		{
-			Process.Start(text2);
+			Process.Start(new ProcessStartInfo(text2) { UseShellExecute = true });
 		}
 		catch (Exception ex3)
 		{

@@ -463,7 +463,10 @@ internal static class SevPlatformHost
 		info.nRemainTime = 0;
 		info.nDongleSeries = 0;
 		info.strDongleSerialNo = Fill(string.Empty, 16);
-		info.nSoftLanguage = 0;
+		// 授权语言种类：原厂按狗给出（0=仅中文，1=多语言）。本产品不接狗，
+		// 按既有「不实现狗即不做授权限制」口径报多语言可用，否则帮助菜单会被
+		// MainWindowData.DoChangeLanguage(0) 隐藏语言切换并强制回中文。
+		info.nSoftLanguage = 1;
 		info.nReserved = new uint[3];
 		return Ok;
 	}

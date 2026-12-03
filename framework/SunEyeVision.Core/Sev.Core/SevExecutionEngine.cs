@@ -185,10 +185,13 @@ internal static class SevExecutionEngine
 			SevModuleSet group = module as SevModuleSet;
 			if (group != null)
 			{
+				// 组是容器：自身算法耗时为 0，模块耗时为子模块聚合；
+				// 组的 OK/NG 必须反映「组内」结果，不能一律报 OK。
+				bool okBeforeGroup = context.IsNormal;
 				ExecuteScope(group, context);
 				watch.Stop();
-				// 组是容器：模块耗时为子模块聚合，算法耗时为 0。
-				ReportModuleState(module, true, watch.Elapsed.TotalMilliseconds, isGroup: true, context.ExecuteCount, isSelfExecute: false);
+				bool groupOk = okBeforeGroup ? context.IsNormal : true;
+				ReportModuleState(module, groupOk, watch.Elapsed.TotalMilliseconds, isGroup: true, context.ExecuteCount, isSelfExecute: false);
 			}
 			else
 			{

@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>图像二值化 ROI/显示/参数页 生态链路对照（分析稿）-20261203</title>
+<style>
+body{font-family:"Microsoft YaHei",sans-serif;max-width:1100px;margin:24px auto;line-height:1.6;color:#222}
+h1{font-size:22px;border-bottom:2px solid #d9dee5;padding-bottom:8px}
+h2{font-size:17px;margin-top:28px;color:#1f4e79}
+table{border-collapse:collapse;width:100%;margin:10px 0 18px;font-size:13px}
+th,td{border:1px solid #ccd4dd;padding:6px 8px;vertical-align:top}
+th{background:#eef3f8;text-align:left}
+code{background:#f3f5f7;padding:1px 4px;border-radius:3px;font-size:12px}
+.tag{display:inline-block;padding:1px 6px;border-radius:3px;font-size:12px}
+.ok{background:#e6f4ea;color:#1e6b34}.gap{background:#fdecea;color:#a12622}.q{background:#fff4e5;color:#8a5a00}
+.note{background:#f7f9fb;border-left:3px solid #7aa7d9;padding:10px 12px;margin:12px 0}
+</style>
+</head>
+<body>
+<h1>图像二值化：ROI / 显示 / 参数页 生态链路对照（分析稿）</h1>
+<p>记录时间：2026-12-03 ｜ 基线：<code>4ccde32e8</code> ｜ 状态：<b>只分析，未改代码</b> ｜ 关联问题：B-001、B-006、B-007、B-008</p>
+
+<div class="note">
+<b>摘要</b>：ROI 控件与判定代码是逐字迁移（原厂与本方同名文件、同一段判定，行号一致）；差异集中在<b>宿主接线与状态驱动</b>：
+参数页开关 <code>IsOpenParams</code> 是否被置位、参数页内嵌图像是否被认定为“模块输入图像”、关闭参数页后 ROI 叠层保留策略。
+下方“已证实 / 推断 / 待补证”严格分开，未取证项不写成结论。
+</div>
+
+<h2>1 用户观测到的原厂行为（事实）</h2>
+<table>
+<tr><th>编号</th><th>原厂现象</th><th>操作路径</th></tr>
+<tr><td>B-006</td><td>运行模式下选中节点，图像区进入全屏 ROI 交互态（图像铺满 + 蓝色边框）</td><td>连线 → 启动运行 → 选中“图像二值化”节点</td></tr>
+<tr><td>B-007</td><td>参数页画 ROI → 执行 → 切换生效；关闭调试窗口后图像上仍保留不可交互的检测区框</td><td>参数页画 ROI → 执行 → 关闭调试窗口</td></tr>
+<tr><td>B-001</td><td>（本方）参数页画 ROI 被拒：“无效的绘制操作：请检查绘制图像是否为模块的输入图像”</td><td>双击节点 → 基本参数页 → 拖拽画矩形</td></tr>
+</table>
+
+<h2>2 链路分解与证据</h2>
+<table>
+<tr><th>#</th><th>环节</th><th>原厂证据</th><th>本方证据</th><th>判定</th></tr>
+<tr><td>1</td><td>参数页开关：打开/关闭参数页时置 <code>IsOpenParams</code></td>
+<td><code>MainWindow.xaml:27</code>（<code>IsOpenParams</code> 双向绑定）；<code>MainViewControl.xaml:30/33</code> 下发到 <code>ProcedureConfigControl</code> / <code>ModuleResultView</code></td>
+<td>迁移件同名同绑定；<code>host/SunEyeVision.Host/Startup/MainWindowData.cs:145</code> 有属性，但全仓<b>没有任何地方置 true</b>（只有控件内部 <code>ParamsConfigWithResultViewControl:240</code> 置它自己的子视图）</td>
+<td><span class="tag q">疑似未接线</span></td></tr>
+<tr><td>2</td><td>ROI 可绘制判定</td>
+<td><code>ModuleResultView.SetRoiVisible()</code>（<code>ModuleResultView.xaml.cs:2253-2276</code>）→ <code>IsCanDrawROI</code></td>
+<td>同名文件同段代码（行号一致）；<code>ModuleDisplayDecorator.IsCanDrawROI</code>（<code>:452-485</code>）</td>
+<td><span class="tag ok">代码同源</span></td></tr>
+<tr><td>3</td><td>判定的前置状态检查</td>
+<td><code>CheckStatus</code>：<code>ROIAreaType</code> 的 CurValue 必须等于 DefaultValue（<code>ModuleDisplayDecorator.cs:733-738</code>）</td>
+<td>同左</td>
+<td><span class="tag ok">代码同源</span></td></tr>
+<tr><td>4</td><td>“是否为模块输入图像”</td>
+<td><code>ImageInputs</code>：模块 IMAGE 输入端口的 <code>RelateIO</code> 集合，再与显示图 <code>FullName</code> 比对（<code>:491-513</code>）</td>
+<td>同左；依赖“显示的图就是上游输出 IO”</td>
+<td><span class="tag q">依赖接线状态</span></td></tr>
+<tr><td>5</td><td>点击被拒的提示</td>
+<td><code>ImageViewBox { ROIVisible:false, IsStateForDrawROI != false }</code> → 弹 <code>RoiDrawTips</code>（<code>RenderControlBase.xaml.cs:2295</code>、<code>ModuleResultView.xaml.cs:2517</code>）</td>
+<td>同左 → 说明本方命中的是 <code>ROIVisible=false</code></td>
+<td><span class="tag ok">提示路径一致</span></td></tr>
+<tr><td>6</td><td>关闭参数页后的 ROI 残留</td>
+<td>未取证（需查 <code>ModuleResultView</code> 关闭/切图时清 overlay 的调用点）</td>
+<td>未取证</td>
+<td><span class="tag q">待补证</span></td></tr>
+<tr><td>7</td><td>运行模式选中节点的“全屏 ROI”态</td>
+<td>未取证（需定位全屏状态由谁驱动）</td>
+<td>未取证</td>
+<td><span class="tag q">待补证</span></td></tr>
+</table>
+
+<h2>3 已证实 / 推断 / 未确认</h2>
+<table>
+<tr><th>类别</th><th>内容</th></tr>
+<tr><td><b>已证实</b></td><td>① ROI 控件与判定代码同源（同名文件、同段逻辑，行号一致）；② 提示只在 <code>ROIVisible=false</code> 时出现；③ 本方宿主中找不到把 <code>IsOpenParams</code> 置 true 的位置；④ <code>IsCanDrawROI</code> 最终要求“显示图的 FullName ∈ 模块输入端口 RelateIO 的 FullName 集合”。</td></tr>
+<tr><td><b>推断（未验证）</b></td><td>B-001 的直接原因是参数页内 <code>ModuleResultView</code> 的 <code>IsOpenParams</code> 未置位（<code>SetRoiVisible</code> 走 else 分支把 <code>ROIVisible</code> 置 false）。<br>若置位后仍失败，下一层是“显示图 ≠ 上游输出 IO”（环节 4）。</td></tr>
+<tr><td><b>未确认</b></td><td>① 全屏 ROI 由哪个状态/控件驱动；② 关闭参数页后原厂为何保留 ROI 框、由谁负责清除或保留；③ 参数页嵌入的是 <code>ParamsConfigWithResultViewControl</code> 还是 <code>ProcedureConfigControl</code> 的图像区（决定哪条 <code>IsOpenParams</code> 生效）。</td></tr>
+</table>
+
+<h2>4 待补证清单（每项给出定位方法）</h2>
+<table>
+<tr><th>#</th><th>要确认的事</th><th>查法</th></tr>
+<tr><td>Q1</td><td>参数页打开时谁把 <code>IsOpenParams</code> 置 true</td><td>原厂：搜 <code>IsOpenParams</code> 全部写点（含 <code>MainWindowData</code> 方法、<code>ProcedureConfigControl</code>、<code>ParamsConfigWithResultViewControl</code>）；本方：同样搜，确认缺失环节</td></tr>
+<tr><td>Q2</td><td>参数页内图像显示控件是谁、绑定哪个 IO</td><td>看 <code>ProcedureConfigControl.xaml</code> 的右侧区域模板与 <code>ParamsConfigWithResultViewControl</code> 实例化位置</td></tr>
+<tr><td>Q3</td><td>全屏 ROI 交互态</td><td>搜 <code>FullScreen</code>/<code>IsStateForDrawROI</code> 的赋值点，确认是否由“选中节点 + 运行模式”驱动</td></tr>
+<tr><td>Q4</td><td>关闭参数页后 ROI 叠层</td><td>搜 <code>ClearExternShapes</code>/<code>ClearMainOverlay</code> 在 <code>IsOpenParams=false</code> 之后的调用链</td></tr>
+</table>
+
+<h2>5 优化方向（仅列方向，不实施）</h2>
+<ol>
+<li><b>接线优先</b>：先把 <code>IsOpenParams</code> 的开/关接到参数窗口生命周期，再验证 <code>IsCanDrawROI</code> 是否变真——不先改判定逻辑。</li>
+<li><b>输入图像身份</b>：若置位后仍判定失败，再核对参数页显示图是否就是 <code>InputImage.RelateIO</code>（而不是模块输出或克隆对象）。</li>
+<li><b>全屏 ROI 态</b>：按原厂证据实现，不自行设计交互。</li>
+<li><b>关闭残留</b>：明确“保留只读叠加 / 清除”的原厂策略后再改。</li>
+<li>每一项都要能写出原厂证据行，写不出就先补证（rule-023）。</li>
+</ol>
+
+<h2>6 分批计划</h2>
+<table>
+<tr><th>批次</th><th>范围</th><th>状态</th></tr>
+<tr><td>A</td><td>ROI / 显示 / 参数页开关链（本文件）</td><td>分析中（Q1–Q4 待补证）</td></tr>
+<tr><td>B</td><td>参数页控件与默认值逐项对照（15 参数 + 4 形状 + 掩膜开关）</td><td>未开始</td></tr>
+<tr><td>C</td><td>执行与结果（ROI 外处理、结果树、历史表）</td><td>未开始</td></tr>
+<tr><td>D</td><td>持久化与生命周期（保存重开、模型/ROI、删除节点空引用）</td><td>未开始</td></tr>
+</table>
+</body>
+</html>

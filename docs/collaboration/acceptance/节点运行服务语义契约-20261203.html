@@ -250,5 +250,20 @@ code{background:#f3f5f7;padding:1px 4px;border-radius:3px;font-size:12px}
 把这一处按原厂语义做成「投递到方案线程」，三条入口同时对齐。
 入口 4/5 是单模块自执行（独立 seam），入口 6 是全局脚本（另一条链路，不在本批次）。</p>
 <p><b>待办</b>：入口 6（全局脚本 <code>GlobalScriptStartRunOnce</code>）尚未按同一模型核对；入口 5 的 UI 轮询与原厂服务端循环的差异需实测对照。</p>
+
+<h2>16 连续执行链路（入口 → 开关 → 间隔 → 每轮 → 停止）</h2>
+<table>
+<tr><th>环节</th><th>实现位置</th><th>证据 / 状态</th></tr>
+<tr><td>入口</td><td><code>SevProcedureDecorator.RunContinuousCommandExe</code>：<code>iSevRun.ContinuousRunEnable = !iSevRun.ContinuousRunEnable</code></td><td>迁移件；首次启用前走 <code>RunCheck</code>（WorkState 非 Ready 直接拦）</td></tr>
+<tr><td>开关（流程级）</td><td><code>SevProcedure.ContinuousRunEnable</code> 的 setter</td><td>true → <code>ProcessManager.ContinousRunStart(ID)</code>；false → <code>RefreshUIStopExecute(ID)</code></td></tr>
+<tr><td>启动 seam</td><td><code>IMVS_ContinousRunStart_V30</code> → <code>SevPlatformHost.ContinousRunStart(id, 0)</code></td><td><b>间隔不再由启动覆盖</b>：传 0 表示沿用已配置值（原来传默认值会把设置页的间隔冲掉）</td></tr>
+<tr><td>间隔来源</td><td>设置页 <code>SysParamSet</code>（标题 <code>Lang_RunIntervalms</code>）：<code>SliderArrange Minimum=0 Maximum=100000 SliderTickFrequency=10 StartValue=80</code> → <code>SetContinousRunInterval</code></td><td>单位 <b>ms</b>（资源键 `Lang_RunIntervalms`）；异常兜底值 100</td></tr>
+<tr><td>停止</td><td><code>ProcessManager.RefreshUIStopExecute</code>：<code>Task.Run(StopExecute)</code> + <code>SyncWaitor.Wait</code>（UI 泵消息）→ <code>IMVS_StopExecute_V30(handle,id,3)</code></td><td>等待时间单位为<b>秒</b>（调用方固定传 3）；停止为排空当前轮</td></tr>
+<tr><td>每轮</td><td><code>ContinuousLoop</code> → <code>ExecuteProcedureCore</code></td><td>每轮推 <code>nWorkStatus=1</code>（开始，含清上一轮）→ 执行 → <code>nWorkStatus=0</code>（含流程耗时）；单次与连续共用执行闸，同方案串行</td></tr>
+</table>
+<p><b>未确认（不写结论）</b>：① 默认间隔究竟是 <b>80ms</b>（设置页 StartValue）还是 <b>100ms</b>（实测轮间隔 94–110ms、异常兜底值）——
+两种解释都与实测吻合（固定 100ms 周期，或「执行 ~20ms + 等待 80ms」）；本方当前取 100ms，可由设置页覆盖。
+② 连续运行期间 <code>IsRunning</code> 是否被置位：<code>SevProcedure.ContinuousRunEnable</code> 的 setter 不设 <code>IsRunning</code>，
+而状态回调里 <code>_waitNotifyPages</code> 段在 <code>ContinuousRunEnable</code> 为真时提前 return；因此「连续运行中禁止单次执行」的拦截是否生效需实测。</p>
 </body>
 </html>

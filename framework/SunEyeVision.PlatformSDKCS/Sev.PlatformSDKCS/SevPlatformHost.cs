@@ -909,7 +909,14 @@ internal static class SevPlatformHost
 			}
 			ContinuousRuns.Remove(processId);
 		}
-		run.Cancellation.Cancel();
+		try
+		{
+			run.Cancellation.Cancel();
+		}
+		catch (ObjectDisposedException)
+		{
+			// 循环已自行退出并释放令牌源，无需再停。
+		}
 		int waitMs = (int)(waitTime == 0u ? 3u : Math.Min(waitTime, 60u)) * 1000;
 		try
 		{

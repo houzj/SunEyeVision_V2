@@ -157,7 +157,9 @@ internal static class NativeMethods
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
 	public static int IMVS_ContinousRunStart_V30(IntPtr handle, uint nProcessID)
 	{
-		return SevPlatformHost.ContinousRunStart(nProcessID, SevPlatformHost.DefaultContinuousIntervalMs);
+		// 间隔由 IMVS_SetContinousRunInterval_V30 单独设置（设置页 SliderArrange 下发），
+		// 这里传 0 表示「沿用已配置的间隔」，不能用默认值覆盖用户设置。
+		return SevPlatformHost.ContinousRunStart(nProcessID, 0u);
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。

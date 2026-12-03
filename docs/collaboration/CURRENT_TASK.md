@@ -2,7 +2,7 @@
 
 **2026-12-03 三线分工：A 工具模板主线（本对话）/ B 工具模板二线 / C 菜单栏工具栏线（详见 `docs/collaboration/handoff/2026/12/交接-工具模板主线与菜单工具栏线分工-20261203-131550.md`）**：
 
-- 基线 `7318b509c`；三线各自分支，**每条分支构建通过即交付，不自行启动程序**（实机验收由用户统一安排）
+- 基线 `7318b509c`；三线各自分支，**只做到构建通过，禁止 AI 自行启动程序**（单实例：启动会顶掉其它分支的验收窗口，已实测混淆；仅用户明确要求才启动），实机验收由用户统一安排
 - A 线（本对话，`main`）：技能与规范资产 + 图像处理（二值化）、测量（线-线）、匹配（轮廓匹配已通）；范围 `tools/**`、`modules/**`、`controls/SunEyeVision.FeatureMatchUI/**`、`utilities/migrate/**`、`.codebuddy/skills/视觉工具构建/**`
 - B 线（`refactor/layer-restructure`）：卡尺查找（直线查找）、区域/Blob（Blob 分析）、颜色（颜色抽取）、分割组合（图像分割）；技能目录只读，回填走交接单 §9
 - C 线（`feature/parallel-dev`）：菜单栏/工具栏实际能力迁移，范围 `host/SunEyeVision.Host/AppMainWindow/**`、`host/SunEyeVision.HostShell/Main.AppMainWindow/**`、`host/SunEyeVision.Host/resources/ToolBar/**`

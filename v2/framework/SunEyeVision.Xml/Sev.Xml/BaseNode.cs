@@ -484,9 +484,10 @@ public class BaseNode : IParentNode, ICloneable
 			{
 				if (!ActivatorWrap.TypeTable.Contains(className))
 				{
-					if (!ActivatorWrap.IgnoreUnknown)
-					{
-					}
+					// 原件此分支为空：类型未登记时静默跳过。参数页/显示声明因此缺项时无从排查
+					// （新迁入的面板程序集未登记到 myLibs/Librarys.Config 时，整个面板节点会被丢弃）。
+					// 保留「跳过」语义，但把类型名写进日志。
+					SunEyeVision.Log.LogHelper.Info("声明节点类型未登记，已跳过:" + className);
 					continue;
 				}
 				obj = ActivatorWrap.CreateInstance(className);

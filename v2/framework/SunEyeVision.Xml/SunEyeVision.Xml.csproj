@@ -36,5 +36,6 @@
 
   <ItemGroup>
     <ProjectReference Include="../SunEyeVision.Util/SunEyeVision.Util.csproj" />
+    <ProjectReference Include="../SunEyeVision.Log/SunEyeVision.Log.csproj" />
   </ItemGroup>
 </Project>

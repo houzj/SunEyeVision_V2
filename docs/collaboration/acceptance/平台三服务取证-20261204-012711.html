@@ -114,7 +114,23 @@ pre{background:#f7f7f7;border:1px solid #ddd;padding:10px;overflow-x:auto;font-s
 <li><strong>主服务 + 通道</strong>：等第 4 节 #1 取证完成；引擎侧只按 9 个导出对齐，不新增契约。</li>
 </ol>
 
-<h2>6 已证实 / 推断 / 未确认（三分）</h2>
+<h2>6 命名与端口/IP 独立性（落地硬约束）</h2>
+<div class="note">原则：<strong>框架、机制、配置键名照原厂；进程名、服务名、端口、IP、目录、注册表项全部独立。</strong>既不能与原厂冲突（同机共存会被互相干扰、卸载互相删），也不能对外暴露原厂名称。</div>
+<table>
+<tr><th>项</th><th>原厂取值（仅取证参考）</th><th>我方取值</th><th>理由</th></tr>
+<tr><td>平台主服务（服务名/进程名）</td><td><code>VisionMasterServer</code></td><td><code>SunEyeVisionServer</code></td><td>同名服务会与原厂互删互停</td></tr>
+<tr><td>日志服务</td><td><code>MVDLogServer</code></td><td><code>SunEyeLogServer</code></td><td>同上；且不得使用厂商缩写</td></tr>
+<tr><td>进程看护</td><td><code>vServerApp</code></td><td><code>SunEyeVisionWatchdog</code></td><td>托盘进程名可见，需中立</td></tr>
+<tr><td>客户端↔服务通道地址</td><td><code>tcp://127.0.0.1:5556</code></td><td><code>tcp://127.0.0.1:6556</code>（可配）</td><td>避开原厂端口；保留“地址可配、支持跨机”的语义</td></tr>
+<tr><td>算法代理端口池</td><td><code>10000–10040</code></td><td><code>11000–11040</code></td><td>避免与原厂代理抢端口</td></tr>
+<tr><td>日志 UDP 端口</td><td><code>514</code></td><td><code>5514</code>（可配）</td><td>514 是系统 syslog，易与系统服务冲突</td></tr>
+<tr><td>部署目录</td><td><code>Applications\Server</code></td><td>产品自身安装目录</td><td>不与原厂目录混合</td></tr>
+<tr><td>配置键名</td><td colspan="2"><code>ServiceName</code> / <code>ClientRepAddress</code> / <code>MQType</code> / <code>ProxyPath</code> / <code>PortPoolMin/Max</code> / <code>EnableHeartWithProxy</code> <strong>键名照抄，值独立</strong></td><td>键名照抄便于对照原厂配置语义；值必须独立</td></tr>
+<tr><td>冲突处理</td><td colspan="2">安装时检测同名服务、端口占用，<strong>命中即失败并报出占用者</strong>，不静默改端口、不覆盖已有服务</td><td>遵循报错优先，禁止静默回退</td></tr>
+</table>
+<p><span class="tag ok">已定</span> 不作为待确认项；实施时按此取值，任何偏离需在方案里写明原因。</p>
+
+<h2>7 已证实 / 推断 / 未确认（三分）</h2>
 <table>
 <tr><th>类别</th><th>内容</th></tr>
 <tr><td>已证实</td><td>三组件形态；引擎 9 个导出与地址；MsgDeal 最小 512 字节与 0xe0000012；日志服务 UDP + 12 个导出；LogConfig.ini 全部参数；看护程序全部行为行号</td></tr>

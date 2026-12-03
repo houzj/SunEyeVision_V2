@@ -93,6 +93,8 @@ public class App : Application
 
 	protected override void OnStartup(StartupEventArgs e)
 	{
+		// 特征匹配建模引擎注入（HALCON）：模板配置窗训练/加载模型走这套实现。
+		SunEyeVision.ModuleControl.FeatureMatchModelEngine.SetEngine(new SunEyeVision.FeatureMatch.Halcon.HalconFeatureMatchEngine());
 		//IL_00ae: Unknown result type (might be due to invalid IL or missing references)
 		//IL_00b4: Expected Obj, but got Unknown
 		//IL_013e: Unknown result type (might be due to invalid IL or missing references)

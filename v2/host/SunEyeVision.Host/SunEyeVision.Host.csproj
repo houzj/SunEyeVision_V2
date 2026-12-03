@@ -178,4 +178,7 @@
       <Visible>false</Visible>
     </None>
   </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\framework\SunEyeVision.FeatureMatch.Halcon\SunEyeVision.FeatureMatch.Halcon.csproj" />
+  </ItemGroup>
 </Project>

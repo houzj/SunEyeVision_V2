@@ -81,6 +81,24 @@ code{background:#f3f5f7;padding:1px 4px;border-radius:3px;font-size:12px}
 <tr><td>E15</td><td>结果缓存交换（执行次数配对）</td><td>托管 RenderDataCenter</td><td><span class="tag q">证据不足</span></td><td>依赖 E11 时序，未验证</td></tr>
 </table>
 
+<h2>3.1 结果与渲染联动（按生命周期事件拆开）</h2>
+<p>这一组是“图像结果 ↔ 节点”的联动，原厂实现全部在托管层（<code>ModuleResultView</code> / <code>ModuleDisplayDecorator</code> / <code>DisplayImageListDecorator</code> / <code>RenderDataCenter</code>），本方可逐行对照，但<b>运行期行为未对齐</b>。</p>
+<table>
+<tr><th>#</th><th>事件</th><th>原厂机制（证据）</th><th>本方状态</th><th>现象/缺口</th></tr>
+<tr><td>R1</td><td>选中节点 → 结果区显示对象</td><td><code>ModuleSourceChanged</code>（<code>ModuleResultView:416</code>）→ 装饰器 Init → <code>ImageViewList</code>（<code>DisplayImageListDecorator:271-282</code>）</td><td><span class="tag q">证据不足</span></td><td>显示对象能出，但选中哪张图与原厂不一致</td></tr>
+<tr><td>R2</td><td>切换节点 → 旧对象解绑 / 新对象加载</td><td><code>ModuleDisplayDecorator.DeInit/Init</code>（<code>:1154/1237</code>），缓存 <code>RenderDataCenter.ClearDisplayStore</code></td><td><span class="tag q">证据不足</span></td><td>切换后残留/串图未系统验证</td></tr>
+<tr><td>R3</td><td>打开调试窗口 → 图像切输入 + ROI 可画</td><td><code>ProcedureConfigControl:740/764/766</code> + <code>OnRelatedIOChanged</code>（<code>:498-521</code>）+ <code>IsCanDrawROI</code></td><td><span class="tag n">未对齐</span></td><td>B-001：画 ROI 被拒；B-006：无全屏 ROI 态</td></tr>
+<tr><td>R4</td><td>调试窗口内执行 → 结果刷新</td><td><code>OnModuleCallBackArrived</code>（<code>:524</code>）→ <code>RenderDataCenter.BeforeExchange/Exchange</code></td><td><span class="tag n">未对齐</span></td><td>B-012：执行退回图像源、蒙版卡住</td></tr>
+<tr><td>R5</td><td>关闭调试窗口 → 检测区/叠加保留</td><td>关闭 <code>SetRoiVisible(false)</code>（<code>:840</code>）只降交互、不清 overlay（<code>:2270-2271</code>）</td><td><span class="tag n">未对齐</span></td><td>B-011：本方不显示检测区</td></tr>
+<tr><td>R6</td><td>运行中 → 忙碌/遮罩态</td><td>执行状态驱动 <code>IsRunning</code>，显示层禁交互</td><td><span class="tag n">未对齐</span></td><td>B-012：蒙版出现后不消失</td></tr>
+<tr><td>R7</td><td>停止 → 状态复位与残留</td><td>停止后回空闲（<code>nWorkStatus=0</code>），ROI 与结果保留策略同 §8</td><td><span class="tag q">证据不足</span></td><td>未验证</td></tr>
+<tr><td>R8</td><td>删除节点 → 结果区与显示对象清理</td><td><code>DeleteItemCommandExecute</code> 清理 <code>[Display]</code> 列表与 <code>RemoveOutputFilter</code>（<code>SevModuleBaseDecorator:864-895</code>）</td><td><span class="tag q">证据不足</span></td><td>删除已可用，结果区/缓存是否清干净未验</td></tr>
+<tr><td>R9</td><td>结果工作区页签切换（流程图像/模块结果/历史结果）</td><td><code>ModuleResultView</code> + <code>ProcedureConfigControl</code> 页签</td><td><span class="tag q">证据不足</span></td><td>内容依赖 R4 回调</td></tr>
+<tr><td>R10</td><td>图像下拉（输入/输出/掩膜/多图）</td><td><code>ModuleResultView.xaml:75</code>，文本绑 <code>Owner.Name</code>+<code>NameA</code></td><td><span class="tag n">未对齐</span></td><td>B-010：缺实例序号</td></tr>
+<tr><td>R11</td><td>结果树 / 历史表刷新</td><td><code>ResultData</code> 绑定 + 执行历史（<code>SevModule.RecordExecution</code>）</td><td><span class="tag q">证据不足</span></td><td>依赖 E11/E13</td></tr>
+<tr><td>R12</td><td>节点状态色刷新（绿/红/禁用/未就绪）</td><td><code>SetModuleState</code>（<code>SevModule.cs:3042-3056</code>）+ 模板触发器</td><td><span class="tag q">证据不足</span></td><td>映射已证实，回填依赖 E12；禁用剪枝未实现</td></tr>
+</table>
+
 <h2>4 直接支撑能力（三域依赖）</h2>
 <table>
 <tr><th>#</th><th>能力</th><th>原厂实现</th><th>状态</th><th>证据 / 缺口</th></tr>
@@ -94,13 +112,13 @@ code{background:#f3f5f7;padding:1px 4px;border-radius:3px;font-size:12px}
 <tr><td>S8</td><td>方案/组导入导出</td><td>原生</td><td><span class="tag n">未实现</span></td><td>139 处调用命中未实现入口</td></tr>
 </table>
 
-<h2>5 汇总（本表 45 项）</h2>
+<h2>5 汇总（本表 57 项）</h2>
 <table>
 <tr><th>状态</th><th>数量</th><th>主要项</th></tr>
 <tr><td><span class="tag m">完整迁移</span></td><td>6</td><td>节点模型、选中/拖动/连线、双击参数、工具箱上架、参数页渲染、日志错误码</td></tr>
 <tr><td><span class="tag s">语义实现</span></td><td>19</td><td>节点创建/命名/删除/就绪校验、工具声明/装载/默认值/ROI/结果发布、单次与连续执行、状态回调、计数、停止、持久化、装载路径</td></tr>
-<tr><td><span class="tag n">未实现</span></td><td>11</td><td>禁用剪枝、依赖调度、并行、分支、组、耗时统计、全屏 ROI、全局变量、图像池、导入导出</td></tr>
-<tr><td><span class="tag q">证据不足</span></td><td>9</td><td>节点状态回填、复制粘贴、结果显示、结果工作区、参数订阅、NG 传播、子程序、撤销、缓存交换</td></tr>
+<tr><td><span class="tag n">未实现/未对齐</span></td><td>16</td><td>禁用剪枝、依赖调度、并行、分支、组、耗时、全屏 ROI；渲染联动：开窗 ROI、执行刷新、关窗残留、运行遮罩、下拉序号</td></tr>
+<tr><td><span class="tag q">证据不足</span></td><td>16</td><td>选中/切换渲染、停止复位、删除后清理、页签切换、结果树/历史、节点状态刷新、参数订阅、NG 传播、子程序、撤销、缓存</td></tr>
 </table>
 
 <h2>6 补证清单（按优先级）</h2>

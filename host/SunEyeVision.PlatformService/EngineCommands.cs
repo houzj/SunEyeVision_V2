@@ -210,7 +210,31 @@ internal static class EngineCommands
 			SevIO input = ResolvePort(target.Inputs, dstPort);
 			if (output == null || input == null)
 			{
-				return Error(PlatformCommand.NotSupported, "端口不存在：" + (output == null ? srcPort : dstPort));
+				// 诊断信息：端口集合实际条数与模块目录，用于区分“模块目录没解析到”与“声明里没有端口”。
+				string declInfo;
+				try
+				{
+					ISevPlatformHostBackend be = SevPlatformHostBackend.Current;
+					int outDecl = be?.GetModuleIoPorts(srcModuleId, 2)?.Count ?? -1;
+					int inDecl = be?.GetModuleIoPorts(dstModuleId, 1)?.Count ?? -1;
+					declInfo = "declOut=" + outDecl + ",declIn=" + inDecl;
+				}
+				catch (Exception dex)
+				{
+					declInfo = "declErr=" + dex.GetType().Name + ":" + dex.Message;
+				}
+				System.Text.StringBuilder sb = new System.Text.StringBuilder();
+				foreach (SevIO p in source.Outputs) { sb.Append(p.Name).Append('/'); }
+				string srcNames = sb.ToString();
+				sb.Clear();
+				foreach (SevIO p in target.Inputs) { sb.Append(p.Name).Append('/'); }
+				string dstNames = sb.ToString();
+				string diag = "srcOut=" + source.Outputs.Count + ",dstIn=" + target.Inputs.Count + "," + declInfo
+					+ ",srcNames=" + srcNames + ",dstNames=" + dstNames
+					+ ",srcDir=" + (((SunEyeVision.Controls.Interface.ISevModule)source).ModuleDir ?? "<null>")
+					+ ",dstDir=" + (((SunEyeVision.Controls.Interface.ISevModule)target).ModuleDir ?? "<null>");
+				return Error(PlatformCommand.NotSupported,
+					"端口不存在：" + (output == null ? srcPort : dstPort) + " | " + diag);
 			}
 			input.InitRelateIO(output);
 			return new PlatformResponse

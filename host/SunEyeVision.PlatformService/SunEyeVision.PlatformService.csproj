@@ -65,6 +65,14 @@
     <Copy SourceFiles="@(_ToolModuleFiles)"
           DestinationFiles="@(_ToolModuleFiles->'$(OutDir)Module(sp)\x64\%(RecursiveDir)%(Filename)%(Extension)')"
           SkipUnchangedFiles="true" />
+    <!--
+    同时按产品自身 Modules\ 布局部署一份：引擎解析模块目录时按“模块名”在若干根下查找，
+    实测服务端解析到的是 Modules\<分类>\<模块>；两份都放，避免路径形态不一致导致
+    “找不到声明 → 零端口”。
+    -->
+    <Copy SourceFiles="@(_ToolModuleFiles)"
+          DestinationFiles="@(_ToolModuleFiles->'$(OutDir)Modules\%(RecursiveDir)%(Filename)%(Extension)')"
+          SkipUnchangedFiles="true" />
   </Target>
 
 </Project>

@@ -384,6 +384,39 @@ internal sealed class SevCorePlatformBackend : ISevPlatformHostBackend
 		return true;
 	}
 
+	/// <summary>登记流程的自定义 IO 声明（原厂 IMVS_SetProcedureIO）。</summary>
+	public bool TrySetProcedureIo(uint procedureId, string[] inputNames, string[] outputNames)
+	{
+		if (procedureId == 0u)
+		{
+			return false;
+		}
+		SevPlatformStateStore.SetProcedureIo(procedureId, inputNames, outputNames);
+		return true;
+	}
+
+	/// <summary>修改模块输入端口名（原厂 IMVS_ModifyModuleSubInputName）。</summary>
+	public bool TryRenameModuleInput(uint moduleId, string oldName, string newName)
+	{
+		SevSolution solution = SevSolution.Instance;
+		if (solution?.AllModules == null || string.IsNullOrEmpty(oldName) || string.IsNullOrEmpty(newName))
+		{
+			return false;
+		}
+		if (!solution.AllModules.TryGetValue(moduleId, out SevModule module) || module?.Inputs == null)
+		{
+			return false;
+		}
+		SevIO io = module.Inputs[oldName];
+		if (io == null || module.Inputs[newName] != null)
+		{
+			return false;
+		}
+		io.Name = newName;
+		SevSolution.MarkModified();
+		return true;
+	}
+
 	/// <summary>写组 IO 上报模式（原厂 IMVS_SetGroupIOReportMode）。</summary>
 	public bool TrySetGroupIoReportMode(uint groupId, uint mode)
 	{
@@ -412,6 +445,75 @@ internal sealed class SevCorePlatformBackend : ISevPlatformHostBackend
 			list.Add((entry.ModuleId, entry.ErrorCode, entry.ModuleName, entry.DisplayName));
 		}
 		errors = list;
+		return true;
+	}
+
+	/// <summary>把模块加入组（原厂 IMVS_AddGroupSonModule）：设父节点并加入组集合。</summary>
+	public bool TryAddGroupSonModule(uint groupId, uint[] moduleIds)
+	{
+		SevSolution solution = SevSolution.Instance;
+		if (solution?.AllModules == null || moduleIds == null)
+		{
+			return false;
+		}
+		if (!solution.AllModules.TryGetValue(groupId, out SevModule target) || target is not SevModuleSet group)
+		{
+			return false;
+		}
+		foreach (uint moduleId in moduleIds)
+		{
+			if (!solution.AllModules.TryGetValue(moduleId, out SevModule module) || module == null
+				|| ReferenceEquals(module, group))
+			{
+				continue;
+			}
+			module.PreAddModuleTo(group);
+			((IChildren)group).Children.Add(module);
+		}
+		return true;
+	}
+
+	/// <summary>把模块从组里移除（原厂 IMVS_RemoveGroupSonModule）：从组集合删掉并断开父节点。</summary>
+	public bool TryRemoveGroupSonModule(uint groupId, uint[] moduleIds)
+	{
+		SevSolution solution = SevSolution.Instance;
+		if (solution?.AllModules == null || moduleIds == null)
+		{
+			return false;
+		}
+		if (!solution.AllModules.TryGetValue(groupId, out SevModule target) || target is not SevModuleSet group)
+		{
+			return false;
+		}
+		foreach (uint moduleId in moduleIds)
+		{
+			if (!solution.AllModules.TryGetValue(moduleId, out SevModule module) || module == null)
+			{
+				continue;
+			}
+			((IChildren)group).Children.Remove(module);
+			if (ReferenceEquals(module.Parent, group))
+			{
+				module.Parent = null;
+			}
+		}
+		return true;
+	}
+
+	/// <summary>删除组模块本身（原厂 IMVS_DeleteGroupModule）：先从父集合摘除，再从对象图索引移除。</summary>
+	public bool TryDeleteGroupModule(uint groupId)
+	{
+		SevSolution solution = SevSolution.Instance;
+		if (solution?.AllModules == null || !solution.AllModules.TryGetValue(groupId, out SevModule module) || module == null)
+		{
+			return false;
+		}
+		if (module.Parent is IChildren parent)
+		{
+			parent.Children.Remove(module);
+		}
+		solution.AllModules.TryRemove(groupId, out SevModule _);
+		SevSolution.MarkModified();
 		return true;
 	}
 

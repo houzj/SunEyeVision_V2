@@ -10,7 +10,14 @@ internal static class NativeMethods
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
 	public static int IMVS_ModifyModuleSubInputName(IntPtr handle, uint nModuleID, string strNameOld, string strNameNew)
 	{
-		throw new NotImplementedException("原生入口 IMVS_ModifyModuleSubInputName 尚未托管实现");
+				ISevPlatformHostBackend backend = SevPlatformHostBackend.Current;
+		if (backend == null)
+		{
+		    return SevPlatformHost.Retryable;
+		}
+		return backend.TryRenameModuleInput(nModuleID, strNameOld, strNameNew)
+		    ? SevPlatformHost.Ok
+		    : SevPlatformHost.ParamNotExist;
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
@@ -633,19 +640,59 @@ internal static class NativeMethods
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
 	public static int IMVS_AddGroupSonModule(IntPtr handle, ref ImvsSdkDefine.IMVS_GROUP_MODULE_INFO pstGroupModuInfo)
 	{
-		throw new NotImplementedException("原生入口 IMVS_AddGroupSonModule 尚未托管实现");
+				// 组与成员都在对象图里：按 IMVS_GROUP_MODULE_INFO 的 nGroupId + anModuleId[] 逐个加入。
+		ISevPlatformHostBackend backend = SevPlatformHostBackend.Current;
+		if (backend == null)
+		{
+		    return SevPlatformHost.Retryable;
+		}
+		int count = Math.Min(pstGroupModuInfo.nSonModuNum, 2064);
+		if (count < 0)
+		{
+		    return SevPlatformHost.ParamNotExist;
+		}
+		uint[] moduleIds = new uint[count];
+		for (int i = 0; i < count; i++)
+		{
+		    moduleIds[i] = pstGroupModuInfo.anModuleId[i];
+		}
+		return backend.TryAddGroupSonModule(pstGroupModuInfo.nGroupId, moduleIds)
+		    ? SevPlatformHost.Ok
+		    : SevPlatformHost.ParamNotExist;
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
 	public static int IMVS_RemoveGroupSonModule(IntPtr handle, ref ImvsSdkDefine.IMVS_GROUP_MODULE_INFO pstGroupModuInfo)
 	{
-		throw new NotImplementedException("原生入口 IMVS_RemoveGroupSonModule 尚未托管实现");
+				ISevPlatformHostBackend backend = SevPlatformHostBackend.Current;
+		if (backend == null)
+		{
+		    return SevPlatformHost.Retryable;
+		}
+		int count = Math.Min(pstGroupModuInfo.nSonModuNum, 2064);
+		if (count < 0)
+		{
+		    return SevPlatformHost.ParamNotExist;
+		}
+		uint[] moduleIds = new uint[count];
+		for (int i = 0; i < count; i++)
+		{
+		    moduleIds[i] = pstGroupModuInfo.anModuleId[i];
+		}
+		return backend.TryRemoveGroupSonModule(pstGroupModuInfo.nGroupId, moduleIds)
+		    ? SevPlatformHost.Ok
+		    : SevPlatformHost.ParamNotExist;
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
 	public static int IMVS_DeleteGroupModule(IntPtr handle, uint nGroupModuleID)
 	{
-		throw new NotImplementedException("原生入口 IMVS_DeleteGroupModule 尚未托管实现");
+				ISevPlatformHostBackend backend = SevPlatformHostBackend.Current;
+		if (backend == null)
+		{
+		    return SevPlatformHost.Retryable;
+		}
+		return backend.TryDeleteGroupModule(nGroupModuleID) ? SevPlatformHost.Ok : SevPlatformHost.ParamNotExist;
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
@@ -1416,7 +1463,34 @@ internal static class NativeMethods
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
 	public static int IMVS_SetProcedureIO(IntPtr handle, IntPtr pstPrcIOInfoList)
 	{
-		throw new NotImplementedException("原生入口 IMVS_SetProcedureIO 尚未托管实现");
+				// 结构 IMVS_PROCEDURE_IO_INFO_LIST：nProcedureId + 输入/输出各一组名称。
+		ISevPlatformHostBackend backend = SevPlatformHostBackend.Current;
+		if (backend == null)
+		{
+		    return SevPlatformHost.Retryable;
+		}
+		if (pstPrcIOInfoList == IntPtr.Zero)
+		{
+		    return SevPlatformHost.ParamNotExist;
+		}
+		ImvsSdkDefine.IMVS_PROCEDURE_IO_INFO_LIST list =
+		    (ImvsSdkDefine.IMVS_PROCEDURE_IO_INFO_LIST)Marshal.PtrToStructure(
+		        pstPrcIOInfoList, typeof(ImvsSdkDefine.IMVS_PROCEDURE_IO_INFO_LIST));
+		int inputCount = (int)Math.Min(list.nInputNum, 1024u);
+		int outputCount = (int)Math.Min(list.nOutputNum, 1024u);
+		string[] inputs = new string[inputCount];
+		string[] outputs = new string[outputCount];
+		for (int i = 0; i < inputCount; i++)
+		{
+		    inputs[i] = StringUtil.UTF8GetString(list.stProcInput[i].strParamName);
+		}
+		for (int i = 0; i < outputCount; i++)
+		{
+		    outputs[i] = StringUtil.UTF8GetString(list.stProcOutput[i].strParamName);
+		}
+		return backend.TrySetProcedureIo(list.nProcedureId, inputs, outputs)
+		    ? SevPlatformHost.Ok
+		    : SevPlatformHost.ParamNotExist;
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。

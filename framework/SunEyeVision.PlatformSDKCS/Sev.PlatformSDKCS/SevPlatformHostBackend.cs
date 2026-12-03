@@ -127,6 +127,12 @@ public interface ISevPlatformHostBackend
 	/// <summary>登记组的自定义 IO 声明（原厂 <c>IMVS_SetGroupIO</c>）。</summary>
 	bool TrySetGroupIo(uint groupId, string[] inputNames, string[] outputNames);
 
+	/// <summary>登记流程的自定义 IO 声明（原厂 <c>IMVS_SetProcedureIO</c>）。</summary>
+	bool TrySetProcedureIo(uint procedureId, string[] inputNames, string[] outputNames);
+
+	/// <summary>修改模块输入端口名（原厂 <c>IMVS_ModifyModuleSubInputName</c>）。</summary>
+	bool TryRenameModuleInput(uint moduleId, string oldName, string newName);
+
 	/// <summary>写组 IO 上报模式（原厂 <c>IMVS_SetGroupIOReportMode</c>）。</summary>
 	bool TrySetGroupIoReportMode(uint groupId, uint mode);
 
@@ -139,6 +145,15 @@ public interface ISevPlatformHostBackend
 	/// </summary>
 	bool TryGetModuleErrors(uint processId,
 		out IList<(uint ModuleId, int ErrorCode, string ModuleName, string DisplayName)> errors);
+
+	/// <summary>把模块加入组（原厂 <c>IMVS_AddGroupSonModule</c>）。</summary>
+	bool TryAddGroupSonModule(uint groupId, uint[] moduleIds);
+
+	/// <summary>把模块从组里移除（原厂 <c>IMVS_RemoveGroupSonModule</c>）。</summary>
+	bool TryRemoveGroupSonModule(uint groupId, uint[] moduleIds);
+
+	/// <summary>删除组模块本身（原厂 <c>IMVS_DeleteGroupModule</c>）。</summary>
+	bool TryDeleteGroupModule(uint groupId);
 
 	/// <summary>登记/撤销自定义输出订阅（原厂 <c>IMVS_SetCustomOutputSubscribeInfo</c>，ifDelete 非 0 为撤销）。</summary>
 	bool TrySetCustomOutputSubscription(uint processId, int outputType, string inputName,

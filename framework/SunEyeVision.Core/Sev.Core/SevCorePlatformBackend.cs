@@ -178,6 +178,25 @@ internal sealed class SevCorePlatformBackend : ISevPlatformHostBackend
 		return ids;
 	}
 
+	/// <summary>方案内全部流程 ID（原厂 IMVS_ExecuteOnce / IMVS_ContinousRunStart 的作用范围）。</summary>
+	public uint[] GetProcedureIds()
+	{
+		SevSolution solution = SevSolution.Instance;
+		if (solution?.AllModules == null)
+		{
+			return null;
+		}
+		List<uint> ids = new List<uint>();
+		foreach (SevModule module in solution.AllModules.Values)
+		{
+			if (module is SevProcedure procedure)
+			{
+				ids.Add(procedure.ID);
+			}
+		}
+		return ids.ToArray();
+	}
+
 	public bool TryFillExecutableProcessList(IntPtr buffer)
 	{
 		SevSolution solution = SevSolution.Instance;

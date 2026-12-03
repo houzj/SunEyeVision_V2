@@ -1463,8 +1463,7 @@ internal static class SevPlatformHost
 		if (SevPlatformHostBackend.Current == null)
 		{
 			return Retryable;
-		}
-		lock (ContinuousRuns)
+		}		lock (ContinuousRuns)
 		{
 			uint interval = intervalMs;
 			if (interval == 0u && ContinuousIntervals.TryGetValue(processId, out uint configured))
@@ -1493,6 +1492,55 @@ internal static class SevPlatformHost
 		}
 		LogHelper.Info($"连续运行开始:流程={processId}");
 		return Ok;
+	}
+
+	/// <summary>方案级连续执行（原厂 IMVS_ContinousRunStart：无流程参数，覆盖全部流程）。</summary>
+	internal static int ContinousRunStartAll(uint intervalMs)
+	{
+		ISevPlatformHostBackend backend = SevPlatformHostBackend.Current;
+		if (backend == null)
+		{
+			return Retryable;
+		}
+		uint[] ids = backend.GetProcedureIds();
+		if (ids == null)
+		{
+			return ParamNotExist;
+		}
+		foreach (uint id in ids)
+		{
+			int ret = ContinousRunStart(id, intervalMs);
+			if (ret != Ok)
+			{
+				return ret;
+			}
+		}
+		return Ok;
+	}
+
+	/// <summary>方案级单次执行（原厂 IMVS_ExecuteOnce：覆盖全部流程，逐个同步执行）。</summary>
+	internal static int ExecuteAllProcedures()
+	{
+		ISevPlatformHostBackend backend = SevPlatformHostBackend.Current;
+		if (backend == null)
+		{
+			return Retryable;
+		}
+		uint[] ids = backend.GetProcedureIds();
+		if (ids == null)
+		{
+			return ParamNotExist;
+		}
+		int last = Ok;
+		foreach (uint id in ids)
+		{
+			int ret = ExecuteProcedure(id);
+			if (ret != Ok)
+			{
+				last = ret;
+			}
+		}
+		return last;
 	}
 
 	/// <summary>连续运行循环：固定周期（起点到起点）执行一轮并上报空闲状态。</summary>

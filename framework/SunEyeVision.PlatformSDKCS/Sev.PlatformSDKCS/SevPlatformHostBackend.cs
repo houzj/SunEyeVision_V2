@@ -73,6 +73,9 @@ public interface ISevPlatformHostBackend
 	/// </summary>
 	uint[] GetFirstLayerModuleIds(uint processId);
 
+	/// <summary>取方案内全部流程 ID（原厂 <c>IMVS_ExecuteOnce</c> / <c>IMVS_ContinousRunStart</c> 的作用范围）。</summary>
+	uint[] GetProcedureIds();
+
 	/// <summary>填充对象的第一层节点树（IMVS_NODE_TREE_INFO）。</summary>
 	bool TryFillFirstLayerTree(uint objectId, uint objectType, IntPtr buffer);
 

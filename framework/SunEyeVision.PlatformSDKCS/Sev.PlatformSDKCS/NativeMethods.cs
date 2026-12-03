@@ -114,13 +114,15 @@ internal static class NativeMethods
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
 	public static int IMVS_ExecuteOnce(IntPtr handle, IntPtr p)
 	{
-		throw new NotImplementedException("原生入口 IMVS_ExecuteOnce 尚未托管实现");
+		// 原厂 ExecuteOnce 无流程参数：执行方案内全部流程；p 保留位不参与判定。
+		return SevPlatformHost.ExecuteAllProcedures();
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
 	public static int IMVS_ContinousRunStart(IntPtr handle)
 	{
-		throw new NotImplementedException("原生入口 IMVS_ContinousRunStart 尚未托管实现");
+		// 方案级连续执行：覆盖全部流程，间隔取流程已配置值或默认 100ms。
+		return SevPlatformHost.ContinousRunStartAll(0u);
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。

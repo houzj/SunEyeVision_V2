@@ -184,5 +184,16 @@ code{background:#f3f5f7;padding:1px 4px;border-radius:3px;font-size:12px}
 </table>
 <p><b>结论</b>：① 组/子程序本身不产生 <code>Process</code> 调用（容器，无算法入口）；② 嵌套组内的子模块按依赖<b>串行</b>执行（同一线程），组之间可并行；③ 组耗时由容器聚合子模块（与 §7 耗时表一致：组合模块 7.27 / 算法 0）；④ 多层嵌套不改变调度模型，仍是“依赖就绪即执行”。</p>
 <p><b>本方缺口</b>：<code>SevExecutionEngine</code> 目前按 <code>AllModules</code> 顺序平铺执行，没有“流程 / 组 / 子程序”作用域与聚合语义。</p>
+
+<h2>11 连续运行与停止（实测）</h2>
+<table>
+<tr><th>指标</th><th>实测结果</th></tr>
+<tr><td>轮数</td><td>两次连续运行：18 轮、55 轮</td></tr>
+<tr><td>轮间隔（起点→起点）</td><td>94–110 ms，平均 ≈100 ms（与服务端默认 <code>ProcessContinueExecuteInterval</code>=0x1e 一致）</td></tr>
+<tr><td>每轮模块调用数</td><td>固定 16 次（55 轮全一致）</td></tr>
+<tr><td>停止行为</td><td>最后一轮起点 43.745 → 最后模块 43.772 结束 → 之后无新轮次：<b>等当前轮跑完再停（排空）</b></td></tr>
+<tr><td>线程</td><td>352/30228/2004/17096/7272 轮换 → 线程池复用</td></tr>
+</table>
+<p><b>结论</b>：① 间隔是固定周期（起点到起点），不是“结束+等待”；② 停止为排空当前轮，非硬中断；③ 同方案每轮执行集合固定；④ 节点状态按轮刷新。</p>
 </body>
 </html>

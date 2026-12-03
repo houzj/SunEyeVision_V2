@@ -17,6 +17,9 @@
 
 图标：`<工具>_NormalLogo.png`、`<工具>_StateLogo.png`、`<工具>ImageEnable.png`（节点与工具箱）。
 
+**分类根目录（新建分类时必带）**：`modules/<分类>/ToolGroup.xml`（`name` + `priority`）以及
+`<分类>ImageEnable.png` / `<分类>ImageHover.png`。缺 `ToolGroup.xml` 时整类不会出现在工具箱（`ToolBoxData.LoadData` 只认带该文件的目录）。
+
 ## 2 `<工具>.xml` — 端口声明
 
 ```xml

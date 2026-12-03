@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ToolBoxItemData>
+    <name>ImageProcessing</name>
+	<priority>9</priority>
+	<priorityStrategyInfo>Defect:1.75</priorityStrategyInfo>
+</ToolBoxItemData>

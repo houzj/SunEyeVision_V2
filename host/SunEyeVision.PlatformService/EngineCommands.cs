@@ -27,6 +27,9 @@ internal static class EngineCommands
 		server.Register("GetContinueExecuteState", GetContinueExecuteState);
 		server.Register("ContinueExecuteStart", ContinueExecuteStart);
 		server.Register("ContinueExecuteStop", ContinueExecuteStop);
+		server.Register("DeleteProcedure", DeleteProcedure);
+		server.Register("UpdateModule", UpdateModule);
+		server.Register("AddModuleList", AddModuleList);
 	}
 
 	/// <summary>建流程（原厂 BuildAddOneProcedure）。body: {"procedureName": "..."}。</summary>
@@ -513,6 +516,132 @@ internal static class EngineCommands
 		}
 	}
 
+	/// <summary>删除流程（原厂 DeleteProcedure）。body{procedureId}：与删模块同一套摘除+释放。</summary>
+	private static PlatformResponse DeleteProcedure(PlatformRequest request)
+	{
+		uint procedureId = ReadUInt(request.Body, "procedureId");
+		if (procedureId == 0u)
+		{
+			return Error(PlatformCommand.ParamInvalid, "procedureId 不能为空");
+		}
+		try
+		{
+			EngineHost.Initialize();
+			if (SevSolution.Instance.GetModule(procedureId) is not SevProcedure)
+			{
+				return Error(PlatformCommand.NotSupported, "流程不存在：" + procedureId);
+			}
+			bool deleted = SevSolution.Instance.DeleteModule(procedureId);
+			return new PlatformResponse
+			{
+				Body = JsonSerializer.SerializeToElement(new { procedureId, deleted })
+			};
+		}
+		catch (Exception ex)
+		{
+			return Error(PlatformCommand.NotSupported, "删除流程异常：" + ex.Message);
+		}
+	}
+
+	/// <summary>更新模块（原厂 UpdateModule）：body{moduleId, displayName?, enable?}。</summary>
+	private static PlatformResponse UpdateModule(PlatformRequest request)
+	{
+		uint moduleId = ReadUInt(request.Body, "moduleId");
+		if (moduleId == 0u)
+		{
+			return Error(PlatformCommand.ParamInvalid, "moduleId 不能为空");
+		}
+		string displayName = ReadString(request.Body, "displayName");
+		bool? enable = ReadBool(request.Body, "enable");
+		try
+		{
+			EngineHost.Initialize();
+			SevModule module = SevSolution.Instance.GetModule(moduleId);
+			if (module == null)
+			{
+				return Error(PlatformCommand.NotSupported, "模块不存在：" + moduleId);
+			}
+			if (!string.IsNullOrEmpty(displayName))
+			{
+				module.Name = displayName;
+			}
+			if (enable.HasValue)
+			{
+				module.IsForbidden = !enable.Value;
+			}
+			return new PlatformResponse
+			{
+				Body = JsonSerializer.SerializeToElement(new
+				{
+					moduleId,
+					displayName = module.Name,
+					enable = !module.IsForbidden
+				})
+			};
+		}
+		catch (Exception ex)
+		{
+			return Error(PlatformCommand.NotSupported, "更新模块异常：" + ex.Message);
+		}
+	}
+
+	/// <summary>批量建模块（原厂 AddModuleList）：body{procedureId, items:[{moduleName,moduleTypeFullName,displayName}]}。</summary>
+	private static PlatformResponse AddModuleList(PlatformRequest request)
+	{
+		uint procedureId = ReadUInt(request.Body, "procedureId");
+		if (procedureId == 0u || !request.Body.HasValue
+			|| !request.Body.Value.TryGetProperty("items", out JsonElement items)
+			|| items.ValueKind != JsonValueKind.Array)
+		{
+			return Error(PlatformCommand.ParamInvalid, "procedureId 与 items 不能为空");
+		}
+		try
+		{
+			EngineHost.Initialize();
+			List<object> created = new List<object>();
+			foreach (JsonElement element in items.EnumerateArray())
+			{
+				string moduleName = element.TryGetProperty("moduleName", out JsonElement nameElement)
+					? nameElement.GetString() : null;
+				string typeFullName = element.TryGetProperty("moduleTypeFullName", out JsonElement typeElement)
+					? typeElement.GetString() : null;
+				string displayName = element.TryGetProperty("displayName", out JsonElement displayElement)
+					? displayElement.GetString() : null;
+				if (string.IsNullOrWhiteSpace(moduleName))
+				{
+					return Error(PlatformCommand.ParamInvalid, "items 中存在空 moduleName");
+				}
+				uint id = EngineHost.NextModuleId();
+				ImvsSdkDefine.IMVS_MODULE_INFO info = new ImvsSdkDefine.IMVS_MODULE_INFO
+				{
+					nNodeID = id,
+					strDisplayName = StringUtil.UTF8GetFixLenBytes(string.IsNullOrWhiteSpace(displayName) ? moduleName : displayName, 256),
+					strModuleName = StringUtil.UTF8GetFixLenBytes(moduleName, 64),
+					nProcessID = procedureId,
+					nModuleType = 0u,
+					strModuleGUID = new byte[256],
+					nReserved = new uint[4]
+				};
+				SevModule module = string.IsNullOrEmpty(typeFullName)
+					? SevSolution.Instance.CreateModule(procedureId, info)
+					: SevSolution.Instance.CreateModuleByType(procedureId, typeFullName, info);
+				if (module == null)
+				{
+					return Error(PlatformCommand.NotSupported, "建模块失败：" + moduleName);
+				}
+				created.Add(new { moduleId = module.ID, moduleName = module.StrModuleName });
+			}
+			return new PlatformResponse
+			{
+				Body = JsonSerializer.SerializeToElement(new { procedureId, count = created.Count, items = created })
+			};
+		}
+		catch (Exception ex)
+		{
+			return Error(PlatformCommand.NotSupported, "批量建模块异常：" + ex.Message);
+		}
+	}
+
 	/// <summary>按 "父端口/子端口/..." 逐层解析端口；任一段不存在返回 null。</summary>
 	private static SevIO ResolvePort(SevIOCollection collection, string path)
 	{
@@ -545,6 +674,17 @@ internal static class EngineCommands
 			&& element.ValueKind == JsonValueKind.String)
 		{
 			return element.GetString();
+		}
+		return null;
+	}
+
+	private static bool? ReadBool(JsonElement? body, string property)
+	{
+		if (body.HasValue && body.Value.ValueKind == JsonValueKind.Object
+			&& body.Value.TryGetProperty(property, out JsonElement element)
+			&& (element.ValueKind == JsonValueKind.True || element.ValueKind == JsonValueKind.False))
+		{
+			return element.GetBoolean();
 		}
 		return null;
 	}

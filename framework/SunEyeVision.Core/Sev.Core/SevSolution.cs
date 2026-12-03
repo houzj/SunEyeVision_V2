@@ -3471,6 +3471,19 @@ public class SevSolution : SevModuleSet, ISevSolution, IChildren, IZoomIndex, IS
 		{
 			return false;
 		}
+		// 先递归删除子节点：删流程/组时子模块若留在索引里会变成取不到父节点的幽灵节点。
+		if (module is SevModuleSet set)
+		{
+			uint[] childIds = new uint[set.Modules.Count];
+			for (int i = 0; i < set.Modules.Count; i++)
+			{
+				childIds[i] = set.Modules[i].ID;
+			}
+			foreach (uint childId in childIds)
+			{
+				DeleteModule(childId);
+			}
+		}
 		if (module.Parent is IChildren owner)
 		{
 			owner.Children.Remove(module);

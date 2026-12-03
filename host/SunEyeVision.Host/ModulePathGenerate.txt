@@ -191,3 +191,4 @@ IMVSDivideImageModu # Module(sp)\x64\SplitCombination\IMVSDivideImageModu # NORM
 IMVSMultiLabelFilterModu # Module(sp)\x64\SplitCombination\IMVSMultiLabelFilterModu # NORMAL
 ImageSource # Modules\Collection\ImageSource # IMAGE
 ContourMatch # Modules\Location\ContourMatch # NORMAL
+Binary # Modules\ImageProcessing\Binary # NORMAL

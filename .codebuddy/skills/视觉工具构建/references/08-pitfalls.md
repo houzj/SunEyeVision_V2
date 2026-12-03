@@ -20,6 +20,7 @@
 | A8 | 参数页画的 ROI 对执行不生效 | `RoiManager` 原先只有写入 API，执行侧取不到绘制 ROI | **已消除**（2026-12-03 增加 `GetRoiType` / `TryGetDrawBox/Annulus/Polygon`）；新工具按"输入端口 → 参数页绘制 → 整幅图"取值 | 二值化实施发现 → 已修复 |
 | A9 | 参数页某分组空白/整页失败 | `AlgorithmTab.xml` 的 `LinkName` 在 `Modules/Group.xml` 里没有同名分组 | `grep -c "Name=\"<分组>\"" modules/Group.xml`；缺则不复制该 LinkName 或补 Group.xml | 二值化实施发现 |
 | A10 | 整个分类在工具箱里不出现（工具本身声明齐全） | 分类根目录缺 `ToolGroup.xml`（`ToolBoxData.LoadData` 只认带该文件的目录，`Global` 除外） | `ls modules/<分类>/ToolGroup.xml`；同时补 `<分类>ImageEnable.png` / `<分类>ImageHover.png` | 二值化验收发现 |
+| A11 | 节点没有图标、状态条红色；双击参数页弹「模块XML缺失」 | 工具没登记到 `ModulePathGenerate.txt` → `SevModule.ModuleDir` 为空（回退扫描写死 `Module(sp)\x64`，扫不到 `Modules\`） | `grep -n "^<工具> # " host/SunEyeVision.Host/ModulePathGenerate.txt`；应为 `<工具> # Modules\\<分类>\\<工具> # NORMAL` | 二值化验收发现 |
 
 ## B 工程与构建
 

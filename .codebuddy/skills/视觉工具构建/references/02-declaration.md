@@ -20,6 +20,10 @@
 **分类根目录（新建分类时必带）**：`modules/<分类>/ToolGroup.xml`（`name` + `priority`）以及
 `<分类>ImageEnable.png` / `<分类>ImageHover.png`。缺 `ToolGroup.xml` 时整类不会出现在工具箱（`ToolBoxData.LoadData` 只认带该文件的目录）。
 
+**模块路径登记（漏了节点必坏）**：在 `host/SunEyeVision.Host/ModulePathGenerate.txt` 增加一行
+`<工具> # Modules\<分类>\<工具> # NORMAL`（图像源类用 `# IMAGE`）。该文件是 `SevModule.ModuleDir` 的唯一来源
+（`SevSolution` 静态构造按行读入）；漏登记会表现为：节点无图标、状态条红色、参数页弹「模块XML缺失」。
+
 ## 2 `<工具>.xml` — 端口声明
 
 ```xml

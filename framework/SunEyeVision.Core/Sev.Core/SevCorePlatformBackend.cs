@@ -47,8 +47,63 @@ internal sealed class SevCorePlatformBackend : ISevPlatformHostBackend
 		return true;
 	}
 
-	public bool TryFillFirstLayerTree(uint objectId, uint objectType, IntPtr buffer)
+	/// <summary>全部模块（原厂 IMVS_GetAllModuleList）：流程、组、工具节点都在对象图索引里。</summary>
+	public bool TryFillAllModuleList(IntPtr buffer)
 	{
+		SevSolution solution = SevSolution.Instance;
+		if (buffer == IntPtr.Zero || solution?.AllModules == null)
+		{
+			return false;
+		}
+		List<ISevModule> modules = new List<ISevModule>(solution.AllModules.Count);
+		foreach (SevModule module in solution.AllModules.Values)
+		{
+			if (module != null)
+			{
+				modules.Add(module);
+			}
+		}
+		return FillModuleInfoList(modules, buffer);
+	}
+
+	/// <summary>按模块类型过滤（原厂 IMVS_GetModuleListByType）。</summary>
+	public bool TryFillModuleListByType(uint moduleType, IntPtr buffer)
+	{
+		SevSolution solution = SevSolution.Instance;
+		if (buffer == IntPtr.Zero || solution?.AllModules == null)
+		{
+			return false;
+		}
+		List<ISevModule> modules = new List<ISevModule>();
+		foreach (SevModule item in solution.AllModules.Values)
+		{
+			ISevModule module = item;
+			if (module != null && module.ModuleType == moduleType)
+			{
+				modules.Add(module);
+			}
+		}
+		return FillModuleInfoList(modules, buffer);
+	}
+
+	private static bool FillModuleInfoList(List<ISevModule> modules, IntPtr buffer)
+	{
+		int count = Math.Min(modules.Count, MaxNodeCount);
+		ImvsSdkDefine.IMVS_MODULE_INFO_LIST list = new ImvsSdkDefine.IMVS_MODULE_INFO_LIST
+		{
+			nNum = (uint)count,
+			astModuleInfo = new ImvsSdkDefine.IMVS_MODULE_INFO[MaxNodeCount],
+			nReserved = new uint[4]
+		};
+		for (int i = 0; i < count; i++)
+		{
+			list.astModuleInfo[i] = MakeModuleInfo(modules[i]);
+		}
+		Marshal.StructureToPtr(list, buffer, false);
+		return true;
+	}
+
+	public bool TryFillFirstLayerTree(uint objectId, uint objectType, IntPtr buffer)	{
 		if (buffer == IntPtr.Zero)
 		{
 			return false;

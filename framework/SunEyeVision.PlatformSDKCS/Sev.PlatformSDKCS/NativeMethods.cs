@@ -126,13 +126,13 @@ internal static class NativeMethods
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
 	public static int IMVS_GetModuleListByType(IntPtr handle, uint nModuleType, IntPtr pstModuleInfoList)
 	{
-		throw new NotImplementedException("原生入口 IMVS_GetModuleListByType 尚未托管实现");
+		return SevPlatformHost.GetModuleListByType(nModuleType, pstModuleInfoList);
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
 	public static int IMVS_GetAllModuleList(IntPtr handle, IntPtr pstModuleInfoList)
 	{
-		throw new NotImplementedException("原生入口 IMVS_GetAllModuleList 尚未托管实现");
+		return SevPlatformHost.GetAllModuleList(pstModuleInfoList);
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。

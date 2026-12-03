@@ -43,6 +43,12 @@ public interface ISevPlatformHostBackend
 	/// <summary>填充流程下的模块列表（IMVS_MODULE_INFO_LIST）。</summary>
 	bool TryFillModuleList(uint processId, IntPtr buffer);
 
+	/// <summary>填充全部模块列表（原厂 <c>IMVS_GetAllModuleList</c>）。</summary>
+	bool TryFillAllModuleList(IntPtr buffer);
+
+	/// <summary>按模块类型填充模块列表（原厂 <c>IMVS_GetModuleListByType</c>）。</summary>
+	bool TryFillModuleListByType(uint moduleType, IntPtr buffer);
+
 	/// <summary>填充对象的第一层节点树（IMVS_NODE_TREE_INFO）。</summary>
 	bool TryFillFirstLayerTree(uint objectId, uint objectType, IntPtr buffer);
 

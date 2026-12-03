@@ -3,6 +3,7 @@
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
     <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
     <Nullable>disable</Nullable>
     <AssemblyName>SunEyeVision.PlatformService</AssemblyName>
     <RootNamespace>SunEyeVision.PlatformService</RootNamespace>
@@ -15,6 +16,22 @@
 
   <ItemGroup>
     <ProjectReference Include="..\SunEyeVision.PlatformProtocol\SunEyeVision.PlatformProtocol.csproj" />
+    <!-- 服务宿主承载引擎本体（对齐原厂 VisionMasterServer 加载 PlatformManager） -->
+    <ProjectReference Include="..\..\framework\SunEyeVision.Core\SunEyeVision.Core.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!--
+    引擎初始化所需的数据文件（与宿主同源，链接而非复制文件本体）：
+    SevSolution 静态构造读 ModulePathGenerate.txt 建立“模块名 → Module(sp)\x64\...”映射，
+    缺文件会抛 FileNotFoundException 使类型初始化失败；ActivatorWrap 静态构造读 myLibs\Librarys.Config。
+    -->
+    <None Include="..\SunEyeVision.Host\ModulePathGenerate.txt" Link="ModulePathGenerate.txt">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <None Include="..\SunEyeVision.Host\myLibs\Librarys.Config" Link="myLibs\Librarys.Config">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
   </ItemGroup>
 
   <ItemGroup>
@@ -22,5 +39,13 @@
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
   </ItemGroup>
+
+  <!--
+  模块根目录：框架按原厂结构枚举 Module(sp)\x64，目录缺失会让 SevSolution 类型初始化抛
+  DirectoryNotFoundException。构建期保证目录存在，与宿主同一做法。
+  -->
+  <Target Name="EnsureModuleSpDirectory" AfterTargets="Build">
+    <MakeDir Directories="$(OutDir)Module(sp)\x64" />
+  </Target>
 
 </Project>

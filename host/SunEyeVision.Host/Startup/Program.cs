@@ -73,8 +73,43 @@ internal static class Program
 		StartApp(args);
 	}
 
+	/// <summary>
+	/// 启动时按原厂 <c>StartServerByExe</c> 语义确保平台服务可用：
+	/// 0 = 系统服务形式（已注册则启动；未安装则保持进程内）；1 = 以 exe 方式拉起服务进程。
+	/// 界面目前仍使用进程内引擎（远程客户端尚未接管界面），这里只负责服务可用性，
+	/// 不改变现有引擎归属；失败只记日志，不阻断启动。
+	/// </summary>
+	private static void EnsurePlatformService()
+	{
+		try
+		{
+			string mode = ConfigurationHelper.GetConfig("StartServerByExe");
+			string address = ConfigurationHelper.GetConfig("ServerSetting");
+			if (string.IsNullOrWhiteSpace(address))
+			{
+				address = "127.0.0.1:6556";
+			}
+			string[] parts = address.Split(':');
+			string host = parts.Length == 2 ? parts[0] : "127.0.0.1";
+			int port = parts.Length == 2 && int.TryParse(parts[1], out int parsedPort) ? parsedPort : 6556;
+			string serviceExe = Path.Combine(AppDomain.CurrentDomain.BaseDirectory,
+				"..", "SunEyeVision.PlatformService", "SunEyeVision.PlatformService.exe");
+			bool ready = PlatformServiceLauncher.EnsureRunning(host, port,
+				mode == "1" ? PlatformServiceLauncher.ModeSpawnExe : PlatformServiceLauncher.ModeSystemService,
+				"SunEyeVisionServer", serviceExe, 15000, message => LogHelper.Info(message));
+			LogHelper.Info(ready
+				? "平台服务可用：" + host + ":" + port
+				: "平台服务不可用，使用进程内引擎：" + host + ":" + port);
+		}
+		catch (Exception ex)
+		{
+			LogHelper.Error("确保平台服务可用时异常（不影响启动）：" + ex.Message);
+		}
+	}
+
 	private static void StartApp(string[] args)
 	{
+		EnsurePlatformService();
 		// 原件带参数启动时执行 RefreshRegistry，把 .solx 关联改写为原厂 ProgID vm310，
 		// 打开一次方案文件就会篡改原厂的文件关联；本产品不接管该关联，故不写注册表。
 		Arguments = args;

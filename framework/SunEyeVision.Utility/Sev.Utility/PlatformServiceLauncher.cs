@@ -5,7 +5,7 @@ using System.Net.Sockets;
 using System.ServiceProcess;
 using System.Threading;
 
-namespace SunEyeVision.PlatformClient;
+namespace SunEyeVision.Utility;
 
 /// <summary>
 /// 平台服务拉起器。对齐原厂 <c>VisionMaster.cfg</c> 的 <c>StartServerByExe</c> 语义：

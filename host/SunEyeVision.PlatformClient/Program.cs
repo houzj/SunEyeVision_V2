@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Text.Json;
 using SunEyeVision.PlatformProtocol;
+using SunEyeVision.Utility;
 
 namespace SunEyeVision.PlatformClient;
 

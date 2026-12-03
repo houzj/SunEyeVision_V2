@@ -69,19 +69,35 @@ code{background:#f3f5f7;padding:1px 4px;border-radius:3px;font-size:12px}
 
 <h2>3 已证实 / 推断 / 未确认</h2>
 <table>
-<tr><th>类别</th><th>内容</th></tr>
-<tr><td><b>已证实</b></td><td>① ROI 控件与判定代码同源（同名文件、同段逻辑，行号一致）；② 提示只在 <code>ROIVisible=false</code> 时出现；③ 本方宿主中找不到把 <code>IsOpenParams</code> 置 true 的位置；④ <code>IsCanDrawROI</code> 最终要求“显示图的 FullName ∈ 模块输入端口 RelateIO 的 FullName 集合”。</td></tr>
-<tr><td><b>推断（未验证）</b></td><td>B-001 的直接原因是参数页内 <code>ModuleResultView</code> 的 <code>IsOpenParams</code> 未置位（<code>SetRoiVisible</code> 走 else 分支把 <code>ROIVisible</code> 置 false）。<br>若置位后仍失败，下一层是“显示图 ≠ 上游输出 IO”（环节 4）。</td></tr>
-<tr><td><b>未确认</b></td><td>① 全屏 ROI 由哪个状态/控件驱动；② 关闭参数页后原厂为何保留 ROI 框、由谁负责清除或保留；③ 参数页嵌入的是 <code>ParamsConfigWithResultViewControl</code> 还是 <code>ProcedureConfigControl</code> 的图像区（决定哪条 <code>IsOpenParams</code> 生效）。</td></tr>
+<tr><th>类别</th><th>内容（含证据行号）</th></tr>
+<tr><td><b>已证实 · Q1 参数页开关</b></td><td>打开参数页时由 <code>ProcedureConfigControl.OpenParamsTabControl</code> 在窗口 <code>Show()</code> 之后执行
+<code>SetCurrentValue(IsOpenParamsProperty, true)</code>（原厂 <code>ProcedureConfigControl.xaml.cs:764</code> 附近）；
+关闭时 <code>CurTabControlBase_Closed</code> → <code>SetRoiVisible(v:false)</code>（<code>:840</code>）。该 DP 经
+<code>MainViewControl.xaml:30</code>（TwoWay）→ 宿主 <code>MainWindow.xaml:27</code>（TwoWay）联动。
+<b>结论：原厂与本方都是同一套接线，不存在“本方完全没接线”。</b></td></tr>
+<tr><td><b>已证实 · Q2 参数页画在哪张图</b></td><td><code>ProcedureConfigControl.ROIPartUI</code> = <code>GetParent&lt;MainViewControl&gt;().ROIPartUI</code>（<code>:257</code>）；
+<code>OpenParamsTabControl</code> 把同一个 <code>ROIPartUI</code> 交给参数窗口（<code>:740</code>）并在打开后调用
+<code>moduleResultView2.SetRoiVisible()</code>（<code>:766</code>）。<b>参数页不是在窗口内新开画布，而是复用主界面的 <code>ModuleResultView</code>。</b></td></tr>
+<tr><td><b>已证实 · Q3 为什么会切到输入图</b></td><td>① 单图模式：<code>ModuleResultView.OnRelatedIOChanged</code> 收到上游 IO 变化时，
+在 <code>ImageViewList</code> 中找到 <code>DisplayValue == relatedIO</code> 的项并设为 <code>SelectedImage</code>（<code>:500-521</code>），随后 <code>SetRoiVisible()</code>；
+② 双图模式：<code>IsCanDrawROI</code> 用 <code>SelectedInputImage</code>（<code>ModuleDisplayDecorator.cs:449</code>），
+该列表由模块 IMAGE 输入端口的 <code>RelateIO</code> 构建（<code>RefreshInputImageList</code>，<code>:1431-1465</code>）。
+<b>所以能否画 ROI 取决于：当时显示的是不是“上游输出 IO”，而不是模块自己的输出图。</b></td></tr>
+<tr><td><b>已证实 · Q4 关闭后残留</b></td><td>关闭只走 <code>SetRoiVisible(false)</code>：<code>ModuleResultView.SetRoiVisible()</code> 在 <code>IsOpenParams=false</code> 分支把
+<code>imageView.ROIVisible=false</code>（<code>:2270-2271</code>），**该方法不清除已画形状**；形状由 <code>ImageViewBox</code> 的 overlay 持有。
+<b>结论：原厂“关闭后仍看到不可交互 ROI”是这套实现的自然结果，不是额外特写。</b></td></tr>
+<tr><td><b>仍未确认（运行期）</b></td><td>本方运行时到底哪一步不满足：<code>SelectedImage</code> 指向了模块输出图、<code>InputImageViewList</code> 为空、还是 <code>OnRelatedIOChanged</code> 没有触发。
+这三者在静态代码里都可能，必须靠运行期取值判定（日志/断点），不能靠猜。</td></tr>
 </table>
 
-<h2>4 待补证清单（每项给出定位方法）</h2>
+<h2>4 待补证清单</h2>
 <table>
-<tr><th>#</th><th>要确认的事</th><th>查法</th></tr>
-<tr><td>Q1</td><td>参数页打开时谁把 <code>IsOpenParams</code> 置 true</td><td>原厂：搜 <code>IsOpenParams</code> 全部写点（含 <code>MainWindowData</code> 方法、<code>ProcedureConfigControl</code>、<code>ParamsConfigWithResultViewControl</code>）；本方：同样搜，确认缺失环节</td></tr>
-<tr><td>Q2</td><td>参数页内图像显示控件是谁、绑定哪个 IO</td><td>看 <code>ProcedureConfigControl.xaml</code> 的右侧区域模板与 <code>ParamsConfigWithResultViewControl</code> 实例化位置</td></tr>
-<tr><td>Q3</td><td>全屏 ROI 交互态</td><td>搜 <code>FullScreen</code>/<code>IsStateForDrawROI</code> 的赋值点，确认是否由“选中节点 + 运行模式”驱动</td></tr>
-<tr><td>Q4</td><td>关闭参数页后 ROI 叠层</td><td>搜 <code>ClearExternShapes</code>/<code>ClearMainOverlay</code> 在 <code>IsOpenParams=false</code> 之后的调用链</td></tr>
+<tr><th>#</th><th>要确认的事</th><th>当前状态</th></tr>
+<tr><td>Q1</td><td>参数页打开/关闭时开关的置位点</td><td><span class="tag ok">已证实</span> 打开 <code>ProcedureConfigControl.xaml.cs:764</code> 置 true；关闭 <code>:840</code> 置 false 并刷新 ROI 可见性</td></tr>
+<tr><td>Q2</td><td>参数页内的图像画布是谁</td><td><span class="tag ok">已证实</span> 复用主界面 <code>MainViewControl.ROIPartUI</code>（<code>ProcedureConfigControl:257/740/766</code>）</td></tr>
+<tr><td>Q3</td><td>何时切到“输入图”</td><td><span class="tag ok">已证实</span> 单图：<code>OnRelatedIOChanged</code> 选中上游 IO 对应 ImageView（<code>ModuleResultView:500-521</code>）；双图：<code>SelectedInputImage</code>（<code>ModuleDisplayDecorator:449/1431-1465</code>）</td></tr>
+<tr><td>Q4</td><td>关闭后 ROI 残留的原因</td><td><span class="tag ok">已证实</span> 关闭只置 <code>ROIVisible=false</code>，不清 overlay（<code>ModuleResultView:2270-2271</code>）</td></tr>
+<tr><td>Q5</td><td><b>本方运行期</b>具体卡在哪一步</td><td><span class="tag q">未确认</span> 需要运行期取值：当时 <code>SelectedImage</code> 是谁、<code>InputImageViewList</code> 是否为空、<code>OnRelatedIOChanged</code> 是否触发</td></tr>
 </table>
 
 <h2>5 优化方向（仅列方向，不实施）</h2>

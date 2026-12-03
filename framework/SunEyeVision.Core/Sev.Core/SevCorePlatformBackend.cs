@@ -86,6 +86,39 @@ internal sealed class SevCorePlatformBackend : ISevPlatformHostBackend
 		return FillModuleInfoList(modules, buffer);
 	}
 
+	/// <summary>按模块 ID 填启用状态（原厂 IMVS_GetMultiModuEnableState / GetMultiObjectLoadState）。</summary>
+	public bool TryFillModuleStateList(uint[] moduleIds, IntPtr buffer)
+	{
+		SevSolution solution = SevSolution.Instance;
+		if (buffer == IntPtr.Zero || moduleIds == null || solution?.AllModules == null)
+		{
+			return false;
+		}
+		int count = Math.Min(moduleIds.Length, MaxNodeCount);
+		ImvsSdkDefine.IMVS_MODULE_STATE_LIST list = new ImvsSdkDefine.IMVS_MODULE_STATE_LIST
+		{
+			nNum = count,
+			astModuState = new ImvsSdkDefine.IMVS_MODULE_STATE_INFO[MaxNodeCount],
+			nReserved = new uint[4]
+		};
+		for (int i = 0; i < count; i++)
+		{
+			uint enable = 1u;
+			if (solution.AllModules.TryGetValue(moduleIds[i], out SevModule module) && module != null && module.IsForbidden)
+			{
+				enable = 0u;
+			}
+			list.astModuState[i] = new ImvsSdkDefine.IMVS_MODULE_STATE_INFO
+			{
+				nModuleId = moduleIds[i],
+				nEnable = enable,
+				nCallback = 0u
+			};
+		}
+		Marshal.StructureToPtr(list, buffer, false);
+		return true;
+	}
+
 	private static bool FillModuleInfoList(List<ISevModule> modules, IntPtr buffer)
 	{
 		int count = Math.Min(modules.Count, MaxNodeCount);

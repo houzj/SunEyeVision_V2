@@ -832,24 +832,18 @@ internal static class SevPlatformHost
 		{
 			return ParamNotExist;
 		}
-		int count = Math.Max(moduleIds.nNum, 0);
-		ImvsSdkDefine.IMVS_MODULE_STATE_LIST list = new ImvsSdkDefine.IMVS_MODULE_STATE_LIST
+		ISevPlatformHostBackend backend = SevPlatformHostBackend.Current;
+		if (backend == null)
 		{
-			nNum = count,
-			astModuState = new ImvsSdkDefine.IMVS_MODULE_STATE_INFO[2064],
-			nReserved = new uint[4]
-		};
-		for (int i = 0; i < count && i < 2064; i++)
-		{
-			list.astModuState[i] = new ImvsSdkDefine.IMVS_MODULE_STATE_INFO
-			{
-				nModuleId = moduleIds.anModuleId[i],
-				nEnable = 1u,
-				nCallback = 0u
-			};
+			return Retryable;
 		}
-		Marshal.StructureToPtr(list, pstModuStateInfo, false);
-		return Ok;
+		int count = Math.Max(moduleIds.nNum, 0);
+		uint[] ids = new uint[count];
+		for (int i = 0; i < count; i++)
+		{
+			ids[i] = moduleIds.anModuleId[i];
+		}
+		return backend.TryFillModuleStateList(ids, pstModuStateInfo) ? Ok : ParamNotExist;
 	}
 
 	/// <summary>模块执行延时（毫秒）。原厂由服务端保存并在调度时使用；本产品进程内调度，仅记录。</summary>

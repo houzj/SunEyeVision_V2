@@ -152,6 +152,29 @@ internal static class SevPlatformHost
 	}
 
 	/// <summary>
+	/// 方案加载后重建流程注册表。原厂服务端在加载时自行维护流程管理器；
+	/// 本产品没有服务端，由对象图回填，保证重命名时能按原厂语义做重名校验。
+	/// </summary>
+	internal static void RebuildProcessRegistry()
+	{
+		ISevPlatformHostBackend backend = SevPlatformHostBackend.Current;
+		if (backend == null)
+		{
+			return;
+		}
+		IList<KeyValuePair<uint, string>> processes = backend.GetProcesses();
+		lock (SyncRoot)
+		{
+			Processes.Clear();
+			for (int i = 0; i < processes.Count; i++)
+			{
+				Processes[processes[i].Key] = processes[i].Value ?? string.Empty;
+			}
+		}
+		LogHelper.Info($"重建流程注册表:数量={processes.Count}");
+	}
+
+	/// <summary>
 	/// 重命名流程（原厂 <c>CProcedureMngForSp::SetProcdureName</c> →
 	/// <c>FilterNodeManagerForSP::SetModuDisplayName</c>）。
 	///

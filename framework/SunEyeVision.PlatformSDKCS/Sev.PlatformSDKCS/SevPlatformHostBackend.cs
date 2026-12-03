@@ -86,6 +86,12 @@ public interface ISevPlatformHostBackend
 	bool TryGetModuleProcessId(uint moduleId, out uint processId);
 
 	/// <summary>
+	/// 取方案内全部流程（ID + 显示名），供平台侧在方案加载后重建流程注册表。
+	/// 原厂由服务端在加载时自行维护流程管理器；本产品没有服务端，需由对象图回填。
+	/// </summary>
+	IList<KeyValuePair<uint, string>> GetProcesses();
+
+	/// <summary>
 	/// 读方案自动保存开关（原厂由服务端保存，1=开启、0=关闭）。
 	/// 返回 false 表示对象图里没有方案。
 	/// </summary>

@@ -201,6 +201,24 @@ internal sealed class SevCorePlatformBackend : ISevPlatformHostBackend
 		return true;
 	}
 
+	public IList<KeyValuePair<uint, string>> GetProcesses()
+	{
+		List<KeyValuePair<uint, string>> result = new List<KeyValuePair<uint, string>>();
+		SevSolution solution = SevSolution.Instance;
+		if (solution?.Modules == null)
+		{
+			return result;
+		}
+		foreach (SevModule module in solution.Modules)
+		{
+			if (module is SevProcedure procedure)
+			{
+				result.Add(new KeyValuePair<uint, string>(procedure.ID, procedure.Name));
+			}
+		}
+		return result;
+	}
+
 	/// <summary>
 	/// 方案自动保存开关。原厂该状态存在服务端（设置页 SaveSolTimerEnable 经
 	/// IMVS_Get/SetAutoSaveSolState 读写），本产品没有服务端，改为存在方案对象图上：

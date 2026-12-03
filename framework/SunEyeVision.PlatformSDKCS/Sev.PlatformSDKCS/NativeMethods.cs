@@ -273,6 +273,8 @@ internal static class NativeMethods
 		ISevPlatformHostBackend backend = SevPlatformHostBackend.Current;
 		if (backend != null && backend.TryLoadSolution(strPath, strPassWord))
 		{
+			// 原厂由服务端在加载时建立流程管理器；这里按对象图重建平台侧流程注册表。
+			SevPlatformHost.RebuildProcessRegistry();
 			return SevPlatformHost.Ok;
 		}
 		throw new NotImplementedException("IMVS_LoadSolution：没有可用的方案存储后端");

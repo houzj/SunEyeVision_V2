@@ -428,11 +428,70 @@ internal static class SevPlatformHost
 		return Ok;
 	}
 
-	/// <summary>查询模块状态：本产品模块在进程内常驻且已加载，统一返回 1（正常）。</summary>
-	internal static int GetModuleState(ref uint moduleState)
+	/// <summary>
+	/// 查询模块启用状态：0=禁用、1=正常（原厂 <c>IMVS_GetModuleState</c>）。
+	/// 原厂由服务端按模块 ID 回答；本产品读对象图的模块禁用位（<c>SevModule.IsForbidden</c> 的权威来源）。
+	/// </summary>
+	internal static int GetModuleState(uint moduleId, ref uint moduleState)
 	{
-		moduleState = 1u;
+		ISevPlatformHostBackend backend = SevPlatformHostBackend.Current;
+		if (backend == null)
+		{
+			return Retryable;
+		}
+		if (!backend.TryGetModuleEnableState(moduleId, out uint enableFlag))
+		{
+			return ImvsSdkDefine.IMVS_EC_MODULE_NOT_FOUND;
+		}
+		moduleState = enableFlag;
 		return Ok;
+	}
+
+	/// <summary>设置模块启用状态（原厂 <c>IMVS_EnableModule</c>：0=禁用、1=启用）。</summary>
+	internal static int SetModuleEnableState(uint moduleId, uint enableFlag)
+	{
+		ISevPlatformHostBackend backend = SevPlatformHostBackend.Current;
+		if (backend == null)
+		{
+			return Retryable;
+		}
+		return backend.TrySetModuleEnableState(moduleId, enableFlag)
+			? Ok
+			: ImvsSdkDefine.IMVS_EC_MODULE_NOT_FOUND;
+	}
+
+	/// <summary>批量查询模块启用状态（原厂 <c>IMVS_GetMultiModuEnableState</c>）。</summary>
+	internal static int FillModuleEnableState(ref ImvsSdkDefine.IMVS_MODULE_ID_LIST moduleIds, IntPtr pstModuStateInfo)
+	{
+		if (pstModuStateInfo == IntPtr.Zero)
+		{
+			return ParamNotExist;
+		}
+		ISevPlatformHostBackend backend = SevPlatformHostBackend.Current;
+		if (backend == null)
+		{
+			return Retryable;
+		}
+		return backend.TryFillModuleEnableState(moduleIds, pstModuStateInfo)
+			? Ok
+			: ImvsSdkDefine.IMVS_EC_MODULE_NOT_FOUND;
+	}
+
+	/// <summary>
+	/// 确认模块显示名变更（原厂 <c>IMVS_SetModuDisplayName</c>）。
+	/// 显示名由 <c>SevModule.Name</c> 在本次确认之后就地在客户端写入并迁移连线索引，
+	/// 与原件「服务端保存、客户端随后改本地字段」的分工一致，故这里只校验模块存在。
+	/// </summary>
+	internal static int ConfirmModuleDisplayName(uint moduleId, string displayName)
+	{
+		ISevPlatformHostBackend backend = SevPlatformHostBackend.Current;
+		if (backend == null)
+		{
+			return Retryable;
+		}
+		return backend.TryConfirmModuleDisplayName(moduleId, displayName)
+			? Ok
+			: ImvsSdkDefine.IMVS_EC_MODULE_NOT_FOUND;
 	}
 
 	/// <summary>流程屏蔽全局控制标记：本产品暂不支持该开关，返回 0（未屏蔽）。</summary>

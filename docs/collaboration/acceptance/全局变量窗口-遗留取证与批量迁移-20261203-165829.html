@@ -141,6 +141,9 @@ code{background:#f6f8fa;padding:1px 4px;border-radius:3px;font-family:Consolas,m
 <li>重开方案后，把某个工具的输入绑定到流程局部变量：绑定项应在可选列表里，执行时能取到值（重开后端口按需重建，见第八节 C1/C3）。</li>
 <li>打开任一含「通信设置 / 光源 / 枚举数据」参数页的工具（若有）：不应弹出 <code>NotImplementedException</code> 相关异常。</li>
 <li>菜单「导入流程」：应能正常完成（此前结束回调里 <code>GetAllGlobalModule</code> 会抛异常）。</li>
+<li>右键某个工具节点 →「禁用」：节点应显示为禁用态（不再是无反应），该模块本次执行被跳过；再「启用」应恢复。</li>
+<li>禁用后保存方案 → 关闭 → 重开：该模块仍显示禁用；用一份旧方案（本轮之前保存的）打开不应报错。</li>
+<li>右键节点「重命名」：改名后连线端点仍指向该模块（索引随名迁移），撤销后能回到旧名。</li>
 </ol>
 
 <h2>八、重开方案的链路追查（本轮补做）</h2>
@@ -170,7 +173,57 @@ code{background:#f6f8fa;padding:1px 4px;border-radius:3px;font-family:Consolas,m
 <tr><td>流程通信模块（type 26）重开</td><td class="tag-wait">仍不支持</td><td>ID 分配规则在服务端，托管侧无区间常量，维持上轮结论</td></tr>
 </table>
 
-<div class="note">本轮仍未启动程序、未做桌面自动化；以上验收项按第 7 节交人工执行。构建证据见第六节。</div>
+<h2>九、模块禁用/启用与显示名接口（本轮第二批）</h2>
+
+<h3>9.1 现状缺陷：模块「禁用」整条链是假的</h3>
+<table>
+<tr><th>环节</th><th>本方言行</th><th>后果</th></tr>
+<tr><td>写禁用</td><td><code>SevModule.IsForbidden</code> setter → <code>ModuleManager.EnableModule</code> → <code>IMVS_EnableModule</code> 抛 <code>NotImplementedException</code>（<code>NativeMethods.cs:105-108</code> 改前）</td><td>异常被 setter 的 <code>catch</code> 吞成一条日志，<b>连本地 <code>isForbidden</code> 都不写</b>：右键「禁用」界面无反应</td></tr>
+<tr><td>读禁用</td><td><code>IsForbidden</code> getter → <code>ModuleManager.GetModuleState</code> → <code>IMVS_GetModuleState</code> 把 <code>nModuleID</code> 丢掉、恒回填 <code>1</code>（改前 <code>SevPlatformHost.cs:431-436</code>）</td><td>首次读取把 <code>isForbidden</code> 覆盖成 false，禁用状态永远读不回</td></tr>
+<tr><td>批量状态</td><td><code>IMVS_GetMultiModuEnableState</code> 抛未实现</td><td><code>SevModuleSet.LoadConnections:562-571</code> 整段失败（只记日志），模块屏蔽状态不恢复</td></tr>
+<tr><td>改显示名</td><td><code>IMVS_SetModuDisplayName</code> 抛未实现</td><td><code>SevModule.Name</code> setter 第一步就抛，<b>改名连带连线索引迁移（<code>UserData["SourceIndex&lt;旧名&gt;"]</code> → 新名）一起失效</b></td></tr>
+</table>
+
+<h3>9.2 语义证据（均来自本方已迁移的原件调用方）</h3>
+<table>
+<tr><th>项</th><th>证据</th></tr>
+<tr><td>禁用位语义</td><td><code>SevModule.cs:633-682</code>：<code>nEnableFlag == 0</code> 为禁用；setter 下发 <code>EnableModule(ID, value ? 0 : 1)</code></td></tr>
+<tr><td>批量状态语义</td><td><code>SevModuleSet.cs:562-571</code>：<code>GetMultiModuEnableState</code> 的 <code>nEnable == 0</code> → <code>isForbidden = true</code></td></tr>
+<tr><td>单模块执行守卫</td><td><code>ModuleManager.cs:298-316</code>：<code>GetModuleState == 0</code> 视为不可执行（抛 <code>-536870905</code>）</td></tr>
+<tr><td>显示名分工</td><td><code>SevModule.cs:203-232</code>：setter 先请服务端确认，再改本地 <code>name</code> 并迁移各上游模块的 <code>SourceIndex</code>/<code>TargetIndex</code></td></tr>
+<tr><td>结构</td><td><code>IMVS_MODULE_STATE_LIST</code>（<code>nNum</code> + <code>astModuState[2064]</code>，每项 <code>nModuleId/nEnable/nCallback</code>，<code>ImvsSdkDefine.cs:3095-3121</code>）</td></tr>
+</table>
+
+<h3>9.3 改动</h3>
+<table>
+<tr><th>文件</th><th>改动</th></tr>
+<tr><td><code>SevPlatformHostBackend.cs</code></td><td>新增 <code>TrySetModuleEnableState</code> / <code>TryGetModuleEnableState</code> / <code>TryFillModuleEnableState</code> / <code>TryConfirmModuleDisplayName</code></td></tr>
+<tr><td><code>SevPlatformHost.cs</code></td><td><code>GetModuleState</code> 改为按模块 ID 读对象图（原丢 ID 恒 1）；新增设置/批量/显示名三个 seam</td></tr>
+<tr><td><code>NativeMethods.cs</code></td><td>四个入口由抛未实现改为转发 seam（<code>EnableModule</code> / <code>GetModuleState</code> / <code>GetMultiModuEnableState</code> / <code>SetModuDisplayName</code>）</td></tr>
+<tr><td><code>SevCorePlatformBackend.cs</code></td><td>四个实现：启用位读写（<code>0=禁用</code>）、批量填 <code>IMVS_MODULE_STATE_LIST</code>（任一 ID 不存在整体报错，不虚构状态）、显示名只做存在性确认</td></tr>
+<tr><td><code>SevSolutionFileStore.cs</code></td><td><code>ModuleNode</code> 增 <code>IsForbidden</code>；<code>Capture</code>/<code>RestoreModule</code> 直接读写字段（不经 getter/setter，避免保存时多一次平台回查、恢复时登记撤销）；<code>SchemaVersion 2→3</code>，<code>MinSupportedSchemaVersion</code> 仍为 1（v1/v2 无该字段按未禁用读入，旧文件可打开）</td></tr>
+</table>
+<p>显示名为什么「只确认不改名」：显示名的写入在原件里由客户端 setter 完成（<code>SevModule.cs:215-231</code>），服务端只负责保存。本产品对象图即状态本体，若 backend 再写一次 <code>Name</code>，会让 setter 里用来登记撤销的旧 <code>FullName</code> 变成新名，撤销时按名找不到模块。因此 backend 只校验模块存在并返回成功。</p>
+
+<h3>9.4 验证状态</h3>
+<table>
+<tr><th>项</th><th>状态</th><th>说明</th></tr>
+<tr><td><code>PlatformSDKCS</code> / <code>Core</code> / <code>Host</code> 构建</td><td class="tag-ok">已通过</td><td>均 <code>-c Release --no-restore</code>，0 错误（Host 28 个既有警告）</td></tr>
+<tr><td>全量 <code>SunEyeVision.slnx -c Release</code></td><td class="tag-ok">已通过</td><td>方案格式变更加入全量门槛（rule-024）；0 错误，4 个既有 NU1701 警告</td></tr>
+<tr><td>禁用/启用、显示名、重开后禁用仍在</td><td class="tag-wait">未验（待人工）</td><td>本轮未启动程序</td></tr>
+<tr><td>旧 v1/v2 方案文件打开</td><td class="tag-wait">未验（待人工）</td><td>按代码路径无该字段即 false；需实际打开一份旧文件确认</td></tr>
+</table>
+
+<h3>9.5 本轮未做（如实登记）</h3>
+<table>
+<tr><th>入口</th><th>状态</th><th>原因</th></tr>
+<tr><td><code>IMVS_GetSolutionVersion</code></td><td class="tag-no">未做</td><td>调用方按 <code>"V4.0.0"</code> 比较方案文件版本（<code>ToolControl.xaml.cs:817-827</code>、<code>ProjectManager.cs:591-596</code>）。本产品方案里没有「创建它的产品版本」字段，要支持得给 <code>solution.json</code> 加字段并再升一次 SchemaVersion；属独立一批，不与本轮混做</td></tr>
+<tr><td><code>IMVS_GetSolutionPath</code></td><td class="tag-no">未做</td><td>原生缓冲协议（path/password 双缓冲 + 实际长度回填），需单独核对 <code>SolutionManager.GetSolutionPath</code> 的调用方式后再实现</td></tr>
+<tr><td><code>IMVS_KeepModuleLastResult</code></td><td class="tag-no">未做</td><td>对象图里没有「保持上次结果」字段，也没有消费方读取该状态；无证据不造字段</td></tr>
+<tr><td><code>IMVS_SetAllReportModuleResult</code> / <code>SetNoneReportModuleResult</code></td><td class="tag-no">未做</td><td>对应 <code>ReportResultEnable</code>，但全仓没有界面/托管调用点，属外部 SDK 入口；待有调用方时再按同一范式补</td></tr>
+</table>
+
+<div class="note">本轮仍未启动程序、未做桌面自动化；以上验收项按第 7 节与第 9.4 节交人工执行。构建证据见第六节与 9.4。</div>
 
 </body>
 </html>

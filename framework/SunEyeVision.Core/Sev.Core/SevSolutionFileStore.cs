@@ -25,14 +25,16 @@ namespace SunEyeVision.Core;
 ///     同一条工厂链（模块包缺失时回落到 Core 内置类型，与运行时创建行为一致）。
 ///   - SchemaVersion 2：新增 GlobalModules 分区（全局变量等 IsGlobalModu 模块不再混在流程列表里，
 ///     否则读回时会被当成流程重建）。1 版文件没有该分区，按「无全局模块」读入，仍可打开。
+///   - SchemaVersion 3：模块节点新增 IsForbidden（模块禁用位随方案保存；原厂由服务端保存该状态）。
+///     1/2 版文件没有该字段，按「未禁用」读入，仍可打开。
 ///   - 标定数据、模板图片等二进制大对象暂不写入方案文件（原厂由服务端单独管理），
 ///     需要时再按同一容器加条目，不改变 JSON 结构。
 /// </summary>
 internal static class SevSolutionFileStore
 {
-	public const int SchemaVersion = 2;
+	public const int SchemaVersion = 3;
 
-	/// <summary>仍可读入的最低格式版本（v1 无 GlobalModules 分区）。</summary>
+	/// <summary>仍可读入的最低格式版本（v1 无 GlobalModules 分区、v2 无模块禁用位）。</summary>
 	public const int MinSupportedSchemaVersion = 1;
 
 	private const string EntryName = "solution.json";
@@ -64,6 +66,9 @@ internal static class SevSolutionFileStore
 		public string ModuleName { get; set; }
 
 		public uint ModuleType { get; set; }
+
+		/// <summary>模块禁用位（原厂由服务端保存；右键「禁用」写入，见 SevModule.IsForbidden）。</summary>
+		public bool IsForbidden { get; set; }
 
 		public Dictionary<string, string> Params { get; set; } = new Dictionary<string, string>();
 
@@ -244,7 +249,9 @@ internal static class SevSolutionFileStore
 			Id = module.ID,
 			Name = module.Name,
 			ModuleName = module.StrModuleName,
-			ModuleType = ((SunEyeVision.Controls.Interface.ISevModule)module).ModuleType
+			ModuleType = ((SunEyeVision.Controls.Interface.ISevModule)module).ModuleType,
+			// 直接读字段：IsForbidden 的 getter 首次访问会回查平台（SevModule.cs:633-655），保存时不需要那一次查询。
+			IsForbidden = module.isForbidden
 		};
 		foreach (KeyValuePair<string, string> pair in module.ParamValues)
 		{
@@ -270,6 +277,9 @@ internal static class SevSolutionFileStore
 
 	private static void RestoreModule(SevModule module, ModuleNode node)
 	{
+		// 直接写字段：走 IsForbidden 的 setter 会再下发一次平台调用并登记撤销历史，
+		// 而这里只是把已保存的状态装回去（v1/v2 文件没有该字段，按未禁用读入）。
+		module.isForbidden = node.IsForbidden;
 		foreach (KeyValuePair<string, string> pair in node.Params)
 		{
 			module.ParamValues[pair.Key] = pair.Value;

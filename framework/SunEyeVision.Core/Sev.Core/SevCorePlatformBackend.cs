@@ -254,6 +254,79 @@ internal sealed class SevCorePlatformBackend : ISevPlatformHostBackend
 		return 0;
 	}
 
+	/// <summary>
+	/// 设置模块启用状态（原厂 <c>IMVS_EnableModule</c>：0=禁用、1=启用）。
+	/// 原件由服务端保存该位、客户端据此判禁用（<c>SevModule.IsForbidden</c>，SevModule.cs:633-682）；
+	/// 本产品对象图即状态本体，直接写模块的禁用位。
+	/// </summary>
+	public bool TrySetModuleEnableState(uint moduleId, uint enableFlag)
+	{
+		SevModule module = FindModule(moduleId);
+		if (module == null)
+		{
+			return false;
+		}
+		module.isForbidden = enableFlag == 0;
+		return true;
+	}
+
+	/// <summary>读模块启用状态（<c>IMVS_GetModuleState</c>：0=禁用、1=正常）；模块不存在返回 false。</summary>
+	public bool TryGetModuleEnableState(uint moduleId, out uint enableFlag)
+	{
+		SevModule module = FindModule(moduleId);
+		if (module == null)
+		{
+			enableFlag = 0u;
+			return false;
+		}
+		enableFlag = module.isForbidden ? 0u : 1u;
+		return true;
+	}
+
+	/// <summary>
+	/// 批量填充模块启用状态（<c>IMVS_GetMultiModuEnableState</c>，结构 <c>IMVS_MODULE_STATE_LIST</c>）。
+	/// 调用方按列表尺寸预分配缓冲；任一 ID 在对象图里不存在时整体返回 false，不虚构状态。
+	/// </summary>
+	public bool TryFillModuleEnableState(ImvsSdkDefine.IMVS_MODULE_ID_LIST moduleIds, IntPtr buffer)
+	{
+		if (buffer == IntPtr.Zero)
+		{
+			return false;
+		}
+		int count = Math.Max(moduleIds.nNum, 0);
+		ImvsSdkDefine.IMVS_MODULE_STATE_LIST list = new ImvsSdkDefine.IMVS_MODULE_STATE_LIST
+		{
+			nNum = count,
+			astModuState = new ImvsSdkDefine.IMVS_MODULE_STATE_INFO[MaxNodeCount],
+			nReserved = new uint[4]
+		};
+		for (int i = 0; i < count && i < MaxNodeCount; i++)
+		{
+			SevModule module = FindModule(moduleIds.anModuleId[i]);
+			if (module == null)
+			{
+				return false;
+			}
+			list.astModuState[i] = new ImvsSdkDefine.IMVS_MODULE_STATE_INFO
+			{
+				nModuleId = moduleIds.anModuleId[i],
+				nEnable = module.isForbidden ? 0u : 1u,
+				nCallback = 0u
+			};
+		}
+		Marshal.StructureToPtr(list, buffer, false);
+		return true;
+	}
+
+	/// <summary>
+	/// 确认模块显示名变更（<c>IMVS_SetModuDisplayName</c>）：只校验模块存在。
+	/// 显示名由 <c>SevModule.Name</c> 在本次确认后写入本地字段并迁移连线索引（与原件的客户端分工一致）。
+	/// </summary>
+	public bool TryConfirmModuleDisplayName(uint moduleId, string displayName)
+	{
+		return FindModule(moduleId) != null;
+	}
+
 	public IList<SevModuleIoPort> GetModuleIoPorts(uint moduleId, int ioClass)
 	{
 		SevModule module = FindModule(moduleId);

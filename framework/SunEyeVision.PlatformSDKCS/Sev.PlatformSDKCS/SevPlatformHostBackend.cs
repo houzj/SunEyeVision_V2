@@ -74,6 +74,32 @@ public interface ISevPlatformHostBackend
 	/// </summary>
 	int SetVarReportState(uint moduleId, int state);
 
+	/// <summary>
+	/// 设置模块启用状态（原厂 <c>IMVS_EnableModule</c>：0=禁用、1=启用）。
+	/// 返回 false 表示对象图里没有该模块。
+	/// </summary>
+	bool TrySetModuleEnableState(uint moduleId, uint enableFlag);
+
+	/// <summary>
+	/// 读模块启用状态（原厂 <c>IMVS_GetModuleState</c>：0=禁用/不可执行、1=正常）。
+	/// 返回 false 表示对象图里没有该模块。
+	/// </summary>
+	bool TryGetModuleEnableState(uint moduleId, out uint enableFlag);
+
+	/// <summary>
+	/// 批量填充模块启用状态（原厂 <c>IMVS_GetMultiModuEnableState</c>，结构 <c>IMVS_MODULE_STATE_LIST</c>）。
+	/// 调用方已按列表尺寸分配非托管缓冲；任一 ID 在对象图里不存在时返回 false（不虚构状态）。
+	/// </summary>
+	bool TryFillModuleEnableState(ImvsSdkDefine.IMVS_MODULE_ID_LIST moduleIds, IntPtr buffer);
+
+	/// <summary>
+	/// 确认模块显示名变更（原厂 <c>IMVS_SetModuDisplayName</c> 由服务端保存显示名）。
+	/// 本产品对象图是唯一状态，显示名由 <c>SevModule.Name</c> 的服务端确认之后就地在客户端写入
+	/// （原厂客户端同样在确认后改本地字段并迁移连线索引），这里只做存在性校验。
+	/// 返回 false 表示对象图里没有该模块。
+	/// </summary>
+	bool TryConfirmModuleDisplayName(uint moduleId, string displayName);
+
 	/// <summary>填充对象的第一层节点树（IMVS_NODE_TREE_INFO）。</summary>
 	bool TryFillFirstLayerTree(uint objectId, uint objectType, IntPtr buffer);
 

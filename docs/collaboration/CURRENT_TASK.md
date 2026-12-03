@@ -17,6 +17,12 @@
   - 修 1：`SevSolutionFileStore.RestoreModule` 重建子模块后补 `PreAddModuleTo(set)`（仅 Parent 为空），对齐原厂 `LoadModules`（`SevModuleSet.cs:431-436`）。此前 Parent 为空 → 关联模块按 Parent 归属找不到（`SevCorePlatformBackend.cs:708-728/743-754`）→ 重开方案后另分配 ID、变量表被晾在一边。
   - 修 2：`SevModuleSet.CreateModuleToolRe` 内置分支纳入 `LocalVariableModule` / `ProcessLocalVariableModule` / `GroupLocalVariableModule`。此前只认 `GlobalVariableModule`，而局部变量模块按容器改名（`:1586/:1591`）且这些名字不在 `ModulePathGenerate.txt`，重开后会 fallback 成普通 `SevModule`、丢掉 `IVarModule`。
   - 构建：`SunEyeVision.Core` 0 错误 0 警告；`SunEyeVision.Host` 0 错误（同 28 个既有警告）。仍未启动程序，重开方案相关验收并入第七节第 3、4 项。
+- 同日第二批（原生入口：模块禁用/启用与显示名，构建通过，见证据文档第九节）：
+  - 缺陷：`IsForbidden` setter → `IMVS_EnableModule` 抛未实现（异常被 catch 只记日志，连本地位都不写）；getter → `IMVS_GetModuleState` 丢 moduleId 恒返回 1（首次读把禁用位覆盖成 false）→ 右键「禁用」整条链无效。
+  - 改动：`SevPlatformHostBackend` 新增 4 个契约（启用位读写、批量状态、显示名确认）；`SevPlatformHost.GetModuleState` 改为按 ID 读对象图；`NativeMethods` 四个入口转发；`SevCorePlatformBackend` 按 `isForbidden` 实现，批量列表任一 ID 不存在整体报错不虚构状态；`SevSolutionFileStore` 增 `ModuleNode.IsForbidden` 并把 `SchemaVersion` 2→3（`MinSupportedSchemaVersion` 仍 1，v1/v2 文件按未禁用读入）。
+  - 显示名只做存在性确认：写入由 `SevModule.Name` setter 在确认后就地完成并迁移连线索引，backend 再写会让撤销登记用的旧 `FullName` 变成新名。
+  - 构建：`PlatformSDKCS`/`Core`/`Host` 0 错误；全量 `SunEyeVision.slnx -c Release` 0 错误（4 个既有 NU1701）。
+  - 未做（登记）：`IMVS_GetSolutionVersion`（需方案文件存产品版本并再升 schema）、`IMVS_GetSolutionPath`（原生双缓冲协议待核）、`IMVS_KeepModuleLastResult`（对象图无该字段）、`IMVS_SetAll/NoneReportModuleResult`（无调用方）。
 
 **2026-12-03 C 线（`feature/parallel-dev`）：全局变量窗口生态链取证 + 内置全局变量模块批 1–4**：
 

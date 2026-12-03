@@ -19,6 +19,10 @@ internal static class Program
 		string host = args.Length > 1 ? args[1] : "127.0.0.1";
 		int port = args.Length > 2 && int.TryParse(args[2], out int parsed) ? parsed : 6556;
 		using PlatformClient client = new PlatformClient(host, port);
+		if (args.Length > 0 && args[0] == "negative")
+		{
+			return RunNegative(client);
+		}
 		if (args.Length > 0 && args[0] == "reconnect")
 		{
 			return RunReconnect(host, port);
@@ -129,6 +133,34 @@ internal static class Program
 			}
 		}
 
+		Console.WriteLine(_failed == 0 ? "ALL PASS" : "FAILED=" + _failed);
+		return _failed == 0 ? 0 : 2;
+	}
+
+	/// <summary>
+	/// 反例自检（B 组）：所有已注册命令在“空 body”下必须返回明确错误码，
+	/// 不允许任何一条把缺参当成成功。StartRun/StopRun 参数可选，不在其中。
+	/// </summary>
+	private static int RunNegative(PlatformClient client)
+	{
+		string[] commands =
+		{
+			"AddOneProcedure", "AddProcedureList", "UpdateProcedure", "DeleteProcedure",
+			"AddModule", "AddModuleSync", "AddOneModuleSync", "AddModuleList", "UpdateModule",
+			"DeleteModule", "DeleteOneModuleById", "AddSonModule", "RemoveSonModule",
+			"Connect", "ConnectMap", "Disconnect",
+			"GetModuleParam", "SetModuleParam", "SetParameters", "CheckModuleSet",
+			"GetBinaryDataLen", "UnSubscribe", "SetMultiModuUiParam",
+			"ExecuteOnce", "ExecuteOnceEx", "ContinueExecuteStart", "ContinueExecuteStop",
+			"GetContinueExecuteState", "SetRunWaitTime", "SetContinueExecuteTimeGap",
+			"DeleteAllModule", "QueryModuleHistoryResult",
+			"ExportMultiModuleData", "ImportMultiModuleData", "GetSolutionVersion"
+		};
+		foreach (string command in commands)
+		{
+			PlatformResponse response = client.Send(command, new { });
+			Check(response.Error != 0, command + " 空 body 返回错误码 " + response.Error);
+		}
 		Console.WriteLine(_failed == 0 ? "ALL PASS" : "FAILED=" + _failed);
 		return _failed == 0 ? 0 : 2;
 	}

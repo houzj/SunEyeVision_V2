@@ -1,5 +1,13 @@
 > 任务清单已于 2026-12-01 重整到 [`TASK_BOARD.md`](TASK_BOARD.md)：本文件只保留当前批次摘要，完整任务（含编号、依赖、验收口径）在任务板维护。
 
+**2026-12-03 C 线（`feature/parallel-dev`）：平台能力缺口交由平台线承接 + 设备网关依赖实测**：
+
+- 口径（用户 2026-12-03 决定）：**平台统一能力归另一条分支补**，C 线只做设备网关与通信模块，不碰平台层。缺口清单已写入 `docs/09-现行文档/原厂框架能力与差异台账.html` 第十三节（P-1～P-12，逐项带原厂承载物与我方现状）。
+- 平台侧已实测事实（可直接引用）：本机 4.4.0 安装**无** `VisionMasterServer.exe`、**无** `VisionMasterServer` 服务、5556 无人监听；`VisionMaster.exe` 进程内已加载 `iMVS-6000PlatformSDK.dll` + `Server\PlatformManager.dll` + `ModuleProxy\x64\ModuleProxy.dll` + 全部模块 DLL，即本地进程内模式；`ServerApp\vServerApp.exe` 是 `VisionMaster.exe` 的子进程（崩溃转储看护），不是平台。
+- 网关依赖**实测结论**（决定实施路线）：`GatewayProxy.dll` 导入 `GateWayFrame.dll`、`scommunication.dll`、`hkr.dll`、`HSlog.dll`；`GateWayFrame.dll` 再导入 `python37.dll`（24 个 CPython API）与 `PythonInst.dll`。用最小依赖集在仓外目录跑 `GP_Init(1,p,p+1)` 仍报 `0x8007007E`（缺模块），补入 python37 后进程直接 `Fatal Python error: initfsencoding`（缺 `Lib/encodings`）。**结论：原厂网关 = 5 个原厂原生库 + 内嵌 Python 3.7 + VC120，不能靠复制 DLL 接入**。
+- 我方现状：`gateway/` 下 11 个工程（`SunEyeVision.GateWay.*`）已由原厂托管源码改名迁入并参与 slnx 构建，`Controls.Wpf` 已引用 `GateWay.Server`/`FrameworkData`/`FrameworkMain`；`GlobalCommunication` 构造要求 `SevSolution` 中 ID=11000 的模块存在且 `Params["GetProxyInitPort"]` 可解析为端口（`GlobalCommunication.xaml.cs:602-654`），当前由 `GlobalCommunicationMgr.IsRuntimeAvailable()` 在入口拦下并提示。
+- 下一步（本线）：按“原生后端改为托管实现”的路线设计设备网关——保留 `GatewaySdkManager` 对外调用面（UI 不改），把 `NativeMethods` 的 `GW_PF_*` 语义换成我方设备传输（串口/TCP/UDP）；设备模型、参数键、事件/心跳语义以 `gateway/` 已迁托管源码 + 原厂 `GatewaySdkDefine` 为准。设计完成后再动码，不先造半成品。
+
 **2026-12-03 C 线（`feature/parallel-dev`）：相机管理 / 通信管理模块身份接入（设备枚举仍 pending）**：
 
 - 取证：原厂 `Global\GlobalCameraModule\GlobalCameraModuleCs.dll`（sha256 `ac55d46c…9a90`）与 `Global\CommManagerModule\CommManagerModuleCs.dll`（sha256 `ddfd8cc8…7d9f`），用 ilspycmd 11.2.0 反编译得 3 + 1 个源文件；两个模块目录里的 `ToolItemInfo.xml` 等声明文件本身不含原厂令牌，原样复制到 `modules/Global/…`。

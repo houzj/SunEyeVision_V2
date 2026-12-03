@@ -308,7 +308,7 @@ public class ImageBaseData : ImageBaseData_Base, IImageData
 	/// <param name="width">图片的宽度</param>
 	/// <param name="height">图片的高度</param>
 	/// <param name="bmpPixelFormat">BMP图片的格式</param>
-	/// <param name="vmPixelFormat">VM图片的格式</param>
+	/// <param name="sevPixelFormat">Sev 图片的格式</param>
 	/// <returns>Bitmap图片</returns>
 	private static Bitmap ByteToBitmap(IntPtr data, int width, int height, PixelFormat bmpPixelFormat, int sevPixelFormat)
 	{

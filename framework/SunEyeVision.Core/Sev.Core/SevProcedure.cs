@@ -854,8 +854,8 @@ public class SevProcedure : SevModuleSet, ISevRun, ISevProcedure, ISevModuleSet,
 	/// <summary>
 	/// 流程订阅逻辑:走流程结果配置接口
 	/// </summary>
-	/// <param name="vmIO"></param>
-	/// <param name="relateIO"></param>
+	/// <param name="source"></param>
+	/// <param name="target"></param>
 	internal void SubscribeForProcedure(SevIO source, SevIO target)
 	{
 		Subscribe(source, target, IfDelete: false);
@@ -864,8 +864,8 @@ public class SevProcedure : SevModuleSet, ISevRun, ISevProcedure, ISevModuleSet,
 	/// <summary>
 	/// 流程订阅逻辑:走流程结果配置接口
 	/// </summary>
-	/// <param name="vmIO"></param>
-	/// <param name="relateIO"></param>
+	/// <param name="source"></param>
+	/// <param name="target"></param>
 	internal void UnSubscribeForProcedure(SevIO source, SevIO target)
 	{
 		Subscribe(source, target, IfDelete: true);

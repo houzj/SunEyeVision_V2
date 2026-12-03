@@ -143,6 +143,7 @@ public class IMVSGroup : SevModuleSet, ISevGroup, ISevModuleSet, ISevFrameBase, 
 		if (Parent is SevSolution)
 		{
 			sevModuleDataInfo.nParentNodeID = 10999u;
+			// 原厂数据契约：平台结构体里的根父名固定为 "VmSolution"，改名会让导出/导入对不上。
 			sevModuleDataInfo.strParentName = "VmSolution";
 		}
 		else if (Parent != null)

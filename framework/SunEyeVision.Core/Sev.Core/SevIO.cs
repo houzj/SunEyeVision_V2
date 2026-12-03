@@ -849,7 +849,7 @@ public class SevIO : SevFrameTreeBase, IDisposable, ISevIO, ISevFrameBase, IPare
 	/// <summary>
 	/// 初始化RelateIndexIO，懒加载用
 	/// </summary>
-	/// <param name="vmIO"></param>
+	/// <param name="sevIO"></param>
 	public void InitRelateIndexIO(SevIO sevIO)
 	{
 		_relateIndex = sevIO;
@@ -858,7 +858,7 @@ public class SevIO : SevFrameTreeBase, IDisposable, ISevIO, ISevFrameBase, IPare
 	/// <summary>
 	/// 初始化IO，懒加载用
 	/// </summary>
-	/// <param name="vmIO"></param>
+	/// <param name="sevIO"></param>
 	public void InitRelateIO(SevIO sevIO)
 	{
 		_relateIO = sevIO;

@@ -1599,14 +1599,14 @@ public class SevSolution : SevModuleSet, ISevSolution, IChildren, IZoomIndex, IS
 	{
 		if (string.IsNullOrEmpty(path))
 		{
-			throw new SevCoreException(-536870397, "(VmSolution.Load(string path)) path:" + AppLocalizationService.GetLang("Lang_ParamErr"));
+			throw new SevCoreException(-536870397, "(SevSolution.Load(string path)) path:" + AppLocalizationService.GetLang("Lang_ParamErr"));
 		}
 		uint nHasPwd = 0u;
 		uint nValidFormat = 0u;
 		ServerSDKManager.serverSDKManager.mSolutionManager.CheckSolution(path, ref nHasPwd, ref nValidFormat);
 		if (nHasPwd == 1 && string.IsNullOrEmpty(password))
 		{
-			throw new SevCoreException(-536868864, "(VmSolution.Load(string path)) " + AppLocalizationService.GetLang("请输入密码"));
+			throw new SevCoreException(-536868864, "(SevSolution.Load(string path)) " + AppLocalizationService.GetLang("请输入密码"));
 		}
 	}
 
@@ -1837,6 +1837,7 @@ public class SevSolution : SevModuleSet, ISevSolution, IChildren, IZoomIndex, IS
 					Process process = new Process();
 					process.StartInfo.FileName = compatibleToolPath;
 					process.StartInfo.WorkingDirectory = AppDomain.CurrentDomain.SetupInformation.ApplicationBase;
+					// 原厂数据契约：兼容工具的命令行首参固定为 "VMGroup"，改名会让该工具不认。
 					process.StartInfo.Arguments = "VMGroup;\"" + text + "\";;\"" + text3 + "\";" + lang;
 					process.StartInfo.UseShellExecute = false;
 					process.StartInfo.WindowStyle = ProcessWindowStyle.Hidden;
@@ -3415,12 +3416,12 @@ public class SevSolution : SevModuleSet, ISevSolution, IChildren, IZoomIndex, IS
 		}
 		catch (SevCoreException sevException)
 		{
-			LogHelper.Error("(VmSolution.SilentExecute)");
+			LogHelper.Error("(SevSolution.SilentExecute)");
 			ShowMessage.ShowSevExceptionMessage(sevException, 3000u);
 		}
 		catch (Exception ex)
 		{
-			LogHelper.Error("(VmSolution.SilentExecute)" + ex.Message);
+			LogHelper.Error("(SevSolution.SilentExecute)" + ex.Message);
 			SevMessageBox.Show(ex.Message, MessageIcons.Error);
 		}
 		IsOnExecuteAfterLoad = false;

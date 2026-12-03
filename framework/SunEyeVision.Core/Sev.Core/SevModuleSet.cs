@@ -290,11 +290,11 @@ public abstract class SevModuleSet : SevModule, ISevModuleSet, ISevFrameBase, IP
 
 	void ISevModuleSet.AddCommentSource(object source)
 	{
-		if (source is SevCommentInfo vMCommentInfo)
+		if (source is SevCommentInfo sevCommentInfo)
 		{
-			vMCommentInfo.Name = GenerateKeyName();
-			OriginCommentSource.Add(vMCommentInfo);
-			UserData[vMCommentInfo.Name] = SunEyeVision.PlatformSDKCS.StringUtil.UTF8GetBytesPadZero($"{vMCommentInfo.OriginPoint.X},{vMCommentInfo.OriginPoint.Y}#CommentData#{vMCommentInfo.Width}#CommentData#{vMCommentInfo.Height}#CommentData#{vMCommentInfo.Text}#CommentData#{vMCommentInfo.ZIndex}");
+			sevCommentInfo.Name = GenerateKeyName();
+			OriginCommentSource.Add(sevCommentInfo);
+			UserData[sevCommentInfo.Name] = SunEyeVision.PlatformSDKCS.StringUtil.UTF8GetBytesPadZero($"{sevCommentInfo.OriginPoint.X},{sevCommentInfo.OriginPoint.Y}#CommentData#{sevCommentInfo.Width}#CommentData#{sevCommentInfo.Height}#CommentData#{sevCommentInfo.Text}#CommentData#{sevCommentInfo.ZIndex}");
 		}
 	}
 
@@ -303,12 +303,12 @@ public abstract class SevModuleSet : SevModule, ISevModuleSet, ISevFrameBase, IP
 		SevCommentInfo info;
 		if ((info = source as SevCommentInfo) != null)
 		{
-			SevCommentInfo vMCommentInfo = OriginCommentSource.FirstOrDefault((SevCommentInfo x) => x.Name == info.Name);
-			vMCommentInfo.OriginPoint = info.OriginPoint;
-			vMCommentInfo.Text = info.Text;
-			vMCommentInfo.Width = info.Width;
-			vMCommentInfo.Height = info.Height;
-			vMCommentInfo.ZIndex = info.ZIndex;
+			SevCommentInfo sevCommentInfo = OriginCommentSource.FirstOrDefault((SevCommentInfo x) => x.Name == info.Name);
+			sevCommentInfo.OriginPoint = info.OriginPoint;
+			sevCommentInfo.Text = info.Text;
+			sevCommentInfo.Width = info.Width;
+			sevCommentInfo.Height = info.Height;
+			sevCommentInfo.ZIndex = info.ZIndex;
 			UserData[info.Name] = SunEyeVision.PlatformSDKCS.StringUtil.UTF8GetBytesPadZero($"{info.OriginPoint.X},{info.OriginPoint.Y}#CommentData#{info.Width}#CommentData#{info.Height}#CommentData#{info.Text}#CommentData#{info.ZIndex}");
 		}
 	}
@@ -360,25 +360,25 @@ public abstract class SevModuleSet : SevModule, ISevModuleSet, ISevFrameBase, IP
 		{
 			return;
 		}
-		SevCommentCollection<SevCommentInfo> vMCommentCollection = new SevCommentCollection<SevCommentInfo>();
+		SevCommentCollection<SevCommentInfo> sevCommentCollection = new SevCommentCollection<SevCommentInfo>();
 		for (int i = 0; i < iMVS_UIPARAM_INFO.nValNum; i++)
 		{
 			ImvsSdkDefine.IMVS_UIPARAM_VALUE iMVS_UIPARAM_VALUE = iMVS_UIPARAM_INFO.astParamVal[i];
-			SevCommentInfo vMCommentInfo = new SevCommentInfo();
-			vMCommentInfo.Name = SunEyeVision.PlatformSDKCS.StringUtil.UTF8GetString(iMVS_UIPARAM_VALUE.strParamName);
+			SevCommentInfo sevCommentInfo = new SevCommentInfo();
+			sevCommentInfo.Name = SunEyeVision.PlatformSDKCS.StringUtil.UTF8GetString(iMVS_UIPARAM_VALUE.strParamName);
 			string[] array = SunEyeVision.PlatformSDKCS.StringUtil.UTF8GetString(iMVS_UIPARAM_VALUE.pParamData).Split(new string[1] { "#CommentData#" }, StringSplitOptions.None);
 			if (array.Length == 5)
 			{
 				string[] array2 = array[0].Split(',');
-				vMCommentInfo.OriginPoint = new Point(double.Parse(array2[0]), double.Parse(array2[1]));
-				vMCommentInfo.Width = double.Parse(array[1]);
-				vMCommentInfo.Height = double.Parse(array[2]);
-				vMCommentInfo.Text = array[3];
-				vMCommentInfo.ZIndex = int.Parse(array[4]);
-				vMCommentCollection.Add(vMCommentInfo);
+				sevCommentInfo.OriginPoint = new Point(double.Parse(array2[0]), double.Parse(array2[1]));
+				sevCommentInfo.Width = double.Parse(array[1]);
+				sevCommentInfo.Height = double.Parse(array[2]);
+				sevCommentInfo.Text = array[3];
+				sevCommentInfo.ZIndex = int.Parse(array[4]);
+				sevCommentCollection.Add(sevCommentInfo);
 			}
 		}
-		OriginCommentSource = vMCommentCollection;
+		OriginCommentSource = sevCommentCollection;
 	}
 
 	private void SaveCommentData(SevCommentInfo info)
@@ -570,7 +570,7 @@ public abstract class SevModuleSet : SevModule, ISevModuleSet, ISevFrameBase, IP
 					sevModule4.bInitForbidden = false;
 				}
 			}
-			LogHelper.Info("加载方案后失败状态 ---VmModuleSet---begin");
+			LogHelper.Info("加载方案后失败状态 ---SevModuleSet---begin");
 			if (!SevSolution.IsLoading && SevSolution._failReflashFlag)
 			{
 				lock (SevSolution._failFlagObject)
@@ -599,7 +599,7 @@ public abstract class SevModuleSet : SevModule, ISevModuleSet, ISevFrameBase, IP
 					}
 				}
 			}
-			LogHelper.Info("加载方案后失败状态 ---VmModuleSet---end");
+			LogHelper.Info("加载方案后失败状态 ---SevModuleSet---end");
 		}
 		catch (SevCoreException ex)
 		{

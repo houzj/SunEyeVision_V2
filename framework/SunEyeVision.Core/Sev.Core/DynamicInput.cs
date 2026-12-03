@@ -2463,14 +2463,14 @@ public class DynamicInput
 			array4[l].nValueNum = 1;
 			if (2 == l || 5 == l)
 			{
-				SevPixelFormat vMPixelFormat = SevPixelFormat.Sev_PIXEL_NULL;
+				SevPixelFormat sevPixelFormat = SevPixelFormat.Sev_PIXEL_NULL;
 				if (2 == l)
 				{
-					vMPixelFormat = stImageData.IntensityImageData.Pixelformat;
+					sevPixelFormat = stImageData.IntensityImageData.Pixelformat;
 				}
 				else if (5 == l)
 				{
-					vMPixelFormat = stImageData.Pixelformat;
+					sevPixelFormat = stImageData.Pixelformat;
 				}
 				array4[l].nValueNum = 1;
 				int num5 = 0;
@@ -2478,7 +2478,7 @@ public class DynamicInput
 				{
 					continue;
 				}
-				if (SevPixelFormat.Sev_PIXEL_MONO_08 == vMPixelFormat)
+				if (SevPixelFormat.Sev_PIXEL_MONO_08 == sevPixelFormat)
 				{
 					num5 = array5[l];
 					array4[l].pIntValue = Marshal.AllocHGlobal(Marshal.SizeOf(typeof(int)) * array4[l].nValueNum);
@@ -2487,7 +2487,7 @@ public class DynamicInput
 					Marshal.Copy(list.ToArray(), 0, array4[l].pIntValue, list.Count);
 					continue;
 				}
-				if (SevPixelFormat.Sev_PIXEL_RGB24_C3 == vMPixelFormat)
+				if (SevPixelFormat.Sev_PIXEL_RGB24_C3 == sevPixelFormat)
 				{
 					num5 = array5[l];
 					array4[l].pIntValue = Marshal.AllocHGlobal(Marshal.SizeOf(typeof(int)) * array4[l].nValueNum);
@@ -2496,7 +2496,7 @@ public class DynamicInput
 					Marshal.Copy(list.ToArray(), 0, array4[l].pIntValue, list.Count);
 					continue;
 				}
-				if (SevPixelFormat.PixelType_Gvsp_Coord3D_ABC16 == vMPixelFormat)
+				if (SevPixelFormat.PixelType_Gvsp_Coord3D_ABC16 == sevPixelFormat)
 				{
 					num5 = array5[l];
 					array4[l].pIntValue = Marshal.AllocHGlobal(Marshal.SizeOf(typeof(int)) * array4[l].nValueNum);
@@ -2505,7 +2505,7 @@ public class DynamicInput
 					Marshal.Copy(list.ToArray(), 0, array4[l].pIntValue, list.Count);
 					continue;
 				}
-				if (SevPixelFormat.PixelType_Gvsp_Coord3D_C16 != vMPixelFormat)
+				if (SevPixelFormat.PixelType_Gvsp_Coord3D_C16 != sevPixelFormat)
 				{
 					SevCoreException ex10 = new SevCoreException(-536870911);
 					throw ex10;

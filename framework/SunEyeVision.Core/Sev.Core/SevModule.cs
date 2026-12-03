@@ -1010,7 +1010,7 @@ public class SevModule : SevFrameTreeBase, ISevModule, ISevFrameBase, IParent, I
 	/// <summary>
 	/// 获取IO3D图像值
 	/// </summary>
-	/// <param name="vmIOName">输出名称</param>
+	/// <param name="sevIOName">输出名称</param>
 	/// <returns></returns>
 	public ISev3DImageData GetSevIO3DImageValue(string sevIOName)
 	{
@@ -1036,7 +1036,7 @@ public class SevModule : SevFrameTreeBase, ISevModule, ISevFrameBase, IParent, I
 	/// <summary>
 	/// 获取IO深度图像值
 	/// </summary>
-	/// <param name="vmIOName">输出名称</param>
+	/// <param name="sevIOName">输出名称</param>
 	/// <returns></returns>
 	public ISevRangeImageData GetSevIORangeImageValue(string sevIOName)
 	{
@@ -1082,7 +1082,7 @@ public class SevModule : SevFrameTreeBase, ISevModule, ISevFrameBase, IParent, I
 	/// <summary>
 	/// 获取IO RGB图像值
 	/// </summary>
-	/// <param name="vmIOName"></param>
+	/// <param name="sevIOName"></param>
 	/// <returns></returns>
 	public SevDataType.RgbdImageData GetSevIORgbdImageValue(string sevIOName)
 	{
@@ -2377,7 +2377,7 @@ public class SevModule : SevFrameTreeBase, ISevModule, ISevFrameBase, IParent, I
 	/// <summary>
 	/// 创建模块
 	/// </summary>
-	/// <param name="vmModuleSet"></param>
+	/// <param name="sevModuleSet"></param>
 	/// <param name="typeName"></param>
 	/// <param name="SetNodeType"></param>
 	/// <param name="mID"></param>
@@ -2431,7 +2431,7 @@ public class SevModule : SevFrameTreeBase, ISevModule, ISevFrameBase, IParent, I
 	/// 解析IO信息
 	/// </summary>
 	/// <param name="info">sdk提供的IO信息相关结构体</param>
-	/// <param name="vmIOCollection">父节点</param>
+	/// <param name="sevIOCollection">父节点</param>
 	protected void AnalysisIOInfo(ImvsSdkDefine.IMVS_MODULE_IO_INFO info, SevIOCollection sevIOCollection)
 	{
 		string name = Encoding.UTF8.GetString(info.szParamName).TrimEnd(default(char));
@@ -3005,6 +3005,7 @@ public class SevModule : SevFrameTreeBase, ISevModule, ISevFrameBase, IParent, I
 			if (Parent is SevSolution)
 			{
 				sevModuleDataInfo.nParentNodeID = 10999u;
+				// 原厂数据契约：平台结构体里的根父名固定为 "VmSolution"，改名会让导出/导入对不上。
 				sevModuleDataInfo.strParentName = "VmSolution";
 			}
 			else
@@ -4644,7 +4645,7 @@ public class SevModule : SevFrameTreeBase, ISevModule, ISevFrameBase, IParent, I
 	/// <summary>
 	/// 获取IO整型值
 	/// </summary>
-	/// <param name="vmIOName">输出名称</param>
+	/// <param name="sevIOName">输出名称</param>
 	/// <returns></returns>
 	public int?[] GetSevIOIntValue(string sevIOName)
 	{
@@ -4663,7 +4664,7 @@ public class SevModule : SevFrameTreeBase, ISevModule, ISevFrameBase, IParent, I
 	/// <summary>
 	/// 获取IO单精度值
 	/// </summary>
-	/// <param name="vmIOName">输出名称</param>
+	/// <param name="sevIOName">输出名称</param>
 	/// <returns></returns>
 	public float?[] GetSevIOFloatValue(string sevIOName)
 	{
@@ -4682,7 +4683,7 @@ public class SevModule : SevFrameTreeBase, ISevModule, ISevFrameBase, IParent, I
 	/// <summary>
 	/// 获取IO字符串值
 	/// </summary>
-	/// <param name="vmIOName">输出名称</param>
+	/// <param name="sevIOName">输出名称</param>
 	/// <returns></returns>
 	public string[] GetSevIOStringValue(string sevIOName)
 	{
@@ -4741,7 +4742,7 @@ public class SevModule : SevFrameTreeBase, ISevModule, ISevFrameBase, IParent, I
 	/// <summary>
 	/// 获取IO点集值
 	/// </summary>
-	/// <param name="vmIOName">输出名称</param>
+	/// <param name="sevIOName">输出名称</param>
 	/// <returns></returns>
 	public ISevLevelPoint[][] GetSevIOPointSetValue(string sevIOName)
 	{
@@ -4772,7 +4773,7 @@ public class SevModule : SevFrameTreeBase, ISevModule, ISevFrameBase, IParent, I
 	/// <summary>
 	/// 获取IO图像缓存
 	/// </summary>
-	/// <param name="vmIOName"></param>
+	/// <param name="sevIOName"></param>
 	/// <returns></returns>
 	public byte[] GetSevIOImageBufferValue(string sevIOName)
 	{
@@ -4795,7 +4796,7 @@ public class SevModule : SevFrameTreeBase, ISevModule, ISevFrameBase, IParent, I
 	/// <summary>
 	/// 通过名称获取对应IO(动态IO的名称存在%号)
 	/// </summary>
-	/// <param name="vmIOName"></param>
+	/// <param name="sevIOName"></param>
 	public bool GetIOByName(string sevIOName, out SevIO io)
 	{
 		InitCurrentIO();
@@ -4810,7 +4811,7 @@ public class SevModule : SevFrameTreeBase, ISevModule, ISevFrameBase, IParent, I
 	/// <summary>
 	/// 通过名称获取对应输出IO(动态IO的名称存在%号)
 	/// </summary>
-	/// <param name="vmIOName"></param>
+	/// <param name="sevIOName"></param>
 	public bool GetOutputIOByName(string sevIOName, out SevIO io)
 	{
 		InitCurrentIO();
@@ -4840,7 +4841,7 @@ public class SevModule : SevFrameTreeBase, ISevModule, ISevFrameBase, IParent, I
 	/// <summary>
 	/// 获取IO图像值
 	/// </summary>
-	/// <param name="vmIOName">输出名称</param>
+	/// <param name="sevIOName">输出名称</param>
 	/// <returns></returns>
 	public ISevImageData GetSevIOImageValue(string sevIOName)
 	{
@@ -4904,7 +4905,7 @@ public class SevModule : SevFrameTreeBase, ISevModule, ISevFrameBase, IParent, I
 	/// <summary>
 	/// 获取IO像素图像值
 	/// </summary>
-	/// <param name="vmIOName">输出名称</param>
+	/// <param name="sevIOName">输出名称</param>
 	/// <returns></returns>
 	public ISevPixelImageData GetSevIOPixelImageValue(string sevIOName)
 	{
@@ -4994,7 +4995,7 @@ public class SevModule : SevFrameTreeBase, ISevModule, ISevFrameBase, IParent, I
 	/// <summary>
 	/// 获取IO的ROI值
 	/// </summary>
-	/// <param name="vmIOName">输出名称</param>
+	/// <param name="sevIOName">输出名称</param>
 	/// <returns></returns>
 	public ISevROIBox[] GetSevIORoiBoxValue(string sevIOName)
 	{
@@ -5036,7 +5037,7 @@ public class SevModule : SevFrameTreeBase, ISevModule, ISevFrameBase, IParent, I
 	/// <summary>
 	/// 获取IO的Point值
 	/// </summary>
-	/// <param name="vmIOName">输出名称</param>
+	/// <param name="sevIOName">输出名称</param>
 	/// <returns></returns>
 	public ISevPointData[] GetSevIOPointValue(string sevIOName)
 	{
@@ -5070,7 +5071,7 @@ public class SevModule : SevFrameTreeBase, ISevModule, ISevFrameBase, IParent, I
 	/// <summary>
 	/// 获取IO的Line值
 	/// </summary>
-	/// <param name="vmIOName">输出名称</param>
+	/// <param name="sevIOName">输出名称</param>
 	/// <returns></returns>
 	public ISevLineData[] GetSevIOLineValue(string sevIOName)
 	{
@@ -5112,7 +5113,7 @@ public class SevModule : SevFrameTreeBase, ISevModule, ISevFrameBase, IParent, I
 	/// <summary>
 	/// 获取IO的Line值
 	/// </summary>
-	/// <param name="vmIOName">输出名称</param>
+	/// <param name="sevIOName">输出名称</param>
 	/// <returns></returns>
 	public ISevCircle[] GetSevIOCircleValue(string sevIOName)
 	{
@@ -5150,7 +5151,7 @@ public class SevModule : SevFrameTreeBase, ISevModule, ISevFrameBase, IParent, I
 	/// <summary>
 	/// 获取IO的Ellipse值
 	/// </summary>
-	/// <param name="vmIOName">输出名称</param>
+	/// <param name="sevIOName">输出名称</param>
 	/// <returns></returns>
 	public ISevEllipse[] GetSevIOEllipseValue(string sevIOName)
 	{
@@ -5192,7 +5193,7 @@ public class SevModule : SevFrameTreeBase, ISevModule, ISevFrameBase, IParent, I
 	/// <summary>
 	/// 获取IO的位置修正值
 	/// </summary>
-	/// <param name="vmIOName">输出名称</param>
+	/// <param name="sevIOName">输出名称</param>
 	/// <returns></returns>
 	public ISevFixture[] GetSevIOFixtureValue(string sevIOName)
 	{
@@ -5250,7 +5251,7 @@ public class SevModule : SevFrameTreeBase, ISevModule, ISevFrameBase, IParent, I
 	/// <summary>
 	/// 获取IO的ROIAnnulus值
 	/// </summary>
-	/// <param name="vmIOName">输出名称</param>
+	/// <param name="sevIOName">输出名称</param>
 	/// <returns></returns>
 	public ISevROIAnnulus[] GetSevIOROIAnnulusValue(string sevIOName)
 	{
@@ -5294,7 +5295,7 @@ public class SevModule : SevFrameTreeBase, ISevModule, ISevFrameBase, IParent, I
 	/// <summary>
 	/// 获取IO的ContourPoints值
 	/// </summary>
-	/// <param name="vmIOName">输出名称</param>
+	/// <param name="sevIOName">输出名称</param>
 	/// <returns></returns>
 	public ISevContourPoints[] GetSevIOContourPointsValue(string sevIOName)
 	{
@@ -5330,7 +5331,7 @@ public class SevModule : SevFrameTreeBase, ISevModule, ISevFrameBase, IParent, I
 	/// <summary>
 	/// 获取IO的Rect值
 	/// </summary>
-	/// <param name="vmIOName">输出名称</param>
+	/// <param name="sevIOName">输出名称</param>
 	/// <returns></returns>
 	public ISevRect[] GetSevIORectValue(string sevIOName)
 	{
@@ -5370,7 +5371,7 @@ public class SevModule : SevFrameTreeBase, ISevModule, ISevFrameBase, IParent, I
 	/// <summary>
 	/// 获取IO的ROIAnnulus值
 	/// </summary>
-	/// <param name="vmIOName">输出名称</param>
+	/// <param name="sevIOName">输出名称</param>
 	/// <returns></returns>
 	public ISevClassInfo[] GetSevIOClassInfoValue(string sevIOName)
 	{
@@ -5404,7 +5405,7 @@ public class SevModule : SevFrameTreeBase, ISevModule, ISevFrameBase, IParent, I
 	/// <summary>
 	/// 获取IO的ROIPolygon值
 	/// </summary>
-	/// <param name="vmIOName">输出名称</param>
+	/// <param name="sevIOName">输出名称</param>
 	/// <returns></returns>
 	public ISevROIPolygon[] GetSevIOROIPolygonValue(string sevIOName)
 	{
@@ -5451,7 +5452,7 @@ public class SevModule : SevFrameTreeBase, ISevModule, ISevFrameBase, IParent, I
 	/// <summary>
 	/// 获取IO的Posture值
 	/// </summary>
-	/// <param name="vmIOName">输出名称</param>
+	/// <param name="sevIOName">输出名称</param>
 	/// <returns></returns>
 	public ISevPosture[] GetSevIOPostureValue(string sevIOName)
 	{

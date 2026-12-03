@@ -270,7 +270,7 @@ public class DynamicSevIO : SevIO
 	/// <summary>
 	/// 增加时
 	/// </summary>
-	/// <param name="vmIOCollection"></param>
+	/// <param name="sevIOCollection"></param>
 	internal override void OnAddCollection(SevIOCollection sevIOCollection)
 	{
 		base.OnAddCollection(sevIOCollection);
@@ -280,7 +280,7 @@ public class DynamicSevIO : SevIO
 	/// <summary>
 	/// 更新动态IO数据到模块底层
 	/// </summary>
-	/// <param name="vmIOCollection"></param>
+	/// <param name="sevIOCollection"></param>
 	private void UpdateDynamciIOInfo(SevIOCollection sevIOCollection)
 	{
 		if (IsLoading || sevIOCollection == null)
@@ -349,7 +349,7 @@ public class DynamicSevIO : SevIO
 	/// <summary>
 	/// 把动态IO集合转换为IMVS_MODULE_IO_INFO_LIST结构体
 	/// </summary>
-	/// <param name="vmIOCollection"></param>
+	/// <param name="sevIOCollection"></param>
 	/// <returns></returns>
 	private ImvsSdkDefine.IMVS_MODULE_IO_INFO_LIST GetDynamicIoCollection(SevIOCollection sevIOCollection)
 	{
@@ -375,7 +375,7 @@ public class DynamicSevIO : SevIO
 		}
 		catch (Exception ex)
 		{
-			LogHelper.Error("Get IMVS_MODULE_IO_INFO_LIST from vmIOCollection fail:" + ex.Message + ".");
+			LogHelper.Error("Get IMVS_MODULE_IO_INFO_LIST from sevIOCollection fail:" + ex.Message + ".");
 		}
 		return iMVS_MODULE_IO_INFO_LIST2;
 	}
@@ -399,13 +399,13 @@ public class DynamicSevIO : SevIO
 	/// <summary>
 	/// IO转换为IMVS_MODULE_IO_INFO
 	/// </summary>
-	/// <param name="vmIO"></param>
+	/// <param name="sevIO"></param>
 	/// <returns></returns>
 	internal ImvsSdkDefine.IMVS_MODULE_IO_INFO GetDynamicIOInfo(SevIO sevIO)
 	{
 		if (sevIO == null)
 		{
-			throw new Exception("VmIO not found");
+			throw new Exception("sevIO not found");
 		}
 		ImvsSdkDefine.IMVS_MODULE_IO_INFO result = new ImvsSdkDefine.IMVS_MODULE_IO_INFO
 		{

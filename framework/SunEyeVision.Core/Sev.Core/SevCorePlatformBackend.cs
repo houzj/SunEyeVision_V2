@@ -395,6 +395,99 @@ internal sealed class SevCorePlatformBackend : ISevPlatformHostBackend
 		return FindModule(moduleId) != null;
 	}
 
+	/// <summary>
+	/// 读流程 NG 停止动作（<c>IMVS_GetProcRunParam</c> 标志位 4）。原厂服务端
+	/// <c>CiMVSWorkJob::ControlGetRunParamByProcId</c> 读流程对象 <c>[proc+0x2a4]</c>；
+	/// 本产品对象图即状态本体，字段由 <c>SevProcedure.IsProcessRunStop</c> 的 setter 写入。
+	/// </summary>
+	public bool TryGetProcedureStopWhenNg(uint processId, out bool stopWhenNg)
+	{
+		SevProcedure procedure = FindModule(processId) as SevProcedure;
+		if (procedure == null)
+		{
+			stopWhenNg = false;
+			return false;
+		}
+		stopWhenNg = procedure._IsProcessRunStop;
+		return true;
+	}
+
+	/// <summary>写流程 NG 停止动作（<c>IMVS_SetProcRunParam</c> 标志位 4）。</summary>
+	public bool TrySetProcedureStopWhenNg(uint processId, bool stopWhenNg)
+	{
+		SevProcedure procedure = FindModule(processId) as SevProcedure;
+		if (procedure == null)
+		{
+			return false;
+		}
+		procedure._IsProcessRunStop = stopWhenNg;
+		return true;
+	}
+
+	/// <summary>读流程执行等待时间（<c>IMVS_GetProcedureWaitTime</c>，命令 0x420 标志位 8）。</summary>
+	public bool TryGetProcedureWaitTime(uint processId, out uint milliseconds)
+	{
+		SevProcedure procedure = FindModule(processId) as SevProcedure;
+		if (procedure == null)
+		{
+			milliseconds = 0u;
+			return false;
+		}
+		milliseconds = procedure.processWaitTime;
+		return true;
+	}
+
+	/// <summary>写流程执行等待时间（<c>IMVS_SetProcedureWaitTime</c>，命令 0x41f 标志位 8）。</summary>
+	public bool TrySetProcedureWaitTime(uint processId, uint milliseconds)
+	{
+		SevProcedure procedure = FindModule(processId) as SevProcedure;
+		if (procedure == null)
+		{
+			return false;
+		}
+		procedure.processWaitTime = milliseconds;
+		return true;
+	}
+
+	/// <summary>
+	/// 按 ID 删流程（<c>IMVS_DeleteOneProcess</c>，命令 0x402）：服务端删自己的记录，客户端随后才移除对象。
+	/// 本产品两件事共用一个对象图，所以这里把流程移出方案集合，并清一次扁平索引
+	/// （<see cref="SevSolution.AllModules"/>）。<b>不能走 <see cref="FindModule"/></b>：
+	/// <c>SevProcedure.DeleteSelf</c> 在通知平台之前已调 <c>RemoveFromAllModules</c> 把流程及其子模块
+	/// 从扁平索引移出（<c>SevModule.cs:2596-2608</c>），此时对象还在方案集合里，只能按集合查。
+	/// </summary>
+	public bool TryDeleteProcedure(uint processId)
+	{
+		SevSolution solution = SevSolution.Instance;
+		if (solution?.Modules == null)
+		{
+			return false;
+		}
+		SevProcedure procedure = solution.Modules.OfType<SevProcedure>().FirstOrDefault(p => p.ID == processId);
+		if (procedure == null)
+		{
+			return false;
+		}
+		solution.Modules.Remove(procedure);
+		solution.AllModules.TryRemove(processId, out _);
+		return true;
+	}
+
+	/// <summary>
+	/// 确认流程 IO 表（<c>IMVS_SetProcedureIO</c>，命令 0x456）：表本体就是流程对象的
+	/// <c>Inputs</c>/<c>Outputs</c>（<c>SevProcedure.SetIoParams</c> 现算现发），这里只校验目标存在。
+	/// </summary>
+	public bool TryConfirmProcedureIo(uint processId)
+	{
+		return FindModule(processId) is SevProcedure;
+	}
+
+	/// <summary>确认组模块 IO 表（<c>IMVS_SetGroupIO</c>，命令 0x416）：语义同流程 IO。</summary>
+	public bool TryConfirmGroupIo(uint groupId)
+	{
+		return FindModule(groupId) is ISevGroup;
+	}
+
 	public IList<SevModuleIoPort> GetModuleIoPorts(uint moduleId, int ioClass)
 	{
 		SevModule module = FindModule(moduleId);

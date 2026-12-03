@@ -27,14 +27,17 @@ namespace SunEyeVision.Core;
 ///     否则读回时会被当成流程重建）。1 版文件没有该分区，按「无全局模块」读入，仍可打开。
 ///   - SchemaVersion 3：模块节点新增 IsForbidden（模块禁用位随方案保存；原厂由服务端保存该状态）。
 ///     1/2 版文件没有该字段，按「未禁用」读入，仍可打开。
+///   - SchemaVersion 4：流程节点新增 StopWhenNg / WaitTime（原厂服务端按流程保存的 NG 停止动作与
+///     执行等待时间，见 <c>IMVS_SetProcRunParam</c> 标志位 4/8）。1–3 版文件没有这两个字段，
+///     按「不停止 / 0 毫秒」读入，仍可打开。
 ///   - 标定数据、模板图片等二进制大对象暂不写入方案文件（原厂由服务端单独管理），
 ///     需要时再按同一容器加条目，不改变 JSON 结构。
 /// </summary>
 internal static class SevSolutionFileStore
 {
-	public const int SchemaVersion = 3;
+	public const int SchemaVersion = 4;
 
-	/// <summary>仍可读入的最低格式版本（v1 无 GlobalModules 分区、v2 无模块禁用位）。</summary>
+	/// <summary>仍可读入的最低格式版本（v1 无 GlobalModules 分区、v2 无模块禁用位、v3 无流程运行参数）。</summary>
 	public const int MinSupportedSchemaVersion = 1;
 
 	private const string EntryName = "solution.json";
@@ -69,6 +72,18 @@ internal static class SevSolutionFileStore
 
 		/// <summary>模块禁用位（原厂由服务端保存；右键「禁用」写入，见 SevModule.IsForbidden）。</summary>
 		public bool IsForbidden { get; set; }
+
+		/// <summary>
+		/// 流程 NG 停止动作（仅流程节点有值；原厂服务端存 <c>[proc+0x2a4]</c>，
+		/// 见 SevProcedure._IsProcessRunStop）。
+		/// </summary>
+		public bool StopWhenNg { get; set; }
+
+		/// <summary>
+		/// 流程执行等待时间，毫秒（仅流程节点有值；原厂服务端存 <c>[proc+0x2a8]</c>，
+		/// 见 SevProcedure.processWaitTime）。
+		/// </summary>
+		public uint WaitTime { get; set; }
 
 		public Dictionary<string, string> Params { get; set; } = new Dictionary<string, string>();
 
@@ -253,6 +268,12 @@ internal static class SevSolutionFileStore
 			// 直接读字段：IsForbidden 的 getter 首次访问会回查平台（SevModule.cs:633-655），保存时不需要那一次查询。
 			IsForbidden = module.isForbidden
 		};
+		if (module is SevProcedure procedure)
+		{
+			// 同样直接读字段：IsProcessRunStop 的 getter 会再问一次平台，等待时间也是平台侧状态。
+			node.StopWhenNg = procedure._IsProcessRunStop;
+			node.WaitTime = procedure.processWaitTime;
+		}
 		foreach (KeyValuePair<string, string> pair in module.ParamValues)
 		{
 			node.Params[pair.Key] = pair.Value;
@@ -280,6 +301,12 @@ internal static class SevSolutionFileStore
 		// 直接写字段：走 IsForbidden 的 setter 会再下发一次平台调用并登记撤销历史，
 		// 而这里只是把已保存的状态装回去（v1/v2 文件没有该字段，按未禁用读入）。
 		module.isForbidden = node.IsForbidden;
+		if (module is SevProcedure restoredProcedure)
+		{
+			// 同理直接写字段，避免恢复阶段再回发一次平台调用（v1–v3 文件没有这两个字段）。
+			restoredProcedure._IsProcessRunStop = node.StopWhenNg;
+			restoredProcedure.processWaitTime = node.WaitTime;
+		}
 		foreach (KeyValuePair<string, string> pair in node.Params)
 		{
 			module.ParamValues[pair.Key] = pair.Value;

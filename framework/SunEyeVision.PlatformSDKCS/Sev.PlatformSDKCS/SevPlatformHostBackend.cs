@@ -120,6 +120,48 @@ public interface ISevPlatformHostBackend
 	/// </summary>
 	bool TryGetAllProcedureShield(out bool allShielded);
 
+	/// <summary>
+	/// 读流程的 NG 停止动作（原厂 <c>IMVS_GetProcRunParam</c>，命令 0x420 标志位 4；
+	/// 服务端 <c>CiMVSWorkJob::ControlGetRunParamByProcId</c> 读 <c>[proc+0x2a4]</c>）。
+	/// 返回 false 表示对象图里没有该流程。
+	/// </summary>
+	bool TryGetProcedureStopWhenNg(uint processId, out bool stopWhenNg);
+
+	/// <summary>
+	/// 写流程的 NG 停止动作（原厂 <c>IMVS_SetProcRunParam</c>，命令 0x41f 标志位 4；
+	/// 服务端 <c>CProcedureMngForSp::SetStopWhenNgState</c>）。返回 false 表示对象图里没有该流程。
+	/// </summary>
+	bool TrySetProcedureStopWhenNg(uint processId, bool stopWhenNg);
+
+	/// <summary>
+	/// 读流程执行等待时间（毫秒，原厂 <c>IMVS_GetProcedureWaitTime</c>，命令 0x420 标志位 8；
+	/// 服务端 <c>CProcedureMngForSp::SetRunWaitTime</c> 写 <c>[proc+0x2a8]</c>）。返回 false 表示没有该流程。
+	/// </summary>
+	bool TryGetProcedureWaitTime(uint processId, out uint milliseconds);
+
+	/// <summary>写流程执行等待时间（毫秒，原厂 <c>IMVS_SetProcedureWaitTime</c>，命令 0x41f 标志位 8）。</summary>
+	bool TrySetProcedureWaitTime(uint processId, uint milliseconds);
+
+	/// <summary>
+	/// 按 ID 删除流程（原厂 <c>IMVS_DeleteOneProcess</c>，命令 0x402；服务端
+	/// <c>CiMVSWorkJob::DeleteOneProcedure</c> 删自己的记录，查不到回 0xe0000316）。
+	/// 返回 false 表示对象图里没有该流程。
+	/// </summary>
+	bool TryDeleteProcedure(uint processId);
+
+	/// <summary>
+	/// 确认流程的 IO 表（原厂 <c>IMVS_SetProcedureIO</c>，命令 0x456）。原厂服务端按流程 ID 登记
+	/// 输入输出表；本产品的流程对象图已用 <c>Inputs</c>/<c>Outputs</c> 承载同一张表，这里只校验目标存在，
+	/// 不另存副本（副本会与对象图成为两份真源）。返回 false 表示对象图里没有该流程。
+	/// </summary>
+	bool TryConfirmProcedureIo(uint processId);
+
+	/// <summary>
+	/// 确认组模块的 IO 表（原厂 <c>IMVS_SetGroupIO</c>，命令 0x416），语义同
+	/// <see cref="TryConfirmProcedureIo"/>。返回 false 表示对象图里没有该组。
+	/// </summary>
+	bool TryConfirmGroupIo(uint groupId);
+
 	/// <summary>填充对象的第一层节点树（IMVS_NODE_TREE_INFO）。</summary>
 	bool TryFillFirstLayerTree(uint objectId, uint objectType, IntPtr buffer);
 

@@ -539,6 +539,119 @@ internal static class SevPlatformHost
 		return Ok;
 	}
 
+	/// <summary>
+	/// 读流程 NG 停止动作（原厂 <c>IMVS_GetProcRunParam</c>：1 = NG 时停止）。
+	/// 查不到流程回 <c>IMVS_EC_MODULE_PROCEDURE_NOT_FOUND</c>（服务端 <c>0xe0000316</c>，同族统一判据）。
+	/// </summary>
+	internal static int GetProcedureStopWhenNg(uint processId, ref uint stopWhenNg)
+	{
+		ISevPlatformHostBackend backend = SevPlatformHostBackend.Current;
+		if (backend == null)
+		{
+			return Retryable;
+		}
+		if (!backend.TryGetProcedureStopWhenNg(processId, out bool stop))
+		{
+			return ImvsSdkDefine.IMVS_EC_MODULE_PROCEDURE_NOT_FOUND;
+		}
+		stopWhenNg = stop ? 1u : 0u;
+		return Ok;
+	}
+
+	/// <summary>写流程 NG 停止动作（原厂 <c>IMVS_SetProcRunParam</c>：1 = NG 时停止、0 = 继续）。</summary>
+	internal static int SetProcedureStopWhenNg(uint processId, uint stopWhenNg)
+	{
+		ISevPlatformHostBackend backend = SevPlatformHostBackend.Current;
+		if (backend == null)
+		{
+			return Retryable;
+		}
+		return backend.TrySetProcedureStopWhenNg(processId, stopWhenNg == 1u)
+			? Ok
+			: ImvsSdkDefine.IMVS_EC_MODULE_PROCEDURE_NOT_FOUND;
+	}
+
+	/// <summary>读流程执行等待时间（原厂 <c>IMVS_GetProcedureWaitTime</c>，毫秒）。</summary>
+	internal static int GetProcedureWaitTime(uint processId, ref uint milliseconds)
+	{
+		ISevPlatformHostBackend backend = SevPlatformHostBackend.Current;
+		if (backend == null)
+		{
+			return Retryable;
+		}
+		if (!backend.TryGetProcedureWaitTime(processId, out uint value))
+		{
+			return ImvsSdkDefine.IMVS_EC_MODULE_PROCEDURE_NOT_FOUND;
+		}
+		milliseconds = value;
+		return Ok;
+	}
+
+	/// <summary>写流程执行等待时间（原厂 <c>IMVS_SetProcedureWaitTime</c>，毫秒）。</summary>
+	internal static int SetProcedureWaitTime(uint processId, uint milliseconds)
+	{
+		ISevPlatformHostBackend backend = SevPlatformHostBackend.Current;
+		if (backend == null)
+		{
+			return Retryable;
+		}
+		return backend.TrySetProcedureWaitTime(processId, milliseconds)
+			? Ok
+			: ImvsSdkDefine.IMVS_EC_MODULE_PROCEDURE_NOT_FOUND;
+	}
+
+	/// <summary>按 ID 删流程（原厂 <c>IMVS_DeleteOneProcess</c>）；查不到回 <c>IMVS_EC_MODULE_PROCEDURE_NOT_FOUND</c>。</summary>
+	internal static int DeleteProcedure(uint processId)
+	{
+		ISevPlatformHostBackend backend = SevPlatformHostBackend.Current;
+		if (backend == null)
+		{
+			return Retryable;
+		}
+		return backend.TryDeleteProcedure(processId)
+			? Ok
+			: ImvsSdkDefine.IMVS_EC_MODULE_PROCEDURE_NOT_FOUND;
+	}
+
+	/// <summary>
+	/// 确认流程 IO 表（原厂 <c>IMVS_SetProcedureIO</c>）。表本体在流程对象的 <c>Inputs</c>/<c>Outputs</c>，
+	/// 这里只按 ID 校验目标存在；参数块的首字段就是流程 ID（<c>IMVS_PROCEDURE_IO_INFO_LIST.nProcedureId</c>）。
+	/// </summary>
+	internal static int SetProcedureIo(IntPtr ioInfoList)
+	{
+		if (ioInfoList == IntPtr.Zero)
+		{
+			return ImvsSdkDefine.IMVS_EC_MODULE_PARAM_NOT_SUPPORT;
+		}
+		ISevPlatformHostBackend backend = SevPlatformHostBackend.Current;
+		if (backend == null)
+		{
+			return Retryable;
+		}
+		uint processId = (uint)System.Runtime.InteropServices.Marshal.ReadInt32(ioInfoList);
+		return backend.TryConfirmProcedureIo(processId)
+			? Ok
+			: ImvsSdkDefine.IMVS_EC_MODULE_PROCEDURE_NOT_FOUND;
+	}
+
+	/// <summary>确认组模块 IO 表（原厂 <c>IMVS_SetGroupIO</c>）；参数块首字段为 <c>IMVS_GROUP_IO_INFO_LIST.nGroupId</c>。</summary>
+	internal static int SetGroupIo(IntPtr ioInfoList)
+	{
+		if (ioInfoList == IntPtr.Zero)
+		{
+			return ImvsSdkDefine.IMVS_EC_MODULE_PARAM_NOT_SUPPORT;
+		}
+		ISevPlatformHostBackend backend = SevPlatformHostBackend.Current;
+		if (backend == null)
+		{
+			return Retryable;
+		}
+		uint groupId = (uint)System.Runtime.InteropServices.Marshal.ReadInt32(ioInfoList);
+		return backend.TryConfirmGroupIo(groupId)
+			? Ok
+			: ImvsSdkDefine.IMVS_EC_MODULE_NOT_FOUND;
+	}
+
 	/// <summary>方案修改标记：本产品由宿主自身跟踪脏标记，这里返回 0（未修改）。</summary>
 	internal static int GetSolutionModifyInfo(ref uint modifyFlag)
 	{

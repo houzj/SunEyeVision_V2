@@ -421,6 +421,8 @@ internal static class NativeMethods
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
+	// 改名不走本入口：原厂 VmModule.Name 的 setter 调的是 SetModuDisplayName（VM.Core.Project/VM.Core/VmModule.cs:191-203），
+	// 本方同名实现见 SevModule.cs:203-232；SetProcName 在原厂托管层没有调用点，保留未实现。
 	public static int IMVS_SetProcName(IntPtr handle, uint nModuleID, [MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "SunEyeVision.PlatformSDKCS.UTF8Marshaler")] string strName)
 	{
 		throw new NotImplementedException("原生入口 IMVS_SetProcName 尚未托管实现");
@@ -429,7 +431,7 @@ internal static class NativeMethods
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
 	public static int IMVS_DeleteOneProcess(IntPtr handle, uint nProcessID)
 	{
-		throw new NotImplementedException("原生入口 IMVS_DeleteOneProcess 尚未托管实现");
+		return SevPlatformHost.DeleteProcedure(nProcessID);
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
@@ -631,7 +633,7 @@ internal static class NativeMethods
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
 	public static int IMVS_SetGroupIO(IntPtr handle, IntPtr pstGroupIOInfoList)
 	{
-		throw new NotImplementedException("原生入口 IMVS_SetGroupIO 尚未托管实现");
+		return SevPlatformHost.SetGroupIo(pstGroupIOInfoList);
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
@@ -697,13 +699,13 @@ internal static class NativeMethods
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
 	public static int IMVS_SetProcRunParam(IntPtr handle, uint nProcessID, uint nStopNGAction)
 	{
-		throw new NotImplementedException("原生入口 IMVS_SetProcRunParam 尚未托管实现");
+		return SevPlatformHost.SetProcedureStopWhenNg(nProcessID, nStopNGAction);
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
 	public static int IMVS_GetProcRunParam(IntPtr handle, uint nProcessID, ref uint pnStopNGAction)
 	{
-		throw new NotImplementedException("原生入口 IMVS_GetProcRunParam 尚未托管实现");
+		return SevPlatformHost.GetProcedureStopWhenNg(nProcessID, ref pnStopNGAction);
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
@@ -1044,7 +1046,7 @@ internal static class NativeMethods
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
 	public static int IMVS_SetProcedureIO(IntPtr handle, IntPtr pstPrcIOInfoList)
 	{
-		throw new NotImplementedException("原生入口 IMVS_SetProcedureIO 尚未托管实现");
+		return SevPlatformHost.SetProcedureIo(pstPrcIOInfoList);
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
@@ -1092,13 +1094,13 @@ internal static class NativeMethods
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
 	public static int IMVS_SetProcedureWaitTime(IntPtr handle, uint nProcessID, uint nWaitTime)
 	{
-		throw new NotImplementedException("原生入口 IMVS_SetProcedureWaitTime 尚未托管实现");
+		return SevPlatformHost.SetProcedureWaitTime(nProcessID, nWaitTime);
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
 	public static int IMVS_GetProcedureWaitTime(IntPtr handle, uint nProcessID, ref uint nWaitTime)
 	{
-		throw new NotImplementedException("原生入口 IMVS_GetProcedureWaitTime 尚未托管实现");
+		return SevPlatformHost.GetProcedureWaitTime(nProcessID, ref nWaitTime);
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。

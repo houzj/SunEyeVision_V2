@@ -212,8 +212,52 @@ code{background:#f5f5f5;padding:0 3px;font-size:12px}
 <td>3 段参数、按 ID 写「运行策略」回 <code>OK</code>；等待时间与流程 IO 的独立函数仍在补 dump（见第六节）</td></tr>
 </table>
 <p><b>统一规则</b>（本节所有流程类命令一致）：按第 1 段 ID 查流程对象，找不到一律 <code>0xe0000316</code>（-536870122）；参数段数不符一律 <code>0xe0000109</code>（= -0x1ffffef7）。</p>
-<p>B1 落地前提：运行参数、等待时间、流程 IO 在本产品对象图上<b>还没有对应字段</b>，必须随 B1 一并补模型并给保存/重开通道；因此这批要一次设计、一次实施、一次构建，不逐入口插桩。</p>
-<h2>六、未确认项</h2><ul><li>等待时间 / 流程 IO / 组子模块这几族的服务端函数尚未取到：已用独立进程对 <code>PlatformManager.dll</code> 重跑 Ghidra（项目 <code>PlatformSrv2</code>，PID 30528，关键词 <code>ProcedureWaitTime</code>/<code>SetProcedureIO</code>/<code>GroupSonModule</code>/<code>GroupIO</code>），结果未回。</li><li>客户端 <code>iMVS-6000PlatformSDK.dll</code>（13.4 MB）用独立进程跑 Ghidra（项目 <code>PlatformSdkClient2</code>，PID 17280，按导出地址 0x180648ad0 等 7 个入口反编译），结果未回；该文件在 REA 上受 60 s 单请求上限限制，已改用此路径。</li><li>导入导出（B4）依赖的原厂容器格式尚无字节级证据。</li><li>加密狗/口令/FTP/Linux 前端在本产品无对应实现，不登记为待办。</li></ul><h2>七、上一批（5fcf2dddb）复核</h2>
+<p>B1 落地前提（已按本批实施）：运行参数与等待时间在原厂是<b>服务端按流程保存的两个参数</b>（NG 停止动作、执行等待时间），本产品没有服务端，已在 <code>SevProcedure</code> 上补两个字段并随方案保存（schema 4）；流程 IO 不需要新字段，对象图的 <code>Inputs</code>/<code>Outputs</code> 就是那张表。</p>
+<h2>五之二、客户端协议判据（iMVS-6000PlatformSDK.dll）</h2>
+<p>材料：<code>C:\Program Files\VisionMaster4.4.0\Applications\PublicFile\x64\iMVS-6000PlatformSDK.dll</code>（13,422,592 B，SHA-256 <code>f5129789…72a4e</code>，715 个导出）。该文件在 REA 上受单次请求 60 s 上限，改用独立进程 Ghidra 12.1.4（项目 <code>PlatformSdkClient2</code>）反编译，产物：
+<code>E:\SunEyeVision_V2\.tools\ghidra-out\sdk-senders-out.log</code>、<code>sdk-b1-exports.log</code>、<code>sdk-b1-senders.log</code>、<code>sdk-disasm.log</code>、<code>sdk-disasm2.log</code>。</p>
+<p><b>结构结论</b>：客户端<b>不持有语义</b>。每个导出先按 handle 在会话表里找对象（找不到回 <code>-0x1ffffffa</code>），再把参数拼成 <code>-</code> 分隔的命令串交给 <code>CServerManager</code> 发送；<b>第 1 段就是命令码</b>，后续段是参数。所以本产品只需要按「段位置 → 参数」实现服务端那一侧的判据，不需要模拟字符串协议。</p>
+<table>
+<tr><th>导出</th><th>地址</th><th>命令码</th><th>命令串格式</th><th>发送器 / 日志名</th></tr>
+<tr><td><code>IMVS_SetModuDisplayName</code></td><td>0x180648080</td><td><b>0x3fa</b> (1018)</td><td><code>%d-%u-%s</code></td><td><code>FUN_180671900</code> / SM_SetModuDisplayName</td></tr>
+<tr><td><code>IMVS_DeleteOneProcess</code></td><td>0x180647e70</td><td><b>0x402</b> (1026)</td><td><code>%d-%u-%d</code>（第 3 段为常量）</td><td><code>FUN_180671500</code> / SM_DeleteOneProcess</td></tr>
+<tr><td><code>IMVS_SetProcName</code></td><td>0x180647f70</td><td><b>0x403</b> (1027)</td><td><code>%d-%u-%s</code></td><td><code>FUN_180671690</code> / SM_SetProcName</td></tr>
+<tr><td><code>IMVS_ShieldProcess</code></td><td>0x180648590</td><td><b>0x40a</b> (1034)</td><td><code>%d-%u-%u</code>（流程 ID、屏蔽位）</td><td><code>FUN_180673290</code> / SM_ShieldProcess</td></tr>
+<tr><td><code>IMVS_GetProcedureShieldGlobalCtrl</code></td><td>0x1806486a0</td><td><b>0x40d</b> (1037)</td><td><code>%d-%u</code></td><td><code>FUN_180674330</code> / SM_GetProcedureShieldGlobalCtrl</td></tr>
+<tr><td><code>IMVS_EnableModule</code></td><td>0x180648ad0</td><td><b>0x40e</b> (1038)</td><td><code>%d-%u-%u-%u</code>（模块 ID、启用位、回调位）</td><td><code>FUN_180677ee0</code> / SM_EnableModule</td></tr>
+<tr><td><code>IMVS_GetModuleState</code></td><td>0x180648bf0</td><td><b>0x40f</b> (1039)</td><td><code>%d-%u</code></td><td><code>FUN_1806780b0</code> / SM_GetModuleState</td></tr>
+<tr><td><code>IMVS_SetGroupIO</code></td><td>0x18064ac10</td><td><b>0x416</b> (1046)</td><td><code>%d-%u-%s</code>（组 ID、序列化 IO 表）</td><td><code>FUN_1806952b0</code> / SM_SetGroupIO</td></tr>
+<tr><td><code>IMVS_SetProcRunParam</code></td><td>0x18064b610</td><td><b>0x41f</b> (1055)</td><td><code>%d-%u-%d-%u</code>（流程 ID、标志位、值）</td><td><code>FUN_180676390</code> / SM_SetProcRunParam</td></tr>
+<tr><td><code>IMVS_GetProcRunParam</code></td><td>0x18064b720</td><td><b>0x420</b> (1056)</td><td><code>%d-%u-%d</code>（<b>标志位固定 4</b>）</td><td><code>FUN_180676530</code> / SM_GetProcRunParam</td></tr>
+<tr><td><code>IMVS_GetAllProcedureShieldState</code></td><td>0x18064d890</td><td><b>0x450</b> (1104)</td><td><code>%d</code>（无参数）</td><td><code>FUN_180674840</code> / SM_GetAllProcedureShieldState</td></tr>
+<tr><td><code>IMVS_GetMultiModuEnableState</code></td><td>0x18064d990</td><td><b>0x451</b> (1105)</td><td><code>%d-</code> + 模块 ID 逐个追加</td><td><code>FUN_180674d00</code> / SM_GetMultiModuEnableState</td></tr>
+<tr><td><code>IMVS_SetProcedureIO</code></td><td>0x18064dfa0</td><td><b>0x456</b> (1110)</td><td><code>%d-%u-%s</code>（流程 ID、序列化 IO 表）</td><td><code>FUN_180695600</code> / SM_SetProcedureIO</td></tr>
+<tr><td><code>IMVS_SetProcedureWaitTime</code></td><td>0x18064eea0</td><td><b>0x41f</b> (1055)</td><td><code>%d-%u-%u-%u</code>（<b>标志位固定 8</b>）</td><td><code>FUN_1806abe60</code> / SM_SetProcedureWaitTime</td></tr>
+<tr><td><code>IMVS_GetProcedureWaitTime</code></td><td>0x18064efb0</td><td><b>0x420</b> (1056)</td><td><code>%d-%u-%u</code>（<b>标志位固定 8</b>）</td><td><code>FUN_1806ac000</code> / SM_GetProcedureWaitTime</td></tr>
+<tr><td><code>IMVS_SetGroupIOReportMode</code></td><td>0x180651d50</td><td><b>0x48f</b> (1167)</td><td><code>%d-%u-%s</code></td><td><code>FUN_1806e2040</code> / SM_SetGroupIOReportMode</td></tr>
+</table>
+<p><b>命令码怎么读出来的</b>：发送器里是 <code>sprintf_s(buf, 0xc800, "%d-…", 0xNNN)</code>（如 <code>SM_EnableModule</code> 的 <code>0x40e</code>），或 <code>_snprintf_s(buf, 0x400, 0x3ff, "%d-…")</code> 且命令码在相邻栈槽（如 <code>SM_GetModuleState</code> 的 <code>CONCAT44(...,0x40f)</code>）；整数实参没有现成常量时用 <code>DisasmRange</code> 读 <code>MOV R9D,0xNNN</code>。</p>
+<p><b>关键结论：等待时间不是独立命令</b>。<code>IMVS_SetProcedureWaitTime</code> 与 <code>IMVS_SetProcRunParam</code> 共用 <code>0x41f</code>，<code>Get</code> 侧共用 <code>0x420</code>，靠命令串第 3 段「标志位」区分：服务端 <code>CiMVSWorkJob::ControlSetRunParamByProcId</code> 在标志位 <code>4</code> 时走 <code>CProcedureMngForSp::SetStopWhenNgState</code>（写 <code>[proc+0x2a4]</code>，dump 行 39100-39124），标志位 <code>8</code> 时走 <code>CProcedureMngForSp::SetRunWaitTime</code>（写 <code>[proc+0x2a8]</code>，dump 行 39140-39156）；标志位既非 4 也非 8 回 <code>0xe0000007</code> 并记 <code>Flag not support</code>（dump 行 39449-39455）。所以本产品把这两个值都作为流程对象上的服务端参数落字段，不另造命令。</p>
+<p><b>IO 两族的落点</b>：<code>0x456</code> / <code>0x416</code> 的第 3 段是<b>序列化后的 IO 表字符串</b>，服务端只做登记；本产品对象图的 <code>Inputs</code>/<code>Outputs</code> 就是该表本体（<code>SevProcedure.cs:481-497</code>、<code>IMVSGroup.cs:199-214</code> 都是现算现发），seam 只校验目标存在，不再另存副本——另存会与对象图形成两份真源。</p>
+<h3>B1 落地对照（本批实施）</h3>
+<table>
+<tr><th>入口</th><th>判据要点</th><th>本方实现（文件:行号）</th><th>一致性</th></tr>
+<tr><td><code>IMVS_SetProcRunParam</code></td><td>0x41f 标志位 4=NG 停止动作；服务端写 <code>[proc+0x2a4]</code></td>
+<td><code>NativeMethods</code> → <code>SevPlatformHost.SetProcedureStopWhenNg</code>（<code>SevPlatformHost.cs:562</code>）→ 后端写 <code>SevProcedure._IsProcessRunStop</code>（<code>SevCorePlatformBackend.cs:416</code>）；随方案存 <code>ModuleNode.StopWhenNg</code>（<code>SevSolutionFileStore.cs:80/274/307</code>）</td><td>一致（标志位由客户端层固定，本方 seam 不暴露）</td></tr>
+<tr><td><code>IMVS_GetProcRunParam</code></td><td>0x420 标志位 4</td>
+<td>后端读同一字段（<code>SevCorePlatformBackend.cs:403</code>）；界面绑定 <code>ProcedureConfigControl.xaml:183</code>、<code>diagramitemtemplate.xaml:1251</code> 的开关因此可读写</td><td>一致</td></tr>
+<tr><td><code>IMVS_Set/GetProcedureWaitTime</code></td><td>0x41f/0x420 <b>标志位 8</b>；服务端 <code>CProcedureMngForSp::SetRunWaitTime</code> 写 <code>[proc+0x2a8]</code></td>
+<td>新字段 <code>SevProcedure.processWaitTime</code>（<code>SevProcedure.cs:49</code>）+ 方案 <code>ModuleNode.WaitTime</code>（schema 4）；seam <code>SevPlatformHost.cs:575/591</code></td><td>读写与保存一致；执行引擎尚未按该值中断（见第六节）</td></tr>
+<tr><td><code>IMVS_SetProcedureIO</code></td><td>0x456，第 3 段为序列化 IO 表</td>
+<td><code>SevPlatformHost.SetProcedureIo</code>（<code>SevPlatformHost.cs:620</code>）读参数块首个 <code>uint</code>（<code>nProcedureId</code>）后校验流程存在；表本体留在对象图</td><td>一致（不产生第二份真源）</td></tr>
+<tr><td><code>IMVS_SetGroupIO</code></td><td>0x416，同上</td>
+<td><code>SevPlatformHost.SetGroupIo</code>（<code>SevPlatformHost.cs:638</code>）校验组存在；组 IO 本体在 <code>IMVSGroup.Inputs/Outputs</code></td><td>一致</td></tr>
+<tr><td><code>IMVS_DeleteOneProcess</code></td><td>0x402；服务端删自己的记录，查不到 0xe0000316</td>
+<td>后端按 ID 移出 <code>Modules</code> 与扁平索引 <code>AllModules</code>（<code>SevCorePlatformBackend.cs:457</code>）；<code>DeleteSelf</code> 改为<b>先删后拆</b>（<code>SevProcedure.cs:1372</code> 附近），否则 seam 会去删一个已被移出集合的对象并报 -536870122</td><td>一致</td></tr>
+<tr><td><code>IMVS_SetProcName</code></td><td>0x403；服务端按 ID 改名</td>
+<td><b>不实现并登记</b>：原厂托管层同样没有调用点，改名实际走 <code>VmModule.Name</code> setter → <code>SetModuDisplayName</code>（<code>VmModule.cs:191-203</code>）；本方对应 <code>SevModule.cs:203-232</code></td><td>与原件调用结构一致</td></tr>
+</table>
+<h2>六、未确认项</h2><ul><li>组子模块三导出（<code>IMVS_AddGroupSonModule</code> 0x18064a520、<code>IMVS_RemoveGroupSonModule</code> 0x18064a620、<code>IMVS_DeleteGroupModule</code> 0x18064a720）命令串由字面量 + <code>",%d-"</code> 拼接生成（<code>0x180aab591</code>、<code>0x180ac8c1c</code>），命令码尚未逐字节确认；且 Group 迁移按 AGENTS.md 暂停，恢复时一并补证与实施。</li><li><code>PlatformManager.dll</code> 里按名字搜索 <code>SetProcedureIO</code>/<code>ProcedureIO</code>/<code>GroupIO</code> 命中为 0（ASCII 全串扫描），IO 命令的处理函数不在该 DLL 中；本产品按「对象图即 IO 表本体」落地，不依赖服务端副本，故不影响 seam 语义。</li><li>流程等待时间：读写与保存已可用（流程右键「设置超时」→ <code>TimeOutSet</code>，<code>SevProcedureDecorator.cs:455-459</code>），但<b>执行引擎尚未把它当超时消费</b>——原厂由服务端调度时消费，本产品的流程调度在 <code>SevProcedure</code>/执行层，需另立一批把该值接进调度；本批只保证读写不抛、保存重开保持。</li><li>流程等待时间的<b>默认值</b>未取证：原件只在设置页取不到值时回落 100（<code>TimeOutSet.xaml.cs:45-49</code>），服务端流程对象的初始值没有源码或配置证据，本产品按 0 ms 读入（v1–v3 旧方案同样按 0）。</li><li>组 IO 的目标不存在时回 <code>IMVS_EC_MODULE_NOT_FOUND</code>（-536870142，与本方模块族同码）——该族服务端处理函数不在 <code>PlatformManager.dll</code> 中（见上条），属<b>推断</b>，不是取到的判据；组执行链恢复时复核。</li><li>导入导出（B4）依赖的原厂容器格式尚无字节级证据。</li><li>加密狗/口令/FTP/Linux 前端在本产品无对应实现，不登记为待办。</li></ul><h2>七、上一批（5fcf2dddb）复核</h2>
 <p>用同一份服务端 dump 复核上一批按调用方推断实现的四个入口：</p>
 <table>
 <tr><th>入口</th><th>服务端判据</th><th>本方实现</th><th>结论</th></tr>

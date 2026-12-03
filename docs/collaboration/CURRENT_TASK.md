@@ -1,5 +1,19 @@
 > 任务清单已于 2026-12-01 重整到 [`TASK_BOARD.md`](TASK_BOARD.md)：本文件只保留当前批次摘要，完整任务（含编号、依赖、验收口径）在任务板维护。
 
+**2026-12-03 C 线（`feature/parallel-dev`）：B1 客户端协议取证 + 流程参数/等待时间/IO/删除五族接线**：
+
+- 取证（客户端 `iMVS-6000PlatformSDK.dll`，13,422,592 B，SHA-256 `f5129789…72a4e`，715 导出；独立进程 Ghidra 12.1.4 项目 `PlatformSdkClient2`）：客户端不持语义，只按 handle 找会话对象后把参数拼成 `-` 分隔命令串，第 1 段即命令码。B1 全族命令码与载荷已入台账第五节之二：`ShieldProcess` 0x40a、`GetProcedureShieldGlobalCtrl` 0x40d、`EnableModule` 0x40e、`GetModuleState` 0x40f、`SetModuDisplayName` 0x3fa、`DeleteOneProcess` 0x402、`SetProcName` 0x403、`SetGroupIO` 0x416、`Set/GetProcRunParam` 0x41f/0x420、`GetAllProcedureShieldState` 0x450、`GetMultiModuEnableState` 0x451、`SetProcedureIO` 0x456、`SetGroupIOReportMode` 0x48f。
+- **关键结论**：`IMVS_Set/GetProcedureWaitTime` 与 `IMVS_Set/GetProcRunParam` 共用 0x41f/0x420，靠第 3 段标志位区分——4 = NG 停止动作（服务端 `CProcedureMngForSp::SetStopWhenNgState`，写 `[proc+0x2a4]`），8 = 执行等待时间（`SetRunWaitTime`，写 `[proc+0x2a8]`）；标志位非法回 `0xe0000007`。
+- 改动（一次设计、一次构建）：
+  1. 模型与持久化：`SevProcedure` 增 `processWaitTime`，`_IsProcessRunStop` 改 internal 供 backend 读写；`SevSolutionFileStore` 增 `ModuleNode.StopWhenNg/WaitTime`，`SchemaVersion` 3→4（`MinSupportedSchemaVersion` 仍 1，v1–v3 按「不停止/0 ms」读入）。
+  2. seam：`ISevPlatformHostBackend` 新增 7 个契约（NG 停止动作读写、等待时间读写、删流程、流程 IO 确认、组 IO 确认）；`SevPlatformHost` 七个转发（流程不存在统一回 `IMVS_EC_MODULE_PROCEDURE_NOT_FOUND`）；`NativeMethods` 七个 throw 改转发。
+  3. 删除链顺序：`SevProcedure.DeleteSelf` 改为**先 `DeleteOneProcess` 再拆本体**（原顺序先 `Modules.Remove`，seam 只能按已不存在的对象删 → 误报 -536870122）；backend 按方案集合查（不能走 `FindModule`，`RemoveFromAllModules` 已先清扁平索引）。
+  4. IO 两族不另存副本：表本体是对象图 `Inputs`/`Outputs`，seam 只读参数块首字段（`nProcedureId`/`nGroupId`）校验目标存在。
+  5. `IMVS_SetProcName` 仍保留未实现并登记：原厂托管层无调用点，改名走 `VmModule.Name` setter → `SetModuDisplayName`（本方 `SevModule.cs:203-232`）。
+- 构建：`PlatformSDKCS` / `Core` / `Host` 均 0 错误；改动文件 0 新增警告（Host 余 17–28 个既有警告全在 `FeatureMatchUI`）。
+- 未验证：本轮**未启动程序**。人工验收项：①右键「禁用/启用」开关仍可读写（NG 停止动作不再抛）②流程右键「设置超时」可打开、改值保存、重开方案后值仍在 ③删除流程不报错、撤销可恢复 ④含组/流程的方案执行时 IO 变更不再抛 `NotImplementedException`。
+- 未做（登记）：等待时间尚未被本产品执行引擎当超时消费；组子模块三入口（Add/Remove/DeleteGroupModule）命令码未逐字节确认，且 Group 迁移按 AGENTS.md 暂停；`IMVS_SetProcName` 按原厂调用结构保持未实现。
+
 **2026-12-03 C 线（`feature/parallel-dev`）：原生边界入口台账（126 项）+ 迁移方式结论（先取证再批量嵌入）**：
 
 - 起因：上一批 `5fcf2dddb` 的四个入口（`IMVS_EnableModule` 等）是按本方调用方推断实现的，未先反编译原厂；本批按“取证 → 迁移前处理 → 批量嵌入”重做。

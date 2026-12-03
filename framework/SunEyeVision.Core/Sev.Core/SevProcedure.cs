@@ -33,7 +33,20 @@ public class SevProcedure : SevModuleSet, ISevRun, ISevProcedure, ISevModuleSet,
 
 	private bool isInnerModuleSelfRuning = false;
 
-	private bool _IsProcessRunStop = false;
+	/// <summary>
+	/// 流程 NG 停止动作（原厂 <c>IMVS_SetProcRunParam</c> 标志位 4；服务端
+	/// <c>CiMVSWorkJob::ControlSetRunParamByProcId</c> 转 <c>CProcedureMngForSp::SetStopWhenNgState</c>，
+	/// 写流程对象 <c>[proc+0x2a4]</c>）。本产品对象图即状态本体，属性 get/set 仍走平台入口，读写同一字段。
+	/// </summary>
+	internal bool _IsProcessRunStop = false;
+
+	/// <summary>
+	/// 流程执行等待时间（毫秒）。原厂与 NG 停止动作共用 <c>IMVS_SetProcRunParam</c> 命令（0x41f），
+	/// 靠标志位 8 区分，服务端 <c>CProcedureMngForSp::SetRunWaitTime</c> 写 <c>[proc+0x2a8]</c>。
+	/// 原厂客户端不缓存该值（<c>Apps.XmlUI.ParamTab/TimeOutSet.xaml.cs:38/57</c> 每次读写都问平台），
+	/// 本产品没有服务端，故状态落在流程对象上并随方案保存。
+	/// </summary>
+	internal uint processWaitTime;
 
 	internal ImvsSdkDefine.IMVS_REPORT_MODULE_STATUS_INFO_LIST forReceiveStore;
 
@@ -1356,9 +1369,12 @@ public class SevProcedure : SevModuleSet, ISevRun, ISevProcedure, ISevModuleSet,
 		{
 			PreModules[num].NextModules.Remove(this);
 		}
+		// 先让平台按 ID 删流程，再拆本体：原厂服务端删的是自己的记录，客户端对象随后才由客户端移除；
+		// 本产品没有服务端、平台 seam 直接在对象图上按 ID 找流程，若先移除就成了「删不存在的流程」
+		// 并回 -536870122（服务端 CiMVSWorkJob::DeleteOneProcedure 的查不到判据），删除链会失败。
+		ServerSDKManager.serverSDKManager.mProcessManager.DeleteOneProcess(ID);
 		CommonDispose();
 		SevSolution.Instance.Modules.Remove(this);
-		ServerSDKManager.serverSDKManager.mProcessManager.DeleteOneProcess(ID);
 		string displayName = AppLocalizationService.GetLang("Lang_Delet") + ":" + FullName;
 		Ioc.Get<IUnRedoService>()?.Register(new ProcessUnRedoOperation(Delete_Process, Import_Process, new UnRedo_ProcessData
 		{

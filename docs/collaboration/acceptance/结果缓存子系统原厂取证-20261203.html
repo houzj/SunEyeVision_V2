@@ -297,5 +297,70 @@ return lpAddress;</pre>
 <li>必须替换的假实现：<code>IMVS_QueryModuleHistoryResult</code> 返回空表、<code>RefreshRecordResult</code> 的 <code>AppendExecutionHistory</code> 兜底。</li>
 <li>结果项 <code>+0x20</code> / <code>+0x28</code> 两个 int 的映射，可通过 <code>ToProtobuf</code> 字段顺序或实现时按 <code>pInfo</code> 契约对齐，不阻塞。</li>
 </ul>
+
+<h2>10 方法级覆盖表（"不缺不漏"的验收基准）</h2>
+<p>规则：原厂每个方法必须落到三类之一 —— <b>迁</b>（已有迁移件直接复用）、<b>写</b>（语义重写）、<b>替</b>（跨进程实现不适用，但必须有进程内等价物，不能留空）。</p>
+
+<h3>10.1 CModuleRstCache（11）</h3>
+<table>
+<tr><th>原厂方法</th><th>语义</th><th>本方程</th><th>落点 / 等价物</th></tr>
+<tr><td>AddModuleRstCache</td><td>执行完写一条结果</td><td>写</td><td><code>SevModuleResultCache.Add</code></td></tr>
+<tr><td>QueryModuleHistoryResult</td><td>分页查询（不含图像）</td><td>写</td><td><code>SevModuleResultCache.Query</code></td></tr>
+<tr><td>QueryModuleHistoryResultEx</td><td>分页查询（含图像/扩展）</td><td>写</td><td>同上 + 图像项打包</td></tr>
+<tr><td>ClearModuleHistoryResult</td><td>按模块清空</td><td>写</td><td><code>SevModuleResultCache.Clear</code></td></tr>
+<tr><td>SetModuleHistroyRstLimt</td><td>设该模块保留条数</td><td>写</td><td><code>SevModuleResultCache.SetLimit</code>（默认 40，循环 10000）</td></tr>
+<tr><td>GeneratePBResult</td><td>把结果打包成发送单元</td><td>替</td><td>进程内等价物：查询时直接拼 <code>IMVS_QUERY_MODULE_RES_INFO_LIST</code>，无需打包</td></tr>
+<tr><td>ToProtobuf</td><td>序列化为 PB</td><td>替</td><td>同上（单进程无传输层）</td></tr>
+<tr><td>GetSharedMemHeaderSafeBaseAddr</td><td>预占共享内存基址</td><td>替</td><td>进程内不需要；等价物 = 结果缓存本身</td></tr>
+<tr><td>WriteSharedMemCount</td><td>写共享内存计数</td><td>替</td><td>等价物：<code>SevModuleResultCache</code> 内的执行号</td></tr>
+<tr><td>WriteExecuteCountInSharedMemory</td><td>把执行号写给客户端</td><td>替</td><td>等价物：<code>ReportIdle</code> 已带 <code>nExecuteCount</code></td></tr>
+<tr><td>DumpMemoryInfo</td><td>缓存占用诊断</td><td>写</td><td><code>SevModuleResultCache.GetStats</code>（条数/占用）</td></tr>
+</table>
+
+<h3>10.2 CModuleRstDispatcher（12）</h3>
+<table>
+<tr><th>原厂方法</th><th>语义</th><th>本方程</th><th>落点 / 等价物</th></tr>
+<tr><td>GetInstance</td><td>单例</td><td>写</td><td><code>SevResultDispatcher.Instance</code></td></tr>
+<tr><td>Start / Stop</td><td>分发线程启停</td><td>写</td><td>同上</td></tr>
+<tr><td>DoDispatchWork</td><td>单条分发循环</td><td>写</td><td>同上（消费队列）</td></tr>
+<tr><td>DoBatchDispatchWork</td><td>批量分发</td><td>写</td><td>同上</td></tr>
+<tr><td>DispatchModuleRst</td><td>模块结果通道</td><td>写</td><td>触发 <code>ModuleResultCallBackArrived</code></td></tr>
+<tr><td>DispatchProcedureStatus</td><td>流程状态通道</td><td>写</td><td>触发 <code>AsyncWorkStatusCallBack</code></td></tr>
+<tr><td>PromotePriority</td><td>线程提权</td><td>写</td><td>分发线程 <code>AboveNormal</code></td></tr>
+<tr><td>WaitDispatchFinished</td><td>等派发完</td><td>写</td><td>停止时排空队列</td></tr>
+<tr><td>WaitProcedureFree</td><td>等流程释放</td><td>写</td><td>删除/停止流程时等待</td></tr>
+<tr><td>AddPbData2Pack</td><td>把结果加入发送包</td><td>替</td><td>等价物：把托管结果对象入分发队列</td></tr>
+<tr><td>ReportPbResult</td><td>发送 PB 结果</td><td>替</td><td>等价物：队列消费后触发回调</td></tr>
+</table>
+
+<h3>10.3 CSingleModuleRst（10）</h3>
+<table>
+<tr><th>原厂方法</th><th>语义</th><th>本方程</th><th>落点 / 等价物</th></tr>
+<tr><td>GetValue / SetValue</td><td>结果项取值/赋值</td><td>写</td><td><code>SevModuleResultItem</code> 字段读写</td></tr>
+<tr><td>GetPointset / SetPointset</td><td>点集结果</td><td>写</td><td>同上（chunk 类型）</td></tr>
+<tr><td>NewFieldResult / RemoveRstField</td><td>动态结果字段增删</td><td>写</td><td>同上（按 <code>strParamName</code> 增删）</td></tr>
+<tr><td>FillFiledRstPb / FillFiledRstPbForPointset</td><td>填充结果字段到发送项</td><td>替</td><td>等价物：查询时按 <code>IMVS_MODULE_RESULT_INFO_EX_Data</code> 填充</td></tr>
+<tr><td>CreateThenMapShm / SaveImageAsSharedMemory</td><td>共享内存/图像落盘</td><td>替</td><td>等价物：图像结果直接持托管 <code>ImageData</code> 引用</td></tr>
+</table>
+
+<h3>10.4 CModuleRstDispatcher 之外的拓扑类（部分，属 S5）</h3>
+<p><code>CTopoDataMgr</code>(34) 中 <b>增删模块/组/流程、依赖查询、连接维护</b> 已由迁移件承担：
+<code>SevSolution.AddModuleByInfo</code> / <code>SevModuleSet.AddModuleByInfo</code> / <code>PreModules.NextModules</code> / <code>GetNodesDependency</code> 对应物为对象图遍历。
+<b>未覆盖的是循环</b>：<code>AddLoop</code> / <code>AddOneLoopImpl</code> / <code>UpdateLoop</code> / <code>UpdateLoopTopology</code> /
+<code>UpdateLoopRelation</code> / <code>UpdateModule2LoopRelation</code> / <code>InitLoopDefaultParam</code> / <code>GetOutermostLoop</code> /
+<code>FilterLoopOuterHead</code> 共 9 项，全部无本方实现 —— 归入 S5 专项，不在 S1 内假装完成。</p>
+
+<h3>10.5 CModuleParamBindingHandler（12，属 S4）</h3>
+<p><code>ProcessIntBinding</code> / <code>ProcessFloatBinding</code> / <code>ProcessDoubleBinding</code> / <code>ProcessStringBinding</code> /
+<code>ProcessOneParamBinding</code> / <code>ProcessModuleParamBindings</code> / <code>GetBindingInt|Float|Double|String</code> /
+<code>GetIndexFromVariable</code> / <code>SetModuleParam</code> —— 参数绑定的求值器，归入 S4（变量与参数绑定）整块实现，
+与那 7 个 seam 入口同批，避免"入口通了但求值没做"的半截状态。</p>
+
+<h3>10.6 结论</h3>
+<ul>
+<li>S1 范围内 33 个方法（11+12+10）全部有归宿：<b>写 18、替 15（均有进程内等价物）</b>，无一项留空。</li>
+<li>循环 9 项、参数绑定求值 12 项明确划到 S5 / S4，不在 S1 里冒充完成。</li>
+<li>实现完成后的验收方式：按本表逐行核对，而不是"跑通一次就算"。</li>
+</ul>
 </body>
 </html>

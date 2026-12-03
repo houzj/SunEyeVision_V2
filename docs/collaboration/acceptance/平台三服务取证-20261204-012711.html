@@ -84,6 +84,34 @@ pre{background:#f7f7f7;border:1px solid #ddd;padding:10px;overflow-x:auto;font-s
 <div class="note"><strong>结论（已证实）</strong>：客户端与服务端之间的命令负载是 <strong>JSON 文本</strong>。<code>PF_M_MsgDeal</code> 里那个 512 字节下限是<strong>接收缓冲容量下限</strong>（缓冲小于 512 直接 <code>0xe0000012</code>），不是“报文必须 512 字节”。</div>
 <p><span class="tag todo">仍待确认</span> 每条命令的 <code>nCmd</code> 编号与 JSON 键名清单（需按命令逐个取 <code>BuildXxx</code> 函数体）；这决定“能否与原厂客户端互通”。即使不互通，我方取值也会用独立编号，不与原厂冲突。</p>
 
+<h3>1.3 命令名与键名对照表（初版，已证实存在）</h3>
+<p>证据：直接在 <code>PlatformManager.dll</code> 内按偏移提取 ASCII 常量串（<code>0x7E6000</code> 起 0x3000 字节，即 <code>.rdata</code> 的协议字面量区）。日志串 <code>Parse resp json fail, protocol error. nCmd[%d] != nCmdRet[%d]</code> 位于 <code>0x7DCFAE</code>。</p>
+<p><strong>报文骨架</strong>（由字面量与解析函数名共同确认）：</p>
+<pre>请求: { "request": "&lt;命令名&gt;", "nCmd": &lt;数字&gt;, "requestId": …, "procedureId": …, "moduleId": …,
+        "body": { …命令参数… } }
+应答: { "response": "&lt;命令名&gt;", "nCmdRet": &lt;数字&gt;, "nCmd" 必须相等，否则 "protocol error" ,
+        "body": { …结果… } }</pre>
+<table>
+<tr><th>命令名字面量（原厂）</th><th>键名字面量（原厂）</th></tr>
+<tr><td><code>AddProcedureList</code>/<code>CreateProcedureList</code>、<code>AddOneProcedure</code>、<code>UpdateProcedure</code>、<code>DeleteProcedure</code></td><td><code>procedureNum</code>、<code>procedureName</code>、<code>procedureGuid</code>、<code>procedureList</code>、<code>excludeFromAll</code>、<code>interval</code>、<code>stopWhenNG</code>、<code>waitTime</code></td></tr>
+<tr><td><code>AddModule</code>、<code>AddModuleSync</code>、<code>AddOneModuleSync</code>、<code>AddModuleList</code>、<code>UpdateModule</code>、<code>DeleteModule</code></td><td><code>moduleId</code>、<code>moduleName</code>、<code>displayName</code>、<code>moduleXmlPath</code>、<code>algorithmXmlPath</code>、<code>moduleGuid</code>、<code>moduleNum</code>、<code>moduleType</code>、<code>moduleList</code>、<code>hasParentModule</code>、<code>parentModuleType</code>、<code>parentModuleId</code>、<code>enable</code>、<code>uploadRst</code></td></tr>
+<tr><td><code>AddSonModule</code>、<code>RemoveSonModule</code>、<code>AddRelatedModule</code>、<code>ResetRelatedModule</code>、<code>AddLoop</code></td><td><code>group</code>、<code>loop</code>、<code>loopId</code>、<code>node</code></td></tr>
+<tr><td><code>Connect</code>、<code>Disconnect</code>、<code>ConnectMap</code></td><td><code>srcModuleId</code>、<code>dstModuleId</code>、<code>connectNum</code>、<code>connectList</code>、<code>description</code></td></tr>
+<tr><td><code>GetModuleParam</code>、<code>SetModuleParam</code>、<code>SetParameters</code>、<code>GetBinaryDataLen</code></td><td><code>paramNum</code>、<code>paramList</code>、<code>index</code>、<code>name</code>、<code>value</code>、<code>binary</code>、<code>data</code>、<code>block</code></td></tr>
+<tr><td><code>UnSubscribe</code></td><td><code>varNum</code>、<code>moduleId</code></td></tr>
+<tr><td><code>ExportMultiModuleData</code>、<code>ImportMultiModuleData</code>、<code>CheckModuleSet</code>、<code>SetMultiModuUiParam</code></td><td><code>type</code>（"Data type is not shared memory" 日志：大数据走共享内存）</td></tr>
+</table>
+<p><span class="tag ok">已证实</span> 命令以“命令名字符串 + 数字 <code>nCmd</code>”双轨标识；参数在 <code>body</code> 内；大数据（模块/图像）不走 JSON，走共享内存（日志原文 <code>Data type is not shared memory</code>、<code>ParseSharedMemoryPb</code>）。</p>
+<p><span class="tag todo">仍待确认</span> 每个命令名对应的 <code>nCmd</code> 数字（需按 <code>BuildXxx</code> 逐个取常量）；<code>body</code> 内各命令的必填/可选键。</p>
+
+<h3>1.4 实现影响</h3>
+<table>
+<tr><th>结论</th><th>对实现的意义</th></tr>
+<tr><td>报文是 JSON，`nCmd`/`nCmdRet` 对齐校验</td><td>通道层可直接用 JSON 序列化，不需要二进制布局与 protobuf 描述符</td></tr>
+<tr><td>命令名是字符串字面量</td><td>命令表可读、可逐条对照，不需要猜编号</td></tr>
+<tr><td>大数据走共享内存</td><td>与已完成的图像结果通道（命名共享内存）一致，可复用</td></tr>
+<tr><td>命名独立</td><td>命令名与键名<strong>逐字沿用</strong>（属于数据格式，不改）；服务名/进程名/端口/IP 使用我方独立取值</td></tr>
+</table>
 <h2>2 日志服务 MVDLogServer</h2>
 <table>
 <tr><th>项</th><th>值</th><th>证据</th></tr>

@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
+using SunEyeVision.PlatformProtocol;
 using SunEyeVision.PlatformSDKCS;
+using System.Text.Json;
 
 namespace SunEyeVision.PlatformClient;
 
@@ -66,12 +68,24 @@ public sealed class RemotePlatformBackend : ISevPlatformHostBackend
 
 	public bool TryGetProcedureWaitTime(uint processId, out uint waitTime)
 	{
-		throw new NotSupportedException("远程后端尚未实现：TryGetProcedureWaitTime");
+		PlatformResponse response = _client.Send("GetContinueExecuteState", new { procedureId = processId });
+		if (response.Error != 0)
+		{
+			throw new InvalidOperationException("GetContinueExecuteState 失败：" + response.Error + " " + response.Message);
+		}
+		uint parsed = 0u;
+		if (response.Body.HasValue && response.Body.Value.TryGetProperty("waitTime", out JsonElement value))
+		{
+			value.TryGetUInt32(out parsed);
+		}
+		waitTime = parsed;
+		return true;
 	}
 
 	public bool TrySetProcedureWaitTime(uint processId, uint waitTime)
 	{
-		throw new NotSupportedException("远程后端尚未实现：TrySetProcedureWaitTime");
+		PlatformResponse response = _client.Send("SetRunWaitTime", new { procedureId = processId, waitTime });
+		return response.Error == 0;
 	}
 
 	public bool TryGetProcStopOnNg(uint processId, out uint stopAction)
@@ -286,7 +300,22 @@ public sealed class RemotePlatformBackend : ISevPlatformHostBackend
 
 	public bool TryExecuteProcedure(uint processId, out bool isNormal, out uint executeCount)
 	{
-		throw new NotSupportedException("远程后端尚未实现：TryExecuteProcedure");
+		PlatformResponse response = _client.Send("ExecuteOnce", new { procedureId = processId });
+		if (response.Error != 0)
+		{
+			isNormal = false;
+			executeCount = 0u;
+			return false;
+		}
+		JsonElement body = response.Body ?? JsonSerializer.SerializeToElement(new { });
+		isNormal = body.TryGetProperty("isNormal", out JsonElement ok) && ok.ValueKind == JsonValueKind.True;
+		uint parsedCount = 0u;
+		if (body.TryGetProperty("executeCount", out JsonElement count))
+		{
+			count.TryGetUInt32(out parsedCount);
+		}
+		executeCount = parsedCount;
+		return true;
 	}
 
 	public bool TryExecuteModule(uint moduleId)

@@ -19,6 +19,10 @@ internal static class Program
 		string host = args.Length > 1 ? args[1] : "127.0.0.1";
 		int port = args.Length > 2 && int.TryParse(args[2], out int parsed) ? parsed : 6556;
 		using PlatformClient client = new PlatformClient(host, port);
+		if (args.Length > 0 && args[0] == "backend")
+		{
+			return RunBackendTest(client);
+		}
 		List<string> pushes = new List<string>();
 		client.Pushed += response => pushes.Add(response.Response ?? "<null>");
 
@@ -109,6 +113,28 @@ internal static class Program
 			}
 		}
 
+		Console.WriteLine(_failed == 0 ? "ALL PASS" : "FAILED=" + _failed);
+		return _failed == 0 ? 0 : 2;
+	}
+
+	/// <summary>远程后端自检：通过 RemotePlatformBackend 调后端方法，验证“后端方法 → 命令”这条转发链。</summary>
+	private static int RunBackendTest(PlatformClient client)
+	{
+		RemotePlatformBackend backend = new RemotePlatformBackend(client);
+		uint procedureId = ReadUInt(Send(client, "AddOneProcedure", new { procedureName = "RemoteBackend" }), "procedureId");
+		try
+		{
+			Check(procedureId > 0u, "建流程 " + procedureId);
+			Check(backend.TrySetProcedureWaitTime(procedureId, 150u), "TrySetProcedureWaitTime 成功");
+			Check(backend.TryGetProcedureWaitTime(procedureId, out uint waitTime) && waitTime == 150u,
+				"TryGetProcedureWaitTime 回读=" + waitTime);
+			Check(backend.TryExecuteProcedure(procedureId, out bool isNormal, out uint executeCount),
+				"TryExecuteProcedure 成功，isNormal=" + isNormal + " executeCount=" + executeCount);
+		}
+		finally
+		{
+			Send(client, "DeleteProcedure", new { procedureId });
+		}
 		Console.WriteLine(_failed == 0 ? "ALL PASS" : "FAILED=" + _failed);
 		return _failed == 0 ? 0 : 2;
 	}

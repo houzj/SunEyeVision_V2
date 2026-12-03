@@ -1,7 +1,11 @@
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.Runtime.InteropServices;
 using System.Text;
+using System.Threading;
+using System.Threading.Tasks;
+using SunEyeVision.Log;
 
 namespace SunEyeVision.PlatformSDKCS;
 
@@ -675,6 +679,201 @@ internal static class SevPlatformHost
 			nReserved = new uint[3]
 		};
 		CSevObjectBase.RaiseWorkStatus(status);
+	}
+
+	/// <summary>
+	/// 连续运行的一个流程任务。原厂由服务端按固定周期触发，
+	/// 实测周期 94–110ms（起点到起点），停止为「排空当前轮后不再发起」。
+	/// </summary>
+	private sealed class ContinuousRunTask
+	{
+		public readonly CancellationTokenSource Cancellation = new CancellationTokenSource();
+
+		public readonly object Gate = new object();
+
+		public Task Loop;
+
+		public uint IntervalMs;
+	}
+
+	/// <summary>连续运行默认间隔（毫秒）。原厂实测周期约 100ms，可由 IMVS_SetContinousRunInterval 覆盖。</summary>
+	internal const uint DefaultContinuousIntervalMs = 100;
+
+	private static readonly Dictionary<uint, ContinuousRunTask> ContinuousRuns = new Dictionary<uint, ContinuousRunTask>();
+
+	/// <summary>每流程的连续运行间隔配置（未启动时先记下，启动时生效）。</summary>
+	private static readonly Dictionary<uint, uint> ContinuousIntervals = new Dictionary<uint, uint>();
+
+	/// <summary>
+	/// 启动连续运行（原厂 IMVS_ContinousRunStart_V30）。
+	/// 已有任务时只更新间隔，不重复起线程（原厂对重复 start 不报错）。
+	/// </summary>
+	internal static int ContinousRunStart(uint processId, uint intervalMs)
+	{
+		if (SevPlatformHostBackend.Current == null)
+		{
+			return Retryable;
+		}
+		lock (ContinuousRuns)
+		{
+			uint interval = intervalMs;
+			if (interval == 0u && ContinuousIntervals.TryGetValue(processId, out uint configured))
+			{
+				interval = configured;
+			}
+			if (interval == 0u)
+			{
+				interval = DefaultContinuousIntervalMs;
+			}
+			ContinuousIntervals[processId] = interval;
+			if (ContinuousRuns.TryGetValue(processId, out ContinuousRunTask existing))
+			{
+				lock (existing.Gate)
+				{
+					existing.IntervalMs = interval;
+				}
+				return Ok;
+			}
+			ContinuousRunTask run = new ContinuousRunTask
+			{
+				IntervalMs = interval
+			};
+			ContinuousRuns.Add(processId, run);
+			run.Loop = Task.Factory.StartNew(() => ContinuousLoop(processId, run), TaskCreationOptions.LongRunning);
+		}
+		LogHelper.Info($"连续运行开始:流程={processId}");
+		return Ok;
+	}
+
+	/// <summary>连续运行循环：固定周期（起点到起点）执行一轮并上报空闲状态。</summary>
+	private static void ContinuousLoop(uint processId, ContinuousRunTask run)
+	{
+		CancellationToken token = run.Cancellation.Token;
+		while (!token.IsCancellationRequested)
+		{
+			Stopwatch watch = Stopwatch.StartNew();
+			try
+			{
+				ISevPlatformHostBackend backend = SevPlatformHostBackend.Current;
+				if (backend == null)
+				{
+					break;
+				}
+				if (!backend.TryExecuteProcedure(processId, out bool isNormal, out uint executeCount))
+				{
+					// 流程已不存在：结束连续任务，避免空转。
+					break;
+				}
+				ReportIdle(processId, isNormal, executeCount);
+			}
+			catch (Exception ex)
+			{
+				LogHelper.Error($"连续运行异常:流程={processId} {ex.Message}");
+			}
+			watch.Stop();
+			uint interval;
+			lock (run.Gate)
+			{
+				interval = run.IntervalMs;
+			}
+			long remaining = (long)interval - watch.ElapsedMilliseconds;
+			if (remaining > 0L)
+			{
+				token.WaitHandle.WaitOne((int)remaining);
+			}
+		}
+		lock (ContinuousRuns)
+		{
+			ContinuousRuns.Remove(processId);
+		}
+		run.Cancellation.Dispose();
+	}
+
+	/// <summary>
+	/// 停止一个流程的连续运行（原厂 IMVS_StopExecute_V30）。
+	/// 语义：停止发起新一轮，等待当前轮执行完再返回（排空当前轮）。
+	/// <paramref name="waitTime"/> 为原厂 nWaitTime（秒），调用方固定传 3。
+	/// </summary>
+	internal static int StopExecute(uint processId, uint waitTime)
+	{
+		ContinuousRunTask run;
+		lock (ContinuousRuns)
+		{
+			if (!ContinuousRuns.TryGetValue(processId, out run))
+			{
+				return Ok;
+			}
+			ContinuousRuns.Remove(processId);
+		}
+		run.Cancellation.Cancel();
+		int waitMs = (int)(waitTime == 0u ? 3u : Math.Min(waitTime, 60u)) * 1000;
+		try
+		{
+			run.Loop?.Wait(waitMs);
+		}
+		catch (AggregateException)
+		{
+			// 循环内部已记录异常，这里只为等待退出。
+		}
+		LogHelper.Info($"连续运行停止:流程={processId} 等待={waitMs}ms");
+		return Ok;
+	}
+
+	/// <summary>停止全部连续运行（原厂 IMVS_StopExecute 无流程 ID 版本）。</summary>
+	internal static int StopExecuteAll(uint waitTime)
+	{
+		uint[] processIds;
+		lock (ContinuousRuns)
+		{
+			processIds = new uint[ContinuousRuns.Count];
+			ContinuousRuns.Keys.CopyTo(processIds, 0);
+		}
+		foreach (uint processId in processIds)
+		{
+			StopExecute(processId, waitTime);
+		}
+		return Ok;
+	}
+
+	/// <summary>设置连续运行间隔（原厂 IMVS_SetContinousRunInterval_V30）。</summary>
+	internal static int SetContinuousInterval(uint processId, uint intervalMs)
+	{
+		uint interval = intervalMs == 0u ? DefaultContinuousIntervalMs : intervalMs;
+		lock (ContinuousRuns)
+		{
+			ContinuousIntervals[processId] = interval;
+			if (ContinuousRuns.TryGetValue(processId, out ContinuousRunTask run))
+			{
+				lock (run.Gate)
+				{
+					run.IntervalMs = interval;
+				}
+			}
+		}
+		return Ok;
+	}
+
+	/// <summary>读取连续运行间隔（原厂 IMVS_GetProcContinousRunInterval）。</summary>
+	internal static int GetContinuousInterval(uint processId, ref uint intervalMs)
+	{
+		lock (ContinuousRuns)
+		{
+			if (ContinuousRuns.TryGetValue(processId, out ContinuousRunTask run))
+			{
+				lock (run.Gate)
+				{
+					intervalMs = run.IntervalMs;
+				}
+				return Ok;
+			}
+			if (ContinuousIntervals.TryGetValue(processId, out uint configured))
+			{
+				intervalMs = configured;
+				return Ok;
+			}
+		}
+		intervalMs = DefaultContinuousIntervalMs;
+		return Ok;
 	}
 
 	/// <summary>释放平台返回的动态内存：本产品的数据块都由本类在非托管堆分配，统一按 HGlobal 释放。</summary>

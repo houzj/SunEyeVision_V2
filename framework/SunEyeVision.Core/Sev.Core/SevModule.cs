@@ -2998,7 +2998,17 @@ public class SevModule : SevFrameTreeBase, ISevModule, ISevFrameBase, IParent, I
 	/// </summary>
 	protected internal virtual object Export()
 	{
-		ImvsSdkDefine.IMVS_EXPORT_MODULE_DATA_INFO? moduleExportData = ServerSDKManager.serverSDKManager.mModuleManager.GetModuleExportData(ID, Name);
+		ImvsSdkDefine.IMVS_EXPORT_MODULE_DATA_INFO? moduleExportData;
+		try
+		{
+			moduleExportData = ServerSDKManager.serverSDKManager.mModuleManager.GetModuleExportData(ID, Name);
+		}
+		catch (NotImplementedException ex)
+		{
+			// 原生导出入口尚未托管实现（NativeMethods seam）。导出不可用时只跳过撤销登记，不阻断删除等主流程。
+			LogHelper.Error("模块导出入口未实现，本次操作不登记撤销：" + ex.Message);
+			return null;
+		}
 		if (moduleExportData.HasValue)
 		{
 			SevModuleDataInfo sevModuleDataInfo = new SevModuleDataInfo();
@@ -4379,32 +4389,42 @@ public class SevModule : SevFrameTreeBase, ISevModule, ISevFrameBase, IParent, I
 					ID
 				});
 			}
+			LogHelper.Info("【删除诊断·临时】A0 before ClearVarBindResultRelation");
 			ClearVarBindResultRelation(nModuleIDList);
+			LogHelper.Info("【删除诊断·临时】A0b after ClearVarBindResultRelation");
 			object obj = null;
 			if (!IsGlobalModu)
 			{
 				IUnRedoService unRedoService = Ioc.Get<IUnRedoService>();
 				if (unRedoService != null && unRedoService.IsNeedExport())
 				{
+					LogHelper.Info("【删除诊断·临时】A1 before Export");
 					obj = Export();
+					LogHelper.Info("【删除诊断·临时】A2 after Export");
 				}
 			}
 			if (this is SevModuleSet sevModuleSet2)
 			{
 				sevModuleSet2.DeleteInnerModules();
 			}
+			LogHelper.Info("【删除诊断·临时】A3 after DeleteInnerModules");
+			LogHelper.Info($"【删除诊断·临时】A parent={Parent?.GetType().Name ?? "null"}; pre={(PreModules == null ? "null" : PreModules.Count.ToString())}; next={(NextModules == null ? "null" : NextModules.Count.ToString())}");
 			SevModuleSet sevModuleSet3 = Parent as SevModuleSet;
+			LogHelper.Info($"【删除诊断·临时】B set={(sevModuleSet3 == null ? "null" : "ok")}");
 			for (int num = PreModules.Count - 1; num >= 0; num--)
 			{
 				PreModules[num].NextModules.Remove(this);
 			}
 			DeleteModuleParamBind(this, this);
+			LogHelper.Info("【删除诊断·临时】C after DeleteModuleParamBind");
 			if (Params.Data is IUpdateItemRoot)
 			{
 				RegisterSubParamFunc(this);
 			}
 			CommonDispose();
+			LogHelper.Info("【删除诊断·临时】D after CommonDispose");
 			sevModuleSet3.Modules.Remove(this);
+			LogHelper.Info("【删除诊断·临时】E after Modules.Remove");
 			SevSolution.Instance.AllModules.TryRemove(ID, out var _);
 			SevSolution.MarkModified();
 			CloseModuleInterface();
@@ -4424,6 +4444,8 @@ public class SevModule : SevFrameTreeBase, ISevModule, ISevFrameBase, IParent, I
 		}
 		catch (Exception ex)
 		{
+			// 【删除诊断·临时】原始异常（外层只能拿到包装后的信息）
+			LogHelper.Error("【删除诊断·临时】原始异常: " + ex);
 			IsOnDispose = false;
 			throw SevSolution.GetSevException(ex);
 		}
@@ -5521,6 +5543,11 @@ public class SevModule : SevFrameTreeBase, ISevModule, ISevFrameBase, IParent, I
 		if (obj != null)
 		{
 			SevModuleDataInfo sevModuleDataInfo = (obj as SevModule).Export() as SevModuleDataInfo;
+			if (sevModuleDataInfo == null)
+			{
+				// 导出入口不可用时返回 null（见 Export 内说明），此处不做重放，避免空引用。
+				return;
+			}
 			data.strModuleFullName = sevModuleDataInfo.strModuleFullName;
 			data.nDataLen = sevModuleDataInfo.nDataLen;
 			data.nModuleID = sevModuleDataInfo.nModuleID;

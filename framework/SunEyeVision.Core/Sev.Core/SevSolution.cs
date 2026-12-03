@@ -2399,17 +2399,16 @@ public class SevSolution : SevModuleSet, ISevSolution, IChildren, IZoomIndex, IS
 	/// <returns></returns>
 	public static SevCoreException GetSevException(Exception ex)
 	{
-		SevCoreException result = null;
-		while (ex != null)
+		for (Exception current = ex; current != null; current = current.InnerException)
 		{
-			if (ex is SevCoreException)
+			if (current is SevCoreException sevCoreException)
 			{
-				result = (SevCoreException)ex;
-				break;
+				return sevCoreException;
 			}
-			ex = ex.InnerException;
 		}
-		return result;
+		// 原实现找不到 SevCoreException 时返回 null，`throw null` 会变成 NullReferenceException，
+		// 把真实异常（例如未实现的原生入口）掩盖成“空引用”。这里改为保留原始异常。
+		return new SevCoreException(ex ?? new Exception("未知错误"));
 	}
 
 	/// <summary>

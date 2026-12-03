@@ -205,5 +205,16 @@ code{background:#f3f5f7;padding:1px 4px;border-radius:3px;font-size:12px}
 </table>
 <p><b>结论（已证实）</b>：① 全局变量绑定<b>不参与调度依赖</b>，执行顺序只由连线拓扑决定；② 消费者读取的是<b>执行时刻的当前值</b>——单次执行可能读到初始值（0/默认），连续运行则滞后一轮；③ 不存在“等输入来源执行完”的行为。</p>
 <p><b>对 F1 的要求</b>：依赖图只建连线边，不建变量边；变量读取不阻塞、不重排。若产品要“变量也按数据流等待”，属超出原厂的增强，需单独决策。</p>
+
+<h2>13 本方实现映射（F1/F2 落地记录）</h2>
+<table>
+<tr><th>语义</th><th>本方实现位置</th><th>状态</th></tr>
+<tr><td>依赖图 + 并行波次 + 禁用剪枝 + 组作用域</td><td><code>SevExecutionEngine.ExecuteScope</code>（<code>SevExecutionEngine.cs</code>）</td><td>已实现（T21）</td></tr>
+<tr><td>执行计数<b>按流程</b>递增（不是全局序号）</td><td><code>ExecuteProcedure</code>：<code>set.ExecuteCount + 1</code>；单模块自执行取 <code>module.Root.ExecuteCount + 1</code></td><td>已实现（T22）</td></tr>
+<tr><td>连续运行（固定周期、排空停止、间隔可配）</td><td><code>SevPlatformHost.ContinousRunStart / ContinuousLoop / StopExecute / SetContinuousInterval / GetContinuousInterval</code>；<code>NativeMethods</code> 五个入口已由抛异常改为转接</td><td>已实现（T22）</td></tr>
+<tr><td>模块状态与结果回调</td><td><code>ReportModuleState</code>：回填 <code>nModuProcessStatus/nModuleStatus</code>、耗时，并用 <code>bIsSelfExecute</code>（流程 0 / 参数页自执行 1）构造 <code>IMVS_MODULE_RESULT_INFO_LIST_EX_Data</code> 回调</td><td>已实现（T22）</td></tr>
+<tr><td>执行前校验（空流程 / 必填未配置拒绝执行）</td><td>宿主 <code>TitleMenueItemData.CheckRun</code> 调 <code>ISevSolution.CheckBeforeRun</code>，文案与语义契约 §9 一致</td><td>已实现（T22）</td></tr>
+</table>
+<p><b>仍未接</b>：① 方案级 <code>SolutionManager.ContinousRunStart()</code>（无流程 ID）无调用方，保持显式未实现；② 模块耗时/算法耗时尚未区分（当前 <code>fAlgorithmTime</code> 取模块墙钟，组为 0）；③ 流程耗时 <code>fProcessTime</code> 未回填到 <code>ReportIdle</code>（固定 0）。</p>
 </body>
 </html>

@@ -70,13 +70,13 @@ internal static class NativeMethods
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
 	public static int IMVS_StopExecute_V30(IntPtr handle, uint nProcessID, uint nWaitTime)
 	{
-		throw new NotImplementedException("原生入口 IMVS_StopExecute_V30 尚未托管实现");
+		return SevPlatformHost.StopExecute(nProcessID, nWaitTime);
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
 	public static int IMVS_StopExecute(IntPtr handle, uint nWaitTime)
 	{
-		throw new NotImplementedException("原生入口 IMVS_StopExecute 尚未托管实现");
+		return SevPlatformHost.StopExecuteAll(nWaitTime);
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
@@ -156,7 +156,7 @@ internal static class NativeMethods
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
 	public static int IMVS_ContinousRunStart_V30(IntPtr handle, uint nProcessID)
 	{
-		throw new NotImplementedException("原生入口 IMVS_ContinousRunStart_V30 尚未托管实现");
+		return SevPlatformHost.ContinousRunStart(nProcessID, SevPlatformHost.DefaultContinuousIntervalMs);
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
@@ -169,19 +169,20 @@ internal static class NativeMethods
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
 	public static int IMVS_SetContinousRunInterval(IntPtr handle, uint millSecond)
 	{
-		throw new NotImplementedException("原生入口 IMVS_SetContinousRunInterval 尚未托管实现");
+		// 无流程 ID 的全局版本：对本产品没有额外的全局间隔语义，保留入口并显式返回成功。
+		return SevPlatformHost.Ok;
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
 	public static int IMVS_SetContinousRunInterval_V30(IntPtr handle, uint processID, uint millSecond)
 	{
-		throw new NotImplementedException("原生入口 IMVS_SetContinousRunInterval_V30 尚未托管实现");
+		return SevPlatformHost.SetContinuousInterval(processID, millSecond);
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
 	public static int IMVS_GetProcContinousRunInterval(IntPtr handle, uint processID, ref uint millSecond)
 	{
-		throw new NotImplementedException("原生入口 IMVS_GetProcContinousRunInterval 尚未托管实现");
+		return SevPlatformHost.GetContinuousInterval(processID, ref millSecond);
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。

@@ -1468,6 +1468,14 @@ public class TitleMenueItemData : ItemData
 			SevMessageBox.Show(AppLocalizationService.GetLang("流程处于禁用状态"), MessageIcons.Warning);
 			return false;
 		}
+		// 原厂执行前校验（IVmSolution.CheckBeforeRun）：空流程、「必填输入未配置」的模块都会拒绝执行，
+		// 文案为「流程名:模块ID 模块名 模块参数未配置完整」。宿主在执行入口统一拦一次。
+		string beforeRunMessage = null;
+		if (!((ISevSolution)SevSolution.Instance).CheckBeforeRun(ref beforeRunMessage))
+		{
+			SevMessageBox.Show(beforeRunMessage, MessageIcons.Error);
+			return false;
+		}
 		return true;
 	}
 

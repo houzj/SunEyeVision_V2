@@ -25,8 +25,6 @@ namespace SunEyeVision.Core;
 /// </summary>
 internal static class SevExecutionEngine
 {
-	private static uint _executeCount;
-
 	/// <summary>一次执行的共享状态（嵌套作用域共享同一个正常标记）。</summary>
 	private sealed class RunContext
 	{
@@ -58,19 +56,19 @@ internal static class SevExecutionEngine
 			return false;
 		}
 
-		_executeCount++;
+		// 执行计数是「流程内」递增（原厂 nExecuteCount 随流程回传），不是跨流程共享的序号。
+		executeCount = set.ExecuteCount + 1;
 		RunContext context = new RunContext
 		{
-			ExecuteCount = _executeCount
+			ExecuteCount = executeCount
 		};
-		set.ExecuteCount = _executeCount;
-		executeCount = _executeCount;
+		set.ExecuteCount = executeCount;
 
 		Stopwatch total = Stopwatch.StartNew();
 		bool ok = ExecuteScope(set, context);
 		total.Stop();
 		isNormal = context.IsNormal;
-		LogHelper.Info($"流程执行结束:{set.Name}({set.ID}) 耗时={total.Elapsed.TotalMilliseconds:F2}ms 正常={isNormal}");
+		LogHelper.Info($"流程执行结束:{set.Name}({set.ID}) 第{executeCount}次 耗时={total.Elapsed.TotalMilliseconds:F2}ms 正常={isNormal}");
 		return ok;
 	}
 
@@ -164,20 +162,20 @@ internal static class SevExecutionEngine
 				ExecuteScope(group, context);
 				watch.Stop();
 				// 组是容器：模块耗时为子模块聚合，算法耗时为 0。
-				ReportModuleState(module, true, watch.Elapsed.TotalMilliseconds, isGroup: true);
+				ReportModuleState(module, true, watch.Elapsed.TotalMilliseconds, isGroup: true, context.ExecuteCount, isSelfExecute: false);
 			}
 			else
 			{
 				module.ExecuteModule();
 				watch.Stop();
-				ReportModuleState(module, true, watch.Elapsed.TotalMilliseconds, isGroup: false);
+				ReportModuleState(module, true, watch.Elapsed.TotalMilliseconds, isGroup: false, context.ExecuteCount, isSelfExecute: false);
 			}
 			module.RecordExecution();
 		}
 		catch (Exception ex)
 		{
 			watch.Stop();
-			ReportModuleState(module, false, watch.Elapsed.TotalMilliseconds, isGroup: module is SevModuleSet);
+			ReportModuleState(module, false, watch.Elapsed.TotalMilliseconds, isGroup: module is SevModuleSet, context.ExecuteCount, isSelfExecute: false);
 			LogHelper.Error($"模块执行失败:{module.Name}({module.ID}) {ex.Message}\r\n{ex.StackTrace}");
 			// 原厂实测：单模块 NG 不阻断其他分支；StopWhenNG 默认关。
 			context.IsNormal = false;
@@ -205,10 +203,11 @@ internal static class SevExecutionEngine
 	}
 
 	/// <summary>
-	/// 上报模块执行状态（节点状态条 + 模块/算法耗时）。
+	/// 上报模块执行状态（节点状态条 + 模块/算法耗时），并回调模块结果。
 	/// nModuProcessStatus=0 正常结束、nModuleStatus=1 为 OK；失败用 1/0。
+	/// 回调载荷的 bIsSelfExecute：流程执行 0、参数页单模块自执行 1（原厂语义，UI 据此决定是否做渲染交换）。
 	/// </summary>
-	private static void ReportModuleState(SevModule module, bool ok, double milliseconds, bool isGroup)
+	private static void ReportModuleState(SevModule module, bool ok, double milliseconds, bool isGroup, uint executeCount, bool isSelfExecute)
 	{
 		float elapsed = (float)milliseconds;
 		module.SetModuleState(new ImvsSdkDefine.IMVS_REPORT_MODULE_STATUS_INFO
@@ -222,6 +221,21 @@ internal static class SevExecutionEngine
 		});
 		module.PublishFrameworkOutput("ModuStatus", new object[] { ok ? 1 : 0 });
 		module.PublishFrameworkOutput("ModuRunTime", new object[] { elapsed });
+
+		// 原厂由服务端回传结果列表；本产品数据已由模块通过 PublishOutputValue 写入端口，
+		// 这里只回传「状态 + 执行次数」驱动 UI 的缓存交换与结果树刷新，不重复写端口值。
+		ImvsSdkDefine.IMVS_MODULE_RESULT_INFO_LIST_EX_Data payload = new ImvsSdkDefine.IMVS_MODULE_RESULT_INFO_LIST_EX_Data
+		{
+			nModuleID = module.ID,
+			nStatus = ok ? 0u : 1u,
+			nExecuteCount = executeCount,
+			bIsSelfExecute = isSelfExecute ? 1u : 0u,
+			fModuleTime = elapsed,
+			fAlgorithmTime = isGroup ? 0f : elapsed,
+			pInfo = Array.Empty<ImvsSdkDefine.IMVS_MODULE_RESULT_INFO_EX_Data>(),
+			nResultNum = 0
+		};
+		module.OnModuleResultCallBack(payload, executeCount);
 	}
 
 	/// <summary>
@@ -240,28 +254,30 @@ internal static class SevExecutionEngine
 			return false;
 		}
 
-		_executeCount++;
-		module.ExecuteCount = _executeCount;
-		uint executeCount = _executeCount;
+		// 单模块自执行同样按「所属流程」递增，避免与流程执行的计数错位。
+		SevModule root = module.Root;
+		uint executeCount = (root ?? module).ExecuteCount + 1;
+		module.ExecuteCount = executeCount;
+		if (root != null)
+		{
+			root.ExecuteCount = executeCount;
+		}
 		Stopwatch watch = Stopwatch.StartNew();
 		try
 		{
 			module.ExecuteModule();
 			watch.Stop();
-			ReportModuleState(module, true, watch.Elapsed.TotalMilliseconds, isGroup: false);
+			// bIsSelfExecute = 1：UI 只有拿到这个标记才做渲染缓存交换（原厂语义）。
+			ReportModuleState(module, true, watch.Elapsed.TotalMilliseconds, isGroup: false, executeCount, isSelfExecute: true);
 			module.RecordExecution();
 			return true;
 		}
 		catch (Exception ex)
 		{
 			watch.Stop();
-			ReportModuleState(module, false, watch.Elapsed.TotalMilliseconds, isGroup: false);
+			ReportModuleState(module, false, watch.Elapsed.TotalMilliseconds, isGroup: false, executeCount, isSelfExecute: true);
 			LogHelper.Error($"模块执行失败:{module.Name}({module.ID}) {ex.Message} | {ex.StackTrace}");
 			throw;
-		}
-		finally
-		{
-			module.OnModuleResultCallBack(null, executeCount);
 		}
 	}
 

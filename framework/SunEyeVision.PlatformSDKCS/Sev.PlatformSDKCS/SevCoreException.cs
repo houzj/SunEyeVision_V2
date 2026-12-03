@@ -37,6 +37,15 @@ public class SevCoreException : ApplicationException, ISevException
 	}
 
 	/// <summary>
+	/// 由内部异常构造：保留原始异常作为 InnerException，避免真实原因在包装时丢失。
+	/// </summary>
+	public SevCoreException(Exception innerException)
+		: base(innerException?.Message, innerException)
+	{
+		errorMessage = innerException?.Message;
+	}
+
+	/// <summary>
 	/// 复制构造函数 | Constructs a new instance of this class as a deep copy of the given instance
 	/// </summary>
 	public SevCoreException(int errCode, string message)

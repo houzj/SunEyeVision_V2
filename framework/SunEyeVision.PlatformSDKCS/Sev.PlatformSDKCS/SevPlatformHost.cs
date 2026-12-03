@@ -45,6 +45,15 @@ internal static class SevPlatformHost
 	/// <summary>模块启用开关（1=启用、0=禁用），原厂由服务端保存。</summary>
 	private static readonly Dictionary<uint, uint> ModuleEnableFlags = new Dictionary<uint, uint>();
 
+	/// <summary>流程屏蔽开关（1=屏蔽、0=正常），原厂由服务端保存。</summary>
+	private static readonly Dictionary<uint, uint> ProcessShieldFlags = new Dictionary<uint, uint>();
+
+	/// <summary>模块显示名（用于重名校验与查询），原厂由服务端保存。</summary>
+	private static readonly Dictionary<uint, string> ModuleNames = new Dictionary<uint, string>();
+
+	/// <summary>模块所属流程（重名校验范围），随显示名一起记录。</summary>
+	private static readonly Dictionary<uint, uint> ModuleProcesses = new Dictionary<uint, uint>();
+
 	private static readonly Dictionary<uint, string> Processes = new Dictionary<uint, string>();
 
 	private static readonly Dictionary<int, IntPtr> ErrorMessages = new Dictionary<int, IntPtr>();
@@ -87,6 +96,10 @@ internal static class SevPlatformHost
 		{
 			_handle = IntPtr.Zero;
 			Processes.Clear();
+			ProcessShieldFlags.Clear();
+			ModuleEnableFlags.Clear();
+			ModuleNames.Clear();
+			ModuleProcesses.Clear();
 			return Ok;
 		}
 	}
@@ -109,13 +122,113 @@ internal static class SevPlatformHost
 		}
 	}
 
+	/// <summary>
+	/// 删除一个流程（原厂 <c>CiMVSWorkJob::DeleteOneProcedure</c> →
+	/// <c>FilterNodeManagerForSP::SPDeleteProcedure</c> / <c>DeleteOneProcedureMng</c>）。
+	///
+	/// 原厂语义：停掉该流程的运行、删除流程管理器与输出过滤器、通知框架移除流程。
+	/// 对象图与子模块由托管层 <c>SevProcedure.Dispose</c> 负责（RemoveFromAllModules /
+	/// DeleteInnerModules / SevSolution.Modules.Remove 都在调用本方法之前完成），
+	/// 这里只清理平台侧状态：连续运行任务、流程注册表、连续间隔配置。
+	/// </summary>
 	internal static int RemoveProcess(uint processId)
 	{
+		// 先停连续运行（StopExecute 内部有自己的锁，不能放在 SyncRoot 里，避免锁序倒置）。
+		StopExecute(processId, 3u);
 		lock (SyncRoot)
 		{
 			Processes.Remove(processId);
-			return Ok;
 		}
+		lock (ContinuousRuns)
+		{
+			ContinuousIntervals.Remove(processId);
+		}
+		lock (SyncRoot)
+		{
+			ProcessShieldFlags.Remove(processId);
+		}
+		LogHelper.Info($"删除流程:流程={processId}");
+		return Ok;
+	}
+
+	/// <summary>
+	/// 重命名流程（原厂 <c>CProcedureMngForSp::SetProcdureName</c> →
+	/// <c>FilterNodeManagerForSP::SetModuDisplayName</c>）。
+	///
+	/// 原厂错误码（见产品 ErrorCode 码表）：
+	/// <c>0xE0000021</c> 名称不合法、<c>0xE0000327</c> 名称重复、<c>0xE0000316</c> 流程不存在。
+	/// 托管层 <c>SevProcedure.Name</c> 的 setter 先调本方法，失败抛 <c>SevCoreException</c>，
+	/// 因此本地名不会被错误改写。
+	///
+	/// 注意：<c>Processes</c> 由 <c>IMVS_AddOneProcess</c> 填充；方案加载恢复的流程当前不重建该表，
+	/// 所以这里不因「表里没有」就报流程不存在，只做名称合法性与表内重名校验。
+	/// </summary>
+	internal static int SetProcessName(uint processId, string name)
+	{
+		if (string.IsNullOrWhiteSpace(name))
+		{
+			return NameInvalid;
+		}
+		lock (SyncRoot)
+		{
+			foreach (KeyValuePair<uint, string> pair in Processes)
+			{
+				if (pair.Key != processId && string.Equals(pair.Value, name, StringComparison.Ordinal))
+				{
+					return NameDuplicated;
+				}
+			}
+			Processes[processId] = name;
+		}
+		return Ok;
+	}
+
+	/// <summary>0xE0000021 名称不合法。</summary>
+	internal const int NameInvalid = unchecked((int)0xE0000021);
+
+	/// <summary>0xE0000327 名称重复。</summary>
+	internal const int NameDuplicated = unchecked((int)0xE0000327);
+
+	/// <summary>0xE0000316 流程不存在。</summary>
+	internal const int ProcessNotExist = unchecked((int)0xE0000316);
+
+	/// <summary>
+	/// 重命名模块（原厂 <c>CiMVSWorkJob::SetModuleDisplayName</c> →
+	/// <c>FilterNodeManagerForSP::SetModuDisplayName</c>）。
+	///
+	/// 原厂会做重名校验（日志 <c>Module[%d] name[%s] duplicated</c>），因为托管层改名后
+	/// 会按新名字重建连接索引（<c>SourceIndex&lt;name&gt;</c> / <c>TargetIndex&lt;name&gt;</c>），
+	/// 同名会串连接。这里按「同一流程内模块名唯一」校验。
+	/// </summary>
+	internal static int SetModuleDisplayName(uint moduleId, string name)
+	{
+		if (string.IsNullOrWhiteSpace(name))
+		{
+			return NameInvalid;
+		}
+		uint processId = 0u;
+		ISevPlatformHostBackend backend = SevPlatformHostBackend.Current;
+		bool hasProcess = backend != null && backend.TryGetModuleProcessId(moduleId, out processId);
+		lock (SyncRoot)
+		{
+			foreach (KeyValuePair<uint, string> pair in ModuleNames)
+			{
+				if (pair.Key == moduleId || !string.Equals(pair.Value, name, StringComparison.Ordinal))
+				{
+					continue;
+				}
+				if (!hasProcess || !ModuleProcesses.TryGetValue(pair.Key, out uint otherProcess) || otherProcess == processId)
+				{
+					return NameDuplicated;
+				}
+			}
+			ModuleNames[moduleId] = name;
+			if (hasProcess)
+			{
+				ModuleProcesses[moduleId] = processId;
+			}
+		}
+		return Ok;
 	}
 
 	internal static int NextModuleId(out uint moduleId)
@@ -461,9 +574,45 @@ internal static class SevPlatformHost
 	}
 
 	/// <summary>流程屏蔽全局控制标记：本产品暂不支持该开关，返回 0（未屏蔽）。</summary>
-	internal static int GetProcedureShieldGlobalCtrl(ref uint shieldFlag)
+	/// <summary>
+	/// 流程屏蔽/解屏蔽（原厂 <c>IMVS_ShieldProcess</c> →
+	/// <c>CProcedureMngForSp::SetProcShieldGlobalCtrl</c>）。1=屏蔽、0=解除。
+	/// </summary>
+	internal static int ShieldProcess(uint processId, uint shieldFlag)
 	{
-		shieldFlag = 0u;
+		lock (SyncRoot)
+		{
+			ProcessShieldFlags[processId] = shieldFlag;
+		}
+		return Ok;
+	}
+
+	/// <summary>读单个流程的屏蔽状态（原厂 IMVS_GetProcedureShieldGlobalCtrl）。</summary>
+	internal static int GetProcedureShieldGlobalCtrl(uint processId, ref uint shieldFlag)
+	{
+		lock (SyncRoot)
+		{
+			shieldFlag = ProcessShieldFlags.TryGetValue(processId, out uint flag) ? flag : 0u;
+		}
+		return Ok;
+	}
+
+	/// <summary>读全方案是否有被屏蔽的流程（原厂 IMVS_GetAllProcedureShieldState）。</summary>
+	internal static int GetAllProcedureShieldState(ref uint shieldFlag)
+	{
+		lock (SyncRoot)
+		{
+			uint value = 0u;
+			foreach (uint flag in ProcessShieldFlags.Values)
+			{
+				if (flag != 0u)
+				{
+					value = 1u;
+					break;
+				}
+			}
+			shieldFlag = value;
+		}
 		return Ok;
 	}
 

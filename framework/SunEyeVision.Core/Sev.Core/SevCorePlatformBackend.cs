@@ -189,6 +189,18 @@ internal sealed class SevCorePlatformBackend : ISevPlatformHostBackend
 		return SevExecutionEngine.ExecuteSingleModule(moduleId);
 	}
 
+	public bool TryGetModuleProcessId(uint moduleId, out uint processId)
+	{
+		processId = 0u;
+		SevModule module = FindModule(moduleId);
+		if (module == null)
+		{
+			return false;
+		}
+		processId = module.Root?.ID ?? module.ID;
+		return true;
+	}
+
 	/// <summary>
 	/// 方案自动保存开关。原厂该状态存在服务端（设置页 SaveSolTimerEnable 经
 	/// IMVS_Get/SetAutoSaveSolState 读写），本产品没有服务端，改为存在方案对象图上：

@@ -82,6 +82,9 @@ public interface ISevPlatformHostBackend
 	/// <summary>执行单个模块；返回 false 表示对象图里没有该模块。</summary>
 	bool TryExecuteModule(uint moduleId);
 
+	/// <summary>取模块所属流程 ID（重名校验范围）；返回 false 表示对象图里没有该模块。</summary>
+	bool TryGetModuleProcessId(uint moduleId, out uint processId);
+
 	/// <summary>
 	/// 读方案自动保存开关（原厂由服务端保存，1=开启、0=关闭）。
 	/// 返回 false 表示对象图里没有方案。

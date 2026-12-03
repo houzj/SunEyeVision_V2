@@ -1,0 +1,352 @@
+{
+  "$comment": "原厂程序集 → SunEyeVision 的机械改名表。顺序敏感：先长后短，先程序集名再命名空间。新增工具时只补这里，不改脚本。",
+  "version": 1,
+  "replacements": [
+    {
+      "from": "clr-namespace:IMVSContourMatchModuControl;assembly=IMVSContourMatchModuControl",
+      "to": "clr-namespace:SunEyeVision.Tool.ContourMatch.UI;assembly=SunEyeVision.FeatureMatchUI"
+    },
+    {
+      "from": "clr-namespace:IMVSHPFeatureMatchModuControl;assembly=IMVSHPFeatureMatchModuControl",
+      "to": "clr-namespace:SunEyeVision.ModuleControl;assembly=SunEyeVision.FeatureMatchUI"
+    },
+    {
+      "from": "/IMVSContourMatchModuControl;component/",
+      "to": "/SunEyeVision.FeatureMatchUI;component/SevFeatureMatchUI/"
+    },
+    {
+      "from": "/IMVSHPFeatureMatchModuControl;component/",
+      "to": "/SunEyeVision.FeatureMatchUI;component/SevFeatureMatchUI/"
+    },
+    {
+      "from": "namespace IMVSContourMatchModuControl;",
+      "to": "namespace SunEyeVision.Tool.ContourMatch.UI;"
+    },
+    {
+      "from": "namespace IMVSHPFeatureMatchModuControl;",
+      "to": "namespace SunEyeVision.ModuleControl;"
+    },
+    {
+      "from": "namespace VM.ModuleControl.Controls.FeatureMatch;",
+      "to": "namespace SunEyeVision.ModuleControl.Controls.FeatureMatch;"
+    },
+    {
+      "from": "namespace VM.ModuleControl;",
+      "to": "namespace SunEyeVision.ModuleControl;"
+    },
+    {
+      "from": "namespace FeatureMatchCommonControl;",
+      "to": "namespace SunEyeVision.ModuleControl;"
+    },
+    {
+      "from": "namespace Apps.XmlParser.ParamTab;",
+      "to": "namespace SunEyeVision.XmlParser.ParamTab;"
+    },
+    {
+      "from": "using VM.ModuleControl.Controls.FeatureMatch;",
+      "to": "using SunEyeVision.ModuleControl.Controls.FeatureMatch;"
+    },
+    {
+      "from": "using VM.ModuleControl;",
+      "to": "using SunEyeVision.ModuleControl;"
+    },
+    {
+      "from": "using FeatureMatchCommonControl;",
+      "to": "using SunEyeVision.ModuleControl;"
+    },
+    {
+      "from": "using IMVSHPFeatureMatchModuControl;",
+      "to": "using SunEyeVision.ModuleControl;"
+    },
+    {
+      "from": "using IMVSContourMatchModuControl;",
+      "to": "using SunEyeVision.Tool.ContourMatch.UI;"
+    },
+    {
+      "from": "using Hik.Xml;",
+      "to": "using SunEyeVision.Xml;"
+    },
+    {
+      "from": "using Hik.Util.Model;",
+      "to": "using SunEyeVision.Util.Model;"
+    },
+    {
+      "from": "using Hik.Util;",
+      "to": "using SunEyeVision.Util;"
+    },
+    {
+      "from": "using HikPcUI.ImageView;",
+      "to": "using SunEyeVision.PcUi.ImageView;"
+    },
+    {
+      "from": "using HikPcUI.Commom;",
+      "to": "using SunEyeVision.PcUi.Commom;"
+    },
+    {
+      "from": "using HikPcUI.Controls;",
+      "to": "using SunEyeVision.PcUi.Controls;"
+    },
+    {
+      "from": "using HikPcUI.ListView;",
+      "to": "using SunEyeVision.PcUi.ListView;"
+    },
+    {
+      "from": "using HikExternalCall.Common;",
+      "to": "using SunEyeVision.ExternalCall.Common;"
+    },
+    {
+      "from": "using VM.Controls;",
+      "to": "using SunEyeVision.Controls;"
+    },
+    {
+      "from": "using VMControls.WPF;",
+      "to": "using SunEyeVision.Controls.Wpf;"
+    },
+    {
+      "from": "using VMControls.BaseInterface;",
+      "to": "using SunEyeVision.Controls.BaseInterface;"
+    },
+    {
+      "from": "using VMControls.Interface;",
+      "to": "using SunEyeVision.Controls.Interface;"
+    },
+    {
+      "from": "using VMControls.RenderInterface;",
+      "to": "using SunEyeVision.Controls.RenderInterface;"
+    },
+    {
+      "from": "using VMBaseControls.Base.ImageView;",
+      "to": "using SunEyeVision.BaseControls.Base.ImageView;"
+    },
+    {
+      "from": "using VMBaseControls;",
+      "to": "using SunEyeVision.BaseControls;"
+    },
+    {
+      "from": "using VM.Utility.SingleInstance;",
+      "to": "using SunEyeVision.Utility.SingleInstance;"
+    },
+    {
+      "from": "using VM.Utility;",
+      "to": "using SunEyeVision.Utility;"
+    },
+    {
+      "from": "using VM.PlatformSDKCS;",
+      "to": "using SunEyeVision.PlatformSDKCS;"
+    },
+    {
+      "from": "using Apps.XmlParser;",
+      "to": "using SunEyeVision.XmlParser;"
+    },
+    {
+      "from": "using Apps.XmlParser.ParamTab;",
+      "to": "using SunEyeVision.XmlParser.ParamTab;"
+    },
+    {
+      "from": "using Apps.Localization;",
+      "to": "using SunEyeVision.Localization;"
+    },
+    {
+      "from": "using Apps.Log;",
+      "to": "using SunEyeVision.Log;"
+    },
+    {
+      "from": "using Apps.Data.ShapeDefine;",
+      "to": "using SunEyeVision.Data.ShapeDefine;"
+    },
+    {
+      "from": "using Apps.Data;",
+      "to": "using SunEyeVision.Data;"
+    },
+    {
+      "from": "using Apps.BaseData;",
+      "to": "using SunEyeVision.BaseData;"
+    },
+    {
+      "from": "using Apps.Interface;",
+      "to": "using SunEyeVision.AppInterface;"
+    },
+    {
+      "from": "using Apps.ErrorCode;",
+      "to": "using SunEyeVision.ErrorCode;"
+    },
+    {
+      "from": "using Apps.ColorFun;",
+      "to": "using SunEyeVision.ColorTheme;"
+    },
+    {
+      "from": "using Apps.UIHelper.Extern;",
+      "to": "using SunEyeVision.UIHelper.Extern;"
+    },
+    {
+      "from": "clr-namespace:HikPcUI.ImageView;assembly=VM.PcUI",
+      "to": "clr-namespace:SunEyeVision.PcUi.ImageView;assembly=SunEyeVision.PcUi"
+    },
+    {
+      "from": "clr-namespace:HikPcUI.Commom;assembly=VM.PcUI",
+      "to": "clr-namespace:SunEyeVision.PcUi.Commom;assembly=SunEyeVision.PcUi"
+    },
+    {
+      "from": "clr-namespace:HikPcUI.Controls;assembly=VM.PcUI",
+      "to": "clr-namespace:SunEyeVision.PcUi.Controls;assembly=SunEyeVision.PcUi"
+    },
+    {
+      "from": "clr-namespace:HikPcUI.ListView;assembly=VM.PcUI",
+      "to": "clr-namespace:SunEyeVision.PcUi.ListView;assembly=SunEyeVision.PcUi"
+    },
+    {
+      "from": "clr-namespace:VM.ModuleControl;assembly=VM.ModuleControl",
+      "to": "clr-namespace:SunEyeVision.ModuleControl;assembly=SunEyeVision.FeatureMatchUI"
+    },
+    {
+      "from": "clr-namespace:VM.Controls;assembly=VM.Controls",
+      "to": "clr-namespace:SunEyeVision.Controls;assembly=SunEyeVision.Controls"
+    },
+    {
+      "from": "clr-namespace:VMControls.WPF;assembly=VMControls.WPF",
+      "to": "clr-namespace:SunEyeVision.Controls.Wpf;assembly=SunEyeVision.Controls.Wpf"
+    },
+    {
+      "from": "clr-namespace:VMBaseControls.Base.ImageView.ROI;assembly=VMBaseControls",
+      "to": "clr-namespace:SunEyeVision.BaseControls.Base.ImageView.ROI;assembly=SunEyeVision.BaseControls"
+    },
+    {
+      "from": "clr-namespace:VMBaseControls.Base.ImageView;assembly=VMBaseControls",
+      "to": "clr-namespace:SunEyeVision.BaseControls.Base.ImageView;assembly=SunEyeVision.BaseControls"
+    },
+    {
+      "from": "clr-namespace:VMBaseControls;assembly=VMBaseControls",
+      "to": "clr-namespace:SunEyeVision.BaseControls;assembly=SunEyeVision.BaseControls"
+    },
+    {
+      "from": "clr-namespace:Apps.Localization;assembly=Apps.Localization",
+      "to": "clr-namespace:SunEyeVision.Localization;assembly=SunEyeVision.Localization"
+    },
+    {
+      "from": "clr-namespace:Apps.ColorFun;assembly=Apps.ColorFun",
+      "to": "clr-namespace:SunEyeVision.ColorTheme;assembly=SunEyeVision.ColorTheme"
+    },
+    {
+      "from": "clr-namespace:Apps.PcUI.Controls;assembly=Apps.PcUI",
+      "to": "clr-namespace:SunEyeVision.PcUi.App.Controls;assembly=SunEyeVision.PcUi.App"
+    },
+    {
+      "from": "/Apps.Style;component/",
+      "to": "/SunEyeVision.Style;component/"
+    },
+    {
+      "from": "/Apps.XmlUI;component/",
+      "to": "/SunEyeVision.XmlUi;component/"
+    },
+    {
+      "from": "clr-namespace:System.Windows.Interactivity;assembly=System.Windows.Interactivity",
+      "to": "clr-namespace:Microsoft.Xaml.Behaviors;assembly=Microsoft.Xaml.Behaviors"
+    },
+    {
+      "from": "http://schemas.microsoft.com/expression/2010/interactivity",
+      "to": "http://schemas.microsoft.com/xaml/behaviors"
+    },
+    {
+      "from": "clr-namespace:Microsoft.Expression.Interactivity.Core;assembly=Microsoft.Expression.Interactions",
+      "to": "clr-namespace:Microsoft.Xaml.Behaviors.Core;assembly=Microsoft.Xaml.Behaviors"
+    },
+    {
+      "from": "assembly=Microsoft.Expression.Interactions",
+      "to": "assembly=Microsoft.Xaml.Behaviors"
+    },
+    {
+      "from": "HikTextBox",
+      "to": "SevTextBox"
+    },
+    {
+      "from": "HikCoverCircleRoiParameter",
+      "to": "SevCoverCircleRoiParameter"
+    },
+    {
+      "from": "HikCoverHollowRoiParameter",
+      "to": "SevCoverHollowRoiParameter"
+    },
+    {
+      "from": "HikCoverLineRoiParameter",
+      "to": "SevCoverLineRoiParameter"
+    },
+    {
+      "from": "HikCoverRoiParameter",
+      "to": "SevCoverRoiParameter"
+    },
+    {
+      "from": "HikCruciformRoiParameter",
+      "to": "SevCruciformRoiParameter"
+    },
+    {
+      "from": "HikEllipseRoiParameter",
+      "to": "SevEllipseRoiParameter"
+    },
+    {
+      "from": "HikMultiLineRoiParameter",
+      "to": "SevMultiLineRoiParameter"
+    },
+    {
+      "from": "HikPolygonRoiParameter",
+      "to": "SevPolygonRoiParameter"
+    },
+    {
+      "from": "HikMessageBox",
+      "to": "SevMessageBox"
+    },
+    {
+      "from": "HikImageView",
+      "to": "SevImageView"
+    },
+    {
+      "from": "VmException",
+      "to": "SevCoreException"
+    },
+    {
+      "from": "IVmModuleSet",
+      "to": "ISevModuleSet"
+    },
+    {
+      "from": "IVmModule",
+      "to": "ISevModule"
+    },
+    {
+      "from": "IVMRun",
+      "to": "ISevRun"
+    },
+    {
+      "from": "VmModule",
+      "to": "SevModule"
+    },
+    {
+      "from": "clr-namespace:VMControls.RenderInterface;assembly=VMControls.RenderInterface",
+      "to": "clr-namespace:SunEyeVision.Controls.RenderInterface;assembly=SunEyeVision.Controls.RenderInterface"
+    },
+    {
+      "from": "clr-namespace:VMControls.BaseInterface;assembly=VMControls.BaseInterface",
+      "to": "clr-namespace:SunEyeVision.Controls.BaseInterface;assembly=SunEyeVision.Controls.BaseInterface"
+    },
+    {
+      "from": "clr-namespace:VMControls.Interface;assembly=VMControls.Interface",
+      "to": "clr-namespace:SunEyeVision.Controls.Interface;assembly=SunEyeVision.Controls.Interface"
+    }
+  ],
+  "suspectTokens": [
+    "VisionMaster",
+    "HikPui",
+    "HikPcUI",
+    "Hikp",
+    "VMControls",
+    "VMBaseControls",
+    "VM.ModuleControl",
+    "Apps.XmlParser",
+    "Apps.Localization",
+    "Apps.Style",
+    "Hik.Xml",
+    "PatCreateCSharp"
+  ],
+  "legacyDataContracts": [
+    "Apps.XmlParser.ParamTab.HPPyramidFeaturepatMatchDialogData",
+    "Apps.XmlParser.ParamTab.HPFeaturepatMatchDialogData"
+  ]
+}

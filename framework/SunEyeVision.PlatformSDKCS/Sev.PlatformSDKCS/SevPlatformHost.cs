@@ -974,7 +974,50 @@ internal static class SevPlatformHost
 		{
 			return ParamNotExist;
 		}
-		int count = values.Count;
+		return PackUiParamList(values, ref paramInfoList);
+	}
+
+	/// <summary>
+	/// 按模块列表与参数名查询界面参数（原厂 <c>IMVS_FuzzyQueryUIParamValue</c>）。
+	/// <paramref name="fuzzy"/> 为 true 时按包含匹配，否则按名称相等匹配。
+	/// </summary>
+	internal static int FuzzyQueryUIParamValue(ref ImvsSdkDefine.IMVS_MODULE_ID_LIST moduleIds,
+		string paramName, bool fuzzy, ref IntPtr paramInfoList)
+	{
+		paramInfoList = IntPtr.Zero;
+		ISevPlatformHostBackend backend = SevPlatformHostBackend.Current;
+		if (backend == null)
+		{
+			return Retryable;
+		}
+		List<KeyValuePair<string, byte[]>> matched = new List<KeyValuePair<string, byte[]>>();
+		int count = Math.Max(moduleIds.nNum, 0);
+		for (int i = 0; i < count && i < 2064; i++)
+		{
+			IList<KeyValuePair<string, byte[]>> values = backend.GetUiParams(moduleIds.anModuleId[i]);
+			if (values == null)
+			{
+				continue;
+			}
+			foreach (KeyValuePair<string, byte[]> pair in values)
+			{
+				bool hit = fuzzy
+					? pair.Key.IndexOf(paramName ?? string.Empty, StringComparison.OrdinalIgnoreCase) >= 0
+					: string.Equals(pair.Key, paramName, StringComparison.OrdinalIgnoreCase);
+				if (hit)
+				{
+					matched.Add(pair);
+				}
+			}
+		}
+		return PackUiParamList(matched, ref paramInfoList);
+	}
+
+	/// <summary>界面参数列表整块打包：header + 项数组 + 数据区同块，调用方只释放顶层指针。</summary>
+	private static int PackUiParamList(IList<KeyValuePair<string, byte[]>> values, ref IntPtr paramInfoList)
+	{
+		paramInfoList = IntPtr.Zero;
+		int count = values?.Count ?? 0;
 		int headerSize = Marshal.SizeOf<ImvsSdkDefine.IMVS_UI_OBJECT_PARAM_INFO_LIST_Ex>();
 		int itemSize = Marshal.SizeOf<ImvsSdkDefine.IMVS_UI_OBJECT_PARAM_INFO_Ex>();
 		int dataTotal = 0;

@@ -1257,7 +1257,8 @@ internal static class NativeMethods
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
 	public static int IMVS_FuzzyQueryUIParamValue(IntPtr handle, ref ImvsSdkDefine.IMVS_MODULE_ID_LIST pastModuleId, [MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "SunEyeVision.PlatformSDKCS.UTF8Marshaler")] string strParamName, bool bIsFuzzyQuery, ref IntPtr pUiParamInfoList)
 	{
-		throw new NotImplementedException("原生入口 IMVS_FuzzyQueryUIParamValue 尚未托管实现");
+		// 在给定模块范围内按参数名查询界面参数；结构同 GetUIParamValueByObject，整块分配。
+		return SevPlatformHost.FuzzyQueryUIParamValue(ref pastModuleId, strParamName, bIsFuzzyQuery, ref pUiParamInfoList);
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。

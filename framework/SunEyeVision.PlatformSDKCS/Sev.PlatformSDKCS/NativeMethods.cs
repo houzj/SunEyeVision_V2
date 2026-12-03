@@ -536,7 +536,15 @@ internal static class NativeMethods
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
 	public static int IMVS_CopyModuleParam(IntPtr handle, uint nSrcModuleId, uint nDstModuleId)
 	{
-		throw new NotImplementedException("原生入口 IMVS_CopyModuleParam 尚未托管实现");
+				// 全部参数：运行参数 + 二进制参数 + 界面参数。
+		ISevPlatformHostBackend backend = SevPlatformHostBackend.Current;
+		if (backend == null)
+		{
+		    return SevPlatformHost.Retryable;
+		}
+		return backend.TryCopyModuleParams(nSrcModuleId, nDstModuleId, algorithmOnly: false)
+		    ? SevPlatformHost.Ok
+		    : SevPlatformHost.ParamNotExist;
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
@@ -628,13 +636,27 @@ internal static class NativeMethods
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
 	public static int IMVS_CopyModuleAlgParam(IntPtr handle, uint nSrcModuID, uint nDstModuID)
 	{
-		throw new NotImplementedException("原生入口 IMVS_CopyModuleAlgParam 尚未托管实现");
+				// 只复制算法参数（运行参数），不动二进制与界面参数。
+		ISevPlatformHostBackend backend = SevPlatformHostBackend.Current;
+		if (backend == null)
+		{
+		    return SevPlatformHost.Retryable;
+		}
+		return backend.TryCopyModuleParams(nSrcModuID, nDstModuID, algorithmOnly: true)
+		    ? SevPlatformHost.Ok
+		    : SevPlatformHost.ParamNotExist;
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
 	public static int IMVS_SetDefaultParamList(IntPtr handle, uint nModuleID)
 	{
-		throw new NotImplementedException("原生入口 IMVS_SetDefaultParamList 尚未托管实现");
+		// 清用户覆盖层即恢复默认；不调用 SevModule.ResetParam()，那条路径会回调本入口形成递归。
+		ISevPlatformHostBackend backend = SevPlatformHostBackend.Current;
+		if (backend == null)
+		{
+		    return SevPlatformHost.Retryable;
+		}
+		return backend.TryResetModuleParams(nModuleID) ? SevPlatformHost.Ok : SevPlatformHost.ParamNotExist;
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。

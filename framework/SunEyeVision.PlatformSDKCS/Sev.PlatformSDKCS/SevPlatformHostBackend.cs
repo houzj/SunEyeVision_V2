@@ -133,6 +133,18 @@ public interface ISevPlatformHostBackend
 	/// <summary>修改模块输入端口名（原厂 <c>IMVS_ModifyModuleSubInputName</c>）。</summary>
 	bool TryRenameModuleInput(uint moduleId, string oldName, string newName);
 
+	/// <summary>
+	/// 复制模块参数（原厂 <c>IMVS_CopyModuleParam</c> / <c>IMVS_CopyModuleAlgParam</c>）。
+	/// <paramref name="algorithmOnly"/> = true 只复制运行参数（算法参数），否则连二进制与界面参数一起复制。
+	/// </summary>
+	bool TryCopyModuleParams(uint sourceId, uint destId, bool algorithmOnly);
+
+	/// <summary>
+	/// 恢复模块默认参数（原厂 <c>IMVS_SetDefaultParamList</c>）。
+	/// 只清掉用户覆盖层（运行/二进制/界面参数表），默认值仍由模块自身 XML 声明提供。
+	/// </summary>
+	bool TryResetModuleParams(uint moduleId);
+
 	/// <summary>写组 IO 上报模式（原厂 <c>IMVS_SetGroupIOReportMode</c>）。</summary>
 	bool TrySetGroupIoReportMode(uint groupId, uint mode);
 

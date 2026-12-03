@@ -384,6 +384,57 @@ internal sealed class SevCorePlatformBackend : ISevPlatformHostBackend
 		return true;
 	}
 
+	/// <summary>复制模块参数（原厂 IMVS_CopyModuleParam / CopyModuleAlgParam）。</summary>
+	public bool TryCopyModuleParams(uint sourceId, uint destId, bool algorithmOnly)
+	{
+		SevSolution solution = SevSolution.Instance;
+		if (solution?.AllModules == null || sourceId == destId)
+		{
+			return false;
+		}
+		if (!solution.AllModules.TryGetValue(sourceId, out SevModule source) || source == null)
+		{
+			return false;
+		}
+		if (!solution.AllModules.TryGetValue(destId, out SevModule dest) || dest == null)
+		{
+			return false;
+		}
+		foreach (KeyValuePair<string, string> pair in source.ParamValues)
+		{
+			dest.ParamValues[pair.Key] = pair.Value;
+		}
+		if (!algorithmOnly)
+		{
+			foreach (KeyValuePair<string, byte[]> pair in source.ParamBinary)
+			{
+				dest.ParamBinary[pair.Key] = pair.Value == null ? null : (byte[])pair.Value.Clone();
+			}
+			foreach (KeyValuePair<string, byte[]> pair in source.UIParams)
+			{
+				dest.UIParams[pair.Key] = pair.Value == null ? null : (byte[])pair.Value.Clone();
+			}
+		}
+		SevSolution.MarkModified();
+		return true;
+	}
+
+	/// <summary>恢复模块默认参数（原厂 IMVS_SetDefaultParamList）：清用户覆盖层，默认值仍来自模块 XML。</summary>
+	public bool TryResetModuleParams(uint moduleId)
+	{
+		SevSolution solution = SevSolution.Instance;
+		if (solution?.AllModules == null || !solution.AllModules.TryGetValue(moduleId, out SevModule module) || module == null)
+		{
+			return false;
+		}
+		// 不能调 SevModule.ResetParam()：它的实现正是回调本 seam，直接调用会递归。
+		module.ParamValues.Clear();
+		module.ParamBinary.Clear();
+		module.UIParams.Clear();
+		SevSolution.MarkModified();
+		return true;
+	}
+
 	/// <summary>登记流程的自定义 IO 声明（原厂 IMVS_SetProcedureIO）。</summary>
 	public bool TrySetProcedureIo(uint procedureId, string[] inputNames, string[] outputNames)
 	{

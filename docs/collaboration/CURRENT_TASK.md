@@ -1,12 +1,13 @@
 > 任务清单已于 2026-12-01 重整到 [`TASK_BOARD.md`](TASK_BOARD.md)：本文件只保留当前批次摘要，完整任务（含编号、依赖、验收口径）在任务板维护。
 
-**2026-12-03 分工：工具模板主线（本对话）vs 菜单栏/工具栏能力迁移线（详见 `docs/collaboration/handoff/2026/12/交接-工具模板主线与菜单工具栏线分工-20261203-131550.md`）**：
+**2026-12-03 三线分工：A 工具模板主线（本对话）/ B 工具模板二线 / C 菜单栏工具栏线（详见 `docs/collaboration/handoff/2026/12/交接-工具模板主线与菜单工具栏线分工-20261203-131550.md`）**：
 
-- 基线 `7318b509c`；两线各自分支，**每条分支构建通过即交付，不自行启动程序**（实机验收由用户统一安排）
-- 本线范围：`tools/**`、`modules/**`、`controls/SunEyeVision.FeatureMatchUI/**`、`utilities/migrate/**`、`.codebuddy/skills/视觉工具构建/**`；另一线范围：`host/SunEyeVision.Host/AppMainWindow/**`、`host/SunEyeVision.HostShell/Main.AppMainWindow/**`、`host/SunEyeVision.Host/resources/ToolBar/**`
+- 基线 `7318b509c`；三线各自分支，**每条分支构建通过即交付，不自行启动程序**（实机验收由用户统一安排）
+- A 线（本对话，`main`）：技能与规范资产 + 图像处理（二值化）、测量（线-线）、匹配（轮廓匹配已通）；范围 `tools/**`、`modules/**`、`controls/SunEyeVision.FeatureMatchUI/**`、`utilities/migrate/**`、`.codebuddy/skills/视觉工具构建/**`
+- B 线（`refactor/layer-restructure`）：卡尺查找（直线查找）、区域/Blob（Blob 分析）、颜色（颜色抽取）、分割组合（图像分割）；技能目录只读，回填走交接单 §9
+- C 线（`feature/parallel-dev`）：菜单栏/工具栏实际能力迁移，范围 `host/SunEyeVision.Host/AppMainWindow/**`、`host/SunEyeVision.HostShell/Main.AppMainWindow/**`、`host/SunEyeVision.Host/resources/ToolBar/**`
 - 技能《视觉工具构建》已按当前实现全量重写（旧 `ToolDebugControlBase`/`ParamValue<T>`/`src/Plugin.Wpf` 契约 7 份参考删除）：新增事实源 `references/00-tool-anatomy.md`（五件套 + 真实契约带行号）、通用参考 01–06、**07 框架共享能力地图**（执行/端口/参数/ROI/持久化/重做/日志/错误码/多语言 + 实现状态）、**08 错误台账**（证据/构建/执行/算法/协作五段，症状→根因→一次性查法）、分类卡 `references/categories/`（7 类）、自我迭代协议 `09-evolution.md`（含成熟度指标）、代码模板 `templates/`
 - 验收改为四级：**L0 开工前预检**（错误台账 + L0 清单 + 框架能力）→ L1 构建（分支闭口）→ L2 静态一致性 → L3 用户统一安排的实机；同一坑第二次出现固化为检查项，第三次改为脚本/硬门槛
-- 代表工具顺序：二值化 → 直线查找 → 线-线测量 → Blob 分析 → 颜色抽取 → 图像分割；匹配类以已落地的轮廓匹配为样板
 - 未验证：技能为静态取证（原厂模块目录 + 当前代码），L3 实机未做；分类卡"待回填"项随代表工具迁移补齐
 
 

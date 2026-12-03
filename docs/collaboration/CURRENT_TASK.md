@@ -1,5 +1,19 @@
 > 任务清单已于 2026-12-01 重整到 [`TASK_BOARD.md`](TASK_BOARD.md)：本文件只保留当前批次摘要，完整任务（含编号、依赖、验收口径）在任务板维护。
 
+**2026-12-03 C 线（`feature/parallel-dev`）：全局变量窗口生态链取证 + 内置全局变量模块批 1–4**：
+
+- 证据与方案：`docs/collaboration/acceptance/全局变量窗口-原厂证据与批量迁移方案-20261203-154425.html`（E1–E22；原生 `GlobalVariableModule.dll` sha256 `e2997c67…c6c5a`，Ghidra 12.1.4；托管原件 `docs/07-工具逆向/decompiled/Managed/GlobalVariableModuleCs/GlobalVariableModuleCs.decompiled.cs`）。
+- 根因（已证实）：本产品没有 `GlobalVariableModuleCs.dll` 插件包，也没有解释参数命令的服务端 → 「全局变量」菜单点开只得到 `Assembly.LoadFile` 异常日志；`ParameterManager` 的二进制写只落库不解释，导致 `AddVar`/`ModifyVar`/`GlobalValueImport` 无人处理。
+- 改动（4 批，均构建通过）：
+  1. 框架接缝：`SevModule` 新增 `OnParamChanged/OnBinaryParamChanged` 虚方法与 `NotifyParamChanged/NotifyBinaryParamChanged`；`SevCorePlatformBackend.SetBinaryParam` 落库后通知模块（与 :145 字符串通道对称）。
+  2. 模块本体：新增 `framework/SunEyeVision.XmlParser/Apps.XmlParser.Variable/SevGlobalVariableModule.cs`（`SevModule, IVarModule`，ID 13000，`IsGlobalModu=>true`，九类写命令 + 派生参数回写 + 值发布/上报）与 `SevGlobalVariableFile.cs`（`.gvar` 读写，非法内容直接报错）。放在 XmlParser 而非 Core：它要用同程序集的 `VariableManager`/`GlobalVarHelper`，而 XmlParser 反向依赖 Core。
+  3. 工厂与持久化：`SevModuleSet.CreateModuleToolRe` 增 `GlobalVariableModule` 内置分支（经 `ActivatorWrap` 按公开类型名创建，`XmlParser` 已在 `myLibs/Librarys.Config`）；`SevSolution` 增 `GetOrCreateGlobalVariableModule()`（ID 13000 / `nModuleType=25`，创建后 `InitGlobalIo`）；`SevSolutionFileStore` 增 `GlobalModules` 分区、`SchemaVersion` 1→2（`MinSupportedSchemaVersion=1`，旧方案按「无全局模块」读入）。
+  4. 宿主接线：`TitleMenueItemData.GlobalVariable`、`ToolControl.GlobalVariable` 改走统一创建入口，不再 `Assembly.LoadFile`。
+- 决策：`host/SunEyeVision.Host/ModulePathGenerate.txt:76` **保留**（删掉后 `LoadModuleDLL` 会去枚举 `Module(sp)\x64`，该目录在本树部署中不存在 → `DirectoryNotFoundException`；保留则直接走 `File.Exists` 判空后落内置分支）。
+- 构建：`dotnet build framework/SunEyeVision.Core/... --no-restore` → 0 错误；`framework/SunEyeVision.XmlParser/...` → 0 错误；`host/SunEyeVision.Host/...` → 0 错误（28 个既有警告）；`dotnet build SunEyeVision.slnx -c Release`（含还原）→ 0 错误（4 个既有 NU1701）。
+- 未做（如实登记，不记作已完成）：流程/组局部变量模块（`AddOrGetLocalVariableModule` 依赖 `IMVS_AddContainerRelateModule`，本树仍返回 `-536870142`，方法返回 null）；`IMVS_GetAllGlobalModule`/`IMVS_GetModuleListByType`/`IMVS_SetVarReportState` 仍为未实现；组合变量 SubIOInfo 建立路径、变量条数上限数值、`AddVar` 错误码顺序为未确认项（实现按严格校验+报错，不静默兜底）。
+- 未验证：本轮**未启动程序**。人工验收项 A1 打开窗口 / A2 增改变量 / A3 改名改类型排序 / A4 删除变量与分组 / A5 保存重开 / A9 其它工具绑定变量——全部待用户人工验收；A10 构建已验。
+
 **2026-12-03 C 线（`feature/parallel-dev`）：运行入口接线 + 图像源自动切换对齐（跨线改动已登记，用户裁定不算越界）**：
 
 - 批 1 运行入口（framework + host，用户已实机确认可点可运行）：

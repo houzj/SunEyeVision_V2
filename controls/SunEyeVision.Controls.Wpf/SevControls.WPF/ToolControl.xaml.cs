@@ -602,21 +602,26 @@ public partial class ToolControl : UserControl, IDisposable, IComponentConnector
 	{
 		try
 		{
-			OpenGlobalModule("module(sp)\\x64\\Global\\GlobalVariableModule\\GlobalVariableModuleCs.dll", 13000, (object module) =>
+			// 原厂由 module(sp)\x64\Global\GlobalVariableModule\GlobalVariableModuleCs.dll 创建 ID 13000 的全局变量模块
+			// （本方法原实现 OpenGlobalModule("...GlobalVariableModuleCs.dll", 13000, ...) 即该入口）；
+			// 本产品不带该插件包，改由 Core 的同一创建入口提供内置实现，窗口只负责组装。
+			SevModule module = SevSolution.Instance.GetOrCreateGlobalVariableModule();
+			GlobalVariableDialog globalVariableDialog = new GlobalVariableDialog
 			{
-				if (module != null)
-				{
-					GlobalVariableDialog globalVariableDialog = new GlobalVariableDialog
-					{
-						DecorateSource = module
-					};
-					SetWindowOwner(globalVariableDialog);
-					globalVariableDialog.ShowDialog();
-				}
-			});
+				DecorateSource = module
+			};
+			SetWindowOwner(globalVariableDialog);
+			globalVariableDialog.ShowDialog();
 		}
 		catch (Exception ex)
 		{
+			SevCoreException sevException = SevSolution.GetSevException(ex);
+			if (sevException != null)
+			{
+				ShowMessage.ShowSevExceptionMessage(sevException);
+				SunEyeVision.Log.LogHelper.Error(sevException.errorMessage);
+				return;
+			}
 			SunEyeVision.Log.LogHelper.Error("GlobalVariable exception:" + ex.ToString());
 		}
 	}

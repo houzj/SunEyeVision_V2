@@ -1254,11 +1254,9 @@ public class TitleMenueItemData : ItemData
 			}
 			if (globalVarModule == null)
 			{
-				string path = CurrentPathHelper.Instance.GetCurrentPath() + "module(sp)\\x64\\Global\\GlobalVariableModule\\GlobalVariableModuleCs.dll";
-				Assembly assembly = Assembly.LoadFile(path);
-				Type type = assembly.GetTypes().FirstOrDefault((Type p) => typeof(ISevModule).IsAssignableFrom(p));
-				Activator.CreateInstance(type, SevSolution.Instance);
-				globalVarModule = SevModuleExtern.GetGlobalVarModule();
+				// 原厂在这里加载 GlobalVariableModuleCs.dll 并 Activator.CreateInstance(type, SevSolution.Instance) 创建 ID 13000 模块；
+				// 本产品没有该插件包，改由 Core 的同一创建入口提供内置实现。
+				globalVarModule = SevSolution.Instance.GetOrCreateGlobalVariableModule();
 			}
 			if (globalVarModule != null)
 			{

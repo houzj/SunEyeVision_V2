@@ -3938,6 +3938,25 @@ public class SevModule : SevFrameTreeBase, ISevModule, ISevFrameBase, IParent, I
 	}
 
 	/// <summary>
+	/// 二进制参数写入钩子。
+	///
+	/// 与 <see cref="OnParamChanged"/> 对称，用于「一次写入动作需要被模块解释」的命令型参数：
+	/// 原厂服务端把 <c>AddVar</c> / <c>ModifyVar</c> / <c>GlobalValueImport</c> 这类参数解释成
+	/// 对模块内部数据的修改（全局变量模块由此维护变量表并回写
+	/// <c>VarCount</c> / <c>GlobalValueList</c>），本产品没有服务端，由模块在这里接住。
+	/// 默认不做任何事：参数的存取本身已由参数表完成。
+	/// </summary>
+	protected virtual void OnBinaryParamChanged(string key, byte[] value)
+	{
+	}
+
+	/// <summary>由参数存储层在写入成功后调用 <see cref="OnBinaryParamChanged"/>（同程序集内的入口）。</summary>
+	internal void NotifyBinaryParamChanged(string key, byte[] value)
+	{
+		OnBinaryParamChanged(key, value);
+	}
+
+	/// <summary>
 	/// 二进制参数是否已存在（例如 ROI 的 RoiType 由参数对象写入，首次创建时需要判断是否要写默认值）。
 	/// </summary>
 	protected bool HasBinaryParam(string key)

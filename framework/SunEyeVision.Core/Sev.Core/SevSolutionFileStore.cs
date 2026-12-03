@@ -16,19 +16,24 @@ namespace SunEyeVision.Core;
 /// 本产品没有服务端，改用自有可读格式承载同一份对象图语义：
 ///
 ///   容器：ZIP（扩展名 *.Sev）
-///   内容：solution.json（SchemaVersion + 流程/模块树 + 运行参数 + 二进制参数 + UI 参数）
+///   内容：solution.json（SchemaVersion + 流程/模块树 + 全局模块分区 + 运行参数 + 二进制参数 + UI 参数）
 ///
 /// 说明：
 ///   - 连线信息在对象图里就是模块的 UI 参数（SourceIndex / TargetIndex / Position，见
 ///     SevModuleSet.LoadConnections 的读取方式），随 UIParams 一起存盘，不另设结构。
 ///   - 只做对象图 <=> JSON 的映射，不复制业务模型；模块重建走 SevModuleSet.AddModuleByInfo
 ///     同一条工厂链（模块包缺失时回落到 Core 内置类型，与运行时创建行为一致）。
+///   - SchemaVersion 2：新增 GlobalModules 分区（全局变量等 IsGlobalModu 模块不再混在流程列表里，
+///     否则读回时会被当成流程重建）。1 版文件没有该分区，按「无全局模块」读入，仍可打开。
 ///   - 标定数据、模板图片等二进制大对象暂不写入方案文件（原厂由服务端单独管理），
 ///     需要时再按同一容器加条目，不改变 JSON 结构。
 /// </summary>
 internal static class SevSolutionFileStore
 {
-	public const int SchemaVersion = 1;
+	public const int SchemaVersion = 2;
+
+	/// <summary>仍可读入的最低格式版本（v1 无 GlobalModules 分区）。</summary>
+	public const int MinSupportedSchemaVersion = 1;
 
 	private const string EntryName = "solution.json";
 
@@ -43,6 +48,9 @@ internal static class SevSolutionFileStore
 		public int SchemaVersion { get; set; }
 
 		public string SavedAt { get; set; }
+
+		/// <summary>全局模块（方案级变量/通讯等，<see cref="SevModule.IsGlobalModu"/>）。</summary>
+		public List<ModuleNode> GlobalModules { get; set; } = new List<ModuleNode>();
 
 		public List<ModuleNode> Procedures { get; set; } = new List<ModuleNode>();
 	}
@@ -76,7 +84,14 @@ internal static class SevSolutionFileStore
 		};
 		foreach (SevModule module in solution.Modules)
 		{
-			file.Procedures.Add(Capture(module));
+			if (module.IsGlobalModu)
+			{
+				file.GlobalModules.Add(Capture(module));
+			}
+			else
+			{
+				file.Procedures.Add(Capture(module));
+			}
 		}
 		WriteFile(file, path);
 	}
@@ -132,11 +147,13 @@ internal static class SevSolutionFileStore
 	public static bool Load(SevSolution solution, string path)
 	{
 		SolutionFile file = ReadFile(path);
-		if (file == null || file.SchemaVersion != SchemaVersion)
+		if (file == null || file.SchemaVersion < MinSupportedSchemaVersion || file.SchemaVersion > SchemaVersion)
 		{
 			return false;
 		}
 		ClearGraph(solution);
+		// 全局模块先建：其它模块的输入端口要能从全局变量端口恢复订阅（SevModule.cs:4540）。
+		RestoreGlobalModules(solution, file.GlobalModules);
 		foreach (ModuleNode node in file.Procedures)
 		{
 			ImvsSdkDefine.IMVS_PROCESS_INFO info = new ImvsSdkDefine.IMVS_PROCESS_INFO
@@ -186,6 +203,37 @@ internal static class SevSolutionFileStore
 		catch (Exception)
 		{
 			return null;
+		}
+	}
+
+	/// <summary>
+	/// 重建全局模块分区（全局变量等）。
+	/// 原厂由服务端全局模块清单回填（SevSolution.LoadGlobleModules:2147 → CreatModuleByInfo + PreAddModuleTo + Modules.Add），
+	/// 这里用同一条重建链，只是数据来自方案文件。
+	/// </summary>
+	private static void RestoreGlobalModules(SevSolution solution, List<ModuleNode> nodes)
+	{
+		if (nodes == null)
+		{
+			return;
+		}
+		foreach (ModuleNode node in nodes)
+		{
+			ImvsSdkDefine.IMVS_MODULE_INFO info = new ImvsSdkDefine.IMVS_MODULE_INFO
+			{
+				nNodeID = node.Id,
+				strDisplayName = SunEyeVision.PlatformSDKCS.StringUtil.UTF8GetFixLenBytes(node.Name ?? string.Empty, 256),
+				strModuleName = SunEyeVision.PlatformSDKCS.StringUtil.UTF8GetFixLenBytes(node.ModuleName ?? string.Empty, 64),
+				nModuleType = node.ModuleType,
+				strModuleGUID = new byte[256],
+				nReserved = new uint[4]
+			};
+			SevModule module = SevModuleSet.CreatModuleByInfo(info);
+			module.PreAddModuleTo(solution);
+			solution.Modules.Add(module);
+			RestoreModule(module, node);
+			// 参数恢复后按变量表重建输出端口（原厂 GlobalVariableModuleTool.InitGlobalIo 的调用时机）。
+			module.InitGlobalIo();
 		}
 	}
 

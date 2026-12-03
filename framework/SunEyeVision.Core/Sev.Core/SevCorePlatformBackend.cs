@@ -176,6 +176,8 @@ internal sealed class SevCorePlatformBackend : ISevPlatformHostBackend
 		}
 		module.ParamBinary[key] = value;
 		SevSolution.MarkModified();
+		// 与字符串通道对称：落库后通知模块解释二进制写入的业务含义（如全局变量模块的 AddVar/ModifyVar）。
+		module.NotifyBinaryParamChanged(key, value);
 		return true;
 	}
 

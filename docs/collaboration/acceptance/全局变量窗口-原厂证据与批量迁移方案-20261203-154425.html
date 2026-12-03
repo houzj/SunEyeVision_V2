@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>全局变量窗口 · 原厂证据与批量迁移方案</title>
+<style>
+body{font-family:"Microsoft YaHei",Segoe UI,sans-serif;line-height:1.7;margin:24px auto;max-width:1180px;color:#1f2328;padding:0 16px;}
+h1{border-bottom:3px solid #2f6feb;padding-bottom:8px;font-size:26px;}
+h2{margin-top:34px;border-left:5px solid #2f6feb;padding-left:10px;font-size:21px;}
+h3{margin-top:22px;font-size:17px;color:#0b4bb3;}
+table{border-collapse:collapse;width:100%;margin:12px 0;font-size:13px;}
+th,td{border:1px solid #d0d7de;padding:6px 8px;vertical-align:top;text-align:left;}
+th{background:#eef4ff;}
+code{background:#f2f4f7;padding:1px 4px;border-radius:3px;font-family:Consolas,monospace;font-size:12.5px;}
+.meta{color:#57606a;font-size:13px;}
+.tag{display:inline-block;padding:1px 7px;border-radius:10px;font-size:12px;margin-right:4px;}
+.ok{background:#dafbe1;color:#116329;}
+.no{background:#ffdcd7;color:#8b1a10;}
+.diff{background:#fff4cc;color:#7a5b00;}
+.unk{background:#e8e8e8;color:#424242;}
+ol li,ul li{margin:4px 0;}
+.warn{border-left:4px solid #d4a72c;background:#fffbe6;padding:8px 12px;margin:12px 0;}
+</style>
+</head>
+<body>
+
+<h1>全局变量窗口 · 全链路原厂证据与批量迁移方案</h1>
+<p class="meta">
+工作区：<code>d:\MyWork\SunEyeVision_V2-dev-parallel</code>　分支：<code>feature/parallel-dev</code><br>
+取证时间：2026-12-03 15:44　本轮范围：<b>只取证与出方案，未改一行产品代码</b><br>
+取证工具：ilspycmd（托管反编译）、REA MCP / Ghidra 12.1.4 headless（原生反编译，只读快照）<br>
+对标对象：全局变量窗口（方案级 ID 13000 变量模块）＋其依赖的局部变量模块、变量绑定、执行期读写、方案持久化
+</p>
+
+<h2>一、一句话结论</h2>
+<p>
+原厂「全局变量」不是控件缺件，而是<b>一个特殊的方案级模块（ID 13000）＋一套参数命令协议</b>：窗口只是壳，
+真正的变量表存在模块里，窗口通过 <code>AddVar / ModifyVar / DeleteVar / VarCount / GlobalValueList / VarGroupInfo / GlobalScipt-*</code>
+这些<b>参数名</b>读写它。本产品这条链目前断了三处：①没有 ID 13000 的托管模块实现；
+②参数层对二进制命令只“存不解释”；③方案文件不保存方案级全局模块。所以点了菜单只会走到
+<code>Assembly.LoadFile(原厂 GlobalVariableModuleCs.dll)</code> 这条已经不存在的路径上并报错。
+</p>
+
+<h2>二、改前 / 改后（用户视角）</h2>
+<table>
+<tr><th>视角</th><th>改前（现状）</th><th>改后（本次目标）</th></tr>
+<tr>
+<td>点「全局变量」菜单</td>
+<td>没有窗口。异常被 <code>TitleMenueItemData.cs:1270-1288</code> 捕获后弹错误框或静默，日志里是
+<code>Could not load file or assembly ... module(sp)\x64\Global\GlobalVariableModule\GlobalVariableModuleCs.dll</code></td>
+<td>正常弹出全局变量窗口，显示已有变量列表和分组</td>
+</tr>
+<tr>
+<td>新增一个 int 变量</td>
+<td>窗口都没打开，谈不上</td>
+<td>列表多一行；变量出现在「全局变量」输出侧，可被其它工具的输入绑定</td>
+</tr>
+<tr>
+<td>改类型 / 改名 / 备注 / 排序 / 分组</td>
+<td>同上</td>
+<td>列表立即反映，重开方案仍在</td>
+</tr>
+<tr>
+<td>保存方案 → 重新打开</td>
+<td>即使窗口能用，方案级全局模块也不会被回读（<code>SevSolutionFileStore</code> 只按“流程”重建）</td>
+<td>变量表随方案保存/重开完整恢复</td>
+</tr>
+<tr>
+<td>运行期取值（全局脚本读写变量）</td>
+<td>无通道</td>
+<td><code>GlobalScipt-&lt;变量名&gt;</code> 可读可写</td>
+</tr>
+</table>
+
+<h2>三、证据索引（本轮全部取证条目）</h2>
+<table>
+<tr><th>编号</th><th>级别</th><th>来源</th><th>关键内容</th></tr>
+<tr><td>E1</td><td>原厂配置</td><td><code>C:\Program Files\VisionMaster4.4.0\Applications\Module(sp)\x64\Global\GlobalVariableModule\GlobalVariableModule.xml</code></td>
+<td><code>ModuleName=GlobalVariableModule</code>、<code>ModuleType=5</code>、<code>ModuleAccess=1</code>、<code>ServerRepAddress=tcp://127.0.0.1:5555</code>；Input/Output/TransmitInfo 全空（<b>没有输入输出端口</b>）</td></tr>
+<tr><td>E2</td><td>原厂配置</td><td>同目录 <code>GlobalVariableModuleAlgorithm.xml</code> / <code>...AlgorithmTab.xml</code> / <code>...Display.xml</code></td>
+<td>算法参数空、<code>&lt;Tabs&gt;&lt;/Tabs&gt;</code>（无参数页）、Display 仅空分类（okcolor <code>#7cfc00</code> / ngcolor <code>#ff0000</code>）→ <b>它是“数据模块”，不是可视化工具</b></td></tr>
+<tr><td>E3</td><td>原厂配置</td><td>同目录 <code>ToolItemInfo.xml</code></td>
+<td><code>name=GlobalVariableModule</code>、<code>priority=0</code>、<code>isVisible=false</code>、<code>displayType=NONE</code>、<code>helpUrl=GUID-B4B85EF2-…</code>（不进工具箱）</td></tr>
+<tr><td>E4</td><td>原厂配置</td><td>同目录 <code>GlobalVariableModuleCs.xml</code>（15 KB 文档注释）</td>
+<td>列出 <code>GlobalVariableModuleTool</code> 全部 Set/Get 变体（Int/Float/String/Byte/Image/Point/Box/Annulus/Ellipse/Line/Rect/Fixture/Polygon）、<code>SetGlobalVar/GetGlobalVar/GetAllGlobalVar</code>；<code>GlobalVarInfo</code> 五字段 <code>bCommEnable/strValueName/strValueType/strValue/strRemark</code></td></tr>
+<tr><td>E5</td><td>托管反编译</td><td><code>docs/07-工具逆向/decompiled/Managed/GlobalVariableModuleCs/GlobalVariableModuleCs.decompiled.cs</code>（643 行；源 dll sha256 <code>f6fe474557546d0db1cad3a8c5c30ecc0706a3526cd088647fe4f49d14195e1a</code>）</td>
+<td>见 §4.2。要点：<code>GlobalVariableModuleTool : VmModule, IVarModule</code>，<code>IsGlobalModu =&gt; true</code>（:34）</td></tr>
+<tr><td>E6</td><td>原生导出表</td><td><code>GlobalVariableModule.dll</code>（442,880 B，sha256 <code>e2997c67316e4428211494f8dfddc95cb3a3682e010b870d67dfb231bc0c6c5a</code>）</td>
+<td>仅两个导出：<code>CreateModule@0x18004f9f0</code>、<code>DestroyModule@0x18004fd10</code>（ordinal 1/2）→ <b>典型原生模块壳</b></td></tr>
+<tr><td>E7</td><td>原生字符串清单</td><td>同上，<code>image_base=0x180000000</code>，2095 函数 / 831 字符串</td>
+<td>完整参数命令名与内部方法名，见 §4.3 表</td></tr>
+<tr><td>E8</td><td>原生函数</td><td><code>FUN_18001f8c0</code>（<code>CVariableModuBase::SetParam</code>，19,396 B / 16 段）</td>
+<td><code>"AddVar"</code> 引用点 <code>0x1800239a4</code>、<code>"GlobalValueExport"</code> <code>0x18001fd48</code>、<code>"GlobalValueImport"</code> <code>0x18001ffb9</code>、<code>"GlobalValueInit"</code> <code>0x180021fca</code>；三处 <code>_CxxThrowException</code> 终止调用（参数非法即抛）</td></tr>
+<tr><td>E9</td><td>原生函数</td><td><code>FUN_18001c5a0</code>（<code>CVariableModuBase::GetParam</code>，12,928 B / 8 段）</td>
+<td><code>"VarGroupInfo"</code> 引用点 <code>0x18001f5ed</code>；调用 <code>FUN_180030470</code>(XML 装载) 三次调用者之一</td></tr>
+<tr><td>E10</td><td>原生函数</td><td><code>FUN_180030470</code>（载入/校验模块 XML，12,995 伪代码字符 / 53 基本块）</td>
+<td>引用的元素名 = <b>持久化结构</b>：<code>Version / VarItem / Index / CommEnable / Combination / GroupInfo / Remark / Value（+ "string" / "Base64"）/ LinkInfo / LinkItem（ModuleID, LinkCount）/ SubIOInfo（SubCount, IOItem）</code></td></tr>
+<tr><td>E11</td><td>原生函数</td><td><code>FUN_180027040</code>（57 B，vtable 槽 <code>0x18006b184</code>）</td>
+<td><code>VM_M_GetCurrentConfigByFile(*(this+8), "GlobalVariableModuleAlgorithm.xml", out cfg, 0)</code> → 变量表<b>存在模块自己的算法配置文件</b>里，不是另开数据文件</td></tr>
+<tr><td>E12</td><td>本方源码</td><td><code>host/SunEyeVision.Host/AppMainWindow/TitleMenueItemData.cs:1246-1268</code></td>
+<td>菜单入口：<code>GetGlobalVarModule()</code>→为空则 <code>Assembly.LoadFile(CurrentPath+"module(sp)\x64\Global\GlobalVariableModule\GlobalVariableModuleCs.dll")</code>→建实例→再查→<code>new GlobalVariableDialog{DecorateSource=...}</code></td></tr>
+<tr><td>E13</td><td>本方源码</td><td><code>controls/…/SevControls.WPF/ToolControl.xaml.cs:345-384</code>（<code>OpenGlobalModule</code>）与 <code>:601-622</code></td>
+<td>同一入口的另一种写法：<code>SevSolution.Instance.Modules</code> 找 ID，找不到同样 <code>Assembly.LoadFile</code> 原厂路径</td></tr>
+<tr><td>E14</td><td>本方源码</td><td><code>framework/SunEyeVision.XmlParser/Apps.XmlParser.ParamTab/SevModuleExtern.cs:2120-2123</code></td>
+<td><code>GetGlobalVarModule() = Modules.FirstOrDefault(x =&gt; x.ID == 13000)</code>（只认内存对象图）</td></tr>
+<tr><td>E15</td><td>本方源码</td><td><code>framework/SunEyeVision.Core/Sev.Core/SevModuleSet.cs:750-765</code></td>
+<td><code>CreateModuleToolRe</code>：先 <code>LoadModuleDLL(moduleName)</code>（按 <code>ModulePathGenerate.txt</code> 找 <code>&lt;名&gt;Cs.dll</code>），找不到时**只有 ProcedureModule 有内置回落**，其余回落成通用 <code>SevModule</code>（无业务语义）</td></tr>
+<tr><td>E16</td><td>本方源码</td><td><code>host/SunEyeVision.Host/ModulePathGenerate.txt:76</code></td>
+<td><code>GlobalVariableModule # Module(sp)\x64\Global\GlobalVariableModule # NONE</code> —— 仍指原厂路径（v2 不存在该目录）；真正有效的只有 83 <code>ProcedureModule</code>、192 <code>ImageSource</code>、193 <code>ContourMatch</code></td></tr>
+<tr><td>E17</td><td>本方源码</td><td><code>framework/SunEyeVision.PlatformSDKCS/Sev.PlatformSDKCS/{NativeMethods.cs:371-404, 383-392, 401-404; SevPlatformHost.cs:553-592}</code></td>
+<td>原厂原生入口已收敛为托管 seam：<code>IMVS_SetParamValue→SevPlatformHost.SetParamValue</code>、<code>IMVS_GetBinaryLength/GetBinaryData/SetBinaryData→backend.TryGetBinaryParam/TrySetBinaryParam</code></td></tr>
+<tr><td>E18</td><td>本方源码</td><td><code>framework/SunEyeVision.Core/Sev.Core/SevCorePlatformBackend.cs:86-180</code></td>
+<td>参数即字典：<code>TryGetUIParam/SetUIParam/TryGetParamValue/TryGetBinaryParam/SetBinaryParam</code>；<b>只有字符串写</b>在 :155 调 <code>module.NotifyParamChanged</code>，<b>二进制写</b>在 :170-180 只入字典、不通知模块</td></tr>
+<tr><td>E19</td><td>本方源码</td><td><code>framework/…/SevModule.cs:74/78/82</code>（<code>UIParams/ParamValues/ParamBinary</code>）、<code>:386 IsGlobalModu</code>、<code>:3930-3958</code>（<code>OnParamChanged</code> 虚钩子 + <code>HasBinaryParam/SetBinaryParamDefault</code>）</td>
+<td>框架<b>已经预留</b>全局模块身份与“参数落地后由模块解释”的钩子（注释明说图像源 <code>AddImage</code> 就是这么接的），但二进制通道没接</td></tr>
+<tr><td>E20</td><td>本方源码</td><td><code>framework/…/Apps.XmlParser.Variable/VariableManager.cs</code>（4040 行，客户端已迁入）</td>
+<td>协议客户端：<code>AddVar:931-979</code>（写 <code>IMVS_VARIABLE</code> 二进制）、<code>GetAllVar:1024-1106</code>（读 <code>VarCount</code> + <code>GlobalValueList</code>）、<code>ModifyVar</code> 各分支、<code>GetGroupInfo:1545</code>、<code>ExportVar:1566</code>/<code>ImportVar:1575</code>、<code>GetVarValueString:1744</code>（读 <code>GlobalScipt-*</code> 二进制）、<code>SetVarValue:1762</code>（≤256 字节走 <code>IMVS_SetParamValue</code>，否则二进制）</td></tr>
+<tr><td>E21</td><td>本方源码</td><td><code>framework/…/SevSolutionFileStore.cs:47/77-81/132-158/192-259</code></td>
+<td>方案文件只存 <code>Procedures</code>（流程树）；根层模块整体写进 <code>Procedures</code>，读回时一律按 <code>ProcedureModule</code> 重建 → <b>方案级非流程模块（含 13000）无法往返</b></td></tr>
+<tr><td>E22</td><td>本方源码</td><td><code>legacy/src/SourceParameter/Apps.XmlParser.Variable/ManagedVariableModule.cs</code>（736 行）＋ <code>GlobalVariableFile.cs</code></td>
+<td><b>同协议的既有托管实现</b>（旧内核版本），逐条注释了每个命令的载荷结构来源；<code>.gvar</code> 文件格式亦在其中（元素顺序与 E10 一致）</td></tr>
+</table>
+
+<h2>四、原厂链路还原</h2>
+
+<h3>4.1 声明层：它是“无端口、无参数页、不进工具箱”的数据模块</h3>
+<p>E1~E3 三份声明一致指向同一结论：模块名 <code>GlobalVariableModule</code>、类型 5、<b>Input/Output 为空</b>、
+<code>isVisible=false</code>、<code>displayType=NONE</code>。所以：</p>
+<ul>
+<li>它不会出现在工具箱里，用户只能从菜单/其它界面的“变量”入口打开；</li>
+<li>它没有端口，所以变量<b>不是</b>由模块端口声明的——端口是变量窗口/客户端在 <code>Outputs</code> 上动态加的（见 E20 <code>AddVar</code> 末尾 <code>AddIoByType(...)</code>）。</li>
+</ul>
+
+<h3>4.2 托管层：薄壳，全部业务都过参数名</h3>
+<table>
+<tr><th>行号（E5）</th><th>内容</th><th>含义</th></tr>
+<tr><td>:34、:89-93</td><td><code>IsGlobalModu =&gt; true</code>；ctor <code>base(param,"GlobalVariableModule")</code> + <code>new VariableManager(this)</code></td><td>身份是“全局模块”，并自建变量管理器</td></tr>
+<tr><td>:100-104</td><td><code>InitGlobalIo()</code> → <code>GlobalVarHelper.InitGlobalVarOutputIO(IsParastic?HostModule:this)</code></td><td>变量输出 IO 由变量表初始化</td></tr>
+<tr><td>:106-119</td><td><code>ReloadModuleData()</code> 逆序 Dispose 全部 Outputs 后 <code>InitDynamicIO()</code></td><td>变量即动态输出 IO，改表要重建 IO</td></tr>
+<tr><td>:124-138</td><td><code>SetGlobalVar</code>：参数名 <code>"GlobalScipt-"+名</code>；值 ≤256 字节走 <code>IMVS_SetParamValue(mhandle,13000,…)</code>，否则 <code>SetBinaryData(13000,…)</code></td><td><b>写值协议</b>（短值走字符串通道、长值走二进制通道）</td></tr>
+<tr><td>:143-159</td><td><code>GetGlobalVar</code>：同前缀，<b>恒走</b> <code>GetBinaryData(13000,…)</code> 再 UTF8 解码</td><td><b>读值协议</b>：读端只认二进制通道（短值写/读通道不对称，靠服务端补齐）</td></tr>
+<tr><td>:165-192</td><td><code>GetAllGlobalVar()</code>：<code>VariableManager.GetAllVar(ref List&lt;VarItem&gt;)</code> 后以 <code>RealName()</code> 去掉 <code>%…%</code> 包装</td><td>列表来源=参数协议，不是内存集合</td></tr>
+<tr><td>:577-615</td><td><code>IVarModule.VarValueReport</code>：按 <code>p.TypeName</code> 取 int/float/string 的 <code>ValueArray</code>，触发 <code>VarValueReportEvent</code></td><td>窗口刷新靠事件</td></tr>
+<tr><td>:42-63</td><td><code>VarValueReportEnable</code>：引用计数，0↔1 时 <code>mModuleManager.SetVarReportState(ID,1|0)</code></td><td>窗口开/关时才开上报</td></tr>
+</table>
+
+<h3>4.3 原生层：真正的存储与解释都在这里</h3>
+<p>E6 证明它是原生模块壳；E7 的字符串清单给出了<b>完整的命令面</b>（这正是托管壳发过来的参数名）：</p>
+<table>
+<tr><th>类别</th><th>字符串（地址）</th></tr>
+<tr><td>写命令</td><td><code>AddVar</code>(0x18005775c)、<code>ModifyVar</code>(0x1800582a8)、<code>DeleteVar</code>(0x180058298)、<code>GlobalValueImport</code>(0x180057fd8)、<code>GlobalValueExport</code>(0x180057f60)、<code>GlobalValueInit</code>(0x1800581b8)</td></tr>
+<tr><td>读参数</td><td><code>VarCount</code>(0x180057cc8)、<code>GlobalValueList</code>(0x180057cb8)、<code>GlobalValueList-str</code>(0x180057ce8/0x180057ef0)、<code>VarGroupInfo</code>(0x180057ed0)、<code>GlobalScipt-</code>(0x180058180)、<code>GlobalValueIndex</code>(0x1800581a0)、<code>GlobalValueIndex-</code>(0x180057eb0)</td></tr>
+<tr><td>内部实现（日志名）</td><td><code>CVariableModuBase::{GetParam,SetParam,SaveModuleData,LoadModuleData,LoadDataFromXml,CheckXmlData,CopyShareMemory,SetGlobalValue,ChangeVarName,DeleteVarValue,SetVarIntValue,SetVarFloatValue,SetVarStringValue,SetImageValue,GetVarIOValue,GetVarStringValue}</code></td></tr>
+<tr><td>共享内存</td><td><code>CopyShareMemory</code> + 模块 XML 里的 <code>ServerRepAddress=tcp://127.0.0.1:5555</code>（E1）：变量在服务端进程里，供执行期跨模块读写</td></tr>
+</table>
+<p>E10/E11 补上持久化：变量表写在模块自己的 <code>GlobalVariableModuleAlgorithm.xml</code>，结构为
+<code>Version / MetaInfo(ModuleID) / GroupInfo / VarItem×N</code>，
+<code>VarItem</code> 内含 <code>Index / CommEnable / Combination / GroupInfo / Remark / Value（string|Base64）/ LinkInfo(LinkItem: ModuleID, LinkCount) / SubIOInfo(SubCount, IOItem)</code>。
+<code>LinkInfo/SubIOInfo</code> 说明变量条目还记录了“被哪些模块/子 IO 引用”，不是纯名字-值对。</p>
+
+<div class="warn">
+<b>证据边界（本轮未做）</b>：<code>FUN_18001f8c0</code>（SetParam）是 19 KB 的巨型分支树，本轮只取到“命令字符串→函数”“函数→XML 元素”“导出表”三组硬证据，
+<b>没有</b>逐分支反编译出 AddVar 每个字段的校验顺序与错误码；也没有动态运行取证（本轮不启动程序）。
+因此 §5 中凡涉及“原厂某字段为空时如何处置”的判断，一律标注为<b>未确认</b>，迁移时以“严格校验 + 报错”处理，不做静默兜底。
+</div>
+
+<h2>五、七段链路对照（入口 / 数据源 / 状态 / 列表变更 / 写回 / 显示 / 清除与上限）</h2>
+<table>
+<tr><th>段</th><th>原厂</th><th>本方现状</th><th>判定</th></tr>
+<tr>
+<td>① 入口</td>
+<td>菜单 → 取 ID 13000 模块（无则加载模块包建实例并登记）→ 窗口 <code>DecorateSource=模块</code></td>
+<td><code>TitleMenueItemData.cs:1246</code> 同结构，但第二步是 <code>Assembly.LoadFile</code> 原厂绝对路径（E16 已无此目录）</td>
+<td><span class="tag diff">不一致</span>路径与供货方式错</td>
+</tr>
+<tr>
+<td>② 数据源</td>
+<td><code>VariableManager(module)</code> → <code>GlobalValueList</code> 二进制（<code>IMVS_VARIABLE[]</code>）+ <code>VarCount</code> 字符串 + <code>VarGroupInfo</code> 字符串</td>
+<td><code>VariableManager</code> 已迁入（E20），但被调模块是通用 <code>SevModule</code>：<code>VarCount</code> 永远取不到 → 列表恒空</td>
+<td><span class="tag no">未实现</span>服务端语义缺失</td>
+</tr>
+<tr>
+<td>③ 状态</td>
+<td><code>VarValueReportEnable</code> 引用计数控制上报；窗口开→1、关→0</td>
+<td><code>IVarModule</code> 接口已迁（<code>IVarModule.cs:9/19</code>），<b>无实现类</b>；窗口对 <code>(DecorateSource as IVarModule)</code> 直接解引用（<code>GlobalVariableDialog.xaml.cs:993/1021</code>）→ 即使能开窗也会空引用</td>
+<td><span class="tag no">未实现</span></td>
+</tr>
+<tr>
+<td>④ 列表变更</td>
+<td>AddVar / ModifyVar（改名/改类型/备注/通讯初始化/值/索引/置顶/绑定）/ DeleteVar，全部由模块解释并回写 <code>VarCount</code>+<code>GlobalValueList</code></td>
+<td>写操作会写进 <code>ParamBinary</code> 字典（E18 :170-180）就结束，<b>没有模块解释</b>；<code>GlobalValueList</code> 从不更新</td>
+<td><span class="tag no">未实现</span></td>
+</tr>
+<tr>
+<td>⑤ 写回</td>
+<td>值写 <code>GlobalScipt-&lt;名&gt;</code>（短字符串通道 / 长二进制通道），读端恒二进制（E5 :124-159）</td>
+<td><code>SetVarValue</code> 走 <code>IMVS_SetParamValue</code>（E17 已托管化），但读端 <code>GetVarValueString</code> 走 <code>GetBinaryData(13000,"GlobalScipt-…")</code>，<b>没有谁把短值写进二进制参数</b> → 读到 <code>ParamNotExist</code></td>
+<td><span class="tag no">未实现</span>通道不对称</td>
+</tr>
+<tr>
+<td>⑥ 显示</td>
+<td>窗口订阅 <code>VarValueReportEvent</code>；<code>IsVisibleComInit =&gt; ID==13000</code>（本方 <code>GlobalVariableDialog.xaml.cs:269</code> 已迁）</td>
+<td>事件永远不会触发（无实现、无上报源）</td>
+<td><span class="tag no">未实现</span></td>
+</tr>
+<tr>
+<td>⑦ 清除与上限</td>
+<td>DeleteVar 逐条删、<code>DeleteGroup</code> 删分组、导入覆盖；变量数上限由服务端 <code>MaxModuleCount=2048</code> 体系约束（E20 未查到独立变量上限常量）</td>
+<td>无删除语义；无限上限</td>
+<td><span class="tag unk">未确认</span>上限数值未取证</td>
+</tr>
+<tr>
+<td>八 绑定</td>
+<td>变量以输出 IO 形式被其它工具输入引用；<code>LinkInfo/LinkCount</code> 记录被引用（E10）</td>
+<td><code>VariableManager</code> 绑定/解绑方法齐（<code>GetGlobalBindingRelation:359/463</code>、<code>UnBindGlobarVarItem:584</code> 等），依赖同一模块参数</td>
+<td><span class="tag diff">随②阻塞</span></td>
+</tr>
+<tr>
+<td>九 执行期读写</td>
+<td>原生侧 <code>SetVarIntValue/SetVarFloatValue/SetVarStringValue/SetImageValue/GetVarIOValue</code> + 共享内存（<code>CopyShareMemory</code>）供流程执行读写；<code>VarValueReport</code> 回推</td>
+<td><code>SevSolution.cs:3773</code> 已有 <code>(value as IVarModule).VarValueReport(list)</code> 的消费点，但<b>没有产生方</b>；<code>SevIO</code> 对 <code>Root.ID==13000</code> 有多处特判</td>
+<td><span class="tag no">未实现</span></td>
+</tr>
+<tr>
+<td>十 保存重开</td>
+<td>变量表写进模块算法配置 <code>GlobalVariableModuleAlgorithm.xml</code>（E11），随方案走</td>
+<td><code>SevSolutionFileStore</code> 会存 <code>ParamValues/ParamBinary</code>，但<b>只重建流程树</b>；根层 13000 写进去会被当流程读回 → 无法往返（E21）</td>
+<td><span class="tag no">不一致</span>结构缺省</td>
+</tr>
+</table>
+
+<h2>六、差异清单</h2>
+<h3>6.1 已一致（可直接复用，不重写）</h3>
+<ul>
+<li>窗口本体与变量列表/分组 UI：<code>GlobalVariableDialog</code>（2096 行）+ <code>GlobalVarExtern.cs</code> + <code>GlobalVariableItem.cs</code> 已迁入，<code>IsVisibleComInit</code> 等原厂判断保留。</li>
+<li>协议客户端：<code>VariableManager</code>（4040 行）完整，含全部载荷结构体与命令名。</li>
+<li>协议接口：<code>IVarModule</code>、<code>VarItem</code>、<code>IMVS_VARIABLE/IMVS_MODIFY_VAR</code> 结构已在本方。</li>
+<li>参数仓储：<code>ModuleParam → ModuleManager → ServerSDKAPI → SevPlatformHost → SevCorePlatformBackend → SevModule.ParamValues/ParamBinary</code> 全链已托管化，且方案文件已按参数落盘。</li>
+<li>框架预留身份：<code>SevModule.IsGlobalModu</code> 虚属性、<code>OnParamChanged</code> 虚钩子、<code>ID==13000</code> 的多处特判都已在位。</li>
+<li>既有同协议实现可作参考：<code>legacy/.../ManagedVariableModule.cs</code>（736 行，逐命令注释来源行号）。</li>
+</ul>
+
+<h3>6.2 未实现（本次必须补）</h3>
+<ol>
+<li><b>ID 13000 托管模块类</b>：<code>IsGlobalModu=true</code>、自登记 <code>Modules</code>、实现 <code>IVarModule</code>、持有变量表（名/类型/值/分组/备注/Guid/索引/通讯初始化/组合）。</li>
+<li><b>命令解释</b>：<code>AddVar / ModifyVar（9 个 action）/ DeleteVar / AddGroup / DeleteGroup / ReNameGroup / VarGroupInfo / GlobalValueInit / GlobalValueExport / GlobalValueImport / GlobalScipt-*</code>。</li>
+<li><b>派生读参数</b>：每次变更后刷新 <code>VarCount</code>（字符串）、<code>VarGroupInfo</code>（字符串）、<code>GlobalValueList</code>（<code>IMVS_VARIABLE[]</code> 二进制），并为每个变量维护 <code>GlobalScipt-&lt;名&gt;</code> 的二进制值（补 E5 读端不对称）。</li>
+<li><b>二进制参数通知通道</b>：<code>SevModule</code> 增加 <code>OnBinaryParamChanged(key, byte[])</code> 虚方法，<code>SevCorePlatformBackend.SetBinaryParam</code> 在入字典后调用（与 :155 字符串路径对称）。</li>
+<li><b>方案级全局模块持久化</b>：<code>SevSolutionFileStore</code> 增加“全局模块”分区（<code>ModuleType</code> 区分），加载时走 <code>CreateModuleToolRe</code> 重建而非 <code>ProcedureModule</code>。</li>
+<li><b>宿主接线</b>：<code>CreateModuleToolRe</code> 为 <code>GlobalVariableModule</code> 增加内置分支（同 <code>ProcedureModule:757-760</code> 的既有写法），菜单入口改为“取/建 ID 13000 模块”，删除对原厂绝对路径的 <code>Assembly.LoadFile</code>。</li>
+<li><b>运行期上报源</b>：模块执行/变量值变化时触发 <code>VarValueReportEvent</code>，接上 <code>SevSolution.cs:3773</code> 的消费点。</li>
+</ol>
+
+<h3>6.3 不一致（要改掉现有写法）</h3>
+<ul>
+<li><code>ModulePathGenerate.txt:76</code> 仍指 <code>Module(sp)\x64\Global\GlobalVariableModule</code>：本产品不供货原厂包，该行必须改为本方模块（或删除并由 <code>CreateModuleToolRe</code> 内置分支承担）。</li>
+<li>三个入口（<code>TitleMenueItemData.GlobalVariable</code>、<code>ToolControl.OpenGlobalModule(path,13000,…)</code>、以及 <code>GetGlobalVarModule()</code> 的调用方）各自 <code>Assembly.LoadFile</code>，路径字符串重复且写死；应统一成一个“确保全局变量模块存在”的方法。</li>
+<li>方案文件把根层模块当流程存/读（E21），一旦 13000 进对象图就会读成流程，必须分区分型。</li>
+</ul>
+
+<h3>6.4 未确认（实施时按严格校验处理，不做兜底）</h3>
+<ul>
+<li>AddVar 在“同名/空名/类型非法”时的具体错误码与校验顺序（E8 只证到“非法即抛”）。</li>
+<li><code>VarGroupInfo</code> 分隔符：客户端读端按 <code>\v</code> 切分（<code>VariableManager.cs:1556</code>），窗口写端按 <code>\r</code> 拼接（<code>GlobalVariableDialog.xaml.cs:1916</code>）；原厂模块两者都接受属<b>推断</b>。</li>
+<li>变量条数上限的具体数值（原生侧未取到独立常量；只有方案级 <code>MaxModuleCount=2048</code>）。</li>
+<li>组合变量（<code>Combination=1</code>）与 <code>SubIOInfo</code> 的界面呈现：窗口代码已按 <code>VarItem.SubIOInfos</code> 处理，但本轮未验证组合变量的完整建立路径。</li>
+<li>导入/导出文件格式：本方既有 <code>.gvar</code>（<code>Root/Version/MetaInfo/GroupInfo/VarItem*</code>）与 E10 的元素集合一致，但 <code>Name/Type/Guid</code> 三个元素名未在本轮原生字符串页中出现（在另一函数里），标注为“沿用既有取证结论，本轮未复验”。</li>
+</ul>
+
+<h2>七、批量迁移方案（一次成型，不逐点打补丁）</h2>
+
+<h3>7.1 交付物与文件边界</h3>
+<table>
+<tr><th>#</th><th>文件</th><th>动作</th><th>职责</th></tr>
+<tr><td>P1</td><td><code>framework/SunEyeVision.Core/Sev.Core/SevGlobalVariableModule.cs</code></td><td>新增</td>
+<td><code>SevModule, ISevModule, IVarModule</code>；<code>ID=13000</code>、<code>IsGlobalModu=true</code>；变量表 + 命令解释 + 派生参数刷新 + 事件上报。<b>整类一次写全</b>，不留 <code>NotSupportedException</code> 占位（组合/图像/几何类值按 E5/E20 的载荷结构一次实现，无法实现的成员在类内注释指向未取证项并返回原厂错误码，不返回默认值）。</td></tr>
+<tr><td>P2</td><td><code>…/Sev.Core/SevGlobalVariableFile.cs</code></td><td>新增</td>
+<td><code>.gvar</code> 读写（元素顺序照 E10 与 E22）；严格校验根元素与必填项，不兼容格式直接抛。</td></tr>
+<tr><td>P3</td><td><code>…/Sev.Core/SevModule.cs</code></td><td>改</td>
+<td>新增 <code>protected virtual void OnBinaryParamChanged(string key, byte[] value)</code> 与 <code>internal void NotifyBinaryParamChanged(...)</code>，位置与 :3930-3938 对称。</td></tr>
+<tr><td>P4</td><td><code>…/Sev.Core/SevCorePlatformBackend.cs</code></td><td>改</td>
+<td><code>SetBinaryParam</code> 入字典后调用 <code>NotifyBinaryParamChanged</code>（与 :145-157 字符串路径同构）。</td></tr>
+<tr><td>P5</td><td><code>…/Sev.Core/SevModuleSet.cs</code></td><td>改</td>
+<td><code>CreateModuleToolRe</code> 增加 <code>GlobalVariableModule</code> 内置分支（与 <code>ProcedureModule</code> 并列），使方案加载/局部变量模块都命中同一工厂。</td></tr>
+<tr><td>P6</td><td><code>…/Sev.Core/SevSolutionFileStore.cs</code></td><td>改</td>
+<td>方案文件增加根层全局模块分区（<code>Globals</code>，带 <code>ModuleType</code>）；加载时分流：流程走 <code>AddModuleByInfo</code>，全局走 <code>CreateModuleToolRe</code> + <code>RestoreModule</code>。递增 <code>SchemaVersion</code> 并提供旧文件兼容读（缺分区即视为无全局模块）。</td></tr>
+<tr><td>P7</td><td><code>host/…/TitleMenueItemData.cs</code>、<code>controls/…/ToolControl.xaml.cs</code></td><td>改</td>
+<td>两处 <code>Assembly.LoadFile</code> 换成统一入口（如 <code>SevModuleExtern.EnsureGlobalVarModule()</code>：内存有→返回；无→<code>CreateModuleToolRe</code> 建并登记）；<code>GetGlobalVarModule()</code> 保持只读语义。</td></tr>
+<tr><td>P8</td><td><code>host/…/ModulePathGenerate.txt</code></td><td>改</td>
+<td>第 76 行改为本方路径或删除（若 P5 生效则删除更干净，避免指向不存在的原厂目录）。</td></tr>
+<tr><td>P9</td><td><code>framework/…/SevSolution.cs</code></td><td>看</td>
+<td><code>:3773</code> 的 <code>VarValueReport</code> 消费点不动；由 P1 主动触发事件即可。</td></tr>
+</table>
+
+<h3>7.2 模块类内部结构（一次写全）</h3>
+<ol>
+<li><b>状态</b>：<code>List&lt;VariableEntry&gt;</code>（Name/Type/Value/Group/Remark/Guid/Index/CommEnable/Combination/SubIOs）+ <code>List&lt;string&gt; Groups</code> + <code>reportEnable</code> 计数（E5 :42-63 语义）。</li>
+<li><b>构造</b>：<code>SevGlobalVariableModule(SevSolution solution)</code> → 设 <code>ID=13000</code>、<code>StrModuleName="GlobalVariableModule"</code>、<code>Name=本地化显示名</code>，加入 <code>solution.Modules</code>；从已存在的 <code>ParamBinary["GlobalValueList"]</code> 反解变量表（重开方案时先有参数、后有模块）。</li>
+<li><b>命令入口</b>：<code>OnParamChanged(string key,string value)</code>（DeleteVar/VarGroupInfo/AddGroup/DeleteGroup/ReNameGroup/GlobalScipt-短值）+ <code>OnBinaryParamChanged(string key,byte[] value)</code>（AddVar/ModifyVar/GlobalValueExport/GlobalValueImport/GlobalScipt-长值）。</li>
+<li><b>载荷解析</b>：<code>IMVS_VARIABLE</code>/<code>IMVS_MODIFY_VAR</code> 结构体字节还原，与 E20 <code>VariableManager</code> 的写入结构一一对应；<code>MODIFYACTION</code> 的每个值都要有分支（VAR_NAME/TYPE/REMARK/COMMENABLE/VALUE/INDEX/SETTOP/LINKMODULE/LINKMODULEBYPARAM），<b>未知 action 返回原厂错误码而非静默成功</b>。</li>
+<li><b>派生刷新</b>：任何变更后写 <code>ParamValues["VarCount"]</code>、<code>ParamValues["VarGroupInfo"]</code>（<code>\v</code> 连接）、<code>ParamBinary["GlobalValueList"]</code>（<code>IMVS_VARIABLE[]</code> 拼接）、<code>ParamBinary["GlobalScipt-&lt;名&gt;"]</code>（每个变量的当前值，UTF-8）。</li>
+<li><b>IO 维护</b>：新增/删除/改名/改类型时同步 <code>Outputs</code>（<code>VariableManager.AddVar</code> 已会加 IO，模块侧只在“删除/改名/导入覆盖”时清理与重建，避免双加）。</li>
+<li><b>上报</b>：值变化或执行写入后，若 <code>reportEnable&gt;0</code> 触发 <code>VarValueReportEvent</code>。</li>
+</ol>
+
+<h3>7.3 持久化</h3>
+<ul>
+<li>变量表<b>不另存私有文件</b>：直接以 <code>VarCount/VarGroupInfo/GlobalValueList/GlobalScipt-*</code> 形式存在模块参数里，随方案文件 <code>BinaryParams/Params</code> 落盘（沿用 E21 已有机制）。</li>
+<li>加载顺序：方案读入 → 建模块（P5 分支）→ <code>RestoreModule</code> 写参数 → 模块从 <code>GlobalValueList</code> 反解（需要一个“参数已就绪”的入口，如 <code>ReloadFromParams()</code>，由 <code>RestoreModule</code> 末尾或 <code>OnParamChanged("GlobalValueList")</code> 触发）。</li>
+<li>旧方案（无全局分区）：视为“无全局变量”，不报错、不迁移数据。</li>
+</ul>
+
+<h3>7.4 局部变量模块同源</h3>
+<p><code>AddOrGetLocalVariableModule</code>（E15 <code>:1527-1575</code>）也用 <code>CreateModuleToolRe("GlobalVariableModule",…)</code> 造模块，只是把 ID 换成容器分配的 relate id。
+所以 P5 的内置分支必须<b>按传入 ID 构造</b>，不能写死 13000；P1 的类构造需接受“ID + 名称 + 父容器”三要素，才能同时承担方案级与流程/组级局部变量。</p>
+
+<h3>7.5 执行期读写</h3>
+<p>执行期取/存值统一走 <code>VariableManager</code>（<code>GetVarValueString/SetVarValue/SetVarIntValue/... </code>），落点是同一组参数；
+模块只需保证 <code>GlobalScipt-&lt;名&gt;</code> 的二进制读值可用、且写入后 <code>GlobalValueList</code> 同步，不在执行器里另开旁路。
+（原生侧的共享内存 <code>CopyShareMemory</code> 属性能实现，本产品用进程内参数表替代，语义等价于“执行模块与变量窗口看到同一份值”。）</p>
+
+<h2>八、验收矩阵</h2>
+<table>
+<tr><th>#</th><th>验收项</th><th>方法</th><th>通过判据</th></tr>
+<tr><td>A1</td><td>菜单打开窗口</td><td>人工（用户验收）</td><td>无异常框；窗口出现；空方案时列表为空、分组为默认组</td></tr>
+<tr><td>A2</td><td>新增 int/float/string 变量</td><td>人工 + 断言参数</td><td>列表新增行；<code>VarCount</code> 递增；<code>GlobalValueList</code> 长度 = 条数×结构体大小</td></tr>
+<tr><td>A3</td><td>改名/改类型/备注/排序/置顶</td><td>人工</td><td>列表即时变化；<code>GlobalValueList</code> 中 Index 连续</td></tr>
+<tr><td>A4</td><td>删除变量与分组</td><td>人工</td><td>列表与分组同时移除；对应输出 IO 消失</td></tr>
+<tr><td>A5</td><td>保存 → 关闭 → 重开</td><td>自动化（方案往返）</td><td>变量表逐字段一致（名/类型/值/分组/备注/顺序）</td></tr>
+<tr><td>A6</td><td>写值后读回</td><td>自动化</td><td><code>SetVarValue</code> 后 <code>GetVarValueString</code> 返回同值（含 &gt;256 字节长值）</td></tr>
+<tr><td>A7</td><td>导入/导出 .gvar</td><td>自动化</td><td>导出后重导入，变量表一致；非法文件报错而不是空表</td></tr>
+<tr><td>A8</td><td>局部变量模块</td><td>自动化 + 人工</td><td>流程/组的局部变量窗口可用，且与全局变量互不串表</td></tr>
+<tr><td>A9</td><td>绑定</td><td>人工</td><td>其它工具输入可选中刚建的变量；删除变量时绑定项显示失效而非崩溃</td></tr>
+<tr><td>A10</td><td>构建</td><td><code>dotnet build host/SunEyeVision.Host/SunEyeVision.Host.csproj -c Release --no-restore</code></td><td>0 错误（仅允许既有警告）</td></tr>
+</table>
+
+<h2>九、风险与影响面（供主线合并评估）</h2>
+<ul>
+<li><b>共享程序集改动</b>：P3/P4 改 <code>SevModule</code> 与 <code>SevCorePlatformBackend</code>，影响所有模块的参数写入路径（新增虚方法默认为空，风险低）。</li>
+<li><b>方案文件结构</b>：P6 递增 <code>SchemaVersion</code>，须保证旧方案可读（缺全局分区视为无），新方案在本产品内自洽；不承诺与原厂方案互通（既有口径）。</li>
+<li><b>ID 13000 特判分布广</b>：<code>SevModule</code>/<code>SevIO</code>/<code>DynamicSevIO</code>/<code>SevParamSubManager</code> 等十余处按 <code>ID==13000</code> 判断，本次不逐一改写，只在模块身份真实存在后让其生效；如出现行为异常，按“模块身份/参数语义”定位，不在调用点打补丁。</li>
+<li><b>未取证项</b>：§6.4 五条。实施时一律“严格校验 + 明确报错”，不写静默兜底（rule-015）。</li>
+<li><b>本轮未启动程序</b>：所有验收均为方案内定义，未做运行验证；A1/A2/A3/A4/A9 交用户人工验收。</li>
+</ul>
+
+<h2>十、构建与批次顺序（确认后执行）</h2>
+<ol>
+<li>批 1（框架接缝）：P3 → P4（二进制通知）→ 构建 <code>SunEyeVision.Host</code>。</li>
+<li>批 2（模块本体）：P1 + P2（模块类 + .gvar）→ P5（工厂分支）→ 构建。</li>
+<li>批 3（持久化）：P6 → 方案往返自测。</li>
+<li>批 4（宿主接线）：P7 + P8 → 菜单实机验收。</li>
+<li>批 5（收尾）：全量 Release 构建 + 定向自测 + 中文提交（含本证据文档）。</li>
+</ol>
+<p class="meta">构建口径：仅 <code>dotnet build … -c Release --no-restore</code>；本批不启动程序、不做桌面自动化。</p>
+
+<h2>十一、实施结果（2026-12-03，批 1–4 已落地并构建通过）</h2>
+<table>
+<tr><th>批</th><th>文件</th><th>内容</th><th>验证</th></tr>
+<tr><td>1 框架接缝</td><td><code>framework/SunEyeVision.Core/Sev.Core/SevModule.cs</code><br><code>…/SevCorePlatformBackend.cs</code></td><td>新增 <code>OnParamChanged/OnBinaryParamChanged</code> 虚方法与 <code>Notify*</code>；<code>SetBinaryParam</code> 落库后通知模块（与字符串通道 :145 对称）</td><td>Core 构建 0 错误</td></tr>
+<tr><td>2 模块本体</td><td><code>framework/SunEyeVision.XmlParser/Apps.XmlParser.Variable/SevGlobalVariableModule.cs</code><br><code>…/SevGlobalVariableFile.cs</code></td><td><code>SevModule, IVarModule</code>，ID 13000，<code>IsGlobalModu=&gt;true</code>；解释 AddVar/ModifyVar/DeleteVar/分组/导出导入/值写入，回写 <code>VarCount</code>/<code>VarGroupInfo</code>/<code>GlobalValueList</code>/<code>GlobalScipt-*</code>，按表建端口并发布/上报；<code>.gvar</code> 读写非法内容直接报错</td><td>XmlParser 构建 0 错误</td></tr>
+<tr><td>3 工厂与持久化</td><td><code>SevModuleSet.cs</code>（<code>CreateModuleToolRe</code>）<br><code>SevSolution.cs</code>（<code>GetOrCreateGlobalVariableModule</code>）<br><code>SevSolutionFileStore.cs</code></td><td>内置分支按公开类型名创建；统一创建入口（ID 13000 / <code>nModuleType=25</code>，创建后 <code>InitGlobalIo</code>）；方案文件新增 <code>GlobalModules</code> 分区、<code>SchemaVersion</code> 1→2</td><td>Core 构建 0 错误</td></tr>
+<tr><td>4 宿主接线</td><td><code>host/…/TitleMenueItemData.cs</code><br><code>controls/…/ToolControl.xaml.cs</code></td><td>两处「全局变量」入口删除 <code>Assembly.LoadFile</code>，改调 <code>SevSolution.Instance.GetOrCreateGlobalVariableModule()</code></td><td>Host 构建 0 错误；全量 <code>SunEyeVision.slnx</code> 0 错误</td></tr>
+</table>
+
+<h3>11.1 与 §7 方案的偏差（实施时按证据调整，均已在代码注释写明依据）</h3>
+<ul>
+<li><b>模块类放 XmlParser，不是 Core</b>：它依赖同程序集的 <code>VariableManager</code>（结构体与写协议）和 <code>GlobalVarHelper</code>；XmlParser 反向依赖 Core，放进 Core 会形成循环。工厂分支用 <code>ActivatorWrap.CreateInstance("SunEyeVision.XmlParser.Variable.SevGlobalVariableModule", …)</code> 创建，<code>XmlParser.dll</code> 本来就在 <code>myLibs/Librarys.Config</code> 的类型表里，不新增加载机制。</li>
+<li><b>创建入口收到 Core</b>：原方案让 UI 各自激活类型；实际两处 UI 入口都改为 <code>SevSolution.GetOrCreateGlobalVariableModule()</code>，窗口只负责组装（同一入口也供方案加载使用）。ID/类型证据：<code>ToolControl.xaml.cs:72</code> <code>globalVarID = 13000</code>；类型 25 取自 <code>SevModuleSet.AddOrGetLocalVariableModule:1541/1559</code>（<b>推断项</b>：方案级 13000 的类型值原件未直接取证，消费者按 ID 判定，不影响行为）。</li>
+<li><b>分区顺序</b>：读入时先建全局模块再建流程，保证其它模块恢复订阅时能按名取到变量端口（<code>SevModule.cs:4540</code> 的恢复链）。</li>
+<li><b><code>ModulePathGenerate.txt:76</code> 保留</b>：删掉该行后 <code>LoadModuleDLL</code> 会枚举 <code>Module(sp)\x64</code>，本树部署没有这个目录会抛 <code>DirectoryNotFoundException</code>；保留则走 <code>SevSolution.ModulePathList</code> → <code>File.Exists</code> 为假 → 落内置分支。</li>
+</ul>
+
+<h3>11.2 验收状态（不得混称完成）</h3>
+<table>
+<tr><th>#</th><th>验收项</th><th>状态</th><th>说明</th></tr>
+<tr><td>A1</td><td>菜单打开窗口</td><td><b>未验（待人工）</b></td><td>本轮未启动程序</td></tr>
+<tr><td>A2</td><td>新增 int/float/string 变量</td><td><b>未验（待人工）</b></td><td>写入链为 <code>ModuleParam → SetBinaryData → NotifyBinaryParamChanged → HandleAddVar</code></td></tr>
+<tr><td>A3</td><td>改名/改类型/备注/排序/置顶</td><td><b>未验（待人工）</b></td><td>九个 MODIFYACTION 分支均已实现，未知 action 抛原厂错误码</td></tr>
+<tr><td>A4</td><td>删除变量与分组</td><td><b>未验（待人工）</b></td><td></td></tr>
+<tr><td>A5</td><td>保存 → 关闭 → 重开</td><td><b>未验（待人工）</b></td><td>方案 <code>SchemaVersion=2</code>；旧 v1 方案按「无全局模块」读入</td></tr>
+<tr><td>A6</td><td>写值后读回</td><td><b>未验</b></td><td>与原厂的已知差异：不生成 <code>VarValue-null-&lt;名&gt;</code> 指针参数，读值由 <code>IVarModule.GetVar*</code> 返回同一份表数据</td></tr>
+<tr><td>A7</td><td>导入/导出 .gvar</td><td><b>未验</b></td><td>读端遇到编码属性/组合/SubIO/关联非 0 直接 <code>InvalidDataException</code>（不静默丢弃）</td></tr>
+<tr><td>A8</td><td>局部变量模块</td><td><b>未做</b></td><td><code>IMVS_AddContainerRelateModule</code> 仍返回 <code>-536870142</code>，<code>AddOrGetLocalVariableModule</code> 返回 null；不属本窗口链，登记为后续</td></tr>
+<tr><td>A9</td><td>绑定</td><td><b>未验（待人工）</b></td><td>依赖第 3 批端口重建与 <code>GetSubscribleModules</code> 的 13000 分支</td></tr>
+<tr><td>A10</td><td>构建</td><td><b>已通过</b></td><td>Core / XmlParser / Host 单项目与全量 <code>SunEyeVision.slnx -c Release</code> 均 0 错误</td></tr>
+</table>
+
+</body>
+</html>

@@ -758,6 +758,12 @@ public abstract class SevModuleSet : SevModule, ISevModuleSet, ISevFrameBase, IP
 			{
 				return ActivatorWrap.CreateInstance("SunEyeVision.Core.SevProcedure", new object[1] { proInfo }) as SevModule;
 			}
+			// 全局变量模块在原厂由 Global\GlobalVariableModule\GlobalVariableModuleCs.dll 提供；
+			// 本产品不带该插件包，由变量程序集里的托管实现承载同一套模块 ID / 端口 / 参数命令。
+			if (moduleName == "GlobalVariableModule")
+			{
+				return ActivatorWrap.CreateInstance("SunEyeVision.XmlParser.Variable.SevGlobalVariableModule", new object[1] { proInfo }) as SevModule;
+			}
 			return ActivatorWrap.CreateInstance("SunEyeVision.Core.SevModule", new object[2] { proInfo, moduleName }) as SevModule;
 		}
 		Type type = assembly.GetTypes().FirstOrDefault((Type p) => typeof(SevModule).IsAssignableFrom(p));

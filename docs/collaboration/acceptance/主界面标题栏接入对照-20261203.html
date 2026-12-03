@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>主界面标题栏接入对照-20261203</title>
+<style>
+body{font-family:"Microsoft YaHei",Segoe UI,sans-serif;max-width:1180px;margin:32px auto;padding:0 20px;color:#1f2933;line-height:1.7;background:#fbfcfd}
+h1{font-size:23px;border-bottom:3px solid #0964AC;padding-bottom:8px}
+h2{font-size:18px;margin-top:28px;color:#0964AC;border-left:5px solid #0964AC;padding-left:10px}
+table{border-collapse:collapse;width:100%;margin:12px 0;font-size:13px;background:#fff}
+th,td{border:1px solid #d6dee6;padding:7px 9px;vertical-align:top}
+th{background:#eef4fa;text-align:left}
+code{background:#f1f4f7;padding:1px 5px;border-radius:3px;font-family:Consolas,monospace;font-size:12.5px}
+.ok{color:#1a7f37;font-weight:600}
+.diff{color:#b45309;font-weight:600}
+.miss{color:#b91c1c;font-weight:600}
+.note{background:#fff8e6;border-left:4px solid #F2AE16;padding:10px 14px;margin:14px 0}
+</style>
+</head>
+<body>
+<h1>主界面标题栏接入对照（logo / 菜单 / 工具栏 / 管理员 / 窗口按钮）</h1>
+<p>记录时间：2026-12-03 ｜ 工作树：<code>D:\MyWork\SunEyeVision_V2-parallel-dev</code>（<code>feature/parallel-dev</code>）｜ 证据层：原厂反编译源码 + 原厂安装包配置文件 + 原厂实机截图</p>
+
+<div class="note">
+<b>一句话结论：</b>标题栏本身并不是"少画了控件"——<code>TitleBar.xaml</code>（362 行）与原件逐行一致，只是命名空间/程序集/资源键改名。
+真正没接上的是四层"资源与装载"：宿主程序集被 <code>.gitignore</code> 吞掉导致编不出包、模块根目录没部署导致启动即崩、
+宿主程序集进不了类型表导致菜单节点被当"未登记类型"丢弃、工具栏图标与访问用户默认值没随构建落地。
+四处补齐后标题栏与原厂一致；唯一保留的差异是本产品按授权不实现加密狗，故仪表盘没有原厂的红色告警角标。
+</div>
+
+<h2>§1 原厂证据</h2>
+<table>
+<tr><th>项</th><th>原厂事实</th><th>证据</th></tr>
+<tr><td>标题栏结构</td><td>标题栏是 <code>BaseWindow.TitleBar</code> 注入的 <code>Control</code>，含 logo、方案名/路径、菜单、工具栏、状态区、访问用户、仪表盘、窗口按钮</td><td><code>TitleBar.xaml</code> 全文 362 行；<code>MainWindow.xaml:16-24</code> 把 <code>m_TitleMy</code> 放进 <code>BaseWindow.TitleBar</code></td></tr>
+<tr><td>菜单数据</td><td>菜单/工具栏同源，均来自 <code>Resources\MenuItems.xml</code>；顶层 5 项：<code>Lang_File</code>/<code>Lang_Set</code>/<code>Lang_Tools</code>/<code>Lang_System</code>/<code>Lang_Help</code></td><td>安装包 <code>Applications\Resources\MenuItems.xml</code>；<code>MainWindowData.cs:976-988</code>（<code>menuSource.loadXml("Resources//"+MenuItems)</code>）</td></tr>
+<tr><td>工具栏项</td><td>带 <code>&lt;toolGroupItemInfo&gt;</code> 的菜单项同时出现在工具栏，按 <code>priority</code> 分组，组间画分隔线</td><td><code>MenuItems.xml</code> 中 36 个 <code>imageEnablePath/imageDisablePath</code></td></tr>
+<tr><td>工具栏图标位置</td><td>图标按 <b>物理文件</b> 读取，不在程序集资源里</td><td><code>TitleMenueItemData.cs:244</code>：<code>ImageEnablePath =&gt; "pack://SiteOfOrigin:,,,/" + imageEnablePath</code></td></tr>
+<tr><td>图标清单</td><td>安装包 <code>Applications\Resources\ToolBar\</code> 共 42 个 png，配置引用其中 36 个</td><td>安装目录实测</td></tr>
+<tr><td>模块根目录</td><td>安装包固定存在 <code>Applications\Module(sp)\x64</code>，框架启动即枚举</td><td><code>SevSolution.cs:1250-1266</code>（读 <code>ModulePathGenerate.txt</code>）、<code>SevModuleSet.cs:699</code>、<code>SevModule.cs:794</code></td></tr>
+<tr><td>宿主程序集预装载</td><td>动态装载清单列 <code>VisionMaster.exe</code>；.NET Framework 下 exe 本身就是托管程序集，<code>Assembly.LoadFrom</code> 可直接加载</td><td><code>ActivatorWrap.cs</code> <code>LoadAssembly()</code> + 安装包 <code>myLibs\Librarys.Config</code></td></tr>
+<tr><td>节点类型登记</td><td>XML 节点按类型名登记到类型表，未登记时<b>静默跳过</b>（原分支为空）</td><td><code>BaseNode.cs:485-491</code>（<code>ActivatorWrap.TypeTable.Contains(className)</code>）</td></tr>
+<tr><td>访问用户默认值</td><td>出厂 <code>AccessInfo</code> = <code>AQAAAAEAAAAxMjM0NTY…</code>，解出 <code>curLoginUser=Admin(1)</code>、<code>adminEnable=true</code>、<code>adminCode="123456"</code>、<code>IDInfo</code> 空</td><td><code>VisionMaster.exe.config:18</code></td></tr>
+<tr><td>访问入口显隐</td><td>仅当 <code>bEnable=true</code> 时置 <code>Visible</code>，并按角色取 <code>Lang_Role_*</code> 文案</td><td><code>TitleBar.xaml:319</code>（绑定 <code>AccessManager.AccessButtonVisibility</code>）；<code>AccessManager.cs:112-141</code></td></tr>
+</table>
+
+<h2>§2 差异与处理</h2>
+<table>
+<tr><th>#</th><th>现象</th><th>根因（本轮实测）</th><th>处理</th><th>判定</th></tr>
+<tr>
+<td>1</td><td>宿主编不出 Release 包（<code>SunEyeVision.Controls.Wpf</code> 12 个 CS0234）</td>
+<td><code>.gitignore</code> 的 <code>*.user</code> 规则把整个 <code>v2/framework/SunEyeVision.User/</code> 目录当成 VS 用户文件忽略，该迁移工程只在主线工作树本地存在、从未入库</td>
+<td>改名规则 <code>*.user</code>→<code>*.csproj.user</code>/<code>*.vbproj.user</code>；把 <code>SunEyeVision.User</code>（<code>CodeManager</code>/<code>AccessUser</code>/<code>AccessUserInfo</code>）纳入版本库</td>
+<td class="ok">已修</td>
+</tr>
+<tr>
+<td>2</td><td>启动即弹「启动失败：The type initializer for 'SunEyeVision.Core.SevSolution' threw an exception.」</td>
+<td>发布目录缺 <code>Module(sp)\x64</code>，<code>DirectoryInfo.GetDirectories()</code> 抛 <code>DirectoryNotFoundException</code>；原厂该目录由安装包固定提供，我们只手工在主线产物里建过空目录</td>
+<td>宿主工程加 <code>EnsureModuleSpDirectory</code>（<code>AfterTargets="Build"</code> 建 <code>$(OutDir)Module(sp)\x64</code>）</td>
+<td class="ok">已修</td>
+</tr>
+<tr>
+<td>3</td><td>标题栏中部整段空白，只有 logo 与右侧窗口按钮</td>
+<td>清单里的 <code>SunEyeVision.Host.exe</code> 在 .NET 下是原生 apphost，<code>LoadFrom</code> 失败 → 宿主程序集未进 <code>TypeTable</code> → <code>BaseNode.LoadNodeListE</code> 把 6 个 <code>TitleMenueItemData</code> 节点全部按"未登记类型"丢弃（日志逐条可查）</td>
+<td><code>ActivatorWrap.LoadAssembly</code> 增加平台适配：<code>.exe</code> 加载失败时解析同名 <code>.dll</code>；<code>Librarys.Config</code>（冻结共享文件）保持原厂形态不动</td>
+<td class="ok">已修</td>
+</tr>
+<tr>
+<td>4</td><td>工具栏只剩 3 条分组分隔线，按钮全空白</td>
+<td>图标走 <code>pack://SiteOfOrigin</code> 物理路径，发布目录 <code>Resources\</code> 下没有 <code>ToolBar\</code> 子目录（仓内图标都编在各程序集资源里）</td>
+<td>新增 <code>v2/host/SunEyeVision.Host/resources/ToolBar/</code>（原厂同名 42 个 png），构建期链接到 <code>Resources\ToolBar\</code></td>
+<td class="ok">已修</td>
+</tr>
+<tr>
+<td>5</td><td>右上角没有「管理员」入口</td>
+<td><code>AccessInfo</code> 默认值是全零（<code>curLoginUser=None</code>），回调只在登录用户 &gt; 0 时触发，按钮保持 <code>Collapsed</code></td>
+<td><code>app.config</code> 的 <code>AccessInfo</code> 改为原厂出厂值（Admin / 123456 / 空 IDInfo）</td>
+<td class="ok">已修</td>
+</tr>
+<tr>
+<td>6</td><td>仪表盘没有红色告警角标</td>
+<td>原厂角标由 <code>IsAlert</code>（狗状态）触发</td>
+<td>不处理：本产品按既有授权不实现加密狗（<code>IsDongleLowerThanConfig</code> 恒 false）</td>
+<td class="diff">产品差异（有意保留）</td>
+</tr>
+</table>
+
+<h2>§3 本轮改动清单</h2>
+<table>
+<tr><th>文件</th><th>改动</th></tr>
+<tr><td><code>.gitignore</code></td><td><code>*.user</code> → <code>*.csproj.user</code> / <code>*.vbproj.user</code>，避免同名工程目录被忽略</td></tr>
+<tr><td><code>v2/framework/SunEyeVision.User/</code>（新增）</td><td><code>CodeManager.cs</code>、<code>AccessUser.cs</code>、<code>AccessUserInfo.cs</code>、<code>SunEyeVision.User.csproj</code>，从原厂 <code>myLibs\VM.User.dll</code> 迁移（命名空间中立化）</td></tr>
+<tr><td><code>v2/framework/SunEyeVision.Util/Sev.Util/ActivatorWrap.cs</code></td><td><code>LoadAssembly</code> 支持 apphost <code>.exe</code> → 同名 <code>.dll</code></td></tr>
+<tr><td><code>v2/host/SunEyeVision.Host/SunEyeVision.Host.csproj</code></td><td>新增 <code>EnsureModuleSpDirectory</code> 目标；新增 <code>resources\ToolBar\*</code> → <code>Resources\ToolBar\</code> 部署规则</td></tr>
+<tr><td><code>v2/host/SunEyeVision.Host/app.config</code></td><td><code>AccessInfo</code> 改为原厂出厂值</td></tr>
+<tr><td><code>v2/host/SunEyeVision.Host/resources/ToolBar/</code>（新增 42 png）</td><td>原厂 <code>Applications\Resources\ToolBar</code> 同名资源</td></tr>
+</table>
+
+<h2>§3.1 迁移工程取证校验（VM.User）</h2>
+<table>
+<tr><th>项</th><th>值</th></tr>
+<tr><td>原厂程序集</td><td><code>C:\Program Files\VisionMaster4.4.0\Applications\myLibs\VM.User.dll</code></td></tr>
+<tr><td>SHA-256 / MVID</td><td><code>e448dc0425d1b64da2b28d89d7ab0f154d8cbfbab1597eed89b985f54f24b092</code> / <code>4c70409d-ace3-4e57-acf9-c4c30dac640e</code></td></tr>
+<tr><td>结构比对</td><td><code>inspect_managed_members</code>（REA）逐项核对：<code>CodeManager</code> 22 个字段、27 个方法、21 个 <code>ldstr</code> 字面量（<code>AccessInfo</code>/<code>IsSoftEncrypt</code>/<code>Lang_Role_*</code>/<code>AccessCheckDisk</code>/<code>Win32_Volume</code>…）与迁移件完全对应；<code>AccessUser</code> 取值 None=0/Admin=1/Tech=2/Operator=3</td></tr>
+<tr><td>说明</td><td>该 dll 是 .NET Framework 4.6.1 托管程序集，反编译树 <code>Managed/VM.User.Project</code> 只有 csproj 无源码，故按二进制结构 + 方法体反编译结果迁移</td></tr>
+</table>
+
+<h2>§4 验证记录</h2>
+<table>
+<tr><th>项</th><th>结果</th></tr>
+<tr><td>构建</td><td><code>dotnet build v2/host/SunEyeVision.Host/SunEyeVision.Host.csproj -c Release</code> → <b>0 错误</b>（改动前 12 错误）</td></tr>
+<tr><td>启动</td><td>agent-desktop 启动宿主：无「启动失败」对话框；欢迎页 → 引导窗口 →「通用方案」→ 主窗</td></tr>
+<tr><td>标题栏渲染</td><td>logo、方案名/路径按钮、菜单 5 项（文件/设置/工具/系统/帮助）、工具栏 12 个图标按钮 + 4 条分组分隔线、「运行模式」、仪表盘、最小化/最大化/关闭均正常</td></tr>
+<tr><td>管理员入口</td><td>修复后显示「管理员」+ 人物图标，与原厂一致（修复前不可见）</td></tr>
+<tr><td>原厂对照</td><td>同机启动原厂 4.4 主窗截图逐项比对：菜单文案与顺序一致、工具栏图标集合一致、右上角元素顺序一致</td></tr>
+<tr><td>日志核对</td><td>修复后不再出现「声明节点类型未登记，已跳过:SunEyeVision.Host.AppMainWindow.TitleMenueItemData」</td></tr>
+</table>
+
+<h2>§5 未验证 / 待办</h2>
+<table>
+<tr><th>项</th><th>说明</th><th>原因</th></tr>
+<tr><td>菜单下拉交互</td><td>点击「文件」未弹出下拉</td><td>合成鼠标点击对原厂同一菜单同样不弹（已做对照实验），属自动化输入限制，需人工点一次确认</td></tr>
+<tr><td>工具栏按钮命令</td><td>保存/打开/运行等按钮的实际命令</td><td>依赖方案与模块能力，超出标题栏接入范围</td></tr>
+<tr><td>方案名显示</td><td><code>SolutionName</code> 在未保存的新方案下为空</td><td>与原厂一致；保存后需另验</td></tr>
+<tr><td>仪表盘告警角标</td><td>无红色角标</td><td>加密狗按授权不实现，属产品差异</td></tr>
+<tr><td>工具栏溢出</td><td>窄窗口下溢出「⋮」菜单</td><td>本轮未测</td></tr>
+</table>
+
+</body>
+</html>

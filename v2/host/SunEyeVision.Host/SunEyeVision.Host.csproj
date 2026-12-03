@@ -41,6 +41,15 @@
     <ProjectReference Include="../../framework/SunEyeVision.Framework/SunEyeVision.Framework.csproj" />
     <ProjectReference Include="../../framework/SunEyeVision.Identity/SunEyeVision.Identity.csproj" />
     <ProjectReference Include="../../framework/SunEyeVision.Core/SunEyeVision.Core.csproj" />
+    <!--
+    工具包只做「构建 + 自部署」：各自 DeployToolPackage 把 dll 铺到 Modules/<分类>/<工具>/，
+    由工具箱扫描与模块工厂按 customInstanceFullName 解析类型。
+    ReferenceOutputAssembly=false：宿主编译期不依赖工具类型，只保证单编宿主时一并产出，
+    否则产物里没有 Tool.*.dll，画布提示「未知类型 SunEyeVision.Tool.*」。
+    -->
+    <ProjectReference Include="../../tools/SunEyeVision.Tool.ImageSource/SunEyeVision.Tool.ImageSource.csproj" ReferenceOutputAssembly="false" Private="false" />
+    <ProjectReference Include="../../tools/SunEyeVision.Tool.ContourMatch/SunEyeVision.Tool.ContourMatch.csproj" ReferenceOutputAssembly="false" Private="false" />
+    <ProjectReference Include="../../framework/SunEyeVision.UnRedo/SunEyeVision.UnRedo.csproj" />
     <ProjectReference Include="../../framework/SunEyeVision.PlatformSDKCS/SunEyeVision.PlatformSDKCS.csproj" />
     <ProjectReference Include="../../framework/SunEyeVision.Utility/SunEyeVision.Utility.csproj" />
     <ProjectReference Include="../../framework/SunEyeVision.Util/SunEyeVision.Util.csproj" />
@@ -91,7 +100,16 @@
     不能编译成程序集资源，按数据文件复制到输出根目录。
     -->
     <Page Remove="Lang\**\*.xaml" />
-    <None Include="Lang\zh-cn.xaml">
+    <!--
+    语言切换（帮助→中文/English）由 LocalizationResourceDictionary.SetLangResource 按
+    「<程序目录>/Lang/<语言>.xaml」与「Resources/<语言>.xaml」两处物理文件读取；
+    原厂 Applications/Lang 下五种字典齐全，缺任一种切过去就是空白/无效，故整目录部署。
+    -->
+    <None Include="Lang\*.xaml">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <None Include="resources\en-us.xaml;resources\zh-tw.xaml;resources\zh-cn.xaml">
+      <Link>Resources\%(Filename)%(Extension)</Link>
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
     <None Update="LangCFG\LanguageSet.cfg">
@@ -132,6 +150,15 @@
       <Link>Resources\MenuItems.xml</Link>
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
+    <!--
+    软件设置项配置：SoftWareData.LoadXmlConfigData 按物理路径读取 Resources\SoftWareItems.xml
+    （原厂位于 Applications\Resources\SoftWareItems.xml），缺文件时设置窗口初始化直接抛
+    FileNotFoundException，表现为「软件设置点了没反应」。
+    -->
+    <None Update="resources\SoftWareItems.xml">
+      <Link>Resources\SoftWareItems.xml</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
   </ItemGroup>
 
   <ItemGroup>
@@ -149,10 +176,19 @@
     <None Include="..\SunEyeVision.HostShell\resources\logo.png" Link="Resources\logo.png">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
+    <!--
+    工具栏图标：标题栏工具栏项由 MenuItems.xml 的 imageEnablePath/imageDisablePath 给出
+    「Resources\ToolBar\xxx.png」，TitleMenueItemData.cs:244 按 pack://SiteOfOrigin 解析，
+    即从程序目录的物理文件读取（不是程序集资源）。缺这一层时工具栏只剩分组分隔线、按钮全空白。
+    资源取自原厂安装包 Applications\Resources\ToolBar 同名文件。
+    -->
+    <None Include="resources\ToolBar\*" Link="Resources\ToolBar\%(Filename)%(Extension)">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
   </ItemGroup>
   <ItemGroup>
     <!--
-    工具/流程包目录：Modules 是部署单位（对应原厂 Module(sp)d），
+    工具/流程包目录：Modules 是部署单位（对应原厂 Module(sp)\x64），
     当前先迁入内置的 Global/ProcedureModule（声明与图标），后续工具包按分类放入。
     -->
     <None Include="..\..\modules\**\*" Link="Modules\%(RecursiveDir)%(Filename)%(Extension)">
@@ -181,4 +217,23 @@
   <ItemGroup>
     <ProjectReference Include="..\..\framework\SunEyeVision.FeatureMatch.Halcon\SunEyeVision.FeatureMatch.Halcon.csproj" />
   </ItemGroup>
+
+  <!--
+  模块根目录：原厂安装包固定存在 Applications\Module(sp)\x64，框架按该路径枚举模块目录
+  （SevSolution 静态构造读 ModulePathGenerate.txt；SevModuleSet.cs:699、SevModule.cs:794 枚举 Module(sp)\x64）。
+  当前工具包先走 Modules\，但框架枚举路径仍是原厂结构：目录缺失会让 SevSolution 类型初始化抛
+  DirectoryNotFoundException，整个宿主启动失败。因此构建期保证目录存在，不依赖手工创建产物目录。
+  -->
+  <Target Name="EnsureModuleSpDirectory" AfterTargets="Build">
+    <MakeDir Directories="$(OutDir)Module(sp)\x64" />
+  </Target>
+  <!--
+  撤销/重做服务按原厂布局从 myLibs\ 动态装载（app.config: UnRedoServiceImplement），
+  工程引用保证编出来，构建后把 dll 复制进 myLibs，否则 App.cs 会记录
+  「撤销重做服务实现不存在」，工具栏撤销/重做与撤销记录都不可用。
+  -->
+  <Target Name="CopyUnRedoServiceToMyLibs" AfterTargets="Build">
+    <Copy SourceFiles="$(OutDir)SunEyeVision.UnRedo.dll" DestinationFolder="$(OutDir)myLibs" SkipUnchangedFiles="true" />
+  </Target>
+
 </Project>

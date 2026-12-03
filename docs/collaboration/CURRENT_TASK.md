@@ -7,6 +7,20 @@
 - 文件边界：工具主线占用 `v2/tools/SunEyeVision.Tool.ContourMatch`、`v2/controls/SunEyeVision.FeatureMatchUI`、`v2/controls/SunEyeVision.BaseControls/SevBaseControls.Base.ImageView`、`v2/modules/Location/ContourMatch`、`utilities/migrate`
 - 待办：执行链实机验证、引擎接口下沉到 Contracts 后训练落模型、模型持久化、尺度匹配、ROI 预览
 
+**2026-12-03 并行线：主界面标题栏完整接入（菜单/工具栏/管理员，含 4 处资源与装载缺口）**：
+
+- 现象：主窗标题栏只有 logo 与窗口按钮，菜单整段空白、工具栏只剩分隔线、右上角没有「管理员」。经取证确认 <code>TitleBar.xaml</code>（362 行）与原件逐行一致，问题全部在资源与装载层。
+- 根因与修复（详见 [主界面标题栏接入对照-20261203.html](acceptance/主界面标题栏接入对照-20261203.html)）：
+  1. `.gitignore` 的 `*.user` 把 `v2/framework/SunEyeVision.User/` 整个目录当 VS 用户文件忽略，迁移工程从未入库 → `Controls.Wpf` 12 个 CS0234、宿主编不出包。规则改为 `*.csproj.user`/`*.vbproj.user`，工程入库（`CodeManager`/`AccessUser`/`AccessUserInfo`，已按 `VM.User.dll` SHA256 `e448dc04…` + MVID `4c70409d-…` 逐成员核对）。
+  2. 发布目录缺 `Module(sp)\x64`，`SevSolution` 静态构造抛 `DirectoryNotFoundException` → 启动失败。宿主工程加 `EnsureModuleSpDirectory` 构建期建目录。
+  3. `.NET` 下 `SunEyeVision.Host.exe` 是原生 apphost，`ActivatorWrap` 按 `Librarys.Config` 里的 `.exe` 加载失败 → 宿主类型进不了 `TypeTable`，`BaseNode.LoadNodeListE` 把 6 个菜单节点当未登记类型丢弃。`ActivatorWrap.LoadAssembly` 增加 `.exe`→同名 `.dll` 解析，冻结文件 `Librarys.Config` 不改。
+  4. 工具栏图标按 `pack://SiteOfOrigin` 读物理文件，输出缺 `Resources\ToolBar\` → 按钮空白。补原厂同名 42 个 png 并加部署规则。
+  5. `AccessInfo` 默认值原为全零（未登录），按原厂出厂值（Admin/123456）修正，右上角「管理员」恢复显示。
+- 验证：Host Release 0 错误；实机启动 → 引导窗口 →「通用方案」→ 主窗，标题栏 logo/菜单 5 项/工具栏 12 图标/管理员/仪表盘/窗口按钮与原厂截图逐项一致；日志不再出现「声明节点类型未登记」。
+- 未验证/差异：菜单下拉（合成点击对原厂同样不弹，需人工点一次）；仪表盘红色告警角标（不实现加密狗，属产品差异）；保存后方案名显示。
+- 主界面标题栏仍记为**待人工验收**；本轮为并行线独立提交，未合并主线。
+
+
 **2026-12-02 v2 新框架树：内核层整体接入完成（26 工程，Release 0 错 0 警告）**：
 
 - 位置 `v2/`（独立解决方案 `v2/SunEyeVision.slnx`，旧树未改动）；分支 `refactor/layer-restructure`，基线 `06a28000f`

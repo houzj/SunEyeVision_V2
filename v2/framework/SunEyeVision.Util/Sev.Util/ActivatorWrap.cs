@@ -354,10 +354,25 @@ public class ActivatorWrap
 		{
 			return null;
 		}
+		// .NET 平台差异：原厂为 .NET Framework，VisionMaster.exe 自身就是托管程序集，
+		// myLibs/Librarys.Config 直接写 .exe 可以 LoadFrom 成功；
+		// 迁到 .NET 后主程序 exe 是原生 apphost（BadImageFormatException），托管类型在同名 .dll。
+		// 清单保持原厂形态不变，这里把失败的 .exe 解析到同名 .dll，否则主程序程序集整体进不了
+		// TypeTable，BaseNode.LoadNodeListE 会把宿主自有节点（菜单等）全部当“未登记类型”丢弃。
+		string resolvedAsmFile = asmFile;
+		bool endsWithExe = asmFile.EndsWith(".exe", StringComparison.OrdinalIgnoreCase);
+		if (endsWithExe)
+		{
+			string siblingDll = asmFile.Substring(0, asmFile.Length - 4) + ".dll";
+			if (File.Exists(siblingDll))
+			{
+				resolvedAsmFile = siblingDll;
+			}
+		}
 		Assembly assemblyByFullPathFile;
 		try
 		{
-			assemblyByFullPathFile = GetAssemblyByFullPathFile(asmFile, isSafe);
+			assemblyByFullPathFile = GetAssemblyByFullPathFile(resolvedAsmFile, isSafe);
 		}
 		catch
 		{

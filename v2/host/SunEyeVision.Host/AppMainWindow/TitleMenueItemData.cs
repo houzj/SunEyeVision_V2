@@ -338,8 +338,12 @@ public class TitleMenueItemData : ItemData
 			MethodInfo method = type.GetMethod(methodName);
 			method.Invoke(this, null);
 		}
-		catch (Exception)
+		catch (Exception ex)
 		{
+			// 原件此处静默吞异常；标题栏命令失败时会表现为「点了没反应」且无从排查，
+			// 这里保留吞异常的对外行为，但把异常写进日志（含方法名与真实异常类型）。
+			Exception real = (ex is TargetInvocationException && ex.InnerException != null) ? ex.InnerException : ex;
+			LogHelper.Error($"标题栏命令执行失败: {methodName} -> {real.GetType().Name}: {real.Message}\r\n{real.StackTrace}");
 		}
 	}
 
@@ -372,7 +376,9 @@ public class TitleMenueItemData : ItemData
 					GlobalCommunicationMgr.Instance.CloseComm();
 					GlobalCommunicationMgr.Instance.IsGet = false;
 				}
-				throw new NotSupportedException("前端界面设计器（FrontendUI.Design）尚未接入 v2 解决方案，新建前端界面不可用。");
+				// 原件此处调用 FrontendWindowData.Instance.CreateNewDesign() 重置前端 HMI 设计数据。
+				// 前端设计器（FrontendUI.Design）未接入 v2，前端设计数据本产品不存在，
+				// 该步落空即可；后续建方案链（ResetResource → CreateNewSolution → 启动全局脚本）保持原厂顺序。
 				ResetResource();
 				ProjectManager.GetInstance().CreateNewSolution();
 				ServerSDKManager.serverSDKManager.mSolutionManager.StartGlobalScript();
@@ -437,6 +443,8 @@ public class TitleMenueItemData : ItemData
 			lightSourceDlg = null;
 			globalTriggerDialog?.Close();
 			globalTriggerDialog = null;
+			globalScriptWindow?.Close();
+			globalScriptWindow = null;
 			globalVariableDialog?.Close();
 			globalVariableDialog = null;
 		});
@@ -966,8 +974,10 @@ public class TitleMenueItemData : ItemData
 
 	public void CreateCalibGuide()
 	{
-		// 原件打开 VM.CalibGuide.TypeSelectWindow（标定引导类型选择）。该程序集未接入 v2。
-		throw new NotSupportedException("标定引导尚未接入。");
+		// 原件打开 VM.CalibGuide.TypeSelectWindow（标定引导类型选择），该程序集未接入 v2。
+		// ItemClickCommandExecute 按 methodName 反射调用并吞掉异常，若只抛异常用户会看到「点了没反应」，
+		// 这里显式提示，避免把未实现伪装成静默成功。
+		SevMessageBox.Show("标定引导（VM.CalibGuide）尚未接入 v2，功能不可用。", MessageIcons.Warning);
 	}
 
 	public void OnLangPropertyChanged()
@@ -1016,13 +1026,38 @@ public class TitleMenueItemData : ItemData
 
 	public void HelpDoc()
 	{
+		// 本产品尚无自有用户手册，LocalHelp 留空时按占位处理（不指向原厂文档）。
+		if (!TryGetHelpLink("LocalHelp", out string _))
+		{
+			return;
+		}
 		GuideHelper.GetHelp(true);
+	}
+
+	/// <summary>
+	/// 帮助外链占位：地址为空表示该功能尚未接入，给出「该功能未实现」提示并返回 false，
+	/// 避免把用户引到原厂站点。站点/手册就绪后只改 app.config 的地址即可。
+	/// </summary>
+	private static bool TryGetHelpLink(string key, out string link)
+	{
+		link = ConfigurationHelper.GetConfig(key);
+		if (string.IsNullOrWhiteSpace(link))
+		{
+			SevMessageBox.Show(AppLocalizationService.GetLang("该功能未实现"), MessageIcons.None);
+			return false;
+		}
+		return true;
 	}
 
 	public void OnlineHelpDoc()
 	{
-		string config = ConfigurationHelper.GetConfig("OnlineHelpDoc");
-		Process.Start(config);
+		if (!TryGetHelpLink("OnlineHelpDoc", out string config))
+		{
+			return;
+		}
+		// .NET 下 Process.Start(string) 默认 UseShellExecute=false，无法用默认浏览器打开 URL
+		// （原件是 .NET Framework，默认 true）。这里显式走 ShellExecute。
+		Process.Start(new ProcessStartInfo(config) { UseShellExecute = true });
 	}
 
 	public void VerInfo()
@@ -1035,12 +1070,21 @@ public class TitleMenueItemData : ItemData
 
 	public void OpenVClub()
 	{
-		string config = ConfigurationHelper.GetConfig("VClub");
-		Process.Start(config);
+		if (!TryGetHelpLink("VClub", out string config))
+		{
+			return;
+		}
+		// 同 OnlineHelpDoc：URL 必须走 ShellExecute 才能交给默认浏览器。
+		Process.Start(new ProcessStartInfo(config) { UseShellExecute = true });
 	}
 
 	public void MoreInfo()
 	{
+		// 更多支持：地址为空时占位（不指向原厂官网）。
+		if (!TryGetHelpLink("OnlineHelp", out string _))
+		{
+			return;
+		}
 		GuideHelper.GetHelp(false);
 	}
 
@@ -1514,8 +1558,9 @@ public class TitleMenueItemData : ItemData
 
 	public void EditFrontendUI()
 	{
-		// 原件打开 FrontendUI.Design 的 EditFrontendWindow（前端 HMI 设计器）。该程序集未接入 v2。
-		throw new NotSupportedException("前端界面设计器（FrontendUI.Design）尚未接入 v2。");
+		// 原件打开 FrontendUI.Design 的 EditFrontendWindow（前端 HMI 设计器），该程序集未接入 v2。
+		// 反射调用会吞异常，这里显式提示，避免表现为「点了没反应」。
+		SevMessageBox.Show("前端界面设计器（FrontendUI.Design）尚未接入 v2，功能不可用。", MessageIcons.Warning);
 	}
 
 	public void ComprehensiveConfig()

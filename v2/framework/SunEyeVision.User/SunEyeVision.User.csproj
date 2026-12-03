@@ -1,0 +1,36 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+  直接接入的原厂程序集（命名空间中立化）：
+    来源 C:\Program Files\VisionMaster4.4.0\Applications\myLibs\VM.User.dll
+         （反编译树 Managed/VM.User.Project 只有 csproj、无源码，故按 myLibs 二进制反编译接入）
+    原程序集 VM.User
+    源命名空间 VM.User → SunEyeVision.User
+    依赖改名：Apps.Data→SunEyeVision.Data、Apps.Log→SunEyeVision.Log、
+              VM.Controls→SunEyeVision.Controls、VM.Utility→SunEyeVision.Utility、
+              HikMessageBox→SevMessageBox
+
+  职责：访问用户等级（AccessUser/AccessUserInfo，Admin/Tech/Operator）与访问码管理（CodeManager）。
+
+  平台适配：System.Management（WMI 取硬件指纹）→ NuGet System.Management 9.0.0。
+  -->
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <AssemblyName>SunEyeVision.User</AssemblyName>
+    <RootNamespace>SunEyeVision.User</RootNamespace>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <NoWarn>$(NoWarn);$(SevPortedNoWarn)</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="System.Management" Version="9.0.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../SunEyeVision.Data/SunEyeVision.Data.csproj" />
+    <ProjectReference Include="../SunEyeVision.Log/SunEyeVision.Log.csproj" />
+    <ProjectReference Include="../SunEyeVision.Utility/SunEyeVision.Utility.csproj" />
+    <ProjectReference Include="../../controls/SunEyeVision.Controls/SunEyeVision.Controls.csproj" />
+  </ItemGroup>
+</Project>

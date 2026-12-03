@@ -965,7 +965,9 @@ public class MainWindowData : NotifyPropertyChangedBase
 
 	private void OpenRunSetCommandExcute()
 	{
-		throw new NotSupportedException("前端运行界面（FrontendUI.Design）尚未接入 v2 解决方案，无法切换到前端运行态。");
+		// 原件按前端设计数据构建运行窗口（FrontendWindowData.InitRunWindowFromDesignData）并替换主窗，
+		// 依赖 FrontendUI.Design，本产品未接入，没有可切换的前端运行界面。
+		SevMessageBox.Show("前端运行界面（FrontendUI.Design）尚未接入 v2，无法切换到前端运行态。", MessageIcons.Warning);
 	}
 
 	internal void PreLoad()

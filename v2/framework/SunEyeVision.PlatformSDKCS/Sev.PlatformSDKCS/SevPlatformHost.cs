@@ -23,6 +23,18 @@ internal static class SevPlatformHost
 	/// </summary>
 	internal const int Retryable = -536870899;
 
+	/// <summary>
+	/// 模块数量上限。原厂由服务端按授权给出并经 IMVS_GetObjectLimits 返回；
+	/// 本产品不接狗，上限即内核对象图容量（SevSolution.MaxModuleCount 启动时取本值）。
+	/// </summary>
+	internal static int MaxModuleCount = 2048;
+
+	/// <summary>平台侧自动加载上次方案的开关与路径（IMVS_SetAutoLoadSolution 记录）。</summary>
+	internal static uint AutoLoadSolutionState;
+
+	/// <summary>自动加载方案路径。</summary>
+	internal static string AutoLoadSolutionPath = string.Empty;
+
 	private static readonly object SyncRoot = new object();
 
 	private static readonly Dictionary<uint, string> Processes = new Dictionary<uint, string>();
@@ -730,7 +742,10 @@ internal static class SevPlatformHost
 		info.nRemainTime = 0;
 		info.nDongleSeries = 0;
 		info.strDongleSerialNo = Fill(string.Empty, 16);
-		info.nSoftLanguage = 0;
+		// 授权语言种类：原厂按狗给出（0=仅中文，1=多语言）。本产品不接狗，
+		// 按既有「不实现狗即不做授权限制」口径报多语言可用，否则帮助菜单会被
+		// MainWindowData.DoChangeLanguage(0) 隐藏语言切换并强制回中文。
+		info.nSoftLanguage = 1;
 		info.nReserved = new uint[3];
 		return Ok;
 	}

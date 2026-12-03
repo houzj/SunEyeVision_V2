@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 
 namespace SunEyeVision.PlatformSDKCS;
@@ -81,6 +81,66 @@ public interface ISevPlatformHostBackend
 
 	/// <summary>执行单个模块；返回 false 表示对象图里没有该模块。</summary>
 	bool TryExecuteModule(uint moduleId);
+
+	/// <summary>
+	/// 读方案自动保存开关（原厂由服务端保存，1=开启、0=关闭）。
+	/// 返回 false 表示对象图里没有方案。
+	/// </summary>
+	bool TryGetAutoSaveSolState(out uint state);
+
+	/// <summary>写方案自动保存开关；返回 false 表示对象图里没有方案。</summary>
+	bool TrySetAutoSaveSolState(uint state);
+
+	/// <summary>
+	/// 读服务端全局配置项（原厂由服务端保存的 name/value 串，如 MVDWarmupGpuEnable）。
+	/// 键不存在时 value 为 null，仍返回 true（调用方按默认值处理）。
+	/// </summary>
+	bool TryGetGlobalConfig(uint moduleId, string name, out string value);
+
+	/// <summary>写服务端全局配置项。</summary>
+	bool TrySetGlobalConfig(uint moduleId, string name, string value);
+
+	/// <summary>读「保存图像大文件」开关与路径（原厂由服务端保存）。</summary>
+	bool TryGetSaveImageModuBigFile(uint moduleId, out string path, out bool enable);
+
+	/// <summary>写「保存图像大文件」开关与路径。</summary>
+	bool TrySetSaveImageModuBigFile(uint moduleId, string path, bool enable);
+
+	/// <summary>读方案修改标记（1=有未保存修改，0=无）。</summary>
+	bool TryGetSolModify(out uint state);
+
+	/// <summary>读流程可重入开关与次数（运行策略页）。</summary>
+	bool TryGetProcedureReentrant(out bool enable, out uint num);
+
+	/// <summary>写流程可重入开关与次数。</summary>
+	bool TrySetProcedureReentrant(bool enable, uint num);
+
+	/// <summary>读流程运行策略（运行策略页）。</summary>
+	bool TryGetProcedureRunPolicy(out ImvsSdkDefine.IMVS_PROCEDURE_RUN_POLICY policy);
+
+	/// <summary>写流程运行策略。</summary>
+	bool TrySetProcedureRunPolicy(ImvsSdkDefine.IMVS_PROCEDURE_RUN_POLICY policy);
+
+	/// <summary>读模块结果缓存开关与缓存数量（运行策略页）。</summary>
+	bool TryGetModuleResultBuffer(out bool enable, out uint num);
+
+	/// <summary>写模块结果缓存开关与缓存数量。</summary>
+	bool TrySetModuleResultBuffer(bool enable, uint num);
+
+	/// <summary>保存方案到指定路径（原厂由服务端写私有格式，本产品写 ZIP+JSON 容器）。</summary>
+	bool TrySaveSolution(string path, string password);
+
+	/// <summary>从指定路径加载方案并重建对象图；返回 false 表示文件不可识别。</summary>
+	bool TryLoadSolution(string path, string password);
+
+	/// <summary>校验方案文件：是否本产品可识别、是否带密码。</summary>
+	bool TryValidateSolution(string path, out bool hasPassword, out bool validFormat);
+
+	/// <summary>读对象数量上限（最大流程数、最大模块数），原厂按授权狗给出。</summary>
+	bool TryGetObjectLimits(out uint maxProcessNum, out uint maxModuleNum);
+
+	/// <summary>写模块数量上限。</summary>
+	bool TrySetMaxModuleNum(uint maxModuleNum);
 }
 
 /// <summary>后端注册点。由 Core 在类型初始化时设置。</summary>

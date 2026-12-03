@@ -1,0 +1,30 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+  撤销/重做服务（IUnRedoService 实现），由宿主按配置动态装载：
+    app.config: UnRedoServiceImplement = myLibs\SunEyeVision.UnRedo.dll
+    App.cs 启动时 Assembly.LoadFrom 该文件，取实现 IUnRedoService 的类型注入 Ioc。
+
+  来源：原厂 myLibs\VM.UnRedo.dll（35KB，反编译见 docs/07-工具逆向 附件说明）
+    原程序集 VM.UnRedo，命名空间 VM.UnRedo → SunEyeVision.UnRedo
+    依赖改名：VMControls.Interface→SunEyeVision.Controls.Interface、VM.Utility→SunEyeVision.Utility
+  范围：PoolStack / SafeObservableCollection / UnRedoSchedule / RootUnRedoOperation /
+        UnRedoParams / UnRedoService / LeftMarginMultiplierConverter / TreeViewItemExtensions，
+        方法体与原件一致；撤销记录视图按原件代码后置契约重建（原 BAML 无法导出）。
+  -->
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <AssemblyName>SunEyeVision.UnRedo</AssemblyName>
+    <RootNamespace>SunEyeVision.UnRedo</RootNamespace>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <NoWarn>$(NoWarn);$(SevPortedNoWarn)</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../../controls/SunEyeVision.Controls.Interface/SunEyeVision.Controls.Interface.csproj" />
+    <ProjectReference Include="../SunEyeVision.Utility/SunEyeVision.Utility.csproj" />
+    <ProjectReference Include="../SunEyeVision.Localization/SunEyeVision.Localization.csproj" />
+    <ProjectReference Include="../../controls/SunEyeVision.Controls/SunEyeVision.Controls.csproj" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>平台三服务单批落地方案与测试清单</title>
+<style>
+body{font-family:"Microsoft YaHei",Segoe UI,sans-serif;max-width:1150px;margin:24px auto;padding:0 16px;line-height:1.7;color:#222}
+h1{font-size:21px;border-bottom:2px solid #333;padding-bottom:8px}
+h2{font-size:16px;margin-top:26px;border-left:4px solid #4a6fa5;padding-left:8px}
+table{border-collapse:collapse;width:100%;margin:10px 0;font-size:13px}
+th,td{border:1px solid #ccc;padding:6px 8px;vertical-align:top}
+th{background:#eef2f7;text-align:left}
+code{background:#f4f4f4;padding:1px 4px;border-radius:3px;font-size:12px}
+.note{background:#fff8e1;border-left:4px solid #f0ad4e;padding:8px 12px;margin:10px 0}
+.big{font-size:15px;font-weight:700}
+</style>
+</head>
+<body>
+<h1>平台三服务：单批落地方案 + 测试清单</h1>
+<p>目标：一次批量落地，不再按小步交付。范围＝平台主服务、日志服务、进程看护、客户端通道与测试套件。</p>
+
+<h2>0 一句话结论</h2>
+<p class="big">共 <strong>79 条测试</strong>；其中自动化可机器判定的 <strong>71 条</strong>，必须人工/实机确认的 <strong>8 条</strong>。
+交付按 6 个阶段一次做完，阶段之间不做等待与拆分交付。</p>
+
+<h2>1 测试总量（79 条）</h2>
+<table>
+<tr><th>组</th><th>覆盖内容</th><th>条数</th><th>自动化</th></tr>
+<tr><td>A 命令正常路径</td><td>21 条已接处理器的命令各 1 条正例（含返回值字段断言）</td><td>21</td><td>是</td></tr>
+<tr><td>B 命令错误路径</td><td>同 21 条命令各 1 条反例（缺参 / 对象不存在 / 明确不支持），断言错误码与文案</td><td>21</td><td>是</td></tr>
+<tr><td>C 协议层</td><td>nCmd 不匹配、未知命令名、坏 JSON、编号唯一性自检、推送与应答分帧、并发两连接、超长帧拒绝、请求超时</td><td>8</td><td>是</td></tr>
+<tr><td>D 引擎端到端</td><td>现有 selftest 11 项断言（建流程→建模块→连线→设参→执行→查结果→收推送→删流程）</td><td>11</td><td>是</td></tr>
+<tr><td>E 日志服务</td><td>UDP 落盘、级别过滤、50MB 轮转、配置缺文件报错、端口占用报错</td><td>5</td><td>是</td></tr>
+<tr><td>F 进程看护</td><td>单实例、启动日志、主程序检测、服务状态显示、退出时停主程序、接管拉起</td><td>6</td><td>部分（2 条需桌面）</td></tr>
+<tr><td>G 兼容与回归</td><td>旧明文方案读取、方案版本、导出→导入往返、删流程递归清理</td><td>4</td><td>是</td></tr>
+<tr><td>H 双进程对照</td><td>同一方案单进程/两进程结果一致、服务重启后客户端重连、客户端断开后服务端清理会话</td><td>3</td><td>否（需实机）</td></tr>
+<tr><th colspan="2">合计</th><th>79</th><th>71 自动 / 8 人工</th></tr>
+</table>
+<p>说明：A/B 的 21 条基于当前已接处理器的 21 条命令（含 <code>Export/ImportMultiModuleData</code>、<code>GetSolutionVersion</code>）；
+<code>ReportModuleResult</code> 作为推送无请求编号，其验证计入 C 组“推送与应答分帧”。</p>
+
+<h2>2 落地范围（一次做完，不分批交付）</h2>
+<table>
+<tr><th>阶段</th><th>内容</th><th>产出</th><th>验收</th></tr>
+<tr><td>S1 命令补齐</td><td>把命令表里剩余 19 条接上处理器：<code>AddProcedureList</code>、<code>AddModuleSync</code>、<code>AddOneModuleSync</code>、<code>AddSonModule</code>、<code>RemoveSonModule</code>、<code>AddRelatedModule</code>、<code>ResetRelatedModule</code>、<code>AddLoop</code>、<code>ConnectMap</code>、<code>GetBinaryDataLen</code>、<code>UnSubscribe</code>、<code>SetMultiModuUiParam</code>、<code>ExecuteOnceEx</code>、<code>StartRun</code>、<code>StopRun</code>、<code>DeleteAllModule</code>、<code>SetContinueExecuteTimeGap</code>；确实无法实现的（如依赖跨进程句柄）标不支持并写明原因</td><td>服务端处理器 + 对照表更新</td><td>A/B 组扩到 40 条命令全绿</td></tr>
+<tr><td>S2 客户端转发</td><td><code>RemotePlatformBackend</code> 按对照表逐条实现；未覆盖方法保持明确异常</td><td>可用的远程后端</td><td>客户端自检 + 远程后端直连通过</td></tr>
+<tr><td>S3 解决方案接入</td><td>协议/服务/客户端/日志/看护 5 个工程挂进解决方案（该文件按协作规则属转交件，需一次性写入）</td><td>全量构建包含全部服务</td><td><code>dotnet build SunEyeVision.slnx -c Release</code> 0 错误</td></tr>
+<tr><td>S4 测试套件</td><td>新建 <code>tests/SunEyeVision.PlatformService.Tests</code>：把 79 条里 71 条自动化（服务端进程内起控制台模式 + 客户端库驱动）</td><td>可重复运行的测试工程</td><td>71/71 通过</td></tr>
+<tr><td>S5 双进程对照</td><td>同一方案文件分别在“单进程宿主”与“服务+客户端”下执行，比较结果表（模块状态、耗时量级、输出值）</td><td>对照报告</td><td>结构一致、数值在容差内</td></tr>
+<tr><td>S6 收口</td><td>取证文档、对照表、任务卡、CHANGELOG、索引同步更新</td><td>文档闭环</td><td>索引重生成、台账数字与代码一致</td></tr>
+</table>
+
+<h2>3 关键约束（不发生变更）</h2>
+<ol>
+<li>命令名只取自 <code>PlatformManager.dll</code> 的 <code>.rdata</code> 字面量；编号固定并有唯一性自检。</li>
+<li>未接处理器的命令一律返回 <code>0xE0000007</code> 并回显命令名，禁止“收下就成功”。</li>
+<li>服务名/进程名/端口/IP/目录全部独立：<code>SunEyeVisionServer</code>、<code>SunEyeLogServer</code>、<code>SunEyeVisionWatchdog</code>、通道 6556、日志 UDP 5514、代理端口池 11000–11040。</li>
+<li>进程内界面不经过通道（直连 Core），与原厂桌面版单进程形态一致；通道服务远程/第三方客户端。</li>
+<li>客户端必须按 <code>response</code> 名分派：推送与应答是两帧、顺序不固定（已实测）。</li>
+<li>不做静默回退：容器读不了、父节点不存在、端口不存在、模块不存在，全部返回明确错误码。</li>
+</ol>
+
+<h2>4 风险与对应的兜底口径</h2>
+<table>
+<tr><th>风险</th><th>影响</th><th>处置</th></tr>
+<tr><td><code>SetBinaryData/GetBinaryData</code> 类命令依赖大块数据通道</td><td>S1 中 2 条可能无法在单批内做透</td><td>按“明确不支持 + 原因”收口，不伪造；列入后续独立批次（需共享内存通道扩展）</td></tr>
+<tr><td>组/循环相关 5 条（<code>AddSonModule</code> 等）</td><td>曾因组迁移暂停</td><td>本次只做“已有对象图能力”的部分；缺失语义标不支持并注明</td></tr>
+<tr><td>双进程对照需要实机跑一次完整方案</td><td>依赖用户安排窗口</td><td>H 组 3 条列入人工验收清单，不阻塞 S1–S4</td></tr>
+<tr><td>解决方案文件属协作转交件</td><td>S3 需要一次性写入</td><td>按用户指令一次性写入并全量构建验证</td></tr>
+</table>
+
+<h2>5 交付判定（单批完成的标准）</h2>
+<ul>
+<li>全量 Release 构建 0 错误；</li>
+<li>71 条自动化测试全绿，且失败项为 0（不允许“跳过/忽略”计入通过）；</li>
+<li>命令对照表中每条命令状态为“已实现并实测”或“明确不支持+原因”，没有第三态；</li>
+<li>文档索引、主题台账、对照表、任务卡四处数字一致；</li>
+<li>8 条人工项单独列出，交由用户实机确认，不混入“已完成”。</li>
+</ul>
+</body>
+</html>

@@ -263,6 +263,32 @@ public class SevSolution : SevModuleSet, ISevSolution, IChildren, IZoomIndex, IS
 	internal static bool IsLoading => isLoading;
 
 	/// <summary>
+	/// 方案是否有未保存的修改。
+	/// 原厂由原生服务端在每次改动时置位、保存/加载时清零；本产品没有服务端，
+	/// 改由内核在参数写入与模块增删处调用 <see cref="MarkModified"/> 置位，
+	/// 保存成功与加载结束时清零，供 IMVS_GetSolModifyInfo（自动保存、关闭提示）读取。
+	/// </summary>
+	public bool IsModified { get; private set; }
+
+	/// <summary>标记方案已修改（加载过程中产生的写入不计入）。</summary>
+	public static void MarkModified()
+	{
+		if (!isLoading && instance != null)
+		{
+			instance.IsModified = true;
+		}
+	}
+
+	/// <summary>清除修改标记（保存成功、加载完成、新建方案时调用）。</summary>
+	public static void ClearModified()
+	{
+		if (instance != null)
+		{
+			instance.IsModified = false;
+		}
+	}
+
+	/// <summary>
 	/// 全流程百分比
 	/// </summary>
 	internal int ProceZoomIndex
@@ -750,6 +776,28 @@ public class SevSolution : SevModuleSet, ISevSolution, IChildren, IZoomIndex, IS
 			}
 		}
 	}
+
+	/// <summary>
+	/// 方案自动保存开关（1=开启、0=关闭）。
+	/// 原厂由服务端保存并经 IMVS_Get/SetAutoSaveSolState 读写；本产品没有服务端，
+	/// 状态挂在方案对象图上，设置页（SolutionItemsData.SaveSolTimerEnable）读写同一份值。
+	/// </summary>
+	public uint AutoSaveSolState { get; set; }
+
+	/// <summary>流程可重入开关（运行策略页 IsProcesMulti）。原厂存在服务端，本产品挂在方案对象图上。</summary>
+	public bool ProcedureReentrantEnable { get; set; }
+
+	/// <summary>流程可重入次数（运行策略页 ProcessMutiNum）。</summary>
+	public uint ProcedureReentrantNum { get; set; } = 5u;
+
+	/// <summary>流程运行策略（运行策略页 ProcRunPolicy）。原厂存在服务端，本产品挂在方案对象图上。</summary>
+	public ImvsSdkDefine.IMVS_PROCEDURE_RUN_POLICY ProcedureRunPolicy { get; set; }
+
+	/// <summary>模块结果缓存开关（运行策略页，与流程可重入联动）。</summary>
+	public bool ModuleResultBufferEnable { get; set; }
+
+	/// <summary>模块结果缓存数量。</summary>
+	public uint ModuleResultBufferNum { get; set; } = 5u;
 
 	/// <summary>
 	/// 网络使用率
@@ -2986,7 +3034,12 @@ public class SevSolution : SevModuleSet, ISevSolution, IChildren, IZoomIndex, IS
 	{
 		try
 		{
-			return InternalExport(path, password, bDisplayProgress, isExportAs, initDir);
+			bool flag = InternalExport(path, password, bDisplayProgress, isExportAs, initDir);
+			if (flag)
+			{
+				ClearModified();
+			}
+			return flag;
 		}
 		catch (SevCoreException ex)
 		{
@@ -3499,6 +3552,10 @@ public class SevSolution : SevModuleSet, ISevSolution, IChildren, IZoomIndex, IS
 		if (e.ErrorCode != -536870093)
 		{
 			_failReflashFlag = false;
+		}
+		if (solutionLoadEndInfo.nStatus == 0)
+		{
+			ClearModified();
 		}
 		try
 		{

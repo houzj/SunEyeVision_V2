@@ -132,6 +132,15 @@
       <Link>Resources\MenuItems.xml</Link>
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
+    <!--
+    软件设置项配置：SoftWareData.LoadXmlConfigData 按物理路径读取 Resources\SoftWareItems.xml
+    （原厂位于 Applications\Resources\SoftWareItems.xml），缺文件时设置窗口初始化直接抛
+    FileNotFoundException，表现为「软件设置点了没反应」。
+    -->
+    <None Update="resources\SoftWareItems.xml">
+      <Link>Resources\SoftWareItems.xml</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
   </ItemGroup>
 
   <ItemGroup>

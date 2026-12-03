@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -511,9 +511,11 @@ public class SevProcedure : SevModuleSet, ISevRun, ISevProcedure, ISevModuleSet,
 			foreach (SevModule module in sevModuleSet.Modules)
 			{
 				SevSolution.Instance.AllModules.TryRemove(module.ID, out var _);
+				SevSolution.MarkModified();
 			}
 			SevSolution.Instance.Modules.Remove(this);
 			SevSolution.Instance.AllModules.TryRemove(ID, out var _);
+			SevSolution.MarkModified();
 		}
 		catch (Exception ex)
 		{

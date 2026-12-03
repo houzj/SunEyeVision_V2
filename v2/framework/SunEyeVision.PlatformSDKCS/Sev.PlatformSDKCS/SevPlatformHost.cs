@@ -23,6 +23,18 @@ internal static class SevPlatformHost
 	/// </summary>
 	internal const int Retryable = -536870899;
 
+	/// <summary>
+	/// 模块数量上限。原厂由服务端按授权给出并经 IMVS_GetObjectLimits 返回；
+	/// 本产品不接狗，上限即内核对象图容量（SevSolution.MaxModuleCount 启动时取本值）。
+	/// </summary>
+	internal static int MaxModuleCount = 2048;
+
+	/// <summary>平台侧自动加载上次方案的开关与路径（IMVS_SetAutoLoadSolution 记录）。</summary>
+	internal static uint AutoLoadSolutionState;
+
+	/// <summary>自动加载方案路径。</summary>
+	internal static string AutoLoadSolutionPath = string.Empty;
+
 	private static readonly object SyncRoot = new object();
 
 	private static readonly Dictionary<uint, string> Processes = new Dictionary<uint, string>();

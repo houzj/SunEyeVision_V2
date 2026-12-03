@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
@@ -1710,6 +1710,7 @@ public class SevModule : SevFrameTreeBase, ISevModule, ISevFrameBase, IParent, I
 			Init(pro);
 		}
 		SevSolution.Instance.AllModules.AddOrUpdate(ID, this, (uint oldKey, SevModule oldValue) => this);
+		SevSolution.MarkModified();
 		((ISevSolution)SevSolution.Instance)?.InvokeModuleAddedEvent((ISevModule)this);
 	}
 
@@ -1778,6 +1779,7 @@ public class SevModule : SevFrameTreeBase, ISevModule, ISevFrameBase, IParent, I
 		// 先登记再初始化：InitBase / UserData 初始化会经平台 seam 回查本模块（默认参数、GUID 等），
 		// 原厂由服务端在创建模块时就已登记，这里把登记提前到初始化之前，避免模块查不到自己。
 		SevSolution.Instance.AllModules.AddOrUpdate(ID, this, (uint oldKey, SevModule oldValue) => this);
+		SevSolution.MarkModified();
 		InitBase();
 		InitIO();
 		if (sevModuleSet != null)
@@ -2594,6 +2596,7 @@ public class SevModule : SevFrameTreeBase, ISevModule, ISevFrameBase, IParent, I
 	protected void RemoveFromAllModules()
 	{
 		SevSolution.Instance.AllModules.TryRemove(ID, out var _);
+		SevSolution.MarkModified();
 		if (!(this is SevModuleSet sevModuleSet))
 		{
 			return;
@@ -4281,6 +4284,7 @@ public class SevModule : SevFrameTreeBase, ISevModule, ISevFrameBase, IParent, I
 		IList children = (moduset as IChildren).Children;
 		Init(ServerSDKManager.serverSDKManager.mModuleManager.ImportModuleDataEx(info), moduset);
 		SevSolution.Instance.AllModules.AddOrUpdate(ID, this, (uint oldKey, SevModule oldValue) => this);
+		SevSolution.MarkModified();
 		return null;
 	}
 
@@ -4402,6 +4406,7 @@ public class SevModule : SevFrameTreeBase, ISevModule, ISevFrameBase, IParent, I
 			CommonDispose();
 			sevModuleSet3.Modules.Remove(this);
 			SevSolution.Instance.AllModules.TryRemove(ID, out var _);
+			SevSolution.MarkModified();
 			CloseModuleInterface();
 			IsReady = null;
 			disposedValue = true;

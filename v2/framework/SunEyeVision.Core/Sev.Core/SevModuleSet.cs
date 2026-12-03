@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.IO;
@@ -392,6 +392,7 @@ public abstract class SevModuleSet : SevModule, ISevModuleSet, ISevFrameBase, IP
 		foreach (SevModule module in Modules)
 		{
 			SevSolution.Instance.AllModules.TryRemove(module.ID, out var _);
+			SevSolution.MarkModified();
 			if (module is SevModuleSet sevModuleSet)
 			{
 				sevModuleSet.DeleteInnerModules();

@@ -1,9 +1,10 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Runtime.InteropServices;
 using SunEyeVision.Controls.Interface;
 using SunEyeVision.PlatformSDKCS;
+using SunEyeVision.Utility;
 
 namespace SunEyeVision.Core;
 
@@ -101,6 +102,7 @@ internal sealed class SevCorePlatformBackend : ISevPlatformHostBackend
 			return false;
 		}
 		module.UIParams[key] = value;
+		SevSolution.MarkModified();
 		return true;
 	}
 
@@ -113,6 +115,7 @@ internal sealed class SevCorePlatformBackend : ISevPlatformHostBackend
 		}
 		byte[] removed;
 		module.UIParams.TryRemove(key, out removed);
+		SevSolution.MarkModified();
 		return true;
 	}
 
@@ -124,6 +127,7 @@ internal sealed class SevCorePlatformBackend : ISevPlatformHostBackend
 			return false;
 		}
 		module.UIParams.Clear();
+		SevSolution.MarkModified();
 		return true;
 	}
 
@@ -146,6 +150,7 @@ internal sealed class SevCorePlatformBackend : ISevPlatformHostBackend
 			return false;
 		}
 		module.ParamValues[key] = value;
+		SevSolution.MarkModified();
 		// 落库后通知模块：原厂由服务端解释参数写入的业务含义（如图像源 AddImage 回写图片列表）。
 		module.NotifyParamChanged(key, value);
 		return true;
@@ -170,6 +175,7 @@ internal sealed class SevCorePlatformBackend : ISevPlatformHostBackend
 			return false;
 		}
 		module.ParamBinary[key] = value;
+		SevSolution.MarkModified();
 		return true;
 	}
 
@@ -181,6 +187,183 @@ internal sealed class SevCorePlatformBackend : ISevPlatformHostBackend
 	public bool TryExecuteModule(uint moduleId)
 	{
 		return SevExecutionEngine.ExecuteSingleModule(moduleId);
+	}
+
+	/// <summary>
+	/// 方案自动保存开关。原厂该状态存在服务端（设置页 SaveSolTimerEnable 经
+	/// IMVS_Get/SetAutoSaveSolState 读写），本产品没有服务端，改为存在方案对象图上：
+	/// 同一次运行内读写一致，设置页重新打开能读回。
+	/// </summary>
+	public bool TryGetAutoSaveSolState(out uint state)
+	{
+		SevSolution solution = SevSolution.Instance;
+		if (solution == null)
+		{
+			state = 0u;
+			return false;
+		}
+		state = solution.AutoSaveSolState;
+		return true;
+	}
+
+	public bool TrySetAutoSaveSolState(uint state)
+	{
+		SevSolution solution = SevSolution.Instance;
+		if (solution == null)
+		{
+			return false;
+		}
+		solution.AutoSaveSolState = state;
+		return true;
+	}
+
+	/// <summary>
+	/// 服务端全局配置项。原厂由服务端按 name/value 保存（例如 MVDWarmupGpuEnable），
+	/// 本产品没有服务端，改存本机配置（ConfigurationHelper），读写与重启后取值一致。
+	/// </summary>
+	public bool TryGetGlobalConfig(uint moduleId, string name, out string value)
+	{
+		value = ConfigurationHelper.GetConfig(GlobalConfigKey(moduleId, name));
+		return true;
+	}
+
+	public bool TrySetGlobalConfig(uint moduleId, string name, string value)
+	{
+		ConfigurationHelper.SaveConfig(GlobalConfigKey(moduleId, name), value ?? string.Empty);
+		return true;
+	}
+
+	/// <summary>「保存图像大文件」开关与路径，原厂由服务端保存，本产品存本机配置。</summary>
+	public bool TryGetSaveImageModuBigFile(uint moduleId, out string path, out bool enable)
+	{
+		path = ConfigurationHelper.GetConfig(SaveImageBigFilePathKey) ?? string.Empty;
+		string flag = ConfigurationHelper.GetConfig(SaveImageBigFileEnableKey);
+		enable = bool.TryParse(flag, out bool parsed) && parsed;
+		return true;
+	}
+
+	public bool TrySetSaveImageModuBigFile(uint moduleId, string path, bool enable)
+	{
+		ConfigurationHelper.SaveConfig(SaveImageBigFilePathKey, path ?? string.Empty);
+		ConfigurationHelper.SaveConfig(SaveImageBigFileEnableKey, enable ? "true" : "false");
+		return true;
+	}
+
+	private const string SaveImageBigFilePathKey = "SaveImageModuBigFile.Path";
+
+	private const string SaveImageBigFileEnableKey = "SaveImageModuBigFile.Enable";
+
+	/// <summary>方案修改标记：内核在参数写入与模块增删处置位，保存/加载时清零。</summary>
+	public bool TryGetSolModify(out uint state)
+	{
+		SevSolution solution = SevSolution.Instance;
+		if (solution == null)
+		{
+			state = 0u;
+			return false;
+		}
+		state = solution.IsModified ? 1u : 0u;
+		return true;
+	}
+
+	/// <summary>流程可重入（运行策略页）。原厂存在服务端，本产品挂在方案对象图上。</summary>
+	public bool TryGetProcedureReentrant(out bool enable, out uint num)
+	{
+		SevSolution solution = SevSolution.Instance;
+		if (solution == null)
+		{
+			enable = false;
+			num = 0u;
+			return false;
+		}
+		enable = solution.ProcedureReentrantEnable;
+		num = solution.ProcedureReentrantNum;
+		return true;
+	}
+
+	public bool TrySetProcedureReentrant(bool enable, uint num)
+	{
+		SevSolution solution = SevSolution.Instance;
+		if (solution == null)
+		{
+			return false;
+		}
+		solution.ProcedureReentrantEnable = enable;
+		solution.ProcedureReentrantNum = num;
+		return true;
+	}
+
+	/// <summary>流程运行策略（运行策略页）。原厂存在服务端，本产品挂在方案对象图上。</summary>
+	public bool TryGetProcedureRunPolicy(out ImvsSdkDefine.IMVS_PROCEDURE_RUN_POLICY policy)
+	{
+		SevSolution solution = SevSolution.Instance;
+		if (solution == null)
+		{
+			policy = default(ImvsSdkDefine.IMVS_PROCEDURE_RUN_POLICY);
+			return false;
+		}
+		policy = solution.ProcedureRunPolicy;
+		return true;
+	}
+
+	public bool TrySetProcedureRunPolicy(ImvsSdkDefine.IMVS_PROCEDURE_RUN_POLICY policy)
+	{
+		SevSolution solution = SevSolution.Instance;
+		if (solution == null)
+		{
+			return false;
+		}
+		solution.ProcedureRunPolicy = policy;
+		return true;
+	}
+
+	/// <summary>模块结果缓存开关与数量（运行策略页）。原厂存在服务端，本产品挂在方案对象图上。</summary>
+	public bool TryGetModuleResultBuffer(out bool enable, out uint num)
+	{
+		SevSolution solution = SevSolution.Instance;
+		if (solution == null)
+		{
+			enable = false;
+			num = 0u;
+			return false;
+		}
+		enable = solution.ModuleResultBufferEnable;
+		num = solution.ModuleResultBufferNum;
+		return true;
+	}
+
+	public bool TrySetModuleResultBuffer(bool enable, uint num)
+	{
+		SevSolution solution = SevSolution.Instance;
+		if (solution == null)
+		{
+			return false;
+		}
+		solution.ModuleResultBufferEnable = enable;
+		solution.ModuleResultBufferNum = num;
+		return true;
+	}
+
+	/// <summary>
+	/// 对象数量上限。原厂按授权狗给出；本产品不接狗，取内核对象图容量：
+	/// 模块上限即 SevSolution.MaxModuleCount，流程上限与 SDK 流程列表容量一致（1000）。
+	/// </summary>
+	public bool TryGetObjectLimits(out uint maxProcessNum, out uint maxModuleNum)
+	{
+		maxProcessNum = 1000u;
+		maxModuleNum = (uint)SevSolution.MaxModuleCount;
+		return true;
+	}
+
+	public bool TrySetMaxModuleNum(uint maxModuleNum)
+	{
+		SevSolution.MaxModuleCount = (int)maxModuleNum;
+		return true;
+	}
+
+	private static string GlobalConfigKey(uint moduleId, string name)
+	{
+		return $"GlobalConfig.{moduleId}.{name}";
 	}
 
 	private static SevModule FindModule(uint id)

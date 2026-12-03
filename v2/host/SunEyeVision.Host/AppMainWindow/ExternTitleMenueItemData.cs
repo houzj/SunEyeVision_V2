@@ -71,7 +71,9 @@ public class ExternTitleMenueItemData : TitleMenueItemData
 
 	public void OpenModuleParamTool()
 	{
-		throw new NotSupportedException("模块参数工具（ModuleParamTool）尚未接入 v2 解决方案。");
+		// 原件打开 ModuleParamTool.MainWindow（查找表工具，独立程序集），该程序集未接入 v2。
+		// 反射调用会吞异常，这里显式提示，避免表现为「点了没反应」。
+		SevMessageBox.Show("查找表工具（ModuleParamTool）尚未接入 v2，功能不可用。", MessageIcons.Warning);
 	}
 
 	public void CheckPathByLang()

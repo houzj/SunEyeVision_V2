@@ -88,10 +88,11 @@
 					<name>权限设置</name>
 					<methodName>AuthSet</methodName>
 				</TitleMenueItemData>
-				<!--软件设置-->
+				<!--软件设置（命令名随命名中立化由 VMSet 改为 SevSet，须与代码方法名一致，
+				     TitleMenueItemData.ItemClickCommandExecute 按 methodName 反射调用）-->
 				<TitleMenueItemData>
 					<name>软件设置</name>
-					<methodName>VMSet</methodName>
+					<methodName>SevSet</methodName>
 				</TitleMenueItemData>
 				<!--方案设置-->
 				<TitleMenueItemData>

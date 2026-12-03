@@ -93,6 +93,17 @@ public class App : Application
 
 	protected override void OnStartup(StartupEventArgs e)
 	{
+		// XAML 模板加载类异常在抛出时只有泛化消息，包装后更难读；这里记录首次机会异常，
+		// 只挑 XAML/类型转换相关，避免刷屏，用于定位具体属性与期望类型。
+		AppDomain.CurrentDomain.FirstChanceException += (s2, e2) =>
+		{
+			Exception ex2 = e2.Exception;
+			string text2 = ex2.GetType().FullName ?? string.Empty;
+			if (text2.Contains("Xaml") || text2.Contains("Format") || text2.Contains("Invalid") || text2.Contains("Argument"))
+			{
+				LogHelper.Error("[FirstChance] " + ex2.ToString());
+			}
+		};
 		// 特征匹配建模引擎注入（HALCON）：模板配置窗训练/加载模型走这套实现。
 		SunEyeVision.ModuleControl.FeatureMatchModelEngine.SetEngine(new SunEyeVision.FeatureMatch.Halcon.HalconFeatureMatchEngine());
 		//IL_00ae: Unknown result type (might be due to invalid IL or missing references)
@@ -442,7 +453,9 @@ public class App : Application
 			_isHandlingUnhandledException = true;
 			try
 			{
-			LogHelper.Error(AppLocalizationService.GetLang("Lang_UnknowErr") + CommonHelper.GetExceptionString(e.Exception));
+			// 记录完整异常链（含 InnerException）：XAML 模板加载类异常的外层消息只有一句泛化描述，
+			// 定位必须靠内层异常里的属性名与类型。
+			LogHelper.Error(AppLocalizationService.GetLang("Lang_UnknowErr") + e.Exception.ToString());
 			if (e.Exception is SevCoreException ex)
 			{
 				if (ex.errorCode != -536869120)

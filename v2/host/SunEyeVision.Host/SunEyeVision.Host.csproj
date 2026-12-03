@@ -41,6 +41,14 @@
     <ProjectReference Include="../../framework/SunEyeVision.Framework/SunEyeVision.Framework.csproj" />
     <ProjectReference Include="../../framework/SunEyeVision.Identity/SunEyeVision.Identity.csproj" />
     <ProjectReference Include="../../framework/SunEyeVision.Core/SunEyeVision.Core.csproj" />
+    <!--
+    工具包只做「构建 + 自部署」：各自 DeployToolPackage 把 dll 铺到 Modules/<分类>/<工具>/，
+    由工具箱扫描与模块工厂按 customInstanceFullName 解析类型。
+    ReferenceOutputAssembly=false：宿主编译期不依赖工具类型，只保证单编宿主时一并产出，
+    否则产物里没有 Tool.*.dll，画布提示「未知类型 SunEyeVision.Tool.*」。
+    -->
+    <ProjectReference Include="../../tools/SunEyeVision.Tool.ImageSource/SunEyeVision.Tool.ImageSource.csproj" ReferenceOutputAssembly="false" Private="false" />
+    <ProjectReference Include="../../tools/SunEyeVision.Tool.ContourMatch/SunEyeVision.Tool.ContourMatch.csproj" ReferenceOutputAssembly="false" Private="false" />
     <ProjectReference Include="../../framework/SunEyeVision.UnRedo/SunEyeVision.UnRedo.csproj" />
     <ProjectReference Include="../../framework/SunEyeVision.PlatformSDKCS/SunEyeVision.PlatformSDKCS.csproj" />
     <ProjectReference Include="../../framework/SunEyeVision.Utility/SunEyeVision.Utility.csproj" />

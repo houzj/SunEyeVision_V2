@@ -1,5 +1,12 @@
 > 任务清单已于 2026-12-01 重整到 [`TASK_BOARD.md`](TASK_BOARD.md)：本文件只保留当前批次摘要，完整任务（含编号、依赖、验收口径）在任务板维护。
 
+**2026-12-03 分工交接：工具主线 + 并行开发线（详见 `docs/collaboration/handoff/2026/12/交接-工具主线与并行开发线分工-20261203-091606.md`）**：
+
+- 基线 `fa7ad53f7`；工具主线 `refactor/layer-restructure`（工作树 `D:\MyWork\SunEyeVision_V2-refactor`），并行线 `feature/parallel-dev`（工作树 `D:\MyWork\SunEyeVision_V2-parallel-dev`，同基线）
+- 工具主线进度：轮廓匹配参数页四页签正常、特征模板页签与「模板配置」窗实机可用、HALCON 建模/匹配代码已实现并编译通过（未实机执行验证）
+- 文件边界：工具主线占用 `v2/tools/SunEyeVision.Tool.ContourMatch`、`v2/controls/SunEyeVision.FeatureMatchUI`、`v2/controls/SunEyeVision.BaseControls/SevBaseControls.Base.ImageView`、`v2/modules/Location/ContourMatch`、`utilities/migrate`
+- 待办：执行链实机验证、引擎接口下沉到 Contracts 后训练落模型、模型持久化、尺度匹配、ROI 预览
+
 **2026-12-02 v2 新框架树：内核层整体接入完成（26 工程，Release 0 错 0 警告）**：
 
 - 位置 `v2/`（独立解决方案 `v2/SunEyeVision.slnx`，旧树未改动）；分支 `refactor/layer-restructure`，基线 `06a28000f`

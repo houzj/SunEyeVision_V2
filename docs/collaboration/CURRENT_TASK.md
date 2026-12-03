@@ -20,6 +20,7 @@
   - 目录导入根因与修正：`ImageListPanelBase.AddImageByDir` 原件按 `ModuleTypeName == "ImageSourceModule"` 过滤扩展名，我方模块类型名是 `ImageSource`，两个分支都不命中 → `.iwcal` 等非图片文件进列表。改为 3D 分支保留原名判断、2D 分支按 `IImageSourceNode` 判据过滤图片扩展名。
   - 结果视图「上一张/下一张」根因与修正：原件 `ModuleResultView` 按 `GetAllModuleByType(list, "ImageSourceModule", isCurrentLevel: true)` 找模块写 `LastImage`/`NextImage`，我方按名取不到 → 按钮只触发一次运行、不切图。改为原件自身在 `VmModuleExtern.cs:2074` 使用的接口判据（`DepositModule is IImageSourceNode`）。
   - 构建：`dotnet build host/SunEyeVision.Host/SunEyeVision.Host.csproj -c Release --no-restore` → 0 错误（28 个既有警告）；`dotnet build tools/SunEyeVision.Tool.ImageSource/...` → 0 错误 0 警告。
+  - 实机反馈修复（用户 15:16 截图「添加图像 / 参数错误」）：`RestoreFromParams` 读未声明键 `GetAllExecutePic` 时经 `Params[key]` 抛 `ParamNotExist`（0xE0000001＝「参数错误」，`ModuleManager.GetParamValue` 的 `bThrowException` 分支）；按 `ImageNumber` 同一口径在建节点时补空串初值（原件由服务端保证该键存在）。构建通过。
 - 跨线改动登记（2026-12-03 用户裁定：与当前功能优化直接相关的跨线改动不算越界，记录清楚即可，主线合并时可见）：
   - `framework/SunEyeVision.Core/Sev.Core/SevModule.cs`（原框架层范围）：新增 `PublishStringOutputValue`。string 端口的约定载体 `IMVS_MODULE_STRING_VALUE_EX[]` 只在框架层，工具层无法自行封装。
   - `tools/SunEyeVision.Tool.ImageSource/ImageSourceModule.cs`（原工具线范围）：列表+双游标、按 `ExecuteType` 选活动列表、勾选集合恢复与回写。取图推进属工具本体语义，宿主侧规避无法对齐原厂。

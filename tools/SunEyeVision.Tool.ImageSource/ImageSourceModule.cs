@@ -74,6 +74,9 @@ public class ImageSourceModule : SevModule, IImageSourceNode
 		// 图片列表面板一加载就会读 ImageNumber 重建列表（原件由服务端保证该参数存在），
 		// 这里在建节点时给初值，避免首次读取不到参数直接抛异常导致列表初始化失败。
 		Params["ImageNumber"] = "0";
+		// GetAllExecutePic 同理：勾选为空时原件由服务端返回空串；本产品参数表里没有该键时
+		// Params[key] 会抛 ParamNotExist（0xE0000001「参数错误」），面板一添加图片就弹这个错。
+		Params["GetAllExecutePic"] = "";
 	}
 
 	/// <summary>

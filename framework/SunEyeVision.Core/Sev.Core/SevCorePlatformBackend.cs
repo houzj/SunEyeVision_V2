@@ -230,6 +230,39 @@ internal sealed class SevCorePlatformBackend : ISevPlatformHostBackend
 		return true;
 	}
 
+	/// <summary>流程 NG 停止动作（原厂 IMVS_GetProcRunParam：1 = 停止、0 = 继续）。</summary>
+	public bool TryGetProcStopOnNg(uint processId, out uint stopAction)
+	{
+		stopAction = 0u;
+		SevSolution solution = SevSolution.Instance;
+		if (solution?.AllModules == null || !solution.AllModules.TryGetValue(processId, out SevModule module))
+		{
+			return false;
+		}
+		if (module is not SevProcedure procedure)
+		{
+			return false;
+		}
+		stopAction = procedure.StopOnNgValue ? 1u : 0u;
+		return true;
+	}
+
+	/// <summary>流程 NG 停止动作（原厂 IMVS_SetProcRunParam：非 0 视为停止）。</summary>
+	public bool TrySetProcStopOnNg(uint processId, uint stopAction)
+	{
+		SevSolution solution = SevSolution.Instance;
+		if (solution?.AllModules == null || !solution.AllModules.TryGetValue(processId, out SevModule module))
+		{
+			return false;
+		}
+		if (module is not SevProcedure procedure)
+		{
+			return false;
+		}
+		procedure.StopOnNgValue = stopAction != 0u;
+		return true;
+	}
+
 	public bool TryFillExecutableProcessList(IntPtr buffer)
 	{
 		SevSolution solution = SevSolution.Instance;

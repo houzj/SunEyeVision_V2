@@ -82,6 +82,12 @@ public interface ISevPlatformHostBackend
 	/// <summary>写流程执行等待时间（毫秒，原厂 <c>IMVS_SetProcedureWaitTime</c>）。</summary>
 	bool TrySetProcedureWaitTime(uint processId, uint waitTime);
 
+	/// <summary>读流程 NG 停止动作：1 = NG 时停止该流程，0 = 继续（原厂 <c>IMVS_GetProcRunParam</c>）。</summary>
+	bool TryGetProcStopOnNg(uint processId, out uint stopAction);
+
+	/// <summary>写流程 NG 停止动作（原厂 <c>IMVS_SetProcRunParam</c>）。</summary>
+	bool TrySetProcStopOnNg(uint processId, uint stopAction);
+
 	/// <summary>填充对象的第一层节点树（IMVS_NODE_TREE_INFO）。</summary>
 	bool TryFillFirstLayerTree(uint objectId, uint objectType, IntPtr buffer);
 

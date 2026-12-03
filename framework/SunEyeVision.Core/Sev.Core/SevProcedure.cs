@@ -331,6 +331,23 @@ public class SevProcedure : SevModuleSet, ISevRun, ISevProcedure, ISevModuleSet,
 	}
 
 	/// <summary>
+	/// NG 停止标识的字段级读写（原厂 <c>IMVS_SetProcRunParam</c> 的落点）。
+	/// 与 <see cref="IsProcessRunStop"/> 的区别：属性 getter/setter 会回调 seam，
+	/// 而 seam 的实现又要读这个值，直接走属性会形成递归。这里只碰字段，不触发回调。
+	/// </summary>
+	internal bool StopOnNgValue
+	{
+		get { return _IsProcessRunStop; }
+		set
+		{
+			if (_IsProcessRunStop != value)
+			{
+				_IsProcessRunStop = value;
+			}
+		}
+	}
+
+	/// <summary>
 	/// 内部使用
 	/// </summary>
 	public override string UniqueName => Name;

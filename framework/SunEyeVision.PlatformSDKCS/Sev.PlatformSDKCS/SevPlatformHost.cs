@@ -605,7 +605,7 @@ internal static class SevPlatformHost
 	}
 
 	/// <summary>
-	/// 执行一次流程：驱动托管执行器后上报「空闲 + 执行是否正常」工作状态，
+	/// 执行一次流程：驱动托管执行器后上报「空闲 + 执行是否正常 + 流程耗时」工作状态，
 	/// 让 ProcessManager 的运行等待标志与 SevSolution 的流程状态都走原有回调链路。
 	/// 模块执行失败按「执行异常」上报（流程 NG），不再抛到全局异常框。
 	/// </summary>
@@ -616,13 +616,16 @@ internal static class SevPlatformHost
 		{
 			return Retryable;
 		}
+		Stopwatch watch = Stopwatch.StartNew();
 		bool isNormal;
 		uint executeCount;
-		if (!backend.TryExecuteProcedure(processId, out isNormal, out executeCount))
+		bool ok = backend.TryExecuteProcedure(processId, out isNormal, out executeCount);
+		watch.Stop();
+		if (!ok)
 		{
 			return ParamNotExist;
 		}
-		ReportIdle(processId, isNormal, executeCount);
+		ReportIdle(processId, isNormal, executeCount, (float)watch.Elapsed.TotalMilliseconds);
 		return Ok;
 	}
 
@@ -665,14 +668,15 @@ internal static class SevPlatformHost
 	/// <paramref name="executeCount"/> 必须是本次执行的次数：渲染侧用它与模块写端口时的计数比对
 	/// （ModuleResultView 在 nWorkStatus==0 时按该计数触发缓存交换），给错会导致画面不刷新。
 	/// </summary>
-	private static void ReportIdle(uint processId, bool isNormal = true, uint executeCount = 0)
+	private static void ReportIdle(uint processId, bool isNormal = true, uint executeCount = 0, float processTime = 0f)
 	{
 		ImvsSdkDefine.IMVS_MODULE_WORK_STAUS status = new ImvsSdkDefine.IMVS_MODULE_WORK_STAUS
 		{
 			nWorkStatus = 0u,
 			nProcessID = processId,
-			nIsTimeValid = 0u,
-			fProcessTime = 0f,
+			// 原厂由服务端回填流程耗时；本产品在 seam 处计时，nIsTimeValid=1 表示该值有效。
+			nIsTimeValid = (processTime > 0f) ? 1u : 0u,
+			fProcessTime = processTime,
 			nExecuteCount = executeCount,
 			strReCommand = new byte[16],
 			nIsExecuteNormal = isNormal ? 1u : 0u,
@@ -764,13 +768,14 @@ internal static class SevPlatformHost
 					// 流程已不存在：结束连续任务，避免空转。
 					break;
 				}
-				ReportIdle(processId, isNormal, executeCount);
+				watch.Stop();
+				ReportIdle(processId, isNormal, executeCount, (float)watch.Elapsed.TotalMilliseconds);
 			}
 			catch (Exception ex)
 			{
 				LogHelper.Error($"连续运行异常:流程={processId} {ex.Message}");
+				watch.Stop();
 			}
-			watch.Stop();
 			uint interval;
 			lock (run.Gate)
 			{

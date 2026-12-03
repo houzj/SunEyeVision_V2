@@ -3417,6 +3417,7 @@ public class SevSolution : SevModuleSet, ISevSolution, IChildren, IZoomIndex, IS
 		}
 		module.PreAddModuleTo(parent);
 		((IChildren)parent).Children.Add(module);
+		InitPorts(module);
 		return module;
 	}
 
@@ -3446,6 +3447,21 @@ public class SevSolution : SevModuleSet, ISevSolution, IChildren, IZoomIndex, IS
 			return null;
 		}
 		return Assembly.LoadFrom(path).GetType(typeFullName, throwOnError: false);
+	}
+
+	/// <summary>
+	/// 建模块后补端口：端口由平台按模块声明的 Categorys/Input|Output 应答
+	/// （SevModule.cs:3415-3500 的 InitInputDynamicIO/InitOutputDynamicIO）。
+	/// 原厂服务端建模块时即完成这一步，本产品建模块走的工厂链没有触发，这里显式补。
+	/// </summary>
+	private static void InitPorts(SevModule module)
+	{
+		if (module == null)
+		{
+			return;
+		}
+		module.InitInputDynamicIO();
+		module.InitOutputDynamicIO();
 	}
 
 	/// <summary>按 ID 取模块（服务端命令按 moduleId 定位节点）。</summary>
@@ -3491,7 +3507,9 @@ public class SevSolution : SevModuleSet, ISevSolution, IChildren, IZoomIndex, IS
 			return null;
 		}
 		info.nProcessID = parent.ID;
-		return parent.AddModuleByInfo(info);
+		SevModule created = parent.AddModuleByInfo(info);
+		InitPorts(created);
+		return created;
 	}
 
 	/// <summary>

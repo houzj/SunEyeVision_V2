@@ -1545,6 +1545,16 @@ public class TitleMenueItemData : ItemData
 
 	public static void StopRun()
 	{
+		// 原厂停止链：ContinuousRunEnable=false → 每个流程 RefreshUIStopExecute →
+		// 同步等待 StopExecute 完成。当前 IMVS_StopExecute_V30 尚未托管实现
+		// （NativeMethods.cs:71），后台任务先抛异常、等待标志永不置位，宿主会卡在
+		// SyncWaitor.Wait（framework/SunEyeVision.Util/Sev.Util/SyncWaitor.cs:10-27）。
+		// 未在连续运行时提前返回，与原生「无运行任务时停止为空操作」一致，
+		// 避免占位入口把界面挂死。
+		if (!SevSolution.Instance.ContinuousRunEnable)
+		{
+			return;
+		}
 		MutiOrStopRun(isContinousRunEnable: false);
 	}
 

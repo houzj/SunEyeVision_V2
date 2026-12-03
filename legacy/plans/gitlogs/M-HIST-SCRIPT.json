@@ -1,0 +1,87 @@
+[
+  {
+    "hash": "31443fb",
+    "date": "2026-06-17",
+    "message": "fix(script): CopyScriptRefs.ps1 自动探测 .NET 运行时版本，复制 System.Private.CoreLib.dll 等 BCL 核心程序集修复 Roslyn 成员补全"
+  },
+  {
+    "hash": "27a4855",
+    "date": "2026-06-22",
+    "message": "refactor(ScriptTool): 开放 partial class 到用户脚本内容"
+  },
+  {
+    "hash": "9a6948b",
+    "date": "2026-06-22",
+    "message": "fix(ScriptCompiler): 添加 Microsoft.CodeAnalysis.Emit using 修复编译错误"
+  },
+  {
+    "hash": "13919fe",
+    "date": "2026-06-22",
+    "message": "feat(Script): 完善脚本调试功能和语法高亮"
+  },
+  {
+    "hash": "ea3ce50",
+    "date": "2026-06-24",
+    "message": "chore: 提交当前脚本工具修改（变量Tab/调试控制）"
+  },
+  {
+    "hash": "7805164",
+    "date": "2026-06-25",
+    "message": "feat(ScriptTemplate): Halcon 5-scenario demo template"
+  },
+  {
+    "hash": "35d1da7",
+    "date": "2026-06-29",
+    "message": "feat(ScriptTool): 性能优化 P0+P1+P2+P3"
+  },
+  {
+    "hash": "c899b24",
+    "date": "2026-07-13",
+    "message": "feat(script): 脚本编辑器 Roslyn 语义高亮(SemanticColorizer) + 方案技能协作优化"
+  },
+  {
+    "hash": "9eaa727",
+    "date": "2026-07-13",
+    "message": "脚本工具：移除 Roslyn 语义着色器，简化语法高亮实现"
+  },
+  {
+    "hash": "031f0c8",
+    "date": "2026-07-13",
+    "message": "脚本工具：完善参数模型和沙箱引用提供机制"
+  },
+  {
+    "hash": "7cf76c7",
+    "date": "2026-07-13",
+    "message": "feat: 脚本工具完善 + Skill 体系优化"
+  },
+  {
+    "hash": "4f5ad7e",
+    "date": "2026-08-20",
+    "message": "docs: 保存脚本编辑器优化与全局脚本方案 + 更新索引 + plan 同步"
+  },
+  {
+    "hash": "65d6879",
+    "date": "2026-08-20",
+    "message": "Script工具：签名帮助改为Roslyn内置provider，补全图标对齐RoslynPad"
+  },
+  {
+    "hash": "1db59c5",
+    "date": "2026-08-21",
+    "message": "优化脚本编辑器全文语义预热，消除打开/最大化白屏过渡"
+  },
+  {
+    "hash": "0bfcde8",
+    "date": "2026-08-21",
+    "message": "修复脚本编辑器内核诊断链路（对齐参考项目异步架构）"
+  },
+  {
+    "hash": "fd69d5d",
+    "date": "2026-08-21",
+    "message": "脚本编辑器语义高亮重构：移除 xshd，单一 Roslyn 语义分类器（对齐 RoslynPad 新版）"
+  },
+  {
+    "hash": "09b296b",
+    "date": "2026-08-21",
+    "message": "脚本工具编辑器内核抽离（CommonControl） + 语义高亮 VS 配色对齐"
+  }
+]

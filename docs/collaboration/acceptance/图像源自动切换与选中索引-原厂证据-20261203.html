@@ -73,5 +73,20 @@
 实施顺序：① string 输出按 <code>IMVS_MODULE_STRING_VALUE_EX[]</code> 发布（治「索引不跟随」）→ ② 游标改为「当前游标前进一张」并按 ExecuteType 选活动列表 → ③ 勾选集合从 GetAllExecutePic 恢复、删除/清空后回写 → ④ 不再在每次执行写 CurrentImagePath 参数。<br/>
 未确认：远端/Linux 图源、相机模式、3D(RP) 模式不在本次范围；<code>GetThumbnail-</code> 缩略图读取接口未接入。
 </div>
+
+<h2>五、本轮改动与跨线登记</h2>
+<table>
+<thead><tr><th>文件</th><th>改动</th><th>原始归属</th><th>为什么必须在这里改</th></tr></thead>
+<tbody>
+<tr><td><code>framework/SunEyeVision.Core/Sev.Core/SevModule.cs</code></td><td>新增 <code>PublishStringOutputValue</code></td><td>框架层（原 A 线范围）</td><td>string 端口的约定载体（<code>IMVS_MODULE_STRING_VALUE_EX[]</code>）只在框架层，工具层无法自行封装；E10 的读端只认该结构</td></tr>
+<tr><td><code>tools/SunEyeVision.Tool.ImageSource/ImageSourceModule.cs</code></td><td>列表 + 双游标、按 ExecuteType 选活动列表、勾选集合恢复与回写、string 输出</td><td>工具层（原工具线范围）</td><td>取图推进与参数语义属于工具本体；宿主侧规避无法对齐原厂</td></tr>
+</tbody>
+</table>
+<div class="note">
+归属口径（2026-12-03 用户裁定）：与当前功能优化直接相关的跨线改动不算越界，登记即可，主线合并时可见。<br/>
+提交：<code>c77dbc0ed</code>（运行入口 + 连续运行器）、<code>17c140163</code>（图像源游标模型 + 本文档）；分支 <code>feature/parallel-dev</code>。<br/>
+状态：两条均只过构建，图像源链路待用户实机验证；未覆盖项见第四节。<br/>
+合并提示：<code>SevModule</code> 是共享基类，框架层后续若调整端口发布契约，需保留 <code>PublishStringOutputValue</code> 的结构封装。
+</div>
 </body>
 </html>

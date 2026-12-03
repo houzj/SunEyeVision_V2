@@ -1,6 +1,6 @@
 > 任务清单已于 2026-12-01 重整到 [`TASK_BOARD.md`](TASK_BOARD.md)：本文件只保留当前批次摘要，完整任务（含编号、依赖、验收口径）在任务板维护。
 
-**2026-12-03 C 线（`feature/parallel-dev`）：运行入口接线 + 图像源自动切换对齐（跨到框架层与图像源工具，待 A 线确认归属）**：
+**2026-12-03 C 线（`feature/parallel-dev`）：运行入口接线 + 图像源自动切换对齐（跨线改动已登记，用户裁定不算越界）**：
 
 - 批 1 运行入口（framework + host，用户已实机确认可点可运行）：
   - `NativeMethods`：`IMVS_ExecuteOnce4GlobalScript`、`IMVS_ContinousRunStart4GlobalScript`、`IMVS_StopExecute4GlobalScript`、`IMVS_ContinousRunStart`、`IMVS_ContinousRunStart_V30`、`IMVS_StopExecute`、`IMVS_StopExecute_V30`、`IMVS_SetContinousRunInterval(_V30)`、`IMVS_GetProcContinousRunInterval` 由「抛未实现 / 返回 `-536870657`」改为转调托管 seam（原厂口径：`Applications/GlobalScript/GlobalScript.txt` 的默认实现＝每个流程执行一次 / 每个流程连续执行）。
@@ -12,8 +12,11 @@
   - 根因：本方以「执行次数取模」轮换算图，且 `CurImagePath` 以裸 string 发布，`ImageListPanelBase` 读 `["CurImagePath.Value"]`（约定载体 `IMVS_MODULE_STRING_VALUE_EX`）取不到值 → `GetModuleSel()` 无法同步缩略图选中索引。
   - 修复：`SevModule.PublishStringOutputValue` 按框架约定封装 string 输出；`ImageSourceModule` 改为原厂「列表 + 双游标」模型（`imageCursor`/`selectedCursor` 起 -1；AutoPlay 先前进一张再取图、越界归 0；`ExecuteType` 切换换算游标；`SelectExecutePic` 按主列表顺序插入；`DeleteImage`/`ClearImage` 同步回写 `GetAllExecutePic`；`RestoreFromParams` 由 `ImageNumber`+`ImagePath{i}` 与 `GetAllExecutePic` 重建两列表，游标不恢复）。
   - 构建：`dotnet build tools/SunEyeVision.Tool.ImageSource/SunEyeVision.Tool.ImageSource.csproj -c Release --no-restore` → 0 错误；Host 0 错误。
-- 越界说明（待 A 线裁定）：批 2 改动落在 `tools/SunEyeVision.Tool.ImageSource/ImageSourceModule.cs`、`framework/SunEyeVision.Core/Sev.Core/SevModule.cs`，超出本线原声明目录；根因在工具层与框架层，宿主侧规避无法对齐原厂。
-- 待人工验证（用户）：多图单次执行多次 → 缩略图高亮逐张前进并回卷；点某张后执行 → 执行该张（AutoPlay 开时再进一张）；切「运行选中」→ 只跑勾选；删除/清空后重开方案 → 勾选恢复。日志 `artifacts/Release/SunEyeVision.Host/log/UI/Ui.log` 的 `图像源执行` 行现含 `模式=`、`游标=`。
+- 跨线改动登记（2026-12-03 用户裁定：与当前功能优化直接相关的跨线改动不算越界，记录清楚即可，主线合并时可见）：
+  - `framework/SunEyeVision.Core/Sev.Core/SevModule.cs`（原框架层范围）：新增 `PublishStringOutputValue`。string 端口的约定载体 `IMVS_MODULE_STRING_VALUE_EX[]` 只在框架层，工具层无法自行封装。
+  - `tools/SunEyeVision.Tool.ImageSource/ImageSourceModule.cs`（原工具线范围）：列表+双游标、按 `ExecuteType` 选活动列表、勾选集合恢复与回写。取图推进属工具本体语义，宿主侧规避无法对齐原厂。
+  - 主线合并提示：`SevModule` 是共享基类，框架层后续若调整端口发布契约，需保留 `PublishStringOutputValue` 的结构封装；本线未改 `SevModule` 其他成员。
+- 待人工验证（用户）：多图单次执行多次 → 缩略图高亮逐张前进并回卷；点某张后执行 → 执行的就是该张，高亮停在该张；切「运行选中」→ 只跑勾选；删除/清空后重开方案 → 勾选恢复。日志 `artifacts/Release/SunEyeVision.Host/log/UI/Ui.log` 的 `图像源执行` 行现含 `模式=`、`游标=`。
 - 未覆盖（未取证，不得视为已对齐）：远端 Linux/FTP 图源、相机模式、3D RP 模式、`Interval` 取图间隔、`RefreshImage`/`IsSubscribeFolderMode` 触发链、`InitialSN`、`AutoStop`。
 
 **2026-12-03 C 线（`feature/parallel-dev`）：菜单/工具栏能力迁移首批（M1–M6 静态核对 + 统一失败出口）**：

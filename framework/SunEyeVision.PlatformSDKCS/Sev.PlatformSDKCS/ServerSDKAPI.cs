@@ -580,6 +580,22 @@ public static class ServerSDKAPI
 	public static int IMVS_GetBindGlobalVarParam(IntPtr handle, uint nModuleId, int nIndex, int nQueNum, ref ImvsSdkDefine.IMVS_GET_BIND_GLOBALVAR_PARAM_INFO_LIST stGlobalVarInfo)
 	{
 		IntPtr intPtr = new IntPtr(0);
+		// 嵌入数组（ByValArray SizeConst=128）为 null 时 StructureToPtr 会抛异常，
+		// 而调用方（GlobalModuleManager）按原厂写法只给 default 结构，这里补齐再封送。
+		if (stGlobalVarInfo.astBindGlobalVarList == null || stGlobalVarInfo.astBindGlobalVarList.Length != 128)
+		{
+			ImvsSdkDefine.IMVS_BIND_GLOBALVAR_PARAM_INFO[] slots =
+				new ImvsSdkDefine.IMVS_BIND_GLOBALVAR_PARAM_INFO[128];
+			for (int i = 0; i < slots.Length; i++)
+			{
+				slots[i] = SevPlatformHost.CreateEmptyBindInfo();
+			}
+			stGlobalVarInfo.astBindGlobalVarList = slots;
+		}
+		if (stGlobalVarInfo.nReserved == null)
+		{
+			stGlobalVarInfo.nReserved = new uint[4];
+		}
 		intPtr = Marshal.AllocHGlobal(Marshal.SizeOf(typeof(ImvsSdkDefine.IMVS_GET_BIND_GLOBALVAR_PARAM_INFO_LIST)));
 		Marshal.StructureToPtr(stGlobalVarInfo, intPtr, fDeleteOld: true);
 		int result = NativeMethods.IMVS_GetBindGlobalVarParam(handle, nModuleId, nIndex, nQueNum, intPtr);

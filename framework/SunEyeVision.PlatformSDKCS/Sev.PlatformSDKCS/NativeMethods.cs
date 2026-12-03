@@ -627,19 +627,45 @@ internal static class NativeMethods
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
 	public static int IMVS_BindGlobalVarParam(IntPtr handle, IntPtr pGlobalVarInfo)
 	{
-		throw new NotImplementedException("原生入口 IMVS_BindGlobalVarParam 尚未托管实现");
+		if (pGlobalVarInfo == IntPtr.Zero)
+		{
+			return SevPlatformHost.ParamInvalid;
+		}
+		ImvsSdkDefine.IMVS_BIND_GLOBALVAR_PARAM_INFO_LIST info =
+			(ImvsSdkDefine.IMVS_BIND_GLOBALVAR_PARAM_INFO_LIST)Marshal.PtrToStructure(
+				pGlobalVarInfo, typeof(ImvsSdkDefine.IMVS_BIND_GLOBALVAR_PARAM_INFO_LIST));
+		return SevPlatformHost.BindGlobalVarParam(ref info);
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
 	public static int IMVS_UnBindGlobalVarParam(IntPtr handle, IntPtr pstGlobalVarInfo)
 	{
-		throw new NotImplementedException("原生入口 IMVS_UnBindGlobalVarParam 尚未托管实现");
+		if (pstGlobalVarInfo == IntPtr.Zero)
+		{
+			return SevPlatformHost.ParamInvalid;
+		}
+		ImvsSdkDefine.IMVS_UNBIND_GLOBALVAR_PARAM_INFO_LIST info =
+			(ImvsSdkDefine.IMVS_UNBIND_GLOBALVAR_PARAM_INFO_LIST)Marshal.PtrToStructure(
+				pstGlobalVarInfo, typeof(ImvsSdkDefine.IMVS_UNBIND_GLOBALVAR_PARAM_INFO_LIST));
+		return SevPlatformHost.UnBindGlobalVarParam(ref info);
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
 	public static int IMVS_GetBindGlobalVarParam(IntPtr handle, uint nModuleId, int nIndex, int nQueNum, IntPtr pGlobalVarInfo)
 	{
-		throw new NotImplementedException("原生入口 IMVS_GetBindGlobalVarParam 尚未托管实现");
+		if (pGlobalVarInfo == IntPtr.Zero)
+		{
+			return SevPlatformHost.ParamInvalid;
+		}
+		ImvsSdkDefine.IMVS_GET_BIND_GLOBALVAR_PARAM_INFO_LIST info =
+			(ImvsSdkDefine.IMVS_GET_BIND_GLOBALVAR_PARAM_INFO_LIST)Marshal.PtrToStructure(
+				pGlobalVarInfo, typeof(ImvsSdkDefine.IMVS_GET_BIND_GLOBALVAR_PARAM_INFO_LIST));
+		int result = SevPlatformHost.GetBindGlobalVarParam(nModuleId, nIndex, nQueNum, ref info);
+		if (result == SevPlatformHost.Ok)
+		{
+			Marshal.StructureToPtr(info, pGlobalVarInfo, true);
+		}
+		return result;
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
@@ -1475,7 +1501,9 @@ internal static class NativeMethods
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
 	public static int IMVS_GetDongleInfo()
 	{
-		throw new NotImplementedException("原生入口 IMVS_GetDongleInfo 尚未托管实现");
+		// 原厂触发服务端查询并回调；本产品不启用授权校验，直接上报「已授权、无限制」。
+		SevPlatformHost.ReportDongleInfo();
+		return SevPlatformHost.Ok;
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。

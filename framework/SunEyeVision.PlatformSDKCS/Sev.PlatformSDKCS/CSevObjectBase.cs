@@ -191,6 +191,15 @@ public class CSevObjectBase
 	}
 
 	/// <summary>
+	/// 由托管平台层主动上报加密狗/授权状态（原厂该回调由服务端推送，见 platform info case 9）。
+	/// 本产品不启用原厂授权校验，启动时推一次「已授权、无限制」即可让界面状态正常。
+	/// </summary>
+	internal static void RaiseDongleInfo(ImvsSdkDefine.IMVS_DONGLE_INFO dongleInfo)
+	{
+		OnDongleCallBack?.Invoke(dongleInfo);
+	}
+
+	/// <summary>
 	/// 相机取图结束信息回调
 	/// </summary>
 	public static event CameraCollectCallBack OnCameraCollectCallBack;

@@ -86,8 +86,44 @@ internal static class SevPlatformHost
 				_handle = (IntPtr)0x53455631;
 			}
 			handle = _handle;
-			return Ok;
 		}
+		// 原厂由服务端推送加密狗状态；本产品不启用授权校验，句柄创建后推一次「已授权、无限制」，
+		// 让界面（MainWindowData.DogState/StrDogState）拿到正常状态而不是 Error。
+		ReportDongleInfo();
+		return Ok;
+	}
+
+	/// <summary>
+	/// 上报授权状态：nDongleStatus=0（正常）；相机数/剩余时间取界面判定的「无限制」阈值
+	/// （MainWindowData.IsUnlimitOfCamera 用 &gt;=10000、IsUnlimitOfRemainTime 用 &gt;=1000000）。
+	/// </summary>
+	internal static void ReportDongleInfo()
+	{
+		ImvsSdkDefine.IMVS_DONGLE_INFO info = new ImvsSdkDefine.IMVS_DONGLE_INFO
+		{
+			nDongleStatus = 0,
+			strDongleType = FixedUtf8("SunEyeVision", 16),
+			nCameraNum = 10000,
+			nRemainTime = 1000000,
+			nDongleSeries = 0,
+			strDongleSerialNo = FixedUtf8("SEV-NO-DONGLE", 16),
+			nSoftLanguage = 0,
+			nReserved = new uint[3]
+		};
+		CSevObjectBase.RaiseDongleInfo(info);
+	}
+
+	/// <summary>写入定长 UTF8 缓冲（不足补 0，超长截断）。</summary>
+	internal static byte[] FixedUtf8(string value, int size)
+	{
+		byte[] buffer = new byte[size];
+		if (string.IsNullOrEmpty(value))
+		{
+			return buffer;
+		}
+		byte[] bytes = Encoding.UTF8.GetBytes(value);
+		Array.Copy(bytes, buffer, Math.Min(bytes.Length, size));
+		return buffer;
 	}
 
 	internal static int DestroyHandle()
@@ -208,6 +244,167 @@ internal static class SevPlatformHost
 
 	/// <summary>0xE0000021 名称不合法。</summary>
 	internal const int NameInvalid = unchecked((int)0xE0000021);
+
+	/// <summary>0xE0000001 参数错误。</summary>
+	internal const int ParamInvalid = unchecked((int)0xE0000001);
+
+	/// <summary>
+	/// 全局变量绑定表。键 = 目标模块 ID + 参数名；值 = 绑定项（指向全局变量模块与变量名，或常量）。
+	/// 原厂该表在服务端：<c>IMVS_BindGlobalVarParam</c> / <c>IMVS_UnBindGlobalVarParam</c> /
+	/// <c>IMVS_GetBindGlobalVarParam</c> 三条命令。
+	///
+	/// 按调用方（<c>GlobalModuleManager</c>、<c>SevModuleExtern</c>）已假设的语义实现：
+	/// 同一「模块 + 参数名」重复设置按覆盖；查询按模块分页（<c>nIndex</c> 偏移 / <c>nQueNum</c> 页大小 /
+	/// <c>nTotalNum</c> 总数）；无绑定返回空表 + 成功码，不抛异常。
+	/// 顺序即插入顺序，分页必须稳定，因此用 List 而不是 Dictionary。
+	/// </summary>
+	private static readonly List<ImvsSdkDefine.IMVS_BIND_GLOBALVAR_PARAM_INFO> GlobalVarBinds =
+		new List<ImvsSdkDefine.IMVS_BIND_GLOBALVAR_PARAM_INFO>();
+
+	/// <summary>读定长 UTF8 字段（原厂用 <c>byte[128]</c> 定长缓冲，'\0' 之后无效）。</summary>
+	private static string ReadFixedUtf8(byte[] buffer)
+	{
+		if (buffer == null)
+		{
+			return string.Empty;
+		}
+		int length = Array.IndexOf(buffer, (byte)0);
+		if (length < 0)
+		{
+			length = buffer.Length;
+		}
+		return length == 0 ? string.Empty : Encoding.UTF8.GetString(buffer, 0, length);
+	}
+
+	/// <summary>绑定全局变量（原厂 IMVS_BindGlobalVarParam）。</summary>
+	internal static int BindGlobalVarParam(ref ImvsSdkDefine.IMVS_BIND_GLOBALVAR_PARAM_INFO_LIST list)
+	{
+		int count = (int)list.nNum;
+		if (count < 0 || list.astBindGlobalVarList == null || count > list.astBindGlobalVarList.Length)
+		{
+			return ParamInvalid;
+		}
+		lock (SyncRoot)
+		{
+			for (int i = 0; i < count; i++)
+			{
+				ImvsSdkDefine.IMVS_BIND_GLOBALVAR_PARAM_INFO item = list.astBindGlobalVarList[i];
+				string paramName = ReadFixedUtf8(item.strParamName);
+				if (item.nModuleId == 0u || string.IsNullOrEmpty(paramName))
+				{
+					return ParamInvalid;
+				}
+				int existing = GlobalVarBinds.FindIndex(
+					x => x.nModuleId == item.nModuleId && ReadFixedUtf8(x.strParamName) == paramName);
+				if (existing >= 0)
+				{
+					GlobalVarBinds[existing] = item;
+				}
+				else
+				{
+					GlobalVarBinds.Add(item);
+				}
+			}
+		}
+		return Ok;
+	}
+
+	/// <summary>解绑全局变量（原厂 IMVS_UnBindGlobalVarParam）。解绑不存在的绑定视为成功。</summary>
+	internal static int UnBindGlobalVarParam(ref ImvsSdkDefine.IMVS_UNBIND_GLOBALVAR_PARAM_INFO_LIST list)
+	{
+		int count = (int)list.nNum;
+		if (count < 0 || list.astBindGlobalVarList == null || count > list.astBindGlobalVarList.Length)
+		{
+			return ParamInvalid;
+		}
+		lock (SyncRoot)
+		{
+			for (int i = 0; i < count; i++)
+			{
+				ImvsSdkDefine.IMVS_UNBIND_GLOBALVAR_PARAM_INFO item = list.astBindGlobalVarList[i];
+				string paramName = ReadFixedUtf8(item.strParamName);
+				if (item.nModuleId == 0u || string.IsNullOrEmpty(paramName))
+				{
+					continue;
+				}
+				GlobalVarBinds.RemoveAll(
+					x => x.nModuleId == item.nModuleId && ReadFixedUtf8(x.strParamName) == paramName);
+			}
+		}
+		return Ok;
+	}
+
+	/// <summary>
+	/// 查询模块的全局变量绑定（原厂 IMVS_GetBindGlobalVarParam）。
+	/// 调用方分页循环为 <c>while (num &lt; nTotalNum)</c>，因此<b>绝不允许</b>返回
+	/// <c>nTotalNum &gt; 0 且 nNum == 0</c>（会造成死循环）。
+	/// </summary>
+	internal static int GetBindGlobalVarParam(uint moduleId, int index, int queNum, ref ImvsSdkDefine.IMVS_GET_BIND_GLOBALVAR_PARAM_INFO_LIST output)
+	{
+		const int Capacity = 128;
+		ImvsSdkDefine.IMVS_BIND_GLOBALVAR_PARAM_INFO[] buffer =
+			new ImvsSdkDefine.IMVS_BIND_GLOBALVAR_PARAM_INFO[Capacity];
+		for (int i = 0; i < Capacity; i++)
+		{
+			buffer[i] = CreateEmptyBindInfo();
+		}
+
+		int total = 0;
+		int copied = 0;
+		lock (SyncRoot)
+		{
+			int start = index < 0 ? 0 : index;
+			int pageSize = queNum < 0 ? 0 : Math.Min(queNum, Capacity);
+			int seen = 0;
+			for (int i = 0; i < GlobalVarBinds.Count; i++)
+			{
+				if (GlobalVarBinds[i].nModuleId != moduleId)
+				{
+					continue;
+				}
+				if (seen >= start && copied < pageSize)
+				{
+					buffer[copied] = GlobalVarBinds[i];
+					copied++;
+				}
+				seen++;
+			}
+			total = seen;
+		}
+
+		output.nTotalNum = (uint)total;
+		output.nNum = (uint)copied;
+		output.astBindGlobalVarList = buffer;
+		output.nReserved = new uint[4];
+		return Ok;
+	}
+
+	/// <summary>构造一个字段已初始化的空绑定项（ByValArray 不能为 null，否则封送时抛异常）。</summary>
+	internal static ImvsSdkDefine.IMVS_BIND_GLOBALVAR_PARAM_INFO CreateEmptyBindInfo()
+	{
+		return new ImvsSdkDefine.IMVS_BIND_GLOBALVAR_PARAM_INFO
+		{
+			strParamName = new byte[128],
+			stBindValue = new ImvsSdkDefine.IMVS_SUBSCRIBE_MODU_PARAM_INFO
+			{
+				strConstantValue = new byte[256],
+				stVariableValue = new ImvsSdkDefine.IMVS_VARIABLE_VALUE_INFO
+				{
+					strIndexConstant = new byte[256],
+					stIndexVariable = CreateEmptyModuleParamInfo(),
+					stModuleParam = CreateEmptyModuleParamInfo()
+				}
+			}
+		};
+	}
+
+	private static ImvsSdkDefine.IMVS_SUBSCRIBE_MODULE_PARAM_INFO CreateEmptyModuleParamInfo()
+	{
+		return new ImvsSdkDefine.IMVS_SUBSCRIBE_MODULE_PARAM_INFO
+		{
+			byParamName = new byte[128]
+		};
+	}
 
 	/// <summary>0xE0000327 名称重复。</summary>
 	internal const int NameDuplicated = unchecked((int)0xE0000327);

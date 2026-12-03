@@ -296,5 +296,38 @@ code{background:#f3f5f7;padding:1px 4px;border-radius:3px;font-size:12px}
 <p>结论：<b>连续运行期间 IsRunning 保持 false 是原厂同源代码的行为</b>，不是本方缺陷；因此「连续中点单次执行」不会被 UI 层 <code>CheckRunning</code> 拦。
 服务端 <code>SPExecuteOnce</code> 只校验模块数为 0 / 相机数越限，不校验运行态，实际由方案线程串行消费。
 本方用 <code>ExecutionGate</code> 串行化，等价于该消费模型，<b>无需额外拦截</b>。</p>
+
+<h2>17 流程隔离结构对照（用户提出「流程相互干扰、不独立」）</h2>
+<p>结论分三类：<b>已证实缺陷</b> / <b>结构性差异（待定并行性）</b> / <b>同源无问题</b>。</p>
+
+<h3>17.1 已证实缺陷：渲染握手环形槽按 executeCount 分，不按流程分</h3>
+<table>
+<tr><th>项</th><th>内容</th></tr>
+<tr><td>代码</td><td><code>Apps.XmlParser\Object.cs</code>：<code>GetDataSendFinishState(proID, executeCount)</code></td></tr>
+<tr><td>现状</td><td><code>result = executeCount % maxStoreLen(1000)</code> 取槽；<code>numStoreForSent[result]</code> / <code>numStoreForReceived[result]</code> 是<b>全局静态数组</b>，只有 <code>procedureSendExecuteCount</code> 按 proID 分</td></tr>
+<tr><td>后果</td><td>执行计数是<b>流程内</b>递增（<code>SevProcedure.ExecuteCount</code>，每流程从 1 开始，已由状态回填证实）。两个流程的 <code>executeCount=1</code> 必然落在同一槽，计数互相累加/清零 —— 一个流程的 <code>Exchange</code> 会把另一个流程的握手计数清零，导致对方卡住或提前通过</td></tr>
+<tr><td>判定</td><td><b>逻辑必然，不需要实测</b>：只要计数按流程，槽就必须按流程分；这与「流程相互干扰」的现象一致</td></tr>
+<tr><td>修复方向</td><td>槽改为按 (proID, 槽位) 索引，或改为每流程独立一组计数；改动在框架渲染握手层，需与 <code>Exchange</code> 调用方一起改</td></tr>
+</table>
+
+<h3>17.2 结构性差异：执行消费是全局单线程 + 全局闸</h3>
+<table>
+<tr><th>项</th><th>原厂</th><th>本方</th></tr>
+<tr><td>任务投递</td><td><code>AllProcessExecuteOnce</code> 遍历流程链表，逐流程调 <code>FUN_1805dd720</code>：<b>临界区 + 入待执行列表</b>（反编译：<code>EnterCriticalSection</code>、<code>list&lt;T&gt; too long</code> 保护），调用方不就地执行</td><td><code>ExecutionQueue</code>（单队列）</td></tr>
+<tr><td>执行线程</td><td><code>m_hSolutionThread</code>（`_beginthreadex` + `SetHighPriority`）；另有 <code>FilterNodeManagerForSP::NotifyAllProcThreadExit</code> 表明存在<b>多个流程级执行单元</b></td><td><b>单线程</b> <code>SevSolutionThread</code></td></tr>
+<tr><td>并发控制</td><td>按流程的临界区/线程</td><td><b>全局</b> <code>SemaphoreSlim(1,1)</code>（本次由我方引入）</td></tr>
+<tr><td>后果</td><td colspan="2">流程 A 执行（尤其连续执行）时，流程 B 的投递只能在执行队列里排队，直到 A 释放全局闸 —— 表现为「流程之间互相卡」</td></tr>
+<tr><td>待定</td><td colspan="2">跨流程究竟是<b>并行</b>还是<b>串行</b>消费，现有证据只到「投递 + 多流程线程」；需一次实测：两个流程同时执行，看模块回调的线程 ID 是否不同</td></tr>
+</table>
+
+<h3>17.3 同源无问题（不构成干扰）</h3>
+<ul>
+<li><code>SevSolution.AllModules</code> 是全局扁平索引 + 按 <code>Parent</code> 过滤取子模块 —— 与原厂 <code>FilterNodeManagerForSP</code> 的全局节点图一致，本身不产生串扰。</li>
+<li>工作状态回调 <code>CSevObjectBase.OnWorkStatusCallBack</code> 是全局事件，但载荷带 <code>nProcessID</code>，<code>SevSolution</code> 按 ID 找流程对象，归属正确。</li>
+<li>模块状态 <code>ReportModuleState</code> 按 <code>module.ID</code> 回填，模块 ID 方案内唯一。</li>
+</ul>
+
+<h3>17.4 待清理（跨方案而非跨流程）</h3>
+<p><code>SevPlatformHost.ResultSubscriptions</code> 只有按 (sub,pub) 退订，没有方案关闭时的整体清理；跨方案切换可能残留订阅。与「流程相互干扰」不是同一问题，单列。</p>
 </body>
 </html>

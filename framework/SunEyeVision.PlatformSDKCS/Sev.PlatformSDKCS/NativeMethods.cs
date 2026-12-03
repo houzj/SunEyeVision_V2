@@ -150,7 +150,8 @@ internal static class NativeMethods
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
 	public static int IMVS_ExecuteOnce_V30(IntPtr handle, uint nProcessID, [MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "SunEyeVision.PlatformSDKCS.UTF8Marshaler")] string strCommand, bool bIsP2P = false)
 	{
-		return SevPlatformHost.ExecuteProcedure(nProcessID);
+		// 原厂该入口只投递（组消息 + SetEvent），执行在方案线程；调用方随后等 nWorkStatus=0。
+		return SevPlatformHost.ExecuteProcedureAsync(nProcessID);
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。

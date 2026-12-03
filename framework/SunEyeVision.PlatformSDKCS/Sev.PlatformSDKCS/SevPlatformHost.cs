@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Runtime.InteropServices;
@@ -625,28 +626,118 @@ internal static class SevPlatformHost
 	}
 
 	/// <summary>
-	/// 执行一次流程：驱动托管执行器后上报「空闲 + 执行是否正常 + 流程耗时」工作状态，
+	/// 执行线程：对应原厂 <c>CiMVSWorkJob::StartRun</c> 里 <c>_beginthreadex</c> 创建的
+	/// <c>m_hSolutionThread</c>（高优先级、事件驱动）。
+	///
+	/// 原厂执行链是「调用方投递 → 方案线程执行 → 结果经回调通道回宿主」，
+	/// 托管侧 <c>SyncExecuteOnce</c> 只用 <c>PrecisionWait</c> 等状态回调，不自己跑模块。
+	/// 这里保持同样形状：调用方只入队，模块在后台线程执行。
+	/// </summary>
+	private static readonly BlockingCollection<Action> ExecutionQueue =
+		new BlockingCollection<Action>(new System.Collections.Concurrent.ConcurrentQueue<Action>());
+
+	private static readonly Thread ExecutionThread = StartExecutionThread();
+
+	private static Thread StartExecutionThread()
+	{
+		Thread thread = new Thread(() =>
+		{
+			foreach (Action work in ExecutionQueue.GetConsumingEnumerable())
+			{
+				try
+				{
+					work();
+				}
+				catch (Exception ex)
+				{
+					// 单个任务失败不影响后续任务；任务自身负责上报状态。
+					LogHelper.Error($"执行线程任务失败:{ex.Message}\r\n{ex.StackTrace}");
+				}
+			}
+		})
+		{
+			IsBackground = true,
+			Name = "SevSolutionThread"
+		};
+		// 原厂对方案线程 SetHighPriority；托管侧取 AboveNormal，避免与 UI 线程抢占到卡顿。
+		try
+		{
+			thread.Priority = ThreadPriority.AboveNormal;
+		}
+		catch (Exception)
+		{
+			// 优先级设置在某些运行环境不被允许，属非关键项。
+		}
+		thread.Start();
+		return thread;
+	}
+
+	/// <summary>
+	/// 投递一次流程执行（原厂 <c>IMVS_ExecuteOnce_V30</c> 语义：组消息投递后立即返回）。
+	/// 调用方（<c>ProcessManager.SyncExecuteOnce</c>）随后用 <c>PrecisionWait</c> 等
+	/// 执行结束时上报的 <c>nWorkStatus=0</c>。
+	/// </summary>
+	internal static int ExecuteProcedureAsync(uint processId)
+	{
+		if (SevPlatformHostBackend.Current == null)
+		{
+			return Retryable;
+		}
+		ExecutionQueue.Add(() => ExecuteProcedureCore(processId));
+		return Ok;
+	}
+
+	/// <summary>
+	/// 执行一次流程（同步体）：驱动托管执行器后上报「空闲 + 执行是否正常 + 流程耗时」工作状态，
 	/// 让 ProcessManager 的运行等待标志与 SevSolution 的流程状态都走原有回调链路。
 	/// 模块执行失败按「执行异常」上报（流程 NG），不再抛到全局异常框。
 	/// </summary>
 	internal static int ExecuteProcedure(uint processId)
+	{
+		return ExecuteProcedureCore(processId);
+	}
+
+	/// <summary>
+	/// 执行互斥：原厂同一方案在同一时刻只有一轮执行（方案线程串行消费），
+	/// 连续运行与单次投递共用同一把闸，避免两路同时推进执行计数。
+	/// </summary>
+	private static readonly SemaphoreSlim ExecutionGate = new SemaphoreSlim(1, 1);
+
+	private static int ExecuteProcedureCore(uint processId)
 	{
 		ISevPlatformHostBackend backend = SevPlatformHostBackend.Current;
 		if (backend == null)
 		{
 			return Retryable;
 		}
+		ExecutionGate.Wait();
 		Stopwatch watch = Stopwatch.StartNew();
-		bool isNormal;
-		uint executeCount;
-		bool ok = backend.TryExecuteProcedure(processId, out isNormal, out executeCount);
-		watch.Stop();
-		if (!ok)
+		bool isNormal = false;
+		uint executeCount = 0u;
+		try
 		{
-			return ParamNotExist;
+			if (!backend.TryExecuteProcedure(processId, out isNormal, out executeCount))
+			{
+				return ParamNotExist;
+			}
+			return Ok;
 		}
-		ReportIdle(processId, isNormal, executeCount, (float)watch.Elapsed.TotalMilliseconds);
-		return Ok;
+		catch (Exception ex)
+		{
+			// 执行期异常按「流程 NG」上报，不让异常逃逸到调用栈——否则等待方永远收不到完成状态。
+			isNormal = false;
+			LogHelper.Error($"流程执行异常:流程={processId} {ex.Message}\r\n{ex.StackTrace}");
+			return Retryable;
+		}
+		finally
+		{
+			watch.Stop();
+			// 先释放执行闸，再上报状态：上报走回调链，万一回调抛异常也不能把闸锁死。
+			ExecutionGate.Release();
+			// 原厂契约：一次执行结束必须推一次 nWorkStatus=0；这是 ProcessManager.SyncExecuteOnce
+			// 唯一释放等待（mProcessRunFlag）的通道，无论成功/失败/异常都不能漏。
+			ReportIdle(processId, isNormal, executeCount, (float)watch.Elapsed.TotalMilliseconds);
+		}
 	}
 
 	/// <summary>执行单个模块（原厂 IMVS_SelfExecuteOneModule）。</summary>
@@ -776,25 +867,13 @@ internal static class SevPlatformHost
 		while (!token.IsCancellationRequested)
 		{
 			Stopwatch watch = Stopwatch.StartNew();
-			try
+			// 与单次投递共用执行闸与状态上报（原厂连续执行同样由方案线程串行消费）。
+			int ret = ExecuteProcedureCore(processId);
+			watch.Stop();
+			if (ret == ParamNotExist)
 			{
-				ISevPlatformHostBackend backend = SevPlatformHostBackend.Current;
-				if (backend == null)
-				{
-					break;
-				}
-				if (!backend.TryExecuteProcedure(processId, out bool isNormal, out uint executeCount))
-				{
-					// 流程已不存在：结束连续任务，避免空转。
-					break;
-				}
-				watch.Stop();
-				ReportIdle(processId, isNormal, executeCount, (float)watch.Elapsed.TotalMilliseconds);
-			}
-			catch (Exception ex)
-			{
-				LogHelper.Error($"连续运行异常:流程={processId} {ex.Message}");
-				watch.Stop();
+				// 流程已不存在：结束连续任务，避免空转。
+				break;
 			}
 			uint interval;
 			lock (run.Gate)

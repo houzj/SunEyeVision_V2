@@ -216,5 +216,39 @@ code{background:#f3f5f7;padding:1px 4px;border-radius:3px;font-size:12px}
 <tr><td>执行前校验（空流程 / 必填未配置拒绝执行）</td><td>宿主 <code>TitleMenueItemData.CheckRun</code> 调 <code>ISevSolution.CheckBeforeRun</code>，文案与语义契约 §9 一致</td><td>已实现（T22）</td></tr>
 </table>
 <p><b>仍未接</b>：① 方案级 <code>SolutionManager.ContinousRunStart()</code>（无流程 ID）无调用方，保持显式未实现；② 模块耗时/算法耗时尚未区分（当前 <code>fAlgorithmTime</code> 取模块墙钟，组为 0）；③ 流程耗时 <code>fProcessTime</code> 未回填到 <code>ReportIdle</code>（固定 0）。</p>
+
+<h2>14 服务端执行线程模型（反编译取证）</h2>
+<p>来源：<code>Server\PlatformManager.dll</code> 字符串与符号（RTTI + 日志格式化串），与 Frida 实测交叉印证。</p>
+<table>
+<tr><th>证据</th><th>原文</th><th>含义</th></tr>
+<tr><td>方案级执行线程</td><td><code>[Init] StartRun failure, m_hSolutionThread _beginthreadex error[%d]</code><br><code>[Init] StartRun failure, SetHighPriority error[%d]</code></td><td><code>CiMVSWorkJob::StartRun</code> 创建<b>一条独立的方案执行线程</b>并抬升优先级；执行不在调用方线程</td></tr>
+<tr><td>事件驱动</td><td><code>m_hSolutionThreadEvent CreateEvent</code></td><td>执行由事件唤醒（投递→唤醒→执行），不是 RPC 调用里就地跑</td></tr>
+<tr><td>两条回调通道</td><td><code>pthread_rwlock_init CbPubMsg</code> / <code>CbReportModuleMsg</code></td><td>「发布消息」与「模块结果上报」是两条独立通道，各自带读写锁 → 回调发生在服务端线程，宿主必须自己切线程</td></tr>
+<tr><td>结果回传方式</td><td><code>m_pFnCbReportModuleMsg begin/end, ret[%x]</code></td><td>模块结果通过<b>函数指针回调</b>交给宿主（对应托管侧 <code>CSevObjectBase.OnWorkStatusCallBack</code> / <code>ProcessManager.GetWorkStatusCallBackInfo</code>）</td></tr>
+<tr><td>每流程线程</td><td><code>FilterNodeManagerForSP::NotifyAllProcThreadExit</code></td><td>流程级执行单元独立于方案线程，退出需统一通知</td></tr>
+<tr><td>并行度来源</td><td><code>GetServerProcessor</code> / <code>logicalProcessorNum</code></td><td>并行度按 CPU 逻辑核数获取（不是固定线程数）</td></tr>
+<tr><td>模块并行（实测）</td><td>Frida：5 个 Blob 实例同毫秒、5 个不同线程</td><td>模块级并行由服务端线程池承担，不是流程线程串行跑</td></tr>
+</table>
+<p><b>系统性结论</b>：原厂执行链是「调用方投递 → 方案线程/流程线程执行 → 结果经回调通道回宿主 → 宿主再切 UI 线程」。
+托管侧 <code>SyncExecuteOnce</code> 只用 <code>SyncWaitor.PrecisionWait</code> 等状态回调，<b>不在调用方线程执行模块</b>。</p>
+<p><b>对本次卡死的解释</b>：我方把 <code>ExecuteProcedure</code> 放在 UI 线程同步跑，内部又用 <code>Task.WaitAll</code> 收敛并行波次；
+后台回调再要求 UI 线程时，两边互等 → 界面卡死。日志停在「输出端口发布完、无流程结束」，与该结构一致。
+修复方向不是加超时，而是<b>补齐等价于 <code>m_hSolutionThread</code> 的执行线程</b>，让调用方只投递。</p>
+
+<h2>15 执行入口清单（全部入口 → seam → 等待语义）</h2>
+<p>系统里有多个执行入口，必须确认它们是否收敛到同一条 seam，否则「修一条漏三条」。</p>
+<table>
+<tr><th>#</th><th>入口</th><th>调用点</th><th>最终 seam</th><th>等待语义</th></tr>
+<tr><td>1</td><td>流程 Tab / 画布节点「单次执行」</td><td><code>SevProcedureDecorator.RunOnceCommandExe</code> → <code>sevProcedure.Run(null, bIsWait: false)</code></td><td><code>IMVS_ExecuteOnce_V30</code></td><td>不等待（投递即返回）</td></tr>
+<tr><td>2</td><td>流程 Tab / 画布节点「连续执行 / 停止」</td><td><code>SevProcedureDecorator.RunContinuousCommandExe</code> → <code>ISevRun.ContinuousRunEnable</code></td><td><code>IMVS_ContinousRunStart_V30</code> / <code>IMVS_StopExecute_V30</code></td><td>服务端循环，停止排空</td></tr>
+<tr><td>3</td><td>缩略图切换（图上/下切换会触发执行）</td><td><code>ImageListPanelBase</code>：<code>sevProcedure.RunCheck</code> → <code>sevProcedure.Run(null, bIsWait: false)</code></td><td><code>IMVS_ExecuteOnce_V30</code></td><td>不等待；结果经 <code>nWorkStatus=0</code> 回调后刷新本地图像</td></tr>
+<tr><td>4</td><td>调试窗口「单次执行」</td><td><code>BottomCommand.SelfExcuteModule</code> → <code>owner.Run()</code>（<code>SevModule.Run</code>）</td><td><code>IMVS_SelfExecuteOneModule</code></td><td>同步（单模块，靠模块回调标志防重入）</td></tr>
+<tr><td>5</td><td>调试窗口「连续执行」</td><td><code>BottomCommand.ContinuousSelfExcute</code> 轮询 <code>sevModule.Run()</code></td><td>同上</td><td>UI 侧轮询，不走服务端循环</td></tr>
+<tr><td>6</td><td>工具栏菜单「单次执行」</td><td><code>TitleMenueItemData.SigRun</code> → <code>SevSolution.Run()</code></td><td><code>IMVS_GlobalScriptStartRunOnce</code></td><td>全局脚本链路，与流程执行是两条通道</td></tr>
+</table>
+<p><b>系统性结论</b>：入口 1、2、3 全部收敛到 <code>IMVS_ExecuteOnce_V30</code> / 连续执行三入口；
+把这一处按原厂语义做成「投递到方案线程」，三条入口同时对齐。
+入口 4/5 是单模块自执行（独立 seam），入口 6 是全局脚本（另一条链路，不在本批次）。</p>
+<p><b>待办</b>：入口 6（全局脚本 <code>GlobalScriptStartRunOnce</code>）尚未按同一模型核对；入口 5 的 UI 轮询与原厂服务端循环的差异需实测对照。</p>
 </body>
 </html>

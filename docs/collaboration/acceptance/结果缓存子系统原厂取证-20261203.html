@@ -147,5 +147,106 @@ lpBaseAddress = MapViewOfFileEx(hFileMappingObject, 0xf001f, 0, 0, 0x80, pvVar5)
 <li>本产品若要按原厂语义打通「结果表 + 图像刷新」，必须整块实现：结果桶存储、查询/容量、分发线程、计数共享。</li>
 </ul>
 
+
+<h2>7 阶段 A 补充取证（配置原文 + 结构 + 序列化）</h2>
+
+<h3>7.1 历史结果条数：配置文件原文</h3>
+<p>来源：<code>ModuleProxy\ModuleProxyConfiguration.ini</code>（原厂安装目录，逐行原文）</p>
+<pre>#Default history result count of module, range[1, 40]
+HistoryResultCountDefault = 40
+
+#History result count when started loop, range[1, 100000]
+HistoryResultCountWhenLoop = 10000
+
+# Number of image cache nodes,default = 1,range[1,5]
+BufferNodeNum = 2</pre>
+<p><b>结论</b>：模块历史结果默认保留 <b>40</b> 条（上限 40）；进入循环时保留 <b>10000</b> 条（上限 100000）；
+图像缓存节点数默认 2（范围 1–5）。这些是配置项，不是代码常量——迁移时应作为可配置项，默认值照此。</p>
+
+<h3>7.2 结果项结构：48 字节定长头 + 变长数据</h3>
+<p>证据：<code>FUN_1800d0f30</code>（结果项拷贝构造）反编译</p>
+<pre>undefined8 *FUN_1800d0f30(undefined8 *dst, undefined8 *src, undefined4 *p3, undefined4 *p4, undefined8 *p5)
+{
+  *dst = *p5;                        // +0x00  8 字节：标识/地址
+  *(undefined4 *)(dst + 1) = *p4;    // +0x08  4 字节：uint（参数 p4）
+  *(undefined4 *)(dst + 2) = *p3;    // +0x10  4 字节：uint（参数 p3）
+  dst[3] = 0; dst[4] = 0;            // +0x18 / +0x20 清零
+  if (dst + 3 != src) {
+    dst[4] = src[1];                 // +0x20  变长数据长度
+    src[1] = 0;
+    swap(dst[3], *src);              // +0x18  变长数据指针
+  }
+}</pre>
+<p>与查询函数对照：<code>*(longlong *)(项 + 0x20) == 0</code> 判空、<code>*(int *)(项 + 0x18) &lt; iVar19</code> 比较计数，吻合。
+<b>结论</b>：结果项 = 48 字节定长头（0x00 标识 / 0x08、0x10 两个 uint / 0x18 数据指针 / 0x20 数据长度）+ 变长负载。
+两个 uint 的具体语义（疑似 executeCount 与 status）需要写入点 <code>AddModuleRstCache</code> 再对照确认。</p>
+
+<h3>7.3 序列化：protobuf lite（静态链接，无 descriptor）</h3>
+<table>
+<tr><th>证据</th><th>内容</th></tr>
+<tr><td><code>CModuleRstCache::ToProtobuf</code>（<code>FUN_1800cc5c0</code>）</td><td>典型 protobuf C++ 生成代码：<code>*(uint*)(msg+0x10) |= 1;</code>（has-bit）、<code>*(u32*)(msg+0x18)=1;</code>（字段值）、子消息 <code>msg+0x30</code> 再按 <code>|=2 / |=4</code> 逐字段置位</td></tr>
+<tr><td><code>CModuleRstDispatcher::ReportPbResult</code>（<code>FUN_1800d63a0</code>）</td><td>日志原文：<code>Format m_chPBPtrBuf failed</code>、<b><code>SerializeToArray failed</code></b> —— <code>SerializeToArray</code> 是 protobuf C++ 的序列化 API</td></tr>
+<tr><td><code>AddPbData2Pack</code>（<code>FUN_1800d60b0</code>）</td><td>repeated 字段扩容 <code>FUN_1801a3ee0(pack+0x18, count+1)</code>；错误文案 <code>Data error, null pointer</code> / <code>The pb pointer is null</code></td></tr>
+<tr><td>依赖检查</td><td><code>ModuleFrame.dll</code> 无 protobuf DLL 依赖，且符号表无 <code>google::protobuf</code> 实现 —— <b>静态链接 lite runtime，descriptor 与字段名不保留</b></td></tr>
+</table>
+<p><b>结论</b>：字段<b>名</b>静态取不到（lite 模式无 descriptor）；只能拿到字段<b>号与类型</b>，且必须靠真实报文解码。</p>
+
+<h3>7.4 循环能力（符号级已确认，行为待取）</h3>
+<p><code>CTopoDataMgr</code> 含 <code>AddLoop</code> / <code>AddOneLoopImpl</code> / <code>UpdateLoopTopology</code> /
+<code>UpdateLoopRelation</code> / <code>InitLoopDefaultParam</code>；配合
+<code>HistoryResultCountWhenLoop = 10000</code> 可确认：<b>循环是执行图的一等公民，且循环期会切换结果保留策略</b>。</p>
+
+<h3>7.5 阶段 A 之后的剩余缺口</h3>
+<table>
+<tr><th>项</th><th>状态</th><th>必须怎么拿</th></tr>
+<tr><td>默认条数 / 图像缓存节点数</td><td><span class="tag p">已证实</span></td><td>配置原文（§7.1）</td></tr>
+<tr><td>结果项 48 字节布局</td><td><span class="tag p">已证实</span>（两个 uint 语义待定）</td><td>补读 <code>AddModuleRstCache</code> 写入点</td></tr>
+<tr><td>protobuf 字段号/类型</td><td><span class="tag u">未取</span></td><td><b>只能动态</b>：抓一次真实报文，用通用 protobuf 解码（无需 .proto）</td></tr>
+<tr><td>循环执行行为</td><td><span class="tag u">未取</span></td><td>静态反编译 <code>AddLoop/UpdateLoopTopology</code> + 原厂跑带循环方案</td></tr>
+<tr><td><code>mil.dll</code>（33.8MB）</td><td><span class="tag u">未取</span></td><td>符号圈定 + 定点反编译（不阻塞结果缓存）</td></tr>
+</table>
+
+<h2>8 阶段 A 续：结果项头布局与共享内存基址</h2>
+
+<h3>8.1 结果项头 48 字节的实际字段（来自 PB 生成路径）</h3>
+<p>证据：<code>CModuleRstCache::GeneratePBResult</code>（<code>FUN_1800cd350</code>）反编译</p>
+<pre>uVar9 = FUN_1800cc5c0(param_1, param_2, param_3, param_5);          // 先调 ToProtobuf
+puVar3 = *(undefined8 **)(param_1 + 0x88);                          // 模块 id 索引
+puVar3 = *(undefined8 **)(param_1 + 0x60);                          // 结果桶
+plVar5 = *(longlong **)(*(longlong *)puVar4[5] + 0x18);             // +0x18 指针
+lVar11 = *(longlong *)(*(longlong *)puVar4[5] + 0x10);              // +0x10 指针
+bVar20 = *(int *)(lVar11 + 0x24) == param_5;                        // +0x24 == param_5（executeCount 过滤）
+local_f0 = *(int *)(lVar11 + 0x28);                                 // +0x28  int
+local_f8 = *(int *)(lVar11 + 0x20);                                 // +0x20  int
+FUN_18007dd70(&amp;local_e8, lVar11 + 0x30);                           // +0x30  变长数据</pre>
+<table>
+<tr><th>偏移</th><th>类型</th><th>语义</th><th>证据</th></tr>
+<tr><td>0x10</td><td>指针</td><td>名称/字符串（模块显示名等）</td><td>被 <code>FUN_18007dd70</code> 复制</td></tr>
+<tr><td>0x18</td><td>指针</td><td>另一字符串/保留信息</td><td>同上</td></tr>
+<tr><td>0x20</td><td>int</td><td>参与 PB 字段（疑似状态/周期）</td><td><code>local_f8</code></td></tr>
+<tr><td><b>0x24</b></td><td>int</td><td><b>executeCount</b>（按此过滤本轮结果）</td><td><code>== param_5</code></td></tr>
+<tr><td>0x28</td><td>int</td><td>参与 PB 字段（疑似 nStatus）</td><td><code>local_f0</code></td></tr>
+<tr><td>0x30</td><td>变长</td><td>结果负载（参数项数组）</td><td><code>FUN_18007dd70(..., +0x30)</code></td></tr>
+</table>
+<p><b>结论</b>：结果项头 48 字节，<b>执行号在 +0x24</b>，结果负载从 +0x30 开始；查询/生成 PB 都按
+<code>executeCount</code> 过滤。这两个 int（0x20/0x28）的具体映射需再由 <code>ToProtobuf</code> 字段顺序确认。</p>
+
+<h3>8.2 共享内存「安全基址」：内部按页分配后映射给客户端</h3>
+<p>证据：<code>CModuleRstCache::GetSharedMemHeaderSafeBaseAddr</code>（<code>FUN_1800cf160</code>）</p>
+<pre>lpAddress = VirtualAlloc(NULL, *(uint *)(param_1 + 0xa8), 0x3000 /*COMMIT|RESERVE*/, 4 /*READWRITE*/);
+if (!lpAddress) log("Virtual alloc fail, page size = %d, err = %d");
+VirtualFree(lpAddress, 0, 0x8000 /*RELEASE*/);      // 先占位拿到地址，再释放，供 MapViewOfFileEx 定址
+return lpAddress;</pre>
+<p>配合 §3.3：<code>WriteExecuteCountInSharedMemory</code> 用 <code>MapViewOfFileEx(..., 0x80, pvVar5)</code>
+把共享内存映射到这块**预先占好的地址**。也就是说：</p>
+<ul>
+<li><code>cache + 0xa8</code> = 共享内存页大小（运行时值，非硬编码）；</li>
+<li>头部固定 128 字节（0x80），用于执行计数等元数据；</li>
+<li>客户端按固定地址直接读，属于<b>跨进程零拷贝</b>设计。</li>
+</ul>
+
+<h3>8.3 清理范围</h3>
+<p><code>CModuleRstCache::ClearModuleHistoryResult</code>（<code>FUN_1800ce670</code>）负责按模块清空历史；
+<code>CTopoDataMgr::ClearInnerResultOfTopModule</code> 负责按拓扑层级清理——两者配合覆盖「单模块清理」与「顶层连带清理」。</p>
 </body>
 </html>

@@ -144,7 +144,7 @@ internal static class NativeMethods
 		{
 			return SevPlatformHost.Ok;
 		}
-		throw new NotImplementedException("IMVS_GetModuleListInProcess：没有可用的对象图后端");
+		return SevPlatformHost.Retryable;
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
@@ -245,7 +245,7 @@ internal static class NativeMethods
 		{
 			return SevPlatformHost.Ok;
 		}
-		throw new NotImplementedException("IMVS_SaveSolution：没有可用的方案存储后端");
+		return SevPlatformHost.Retryable;
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
@@ -277,7 +277,7 @@ internal static class NativeMethods
 			SevPlatformHost.RebuildProcessRegistry();
 			return SevPlatformHost.Ok;
 		}
-		throw new NotImplementedException("IMVS_LoadSolution：没有可用的方案存储后端");
+		return SevPlatformHost.Retryable;
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
@@ -519,7 +519,7 @@ internal static class NativeMethods
 		{
 			return SevPlatformHost.Ok;
 		}
-		throw new NotImplementedException("IMVS_SetProcedureRunPolicy：没有可用的对象图后端");
+		return SevPlatformHost.Retryable;
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
@@ -533,7 +533,7 @@ internal static class NativeMethods
 			stProcRunPolicyInfo = policy;
 			return SevPlatformHost.Ok;
 		}
-		throw new NotImplementedException("IMVS_GetProcedureRunPolicy：没有可用的对象图后端");
+		return SevPlatformHost.Retryable;
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
@@ -591,7 +591,7 @@ internal static class NativeMethods
 		{
 			return SevPlatformHost.Ok;
 		}
-		throw new NotSupportedException("导出组模块失败：没有可用的对象图后端或组不存在");
+		return SevPlatformHost.Retryable;
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
@@ -603,7 +603,7 @@ internal static class NativeMethods
 		{
 			return SevPlatformHost.Ok;
 		}
-		throw new NotSupportedException("导出组模块失败：没有可用的对象图后端或组不存在");
+		return SevPlatformHost.Retryable;
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
@@ -701,7 +701,7 @@ internal static class NativeMethods
 		{
 			return SevPlatformHost.Ok;
 		}
-		throw new NotSupportedException("导出流程失败：没有可用的对象图后端或流程不存在");
+		return SevPlatformHost.Retryable;
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
@@ -794,7 +794,7 @@ internal static class NativeMethods
 		{
 			return SevPlatformHost.Ok;
 		}
-		throw new NotImplementedException("IMVS_GetFirstLayerModuleTree：没有可用的对象图后端");
+		return SevPlatformHost.Retryable;
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
@@ -1014,7 +1014,7 @@ internal static class NativeMethods
 			nSolModify = state;
 			return SevPlatformHost.Ok;
 		}
-		throw new NotImplementedException("IMVS_GetSolModifyInfo：没有可用的对象图后端");
+		return SevPlatformHost.Retryable;
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
@@ -1038,7 +1038,7 @@ internal static class NativeMethods
 		{
 			return SevPlatformHost.Ok;
 		}
-		throw new NotImplementedException("IMVS_SetSolModifyFlag：没有可用的对象图后端");
+		return SevPlatformHost.Retryable;
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
@@ -1095,7 +1095,7 @@ internal static class NativeMethods
 			pnStatus = status;
 			return SevPlatformHost.Ok;
 		}
-		throw new NotImplementedException("IMVS_GetAutoSaveSolState：没有可用的对象图后端");
+		return SevPlatformHost.Retryable;
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
@@ -1106,7 +1106,7 @@ internal static class NativeMethods
 		{
 			return SevPlatformHost.Ok;
 		}
-		throw new NotImplementedException("IMVS_SetAutoSaveSolState：没有可用的对象图后端");
+		return SevPlatformHost.Retryable;
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
@@ -1356,7 +1356,7 @@ internal static class NativeMethods
 		{
 			return SevPlatformHost.Ok;
 		}
-		throw new NotImplementedException("IMVS_SetSaveImageModuBigFile：没有可用的对象图后端");
+		return SevPlatformHost.Retryable;
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
@@ -1372,7 +1372,7 @@ internal static class NativeMethods
 			bIsEnableSetBigFile = enable;
 			return SevPlatformHost.Ok;
 		}
-		throw new NotImplementedException("IMVS_GetSaveImageModuBigFile：没有可用的对象图后端");
+		return SevPlatformHost.Retryable;
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
@@ -1384,7 +1384,7 @@ internal static class NativeMethods
 		{
 			return SevPlatformHost.Ok;
 		}
-		throw new NotImplementedException("IMVS_SetGlobalConfig：没有可用的对象图后端");
+		return SevPlatformHost.Retryable;
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
@@ -1397,7 +1397,7 @@ internal static class NativeMethods
 			WriteUtf8(strValue, value, (int)nStrValueSize);
 			return SevPlatformHost.Ok;
 		}
-		throw new NotImplementedException("IMVS_GetGlobalConfig：没有可用的对象图后端");
+		return SevPlatformHost.Retryable;
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
@@ -1468,7 +1468,7 @@ internal static class NativeMethods
 		{
 			return SevPlatformHost.Ok;
 		}
-		throw new NotImplementedException("IMVS_PF_SetModuleResultBuffer：没有可用的对象图后端");
+		return SevPlatformHost.Retryable;
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
@@ -1483,7 +1483,7 @@ internal static class NativeMethods
 			nBufferNum = num;
 			return SevPlatformHost.Ok;
 		}
-		throw new NotImplementedException("IMVS_PF_GetModuleResultBuffer：没有可用的对象图后端");
+		return SevPlatformHost.Retryable;
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
@@ -1494,7 +1494,7 @@ internal static class NativeMethods
 		{
 			return SevPlatformHost.Ok;
 		}
-		throw new NotImplementedException("IMVS_SetProcedureReentrant：没有可用的对象图后端");
+		return SevPlatformHost.Retryable;
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
@@ -1509,7 +1509,7 @@ internal static class NativeMethods
 			nReentrantNum = num;
 			return SevPlatformHost.Ok;
 		}
-		throw new NotImplementedException("IMVS_GetProcedureReentrant：没有可用的对象图后端");
+		return SevPlatformHost.Retryable;
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。

@@ -845,8 +845,77 @@ internal static class SevPlatformHost
 	/// <summary>方案修改标记：本产品由宿主自身跟踪脏标记，这里返回 0（未修改）。</summary>
 	internal static int GetSolutionModifyInfo(ref uint modifyFlag)
 	{
-		modifyFlag = 0u;
+		ISevPlatformHostBackend backend = SevPlatformHostBackend.Current;
+		if (backend == null)
+		{
+			return Retryable;
+		}
+		if (!backend.TryGetSolModify(out uint state))
+		{
+			return ParamNotExist;
+		}
+		modifyFlag = state;
 		return Ok;
+	}
+
+	/// <summary>设置方案修改标记（原厂 IMVS_SetSolModifyFlag）。</summary>
+	internal static int SetSolutionModifyFlag(uint modifyFlag)
+	{
+		ISevPlatformHostBackend backend = SevPlatformHostBackend.Current;
+		if (backend == null)
+		{
+			return Retryable;
+		}
+		return backend.SetSolModify(modifyFlag) ? Ok : ParamNotExist;
+	}
+
+	/// <summary>保存方案（原厂 IMVS_SaveSolution）。附加数据 pData 原厂用于扩展段，本产品不使用。</summary>
+	internal static int SaveSolution(string path, string password)
+	{
+		ISevPlatformHostBackend backend = SevPlatformHostBackend.Current;
+		if (backend == null)
+		{
+			return Retryable;
+		}
+		return backend.TrySaveSolution(path, password) ? Ok : ParamNotExist;
+	}
+
+	/// <summary>加载方案（原厂 IMVS_LoadSolution）。</summary>
+	internal static int LoadSolution(string path, string password)
+	{
+		ISevPlatformHostBackend backend = SevPlatformHostBackend.Current;
+		if (backend == null)
+		{
+			return Retryable;
+		}
+		return backend.TryLoadSolution(path, password) ? Ok : ParamNotExist;
+	}
+
+	/// <summary>读自动保存方案状态（原厂 IMVS_GetAutoSaveSolState）。</summary>
+	internal static int GetAutoSaveSolState(ref uint status)
+	{
+		ISevPlatformHostBackend backend = SevPlatformHostBackend.Current;
+		if (backend == null)
+		{
+			return Retryable;
+		}
+		if (!backend.TryGetAutoSaveSolState(out uint state))
+		{
+			return ParamNotExist;
+		}
+		status = state;
+		return Ok;
+	}
+
+	/// <summary>写自动保存方案状态（原厂 IMVS_SetAutoSaveSolState）。</summary>
+	internal static int SetAutoSaveSolState(uint status)
+	{
+		ISevPlatformHostBackend backend = SevPlatformHostBackend.Current;
+		if (backend == null)
+		{
+			return Retryable;
+		}
+		return backend.TrySetAutoSaveSolState(status) ? Ok : ParamNotExist;
 	}
 
 	/// <summary>模块端口登记（nIoClass：1=输入、2=输出）→ 端口名列表。原厂由平台服务端维护，本产品在进程内记录。</summary>

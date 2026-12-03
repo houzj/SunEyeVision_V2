@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>客户端入口 → 平台服务命令 对照表</title>
+<style>
+body{font-family:"Microsoft YaHei",Segoe UI,sans-serif;max-width:1150px;margin:24px auto;padding:0 16px;line-height:1.7;color:#222}
+h1{font-size:21px;border-bottom:2px solid #333;padding-bottom:8px}
+h2{font-size:16px;margin-top:26px;border-left:4px solid #4a6fa5;padding-left:8px}
+table{border-collapse:collapse;width:100%;margin:10px 0;font-size:13px}
+th,td{border:1px solid #ccc;padding:6px 8px;vertical-align:top}
+th{background:#eef2f7;text-align:left}
+code{background:#f4f4f4;padding:1px 4px;border-radius:3px;font-size:12px}
+.ok{color:#1e8449;font-weight:700}.gap{color:#b9770e;font-weight:700}
+.note{background:#fff8e1;border-left:4px solid #f0ad4e;padding:8px 12px;margin:10px 0}
+</style>
+</head>
+<body>
+<h1>客户端入口 → 平台服务命令 对照表</h1>
+<p>用途：进程外客户端（远程/第三方）接入时，按“入口 → 命令 → 服务端处理器”逐条对齐；进程内界面不经过这层（界面直连 Core，与原厂桌面版单进程形态一致）。</p>
+<p>命令名一律取自 <code>PlatformManager.dll</code> 的 <code>.rdata</code> 字面量；编号在本产品内固定（见 <code>PlatformCommand.Table</code>），不与原厂编号混用。</p>
+
+<h2>1 已实现（14 条命令，均实测通过）</h2>
+<table>
+<tr><th>命令（编号）</th><th>服务端处理器</th><th>对应客户端入口 / 语义</th><th>实测</th></tr>
+<tr><td><code>AddOneProcedure</code>(2)</td><td><code>SevSolution.CreateProcedure</code></td><td><code>IMVS_SyncImportProcess</code> 之外的建流程路径；等同界面“新建流程”</td><td class="ok">✔</td></tr>
+<tr><td><code>DeleteProcedure</code>(4)</td><td><code>SevSolution.DeleteModule</code>（递归清理子节点）</td><td>删除流程</td><td class="ok">✔</td></tr>
+<tr><td><code>AddModule</code>(5)</td><td><code>SevSolution.CreateModule</code> / <code>CreateModuleByType</code></td><td><code>IMVS_AddOneModuleWithProcId</code>、<code>IMVS_SyncAddOneModule</code></td><td class="ok">✔</td></tr>
+<tr><td><code>AddModuleList</code>(8)</td><td>同上，逐个建</td><td>批量建模块</td><td class="ok">✔</td></tr>
+<tr><td><code>UpdateModule</code>(9)</td><td><code>SevModule.Name</code> / <code>IsForbidden</code></td><td><code>IMVS_SetModuDisplayName</code>、<code>IMVS_EnableModule</code></td><td class="ok">✔</td></tr>
+<tr><td><code>DeleteOneModuleById</code>(34)</td><td><code>SevSolution.DeleteModule</code></td><td><code>IMVS_DeleteOneModule</code> 一类删除入口</td><td class="ok">✔</td></tr>
+<tr><td><code>Connect</code>(16)</td><td><code>SevIO.InitRelateIO</code></td><td><code>IMVS_ConnectOneModule</code>、<code>IMVS_ConnectModule</code></td><td class="ok">✔</td></tr>
+<tr><td><code>Disconnect</code>(17)</td><td><code>SevIO.RelateIO = null</code></td><td><code>IMVS_DisConnectOneModule</code></td><td class="ok">✔</td></tr>
+<tr><td><code>GetModuleParam</code>(19)</td><td><code>SevModule.Params[name]</code></td><td><code>IMVS_GetParamValue</code>、<code>IMVS_GetUIParamValueByObject</code>（取值侧）</td><td class="ok">✔</td></tr>
+<tr><td><code>SetModuleParam</code>(20)</td><td><code>SevModule.Params[name] = value</code></td><td><code>IMVS_SetParamValue</code>（界面实际调用最多的一条）</td><td class="ok">✔</td></tr>
+<tr><td><code>SetParameters</code>(21)</td><td>同上，批量</td><td><code>IMVS_SetParamList</code></td><td class="ok">✔</td></tr>
+<tr><td><code>CheckModuleSet</code>(26)</td><td>按 ID 校验存在性</td><td><code>IMVS_CheckModuleSet</code> 语义（返回缺失列表）</td><td class="ok">✔</td></tr>
+<tr><td><code>ExecuteOnce</code>(28)</td><td><code>backend.TryExecuteProcedure</code></td><td><code>IMVS_ExecuteOnce</code> / <code>IMVS_ExecuteProcedure</code></td><td class="ok">✔</td></tr>
+<tr><td><code>ContinueExecuteStart/Stop</code>(30/31)</td><td><code>SevProcedure.ContinuousRunEnable</code></td><td><code>IMVS_ContinousRunStart</code> / <code>IMVS_ContinousRunStop</code></td><td class="ok">✔</td></tr>
+<tr><td><code>GetContinueExecuteState</code>(37)</td><td>同上（读）</td><td>连续执行状态查询</td><td class="ok">✔</td></tr>
+<tr><td><code>SetRunWaitTime</code>(38)</td><td><code>SevProcedure.ProcessWaitTime</code></td><td><code>IMVS_SetProcedureWaitTime</code></td><td class="ok">✔</td></tr>
+<tr><td><code>QueryModuleHistoryResult</code>(39)</td><td><code>backend.TryQueryModuleResults</code></td><td><code>IMVS_QueryModuleHistoryResult</code></td><td class="ok">✔</td></tr>
+<tr><td><code>ReportModuleResult</code>（推送，无请求编号）</td><td><code>SevResultPush</code> → <code>Broadcast</code></td><td><code>IMVS_SetReportModuleResult</code> 打开后的结果上报</td><td class="ok">✔</td></tr>
+<tr><td><code>GetSolutionVersion</code>(40)</td><td><code>SevSolutionInfo</code> → 方案容器</td><td><code>IMVS_GetSolutionVersion</code></td><td class="ok">✔</td></tr>
+</table>
+
+<h2>2 有命令名但未接处理器（调用返回 0xE0000007，不假装成功）</h2>
+<table>
+<tr><th>命令（编号）</th><th>待接的引擎能力</th></tr>
+<tr><td><code>AddProcedureList</code>(1)、<code>AddModuleSync</code>(6)、<code>AddOneModuleSync</code>(7)</td><td class="gap">同步建流程/模块的批量形态，需与异步语义对齐后接</td></tr>
+<tr><td><code>AddSonModule</code>(11)、<code>RemoveSonModule</code>(12)、<code>AddRelatedModule</code>(13)、<code>ResetRelatedModule</code>(14)、<code>AddLoop</code>(15)</td><td class="gap">组/循环相关（组迁移曾暂停，需确认后再接）</td></tr>
+<tr><td><code>ConnectMap</code>(18)</td><td class="gap">批量连线（一次提交多图），需按原厂 ConnectMap 结构接</td></tr>
+<tr><td><code>GetBinaryDataLen</code>(22)</td><td class="gap">大块二进制长度查询（图像/模型），需接共享内存通道</td></tr>
+<tr><td><code>UnSubscribe</code>(23)</td><td class="gap">结果订阅退订，需接订阅表</td></tr>
+<tr><td><code>ExportMultiModuleData</code>(24)、<code>ImportMultiModuleData</code>(25)</td><td class="gap">模块导出/导入（已有 <code>SevSolutionFileStore</code> 容器能力，缺命令层接线）</td></tr>
+<tr><td><code>SetMultiModuUiParam</code>(27)</td><td class="gap">批量写界面参数</td></tr>
+<tr><td><code>ExecuteOnceEx</code>(29)、<code>StartRun</code>(32)、<code>StopRun</code>(33)、<code>DeleteAllModule</code>(35)、<code>SetContinueExecuteTimeGap</code>(36)</td><td class="gap">执行/删除的扩展形态</td></tr>
+</table>
+
+<h2>3 接入规则（避免各接各的）</h2>
+<ol>
+<li>命令名只能取自 <code>.rdata</code> 字面量；新增命令必须同时固定编号并进唯一性自检。</li>
+<li>服务端处理器只调 <code>SevSolution</code> / <code>ISevPlatformHostBackend</code> 的公开面，不在服务里复制业务逻辑。</li>
+<li>未接处理器一律返回 <code>0xE0000007</code> 并回显命令名，禁止“收下就成功”。</li>
+<li>客户端按 <code>response</code> 名分派；<b>推送与应答是两帧，顺序不固定</b>（实测先收到推送再收到执行应答）。</li>
+<li>进程内界面不经过本表（直连 Core，与原厂桌面版单进程形态一致）。</li>
+</ol>
+</body>
+</html>

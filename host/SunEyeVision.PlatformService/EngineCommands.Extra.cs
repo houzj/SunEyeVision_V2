@@ -357,7 +357,7 @@ internal static partial class EngineCommands
 		}
 		catch (Exception ex)
 		{
-			return Error(PlatformCommand.NotSupported, "清空模块异常：" + ex.Message);
+			return Error(PlatformCommand.NotSupported, "清空模块异常：" + ex.Message + " | " + ex.StackTrace);
 		}
 	}
 

@@ -3512,7 +3512,16 @@ public class SevSolution : SevModuleSet, ISevSolution, IChildren, IZoomIndex, IS
 			owner.Children.Remove(module);
 		}
 		AllModules.TryRemove(id, out SevModule _);
-		module.Dispose();
+		// 节点已从图里摘除；释放本身失败不能回滚删除（否则索引与集合不一致），
+		// 但要记日志暴露问题，不静默吞掉。
+		try
+		{
+			module.Dispose();
+		}
+		catch (Exception ex)
+		{
+			SunEyeVision.Log.LogHelper.Error("模块释放失败（节点已从对象图移除）：" + module.Name + " " + ex.Message);
+		}
 		MarkModified();
 		return true;
 	}

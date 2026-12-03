@@ -19,6 +19,10 @@ internal static class Program
 		string host = args.Length > 1 ? args[1] : "127.0.0.1";
 		int port = args.Length > 2 && int.TryParse(args[2], out int parsed) ? parsed : 6556;
 		using PlatformClient client = new PlatformClient(host, port);
+		if (args.Length > 0 && args[0] == "suite")
+		{
+			return RunSuite(client);
+		}
 		if (args.Length > 0 && args[0] == "backend")
 		{
 			return RunBackendTest(client);
@@ -113,6 +117,78 @@ internal static class Program
 			}
 		}
 
+		Console.WriteLine(_failed == 0 ? "ALL PASS" : "FAILED=" + _failed);
+		return _failed == 0 ? 0 : 2;
+	}
+
+	/// <summary>命令套件自检：覆盖第二批命令的正/反例，作为 S4 测试套件的可执行基线。</summary>
+	private static int RunSuite(PlatformClient client)
+	{
+		uint procedureId = 0u;
+		try
+		{
+			JsonElement body = Send(client, "AddProcedureList", new { procedures = new object[] { new { procedureName = "S1" }, new { procedureName = "S2" } } });
+			Check(ReadInt(body, "count") == 2, "AddProcedureList count=" + ReadInt(body, "count"));
+			procedureId = body.GetProperty("items")[0].GetProperty("procedureId").GetUInt32();
+
+			body = Send(client, "UpdateProcedure", new { procedureId, procedureName = "S1-改名" });
+			Check(ReadString(body, "procedureName") == "S1-改名", "UpdateProcedure 改名成功");
+
+			body = Send(client, "AddModuleList", new
+			{
+				procedureId,
+				items = new object[]
+				{
+					new { moduleName = "ImageSource", moduleTypeFullName = "SunEyeVision.Tool.ImageSource.ImageSourceModule" },
+					new { moduleName = "ImageBinarization", moduleTypeFullName = "SunEyeVision.Tool.ImageBinarization.ImageBinarizationModule" }
+				}
+			});
+			uint src = body.GetProperty("items")[0].GetProperty("moduleId").GetUInt32();
+			uint dst = body.GetProperty("items")[1].GetProperty("moduleId").GetUInt32();
+
+			body = Send(client, "ConnectMap", new { connects = new object[] { new { srcModuleId = src, srcPortName = "ImageData", dstModuleId = dst, dstPortName = "InputImage" } } });
+			Check(ReadInt(body, "count") == 1, "ConnectMap count=1");
+
+			body = Send(client, "ExportMultiModuleData", new { moduleIds = new uint[] { src } });
+			string data = ReadString(body, "data");
+			Check(data != null && data.Length > 0, "导出容器 data 长度=" + (data?.Length ?? 0));
+
+			body = Send(client, "ImportMultiModuleData", new { parentId = procedureId, data });
+			Check(ReadUInt(body, "importedId") > 0u, "导入回填 importedId=" + ReadUInt(body, "importedId"));
+
+			body = Send(client, "CheckModuleSet", new { moduleIds = new uint[] { src, 999999u } });
+			Check(!body.GetProperty("valid").GetBoolean(), "CheckModuleSet 能报缺失");
+
+			body = Send(client, "SetContinueExecuteTimeGap", new { procedureId, interval = 120u });
+			Check(ReadUInt(body, "interval") == 120u, "SetContinueExecuteTimeGap interval=120");
+
+			body = Send(client, "StartRun", new { interval = 200u });
+			Check(ReadInt(body, "started") >= 1, "StartRun started=" + ReadInt(body, "started"));
+
+			body = Send(client, "StopRun", new { });
+			Check(ReadInt(body, "stopped") >= 1, "StopRun stopped=" + ReadInt(body, "stopped"));
+
+			body = Send(client, "DeleteAllModule", new { procedureId });
+			Check(ReadInt(body, "deleted") >= 1, "DeleteAllModule deleted=" + ReadInt(body, "deleted"));
+		}
+		catch (Exception ex)
+		{
+			Console.WriteLine("FAIL 异常：" + ex.Message);
+			_failed++;
+		}
+		finally
+		{
+			if (procedureId != 0u)
+			{
+				try
+				{
+					client.Send("DeleteProcedure", new { procedureId });
+				}
+				catch (Exception)
+				{
+				}
+			}
+		}
 		Console.WriteLine(_failed == 0 ? "ALL PASS" : "FAILED=" + _failed);
 		return _failed == 0 ? 0 : 2;
 	}

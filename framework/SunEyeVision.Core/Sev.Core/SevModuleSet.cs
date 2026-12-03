@@ -760,8 +760,9 @@ public abstract class SevModuleSet : SevModule, ISevModuleSet, ISevFrameBase, IP
 			}
 			// 全局/局部变量模块在原厂由 Global 下的插件包提供；本产品不带该插件包，
 			// 由变量程序集里的托管实现承载同一套模块 ID / 端口 / 参数命令。
-			// 局部变量模块新建后按容器改名（本文件 :1586 / :1591），方案重开时按该名重建（SevSolutionFileStore.RestoreModule），
-			// 名字不在 ModulePathGenerate.txt 里，不在此收敛就会退化成普通 SevModule，丢掉变量表能力。
+			// 局部变量模块新建后按容器改名为 ProcessLocalVariableModule / GroupLocalVariableModule，
+			// 方案重开时按该名重建，而这两个名字不在 ModulePathGenerate.txt 里，
+			// 不在此收敛就会退化成普通 SevModule，丢掉变量表能力。
 			if (moduleName == "GlobalVariableModule"
 				|| moduleName == "LocalVariableModule"
 				|| moduleName == "ProcessLocalVariableModule"

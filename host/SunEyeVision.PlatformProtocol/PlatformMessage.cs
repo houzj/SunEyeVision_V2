@@ -97,7 +97,19 @@ public static class PlatformCommand
 		"ExportMultiModuleData",
 		"ImportMultiModuleData",
 		"CheckModuleSet",
-		"SetMultiModuUiParam"
+		"SetMultiModuUiParam",
+		// 以下命令名同样取自 PlatformManager.dll 的 .rdata 字面量（执行/删除/连续执行）
+		"ExecuteOnce",
+		"ExecuteOnceEx",
+		"ContinueExecuteStart",
+		"ContinueExecuteStop",
+		"StartRun",
+		"StopRun",
+		"DeleteOneModuleById",
+		"DeleteAllModule",
+		"SetContinueExecuteTimeGap",
+		"GetContinueExecuteState",
+		"SetRunWaitTime"
 	};
 
 	private static readonly Dictionary<string, int> IdByName = BuildMap();

@@ -20,6 +20,8 @@ internal static class EngineCommands
 		server.Register("GetModuleParam", GetModuleParam);
 		server.Register("SetModuleParam", SetModuleParam);
 		server.Register("Connect", Connect);
+		server.Register("ExecuteOnce", ExecuteOnce);
+		server.Register("DeleteOneModuleById", DeleteOneModule);
 	}
 
 	/// <summary>建流程（原厂 BuildAddOneProcedure）。body: {"procedureName": "..."}。</summary>
@@ -245,6 +247,59 @@ internal static class EngineCommands
 		catch (Exception ex)
 		{
 			return Error(PlatformCommand.NotSupported, "连线异常：" + ex.Message);
+		}
+	}
+
+	/// <summary>单次执行流程（原厂 ExecuteOnce）。body: {"procedureId": N}。</summary>
+	private static PlatformResponse ExecuteOnce(PlatformRequest request)
+	{
+		uint procedureId = ReadUInt(request.Body, "procedureId");
+		if (procedureId == 0u)
+		{
+			return Error(PlatformCommand.ParamInvalid, "procedureId 不能为空");
+		}
+		try
+		{
+			EngineHost.Initialize();
+			ISevPlatformHostBackend backend = SevPlatformHostBackend.Current;
+			if (!backend.TryExecuteProcedure(procedureId, out bool isNormal, out uint executeCount))
+			{
+				return Error(PlatformCommand.NotSupported, "流程不存在或无法执行：" + procedureId);
+			}
+			return new PlatformResponse
+			{
+				Body = JsonSerializer.SerializeToElement(new { procedureId, isNormal, executeCount })
+			};
+		}
+		catch (Exception ex)
+		{
+			return Error(PlatformCommand.NotSupported, "执行异常：" + ex.Message);
+		}
+	}
+
+	/// <summary>按 ID 删除模块（原厂 DeleteOneModuleById）。body: {"moduleId": N}。</summary>
+	private static PlatformResponse DeleteOneModule(PlatformRequest request)
+	{
+		uint moduleId = ReadUInt(request.Body, "moduleId");
+		if (moduleId == 0u)
+		{
+			return Error(PlatformCommand.ParamInvalid, "moduleId 不能为空");
+		}
+		try
+		{
+			EngineHost.Initialize();
+			if (!SevSolution.Instance.DeleteModule(moduleId))
+			{
+				return Error(PlatformCommand.NotSupported, "模块不存在：" + moduleId);
+			}
+			return new PlatformResponse
+			{
+				Body = JsonSerializer.SerializeToElement(new { moduleId, deleted = true })
+			};
+		}
+		catch (Exception ex)
+		{
+			return Error(PlatformCommand.NotSupported, "删除异常：" + ex.Message);
 		}
 	}
 

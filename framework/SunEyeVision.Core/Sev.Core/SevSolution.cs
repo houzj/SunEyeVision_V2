@@ -3464,6 +3464,23 @@ public class SevSolution : SevModuleSet, ISevSolution, IChildren, IZoomIndex, IS
 		module.InitOutputDynamicIO();
 	}
 
+	/// <summary>删除模块（服务端动作）：先从父集合摘除，再从对象图索引移除并释放。</summary>
+	public bool DeleteModule(uint id)
+	{
+		if (!AllModules.TryGetValue(id, out SevModule module) || module == null)
+		{
+			return false;
+		}
+		if (module.Parent is IChildren owner)
+		{
+			owner.Children.Remove(module);
+		}
+		AllModules.TryRemove(id, out SevModule _);
+		module.Dispose();
+		MarkModified();
+		return true;
+	}
+
 	/// <summary>按 ID 取模块（服务端命令按 moduleId 定位节点）。</summary>
 	public SevModule GetModule(uint id)
 	{

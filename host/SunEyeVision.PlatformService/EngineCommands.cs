@@ -30,6 +30,9 @@ internal static class EngineCommands
 		server.Register("DeleteProcedure", DeleteProcedure);
 		server.Register("UpdateModule", UpdateModule);
 		server.Register("AddModuleList", AddModuleList);
+		server.Register("SetParameters", SetParameters);
+		server.Register("Disconnect", Disconnect);
+		server.Register("CheckModuleSet", CheckModuleSet);
 	}
 
 	/// <summary>建流程（原厂 BuildAddOneProcedure）。body: {"procedureName": "..."}。</summary>
@@ -661,6 +664,130 @@ internal static class EngineCommands
 		catch (Exception ex)
 		{
 			return Error(PlatformCommand.NotSupported, "批量建模块异常：" + ex.Message);
+		}
+	}
+
+	/// <summary>批量设参数（原厂 SetParameters）。body{moduleId, items:[{name,value}]}。</summary>
+	private static PlatformResponse SetParameters(PlatformRequest request)
+	{
+		uint moduleId = ReadUInt(request.Body, "moduleId");
+		if (moduleId == 0u || !request.Body.HasValue
+			|| !request.Body.Value.TryGetProperty("items", out JsonElement items)
+			|| items.ValueKind != JsonValueKind.Array)
+		{
+			return Error(PlatformCommand.ParamInvalid, "moduleId 与 items 不能为空");
+		}
+		try
+		{
+			EngineHost.Initialize();
+			SevModule module = SevSolution.Instance.GetModule(moduleId);
+			if (module == null)
+			{
+				return Error(PlatformCommand.NotSupported, "模块不存在：" + moduleId);
+			}
+			int applied = 0;
+			foreach (JsonElement element in items.EnumerateArray())
+			{
+				string name = element.TryGetProperty("name", out JsonElement nameElement) ? nameElement.GetString() : null;
+				string value = element.TryGetProperty("value", out JsonElement valueElement) ? valueElement.GetString() : null;
+				if (string.IsNullOrEmpty(name) || value == null)
+				{
+					return Error(PlatformCommand.ParamInvalid, "items 中存在空 name/value");
+				}
+				module.Params[name] = value;
+				applied++;
+			}
+			return new PlatformResponse
+			{
+				Body = JsonSerializer.SerializeToElement(new { moduleId, applied })
+			};
+		}
+		catch (Exception ex)
+		{
+			return Error(PlatformCommand.NotSupported, "批量设参异常：" + ex.Message);
+		}
+	}
+
+	/// <summary>断开连线（原厂 Disconnect）：把目标输入端口的关联清空。</summary>
+	private static PlatformResponse Disconnect(PlatformRequest request)
+	{
+		uint srcModuleId = ReadUInt(request.Body, "srcModuleId");
+		uint dstModuleId = ReadUInt(request.Body, "dstModuleId");
+		string dstPort = ReadString(request.Body, "dstPortName");
+		if (dstModuleId == 0u || string.IsNullOrEmpty(dstPort))
+		{
+			return Error(PlatformCommand.ParamInvalid, "dstModuleId 与 dstPortName 不能为空");
+		}
+		try
+		{
+			EngineHost.Initialize();
+			SevModule target = SevSolution.Instance.GetModule(dstModuleId);
+			if (target == null)
+			{
+				return Error(PlatformCommand.NotSupported, "模块不存在：" + dstModuleId);
+			}
+			SevIO input = ResolvePort(target.Inputs, dstPort);
+			if (input == null)
+			{
+				return Error(PlatformCommand.NotSupported, "端口不存在：" + dstPort);
+			}
+			input.RelateIO = null;
+			return new PlatformResponse
+			{
+				Body = JsonSerializer.SerializeToElement(new { srcModuleId, dstModuleId, dstPortName = dstPort, disconnected = true })
+			};
+		}
+		catch (Exception ex)
+		{
+			return Error(PlatformCommand.NotSupported, "断开异常：" + ex.Message);
+		}
+	}
+
+	/// <summary>
+	/// 校验模块集合（原厂 CheckModuleSet）：body{moduleIds:[...]}，
+	/// 返回存在的与缺失的模块 ID，缺任何一个都算校验不通过（调用方据此报错）。
+	/// </summary>
+	private static PlatformResponse CheckModuleSet(PlatformRequest request)
+	{
+		if (!request.Body.HasValue
+			|| !request.Body.Value.TryGetProperty("moduleIds", out JsonElement ids)
+			|| ids.ValueKind != JsonValueKind.Array)
+		{
+			return Error(PlatformCommand.ParamInvalid, "moduleIds 不能为空");
+		}
+		try
+		{
+			EngineHost.Initialize();
+			List<uint> existing = new List<uint>();
+			List<uint> missing = new List<uint>();
+			foreach (JsonElement element in ids.EnumerateArray())
+			{
+				if (!element.TryGetUInt32(out uint id))
+				{
+					return Error(PlatformCommand.ParamInvalid, "moduleIds 中存在非数字项");
+				}
+				if (SevSolution.Instance.GetModule(id) != null)
+				{
+					existing.Add(id);
+				}
+				else
+				{
+					missing.Add(id);
+				}
+			}
+			return new PlatformResponse
+			{
+				Body = JsonSerializer.SerializeToElement(new
+				{
+					valid = missing.Count == 0,
+					existing,
+					missing
+				})
+			};
+		}
+		catch (Exception ex)
+		{
+			return Error(PlatformCommand.NotSupported, "校验模块集合异常：" + ex.Message);
 		}
 	}
 

@@ -283,14 +283,10 @@ internal static class SevExecutionEngine
 			return false;
 		}
 
-		// 单模块自执行同样按「所属流程」递增，避免与流程执行的计数错位。
-		SevModule root = module.Root;
-		uint executeCount = (root ?? module).ExecuteCount + 1;
-		module.ExecuteCount = executeCount;
-		if (root != null)
-		{
-			root.ExecuteCount = executeCount;
-		}
+		// 参数页自执行不推进流程执行计数：SevIO.GetValue 要求「模块计数 == 端口计数 == 上游输出计数」，
+		// 单模块 +1 会让输入端口取值被计数校验拒绝（表现为「未取到输入图像」）。
+		// 原厂自执行沿用当前轮计数，消费的是上游已有结果。
+		uint executeCount = module.ExecuteCount;
 		Stopwatch watch = Stopwatch.StartNew();
 		try
 		{

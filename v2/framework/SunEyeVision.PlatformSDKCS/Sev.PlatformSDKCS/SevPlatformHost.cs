@@ -259,6 +259,70 @@ internal static class SevPlatformHost
 		return backend.SetBinaryParam(moduleId, name, data) ? Ok : Retryable;
 	}
 
+	/// <summary>模块端口登记（nIoClass：1=输入、2=输出）→ 端口名列表。原厂由平台服务端维护，本产品在进程内记录。</summary>
+	internal static readonly Dictionary<string, List<string>> ModuleIoRegistry = new Dictionary<string, List<string>>();
+
+	/// <summary>非托管 IMVS_MODULE_IO_INFO_LIST 的托管镜像（原类型为无布局特性的 class，不能直接 PtrToStructure）。</summary>
+	[StructLayout(LayoutKind.Sequential)]
+	private struct ModuleIoInfoListHeader
+	{
+		public int nIoClass;
+		public int nNum;
+		public IntPtr pstModuIoInfo;
+		[MarshalAs(UnmanagedType.ByValArray, SizeConst = 4, ArraySubType = UnmanagedType.U4)]
+		public uint[] nReserved;
+	}
+
+	[StructLayout(LayoutKind.Sequential)]
+	private struct ModuleIoInfoItem
+	{
+		public int nDataType;
+		[MarshalAs(UnmanagedType.ByValArray, SizeConst = 128)]
+		public byte[] szParamName;
+		[MarshalAs(UnmanagedType.ByValArray, SizeConst = 128)]
+		public byte[] szParamType;
+		public int nNum;
+		public IntPtr pstCombInfo;
+	}
+
+	/// <summary>
+	/// 登记模块输入/输出端口信息。
+	/// 原件由平台服务端保存该表并据此生成动态端口与显示对象；本产品端口来自包内声明（GetModuInput/OutputIOInfo），
+	/// 这里只需接受并记录，调用方随后会用它自己的托管列表建立动态 IO。若不接受，连接后的显示对象不会生成，
+	/// 表现为参数页「输入源」下拉为空。
+	/// </summary>
+	internal static int SetModuleIoInfo(uint moduleId, int ioClass, IntPtr pstModuInfo)
+	{
+		if (pstModuInfo == IntPtr.Zero)
+		{
+			return ParamNotExist;
+		}
+		ModuleIoInfoListHeader header = Marshal.PtrToStructure<ModuleIoInfoListHeader>(pstModuInfo);
+		int cls = header.nIoClass == 0 ? ioClass : header.nIoClass;
+		List<string> names = new List<string>(Math.Max(header.nNum, 0));
+		if (header.pstModuIoInfo != IntPtr.Zero && header.nNum > 0)
+		{
+			int size = Marshal.SizeOf<ModuleIoInfoItem>();
+			for (int i = 0; i < header.nNum; i++)
+			{
+				IntPtr itemPtr = IntPtr.Add(header.pstModuIoInfo, i * size);
+				ModuleIoInfoItem item = Marshal.PtrToStructure<ModuleIoInfoItem>(itemPtr);
+				names.Add(ReadFixedName(item.szParamName));
+			}
+		}
+		ModuleIoRegistry[moduleId + ":" + cls] = names;
+		return Ok;
+	}
+
+	/// <summary>
+	/// 查询端口是否被订阅。本产品的输入绑定由 <c>SevModule.Subscribe</c> 的 RelateIO 承担，
+	/// 端口级订阅表不参与数据传递；返回空表（指针保持 Zero），调用方按「无订阅」处理，撤销/重做会重放它自己的快照。
+	/// </summary>
+	internal static int QueryIoBeSubscribed(uint moduleId, IntPtr pstIOSubInfoList)
+	{
+		return Ok;
+	}
+
 	/// <summary>
 	/// 已登记的结果订阅（原厂由平台服务端维护；本产品同进程内保存，供诊断与后续结果分发使用）。
 	///

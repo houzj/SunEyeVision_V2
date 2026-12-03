@@ -75,6 +75,12 @@
   <Folder Name="/Host/">
     <Project Path="host/SunEyeVision.Host/SunEyeVision.Host.csproj" />
     <Project Path="host/SunEyeVision.HostShell/SunEyeVision.HostShell.csproj" />
+    <!-- 平台三服务形态：协议 / 服务宿主 / 客户端 / 日志服务 / 进程看护 -->
+    <Project Path="host/SunEyeVision.PlatformProtocol/SunEyeVision.PlatformProtocol.csproj" />
+    <Project Path="host/SunEyeVision.PlatformService/SunEyeVision.PlatformService.csproj" />
+    <Project Path="host/SunEyeVision.PlatformClient/SunEyeVision.PlatformClient.csproj" />
+    <Project Path="host/SunEyeVision.LogService/SunEyeVision.LogService.csproj" />
+    <Project Path="host/SunEyeVision.Watchdog/SunEyeVision.Watchdog.csproj" />
   </Folder>
 
   <Folder Name="/Algorithms/">

@@ -1,9 +1,0 @@
-# 新框架自身的构建产物，不随解决方案入库。
-/artifacts/
-**/bin/
-**/obj/
-
-# 仓库根 .gitignore 的 *.log 在 Windows 上大小写不敏感，
-# 会把源码工程目录 framework/SunEyeVision.Log/ 整体当作日志文件屏蔽（导致该工程全部源码不入库）。
-# 这里把目录本身重新纳入跟踪，其余日志文件仍按根规则屏蔽。
-!framework/SunEyeVision.Log/

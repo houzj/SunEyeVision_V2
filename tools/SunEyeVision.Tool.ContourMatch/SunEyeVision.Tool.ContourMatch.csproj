@@ -23,7 +23,7 @@
   <ItemGroup>
     <!-- HALCON 托管程序集：与其它算法层一致，引用但不私有复制（运行时由宿主目录提供）。 -->
     <Reference Include="halcondotnetxl">
-      <HintPath>../../../libs/halcon/net/halcondotnetxl.dll</HintPath>
+      <HintPath>../../libs/halcon/net/halcondotnetxl.dll</HintPath>
       <Private>false</Private>
     </Reference>
   </ItemGroup>

@@ -19,14 +19,14 @@
 
   <ItemGroup>
     <Reference Include="halcondotnetxl">
-      <HintPath>$(MSBuildThisFileDirectory)..\..\..\libs\halcon\net\halcondotnetxl.dll</HintPath>
+      <HintPath>$(MSBuildThisFileDirectory)..\..\libs\halcon\net\halcondotnetxl.dll</HintPath>
       <Private>true</Private>
     </Reference>
   </ItemGroup>
 
   <ItemGroup>
     <!-- HALCON 原生 runtime：按数据文件跟随本层输出（不编入程序集） -->
-    <None Include="$(MSBuildThisFileDirectory)..\..\..\libs\halcon\runtime\x64-win64\*.dll">
+    <None Include="$(MSBuildThisFileDirectory)..\..\libs\halcon\runtime\x64-win64\*.dll">
       <Link>%(Filename)%(Extension)</Link>
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>

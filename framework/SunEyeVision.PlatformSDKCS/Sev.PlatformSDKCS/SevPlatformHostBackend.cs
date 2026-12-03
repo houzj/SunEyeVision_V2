@@ -82,6 +82,14 @@ public interface ISevPlatformHostBackend
 	/// <summary>执行单个模块；返回 false 表示对象图里没有该模块。</summary>
 	bool TryExecuteModule(uint moduleId);
 
+	/// <summary>
+	/// 查询模块结果（原厂 CModuleRstCache::QueryModuleHistoryResult）。
+	/// <paramref name="executeCount"/> 为 0 表示不按执行号过滤；<paramref name="index"/> 是条数偏移。
+	/// 返回 false 表示对象图里没有该模块。
+	/// </summary>
+	bool TryQueryModuleResults(uint moduleId, uint executeCount, int index, int requestNum,
+		out IList<ImvsSdkDefine.IMVS_MODULE_RESULT_INFO_LIST_EX_Data> results, out int totalNum);
+
 	/// <summary>取模块所属流程 ID（重名校验范围）；返回 false 表示对象图里没有该模块。</summary>
 	bool TryGetModuleProcessId(uint moduleId, out uint processId);
 

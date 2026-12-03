@@ -899,9 +899,7 @@ public class ModuleDisplayDecorator : DecoratorBase, IDecorate, IDisposable
 			ImvsSdkDefine.IMVS_QUERY_MODULE_RES_INFO_LIST? resultList = ServerSDKManager.serverSDKManager.mModuleManager.QueryModuleHistoryResult(SevModule.ID, 0, 1u, ref pstModuleResBuff);
 			if (!resultList.HasValue)
 			{
-				// 本产品没有服务端，查询接口返回空表；改用模块自身记录的执行历史填充
-				// （同样是「执行序号 / 时间 / 模块数据」三元组，只是数据源从服务端换成了模块）。
-				AppendExecutionHistory();
+				// 原厂语义：查询无结果（0xE0000315）直接返回，历史表数据只来自结果缓存。
 				return;
 			}
 			int num = AnalyzeResultList(resultList, isChangeErrorInfo: true, ref index, ref totalNum);
@@ -944,29 +942,6 @@ public class ModuleDisplayDecorator : DecoratorBase, IDecorate, IDisposable
 				ServerSDKManager.serverSDKManager.mModuleManager.ReleaseModuleHistoryResult(ref pstModuleResBuff);
 			}
 			ignoreRefreshRecordTimerTick = false;
-		}
-	}
-
-	/// <summary>
-	/// 用模块自身的执行历史填充「历史结果」表（最新的在最上面）。
-	/// 对应原厂从服务端查询回来后经 AnalyzeResultList 逐条加入的展示结果。
-	/// </summary>
-	private void AppendExecutionHistory()
-	{
-		if (!(SevModule is SevModule module))
-		{
-			return;
-		}
-		System.Collections.Generic.IReadOnlyList<SevExecutionRecord> records = module.ExecutionHistory;
-		for (int i = records.Count - 1; i >= 0; i--)
-		{
-			SevExecutionRecord record = records[i];
-			ModuleDisplayInfoList.Add(new LogInfo
-			{
-				RowIndex = record.ExecuteCount,
-				AddTime = record.EndTime.ToString("yyyy-MM-dd HH:mm:ss:fff"),
-				Content = record.Content
-			});
 		}
 	}
 

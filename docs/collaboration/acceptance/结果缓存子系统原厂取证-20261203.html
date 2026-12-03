@@ -362,5 +362,29 @@ return lpAddress;</pre>
 <li>循环 9 项、参数绑定求值 12 项明确划到 S5 / S4，不在 S1 里冒充完成。</li>
 <li>实现完成后的验收方式：按本表逐行核对，而不是"跑通一次就算"。</li>
 </ul>
+
+<h2>11 实现进度（第一批）</h2>
+<table>
+<tr><th>原厂方法</th><th>本方程</th><th>落点</th><th>状态</th></tr>
+<tr><td>CModuleRstCache::AddModuleRstCache</td><td>写</td><td><code>SevModuleResultCache.Add</code>（执行结束写入，容量 40 自动淘汰最旧）</td><td>已完成</td></tr>
+<tr><td>CModuleRstCache::QueryModuleHistoryResult / Ex</td><td>写</td><td><code>SevModuleResultCache.Query</code> + <code>SevResultBufferBuilder.Build</code></td><td>已完成（int/float/string）</td></tr>
+<tr><td>CModuleRstCache::ClearModuleHistoryResult</td><td>写</td><td><code>SevModuleResultCache.Clear</code> / <code>ClearAll</code>（方案切换调用）</td><td>已完成</td></tr>
+<tr><td>CModuleRstCache::SetModuleHistroyRstLimt</td><td>写</td><td><code>SevModuleResultCache.SetLimit</code></td><td>已完成</td></tr>
+<tr><td>CModuleRstCache::DumpMemoryInfo</td><td>写</td><td><code>SevModuleResultCache.GetStats</code></td><td>已完成</td></tr>
+<tr><td>CModuleRstDispatcher::Start/Stop/Do*Work/PromotePriority/Wait*</td><td>写</td><td><code>SevResultDispatcher</code>（独立线程、AboveNormal、排空等待）</td><td>已完成</td></tr>
+<tr><td>CModuleRstDispatcher::DispatchModuleRst</td><td>写</td><td><code>ReportModuleState</code> 改为投递到分发线程回调</td><td>已完成</td></tr>
+<tr><td>IMVS_QueryModuleHistoryResult（原假实现）</td><td>替换</td><td>接后端查询；模块不存在返回 <code>0xE0000007</code>、无结果返回 <code>0xE0000315</code></td><td>已完成</td></tr>
+<tr><td>ModuleDisplayDecorator.RefreshRecordResult 的 AppendExecutionHistory</td><td>删除</td><td>恢复原厂「查询为空直接 return」</td><td>已完成</td></tr>
+</table>
+
+<h3>11.1 第二批（未做，不冒充完成）</h3>
+<table>
+<tr><th>项</th><th>原因</th></tr>
+<tr><td>图像结果（nParamType=4）</td><td>原生 <code>IMVS_MODULE_CHUNK_VALUE_EX</code> 含指针/共享内存语义，需单独设计托管承载</td></tr>
+<tr><td>点集结果（nParamType=5）</td><td>同上，走 chunk 通道</td></tr>
+<tr><td>byte 结果（nParamType=6）</td><td>元素 <code>IMVS_MODULE_BYTEDATA_VALUE_EX_Data.hexValue</code> 无 ByValArray，不可直接嵌入原生数组</td></tr>
+<tr><td>double 结果（nParamType=7）</td><td>原厂原生 <code>IMVS_MODULE_RESULT_INFO_EX</code> 无 double 字段，查询通道不支持；工具应避免用 double 发布结果</td></tr>
+<tr><td>CModuleRstDispatcher 的 <code>WaitProcedureFree</code> / <code>DispatchProcedureStatus</code> 完整接线</td><td>需与流程删除/停止路径一起接，避免只接一半</td></tr>
+</table>
 </body>
 </html>

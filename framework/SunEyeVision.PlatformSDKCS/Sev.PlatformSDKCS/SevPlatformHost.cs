@@ -248,6 +248,12 @@ internal static class SevPlatformHost
 	/// <summary>0xE0000001 参数错误。</summary>
 	internal const int ParamInvalid = unchecked((int)0xE0000001);
 
+	/// <summary>0xE0000007 操作不支持（目标模块不存在）。</summary>
+	internal const int ModuleNotSupported = unchecked((int)0xE0000007);
+
+	/// <summary>0xE0000315 模块输出无法找到（查询无结果）。</summary>
+	internal const int ResultNotFound = unchecked((int)0xE0000315);
+
 	/// <summary>
 	/// 全局变量绑定表。键 = 目标模块 ID + 参数名；值 = 绑定项（指向全局变量模块与变量名，或常量）。
 	/// 原厂该表在服务端：<c>IMVS_BindGlobalVarParam</c> / <c>IMVS_UnBindGlobalVarParam</c> /

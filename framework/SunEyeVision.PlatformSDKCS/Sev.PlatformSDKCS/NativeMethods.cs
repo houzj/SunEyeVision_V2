@@ -847,8 +847,28 @@ internal static class NativeMethods
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
 	public static int IMVS_QueryModuleHistoryResult(IntPtr handle, uint nModuleID, int nIndex, uint nRequestNum, ref IntPtr pQueryModuResInfoList, bool bResBuffFirst, bool bNeedImage, bool bUseResStructMap, bool bQueryByRunCount, uint nRunCount)
 	{
-		// 历史结果：当前还没有执行记录，返回空表是真实结果（对象图执行历史由结果批次接入）。
 		pQueryModuResInfoList = IntPtr.Zero;
+		ISevPlatformHostBackend backend = SevPlatformHostBackend.Current;
+		if (backend == null)
+		{
+			return SevPlatformHost.Retryable;
+		}
+		// 原厂语义：bQueryByRunCount 时按执行号过滤（nRunCount），否则按条数偏移分页。
+		uint executeCount = bQueryByRunCount ? nRunCount : 0u;
+		int requestNum = nRequestNum > int.MaxValue ? int.MaxValue : (int)nRequestNum;
+		IList<ImvsSdkDefine.IMVS_MODULE_RESULT_INFO_LIST_EX_Data> page;
+		int totalNum;
+		if (!backend.TryQueryModuleResults(nModuleID, executeCount, nIndex, requestNum, out page, out totalNum))
+		{
+			// 模块不存在：原厂 CModuleRstCache::QueryModuleHistoryResult 返回 0xE0000007。
+			return SevPlatformHost.ModuleNotSupported;
+		}
+		if (totalNum == 0 || page == null || page.Count == 0)
+		{
+			// 原厂语义：没查到结果返回 0xE0000315（模块输出无法找到），调用方据此返回 null。
+			return SevPlatformHost.ResultNotFound;
+		}
+		pQueryModuResInfoList = SevResultBufferBuilder.Build(page, totalNum);
 		return SevPlatformHost.Ok;
 	}
 

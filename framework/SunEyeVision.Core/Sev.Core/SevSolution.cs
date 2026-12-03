@@ -1227,6 +1227,8 @@ public class SevSolution : SevModuleSet, ISevSolution, IChildren, IZoomIndex, IS
 		});
 		RestoreDefaultDisplay?.Invoke(SolObj, new ObjectEventArgs());
 		instance.AllModules = new ConcurrentDictionary<uint, SevModule>();
+		// 方案切换：结果缓存与分发队列必须一起清空，否则上一个方案的历史结果会串到新方案。
+		SevModuleResultCache.ClearAll();
 		instance.ModuleFilePassword = null;
 		instance.ModuleFilePath = null;
 		instance.gloalScriptContinusRunEnable = false;

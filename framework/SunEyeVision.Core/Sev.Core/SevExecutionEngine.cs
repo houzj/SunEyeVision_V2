@@ -251,20 +251,191 @@ internal static class SevExecutionEngine
 		module.PublishFrameworkOutput("ModuStatus", new object[] { ok ? 1 : 0 });
 		module.PublishFrameworkOutput("ModuRunTime", new object[] { elapsed });
 
-		// 原厂由服务端回传结果列表；本产品数据已由模块通过 PublishOutputValue 写入端口，
-		// 这里只回传「状态 + 执行次数」驱动 UI 的缓存交换与结果树刷新，不重复写端口值。
-		ImvsSdkDefine.IMVS_MODULE_RESULT_INFO_LIST_EX_Data payload = new ImvsSdkDefine.IMVS_MODULE_RESULT_INFO_LIST_EX_Data
+		// 原厂由服务端回传结果列表（CModuleRstCache::AddModuleRstCache → 客户端 Query 取回）。
+		// 这里把本轮端口值快照写进结果缓存，客户端查询路径（IMVS_QueryModuleHistoryResult）
+		// 就能拿到与原厂同形状的 IMVS_MODULE_RESULT_INFO_LIST_EX_Data。
+		ImvsSdkDefine.IMVS_MODULE_RESULT_INFO_LIST_EX_Data record = BuildResultRecord(
+			module, ok, elapsed, executeCount, isSelfExecute);
+		SevModuleResultCache.Add(module.ID, record);
+
+		// 原厂由 CModuleRstDispatcher 在独立分发线程回调（DispatchModuleRst），
+		// 不在执行线程上直接回调，避免 UI 缓存交换与下一轮执行互相阻塞。
+		SevResultDispatcher.EnqueueModuleResult(() => module.OnModuleResultCallBack(record, executeCount));
+	}
+
+	/// <summary>
+	/// 构造一轮结果记录：状态 + 耗时 + 执行号 + 各输出端口的值快照。
+	/// 形状与 <see cref="SevSolution.MModuleManager_OnModuleResultCallBack"/> 消费的结构一致。
+	/// </summary>
+	private static ImvsSdkDefine.IMVS_MODULE_RESULT_INFO_LIST_EX_Data BuildResultRecord(
+		SevModule module, bool ok, float elapsed, uint executeCount, bool isSelfExecute)
+	{
+		List<ImvsSdkDefine.IMVS_MODULE_RESULT_INFO_EX_Data> items =
+			new List<ImvsSdkDefine.IMVS_MODULE_RESULT_INFO_EX_Data>();
+		foreach (SevIO io in module.Outputs)
+		{
+			if (io == null || !io.IsLeafNode)
+			{
+				continue;
+			}
+			ImvsSdkDefine.IMVS_MODULE_RESULT_INFO_EX_Data item = BuildResultItem(io);
+			if (item.strParamName != null)
+			{
+				items.Add(item);
+			}
+		}
+
+		return new ImvsSdkDefine.IMVS_MODULE_RESULT_INFO_LIST_EX_Data
 		{
 			nModuleID = module.ID,
 			nStatus = ok ? 0u : 1u,
 			nExecuteCount = executeCount,
 			bIsSelfExecute = isSelfExecute ? 1u : 0u,
 			fModuleTime = elapsed,
-			fAlgorithmTime = isGroup ? 0f : elapsed,
-			pInfo = Array.Empty<ImvsSdkDefine.IMVS_MODULE_RESULT_INFO_EX_Data>(),
-			nResultNum = 0
+			fAlgorithmTime = elapsed,
+			pInfo = items.ToArray(),
+			nResultNum = items.Count,
+			dtEndTime = DateTime.Now
 		};
-		module.OnModuleResultCallBack(payload, executeCount);
+	}
+
+	/// <summary>
+	/// 单个输出端口 → 结果项。类型编号沿用原厂 <c>IMVS_ENUM_MODULE_RESULT_TYPE</c>：
+	/// 1 int / 2 float / 3 string / 5 chunk / 6 byte。
+	/// 图像（4）与点集（5）的打包在第二批，当前返回空值项而不是伪造数据。
+	/// </summary>
+	private static ImvsSdkDefine.IMVS_MODULE_RESULT_INFO_EX_Data BuildResultItem(SevIO io)
+	{
+		ImvsSdkDefine.IMVS_MODULE_RESULT_INFO_EX_Data item = new ImvsSdkDefine.IMVS_MODULE_RESULT_INFO_EX_Data
+		{
+			strParamName = io.Name,
+			nValueStatus = 0,
+			nValueNum = 0
+		};
+		Array values = io.Value as Array;
+		string typeName = io.TypeName;
+		if (values == null || values.Length == 0)
+		{
+			item.nParamType = ToParamType(typeName);
+			return item;
+		}
+
+		item.nValueStatus = 1;
+		item.nValueNum = values.Length;
+		switch (typeName)
+		{
+			case "int":
+				item.nParamType = 1;
+				item.pIntValue = ToIntArray(values);
+				break;
+			case "float":
+				item.nParamType = 2;
+				item.pFloatValue = ToFloatArray(values);
+				break;
+			case "double":
+				// 原厂 IMVS_MODULE_RESULT_INFO_EX（原生）没有 double 字段，查询通道无法回传 double，
+				// 因此这里不伪造：标为空值并保留类型号，工具应避免用 double 发布结果。
+				item.nValueStatus = 0;
+				item.nValueNum = 0;
+				item.nParamType = 7;
+				break;
+			case "string":
+				item.nParamType = 3;
+				item.pStringValue = ToStringArray(values);
+				break;
+			case "byte":
+				item.nParamType = 6;
+				item.pByteValue = ToByteArray(values);
+				break;
+			default:
+				// image / pointset 等复合类型：第二批实现，先标空值，不伪造。
+				item.nValueStatus = 0;
+				item.nValueNum = 0;
+				item.nParamType = ToParamType(typeName);
+				break;
+		}
+		return item;
+	}
+
+	private static int ToParamType(string typeName)
+	{
+		switch (typeName)
+		{
+			case "int": return 1;
+			case "float": return 2;
+			case "string": return 3;
+			case "image": return 4;
+			case "pointset": return 5;
+			case "byte": return 6;
+			case "double": return 7;
+			default: return 0;
+		}
+	}
+
+	private static int[] ToIntArray(Array values)
+	{
+		int[] result = new int[values.Length];
+		for (int i = 0; i < values.Length; i++)
+		{
+			object value = values.GetValue(i);
+			result[i] = value == null ? 0 : Convert.ToInt32(value);
+		}
+		return result;
+	}
+
+	private static float[] ToFloatArray(Array values)
+	{
+		float[] result = new float[values.Length];
+		for (int i = 0; i < values.Length; i++)
+		{
+			object value = values.GetValue(i);
+			result[i] = value == null ? 0f : Convert.ToSingle(value);
+		}
+		return result;
+	}
+
+	private static double[] ToDoubleArray(Array values)
+	{
+		double[] result = new double[values.Length];
+		for (int i = 0; i < values.Length; i++)
+		{
+			object value = values.GetValue(i);
+			result[i] = value == null ? 0d : Convert.ToDouble(value);
+		}
+		return result;
+	}
+
+	private static ImvsSdkDefine.IMVS_MODULE_STRING_VALUE_EX[] ToStringArray(Array values)
+	{
+		ImvsSdkDefine.IMVS_MODULE_STRING_VALUE_EX[] result =
+			new ImvsSdkDefine.IMVS_MODULE_STRING_VALUE_EX[values.Length];
+		for (int i = 0; i < values.Length; i++)
+		{
+			result[i] = new ImvsSdkDefine.IMVS_MODULE_STRING_VALUE_EX
+			{
+				strValue = values.GetValue(i)?.ToString() ?? string.Empty,
+				nReserved = new uint[4]
+			};
+		}
+		return result;
+	}
+
+	private static ImvsSdkDefine.IMVS_MODULE_BYTEDATA_VALUE_EX_Data[] ToByteArray(Array values)
+	{
+		ImvsSdkDefine.IMVS_MODULE_BYTEDATA_VALUE_EX_Data[] result =
+			new ImvsSdkDefine.IMVS_MODULE_BYTEDATA_VALUE_EX_Data[values.Length];
+		for (int i = 0; i < values.Length; i++)
+		{
+			object value = values.GetValue(i);
+			byte[] bytes = value as byte[];
+			result[i] = new ImvsSdkDefine.IMVS_MODULE_BYTEDATA_VALUE_EX_Data
+			{
+				strValue = string.Empty,
+				hexValue = bytes ?? new byte[] { value == null ? (byte)0 : Convert.ToByte(value) },
+				nReserved = new uint[4]
+			};
+		}
+		return result;
 	}
 
 	/// <summary>

@@ -189,6 +189,13 @@ internal sealed class SevCorePlatformBackend : ISevPlatformHostBackend
 		return SevExecutionEngine.ExecuteSingleModule(moduleId);
 	}
 
+	public bool TryQueryModuleResults(uint moduleId, uint executeCount, int index, int requestNum,
+		out IList<ImvsSdkDefine.IMVS_MODULE_RESULT_INFO_LIST_EX_Data> results, out int totalNum)
+	{
+		results = SevModuleResultCache.Query(moduleId, executeCount, index, requestNum, out totalNum);
+		return FindModule(moduleId) != null;
+	}
+
 	public bool TryGetModuleProcessId(uint moduleId, out uint processId)
 	{
 		processId = 0u;

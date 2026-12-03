@@ -1113,6 +1113,21 @@ public class ImvsSdkDefine
 			return null;
 		}
 
+		/// <summary>
+		/// 设置「命名共享内存 + 映射指针」形态。
+		/// 原厂 <c>nUseRealData=2</c>：共享内存名与 pData/nLen 同时有效
+		/// （证据：<c>ModuleManager.cs:588-593</c> 的 <c>LargeObject</c>）。
+		/// 服务端写入共享内存后调用本方法，客户端按名（<see cref="FillData()"/>）或按指针都能取到数据。
+		/// </summary>
+		public void SetSharedMemoryReference(string memoryAddress, IntPtr memoryPtr, int size)
+		{
+			IsMemory = true;
+			MemoryType = 2;
+			MemoryAddress = memoryAddress;
+			MemoryPtr = memoryPtr;
+			Size = size;
+		}
+
 		public string GetRealMemoryAddress()
 		{
 			string result = (IsMemory ? MemoryAddress : null);

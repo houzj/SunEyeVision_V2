@@ -4,6 +4,7 @@ using System.Diagnostics;
 using System.Linq;
 using System.Threading.Tasks;
 using SunEyeVision.Controls.Interface;
+using SunEyeVision.Data;
 using SunEyeVision.Log;
 using SunEyeVision.PlatformSDKCS;
 
@@ -278,7 +279,7 @@ internal static class SevExecutionEngine
 			{
 				continue;
 			}
-			ImvsSdkDefine.IMVS_MODULE_RESULT_INFO_EX_Data item = BuildResultItem(io);
+			ImvsSdkDefine.IMVS_MODULE_RESULT_INFO_EX_Data item = BuildResultItem(io, module.ID, executeCount, items.Count);
 			if (item.strParamName != null)
 			{
 				items.Add(item);
@@ -301,10 +302,12 @@ internal static class SevExecutionEngine
 
 	/// <summary>
 	/// 单个输出端口 → 结果项。类型编号沿用原厂 <c>IMVS_ENUM_MODULE_RESULT_TYPE</c>：
-	/// 1 int / 2 float / 3 string / 5 chunk / 6 byte。
-	/// 图像（4）与点集（5）的打包在第二批，当前返回空值项而不是伪造数据。
+	/// 1 int / 2 float / 3 string / 4 image / 5 pointset / 6 byte。
+	/// 图像按原厂 chunk 通道交付（共享内存名 + 映射指针，nUseRealData=2）；
+	/// 点集在查询通道里原厂只承载 MatchOutline 轮廓点，普通点集不走本通道，故保持空值。
 	/// </summary>
-	private static ImvsSdkDefine.IMVS_MODULE_RESULT_INFO_EX_Data BuildResultItem(SevIO io)
+	private static ImvsSdkDefine.IMVS_MODULE_RESULT_INFO_EX_Data BuildResultItem(
+		SevIO io, uint moduleId, uint executeCount, int itemIndex)
 	{
 		ImvsSdkDefine.IMVS_MODULE_RESULT_INFO_EX_Data item = new ImvsSdkDefine.IMVS_MODULE_RESULT_INFO_EX_Data
 		{
@@ -343,18 +346,62 @@ internal static class SevExecutionEngine
 				item.nParamType = 3;
 				item.pStringValue = ToStringArray(values);
 				break;
+			case "image":
+				item.nParamType = 4;
+				item.pImageValue = ToImageChunks(values, moduleId, executeCount, itemIndex);
+				if (item.pImageValue == null)
+				{
+					item.nValueStatus = 0;
+					item.nValueNum = 0;
+				}
+				break;
 			case "byte":
 				item.nParamType = 6;
 				item.pByteValue = ToByteArray(values);
 				break;
 			default:
-				// image / pointset 等复合类型：第二批实现，先标空值，不伪造。
+				// pointset 等复合类型：查询通道无原厂等价承载，保持空值，不伪造格式。
 				item.nValueStatus = 0;
 				item.nValueNum = 0;
 				item.nParamType = ToParamType(typeName);
 				break;
 		}
 		return item;
+	}
+
+	/// <summary>
+	/// 图像端口值 → 原厂 chunk 项。
+	/// 每张图对应一项 <c>IMVS_MODULE_CHUNK_VALUE_EX</c>：像素字节写入命名共享内存，
+	/// 项内同时携带共享内存名与映射指针（原厂 <c>nUseRealData=2</c>）。
+	/// 缓冲按原厂 <c>BufferNodeNum=2</c> 轮转，图像字节不随历史条数复制。
+	/// 宽高与像素格式不在这里：它们由相邻的 <c>XxxWidth/XxxHeight/XxxPixelFormat</c> int 端口承载，
+	/// 客户端按同一套命名规则取出（<c>ModuleResultManager.cs:415-441</c>）。
+	/// </summary>
+	private static ImvsSdkDefine.IMVS_MODULE_CHUNK_VALUE_EX_Data[] ToImageChunks(
+		Array values, uint moduleId, uint executeCount, int itemIndex)
+	{
+		ImvsSdkDefine.IMVS_MODULE_CHUNK_VALUE_EX_Data[] chunks =
+			new ImvsSdkDefine.IMVS_MODULE_CHUNK_VALUE_EX_Data[values.Length];
+		bool any = false;
+		int slot = SevResultSharedMemory.SlotOf(executeCount);
+		for (int i = 0; i < values.Length; i++)
+		{
+			ImvsSdkDefine.IMVS_MODULE_CHUNK_VALUE_EX_Data chunk =
+				new ImvsSdkDefine.IMVS_MODULE_CHUNK_VALUE_EX_Data();
+			chunks[i] = chunk;
+			ImageData image = values.GetValue(i) as ImageData;
+			if (image?.ImageBuffer == null || image.ImageBuffer.Length == 0)
+			{
+				continue;
+			}
+			string name = SevResultSharedMemory.BuildName(moduleId, itemIndex, i, slot);
+			if (SevResultSharedMemory.TryWrite(name, image.ImageBuffer, executeCount, out IntPtr ptr, out int length))
+			{
+				chunk.SetSharedMemoryReference(name, ptr, length);
+				any = true;
+			}
+		}
+		return any ? chunks : null;
 	}
 
 	private static int ToParamType(string typeName)

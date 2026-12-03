@@ -83,6 +83,7 @@ internal static class SevModuleResultCache
 			{
 				list.Clear();
 			}
+			SevResultSharedMemory.ReleaseModule(moduleId);
 		}
 	}
 
@@ -93,6 +94,7 @@ internal static class SevModuleResultCache
 		{
 			Buckets.Clear();
 			Limits.Clear();
+			SevResultSharedMemory.Clear();
 		}
 	}
 

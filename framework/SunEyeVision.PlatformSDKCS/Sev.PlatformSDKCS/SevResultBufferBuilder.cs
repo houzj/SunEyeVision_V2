@@ -29,6 +29,7 @@ internal static class SevResultBufferBuilder
 		int sizeReserved = Marshal.SizeOf(typeof(ImvsSdkDefine.IMVS_MODULE_RESULT_RESERVED_INFO));
 		int sizeString = Marshal.SizeOf(typeof(ImvsSdkDefine.IMVS_MODULE_STRING_VALUE_EX));
 		int sizeByteItem = Marshal.SizeOf(typeof(ImvsSdkDefine.IMVS_MODULE_BYTEDATA_VALUE_EX));
+		int sizeChunkItem = Marshal.SizeOf(typeof(ImvsSdkDefine.IMVS_MODULE_CHUNK_VALUE_EX));
 
 		int infoCount = 0;
 		for (int i = 0; i < listCount; i++)
@@ -52,6 +53,9 @@ internal static class SevResultBufferBuilder
 		byte[][][] byteValues = new byte[infoCount][][];
 		int[] byteArrayOffsets = new int[infoCount];
 		int[] byteItemOffsets = new int[infoCount];
+		ImvsSdkDefine.IMVS_MODULE_CHUNK_VALUE_EX_Data[][] chunkValues =
+			new ImvsSdkDefine.IMVS_MODULE_CHUNK_VALUE_EX_Data[infoCount][];
+		int[] chunkOffsets = new int[infoCount];
 
 		int scanIndex = 0;
 		for (int i = 0; i < listCount; i++)
@@ -81,6 +85,13 @@ internal static class SevResultBufferBuilder
 						stringValues[scanIndex] = item.pStringValue;
 						stringOffsets[scanIndex] = cursor;
 						cursor = Align(cursor + sizeString * item.pStringValue.Length);
+						break;
+					case 4 when item.pImageValue != null && item.pImageValue.Length > 0:
+						// 图像走原厂 chunk 通道：项数组进本块，像素字节留在服务端共享内存，
+						// 项内同时给共享内存名与映射指针（原厂 nUseRealData=2）。
+						chunkValues[scanIndex] = item.pImageValue;
+						chunkOffsets[scanIndex] = cursor;
+						cursor = Align(cursor + sizeChunkItem * item.pImageValue.Length);
 						break;
 					case 6 when item.pByteValue != null && item.pByteValue.Length > 0:
 						{
@@ -232,6 +243,28 @@ internal static class SevResultBufferBuilder
 								WriteStruct(block, baseOffset + k * sizeString,
 									stringValues[localIndex][k],
 									typeof(ImvsSdkDefine.IMVS_MODULE_STRING_VALUE_EX));
+							}
+							break;
+						case 4 when chunkValues[localIndex] != null:
+							{
+								int chunkOffset = chunkOffsets[localIndex];
+								ImvsSdkDefine.IMVS_MODULE_CHUNK_VALUE_EX_Data[] chunks = chunkValues[localIndex];
+								for (int k = 0; k < chunks.Length; k++)
+								{
+									ImvsSdkDefine.IMVS_MODULE_CHUNK_VALUE_EX_Data chunk = chunks[k];
+									ImvsSdkDefine.IMVS_MODULE_CHUNK_VALUE_EX chunkItem =
+										new ImvsSdkDefine.IMVS_MODULE_CHUNK_VALUE_EX
+										{
+											pData = chunk.MemoryPtr,
+											nLen = (uint)chunk.Size,
+											strValue = chunk.MemoryAddress ?? string.Empty,
+											nUseRealData = chunk.MemoryType,
+											nReserved = new uint[3]
+										};
+									WriteStruct(block, chunkOffset + k * sizeChunkItem, chunkItem,
+										typeof(ImvsSdkDefine.IMVS_MODULE_CHUNK_VALUE_EX));
+								}
+								info.pImageValue = new IntPtr(block.ToInt64() + chunkOffset);
 							}
 							break;
 						default:

@@ -377,16 +377,66 @@ return lpAddress;</pre>
 <tr><td>ModuleDisplayDecorator.RefreshRecordResult 的 AppendExecutionHistory</td><td>删除</td><td>恢复原厂「查询为空直接 return」</td><td>已完成</td></tr>
 </table>
 
-<h3>11.1 第二批结果（byte 已补，图像/点集有明确边界）</h3>
+<h3>11.1 第二批结果（byte 已补，图像已按共享内存通道实现）</h3>
 <table>
 <tr><th>项</th><th>结论</th><th>依据</th></tr>
 <tr><td>byte 结果（<code>nParamType=6</code>）</td><td><b>已实现</b>：值区按 <code>IMVS_MODULE_BYTEDATA_VALUE_EX{pData,nLen}</code> 布局，字节块与项数组同块分配</td><td>原厂 <code>NativeData2Data</code> case 6：按 <code>nLen</code> + <code>pData</code> 复制，<code>EX_Data</code> 侧再转 <code>hexValue</code></td></tr>
-<tr><td>图像结果（<code>nParamType=4</code>）</td><td><b>不走查询通道</b>（不是遗漏）：图像显示由 <code>RenderDataCenter</code> 消费 IO 值事件完成，不经过结果查询</td><td>原厂 chunk 走 <code>nUseRealData</code>（0=strValue 地址、2=pData+nLen），依赖共享内存/文件地址；<code>LargeObject</code> 反编译为证</td></tr>
-<tr><td>点集结果（<code>nParamType=5</code>）</td><td>同图像：chunk 通道，当前保持空值</td><td>同上</td></tr>
+<tr><td>图像结果（<code>nParamType=4</code>）</td><td><b>已实现</b>：像素写入命名共享内存，结果项按原厂 chunk 携带共享内存名 + 映射指针（<code>nUseRealData=2</code>）；缓冲按 <code>BufferNodeNum=2</code> 轮转，不随历史条数复制图像字节</td><td>原厂三态 <code>ModuleManager.cs:581-602</code>（0=只共享内存名 / 1=只 <code>pData+nLen</code> / 2=名字与指针同时有效）；默认深拷贝 <code>VmModule.cs:143</code>；图像块=纯像素，宽高与格式在相邻 int 项 <code>ModuleResultManager.cs:415-441</code>；查询强制带图 <code>ModuleManager.cs:974</code>（<code>bNeedImage: true</code>）</td></tr>
+<tr><td>点集结果（<code>nParamType=5</code>）</td><td><b>查询通道只承载 MatchOutline 轮廓点</b>（16 字节/点），普通点集不走本通道；本方当前没有 MatchOutline 生产者，保持空值，不自造格式</td><td><code>ModuleResultManager.cs:1166-1210</code>（<code>SetOutLineResultData</code> 只按 <code>MatchPoint</code> 解析 <code>pChunkValue</code>）；普通点集走模块当前值 <code>DynamicOutput.cs:345-365</code>（<code>GetVmIOPointValue</code>）</td></tr>
+<tr><td>实时图像显示为什么不依赖上述通道</td><td>原厂当前图走模块对象取图：<code>GetOutputImageV2</code> → <code>moduTool.GetImageByteData(...)</code>，浅拷贝模式也只是拿 <code>sharedMemAddress</code> 再 <code>InitImageObjBySharedMem</code>；本方 <code>RenderDataCenter</code> 消费 <code>ValueEventArgs</code>（值即 <code>ImageData</code>），同构</td><td><code>DynamicOutput.cs:314-345</code>；<code>ModuleResultManager.cs:247</code>；<code>RenderDataCenter.cs:72-119</code></td></tr>
 <tr><td>double 结果（<code>nParamType=7</code>）</td><td><b>原厂不支持</b>：<code>NativeData2Data</code> case 7 只在 <code>nValueStatus==0</code> 时给默认数组，非空无处理</td><td>反编译原文</td></tr>
 <tr><td><code>WaitProcedureFree</code> / <code>DispatchProcedureStatus</code> 完整接线</td><td>待做：需与流程删除/停止路径一起接</td><td>避免只接一半</td></tr>
 </table>
-<p><b>若将来历史结果要显示图像</b>：需要单独设计进程内旁路（结果记录直接持 <code>ImageData</code> 引用），
-不复刻共享内存地址语义——这是新增设计，不属于迁移范围，需单独立项。</p>
+<h2>12 图像结果：按原厂共享内存通道落地（2026-12-03 第二批）</h2>
+
+<h3>12.1 原厂三态是本实现的口径来源</h3>
+<p><code>ModuleManager.LargeObject</code>（<code>ModuleManager.cs:575-602</code>）把 <code>nUseRealData</code> 分成三支：</p>
+<table>
+<tr><th>取值</th><th>含义</th><th>本实现</th></tr>
+<tr><td>0</td><td>只有共享内存名（<code>MemoryAddress = strValue</code>）</td><td>不用：没有指针，客户端只能再开一次映射</td></tr>
+<tr><td>1</td><td>只有 <code>pData + nLen</code>，<code>FillData()</code> 立即深拷贝</td><td>不用：<code>IMVS_MODULE_CHUNK_VALUE_EX_Data.GetData(bool)</code> 只在 <code>IsMemory</code> 时返回数据，流程导出会拿不到图</td></tr>
+<tr><td>2</td><td>名字与指针同时有效</td><td><b>采用</b>：<code>GetData()</code> / <code>GetData(bool)</code> / <code>LargeObject</code> 三条客户端路径都能取到</td></tr>
+</table>
+
+<h3>12.2 头部 128 字节布局（写读同源）</h3>
+<table>
+<tr><th>偏移</th><th>字段</th><th>读取方</th></tr>
+<tr><td>0..7</td><td>数据长度 int64</td><td><code>MemoryHelper.SevReadFromMemory</code></td></tr>
+<tr><td>8</td><td>状态字节，0 = 可读</td><td>同上（非 0 直接判失败）</td></tr>
+<tr><td>14..15</td><td>数据起始偏移 int16（本实现 128）</td><td>同上</td></tr>
+<tr><td>80..83</td><td>执行号 uint32</td><td><code>MemoryHelper.SevGetMemDataPtr</code>（渲染握手同款）</td></tr>
+</table>
+<p>写方：<code>Sev.Core/SevResultSharedMemory.cs</code>；读取方沿用已迁移的
+<code>MemoryHelper.SevReadFromMemory</code> / <code>SevGetMemDataPtr</code>，未新增读取协议。</p>
+
+<h3>12.3 缓冲数量与生命周期</h3>
+<ul>
+<li>槽位固定 2 个（原厂 <code>ModuleProxyConfiguration.ini: BufferNodeNum = 2</code>），按执行号取模：
+<code>SevResultImg_{模块}_{结果项}_{chunk序号}_{槽}</code>。</li>
+<li>结果条目只记槽名 + 执行号，不复制图像字节；因此 40 / 10000 条历史不会把内存放大 40 / 10000 倍。</li>
+<li>槽被后一轮覆盖后，旧条目读到的执行号与自身不一致——与原厂一致，原厂历史条目同样不保存独立图像。</li>
+<li>释放：模块结果清空释放该模块全部槽（<code>ReleaseModule</code>），方案重建释放全部（<code>Clear</code>）。</li>
+</ul>
+
+<h3>12.4 改动落点</h3>
+<table>
+<tr><th>文件</th><th>改动</th></tr>
+<tr><td><code>Sev.Core/SevResultSharedMemory.cs</code></td><td>新增：命名共享内存写方（头 128 字节 + 像素）、槽位命名、按模块/全量释放</td></tr>
+<tr><td><code>Sev.Core/SevExecutionEngine.cs</code></td><td><code>BuildResultItem</code> 增加 <code>image</code> 分支；<code>ToImageChunks</code> 把 <code>ImageData.ImageBuffer</code> 写进槽并生成 chunk 项</td></tr>
+<tr><td><code>Sev.PlatformSDKCS/ImvsSdkDefine.cs</code></td><td><code>IMVS_MODULE_CHUNK_VALUE_EX_Data.SetSharedMemoryReference</code>：按 <code>nUseRealData=2</code> 同时填名字与指针</td></tr>
+<tr><td><code>Sev.PlatformSDKCS/SevResultBufferBuilder.cs</code></td><td><code>case 4</code>：同一块内分配 chunk 项数组，写 <code>pData/nLen/strValue/nUseRealData</code></td></tr>
+<tr><td><code>Sev.Core/SevModuleResultCache.cs</code></td><td>清空/重建时释放共享内存；条目淘汰不触碰图像槽（图像生命周期=模块）</td></tr>
+</table>
+
+<h3>12.5 验证（2026-12-03）</h3>
+<table>
+<tr><th>项</th><th>结果</th></tr>
+<tr><td>共享内存往返（1920×1080 = 2073600 字节）</td><td>写后读回逐字节一致</td></tr>
+<tr><td>客户端 <code>IMVS_MODULE_CHUNK_VALUE_EX_Data.GetData()</code></td><td>长度 2073600，内容一致（走 IsMemory 路径）</td></tr>
+<tr><td><code>SevReadFromMemory</code> 直接读</td><td>长度与内容一致</td></tr>
+<tr><td>查询缓冲结构</td><td><code>nUseRealData=2</code>、<code>nLen</code> 正确、<code>strValue</code> 与槽名一致、<code>pData</code> 非零</td></tr>
+<tr><td>全量 Release 构建</td><td>0 错误（仅 2 个既有 NU1701 警告）</td></tr>
+</table>
+<p>未验项：真实方案执行后的结果表/历史表显示（需用户人工验收，按当前并行约定 AI 不自行启动产品程序）。</p>
 </body>
 </html>

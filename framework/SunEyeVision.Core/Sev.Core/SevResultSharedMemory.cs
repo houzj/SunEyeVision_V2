@@ -1,0 +1,178 @@
+using System;
+using System.Collections.Generic;
+using System.Runtime.InteropServices;
+using SunEyeVision.PlatformSDKCS;
+
+namespace SunEyeVision.Core;
+
+/// <summary>
+/// 结果大对象（图像）的命名共享内存写方。
+///
+/// 原厂对应：服务端 <c>ModuleFrame.dll</c> 的 <c>CShmFileMapping::CreateMapFile</c> /
+/// <c>WriteMapView</c>，把大块数据写成命名共享内存，结果项只携带名字与长度。
+/// 客户端按名读取见 <c>MemoryHelper.SevReadFromMemory</c> 与 <c>MemoryHelper.SevGetMemDataPtr</c>。
+///
+/// 缓冲数量按原厂配置 <c>ModuleProxyConfiguration.ini: BufferNodeNum = 2</c> 轮转：
+/// 同一模块同一输出图固定两个槽位（执行号取模），历史结果条目只记槽名与执行号，
+/// 不随历史条数复制图像字节。客户端按执行号校验拿到的是不是自己那一轮。
+/// 注意原厂同一语义下「历史条目不带独立图像」：槽被后一轮覆盖后，旧条目读到的执行号不匹配。
+///
+/// 头部 128 字节布局（客户端读取协议，取证见
+/// docs/collaboration/acceptance/结果缓存子系统原厂取证-20261203.html §11.2）：
+/// <list type="bullet">
+/// <item><c>[0..7]</c> 数据长度 int64</item>
+/// <item><c>[8]</c> 状态字节，0 表示可读</item>
+/// <item><c>[14..15]</c> 数据起始偏移 int16（本实现固定 128）</item>
+/// <item><c>[80..83]</c> 执行号 uint32</item>
+/// </list>
+/// </summary>
+internal static class SevResultSharedMemory
+{
+	/// <summary>头部长度，与原厂 <c>WriteExecuteCountInSharedMemory</c> 的 0x80 一致。</summary>
+	internal const int HeaderLength = 128;
+
+	/// <summary>每个输出图保留的缓冲槽数（原厂 BufferNodeNum 默认 2）。</summary>
+	internal const int BufferNodeCount = 2;
+
+	private const long PageReadWrite = 0x04L;
+
+	private const long FileMapAllAccess = 0xF001FL;
+
+	private sealed class Block
+	{
+		internal string Name;
+		internal IntPtr MapHandle;
+		internal IntPtr View;
+		internal long Length;
+	}
+
+	private static readonly object SyncRoot = new object();
+
+	private static readonly Dictionary<string, Block> Blocks = new Dictionary<string, Block>(StringComparer.Ordinal);
+
+	/// <summary>生成图像缓冲的共享内存名（模块 + 结果项 + chunk 序号 + 槽位）。</summary>
+	internal static string BuildName(uint moduleId, int itemIndex, int chunkIndex, int slot)
+	{
+		return string.Format("SevResultImg_{0}_{1}_{2}_{3}", moduleId, itemIndex, chunkIndex, slot);
+	}
+
+	/// <summary>按执行号取槽位。</summary>
+	internal static int SlotOf(uint executeCount)
+	{
+		return (int)(executeCount % BufferNodeCount);
+	}
+
+	/// <summary>
+	/// 写入一块结果数据并返回共享内存映射地址。
+	/// 同名块已存在时先释放旧映射再重建（长度可能随图像尺寸变化）。
+	/// </summary>
+	internal static bool TryWrite(string name, byte[] data, uint executeCount, out IntPtr dataPtr, out int dataLength)
+	{
+		dataPtr = IntPtr.Zero;
+		dataLength = 0;
+		if (string.IsNullOrEmpty(name) || data == null)
+		{
+			return false;
+		}
+
+		lock (SyncRoot)
+		{
+			ReleaseLocked(name);
+
+			long total = HeaderLength + (long)data.Length;
+			// Win32 CreateFileMappingW 第 4/5 参数是 dwMaximumSizeHigh / dwMaximumSizeLow；
+			// MemoryHelper 的形参名写作 (dwMaximumSizeLow, dwMaximumSizeHigh) 但按位置直通，
+			// 因此这里高位传 0、低位传 total。
+			IntPtr mapHandle = MemoryHelper.CreateFileMapping(new IntPtr(-1), IntPtr.Zero, PageReadWrite, 0, total, name);
+			if (mapHandle == IntPtr.Zero)
+			{
+				return false;
+			}
+			IntPtr view = MemoryHelper.MapViewOfFile(mapHandle, FileMapAllAccess, 0, 0, new IntPtr(total));
+			if (view == IntPtr.Zero)
+			{
+				MemoryHelper.CloseHandle(mapHandle);
+				return false;
+			}
+
+			byte[] header = new byte[HeaderLength];
+			BitConverter.GetBytes((long)data.Length).CopyTo(header, 0);
+			header[8] = 0;
+			BitConverter.GetBytes((short)HeaderLength).CopyTo(header, 14);
+			BitConverter.GetBytes(executeCount).CopyTo(header, 80);
+			Marshal.Copy(header, 0, view, HeaderLength);
+			Marshal.Copy(data, 0, new IntPtr(view.ToInt64() + HeaderLength), data.Length);
+
+			Blocks[name] = new Block
+			{
+				Name = name,
+				MapHandle = mapHandle,
+				View = view,
+				Length = total
+			};
+
+			dataPtr = new IntPtr(view.ToInt64() + HeaderLength);
+			dataLength = data.Length;
+			return true;
+		}
+	}
+
+	/// <summary>释放一块共享内存；不存在时忽略。</summary>
+	internal static void Release(string name)
+	{
+		if (string.IsNullOrEmpty(name))
+		{
+			return;
+		}
+		lock (SyncRoot)
+		{
+			ReleaseLocked(name);
+		}
+	}
+
+	/// <summary>释放某个模块的全部图像缓冲（模块被删除、结果被清空时调用）。</summary>
+	internal static void ReleaseModule(uint moduleId)
+	{
+		string prefix = string.Format("SevResultImg_{0}_", moduleId);
+		List<string> names = new List<string>();
+		lock (SyncRoot)
+		{
+			foreach (string name in Blocks.Keys)
+			{
+				if (name.StartsWith(prefix, StringComparison.Ordinal))
+				{
+					names.Add(name);
+				}
+			}
+			foreach (string name in names)
+			{
+				ReleaseLocked(name);
+			}
+		}
+	}
+
+	/// <summary>释放全部共享内存（方案切换、结果缓存清空时调用）。</summary>
+	internal static void Clear()
+	{
+		lock (SyncRoot)
+		{
+			foreach (Block block in Blocks.Values)
+			{
+				MemoryHelper.UnmapViewOfFile(block.View);
+				MemoryHelper.CloseHandle(block.MapHandle);
+			}
+			Blocks.Clear();
+		}
+	}
+
+	private static void ReleaseLocked(string name)
+	{
+		if (!Blocks.TryGetValue(name, out Block block))
+		{
+			return;
+		}
+		MemoryHelper.UnmapViewOfFile(block.View);
+		MemoryHelper.CloseHandle(block.MapHandle);
+		Blocks.Remove(name);
+	}
+}

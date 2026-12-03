@@ -59,6 +59,10 @@
 | D2 | 长时间运行内存持续上涨 | HALCON 句柄未释放（模型/区域/图像） | 每个 `Create*/Gen*` 是否有对应释放（含异常路径） | 04-algorithm §2 |
 | D3 | 彩色图结果明显错 | 按 `MONO8` 处理彩色/16 位输入 | 查 `GenImage1("byte", …)` 前的像素格式判断 | 04-algorithm §1 |
 | D4 | 发布包混入原厂 dll | 算法走了原厂原生实现 | `ls Config`/发布目录搜 `IMVS*Modu.dll`、`PatCreateCSharp.dll` | 交接 20261203 §7 |
+| D5 | 画布禁用节点/流程没反应或抛 `NotImplementedException` | `SevModule.IsForbidden` setter 会反向调 `IMVS_EnableModule`，该入口曾是未实现占位 | 查 `NativeMethods.IMVS_EnableModule` 是否转接到 `SevPlatformHost.EnableModule`（seam 开关表） | 2026-12-03 框架对齐 |
+| D6 | 点「连续执行」无反应或崩 | `IMVS_ContinousRunStart_V30` / `SetContinousRunInterval_V30` / `StopExecute_V30` 曾是未实现占位 | 三个入口应转接 `SevPlatformHost.ContinousRunStart/SetContinuousInterval/StopExecute`；周期默认 100ms | 2026-12-03 框架对齐 |
+| D7 | 参数页点执行后结果区不刷新 | 模块结果回调载荷 `bIsSelfExecute` 必须为 1（流程执行才是 0），传 null 或 0 时 UI 不做缓存交换 | `SevExecutionEngine.ReportModuleState(..., isSelfExecute: true)` | 2026-12-03 框架对齐 |
+| D8 | 多流程方案下结果错位/耗时栏为 0 | 执行计数必须是**流程内**递增；`ReportIdle` 需回填 `fProcessTime` | 查 `ExecuteProcedure` 是否 `set.ExecuteCount + 1`；查 `ReportIdle` 的 `nIsTimeValid/fProcessTime` | 2026-12-03 框架对齐 |
 
 ## E 协作与流程
 

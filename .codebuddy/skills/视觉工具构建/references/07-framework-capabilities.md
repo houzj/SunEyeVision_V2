@@ -30,8 +30,13 @@ Core
 | 能力 | 入口 | 状态 |
 |---|---|---|
 | 执行入口 | `SevModule.ExecuteModule()`（`SevModule.cs:3876`） | 已实现；未实现必须抛异常 |
-| 执行调度 | `SevExecutionEngine` 调 `ExecuteModule()`（`SevExecutionEngine.cs:56/123`） | 已实现（单次） |
-| 连续执行 / 停止 / 取消 | 执行管理器与 `ContinousRunStart(_V30)` 系列 | **部分缺口**，见 `docs/collaboration/acceptance/同步合并影响面与残留接缝-20261203-121150.md` |
+| 执行调度 | `SevExecutionEngine.ExecuteProcedure/ExecuteScope` | 已实现：连线依赖图 + 就绪并行波次 + 扇入等待 + 组递归作用域 |
+| 禁用剪枝 | `SevExecutionEngine.CollectForbiddenSubtree`；`IMVS_EnableModule` | 已实现（禁用节点连同下游整支路跳过） |
+| 连续执行 / 停止 | `SevPlatformHost.ContinousRunStart/StopExecute/SetContinuousInterval` | 已实现：固定周期（默认 100ms，起点到起点）、停止排空当前轮、间隔按流程可配 |
+| 单次执行中断 | — | 未实现：单次执行在调用线程同步跑完，`StopExecute` 只作用于连续任务 |
+| 执行计数 | `ExecuteProcedure`：`set.ExecuteCount + 1` | 已实现：**流程内**递增，不要用跨流程静态计数器 |
+| 状态与结果回调 | 开始 `nWorkStatus=1`、结束 `nWorkStatus=0`、模块回调带 `bIsSelfExecute` | 已实现：参数页自执行必须 `bIsSelfExecute=1`，否则 UI 不做渲染交换 |
+| 执行前校验 | `ISevSolution.CheckBeforeRun`（宿主 `CheckRun` 调用） | 已实现：空流程 / `IsReady=false` 模块拒绝执行 |
 | 创建后钩子 | `OnModuleCreated()`（`SevModule.cs:1806`） | 已实现 |
 | 参数写入钩子 | `OnParamChanged(key, value)`（`SevModule.cs:3930`） | 已实现 |
 | 执行历史 | `ExecutionHistory`（`SevModule.cs:3885`）、`BuildResultSummary()`（`:3891`） | 已实现 |

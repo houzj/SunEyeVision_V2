@@ -1113,7 +1113,31 @@ internal static class NativeMethods
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
 	public static int IMVS_SetInputBytes(IntPtr handle, uint nModuleID, ref ImvsSdkDefine.IMVS_MODULE_INPUT_DATA_INFO pstBytesInfo)
 	{
-		throw new NotImplementedException("原生入口 IMVS_SetInputBytes 尚未托管实现");
+		// 结构与调用方一致：BytesData{nDataLen, pData} 直接填进 IMVS_MODULE_INPUT_DATA_INFO
+		// （见 CModuleParamBase.SetInputBytes）。字节端口的托管值是 object[]{ byte[] }。
+		ISevPlatformHostBackend backend = SevPlatformHostBackend.Current;
+		if (backend == null)
+		{
+			return SevPlatformHost.Retryable;
+		}
+		if (pstBytesInfo.nDataLen > int.MaxValue)
+		{
+			return SevPlatformHost.ParamNotExist;
+		}
+		int length = (int)pstBytesInfo.nDataLen;
+		if (length > 0 && pstBytesInfo.pData == IntPtr.Zero)
+		{
+			return SevPlatformHost.ParamNotExist;
+		}
+		string name = StringUtil.UTF8GetString(pstBytesInfo.strParamName);
+		byte[] data = new byte[length];
+		if (length > 0)
+		{
+			Marshal.Copy(pstBytesInfo.pData, data, 0, length);
+		}
+		return backend.SetModuleInputValues(nModuleID, name, new object[] { data })
+			? SevPlatformHost.Ok
+			: SevPlatformHost.ParamNotExist;
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。

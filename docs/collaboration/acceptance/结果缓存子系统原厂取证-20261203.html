@@ -248,5 +248,54 @@ return lpAddress;</pre>
 <h3>8.3 清理范围</h3>
 <p><code>CModuleRstCache::ClearModuleHistoryResult</code>（<code>FUN_1800ce670</code>）负责按模块清空历史；
 <code>CTopoDataMgr::ClearInnerResultOfTopModule</code> 负责按拓扑层级清理——两者配合覆盖「单模块清理」与「顶层连带清理」。</p>
+
+<h2>9 查询参数语义与「客户端边界」（决定是否必须复刻 protobuf）</h2>
+
+<h3>9.1 查询参数语义（托管层调用方可证）</h3>
+<p>证据：<code>ModuleManager.QueryModuleRecentlyResult(nModuleID, nRunCount)</code> 分页循环</p>
+<pre>do {
+  list = QueryModuleRecentlyResult(nModuleID, num /*nIndex*/, nRunCount, ref buff);
+  if (!list.HasValue) { Release(); return null; }
+  num += list.Value.nNum;
+} while (num &lt; list.Value.nTotalNum);</pre>
+<table>
+<tr><th>参数</th><th>语义</th></tr>
+<tr><td><code>nIndex</code></td><td><b>结果条数偏移</b>（分页游标），由调用方累加 <code>nNum</code> 推进</td></tr>
+<tr><td><code>nRequestNum</code></td><td>本页请求条数（历史结果刷新时先取 1 条估算，再按批拉满 500）</td></tr>
+<tr><td><code>bQueryByRunCount</code> + <code>nRunCount</code></td><td>只取指定<b>执行号</b>的结果（端口值刷新用 <code>Root.ExecuteCount</code>）</td></tr>
+<tr><td><code>nNum</code> / <code>nTotalNum</code></td><td>本页实际条数 / 满足条件的总条数</td></tr>
+<tr><td>无数据</td><td>返回 <code>0xE0000315</code>「模块输出无法找到」（十进制 -536870123），调用方据此 <code>return null</code></td></tr>
+</table>
+
+<h3>9.2 客户端边界是 C 结构，不是 protobuf</h3>
+<p>证据链：</p>
+<pre>ModuleDisplayDecorator.AnalyzeResultList
+  resultList.Value.pastModuResultList()            // IMVS_MODULE_RESULT_INFO_LIST_EX[]（非托管数组）
+  → ModuleManager.PreProData(array[i], isFilter)   // 原生结构 → IMVS_MODULE_RESULT_INFO_LIST_EX_Data
+  → AddRecord(...)                                  // 写入历史结果列表</pre>
+<p><b>结论</b>：protobuf 只存在于服务端内部（<code>ModuleProxy</code> ↔ <code>PlatformManager</code>）的传输层；
+到客户端边界已经转换成 <code>IMVS_QUERY_MODULE_RES_INFO_LIST</code> + <code>IMVS_MODULE_RESULT_INFO_LIST_EX</code> 定长结构。
+本产品是单进程，<b>只需在 seam 层产出这两个结构</b>，不需要复刻 protobuf 线格式。</p>
+
+<h3>9.3 至此 S1 的可实施契约已完整</h3>
+<table>
+<tr><th>契约</th><th>证据</th><th>状态</th></tr>
+<tr><td>结果按模块分桶；桶头 <code>+0x10</code> = 保留条数上限</td><td>§3.1 / §3.2</td><td><span class="tag p">已证实</span></td></tr>
+<tr><td>保留条数默认 40，循环期 10000；图像缓存节点 2</td><td>§7.1 配置原文</td><td><span class="tag p">已证实</span></td></tr>
+<tr><td>结果项 = 48 字节头（执行号在 <code>+0x24</code>）+ <code>+0x30</code> 起变长负载</td><td>§8.1</td><td><span class="tag p">已证实</span></td></tr>
+<tr><td>查询参数：<code>nIndex</code> 偏移 / <code>nRequestNum</code> 页大小 / <code>nRunCount</code> 执行号过滤</td><td>§9.1</td><td><span class="tag p">已证实</span></td></tr>
+<tr><td>无数据返回 <code>0xE0000315</code>；模块不存在 <code>0xE0000007</code>；参数错 <code>0xE0000001</code></td><td>§3.1 / §9.1</td><td><span class="tag p">已证实</span></td></tr>
+<tr><td>清理：按模块 <code>ClearModuleHistoryResult</code> + 按层级 <code>ClearInnerResultOfTopModule</code></td><td>§8.3</td><td><span class="tag p">已证实</span></td></tr>
+<tr><td>分发为独立线程，结果以 PB 包上报，计数写共享内存头（128 字节）</td><td>§3.3 / §3.4</td><td><span class="tag p">已证实</span></td></tr>
+<tr><td>客户端消费契约：<code>IMVS_QUERY_MODULE_RES_INFO_LIST</code> → <code>PreProData</code> → 列表</td><td>§9.2</td><td><span class="tag p">已证实</span></td></tr>
+</table>
+
+<h3>9.4 与本方实现的差距（移植边界）</h3>
+<ul>
+<li>本方不需要共享内存（单进程）：计数与结果可直接在进程内传递，但<strong>语义</strong>必须一致——按模块分桶、40/10000 容量、按执行号过滤、分页偏移、无数据错误码。</li>
+<li>本方不需要 protobuf：直接构造 <code>IMVS_QUERY_MODULE_RES_INFO_LIST</code> 即可，且必须与 <code>PreProData</code> 的期望字段一致。</li>
+<li>必须替换的假实现：<code>IMVS_QueryModuleHistoryResult</code> 返回空表、<code>RefreshRecordResult</code> 的 <code>AppendExecutionHistory</code> 兜底。</li>
+<li>结果项 <code>+0x20</code> / <code>+0x28</code> 两个 int 的映射，可通过 <code>ToProtobuf</code> 字段顺序或实现时按 <code>pInfo</code> 契约对齐，不阻塞。</li>
+</ul>
 </body>
 </html>

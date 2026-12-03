@@ -106,7 +106,7 @@ internal static class NativeMethods
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
 	public static int IMVS_GetModuleState(IntPtr handle, uint nModuleID, ref uint nModuleState)
 	{
-		throw new NotImplementedException("原生入口 IMVS_GetModuleState 尚未托管实现");
+		return SevPlatformHost.GetModuleState(ref nModuleState);
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
@@ -420,7 +420,7 @@ internal static class NativeMethods
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
 	public static int IMVS_GetProcedureShieldGlobalCtrl(IntPtr handle, uint nProcessID, ref uint nShiledFlag)
 	{
-		throw new NotImplementedException("原生入口 IMVS_GetProcedureShieldGlobalCtrl 尚未托管实现");
+		return SevPlatformHost.GetProcedureShieldGlobalCtrl(ref nShiledFlag);
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
@@ -834,7 +834,7 @@ internal static class NativeMethods
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
 	public static int IMVS_GetSolModifyInfo(IntPtr handle, ref uint nSolModify)
 	{
-		throw new NotImplementedException("原生入口 IMVS_GetSolModifyInfo 尚未托管实现");
+		return SevPlatformHost.GetSolutionModifyInfo(ref nSolModify);
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
@@ -936,7 +936,7 @@ internal static class NativeMethods
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
 	public static int IMVS_SetExecuteDelayTime(IntPtr handle, uint nDelayTime)
 	{
-		throw new NotImplementedException("原生入口 IMVS_SetExecuteDelayTime 尚未托管实现");
+		return SevPlatformHost.SetExecuteDelayTime(nDelayTime);
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。

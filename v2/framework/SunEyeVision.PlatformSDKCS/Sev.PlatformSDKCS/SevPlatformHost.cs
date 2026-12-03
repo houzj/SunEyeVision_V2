@@ -259,6 +259,36 @@ internal static class SevPlatformHost
 		return backend.SetBinaryParam(moduleId, name, data) ? Ok : Retryable;
 	}
 
+	/// <summary>模块执行延时（毫秒）。原厂由服务端保存并在调度时使用；本产品进程内调度，仅记录。</summary>
+	internal static uint ExecuteDelayTime { get; private set; }
+
+	internal static int SetExecuteDelayTime(uint delayTime)
+	{
+		ExecuteDelayTime = delayTime;
+		return Ok;
+	}
+
+	/// <summary>查询模块状态：本产品模块在进程内常驻且已加载，统一返回 1（正常）。</summary>
+	internal static int GetModuleState(ref uint moduleState)
+	{
+		moduleState = 1u;
+		return Ok;
+	}
+
+	/// <summary>流程屏蔽全局控制标记：本产品暂不支持该开关，返回 0（未屏蔽）。</summary>
+	internal static int GetProcedureShieldGlobalCtrl(ref uint shieldFlag)
+	{
+		shieldFlag = 0u;
+		return Ok;
+	}
+
+	/// <summary>方案修改标记：本产品由宿主自身跟踪脏标记，这里返回 0（未修改）。</summary>
+	internal static int GetSolutionModifyInfo(ref uint modifyFlag)
+	{
+		modifyFlag = 0u;
+		return Ok;
+	}
+
 	/// <summary>模块端口登记（nIoClass：1=输入、2=输出）→ 端口名列表。原厂由平台服务端维护，本产品在进程内记录。</summary>
 	internal static readonly Dictionary<string, List<string>> ModuleIoRegistry = new Dictionary<string, List<string>>();
 

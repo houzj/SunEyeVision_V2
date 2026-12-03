@@ -78,6 +78,11 @@ internal static class SevSolutionFileStore
 		{
 			file.Procedures.Add(Capture(module));
 		}
+		WriteFile(file, path);
+	}
+
+	private static void WriteFile(SolutionFile file, string path)
+	{
 		string json = JsonSerializer.Serialize(file, JsonOptions);
 		string directory = Path.GetDirectoryName(path);
 		if (!string.IsNullOrEmpty(directory) && !Directory.Exists(directory))
@@ -102,6 +107,25 @@ internal static class SevSolutionFileStore
 			File.Delete(path);
 		}
 		File.Move(temp, path);
+	}
+
+	/// <summary>
+	/// 子集导出：只捕获给定模块（含其子模块）写出同一容器格式。
+	/// 原件由服务端按流程/组切包；本产品没有服务端，用同一 solution.json 容器承载子集，
+	/// 导出文件可被本产品读回（不保证与原厂包互通）。
+	/// </summary>
+	public static void SaveSubset(IEnumerable<SevModule> modules, string path)
+	{
+		SolutionFile file = new SolutionFile
+		{
+			SchemaVersion = SchemaVersion,
+			SavedAt = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss")
+		};
+		foreach (SevModule module in modules)
+		{
+			file.Procedures.Add(Capture(module));
+		}
+		WriteFile(file, path);
 	}
 
 	/// <summary>读方案文件并重建对象图。文件不是本产品格式时返回 false，不修改现有对象图。</summary>

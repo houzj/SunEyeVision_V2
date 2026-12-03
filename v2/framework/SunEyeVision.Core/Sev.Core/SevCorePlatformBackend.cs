@@ -284,10 +284,33 @@ internal sealed class SevCorePlatformBackend : ISevPlatformHostBackend
 		return true;
 	}
 
+	/// <summary>导出流程（含子模块）到方案容器格式；原厂由服务端按流程切包，本产品导出子集。</summary>
+	public bool TryExportProcess(uint processId, string path)
+	{
+		SevModule module = FindModule(processId);
+		if (module == null || string.IsNullOrEmpty(path))
+		{
+			return false;
+		}
+		SevSolutionFileStore.SaveSubset(new[] { module }, path);
+		return true;
+	}
+
+	/// <summary>导出组模块（含子模块）。</summary>
+	public bool TryExportGroupModule(uint groupId, string path)
+	{
+		SevModule module = FindModule(groupId);
+		if (module == null || string.IsNullOrEmpty(path))
+		{
+			return false;
+		}
+		SevSolutionFileStore.SaveSubset(new[] { module }, path);
+		return true;
+	}
+
 	/// <summary>流程可重入（运行策略页）。原厂存在服务端，本产品挂在方案对象图上。</summary>
 	public bool TryGetProcedureReentrant(out bool enable, out uint num)
-	{
-		SevSolution solution = SevSolution.Instance;
+	{		SevSolution solution = SevSolution.Instance;
 		if (solution == null)
 		{
 			enable = false;

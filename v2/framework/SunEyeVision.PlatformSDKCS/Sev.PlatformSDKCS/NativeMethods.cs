@@ -567,13 +567,25 @@ internal static class NativeMethods
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
 	public static int IMVS_ExportGroupModule(IntPtr handle, uint nGroupId, uint nGroupLevel, [MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "SunEyeVision.PlatformSDKCS.UTF8Marshaler")] string strPath, string strPassword)
 	{
-		throw new NotImplementedException("原生入口 IMVS_ExportGroupModule 尚未托管实现");
+		// 原厂由服务端按组切包；本产品导出该组子集到方案容器格式（不保证与原厂包互通）。
+		ISevPlatformHostBackend backend = SevPlatformHostBackend.Current;
+		if (backend != null && backend.TryExportGroupModule(nGroupId, strPath))
+		{
+			return SevPlatformHost.Ok;
+		}
+		throw new NotSupportedException("导出组模块失败：没有可用的对象图后端或组不存在");
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
 	public static int IMVS_SyncExportGroupModule(IntPtr handle, uint nGroupId, uint nGroupLevel, [MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "SunEyeVision.PlatformSDKCS.UTF8Marshaler")] string strPath, string strPassword)
 	{
-		throw new NotImplementedException("原生入口 IMVS_SyncExportGroupModule 尚未托管实现");
+		// 同步导出与异步导出口径一致：本产品为进程内同步写出。
+		ISevPlatformHostBackend backend = SevPlatformHostBackend.Current;
+		if (backend != null && backend.TryExportGroupModule(nGroupId, strPath))
+		{
+			return SevPlatformHost.Ok;
+		}
+		throw new NotSupportedException("导出组模块失败：没有可用的对象图后端或组不存在");
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
@@ -639,7 +651,13 @@ internal static class NativeMethods
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
 	public static int IMVS_ExportProcess(IntPtr handle, uint nProcessId, [MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "SunEyeVision.PlatformSDKCS.UTF8Marshaler")] string strPath, string strPassword)
 	{
-		throw new NotImplementedException("原生入口 IMVS_ExportProcess 尚未托管实现");
+		// 原厂由服务端导出一个流程的包；本产品把该流程（含子模块）写成方案容器格式的子集。
+		ISevPlatformHostBackend backend = SevPlatformHostBackend.Current;
+		if (backend != null && backend.TryExportProcess(nProcessId, strPath))
+		{
+			return SevPlatformHost.Ok;
+		}
+		throw new NotSupportedException("导出流程失败：没有可用的对象图后端或流程不存在");
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。

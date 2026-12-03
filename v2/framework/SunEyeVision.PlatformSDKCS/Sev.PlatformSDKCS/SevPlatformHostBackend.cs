@@ -112,6 +112,12 @@ public interface ISevPlatformHostBackend
 	/// <summary>写方案修改标记（1=有未保存修改，0=已保存/已加载后再清零）。</summary>
 	bool SetSolModify(uint state);
 
+	/// <summary>导出指定流程（含子模块）到文件；由内核按方案容器格式写出。</summary>
+	bool TryExportProcess(uint processId, string path);
+
+	/// <summary>导出指定组模块（含子模块）到文件。</summary>
+	bool TryExportGroupModule(uint groupId, string path);
+
 	/// <summary>读流程可重入开关与次数（运行策略页）。</summary>
 	bool TryGetProcedureReentrant(out bool enable, out uint num);
 

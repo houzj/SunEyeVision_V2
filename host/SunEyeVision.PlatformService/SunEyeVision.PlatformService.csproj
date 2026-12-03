@@ -48,4 +48,23 @@
     <MakeDir Directories="$(OutDir)Module(sp)\x64" />
   </Target>
 
+  <!--
+  工具模块目录：引擎按原厂布局解析模块目录（<cwd>\Module(sp)\x64\&lt;分类&gt;\&lt;模块名&gt;，
+  见 SevModule.cs:793-812），目录内需 AlgorithmTab/Algorithm/Display 等声明。
+  本产品的工具包由各工具工程部署到宿主输出 Modules\ 下，这里按同一份产物复制成原厂目录结构。
+  源不存在时跳过（独立构建早于宿主构建的情况），运行期由部署步骤保证。
+  -->
+  <PropertyGroup>
+    <HostDeployModules>$(MSBuildThisFileDirectory)..\..\artifacts\Release\SunEyeVision.Host\Modules</HostDeployModules>
+  </PropertyGroup>
+
+  <Target Name="CopyToolModulesToModuleSp" AfterTargets="Build" Condition="Exists('$(HostDeployModules)')">
+    <ItemGroup>
+      <_ToolModuleFiles Include="$(HostDeployModules)\**\*.*" />
+    </ItemGroup>
+    <Copy SourceFiles="@(_ToolModuleFiles)"
+          DestinationFiles="@(_ToolModuleFiles->'$(OutDir)Module(sp)\x64\%(RecursiveDir)%(Filename)%(Extension)')"
+          SkipUnchangedFiles="true" />
+  </Target>
+
 </Project>

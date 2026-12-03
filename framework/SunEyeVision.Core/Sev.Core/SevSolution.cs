@@ -3400,7 +3400,17 @@ public class SevSolution : SevModuleSet, ISevSolution, IChildren, IZoomIndex, IS
 		{
 			throw new TypeLoadException("找不到工具类型：" + typeFullName);
 		}
-		object instance = ActivatorWrap.CreateInstance(type, new object[] { info });
+		// 工具模块构造函数是 (object param, string typeName = null)：反射按 1 参绑定不会自动补可选参数，
+		// 直接按 2 参构造；只提供 1 参构造的类型再退回 1 参。
+		object instance;
+		try
+		{
+			instance = Activator.CreateInstance(type, new object[] { info, null });
+		}
+		catch (MissingMethodException)
+		{
+			instance = Activator.CreateInstance(type, new object[] { info });
+		}
 		if (instance is not SevModule module)
 		{
 			return null;

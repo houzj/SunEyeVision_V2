@@ -118,7 +118,7 @@ internal static class EngineCommands
 		}
 		catch (Exception ex)
 		{
-			return Error(PlatformCommand.NotSupported, "建模块异常：" + ex.Message);
+			return Error(PlatformCommand.NotSupported, "建模块异常：" + ex.Message + " | " + ex.StackTrace);
 		}
 	}
 

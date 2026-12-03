@@ -11,7 +11,7 @@ namespace SunEyeVision.PlatformService;
 /// 参数从 <see cref="PlatformRequest.Body"/> 取，结果写入 <see cref="PlatformResponse.Body"/>。
 /// 未接入的命令由 <see cref="PlatformServer.Dispatch"/> 明确返回 0xE0000007，不做静默成功。
 /// </summary>
-internal static class EngineCommands
+internal static partial class EngineCommands
 {
 	public static void Register(PlatformServer server)
 	{
@@ -34,6 +34,7 @@ internal static class EngineCommands
 		server.Register("Disconnect", Disconnect);
 		server.Register("CheckModuleSet", CheckModuleSet);
 		server.Register("GetSolutionVersion", GetSolutionVersion);
+		RegisterExtra(server);
 		server.Register("ExportMultiModuleData", ExportMultiModuleData);
 		server.Register("ImportMultiModuleData", ImportMultiModuleData);
 	}

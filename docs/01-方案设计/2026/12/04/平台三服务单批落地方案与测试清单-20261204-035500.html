@@ -77,5 +77,49 @@ code{background:#f4f4f4;padding:1px 4px;border-radius:3px;font-size:12px}
 <li>文档索引、主题台账、对照表、任务卡四处数字一致；</li>
 <li>8 条人工项单独列出，交由用户实机确认，不混入“已完成”。</li>
 </ul>
+
+<h2>6 执行结果回填（2026-12-04 更新）</h2>
+<table>
+<tr><th>阶段</th><th>状态</th><th>证据</th></tr>
+<tr><td>S1 命令补齐</td><td><b>36 / 40 已接处理器</b>；4 条明确不支持（AddRelatedModule、ResetRelatedModule、AddLoop、GetBinaryDataLen）</td><td>两批命令实测；对照表第 1/2 节</td></tr>
+<tr><td>S2 客户端转发</td><td>3 / 85（TryExecuteProcedure、TryGet/SetProcedureWaitTime）；其余显式抛异常</td><td>backend 自检 4/4</td></tr>
+<tr><td>S3 解决方案接入</td><td><b>完成</b>：5 个工程入 /Host/ 分区</td><td>全量构建 0 错误</td></tr>
+<tr><td>S4 测试套件</td><td><b>44 / 71 自动化</b>（7 套自检）</td><td>见下表</td></tr>
+<tr><td>S5 双进程对照</td><td>两进程链路通、重连验证通过；缺“同方案两边结果一致”</td><td>selftest / reconnect</td></tr>
+<tr><td>S6 收口</td><td>进行中（本节）</td><td>—</td></tr>
+</table>
+
+<h3>6.1 已有自检清单（可重复执行）</h3>
+<table>
+<tr><th>入口</th><th>覆盖</th><th>条数</th><th>最近结果</th></tr>
+<tr><td><code>SunEyeVision.PlatformClient.exe selftest</code></td><td>建流程→建模块→连线→设参→执行→查结果→收推送→删流程</td><td>11</td><td>ALL PASS</td></tr>
+<tr><td><code>... suite</code></td><td>批量流程、改名、批量连线、导出/导入、集合校验、连续执行、清空模块</td><td>10</td><td>ALL PASS</td></tr>
+<tr><td><code>... protocol</code></td><td>编号守卫、未知命令拒绝、并发双连接</td><td>6</td><td>ALL PASS</td></tr>
+<tr><td><code>... regression</code></td><td>旧明文方案、版本查询、删流程递归清理、导出导入保名</td><td>4</td><td>ALL PASS</td></tr>
+<tr><td><code>... reconnect</code></td><td>断开重连后模块与历史结果仍在</td><td>2</td><td>ALL PASS</td></tr>
+<tr><td><code>utilities/Test-LogService.ps1</code></td><td>UDP 落盘、级别过滤、轮转、配置缺失、端口占用</td><td>6</td><td>ALL PASS</td></tr>
+<tr><td><code>utilities/Test-Watchdog.ps1</code></td><td>单实例、启动日志（另 4 项人工清单）</td><td>3</td><td>ALL PASS</td></tr>
+</table>
+
+<h3>6.2 测试过程中发现并修复的真实缺陷</h3>
+<table>
+<tr><th>缺陷</th><th>影响</th><th>修复</th></tr>
+<tr><td>旧方案是明文 JSON，读取器只认 ZIP</td><td>旧方案打不开（此前打开旧方案空引用同源）</td><td>按文件头双格式读取</td></tr>
+<tr><td>模块端口声明根节点是 ParamRoot，解析只取 Root.Element("Categorys")</td><td>模块零端口、连线全部失败</td><td>三级查找（根/子/后代）</td></tr>
+<tr><td>服务端只部署 Module(sp)，引擎实际解析 Modules</td><td>模块目录找不到 → 零端口</td><td>两套布局都部署</td></tr>
+<tr><td>结果通知先判空返回</td><td>推送永不触发且无日志</td><td>两路各自判空</td></tr>
+<tr><td>删模块/删流程释放时对导入模块抛空引用</td><td>清空模块命令崩溃</td><td>先摘除后释放，失败记日志</td></tr>
+<tr><td>服务不存在时 ServiceController.Status 抛 Win32Exception</td><td>看护程序启动即崩（0xE0434352）</td><td>补捕获返回“未安装”</td></tr>
+<tr><td>激活失败时 ActivatorWrap 把异常转成空引用</td><td>看不到真实原因（构造签名不匹配）</td><td>按两参构造实例化工具模块</td></tr>
+</table>
+
+<h3>6.3 未完成（如实列出，不计入通过）</h3>
+<ul>
+<li>A/B 组剩余 30 条（36 条命令的正例/反例尚未全部自动化）；</li>
+<li>F 组 4 条桌面项（托盘状态、服务状态、退出停主程序、接管拉起）；</li>
+<li>H 组“同方案单进程 vs 两进程结果一致”比对；</li>
+<li>S2 剩余 82 个后端方法转发（多数无对应命令，需按 IMVS 入口重新定义命令）；</li>
+<li>4 条明确不支持的命令（关联模块/循环/二进制长度）。</li>
+</ul>
 </body>
 </html>

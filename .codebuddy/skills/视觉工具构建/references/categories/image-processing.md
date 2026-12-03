@@ -28,11 +28,7 @@ C:\Program Files\VisionMaster4.4.0\Applications\Module(sp)\x64\ImageProcessing\I
 
 ## 4 陷阱
 
-| 症状 | 根因 | 查法 |
-|---|---|---|
-| 参数页没有"检测区"组 | 声明里有 `ROISelecter` 但参数页没对应分组链接 | 查 `AlgorithmTab.xml` 的 `GroupLinkItem` 与 `Modules/Group.xml` |
-| 阈值改了算法不生效 | 参数名与 `Algorithm.xml` 不一致，或代码另写默认值 | 核对 `Params["名"]` |
-| 输出与下游类型不匹配 | 端口叶子类型未按 `<模块>.xml` | 核对端口声明 |
+跨类已知坑见 `08-pitfalls.md`（A 段证据与声明、B 段构建）。本节只记**本类实测**的新坑，未实施前为空。
 
 ## 5 同类工具（22）
 

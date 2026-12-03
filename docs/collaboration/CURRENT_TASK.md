@@ -4,7 +4,8 @@
 
 - 基线 `7318b509c`；两线各自分支，**每条分支构建通过即交付，不自行启动程序**（实机验收由用户统一安排）
 - 本线范围：`tools/**`、`modules/**`、`controls/SunEyeVision.FeatureMatchUI/**`、`utilities/migrate/**`、`.codebuddy/skills/视觉工具构建/**`；另一线范围：`host/SunEyeVision.Host/AppMainWindow/**`、`host/SunEyeVision.HostShell/Main.AppMainWindow/**`、`host/SunEyeVision.Host/resources/ToolBar/**`
-- 技能《视觉工具构建》已按当前实现全量重写（旧 `ToolDebugControlBase`/`ParamValue<T>`/`src/Plugin.Wpf` 契约 7 份参考删除）：新增事实源 `references/00-tool-anatomy.md`（五件套 + 真实契约带行号）、通用参考 01–06、分类卡 `references/categories/`（7 类）、自我迭代协议 `09-evolution.md`、代码模板 `templates/`
+- 技能《视觉工具构建》已按当前实现全量重写（旧 `ToolDebugControlBase`/`ParamValue<T>`/`src/Plugin.Wpf` 契约 7 份参考删除）：新增事实源 `references/00-tool-anatomy.md`（五件套 + 真实契约带行号）、通用参考 01–06、**07 框架共享能力地图**（执行/端口/参数/ROI/持久化/重做/日志/错误码/多语言 + 实现状态）、**08 错误台账**（证据/构建/执行/算法/协作五段，症状→根因→一次性查法）、分类卡 `references/categories/`（7 类）、自我迭代协议 `09-evolution.md`（含成熟度指标）、代码模板 `templates/`
+- 验收改为四级：**L0 开工前预检**（错误台账 + L0 清单 + 框架能力）→ L1 构建（分支闭口）→ L2 静态一致性 → L3 用户统一安排的实机；同一坑第二次出现固化为检查项，第三次改为脚本/硬门槛
 - 代表工具顺序：二值化 → 直线查找 → 线-线测量 → Blob 分析 → 颜色抽取 → 图像分割；匹配类以已落地的轮廓匹配为样板
 - 未验证：技能为静态取证（原厂模块目录 + 当前代码），L3 实机未做；分类卡"待回填"项随代表工具迁移补齐
 

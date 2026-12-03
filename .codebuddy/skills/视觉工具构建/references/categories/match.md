@@ -34,15 +34,17 @@
 5. 训练窗（模板配置）走 `controls/SunEyeVision.FeatureMatchUI`，引擎接缝 `FeatureMatchModelEngine`
    （原厂用 `Module(sp)\x64\.CommonControl\PatCreateCSharp.dll`，**不得**作为发布依赖）。
 
-## 4 陷阱（都踩过）
+## 4 陷阱
 
-| 症状 | 根因 | 查法 |
-|---|---|---|
-| 参数页整页打不开（`0xE0000001`） | 界面声明里才有、`Algorithm.xml` 没有的参数未建 | `SevModuleDeclaration.cs:80` 的声明补齐；缺就补 `OnModuleCreated` |
-| 屏蔽区控件显示"读取失败" | 只写 ROI 没写 `ExternRoiType` 空头 | 必须写 `[0][0]` 2 字节 |
-| 反编译面板栈溢出（`0xC00000FD`） | `OnApplyTemplate`/`BeforSaveBaseNode` 被反编译成自调用 | 改 `base.` 调用 |
-| 面板空白 | 新程序集缺 `[assembly: ThemeInfo(None, SourceAssembly)]` | 加特性 |
-| 结果图不显示 | `Display.xml` 的 `Mapping` 与输出叶子名不一致 | 逐个核对 `Mapping` |
+跨类通用坑已统一收在 `08-pitfalls.md`，本工具踩过的对应编号：
+
+- 参数页整页打不开 → `08 A1`（界面声明参数未建）
+- 屏蔽区"读取失败" → `08 A2`（缺 `ExternRoiType` 2 字节头）
+- 反编译自调用栈溢出 → `08 B1`
+- 面板空白（缺 `ThemeInfo`）→ `08 B2`
+- 结果图不显示（`Mapping` 不符）→ `08 A4`
+
+本类特有坑：暂无（后续实测再入 `08`，卡内只留编号）。
 
 ## 5 同类工具与差异项
 

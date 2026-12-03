@@ -2,6 +2,7 @@
 
 > 锚点：仓库根 `7318b509c`（`v2/` 已提升为产品根目录）。
 > 本文只写**当前树里能 grep 到**的东西。任何一条断言都能在文末「自查命令」复现。
+> 配套：`07-framework-capabilities.md`（框架能给什么）、`08-pitfalls.md`（哪些坑已经踩过）。
 > 旧技能里 `ToolDebugControlBase` / `ParamValue<T>` / `NativeStandardBasicPage` / `src/Plugin.Wpf` 三件套，
 > 在当前树**已不存在**，禁止再按那套写工具。
 

@@ -110,5 +110,30 @@ code{background:#f3f5f7;padding:1px 4px;border-radius:3px;font-size:12px}
 <tr><td><code>Auto load solution execute state[%d]</code>：0 不运行 / 1 单次 / 2 连续</td><td>方案自动加载后的执行状态枚举</td></tr>
 <tr><td><code>CProcessCtrlModuForSp::ContinueExecuteStart</code></td><td>模块级连续执行入口，与流程级 <code>ContinueExecuteStart</code> 分离</td></tr>
 </table>
+
+<h2>7 动态执行取证（原厂实机 + Frida，2026-12-03）</h2>
+<p>对象：原厂 `钩子测试.sol`（图像源 → 轮廓匹配 → 4 路分支：Blob×2、条件分支、组合模块；组内 8Blob → 9条件检测 → 10/11Blob）。
+挂点：106 个原生模块 DLL 的 <code>C*Modu::Process</code> 导出。同一方案执行 3 次，结果一致。</p>
+<table>
+<tr><th>时间戳（第 1 次）</th><th>线程</th><th>模块</th><th>说明</th></tr>
+<tr><td>47.559</td><td>30228</td><td>ImageSourceModule</td><td>上游串行</td></tr>
+<tr><td>47.565</td><td>30228</td><td>IMVSContourMatchModu</td><td>上游串行</td></tr>
+<tr><td>47.569</td><td>30228</td><td>IMVSBlobFindModu（实例 A）</td><td rowspan="5"><b>5 个 Blob 实例在同一毫秒、5 个不同线程并发</b>（分支并行）</td></tr>
+<tr><td>47.569</td><td>30148</td><td>IMVSBlobFindModu（实例 B）</td></tr>
+<tr><td>47.569</td><td>12960</td><td>IMVSBlobFindModu（实例 C）</td></tr>
+<tr><td>47.570</td><td>22800</td><td>IMVSBlobFindModu（实例 D）</td></tr>
+<tr><td>47.570</td><td>352</td><td>IMVSBlobFindModu（实例 E）</td></tr>
+<tr><td>47.576</td><td>352</td><td>IMVSBlobFindModu（组内实例）</td><td>组合模块子模块随后执行</td></tr>
+<tr><td>47.576</td><td>12960</td><td>IMVSBlobFindModu（组内实例）</td><td>同上</td></tr>
+</table>
+<p><b>已证实</b>：</p>
+<ol>
+<li>上游依赖串行（图像源先于轮廓匹配）。</li>
+<li><b>独立分支并行执行</b>：5 个 Blob 实例同一毫秒在 5 个线程启动；不是串行拓扑序。</li>
+<li>组模块内部模块在其后执行，且跨线程。</li>
+<li>三次执行序列与线程分配基本一致 → 调度确定性较高。</li>
+</ol>
+<p><b>未取到</b>：逻辑模块（<code>IfBranchModule</code>/<code>IfModule</code>/<code>BranchModule_STD</code>）导出只有 <code>CreateModule</code>/<code>DestroyModule</code>，
+其执行入口在对象虚表里，未单独打点；分支判定依据需另行取证。子程序场景、NG 传播、连续运行间隔尚未实测。</p>
 </body>
 </html>

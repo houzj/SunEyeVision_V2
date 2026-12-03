@@ -19,6 +19,10 @@ internal static class Program
 		string host = args.Length > 1 ? args[1] : "127.0.0.1";
 		int port = args.Length > 2 && int.TryParse(args[2], out int parsed) ? parsed : 6556;
 		using PlatformClient client = new PlatformClient(host, port);
+		if (args.Length > 0 && args[0] == "determinism")
+		{
+			return RunDeterminism(client);
+		}
 		if (args.Length > 0 && args[0] == "negative")
 		{
 			return RunNegative(client);
@@ -133,6 +137,77 @@ internal static class Program
 			}
 		}
 
+		Console.WriteLine(_failed == 0 ? "ALL PASS" : "FAILED=" + _failed);
+		return _failed == 0 ? 0 : 2;
+	}
+
+	/// <summary>
+	/// 确定性自检（S5 前置）：同一流程连续执行两次，两次结果的结构必须一致
+	/// （参数名集合相同、条数递增），运行值允许不同（含真实耗时）。
+	/// </summary>
+	private static int RunDeterminism(PlatformClient client)
+	{
+		uint procedureId = ReadUInt(Send(client, "AddOneProcedure", new { procedureName = "Determinism" }), "procedureId");
+		uint sourceId = 0u;
+		try
+		{
+			JsonElement modules = Send(client, "AddModuleList", new
+			{
+				procedureId,
+				items = new object[]
+				{
+					new { moduleName = "ImageSource", moduleTypeFullName = "SunEyeVision.Tool.ImageSource.ImageSourceModule" },
+					new { moduleName = "ImageBinarization", moduleTypeFullName = "SunEyeVision.Tool.ImageBinarization.ImageBinarizationModule" }
+				}
+			});
+			JsonElement[] created = new JsonElement[2];
+			int index = 0;
+			foreach (JsonElement item in modules.GetProperty("items").EnumerateArray())
+			{
+				created[index++] = item;
+			}
+			sourceId = created[0].GetProperty("moduleId").GetUInt32();
+			uint binarizationId = created[1].GetProperty("moduleId").GetUInt32();
+			Send(client, "Connect", new { srcModuleId = sourceId, srcPortName = "ImageData", dstModuleId = binarizationId, dstPortName = "InputImage" });
+
+			Send(client, "ExecuteOnce", new { procedureId });
+			Send(client, "ExecuteOnce", new { procedureId });
+
+			JsonElement result = Send(client, "QueryModuleHistoryResult", new
+			{
+				moduleId = sourceId,
+				executeCount = 0,
+				index = 0,
+				requestNum = 10
+			});
+			int total = ReadInt(result, "totalNum");
+			Check(total >= 2, "连续执行两次产生两条历史结果（totalNum=" + total + "）");
+
+			string[] first = null;
+			string[] second = null;
+			int order = 0;
+			foreach (JsonElement record in result.GetProperty("items").EnumerateArray())
+			{
+				List<string> names = new List<string>();
+				foreach (JsonElement value in record.GetProperty("values").EnumerateArray())
+				{
+					names.Add(value.GetProperty("name").GetString());
+				}
+				if (order == 0) { first = names.ToArray(); }
+				else if (order == 1) { second = names.ToArray(); }
+				order++;
+			}
+			Check(first != null && second != null && first.Length == second.Length && first.Length > 0,
+				"两次结果参数条数一致（" + (first?.Length ?? 0) + " vs " + (second?.Length ?? 0) + "）");
+			bool sameNames = first != null && second != null
+				&& first.Length == second.Length
+				&& System.Linq.Enumerable.SequenceEqual(first, second);
+			Check(sameNames, "两次结果参数名与顺序一致");
+		}
+		finally
+		{
+			Send(client, "DeleteProcedure", new { procedureId });
+		}
 		Console.WriteLine(_failed == 0 ? "ALL PASS" : "FAILED=" + _failed);
 		return _failed == 0 ? 0 : 2;
 	}

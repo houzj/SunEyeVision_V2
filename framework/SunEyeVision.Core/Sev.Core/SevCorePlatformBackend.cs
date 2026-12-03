@@ -263,6 +263,22 @@ internal sealed class SevCorePlatformBackend : ISevPlatformHostBackend
 		return true;
 	}
 
+	/// <summary>某对象的全部界面参数（原厂 IMVS_GetUIParamValueByObject）。</summary>
+	public IList<KeyValuePair<string, byte[]>> GetUiParams(uint objectId)
+	{
+		SevSolution solution = SevSolution.Instance;
+		if (solution?.AllModules == null || !solution.AllModules.TryGetValue(objectId, out SevModule module) || module == null)
+		{
+			return null;
+		}
+		List<KeyValuePair<string, byte[]>> list = new List<KeyValuePair<string, byte[]>>();
+		foreach (KeyValuePair<string, byte[]> pair in module.UIParams)
+		{
+			list.Add(pair);
+		}
+		return list;
+	}
+
 	public bool TryFillExecutableProcessList(IntPtr buffer)
 	{
 		SevSolution solution = SevSolution.Instance;

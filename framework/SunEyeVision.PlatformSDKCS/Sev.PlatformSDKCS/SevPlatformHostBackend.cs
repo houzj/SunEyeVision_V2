@@ -88,6 +88,12 @@ public interface ISevPlatformHostBackend
 	/// <summary>写流程 NG 停止动作（原厂 <c>IMVS_SetProcRunParam</c>）。</summary>
 	bool TrySetProcStopOnNg(uint processId, uint stopAction);
 
+	/// <summary>
+	/// 取某对象的全部界面参数（原厂 <c>IMVS_GetUIParamValueByObject</c>）。
+	/// 返回 null 表示对象图里没有该对象；空列表表示该对象没有界面参数。
+	/// </summary>
+	IList<KeyValuePair<string, byte[]>> GetUiParams(uint objectId);
+
 	/// <summary>填充对象的第一层节点树（IMVS_NODE_TREE_INFO）。</summary>
 	bool TryFillFirstLayerTree(uint objectId, uint objectType, IntPtr buffer);
 

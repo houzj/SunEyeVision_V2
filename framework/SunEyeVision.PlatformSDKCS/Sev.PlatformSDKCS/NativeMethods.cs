@@ -845,7 +845,8 @@ internal static class NativeMethods
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
 	public static int IMVS_GetUIParamValueByObject(IntPtr handle, uint nObjectID, ref IntPtr pUIObjParamInfoList)
 	{
-		throw new NotImplementedException("原生入口 IMVS_GetUIParamValueByObject 尚未托管实现");
+		// 返回 IMVS_UI_OBJECT_PARAM_INFO_LIST_Ex，整块分配，调用方按顶层指针释放一次即可。
+		return SevPlatformHost.GetUIParamValueByObject(nObjectID, ref pUIObjParamInfoList);
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。

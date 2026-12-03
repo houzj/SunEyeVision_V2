@@ -957,6 +957,66 @@ internal static class SevPlatformHost
 		return backend.TryFillModuleStateList(ids, pstModuStateInfo) ? Ok : ParamNotExist;
 	}
 
+	/// <summary>
+	/// 取某对象的全部界面参数（原厂 <c>IMVS_GetUIParamValueByObject</c>）。
+	/// 整块分配：header + 项数组 + 数据区在同一块里，调用方只需按顶层指针释放一次。
+	/// </summary>
+	internal static int GetUIParamValueByObject(uint objectId, ref IntPtr paramInfoList)
+	{
+		paramInfoList = IntPtr.Zero;
+		ISevPlatformHostBackend backend = SevPlatformHostBackend.Current;
+		if (backend == null)
+		{
+			return Retryable;
+		}
+		IList<KeyValuePair<string, byte[]>> values = backend.GetUiParams(objectId);
+		if (values == null)
+		{
+			return ParamNotExist;
+		}
+		int count = values.Count;
+		int headerSize = Marshal.SizeOf<ImvsSdkDefine.IMVS_UI_OBJECT_PARAM_INFO_LIST_Ex>();
+		int itemSize = Marshal.SizeOf<ImvsSdkDefine.IMVS_UI_OBJECT_PARAM_INFO_Ex>();
+		int dataTotal = 0;
+		for (int i = 0; i < count; i++)
+		{
+			dataTotal += values[i].Value?.Length ?? 0;
+		}
+		int blockSize = headerSize + itemSize * count + dataTotal;
+		IntPtr block = Marshal.AllocHGlobal(Math.Max(blockSize, 1));
+		IntPtr itemPtr = IntPtr.Add(block, headerSize);
+		IntPtr dataPtr = IntPtr.Add(itemPtr, itemSize * count);
+		int dataOffset = 0;
+		for (int i = 0; i < count; i++)
+		{
+			byte[] value = values[i].Value ?? Array.Empty<byte>();
+			if (value.Length > 0)
+			{
+				Marshal.Copy(value, 0, IntPtr.Add(dataPtr, dataOffset), value.Length);
+			}
+			ImvsSdkDefine.IMVS_UI_OBJECT_PARAM_INFO_Ex item = new ImvsSdkDefine.IMVS_UI_OBJECT_PARAM_INFO_Ex
+			{
+				strParamName = Fill(values[i].Key ?? string.Empty, 128),
+				pData = value.Length > 0 ? IntPtr.Add(dataPtr, dataOffset) : IntPtr.Zero,
+				nDataLen = (uint)value.Length
+			};
+			Marshal.StructureToPtr(item, IntPtr.Add(itemPtr, i * itemSize), false);
+			dataOffset += value.Length;
+		}
+		ImvsSdkDefine.IMVS_UI_OBJECT_PARAM_INFO_LIST_Ex header =
+			new ImvsSdkDefine.IMVS_UI_OBJECT_PARAM_INFO_LIST_Ex
+			{
+				nParamNum = count,
+				nReserved = new uint[4]
+			};
+		Marshal.StructureToPtr(header, block, false);
+		int offset = Marshal.OffsetOf(
+			typeof(ImvsSdkDefine.IMVS_UI_OBJECT_PARAM_INFO_LIST_Ex), "pUIObjParamInfo").ToInt32();
+		Marshal.WriteIntPtr(block, offset, itemPtr);
+		paramInfoList = block;
+		return Ok;
+	}
+
 	/// <summary>模块执行延时（毫秒）。原厂由服务端保存并在调度时使用；本产品进程内调度，仅记录。</summary>
 	internal static uint ExecuteDelayTime { get; private set; }
 

@@ -456,6 +456,7 @@ public class ModuleDisplayDecorator : DecoratorBase, IDecorate, IDisposable
 			ImageViewItem imageViewItem = (IsDoubleImageMode ? SelectedInputImage : SelectedImage);
 			if (imageViewItem == null)
 			{
+				LogRoiDiag("selected-null");
 				return false;
 			}
 			if ((SevModule.Params as IData).Data is AlgorithmTabRoot algorithmTabRoot)
@@ -463,6 +464,7 @@ public class ModuleDisplayDecorator : DecoratorBase, IDecorate, IDisposable
 				bool flag = CheckStatus(algorithmTabRoot);
 				if (!flag)
 				{
+					LogRoiDiag("check-status-false");
 					return flag;
 				}
 				if (algorithmTabRoot.GetItem((NameValueItem p) => p is AddList_EdgeInspGroup)?.FirstOrDefault() is AddList_EdgeInspGroup { CurItem: not null } addList_EdgeInspGroup)
@@ -470,6 +472,7 @@ public class ModuleDisplayDecorator : DecoratorBase, IDecorate, IDisposable
 					flag = CheckStatus(addList_EdgeInspGroup.CurItem.info.AlgorithmRoot);
 					if (!flag)
 					{
+						LogRoiDiag("check-status-group-false");
 						return flag;
 					}
 				}
@@ -479,9 +482,29 @@ public class ModuleDisplayDecorator : DecoratorBase, IDecorate, IDisposable
 			IDecoratorAddition mosuleDecoratorAddition = MosuleDecoratorAddition;
 			if (mosuleDecoratorAddition != null && mosuleDecoratorAddition.IsCanDrawROIOut(sevIO, sevIO.Root, ImageInputs, out returnVal))
 			{
+				LogRoiDiag("addition=" + returnVal);
 				return returnVal;
 			}
-			return ImageInputs.Contains(sevIO.FullName);
+			bool contained = ImageInputs.Contains(sevIO.FullName);
+			LogRoiDiag("contains=" + contained);
+			return contained;
+		}
+	}
+
+	// 【ROI诊断·临时】定位 B-001，取证后删除（不改判定逻辑）
+	private void LogRoiDiag(string reason)
+	{
+		try
+		{
+			ImageViewItem selected = SelectedImage;
+			ImageViewItem selectedIn = SelectedInputImage;
+			string selectedName = (selected?.DisplayValue as SevIO)?.FullName ?? (selected?.DisplayValue == null ? "null" : selected.DisplayValue.GetType().Name);
+			string selectedInName = (selectedIn?.DisplayValue as SevIO)?.FullName ?? (selectedIn?.DisplayValue == null ? "null" : selectedIn.DisplayValue.GetType().Name);
+			LogHelper.Info($"【ROI诊断】reason={reason}; double={IsDoubleImageMode}; selected={selectedName}; selectedIn={selectedInName}; inputs=[{string.Join("|", ImageInputs)}]");
+		}
+		catch (Exception ex)
+		{
+			LogHelper.Error("【ROI诊断】记录失败: " + ex.Message);
 		}
 	}
 

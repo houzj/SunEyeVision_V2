@@ -2252,11 +2252,14 @@ public partial class ModuleResultView : System.Windows.Controls.UserControl, INo
 	/// </summary>
 	public void SetRoiVisible()
 	{
+		// 【ROI诊断·临时】定位 B-001，取证后删除（不改判定逻辑）
+		LogHelper.Info($"【ROI诊断】SetRoiVisible: open={IsOpenParams}; info={(m_CurrentInfo == null ? "null" : "ok")}");
 		if (IsOpenParams)
 		{
 			if (m_CurrentInfo != null)
 			{
 				bool isCanDrawROI = m_CurrentInfo.IsCanDrawROI;
+				LogHelper.Info($"【ROI诊断】SetRoiVisible: canDraw={isCanDrawROI}; double={IsShowDoubleImage}");
 				if (IsShowDoubleImage)
 				{
 					imageView.ROIVisible = false;

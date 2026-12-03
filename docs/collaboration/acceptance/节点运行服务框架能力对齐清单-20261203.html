@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>节点运行服务：框架通用能力对齐清单-20261203</title>
+<style>
+body{font-family:"Microsoft YaHei",sans-serif;max-width:1150px;margin:24px auto;line-height:1.6;color:#222}
+h1{font-size:22px;border-bottom:2px solid #d9dee5;padding-bottom:8px}
+h2{font-size:17px;margin-top:26px;color:#1f4e79}
+table{border-collapse:collapse;width:100%;margin:10px 0 18px;font-size:13px}
+th,td{border:1px solid #ccd4dd;padding:6px 8px;vertical-align:top}
+th{background:#eef3f8;text-align:left}
+code{background:#f3f5f7;padding:1px 4px;border-radius:3px;font-size:12px}
+.tag{display:inline-block;padding:1px 6px;border-radius:3px;font-size:12px}
+.ok{background:#e6f4ea;color:#1e6b34}.gap{background:#fdecea;color:#a12622}.q{background:#fff4e5;color:#8a5a00}
+.note{background:#f7f9fb;border-left:3px solid #7aa7d9;padding:10px 12px;margin:12px 0}
+</style>
+</head>
+<body>
+<h1>节点运行服务：框架通用能力对齐清单</h1>
+<p>记录时间：2026-12-03 ｜ 适用：<b>所有工具/流程</b>（框架层通用服务） ｜ 状态：取证与差距分析，未改代码</p>
+
+<div class="note">
+<b>核心结论</b>：节点运行链路的“托管侧对象模型（模块/流程/端口/回调事件）”是迁移件，原厂与本方同源；
+真正缺失的是<b>服务端执行服务</b>——原厂由 PlatformSDK 服务端调度原生模块 <code>Process</code>，本产品用 166 行的
+<code>SevExecutionEngine</code> 最小实现替代（文件头自述“只做最小闭环”“拓扑顺序尚未取证”）。<br>
+因此执行顺序、状态回调、结果广播、连续运行/停止、错误传播、图像传递都偏离原厂，进而拖累渲染/缓存/ROI。
+</div>
+
+<h2>1 原厂实现证据（托管侧）</h2>
+<table>
+<tr><th>能力</th><th>原厂入口 / 证据</th><th>机制</th></tr>
+<tr><td>单次执行</td><td><code>VmProcedure.cs:1126</code> <code>SyncExecuteOnce(ID)</code>；<code>:1190</code> <code>SyncExecuteOnceEX</code></td><td>托管层只发命令，服务端执行并回传结果</td></tr>
+<tr><td>连续执行</td><td><code>VmProcedure.cs:187</code> <code>ContinousRunStart(ID)</code></td><td>服务端按间隔循环，状态经回调上报</td></tr>
+<tr><td>流程状态回调</td><td><code>TempVmSolution.cs:18-20</code> 订阅 <code>OnWorkStatusCallBack</code>、<code>OnModuleContinousRunStatusCallBack</code></td><td>服务端推状态，托管层分发给流程/界面</td></tr>
+<tr><td>模块状态上报</td><td><code>VmProcedure.cs:529</code> <code>VmSolution_reportModuleStatusCallBack</code></td><td>模块级状态列表 → 流程 → 节点状态条</td></tr>
+<tr><td>模块结果回调</td><td><code>VmModule.cs:944</code> <code>ModuleResultCallBackArrived</code>；<code>:3758</code> 触发；<code>:1841</code> <code>SubscribeResult</code></td><td>服务端推结果 → 端口写值 → 显示订阅刷新</td></tr>
+<tr><td>端口订阅</td><td><code>VmModule.cs:1841/1873</code> 订阅/退订</td><td>结果只在被订阅时回传</td></tr>
+</table>
+
+<h2>2 本方现状与差距</h2>
+<table>
+<tr><th>#</th><th>能力</th><th>本方实现</th><th>差距/影响</th><th>判定</th></tr>
+<tr><td>1</td><td>执行调度顺序</td><td><code>SevExecutionEngine.cs</code>：按 <code>AllModules</code> 顺序执行直属模块，文件头自述“拓扑顺序尚未取证”</td><td>多输入模块、分支/并行流程顺序可能与原厂不同；结果不确定</td><td><span class="tag gap">偏离</span></td></tr>
+<tr><td>2</td><td>单次/连续执行</td><td>单次有最小实现；连续执行、停止、取消未形成服务端等价状态机</td><td>B-012「执行卡住、视图回退、蒙版」直接相关</td><td><span class="tag gap">偏离</span></td></tr>
+<tr><td>3</td><td>流程/模块状态回调</td><td>迁移件有 <code>SevProcedure.SevSolution_reportModuleStatusCallBack</code>（<code>:531</code>）</td><td>事件通道在，但缺“服务端等价物”去按原厂节奏触发</td><td><span class="tag q">通道在、驱动缺</span></td></tr>
+<tr><td>4</td><td>模块结果回调</td><td><code>SevModule.cs:3825</code> 会触发 <code>ModuleResultCallBackArrived</code>；<code>PublishOutputValue</code> 写端口</td><td>结果发布时机/次数与执行次数、缓存交换的配合未对齐</td><td><span class="tag q">机制在、时序待对齐</span></td></tr>
+<tr><td>5</td><td>执行次数与缓存</td><td><code>SevExecutionEngine</code> 托管侧自增 <code>ExecuteCount</code></td><td><code>RenderDataCenter.BeforeExchange/Exchange</code> 依赖执行次数配对，错位会导致渲染丢帧/残留</td><td><span class="tag q">待对齐</span></td></tr>
+<tr><td>6</td><td>图像/数据传递</td><td>端口值直取（<code>Inputs[...].GetValue</code>）</td><td>原厂服务端有共享内存/订阅回传；多模块串联与图像生命周期未对齐</td><td><span class="tag gap">偏离</span></td></tr>
+<tr><td>7</td><td>错误传播</td><td>引擎捕获模块异常并中止后续</td><td>原厂失败传播/NG 上报/重试策略未取证</td><td><span class="tag q">待取证</span></td></tr>
+<tr><td>8</td><td>运行态与 UI 状态</td><td><code>IsRunning</code>/工作状态由托管侧维护</td><td>B-012 的“执行未完成/视图回退/蒙版”即此层未复位</td><td><span class="tag gap">偏离</span></td></tr>
+</table>
+
+<h2>3 批量迁移顺序（框架层）</h2>
+<table>
+<tr><th>批次</th><th>目标</th><th>关键实现</th><th>验收</th></tr>
+<tr><td><b>F1 执行调度器</b></td><td>按拓扑序执行、单次/连续/停止、执行次数、失败传播</td><td>重写 <code>SevExecutionEngine</code> 为服务端等价物：从 <code>PreModules/NextModules</code> 求 DAG、按原厂 <code>SyncExecuteOnce/ContinousRunStart</code> 语义驱动、统一 <code>ExecuteCount</code></td><td>同一方案连续执行 N 次结果稳定；停止后状态复位；成对截图</td></tr>
+<tr><td><b>F2 状态与结果回调</b></td><td>流程/模块状态、结果广播、订阅语义</td><td>在 F1 内按原厂节奏触发 <code>reportModuleStatusCallBack</code>、<code>ModuleResultCallBackArrived</code>；订阅才回传</td><td>节点状态条、结果树、历史表随执行更新；对截图</td></tr>
+<tr><td><b>F3 渲染/缓存</b></td><td>执行次数与缓存交换配对、显示对象/下拉/叠层</td><td>校正 <code>RenderDataCenter</code> 交换时机；显示对象命名（实例序号）与登记</td><td>下拉 4 项与原厂一致；执行后全屏 ROI/检测区表现一致</td></tr>
+<tr><td><b>F4 交互/ROI</b></td><td>选中/切换、打开关闭窗口、ROI 可绘制与残留</td><td>按 §框架链路对照 Q1–Q4 的机制补齐接线与状态</td><td>五组成对截图一致</td></tr>
+</table>
+
+<h2>4 取证缺口（决定 F1 能否定稿）</h2>
+<table>
+<tr><th>缺口</th><th>获取方式</th></tr>
+<tr><td>服务端实际的调度顺序与并行策略</td><td>原厂实机：多模块方案（含分支/并行/多输入）执行顺序日志；PlatformSDK 接口文档/参数</td></tr>
+<tr><td>连续执行的间隔、停止语义、异常重试</td><td>原厂实机观察 + <code>IMVS_*ContinousRun*</code> 接口签名</td></tr>
+<tr><td>结果回传与显示刷新的时序</td><td>原厂实机日志（同一方案执行前后）</td></tr>
+<tr><td>错误传播与 NG 判定</td><td><code>IMVS_MODULE_RESULT_INFO_LIST_EX_Data</code> 字段语义 + 原厂实机 NG 场景</td></tr>
+</table>
+
+<h2>5 纪律</h2>
+<ol>
+<li>执行引擎不是“逐字迁移”对象（服务端不可得），必须按 PlatformSDK 接口语义重建，并写契约测试。</li>
+<li>F1 未定稿前，不继续按现象修 ROI/显示——否则又是表层补丁。</li>
+<li>每批先用成对截图/日志做实机取证，再改代码；改完用同一组截图验收。</li>
+</ol>
+</body>
+</html>

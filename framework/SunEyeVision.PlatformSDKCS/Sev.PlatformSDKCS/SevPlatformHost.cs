@@ -41,6 +41,9 @@ internal static class SevPlatformHost
 
 	private static readonly object SyncRoot = new object();
 
+	/// <summary>模块启用开关（1=启用、0=禁用），原厂由服务端保存。</summary>
+	private static readonly Dictionary<uint, uint> ModuleEnableFlags = new Dictionary<uint, uint>();
+
 	private static readonly Dictionary<uint, string> Processes = new Dictionary<uint, string>();
 
 	private static readonly Dictionary<int, IntPtr> ErrorMessages = new Dictionary<int, IntPtr>();
@@ -433,9 +436,26 @@ internal static class SevPlatformHost
 	}
 
 	/// <summary>查询模块状态：本产品模块在进程内常驻且已加载，统一返回 1（正常）。</summary>
-	internal static int GetModuleState(ref uint moduleState)
+	internal static int GetModuleState(uint moduleId, ref uint moduleState)
 	{
-		moduleState = 1u;
+		lock (ModuleEnableFlags)
+		{
+			moduleState = ModuleEnableFlags.TryGetValue(moduleId, out uint flag) ? flag : 1u;
+		}
+		return Ok;
+	}
+
+	/// <summary>
+	/// 模块启用/禁用（原厂 IMVS_EnableModule）：<paramref name="enableFlag"/> 1=启用、0=禁用。
+	/// 原厂该状态存在服务端；本产品没有服务端，存在 seam 层，供 IsForbidden 的初始读取使用。
+	/// 只登记开关，不回写模块属性（属性 setter 会反向调用本方法，回写会递归）。
+	/// </summary>
+	internal static int EnableModule(uint moduleId, uint enableFlag)
+	{
+		lock (ModuleEnableFlags)
+		{
+			ModuleEnableFlags[moduleId] = enableFlag;
+		}
 		return Ok;
 	}
 

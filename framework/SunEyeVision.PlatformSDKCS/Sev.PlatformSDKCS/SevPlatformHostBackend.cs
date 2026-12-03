@@ -55,6 +55,12 @@ public interface ISevPlatformHostBackend
 	/// </summary>
 	bool TryFillModuleStateList(uint[] moduleIds, IntPtr buffer);
 
+	/// <summary>
+	/// 填可执行流程列表（<c>IMVS_PROCESS_INFO_LIST</c>）：原厂 <c>IMVS_GetAllExecutableProcedure</c>。
+	/// 「可执行」= 未被屏蔽（<c>IMVS_ShieldProcess</c> 的屏蔽位为 0）。
+	/// </summary>
+	bool TryFillExecutableProcessList(IntPtr buffer);
+
 	/// <summary>填充对象的第一层节点树（IMVS_NODE_TREE_INFO）。</summary>
 	bool TryFillFirstLayerTree(uint objectId, uint objectType, IntPtr buffer);
 

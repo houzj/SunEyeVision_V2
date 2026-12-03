@@ -339,7 +339,7 @@ internal static class NativeMethods
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
 	public static int IMVS_GetAllExecutableProcedure(IntPtr handle, IntPtr pstProcessInfoList)
 	{
-		throw new NotImplementedException("原生入口 IMVS_GetAllExecutableProcedure 尚未托管实现");
+		return SevPlatformHost.GetAllExecutableProcedure(pstProcessInfoList);
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。

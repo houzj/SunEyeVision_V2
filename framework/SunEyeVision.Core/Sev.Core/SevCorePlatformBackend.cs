@@ -20,6 +20,9 @@ internal sealed class SevCorePlatformBackend : ISevPlatformHostBackend
 {
 	private const int MaxNodeCount = 2064;
 
+	/// <summary>流程列表容量（原厂 IMVS_PROCESS_INFO_LIST.astProcessInfo 固定 1000）。</summary>
+	private const int MaxProcessCount = 1000;
+
 	public bool TryFillModuleList(uint processId, IntPtr buffer)
 	{
 		if (buffer == IntPtr.Zero)
@@ -131,6 +134,46 @@ internal sealed class SevCorePlatformBackend : ISevPlatformHostBackend
 		for (int i = 0; i < count; i++)
 		{
 			list.astModuleInfo[i] = MakeModuleInfo(modules[i]);
+		}
+		Marshal.StructureToPtr(list, buffer, false);
+		return true;
+	}
+
+	/// <summary>可执行流程列表（原厂 IMVS_GetAllExecutableProcedure）：未被屏蔽的流程。</summary>
+	public bool TryFillExecutableProcessList(IntPtr buffer)
+	{
+		SevSolution solution = SevSolution.Instance;
+		if (buffer == IntPtr.Zero || solution?.AllModules == null)
+		{
+			return false;
+		}
+		List<SevProcedure> procedures = new List<SevProcedure>();
+		foreach (SevModule module in solution.AllModules.Values)
+		{
+			if (module is SevProcedure procedure && !procedure.IsForbidden)
+			{
+				procedures.Add(procedure);
+			}
+		}
+		int count = Math.Min(procedures.Count, MaxProcessCount);
+		ImvsSdkDefine.IMVS_PROCESS_INFO_LIST list = new ImvsSdkDefine.IMVS_PROCESS_INFO_LIST
+		{
+			nNum = (uint)count,
+			astProcessInfo = new ImvsSdkDefine.IMVS_PROCESS_INFO[MaxProcessCount],
+			nReserved = new uint[4]
+		};
+		for (int i = 0; i < count; i++)
+		{
+			SevProcedure procedure = procedures[i];
+			list.astProcessInfo[i] = new ImvsSdkDefine.IMVS_PROCESS_INFO
+			{
+				nProcID = procedure.ID,
+				strProcName = Utf8Fix(procedure.Name ?? string.Empty, 64),
+				nModuleType = ((ISevModule)procedure).ModuleType,
+				strProcGUID = Utf8Fix(string.Empty, 256),
+				nInitErrorCode = 0,
+				nReserved = new uint[4]
+			};
 		}
 		Marshal.StructureToPtr(list, buffer, false);
 		return true;

@@ -578,6 +578,21 @@ internal static class SevPlatformHost
 		return backend.TryFillModuleListByType(moduleType, buffer) ? Ok : ParamNotExist;
 	}
 
+	/// <summary>可执行流程列表（原厂 IMVS_GetAllExecutableProcedure）。</summary>
+	internal static int GetAllExecutableProcedure(IntPtr buffer)
+	{
+		ISevPlatformHostBackend backend = SevPlatformHostBackend.Current;
+		if (backend == null)
+		{
+			return Retryable;
+		}
+		if (buffer == IntPtr.Zero)
+		{
+			return ParamNotExist;
+		}
+		return backend.TryFillExecutableProcessList(buffer) ? Ok : ParamNotExist;
+	}
+
 	/// <summary>界面参数是否存在；存在返回 <see cref="Ok"/>。</summary>
 	internal static int CheckUIParamExist(uint moduleId, string key)
 	{

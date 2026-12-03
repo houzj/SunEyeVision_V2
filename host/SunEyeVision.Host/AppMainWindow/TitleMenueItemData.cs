@@ -330,7 +330,7 @@ public class TitleMenueItemData : ItemData
 		}
 	}
 
-	protected void ExcuteMethodByName(string methodName)
+	protected void ExcuteMethodByName(string methodName, bool showError = true)
 	{
 		Type type = GetType();
 		try
@@ -340,10 +340,23 @@ public class TitleMenueItemData : ItemData
 		}
 		catch (Exception ex)
 		{
-			// 原件此处静默吞异常；标题栏命令失败时会表现为「点了没反应」且无从排查，
-			// 这里保留吞异常的对外行为，但把异常写进日志（含方法名与真实异常类型）。
+			// 原件此处静默吞异常，标题栏命令失败时表现为「点了没反应」且无从排查。
+			// 这里保留日志（方法名 + 真实异常类型），并把失败显示给用户：
+			// 统一错误出口，避免未实现的命令被静默当成执行成功。
 			Exception real = (ex is TargetInvocationException && ex.InnerException != null) ? ex.InnerException : ex;
 			LogHelper.Error($"标题栏命令执行失败: {methodName} -> {real.GetType().Name}: {real.Message}\r\n{real.StackTrace}");
+			if (!showError)
+			{
+				return;
+			}
+			if (real is SevCoreException sevException)
+			{
+				ShowMessage.ShowSevExceptionMessage(sevException);
+			}
+			else
+			{
+				SevMessageBox.Show(real.Message, MessageIcons.Error);
+			}
 		}
 	}
 
@@ -1471,6 +1484,10 @@ public class TitleMenueItemData : ItemData
 		return true;
 	}
 
+	// 全局脚本入口的占位错误码：NativeMethods.IMVS_ExecuteOnce4GlobalScript /
+	// IMVS_ContinousRunStart4GlobalScript / IMVS_StopExecute4GlobalScript 在当前阶段直接返回该码。
+	private const int GlobalScriptNotImplementedErrorCode = -536870657;
+
 	public static void SigRun()
 	{
 		try
@@ -1485,6 +1502,11 @@ public class TitleMenueItemData : ItemData
 		{
 			if (ex is SevCoreException ex2)
 			{
+				if (ex2.errorCode == GlobalScriptNotImplementedErrorCode)
+				{
+					SevMessageBox.Show("全局脚本模块（GlobalScriptModule）尚未接入 v2，单次执行暂不可用。", MessageIcons.Warning);
+					return;
+				}
 				string strMsg = AppLocalizationService.GetLang("Lang_GlobalScript") + ":" + ErrorCodeInfo.GetErrorInfo(ex2.errorCode);
 				SevMessageBox.Show(strMsg, MessageIcons.Error);
 			}
@@ -1505,6 +1527,11 @@ public class TitleMenueItemData : ItemData
 		{
 			if (ex is SevCoreException ex2)
 			{
+				if (ex2.errorCode == GlobalScriptNotImplementedErrorCode)
+				{
+					SevMessageBox.Show("全局脚本模块（GlobalScriptModule）尚未接入 v2，连续执行暂不可用。", MessageIcons.Warning);
+					return;
+				}
 				string strMsg = AppLocalizationService.GetLang("Lang_GlobalScript") + ":" + ErrorCodeInfo.GetErrorInfo(ex2.errorCode);
 				SevMessageBox.Show(strMsg, MessageIcons.Error);
 			}

@@ -26,7 +26,8 @@ public class ExternTitleMenueItemData : TitleMenueItemData
 	public override BaseNode Init(XmlNode node)
 	{
 		base.Init(node);
-		ExcuteMethodByName(InitMethodName);
+		// 加载期初始化不弹窗（避免启动阶段被外部菜单的初始化失败阻塞），失败仍写日志。
+		ExcuteMethodByName(InitMethodName, showError: false);
 		return this;
 	}
 

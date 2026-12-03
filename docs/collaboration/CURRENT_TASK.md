@@ -1,5 +1,28 @@
 > 任务清单已于 2026-12-01 重整到 [`TASK_BOARD.md`](TASK_BOARD.md)：本文件只保留当前批次摘要，完整任务（含编号、依赖、验收口径）在任务板维护。
 
+**2026-12-03 C 线（`feature/parallel-dev`）：菜单/工具栏能力迁移首批（M1–M6 静态核对 + 统一失败出口）**：
+
+- 范围：仅 `host/SunEyeVision.Host/AppMainWindow/**`、`host/SunEyeVision.Host/Startup/MainWindowData.cs`、`host/SunEyeVision.HostShell/Main.AppMainWindow/**`、`host/SunEyeVision.Host/resources/ToolBar/**`；未动 `tools/**`、`modules/**`、`FeatureMatchUI`、技能目录及冻结文件（`Directory.Build.*`、`slnx`、`Librarys.Config`）。
+- 改动（2 处，均为宿主错误出口，不改原厂业务路径）：
+  1. `TitleMenueItemData.ExcuteMethodByName` 增加可见失败出口：原实现只写日志、用户看到「点了没反应」；现在 `SevCoreException` 走 `ShowMessage.ShowSevExceptionMessage`，其他异常走 `SevMessageBox`。加载期由 `ExternTitleMenueItemData.Init` 传 `showError: false`，避免启动阶段被外部菜单初始化失败阻塞。
+  2. `SigRun` / `MutiRun` 识别全局脚本占位错误码 `-536870657`，提示「全局脚本模块（GlobalScriptModule）尚未接入 v2，单次/连续执行暂不可用」，不再显示「全局脚本:未知错误」。
+- 静态核对：本方 `host/SunEyeVision.Host/menuitems.xml` 50 项与原厂 `docs/07-工具逆向/decompiled/HostShell/ExeEntry/menuitems.xml` 逐项一致（仅「软件设置」方法名 `VMSet`→`SevSet`）；`TitleMenueItemData` 20 个 `FilterName` 已全部落到方法。
+  - 已实现链：方案文件（新建/打开/最近/保存/另存/示例）、退出、窗口显隐、日志、相机、权限与软件设置、切换用户、`projectmanager`/`codemanager` 对象源、帮助 4 入口。
+  - 能力不可达（已登记，不伪装可用）：工具栏单次/连续/停止（`IMVS_ExecuteOnce4GlobalScript`/`IMVS_ContinousRunStart4GlobalScript`/`IMVS_StopExecute4GlobalScript` 返回 `-536870657`，`IMVS_ContinousRunStart_V30` 抛未实现）；通信/光源/全局变量/全局触发（`module(sp)\x64\Global\CommManagerModule|GlobalVariableModule|GlobalTriggerModule` 不在本树 `modules/`）；流程导入/导出算子（`IMVS_ImportProcess`、`IMVS_SyncImportProcess`、`IMVS_GetDataForExportOperator` 未实现）。
+  - 原厂原样保留、不视为缺陷：`ProjectManager.IsSingleRunEnable` / `GetRunnable`（本方 `ProjectManager.cs:77/974`，原厂 `ProjectManager.cs:79/989` 同样抛异常）；`MainWindowData.Instance_PropertyChanged`（原厂 `MainWindowData.cs:721-724` 同样抛异常且未订阅）。
+- 构建：`dotnet build host/SunEyeVision.Host/... -c Release --no-restore` → 0 错误 2 警告（存量 CodeCompletion）；`dotnet build host/SunEyeVision.HostShell/... -c Release --no-restore` → 0 错误 0 警告。
+- 未验证：全部实机点击（按交接单 L3 由用户统一安排）；M2/M3 的不可达项需框架线与模块线补齐后才可闭环。
+- 回填请求（C 线 → A 线，按交接单 §9 格式，待 A 线统一入账）：
+
+```
+### 回填请求 2026-12-03 C 线/菜单工具栏
+- 证据锚点：host/SunEyeVision.Host/AppMainWindow/TitleMenueItemData.cs:333-355（统一失败出口）、:1487-1545（运行占位码分支）；原厂菜单 docs/07-工具逆向/decompiled/HostShell/ExeEntry/menuitems.xml（50 项）与本方 menuitems.xml 逐项一致
+- 新坑：菜单命令抛异常时用户只看到「点了没反应」 / 根因：原厂 ExcuteMethodByName 反射调用 catch 只记日志 / 一次性查法：grep "ExcuteMethodByName" host/SunEyeVision.Host
+- 框架能力变化：IMVS_ExecuteOnce4GlobalScript、IMVS_ContinousRunStart4GlobalScript、IMVS_StopExecute4GlobalScript 返回 -536870657；IMVS_ContinousRunStart_V30、IMVS_ImportProcess、IMVS_SyncImportProcess、IMVS_GetDataForExportOperator 抛未实现
+- 成熟度指标：newPitfalls=1 l0Hits=0 reworkCount=0
+- 受影响文档：08 新坑（失败静默）；07 执行入口状态（全局脚本/方案导入）
+```
+
 **2026-12-03 分工交接：工具主线 + 并行开发线（详见 `docs/collaboration/handoff/2026/12/交接-工具主线与并行开发线分工-20261203-091606.md`）**：
 
 - 基线 `fa7ad53f7`；工具主线 `refactor/layer-restructure`（工作树 `D:\MyWork\SunEyeVision_V2-refactor`），并行线 `feature/parallel-dev`（工作树 `D:\MyWork\SunEyeVision_V2-parallel-dev`，同基线）

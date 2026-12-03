@@ -19,6 +19,10 @@ internal static class Program
 		string host = args.Length > 1 ? args[1] : "127.0.0.1";
 		int port = args.Length > 2 && int.TryParse(args[2], out int parsed) ? parsed : 6556;
 		using PlatformClient client = new PlatformClient(host, port);
+		if (args.Length > 0 && args[0] == "reconnect")
+		{
+			return RunReconnect(host, port);
+		}
 		if (args.Length > 0 && args[0] == "regression")
 		{
 			return RunRegression(client, args.Length > 3 ? args[3] : null);
@@ -123,6 +127,47 @@ internal static class Program
 				{
 				}
 			}
+		}
+
+		Console.WriteLine(_failed == 0 ? "ALL PASS" : "FAILED=" + _failed);
+		return _failed == 0 ? 0 : 2;
+	}
+
+	/// <summary>
+	/// 重连自检（H 组）：服务端状态必须独立于客户端连接——
+	/// 断开连接后重新连上，同一流程/模块与历史结果应仍在。
+	/// </summary>
+	private static int RunReconnect(string host, int port)
+	{
+		uint procedureId;
+		uint moduleId;
+		int totalBefore;
+		using (PlatformClient first = new PlatformClient(host, port))
+		{
+			procedureId = ReadUInt(Send(first, "AddOneProcedure", new { procedureName = "Reconnect" }), "procedureId");
+			moduleId = ReadUInt(Send(first, "AddModule", new
+			{
+				procedureId,
+				moduleName = "ImageSource",
+				moduleTypeFullName = "SunEyeVision.Tool.ImageSource.ImageSourceModule"
+			}), "moduleId");
+			Send(first, "ExecuteOnce", new { procedureId });
+			JsonElement result = Send(first, "QueryModuleHistoryResult", new { moduleId, executeCount = 0, index = 0, requestNum = 5 });
+			totalBefore = ReadInt(result, "totalNum");
+		}
+
+		using (PlatformClient second = new PlatformClient(host, port))
+		{
+			// 用集合校验判断“模块是否还在”：GetModuleParam 在参数名不存在时也会报错，不能用来判存在性。
+			JsonElement exists = Send(second, "CheckModuleSet", new { moduleIds = new uint[] { moduleId } });
+			Check(exists.GetProperty("valid").GetBoolean(), "重连后模块仍存在（id=" + moduleId + "）");
+
+			JsonElement result = Send(second, "QueryModuleHistoryResult", new { moduleId, executeCount = 0, index = 0, requestNum = 5 });
+			int totalAfter = ReadInt(result, "totalNum");
+			Check(totalAfter == totalBefore && totalBefore >= 1,
+				"重连后历史结果仍在（断开前 " + totalBefore + "，重连后 " + totalAfter + "）");
+
+			Send(second, "DeleteProcedure", new { procedureId });
 		}
 
 		Console.WriteLine(_failed == 0 ? "ALL PASS" : "FAILED=" + _failed);

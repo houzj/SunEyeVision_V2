@@ -4,6 +4,7 @@ using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using SunEyeVision.Controls.Interface;
 using SunEyeVision.Core;
+using SunEyeVision.Log;
 using SunEyeVision.Data;
 
 namespace SunEyeVision.Tool.ImageSource;
@@ -130,6 +131,32 @@ public class ImageSourceModule : SevModule, IImageSourceNode
 		return changed;
 	}
 
+	/// <summary>
+	/// 从已保存的参数（ImageNumber + ImagePath{i}）重建勾选集合。
+	/// 原厂由服务端保存图像列表、执行时按列表取图；本产品的列表是模块内存态，
+	/// 重开方案后必须按参数恢复，否则只剩 CurrentImagePath 一条路径可用。
+	/// </summary>
+	private void RestoreSelectedImagesFromParams()
+	{
+		if (selectedImages.Count > 0)
+		{
+			return;
+		}
+		if (!int.TryParse(Params["ImageNumber"], out int count) || count <= 0)
+		{
+			return;
+		}
+		for (int i = 0; i < count; i++)
+		{
+			string path = Params["ImagePath" + i];
+			if (!string.IsNullOrWhiteSpace(path) && !selectedImages.Contains(path))
+			{
+				selectedImages.Add(path);
+				AddImagePath(path);
+			}
+		}
+	}
+
 	/// <summary>把勾选执行的图片集合写回 GetAllExecutePic（原厂用 '|' 分隔）。</summary>
 	private void PublishSelectedImages()
 	{
@@ -166,9 +193,14 @@ public class ImageSourceModule : SevModule, IImageSourceNode
 			throw new NotSupportedException($"图像源类型 {sourceType} 尚未实现，当前仅支持本地图像");
 		}
 
+		// 勾选集合在内存里；重新打开方案时它为空，需要按已保存的 ImageNumber/ImagePath{i} 重建，
+		// 否则「自动切换/运行全部」会退化成只用 CurrentImagePath（可能指向已失效的旧文件）。
+		RestoreSelectedImagesFromParams();
+
 		// 取图路径：有勾选集合且 AutoPlay 打开时按执行次数轮换（原件 SelectExecutePic/GetAllExecutePic 语义），
 		// 否则用当前选中图（CurrentImagePath）。
 		string path = Params["CurrentImagePath"];
+		LogHelper.Info($"图像源执行: SourceType={sourceType}, CurrentImagePath='{path}', AutoPlay={Params["AutoPlay"]}, 勾选数={selectedImages.Count}, 执行次数={ExecuteCount}");
 		if (selectedImages.Count > 0 && string.Equals(Params["AutoPlay"], "True", StringComparison.OrdinalIgnoreCase))
 		{
 			uint index = (ExecuteCount == 0 ? 0 : ExecuteCount - 1) % (uint)selectedImages.Count;

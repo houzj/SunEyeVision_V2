@@ -148,5 +148,19 @@ code{background:#f3f5f7;padding:1px 4px;border-radius:3px;font-size:12px}
 <tr><td>W7</td><td>22.965</td><td>22800 / 30116</td><td>末端 17 → 18/19 扇出</td></tr>
 </table>
 <p><b>新增结论</b>：① 条件分支的判定与“孩子入队”在同一波内完成（分支本身极快）；② 汇聚节点 17 等到三条上游链都完成后才执行；③ 末端扇出 18/19 并行；④ 方案中显示为 NG 的节点 4 仍被正常执行，且其后流程继续运行——<code>StopWhenNG</code> 默认未开启（或 NG 不阻断），需用“失败节点带下游”的方案再确认。</p>
+
+<h2>8 节点状态（原厂定义）</h2>
+<p>节点状态由 <code>DiagramItem</code> 的四个 DP 驱动，值来自装饰器绑定（<code>diagramitemtemplate.xaml</code> ItemContainerStyle，<code>:1795/1832</code>）：</p>
+<table>
+<tr><th>状态</th><th>来源属性</th><th>取值/触发</th><th>视觉表现（模板证据）</th></tr>
+<tr><td>未运行</td><td><code>RunState</code> ← <code>DecorateSource.IsRunOK</code></td><td><code>null</code>（<code>nModuProcessStatus</code> 2/3）</td><td>普通节点图标，无状态条（<code>:967-969</code>）</td></tr>
+<tr><td>运行 OK</td><td>同上</td><td><code>true</code>（状态 0/5 且 <code>nModuleStatus==1</code>）</td><td>绿色状态条（<code>:970-972</code>）</td></tr>
+<tr><td>运行 NG</td><td>同上</td><td><code>false</code>（状态 1，或 0/5 且 <code>nModuleStatus!=1</code>）</td><td>红色状态条（<code>:973-975</code>）</td></tr>
+<tr><td>未就绪/配置不正确</td><td><code>IsModuleConfigCorrect</code> ← <code>DecorateSource.IsReady</code></td><td><code>false</code>（必填输入未连接等）</td><td>虚线错误边框 + 灰白渐变填充（<code>:976-987</code>）</td></tr>
+<tr><td>禁用</td><td><code>IsModuleForbidden</code> ← <code>IsForbidden</code></td><td><code>true</code></td><td>半透明灰底 + 状态图标，状态条清空（<code>:988-1000</code>）</td></tr>
+<tr><td>加载失败</td><td><code>IsModuleFailed</code> ← <code>IsLoadFailed</code></td><td><code>true</code></td><td>米灰底 + 状态图标 + 红状态条 + 编号透明度 0.4（<code>:1001-1014</code>）</td></tr>
+<tr><td>选中（交互态）</td><td><code>ListBoxItem.IsSelected</code></td><td>点击选中</td><td>错误边框转为选中高亮色（<code>:1015-1019</code>）</td></tr>
+</table>
+<p>状态映射代码：<code>SevModule.SetModuleState</code>（<code>SevModule.cs:3042-3056</code>）——<code>nModuProcessStatus</code> 0/5 → <code>IsRunOK = (nModuleStatus==1)</code>；1 → <code>false</code>；2/3 → <code>null</code>。</p>
 </body>
 </html>

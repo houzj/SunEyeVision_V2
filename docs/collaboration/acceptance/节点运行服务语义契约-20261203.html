@@ -85,5 +85,18 @@ code{background:#f3f5f7;padding:1px 4px;border-radius:3px;font-size:12px}
 <tr><td>U4</td><td>结果订阅（<code>SubscribeResult</code>）在什么条件下回传</td><td><code>VmModule.cs:1841</code> 调用链 + 实机</td></tr>
 <tr><td>U5</td><td>连续运行间隔单位与最小值</td><td><code>IMVS_SetContinousRunInterval_V30</code> 参数 + 实机</td></tr>
 </table>
+
+<h2>6 服务端反编译取证（第一批，2026-12-03）</h2>
+<p>产物：<code>%LOCALAPPDATA%\SunEyeVision\ghidra-projects\PlatformManager-exec-dump2.txt</code>（414 处字符串引用，365 个函数）。</p>
+<table>
+<tr><th>结论</th><th>证据</th></tr>
+<tr><td><b>执行是异步消息驱动</b>：流程级 <code>ExecuteOnce</code> 只做校验（模块数为 0 报 <code>0xe0000312</code>，相机数越限报 <code>0xe0000718</code>），随后交 <code>SPExecuteOnce</code> 组消息并发送</td>
+<td><code>CProcedureMngForSp::ExecuteOnce</code>（0x1806a3b00）→ <code>FilterNodeManagerForSP::SPExecuteOnce</code>（0x1805e2f90）→ 发送函数后直接记 End</td></tr>
+<tr><td><b>“运行全部”按流程列表迭代</b>：对每个流程做虚函数调用执行；失败（返回 0）后对虚拟流程 <code>10999</code> 再发一次 <code>SPExecuteOnce</code></td>
+<td><code>CiMVSWorkJob::AllProcessExecuteOnce</code>（0x1806171e0）：<code>do { ... } while (plVar11 != plVar12)</code> + <code>if (!bVar5) … SPExecuteOnce(10999)</code></td></tr>
+<tr><td><b>连续运行流程会被单独标记</b>：日志 <code>ProcId[%d] is continue execute</code>，此类流程不参与普通单次遍历</td><td>同上（<code>0x1806171e0</code> 内日志点）</td></tr>
+<tr><td>模块级入口单独存在</td><td><code>CProcessCtrlModuForSp::ExecuteOnce</code>（0x1806a6340）</td></tr>
+</table>
+<p><b>U1 状态</b>：仍未确认。模块顺序位于 <code>FilterNodeManagerForSP</code> 的虚函数执行路径内，需继续定点反编译该路径或动态挂钩取证。<b>本文件暂不写“拓扑序/编号序”结论。</b></p>
 </body>
 </html>

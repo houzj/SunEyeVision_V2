@@ -385,7 +385,7 @@ return lpAddress;</pre>
 <tr><td>点集结果（<code>nParamType=5</code>）</td><td><b>查询通道只承载 MatchOutline 轮廓点</b>（16 字节/点），普通点集不走本通道；本方当前没有 MatchOutline 生产者，保持空值，不自造格式</td><td><code>ModuleResultManager.cs:1166-1210</code>（<code>SetOutLineResultData</code> 只按 <code>MatchPoint</code> 解析 <code>pChunkValue</code>）；普通点集走模块当前值 <code>DynamicOutput.cs:345-365</code>（<code>GetVmIOPointValue</code>）</td></tr>
 <tr><td>实时图像显示为什么不依赖上述通道</td><td>原厂当前图走模块对象取图：<code>GetOutputImageV2</code> → <code>moduTool.GetImageByteData(...)</code>，浅拷贝模式也只是拿 <code>sharedMemAddress</code> 再 <code>InitImageObjBySharedMem</code>；本方 <code>RenderDataCenter</code> 消费 <code>ValueEventArgs</code>（值即 <code>ImageData</code>），同构</td><td><code>DynamicOutput.cs:314-345</code>；<code>ModuleResultManager.cs:247</code>；<code>RenderDataCenter.cs:72-119</code></td></tr>
 <tr><td>double 结果（<code>nParamType=7</code>）</td><td><b>原厂不支持</b>：<code>NativeData2Data</code> case 7 只在 <code>nValueStatus==0</code> 时给默认数组，非空无处理</td><td>反编译原文</td></tr>
-<tr><td><code>WaitProcedureFree</code> / <code>DispatchProcedureStatus</code> 完整接线</td><td>待做：需与流程删除/停止路径一起接</td><td>避免只接一半</td></tr>
+<tr><td><code>WaitProcedureFree</code> / <code>DispatchProcedureStatus</code> 完整接线</td><td><b>已完成</b>：<code>WaitProcedureFree</code> 按流程计数等待，接在流程删除路径；<code>DispatchProcedureStatus</code> 的「状态入队」职责由 <code>MProcessManager_OnWorkStatusCallBack → EnqueueForCallBack</code> 承担，完成标记由按流程计数承担（见 §13）</td><td>原厂 <code>DispatchProcedureStatus</code> 后段：状态入表 + <code>SetEvent</code> 唤醒；<code>WaitProcedureFree</code> 轮询并在超时打「send result not completed」</td></tr>
 </table>
 <h2>12 图像结果：按原厂共享内存通道落地（2026-12-03 第二批）</h2>
 
@@ -438,5 +438,34 @@ return lpAddress;</pre>
 <tr><td>全量 Release 构建</td><td>0 错误（仅 2 个既有 NU1701 警告）</td></tr>
 </table>
 <p>未验项：真实方案执行后的结果表/历史表显示（需用户人工验收，按当前并行约定 AI 不自行启动产品程序）。</p>
+
+<h2>13 流程生命周期接线：WaitProcedureFree / DispatchProcedureStatus</h2>
+
+<h3>13.1 原厂行为（反编译，s1-frame-rst.txt）</h3>
+<table>
+<tr><th>证据位置</th><th>行为</th></tr>
+<tr><td><code>CModuleRstDispatcher::DispatchProcedureStatus</code>（<code>s1-frame-rst.txt:2640-2690</code>）</td><td>按 <code>(流程ID, 执行号)</code> 在红黑树中查事件：不存在则 <code>CreateEventW</code> 插入，存在则 <code>ResetEvent</code>；随后把流程状态写入状态表并 <code>SetEvent</code> 唤醒分发线程</td></tr>
+<tr><td><code>CModuleRstDispatcher::WaitProcedureFree</code>（<code>s1-frame-rst.txt:4120</code>）</td><td>等待该流程的结果全部发送完成；超时打 <code>Procedure [%d] send result not completed</code></td></tr>
+<tr><td><code>CModuleRstDispatcher::WaitDispatchFinished</code>（<code>s1-frame-rst.txt:4198</code>）</td><td>按 <code>(模块ID, 缓存ID)</code> 等单模块分发完成，超时 60000ms</td></tr>
+</table>
+
+<h3>13.2 本方案对应</h3>
+<table>
+<tr><th>原厂</th><th>本方案</th><th>说明</th></tr>
+<tr><td><code>DispatchProcedureStatus</code> 的「状态入队 + 唤醒」</td><td><code>SevSolution.MProcessManager_OnWorkStatusCallBack</code> 内的 <code>EnqueueForCallBack</code></td><td>既有实现已把流程状态投到 UI 回调队列，不重复套一层分发线程</td></tr>
+<tr><td><code>DispatchProcedureStatus</code> 的「(流程, 执行号) 完成事件」</td><td><code>SevResultDispatcher</code> 的按流程计数（<code>ProcedurePending</code>）</td><td>投递 +1、执行完 -1，归零即该流程已发完</td></tr>
+<tr><td><code>WaitProcedureFree</code></td><td><code>SevResultDispatcher.WaitProcedureFree(processId, timeoutMs)</code></td><td>接在 <code>SevProcedure.Dispose</code>：删除流程前先等该流程分发排空（超时 3000ms，超时记日志后继续，不阻塞删除）</td></tr>
+<tr><td>模块删除后的结果回收</td><td><code>SevProcedure.Dispose</code> 删除前按 <code>Root == this</code> 收集模块 ID，逐个 <code>SevModuleResultCache.Clear</code></td><td>同时释放该模块的图像共享内存槽（图像生命周期 = 模块）</td></tr>
+</table>
+
+<h3>13.3 验证（2026-12-03）</h3>
+<table>
+<tr><th>项</th><th>结果</th></tr>
+<tr><td>5 条 60ms 分发投递到流程 7 后 <code>WaitProcedureFree(7, 5000)</code></td><td>等待 324ms 返回 true（并发执行，未提前返回）</td></tr>
+<tr><td><code>WaitForIdle(2000)</code> 在排空后</td><td>true</td></tr>
+<tr><td>未注册流程 99 调 <code>WaitProcedureFree</code></td><td>立即 true，不阻塞</td></tr>
+<tr><td>Core 项目构建</td><td>0 警告 0 错误</td></tr>
+</table>
+<p>未验项：真实删除流程时的分发排空时序（需人工验收）。</p>
 </body>
 </html>

@@ -32,6 +32,9 @@ internal static class SevExecutionEngine
 		public bool IsNormal = true;
 
 		public uint ExecuteCount;
+
+		/// <summary>所属流程 ID（原厂结果分发按流程等待，见 SevResultDispatcher.WaitProcedureFree）。</summary>
+		public uint ProcessId;
 	}
 
 	/// <summary>
@@ -61,7 +64,8 @@ internal static class SevExecutionEngine
 		executeCount = set.ExecuteCount + 1;
 		RunContext context = new RunContext
 		{
-			ExecuteCount = executeCount
+			ExecuteCount = executeCount,
+			ProcessId = processId
 		};
 		set.ExecuteCount = executeCount;
 
@@ -192,20 +196,20 @@ internal static class SevExecutionEngine
 				ExecuteScope(group, context);
 				watch.Stop();
 				bool groupOk = okBeforeGroup ? context.IsNormal : true;
-				ReportModuleState(module, groupOk, watch.Elapsed.TotalMilliseconds, isGroup: true, context.ExecuteCount, isSelfExecute: false);
+				ReportModuleState(module, groupOk, watch.Elapsed.TotalMilliseconds, isGroup: true, context.ExecuteCount, isSelfExecute: false, context.ProcessId);
 			}
 			else
 			{
 				module.ExecuteModule();
 				watch.Stop();
-				ReportModuleState(module, true, watch.Elapsed.TotalMilliseconds, isGroup: false, context.ExecuteCount, isSelfExecute: false);
+				ReportModuleState(module, true, watch.Elapsed.TotalMilliseconds, isGroup: false, context.ExecuteCount, isSelfExecute: false, context.ProcessId);
 			}
 			module.RecordExecution();
 		}
 		catch (Exception ex)
 		{
 			watch.Stop();
-			ReportModuleState(module, false, watch.Elapsed.TotalMilliseconds, isGroup: module is SevModuleSet, context.ExecuteCount, isSelfExecute: false);
+			ReportModuleState(module, false, watch.Elapsed.TotalMilliseconds, isGroup: module is SevModuleSet, context.ExecuteCount, isSelfExecute: false, context.ProcessId);
 			LogHelper.Error($"模块执行失败:{module.Name}({module.ID}) {ex.Message}\r\n{ex.StackTrace}");
 			// 原厂实测：单模块 NG 不阻断其他分支；StopWhenNG 默认关。
 			context.IsNormal = false;
@@ -237,7 +241,7 @@ internal static class SevExecutionEngine
 	/// nModuProcessStatus=0 正常结束、nModuleStatus=1 为 OK；失败用 1/0。
 	/// 回调载荷的 bIsSelfExecute：流程执行 0、参数页单模块自执行 1（原厂语义，UI 据此决定是否做渲染交换）。
 	/// </summary>
-	private static void ReportModuleState(SevModule module, bool ok, double milliseconds, bool isGroup, uint executeCount, bool isSelfExecute)
+	private static void ReportModuleState(SevModule module, bool ok, double milliseconds, bool isGroup, uint executeCount, bool isSelfExecute, uint processId)
 	{
 		float elapsed = (float)milliseconds;
 		module.SetModuleState(new ImvsSdkDefine.IMVS_REPORT_MODULE_STATUS_INFO
@@ -261,7 +265,7 @@ internal static class SevExecutionEngine
 
 		// 原厂由 CModuleRstDispatcher 在独立分发线程回调（DispatchModuleRst），
 		// 不在执行线程上直接回调，避免 UI 缓存交换与下一轮执行互相阻塞。
-		SevResultDispatcher.EnqueueModuleResult(() => module.OnModuleResultCallBack(record, executeCount));
+		SevResultDispatcher.EnqueueModuleResult(processId, () => module.OnModuleResultCallBack(record, executeCount));
 	}
 
 	/// <summary>
@@ -511,14 +515,14 @@ internal static class SevExecutionEngine
 			module.ExecuteModule();
 			watch.Stop();
 			// bIsSelfExecute = 1：UI 只有拿到这个标记才做渲染缓存交换（原厂语义）。
-			ReportModuleState(module, true, watch.Elapsed.TotalMilliseconds, isGroup: false, executeCount, isSelfExecute: true);
+			ReportModuleState(module, true, watch.Elapsed.TotalMilliseconds, isGroup: false, executeCount, isSelfExecute: true, module.Root?.ID ?? 0u);
 			module.RecordExecution();
 			return true;
 		}
 		catch (Exception ex)
 		{
 			watch.Stop();
-			ReportModuleState(module, false, watch.Elapsed.TotalMilliseconds, isGroup: false, executeCount, isSelfExecute: true);
+			ReportModuleState(module, false, watch.Elapsed.TotalMilliseconds, isGroup: false, executeCount, isSelfExecute: true, module.Root?.ID ?? 0u);
 			LogHelper.Error($"模块执行失败:{module.Name}({module.ID}) {ex.Message} | {ex.StackTrace}");
 			throw;
 		}

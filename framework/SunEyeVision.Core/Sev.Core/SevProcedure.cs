@@ -1347,7 +1347,25 @@ public class SevProcedure : SevModuleSet, ISevRun, ISevProcedure, ISevModuleSet,
 			}
 		}
 		LogHelper.Info("Delete Procedure:" + ID);
+
+		// 原厂 CModuleRstDispatcher::WaitProcedureFree：删除流程前等该流程的结果分发完成，
+		// 避免已投递的回调访问正在释放的模块对象（证据：ModuleFrame.dll s1-frame-rst.txt:4120）。
+		if (!SevResultDispatcher.WaitProcedureFree(ID, 3000))
+		{
+			LogHelper.Info($"流程 {ID} 的结果分发未在 3000ms 内完成，继续删除");
+		}
+
 		((ISevSolution)SevSolution.Instance).OnModuleActionChanged("DeleteProcedure", FullName, string.Empty);
+
+		// 结果缓存与图像共享内存按模块归属清理（图像槽生命周期 = 模块，原厂 BufferNodeNum 轮转同义）。
+		foreach (KeyValuePair<uint, SevModule> pair in SevSolution.Instance.AllModules)
+		{
+			if (ReferenceEquals(pair.Value.Root, this))
+			{
+				SevModuleResultCache.Clear(pair.Key);
+			}
+		}
+
 		RemoveFromAllModules();
 		Dictionary<uint, List<uint?>> nModuleIDList = new Dictionary<uint, List<uint?>>();
 		GetAllModulesIDFroVar(ref nModuleIDList);

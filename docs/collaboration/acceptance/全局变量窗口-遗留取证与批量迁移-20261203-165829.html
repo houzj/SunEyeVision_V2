@@ -112,7 +112,8 @@ code{background:#f6f8fa;padding:1px 4px;border-radius:3px;font-family:Consolas,m
 <tr><td><code>framework/SunEyeVision.PlatformSDKCS/Sev.PlatformSDKCS/NativeMethods.cs</code></td><td>四个原生入口由抛 <code>NotImplementedException</code> 改为转发后端</td></tr>
 <tr><td><code>framework/SunEyeVision.PlatformSDKCS/Sev.PlatformSDKCS/GlobalModuleManager.cs</code></td><td><code>ByValArray</code> 字段先分配再 <code>StructureToPtr</code>（null 数组无法按 <code>SizeConst</code> 封送）</td></tr>
 <tr><td><code>framework/SunEyeVision.Core/Sev.Core/SevCorePlatformBackend.cs</code></td><td>五个后端实现 + <code>ISevVarReportSink</code> 契约 + 全局模块判定（类型 3–7）+ 关联模块查找（类型 25/26）+ 区间内空闲 ID 分配</td></tr>
-<tr><td><code>framework/SunEyeVision.Core/Sev.Core/SevModuleSet.cs</code></td><td><code>AddOrGetLocalVariableModule</code> 命中已存在模块时直接复用；新模块显式加入容器 <code>Modules</code></td></tr>
+<tr><td><code>framework/SunEyeVision.Core/Sev.Core/SevModuleSet.cs</code></td><td><code>AddOrGetLocalVariableModule</code> 命中已存在模块时直接复用；新模块显式加入容器 <code>Modules</code>；<code>CreateModuleToolRe</code> 的内置分支纳入 <code>LocalVariableModule</code> / <code>ProcessLocalVariableModule</code> / <code>GroupLocalVariableModule</code>（见第八节 C2）</td></tr>
+<tr><td><code>framework/SunEyeVision.Core/Sev.Core/SevSolutionFileStore.cs</code></td><td><code>RestoreModule</code> 重建子模块后补 <code>PreAddModuleTo(set)</code>（仅 Parent 为空时），使重开方案后局部变量模块仍能被按 Parent 归属找到（见第八节 C1）</td></tr>
 <tr><td><code>framework/SunEyeVision.Core/Sev.Core/SevSolution.cs</code></td><td>方案级全局变量模块类型由 25 改为 5（<code>IMVS_MODULE_TYPE_GLOBAL_VARIABLE</code>）</td></tr>
 <tr><td><code>framework/SunEyeVision.XmlParser/Apps.XmlParser.Variable/SevGlobalVariableModule.cs</code></td><td>实现 <code>ISevVarReportSink</code>；上报开关按原厂 0↔1 时机下发；<code>DeleteVar</code>/<code>ModifyVar</code> 名不存在改 <code>IMVS_EC_DYNAMICIO_PARAM_NOT_FOUND</code>；<code>ReNameGroup</code> 改 <code>IMVS_EC_DATA_ERROR</code>；分组命令去掉原厂没有的空值校验</td></tr>
 <tr><td><code>framework/SunEyeVision.XmlParser/Apps.XmlParser.Variable/VariableManager.cs</code></td><td><code>GetVarValue</code> 前缀补注释：读通道是原厂 GetParam 现场合成，本方改走 <code>IVarModule</code></td></tr>
@@ -122,6 +123,7 @@ code{background:#f6f8fa;padding:1px 4px;border-radius:3px;font-family:Consolas,m
 <table>
 <tr><th>项</th><th>状态</th><th>说明</th></tr>
 <tr><td>Core / XmlParser / PlatformSDKCS / Host 构建</td><td class="tag-ok">已通过</td><td>四个项目 <code>-c Release --no-restore</code> 均 0 错误（Host 28 个既有警告不变）</td></tr>
+<tr><td>重开方案链路修复后的重建</td><td class="tag-ok">已通过</td><td>补 <code>PreAddModuleTo</code> 与变量模块名收敛后，<code>SunEyeVision.Core</code> 0 错误 0 警告、<code>SunEyeVision.Host</code> 0 错误（同 28 个既有警告）</td></tr>
 <tr><td>全量 <code>SunEyeVision.slnx -c Release</code></td><td class="tag-wait">待跑</td><td>见第七节步骤</td></tr>
 <tr><td>局部变量窗口（流程/组）可打开、与全局变量互不串表</td><td class="tag-wait">未验（待人工）</td><td>本轮未启动程序</td></tr>
 <tr><td>局部变量模块随方案保存/重开后仍在</td><td class="tag-wait">未验（待人工）</td><td>依赖「显式加入容器清单」这一改动</td></tr>
@@ -135,10 +137,38 @@ code{background:#f6f8fa;padding:1px 4px;border-radius:3px;font-family:Consolas,m
 <ol>
 <li>打开方案 → 右键流程（或组）→「变量设置/局部变量」：窗口应正常打开，列表为空但可新增变量；此前该入口拿到的是 null。</li>
 <li>在流程局部变量里新增一个 int 变量 → 关闭窗口 → 再次打开：变量仍在（说明模块被复用而不是重建）。</li>
-<li>保存方案 → 关闭 → 重开：局部变量仍在，且与方案级全局变量窗口互不可见。</li>
+<li>保存方案 → 关闭 → 重开：局部变量仍存在，<b>窗口仍能正常打开并列出变量</b>（不能是空表或打不开——重开后模块类型必须仍是变量模块，见第八节 C2）。</li>
+<li>重开方案后，把某个工具的输入绑定到流程局部变量：绑定项应在可选列表里，执行时能取到值（重开后端口按需重建，见第八节 C1/C3）。</li>
 <li>打开任一含「通信设置 / 光源 / 枚举数据」参数页的工具（若有）：不应弹出 <code>NotImplementedException</code> 相关异常。</li>
 <li>菜单「导入流程」：应能正常完成（此前结束回调里 <code>GetAllGlobalModule</code> 会抛异常）。</li>
 </ol>
+
+<h2>八、重开方案的链路追查（本轮补做）</h2>
+
+<h3>C1 上轮遗留疑问：复用已装模块时没调 <code>InitGlobalIo</code>，端口会不会缺</h3>
+<p>结论：<b>不是缺陷</b>。变量端口在这两个时机按需补齐，不依赖建模块那一刻：</p>
+<table>
+<tr><th>时机</th><th>位置</th><th>行为</th></tr>
+<tr><td>恢复订阅</td><td><code>SevModule.cs:4547-4563</code></td><td>发布方属于局部变量区间（<code>CheckLocalVariableModule</code>）时，取容器的本地变量模块，ID 命中就 <code>InitGlobalIo()</code> 再取端口</td></tr>
+<tr><td>打开变量窗口</td><td><code>GlobalVariableDialog.xaml.cs:1027-1069</code></td><td>逐条 <code>CheckVarAddIO</code> 补齐缺失端口，并把变量表里没有的端口 <code>Dispose</code> 掉</td></tr>
+</table>
+<p>新增变量后的端口同样由窗口侧建立（<code>GlobalVariableDialog.xaml.cs:678</code>，与原厂同名同位置），不是缺漏。</p>
+
+<h3>C2 追查中发现的真实缺口：重开方案后局部变量模块会退化 / 认不出</h3>
+<table>
+<tr><th>#</th><th>缺口</th><th>证据</th><th>后果（重开方案时）</th><th>处理</th></tr>
+<tr><td>1</td><td><code>SevSolutionFileStore.RestoreModule</code> 重建子模块后没设 <code>Parent</code></td><td>原厂 <code>LoadModules</code> 新建子模块即 <code>PreAddModuleTo(this)</code>（<code>SevModuleSet.cs:431-436</code>）；<code>PreAddModuleTo</code> 设 <code>Parent</code>（<code>SevModule.cs:1810-1818</code>）；关联模块查找按 <code>Parent</code> 归属（<code>SevCorePlatformBackend.cs:708-728</code>、<code>:743-754</code>）</td><td><code>GetContainerRelateModuleInfo</code> 返回 <code>IMVS_EC_MODULE_NOT_FOUND</code> → <code>AddContainerRelateModule</code> 另分配一个 ID → 变量窗口拿到新建的空模块，旧变量表被晾在一边</td><td class="tag-ok">已修</td></tr>
+<tr><td>2</td><td><code>CreateModuleToolRe</code> 的内置分支只认 <code>GlobalVariableModule</code></td><td>改前 <code>SevModuleSet.cs:763</code>；局部变量模块建好后按容器改名 <code>ProcessLocalVariableModule</code> / <code>GroupLocalVariableModule</code>（<code>SevModuleSet.cs:1586/1591</code> 与原厂 <code>VmModuleSet.cs:1557/1562</code> 一致）；<code>ModulePathGenerate.txt</code> 只有 <code>GlobalVariableModule</code>（:76）与 <code>LocalVariableModule</code>（:81）</td><td><code>LoadModuleDLL</code> 按名找不到包 → fallback 造出普通 <code>SevModule</code>，丢掉 <code>IVarModule</code> 实现：窗口里 <code>DecorateSource as IVarModule</code> 为 null，变量能力整体消失</td><td class="tag-ok">已修</td></tr>
+</table>
+<p>两处修好后的重开链路：<code>Capture</code> 保存子模块（含 <code>StrModuleName</code>/<code>ModuleType=25</code>/变量表参数）→ <code>Load</code> 按名重建为变量模块 → 补 <code>Parent</code> → 参数回填 → 打开窗口时 <code>AddContainerRelateModule</code> 命中已存在模块并复用同一实例 → 变量仍在；订阅恢复时按需 <code>InitGlobalIo</code> 建端口。</p>
+
+<h3>C3 本轮未做 / 未验</h3>
+<table>
+<tr><th>项</th><th>状态</th><th>说明</th></tr>
+<tr><td>重开后局部变量窗口的实机表现</td><td class="tag-wait">未验（待人工）</td><td>按用户要求本轮不启动程序，见第七节第 3、4 项</td></tr>
+<tr><td>既有方案文件里已经存成 <code>ProcessLocalVariableModule</code> 的旧数据</td><td class="tag-ok">兼容</td><td>按名收敛后可直接读回，不改文件格式、不加 schemaVersion</td></tr>
+<tr><td>流程通信模块（type 26）重开</td><td class="tag-wait">仍不支持</td><td>ID 分配规则在服务端，托管侧无区间常量，维持上轮结论</td></tr>
+</table>
 
 <div class="note">本轮仍未启动程序、未做桌面自动化；以上验收项按第 7 节交人工执行。构建证据见第六节。</div>
 

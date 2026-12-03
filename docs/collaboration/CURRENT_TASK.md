@@ -12,6 +12,11 @@
 - 未做（如实登记）：`VarValue-null-` 指针读通道（托管进程内无意义；全树 grep 该 15 个 `GetVar*Value` 零调用方，值读取走 `IVarModule`）；组合变量子项与数组变量（缺多值存储模型，变量窗口无创建入口）；流程通信关联模块 26（ID 分配规则在服务端，无区间证据，仍返回「无关联模块」）。
 - 构建：Core / XmlParser / PlatformSDKCS / Host 单项目 0 错误；`dotnet build SunEyeVision.slnx -c Release`（含还原）0 错误（19 个既有警告，均在未改动的 `FeatureMatchUI` 与 NU1701）。
 - 未验证：本轮**未启动程序**。人工验收项见证据文档第七节（局部变量窗口可开、保存重开后仍在、类型下拉不再抛异常、流程导入不再抛异常）。
+- 同日追补（重开方案链路，构建通过，见证据文档第八节）：
+  - 否证上轮遗留疑问：`AddOrGetLocalVariableModule` 复用已装实例时未调 `InitGlobalIo()` **不构成缺陷**——端口在订阅恢复（`SevModule.cs:4547-4563`）与打开变量窗口（`GlobalVariableDialog.xaml.cs:1027-1069`）两处按需补齐。
+  - 修 1：`SevSolutionFileStore.RestoreModule` 重建子模块后补 `PreAddModuleTo(set)`（仅 Parent 为空），对齐原厂 `LoadModules`（`SevModuleSet.cs:431-436`）。此前 Parent 为空 → 关联模块按 Parent 归属找不到（`SevCorePlatformBackend.cs:708-728/743-754`）→ 重开方案后另分配 ID、变量表被晾在一边。
+  - 修 2：`SevModuleSet.CreateModuleToolRe` 内置分支纳入 `LocalVariableModule` / `ProcessLocalVariableModule` / `GroupLocalVariableModule`。此前只认 `GlobalVariableModule`，而局部变量模块按容器改名（`:1586/:1591`）且这些名字不在 `ModulePathGenerate.txt`，重开后会 fallback 成普通 `SevModule`、丢掉 `IVarModule`。
+  - 构建：`SunEyeVision.Core` 0 错误 0 警告；`SunEyeVision.Host` 0 错误（同 28 个既有警告）。仍未启动程序，重开方案相关验收并入第七节第 3、4 项。
 
 **2026-12-03 C 线（`feature/parallel-dev`）：全局变量窗口生态链取证 + 内置全局变量模块批 1–4**：
 

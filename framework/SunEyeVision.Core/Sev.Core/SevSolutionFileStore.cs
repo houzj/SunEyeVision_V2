@@ -301,6 +301,13 @@ internal static class SevSolutionFileStore
 			SevModule child = set.AddModuleByInfo(info);
 			if (child != null)
 			{
+				// 原厂 LoadModules 新建子模块后立即 PreAddModuleTo（SevModuleSet.cs:431-436），
+				// 关联模块查找按 Parent 归属（SevCorePlatformBackend.ChildrenOf），漏设会让重开方案后的
+				// 局部变量模块认不出来而重新分配 ID，已保存的变量表随之丢失。
+				if (child.Parent == null)
+				{
+					child.PreAddModuleTo(set);
+				}
 				RestoreModule(child, childNode);
 			}
 		}

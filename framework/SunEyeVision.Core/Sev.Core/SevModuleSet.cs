@@ -758,9 +758,14 @@ public abstract class SevModuleSet : SevModule, ISevModuleSet, ISevFrameBase, IP
 			{
 				return ActivatorWrap.CreateInstance("SunEyeVision.Core.SevProcedure", new object[1] { proInfo }) as SevModule;
 			}
-			// 全局变量模块在原厂由 Global\GlobalVariableModule\GlobalVariableModuleCs.dll 提供；
-			// 本产品不带该插件包，由变量程序集里的托管实现承载同一套模块 ID / 端口 / 参数命令。
-			if (moduleName == "GlobalVariableModule")
+			// 全局/局部变量模块在原厂由 Global 下的插件包提供；本产品不带该插件包，
+			// 由变量程序集里的托管实现承载同一套模块 ID / 端口 / 参数命令。
+			// 局部变量模块新建后按容器改名（本文件 :1586 / :1591），方案重开时按该名重建（SevSolutionFileStore.RestoreModule），
+			// 名字不在 ModulePathGenerate.txt 里，不在此收敛就会退化成普通 SevModule，丢掉变量表能力。
+			if (moduleName == "GlobalVariableModule"
+				|| moduleName == "LocalVariableModule"
+				|| moduleName == "ProcessLocalVariableModule"
+				|| moduleName == "GroupLocalVariableModule")
 			{
 				return ActivatorWrap.CreateInstance("SunEyeVision.XmlParser.Variable.SevGlobalVariableModule", new object[1] { proInfo }) as SevModule;
 			}

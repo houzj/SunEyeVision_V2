@@ -421,11 +421,25 @@ public class App : Application
 	[DllImport("User32")]
 	private static extern int GetGuiResources(IntPtr hProcess, int uiFlags);
 
+	// 重入保护：若异常发生在错误对话框自身的布局里，会再次进入本处理器并弹新对话框，
+	// 形成「异常 → 弹框 → 再异常」的无限递归（实测崩溃为 0xC00000FD 栈溢出，
+	// 栈上反复出现 BaseWindow.MeasureOverride → App_DispatcherUnhandledException）。
+	private static bool _isHandlingUnhandledException;
+
 	private void App_DispatcherUnhandledException(object sender, DispatcherUnhandledExceptionEventArgs e)
 	{
 		string text = "";
+		if (_isHandlingUnhandledException)
+		{
+			LogHelper.Error("处理器重入，已跳过弹窗：" + CommonHelper.GetExceptionString(e.Exception));
+			e.Handled = true;
+			return;
+		}
 		if (e.Exception != null)
 		{
+			_isHandlingUnhandledException = true;
+			try
+			{
 			LogHelper.Error(AppLocalizationService.GetLang("Lang_UnknowErr") + CommonHelper.GetExceptionString(e.Exception));
 			if (e.Exception is SevCoreException ex)
 			{
@@ -461,7 +475,12 @@ public class App : Application
 				{
 				}
 			}
-			RecordErrorInfo(e.Exception, text);
+				RecordErrorInfo(e.Exception, text);
+			}
+			finally
+			{
+				_isHandlingUnhandledException = false;
+			}
 		}
 		e.Handled = true;
 	}

@@ -3,7 +3,7 @@
   xmlns:contourUI="clr-namespace:SunEyeVision.Tool.ContourMatch.UI" xmlns:commomcontrol="clr-namespace:SunEyeVision.PcUi.Commom;assembly=SunEyeVision.PcUi" xmlns:Lang="clr-namespace:SunEyeVision.Localization;assembly=SunEyeVision.Localization" xmlns:moduleLayout="clr-namespace:SunEyeVision.ModuleControl" xmlns:pcUiControl="clr-namespace:SunEyeVision.PcUi.Controls;assembly=SunEyeVision.PcUi" xmlns:i="clr-namespace:Microsoft.Xaml.Behaviors;assembly=Microsoft.Xaml.Behaviors" xmlns:ei="http://schemas.microsoft.com/expression/2010/interactions" xmlns:pcuicontrol="clr-namespace:SunEyeVision.PcUi.ListView;assembly=SunEyeVision.PcUi" xmlns:localcontrol="clr-namespace:SunEyeVision.PcUi.ImageView;assembly=SunEyeVision.PcUi" xmlns:Color="clr-namespace:SunEyeVision.ColorTheme;assembly=SunEyeVision.ColorTheme" xmlns:imagecontrol="clr-namespace:SunEyeVision.BaseControls;assembly=SunEyeVision.BaseControls" xmlns:Interface="clr-namespace:VMControls.RenderInterface;assembly=VMControls.RenderInterface" xmlns:UIHelper="clr-namespace:SunEyeVision.PcUi.Commom;assembly=SunEyeVision.PcUi" xmlns:baseData="clr-namespace:FeatureMatchCommonControl;assembly=FeatureMatchCommonControl" xmlns:appUI="clr-namespace:SunEyeVision.PcUi.App.Controls;assembly=SunEyeVision.PcUi.App" xmlns:polygonProperty="clr-namespace:SunEyeVision.BaseControls.Base.ImageView.ROI;assembly=SunEyeVision.BaseControls" xmlns:s="clr-namespace:System;assembly=mscorlib">
   <ResourceDictionary.MergedDictionaries>
     <ResourceDictionary Source="/SunEyeVision.FeatureMatchUI;component/SevFeatureMatchUI/HPFeaturepatMatchDialogUIBaseStyle.xaml" />
-    <ResourceDictionary Source="/Apps.XmlUI;component/Styles/ParamUserControlDataTemplate.xaml" />
+    <ResourceDictionary Source="/SunEyeVision.XmlUi;component/Styles/ParamUserControlDataTemplate.xaml" />
     <x:StaticExtension Member="Lang:LocalizationResourceDictionary.Instance" />
     <ResourceDictionary>
       <s:Boolean x:Key="True">True</s:Boolean>
@@ -20,14 +20,14 @@
           <Setter.Value>
             <ControlTemplate>
               <Grid HorizontalAlignment="Stretch" VerticalAlignment="Stretch" Background="#00FFFFFF">
-                <Image Name="icon" Height="8" Width="8" Source="/Apps.XmlUI;component/Resources/ic_掩膜类型_unfold_normal.png" VerticalAlignment="Bottom" HorizontalAlignment="Right" />
+                <Image Name="icon" Height="8" Width="8" Source="/SunEyeVision.XmlUi;component/Resources/ic_掩膜类型_unfold_normal.png" VerticalAlignment="Bottom" HorizontalAlignment="Right" />
               </Grid>
               <ControlTemplate.Triggers>
                 <Trigger Property="UIElement.IsMouseOver" Value="True">
-                  <Setter TargetName="icon" Property="Image.Source" Value="/Apps.XmlUI;component/Resources/ic_掩膜类型_unfold_select.png" />
+                  <Setter TargetName="icon" Property="Image.Source" Value="/SunEyeVision.XmlUi;component/Resources/ic_掩膜类型_unfold_select.png" />
                 </Trigger>
                 <DataTrigger Value="True" Binding="{Binding IsChecked, RelativeSource={RelativeSource Self}}">
-                  <Setter TargetName="icon" Property="Image.Source" Value="/Apps.XmlUI;component/Resources/ic_掩膜类型_unfold_select.png" />
+                  <Setter TargetName="icon" Property="Image.Source" Value="/SunEyeVision.XmlUi;component/Resources/ic_掩膜类型_unfold_select.png" />
                 </DataTrigger>
               </ControlTemplate.Triggers>
             </ControlTemplate>
@@ -44,14 +44,14 @@
           <Setter.Value>
             <ControlTemplate TargetType="{x:Type ToggleButton}">
               <Grid HorizontalAlignment="Stretch" VerticalAlignment="Stretch" Background="#00FFFFFF">
-                <Image Name="icon" Height="14" Width="14" Source="/Apps.XmlUI;component/Resources/combo_ic_triangle_normal.png" VerticalAlignment="Bottom" HorizontalAlignment="Right" />
+                <Image Name="icon" Height="14" Width="14" Source="/SunEyeVision.XmlUi;component/Resources/combo_ic_triangle_normal.png" VerticalAlignment="Bottom" HorizontalAlignment="Right" />
               </Grid>
               <ControlTemplate.Triggers>
                 <Trigger Property="UIElement.IsMouseOver" Value="True">
-                  <Setter TargetName="icon" Property="Image.Source" Value="/Apps.XmlUI;component/Resources/combo_ic_triangle_click.png" />
+                  <Setter TargetName="icon" Property="Image.Source" Value="/SunEyeVision.XmlUi;component/Resources/combo_ic_triangle_click.png" />
                 </Trigger>
                 <DataTrigger Value="True" Binding="{Binding IsChecked, RelativeSource={RelativeSource Self}}">
-                  <Setter TargetName="icon" Property="Image.Source" Value="/Apps.XmlUI;component/Resources/combo_ic_triangle_click.png" />
+                  <Setter TargetName="icon" Property="Image.Source" Value="/SunEyeVision.XmlUi;component/Resources/combo_ic_triangle_click.png" />
                 </DataTrigger>
               </ControlTemplate.Triggers>
             </ControlTemplate>
@@ -323,7 +323,7 @@
                   <Setter TargetName="iBorder" Property="FrameworkElement.Cursor" Value="Hand" />
                   <Setter TargetName="con" Property="ContentPresenter.Content">
                     <Setter.Value>
-                      <Image Stretch="None" Source="/Apps.XmlUI;component/Resources/edit_click.png" />
+                      <Image Stretch="None" Source="/SunEyeVision.XmlUi;component/Resources/edit_click.png" />
                     </Setter.Value>
                   </Setter>
                 </Trigger>
@@ -354,7 +354,7 @@
                 <Trigger Property="IsEnabled" Value="False">
                   <Setter TargetName="con" Property="ContentPresenter.Content">
                     <Setter.Value>
-                      <Image Stretch="None" Source="/Apps.XmlUI;component/Resources/ic_橡皮擦2_disable.png" />
+                      <Image Stretch="None" Source="/SunEyeVision.XmlUi;component/Resources/ic_橡皮擦2_disable.png" />
                     </Setter.Value>
                   </Setter>
                 </Trigger>
@@ -519,16 +519,16 @@
                         </StackPanel>
                         <commomcontrol:SuperImageButton Name="Save" Width="30" ToolTip="{DynamicResource 保存模型工程}" Command="{Binding SaveCommand, RelativeSource={RelativeSource Mode=TemplatedParent}}">
                           <commomcontrol:SuperImageButton.NormalConnent>
-                            <Image Source="/Apps.XmlUI;component/Resources/ic_导出_normal.png" />
+                            <Image Source="/SunEyeVision.XmlUi;component/Resources/ic_导出_normal.png" />
                           </commomcontrol:SuperImageButton.NormalConnent>
                           <commomcontrol:SuperImageButton.DisableConnent>
-                            <Image Source="/Apps.XmlUI;component/Resources/ic_导出_disable.png" />
+                            <Image Source="/SunEyeVision.XmlUi;component/Resources/ic_导出_disable.png" />
                           </commomcontrol:SuperImageButton.DisableConnent>
                           <commomcontrol:SuperImageButton.PressedConnent>
-                            <Image Source="/Apps.XmlUI;component/Resources/ic_导出_click.png" />
+                            <Image Source="/SunEyeVision.XmlUi;component/Resources/ic_导出_click.png" />
                           </commomcontrol:SuperImageButton.PressedConnent>
                           <commomcontrol:SuperImageButton.MOverConnent>
-                            <Image Source="/Apps.XmlUI;component/Resources/ic_导出_click.png" />
+                            <Image Source="/SunEyeVision.XmlUi;component/Resources/ic_导出_click.png" />
                           </commomcontrol:SuperImageButton.MOverConnent>
                         </commomcontrol:SuperImageButton>
                         <StackPanel Orientation="Horizontal" Margin="55,0,0,0">
@@ -563,15 +563,15 @@
                             <StackPanel Orientation="Horizontal" HorizontalAlignment="Left">
                               <StackPanel Orientation="Horizontal">
                                 <RadioButton Name="Arrow" GroupName="ty" IsChecked="True" Background="#00FFFFFF" ToolTip="{DynamicResource 移动图像}" Style="{StaticResource showCrossToggleButtonStyle}">
-                                  <Image Stretch="None" Source="/Apps.XmlUI;component/Resources/ic_箭头_normal.png" />
+                                  <Image Stretch="None" Source="/SunEyeVision.XmlUi;component/Resources/ic_箭头_normal.png" />
                                   <FrameworkElement.Tag>
-                                    <Image Stretch="None" Source="/Apps.XmlUI;component/Resources/ic_箭头_click.png" />
+                                    <Image Stretch="None" Source="/SunEyeVision.XmlUi;component/Resources/ic_箭头_click.png" />
                                   </FrameworkElement.Tag>
                                 </RadioButton>
                                 <RadioButton Name="hikSector" GroupName="ty" IsEnabled="True" Background="#00FFFFFF" ToolTip="{DynamicResource 创建扇形掩膜}" Style="{StaticResource showCrossToggleButtonStyle}">
-                                  <Image Stretch="None" Source="/Apps.XmlUI;component/Resources/ic_绘制扇形_normal.png" />
+                                  <Image Stretch="None" Source="/SunEyeVision.XmlUi;component/Resources/ic_绘制扇形_normal.png" />
                                   <FrameworkElement.Tag>
-                                    <Image Stretch="None" Source="/Apps.XmlUI;component/Resources/ic_绘制扇形_click.png" />
+                                    <Image Stretch="None" Source="/SunEyeVision.XmlUi;component/Resources/ic_绘制扇形_click.png" />
                                   </FrameworkElement.Tag>
                                   <i:Interaction.Triggers>
                                     <i:EventTrigger EventName="Checked">
@@ -583,9 +583,9 @@
                                   </i:Interaction.Triggers>
                                 </RadioButton>
                                 <RadioButton Name="hikCoverCircle" GroupName="ty" IsEnabled="True" Background="#00FFFFFF" ToolTip="{DynamicResource 创建扇圆形掩膜}" Style="{StaticResource showCrossToggleButtonStyle}">
-                                  <Image Stretch="None" Source="/Apps.XmlUI;component/Resources/ic_绘制圆_normal.png" />
+                                  <Image Stretch="None" Source="/SunEyeVision.XmlUi;component/Resources/ic_绘制圆_normal.png" />
                                   <FrameworkElement.Tag>
-                                    <Image Stretch="None" Source="/Apps.XmlUI;component/Resources/ic_绘制圆_click.png" />
+                                    <Image Stretch="None" Source="/SunEyeVision.XmlUi;component/Resources/ic_绘制圆_click.png" />
                                   </FrameworkElement.Tag>
                                   <i:Interaction.Triggers>
                                     <i:EventTrigger EventName="Checked">
@@ -597,9 +597,9 @@
                                   </i:Interaction.Triggers>
                                 </RadioButton>
                                 <RadioButton Name="hikCruciform" GroupName="ty" IsEnabled="True" Background="#00FFFFFF" ToolTip="{DynamicResource 创建扇圆形掩膜}" Visibility="Collapsed" Style="{StaticResource showCrossToggleButtonStyle}">
-                                  <Image Stretch="None" Source="/Apps.XmlUI;component/Resources/ic_绘制圆_normal.png" />
+                                  <Image Stretch="None" Source="/SunEyeVision.XmlUi;component/Resources/ic_绘制圆_normal.png" />
                                   <FrameworkElement.Tag>
-                                    <Image Stretch="None" Source="/Apps.XmlUI;component/Resources/ic_绘制圆_click.png" />
+                                    <Image Stretch="None" Source="/SunEyeVision.XmlUi;component/Resources/ic_绘制圆_click.png" />
                                   </FrameworkElement.Tag>
                                   <i:Interaction.Triggers>
                                     <i:EventTrigger EventName="Checked">
@@ -611,9 +611,9 @@
                                   </i:Interaction.Triggers>
                                 </RadioButton>
                                 <RadioButton Name="hikFrame" GroupName="ty" Background="#00FFFFFF" ToolTip="{DynamicResource 创建矩形掩膜}" Style="{StaticResource showCrossToggleButtonStyle}">
-                                  <Image Stretch="None" Source="/Apps.XmlUI;component/Resources/ic_绘制矩形_normal.png" />
+                                  <Image Stretch="None" Source="/SunEyeVision.XmlUi;component/Resources/ic_绘制矩形_normal.png" />
                                   <FrameworkElement.Tag>
-                                    <Image Stretch="None" Source="/Apps.XmlUI;component/Resources/ic_绘制矩形_click.png" />
+                                    <Image Stretch="None" Source="/SunEyeVision.XmlUi;component/Resources/ic_绘制矩形_click.png" />
                                   </FrameworkElement.Tag>
                                   <i:Interaction.Triggers>
                                     <i:EventTrigger EventName="Checked">
@@ -625,9 +625,9 @@
                                   </i:Interaction.Triggers>
                                 </RadioButton>
                                 <RadioButton Name="hikPolygon" GroupName="ty" Background="#00FFFFFF" ToolTip="{DynamicResource 创建多边形掩膜}" Style="{StaticResource showCrossToggleButtonStyle}">
-                                  <Image Stretch="None" Source="/Apps.XmlUI;component/Resources/ic_绘制多边形_normal.png" />
+                                  <Image Stretch="None" Source="/SunEyeVision.XmlUi;component/Resources/ic_绘制多边形_normal.png" />
                                   <FrameworkElement.Tag>
-                                    <Image Stretch="None" Source="/Apps.XmlUI;component/Resources/ic_绘制多边形_click.png" />
+                                    <Image Stretch="None" Source="/SunEyeVision.XmlUi;component/Resources/ic_绘制多边形_click.png" />
                                   </FrameworkElement.Tag>
                                   <i:Interaction.Triggers>
                                     <i:EventTrigger EventName="Checked">
@@ -639,9 +639,9 @@
                                   </i:Interaction.Triggers>
                                 </RadioButton>
                                 <RadioButton Name="hikCross" GroupName="ty" Background="#00FFFFFF" ToolTip="{DynamicResource 选择模板匹配中心}" Style="{StaticResource showCrossToggleButtonStyle}">
-                                  <Image Stretch="None" Source="/Apps.XmlUI;component/Resources/ic_中心定位_normal.png" />
+                                  <Image Stretch="None" Source="/SunEyeVision.XmlUi;component/Resources/ic_中心定位_normal.png" />
                                   <FrameworkElement.Tag>
-                                    <Image Stretch="None" Source="/Apps.XmlUI;component/Resources/ic_中心定位_click.png" />
+                                    <Image Stretch="None" Source="/SunEyeVision.XmlUi;component/Resources/ic_中心定位_click.png" />
                                   </FrameworkElement.Tag>
                                   <i:Interaction.Triggers>
                                     <i:EventTrigger EventName="Checked">
@@ -654,16 +654,16 @@
                                 </RadioButton>
                                 <Path Grid.Column="10" Data="M0,0 L0,1" Stretch="Fill" Height="15" Stroke="#FFD3D3D3" StrokeThickness="1" Margin="5,8,5,8" />
                                 <Button Name="Match" Background="#00FFFFFF" ToolTip="{DynamicResource 生成模型}" Style="{StaticResource ImageButtonStyle3}" CommandParameter="{StaticResource True}" Command="{Binding MatchCommand, RelativeSource={RelativeSource Mode=TemplatedParent}}">
-                                  <Image Stretch="None" Source="/Apps.XmlUI;component/Resources/ic_生成学习模板_normal.png" />
+                                  <Image Stretch="None" Source="/SunEyeVision.XmlUi;component/Resources/ic_生成学习模板_normal.png" />
                                   <FrameworkElement.Tag>
-                                    <Image Stretch="None" Source="/Apps.XmlUI;component/Resources/ic_生成学习模板_click.png" />
+                                    <Image Stretch="None" Source="/SunEyeVision.XmlUi;component/Resources/ic_生成学习模板_click.png" />
                                   </FrameworkElement.Tag>
                                 </Button>
                                 <Canvas Name="iBack" HorizontalAlignment="Center" VerticalAlignment="Center" Height="32" Width="32">
                                   <RadioButton Name="fun2" GroupName="ty" ToolTip="{DynamicResource 擦除轮廓点}" Canvas.Left="0" Canvas.Top="0" Width="32" Height="32" Style="{StaticResource showCrossToggleButtonStyle}" IsEnabled="{Binding EditOutlinePointsEnable}">
-                                    <Image Source="/Apps.XmlUI;component/Resources/ic_橡皮擦2_normal.png" />
+                                    <Image Source="/SunEyeVision.XmlUi;component/Resources/ic_橡皮擦2_normal.png" />
                                     <FrameworkElement.Tag>
-                                      <Image Source="/Apps.XmlUI;component/Resources/ic_橡皮擦2_click.png" />
+                                      <Image Source="/SunEyeVision.XmlUi;component/Resources/ic_橡皮擦2_click.png" />
                                     </FrameworkElement.Tag>
                                     <i:Interaction.Triggers>
                                       <i:EventTrigger EventName="Checked">
@@ -703,9 +703,9 @@
                                 </Canvas>
                                 <Canvas Name="iPen" Margin="0,0,5,0" HorizontalAlignment="Center" VerticalAlignment="Center" Height="32" Width="32" Visibility="Collapsed">
                                   <RadioButton Name="fun" GroupName="ty" ToolTip="{DynamicResource 绘制感兴趣区域}" Canvas.Left="0" Canvas.Top="0" Width="32" Height="32" Style="{StaticResource showCrossToggleButtonStyle}">
-                                    <Image Source="/Apps.XmlUI;component/Resources/window_brush_normal.png" />
+                                    <Image Source="/SunEyeVision.XmlUi;component/Resources/window_brush_normal.png" />
                                     <FrameworkElement.Tag>
-                                      <Image Source="/Apps.XmlUI;component/Resources/window_brush_click.png" />
+                                      <Image Source="/SunEyeVision.XmlUi;component/Resources/window_brush_click.png" />
                                     </FrameworkElement.Tag>
                                     <i:Interaction.Triggers>
                                       <i:EventTrigger EventName="Checked">
@@ -744,21 +744,21 @@
                                   </pcUiControl:ResultOverviewPopupButton>
                                 </Canvas>
                                 <Button Name="clear" Background="#00FFFFFF" ToolTip="{DynamicResource Clear}" Style="{StaticResource AppToolButtonStyle}" Command="{Binding ClearCommand, RelativeSource={RelativeSource Mode=TemplatedParent}}">
-                                  <Image Stretch="None" Source="/Apps.XmlUI;component/Resources/ic_清空图片_normal.png" />
+                                  <Image Stretch="None" Source="/SunEyeVision.XmlUi;component/Resources/ic_清空图片_normal.png" />
                                   <FrameworkElement.Tag>
-                                    <Image Stretch="None" Source="/Apps.XmlUI;component/Resources/ic_清空图片_click.png" />
+                                    <Image Stretch="None" Source="/SunEyeVision.XmlUi;component/Resources/ic_清空图片_click.png" />
                                   </FrameworkElement.Tag>
                                 </Button>
                                 <Button Name="BackStep" Background="#00FFFFFF" ToolTip="{DynamicResource 撤销}" Style="{StaticResource AppToolButtonStyle}" Command="{Binding BackStepCommand, RelativeSource={RelativeSource Mode=TemplatedParent}}" IsEnabled="{Binding BackEnable, RelativeSource={RelativeSource Mode=TemplatedParent}}">
-                                  <Image Stretch="None" Source="/Apps.XmlUI;component/Resources/ic_上一步_normal.png" />
+                                  <Image Stretch="None" Source="/SunEyeVision.XmlUi;component/Resources/ic_上一步_normal.png" />
                                   <FrameworkElement.Tag>
-                                    <Image Stretch="None" Source="/Apps.XmlUI;component/Resources/ic_上一步_click.png" />
+                                    <Image Stretch="None" Source="/SunEyeVision.XmlUi;component/Resources/ic_上一步_click.png" />
                                   </FrameworkElement.Tag>
                                 </Button>
                                 <Button Name="ForwardStep" Background="#00FFFFFF" ToolTip="{DynamicResource Lang_Redo}" Style="{StaticResource AppToolButtonStyle}" Command="{Binding ForwardStepCommand, RelativeSource={RelativeSource Mode=TemplatedParent}}" IsEnabled="{Binding ForwardEnable, RelativeSource={RelativeSource Mode=TemplatedParent}}">
-                                  <Image Stretch="None" Source="/Apps.XmlUI;component/Resources/ic_下一步_normal.png" />
+                                  <Image Stretch="None" Source="/SunEyeVision.XmlUi;component/Resources/ic_下一步_normal.png" />
                                   <FrameworkElement.Tag>
-                                    <Image Stretch="None" Source="/Apps.XmlUI;component/Resources/ic_下一步_click.png" />
+                                    <Image Stretch="None" Source="/SunEyeVision.XmlUi;component/Resources/ic_下一步_click.png" />
                                   </FrameworkElement.Tag>
                                 </Button>
                               </StackPanel>
@@ -827,14 +827,14 @@
                                               <ColumnDefinition Width="8px" />
                                             </Grid.ColumnDefinitions>
                                             <ToggleButton Name="Eye" Grid.Column="0" Background="#00FFFFFF" Style="{StaticResource showCrossToggleButtonStyle2}" IsChecked="{Binding Path=(Interface:IROIVisible.IsVisible), Mode=TwoWay}">
-                                              <Image Source="/Apps.XmlUI;component/Resources/window_visible_normal.png" Height="24" Width="24" />
+                                              <Image Source="/SunEyeVision.XmlUi;component/Resources/window_visible_normal.png" Height="24" Width="24" />
                                               <FrameworkElement.Tag>
-                                                <Image Source="/Apps.XmlUI;component/Resources/window_invisible_normal.png" Height="24" Width="24" />
+                                                <Image Source="/SunEyeVision.XmlUi;component/Resources/window_invisible_normal.png" Height="24" Width="24" />
                                               </FrameworkElement.Tag>
                                             </ToggleButton>
                                             <ComboBox Name="Sign" Grid.Column="2" Background="#00FFFFFF" Style="{StaticResource ComboBoxSignList}" ItemsSource="{Binding SignList, RelativeSource={RelativeSource Mode=FindAncestor, AncestorType=baseData:FeaturepatMatchDialogUIBase}}" SelectedIndex="{Binding Sign, Converter={StaticResource cvtBoolToInt}}" SelectedItem="{Binding SelectedSignItem, Mode=TwoWay}" />
                                             <Button Name="Delete" Grid.Column="4" Background="#00FFFFFF" Style="{StaticResource ImageButtonStyleK}" Tag="{Binding}" Command="{Binding DeleteCommand, RelativeSource={RelativeSource Mode=FindAncestor, AncestorType=baseData:FeaturepatMatchDialogUIBase}}" CommandParameter="{Binding RelativeSource={RelativeSource Mode=Self}}">
-                                              <Image Margin="0" Source="/Apps.XmlUI;component/Resources/window_cross_normal.png" Height="24" Width="24" />
+                                              <Image Margin="0" Source="/SunEyeVision.XmlUi;component/Resources/window_cross_normal.png" Height="24" Width="24" />
                                             </Button>
                                           </Grid>
                                         </Grid>

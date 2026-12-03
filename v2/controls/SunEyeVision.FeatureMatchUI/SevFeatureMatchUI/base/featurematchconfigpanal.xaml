@@ -51,19 +51,19 @@
                         <commomcontrol:SuperImageButton Name="Build" Height="20" Command="{Binding Decorate.AddModelCommand, RelativeSource={RelativeSource Mode=TemplatedParent}}">
                           <commomcontrol:SuperImageButton.NormalConnent>
                             <StackPanel Orientation="Horizontal">
-                              <Image Source="/Apps.XmlUI;component/Resources/FM_ic_Creat_normal.png" />
+                              <Image Source="/SunEyeVision.XmlUi;component/Resources/FM_ic_Creat_normal.png" />
                               <TextBlock VerticalAlignment="Center" Padding="6,0,0,0" Foreground="#FF808080" Text="{DynamicResource 创建}" />
                             </StackPanel>
                           </commomcontrol:SuperImageButton.NormalConnent>
                           <commomcontrol:SuperImageButton.PressedConnent>
                             <StackPanel Orientation="Horizontal">
-                              <Image Source="/Apps.XmlUI;component/Resources/FM_ic_Creat_focus.png" />
+                              <Image Source="/SunEyeVision.XmlUi;component/Resources/FM_ic_Creat_focus.png" />
                               <TextBlock VerticalAlignment="Center" Padding="6,0,0,0" Foreground="#FF808080" Text="{DynamicResource 创建}" />
                             </StackPanel>
                           </commomcontrol:SuperImageButton.PressedConnent>
                           <commomcontrol:SuperImageButton.MOverConnent>
                             <StackPanel Orientation="Horizontal">
-                              <Image Source="/Apps.XmlUI;component/Resources/FM_ic_Creat_focus.png" />
+                              <Image Source="/SunEyeVision.XmlUi;component/Resources/FM_ic_Creat_focus.png" />
                               <TextBlock VerticalAlignment="Center" Padding="6,0,0,0" Foreground="#FF808080" Text="{DynamicResource 创建}" />
                             </StackPanel>
                           </commomcontrol:SuperImageButton.MOverConnent>
@@ -73,19 +73,19 @@
                         <commomcontrol:SuperImageButton Name="LoadModule" Height="20" Command="{Binding Decorate.LoadModuleCommand, RelativeSource={RelativeSource Mode=TemplatedParent}}">
                           <commomcontrol:SuperImageButton.NormalConnent>
                             <StackPanel Orientation="Horizontal">
-                              <Image Source="/Apps.XmlUI;component/Resources/FM_ic_Load_normal.png" />
+                              <Image Source="/SunEyeVision.XmlUi;component/Resources/FM_ic_Load_normal.png" />
                               <TextBlock VerticalAlignment="Center" Padding="6,0,0,0" Foreground="#FF808080" Text="{DynamicResource 载入}" />
                             </StackPanel>
                           </commomcontrol:SuperImageButton.NormalConnent>
                           <commomcontrol:SuperImageButton.PressedConnent>
                             <StackPanel Orientation="Horizontal">
-                              <Image Source="/Apps.XmlUI;component/Resources/FM_ic_Load_focus.png" />
+                              <Image Source="/SunEyeVision.XmlUi;component/Resources/FM_ic_Load_focus.png" />
                               <TextBlock VerticalAlignment="Center" Padding="6,0,0,0" Foreground="#FF808080" Text="{DynamicResource 载入}" />
                             </StackPanel>
                           </commomcontrol:SuperImageButton.PressedConnent>
                           <commomcontrol:SuperImageButton.MOverConnent>
                             <StackPanel Orientation="Horizontal">
-                              <Image Source="/Apps.XmlUI;component/Resources/FM_ic_Load_focus.png" />
+                              <Image Source="/SunEyeVision.XmlUi;component/Resources/FM_ic_Load_focus.png" />
                               <TextBlock VerticalAlignment="Center" Padding="6,0,0,0" Foreground="#FF808080" Text="{DynamicResource 载入}" />
                             </StackPanel>
                           </commomcontrol:SuperImageButton.MOverConnent>
@@ -145,25 +145,25 @@
                                       <ColumnDefinition Width="*" />
                                     </Grid.ColumnDefinitions>
                                     <Button Name="up" Height="24" Grid.Column="1" Background="#00FFFFFF" Style="{StaticResource ImageButtonStyle}" Command="{Binding Decorate.UpCommand, RelativeSource={RelativeSource AncestorType=local:FeatureMatchConfigPanal}}" CommandParameter="{Binding DataContext, RelativeSource={RelativeSource Mode=Self}}">
-                                      <Image Source="/Apps.XmlUI;component/Resources/特征模板_ic_排序上_normal.png" />
+                                      <Image Source="/SunEyeVision.XmlUi;component/Resources/特征模板_ic_排序上_normal.png" />
                                       <FrameworkElement.Tag>
-                                        <Image Source="/Apps.XmlUI;component/Resources/特征模板_ic_排序上_click.png" />
+                                        <Image Source="/SunEyeVision.XmlUi;component/Resources/特征模板_ic_排序上_click.png" />
                                       </FrameworkElement.Tag>
                                     </Button>
                                     <Button Name="down" Height="24" Grid.Column="3" Background="#00FFFFFF" Style="{StaticResource ImageButtonStyle}" Command="{Binding Decorate.DownCommand, RelativeSource={RelativeSource AncestorType=local:FeatureMatchConfigPanal}}" CommandParameter="{Binding DataContext, RelativeSource={RelativeSource Mode=Self}}">
-                                      <Image Source="/Apps.XmlUI;component/Resources/特征模板_ic_排序下_normal.png" />
+                                      <Image Source="/SunEyeVision.XmlUi;component/Resources/特征模板_ic_排序下_normal.png" />
                                       <FrameworkElement.Tag>
-                                        <Image Source="/Apps.XmlUI;component/Resources/特征模板_ic_排序下_click.png" />
+                                        <Image Source="/SunEyeVision.XmlUi;component/Resources/特征模板_ic_排序下_click.png" />
                                       </FrameworkElement.Tag>
                                     </Button>
                                     <Button Name="delete" Height="24" Grid.Column="5" Background="#00FFFFFF" Style="{StaticResource ImageButtonStyle}" Command="{Binding Decorate.DelCommand, RelativeSource={RelativeSource AncestorType=local:FeatureMatchConfigPanal}}" CommandParameter="{Binding DataContext, RelativeSource={RelativeSource Mode=Self}}">
-                                      <Image Source="/Apps.XmlUI;component/Resources/delete_normal.png" />
+                                      <Image Source="/SunEyeVision.XmlUi;component/Resources/delete_normal.png" />
                                       <FrameworkElement.Tag>
-                                        <Image Source="/Apps.XmlUI;component/Resources/delete_click.png" />
+                                        <Image Source="/SunEyeVision.XmlUi;component/Resources/delete_click.png" />
                                       </FrameworkElement.Tag>
                                     </Button>
                                     <CheckBox Name="select" Height="24" Grid.Column="7" Background="#00FFFFFF" ToolTip="{DynamicResource Tab_AddSearchList}" Style="{StaticResource NormalCheckBoxStyle}" IsChecked="{Binding IsSelected}" Command="{Binding Decorate.SelectedCommand, RelativeSource={RelativeSource AncestorType=local:FeatureMatchConfigPanal}}" CommandParameter="{Binding DataContext, RelativeSource={RelativeSource Mode=Self}}">
-                                      <Image Source="/Apps.XmlUI;component/Resources/delete_normal.png" />
+                                      <Image Source="/SunEyeVision.XmlUi;component/Resources/delete_normal.png" />
                                     </CheckBox>
                                   </Grid>
                                   <DataTemplate.Triggers>
@@ -216,11 +216,11 @@
           </Border>
           <ControlTemplate.Triggers>
             <DataTrigger Binding="{Binding SelectedItem, RelativeSource={RelativeSource Mode=Self}}" Value="{x:Null}">
-              <Setter TargetName="imageView" Property="Image.Source" Value="/Apps.XmlUI;component/Resources/特征模板_image.png" />
+              <Setter TargetName="imageView" Property="Image.Source" Value="/SunEyeVision.XmlUi;component/Resources/特征模板_image.png" />
               <Setter TargetName="btnEditTemplate" Property="IsEnabled" Value="False" />
             </DataTrigger>
             <DataTrigger Value="false" Binding="{Binding SelectedItem.IsCorrect, RelativeSource={RelativeSource Mode=Self}}">
-              <Setter TargetName="imageView" Property="Image.Source" Value="/Apps.XmlUI;component/Resources/特征模板_image.png" />
+              <Setter TargetName="imageView" Property="Image.Source" Value="/SunEyeVision.XmlUi;component/Resources/特征模板_image.png" />
               <Setter TargetName="btnEditTemplate" Property="IsEnabled" Value="False" />
             </DataTrigger>
           </ControlTemplate.Triggers>

@@ -423,7 +423,7 @@ public class HPFeaturepatMatchDialogData : FeaturepatMatchDialogDataBase
 
 	protected override void BeforSaveBaseNode()
 	{
-		BeforSaveBaseNode();
+		base.BeforSaveBaseNode();
 		if (otherMask2 != null)
 		{
 			maskForwardPaint = NormalToCompressMask(otherMask2, 1);
@@ -438,7 +438,7 @@ public class HPFeaturepatMatchDialogData : FeaturepatMatchDialogDataBase
 
 	protected override void AfterSaveBaseNode()
 	{
-		AfterSaveBaseNode();
+		base.AfterSaveBaseNode();
 		otherMask2 = MaskForwardPaintTemp;
 		MaskForwardPaintTemp = null;
 	}

@@ -197,6 +197,39 @@ internal sealed class SevCorePlatformBackend : ISevPlatformHostBackend
 		return ids.ToArray();
 	}
 
+	/// <summary>流程执行等待时间（毫秒，原厂 IMVS_GetProcedureWaitTime）。</summary>
+	public bool TryGetProcedureWaitTime(uint processId, out uint waitTime)
+	{
+		waitTime = 0u;
+		SevSolution solution = SevSolution.Instance;
+		if (solution?.AllModules == null || !solution.AllModules.TryGetValue(processId, out SevModule module))
+		{
+			return false;
+		}
+		if (module is not SevProcedure procedure)
+		{
+			return false;
+		}
+		waitTime = procedure.ProcessWaitTime;
+		return true;
+	}
+
+	/// <summary>流程执行等待时间（毫秒，原厂 IMVS_SetProcedureWaitTime）。超上限按上限存，不静默截断到 0。</summary>
+	public bool TrySetProcedureWaitTime(uint processId, uint waitTime)
+	{
+		SevSolution solution = SevSolution.Instance;
+		if (solution?.AllModules == null || !solution.AllModules.TryGetValue(processId, out SevModule module))
+		{
+			return false;
+		}
+		if (module is not SevProcedure procedure)
+		{
+			return false;
+		}
+		procedure.ProcessWaitTime = Math.Min(waitTime, SevProcedure.MaxProcessWaitTime);
+		return true;
+	}
+
 	public bool TryFillExecutableProcessList(IntPtr buffer)
 	{
 		SevSolution solution = SevSolution.Instance;

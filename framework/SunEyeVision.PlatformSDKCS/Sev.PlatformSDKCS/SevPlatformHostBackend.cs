@@ -76,6 +76,12 @@ public interface ISevPlatformHostBackend
 	/// <summary>取方案内全部流程 ID（原厂 <c>IMVS_ExecuteOnce</c> / <c>IMVS_ContinousRunStart</c> 的作用范围）。</summary>
 	uint[] GetProcedureIds();
 
+	/// <summary>读流程执行等待时间（毫秒，原厂 <c>IMVS_GetProcedureWaitTime</c>）。</summary>
+	bool TryGetProcedureWaitTime(uint processId, out uint waitTime);
+
+	/// <summary>写流程执行等待时间（毫秒，原厂 <c>IMVS_SetProcedureWaitTime</c>）。</summary>
+	bool TrySetProcedureWaitTime(uint processId, uint waitTime);
+
 	/// <summary>填充对象的第一层节点树（IMVS_NODE_TREE_INFO）。</summary>
 	bool TryFillFirstLayerTree(uint objectId, uint objectType, IntPtr buffer);
 

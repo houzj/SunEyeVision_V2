@@ -1335,13 +1335,31 @@ internal static class NativeMethods
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
 	public static int IMVS_SetProcedureWaitTime(IntPtr handle, uint nProcessID, uint nWaitTime)
 	{
-		throw new NotImplementedException("原生入口 IMVS_SetProcedureWaitTime 尚未托管实现");
+		// 毫秒；原厂界面 TimeOutSet 标签资源键为 Lang_ProcessTimeOutms，上限 100000。
+		ISevPlatformHostBackend backend = SevPlatformHostBackend.Current;
+		if (backend == null)
+		{
+			return SevPlatformHost.Retryable;
+		}
+		return backend.TrySetProcedureWaitTime(nProcessID, nWaitTime)
+			? SevPlatformHost.Ok
+			: SevPlatformHost.ParamNotExist;
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
 	public static int IMVS_GetProcedureWaitTime(IntPtr handle, uint nProcessID, ref uint nWaitTime)
 	{
-		throw new NotImplementedException("原生入口 IMVS_GetProcedureWaitTime 尚未托管实现");
+		ISevPlatformHostBackend backend = SevPlatformHostBackend.Current;
+		if (backend == null)
+		{
+			return SevPlatformHost.Retryable;
+		}
+		if (!backend.TryGetProcedureWaitTime(nProcessID, out uint waitTime))
+		{
+			return SevPlatformHost.ParamNotExist;
+		}
+		nWaitTime = waitTime;
+		return SevPlatformHost.Ok;
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。

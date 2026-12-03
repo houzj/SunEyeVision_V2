@@ -155,6 +155,18 @@ public class SevProcedure : SevModuleSet, ISevRun, ISevProcedure, ISevModuleSet,
 		}
 	}
 
+	/// <summary>
+	/// 流程执行等待时间（毫秒）。原厂界面 <c>TimeOutSet</c> 用 0~100000 的滑块编辑，
+	/// 标签资源键为 <c>Lang_ProcessTimeOutms</c>，默认 80（XAML StartValue）。
+	/// </summary>
+	public uint ProcessWaitTime { get; set; } = DefaultProcessWaitTime;
+
+	/// <summary>流程等待时间默认值（毫秒），取自原厂 TimeOutSet.xaml 的 StartValue。</summary>
+	public const uint DefaultProcessWaitTime = 80;
+
+	/// <summary>流程等待时间上限（毫秒），取自原厂 TimeOutSet.xaml 的 Maximum。</summary>
+	public const uint MaxProcessWaitTime = 100000;
+
 	public override uint ExecuteCount
 	{
 		get

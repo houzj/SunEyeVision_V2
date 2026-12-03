@@ -235,23 +235,43 @@ internal static class NativeMethods
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
 	public static int IMVS_SaveSolution(IntPtr handle, [MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "SunEyeVision.PlatformSDKCS.UTF8Marshaler")] string strPath, string strPassWord, IntPtr pData, uint nDataLen)
 	{
-		throw new NotImplementedException("原生入口 IMVS_SaveSolution 尚未托管实现");
+		// 原厂由服务端写私有格式；本产品由托管后端写 ZIP + solution.json（同一对象图语义）。
+		ISevPlatformHostBackend backend = SevPlatformHostBackend.Current;
+		if (backend != null && backend.TrySaveSolution(strPath, strPassWord))
+		{
+			return SevPlatformHost.Ok;
+		}
+		throw new NotImplementedException("IMVS_SaveSolution：没有可用的方案存储后端");
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
 	public static int IMVS_CheckSolution([MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "SunEyeVision.PlatformSDKCS.UTF8Marshaler")] string strPath, ref uint pnHasPwd, ref uint pnValidFormat)
 	{
-		// 原厂由服务端校验方案文件格式与密码标记；本产品方案文件无密码体系，
-		// 只按文件是否存在判定格式有效，存在即 pnValidFormat=1、pnHasPwd=0。
+		// 原厂由服务端校验方案格式与密码标记；本产品按自身容器（ZIP + solution.json）校验，
+		// 容器不可读即 pnValidFormat=0，不把陌生文件当合法方案。
+		bool hasPassword;
+		bool validFormat;
+		ISevPlatformHostBackend backend = SevPlatformHostBackend.Current;
+		if (backend != null && backend.TryValidateSolution(strPath, out hasPassword, out validFormat))
+		{
+			pnHasPwd = hasPassword ? 1u : 0u;
+			pnValidFormat = validFormat ? 1u : 0u;
+			return SevPlatformHost.Ok;
+		}
 		pnHasPwd = 0u;
-		pnValidFormat = (!string.IsNullOrEmpty(strPath) && System.IO.File.Exists(strPath)) ? 1u : 0u;
+		pnValidFormat = 0u;
 		return SevPlatformHost.Ok;
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
 	public static int IMVS_LoadSolution(IntPtr handle, [MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "SunEyeVision.PlatformSDKCS.UTF8Marshaler")] string strPath, string strPassWord, bool bCheckSolFlag, bool bReportSilenceRunFlag)
 	{
-		throw new NotImplementedException("原生入口 IMVS_LoadSolution 尚未托管实现");
+		ISevPlatformHostBackend backend = SevPlatformHostBackend.Current;
+		if (backend != null && backend.TryLoadSolution(strPath, strPassWord))
+		{
+			return SevPlatformHost.Ok;
+		}
+		throw new NotImplementedException("IMVS_LoadSolution：没有可用的方案存储后端");
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。

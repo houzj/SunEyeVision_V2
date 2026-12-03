@@ -1,0 +1,242 @@
+﻿using System;
+using System.Collections.Generic;
+using System.IO;
+using System.IO.Compression;
+using System.Linq;
+using System.Text;
+using System.Text.Json;
+using SunEyeVision.PlatformSDKCS;
+
+namespace SunEyeVision.Core;
+
+/// <summary>
+/// 方案文件（*.Sev）读写。
+///
+/// 原厂方案由原生服务端以私有二进制格式写入/读出（IMVS_SaveSolution / IMVS_LoadSolution），
+/// 本产品没有服务端，改用自有可读格式承载同一份对象图语义：
+///
+///   容器：ZIP（扩展名 *.Sev）
+///   内容：solution.json（SchemaVersion + 流程/模块树 + 运行参数 + 二进制参数 + UI 参数）
+///
+/// 说明：
+///   - 连线信息在对象图里就是模块的 UI 参数（SourceIndex / TargetIndex / Position，见
+///     SevModuleSet.LoadConnections 的读取方式），随 UIParams 一起存盘，不另设结构。
+///   - 只做对象图 <=> JSON 的映射，不复制业务模型；模块重建走 SevModuleSet.AddModuleByInfo
+///     同一条工厂链（模块包缺失时回落到 Core 内置类型，与运行时创建行为一致）。
+///   - 标定数据、模板图片等二进制大对象暂不写入方案文件（原厂由服务端单独管理），
+///     需要时再按同一容器加条目，不改变 JSON 结构。
+/// </summary>
+internal static class SevSolutionFileStore
+{
+	public const int SchemaVersion = 1;
+
+	private const string EntryName = "solution.json";
+
+	private static readonly JsonSerializerOptions JsonOptions = new JsonSerializerOptions
+	{
+		WriteIndented = true,
+		Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping
+	};
+
+	internal sealed class SolutionFile
+	{
+		public int SchemaVersion { get; set; }
+
+		public string SavedAt { get; set; }
+
+		public List<ModuleNode> Procedures { get; set; } = new List<ModuleNode>();
+	}
+
+	internal sealed class ModuleNode
+	{
+		public uint Id { get; set; }
+
+		public string Name { get; set; }
+
+		public string ModuleName { get; set; }
+
+		public uint ModuleType { get; set; }
+
+		public Dictionary<string, string> Params { get; set; } = new Dictionary<string, string>();
+
+		public Dictionary<string, string> BinaryParams { get; set; } = new Dictionary<string, string>();
+
+		public Dictionary<string, string> UiParams { get; set; } = new Dictionary<string, string>();
+
+		public List<ModuleNode> Children { get; set; } = new List<ModuleNode>();
+	}
+
+	/// <summary>写方案文件。失败直接抛出，由 SevSolution.Export 的既有错误处理呈现给用户。</summary>
+	public static void Save(SevSolution solution, string path)
+	{
+		SolutionFile file = new SolutionFile
+		{
+			SchemaVersion = SchemaVersion,
+			SavedAt = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss")
+		};
+		foreach (SevModule module in solution.Modules)
+		{
+			file.Procedures.Add(Capture(module));
+		}
+		string json = JsonSerializer.Serialize(file, JsonOptions);
+		string directory = Path.GetDirectoryName(path);
+		if (!string.IsNullOrEmpty(directory) && !Directory.Exists(directory))
+		{
+			Directory.CreateDirectory(directory);
+		}
+		// 先写同名临时文件再替换，避免保存中断留下半截方案。
+		string temp = path + ".tmp";
+		if (File.Exists(temp))
+		{
+			File.Delete(temp);
+		}
+		using (FileStream stream = File.Create(temp))
+		{
+			using ZipArchive archive = new ZipArchive(stream, ZipArchiveMode.Create);
+			ZipArchiveEntry entry = archive.CreateEntry(EntryName, CompressionLevel.Optimal);
+			using StreamWriter writer = new StreamWriter(entry.Open(), new UTF8Encoding(false));
+			writer.Write(json);
+		}
+		if (File.Exists(path))
+		{
+			File.Delete(path);
+		}
+		File.Move(temp, path);
+	}
+
+	/// <summary>读方案文件并重建对象图。文件不是本产品格式时返回 false，不修改现有对象图。</summary>
+	public static bool Load(SevSolution solution, string path)
+	{
+		SolutionFile file = ReadFile(path);
+		if (file == null || file.SchemaVersion != SchemaVersion)
+		{
+			return false;
+		}
+		ClearGraph(solution);
+		foreach (ModuleNode node in file.Procedures)
+		{
+			ImvsSdkDefine.IMVS_PROCESS_INFO info = new ImvsSdkDefine.IMVS_PROCESS_INFO
+			{
+				nProcID = node.Id,
+				strProcName = SunEyeVision.PlatformSDKCS.StringUtil.UTF8GetFixLenBytes(node.Name ?? string.Empty, 64),
+				nModuleType = node.ModuleType,
+				strProcGUID = new byte[256],
+				nInitErrorCode = 0,
+				nReserved = new uint[4]
+			};
+			SevModule procedure = solution.AddModuleByInfo(info);
+			if (procedure == null)
+			{
+				continue;
+			}
+			procedure.StrModuleName = node.ModuleName;
+			RestoreModule(procedure, node);
+		}
+		return true;
+	}
+
+	/// <summary>只校验容器与版本（IMVS_CheckSolution 用）。</summary>
+	public static bool Validate(string path)
+	{
+		return ReadFile(path) != null;
+	}
+
+	private static SolutionFile ReadFile(string path)
+	{
+		try
+		{
+			if (string.IsNullOrEmpty(path) || !File.Exists(path))
+			{
+				return null;
+			}
+			using FileStream stream = File.OpenRead(path);
+			using ZipArchive archive = new ZipArchive(stream, ZipArchiveMode.Read);
+			ZipArchiveEntry entry = archive.GetEntry(EntryName);
+			if (entry == null)
+			{
+				return null;
+			}
+			using StreamReader reader = new StreamReader(entry.Open(), Encoding.UTF8);
+			return JsonSerializer.Deserialize<SolutionFile>(reader.ReadToEnd(), JsonOptions);
+		}
+		catch (Exception)
+		{
+			return null;
+		}
+	}
+
+	private static ModuleNode Capture(SevModule module)
+	{
+		ModuleNode node = new ModuleNode
+		{
+			Id = module.ID,
+			Name = module.Name,
+			ModuleName = module.StrModuleName,
+			ModuleType = ((SunEyeVision.Controls.Interface.ISevModule)module).ModuleType
+		};
+		foreach (KeyValuePair<string, string> pair in module.ParamValues)
+		{
+			node.Params[pair.Key] = pair.Value;
+		}
+		foreach (KeyValuePair<string, byte[]> pair2 in module.ParamBinary)
+		{
+			node.BinaryParams[pair2.Key] = Convert.ToBase64String(pair2.Value ?? Array.Empty<byte>());
+		}
+		foreach (KeyValuePair<string, byte[]> pair3 in module.UIParams)
+		{
+			node.UiParams[pair3.Key] = Convert.ToBase64String(pair3.Value ?? Array.Empty<byte>());
+		}
+		if (module is SevModuleSet set)
+		{
+			foreach (SevModule child in set.Modules)
+			{
+				node.Children.Add(Capture(child));
+			}
+		}
+		return node;
+	}
+
+	private static void RestoreModule(SevModule module, ModuleNode node)
+	{
+		foreach (KeyValuePair<string, string> pair in node.Params)
+		{
+			module.ParamValues[pair.Key] = pair.Value;
+		}
+		foreach (KeyValuePair<string, string> pair2 in node.BinaryParams)
+		{
+			module.ParamBinary[pair2.Key] = Convert.FromBase64String(pair2.Value);
+		}
+		foreach (KeyValuePair<string, string> pair3 in node.UiParams)
+		{
+			module.UIParams[pair3.Key] = Convert.FromBase64String(pair3.Value);
+		}
+		if (!(module is SevModuleSet set))
+		{
+			return;
+		}
+		foreach (ModuleNode childNode in node.Children)
+		{
+			ImvsSdkDefine.IMVS_MODULE_INFO info = new ImvsSdkDefine.IMVS_MODULE_INFO
+			{
+				nNodeID = childNode.Id,
+				strDisplayName = SunEyeVision.PlatformSDKCS.StringUtil.UTF8GetFixLenBytes(childNode.Name ?? string.Empty, 256),
+				strModuleName = SunEyeVision.PlatformSDKCS.StringUtil.UTF8GetFixLenBytes(childNode.ModuleName ?? string.Empty, 64),
+				nModuleType = childNode.ModuleType,
+				nProcessID = node.Id,
+				strModuleGUID = new byte[256],
+				nReserved = new uint[4]
+			};
+			SevModule child = set.AddModuleByInfo(info);
+			if (child != null)
+			{
+				RestoreModule(child, childNode);
+			}
+		}
+	}
+
+	private static void ClearGraph(SevSolution solution)
+	{
+		solution.Modules.Clear();
+		solution.AllModules.Clear();
+	}
+}

@@ -332,6 +332,43 @@ internal sealed class SevCorePlatformBackend : ISevPlatformHostBackend
 		return true;
 	}
 
+	/// <summary>方案写入：委托 SevSolutionFileStore（ZIP + solution.json）。</summary>
+	public bool TrySaveSolution(string path, string password)
+	{
+		SevSolution solution = SevSolution.Instance;
+		if (solution == null || string.IsNullOrEmpty(path))
+		{
+			return false;
+		}
+		SevSolutionFileStore.Save(solution, path);
+		return true;
+	}
+
+	/// <summary>方案读取：委托 SevSolutionFileStore 重建对象图。</summary>
+	public bool TryLoadSolution(string path, string password)
+	{
+		SevSolution solution = SevSolution.Instance;
+		if (solution == null || string.IsNullOrEmpty(path))
+		{
+			return false;
+		}
+		bool flag = SevSolutionFileStore.Load(solution, path);
+		if (flag)
+		{
+			// 方案路径/密码由宿主在加载回调里按原有流程写回，这里只重置修改标记。
+			SevSolution.ClearModified();
+		}
+		return flag;
+	}
+
+	/// <summary>方案校验：容器可读即视为有效；本产品方案文件不带密码。</summary>
+	public bool TryValidateSolution(string path, out bool hasPassword, out bool validFormat)
+	{
+		hasPassword = false;
+		validFormat = SevSolutionFileStore.Validate(path);
+		return validFormat;
+	}
+
 	public bool TrySetModuleResultBuffer(bool enable, uint num)
 	{
 		SevSolution solution = SevSolution.Instance;

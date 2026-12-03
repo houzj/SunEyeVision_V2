@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 
 namespace SunEyeVision.PlatformSDKCS;
@@ -126,6 +126,15 @@ public interface ISevPlatformHostBackend
 
 	/// <summary>写模块结果缓存开关与缓存数量。</summary>
 	bool TrySetModuleResultBuffer(bool enable, uint num);
+
+	/// <summary>保存方案到指定路径（原厂由服务端写私有格式，本产品写 ZIP+JSON 容器）。</summary>
+	bool TrySaveSolution(string path, string password);
+
+	/// <summary>从指定路径加载方案并重建对象图；返回 false 表示文件不可识别。</summary>
+	bool TryLoadSolution(string path, string password);
+
+	/// <summary>校验方案文件：是否本产品可识别、是否带密码。</summary>
+	bool TryValidateSolution(string path, out bool hasPassword, out bool validFormat);
 
 	/// <summary>读对象数量上限（最大流程数、最大模块数），原厂按授权狗给出。</summary>
 	bool TryGetObjectLimits(out uint maxProcessNum, out uint maxModuleNum);

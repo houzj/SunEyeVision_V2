@@ -259,6 +259,37 @@ internal static class SevPlatformHost
 		return backend.SetBinaryParam(moduleId, name, data) ? Ok : Retryable;
 	}
 
+	/// <summary>
+	/// 批量查询模块加载状态：按传入的模块 ID 列表逐个填「已加载、可回传结果」，
+	/// 供节点状态条、连线可连接性判断与「输入源」枚举使用。
+	/// 调用方已按 IMVS_MODULE_STATE_LIST 尺寸分配好非托管缓冲，这里只负责填充。
+	/// </summary>
+	internal static int FillMultiObjectLoadState(ref ImvsSdkDefine.IMVS_MODULE_ID_LIST moduleIds, IntPtr pstModuStateInfo)
+	{
+		if (pstModuStateInfo == IntPtr.Zero)
+		{
+			return ParamNotExist;
+		}
+		int count = Math.Max(moduleIds.nNum, 0);
+		ImvsSdkDefine.IMVS_MODULE_STATE_LIST list = new ImvsSdkDefine.IMVS_MODULE_STATE_LIST
+		{
+			nNum = count,
+			astModuState = new ImvsSdkDefine.IMVS_MODULE_STATE_INFO[2064],
+			nReserved = new uint[4]
+		};
+		for (int i = 0; i < count && i < 2064; i++)
+		{
+			list.astModuState[i] = new ImvsSdkDefine.IMVS_MODULE_STATE_INFO
+			{
+				nModuleId = moduleIds.anModuleId[i],
+				nEnable = 1u,
+				nCallback = 0u
+			};
+		}
+		Marshal.StructureToPtr(list, pstModuStateInfo, false);
+		return Ok;
+	}
+
 	/// <summary>模块执行延时（毫秒）。原厂由服务端保存并在调度时使用；本产品进程内调度，仅记录。</summary>
 	internal static uint ExecuteDelayTime { get; private set; }
 

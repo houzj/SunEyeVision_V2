@@ -888,7 +888,7 @@ internal static class NativeMethods
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
 	public static int IMVS_GetMultiObjectLoadState(IntPtr handle, ref ImvsSdkDefine.IMVS_MODULE_ID_LIST pastModuleId, IntPtr pstModuStateInfo)
 	{
-		throw new NotImplementedException("原生入口 IMVS_GetMultiObjectLoadState 尚未托管实现");
+		return SevPlatformHost.FillMultiObjectLoadState(ref pastModuleId, pstModuStateInfo);
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。

@@ -140,6 +140,27 @@ internal sealed class SevCorePlatformBackend : ISevPlatformHostBackend
 	}
 
 	/// <summary>可执行流程列表（原厂 IMVS_GetAllExecutableProcedure）：未被屏蔽的流程。</summary>
+	/// <summary>按端口名写模块输入值（原厂 IMVS_SetInputInt / SetInputFloat / SetInputString）。</summary>
+	public bool SetModuleInputValues(uint moduleId, string name, object[] values)
+	{
+		SevSolution solution = SevSolution.Instance;
+		if (solution?.AllModules == null || string.IsNullOrEmpty(name))
+		{
+			return false;
+		}
+		if (!solution.AllModules.TryGetValue(moduleId, out SevModule module) || module?.Inputs == null)
+		{
+			return false;
+		}
+		SevIO io = module.Inputs[name];
+		if (io == null)
+		{
+			return false;
+		}
+		io.Value = values;
+		return true;
+	}
+
 	public bool TryFillExecutableProcessList(IntPtr buffer)
 	{
 		SevSolution solution = SevSolution.Instance;

@@ -61,6 +61,12 @@ public interface ISevPlatformHostBackend
 	/// </summary>
 	bool TryFillExecutableProcessList(IntPtr buffer);
 
+	/// <summary>
+	/// 按端口名写入模块输入值（原厂 <c>IMVS_SetInputInt</c> / <c>SetInputFloat</c> / <c>SetInputString</c> 共用）。
+	/// 返回 false 表示对象图里没有该模块或该输入端口。
+	/// </summary>
+	bool SetModuleInputValues(uint moduleId, string name, object[] values);
+
 	/// <summary>填充对象的第一层节点树（IMVS_NODE_TREE_INFO）。</summary>
 	bool TryFillFirstLayerTree(uint objectId, uint objectType, IntPtr buffer);
 

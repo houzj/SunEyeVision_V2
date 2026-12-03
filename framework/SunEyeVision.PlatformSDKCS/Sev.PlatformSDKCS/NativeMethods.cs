@@ -978,19 +978,124 @@ internal static class NativeMethods
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
 	public static int IMVS_SetInputInt(IntPtr handle, uint nModuleID, ref ImvsSdkDefine.IMVS_INPUT_INT_LIST_INFO pstIntListInfo)
 	{
-		throw new NotImplementedException("原生入口 IMVS_SetInputInt 尚未托管实现");
+		// 列表项按 IMVS_INPUT_INT_INFO{strParamName, nValueNum, pIntValue} 排列（见 DynamicInput 的构造）。
+		ISevPlatformHostBackend backend = SevPlatformHostBackend.Current;
+		if (backend == null)
+		{
+			return SevPlatformHost.Retryable;
+		}
+		int count = pstIntListInfo.nNum;
+		if (count <= 0 || pstIntListInfo.pstIntValueList == IntPtr.Zero)
+		{
+			return SevPlatformHost.ParamNotExist;
+		}
+		int size = Marshal.SizeOf(typeof(ImvsSdkDefine.IMVS_INPUT_INT_INFO));
+		long baseAddr = pstIntListInfo.pstIntValueList.ToInt64();
+		for (int i = 0; i < count; i++)
+		{
+			ImvsSdkDefine.IMVS_INPUT_INT_INFO info = (ImvsSdkDefine.IMVS_INPUT_INT_INFO)Marshal.PtrToStructure(
+				new IntPtr(baseAddr + i * size), typeof(ImvsSdkDefine.IMVS_INPUT_INT_INFO));
+			string name = StringUtil.UTF8GetString(info.strParamName);
+			int valueNum = Math.Max(info.nValueNum, 0);
+			object[] values = new object[valueNum];
+			if (valueNum > 0 && info.pIntValue != IntPtr.Zero)
+			{
+				int[] raw = new int[valueNum];
+				Marshal.Copy(info.pIntValue, raw, 0, valueNum);
+				for (int k = 0; k < valueNum; k++)
+				{
+					values[k] = raw[k];
+				}
+			}
+			if (!backend.SetModuleInputValues(nModuleID, name, values))
+			{
+				return SevPlatformHost.ParamNotExist;
+			}
+		}
+		return SevPlatformHost.Ok;
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
 	public static int IMVS_SetInputFloat(IntPtr handle, uint nModuleID, ref ImvsSdkDefine.IMVS_INPUT_FLOAT_LIST_INFO pstFloatListInfo)
 	{
-		throw new NotImplementedException("原生入口 IMVS_SetInputFloat 尚未托管实现");
+		// 列表项按 IMVS_INPUT_FLOAT_INFO{strParamName, nValueNum, pFloatValue} 排列（见 DynamicInput 的构造）。
+		ISevPlatformHostBackend backend = SevPlatformHostBackend.Current;
+		if (backend == null)
+		{
+			return SevPlatformHost.Retryable;
+		}
+		int count = pstFloatListInfo.nNum;
+		if (count <= 0 || pstFloatListInfo.pstFloatValueList == IntPtr.Zero)
+		{
+			return SevPlatformHost.ParamNotExist;
+		}
+		int size = Marshal.SizeOf(typeof(ImvsSdkDefine.IMVS_INPUT_FLOAT_INFO));
+		long baseAddr = pstFloatListInfo.pstFloatValueList.ToInt64();
+		for (int i = 0; i < count; i++)
+		{
+			ImvsSdkDefine.IMVS_INPUT_FLOAT_INFO info = (ImvsSdkDefine.IMVS_INPUT_FLOAT_INFO)Marshal.PtrToStructure(
+				new IntPtr(baseAddr + i * size), typeof(ImvsSdkDefine.IMVS_INPUT_FLOAT_INFO));
+			string name = StringUtil.UTF8GetString(info.strParamName);
+			int valueNum = Math.Max(info.nValueNum, 0);
+			object[] values = new object[valueNum];
+			if (valueNum > 0 && info.pFloatValue != IntPtr.Zero)
+			{
+				float[] raw = new float[valueNum];
+				Marshal.Copy(info.pFloatValue, raw, 0, valueNum);
+				for (int k = 0; k < valueNum; k++)
+				{
+					values[k] = raw[k];
+				}
+			}
+			if (!backend.SetModuleInputValues(nModuleID, name, values))
+			{
+				return SevPlatformHost.ParamNotExist;
+			}
+		}
+		return SevPlatformHost.Ok;
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
 	public static int IMVS_SetInputString(IntPtr handle, uint nModuleID, ref ImvsSdkDefine.IMVS_INPUT_STRING_LIST_INFO pstStringListInfo)
 	{
-		throw new NotImplementedException("原生入口 IMVS_SetInputString 尚未托管实现");
+		// 列表项按 IMVS_INPUT_STRING_INFO{strParamName, nValueNum, pstStringValue→IMVS_STRING_DATA_INFO[]} 排列。
+		ISevPlatformHostBackend backend = SevPlatformHostBackend.Current;
+		if (backend == null)
+		{
+			return SevPlatformHost.Retryable;
+		}
+		int count = pstStringListInfo.nNum;
+		if (count <= 0 || pstStringListInfo.pstStringValueList == IntPtr.Zero)
+		{
+			return SevPlatformHost.ParamNotExist;
+		}
+		int itemSize = Marshal.SizeOf(typeof(ImvsSdkDefine.IMVS_INPUT_STRING_INFO));
+		int dataSize = Marshal.SizeOf(typeof(ImvsSdkDefine.IMVS_STRING_DATA_INFO));
+		long baseAddr = pstStringListInfo.pstStringValueList.ToInt64();
+		for (int i = 0; i < count; i++)
+		{
+			ImvsSdkDefine.IMVS_INPUT_STRING_INFO info = (ImvsSdkDefine.IMVS_INPUT_STRING_INFO)Marshal.PtrToStructure(
+				new IntPtr(baseAddr + i * itemSize), typeof(ImvsSdkDefine.IMVS_INPUT_STRING_INFO));
+			string name = StringUtil.UTF8GetString(info.strParamName);
+			int valueNum = Math.Max(info.nValueNum, 0);
+			object[] values = new object[valueNum];
+			if (valueNum > 0 && info.pstStringValue != IntPtr.Zero)
+			{
+				long dataAddr = info.pstStringValue.ToInt64();
+				for (int k = 0; k < valueNum; k++)
+				{
+					ImvsSdkDefine.IMVS_STRING_DATA_INFO data =
+						(ImvsSdkDefine.IMVS_STRING_DATA_INFO)Marshal.PtrToStructure(
+							new IntPtr(dataAddr + k * dataSize), typeof(ImvsSdkDefine.IMVS_STRING_DATA_INFO));
+					values[k] = StringUtil.UTF8GetString(data.strValue);
+				}
+			}
+			if (!backend.SetModuleInputValues(nModuleID, name, values))
+			{
+				return SevPlatformHost.ParamNotExist;
+			}
+		}
+		return SevPlatformHost.Ok;
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。

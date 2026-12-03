@@ -593,6 +593,21 @@ internal static class SevPlatformHost
 		return backend.TryFillExecutableProcessList(buffer) ? Ok : ParamNotExist;
 	}
 
+	/// <summary>按端口名写模块输入值（原厂 IMVS_SetInputInt / SetInputFloat / SetInputString）。</summary>
+	internal static int SetModuleInputValues(uint moduleId, string name, object[] values)
+	{
+		ISevPlatformHostBackend backend = SevPlatformHostBackend.Current;
+		if (backend == null)
+		{
+			return Retryable;
+		}
+		if (string.IsNullOrEmpty(name))
+		{
+			return ParamNotExist;
+		}
+		return backend.SetModuleInputValues(moduleId, name, values) ? Ok : ParamNotExist;
+	}
+
 	/// <summary>界面参数是否存在；存在返回 <see cref="Ok"/>。</summary>
 	internal static int CheckUIParamExist(uint moduleId, string key)
 	{

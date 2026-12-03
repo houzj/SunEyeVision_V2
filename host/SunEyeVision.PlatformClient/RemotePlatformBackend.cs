@@ -225,17 +225,20 @@ public sealed class RemotePlatformBackend : ISevPlatformHostBackend
 
 	public bool TryAddGroupSonModule(uint groupId, uint[] moduleIds)
 	{
-		throw new NotSupportedException("远程后端尚未实现：TryAddGroupSonModule");
+		PlatformResponse response = _client.Send("AddSonModule", new { groupId, moduleIds });
+		return response.Error == 0;
 	}
 
 	public bool TryRemoveGroupSonModule(uint groupId, uint[] moduleIds)
 	{
-		throw new NotSupportedException("远程后端尚未实现：TryRemoveGroupSonModule");
+		PlatformResponse response = _client.Send("RemoveSonModule", new { groupId, moduleIds });
+		return response.Error == 0;
 	}
 
 	public bool TryDeleteGroupModule(uint groupId)
 	{
-		throw new NotSupportedException("远程后端尚未实现：TryDeleteGroupModule");
+		PlatformResponse response = _client.Send("DeleteOneModuleById", new { moduleId = groupId });
+		return response.Error == 0;
 	}
 
 	public bool TrySetCustomOutputSubscription(uint processId, int outputType, string inputName, uint publishModuleId, string outputName, int ifDelete)
@@ -265,7 +268,12 @@ public sealed class RemotePlatformBackend : ISevPlatformHostBackend
 
 	public bool SetUIParam(uint moduleId, string key, byte[] value)
 	{
-		throw new NotSupportedException("远程后端尚未实现：SetUIParam");
+		PlatformResponse response = _client.Send("SetMultiModuUiParam", new
+		{
+			moduleId,
+			items = new object[] { new { name = key, data = Convert.ToBase64String(value ?? Array.Empty<byte>()) } }
+		});
+		return response.Error == 0;
 	}
 
 	public bool DeleteUIParam(uint moduleId, string key)

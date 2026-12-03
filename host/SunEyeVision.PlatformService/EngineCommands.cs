@@ -34,6 +34,8 @@ internal static class EngineCommands
 		server.Register("Disconnect", Disconnect);
 		server.Register("CheckModuleSet", CheckModuleSet);
 		server.Register("GetSolutionVersion", GetSolutionVersion);
+		server.Register("ExportMultiModuleData", ExportMultiModuleData);
+		server.Register("ImportMultiModuleData", ImportMultiModuleData);
 	}
 
 	/// <summary>建流程（原厂 BuildAddOneProcedure）。body: {"procedureName": "..."}。</summary>
@@ -817,6 +819,83 @@ internal static class EngineCommands
 		catch (Exception ex)
 		{
 			return Error(PlatformCommand.NotSupported, "读方案版本异常：" + ex.Message);
+		}
+	}
+
+	/// <summary>导出模块为容器字节（原厂 ExportMultiModuleData）。body{moduleIds[]} → base64。</summary>
+	private static PlatformResponse ExportMultiModuleData(PlatformRequest request)
+	{
+		if (!request.Body.HasValue
+			|| !request.Body.Value.TryGetProperty("moduleIds", out JsonElement ids)
+			|| ids.ValueKind != JsonValueKind.Array)
+		{
+			return Error(PlatformCommand.ParamInvalid, "moduleIds 不能为空");
+		}
+		try
+		{
+			EngineHost.Initialize();
+			List<uint> moduleIds = new List<uint>();
+			foreach (JsonElement element in ids.EnumerateArray())
+			{
+				if (!element.TryGetUInt32(out uint id))
+				{
+					return Error(PlatformCommand.ParamInvalid, "moduleIds 中存在非数字项");
+				}
+				moduleIds.Add(id);
+			}
+			if (!SevPlatformHostBackend.Current.TryExportModulesToBytes(moduleIds.ToArray(), out byte[] payload))
+			{
+				return Error(PlatformCommand.NotSupported, "导出失败：模块不存在或无可导出内容");
+			}
+			return new PlatformResponse
+			{
+				Body = JsonSerializer.SerializeToElement(new
+				{
+					count = moduleIds.Count,
+					length = payload.Length,
+					data = Convert.ToBase64String(payload)
+				})
+			};
+		}
+		catch (Exception ex)
+		{
+			return Error(PlatformCommand.NotSupported, "导出异常：" + ex.Message);
+		}
+	}
+
+	/// <summary>按容器字节导入模块（原厂 ImportMultiModuleData）。body{parentId, data(base64)}。</summary>
+	private static PlatformResponse ImportMultiModuleData(PlatformRequest request)
+	{
+		uint parentId = ReadUInt(request.Body, "parentId");
+		string data = ReadString(request.Body, "data");
+		if (string.IsNullOrWhiteSpace(data))
+		{
+			return Error(PlatformCommand.ParamInvalid, "data 不能为空");
+		}
+		byte[] payload;
+		try
+		{
+			payload = Convert.FromBase64String(data);
+		}
+		catch (FormatException)
+		{
+			return Error(PlatformCommand.ParamInvalid, "data 不是合法 base64");
+		}
+		try
+		{
+			EngineHost.Initialize();
+			if (!SevSolution.Instance.ImportModules(parentId, payload, out uint importedId, out string importedName))
+			{
+				return Error(PlatformCommand.NotSupported, "导入失败：容器不可读或父节点不存在");
+			}
+			return new PlatformResponse
+			{
+				Body = JsonSerializer.SerializeToElement(new { parentId, importedId, importedName })
+			};
+		}
+		catch (Exception ex)
+		{
+			return Error(PlatformCommand.NotSupported, "导入异常：" + ex.Message);
 		}
 	}
 

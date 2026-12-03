@@ -3464,6 +3464,29 @@ public class SevSolution : SevModuleSet, ISevSolution, IChildren, IZoomIndex, IS
 		module.InitOutputDynamicIO();
 	}
 
+	/// <summary>
+	/// 按导出容器导入模块（服务端动作，对应原厂 ImportMultiModuleData）。
+	/// <paramref name="parentId"/> 为 0 时作为新流程挂到方案根；否则挂到该流程/组下。
+	/// 节点 ID 全部重新分配，避免与现有对象图冲突。
+	/// </summary>
+	public bool ImportModules(uint parentId, byte[] payload, out uint importedId, out string importedName)
+	{
+		importedId = 0u;
+		importedName = null;
+		SevModule parent = null;
+		if (parentId != 0u && (parent = GetModule(parentId)) == null)
+		{
+			return false;
+		}
+		if (!SevSolutionFileStore.ImportInto(parent, payload, out SevModule imported) || imported == null)
+		{
+			return false;
+		}
+		importedId = imported.ID;
+		importedName = imported.Name;
+		return true;
+	}
+
 	/// <summary>删除模块（服务端动作）：先从父集合摘除，再从对象图索引移除并释放。</summary>
 	public bool DeleteModule(uint id)
 	{

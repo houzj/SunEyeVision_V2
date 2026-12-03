@@ -3368,6 +3368,12 @@ public class SevSolution : SevModuleSet, ISevSolution, IChildren, IZoomIndex, IS
 		}
 	}
 
+	/// <summary>按 ID 取模块（服务端命令按 moduleId 定位节点）。</summary>
+	public SevModule GetModule(uint id)
+	{
+		return AllModules.TryGetValue(id, out SevModule module) ? module : null;
+	}
+
 	/// <summary>
 	/// 在指定流程/组下建模块（服务端动作：原厂由引擎按 <c>IMVS_MODULE_INFO</c> 在父节点下创建并分配 ID）。
 	/// 供进程外服务宿主使用；客户端界面仍走各自的内部工厂链。

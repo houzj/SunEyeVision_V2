@@ -17,6 +17,9 @@ internal static class EngineCommands
 	{
 		server.Register("AddOneProcedure", AddOneProcedure);
 		server.Register("AddModule", AddModule);
+		server.Register("GetModuleParam", GetModuleParam);
+		server.Register("SetModuleParam", SetModuleParam);
+		server.Register("Connect", Connect);
 	}
 
 	/// <summary>建流程（原厂 BuildAddOneProcedure）。body: {"procedureName": "..."}。</summary>
@@ -112,6 +115,106 @@ internal static class EngineCommands
 		catch (Exception ex)
 		{
 			return Error(PlatformCommand.NotSupported, "建模块异常：" + ex.Message);
+		}
+	}
+
+	/// <summary>取模块参数（原厂 ParseGetModuleParam）。body: {"moduleId": N, "name": "..."}。</summary>
+	private static PlatformResponse GetModuleParam(PlatformRequest request)
+	{
+		uint moduleId = ReadUInt(request.Body, "moduleId");
+		string name = ReadString(request.Body, "name");
+		if (moduleId == 0u || string.IsNullOrEmpty(name))
+		{
+			return Error(PlatformCommand.ParamInvalid, "moduleId 与 name 不能为空");
+		}
+		try
+		{
+			EngineHost.Initialize();
+			SevModule module = SevSolution.Instance.GetModule(moduleId);
+			if (module == null)
+			{
+				return Error(PlatformCommand.NotSupported, "模块不存在：" + moduleId);
+			}
+			string value = module.Params[name];
+			return new PlatformResponse
+			{
+				Body = JsonSerializer.SerializeToElement(new { name, value = value ?? string.Empty })
+			};
+		}
+		catch (Exception ex)
+		{
+			return Error(PlatformCommand.NotSupported, "取参数异常：" + ex.Message);
+		}
+	}
+
+	/// <summary>设模块参数（原厂 BuildSetModuleParam）。body: {"moduleId": N, "name": "...", "value": "..."}。</summary>
+	private static PlatformResponse SetModuleParam(PlatformRequest request)
+	{
+		uint moduleId = ReadUInt(request.Body, "moduleId");
+		string name = ReadString(request.Body, "name");
+		string value = ReadString(request.Body, "value");
+		if (moduleId == 0u || string.IsNullOrEmpty(name) || value == null)
+		{
+			return Error(PlatformCommand.ParamInvalid, "moduleId / name / value 不能为空");
+		}
+		try
+		{
+			EngineHost.Initialize();
+			SevModule module = SevSolution.Instance.GetModule(moduleId);
+			if (module == null)
+			{
+				return Error(PlatformCommand.NotSupported, "模块不存在：" + moduleId);
+			}
+			module.Params[name] = value;
+			return new PlatformResponse
+			{
+				Body = JsonSerializer.SerializeToElement(new { name, value })
+			};
+		}
+		catch (Exception ex)
+		{
+			return Error(PlatformCommand.NotSupported, "设参数异常：" + ex.Message);
+		}
+	}
+
+	/// <summary>
+	/// 连线（原厂 BuildConnectModule）。body: {"srcModuleId":N,"srcPortName":"...","dstModuleId":N,"dstPortName":"..."}。
+	/// 通过目标输入端口的 InitRelateIO 建立关联，与界面连线的落点一致。
+	/// </summary>
+	private static PlatformResponse Connect(PlatformRequest request)
+	{
+		uint srcModuleId = ReadUInt(request.Body, "srcModuleId");
+		uint dstModuleId = ReadUInt(request.Body, "dstModuleId");
+		string srcPort = ReadString(request.Body, "srcPortName");
+		string dstPort = ReadString(request.Body, "dstPortName");
+		if (srcModuleId == 0u || dstModuleId == 0u || string.IsNullOrEmpty(srcPort) || string.IsNullOrEmpty(dstPort))
+		{
+			return Error(PlatformCommand.ParamInvalid, "srcModuleId / dstModuleId / 端口名不能为空");
+		}
+		try
+		{
+			EngineHost.Initialize();
+			SevModule source = SevSolution.Instance.GetModule(srcModuleId);
+			SevModule target = SevSolution.Instance.GetModule(dstModuleId);
+			if (source == null || target == null)
+			{
+				return Error(PlatformCommand.NotSupported, "模块不存在：" + (source == null ? srcModuleId : dstModuleId));
+			}
+			SevIO output = source.Outputs[srcPort];
+			SevIO input = target.Inputs[dstPort];
+			if (output == null || input == null)
+			{
+				return Error(PlatformCommand.NotSupported, "端口不存在：" + (output == null ? srcPort : dstPort));
+			}
+			input.InitRelateIO(output);
+			return new PlatformResponse
+			{
+				Body = JsonSerializer.SerializeToElement(new { srcModuleId, srcPortName = srcPort, dstModuleId, dstPortName = dstPort })
+			};
+		}
+		catch (Exception ex)
+		{
+			return Error(PlatformCommand.NotSupported, "连线异常：" + ex.Message);
 		}
 	}
 

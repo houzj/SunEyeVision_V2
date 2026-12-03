@@ -64,20 +64,20 @@ code{background:#f3f5f7;padding:1px 4px;border-radius:3px;font-size:12px}
 <h2>3 执行域（调度 / 状态 / 回调 / 统计）</h2>
 <table>
 <tr><th>#</th><th>能力</th><th>原厂实现</th><th>状态</th><th>证据 / 缺口</th></tr>
-<tr><td>E1</td><td>执行前校验</td><td>托管 <code>CheckBeforeRun</code></td><td><span class="tag s">语义实现</span></td><td>规则已实测；本方未调用</td></tr>
-<tr><td>E2</td><td>单次执行（发命令 + 等空闲）</td><td>原生服务端</td><td><span class="tag s">语义实现</span></td><td>自研引擎同步就地执行，结构不同</td></tr>
-<tr><td>E3</td><td>连续执行（固定周期 + 排空停止）</td><td>原生服务端</td><td><span class="tag s">语义实现</span></td><td>原厂语义已实测（≈100ms、排空）；本方未实现</td></tr>
-<tr><td>E4</td><td>依赖调度（上游先行、扇入等待）</td><td>原生服务端</td><td><span class="tag n">未实现</span></td><td>当前按 <code>AllModules</code> 字典序</td></tr>
-<tr><td>E5</td><td>分支并行（线程池）</td><td>原生服务端</td><td><span class="tag n">未实现</span></td><td>实测 5 实例同毫秒、5 线程</td></tr>
-<tr><td>E6</td><td>分支选择 / 未命中剪枝</td><td>原生服务端</td><td><span class="tag n">未实现</span></td><td>条件分支模块无执行语义</td></tr>
-<tr><td>E7</td><td>组作用域与聚合</td><td>原生服务端</td><td><span class="tag n">未实现</span></td><td>实测组内串行、耗时聚合</td></tr>
+<tr><td>E1</td><td>执行前校验</td><td>托管 <code>CheckBeforeRun</code></td><td><span class="tag s">语义实现</span></td><td>宿主 CheckRun 已接 CheckBeforeRun（空流程/未就绪拒绝执行）</td></tr>
+<tr><td>E2</td><td>单次执行（发命令 + 等空闲）</td><td>原生服务端</td><td><span class="tag s">语义实现</span></td><td>同步就地执行；开始推忙碌、结束推空闲（等待语义已对齐）</td></tr>
+<tr><td>E3</td><td>连续执行（固定周期 + 排空停止）</td><td>原生服务端</td><td><span class="tag s">语义实现</span></td><td>已实现：固定周期 100ms、排空停止、间隔按流程可配</td></tr>
+<tr><td>E4</td><td>依赖调度（上游先行、扇入等待）</td><td>原生服务端</td><td><span class="tag s">语义实现</span></td><td>已实现：PreModules 依赖图 + 并行波次 + 扇入等待</td></tr>
+<tr><td>E5</td><td>分支并行（线程池）</td><td>原生服务端</td><td><span class="tag s">语义实现</span></td><td>已实现：就绪模块 Task 并行</td></tr>
+<tr><td>E6</td><td>分支选择 / 未命中剪枝</td><td>原生服务端</td><td><span class="tag q">证据不足</span></td><td>分支模块无 Process 导出，命中判定未取证（执行集合可观察）</td></tr>
+<tr><td>E7</td><td>组作用域与聚合</td><td>原生服务端</td><td><span class="tag s">语义实现</span></td><td>已实现：组递归作用域、耗时聚合、算法耗时 0</td></tr>
 <tr><td>E8</td><td>子程序（Subroutine）</td><td>原生服务端</td><td><span class="tag q">证据不足</span></td><td>未测；与“组”语义需区分</td></tr>
-<tr><td>E9</td><td>禁用剪枝</td><td>原生服务端</td><td><span class="tag n">未实现</span></td><td>实测：自身 + 下游整支路跳过</td></tr>
+<tr><td>E9</td><td>禁用剪枝</td><td>原生服务端</td><td><span class="tag s">语义实现</span></td><td>已实现：禁用递归跳过下游；IMVS_EnableModule 已补齐</td></tr>
 <tr><td>E10</td><td>NG 传播 / StopWhenNG</td><td>原生服务端</td><td><span class="tag q">证据不足</span></td><td>已证实“NG 不阻断”；下游传播未测</td></tr>
-<tr><td>E11</td><td>执行计数</td><td>原生服务端</td><td><span class="tag s">语义实现</span></td><td>托管侧自增，随状态回传</td></tr>
-<tr><td>E12</td><td>流程/模块状态回调</td><td>原生服务端</td><td><span class="tag s">语义实现</span></td><td>回调通道迁移完成，驱动节奏自研</td></tr>
-<tr><td>E13</td><td>耗时统计（模块/算法/流程/关键路径）与状态栏显示</td><td>原生服务端</td><td><span class="tag n">未实现</span></td><td>原厂“耗时查看”与状态栏（流程/模块/算法 ms）依赖；并行按关键路径</td></tr>
-<tr><td>E14</td><td>停止 / 取消 / 排空</td><td>原生服务端</td><td><span class="tag s">语义实现</span></td><td>语义已实测；本方未实现</td></tr>
+<tr><td>E11</td><td>执行计数</td><td>原生服务端</td><td><span class="tag s">语义实现</span></td><td>改为流程内递增（原为跨流程全局静态）</td></tr>
+<tr><td>E12</td><td>流程/模块状态回调</td><td>原生服务端</td><td><span class="tag s">语义实现</span></td><td>已实现：忙碌/空闲/模块状态按轮上报</td></tr>
+<tr><td>E13</td><td>耗时统计（模块/算法/流程/关键路径）与状态栏显示</td><td>原生服务端</td><td><span class="tag s">语义实现</span></td><td>流程耗时已回填；模块/算法耗时未分离（算法耗时=模块墙钟）</td></tr>
+<tr><td>E14</td><td>停止 / 取消 / 排空</td><td>原生服务端</td><td><span class="tag s">语义实现</span></td><td>连续运行停止已实现（排空当前轮）；单次执行不可中断</td></tr>
 <tr><td>E15</td><td>结果缓存交换（执行次数配对）</td><td>托管 RenderDataCenter</td><td><span class="tag q">证据不足</span></td><td>依赖 E11 时序，未验证</td></tr>
 </table>
 
@@ -116,9 +116,9 @@ code{background:#f3f5f7;padding:1px 4px;border-radius:3px;font-size:12px}
 <table>
 <tr><th>状态</th><th>数量</th><th>主要项</th></tr>
 <tr><td><span class="tag m">完整迁移</span></td><td>6</td><td>节点模型、选中/拖动/连线、双击参数、工具箱上架、参数页渲染、日志错误码</td></tr>
-<tr><td><span class="tag s">语义实现</span></td><td>19</td><td>节点创建/命名/删除/就绪校验、工具声明/装载/默认值/ROI/结果发布、单次与连续执行、状态回调、计数、停止、持久化、装载路径</td></tr>
-<tr><td><span class="tag n">未实现/未对齐</span></td><td>16</td><td>禁用剪枝、依赖调度、并行、分支、组、耗时、全屏 ROI；渲染联动：开窗 ROI、执行刷新、关窗残留、运行遮罩、下拉序号</td></tr>
-<tr><td><span class="tag q">证据不足</span></td><td>16</td><td>选中/切换渲染、停止复位、删除后清理、页签切换、结果树/历史、节点状态刷新、参数订阅、NG 传播、子程序、撤销、缓存</td></tr>
+<tr><td><span class="tag s">语义实现</span></td><td>24</td><td>执行前校验、单次/连续执行、依赖调度、分支并行、组作用域、禁用剪枝、执行计数、状态回调、流程耗时、停止排空、节点创建/命名/删除、工具声明/装载/默认值/ROI/结果发布、持久化、装载路径</td></tr>
+<tr><td><span class="tag n">未实现</span></td><td>10</td><td>分支命中判定（执行侧）、模块/算法耗时分离、全屏 ROI、全局变量、图像池、导入导出、单次执行中断</td></tr>
+<tr><td><span class="tag q">证据不足</span></td><td>17</td><td>选中/切换渲染、关窗/执行刷新、下拉序号、缓存交换、参数订阅、NG 传播、子程序、撤销、结果工作区</td></tr>
 </table>
 
 <h2>6 补证清单（按优先级）</h2>

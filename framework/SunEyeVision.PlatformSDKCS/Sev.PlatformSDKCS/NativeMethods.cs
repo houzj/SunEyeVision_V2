@@ -1200,7 +1200,20 @@ internal static class NativeMethods
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
 	public static int IMVS_SetInputImage(IntPtr handle, uint nModuleID, ref ImvsSdkDefine.IMVS_MODULE_INPUT_DATA_INFO pstImageInfo)
 	{
-		throw new NotImplementedException("原生入口 IMVS_SetInputImage 尚未托管实现");
+				// 像素块只带长度与指针：沿用端口已有图像的宽高/格式，长度不一致返回 ParamNotExist（不裁剪不填充）。
+		ISevPlatformHostBackend backend = SevPlatformHostBackend.Current;
+		if (backend == null)
+		{
+		    return SevPlatformHost.Retryable;
+		}
+		if (pstImageInfo.nDataLen == 0u || pstImageInfo.nDataLen > int.MaxValue || pstImageInfo.pData == IntPtr.Zero)
+		{
+		    return SevPlatformHost.ParamNotExist;
+		}
+		byte[] pixels = new byte[pstImageInfo.nDataLen];
+		Marshal.Copy(pstImageInfo.pData, pixels, 0, (int)pstImageInfo.nDataLen);
+		string name = StringUtil.UTF8GetString(pstImageInfo.strParamName);
+		return backend.SetModuleInputPixels(nModuleID, name, pixels) ? SevPlatformHost.Ok : SevPlatformHost.ParamNotExist;
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。

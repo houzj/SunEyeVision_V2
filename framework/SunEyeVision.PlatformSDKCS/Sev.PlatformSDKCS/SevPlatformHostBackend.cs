@@ -68,6 +68,12 @@ public interface ISevPlatformHostBackend
 	bool SetModuleInputValues(uint moduleId, string name, object[] values);
 
 	/// <summary>
+	/// 用给定像素块替换图像端口的像素（原厂 <c>IMVS_SetInputImage</c>）。
+	/// 像素块不带宽高与格式，因此沿用端口已有图像的宽高/格式；长度不一致返回 false，不做裁剪或填充。
+	/// </summary>
+	bool SetModuleInputPixels(uint moduleId, string name, byte[] pixels);
+
+	/// <summary>
 	/// 取流程的直属模块 ID 列表（原厂 <c>IMVS_GetFirstLayerModuleConnect</c> /
 	/// <c>IMVS_GetFirstLayerModuleSubscribe</c> 的输入范围）。返回 null 表示没有该流程。
 	/// </summary>

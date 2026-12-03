@@ -161,6 +161,38 @@ internal sealed class SevCorePlatformBackend : ISevPlatformHostBackend
 		return true;
 	}
 
+	/// <summary>用像素块替换图像端口像素（原厂 IMVS_SetInputImage），宽高与格式沿用端口已有图像。</summary>
+	public bool SetModuleInputPixels(uint moduleId, string name, byte[] pixels)
+	{
+		SevSolution solution = SevSolution.Instance;
+		if (solution?.AllModules == null || string.IsNullOrEmpty(name) || pixels == null)
+		{
+			return false;
+		}
+		if (!solution.AllModules.TryGetValue(moduleId, out SevModule module) || module?.Inputs == null)
+		{
+			return false;
+		}
+		SevIO io = module.Inputs[name];
+		if (io?.Value is not System.Collections.IEnumerable enumerable)
+		{
+			return false;
+		}
+		foreach (object item in enumerable)
+		{
+			if (item is SunEyeVision.Data.ImageData image)
+			{
+				if (image.ImageBuffer == null || image.ImageBuffer.Length != pixels.Length)
+				{
+					return false;
+				}
+				image.ImageBuffer = pixels;
+				return true;
+			}
+		}
+		return false;
+	}
+
 	/// <summary>流程的直属模块 ID 列表（原厂 IMVS_GetFirstLayerModuleConnect / Subscribe 的范围）。</summary>
 	public uint[] GetFirstLayerModuleIds(uint processId)
 	{

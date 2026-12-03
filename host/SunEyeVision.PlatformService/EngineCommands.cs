@@ -16,6 +16,7 @@ internal static class EngineCommands
 	public static void Register(PlatformServer server)
 	{
 		server.Register("AddOneProcedure", AddOneProcedure);
+		server.Register("AddModule", AddModule);
 	}
 
 	/// <summary>建流程（原厂 BuildAddOneProcedure）。body: {"procedureName": "..."}。</summary>
@@ -63,6 +64,57 @@ internal static class EngineCommands
 		}
 	}
 
+	/// <summary>建模块（原厂 BuildAddOneModule）。body: {"procedureId": N, "moduleName": "...", "displayName": "..."}。</summary>
+	private static PlatformResponse AddModule(PlatformRequest request)
+	{
+		uint procedureId = ReadUInt(request.Body, "procedureId");
+		string moduleName = ReadString(request.Body, "moduleName");
+		string displayName = ReadString(request.Body, "displayName");
+		if (procedureId == 0u || string.IsNullOrWhiteSpace(moduleName))
+		{
+			return Error(PlatformCommand.ParamInvalid, "procedureId 与 moduleName 不能为空");
+		}
+		if (string.IsNullOrWhiteSpace(displayName))
+		{
+			displayName = moduleName;
+		}
+		try
+		{
+			EngineHost.Initialize();
+			uint id = EngineHost.NextModuleId();
+			ImvsSdkDefine.IMVS_MODULE_INFO info = new ImvsSdkDefine.IMVS_MODULE_INFO
+			{
+				nNodeID = id,
+				strDisplayName = StringUtil.UTF8GetFixLenBytes(displayName, 256),
+				strModuleName = StringUtil.UTF8GetFixLenBytes(moduleName, 64),
+				nIsFatherLoop = 0u,
+				nAlgorithmInitResult = 0u,
+				nProcessID = procedureId,
+				nModuleType = 0u,
+				strModuleGUID = new byte[256],
+				nReserved = new uint[4]
+			};
+			SevModule module = SevSolution.Instance.CreateModule(procedureId, info);
+			if (module == null)
+			{
+				return Error(PlatformCommand.NotSupported, "父节点不存在或建模块失败：" + procedureId);
+			}
+			return new PlatformResponse
+			{
+				Body = JsonSerializer.SerializeToElement(new
+				{
+					moduleId = module.ID,
+					moduleName = module.StrModuleName,
+					displayName = module.Name
+				})
+			};
+		}
+		catch (Exception ex)
+		{
+			return Error(PlatformCommand.NotSupported, "建模块异常：" + ex.Message);
+		}
+	}
+
 	private static PlatformResponse Error(int code, string message)
 	{
 		return new PlatformResponse
@@ -81,5 +133,17 @@ internal static class EngineCommands
 			return element.GetString();
 		}
 		return null;
+	}
+
+	private static uint ReadUInt(JsonElement? body, string property)
+	{
+		if (body.HasValue && body.Value.ValueKind == JsonValueKind.Object
+			&& body.Value.TryGetProperty(property, out JsonElement element)
+			&& element.ValueKind == JsonValueKind.Number
+			&& element.TryGetUInt32(out uint value))
+		{
+			return value;
+		}
+		return 0u;
 	}
 }

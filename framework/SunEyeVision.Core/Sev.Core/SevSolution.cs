@@ -3369,6 +3369,46 @@ public class SevSolution : SevModuleSet, ISevSolution, IChildren, IZoomIndex, IS
 	}
 
 	/// <summary>
+	/// 在指定流程/组下建模块（服务端动作：原厂由引擎按 <c>IMVS_MODULE_INFO</c> 在父节点下创建并分配 ID）。
+	/// 供进程外服务宿主使用；客户端界面仍走各自的内部工厂链。
+	/// <paramref name="parentId"/> 为 0 时挂到方案根。
+	/// </summary>
+	public SevModule CreateModule(uint parentId, ImvsSdkDefine.IMVS_MODULE_INFO info)
+	{
+		if (info.strDisplayName == null)
+		{
+			info.strDisplayName = new byte[256];
+		}
+		if (info.strModuleName == null)
+		{
+			info.strModuleName = new byte[64];
+		}
+		if (info.strModuleGUID == null)
+		{
+			info.strModuleGUID = new byte[256];
+		}
+		if (info.nReserved == null)
+		{
+			info.nReserved = new uint[4];
+		}
+		SevModuleSet parent;
+		if (parentId == 0u)
+		{
+			parent = this;
+		}
+		else if (AllModules.TryGetValue(parentId, out SevModule module) && module is SevModuleSet set)
+		{
+			parent = set;
+		}
+		else
+		{
+			return null;
+		}
+		info.nProcessID = parent.ID;
+		return parent.AddModuleByInfo(info);
+	}
+
+	/// <summary>
 	/// 创建流程（内部使用）
 	/// </summary>
 	[Obsolete("CH: 弃用 | EN: Obsolet", false)]

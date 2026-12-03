@@ -249,7 +249,15 @@ code{background:#f3f5f7;padding:1px 4px;border-radius:3px;font-size:12px}
 <p><b>系统性结论</b>：入口 1、2、3 全部收敛到 <code>IMVS_ExecuteOnce_V30</code> / 连续执行三入口；
 把这一处按原厂语义做成「投递到方案线程」，三条入口同时对齐。
 入口 4/5 是单模块自执行（独立 seam），入口 6 是全局脚本（另一条链路，不在本批次）。</p>
-<p><b>待办</b>：入口 6（全局脚本 <code>GlobalScriptStartRunOnce</code>）尚未按同一模型核对；入口 5 的 UI 轮询与原厂服务端循环的差异需实测对照。</p>
+<h3>15.1 入口 6 已核对：是全局脚本通道，不是流程执行</h3>
+<table>
+<tr><th>项</th><th>结论</th></tr>
+<tr><td>链路</td><td><code>TitleMenueItemData.SigRun</code> → <code>SevSolution.Run()</code> → <code>GlobalScriptStartRunOnce</code> → <code>IMVS_ExecuteOnce4GlobalScript</code></td></tr>
+<tr><td>原厂语义</td><td>原厂 <code>VmSolution.Run()</code> 同样走全局脚本（<code>Lang_GlobalScript</code>），工具栏「单次执行」执行的是<b>全局脚本</b>，不是流程</td></tr>
+<tr><td>本方状态</td><td>全局脚本模块（GlobalScriptModule）未迁入 v2，入口显式返回错误码 <code>-536870657</code>（不静默）</td></tr>
+<tr><td>归属</td><td>属全局脚本迁移范围（C 线），不属于流程执行域；流程执行只在流程 Tab / 画布节点 / 缩略图三处</td></tr>
+</table>
+<p><b>仍待办</b>：入口 5（调试窗口连续）是 UI 轮询，与原厂服务端循环的差异需实测对照。</p>
 
 <h2>16 连续执行链路（入口 → 开关 → 间隔 → 每轮 → 停止）</h2>
 <table>
@@ -261,9 +269,25 @@ code{background:#f3f5f7;padding:1px 4px;border-radius:3px;font-size:12px}
 <tr><td>停止</td><td><code>ProcessManager.RefreshUIStopExecute</code>：<code>Task.Run(StopExecute)</code> + <code>SyncWaitor.Wait</code>（UI 泵消息）→ <code>IMVS_StopExecute_V30(handle,id,3)</code></td><td>等待时间单位为<b>秒</b>（调用方固定传 3）；停止为排空当前轮</td></tr>
 <tr><td>每轮</td><td><code>ContinuousLoop</code> → <code>ExecuteProcedureCore</code></td><td>每轮推 <code>nWorkStatus=1</code>（开始，含清上一轮）→ 执行 → <code>nWorkStatus=0</code>（含流程耗时）；单次与连续共用执行闸，同方案串行</td></tr>
 </table>
-<p><b>未确认（不写结论）</b>：① 默认间隔究竟是 <b>80ms</b>（设置页 StartValue）还是 <b>100ms</b>（实测轮间隔 94–110ms、异常兜底值）——
-两种解释都与实测吻合（固定 100ms 周期，或「执行 ~20ms + 等待 80ms」）；本方当前取 100ms，可由设置页覆盖。
-② 连续运行期间 <code>IsRunning</code> 是否被置位：<code>SevProcedure.ContinuousRunEnable</code> 的 setter 不设 <code>IsRunning</code>，
-而状态回调里 <code>_waitNotifyPages</code> 段在 <code>ContinuousRunEnable</code> 为真时提前 return；因此「连续运行中禁止单次执行」的拦截是否生效需实测。</p>
+<h3>16.1 默认间隔已证实 = 100ms</h3>
+<table>
+<tr><th>证据</th><th>原文</th></tr>
+<tr><td>方案加载时应用</td><td><code>[CProcedureMngForSp::SetContinueExecuteTimeGap@277] Set proc[10000] continue execute time gap, current value[0] new value[100].</code>（多次加载均为 0→100）</td></tr>
+<tr><td>连续启动时实际使用</td><td><code>[FilterNodeManagerForSP::SPContinueExecuteStart@5036] SPContinueExecuteStart Start, process id[10000], interval time[100].</code></td></tr>
+</table>
+<p>结论：间隔默认 <b>100ms</b>，由方案加载时下发；设置页 <code>SliderArrange StartValue=80</code> 只是设计期占位，运行时被
+<code>GetContinousRunInterval</code> 读回值（100）覆盖；异常兜底 100 也与之一致。本方取 100ms 正确。
+<b>未确认</b>：间隔是否随方案持久化（加载时 `current[0]` 说明此前无值，可能每次由默认值填入）。</p>
+
+<h3>16.2 连续运行期间 IsRunning 语义（同源行为，不需改）</h3>
+<table>
+<tr><th>事实</th><th>证据</th></tr>
+<tr><td>连续入口只切开关，不设 IsRunning</td><td><code>SevProcedure.ContinuousRunEnable</code> setter 只调 <code>ContinousRunStart</code>/<code>RefreshUIStopExecute</code></td></tr>
+<tr><td>状态回调里运行态更新被跳过</td><td><code>SevSolution.MProcessManager_OnWorkStatusCallBack</code>：<code>if (proc.ContinuousRunEnable || Instance.ContinuousRunEnable) return;</code>（在 <code>_waitNotifyPages</code> 更新之前）</td></tr>
+<tr><td>单次执行才设 true</td><td><code>SevProcedure.Run(string,bool,bool)</code>：<code>IsRunning = true</code>；正常结束由状态回调 <code>UpdateRunStatus(false)</code> 复位，仅 catch 里手动复位</td></tr>
+</table>
+<p>结论：<b>连续运行期间 IsRunning 保持 false 是原厂同源代码的行为</b>，不是本方缺陷；因此「连续中点单次执行」不会被 UI 层 <code>CheckRunning</code> 拦。
+服务端 <code>SPExecuteOnce</code> 只校验模块数为 0 / 相机数越限，不校验运行态，实际由方案线程串行消费。
+本方用 <code>ExecutionGate</code> 串行化，等价于该消费模型，<b>无需额外拦截</b>。</p>
 </body>
 </html>

@@ -825,13 +825,15 @@ internal static class NativeMethods
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
 	public static int IMVS_GetFirstLayerModuleConnect(IntPtr handle, uint nProcessID, uint nObjectType, ref IntPtr pModuConnectInfoList)
 	{
-		throw new NotImplementedException("原生入口 IMVS_GetFirstLayerModuleConnect 尚未托管实现");
+		// 返回结构与 IMVS_GetMultiModuleConnect 一致，只是范围取该流程的直属模块。
+		return SevPlatformHost.GetFirstLayerModuleConnect(nProcessID, ref pModuConnectInfoList);
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
 	public static int IMVS_GetFirstLayerModuleSubscribe(IntPtr handle, uint nProcessID, uint nObjectType, ref IntPtr pModuSubInfoList)
 	{
-		throw new NotImplementedException("原生入口 IMVS_GetFirstLayerModuleSubscribe 尚未托管实现");
+		// 返回 IMVS_MODULE_SUBSCRIBE_INFO_LIST_Ex：该流程直属模块相关的订阅项。
+		return SevPlatformHost.GetFirstLayerModuleSubscribe(nProcessID, ref pModuSubInfoList);
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。

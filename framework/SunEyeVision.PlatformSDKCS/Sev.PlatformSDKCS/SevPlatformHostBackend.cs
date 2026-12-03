@@ -67,6 +67,12 @@ public interface ISevPlatformHostBackend
 	/// </summary>
 	bool SetModuleInputValues(uint moduleId, string name, object[] values);
 
+	/// <summary>
+	/// 取流程的直属模块 ID 列表（原厂 <c>IMVS_GetFirstLayerModuleConnect</c> /
+	/// <c>IMVS_GetFirstLayerModuleSubscribe</c> 的输入范围）。返回 null 表示没有该流程。
+	/// </summary>
+	uint[] GetFirstLayerModuleIds(uint processId);
+
 	/// <summary>填充对象的第一层节点树（IMVS_NODE_TREE_INFO）。</summary>
 	bool TryFillFirstLayerTree(uint objectId, uint objectType, IntPtr buffer);
 

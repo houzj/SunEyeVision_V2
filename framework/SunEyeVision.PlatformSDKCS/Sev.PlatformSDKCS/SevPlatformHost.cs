@@ -783,6 +783,87 @@ internal static class SevPlatformHost
 	/// 调用方会读取返回的非托管结构并在读完后调用 IMVS_ReleaseDynamicMemory 释放，
 	/// 因此这里用 Marshal.AllocHGlobal 分配（不能指向托管内存）。
 	/// </summary>
+	/// <summary>流程第一层模块的连接信息（原厂 IMVS_GetFirstLayerModuleConnect）。</summary>
+	internal static int GetFirstLayerModuleConnect(uint processId, ref IntPtr connectInfoList)
+	{
+		connectInfoList = IntPtr.Zero;
+		ISevPlatformHostBackend backend = SevPlatformHostBackend.Current;
+		if (backend == null)
+		{
+			return Retryable;
+		}
+		uint[] ids = backend.GetFirstLayerModuleIds(processId);
+		if (ids == null)
+		{
+			return ParamNotExist;
+		}
+		ImvsSdkDefine.IMVS_MODULE_ID_LIST moduleIds = new ImvsSdkDefine.IMVS_MODULE_ID_LIST
+		{
+			nNum = Math.Min(ids.Length, 2064),
+			anModuleId = new uint[2064],
+			nReserved = new uint[4]
+		};
+		for (int i = 0; i < moduleIds.nNum; i++)
+		{
+			moduleIds.anModuleId[i] = ids[i];
+		}
+		return GetMultiModuleConnect(ref moduleIds, ref connectInfoList);
+	}
+
+	/// <summary>流程第一层模块的订阅信息（原厂 IMVS_GetFirstLayerModuleSubscribe）。</summary>
+	internal static int GetFirstLayerModuleSubscribe(uint processId, ref IntPtr subscribeInfoList)
+	{
+		subscribeInfoList = IntPtr.Zero;
+		ISevPlatformHostBackend backend = SevPlatformHostBackend.Current;
+		if (backend == null)
+		{
+			return Retryable;
+		}
+		uint[] ids = backend.GetFirstLayerModuleIds(processId);
+		if (ids == null)
+		{
+			return ParamNotExist;
+		}
+		HashSet<uint> scope = new HashSet<uint>(ids);
+		List<ImvsSdkDefine.IMVS_SUBSCRIBE_INFO> matched = new List<ImvsSdkDefine.IMVS_SUBSCRIBE_INFO>();
+		lock (ResultSubscriptions)
+		{
+			foreach (ImvsSdkDefine.IMVS_SUBSCRIBE_INFO info in ResultSubscriptions)
+			{
+				if (scope.Contains(info.nSubModuleID) || scope.Contains(info.nPubModuleID))
+				{
+					matched.Add(info);
+				}
+			}
+		}
+		int count = matched.Count;
+		ImvsSdkDefine.IMVS_MODULE_SUBSCRIBE_INFO_LIST_Ex header =
+			new ImvsSdkDefine.IMVS_MODULE_SUBSCRIBE_INFO_LIST_Ex
+			{
+				nNum = count,
+				nReserved = new uint[4]
+			};
+		IntPtr items = IntPtr.Zero;
+		if (count > 0)
+		{
+			int itemSize = Marshal.SizeOf<ImvsSdkDefine.IMVS_SUBSCRIBE_INFO>();
+			items = Marshal.AllocHGlobal(itemSize * count);
+			for (int i = 0; i < count; i++)
+			{
+				Marshal.StructureToPtr(matched[i], IntPtr.Add(items, i * itemSize), false);
+			}
+		}
+		int headerSize = Marshal.SizeOf<ImvsSdkDefine.IMVS_MODULE_SUBSCRIBE_INFO_LIST_Ex>();
+		IntPtr buffer = Marshal.AllocHGlobal(headerSize);
+		Marshal.StructureToPtr(header, buffer, false);
+		// pSubscribeInfo 是 internal 字段，按偏移写入数组指针。
+		int offset = Marshal.OffsetOf(
+			typeof(ImvsSdkDefine.IMVS_MODULE_SUBSCRIBE_INFO_LIST_Ex), "pSubscribeInfo").ToInt32();
+		Marshal.WriteIntPtr(buffer, offset, items);
+		subscribeInfoList = buffer;
+		return Ok;
+	}
+
 	internal static int GetMultiModuleConnect(ref ImvsSdkDefine.IMVS_MODULE_ID_LIST moduleIds, ref IntPtr connectInfoList)
 	{
 		int count = Math.Max(moduleIds.nNum, 0);

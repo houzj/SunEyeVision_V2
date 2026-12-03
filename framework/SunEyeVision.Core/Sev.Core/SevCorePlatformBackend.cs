@@ -161,6 +161,23 @@ internal sealed class SevCorePlatformBackend : ISevPlatformHostBackend
 		return true;
 	}
 
+	/// <summary>流程的直属模块 ID 列表（原厂 IMVS_GetFirstLayerModuleConnect / Subscribe 的范围）。</summary>
+	public uint[] GetFirstLayerModuleIds(uint processId)
+	{
+		SevModuleSet set = FindModuleSet(processId);
+		if (set == null)
+		{
+			return null;
+		}
+		List<ISevModule> children = ChildrenOf(set);
+		uint[] ids = new uint[children.Count];
+		for (int i = 0; i < children.Count; i++)
+		{
+			ids[i] = children[i].ID;
+		}
+		return ids;
+	}
+
 	public bool TryFillExecutableProcessList(IntPtr buffer)
 	{
 		SevSolution solution = SevSolution.Instance;

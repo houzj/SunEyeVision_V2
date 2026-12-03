@@ -162,5 +162,16 @@ code{background:#f3f5f7;padding:1px 4px;border-radius:3px;font-size:12px}
 <tr><td>选中（交互态）</td><td><code>ListBoxItem.IsSelected</code></td><td>点击选中</td><td>错误边框转为选中高亮色（<code>:1015-1019</code>）</td></tr>
 </table>
 <p>状态映射代码：<code>SevModule.SetModuleState</code>（<code>SevModule.cs:3042-3056</code>）——<code>nModuProcessStatus</code> 0/5 → <code>IsRunOK = (nModuleStatus==1)</code>；1 → <code>false</code>；2/3 → <code>null</code>。</p>
+
+<h2>9 执行前校验（CheckBeforeRun）</h2>
+<p>证据：<code>VmSolution.CheckBeforeRun</code>（反编译 <code>VmSolution.cs:1970-1999</code>；本方迁移件 <code>SevSolution.cs:2032</code>）。</p>
+<table>
+<tr><th>检查</th><th>规则</th><th>提示</th></tr>
+<tr><td>空流程</td><td>任一流程无子节点</td><td><code>&lt;流程名&gt;:等待添加组件</code></td></tr>
+<tr><td>模块未就绪</td><td>遍历每个流程的<b>直属模块</b>，<b>跳过 <code>IsForbidden</code></b>，取第一个 <code>IsReady == false</code></td><td><code>&lt;流程名&gt;:&lt;模块ID&gt; &lt;模块名&gt; 模块参数未配置完整</code></td></tr>
+<tr><td>校验失败</td><td>返回 false，<b>拒绝执行</b>（不是跳过该模块继续）</td><td>弹窗显示上述文案</td></tr>
+</table>
+<p><b>实测</b>：方案含独立节点 <code>22 图像源2</code>、<code>23 Blob分析16</code>（均未连线）。执行被拒绝，提示 <code>流程1:23 Blob分析16 模块参数未配置完整</code>。说明 22 号（图像源）<code>IsReady</code> 为真、不阻断；23 号（Blob，必填输入未连）<code>IsReady=false</code> 阻断。禁用节点不参与该校验（与 §7 禁用剪枝一致）。</p>
+<p><b>本方缺口</b>：<code>SevSolution.CheckBeforeRun</code> 已迁移存在，但全仓<b>无任何调用点</b>；<code>SevExecutionEngine</code> 未做执行前校验，未就绪模块会被直接执行。</p>
 </body>
 </html>

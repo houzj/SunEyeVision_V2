@@ -490,7 +490,7 @@ internal static class NativeMethods
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
 	public static int IMVS_CopyModuleParam(IntPtr handle, uint nSrcModuleId, uint nDstModuleId)
 	{
-		throw new NotImplementedException("原生入口 IMVS_CopyModuleParam 尚未托管实现");
+		return SevPlatformHost.CopyModuleParams(nSrcModuleId, nDstModuleId);
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
@@ -555,13 +555,13 @@ internal static class NativeMethods
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
 	public static int IMVS_CopyModuleAlgParam(IntPtr handle, uint nSrcModuID, uint nDstModuID)
 	{
-		throw new NotImplementedException("原生入口 IMVS_CopyModuleAlgParam 尚未托管实现");
+		return SevPlatformHost.CopyModuleAlgParams(nSrcModuID, nDstModuID);
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
 	public static int IMVS_SetDefaultParamList(IntPtr handle, uint nModuleID)
 	{
-		throw new NotImplementedException("原生入口 IMVS_SetDefaultParamList 尚未托管实现");
+		return SevPlatformHost.ResetModuleParams(nModuleID);
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
@@ -756,7 +756,7 @@ internal static class NativeMethods
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
 	public static int IMVS_GetUIParamValueByObject(IntPtr handle, uint nObjectID, ref IntPtr pUIObjParamInfoList)
 	{
-		throw new NotImplementedException("原生入口 IMVS_GetUIParamValueByObject 尚未托管实现");
+		return SevPlatformHost.GetUIParamValueByObject(nObjectID, ref pUIObjParamInfoList);
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
@@ -865,25 +865,25 @@ internal static class NativeMethods
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
 	public static int IMVS_SetInputInt(IntPtr handle, uint nModuleID, ref ImvsSdkDefine.IMVS_INPUT_INT_LIST_INFO pstIntListInfo)
 	{
-		throw new NotImplementedException("原生入口 IMVS_SetInputInt 尚未托管实现");
+		return SevPlatformHost.SetInputInt(nModuleID, ref pstIntListInfo);
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
 	public static int IMVS_SetInputFloat(IntPtr handle, uint nModuleID, ref ImvsSdkDefine.IMVS_INPUT_FLOAT_LIST_INFO pstFloatListInfo)
 	{
-		throw new NotImplementedException("原生入口 IMVS_SetInputFloat 尚未托管实现");
+		return SevPlatformHost.SetInputFloat(nModuleID, ref pstFloatListInfo);
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
 	public static int IMVS_SetInputString(IntPtr handle, uint nModuleID, ref ImvsSdkDefine.IMVS_INPUT_STRING_LIST_INFO pstStringListInfo)
 	{
-		throw new NotImplementedException("原生入口 IMVS_SetInputString 尚未托管实现");
+		return SevPlatformHost.SetInputString(nModuleID, ref pstStringListInfo);
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
 	public static int IMVS_SetInputImage(IntPtr handle, uint nModuleID, ref ImvsSdkDefine.IMVS_MODULE_INPUT_DATA_INFO pstImageInfo)
 	{
-		throw new NotImplementedException("原生入口 IMVS_SetInputImage 尚未托管实现");
+		return SevPlatformHost.SetInputImage(nModuleID, ref pstImageInfo);
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
@@ -985,7 +985,7 @@ internal static class NativeMethods
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
 	public static int IMVS_FuzzyQueryUIParamValue(IntPtr handle, ref ImvsSdkDefine.IMVS_MODULE_ID_LIST pastModuleId, [MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "SunEyeVision.PlatformSDKCS.UTF8Marshaler")] string strParamName, bool bIsFuzzyQuery, ref IntPtr pUiParamInfoList)
 	{
-		throw new NotImplementedException("原生入口 IMVS_FuzzyQueryUIParamValue 尚未托管实现");
+		return SevPlatformHost.FuzzyQueryUIParamValue(ref pastModuleId, strParamName, bIsFuzzyQuery, ref pUiParamInfoList);
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。

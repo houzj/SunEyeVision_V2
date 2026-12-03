@@ -54,6 +54,10 @@ internal static class SevExecutionEngine
 			Stopwatch watch = Stopwatch.StartNew();
 			try
 			{
+				// 输入端口属于「这次执行」：输入端口的执行次数没跟着模块走的话，
+				// SevIO.GetValue 会把上一次执行前写入的常量输入判成过期值并丢弃。
+				// 放在 try 内：端口初始化失败按模块执行失败上报（与 ExecuteModule 同一处置）。
+				module.Inputs.SetExecuteCount(_executeCount);
 				module.ExecuteModule();
 				watch.Stop();
 				ReportModuleState(module, true, watch.Elapsed.TotalMilliseconds);
@@ -157,6 +161,8 @@ internal static class SevExecutionEngine
 		Stopwatch watch = Stopwatch.StartNew();
 		try
 		{
+			// 输入端口属于本次执行，次数对齐后才能读到执行前写入的常量输入（见 ExecuteProcedure 同处注释）。
+			module.Inputs.SetExecuteCount(_executeCount);
 			module.ExecuteModule();
 			watch.Stop();
 			ReportModuleState(module, true, watch.Elapsed.TotalMilliseconds);

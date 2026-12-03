@@ -1,5 +1,18 @@
 > 任务清单已于 2026-12-01 重整到 [`TASK_BOARD.md`](TASK_BOARD.md)：本文件只保留当前批次摘要，完整任务（含编号、依赖、验收口径）在任务板维护。
 
+**2026-12-03 C 线（`feature/parallel-dev`）：B2 参数/输入写入接线（9 个入口 + 执行引擎输入次数对齐）**：
+
+- 口径沿用台账第一节：原厂托管层已逐语句嵌入并改名，缺口只是末尾那一句原生调用；服务端无托管源码可抄，因此按「对象图即服务端状态本体」落接缝，不重写参数语义。
+- 改动（一次设计、一次构建）：
+  1. `ISevPlatformHostBackend` 新增 7 个契约：`SetInputInt/Float/String/Image`（返回错误码而不是 bool，需区分「模块不存在」与「端口不存在」）、`CopyModuleParams(includeUiParams)`、`ResetModuleParams`、`TryGetAllUIParams`。
+  2. `SevPlatformHost` 新增结构体解析与转发；`GetUIParamValueByObject`/`FuzzyQueryUIParamValue` 返回**一整块**非托管内存（头部 + 项数组 + 数据指针指在同一块内），因为 `IMVS_ReleaseDynamicMemory` 只释放首指针，嵌套分配会漏。
+  3. `NativeMethods` 9 个 throw 改转发：`SetInputInt/Float/String/Image`、`CopyModuleParam`、`CopyModuleAlgParam`、`SetDefaultParamList`、`GetUIParamValueByObject`、`FuzzyQueryUIParamValue`。
+  4. `SevCorePlatformBackend` 按对象图实现：输入写 `SevModule.Inputs` 叶子端口（`int?[]`/`float?[]`/`IMVS_MODULE_STRING_VALUE_EX[]`/`ImageData`），名字先按原样再按去 `%` 壳名找端口；复制参数 = `ParamValues`+`ParamBinary`(+`UIParams`)，**始终跳过 `GUID`**（模块身份）；重置 = 清 `ParamValues`（本方案默认值由工具读取时回落，参数表只存用户改过的值）。
+  5. `SevExecutionEngine` 在调用 `ExecuteModule` 前把模块输入端口集合的执行次数对齐本轮次数：`SevIO.GetValue` 会把“次数不等于当前执行”的值判过期返回 null，主机写在执行前的常量输入（继承 ROI、掩膜等）原本会被丢弃。
+- 构建：`SunEyeVision.PlatformSDKCS` 0 警告 0 错误；`SunEyeVision.Core` 0 警告 0 错误。按验证成本纪律未跑全量、未跑测试。
+- 未验证：本轮**未启动程序**。人工验收项：①参数页画/改 ROI（矩形、环形、屏蔽多边形）不报错，执行时按新 ROI 生效 ②设置掩膜图像不报错、执行时掩膜生效 ③复制组/复制模块后参数与注释、索引、位置一并带过去 ④参数页「重置算法参数」后参数回落默认且已画 ROI 仍在 ⑤组加载时注释/索引/位置不丢（`FuzzyQueryUIParamValue`）。
+- 未做（登记，见台账第五之二节与第六节）：`SetInputPointset`/`SetInputBytes`（仅死路径 `DynamicInput` 调用）、`SetParamList`（`GetParamList` 恒空 + `SetAllParams` 以 `nParamNum!=0` 为门，永不触发）、`SetParamValueForImageSource`、`ModifyModuleSubInputName`、`GetModuErrorInfoList`（无调用者，且需新增「上次执行失败记录」模型）保留 throw；**输入端口的值目前不随方案存盘**（`SevSolutionFileStore` 只存参数/二进制/界面参数），保存重开后继承 ROI 与掩膜会丢，补法需加 `ModuleNode` 输入值字段 + IO 值存盘格式 + `SchemaVersion` 递增与迁移器，另立一批。
+
 **2026-12-03 C 线（`feature/parallel-dev`）：B1 客户端协议取证 + 流程参数/等待时间/IO/删除五族接线**：
 
 - 取证（客户端 `iMVS-6000PlatformSDK.dll`，13,422,592 B，SHA-256 `f5129789…72a4e`，715 导出；独立进程 Ghidra 12.1.4 项目 `PlatformSdkClient2`）：客户端不持语义，只按 handle 找会话对象后把参数拼成 `-` 分隔命令串，第 1 段即命令码。B1 全族命令码与载荷已入台账第五节之二：`ShieldProcess` 0x40a、`GetProcedureShieldGlobalCtrl` 0x40d、`EnableModule` 0x40e、`GetModuleState` 0x40f、`SetModuDisplayName` 0x3fa、`DeleteOneProcess` 0x402、`SetProcName` 0x403、`SetGroupIO` 0x416、`Set/GetProcRunParam` 0x41f/0x420、`GetAllProcedureShieldState` 0x450、`GetMultiModuEnableState` 0x451、`SetProcedureIO` 0x456、`SetGroupIOReportMode` 0x48f。

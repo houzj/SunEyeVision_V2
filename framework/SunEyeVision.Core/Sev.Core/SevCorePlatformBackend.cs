@@ -1,8 +1,10 @@
 ﻿using System;
+using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using System.Runtime.InteropServices;
 using SunEyeVision.Controls.Interface;
+using SunEyeVision.Data;
 using SunEyeVision.PlatformSDKCS;
 using SunEyeVision.Utility;
 
@@ -545,6 +547,236 @@ internal sealed class SevCorePlatformBackend : ISevPlatformHostBackend
 		module.UIParams.Clear();
 		SevSolution.MarkModified();
 		return true;
+	}
+
+	public bool TryGetAllUIParams(uint moduleId, out IList<KeyValuePair<string, byte[]>> values)
+	{
+		values = null;
+		SevModule module = FindModule(moduleId);
+		if (module == null)
+		{
+			return false;
+		}
+		List<KeyValuePair<string, byte[]>> list = new List<KeyValuePair<string, byte[]>>(module.UIParams.Count);
+		foreach (KeyValuePair<string, byte[]> pair in module.UIParams)
+		{
+			list.Add(pair);
+		}
+		values = list;
+		return true;
+	}
+
+	public int SetInputInt(uint moduleId, string name, int[] values)
+	{
+		return SetInputValue(moduleId, name, (SevIO port) =>
+			values == null ? null : Array.ConvertAll(values, (int value) => (int?)value));
+	}
+
+	public int SetInputFloat(uint moduleId, string name, float[] values)
+	{
+		return SetInputValue(moduleId, name, (SevIO port) =>
+			values == null ? null : Array.ConvertAll(values, (float value) => (float?)value));
+	}
+
+	public int SetInputString(uint moduleId, string name, string[] values)
+	{
+		return SetInputValue(moduleId, name, (SevIO port) =>
+		{
+			if (values == null)
+			{
+				return null;
+			}
+			// string 端口的值在框架内一律以 IMVS_MODULE_STRING_VALUE_EX 承载（SevIO.DisplayValue / GetValue 都按该结构取值）。
+			ImvsSdkDefine.IMVS_MODULE_STRING_VALUE_EX[] wrapped = new ImvsSdkDefine.IMVS_MODULE_STRING_VALUE_EX[values.Length];
+			for (int i = 0; i < values.Length; i++)
+			{
+				wrapped[i] = new ImvsSdkDefine.IMVS_MODULE_STRING_VALUE_EX
+				{
+					strValue = values[i]
+				};
+			}
+			return wrapped;
+		});
+	}
+
+	public int SetInputImage(uint moduleId, string name, byte[] data)
+	{
+		SevModule module = FindModule(moduleId);
+		if (module == null)
+		{
+			return ImvsSdkDefine.IMVS_EC_MODULE_NOT_FOUND;
+		}
+		SevIO port = FindInputPort(module, name);
+		if (port == null)
+		{
+			return ImvsSdkDefine.IMVS_EC_MODULE_PARAM_NOT_SUPPORT;
+		}
+		int width;
+		int height;
+		int pixelFormat;
+		if (!TryReadInputHeader(module, name, "Width", out width)
+			|| !TryReadInputHeader(module, name, "Height", out height)
+			|| !TryReadInputHeader(module, name, "PixelFormat", out pixelFormat))
+		{
+			// 原厂图像输入由「数据 + 宽 + 高 + 像素格式」四个端口共同描述，
+			// 缺任何一个都拼不出完整图像，这里直接报错而不是塞一张残缺图。
+			return ImvsSdkDefine.IMVS_EC_MODULE_PARAM_NOT_SUPPORT;
+		}
+		string format;
+		int expectedLength;
+		switch (pixelFormat)
+		{
+		case 17301505:
+			format = "gray8";
+			expectedLength = width * height;
+			break;
+		case 35127316:
+			format = "rgb24";
+			expectedLength = width * height * 3;
+			break;
+		case 35127329:
+			format = "rgb24_p3";
+			expectedLength = width * height * 3;
+			break;
+		default:
+			return ImvsSdkDefine.IMVS_EC_PARAM;
+		}
+		if (width <= 0 || height <= 0 || data == null || data.Length < expectedLength)
+		{
+			return ImvsSdkDefine.IMVS_EC_PARAM;
+		}
+		ImageData image = new ImageData(width, height, data, format);
+		port.Value = new object[1] { image };
+		port.ExecuteCount = module.ExecuteCount;
+		SevSolution.MarkModified();
+		return ImvsSdkDefine.IMVS_EC_OK;
+	}
+
+	public int CopyModuleParams(uint sourceId, uint targetId, bool includeUiParams)
+	{
+		SevModule source = FindModule(sourceId);
+		SevModule target = FindModule(targetId);
+		if (source == null || target == null)
+		{
+			return ImvsSdkDefine.IMVS_EC_MODULE_NOT_FOUND;
+		}
+		foreach (KeyValuePair<string, string> pair in source.ParamValues)
+		{
+			target.ParamValues[pair.Key] = pair.Value;
+		}
+		foreach (KeyValuePair<string, byte[]> pair2 in source.ParamBinary)
+		{
+			target.ParamBinary[pair2.Key] = pair2.Value;
+		}
+		if (includeUiParams)
+		{
+			foreach (KeyValuePair<string, byte[]> pair3 in source.UIParams)
+			{
+				// GUID 是模块身份（SevModule.InitBase 用它定位模块），复制过去会让两个模块共用同一身份。
+				if (string.Equals(pair3.Key, "GUID", StringComparison.Ordinal))
+				{
+					continue;
+				}
+				target.UIParams[pair3.Key] = pair3.Value;
+			}
+		}
+		SevSolution.MarkModified();
+		return ImvsSdkDefine.IMVS_EC_OK;
+	}
+
+	public int ResetModuleParams(uint moduleId)
+	{
+		SevModule module = FindModule(moduleId);
+		if (module == null)
+		{
+			return ImvsSdkDefine.IMVS_EC_MODULE_NOT_FOUND;
+		}
+		// 本产品的参数默认值由工具在读取时回落（如 ParseDouble 的第二参数），参数表里只存「用户改过的值」，
+		// 所以清空参数表就等于恢复默认；ROI/模型等二进制数据和界面状态不属于算法参数，保留。
+		module.ParamValues.Clear();
+		SevSolution.MarkModified();
+		return ImvsSdkDefine.IMVS_EC_OK;
+	}
+
+	/// <summary>
+	/// 写输入端口：目标模块存在、端口存在才写，写入后把端口执行次数对齐到模块当前次数。
+	/// 原厂由服务端保存输入值，本产品端口自身就是唯一存放处，次数不对齐会让读取侧按「过期值」丢弃。
+	/// </summary>
+	private int SetInputValue(uint moduleId, string name, Func<SevIO, IEnumerable> build)
+	{
+		SevModule module = FindModule(moduleId);
+		if (module == null)
+		{
+			return ImvsSdkDefine.IMVS_EC_MODULE_NOT_FOUND;
+		}
+		SevIO port = FindInputPort(module, name);
+		if (port == null)
+		{
+			return ImvsSdkDefine.IMVS_EC_MODULE_PARAM_NOT_SUPPORT;
+		}
+		IEnumerable value = build(port);
+		if (value == null)
+		{
+			return ImvsSdkDefine.IMVS_EC_PARAM;
+		}
+		port.Value = value;
+		port.ExecuteCount = module.ExecuteCount;
+		SevSolution.MarkModified();
+		return ImvsSdkDefine.IMVS_EC_OK;
+	}
+
+	/// <summary>
+	/// 在模块的输入端口树里按名找叶子端口。组/流程级参数在客户端会包成 <c>%名%</c>
+	/// （<c>CModuleParamBase</c> 对 10000-10999、21000-21999、101000-105999 段加壳），
+	/// 对象图里两种写法都可能出现，因此先按原名找，再按去壳名找。
+	/// </summary>
+	private static SevIO FindInputPort(SevModule module, string name)
+	{
+		if (module?.Inputs == null || string.IsNullOrEmpty(name))
+		{
+			return null;
+		}
+		SevIO port = module.Inputs.GetLeafIO(name);
+		if (port != null)
+		{
+			return port;
+		}
+		string bare = name.Trim('%');
+		return bare == name ? null : module.Inputs.GetLeafIO(bare);
+	}
+
+	/// <summary>读图像输入端口的尺寸/像素格式子端口（如 InMask → InMaskWidth）。</summary>
+	private static bool TryReadInputHeader(SevModule module, string imageName, string suffix, out int value)
+	{
+		value = 0;
+		SevIO port = FindInputHeaderPort(module, imageName, suffix);
+		if (port == null)
+		{
+			return false;
+		}
+		Array array = port.Value as Array;
+		if (array == null || array.Length == 0)
+		{
+			return false;
+		}
+		object first = array.GetValue(0);
+		if (first == null)
+		{
+			return false;
+		}
+		value = Convert.ToInt32(first);
+		return true;
+	}
+
+	private static SevIO FindInputHeaderPort(SevModule module, string imageName, string suffix)
+	{
+		SevIO port = FindInputPort(module, imageName + suffix);
+		if (port != null)
+		{
+			return port;
+		}
+		string bare = imageName.Trim('%');
+		return bare == imageName ? null : FindInputPort(module, bare + suffix);
 	}
 
 	public bool TryGetParamValue(uint moduleId, string key, out string value)

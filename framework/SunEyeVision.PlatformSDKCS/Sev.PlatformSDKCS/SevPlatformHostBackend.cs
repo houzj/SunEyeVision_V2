@@ -162,6 +162,60 @@ public interface ISevPlatformHostBackend
 	/// </summary>
 	bool TryConfirmGroupIo(uint groupId);
 
+	/// <summary>
+	/// 写模块的一个整型输入端口（原厂 <c>IMVS_SetInputInt</c>，客户端 <c>CModuleParamBase.SetInputInt</c>
+	/// 组装 <c>IMVS_INPUT_INT_LIST_INFO</c> 后逐项下发）。
+	///
+	/// 原厂由服务端保存输入值、执行时交给原生模块；本产品没有服务端，输入端口本身就是唯一的存放处
+	/// （工具执行时经 <c>SevIO.GetValue</c> 读端口），所以这里把值写到端口上。端口带执行次数，
+	/// 写入时同步成模块当前次数，否则读取侧会按「该值属于上一次执行」丢弃。
+	///
+	/// 返回 0 表示写入成功；模块不存在返回 <c>IMVS_EC_MODULE_NOT_FOUND</c>；
+	/// 端口不存在返回 <c>IMVS_EC_MODULE_PARAM_NOT_SUPPORT</c>（不静默丢弃）。
+	/// </summary>
+	int SetInputInt(uint moduleId, string name, int[] values);
+
+	/// <summary>写模块的浮点输入端口（原厂 <c>IMVS_SetInputFloat</c>）；错误码同 <see cref="SetInputInt"/>。</summary>
+	int SetInputFloat(uint moduleId, string name, float[] values);
+
+	/// <summary>写模块的字符串输入端口（原厂 <c>IMVS_SetInputString</c>）；错误码同 <see cref="SetInputInt"/>。</summary>
+	int SetInputString(uint moduleId, string name, string[] values);
+
+	/// <summary>
+	/// 写模块的图像输入端口（原厂 <c>IMVS_SetInputImage</c>）。
+	///
+	/// 原厂图像输入由 4 个端口承载：数据端口加上同前缀的 Width / Height / PixelFormat 三个整型端口
+	/// （客户端 <c>CModuleParamBase.SetInputImage</c> 先写这三个整数，再写数据块，
+	/// <c>InputImageData.Names</c> 给出四个名字）。因此这里的 <paramref name="data"/> 只含像素块，
+	/// 尺寸与像素格式从上一步已写入的同前缀端口读取；读不到就报错，不拼半截图像。
+	/// </summary>
+	int SetInputImage(uint moduleId, string name, byte[] data);
+
+	/// <summary>
+	/// 把源模块的参数复制到目标模块（原厂 <c>IMVS_CopyModuleParam</c> / <c>IMVS_CopyModuleAlgParam</c>，
+	/// 调用方 <c>SevModuleSet</c> 复制模块与「复制算法参数」）。
+	/// <paramref name="includeUiParams"/> 为 true 对应原厂「复制所有模块参数」（连界面参数一起复制）；
+	/// 为 false 对应原厂「复制算法参数」（只复制运行参数与二进制参数）。
+	/// 模块标识类界面参数（GUID）任何情况下都不复制——复制过去会让两个模块共用同一身份。
+	/// 返回 0，或两个模块任一不存在时返回 <c>IMVS_EC_MODULE_NOT_FOUND</c>。
+	/// </summary>
+	int CopyModuleParams(uint sourceId, uint targetId, bool includeUiParams);
+
+	/// <summary>
+	/// 把模块的算法参数恢复成默认（原厂 <c>IMVS_SetDefaultParamList</c>，参数页「重置算法参数」按钮）：
+	/// 清空运行参数表，工具读取时回落到自身默认值；已画的 ROI / 模型等二进制参数与界面参数保留，
+	/// 重置参数不应连带删掉用户画的区域。
+	/// 返回 0，或模块不存在时返回 <c>IMVS_EC_MODULE_NOT_FOUND</c>。
+	/// </summary>
+	int ResetModuleParams(uint moduleId);
+
+	/// <summary>
+	/// 读对象上的全部界面参数（原厂 <c>IMVS_GetUIParamValueByObject</c> 的数据来源，
+	/// 也供 <c>IMVS_FuzzyQueryUIParamValue</c> 按名/前缀筛选）。
+	/// 返回 false 表示对象图里没有该对象；对象存在但没有界面参数时返回空表。
+	/// </summary>
+	bool TryGetAllUIParams(uint moduleId, out IList<KeyValuePair<string, byte[]>> values);
+
 	/// <summary>填充对象的第一层节点树（IMVS_NODE_TREE_INFO）。</summary>
 	bool TryFillFirstLayerTree(uint objectId, uint objectType, IntPtr buffer);
 

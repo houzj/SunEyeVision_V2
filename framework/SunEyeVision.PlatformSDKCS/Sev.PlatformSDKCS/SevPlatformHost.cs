@@ -271,6 +271,351 @@ internal static class SevPlatformHost
 		return backend.SetBinaryParam(moduleId, name, data) ? Ok : Retryable;
 	}
 
+	/// <summary>
+	/// 写整型输入清单（原厂 <c>IMVS_SetInputInt</c>）。清单每一项是「端口名 + 若干值」，
+	/// 逐项写到目标模块的对应输入端口；任一项失败即返回该错误码，调用方随之抛出。
+	/// </summary>
+	internal static int SetInputInt(uint moduleId, ref ImvsSdkDefine.IMVS_INPUT_INT_LIST_INFO list)
+	{
+		ISevPlatformHostBackend backend = SevPlatformHostBackend.Current;
+		if (backend == null)
+		{
+			return Retryable;
+		}
+		int count = Math.Max(list.nNum, 0);
+		if (count == 0 || list.pstIntValueList == IntPtr.Zero)
+		{
+			return ParamNotExist;
+		}
+		int size = Marshal.SizeOf<ImvsSdkDefine.IMVS_INPUT_INT_INFO>();
+		for (int i = 0; i < count; i++)
+		{
+			ImvsSdkDefine.IMVS_INPUT_INT_INFO item =
+				Marshal.PtrToStructure<ImvsSdkDefine.IMVS_INPUT_INT_INFO>(list.pstIntValueList + i * size);
+			string name = ReadFixedName(item.strParamName);
+			int valueCount = Math.Max(item.nValueNum, 0);
+			int[] values = new int[valueCount];
+			if (valueCount != 0 && item.pIntValue != IntPtr.Zero)
+			{
+				Marshal.Copy(item.pIntValue, values, 0, valueCount);
+			}
+			int result = backend.SetInputInt(moduleId, name, values);
+			if (result != Ok)
+			{
+				return result;
+			}
+		}
+		return Ok;
+	}
+
+	/// <summary>写浮点输入清单（原厂 <c>IMVS_SetInputFloat</c>），语义同 <see cref="SetInputInt"/>。</summary>
+	internal static int SetInputFloat(uint moduleId, ref ImvsSdkDefine.IMVS_INPUT_FLOAT_LIST_INFO list)
+	{
+		ISevPlatformHostBackend backend = SevPlatformHostBackend.Current;
+		if (backend == null)
+		{
+			return Retryable;
+		}
+		int count = Math.Max(list.nNum, 0);
+		if (count == 0 || list.pstFloatValueList == IntPtr.Zero)
+		{
+			return ParamNotExist;
+		}
+		int size = Marshal.SizeOf<ImvsSdkDefine.IMVS_INPUT_FLOAT_INFO>();
+		for (int i = 0; i < count; i++)
+		{
+			ImvsSdkDefine.IMVS_INPUT_FLOAT_INFO item =
+				Marshal.PtrToStructure<ImvsSdkDefine.IMVS_INPUT_FLOAT_INFO>(list.pstFloatValueList + i * size);
+			string name = ReadFixedName(item.strParamName);
+			int valueCount = Math.Max(item.nValueNum, 0);
+			float[] values = new float[valueCount];
+			if (valueCount != 0 && item.pFloatValue != IntPtr.Zero)
+			{
+				Marshal.Copy(item.pFloatValue, values, 0, valueCount);
+			}
+			int result = backend.SetInputFloat(moduleId, name, values);
+			if (result != Ok)
+			{
+				return result;
+			}
+		}
+		return Ok;
+	}
+
+	/// <summary>写字符串输入清单（原厂 <c>IMVS_SetInputString</c>），语义同 <see cref="SetInputInt"/>。</summary>
+	internal static int SetInputString(uint moduleId, ref ImvsSdkDefine.IMVS_INPUT_STRING_LIST_INFO list)
+	{
+		ISevPlatformHostBackend backend = SevPlatformHostBackend.Current;
+		if (backend == null)
+		{
+			return Retryable;
+		}
+		int count = Math.Max(list.nNum, 0);
+		if (count == 0 || list.pstStringValueList == IntPtr.Zero)
+		{
+			return ParamNotExist;
+		}
+		int size = Marshal.SizeOf<ImvsSdkDefine.IMVS_INPUT_STRING_INFO>();
+		int dataSize = Marshal.SizeOf<ImvsSdkDefine.IMVS_STRING_DATA_INFO>();
+		for (int i = 0; i < count; i++)
+		{
+			ImvsSdkDefine.IMVS_INPUT_STRING_INFO item =
+				Marshal.PtrToStructure<ImvsSdkDefine.IMVS_INPUT_STRING_INFO>(list.pstStringValueList + i * size);
+			string name = ReadFixedName(item.strParamName);
+			int valueCount = Math.Max(item.nValueNum, 0);
+			string[] values = new string[valueCount];
+			for (int v = 0; v < valueCount; v++)
+			{
+				if (item.pstStringValue == IntPtr.Zero)
+				{
+					break;
+				}
+				ImvsSdkDefine.IMVS_STRING_DATA_INFO data =
+					Marshal.PtrToStructure<ImvsSdkDefine.IMVS_STRING_DATA_INFO>(item.pstStringValue + v * dataSize);
+				values[v] = ReadFixedName(data.strValue);
+			}
+			int result = backend.SetInputString(moduleId, name, values);
+			if (result != Ok)
+			{
+				return result;
+			}
+		}
+		return Ok;
+	}
+
+	/// <summary>写图像输入的数据块（原厂 <c>IMVS_SetInputImage</c>；尺寸与像素格式已由同前缀整型端口写入）。</summary>
+	internal static int SetInputImage(uint moduleId, ref ImvsSdkDefine.IMVS_MODULE_INPUT_DATA_INFO info)
+	{
+		ISevPlatformHostBackend backend = SevPlatformHostBackend.Current;
+		if (backend == null)
+		{
+			return Retryable;
+		}
+		string name = ReadFixedName(info.strParamName);
+		byte[] data = new byte[info.nDataLen];
+		if (info.nDataLen != 0 && info.pData != IntPtr.Zero)
+		{
+			Marshal.Copy(info.pData, data, 0, (int)info.nDataLen);
+		}
+		return backend.SetInputImage(moduleId, name, data);
+	}
+
+	/// <summary>复制模块的全部参数（原厂 <c>IMVS_CopyModuleParam</c>）。</summary>
+	internal static int CopyModuleParams(uint sourceId, uint targetId)
+	{
+		ISevPlatformHostBackend backend = SevPlatformHostBackend.Current;
+		if (backend == null)
+		{
+			return Retryable;
+		}
+		return backend.CopyModuleParams(sourceId, targetId, includeUiParams: true);
+	}
+
+	/// <summary>复制模块的算法参数（原厂 <c>IMVS_CopyModuleAlgParam</c>，不含界面参数）。</summary>
+	internal static int CopyModuleAlgParams(uint sourceId, uint targetId)
+	{
+		ISevPlatformHostBackend backend = SevPlatformHostBackend.Current;
+		if (backend == null)
+		{
+			return Retryable;
+		}
+		return backend.CopyModuleParams(sourceId, targetId, includeUiParams: false);
+	}
+
+	/// <summary>把模块算法参数恢复成默认（原厂 <c>IMVS_SetDefaultParamList</c>）。</summary>
+	internal static int ResetModuleParams(uint moduleId)
+	{
+		ISevPlatformHostBackend backend = SevPlatformHostBackend.Current;
+		if (backend == null)
+		{
+			return Retryable;
+		}
+		return backend.ResetModuleParams(moduleId);
+	}
+
+	/// <summary>非托管 IMVS_UIPARAM_INFO_EX 的托管镜像（原类型指针字段为 private）。</summary>
+	[StructLayout(LayoutKind.Sequential)]
+	private struct UIParamInfoHeader
+	{
+		public int nObjectId;
+		public int nValNum;
+		public IntPtr pValues;
+	}
+
+	private const int PayloadAlign = 8;
+
+	private static int AlignPayload(int size)
+	{
+		return (size + (PayloadAlign - 1)) & ~(PayloadAlign - 1);
+	}
+
+	/// <summary>
+	/// 读对象的全部界面参数（原厂 <c>IMVS_GetUIParamValueByObject</c>）。
+	///
+	/// 返回的是<b>一块</b>非托管内存：头部 + 参数项数组 + 各参数数据，数据指针指在同一块内，
+	/// 因此调用方按原厂约定调用一次 <c>IMVS_ReleaseDynamicMemory</c> 就能整块释放（原实现只释放首指针）。
+	/// </summary>
+	internal static int GetUIParamValueByObject(uint objectId, ref IntPtr list)
+	{
+		ISevPlatformHostBackend backend = SevPlatformHostBackend.Current;
+		if (backend == null)
+		{
+			return Retryable;
+		}
+		IList<KeyValuePair<string, byte[]>> values;
+		if (!backend.TryGetAllUIParams(objectId, out values))
+		{
+			return ImvsSdkDefine.IMVS_EC_MODULE_NOT_FOUND;
+		}
+		int count = values == null ? 0 : values.Count;
+		int headerSize = Marshal.SizeOf<ImvsSdkDefine.IMVS_UI_OBJECT_PARAM_INFO_LIST_Ex>();
+		int itemSize = Marshal.SizeOf<ImvsSdkDefine.IMVS_UI_OBJECT_PARAM_INFO_Ex>();
+		int payloadSize = 0;
+		for (int i = 0; i < count; i++)
+		{
+			byte[] data = values[i].Value;
+			payloadSize += AlignPayload(data == null ? 0 : data.Length);
+		}
+		long total = (long)headerSize + (long)itemSize * count + payloadSize;
+		IntPtr block = Marshal.AllocHGlobal(new IntPtr(total));
+		Marshal.Copy(new byte[headerSize], 0, block, headerSize);
+		IntPtr items = block + headerSize;
+		IntPtr payload = items + itemSize * count;
+		for (int i = 0; i < count; i++)
+		{
+			byte[] data = values[i].Value ?? Array.Empty<byte>();
+			WriteUIParamInfo(items + itemSize * i, data, values[i].Key, payload);
+			if (data.Length != 0)
+			{
+				Marshal.Copy(data, 0, payload, data.Length);
+			}
+			payload += AlignPayload(data.Length);
+		}
+		ImvsSdkDefine.IMVS_UI_OBJECT_PARAM_INFO_LIST_Ex header =
+			new ImvsSdkDefine.IMVS_UI_OBJECT_PARAM_INFO_LIST_Ex
+			{
+				nParamNum = count,
+				pUIObjParamInfo = count == 0 ? IntPtr.Zero : items,
+				nReserved = new uint[4]
+			};
+		Marshal.StructureToPtr(header, block, false);
+		list = block;
+		return Ok;
+	}
+
+	/// <summary>写一项 IMVS_UI_OBJECT_PARAM_INFO_Ex：128 字节名称 + 数据指针 + 数据长度。</summary>
+	private static void WriteUIParamInfo(IntPtr destination, byte[] data, string name, IntPtr dataPointer)
+	{
+		ImvsSdkDefine.IMVS_UI_OBJECT_PARAM_INFO_Ex item = new ImvsSdkDefine.IMVS_UI_OBJECT_PARAM_INFO_Ex
+		{
+			strParamName = StringUtil.UTF8GetFixLenBytes(name ?? string.Empty, 128),
+			pData = data.Length == 0 ? IntPtr.Zero : dataPointer,
+			nDataLen = (uint)data.Length
+		};
+		Marshal.StructureToPtr(item, destination, false);
+	}
+
+	/// <summary>
+	/// 按名或前缀跨对象查界面参数（原厂 <c>IMVS_FuzzyQueryUIParamValue</c>）。
+	///
+	/// 返回一块非托管内存（头部 + 每个对象一项信息 + 各值数组 + 数据），一次释放即可。
+	/// 每个请求的对象按请求顺序占一项，取值的集合是该对象上名称以 <paramref name="key"/> 开头的界面参数
+	/// （<paramref name="fuzzy"/> 为 false 时改为精确匹配），按名称排序以保证结果稳定。
+	/// 对象图里不存在的对象不产生条目——查一个不存在的对象等于它没有参数，不伪造空项。
+	/// </summary>
+	internal static int FuzzyQueryUIParamValue(ref ImvsSdkDefine.IMVS_MODULE_ID_LIST ids, string key, bool fuzzy, ref IntPtr list)
+	{
+		ISevPlatformHostBackend backend = SevPlatformHostBackend.Current;
+		if (backend == null)
+		{
+			return Retryable;
+		}
+		string keyword = key ?? string.Empty;
+		List<uint> objectIds = new List<uint>();
+		List<List<KeyValuePair<string, byte[]>>> buckets = new List<List<KeyValuePair<string, byte[]>>>();
+		int idCount = Math.Max(ids.nNum, 0);
+		for (int i = 0; i < idCount; i++)
+		{
+			uint id = ids.anModuleId[i];
+			IList<KeyValuePair<string, byte[]>> all;
+			if (!backend.TryGetAllUIParams(id, out all) || all == null)
+			{
+				continue;
+			}
+			List<KeyValuePair<string, byte[]>> matched = new List<KeyValuePair<string, byte[]>>();
+			foreach (KeyValuePair<string, byte[]> pair in all)
+			{
+				string name = pair.Key ?? string.Empty;
+				if (fuzzy ? name.StartsWith(keyword, StringComparison.Ordinal) : string.Equals(name, keyword, StringComparison.Ordinal))
+				{
+					matched.Add(pair);
+				}
+			}
+			if (matched.Count == 0)
+			{
+				continue;
+			}
+			matched.Sort((KeyValuePair<string, byte[]> left, KeyValuePair<string, byte[]> right) =>
+				string.CompareOrdinal(left.Key, right.Key));
+			objectIds.Add(id);
+			buckets.Add(matched);
+		}
+
+		int infoSize = Marshal.SizeOf<ImvsSdkDefine.IMVS_UIPARAM_INFO_EX>();
+		int valueSize = Marshal.SizeOf<ImvsSdkDefine.IMVS_UIPARAM_VALUE_EX>();
+		int headerSize = Marshal.SizeOf<ImvsSdkDefine.IMVS_UIPARAM_INFO_LIST_EX>();
+		int arrayOffset = (int)Marshal.OffsetOf<ImvsSdkDefine.IMVS_UIPARAM_INFO_LIST_EX>("astUiParamInfo");
+		int count = objectIds.Count;
+		long valuesStart = (long)headerSize + (long)infoSize * count;
+		int valueTotal = 0;
+		int payloadSize = 0;
+		foreach (List<KeyValuePair<string, byte[]>> bucket in buckets)
+		{
+			valueTotal += bucket.Count;
+			foreach (KeyValuePair<string, byte[]> pair in bucket)
+			{
+				payloadSize += AlignPayload(pair.Value == null ? 0 : pair.Value.Length);
+			}
+		}
+		long total = valuesStart + (long)valueSize * valueTotal + payloadSize;
+		IntPtr block = Marshal.AllocHGlobal(new IntPtr(total));
+		Marshal.Copy(new byte[headerSize], 0, block, headerSize);
+		Marshal.WriteInt32(block, 0, count);
+		IntPtr valuesCursor = block + (int)valuesStart;
+		IntPtr payloadCursor = block + (int)(valuesStart + (long)valueSize * valueTotal);
+		for (int i = 0; i < count; i++)
+		{
+			List<KeyValuePair<string, byte[]>> bucket = buckets[i];
+			IntPtr infoPtr = block + arrayOffset + infoSize * i;
+			UIParamInfoHeader header = new UIParamInfoHeader
+			{
+				nObjectId = (int)objectIds[i],
+				nValNum = bucket.Count,
+				pValues = valuesCursor
+			};
+			Marshal.StructureToPtr(header, infoPtr, false);
+			for (int v = 0; v < bucket.Count; v++)
+			{
+				byte[] data = bucket[v].Value ?? Array.Empty<byte>();
+				ImvsSdkDefine.IMVS_UIPARAM_VALUE_EX value = new ImvsSdkDefine.IMVS_UIPARAM_VALUE_EX
+				{
+					strParamName = StringUtil.UTF8GetFixLenBytes(bucket[v].Key ?? string.Empty, 128),
+					pData = data.Length == 0 ? IntPtr.Zero : payloadCursor,
+					nLen = (uint)data.Length
+				};
+				Marshal.StructureToPtr(value, valuesCursor, false);
+				if (data.Length != 0)
+				{
+					Marshal.Copy(data, 0, payloadCursor, data.Length);
+				}
+				valuesCursor += valueSize;
+				payloadCursor += AlignPayload(data.Length);
+			}
+		}
+		list = block;
+		return Ok;
+	}
+
 	/// <summary>非托管 IMVS_MODULE_CONNECT_INFO_LIST_EX 的托管镜像（原类型指针字段为 private）。</summary>
 	[StructLayout(LayoutKind.Sequential)]
 	private struct ConnectInfoListHeader

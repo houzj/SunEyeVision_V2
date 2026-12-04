@@ -16,7 +16,7 @@ namespace SunEyeVision.Core;
 /// 流程下的模块列表、对象的第一层节点树都来自内存中的模块树，空流程就是 0 项。
 /// 只有在对象图里找不到目标对象时才返回 false（由 seam 显式报错），不伪造数据。
 /// </summary>
-internal sealed class SevCorePlatformBackend : ISevPlatformHostBackend
+public sealed class SevCorePlatformBackend : ISevPlatformHostBackend
 {
 	private const int MaxNodeCount = 2064;
 

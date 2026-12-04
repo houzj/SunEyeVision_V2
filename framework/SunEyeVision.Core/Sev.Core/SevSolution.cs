@@ -1280,10 +1280,8 @@ public class SevSolution : SevModuleSet, ISevSolution, IChildren, IZoomIndex, IS
 	{
 		// 平台查询 → 本地对象图：原厂由原生服务端回答，本产品直接读对象图。
 		// 后端只读扁平索引（不做懒加载），避免 LoadModules 与查树互递归。
-		if (SevPlatformHostBackend.Current == null)
-		{
-			SevPlatformHostBackend.Current = new SevCorePlatformBackend();
-		}
+		// 原厂口径：引擎只在服务端，客户端与对象模型层都不注册后端。
+		// 后端由宿主（远程客户端）或服务端（引擎本身）各自注册；未注册时平台调用会明确报错，不静默兜底。
 		_failReflashFlag = true;
 		_failFlagObject = new object();
 		SolObj = new object();

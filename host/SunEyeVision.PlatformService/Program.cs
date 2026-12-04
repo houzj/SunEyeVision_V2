@@ -68,18 +68,29 @@ internal static class Program
 	private static int Install()
 	{
 		string exePath = Process.GetCurrentProcess().MainModule.FileName;
-		int create = RunSc($"create {ServiceConfig.DefaultServiceName} binPath= \"{exePath}\" start= auto");
+		string serviceName = ServiceConfig.DefaultServiceName;
+		int create = RunSc($"create {serviceName} binPath= \"{exePath}\" start= auto");
 		if (create != 0)
 		{
 			return create;
 		}
-		return RunSc($"start {ServiceConfig.DefaultServiceName}");
+		// 服务描述与失败恢复：没有这两项时服务管理器里是一条无名服务，
+		// 且进程崩溃后不会自动拉起，远程模式会表现为「服务端没了」。
+		RunSc($"description {serviceName} \"SunEyeVision 平台服务：方案对象图、执行引擎与结果缓存\"");
+		RunSc($"failure {serviceName} reset= 86400 actions= restart/5000/restart/10000/none/0");
+		int start = RunSc($"start {serviceName}");
+		if (start == 0)
+		{
+			Console.WriteLine("服务已安装并启动：" + serviceName);
+		}
+		return start;
 	}
 
 	private static int Uninstall()
 	{
-		RunSc($"stop {ServiceConfig.DefaultServiceName}");
-		return RunSc($"delete {ServiceConfig.DefaultServiceName}");
+		string serviceName = ServiceConfig.DefaultServiceName;
+		RunSc($"stop {serviceName}");
+		return RunSc($"delete {serviceName}");
 	}
 
 	private static int RunSc(string arguments)

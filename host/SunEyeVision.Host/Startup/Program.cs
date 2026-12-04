@@ -180,6 +180,14 @@ internal static class Program
 			{
 				payload = Convert.FromBase64String(data.GetString());
 			}
+			// 线程边界：上报在 socket 读线程到达，对象图却挂在 WPF 绑定上。
+			// 原厂由分发线程统一切回 UI；这里照同一规矩，否则读线程改集合会与 UI 线程互锁（窗口未响应）。
+			System.Windows.Threading.Dispatcher dispatcher = System.Windows.Application.Current?.Dispatcher;
+			if (dispatcher != null && !dispatcher.CheckAccess())
+			{
+				dispatcher.BeginInvoke(new Action(() => SevPlatformHostBackend.RaisePlatformInfo(infoType, payload)));
+				return;
+			}
 			SevPlatformHostBackend.RaisePlatformInfo(infoType, payload);
 		}
 		catch (Exception ex)

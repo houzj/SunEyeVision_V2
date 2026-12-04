@@ -40,6 +40,9 @@ public sealed class PlatformClient : IDisposable
 	public PlatformClient(string host, int port)
 	{
 		_client = new TcpClient(host, port);
+		// 协议是一问一答的小报文：Nagle 会等对端 ACK 再发下一段，叠加 Delayed ACK 后
+		// 每条命令固定多出 200~400ms。加载方案要发上百条命令，累计就是“卡在方案加载中”。
+		_client.NoDelay = true;
 		_stream = _client.GetStream();
 		_reader = new Thread(ReadLoop) { IsBackground = true, Name = "SevPlatformClientReader" };
 		_reader.Start();

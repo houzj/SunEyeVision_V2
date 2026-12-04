@@ -3889,7 +3889,6 @@ public class SevSolution : SevModuleSet, ISevSolution, IChildren, IZoomIndex, IS
 	/// </summary>
 	internal static void MSolutionManager_OnSolutionLoadEndCallBack(ImvsSdkDefine.IMVS_SOLUTION_LOAD_END_INFO solutionLoadEndInfo)
 	{
-		LogHelper.Info("[加载链路] ③开始收尾 status=" + solutionLoadEndInfo.nStatus);
 		isLoading = false;
 		_failReflashFlag = true;
 		EndEventArgs e = new EndEventArgs();

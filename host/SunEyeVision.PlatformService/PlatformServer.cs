@@ -93,6 +93,8 @@ internal sealed class PlatformServer : IDisposable
 			{
 				return;
 			}
+			// 与客户端一致：小报文一问一答必须关 Nagle，否则每条命令多出 200~400ms 往返。
+			client.NoDelay = true;
 			Thread worker = new Thread(() => Serve(client))
 			{
 				IsBackground = true,
@@ -204,7 +206,6 @@ internal sealed class PlatformServer : IDisposable
 		{
 			snapshot = _sessions.ToArray();
 		}
-		LogHelper.Info("[广播] " + (message as PlatformResponse)?.Response + " 连接数=" + snapshot.Length);
 		foreach (NetworkStream stream in snapshot)
 		{
 			try

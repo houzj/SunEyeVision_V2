@@ -26,10 +26,10 @@
     SevSolution 静态构造读 ModulePathGenerate.txt 建立“模块名 → Module(sp)\x64\...”映射，
     缺文件会抛 FileNotFoundException 使类型初始化失败；ActivatorWrap 静态构造读 myLibs\Librarys.Config。
     -->
-    <None Include="..\SunEyeVision.Host\ModulePathGenerate.txt" Link="ModulePathGenerate.txt">
+    <None Include="..\SunEyeVision\ModulePathGenerate.txt" Link="ModulePathGenerate.txt">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
-    <None Include="..\SunEyeVision.Host\myLibs\Librarys.Config" Link="myLibs\Librarys.Config">
+    <None Include="..\SunEyeVision\myLibs\Librarys.Config" Link="myLibs\Librarys.Config">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
   </ItemGroup>
@@ -55,7 +55,7 @@
   源不存在时跳过（独立构建早于宿主构建的情况），运行期由部署步骤保证。
   -->
   <PropertyGroup>
-    <HostDeployModules>$(MSBuildThisFileDirectory)..\..\artifacts\Release\SunEyeVision.Host\Modules</HostDeployModules>
+    <HostDeployModules>$(MSBuildThisFileDirectory)..\..\artifacts\Release\SunEyeVision\Modules</HostDeployModules>
   </PropertyGroup>
 
   <Target Name="CopyToolModulesToModuleSp" AfterTargets="Build" Condition="Exists('$(HostDeployModules)')">

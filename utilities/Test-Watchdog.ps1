@@ -1,4 +1,4 @@
-﻿#requires -Version 5.1
+#requires -Version 5.1
 <#
 .SYNOPSIS
     进程看护验收脚本（F 组）。
@@ -50,7 +50,7 @@ Check ($count -eq 1) "1 单实例：同时启动两个后进程数=$count（期�
 $log = Join-Path $dir 'Watchdog.log'
 $content = if (Test-Path $log) { Get-Content $log -Raw -Encoding UTF8 } else { '' }
 Check ($content -match '看护已启动') '2 启动日志写出“看护已启动”'
-Check ($content -match 'SunEyeVision.Host' -and $content -match 'SunEyeVisionServer') '2 启动日志带上主程序名与服务名'
+Check ($content -match '主程序=SunEyeVision' -and $content -match 'SunEyeVisionServer') '2 启动日志带上主程序名与服务名'
 
 Stop-Process -Name SunEyeVision.Watchdog -Force -ErrorAction SilentlyContinue
 Start-Sleep -Milliseconds 500

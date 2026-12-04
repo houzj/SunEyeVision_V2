@@ -11,7 +11,7 @@ namespace SunEyeVision.Watchdog;
 /// </summary>
 internal sealed class WatchdogConfig
 {
-	public string MainProcess { get; private set; } = "SunEyeVision.Host";
+	public string MainProcess { get; private set; } = "SunEyeVision";
 
 	public string ServiceName { get; private set; } = "SunEyeVisionServer";
 

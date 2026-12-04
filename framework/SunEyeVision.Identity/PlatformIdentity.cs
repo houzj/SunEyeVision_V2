@@ -24,7 +24,7 @@ public static class PlatformIdentity
 	public const string ProductName = "SunEyeVision";
 
 	/// <summary>客户宿主进程名（不含扩展名）。</summary>
-	public const string ClientProcessName = "SunEyeVision.Host";
+	public const string ClientProcessName = "SunEyeVision";
 
 	/// <summary>服务端进程名（不含扩展名）。</summary>
 	public const string ServerProcessName = "SunEyeVision.Server";

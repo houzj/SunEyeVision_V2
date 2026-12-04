@@ -18,8 +18,19 @@
     <TargetFramework>net10.0-windows</TargetFramework>
     <UseWPF>true</UseWPF>
     <UseWindowsForms>true</UseWindowsForms>
-    <AssemblyName>SunEyeVision.Host</AssemblyName>
+    <!--
+    主程序可执行名 = 产品名，不带分层后缀：程序集/命名空间仍是 SunEyeVision.Host，
+    只有对外呈现（exe 名、任务管理器、快捷方式目标）用 SunEyeVision。
+    -->
+    <AssemblyName>SunEyeVision</AssemblyName>
     <RootNamespace>SunEyeVision.Host</RootNamespace>
+    <!--
+    显示名（Win32 FileDescription，任务管理器/任务栏/文件属性读的就是它）= 产品名，
+    不带程序集后缀：否则列表里会显示成 "SunEyeVision.Host"，和产品名对不上。
+    程序集名/命名空间保持 SunEyeVision.Host（分层事实），只改对外呈现。
+    -->
+    <AssemblyTitle>SunEyeVision</AssemblyTitle>
+    <Product>SunEyeVision</Product>
     <StartupObject>SunEyeVision.Host.Program</StartupObject>
     <ApplicationIcon>app.ico</ApplicationIcon>
     <ApplicationManifest>app.manifest</ApplicationManifest>

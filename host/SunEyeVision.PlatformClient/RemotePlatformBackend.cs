@@ -372,7 +372,54 @@ public sealed class RemotePlatformBackend : ISevPlatformHostBackend
 
 	public bool TryFillFirstLayerTree(uint objectId, uint objectType, IntPtr buffer)
 	{
-		throw new NotSupportedException("远程后端尚未实现：TryFillFirstLayerTree");
+		PlatformResponse response = _client.Send("GetFirstLayerModule", new { objectId });
+		if (response.Error != 0 || !response.Body.HasValue
+			|| !response.Body.Value.TryGetProperty("items", out JsonElement items))
+		{
+			return false;
+		}
+		const int Capacity = 2064;
+		ImvsSdkDefine.IMVS_NODE_TREE_INFO tree = new ImvsSdkDefine.IMVS_NODE_TREE_INFO
+		{
+			nChildNodeNum = 0,
+			astChildNodeInfo = new ImvsSdkDefine.IMVS_MODULE_INFO[Capacity]
+		};
+		for (int i = 0; i < Capacity; i++)
+		{
+			tree.astChildNodeInfo[i] = new ImvsSdkDefine.IMVS_MODULE_INFO
+			{
+				strDisplayName = new byte[256],
+				strModuleName = new byte[64],
+				strModuleGUID = new byte[256],
+				nReserved = new uint[4]
+			};
+		}
+		int index = 0;
+		foreach (JsonElement item in items.EnumerateArray())
+		{
+			if (index >= Capacity)
+			{
+				break;
+			}
+			uint nodeId = item.TryGetProperty("nodeId", out JsonElement idElement) && idElement.TryGetUInt32(out uint v) ? v : 0u;
+			string displayName = item.TryGetProperty("displayName", out JsonElement dn) ? dn.GetString() : null;
+			string moduleName = item.TryGetProperty("moduleName", out JsonElement mn) ? mn.GetString() : null;
+			uint moduleType = item.TryGetProperty("moduleType", out JsonElement mt) && mt.TryGetUInt32(out uint t) ? t : 0u;
+			tree.astChildNodeInfo[index] = new ImvsSdkDefine.IMVS_MODULE_INFO
+			{
+				nNodeID = nodeId,
+				strDisplayName = StringUtil.UTF8GetFixLenBytes(displayName ?? string.Empty, 256),
+				strModuleName = StringUtil.UTF8GetFixLenBytes(moduleName ?? string.Empty, 64),
+				nModuleType = moduleType,
+				nProcessID = objectId,
+				strModuleGUID = new byte[256],
+				nReserved = new uint[4]
+			};
+			index++;
+		}
+		tree.nChildNodeNum = index;
+		Marshal.StructureToPtr(tree, buffer, false);
+		return true;
 	}
 
 	public IList<SevModuleIoPort> GetModuleIoPorts(uint moduleId, int ioClass)

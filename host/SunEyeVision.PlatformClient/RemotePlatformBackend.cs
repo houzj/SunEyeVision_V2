@@ -438,12 +438,14 @@ public sealed class RemotePlatformBackend : ISevPlatformHostBackend
 
 	public bool TrySaveSolution(string path, string password)
 	{
-		throw new NotSupportedException("远程后端尚未实现：TrySaveSolution");
+		PlatformResponse response = _client.Send("SaveSolution", new { path });
+		return response.Error == 0;
 	}
 
 	public bool TryLoadSolution(string path, string password)
 	{
-		throw new NotSupportedException("远程后端尚未实现：TryLoadSolution");
+		PlatformResponse response = _client.Send("LoadSolution", new { path });
+		return response.Error == 0;
 	}
 
 	public bool TryValidateSolution(string path, out bool hasPassword, out bool validFormat)
@@ -458,12 +460,25 @@ public sealed class RemotePlatformBackend : ISevPlatformHostBackend
 
 	public bool TryGetSolutionPath(out string path, out string password)
 	{
-		throw new NotSupportedException("远程后端尚未实现：TryGetSolutionPath");
+		PlatformResponse response = _client.Send("GetSolutionInfo", new { });
+		path = string.Empty;
+		password = string.Empty;
+		if (response.Error != 0 || !response.Body.HasValue)
+		{
+			return false;
+		}
+		if (response.Body.Value.TryGetProperty("path", out JsonElement value) && value.ValueKind == JsonValueKind.String)
+		{
+			path = value.GetString() ?? string.Empty;
+		}
+		return true;
 	}
 
 	public bool TryLightSaveSolution()
 	{
-		throw new NotSupportedException("远程后端尚未实现：TryLightSaveSolution");
+		// 轻量保存 = 保存到当前方案路径，路径取服务端当前方案信息。
+		PlatformResponse response = _client.Send("SaveSolution", new { });
+		return response.Error == 0;
 	}
 
 	public bool TryGetFileVersion(string path, out string version)

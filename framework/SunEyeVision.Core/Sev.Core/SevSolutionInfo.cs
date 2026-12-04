@@ -26,6 +26,8 @@ public static class SevSolutionInfo
 			throw new InvalidOperationException("方案对象图不可用");
 		}
 		SevSolutionFileStore.Save(solution, path);
+		// 回填当前方案路径，供 GetSolutionInfo / GetSolutionPath 读取。
+		solution.SolutionPath = path;
 	}
 
 	/// <summary>加载方案（原厂 LoadSolution 的服务端动作）。返回 false 表示容器不可读。</summary>
@@ -36,7 +38,12 @@ public static class SevSolutionInfo
 		{
 			throw new InvalidOperationException("方案对象图不可用");
 		}
-		return SevSolutionFileStore.Load(solution, path);
+		bool loaded = SevSolutionFileStore.Load(solution, path);
+		if (loaded)
+		{
+			solution.SolutionPath = path;
+		}
+		return loaded;
 	}
 
 	/// <summary>方案概要：当前路径、流程数、模块数。</summary>

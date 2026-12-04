@@ -583,13 +583,14 @@ public sealed class SevCorePlatformBackend : ISevPlatformHostBackend
 	/// </summary>
 	private static string UniqueDefaultName(SevSolution solution, string name)
 	{
-		string baseName = SunEyeVision.Localization.AppLocalizationService.GetLang("SevProcedure");
-		if (string.IsNullOrEmpty(baseName))
+		// 流程走 SyncAddOneProcess(GetLang("Lang_Process"))，传进来的是已本地化的默认流程名；
+		// 语言包没有 "SevProcedure" 这个键时 GetLang 会回退成 key 本身，不能拿它当基准。
+		string baseName = SunEyeVision.Localization.AppLocalizationService.GetLang("Lang_Process");
+		if (string.IsNullOrEmpty(baseName) || baseName == "Lang_Process")
 		{
 			baseName = "流程";
 		}
-		// 客户端可能传类型名（SevProcedure），也可能传已本地化的默认名（流程）；两种都按默认流程编号。
-		if (name != "SevProcedure" && name != "VmProcedure" && name != baseName)
+		if (name != "SevProcedure" && name != "VmProcedure" && name != baseName && name != "流程")
 		{
 			return name;
 		}

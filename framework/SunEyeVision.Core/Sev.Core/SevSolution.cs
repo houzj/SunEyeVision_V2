@@ -1679,9 +1679,10 @@ public class SevSolution : SevModuleSet, ISevSolution, IChildren, IZoomIndex, IS
 		SolutionPassword = "";
 		ServerSDKManager.serverSDKManager.mSolutionManager.CloseSolution();
 		Instance = new SevSolution();
-		// 走 CreateProcedure：先生成流程信息（含显示名），再在本地建 SevProcedure，
-		// 避免直接 new SevProcedure(this) 导致 FullPath/Name 为空，显示装饰器查不到节点。
-		((ISevSolution)Instance).CreateProcedure();
+		// 原厂路径：CreatNewProcedure → new SevProcedure(this) → CreateToModuleSet
+		// → SyncAddOneModule（服务端分配 id 并回填显示名，默认流程自动编号为「流程1」）。
+		// 此前改用 CreateProcedure() 走本地创建，绕过了服务端，流程既没有服务端 id、也不会编号。
+		Instance.CreatNewProcedure();
 	}
 
 	bool ISevSolution.CheckBeforeRun(ref string message)

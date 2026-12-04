@@ -115,26 +115,18 @@ internal static partial class EngineCommands
 			EngineHost.Initialize();
 			if (createProcedure)
 			{
-				ImvsSdkDefine.IMVS_PROCESS_INFO procInfo = new ImvsSdkDefine.IMVS_PROCESS_INFO
-				{
-					nProcID = EngineHost.NextModuleId(),
-					strProcName = StringUtil.UTF8GetFixLenBytes(moduleName, 64),
-					nModuleType = 1u,
-					strProcGUID = new byte[256],
-					nInitErrorCode = 0,
-					nReserved = new uint[4]
-				};
-				// CreateProcedure 的 [Obsolete] 来自原厂迁移副本，本产品公开面没有等价入口（同 AddOneProcedure 处理）。
-#pragma warning disable CS0618
-				SevProcedure createdProcedure = SevSolution.Instance.CreateProcedure(procInfo);
-#pragma warning restore CS0618
-				if (createdProcedure == null)
+				// 统一走 backend：服务端权威分配 id，并对默认流程名自动编号（流程1、流程2…）。
+				// 原来这里直接 CreateProcedure，绕过了编号逻辑，界面只显示「流程」。
+				if (SevPlatformHostBackend.Current == null
+					|| !SevPlatformHostBackend.Current.TryCreateModule(10999u, 1u, moduleName,
+						out uint createdId, out string createdName)
+					|| createdId == 0u)
 				{
 					return Error(PlatformCommand.ParamInvalid, "建流程失败：" + moduleName);
 				}
 				return new PlatformResponse
 				{
-					Body = JsonSerializer.SerializeToElement(new { moduleId = createdProcedure.ID, displayName = createdProcedure.Name })
+					Body = JsonSerializer.SerializeToElement(new { moduleId = createdId, displayName = createdName })
 				};
 			}
 			uint id = EngineHost.NextModuleId();

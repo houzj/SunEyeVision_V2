@@ -162,12 +162,20 @@ internal static class Program
 		}
 	}
 
-	/// <summary>处理服务端上报：解码原厂结构体字节，转交平台回调链。</summary>
+	/// <summary>
+	/// 处理服务端上报：只解码并入队，立刻返回读取线程。
+	/// </summary>
+	/// <remarks>
+	/// 必须在这里断开：上报的处理链里有原厂写法的同步 marshal，例如
+	/// <c>MainWindowData.SevSolution_LoadBegin → TitleMenueItemData.ResetResource → Dispatcher.Invoke</c>。
+	/// 若在读取线程上直接跑处理链，读取线程会被卡在 UI 线程上；而 UI 线程此刻往往正同步等一条
+	/// 平台命令的应答（<c>PlatformClient.Send</c>），应答又只能由这个读取线程读出来 → 环形死等，
+	/// 表现为窗口「无响应」。因此读取线程只入队，业务处理交给专用分发线程串行执行。
+	/// </remarks>
 	private static void OnPlatformReport(SunEyeVision.PlatformProtocol.PlatformResponse message)
 	{
 		try
 		{
-			LogHelper.Info("[上报到达] infoType=" + (message?.Body.HasValue == true && message.Body.Value.TryGetProperty("infoType", out System.Text.Json.JsonElement ti) ? ti.GetRawText() : "?") + " name=" + (message?.Response ?? "<null>"));
 			if (message?.Response != "ReportPlatformInfo" || !message.Body.HasValue)
 			{
 				return;
@@ -181,17 +189,63 @@ internal static class Program
 			{
 				payload = Convert.FromBase64String(data.GetString());
 			}
-			// 线程边界（按原厂分工）：
-			//  - 加载结束（20）只置标志、解除等待，必须在本线程立即执行；
-			//    若也排到 UI 队列，UI 线程仍在等加载 → 互等（之前“卡在方案加载中”就是这个）。
-			//  - 其余消息会改对象图/绑定，必须切回 UI 线程，与原厂分发线程的规矩一致。
-			// 照原厂：消息在到达线程上直接处理，不另建队列/线程；
-			// 需要刷新界面的订阅者自己按原厂写法切 Dispatcher（ProjectManager 等已如此）。
-			SevPlatformHostBackend.RaisePlatformInfo(infoType, payload);
+			EnqueuePlatformReport(infoType, payload);
 		}
 		catch (Exception ex)
 		{
 			LogHelper.Error("处理平台上报失败：" + ex.Message);
+		}
+	}
+
+	/// <summary>平台上报队列：读取线程只入队，业务处理在分发线程串行执行。</summary>
+	private static readonly System.Collections.Concurrent.BlockingCollection<Action> _reportQueue =
+		new System.Collections.Concurrent.BlockingCollection<Action>();
+
+	private static readonly object _reportPumpLock = new object();
+
+	private static bool _reportPumpStarted;
+
+	/// <summary>把一条上报放入分发队列，立即返回（读取线程不能被业务处理阻塞）。</summary>
+	private static void EnqueuePlatformReport(uint infoType, byte[] payload)
+	{
+		EnsureReportPump();
+		_reportQueue.Add(() => SevPlatformHostBackend.RaisePlatformInfo(infoType, payload));
+	}
+
+	private static void EnsureReportPump()
+	{
+		lock (_reportPumpLock)
+		{
+			if (_reportPumpStarted)
+			{
+				return;
+			}
+			Thread pump = new Thread(ReportPumpLoop)
+			{
+				IsBackground = true,
+				Name = "SevPlatformReportPump"
+			};
+			pump.Start();
+			_reportPumpStarted = true;
+		}
+	}
+
+	/// <summary>
+	/// 分发线程主循环：串行执行上报处理链。
+	/// 处理链内部按原厂写法自行 marshal 到 UI 线程，因此这里阻塞是安全的——它不影响应答通道。
+	/// </summary>
+	private static void ReportPumpLoop()
+	{
+		foreach (Action work in _reportQueue.GetConsumingEnumerable())
+		{
+			try
+			{
+				work();
+			}
+			catch (Exception ex)
+			{
+				LogHelper.Error("平台上报处理失败：" + ex.Message);
+			}
 		}
 	}
 

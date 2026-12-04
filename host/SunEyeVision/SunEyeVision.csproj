@@ -130,6 +130,16 @@
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
     <!--
+    应用配置文件：原厂部署在 Applications/VisionMaster.cfg，程序按
+    ApplicationBase + ApplicationName + ".cfg" 读写（ProjectManager.GetRecentlySolutions、
+    ConfigurationHelper 全局配置都走它）。缺少该文件时首次加载方案会在
+    "最近打开方案"读取处抛 FileNotFoundException，并截断加载结束回调链（遮罩不消失）。
+    结构照原厂（设置项一一对应），根节点按中立口径为 SunEyeVisionCfgRoot。
+    -->
+    <None Update="SunEyeVision.cfg">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <!--
     闪屏图片：原件 WelcomeDialog.xaml.cs:14 用 Image.FromFile("WelcomePage.GIF") 按工作目录相对路径读取，
     原件放在 Applications/WelcomePage.GIF，必须作为数据文件复制到输出根目录（不能编成程序集资源）。
     -->

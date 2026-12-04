@@ -217,6 +217,9 @@
     -->
     <None Include="..\..\modules\**\*" Link="Modules\%(RecursiveDir)%(Filename)%(Extension)">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      <!-- 发布包（安装目录）必须带模块声明与图标：原厂 Applications\Module(sp)d 随安装包整体发布，
+           工具箱与加载器都从发布根找，不能只留在构建输出目录。 -->
+      <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
     </None>
   </ItemGroup>
   <ItemGroup>

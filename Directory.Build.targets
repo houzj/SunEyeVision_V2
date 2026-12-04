@@ -4,4 +4,15 @@
   MSBuild 向上查找时只取最近的一个，本文件存在即在此截断，
   因此根目录的 Halcon 部署、载荷封存、旧工具拦截等规则不会作用到 v2。
   -->
+
+  <!--
+  WPF 编译临时目录清理：<项目名>_<hash>_wpftmp/ 与项目输出同级，每次 WPF 构建都会新生成一个，
+  历史上无人清理曾累积到 1406 个。构建结束后按项目名精确匹配删除，不触碰其他输出。
+  -->
+  <Target Name="RemoveWpfTempDirs" AfterTargets="Build" Condition="'$(DesignTimeBuild)'!='true'">
+    <ItemGroup>
+      <_SevWpfTempDir Include="$(V2ArtifactsRoot)$(MSBuildProjectName)_*_wpftmp" />
+    </ItemGroup>
+    <RemoveDir Directories="@(_SevWpfTempDir)" ContinueOnError="true" />
+  </Target>
 </Project>

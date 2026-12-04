@@ -656,6 +656,7 @@ internal static partial class EngineCommands
 		}
 		catch (Exception ex)
 		{
+			SunEyeVision.Log.LogHelper.Error("[加载异常] " + ex.GetType().Name + ": " + ex.Message + " " + ex.StackTrace);
 			return Error(PlatformCommand.NotSupported, "加载方案异常：" + ex.Message);
 		}
 	}
@@ -676,7 +677,37 @@ internal static partial class EngineCommands
 			{
 				return Error(PlatformCommand.ParamInvalid, "未给出路径且当前方案没有路径");
 			}
-			SevSolutionInfo.Save(path);
+			// 原厂保存是「命令受理 + 16/17/18 上报」两段：客户端 SyncSaveSolution 在
+			// SyncWaitor 上等的是 18（保存结束），只回命令应答会让它一直等下去。
+			PlatformServer server = PlatformServer.Current;
+			server?.ReportPlatformInfo(16u, StructBytes(new ImvsSdkDefine.IMVS_SOLUTION_SAVE_BEGEIN_INFO
+			{
+				nClientType = 0u,
+				strSolPath = SunEyeVision.PlatformSDKCS.StringUtil.UTF8GetFixLenBytes(path, 780),
+				nReserved = new uint[4]
+			}));
+			try
+			{
+				SevSolutionInfo.Save(path);
+			}
+			catch (Exception saveEx)
+			{
+				server?.ReportPlatformInfo(18u, StructBytes(new ImvsSdkDefine.IMVS_SOLUTION_SAVE_END_INFO
+				{
+					nClientType = 0u,
+					nStatus = 1u,
+					strSolPath = SunEyeVision.PlatformSDKCS.StringUtil.UTF8GetFixLenBytes(path, 780),
+					nReserved = new uint[4]
+				}));
+				throw saveEx;
+			}
+			server?.ReportPlatformInfo(18u, StructBytes(new ImvsSdkDefine.IMVS_SOLUTION_SAVE_END_INFO
+			{
+				nClientType = 0u,
+				nStatus = 0u,
+				strSolPath = SunEyeVision.PlatformSDKCS.StringUtil.UTF8GetFixLenBytes(path, 780),
+				nReserved = new uint[4]
+			}));
 			return new PlatformResponse
 			{
 				Body = JsonSerializer.SerializeToElement(new { path, saved = true })

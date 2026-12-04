@@ -513,6 +513,63 @@ public sealed class SevCorePlatformBackend : ISevPlatformHostBackend
 		return true;
 	}
 
+	/// <summary>
+	/// 原厂 <c>IMVS_AddOneModule</c> 的服务端侧动作：分配 id 并把对象登记到对应父节点下。
+	/// 客户端不分配 id，一律用这里返回的值。
+	/// </summary>
+	public bool TryCreateModule(uint parentId, uint parentNodeType, string moduleName, out uint moduleId)
+	{
+		moduleId = 0u;
+		SevSolution solution = SevSolution.Instance;
+		if (solution?.AllModules == null || string.IsNullOrEmpty(moduleName))
+		{
+			return false;
+		}
+		// parentNodeType=1 且父 id 为根标记（10999，原厂 CreateToModuleSet 传入值）：在解决方案根下建流程
+		if (parentNodeType == 1u && (parentId == 0u || parentId == 10999u))
+		{
+			ImvsSdkDefine.IMVS_PROCESS_INFO procInfo = new ImvsSdkDefine.IMVS_PROCESS_INFO
+			{
+				nProcID = SevSolution.NextModuleId(),
+				strProcName = SunEyeVision.PlatformSDKCS.StringUtil.UTF8GetFixLenBytes(moduleName, 64),
+				nModuleType = 1u,
+				strProcGUID = new byte[256],
+				nInitErrorCode = 0,
+				nReserved = new uint[4]
+			};
+			SevModule procedure = solution.AddModuleByInfo(procInfo);
+			if (procedure == null)
+			{
+				return false;
+			}
+			moduleId = procedure.ID;
+			return true;
+		}
+		SevModule parent = null;
+		if (parentId != 0u && !solution.AllModules.TryGetValue(parentId, out parent))
+		{
+			return false;
+		}
+		SevModuleSet target = parent as SevModuleSet ?? solution;
+		ImvsSdkDefine.IMVS_MODULE_INFO info = new ImvsSdkDefine.IMVS_MODULE_INFO
+		{
+			nNodeID = SevSolution.NextModuleId(),
+			strDisplayName = SunEyeVision.PlatformSDKCS.StringUtil.UTF8GetFixLenBytes(moduleName, 256),
+			strModuleName = SunEyeVision.PlatformSDKCS.StringUtil.UTF8GetFixLenBytes(moduleName, 64),
+			nModuleType = parentNodeType == 20u ? 20u : 0u,
+			nProcessID = parentId,
+			strModuleGUID = new byte[256],
+			nReserved = new uint[4]
+		};
+		SevModule created = target.AddModuleByInfo(info);
+		if (created == null)
+		{
+			return false;
+		}
+		moduleId = created.ID;
+		return true;
+	}
+
 	/// <summary>导入流程（原厂 IMVS_ImportProcess / SyncImportProcess 的服务端侧动作）。</summary>
 	public bool TryImportProcess(string path, out uint processId, out string processName)
 	{

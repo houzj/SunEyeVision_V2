@@ -494,6 +494,7 @@ internal static class SevSolutionFileStore
 		}
 		if (child == null)
 		{
+			SunEyeVision.Log.LogHelper.Error($"[挂接失败] {node.Name} moduleName={ModuleNameOf(node)} parent={((SevModule)set).ID}");
 			return null;
 		}
 		created?.Add(child);

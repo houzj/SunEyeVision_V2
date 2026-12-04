@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.IO;
@@ -697,7 +697,12 @@ public abstract class SevModuleSet : SevModule, ISevModuleSet, ISevFrameBase, IP
 			}
 			else
 			{
-				DirectoryInfo directoryInfo = new DirectoryInfo(CurrentPathHelper.Instance.GetCurrentPath() + "\\Module(sp)\\x64");
+				// 模块包目录与工具箱同源（AppData.ModulesDir = <CurrentPath>\Modules）；服务端另有 Module(sp) 布局，按序兜底。
+				DirectoryInfo directoryInfo = new DirectoryInfo(CurrentPathHelper.Instance.GetCurrentPath() + "\\Modules");
+				if (!directoryInfo.Exists)
+				{
+					directoryInfo = new DirectoryInfo(CurrentPathHelper.Instance.GetCurrentPath() + "\\Module(sp)\\x64");
+				}
 				DirectoryInfo[] directories = directoryInfo.GetDirectories();
 				foreach (DirectoryInfo directoryInfo2 in directories)
 				{

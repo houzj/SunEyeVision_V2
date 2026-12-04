@@ -161,6 +161,17 @@ public interface ISevPlatformHostBackend
 	bool TryAddModule(uint processId, string moduleName, out uint moduleId);
 
 	/// <summary>
+	/// 原厂 <c>IMVS_AddOneModule</c>：按父节点类型/id + 模块名创建对象，id 由服务端分配并返回。
+	/// <para>
+	/// 客户端从不自己编 id（原厂 <c>VmModule.CreateToModuleSet</c> 走 <c>SyncAddOneModule</c>，
+	/// 拿服务端返回的 <c>IMVS_MODULE_INFO</c> 建代理）。<paramref name="parentNodeType"/>：
+	/// 1 = 在解决方案根下建流程（<paramref name="parentId"/> 取 10999），20 = 在组下建模块，
+	/// 其余按流程内普通模块处理。
+	/// </para>
+	/// </summary>
+	bool TryCreateModule(uint parentId, uint parentNodeType, string moduleName, out uint moduleId);
+
+	/// <summary>
 	/// 把一组模块序列化成与方案文件同格式的字节流（原厂 <c>IMVS_ExportMultiModuleData</c> /
 	/// <c>IMVS_GetModuleExportData</c>）。返回 false 表示模块不存在或没有可导出内容。
 	/// </summary>

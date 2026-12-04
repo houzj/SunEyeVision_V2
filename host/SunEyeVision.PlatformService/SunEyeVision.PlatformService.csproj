@@ -10,6 +10,21 @@
     <ApplicationManifest>app.manifest</ApplicationManifest>
   </PropertyGroup>
 
+  <!--
+  工具模块依赖：模块 dll 引用 HALCON 托管程序集并 P/Invoke 原生库。
+  服务端要实例化模块（方案加载/还原），必须与宿主一样部署这三个 dll，否则模块构造抛异常、
+  方案加载整体失败（客户端只会看到 E000000D）。
+  -->
+  <ItemGroup>
+    <Reference Include="halcondotnetxl">
+      <HintPath>../../libs/halcon/net/halcondotnetxl.dll</HintPath>
+    </Reference>
+    <None Include="../../libs/halcon/runtime/x64-win64/*.dll">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      <Link>%(Filename)%(Extension)</Link>
+    </None>
+  </ItemGroup>
+
   <ItemGroup>
     <PackageReference Include="System.ServiceProcess.ServiceController" Version="9.0.0" />
   </ItemGroup>
@@ -55,7 +70,7 @@
   源不存在时跳过（独立构建早于宿主构建的情况），运行期由部署步骤保证。
   -->
   <PropertyGroup>
-    <HostDeployModules>$(MSBuildThisFileDirectory)..\..\artifacts\Release\SunEyeVision\Modules</HostDeployModules>
+    <HostDeployModules>$(V2ArtifactsRoot)SunEyeVision\Modules</HostDeployModules>
   </PropertyGroup>
 
   <Target Name="CopyToolModulesToModuleSp" AfterTargets="Build" Condition="Exists('$(HostDeployModules)')">

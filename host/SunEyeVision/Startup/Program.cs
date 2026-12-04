@@ -205,11 +205,25 @@ internal static class Program
 
 	private static bool _reportPumpStarted;
 
-	/// <summary>把一条上报放入分发队列，立即返回（读取线程不能被业务处理阻塞）。</summary>
+	/// <summary>
+	/// 把一条上报放入分发队列，立即返回（读取线程不能被业务处理阻塞）。
+	/// 分发线程再把整条处理链投到 UI 线程执行：上报会改对象图集合，而对象图已绑定到界面，
+	/// WPF 只允许在 Dispatcher 线程改 SourceCollection（否则抛 CollectionView 跨线程异常，
+	/// 整条上报分发失败，加载结束就送不到订阅者、遮罩不消失）。
+	/// </summary>
 	private static void EnqueuePlatformReport(uint infoType, byte[] payload)
 	{
 		EnsureReportPump();
-		_reportQueue.Add(() => SevPlatformHostBackend.RaisePlatformInfo(infoType, payload));
+		_reportQueue.Add(() =>
+		{
+			System.Windows.Threading.Dispatcher dispatcher = System.Windows.Application.Current?.Dispatcher;
+			if (dispatcher == null || dispatcher.CheckAccess())
+			{
+				SevPlatformHostBackend.RaisePlatformInfo(infoType, payload);
+				return;
+			}
+			dispatcher.Invoke(new Action(() => SevPlatformHostBackend.RaisePlatformInfo(infoType, payload)));
+		});
 	}
 
 	private static void EnsureReportPump()

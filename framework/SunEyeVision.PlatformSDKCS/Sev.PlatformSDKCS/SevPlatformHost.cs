@@ -60,7 +60,7 @@ internal static class SevPlatformHost
 
 	// 流程 ID 从 10000 起：调用方 ProcessManager.SyncExecuteOnce 用 (nProcessID - 10000) 索引
 	// 1000 槽的运行标志表，即流程 ID 合法区间为 10000..10999。
-	private static uint _nextProcessId = 10000;
+
 
 	private static uint _nextModuleId = 1;
 
@@ -145,17 +145,26 @@ internal static class SevPlatformHost
 	/// </summary>
 	internal static int AddProcess(string displayName, ref ImvsSdkDefine.IMVS_PROCESS_INFO processInfo)
 	{
+		// 原厂流程 id 由服务端分配：VmModule.CreateToModuleSet 里 parentNodeType=1、
+		// parentNodeID=10999 走 SyncAddOneModule，客户端拿返回的 IMVS_MODULE_INFO 建代理。
+		// 客户端本地计数会与服务端分叉，画布按本地 id 拉节点树直接返回 E000000D（对象不存在）。
+		ISevPlatformHostBackend backend = SevPlatformHostBackend.Current;
+		if (backend == null
+			|| !backend.TryCreateModule(10999u, 1u, displayName ?? string.Empty, out uint id)
+			|| id == 0u)
+		{
+			return Retryable;
+		}
 		lock (SyncRoot)
 		{
-			uint id = _nextProcessId++;
 			Processes[id] = displayName ?? string.Empty;
-			processInfo.nProcID = id;
-			processInfo.strProcName = Fill(displayName, 64);
-			processInfo.strProcGUID = Fill(Guid.NewGuid().ToString("N"), 256);
-			processInfo.nInitErrorCode = 0;
-			processInfo.nReserved = new uint[4];
-			return Ok;
 		}
+		processInfo.nProcID = id;
+		processInfo.strProcName = Fill(displayName, 64);
+		processInfo.strProcGUID = Fill(Guid.NewGuid().ToString("N"), 256);
+		processInfo.nInitErrorCode = 0;
+		processInfo.nReserved = new uint[4];
+		return Ok;
 	}
 
 	/// <summary>
@@ -755,8 +764,17 @@ internal static class SevPlatformHost
 	/// </summary>
 	internal static int AddModule(ref ImvsSdkDefine.IMVS_SYNC_ADD_ONE_MODULE_INFO input, ref ImvsSdkDefine.IMVS_MODULE_INFO info)
 	{
-		uint id;
-		NextModuleId(out id);
+		// 原厂由服务端分配模块 id 并回填 IMVS_MODULE_INFO；客户端本地编号会与服务端分叉，
+		// 导致后续按 id 拉节点树/取参数全部落空（E000000D 对象不存在）。
+		uint id = 0u;
+		ISevPlatformHostBackend backend = SevPlatformHostBackend.Current;
+		if (backend == null
+			|| !backend.TryCreateModule(input.nParentNodeID, input.nParentNodeType,
+				SunEyeVision.Util.StringUtil.UTF8GetString(input.strModuleDllName), out id)
+			|| id == 0u)
+		{
+			return Retryable;
+		}
 		info.nNodeID = id;
 		info.strDisplayName = CopyFixed(input.strDisplayName, 256);
 		info.strModuleName = CopyFixed(input.strModuleDllName, 64);

@@ -3877,6 +3877,9 @@ public class SevSolution : SevModuleSet, ISevSolution, IChildren, IZoomIndex, IS
 	internal static void MSolutionManager_OnSolutionLoadBeginCallBack(ImvsSdkDefine.IMVS_SOLUTION_LOAD_BEGEIN_INFO solutionLoadBeginInfo)
 	{
 		isLoading = true;
+		// 方案切换前先失效模块缓存：否则界面在服务端加载完成前访问 Modules 会把「旧图/空图」
+		// 缓存住（modules_IsLoaded=true），加载完成后不再重新拉，画布永远是旧的。
+		instance?.ResetLazyBuilder();
 		OnSolutionLoadBeginCallBack?.Invoke(SolObj, new ObjectEventArgs
 		{
 			Param = "方案加载中"
@@ -3986,6 +3989,8 @@ public class SevSolution : SevModuleSet, ISevSolution, IChildren, IZoomIndex, IS
 			}
 		}
 		LogHelper.Info("加载方案后失败状态 ------end");
+		// 加载完成后再次失效：下一次访问 Modules 必然按服务端最新对象图重新拉取。
+		Instance?.ResetLazyBuilder();
 		OnSolutionLoadEndCallBack?.Invoke(SolObj, e);
 		OnSolutionLoadEndEvent?.Invoke(solutionLoadEndInfo);
 	}
@@ -4018,6 +4023,9 @@ public class SevSolution : SevModuleSet, ISevSolution, IChildren, IZoomIndex, IS
 	/// <summary>
 	/// 加载方案通知界面获取
 	/// </summary>
+
+
+
 	internal static void MSolutionManager_OnUIGlobalProcessObjectIDCallBack(ImvsSdkDefine.IMVS_GLOBAL_PROCESS_UI_OBJECT_INFO uiGlobalProcessObjectInfo)
 	{
 		LogHelper.Info("通知获取界面数据回调开始");

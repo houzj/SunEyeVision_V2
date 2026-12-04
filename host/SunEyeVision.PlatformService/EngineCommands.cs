@@ -90,11 +90,19 @@ internal static partial class EngineCommands
 	private static PlatformResponse AddModule(PlatformRequest request)
 	{
 		uint procedureId = ReadUInt(request.Body, "procedureId");
+		// 原厂 IMVS_AddOneModule 传的是父节点类型/id（1 + 10999 = 在解决方案根下建流程）。
+		uint parentId = ReadUInt(request.Body, "parentId");
+		uint parentNodeType = ReadUInt(request.Body, "parentNodeType");
+		if (parentId != 0u)
+		{
+			procedureId = parentId;
+		}
 		string moduleName = ReadString(request.Body, "moduleName");
 		string displayName = ReadString(request.Body, "displayName");
 		// 真实工具模块按类型全名创建（与 ToolBoxItemData 同路径）；不给则按模块名走工厂链。
 		string typeFullName = ReadString(request.Body, "moduleTypeFullName");
-		if (procedureId == 0u || string.IsNullOrWhiteSpace(moduleName))
+		bool createProcedure = parentNodeType == 1u && (procedureId == 0u || procedureId == 10999u);
+		if ((!createProcedure && procedureId == 0u) || string.IsNullOrWhiteSpace(moduleName))
 		{
 			return Error(PlatformCommand.ParamInvalid, "procedureId 与 moduleName 不能为空");
 		}
@@ -105,6 +113,30 @@ internal static partial class EngineCommands
 		try
 		{
 			EngineHost.Initialize();
+			if (createProcedure)
+			{
+				ImvsSdkDefine.IMVS_PROCESS_INFO procInfo = new ImvsSdkDefine.IMVS_PROCESS_INFO
+				{
+					nProcID = EngineHost.NextModuleId(),
+					strProcName = StringUtil.UTF8GetFixLenBytes(moduleName, 64),
+					nModuleType = 1u,
+					strProcGUID = new byte[256],
+					nInitErrorCode = 0,
+					nReserved = new uint[4]
+				};
+				// CreateProcedure 的 [Obsolete] 来自原厂迁移副本，本产品公开面没有等价入口（同 AddOneProcedure 处理）。
+#pragma warning disable CS0618
+				SevProcedure createdProcedure = SevSolution.Instance.CreateProcedure(procInfo);
+#pragma warning restore CS0618
+				if (createdProcedure == null)
+				{
+					return Error(PlatformCommand.ParamInvalid, "建流程失败：" + moduleName);
+				}
+				return new PlatformResponse
+				{
+					Body = JsonSerializer.SerializeToElement(new { moduleId = createdProcedure.ID })
+				};
+			}
 			uint id = EngineHost.NextModuleId();
 			ImvsSdkDefine.IMVS_MODULE_INFO info = new ImvsSdkDefine.IMVS_MODULE_INFO
 			{

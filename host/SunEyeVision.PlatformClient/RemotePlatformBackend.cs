@@ -497,6 +497,23 @@ public sealed class RemotePlatformBackend : ISevPlatformHostBackend
 		return moduleId != 0u;
 	}
 
+	public bool TryCreateModule(uint parentId, uint parentNodeType, string moduleName, out uint moduleId)
+	{
+		moduleId = 0u;
+		if (!TrySend("AddModule", new
+		{
+			parentId,
+			parentNodeType,
+			moduleName,
+			displayName = moduleName
+		}, out JsonElement body))
+		{
+			return false;
+		}
+		moduleId = ReadUInt(body, "moduleId");
+		return moduleId != 0u;
+	}
+
 	public bool TryExportModulesToBytes(uint[] moduleIds, out byte[] payload)
 	{
 		payload = null;

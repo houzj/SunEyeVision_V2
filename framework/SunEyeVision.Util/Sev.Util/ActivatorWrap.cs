@@ -79,14 +79,14 @@ public class ActivatorWrap
 
 	public static object CreateInstance(Type type, object[] args)
 	{
-		try
+		// 报错优先：类型为空说明程序集里没有可实例化的模块类型，直接说明原因，不留 NRE。
+		if (type == null)
 		{
-			return type.Assembly.CreateInstance(type.FullName, ignoreCase: true, BindingFlags.Default, null, args, null, null);
+			throw new InvalidOperationException("CreateInstance: 程序集里没有找到可实例化的模块类型");
 		}
-		catch (Exception ex)
-		{
-			throw ex.InnerException;
-		}
+		// 不再 catch 后 throw ex.InnerException：InnerException 可能为 null（等于 throw null → NRE），
+		// 且 throw ex 会丢失原始堆栈；模块构造函数里的真实异常必须原样上抛。
+		return type.Assembly.CreateInstance(type.FullName, ignoreCase: true, BindingFlags.Default, null, args, null, null);
 	}
 
 	public static Assembly GetAssemblyByFile(string asmFile)

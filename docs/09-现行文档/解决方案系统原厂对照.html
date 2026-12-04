@@ -57,7 +57,7 @@ code{background:#f2f2f2;padding:1px 4px;border-radius:3px;font-size:13px}
 <tr><td>加载受理</td><td><code>SyncLoadSolution</code> 阻塞等 19/20</td><td>同（宿主非阻塞 + 上报驱动）</td><td class="ok">一致</td><td>—</td></tr>
 <tr><td>加载结束上报</td><td>服务端发 20</td><td>已发（含 status）</td><td class="ok">一致</td><td>e5d955f93</td></tr>
 <tr><td>保存结束上报</td><td>服务端发 16（开始）→ 17（结束），18 为进度</td><td>曾误发 18 当结束，导致客户端 <code>SyncSaveSolution</code> 永久等待；已改为 17</td><td class="ok">已修</td><td>本轮</td></tr>
-<tr><td>加载前关闭方案</td><td>服务端发 832（客户端 <code>nClientType!=0</code> 才重建）</td><td>已发 832（nClientType=1）</td><td class="warn">待验证客户端重建</td><td>—</td></tr>
+<tr><td>加载前关闭方案</td><td>服务端发 832（客户端 <code>nClientType!=0</code> 才重建）</td><td>本轮补上：LoadSolution 处理里先发 832（nClientType=1）再报 19/20。<b>上一版台账记为「已发」是错的，实际没有任何发送点</b></td><td class="ok">已修</td><td>本轮</td></tr>
 <tr><td>模块缓存失效</td><td>靠 <code>Instance = new</code></td><td>加载前后 <code>ResetLazyBuilder</code></td><td class="warn">有意适配（不换实例，避免 UI 引用失效）</td><td>—</td></tr>
 <tr><td>方案扩展名</td><td><code>sol/solx/solw</code></td><td><code>sev/sevx/sevw</code>（流程 <code>sep*</code>、组 <code>seg*</code>）</td><td class="warn">有意适配（命名中立）</td><td>本轮</td></tr>
 </table>
@@ -121,6 +121,7 @@ code{background:#f2f2f2;padding:1px 4px;border-radius:3px;font-size:13px}
 <tr><th>子项</th><th>原厂</th><th>我方</th><th>判定</th><th>提交</th></tr>
 <tr><td>执行命令</td><td><code>ExecuteOnce</code>/<code>ContinousRun*</code></td><td>已实现并自检通过</td><td class="ok">一致</td><td>bbf1af086</td></tr>
 <tr><td>执行状态上报</td><td>771 连续开始 / 772 连续停止 / 774 流程执行状态；258 的 nStatus 为私有字段，无法按原结构填充</td><td>已发 771/772（启动、停止连续执行）</td><td class="warn">部分一致（774 待补）</td><td>本轮</td></tr>
+<tr><td>流程导出上报</td><td>infoType 805（开始）/ 806（结束）</td><td>本轮补：<code>FrameExportProcedure</code> 前后各发一次</td><td class="ok">一致</td><td>本轮</td></tr>
 <tr><td>结果上报</td><td>infoType 23</td><td>自建 <code>ReportModuleResult</code> 通道</td><td class="warn">有意适配（语义等价）</td><td>—</td></tr>
 <tr><td>历史结果</td><td><code>QueryModuleHistoryResult</code></td><td>同</td><td class="ok">一致</td><td>bbf1af086</td></tr>
 </table>

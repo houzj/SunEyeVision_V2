@@ -930,7 +930,24 @@ internal static partial class EngineCommands
 		{
 			return Error(PlatformCommand.ParamInvalid, "procedureId 与 path 不能为空");
 		}
-		return Backend().TryExportProcess(procedureId, path)
+		// 原厂导出流程是「805 开始 → 806 结束」两段上报；客户端按这两段收尾导出界面。
+		PlatformServer server = PlatformServer.Current;
+		server?.ReportPlatformInfo(805u, StructBytes(new ImvsSdkDefine.IMVS_EXPORT_PROCESS_BEGIN_INFO
+		{
+			nProcessId = procedureId,
+			nClientType = 0u,
+			nReserved = new uint[4]
+		}));
+		bool ok = Backend().TryExportProcess(procedureId, path);
+		server?.ReportPlatformInfo(806u, StructBytes(new ImvsSdkDefine.IMVS_EXPORT_PROCESS_END_INFO
+		{
+			nProcessId = procedureId,
+			nClientType = 0u,
+			strProcPath = SunEyeVision.PlatformSDKCS.StringUtil.UTF8GetFixLenBytes(path, 780),
+			nErrorCode = ok ? 0 : unchecked((int)0xE0000007),
+			nReserved = new uint[4]
+		}));
+		return ok
 			? new PlatformResponse { Body = JsonSerializer.SerializeToElement(new { procedureId, path }) }
 			: NotFound("导出流程失败：" + procedureId);
 	}

@@ -649,8 +649,13 @@ internal static partial class EngineCommands
 		{
 			EngineHost.Initialize();
 			PlatformServer server = PlatformServer.Current;
-			// 原厂顺序：先报加载开始，加载过程中报流程/模块注册，最后报加载结束。
-			// 客户端就靠这三段建立并收尾对象图（SyncLoadSolution 等的是「结束」）。
+			// 原厂顺序：先关旧方案（832，客户端 nClientType!=0 时重建），再报加载开始，
+			// 加载过程中报流程/模块注册，最后报加载结束。客户端就靠这几段建立并收尾对象图。
+			server?.ReportPlatformInfo(832u, StructBytes(new ImvsSdkDefine.IMVS_CLOSE_SOLUTION_STATUS_INFO
+			{
+				nClientType = 1,
+				nReserved = new uint[4]
+			}));
 			server?.ReportPlatformInfo(19u, StructBytes(new ImvsSdkDefine.IMVS_SOLUTION_LOAD_BEGEIN_INFO
 			{
 				nClientType = 0u,

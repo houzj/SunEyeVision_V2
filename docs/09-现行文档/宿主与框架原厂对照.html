@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>宿主与框架原厂对照（现行）</title>
+<style>
+body{font-family:-apple-system,"Segoe UI","Microsoft YaHei",sans-serif;max-width:1080px;margin:32px auto;padding:0 20px;line-height:1.7;color:#1f2328}
+h1{font-size:26px;border-bottom:2px solid #d0d7de;padding-bottom:10px}
+h2{font-size:20px;margin-top:32px;border-left:4px solid #0969da;padding-left:10px}
+table{border-collapse:collapse;width:100%;margin:12px 0;font-size:14px}
+th,td{border:1px solid #d0d7de;padding:6px 10px;text-align:left;vertical-align:top}
+th{background:#f6f8fa}
+code{background:#f6f8fa;padding:1px 4px;border-radius:3px;font-size:13px}
+.ok{color:#1a7f37;font-weight:600}.bad{color:#cf222e;font-weight:600}.warn{color:#9a6700;font-weight:600}
+.note{background:#fff8c5;border-left:4px solid #d4a72c;padding:8px 12px;margin:12px 0}
+</style>
+</head>
+<body>
+<h1>宿主与框架原厂对照（现行）</h1>
+
+<p><b>一句话结论</b>：宿主层是逐文件原厂迁移，<b>框架层的真正差异是“服务端职责落在了 Core 对象模型层”</b>；
+平台/服务层是语义替代（原生→托管），观察通道与线程边界存在实现偏差；工具层是覆盖度缺口。</p>
+
+<h2>1 分层盘点（实测）</h2>
+<table>
+<tr><th>原厂</th><th>我方</th><th>规模</th></tr>
+<tr><td><code>ExeEntry</code>(VisionMaster.exe)、<code>HostShell</code></td><td><code>host/SunEyeVision.Host</code>、<code>SunEyeVision.HostShell</code></td><td>逐文件迁移</td></tr>
+<tr><td><code>ServerApp</code>(vServerApp.exe)</td><td><code>host/SunEyeVision.PlatformService</code></td><td>语义替代</td></tr>
+<tr><td><code>PlatformSDKCS</code>（原生 IPC 客户端）</td><td><code>framework/SunEyeVision.PlatformSDKCS</code></td><td>213 入口，托管 seam</td></tr>
+<tr><td><code>Managed/VM.Core</code> 等 77 个托管工程</td><td><code>framework/*</code> 29 个</td><td class="warn">29/77</td></tr>
+<tr><td><code>WpfControls*</code>、<code>BaseControls</code>、<code>Controls</code>、<code>ModuleControls</code>、<code>PcUi</code></td><td><code>controls/*</code> 17 个</td><td>按控件迁移</td></tr>
+<tr><td><code>Module(sp)\x64\&lt;工具&gt;</code> 162 个</td><td><code>tools/*</code> 3 个</td><td class="bad">3/162</td></tr>
+</table>
+
+<h2>2 宿主层：一致（已对照）</h2>
+<table>
+<tr><th>链</th><th>原厂证据</th><th>我方</th><th>判定</th></tr>
+<tr><td>启动链</td><td><code>VisionMaster/Program.cs</code>、<code>App.cs</code>（DispatcherTimer + 3 Thread + Task.Run + Dispatcher.Invoke）</td><td><code>Startup/Program.cs</code>、<code>Startup/App.cs</code> 同结构同行位置</td><td class="ok">一致</td></tr>
+<tr><td>拉起服务</td><td><code>Program.cs:566-590</code> 检查/安装/启动 SCM 服务；<code>:600 StartServerApp</code></td><td><code>Program.cs:82-140 EnsurePlatformService</code>（SCM 优先，未安装退后台进程）</td><td class="warn">语义替代：不自动安装服务</td></tr>
+<tr><td>加载线程</td><td><code>ProjectManager.cs:506</code> 入口、<code>:601</code> <code>new Task</code>、<code>:624/629/640/652</code> 任务内 <code>Dispatcher.Invoke</code></td><td><code>ProjectManager.cs:493/588</code> 及同名 Dispatcher 调用</td><td class="ok">一致</td></tr>
+<tr><td>不实现项</td><td><code>EncryptAPI.cs</code>、<code>ZmqCommand/Libzmq/HkrMQCommand</code></td><td>无</td><td class="warn">有意不实现（AGENTS.md 声明）</td></tr>
+</table>
+
+<h2>3 框架层：Core 职责错位（根因）</h2>
+<p>原厂 <code>VM.Core</code> 目录下全部是对象模型/参数/交互数据（<code>AllInOutParamList</code>、<code>DynamicInput/Output</code>、<code>CopyModuleParamOperation</code>…），
+<b>没有</b>执行器、结果缓存、平台查询实现。我方 <code>Sev.Core</code> 多出 6 个服务端职责文件：</p>
+<table>
+<tr><th>文件</th><th>职责</th><th>应迁至</th></tr>
+<tr><td><code>SevCorePlatformBackend.cs</code></td><td>平台查询实现（读对象图回答树/端口等）</td><td>服务端</td></tr>
+<tr><td><code>SevExecutionEngine.cs</code></td><td>流程/单模块执行调度</td><td>服务端</td></tr>
+<tr><td><code>SevModuleResultCache.cs</code></td><td>模块结果缓存</td><td>服务端</td></tr>
+<tr><td><code>SevDynamicParamStore.cs</code></td><td>动态参数登记</td><td>服务端</td></tr>
+<tr><td><code>SevPlatformStateStore.cs</code></td><td>组IO上报模式/自定义输出订阅等平台状态</td><td>服务端</td></tr>
+<tr><td><code>SevSolutionFileStore.cs</code></td><td>方案文件读写</td><td>服务端（客户端仅保留 SDK/离线只读）</td></tr>
+</table>
+<p>后果（单进程时不可见，远程化后必然暴露）：<b>双引擎、双写、双真相、线程错位</b>。这也是“界面未响应”的结构性来源。</p>
+
+<h2>4 平台/服务层：语义替代 + 两处偏差</h2>
+<table>
+<tr><th>项</th><th>原厂</th><th>我方</th><th>判定</th></tr>
+<tr><td>引擎</td><td>原生 <code>PlatformManager.dll</code></td><td>托管 <code>SevCorePlatformBackend</code></td><td class="warn">不可原厂迁移</td></tr>
+<tr><td>观察通道</td><td><code>IMVS_RegisterOutputPlatformInfoCallBack</code> + 专用分发线程 + 70 个事件</td><td>注册入口曾为空壳；本轮接上，但在 socket 读线程直接回调</td><td class="bad">偏差（卡死根因之一）</td></tr>
+<tr><td>加载时序</td><td>命令受理 → 上报 begin/register/end → 客户端收尾</td><td>已按此顺序补 19/1/769/20；收尾已解除等待</td><td class="warn">部分完成</td></tr>
+<tr><td>上报族</td><td>加载 19/20/21、保存 16/17/18、执行 258/771/772/774、结果 23、导入导出 800/805/807</td><td>仅加载一族 + 自建 <code>ReportModuleResult</code></td><td class="bad">缺失</td></tr>
+</table>
+
+<h2>5 控件层与工具层</h2>
+<table>
+<tr><th>层</th><th>差异</th><th>判定</th></tr>
+<tr><td>控件</td><td>控件本身为原厂迁移；但数据源绑本地对象图，原厂绑代理属性（由上报刷新）</td><td class="warn">消费方式差异（Core 代理化后自动对齐）</td></tr>
+<tr><td>工具</td><td>3/162；声明通道（ToolItemInfo/AlgorithmTab/manifest）已对齐</td><td class="warn">覆盖度缺口，非框架差异</td></tr>
+</table>
+
+<h2>6 修复顺序（按依赖，一次一层）</h2>
+<ol>
+<li><b>Core 职责迁出</b>：6 个文件按上表迁到服务端；Core 只留对象模型 + 命令客户端 + 上报应用。</li>
+<li><b>命令方向变薄</b>：<code>SevSolution.CreateModule</code> 等只发命令、等回执、等上报，本地不再建图/分配 id。</li>
+<li><b>总线与线程边界</b>：网络线程只入队；专用分发线程按 <code>infoType</code> 有序处理；触 UI 一律 <code>Dispatcher.BeginInvoke</code>。</li>
+<li><b>补齐上报族</b>：保存、执行、结果、导入导出；每族按 begin/process/end 顺序。</li>
+<li><b>控件层复核</b>：抽查节点画布、参数页、结果表确认只读代理。</li>
+<li><b>工具层</b>：只维护覆盖度台账，不改框架。</li>
+</ol>
+
+<div class="note"><b>状态口径</b>：本文档“已证实”项均带原厂与我方文件行号；“待取证”项在正文标注。Core 迁移方案为本轮结论，实施未开始。</div>
+
+</body>
+</html>

@@ -63,7 +63,21 @@ public sealed class RemotePlatformBackend : ISevPlatformHostBackend
 
 	public uint[] GetProcedureIds()
 	{
-		throw new NotSupportedException("远程后端尚未实现：GetProcedureIds");
+		PlatformResponse response = _client.Send("GetProceduresInfo", new { });
+		if (response.Error != 0 || !response.Body.HasValue
+			|| !response.Body.Value.TryGetProperty("items", out JsonElement items))
+		{
+			return Array.Empty<uint>();
+		}
+		List<uint> ids = new List<uint>();
+		foreach (JsonElement item in items.EnumerateArray())
+		{
+			if (item.TryGetProperty("procedureId", out JsonElement id) && id.TryGetUInt32(out uint value))
+			{
+				ids.Add(value);
+			}
+		}
+		return ids.ToArray();
 	}
 
 	public bool TryGetProcedureWaitTime(uint processId, out uint waitTime)

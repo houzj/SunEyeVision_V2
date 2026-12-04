@@ -636,7 +636,6 @@ internal static partial class EngineCommands
 				}));
 				return Error(PlatformCommand.ParamInvalid, "方案容器不可读：" + path);
 			}
-			ReportRegisteredObjects(server);
 			SevSolutionInfo.GetInfo(out string current, out int procedures, out int modules);
 			server?.ReportPlatformInfo(20u, StructBytes(new ImvsSdkDefine.IMVS_SOLUTION_LOAD_END_INFO
 			{
@@ -790,68 +789,5 @@ internal static partial class EngineCommands
 		}
 	}
 
-	/// <summary>
-	/// 按原厂上报顺序把加载出来的对象注册给客户端：流程（769）+ 首层模块（1，组内递归）。
-	/// 客户端据此建代理对象；对象 id 一律用服务端的，避免两侧 id 分叉。
-	/// </summary>
-	private static void ReportRegisteredObjects(PlatformServer server)
-	{
-		if (server == null)
-		{
-			return;
-		}
-		SevSolution solution = SevSolution.Instance;
-		if (solution?.Modules == null)
-		{
-			return;
-		}
-		int processCount = 0;
-		int moduleCount = 0;
-		foreach (SevModule module in solution.Modules)
-		{
-			if (module is not SevProcedure procedure)
-			{
-				continue;
-			}
-			ImvsSdkDefine.IMVS_PROCESS_INFO processInfo = new ImvsSdkDefine.IMVS_PROCESS_INFO
-			{
-				nProcID = procedure.ID,
-				strProcName = SunEyeVision.PlatformSDKCS.StringUtil.UTF8GetFixLenBytes(procedure.Name ?? string.Empty, 64),
-				nModuleType = 1u,
-				strProcGUID = new byte[256],
-				nInitErrorCode = 0,
-				nReserved = new uint[4]
-			};
-			server.ReportPlatformInfo(769u, StructBytes(processInfo));
-			processCount++;
-			moduleCount += ReportChildren(server, procedure);
-		}
-		LogHelper.Info($"[加载上报] 流程={processCount} 模块={moduleCount}");
-	}
 
-	private static int ReportChildren(PlatformServer server, SevModuleSet parent)
-	{
-		int count = 0;
-		foreach (SevModule child in parent.Modules)
-		{
-			ISevModule model = child;
-			ImvsSdkDefine.IMVS_MODULE_INFO info = new ImvsSdkDefine.IMVS_MODULE_INFO
-			{
-				nNodeID = child.ID,
-				strDisplayName = SunEyeVision.PlatformSDKCS.StringUtil.UTF8GetFixLenBytes(child.Name ?? string.Empty, 256),
-				strModuleName = SunEyeVision.PlatformSDKCS.StringUtil.UTF8GetFixLenBytes(child.StrModuleName ?? string.Empty, 64),
-				nProcessID = parent.ID,
-				nModuleType = model?.ModuleType ?? 0u,
-				strModuleGUID = new byte[256],
-				nReserved = new uint[4]
-			};
-			server.ReportPlatformInfo(1u, StructBytes(info));
-			count++;
-			if (child is SevModuleSet set)
-			{
-				count += ReportChildren(server, set);
-			}
-		}
-		return count;
-	}
 }

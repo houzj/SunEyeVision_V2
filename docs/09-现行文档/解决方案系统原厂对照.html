@@ -120,6 +120,7 @@ code{background:#f2f2f2;padding:1px 4px;border-radius:3px;font-size:13px}
 <table>
 <tr><th>子项</th><th>原厂</th><th>我方</th><th>判定</th><th>提交</th></tr>
 <tr><td>执行命令</td><td><code>ExecuteOnce</code>/<code>ContinousRun*</code></td><td>已实现并自检通过</td><td class="ok">一致</td><td>bbf1af086</td></tr>
+<tr><td>模块状态上报</td><td>infoType 825，载荷 <code>IMVS_REPORT_MODULE_STATUS_INFO_LIST_EX</code></td><td>不做：该结构体把数组放在<b>进程内指针</b> <code>pstModuleStatuInfoPtr</code> 上，跨进程后客户端解引用必失效（case 825 会读它）</td><td class="warn">结构限制（非功能缺失）</td><td>本轮</td></tr>
 <tr><td>执行状态上报</td><td>771 连续开始 / 772 连续停止 / 774 流程执行状态；258 的 nStatus 为私有字段，无法按原结构填充</td><td>已发 771/772（逐流程）+ 774（全流程状态快照，启动/停止后各一次）</td><td class="ok">一致（258 无法填充，见下）</td><td>本轮</td></tr>
 <tr><td>流程导出上报</td><td>infoType 805（开始）/ 806（结束）</td><td>本轮补：<code>FrameExportProcedure</code> 前后各发一次</td><td class="ok">一致</td><td>本轮</td></tr>
 <tr><td>结果上报</td><td>infoType 23</td><td>自建 <code>ReportModuleResult</code> 通道</td><td class="warn">有意适配（语义等价）</td><td>—</td></tr>
@@ -168,10 +169,10 @@ code{background:#f2f2f2;padding:1px 4px;border-radius:3px;font-size:13px}
 <tr><td>G2</td><td>连接不从方案还原</td><td>L4/L7</td><td>打开方案无连线</td><td class="ok">已修（加载→另存一致）</td></tr>
 <tr><td>G3</td><td>参数绑定在客户端本地</td><td>L5</td><td>绑定不进服务端、不随方案保存</td><td class="ok">已修</td></tr>
 <tr><td>G4</td><td>流程运行策略/结果缓存设置不进方案</td><td>L7</td><td>重开后设置丢失</td><td class="ok">已修</td></tr>
-<tr><td>G5</td><td>执行状态上报缺失</td><td>L6</td><td>运行中状态/单步/连续状态无来源</td><td class="warn">部分修复（771/772 已发）</td></tr>
+<tr><td>G5</td><td>执行状态上报缺失</td><td>L6</td><td>运行中状态/单步/连续状态无来源</td><td class="ok">已修（771/772/774）</td></tr>
 <tr><td>G6</td><td>客户端 <code>ConnectionEdges</code> 本地副本</td><td>L4</td><td>与 <code>RelateIO</code> 两套真相</td><td class="ok">已修</td></tr>
 <tr><td>G7</td><td>启动参数加载分支未触发</td><td>L1</td><td>带方案启动不加载</td><td class="ok">已修（真因是保存结束上报发了 18，<code>SyncSaveSolution</code> 永久等待）</td></tr>
-<tr><td>G8</td><td>结果缓存放在客户端进程</td><td>L9/L6</td><td>远程模式下结果有两份、易与 executeCount 串扰</td><td>未做</td></tr>
+<tr><td>G8</td><td>结果缓存放在客户端进程</td><td>L9/L6</td><td>复核：<code>SevModuleResultCache</code> 只被 <code>SevExecutionEngine</code> 写入，而执行只发生在服务端 <code>SevCorePlatformBackend.ExecuteProcedure</code>；客户端不执行、不写缓存，历史结果统一走 <code>QueryModuleHistoryResult</code>。原判断已过时</td><td class="ok">一致（已更正）</td></tr>
 <tr><td>G9</td><td>大块二进制通道缺失</td><td>L9</td><td>大图像/点云参数无法分块传输</td><td class="warn">有意适配：整块传输（单帧上限 64MB），未分块</td></tr>
 </table>
 

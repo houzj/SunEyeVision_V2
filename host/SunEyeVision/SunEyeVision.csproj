@@ -213,6 +213,15 @@
     <None Include="resources\ToolBar\*" Link="Resources\ToolBar\%(Filename)%(Extension)">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
+    <!--
+    相机管理帮助入口：原厂 GlobalCameraDlg.xaml.cs:43 按 BaseDirectory +
+    "Resources\GlobalCamera\ToolItemInfo.xml" 打开帮助文档，我方同路径读取（同名文件第 43 行）。
+    该声明只有 name/helpUrl 两项，不是设备或网卡配置文件；原厂也没有成组的设备/网卡配置文件。
+    -->
+    <None Include="resources\GlobalCamera\ToolItemInfo.xml" Link="Resources\GlobalCamera\ToolItemInfo.xml">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+    </None>
   </ItemGroup>
   <ItemGroup>
     <!--

@@ -223,6 +223,23 @@ code{background:#f2f2f2;padding:1px 4px;border-radius:3px;font-size:13px}
 已从 <code>modules/Collection/ImageSource</code>、<code>modules/ImageProcessing/ImageBinarization</code>、<code>modules/Location/ContourMatch</code> 三处删除。
 </p>
 
+<h2>4.7 设备与网卡配置：按原厂实际形态收口（T19）</h2>
+<p class="note">
+原厂没有「6 个设备/网卡配置文件」。逐目录核对结果：
+<b>①</b> <code>Applications\Resources\GlobalCamera\ToolItemInfo.xml</code> 只有 <code>name=Lang_CameraSet</code> 与 <code>helpUrl</code> 两项，
+读取方是 <code>GlobalCameraDlg.xaml.cs:43</code>（<code>HelpDocumentUtil.OpenHelpDocument</code>）——它是相机管理窗的帮助入口，不是设备或网卡配置；
+<b>②</b> <code>Applications\MvCameraControl.Net.dll</code> 与 <code>Applications\3rdLib\MvCameraControl\</code>（同名 dll + XML 文档）是相机 SDK 程序集，不是配置文件；
+<b>③</b> <code>Applications\Module(sp)\x64\Global\GlobalCameraModule\</code> 是全局相机工具包（声明、算法、界面、图标），属于模块迁移，不属于配置迁移。
+任务卡里的「6 个文件」是早期粗略估计，按原厂证据不存在。
+</p>
+<p class="note">
+本批按实际证据落地：把原厂帮助声明原文放到 <code>host/SunEyeVision/resources/GlobalCamera/ToolItemInfo.xml</code>，
+并在 <code>SunEyeVision.csproj</code> 以 <code>Link=Resources\GlobalCamera\ToolItemInfo.xml</code> 同时复制到输出与发布目录。
+我方 <code>controls/SunEyeVision.Controls.Wpf/SevControls.WPF.GlobalUI/GlobalCameraDlg.xaml.cs:43</code> 读同一路径，此前缺文件导致帮助按钮无处可开。
+相机 SDK 暂不引入：原厂宿主 <code>VisionMasterMain.csproj:162</code> 引用 <code>MvCameraControl.Net</code>，但我方 v2 全树对该 SDK <b>零引用</b>（相机采集控件未用其类型），
+按 YAGNI 不为无消费者的依赖增加发布载荷；待全局相机模块真接入时随该模块一起引。
+</p>
+
 <h2>5 验证方式（不靠人工逐点试）</h2>
 <ol>
 <li><b>方法体对照</b>：<code>python utilities/compare_method_bodies.py --layer core|sdk --threshold 0.85 --diff</code>

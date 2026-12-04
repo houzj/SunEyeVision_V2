@@ -2544,10 +2544,10 @@ public class SevSolution : SevModuleSet, ISevSolution, IChildren, IZoomIndex, IS
 	{
 		TempSevSolution.Init();
 		Instance = new SevSolution();
-		// 原厂由服务端建立首个流程并回传；本产品单进程，直接在本地对象图创建，主界面才有流程与画布。
-		// 走 CreateProcedure：先生成流程信息（含显示名），再在本地建 SevProcedure，
-		// 避免直接 new SevProcedure(this) 导致 FullPath/Name 为空，显示装饰器查不到节点。
-		((ISevSolution)Instance).CreateProcedure();
+		// 原厂路径：SyncAddOneProcess → 服务端建立首个流程并回填 id/显示名（默认编号「流程1」）。
+		// 此前改用 CreateProcedure 在本地创建，绕过了服务端，流程没有服务端身份。
+		ServerSDKManager.serverSDKManager.mProcessManager.SyncAddOneProcess(
+			AppLocalizationService.GetLang("Lang_Process"));
 	}
 
 	/// <summary>

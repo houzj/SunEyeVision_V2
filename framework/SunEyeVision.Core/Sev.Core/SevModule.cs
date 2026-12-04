@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
@@ -4408,42 +4408,32 @@ public class SevModule : SevFrameTreeBase, ISevModule, ISevFrameBase, IParent, I
 					ID
 				});
 			}
-			LogHelper.Info("【删除诊断·临时】A0 before ClearVarBindResultRelation");
 			ClearVarBindResultRelation(nModuleIDList);
-			LogHelper.Info("【删除诊断·临时】A0b after ClearVarBindResultRelation");
 			object obj = null;
 			if (!IsGlobalModu)
 			{
 				IUnRedoService unRedoService = Ioc.Get<IUnRedoService>();
 				if (unRedoService != null && unRedoService.IsNeedExport())
 				{
-					LogHelper.Info("【删除诊断·临时】A1 before Export");
 					obj = Export();
-					LogHelper.Info("【删除诊断·临时】A2 after Export");
 				}
 			}
 			if (this is SevModuleSet sevModuleSet2)
 			{
 				sevModuleSet2.DeleteInnerModules();
 			}
-			LogHelper.Info("【删除诊断·临时】A3 after DeleteInnerModules");
-			LogHelper.Info($"【删除诊断·临时】A parent={Parent?.GetType().Name ?? "null"}; pre={(PreModules == null ? "null" : PreModules.Count.ToString())}; next={(NextModules == null ? "null" : NextModules.Count.ToString())}");
 			SevModuleSet sevModuleSet3 = Parent as SevModuleSet;
-			LogHelper.Info($"【删除诊断·临时】B set={(sevModuleSet3 == null ? "null" : "ok")}");
 			for (int num = PreModules.Count - 1; num >= 0; num--)
 			{
 				PreModules[num].NextModules.Remove(this);
 			}
 			DeleteModuleParamBind(this, this);
-			LogHelper.Info("【删除诊断·临时】C after DeleteModuleParamBind");
 			if (Params.Data is IUpdateItemRoot)
 			{
 				RegisterSubParamFunc(this);
 			}
 			CommonDispose();
-			LogHelper.Info("【删除诊断·临时】D after CommonDispose");
 			sevModuleSet3.Modules.Remove(this);
-			LogHelper.Info("【删除诊断·临时】E after Modules.Remove");
 			SevSolution.Instance.AllModules.TryRemove(ID, out var _);
 			SevSolution.MarkModified();
 			CloseModuleInterface();
@@ -4463,8 +4453,6 @@ public class SevModule : SevFrameTreeBase, ISevModule, ISevFrameBase, IParent, I
 		}
 		catch (Exception ex)
 		{
-			// 【删除诊断·临时】原始异常（外层只能拿到包装后的信息）
-			LogHelper.Error("【删除诊断·临时】原始异常: " + ex);
 			IsOnDispose = false;
 			throw SevSolution.GetSevException(ex);
 		}

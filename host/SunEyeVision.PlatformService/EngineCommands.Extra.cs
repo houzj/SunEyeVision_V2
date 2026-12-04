@@ -321,6 +321,7 @@ internal static partial class EngineCommands
 					nReserved = new uint[4]
 				}));
 			}
+			ReportProcedureRunStatuses();
 			return new PlatformResponse
 			{
 				Body = JsonSerializer.SerializeToElement(new { started })
@@ -330,6 +331,41 @@ internal static partial class EngineCommands
 		{
 			return Error(PlatformCommand.NotSupported, "启动异常：" + ex.Message);
 		}
+	}
+
+	/// <summary>
+	/// 上报全部流程的连续执行状态（原厂 infoType 774，载荷 IMVS_PROC_CONTIEXECUTE_INFO_LIST）。
+	/// 客户端 ProcessManager 用它整体刷新「流程是否在连续执行」。
+	/// </summary>
+	private static void ReportProcedureRunStatuses()
+	{
+		PlatformServer server = PlatformServer.Current;
+		if (server == null)
+		{
+			return;
+		}
+		uint[] ids = SevPlatformHostBackend.Current?.GetProcedureIds() ?? Array.Empty<uint>();
+		ImvsSdkDefine.IMVS_PROC_CONTIEXECUTE_INFO_LIST list = new ImvsSdkDefine.IMVS_PROC_CONTIEXECUTE_INFO_LIST
+		{
+			nNum = (uint)Math.Min(ids.Length, 1000),
+			stProcExecuteInfo = new ImvsSdkDefine.IMVS_PROC_CONTIEXECUTE_INFO[1000],
+			nReserved = new uint[4]
+		};
+		for (int i = 0; i < list.nNum; i++)
+		{
+			uint runStatus = 0u;
+			if (SevSolution.Instance.GetModule(ids[i]) is SevProcedure procedure && procedure.ContinuousRunEnable)
+			{
+				runStatus = 1u;
+			}
+			list.stProcExecuteInfo[i] = new ImvsSdkDefine.IMVS_PROC_CONTIEXECUTE_INFO
+			{
+				nProcessID = ids[i],
+				nProcRunStatus = runStatus,
+				nReserved = new uint[4]
+			};
+		}
+		server.ReportPlatformInfo(774u, StructBytes(list));
 	}
 
 	/// <summary>停止全部流程连续执行（原厂 StopRun）。</summary>
@@ -356,6 +392,7 @@ internal static partial class EngineCommands
 					nReserved = new uint[3]
 				}));
 			}
+			ReportProcedureRunStatuses();
 			return new PlatformResponse
 			{
 				Body = JsonSerializer.SerializeToElement(new { stopped })
@@ -841,7 +878,7 @@ internal static partial class EngineCommands
 	}
 
 	/// <summary>结构体 → 原始字节（上报载荷按原厂结构体传，客户端按同一结构体反序列化）。</summary>
-	private static byte[] StructBytes<T>(T value) where T : struct
+	internal static byte[] StructBytes<T>(T value) where T : struct
 	{
 		int size = Marshal.SizeOf<T>();
 		IntPtr buffer = Marshal.AllocHGlobal(size);

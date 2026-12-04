@@ -120,7 +120,7 @@ code{background:#f2f2f2;padding:1px 4px;border-radius:3px;font-size:13px}
 <table>
 <tr><th>子项</th><th>原厂</th><th>我方</th><th>判定</th><th>提交</th></tr>
 <tr><td>执行命令</td><td><code>ExecuteOnce</code>/<code>ContinousRun*</code></td><td>已实现并自检通过</td><td class="ok">一致</td><td>bbf1af086</td></tr>
-<tr><td>执行状态上报</td><td>771 连续开始 / 772 连续停止 / 774 流程执行状态；258 的 nStatus 为私有字段，无法按原结构填充</td><td>已发 771/772（启动、停止连续执行）</td><td class="warn">部分一致（774 待补）</td><td>本轮</td></tr>
+<tr><td>执行状态上报</td><td>771 连续开始 / 772 连续停止 / 774 流程执行状态；258 的 nStatus 为私有字段，无法按原结构填充</td><td>已发 771/772（逐流程）+ 774（全流程状态快照，启动/停止后各一次）</td><td class="ok">一致（258 无法填充，见下）</td><td>本轮</td></tr>
 <tr><td>流程导出上报</td><td>infoType 805（开始）/ 806（结束）</td><td>本轮补：<code>FrameExportProcedure</code> 前后各发一次</td><td class="ok">一致</td><td>本轮</td></tr>
 <tr><td>结果上报</td><td>infoType 23</td><td>自建 <code>ReportModuleResult</code> 通道</td><td class="warn">有意适配（语义等价）</td><td>—</td></tr>
 <tr><td>历史结果</td><td><code>QueryModuleHistoryResult</code></td><td>同</td><td class="ok">一致</td><td>bbf1af086</td></tr>

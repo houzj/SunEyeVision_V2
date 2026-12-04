@@ -272,7 +272,36 @@ public sealed class RemotePlatformBackend : ISevPlatformHostBackend
 
 	public IList<SevModuleIoPort> GetModuleIoPorts(uint moduleId, int ioClass)
 	{
-		throw new NotSupportedException("远程后端尚未实现：GetModuleIoPorts");
+		PlatformResponse response = _client.Send("QuerySubContainIo", new { moduleId, ioClass = (uint)ioClass });
+		if (response.Error != 0 || !response.Body.HasValue
+			|| !response.Body.Value.TryGetProperty("ports", out JsonElement ports))
+		{
+			return null;
+		}
+		return DecodePorts(ports);
+	}
+
+	/// <summary>把服务端端口 JSON 还原成端口对象（组合端口递归子项）。</summary>
+	private static IList<SevModuleIoPort> DecodePorts(JsonElement ports)
+	{
+		List<SevModuleIoPort> list = new List<SevModuleIoPort>();
+		foreach (JsonElement item in ports.EnumerateArray())
+		{
+			SevModuleIoPort port = new SevModuleIoPort
+			{
+				Name = item.TryGetProperty("name", out JsonElement name) ? name.GetString() : null,
+				TypeName = item.TryGetProperty("typeName", out JsonElement type) ? type.GetString() : null,
+				IsCombination = item.TryGetProperty("isCombination", out JsonElement comb)
+					&& comb.ValueKind == JsonValueKind.True,
+				ExtraData = item.TryGetProperty("extraData", out JsonElement extra) ? extra.GetString() : null
+			};
+			if (item.TryGetProperty("children", out JsonElement children) && children.ValueKind == JsonValueKind.Array)
+			{
+				port.Children.AddRange(DecodePorts(children));
+			}
+			list.Add(port);
+		}
+		return list;
 	}
 
 	public bool TryGetUIParam(uint moduleId, string key, out byte[] value)

@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Text.Json;
 using SunEyeVision.PlatformProtocol;
+using SunEyeVision.PlatformSDKCS;
 using SunEyeVision.Utility;
 
 namespace SunEyeVision.PlatformClient;
@@ -28,6 +29,10 @@ internal static class Program
 		if (args.Length > 0 && args[0] == "determinism")
 		{
 			return RunDeterminism(client);
+		}
+		if (args.Length > 0 && args[0] == "ports")
+		{
+			return RunPorts(client);
 		}
 		if (args.Length > 0 && args[0] == "negative")
 		{
@@ -231,6 +236,41 @@ internal static class Program
 				&& first.Length == second.Length
 				&& System.Linq.Enumerable.SequenceEqual(first, second);
 			Check(sameNames, "两次结果参数名与顺序一致");
+		}
+		finally
+		{
+			Send(client, "DeleteProcedure", new { procedureId });
+		}
+		Console.WriteLine(_failed == 0 ? "ALL PASS" : "FAILED=" + _failed);
+		return _failed == 0 ? 0 : 2;
+	}
+
+	/// <summary>端口解码自检：经 RemotePlatformBackend.GetModuleIoPorts 取端口并检查组合结构。</summary>
+	private static int RunPorts(PlatformClient client)
+	{
+		RemotePlatformBackend backend = new RemotePlatformBackend(client);
+		uint procedureId = ReadUInt(Send(client, "AddOneProcedure", new { procedureName = "Ports" }), "procedureId");
+		try
+		{
+			uint moduleId = ReadUInt(Send(client, "AddModule", new
+			{
+				procedureId,
+				moduleName = "ImageBinarization",
+				moduleTypeFullName = "SunEyeVision.Tool.ImageBinarization.ImageBinarizationModule"
+			}), "moduleId");
+			System.Collections.Generic.IList<SevModuleIoPort> inputs = backend.GetModuleIoPorts(moduleId, 1);
+			Check(inputs != null && inputs.Count > 0, "输入端口数=" + (inputs?.Count ?? 0));
+			SevModuleIoPort combined = null;
+			foreach (SevModuleIoPort port in inputs ?? new System.Collections.Generic.List<SevModuleIoPort>())
+			{
+				if (port.IsCombination)
+				{
+					combined = port;
+					break;
+				}
+			}
+			Check(combined != null && combined.Children.Count > 0,
+				"组合端口 " + (combined?.Name ?? "<无>") + " 子项数=" + (combined?.Children.Count ?? 0));
 		}
 		finally
 		{

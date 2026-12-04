@@ -10,6 +10,7 @@ namespace SunEyeVision.LogService;
 ///   SunEyeVision.LogService install    注册并启动服务
 ///   SunEyeVision.LogService uninstall  停止并删除服务
 ///   SunEyeVision.LogService console    控制台运行（调试用，不注册服务）
+///   SunEyeVision.LogService run        后台进程方式运行（由主程序拉起，原厂 MvLogServer 形态）
 ///   无参数                              以服务方式运行（由 SCM 拉起）
 /// </summary>
 internal static class Program
@@ -27,6 +28,8 @@ internal static class Program
 					return Uninstall();
 				case "console":
 					return RunConsole();
+				case "run":
+					return RunBackground();
 				default:
 					ServiceBase.Run(new LogService());
 					return 0;
@@ -50,6 +53,14 @@ internal static class Program
 			stop.Set();
 		};
 		stop.Wait();
+		return 0;
+	}
+
+	/// <summary>后台进程形态运行（原厂 MvLogServer 由主程序拉起的形态）。</summary>
+	private static int RunBackground()
+	{
+		using LogRuntime runtime = LogRuntime.Start(LogRuntime.DefaultConfigPath);
+		new ManualResetEventSlim(false).Wait();
 		return 0;
 	}
 

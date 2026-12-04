@@ -99,9 +99,22 @@ internal static class Program
 			port = parts.Length == 2 && int.TryParse(parts[1], out int parsedPort) ? parsedPort : 6556;
 			string serviceExe = Path.Combine(AppDomain.CurrentDomain.BaseDirectory,
 				"..", "SunEyeVision.PlatformService", "SunEyeVision.PlatformService.exe");
+			// 日志服务是与主程序同生共死的伴随进程（原厂 MvLogServer），走 UDP，按进程名确保。
+			PlatformServiceLauncher.EnsureProcessRunning("SunEyeVision.LogService",
+				Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "..", "SunEyeVision.LogService", "SunEyeVision.LogService.exe"),
+				"run", 8000, message => LogHelper.Info(message));
+
 			ready = PlatformServiceLauncher.EnsureRunning(host, port,
 				mode == "1" ? PlatformServiceLauncher.ModeSpawnExe : PlatformServiceLauncher.ModeSystemService,
 				"SunEyeVisionServer", serviceExe, 15000, message => LogHelper.Info(message));
+			if (!ready)
+			{
+				// 系统服务未注册（开发机/免安装场景）：按原厂后台进程形态拉起，
+				// 任务管理器「后台进程」里能看到它，与 vServerApp 对齐。
+				ready = PlatformServiceLauncher.EnsureProcessRunning("SunEyeVision.PlatformService",
+					serviceExe, "run", 15000, message => LogHelper.Info(message))
+					&& PlatformServiceLauncher.WaitPort(host, port, 15000, message => LogHelper.Info(message));
+			}
 		}
 		catch (Exception ex)
 		{

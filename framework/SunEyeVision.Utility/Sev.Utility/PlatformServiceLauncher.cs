@@ -69,16 +69,75 @@ public static class PlatformServiceLauncher
 			log?.Invoke("服务程序不存在，回退进程内：" + serviceExePath);
 			return false;
 		}
-		log?.Invoke("以 exe 方式拉起平台服务：" + serviceExePath);
+		log?.Invoke("以进程方式拉起平台服务：" + serviceExePath);
 		Process.Start(new ProcessStartInfo
 		{
 			FileName = serviceExePath,
-			Arguments = "console",
+			Arguments = "run",
 			WorkingDirectory = Path.GetDirectoryName(serviceExePath),
 			UseShellExecute = false,
 			CreateNoWindow = true
 		});
 		return WaitPort(host, port, timeoutMs, log);
+	}
+
+	/// <summary>
+	/// 按进程名确保一个后台进程在跑；不存在就按给定参数拉起。
+	/// 用于没有 TCP 端口可探测的伴随进程（日志服务走 UDP，不能按端口判定）。
+	/// 原厂同形态：主程序启动时拉起 vServerApp / MvLogServer 两个后台进程。
+	/// </summary>
+	public static bool EnsureProcessRunning(string processName, string exePath, string arguments,
+		int waitMs = 5000, Action<string> log = null)
+	{
+		if (string.IsNullOrWhiteSpace(processName) || string.IsNullOrWhiteSpace(exePath))
+		{
+			return false;
+		}
+		if (IsProcessRunning(processName))
+		{
+			log?.Invoke("后台进程已在运行：" + processName);
+			return true;
+		}
+		if (!File.Exists(exePath))
+		{
+			log?.Invoke("后台进程程序不存在：" + exePath);
+			return false;
+		}
+		log?.Invoke("拉起后台进程：" + processName + "（" + exePath + " " + arguments + "）");
+		Process.Start(new ProcessStartInfo
+		{
+			FileName = exePath,
+			Arguments = arguments,
+			WorkingDirectory = Path.GetDirectoryName(exePath),
+			UseShellExecute = false,
+			CreateNoWindow = true
+		});
+		int waited = 0;
+		while (waited < waitMs)
+		{
+			if (IsProcessRunning(processName))
+			{
+				log?.Invoke("后台进程已就绪：" + processName);
+				return true;
+			}
+			Thread.Sleep(100);
+			waited += 100;
+		}
+		log?.Invoke("等待后台进程超时：" + processName);
+		return false;
+	}
+
+	/// <summary>按进程名判断是否在跑（进程名不带 .exe）。</summary>
+	public static bool IsProcessRunning(string processName)
+	{
+		try
+		{
+			return Process.GetProcessesByName(processName).Length > 0;
+		}
+		catch (InvalidOperationException)
+		{
+			return false;
+		}
 	}
 
 	/// <summary>等服务端口可连（服务启动是异步的，不能起完就假设可用）。</summary>

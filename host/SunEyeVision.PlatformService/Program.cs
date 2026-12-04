@@ -9,7 +9,8 @@ namespace SunEyeVision.PlatformService;
 /// 入口。命令形态对齐原厂（<c>VisionMasterServer.exe -i</c> 注册服务、<c>sc start</c> 启动）：
 ///   SunEyeVision.PlatformService install    注册并启动服务
 ///   SunEyeVision.PlatformService uninstall  停止并删除服务
-///   SunEyeVision.PlatformService console    控制台运行（调试用）
+///   SunEyeVision.PlatformService console    控制台运行（调试用，等 Ctrl+C）
+///   SunEyeVision.PlatformService run        后台进程方式运行（由主程序拉起，原厂 vServerApp 形态）
 ///   无参数                                   以服务方式运行
 /// </summary>
 internal static class Program
@@ -27,6 +28,9 @@ internal static class Program
 					return Uninstall();
 				case "console":
 					return RunConsole();
+				case "run":
+					// 后台进程形态：没有控制台，不读 Ctrl+C，只等进程结束（任务管理器里显示为后台进程）。
+					return RunBackground();
 				default:
 					ServiceBase.Run(new PlatformService());
 					return 0;
@@ -50,6 +54,14 @@ internal static class Program
 			stop.Set();
 		};
 		stop.Wait();
+		return 0;
+	}
+
+	/// <summary>后台进程形态运行（原厂由主程序拉起的 vServerApp 就是这种形态）。</summary>
+	private static int RunBackground()
+	{
+		using PlatformServer server = PlatformRuntime.Start(PlatformRuntime.DefaultConfigPath);
+		new ManualResetEventSlim(false).Wait();
 		return 0;
 	}
 

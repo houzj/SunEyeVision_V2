@@ -252,10 +252,6 @@ internal static class NativeMethods
 		{
 			return SevPlatformHost.Retryable;
 		}
-		if (nModuleID == 0u)
-		{
-			return SevPlatformHost.ParamNotExist;
-		}
 		return backend.SetReportModuleResult(3, nModuleID, nCallbackStatus != 0u)
 			? SevPlatformHost.Ok
 			: SevPlatformHost.ParamNotExist;
@@ -2202,10 +2198,6 @@ internal static class NativeMethods
 		if (backend == null)
 		{
 			return SevPlatformHost.Retryable;
-		}
-		if (nModuleID == 0u)
-		{
-			return SevPlatformHost.ParamNotExist;
 		}
 		return backend.SetReportModuleResult(3, nModuleID, nState != 0)
 			? SevPlatformHost.Ok

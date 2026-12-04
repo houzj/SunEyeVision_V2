@@ -150,8 +150,7 @@ internal static class SevPlatformHost
 		// 客户端本地计数会与服务端分叉，画布按本地 id 拉节点树直接返回 E000000D（对象不存在）。
 		ISevPlatformHostBackend backend = SevPlatformHostBackend.Current;
 		if (backend == null
-			|| !backend.TryCreateModule(10999u, 1u, displayName ?? string.Empty, displayName ?? string.Empty, out uint id, out string createdName)
-			|| id == 0u)
+			|| !backend.TryCreateModule(10999u, 1u, displayName ?? string.Empty, displayName ?? string.Empty, out uint id, out string createdName))
 		{
 			return Retryable;
 		}
@@ -423,7 +422,7 @@ internal static class SevPlatformHost
 		{
 			ImvsSdkDefine.IMVS_BIND_GLOBALVAR_PARAM_INFO item = list.astBindGlobalVarList[i];
 			string paramName = ReadFixedUtf8(item.strParamName);
-			if (item.nModuleId == 0u || string.IsNullOrEmpty(paramName))
+			if (string.IsNullOrEmpty(paramName))
 			{
 				return ParamInvalid;
 			}
@@ -452,7 +451,7 @@ internal static class SevPlatformHost
 		{
 			ImvsSdkDefine.IMVS_UNBIND_GLOBALVAR_PARAM_INFO item = list.astBindGlobalVarList[i];
 			string paramName = ReadFixedUtf8(item.strParamName);
-			if (item.nModuleId == 0u || string.IsNullOrEmpty(paramName))
+			if (string.IsNullOrEmpty(paramName))
 			{
 				continue;
 			}
@@ -564,7 +563,7 @@ internal static class SevPlatformHost
 		{
 			ImvsSdkDefine.IMVS_BIND_MODULE_PARAM_INFO item = list.astBindModuVarList[i];
 			string paramName = ReadFixedUtf8(item.strParamName);
-			if (item.nModuleId == 0u || string.IsNullOrEmpty(paramName))
+			if (string.IsNullOrEmpty(paramName))
 			{
 				return ParamInvalid;
 			}
@@ -593,7 +592,7 @@ internal static class SevPlatformHost
 		{
 			ImvsSdkDefine.IMVS_UNBIND_MODULE_PARAM_INFO item = list.astBindModuVarList[i];
 			string paramName = ReadFixedUtf8(item.strParamName);
-			if (item.nModuleId == 0u || string.IsNullOrEmpty(paramName))
+			if (string.IsNullOrEmpty(paramName))
 			{
 				continue;
 			}
@@ -803,8 +802,7 @@ internal static class SevPlatformHost
 		if (backend == null
 			|| !backend.TryCreateModule(input.nParentNodeID, input.nParentNodeType,
 				SunEyeVision.Util.StringUtil.UTF8GetString(input.strModuleDllName),
-				SunEyeVision.Util.StringUtil.UTF8GetString(input.strDisplayName), out id, out string serverName)
-			|| id == 0u)
+				SunEyeVision.Util.StringUtil.UTF8GetString(input.strDisplayName), out id, out string serverName))
 		{
 			return Retryable;
 		}

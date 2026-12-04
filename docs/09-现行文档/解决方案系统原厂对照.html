@@ -240,6 +240,24 @@ code{background:#f2f2f2;padding:1px 4px;border-radius:3px;font-size:13px}
 按 YAGNI 不为无消费者的依赖增加发布载荷；待全局相机模块真接入时随该模块一起引。
 </p>
 
+<h2>4.8 工具箱加载链对照（从 Release 模块包加载）</h2>
+<p class="note">命名差异（目录/程序集/类型/成员改名）按用户口径不计入差异；本节只列设计与实现。</p>
+<table>
+<tr><th>环节</th><th>原厂证据</th><th>我方证据</th><th>判定</th></tr>
+<tr><td>模块根目录</td><td><code>VM.AppData/AppData.cs:13</code>：<code>CurrentPath + "//Module(sp)//x64//"</code></td><td><code>framework/SunEyeVision.AppData/Sev.AppData/AppData.cs:15</code>：同一表达式</td><td class="ok">一致</td></tr>
+<tr><td>分组扫描</td><td><code>VMControls.Data/ToolBoxData.cs:263-290</code>：枚举根目录下含 <code>ToolGroup.xml</code> 的子目录；<code>Global</code> special case</td><td><code>SevControls.Data/ToolBoxData.cs:263-290</code>：同号行、同分支</td><td class="ok">一致</td></tr>
+<tr><td>条目扫描</td><td><code>ToolBoxData.cs:100/133/307</code>：在每个包目录找 <code>ToolItemInfo.xml</code>，<code>DirPath=目录全路径</code>，按 priority 排序</td><td><code>SevControls.Data/ToolBoxData.cs:100/133/307</code>：同号行、同字段</td><td class="ok">一致</td></tr>
+<tr><td>条目声明</td><td>安装包 <code>Module(sp)\x64</code> 下 161 个 <code>ToolItemInfo.xml</code>；生效的 <code>customInstanceFullName</code> 数为 <b>0</b>（3 处均被 XML 注释）</td><td><code>modules/**</code> 共 5 个包，<code>customInstanceFullName</code> 生效数 0；经 csproj <code>SunEyeVision.csproj:222-227</code> 复制到 <code>Module(sp)\x64</code></td><td class="ok">一致（数量属迁移进度，非设计差异）</td></tr>
+<tr><td>创建分支</td><td><code>VMControls.Data/ToolBoxItemData.cs:279-306</code>：有自定义入口走两参；否则装载 <code>{Info}Cs.dll</code> 取第一个模块实现，单参构造</td><td><code>SevControls.Data/ToolBoxItemData.cs:279-306</code>：同结构、同单参构造</td><td class="ok">一致</td></tr>
+<tr><td>包内依赖装载</td><td><code>ToolBoxItemData.cs:291-304</code>：在 <code>assembly2 == null</code> 分支内，先按 <code>Librarys.Config</code> 逐项装载，再装载 <code>{Info}Control.dll</code></td><td><code>AddNewItem</code> 已把 <code>LoadPackageAssemblies()</code> 移入 <code>assembly2 == null</code> 分支，位置与原厂一致</td><td class="ok">一致（本轮对齐）</td></tr>
+<tr><td>发布载荷实测</td><td>原厂 <code>Applications\Module(sp)\x64\{分类}\ToolGroup.xml</code> + <code>{包}\ToolItemInfo.xml</code></td><td>Release 下 <code>Collection/ImageProcessing/Location\ToolGroup.xml</code> + 各包 <code>ToolItemInfo.xml</code>，并含 <code>ImageSourceCs.dll</code>/<code>ImageBinarizationCs.dll</code>/<code>ContourMatchCs.dll</code></td><td class="ok">一致</td></tr>
+</table>
+<p class="note">
+结论：工具箱<b>确实从 Release 的 <code>Module(sp)\x64</code> 模块包加载</b>，扫描、排序、条目解析、装配加载、单参构造与原厂为同一设计。
+本轮把 <code>Librarys.Config</code> 的装载时机对齐到原厂位置（<code>{Info}Control</code> 未加载时才装载），至此设计实现无差异。
+工具箱拖节点报错不在这条链上：日志 <code>[SevModule::PreAddModuleTo] Add module:ImageSource</code> 证明条目已加载、程序集已装载、模块已构造，失败发生在构造之后的写界面参数环节。
+</p>
+
 <h2>5 验证方式（不靠人工逐点试）</h2>
 <ol>
 <li><b>方法体对照</b>：<code>python utilities/compare_method_bodies.py --layer core|sdk --threshold 0.85 --diff</code>

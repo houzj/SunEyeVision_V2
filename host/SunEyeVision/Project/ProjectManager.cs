@@ -159,6 +159,16 @@ public class ProjectManager : NotifyPropertyChangedBase
 	private void Init()
 	{
 		ItemsPage.OnLoadSolution += ProjectManager_OnLoadSolution;
+		// 方案加载遮罩由「加载结束」事件关闭（原厂口径：load-end 上报驱动收尾）。
+		// 不能在 SevSolution.Load 返回后关：远端加载是非阻塞的，返回时上报还没到。
+		SevSolution.OnSolutionLoadEndCallBack += (sender, args) =>
+		{
+			System.Windows.Application.Current?.Dispatcher.BeginInvoke(new Action(() =>
+			{
+				Program.MainData.IsShowProgressMask = false;
+				Program.MainData.MaskMessage = string.Empty;
+			}));
+		};
 	}
 
 	public bool SaveSolution(Task afterSaveTask = null, bool bDisplayProgress = true, bool isRemoteSave = false)

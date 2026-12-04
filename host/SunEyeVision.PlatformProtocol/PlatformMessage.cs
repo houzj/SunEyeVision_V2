@@ -184,7 +184,15 @@ public static class PlatformCommand
 		(103, "CheckSolution"),
 		(104, "GetFileVersion"),
 		(105, "ObjectLimits"),
-		(106, "SetMaxModuleNum")
+		(106, "SetMaxModuleNum"),
+		// 107 起：订阅表与模块连接边（原厂由平台服务端维护，这里各开一条命令承载）。
+		(107, "SubscribeResult"),
+		(108, "UnsubscribeResult"),
+		(109, "GetSubscribeResult"),
+		(110, "DeleteIoSubscribed"),
+		(111, "ConnectModules"),
+		(112, "DisconnectModules"),
+		(113, "GetModuleConnects")
 	};
 
 	private static readonly Dictionary<string, int> IdByName = new Dictionary<string, int>(StringComparer.Ordinal);

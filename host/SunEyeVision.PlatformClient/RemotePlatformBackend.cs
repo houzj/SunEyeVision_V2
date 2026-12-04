@@ -667,6 +667,93 @@ public sealed class RemotePlatformBackend : ISevPlatformHostBackend
 		return _client.Send("ClearProcOutputFilter", new { procedureId = processId }).Error == 0;
 	}
 
+	/// <summary>登记/撤销结果订阅（原厂 IMVS_SubscribeResultEx / IMVS_UnSubscribeResultEx）。</summary>
+	public bool SetResultSubscription(SevResultSubscribe subscription, bool delete)
+	{
+		if (subscription == null)
+		{
+			return false;
+		}
+		return _client.Send(delete ? "UnsubscribeResult" : "SubscribeResult", new
+		{
+			subModuleId = subscription.SubModuleId,
+			subInput = subscription.SubInput,
+			pubModuleId = subscription.PubModuleId,
+			pubOutput = subscription.PubOutput,
+			isPubConstant = subscription.IsPubConstant,
+			indexModuleId = subscription.IndexModuleId,
+			index = subscription.Index,
+			isIndexConstant = subscription.IsIndexConstant
+		}, EngineTimeoutMs).Error == 0;
+	}
+
+	/// <summary>查询结果订阅（原厂 IMVS_GetMultiModuleSubscribe）；返回 null 表示服务端不可用。</summary>
+	public IList<SevResultSubscribe> GetResultSubscriptions(uint[] moduleIds)
+	{
+		if (!TrySend("GetSubscribeResult", new { moduleIds }, out JsonElement body)
+			|| !body.TryGetProperty("subscriptions", out JsonElement items)
+			|| items.ValueKind != JsonValueKind.Array)
+		{
+			return null;
+		}
+		List<SevResultSubscribe> list = new List<SevResultSubscribe>();
+		foreach (JsonElement item in items.EnumerateArray())
+		{
+			list.Add(new SevResultSubscribe
+			{
+				SubModuleId = item.TryGetProperty("subModuleId", out JsonElement subId) && subId.TryGetUInt32(out uint sm) ? sm : 0u,
+				SubInput = item.TryGetProperty("subInput", out JsonElement subInput) ? subInput.GetString() : null,
+				PubModuleId = item.TryGetProperty("pubModuleId", out JsonElement pubId) && pubId.TryGetUInt32(out uint pm) ? pm : 0u,
+				PubOutput = item.TryGetProperty("pubOutput", out JsonElement pubOutput) ? pubOutput.GetString() : null,
+				IsPubConstant = item.TryGetProperty("isPubConstant", out JsonElement pubConst) && pubConst.TryGetUInt32(out uint pc) ? pc : 0u,
+				IndexModuleId = item.TryGetProperty("indexModuleId", out JsonElement indexId) && indexId.TryGetUInt32(out uint im) ? im : 0u,
+				Index = item.TryGetProperty("index", out JsonElement index) ? index.GetString() : null,
+				IsIndexConstant = item.TryGetProperty("isIndexConstant", out JsonElement indexConst) && indexConst.TryGetUInt32(out uint ic) ? ic : 0u
+			});
+		}
+		return list;
+	}
+
+	/// <summary>删除某模块输入端口上的订阅（原厂 IMVS_DeleteIOBeSubscribedByParams）。</summary>
+	public bool DeleteIoSubscribedByParams(uint moduleId, string ioName)
+	{
+		return _client.Send("DeleteIoSubscribed", new { moduleId, ioName }, EngineTimeoutMs).Error == 0;
+	}
+
+	/// <summary>登记模块连接边（原厂 IMVS_ConnectOneModule）。</summary>
+	public bool ConnectModules(uint preModuleId, uint nextModuleId)
+	{
+		return _client.Send("ConnectModules", new { preModuleId, nextModuleId }).Error == 0;
+	}
+
+	/// <summary>撤销模块连接边（原厂 IMVS_DisConnectOneModule）。</summary>
+	public bool DisconnectModules(uint preModuleId, uint nextModuleId)
+	{
+		return _client.Send("DisconnectModules", new { preModuleId, nextModuleId }).Error == 0;
+	}
+
+	/// <summary>查询模块连接边（原厂 IMVS_GetMultiModuleConnect）；返回 null 表示服务端不可用。</summary>
+	public IList<(uint PreModuleId, uint NextModuleId)> GetModuleConnects(uint[] moduleIds)
+	{
+		if (!TrySend("GetModuleConnects", new { moduleIds }, out JsonElement body)
+			|| !body.TryGetProperty("edges", out JsonElement items)
+			|| items.ValueKind != JsonValueKind.Array)
+		{
+			return null;
+		}
+		List<(uint, uint)> list = new List<(uint, uint)>();
+		foreach (JsonElement item in items.EnumerateArray())
+		{
+			uint pre = item.TryGetProperty("preModuleId", out JsonElement p) && p.TryGetUInt32(out uint pm) ? pm : 0u;
+			uint next = item.TryGetProperty("nextModuleId", out JsonElement n) && n.TryGetUInt32(out uint nm) ? nm : 0u;
+			if (pre != 0u && next != 0u)
+			{
+				list.Add((pre, next));
+			}
+		}
+		return list;
+	}
+
 	public bool TryFillFirstLayerTree(uint objectId, uint objectType, IntPtr buffer)
 	{
 		PlatformResponse response = _client.Send("GetFirstLayerModule", new { objectId });

@@ -1060,37 +1060,27 @@ internal static class SevPlatformHost
 	}
 
 	/// <summary>
-	/// 本地连接图（前置模块 ID → 后继模块 ID 集合）。
-	/// 原厂由平台服务端维护模块连接拓扑；本产品没有服务端，连接边在画布连线/断开时经
-	/// IMVS_ConnectOneModule / IMVS_DisConnectOneModule 登记到此处，供
-	/// GetMultiModuleConnect（前置/后置模块查询）与「输入源」枚举使用。
+	/// 登记模块连接边（原厂 <c>IMVS_ConnectOneModule</c>）。
+	/// 原厂连接拓扑由平台服务端维护，客户端不留副本，查询一律回到服务端。
 	/// </summary>
-	private static readonly Dictionary<uint, HashSet<uint>> ConnectionEdges = new Dictionary<uint, HashSet<uint>>();
-
 	internal static int ConnectModules(uint preModuleId, uint nextModuleId)
 	{
-		lock (ConnectionEdges)
+		ISevPlatformHostBackend backend = SevPlatformHostBackend.Current;
+		if (backend == null)
 		{
-			if (!ConnectionEdges.TryGetValue(preModuleId, out HashSet<uint> nexts))
-			{
-				nexts = new HashSet<uint>();
-				ConnectionEdges[preModuleId] = nexts;
-			}
-			nexts.Add(nextModuleId);
+			return Retryable;
 		}
-		return Ok;
+		return backend.ConnectModules(preModuleId, nextModuleId) ? Ok : ParamNotExist;
 	}
 
 	internal static int DisconnectModules(uint preModuleId, uint nextModuleId)
 	{
-		lock (ConnectionEdges)
+		ISevPlatformHostBackend backend = SevPlatformHostBackend.Current;
+		if (backend == null)
 		{
-			if (ConnectionEdges.TryGetValue(preModuleId, out HashSet<uint> nexts))
-			{
-				nexts.Remove(nextModuleId);
-			}
+			return Retryable;
 		}
-		return Ok;
+		return backend.DisconnectModules(preModuleId, nextModuleId) ? Ok : ParamNotExist;
 	}
 
 	/// <summary>
@@ -1139,19 +1129,54 @@ internal static class SevPlatformHost
 		{
 			return ParamNotExist;
 		}
-		HashSet<uint> scope = new HashSet<uint>(ids);
-		List<ImvsSdkDefine.IMVS_SUBSCRIBE_INFO> matched = new List<ImvsSdkDefine.IMVS_SUBSCRIBE_INFO>();
-		lock (ResultSubscriptions)
+		ImvsSdkDefine.IMVS_MODULE_ID_LIST moduleIds = new ImvsSdkDefine.IMVS_MODULE_ID_LIST
 		{
-			foreach (ImvsSdkDefine.IMVS_SUBSCRIBE_INFO info in ResultSubscriptions)
-			{
-				if (scope.Contains(info.nSubModuleID) || scope.Contains(info.nPubModuleID))
-				{
-					matched.Add(info);
-				}
-			}
+			nNum = Math.Min(ids.Length, 2064),
+			anModuleId = new uint[2064],
+			nReserved = new uint[4]
+		};
+		for (int i = 0; i < moduleIds.nNum; i++)
+		{
+			moduleIds.anModuleId[i] = ids[i];
 		}
-		int count = matched.Count;
+		return GetMultiModuleSubscribe(ref moduleIds, ref subscribeInfoList);
+	}
+
+	/// <summary>
+	/// 批量查询订阅（原厂 <c>IMVS_GetMultiModuleSubscribe</c>）。
+	/// 原厂订阅表在平台服务端；这里向服务端查询后按原厂结构体回填，客户端不再保留本地订阅副本。
+	/// </summary>
+	internal static int GetMultiModuleSubscribe(ref ImvsSdkDefine.IMVS_MODULE_ID_LIST moduleIds, ref IntPtr subscribeInfoList)
+	{
+		subscribeInfoList = IntPtr.Zero;
+		ISevPlatformHostBackend backend = SevPlatformHostBackend.Current;
+		if (backend == null)
+		{
+			return Retryable;
+		}
+		int count = Math.Max(moduleIds.nNum, 0);
+		if (count == 0)
+		{
+			return Ok;
+		}
+		uint[] ids = new uint[count];
+		for (int i = 0; i < count; i++)
+		{
+			ids[i] = moduleIds.anModuleId[i];
+		}
+		IList<SevResultSubscribe> subscriptions = backend.GetResultSubscriptions(ids);
+		if (subscriptions == null)
+		{
+			return Retryable;
+		}
+		MarshalSubscribeList(subscriptions, ref subscribeInfoList);
+		return Ok;
+	}
+
+	/// <summary>把订阅列表按原厂 <c>IMVS_MODULE_SUBSCRIBE_INFO_LIST_Ex</c> 布局写入非托管内存（调用方负责释放）。</summary>
+	private static void MarshalSubscribeList(IList<SevResultSubscribe> subscriptions, ref IntPtr subscribeInfoList)
+	{
+		int count = subscriptions.Count;
 		ImvsSdkDefine.IMVS_MODULE_SUBSCRIBE_INFO_LIST_Ex header =
 			new ImvsSdkDefine.IMVS_MODULE_SUBSCRIBE_INFO_LIST_Ex
 			{
@@ -1165,7 +1190,7 @@ internal static class SevPlatformHost
 			items = Marshal.AllocHGlobal(itemSize * count);
 			for (int i = 0; i < count; i++)
 			{
-				Marshal.StructureToPtr(matched[i], IntPtr.Add(items, i * itemSize), false);
+				Marshal.StructureToPtr(ToSubscribeStruct(subscriptions[i]), IntPtr.Add(items, i * itemSize), false);
 			}
 		}
 		int headerSize = Marshal.SizeOf<ImvsSdkDefine.IMVS_MODULE_SUBSCRIBE_INFO_LIST_Ex>();
@@ -1176,7 +1201,37 @@ internal static class SevPlatformHost
 			typeof(ImvsSdkDefine.IMVS_MODULE_SUBSCRIBE_INFO_LIST_Ex), "pSubscribeInfo").ToInt32();
 		Marshal.WriteIntPtr(buffer, offset, items);
 		subscribeInfoList = buffer;
-		return Ok;
+	}
+
+	private static SevResultSubscribe ToSubscribeModel(ImvsSdkDefine.IMVS_SUBSCRIBE_INFO info)
+	{
+		return new SevResultSubscribe
+		{
+			SubModuleId = info.nSubModuleID,
+			SubInput = StringUtil.UTF8GetString(info.strSubInput),
+			PubModuleId = info.nPubModuleID,
+			PubOutput = StringUtil.UTF8GetString(info.strPubOutput),
+			IsPubConstant = info.nIsPubConstant,
+			IndexModuleId = info.nIndexModuleID,
+			Index = StringUtil.UTF8GetString(info.strIndex),
+			IsIndexConstant = info.nIsIndexConstant
+		};
+	}
+
+	private static ImvsSdkDefine.IMVS_SUBSCRIBE_INFO ToSubscribeStruct(SevResultSubscribe item)
+	{
+		return new ImvsSdkDefine.IMVS_SUBSCRIBE_INFO
+		{
+			nSubModuleID = item.SubModuleId,
+			strSubInput = StringUtil.UTF8GetFixLenBytes(item.SubInput ?? string.Empty, 256),
+			nPubModuleID = item.PubModuleId,
+			strPubOutput = StringUtil.UTF8GetFixLenBytes(item.PubOutput ?? string.Empty, 256),
+			nIsPubConstant = item.IsPubConstant,
+			nIndexModuleID = item.IndexModuleId,
+			strIndex = StringUtil.UTF8GetFixLenBytes(item.Index ?? string.Empty, 256),
+			nIsIndexConstant = item.IsIndexConstant,
+			nReserved = new uint[4]
+		};
 	}
 
 	internal static int GetMultiModuleConnect(ref ImvsSdkDefine.IMVS_MODULE_ID_LIST moduleIds, ref IntPtr connectInfoList)
@@ -1187,52 +1242,69 @@ internal static class SevPlatformHost
 			connectInfoList = IntPtr.Zero;
 			return Ok;
 		}
+		ISevPlatformHostBackend backend = SevPlatformHostBackend.Current;
+		if (backend == null)
+		{
+			return Retryable;
+		}
+		uint[] ids = new uint[count];
+		for (int i = 0; i < count; i++)
+		{
+			ids[i] = moduleIds.anModuleId[i];
+		}
+		IList<(uint PreModuleId, uint NextModuleId)> edges = backend.GetModuleConnects(ids);
+		if (edges == null)
+		{
+			return Retryable;
+		}
+		Dictionary<uint, List<uint>> nexts = new Dictionary<uint, List<uint>>();
+		Dictionary<uint, List<uint>> pres = new Dictionary<uint, List<uint>>();
+		foreach ((uint pre, uint next) in edges)
+		{
+			if (!nexts.TryGetValue(pre, out List<uint> nextList))
+			{
+				nextList = new List<uint>();
+				nexts[pre] = nextList;
+			}
+			if (!nextList.Contains(next))
+			{
+				nextList.Add(next);
+			}
+			if (!pres.TryGetValue(next, out List<uint> preList))
+			{
+				preList = new List<uint>();
+				pres[next] = preList;
+			}
+			if (!preList.Contains(pre))
+			{
+				preList.Add(pre);
+			}
+		}
 
 		int itemSize = Marshal.SizeOf<ImvsSdkDefine.IMVS_MODULE_CONNECT_INFO>();
 		IntPtr items = Marshal.AllocHGlobal(itemSize * count);
-		lock (ConnectionEdges)
+		for (int i = 0; i < count; i++)
 		{
-			Dictionary<uint, List<uint>> reverse = new Dictionary<uint, List<uint>>();
-			foreach (KeyValuePair<uint, HashSet<uint>> pair in ConnectionEdges)
+			uint id = moduleIds.anModuleId[i];
+			List<uint> nextList = nexts.TryGetValue(id, out List<uint> n) ? n : new List<uint>();
+			List<uint> preList = pres.TryGetValue(id, out List<uint> p) ? p : new List<uint>();
+			ImvsSdkDefine.IMVS_MODULE_CONNECT_INFO info = new ImvsSdkDefine.IMVS_MODULE_CONNECT_INFO
 			{
-				foreach (uint next in pair.Value)
-				{
-					if (!reverse.TryGetValue(next, out List<uint> pres))
-					{
-						pres = new List<uint>();
-						reverse[next] = pres;
-					}
-					if (!pres.Contains(pair.Key))
-					{
-						pres.Add(pair.Key);
-					}
-				}
-			}
-			for (int i = 0; i < count; i++)
+				nModuleId = (int)id,
+				nNextModuNum = nextList.Count,
+				anNextModuleId = new uint[2064],
+				nPreModuNum = preList.Count,
+				anPreModuleId = new uint[2064]
+			};
+			for (int n2 = 0; n2 < nextList.Count && n2 < 2064; n2++)
 			{
-				uint id = moduleIds.anModuleId[i];
-				List<uint> nexts = ConnectionEdges.TryGetValue(id, out HashSet<uint> set)
-					? new List<uint>(set)
-					: new List<uint>();
-				List<uint> pres = reverse.TryGetValue(id, out List<uint> presList) ? presList : new List<uint>();
-				ImvsSdkDefine.IMVS_MODULE_CONNECT_INFO info = new ImvsSdkDefine.IMVS_MODULE_CONNECT_INFO
-				{
-					nModuleId = (int)id,
-					nNextModuNum = nexts.Count,
-					anNextModuleId = new uint[2064],
-					nPreModuNum = pres.Count,
-					anPreModuleId = new uint[2064]
-				};
-				for (int n = 0; n < nexts.Count && n < 2064; n++)
-				{
-					info.anNextModuleId[n] = nexts[n];
-				}
-				for (int p2 = 0; p2 < pres.Count && p2 < 2064; p2++)
-				{
-					info.anPreModuleId[p2] = pres[p2];
-				}
-				Marshal.StructureToPtr(info, IntPtr.Add(items, i * itemSize), false);
+				info.anNextModuleId[n2] = nextList[n2];
 			}
+			for (int p2 = 0; p2 < preList.Count && p2 < 2064; p2++)
+			{
+				info.anPreModuleId[p2] = preList[p2];
+			}
+			Marshal.StructureToPtr(info, IntPtr.Add(items, i * itemSize), false);
 		}
 
 		ConnectInfoListHeader header = new ConnectInfoListHeader
@@ -1646,49 +1718,82 @@ internal static class SevPlatformHost
 	}
 
 	/// <summary>
-	/// 查询端口是否被订阅。本产品的输入绑定由 <c>SevModule.Subscribe</c> 的 RelateIO 承担，
-	/// 端口级订阅表不参与数据传递；返回空表（指针保持 Zero），调用方按「无订阅」处理，撤销/重做会重放它自己的快照。
+	/// 查询端口是否被订阅（原厂 <c>IMVS_QueryIOBeSubscribed</c>）。
+	/// 订阅表在服务端，按模块 ID（可选端口名）过滤后按原厂
+	/// <c>IMVS_MODULE_SUBSCRIBE_INFO_LIST_Ex</c> 布局回填，调用方按同一结构体读取。
 	/// </summary>
-	internal static int QueryIoBeSubscribed(uint moduleId, IntPtr pstIOSubInfoList)
+	internal static int QueryIoBeSubscribed(uint moduleId, string ioName, IntPtr pstIOSubInfoList)
 	{
+		ISevPlatformHostBackend backend = SevPlatformHostBackend.Current;
+		if (backend == null)
+		{
+			return Retryable;
+		}
+		IList<SevResultSubscribe> subscriptions = backend.GetResultSubscriptions(new[] { moduleId });
+		if (subscriptions == null)
+		{
+			return Retryable;
+		}
+		List<SevResultSubscribe> matched = new List<SevResultSubscribe>();
+		foreach (SevResultSubscribe item in subscriptions)
+		{
+			if (item.SubModuleId != moduleId || item.IsPubConstant != 0)
+			{
+				continue;
+			}
+			if (!string.IsNullOrEmpty(ioName) && item.SubInput != ioName)
+			{
+				continue;
+			}
+			matched.Add(item);
+		}
+		if (pstIOSubInfoList == IntPtr.Zero || matched.Count == 0)
+		{
+			return Ok;
+		}
+		int size = Marshal.SizeOf<ImvsSdkDefine.IMVS_SUBSCRIBE_INFO>();
+		for (int i = 0; i < matched.Count; i++)
+		{
+			Marshal.StructureToPtr(ToSubscribeStruct(matched[i]), IntPtr.Add(pstIOSubInfoList, i * size), false);
+		}
 		return Ok;
 	}
 
 	/// <summary>
-	/// 已登记的结果订阅（原厂由平台服务端维护；本产品同进程内保存，供诊断与后续结果分发使用）。
-	///
-	/// 说明：本产品的模块输入数据由 <c>SevModule.Subscribe</c> 建立端口级关联（RelateIO）后直接传递，
-	/// 结果页按模块 ID 读取自身结果，因此这里不需要像原厂那样跨进程转发结果；
-	/// 但订阅关系必须被接受并记录，否则连接流程会因原生入口未实现而失败。
+	/// 登记结果订阅（原厂 <c>IMVS_SubscribeResultEx</c>）。
+	/// 订阅表由平台服务端维护；客户端只提交，加载后再按需查询还原 <c>RelateIO</c>。
 	/// </summary>
-	internal static readonly List<ImvsSdkDefine.IMVS_SUBSCRIBE_INFO> ResultSubscriptions = new List<ImvsSdkDefine.IMVS_SUBSCRIBE_INFO>();
-
 	internal static int SubscribeResult(IntPtr pstSubscribeInfo)
 	{
 		if (pstSubscribeInfo == IntPtr.Zero)
 		{
 			return ParamNotExist;
 		}
+		ISevPlatformHostBackend backend = SevPlatformHostBackend.Current;
+		if (backend == null)
+		{
+			return Retryable;
+		}
 		ImvsSdkDefine.IMVS_SUBSCRIBE_INFO info =
 			Marshal.PtrToStructure<ImvsSdkDefine.IMVS_SUBSCRIBE_INFO>(pstSubscribeInfo);
-		ResultSubscriptions.Add(info);
-		return Ok;
+		return backend.SetResultSubscription(ToSubscribeModel(info), false) ? Ok : ParamNotExist;
 	}
 
+	/// <summary>撤销结果订阅（原厂 <c>IMVS_UnSubscribeResultEx</c>）。</summary>
 	internal static int UnsubscribeResult(IntPtr pstSubscribeInfo)
 	{
 		if (pstSubscribeInfo == IntPtr.Zero)
 		{
 			return ParamNotExist;
 		}
+		ISevPlatformHostBackend backend = SevPlatformHostBackend.Current;
+		if (backend == null)
+		{
+			return Retryable;
+		}
 		ImvsSdkDefine.IMVS_SUBSCRIBE_INFO info =
 			Marshal.PtrToStructure<ImvsSdkDefine.IMVS_SUBSCRIBE_INFO>(pstSubscribeInfo);
-		if (info.strSubInput != null && info.strPubOutput != null)
-		{
-			ResultSubscriptions.RemoveAll(x => x.nSubModuleID == info.nSubModuleID
-				&& x.nPubModuleID == info.nPubModuleID);
-		}
-		return Ok;
+		return backend.SetResultSubscription(ToSubscribeModel(info), true) ? Ok : ParamNotExist;
 	}
 
 	/// <summary>
@@ -1697,18 +1802,12 @@ internal static class SevPlatformHost
 	/// </summary>
 	internal static int DeleteIoSubscribedByParams(uint moduleId, string ioName)
 	{
-		lock (ResultSubscriptions)
+		ISevPlatformHostBackend backend = SevPlatformHostBackend.Current;
+		if (backend == null)
 		{
-			int removed = ResultSubscriptions.RemoveAll(x =>
-				x.nSubModuleID == moduleId
-				&& (string.IsNullOrEmpty(ioName)
-					|| StringUtil.UTF8GetString(x.strSubInput) == ioName));
-			if (removed == 0)
-			{
-				return ParamNotExist;
-			}
+			return Retryable;
 		}
-		return Ok;
+		return backend.DeleteIoSubscribedByParams(moduleId, ioName) ? Ok : ParamNotExist;
 	}
 
 	internal static int GetBinaryLength(uint moduleId, ref ImvsSdkDefine.IMVS_GET_BINARY_LENGTH_INFO info)

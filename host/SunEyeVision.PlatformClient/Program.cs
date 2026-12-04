@@ -71,6 +71,10 @@ internal static class Program
 		{
 			return RunMakeSolution(client, args.Length > 3 ? args[3] : null);
 		}
+		if (args.Length > 0 && args[0] == "roundtrip")
+		{
+			return RunRoundTrip(client, args.Length > 3 ? args[3] : null, args.Length > 4 ? args[4] : null);
+		}
 		List<string> pushes = new List<string>();
 		client.Pushed += response => pushes.Add(response.Response ?? "<null>");
 
@@ -654,6 +658,37 @@ o-such-file.solution" });
 			Check(!string.IsNullOrEmpty(inputPort)
 				&& backend.SetModuleInputValues(binarizationId, inputPort, new object[] { 96 }),
 				"SetModuleInputValues(" + inputPort + ") 成功");
+
+			// 连接边与订阅表都由服务端维护：这里逐条验证转发链路（客户端不再留本地副本）。
+			Check(backend.ConnectModules(sourceId, binarizationId), "ConnectModules 成功");
+			System.Collections.Generic.IList<(uint PreModuleId, uint NextModuleId)> edges =
+				backend.GetModuleConnects(new[] { sourceId, binarizationId });
+			Check(edges != null && edges.Any(e => e.PreModuleId == sourceId && e.NextModuleId == binarizationId),
+				"GetModuleConnects 命中边 " + sourceId + "->" + binarizationId);
+			string outputPort = null;
+			foreach (SevModuleIoPort port in backend.GetModuleIoPorts(sourceId, 2) ?? new System.Collections.Generic.List<SevModuleIoPort>())
+			{
+				if (!port.IsCombination)
+				{
+					outputPort = port.Name;
+					break;
+				}
+			}
+			Check(!string.IsNullOrEmpty(outputPort) && !string.IsNullOrEmpty(inputPort), "取到源输出/目标输入叶子端口 "
+				+ outputPort + "/" + inputPort);
+			Check(backend.SetResultSubscription(new SevResultSubscribe
+			{
+				SubModuleId = binarizationId,
+				SubInput = inputPort,
+				PubModuleId = sourceId,
+				PubOutput = outputPort
+			}, false), "SetResultSubscription 成功");
+			System.Collections.Generic.IList<SevResultSubscribe> subscriptions =
+				backend.GetResultSubscriptions(new[] { binarizationId });
+			Check(subscriptions != null && subscriptions.Any(s => s.SubInput == inputPort && s.PubModuleId == sourceId),
+				"GetResultSubscriptions 命中 " + binarizationId + "[" + inputPort + "]");
+			Check(backend.DeleteIoSubscribedByParams(binarizationId, inputPort), "DeleteIoSubscribedByParams 成功");
+			Check(backend.DisconnectModules(sourceId, binarizationId), "DisconnectModules 成功");
 			byte[] pixels = new byte[64 * 64];
 			bool pixelOk;
 			try
@@ -923,8 +958,33 @@ o-such-file.solution" });
 		return _failed == 0 ? 0 : 2;
 	}
 
-	private static JsonElement Send(PlatformClient client, string command, object body)
+	/// <summary>持久化往返：加载方案 → 原图另存到新路径，供外部比对连接是否被还原后再次写出。</summary>
+	private static int RunRoundTrip(PlatformClient client, string input, string output)
 	{
+		if (string.IsNullOrWhiteSpace(input) || string.IsNullOrWhiteSpace(output))
+		{
+			Console.WriteLine("用法：roundtrip <host> <port> <输入方案> <输出方案>");
+			return 2;
+		}
+		PlatformResponse load = client.Send("LoadSolution", new { path = input }, 120000);
+		Check(load.Error == 0, "加载方案 " + input + " error=" + load.Error + " " + load.Message);
+		// 订阅表由服务端维护：加载完成后按 1..64 号段查询，确认还原出来的连线已登记为订阅。
+		uint[] probeIds = new uint[64];
+		for (int i = 0; i < probeIds.Length; i++)
+		{
+			probeIds[i] = (uint)(i + 1);
+		}
+		System.Collections.Generic.IList<SevResultSubscribe> subscriptions =
+			new RemotePlatformBackend(client).GetResultSubscriptions(probeIds);
+		Check(subscriptions != null && subscriptions.Count > 0,
+			"订阅表条数=" + (subscriptions?.Count ?? -1));
+		PlatformResponse save = client.Send("SaveSolution", new { path = output }, 120000);
+		Check(save.Error == 0, "另存方案 " + output + " error=" + save.Error + " " + save.Message);
+		Console.WriteLine(_failed == 0 ? "ALL PASS" : "FAILED=" + _failed);
+		return _failed == 0 ? 0 : 2;
+	}
+
+	private static JsonElement Send(PlatformClient client, string command, object body)	{
 		PlatformResponse response = client.Send(command, body);
 		if (response.Error != 0)
 		{

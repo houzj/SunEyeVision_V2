@@ -1509,9 +1509,8 @@ internal static class NativeMethods
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
 	public static int IMVS_GetMultiModuleSubscribe(IntPtr handle, ref ImvsSdkDefine.IMVS_MODULE_ID_LIST pastModuleId, ref IntPtr pstModuSubInfoList)
 	{
-		// 订阅查询：当前对象图没有订阅关系，返回空表（真实结果）。
-		pstModuSubInfoList = IntPtr.Zero;
-		return SevPlatformHost.Ok;
+		// 原厂订阅表在平台服务端；这里向服务端查询后按同一结构体回填。
+		return SevPlatformHost.GetMultiModuleSubscribe(ref pastModuleId, ref pstModuSubInfoList);
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
@@ -1630,7 +1629,7 @@ internal static class NativeMethods
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
 	public static int IMVS_QueryIOBeSubscribed(IntPtr handle, uint nModuleId, [MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "SunEyeVision.PlatformSDKCS.UTF8Marshaler")] string strIOName, ImvsSdkDefine.IMVS_IO_BE_SUBSCRIBED_TYPE eIsIoBeSubscribed, ref IntPtr pstIOSubInfoList)
 	{
-		return SevPlatformHost.QueryIoBeSubscribed(nModuleId, pstIOSubInfoList);
+		return SevPlatformHost.QueryIoBeSubscribed(nModuleId, strIOName, pstIOSubInfoList);
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。

@@ -884,6 +884,250 @@ public sealed class SevCorePlatformBackend : ISevPlatformHostBackend
 		return true;
 	}
 
+	/// <summary>
+	/// 结果订阅表（原厂由平台服务端维护）。键 = 订阅方模块 ID + 输入端口名。
+	/// 客户端连线时经 <c>IMVS_SubscribeResultEx</c> 登记到这里，加载方案后客户端再经
+	/// <c>IMVS_GetMultiModuleSubscribe</c> 按需取回并还原 RelateIO。
+	/// </summary>
+	private static readonly Dictionary<string, SevResultSubscribe> ResultSubscriptions =
+		new Dictionary<string, SevResultSubscribe>();
+
+	private static string SubscribeKey(uint subModuleId, string subInput)
+	{
+		return subModuleId.ToString() + "|" + (subInput ?? string.Empty);
+	}
+
+	/// <summary>清空订阅表（加载/关闭方案时调用，避免上一次次方案的订阅残留）。</summary>
+	internal static void ResetResultSubscriptions()
+	{
+		lock (ResultSubscriptions)
+		{
+			ResultSubscriptions.Clear();
+		}
+	}
+
+	/// <summary>模块连接边（原厂由平台服务端维护：前置模块 → 后继模块）。</summary>
+	private static readonly List<(uint PreModuleId, uint NextModuleId)> ModuleEdges =
+		new List<(uint PreModuleId, uint NextModuleId)>();
+
+	/// <summary>清空连接边（加载/关闭方案时调用）。</summary>
+	internal static void ResetModuleEdges()
+	{
+		lock (ModuleEdges)
+		{
+			ModuleEdges.Clear();
+		}
+	}
+
+	/// <summary>登记模块连接边（原厂 IMVS_ConnectOneModule）。</summary>
+	public bool ConnectModules(uint preModuleId, uint nextModuleId)
+	{
+		if (preModuleId == 0u || nextModuleId == 0u)
+		{
+			return false;
+		}
+		lock (ModuleEdges)
+		{
+			if (!ModuleEdges.Contains((preModuleId, nextModuleId)))
+			{
+				ModuleEdges.Add((preModuleId, nextModuleId));
+			}
+		}
+		return true;
+	}
+
+	/// <summary>撤销模块连接边（原厂 IMVS_DisConnectOneModule）。</summary>
+	public bool DisconnectModules(uint preModuleId, uint nextModuleId)
+	{
+		lock (ModuleEdges)
+		{
+			return ModuleEdges.Remove((preModuleId, nextModuleId));
+		}
+	}
+
+	/// <summary>查询模块连接边（原厂 IMVS_GetMultiModuleConnect）。</summary>
+	public IList<(uint PreModuleId, uint NextModuleId)> GetModuleConnects(uint[] moduleIds)
+	{
+		SevSolution solution = SevSolution.Instance;
+		if (solution?.AllModules == null || moduleIds == null)
+		{
+			return null;
+		}
+		HashSet<uint> scope = new HashSet<uint>(moduleIds);
+		List<(uint PreModuleId, uint NextModuleId)> matched = new List<(uint, uint)>();
+		lock (ModuleEdges)
+		{
+			foreach ((uint pre, uint next) in ModuleEdges)
+			{
+				if ((!scope.Contains(pre) && !scope.Contains(next))
+					|| !solution.AllModules.ContainsKey(pre) || !solution.AllModules.ContainsKey(next))
+				{
+					continue;
+				}
+				matched.Add((pre, next));
+			}
+		}
+		return matched;
+	}
+
+	/// <summary>登记/撤销结果订阅（原厂 IMVS_SubscribeResultEx / IMVS_UnSubscribeResultEx）。</summary>
+	public bool SetResultSubscription(SevResultSubscribe subscription, bool delete)
+	{
+		SevSolution solution = SevSolution.Instance;
+		if (subscription == null || solution?.AllModules == null || subscription.SubModuleId == 0u
+			|| string.IsNullOrEmpty(subscription.SubInput))
+		{
+			return false;
+		}
+		string key = SubscribeKey(subscription.SubModuleId, subscription.SubInput);
+		lock (ResultSubscriptions)
+		{
+			if (delete)
+			{
+				if (!ResultSubscriptions.Remove(key))
+				{
+					return false;
+				}
+				FindPort(subscription.SubModuleId, subscription.SubInput, isInput: true)?.InitRelateIO(null);
+				return true;
+			}
+			// 发布方可能是常量/触发等不在对象图里的来源（原厂 nIsPubConstant / 990000），
+			// 这种只登记订阅关系，端口关联由客户端按同一规则自行还原。
+			SevIO pubIo = subscription.IsPubConstant == 0u
+				? FindPort(subscription.PubModuleId, subscription.PubOutput, isInput: false)
+				: null;
+			ResultSubscriptions[key] = subscription;
+			if (pubIo != null)
+			{
+				ApplyPortRelation(FindPort(subscription.SubModuleId, subscription.SubInput, isInput: true), pubIo);
+			}
+		}
+		return true;
+	}
+
+	/// <summary>查询结果订阅（原厂 IMVS_GetMultiModuleSubscribe）。</summary>
+	public IList<SevResultSubscribe> GetResultSubscriptions(uint[] moduleIds)
+	{
+		SevSolution solution = SevSolution.Instance;
+		if (solution?.AllModules == null || moduleIds == null)
+		{
+			return null;
+		}
+		HashSet<uint> scope = new HashSet<uint>(moduleIds);
+		List<SevResultSubscribe> matched = new List<SevResultSubscribe>();
+		lock (ResultSubscriptions)
+		{
+			foreach (SevResultSubscribe item in ResultSubscriptions.Values)
+			{
+				if (!scope.Contains(item.SubModuleId) && !scope.Contains(item.PubModuleId))
+				{
+					continue;
+				}
+				// 方案已换、模块已删的残留项不再返回。
+				if (!solution.AllModules.ContainsKey(item.SubModuleId))
+				{
+					continue;
+				}
+				matched.Add(item);
+			}
+		}
+		return matched;
+	}
+
+	/// <summary>删除某模块输入端口上的订阅（原厂 IMVS_DeleteIOBeSubscribedByParams）。</summary>
+	public bool DeleteIoSubscribedByParams(uint moduleId, string ioName)
+	{
+		List<string> removed = new List<string>();
+		lock (ResultSubscriptions)
+		{
+			foreach (KeyValuePair<string, SevResultSubscribe> pair in ResultSubscriptions)
+			{
+				if (pair.Value.SubModuleId != moduleId)
+				{
+					continue;
+				}
+				if (!string.IsNullOrEmpty(ioName) && pair.Value.SubInput != ioName)
+				{
+					continue;
+				}
+				removed.Add(pair.Key);
+			}
+			foreach (string key in removed)
+			{
+				ResultSubscriptions.Remove(key);
+			}
+		}
+		if (removed.Count == 0)
+		{
+			return false;
+		}
+		if (string.IsNullOrEmpty(ioName))
+		{
+			foreach (SevIO input in FindPorts(moduleId, isInput: true))
+			{
+				input.InitRelateIO(null);
+			}
+		}
+		else
+		{
+			FindPort(moduleId, ioName, isInput: true)?.InitRelateIO(null);
+		}
+		return true;
+	}
+
+	/// <summary>
+	/// 按原厂 Subscribe 语义建立端口关联：叶子对叶子直接关联；组合端口按同序子端口逐个关联
+	/// （<c>SevModule.Subscribe</c> 的组合分支就是这么做的）。返回 true 表示至少有一个叶子建立了关联。
+	/// </summary>
+	public static bool ApplyPortRelation(SevIO input, SevIO output)
+	{
+		if (input == null)
+		{
+			return false;
+		}
+		if (input.IsLeafNode)
+		{
+			input.InitRelateIO(output != null && output.IsLeafNode ? output : null);
+			return input.RelateIO != null;
+		}
+		if (output == null || input.Childs == null || output.Childs == null
+			|| input.Childs.Count != output.Childs.Count)
+		{
+			return false;
+		}
+		bool any = false;
+		for (int i = 0; i < input.Childs.Count; i++)
+		{
+			any |= ApplyPortRelation(input.Childs[i], output.Childs[i]);
+		}
+		return any;
+	}
+
+	/// <summary>按模块 ID + 端口名找叶子端口（端口名是叶子名，与订阅表一致）。</summary>
+	private static SevIO FindPort(uint moduleId, string portName, bool isInput)
+	{
+		SevSolution solution = SevSolution.Instance;
+		if (solution?.AllModules == null || string.IsNullOrEmpty(portName)
+			|| !solution.AllModules.TryGetValue(moduleId, out SevModule module))
+		{
+			return null;
+		}
+		SevIOCollection ports = isInput ? module.Inputs : module.Outputs;
+		return ports?.GetLeafIO(portName);
+	}
+
+	/// <summary>取模块某侧的全部叶子端口。</summary>
+	private static IEnumerable<SevIO> FindPorts(uint moduleId, bool isInput)
+	{
+		SevSolution solution = SevSolution.Instance;
+		if (solution?.AllModules == null || !solution.AllModules.TryGetValue(moduleId, out SevModule module))
+		{
+			return Array.Empty<SevIO>();
+		}
+		SevIOCollection ports = isInput ? module.Inputs : module.Outputs;
+		return ports == null ? Array.Empty<SevIO>() : ports.GetAllLeafIO();
+	}
+
 	public bool TryFillExecutableProcessList(IntPtr buffer)
 	{
 		SevSolution solution = SevSolution.Instance;

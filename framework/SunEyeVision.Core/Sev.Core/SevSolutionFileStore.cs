@@ -169,6 +169,9 @@ internal static class SevSolutionFileStore
 			return false;
 		}
 		ClearGraph(solution);
+		// 订阅表随方案走：换方案时先清空，再由 RestoreConnections 重建，避免上一次次方案的订阅残留。
+		SevCorePlatformBackend.ResetResultSubscriptions();
+		SevCorePlatformBackend.ResetModuleEdges();
 		foreach (ModuleNode node in file.Procedures)
 		{
 			ImvsSdkDefine.IMVS_PROCESS_INFO info = new ImvsSdkDefine.IMVS_PROCESS_INFO
@@ -219,6 +222,8 @@ internal static class SevSolutionFileStore
 	private static List<ConnectionNode> CaptureConnections(IEnumerable<SevModule> modules)
 	{
 		List<ConnectionNode> list = new List<ConnectionNode>();
+		int scanned = 0;
+		int leafCount = 0;
 		// 传进来的是根流程（或子集根），连接在流程下的模块上，必须递归展开。
 		foreach (SevModule module in ExpandModules(modules))
 		{
@@ -226,16 +231,17 @@ internal static class SevSolutionFileStore
 			{
 				continue;
 			}
-			int leafCount = module.Inputs.GetAllLeafIO().Count;
+			scanned++;
 			// 连接落在输入端：Connect 用 input.InitRelateIO(output) 建立，input.RelateIO 指向源端口。
 			foreach (SevIO input in module.Inputs.GetAllLeafIO())
 			{
+				leafCount++;
 				SevIO source = input?.RelateIO;
 				if (source?.Root == null)
 				{
 					continue;
 				}
-				SunEyeVision.Log.LogHelper.Info($"[连接采集] {source.Root.ID}[{source.Name}] -> {module.ID}[{input.Name}] 叶子={leafCount}");
+				SunEyeVision.Log.LogHelper.Info($"[连接采集] {source.Root.ID}[{source.Name}] -> {module.ID}[{input.Name}]");
 				list.Add(new ConnectionNode
 				{
 					SrcModuleId = source.Root.ID,
@@ -245,7 +251,7 @@ internal static class SevSolutionFileStore
 				});
 			}
 		}
-		SunEyeVision.Log.LogHelper.Info($"[连接采集] 命中={list.Count}");
+		SunEyeVision.Log.LogHelper.Info($"[连接采集] 模块={scanned} 输入叶子={leafCount} 命中={list.Count}");
 		return list;
 	}
 
@@ -288,14 +294,27 @@ internal static class SevSolutionFileStore
 			{
 				continue;
 			}
-			SevIO srcIo = src.Outputs?[connection.SrcPort];
-			SevIO dstIo = dst.Inputs?[connection.DstPort];
+			SevIO srcIo = src.Outputs?.GetLeafIO(connection.SrcPort);
+			SevIO dstIo = dst.Inputs?.GetLeafIO(connection.DstPort);
 			if (srcIo == null || dstIo == null)
 			{
 				SunEyeVision.Log.LogHelper.Error($"恢复连接失败：{connection.SrcModuleId}[{connection.SrcPort}] -> {connection.DstModuleId}[{connection.DstPort}]");
 				continue;
 			}
-			dstIo.RelateIO = srcIo;
+			if (!SevCorePlatformBackend.ApplyPortRelation(dstIo, srcIo))
+			{
+				SunEyeVision.Log.LogHelper.Error($"恢复连接未建立：{connection.SrcModuleId}[{connection.SrcPort}] -> {connection.DstModuleId}[{connection.DstPort}]");
+				continue;
+			}
+			// 订阅表同样要随方案重建：客户端加载后靠 IMVS_GetMultiModuleSubscribe 惰性还原 RelateIO，
+			// 只设内存关联而不登记订阅，重开方案后客户端仍拿不到连线。
+			SevPlatformHostBackend.Current?.SetResultSubscription(new SevResultSubscribe
+			{
+				SubModuleId = connection.DstModuleId,
+				SubInput = connection.DstPort,
+				PubModuleId = connection.SrcModuleId,
+				PubOutput = connection.SrcPort
+			}, false);
 			restored++;
 		}
 		SunEyeVision.Log.LogHelper.Info($"恢复连接：{restored}/{connections.Count}");

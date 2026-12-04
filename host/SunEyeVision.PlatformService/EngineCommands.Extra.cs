@@ -47,6 +47,15 @@ internal static partial class EngineCommands
 		server.Register("GetProcedureReentrant", GetProcedureReentrant);
 		server.Register("QuerySubContainIo", QuerySubContainIo);
 		server.Register("GetFirstLayerModule", GetFirstLayerModule);
+		// 结果订阅表（原厂由平台服务端维护）：登记/撤销/查询/按端口删除。
+		server.Register("SubscribeResult", SubscribeResult);
+		server.Register("UnsubscribeResult", UnsubscribeResult);
+		server.Register("GetSubscribeResult", GetSubscribeResult);
+		server.Register("DeleteIoSubscribed", DeleteIoSubscribed);
+		// 模块连接边（原厂 IMVS_ConnectOneModule / IMVS_DisConnectOneModule / IMVS_GetMultiModuleConnect）。
+		server.Register("ConnectModules", ConnectModules);
+		server.Register("DisconnectModules", DisconnectModules);
+		server.Register("GetModuleConnects", GetModuleConnects);
 	}
 
 	/// <summary>批量建流程（原厂 AddProcedureList）。body{procedures:[{procedureName}]}。</summary>
@@ -820,5 +829,239 @@ internal static partial class EngineCommands
 		}
 	}
 
+	/// <summary>登记结果订阅（原厂 IMVS_SubscribeResultEx）。body{subModuleId,subInput,pubModuleId,pubOutput,...}</summary>
+	private static PlatformResponse SubscribeResult(PlatformRequest request)
+	{
+		return ApplyResultSubscription(request, delete: false);
+	}
+
+	/// <summary>撤销结果订阅（原厂 IMVS_UnSubscribeResultEx）。body 同 SubscribeResult。</summary>
+	private static PlatformResponse UnsubscribeResult(PlatformRequest request)
+	{
+		return ApplyResultSubscription(request, delete: true);
+	}
+
+	private static PlatformResponse ApplyResultSubscription(PlatformRequest request, bool delete)
+	{
+		uint subModuleId = ReadUInt(request.Body, "subModuleId");
+		string subInput = ReadString(request.Body, "subInput");
+		if (subModuleId == 0u || string.IsNullOrWhiteSpace(subInput))
+		{
+			return Error(PlatformCommand.ParamInvalid, "subModuleId 与 subInput 不能为空");
+		}
+		try
+		{
+			EngineHost.Initialize();
+			SevResultSubscribe subscription = new SevResultSubscribe
+			{
+				SubModuleId = subModuleId,
+				SubInput = subInput,
+				PubModuleId = ReadUInt(request.Body, "pubModuleId"),
+				PubOutput = ReadString(request.Body, "pubOutput"),
+				IsPubConstant = ReadUInt(request.Body, "isPubConstant"),
+				IndexModuleId = ReadUInt(request.Body, "indexModuleId"),
+				Index = ReadString(request.Body, "index"),
+				IsIndexConstant = ReadUInt(request.Body, "isIndexConstant")
+			};
+			ISevPlatformHostBackend backend = SevPlatformHostBackend.Current;
+			if (backend == null)
+			{
+				return Error(PlatformCommand.NotSupported, "平台后端未注册");
+			}
+			if (!backend.SetResultSubscription(subscription, delete))
+			{
+				return Error(PlatformCommand.NotSupported,
+					delete ? "订阅不存在：" + subModuleId + "[" + subInput + "]" : "订阅登记失败");
+			}
+			return new PlatformResponse
+			{
+				Body = JsonSerializer.SerializeToElement(new
+				{
+					subModuleId,
+					subInput,
+					pubModuleId = subscription.PubModuleId,
+					pubOutput = subscription.PubOutput,
+					deleted = delete
+				})
+			};
+		}
+		catch (Exception ex)
+		{
+			return Error(PlatformCommand.NotSupported, "订阅处理异常：" + ex.Message);
+		}
+	}
+
+	/// <summary>查询结果订阅（原厂 IMVS_GetMultiModuleSubscribe）。body{moduleIds:[...]}</summary>
+	private static PlatformResponse GetSubscribeResult(PlatformRequest request)
+	{
+		if (!request.Body.HasValue
+			|| !request.Body.Value.TryGetProperty("moduleIds", out JsonElement items)
+			|| items.ValueKind != JsonValueKind.Array)
+		{
+			return Error(PlatformCommand.ParamInvalid, "moduleIds 不能为空");
+		}
+		List<uint> ids = new List<uint>();
+		foreach (JsonElement item in items.EnumerateArray())
+		{
+			if (item.TryGetUInt32(out uint id) && id != 0u)
+			{
+				ids.Add(id);
+			}
+		}
+		try
+		{
+			EngineHost.Initialize();
+			ISevPlatformHostBackend backend = SevPlatformHostBackend.Current;
+			if (backend == null)
+			{
+				return Error(PlatformCommand.NotSupported, "平台后端未注册");
+			}
+			IList<SevResultSubscribe> subscriptions = backend.GetResultSubscriptions(ids.ToArray());
+			if (subscriptions == null)
+			{
+				return Error(PlatformCommand.NotSupported, "对象图不可用");
+			}
+			List<object> payload = new List<object>(subscriptions.Count);
+			foreach (SevResultSubscribe item in subscriptions)
+			{
+				payload.Add(new
+				{
+					subModuleId = item.SubModuleId,
+					subInput = item.SubInput,
+					pubModuleId = item.PubModuleId,
+					pubOutput = item.PubOutput,
+					isPubConstant = item.IsPubConstant,
+					indexModuleId = item.IndexModuleId,
+					index = item.Index,
+					isIndexConstant = item.IsIndexConstant
+				});
+			}
+			return new PlatformResponse
+			{
+				Body = JsonSerializer.SerializeToElement(new { subscriptions = payload })
+			};
+		}
+		catch (Exception ex)
+		{
+			return Error(PlatformCommand.NotSupported, "订阅查询异常：" + ex.Message);
+		}
+	}
+
+	/// <summary>登记模块连接边（原厂 IMVS_ConnectOneModule）。body{preModuleId,nextModuleId}</summary>
+	private static PlatformResponse ConnectModules(PlatformRequest request)
+	{
+		return ApplyModuleEdge(request, connect: true);
+	}
+
+	/// <summary>撤销模块连接边（原厂 IMVS_DisConnectOneModule）。body 同 ConnectModules。</summary>
+	private static PlatformResponse DisconnectModules(PlatformRequest request)
+	{
+		return ApplyModuleEdge(request, connect: false);
+	}
+
+	private static PlatformResponse ApplyModuleEdge(PlatformRequest request, bool connect)
+	{
+		uint preModuleId = ReadUInt(request.Body, "preModuleId");
+		uint nextModuleId = ReadUInt(request.Body, "nextModuleId");
+		if (preModuleId == 0u || nextModuleId == 0u)
+		{
+			return Error(PlatformCommand.ParamInvalid, "preModuleId 与 nextModuleId 不能为空");
+		}
+		try
+		{
+			EngineHost.Initialize();
+			ISevPlatformHostBackend backend = SevPlatformHostBackend.Current;
+			if (backend == null)
+			{
+				return Error(PlatformCommand.NotSupported, "平台后端未注册");
+			}
+			bool ok = connect
+				? backend.ConnectModules(preModuleId, nextModuleId)
+				: backend.DisconnectModules(preModuleId, nextModuleId);
+			return new PlatformResponse
+			{
+				Body = JsonSerializer.SerializeToElement(new { preModuleId, nextModuleId, connected = connect, ok })
+			};
+		}
+		catch (Exception ex)
+		{
+			return Error(PlatformCommand.NotSupported, "连接边处理异常：" + ex.Message);
+		}
+	}
+
+	/// <summary>查询模块连接边（原厂 IMVS_GetMultiModuleConnect）。body{moduleIds:[...]}</summary>
+	private static PlatformResponse GetModuleConnects(PlatformRequest request)
+	{
+		if (!request.Body.HasValue
+			|| !request.Body.Value.TryGetProperty("moduleIds", out JsonElement items)
+			|| items.ValueKind != JsonValueKind.Array)
+		{
+			return Error(PlatformCommand.ParamInvalid, "moduleIds 不能为空");
+		}
+		List<uint> ids = new List<uint>();
+		foreach (JsonElement item in items.EnumerateArray())
+		{
+			if (item.TryGetUInt32(out uint id) && id != 0u)
+			{
+				ids.Add(id);
+			}
+		}
+		try
+		{
+			EngineHost.Initialize();
+			ISevPlatformHostBackend backend = SevPlatformHostBackend.Current;
+			if (backend == null)
+			{
+				return Error(PlatformCommand.NotSupported, "平台后端未注册");
+			}
+			IList<(uint PreModuleId, uint NextModuleId)> edges = backend.GetModuleConnects(ids.ToArray());
+			if (edges == null)
+			{
+				return Error(PlatformCommand.NotSupported, "对象图不可用");
+			}
+			List<object> payload = new List<object>(edges.Count);
+			foreach ((uint pre, uint next) in edges)
+			{
+				payload.Add(new { preModuleId = pre, nextModuleId = next });
+			}
+			return new PlatformResponse
+			{
+				Body = JsonSerializer.SerializeToElement(new { edges = payload })
+			};
+		}
+		catch (Exception ex)
+		{
+			return Error(PlatformCommand.NotSupported, "连接边查询异常：" + ex.Message);
+		}
+	}
+
+	/// <summary>按端口删除订阅（原厂 IMVS_DeleteIOBeSubscribedByParams）。body{moduleId,ioName}</summary>
+	private static PlatformResponse DeleteIoSubscribed(PlatformRequest request)
+	{
+		uint moduleId = ReadUInt(request.Body, "moduleId");
+		string ioName = ReadString(request.Body, "ioName");
+		if (moduleId == 0u)
+		{
+			return Error(PlatformCommand.ParamInvalid, "moduleId 不能为空");
+		}
+		try
+		{
+			EngineHost.Initialize();
+			ISevPlatformHostBackend backend = SevPlatformHostBackend.Current;
+			if (backend == null)
+			{
+				return Error(PlatformCommand.NotSupported, "平台后端未注册");
+			}
+			bool ok = backend.DeleteIoSubscribedByParams(moduleId, ioName);
+			return new PlatformResponse
+			{
+				Body = JsonSerializer.SerializeToElement(new { moduleId, ioName, deleted = ok })
+			};
+		}
+		catch (Exception ex)
+		{
+			return Error(PlatformCommand.NotSupported, "删除订阅异常：" + ex.Message);
+		}
+	}
 
 }

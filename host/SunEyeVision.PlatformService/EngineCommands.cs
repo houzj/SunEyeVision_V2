@@ -279,7 +279,11 @@ internal static partial class EngineCommands
 				return Error(PlatformCommand.NotSupported,
 					"端口不存在：" + (output == null ? srcPort : dstPort) + " | " + diag);
 			}
-			input.InitRelateIO(output);
+			if (!SevCorePlatformBackend.ApplyPortRelation(input, output))
+			{
+				return Error(PlatformCommand.NotSupported,
+					"端口不能关联（类型或子端口数量不一致）：" + srcPort + " -> " + dstPort);
+			}
 			return new PlatformResponse
 			{
 				Body = JsonSerializer.SerializeToElement(new { srcModuleId, srcPortName = srcPort, dstModuleId, dstPortName = dstPort })

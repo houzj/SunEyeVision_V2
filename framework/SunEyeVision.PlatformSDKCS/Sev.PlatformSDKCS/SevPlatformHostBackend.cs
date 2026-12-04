@@ -30,6 +30,40 @@ public sealed class SevModuleIoPort
 }
 
 /// <summary>
+/// 一条结果订阅关系（原厂 <c>IMVS_SUBSCRIBE_INFO</c> 的托管镜像）。
+///
+/// 原厂由平台服务端维护该表：客户端连线时经 <c>IMVS_SubscribeResultEx</c> 登记，
+/// 加载方案后经 <c>IMVS_GetMultiModuleSubscribe</c> 惰性取回并还原 <c>RelateIO</c>。
+/// 托管侧跨进程传参用字符串字段，服务端再转成定长字节结构。
+/// </summary>
+public sealed class SevResultSubscribe
+{
+	/// <summary>订阅方模块 ID（输入侧）。</summary>
+	public uint SubModuleId { get; set; }
+
+	/// <summary>订阅方输入端口名。</summary>
+	public string SubInput { get; set; }
+
+	/// <summary>发布方模块 ID（输出侧）。</summary>
+	public uint PubModuleId { get; set; }
+
+	/// <summary>发布方输出端口名。</summary>
+	public string PubOutput { get; set; }
+
+	/// <summary>发布方是否常量（原厂 nIsPubConstant）。</summary>
+	public uint IsPubConstant { get; set; }
+
+	/// <summary>索引模块 ID（原厂 nIndexModuleID）。</summary>
+	public uint IndexModuleId { get; set; }
+
+	/// <summary>索引端口名（原厂 strIndex）。</summary>
+	public string Index { get; set; }
+
+	/// <summary>索引是否常量（原厂 nIsIndexConstant）。</summary>
+	public uint IsIndexConstant { get; set; }
+}
+
+/// <summary>
 /// 平台查询的托管后端。
 ///
 /// <see cref="NativeMethods"/> 是平台 seam（原厂原生 SDK 的位置），它不认识上层的对象图；
@@ -230,6 +264,33 @@ public interface ISevPlatformHostBackend
 
 	/// <summary>清空流程的自定义输出订阅（原厂 <c>IMVS_ClearCustomOutputInfo</c>）。</summary>
 	bool TryClearCustomOutputs(uint processId);
+
+	/// <summary>
+	/// 登记/撤销结果订阅（原厂 <c>IMVS_SubscribeResultEx</c> / <c>IMVS_UnSubscribeResultEx</c>）。
+	/// 订阅表由平台服务端维护并在服务端对象图上建立端口关联；客户端不留本地副本。
+	/// </summary>
+	bool SetResultSubscription(SevResultSubscribe subscription, bool delete);
+
+	/// <summary>
+	/// 查询结果订阅（原厂 <c>IMVS_GetMultiModuleSubscribe</c>）：返回与给定模块集合相关（订阅方或发布方）的订阅；
+	/// 返回 null 表示服务端不可用。
+	/// </summary>
+	IList<SevResultSubscribe> GetResultSubscriptions(uint[] moduleIds);
+
+	/// <summary>删除某模块输入端口上的订阅（原厂 <c>IMVS_DeleteIOBeSubscribedByParams</c>）；名字为空表示该模块全部输入端口。</summary>
+	bool DeleteIoSubscribedByParams(uint moduleId, string ioName);
+
+	/// <summary>登记模块连接边（原厂 <c>IMVS_ConnectOneModule</c>）；连接图由平台服务端维护。</summary>
+	bool ConnectModules(uint preModuleId, uint nextModuleId);
+
+	/// <summary>撤销模块连接边（原厂 <c>IMVS_DisConnectOneModule</c>）。</summary>
+	bool DisconnectModules(uint preModuleId, uint nextModuleId);
+
+	/// <summary>
+	/// 查询模块连接边（原厂 <c>IMVS_GetMultiModuleConnect</c>）：返回与给定模块集合相关（前置或后继）的边；
+	/// 返回 null 表示服务端不可用。
+	/// </summary>
+	IList<(uint PreModuleId, uint NextModuleId)> GetModuleConnects(uint[] moduleIds);
 
 	/// <summary>填充对象的第一层节点树（IMVS_NODE_TREE_INFO）。</summary>
 	bool TryFillFirstLayerTree(uint objectId, uint objectType, IntPtr buffer);

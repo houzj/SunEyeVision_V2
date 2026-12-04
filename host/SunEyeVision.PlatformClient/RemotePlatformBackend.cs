@@ -490,7 +490,7 @@ public sealed class RemotePlatformBackend : ISevPlatformHostBackend
 		}
 		relateModuleId = ReadUInt(body, "relateModuleId");
 		relateModuleName = ReadString(body, "relateModuleName") ?? string.Empty;
-		return relateModuleId != 0u;
+		return true;
 	}
 
 	public bool TryAddModule(uint processId, string moduleName, out uint moduleId)
@@ -501,7 +501,7 @@ public sealed class RemotePlatformBackend : ISevPlatformHostBackend
 			return false;
 		}
 		moduleId = ReadUInt(body, "moduleId");
-		return moduleId != 0u;
+		return true;
 	}
 
 	public bool TryCreateModule(uint parentId, uint parentNodeType, string moduleName, string displayName, out uint moduleId, out string createdDisplayName)
@@ -525,7 +525,7 @@ public sealed class RemotePlatformBackend : ISevPlatformHostBackend
 		{
 			createdDisplayName = returnedName;
 		}
-		return moduleId != 0u;
+		return true;
 	}
 
 	public bool TryExportModulesToBytes(uint[] moduleIds, out byte[] payload)
@@ -549,7 +549,7 @@ public sealed class RemotePlatformBackend : ISevPlatformHostBackend
 		}
 		processId = ReadUInt(body, "procedureId");
 		processName = ReadString(body, "procedureName") ?? string.Empty;
-		return processId != 0u;
+		return true;
 	}
 
 	public bool TryImportGroupModule(uint processId, uint groupId, string path, out uint newGroupId, out string newGroupName)
@@ -562,7 +562,7 @@ public sealed class RemotePlatformBackend : ISevPlatformHostBackend
 		}
 		newGroupId = ReadUInt(body, "groupId");
 		newGroupName = ReadString(body, "groupName") ?? string.Empty;
-		return newGroupId != 0u;
+		return true;
 	}
 
 	public bool TryImportIndependentGroup(uint processId, string path, out uint newGroupId, out string newGroupName)
@@ -575,7 +575,7 @@ public sealed class RemotePlatformBackend : ISevPlatformHostBackend
 		}
 		newGroupId = ReadUInt(body, "groupId");
 		newGroupName = ReadString(body, "groupName") ?? string.Empty;
-		return newGroupId != 0u;
+		return true;
 	}
 
 	public bool TryImportModuleDataEx(uint parentId, string displayName, byte[] payload, out uint moduleId, out string moduleName, out uint moduleType, out uint processId)
@@ -597,7 +597,7 @@ public sealed class RemotePlatformBackend : ISevPlatformHostBackend
 		moduleName = ReadString(body, "moduleName") ?? string.Empty;
 		moduleType = ReadUInt(body, "moduleType");
 		processId = ReadUInt(body, "processId");
-		return moduleId != 0u;
+		return true;
 	}
 
 	public bool TrySetGroupIoReportMode(uint groupId, uint mode)

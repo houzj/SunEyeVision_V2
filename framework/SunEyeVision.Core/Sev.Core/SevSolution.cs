@@ -3059,7 +3059,17 @@ public class SevSolution : SevModuleSet, ISevSolution, IChildren, IZoomIndex, IS
 		bool isReportSilent = !(Ioc.Get<IUnRedoService>()?.IsInUnRedo() ?? false);
 		try
 		{
-			ServerSDKManager.serverSDKManager.mSolutionManager.SyncLoadSolution(path, password ?? "", isReportSilent);
+			// 原厂 SyncLoadSolution（发命令后 SyncWaitor 自旋等上报）只适用于无 UI 的 SDK 场景。
+			// 宿主里有 UI：自旋的线程等不到「必须由 UI 线程处理」的上报，会与 UI 线程互等（窗口未响应）。
+			// 因此宿主走非阻塞 LoadSolution，加载收尾由上报（19/1/769/20 或进程内后端上报）驱动。
+			if (CSevObjectBase.GetIsSDKMode())
+			{
+				ServerSDKManager.serverSDKManager.mSolutionManager.SyncLoadSolution(path, password ?? "", isReportSilent);
+			}
+			else
+			{
+				ServerSDKManager.serverSDKManager.mSolutionManager.LoadSolution(path, password ?? "");
+			}
 		}
 		catch (SevCoreException ex)
 		{

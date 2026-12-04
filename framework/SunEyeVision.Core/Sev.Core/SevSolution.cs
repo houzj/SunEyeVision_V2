@@ -27,7 +27,7 @@ using SunEyeVision.Controls.Interface;
 
 namespace SunEyeVision.Core;
 
-public class SevSolution : SevModuleSet, ISevSolution, IChildren, IZoomIndex, ISevRun
+public class SevSolution : SevModuleSet, ISevSolution, IChildren, IZoomIndex, ISevRun, ISevEngineGraph
 {
 	public enum ContinuousRunStatus
 	{
@@ -325,6 +325,76 @@ public class SevSolution : SevModuleSet, ISevSolution, IChildren, IZoomIndex, IS
 			instance.IsModified = false;
 		}
 	}
+
+	#region ISevEngineGraph —— 引擎侧访问契约（显式实现，不改变原公开面）
+
+	SevModule ISevEngineGraph.FindModule(uint moduleId)
+	{
+		return AllModules != null && AllModules.TryGetValue(moduleId, out SevModule module) ? module : null;
+	}
+
+	IReadOnlyList<SevModule> ISevEngineGraph.EnumerateModules()
+	{
+		return AllModules == null ? Array.Empty<SevModule>() : new List<SevModule>(AllModules.Values);
+	}
+
+	int ISevEngineGraph.ModuleCount => AllModules?.Count ?? 0;
+
+	IEnumerable<SevModule> ISevEngineGraph.RootModules => Modules;
+
+	string ISevEngineGraph.SolutionPath => this.SolutionPath;
+
+	bool ISevEngineGraph.IsModified => this.IsModified;
+
+	void ISevEngineGraph.MarkModified() => MarkModified();
+
+	void ISevEngineGraph.ClearModified() => ClearModified();
+
+	uint ISevEngineGraph.AllocateModuleId() => NextModuleId();
+
+	void ISevEngineGraph.NotifyProcedureImported(SevProcedure procedure, int errorCode) => NotifyProcedureImported(procedure, errorCode);
+
+	void ISevEngineGraph.NotifyGroupImported(SevModule group, int errorCode) => NotifyGroupImported(group, errorCode);
+
+	int ISevEngineGraph.MaxModuleCount => MaxModuleCount;
+
+	uint ISevEngineGraph.AutoSaveSolState
+	{
+		get => this.AutoSaveSolState;
+		set => this.AutoSaveSolState = value;
+	}
+
+	bool ISevEngineGraph.ProcedureReentrantEnable
+	{
+		get => this.ProcedureReentrantEnable;
+		set => this.ProcedureReentrantEnable = value;
+	}
+
+	uint ISevEngineGraph.ProcedureReentrantNum
+	{
+		get => this.ProcedureReentrantNum;
+		set => this.ProcedureReentrantNum = value;
+	}
+
+	bool ISevEngineGraph.ModuleResultBufferEnable
+	{
+		get => this.ModuleResultBufferEnable;
+		set => this.ModuleResultBufferEnable = value;
+	}
+
+	uint ISevEngineGraph.ModuleResultBufferNum
+	{
+		get => this.ModuleResultBufferNum;
+		set => this.ModuleResultBufferNum = value;
+	}
+
+	ImvsSdkDefine.IMVS_PROCEDURE_RUN_POLICY ISevEngineGraph.ProcedureRunPolicy
+	{
+		get => this.ProcedureRunPolicy;
+		set => this.ProcedureRunPolicy = value;
+	}
+
+	#endregion
 
 	/// <summary>
 	/// 全流程百分比

@@ -497,9 +497,10 @@ public sealed class RemotePlatformBackend : ISevPlatformHostBackend
 		return moduleId != 0u;
 	}
 
-	public bool TryCreateModule(uint parentId, uint parentNodeType, string moduleName, out uint moduleId)
+	public bool TryCreateModule(uint parentId, uint parentNodeType, string moduleName, out uint moduleId, out string displayName)
 	{
 		moduleId = 0u;
+		displayName = moduleName;
 		if (!TrySend("AddModule", new
 		{
 			parentId,
@@ -511,6 +512,11 @@ public sealed class RemotePlatformBackend : ISevPlatformHostBackend
 			return false;
 		}
 		moduleId = ReadUInt(body, "moduleId");
+		string returnedName = ReadString(body, "displayName");
+		if (!string.IsNullOrEmpty(returnedName))
+		{
+			displayName = returnedName;
+		}
 		return moduleId != 0u;
 	}
 

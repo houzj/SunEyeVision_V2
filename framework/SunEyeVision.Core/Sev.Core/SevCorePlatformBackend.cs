@@ -517,9 +517,10 @@ public sealed class SevCorePlatformBackend : ISevPlatformHostBackend
 	/// 原厂 <c>IMVS_AddOneModule</c> 的服务端侧动作：分配 id 并把对象登记到对应父节点下。
 	/// 客户端不分配 id，一律用这里返回的值。
 	/// </summary>
-	public bool TryCreateModule(uint parentId, uint parentNodeType, string moduleName, out uint moduleId)
+	public bool TryCreateModule(uint parentId, uint parentNodeType, string moduleName, out uint moduleId, out string displayName)
 	{
 		moduleId = 0u;
+		displayName = moduleName;
 		SevSolution solution = SevSolution.Instance;
 		if (solution?.AllModules == null || string.IsNullOrEmpty(moduleName))
 		{
@@ -531,7 +532,10 @@ public sealed class SevCorePlatformBackend : ISevPlatformHostBackend
 			ImvsSdkDefine.IMVS_PROCESS_INFO procInfo = new ImvsSdkDefine.IMVS_PROCESS_INFO
 			{
 				nProcID = SevSolution.NextModuleId(),
-				strProcName = SunEyeVision.PlatformSDKCS.StringUtil.UTF8GetFixLenBytes(moduleName, 64),
+				// 原厂服务端对默认流程自动编号：新建空方案第一个流程就是「流程1」，不是「流程」。
+				// 显式命名（如导入/命令指定名）不在此列，按传入值原样使用。
+				strProcName = SunEyeVision.PlatformSDKCS.StringUtil.UTF8GetFixLenBytes(
+					UniqueDefaultName(solution, moduleName), 64),
 				nModuleType = 1u,
 				strProcGUID = new byte[256],
 				nInitErrorCode = 0,
@@ -543,6 +547,7 @@ public sealed class SevCorePlatformBackend : ISevPlatformHostBackend
 				return false;
 			}
 			moduleId = procedure.ID;
+			displayName = procedure.Name;
 			return true;
 		}
 		SevModule parent = null;
@@ -567,7 +572,46 @@ public sealed class SevCorePlatformBackend : ISevPlatformHostBackend
 			return false;
 		}
 		moduleId = created.ID;
+		displayName = created.Name;
 		return true;
+	}
+
+
+	/// <summary>
+	/// 默认流程名自动编号：原厂新建空方案的第一个流程名为「流程1」，之后「流程2」…
+	/// 只有类型名（SevProcedure/VmProcedure）走编号，显式命名的流程原样使用。
+	/// </summary>
+	private static string UniqueDefaultName(SevSolution solution, string name)
+	{
+		string baseName = SunEyeVision.Localization.AppLocalizationService.GetLang("SevProcedure");
+		if (string.IsNullOrEmpty(baseName))
+		{
+			baseName = "流程";
+		}
+		// 客户端可能传类型名（SevProcedure），也可能传已本地化的默认名（流程）；两种都按默认流程编号。
+		if (name != "SevProcedure" && name != "VmProcedure" && name != baseName)
+		{
+			return name;
+		}
+		IReadOnlyList<SevModule> all = ((ISevEngineGraph)solution).EnumerateModules();
+		for (int n = 1; n < 10000; n++)
+		{
+			string candidate = baseName + n;
+			bool exists = false;
+			foreach (SevModule module in all)
+			{
+				if (module is SevProcedure && string.Equals(module.Name, candidate, StringComparison.Ordinal))
+				{
+					exists = true;
+					break;
+				}
+			}
+			if (!exists)
+			{
+				return candidate;
+			}
+		}
+		return baseName;
 	}
 
 	/// <summary>导入流程（原厂 IMVS_ImportProcess / SyncImportProcess 的服务端侧动作）。</summary>

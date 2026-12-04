@@ -134,7 +134,7 @@ internal static partial class EngineCommands
 				}
 				return new PlatformResponse
 				{
-					Body = JsonSerializer.SerializeToElement(new { moduleId = createdProcedure.ID })
+					Body = JsonSerializer.SerializeToElement(new { moduleId = createdProcedure.ID, displayName = createdProcedure.Name })
 				};
 			}
 			uint id = EngineHost.NextModuleId();

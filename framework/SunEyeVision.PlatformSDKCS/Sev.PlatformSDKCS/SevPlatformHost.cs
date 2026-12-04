@@ -150,17 +150,18 @@ internal static class SevPlatformHost
 		// 客户端本地计数会与服务端分叉，画布按本地 id 拉节点树直接返回 E000000D（对象不存在）。
 		ISevPlatformHostBackend backend = SevPlatformHostBackend.Current;
 		if (backend == null
-			|| !backend.TryCreateModule(10999u, 1u, displayName ?? string.Empty, out uint id)
+			|| !backend.TryCreateModule(10999u, 1u, displayName ?? string.Empty, out uint id, out string createdName)
 			|| id == 0u)
 		{
 			return Retryable;
 		}
+		string finalName = string.IsNullOrEmpty(createdName) ? displayName : createdName;
 		lock (SyncRoot)
 		{
-			Processes[id] = displayName ?? string.Empty;
+			Processes[id] = finalName ?? string.Empty;
 		}
 		processInfo.nProcID = id;
-		processInfo.strProcName = Fill(displayName, 64);
+		processInfo.strProcName = Fill(finalName, 64);
 		processInfo.strProcGUID = Fill(Guid.NewGuid().ToString("N"), 256);
 		processInfo.nInitErrorCode = 0;
 		processInfo.nReserved = new uint[4];
@@ -770,13 +771,21 @@ internal static class SevPlatformHost
 		ISevPlatformHostBackend backend = SevPlatformHostBackend.Current;
 		if (backend == null
 			|| !backend.TryCreateModule(input.nParentNodeID, input.nParentNodeType,
-				SunEyeVision.Util.StringUtil.UTF8GetString(input.strModuleDllName), out id)
+				SunEyeVision.Util.StringUtil.UTF8GetString(input.strModuleDllName), out id, out string serverName)
 			|| id == 0u)
 		{
 			return Retryable;
 		}
 		info.nNodeID = id;
-		info.strDisplayName = CopyFixed(input.strDisplayName, 256);
+		// 显示名以服务端为准（原厂由服务端在 IMVS_MODULE_INFO 里回填，例如默认流程「流程1」）。
+		if (string.IsNullOrEmpty(serverName))
+		{
+			info.strDisplayName = CopyFixed(input.strDisplayName, 256);
+		}
+		else
+		{
+			info.strDisplayName = Fill(serverName, 256);
+		}
 		info.strModuleName = CopyFixed(input.strModuleDllName, 64);
 		info.nIsFatherLoop = 0u;
 		info.nAlgorithmInitResult = 0u;

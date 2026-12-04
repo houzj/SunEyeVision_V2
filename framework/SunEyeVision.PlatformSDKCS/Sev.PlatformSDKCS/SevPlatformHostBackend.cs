@@ -169,7 +169,7 @@ public interface ISevPlatformHostBackend
 	/// 其余按流程内普通模块处理。
 	/// </para>
 	/// </summary>
-	bool TryCreateModule(uint parentId, uint parentNodeType, string moduleName, out uint moduleId);
+	bool TryCreateModule(uint parentId, uint parentNodeType, string moduleName, out uint moduleId, out string displayName);
 
 	/// <summary>
 	/// 把一组模块序列化成与方案文件同格式的字节流（原厂 <c>IMVS_ExportMultiModuleData</c> /

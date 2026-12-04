@@ -487,6 +487,10 @@ internal static class SevSolutionFileStore
 		else
 		{
 			child = set.AddModuleByInfo(info);
+			// AddModuleByInfo 只把节点放进集合，不设 Parent。组分支上面已显式 PreAddModuleTo，
+			// 工具分支同样必须设，否则导入出来的节点 Parent 为空：改名（SevModule.Name setter
+			// → PreModules → LoadNextAndPreModules）会在 (Parent as SevModuleSet) 上抛 NRE。
+			child?.PreAddModuleTo(set);
 		}
 		if (child == null)
 		{

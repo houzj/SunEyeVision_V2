@@ -6,6 +6,7 @@ using System.Net.Sockets;
 using System.Text;
 using System.Text.Json;
 using System.Threading;
+using SunEyeVision.Log;
 using SunEyeVision.PlatformProtocol;
 
 namespace SunEyeVision.PlatformService;
@@ -122,22 +123,39 @@ internal sealed class PlatformServer : IDisposable
 					return;
 				}
 				PlatformResponse response;
+				string commandName = null;
+				long requestId = 0L;
 				try
 				{
-					response = Dispatch(PlatformFraming.ReadMessage<PlatformRequest>(payload));
+					PlatformRequest request = PlatformFraming.ReadMessage<PlatformRequest>(payload);
+					commandName = request?.Request;
+					requestId = request?.RequestId ?? 0L;
+					LogHelper.Info($"[平台命令] 开始 {commandName} requestId={requestId}");
+					response = Dispatch(request);
+					LogHelper.Info($"[平台命令] 完成 {commandName} requestId={requestId} error={response.Error}");
 				}
 				catch (JsonException ex)
 				{
 					response = new PlatformResponse
 					{
+						Response = commandName,
+						CommandId = PlatformCommand.GetId(commandName),
+						RequestId = requestId,
 						Error = PlatformCommand.ParamInvalid,
 						Message = "报文不是合法 JSON：" + ex.Message
 					};
 				}
 				catch (Exception ex)
 				{
+					// 服务端必须留下失败痕迹：命令一旦抛异常，界面侧只会看到错误码，没有这条日志就无从定位。
+					LogHelper.Error($"[平台命令] 异常 {commandName} requestId={requestId} {ex.GetType().Name}: {ex.Message} {ex.StackTrace}");
+					// 应答必须回填 requestId/nCmd：客户端按 requestId 配对请求与应答，
+					// 缺失时会被当成主动推送丢掉，调用方只能一直等到超时。
 					response = new PlatformResponse
 					{
+						Response = commandName,
+						CommandId = PlatformCommand.GetId(commandName),
+						RequestId = requestId,
 						Error = PlatformCommand.NotSupported,
 						Message = "处理异常：" + ex.Message
 					};

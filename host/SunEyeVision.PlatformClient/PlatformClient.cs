@@ -29,6 +29,9 @@ public sealed class PlatformClient : IDisposable
 
 	private volatile bool _running = true;
 
+	/// <summary>读线程已结束（对端关闭或断链）。置位后 <see cref="Send"/> 立刻失败，不再空等到超时。</summary>
+	private volatile bool _closed;
+
 	private long _requestId;
 
 	/// <summary>服务端主动推送（模块结果等）；回调在读取线程上执行，调用方自行切线程。</summary>
@@ -73,6 +76,10 @@ public sealed class PlatformClient : IDisposable
 					return response;
 				}
 			}
+			if (_closed)
+			{
+				throw new IOException("平台服务连接已关闭，应答未到达：" + commandName + "（requestId=" + requestId + "）");
+			}
 			Thread.Sleep(5);
 			waited += 5;
 		}
@@ -90,14 +97,17 @@ public sealed class PlatformClient : IDisposable
 			}
 			catch (IOException)
 			{
+				_closed = true;
 				return;
 			}
 			catch (ObjectDisposedException)
 			{
+				_closed = true;
 				return;
 			}
 			if (payload == null)
 			{
+				_closed = true;
 				return;
 			}
 			PlatformResponse message;

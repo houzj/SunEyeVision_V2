@@ -613,6 +613,7 @@ internal static class SevPlatformHost
 		uint processId = 0u;
 		ISevPlatformHostBackend backend = SevPlatformHostBackend.Current;
 		bool hasProcess = backend != null && backend.TryGetModuleProcessId(moduleId, out processId);
+		List<uint> stale = null;
 		lock (SyncRoot)
 		{
 			foreach (KeyValuePair<uint, string> pair in ModuleNames)
@@ -621,9 +622,29 @@ internal static class SevPlatformHost
 				{
 					continue;
 				}
-				if (!hasProcess || !ModuleProcesses.TryGetValue(pair.Key, out uint otherProcess) || otherProcess == processId)
+				if (backend == null)
+				{
+					// 没有后端就无法判断旧名字的主人是否还在，沿用原厂口径：同名即重名。
+					return NameDuplicated;
+				}
+				// 删模块不会回调改名，旧名字会留在表里。若照旧算重名，同一个名字第二次使用
+				// （删除后重建/重新导入再改名）会永远失败，所以先确认主人是否还在对象图里。
+				if (!backend.TryGetModuleProcessId(pair.Key, out uint otherProcess))
+				{
+					(stale ??= new List<uint>()).Add(pair.Key);
+					continue;
+				}
+				if (!hasProcess || otherProcess == processId)
 				{
 					return NameDuplicated;
+				}
+			}
+			if (stale != null)
+			{
+				foreach (uint staleId in stale)
+				{
+					ModuleNames.Remove(staleId);
+					ModuleProcesses.Remove(staleId);
 				}
 			}
 			ModuleNames[moduleId] = name;
@@ -1180,11 +1201,12 @@ internal static class SevPlatformHost
 		{
 			return Retryable;
 		}
-		List<KeyValuePair<string, byte[]>> matched = new List<KeyValuePair<string, byte[]>>();
+		List<(uint ObjectId, string Name, byte[] Value)> matched = new List<(uint, string, byte[])>();
 		int count = Math.Max(moduleIds.nNum, 0);
 		for (int i = 0; i < count && i < 2064; i++)
 		{
-			IList<KeyValuePair<string, byte[]>> values = backend.GetUiParams(moduleIds.anModuleId[i]);
+			uint moduleId = moduleIds.anModuleId[i];
+			IList<KeyValuePair<string, byte[]>> values = backend.GetUiParams(moduleId);
 			if (values == null)
 			{
 				continue;
@@ -1196,11 +1218,73 @@ internal static class SevPlatformHost
 					: string.Equals(pair.Key, paramName, StringComparison.OrdinalIgnoreCase);
 				if (hit)
 				{
-					matched.Add(pair);
+					matched.Add((moduleId, pair.Key, pair.Value));
 				}
 			}
 		}
-		return PackUiParamList(matched, ref paramInfoList);
+		return PackFuzzyUiParamList(matched, ref paramInfoList);
+	}
+
+	/// <summary>
+	/// 模糊查询结果按原厂 <c>IMVS_UIPARAM_INFO_LIST_EX</c> 布局打包（内联 2064 项，每项的
+	/// <c>pastParamValPtr</c> 指向值数组）。读取方 <c>ModuleManager.FuzzyQueryUIParamValue</c>
+	/// 用的就是这个结构；此前这里按 <c>IMVS_UI_OBJECT_PARAM_INFO_LIST_Ex</c>（只有指针头）
+	/// 写入，读取方按 2064 项内联数组解析同一块内存，越界读到未映射页会直接崩 CLR。
+	/// 头部/值记录/数据区同块分配，调用方仍只释放顶层指针。
+	/// </summary>
+	private static int PackFuzzyUiParamList(IList<(uint ObjectId, string Name, byte[] Value)> values, ref IntPtr paramInfoList)
+	{
+		paramInfoList = IntPtr.Zero;
+		const int MaxItemCount = 2064;
+		int count = Math.Min(values?.Count ?? 0, MaxItemCount);
+		int headerSize = Marshal.SizeOf<ImvsSdkDefine.IMVS_UIPARAM_INFO_LIST_EX>();
+		int infoSize = Marshal.SizeOf<ImvsSdkDefine.IMVS_UIPARAM_INFO_EX>();
+		int valueSize = Marshal.SizeOf<ImvsSdkDefine.IMVS_UIPARAM_VALUE_EX>();
+		int infoOffset = Marshal.OffsetOf(
+			typeof(ImvsSdkDefine.IMVS_UIPARAM_INFO_LIST_EX), "astUiParamInfo").ToInt32();
+		int valuePtrOffset = Marshal.OffsetOf(
+			typeof(ImvsSdkDefine.IMVS_UIPARAM_INFO_EX), "pastParamValPtr").ToInt32();
+		int dataTotal = 0;
+		for (int i = 0; i < count; i++)
+		{
+			dataTotal += values[i].Value?.Length ?? 0;
+		}
+		int valuesSize = valueSize * count;
+		IntPtr block = Marshal.AllocHGlobal(Math.Max(headerSize + valuesSize + dataTotal, 1));
+		ImvsSdkDefine.IMVS_UIPARAM_INFO_LIST_EX header = new ImvsSdkDefine.IMVS_UIPARAM_INFO_LIST_EX
+		{
+			nNum = count,
+			astUiParamInfo = new ImvsSdkDefine.IMVS_UIPARAM_INFO_EX[MaxItemCount],
+			nReserved = new uint[4]
+		};
+		Marshal.StructureToPtr(header, block, false);
+		IntPtr valueBase = IntPtr.Add(block, headerSize);
+		IntPtr dataBase = IntPtr.Add(valueBase, valuesSize);
+		int dataOffset = 0;
+		for (int i = 0; i < count; i++)
+		{
+			(uint objectId, string name, byte[] value) = values[i];
+			byte[] payload = value ?? Array.Empty<byte>();
+			IntPtr itemPtr = IntPtr.Add(block, infoOffset + i * infoSize);
+			Marshal.WriteInt32(itemPtr, 0, (int)objectId);
+			Marshal.WriteInt32(itemPtr, 4, 1);
+			IntPtr recordPtr = IntPtr.Add(valueBase, i * valueSize);
+			Marshal.WriteIntPtr(itemPtr, valuePtrOffset, recordPtr);
+			ImvsSdkDefine.IMVS_UIPARAM_VALUE_EX record = new ImvsSdkDefine.IMVS_UIPARAM_VALUE_EX
+			{
+				strParamName = Fill(name ?? string.Empty, 128),
+				pData = payload.Length > 0 ? IntPtr.Add(dataBase, dataOffset) : IntPtr.Zero,
+				nLen = (uint)payload.Length
+			};
+			Marshal.StructureToPtr(record, recordPtr, false);
+			if (payload.Length > 0)
+			{
+				Marshal.Copy(payload, 0, IntPtr.Add(dataBase, dataOffset), payload.Length);
+			}
+			dataOffset += payload.Length;
+		}
+		paramInfoList = block;
+		return Ok;
 	}
 
 	/// <summary>界面参数列表整块打包：header + 项数组 + 数据区同块，调用方只释放顶层指针。</summary>

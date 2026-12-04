@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using System.Text.Json;
 using SunEyeVision.Core;
 using SunEyeVision.PlatformProtocol;
@@ -35,6 +36,7 @@ internal static partial class EngineCommands
 		server.Register("CheckModuleSet", CheckModuleSet);
 		server.Register("GetSolutionVersion", GetSolutionVersion);
 		RegisterExtra(server);
+		RegisterBackend(server);
 		server.Register("ExportMultiModuleData", ExportMultiModuleData);
 		server.Register("ImportMultiModuleData", ImportMultiModuleData);
 	}
@@ -353,13 +355,25 @@ internal static partial class EngineCommands
 					List<object> values = new List<object>();
 					foreach (ImvsSdkDefine.IMVS_MODULE_RESULT_INFO_EX_Data item in record.pInfo)
 					{
+						// text 供界面直接显示；ints/floats/strings/data 供远程后端还原成原厂结果结构，
+						// 两者同源同批，避免“能看不能用”。
 						values.Add(new
 						{
 							name = item.strParamName,
 							paramType = item.nParamType,
 							status = item.nValueStatus,
 							num = item.nValueNum,
-							text = DescribeValues(item)
+							text = DescribeValues(item),
+							ints = item.pIntValue,
+							floats = item.pFloatValue,
+							strings = item.pStringValue == null
+								? null
+								: Array.ConvertAll(item.pStringValue, v => v.strValue),
+							doubles = item.pDoubleValue,
+							data = item.pByteValue == null
+								? null
+								: Convert.ToBase64String(Array.ConvertAll(item.pByteValue, v => v.hexValue ?? Array.Empty<byte>())
+									.SelectMany(v => v).ToArray())
 						});
 					}
 					items.Add(new { executeCount = record.nExecuteCount, values });

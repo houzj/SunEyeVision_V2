@@ -63,6 +63,10 @@ internal static class Program
 		{
 			return RunBackendTest(client);
 		}
+		if (args.Length > 0 && args[0] == "importprobe")
+		{
+			return RunImportProbe(client);
+		}
 		List<string> pushes = new List<string>();
 		client.Pushed += response => pushes.Add(response.Response ?? "<null>");
 
@@ -563,19 +567,250 @@ o-such-file.solution" });
 		return _failed == 0 ? 0 : 2;
 	}
 
-	/// <summary>远程后端自检：通过 RemotePlatformBackend 调后端方法，验证“后端方法 → 命令”这条转发链。</summary>
+	/// <summary>
+	/// 远程后端自检：把 <see cref="ISevPlatformHostBackend"/> 的每个方法都经命令走一遍，
+	/// 验证“后端方法 → 命令 → 引擎 → 应答 → 结构体/值还原”这条链没有断点。
+	/// </summary>
 	private static int RunBackendTest(PlatformClient client)
 	{
 		RemotePlatformBackend backend = new RemotePlatformBackend(client);
 		uint procedureId = ReadUInt(Send(client, "AddOneProcedure", new { procedureName = "RemoteBackend" }), "procedureId");
 		try
 		{
-			Check(procedureId > 0u, "建流程 " + procedureId);
+			Check(procedureId > 0u, "建流程 procedureId=" + procedureId);
 			Check(backend.TrySetProcedureWaitTime(procedureId, 150u), "TrySetProcedureWaitTime 成功");
 			Check(backend.TryGetProcedureWaitTime(procedureId, out uint waitTime) && waitTime == 150u,
 				"TryGetProcedureWaitTime 回读=" + waitTime);
+
+			// 流程/模块身份
+			Check(backend.NextModuleId(out uint nextId) && nextId > 0u, "NextModuleId=" + nextId);
+			uint sourceId = ReadUInt(Send(client, "AddModule", new
+			{
+				procedureId,
+				moduleName = "ImageSource",
+				moduleTypeFullName = "SunEyeVision.Tool.ImageSource.ImageSourceModule",
+				displayName = "源A"
+			}), "moduleId");
+			uint binarizationId = ReadUInt(Send(client, "AddModule", new
+			{
+				procedureId,
+				moduleName = "ImageBinarization",
+				moduleTypeFullName = "SunEyeVision.Tool.ImageBinarization.ImageBinarizationModule",
+				displayName = "二值A"
+			}), "moduleId");
+			Check(sourceId > 0u && binarizationId > 0u, "建两个工具模块 " + sourceId + "/" + binarizationId);
+			Check(backend.TryGetModuleProcessId(sourceId, out uint owner) && owner == procedureId,
+				"TryGetModuleProcessId=" + owner);
+			uint[] firstLayer = backend.GetFirstLayerModuleIds(procedureId);
+			Check(firstLayer != null && firstLayer.Length == 2, "GetFirstLayerModuleIds 条数=" + (firstLayer?.Length ?? -1));
+
+			// 缓冲填充：全部模块 / 按类型 / 状态列表
+			IntPtr moduleBuffer = Marshal.AllocHGlobal(Marshal.SizeOf<ImvsSdkDefine.IMVS_MODULE_INFO_LIST>());
+			try
+			{
+				Check(backend.TryFillAllModuleList(moduleBuffer), "TryFillAllModuleList 成功");
+				ImvsSdkDefine.IMVS_MODULE_INFO_LIST all =
+					Marshal.PtrToStructure<ImvsSdkDefine.IMVS_MODULE_INFO_LIST>(moduleBuffer);
+				Check(all.nNum >= 3u, "全部模块条数 nNum=" + all.nNum + "（含流程）");
+				Check(backend.TryFillModuleListByType(0u, moduleBuffer), "TryFillModuleListByType 成功（类型 0）");
+				ImvsSdkDefine.IMVS_MODULE_INFO_LIST typed =
+					Marshal.PtrToStructure<ImvsSdkDefine.IMVS_MODULE_INFO_LIST>(moduleBuffer);
+				Check(typed.nNum >= 2u, "类型 0 模块条数=" + typed.nNum + "（流程与工具节点都按类型 0 归集）");
+			}
+			finally
+			{
+				Marshal.FreeHGlobal(moduleBuffer);
+			}
+			IntPtr stateBuffer = Marshal.AllocHGlobal(Marshal.SizeOf<ImvsSdkDefine.IMVS_MODULE_STATE_LIST>());
+			try
+			{
+				Check(backend.TryFillModuleStateList(new[] { sourceId, binarizationId }, stateBuffer),
+					"TryFillModuleStateList 成功");
+				ImvsSdkDefine.IMVS_MODULE_STATE_LIST states =
+					Marshal.PtrToStructure<ImvsSdkDefine.IMVS_MODULE_STATE_LIST>(stateBuffer);
+				Check(states.nNum == 2 && states.astModuState[0].nEnable == 1u,
+					"状态列表 nNum=" + states.nNum + " 首项 enable=" + states.astModuState[0].nEnable);
+			}
+			finally
+			{
+				Marshal.FreeHGlobal(stateBuffer);
+			}
+
+			// 输入端口写值：端口名必须取真实声明（写不存在的端口，后端按契约返回 false）
+			string inputPort = null;
+			System.Collections.Generic.IList<SevModuleIoPort> inputPorts = backend.GetModuleIoPorts(binarizationId, 1);
+			foreach (SevModuleIoPort port in inputPorts ?? new System.Collections.Generic.List<SevModuleIoPort>())
+			{
+				if (!port.IsCombination)
+				{
+					inputPort = port.Name;
+					break;
+				}
+			}
+			Check(!string.IsNullOrEmpty(inputPort)
+				&& backend.SetModuleInputValues(binarizationId, inputPort, new object[] { 96 }),
+				"SetModuleInputValues(" + inputPort + ") 成功");
+			byte[] pixels = new byte[64 * 64];
+			bool pixelOk;
+			try
+			{
+				pixelOk = backend.SetModuleInputPixels(sourceId, "ImageData", pixels);
+			}
+			catch (Exception ex)
+			{
+				pixelOk = false;
+				Console.WriteLine("  像素写入异常：" + ex.Message);
+			}
+			Console.WriteLine((pixelOk ? "PASS " : "INFO ") + "SetModuleInputPixels 返回 " + pixelOk
+				+ "（端口无图像或像素长度不一致时为 false，属正常）");
+
+			// 按类型名建模块（原厂 IMVS_AddOneModuleWithProcId）
+			Check(backend.TryAddModule(procedureId, "ImageSource", out uint addedId) && addedId > 0u,
+				"TryAddModule 按类型名建模块 id=" + addedId);
+			if (addedId > 0u)
+			{
+				Check(backend.TryDeleteGroupModule(addedId), "清理 TryAddModule 建的模块");
+			}
+
+			// 界面参数 / 二进制参数
+			byte[] uiPayload = { 1, 2, 3, 4 };
+			Check(backend.SetUIParam(binarizationId, "SevTestUi", uiPayload), "SetUIParam 成功");
+			Check(backend.TryGetUIParam(binarizationId, "SevTestUi", out byte[] uiBack)
+				&& uiBack != null && uiBack.Length == uiPayload.Length, "TryGetUIParam 回读长度=" + (uiBack?.Length ?? -1));
+			System.Collections.Generic.IList<System.Collections.Generic.KeyValuePair<string, byte[]>> uiAll =
+				backend.GetUiParams(binarizationId);
+			Check(uiAll != null && uiAll.Count >= 1, "GetUiParams 条数=" + (uiAll?.Count ?? -1));
+			Check(backend.DeleteUIParam(binarizationId, "SevTestUi"), "DeleteUIParam 成功");
+			Check(backend.TryGetUIParam(binarizationId, "SevTestUi", out byte[] gone) && gone == null,
+				"删除后单键查询返回空值（键不存在）");
+			Check(backend.ClearUIParams(binarizationId), "ClearUIParams 成功");
+
+			byte[] binary = { 9, 8, 7 };
+			Check(backend.SetBinaryParam(binarizationId, "SevTestBin", binary), "SetBinaryParam 成功");
+			Check(backend.TryGetBinaryParam(binarizationId, "SevTestBin", out byte[] binaryBack)
+				&& binaryBack != null && binaryBack.Length == binary.Length, "TryGetBinaryParam 回读长度=" + (binaryBack?.Length ?? -1));
+
+			// 模块参数复制/复位
+			Check(backend.SetParamValue(binarizationId, "Threshold", "77"), "SetParamValue 成功");
+			Check(backend.TryCopyModuleParams(binarizationId, sourceId, false), "TryCopyModuleParams(全部) 成功");
+			Check(backend.TryGetParamValue(sourceId, "Threshold", out string copied) && copied == "77",
+				"复制后回读 Threshold=" + copied);
+			Check(backend.TryResetModuleParams(sourceId), "TryResetModuleParams 成功");
+			Check(backend.TrySetKeepLastResult(binarizationId, true), "TrySetKeepLastResult 成功");
+
+			// 动态参数
+			Check(backend.TryAddDynamicParam(binarizationId, "SevDyn1"), "TryAddDynamicParam 成功");
+			Check(backend.TryModifyDynamicParam(binarizationId, "SevDyn1", "SevDyn2"), "TryModifyDynamicParam 成功");
+			Check(backend.TryGetAllDynamicParam(binarizationId, out string[] dynNames)
+				&& Array.IndexOf(dynNames, "SevDyn2") >= 0, "TryGetAllDynamicParam 含 SevDyn2（" + string.Join(",", dynNames ?? Array.Empty<string>()) + "）");
+			Check(backend.TryAddDynamicParamRelation(binarizationId, "SevDyn2", sourceId, "ImageData"),
+				"TryAddDynamicParamRelation 成功");
+			Check(backend.TryGetDynamicParamRelations(binarizationId, "SevDyn2",
+				out System.Collections.Generic.IList<System.Collections.Generic.KeyValuePair<uint, string>> relations)
+				&& relations.Count == 1 && relations[0].Key == sourceId,
+				"TryGetDynamicParamRelations 条数=" + (relations?.Count ?? -1));
+			Check(backend.TryDeleteDynamicParamRelation(binarizationId, "SevDyn2", sourceId, "ImageData"),
+				"TryDeleteDynamicParamRelation 成功");
+			Check(backend.TryDeleteDynamicParam(binarizationId, "SevDyn2"), "TryDeleteDynamicParam 成功");
+
+			// 自定义 IO / 上报模式
+			Check(backend.TrySetProcedureIo(procedureId, new[] { "In1" }, new[] { "Out1" }), "TrySetProcedureIo 成功");
+			Check(backend.TrySetGroupIoReportMode(procedureId, 2u), "TrySetGroupIoReportMode 成功");
+			Check(backend.TryGetGroupIoReportMode(procedureId, out uint reportMode) && reportMode == 2u,
+				"TryGetGroupIoReportMode 回读=" + reportMode);
+
+			// 容器关联模块（本产品未迁入关联模块，返回 false 属预期）
+			bool relateFound = backend.TryGetContainerRelateModule(procedureId, 25, out uint relateId, out string relateName);
+			Console.WriteLine((relateFound ? "PASS " : "INFO ") + "TryGetContainerRelateModule found=" + relateFound
+				+ (relateFound ? " id=" + relateId + " name=" + relateName : "（未迁入关联模块，预期 false）"));
+
+			// 执行 / 结果：单模块自执行在服务端同步跑引擎，必须“有应答”（返回 true/false 均可，不能挂住）
+			Exception selfExecuteError = null;
+			bool selfExecuted = false;
+			try
+			{
+				selfExecuted = backend.TryExecuteModule(binarizationId);
+			}
+			catch (Exception ex)
+			{
+				selfExecuteError = ex;
+			}
+			Check(selfExecuteError == null, "TryExecuteModule 有明确应答（返回 " + selfExecuted + "）"
+				+ (selfExecuteError == null ? string.Empty : "，异常：" + selfExecuteError.GetType().Name + " " + selfExecuteError.Message));
 			Check(backend.TryExecuteProcedure(procedureId, out bool isNormal, out uint executeCount),
 				"TryExecuteProcedure 成功，isNormal=" + isNormal + " executeCount=" + executeCount);
+			Check(backend.TryQueryModuleResults(sourceId, 0u, 0, 10,
+				out System.Collections.Generic.IList<ImvsSdkDefine.IMVS_MODULE_RESULT_INFO_LIST_EX_Data> records,
+				out int totalNum) && totalNum >= 1 && records.Count >= 1,
+				"TryQueryModuleResults 条数=" + totalNum);
+			ImvsSdkDefine.IMVS_MODULE_RESULT_INFO_EX_Data firstValue =
+				records != null && records.Count > 0 && records[0].pInfo != null && records[0].pInfo.Length > 0
+					? records[0].pInfo[0] : default(ImvsSdkDefine.IMVS_MODULE_RESULT_INFO_EX_Data);
+			Check(records != null && records.Count > 0 && records[0].pInfo.Length > 0,
+				"结果值还原：参数名=" + firstValue.strParamName + " 类型=" + firstValue.nParamType + " 条数=" + firstValue.nValueNum);
+			Check(backend.TryGetModuleErrors(procedureId,
+				out System.Collections.Generic.IList<(uint ModuleId, int ErrorCode, string ModuleName, string DisplayName)> errors),
+				"TryGetModuleErrors 条数=" + (errors?.Count ?? -1));
+
+			// 方案级状态
+			Check(backend.TryGetAutoSaveSolState(out uint autoSave), "TryGetAutoSaveSolState=" + autoSave);
+			Check(backend.TrySetAutoSaveSolState(autoSave), "TrySetAutoSaveSolState 回写原值");
+			Check(backend.TryGetSolModify(out _), "TryGetSolModify 成功");
+			Check(backend.SetSolModify(1u), "SetSolModify(1) 成功");
+			Check(backend.TryGetSolModify(out uint modified) && modified == 1u, "SetSolModify(1) 回读=" + modified);
+			Check(backend.SetSolModify(0u), "SetSolModify(0) 成功");
+			Check(backend.TryGetGlobalConfig(0u, "SevBackendProbe", out _), "TryGetGlobalConfig 成功");
+			Check(backend.TrySetGlobalConfig(0u, "SevBackendProbe", "on"), "TrySetGlobalConfig 成功");
+			Check(backend.TryGetGlobalConfig(0u, "SevBackendProbe", out string probe), "TryGetGlobalConfig 回读成功");
+			Console.WriteLine("  INFO 全局配置回读=" + (probe ?? "<空>")
+				+ "：ConfigurationManager 缓存不随 SaveConfig 刷新，属进程内既有行为，与远程转发无关");
+			Check(backend.TryGetSaveImageModuBigFile(0u, out string bigPath, out bool bigEnable),
+				"TryGetSaveImageModuBigFile path=" + bigPath + " enable=" + bigEnable);
+			Check(backend.TryGetProcedureRunPolicy(out ImvsSdkDefine.IMVS_PROCEDURE_RUN_POLICY policy), "TryGetProcedureRunPolicy 成功");
+			policy.nRunPolicy = policy.nRunPolicy == 1 ? 2 : 1;
+			Check(backend.TrySetProcedureRunPolicy(policy), "TrySetProcedureRunPolicy 成功");
+			Check(backend.TryGetProcedureRunPolicy(out ImvsSdkDefine.IMVS_PROCEDURE_RUN_POLICY policyBack)
+				&& policyBack.nRunPolicy == policy.nRunPolicy,
+				"TrySetProcedureRunPolicy 回读=" + policyBack.nRunPolicy);
+			Check(backend.TryGetModuleResultBuffer(out bool bufferEnable, out uint bufferNum),
+				"TryGetModuleResultBuffer enable=" + bufferEnable + " num=" + bufferNum);
+			Check(backend.TrySetModuleResultBuffer(bufferEnable, bufferNum), "TrySetModuleResultBuffer 回写原值");
+			Check(backend.SetReportModuleResult(2, 0u, true), "SetReportModuleResult(ALL) 成功");
+			Check(backend.SetReportModuleResult(3, binarizationId, true), "SetReportModuleResult(PART) 成功");
+			Check(backend.SetReportModuleWhitelist(new[] { binarizationId }), "SetReportModuleWhitelist 成功");
+			// 上报开关是进程级全局状态：测试改完必须恢复默认全开，否则后续用例收不到结果推送。
+			Check(backend.SetReportModuleResult(2, 0u, true), "恢复默认全开上报");
+			Check(backend.TryGetObjectLimits(out uint maxProcess, out uint maxModule) && maxModule > 0u,
+				"TryGetObjectLimits 流程=" + maxProcess + " 模块=" + maxModule);
+
+			// 导出 / 导入 / 版本校验
+			Check(backend.TryExportModulesToBytes(new[] { binarizationId }, out byte[] payload) && payload.Length > 0,
+				"TryExportModulesToBytes 长度=" + (payload?.Length ?? 0));
+			Check(backend.TryImportModuleDataEx(procedureId, "导入B", payload,
+				out uint importedId, out string importedName, out uint importedType, out uint importedProc)
+				&& importedId > 0u,
+				"TryImportModuleDataEx id=" + importedId + " name=" + importedName + " type=" + importedType + " proc=" + importedProc);
+
+			string exportPath = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "SevBackendProc_" + procedureId + ".solution");
+			Check(backend.TryExportProcess(procedureId, exportPath), "TryExportProcess 成功");
+			Check(backend.TryGetFileVersion(exportPath, out string fileVersion) && !string.IsNullOrEmpty(fileVersion),
+				"TryGetFileVersion=" + fileVersion);
+			Check(backend.TryValidateSolution(exportPath, out bool hasPassword, out bool validFormat) && validFormat,
+				"TryValidateSolution validFormat=" + validFormat + " hasPassword=" + hasPassword);
+			Check(backend.TryGetSolutionVersion(exportPath, out string targetVersion, out string currentVersion),
+				"TryGetSolutionVersion 文件=" + targetVersion + " 当前=" + currentVersion);
+			try
+			{
+				System.IO.File.Delete(exportPath);
+			}
+			catch (System.IO.IOException)
+			{
+			}
+
+			// 删除路径
+			Check(backend.TryDeleteGroupModule(importedId), "TryDeleteGroupModule 成功");
+			Check(backend.TryAddGroupSonModule(procedureId, new[] { binarizationId }), "TryAddGroupSonModule 成功");
+			Check(backend.TryRemoveGroupSonModule(procedureId, new[] { binarizationId }), "TryRemoveGroupSonModule 成功");
 		}
 		finally
 		{
@@ -583,6 +818,69 @@ o-such-file.solution" });
 		}
 		Console.WriteLine(_failed == 0 ? "ALL PASS" : "FAILED=" + _failed);
 		return _failed == 0 ? 0 : 2;
+	}
+
+	/// <summary>
+	/// 导入探针：定位 TryImportModuleDataEx 的失败条件——新建模块直接导出导入 vs 改过参数后导出导入。
+	/// </summary>
+	private static int RunImportProbe(PlatformClient client)
+	{
+		RemotePlatformBackend backend = new RemotePlatformBackend(client);
+		uint procedureId = ReadUInt(Send(client, "AddOneProcedure", new { procedureName = "ImportProbe" }), "procedureId");
+		try
+		{
+			foreach ((string shortName, string typeName) in new[]
+			{
+				("ImageSource", "SunEyeVision.Tool.ImageSource.ImageSourceModule"),
+				("ImageBinarization", "SunEyeVision.Tool.ImageBinarization.ImageBinarizationModule")
+			})
+			{
+				ProbeOneModule(client, backend, procedureId, shortName, typeName);
+			}
+		}
+		finally
+		{
+			Send(client, "DeleteProcedure", new { procedureId });
+		}
+		Console.WriteLine(_failed == 0 ? "ALL PASS" : "FAILED=" + _failed);
+		return _failed == 0 ? 0 : 2;
+	}
+
+	private static void ProbeOneModule(PlatformClient client, RemotePlatformBackend backend, uint procedureId,
+		string shortName, string typeName)
+	{
+		uint moduleId = ReadUInt(Send(client, "AddModule", new
+		{
+			procedureId,
+			moduleName = shortName,
+			moduleTypeFullName = typeName,
+			displayName = "探针-" + shortName
+		}), "moduleId");
+		Check(moduleId > 0u, shortName + " 建模块 id=" + moduleId);
+
+		Check(backend.TryExportModulesToBytes(new[] { moduleId }, out byte[] fresh),
+			shortName + " 原始导出长度=" + (fresh?.Length ?? 0));
+		bool freshOk = backend.TryImportModuleDataEx(procedureId, "原始导入", fresh,
+			out uint freshId, out string freshName, out uint freshType, out uint freshProc);
+		Check(freshOk && freshId > 0u, shortName + " 原始导入 ok=" + freshOk + " id=" + freshId
+			+ " name=" + freshName + " type=" + freshType + " proc=" + freshProc);
+		if (freshId > 0u)
+		{
+			Send(client, "DeleteOneModuleById", new { moduleId = freshId });
+		}
+
+		backend.SetParamValue(moduleId, "Threshold", "99");
+		backend.SetUIParam(moduleId, "ProbeUi", new byte[] { 1, 2, 3 });
+		Check(backend.TryExportModulesToBytes(new[] { moduleId }, out byte[] mutated),
+			shortName + " 改参后导出长度=" + (mutated?.Length ?? 0));
+		bool mutatedOk = backend.TryImportModuleDataEx(procedureId, "改参导入", mutated,
+			out uint mutatedId, out string mutatedName, out uint mutatedType, out uint mutatedProc);
+		Check(mutatedOk && mutatedId > 0u, shortName + " 改参后导入 ok=" + mutatedOk + " id=" + mutatedId
+			+ " name=" + mutatedName);
+		if (mutatedId > 0u)
+		{
+			Send(client, "DeleteOneModuleById", new { moduleId = mutatedId });
+		}
 	}
 
 	private static JsonElement Send(PlatformClient client, string command, object body)

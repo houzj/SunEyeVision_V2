@@ -71,15 +71,34 @@ public static class PlatformServiceLauncher
 			return false;
 		}
 		log?.Invoke("以进程方式拉起平台服务：" + serviceExePath);
-		Process.Start(new ProcessStartInfo
+		StartDetached(serviceExePath, "run");
+		return WaitPort(host, port, timeoutMs, log);
+	}
+
+	/// <summary>
+	/// 分离式启动：经一个短命的 cmd 转一手，cmd 拉起目标后立即退出。
+	/// 直接 Process.Start 会让目标成为界面进程的子节点，任务管理器把后台进程折在
+	/// 「应用 → SunEyeVision」下面；原厂的引擎/日志进程是独立后台进程（父进程不是界面），
+	/// 转一手后目标进程的父 PID 指向已退出的 cmd，就与界面并列显示。
+	/// </summary>
+	private static void StartDetached(string exePath, string arguments)
+	{
+		string comspec = Environment.GetEnvironmentVariable("COMSPEC");
+		if (string.IsNullOrEmpty(comspec))
 		{
-			FileName = serviceExePath,
-			Arguments = "run",
-			WorkingDirectory = Path.GetDirectoryName(serviceExePath),
+			comspec = "cmd.exe";
+		}
+		ProcessStartInfo startInfo = new ProcessStartInfo
+		{
+			FileName = comspec,
+			// start 的第一个 "" 是窗口标题占位：缺了它，带引号的目标路径会被当成窗口标题。
+			Arguments = "/c start \"\" \"" + exePath + "\" " + arguments,
+			WorkingDirectory = Path.GetDirectoryName(exePath),
 			UseShellExecute = false,
 			CreateNoWindow = true
-		});
-		return WaitPort(host, port, timeoutMs, log);
+		};
+		using Process launcher = Process.Start(startInfo);
+		launcher?.WaitForExit(5000);
 	}
 
 	/// <summary>
@@ -105,14 +124,7 @@ public static class PlatformServiceLauncher
 			return false;
 		}
 		log?.Invoke("拉起后台进程：" + processName + "（" + exePath + " " + arguments + "）");
-		Process.Start(new ProcessStartInfo
-		{
-			FileName = exePath,
-			Arguments = arguments,
-			WorkingDirectory = Path.GetDirectoryName(exePath),
-			UseShellExecute = false,
-			CreateNoWindow = true
-		});
+		StartDetached(exePath, arguments);
 		int waited = 0;
 		while (waited < waitMs)
 		{

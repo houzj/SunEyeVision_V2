@@ -67,6 +67,10 @@ internal static class Program
 		{
 			return RunImportProbe(client);
 		}
+		if (args.Length > 0 && args[0] == "makesol")
+		{
+			return RunMakeSolution(client, args.Length > 3 ? args[3] : null);
+		}
 		List<string> pushes = new List<string>();
 		client.Pushed += response => pushes.Add(response.Response ?? "<null>");
 
@@ -881,6 +885,42 @@ o-such-file.solution" });
 		{
 			Send(client, "DeleteOneModuleById", new { moduleId = mutatedId });
 		}
+	}
+
+	/// <summary>造一个最小方案文件（流程 + 图像源 + 二值化 + 连线），供界面端联调打开。</summary>
+	private static int RunMakeSolution(PlatformClient client, string path)
+	{
+		if (string.IsNullOrWhiteSpace(path))
+		{
+			Console.WriteLine("用法：makesol <host> <port> <方案路径>");
+			return 2;
+		}
+		uint procedureId = ReadUInt(Send(client, "AddOneProcedure", new { procedureName = "远程联调" }), "procedureId");
+		Check(procedureId > 0u, "建流程 id=" + procedureId);
+		JsonElement modules = Send(client, "AddModuleList", new
+		{
+			procedureId,
+			items = new object[]
+			{
+				new { moduleName = "ImageSource", moduleTypeFullName = "SunEyeVision.Tool.ImageSource.ImageSourceModule", displayName = "图像源1" },
+				new { moduleName = "ImageBinarization", moduleTypeFullName = "SunEyeVision.Tool.ImageBinarization.ImageBinarizationModule", displayName = "二值化1" }
+			}
+		});
+		uint sourceId = modules.GetProperty("items")[0].GetProperty("moduleId").GetUInt32();
+		uint binaryId = modules.GetProperty("items")[1].GetProperty("moduleId").GetUInt32();
+		Check(ReadInt(modules, "count") == 2, "建两个模块 " + sourceId + "/" + binaryId);
+		PlatformResponse connect = client.Send("Connect", new
+		{
+			srcModuleId = sourceId,
+			srcPortName = "ImageData",
+			dstModuleId = binaryId,
+			dstPortName = "InputImage"
+		});
+		Check(connect.Error == 0, "连线 error=" + connect.Error + " " + connect.Message);
+		PlatformResponse save = client.Send("SaveSolution", new { path }, 120000);
+		Check(save.Error == 0, "保存方案 " + path + " error=" + save.Error + " " + save.Message);
+		Console.WriteLine(_failed == 0 ? "ALL PASS" : "FAILED=" + _failed);
+		return _failed == 0 ? 0 : 2;
 	}
 
 	private static JsonElement Send(PlatformClient client, string command, object body)

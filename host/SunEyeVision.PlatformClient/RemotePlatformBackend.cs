@@ -37,6 +37,15 @@ public sealed class RemotePlatformBackend : ISevPlatformHostBackend
 		_client = client ?? throw new ArgumentNullException(nameof(client));
 	}
 
+	/// <summary>
+	/// 跨进程传路径必须传绝对路径：服务端按自己的工作目录解析相对路径，
+	/// 客户端的工作目录与服务端不同，相对路径会指向服务端目录里的另一个（不存在）文件。
+	/// </summary>
+	private static string AbsolutePath(string path)
+	{
+		return string.IsNullOrWhiteSpace(path) ? path : System.IO.Path.GetFullPath(path);
+	}
+
 	/// <summary>发命令并取回 body；错误码非 0 或没有 body 时返回 false（由调用方转成后端 false）。</summary>
 	private bool TrySend(string command, object body, out JsonElement result)
 	{
@@ -503,7 +512,7 @@ public sealed class RemotePlatformBackend : ISevPlatformHostBackend
 	{
 		processId = 0u;
 		processName = string.Empty;
-		if (!TrySend("FrameImportProcedure", new { path }, EngineTimeoutMs, out JsonElement body))
+		if (!TrySend("FrameImportProcedure", new { path = AbsolutePath(path) }, EngineTimeoutMs, out JsonElement body))
 		{
 			return false;
 		}
@@ -516,7 +525,7 @@ public sealed class RemotePlatformBackend : ISevPlatformHostBackend
 	{
 		newGroupId = 0u;
 		newGroupName = string.Empty;
-		if (!TrySend("FrameImportGroup", new { processId, groupId, path }, EngineTimeoutMs, out JsonElement body))
+		if (!TrySend("FrameImportGroup", new { processId, groupId, path = AbsolutePath(path) }, EngineTimeoutMs, out JsonElement body))
 		{
 			return false;
 		}
@@ -529,7 +538,7 @@ public sealed class RemotePlatformBackend : ISevPlatformHostBackend
 	{
 		newGroupId = 0u;
 		newGroupName = string.Empty;
-		if (!TrySend("ImportIndependentGroup", new { processId, path }, EngineTimeoutMs, out JsonElement body))
+		if (!TrySend("ImportIndependentGroup", new { processId, path = AbsolutePath(path) }, EngineTimeoutMs, out JsonElement body))
 		{
 			return false;
 		}
@@ -1043,12 +1052,12 @@ public sealed class RemotePlatformBackend : ISevPlatformHostBackend
 
 	public bool TryExportProcess(uint processId, string path)
 	{
-		return _client.Send("FrameExportProcedure", new { procedureId = processId, path }, EngineTimeoutMs).Error == 0;
+		return _client.Send("FrameExportProcedure", new { procedureId = processId, path = AbsolutePath(path) }, EngineTimeoutMs).Error == 0;
 	}
 
 	public bool TryExportGroupModule(uint groupId, string path)
 	{
-		return _client.Send("FrameExportGroup", new { groupId, path }, EngineTimeoutMs).Error == 0;
+		return _client.Send("FrameExportGroup", new { groupId, path = AbsolutePath(path) }, EngineTimeoutMs).Error == 0;
 	}
 
 	public bool TryGetProcedureReentrant(out bool enable, out uint num)
@@ -1209,13 +1218,13 @@ public sealed class RemotePlatformBackend : ISevPlatformHostBackend
 
 	public bool TrySaveSolution(string path, string password)
 	{
-		PlatformResponse response = _client.Send("SaveSolution", new { path }, EngineTimeoutMs);
+		PlatformResponse response = _client.Send("SaveSolution", new { path = AbsolutePath(path) }, EngineTimeoutMs);
 		return response.Error == 0;
 	}
 
 	public bool TryLoadSolution(string path, string password)
 	{
-		PlatformResponse response = _client.Send("LoadSolution", new { path }, EngineTimeoutMs);
+		PlatformResponse response = _client.Send("LoadSolution", new { path = AbsolutePath(path) }, EngineTimeoutMs);
 		return response.Error == 0;
 	}
 
@@ -1223,7 +1232,7 @@ public sealed class RemotePlatformBackend : ISevPlatformHostBackend
 	{
 		hasPassword = false;
 		validFormat = false;
-		if (!TrySend("CheckSolution", new { path }, out JsonElement body))
+		if (!TrySend("CheckSolution", new { path = AbsolutePath(path) }, out JsonElement body))
 		{
 			return false;
 		}
@@ -1236,7 +1245,7 @@ public sealed class RemotePlatformBackend : ISevPlatformHostBackend
 	{
 		targetVersion = null;
 		currentVersion = null;
-		if (!TrySend("GetSolutionVersion", new { path }, out JsonElement body))
+		if (!TrySend("GetSolutionVersion", new { path = AbsolutePath(path) }, out JsonElement body))
 		{
 			return false;
 		}
@@ -1271,7 +1280,7 @@ public sealed class RemotePlatformBackend : ISevPlatformHostBackend
 	public bool TryGetFileVersion(string path, out string version)
 	{
 		version = null;
-		if (!TrySend("GetFileVersion", new { path }, out JsonElement body))
+		if (!TrySend("GetFileVersion", new { path = AbsolutePath(path) }, out JsonElement body))
 		{
 			return false;
 		}

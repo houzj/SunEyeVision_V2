@@ -593,7 +593,10 @@ public class ProjectManager : NotifyPropertyChangedBase
 					{
 						SevMessageBox.Show(AppLocalizationService.GetLang("errCode:") + " " + num.ToString("X") + Environment.NewLine + AppLocalizationService.GetLang(ErrorCodeInfo.GetErrorInfo(num)), MessageIcons.Error);
 					}
-					else if (num == 0 && string.Compare(pstSolutionVersionInfo.strTargetSolutionInfo, "V4.0.0") < 0)
+					// 版本门槛按「文件记录版本 vs 当前产品版本」比较（同一个 API 的两个字段，口径一致）。
+					// 原厂此处比的是原厂方案格式基线 V4.0.0；本产品方案格式与产品版本解耦，
+					// 拿本产品写出的 V1.0.0 去和 V4.0.0 比会把自己刚存的方案判成「版本过旧，无法加载」。
+					else if (num == 0 && string.Compare(pstSolutionVersionInfo.strTargetSolutionInfo, pstSolutionVersionInfo.strCurrentSolutionInfo) < 0)
 					{
 						SevMessageBox.Show(AppLocalizationService.GetLang("Lang_SolVersion_OutOfDate") + "\r\n" + AppLocalizationService.GetLang("版本信息") + pstSolutionVersionInfo.strTargetSolutionInfo, MessageIcons.Error);
 					}
@@ -654,7 +657,8 @@ public class ProjectManager : NotifyPropertyChangedBase
 						bool flag3 = false;
 						bool flag4 = false;
 						string lang = AppLocalizationService.GetLang("Lang_version");
-						if (num == 0 && string.Compare(pstSolutionVersionInfo.strTargetSolutionInfo, lang) < 0)
+						// 同上：升级判定也按文件版本 vs 当前产品版本，不用本地化文案里的原厂基线版本。
+						if (num == 0 && string.Compare(pstSolutionVersionInfo.strTargetSolutionInfo, pstSolutionVersionInfo.strCurrentSolutionInfo) < 0)
 						{
 							flag4 = true;
 							string compatibleToolPath = PlatformIdentity.GetOwnPath(PlatformIdentity.CompatibleToolExecutableName);

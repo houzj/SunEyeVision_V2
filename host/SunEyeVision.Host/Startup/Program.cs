@@ -22,6 +22,8 @@ using SunEyeVision.Frontend.Base;
 using SunEyeVision.Controls;
 using SunEyeVision.Core;
 using SunEyeVision.PlatformSDKCS;
+using SunEyeVision.PlatformClient;
+using SevPlatformClient = SunEyeVision.PlatformClient.PlatformClient;
 using SunEyeVision.User;
 using SunEyeVision.Utility;
 using SunEyeVision.Utility.SingleInstance;
@@ -74,13 +76,16 @@ internal static class Program
 	}
 
 	/// <summary>
-	/// 启动时按原厂 <c>StartServerByExe</c> 语义确保平台服务可用：
-	/// 0 = 系统服务形式（已注册则启动；未安装则保持进程内）；1 = 以 exe 方式拉起服务进程。
-	/// 界面目前仍使用进程内引擎（远程客户端尚未接管界面），这里只负责服务可用性，
-	/// 不改变现有引擎归属；失败只记日志，不阻断启动。
+	/// 启动时按原厂 <c>StartServerByExe</c> 语义确保平台服务可用，并按 <c>UseRemoteEngine</c>
+	/// 决定引擎归属：1（默认，原厂语义）= 界面端没有引擎，全部平台调用走远程服务；0 = 调试用进程内引擎。
+	/// 请求远程但服务不可达时直接拒绝启动（报错优先，不静默退回进程内另跑一份引擎）。
 	/// </summary>
-	private static void EnsurePlatformService()
+	/// <returns>false 表示启动条件不满足，调用方应终止启动。</returns>
+	private static bool EnsurePlatformService()
 	{
+		string host = "127.0.0.1";
+		int port = 6556;
+		bool ready = false;
 		try
 		{
 			string mode = ConfigurationHelper.GetConfig("StartServerByExe");
@@ -90,26 +95,64 @@ internal static class Program
 				address = "127.0.0.1:6556";
 			}
 			string[] parts = address.Split(':');
-			string host = parts.Length == 2 ? parts[0] : "127.0.0.1";
-			int port = parts.Length == 2 && int.TryParse(parts[1], out int parsedPort) ? parsedPort : 6556;
+			host = parts.Length == 2 ? parts[0] : "127.0.0.1";
+			port = parts.Length == 2 && int.TryParse(parts[1], out int parsedPort) ? parsedPort : 6556;
 			string serviceExe = Path.Combine(AppDomain.CurrentDomain.BaseDirectory,
 				"..", "SunEyeVision.PlatformService", "SunEyeVision.PlatformService.exe");
-			bool ready = PlatformServiceLauncher.EnsureRunning(host, port,
+			ready = PlatformServiceLauncher.EnsureRunning(host, port,
 				mode == "1" ? PlatformServiceLauncher.ModeSpawnExe : PlatformServiceLauncher.ModeSystemService,
 				"SunEyeVisionServer", serviceExe, 15000, message => LogHelper.Info(message));
-			LogHelper.Info(ready
-				? "平台服务可用：" + host + ":" + port
-				: "平台服务不可用，使用进程内引擎：" + host + ":" + port);
 		}
 		catch (Exception ex)
 		{
-			LogHelper.Error("确保平台服务可用时异常（不影响启动）：" + ex.Message);
+			LogHelper.Error("确保平台服务可用时异常：" + ex.Message);
+		}
+
+		string remote = ConfigurationHelper.GetConfig("UseRemoteEngine");
+		if (string.Equals(remote, "0", StringComparison.Ordinal))
+		{
+			LogHelper.Info(ready
+				? "平台后端：进程内引擎（UseRemoteEngine=0，服务仍在运行：" + host + ":" + port + "）"
+				: "平台后端：进程内引擎（UseRemoteEngine=0），平台服务不可用：" + host + ":" + port);
+			return true;
+		}
+		if (!ready)
+		{
+			LogHelper.Error("平台服务不可达，且未允许进程内回退（UseRemoteEngine=" + (remote ?? "<空，按远程>") + "）：" + host + ":" + port);
+			System.Windows.MessageBox.Show(
+				"平台服务不可达：" + host + ":" + port + "\r\n\r\n"
+				+ "本产品按原厂形态由服务端承载引擎，界面端不能单独运行。\r\n"
+				+ "请确认 " + "SunEyeVisionServer" + " 服务已注册并运行，或把配置 UseRemoteEngine 改为 0（仅调试用进程内引擎）。",
+				"平台服务不可达",
+				MessageBoxButton.OK,
+				MessageBoxImage.Error);
+			return false;
+		}
+		try
+		{
+			SevPlatformClient client = new SevPlatformClient(host, port);
+			SevPlatformHostBackend.Current = new RemotePlatformBackend(client);
+			LogHelper.Info("平台后端：远程引擎 " + host + ":" + port);
+			return true;
+		}
+		catch (Exception ex)
+		{
+			LogHelper.Error("连接平台服务失败：" + host + ":" + port + " " + ex.Message);
+			System.Windows.MessageBox.Show(
+				"连接平台服务失败：" + host + ":" + port + "\r\n" + ex.Message,
+				"平台服务连接失败",
+				MessageBoxButton.OK,
+				MessageBoxImage.Error);
+			return false;
 		}
 	}
 
 	private static void StartApp(string[] args)
 	{
-		EnsurePlatformService();
+		if (!EnsurePlatformService())
+		{
+			return;
+		}
 		// 原件带参数启动时执行 RefreshRegistry，把 .solx 关联改写为原厂 ProgID vm310，
 		// 打开一次方案文件就会篡改原厂的文件关联；本产品不接管该关联，故不写注册表。
 		Arguments = args;

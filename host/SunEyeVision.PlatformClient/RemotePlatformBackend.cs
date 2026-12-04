@@ -183,6 +183,12 @@ public sealed class RemotePlatformBackend : ISevPlatformHostBackend
 
 	public bool TryFillExecutableProcessList(IntPtr buffer)
 	{
+		return TryFillProcessList(buffer);
+	}
+
+	/// <summary>全部流程列表（原厂 IMVS_GetAllProcessList）：服务端 GetProceduresInfo 返回全部流程。</summary>
+	public bool TryFillProcessList(IntPtr buffer)
+	{
 		if (!TrySend("GetProceduresInfo", new { }, out JsonElement body)
 			|| !body.TryGetProperty("items", out JsonElement items))
 		{

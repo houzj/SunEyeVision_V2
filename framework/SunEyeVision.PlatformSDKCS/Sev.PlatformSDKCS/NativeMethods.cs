@@ -233,13 +233,8 @@ internal static class NativeMethods
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
 	public static int IMVS_GetAllProcessList(IntPtr handle, IntPtr pstProcessInfoList)
 	{
-		// 原厂返回服务端全部流程；本产品的流程就在本地对象图里，调用方直接读图即可。
-		// 这里按「空列表」回填：结构首字段 nNum=0，调用方据此得到 0 项而不是未初始化数据。
-		if (pstProcessInfoList != IntPtr.Zero)
-		{
-			Marshal.WriteInt32(pstProcessInfoList, 0);
-		}
-		return SevPlatformHost.Ok;
+		// 原厂返回服务端全部流程；本产品的流程在平台对象图里，由后端按同一结构体回填。
+		return SevPlatformHost.GetAllProcessList(pstProcessInfoList);
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。

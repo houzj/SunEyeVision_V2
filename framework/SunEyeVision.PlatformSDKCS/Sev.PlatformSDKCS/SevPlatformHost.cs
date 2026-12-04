@@ -278,6 +278,19 @@ internal static class SevPlatformHost
 		CSevObjectBase.RaiseSolutionLoadEnd(info);
 	}
 
+	/// <summary>上报「方案保存结束」（原厂 infoType 17）；客户端 <c>SyncSaveSolution</c> 靠它解除等待。</summary>
+	internal static void ReportSolutionSaveEnd(string path, uint status)
+	{
+		ImvsSdkDefine.IMVS_SOLUTION_SAVE_END_INFO info = new ImvsSdkDefine.IMVS_SOLUTION_SAVE_END_INFO
+		{
+			nClientType = 0u,
+			nStatus = status,
+			strSolPath = Fill(path ?? string.Empty, 780),
+			nReserved = new uint[4]
+		};
+		CSevObjectBase.RaiseSolutionSaveEnd(info);
+	}
+
 	internal static void RebuildProcessRegistry()
 	{
 		ISevPlatformHostBackend backend = SevPlatformHostBackend.Current;
@@ -891,6 +904,21 @@ internal static class SevPlatformHost
 			return ParamNotExist;
 		}
 		return backend.TryFillModuleListByType(moduleType, buffer) ? Ok : ParamNotExist;
+	}
+
+	/// <summary>全部流程列表（原厂 IMVS_GetAllProcessList）。客户端 <c>SevSolution.LoadProcedures</c> 靠它重建方案根节点。</summary>
+	internal static int GetAllProcessList(IntPtr buffer)
+	{
+		ISevPlatformHostBackend backend = SevPlatformHostBackend.Current;
+		if (backend == null)
+		{
+			return Retryable;
+		}
+		if (buffer == IntPtr.Zero)
+		{
+			return ParamNotExist;
+		}
+		return backend.TryFillProcessList(buffer) ? Ok : ParamNotExist;
 	}
 
 	/// <summary>可执行流程列表（原厂 IMVS_GetAllExecutableProcedure）。</summary>

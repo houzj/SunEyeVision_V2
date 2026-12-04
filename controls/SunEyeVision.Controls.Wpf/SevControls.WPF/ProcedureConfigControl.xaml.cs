@@ -981,6 +981,8 @@ public partial class ProcedureConfigControl : ServiceProvideControl, INotifyProp
 		ProcedureConfigControl procedureConfigControl = (ProcedureConfigControl)d;
 		IEnumerable enumerable = (IEnumerable)e.OldValue;
 		IEnumerable enumerable2 = (IEnumerable)e.NewValue;
+		SunEyeVision.Log.LogHelper.Info("[流程控件] Procedures 变更 旧=" + ((enumerable as System.Collections.ICollection)?.Count.ToString() ?? "null")
+			+ " 新=" + ((enumerable2 as System.Collections.ICollection)?.Count.ToString() ?? "null"));
 		if (enumerable != null)
 		{
 			CollectionChangedEventManager.RemoveHandler(enumerable as INotifyCollectionChanged, procedureConfigControl.Procedures_CollectionChanged);

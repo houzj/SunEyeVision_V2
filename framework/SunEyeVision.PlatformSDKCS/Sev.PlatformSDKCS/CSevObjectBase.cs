@@ -170,6 +170,15 @@ public class CSevObjectBase
 	}
 
 	/// <summary>
+	/// 触发「方案保存结束」回调（原厂 infoType 17）。客户端 <c>SyncSaveSolution</c> 在
+	/// <c>SyncWaitor</c> 上等的就是这个回调置位；进程内模式必须由后端自己上报。
+	/// </summary>
+	internal static void RaiseSolutionSaveEnd(ImvsSdkDefine.IMVS_SOLUTION_SAVE_END_INFO info)
+	{
+		OnModuleSolutionSaveEndCallBack?.Invoke(info);
+	}
+
+	/// <summary>
 	/// 模块方案加载进度
 	/// </summary>
 	public static event ModuleSolutionLoadProcessCallBack OnModuleSolutionLoadProcessCallBack;

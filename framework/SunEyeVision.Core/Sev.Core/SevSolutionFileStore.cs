@@ -315,6 +315,9 @@ internal static class SevSolutionFileStore
 				PubModuleId = connection.SrcModuleId,
 				PubOutput = connection.SrcPort
 			}, false);
+			// 模块连接边同样要重建：客户端 LoadNextAndPreModules 靠 IMVS_GetMultiModuleConnect 还原
+			// 前后序模块，画布连线就是从 <c>NextModules</c> 画出来的。
+			SevPlatformHostBackend.Current?.ConnectModules(connection.SrcModuleId, connection.DstModuleId);
 			restored++;
 		}
 		SunEyeVision.Log.LogHelper.Info($"恢复连接：{restored}/{connections.Count}");

@@ -627,6 +627,7 @@ public class ProjectManager : NotifyPropertyChangedBase
 									SaveCalibUserData();
 								});
 								SevSolution.Export(solutionPath, "", bDisplayProgress: false);
+								LogHelper.Info("[打开方案] 旧方案快照已导出");
 								Application.Current.Dispatcher.Invoke(() =>
 								{
 									Ioc.Get<IUnRedoService>()?.Register(new SolutionUnRedoOperation(Redo_Solution, Undo_Solution, new UnRedo_SolutionData
@@ -659,6 +660,7 @@ public class ProjectManager : NotifyPropertyChangedBase
 								}), displayStr);
 							});
 						}
+						LogHelper.Info("[打开方案] 旧方案快照与撤销登记完成，准备加载 " + filename);
 						if (GlobalCommunicationMgr.Instance.IsGet)
 						{
 							GlobalCommunicationMgr.Instance.CloseComm();

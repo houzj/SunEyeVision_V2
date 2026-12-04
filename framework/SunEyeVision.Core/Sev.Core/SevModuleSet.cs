@@ -97,12 +97,13 @@ public abstract class SevModuleSet : SevModule, ISevModuleSet, ISevFrameBase, IP
 			{
 				lock (syncObject)
 				{
-					if (modules_IsLoaded)
-					{
-						return _Modules;
-					}
-					Ioc.Get<IUnRedoService>()?.SetIsLaziLoading(isLaziLoading: true);
-					LoadModules();
+				if (modules_IsLoaded)
+				{
+					return _Modules;
+				}
+				SunEyeVision.Log.LogHelper.Info($"[加载还原] Modules 懒加载 type={GetType().Name} id={ID}");
+				Ioc.Get<IUnRedoService>()?.SetIsLaziLoading(isLaziLoading: true);
+				LoadModules();
 				}
 				LoadConnections(_Modules);
 				foreach (SevModule module in _Modules)
@@ -283,6 +284,7 @@ public abstract class SevModuleSet : SevModule, ISevModuleSet, ISevFrameBase, IP
 	{
 		_Modules = new SevModuleCollection<SevModule>();
 		modules_IsLoaded = false;
+		SunEyeVision.Log.LogHelper.Info($"[加载还原] ResetLazyBuilder type={GetType().Name} id={ID}");
 		OnPropertyChanged("Modules");
 		OnPropertyChanged("Children");
 		isLazyVarModule = false;

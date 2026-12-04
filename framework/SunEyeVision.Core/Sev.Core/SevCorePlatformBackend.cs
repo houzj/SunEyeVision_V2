@@ -1130,6 +1130,17 @@ public sealed class SevCorePlatformBackend : ISevPlatformHostBackend
 
 	public bool TryFillExecutableProcessList(IntPtr buffer)
 	{
+		return FillProcessList(buffer, onlyExecutable: true);
+	}
+
+	/// <summary>全部流程列表（原厂 IMVS_GetAllProcessList）：不过滤禁用流程，客户端据此重建方案根节点。</summary>
+	public bool TryFillProcessList(IntPtr buffer)
+	{
+		return FillProcessList(buffer, onlyExecutable: false);
+	}
+
+	private bool FillProcessList(IntPtr buffer, bool onlyExecutable)
+	{
 		SevSolution solution = SevSolution.Instance;
 		if (buffer == IntPtr.Zero || solution?.AllModules == null)
 		{
@@ -1138,7 +1149,7 @@ public sealed class SevCorePlatformBackend : ISevPlatformHostBackend
 		List<SevProcedure> procedures = new List<SevProcedure>();
 		foreach (SevModule module in solution.AllModules.Values)
 		{
-			if (module is SevProcedure procedure && !procedure.IsForbidden)
+			if (module is SevProcedure procedure && (!onlyExecutable || !procedure.IsForbidden))
 			{
 				procedures.Add(procedure);
 			}
@@ -1538,7 +1549,17 @@ public sealed class SevCorePlatformBackend : ISevPlatformHostBackend
 		{
 			return false;
 		}
-		SevSolutionFileStore.Save(solution, path);
+		try
+		{
+			SevSolutionFileStore.Save(solution, path);
+		}
+		catch
+		{
+			// 失败也要发保存结束（status=1），否则客户端 SyncSaveSolution 会一直等。
+			SevPlatformHostBackend.NotifySolutionSaveEnd(path, 1u);
+			throw;
+		}
+		SevPlatformHostBackend.NotifySolutionSaveEnd(path, 0u);
 		return true;
 	}
 

@@ -686,8 +686,9 @@ internal static partial class EngineCommands
 			{
 				return Error(PlatformCommand.ParamInvalid, "未给出路径且当前方案没有路径");
 			}
-			// 原厂保存是「命令受理 + 16/17/18 上报」两段：客户端 SyncSaveSolution 在
-			// SyncWaitor 上等的是 18（保存结束），只回命令应答会让它一直等下去。
+			// 原厂保存是「命令受理 + 16/17 上报」两段：16 = 保存开始，17 = 保存结束
+			// （18 是保存进度；客户端 CVmObjectBase.cs:769 把 17 解成 IMVS_SOLUTION_SAVE_END_INFO，
+			// 并靠它置 mWaitSaveSolutionFlag，发 18 会让 SyncSaveSolution 永远等下去）。
 			PlatformServer server = PlatformServer.Current;
 			server?.ReportPlatformInfo(16u, StructBytes(new ImvsSdkDefine.IMVS_SOLUTION_SAVE_BEGEIN_INFO
 			{
@@ -701,7 +702,7 @@ internal static partial class EngineCommands
 			}
 			catch (Exception saveEx)
 			{
-				server?.ReportPlatformInfo(18u, StructBytes(new ImvsSdkDefine.IMVS_SOLUTION_SAVE_END_INFO
+				server?.ReportPlatformInfo(17u, StructBytes(new ImvsSdkDefine.IMVS_SOLUTION_SAVE_END_INFO
 				{
 					nClientType = 0u,
 					nStatus = 1u,
@@ -710,7 +711,7 @@ internal static partial class EngineCommands
 				}));
 				throw saveEx;
 			}
-			server?.ReportPlatformInfo(18u, StructBytes(new ImvsSdkDefine.IMVS_SOLUTION_SAVE_END_INFO
+			server?.ReportPlatformInfo(17u, StructBytes(new ImvsSdkDefine.IMVS_SOLUTION_SAVE_END_INFO
 			{
 				nClientType = 0u,
 				nStatus = 0u,

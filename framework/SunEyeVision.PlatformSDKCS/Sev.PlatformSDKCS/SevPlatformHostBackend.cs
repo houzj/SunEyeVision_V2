@@ -95,6 +95,9 @@ public interface ISevPlatformHostBackend
 	/// </summary>
 	bool TryFillExecutableProcessList(IntPtr buffer);
 
+	/// <summary>填充全部流程列表（原厂 <c>IMVS_GetAllProcessList</c>）；客户端 <c>SevSolution.LoadProcedures</c> 依赖它。</summary>
+	bool TryFillProcessList(IntPtr buffer);
+
 	/// <summary>
 	/// 按端口名写入模块输入值（原厂 <c>IMVS_SetInputInt</c> / <c>SetInputFloat</c> / <c>SetInputString</c> 共用）。
 	/// 返回 false 表示对象图里没有该模块或该输入端口。
@@ -470,5 +473,11 @@ public static class SevPlatformHostBackend
 	public static void NotifySolutionLoadEnd(string path, uint status)
 	{
 		SevPlatformHost.ReportSolutionLoadEnd(path, status);
+	}
+
+	/// <summary>上报「方案保存结束」（原厂 infoType 17）；进程内模式保存后必须调用，否则客户端会一直等。</summary>
+	public static void NotifySolutionSaveEnd(string path, uint status)
+	{
+		SevPlatformHost.ReportSolutionSaveEnd(path, status);
 	}
 }

@@ -978,6 +978,9 @@ o-such-file.solution" });
 			new RemotePlatformBackend(client).GetResultSubscriptions(probeIds);
 		Check(subscriptions != null && subscriptions.Count > 0,
 			"订阅表条数=" + (subscriptions?.Count ?? -1));
+		System.Collections.Generic.IList<(uint PreModuleId, uint NextModuleId)> edges =
+			new RemotePlatformBackend(client).GetModuleConnects(probeIds);
+		Check(edges != null && edges.Count > 0, "连接边条数=" + (edges?.Count ?? -1));
 		PlatformResponse save = client.Send("SaveSolution", new { path = output }, 120000);
 		Check(save.Error == 0, "另存方案 " + output + " error=" + save.Error + " " + save.Message);
 		Console.WriteLine(_failed == 0 ? "ALL PASS" : "FAILED=" + _failed);

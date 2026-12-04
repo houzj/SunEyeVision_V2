@@ -56,7 +56,7 @@ code{background:#f2f2f2;padding:1px 4px;border-radius:3px;font-size:13px}
 <tr><th>子项</th><th>原厂</th><th>我方</th><th>判定</th><th>提交</th></tr>
 <tr><td>加载受理</td><td><code>SyncLoadSolution</code> 阻塞等 19/20</td><td>同（宿主非阻塞 + 上报驱动）</td><td class="ok">一致</td><td>—</td></tr>
 <tr><td>加载结束上报</td><td>服务端发 20</td><td>已发（含 status）</td><td class="ok">一致</td><td>e5d955f93</td></tr>
-<tr><td>保存结束上报</td><td>服务端发 16/17/18</td><td>已补 16/18</td><td class="ok">一致</td><td>1af5d23bd</td></tr>
+<tr><td>保存结束上报</td><td>服务端发 16（开始）→ 17（结束），18 为进度</td><td>曾误发 18 当结束，导致客户端 <code>SyncSaveSolution</code> 永久等待；已改为 17</td><td class="ok">已修</td><td>本轮</td></tr>
 <tr><td>加载前关闭方案</td><td>服务端发 832（客户端 <code>nClientType!=0</code> 才重建）</td><td>已发 832（nClientType=1）</td><td class="warn">待验证客户端重建</td><td>—</td></tr>
 <tr><td>模块缓存失效</td><td>靠 <code>Instance = new</code></td><td>加载前后 <code>ResetLazyBuilder</code></td><td class="warn">有意适配（不换实例，避免 UI 引用失效）</td><td>—</td></tr>
 <tr><td>方案扩展名</td><td><code>sol/solx/solw</code></td><td><code>sev/sevx/sevw</code>（流程 <code>sep*</code>、组 <code>seg*</code>）</td><td class="warn">有意适配（命名中立）</td><td>本轮</td></tr>
@@ -68,6 +68,7 @@ code{background:#f2f2f2;padding:1px 4px;border-radius:3px;font-size:13px}
 <tr><td>根容器 ID</td><td><code>70000</code></td><td>同</td><td class="ok">一致</td><td>—</td></tr>
 <tr><td>对象图归属</td><td>服务端权威，客户端代理</td><td>服务端注册 backend，客户端不注册</td><td class="ok">一致</td><td>f5038c3f7</td></tr>
 <tr><td>树加载</td><td><code>LoadModules(ID, 1u)</code> → <code>GetFirstLayerModuleTree</code></td><td>同</td><td class="ok">一致</td><td>—</td></tr>
+<tr><td>客户端流程还原</td><td><code>VmSolution.LoadProcedures</code> → <code>IMVS_GetAllProcessList</code></td><td>该 seam 曾是「回填 nNum=0 空表」的桩，导致加载后流程集合恒为空、画布停在空态</td><td class="ok">已修（走 backend <code>TryFillProcessList</code>）</td><td>本轮</td></tr>
 <tr><td>树加载失败原因</td><td>—</td><td>曾用本地虚拟流程 id 拉树</td><td class="ok">已修</td><td>28ec5b4dc</td></tr>
 </table>
 
@@ -168,7 +169,7 @@ code{background:#f2f2f2;padding:1px 4px;border-radius:3px;font-size:13px}
 <tr><td>G4</td><td>流程运行策略/结果缓存设置不进方案</td><td>L7</td><td>重开后设置丢失</td><td>未做</td></tr>
 <tr><td>G5</td><td>执行状态上报缺失</td><td>L6</td><td>运行中状态/单步/连续状态无来源</td><td>未做</td></tr>
 <tr><td>G6</td><td>客户端 <code>ConnectionEdges</code> 本地副本</td><td>L4</td><td>与 <code>RelateIO</code> 两套真相</td><td class="ok">已修</td></tr>
-<tr><td>G7</td><td>启动参数加载分支未触发</td><td>L1</td><td>带方案启动不加载</td><td>未定位</td></tr>
+<tr><td>G7</td><td>启动参数加载分支未触发</td><td>L1</td><td>带方案启动不加载</td><td class="ok">已修（真因是保存结束上报发了 18，<code>SyncSaveSolution</code> 永久等待）</td></tr>
 <tr><td>G8</td><td>结果缓存放在客户端进程</td><td>L9/L6</td><td>远程模式下结果有两份、易与 executeCount 串扰</td><td>未做</td></tr>
 <tr><td>G9</td><td>大块二进制通道缺失</td><td>L9</td><td>大图像/点云参数无法分块传输</td><td>未做</td></tr>
 </table>
@@ -176,6 +177,8 @@ code{background:#f2f2f2;padding:1px 4px;border-radius:3px;font-size:13px}
 <h2>4 已修记录（按时间倒序）</h2>
 <table>
 <tr><th>提交</th><th>内容</th><th>链路</th></tr>
+<tr><td>本轮</td><td>保存结束上报由 18 改 17（18 是进度），修复 <code>SyncSaveSolution</code> 永久等待导致「带方案启动不加载／界面空流程」</td><td>L1</td></tr>
+<tr><td>本轮</td><td><code>IMVS_GetAllProcessList</code> 去桩：改由 backend 回填全部流程，客户端 <code>LoadProcedures</code> 能重建流程页签</td><td>L3</td></tr>
 <tr><td>本轮</td><td>连接/订阅回到服务端：<code>ConnectModules</code>/<code>DisconnectModules</code> 与 <code>SubscribeResult</code>/<code>UnsubscribeResult</code>/<code>GetMultiModuleSubscribe</code>/<code>QueryIOBeSubscribed</code>/<code>DeleteIOBeSubscribedByParams</code> 全部转发 backend；删除客户端 <code>ConnectionEdges</code>；新增协议命令 107–113</td><td>L4/L7</td></tr>
 <tr><td>本轮</td><td>连接采集按组合端口展开到叶子（<code>ApplyPortRelation</code>），修复“端口连上了但采集为 0”；加载侧重建订阅表</td><td>L4</td></tr>
 <tr><td>本轮</td><td>方案扩展名改 <code>sev/sevx/sevw</code>，清 3 处硬编码 <code>solx</code></td><td>L1</td></tr>

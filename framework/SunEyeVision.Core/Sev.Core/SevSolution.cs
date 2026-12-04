@@ -1284,8 +1284,6 @@ public class SevSolution : SevModuleSet, ISevSolution, IChildren, IZoomIndex, IS
 		{
 			SevPlatformHostBackend.Current = new SevCorePlatformBackend();
 		}
-		// 服务端上报的对象注册事件 → 客户端建代理对象（远端模式下这是唯一的建图入口）。
-		SevPlatformReportApplier.Install();
 		_failReflashFlag = true;
 		_failFlagObject = new object();
 		SolObj = new object();
@@ -3823,6 +3821,7 @@ public class SevSolution : SevModuleSet, ISevSolution, IChildren, IZoomIndex, IS
 	/// </summary>
 	internal static void MSolutionManager_OnSolutionLoadEndCallBack(ImvsSdkDefine.IMVS_SOLUTION_LOAD_END_INFO solutionLoadEndInfo)
 	{
+		LogHelper.Info("[加载链路] ③开始收尾 status=" + solutionLoadEndInfo.nStatus);
 		isLoading = false;
 		_failReflashFlag = true;
 		EndEventArgs e = new EndEventArgs();

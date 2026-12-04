@@ -167,7 +167,7 @@ internal static class Program
 	{
 		try
 		{
-			LogHelper.Info("[上报到达] " + (message?.Response ?? "<null>"));
+			LogHelper.Info("[上报到达] infoType=" + (message?.Body.HasValue == true && message.Body.Value.TryGetProperty("infoType", out System.Text.Json.JsonElement ti) ? ti.GetRawText() : "?") + " name=" + (message?.Response ?? "<null>"));
 			if (message?.Response != "ReportPlatformInfo" || !message.Body.HasValue)
 			{
 				return;
@@ -185,12 +185,8 @@ internal static class Program
 			//  - 加载结束（20）只置标志、解除等待，必须在本线程立即执行；
 			//    若也排到 UI 队列，UI 线程仍在等加载 → 互等（之前“卡在方案加载中”就是这个）。
 			//  - 其余消息会改对象图/绑定，必须切回 UI 线程，与原厂分发线程的规矩一致。
-			System.Windows.Threading.Dispatcher dispatcher = System.Windows.Application.Current?.Dispatcher;
-			if (infoType != 20u && dispatcher != null && !dispatcher.CheckAccess())
-			{
-				dispatcher.BeginInvoke(new Action(() => SevPlatformHostBackend.RaisePlatformInfo(infoType, payload)));
-				return;
-			}
+			// 照原厂：消息在到达线程上直接处理，不另建队列/线程；
+			// 需要刷新界面的订阅者自己按原厂写法切 Dispatcher（ProjectManager 等已如此）。
 			SevPlatformHostBackend.RaisePlatformInfo(infoType, payload);
 		}
 		catch (Exception ex)

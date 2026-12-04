@@ -1,0 +1,47 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><title>平台命令词汇表（B1 相关）</title>
+<style>body{font-family:"Microsoft YaHei",sans-serif;max-width:960px;margin:24px auto;padding:0 16px;line-height:1.7}
+h1{font-size:20px;border-bottom:2px solid #333;padding-bottom:8px}h2{font-size:15px;margin-top:22px;border-left:4px solid #4a6fa5;padding-left:8px}
+table{border-collapse:collapse;width:100%;margin:10px 0;font-size:13px}th,td{border:1px solid #ccc;padding:6px 8px;vertical-align:top}
+th{background:#eef2f7;text-align:left}code{background:#f4f4f4;padding:1px 4px;border-radius:3px;font-size:12px}
+.note{background:#fff8e1;border-left:4px solid #f0ad4e;padding:8px 12px;margin:10px 0}</style></head><body>
+<h1>平台命令词汇表（B1 相关）</h1>
+<p>取证方式：对 <code>PlatformManager.dll</code> 全文件提取可打印字符串（6865 个标识符），按命令动词前缀筛选得到 <b>497 个命令样式候选</b>，下表为 B1（方案与流程）所需的子集。</p>
+<div class="note">命令名必须取自该词汇表，不自造；我方编号仍按 <code>PlatformCommand.Table</code> 固定分配，不与原厂编号混用。</div>
+<h2>B1 需要的命令名（已证实存在于引擎字面量）</h2><table><tr><th>命令名</th><th>用途</th></tr>
+<tr><td><code>LoadSolution</code></td><td>方案加载（客户端请求服务端载入方案文件）</td></tr>
+<tr><td><code>SaveSolution</code></td><td>方案保存</td></tr>
+<tr><td><code>LoadSolutionLocalhost</code></td><td>本机方案加载（本地模式）</td></tr>
+<tr><td><code>LoadSolutionEndSignal</code></td><td>方案加载完成信号（与客户端握手）</td></tr>
+<tr><td><code>LoadSolutionWhenServerStart</code></td><td>服务启动时自动加载方案（对应 AutoLoadSolution.cfg）</td></tr>
+<tr><td><code>SaveSolutionXml</code></td><td>方案导出为 XML 中间态</td></tr>
+<tr><td><code>SaveSolutionXmlToData</code></td><td>方案导出为数据块</td></tr>
+<tr><td><code>GetSolutionInfo</code></td><td>方案信息（路径/版本/脏标记）</td></tr>
+<tr><td><code>SetCurrentSolModifyFlag</code></td><td>设置方案脏标记</td></tr>
+<tr><td><code>GetProceduresInfo</code></td><td>全部流程信息</td></tr>
+<tr><td><code>GetProcedureStatus</code></td><td>流程运行状态</td></tr>
+<tr><td><code>GetProcedureCount</code></td><td>流程数量</td></tr>
+<tr><td><code>CheckProcedureIdName</code></td><td>流程 ID 与名称校验（重名检查）</td></tr>
+<tr><td><code>GetProcedureNewName / GetProcedureNewNameById</code></td><td>生成流程新名称（重名时用）</td></tr>
+<tr><td><code>SetProcdureName / SetProcedureName</code></td><td>流程改名</td></tr>
+<tr><td><code>DeleteOneProcedure / DeleteOneProcedureMng</code></td><td>删流程（含流程管理器条目）</td></tr>
+<tr><td><code>AddOneProcedureWhenImport</code></td><td>导入时建流程</td></tr>
+<tr><td><code>GetFirstLayerModule</code></td><td>流程/组的第一层模块</td></tr>
+<tr><td><code>GetModuleConnectMap</code></td><td>连线关系图</td></tr>
+<tr><td><code>GetConnFrontModuleList / GetConnFollowingModuleList</code></td><td>前置/后置模块列表</td></tr>
+<tr><td><code>QuerySubContainIdList</code></td><td>直属子节点 ID 列表</td></tr>
+<tr><td><code>SetModuleLoadState</code></td><td>模块加载状态</td></tr>
+</table>
+<h2>与现有实现的对照</h2><table><tr><th>命令名</th><th>我方现状</th></tr>
+<tr><td><code>AddOneProcedure</code></td><td>已实现</td></tr>
+<tr><td><code>DeleteProcedure</code></td><td>已实现</td></tr>
+<tr><td><code>UpdateProcedure</code></td><td>已实现</td></tr>
+<tr><td><code>SetRunWaitTime</code></td><td>已实现</td></tr>
+<tr><td><code>AddModule</code></td><td>已实现</td></tr>
+<tr><td><code>CheckModuleSet</code></td><td>已实现</td></tr>
+<tr><td><code>SetMultiModuUiParam</code></td><td>已实现</td></tr>
+<tr><td><code>GetModuleConnectMap</code></td><td>未实现（连线查询）</td></tr>
+<tr><td><code>GetFirstLayerModule</code></td><td>未实现（第一层模块查询）</td></tr>
+<tr><td><code>LoadSolution</code></td><td>未实现</td></tr>
+<tr><td><code>SaveSolution</code></td><td>未实现</td></tr>
+<tr><td><code>GetSolutionInfo</code></td><td>未实现（现有 GetSolutionVersion 覆盖版本，未覆盖路径/脏标记）</td></tr>
+</table></body></html>

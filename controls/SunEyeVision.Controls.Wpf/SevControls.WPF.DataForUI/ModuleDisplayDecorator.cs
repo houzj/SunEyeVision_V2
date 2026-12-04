@@ -456,6 +456,7 @@ public class ModuleDisplayDecorator : DecoratorBase, IDecorate, IDisposable
 			ImageViewItem imageViewItem = (IsDoubleImageMode ? SelectedInputImage : SelectedImage);
 			if (imageViewItem == null)
 			{
+				LogRoiDiag("selected-null");
 				return false;
 			}
 			if ((SevModule.Params as IData).Data is AlgorithmTabRoot algorithmTabRoot)
@@ -463,6 +464,7 @@ public class ModuleDisplayDecorator : DecoratorBase, IDecorate, IDisposable
 				bool flag = CheckStatus(algorithmTabRoot);
 				if (!flag)
 				{
+					LogRoiDiag("check-status-false");
 					return flag;
 				}
 				if (algorithmTabRoot.GetItem((NameValueItem p) => p is AddList_EdgeInspGroup)?.FirstOrDefault() is AddList_EdgeInspGroup { CurItem: not null } addList_EdgeInspGroup)
@@ -470,6 +472,7 @@ public class ModuleDisplayDecorator : DecoratorBase, IDecorate, IDisposable
 					flag = CheckStatus(addList_EdgeInspGroup.CurItem.info.AlgorithmRoot);
 					if (!flag)
 					{
+						LogRoiDiag("check-status-group-false");
 						return flag;
 					}
 				}
@@ -479,9 +482,29 @@ public class ModuleDisplayDecorator : DecoratorBase, IDecorate, IDisposable
 			IDecoratorAddition mosuleDecoratorAddition = MosuleDecoratorAddition;
 			if (mosuleDecoratorAddition != null && mosuleDecoratorAddition.IsCanDrawROIOut(sevIO, sevIO.Root, ImageInputs, out returnVal))
 			{
+				LogRoiDiag("addition=" + returnVal);
 				return returnVal;
 			}
-			return ImageInputs.Contains(sevIO.FullName);
+			bool contained = ImageInputs.Contains(sevIO.FullName);
+			LogRoiDiag("contains=" + contained);
+			return contained;
+		}
+	}
+
+	// 【ROI诊断·临时】定位 B-001，取证后删除（不改判定逻辑）
+	private void LogRoiDiag(string reason)
+	{
+		try
+		{
+			ImageViewItem selected = SelectedImage;
+			ImageViewItem selectedIn = SelectedInputImage;
+			string selectedName = (selected?.DisplayValue as SevIO)?.FullName ?? (selected?.DisplayValue == null ? "null" : selected.DisplayValue.GetType().Name);
+			string selectedInName = (selectedIn?.DisplayValue as SevIO)?.FullName ?? (selectedIn?.DisplayValue == null ? "null" : selectedIn.DisplayValue.GetType().Name);
+			LogHelper.Info($"【ROI诊断】reason={reason}; double={IsDoubleImageMode}; selected={selectedName}; selectedIn={selectedInName}; inputs=[{string.Join("|", ImageInputs)}]");
+		}
+		catch (Exception ex)
+		{
+			LogHelper.Error("【ROI诊断】记录失败: " + ex.Message);
 		}
 	}
 
@@ -876,9 +899,7 @@ public class ModuleDisplayDecorator : DecoratorBase, IDecorate, IDisposable
 			ImvsSdkDefine.IMVS_QUERY_MODULE_RES_INFO_LIST? resultList = ServerSDKManager.serverSDKManager.mModuleManager.QueryModuleHistoryResult(SevModule.ID, 0, 1u, ref pstModuleResBuff);
 			if (!resultList.HasValue)
 			{
-				// 本产品没有服务端，查询接口返回空表；改用模块自身记录的执行历史填充
-				// （同样是「执行序号 / 时间 / 模块数据」三元组，只是数据源从服务端换成了模块）。
-				AppendExecutionHistory();
+				// 原厂语义：查询无结果（0xE0000315）直接返回，历史表数据只来自结果缓存。
 				return;
 			}
 			int num = AnalyzeResultList(resultList, isChangeErrorInfo: true, ref index, ref totalNum);
@@ -921,29 +942,6 @@ public class ModuleDisplayDecorator : DecoratorBase, IDecorate, IDisposable
 				ServerSDKManager.serverSDKManager.mModuleManager.ReleaseModuleHistoryResult(ref pstModuleResBuff);
 			}
 			ignoreRefreshRecordTimerTick = false;
-		}
-	}
-
-	/// <summary>
-	/// 用模块自身的执行历史填充「历史结果」表（最新的在最上面）。
-	/// 对应原厂从服务端查询回来后经 AnalyzeResultList 逐条加入的展示结果。
-	/// </summary>
-	private void AppendExecutionHistory()
-	{
-		if (!(SevModule is SevModule module))
-		{
-			return;
-		}
-		System.Collections.Generic.IReadOnlyList<SevExecutionRecord> records = module.ExecutionHistory;
-		for (int i = records.Count - 1; i >= 0; i--)
-		{
-			SevExecutionRecord record = records[i];
-			ModuleDisplayInfoList.Add(new LogInfo
-			{
-				RowIndex = record.ExecuteCount,
-				AddTime = record.EndTime.ToString("yyyy-MM-dd HH:mm:ss:fff"),
-				Content = record.Content
-			});
 		}
 	}
 

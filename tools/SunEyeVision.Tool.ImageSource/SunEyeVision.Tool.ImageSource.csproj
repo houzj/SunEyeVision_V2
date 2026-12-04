@@ -7,7 +7,9 @@
   -->
   <PropertyGroup>
     <TargetFramework>net10.0-windows</TargetFramework>
-    <AssemblyName>SunEyeVision.Tool.ImageSource</AssemblyName>
+    <!-- 原厂发布契约：模块 dll 名为 <模块名>Cs.dll（目录名 = 模块名）。
+         加载器 LoadModuleDLL 按 moduleName + "Cs.dll" 定位，命名不符会退化成基类空壳。 -->
+    <AssemblyName>ImageSourceCs</AssemblyName>
     <RootNamespace>SunEyeVision.Tool.ImageSource</RootNamespace>
     <Nullable>disable</Nullable>
     <ImplicitUsings>disable</ImplicitUsings>
@@ -16,7 +18,8 @@
     本工具不引用任何 UI 控件或宿主，仍只依赖 Core 与 Data。
     -->
     <UseWPF>true</UseWPF>
-    <PackageDir>$(MSBuildThisFileDirectory)..\..\artifacts\Release\SunEyeVision.Host\Modules\Collection\ImageSource\</PackageDir>
+    <!-- 跟随仓库统一输出规则 artifacts\$(Configuration)\：Debug/Release 各自独立，不互相污染 -->
+<PackageDir>$(V2ArtifactsRoot)SunEyeVision\Module(sp)\x64\Collection\ImageSource\</PackageDir>
   </PropertyGroup>
 
   <ItemGroup>

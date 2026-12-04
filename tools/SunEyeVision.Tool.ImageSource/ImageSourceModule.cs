@@ -68,8 +68,10 @@ public class ImageSourceModule : SevModule, IImageSourceNode
 		ModelChanged?.Invoke(this, EventArgs.Empty);
 	}
 
-	public ImageSourceModule(object param, string typeName = null)
-		: base(param, typeName ?? "ImageSource")
+	// 原厂模块契约：构造只接收 proInfo 单参（CreateModuleToolRe 用 new object[1]{proInfo} 反射创建）。
+	// 模块名由基类写入（CreatModuleByInfo 另外再赋 StrModuleName），不要用可选参数，否则反射找不到构造。
+	public ImageSourceModule(object param)
+		: base(param, "ImageSource")
 	{
 		// 图片列表面板一加载就会读 ImageNumber 重建列表（原件由服务端保证该参数存在），
 		// 这里在建节点时给初值，避免首次读取不到参数直接抛异常导致列表初始化失败。

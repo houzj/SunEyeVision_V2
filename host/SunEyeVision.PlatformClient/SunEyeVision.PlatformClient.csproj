@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <!-- 可执行应用：输出到 artifacts/<配置>/，形成「一个应用一个目录」的发布形态 -->
+    <OutDir>$(V2ArtifactsRoot)$(MSBuildProjectName)\</OutDir>
+
+
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <Nullable>disable</Nullable>
+    <AssemblyName>SunEyeVision.PlatformClient</AssemblyName>
+    <RootNamespace>SunEyeVision.PlatformClient</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="System.ServiceProcess.ServiceController" Version="9.0.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\SunEyeVision.PlatformProtocol\SunEyeVision.PlatformProtocol.csproj" />
+    <ProjectReference Include="..\..\framework\SunEyeVision.PlatformSDKCS\SunEyeVision.PlatformSDKCS.csproj" />
+  </ItemGroup>
+
+</Project>

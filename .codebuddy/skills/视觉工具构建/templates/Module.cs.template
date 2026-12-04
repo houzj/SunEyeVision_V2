@@ -1,0 +1,59 @@
+using System;
+using System.Globalization;
+using SunEyeVision.Core;
+using SunEyeVision.Data;
+
+namespace SunEyeVision.Tool.<工具>;
+
+/// <summary>
+/// <工具中文名>模块（原厂 <分类>/<IMVS模块名>）。
+/// 职责：读输入端口 → 算法 → 发布输出端口。参数页与结果显示由声明包驱动，本类不建 UI。
+/// </summary>
+public class <工具>Module : SevModule
+{
+	public <工具>Module(object param, string typeName = null)
+		: base(param, typeName ?? "<工具>")
+	{
+	}
+
+	/// <summary>
+	/// 创建后钩子：新节点写 ROI 默认值；重开方案保持原值。
+	/// 没有 ROI 的工具删掉本方法。
+	/// </summary>
+	protected override void OnModuleCreated()
+	{
+		<工具>Param toolParam = new <工具>Param(ID);
+		if (!HasBinaryParam(toolParam.RoiManager.RoiName))
+		{
+			toolParam.RoiManager.SetDrawRoi();
+		}
+	}
+
+	/// <summary>执行：输入 → 算法 → 发布。未实现的分支必须抛异常，不许静默返回。</summary>
+	public override void ExecuteModule()
+	{
+		ImageData image = Inputs["<输入端口>"]?.Children["<输入子项>"]?.GetValue(ExecuteCount, 0) as ImageData;
+		if (image?.ImageBuffer == null)
+		{
+			throw new InvalidOperationException("<工具>未取到输入图像（<输入端口>.<输入子项>）");
+		}
+
+		// 参数名必须来自 <工具>Algorithm.xml / <工具>AlgorithmTab.xml
+		double threshold = ParseDouble("<参数名>");
+
+		<工具>Result result = <工具>Algorithm.Run(image, threshold);
+
+		SevIO output = Outputs["<输出端口>"];
+		PublishOutputValue(output.Children["<输出子项>"], new object[] { result.Value });
+	}
+
+	private double ParseDouble(string key)
+	{
+		string text = Params[key];
+		if (string.IsNullOrWhiteSpace(text))
+		{
+			throw new InvalidOperationException("<工具>缺少参数 " + key + "（检查 Algorithm.xml 声明）");
+		}
+		return double.Parse(text, CultureInfo.InvariantCulture);
+	}
+}

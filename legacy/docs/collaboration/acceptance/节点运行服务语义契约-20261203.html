@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>节点运行服务语义契约（第一版）-20261203</title>
+<style>
+body{font-family:"Microsoft YaHei",sans-serif;max-width:1100px;margin:24px auto;line-height:1.6;color:#222}
+h1{font-size:22px;border-bottom:2px solid #d9dee5;padding-bottom:8px}
+h2{font-size:17px;margin-top:26px;color:#1f4e79}
+table{border-collapse:collapse;width:100%;margin:10px 0 18px;font-size:13px}
+th,td{border:1px solid #ccd4dd;padding:6px 8px;vertical-align:top}
+th{background:#eef3f8;text-align:left}
+code{background:#f3f5f7;padding:1px 4px;border-radius:3px;font-size:12px}
+.tag{display:inline-block;padding:1px 6px;border-radius:3px;font-size:12px}
+.ok{background:#e6f4ea;color:#1e6b34}.q{background:#fff4e5;color:#8a5a00}.gap{background:#fdecea;color:#a12622}
+.note{background:#f7f9fb;border-left:3px solid #7aa7d9;padding:10px 12px;margin:12px 0}
+</style>
+</head>
+<body>
+<h1>节点运行服务语义契约（第一版）</h1>
+<p>记录时间：2026-12-03 ｜ 依据：<code>ProcessManager.cs</code>、<code>ImvsSdkDefine.cs</code>（PlatformSDK 契约，非推测） ｜ 状态：语义层已定，顺序/并行等待反编译</p>
+
+<div class="note">
+本文件只写<b>接口契约能确定</b>的语义（方法、参数、状态机、数据结构、等待方式）。
+<b>不写</b>没有证据的东西：模块执行顺序、是否并行、失败后是否继续——这些列为“待反编译/实机确认”。
+</div>
+
+<h2>1 执行命令语义（ProcessManager）</h2>
+<table>
+<tr><th>方法</th><th>底层入口</th><th>语义</th></tr>
+<tr><td><code>SyncExecuteOnce(processId, command, bIsWait, bIsRespondToUI)</code><br><code>ProcessManager.cs:277</code></td>
+<td><code>IMVS_ExecuteOnce_V30</code></td>
+<td>先置 <code>mProcessRunFlag[proc-10000]=false</code> → 发命令 → <code>bIsWait</code> 时 <code>SyncWaitor.PrecisionWait</code> 阻塞到该流程回到空闲（见 §3）</td></tr>
+<tr><td><code>SyncExecuteOnceEX(processId, command, ref executeCount, …)</code><br><code>:337</code></td>
+<td><code>IMVS_PF_ExecuteOnceEX_V30</code></td>
+<td>同单次执行，带回本次执行计数 <code>nExecuteCount</code></td></tr>
+<tr><td><code>ExecuteOnce(processId)</code><br><code>:379</code></td>
+<td><code>IMVS_ExecuteOnce_V30</code></td>
+<td>只发命令、不等待（异步发起）</td></tr>
+<tr><td><code>ContinousRunStart(processId)</code><br><code>:389</code></td>
+<td><code>IMVS_ContinousRunStart_V30</code></td>
+<td>启动连续运行；间隔由 <code>SetContinousRunInterval(processId, ms)</code> 设置（<code>:417</code>，底层 <code>IMVS_SetContinousRunInterval_V30</code>）</td></tr>
+<tr><td><code>StopExecute(processId)</code><br><code>:411</code></td>
+<td><code>IMVS_StopExecute_V30(..., 3)</code></td>
+<td>停止连续运行（第三参数为等待秒数，日志中 <code>SetContinueExecuteTimeGap</code> 默认 100）</td></tr>
+<tr><td><code>RefreshUIStopExecute</code><br><code>:400</code></td>
+<td>同上（后台线程 + 等待）</td>
+<td>UI 侧停止：后台执行 Stop 并等其完成，避免界面卡住</td></tr>
+</table>
+
+<h2>2 执行状态机（已由结构字段确定）</h2>
+<table>
+<tr><th>状态</th><th>值</th><th>语义与触发</th></tr>
+<tr><td>空闲</td><td><code>nWorkStatus = 0</code></td><td>流程本次执行结束（成功或失败）→ 回调里置 <code>mProcessRunFlag=true</code> 释放等待，并记录 <code>nIsExecuteNormal</code></td></tr>
+<tr><td>忙碌</td><td><code>1</code></td><td>执行中；连续运行时持续处于该态</td></tr>
+<tr><td>停止</td><td><code>2</code></td><td>连续运行被停止后上报</td></tr>
+</table>
+<p>证据：<code>ImvsSdkDefine.cs:713-731</code>（<code>nWorkStatus</code> 注释“0是空闲，1是忙碌，2是停止”）；
+<code>ProcessManager.cs:630-650</code>（收到 0 时置运行标志并回调 <code>OnWorkStatusCallBack</code>）。</p>
+
+<h2>3 状态回调载荷</h2>
+<table>
+<tr><th>结构</th><th>关键字段</th><th>用途</th></tr>
+<tr><td><code>IMVS_MODULE_WORK_STAUS</code></td><td><code>nWorkStatus</code>、<code>nProcessID</code>、<code>nExecuteCount</code>、<code>nIsExecuteNormal</code>、<code>fProcessTime</code>、<code>strReCommand</code></td><td>流程级工作状态；同步执行等待、P2P 命令路由</td></tr>
+<tr><td><code>IMVS_REPORT_MODULE_STATUS_INFO_LIST</code></td><td>每模块：<code>nModuleID</code>、<code>nModuProcessStatus</code>、<code>nModuleStatus</code>、<code>fModuleTime</code>、<code>fAlgorithmTime</code>、<code>bIsSelfRun</code></td><td>模块级状态（节点状态条/耗时）</td></tr>
+<tr><td><code>IMVS_MODULE_RESULT_INFO_LIST_EX_Data</code></td><td><code>nStatus</code>、<code>nErrorCode</code>、<code>nCycleID</code>、<code>nModuleID</code>、<code>bIsSelfExecute</code>、<code>nExecuteCount</code>、<code>nResultNum</code>、<code>pInfo</code></td><td>模块结果：端口值、耗时、自执行标记</td></tr>
+<tr><td><code>IMVS_MODULE_RESULT_INFO_EX_Data</code></td><td><code>nValueStatus</code>、<code>strParamName</code>、<code>nParamType</code>、<code>pIntValue/pFloatValue/pStringValue/pImageValue</code></td><td>单个输出项</td></tr>
+</table>
+
+<h2>4 可以确定的设计含义</h2>
+<ol>
+<li><b>单次执行是“发命令 + 等空闲”</b>：等待由状态回调释放，不是轮询 UI；我们的托管执行器必须复刻这个“回调释放等待”的模型。</li>
+<li><b>执行计数属于流程</b>：<code>nExecuteCount</code> 随状态/结果回传；渲染缓存（<code>RenderDataCenter.BeforeExchange/Exchange</code>）依赖它配对。</li>
+<li><b>连续运行 = 服务端循环 + 间隔</b>：UI 只负责 Start/Stop 与间隔，不能在托管侧自建 while 循环抢状态。</li>
+<li><b>停止有等待窗口</b>：<code>StopExecute</code> 传 3（秒），UI 用 <code>RefreshUIStopExecute</code> 后台等待。</li>
+<li><b>自执行标记 <code>bIsSelfExecute</code></b>：区分“本次是模块自执行”还是流程执行，渲染只对自执行结果做交换（见 <code>ModuleResultView.OnModuleCallBackArrived</code>）。</li>
+</ol>
+
+<h2>5 未确认（不在本文件下结论）</h2>
+<table>
+<tr><th>#</th><th>问题</th><th>取证方式</th></tr>
+<tr><td>U1</td><td>流程内模块的执行顺序（集合顺序？依赖顺序？）</td><td>反编译 <code>CProcedureMngForSp::ExecuteOnce</code>/<code>FilterNodeManagerForSP::SPExecuteOnce</code>（进行中）+ 原厂实机日志</td></tr>
+<tr><td>U2</td><td>是否并行执行（分支/多输入）</td><td>同上</td></tr>
+<tr><td>U3</td><td>某模块失败后后续是否继续、如何上报</td><td>同上 + NG 场景实机</td></tr>
+<tr><td>U4</td><td>结果订阅（<code>SubscribeResult</code>）在什么条件下回传</td><td><code>VmModule.cs:1841</code> 调用链 + 实机</td></tr>
+<tr><td>U5</td><td>连续运行间隔单位与最小值</td><td><code>IMVS_SetContinousRunInterval_V30</code> 参数 + 实机</td></tr>
+</table>
+
+<h2>6 服务端反编译取证（第一批，2026-12-03）</h2>
+<p>产物：<code>%LOCALAPPDATA%\SunEyeVision\ghidra-projects\PlatformManager-exec-dump2.txt</code>（414 处字符串引用，365 个函数）。</p>
+<table>
+<tr><th>结论</th><th>证据</th></tr>
+<tr><td><b>执行是异步消息驱动</b>：流程级 <code>ExecuteOnce</code> 只做校验（模块数为 0 报 <code>0xe0000312</code>，相机数越限报 <code>0xe0000718</code>），随后交 <code>SPExecuteOnce</code> 组消息并发送</td>
+<td><code>CProcedureMngForSp::ExecuteOnce</code>（0x1806a3b00）→ <code>FilterNodeManagerForSP::SPExecuteOnce</code>（0x1805e2f90）→ 发送函数后直接记 End</td></tr>
+<tr><td><b>“运行全部”按流程列表迭代</b>：对每个流程做虚函数调用执行；失败（返回 0）后对虚拟流程 <code>10999</code> 再发一次 <code>SPExecuteOnce</code></td>
+<td><code>CiMVSWorkJob::AllProcessExecuteOnce</code>（0x1806171e0）：<code>do { ... } while (plVar11 != plVar12)</code> + <code>if (!bVar5) … SPExecuteOnce(10999)</code></td></tr>
+<tr><td><b>连续运行流程会被单独标记</b>：日志 <code>ProcId[%d] is continue execute</code>，此类流程不参与普通单次遍历</td><td>同上（<code>0x1806171e0</code> 内日志点）</td></tr>
+<tr><td>模块级入口单独存在</td><td><code>CProcessCtrlModuForSp::ExecuteOnce</code>（0x1806a6340）</td></tr>
+<tr><td><b>模块执行是虚表间接调用</b>：入口函数无任何直接调用，仅出现在虚表槽 <code>0x1807ebca0</code>（槽 0），虚表基址 <code>0x1807ebca0</code> 只被类构造 <code>0x1806a62f0</code> 引用</td>
+<td>Xrefs/VtableXref 扫描结果：<code>REF type=DATA from=1806a62f4/1806a62fb func=FUN_1806a62f0</code>；同表槽 1 = <code>ContinueExecuteStart</code>，槽 9 = <code>0x1806a63e0</code></td></tr>
+</table>
+<p><b>U1 状态</b>：仍未确认。模块顺序位于 <code>FilterNodeManagerForSP</code> 的虚函数执行路径内，需继续定点反编译该路径或动态挂钩取证。<b>本文件暂不写“拓扑序/编号序”结论。</b></p>
+
+<h3>6.1 运行策略相关键（服务端字符串证据）</h3>
+<table>
+<tr><th>键 / 字符串</th><th>含义（由字符串与调用点确定）</th></tr>
+<tr><td><code>StopWhenNG</code>、<code>CProcedureMngForSp::SetStopWhenNgState</code></td><td>流程级“NG 时是否停止”开关，随流程保存；不是全局固定行为</td></tr>
+<tr><td><code>ProcessContinueExecuteInterval</code>（默认 <code>0x1e</code> = 30）</td><td>连续执行间隔参数的默认值（单位待实机确认，倾向 ms）</td></tr>
+<tr><td><code>ContinueExecuteTimGap</code> / <code>SetContinueExecuteTimeGap</code></td><td>连续执行时间间隔的配置键（服务端日志显示运行期被设为 100）</td></tr>
+<tr><td><code>Auto load solution execute state[%d]</code>：0 不运行 / 1 单次 / 2 连续</td><td>方案自动加载后的执行状态枚举</td></tr>
+<tr><td><code>CProcessCtrlModuForSp::ContinueExecuteStart</code></td><td>模块级连续执行入口，与流程级 <code>ContinueExecuteStart</code> 分离</td></tr>
+</table>
+
+<h2>7 动态执行取证（原厂实机 + Frida，2026-12-03）</h2>
+<p>对象：原厂 `钩子测试.sol`（图像源 → 轮廓匹配 → 4 路分支：Blob×2、条件分支、组合模块；组内 8Blob → 9条件检测 → 10/11Blob）。
+挂点：106 个原生模块 DLL 的 <code>C*Modu::Process</code> 导出。同一方案执行 3 次，结果一致。</p>
+<table>
+<tr><th>时间戳（第 1 次）</th><th>线程</th><th>模块</th><th>说明</th></tr>
+<tr><td>47.559</td><td>30228</td><td>ImageSourceModule</td><td>上游串行</td></tr>
+<tr><td>47.565</td><td>30228</td><td>IMVSContourMatchModu</td><td>上游串行</td></tr>
+<tr><td>47.569</td><td>30228</td><td>IMVSBlobFindModu（实例 A）</td><td rowspan="5"><b>5 个 Blob 实例在同一毫秒、5 个不同线程并发</b>（分支并行）</td></tr>
+<tr><td>47.569</td><td>30148</td><td>IMVSBlobFindModu（实例 B）</td></tr>
+<tr><td>47.569</td><td>12960</td><td>IMVSBlobFindModu（实例 C）</td></tr>
+<tr><td>47.570</td><td>22800</td><td>IMVSBlobFindModu（实例 D）</td></tr>
+<tr><td>47.570</td><td>352</td><td>IMVSBlobFindModu（实例 E）</td></tr>
+<tr><td>47.576</td><td>352</td><td>IMVSBlobFindModu（组内实例）</td><td>组合模块子模块随后执行</td></tr>
+<tr><td>47.576</td><td>12960</td><td>IMVSBlobFindModu（组内实例）</td><td>同上</td></tr>
+</table>
+<p><b>已证实</b>：</p>
+<ol>
+<li>上游依赖串行（图像源先于轮廓匹配）。</li>
+<li><b>独立分支并行执行</b>：5 个 Blob 实例同一毫秒在 5 个线程启动；不是串行拓扑序。</li>
+<li>组模块内部模块在其后执行，且跨线程。</li>
+<li>三次执行序列与线程分配基本一致 → 调度确定性较高。</li>
+</ol>
+<p><b>未取到</b>：逻辑模块（<code>IfBranchModule</code>/<code>IfModule</code>/<code>BranchModule_STD</code>）导出只有 <code>CreateModule</code>/<code>DestroyModule</code>，
+其执行入口在对象虚表里，未单独打点；分支判定依据需另行取证。子程序场景、NG 传播、连续运行间隔尚未实测。</p>
+
+<h3>7.1 更新方案（13 个 Blob 节点 + 条件分支 + 组）实测</h3>
+<p>方案：图像源 → 轮廓匹配 → 四路（Blob1、Blob2、条件分支、组合模块）；条件分支下挂 7/5/6，链式 5→13→14、6→12→16、7→15，汇聚到 17，再扇出 18/19。共 13 个 Blob 节点，实测 13 次 Blob 执行，无遗漏。</p>
+<table>
+<tr><th>波次</th><th>时间</th><th>线程</th><th>说明</th></tr>
+<tr><td>W0</td><td>22.942 / 22.946</td><td>30228</td><td>图像源 → 轮廓匹配（串行）</td></tr>
+<tr><td>W1</td><td>22.948–22.949</td><td>30228/30148/22800/352/12960</td><td><b>5 个 Blob 同波并发</b>：两条 Blob 分支 + 条件分支下的 3 个孩子（分支判定在同一波内瞬时完成）</td></tr>
+<tr><td>W2</td><td>22.952</td><td>22800</td><td>下一层 1 个</td></tr>
+<tr><td>W3</td><td>22.954</td><td>12960 / 29992</td><td>并行 2 个</td></tr>
+<tr><td>W4–W6</td><td>22.955 / 22.958 / 22.961</td><td>22800</td><td>链式单节点推进（依赖约束）</td></tr>
+<tr><td>W7</td><td>22.965</td><td>22800 / 30116</td><td>末端 17 → 18/19 扇出</td></tr>
+</table>
+<p><b>新增结论</b>：① 条件分支的判定与“孩子入队”在同一波内完成（分支本身极快）；② 汇聚节点 17 等到三条上游链都完成后才执行；③ 末端扇出 18/19 并行；④ 方案中显示为 NG 的节点 4 仍被正常执行，且其后流程继续运行——<code>StopWhenNG</code> 默认未开启（或 NG 不阻断），需用“失败节点带下游”的方案再确认。</p>
+
+<h2>8 节点状态（原厂定义）</h2>
+<p>节点状态由 <code>DiagramItem</code> 的四个 DP 驱动，值来自装饰器绑定（<code>diagramitemtemplate.xaml</code> ItemContainerStyle，<code>:1795/1832</code>）：</p>
+<table>
+<tr><th>状态</th><th>来源属性</th><th>取值/触发</th><th>视觉表现（模板证据）</th></tr>
+<tr><td>未运行</td><td><code>RunState</code> ← <code>DecorateSource.IsRunOK</code></td><td><code>null</code>（<code>nModuProcessStatus</code> 2/3）</td><td>普通节点图标，无状态条（<code>:967-969</code>）</td></tr>
+<tr><td>运行 OK</td><td>同上</td><td><code>true</code>（状态 0/5 且 <code>nModuleStatus==1</code>）</td><td>绿色状态条（<code>:970-972</code>）</td></tr>
+<tr><td>运行 NG</td><td>同上</td><td><code>false</code>（状态 1，或 0/5 且 <code>nModuleStatus!=1</code>）</td><td>红色状态条（<code>:973-975</code>）</td></tr>
+<tr><td>未就绪/配置不正确</td><td><code>IsModuleConfigCorrect</code> ← <code>DecorateSource.IsReady</code></td><td><code>false</code>（必填输入未连接等）</td><td>虚线错误边框 + 灰白渐变填充（<code>:976-987</code>）</td></tr>
+<tr><td>禁用</td><td><code>IsModuleForbidden</code> ← <code>IsForbidden</code></td><td><code>true</code></td><td>半透明灰底 + 状态图标，状态条清空（<code>:988-1000</code>）</td></tr>
+<tr><td>加载失败</td><td><code>IsModuleFailed</code> ← <code>IsLoadFailed</code></td><td><code>true</code></td><td>米灰底 + 状态图标 + 红状态条 + 编号透明度 0.4（<code>:1001-1014</code>）</td></tr>
+<tr><td>选中（交互态）</td><td><code>ListBoxItem.IsSelected</code></td><td>点击选中</td><td>错误边框转为选中高亮色（<code>:1015-1019</code>）</td></tr>
+</table>
+<p>状态映射代码：<code>SevModule.SetModuleState</code>（<code>SevModule.cs:3042-3056</code>）——<code>nModuProcessStatus</code> 0/5 → <code>IsRunOK = (nModuleStatus==1)</code>；1 → <code>false</code>；2/3 → <code>null</code>。</p>
+
+<h2>9 执行前校验（CheckBeforeRun）</h2>
+<p>证据：<code>VmSolution.CheckBeforeRun</code>（反编译 <code>VmSolution.cs:1970-1999</code>；本方迁移件 <code>SevSolution.cs:2032</code>）。</p>
+<table>
+<tr><th>检查</th><th>规则</th><th>提示</th></tr>
+<tr><td>空流程</td><td>任一流程无子节点</td><td><code>&lt;流程名&gt;:等待添加组件</code></td></tr>
+<tr><td>模块未就绪</td><td>遍历每个流程的<b>直属模块</b>，<b>跳过 <code>IsForbidden</code></b>，取第一个 <code>IsReady == false</code></td><td><code>&lt;流程名&gt;:&lt;模块ID&gt; &lt;模块名&gt; 模块参数未配置完整</code></td></tr>
+<tr><td>校验失败</td><td>返回 false，<b>拒绝执行</b>（不是跳过该模块继续）</td><td>弹窗显示上述文案</td></tr>
+</table>
+<p><b>实测</b>：方案含独立节点 <code>22 图像源2</code>、<code>23 Blob分析16</code>（均未连线）。执行被拒绝，提示 <code>流程1:23 Blob分析16 模块参数未配置完整</code>。说明 22 号（图像源）<code>IsReady</code> 为真、不阻断；23 号（Blob，必填输入未连）<code>IsReady=false</code> 阻断。禁用节点不参与该校验（与 §7 禁用剪枝一致）。</p>
+<p><b>本方缺口</b>：<code>SevSolution.CheckBeforeRun</code> 已迁移存在，但全仓<b>无任何调用点</b>；<code>SevExecutionEngine</code> 未做执行前校验，未就绪模块会被直接执行。</p>
+
+<h2>10 组/子程序嵌套（实测）</h2>
+<p>方案：<code>流程1 &gt; 组合模块1</code> 内含 8Blob→9条件检测→10/11Blob，且 10 号再挂一个嵌套 <code>组合模块1</code>，其内为 22→23→24Blob。共新增 3 个 Blob 实例。</p>
+<table>
+<tr><th>时间（10:46:01）</th><th>线程</th><th>模块实例</th><th>说明</th></tr>
+<tr><td>.588</td><td>30228/30148/22800/16820</td><td>Blob ×4</td><td>主流程分支波次</td></tr>
+<tr><td>.603</td><td>22800/29992/16820</td><td>Blob ×3</td><td>主流程后续</td></tr>
+<tr><td>.606–.619</td><td><b>30116</b>（同一线程）</td><td>嵌套组内 Blob ×3（22/23/24）</td><td>嵌套组子模块<b>串行</b>执行，位于其他分支之后</td></tr>
+</table>
+<p><b>结论</b>：① 组/子程序本身不产生 <code>Process</code> 调用（容器，无算法入口）；② 嵌套组内的子模块按依赖<b>串行</b>执行（同一线程），组之间可并行；③ 组耗时由容器聚合子模块（与 §7 耗时表一致：组合模块 7.27 / 算法 0）；④ 多层嵌套不改变调度模型，仍是“依赖就绪即执行”。</p>
+<p><b>本方缺口</b>：<code>SevExecutionEngine</code> 目前按 <code>AllModules</code> 顺序平铺执行，没有“流程 / 组 / 子程序”作用域与聚合语义。</p>
+
+<h2>11 连续运行与停止（实测）</h2>
+<table>
+<tr><th>指标</th><th>实测结果</th></tr>
+<tr><td>轮数</td><td>两次连续运行：18 轮、55 轮</td></tr>
+<tr><td>轮间隔（起点→起点）</td><td>94–110 ms，平均 ≈100 ms（与服务端默认 <code>ProcessContinueExecuteInterval</code>=0x1e 一致）</td></tr>
+<tr><td>每轮模块调用数</td><td>固定 16 次（55 轮全一致）</td></tr>
+<tr><td>停止行为</td><td>最后一轮起点 43.745 → 最后模块 43.772 结束 → 之后无新轮次：<b>等当前轮跑完再停（排空）</b></td></tr>
+<tr><td>线程</td><td>352/30228/2004/17096/7272 轮换 → 线程池复用</td></tr>
+</table>
+<p><b>结论</b>：① 间隔是固定周期（起点到起点），不是“结束+等待”；② 停止为排空当前轮，非硬中断；③ 同方案每轮执行集合固定；④ 节点状态按轮刷新。</p>
+
+<h2>12 全局变量绑定是否影响执行顺序（实测结论）</h2>
+<p>场景：<code>var0</code> 输入来源 = <code>流程1.Blob分析3.Blob个数</code>，目标输出 = <code>流程1.Blob分析2.低阈值</code>；拓扑上 <code>Blob分析2</code> 位于 <code>Blob分析3</code> 之前（同属第一波分支）。</p>
+<table>
+<tr><th>观测</th><th>结果</th></tr>
+<tr><td>11:24:13 / 17 / 18 三次执行</td><td>首波 5 个 Blob 实例<b>同一毫秒、5 个不同线程</b>启动（对应 2/4/7/5/6）</td></tr>
+<tr><td>11:32:11 / 12 两次执行</td><td>同样：<code>Blob分析2</code> 与 <code>Blob分析3</code> 落在同一波，未出现等待</td></tr>
+</table>
+<p><b>结论（已证实）</b>：① 全局变量绑定<b>不参与调度依赖</b>，执行顺序只由连线拓扑决定；② 消费者读取的是<b>执行时刻的当前值</b>——单次执行可能读到初始值（0/默认），连续运行则滞后一轮；③ 不存在“等输入来源执行完”的行为。</p>
+<p><b>对 F1 的要求</b>：依赖图只建连线边，不建变量边；变量读取不阻塞、不重排。若产品要“变量也按数据流等待”，属超出原厂的增强，需单独决策。</p>
+
+<h2>13 本方实现映射（F1/F2 落地记录）</h2>
+<table>
+<tr><th>语义</th><th>本方实现位置</th><th>状态</th></tr>
+<tr><td>依赖图 + 并行波次 + 禁用剪枝 + 组作用域</td><td><code>SevExecutionEngine.ExecuteScope</code>（<code>SevExecutionEngine.cs</code>）</td><td>已实现（T21）</td></tr>
+<tr><td>执行计数<b>按流程</b>递增（不是全局序号）</td><td><code>ExecuteProcedure</code>：<code>set.ExecuteCount + 1</code>；单模块自执行取 <code>module.Root.ExecuteCount + 1</code></td><td>已实现（T22）</td></tr>
+<tr><td>连续运行（固定周期、排空停止、间隔可配）</td><td><code>SevPlatformHost.ContinousRunStart / ContinuousLoop / StopExecute / SetContinuousInterval / GetContinuousInterval</code>；<code>NativeMethods</code> 五个入口已由抛异常改为转接</td><td>已实现（T22）</td></tr>
+<tr><td>模块状态与结果回调</td><td><code>ReportModuleState</code>：回填 <code>nModuProcessStatus/nModuleStatus</code>、耗时，并用 <code>bIsSelfExecute</code>（流程 0 / 参数页自执行 1）构造 <code>IMVS_MODULE_RESULT_INFO_LIST_EX_Data</code> 回调</td><td>已实现（T22）</td></tr>
+<tr><td>执行前校验（空流程 / 必填未配置拒绝执行）</td><td>宿主 <code>TitleMenueItemData.CheckRun</code> 调 <code>ISevSolution.CheckBeforeRun</code>，文案与语义契约 §9 一致</td><td>已实现（T22）</td></tr>
+</table>
+<p><b>仍未接</b>：① 方案级 <code>SolutionManager.ContinousRunStart()</code>（无流程 ID）无调用方，保持显式未实现；② 模块耗时/算法耗时尚未区分（当前 <code>fAlgorithmTime</code> 取模块墙钟，组为 0）；③ 流程耗时 <code>fProcessTime</code> 未回填到 <code>ReportIdle</code>（固定 0）。</p>
+
+<h2>14 服务端执行线程模型（反编译取证）</h2>
+<p>来源：<code>Server\PlatformManager.dll</code> 字符串与符号（RTTI + 日志格式化串），与 Frida 实测交叉印证。</p>
+<table>
+<tr><th>证据</th><th>原文</th><th>含义</th></tr>
+<tr><td>方案级执行线程</td><td><code>[Init] StartRun failure, m_hSolutionThread _beginthreadex error[%d]</code><br><code>[Init] StartRun failure, SetHighPriority error[%d]</code></td><td><code>CiMVSWorkJob::StartRun</code> 创建<b>一条独立的方案执行线程</b>并抬升优先级；执行不在调用方线程</td></tr>
+<tr><td>事件驱动</td><td><code>m_hSolutionThreadEvent CreateEvent</code></td><td>执行由事件唤醒（投递→唤醒→执行），不是 RPC 调用里就地跑</td></tr>
+<tr><td>两条回调通道</td><td><code>pthread_rwlock_init CbPubMsg</code> / <code>CbReportModuleMsg</code></td><td>「发布消息」与「模块结果上报」是两条独立通道，各自带读写锁 → 回调发生在服务端线程，宿主必须自己切线程</td></tr>
+<tr><td>结果回传方式</td><td><code>m_pFnCbReportModuleMsg begin/end, ret[%x]</code></td><td>模块结果通过<b>函数指针回调</b>交给宿主（对应托管侧 <code>CSevObjectBase.OnWorkStatusCallBack</code> / <code>ProcessManager.GetWorkStatusCallBackInfo</code>）</td></tr>
+<tr><td>每流程线程</td><td><code>FilterNodeManagerForSP::NotifyAllProcThreadExit</code></td><td>流程级执行单元独立于方案线程，退出需统一通知</td></tr>
+<tr><td>并行度来源</td><td><code>GetServerProcessor</code> / <code>logicalProcessorNum</code></td><td>并行度按 CPU 逻辑核数获取（不是固定线程数）</td></tr>
+<tr><td>模块并行（实测）</td><td>Frida：5 个 Blob 实例同毫秒、5 个不同线程</td><td>模块级并行由服务端线程池承担，不是流程线程串行跑</td></tr>
+</table>
+<p><b>系统性结论</b>：原厂执行链是「调用方投递 → 方案线程/流程线程执行 → 结果经回调通道回宿主 → 宿主再切 UI 线程」。
+托管侧 <code>SyncExecuteOnce</code> 只用 <code>SyncWaitor.PrecisionWait</code> 等状态回调，<b>不在调用方线程执行模块</b>。</p>
+<p><b>对本次卡死的解释</b>：我方把 <code>ExecuteProcedure</code> 放在 UI 线程同步跑，内部又用 <code>Task.WaitAll</code> 收敛并行波次；
+后台回调再要求 UI 线程时，两边互等 → 界面卡死。日志停在「输出端口发布完、无流程结束」，与该结构一致。
+修复方向不是加超时，而是<b>补齐等价于 <code>m_hSolutionThread</code> 的执行线程</b>，让调用方只投递。</p>
+
+<h2>15 执行入口清单（全部入口 → seam → 等待语义）</h2>
+<p>系统里有多个执行入口，必须确认它们是否收敛到同一条 seam，否则「修一条漏三条」。</p>
+<table>
+<tr><th>#</th><th>入口</th><th>调用点</th><th>最终 seam</th><th>等待语义</th></tr>
+<tr><td>1</td><td>流程 Tab / 画布节点「单次执行」</td><td><code>SevProcedureDecorator.RunOnceCommandExe</code> → <code>sevProcedure.Run(null, bIsWait: false)</code></td><td><code>IMVS_ExecuteOnce_V30</code></td><td>不等待（投递即返回）</td></tr>
+<tr><td>2</td><td>流程 Tab / 画布节点「连续执行 / 停止」</td><td><code>SevProcedureDecorator.RunContinuousCommandExe</code> → <code>ISevRun.ContinuousRunEnable</code></td><td><code>IMVS_ContinousRunStart_V30</code> / <code>IMVS_StopExecute_V30</code></td><td>服务端循环，停止排空</td></tr>
+<tr><td>3</td><td>缩略图切换（图上/下切换会触发执行）</td><td><code>ImageListPanelBase</code>：<code>sevProcedure.RunCheck</code> → <code>sevProcedure.Run(null, bIsWait: false)</code></td><td><code>IMVS_ExecuteOnce_V30</code></td><td>不等待；结果经 <code>nWorkStatus=0</code> 回调后刷新本地图像</td></tr>
+<tr><td>4</td><td>调试窗口「单次执行」</td><td><code>BottomCommand.SelfExcuteModule</code> → <code>owner.Run()</code>（<code>SevModule.Run</code>）</td><td><code>IMVS_SelfExecuteOneModule</code></td><td>同步（单模块，靠模块回调标志防重入）</td></tr>
+<tr><td>5</td><td>调试窗口「连续执行」</td><td><code>BottomCommand.ContinuousSelfExcute</code> 轮询 <code>sevModule.Run()</code></td><td>同上</td><td>UI 侧轮询，不走服务端循环</td></tr>
+<tr><td>6</td><td>工具栏菜单「单次执行」</td><td><code>TitleMenueItemData.SigRun</code> → <code>SevSolution.Run()</code></td><td><code>IMVS_GlobalScriptStartRunOnce</code></td><td>全局脚本链路，与流程执行是两条通道</td></tr>
+</table>
+<p><b>系统性结论</b>：入口 1、2、3 全部收敛到 <code>IMVS_ExecuteOnce_V30</code> / 连续执行三入口；
+把这一处按原厂语义做成「投递到方案线程」，三条入口同时对齐。
+入口 4/5 是单模块自执行（独立 seam），入口 6 是全局脚本（另一条链路，不在本批次）。</p>
+<h3>15.1 入口 6 已核对：是全局脚本通道，不是流程执行</h3>
+<table>
+<tr><th>项</th><th>结论</th></tr>
+<tr><td>链路</td><td><code>TitleMenueItemData.SigRun</code> → <code>SevSolution.Run()</code> → <code>GlobalScriptStartRunOnce</code> → <code>IMVS_ExecuteOnce4GlobalScript</code></td></tr>
+<tr><td>原厂语义</td><td>原厂 <code>VmSolution.Run()</code> 同样走全局脚本（<code>Lang_GlobalScript</code>），工具栏「单次执行」执行的是<b>全局脚本</b>，不是流程</td></tr>
+<tr><td>本方状态</td><td>全局脚本模块（GlobalScriptModule）未迁入 v2，入口显式返回错误码 <code>-536870657</code>（不静默）</td></tr>
+<tr><td>归属</td><td>属全局脚本迁移范围（C 线），不属于流程执行域；流程执行只在流程 Tab / 画布节点 / 缩略图三处</td></tr>
+</table>
+<h3>15.2 入口 4/5 已核对：调试窗口走单模块自执行，连续由 UI 轮询</h3>
+<table>
+<tr><th>项</th><th>结论</th><th>证据</th></tr>
+<tr><td>入口 4</td><td><code>BottomCommand.SelfExcuteModule</code> → <code>owner.Run()</code> → <code>IMVS_SelfExecuteOneModule</code></td><td>执行的是<b>当前模块</b>，输入取自上游端口已有值（<code>SevIO.Value</code> → <code>RelateIO.Value</code>）</td></tr>
+<tr><td>入口 5</td><td><code>BottomCommand.ContinuousSelfExcute</code>：<code>Thread.Sleep(300)</code> + <code>isModuleCallBackArrived</code> 标志轮询 <code>sevModule.Run()</code></td><td><code>BottomCommand</code> 是迁移件，原厂同源；因此「UI 轮询 vs 服务端循环」的差异<b>不存在</b>，两边都是 UI 轮询单模块</td></tr>
+<tr><td>输入来源</td><td>上游未执行过时取不到输入，报「未取到输入图像」</td><td><code>SevIO.GetValue</code> 要求模块计数 == 上游输出计数；参数页自执行已改为沿用当前计数</td></tr>
+</table>
+<p><b>执行域取证已完整</b>：7 条核心语义（异步投递 / 依赖并行 / 组串行聚合 / 连续周期与停止 / 禁用剪枝 / 全局变量不参与调度 / 运行态）与 6 条入口全部有结论，无残留「大概/应该」。</p>
+
+<h2>16 连续执行链路（入口 → 开关 → 间隔 → 每轮 → 停止）</h2>
+<table>
+<tr><th>环节</th><th>实现位置</th><th>证据 / 状态</th></tr>
+<tr><td>入口</td><td><code>SevProcedureDecorator.RunContinuousCommandExe</code>：<code>iSevRun.ContinuousRunEnable = !iSevRun.ContinuousRunEnable</code></td><td>迁移件；首次启用前走 <code>RunCheck</code>（WorkState 非 Ready 直接拦）</td></tr>
+<tr><td>开关（流程级）</td><td><code>SevProcedure.ContinuousRunEnable</code> 的 setter</td><td>true → <code>ProcessManager.ContinousRunStart(ID)</code>；false → <code>RefreshUIStopExecute(ID)</code></td></tr>
+<tr><td>启动 seam</td><td><code>IMVS_ContinousRunStart_V30</code> → <code>SevPlatformHost.ContinousRunStart(id, 0)</code></td><td><b>间隔不再由启动覆盖</b>：传 0 表示沿用已配置值（原来传默认值会把设置页的间隔冲掉）</td></tr>
+<tr><td>间隔来源</td><td>设置页 <code>SysParamSet</code>（标题 <code>Lang_RunIntervalms</code>）：<code>SliderArrange Minimum=0 Maximum=100000 SliderTickFrequency=10 StartValue=80</code> → <code>SetContinousRunInterval</code></td><td>单位 <b>ms</b>（资源键 `Lang_RunIntervalms`）；异常兜底值 100</td></tr>
+<tr><td>停止</td><td><code>ProcessManager.RefreshUIStopExecute</code>：<code>Task.Run(StopExecute)</code> + <code>SyncWaitor.Wait</code>（UI 泵消息）→ <code>IMVS_StopExecute_V30(handle,id,3)</code></td><td>等待时间单位为<b>秒</b>（调用方固定传 3）；停止为排空当前轮</td></tr>
+<tr><td>每轮</td><td><code>ContinuousLoop</code> → <code>ExecuteProcedureCore</code></td><td>每轮推 <code>nWorkStatus=1</code>（开始，含清上一轮）→ 执行 → <code>nWorkStatus=0</code>（含流程耗时）；单次与连续共用执行闸，同方案串行</td></tr>
+</table>
+<h3>16.1 默认间隔已证实 = 100ms</h3>
+<table>
+<tr><th>证据</th><th>原文</th></tr>
+<tr><td>方案加载时应用</td><td><code>[CProcedureMngForSp::SetContinueExecuteTimeGap@277] Set proc[10000] continue execute time gap, current value[0] new value[100].</code>（多次加载均为 0→100）</td></tr>
+<tr><td>连续启动时实际使用</td><td><code>[FilterNodeManagerForSP::SPContinueExecuteStart@5036] SPContinueExecuteStart Start, process id[10000], interval time[100].</code></td></tr>
+</table>
+<p>结论：间隔默认 <b>100ms</b>，由方案加载时下发；设置页 <code>SliderArrange StartValue=80</code> 只是设计期占位，运行时被
+<code>GetContinousRunInterval</code> 读回值（100）覆盖；异常兜底 100 也与之一致。本方取 100ms 正确。
+<b>未确认</b>：间隔是否随方案持久化（加载时 `current[0]` 说明此前无值，可能每次由默认值填入）。</p>
+
+<h3>16.2 连续运行期间 IsRunning 语义（同源行为，不需改）</h3>
+<table>
+<tr><th>事实</th><th>证据</th></tr>
+<tr><td>连续入口只切开关，不设 IsRunning</td><td><code>SevProcedure.ContinuousRunEnable</code> setter 只调 <code>ContinousRunStart</code>/<code>RefreshUIStopExecute</code></td></tr>
+<tr><td>状态回调里运行态更新被跳过</td><td><code>SevSolution.MProcessManager_OnWorkStatusCallBack</code>：<code>if (proc.ContinuousRunEnable || Instance.ContinuousRunEnable) return;</code>（在 <code>_waitNotifyPages</code> 更新之前）</td></tr>
+<tr><td>单次执行才设 true</td><td><code>SevProcedure.Run(string,bool,bool)</code>：<code>IsRunning = true</code>；正常结束由状态回调 <code>UpdateRunStatus(false)</code> 复位，仅 catch 里手动复位</td></tr>
+</table>
+<p>结论：<b>连续运行期间 IsRunning 保持 false 是原厂同源代码的行为</b>，不是本方缺陷；因此「连续中点单次执行」不会被 UI 层 <code>CheckRunning</code> 拦。
+服务端 <code>SPExecuteOnce</code> 只校验模块数为 0 / 相机数越限，不校验运行态，实际由方案线程串行消费。
+本方用 <code>ExecutionGate</code> 串行化，等价于该消费模型，<b>无需额外拦截</b>。</p>
+
+<h2>17 流程隔离结构对照（用户提出「流程相互干扰、不独立」）</h2>
+<p>结论分三类：<b>已证实缺陷</b> / <b>结构性差异（待定并行性）</b> / <b>同源无问题</b>。</p>
+
+<h3>17.1 已证实缺陷：渲染握手环形槽按 executeCount 分，不按流程分</h3>
+<table>
+<tr><th>项</th><th>内容</th></tr>
+<tr><td>代码</td><td><code>Apps.XmlParser\Object.cs</code>：<code>GetDataSendFinishState(proID, executeCount)</code></td></tr>
+<tr><td>现状</td><td><code>result = executeCount % maxStoreLen(1000)</code> 取槽；<code>numStoreForSent[result]</code> / <code>numStoreForReceived[result]</code> 是<b>全局静态数组</b>，只有 <code>procedureSendExecuteCount</code> 按 proID 分</td></tr>
+<tr><td>后果</td><td>执行计数是<b>流程内</b>递增（<code>SevProcedure.ExecuteCount</code>，每流程从 1 开始，已由状态回填证实）。两个流程的 <code>executeCount=1</code> 必然落在同一槽，计数互相累加/清零 —— 一个流程的 <code>Exchange</code> 会把另一个流程的握手计数清零，导致对方卡住或提前通过</td></tr>
+<tr><td>判定</td><td><b>逻辑必然，不需要实测</b>：只要计数按流程，槽就必须按流程分；这与「流程相互干扰」的现象一致</td></tr>
+<tr><td>修复方向</td><td>槽改为按 (proID, 槽位) 索引，或改为每流程独立一组计数；改动在框架渲染握手层，需与 <code>Exchange</code> 调用方一起改</td></tr>
+</table>
+
+<h3>17.2 结构性差异：执行消费是全局单线程 + 全局闸</h3>
+<table>
+<tr><th>项</th><th>原厂</th><th>本方</th></tr>
+<tr><td>任务投递</td><td><code>AllProcessExecuteOnce</code> 遍历流程链表，逐流程调 <code>FUN_1805dd720</code>：<b>临界区 + 入待执行列表</b>（反编译：<code>EnterCriticalSection</code>、<code>list&lt;T&gt; too long</code> 保护），调用方不就地执行</td><td><code>ExecutionQueue</code>（单队列）</td></tr>
+<tr><td>执行线程</td><td><code>m_hSolutionThread</code>（`_beginthreadex` + `SetHighPriority`）；另有 <code>FilterNodeManagerForSP::NotifyAllProcThreadExit</code> 表明存在<b>多个流程级执行单元</b></td><td><b>单线程</b> <code>SevSolutionThread</code></td></tr>
+<tr><td>并发控制</td><td>按流程的临界区/线程</td><td><b>全局</b> <code>SemaphoreSlim(1,1)</code>（本次由我方引入）</td></tr>
+<tr><td>后果</td><td colspan="2">流程 A 执行（尤其连续执行）时，流程 B 的投递只能在执行队列里排队，直到 A 释放全局闸 —— 表现为「流程之间互相卡」</td></tr>
+<tr><td>待定</td><td colspan="2">跨流程究竟是<b>并行</b>还是<b>串行</b>消费，现有证据只到「投递 + 多流程线程」；需一次实测：两个流程同时执行，看模块回调的线程 ID 是否不同</td></tr>
+</table>
+
+<h3>17.3 同源无问题（不构成干扰）</h3>
+<ul>
+<li><code>SevSolution.AllModules</code> 是全局扁平索引 + 按 <code>Parent</code> 过滤取子模块 —— 与原厂 <code>FilterNodeManagerForSP</code> 的全局节点图一致，本身不产生串扰。</li>
+<li>工作状态回调 <code>CSevObjectBase.OnWorkStatusCallBack</code> 是全局事件，但载荷带 <code>nProcessID</code>，<code>SevSolution</code> 按 ID 找流程对象，归属正确。</li>
+<li>模块状态 <code>ReportModuleState</code> 按 <code>module.ID</code> 回填，模块 ID 方案内唯一。</li>
+</ul>
+
+<h3>17.4 待清理（跨方案而非跨流程）</h3>
+<p><code>SevPlatformHost.ResultSubscriptions</code> 只有按 (sub,pub) 退订，没有方案关闭时的整体清理；跨方案切换可能残留订阅。与「流程相互干扰」不是同一问题，单列。</p>
+</body>
+</html>

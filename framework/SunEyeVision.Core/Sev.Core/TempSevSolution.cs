@@ -59,5 +59,9 @@ public class TempSevSolution
 
 	public static void Init()
 	{
+		// 订阅在静态构造里完成。原厂由服务端在平台初始化后推送加密狗状态；
+		// 本产品不启用授权校验，这里在订阅就绪后主动上报一次「已授权、无限制」，
+		// 避免界面 DogState/StrDogState 停留在 Default。
+		SevSolution.GetDongleInfo();
 	}
 }

@@ -1,0 +1,43 @@
+using System;
+using System.Runtime.InteropServices;
+using SunEyeVision.PlatformSDKCS;
+
+namespace SunEyeVision.Tool.<工具>;
+
+/// <summary>
+/// <工具中文名>参数类（原厂 <IMVS模块名>Cs.dll 里的参数类）。
+/// ROI 管理器名必须与声明里的参数名一致（RoiType / ExternRoiType）。
+/// 没有 ROI 的工具不要建本类。
+/// </summary>
+public class <工具>Param : CModuleParamBase
+{
+	/// <summary>ROI 参数二进制头：[ROIType(:byte)][条目数(:byte)]，其后是各条目数据。</summary>
+	private const int RoiHeaderLength = 2;
+
+	public RoiManager RoiManager { get; }
+
+	public <工具>Param(uint moduleId)
+		: base(moduleId)
+	{
+		RoiManager = new RoiManager(this, "RoiType", "<原厂 ROI 类型串>");
+	}
+
+	/// <summary>
+	/// 写「外部屏蔽区为空」的默认值（头部 [0][0]）。不写这个 2 字节头，
+	/// 参数页读 ExternRoiType 会得到「参数不存在」。
+	/// </summary>
+	public void EnsureEmptyExternRoi()
+	{
+		IntPtr buffer = Marshal.AllocHGlobal(RoiHeaderLength);
+		try
+		{
+			Marshal.WriteByte(buffer, 0, 0);
+			Marshal.WriteByte(buffer, 1, 0);
+			SetBinaryData("ExternRoiType", buffer, RoiHeaderLength);
+		}
+		finally
+		{
+			Marshal.FreeHGlobal(buffer);
+		}
+	}
+}

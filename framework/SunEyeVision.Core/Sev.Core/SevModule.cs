@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
@@ -153,6 +153,12 @@ public class SevModule : SevFrameTreeBase, ISevModule, ISevFrameBase, IParent, I
 	/// @~chinese 模块结果内存管理类型 @~english Module Result Memory Type
 	/// </summary>
 	public ModuResultMemoryTypeEnum ModuResultMemType = ModuResultMemoryTypeEnum.Memory_Deep_Copy;
+
+	/// <summary>
+	/// 保留上次结果：为 true 时，本轮执行失败不覆盖结果缓存、也不推送回调（原厂 IMVS_KeepModuleLastResult）。
+	/// 节点状态条与耗时仍然照常上报，只有「结果内容」保持不变。
+	/// </summary>
+	public bool KeepLastResult { get; set; }
 
 	private int SyncBindingFlag = 0;
 
@@ -3009,7 +3015,17 @@ public class SevModule : SevFrameTreeBase, ISevModule, ISevFrameBase, IParent, I
 	/// </summary>
 	protected internal virtual object Export()
 	{
-		ImvsSdkDefine.IMVS_EXPORT_MODULE_DATA_INFO? moduleExportData = ServerSDKManager.serverSDKManager.mModuleManager.GetModuleExportData(ID, Name);
+		ImvsSdkDefine.IMVS_EXPORT_MODULE_DATA_INFO? moduleExportData;
+		try
+		{
+			moduleExportData = ServerSDKManager.serverSDKManager.mModuleManager.GetModuleExportData(ID, Name);
+		}
+		catch (NotImplementedException ex)
+		{
+			// 原生导出入口尚未托管实现（NativeMethods seam）。导出不可用时只跳过撤销登记，不阻断删除等主流程。
+			LogHelper.Error("模块导出入口未实现，本次操作不登记撤销：" + ex.Message);
+			return null;
+		}
 		if (moduleExportData.HasValue)
 		{
 			SevModuleDataInfo sevModuleDataInfo = new SevModuleDataInfo();
@@ -4337,8 +4353,21 @@ public class SevModule : SevFrameTreeBase, ISevModule, ISevFrameBase, IParent, I
 	/// <returns></returns>
 	public virtual object Import(ImvsSdkDefine.IMVS_IMPORT_MODULE_DATA_INFO info, ModelBase moduset)
 	{
-		IList children = (moduset as IChildren).Children;
-		Init(ServerSDKManager.serverSDKManager.mModuleManager.ImportModuleDataEx(info), moduset);
+		ImvsSdkDefine.IMVS_MODULE_INFO created = ServerSDKManager.serverSDKManager.mModuleManager.ImportModuleDataEx(info);
+		// 单进程：导入已在对象图里按 created.nNodeID 就地建好节点（原厂由服务端建、客户端再建本地副本），
+		// 存在则直接挂到父节点下复用，不再用 info 另建实例（否则同 ID 两个对象，参数会丢）。
+		if (SevSolution.Instance.AllModules.TryGetValue(created.nNodeID, out SevModule existing)
+			&& existing != null && !ReferenceEquals(existing, this))
+		{
+			if (existing.Parent == null && moduset != null)
+			{
+				existing.PreAddModuleTo(moduset);
+				(moduset as IChildren)?.Children.Add(existing);
+			}
+			SevSolution.MarkModified();
+			return null;
+		}
+		Init(created, moduset);
 		SevSolution.Instance.AllModules.AddOrUpdate(ID, this, (uint oldKey, SevModule oldValue) => this);
 		SevSolution.MarkModified();
 		return null;
@@ -5577,6 +5606,11 @@ public class SevModule : SevFrameTreeBase, ISevModule, ISevFrameBase, IParent, I
 		if (obj != null)
 		{
 			SevModuleDataInfo sevModuleDataInfo = (obj as SevModule).Export() as SevModuleDataInfo;
+			if (sevModuleDataInfo == null)
+			{
+				// 导出入口不可用时返回 null（见 Export 内说明），此处不做重放，避免空引用。
+				return;
+			}
 			data.strModuleFullName = sevModuleDataInfo.strModuleFullName;
 			data.nDataLen = sevModuleDataInfo.nDataLen;
 			data.nModuleID = sevModuleDataInfo.nModuleID;

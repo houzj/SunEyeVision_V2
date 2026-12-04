@@ -7,11 +7,14 @@
   -->
   <PropertyGroup>
     <TargetFramework>net10.0-windows</TargetFramework>
-    <AssemblyName>SunEyeVision.Tool.ContourMatch</AssemblyName>
+    <!-- 原厂发布契约：模块 dll 名为 <模块名>Cs.dll（目录名 = 模块名）。
+         加载器 LoadModuleDLL 按 moduleName + "Cs.dll" 定位，命名不符会退化成基类空壳。 -->
+    <AssemblyName>ContourMatchCs</AssemblyName>
     <RootNamespace>SunEyeVision.Tool.ContourMatch</RootNamespace>
     <Nullable>disable</Nullable>
     <ImplicitUsings>disable</ImplicitUsings>
-    <PackageDir>$(MSBuildThisFileDirectory)..\..\artifacts\Release\SunEyeVision.Host\Modules\Location\ContourMatch\</PackageDir>
+    <!-- 跟随仓库统一输出规则 artifacts\$(Configuration)\：Debug/Release 各自独立，不互相污染 -->
+<PackageDir>$(V2ArtifactsRoot)SunEyeVision\Module(sp)\x64\Location\ContourMatch\</PackageDir>
   </PropertyGroup>
 
   <ItemGroup>

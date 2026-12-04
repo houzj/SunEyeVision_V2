@@ -16,13 +16,13 @@ public static class AppFileExtension
 		{
 			if (IsInternational)
 			{
-				return "solw";
+				return "sevw";
 			}
 			if (RemoteOperate.IsRemoteMode)
 			{
-				return "solx";
+				return "sevx";
 			}
-			return "sol";
+			return "sev";
 		}
 	}
 
@@ -32,13 +32,13 @@ public static class AppFileExtension
 		{
 			if (IsInternational)
 			{
-				return "prcw";
+				return "sepw";
 			}
 			if (RemoteOperate.IsRemoteMode)
 			{
-				return "prcx";
+				return "sepx";
 			}
-			return "prc";
+			return "sep";
 		}
 	}
 
@@ -48,13 +48,13 @@ public static class AppFileExtension
 		{
 			if (IsInternational)
 			{
-				return "grow";
+				return "segw";
 			}
 			if (RemoteOperate.IsRemoteMode)
 			{
-				return "grox";
+				return "segx";
 			}
-			return "gro";
+			return "seg";
 		}
 	}
 

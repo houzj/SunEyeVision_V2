@@ -10,7 +10,9 @@ namespace SunEyeVision.AppData;
 
 public class AppData
 {
-	public static string ModulesDir = CurrentPathHelper.Instance.GetCurrentPath() + "//Modules//";
+	// 原厂安装包固定为 Applications\Module(sp)d；工具箱扫描与模块加载都从这一处取，
+	// 不再另设 Modules 目录（两套目录会让工具箱有工具、模块包目录却是空的）。
+	public static string ModulesDir = CurrentPathHelper.Instance.GetCurrentPath() + "//Module(sp)//x64//";
 
 	public static string ApplicationTemplateDir = AppDomain.CurrentDomain.SetupInformation.ApplicationBase + "//ApplicationTemplate//";
 

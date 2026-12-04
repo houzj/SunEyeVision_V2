@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>工具框架层迁移对照清单</title>
+<style>
+body{font-family:"Microsoft YaHei",sans-serif;max-width:1100px;margin:32px auto;padding:0 24px;line-height:1.75;color:#222}
+h1{border-bottom:3px solid #2c6fbb;padding-bottom:8px}
+h2{margin-top:32px;border-left:5px solid #2c6fbb;padding-left:10px;font-size:1.25em}
+h3{color:#444;font-size:1.05em;margin-top:20px}
+table{border-collapse:collapse;width:100%;margin:12px 0;font-size:13px}
+th,td{border:1px solid #bbb;padding:6px 9px;vertical-align:top}
+th{background:#eef3fa;text-align:left}
+code{background:#f3f3f3;padding:1px 4px;border-radius:3px;font-size:12.5px}
+pre{background:#f6f8fa;border:1px solid #ddd;padding:12px;overflow-x:auto;font-size:12.5px;line-height:1.5}
+.note{background:#fffbe6;border-left:4px solid #e8b44a;padding:10px 14px;margin:14px 0}
+.ok{color:#1a7f37;font-weight:bold}
+.todo{color:#b54708;font-weight:bold}
+</style>
+</head>
+<body>
+
+<h1>工具框架层迁移对照清单</h1>
+
+<p class="note" style="background:#fdecea;border-left-color:#c5221f">
+<b>⚠️ 本清单结论已于 2026-12-04 当日推翻，<u>不执行</u>。</b><br>
+原判断「工具依赖整个 <code>Core</code> = 不合理」<b>不成立</b>。新证据：
+</p>
+<ul>
+<li><b>原厂托管模块示例源码</b> <code>Applications\Tools\AlgorithmXMLGenerator\project\VM4\ExampleModuCs\ExampleModuCs\ExampleModuCs\ExampleModu.cs</code>：
+<code>public class ExampleModuTool : VmModule</code>，工程引用 <code>VM.Core.dll</code> + <code>VM.PlatformSDKCS.dll</code>。</li>
+<li>规模对比：原厂 <code>VM.Core.dll</code> <b>0.42 MB</b>，本方 <code>SunEyeVision.Core.dll</code> <b>0.49 MB</b>，基本相当。</li>
+</ul>
+<p class="note" style="background:#fdecea;border-left-color:#c5221f">
+结论：本方工具 <code>: SevModule</code> + 引用 <code>Core</code> 与原厂托管模块<b>完全同构</b>，无需拆分。
+本清单设计的 <code>SunEyeVision.ToolFramework</code> 契约层已删除。
+正文保留仅作逆向取证记录——§1 的两套基类关系、233 个 <code>VM_M_*</code> 分组仍有参考价值。
+</p>
+
+<p class="note">创建：2026-12-04　依据：原厂 <code>ModuleFrame.dll</code> 导出实测、<code>IMVSBlobFindModu.dll</code> 导入表实测、本方工具继承关系实测。</p>
+
+<h2>0 一句话结论</h2>
+<p>
+原厂模块与引擎之间隔着一层 <b><code>ModuleFrame.dll</code>（233 个 <code>VM_M_*</code> 框架 API）</b>，
+模块只认这层，不碰引擎内部。本方的工具却直接依赖整个 <code>SunEyeVision.Core</code>。
+迁移目标：建 <code>SunEyeVision.ToolFramework</code> 对标 <code>ModuleFrame</code>，把依赖方向倒过来。
+</p>
+
+<h2>1 原厂链路事实（实测证据）</h2>
+
+<h3>1.1 模块只依赖框架 API + 算法库</h3>
+<p><code>IMVSBlobFindModu.dll</code>（243 KB）导入 10 个 DLL，与模块业务相关的只有：</p>
+<table>
+<tr><th>依赖</th><th>性质</th><th>代表导出</th></tr>
+<tr><td><code>ModuleFrame.dll</code></td><td>框架 API</td><td><code>VM_M_GetImage</code>、<code>VM_M_SetInt</code>、<code>VM_M_ReportData</code>（24 个）</td></tr>
+<tr><td><code>MVDBlobFindCpp.dll</code></td><td>算法本体</td><td><code>CreateBlobFindToolInstance</code></td></tr>
+<tr><td><code>MVDShapeCpp.dll</code></td><td>形状算子</td><td><code>CreateRectangleInstance</code>、<code>CreatePolygonInstance</code></td></tr>
+<tr><td><code>MVDImageCpp.dll</code></td><td>图像算子</td><td><code>CreateImageInstance</code></td></tr>
+<tr><td><code>MVDPositionFixCpp.dll</code></td><td>定位</td><td><code>CreatePositionFixToolInstance</code></td></tr>
+<tr><td><code>MVDPreproMaskCpp.dll</code></td><td>预处理</td><td><code>CreatePreproMaskToolInstance</code></td></tr>
+<tr><td><code>HSlog.dll</code></td><td>日志</td><td><code>HSlog_LogPrint</code></td></tr>
+</table>
+
+<h3>1.2 框架 API 面（233 个，按功能分组）</h3>
+<table>
+<tr><th>功能组</th><th>数量</th><th>典型 API</th></tr>
+<tr><td>取数据</td><td>61</td><td><code>GetImage</code>、<code>GetInt</code>、<code>GetModuleParam</code>、<code>GetModuleNodeInfo</code>、<code>GetInputState</code></td></tr>
+<tr><td>写数据</td><td>52</td><td><code>SetImage</code>、<code>SetInt</code>、<code>SetModuleParam</code>、<code>SetModuleNodeState</code></td></tr>
+<tr><td>批量</td><td>24</td><td><code>BatchGetInt</code>、<code>BatchSetFloat</code>、<code>BatchAddModuleNode</code></td></tr>
+<tr><td>增删改</td><td>16</td><td><code>AddModuleNode</code>、<code>DeleteModuleNode</code>、<code>UpdateProcedure</code>、<code>AddGroup</code></td></tr>
+<tr><td>执行</td><td>10</td><td><code>RunProcedureOnce</code>、<code>RunProcedureContinuously</code>、<code>StopRunProcedure</code></td></tr>
+<tr><td>结果</td><td>9</td><td><code>QueryModuleHistoryResult</code>、<code>ReportData</code>、<code>SelectModuleResult</code></td></tr>
+<tr><td>内存</td><td>11</td><td><code>AllocateAlgMemory</code>、<code>AllocateMemoryInPool</code>、<code>ReleaseMemoryInPool</code></td></tr>
+<tr><td>导入导出</td><td>9</td><td><code>ImportProcedureData</code>、<code>ExportGroupData</code></td></tr>
+<tr><td>查询状态</td><td>5</td><td><code>QueryModuleRunningState</code>、<code>GetModuleNodeState</code></td></tr>
+<tr><td>全局变量</td><td>4</td><td><code>BindGlobalVar</code>、<code>SetGlobalVarInt</code></td></tr>
+<tr><td>订阅</td><td>2</td><td><code>SubScribe</code>、<code>UnSubScribe</code></td></tr>
+<tr><td>生命周期与回调</td><td>30</td><td><code>Initialize</code>、<code>NotifyEvent</code>、<code>SetResultCallback</code>、<code>SetCustomDataCallBack</code></td></tr>
+</table>
+
+<h3>1.3 本方现状</h3>
+<table>
+<tr><th>项</th><th>实测值</th></tr>
+<tr><td>工具基类</td><td><code>ImageBinarizationModule : SevModule</code></td></tr>
+<tr><td>工具重写的成员</td><td><b>2 个</b>：<code>OnModuleCreated()</code>、<code>ExecuteModule()</code></td></tr>
+<tr><td><code>SevModule</code> 成员总数</td><td><b>231</b> 个 public/protected/internal</td></tr>
+<tr><td>工具工程依赖</td><td><code>SunEyeVision.Core</code> + <code>Contracts</code> + <code>Data</code> + <code>halcondotnetxl</code></td></tr>
+<tr><td>工具产物</td><td><code>ImageBinarizationCs.dll</code>（15 KB），部署到 <code>Module(sp)/x64/ImageProcessing/ImageBinarization/</code></td></tr>
+<tr><td>部署机制</td><td><span class="ok">✅ 已对齐原厂</span>：目录结构、<code>ToolItemInfo.xml</code>、<code>Librarys.Config</code>、图标齐全</td></tr>
+<tr><td>加载机制</td><td><span class="ok">✅ 已对齐原厂</span>：<code>ToolBoxItemData.cs:285</code> 按目录 <code>ActivatorWrap.LoadAssembly</code></td></tr>
+</table>
+
+<h2>2 目标分层</h2>
+<pre>
+① 工具工程      ImageBinarizationCs.dll（15 KB）
+                  ↓ 只依赖
+② 工具框架      SunEyeVision.ToolFramework          ← 对标 ModuleFrame.dll
+                  ├─ ISevToolModule    模块基类（对标 CAbstractUserModule）
+                  ├─ ISevToolIO        图像 / 字节 / 点集 收发
+                  ├─ ISevToolParam     参数读写
+                  ├─ ISevToolResult    结果上报
+                  ├─ ISevToolState     状态与配置
+                  └─ ISevToolHost      上下文（模块 ID / 父流程 / 配置路径）
+                  ↓ 依赖（接口由 Core 实现）
+③ 引擎          SunEyeVision.Core / SevCorePlatformBackend
+                  ↓
+④ 算子          HALCON
+</pre>
+<p class="note">
+依赖倒置：<code>Core → ToolFramework</code>（Core 依赖契约），<code>工具 → ToolFramework</code>，
+<b>Core 不认识任何具体工具</b>。这就是原厂 <code>ModuleFrame</code> 不知道有多少种模块的形态。
+</p>
+
+<h2>3 实施对照清单（按阶段，可逐项勾选）</h2>
+
+<h3>阶段 1：建框架契约层</h3>
+<table>
+<tr><th>#</th><th>任务</th><th>产出</th><th>验收</th><th>状态</th></tr>
+<tr><td>1.1</td><td>新建 <code>framework/SunEyeVision.ToolFramework</code> 工程</td><td>csproj，依赖仅 <code>Contracts</code> + <code>Data</code></td><td>编译通过，<code>ProjectReference</code> 中无 <code>Core</code></td><td class="todo">待做</td></tr>
+<tr><td>1.2</td><td>定义 <code>ISevToolModule</code>（对标 <code>CAbstractUserModule</code>）</td><td>OnModuleCreated / ExecuteModule / OnDispose / SaveModuleData</td><td>与原厂 vtable 成员一一对应</td><td class="todo">待做</td></tr>
+<tr><td>1.3</td><td>定义 <code>ISevToolIO</code></td><td>GetImage / SetImage / GetBytes / SetBytes / GetPointset / SetPointset</td><td>覆盖原厂 <code>VM_M_GetImage</code> 等 12 个</td><td class="todo">待做</td></tr>
+<tr><td>1.4</td><td>定义 <code>ISevToolParam</code></td><td>GetInt / SetInt / GetFloat / SetFloat / GetString / SetString / GetModuleParam</td><td>覆盖原厂 Get/Set 组中模块用到的部分</td><td class="todo">待做</td></tr>
+<tr><td>1.5</td><td>定义 <code>ISevToolResult</code></td><td>ReportData / SetResultCallback / QueryModuleHistoryResult</td><td>与原厂 <code>VM_M_ReportData</code> 签名一致</td><td class="todo">待做</td></tr>
+<tr><td>1.6</td><td>定义 <code>ISevToolState</code> + <code>ISevToolHost</code></td><td>模块 ID / 父流程 / 取配置 / 报错</td><td>覆盖原厂 <code>GetModuleId</code>、<code>GetCurrentConfigByFile</code>、<code>SetLastError</code></td><td class="todo">待做</td></tr>
+</table>
+
+<h3>阶段 2：引擎实现契约</h3>
+<table>
+<tr><th>#</th><th>任务</th><th>产出</th><th>验收</th><th>状态</th></tr>
+<tr><td>2.1</td><td><code>SevModule</code> 实现 <code>ISevToolModule</code></td><td>231 个成员按「契约 / 引擎」分类，只把契约部分抽到接口</td><td><code>Core</code> 编译通过，行为不变</td><td class="todo">待做</td></tr>
+<tr><td>2.2</td><td><code>SevCorePlatformBackend</code> 实现 <code>ISevToolHost</code> 等</td><td>转发到现有实现</td><td>现有 93 个契约不回归</td><td class="todo">待做</td></tr>
+<tr><td>2.3</td><td>依赖方向校正</td><td><code>Core.csproj</code> 增加对 <code>ToolFramework</code> 的引用</td><td>依赖图无环</td><td class="todo">待做</td></tr>
+</table>
+
+<h3>阶段 3：工具改依赖</h3>
+<table>
+<tr><th>#</th><th>任务</th><th>产出</th><th>验收</th><th>状态</th></tr>
+<tr><td>3.1</td><td><code>ImageBinarization</code> 改为只引 <code>ToolFramework</code></td><td>csproj 减去 <code>Core</code></td><td>独立编译通过，产物 15 KB 量级</td><td class="todo">待做</td></tr>
+<tr><td>3.2</td><td><code>ImageSource</code> 同上</td><td>—</td><td>同上</td><td class="todo">待做</td></tr>
+<tr><td>3.3</td><td><code>ContourMatch</code> 同上</td><td>—</td><td>同上</td><td class="todo">待做</td></tr>
+<tr><td>3.4</td><td>验证部署与加载未受影响</td><td>—</td><td>产物目录结构不变，工具箱能看到三个工具</td><td class="todo">待做</td></tr>
+</table>
+
+<h3>阶段 4：补齐框架 API 差额</h3>
+<table>
+<tr><th>#</th><th>功能组</th><th>原厂</th><th>本方现状</th><th>状态</th></tr>
+<tr><td>4.1</td><td>内存池</td><td>11</td><td>无</td><td class="todo">待评估是否为本方需要</td></tr>
+<tr><td>4.2</td><td>导入导出</td><td>9</td><td>部分（<code>ExportProcedureData</code> 等）</td><td class="todo">待做</td></tr>
+<tr><td>4.3</td><td>订阅</td><td>2</td><td>有（<code>SubscribeResult</code>）</td><td class="ok">已有</td></tr>
+<tr><td>4.4</td><td>生命周期回调</td><td>30</td><td>部分</td><td class="todo">待做</td></tr>
+<tr><td>4.5</td><td>批量</td><td>24</td><td>部分</td><td class="todo">待做</td></tr>
+<tr><td>4.6</td><td>其余组</td><td>—</td><td>逐组核对</td><td class="todo">待做</td></tr>
+</table>
+
+<h2>4 判定标准（差异是否合理）</h2>
+<p><b>先看前提是否相同：前提相同 → 做法必须相同（差异＝缺陷）；前提不同 → 做法可以不同（差异＝合理）。</b></p>
+<table>
+<tr><th>已判定</th><th>结论</th><th>理由</th></tr>
+<tr><td>运行时插件加载</td><td class="ok">合理（已实现）</td><td><code>ToolBoxItemData.cs:285</code> 按目录加载，与原厂同构</td></tr>
+<tr><td>工具产物目录结构</td><td class="ok">合理（已实现）</td><td><code>Module(sp)/x64/&lt;分类&gt;/&lt;模块名&gt;/</code> + <code>ToolItemInfo.xml</code> + <code>Librarys.Config</code></td></tr>
+<tr><td>无算法集成中间层</td><td class="ok">合理</td><td>HALCON 提供任务级算子，原厂那层是为 IPP 的原子算子补的</td></tr>
+<tr><td>工具依赖整个 <code>Core</code></td><td class="todo">不合理</td><td>只用 2 个成员却引 231 个，原厂对应物是 243 KB 模块 + 薄 API</td></tr>
+<tr><td>原生 SDK 层缺失</td><td class="ok">合理</td><td>已 C# 重写，产品输出零原厂 DLL</td></tr>
+<tr><td>进程模型单进程</td><td class="ok">合理</td><td>无跨进程算法宿主需求</td></tr>
+</table>
+
+<h2>5 验证方式</h2>
+<ol>
+<li><b>依赖方向检查</b>：<code>grep -r "SunEyeVision.Core.csproj" tools/</code> 应为空。</li>
+<li><b>工具独立编译</b>：单独构建 <code>tools/SunEyeVision.Tool.ImageBinarization.csproj</code> 成功。</li>
+<li><b>产物结构检查</b>：<code>artifacts/Release/SunEyeVision/Module(sp)/x64/ImageProcessing/ImageBinarization/</code> 含 dll + ToolItemInfo.xml + Librarys.Config。</li>
+<li><b>运行验证</b>：启动产品，工具箱出现三个工具，拖入画布能建节点。</li>
+<li><b>行为不回归</b>：<code>ImageBinarization</code> 参数页读写、执行结果与原实现一致。</li>
+</ol>
+
+<h2>6 风险与未确认</h2>
+<table>
+<tr><th>项</th><th>说明</th><th>应对</th></tr>
+<tr><td><code>SevModule</code> 231 成员切分点</td><td>它是模型类兼工具基类，切错会导致引擎或工具一边缺东西</td><td>阶段 2.1 先逐成员分类再动代码</td></tr>
+<tr><td><code>Core</code> 反向依赖 <code>ToolFramework</code></td><td>可能出现命名空间/循环引用</td><td>契约层只放接口与数据，不放实现</td></tr>
+<tr><td>140 个差额 API</td><td>部分属原厂内部机制（内存池、共享内存前缀），本方可能不需要</td><td>逐组取证后再决定，不盲目补齐</td></tr>
+<tr><td>设计时验证</td><td>工具独立后需确认设计器仍能加载</td><td>阶段 3.4 单独验</td></tr>
+</table>
+
+<h2>7 历史演进</h2>
+<ul>
+<li>2026-12-04：本清单建立。依据 <code>ModuleFrame.dll</code> 233 导出分类、<code>IMVSBlobFindModu.dll</code> 导入表、工具继承关系实测。</li>
+<li>此前结论「工具被主程序硬引用、无插件机制」经复核<b>不成立</b>，已在 §4 更正。</li>
+</ul>
+
+</body>
+</html>

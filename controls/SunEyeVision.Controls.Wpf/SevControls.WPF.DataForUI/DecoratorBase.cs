@@ -285,9 +285,14 @@ public class DecoratorBase : NotifyPropertyChangedBase, IDecorate
 					}
 					catch (Exception ex2)
 					{
-						SevMessageBox.Show(ex2.Message, MessageIcons.Error);
-						UILogManager.logCreate("错误", ex2.Message, ifLang: false);
-						LogHelper.Error(ex2.Message);
+						// 反射创建模块时异常会被包成 TargetInvocationException：对话框与日志都要露出真正的内部异常，
+						// 否则只看到「Exception has been thrown by the target of an invocation」这种无信息的话。
+						string reason = ex2.InnerException == null
+							? ex2.Message
+							: ex2.InnerException.GetType().Name + "：" + ex2.InnerException.Message;
+						SevMessageBox.Show(reason, MessageIcons.Error);
+						UILogManager.logCreate("错误", reason, ifLang: false);
+						LogHelper.Error(ex2.ToString());
 						Ioc.Get<IUnRedoService>()?.DeleteLastOperation();
 						break;
 					}

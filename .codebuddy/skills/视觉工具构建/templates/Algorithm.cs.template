@@ -1,0 +1,55 @@
+using System;
+using System.Runtime.InteropServices;
+using HalconDotNet;
+using SunEyeVision.Data;
+
+namespace SunEyeVision.Tool.<工具>;
+
+/// <summary>
+/// <工具中文名>算法（HALCON 直用，不经 CvEngine）。
+/// 命名约定：方法返回 HALCON 对象时由调用方释放；输入图像只读。
+/// </summary>
+internal sealed class <工具>Algorithm
+{
+	/// <summary>把 MONO8 图像转成 HALCON 图像；调用方负责 Dispose 返回值。</summary>
+	public static HObject ToHImage(ImageData image)
+	{
+		GCHandle handle = GCHandle.Alloc(image.ImageBuffer, GCHandleType.Pinned);
+		try
+		{
+			HOperatorSet.GenImage1(out HObject himage, "byte", image.Width, image.Height, handle.AddrOfPinnedObject());
+			return himage;
+		}
+		finally
+		{
+			handle.Free();
+		}
+	}
+
+	public static <工具>Result Run(ImageData image, double threshold)
+	{
+		HObject halconImage = ToHImage(image);
+		HObject region = null;
+		try
+		{
+			// 算子链：参数语义对齐原厂 Algorithm.xml，不自行发明映射
+			HOperatorSet.Threshold(halconImage, out region, 0, threshold);
+
+			HOperatorSet.AreaCenter(region, out HTuple area, out HTuple row, out HTuple column);
+			return new <工具>Result { Area = area.D, Row = row.D, Column = column.D };
+		}
+		finally
+		{
+			region?.Dispose();
+			halconImage.Dispose();
+		}
+	}
+}
+
+/// <summary>算法内部结果载体（不是发布模型；发布仍走 PublishOutputValue）。</summary>
+internal sealed class <工具>Result
+{
+	public double Area;
+	public double Row;
+	public double Column;
+}

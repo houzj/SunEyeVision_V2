@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>平台三服务取证（VisionMasterServer / MVDLogServer / vServerApp）</title>
+<style>
+body{font-family:"Microsoft YaHei",Segoe UI,sans-serif;max-width:1180px;margin:24px auto;padding:0 16px;line-height:1.7;color:#222}
+h1{font-size:22px;border-bottom:2px solid #333;padding-bottom:8px}
+h2{font-size:17px;margin-top:28px;border-left:4px solid #4a6fa5;padding-left:8px}
+table{border-collapse:collapse;width:100%;margin:10px 0;font-size:13px}
+th,td{border:1px solid #ccc;padding:6px 8px;vertical-align:top}
+th{background:#eef2f7;text-align:left}
+code{background:#f4f4f4;padding:1px 4px;border-radius:3px;font-size:12px}
+pre{background:#f7f7f7;border:1px solid #ddd;padding:10px;overflow-x:auto;font-size:12px;line-height:1.5}
+.tag{display:inline-block;padding:1px 6px;border-radius:3px;font-size:11px;color:#fff}
+.ok{background:#1e8449}.todo{background:#b9770e}.guess{background:#7f8c8d}
+.note{background:#fff8e1;border-left:4px solid #f0ad4e;padding:8px 12px;margin:10px 0}
+</style>
+</head>
+<body>
+<h1>平台三服务取证：VisionMasterServer / MVDLogServer / vServerApp</h1>
+<p>取证时间：2026-12-04 01:27　口径：按原厂形态实现，三组件各取“它是什么、怎么启动、怎么通信”。</p>
+
+<h2>0 结论速览</h2>
+<table>
+<tr><th>组件</th><th>真实形态</th><th>通信方式</th><th>证据级别</th></tr>
+<tr><td>平台主服务 <code>VisionMasterServer</code></td><td>Windows 服务（<code>VisionMasterServer.exe -i</code> 注册，<code>sc start/stop</code>）<br>本机<strong>无此 exe</strong>，只有安装脚本与引擎 DLL</td><td>MQ（<code>MQType=1</code>），<code>ClientRepAddress=tcp://127.0.0.1:5556</code>（可改 → 支持跨机）</td><td><span class="tag ok">已证实（配置与脚本）</span> <span class="tag todo">壳本体待取</span></td></tr>
+<tr><td>日志服务 <code>MVDLogServer</code></td><td>Windows 服务（<code>MVDLogServer.exe install</code> + <code>sc start MVDLogServer</code>）</td><td><strong>UDP</strong>（导出类 <code>CMvUdp</code>：NetLayerInit / Read / Write / GetCurrentPort）；客户端是 log4net 的 <code>UdpAppender</code>/<code>RemoteSyslogAppender</code>，默认端口 514</td><td><span class="tag ok">已证实</span> 协议参数齐</td></tr>
+<tr><td>进程看护 <code>vServerApp</code></td><td><strong>不是服务</strong>：WinForms 无边框托盘程序（单实例）</td><td>本进程内检测（<code>Process.GetProcessesByName</code>）、<code>ServiceController</code> 查服务、任务计划自启</td><td><span class="tag ok">已证实</span> 逐行齐</td></tr>
+</table>
+
+<div class="note"><strong>重要架构事实</strong>：引擎 <code>PlatformManager.dll</code>（9,263,104 字节，sha256 <code>bcfe0fa1b7d8be900596aac683a305bfaa449074bb6e2f0de8ad1e3ee28b901b</code>）<strong>只有 9 个导出</strong>，且不含任何网络代码。原厂把“引擎”和“传输”分开了：服务外壳负责收发报文，引擎只负责“收一条消息处理一条”。</div>
+
+<h2>1 引擎外壳契约（PlatformManager.dll，x86-64，9 个导出）</h2>
+<table>
+<tr><th>导出</th><th>地址</th><th>职责</th></tr>
+<tr><td><code>PF_M_Init</code></td><td>0x18069fc10</td><td>初始化引擎（服务外壳启动时调用）</td></tr>
+<tr><td><code>PF_M_Deinit</code></td><td>0x18069ff50</td><td>反初始化</td></tr>
+<tr><td><code>PF_M_MsgDeal</code></td><td>0x1806a0250</td><td><strong>消息入口</strong>：交给它一包字节，它就处理一条命令</td></tr>
+<tr><td><code>PF_M_SetMsgCallback</code></td><td>0x1806a0130</td><td>引擎向外发消息的回调</td></tr>
+<tr><td><code>PF_M_SetRunResultCallback</code></td><td>0x1806a0180</td><td>运行结果上报回调</td></tr>
+<tr><td><code>PF_M_SetReportModuleDataCallback</code></td><td>0x1806a07a0</td><td>模块数据上报回调</td></tr>
+<tr><td><code>PF_M_SetGlobalscriptCallback</code></td><td>0x1806a0750</td><td>全局脚本回调</td></tr>
+<tr><td><code>PF_M_GetBinaryData</code></td><td>0x1806a0520</td><td>取大块二进制（模型/图像等）</td></tr>
+<tr><td><code>PF_M_SetBinaryData</code></td><td>0x1806a0320</td><td>写大块二进制</td></tr>
+</table>
+
+<h3>1.1 PF_M_MsgDeal 反编译（复用前轮产物，路径不在库内，正文引用全文）</h3>
+<p>来源：前轮 Ghidra 输出 <code>%LOCALAPPDATA%\SunEyeVision\ghidra-projects\PlatformManager-exec-dump2.txt:64944-64976</code>（该文件已被 .gitignore 屏蔽，故把函数体摘录如下）。</p>
+<pre>undefined8 PF_M_MsgDeal(undefined8 param_1, undefined8 param_2, longlong param_3,
+                        ulonglong param_4, undefined8 param_5)
+{
+  if ((param_3 == 0) || (param_4 &lt; 0x200)) {          /* 缓冲为空，或长度 &lt; 512 */
+    cVar1 = FUN_18057a5b0(4);
+    if (cVar1 != '\0') {
+      uVar2 = FUN_18057a310();
+      FUN_18057a4b0(uVar2, 4, "[%s@%d] Param length too small",
+                    "PF_M_MsgDeal", CONCAT44(uVar3, 0x58));
+    }
+    uVar2 = 0xe0000012;                              /* 返回码：参数长度不足 */
+  } else {
+    if ((DAT_1808f6ae8 &amp; 1) == 0) { DAT_1808f6ae8 |= 1; FUN_180602280(); atexit(...); }
+    uVar2 = FUN_180602df0(&amp;DAT_1808f6af0, param_1, param_2, param_3, param_4, param_5);
+  }
+  return uVar2;
+}</pre>
+<table>
+<tr><th>项</th><th>已证实</th><th>仍然待取</th></tr>
+<tr><td>参数形状</td><td>5 参：<code>p1/p2</code> 上下文、<code>p3</code> 缓冲指针、<code>p4</code> 长度、<code>p5</code> 透传</td><td><code>p1/p2</code> 的语义（句柄？会话？）</td></tr>
+<tr><td>长度约束</td><td><strong>最小 0x200 = 512 字节</strong>，否则返回 <code>0xe0000012</code> 并打日志 “Param length too small”</td><td>512 是“最小包长”还是“固定报头长度”</td></tr>
+<tr><td>分发</td><td>转到 <code>FUN_180602df0(&amp;DAT_1808f6af0, …)</code></td><td><strong>该函数体（命令号 → 分支 → 结构体偏移）</strong></td></tr>
+</table>
+<h3>1.2 报文形态：JSON（已证实）</h3>
+<p>平台引擎里存在专门负责构造/解析命令报文的类 <code>CModuleJson</code>，方法名直接说明了每条命令的负载是什么：</p>
+<table>
+<tr><th>方法</th><th>含义</th><th>证据</th></tr>
+<tr><td><code>CModuleJson::BuildExecuteOnce</code></td><td>构造「单次执行」命令</td><td><code>PlatformManager-exec-dump2.txt:63308</code>（日志串 "<code>CModuleJson::BuildExecuteOnce</code>"，函数体内 <code>GetJsonString fail.</code>）</td></tr>
+<tr><td><code>CModuleJson::BuildExecuteOnceEx</code></td><td>构造「单次执行 Ex」命令</td><td>同文件 <code>:63644</code></td></tr>
+<tr><td><code>CModuleJson::ParseExecuteOnceExInfo</code></td><td>解析「单次执行 Ex」入参</td><td>同文件 <code>:64367</code>、<code>:64384</code></td></tr>
+<tr><td><code>CModuleJson::BuildContinueExecuteStart / Stop</code></td><td>构造「连续执行开始/停止」</td><td>同文件 <code>:63922</code> 附近</td></tr>
+<tr><td><code>CModuleJson::BuildSelfExecuteOneModule</code></td><td>构造「单模块自执行」</td><td>同文件 <code>:64206</code></td></tr>
+</table>
+<p>函数体可见：先把键值对压进一个每项 0x20 字节的数组（键指针 + 值），再调 <code>FUN_18063b3c0</code> 生成字符串，失败日志为 <code>GetJsonString fail.</code>（<code>:63240-63308</code>）。</p>
+<div class="note"><strong>结论（已证实）</strong>：客户端与服务端之间的命令负载是 <strong>JSON 文本</strong>。<code>PF_M_MsgDeal</code> 里那个 512 字节下限是<strong>接收缓冲容量下限</strong>（缓冲小于 512 直接 <code>0xe0000012</code>），不是“报文必须 512 字节”。</div>
+<p><span class="tag todo">仍待确认</span> 每条命令的 <code>nCmd</code> 编号与 JSON 键名清单（需按命令逐个取 <code>BuildXxx</code> 函数体）；这决定“能否与原厂客户端互通”。即使不互通，我方取值也会用独立编号，不与原厂冲突。</p>
+
+<h3>1.3 命令名与键名对照表（初版，已证实存在）</h3>
+<p>证据：直接在 <code>PlatformManager.dll</code> 内按偏移提取 ASCII 常量串（<code>0x7E6000</code> 起 0x3000 字节，即 <code>.rdata</code> 的协议字面量区）。日志串 <code>Parse resp json fail, protocol error. nCmd[%d] != nCmdRet[%d]</code> 位于 <code>0x7DCFAE</code>。</p>
+<p><strong>报文骨架</strong>（由字面量与解析函数名共同确认）：</p>
+<pre>请求: { "request": "&lt;命令名&gt;", "nCmd": &lt;数字&gt;, "requestId": …, "procedureId": …, "moduleId": …,
+        "body": { …命令参数… } }
+应答: { "response": "&lt;命令名&gt;", "nCmdRet": &lt;数字&gt;, "nCmd" 必须相等，否则 "protocol error" ,
+        "body": { …结果… } }</pre>
+<table>
+<tr><th>命令名字面量（原厂）</th><th>键名字面量（原厂）</th></tr>
+<tr><td><code>AddProcedureList</code>/<code>CreateProcedureList</code>、<code>AddOneProcedure</code>、<code>UpdateProcedure</code>、<code>DeleteProcedure</code></td><td><code>procedureNum</code>、<code>procedureName</code>、<code>procedureGuid</code>、<code>procedureList</code>、<code>excludeFromAll</code>、<code>interval</code>、<code>stopWhenNG</code>、<code>waitTime</code></td></tr>
+<tr><td><code>AddModule</code>、<code>AddModuleSync</code>、<code>AddOneModuleSync</code>、<code>AddModuleList</code>、<code>UpdateModule</code>、<code>DeleteModule</code></td><td><code>moduleId</code>、<code>moduleName</code>、<code>displayName</code>、<code>moduleXmlPath</code>、<code>algorithmXmlPath</code>、<code>moduleGuid</code>、<code>moduleNum</code>、<code>moduleType</code>、<code>moduleList</code>、<code>hasParentModule</code>、<code>parentModuleType</code>、<code>parentModuleId</code>、<code>enable</code>、<code>uploadRst</code></td></tr>
+<tr><td><code>AddSonModule</code>、<code>RemoveSonModule</code>、<code>AddRelatedModule</code>、<code>ResetRelatedModule</code>、<code>AddLoop</code></td><td><code>group</code>、<code>loop</code>、<code>loopId</code>、<code>node</code></td></tr>
+<tr><td><code>Connect</code>、<code>Disconnect</code>、<code>ConnectMap</code></td><td><code>srcModuleId</code>、<code>dstModuleId</code>、<code>connectNum</code>、<code>connectList</code>、<code>description</code></td></tr>
+<tr><td><code>GetModuleParam</code>、<code>SetModuleParam</code>、<code>SetParameters</code>、<code>GetBinaryDataLen</code></td><td><code>paramNum</code>、<code>paramList</code>、<code>index</code>、<code>name</code>、<code>value</code>、<code>binary</code>、<code>data</code>、<code>block</code></td></tr>
+<tr><td><code>UnSubscribe</code></td><td><code>varNum</code>、<code>moduleId</code></td></tr>
+<tr><td><code>ExportMultiModuleData</code>、<code>ImportMultiModuleData</code>、<code>CheckModuleSet</code>、<code>SetMultiModuUiParam</code></td><td><code>type</code>（"Data type is not shared memory" 日志：大数据走共享内存）</td></tr>
+</table>
+<p><span class="tag ok">已证实</span> 命令以“命令名字符串 + 数字 <code>nCmd</code>”双轨标识；参数在 <code>body</code> 内；大数据（模块/图像）不走 JSON，走共享内存（日志原文 <code>Data type is not shared memory</code>、<code>ParseSharedMemoryPb</code>）。</p>
+<p><span class="tag todo">仍待确认</span> 每个命令名对应的 <code>nCmd</code> 数字（需按 <code>BuildXxx</code> 逐个取常量）；<code>body</code> 内各命令的必填/可选键。</p>
+
+<h3>1.4 实现影响</h3>
+<table>
+<tr><th>结论</th><th>对实现的意义</th></tr>
+<tr><td>报文是 JSON，`nCmd`/`nCmdRet` 对齐校验</td><td>通道层可直接用 JSON 序列化，不需要二进制布局与 protobuf 描述符</td></tr>
+<tr><td>命令名是字符串字面量</td><td>命令表可读、可逐条对照，不需要猜编号</td></tr>
+<tr><td>大数据走共享内存</td><td>与已完成的图像结果通道（命名共享内存）一致，可复用</td></tr>
+<tr><td>命名独立</td><td>命令名与键名<strong>逐字沿用</strong>（属于数据格式，不改）；服务名/进程名/端口/IP 使用我方独立取值</td></tr>
+</table>
+<h2>2 日志服务 MVDLogServer</h2>
+<table>
+<tr><th>项</th><th>值</th><th>证据</th></tr>
+<tr><td>文件 / 大小 / sha256</td><td>102,912 字节 / <code>c71fb0bc9a40615c6d228bb9d44f1fe4d9a8925ee75d0b804e1cd8d8917c64ac</code></td><td>REA 导出表（x86）</td></tr>
+<tr><td>安装方式</td><td><code>MVDLogServer.exe install</code>；<code>sc start MVDLogServer</code>；卸载 <code>sc stop</code> + <code>sc delete</code></td><td><code>MVDTools\Log\Service\InstallSvc.bat</code> / <code>UnInstallSvc.bat</code> 全文</td></tr>
+<tr><td>通信</td><td><strong>UDP</strong>：导出类 <code>CMvUdp</code> 共 12 项 —— 构造/析构、<code>EnumNetAdpterInfo</code>、<code>GetCurrentIP</code>、<code>GetCurrentPort</code>、<code>SetUsedIP</code>、<code>NetLayerInit</code>、<code>NetLayerDeInit</code>、<code>Read(_UDP_COMM_STRU_)</code>、<code>Write(_UDP_COMM_STRU_)</code></td><td>REA <code>inspect_native_exports</code>：ordinal 1–12，地址 0x402710…0x4028a0</td></tr>
+<tr><td>客户端发送端</td><td>log4net 的 <code>UdpAppender</code> / <code>RemoteSyslogAppender</code>，<code>DefaultSyslogPort = 514</code></td><td><code>decompiled\Managed\Apps.BaseLog.Project\...\UdpAppender.cs:11,15,21,37,81,114</code>；<code>RemoteSyslogAppender.cs:10,69,107</code></td></tr>
+<tr><td>落盘参数</td><td><code>FileSize=50</code>（MB 轮转）、<code>LogLevel=2</code>（info）、<code>SaveImageFileSize=500</code>、<code>SaveImageFlag=0</code>、<code>Path=X:\Windows\Temp</code>（注释：默认 <code>C:\Windows\Temp</code>）</td><td><code>MVDTools\Log\LogConfig.ini</code> 全文</td></tr>
+</table>
+<p><span class="tag ok">结论</span> 日志服务的协议与落盘参数已完整，可直接按此实现，不需要再取证。</p>
+
+<h2>3 进程看护 vServerApp</h2>
+<p>反编译产物（本次生成，已入库）：<code>docs\07-工具逆向\decompiled\ServerApp\vServerApp.decompiled.cs</code>（931 行，ILSpy）。原程序集 <code>Applications\ServerApp\vServerApp.exe</code>，sha256 <code>362248fb3b00dd6ade89ed487d774d433d4150f7ff86e47f47e93ed4bd75ea95</code>。</p>
+<table>
+<tr><th>行为</th><th>实现</th><th>行号</th></tr>
+<tr><td>入口 / 单实例</td><td><code>Main</code> 先查同名进程，已在跑就不再起；<code>Application.Run(new VisionMasterServerForm())</code></td><td>:650-686</td></tr>
+<tr><td>窗口形态</td><td><code>FormBorderStyle.None</code>、<code>Visible=false</code>、<code>WindowState.Minimized</code>、无任务栏图标 + notifyIcon</td><td>:640-648</td></tr>
+<tr><td>崩溃 dump</td><td><code>DumpHelper</code>：读 <code>DumpEnable</code>/<code>DumpType</code>/<code>DumpProcesses</code>，经 <code>..\PublicFile\x64\DbgHelper.dll</code> 的 <code>DBGHelper_Init / AddWatchedProcessName / AddWatchedProcessPID / SetDumpType / SetEventCallBack</code>；事件码 <code>AddProcess / RemoveProcess / Crash / ProcessNumChanged</code></td><td>:42-186</td></tr>
+<tr><td>主程序检测</td><td><code>CheckVMExe</code>：<code>Process.GetProcessesByName(processName)</code> 决定“接管”菜单可用性与托盘可见性</td><td>:347-367</td></tr>
+<tr><td>服务检测</td><td><code>CheckVMServer</code>：<code>ServiceController</code> 查 <code>ServerName</code> 是否 Running → 托盘图标</td><td>:369-386、:812-841</td></tr>
+<tr><td>自身退出</td><td><code>CheckTargetPid</code>：<code>KeepAliveTargetPid</code> 全部消失 → <code>Environment.Exit(0)</code></td><td>:388-408</td></tr>
+<tr><td>开机自启</td><td><code>SetAutoRun</code>：<code>TaskSchedulerClass</code> 连接后删除任务 <code>{ExeName}ServerAppAutoStart</code></td><td>:327-339</td></tr>
+<tr><td>托盘操作</td><td>双击托盘 → <code>ShowWindow/SetForegroundWindow</code> 主窗口；“退出” → <code>Process.Kill</code> 主程序；“接管” → <code>Process.Start</code> 拉起</td><td>:426-472</td></tr>
+<tr><td>服务状态回调</td><td><code>ServerManager</code> 订阅 <code>infoType==10</code>（<code>IMVS_ENUM_OUTPUT_PlATFORM_INFO_SERVER</code>），结构 <code>IMVS_SERVER_INFO{nServerStatus}</code>；另有 <code>IMVS_PLATFORM_BASIC_INFO{nIp,nPort,…}</code></td><td>:690-810</td></tr>
+</table>
+<p><span class="tag ok">结论</span> 看护程序逐行可迁移；唯一外部依赖是 <code>DbgHelper.dll</code>（崩溃监听），本机是否在位未核。</p>
+
+<h2>4 待取证（阻碍主服务实现的部分）</h2>
+<table>
+<tr><th>#</th><th>待取内容</th><th>方法</th><th>影响</th></tr>
+<tr><td>1</td><td>各命令的 <code>nCmd</code> 编号与 JSON 键名清单</td><td>逐个反编译 <code>CModuleJson::BuildXxx</code> / <code>ParseXxx</code>（工程已建好：<code>%LOCALAPPDATA%\SunEyeVision\ghidra-proj-pm\pmproj</code>，可直接 <code>-noanalysis</code> 复用）</td><td>决定报文内容；<code>FUN_180602df0</code> 反编译为空体（Ghidra 未定出函数体），改从 CModuleJson 侧取证</td></tr>
+<tr><td>2</td><td><code>VisionMasterServer.exe</code> 壳本体</td><td>向原厂安装包取；本机不存在</td><td>决定服务外壳的启动参数与代理拉起细节</td></tr>
+<tr><td>3</td><td><code>PF_M_MsgDeal</code> 的 <code>p1/p2</code> 语义</td><td>随 #1 一起出（调用点上下文）</td><td>句柄/会话模型</td></tr>
+</table>
+
+<h2>5 实施顺序（按原厂形态，不另设计）</h2>
+<ol>
+<li><strong>日志服务</strong>：证据齐 → 先做（独立组件，不阻塞其它）。</li>
+<li><strong>看护程序</strong>：证据齐 → 第二个做（依赖主程序名与平台服务名，均可配置）。</li>
+<li><strong>主服务 + 通道</strong>：等第 4 节 #1 取证完成；引擎侧只按 9 个导出对齐，不新增契约。</li>
+</ol>
+
+<h2>6 命名与端口/IP 独立性（落地硬约束）</h2>
+<div class="note">原则：<strong>框架、机制、配置键名照原厂；进程名、服务名、端口、IP、目录、注册表项全部独立。</strong>既不能与原厂冲突（同机共存会被互相干扰、卸载互相删），也不能对外暴露原厂名称。</div>
+<table>
+<tr><th>项</th><th>原厂取值（仅取证参考）</th><th>我方取值</th><th>理由</th></tr>
+<tr><td>平台主服务（服务名/进程名）</td><td><code>VisionMasterServer</code></td><td><code>SunEyeVisionServer</code></td><td>同名服务会与原厂互删互停</td></tr>
+<tr><td>日志服务</td><td><code>MVDLogServer</code></td><td><code>SunEyeLogServer</code></td><td>同上；且不得使用厂商缩写</td></tr>
+<tr><td>进程看护</td><td><code>vServerApp</code></td><td><code>SunEyeVisionWatchdog</code></td><td>托盘进程名可见，需中立</td></tr>
+<tr><td>客户端↔服务通道地址</td><td><code>tcp://127.0.0.1:5556</code></td><td><code>tcp://127.0.0.1:6556</code>（可配）</td><td>避开原厂端口；保留“地址可配、支持跨机”的语义</td></tr>
+<tr><td>算法代理端口池</td><td><code>10000–10040</code></td><td><code>11000–11040</code></td><td>避免与原厂代理抢端口</td></tr>
+<tr><td>日志 UDP 端口</td><td><code>514</code></td><td><code>5514</code>（可配）</td><td>514 是系统 syslog，易与系统服务冲突</td></tr>
+<tr><td>部署目录</td><td><code>Applications\Server</code></td><td>产品自身安装目录</td><td>不与原厂目录混合</td></tr>
+<tr><td>配置键名</td><td colspan="2"><code>ServiceName</code> / <code>ClientRepAddress</code> / <code>MQType</code> / <code>ProxyPath</code> / <code>PortPoolMin/Max</code> / <code>EnableHeartWithProxy</code> <strong>键名照抄，值独立</strong></td><td>键名照抄便于对照原厂配置语义；值必须独立</td></tr>
+<tr><td>冲突处理</td><td colspan="2">安装时检测同名服务、端口占用，<strong>命中即失败并报出占用者</strong>，不静默改端口、不覆盖已有服务</td><td>遵循报错优先，禁止静默回退</td></tr>
+</table>
+<p><span class="tag ok">已定</span> 不作为待确认项；实施时按此取值，任何偏离需在方案里写明原因。</p>
+
+<h2>7 已证实 / 推断 / 未确认（三分）</h2>
+<table>
+<tr><th>类别</th><th>内容</th></tr>
+<tr><td>已证实</td><td>三组件形态；引擎 9 个导出与地址；MsgDeal 最小 512 字节缓冲与 0xe0000012；<strong>命令负载是 JSON（CModuleJson 构造/解析）</strong>；日志服务 UDP + 12 个导出；LogConfig.ini 全部参数；看护程序全部行为行号</td></tr>
+<tr><td>推断</td><td><code>p1/p2</code> 为句柄/会话（未证实）；报文体是否“定长 512 字节块内联 JSON”还是“块内含 JSON 指针”（未证实）</td></tr>
+<tr><td>未确认</td><td>各命令号与 JSON 键名清单；服务外壳启动参数；<code>DbgHelper.dll</code> 是否在位；MQ 消息层（<code>SMQComm</code>）的封包格式</td></tr>
+</table>
+</body>
+</html>

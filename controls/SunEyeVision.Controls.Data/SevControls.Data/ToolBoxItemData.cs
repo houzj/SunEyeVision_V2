@@ -278,9 +278,6 @@ public class ToolBoxItemData : ItemData, IToolBoxData
 
 	public object AddNewItem(object param)
 	{
-		// 包内程序集清单：原厂按包放在 <包目录>\Librarys.Config，创建前按需装载，
-		// 这样自定义类型入口（customInstanceFullName）也能在类型表里被找到。
-		LoadPackageAssemblies();
 		if (!string.IsNullOrEmpty(customInstanceFullName))
 		{
 			return ActivatorWrap.CreateInstance(customInstanceFullName, new object[2] { param, Name });
@@ -294,6 +291,9 @@ public class ToolBoxItemData : ItemData, IToolBoxData
 		}
 		if (assembly2 == null)
 		{
+			// 原厂 ToolBoxItemData.cs:299-313：只有 {Info}Control 尚未加载时才按包内
+			// Librarys.Config 逐项装载依赖，然后再装载控件程序集；不是每次创建都装载。
+			LoadPackageAssemblies();
 			if (File.Exists($"{DirPath}\\{Info}Control.dll"))
 			{
 				ActivatorWrap.LoadAssembly($"{DirPath}\\{Info}Control.dll");

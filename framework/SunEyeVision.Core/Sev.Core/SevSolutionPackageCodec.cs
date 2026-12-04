@@ -1,0 +1,718 @@
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.IO;
+using System.IO.Compression;
+using System.Linq;
+using System.Text;
+using System.Xml.Linq;
+
+namespace SunEyeVision.Core;
+
+/// <summary>
+/// 方案包的物理格式（<c>.Sev</c>）：与原厂 <c>.sol</c> 完全一致，只换扩展名。
+///
+/// 实测结构（样本：原厂 CircleFind.sol 与 V4.4.0 新建方案）：
+/// <list type="bullet">
+/// <item>容器是标准 ZIP。</item>
+/// <item><c>SolutionFile/VmServer.xml</c>：模块表、连线、订阅、流程表（明文 XML）。</item>
+/// <item><c>SolutionFile/MoudleFrame</c>：参数块。头部第一个 DWORD 是格式版本——
+/// <c>5</c> 为 UTF-16 名字 + <c>&lt;ParamRoot&gt;</c> XML；<c>7</c> 为 ASCII 名字 + 定长槽位表。</item>
+/// <item><c>SolutionFile/UiParamData/_{模块ID}+{类型}+{模块名}</c>：界面状态。</item>
+/// <item><c>SolutionFile/GlobalScript_0</c>、<c>SolutionFile/ModuleAttachments/*</c>：脚本与附件。</item>
+/// </list>
+///
+/// 本类只负责物理读写；内存模型仍用 <c>SevSolutionFileStore</c> 的 <c>SolutionFile</c>。
+/// </summary>
+public static class SevSolutionPackageCodec
+{
+	/// <summary>方案目录在 ZIP 内的前缀（原厂用反斜杠，ZIP 规范是正斜杠）。</summary>
+	internal const string Root = "SolutionFile";
+
+	internal const string XmlEntry = Root + "/VmServer.xml";
+
+	internal const string FrameEntry = Root + "/MoudleFrame";
+
+	internal const string UiParamPrefix = Root + "/UiParamData/";
+
+	internal const string ScriptEntry = Root + "/GlobalScript_0";
+
+	internal const string AttachmentPrefix = Root + "/ModuleAttachments/";
+
+	/// <summary>产品扩展名。物理格式与原厂一致，仅扩展名区分。</summary>
+	public const string Extension = ".Sev";
+
+	/// <summary>参数槽位宽度（格式 7 实测：相邻参数名偏移差恒为 1284）。</summary>
+	internal const int FrameSlotSize = 1284;
+
+	/// <summary>第一个参数槽的起点（实测：name 在 528，值在 788；槽长 1284）。</summary>
+	internal const int FrameSlotBase = 528;
+
+	/// <summary>模块头（<c>"{id}-{模块名}.mdata"</c> + 填充）占用的字节数，实测 520。</summary>
+	internal const int ModuleHeaderSize = 520;
+
+	/// <summary>槽内参数值的起始偏移（格式 7 实测：名字在 +0，值在 +266 附近）。</summary>
+	internal const int FrameValueOffset = 260;
+
+	#region 写
+
+	/// <summary>把内存模型写成方案包。已有同名文件的条目会被覆盖，未涉及的条目原样保留。</summary>
+	public static void Write(SevSolutionFileStore.SolutionFile file, string path)
+	{
+		XDocument document = BuildXml(file);
+		// 有原厂模板时按槽位覆盖参数值（长度与布局不变）；没有模板（新建方案）才生成。
+		byte[] frame = file.ModuleFrameTemplate != null
+			? PatchModuleFrame(file.ModuleFrameTemplate, file)
+			: BuildModuleFrame(file);
+		using FileStream output = new FileStream(path, FileMode.Create, FileAccess.Write);
+		using ZipArchive archive = new ZipArchive(output, ZipArchiveMode.Create);
+		WriteEntry(archive, XmlEntry, stream =>
+		{
+			// 原厂 XML：UTF-8 大写声明 + 4 空格缩进 + 无 BOM 之外的多余内容。
+			byte[] declaration = Encoding.UTF8.GetBytes("<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\" ?>\n");
+			stream.Write(declaration, 0, declaration.Length);
+			System.Xml.XmlWriterSettings settings = new System.Xml.XmlWriterSettings
+			{
+				Indent = true,
+				IndentChars = "    ",
+				OmitXmlDeclaration = true,
+				Encoding = new UTF8Encoding(false),
+				// 原厂用 LF 换行。
+				NewLineChars = "\n",
+				NewLineHandling = System.Xml.NewLineHandling.Replace
+			};
+			using System.Xml.XmlWriter writer = System.Xml.XmlWriter.Create(stream, settings);
+			document.Root.Save(writer);
+			writer.Flush();
+			// 原厂文件末尾有换行。
+			byte[] tail = Encoding.UTF8.GetBytes("\n");
+			stream.Write(tail, 0, tail.Length);
+		});
+		WriteEntry(archive, FrameEntry, stream => stream.Write(frame, 0, frame.Length));
+		HashSet<string> written = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { XmlEntry, FrameEntry };
+		foreach (SevSolutionFileStore.ModuleNode module in AllNodes(file.Procedures))
+		{
+			if (module.UiParams == null || module.UiParams.Count == 0)
+			{
+				continue;
+			}
+			string entry = UiParamPrefix + UiParamEntryName(module);
+			WriteEntry(archive, entry, stream =>
+			{
+				byte[] payload = BuildUiParamData(module);
+				stream.Write(payload, 0, payload.Length);
+			});
+			written.Add(entry.Replace('\\', '/'));
+		}
+		// 其余条目（脚本、附件、界面参数）原样写回，保证除改动外与原厂包一致。
+		if (file.ExtraEntries != null)
+		{
+			foreach (KeyValuePair<string, byte[]> extra in file.ExtraEntries)
+			{
+				if (written.Contains(extra.Key))
+				{
+					continue;
+				}
+				byte[] payload = extra.Value;
+				WriteEntry(archive, extra.Key, stream => stream.Write(payload, 0, payload.Length));
+			}
+		}
+	}
+
+	private static void WriteEntry(ZipArchive archive, string name, Action<Stream> writer)
+	{
+		ZipArchiveEntry entry = archive.CreateEntry(name, CompressionLevel.Optimal);
+		using Stream stream = entry.Open();
+		writer(stream);
+	}
+
+	/// <summary>生成 <c>VmServer.xml</c>。字段名与取值均照原厂样本，不新增自定义字段。</summary>
+	private static XDocument BuildXml(SevSolutionFileStore.SolutionFile file)
+	{
+		// 有原始文档时就地更新，未建模的节点（MainInterfaceInfo 等）原样保留。
+		if (file.SolutionXmlTemplate?.Root != null)
+		{
+			return UpdateXml(file.SolutionXmlTemplate, file);
+		}
+		IEnumerable<SevSolutionFileStore.ModuleNode> modules = AllNodes(file.Procedures).ToList();
+		XElement root = new XElement("Root",
+			new XElement("SoftVersion",
+				new XElement("Version", new XAttribute("CurrentVersion", "V4.4.0"))),
+			new XElement("SaveInfo",
+				new XElement("SaveInfo",
+					new XAttribute("Time", string.IsNullOrEmpty(file.SavedAt)
+						? DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture)
+						: file.SavedAt),
+					new XAttribute("Name", "SunEyeVision.exe"))),
+			new XElement("SolutionInfo",
+				new XElement("Solution", new XAttribute("SolutionName", file.SolutionName ?? "Solution"))),
+			BuildModules(modules, file),
+			BuildProcedures(file));
+
+		return new XDocument(new XDeclaration("1.0", "UTF-8", "yes"), root);
+	}
+
+	/// <summary>在原厂 XML 上就地替换四个已建模节点，其余节点原样保留。</summary>
+	private static XDocument UpdateXml(XDocument template, SevSolutionFileStore.SolutionFile file)
+	{
+		XElement root = template.Root;
+		List<SevSolutionFileStore.ModuleNode> modules = AllNodes(file.Procedures).ToList();
+
+		XElement modulesInfo = BuildModules(modules, file);
+		XElement oldModulesInfo = root.Element("ModulesInfo");
+		if (oldModulesInfo != null)
+		{
+			oldModulesInfo.ReplaceWith(modulesInfo);
+		}
+		else
+		{
+			root.Add(modulesInfo);
+		}
+
+		XElement proceduresInfo = BuildProcedures(file);
+		XElement oldProceduresInfo = root.Element("ProceduresInfo");
+		if (oldProceduresInfo != null)
+		{
+			oldProceduresInfo.ReplaceWith(proceduresInfo);
+		}
+		else
+		{
+			root.Add(proceduresInfo);
+		}
+
+		// 原厂声明是 UTF-8 大写且不带 BOM 差异，写回时保持一致。
+		template.Declaration = new XDeclaration("1.0", "UTF-8", "yes");
+		return template;
+	}
+
+	private static XElement BuildModules(IEnumerable<SevSolutionFileStore.ModuleNode> modules,
+		SevSolutionFileStore.SolutionFile file)
+	{
+		XElement baseElement = new XElement("ModuleBase");
+		// 原厂 ModuleBase 只列模块，流程单独放 ProcedureBase。
+		HashSet<uint> procedureIds = new HashSet<uint>(file.Procedures.Select(p => p.Id));
+		foreach (SevSolutionFileStore.ModuleNode module in modules)
+		{
+			if (procedureIds.Contains(module.Id))
+			{
+				continue;
+			}
+			baseElement.Add(new XElement("Module",
+				new XAttribute("Index", module.Id),
+				new XAttribute("Name", module.ModuleName ?? module.Name ?? string.Empty),
+				new XAttribute("Type", module.ModuleType),
+				new XAttribute("IsSlave", 0),
+				new XAttribute("ServerAddr", string.Empty),
+				new XAttribute("ModuleFile", string.Empty),
+				new XAttribute("DisplayName", module.Name ?? string.Empty),
+				new XAttribute("EnableModule", 1),
+				new XAttribute("EnableCallBack", 1),
+				new XAttribute("Guid", module.Guid ?? NewGuid())));
+		}
+
+		// 连线：原厂用 FollowingModules 表示后继；订阅单独放在 ModuleSubscribe。
+		Dictionary<uint, List<uint>> following = new Dictionary<uint, List<uint>>();
+		foreach (SevSolutionFileStore.ConnectionNode connection in file.Connections)
+		{
+			if (!following.TryGetValue(connection.SrcModuleId, out List<uint> list))
+			{
+				list = new List<uint>();
+				following[connection.SrcModuleId] = list;
+			}
+			list.Add(connection.DstModuleId);
+		}
+
+		XElement connectElement = new XElement("ModuleCommonConnect");
+		XElement subscribeElement = new XElement("ModuleSubscribe");
+		foreach (SevSolutionFileStore.ModuleNode module in modules)
+		{
+			if (procedureIds.Contains(module.Id))
+			{
+				continue;
+			}
+			XElement moduleElement = new XElement("Module", new XAttribute("Index", module.Id));
+			// 原厂每个模块同时声明前驱与后继。
+			XElement frontElement = new XElement("FrontModules");
+			foreach (SevSolutionFileStore.ConnectionNode connection in file.Connections)
+			{
+				if (connection.DstModuleId == module.Id)
+				{
+					frontElement.Add(new XElement("Front", new XAttribute("Index", connection.SrcModuleId)));
+				}
+			}
+			moduleElement.Add(frontElement);
+			XElement followingElement = new XElement("FollowingModules");
+			if (following.TryGetValue(module.Id, out List<uint> targets))
+			{
+				foreach (uint target in targets)
+				{
+					followingElement.Add(new XElement("Following", new XAttribute("Index", target)));
+				}
+			}
+			moduleElement.Add(followingElement);
+			connectElement.Add(moduleElement);
+
+			foreach (SevSolutionFileStore.ConnectionNode connection in file.Connections)
+			{
+				if (connection.DstModuleId != module.Id)
+				{
+					continue;
+				}
+				// 原厂对图像通道同时订阅宽、高、像素格式，一条连线共 4 条 Subscribe
+				// （样本：1 . InImage . 0 . Image；1 . InImageWidth . 0 . ImageWidth；
+				//        1 . InImageHeight . 0 . ImageHeight；1 . InImagePixelFormat . 0 . PixelFormat）。
+				bool isImage = (connection.DstPort ?? string.Empty).IndexOf("Image", StringComparison.OrdinalIgnoreCase) >= 0;
+				string srcPort = connection.SrcPort ?? "Image";
+				AddSubscribe(subscribeElement, module.Id, connection.DstPort, connection.SrcModuleId, srcPort);
+				if (isImage)
+				{
+					// 原厂源端口名是 Width / Height / PixelFormat，不是 ImageWidth。
+					AddSubscribe(subscribeElement, module.Id, connection.DstPort + "Width", connection.SrcModuleId, "Width");
+					AddSubscribe(subscribeElement, module.Id, connection.DstPort + "Height", connection.SrcModuleId, "Height");
+					AddSubscribe(subscribeElement, module.Id, connection.DstPort + "PixelFormat", connection.SrcModuleId, "PixelFormat");
+				}
+			}
+		}
+
+		return new XElement("ModulesInfo", baseElement, connectElement, subscribeElement);
+	}
+
+	private static void AddSubscribe(XElement parent, uint dstModuleId, string dstPort,
+		uint srcModuleId, string srcPort)
+	{
+		parent.Add(new XElement("Subscribe",
+			new XAttribute("Relation",
+				string.Format(CultureInfo.InvariantCulture, "{0} . {1} . {2} . {3} . {2} . 0 . All . 1",
+					dstModuleId, dstPort, srcModuleId, srcPort))));
+	}
+
+	private static XElement BuildProcedures(SevSolutionFileStore.SolutionFile file)
+	{
+		XElement baseElement = new XElement("ProcedureBase");
+		XElement insideElement = new XElement("ProcedureInsideModules");
+		foreach (SevSolutionFileStore.ModuleNode procedure in file.Procedures)
+		{
+			baseElement.Add(new XElement("Procedure",
+				new XAttribute("Index", procedure.Id),
+				new XAttribute("DisplayName", procedure.Name ?? "Flow"),
+				// 原厂由流程对象的 +0xe8 落盘（03012_180108d30），不是固定值。
+				new XAttribute("ShieldGlobalCtrl", procedure.ShieldGlobalCtrl),
+				new XAttribute("ContinueExecuteTimGap", procedure.ContinueExecuteTimeGap),
+				new XAttribute("Guid", procedure.Guid ?? NewGuid()),
+				new XAttribute("StopWhenNG", procedure.StopWhenNg ? 1 : 0),
+				new XAttribute("RunTimeout", procedure.RunTimeout)));
+
+			XElement children = new XElement("Procedure", new XAttribute("Index", procedure.Id));
+			foreach (SevSolutionFileStore.ModuleNode child in procedure.Children)
+			{
+				children.Add(new XElement("Inside", new XAttribute("Index", child.Id)));
+			}
+			insideElement.Add(children);
+		}
+
+		return new XElement("ProceduresInfo", baseElement, insideElement,
+			new XElement("ConnectInfo"), new XElement("SubscribeInfo"));
+	}
+
+	/// <summary>
+	/// 在原厂模板上原地覆盖参数值：布局与长度均不变，只改"值"字段的字节。
+	/// 这样保存出来的文件除了改动的参数，与原厂逐字节一致。
+	/// </summary>
+	private static byte[] PatchModuleFrame(byte[] template, SevSolutionFileStore.SolutionFile file)
+	{
+		byte[] buffer = (byte[])template.Clone();
+		List<SevSolutionFileStore.ModuleNode> modules = AllNodes(file.Procedures).ToList();
+		string ascii = Encoding.ASCII.GetString(buffer);
+
+		List<(int Start, uint ModuleId)> regions = new List<(int, uint)>();
+		foreach (System.Text.RegularExpressions.Match match in
+			System.Text.RegularExpressions.Regex.Matches(ascii, @"(\d+)-[A-Za-z0-9_]+\.mdata"))
+		{
+			if (uint.TryParse(match.Groups[1].Value, out uint moduleId))
+			{
+				regions.Add((match.Index + ModuleHeaderSize, moduleId));
+			}
+		}
+
+		for (int i = 0; i < regions.Count; i++)
+		{
+			int end = i + 1 < regions.Count ? regions[i + 1].Start - ModuleHeaderSize : buffer.Length;
+			SevSolutionFileStore.ModuleNode owner = modules.FirstOrDefault(m => m.Id == regions[i].ModuleId);
+			if (owner == null)
+			{
+				continue;
+			}
+			for (int offset = regions[i].Start; offset + FrameSlotSize <= end; offset += FrameSlotSize)
+			{
+				string name = ReadAscii(buffer, offset, FrameValueOffset - 1);
+				if (string.IsNullOrEmpty(name) || !owner.Params.TryGetValue(name, out string value))
+				{
+					continue;
+				}
+				// 先清零旧值区域，避免短值留下残字。
+				for (int k = 0; k < FrameSlotSize - FrameValueOffset; k++)
+				{
+					buffer[offset + FrameValueOffset + k] = 0;
+				}
+				WriteAscii(buffer, offset + FrameValueOffset, value ?? string.Empty,
+					FrameSlotSize - FrameValueOffset - 1);
+			}
+		}
+		return buffer;
+	}
+
+	/// <summary>
+	/// 生成 <c>MoudleFrame</c>（格式 7：ASCII 名字 + 定长槽位表）。
+	/// 仅用于没有原厂模板的新建方案。
+	/// </summary>
+	private static byte[] BuildModuleFrame(SevSolutionFileStore.SolutionFile file)
+	{
+		List<SevSolutionFileStore.ModuleNode> modules = AllNodes(file.Procedures).ToList();
+		int slotCount = modules.Count == 0
+			? 1
+			: modules.Max(m => m.Params == null ? 0 : m.Params.Count) * Math.Max(1, modules.Count);
+		int slotBase = FrameSlotBase;
+		int total = slotBase + FrameSlotSize * Math.Max(slotCount, 1);
+
+		byte[] buffer = new byte[total];
+		WriteUInt32(buffer, 0, 7u);
+		WriteUInt32(buffer, 4, 7u);
+
+		// 头部文件名（原厂写第一个模块的 mdata 名）。
+		if (modules.Count > 0)
+		{
+			string header = modules[0].Id + "-" + (modules[0].ModuleName ?? modules[0].Name ?? "Module") + ".mdata";
+			byte[] text = Encoding.ASCII.GetBytes(header);
+			Array.Copy(text, 0, buffer, 8, Math.Min(text.Length, 256));
+		}
+
+		int index = 0;
+		foreach (SevSolutionFileStore.ModuleNode module in modules)
+		{
+			if (module.Params == null)
+			{
+				continue;
+			}
+			foreach (KeyValuePair<string, string> pair in module.Params)
+			{
+				int offset = slotBase + index * FrameSlotSize;
+				if (offset + FrameSlotSize > buffer.Length)
+				{
+					break;
+				}
+				WriteAscii(buffer, offset, pair.Key, FrameValueOffset - 1);
+				WriteAscii(buffer, offset + FrameValueOffset, pair.Value ?? string.Empty, FrameSlotSize - FrameValueOffset - 1);
+				index++;
+			}
+		}
+
+		return buffer;
+	}
+
+	private static byte[] BuildUiParamData(SevSolutionFileStore.ModuleNode module)
+	{
+		StringBuilder builder = new StringBuilder();
+		foreach (KeyValuePair<string, string> pair in module.UiParams)
+		{
+			builder.Append(pair.Key).Append("....").Append(pair.Value ?? string.Empty);
+		}
+		return Encoding.UTF8.GetBytes(builder.ToString());
+	}
+
+	#endregion
+
+	#region 读
+
+	/// <summary>读方案包。缺少 <c>VmServer.xml</c> 时抛出。</summary>
+	public static SevSolutionFileStore.SolutionFile Read(string path)
+	{
+		using ZipArchive archive = ZipFile.OpenRead(path);
+		ZipArchiveEntry xmlEntry = FindEntry(archive, XmlEntry)
+			?? throw new InvalidDataException("方案包缺少 " + XmlEntry + "：" + path);
+
+		XDocument document;
+		using (Stream stream = xmlEntry.Open())
+		{
+			document = XDocument.Load(stream);
+		}
+
+		SevSolutionFileStore.SolutionFile file = ParseXml(document);
+		// 保留原始 XML：保存时就地更新已知节点，未建模的节点原样保留。
+		file.SolutionXmlTemplate = document;
+		ZipArchiveEntry frameEntry = FindEntry(archive, FrameEntry);
+		if (frameEntry != null)
+		{
+			using Stream stream = frameEntry.Open();
+			using MemoryStream memory = new MemoryStream();
+			stream.CopyTo(memory);
+			byte[] frameBytes = memory.ToArray();
+			// 缓存原始字节：保存时原样写回、只改参数值，保证除改动外与原厂逐字节一致。
+			file.ModuleFrameTemplate = frameBytes;
+			ApplyModuleFrame(file, frameBytes);
+		}
+
+		// 界面参数：按条目名回填到对应模块（名字规则 _{ID}+{类型}+{模块名}）。
+		foreach (SevSolutionFileStore.ModuleNode module in AllNodes(file.Procedures))
+		{
+			string uiName = UiParamPrefix + UiParamEntryName(module);
+			ZipArchiveEntry uiEntry = FindEntry(archive, uiName);
+			if (uiEntry == null)
+			{
+				continue;
+			}
+			using Stream stream = uiEntry.Open();
+			using StreamReader reader = new StreamReader(stream, Encoding.UTF8);
+			string text = reader.ReadToEnd();
+			foreach (string segment in text.Split("....", StringSplitOptions.RemoveEmptyEntries))
+			{
+				int separator = segment.IndexOf("....", StringComparison.Ordinal);
+				if (separator > 0)
+				{
+					module.UiParams[segment.Substring(0, separator)] = segment.Substring(separator + 4);
+				}
+			}
+		}
+
+		// 其余条目（脚本、附件、界面参数等）原样缓存，保存时逐字节写回。
+		foreach (ZipArchiveEntry entry in archive.Entries)
+		{
+			string name = entry.FullName.Replace('\\', '/');
+			if (string.Equals(name, XmlEntry, StringComparison.OrdinalIgnoreCase)
+				|| string.Equals(name, FrameEntry, StringComparison.OrdinalIgnoreCase))
+			{
+				continue;
+			}
+			using Stream stream = entry.Open();
+			using MemoryStream memory = new MemoryStream();
+			stream.CopyTo(memory);
+			file.ExtraEntries[name] = memory.ToArray();
+		}
+
+		return file;
+	}
+
+	private static SevSolutionFileStore.SolutionFile ParseXml(XDocument document)
+	{
+		SevSolutionFileStore.SolutionFile file = new SevSolutionFileStore.SolutionFile
+		{
+			SchemaVersion = SevSolutionFileStore.SchemaVersion,
+			ProductVersion = (string)document.Root?.Element("SoftVersion")?.Element("Version")?.Attribute("CurrentVersion"),
+			SavedAt = (string)document.Root?.Element("SaveInfo")?.Element("SaveInfo")?.Attribute("Time"),
+			SolutionName = (string)document.Root?.Element("SolutionInfo")?.Element("Solution")?.Attribute("SolutionName")
+		};
+
+		Dictionary<uint, SevSolutionFileStore.ModuleNode> map = new Dictionary<uint, SevSolutionFileStore.ModuleNode>();
+		foreach (XElement element in document.Root?.Element("ModulesInfo")?.Element("ModuleBase")?.Elements("Module")
+			?? Enumerable.Empty<XElement>())
+		{
+			uint id = (uint?)element.Attribute("Index") ?? 0u;
+			SevSolutionFileStore.ModuleNode module = new SevSolutionFileStore.ModuleNode
+			{
+				Id = id,
+				Name = (string)element.Attribute("DisplayName"),
+				ModuleName = (string)element.Attribute("Name"),
+				ModuleType = (uint?)element.Attribute("Type") ?? 0u,
+				Guid = (string)element.Attribute("Guid")
+			};
+			map[id] = module;
+		}
+
+		foreach (XElement moduleElement in document.Root?.Element("ModulesInfo")?.Element("ModuleCommonConnect")?.Elements("Module")
+			?? Enumerable.Empty<XElement>())
+		{
+			uint from = (uint?)moduleElement.Attribute("Index") ?? 0u;
+			foreach (XElement following in moduleElement.Element("FollowingModules")?.Elements("Following")
+				?? Enumerable.Empty<XElement>())
+			{
+				file.Connections.Add(new SevSolutionFileStore.ConnectionNode
+				{
+					SrcModuleId = from,
+					DstModuleId = (uint?)following.Attribute("Index") ?? 0u
+				});
+			}
+		}
+
+		// 订阅里的端口名回填到连线上（原厂 Relation 的第 2/4 段是端口）。
+		foreach (XElement subscribe in document.Root?.Element("ModulesInfo")?.Element("ModuleSubscribe")?.Elements("Subscribe")
+			?? Enumerable.Empty<XElement>())
+		{
+			string relation = (string)subscribe.Attribute("Relation");
+			if (string.IsNullOrEmpty(relation))
+			{
+				continue;
+			}
+			string[] parts = relation.Split('.', StringSplitOptions.TrimEntries);
+			if (parts.Length < 4
+				|| !uint.TryParse(parts[0], out uint dstId)
+				|| !uint.TryParse(parts[2], out uint srcId))
+			{
+				continue;
+			}
+			SevSolutionFileStore.ConnectionNode connection = file.Connections.FirstOrDefault(
+				c => c.SrcModuleId == srcId && c.DstModuleId == dstId);
+			if (connection != null)
+			{
+				// 原厂一条连线对应多条订阅（图像 / 宽 / 高 / 像素格式），内存模型只保留一对端口，
+				// 因此优先取主图像通道（形如 InImage / OutImage），避免取成 PixelFormat。
+				bool isMain = parts[1].EndsWith("Image", StringComparison.OrdinalIgnoreCase)
+					&& !parts[1].EndsWith("ImageWidth", StringComparison.OrdinalIgnoreCase)
+					&& !parts[1].EndsWith("ImageHeight", StringComparison.OrdinalIgnoreCase);
+				if (isMain || string.IsNullOrEmpty(connection.DstPort))
+				{
+					connection.DstPort = parts[1];
+					connection.SrcPort = parts[3];
+				}
+			}
+		}
+
+		// 流程与流程内模块。
+		XElement proceduresInfo = document.Root?.Element("ProceduresInfo");
+		foreach (XElement element in proceduresInfo?.Element("ProcedureBase")?.Elements("Procedure")
+			?? Enumerable.Empty<XElement>())
+		{
+			uint id = (uint?)element.Attribute("Index") ?? 0u;
+			if (!map.TryGetValue(id, out SevSolutionFileStore.ModuleNode node))
+			{
+				node = new SevSolutionFileStore.ModuleNode { Id = id };
+				map[id] = node;
+			}
+			node.Name = (string)element.Attribute("DisplayName") ?? node.Name;
+			node.ModuleName = "IMVSProcessControl";
+			node.Guid = (string)element.Attribute("Guid");
+			node.ShieldGlobalCtrl = (int?)element.Attribute("ShieldGlobalCtrl") ?? 0;
+			node.ContinueExecuteTimeGap = (int?)element.Attribute("ContinueExecuteTimGap") ?? 100;
+			node.StopWhenNg = (int?)element.Attribute("StopWhenNG") == 1;
+			node.RunTimeout = (int?)element.Attribute("RunTimeout") ?? 0;
+			file.Procedures.Add(node);
+		}
+
+		foreach (XElement procedureElement in proceduresInfo?.Element("ProcedureInsideModules")?.Elements("Procedure")
+			?? Enumerable.Empty<XElement>())
+		{
+			uint procedureId = (uint?)procedureElement.Attribute("Index") ?? 0u;
+			SevSolutionFileStore.ModuleNode procedure = file.Procedures.FirstOrDefault(p => p.Id == procedureId);
+			if (procedure == null)
+			{
+				continue;
+			}
+			foreach (XElement inside in procedureElement.Elements("Inside"))
+			{
+				uint childId = (uint?)inside.Attribute("Index") ?? 0u;
+				if (map.TryGetValue(childId, out SevSolutionFileStore.ModuleNode child))
+				{
+					procedure.Children.Add(child);
+				}
+			}
+		}
+
+		return file;
+	}
+
+	/// <summary>
+	/// 解析 <c>MoudleFrame</c>。版本 7 的结构实测为：
+	/// <c>07 00 00 00 | 07 00 00 00 | "{id}-{模块名}.mdata" | 514 字节填充 | 参数槽 × N | 下一个模块头 ...</c>
+	/// 每个模块有独立头部，头后 <see cref="FrameSlotBase"/> 处开始该模块的参数槽，槽宽 <see cref="FrameSlotSize"/>。
+	/// 其他版本忽略（格式尚未取证，不猜）。
+	/// </summary>
+	private static void ApplyModuleFrame(SevSolutionFileStore.SolutionFile file, byte[] data)
+	{
+		if (data.Length < 8 || data[3] != 7)
+		{
+			return;
+		}
+
+		List<SevSolutionFileStore.ModuleNode> modules = AllNodes(file.Procedures).ToList();
+		string ascii = Encoding.ASCII.GetString(data);
+
+		// 收集每个模块的参数区起点（头位置 + 头长）。
+		List<(int Start, uint ModuleId)> regions = new List<(int, uint)>();
+		foreach (System.Text.RegularExpressions.Match match in
+			System.Text.RegularExpressions.Regex.Matches(ascii, @"(\d+)-[A-Za-z0-9_]+\.mdata"))
+		{
+			if (uint.TryParse(match.Groups[1].Value, out uint moduleId))
+			{
+				regions.Add((match.Index + ModuleHeaderSize, moduleId));
+			}
+		}
+
+		for (int i = 0; i < regions.Count; i++)
+		{
+			int end = i + 1 < regions.Count ? regions[i + 1].Start - ModuleHeaderSize : data.Length;
+			SevSolutionFileStore.ModuleNode owner = modules.FirstOrDefault(m => m.Id == regions[i].ModuleId);
+			if (owner == null)
+			{
+				continue;
+			}
+			for (int offset = regions[i].Start; offset + FrameSlotSize <= end; offset += FrameSlotSize)
+			{
+				string name = ReadAscii(data, offset, FrameValueOffset - 1);
+				if (string.IsNullOrEmpty(name))
+				{
+					continue;
+				}
+				string value = ReadAscii(data, offset + FrameValueOffset, FrameSlotSize - FrameValueOffset - 1);
+				owner.Params[name] = value;
+			}
+		}
+	}
+
+	#endregion
+
+	#region 工具
+
+	private static IEnumerable<SevSolutionFileStore.ModuleNode> AllNodes(
+		IEnumerable<SevSolutionFileStore.ModuleNode> roots)
+	{
+		foreach (SevSolutionFileStore.ModuleNode node in roots)
+		{
+			yield return node;
+			foreach (SevSolutionFileStore.ModuleNode child in AllNodes(node.Children))
+			{
+				yield return child;
+			}
+		}
+	}
+
+	private static string UiParamEntryName(SevSolutionFileStore.ModuleNode module)
+	{
+		return "_" + module.Id + "+" + module.ModuleType + "+" + (module.ModuleName ?? module.Name ?? "Module");
+	}
+
+	private static ZipArchiveEntry FindEntry(ZipArchive archive, string name)
+	{
+		return archive.Entries.FirstOrDefault(
+			e => string.Equals(e.FullName.Replace('\\', '/'), name, StringComparison.OrdinalIgnoreCase));
+	}
+
+	private static string NewGuid()
+	{
+		return Guid.NewGuid().ToString("N").ToUpperInvariant();
+	}
+
+	private static void WriteUInt32(byte[] buffer, int offset, uint value)
+	{
+		// 原厂写大端（文件里 7 是 00 00 00 07）。
+		buffer[offset] = (byte)(value >> 24);
+		buffer[offset + 1] = (byte)(value >> 16);
+		buffer[offset + 2] = (byte)(value >> 8);
+		buffer[offset + 3] = (byte)value;
+	}
+
+	private static void WriteAscii(byte[] buffer, int offset, string text, int maxLength)
+	{
+		byte[] bytes = Encoding.ASCII.GetBytes(text ?? string.Empty);
+		Array.Copy(bytes, 0, buffer, offset, Math.Min(bytes.Length, maxLength));
+	}
+
+	private static string ReadAscii(byte[] buffer, int offset, int maxLength)
+	{
+		int end = offset;
+		while (end < offset + maxLength && end < buffer.Length && buffer[end] != 0)
+		{
+			end++;
+		}
+		return Encoding.ASCII.GetString(buffer, offset, end - offset);
+	}
+
+	#endregion
+}

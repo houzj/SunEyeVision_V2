@@ -1,0 +1,678 @@
+<?xml version="1.0" encoding="utf-8"?>
+<AlgorithmTabRoot>
+  <Tabs>
+    <Tab Name="Tab_Basic Params">
+      <Categorys>
+        <GroupLinkItem Name="ImageSourceGroup">
+          <LinkName>ImageSourceGroup</LinkName>
+        </GroupLinkItem>
+        <Category Name="Tab_ROI Area" CanTriggerRun = "TRUE">
+          <Items>
+            <GroupLinkItem Name="OutputMaskImageGroup">
+              <LinkName>OutputMaskImageGroup</LinkName>
+            </GroupLinkItem>
+            <GroupLinkItem Name="InputMaskImageGroup">
+              <LinkName>InputMaskImageGroup</LinkName>
+            </GroupLinkItem>
+            <GroupLinkItem Name="RoiSelectGroup">
+              <LinkName>RoiSelectGroup</LinkName>
+            </GroupLinkItem>
+            <ROISelecter Name="RoiType">
+              <Description>Shape</Description>
+              <DisplayName>Shape</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <CustomVisible>False</CustomVisible>
+              <FullScreenEnable>True</FullScreenEnable>
+              <SelectType>Mul</SelectType>
+              <!-- <ROISelection>Box SectorRing Polygon Sector</ROISelection> -->
+              <ROISelection>Box SectorRing Polygon Sector</ROISelection>
+              <RoiMaxNum>16</RoiMaxNum>
+            </ROISelecter>
+            <GroupLinkItem Name="InheritWayGroup">
+              <LinkName>InheritWayGroup2</LinkName>
+            </GroupLinkItem>
+            <GroupLinkItem Name="ExternROITypeGroup">
+              <LinkName>ExternROITypeGroup</LinkName>
+            </GroupLinkItem>
+            <GroupLinkItem Name="AssistGroup">
+              <LinkName>AssistGroup</LinkName>
+            </GroupLinkItem>
+          </Items>
+        </Category>
+      </Categorys>
+    </Tab>
+    <Tab Name="Tab_Run Params">
+      <Categorys>
+        <Category Name="Tab_Run Params" CanTriggerRun = "TRUE">
+          <Items>
+		  <Enumeration Name="NonROIPrcType">
+              <Description>NonROIPrcType</Description>
+              <DisplayName>NonROIPrcType</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <AlgorithmIndex>0x050C</AlgorithmIndex>
+              <CurValue>0x0</CurValue>
+              <DefaultValue>0x0</DefaultValue>
+              <EnumEntrys>
+                <EnumEntry Name="Zero">
+                  <Description>Black Zero</Description>
+                  <DisplayName>Black Zero</DisplayName>
+                  <IsImplemented>0x1</IsImplemented>
+                  <Value>0</Value>
+                </EnumEntry>
+                <EnumEntry Name="Src">
+                  <Description>Src</Description>
+                  <DisplayName>Src</DisplayName>
+                  <IsImplemented>0x1</IsImplemented>
+                  <Value>1</Value>
+                </EnumEntry>
+              </EnumEntrys>
+            </Enumeration>
+            <Enumeration Name="BinaryType">
+              <Description>Binarization Type: Hard Threshold\Mean\Gaussian\Sauvola\Auto</Description>
+              <DisplayName>RunParam_Binarization Type</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <AlgorithmIndex>0x0501</AlgorithmIndex>
+              <CurValue>0x1</CurValue>
+              <DefaultValue>0x1</DefaultValue>
+              <Triggers>
+                <Trigger>
+                  <Property>CurValue</Property>
+                  <Value>1</Value>
+                  <Setters>
+                    <Setter>
+                      <TargetName>LowThreshold</TargetName>
+                      <OperationName>VisibleOperation</OperationName>
+                    </Setter>
+                    <Setter>
+                      <TargetName>HighThreshold</TargetName>
+                      <OperationName>VisibleOperation</OperationName>
+                    </Setter>
+                    <Setter>
+                      <TargetName>KernelWidth</TargetName>
+                      <OperationName>HiddenOperation</OperationName>
+                    </Setter>
+                    <Setter>
+                      <TargetName>KernelHeight</TargetName>
+                      <OperationName>HiddenOperation</OperationName>
+                    </Setter>
+                    <Setter>
+                      <TargetName>GaussKernelSize</TargetName>
+                      <OperationName>HiddenOperation</OperationName>
+                    </Setter>
+                    <Setter>
+                      <TargetName>GaussSigma</TargetName>
+                      <OperationName>HiddenOperation</OperationName>
+                    </Setter>
+                    <Setter>
+                      <TargetName>CompareType</TargetName>
+                      <OperationName>HiddenOperation</OperationName>
+                    </Setter>
+                    <Setter>
+                      <TargetName>ThresholdOffset</TargetName>
+                      <OperationName>HiddenOperation</OperationName>
+                    </Setter>
+                    <Setter>
+                      <TargetName>SauvolaAdjustCoef</TargetName>
+                      <OperationName>HiddenOperation</OperationName>
+                    </Setter>
+                    <Setter>
+                      <TargetName>SauvolaRange</TargetName>
+                      <OperationName>HiddenOperation</OperationName>
+                    </Setter>
+                    <Setter>
+                      <TargetName>SauvolaSegType</TargetName>
+                      <OperationName>HiddenOperation</OperationName>
+                    </Setter>
+                    <Setter>
+                      <TargetName>SauvolaWinWidth</TargetName>
+                      <OperationName>HiddenOperation</OperationName>
+                    </Setter>
+                    <Setter>
+                      <TargetName>SauvolaWinHeight</TargetName>
+                      <OperationName>HiddenOperation</OperationName>
+                    </Setter>                   
+                  </Setters>
+                </Trigger>
+                <Trigger>
+                  <Property>CurValue</Property>
+                  <Value>2</Value>
+                  <Setters>
+                    <Setter>
+                      <TargetName>LowThreshold</TargetName>
+                      <OperationName>HiddenOperation</OperationName>
+                    </Setter>
+                    <Setter>
+                      <TargetName>HighThreshold</TargetName>
+                      <OperationName>HiddenOperation</OperationName>
+                    </Setter>
+                    <Setter>
+                      <TargetName>KernelWidth</TargetName>
+                      <OperationName>VisibleOperation</OperationName>
+                    </Setter>
+                    <Setter>
+                      <TargetName>KernelHeight</TargetName>
+                      <OperationName>VisibleOperation</OperationName>
+                    </Setter>
+                    <Setter>
+                      <TargetName>CompareType</TargetName>
+                      <OperationName>VisibleOperation</OperationName>
+                    </Setter>
+                    <Setter>
+                      <TargetName>ThresholdOffset</TargetName>
+                      <OperationName>VisibleOperation</OperationName>
+                    </Setter>
+                    <Setter>
+                      <TargetName>GaussKernelSize</TargetName>
+                      <OperationName>HiddenOperation</OperationName>
+                    </Setter>
+                    <Setter>
+                      <TargetName>GaussSigma</TargetName>
+                      <OperationName>HiddenOperation</OperationName>
+                    </Setter>
+                    <Setter>
+                      <TargetName>SauvolaAdjustCoef</TargetName>
+                      <OperationName>HiddenOperation</OperationName>
+                    </Setter>
+                    <Setter>
+                      <TargetName>SauvolaRange</TargetName>
+                      <OperationName>HiddenOperation</OperationName>
+                    </Setter>
+                    <Setter>
+                      <TargetName>SauvolaSegType</TargetName>
+                      <OperationName>HiddenOperation</OperationName>
+                    </Setter>
+                    <Setter>
+                      <TargetName>SauvolaWinWidth</TargetName>
+                      <OperationName>HiddenOperation</OperationName>
+                    </Setter>
+                    <Setter>
+                      <TargetName>SauvolaWinHeight</TargetName>
+                      <OperationName>HiddenOperation</OperationName>
+                    </Setter>
+                  </Setters>
+                </Trigger> 
+				<Trigger>
+                  <Property>CurValue</Property>
+                  <Value>3</Value>
+                  <Setters>
+                    <Setter>
+                      <TargetName>LowThreshold</TargetName>
+                      <OperationName>HiddenOperation</OperationName>
+                    </Setter>
+                    <Setter>
+                      <TargetName>HighThreshold</TargetName>
+                      <OperationName>HiddenOperation</OperationName>
+                    </Setter>
+                    <Setter>
+                      <TargetName>KernelWidth</TargetName>
+                      <OperationName>HiddenOperation</OperationName>
+                    </Setter>
+                    <Setter>
+                      <TargetName>KernelHeight</TargetName>
+                      <OperationName>HiddenOperation</OperationName>
+                    </Setter>
+                    <Setter>
+                      <TargetName>GaussKernelSize</TargetName>
+                      <OperationName>VisibleOperation</OperationName>
+                    </Setter>
+                    <Setter>
+                      <TargetName>GaussSigma</TargetName>
+                      <OperationName>VisibleOperation</OperationName>
+                    </Setter>
+                    <Setter>
+                      <TargetName>CompareType</TargetName>
+                      <OperationName>VisibleOperation</OperationName>
+                    </Setter>
+                    <Setter>
+                      <TargetName>ThresholdOffset</TargetName>
+                      <OperationName>VisibleOperation</OperationName>
+                    </Setter>
+                    <Setter>
+                      <TargetName>SauvolaAdjustCoef</TargetName>
+                      <OperationName>HiddenOperation</OperationName>
+                    </Setter>
+                    <Setter>
+                      <TargetName>SauvolaRange</TargetName>
+                      <OperationName>HiddenOperation</OperationName>
+                    </Setter>
+                    <Setter>
+                      <TargetName>SauvolaSegType</TargetName>
+                      <OperationName>HiddenOperation</OperationName>
+                    </Setter>
+                    <Setter>
+                      <TargetName>SauvolaWinWidth</TargetName>
+                      <OperationName>HiddenOperation</OperationName>
+                    </Setter>
+                    <Setter>
+                      <TargetName>SauvolaWinHeight</TargetName>
+                      <OperationName>HiddenOperation</OperationName>
+                    </Setter>
+                  </Setters>
+                </Trigger>	
+				<Trigger>
+                  <Property>CurValue</Property>
+                  <Value>8</Value>
+                  <Setters>
+                    <Setter>
+                      <TargetName>LowThreshold</TargetName>
+                      <OperationName>HiddenOperation</OperationName>
+                    </Setter>
+                    <Setter>
+                      <TargetName>HighThreshold</TargetName>
+                      <OperationName>HiddenOperation</OperationName>
+                    </Setter>
+                    <Setter>
+                      <TargetName>KernelWidth</TargetName>
+                      <OperationName>HiddenOperation</OperationName>
+                    </Setter>
+                    <Setter>
+                      <TargetName>KernelHeight</TargetName>
+                      <OperationName>HiddenOperation</OperationName>
+                    </Setter>
+                    <Setter>
+                      <TargetName>GaussKernelSize</TargetName>
+                      <OperationName>HiddenOperation</OperationName>
+                    </Setter>
+                    <Setter>
+                      <TargetName>GaussSigma</TargetName>
+                      <OperationName>HiddenOperation</OperationName>
+                    </Setter>
+                    <Setter>
+                      <TargetName>CompareType</TargetName>
+                      <OperationName>HiddenOperation</OperationName>
+                    </Setter>
+                    <Setter>
+                      <TargetName>ThresholdOffset</TargetName>
+                      <OperationName>HiddenOperation</OperationName>
+                    </Setter>
+                    <Setter>
+                      <TargetName>SauvolaAdjustCoef</TargetName>
+                      <OperationName>VisibleOperation</OperationName>
+                    </Setter>
+                    <Setter>
+                      <TargetName>SauvolaRange</TargetName>
+                      <OperationName>VisibleOperation</OperationName>
+                    </Setter>
+                    <Setter>
+                      <TargetName>SauvolaSegType</TargetName>
+                      <OperationName>VisibleOperation</OperationName>
+                    </Setter>
+                    <Setter>
+                      <TargetName>SauvolaWinWidth</TargetName>
+                      <OperationName>VisibleOperation</OperationName>
+                    </Setter>
+                    <Setter>
+                      <TargetName>SauvolaWinHeight</TargetName>
+                      <OperationName>VisibleOperation</OperationName>
+                    </Setter>
+                  </Setters>
+                </Trigger>	
+                <Trigger>
+                  <Property>CurValue</Property>
+                  <Value>4</Value>
+                  <Setters>
+                    <Setter>
+                      <TargetName>LowThreshold</TargetName>
+                      <OperationName>HiddenOperation</OperationName>
+                    </Setter>
+                    <Setter>
+                      <TargetName>HighThreshold</TargetName>
+                      <OperationName>HiddenOperation</OperationName>
+                    </Setter>
+                    <Setter>
+                      <TargetName>KernelWidth</TargetName>
+                      <OperationName>HiddenOperation</OperationName>
+                    </Setter>
+                    <Setter>
+                      <TargetName>KernelHeight</TargetName>
+                      <OperationName>HiddenOperation</OperationName>
+                    </Setter>
+                    <Setter>
+                      <TargetName>GaussKernelSize</TargetName>
+                      <OperationName>HiddenOperation</OperationName>
+                    </Setter>
+                    <Setter>
+                      <TargetName>GaussSigma</TargetName>
+                      <OperationName>HiddenOperation</OperationName>
+                    </Setter>
+                    <Setter>
+                      <TargetName>CompareType</TargetName>
+                      <OperationName>HiddenOperation</OperationName>
+                    </Setter>
+                    <Setter>
+                      <TargetName>ThresholdOffset</TargetName>
+                      <OperationName>HiddenOperation</OperationName>
+                    </Setter>
+                    <Setter>
+                      <TargetName>SauvolaAdjustCoef</TargetName>
+                      <OperationName>HiddenOperation</OperationName>
+                    </Setter>
+                    <Setter>
+                      <TargetName>SauvolaRange</TargetName>
+                      <OperationName>HiddenOperation</OperationName>
+                    </Setter>
+                    <Setter>
+                      <TargetName>SauvolaSegType</TargetName>
+                      <OperationName>HiddenOperation</OperationName>
+                    </Setter>
+                    <Setter>
+                      <TargetName>SauvolaWinWidth</TargetName>
+                      <OperationName>HiddenOperation</OperationName>
+                    </Setter>
+                    <Setter>
+                      <TargetName>SauvolaWinHeight</TargetName>
+                      <OperationName>HiddenOperation</OperationName>
+                    </Setter>
+                  </Setters>
+                </Trigger>
+              </Triggers>
+              <EnumEntrys>
+                <EnumEntry Name="HardThreshold">
+                  <Description>Hard Threshold Binarization</Description>
+                  <DisplayName>Hard Threshold Binarization</DisplayName>
+                  <IsImplemented>0x1</IsImplemented>
+                  <Value>0x1</Value>
+                </EnumEntry>
+                <EnumEntry Name="MeanThreshold">
+                  <Description>Mean Binarization</Description>
+                  <DisplayName>Mean Binarization</DisplayName>
+                  <IsImplemented>0x1</IsImplemented>
+                  <Value>0x2</Value>
+                </EnumEntry>
+                <EnumEntry Name="GaussianThreshold">
+                  <Description>Gaussian Binarization</Description>
+                  <DisplayName>Gaussian Binarization</DisplayName>
+                  <IsImplemented>0x1</IsImplemented>
+                  <Value>0x3</Value>
+                </EnumEntry>
+                <EnumEntry Name="Sauvola">
+                  <Description>Sauvola Binarization</Description>
+                  <DisplayName>Sauvola Binarization</DisplayName>
+                  <IsImplemented>0x1</IsImplemented>
+                  <Value>0x8</Value>
+                </EnumEntry>
+                <EnumEntry Name="OTSU">
+                  <Description>Auto</Description>
+                  <DisplayName>RunParam_Auto</DisplayName>
+                  <IsImplemented>0x1</IsImplemented>
+                  <Value>0x4</Value>
+                </EnumEntry>
+              </EnumEntrys>
+            </Enumeration>
+            <Integer Name="LowThreshold">
+              <Description>Low Threshold</Description>
+              <DisplayName>Low Threshold</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <AlgorithmIndex>0x0502</AlgorithmIndex>
+              <CurValue>0x64</CurValue>
+              <DefaultValue>0x64</DefaultValue>
+              <MinValue>0x0</MinValue>
+              <MaxValue>0xFF</MaxValue>
+              <IncValue>0x1</IncValue>
+            </Integer>
+            <Integer Name="HighThreshold">
+              <Description>High Threshold</Description>
+              <DisplayName>High Threshold</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <AlgorithmIndex>0x0503</AlgorithmIndex>
+              <CurValue>0xFF</CurValue>
+              <DefaultValue>0xFF</DefaultValue>
+              <MinValue>0x0</MinValue>
+              <MaxValue>0xFF</MaxValue>
+              <IncValue>0x1</IncValue>
+            </Integer>
+            <Integer Name="KernelWidth">
+              <Description>Filter Kernel Width</Description>
+              <DisplayName>Filter Kernel Width</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <AlgorithmIndex>0x0504</AlgorithmIndex>
+              <CurValue>0x3</CurValue>
+              <DefaultValue>0x3</DefaultValue>
+              <MinValue>0x1</MinValue>
+              <MaxValue>0x33</MaxValue>
+              <IncValue>0x1</IncValue>
+            </Integer>
+            <Integer Name="KernelHeight">
+              <Description>Filter Kernel Height</Description>
+              <DisplayName>Filter Kernel Height</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <AlgorithmIndex>0x0505</AlgorithmIndex>
+              <CurValue>0x3</CurValue>
+              <DefaultValue>0x3</DefaultValue>
+              <MinValue>0x1</MinValue>
+              <MaxValue>0x33</MaxValue>
+              <IncValue>0x1</IncValue>
+            </Integer>
+            <Integer Name="GaussKernelSize">
+              <Description>Gaussian Filter Kernel</Description>
+              <DisplayName>Gaussian Filter Kernel</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <AlgorithmIndex>0x0506</AlgorithmIndex>
+              <CurValue>0x3</CurValue>
+              <DefaultValue>0x3</DefaultValue>
+              <MinValue>0x1</MinValue>
+              <MaxValue>0x33</MaxValue>
+              <IncValue>0x1</IncValue>
+            </Integer>
+            <Float Name="GaussSigma">
+              <Description>Gaussian Standard Deviation</Description>
+              <DisplayName>Gaussian Standard Deviation</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <AlgorithmIndex>0x0507</AlgorithmIndex>
+              <CurValue>1</CurValue>
+              <DefaultValue>1</DefaultValue>
+              <MinValue>0.1</MinValue>
+              <MaxValue>100</MaxValue>
+              <IncValue>0.1</IncValue>
+            </Float>
+            <Enumeration Name="CompareType">
+              <Description>Comparison Type</Description>
+              <DisplayName>Comparison Type</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <AlgorithmIndex>0x050C</AlgorithmIndex>
+              <CurValue>0x0</CurValue>
+              <DefaultValue>0x0</DefaultValue>
+              <EnumEntrys>
+                <EnumEntry Name="GreaterEq">
+                  <Description>Greater Than or Equal to</Description>
+                  <DisplayName>Greater Than or Equal to</DisplayName>
+                  <IsImplemented>0x1</IsImplemented>
+                  <Value>0x0</Value>
+                </EnumEntry>
+                <EnumEntry Name="LessEq">
+                  <Description>Less Than or Equal to</Description>
+                  <DisplayName>Less Than or Equal to</DisplayName>
+                  <IsImplemented>0x1</IsImplemented>
+                  <Value>0x1</Value>
+                </EnumEntry>
+                <EnumEntry Name="Equal">
+                  <Description>Equal to</Description>
+                  <DisplayName>Equal to</DisplayName>
+                  <IsImplemented>0x1</IsImplemented>
+                  <Value>0x2</Value>
+                </EnumEntry>
+                <EnumEntry Name="NotEqual">
+                  <Description>Not Equal to</Description>
+                  <DisplayName>Not Equal to</DisplayName>
+                  <IsImplemented>0x1</IsImplemented>
+                  <Value>0x3</Value>
+                </EnumEntry>
+              </EnumEntrys>
+            </Enumeration>
+            <Integer Name="ThresholdOffset">
+              <Description>Threshold Offset</Description>
+              <DisplayName>Threshold Offset</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <AlgorithmIndex>0x050D</AlgorithmIndex>
+              <CurValue>0x0</CurValue>
+              <DefaultValue>0x0</DefaultValue>
+              <MinValue>-255</MinValue>
+              <MaxValue>255</MaxValue>
+              <IncValue>0x1</IncValue>
+            </Integer>
+            <Float Name="SauvolaAdjustCoef">
+              <Description>Sauvola Adjust Coef</Description>
+              <DisplayName>Sauvola Adjust Coef</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <AlgorithmIndex>0x7050F</AlgorithmIndex>
+              <CurValue>0.2</CurValue>
+              <DefaultValue>0.2</DefaultValue>
+              <MinValue>-1.0</MinValue>
+              <MaxValue>1.0</MaxValue>
+              <IncValue>0.001</IncValue>
+              <DecimalDigits>3</DecimalDigits>
+            </Float>
+            <Float Name="SauvolaRange">
+              <Description>Sauvola Range</Description>
+              <DisplayName>Sauvola Range</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <AlgorithmIndex>0x70510</AlgorithmIndex>
+              <CurValue>128</CurValue>
+              <DefaultValue>128</DefaultValue>
+              <MinValue>0.1</MinValue>
+              <MaxValue>255</MaxValue>
+              <IncValue>0.1</IncValue>
+            </Float>
+			<Enumeration Name="SauvolaSegType">
+              <Description>Sauvola Seg Type</Description>
+              <DisplayName>Sauvola Seg Type</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <AlgorithmIndex>0x050C</AlgorithmIndex>
+              <CurValue>0x0</CurValue>
+              <DefaultValue>0x0</DefaultValue>
+			  <EnumEntrys>
+                <EnumEntry Name="Dark">
+                  <Description>Darker Than Background</Description>
+                  <DisplayName>Darker Than Background</DisplayName>
+                  <IsImplemented>0x1</IsImplemented>
+                  <Value>0x0</Value>
+                </EnumEntry>
+                <EnumEntry Name="Bright">
+                  <Description>Brighter Than Bachground</Description>
+                  <DisplayName>Brighter Than Bachground</DisplayName>
+                  <IsImplemented>0x1</IsImplemented>
+                  <Value>0x1</Value>
+                </EnumEntry>
+			  </EnumEntrys>
+			</Enumeration> 
+			<Integer Name="SauvolaWinWidth">
+                <Description>Filter Kernel Width</Description>
+                <DisplayName>Filter Kernel Width</DisplayName>
+                <AccessMode>RW</AccessMode>
+                <AlgorithmIndex>0x70512</AlgorithmIndex>
+                <CurValue>0x0F</CurValue>
+                <DefaultValue>0x0F</DefaultValue>
+                <MinValue>0x01</MinValue>
+                <MaxValue>0x64</MaxValue>
+                <IncValue>0x1</IncValue>
+			</Integer>
+			<Integer Name="SauvolaWinHeight">
+                <Description>Filter Kernel Height</Description>
+                <DisplayName>Filter Kernel Height</DisplayName>
+                <AccessMode>RW</AccessMode>
+                <AlgorithmIndex>0x70513</AlgorithmIndex>
+                <CurValue>0x0F</CurValue>
+                <DefaultValue>0x0F</DefaultValue>
+                <MinValue>0x01</MinValue>
+                <MaxValue>0x64</MaxValue>
+                <IncValue>0x1</IncValue>
+			</Integer>
+          </Items>
+        </Category>
+      </Categorys>
+    </Tab>
+    <Tab Name="ResultShow">
+      <Categorys>
+        <Category Name="Tab_Image Display">
+          <Items>
+            <ImageViewConfig Name="CheckZone">
+              <Description>ROI</Description>
+              <DisplayName>ROI</DisplayName>
+              <AccessMode>O</AccessMode>
+              <BrigdgeSetter>
+                <TargetName>BridgeObj</TargetName>
+                <OperationName>GetDisplayObjectOperation</OperationName>
+                <OperationParams>ROI</OperationParams>
+              </BrigdgeSetter>
+            </ImageViewConfig>
+            <ImageViewConfig Name="FixtureInitPoint">
+              <Description>Fixtured Point</Description>
+              <DisplayName>Fixtured Point</DisplayName>
+              <AccessMode>O</AccessMode>
+              <CustomVisible>False</CustomVisible>
+              <BrigdgeSetter>
+                <TargetName>BridgeObj</TargetName>
+                <OperationName>GetDisplayObjectOperation</OperationName>
+                <OperationParams>Fixtured Point</OperationParams>
+              </BrigdgeSetter>
+              <Triggers>
+                <Trigger>
+                  <Property>CustomVisible</Property>
+                  <Setters>
+                    <Setter>
+                      <OperationName>SetDisplayObjectPropertyOperation</OperationName>
+                      <OperationParams>Fixtured Point;IsDisplay</OperationParams>
+                    </Setter>
+                  </Setters>
+                </Trigger>
+              </Triggers>
+            </ImageViewConfig>
+            <ImageViewConfig Name="FixtureRunPoint">
+              <Description>Unfixtured Point</Description>
+              <DisplayName>Unfixtured Point</DisplayName>
+              <AccessMode>O</AccessMode>
+              <CustomVisible>False</CustomVisible>
+              <BrigdgeSetter>
+                <TargetName>BridgeObj</TargetName>
+                <OperationName>GetDisplayObjectOperation</OperationName>
+                <OperationParams>Unfixtured Point</OperationParams>
+              </BrigdgeSetter>
+              <Triggers>
+                <Trigger>
+                  <Property>CustomVisible</Property>
+                  <Setters>
+                    <Setter>
+                      <OperationName>SetDisplayObjectPropertyOperation</OperationName>
+                      <OperationParams>Unfixtured Point;IsDisplay</OperationParams>
+                    </Setter>
+                  </Setters>
+                </Trigger>
+              </Triggers>
+            </ImageViewConfig>
+            <ImageViewConfig Name="BlindZone">
+              <Description>ExternROI</Description>
+              <DisplayName>ExternROI</DisplayName>
+              <PanVisible>True</PanVisible>
+              <AccessMode>O</AccessMode>
+              <BrigdgeSetter>
+                <TargetName>BridgeObj</TargetName>
+                <OperationName>GetDisplayObjectOperation</OperationName>
+                <OperationParams>ExternROI</OperationParams>
+              </BrigdgeSetter>
+            </ImageViewConfig>
+            <ImageViewConfig Name="CheckZoneAnnular">
+              <Description>Annular</Description>
+              <DisplayName>Annular</DisplayName>
+              <AccessMode>O</AccessMode>
+              <BrigdgeSetter>
+                <TargetName>BridgeObj</TargetName>
+                <OperationName>GetDisplayObjectOperation</OperationName>
+                <OperationParams>Annular</OperationParams>
+              </BrigdgeSetter>
+            </ImageViewConfig>
+          </Items>
+        </Category>
+      </Categorys>
+    </Tab>
+  </Tabs>
+  <BottomExcuteButtonsLeft>
+    <Button_ResetAlgoParams Name="Button_ResetAlgoParams">
+      <AccessMode>O</AccessMode>
+    </Button_ResetAlgoParams>
+  </BottomExcuteButtonsLeft>
+  <BottomExcuteButtons>
+    <GroupLinkItem Name="BottomCommandGroup">
+      <LinkName>BottomCommandGroup</LinkName>
+    </GroupLinkItem>
+  </BottomExcuteButtons>
+</AlgorithmTabRoot>

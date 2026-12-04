@@ -1,0 +1,279 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+  宿主可执行（原厂 VisionMaster.exe，命名空间中立化 + 平台适配）：
+    来源 docs/07-工具逆向/decompiled/HostShell/ExeEntry（26 个源文件、3 个语言资源 Page、menuitems.xml）
+    原程序集 VisionMaster.exe
+    源命名空间 VisionMaster[.Project|.AppMainWindow|.Properties] → SunEyeVision.Host[同上后缀]
+
+  职责（原厂事实）：启动链与宿主装配——Program.Main → App.OnStartup（WelcomeDialog/PreLoadPage 双线程，
+  BeforeStartPart → BeforeStartMian → AppAfterStart）、MainWindowData（主界面数据装配）、
+  ProjectManager（方案打开/最近方案/撤销重做）、SystemConfigManager、ServiceManager、ApplicationOperation。
+
+  按既定决定不实现（用户决定，不是静默回退）：
+    授权/加密狗（EncryptAPI/EncryptDefine）、ZMQ 外部命令通道（Zmq*）、单实例（WindowsRecipes.TaskbarSingleInstance）、
+    软件授权到期提醒线程。
+  -->
+  <PropertyGroup>
+    <!-- 可执行应用：输出到 artifacts/<配置>/，形成「一个应用一个目录」的发布形态 -->
+    <OutDir>$(V2ArtifactsRoot)$(MSBuildProjectName)\</OutDir>
+
+
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <UseWindowsForms>true</UseWindowsForms>
+    <!--
+    主程序可执行名 = 产品名，不带分层后缀：程序集/命名空间仍是 SunEyeVision.Host，
+    只有对外呈现（exe 名、任务管理器、快捷方式目标）用 SunEyeVision。
+    -->
+    <AssemblyName>SunEyeVision</AssemblyName>
+    <RootNamespace>SunEyeVision.Host</RootNamespace>
+    <!--
+    显示名（Win32 FileDescription，任务管理器/任务栏/文件属性读的就是它）= 产品名，
+    不带程序集后缀：否则列表里会显示成 "SunEyeVision.Host"，和产品名对不上。
+    程序集名/命名空间保持 SunEyeVision.Host（分层事实），只改对外呈现。
+    -->
+    <AssemblyTitle>SunEyeVision</AssemblyTitle>
+    <Product>SunEyeVision</Product>
+    <StartupObject>SunEyeVision.Host.Program</StartupObject>
+    <ApplicationIcon>app.ico</ApplicationIcon>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <NoWarn>$(NoWarn);$(SevPortedNoWarn);NU1701</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Mvvm" Version="1.0.4" />
+    <PackageReference Include="Newtonsoft.Json" Version="13.0.3" />
+    <PackageReference Include="Microsoft.Xaml.Behaviors.Wpf" Version="1.1.135" />
+    <!-- 原厂 ServiceManager 通过 ServiceController 管理 Windows 服务（执行服务、授权服务），.NET 10 需独立包 -->
+    <PackageReference Include="System.ServiceProcess.ServiceController" Version="9.0.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../../contracts/SunEyeVision.Contracts/SunEyeVision.Contracts.csproj" />
+    <ProjectReference Include="../../framework/SunEyeVision.Framework/SunEyeVision.Framework.csproj" />
+    <ProjectReference Include="../../framework/SunEyeVision.Identity/SunEyeVision.Identity.csproj" />
+    <ProjectReference Include="../../framework/SunEyeVision.Core/SunEyeVision.Core.csproj" />
+    <!--
+    工具包只做「构建 + 自部署」：各自 DeployToolPackage 把 dll 铺到 Modules/<分类>/<工具>/，
+    由工具箱扫描与模块工厂按 customInstanceFullName 解析类型。
+    ReferenceOutputAssembly=false：宿主编译期不依赖工具类型，只保证单编宿主时一并产出，
+    否则产物里没有 Tool.*.dll，画布提示「未知类型 SunEyeVision.Tool.*」。
+    -->
+    <ProjectReference Include="../../tools/SunEyeVision.Tool.ImageSource/SunEyeVision.Tool.ImageSource.csproj" ReferenceOutputAssembly="false" Private="false" />
+    <ProjectReference Include="../../tools/SunEyeVision.Tool.ContourMatch/SunEyeVision.Tool.ContourMatch.csproj" ReferenceOutputAssembly="false" Private="false" />
+    <ProjectReference Include="../../framework/SunEyeVision.UnRedo/SunEyeVision.UnRedo.csproj" />
+    <ProjectReference Include="../../framework/SunEyeVision.PlatformSDKCS/SunEyeVision.PlatformSDKCS.csproj" />
+    <!-- 远程引擎客户端：UseRemoteEngine=1 时把平台后端换成远程实现（宿主 → 平台服务） -->
+    <ProjectReference Include="../SunEyeVision.PlatformClient/SunEyeVision.PlatformClient.csproj" />
+    <ProjectReference Include="../SunEyeVision.PlatformProtocol/SunEyeVision.PlatformProtocol.csproj" />
+    <ProjectReference Include="../../framework/SunEyeVision.Utility/SunEyeVision.Utility.csproj" />
+    <ProjectReference Include="../../framework/SunEyeVision.Util/SunEyeVision.Util.csproj" />
+    <ProjectReference Include="../../framework/SunEyeVision.AppData/SunEyeVision.AppData.csproj" />
+    <ProjectReference Include="../../framework/SunEyeVision.User/SunEyeVision.User.csproj" />
+    <ProjectReference Include="../../framework/SunEyeVision.UIHelper/SunEyeVision.UIHelper.csproj" />
+    <ProjectReference Include="../../framework/SunEyeVision.Localization/SunEyeVision.Localization.csproj" />
+    <ProjectReference Include="../../framework/SunEyeVision.Log/SunEyeVision.Log.csproj" />
+    <ProjectReference Include="../../framework/SunEyeVision.BaseLog/SunEyeVision.BaseLog.csproj" />
+    <ProjectReference Include="../../framework/SunEyeVision.ErrorCode/SunEyeVision.ErrorCode.csproj" />
+    <ProjectReference Include="../../framework/SunEyeVision.Data/SunEyeVision.Data.csproj" />
+    <ProjectReference Include="../../framework/SunEyeVision.AppInterface/SunEyeVision.AppInterface.csproj" />
+    <ProjectReference Include="../../framework/SunEyeVision.Frontend.Base/SunEyeVision.Frontend.Base.csproj" />
+    <ProjectReference Include="../../framework/SunEyeVision.UIVersionControlManager/SunEyeVision.UIVersionControlManager.csproj" />
+    <ProjectReference Include="../../controls/SunEyeVision.Controls/SunEyeVision.Controls.csproj" />
+    <ProjectReference Include="../../controls/SunEyeVision.Controls.Interface/SunEyeVision.Controls.Interface.csproj" />
+    <ProjectReference Include="../../controls/SunEyeVision.Controls.Data/SunEyeVision.Controls.Data.csproj" />
+    <ProjectReference Include="../../controls/SunEyeVision.ColorTheme/SunEyeVision.ColorTheme.csproj" />
+    <ProjectReference Include="../../controls/SunEyeVision.BaseControls/SunEyeVision.BaseControls.csproj" />
+    <ProjectReference Include="../../controls/SunEyeVision.PcUi/SunEyeVision.PcUi.csproj" />
+    <ProjectReference Include="../../controls/SunEyeVision.PcUi.App/SunEyeVision.PcUi.App.csproj" />
+    <ProjectReference Include="../../controls/SunEyeVision.XmlUi/SunEyeVision.XmlUi.csproj" />
+    <ProjectReference Include="../../framework/SunEyeVision.XmlParser/SunEyeVision.XmlParser.csproj" />
+    <ProjectReference Include="../../controls/SunEyeVision.PasswordWindowUI/SunEyeVision.PasswordWindowUI.csproj" />
+    <ProjectReference Include="../../controls/SunEyeVision.DirectoryBrowser/SunEyeVision.DirectoryBrowser.csproj" />
+    <ProjectReference Include="../../controls/SunEyeVision.Controls.Wpf/SunEyeVision.Controls.Wpf.csproj" />
+    <ProjectReference Include="../../controls/SunEyeVision.GlobalScriptUI/SunEyeVision.GlobalScriptUI.csproj" />
+    <ProjectReference Include="../../controls/SunEyeVision.PasswordWindowUI/SunEyeVision.PasswordWindowUI.csproj" />
+    <ProjectReference Include="../../controls/SunEyeVision.Controls.Wpf.Release/SunEyeVision.Controls.Wpf.Release.csproj" />
+    <ProjectReference Include="../../gateway/SunEyeVision.CostomDialog/SunEyeVision.CostomDialog.csproj" />
+    <ProjectReference Include="../SunEyeVision.HostShell/SunEyeVision.HostShell.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Page Remove="resources\en-us.xaml" />
+    <Page Remove="resources\zh-cn.xaml" />
+    <Page Remove="resources\zh-tw.xaml" />
+    <Page Include="resources\en-us.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="resources/en-us.xaml" />
+    <Page Include="resources\zh-cn.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="resources/zh-cn.xaml" />
+    <Page Include="resources\zh-tw.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="resources/zh-tw.xaml" />
+    <Resource Include="menuitems.xml" LogicalName="menuitems.xml" />
+    <Resource Include="resources\logo.ico" LogicalName="resources/logo.ico" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!--
+    语言字典与语言设置是运行期按路径读取的数据（原件布局：Applications/Lang、Applications/LangCFG），
+    不能编译成程序集资源，按数据文件复制到输出根目录。
+    -->
+    <Page Remove="Lang\**\*.xaml" />
+    <!--
+    语言切换（帮助→中文/English）由 LocalizationResourceDictionary.SetLangResource 按
+    「<程序目录>/Lang/<语言>.xaml」与「Resources/<语言>.xaml」两处物理文件读取；
+    原厂 Applications/Lang 下五种字典齐全，缺任一种切过去就是空白/无效，故整目录部署。
+    -->
+    <None Include="Lang\*.xaml">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <None Include="resources\en-us.xaml;resources\zh-tw.xaml;resources\zh-cn.xaml">
+      <Link>Resources\%(Filename)%(Extension)</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <None Update="LangCFG\LanguageSet.cfg">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <!--
+    应用配置文件：原厂部署在 Applications/VisionMaster.cfg，程序按
+    ApplicationBase + ApplicationName + ".cfg" 读写（ProjectManager.GetRecentlySolutions、
+    ConfigurationHelper 全局配置都走它）。缺少该文件时首次加载方案会在
+    "最近打开方案"读取处抛 FileNotFoundException，并截断加载结束回调链（遮罩不消失）。
+    结构照原厂（设置项一一对应），根节点按中立口径为 SunEyeVisionCfgRoot。
+    -->
+    <None Update="SunEyeVision.cfg">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <!--
+    闪屏图片：原件 WelcomeDialog.xaml.cs:14 用 Image.FromFile("WelcomePage.GIF") 按工作目录相对路径读取，
+    原件放在 Applications/WelcomePage.GIF，必须作为数据文件复制到输出根目录（不能编成程序集资源）。
+    -->
+    <None Update="WelcomePage.GIF">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <!--
+    模块路径索引：VmSolution 静态构造函数按工作目录读取 "ModulePathGenerate.txt"
+    （每行 "模块名 # 相对路径 # 显示类型"），建立模块名 → Module(sp)\x64\... 目录的映射，
+    缺失会抛 FileNotFoundException 导致整个 VmSolution 类型初始化失败。
+    文件为原厂安装数据，按数据文件复制到输出根目录。
+    -->
+    <None Update="ModulePathGenerate.txt">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+  </ItemGroup>
+
+  <ItemGroup>
+    <!--
+    动态类型装载清单：原件 ActivatorWrap 静态构造按 myLibs\Librarys.Config 逐行装载程序集
+    （原厂清单见 Applications\myLibs\Librarys.Config，12 个 myLibs 程序集 + VisionMaster.exe）。
+    本产品程序集均与主程序同目录，清单改为列自有程序集；缺该文件会抛「加载动态库配置文件异常」。
+    -->
+    <None Update="myLibs\Librarys.Config">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <!--
+    菜单配置：原件 GlobalToolData.loadXml("Resources//MenuItems.xml") 按物理路径读取，
+    原厂位于 Applications\Resources\MenuItems.xml，因此除程序集资源外还要按数据文件复制一份。
+    -->
+    <None Update="menuitems.xml">
+      <Link>Resources\MenuItems.xml</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <!--
+    软件设置项配置：SoftWareData.LoadXmlConfigData 按物理路径读取 Resources\SoftWareItems.xml
+    （原厂位于 Applications\Resources\SoftWareItems.xml），缺文件时设置窗口初始化直接抛
+    FileNotFoundException，表现为「软件设置点了没反应」。
+    -->
+    <None Update="resources\SoftWareItems.xml">
+      <Link>Resources\SoftWareItems.xml</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+  </ItemGroup>
+
+  <ItemGroup>
+    <!--
+    品牌图片：原件从 Applications\Resources 目录按物理路径读取（MainWindowData.LogoImage、
+    GuideWindow、AboutMessageBox、LoginWindow），不能编成程序集资源，
+    这里从宿主外壳工程的资源目录链接复制到输出 Resources\。
+    -->
+    <None Include="..\SunEyeVision.HostShell\resources\logo_brand.png" Link="Resources\logo_brand.png">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <None Include="..\SunEyeVision.HostShell\resources\about_logo.png" Link="Resources\about_logo.png">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <None Include="..\SunEyeVision.HostShell\resources\logo.png" Link="Resources\logo.png">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <!--
+    工具栏图标：标题栏工具栏项由 MenuItems.xml 的 imageEnablePath/imageDisablePath 给出
+    「Resources\ToolBar\xxx.png」，TitleMenueItemData.cs:244 按 pack://SiteOfOrigin 解析，
+    即从程序目录的物理文件读取（不是程序集资源）。缺这一层时工具栏只剩分组分隔线、按钮全空白。
+    资源取自原厂安装包 Applications\Resources\ToolBar 同名文件。
+    -->
+    <None Include="resources\ToolBar\*" Link="Resources\ToolBar\%(Filename)%(Extension)">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <!--
+    相机管理帮助入口：原厂 GlobalCameraDlg.xaml.cs:43 按 BaseDirectory +
+    "Resources\GlobalCamera\ToolItemInfo.xml" 打开帮助文档，我方同路径读取（同名文件第 43 行）。
+    该声明只有 name/helpUrl 两项，不是设备或网卡配置文件；原厂也没有成组的设备/网卡配置文件。
+    -->
+    <None Include="resources\GlobalCamera\ToolItemInfo.xml" Link="Resources\GlobalCamera\ToolItemInfo.xml">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+    </None>
+  </ItemGroup>
+  <ItemGroup>
+    <!--
+    工具/流程包目录：Modules 是部署单位（对应原厂 Module(sp)\x64），
+    当前先迁入内置的 Global/ProcedureModule（声明与图标），后续工具包按分类放入。
+    -->
+    <None Include="..\..\modules\**\*" Link="Module(sp)\x64\%(RecursiveDir)%(Filename)%(Extension)">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      <!-- 发布包（安装目录）必须带模块声明与图标：原厂 Applications\Module(sp)d 随安装包整体发布，
+           工具箱与加载器都从发布根找，不能只留在构建输出目录。 -->
+      <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+    </None>
+  </ItemGroup>
+  <ItemGroup>
+    <!-- 错误码文案（原厂 Applications/ErrorCode，key 形如 0xE0000001），ErrorCodeInfo 按 BaseDirectory 读取 -->
+    <None Include="ErrorCode\*.xaml" Link="ErrorCode\%(Filename)%(Extension)">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\controls\SunEyeVision.FeatureMatchUI\SunEyeVision.FeatureMatchUI.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- HALCON 运行库：算法工具（如轮廓匹配）在宿主进程内直接调用 HalconDotNet，必须随宿主部署。 -->
+    <Reference Include="halcondotnetxl">
+      <HintPath>../../libs/halcon/net/halcondotnetxl.dll</HintPath>
+    </Reference>
+    <None Include="../../libs/halcon/runtime/x64-win64/*.dll">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      <Visible>false</Visible>
+    </None>
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\framework\SunEyeVision.FeatureMatch.Halcon\SunEyeVision.FeatureMatch.Halcon.csproj" />
+  </ItemGroup>
+
+  <!--
+  模块根目录：原厂安装包固定存在 Applications\Module(sp)\x64，框架按该路径枚举模块目录
+  （SevSolution 静态构造读 ModulePathGenerate.txt；SevModuleSet.cs:699、SevModule.cs:794 枚举 Module(sp)\x64）。
+  当前工具包先走 Modules\，但框架枚举路径仍是原厂结构：目录缺失会让 SevSolution 类型初始化抛
+  DirectoryNotFoundException，整个宿主启动失败。因此构建期保证目录存在，不依赖手工创建产物目录。
+  -->
+  <Target Name="EnsureModuleSpDirectory" AfterTargets="Build">
+    <MakeDir Directories="$(OutDir)Module(sp)\x64" />
+  </Target>
+  <!--
+  撤销/重做服务按原厂布局从 myLibs\ 动态装载（app.config: UnRedoServiceImplement），
+  工程引用保证编出来，构建后把 dll 复制进 myLibs，否则 App.cs 会记录
+  「撤销重做服务实现不存在」，工具栏撤销/重做与撤销记录都不可用。
+  -->
+  <Target Name="CopyUnRedoServiceToMyLibs" AfterTargets="Build">
+    <Copy SourceFiles="$(OutDir)SunEyeVision.UnRedo.dll" DestinationFolder="$(OutDir)myLibs" SkipUnchangedFiles="true" />
+  </Target>
+
+</Project>

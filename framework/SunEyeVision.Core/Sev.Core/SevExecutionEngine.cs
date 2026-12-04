@@ -2,7 +2,9 @@ using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Linq;
+using System.Threading.Tasks;
 using SunEyeVision.Controls.Interface;
+using SunEyeVision.Data;
 using SunEyeVision.Log;
 using SunEyeVision.PlatformSDKCS;
 
@@ -12,17 +14,34 @@ namespace SunEyeVision.Core;
 /// 托管执行器：原厂由平台服务端按方案/流程调度原生模块的 <c>Process</c>，
 /// 本产品没有服务端，改由这里驱动托管模块的 <see cref="SevModule.ExecuteModule"/>。
 ///
-/// 当前只做最小闭环：按模块 ID 顺序执行流程下的直属模块。
-/// 模块之间的连线拓扑顺序尚未取证，多输入模块的依赖排序留给后续批次，不在这里臆造。
+/// 执行模型（按原厂实测语义）：
+/// ① 依赖只来自连线（PreModules），全局变量绑定不建依赖边；
+/// ② 就绪模块并行执行（波次），扇入节点等所有前驱完成；
+/// ③ 禁用节点递归跳过其下游整支路；
+/// ④ 组（SevModuleSet）作为作用域：先执行组内子模块，再标记组完成；
+/// ⑤ 单个模块失败不阻断其他分支（StopWhenNG 默认关），流程整体按 NG 上报；
+/// ⑥ 回填模块耗时/算法耗时，流程耗时取实际墙钟（并行即关键路径）。
+///
+/// 执行前校验 CheckBeforeRun 尚未接入（需要 UI 错误通道），见框架能力清单 E1。
 /// </summary>
 internal static class SevExecutionEngine
 {
-	private static uint _executeCount;
+	/// <summary>正在执行的流程 ID（删流程前判忙碌，对齐原厂 0xE0000300）。</summary>
+	private static readonly HashSet<uint> RunningProcedures = new HashSet<uint>();
+
+	/// <summary>一次执行的共享状态（嵌套作用域共享同一个正常标记）。</summary>
+	private sealed class RunContext
+	{
+		public bool IsNormal = true;
+
+		public uint ExecuteCount;
+
+		/// <summary>所属流程 ID（原厂结果分发按流程等待，见 SevResultDispatcher.WaitProcedureFree）。</summary>
+		public uint ProcessId;
+	}
 
 	/// <summary>
-	/// 执行整个流程；返回 false 表示对象图里没有该流程。
-	/// <paramref name="isNormal"/> 为 false 表示某个模块执行失败（流程按 NG 上报，不抛到全局异常）。
-	/// 失败时中止后续模块：原厂的失败传播与重试策略尚无证据，这里先不臆造。
+	/// 执行整个流程；返回 false 表示对象图里没有该流程或依赖成环。
 	/// </summary>
 	internal static bool ExecuteProcedure(uint processId, out bool isNormal, out uint executeCount)
 	{
@@ -43,45 +62,196 @@ internal static class SevExecutionEngine
 		{
 			return false;
 		}
-		// 执行次数：原厂由服务端递增并随结果回传；这里在托管侧递增后同步给流程与各模块，
-		// 模块写输出端口时带同一计数，显示侧据此判断值是否属于当前这次执行。
-		_executeCount++;
-		set.ExecuteCount = _executeCount;
-		executeCount = _executeCount;
-		foreach (SevModule module in ChildrenOf(set))
+
+		// 执行计数是「流程内」递增（原厂 nExecuteCount 随流程回传），不是跨流程共享的序号。
+		executeCount = set.ExecuteCount + 1;
+		// 每轮开始清空该流程的失败记录：GetModuErrorInfoList 语义是「最近一次执行」的失败项。
+		SevModuleErrorLog.ClearProcess(processId);
+		RunContext context = new RunContext
 		{
-			module.ExecuteCount = _executeCount;
-			Stopwatch watch = Stopwatch.StartNew();
-			try
+			ExecuteCount = executeCount,
+			ProcessId = processId
+		};
+		set.ExecuteCount = executeCount;
+
+		// 原厂服务端在执行开始时推 nWorkStatus=1：界面进入运行态，并按 IsClearLastExecuteResult
+		// 清掉上一轮结果值。本产品没有服务端，在 seam 层补同一回调（不涉及运行等待标志，
+		// 等待由执行结束的 ReportIdle 释放）。
+		ReportBusy(processId, executeCount);
+
+		lock (RunningProcedures)
+		{
+			RunningProcedures.Add(processId);
+		}
+		Stopwatch total = Stopwatch.StartNew();
+		bool ok;
+		try
+		{
+			ok = ExecuteScope(set, context);
+		}
+		finally
+		{
+			lock (RunningProcedures)
 			{
-				// 输入端口属于「这次执行」：输入端口的执行次数没跟着模块走的话，
-				// SevIO.GetValue 会把上一次执行前写入的常量输入判成过期值并丢弃。
-				// 放在 try 内：端口初始化失败按模块执行失败上报（与 ExecuteModule 同一处置）。
-				module.Inputs.SetExecuteCount(_executeCount);
-				module.ExecuteModule();
-				watch.Stop();
-				ReportModuleState(module, true, watch.Elapsed.TotalMilliseconds);
-				module.RecordExecution();
+				RunningProcedures.Remove(processId);
 			}
-			catch (Exception ex)
+		}
+		total.Stop();
+		isNormal = context.IsNormal;
+		LogHelper.Info($"流程执行结束:{set.Name}({set.ID}) 第{executeCount}次 耗时={total.Elapsed.TotalMilliseconds:F2}ms 正常={isNormal}");
+		return ok;
+	}
+
+	/// <summary>流程是否正在执行（原厂删流程前判忙碌用，见 CTopoDataMgr::DeleteProcedure 的 0xE0000300）。</summary>
+	internal static bool IsProcedureRunning(uint processId)
+	{
+		lock (RunningProcedures)
+		{
+			return RunningProcedures.Contains(processId);
+		}
+	}
+
+	/// <summary>上报流程「忙碌」工作状态（原厂执行开始由服务端推送）。</summary>
+	private static void ReportBusy(uint processId, uint executeCount)
+	{
+		try
+		{
+			SevSolution.MProcessManager_OnWorkStatusCallBack(new ImvsSdkDefine.IMVS_MODULE_WORK_STAUS
 			{
-				watch.Stop();
-				ReportModuleState(module, false, watch.Elapsed.TotalMilliseconds);
-				LogHelper.Error($"模块执行失败:{module.Name}({module.ID}) {ex.Message}\r\n{ex.StackTrace}");
-				isNormal = false;
-				break;
+				nWorkStatus = 1u,
+				nProcessID = processId,
+				nExecuteCount = executeCount,
+				nIsExecuteNormal = 1u,
+				strReCommand = new byte[16],
+				nReserved = new uint[3]
+			});
+		}
+		catch (Exception ex)
+		{
+			LogHelper.Error($"上报流程忙碌状态失败:{processId} {ex.Message}");
+		}
+	}
+
+	/// <summary>
+	/// 执行一个作用域（流程或组）：按连线依赖分波次并行执行。
+	/// </summary>
+	private static bool ExecuteScope(SevModuleSet set, RunContext context)
+	{
+		List<SevModule> modules = ChildrenOf(set);
+		if (modules.Count == 0)
+		{
+			return true;
+		}
+
+		HashSet<uint> scope = new HashSet<uint>(modules.Select(m => m.ID));
+		Dictionary<uint, int> indegree = modules.ToDictionary(m => m.ID, m => 0);
+		Dictionary<uint, List<SevModule>> successors = modules.ToDictionary(m => m.ID, m => new List<SevModule>());
+
+		foreach (SevModule module in modules)
+		{
+			foreach (SevModule pre in module.PreModules)
+			{
+				if (pre != null && scope.Contains(pre.ID))
+				{
+					indegree[module.ID]++;
+					successors[pre.ID].Add(module);
+				}
+			}
+		}
+
+		HashSet<uint> skipped = CollectForbiddenSubtree(modules, successors);
+		HashSet<uint> completed = new HashSet<uint>();
+		int guard = 0;
+
+		while (completed.Count < modules.Count)
+		{
+			if (++guard > modules.Count + 8)
+			{
+				LogHelper.Error($"执行依赖成环:{set.Name}({set.ID})");
+				context.IsNormal = false;
+				return false;
+			}
+
+			List<SevModule> ready = modules
+				.Where(m => !completed.Contains(m.ID) && indegree[m.ID] == 0)
+				.ToList();
+			if (ready.Count == 0)
+			{
+				LogHelper.Error($"执行依赖成环（无就绪节点）:{set.Name}({set.ID})");
+				context.IsNormal = false;
+				return false;
+			}
+
+			List<Task> tasks = new List<Task>();
+			foreach (SevModule module in ready)
+			{
+				SevModule local = module;
+				bool isSkipped = skipped.Contains(local.ID);
+				tasks.Add(Task.Run(() => ExecuteOne(local, context, isSkipped)));
+			}
+			Task.WaitAll(tasks.ToArray());
+
+			foreach (SevModule module in ready)
+			{
+				completed.Add(module.ID);
+				foreach (SevModule next in successors[module.ID])
+				{
+					indegree[next.ID]--;
+				}
 			}
 		}
 		return true;
 	}
 
+	/// <summary>执行单个节点：组递归成作用域，普通模块调 ExecuteModule。</summary>
+	private static void ExecuteOne(SevModule module, RunContext context, bool skipped)
+	{
+		module.ExecuteCount = context.ExecuteCount;
+		if (skipped)
+		{
+			// 禁用支路：不执行，也不回填 OK/NG（保留原有状态显示）。
+			return;
+		}
+
+		Stopwatch watch = Stopwatch.StartNew();
+		try
+		{
+			SevModuleSet group = module as SevModuleSet;
+			if (group != null)
+			{
+				// 组是容器：自身算法耗时为 0，模块耗时为子模块聚合；
+				// 组的 OK/NG 必须反映「组内」结果，不能一律报 OK。
+				bool okBeforeGroup = context.IsNormal;
+				ExecuteScope(group, context);
+				watch.Stop();
+				bool groupOk = okBeforeGroup ? context.IsNormal : true;
+				ReportModuleState(module, groupOk, watch.Elapsed.TotalMilliseconds, isGroup: true, context.ExecuteCount, isSelfExecute: false, context.ProcessId);
+			}
+			else
+			{
+				// 输入端口属于「这次执行」：输入端口的执行次数没跟着模块走的话，
+				// SevIO.GetValue 会把上一次执行前写入的常量输入判成过期值并丢弃。
+				module.Inputs.SetExecuteCount(context.ExecuteCount);
+				module.ExecuteModule();
+				watch.Stop();
+				ReportModuleState(module, true, watch.Elapsed.TotalMilliseconds, isGroup: false, context.ExecuteCount, isSelfExecute: false, context.ProcessId);
+			}
+			module.RecordExecution();
+		}
+		catch (Exception ex)
+		{
+			watch.Stop();
+			ReportModuleState(module, false, watch.Elapsed.TotalMilliseconds, isGroup: module is SevModuleSet, context.ExecuteCount, isSelfExecute: false, context.ProcessId);
+			LogHelper.Error($"模块执行失败:{module.Name}({module.ID}) {ex.Message}\r\n{ex.StackTrace}");
+			// 原厂实测：单模块 NG 不阻断其他分支；StopWhenNG 默认关。
+			context.IsNormal = false;
+		}
+	}
+
 	/// <summary>
 	/// 执行方案内每个流程一次（原厂全局脚本 DefaultExecuteProcess 的默认行为：
 	/// Applications/GlobalScript/GlobalScript.txt「Single run, each flow execute once」）。
-	///
-	/// 逐个走 <see cref="SevProcedure.Run(bool)"/> 完整执行链，不直接驱动模块：
-	/// 进程注册、结果回调、工作状态上报都由同一条链完成，执行历史与参数页单次执行一致。
-	/// 返回 false 表示方案里没有流程。
+	/// <paramref name="isNormal"/> 为 false 表示有流程按 NG 结束；返回 false 表示对象图里没有方案。
 	/// </summary>
 	internal static bool ExecuteSolutionOnce(out bool isNormal)
 	{
@@ -91,7 +261,8 @@ internal static class SevExecutionEngine
 		{
 			return false;
 		}
-		List<SevProcedure> procedures = solution.Modules.OfType<SevProcedure>().ToList();
+		System.Collections.Generic.List<SevProcedure> procedures =
+			solution.Modules.OfType<SevProcedure>().ToList();
 		if (procedures.Count == 0)
 		{
 			return false;
@@ -111,12 +282,32 @@ internal static class SevExecutionEngine
 		return true;
 	}
 
+	/// <summary>禁用的节点连同其下游整支路一起跳过（原厂实测）。</summary>
+	private static HashSet<uint> CollectForbiddenSubtree(List<SevModule> modules, Dictionary<uint, List<SevModule>> successors)
+	{
+		HashSet<uint> skipped = new HashSet<uint>();
+		Queue<SevModule> queue = new Queue<SevModule>(modules.Where(m => m.IsForbidden));
+		while (queue.Count > 0)
+		{
+			SevModule current = queue.Dequeue();
+			if (!skipped.Add(current.ID))
+			{
+				continue;
+			}
+			foreach (SevModule next in successors[current.ID])
+			{
+				queue.Enqueue(next);
+			}
+		}
+		return skipped;
+	}
+
 	/// <summary>
-	/// 上报模块执行状态。原厂由服务端在执行后回传模块状态（节点状态条、模块耗时都从这里取），
-	/// 本产品在执行器里按同一结构回填：nModuProcessStatus=0 表示正常结束、nModuleStatus=1 表示 OK；
-	/// 失败用 nModuProcessStatus=1（SevModule.SetModuleState 会置 IsRunOK=false）。
+	/// 上报模块执行状态（节点状态条 + 模块/算法耗时），并回调模块结果。
+	/// nModuProcessStatus=0 正常结束、nModuleStatus=1 为 OK；失败用 1/0。
+	/// 回调载荷的 bIsSelfExecute：流程执行 0、参数页单模块自执行 1（原厂语义，UI 据此决定是否做渲染交换）。
 	/// </summary>
-	private static void ReportModuleState(SevModule module, bool ok, double milliseconds)
+	private static void ReportModuleState(SevModule module, bool ok, double milliseconds, bool isGroup, uint executeCount, bool isSelfExecute, uint processId)
 	{
 		float elapsed = (float)milliseconds;
 		module.SetModuleState(new ImvsSdkDefine.IMVS_REPORT_MODULE_STATUS_INFO
@@ -125,22 +316,267 @@ internal static class SevExecutionEngine
 			nModuProcessStatus = ok ? 0u : 1u,
 			nModuleStatus = ok ? 1u : 0u,
 			fModuleTime = elapsed,
-			fAlgorithmTime = elapsed,
+			fAlgorithmTime = isGroup ? 0f : elapsed,
 			fProcessTime = elapsed
 		});
-		// 框架级输出：原件这两个端口由服务端按模块状态填写，本产品由执行器统一写，
-		// 工具不必各自重复写（工具只负责业务输出）。
 		module.PublishFrameworkOutput("ModuStatus", new object[] { ok ? 1 : 0 });
 		module.PublishFrameworkOutput("ModuRunTime", new object[] { elapsed });
+
+		// 保留上次结果：失败轮不覆盖结果缓存、不推送结果回调，但状态与耗时照常上报。
+		if (!ok && module.KeepLastResult)
+		{
+			// 失败记录仍要落，否则「上次失败原因」在启用保留结果时永远查不到。
+			SevModuleErrorLog.Record(processId, module.ID, module.StrModuleName, module.Name,
+				SevModuleErrorLog.GenericFailureCode);
+			return;
+		}
+		if (!ok)
+		{
+			SevModuleErrorLog.Record(processId, module.ID, module.StrModuleName, module.Name,
+				SevModuleErrorLog.GenericFailureCode);
+		}
+
+		// 原厂由服务端回传结果列表（CModuleRstCache::AddModuleRstCache → 客户端 Query 取回）。
+		// 这里把本轮端口值快照写进结果缓存，客户端查询路径（IMVS_QueryModuleHistoryResult）
+		// 就能拿到与原厂同形状的 IMVS_MODULE_RESULT_INFO_LIST_EX_Data。
+		ImvsSdkDefine.IMVS_MODULE_RESULT_INFO_LIST_EX_Data record = BuildResultRecord(
+			module, ok, elapsed, executeCount, isSelfExecute);
+		SevModuleResultCache.Add(module.ID, record);
+
+		// 原厂由 CModuleRstDispatcher 在独立分发线程回调（DispatchModuleRst），
+		// 不在执行线程上直接回调，避免 UI 缓存交换与下一轮执行互相阻塞。
+		// 上报开关只拦「推送」，结果缓存照写（关掉上报后历史查询仍可取到本轮结果）。
+		if (SevResultReportSwitch.ShouldReport(module.ID))
+		{
+			// 服务端（进程外宿主）订阅此通知后编码推送；进程内客户端仍走下面的既有回调。
+		SevResultDispatcher.NotifyResultProduced(module, record, executeCount);
+		SevResultDispatcher.EnqueueModuleResult(processId, () => module.OnModuleResultCallBack(record, executeCount));
+		}
 	}
 
 	/// <summary>
-	/// 执行单个模块（参数页「执行」按钮的通道：BottomCommand.SelfExcuteModule → VmModule.Run → SelfRun）。
-	///
-	/// 原厂由服务端完成执行并回传结果，服务端职责包含：递增执行次数、回传模块状态（节点状态条 + 模块耗时）、
-	/// 记录执行历史、执行结束后回调订阅方（连续执行靠该回调推进）。
-	/// 这里按同一序列补齐，缺任一步都会表现为「点了执行但界面无反应/连续执行卡住」。
-	/// 返回 false 表示对象图里没有该模块。
+	/// 构造一轮结果记录：状态 + 耗时 + 执行号 + 各输出端口的值快照。
+	/// 形状与 <see cref="SevSolution.MModuleManager_OnModuleResultCallBack"/> 消费的结构一致。
+	/// </summary>
+	private static ImvsSdkDefine.IMVS_MODULE_RESULT_INFO_LIST_EX_Data BuildResultRecord(
+		SevModule module, bool ok, float elapsed, uint executeCount, bool isSelfExecute)
+	{
+		List<ImvsSdkDefine.IMVS_MODULE_RESULT_INFO_EX_Data> items =
+			new List<ImvsSdkDefine.IMVS_MODULE_RESULT_INFO_EX_Data>();
+		foreach (SevIO io in module.Outputs)
+		{
+			if (io == null || !io.IsLeafNode)
+			{
+				continue;
+			}
+			ImvsSdkDefine.IMVS_MODULE_RESULT_INFO_EX_Data item = BuildResultItem(io, module.ID, executeCount, items.Count);
+			if (item.strParamName != null)
+			{
+				items.Add(item);
+			}
+		}
+
+		return new ImvsSdkDefine.IMVS_MODULE_RESULT_INFO_LIST_EX_Data
+		{
+			nModuleID = module.ID,
+			nStatus = ok ? 0u : 1u,
+			nExecuteCount = executeCount,
+			bIsSelfExecute = isSelfExecute ? 1u : 0u,
+			fModuleTime = elapsed,
+			fAlgorithmTime = elapsed,
+			pInfo = items.ToArray(),
+			nResultNum = items.Count,
+			dtEndTime = DateTime.Now
+		};
+	}
+
+	/// <summary>
+	/// 单个输出端口 → 结果项。类型编号沿用原厂 <c>IMVS_ENUM_MODULE_RESULT_TYPE</c>：
+	/// 1 int / 2 float / 3 string / 4 image / 5 pointset / 6 byte。
+	/// 图像按原厂 chunk 通道交付（共享内存名 + 映射指针，nUseRealData=2）；
+	/// 点集在查询通道里原厂只承载 MatchOutline 轮廓点，普通点集不走本通道，故保持空值。
+	/// </summary>
+	private static ImvsSdkDefine.IMVS_MODULE_RESULT_INFO_EX_Data BuildResultItem(
+		SevIO io, uint moduleId, uint executeCount, int itemIndex)
+	{
+		ImvsSdkDefine.IMVS_MODULE_RESULT_INFO_EX_Data item = new ImvsSdkDefine.IMVS_MODULE_RESULT_INFO_EX_Data
+		{
+			strParamName = io.Name,
+			nValueStatus = 0,
+			nValueNum = 0
+		};
+		Array values = io.Value as Array;
+		string typeName = io.TypeName;
+		if (values == null || values.Length == 0)
+		{
+			item.nParamType = ToParamType(typeName);
+			return item;
+		}
+
+		item.nValueStatus = 1;
+		item.nValueNum = values.Length;
+		switch (typeName)
+		{
+			case "int":
+				item.nParamType = 1;
+				item.pIntValue = ToIntArray(values);
+				break;
+			case "float":
+				item.nParamType = 2;
+				item.pFloatValue = ToFloatArray(values);
+				break;
+			case "double":
+				// 原厂 IMVS_MODULE_RESULT_INFO_EX（原生）没有 double 字段，查询通道无法回传 double，
+				// 因此这里不伪造：标为空值并保留类型号，工具应避免用 double 发布结果。
+				item.nValueStatus = 0;
+				item.nValueNum = 0;
+				item.nParamType = 7;
+				break;
+			case "string":
+				item.nParamType = 3;
+				item.pStringValue = ToStringArray(values);
+				break;
+			case "image":
+				item.nParamType = 4;
+				item.pImageValue = ToImageChunks(values, moduleId, executeCount, itemIndex);
+				if (item.pImageValue == null)
+				{
+					item.nValueStatus = 0;
+					item.nValueNum = 0;
+				}
+				break;
+			case "byte":
+				item.nParamType = 6;
+				item.pByteValue = ToByteArray(values);
+				break;
+			default:
+				// pointset 等复合类型：查询通道无原厂等价承载，保持空值，不伪造格式。
+				item.nValueStatus = 0;
+				item.nValueNum = 0;
+				item.nParamType = ToParamType(typeName);
+				break;
+		}
+		return item;
+	}
+
+	/// <summary>
+	/// 图像端口值 → 原厂 chunk 项。
+	/// 每张图对应一项 <c>IMVS_MODULE_CHUNK_VALUE_EX</c>：像素字节写入命名共享内存，
+	/// 项内同时携带共享内存名与映射指针（原厂 <c>nUseRealData=2</c>）。
+	/// 缓冲按原厂 <c>BufferNodeNum=2</c> 轮转，图像字节不随历史条数复制。
+	/// 宽高与像素格式不在这里：它们由相邻的 <c>XxxWidth/XxxHeight/XxxPixelFormat</c> int 端口承载，
+	/// 客户端按同一套命名规则取出（<c>ModuleResultManager.cs:415-441</c>）。
+	/// </summary>
+	private static ImvsSdkDefine.IMVS_MODULE_CHUNK_VALUE_EX_Data[] ToImageChunks(
+		Array values, uint moduleId, uint executeCount, int itemIndex)
+	{
+		ImvsSdkDefine.IMVS_MODULE_CHUNK_VALUE_EX_Data[] chunks =
+			new ImvsSdkDefine.IMVS_MODULE_CHUNK_VALUE_EX_Data[values.Length];
+		bool any = false;
+		int slot = SevResultSharedMemory.SlotOf(executeCount);
+		for (int i = 0; i < values.Length; i++)
+		{
+			ImvsSdkDefine.IMVS_MODULE_CHUNK_VALUE_EX_Data chunk =
+				new ImvsSdkDefine.IMVS_MODULE_CHUNK_VALUE_EX_Data();
+			chunks[i] = chunk;
+			ImageData image = values.GetValue(i) as ImageData;
+			if (image?.ImageBuffer == null || image.ImageBuffer.Length == 0)
+			{
+				continue;
+			}
+			string name = SevResultSharedMemory.BuildName(moduleId, itemIndex, i, slot);
+			if (SevResultSharedMemory.TryWrite(name, image.ImageBuffer, executeCount, out IntPtr ptr, out int length))
+			{
+				chunk.SetSharedMemoryReference(name, ptr, length);
+				any = true;
+			}
+		}
+		return any ? chunks : null;
+	}
+
+	private static int ToParamType(string typeName)
+	{
+		switch (typeName)
+		{
+			case "int": return 1;
+			case "float": return 2;
+			case "string": return 3;
+			case "image": return 4;
+			case "pointset": return 5;
+			case "byte": return 6;
+			case "double": return 7;
+			default: return 0;
+		}
+	}
+
+	private static int[] ToIntArray(Array values)
+	{
+		int[] result = new int[values.Length];
+		for (int i = 0; i < values.Length; i++)
+		{
+			object value = values.GetValue(i);
+			result[i] = value == null ? 0 : Convert.ToInt32(value);
+		}
+		return result;
+	}
+
+	private static float[] ToFloatArray(Array values)
+	{
+		float[] result = new float[values.Length];
+		for (int i = 0; i < values.Length; i++)
+		{
+			object value = values.GetValue(i);
+			result[i] = value == null ? 0f : Convert.ToSingle(value);
+		}
+		return result;
+	}
+
+	private static double[] ToDoubleArray(Array values)
+	{
+		double[] result = new double[values.Length];
+		for (int i = 0; i < values.Length; i++)
+		{
+			object value = values.GetValue(i);
+			result[i] = value == null ? 0d : Convert.ToDouble(value);
+		}
+		return result;
+	}
+
+	private static ImvsSdkDefine.IMVS_MODULE_STRING_VALUE_EX[] ToStringArray(Array values)
+	{
+		ImvsSdkDefine.IMVS_MODULE_STRING_VALUE_EX[] result =
+			new ImvsSdkDefine.IMVS_MODULE_STRING_VALUE_EX[values.Length];
+		for (int i = 0; i < values.Length; i++)
+		{
+			result[i] = new ImvsSdkDefine.IMVS_MODULE_STRING_VALUE_EX
+			{
+				strValue = values.GetValue(i)?.ToString() ?? string.Empty,
+				nReserved = new uint[4]
+			};
+		}
+		return result;
+	}
+
+	private static ImvsSdkDefine.IMVS_MODULE_BYTEDATA_VALUE_EX_Data[] ToByteArray(Array values)
+	{
+		ImvsSdkDefine.IMVS_MODULE_BYTEDATA_VALUE_EX_Data[] result =
+			new ImvsSdkDefine.IMVS_MODULE_BYTEDATA_VALUE_EX_Data[values.Length];
+		for (int i = 0; i < values.Length; i++)
+		{
+			object value = values.GetValue(i);
+			byte[] bytes = value as byte[];
+			result[i] = new ImvsSdkDefine.IMVS_MODULE_BYTEDATA_VALUE_EX_Data
+			{
+				strValue = string.Empty,
+				hexValue = bytes ?? new byte[] { value == null ? (byte)0 : Convert.ToByte(value) },
+				nReserved = new uint[4]
+			};
+		}
+		return result;
+	}
+
+	/// <summary>
+	/// 执行单个模块（参数页「执行」通道）。
 	/// </summary>
 	internal static bool ExecuteSingleModule(uint moduleId)
 	{
@@ -155,37 +591,31 @@ internal static class SevExecutionEngine
 			return false;
 		}
 
-		_executeCount++;
-		module.ExecuteCount = _executeCount;
-		uint executeCount = _executeCount;
+		// 参数页自执行不推进流程执行计数：SevIO.GetValue 要求「模块计数 == 端口计数 == 上游输出计数」，
+		// 单模块 +1 会让输入端口取值被计数校验拒绝（表现为「未取到输入图像」）。
+		// 原厂自执行沿用当前轮计数，消费的是上游已有结果。
+		uint executeCount = module.ExecuteCount;
 		Stopwatch watch = Stopwatch.StartNew();
 		try
 		{
-			// 输入端口属于本次执行，次数对齐后才能读到执行前写入的常量输入（见 ExecuteProcedure 同处注释）。
-			module.Inputs.SetExecuteCount(_executeCount);
 			module.ExecuteModule();
 			watch.Stop();
-			ReportModuleState(module, true, watch.Elapsed.TotalMilliseconds);
+			// bIsSelfExecute = 1：UI 只有拿到这个标记才做渲染缓存交换（原厂语义）。
+			ReportModuleState(module, true, watch.Elapsed.TotalMilliseconds, isGroup: false, executeCount, isSelfExecute: true, module.Root?.ID ?? 0u);
 			module.RecordExecution();
 			return true;
 		}
 		catch (Exception ex)
 		{
 			watch.Stop();
-			ReportModuleState(module, false, watch.Elapsed.TotalMilliseconds);
+			ReportModuleState(module, false, watch.Elapsed.TotalMilliseconds, isGroup: false, executeCount, isSelfExecute: true, module.Root?.ID ?? 0u);
 			LogHelper.Error($"模块执行失败:{module.Name}({module.ID}) {ex.Message} | {ex.StackTrace}");
 			throw;
-		}
-		finally
-		{
-			// 原厂服务端每次执行结束都会回调订阅方；参数页连续执行等这个回调才会继续下一轮。
-			module.OnModuleResultCallBack(null, executeCount);
 		}
 	}
 
 	/// <summary>
-	/// 取容器下的直属模块。不能用 IChildren.Children —— 它是懒加载入口，会回头查平台节点树形成递归，
-	/// 这里直接读扁平索引并按 Parent 归属过滤（与 SevCorePlatformBackend 取子节点同一口径）。
+	/// 取容器下的直属模块（扁平索引按 Parent 过滤，避免懒加载递归）。
 	/// </summary>
 	private static List<SevModule> ChildrenOf(SevModuleSet set)
 	{

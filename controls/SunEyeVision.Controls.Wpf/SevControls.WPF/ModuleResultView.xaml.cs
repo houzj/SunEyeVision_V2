@@ -2273,13 +2273,54 @@ public partial class ModuleResultView : System.Windows.Controls.UserControl, INo
 	/// <summary>
 	/// 设置roi的可见性
 	/// </summary>
+	/// <summary>
+	/// 打开参数页时确保显示的是“模块输入图像”。
+	/// 原厂依据：参数页在主界面 ModuleResultView 上画 ROI，而 IsCanDrawROI 要求
+	/// 显示图 FullName ∈ 模块 INPUT 端口的 RelateIO（ModuleDisplayDecorator.IsCanDrawROI）；
+	/// 单图模式下 OnRelatedIOChanged 也是把 SelectedImage 切到上游 IO（:498-521）。
+	/// 双图模式由 SelectedInputImage 负责，这里不动。
+	/// </summary>
+	public void EnsureInputImageSelected()
+	{
+		if (m_CurrentInfo == null || ModuleSource == null || IsShowDoubleImage)
+		{
+			return;
+		}
+		List<SevIO> inputs = ModuleSource.GetSevIOByType("Inputs", "IMAGE", "PIXELIMAGE") as List<SevIO>;
+		if (inputs == null || inputs.Count == 0)
+		{
+			return;
+		}
+		foreach (SevIO input in inputs)
+		{
+			SevIO relate = input?.RelateIO;
+			if (relate == null)
+			{
+				continue;
+			}
+			if (relate.Parent is SevIO { TypeName: "PIXELIMAGE" } pixel)
+			{
+				relate = pixel;
+			}
+			ImageViewItem item = m_CurrentInfo.ImageViewList.FirstOrDefault(p => p.DisplayValue == relate);
+			if (item != null)
+			{
+				m_CurrentInfo.SelectedImage = item;
+				return;
+			}
+		}
+	}
+
 	public void SetRoiVisible()
 	{
+		// 【ROI诊断·临时】定位 B-001，取证后删除（不改判定逻辑）
+		LogHelper.Info($"【ROI诊断】SetRoiVisible: open={IsOpenParams}; info={(m_CurrentInfo == null ? "null" : "ok")}");
 		if (IsOpenParams)
 		{
 			if (m_CurrentInfo != null)
 			{
 				bool isCanDrawROI = m_CurrentInfo.IsCanDrawROI;
+				LogHelper.Info($"【ROI诊断】SetRoiVisible: canDraw={isCanDrawROI}; double={IsShowDoubleImage}");
 				if (IsShowDoubleImage)
 				{
 					imageView.ROIVisible = false;

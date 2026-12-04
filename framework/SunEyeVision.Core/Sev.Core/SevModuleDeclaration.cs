@@ -203,7 +203,7 @@ internal static class SevModuleDeclaration
 					return _groupDefaults;
 				}
 				_groupDefaults = new Dictionary<string, string>(StringComparer.Ordinal);
-				string path = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Modules", "Group.xml");
+				string path = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Module(sp)", "x64", "Group.xml");
 				if (File.Exists(path))
 				{
 					CollectDeclaredDefaults(XDocument.Load(path).Root, _groupDefaults, null);
@@ -325,7 +325,21 @@ internal static class SevModuleDeclaration
 			}
 			return null;
 		}
-		XElement categorys = XDocument.Load(path).Root?.Element("Categorys");
+		// 声明文件根节点有三种形态：直接是 Categorys、ParamRoot 下挂 Categorys、或更深层嵌套。
+		// 只按 Root.Element("Categorys") 取，ParamRoot 形态会取不到（异常被上层吞掉表现为“无端口”）。
+		XElement root = XDocument.Load(path).Root;
+		XElement categorys = null;
+		if (root != null)
+		{
+			if (root.Name.LocalName == "Categorys")
+			{
+				categorys = root;
+			}
+			else
+			{
+				categorys = root.Element("Categorys") ?? root.Descendants("Categorys").FirstOrDefault();
+			}
+		}
 		if (categorys == null)
 		{
 			throw new FormatException("模块端口声明缺少 Categorys 节点:" + path);

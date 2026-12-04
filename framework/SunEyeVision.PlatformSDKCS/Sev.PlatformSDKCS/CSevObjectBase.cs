@@ -161,6 +161,24 @@ public class CSevObjectBase
 	public static event ModuleSolutionLoadEndCallBack OnModuleSolutionLoadEndCallBack;
 
 	/// <summary>
+	/// 触发「方案加载结束」回调。事件只能在声明类型内触发，SEAM 侧（加载完成后上报）
+	/// 需要通过这个入口走同一条回调链。
+	/// </summary>
+	internal static void RaiseSolutionLoadEnd(ImvsSdkDefine.IMVS_SOLUTION_LOAD_END_INFO info)
+	{
+		OnModuleSolutionLoadEndCallBack?.Invoke(info);
+	}
+
+	/// <summary>
+	/// 触发「方案保存结束」回调（原厂 infoType 17）。客户端 <c>SyncSaveSolution</c> 在
+	/// <c>SyncWaitor</c> 上等的就是这个回调置位；进程内模式必须由后端自己上报。
+	/// </summary>
+	internal static void RaiseSolutionSaveEnd(ImvsSdkDefine.IMVS_SOLUTION_SAVE_END_INFO info)
+	{
+		OnModuleSolutionSaveEndCallBack?.Invoke(info);
+	}
+
+	/// <summary>
 	/// 模块方案加载进度
 	/// </summary>
 	public static event ModuleSolutionLoadProcessCallBack OnModuleSolutionLoadProcessCallBack;
@@ -188,6 +206,15 @@ public class CSevObjectBase
 	internal static void RaiseWorkStatus(ImvsSdkDefine.IMVS_MODULE_WORK_STAUS workStatusInfo)
 	{
 		OnWorkStatusCallBack?.Invoke(workStatusInfo);
+	}
+
+	/// <summary>
+	/// 由托管平台层主动上报加密狗/授权状态（原厂该回调由服务端推送，见 platform info case 9）。
+	/// 本产品不启用原厂授权校验，启动时推一次「已授权、无限制」即可让界面状态正常。
+	/// </summary>
+	internal static void RaiseDongleInfo(ImvsSdkDefine.IMVS_DONGLE_INFO dongleInfo)
+	{
+		OnDongleCallBack?.Invoke(dongleInfo);
 	}
 
 	/// <summary>

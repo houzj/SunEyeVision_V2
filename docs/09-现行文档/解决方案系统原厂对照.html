@@ -258,6 +258,27 @@ code{background:#f2f2f2;padding:1px 4px;border-radius:3px;font-size:13px}
 工具箱拖节点报错不在这条链上：日志 <code>[SevModule::PreAddModuleTo] Add module:ImageSource</code> 证明条目已加载、程序集已装载、模块已构造，失败发生在构造之后的写界面参数环节。
 </p>
 
+<h2>4.9 工具箱建节点写界面参数链路：静态对照基线（T21）</h2>
+<p class="note">按逆向对标 §5.6 七段取证，逐段落原厂与本方源码行号。命名差异不计。</p>
+<table>
+<tr><th>段</th><th>原厂</th><th>本方</th><th>判定</th></tr>
+<tr><td>1 入口</td><td><code>VMControls.WPF.DataForUI/DecoratorBase.cs:174-310</code>：<code>AddNewItem</code> → 建装饰器 → <code>Position = position</code> → 连线</td><td><code>SevControls.WPF.DataForUI/DecoratorBase.cs:215-285</code>：同序、同赋值点</td><td class="ok">一致</td></tr>
+<tr><td>2 数据源</td><td><code>VM.Core/VmModule.cs:175-181</code>：<code>ID = moduleInfo.nNodeID</code>；<code>UserData.cs:143/155</code> 用 <code>Parent.ID</code></td><td><code>Sev.Core/SevModule.cs:189-199</code> 同字段；<code>Sev.Core/UserData.cs:143/155</code> 同参数</td><td class="ok">一致</td></tr>
+<tr><td>3 状态</td><td><code>VmModule.cs:1759-1775</code>：<code>moduleInfo=</code> → <code>InitBase</code> → <code>InitIO</code> → <code>AddModuleTo</code> → <code>CheckUIParamExist(ID,"GUID")</code> → 写 GUID</td><td><code>SevModule.cs:1781-1808</code>：同序；多出的 <code>AllModules.AddOrUpdate</code> / <code>MarkModified</code> / <code>OnModuleCreated</code> 为远程混合适配，不改变 id 与写参时机</td><td class="ok">一致（适配项已单列）</td></tr>
+<tr><td>4 列表变更</td><td><code>VmModule.cs:2328-2343</code>：<code>SyncAddOneModule</code> 返回后 <code>Init(info, set)</code></td><td><code>SevModule.cs:2390-2404</code>：同一调用结构</td><td class="ok">一致</td></tr>
+<tr><td>5 写回</td><td><code>VM.PlatformSDKCS/ModuleManager.cs:603-624</code>：<code>IMVS_SetUIParamValue(handle, nObjectID, ...)</code>；<code>UserData.cs:146-161</code> 传 <code>Parent.ID</code></td><td><code>Sev.PlatformSDKCS/ModuleManager.cs:765-786</code> 同参；<code>NativeMethods.cs:1030-1033</code> → backend <code>SetUIParam</code> → 协议 <code>SetMultiModuUiParam</code></td><td class="ok">一致（跨进程 seam 是本产品必要适配）</td></tr>
+<tr><td>6 显示</td><td><code>VmModuleBaseDecorator.decompiled.cs:118</code> 按 <code>ModuleDir\ToolItemInfo.xml</code> 取帮助；Position 由 <code>UserData["Position"]</code> 回读</td><td><code>SevModuleBaseDecorator.cs:235-261</code> 同键、同回读</td><td class="ok">一致</td></tr>
+<tr><td>7 清除与上限</td><td><code>DecoratorBase.cs:298-310</code>：异常 → <code>DeleteLastOperation</code> + break</td><td><code>DecoratorBase.cs:285-295</code> 同分支</td><td class="ok">一致</td></tr>
+</table>
+<p class="note">
+补充核对：三个 id 分配入口（<code>EngineHost.NextModuleId</code>、<code>SevPlatformHost.NextModuleId</code>、<code>SevSolution.NextModuleId</code>）最终都走 <code>SevSolution.NextModuleId</code>（<code>SevSolution.cs:138-148</code>），不存在双计数器撞号；
+主程序 <code>Startup/Program.cs:149</code> 注册 <code>RemotePlatformBackend</code>、服务端 <code>PlatformService.cs:56</code> 注册 <code>SevCorePlatformBackend</code>，无本地/远程后端分叉。
+</p>
+<p class="note">
+<b>结论：静态设计实现与原厂一致，没有找到可按证据修改的差异点。</b>
+失败属于跨进程运行期状态（写参时服务端对象图里找不到该 id），必须拿到失败 <code>moduleId</code> 与 <code>key</code> 才能定点修复；不在无证据情况下改代码。
+</p>
+
 <h2>5 验证方式（不靠人工逐点试）</h2>
 <ol>
 <li><b>方法体对照</b>：<code>python utilities/compare_method_bodies.py --layer core|sdk --threshold 0.85 --diff</code>

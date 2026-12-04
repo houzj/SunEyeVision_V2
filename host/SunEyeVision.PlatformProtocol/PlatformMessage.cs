@@ -192,7 +192,11 @@ public static class PlatformCommand
 		(110, "DeleteIoSubscribed"),
 		(111, "ConnectModules"),
 		(112, "DisconnectModules"),
-		(113, "GetModuleConnects")
+		(113, "GetModuleConnects"),
+		// 114 起：参数绑定表（原厂由服务端维护，随方案保存）。
+		(114, "SetParamBinding"),
+		(115, "DelParamBinding"),
+		(116, "GetParamBindings")
 	};
 
 	private static readonly Dictionary<string, int> IdByName = new Dictionary<string, int>(StringComparer.Ordinal);

@@ -726,6 +726,48 @@ public sealed class RemotePlatformBackend : ISevPlatformHostBackend
 		return _client.Send("DeleteIoSubscribed", new { moduleId, ioName }, EngineTimeoutMs).Error == 0;
 	}
 
+	/// <summary>登记/撤销参数绑定（原厂 IMVS_BindGlobalVarParam / IMVS_SetModuleParamBinding）。</summary>
+	public bool SetParamBinding(bool globalVar, uint moduleId, string paramName, byte[] item)
+	{
+		if (item == null || item.Length == 0)
+		{
+			return false;
+		}
+		return _client.Send("SetParamBinding", new
+		{
+			globalVar,
+			moduleId,
+			paramName,
+			data = Convert.ToBase64String(item)
+		}, EngineTimeoutMs).Error == 0;
+	}
+
+	public bool DeleteParamBinding(bool globalVar, uint moduleId, string paramName)
+	{
+		return _client.Send("DelParamBinding", new { globalVar, moduleId, paramName }, EngineTimeoutMs).Error == 0;
+	}
+
+	/// <summary>取某模块的全部参数绑定项（每项为结构体原始字节）；返回 null 表示服务端不可用。</summary>
+	public IList<byte[]> GetParamBindings(uint moduleId, bool globalVar)
+	{
+		if (!TrySend("GetParamBindings", new { moduleId, globalVar }, out JsonElement body)
+			|| !body.TryGetProperty("items", out JsonElement items)
+			|| items.ValueKind != JsonValueKind.Array)
+		{
+			return null;
+		}
+		List<byte[]> list = new List<byte[]>();
+		foreach (JsonElement item in items.EnumerateArray())
+		{
+			string data = item.ValueKind == JsonValueKind.String ? item.GetString() : null;
+			if (!string.IsNullOrEmpty(data))
+			{
+				list.Add(Convert.FromBase64String(data));
+			}
+		}
+		return list;
+	}
+
 	/// <summary>登记模块连接边（原厂 IMVS_ConnectOneModule）。</summary>
 	public bool ConnectModules(uint preModuleId, uint nextModuleId)
 	{

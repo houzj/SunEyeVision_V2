@@ -354,18 +354,42 @@ internal static class SevPlatformHost
 	/// <summary>0xE0000315 模块输出无法找到（查询无结果）。</summary>
 	internal const int ResultNotFound = unchecked((int)0xE0000315);
 
-	/// <summary>
-	/// 全局变量绑定表。键 = 目标模块 ID + 参数名；值 = 绑定项（指向全局变量模块与变量名，或常量）。
-	/// 原厂该表在服务端：<c>IMVS_BindGlobalVarParam</c> / <c>IMVS_UnBindGlobalVarParam</c> /
-	/// <c>IMVS_GetBindGlobalVarParam</c> 三条命令。
-	///
-	/// 按调用方（<c>GlobalModuleManager</c>、<c>SevModuleExtern</c>）已假设的语义实现：
-	/// 同一「模块 + 参数名」重复设置按覆盖；查询按模块分页（<c>nIndex</c> 偏移 / <c>nQueNum</c> 页大小 /
-	/// <c>nTotalNum</c> 总数）；无绑定返回空表 + 成功码，不抛异常。
-	/// 顺序即插入顺序，分页必须稳定，因此用 List 而不是 Dictionary。
-	/// </summary>
-	private static readonly List<ImvsSdkDefine.IMVS_BIND_GLOBALVAR_PARAM_INFO> GlobalVarBinds =
-		new List<ImvsSdkDefine.IMVS_BIND_GLOBALVAR_PARAM_INFO>();
+	/// <summary>结构体 → 原始字节（绑定项整结构透传给服务端，避免逐字段漏项）。</summary>
+	private static byte[] StructToBytes<T>(T value) where T : struct
+	{
+		int size = Marshal.SizeOf<T>();
+		IntPtr buffer = Marshal.AllocHGlobal(size);
+		try
+		{
+			Marshal.StructureToPtr(value, buffer, false);
+			byte[] bytes = new byte[size];
+			Marshal.Copy(buffer, bytes, 0, size);
+			return bytes;
+		}
+		finally
+		{
+			Marshal.FreeHGlobal(buffer);
+		}
+	}
+
+	/// <summary>原始字节 → 结构体；长度不符返回 default。</summary>
+	private static T BytesToStruct<T>(byte[] bytes) where T : struct
+	{
+		if (bytes == null || bytes.Length != Marshal.SizeOf<T>())
+		{
+			return default;
+		}
+		IntPtr buffer = Marshal.AllocHGlobal(bytes.Length);
+		try
+		{
+			Marshal.Copy(bytes, 0, buffer, bytes.Length);
+			return Marshal.PtrToStructure<T>(buffer);
+		}
+		finally
+		{
+			Marshal.FreeHGlobal(buffer);
+		}
+	}
 
 	/// <summary>读定长 UTF8 字段（原厂用 <c>byte[128]</c> 定长缓冲，'\0' 之后无效）。</summary>
 	private static string ReadFixedUtf8(byte[] buffer)
@@ -382,7 +406,7 @@ internal static class SevPlatformHost
 		return length == 0 ? string.Empty : Encoding.UTF8.GetString(buffer, 0, length);
 	}
 
-	/// <summary>绑定全局变量（原厂 IMVS_BindGlobalVarParam）。</summary>
+	/// <summary>绑定全局变量（原厂 IMVS_BindGlobalVarParam）。绑定表在平台服务端。</summary>
 	internal static int BindGlobalVarParam(ref ImvsSdkDefine.IMVS_BIND_GLOBALVAR_PARAM_INFO_LIST list)
 	{
 		int count = (int)list.nNum;
@@ -390,26 +414,22 @@ internal static class SevPlatformHost
 		{
 			return ParamInvalid;
 		}
-		lock (SyncRoot)
+		ISevPlatformHostBackend backend = SevPlatformHostBackend.Current;
+		if (backend == null)
 		{
-			for (int i = 0; i < count; i++)
+			return Retryable;
+		}
+		for (int i = 0; i < count; i++)
+		{
+			ImvsSdkDefine.IMVS_BIND_GLOBALVAR_PARAM_INFO item = list.astBindGlobalVarList[i];
+			string paramName = ReadFixedUtf8(item.strParamName);
+			if (item.nModuleId == 0u || string.IsNullOrEmpty(paramName))
 			{
-				ImvsSdkDefine.IMVS_BIND_GLOBALVAR_PARAM_INFO item = list.astBindGlobalVarList[i];
-				string paramName = ReadFixedUtf8(item.strParamName);
-				if (item.nModuleId == 0u || string.IsNullOrEmpty(paramName))
-				{
-					return ParamInvalid;
-				}
-				int existing = GlobalVarBinds.FindIndex(
-					x => x.nModuleId == item.nModuleId && ReadFixedUtf8(x.strParamName) == paramName);
-				if (existing >= 0)
-				{
-					GlobalVarBinds[existing] = item;
-				}
-				else
-				{
-					GlobalVarBinds.Add(item);
-				}
+				return ParamInvalid;
+			}
+			if (!backend.SetParamBinding(true, item.nModuleId, paramName, StructToBytes(item)))
+			{
+				return ParamInvalid;
 			}
 		}
 		return Ok;
@@ -423,19 +443,20 @@ internal static class SevPlatformHost
 		{
 			return ParamInvalid;
 		}
-		lock (SyncRoot)
+		ISevPlatformHostBackend backend = SevPlatformHostBackend.Current;
+		if (backend == null)
 		{
-			for (int i = 0; i < count; i++)
+			return Retryable;
+		}
+		for (int i = 0; i < count; i++)
+		{
+			ImvsSdkDefine.IMVS_UNBIND_GLOBALVAR_PARAM_INFO item = list.astBindGlobalVarList[i];
+			string paramName = ReadFixedUtf8(item.strParamName);
+			if (item.nModuleId == 0u || string.IsNullOrEmpty(paramName))
 			{
-				ImvsSdkDefine.IMVS_UNBIND_GLOBALVAR_PARAM_INFO item = list.astBindGlobalVarList[i];
-				string paramName = ReadFixedUtf8(item.strParamName);
-				if (item.nModuleId == 0u || string.IsNullOrEmpty(paramName))
-				{
-					continue;
-				}
-				GlobalVarBinds.RemoveAll(
-					x => x.nModuleId == item.nModuleId && ReadFixedUtf8(x.strParamName) == paramName);
+				continue;
 			}
+			backend.DeleteParamBinding(true, item.nModuleId, paramName);
 		}
 		return Ok;
 	}
@@ -457,25 +478,32 @@ internal static class SevPlatformHost
 
 		int total = 0;
 		int copied = 0;
-		lock (SyncRoot)
+		ISevPlatformHostBackend backend = SevPlatformHostBackend.Current;
+		if (backend != null)
 		{
+			IList<byte[]> items = backend.GetParamBindings(moduleId, true);
+			if (items == null)
+			{
+				return Retryable;
+			}
 			int start = index < 0 ? 0 : index;
 			int pageSize = queNum < 0 ? 0 : Math.Min(queNum, Capacity);
-			int seen = 0;
-			for (int i = 0; i < GlobalVarBinds.Count; i++)
+			for (int i = 0; i < items.Count; i++)
 			{
-				if (GlobalVarBinds[i].nModuleId != moduleId)
+				if (i >= start && copied < pageSize)
 				{
-					continue;
-				}
-				if (seen >= start && copied < pageSize)
-				{
-					buffer[copied] = GlobalVarBinds[i];
+					ImvsSdkDefine.IMVS_BIND_GLOBALVAR_PARAM_INFO item =
+						BytesToStruct<ImvsSdkDefine.IMVS_BIND_GLOBALVAR_PARAM_INFO>(items[i]);
+					// 结构体里的定长数组如果被写成 null，后续封送会抛异常，这里统一补成空表。
+					buffer[copied] = item.strParamName == null ? CreateEmptyBindInfo() : item;
+					if (buffer[copied].strParamName == null)
+					{
+						buffer[copied].strParamName = new byte[128];
+					}
 					copied++;
 				}
-				seen++;
 			}
-			total = seen;
+			total = items.Count;
 		}
 
 		output.nTotalNum = (uint)total;
@@ -512,16 +540,7 @@ internal static class SevPlatformHost
 		};
 	}
 
-	/// <summary>
-	/// 模块运行参数绑定表（原厂由服务端持有）：键 = 目标模块 ID + 参数名，
-	/// 值 = 绑定源（常量 / 全局变量 / 另一模块的输出，可带下标）。
-	/// 原厂三条命令：<c>IMVS_SetModuleParamBinding</c> / <c>IMVS_DelModuleParamBinding</c> /
-	/// <c>IMVS_GetModuleParamBindingList</c>；顺序即插入顺序，分页必须稳定，因此用 List。
-	/// </summary>
-	private static readonly List<ImvsSdkDefine.IMVS_BIND_MODULE_PARAM_INFO> ModuleParamBinds =
-		new List<ImvsSdkDefine.IMVS_BIND_MODULE_PARAM_INFO>();
-
-	/// <summary>绑定模块运行参数（原厂 IMVS_SetModuleParamBinding）。同一「模块 + 参数名」重复设置按覆盖。</summary>
+	/// <summary>绑定模块运行参数（原厂 IMVS_SetModuleParamBinding）。绑定表在平台服务端；同一「模块 + 参数名」按覆盖。</summary>
 	internal static int SetModuleParamBinding(IntPtr pstModuParamInfo)
 	{
 		if (pstModuParamInfo == IntPtr.Zero)
@@ -536,27 +555,22 @@ internal static class SevPlatformHost
 		{
 			return ParamInvalid;
 		}
-		lock (SyncRoot)
+		ISevPlatformHostBackend backend = SevPlatformHostBackend.Current;
+		if (backend == null)
 		{
-			for (int i = 0; i < count; i++)
+			return Retryable;
+		}
+		for (int i = 0; i < count; i++)
+		{
+			ImvsSdkDefine.IMVS_BIND_MODULE_PARAM_INFO item = list.astBindModuVarList[i];
+			string paramName = ReadFixedUtf8(item.strParamName);
+			if (item.nModuleId == 0u || string.IsNullOrEmpty(paramName))
 			{
-				ImvsSdkDefine.IMVS_BIND_MODULE_PARAM_INFO item = list.astBindModuVarList[i];
-				string paramName = ReadFixedUtf8(item.strParamName);
-				if (item.nModuleId == 0u || string.IsNullOrEmpty(paramName))
-				{
-					return ParamInvalid;
-				}
-				ImvsSdkDefine.IMVS_BIND_MODULE_PARAM_INFO copy = CloneBindInfo(item);
-				int existing = ModuleParamBinds.FindIndex(
-					x => x.nModuleId == copy.nModuleId && ReadFixedUtf8(x.strParamName) == paramName);
-				if (existing >= 0)
-				{
-					ModuleParamBinds[existing] = copy;
-				}
-				else
-				{
-					ModuleParamBinds.Add(copy);
-				}
+				return ParamInvalid;
+			}
+			if (!backend.SetParamBinding(false, item.nModuleId, paramName, StructToBytes(CloneBindInfo(item))))
+			{
+				return ParamInvalid;
 			}
 		}
 		return Ok;
@@ -570,19 +584,20 @@ internal static class SevPlatformHost
 		{
 			return ParamInvalid;
 		}
-		lock (SyncRoot)
+		ISevPlatformHostBackend backend = SevPlatformHostBackend.Current;
+		if (backend == null)
 		{
-			for (int i = 0; i < count; i++)
+			return Retryable;
+		}
+		for (int i = 0; i < count; i++)
+		{
+			ImvsSdkDefine.IMVS_UNBIND_MODULE_PARAM_INFO item = list.astBindModuVarList[i];
+			string paramName = ReadFixedUtf8(item.strParamName);
+			if (item.nModuleId == 0u || string.IsNullOrEmpty(paramName))
 			{
-				ImvsSdkDefine.IMVS_UNBIND_MODULE_PARAM_INFO item = list.astBindModuVarList[i];
-				string paramName = ReadFixedUtf8(item.strParamName);
-				if (item.nModuleId == 0u || string.IsNullOrEmpty(paramName))
-				{
-					continue;
-				}
-				ModuleParamBinds.RemoveAll(
-					x => x.nModuleId == item.nModuleId && ReadFixedUtf8(x.strParamName) == paramName);
+				continue;
 			}
+			backend.DeleteParamBinding(false, item.nModuleId, paramName);
 		}
 		return Ok;
 	}
@@ -606,26 +621,29 @@ internal static class SevPlatformHost
 		}
 		int total;
 		int copied = 0;
-		lock (SyncRoot)
+		ISevPlatformHostBackend backend = SevPlatformHostBackend.Current;
+		if (backend == null)
 		{
-			int start = index < 0 ? 0 : index;
-			int pageSize = queNum < 0 ? 0 : Math.Min(queNum, Capacity);
-			int seen = 0;
-			for (int i = 0; i < ModuleParamBinds.Count; i++)
-			{
-				if (ModuleParamBinds[i].nModuleId != moduleId)
-				{
-					continue;
-				}
-				if (seen >= start && copied < pageSize)
-				{
-					buffer[copied] = CloneBindInfo(ModuleParamBinds[i]);
-					copied++;
-				}
-				seen++;
-			}
-			total = seen;
+			return Retryable;
 		}
+		IList<byte[]> items = backend.GetParamBindings(moduleId, false);
+		if (items == null)
+		{
+			return Retryable;
+		}
+		int startIndex = index < 0 ? 0 : index;
+		int pageSize = queNum < 0 ? 0 : Math.Min(queNum, Capacity);
+		for (int i = 0; i < items.Count; i++)
+		{
+			if (i >= startIndex && copied < pageSize)
+			{
+				ImvsSdkDefine.IMVS_BIND_MODULE_PARAM_INFO item =
+					BytesToStruct<ImvsSdkDefine.IMVS_BIND_MODULE_PARAM_INFO>(items[i]);
+				buffer[copied] = item.strParamName == null ? CreateEmptyModuleBindInfo() : item;
+				copied++;
+			}
+		}
+		total = items.Count;
 		ImvsSdkDefine.IMVS_GET_BIND_MODULE_PARAM_INFO_LIST output =
 			new ImvsSdkDefine.IMVS_GET_BIND_MODULE_PARAM_INFO_LIST
 			{

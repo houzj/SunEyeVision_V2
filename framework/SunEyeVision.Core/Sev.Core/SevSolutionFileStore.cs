@@ -73,6 +73,9 @@ internal static class SevSolutionFileStore
 
 		/// <summary>模块结果缓存数量（原厂随方案保存）。</summary>
 		public uint ResultBufferNum { get; set; }
+
+		/// <summary>参数绑定（全局变量绑定 + 模块参数绑定，原厂随方案保存）。</summary>
+		public List<ParamBindingNode> ParamBindings { get; set; } = new List<ParamBindingNode>();
 	}
 
 	/// <summary>一条端口连接：源模块输出端口 → 目标模块输入端口。</summary>
@@ -85,6 +88,18 @@ internal static class SevSolutionFileStore
 		public uint DstModuleId { get; set; }
 
 		public string DstPort { get; set; }
+	}
+
+	/// <summary>一条参数绑定：绑定项结构体原始字节 + 归属键（全局变量绑定 / 模块参数绑定）。</summary>
+	internal sealed class ParamBindingNode
+	{
+		public bool GlobalVar { get; set; }
+
+		public uint ModuleId { get; set; }
+
+		public string ParamName { get; set; }
+
+		public string Data { get; set; }
 	}
 
 	internal sealed class ModuleNode
@@ -125,6 +140,17 @@ internal static class SevSolutionFileStore
 		file.RunPolicy = ToBase64(solution.ProcedureRunPolicy);
 		file.ResultBufferEnable = solution.ModuleResultBufferEnable;
 		file.ResultBufferNum = solution.ModuleResultBufferNum;
+		// 参数绑定表随方案保存（原厂由服务端序列化）。
+		foreach (SevCorePlatformBackend.ParamBindingEntry entry in SevCorePlatformBackend.SnapshotParamBindings())
+		{
+			file.ParamBindings.Add(new ParamBindingNode
+			{
+				GlobalVar = entry.GlobalVar,
+				ModuleId = entry.ModuleId,
+				ParamName = entry.ParamName,
+				Data = entry.Item == null ? null : Convert.ToBase64String(entry.Item)
+			});
+		}
 		WriteFile(file, path);
 	}
 
@@ -261,6 +287,20 @@ internal static class SevSolutionFileStore
 		{
 			solution.ModuleResultBufferNum = file.ResultBufferNum;
 		}
+		// 绑定表随方案还原（老文件没有这一段时清空，保持与服务端口径一致）。
+		List<SevCorePlatformBackend.ParamBindingEntry> bindings =
+			new List<SevCorePlatformBackend.ParamBindingEntry>();
+		foreach (ParamBindingNode node in file.ParamBindings ?? new List<ParamBindingNode>())
+		{
+			bindings.Add(new SevCorePlatformBackend.ParamBindingEntry
+			{
+				GlobalVar = node.GlobalVar,
+				ModuleId = node.ModuleId,
+				ParamName = node.ParamName,
+				Item = string.IsNullOrEmpty(node.Data) ? null : Convert.FromBase64String(node.Data)
+			});
+		}
+		SevCorePlatformBackend.RestoreParamBindings(bindings);
 		return true;
 	}
 

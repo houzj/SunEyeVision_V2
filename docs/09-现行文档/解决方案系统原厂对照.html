@@ -112,8 +112,8 @@ code{background:#f2f2f2;padding:1px 4px;border-radius:3px;font-size:13px}
 <tr><td>参数四表</td><td><code>Params/ParamBinary/UIParams/UserData</code></td><td>同（<code>UserData</code> 走 UIParam 存储）</td><td class="ok">一致</td><td>—</td></tr>
 <tr><td>参数读写</td><td><code>Get/SetModuleParam</code> 命令</td><td>同名命令</td><td class="ok">一致</td><td>—</td></tr>
 <tr><td>参数持久化</td><td>服务端序列化</td><td><code>Params/BinaryParams/UiParams</code> 三表已存</td><td class="ok">一致</td><td>—</td></tr>
-<tr><td><b>参数绑定</b></td><td>服务端维护绑定表</td><td>客户端 <code>SetModuleParamBinding</code> 等 7 个本地实现</td><td class="bad">偏差</td><td>—</td></tr>
-<tr><td>绑定持久化</td><td>随方案保存</td><td>未进方案</td><td class="bad">未实现</td><td>—</td></tr>
+<tr><td><b>参数绑定</b></td><td>服务端维护绑定表（<code>IMVS_BindGlobalVarParam</code> / <code>IMVS_SetModuleParamBinding</code> 三兄弟）</td><td>绑定表已移到服务端（<code>ParamBindings</code>），客户端只提交与分页查询；绑定项按结构体原始字节整条透传</td><td class="ok">一致（本轮）</td><td>5b18dc830+</td></tr>
+<tr><td>绑定持久化</td><td>随方案保存</td><td>方案文件新增 <code>ParamBindings</code>，保存写入、加载还原</td><td class="ok">一致（本轮）</td><td>本轮</td></tr>
 </table>
 
 <h3>L6 执行与结果</h3>
@@ -133,7 +133,7 @@ code{background:#f2f2f2;padding:1px 4px;border-radius:3px;font-size:13px}
 <tr><td>Children（树）</td><td>是</td><td>有</td><td class="ok">一致</td></tr>
 <tr><td><b>Connections（端口连接）</b></td><td>是</td><td>有（组合端口展开为叶子行）</td><td class="ok">一致</td></tr>
 <tr><td>参数绑定关系</td><td>是</td><td>无</td><td class="bad">未实现</td></tr>
-<tr><td>流程运行策略 / 重入 / 结果缓存设置</td><td>是</td><td>未存</td><td class="bad">未实现</td></tr>
+<tr><td>流程运行策略 / 重入 / 结果缓存设置</td><td>是</td><td>有（<code>RunPolicy</code> 整结构 base64 + <code>ResultBufferEnable/Num</code>）</td><td class="ok">一致</td></tr>
 <tr><td>标定数据</td><td>是（<code>CalibrationData</code>）</td><td>部分（UserData）</td><td class="warn">待核对</td></tr>
 </table>
 
@@ -165,8 +165,8 @@ code{background:#f2f2f2;padding:1px 4px;border-radius:3px;font-size:13px}
 <tr><th>#</th><th>缺口</th><th>链路</th><th>影响</th><th>状态</th></tr>
 <tr><td>G1</td><td>连接不随方案保存</td><td>L4/L7</td><td>保存后连线全丢</td><td class="ok">已修（实测 probe7 4 条）</td></tr>
 <tr><td>G2</td><td>连接不从方案还原</td><td>L4/L7</td><td>打开方案无连线</td><td class="ok">已修（加载→另存一致）</td></tr>
-<tr><td>G3</td><td>参数绑定在客户端本地</td><td>L5</td><td>绑定不进服务端、不随方案保存</td><td>未做</td></tr>
-<tr><td>G4</td><td>流程运行策略/结果缓存设置不进方案</td><td>L7</td><td>重开后设置丢失</td><td>未做</td></tr>
+<tr><td>G3</td><td>参数绑定在客户端本地</td><td>L5</td><td>绑定不进服务端、不随方案保存</td><td class="ok">已修</td></tr>
+<tr><td>G4</td><td>流程运行策略/结果缓存设置不进方案</td><td>L7</td><td>重开后设置丢失</td><td class="ok">已修</td></tr>
 <tr><td>G5</td><td>执行状态上报缺失</td><td>L6</td><td>运行中状态/单步/连续状态无来源</td><td>未做</td></tr>
 <tr><td>G6</td><td>客户端 <code>ConnectionEdges</code> 本地副本</td><td>L4</td><td>与 <code>RelateIO</code> 两套真相</td><td class="ok">已修</td></tr>
 <tr><td>G7</td><td>启动参数加载分支未触发</td><td>L1</td><td>带方案启动不加载</td><td class="ok">已修（真因是保存结束上报发了 18，<code>SyncSaveSolution</code> 永久等待）</td></tr>

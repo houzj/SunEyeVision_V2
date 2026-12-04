@@ -283,6 +283,19 @@ public interface ISevPlatformHostBackend
 	/// <summary>删除某模块输入端口上的订阅（原厂 <c>IMVS_DeleteIOBeSubscribedByParams</c>）；名字为空表示该模块全部输入端口。</summary>
 	bool DeleteIoSubscribedByParams(uint moduleId, string ioName);
 
+	/// <summary>
+	/// 登记一条参数绑定（原厂 <c>IMVS_BindGlobalVarParam</c> / <c>IMVS_SetModuleParamBinding</c>）。
+	/// <paramref name="globalVar"/> 区分「全局变量绑定」与「模块参数绑定」；
+	/// <paramref name="item"/> 是绑定项结构体的原始字节（整结构透传，避免逐字段漏项）。
+	/// </summary>
+	bool SetParamBinding(bool globalVar, uint moduleId, string paramName, byte[] item);
+
+	/// <summary>删除一条参数绑定（原厂 <c>IMVS_UnBindGlobalVarParam</c> / <c>IMVS_DelModuleParamBinding</c>）。</summary>
+	bool DeleteParamBinding(bool globalVar, uint moduleId, string paramName);
+
+	/// <summary>取某模块的全部参数绑定项（每项为结构体原始字节，顺序即插入顺序）；服务端不可用返回 null。</summary>
+	IList<byte[]> GetParamBindings(uint moduleId, bool globalVar);
+
 	/// <summary>登记模块连接边（原厂 <c>IMVS_ConnectOneModule</c>）；连接图由平台服务端维护。</summary>
 	bool ConnectModules(uint preModuleId, uint nextModuleId);
 

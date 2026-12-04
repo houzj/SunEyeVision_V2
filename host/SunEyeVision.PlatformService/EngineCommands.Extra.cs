@@ -56,6 +56,10 @@ internal static partial class EngineCommands
 		server.Register("ConnectModules", ConnectModules);
 		server.Register("DisconnectModules", DisconnectModules);
 		server.Register("GetModuleConnects", GetModuleConnects);
+		// 参数绑定表（原厂 IMVS_BindGlobalVarParam / IMVS_SetModuleParamBinding 三兄弟）。
+		server.Register("SetParamBinding", SetParamBinding);
+		server.Register("DelParamBinding", DelParamBinding);
+		server.Register("GetParamBindings", GetParamBindings);
 	}
 
 	/// <summary>批量建流程（原厂 AddProcedureList）。body{procedures:[{procedureName}]}。</summary>
@@ -951,7 +955,106 @@ internal static partial class EngineCommands
 		}
 	}
 
-	/// <summary>取出 items 里的参数名列表（仅用于失败日志）。</summary>
+	/// <summary>登记一条参数绑定（原厂 IMVS_BindGlobalVarParam / IMVS_SetModuleParamBinding）。body{globalVar,moduleId,paramName,data(base64)}</summary>
+	private static PlatformResponse SetParamBinding(PlatformRequest request)
+	{
+		uint moduleId = ReadUInt(request.Body, "moduleId");
+		string paramName = ReadString(request.Body, "paramName");
+		string data = ReadString(request.Body, "data");
+		bool globalVar = ReadBool(request.Body, "globalVar") ?? false;
+		if (moduleId == 0u || string.IsNullOrWhiteSpace(paramName) || string.IsNullOrEmpty(data))
+		{
+			return Error(PlatformCommand.ParamInvalid, "moduleId / paramName / data 不能为空");
+		}
+		try
+		{
+			EngineHost.Initialize();
+			ISevPlatformHostBackend backend = SevPlatformHostBackend.Current;
+			if (backend == null)
+			{
+				return Error(PlatformCommand.NotSupported, "平台后端未注册");
+			}
+			bool ok = backend.SetParamBinding(globalVar, moduleId, paramName, Convert.FromBase64String(data));
+			return new PlatformResponse
+			{
+				Body = JsonSerializer.SerializeToElement(new { moduleId, paramName, globalVar, ok })
+			};
+		}
+		catch (Exception ex)
+		{
+			return Error(PlatformCommand.NotSupported, "绑定异常：" + ex.Message);
+		}
+	}
+
+	/// <summary>删除一条参数绑定（原厂 IMVS_UnBindGlobalVarParam / IMVS_DelModuleParamBinding）。body{globalVar,moduleId,paramName}</summary>
+	private static PlatformResponse DelParamBinding(PlatformRequest request)
+	{
+		uint moduleId = ReadUInt(request.Body, "moduleId");
+		string paramName = ReadString(request.Body, "paramName");
+		bool globalVar = ReadBool(request.Body, "globalVar") ?? false;
+		if (moduleId == 0u || string.IsNullOrWhiteSpace(paramName))
+		{
+			return Error(PlatformCommand.ParamInvalid, "moduleId / paramName 不能为空");
+		}
+		try
+		{
+			EngineHost.Initialize();
+			ISevPlatformHostBackend backend = SevPlatformHostBackend.Current;
+			if (backend == null)
+			{
+				return Error(PlatformCommand.NotSupported, "平台后端未注册");
+			}
+			bool ok = backend.DeleteParamBinding(globalVar, moduleId, paramName);
+			return new PlatformResponse
+			{
+				Body = JsonSerializer.SerializeToElement(new { moduleId, paramName, globalVar, deleted = ok })
+			};
+		}
+		catch (Exception ex)
+		{
+			return Error(PlatformCommand.NotSupported, "解绑异常：" + ex.Message);
+		}
+	}
+
+	/// <summary>取某模块的全部参数绑定项（原厂 IMVS_GetBindGlobalVarParam / IMVS_GetModuleParamBindingList）。body{moduleId,globalVar}</summary>
+	private static PlatformResponse GetParamBindings(PlatformRequest request)
+	{
+		uint moduleId = ReadUInt(request.Body, "moduleId");
+		bool globalVar = ReadBool(request.Body, "globalVar") ?? false;
+		if (moduleId == 0u)
+		{
+			return Error(PlatformCommand.ParamInvalid, "moduleId 不能为空");
+		}
+		try
+		{
+			EngineHost.Initialize();
+			ISevPlatformHostBackend backend = SevPlatformHostBackend.Current;
+			if (backend == null)
+			{
+				return Error(PlatformCommand.NotSupported, "平台后端未注册");
+			}
+			IList<byte[]> items = backend.GetParamBindings(moduleId, globalVar);
+			if (items == null)
+			{
+				return Error(PlatformCommand.NotSupported, "对象图不可用");
+			}
+			List<string> payload = new List<string>(items.Count);
+			foreach (byte[] item in items)
+			{
+				payload.Add(item == null ? null : Convert.ToBase64String(item));
+			}
+			return new PlatformResponse
+			{
+				Body = JsonSerializer.SerializeToElement(new { moduleId, globalVar, items = payload })
+			};
+		}
+		catch (Exception ex)
+		{
+			return Error(PlatformCommand.NotSupported, "查询绑定异常：" + ex.Message);
+		}
+	}
+
+	/// <summary>取 items 里的参数名列表（仅用于失败日志）。</summary>
 	private static string ReadItemKeys(JsonElement items)
 	{
 		List<string> keys = new List<string>();

@@ -945,6 +945,143 @@ public sealed class SevCorePlatformBackend : ISevPlatformHostBackend
 		}
 	}
 
+	/// <summary>
+	/// 参数绑定项（原厂由服务端持有，随方案保存）。两张表分开存：全局变量绑定、模块参数绑定；
+	/// <c>Item</c> 是绑定项结构体的原始字节，整结构透传，避免逐字段漏项。
+	/// 顺序即插入顺序（分页必须稳定）。
+	/// </summary>
+	internal sealed class ParamBindingEntry
+	{
+		internal bool GlobalVar;
+		internal uint ModuleId;
+		internal string ParamName;
+		internal byte[] Item;
+	}
+
+	private static readonly List<ParamBindingEntry> ParamBindings = new List<ParamBindingEntry>();
+
+	private static bool IsSameBinding(ParamBindingEntry entry, bool globalVar, uint moduleId, string paramName)
+	{
+		return entry.GlobalVar == globalVar && entry.ModuleId == moduleId
+			&& string.Equals(entry.ParamName, paramName, StringComparison.Ordinal);
+	}
+
+	/// <summary>清空绑定表（加载/关闭方案时调用）。</summary>
+	internal static void ResetParamBindings()
+	{
+		lock (ParamBindings)
+		{
+			ParamBindings.Clear();
+		}
+	}
+
+	/// <summary>取绑定表快照（方案保存用）。</summary>
+	internal static IList<ParamBindingEntry> SnapshotParamBindings()
+	{
+		lock (ParamBindings)
+		{
+			List<ParamBindingEntry> copy = new List<ParamBindingEntry>(ParamBindings.Count);
+			foreach (ParamBindingEntry entry in ParamBindings)
+			{
+				copy.Add(new ParamBindingEntry
+				{
+					GlobalVar = entry.GlobalVar,
+					ModuleId = entry.ModuleId,
+					ParamName = entry.ParamName,
+					Item = entry.Item == null ? null : (byte[])entry.Item.Clone()
+				});
+			}
+			return copy;
+		}
+	}
+
+	/// <summary>还原绑定表（方案加载用）：先清空，再按文件顺序登记。</summary>
+	internal static void RestoreParamBindings(IEnumerable<ParamBindingEntry> entries)
+	{
+		lock (ParamBindings)
+		{
+			ParamBindings.Clear();
+			if (entries == null)
+			{
+				return;
+			}
+			foreach (ParamBindingEntry entry in entries)
+			{
+				if (entry != null && entry.ModuleId != 0u && !string.IsNullOrEmpty(entry.ParamName))
+				{
+					ParamBindings.Add(entry);
+				}
+			}
+		}
+	}
+
+	/// <summary>登记参数绑定（原厂 IMVS_BindGlobalVarParam / IMVS_SetModuleParamBinding）；同一「模块 + 参数名」按覆盖。</summary>
+	public bool SetParamBinding(bool globalVar, uint moduleId, string paramName, byte[] item)
+	{
+		if (moduleId == 0u || string.IsNullOrEmpty(paramName) || item == null || item.Length == 0)
+		{
+			return false;
+		}
+		lock (ParamBindings)
+		{
+			int existing = ParamBindings.FindIndex(x => IsSameBinding(x, globalVar, moduleId, paramName));
+			ParamBindingEntry entry = new ParamBindingEntry
+			{
+				GlobalVar = globalVar,
+				ModuleId = moduleId,
+				ParamName = paramName,
+				Item = (byte[])item.Clone()
+			};
+			if (existing >= 0)
+			{
+				ParamBindings[existing] = entry;
+			}
+			else
+			{
+				ParamBindings.Add(entry);
+			}
+		}
+		SevSolution.MarkModified();
+		return true;
+	}
+
+	/// <summary>删除参数绑定（原厂 IMVS_UnBindGlobalVarParam / IMVS_DelModuleParamBinding）；不存在视为成功。</summary>
+	public bool DeleteParamBinding(bool globalVar, uint moduleId, string paramName)
+	{
+		if (moduleId == 0u || string.IsNullOrEmpty(paramName))
+		{
+			return false;
+		}
+		lock (ParamBindings)
+		{
+			ParamBindings.RemoveAll(x => IsSameBinding(x, globalVar, moduleId, paramName));
+		}
+		SevSolution.MarkModified();
+		return true;
+	}
+
+	/// <summary>取某模块的全部参数绑定项（原始字节，插入顺序）。</summary>
+	public IList<byte[]> GetParamBindings(uint moduleId, bool globalVar)
+	{
+		SevSolution solution = SevSolution.Instance;
+		if (solution?.AllModules == null || moduleId == 0u)
+		{
+			return null;
+		}
+		List<byte[]> items = new List<byte[]>();
+		lock (ParamBindings)
+		{
+			foreach (ParamBindingEntry entry in ParamBindings)
+			{
+				if (entry.GlobalVar == globalVar && entry.ModuleId == moduleId)
+				{
+					items.Add(entry.Item == null ? null : (byte[])entry.Item.Clone());
+				}
+			}
+		}
+		return items;
+	}
+
 	/// <summary>查询模块连接边（原厂 IMVS_GetMultiModuleConnect）。</summary>
 	public IList<(uint PreModuleId, uint NextModuleId)> GetModuleConnects(uint[] moduleIds)
 	{

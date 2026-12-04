@@ -93,7 +93,51 @@ public sealed class RemotePlatformBackend : ISevPlatformHostBackend
 
 	public bool TryFillExecutableProcessList(IntPtr buffer)
 	{
-		throw new NotSupportedException("远程后端尚未实现：TryFillExecutableProcessList");
+		PlatformResponse response = _client.Send("GetProceduresInfo", new { });
+		if (response.Error != 0 || !response.Body.HasValue
+			|| !response.Body.Value.TryGetProperty("items", out JsonElement items))
+		{
+			return false;
+		}
+		const int Capacity = 1000;
+		ImvsSdkDefine.IMVS_PROCESS_INFO_LIST list = new ImvsSdkDefine.IMVS_PROCESS_INFO_LIST
+		{
+			nNum = 0u,
+			astProcessInfo = new ImvsSdkDefine.IMVS_PROCESS_INFO[Capacity],
+			nReserved = new uint[4]
+		};
+		for (int i = 0; i < Capacity; i++)
+		{
+			list.astProcessInfo[i] = new ImvsSdkDefine.IMVS_PROCESS_INFO
+			{
+				strProcName = new byte[64],
+				strProcGUID = new byte[256],
+				nReserved = new uint[4]
+			};
+		}
+		int index = 0;
+		foreach (JsonElement item in items.EnumerateArray())
+		{
+			if (index >= Capacity)
+			{
+				break;
+			}
+			uint id = item.TryGetProperty("procedureId", out JsonElement idElement) && idElement.TryGetUInt32(out uint v) ? v : 0u;
+			string name = item.TryGetProperty("procedureName", out JsonElement nameElement) ? nameElement.GetString() : null;
+			list.astProcessInfo[index] = new ImvsSdkDefine.IMVS_PROCESS_INFO
+			{
+				nProcID = id,
+				strProcName = StringUtil.UTF8GetFixLenBytes(name ?? string.Empty, 64),
+				nModuleType = 1u,
+				strProcGUID = new byte[256],
+				nInitErrorCode = 0,
+				nReserved = new uint[4]
+			};
+			index++;
+		}
+		list.nNum = (uint)index;
+		Marshal.StructureToPtr(list, buffer, false);
+		return true;
 	}
 
 	public bool SetModuleInputValues(uint moduleId, string name, object[] values)

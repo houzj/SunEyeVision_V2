@@ -206,7 +206,8 @@ public interface ISevPlatformHostBackend
 	/// 其余按流程内普通模块处理。
 	/// </para>
 	/// </summary>
-	bool TryCreateModule(uint parentId, uint parentNodeType, string moduleName, out uint moduleId, out string displayName);
+	/// <param name="displayName">调用方已本地化的显示名（原厂 VmModule.cs:2337-2338 由 GetLang 生成后随 SyncAddOneModule 传服务端）。</param>
+	bool TryCreateModule(uint parentId, uint parentNodeType, string moduleName, string displayName, out uint moduleId, out string createdDisplayName);
 
 	/// <summary>
 	/// 把一组模块序列化成与方案文件同格式的字节流（原厂 <c>IMVS_ExportMultiModuleData</c> /

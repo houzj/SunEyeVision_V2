@@ -517,10 +517,10 @@ public sealed class SevCorePlatformBackend : ISevPlatformHostBackend
 	/// 原厂 <c>IMVS_AddOneModule</c> 的服务端侧动作：分配 id 并把对象登记到对应父节点下。
 	/// 客户端不分配 id，一律用这里返回的值。
 	/// </summary>
-	public bool TryCreateModule(uint parentId, uint parentNodeType, string moduleName, out uint moduleId, out string displayName)
+	public bool TryCreateModule(uint parentId, uint parentNodeType, string moduleName, string displayName, out uint moduleId, out string createdDisplayName)
 	{
 		moduleId = 0u;
-		displayName = moduleName;
+		createdDisplayName = string.IsNullOrEmpty(displayName) ? moduleName : displayName;
 		SevSolution solution = SevSolution.Instance;
 		if (solution?.AllModules == null || string.IsNullOrEmpty(moduleName))
 		{
@@ -547,7 +547,7 @@ public sealed class SevCorePlatformBackend : ISevPlatformHostBackend
 				return false;
 			}
 			moduleId = procedure.ID;
-			displayName = procedure.Name;
+			createdDisplayName = procedure.Name;
 			return true;
 		}
 		SevModule parent = null;
@@ -559,7 +559,7 @@ public sealed class SevCorePlatformBackend : ISevPlatformHostBackend
 		ImvsSdkDefine.IMVS_MODULE_INFO info = new ImvsSdkDefine.IMVS_MODULE_INFO
 		{
 			nNodeID = SevSolution.NextModuleId(),
-			strDisplayName = SunEyeVision.PlatformSDKCS.StringUtil.UTF8GetFixLenBytes(moduleName, 256),
+			strDisplayName = SunEyeVision.PlatformSDKCS.StringUtil.UTF8GetFixLenBytes(createdDisplayName, 256),
 			strModuleName = SunEyeVision.PlatformSDKCS.StringUtil.UTF8GetFixLenBytes(moduleName, 64),
 			nModuleType = parentNodeType == 20u ? 20u : 0u,
 			nProcessID = parentId,
@@ -572,7 +572,7 @@ public sealed class SevCorePlatformBackend : ISevPlatformHostBackend
 			return false;
 		}
 		moduleId = created.ID;
-		displayName = created.Name;
+		createdDisplayName = created.Name;
 		return true;
 	}
 

@@ -3623,6 +3623,13 @@ public class SevSolution : SevModuleSet, ISevSolution, IChildren, IZoomIndex, IS
 	/// <summary>按 ID 取模块（服务端命令按 moduleId 定位节点）。</summary>
 	public SevModule GetModule(uint id)
 	{
+		// 原厂服务端对象图包含方案根对象（VmSolution.ID = GLOBAL_ID = 70000），
+		// 模块粘贴/添加后 VmModule.cs:2908/3815 会往根对象写 IsReady。
+		// 我方根对象没有进 AllModules，导致 SetMultiModuUiParam 按 70000 查不到而报对象不存在。
+		if (id == GLOBAL_ID)
+		{
+			return Instance;
+		}
 		return AllModules.TryGetValue(id, out SevModule module) ? module : null;
 	}
 

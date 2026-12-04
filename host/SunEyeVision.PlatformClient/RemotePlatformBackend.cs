@@ -503,16 +503,17 @@ public sealed class RemotePlatformBackend : ISevPlatformHostBackend
 		return moduleId != 0u;
 	}
 
-	public bool TryCreateModule(uint parentId, uint parentNodeType, string moduleName, out uint moduleId, out string displayName)
+	public bool TryCreateModule(uint parentId, uint parentNodeType, string moduleName, string displayName, out uint moduleId, out string createdDisplayName)
 	{
 		moduleId = 0u;
-		displayName = moduleName;
+		createdDisplayName = string.IsNullOrEmpty(displayName) ? moduleName : displayName;
 		if (!TrySend("AddModule", new
 		{
 			parentId,
 			parentNodeType,
 			moduleName,
-			displayName = moduleName
+			// 原厂 VmModule.cs:2337-2338 传的是 GetLang 后的显示名，不是英文类型名。
+			displayName = createdDisplayName
 		}, out JsonElement body))
 		{
 			return false;
@@ -521,7 +522,7 @@ public sealed class RemotePlatformBackend : ISevPlatformHostBackend
 		string returnedName = ReadString(body, "displayName");
 		if (!string.IsNullOrEmpty(returnedName))
 		{
-			displayName = returnedName;
+			createdDisplayName = returnedName;
 		}
 		return moduleId != 0u;
 	}

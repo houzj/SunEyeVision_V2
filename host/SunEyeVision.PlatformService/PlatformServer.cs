@@ -116,11 +116,12 @@ internal sealed class PlatformServer : IDisposable
 			}
 			using NetworkStream stream = client.GetStream();
 			RegisterSession(stream);
-			// 客户端连上就先拿到一条服务器状态（原厂 infoType 10 = IMVS_SERVER_INFO），
-			// 界面据此判断服务端可用；不推送会让「服务器健康」一直没数据。
+			// 客户端连上就先拿到一条服务器状态（原厂 infoType 10 = IMVS_SERVER_INFO）。
+			// nServerStatus 必须发 0：MainWindowData.cs:898 把 status != 0 解释为「服务异常关闭」
+			// 并 Environment.Exit(0)（本方与原厂逐行一致）。此前发 1 会让客户端在连接后自行退出。
 			ReportPlatformInfo(10u, EngineCommands.StructBytes(new ImvsSdkDefine.IMVS_SERVER_INFO
 			{
-				nServerStatus = 1u,
+				nServerStatus = 0u,
 				nReserved = new uint[4]
 			}));
 			try

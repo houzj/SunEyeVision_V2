@@ -279,6 +279,33 @@ code{background:#f2f2f2;padding:1px 4px;border-radius:3px;font-size:13px}
 失败属于跨进程运行期状态（写参时服务端对象图里找不到该 id），必须拿到失败 <code>moduleId</code> 与 <code>key</code> 才能定点修复；不在无证据情况下改代码。
 </p>
 
+<h2>4.10 完整链路差异汇总（本轮实机修复后）</h2>
+<table>
+<tr><th>环节</th><th>原厂证据</th><th>本方实现 / 差异处理</th><th>判定</th></tr>
+<tr><td>保存结束上报</td><td><code>CVmObjectBase.cs:769</code>：17 = 保存结束，18 = 进度</td><td>服务端改发 17，修复 <code>SyncSaveSolution</code> 永久等待</td><td class="ok">已一致</td></tr>
+<tr><td>流程列表</td><td><code>VmSolution.LoadProcedures</code> 靠 <code>IMVS_GetAllProcessList</code> 建流程节点</td><td>原返回空表的桩改为走 backend 回填</td><td class="ok">已一致</td></tr>
+<tr><td>连接 / 订阅</td><td><code>ModuleManager.cs:208</code> 订阅走服务端；<code>VmModule.LoadModuleRelateIO</code> 靠 <code>GetMultiModuleSubscribe</code> 还原</td><td>连接/订阅登记与查询全部转发服务端，删客户端 <code>ConnectionEdges</code></td><td class="ok">已一致</td></tr>
+<tr><td>长连接空闲</td><td>原厂服务端原生实现，无托管源码</td><td>空闲不回收（<code>ServiceConfig.IdleTimeoutMs=0</code>）</td><td class="warn">行为对照，无源码级证据</td></tr>
+<tr><td>模块包声明</td><td>原厂 161 个 <code>ToolItemInfo.xml</code> 中 <code>customInstanceFullName</code> 生效数为 0（3 处为注释）</td><td>删掉三个包里多写的字段，走单参构造</td><td class="ok">已一致</td></tr>
+<tr><td>相机管理帮助</td><td><code>GlobalCameraDlg.xaml.cs:43</code> 读 <code>Resources\GlobalCamera\ToolItemInfo.xml</code></td><td>按原厂字节迁移并加入发布；原厂无成组设备/网卡配置</td><td class="ok">已一致</td></tr>
+<tr><td>运行策略 / 绑定 / 结果缓存入方案</td><td>原厂随方案保存</td><td><code>RunPolicy</code>/<code>ResultBufferEnable/Num</code>/<code>ParamBindings</code> 入方案；绑定表移至服务端</td><td class="ok">已一致</td></tr>
+<tr><td>执行状态上报</td><td>原厂 771/772/774、832、805/806</td><td>逐流程发 771/772 + 774 快照；加载前 832；导出前后 805/806</td><td class="ok">已一致</td></tr>
+<tr><td>258 / 825 上报</td><td>258 的 <code>nStatus</code> 为私有字段；825 载荷含进程内指针 <code>pstModuleStatuInfoPtr</code></td><td>不伪造载荷，台账标注结构限制</td><td class="warn">有意不做</td></tr>
+<tr><td>大块二进制 / 结果缓存</td><td>原厂分块通道</td><td>整块传输（单帧 64MB）；缓存只在服务端执行进程写入</td><td class="warn">有意适配（原判断已更正）</td></tr>
+<tr><td>服务安装</td><td>原厂 SCM 服务形态</td><td><code>install</code> 补 description 与 failure 恢复动作</td><td class="ok">已一致</td></tr>
+<tr><td>工具箱加载链</td><td><code>AppData.cs:13</code> + <code>ToolBoxData.cs:263-320</code> + <code>ToolBoxItemData.cs:279-313</code></td><td>逐行对齐，含 <code>Librarys.Config</code> 装载时机；从 Release <code>Module(sp)\x64</code> 加载</td><td class="ok">已一致（4.8）</td></tr>
+<tr><td>建节点写参链（静态）</td><td><code>VmModule.cs:1759-1775/2328-2343</code>，<code>UserData.cs:143/155</code></td><td>七段逐条一致；id 统一走 <code>SevSolution.NextModuleId</code></td><td class="ok">已一致（4.9）</td></tr>
+<tr><td>服务器状态上报</td><td><code>MainWindowData.cs:898</code>（本方与原厂逐行一致）：<code>status != 0</code> 即弹「服务异常关闭」并退出</td><td>10 号上报 <code>nServerStatus</code> 由 1 改 0，修复连接后客户端自行退出</td><td class="ok">本轮实机修复</td></tr>
+<tr><td>方案根对象写参</td><td>原厂 <code>VmModule.cs:2908/3815</code> 往根对象写 <code>IsReady</code>；<code>VmSolution.ID = 70000</code></td><td><code>SevSolution.GetModule(70000)</code> 返回根对象，修复 <code>SetMultiModuUiParam</code> 报对象不存在</td><td class="ok">本轮实机修复</td></tr>
+<tr><td>显示名本地化</td><td><code>VmModule.cs:2337-2339</code>：<code>GetLang(strModuleName)</code> 随 <code>SyncAddOneModule</code> 传服务端</td><td>远程后端此前只发英文 moduleName；接口补 displayName 参数，节点显示中文</td><td class="ok">本轮实机修复</td></tr>
+<tr><td>实例编号格式</td><td>原厂实机截图 <code>0图像源1</code>；托管源码未见生成规则</td><td>我方显示 <code>2图像源</code>（前缀为 <code>DecorateSource.ID</code>，模板与原厂一致）；尾部编号规则待取证</td><td class="warn">待取证</td></tr>
+</table>
+<p class="note">
+实机验证（2026-12-04）：全量 Release 构建 0 错误；服务与程序同时启动后不再出现「服务异常关闭」；
+服务端日志 <code>[建模块] id=2 name=图像源</code>，所有 <code>SetMultiModuUiParam</code>（含 70000 的 <code>IsReady</code>）均 <code>error=0</code>。
+节点可移动、可开调试窗与端到端连线重开仍待界面验收。
+</p>
+
 <h2>5 验证方式（不靠人工逐点试）</h2>
 <ol>
 <li><b>方法体对照</b>：<code>python utilities/compare_method_bodies.py --layer core|sdk --threshold 0.85 --diff</code>

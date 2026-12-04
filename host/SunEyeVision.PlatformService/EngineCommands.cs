@@ -119,7 +119,7 @@ internal static partial class EngineCommands
 				// 统一走 backend：服务端权威分配 id，并对默认流程名自动编号（流程1、流程2…）。
 				// 原来这里直接 CreateProcedure，绕过了编号逻辑，界面只显示「流程」。
 				if (SevPlatformHostBackend.Current == null
-					|| !SevPlatformHostBackend.Current.TryCreateModule(10999u, 1u, moduleName,
+					|| !SevPlatformHostBackend.Current.TryCreateModule(10999u, 1u, moduleName, displayName,
 						out uint createdId, out string createdName)
 					|| createdId == 0u)
 				{

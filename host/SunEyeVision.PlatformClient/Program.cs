@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Text.Json;
 using SunEyeVision.PlatformProtocol;
+using System.Runtime.InteropServices;
 using SunEyeVision.PlatformSDKCS;
 using SunEyeVision.Utility;
 
@@ -29,6 +30,10 @@ internal static class Program
 		if (args.Length > 0 && args[0] == "determinism")
 		{
 			return RunDeterminism(client);
+		}
+		if (args.Length > 0 && args[0] == "buffer")
+		{
+			return RunBuffer(client);
 		}
 		if (args.Length > 0 && args[0] == "ports")
 		{
@@ -236,6 +241,47 @@ internal static class Program
 				&& first.Length == second.Length
 				&& System.Linq.Enumerable.SequenceEqual(first, second);
 			Check(sameNames, "两次结果参数名与顺序一致");
+		}
+		finally
+		{
+			Send(client, "DeleteProcedure", new { procedureId });
+		}
+		Console.WriteLine(_failed == 0 ? "ALL PASS" : "FAILED=" + _failed);
+		return _failed == 0 ? 0 : 2;
+	}
+
+	/// <summary>缓冲区填充自检：TryFillModuleList 必须按 IMVS_MODULE_INFO_LIST 写回正确条数与字段。</summary>
+	private static int RunBuffer(PlatformClient client)
+	{
+		RemotePlatformBackend backend = new RemotePlatformBackend(client);
+		uint procedureId = ReadUInt(Send(client, "AddOneProcedure", new { procedureName = "Buffer" }), "procedureId");
+		try
+		{
+			Send(client, "AddModule", new
+			{
+				procedureId,
+				moduleName = "ImageSource",
+				moduleTypeFullName = "SunEyeVision.Tool.ImageSource.ImageSourceModule",
+				displayName = "源X"
+			});
+			int size = Marshal.SizeOf<ImvsSdkDefine.IMVS_MODULE_INFO_LIST>();
+			IntPtr buffer = Marshal.AllocHGlobal(size);
+			try
+			{
+				bool ok = backend.TryFillModuleList(procedureId, buffer);
+				Check(ok, "TryFillModuleList 返回成功");
+				ImvsSdkDefine.IMVS_MODULE_INFO_LIST list =
+					Marshal.PtrToStructure<ImvsSdkDefine.IMVS_MODULE_INFO_LIST>(buffer);
+				Check(list.nNum == 1u, "写回条数 nNum=" + list.nNum);
+				Check(StringUtil.UTF8GetString(list.astModuleInfo[0].strDisplayName) == "源X",
+					"写回显示名=" + StringUtil.UTF8GetString(list.astModuleInfo[0].strDisplayName));
+				Check(StringUtil.UTF8GetString(list.astModuleInfo[0].strModuleName) == "ImageSource",
+					"写回模块名=" + StringUtil.UTF8GetString(list.astModuleInfo[0].strModuleName));
+			}
+			finally
+			{
+				Marshal.FreeHGlobal(buffer);
+			}
 		}
 		finally
 		{

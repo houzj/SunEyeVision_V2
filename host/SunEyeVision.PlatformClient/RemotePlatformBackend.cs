@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using SunEyeVision.PlatformProtocol;
 using SunEyeVision.PlatformSDKCS;
+using System.Runtime.InteropServices;
 using System.Text.Json;
 
 namespace SunEyeVision.PlatformClient;
@@ -23,7 +24,56 @@ public sealed class RemotePlatformBackend : ISevPlatformHostBackend
 
 	public bool TryFillModuleList(uint processId, IntPtr buffer)
 	{
-		throw new NotSupportedException("远程后端尚未实现：TryFillModuleList");
+		PlatformResponse response = _client.Send("GetFirstLayerModule", new { objectId = processId });
+		if (response.Error != 0 || !response.Body.HasValue
+			|| !response.Body.Value.TryGetProperty("items", out JsonElement items))
+		{
+			return false;
+		}
+		// 按 IMVS_MODULE_INFO_LIST 布局写回非托管内存（与进程内 backend 同一结构）。
+		const int Capacity = 2064;
+		ImvsSdkDefine.IMVS_MODULE_INFO_LIST list = new ImvsSdkDefine.IMVS_MODULE_INFO_LIST
+		{
+			nNum = 0u,
+			astModuleInfo = new ImvsSdkDefine.IMVS_MODULE_INFO[Capacity],
+			nReserved = new uint[4]
+		};
+		for (int i = 0; i < Capacity; i++)
+		{
+			list.astModuleInfo[i] = new ImvsSdkDefine.IMVS_MODULE_INFO
+			{
+				strDisplayName = new byte[256],
+				strModuleName = new byte[64],
+				strModuleGUID = new byte[256],
+				nReserved = new uint[4]
+			};
+		}
+		int index = 0;
+		foreach (JsonElement item in items.EnumerateArray())
+		{
+			if (index >= Capacity)
+			{
+				break;
+			}
+			uint nodeId = item.TryGetProperty("nodeId", out JsonElement id) && id.TryGetUInt32(out uint v) ? v : 0u;
+			string displayName = item.TryGetProperty("displayName", out JsonElement dn) ? dn.GetString() : null;
+			string moduleName = item.TryGetProperty("moduleName", out JsonElement mn) ? mn.GetString() : null;
+			uint moduleType = item.TryGetProperty("moduleType", out JsonElement mt) && mt.TryGetUInt32(out uint t) ? t : 0u;
+			list.astModuleInfo[index] = new ImvsSdkDefine.IMVS_MODULE_INFO
+			{
+				nNodeID = nodeId,
+				strDisplayName = StringUtil.UTF8GetFixLenBytes(displayName ?? string.Empty, 256),
+				strModuleName = StringUtil.UTF8GetFixLenBytes(moduleName ?? string.Empty, 64),
+				nModuleType = moduleType,
+				nProcessID = processId,
+				strModuleGUID = new byte[256],
+				nReserved = new uint[4]
+			};
+			index++;
+		}
+		list.nNum = (uint)index;
+		Marshal.StructureToPtr(list, buffer, false);
+		return true;
 	}
 
 	public bool TryFillAllModuleList(IntPtr buffer)

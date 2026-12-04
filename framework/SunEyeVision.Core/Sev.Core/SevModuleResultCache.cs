@@ -115,7 +115,9 @@ internal static class SevModuleResultCache
 		List<ImvsSdkDefine.IMVS_MODULE_RESULT_INFO_LIST_EX_Data> page =
 			new List<ImvsSdkDefine.IMVS_MODULE_RESULT_INFO_LIST_EX_Data>();
 		total = 0;
-		if (moduleId == 0u || requestNum <= 0)
+		// 不再用 moduleId == 0 判空：原厂模块 ID 从 0 起（实测首个模块 id=0），
+		// 0 是合法 ID；查不到桶自然返回空页。
+		if (requestNum <= 0)
 		{
 			return page;
 		}

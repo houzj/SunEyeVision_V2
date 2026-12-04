@@ -31,7 +31,7 @@ internal static class SevModuleErrorLog
 	/// <summary>记录一个失败模块；同一流程同一模块只保留一条。</summary>
 	internal static void Record(uint processId, uint moduleId, string moduleName, string displayName, int errorCode)
 	{
-		if (processId == 0u || moduleId == 0u)
+		if (processId == 0u)
 		{
 			return;
 		}

@@ -35,7 +35,7 @@ internal static class SevDynamicParamStore
 	/// <summary>登记一个动态参数；已存在视为成功（幂等）。</summary>
 	internal static bool Add(uint objectId, string name)
 	{
-		if (objectId == 0u || string.IsNullOrEmpty(name))
+		if (string.IsNullOrEmpty(name))
 		{
 			return false;
 		}
@@ -54,7 +54,7 @@ internal static class SevDynamicParamStore
 	/// <summary>改名：参数本身改名，引用它的关系两端同步改名，避免关系指向不存在的名字。</summary>
 	internal static bool Modify(uint objectId, string oldName, string newName)
 	{
-		if (objectId == 0u || string.IsNullOrEmpty(oldName) || string.IsNullOrEmpty(newName))
+		if (string.IsNullOrEmpty(oldName) || string.IsNullOrEmpty(newName))
 		{
 			return false;
 		}
@@ -84,7 +84,7 @@ internal static class SevDynamicParamStore
 	/// <summary>删除动态参数登记，并清掉以它为任意一端的来源关系。</summary>
 	internal static bool Delete(uint objectId, string name)
 	{
-		if (objectId == 0u || string.IsNullOrEmpty(name))
+		if (string.IsNullOrEmpty(name))
 		{
 			return false;
 		}
@@ -119,7 +119,7 @@ internal static class SevDynamicParamStore
 	/// <summary>登记来源关系；同一对目标/源重复登记视为成功。</summary>
 	internal static bool AddRelation(uint destId, string destName, uint sourceId, string sourceName)
 	{
-		if (destId == 0u || sourceId == 0u || string.IsNullOrEmpty(destName) || string.IsNullOrEmpty(sourceName))
+		if (string.IsNullOrEmpty(destName) || string.IsNullOrEmpty(sourceName))
 		{
 			return false;
 		}
@@ -147,10 +147,6 @@ internal static class SevDynamicParamStore
 	/// <summary>删除来源关系；不存在返回 false。</summary>
 	internal static bool DeleteRelation(uint destId, string destName, uint sourceId, string sourceName)
 	{
-		if (destId == 0u || sourceId == 0u)
-		{
-			return false;
-		}
 		lock (SyncRoot)
 		{
 			int removed = Relations.RemoveAll(r =>

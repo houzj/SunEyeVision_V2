@@ -239,7 +239,7 @@ internal static partial class EngineCommands
 	{
 		uint moduleId = ReadUInt(request.Body, "moduleId");
 		string name = ReadString(request.Body, "name");
-		if (moduleId == 0u || string.IsNullOrEmpty(name))
+		if (string.IsNullOrEmpty(name))
 		{
 			return Error(PlatformCommand.ParamInvalid, "moduleId 与 name 不能为空");
 		}
@@ -282,7 +282,7 @@ internal static partial class EngineCommands
 		uint moduleId = ReadUInt(request.Body, "moduleId");
 		string name = ReadString(request.Body, "name");
 		byte[] pixels = ReadBase64(request.Body, "data");
-		if (moduleId == 0u || string.IsNullOrEmpty(name) || pixels == null)
+		if (string.IsNullOrEmpty(name) || pixels == null)
 		{
 			return Error(PlatformCommand.ParamInvalid, "moduleId、name、data 不能为空");
 		}
@@ -346,7 +346,7 @@ internal static partial class EngineCommands
 	{
 		uint moduleId = ReadUInt(request.Body, "moduleId");
 		string name = ReadString(request.Body, "name");
-		if (moduleId == 0u || string.IsNullOrEmpty(name))
+		if (string.IsNullOrEmpty(name))
 		{
 			return Error(PlatformCommand.ParamInvalid, "moduleId 与 name 不能为空");
 		}
@@ -359,10 +359,6 @@ internal static partial class EngineCommands
 	private static PlatformResponse ClearUIParam(PlatformRequest request)
 	{
 		uint moduleId = ReadUInt(request.Body, "moduleId");
-		if (moduleId == 0u)
-		{
-			return Error(PlatformCommand.ParamInvalid, "moduleId 不能为空");
-		}
 		return Backend().ClearUIParams(moduleId)
 			? new PlatformResponse { Body = JsonSerializer.SerializeToElement(new { moduleId }) }
 			: NotFound("模块不存在：" + moduleId);
@@ -373,7 +369,7 @@ internal static partial class EngineCommands
 	{
 		uint moduleId = ReadUInt(request.Body, "moduleId");
 		string name = ReadString(request.Body, "name");
-		if (moduleId == 0u || string.IsNullOrEmpty(name))
+		if (string.IsNullOrEmpty(name))
 		{
 			return Error(PlatformCommand.ParamInvalid, "moduleId 与 name 不能为空");
 		}
@@ -400,7 +396,7 @@ internal static partial class EngineCommands
 		uint moduleId = ReadUInt(request.Body, "moduleId");
 		string name = ReadString(request.Body, "name");
 		byte[] value = ReadBase64(request.Body, "data");
-		if (moduleId == 0u || string.IsNullOrEmpty(name) || value == null)
+		if (string.IsNullOrEmpty(name) || value == null)
 		{
 			return Error(PlatformCommand.ParamInvalid, "moduleId、name、data 不能为空");
 		}
@@ -414,7 +410,7 @@ internal static partial class EngineCommands
 	{
 		uint moduleId = ReadUInt(request.Body, "moduleId");
 		bool? keepLast = ReadBool(request.Body, "keepLast");
-		if (moduleId == 0u || !keepLast.HasValue)
+		if (!keepLast.HasValue)
 		{
 			return Error(PlatformCommand.ParamInvalid, "moduleId 与 keepLast 不能为空");
 		}
@@ -450,7 +446,7 @@ internal static partial class EngineCommands
 		uint objectId = ReadUInt(request.Body, idKey);
 		string name = ReadString(request.Body, nameKey);
 		string newName = newNameKey == null ? null : ReadString(request.Body, newNameKey);
-		if (objectId == 0u || string.IsNullOrEmpty(name) || (newNameKey != null && string.IsNullOrEmpty(newName)))
+		if (string.IsNullOrEmpty(name) || (newNameKey != null && string.IsNullOrEmpty(newName)))
 		{
 			return Error(PlatformCommand.ParamInvalid, idKey + "、 " + nameKey + (newNameKey == null ? string.Empty : "、" + newNameKey) + " 不能为空");
 		}
@@ -463,10 +459,6 @@ internal static partial class EngineCommands
 	private static PlatformResponse GetAllDynamicParam(PlatformRequest request)
 	{
 		uint objectId = ReadUInt(request.Body, "objectId");
-		if (objectId == 0u)
-		{
-			return Error(PlatformCommand.ParamInvalid, "objectId 不能为空");
-		}
 		if (!Backend().TryGetAllDynamicParam(objectId, out string[] names))
 		{
 			return NotFound("对象不存在：" + objectId);
@@ -498,7 +490,7 @@ internal static partial class EngineCommands
 		string destName = ReadString(request.Body, "destName");
 		uint sourceId = ReadUInt(request.Body, "sourceId");
 		string sourceName = ReadString(request.Body, "sourceName");
-		if (destId == 0u || sourceId == 0u || string.IsNullOrEmpty(destName) || string.IsNullOrEmpty(sourceName))
+		if (string.IsNullOrEmpty(destName) || string.IsNullOrEmpty(sourceName))
 		{
 			return Error(PlatformCommand.ParamInvalid, "destId、destName、sourceId、sourceName 不能为空");
 		}
@@ -512,7 +504,7 @@ internal static partial class EngineCommands
 	{
 		uint objectId = ReadUInt(request.Body, "objectId");
 		string name = ReadString(request.Body, "name");
-		if (objectId == 0u || string.IsNullOrEmpty(name))
+		if (string.IsNullOrEmpty(name))
 		{
 			return Error(PlatformCommand.ParamInvalid, "objectId 与 name 不能为空");
 		}
@@ -567,7 +559,7 @@ internal static partial class EngineCommands
 		uint moduleId = ReadUInt(request.Body, "moduleId");
 		string oldName = ReadString(request.Body, "oldName");
 		string newName = ReadString(request.Body, "newName");
-		if (moduleId == 0u || string.IsNullOrEmpty(oldName) || string.IsNullOrEmpty(newName))
+		if (string.IsNullOrEmpty(oldName) || string.IsNullOrEmpty(newName))
 		{
 			return Error(PlatformCommand.ParamInvalid, "moduleId、oldName、newName 不能为空");
 		}
@@ -581,10 +573,6 @@ internal static partial class EngineCommands
 	{
 		uint sourceId = ReadUInt(request.Body, "sourceId");
 		uint destId = ReadUInt(request.Body, "destId");
-		if (sourceId == 0u || destId == 0u)
-		{
-			return Error(PlatformCommand.ParamInvalid, "sourceId 与 destId 不能为空");
-		}
 		return Backend().TryCopyModuleParams(sourceId, destId, false)
 			? new PlatformResponse { Body = JsonSerializer.SerializeToElement(new { sourceId, destId, algorithmOnly = false }) }
 			: NotFound("源或目标模块不存在：" + sourceId + "→" + destId);
@@ -595,10 +583,6 @@ internal static partial class EngineCommands
 	{
 		uint sourceId = ReadUInt(request.Body, "sourceId");
 		uint destId = ReadUInt(request.Body, "destId");
-		if (sourceId == 0u || destId == 0u)
-		{
-			return Error(PlatformCommand.ParamInvalid, "sourceId 与 destId 不能为空");
-		}
 		return Backend().TryCopyModuleParams(sourceId, destId, true)
 			? new PlatformResponse { Body = JsonSerializer.SerializeToElement(new { sourceId, destId, algorithmOnly = true }) }
 			: NotFound("源或目标模块不存在：" + sourceId + "→" + destId);
@@ -608,10 +592,6 @@ internal static partial class EngineCommands
 	private static PlatformResponse ResetModuleAlgParam(PlatformRequest request)
 	{
 		uint moduleId = ReadUInt(request.Body, "moduleId");
-		if (moduleId == 0u)
-		{
-			return Error(PlatformCommand.ParamInvalid, "moduleId 不能为空");
-		}
 		return Backend().TryResetModuleParams(moduleId)
 			? new PlatformResponse { Body = JsonSerializer.SerializeToElement(new { moduleId }) }
 			: NotFound("模块不存在：" + moduleId);
@@ -635,7 +615,7 @@ internal static partial class EngineCommands
 	{
 		uint containerId = ReadUInt(request.Body, "containerId");
 		int relateType = (int)ReadUInt(request.Body, "relateModuleType");
-		if (containerId == 0u || relateType == 0)
+		if (relateType == 0)
 		{
 			return Error(PlatformCommand.ParamInvalid, "containerId 与 relateModuleType 不能为空");
 		}
@@ -651,10 +631,6 @@ internal static partial class EngineCommands
 	private static PlatformResponse GetModuleInfo(PlatformRequest request)
 	{
 		uint moduleId = ReadUInt(request.Body, "moduleId");
-		if (moduleId == 0u)
-		{
-			return Error(PlatformCommand.ParamInvalid, "moduleId 不能为空");
-		}
 		if (!Backend().TryGetModuleProcessId(moduleId, out uint processId))
 		{
 			return NotFound("模块不存在：" + moduleId);
@@ -820,10 +796,6 @@ internal static partial class EngineCommands
 	private static PlatformResponse SelfExecuteOneModule(PlatformRequest request)
 	{
 		uint moduleId = ReadUInt(request.Body, "moduleId");
-		if (moduleId == 0u)
-		{
-			return Error(PlatformCommand.ParamInvalid, "moduleId 不能为空");
-		}
 		return Backend().TryExecuteModule(moduleId)
 			? new PlatformResponse { Body = JsonSerializer.SerializeToElement(new { moduleId, executed = true }) }
 			: NotFound("模块不存在：" + moduleId);
@@ -1120,7 +1092,7 @@ internal static partial class EngineCommands
 	{
 		uint moduleId = ReadUInt(request.Body, "moduleId");
 		bool? enable = ReadBool(request.Body, "enable");
-		if (moduleId == 0u || !enable.HasValue)
+		if (!enable.HasValue)
 		{
 			return Error(PlatformCommand.ParamInvalid, "moduleId 与 enable 不能为空");
 		}

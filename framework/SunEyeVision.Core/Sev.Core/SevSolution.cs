@@ -128,39 +128,117 @@ public class SevSolution : SevModuleSet, ISevSolution, IChildren, IZoomIndex, IS
 
 	private static readonly object ModuleIdLock = new object();
 
-	private static uint nextModuleIdCache;
+	/// <summary>
+	/// 原厂 ID 段（<c>ImvsSdkDefine</c> 常量）：流程 10000–10999、普通 Group 21000–21999、
+	/// 普通模块独立池。分段依据见 acceptance/原厂ID与命名体系完整取证 6.9–6.13：
+	/// 实机流程 <c>pId=10001</c>、组 <c>id=21000</c>、模块 <c>id=0..9</c> 为方案级单池且删除后补洞。
+	/// </summary>
+	/// <summary>
+	/// 普通模块 ID 起点：与原厂一致从 0 起（原厂实测首个模块 id=0，且托管层对 ID 不做
+	/// 「== 0 即未提供」的判空，查不到对象才报「模块不存在」）。
+	/// </summary>
+	private const uint MODULE_ID_MIN = 0u;
+
+	private const uint MODULE_ID_MAX = 9999u;
+
+	private const uint PROCEDURE_ID_MIN = 10000u;
+
+	private const uint PROCEDURE_ID_MAX = 10999u;
+
+	private const uint GROUP_ID_MIN = 21000u;
+
+	private const uint GROUP_ID_MAX = 21999u;
 
 	/// <summary>
-	/// 分配新的模块 ID（原厂由服务端统一分配，客户端只接收 <c>nNodeID</c>）。
-	/// 单一来源：UI 新建节点与导入/复制都走这里，避免两套计数器撞号。
-	/// 从当前对象图最大 ID 之后取号，保证加载旧方案后新建节点不与既有节点冲突。
+	/// 分配新的普通模块 ID（原厂由服务端统一分配，客户端只接收 <c>nNodeID</c>）。
+	///
+	/// 原厂行为（实机取证 6.9–6.13）：模块 ID 是**方案级单池**，从 0 起，跨流程/跨组连续，
+	/// 且**取最小空闲槽位**——删除后 ID 立刻被复用（实测 <c>CLOSE id=3</c> 后新建得到 <c>id=3</c>）。
+	/// 因此这里不用递增计数器，改为扫已用集合找最小空位。
 	/// </summary>
 	internal static uint NextModuleId()
 	{
 		lock (ModuleIdLock)
 		{
-			ConcurrentDictionary<uint, SevModule> map = Instance?.AllModules;
-			if (map != null)
-			{
-				uint max = 0u;
-				foreach (uint key in map.Keys)
-				{
-					if (key > max)
-					{
-						max = key;
-					}
-				}
-				if (nextModuleIdCache <= max)
-				{
-					nextModuleIdCache = max + 1;
-				}
-			}
-			if (nextModuleIdCache == 0u)
-			{
-				nextModuleIdCache = 1u;
-			}
-			return nextModuleIdCache++;
+			return AllocateFreeId(MODULE_ID_MIN, MODULE_ID_MAX);
 		}
+	}
+
+	/// <summary>分配流程 ID：原厂流程固定在 10000–10999 段（实机 <c>pId=10001</c>）。</summary>
+	public static uint NextProcedureId()
+	{
+		lock (ModuleIdLock)
+		{
+			return AllocateFreeId(PROCEDURE_ID_MIN, PROCEDURE_ID_MAX);
+		}
+	}
+
+	/// <summary>分配普通 Group ID：原厂 Group 固定在 21000–21999 段（实机 <c>id=21000</c>）。</summary>
+	public static uint NextGroupId()
+	{
+		lock (ModuleIdLock)
+		{
+			return AllocateFreeId(GROUP_ID_MIN, GROUP_ID_MAX);
+		}
+	}
+
+	/// <summary>
+	/// 在指定区间内取最小未占用 ID（原厂「补空洞」语义）。区间耗尽时抛异常——
+	/// 不静默回绕，避免与既有节点撞号（rule-015 报错优先）。
+	/// </summary>
+	private static uint AllocateFreeId(uint min, uint max)
+	{
+		ConcurrentDictionary<uint, SevModule> map = Instance?.AllModules;
+		for (uint id = min; id <= max; id++)
+		{
+			if (map == null || !map.ContainsKey(id))
+			{
+				return id;
+			}
+		}
+		throw new InvalidOperationException(
+			$"模块 ID 区间 [{min}, {max}] 已用尽，无法分配新节点。请检查是否异常创建了大量节点。");
+	}
+
+	/// <summary>
+	/// 在 <paramref name="parent"/> 的直接子模块里，按「基础名 + 序号」取最小未占用序号（从 1 起）。
+	///
+	/// 原厂行为（实机取证 6.9–6.13）：名称后缀**只看直接父容器内同类节点**，与外部流程无关；
+	/// 也取最小空闲，删除后序号被复用（实测删「图像源3」后新建仍是「图像源3」）。
+	/// 客户端只传基础名（<c>display=[图像源]</c>），序号由服务端生成——本方法即对应的服务端侧逻辑。
+	/// </summary>
+	public static string NextNameIn(SevModuleSet parent, string baseName)
+	{
+		if (string.IsNullOrEmpty(baseName))
+		{
+			return baseName;
+		}
+		HashSet<int> used = new HashSet<int>();
+		if (parent != null)
+		{
+			foreach (SevModule child in parent.Modules)
+			{
+				string name = child?.Name;
+				if (string.IsNullOrEmpty(name)
+					|| !name.StartsWith(baseName, StringComparison.Ordinal)
+					|| name.Length == baseName.Length)
+				{
+					continue;
+				}
+				if (int.TryParse(name.AsSpan(baseName.Length), out int index) && index > 0)
+				{
+					used.Add(index);
+				}
+			}
+		}
+		for (int n = 1; n < 10000; n++)
+		{
+			if (!used.Contains(n))
+			{
+				return baseName + n;
+			}
+		}
+		throw new InvalidOperationException($"名称「{baseName}」的序号已用尽，无法生成新名称。");
 	}
 
 	public static SevIO ExternIO;
@@ -3670,7 +3748,21 @@ public class SevSolution : SevModuleSet, ISevSolution, IChildren, IZoomIndex, IS
 			return null;
 		}
 		info.nProcessID = parent.ID;
-		SevModule created = parent.AddModuleByInfo(info);
+		// 组必须由 IMVSGroup 承载（原厂 Group 是 SevModuleSet 派生，可容纳子模块）；
+		// 走普通工厂只会得到不可展开的普通节点，之后按组 ID 建子模块必然失败。
+		SevModule created = info.nModuleType == 20u
+			? new IMVSGroup(info)
+			: parent.AddModuleByInfo(info);
+		if (created != null && info.nModuleType == 20u)
+		{
+			created.PreAddModuleTo(parent);
+		}
+		// IMVSGroup 走 Init(ModelBase,uint,string) 重载，那条路径不登记 AllModules
+		// （原厂服务端创建时就已登记）。不补这一步，后续按组 ID 建子模块/写参数全部落空。
+		if (created != null)
+		{
+			AllModules.AddOrUpdate(created.ID, created, (uint _, SevModule _) => created);
+		}
 		InitPorts(created);
 		return created;
 	}

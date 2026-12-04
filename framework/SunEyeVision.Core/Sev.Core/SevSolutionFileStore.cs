@@ -669,7 +669,7 @@ internal static class SevSolutionFileStore
 		{
 			ImvsSdkDefine.IMVS_PROCESS_INFO info = new ImvsSdkDefine.IMVS_PROCESS_INFO
 			{
-				nProcID = SevSolution.NextModuleId(),
+				nProcID = SevSolution.NextProcedureId(),
 				strProcName = SunEyeVision.PlatformSDKCS.StringUtil.UTF8GetFixLenBytes(node.Name ?? string.Empty, 64),
 				nModuleType = ProcedureModuleType,
 				strProcGUID = new byte[256],
@@ -690,7 +690,10 @@ internal static class SevSolutionFileStore
 			return procedure;
 		}
 		SevModuleSet target = parent as SevModuleSet ?? solution;
-		return AttachChild(target, node, SevSolution.NextModuleId(), created);
+		// 导入只重新分配 ID（原厂实测 6.12：复制得到新 id）；名称沿用文件里的值，
+		// 避免冲掉用户显式改名（实测证据不足以证明原厂会重算名称）。
+		uint newId = node.ModuleType == GroupModuleType ? SevSolution.NextGroupId() : SevSolution.NextModuleId();
+		return AttachChild(target, node, newId, created);
 	}
 
 	private const uint ProcedureModuleType = 1u;

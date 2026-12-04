@@ -53,7 +53,8 @@ internal static partial class EngineCommands
 		try
 		{
 			EngineHost.Initialize();
-			uint id = EngineHost.NextModuleId();
+			// 流程 ID 走 10000 段（原厂实机 pId=10001/10002），不使用模块池。
+			uint id = SevSolution.NextProcedureId();
 			ImvsSdkDefine.IMVS_PROCESS_INFO info = new ImvsSdkDefine.IMVS_PROCESS_INFO
 			{
 				nProcID = id,
@@ -131,10 +132,25 @@ internal static partial class EngineCommands
 				};
 			}
 			// 原厂实机（V4.4.0）：第一个图像源节点名是「图像源1」，状态栏「添加模块: 流程1.图像源1」。
-			// 基础名由 GetLang(类型名) 给出，服务端按同名计数从 1 开始加后缀；SDK 只透传不生成编号
-			// （Ghidra: FUN_180663ab0，%[^*]*%d）。这里对普通模块走同一规则。
-			displayName = UniqueModuleName(SevSolution.Instance, displayName);
-			uint id = EngineHost.NextModuleId();
+			// 基础名由 GetLang(类型名) 给出，服务端按**直接父容器内同类**计数从 1 开始加后缀
+			// （实测：组内两个图像源是「图像源1」「图像源2」，与流程里已用到的序号无关）。
+			// SDK 只透传不生成编号（Ghidra: FUN_180663ab0，%[^*]*%d）。
+			SevModule parentModule = ((ISevEngineGraph)SevSolution.Instance).FindModule(procedureId);
+			SevModuleSet nameScope = parentModule as SevModuleSet ?? SevSolution.Instance;
+			// 只有「工具箱默认基础名」才追加同序号：原厂 CreateToModuleSet 传的是
+			// GetLang(类型名)，客户端实测请求 display=[图像源]。用户显式指定/导入带回的名字必须原样保留，
+			// 否则改名、导入都会被追加后缀。
+			string defaultBaseName = SunEyeVision.Localization.AppLocalizationService.GetLang(moduleName);
+			bool useDefaultName = string.Equals(displayName, moduleName, StringComparison.Ordinal)
+				|| string.Equals(displayName, defaultBaseName, StringComparison.Ordinal);
+			if (useDefaultName)
+			{
+				displayName = SevSolution.NextNameIn(nameScope, displayName);
+			}
+			// 组走 21000 段（原厂实机 pType=1 + dll=[IMVSGroup]，拿到 id=21000）。
+			// 判据是模块自身是否为 IMVSGroup，不是父节点类型。
+			bool isGroup = string.Equals(moduleName, "IMVSGroup", StringComparison.Ordinal);
+			uint id = isGroup ? SevSolution.NextGroupId() : EngineHost.NextModuleId();
 			ImvsSdkDefine.IMVS_MODULE_INFO info = new ImvsSdkDefine.IMVS_MODULE_INFO
 			{
 				nNodeID = id,
@@ -143,7 +159,7 @@ internal static partial class EngineCommands
 				nIsFatherLoop = 0u,
 				nAlgorithmInitResult = 0u,
 				nProcessID = procedureId,
-				nModuleType = 0u,
+				nModuleType = isGroup ? 20u : 0u,
 				strModuleGUID = new byte[256],
 				nReserved = new uint[4]
 			};
@@ -176,7 +192,7 @@ internal static partial class EngineCommands
 	{
 		uint moduleId = ReadUInt(request.Body, "moduleId");
 		string name = ReadString(request.Body, "name");
-		if (moduleId == 0u || string.IsNullOrEmpty(name))
+		if (string.IsNullOrEmpty(name))
 		{
 			return Error(PlatformCommand.ParamInvalid, "moduleId 与 name 不能为空");
 		}
@@ -206,7 +222,7 @@ internal static partial class EngineCommands
 		uint moduleId = ReadUInt(request.Body, "moduleId");
 		string name = ReadString(request.Body, "name");
 		string value = ReadString(request.Body, "value");
-		if (moduleId == 0u || string.IsNullOrEmpty(name) || value == null)
+		if (string.IsNullOrEmpty(name) || value == null)
 		{
 			return Error(PlatformCommand.ParamInvalid, "moduleId / name / value 不能为空");
 		}
@@ -240,7 +256,7 @@ internal static partial class EngineCommands
 		uint dstModuleId = ReadUInt(request.Body, "dstModuleId");
 		string srcPort = ReadString(request.Body, "srcPortName");
 		string dstPort = ReadString(request.Body, "dstPortName");
-		if (srcModuleId == 0u || dstModuleId == 0u || string.IsNullOrEmpty(srcPort) || string.IsNullOrEmpty(dstPort))
+		if (string.IsNullOrEmpty(srcPort) || string.IsNullOrEmpty(dstPort))
 		{
 			return Error(PlatformCommand.ParamInvalid, "srcModuleId / dstModuleId / 端口名不能为空");
 		}
@@ -332,10 +348,6 @@ internal static partial class EngineCommands
 	private static PlatformResponse DeleteOneModule(PlatformRequest request)
 	{
 		uint moduleId = ReadUInt(request.Body, "moduleId");
-		if (moduleId == 0u)
-		{
-			return Error(PlatformCommand.ParamInvalid, "moduleId 不能为空");
-		}
 		try
 		{
 			EngineHost.Initialize();
@@ -361,10 +373,6 @@ internal static partial class EngineCommands
 	private static PlatformResponse QueryModuleHistoryResult(PlatformRequest request)
 	{
 		uint moduleId = ReadUInt(request.Body, "moduleId");
-		if (moduleId == 0u)
-		{
-			return Error(PlatformCommand.ParamInvalid, "moduleId 不能为空");
-		}
 		uint executeCount = ReadUInt(request.Body, "executeCount");
 		int index = (int)ReadUInt(request.Body, "index");
 		int requestNum = (int)ReadUInt(request.Body, "requestNum");
@@ -624,10 +632,6 @@ internal static partial class EngineCommands
 	private static PlatformResponse UpdateModule(PlatformRequest request)
 	{
 		uint moduleId = ReadUInt(request.Body, "moduleId");
-		if (moduleId == 0u)
-		{
-			return Error(PlatformCommand.ParamInvalid, "moduleId 不能为空");
-		}
 		string displayName = ReadString(request.Body, "displayName");
 		bool? enable = ReadBool(request.Body, "enable");
 		try
@@ -689,10 +693,20 @@ internal static partial class EngineCommands
 					return Error(PlatformCommand.ParamInvalid, "items 中存在空 moduleName");
 				}
 				uint id = EngineHost.NextModuleId();
+				// 与 AddModule 同一套命名规则：只有默认基础名才追加同序号，显式名原样保留。
+				string itemName = string.IsNullOrWhiteSpace(displayName) ? moduleName : displayName;
+				SevModule itemParent = ((ISevEngineGraph)SevSolution.Instance).FindModule(procedureId);
+				SevModuleSet itemScope = itemParent as SevModuleSet ?? SevSolution.Instance;
+				string itemBase = SunEyeVision.Localization.AppLocalizationService.GetLang(moduleName);
+				if (string.Equals(itemName, moduleName, StringComparison.Ordinal)
+					|| string.Equals(itemName, itemBase, StringComparison.Ordinal))
+				{
+					itemName = SevSolution.NextNameIn(itemScope, itemName);
+				}
 				ImvsSdkDefine.IMVS_MODULE_INFO info = new ImvsSdkDefine.IMVS_MODULE_INFO
 				{
 					nNodeID = id,
-					strDisplayName = StringUtil.UTF8GetFixLenBytes(string.IsNullOrWhiteSpace(displayName) ? moduleName : displayName, 256),
+					strDisplayName = StringUtil.UTF8GetFixLenBytes(itemName, 256),
 					strModuleName = StringUtil.UTF8GetFixLenBytes(moduleName, 64),
 					nProcessID = procedureId,
 					nModuleType = 0u,
@@ -723,7 +737,7 @@ internal static partial class EngineCommands
 	private static PlatformResponse SetParameters(PlatformRequest request)
 	{
 		uint moduleId = ReadUInt(request.Body, "moduleId");
-		if (moduleId == 0u || !request.Body.HasValue
+		if (!request.Body.HasValue
 			|| !request.Body.Value.TryGetProperty("items", out JsonElement items)
 			|| items.ValueKind != JsonValueKind.Array)
 		{
@@ -766,7 +780,7 @@ internal static partial class EngineCommands
 		uint srcModuleId = ReadUInt(request.Body, "srcModuleId");
 		uint dstModuleId = ReadUInt(request.Body, "dstModuleId");
 		string dstPort = ReadString(request.Body, "dstPortName");
-		if (dstModuleId == 0u || string.IsNullOrEmpty(dstPort))
+		if (string.IsNullOrEmpty(dstPort))
 		{
 			return Error(PlatformCommand.ParamInvalid, "dstModuleId 与 dstPortName 不能为空");
 		}
@@ -995,6 +1009,18 @@ internal static partial class EngineCommands
 		return null;
 	}
 
+	/// <summary>
+	/// 判断 JSON body 里是否**显式提供**了该数值字段。
+	/// 用于区分「没传字段」和「传了 0」——0 是合法模块 ID（原厂 ID 从 0 起），
+	/// 只有字段缺失才算参数错误。
+	/// </summary>
+	private static bool HasUInt(JsonElement? body, string property)
+	{
+		return body.HasValue && body.Value.ValueKind == JsonValueKind.Object
+			&& body.Value.TryGetProperty(property, out JsonElement element)
+			&& element.ValueKind == JsonValueKind.Number;
+	}
+
 	private static uint ReadUInt(JsonElement? body, string property)
 	{
 		if (body.HasValue && body.Value.ValueKind == JsonValueKind.Object
@@ -1005,26 +1031,5 @@ internal static partial class EngineCommands
 			return value;
 		}
 		return 0u;
-	}
-
-	/// <summary>
-	/// 原厂模块默认命名：基础名（GetLang 后的类型名）+ 同名序号，从 1 开始。
-	/// 依据：原厂实机「添加模块: 流程1.图像源1」；SDK 侧只透传服务端唯一名称（Ghidra 4.11）。
-	/// </summary>
-	private static string UniqueModuleName(SevSolution solution, string baseName)
-	{
-		if (string.IsNullOrEmpty(baseName))
-		{
-			return baseName;
-		}
-		for (int n = 1; n < 10000; n++)
-		{
-			string candidate = baseName + n;
-			if (!((ISevEngineGraph)solution).EnumerateModules().Any(m => string.Equals(m.Name, candidate, StringComparison.Ordinal)))
-			{
-				return candidate;
-			}
-		}
-		return baseName;
 	}
 }

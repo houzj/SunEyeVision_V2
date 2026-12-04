@@ -673,6 +673,12 @@ public abstract class SevModuleSet : SevModule, ISevModuleSet, ISevFrameBase, IP
 			module = sevModule;
 		}
 		Modules = new SevModuleCollection<SevModule>(list);
+		// 新建的模块只进了集合、没设 Parent：删除时按 Parent 摘节点会摘不掉，
+		// 导致该名称的序号仍被占用（表现为删了再建，序号继续往上走）。
+		if (module.Parent == null)
+		{
+			module.PreAddModuleTo(this);
+		}
 		return module;
 	}
 

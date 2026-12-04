@@ -531,7 +531,8 @@ public sealed class SevCorePlatformBackend : ISevPlatformHostBackend
 		{
 			ImvsSdkDefine.IMVS_PROCESS_INFO procInfo = new ImvsSdkDefine.IMVS_PROCESS_INFO
 			{
-				nProcID = SevSolution.NextModuleId(),
+				// 流程 ID 走 10000 段（原厂实机 pId=10001/10002），不与模块池混用。
+				nProcID = SevSolution.NextProcedureId(),
 				// 原厂服务端对默认流程自动编号：新建空方案第一个流程就是「流程1」，不是「流程」。
 				// 显式命名（如导入/命令指定名）不在此列，按传入值原样使用。
 				strProcName = SunEyeVision.PlatformSDKCS.StringUtil.UTF8GetFixLenBytes(
@@ -556,12 +557,16 @@ public sealed class SevCorePlatformBackend : ISevPlatformHostBackend
 			return false;
 		}
 		SevModuleSet target = parent as SevModuleSet ?? solution;
+		// 组走 21000 段（原厂实机组 id=21000 = NORMAL_MIN_ID_GROUP）；其余模块走 0 起的方案级单池。
+		bool isGroup = parentNodeType == 20u;
 		ImvsSdkDefine.IMVS_MODULE_INFO info = new ImvsSdkDefine.IMVS_MODULE_INFO
 		{
-			nNodeID = SevSolution.NextModuleId(),
-			strDisplayName = SunEyeVision.PlatformSDKCS.StringUtil.UTF8GetFixLenBytes(createdDisplayName, 256),
+			nNodeID = isGroup ? SevSolution.NextGroupId() : SevSolution.NextModuleId(),
+			// 名称后缀按直接父容器内同类计数（原厂实机：组内两个图像源为「图像源1」「图像源2」）。
+			strDisplayName = SunEyeVision.PlatformSDKCS.StringUtil.UTF8GetFixLenBytes(
+				SevSolution.NextNameIn(target, createdDisplayName), 256),
 			strModuleName = SunEyeVision.PlatformSDKCS.StringUtil.UTF8GetFixLenBytes(moduleName, 64),
-			nModuleType = parentNodeType == 20u ? 20u : 0u,
+			nModuleType = isGroup ? 20u : 0u,
 			nProcessID = parentId,
 			strModuleGUID = new byte[256],
 			nReserved = new uint[4]
@@ -922,10 +927,6 @@ public sealed class SevCorePlatformBackend : ISevPlatformHostBackend
 	/// <summary>登记模块连接边（原厂 IMVS_ConnectOneModule）。</summary>
 	public bool ConnectModules(uint preModuleId, uint nextModuleId)
 	{
-		if (preModuleId == 0u || nextModuleId == 0u)
-		{
-			return false;
-		}
 		lock (ModuleEdges)
 		{
 			if (!ModuleEdges.Contains((preModuleId, nextModuleId)))
@@ -1018,7 +1019,7 @@ public sealed class SevCorePlatformBackend : ISevPlatformHostBackend
 	/// <summary>登记参数绑定（原厂 IMVS_BindGlobalVarParam / IMVS_SetModuleParamBinding）；同一「模块 + 参数名」按覆盖。</summary>
 	public bool SetParamBinding(bool globalVar, uint moduleId, string paramName, byte[] item)
 	{
-		if (moduleId == 0u || string.IsNullOrEmpty(paramName) || item == null || item.Length == 0)
+		if (string.IsNullOrEmpty(paramName) || item == null || item.Length == 0)
 		{
 			return false;
 		}
@@ -1048,7 +1049,7 @@ public sealed class SevCorePlatformBackend : ISevPlatformHostBackend
 	/// <summary>删除参数绑定（原厂 IMVS_UnBindGlobalVarParam / IMVS_DelModuleParamBinding）；不存在视为成功。</summary>
 	public bool DeleteParamBinding(bool globalVar, uint moduleId, string paramName)
 	{
-		if (moduleId == 0u || string.IsNullOrEmpty(paramName))
+		if (string.IsNullOrEmpty(paramName))
 		{
 			return false;
 		}
@@ -1064,7 +1065,7 @@ public sealed class SevCorePlatformBackend : ISevPlatformHostBackend
 	public IList<byte[]> GetParamBindings(uint moduleId, bool globalVar)
 	{
 		SevSolution solution = SevSolution.Instance;
-		if (solution?.AllModules == null || moduleId == 0u)
+		if (solution?.AllModules == null)
 		{
 			return null;
 		}
@@ -1804,10 +1805,7 @@ public sealed class SevCorePlatformBackend : ISevPlatformHostBackend
 				SevResultReportSwitch.SetAll(true);
 				return true;
 			case 3:
-				if (moduleId == 0u)
-				{
-					return false;
-				}
+				// 0 是合法模块 ID（原厂 ID 从 0 起），不做 0 判空。
 				SevResultReportSwitch.SetOne(moduleId, enable);
 				return true;
 			default:

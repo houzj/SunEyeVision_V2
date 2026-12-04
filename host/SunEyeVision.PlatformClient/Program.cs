@@ -87,6 +87,10 @@ internal static class Program
 		{
 			return RunCheckModules(client, args.Length > 3 ? args[3] : null);
 		}
+		if (args.Length > 0 && args[0] == "naming")
+		{
+			return RunNamingRules(client);
+		}
 		List<string> pushes = new List<string>();
 		client.Pushed += response => pushes.Add(response.Response ?? "<null>");
 
@@ -602,8 +606,8 @@ o-such-file.solution" });
 			Check(backend.TryGetProcedureWaitTime(procedureId, out uint waitTime) && waitTime == 150u,
 				"TryGetProcedureWaitTime 回读=" + waitTime);
 
-			// 流程/模块身份
-			Check(backend.NextModuleId(out uint nextId) && nextId > 0u, "NextModuleId=" + nextId);
+			// 流程/模块身份（模块 ID 从 0 起与原厂一致，0 是合法值，只验证分配成功）
+			Check(backend.NextModuleId(out uint nextId), "NextModuleId=" + nextId);
 			uint sourceId = ReadUInt(Send(client, "AddModule", new
 			{
 				procedureId,
@@ -618,7 +622,8 @@ o-such-file.solution" });
 				moduleTypeFullName = "SunEyeVision.Tool.ImageBinarization.ImageBinarizationModule",
 				displayName = "二值A"
 			}), "moduleId");
-			Check(sourceId > 0u && binarizationId > 0u, "建两个工具模块 " + sourceId + "/" + binarizationId);
+			// 模块 ID 从 0 起（与原厂一致），0 合法，不能按 >0 断言。
+			Check(binarizationId == sourceId + 1u, "建两个工具模块 " + sourceId + "/" + binarizationId);
 			Check(backend.TryGetModuleProcessId(sourceId, out uint owner) && owner == procedureId,
 				"TryGetModuleProcessId=" + owner);
 			uint[] firstLayer = backend.GetFirstLayerModuleIds(procedureId);
@@ -1034,6 +1039,56 @@ o-such-file.solution" });
 	/// 走界面工具箱同一条命令建模块：只给 parentId/parentNodeType/moduleName，不给类型全名。
 	/// 用于区分「按模块名工厂链建」与「按类型全名建」两条路径。
 	/// </summary>
+	/// <summary>
+	/// 命名与 ID 规则回归（原厂实测 6.9–6.13）：
+	/// ① 模块 ID 方案级单池、从 0 起、取最小空闲；
+	/// ② 名称后缀按直接父容器内同类计数、从 1 起、取最小空闲；
+	/// ③ 流程 ID 在 10000 段、组 ID 在 21000 段；
+	/// ④ 组内计数独立，不受流程里已有同名节点影响。
+	/// </summary>
+	private static int RunNamingRules(PlatformClient client)
+	{
+		uint procedureId = ReadUInt(Send(client, "AddOneProcedure", new { procedureName = "命名规则验证" }), "procedureId");
+		Check(procedureId >= 10000u && procedureId <= 10999u, "流程 ID 落在 10000 段 procedureId=" + procedureId);
+
+		uint Add(string moduleName, uint parentId, uint parentType, out string displayName)
+		{
+			PlatformResponse response = client.Send("AddModule", new
+			{
+				parentId,
+				parentNodeType = parentType,
+				moduleName,
+				displayName = moduleName
+			});
+			Check(response.Error == 0, "AddModule(" + moduleName + ") error=" + response.Error + " " + response.Message);
+			displayName = response.Body.HasValue ? ReadString(response.Body.Value, "displayName") : null;
+			return response.Body.HasValue ? ReadUInt(response.Body.Value, "moduleId") : 0u;
+		}
+
+		uint first = Add("ImageSource", procedureId, 1u, out string firstDisplay);
+		uint second = Add("ImageSource", procedureId, 1u, out string secondDisplay);
+		Check(first + 1u == second, "模块 ID 递增 first=" + first + " second=" + second);
+		Check(firstDisplay == "ImageSource1", "首个图像源名称=" + firstDisplay);
+		Check(secondDisplay == "ImageSource2", "第二个图像源名称=" + secondDisplay);
+
+		// 删中间再建：ID 与名称都补空洞。
+		PlatformResponse deleted = client.Send("DeleteModule", new { moduleId = second });
+		Check(deleted.Error == 0, "删除模块 error=" + deleted.Error);
+		uint refilled = Add("ImageSource", procedureId, 1u, out string refillDisplay);
+		Check(refilled == second, "ID 补空洞 refilled=" + refilled + " 期望=" + second);
+		Check(refillDisplay == "ImageSource2", "名称补空洞=" + refillDisplay);
+
+		// 组：ID 落在 21000 段；组内计数独立。
+		uint groupId = Add("IMVSGroup", procedureId, 1u, out _);
+		Check(groupId >= 21000u && groupId <= 21999u, "组 ID 落在 21000 段 groupId=" + groupId);
+		Add("ImageSource", groupId, 20u, out string inGroupDisplay);
+		Check(inGroupDisplay == "ImageSource1", "组内首个图像源名称=" + inGroupDisplay);
+
+		Send(client, "DeleteProcedure", new { procedureId });
+		Console.WriteLine(_failed == 0 ? "ALL PASS" : "FAILED=" + _failed);
+		return _failed == 0 ? 0 : 2;
+	}
+
 	private static int RunAddModule(PlatformClient client, string moduleName)
 	{
 		if (string.IsNullOrWhiteSpace(moduleName))

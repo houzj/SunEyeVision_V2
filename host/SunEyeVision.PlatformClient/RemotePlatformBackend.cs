@@ -471,8 +471,9 @@ public sealed class RemotePlatformBackend : ISevPlatformHostBackend
 		{
 			return false;
 		}
+		// 0 是合法模块 ID（与原厂一致），成功与否只看应答是否带字段，不能按值判。
 		moduleId = ReadUInt(body, "moduleId");
-		return moduleId != 0u;
+		return body.TryGetProperty("moduleId", out _);
 	}
 
 	public bool TryGetContainerRelateModule(uint containerId, int relateModuleType, out uint relateModuleId, out string relateModuleName)
@@ -793,11 +794,11 @@ public sealed class RemotePlatformBackend : ISevPlatformHostBackend
 		List<(uint, uint)> list = new List<(uint, uint)>();
 		foreach (JsonElement item in items.EnumerateArray())
 		{
-			uint pre = item.TryGetProperty("preModuleId", out JsonElement p) && p.TryGetUInt32(out uint pm) ? pm : 0u;
-			uint next = item.TryGetProperty("nextModuleId", out JsonElement n) && n.TryGetUInt32(out uint nm) ? nm : 0u;
-			if (pre != 0u && next != 0u)
+			// 0 是合法模块 ID，字段存在即计入（不再按值过滤）。
+			if (item.TryGetProperty("preModuleId", out JsonElement p) && p.TryGetUInt32(out uint pm)
+				&& item.TryGetProperty("nextModuleId", out JsonElement n) && n.TryGetUInt32(out uint nm))
 			{
-				list.Add((pre, next));
+				list.Add((pm, nm));
 			}
 		}
 		return list;

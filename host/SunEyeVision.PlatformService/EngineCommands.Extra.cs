@@ -83,7 +83,9 @@ internal static partial class EngineCommands
 				{
 					return Error(PlatformCommand.ParamInvalid, "procedures 中存在空 procedureName");
 				}
-				uint id = EngineHost.NextModuleId();
+				// 流程 ID 走 10000 段（原厂实机 pId=10001/10002）；用模块池会拿到 0，
+				// 而协议里 0 表示"未设置"，后续按该 ID 调命令会被判为空。
+				uint id = SevSolution.NextProcedureId();
 				ImvsSdkDefine.IMVS_PROCESS_INFO info = new ImvsSdkDefine.IMVS_PROCESS_INFO
 				{
 					nProcID = id,
@@ -185,7 +187,7 @@ internal static partial class EngineCommands
 				uint dstModuleId = element.TryGetProperty("dstModuleId", out JsonElement d) && d.TryGetUInt32(out uint dm) ? dm : 0u;
 				string srcPort = element.TryGetProperty("srcPortName", out JsonElement sp) ? sp.GetString() : null;
 				string dstPort = element.TryGetProperty("dstPortName", out JsonElement dp) ? dp.GetString() : null;
-				if (srcModuleId == 0u || dstModuleId == 0u || string.IsNullOrEmpty(srcPort) || string.IsNullOrEmpty(dstPort))
+				if (string.IsNullOrEmpty(srcPort) || string.IsNullOrEmpty(dstPort))
 				{
 					return Error(PlatformCommand.ParamInvalid, "connects 中存在缺项");
 				}
@@ -221,7 +223,8 @@ internal static partial class EngineCommands
 	private static PlatformResponse UnSubscribe(PlatformRequest request)
 	{
 		uint moduleId = ReadUInt(request.Body, "moduleId");
-		if (moduleId == 0u)
+		// 0 是合法模块 ID（原厂 ID 从 0 起），只拦「没传字段」。
+		if (!HasUInt(request.Body, "moduleId"))
 		{
 			return Error(PlatformCommand.ParamInvalid, "moduleId 不能为空");
 		}
@@ -245,7 +248,7 @@ internal static partial class EngineCommands
 	private static PlatformResponse SetMultiModuUiParam(PlatformRequest request)
 	{
 		uint moduleId = ReadUInt(request.Body, "moduleId");
-		if (moduleId == 0u || !request.Body.HasValue
+		if (!request.Body.HasValue
 			|| !request.Body.Value.TryGetProperty("items", out JsonElement items)
 			|| items.ValueKind != JsonValueKind.Array)
 		{
@@ -478,10 +481,6 @@ internal static partial class EngineCommands
 	private static PlatformResponse GetFirstLayerModule(PlatformRequest request)
 	{
 		uint objectId = ReadUInt(request.Body, "objectId");
-		if (objectId == 0u)
-		{
-			return Error(PlatformCommand.ParamInvalid, "objectId 不能为空");
-		}
 		try
 		{
 			EngineHost.Initialize();
@@ -526,7 +525,7 @@ internal static partial class EngineCommands
 	{
 		uint moduleId = ReadUInt(request.Body, "moduleId");
 		uint ioClass = ReadUInt(request.Body, "ioClass");
-		if (moduleId == 0u || (ioClass != 1u && ioClass != 2u))
+		if ((ioClass != 1u && ioClass != 2u))
 		{
 			return Error(PlatformCommand.ParamInvalid, "moduleId 与 ioClass(1输入/2输出) 不能为空");
 		}
@@ -911,7 +910,7 @@ internal static partial class EngineCommands
 	{
 		uint subModuleId = ReadUInt(request.Body, "subModuleId");
 		string subInput = ReadString(request.Body, "subInput");
-		if (subModuleId == 0u || string.IsNullOrWhiteSpace(subInput))
+		if (string.IsNullOrWhiteSpace(subInput))
 		{
 			return Error(PlatformCommand.ParamInvalid, "subModuleId 与 subInput 不能为空");
 		}
@@ -1020,7 +1019,7 @@ internal static partial class EngineCommands
 		string paramName = ReadString(request.Body, "paramName");
 		string data = ReadString(request.Body, "data");
 		bool globalVar = ReadBool(request.Body, "globalVar") ?? false;
-		if (moduleId == 0u || string.IsNullOrWhiteSpace(paramName) || string.IsNullOrEmpty(data))
+		if (string.IsNullOrWhiteSpace(paramName) || string.IsNullOrEmpty(data))
 		{
 			return Error(PlatformCommand.ParamInvalid, "moduleId / paramName / data 不能为空");
 		}
@@ -1050,7 +1049,7 @@ internal static partial class EngineCommands
 		uint moduleId = ReadUInt(request.Body, "moduleId");
 		string paramName = ReadString(request.Body, "paramName");
 		bool globalVar = ReadBool(request.Body, "globalVar") ?? false;
-		if (moduleId == 0u || string.IsNullOrWhiteSpace(paramName))
+		if (string.IsNullOrWhiteSpace(paramName))
 		{
 			return Error(PlatformCommand.ParamInvalid, "moduleId / paramName 不能为空");
 		}
@@ -1079,10 +1078,6 @@ internal static partial class EngineCommands
 	{
 		uint moduleId = ReadUInt(request.Body, "moduleId");
 		bool globalVar = ReadBool(request.Body, "globalVar") ?? false;
-		if (moduleId == 0u)
-		{
-			return Error(PlatformCommand.ParamInvalid, "moduleId 不能为空");
-		}
 		try
 		{
 			EngineHost.Initialize();
@@ -1139,10 +1134,6 @@ internal static partial class EngineCommands
 	{
 		uint preModuleId = ReadUInt(request.Body, "preModuleId");
 		uint nextModuleId = ReadUInt(request.Body, "nextModuleId");
-		if (preModuleId == 0u || nextModuleId == 0u)
-		{
-			return Error(PlatformCommand.ParamInvalid, "preModuleId 与 nextModuleId 不能为空");
-		}
 		try
 		{
 			EngineHost.Initialize();
@@ -1216,10 +1207,6 @@ internal static partial class EngineCommands
 	{
 		uint moduleId = ReadUInt(request.Body, "moduleId");
 		string ioName = ReadString(request.Body, "ioName");
-		if (moduleId == 0u)
-		{
-			return Error(PlatformCommand.ParamInvalid, "moduleId 不能为空");
-		}
 		try
 		{
 			EngineHost.Initialize();

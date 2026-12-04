@@ -135,6 +135,22 @@ code{background:#f2f2f2;padding:1px 4px;border-radius:3px;font-size:13px}
 <tr><td>加载期间禁止入栈</td><td><code>IUnRedoService.SetIsLaziLoading</code></td><td>同</td><td class="ok">一致</td></tr>
 </table>
 
+<h3>L9 资源与缓存生命周期（横切）</h3>
+<p class="note">
+内存/缓存不是独立链路，而是贯穿 L1（加载缓存）、L3（模块释放）、L5（UI 参数缓存）、L6（结果缓存）的横切层。
+原厂把「结果缓存」放在服务端，客户端只拿快照；托管侧只保留回调环形缓冲。
+</p>
+<table>
+<tr><th>子项</th><th>原厂（证据）</th><th>我方</th><th>判定</th><th>提交</th></tr>
+<tr><td>回调环形缓冲</td><td><code>maxCallBackStoreLen=10000</code>、<code>callbackReceiveStore/SendStore</code>（<code>VmSolution.cs:1238-1240</code>）</td><td><code>SevSolution</code> 同名同值</td><td class="ok">一致</td><td>—</td></tr>
+<tr><td><b>结果缓存归属</b></td><td>服务端 <code>mVmInterfaceManager.SetModuleResultBuffer/GetModuleResultBuffer</code></td><td><code>SevModuleResultCache</code> 在客户端进程内</td><td class="bad">偏差（远程模式应只取服务端快照）</td><td>—</td></tr>
+<tr><td>结果缓存开关/数量</td><td>随方案保存</td><td><code>ModuleResultBufferNum/Enable</code> 在平台状态，未进方案</td><td class="bad">未实现（见 G4）</td><td>—</td></tr>
+<tr><td>图像/区域句柄释放</td><td>模块 <code>Dispose</code>/<code>InnerDispose</code> 内释放</td><td>同名结构存在，工具内 <code>HImage/HRegion</code> 释放需逐工具核对</td><td class="warn">待核对</td><td>—</td></tr>
+<tr><td>UI 参数缓存</td><td>随模块懒加载，切方案失效</td><td>加载前后 <code>ResetLazyBuilder</code></td><td class="ok">一致</td><td>cf2e808e3 前后</td></tr>
+<tr><td>大块二进制通道</td><td><code>IMVS_GetBinaryDataLen</code> + 分块取</td><td>明确不支持（返回 0xE0000007）</td><td class="bad">未实现</td><td>—</td></tr>
+<tr><td>撤销历史内存</td><td><code>IUnRedoService</code> 按操作类型限深</td><td>同名迁移</td><td class="warn">待核对</td><td>—</td></tr>
+</table>
+
 <h2>3 待修缺口（按链路）</h2>
 <table>
 <tr><th>#</th><th>缺口</th><th>链路</th><th>影响</th><th>状态</th></tr>
@@ -145,6 +161,8 @@ code{background:#f2f2f2;padding:1px 4px;border-radius:3px;font-size:13px}
 <tr><td>G5</td><td>执行状态上报缺失</td><td>L6</td><td>运行中状态/单步/连续状态无来源</td><td>未做</td></tr>
 <tr><td>G6</td><td>客户端 <code>ConnectionEdges</code> 本地副本</td><td>L4</td><td>与 <code>RelateIO</code> 两套真相</td><td>未做</td></tr>
 <tr><td>G7</td><td>启动参数加载分支未触发</td><td>L1</td><td>带方案启动不加载</td><td>未定位</td></tr>
+<tr><td>G8</td><td>结果缓存放在客户端进程</td><td>L9/L6</td><td>远程模式下结果有两份、易与 executeCount 串扰</td><td>未做</td></tr>
+<tr><td>G9</td><td>大块二进制通道缺失</td><td>L9</td><td>大图像/点云参数无法分块传输</td><td>未做</td></tr>
 </table>
 
 <h2>4 已修记录（按时间倒序）</h2>

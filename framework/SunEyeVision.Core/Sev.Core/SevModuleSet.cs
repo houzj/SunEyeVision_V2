@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.IO;
@@ -97,12 +97,13 @@ public abstract class SevModuleSet : SevModule, ISevModuleSet, ISevFrameBase, IP
 			{
 				lock (syncObject)
 				{
-					if (modules_IsLoaded)
-					{
-						return _Modules;
-					}
-					Ioc.Get<IUnRedoService>()?.SetIsLaziLoading(isLaziLoading: true);
-					LoadModules();
+				if (modules_IsLoaded)
+				{
+					return _Modules;
+				}
+				SunEyeVision.Log.LogHelper.Info($"[加载还原] Modules 懒加载 type={GetType().Name} id={ID}");
+				Ioc.Get<IUnRedoService>()?.SetIsLaziLoading(isLaziLoading: true);
+				LoadModules();
 				}
 				LoadConnections(_Modules);
 				foreach (SevModule module in _Modules)
@@ -672,6 +673,12 @@ public abstract class SevModuleSet : SevModule, ISevModuleSet, ISevFrameBase, IP
 			module = sevModule;
 		}
 		Modules = new SevModuleCollection<SevModule>(list);
+		// 新建的模块只进了集合、没设 Parent：删除时按 Parent 摘节点会摘不掉，
+		// 导致该名称的序号仍被占用（表现为删了再建，序号继续往上走）。
+		if (module.Parent == null)
+		{
+			module.PreAddModuleTo(this);
+		}
 		return module;
 	}
 
@@ -697,6 +704,7 @@ public abstract class SevModuleSet : SevModule, ISevModuleSet, ISevFrameBase, IP
 			}
 			else
 			{
+				// 模块包根目录与原厂一致：<CurrentPath>\Module(sp)d（工具箱也扫这里，单一来源）。
 				DirectoryInfo directoryInfo = new DirectoryInfo(CurrentPathHelper.Instance.GetCurrentPath() + "\\Module(sp)\\x64");
 				DirectoryInfo[] directories = directoryInfo.GetDirectories();
 				foreach (DirectoryInfo directoryInfo2 in directories)

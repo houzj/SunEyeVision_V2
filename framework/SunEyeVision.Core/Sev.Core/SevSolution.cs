@@ -4,6 +4,7 @@ using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
+using System.Reflection;
 using System.Linq;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
@@ -26,7 +27,7 @@ using SunEyeVision.Controls.Interface;
 
 namespace SunEyeVision.Core;
 
-public class SevSolution : SevModuleSet, ISevSolution, IChildren, IZoomIndex, ISevRun
+public class SevSolution : SevModuleSet, ISevSolution, IChildren, IZoomIndex, ISevRun, ISevEngineGraph
 {
 	public enum ContinuousRunStatus
 	{
@@ -124,6 +125,121 @@ public class SevSolution : SevModuleSet, ISevSolution, IChildren, IZoomIndex, IS
 	/// 所有生成的模块，包含流程和组模块
 	/// </summary>
 	internal ConcurrentDictionary<uint, SevModule> AllModules = new ConcurrentDictionary<uint, SevModule>();
+
+	private static readonly object ModuleIdLock = new object();
+
+	/// <summary>
+	/// 原厂 ID 段（<c>ImvsSdkDefine</c> 常量）：流程 10000–10999、普通 Group 21000–21999、
+	/// 普通模块独立池。分段依据见 acceptance/原厂ID与命名体系完整取证 6.9–6.13：
+	/// 实机流程 <c>pId=10001</c>、组 <c>id=21000</c>、模块 <c>id=0..9</c> 为方案级单池且删除后补洞。
+	/// </summary>
+	/// <summary>
+	/// 普通模块 ID 起点：与原厂一致从 0 起（原厂实测首个模块 id=0，且托管层对 ID 不做
+	/// 「== 0 即未提供」的判空，查不到对象才报「模块不存在」）。
+	/// </summary>
+	private const uint MODULE_ID_MIN = 0u;
+
+	private const uint MODULE_ID_MAX = 9999u;
+
+	private const uint PROCEDURE_ID_MIN = 10000u;
+
+	private const uint PROCEDURE_ID_MAX = 10999u;
+
+	private const uint GROUP_ID_MIN = 21000u;
+
+	private const uint GROUP_ID_MAX = 21999u;
+
+	/// <summary>
+	/// 分配新的普通模块 ID（原厂由服务端统一分配，客户端只接收 <c>nNodeID</c>）。
+	///
+	/// 原厂行为（实机取证 6.9–6.13）：模块 ID 是**方案级单池**，从 0 起，跨流程/跨组连续，
+	/// 且**取最小空闲槽位**——删除后 ID 立刻被复用（实测 <c>CLOSE id=3</c> 后新建得到 <c>id=3</c>）。
+	/// 因此这里不用递增计数器，改为扫已用集合找最小空位。
+	/// </summary>
+	internal static uint NextModuleId()
+	{
+		lock (ModuleIdLock)
+		{
+			return AllocateFreeId(MODULE_ID_MIN, MODULE_ID_MAX);
+		}
+	}
+
+	/// <summary>分配流程 ID：原厂流程固定在 10000–10999 段（实机 <c>pId=10001</c>）。</summary>
+	public static uint NextProcedureId()
+	{
+		lock (ModuleIdLock)
+		{
+			return AllocateFreeId(PROCEDURE_ID_MIN, PROCEDURE_ID_MAX);
+		}
+	}
+
+	/// <summary>分配普通 Group ID：原厂 Group 固定在 21000–21999 段（实机 <c>id=21000</c>）。</summary>
+	public static uint NextGroupId()
+	{
+		lock (ModuleIdLock)
+		{
+			return AllocateFreeId(GROUP_ID_MIN, GROUP_ID_MAX);
+		}
+	}
+
+	/// <summary>
+	/// 在指定区间内取最小未占用 ID（原厂「补空洞」语义）。区间耗尽时抛异常——
+	/// 不静默回绕，避免与既有节点撞号（rule-015 报错优先）。
+	/// </summary>
+	private static uint AllocateFreeId(uint min, uint max)
+	{
+		ConcurrentDictionary<uint, SevModule> map = Instance?.AllModules;
+		for (uint id = min; id <= max; id++)
+		{
+			if (map == null || !map.ContainsKey(id))
+			{
+				return id;
+			}
+		}
+		throw new InvalidOperationException(
+			$"模块 ID 区间 [{min}, {max}] 已用尽，无法分配新节点。请检查是否异常创建了大量节点。");
+	}
+
+	/// <summary>
+	/// 在 <paramref name="parent"/> 的直接子模块里，按「基础名 + 序号」取最小未占用序号（从 1 起）。
+	///
+	/// 原厂行为（实机取证 6.9–6.13）：名称后缀**只看直接父容器内同类节点**，与外部流程无关；
+	/// 也取最小空闲，删除后序号被复用（实测删「图像源3」后新建仍是「图像源3」）。
+	/// 客户端只传基础名（<c>display=[图像源]</c>），序号由服务端生成——本方法即对应的服务端侧逻辑。
+	/// </summary>
+	public static string NextNameIn(SevModuleSet parent, string baseName)
+	{
+		if (string.IsNullOrEmpty(baseName))
+		{
+			return baseName;
+		}
+		HashSet<int> used = new HashSet<int>();
+		if (parent != null)
+		{
+			foreach (SevModule child in parent.Modules)
+			{
+				string name = child?.Name;
+				if (string.IsNullOrEmpty(name)
+					|| !name.StartsWith(baseName, StringComparison.Ordinal)
+					|| name.Length == baseName.Length)
+				{
+					continue;
+				}
+				if (int.TryParse(name.AsSpan(baseName.Length), out int index) && index > 0)
+				{
+					used.Add(index);
+				}
+			}
+		}
+		for (int n = 1; n < 10000; n++)
+		{
+			if (!used.Contains(n))
+			{
+				return baseName + n;
+			}
+		}
+		throw new InvalidOperationException($"名称「{baseName}」的序号已用尽，无法生成新名称。");
+	}
 
 	public static SevIO ExternIO;
 
@@ -287,6 +403,76 @@ public class SevSolution : SevModuleSet, ISevSolution, IChildren, IZoomIndex, IS
 			instance.IsModified = false;
 		}
 	}
+
+	#region ISevEngineGraph —— 引擎侧访问契约（显式实现，不改变原公开面）
+
+	SevModule ISevEngineGraph.FindModule(uint moduleId)
+	{
+		return AllModules != null && AllModules.TryGetValue(moduleId, out SevModule module) ? module : null;
+	}
+
+	IReadOnlyList<SevModule> ISevEngineGraph.EnumerateModules()
+	{
+		return AllModules == null ? Array.Empty<SevModule>() : new List<SevModule>(AllModules.Values);
+	}
+
+	int ISevEngineGraph.ModuleCount => AllModules?.Count ?? 0;
+
+	IEnumerable<SevModule> ISevEngineGraph.RootModules => Modules;
+
+	string ISevEngineGraph.SolutionPath => this.SolutionPath;
+
+	bool ISevEngineGraph.IsModified => this.IsModified;
+
+	void ISevEngineGraph.MarkModified() => MarkModified();
+
+	void ISevEngineGraph.ClearModified() => ClearModified();
+
+	uint ISevEngineGraph.AllocateModuleId() => NextModuleId();
+
+	void ISevEngineGraph.NotifyProcedureImported(SevProcedure procedure, int errorCode) => NotifyProcedureImported(procedure, errorCode);
+
+	void ISevEngineGraph.NotifyGroupImported(SevModule group, int errorCode) => NotifyGroupImported(group, errorCode);
+
+	int ISevEngineGraph.MaxModuleCount => MaxModuleCount;
+
+	uint ISevEngineGraph.AutoSaveSolState
+	{
+		get => this.AutoSaveSolState;
+		set => this.AutoSaveSolState = value;
+	}
+
+	bool ISevEngineGraph.ProcedureReentrantEnable
+	{
+		get => this.ProcedureReentrantEnable;
+		set => this.ProcedureReentrantEnable = value;
+	}
+
+	uint ISevEngineGraph.ProcedureReentrantNum
+	{
+		get => this.ProcedureReentrantNum;
+		set => this.ProcedureReentrantNum = value;
+	}
+
+	bool ISevEngineGraph.ModuleResultBufferEnable
+	{
+		get => this.ModuleResultBufferEnable;
+		set => this.ModuleResultBufferEnable = value;
+	}
+
+	uint ISevEngineGraph.ModuleResultBufferNum
+	{
+		get => this.ModuleResultBufferNum;
+		set => this.ModuleResultBufferNum = value;
+	}
+
+	ImvsSdkDefine.IMVS_PROCEDURE_RUN_POLICY ISevEngineGraph.ProcedureRunPolicy
+	{
+		get => this.ProcedureRunPolicy;
+		set => this.ProcedureRunPolicy = value;
+	}
+
+	#endregion
 
 	/// <summary>
 	/// 全流程百分比
@@ -460,12 +646,14 @@ public class SevSolution : SevModuleSet, ISevSolution, IChildren, IZoomIndex, IS
 		}
 	}
 
+	/// <summary>当前方案密码（平台 seam 读取方案信息用，不对界面公开）。</summary>
+	internal string PlatformPassword => SolutionPassword;
+
 	/// <summary>
 	/// 当前方案路径是否包含密码
 	/// </summary>
 	public bool IsHasPassword
-	{
-		get
+	{		get
 		{
 			if (!string.IsNullOrEmpty(SolutionPassword))
 			{
@@ -1227,6 +1415,8 @@ public class SevSolution : SevModuleSet, ISevSolution, IChildren, IZoomIndex, IS
 		});
 		RestoreDefaultDisplay?.Invoke(SolObj, new ObjectEventArgs());
 		instance.AllModules = new ConcurrentDictionary<uint, SevModule>();
+		// 方案切换：结果缓存与分发队列必须一起清空，否则上一个方案的历史结果会串到新方案。
+		SevModuleResultCache.ClearAll();
 		instance.ModuleFilePassword = null;
 		instance.ModuleFilePath = null;
 		instance.gloalScriptContinusRunEnable = false;
@@ -1238,10 +1428,8 @@ public class SevSolution : SevModuleSet, ISevSolution, IChildren, IZoomIndex, IS
 	{
 		// 平台查询 → 本地对象图：原厂由原生服务端回答，本产品直接读对象图。
 		// 后端只读扁平索引（不做懒加载），避免 LoadModules 与查树互递归。
-		if (SevPlatformHostBackend.Current == null)
-		{
-			SevPlatformHostBackend.Current = new SevCorePlatformBackend();
-		}
+		// 原厂口径：引擎只在服务端，客户端与对象模型层都不注册后端。
+		// 后端由宿主（远程客户端）或服务端（引擎本身）各自注册；未注册时平台调用会明确报错，不静默兜底。
 		_failReflashFlag = true;
 		_failFlagObject = new object();
 		SolObj = new object();
@@ -1569,9 +1757,10 @@ public class SevSolution : SevModuleSet, ISevSolution, IChildren, IZoomIndex, IS
 		SolutionPassword = "";
 		ServerSDKManager.serverSDKManager.mSolutionManager.CloseSolution();
 		Instance = new SevSolution();
-		// 走 CreateProcedure：先生成流程信息（含显示名），再在本地建 SevProcedure，
-		// 避免直接 new SevProcedure(this) 导致 FullPath/Name 为空，显示装饰器查不到节点。
-		((ISevSolution)Instance).CreateProcedure();
+		// 原厂路径：CreatNewProcedure → new SevProcedure(this) → CreateToModuleSet
+		// → SyncAddOneModule（服务端分配 id 并回填显示名，默认流程自动编号为「流程1」）。
+		// 此前改用 CreateProcedure() 走本地创建，绕过了服务端，流程既没有服务端 id、也不会编号。
+		Instance.CreatNewProcedure();
 	}
 
 	bool ISevSolution.CheckBeforeRun(ref string message)
@@ -1675,11 +1864,24 @@ public class SevSolution : SevModuleSet, ISevSolution, IChildren, IZoomIndex, IS
 			ImvsSdkDefine.IMVS_MODULE_INFO proInfo = ServerSDKManager.serverSDKManager.mCollectionManager.ImportIndependentGroup(100000u, path, password, 0u);
 			string str = "IMVSGroup";
 			proInfo.strModuleName = SunEyeVision.Util.StringUtil.UTF8GetFixLenBytes(str, 64);
-			IMVSGroup iMVSGroup = SevModuleSet.CreatModuleByInfo(proInfo) as IMVSGroup;
+			// 单进程：导入已在进程内按 proInfo.nNodeID 就地建好节点（原厂由服务端建、客户端再建一份本地副本），
+			// 存在则直接复用，避免同一 ID 出现两个实例、参数丢失。
+			IMVSGroup iMVSGroup = null;
+			if (Instance != null && Instance.AllModules.TryGetValue(proInfo.nNodeID, out SevModule created))
+			{
+				iMVSGroup = created as IMVSGroup;
+			}
+			if (iMVSGroup == null)
+			{
+				iMVSGroup = SevModuleSet.CreatModuleByInfo(proInfo) as IMVSGroup;
+			}
 			iMVSGroup.Parent = VirtualPro;
 			iMVSGroup.ModuleFilePath = path;
 			iMVSGroup.ModuleFilePassword = password;
-			VirtualPro.Modules.Add(iMVSGroup);
+			if (!VirtualPro.Modules.Contains(iMVSGroup))
+			{
+				VirtualPro.Modules.Add(iMVSGroup);
+			}
 			return iMVSGroup;
 		}
 		catch (Exception ex)
@@ -1868,6 +2070,9 @@ public class SevSolution : SevModuleSet, ISevSolution, IChildren, IZoomIndex, IS
 			{
 				LogHelper.Info("Import group path: " + text);
 				instance.importGroupModuleSet = moduleSet;
+				// 先置等待标志再发起导入：本产品导入在进程内同步完成并立刻回调，
+				// 若在调用之后才清零，会把刚置上的完成标志冲掉，导致 Wait 永远等不到。
+				mbImportGroupEndFlag = false;
 				if (moduleSet is IMVSGroup)
 				{
 					ServerSDKManager.serverSDKManager.mCollectionManager.ImportGroup(sevModuleSet.Root.ID, sevModuleSet.ID, text, strPassword ?? "", nIdAllocateWay);
@@ -1876,7 +2081,6 @@ public class SevSolution : SevModuleSet, ISevSolution, IChildren, IZoomIndex, IS
 				{
 					ServerSDKManager.serverSDKManager.mCollectionManager.ImportGroup(sevModuleSet.ID, 0u, text, strPassword ?? "", nIdAllocateWay);
 				}
-				mbImportGroupEndFlag = false;
 				SyncWaitor.Wait(ref mbImportGroupEndFlag);
 				instance.importGroupModuleSet = null;
 				if (instance.importedGroupModule != null)
@@ -2399,17 +2603,16 @@ public class SevSolution : SevModuleSet, ISevSolution, IChildren, IZoomIndex, IS
 	/// <returns></returns>
 	public static SevCoreException GetSevException(Exception ex)
 	{
-		SevCoreException result = null;
-		while (ex != null)
+		for (Exception current = ex; current != null; current = current.InnerException)
 		{
-			if (ex is SevCoreException)
+			if (current is SevCoreException sevCoreException)
 			{
-				result = (SevCoreException)ex;
-				break;
+				return sevCoreException;
 			}
-			ex = ex.InnerException;
 		}
-		return result;
+		// 原实现找不到 SevCoreException 时返回 null，`throw null` 会变成 NullReferenceException，
+		// 把真实异常（例如未实现的原生入口）掩盖成“空引用”。这里改为保留原始异常。
+		return new SevCoreException(ex ?? new Exception("未知错误"));
 	}
 
 	/// <summary>
@@ -2419,10 +2622,10 @@ public class SevSolution : SevModuleSet, ISevSolution, IChildren, IZoomIndex, IS
 	{
 		TempSevSolution.Init();
 		Instance = new SevSolution();
-		// 原厂由服务端建立首个流程并回传；本产品单进程，直接在本地对象图创建，主界面才有流程与画布。
-		// 走 CreateProcedure：先生成流程信息（含显示名），再在本地建 SevProcedure，
-		// 避免直接 new SevProcedure(this) 导致 FullPath/Name 为空，显示装饰器查不到节点。
-		((ISevSolution)Instance).CreateProcedure();
+		// 原厂路径：SyncAddOneProcess → 服务端建立首个流程并回填 id/显示名（默认编号「流程1」）。
+		// 此前改用 CreateProcedure 在本地创建，绕过了服务端，流程没有服务端身份。
+		ServerSDKManager.serverSDKManager.mProcessManager.SyncAddOneProcess(
+			AppLocalizationService.GetLang("Lang_Process"));
 	}
 
 	/// <summary>
@@ -2993,13 +3196,25 @@ public class SevSolution : SevModuleSet, ISevSolution, IChildren, IZoomIndex, IS
 	/// 导入方案
 	/// </summary>
 	[Obsolete("CH: 弃用,推荐(Load(string path, string password = null)) | EN: Obsolete,recommend(Load(string path, string password = null))", false)]
+
+
 	public static void Import(string path, string password)
 	{
 		TempSevSolution.Init();
 		bool isReportSilent = !(Ioc.Get<IUnRedoService>()?.IsInUnRedo() ?? false);
 		try
 		{
-			ServerSDKManager.serverSDKManager.mSolutionManager.SyncLoadSolution(path, password ?? "", isReportSilent);
+			// 原厂 SyncLoadSolution（发命令后 SyncWaitor 自旋等上报）只适用于无 UI 的 SDK 场景。
+			// 宿主里有 UI：自旋的线程等不到「必须由 UI 线程处理」的上报，会与 UI 线程互等（窗口未响应）。
+			// 因此宿主走非阻塞 LoadSolution，加载收尾由上报（19/1/769/20 或进程内后端上报）驱动。
+			if (CSevObjectBase.GetIsSDKMode())
+			{
+				ServerSDKManager.serverSDKManager.mSolutionManager.SyncLoadSolution(path, password ?? "", isReportSilent);
+			}
+			else
+			{
+				ServerSDKManager.serverSDKManager.mSolutionManager.LoadSolution(path, password ?? "");
+			}
 		}
 		catch (SevCoreException ex)
 		{
@@ -3017,6 +3232,8 @@ public class SevSolution : SevModuleSet, ISevSolution, IChildren, IZoomIndex, IS
 			throw ex2;
 		}
 	}
+
+
 
 	[Obsolete("CH: 弃用,推荐(Load(string path, string password = null))| EN: Obsolete,recommend(Load(string path, string password = null))", false)]
 	public static void Import(string path)
@@ -3180,8 +3397,10 @@ public class SevSolution : SevModuleSet, ISevSolution, IChildren, IZoomIndex, IS
 						flag4 = true;
 					}
 				}
-				ServerSDKManager.serverSDKManager.mCollectionManager.ImportProcess(strPath, "", isFromCopy ? 2u : (flag ? 1u : 0u), nIdAllocateWay);
+				// 先置等待标志再发起导入：本产品导入在进程内同步完成并立刻回调，
+				// 若在调用之后才清零，会把刚置上的完成标志冲掉，导致 Wait 永远等不到。
 				mbImportProcedureEndFlag = false;
+				ServerSDKManager.serverSDKManager.mCollectionManager.ImportProcess(strPath, "", isFromCopy ? 2u : (flag ? 1u : 0u), nIdAllocateWay);
 				if (calibData != null)
 				{
 					instance.importCalibData = calibData;
@@ -3309,6 +3528,253 @@ public class SevSolution : SevModuleSet, ISevSolution, IChildren, IZoomIndex, IS
 		{
 			throw GetSevException(ex);
 		}
+	}
+
+	/// <summary>
+	/// 按工具类型全名建模块（服务端动作）。原厂按 <c>Module(sp)</c> 目录名加载模块 DLL，
+	/// 本产品工具以程序集类型标识（与 ToolBoxItemData 创建节点同一条路径），故需类型全名。
+	/// </summary>
+	public SevModule CreateModuleByType(uint parentId, string typeFullName, ImvsSdkDefine.IMVS_MODULE_INFO info)
+	{
+		if (string.IsNullOrWhiteSpace(typeFullName))
+		{
+			return null;
+		}
+		SevModuleSet parent;
+		if (parentId == 0u)
+		{
+			parent = this;
+		}
+		else if (AllModules.TryGetValue(parentId, out SevModule existing) && existing is SevModuleSet set)
+		{
+			parent = set;
+		}
+		else
+		{
+			return null;
+		}
+		info.nProcessID = parent.ID;
+		// 工具程序集不在 Librarys.Config 的类型表里（该表只列框架程序集），
+		// 按“程序集全名 + 类型全名”从基准目录直接加载；找不到就返回 null，不做静默回退。
+		Type type = ResolveType(typeFullName);
+		if (type == null)
+		{
+			// 模块包没被加载过（例如按类型全名直接建模块，未走 CreateModuleToolRe）。
+			// 按原厂发布契约用模块名（= 目录名）加载 <模块名>Cs.dll，再解析一次。
+			string moduleName = SunEyeVision.PlatformSDKCS.StringUtil.UTF8GetString(info.strModuleName);
+			if (!string.IsNullOrEmpty(moduleName))
+			{
+				LoadModuleDLL(moduleName);
+				type = ResolveType(typeFullName);
+			}
+		}
+		if (type == null)
+		{
+			throw new TypeLoadException("找不到工具类型：" + typeFullName);
+		}
+		// 工具模块按原厂契约是单参构造 (object proInfo)；此处仍先试 2 参再退回 1 参，
+		// 兼容尚未改成单参的旧工具包，不静默降级成基类空壳。
+		object instance;
+		try
+		{
+			instance = Activator.CreateInstance(type, new object[] { info, null });
+		}
+		catch (MissingMethodException)
+		{
+			instance = Activator.CreateInstance(type, new object[] { info });
+		}
+		if (instance is not SevModule module)
+		{
+			return null;
+		}
+		module.PreAddModuleTo(parent);
+		((IChildren)parent).Children.Add(module);
+		InitPorts(module);
+		return module;
+	}
+
+	/// <summary>
+	/// 解析工具类型：先查已加载程序集，再按类型全名推断程序集名从基准目录加载。
+	/// 只做“按名加载”，不做任何隐式替换。
+	/// </summary>
+	private static Type ResolveType(string typeFullName)
+	{
+		foreach (Assembly assembly in AppDomain.CurrentDomain.GetAssemblies())
+		{
+			Type found = assembly.GetType(typeFullName, throwOnError: false);
+			if (found != null)
+			{
+				return found;
+			}
+		}
+		int index = typeFullName.LastIndexOf('.');
+		if (index <= 0)
+		{
+			return null;
+		}
+		string assemblyName = typeFullName.Substring(0, index);
+		string path = Path.Combine(AppContext.BaseDirectory, assemblyName + ".dll");
+		if (!File.Exists(path))
+		{
+			return null;
+		}
+		return Assembly.LoadFrom(path).GetType(typeFullName, throwOnError: false);
+	}
+
+	/// <summary>
+	/// 建模块后补端口：端口由平台按模块声明的 Categorys/Input|Output 应答
+	/// （SevModule.cs:3415-3500 的 InitInputDynamicIO/InitOutputDynamicIO）。
+	/// 原厂服务端建模块时即完成这一步，本产品建模块走的工厂链没有触发，这里显式补。
+	/// </summary>
+	private static void InitPorts(SevModule module)
+	{
+		if (module == null)
+		{
+			return;
+		}
+		module.InitInputDynamicIO();
+		module.InitOutputDynamicIO();
+	}
+
+	/// <summary>
+	/// 按导出容器导入模块（服务端动作，对应原厂 ImportMultiModuleData）。
+	/// <paramref name="parentId"/> 为 0 时作为新流程挂到方案根；否则挂到该流程/组下。
+	/// 节点 ID 全部重新分配，避免与现有对象图冲突。
+	/// </summary>
+	public bool ImportModules(uint parentId, byte[] payload, out uint importedId, out string importedName)
+	{
+		importedId = 0u;
+		importedName = null;
+		SevModule parent = null;
+		if (parentId != 0u && (parent = GetModule(parentId)) == null)
+		{
+			return false;
+		}
+		if (!SevSolutionFileStore.ImportInto(parent, payload, out SevModule imported) || imported == null)
+		{
+			return false;
+		}
+		importedId = imported.ID;
+		importedName = imported.Name;
+		return true;
+	}
+
+	/// <summary>删除模块（服务端动作）：先从父集合摘除，再从对象图索引移除并释放。</summary>
+	public bool DeleteModule(uint id)
+	{
+		if (!AllModules.TryGetValue(id, out SevModule module) || module == null)
+		{
+			// 原厂 CTopoDataMgr::DeleteModule（.testdata/rea/moduleframe-pseudocode/
+			// 03024_18010ad10:61-69）对不存在的模块记一条
+			// "Delete module failed, not found, id=%d" 日志，随后仍返回 0：删除是幂等的。
+			SunEyeVision.Log.LogHelper.Error($"删除模块失败：模块不存在 id={id}");
+			return true;
+		}
+		// 先递归删除子节点：删流程/组时子模块若留在索引里会变成取不到父节点的幽灵节点。
+		if (module is SevModuleSet set)
+		{
+			uint[] childIds = new uint[set.Modules.Count];
+			for (int i = 0; i < set.Modules.Count; i++)
+			{
+				childIds[i] = set.Modules[i].ID;
+			}
+			foreach (uint childId in childIds)
+			{
+				DeleteModule(childId);
+			}
+		}
+		if (module.Parent is IChildren owner)
+		{
+			owner.Children.Remove(module);
+		}
+		AllModules.TryRemove(id, out SevModule _);
+		// 节点已从图里摘除；释放本身失败不能回滚删除（否则索引与集合不一致），
+		// 但要记日志暴露问题，不静默吞掉。
+		try
+		{
+			module.Dispose();
+		}
+		catch (Exception ex)
+		{
+			SunEyeVision.Log.LogHelper.Error("模块释放失败（节点已从对象图移除）：" + module.Name + " " + ex.Message);
+		}
+		MarkModified();
+		return true;
+	}
+
+	/// <summary>流程是否正在执行（删流程前判忙碌，对齐原厂 <c>0xE0000300</c>）。</summary>
+	public static bool IsProcedureRunning(uint processId)
+	{
+		return SevExecutionEngine.IsProcedureRunning(processId);
+	}
+
+	/// <summary>按 ID 取模块（服务端命令按 moduleId 定位节点）。</summary>
+	public SevModule GetModule(uint id)
+	{
+		// 原厂服务端对象图包含方案根对象（VmSolution.ID = GLOBAL_ID = 70000），
+		// 模块粘贴/添加后 VmModule.cs:2908/3815 会往根对象写 IsReady。
+		// 我方根对象没有进 AllModules，导致 SetMultiModuUiParam 按 70000 查不到而报对象不存在。
+		if (id == GLOBAL_ID)
+		{
+			return Instance;
+		}
+		return AllModules.TryGetValue(id, out SevModule module) ? module : null;
+	}
+
+	/// <summary>
+	/// 在指定流程/组下建模块（服务端动作：原厂由引擎按 <c>IMVS_MODULE_INFO</c> 在父节点下创建并分配 ID）。
+	/// 供进程外服务宿主使用；客户端界面仍走各自的内部工厂链。
+	/// <paramref name="parentId"/> 为 0 时挂到方案根。
+	/// </summary>
+	public SevModule CreateModule(uint parentId, ImvsSdkDefine.IMVS_MODULE_INFO info)
+	{
+		if (info.strDisplayName == null)
+		{
+			info.strDisplayName = new byte[256];
+		}
+		if (info.strModuleName == null)
+		{
+			info.strModuleName = new byte[64];
+		}
+		if (info.strModuleGUID == null)
+		{
+			info.strModuleGUID = new byte[256];
+		}
+		if (info.nReserved == null)
+		{
+			info.nReserved = new uint[4];
+		}
+		SevModuleSet parent;
+		if (parentId == 0u)
+		{
+			parent = this;
+		}
+		else if (AllModules.TryGetValue(parentId, out SevModule module) && module is SevModuleSet set)
+		{
+			parent = set;
+		}
+		else
+		{
+			return null;
+		}
+		info.nProcessID = parent.ID;
+		// 组必须由 IMVSGroup 承载（原厂 Group 是 SevModuleSet 派生，可容纳子模块）；
+		// 走普通工厂只会得到不可展开的普通节点，之后按组 ID 建子模块必然失败。
+		SevModule created = info.nModuleType == 20u
+			? new IMVSGroup(info)
+			: parent.AddModuleByInfo(info);
+		if (created != null && info.nModuleType == 20u)
+		{
+			created.PreAddModuleTo(parent);
+		}
+		// IMVSGroup 走 Init(ModelBase,uint,string) 重载，那条路径不登记 AllModules
+		// （原厂服务端创建时就已登记）。不补这一步，后续按组 ID 建子模块/写参数全部落空。
+		if (created != null)
+		{
+			AllModules.AddOrUpdate(created.ID, created, (uint _, SevModule _) => created);
+		}
+		InitPorts(created);
+		return created;
 	}
 
 	/// <summary>
@@ -3532,6 +3998,9 @@ public class SevSolution : SevModuleSet, ISevSolution, IChildren, IZoomIndex, IS
 	internal static void MSolutionManager_OnSolutionLoadBeginCallBack(ImvsSdkDefine.IMVS_SOLUTION_LOAD_BEGEIN_INFO solutionLoadBeginInfo)
 	{
 		isLoading = true;
+		// 方案切换前先失效模块缓存：否则界面在服务端加载完成前访问 Modules 会把「旧图/空图」
+		// 缓存住（modules_IsLoaded=true），加载完成后不再重新拉，画布永远是旧的。
+		instance?.ResetLazyBuilder();
 		OnSolutionLoadBeginCallBack?.Invoke(SolObj, new ObjectEventArgs
 		{
 			Param = "方案加载中"
@@ -3641,6 +4110,8 @@ public class SevSolution : SevModuleSet, ISevSolution, IChildren, IZoomIndex, IS
 			}
 		}
 		LogHelper.Info("加载方案后失败状态 ------end");
+		// 加载完成后再次失效：下一次访问 Modules 必然按服务端最新对象图重新拉取。
+		Instance?.ResetLazyBuilder();
 		OnSolutionLoadEndCallBack?.Invoke(SolObj, e);
 		OnSolutionLoadEndEvent?.Invoke(solutionLoadEndInfo);
 	}
@@ -3673,6 +4144,9 @@ public class SevSolution : SevModuleSet, ISevSolution, IChildren, IZoomIndex, IS
 	/// <summary>
 	/// 加载方案通知界面获取
 	/// </summary>
+
+
+
 	internal static void MSolutionManager_OnUIGlobalProcessObjectIDCallBack(ImvsSdkDefine.IMVS_GLOBAL_PROCESS_UI_OBJECT_INFO uiGlobalProcessObjectInfo)
 	{
 		LogHelper.Info("通知获取界面数据回调开始");
@@ -4683,6 +5157,54 @@ public class SevSolution : SevModuleSet, ISevSolution, IChildren, IZoomIndex, IS
 					Instance.importedGroupModule.NotifyReadyStateToParent();
 				}
 			}
+		}
+		mbImportGroupEndFlag = true;
+	}
+
+	/// <summary>
+	/// 进程内「流程导入完成」通知（原厂由服务端回推 <c>IMVS_IMPORT_PROCESS_END_INFO</c>）。
+	/// 节点已由导入实现建好，这里只设置结果、置等待标志并通知界面，不重复建节点；
+	/// 与 <see cref="MProcessManager_OnProcessImportEndCallBack"/> 的差别仅在于后者还要按 info 新建节点（原厂服务端负责那一步）。
+	/// </summary>
+	internal static void NotifyProcedureImported(SevProcedure procedure, int errorCode)
+	{
+		EndEventArgs e = new EndEventArgs
+		{
+			ClientType = 0u,
+			ErrorCode = errorCode
+		};
+		if (errorCode != 0)
+		{
+			e.BoxTitle = AppLocalizationService.GetLang("Lang_LoopAddErr");
+		}
+		OnProcessImportEndCallBack?.Invoke(SolObj, e);
+		if (Instance != null)
+		{
+			Instance.importedProcedure = procedure;
+			// 与原厂链路一致：全局模块来自当前方案，不从导入文件里带（文件导入只补流程自身内容）。
+			Instance.LoadGlobleModules(Instance.Modules);
+		}
+		mbImportProcedureEndFlag = true;
+	}
+
+	/// <summary>
+	/// 进程内「组导入完成」通知（原厂由服务端回推 <c>IMVS_IMPORT_GROUP_END_INFO</c>），语义同 <see cref="NotifyProcedureImported"/>。
+	/// </summary>
+	internal static void NotifyGroupImported(SevModule group, int errorCode)
+	{
+		EndEventArgs e = new EndEventArgs
+		{
+			ClientType = 0u,
+			ErrorCode = errorCode
+		};
+		if (errorCode != 0)
+		{
+			e.BoxTitle = AppLocalizationService.GetLang("Lang_GroupImportError");
+		}
+		OnGroupImportEndCallBack?.Invoke(SolObj, e);
+		if (Instance != null)
+		{
+			Instance.importedGroupModule = group;
 		}
 		mbImportGroupEndFlag = true;
 	}

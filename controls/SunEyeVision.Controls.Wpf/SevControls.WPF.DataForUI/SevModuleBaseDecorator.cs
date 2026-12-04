@@ -929,7 +929,8 @@ public class SevModuleBaseDecorator : DecoratorBase
 		{
 			SevMessageBox.Show(ex2.Message, MessageIcons.Error);
 			UILogManager.logCreate("错误", ex2.Message, ifLang: false);
-			LogHelper.Error(ex2.Message);
+			// 【诊断·临时】删除节点空引用定位：保留完整堆栈，取证后恢复为 ex2.Message
+			LogHelper.Error(ex2.ToString());
 			Ioc.Get<IUnRedoService>()?.DeleteLastOperation();
 		}
 		finally

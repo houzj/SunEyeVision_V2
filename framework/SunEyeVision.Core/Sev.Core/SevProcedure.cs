@@ -155,6 +155,18 @@ public class SevProcedure : SevModuleSet, ISevRun, ISevProcedure, ISevModuleSet,
 		}
 	}
 
+	/// <summary>
+	/// 流程执行等待时间（毫秒）。原厂界面 <c>TimeOutSet</c> 用 0~100000 的滑块编辑，
+	/// 标签资源键为 <c>Lang_ProcessTimeOutms</c>，默认 80（XAML StartValue）。
+	/// </summary>
+	public uint ProcessWaitTime { get; set; } = DefaultProcessWaitTime;
+
+	/// <summary>流程等待时间默认值（毫秒），取自原厂 TimeOutSet.xaml 的 StartValue。</summary>
+	public const uint DefaultProcessWaitTime = 80;
+
+	/// <summary>流程等待时间上限（毫秒），取自原厂 TimeOutSet.xaml 的 Maximum。</summary>
+	public const uint MaxProcessWaitTime = 100000;
+
 	public override uint ExecuteCount
 	{
 		get
@@ -315,6 +327,23 @@ public class SevProcedure : SevModuleSet, ISevRun, ISevProcedure, ISevModuleSet,
 		{
 			ServerSDKManager.serverSDKManager.mProcessManager.SetProcRunParam(ID, value ? 1u : 0u);
 			this.SetProperty(ref _IsProcessRunStop, value, "IsProcessRunStop");
+		}
+	}
+
+	/// <summary>
+	/// NG 停止标识的字段级读写（原厂 <c>IMVS_SetProcRunParam</c> 的落点）。
+	/// 与 <see cref="IsProcessRunStop"/> 的区别：属性 getter/setter 会回调 seam，
+	/// 而 seam 的实现又要读这个值，直接走属性会形成递归。这里只碰字段，不触发回调。
+	/// </summary>
+	internal bool StopOnNgValue
+	{
+		get { return _IsProcessRunStop; }
+		set
+		{
+			if (_IsProcessRunStop != value)
+			{
+				_IsProcessRunStop = value;
+			}
 		}
 	}
 
@@ -1347,7 +1376,25 @@ public class SevProcedure : SevModuleSet, ISevRun, ISevProcedure, ISevModuleSet,
 			}
 		}
 		LogHelper.Info("Delete Procedure:" + ID);
+
+		// 原厂 CModuleRstDispatcher::WaitProcedureFree：删除流程前等该流程的结果分发完成，
+		// 避免已投递的回调访问正在释放的模块对象（证据：ModuleFrame.dll s1-frame-rst.txt:4120）。
+		if (!SevResultDispatcher.WaitProcedureFree(ID, 3000))
+		{
+			LogHelper.Info($"流程 {ID} 的结果分发未在 3000ms 内完成，继续删除");
+		}
+
 		((ISevSolution)SevSolution.Instance).OnModuleActionChanged("DeleteProcedure", FullName, string.Empty);
+
+		// 结果缓存与图像共享内存按模块归属清理（图像槽生命周期 = 模块，原厂 BufferNodeNum 轮转同义）。
+		foreach (KeyValuePair<uint, SevModule> pair in SevSolution.Instance.AllModules)
+		{
+			if (ReferenceEquals(pair.Value.Root, this))
+			{
+				SevModuleResultCache.Clear(pair.Key);
+			}
+		}
+
 		RemoveFromAllModules();
 		Dictionary<uint, List<uint?>> nModuleIDList = new Dictionary<uint, List<uint?>>();
 		GetAllModulesIDFroVar(ref nModuleIDList);

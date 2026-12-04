@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>结果缓存子系统原厂取证 - 20261203</title>
+<style>
+body{font-family:Segoe UI,Microsoft YaHei,sans-serif;max-width:1180px;margin:24px auto;padding:0 20px;line-height:1.75;color:#222}
+h1{border-bottom:3px solid #0a6;padding-bottom:8px}
+h2{margin-top:34px;color:#064;border-left:5px solid #0a6;padding-left:10px}
+h3{margin-top:22px;color:#075}
+table{border-collapse:collapse;width:100%;margin:12px 0}
+th,td{border:1px solid #ccd;padding:7px 9px;text-align:left;vertical-align:top;font-size:14px}
+th{background:#eef7f3}
+code{background:#f4f6f8;padding:1px 5px;border-radius:3px;font-size:13px}
+pre{background:#1e1e1e;color:#dcdcdc;padding:12px;overflow-x:auto;font-size:12.5px;border-radius:4px}
+.tag{display:inline-block;padding:1px 7px;border-radius:3px;font-size:12px;color:#fff}
+.p{background:#2e8b57}.i{background:#c47f00}.u{background:#888}
+.note{background:#fff8e6;border-left:4px solid #e0a800;padding:10px 14px;margin:14px 0}
+</style>
+</head>
+<body>
+
+<h1>结果缓存子系统原厂取证（S1）</h1>
+<p>时间：2026-12-03 ｜ 目标：图像显示、当前/历史结果表、执行计数、端口值刷新这条链的<strong>服务端真实实现</strong>。<br>
+方法：对原厂安装目录各组件做符号枚举 + 定点反编译（Ghidra 12.1.4）。<strong>本文只记录证据，不含本方实现。</strong></p>
+
+<h2>1 结论先行：原厂是四层组件 + 共享内存协议</h2>
+<table>
+<tr><th>层</th><th>组件</th><th>职责（证据见后文）</th></tr>
+<tr><td>① 客户端托管</td><td><code>VisionMaster.exe</code> + 托管程序集</td><td>UI、对象图、命令发送、状态/结果回调消费</td></tr>
+<tr><td>② 平台 SDK</td><td><code>iMVS-6000PlatformSDK.dll</code>（228 个入口）</td><td>客户端到服务端的唯一通道</td></tr>
+<tr><td>③ 平台服务端</td><td><code>Server\PlatformManager.dll</code>（9.2 MB）</td><td>协议、流程管理、调度、<b>转发</b>模块执行与结果查询</td></tr>
+<tr><td>④ 模块框架</td><td><code>ModuleProxy\x64\ModuleFrame.dll</code>（2.9 MB）<br>+ <code>ModuleProxy.dll</code>（2.4 MB）<br>+ <code>mil.dll</code>（33.8 MB）</td><td><b>拓扑/执行/结果缓存/结果分发/全局变量绑定</b></td></tr>
+<tr><td>⑤ 数据通道</td><td>命名共享内存（<code>CShmFileMapping</code>）</td><td>结果与执行计数的跨进程交换</td></tr>
+</table>
+
+<div class="note">
+<b>关键事实</b>：结果缓存与模块执行<strong>不在 <code>PlatformManager.dll</code> 里</strong>。
+<code>FilterNodeManagerForSP::SPQueryModuleHistoryResultV44</code> 只是转发，反编译可见日志
+<code>VM_PROXY ret[%x]</code>，实际调用 <code>FUN_18063c0c0(param_1 + 0x7d510, ...)</code> 走代理。
+这解释了为什么在 PlatformManager 里遍寻不到结果存储。
+</div>
+
+<h2>2 各组件的接口清单（符号枚举，可复现）</h2>
+
+<h3>2.1 ModuleFrame.dll：执行与结果的真正实现</h3>
+<table>
+<tr><th>类</th><th>方法数</th><th>方法（节选）</th></tr>
+<tr><td><code>CModuleRstCache</code></td><td>11</td><td><code>AddModuleRstCache</code>、<code>QueryModuleHistoryResult</code>、<code>QueryModuleHistoryResultEx</code>、<code>ClearModuleHistoryResult</code>、<code>SetModuleHistroyRstLimt</code>、<code>GeneratePBResult</code>、<code>ToProtobuf</code>、<code>GetSharedMemHeaderSafeBaseAddr</code>、<code>WriteSharedMemCount</code>、<code>WriteExecuteCountInSharedMemory</code>、<code>DumpMemoryInfo</code></td></tr>
+<tr><td><code>CModuleRstDispatcher</code></td><td>12</td><td><code>Start</code>、<code>Stop</code>、<code>DoDispatchWork</code>、<code>DoBatchDispatchWork</code>、<code>DispatchModuleRst</code>、<code>DispatchProcedureStatus</code>、<code>AddPbData2Pack</code>、<code>ReportPbResult</code>、<code>PromotePriority</code>、<code>WaitDispatchFinished</code>、<code>WaitProcedureFree</code>、<code>GetInstance</code></td></tr>
+<tr><td><code>CTopoDataMgr</code></td><td>34</td><td><code>AddOneModuleImpl</code>、<code>AsyncAddModule</code>、<code>BatchAddModuleParallel</code>、<code>AddGroup</code>、<code>AddLoop</code>、<code>UpdateProcedureTopology</code>、<code>UpdateLoopTopology</code>、<code>UpdateLoopRelation</code>、<code>InitLoopDefaultParam</code>、<code>GetNodeListInProcedure</code>、<code>GetAllModuleByProcedureId</code>、<code>ClearInnerResultOfTopModule</code>、<code>CleanUp</code></td></tr>
+<tr><td><code>CModuleRstDispatcher</code> 配套</td><td>—</td><td><code>CSingleModuleRst</code>(10)、<code>CAbstractIOObject</code>(15)、<code>CCustomOutputHandler</code>(14)、<code>CModuleParamBindingHandler</code>(12)、<code>CGlobalVarBindingHandler</code>(27)、<code>CProcedure</code>(19)、<code>CGroupNode</code>(18)</td></tr>
+</table>
+
+<h3>2.2 ModuleProxy.dll：协议转发与导出管理</h3>
+<table>
+<tr><th>符号</th><th>说明</th></tr>
+<tr><td><code>VM_M_QueryModuleHistoryResult</code> / <code>VM_M_QueryModuleHistoryResultEx</code> / <code>VM_M_ClearModuleHistoryResult</code></td><td>转发到 ModuleFrame 的结果接口</td></tr>
+<tr><td><code>CParseProtocol::AssembQueryModuHistoryResultProtocol</code></td><td>结果协议组装（<code>CParseProtocol</code> 共 1001 个方法）</td></tr>
+<tr><td><code>HistoryResultCountDefault</code> / <code>HistoryResultCountWhenLoop</code></td><td>结果条数默认值与「循环内」取值</td></tr>
+<tr><td><code>CFrameExportManager::InitFrame</code></td><td>加载框架 DLL（日志 <code>LoadDLL Frame Done</code>）</td></tr>
+<tr><td><code>CModuProxyManager</code>(163) / <code>CModuProxySingleManager</code>(65)</td><td>代理管理</td></tr>
+</table>
+
+<h3>2.3 PlatformManager.dll：转发与共享内存</h3>
+<table>
+<tr><th>符号</th><th>证据</th></tr>
+<tr><td><code>FilterNodeManagerForSP::SPQueryModuleHistoryResultV44</code></td><td>反编译：<code>FUN_18063c0c0(param_1 + 0x7d510, param_2, len, &amp;local_228)</code>；失败日志 <code>VM_PROXY ret[%x]</code>；<code>pData == NULL</code> 返回 <code>0xE0000001</code></td></tr>
+<tr><td><code>FilterNodeManagerForSP::ClearModuHistoryResult</code></td><td>清空历史</td></tr>
+<tr><td><code>CiMVSWorkJob::SetReportModuResult[_V42]</code> / <code>ClientClearModuleHistoryResult</code></td><td>结果上报开关、清理命令</td></tr>
+<tr><td><code>CShmFileMapping</code>（9）</td><td><code>CreateMapFile</code> / <code>MapView</code> / <code>ReadMapView</code> / <code>WriteMapView</code> / <code>ReadAllData</code> / <code>WriteData</code> / <code>CopyData</code> / <code>Reset</code> / <code>ftruncate</code></td></tr>
+<tr><td><code>CFileDiskCache</code>（8）</td><td><code>CreateLocalhostSolutionDir</code> / <code>CreateLocalhostProcedureDir</code> / <code>CreateLocalhostGroupDir</code> / <code>UncompressSolutionFileOneDir</code> / <code>FileBackupIfExist</code> / <code>BuckupFileOperate</code> / <code>IsFileReadOnly</code> / <code>RemoveCurrentSolutionDir</code></td></tr>
+</table>
+
+<h2>3 关键实现证据（反编译摘录）</h2>
+
+<h3>3.1 结果查询：按模块分桶 + 定长头 + 变长结果</h3>
+<p><code>FUN_1800cdd80</code> = <code>CModuleRstCache::QueryModuleHistoryResult(cache, moduleId, pReq, pOut)</code></p>
+<pre>if ((param_3 == NULL) || (param_4 == NULL)) { return 0xe0000001; }   // 0xE0000001 参数错误
+puVar16 = *(undefined8 **)(param_1 + 0x88);                          // 模块 id 索引容器
+... 查找失败 -> 日志 "Module id is not correct, id=%d"
+    return 0xe0000007;                                               // 0xE0000007 操作不支持
+ppvVar10 = FUN_1800cf480(param_1 + 0x60, local_res10);               // 取模块结果桶
+FUN_1800cf660(param_1 + 0x70, param_3[1], &amp;local_90);               // 按请求参数定位
+lVar9 = (longlong)iVar7 * 0x30 + *(longlong *)(param_1 + 0x70);      // 每项 0x30(48) 字节
+if ((*(longlong *)(lVar9 + 0x20) == 0) || (*(int *)(lVar9 + 0x18) &lt; iVar19)) { ...跳过... }
+uVar8 = FUN_1800d0f30(local_60, &amp;local_d0, &amp;local_f8, local_d8, ...);  // 序列化一项
+FUN_1800d0f80(lVar9, uVar8);                                          // 写回/组装输出</pre>
+<p><b>可得结论</b>：结果按 <code>模块 ID → 结果桶</code> 组织；桶内每项 48 字节定长头（含 <code>+0x18</code> 计数字段、<code>+0x20</code> 数据指针），变长数据单独存放；查询不命中返回 <code>0xE0000007</code>。</p>
+
+<h3>3.2 历史条数上限：写在模块缓存项 <code>+0x10</code></h3>
+<p><code>FUN_1800ce7c0</code> = <code>CModuleRstCache::SetModuleHistroyRstLimt(cache, moduleId, limit)</code></p>
+<pre>lVar5 = FUN_1800cf480(param_1 + 0x60, local_res10);   // 取该模块的结果桶
+*(undefined4 *)(lVar5 + 0x10) = param_3;              // 上限写进桶头 +0x10
+return 0;</pre>
+<p>上限取值来源为 <code>HistoryResultCountDefault</code> / <code>HistoryResultCountWhenLoop</code>（ModuleProxy.dll 中的命名常量；具体数值未取到，见 §5）。</p>
+
+<h3>3.3 执行计数通过命名共享内存交给客户端（128 字节头）</h3>
+<p><code>FUN_1800cee00</code> = <code>CModuleRstCache::WriteExecuteCountInSharedMemory(cache, LPCSTR mapName, int executeCount)</code></p>
+<pre>hFileMappingObject = OpenFileMappingA(0xf001f, 0, param_2);          // 0xf001f = FILE_MAP_ALL_ACCESS
+lpBaseAddress = MapViewOfFileEx(hFileMappingObject, 0xf001f, 0, 0, 0x80, pvVar5);  // 头 0x80 = 128 字节
+... 写 executeCount 到该头部</pre>
+<p><b>这是渲染握手的另一端</b>：托管侧 <code>RenderDataCenter.Exchange</code> 用
+<code>Object.GetDataSendFinishState(proID, executeCount)</code> 等数据到齐，而「计数」由服务端写入共享内存头再被客户端读到。
+本产品没有这一层，所以只能靠进程内环形槽自洽——这正是结果/渲染不刷新的结构性原因之一。</p>
+
+<h3>3.4 结果分发是独立线程</h3>
+<table>
+<tr><th>方法</th><th>含义</th></tr>
+<tr><td><code>CModuleRstDispatcher::Start</code> / <code>Stop</code></td><td>分发线程启停</td></tr>
+<tr><td><code>DoDispatchWork</code> / <code>DoBatchDispatchWork</code></td><td>单条 / 批量分发循环体</td></tr>
+<tr><td><code>WaitDispatchFinished</code> / <code>WaitProcedureFree</code></td><td>等待派发完成 / 流程释放</td></tr>
+<tr><td><code>PromotePriority</code></td><td>分发线程提权</td></tr>
+<tr><td><code>DispatchModuleRst</code> / <code>DispatchProcedureStatus</code></td><td>模块结果 / 流程状态两条分发通道</td></tr>
+<tr><td><code>AddPbData2Pack</code> / <code>ReportPbResult</code> / <code>CModuleRstCache::ToProtobuf</code></td><td>结果以 <b>Protobuf</b> 打包上报</td></tr>
+</table>
+
+<h3>3.5 拓扑管理含「组」与「循环」</h3>
+<p><code>CTopoDataMgr</code> 暴露 <code>AddGroup</code> / <code>AddOneGroupImpl</code> / <code>AddLoop</code> / <code>AddOneLoopImpl</code> /
+<code>UpdateLoopTopology</code> / <code>UpdateLoopRelation</code> / <code>InitLoopDefaultParam</code> /
+<code>BatchAddModuleParallel</code>（并行批量加节点） / <code>ClearInnerResultOfTopModule</code>（清理范围）。</p>
+<p><b>结论</b>：原厂执行图原生支持「循环节点」与「并行批量装配」，本产品目前完全没有对应实现。</p>
+
+<h2>4 现有假实现清单（必须按原厂替换，不得保留兜底）</h2>
+<table>
+<tr><th>位置</th><th>现状</th><th>原厂应有行为</th></tr>
+<tr><td><code>NativeMethods.IMVS_QueryModuleHistoryResult</code></td><td>直接返回空表 + <code>Ok</code>，注释自述「还没有执行记录」</td><td>从结果缓存按 <code>moduleId/index/requestNum/runCount</code> 取，返回 <code>IMVS_QUERY_MODULE_RES_INFO_LIST</code>（<code>nNum</code>/<code>pPbResultList</code>/<code>nTotalNum</code>）；模块不存在返回 <code>0xE0000007</code></td></tr>
+<tr><td><code>ModuleDisplayDecorator.RefreshRecordResult</code></td><td>查询为空时调 <code>AppendExecutionHistory()</code> 用模块自记历史兜底</td><td>原厂查询为空即 <code>return</code>；数据只来自结果缓存</td></tr>
+<tr><td><code>NativeMethods.IMVS_ClearModuleHistoryResult</code> 相关</td><td>未接</td><td><code>CModuleRstCache::ClearModuleHistoryResult</code> 语义</td></tr>
+<tr><td>执行计数</td><td>由 seam 自增</td><td>服务端写入共享内存头（§3.3），客户端读取</td></tr>
+</table>
+
+<h2>5 未取证项（不写结论）</h2>
+<table>
+<tr><th>项</th><th>原因</th><th>下一步</th></tr>
+<tr><td>历史条数默认值具体数字</td><td><code>HistoryResultCountDefault</code> 是命名常量/变量名，当前未定位其赋值点</td><td>在 ModuleProxy.dll 中按数据引用反查；或运行时读共享内存头</td></tr>
+<tr><td>Protobuf 消息 schema</td><td><code>ToProtobuf</code> / <code>GeneratePBResult</code> 已定位，schema 需读协议定义或反序列化样本</td><td>反编译 <code>ToProtobuf</code> 或抓一次结果报文</td></tr>
+<tr><td>结果桶完整布局</td><td>只确认「每项 0x30 头 + 变长数据」，字段语义未逐项确认</td><td>反编译 <code>FUN_1800d0f30</code>（序列化一项）</td></tr>
+<tr><td><code>mil.dll</code>（33.8 MB）</td><td>算法运行时，未分析</td><td>按工具算法迁移需要单独取证</td></tr>
+<tr><td>循环执行语义</td><td><code>AddLoop</code>/<code>UpdateLoopTopology</code> 已见符号，行为未取证</td><td>专项（与「组」一起）</td></tr>
+</table>
+
+<h2>6 对迁移范围的影响（事实陈述）</h2>
+<ul>
+<li>结果缓存不是「一个查询接口」，而是「按模块分桶的缓存 + 容量策略 + Protobuf 序列化 + 独立分发线程 + 共享内存计数」的组合。</li>
+<li>没有共享内存这一层，客户端就无法用原厂方式判断「数据到齐」；只能改写握手协议——那属于替换设计，不是迁移。</li>
+<li>本产品若要按原厂语义打通「结果表 + 图像刷新」，必须整块实现：结果桶存储、查询/容量、分发线程、计数共享。</li>
+</ul>
+
+
+<h2>7 阶段 A 补充取证（配置原文 + 结构 + 序列化）</h2>
+
+<h3>7.1 历史结果条数：配置文件原文</h3>
+<p>来源：<code>ModuleProxy\ModuleProxyConfiguration.ini</code>（原厂安装目录，逐行原文）</p>
+<pre>#Default history result count of module, range[1, 40]
+HistoryResultCountDefault = 40
+
+#History result count when started loop, range[1, 100000]
+HistoryResultCountWhenLoop = 10000
+
+# Number of image cache nodes,default = 1,range[1,5]
+BufferNodeNum = 2</pre>
+<p><b>结论</b>：模块历史结果默认保留 <b>40</b> 条（上限 40）；进入循环时保留 <b>10000</b> 条（上限 100000）；
+图像缓存节点数默认 2（范围 1–5）。这些是配置项，不是代码常量——迁移时应作为可配置项，默认值照此。</p>
+
+<h3>7.2 结果项结构：48 字节定长头 + 变长数据</h3>
+<p>证据：<code>FUN_1800d0f30</code>（结果项拷贝构造）反编译</p>
+<pre>undefined8 *FUN_1800d0f30(undefined8 *dst, undefined8 *src, undefined4 *p3, undefined4 *p4, undefined8 *p5)
+{
+  *dst = *p5;                        // +0x00  8 字节：标识/地址
+  *(undefined4 *)(dst + 1) = *p4;    // +0x08  4 字节：uint（参数 p4）
+  *(undefined4 *)(dst + 2) = *p3;    // +0x10  4 字节：uint（参数 p3）
+  dst[3] = 0; dst[4] = 0;            // +0x18 / +0x20 清零
+  if (dst + 3 != src) {
+    dst[4] = src[1];                 // +0x20  变长数据长度
+    src[1] = 0;
+    swap(dst[3], *src);              // +0x18  变长数据指针
+  }
+}</pre>
+<p>与查询函数对照：<code>*(longlong *)(项 + 0x20) == 0</code> 判空、<code>*(int *)(项 + 0x18) &lt; iVar19</code> 比较计数，吻合。
+<b>结论</b>：结果项 = 48 字节定长头（0x00 标识 / 0x08、0x10 两个 uint / 0x18 数据指针 / 0x20 数据长度）+ 变长负载。
+两个 uint 的具体语义（疑似 executeCount 与 status）需要写入点 <code>AddModuleRstCache</code> 再对照确认。</p>
+
+<h3>7.3 序列化：protobuf lite（静态链接，无 descriptor）</h3>
+<table>
+<tr><th>证据</th><th>内容</th></tr>
+<tr><td><code>CModuleRstCache::ToProtobuf</code>（<code>FUN_1800cc5c0</code>）</td><td>典型 protobuf C++ 生成代码：<code>*(uint*)(msg+0x10) |= 1;</code>（has-bit）、<code>*(u32*)(msg+0x18)=1;</code>（字段值）、子消息 <code>msg+0x30</code> 再按 <code>|=2 / |=4</code> 逐字段置位</td></tr>
+<tr><td><code>CModuleRstDispatcher::ReportPbResult</code>（<code>FUN_1800d63a0</code>）</td><td>日志原文：<code>Format m_chPBPtrBuf failed</code>、<b><code>SerializeToArray failed</code></b> —— <code>SerializeToArray</code> 是 protobuf C++ 的序列化 API</td></tr>
+<tr><td><code>AddPbData2Pack</code>（<code>FUN_1800d60b0</code>）</td><td>repeated 字段扩容 <code>FUN_1801a3ee0(pack+0x18, count+1)</code>；错误文案 <code>Data error, null pointer</code> / <code>The pb pointer is null</code></td></tr>
+<tr><td>依赖检查</td><td><code>ModuleFrame.dll</code> 无 protobuf DLL 依赖，且符号表无 <code>google::protobuf</code> 实现 —— <b>静态链接 lite runtime，descriptor 与字段名不保留</b></td></tr>
+</table>
+<p><b>结论</b>：字段<b>名</b>静态取不到（lite 模式无 descriptor）；只能拿到字段<b>号与类型</b>，且必须靠真实报文解码。</p>
+
+<h3>7.4 循环能力（符号级已确认，行为待取）</h3>
+<p><code>CTopoDataMgr</code> 含 <code>AddLoop</code> / <code>AddOneLoopImpl</code> / <code>UpdateLoopTopology</code> /
+<code>UpdateLoopRelation</code> / <code>InitLoopDefaultParam</code>；配合
+<code>HistoryResultCountWhenLoop = 10000</code> 可确认：<b>循环是执行图的一等公民，且循环期会切换结果保留策略</b>。</p>
+
+<h3>7.5 阶段 A 之后的剩余缺口</h3>
+<table>
+<tr><th>项</th><th>状态</th><th>必须怎么拿</th></tr>
+<tr><td>默认条数 / 图像缓存节点数</td><td><span class="tag p">已证实</span></td><td>配置原文（§7.1）</td></tr>
+<tr><td>结果项 48 字节布局</td><td><span class="tag p">已证实</span>（两个 uint 语义待定）</td><td>补读 <code>AddModuleRstCache</code> 写入点</td></tr>
+<tr><td>protobuf 字段号/类型</td><td><span class="tag u">未取</span></td><td><b>只能动态</b>：抓一次真实报文，用通用 protobuf 解码（无需 .proto）</td></tr>
+<tr><td>循环执行行为</td><td><span class="tag u">未取</span></td><td>静态反编译 <code>AddLoop/UpdateLoopTopology</code> + 原厂跑带循环方案</td></tr>
+<tr><td><code>mil.dll</code>（33.8MB）</td><td><span class="tag u">未取</span></td><td>符号圈定 + 定点反编译（不阻塞结果缓存）</td></tr>
+</table>
+
+<h2>8 阶段 A 续：结果项头布局与共享内存基址</h2>
+
+<h3>8.1 结果项头 48 字节的实际字段（来自 PB 生成路径）</h3>
+<p>证据：<code>CModuleRstCache::GeneratePBResult</code>（<code>FUN_1800cd350</code>）反编译</p>
+<pre>uVar9 = FUN_1800cc5c0(param_1, param_2, param_3, param_5);          // 先调 ToProtobuf
+puVar3 = *(undefined8 **)(param_1 + 0x88);                          // 模块 id 索引
+puVar3 = *(undefined8 **)(param_1 + 0x60);                          // 结果桶
+plVar5 = *(longlong **)(*(longlong *)puVar4[5] + 0x18);             // +0x18 指针
+lVar11 = *(longlong *)(*(longlong *)puVar4[5] + 0x10);              // +0x10 指针
+bVar20 = *(int *)(lVar11 + 0x24) == param_5;                        // +0x24 == param_5（executeCount 过滤）
+local_f0 = *(int *)(lVar11 + 0x28);                                 // +0x28  int
+local_f8 = *(int *)(lVar11 + 0x20);                                 // +0x20  int
+FUN_18007dd70(&amp;local_e8, lVar11 + 0x30);                           // +0x30  变长数据</pre>
+<table>
+<tr><th>偏移</th><th>类型</th><th>语义</th><th>证据</th></tr>
+<tr><td>0x10</td><td>指针</td><td>名称/字符串（模块显示名等）</td><td>被 <code>FUN_18007dd70</code> 复制</td></tr>
+<tr><td>0x18</td><td>指针</td><td>另一字符串/保留信息</td><td>同上</td></tr>
+<tr><td>0x20</td><td>int</td><td>参与 PB 字段（疑似状态/周期）</td><td><code>local_f8</code></td></tr>
+<tr><td><b>0x24</b></td><td>int</td><td><b>executeCount</b>（按此过滤本轮结果）</td><td><code>== param_5</code></td></tr>
+<tr><td>0x28</td><td>int</td><td>参与 PB 字段（疑似 nStatus）</td><td><code>local_f0</code></td></tr>
+<tr><td>0x30</td><td>变长</td><td>结果负载（参数项数组）</td><td><code>FUN_18007dd70(..., +0x30)</code></td></tr>
+</table>
+<p><b>结论</b>：结果项头 48 字节，<b>执行号在 +0x24</b>，结果负载从 +0x30 开始；查询/生成 PB 都按
+<code>executeCount</code> 过滤。这两个 int（0x20/0x28）的具体映射需再由 <code>ToProtobuf</code> 字段顺序确认。</p>
+
+<h3>8.2 共享内存「安全基址」：内部按页分配后映射给客户端</h3>
+<p>证据：<code>CModuleRstCache::GetSharedMemHeaderSafeBaseAddr</code>（<code>FUN_1800cf160</code>）</p>
+<pre>lpAddress = VirtualAlloc(NULL, *(uint *)(param_1 + 0xa8), 0x3000 /*COMMIT|RESERVE*/, 4 /*READWRITE*/);
+if (!lpAddress) log("Virtual alloc fail, page size = %d, err = %d");
+VirtualFree(lpAddress, 0, 0x8000 /*RELEASE*/);      // 先占位拿到地址，再释放，供 MapViewOfFileEx 定址
+return lpAddress;</pre>
+<p>配合 §3.3：<code>WriteExecuteCountInSharedMemory</code> 用 <code>MapViewOfFileEx(..., 0x80, pvVar5)</code>
+把共享内存映射到这块**预先占好的地址**。也就是说：</p>
+<ul>
+<li><code>cache + 0xa8</code> = 共享内存页大小（运行时值，非硬编码）；</li>
+<li>头部固定 128 字节（0x80），用于执行计数等元数据；</li>
+<li>客户端按固定地址直接读，属于<b>跨进程零拷贝</b>设计。</li>
+</ul>
+
+<h3>8.3 清理范围</h3>
+<p><code>CModuleRstCache::ClearModuleHistoryResult</code>（<code>FUN_1800ce670</code>）负责按模块清空历史；
+<code>CTopoDataMgr::ClearInnerResultOfTopModule</code> 负责按拓扑层级清理——两者配合覆盖「单模块清理」与「顶层连带清理」。</p>
+
+<h2>9 查询参数语义与「客户端边界」（决定是否必须复刻 protobuf）</h2>
+
+<h3>9.1 查询参数语义（托管层调用方可证）</h3>
+<p>证据：<code>ModuleManager.QueryModuleRecentlyResult(nModuleID, nRunCount)</code> 分页循环</p>
+<pre>do {
+  list = QueryModuleRecentlyResult(nModuleID, num /*nIndex*/, nRunCount, ref buff);
+  if (!list.HasValue) { Release(); return null; }
+  num += list.Value.nNum;
+} while (num &lt; list.Value.nTotalNum);</pre>
+<table>
+<tr><th>参数</th><th>语义</th></tr>
+<tr><td><code>nIndex</code></td><td><b>结果条数偏移</b>（分页游标），由调用方累加 <code>nNum</code> 推进</td></tr>
+<tr><td><code>nRequestNum</code></td><td>本页请求条数（历史结果刷新时先取 1 条估算，再按批拉满 500）</td></tr>
+<tr><td><code>bQueryByRunCount</code> + <code>nRunCount</code></td><td>只取指定<b>执行号</b>的结果（端口值刷新用 <code>Root.ExecuteCount</code>）</td></tr>
+<tr><td><code>nNum</code> / <code>nTotalNum</code></td><td>本页实际条数 / 满足条件的总条数</td></tr>
+<tr><td>无数据</td><td>返回 <code>0xE0000315</code>「模块输出无法找到」（十进制 -536870123），调用方据此 <code>return null</code></td></tr>
+</table>
+
+<h3>9.2 客户端边界是 C 结构，不是 protobuf</h3>
+<p>证据链：</p>
+<pre>ModuleDisplayDecorator.AnalyzeResultList
+  resultList.Value.pastModuResultList()            // IMVS_MODULE_RESULT_INFO_LIST_EX[]（非托管数组）
+  → ModuleManager.PreProData(array[i], isFilter)   // 原生结构 → IMVS_MODULE_RESULT_INFO_LIST_EX_Data
+  → AddRecord(...)                                  // 写入历史结果列表</pre>
+<p><b>结论</b>：protobuf 只存在于服务端内部（<code>ModuleProxy</code> ↔ <code>PlatformManager</code>）的传输层；
+到客户端边界已经转换成 <code>IMVS_QUERY_MODULE_RES_INFO_LIST</code> + <code>IMVS_MODULE_RESULT_INFO_LIST_EX</code> 定长结构。
+本产品是单进程，<b>只需在 seam 层产出这两个结构</b>，不需要复刻 protobuf 线格式。</p>
+
+<h3>9.3 至此 S1 的可实施契约已完整</h3>
+<table>
+<tr><th>契约</th><th>证据</th><th>状态</th></tr>
+<tr><td>结果按模块分桶；桶头 <code>+0x10</code> = 保留条数上限</td><td>§3.1 / §3.2</td><td><span class="tag p">已证实</span></td></tr>
+<tr><td>保留条数默认 40，循环期 10000；图像缓存节点 2</td><td>§7.1 配置原文</td><td><span class="tag p">已证实</span></td></tr>
+<tr><td>结果项 = 48 字节头（执行号在 <code>+0x24</code>）+ <code>+0x30</code> 起变长负载</td><td>§8.1</td><td><span class="tag p">已证实</span></td></tr>
+<tr><td>查询参数：<code>nIndex</code> 偏移 / <code>nRequestNum</code> 页大小 / <code>nRunCount</code> 执行号过滤</td><td>§9.1</td><td><span class="tag p">已证实</span></td></tr>
+<tr><td>无数据返回 <code>0xE0000315</code>；模块不存在 <code>0xE0000007</code>；参数错 <code>0xE0000001</code></td><td>§3.1 / §9.1</td><td><span class="tag p">已证实</span></td></tr>
+<tr><td>清理：按模块 <code>ClearModuleHistoryResult</code> + 按层级 <code>ClearInnerResultOfTopModule</code></td><td>§8.3</td><td><span class="tag p">已证实</span></td></tr>
+<tr><td>分发为独立线程，结果以 PB 包上报，计数写共享内存头（128 字节）</td><td>§3.3 / §3.4</td><td><span class="tag p">已证实</span></td></tr>
+<tr><td>客户端消费契约：<code>IMVS_QUERY_MODULE_RES_INFO_LIST</code> → <code>PreProData</code> → 列表</td><td>§9.2</td><td><span class="tag p">已证实</span></td></tr>
+</table>
+
+<h3>9.4 与本方实现的差距（移植边界）</h3>
+<ul>
+<li>本方不需要共享内存（单进程）：计数与结果可直接在进程内传递，但<strong>语义</strong>必须一致——按模块分桶、40/10000 容量、按执行号过滤、分页偏移、无数据错误码。</li>
+<li>本方不需要 protobuf：直接构造 <code>IMVS_QUERY_MODULE_RES_INFO_LIST</code> 即可，且必须与 <code>PreProData</code> 的期望字段一致。</li>
+<li>必须替换的假实现：<code>IMVS_QueryModuleHistoryResult</code> 返回空表、<code>RefreshRecordResult</code> 的 <code>AppendExecutionHistory</code> 兜底。</li>
+<li>结果项 <code>+0x20</code> / <code>+0x28</code> 两个 int 的映射，可通过 <code>ToProtobuf</code> 字段顺序或实现时按 <code>pInfo</code> 契约对齐，不阻塞。</li>
+</ul>
+
+<h2>10 方法级覆盖表（"不缺不漏"的验收基准）</h2>
+<p>规则：原厂每个方法必须落到三类之一 —— <b>迁</b>（已有迁移件直接复用）、<b>写</b>（语义重写）、<b>替</b>（跨进程实现不适用，但必须有进程内等价物，不能留空）。</p>
+
+<h3>10.1 CModuleRstCache（11）</h3>
+<table>
+<tr><th>原厂方法</th><th>语义</th><th>本方程</th><th>落点 / 等价物</th></tr>
+<tr><td>AddModuleRstCache</td><td>执行完写一条结果</td><td>写</td><td><code>SevModuleResultCache.Add</code></td></tr>
+<tr><td>QueryModuleHistoryResult</td><td>分页查询（不含图像）</td><td>写</td><td><code>SevModuleResultCache.Query</code></td></tr>
+<tr><td>QueryModuleHistoryResultEx</td><td>分页查询（含图像/扩展）</td><td>写</td><td>同上 + 图像项打包</td></tr>
+<tr><td>ClearModuleHistoryResult</td><td>按模块清空</td><td>写</td><td><code>SevModuleResultCache.Clear</code></td></tr>
+<tr><td>SetModuleHistroyRstLimt</td><td>设该模块保留条数</td><td>写</td><td><code>SevModuleResultCache.SetLimit</code>（默认 40，循环 10000）</td></tr>
+<tr><td>GeneratePBResult</td><td>把结果打包成发送单元</td><td>替</td><td>进程内等价物：查询时直接拼 <code>IMVS_QUERY_MODULE_RES_INFO_LIST</code>，无需打包</td></tr>
+<tr><td>ToProtobuf</td><td>序列化为 PB</td><td>替</td><td>同上（单进程无传输层）</td></tr>
+<tr><td>GetSharedMemHeaderSafeBaseAddr</td><td>预占共享内存基址</td><td>替</td><td>进程内不需要；等价物 = 结果缓存本身</td></tr>
+<tr><td>WriteSharedMemCount</td><td>写共享内存计数</td><td>替</td><td>等价物：<code>SevModuleResultCache</code> 内的执行号</td></tr>
+<tr><td>WriteExecuteCountInSharedMemory</td><td>把执行号写给客户端</td><td>替</td><td>等价物：<code>ReportIdle</code> 已带 <code>nExecuteCount</code></td></tr>
+<tr><td>DumpMemoryInfo</td><td>缓存占用诊断</td><td>写</td><td><code>SevModuleResultCache.GetStats</code>（条数/占用）</td></tr>
+</table>
+
+<h3>10.2 CModuleRstDispatcher（12）</h3>
+<table>
+<tr><th>原厂方法</th><th>语义</th><th>本方程</th><th>落点 / 等价物</th></tr>
+<tr><td>GetInstance</td><td>单例</td><td>写</td><td><code>SevResultDispatcher.Instance</code></td></tr>
+<tr><td>Start / Stop</td><td>分发线程启停</td><td>写</td><td>同上</td></tr>
+<tr><td>DoDispatchWork</td><td>单条分发循环</td><td>写</td><td>同上（消费队列）</td></tr>
+<tr><td>DoBatchDispatchWork</td><td>批量分发</td><td>写</td><td>同上</td></tr>
+<tr><td>DispatchModuleRst</td><td>模块结果通道</td><td>写</td><td>触发 <code>ModuleResultCallBackArrived</code></td></tr>
+<tr><td>DispatchProcedureStatus</td><td>流程状态通道</td><td>写</td><td>触发 <code>AsyncWorkStatusCallBack</code></td></tr>
+<tr><td>PromotePriority</td><td>线程提权</td><td>写</td><td>分发线程 <code>AboveNormal</code></td></tr>
+<tr><td>WaitDispatchFinished</td><td>等派发完</td><td>写</td><td>停止时排空队列</td></tr>
+<tr><td>WaitProcedureFree</td><td>等流程释放</td><td>写</td><td>删除/停止流程时等待</td></tr>
+<tr><td>AddPbData2Pack</td><td>把结果加入发送包</td><td>替</td><td>等价物：把托管结果对象入分发队列</td></tr>
+<tr><td>ReportPbResult</td><td>发送 PB 结果</td><td>替</td><td>等价物：队列消费后触发回调</td></tr>
+</table>
+
+<h3>10.3 CSingleModuleRst（10）</h3>
+<table>
+<tr><th>原厂方法</th><th>语义</th><th>本方程</th><th>落点 / 等价物</th></tr>
+<tr><td>GetValue / SetValue</td><td>结果项取值/赋值</td><td>写</td><td><code>SevModuleResultItem</code> 字段读写</td></tr>
+<tr><td>GetPointset / SetPointset</td><td>点集结果</td><td>写</td><td>同上（chunk 类型）</td></tr>
+<tr><td>NewFieldResult / RemoveRstField</td><td>动态结果字段增删</td><td>写</td><td>同上（按 <code>strParamName</code> 增删）</td></tr>
+<tr><td>FillFiledRstPb / FillFiledRstPbForPointset</td><td>填充结果字段到发送项</td><td>替</td><td>等价物：查询时按 <code>IMVS_MODULE_RESULT_INFO_EX_Data</code> 填充</td></tr>
+<tr><td>CreateThenMapShm / SaveImageAsSharedMemory</td><td>共享内存/图像落盘</td><td>替</td><td>等价物：图像结果直接持托管 <code>ImageData</code> 引用</td></tr>
+</table>
+
+<h3>10.4 CModuleRstDispatcher 之外的拓扑类（部分，属 S5）</h3>
+<p><code>CTopoDataMgr</code>(34) 中 <b>增删模块/组/流程、依赖查询、连接维护</b> 已由迁移件承担：
+<code>SevSolution.AddModuleByInfo</code> / <code>SevModuleSet.AddModuleByInfo</code> / <code>PreModules.NextModules</code> / <code>GetNodesDependency</code> 对应物为对象图遍历。
+<b>未覆盖的是循环</b>：<code>AddLoop</code> / <code>AddOneLoopImpl</code> / <code>UpdateLoop</code> / <code>UpdateLoopTopology</code> /
+<code>UpdateLoopRelation</code> / <code>UpdateModule2LoopRelation</code> / <code>InitLoopDefaultParam</code> / <code>GetOutermostLoop</code> /
+<code>FilterLoopOuterHead</code> 共 9 项，全部无本方实现 —— 归入 S5 专项，不在 S1 内假装完成。</p>
+
+<h3>10.5 CModuleParamBindingHandler（12，属 S4）</h3>
+<p><code>ProcessIntBinding</code> / <code>ProcessFloatBinding</code> / <code>ProcessDoubleBinding</code> / <code>ProcessStringBinding</code> /
+<code>ProcessOneParamBinding</code> / <code>ProcessModuleParamBindings</code> / <code>GetBindingInt|Float|Double|String</code> /
+<code>GetIndexFromVariable</code> / <code>SetModuleParam</code> —— 参数绑定的求值器，归入 S4（变量与参数绑定）整块实现，
+与那 7 个 seam 入口同批，避免"入口通了但求值没做"的半截状态。</p>
+
+<h3>10.6 结论</h3>
+<ul>
+<li>S1 范围内 33 个方法（11+12+10）全部有归宿：<b>写 18、替 15（均有进程内等价物）</b>，无一项留空。</li>
+<li>循环 9 项、参数绑定求值 12 项明确划到 S5 / S4，不在 S1 里冒充完成。</li>
+<li>实现完成后的验收方式：按本表逐行核对，而不是"跑通一次就算"。</li>
+</ul>
+
+<h2>11 实现进度（第一批）</h2>
+<table>
+<tr><th>原厂方法</th><th>本方程</th><th>落点</th><th>状态</th></tr>
+<tr><td>CModuleRstCache::AddModuleRstCache</td><td>写</td><td><code>SevModuleResultCache.Add</code>（执行结束写入，容量 40 自动淘汰最旧）</td><td>已完成</td></tr>
+<tr><td>CModuleRstCache::QueryModuleHistoryResult / Ex</td><td>写</td><td><code>SevModuleResultCache.Query</code> + <code>SevResultBufferBuilder.Build</code></td><td>已完成（int/float/string）</td></tr>
+<tr><td>CModuleRstCache::ClearModuleHistoryResult</td><td>写</td><td><code>SevModuleResultCache.Clear</code> / <code>ClearAll</code>（方案切换调用）</td><td>已完成</td></tr>
+<tr><td>CModuleRstCache::SetModuleHistroyRstLimt</td><td>写</td><td><code>SevModuleResultCache.SetLimit</code></td><td>已完成</td></tr>
+<tr><td>CModuleRstCache::DumpMemoryInfo</td><td>写</td><td><code>SevModuleResultCache.GetStats</code></td><td>已完成</td></tr>
+<tr><td>CModuleRstDispatcher::Start/Stop/Do*Work/PromotePriority/Wait*</td><td>写</td><td><code>SevResultDispatcher</code>（独立线程、AboveNormal、排空等待）</td><td>已完成</td></tr>
+<tr><td>CModuleRstDispatcher::DispatchModuleRst</td><td>写</td><td><code>ReportModuleState</code> 改为投递到分发线程回调</td><td>已完成</td></tr>
+<tr><td>IMVS_QueryModuleHistoryResult（原假实现）</td><td>替换</td><td>接后端查询；模块不存在返回 <code>0xE0000007</code>、无结果返回 <code>0xE0000315</code></td><td>已完成</td></tr>
+<tr><td>ModuleDisplayDecorator.RefreshRecordResult 的 AppendExecutionHistory</td><td>删除</td><td>恢复原厂「查询为空直接 return」</td><td>已完成</td></tr>
+</table>
+
+<h3>11.1 第二批结果（byte 已补，图像已按共享内存通道实现）</h3>
+<table>
+<tr><th>项</th><th>结论</th><th>依据</th></tr>
+<tr><td>byte 结果（<code>nParamType=6</code>）</td><td><b>已实现</b>：值区按 <code>IMVS_MODULE_BYTEDATA_VALUE_EX{pData,nLen}</code> 布局，字节块与项数组同块分配</td><td>原厂 <code>NativeData2Data</code> case 6：按 <code>nLen</code> + <code>pData</code> 复制，<code>EX_Data</code> 侧再转 <code>hexValue</code></td></tr>
+<tr><td>图像结果（<code>nParamType=4</code>）</td><td><b>已实现</b>：像素写入命名共享内存，结果项按原厂 chunk 携带共享内存名 + 映射指针（<code>nUseRealData=2</code>）；缓冲按 <code>BufferNodeNum=2</code> 轮转，不随历史条数复制图像字节</td><td>原厂三态 <code>ModuleManager.cs:581-602</code>（0=只共享内存名 / 1=只 <code>pData+nLen</code> / 2=名字与指针同时有效）；默认深拷贝 <code>VmModule.cs:143</code>；图像块=纯像素，宽高与格式在相邻 int 项 <code>ModuleResultManager.cs:415-441</code>；查询强制带图 <code>ModuleManager.cs:974</code>（<code>bNeedImage: true</code>）</td></tr>
+<tr><td>点集结果（<code>nParamType=5</code>）</td><td><b>查询通道只承载 MatchOutline 轮廓点</b>（16 字节/点），普通点集不走本通道；本方当前没有 MatchOutline 生产者，保持空值，不自造格式</td><td><code>ModuleResultManager.cs:1166-1210</code>（<code>SetOutLineResultData</code> 只按 <code>MatchPoint</code> 解析 <code>pChunkValue</code>）；普通点集走模块当前值 <code>DynamicOutput.cs:345-365</code>（<code>GetVmIOPointValue</code>）</td></tr>
+<tr><td>实时图像显示为什么不依赖上述通道</td><td>原厂当前图走模块对象取图：<code>GetOutputImageV2</code> → <code>moduTool.GetImageByteData(...)</code>，浅拷贝模式也只是拿 <code>sharedMemAddress</code> 再 <code>InitImageObjBySharedMem</code>；本方 <code>RenderDataCenter</code> 消费 <code>ValueEventArgs</code>（值即 <code>ImageData</code>），同构</td><td><code>DynamicOutput.cs:314-345</code>；<code>ModuleResultManager.cs:247</code>；<code>RenderDataCenter.cs:72-119</code></td></tr>
+<tr><td>double 结果（<code>nParamType=7</code>）</td><td><b>原厂不支持</b>：<code>NativeData2Data</code> case 7 只在 <code>nValueStatus==0</code> 时给默认数组，非空无处理</td><td>反编译原文</td></tr>
+<tr><td><code>WaitProcedureFree</code> / <code>DispatchProcedureStatus</code> 完整接线</td><td><b>已完成</b>：<code>WaitProcedureFree</code> 按流程计数等待，接在流程删除路径；<code>DispatchProcedureStatus</code> 的「状态入队」职责由 <code>MProcessManager_OnWorkStatusCallBack → EnqueueForCallBack</code> 承担，完成标记由按流程计数承担（见 §13）</td><td>原厂 <code>DispatchProcedureStatus</code> 后段：状态入表 + <code>SetEvent</code> 唤醒；<code>WaitProcedureFree</code> 轮询并在超时打「send result not completed」</td></tr>
+</table>
+<h2>12 图像结果：按原厂共享内存通道落地（2026-12-03 第二批）</h2>
+
+<h3>12.1 原厂三态是本实现的口径来源</h3>
+<p><code>ModuleManager.LargeObject</code>（<code>ModuleManager.cs:575-602</code>）把 <code>nUseRealData</code> 分成三支：</p>
+<table>
+<tr><th>取值</th><th>含义</th><th>本实现</th></tr>
+<tr><td>0</td><td>只有共享内存名（<code>MemoryAddress = strValue</code>）</td><td>不用：没有指针，客户端只能再开一次映射</td></tr>
+<tr><td>1</td><td>只有 <code>pData + nLen</code>，<code>FillData()</code> 立即深拷贝</td><td>不用：<code>IMVS_MODULE_CHUNK_VALUE_EX_Data.GetData(bool)</code> 只在 <code>IsMemory</code> 时返回数据，流程导出会拿不到图</td></tr>
+<tr><td>2</td><td>名字与指针同时有效</td><td><b>采用</b>：<code>GetData()</code> / <code>GetData(bool)</code> / <code>LargeObject</code> 三条客户端路径都能取到</td></tr>
+</table>
+
+<h3>12.2 头部 128 字节布局（写读同源）</h3>
+<table>
+<tr><th>偏移</th><th>字段</th><th>读取方</th></tr>
+<tr><td>0..7</td><td>数据长度 int64</td><td><code>MemoryHelper.SevReadFromMemory</code></td></tr>
+<tr><td>8</td><td>状态字节，0 = 可读</td><td>同上（非 0 直接判失败）</td></tr>
+<tr><td>14..15</td><td>数据起始偏移 int16（本实现 128）</td><td>同上</td></tr>
+<tr><td>80..83</td><td>执行号 uint32</td><td><code>MemoryHelper.SevGetMemDataPtr</code>（渲染握手同款）</td></tr>
+</table>
+<p>写方：<code>Sev.Core/SevResultSharedMemory.cs</code>；读取方沿用已迁移的
+<code>MemoryHelper.SevReadFromMemory</code> / <code>SevGetMemDataPtr</code>，未新增读取协议。</p>
+
+<h3>12.3 缓冲数量与生命周期</h3>
+<ul>
+<li>槽位固定 2 个（原厂 <code>ModuleProxyConfiguration.ini: BufferNodeNum = 2</code>），按执行号取模：
+<code>SevResultImg_{模块}_{结果项}_{chunk序号}_{槽}</code>。</li>
+<li>结果条目只记槽名 + 执行号，不复制图像字节；因此 40 / 10000 条历史不会把内存放大 40 / 10000 倍。</li>
+<li>槽被后一轮覆盖后，旧条目读到的执行号与自身不一致——与原厂一致，原厂历史条目同样不保存独立图像。</li>
+<li>释放：模块结果清空释放该模块全部槽（<code>ReleaseModule</code>），方案重建释放全部（<code>Clear</code>）。</li>
+</ul>
+
+<h3>12.4 改动落点</h3>
+<table>
+<tr><th>文件</th><th>改动</th></tr>
+<tr><td><code>Sev.Core/SevResultSharedMemory.cs</code></td><td>新增：命名共享内存写方（头 128 字节 + 像素）、槽位命名、按模块/全量释放</td></tr>
+<tr><td><code>Sev.Core/SevExecutionEngine.cs</code></td><td><code>BuildResultItem</code> 增加 <code>image</code> 分支；<code>ToImageChunks</code> 把 <code>ImageData.ImageBuffer</code> 写进槽并生成 chunk 项</td></tr>
+<tr><td><code>Sev.PlatformSDKCS/ImvsSdkDefine.cs</code></td><td><code>IMVS_MODULE_CHUNK_VALUE_EX_Data.SetSharedMemoryReference</code>：按 <code>nUseRealData=2</code> 同时填名字与指针</td></tr>
+<tr><td><code>Sev.PlatformSDKCS/SevResultBufferBuilder.cs</code></td><td><code>case 4</code>：同一块内分配 chunk 项数组，写 <code>pData/nLen/strValue/nUseRealData</code></td></tr>
+<tr><td><code>Sev.Core/SevModuleResultCache.cs</code></td><td>清空/重建时释放共享内存；条目淘汰不触碰图像槽（图像生命周期=模块）</td></tr>
+</table>
+
+<h3>12.5 验证（2026-12-03）</h3>
+<table>
+<tr><th>项</th><th>结果</th></tr>
+<tr><td>共享内存往返（1920×1080 = 2073600 字节）</td><td>写后读回逐字节一致</td></tr>
+<tr><td>客户端 <code>IMVS_MODULE_CHUNK_VALUE_EX_Data.GetData()</code></td><td>长度 2073600，内容一致（走 IsMemory 路径）</td></tr>
+<tr><td><code>SevReadFromMemory</code> 直接读</td><td>长度与内容一致</td></tr>
+<tr><td>查询缓冲结构</td><td><code>nUseRealData=2</code>、<code>nLen</code> 正确、<code>strValue</code> 与槽名一致、<code>pData</code> 非零</td></tr>
+<tr><td>全量 Release 构建</td><td>0 错误（仅 2 个既有 NU1701 警告）</td></tr>
+</table>
+<p>未验项：真实方案执行后的结果表/历史表显示（需用户人工验收，按当前并行约定 AI 不自行启动产品程序）。</p>
+
+<h2>13 流程生命周期接线：WaitProcedureFree / DispatchProcedureStatus</h2>
+
+<h3>13.1 原厂行为（反编译，s1-frame-rst.txt）</h3>
+<table>
+<tr><th>证据位置</th><th>行为</th></tr>
+<tr><td><code>CModuleRstDispatcher::DispatchProcedureStatus</code>（<code>s1-frame-rst.txt:2640-2690</code>）</td><td>按 <code>(流程ID, 执行号)</code> 在红黑树中查事件：不存在则 <code>CreateEventW</code> 插入，存在则 <code>ResetEvent</code>；随后把流程状态写入状态表并 <code>SetEvent</code> 唤醒分发线程</td></tr>
+<tr><td><code>CModuleRstDispatcher::WaitProcedureFree</code>（<code>s1-frame-rst.txt:4120</code>）</td><td>等待该流程的结果全部发送完成；超时打 <code>Procedure [%d] send result not completed</code></td></tr>
+<tr><td><code>CModuleRstDispatcher::WaitDispatchFinished</code>（<code>s1-frame-rst.txt:4198</code>）</td><td>按 <code>(模块ID, 缓存ID)</code> 等单模块分发完成，超时 60000ms</td></tr>
+</table>
+
+<h3>13.2 本方案对应</h3>
+<table>
+<tr><th>原厂</th><th>本方案</th><th>说明</th></tr>
+<tr><td><code>DispatchProcedureStatus</code> 的「状态入队 + 唤醒」</td><td><code>SevSolution.MProcessManager_OnWorkStatusCallBack</code> 内的 <code>EnqueueForCallBack</code></td><td>既有实现已把流程状态投到 UI 回调队列，不重复套一层分发线程</td></tr>
+<tr><td><code>DispatchProcedureStatus</code> 的「(流程, 执行号) 完成事件」</td><td><code>SevResultDispatcher</code> 的按流程计数（<code>ProcedurePending</code>）</td><td>投递 +1、执行完 -1，归零即该流程已发完</td></tr>
+<tr><td><code>WaitProcedureFree</code></td><td><code>SevResultDispatcher.WaitProcedureFree(processId, timeoutMs)</code></td><td>接在 <code>SevProcedure.Dispose</code>：删除流程前先等该流程分发排空（超时 3000ms，超时记日志后继续，不阻塞删除）</td></tr>
+<tr><td>模块删除后的结果回收</td><td><code>SevProcedure.Dispose</code> 删除前按 <code>Root == this</code> 收集模块 ID，逐个 <code>SevModuleResultCache.Clear</code></td><td>同时释放该模块的图像共享内存槽（图像生命周期 = 模块）</td></tr>
+</table>
+
+<h3>13.3 验证（2026-12-03）</h3>
+<table>
+<tr><th>项</th><th>结果</th></tr>
+<tr><td>5 条 60ms 分发投递到流程 7 后 <code>WaitProcedureFree(7, 5000)</code></td><td>等待 324ms 返回 true（并发执行，未提前返回）</td></tr>
+<tr><td><code>WaitForIdle(2000)</code> 在排空后</td><td>true</td></tr>
+<tr><td>未注册流程 99 调 <code>WaitProcedureFree</code></td><td>立即 true，不阻塞</td></tr>
+<tr><td>Core 项目构建</td><td>0 警告 0 错误</td></tr>
+</table>
+<p>未验项：真实删除流程时的分发排空时序（需人工验收）。</p>
+</body>
+</html>

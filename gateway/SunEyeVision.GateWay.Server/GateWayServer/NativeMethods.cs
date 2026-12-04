@@ -3,6 +3,16 @@ using System.Runtime.InteropServices;
 
 namespace SunEyeVision.GateWay.Server;
 
+/// <summary>
+/// 原厂网关原生库声明（<c>GW-PlatformSDK.dll</c> 51 个 <c>GW_PF_*</c>、
+/// <c>GatewayProxy.dll</c> 2 个 <c>GP_*</c>）。
+/// <para>
+/// 状态：<b>未逆向、未启用</b>。当前产品启动链（<c>host/</c>）没有任何地方构造或启动网关服务，
+/// 本工程只被编译引用。这 53 个声明是本仓最后一处原厂原生依赖，按“不使用原厂 DLL”的目标
+/// 需要整体逆向成托管实现；在那之前保持原样，DLL 缺失时调用会直接抛
+/// <see cref="DllNotFoundException"/>，不会被误当成可用。
+/// </para>
+/// </summary>
 public class NativeMethods
 {
 	private const string sdkPath_x64 = "GW-PlatformSDK.dll";

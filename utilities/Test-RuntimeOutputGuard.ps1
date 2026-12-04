@@ -21,7 +21,7 @@ foreach ($scenario in 'release', 'debug', 'self-contained', 'packaging', 'design
     $hashes = @{}
     foreach ($name in $runtimeNames) { $hashes[$name] = (Get-FileHash (Join-Path $output $name)).Hash }
     $project = if ($scenario -eq 'non-ui') { 'NonUiRuntimeGuard.proj' } else { 'SunEyeVision.UI.proj' }
-    $arguments = @('msbuild', (Join-Path $root "tests/build/$project"), '-t:QuarantineStaleRuntimeHost',
+    $arguments = @('msbuild', (Join-Path $root "legacy/tests/build/$project"), '-t:QuarantineStaleRuntimeHost',
         "-p:RuntimeGuardFixtureRoot=$scenarioRoot/", "-p:Configuration=$configuration", '-v:quiet')
     switch ($scenario) {
         'self-contained' { $arguments += '-p:SelfContained=true' }

@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>框架层显示/交互/缓存链路原厂对照-20261203</title>
+<style>
+body{font-family:"Microsoft YaHei",sans-serif;max-width:1150px;margin:24px auto;line-height:1.6;color:#222}
+h1{font-size:22px;border-bottom:2px solid #d9dee5;padding-bottom:8px}
+h2{font-size:17px;margin-top:26px;color:#1f4e79}
+table{border-collapse:collapse;width:100%;margin:10px 0 18px;font-size:13px}
+th,td{border:1px solid #ccd4dd;padding:6px 8px;vertical-align:top}
+th{background:#eef3f8;text-align:left}
+code{background:#f3f5f7;padding:1px 4px;border-radius:3px;font-size:12px}
+.tag{display:inline-block;padding:1px 6px;border-radius:3px;font-size:12px}
+.ok{background:#e6f4ea;color:#1e6b34}.gap{background:#fdecea;color:#a12622}.q{background:#fff4e5;color:#8a5a00}
+.note{background:#f7f9fb;border-left:3px solid #7aa7d9;padding:10px 12px;margin:12px 0}
+</style>
+</head>
+<body>
+<h1>框架层：显示 / 交互 / 运行渲染 / 缓存 链路原厂对照</h1>
+<p>记录时间：2026-12-03 ｜ 适用：<b>所有工具</b>（非图像二值化专属） ｜ 状态：分析中，未改逻辑 ｜ 证据来源：原厂反编译源码（与本方迁移件同名类）</p>
+
+<div class="note">
+<b>范围</b>：选中节点 → 切换节点 → 打开调试窗口 → 绘制 ROI → 运行 → 渲染 → 缓存更新 → 关闭窗口。
+这些能力位于 <code>SunEyeVision.Controls.Wpf</code> / <code>SunEyeVision.Core</code>，属框架共享层，改一处影响所有工具。
+</div>
+
+<h2>1 链路分段与证据</h2>
+<table>
+<tr><th>#</th><th>环节</th><th>原厂代码路径（反编译）</th><th>本方现状</th><th>判定</th></tr>
+<tr><td>1</td><td>选中节点 → 结果视图绑定模块</td>
+<td><code>MainViewControl.xaml:33</code>：<code>ModuleResultView ModuleSource="{Binding SelectedItem}"</code>；
+<code>ModuleResultView.xaml.cs:152</code> <code>ModuleSourceProperty</code>，<code>:416 ModuleSourceChanged</code></td>
+<td>迁移件同名同绑定</td><td><span class="tag ok">代码同源</span></td></tr>
+<tr><td>2</td><td>切换节点 → 旧装饰器反初始化 / 新装饰器初始化</td>
+<td><code>ModuleDisplayDecorator</code>：<code>DeInit</code>（解绑 <code>RelatedIOChanged</code>，<code>:1154</code>）、
+<code>Init</code>（<code>:723</code> 取扩展服务、<code>:1237-1238</code> 订阅 <code>RelatedIOChanged</code>）</td>
+<td>同左；<code>IAdditionService</code> 通过 <code>Ioc.HotGet</code> 取，未注册则为 null（与原厂一致，见 §3）</td>
+<td><span class="tag ok">代码同源</span></td></tr>
+<tr><td>3</td><td>打开调试窗口 → 参数页开关 / ROI 画布</td>
+<td><code>ProcedureConfigControl.OpenParamsTabControl</code>：<code>:740</code> 把 <code>ROIPartUI</code> 交给参数窗口、<code>:764</code> 置 <code>IsOpenParams=true</code>、<code>:766</code> <code>SetRoiVisible()</code>；
+<code>ROIPartUI</code> = <code>MainViewControl.ROIPartUI</code>（<code>:257</code>）</td>
+<td>同左（截图可见参数页与主图像区联动）</td><td><span class="tag ok">代码同源</span></td></tr>
+<tr><td>4</td><td>能否画 ROI（核心判定）</td>
+<td><code>ModuleResultView.SetRoiVisible()</code>（<code>:2250-2276</code>）→ <code>IsCanDrawROI</code>（<code>ModuleDisplayDecorator:452-485</code>）：
+①选中图非空 ②<code>CheckStatus</code>（<code>ROIAreaType</code> 当前值 = 默认值，<code>:733-738</code>）③显示图 FullName ∈ <code>ImageInputs</code></td>
+<td>同左；已加临时日志 <code>【ROI诊断】</code> 记录三条件</td><td><span class="tag q">运行期待取证</span></td></tr>
+<tr><td>5</td><td>运行 → 关联输入变化 → 切到输入图</td>
+<td><code>SevIO</code> 触发 <code>RelatedIOChanged</code>（<code>SevIO.cs:200</code>）→ <code>ModuleResultView.OnRelatedIOChanged</code>（<code>:498-521</code>）：
+单图模式把 <code>SelectedImage</code> 切到上游 IO 对应项，再 <code>SetRoiVisible()</code>；<code>RefreshInputImageList</code> 更新输入图列表</td>
+<td>事件与处理同源；触发时机依赖连通/订阅，需运行期日志确认</td><td><span class="tag q">运行期待取证</span></td></tr>
+<tr><td>6</td><td>结果回调 → 渲染</td>
+<td><code>OnModuleCallBackArrived</code>（<code>:524</code> 起）：<code>RenderDataCenter.BeforeExchange(ExecuteCount)</code> → <code>Exchange(OwnerProcessID, ExecuteCount)</code> → 取 <code>SelectedImage</code> 渲染</td>
+<td>同源</td><td><span class="tag ok">代码同源</span></td></tr>
+<tr><td>7</td><td>缓存更新</td>
+<td><code>RenderDataCenter</code>（<code>Controls.Wpf.DataForUI/RenderDataCenter.cs</code>）：<code>BeforeExchange/Exchange/TryGetImage</code>；
+节点切换走装饰器 <code>DeInit</code> 清理与重建</td>
+<td>同源；清理是否完整需结合第 2 段运行期验证</td><td><span class="tag q">运行期待取证</span></td></tr>
+<tr><td>8</td><td>关闭调试窗口 → ROI 残留</td>
+<td>关闭回调 <code>SetRoiVisible(false)</code>（<code>ProcedureConfigControl:840</code>）→ 仅把 <code>ROIVisible=false</code>（<code>:2270-2271</code>），<b>不清 overlay</b></td>
+<td>同源；这正是原厂“关闭后仍见不可交互框”的机制</td><td><span class="tag ok">机制已证实</span></td></tr>
+</table>
+
+<h2>2 结论（严格区分）</h2>
+<table>
+<tr><th>类别</th><th>内容</th></tr>
+<tr><td><b>已证实</b></td><td>① 上述 8 段的控件与判定代码在两边同源（同名类、同段逻辑）；② ROI 可画的三个条件明确；
+③ 关闭后残留是 <code>ROIVisible=false</code> 但不清 overlay 的自然结果；④ <code>RelatedIOChanged</code> 事件在本方 <code>SevIO.cs:200</code> 存在并会触发。</td></tr>
+<tr><td><b>已排除</b></td><td><code>IAdditionService</code> 缺失不是原因：原厂 <code>VisionMaster.exe.config:129</code> 的 <code>AdditionPath</code> 也是空（<code>VM.Addition.dll</code> 被注释），两边都不注册该服务。</td></tr>
+<tr><td><b>运行期待取证</b></td><td>第 4/5/7 段：出问题时 <code>SelectedImage</code>/<code>SelectedInputImage</code> 指向谁、<code>ImageInputs</code> 是否为空、<code>RelatedIOChanged</code> 是否在连通/运行后触发、<code>RenderDataCenter</code> 是否残留上一节点缓存。</td></tr>
+</table>
+
+<h2>3 已知与本链路相关的现象</h2>
+<table>
+<tr><th>编号</th><th>现象</th><th>对应环节</th></tr>
+<tr><td>B-001</td><td>参数页画 ROI 被拒（“请检查绘制图像是否为模块的输入图像”）</td><td>第 4 段（三条件之一不满足）</td></tr>
+<tr><td>B-006</td><td>运行中选中节点，原厂进入全屏 ROI 交互态，本方没有</td><td>第 5 段（输入图切换 + ROI 可见性）</td></tr>
+<tr><td>B-007</td><td>关闭调试窗口后原厂保留不可交互 ROI</td><td>第 8 段（机制一致，需确认本方是否同样保留）</td></tr>
+<tr><td>B-002</td><td>选中节点按 Delete 报空引用</td><td>删除链路（<code>SevModuleBaseDecorator.DeleteItemCommandExecute</code>），已加堆栈日志待复现</td></tr>
+</table>
+
+<h2>4 修复顺序（证据齐后统一实施）</h2>
+<ol>
+<li><b>P0 删除崩溃</b>：先拿堆栈修 NRE；删除属基础能力，不修无法验收。</li>
+<li><b>P1 参数页 ROI 可绘制</b>：按第 4 段三条件逐项修正（运行期日志定位是哪一条）。</li>
+<li><b>P2 选中/切换节点的输入图与全屏 ROI 态</b>：按第 5 段，确认 <code>RelatedIOChanged</code> 触发与 <code>SelectedImage</code> 切换。</li>
+<li><b>P3 渲染与缓存</b>：第 6/7 段，切节点后缓存残留与重绘。</li>
+<li><b>P4 关闭后残留</b>：第 8 段，保持与原厂一致（只降交互、不清框）。</li>
+</ol>
+
+<h2>5 证据缺口</h2>
+<table>
+<tr><th>缺什么</th><th>怎么补</th></tr>
+<tr><td>删除 NRE 堆栈</td><td>已改 catch 记录 <code>ex2.ToString()</code>（临时），复现一次即可</td></tr>
+<tr><td>ROI 三条件的运行期取值</td><td>已加 <code>【ROI诊断】</code> 日志，复现画 ROI 一次即可</td></tr>
+<tr><td>原厂“全屏 ROI / 切输入图”成对截图</td><td>用户按此前清单提供 5 组成对截图（选中/运行中/开窗/执行后/关闭后）</td></tr>
+<tr><td>缓存残留</td><td>切节点后日志/截图（是否需要新日志待前两项结果决定）</td></tr>
+</table>
+</body>
+</html>

@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 
 namespace SunEyeVision.PlatformSDKCS;
@@ -30,6 +30,40 @@ public sealed class SevModuleIoPort
 }
 
 /// <summary>
+/// 一条结果订阅关系（原厂 <c>IMVS_SUBSCRIBE_INFO</c> 的托管镜像）。
+///
+/// 原厂由平台服务端维护该表：客户端连线时经 <c>IMVS_SubscribeResultEx</c> 登记，
+/// 加载方案后经 <c>IMVS_GetMultiModuleSubscribe</c> 惰性取回并还原 <c>RelateIO</c>。
+/// 托管侧跨进程传参用字符串字段，服务端再转成定长字节结构。
+/// </summary>
+public sealed class SevResultSubscribe
+{
+	/// <summary>订阅方模块 ID（输入侧）。</summary>
+	public uint SubModuleId { get; set; }
+
+	/// <summary>订阅方输入端口名。</summary>
+	public string SubInput { get; set; }
+
+	/// <summary>发布方模块 ID（输出侧）。</summary>
+	public uint PubModuleId { get; set; }
+
+	/// <summary>发布方输出端口名。</summary>
+	public string PubOutput { get; set; }
+
+	/// <summary>发布方是否常量（原厂 nIsPubConstant）。</summary>
+	public uint IsPubConstant { get; set; }
+
+	/// <summary>索引模块 ID（原厂 nIndexModuleID）。</summary>
+	public uint IndexModuleId { get; set; }
+
+	/// <summary>索引端口名（原厂 strIndex）。</summary>
+	public string Index { get; set; }
+
+	/// <summary>索引是否常量（原厂 nIsIndexConstant）。</summary>
+	public uint IsIndexConstant { get; set; }
+}
+
+/// <summary>
 /// 平台查询的托管后端。
 ///
 /// <see cref="NativeMethods"/> 是平台 seam（原厂原生 SDK 的位置），它不认识上层的对象图；
@@ -42,6 +76,238 @@ public interface ISevPlatformHostBackend
 {
 	/// <summary>填充流程下的模块列表（IMVS_MODULE_INFO_LIST）。</summary>
 	bool TryFillModuleList(uint processId, IntPtr buffer);
+
+	/// <summary>填充全部模块列表（原厂 <c>IMVS_GetAllModuleList</c>）。</summary>
+	bool TryFillAllModuleList(IntPtr buffer);
+
+	/// <summary>按模块类型填充模块列表（原厂 <c>IMVS_GetModuleListByType</c>）。</summary>
+	bool TryFillModuleListByType(uint moduleType, IntPtr buffer);
+
+	/// <summary>
+	/// 按给定模块 ID 填启用/回调状态列表（<c>IMVS_MODULE_STATE_LIST</c>）：
+	/// 原厂 <c>IMVS_GetMultiModuEnableState</c> / <c>IMVS_GetMultiObjectLoadState</c> 共用。
+	/// </summary>
+	bool TryFillModuleStateList(uint[] moduleIds, IntPtr buffer);
+
+	/// <summary>
+	/// 填可执行流程列表（<c>IMVS_PROCESS_INFO_LIST</c>）：原厂 <c>IMVS_GetAllExecutableProcedure</c>。
+	/// 「可执行」= 未被屏蔽（<c>IMVS_ShieldProcess</c> 的屏蔽位为 0）。
+	/// </summary>
+	bool TryFillExecutableProcessList(IntPtr buffer);
+
+	/// <summary>填充全部流程列表（原厂 <c>IMVS_GetAllProcessList</c>）；客户端 <c>SevSolution.LoadProcedures</c> 依赖它。</summary>
+	bool TryFillProcessList(IntPtr buffer);
+
+	/// <summary>
+	/// 按端口名写入模块输入值（原厂 <c>IMVS_SetInputInt</c> / <c>SetInputFloat</c> / <c>SetInputString</c> 共用）。
+	/// 返回 false 表示对象图里没有该模块或该输入端口。
+	/// </summary>
+	bool SetModuleInputValues(uint moduleId, string name, object[] values);
+
+	/// <summary>
+	/// 用给定像素块替换图像端口的像素（原厂 <c>IMVS_SetInputImage</c>）。
+	/// 像素块不带宽高与格式，因此沿用端口已有图像的宽高/格式；长度不一致返回 false，不做裁剪或填充。
+	/// </summary>
+	bool SetModuleInputPixels(uint moduleId, string name, byte[] pixels);
+
+	/// <summary>
+	/// 取流程的直属模块 ID 列表（原厂 <c>IMVS_GetFirstLayerModuleConnect</c> /
+	/// <c>IMVS_GetFirstLayerModuleSubscribe</c> 的输入范围）。返回 null 表示没有该流程。
+	/// </summary>
+	uint[] GetFirstLayerModuleIds(uint processId);
+
+	/// <summary>取方案内全部流程 ID（原厂 <c>IMVS_ExecuteOnce</c> / <c>IMVS_ContinousRunStart</c> 的作用范围）。</summary>
+	uint[] GetProcedureIds();
+
+	/// <summary>读流程执行等待时间（毫秒，原厂 <c>IMVS_GetProcedureWaitTime</c>）。</summary>
+	bool TryGetProcedureWaitTime(uint processId, out uint waitTime);
+
+	/// <summary>写流程执行等待时间（毫秒，原厂 <c>IMVS_SetProcedureWaitTime</c>）。</summary>
+	bool TrySetProcedureWaitTime(uint processId, uint waitTime);
+
+	/// <summary>读流程 NG 停止动作：1 = NG 时停止该流程，0 = 继续（原厂 <c>IMVS_GetProcRunParam</c>）。</summary>
+	bool TryGetProcStopOnNg(uint processId, out uint stopAction);
+
+	/// <summary>写流程 NG 停止动作（原厂 <c>IMVS_SetProcRunParam</c>）。</summary>
+	bool TrySetProcStopOnNg(uint processId, uint stopAction);
+
+	/// <summary>
+	/// 取某对象的全部界面参数（原厂 <c>IMVS_GetUIParamValueByObject</c>）。
+	/// 返回 null 表示对象图里没有该对象；空列表表示该对象没有界面参数。
+	/// </summary>
+	IList<KeyValuePair<string, byte[]>> GetUiParams(uint objectId);
+
+	/// <summary>设置模块「失败时保留上次结果」（原厂 <c>IMVS_KeepModuleLastResult</c>）。</summary>
+	bool TrySetKeepLastResult(uint moduleId, bool keepLast);
+
+	/// <summary>登记动态参数（原厂 <c>IMVS_AddDynamicParam</c>）。</summary>
+	bool TryAddDynamicParam(uint objectId, string name);
+
+	/// <summary>动态参数改名（原厂 <c>IMVS_ModifyDynamicParam</c>）。</summary>
+	bool TryModifyDynamicParam(uint objectId, string oldName, string newName);
+
+	/// <summary>删除动态参数登记（原厂 <c>IMVS_DeleteDynamicParam</c>）。</summary>
+	bool TryDeleteDynamicParam(uint objectId, string name);
+
+	/// <summary>列出对象的动态参数名（原厂 <c>IMVS_GetAllDynamicParam</c>）。</summary>
+	bool TryGetAllDynamicParam(uint objectId, out string[] names);
+
+	/// <summary>登记动态参数来源关系（原厂 <c>IMVS_AddDynamicParamRelation</c>）。</summary>
+	bool TryAddDynamicParamRelation(uint destId, string destName, uint sourceId, string sourceName);
+
+	/// <summary>删除动态参数来源关系（原厂 <c>IMVS_DeleteDynamicParamRelation</c>）。</summary>
+	bool TryDeleteDynamicParamRelation(uint destId, string destName, uint sourceId, string sourceName);
+
+	/// <summary>查目标参数的来源列表（原厂 <c>IMVS_GetDynamicParamRelationByKey</c>），每项 = 源对象ID + 源参数名。</summary>
+	bool TryGetDynamicParamRelations(uint objectId, string name, out IList<KeyValuePair<uint, string>> sources);
+
+	/// <summary>登记组的自定义 IO 声明（原厂 <c>IMVS_SetGroupIO</c>）。</summary>
+	bool TrySetGroupIo(uint groupId, string[] inputNames, string[] outputNames);
+
+	/// <summary>登记流程的自定义 IO 声明（原厂 <c>IMVS_SetProcedureIO</c>）。</summary>
+	bool TrySetProcedureIo(uint procedureId, string[] inputNames, string[] outputNames);
+
+	/// <summary>修改模块输入端口名（原厂 <c>IMVS_ModifyModuleSubInputName</c>）。</summary>
+	bool TryRenameModuleInput(uint moduleId, string oldName, string newName);
+
+	/// <summary>
+	/// 复制模块参数（原厂 <c>IMVS_CopyModuleParam</c> / <c>IMVS_CopyModuleAlgParam</c>）。
+	/// <paramref name="algorithmOnly"/> = true 只复制运行参数（算法参数），否则连二进制与界面参数一起复制。
+	/// </summary>
+	bool TryCopyModuleParams(uint sourceId, uint destId, bool algorithmOnly);
+
+	/// <summary>
+	/// 恢复模块默认参数（原厂 <c>IMVS_SetDefaultParamList</c>）。
+	/// 只清掉用户覆盖层（运行/二进制/界面参数表），默认值仍由模块自身 XML 声明提供。
+	/// </summary>
+	bool TryResetModuleParams(uint moduleId);
+
+	/// <summary>分配新的模块 ID（原厂由服务端统一分配，客户端只接收 nNodeID）。</summary>
+	bool NextModuleId(out uint moduleId);
+
+	/// <summary>
+	/// 查容器（流程/组）下指定类型的关联模块（原厂 <c>IMVS_GetContainerRelateModuleInfo</c>）。
+	/// 关联类型：25 = 局部变量模块、26 = 流程通信模块。找不到返回 false（原厂回「无关联模块」）。
+	/// </summary>
+	bool TryGetContainerRelateModule(uint containerId, int relateModuleType, out uint relateModuleId, out string relateModuleName);
+
+	/// <summary>
+	/// 按模块类型名在指定流程下新建模块（原厂 <c>IMVS_AddOneModuleWithProcId</c>）。
+	/// 显示名默认取类型名，与原厂新建节点一致。
+	/// </summary>
+	bool TryAddModule(uint processId, string moduleName, out uint moduleId);
+
+	/// <summary>
+	/// 原厂 <c>IMVS_AddOneModule</c>：按父节点类型/id + 模块名创建对象，id 由服务端分配并返回。
+	/// <para>
+	/// 客户端从不自己编 id（原厂 <c>VmModule.CreateToModuleSet</c> 走 <c>SyncAddOneModule</c>，
+	/// 拿服务端返回的 <c>IMVS_MODULE_INFO</c> 建代理）。<paramref name="parentNodeType"/>：
+	/// 1 = 在解决方案根下建流程（<paramref name="parentId"/> 取 10999），20 = 在组下建模块，
+	/// 其余按流程内普通模块处理。
+	/// </para>
+	/// </summary>
+	/// <param name="displayName">调用方已本地化的显示名（原厂 VmModule.cs:2337-2338 由 GetLang 生成后随 SyncAddOneModule 传服务端）。</param>
+	bool TryCreateModule(uint parentId, uint parentNodeType, string moduleName, string displayName, out uint moduleId, out string createdDisplayName);
+
+	/// <summary>
+	/// 把一组模块序列化成与方案文件同格式的字节流（原厂 <c>IMVS_ExportMultiModuleData</c> /
+	/// <c>IMVS_GetModuleExportData</c>）。返回 false 表示模块不存在或没有可导出内容。
+	/// </summary>
+	bool TryExportModulesToBytes(uint[] moduleIds, out byte[] payload);
+
+	/// <summary>
+	/// 从导出文件导入流程（原厂 <c>IMVS_ImportProcess</c> / <c>IMVS_SyncImportProcess</c> 的服务端侧动作）：
+	/// 建流程节点与整棵子树，并置好「导入结果」，由既有客户端链读取 <c>importedProcedure</c> 完成收尾。
+	/// </summary>
+	bool TryImportProcess(string path, out uint processId, out string processName);
+
+	/// <summary>
+	/// 从导出文件导入组（原厂 <c>IMVS_ImportGroupModule</c> / <c>IMVS_SyncImportGroupModule</c>）：
+	/// <paramref name="processId"/> 与 <paramref name="groupId"/> 都非 0 时挂到该组下，
+	/// 仅 <paramref name="processId"/> 非 0 时挂到该流程下。
+	/// </summary>
+	bool TryImportGroupModule(uint processId, uint groupId, string path, out uint newGroupId, out string newGroupName);
+
+	/// <summary>
+	/// 独立组导入（原厂 <c>IMVS_ImportIndependentGroup</c>）：返回新建组节点的模块信息，由客户端挂到虚拟流程下。
+	/// </summary>
+	bool TryImportIndependentGroup(uint processId, string path, out uint newGroupId, out string newGroupName);
+
+	/// <summary>
+	/// 按导出数据建模块（原厂 <c>IMVS_ImportModuleDataEx</c>）：在 <paramref name="parentId"/> 下用
+	/// <paramref name="displayName"/> 建出容器里的节点，返回其模块信息字段。
+	/// </summary>
+	bool TryImportModuleDataEx(uint parentId, string displayName, byte[] payload,
+		out uint moduleId, out string moduleName, out uint moduleType, out uint processId);
+
+	/// <summary>写组 IO 上报模式（原厂 <c>IMVS_SetGroupIOReportMode</c>）。</summary>
+	bool TrySetGroupIoReportMode(uint groupId, uint mode);
+
+	/// <summary>读组 IO 上报模式（原厂 <c>IMVS_GetGroupIOReportMode</c>）。</summary>
+	bool TryGetGroupIoReportMode(uint groupId, out uint mode);
+
+	/// <summary>
+	/// 取流程最近一次执行的失败模块列表（原厂 <c>IMVS_GetModuErrorInfoList</c>）。
+	/// 每项：模块 ID、错误码、模块名、显示名。
+	/// </summary>
+	bool TryGetModuleErrors(uint processId,
+		out IList<(uint ModuleId, int ErrorCode, string ModuleName, string DisplayName)> errors);
+
+	/// <summary>把模块加入组（原厂 <c>IMVS_AddGroupSonModule</c>）。</summary>
+	bool TryAddGroupSonModule(uint groupId, uint[] moduleIds);
+
+	/// <summary>把模块从组里移除（原厂 <c>IMVS_RemoveGroupSonModule</c>）。</summary>
+	bool TryRemoveGroupSonModule(uint groupId, uint[] moduleIds);
+
+	/// <summary>删除组模块本身（原厂 <c>IMVS_DeleteGroupModule</c>）。</summary>
+	bool TryDeleteGroupModule(uint groupId);
+
+	/// <summary>登记/撤销自定义输出订阅（原厂 <c>IMVS_SetCustomOutputSubscribeInfo</c>，ifDelete 非 0 为撤销）。</summary>
+	bool TrySetCustomOutputSubscription(uint processId, int outputType, string inputName,
+		uint publishModuleId, string outputName, int ifDelete);
+
+	/// <summary>清空流程的自定义输出订阅（原厂 <c>IMVS_ClearCustomOutputInfo</c>）。</summary>
+	bool TryClearCustomOutputs(uint processId);
+
+	/// <summary>
+	/// 登记/撤销结果订阅（原厂 <c>IMVS_SubscribeResultEx</c> / <c>IMVS_UnSubscribeResultEx</c>）。
+	/// 订阅表由平台服务端维护并在服务端对象图上建立端口关联；客户端不留本地副本。
+	/// </summary>
+	bool SetResultSubscription(SevResultSubscribe subscription, bool delete);
+
+	/// <summary>
+	/// 查询结果订阅（原厂 <c>IMVS_GetMultiModuleSubscribe</c>）：返回与给定模块集合相关（订阅方或发布方）的订阅；
+	/// 返回 null 表示服务端不可用。
+	/// </summary>
+	IList<SevResultSubscribe> GetResultSubscriptions(uint[] moduleIds);
+
+	/// <summary>删除某模块输入端口上的订阅（原厂 <c>IMVS_DeleteIOBeSubscribedByParams</c>）；名字为空表示该模块全部输入端口。</summary>
+	bool DeleteIoSubscribedByParams(uint moduleId, string ioName);
+
+	/// <summary>
+	/// 登记一条参数绑定（原厂 <c>IMVS_BindGlobalVarParam</c> / <c>IMVS_SetModuleParamBinding</c>）。
+	/// <paramref name="globalVar"/> 区分「全局变量绑定」与「模块参数绑定」；
+	/// <paramref name="item"/> 是绑定项结构体的原始字节（整结构透传，避免逐字段漏项）。
+	/// </summary>
+	bool SetParamBinding(bool globalVar, uint moduleId, string paramName, byte[] item);
+
+	/// <summary>删除一条参数绑定（原厂 <c>IMVS_UnBindGlobalVarParam</c> / <c>IMVS_DelModuleParamBinding</c>）。</summary>
+	bool DeleteParamBinding(bool globalVar, uint moduleId, string paramName);
+
+	/// <summary>取某模块的全部参数绑定项（每项为结构体原始字节，顺序即插入顺序）；服务端不可用返回 null。</summary>
+	IList<byte[]> GetParamBindings(uint moduleId, bool globalVar);
+
+	/// <summary>登记模块连接边（原厂 <c>IMVS_ConnectOneModule</c>）；连接图由平台服务端维护。</summary>
+	bool ConnectModules(uint preModuleId, uint nextModuleId);
+
+	/// <summary>撤销模块连接边（原厂 <c>IMVS_DisConnectOneModule</c>）。</summary>
+	bool DisconnectModules(uint preModuleId, uint nextModuleId);
+
+	/// <summary>
+	/// 查询模块连接边（原厂 <c>IMVS_GetMultiModuleConnect</c>）：返回与给定模块集合相关（前置或后继）的边；
+	/// 返回 null 表示服务端不可用。
+	/// </summary>
+	IList<(uint PreModuleId, uint NextModuleId)> GetModuleConnects(uint[] moduleIds);
 
 	/// <summary>填充对象的第一层节点树（IMVS_NODE_TREE_INFO）。</summary>
 	bool TryFillFirstLayerTree(uint objectId, uint objectType, IntPtr buffer);
@@ -81,6 +347,23 @@ public interface ISevPlatformHostBackend
 
 	/// <summary>执行单个模块；返回 false 表示对象图里没有该模块。</summary>
 	bool TryExecuteModule(uint moduleId);
+
+	/// <summary>
+	/// 查询模块结果（原厂 CModuleRstCache::QueryModuleHistoryResult）。
+	/// <paramref name="executeCount"/> 为 0 表示不按执行号过滤；<paramref name="index"/> 是条数偏移。
+	/// 返回 false 表示对象图里没有该模块。
+	/// </summary>
+	bool TryQueryModuleResults(uint moduleId, uint executeCount, int index, int requestNum,
+		out IList<ImvsSdkDefine.IMVS_MODULE_RESULT_INFO_LIST_EX_Data> results, out int totalNum);
+
+	/// <summary>取模块所属流程 ID（重名校验范围）；返回 false 表示对象图里没有该模块。</summary>
+	bool TryGetModuleProcessId(uint moduleId, out uint processId);
+
+	/// <summary>
+	/// 取方案内全部流程（ID + 显示名），供平台侧在方案加载后重建流程注册表。
+	/// 原厂由服务端在加载时自行维护流程管理器；本产品没有服务端，需由对象图回填。
+	/// </summary>
+	IList<KeyValuePair<uint, string>> GetProcesses();
 
 	/// <summary>
 	/// 读方案自动保存开关（原厂由服务端保存，1=开启、0=关闭）。
@@ -136,6 +419,15 @@ public interface ISevPlatformHostBackend
 	/// <summary>写模块结果缓存开关与缓存数量。</summary>
 	bool TrySetModuleResultBuffer(bool enable, uint num);
 
+	/// <summary>
+	/// 设置模块结果上报开关（原厂 IMVS_SetReportModuleResult_V2 / SetAll / SetNone）。
+	/// <paramref name="mode"/> 取 <c>IMVS_REPORT_RESULT_TYPE</c>：1=NONE 全关、2=ALL 全开、3=PART 单模块。
+	/// </summary>
+	bool SetReportModuleResult(int mode, uint moduleId, bool enable);
+
+	/// <summary>设置上报白名单：只有列表内的模块上报（原厂 IMVS_SetReportModuleResult）。</summary>
+	bool SetReportModuleWhitelist(uint[] moduleIds);
+
 	/// <summary>保存方案到指定路径（原厂由服务端写私有格式，本产品写 ZIP+JSON 容器）。</summary>
 	bool TrySaveSolution(string path, string password);
 
@@ -144,6 +436,21 @@ public interface ISevPlatformHostBackend
 
 	/// <summary>校验方案文件：是否本产品可识别、是否带密码。</summary>
 	bool TryValidateSolution(string path, out bool hasPassword, out bool validFormat);
+
+	/// <summary>
+	/// 读方案文件记录的产品版本与当前产品版本（原厂 <c>IMVS_GetSolutionVersion</c>）。
+	/// 返回 false 表示文件不是本产品可识别的容器。
+	/// </summary>
+	bool TryGetSolutionVersion(string path, out string targetVersion, out string currentVersion);
+
+	/// <summary>取当前方案路径与密码（原厂 <c>IMVS_GetSolutionPath</c>）。</summary>
+	bool TryGetSolutionPath(out string path, out string password);
+
+	/// <summary>保存到当前方案路径（原厂 <c>IMVS_LightSaveSolution</c>）。</summary>
+	bool TryLightSaveSolution();
+
+	/// <summary>读流程/组导出文件记录的产品版本（原厂 <c>IMVS_GetPrcVersion</c> / <c>IMVS_GetGroVersion</c>）。</summary>
+	bool TryGetFileVersion(string path, out string version);
 
 	/// <summary>读对象数量上限（最大流程数、最大模块数），原厂按授权狗给出。</summary>
 	bool TryGetObjectLimits(out uint maxProcessNum, out uint maxModuleNum);
@@ -161,5 +468,30 @@ public static class SevPlatformHostBackend
 	{
 		get { return _current; }
 		set { _current = value; }
+	}
+
+	/// <summary>
+	/// 通知「方案加载结束」。原厂这条是服务端上报（IMVS_SOLUTION_LOAD_END_INFO）经平台消息回调
+	/// 到达客户端的；远端模式下由宿主把推送转成这一次调用，进程内模式由后端自己上报。
+	/// 客户端 SolutionManager.SyncLoadSolution 就等它解除等待。
+	/// </summary>
+	/// <summary>
+	/// 把服务端上报的一条平台消息交给客户端既有回调链（服务端 → 客户端观察通道）。
+	/// 载荷是原厂结构体的原始字节，由 CSevObjectBase 按 infoType 反序列化。
+	/// </summary>
+	public static void RaisePlatformInfo(uint infoType, byte[] payload)
+	{
+		SevPlatformHost.RaisePlatformInfo(infoType, payload);
+	}
+
+	public static void NotifySolutionLoadEnd(string path, uint status)
+	{
+		SevPlatformHost.ReportSolutionLoadEnd(path, status);
+	}
+
+	/// <summary>上报「方案保存结束」（原厂 infoType 17）；进程内模式保存后必须调用，否则客户端会一直等。</summary>
+	public static void NotifySolutionSaveEnd(string path, uint status)
+	{
+		SevPlatformHost.ReportSolutionSaveEnd(path, status);
 	}
 }

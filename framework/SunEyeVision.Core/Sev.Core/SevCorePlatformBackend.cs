@@ -1,8 +1,9 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Runtime.InteropServices;
 using SunEyeVision.Controls.Interface;
+using SunEyeVision.Log;
 using SunEyeVision.PlatformSDKCS;
 using SunEyeVision.Utility;
 
@@ -15,9 +16,12 @@ namespace SunEyeVision.Core;
 /// 流程下的模块列表、对象的第一层节点树都来自内存中的模块树，空流程就是 0 项。
 /// 只有在对象图里找不到目标对象时才返回 false（由 seam 显式报错），不伪造数据。
 /// </summary>
-internal sealed class SevCorePlatformBackend : ISevPlatformHostBackend
+public sealed class SevCorePlatformBackend : ISevPlatformHostBackend
 {
 	private const int MaxNodeCount = 2064;
+
+	/// <summary>流程列表容量（原厂 IMVS_PROCESS_INFO_LIST.astProcessInfo 固定 1000）。</summary>
+	private const int MaxProcessCount = 1000;
 
 	public bool TryFillModuleList(uint processId, IntPtr buffer)
 	{
@@ -46,8 +50,1295 @@ internal sealed class SevCorePlatformBackend : ISevPlatformHostBackend
 		return true;
 	}
 
-	public bool TryFillFirstLayerTree(uint objectId, uint objectType, IntPtr buffer)
+	/// <summary>全部模块（原厂 IMVS_GetAllModuleList）：流程、组、工具节点都在对象图索引里。</summary>
+	public bool TryFillAllModuleList(IntPtr buffer)
 	{
+		SevSolution solution = SevSolution.Instance;
+		if (buffer == IntPtr.Zero || solution?.AllModules == null)
+		{
+			return false;
+		}
+		List<ISevModule> modules = new List<ISevModule>(solution.AllModules.Count);
+		foreach (SevModule module in solution.AllModules.Values)
+		{
+			if (module != null)
+			{
+				modules.Add(module);
+			}
+		}
+		return FillModuleInfoList(modules, buffer);
+	}
+
+	/// <summary>按模块类型过滤（原厂 IMVS_GetModuleListByType）。</summary>
+	public bool TryFillModuleListByType(uint moduleType, IntPtr buffer)
+	{
+		SevSolution solution = SevSolution.Instance;
+		if (buffer == IntPtr.Zero || solution?.AllModules == null)
+		{
+			return false;
+		}
+		List<ISevModule> modules = new List<ISevModule>();
+		foreach (SevModule item in solution.AllModules.Values)
+		{
+			ISevModule module = item;
+			if (module != null && module.ModuleType == moduleType)
+			{
+				modules.Add(module);
+			}
+		}
+		return FillModuleInfoList(modules, buffer);
+	}
+
+	/// <summary>按模块 ID 填启用状态（原厂 IMVS_GetMultiModuEnableState / GetMultiObjectLoadState）。</summary>
+	public bool TryFillModuleStateList(uint[] moduleIds, IntPtr buffer)
+	{
+		SevSolution solution = SevSolution.Instance;
+		if (buffer == IntPtr.Zero || moduleIds == null || solution?.AllModules == null)
+		{
+			return false;
+		}
+		int count = Math.Min(moduleIds.Length, MaxNodeCount);
+		ImvsSdkDefine.IMVS_MODULE_STATE_LIST list = new ImvsSdkDefine.IMVS_MODULE_STATE_LIST
+		{
+			nNum = count,
+			astModuState = new ImvsSdkDefine.IMVS_MODULE_STATE_INFO[MaxNodeCount],
+			nReserved = new uint[4]
+		};
+		for (int i = 0; i < count; i++)
+		{
+			uint enable = 1u;
+			if (solution.AllModules.TryGetValue(moduleIds[i], out SevModule module) && module != null && module.IsForbidden)
+			{
+				enable = 0u;
+			}
+			list.astModuState[i] = new ImvsSdkDefine.IMVS_MODULE_STATE_INFO
+			{
+				nModuleId = moduleIds[i],
+				nEnable = enable,
+				nCallback = 0u
+			};
+		}
+		Marshal.StructureToPtr(list, buffer, false);
+		return true;
+	}
+
+	private static bool FillModuleInfoList(List<ISevModule> modules, IntPtr buffer)
+	{
+		int count = Math.Min(modules.Count, MaxNodeCount);
+		ImvsSdkDefine.IMVS_MODULE_INFO_LIST list = new ImvsSdkDefine.IMVS_MODULE_INFO_LIST
+		{
+			nNum = (uint)count,
+			astModuleInfo = new ImvsSdkDefine.IMVS_MODULE_INFO[MaxNodeCount],
+			nReserved = new uint[4]
+		};
+		for (int i = 0; i < count; i++)
+		{
+			list.astModuleInfo[i] = MakeModuleInfo(modules[i]);
+		}
+		Marshal.StructureToPtr(list, buffer, false);
+		return true;
+	}
+
+	/// <summary>可执行流程列表（原厂 IMVS_GetAllExecutableProcedure）：未被屏蔽的流程。</summary>
+	/// <summary>按端口名写模块输入值（原厂 IMVS_SetInputInt / SetInputFloat / SetInputString）。</summary>
+	public bool SetModuleInputValues(uint moduleId, string name, object[] values)
+	{
+		SevSolution solution = SevSolution.Instance;
+		if (solution?.AllModules == null || string.IsNullOrEmpty(name))
+		{
+			return false;
+		}
+		if (!solution.AllModules.TryGetValue(moduleId, out SevModule module) || module?.Inputs == null)
+		{
+			return false;
+		}
+		SevIO io = module.Inputs[name];
+		if (io == null)
+		{
+			return false;
+		}
+		io.Value = values;
+		return true;
+	}
+
+	/// <summary>用像素块替换图像端口像素（原厂 IMVS_SetInputImage），宽高与格式沿用端口已有图像。</summary>
+	public bool SetModuleInputPixels(uint moduleId, string name, byte[] pixels)
+	{
+		SevSolution solution = SevSolution.Instance;
+		if (solution?.AllModules == null || string.IsNullOrEmpty(name) || pixels == null)
+		{
+			return false;
+		}
+		if (!solution.AllModules.TryGetValue(moduleId, out SevModule module) || module?.Inputs == null)
+		{
+			return false;
+		}
+		SevIO io = module.Inputs[name];
+		if (io?.Value is not System.Collections.IEnumerable enumerable)
+		{
+			return false;
+		}
+		foreach (object item in enumerable)
+		{
+			if (item is SunEyeVision.Data.ImageData image)
+			{
+				if (image.ImageBuffer == null || image.ImageBuffer.Length != pixels.Length)
+				{
+					return false;
+				}
+				image.ImageBuffer = pixels;
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/// <summary>流程的直属模块 ID 列表（原厂 IMVS_GetFirstLayerModuleConnect / Subscribe 的范围）。</summary>
+	public uint[] GetFirstLayerModuleIds(uint processId)
+	{
+		SevModuleSet set = FindModuleSet(processId);
+		if (set == null)
+		{
+			return null;
+		}
+		List<ISevModule> children = ChildrenOf(set);
+		uint[] ids = new uint[children.Count];
+		for (int i = 0; i < children.Count; i++)
+		{
+			ids[i] = children[i].ID;
+		}
+		return ids;
+	}
+
+	/// <summary>方案内全部流程 ID（原厂 IMVS_ExecuteOnce / IMVS_ContinousRunStart 的作用范围）。</summary>
+	public uint[] GetProcedureIds()
+	{
+		SevSolution solution = SevSolution.Instance;
+		if (solution?.AllModules == null)
+		{
+			return null;
+		}
+		List<uint> ids = new List<uint>();
+		foreach (SevModule module in solution.AllModules.Values)
+		{
+			if (module is SevProcedure procedure)
+			{
+				ids.Add(procedure.ID);
+			}
+		}
+		return ids.ToArray();
+	}
+
+	/// <summary>流程执行等待时间（毫秒，原厂 IMVS_GetProcedureWaitTime）。</summary>
+	public bool TryGetProcedureWaitTime(uint processId, out uint waitTime)
+	{
+		waitTime = 0u;
+		SevSolution solution = SevSolution.Instance;
+		if (solution?.AllModules == null || !solution.AllModules.TryGetValue(processId, out SevModule module))
+		{
+			return false;
+		}
+		if (module is not SevProcedure procedure)
+		{
+			return false;
+		}
+		waitTime = procedure.ProcessWaitTime;
+		return true;
+	}
+
+	/// <summary>流程执行等待时间（毫秒，原厂 IMVS_SetProcedureWaitTime）。超上限按上限存，不静默截断到 0。</summary>
+	public bool TrySetProcedureWaitTime(uint processId, uint waitTime)
+	{
+		SevSolution solution = SevSolution.Instance;
+		if (solution?.AllModules == null || !solution.AllModules.TryGetValue(processId, out SevModule module))
+		{
+			return false;
+		}
+		if (module is not SevProcedure procedure)
+		{
+			return false;
+		}
+		procedure.ProcessWaitTime = Math.Min(waitTime, SevProcedure.MaxProcessWaitTime);
+		return true;
+	}
+
+	/// <summary>流程 NG 停止动作（原厂 IMVS_GetProcRunParam：1 = 停止、0 = 继续）。</summary>
+	public bool TryGetProcStopOnNg(uint processId, out uint stopAction)
+	{
+		stopAction = 0u;
+		SevSolution solution = SevSolution.Instance;
+		if (solution?.AllModules == null || !solution.AllModules.TryGetValue(processId, out SevModule module))
+		{
+			return false;
+		}
+		if (module is not SevProcedure procedure)
+		{
+			return false;
+		}
+		stopAction = procedure.StopOnNgValue ? 1u : 0u;
+		return true;
+	}
+
+	/// <summary>流程 NG 停止动作（原厂 IMVS_SetProcRunParam：非 0 视为停止）。</summary>
+	public bool TrySetProcStopOnNg(uint processId, uint stopAction)
+	{
+		SevSolution solution = SevSolution.Instance;
+		if (solution?.AllModules == null || !solution.AllModules.TryGetValue(processId, out SevModule module))
+		{
+			return false;
+		}
+		if (module is not SevProcedure procedure)
+		{
+			return false;
+		}
+		procedure.StopOnNgValue = stopAction != 0u;
+		return true;
+	}
+
+	/// <summary>某对象的全部界面参数（原厂 IMVS_GetUIParamValueByObject）。</summary>
+	public IList<KeyValuePair<string, byte[]>> GetUiParams(uint objectId)
+	{
+		SevSolution solution = SevSolution.Instance;
+		if (solution?.AllModules == null || !solution.AllModules.TryGetValue(objectId, out SevModule module) || module == null)
+		{
+			return null;
+		}
+		List<KeyValuePair<string, byte[]>> list = new List<KeyValuePair<string, byte[]>>();
+		foreach (KeyValuePair<string, byte[]> pair in module.UIParams)
+		{
+			list.Add(pair);
+		}
+		return list;
+	}
+
+	/// <summary>设置模块「失败时保留上次结果」（原厂 IMVS_KeepModuleLastResult）。</summary>
+	public bool TrySetKeepLastResult(uint moduleId, bool keepLast)
+	{
+		SevSolution solution = SevSolution.Instance;
+		if (solution?.AllModules == null || !solution.AllModules.TryGetValue(moduleId, out SevModule module) || module == null)
+		{
+			return false;
+		}
+		module.KeepLastResult = keepLast;
+		return true;
+	}
+
+	/// <summary>登记动态参数（原厂 IMVS_AddDynamicParam）。</summary>
+	public bool TryAddDynamicParam(uint objectId, string name)
+	{
+		return SevDynamicParamStore.Add(objectId, name);
+	}
+
+	/// <summary>动态参数改名（原厂 IMVS_ModifyDynamicParam）。</summary>
+	public bool TryModifyDynamicParam(uint objectId, string oldName, string newName)
+	{
+		return SevDynamicParamStore.Modify(objectId, oldName, newName);
+	}
+
+	/// <summary>删除动态参数登记（原厂 IMVS_DeleteDynamicParam）。</summary>
+	public bool TryDeleteDynamicParam(uint objectId, string name)
+	{
+		return SevDynamicParamStore.Delete(objectId, name);
+	}
+
+	/// <summary>列出对象的动态参数名（原厂 IMVS_GetAllDynamicParam）。</summary>
+	public bool TryGetAllDynamicParam(uint objectId, out string[] names)
+	{
+		names = SevDynamicParamStore.GetAll(objectId);
+		return true;
+	}
+
+	/// <summary>登记动态参数来源关系（原厂 IMVS_AddDynamicParamRelation）。</summary>
+	public bool TryAddDynamicParamRelation(uint destId, string destName, uint sourceId, string sourceName)
+	{
+		return SevDynamicParamStore.AddRelation(destId, destName, sourceId, sourceName);
+	}
+
+	/// <summary>删除动态参数来源关系（原厂 IMVS_DeleteDynamicParamRelation）。</summary>
+	public bool TryDeleteDynamicParamRelation(uint destId, string destName, uint sourceId, string sourceName)
+	{
+		return SevDynamicParamStore.DeleteRelation(destId, destName, sourceId, sourceName);
+	}
+
+	/// <summary>查目标参数的来源列表（原厂 IMVS_GetDynamicParamRelationByKey）。</summary>
+	public bool TryGetDynamicParamRelations(uint objectId, string name, out IList<KeyValuePair<uint, string>> sources)
+	{
+		IList<SevDynamicParamStore.Relation> relations = SevDynamicParamStore.GetRelations(objectId, name);
+		List<KeyValuePair<uint, string>> list = new List<KeyValuePair<uint, string>>(relations.Count);
+		foreach (SevDynamicParamStore.Relation relation in relations)
+		{
+			list.Add(new KeyValuePair<uint, string>(relation.SourceId, relation.SourceName));
+		}
+		sources = list;
+		return true;
+	}
+
+	/// <summary>登记组的自定义 IO 声明（原厂 IMVS_SetGroupIO）。</summary>
+	public bool TrySetGroupIo(uint groupId, string[] inputNames, string[] outputNames)
+	{
+		if (groupId == 0u)
+		{
+			return false;
+		}
+		SevPlatformStateStore.SetGroupIo(groupId, inputNames, outputNames);
+		return true;
+	}
+
+	/// <summary>复制模块参数（原厂 IMVS_CopyModuleParam / CopyModuleAlgParam）。</summary>
+	public bool TryCopyModuleParams(uint sourceId, uint destId, bool algorithmOnly)
+	{
+		SevSolution solution = SevSolution.Instance;
+		if (solution?.AllModules == null || sourceId == destId)
+		{
+			return false;
+		}
+		if (!solution.AllModules.TryGetValue(sourceId, out SevModule source) || source == null)
+		{
+			return false;
+		}
+		if (!solution.AllModules.TryGetValue(destId, out SevModule dest) || dest == null)
+		{
+			return false;
+		}
+		foreach (KeyValuePair<string, string> pair in source.ParamValues)
+		{
+			dest.ParamValues[pair.Key] = pair.Value;
+		}
+		if (!algorithmOnly)
+		{
+			foreach (KeyValuePair<string, byte[]> pair in source.ParamBinary)
+			{
+				dest.ParamBinary[pair.Key] = pair.Value == null ? null : (byte[])pair.Value.Clone();
+			}
+			foreach (KeyValuePair<string, byte[]> pair in source.UIParams)
+			{
+				dest.UIParams[pair.Key] = pair.Value == null ? null : (byte[])pair.Value.Clone();
+			}
+		}
+		SevSolution.MarkModified();
+		return true;
+	}
+
+	/// <summary>把一组模块序列化成字节流（原厂 IMVS_ExportMultiModuleData / GetModuleExportData）。</summary>
+	public bool TryExportModulesToBytes(uint[] moduleIds, out byte[] payload)
+	{
+		payload = null;
+		SevSolution solution = SevSolution.Instance;
+		if (solution?.AllModules == null || moduleIds == null || moduleIds.Length == 0)
+		{
+			return false;
+		}
+		List<SevModule> modules = new List<SevModule>(moduleIds.Length);
+		foreach (uint moduleId in moduleIds)
+		{
+			if (solution.AllModules.TryGetValue(moduleId, out SevModule module) && module != null)
+			{
+				modules.Add(module);
+			}
+		}
+		if (modules.Count == 0)
+		{
+			return false;
+		}
+		payload = SevSolutionFileStore.SaveSubsetToBytes(modules);
+		return payload != null && payload.Length > 0;
+	}
+
+	/// <summary>分配模块 ID：与 UI 新建节点同一来源，避免两套计数器撞号。</summary>
+	public bool NextModuleId(out uint moduleId)
+	{
+		moduleId = SevSolution.NextModuleId();
+		return true;
+	}
+
+	/// <summary>
+	/// 查容器下的关联模块（原厂 IMVS_GetContainerRelateModuleInfo）：按模块类型匹配直属子节点。
+	/// 本产品尚未迁入局部变量/流程通信模块，因此通常返回 false，由 seam 回「无关联模块」。
+	/// </summary>
+	public bool TryGetContainerRelateModule(uint containerId, int relateModuleType,
+		out uint relateModuleId, out string relateModuleName)
+	{
+		relateModuleId = 0u;
+		relateModuleName = string.Empty;
+		SevSolution solution = SevSolution.Instance;
+		if (solution?.AllModules == null
+			|| !solution.AllModules.TryGetValue(containerId, out SevModule container)
+			|| container is not SevModuleSet set)
+		{
+			return false;
+		}
+		foreach (SevModule child in set.Modules)
+		{
+			if (child != null && ((ISevModule)child).ModuleType == (uint)relateModuleType)
+			{
+				relateModuleId = child.ID;
+				relateModuleName = string.IsNullOrEmpty(child.StrModuleName) ? child.Name : child.StrModuleName;
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/// <summary>按模块类型名在流程下新建模块（原厂 IMVS_AddOneModuleWithProcId）。</summary>
+	public bool TryAddModule(uint processId, string moduleName, out uint moduleId)
+	{
+		moduleId = 0u;
+		SevSolution solution = SevSolution.Instance;
+		if (solution?.AllModules == null || string.IsNullOrEmpty(moduleName))
+		{
+			return false;
+		}
+		SevModule parent = null;
+		if (processId != 0u && !solution.AllModules.TryGetValue(processId, out parent))
+		{
+			return false;
+		}
+		SevModuleSet target = parent as SevModuleSet ?? solution;
+		ImvsSdkDefine.IMVS_MODULE_INFO info = new ImvsSdkDefine.IMVS_MODULE_INFO
+		{
+			nNodeID = SevSolution.NextModuleId(),
+			strDisplayName = SunEyeVision.PlatformSDKCS.StringUtil.UTF8GetFixLenBytes(moduleName, 256),
+			strModuleName = SunEyeVision.PlatformSDKCS.StringUtil.UTF8GetFixLenBytes(moduleName, 64),
+			nModuleType = 0u,
+			nProcessID = processId,
+			strModuleGUID = new byte[256],
+			nReserved = new uint[4]
+		};
+		SevModule created = target.AddModuleByInfo(info);
+		if (created == null)
+		{
+			return false;
+		}
+		moduleId = created.ID;
+		return true;
+	}
+
+	/// <summary>
+	/// 原厂 <c>IMVS_AddOneModule</c> 的服务端侧动作：分配 id 并把对象登记到对应父节点下。
+	/// 客户端不分配 id，一律用这里返回的值。
+	/// </summary>
+	public bool TryCreateModule(uint parentId, uint parentNodeType, string moduleName, string displayName, out uint moduleId, out string createdDisplayName)
+	{
+		moduleId = 0u;
+		createdDisplayName = string.IsNullOrEmpty(displayName) ? moduleName : displayName;
+		SevSolution solution = SevSolution.Instance;
+		if (solution?.AllModules == null || string.IsNullOrEmpty(moduleName))
+		{
+			return false;
+		}
+		// parentNodeType=1 且父 id 为根标记（10999，原厂 CreateToModuleSet 传入值）：在解决方案根下建流程
+		if (parentNodeType == 1u && (parentId == 0u || parentId == 10999u))
+		{
+			ImvsSdkDefine.IMVS_PROCESS_INFO procInfo = new ImvsSdkDefine.IMVS_PROCESS_INFO
+			{
+				// 流程 ID 走 10000 段（原厂实机 pId=10001/10002），不与模块池混用。
+				nProcID = SevSolution.NextProcedureId(),
+				// 原厂服务端对默认流程自动编号：新建空方案第一个流程就是「流程1」，不是「流程」。
+				// 显式命名（如导入/命令指定名）不在此列，按传入值原样使用。
+				strProcName = SunEyeVision.PlatformSDKCS.StringUtil.UTF8GetFixLenBytes(
+					UniqueDefaultName(solution, moduleName), 64),
+				nModuleType = 1u,
+				strProcGUID = new byte[256],
+				nInitErrorCode = 0,
+				nReserved = new uint[4]
+			};
+			SevModule procedure = solution.AddModuleByInfo(procInfo);
+			if (procedure == null)
+			{
+				return false;
+			}
+			moduleId = procedure.ID;
+			createdDisplayName = procedure.Name;
+			return true;
+		}
+		SevModule parent = null;
+		if (parentId != 0u && !solution.AllModules.TryGetValue(parentId, out parent))
+		{
+			return false;
+		}
+		SevModuleSet target = parent as SevModuleSet ?? solution;
+		// 组走 21000 段（原厂实机组 id=21000 = NORMAL_MIN_ID_GROUP）；其余模块走 0 起的方案级单池。
+		// 判据是模块自身是否为 IMVSGroup，不是父节点类型：parentNodeType 传的是父类型
+		// （SevModule.cs:1697 流程=1、:1702 组=20），按父类型判会方向反转——
+		// 在流程下建组落进模块池，在组下建普通节点反被当成组。
+		bool isGroup = string.Equals(moduleName, "IMVSGroup", StringComparison.Ordinal);
+		// 只有工具箱默认基础名才追加同类序号；用户显式命名/导入带回的名字原样保留。
+		string finalDisplayName = UseDefaultDisplayName(moduleName, createdDisplayName)
+			? SevSolution.NextNameIn(target, createdDisplayName)
+			: createdDisplayName;
+		ImvsSdkDefine.IMVS_MODULE_INFO info = new ImvsSdkDefine.IMVS_MODULE_INFO
+		{
+			nNodeID = isGroup ? SevSolution.NextGroupId() : SevSolution.NextModuleId(),
+			// 名称后缀按直接父容器内同类计数（原厂实机：组内两个图像源为「图像源1」「图像源2」）。
+			strDisplayName = SunEyeVision.PlatformSDKCS.StringUtil.UTF8GetFixLenBytes(finalDisplayName, 256),
+			strModuleName = SunEyeVision.PlatformSDKCS.StringUtil.UTF8GetFixLenBytes(moduleName, 64),
+			nModuleType = isGroup ? 20u : 0u,
+			nProcessID = parentId,
+			strModuleGUID = new byte[256],
+			nReserved = new uint[4]
+		};
+		SevModule created = target.AddModuleByInfo(info);
+		if (created == null)
+		{
+			return false;
+		}
+		moduleId = created.ID;
+		createdDisplayName = created.Name;
+		return true;
+	}
+
+
+	/// <summary>
+	/// 是否为「工具箱默认基础名」——只有它才追加同类序号。
+	/// 原厂 <c>VmModule.CreateToModuleSet</c> 传的是 <c>GetLang(类型名)</c>，所以默认名
+	/// 既可能等于类型名，也可能等于本地化名；用户显式改名、导入带回的名字两者都不等，
+	/// 必须原样保留，否则改名与导入都会被追加后缀。
+	/// </summary>
+	private static bool UseDefaultDisplayName(string moduleName, string displayName)
+	{
+		if (string.IsNullOrEmpty(displayName) || string.Equals(displayName, moduleName, StringComparison.Ordinal))
+		{
+			return true;
+		}
+		string localized = SunEyeVision.Localization.AppLocalizationService.GetLang(moduleName);
+		return string.Equals(displayName, localized, StringComparison.Ordinal);
+	}
+
+	/// <summary>
+	/// 默认流程名自动编号：原厂新建空方案的第一个流程名为「流程1」，之后「流程2」…
+	/// 只有类型名（SevProcedure/VmProcedure）走编号，显式命名的流程原样使用。
+	/// </summary>
+	private static string UniqueDefaultName(SevSolution solution, string name)
+	{
+		// 流程走 SyncAddOneProcess(GetLang("Lang_Process"))，传进来的是已本地化的默认流程名；
+		// 语言包没有 "SevProcedure" 这个键时 GetLang 会回退成 key 本身，不能拿它当基准。
+		string baseName = SunEyeVision.Localization.AppLocalizationService.GetLang("Lang_Process");
+		if (string.IsNullOrEmpty(baseName) || baseName == "Lang_Process")
+		{
+			baseName = "流程";
+		}
+		if (name != "SevProcedure" && name != "VmProcedure" && name != baseName && name != "流程")
+		{
+			return name;
+		}
+		IReadOnlyList<SevModule> all = ((ISevEngineGraph)solution).EnumerateModules();
+		for (int n = 1; n < 10000; n++)
+		{
+			string candidate = baseName + n;
+			bool exists = false;
+			foreach (SevModule module in all)
+			{
+				if (module is SevProcedure && string.Equals(module.Name, candidate, StringComparison.Ordinal))
+				{
+					exists = true;
+					break;
+				}
+			}
+			if (!exists)
+			{
+				return candidate;
+			}
+		}
+		return baseName;
+	}
+
+	/// <summary>导入流程（原厂 IMVS_ImportProcess / SyncImportProcess 的服务端侧动作）。</summary>
+	public bool TryImportProcess(string path, out uint processId, out string processName)
+	{
+		processId = 0u;
+		processName = string.Empty;
+		SevModule imported;
+		if (!SevSolutionFileStore.ImportFromFile(null, path, out imported) || imported == null)
+		{
+			return false;
+		}
+		processId = imported.ID;
+		processName = imported.Name ?? string.Empty;
+		if (imported is SevProcedure procedure)
+		{
+			SevSolution.NotifyProcedureImported(procedure, 0);
+		}
+		return true;
+	}
+
+	/// <summary>导入组（原厂 IMVS_ImportGroupModule / SyncImportGroupModule 的服务端侧动作）。</summary>
+	public bool TryImportGroupModule(uint processId, uint groupId, string path, out uint newGroupId, out string newGroupName)
+	{
+		newGroupId = 0u;
+		newGroupName = string.Empty;
+		SevSolution solution = SevSolution.Instance;
+		if (solution?.AllModules == null)
+		{
+			return false;
+		}
+		SevModule parent = null;
+		if (groupId != 0u)
+		{
+			solution.AllModules.TryGetValue(groupId, out parent);
+		}
+		if (parent == null && processId != 0u)
+		{
+			solution.AllModules.TryGetValue(processId, out parent);
+		}
+		SevModule imported;
+		if (!SevSolutionFileStore.ImportFromFile(parent, path, out imported) || imported == null)
+		{
+			return false;
+		}
+		newGroupId = imported.ID;
+		newGroupName = imported.Name ?? string.Empty;
+		SevSolution.NotifyGroupImported(imported, 0);
+		return true;
+	}
+
+	/// <summary>独立组导入（原厂 IMVS_ImportIndependentGroup）。</summary>
+	public bool TryImportIndependentGroup(uint processId, string path, out uint newGroupId, out string newGroupName)
+	{
+		newGroupId = 0u;
+		newGroupName = string.Empty;
+		SevModule imported;
+		if (!SevSolutionFileStore.ImportFromFile(null, path, out imported) || imported == null)
+		{
+			return false;
+		}
+		// 独立组不挂在方案根上：原厂由客户端把它挂到虚拟流程下，这里先摘掉根集合的成员关系。
+		if (imported.Parent is IChildren owner)
+		{
+			owner.Children.Remove(imported);
+		}
+		imported.Parent = null;
+		newGroupId = imported.ID;
+		newGroupName = imported.Name ?? string.Empty;
+		SevSolution.NotifyGroupImported(imported, 0);
+		return true;
+	}
+
+	/// <summary>按导出数据建模块（原厂 IMVS_ImportModuleDataEx）。</summary>
+	public bool TryImportModuleDataEx(uint parentId, string displayName, byte[] payload,
+		out uint moduleId, out string moduleName, out uint moduleType, out uint processId)
+	{
+		moduleId = 0u;
+		moduleName = string.Empty;
+		moduleType = 0u;
+		processId = 0u;
+		SevSolution solution = SevSolution.Instance;
+		if (solution?.AllModules == null)
+		{
+			return false;
+		}
+		SevModule parent = null;
+		if (parentId != 0u && !solution.AllModules.TryGetValue(parentId, out parent))
+		{
+			return false;
+		}
+		SevModule imported;
+		if (!SevSolutionFileStore.ImportInto(parent, payload, out imported) || imported == null)
+		{
+			return false;
+		}
+		if (!string.IsNullOrEmpty(displayName))
+		{
+			imported.Name = displayName;
+		}
+		moduleId = imported.ID;
+		moduleName = imported.StrModuleName ?? string.Empty;
+		moduleType = ((ISevModule)imported).ModuleType;
+		processId = (imported.Parent as SevModule)?.ID ?? 0u;
+		return true;
+	}
+
+	/// <summary>恢复模块默认参数（原厂 IMVS_SetDefaultParamList）：清用户覆盖层，默认值仍来自模块 XML。</summary>
+	public bool TryResetModuleParams(uint moduleId)
+	{
+		SevSolution solution = SevSolution.Instance;
+		if (solution?.AllModules == null || !solution.AllModules.TryGetValue(moduleId, out SevModule module) || module == null)
+		{
+			return false;
+		}
+		// 不能调 SevModule.ResetParam()：它的实现正是回调本 seam，直接调用会递归。
+		module.ParamValues.Clear();
+		module.ParamBinary.Clear();
+		module.UIParams.Clear();
+		SevSolution.MarkModified();
+		return true;
+	}
+
+	/// <summary>登记流程的自定义 IO 声明（原厂 IMVS_SetProcedureIO）。</summary>
+	public bool TrySetProcedureIo(uint procedureId, string[] inputNames, string[] outputNames)
+	{
+		if (procedureId == 0u)
+		{
+			return false;
+		}
+		SevPlatformStateStore.SetProcedureIo(procedureId, inputNames, outputNames);
+		return true;
+	}
+
+	/// <summary>修改模块输入端口名（原厂 IMVS_ModifyModuleSubInputName）。</summary>
+	public bool TryRenameModuleInput(uint moduleId, string oldName, string newName)
+	{
+		SevSolution solution = SevSolution.Instance;
+		if (solution?.AllModules == null || string.IsNullOrEmpty(oldName) || string.IsNullOrEmpty(newName))
+		{
+			return false;
+		}
+		if (!solution.AllModules.TryGetValue(moduleId, out SevModule module) || module?.Inputs == null)
+		{
+			return false;
+		}
+		SevIO io = module.Inputs[oldName];
+		if (io == null || module.Inputs[newName] != null)
+		{
+			return false;
+		}
+		io.Name = newName;
+		SevSolution.MarkModified();
+		return true;
+	}
+
+	/// <summary>写组 IO 上报模式（原厂 IMVS_SetGroupIOReportMode）。</summary>
+	public bool TrySetGroupIoReportMode(uint groupId, uint mode)
+	{
+		if (groupId == 0u)
+		{
+			return false;
+		}
+		SevPlatformStateStore.SetGroupIoReportMode(groupId, mode);
+		return true;
+	}
+
+	/// <summary>读组 IO 上报模式（原厂 IMVS_GetGroupIOReportMode）。</summary>
+	public bool TryGetGroupIoReportMode(uint groupId, out uint mode)
+	{
+		return SevPlatformStateStore.TryGetGroupIoReportMode(groupId, out mode);
+	}
+
+	/// <summary>流程最近一次执行的失败模块列表（原厂 IMVS_GetModuErrorInfoList）。</summary>
+	public bool TryGetModuleErrors(uint processId,
+		out IList<(uint ModuleId, int ErrorCode, string ModuleName, string DisplayName)> errors)
+	{
+		IList<SevModuleErrorLog.Entry> entries = SevModuleErrorLog.Get(processId);
+		List<(uint, int, string, string)> list = new List<(uint, int, string, string)>(entries.Count);
+		foreach (SevModuleErrorLog.Entry entry in entries)
+		{
+			list.Add((entry.ModuleId, entry.ErrorCode, entry.ModuleName, entry.DisplayName));
+		}
+		errors = list;
+		return true;
+	}
+
+	/// <summary>把模块加入组（原厂 IMVS_AddGroupSonModule）：设父节点并加入组集合。</summary>
+	public bool TryAddGroupSonModule(uint groupId, uint[] moduleIds)
+	{
+		SevSolution solution = SevSolution.Instance;
+		if (solution?.AllModules == null || moduleIds == null)
+		{
+			return false;
+		}
+		if (!solution.AllModules.TryGetValue(groupId, out SevModule target) || target is not SevModuleSet group)
+		{
+			return false;
+		}
+		foreach (uint moduleId in moduleIds)
+		{
+			if (!solution.AllModules.TryGetValue(moduleId, out SevModule module) || module == null
+				|| ReferenceEquals(module, group))
+			{
+				continue;
+			}
+			module.PreAddModuleTo(group);
+			((IChildren)group).Children.Add(module);
+		}
+		return true;
+	}
+
+	/// <summary>把模块从组里移除（原厂 IMVS_RemoveGroupSonModule）：从组集合删掉并断开父节点。</summary>
+	public bool TryRemoveGroupSonModule(uint groupId, uint[] moduleIds)
+	{
+		SevSolution solution = SevSolution.Instance;
+		if (solution?.AllModules == null || moduleIds == null)
+		{
+			return false;
+		}
+		if (!solution.AllModules.TryGetValue(groupId, out SevModule target) || target is not SevModuleSet group)
+		{
+			return false;
+		}
+		foreach (uint moduleId in moduleIds)
+		{
+			if (!solution.AllModules.TryGetValue(moduleId, out SevModule module) || module == null)
+			{
+				continue;
+			}
+			((IChildren)group).Children.Remove(module);
+			if (ReferenceEquals(module.Parent, group))
+			{
+				module.Parent = null;
+			}
+		}
+		return true;
+	}
+
+	/// <summary>删除组模块本身（原厂 IMVS_DeleteGroupModule）：先从父集合摘除，再从对象图索引移除。</summary>
+	public bool TryDeleteGroupModule(uint groupId)
+	{
+		SevSolution solution = SevSolution.Instance;
+		if (solution?.AllModules == null || !solution.AllModules.TryGetValue(groupId, out SevModule module) || module == null)
+		{
+			return false;
+		}
+		if (module.Parent is IChildren parent)
+		{
+			parent.Children.Remove(module);
+		}
+		solution.AllModules.TryRemove(groupId, out SevModule _);
+		SevSolution.MarkModified();
+		return true;
+	}
+
+	/// <summary>登记/撤销自定义输出订阅（原厂 IMVS_SetCustomOutputSubscribeInfo）。</summary>
+	public bool TrySetCustomOutputSubscription(uint processId, int outputType, string inputName,
+		uint publishModuleId, string outputName, int ifDelete)
+	{
+		return SevPlatformStateStore.SetCustomOutputSubscription(processId, outputType, inputName,
+			publishModuleId, outputName, ifDelete);
+	}
+
+	/// <summary>清空流程的自定义输出订阅（原厂 IMVS_ClearCustomOutputInfo）。</summary>
+	public bool TryClearCustomOutputs(uint processId)
+	{
+		SevPlatformStateStore.ClearCustomOutputs(processId);
+		return true;
+	}
+
+	/// <summary>
+	/// 结果订阅表（原厂由平台服务端维护）。键 = 订阅方模块 ID + 输入端口名。
+	/// 客户端连线时经 <c>IMVS_SubscribeResultEx</c> 登记到这里，加载方案后客户端再经
+	/// <c>IMVS_GetMultiModuleSubscribe</c> 按需取回并还原 RelateIO。
+	/// </summary>
+	private static readonly Dictionary<string, SevResultSubscribe> ResultSubscriptions =
+		new Dictionary<string, SevResultSubscribe>();
+
+	private static string SubscribeKey(uint subModuleId, string subInput)
+	{
+		return subModuleId.ToString() + "|" + (subInput ?? string.Empty);
+	}
+
+	/// <summary>清空订阅表（加载/关闭方案时调用，避免上一次次方案的订阅残留）。</summary>
+	internal static void ResetResultSubscriptions()
+	{
+		lock (ResultSubscriptions)
+		{
+			ResultSubscriptions.Clear();
+		}
+	}
+
+	/// <summary>模块连接边（原厂由平台服务端维护：前置模块 → 后继模块）。</summary>
+	private static readonly List<(uint PreModuleId, uint NextModuleId)> ModuleEdges =
+		new List<(uint PreModuleId, uint NextModuleId)>();
+
+	/// <summary>清空连接边（加载/关闭方案时调用）。</summary>
+	internal static void ResetModuleEdges()
+	{
+		lock (ModuleEdges)
+		{
+			ModuleEdges.Clear();
+		}
+	}
+
+	/// <summary>登记模块连接边（原厂 IMVS_ConnectOneModule）。</summary>
+	public bool ConnectModules(uint preModuleId, uint nextModuleId)
+	{
+		lock (ModuleEdges)
+		{
+			if (!ModuleEdges.Contains((preModuleId, nextModuleId)))
+			{
+				ModuleEdges.Add((preModuleId, nextModuleId));
+			}
+		}
+		return true;
+	}
+
+	/// <summary>撤销模块连接边（原厂 IMVS_DisConnectOneModule）。</summary>
+	public bool DisconnectModules(uint preModuleId, uint nextModuleId)
+	{
+		lock (ModuleEdges)
+		{
+			return ModuleEdges.Remove((preModuleId, nextModuleId));
+		}
+	}
+
+	/// <summary>
+	/// 参数绑定项（原厂由服务端持有，随方案保存）。两张表分开存：全局变量绑定、模块参数绑定；
+	/// <c>Item</c> 是绑定项结构体的原始字节，整结构透传，避免逐字段漏项。
+	/// 顺序即插入顺序（分页必须稳定）。
+	/// </summary>
+	internal sealed class ParamBindingEntry
+	{
+		internal bool GlobalVar;
+		internal uint ModuleId;
+		internal string ParamName;
+		internal byte[] Item;
+	}
+
+	private static readonly List<ParamBindingEntry> ParamBindings = new List<ParamBindingEntry>();
+
+	private static bool IsSameBinding(ParamBindingEntry entry, bool globalVar, uint moduleId, string paramName)
+	{
+		return entry.GlobalVar == globalVar && entry.ModuleId == moduleId
+			&& string.Equals(entry.ParamName, paramName, StringComparison.Ordinal);
+	}
+
+	/// <summary>清空绑定表（加载/关闭方案时调用）。</summary>
+	internal static void ResetParamBindings()
+	{
+		lock (ParamBindings)
+		{
+			ParamBindings.Clear();
+		}
+	}
+
+	/// <summary>取绑定表快照（方案保存用）。</summary>
+	internal static IList<ParamBindingEntry> SnapshotParamBindings()
+	{
+		lock (ParamBindings)
+		{
+			List<ParamBindingEntry> copy = new List<ParamBindingEntry>(ParamBindings.Count);
+			foreach (ParamBindingEntry entry in ParamBindings)
+			{
+				copy.Add(new ParamBindingEntry
+				{
+					GlobalVar = entry.GlobalVar,
+					ModuleId = entry.ModuleId,
+					ParamName = entry.ParamName,
+					Item = entry.Item == null ? null : (byte[])entry.Item.Clone()
+				});
+			}
+			return copy;
+		}
+	}
+
+	/// <summary>还原绑定表（方案加载用）：先清空，再按文件顺序登记。</summary>
+	internal static void RestoreParamBindings(IEnumerable<ParamBindingEntry> entries)
+	{
+		lock (ParamBindings)
+		{
+			ParamBindings.Clear();
+			if (entries == null)
+			{
+				return;
+			}
+			foreach (ParamBindingEntry entry in entries)
+			{
+				if (entry != null && entry.ModuleId != 0u && !string.IsNullOrEmpty(entry.ParamName))
+				{
+					ParamBindings.Add(entry);
+				}
+			}
+		}
+	}
+
+	/// <summary>登记参数绑定（原厂 IMVS_BindGlobalVarParam / IMVS_SetModuleParamBinding）；同一「模块 + 参数名」按覆盖。</summary>
+	public bool SetParamBinding(bool globalVar, uint moduleId, string paramName, byte[] item)
+	{
+		if (string.IsNullOrEmpty(paramName) || item == null || item.Length == 0)
+		{
+			return false;
+		}
+		lock (ParamBindings)
+		{
+			int existing = ParamBindings.FindIndex(x => IsSameBinding(x, globalVar, moduleId, paramName));
+			ParamBindingEntry entry = new ParamBindingEntry
+			{
+				GlobalVar = globalVar,
+				ModuleId = moduleId,
+				ParamName = paramName,
+				Item = (byte[])item.Clone()
+			};
+			if (existing >= 0)
+			{
+				ParamBindings[existing] = entry;
+			}
+			else
+			{
+				ParamBindings.Add(entry);
+			}
+		}
+		SevSolution.MarkModified();
+		return true;
+	}
+
+	/// <summary>删除参数绑定（原厂 IMVS_UnBindGlobalVarParam / IMVS_DelModuleParamBinding）；不存在视为成功。</summary>
+	public bool DeleteParamBinding(bool globalVar, uint moduleId, string paramName)
+	{
+		if (string.IsNullOrEmpty(paramName))
+		{
+			return false;
+		}
+		lock (ParamBindings)
+		{
+			ParamBindings.RemoveAll(x => IsSameBinding(x, globalVar, moduleId, paramName));
+		}
+		SevSolution.MarkModified();
+		return true;
+	}
+
+	/// <summary>取某模块的全部参数绑定项（原始字节，插入顺序）。</summary>
+	public IList<byte[]> GetParamBindings(uint moduleId, bool globalVar)
+	{
+		SevSolution solution = SevSolution.Instance;
+		if (solution?.AllModules == null)
+		{
+			return null;
+		}
+		List<byte[]> items = new List<byte[]>();
+		lock (ParamBindings)
+		{
+			foreach (ParamBindingEntry entry in ParamBindings)
+			{
+				if (entry.GlobalVar == globalVar && entry.ModuleId == moduleId)
+				{
+					items.Add(entry.Item == null ? null : (byte[])entry.Item.Clone());
+				}
+			}
+		}
+		return items;
+	}
+
+	/// <summary>查询模块连接边（原厂 IMVS_GetMultiModuleConnect）。</summary>
+	public IList<(uint PreModuleId, uint NextModuleId)> GetModuleConnects(uint[] moduleIds)
+	{
+		SevSolution solution = SevSolution.Instance;
+		if (solution?.AllModules == null || moduleIds == null)
+		{
+			return null;
+		}
+		HashSet<uint> scope = new HashSet<uint>(moduleIds);
+		List<(uint PreModuleId, uint NextModuleId)> matched = new List<(uint, uint)>();
+		lock (ModuleEdges)
+		{
+			foreach ((uint pre, uint next) in ModuleEdges)
+			{
+				if ((!scope.Contains(pre) && !scope.Contains(next))
+					|| !solution.AllModules.ContainsKey(pre) || !solution.AllModules.ContainsKey(next))
+				{
+					continue;
+				}
+				matched.Add((pre, next));
+			}
+		}
+		return matched;
+	}
+
+	/// <summary>登记/撤销结果订阅（原厂 IMVS_SubscribeResultEx / IMVS_UnSubscribeResultEx）。</summary>
+	public bool SetResultSubscription(SevResultSubscribe subscription, bool delete)
+	{
+		SevSolution solution = SevSolution.Instance;
+		if (subscription == null || solution?.AllModules == null || subscription.SubModuleId == 0u
+			|| string.IsNullOrEmpty(subscription.SubInput))
+		{
+			return false;
+		}
+		string key = SubscribeKey(subscription.SubModuleId, subscription.SubInput);
+		lock (ResultSubscriptions)
+		{
+			if (delete)
+			{
+				if (!ResultSubscriptions.Remove(key))
+				{
+					return false;
+				}
+				FindPort(subscription.SubModuleId, subscription.SubInput, isInput: true)?.InitRelateIO(null);
+				return true;
+			}
+			// 发布方可能是常量/触发等不在对象图里的来源（原厂 nIsPubConstant / 990000），
+			// 这种只登记订阅关系，端口关联由客户端按同一规则自行还原。
+			SevIO pubIo = subscription.IsPubConstant == 0u
+				? FindPort(subscription.PubModuleId, subscription.PubOutput, isInput: false)
+				: null;
+			ResultSubscriptions[key] = subscription;
+			if (pubIo != null)
+			{
+				ApplyPortRelation(FindPort(subscription.SubModuleId, subscription.SubInput, isInput: true), pubIo);
+			}
+		}
+		return true;
+	}
+
+	/// <summary>查询结果订阅（原厂 IMVS_GetMultiModuleSubscribe）。</summary>
+	public IList<SevResultSubscribe> GetResultSubscriptions(uint[] moduleIds)
+	{
+		SevSolution solution = SevSolution.Instance;
+		if (solution?.AllModules == null || moduleIds == null)
+		{
+			return null;
+		}
+		HashSet<uint> scope = new HashSet<uint>(moduleIds);
+		List<SevResultSubscribe> matched = new List<SevResultSubscribe>();
+		lock (ResultSubscriptions)
+		{
+			foreach (SevResultSubscribe item in ResultSubscriptions.Values)
+			{
+				if (!scope.Contains(item.SubModuleId) && !scope.Contains(item.PubModuleId))
+				{
+					continue;
+				}
+				// 方案已换、模块已删的残留项不再返回。
+				if (!solution.AllModules.ContainsKey(item.SubModuleId))
+				{
+					continue;
+				}
+				matched.Add(item);
+			}
+		}
+		return matched;
+	}
+
+	/// <summary>删除某模块输入端口上的订阅（原厂 IMVS_DeleteIOBeSubscribedByParams）。</summary>
+	public bool DeleteIoSubscribedByParams(uint moduleId, string ioName)
+	{
+		List<string> removed = new List<string>();
+		lock (ResultSubscriptions)
+		{
+			foreach (KeyValuePair<string, SevResultSubscribe> pair in ResultSubscriptions)
+			{
+				if (pair.Value.SubModuleId != moduleId)
+				{
+					continue;
+				}
+				if (!string.IsNullOrEmpty(ioName) && pair.Value.SubInput != ioName)
+				{
+					continue;
+				}
+				removed.Add(pair.Key);
+			}
+			foreach (string key in removed)
+			{
+				ResultSubscriptions.Remove(key);
+			}
+		}
+		if (removed.Count == 0)
+		{
+			return false;
+		}
+		if (string.IsNullOrEmpty(ioName))
+		{
+			foreach (SevIO input in FindPorts(moduleId, isInput: true))
+			{
+				input.InitRelateIO(null);
+			}
+		}
+		else
+		{
+			FindPort(moduleId, ioName, isInput: true)?.InitRelateIO(null);
+		}
+		return true;
+	}
+
+	/// <summary>
+	/// 按原厂 Subscribe 语义建立端口关联：叶子对叶子直接关联；组合端口按同序子端口逐个关联
+	/// （<c>SevModule.Subscribe</c> 的组合分支就是这么做的）。返回 true 表示至少有一个叶子建立了关联。
+	/// </summary>
+	public static bool ApplyPortRelation(SevIO input, SevIO output)
+	{
+		if (input == null)
+		{
+			return false;
+		}
+		if (input.IsLeafNode)
+		{
+			input.InitRelateIO(output != null && output.IsLeafNode ? output : null);
+			return input.RelateIO != null;
+		}
+		if (output == null || input.Childs == null || output.Childs == null
+			|| input.Childs.Count != output.Childs.Count)
+		{
+			return false;
+		}
+		bool any = false;
+		for (int i = 0; i < input.Childs.Count; i++)
+		{
+			any |= ApplyPortRelation(input.Childs[i], output.Childs[i]);
+		}
+		return any;
+	}
+
+	/// <summary>按模块 ID + 端口名找叶子端口（端口名是叶子名，与订阅表一致）。</summary>
+	private static SevIO FindPort(uint moduleId, string portName, bool isInput)
+	{
+		SevSolution solution = SevSolution.Instance;
+		if (solution?.AllModules == null || string.IsNullOrEmpty(portName)
+			|| !solution.AllModules.TryGetValue(moduleId, out SevModule module))
+		{
+			return null;
+		}
+		SevIOCollection ports = isInput ? module.Inputs : module.Outputs;
+		return ports?.GetLeafIO(portName);
+	}
+
+	/// <summary>取模块某侧的全部叶子端口。</summary>
+	private static IEnumerable<SevIO> FindPorts(uint moduleId, bool isInput)
+	{
+		SevSolution solution = SevSolution.Instance;
+		if (solution?.AllModules == null || !solution.AllModules.TryGetValue(moduleId, out SevModule module))
+		{
+			return Array.Empty<SevIO>();
+		}
+		SevIOCollection ports = isInput ? module.Inputs : module.Outputs;
+		return ports == null ? Array.Empty<SevIO>() : ports.GetAllLeafIO();
+	}
+
+	public bool TryFillExecutableProcessList(IntPtr buffer)
+	{
+		return FillProcessList(buffer, onlyExecutable: true);
+	}
+
+	/// <summary>全部流程列表（原厂 IMVS_GetAllProcessList）：不过滤禁用流程，客户端据此重建方案根节点。</summary>
+	public bool TryFillProcessList(IntPtr buffer)
+	{
+		return FillProcessList(buffer, onlyExecutable: false);
+	}
+
+	private bool FillProcessList(IntPtr buffer, bool onlyExecutable)
+	{
+		SevSolution solution = SevSolution.Instance;
+		if (buffer == IntPtr.Zero || solution?.AllModules == null)
+		{
+			return false;
+		}
+		List<SevProcedure> procedures = new List<SevProcedure>();
+		foreach (SevModule module in solution.AllModules.Values)
+		{
+			if (module is SevProcedure procedure && (!onlyExecutable || !procedure.IsForbidden))
+			{
+				procedures.Add(procedure);
+			}
+		}
+		int count = Math.Min(procedures.Count, MaxProcessCount);
+		ImvsSdkDefine.IMVS_PROCESS_INFO_LIST list = new ImvsSdkDefine.IMVS_PROCESS_INFO_LIST
+		{
+			nNum = (uint)count,
+			astProcessInfo = new ImvsSdkDefine.IMVS_PROCESS_INFO[MaxProcessCount],
+			nReserved = new uint[4]
+		};
+		for (int i = 0; i < count; i++)
+		{
+			SevProcedure procedure = procedures[i];
+			list.astProcessInfo[i] = new ImvsSdkDefine.IMVS_PROCESS_INFO
+			{
+				nProcID = procedure.ID,
+				strProcName = Utf8Fix(procedure.Name ?? string.Empty, 64),
+				nModuleType = ((ISevModule)procedure).ModuleType,
+				strProcGUID = Utf8Fix(string.Empty, 256),
+				nInitErrorCode = 0,
+				nReserved = new uint[4]
+			};
+		}
+		Marshal.StructureToPtr(list, buffer, false);
+		return true;
+	}
+
+	public bool TryFillFirstLayerTree(uint objectId, uint objectType, IntPtr buffer)	{
 		if (buffer == IntPtr.Zero)
 		{
 			return false;
@@ -189,6 +1480,43 @@ internal sealed class SevCorePlatformBackend : ISevPlatformHostBackend
 	public bool TryExecuteModule(uint moduleId)
 	{
 		return SevExecutionEngine.ExecuteSingleModule(moduleId);
+	}
+
+	public bool TryQueryModuleResults(uint moduleId, uint executeCount, int index, int requestNum,
+		out IList<ImvsSdkDefine.IMVS_MODULE_RESULT_INFO_LIST_EX_Data> results, out int totalNum)
+	{
+		results = SevModuleResultCache.Query(moduleId, executeCount, index, requestNum, out totalNum);
+		return FindModule(moduleId) != null;
+	}
+
+	public bool TryGetModuleProcessId(uint moduleId, out uint processId)
+	{
+		processId = 0u;
+		SevModule module = FindModule(moduleId);
+		if (module == null)
+		{
+			return false;
+		}
+		processId = module.Root?.ID ?? module.ID;
+		return true;
+	}
+
+	public IList<KeyValuePair<uint, string>> GetProcesses()
+	{
+		List<KeyValuePair<uint, string>> result = new List<KeyValuePair<uint, string>>();
+		SevSolution solution = SevSolution.Instance;
+		if (solution?.Modules == null)
+		{
+			return result;
+		}
+		foreach (SevModule module in solution.Modules)
+		{
+			if (module is SevProcedure procedure)
+			{
+				result.Add(new KeyValuePair<uint, string>(procedure.ID, procedure.Name));
+			}
+		}
+		return result;
 	}
 
 	/// <summary>
@@ -383,7 +1711,17 @@ internal sealed class SevCorePlatformBackend : ISevPlatformHostBackend
 		{
 			return false;
 		}
-		SevSolutionFileStore.Save(solution, path);
+		try
+		{
+			SevSolutionFileStore.Save(solution, path);
+		}
+		catch
+		{
+			// 失败也要发保存结束（status=1），否则客户端 SyncSaveSolution 会一直等。
+			SevPlatformHostBackend.NotifySolutionSaveEnd(path, 1u);
+			throw;
+		}
+		SevPlatformHostBackend.NotifySolutionSaveEnd(path, 0u);
 		return true;
 	}
 
@@ -400,6 +1738,8 @@ internal sealed class SevCorePlatformBackend : ISevPlatformHostBackend
 		{
 			// 方案路径/密码由宿主在加载回调里按原有流程写回，这里只重置修改标记。
 			SevSolution.ClearModified();
+			// 原厂由服务端在加载完成后上报 IMVS_SOLUTION_LOAD_END_INFO；进程内模式就在本进程上报。
+			SevPlatformHostBackend.NotifySolutionLoadEnd(path, 0u);
 		}
 		return flag;
 	}
@@ -412,6 +1752,59 @@ internal sealed class SevCorePlatformBackend : ISevPlatformHostBackend
 		return validFormat;
 	}
 
+	/// <summary>方案版本：读文件记录的产品版本与当前产品版本（原厂 IMVS_GetSolutionVersion）。</summary>
+	public bool TryGetSolutionVersion(string path, out string targetVersion, out string currentVersion)
+	{
+		return SevSolutionFileStore.TryReadProductVersion(path, out targetVersion, out currentVersion);
+	}
+
+	/// <summary>当前方案路径与密码（原厂 IMVS_GetSolutionPath）。</summary>
+	public bool TryGetSolutionPath(out string path, out string password)
+	{
+		SevSolution solution = SevSolution.Instance;
+		path = solution?.SolutionPath ?? string.Empty;
+		password = solution?.PlatformPassword ?? string.Empty;
+		return solution != null;
+	}
+
+	/// <summary>保存到当前方案路径（原厂 IMVS_LightSaveSolution）。</summary>
+	public bool TryLightSaveSolution()
+	{
+		SevSolution solution = SevSolution.Instance;
+		if (solution == null || string.IsNullOrEmpty(solution.SolutionPath))
+		{
+			return false;
+		}
+		try
+		{
+			SevSolutionFileStore.Save(solution, solution.SolutionPath);
+			SevSolution.ClearModified();
+			return true;
+		}
+		catch (System.IO.IOException ex)
+		{
+			LogHelper.Error($"轻量保存方案失败:{solution.SolutionPath} {ex.Message}");
+			return false;
+		}
+		catch (System.UnauthorizedAccessException ex)
+		{
+			LogHelper.Error($"轻量保存方案无写入权限:{solution.SolutionPath} {ex.Message}");
+			return false;
+		}
+	}
+
+	/// <summary>流程/组导出文件的版本（原厂 IMVS_GetPrcVersion / IMVS_GetGroVersion）。</summary>
+	public bool TryGetFileVersion(string path, out string version)
+	{
+		version = null;
+		if (!SevSolutionFileStore.TryReadProductVersion(path, out string targetVersion, out string _))
+		{
+			return false;
+		}
+		version = targetVersion;
+		return true;
+	}
+
 	public bool TrySetModuleResultBuffer(bool enable, uint num)
 	{
 		SevSolution solution = SevSolution.Instance;
@@ -421,6 +1814,33 @@ internal sealed class SevCorePlatformBackend : ISevPlatformHostBackend
 		}
 		solution.ModuleResultBufferEnable = enable;
 		solution.ModuleResultBufferNum = num;
+		return true;
+	}
+
+	/// <summary>结果上报开关（原厂 IMVS_SetReportModuleResult_V2 / SetAll / SetNone）。</summary>
+	public bool SetReportModuleResult(int mode, uint moduleId, bool enable)
+	{
+		switch (mode)
+		{
+			case 1:
+				SevResultReportSwitch.SetAll(false);
+				return true;
+			case 2:
+				SevResultReportSwitch.SetAll(true);
+				return true;
+			case 3:
+				// 0 是合法模块 ID（原厂 ID 从 0 起），不做 0 判空。
+				SevResultReportSwitch.SetOne(moduleId, enable);
+				return true;
+			default:
+				return false;
+		}
+	}
+
+	/// <summary>结果上报白名单（原厂 IMVS_SetReportModuleResult）。</summary>
+	public bool SetReportModuleWhitelist(uint[] moduleIds)
+	{
+		SevResultReportSwitch.SetWhitelist(moduleIds);
 		return true;
 	}
 

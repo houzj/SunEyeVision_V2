@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>逆向迁移返工根因与防范 · 现行文档</title>
+<link rel="stylesheet" href="../00-索引/assets/doc.css">
+</head>
+<body>
+<div class="wrap">
+
+<nav class="crumbs">
+    <a href="../00-索引/主题台账.html">主题台账</a>
+    <a href="../00-索引/文档索引.html">文档索引</a>
+    <a href="README.html">现行文档说明</a>
+</nav>
+
+<header class="doc-header">
+    <h1>逆向迁移返工根因与防范<span class="badge current">现行</span></h1>
+    <p class="doc-meta">最后更新：2026-12-04<span class="sep">·</span>状态：现行（方法论结论 + 本批闭环记录）<span class="sep">·</span>代码基线：<code>cbbe6c129</code><span class="sep">·</span>触发案例：原厂 ID 与命名体系</p>
+</header>
+
+<section class="card lead">
+    <h2>一句话结论</h2>
+    <p>返工的根因<strong>不是「取不到证据」</strong>，而是<strong>用「修 bug 的心智」做「还原设计的工作」</strong>：只在被报出的那一处改代码，把原厂同一套约定的其余部分留在错的状态，于是下一个地方再爆一次。本批 ID/命名体系是完整反例——按现象散改了三轮、全部撤回；改成<strong>一次取证拿全五条互相咬合的规则</strong>后，动一处根因就同时消掉了八个看似无关的现象。</p>
+</section>
+
+<section class="card">
+    <h2>改前用户看到什么</h2>
+    <p>下面每一条都曾被单独当成「一个 bug」报上来，实际上同源：</p>
+    <table>
+        <thead>
+            <tr><th>现象</th><th>用户直接感受</th><th>当时的第一反应</th></tr>
+        </thead>
+        <tbody>
+            <tr><td>拖两个图像源，名字都叫「图像源」</td><td>只能靠节点下方的数字分辨是哪一个</td><td>在创建处加个计数器</td></tr>
+            <tr><td>编号从 1 起，原厂从 0 起</td><td>与原厂截图对照时序号整体错位一格</td><td>把起始值改小</td></tr>
+            <tr><td>删掉中间节点，再建一个，编号不补洞</td><td>号码越用越大，与原厂同操作对不上</td><td>在删除处补一句释放</td></tr>
+            <tr><td>跨流程复制节点，序号接着原流程往下排</td><td>流程 2 里出现「Blob分析5」，原厂是「Blob分析1」</td><td>在复制处重排</td></tr>
+            <tr><td>组内节点序号和流程内混着数</td><td>组里第一个节点显示「图像源3」</td><td>再改一次取号范围</td></tr>
+            <tr><td>节点显示英文名</td><td>「ImageSource1」而不是「图像源1」</td><td>补一个字段转发</td></tr>
+            <tr><td>打开某节点弹「模块不存在 id=70000」</td><td>节点双击不开、参数不显示</td><td>加特殊判断</td></tr>
+            <tr><td>正常关闭方案，主界面报「服务异常关闭」并退出</td><td>以为服务崩了</td><td>改状态码</td></tr>
+        </tbody>
+    </table>
+    <p>这八条分别改、改了再改，互相打架：改高位段和改起始值同时存在时，两处都对不上；补了删除释放，复制那条还是错。<strong>它们不是八个 bug，是一套约定缺了一块。</strong></p>
+</section>
+
+<section class="card">
+    <h2>改后应该是什么样</h2>
+    <p>下面这张表是<strong>现在生效的规则</strong>，每一条都能指到原厂出处（详见文末取证报告）：</p>
+    <table>
+        <thead>
+            <tr><th>场景</th><th>期望结果</th><th>规则出处</th></tr>
+        </thead>
+        <tbody>
+            <tr><td>新建第一个图像源</td><td>名称「图像源1」，编号 0</td><td>客户端只传基础名，序号由服务端加</td></tr>
+            <tr><td>再建一个</td><td>名称「图像源2」，编号 1</td><td>父容器内同类序号，从 1 起</td></tr>
+            <tr><td>删掉中间那个，再建一个</td><td>名称与编号都<strong>补空洞</strong>，不往后顺延</td><td>ID 取最小空闲槽位</td></tr>
+            <tr><td>两个节点同名不同编号</td><td>合法：<code>id=6</code> 配 <code>name=Blob分析1</code></td><td>两套序号互相独立</td></tr>
+            <tr><td>在组内建节点</td><td>序号从 1 重新数，与流程内不共用</td><td>序号按<strong>直接父容器</strong>计</td></tr>
+            <tr><td>把一个节点复制到另一个流程</td><td>按新容器重算，仍是「Blob分析1」</td><td>复制不改名，重算在归属侧</td></tr>
+            <tr><td>新建流程 / 新建组</td><td>流程 ID 落 10000 段，组 ID 落 21000 段</td><td>两者与模块池分段隔离</td></tr>
+            <tr><td>节点编号为 0</td><td>正常使用，<strong>不当作「无效」</strong></td><td>原厂托管层无 0 值校验</td></tr>
+        </tbody>
+    </table>
+</section>
+
+<section class="card">
+    <h2>关键结构</h2>
+
+    <h3>一、根因是怎么自我喂养的</h3>
+    <figure class="diagram">
+        <div class="d-chain-h">
+            <div class="d-node bad">架构偏离<small>单进程 → 双进程</small></div>
+            <div class="d-arrow right">→</div>
+            <div class="d-node warn">产生决策空白<small>「谁生成 ID」原厂不需回答</small></div>
+            <div class="d-arrow right">→</div>
+            <div class="d-node warn">空白处随手拍<small>按经验补一个值</small></div>
+            <div class="d-arrow right">→</div>
+            <div class="d-node">拍的东西进旧实现<small>成为下一轮基线</small></div>
+            <div class="d-arrow right">→</div>
+            <div class="d-node bad">测试按新基线写<small>全绿，自证正确</small></div>
+        </div>
+        <figcaption>每一圈都自我确认一次，所以偏差不会自己暴露，只会在某个点集中爆开，表现为「怎么又出问题了」。</figcaption>
+    </figure>
+
+    <h3>二、七条根因与本次实例</h3>
+    <table>
+        <thead>
+            <tr><th>#</th><th>根因</th><th>本次实例</th><th>拦阻动作</th></tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>1</td>
+                <td><strong>架构偏离把「不需要决策」变成「必须决策」</strong></td>
+                <td>原厂业务全在一个进程内（SDK 壳与消息路由同进程），ID 分配没有跨进程边界；我方拆成服务端与界面两端后，「谁生成 ID、谁加序号」成了必须显式定义的合同，而合同没人定</td>
+                <td>为每个跨端语义写一条合同，落在代码注释与本文件；没写不让开工</td>
+            </tr>
+            <tr>
+                <td>2</td>
+                <td><strong>把现象当问题，补丁互相打架</strong></td>
+                <td>名称重复、编号偏移、不补洞、复制错位被当成四条独立缺陷分别修，改完仍不对</td>
+                <td>一条改动若需要同时改三处才成立，判定为「体系还原」而非「修 bug」，停手取全集</td>
+            </tr>
+            <tr>
+                <td>3</td>
+                <td><strong>成本错位，本能选短路</strong></td>
+                <td>反编译要开工具、跑 hook、让原厂界面配合；改一行只需十秒。于是先改一行</td>
+                <td>承认这个本能；用「写不出证据行就不许动」把短路堵掉</td>
+            </tr>
+            <tr>
+                <td>4</td>
+                <td><strong>把旧实现当基线，偏差被继承</strong></td>
+                <td>原取号方法本来就在，里面是上一版拍的值；新功能在它上面长，只修被报出的那一处</td>
+                <td>动老代码前先问「这个值当初凭什么是它」，答不出就重新取证</td>
+            </tr>
+            <tr>
+                <td>5</td>
+                <td><strong>静态分析天花板被误读为「没有证据」</strong></td>
+                <td>消息路由层经 COM 虚表在运行时注册，静态走到 vtable 就断，于是被判为「只能按经验来」</td>
+                <td>「静态取不到」记成「需运行时取证」，转 hook + 实机操作，不转成「按经验实现」</td>
+            </tr>
+            <tr>
+                <td>6</td>
+                <td><strong>验证信号是自证的</strong></td>
+                <td>测试按我方实现写，通过只证明「符合我方设想」；一堆绿测制造了安全感</td>
+                <td>每个迁移点配对照断言（拿原厂实际报文/序列做期望值），自洽测试不计入验收</td>
+            </tr>
+            <tr>
+                <td>7</td>
+                <td><strong>用想象的严谨替代原厂的实际约定</strong></td>
+                <td>原厂对编号没有任何 0 值校验，我方却自造「0 = 无效」哨兵，写了 29 处判空，导致合法模块被当作不存在</td>
+                <td>「多加一层保护」也算偏离；校验规则必须有原厂出处，否则不许加</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <h3>三、五条互相咬合的规则（必须整组拿，不能只拿一条）</h3>
+    <table>
+        <thead>
+            <tr><th>规则</th><th>值</th><th>拿掉任一条会怎样</th></tr>
+        </thead>
+        <tbody>
+            <tr><td>模块编号池起点</td><td>0</td><td>整体错位一格，与原厂截图永远对不上</td></tr>
+            <tr><td>取号策略</td><td>最小空闲槽位（删了补洞）</td><td>号码单向增长，历史越久偏差越大</td></tr>
+            <tr><td>序号作用域</td><td>直接父容器内同类（组内独立）</td><td>组内/跨流程全错</td></tr>
+            <tr><td>流程编号段</td><td>10000 起</td><td>与模块池撞号</td></tr>
+            <tr><td>组编号段</td><td>21000 起</td><td>与模块池、流程段撞号</td></tr>
+        </tbody>
+    </table>
+    <p>这五条是同一套设计的五个切面。只改其中一条（例如只把起点改成 0），其余四条仍是错的，验证时照样对不上——这就是「散改必失败」的机制解释。</p>
+</section>
+
+<section class="card">
+    <h2>关键决策与理由</h2>
+    <table>
+        <thead>
+            <tr><th>决策</th><th>理由</th><th>反例（已被否决的做法）</th></tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>客户端只传基础名，序号由归属侧加</td>
+                <td>原厂报文就是这么发的（请求只带显示名，响应才带完整 ID 与名称）；序号是「容器内第几个」，只有容器知道</td>
+                <td>客户端自己算出「图像源2」再传过去——多端各自计数必然分叉</td>
+            </tr>
+            <tr>
+                <td>删除编号时<strong>先摘除归属</strong>再释放槽位</td>
+                <td>不摘除时「还存在」的判断仍然成立，槽位永不释放，表现为删除后不补洞</td>
+                <td>只改取号函数、不管归属登记</td>
+            </tr>
+            <tr>
+                <td>清掉全部 0 值判空</td>
+                <td>原厂无此校验；编号 0 是合法首号。自造哨兵会把正常模块判成不存在</td>
+                <td>保留判空「更安全」——实际是新增了一条原厂没有的规则</td>
+            </tr>
+            <tr>
+                <td>只对<strong>默认名</strong>加后缀，显式命名原样保留</td>
+                <td>用户手动改过名字的不该被追加序号，否则每建一次名字都变</td>
+                <td>一律加后缀——会把「我的相机」改成「我的相机1」</td>
+            </tr>
+            <tr>
+                <td>流程/组/模块三段编号隔离</td>
+                <td>三类对象数量级差别大（模块成百、流程个位数），混池会让流程编号随机落在高位或被模块占用</td>
+                <td>共用一个自增池</td>
+            </tr>
+        </tbody>
+    </table>
+</section>
+
+<section class="card">
+    <h2>实施与验证状态</h2>
+
+    <h3>已做</h3>
+    <p>根因改在<strong>归属层</strong>（谁拥有容器、谁加序号），而不是在调用处打补丁：</p>
+    <ul>
+        <li><code>SevSolution.cs</code>：取号改最小空闲（模块池从 0）、新增流程取号（10000 段）与组取号（21000 段）、<code>NextNameIn(父容器, 基础名)</code>；建组时登记归属</li>
+        <li><code>SevModuleSet.cs</code>：删除时摘除归属，修「删除后序号不释放」</li>
+        <li><code>SevCorePlatformBackend.cs</code> / <code>SevSolutionFileStore.cs</code>：三类对象分池；导入流程/组走对应号段</li>
+        <li><code>EngineCommands*.cs</code>：新增模块/流程名称按容器计算且只对默认名加后缀；清掉 29 处模块编号 0 判空</li>
+        <li><code>RemotePlatformBackend.cs</code>：不再按值 0 过滤模块与连接</li>
+        <li><code>Program.cs</code>：新增 <code>naming</code> 自检，把七条规则写成断言（对照原厂实测报文，不是对照我方实现）</li>
+    </ul>
+
+    <h3>验证结果</h3>
+    <table class="compact">
+        <thead>
+            <tr><th>项</th><th>结果</th></tr>
+        </thead>
+        <tbody>
+            <tr><td>流程编号落 10000 段</td><td class="t-ok">PASS（实测 10000）</td></tr>
+            <tr><td>模块编号从 0 起并递增</td><td class="t-ok">PASS（0 → 1）</td></tr>
+            <tr><td>父容器内名称序号</td><td class="t-ok">PASS（图像源1 / 图像源2）</td></tr>
+            <tr><td>删除后编号补洞</td><td class="t-ok">PASS（回填 1）</td></tr>
+            <tr><td>删除后名称补洞</td><td class="t-ok">PASS（回到 图像源2）</td></tr>
+            <tr><td>组编号落 21000 段</td><td class="t-ok">PASS（21001）</td></tr>
+            <tr><td>九套回归（命名/后端/主链/回归/缓冲/端口/协议/负向/确定性）</td><td class="t-ok">ALL PASS</td></tr>
+            <tr><td>全量 Release 构建</td><td class="t-ok">0 错误</td></tr>
+            <tr><td>界面端到端（拖节点 → 连线 → 保存 → 关闭 → 重开）</td><td class="t-warn">未验</td></tr>
+        </tbody>
+    </table>
+
+    <h3>未做</h3>
+    <ul>
+        <li><strong>数据队列的编号与命名规则</strong>：未取证，未实现。与模块同池还是独立池未知，不得按猜测先写。</li>
+        <li><strong>复制参数时是否改名</strong>：托管层只有转发，是否在原生层重算名称未取证。</li>
+        <li>组导入相关项属 Group 暂停范围，不在本批。</li>
+    </ul>
+
+    <h3>未验</h3>
+    <ul>
+        <li>真实界面上的名称显示、编号显示、连线与页签保存重开（需程序运行时观察，非测试可替代）。</li>
+        <li>用户手动命名后再复制节点，名称是否保持原样（规则已实现，缺实机确认）。</li>
+    </ul>
+</section>
+
+<section class="card">
+    <h2>风险与遗留</h2>
+    <ul>
+        <li><strong>架构偏离仍在</strong>：本轮只是把「表现」对齐到原厂，双进程 + 服务端权威这个结构没变。只要结构不变，每新增一个跨端语义就还会长出新的决策空白。是否向单进程靠拢，尚未决定。</li>
+        <li><strong>同一条规则存在两处实现</strong>：归属侧与服务端各有一份取号/取名逻辑（因为双进程）。后续任何新增入口必须两处同步，漏一处就是「一半对一半错」。</li>
+        <li><strong>0 号合法之后</strong>：所有曾用「编号 == 0」表示「无效/未初始化」的地方都已清理，但新增代码仍可能重新引入这个习惯，需要在评审时盯。</li>
+        <li><strong>方法论本身没有被强制</strong>：本文件只是说法。真正的拦截在 rules 与自检，靠人守。</li>
+    </ul>
+</section>
+
+<section class="card">
+    <h2>开工自检（新迁移任务前逐条过）</h2>
+    <ol>
+        <li><strong>这条规则的全集是什么？</strong> 写不出「有哪几条、彼此怎么咬合」，就不许动第一行代码。</li>
+        <li><strong>证据在哪一行？</strong> 指不出原厂出处，就不许写「按原厂」。静态走不通时记「需运行时取证」，不记「按经验」。</li>
+        <li><strong>这是 bug 还是约定碎片？</strong> 需要同时改三处才成立 → 是体系问题，停手取全集。</li>
+        <li><strong>我在加原厂没有的东西吗？</strong> 多一层校验、多一个哨兵、多一次兜底，都算偏离，必须有出处。</li>
+        <li><strong>验证是自证还是对照？</strong> 期望值必须来自原厂报文/序列，不来自我方当前输出。</li>
+    </ol>
+</section>
+
+<section class="card">
+    <h2>历史演进</h2>
+    <table>
+        <thead>
+            <tr><th>阶段</th><th>内容</th><th>结论</th></tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>第一轮</td>
+                <td>按现象散改：改流程取号段、改模块起点、改导入号段</td>
+                <td class="t-bad">全部撤回。三条改动各自有理、合起来不成体系，删改痕迹已清理，未留在代码中</td>
+            </tr>
+            <tr>
+                <td>第二轮</td>
+                <td>静态分析消息路由层，走到虚表中断，判为「客户端不可达」</td>
+                <td class="t-warn">误判：把「静态难」当成「无证据」</td>
+            </tr>
+            <tr>
+                <td>第三轮</td>
+                <td>运行时 hook + 原厂界面实操，取到报文级规则全集（请求/响应、删除补洞、复制重算）</td>
+                <td class="t-ok">定案，形成五条咬合规则</td>
+            </tr>
+            <tr>
+                <td>本轮</td>
+                <td>在归属层一次性落地，用对照断言验证</td>
+                <td class="t-ok">七个自检全过，九套回归通过；界面端到端待验</td>
+            </tr>
+        </tbody>
+    </table>
+    <p><strong>取证原始记录</strong>：<code>docs/collaboration/acceptance/原厂ID与命名体系完整取证-20261204.md</code>（第 6.1–6.13 节含每条规则的出处与实测报文）。</p>
+    <p><strong>相关现行文档</strong>：<a href="解决方案系统原厂对照.html">解决方案系统原厂对照</a>（方案/流程/模块的身份与生命周期）、<a href="原厂框架能力与差异台账.html">原厂框架能力与差异台账</a>（逐条能力的对齐状态）。</p>
+</section>
+
+<nav class="doc-nav">
+    <a class="primary" href="../00-索引/主题台账.html">主题台账</a>
+    <a href="../00-索引/文档索引.html">文档索引</a>
+</nav>
+
+</div>
+</body>
+</html>

@@ -1,0 +1,31 @@
+#include "iMVS-6000PlatformSDKC.h"
+#include <cstdio>
+int main()
+{
+    printf("IMVS_PF_MODULE_INFO %zu\n", sizeof(IMVS_PF_MODULE_INFO));
+    printf("IMVS_PF_MODULE_INFO_LIST %zu\n", sizeof(IMVS_PF_MODULE_INFO_LIST));
+    printf("IMVS_PF_MODULE_PARAM %zu\n", sizeof(IMVS_PF_MODULE_PARAM));
+    printf("IMVS_PF_MODULE_PARAM_LIST %zu\n", sizeof(IMVS_PF_MODULE_PARAM_LIST));
+    printf("IMVS_PF_FILTER_MODULE %zu\n", sizeof(IMVS_PF_FILTER_MODULE));
+    printf("IMVS_PF_FILTER_DATATYPE %zu\n", sizeof(IMVS_PF_FILTER_DATATYPE));
+    printf("IMVS_PF_FILTER_CONDITION_LIST %zu\n", sizeof(IMVS_PF_FILTER_CONDITION_LIST));
+    printf("IMVS_PF_SAVE_SOLUTION_INPUT %zu\n", sizeof(IMVS_PF_SAVE_SOLUTION_INPUT));
+    printf("IMVS_PF_IMPORT_MODULE_DATA %zu\n", sizeof(IMVS_PF_IMPORT_MODULE_DATA));
+    printf("IMVS_PF_IMPORT_MODULE_DATA_INPUT %zu\n", sizeof(IMVS_PF_IMPORT_MODULE_DATA_INPUT));
+    printf("IMVS_PF_SOLUTION_VERSION_INFO %zu\n", sizeof(IMVS_PF_SOLUTION_VERSION_INFO));
+    printf("IMVS_PF_PROCESS_INFO %zu\n", sizeof(IMVS_PF_PROCESS_INFO));
+    printf("IMVS_PF_PROCESS_INFO_LIST %zu\n", sizeof(IMVS_PF_PROCESS_INFO_LIST));
+    printf("IMVS_PF_CAMERA_PIC_INFO %zu\n", sizeof(IMVS_PF_CAMERA_PIC_INFO));
+    printf("IMVS_PF_CAMERA_PIC_INFO_LIST %zu\n", sizeof(IMVS_PF_CAMERA_PIC_INFO_LIST));
+    printf("IMVS_PF_FRONTEDWND_HANDLE_INFO %zu\n", sizeof(IMVS_PF_FRONTEDWND_HANDLE_INFO));
+    printf("IMVS_PF_FRONTEDWND_HANDLE_LIST %zu\n", sizeof(IMVS_PF_FRONTEDWND_HANDLE_LIST));
+    printf("IMVS_PF_IMAGE_DATA_INFO %zu\n", sizeof(IMVS_PF_IMAGE_DATA_INFO));
+    printf("IMVS_PF_INPUT_IMAGE_INFO %zu\n", sizeof(IMVS_PF_INPUT_IMAGE_INFO));
+    printf("IMVS_PF_COMM_BINARY_DATA_INFO %zu\n", sizeof(IMVS_PF_COMM_BINARY_DATA_INFO));
+    printf("IMVS_PF_NORMAL_BINARY_DATA_INFO %zu\n", sizeof(IMVS_PF_NORMAL_BINARY_DATA_INFO));
+    printf("IMVS_PF_SET_BINARY_DATA_INFO %zu\n", sizeof(IMVS_PF_SET_BINARY_DATA_INFO));
+    printf("IMVS_PF_GET_BINARY_DATA_LEN_INFO %zu\n", sizeof(IMVS_PF_GET_BINARY_DATA_LEN_INFO));
+    printf("IMVS_PF_GET_BINARY_DATA_INFO %zu\n", sizeof(IMVS_PF_GET_BINARY_DATA_INFO));
+    printf("IMVS_PF_IMPORT_PROCESS_INFO %zu\n", sizeof(IMVS_PF_IMPORT_PROCESS_INFO));
+    return 0;
+}

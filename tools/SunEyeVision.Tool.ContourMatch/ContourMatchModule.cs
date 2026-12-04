@@ -45,8 +45,10 @@ public class ContourMatchModule : SevModule
 
 	private int _selectedModelIndex = -1;
 
-	public ContourMatchModule(object param, string typeName = null)
-		: base(param, typeName ?? "ContourMatch")
+	// 原厂模块契约：构造只接收 proInfo 单参（CreateModuleToolRe 用 new object[1]{proInfo} 反射创建）。
+	// 模块名由基类写入（CreatModuleByInfo 另外再赋 StrModuleName），不要用可选参数，否则反射找不到构造。
+	public ContourMatchModule(object param)
+		: base(param, "ContourMatch")
 	{
 	}
 

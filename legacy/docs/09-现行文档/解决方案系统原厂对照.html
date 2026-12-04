@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>解决方案系统原厂对照台账（现行）</title>
+<style>
+body{font-family:"Microsoft YaHei",sans-serif;max-width:1400px;margin:24px auto;padding:0 20px;line-height:1.7;color:#222}
+h1{border-bottom:3px solid #2c6cb0;padding-bottom:8px}
+h2{margin-top:32px;border-left:5px solid #2c6cb0;padding-left:10px;background:#f4f8fc}
+h3{margin-top:20px;color:#1f4e79}
+table{border-collapse:collapse;width:100%;margin:12px 0;font-size:14px}
+th,td{border:1px solid #c9d6e2;padding:6px 9px;vertical-align:top}
+th{background:#eaf2f9;text-align:left}
+code{background:#f2f2f2;padding:1px 4px;border-radius:3px;font-size:13px}
+.ok{color:#1a7f37;font-weight:600}
+.bad{color:#b42318;font-weight:600}
+.warn{color:#9a6700;font-weight:600}
+.note{background:#fffbe6;border-left:4px solid #d4a72c;padding:8px 12px;margin:12px 0}
+.done{text-decoration:line-through;color:#666}
+</style>
+</head>
+<body>
+
+<h1>解决方案系统原厂对照台账</h1>
+
+<p class="note">
+本文件是<b>唯一进度真源</b>：原厂链路 → 我方实现 → 判定 → 状态 → 提交号。<br>
+每轮排查/修复都更新这里，不依赖对话上下文。<br>
+判定口径：<b class="ok">一致</b> = 逐方法体对齐；<b class="warn">有意适配</b> = 偏离但理由成立（须写理由）；<b class="bad">偏差</b> = 应当一致但被改写；<b>未实现</b> = 原厂有、我方没有。
+</p>
+
+<h2>0 一句话结论</h2>
+<p>
+命令方向（界面→服务端）与模块包形态已按原厂对齐；连接（端口订阅）与模块连接边也已回到服务端权威
+（客户端不再留本地副本），保存/加载往返实测一致。<b class="bad">剩余缺口集中在参数绑定、运行策略持久化、执行状态上报与结果缓存归属</b>。
+</p>
+
+<h2>1 原厂系统链路（八条）</h2>
+
+<table>
+<tr><th>#</th><th>链路</th><th>原厂参与组件（证据）</th><th>关键数据契约</th></tr>
+<tr><td>L1</td><td>方案文件 ↔ 对象图</td><td><code>VmSolution.Load/Import/Export</code>、<code>SolutionManager.SyncLoadSolution/SyncSaveSolution</code>、原生 <code>PlatformManager</code> 解析</td><td>受理命令 + 19/20/16/17/18 上报两段式</td></tr>
+<tr><td>L2</td><td>对象图结构</td><td><code>VmSolution(ID=70000) : VmModuleSet</code>、<code>VmProcedure</code>、<code>VmModule</code>、<code>IMVSGroup</code>、<code>VmIO/VmIOCollection</code></td><td>Solution→Procedure→Module/Group→IO</td></tr>
+<tr><td>L3</td><td>节点管理</td><td><code>CreateToModuleSet</code>→<code>SyncAddOneModule</code>、<code>CreatNewProcedure</code>→<code>SyncAddOneProcess</code>、<code>LoadModules</code>、<code>DeleteInnerModules</code>、<code>Name</code> setter</td><td>id/显示名一律服务端分配</td></tr>
+<tr><td>L4</td><td>连接管理</td><td><code>ConnectOneModule</code>/<code>DisConnectOneModule</code>、<code>VmIO.InitRelateIO</code>、<code>RelateIO</code> setter→<code>Subscribe</code>、<code>LoadConnections</code></td><td>连接落在输入的 <code>RelateIO</code></td></tr>
+<tr><td>L5</td><td>参数与绑定</td><td><code>VmModule.Params/ParamBinary/UIParams/UserData</code>、<code>Get/SetModuleParam</code>、<code>SetMultiModuUiParam</code>、<code>IMVS_*BindGlobalVarParam</code></td><td>参数四表 + 绑定关系</td></tr>
+<tr><td>L6</td><td>执行与结果</td><td><code>ExecuteOnce</code>、<code>ContinousRun*</code>、结果回调 23、<code>QueryModuleHistoryResult</code></td><td>状态/结果上报</td></tr>
+<tr><td>L7</td><td>持久化字段完整性</td><td>原生序列化（托管侧不可见）+ 对象图消费方反推</td><td>树/参数四表/连接/显示属性</td></tr>
+<tr><td>L8</td><td>撤销重做</td><td><code>IUnRedoService</code>、各 <code>*UnRedoOperation</code></td><td>操作快照与恢复</td></tr>
+</table>
+
+<h2>2 逐链路对照台账</h2>
+
+<h3>L1 方案文件 ↔ 对象图</h3>
+<table>
+<tr><th>子项</th><th>原厂</th><th>我方</th><th>判定</th><th>提交</th></tr>
+<tr><td>加载受理</td><td><code>SyncLoadSolution</code> 阻塞等 19/20</td><td>同（宿主非阻塞 + 上报驱动）</td><td class="ok">一致</td><td>—</td></tr>
+<tr><td>加载结束上报</td><td>服务端发 20</td><td>已发（含 status）</td><td class="ok">一致</td><td>e5d955f93</td></tr>
+<tr><td>保存结束上报</td><td>服务端发 16（开始）→ 17（结束），18 为进度</td><td>曾误发 18 当结束，导致客户端 <code>SyncSaveSolution</code> 永久等待；已改为 17</td><td class="ok">已修</td><td>本轮</td></tr>
+<tr><td>加载前关闭方案</td><td>服务端发 832（客户端 <code>nClientType!=0</code> 才重建）</td><td>本轮补上：LoadSolution 处理里先发 832（nClientType=1）再报 19/20。<b>上一版台账记为「已发」是错的，实际没有任何发送点</b></td><td class="ok">已修</td><td>本轮</td></tr>
+<tr><td>模块缓存失效</td><td>靠 <code>Instance = new</code></td><td>加载前后 <code>ResetLazyBuilder</code></td><td class="warn">有意适配（不换实例，避免 UI 引用失效）</td><td>—</td></tr>
+<tr><td>方案扩展名</td><td><code>sol/solx/solw</code></td><td><code>sev/sevx/sevw</code>（流程 <code>sep*</code>、组 <code>seg*</code>）</td><td class="warn">有意适配（命名中立）</td><td>本轮</td></tr>
+</table>
+
+<h3>L2 对象图结构</h3>
+<table>
+<tr><th>子项</th><th>原厂</th><th>我方</th><th>判定</th><th>提交</th></tr>
+<tr><td>根容器 ID</td><td><code>70000</code></td><td>同</td><td class="ok">一致</td><td>—</td></tr>
+<tr><td>对象图归属</td><td>服务端权威，客户端代理</td><td>服务端注册 backend，客户端不注册</td><td class="ok">一致</td><td>f5038c3f7</td></tr>
+<tr><td>树加载</td><td><code>LoadModules(ID, 1u)</code> → <code>GetFirstLayerModuleTree</code></td><td>同</td><td class="ok">一致</td><td>—</td></tr>
+<tr><td>客户端流程还原</td><td><code>VmSolution.LoadProcedures</code> → <code>IMVS_GetAllProcessList</code></td><td>该 seam 曾是「回填 nNum=0 空表」的桩，导致加载后流程集合恒为空、画布停在空态</td><td class="ok">已修（走 backend <code>TryFillProcessList</code>）</td><td>本轮</td></tr>
+<tr><td>树加载失败原因</td><td>—</td><td>曾用本地虚拟流程 id 拉树</td><td class="ok">已修</td><td>28ec5b4dc</td></tr>
+</table>
+
+<h3>L3 节点管理</h3>
+<table>
+<tr><th>子项</th><th>原厂</th><th>我方</th><th>判定</th><th>提交</th></tr>
+<tr><td>新建方案首个流程</td><td><code>CreatNewInstance → CreatNewProcedure → SyncAddOneProcess</code></td><td>曾改 <code>CreateProcedure</code>（本地）</td><td class="ok">已修回</td><td>cf2e808e3</td></tr>
+<tr><td>另一处建流程</td><td><code>StartNewInstance → SyncAddOneProcess</code></td><td>曾改 <code>CreateProcedure</code></td><td class="ok">已修回</td><td>40cc00a44</td></tr>
+<tr><td>模块 id</td><td>服务端 <code>SyncAddOneModule</code> 分配</td><td><code>TryCreateModule</code> 走服务端</td><td class="ok">一致</td><td>1af5d23bd</td></tr>
+<tr><td>流程 id</td><td>服务端分配</td><td><code>TryCreateModule(10999,1,…)</code></td><td class="ok">一致</td><td>1af5d23bd</td></tr>
+<tr><td>默认流程名</td><td>服务端编号「流程1」</td><td><code>UniqueDefaultName</code></td><td class="ok">一致</td><td>cf2e808e3</td></tr>
+<tr><td>模块包定位</td><td><code>&lt;模块名&gt;Cs.dll</code>，目录=<code>Module(sp)\x64</code></td><td>同（AssemblyName 已改）</td><td class="ok">一致</td><td>1af5d23bd / 28ec5b4dc</td></tr>
+<tr><td>模块实例化</td><td>单参构造 <code>(object proInfo)</code></td><td>三个工具已改单参</td><td class="ok">一致</td><td>1af5d23bd</td></tr>
+<tr><td>构造失败处理</td><td><code>throw ex.InnerException</code></td><td>报错优先（保留原异常）</td><td class="warn">有意适配</td><td>1af5d23bd</td></tr>
+<tr><td>按类型全名建模块</td><td>原生按名加载</td><td>曾不加载模块包</td><td class="ok">已修</td><td>28ec5b4dc</td></tr>
+<tr><td>遗留诊断日志</td><td>—</td><td><code>InnerDispose</code> 里 12 条</td><td class="ok">已清</td><td>40cc00a44</td></tr>
+</table>
+
+<h3>L4 连接管理</h3>
+<table>
+<tr><th>子项</th><th>原厂</th><th>我方</th><th>判定</th><th>提交</th></tr>
+<tr><td>建连接</td><td><code>input.InitRelateIO(output)</code> + <code>Subscribe</code></td><td><code>Connect</code> 命令 → <code>ApplyPortRelation</code>（组合端口按子端口逐个关联）</td><td class="ok">一致</td><td>本轮</td></tr>
+<tr><td>连接对象模型</td><td><code>VmIO.RelateIO</code></td><td><code>SevIO.RelateIO</code> 逐行一致</td><td class="ok">一致</td><td>—</td></tr>
+<tr><td>连接登记</td><td><code>IMVS_ConnectOneModule</code> → 服务端连接图</td><td><code>SevPlatformHost.ConnectModules</code> → backend → 服务端 <code>ModuleEdges</code></td><td class="ok">一致</td><td>本轮</td></tr>
+<tr><td>订阅登记</td><td><code>IMVS_SubscribeResultEx</code> → 服务端订阅表</td><td><code>SubscribeResult</code> → backend → 服务端 <code>ResultSubscriptions</code></td><td class="ok">一致</td><td>本轮</td></tr>
+<tr><td>连接持久化（保存）</td><td>服务端把连接写进方案</td><td><code>CaptureConnections</code> 采集输入叶子 <code>RelateIO</code>（组合端口展开为叶子行）</td><td class="ok">一致（实测 4/4）</td><td>本轮</td></tr>
+<tr><td>连接还原（加载）</td><td>加载时恢复连接与订阅</td><td><code>RestoreConnections</code> 建 <code>RelateIO</code> 并重建服务端订阅表</td><td class="ok">一致（往返一致）</td><td>本轮</td></tr>
+<tr><td>客户端连接副本</td><td>服务端权威 + 客户端代理</td><td>已删除客户端 <code>ConnectionEdges</code>，查询一律回服务端</td><td class="ok">一致</td><td>本轮</td></tr>
+<tr><td>连线还原通道</td><td>客户端 <code>LazyLoadRelateIO</code> → <code>LoadModuleRelateIO</code> → <code>IMVS_GetMultiModuleSubscribe</code></td><td>同名链路，此前查询是返回空表的桩，现已由服务端真实回答</td><td class="ok">一致</td><td>本轮</td></tr>
+</table>
+<p class="note">
+更正：上一版本表里写的“连线拉取 <code>LoadConnections</code> 存在”是错误记录 —— 全仓没有该方法。
+原厂还原连线走的是 <code>SevIO.RelateIO</code> getter 的惰性加载（<code>SevIO.cs:840</code>）→
+<code>SevModule.LoadModuleRelateIO</code>（<code>SevModule.cs:4473</code>）→
+<code>GetMultiModuleSubscribe</code>（原厂 <code>ModuleManager.cs:1163</code>）。
+</p>
+
+<h3>L5 参数与绑定</h3>
+<table>
+<tr><th>子项</th><th>原厂</th><th>我方</th><th>判定</th><th>提交</th></tr>
+<tr><td>参数四表</td><td><code>Params/ParamBinary/UIParams/UserData</code></td><td>同（<code>UserData</code> 走 UIParam 存储）</td><td class="ok">一致</td><td>—</td></tr>
+<tr><td>参数读写</td><td><code>Get/SetModuleParam</code> 命令</td><td>同名命令</td><td class="ok">一致</td><td>—</td></tr>
+<tr><td>参数持久化</td><td>服务端序列化</td><td><code>Params/BinaryParams/UiParams</code> 三表已存</td><td class="ok">一致</td><td>—</td></tr>
+<tr><td><b>参数绑定</b></td><td>服务端维护绑定表（<code>IMVS_BindGlobalVarParam</code> / <code>IMVS_SetModuleParamBinding</code> 三兄弟）</td><td>绑定表已移到服务端（<code>ParamBindings</code>），客户端只提交与分页查询；绑定项按结构体原始字节整条透传</td><td class="ok">一致（本轮）</td><td>5b18dc830+</td></tr>
+<tr><td>绑定持久化</td><td>随方案保存</td><td>方案文件新增 <code>ParamBindings</code>，保存写入、加载还原</td><td class="ok">一致（本轮）</td><td>本轮</td></tr>
+</table>
+
+<h3>L6 执行与结果</h3>
+<table>
+<tr><th>子项</th><th>原厂</th><th>我方</th><th>判定</th><th>提交</th></tr>
+<tr><td>执行命令</td><td><code>ExecuteOnce</code>/<code>ContinousRun*</code></td><td>已实现并自检通过</td><td class="ok">一致</td><td>bbf1af086</td></tr>
+<tr><td>模块状态上报</td><td>infoType 825，载荷 <code>IMVS_REPORT_MODULE_STATUS_INFO_LIST_EX</code></td><td>不做：该结构体把数组放在<b>进程内指针</b> <code>pstModuleStatuInfoPtr</code> 上，跨进程后客户端解引用必失效（case 825 会读它）</td><td class="warn">结构限制（非功能缺失）</td><td>本轮</td></tr>
+<tr><td>执行状态上报</td><td>771 连续开始 / 772 连续停止 / 774 流程执行状态；258 的 nStatus 为私有字段，无法按原结构填充</td><td>已发 771/772（逐流程）+ 774（全流程状态快照，启动/停止后各一次）</td><td class="ok">一致（258 无法填充，见下）</td><td>本轮</td></tr>
+<tr><td>流程导出上报</td><td>infoType 805（开始）/ 806（结束）</td><td>本轮补：<code>FrameExportProcedure</code> 前后各发一次</td><td class="ok">一致</td><td>本轮</td></tr>
+<tr><td>结果上报</td><td>infoType 23</td><td>自建 <code>ReportModuleResult</code> 通道</td><td class="warn">有意适配（语义等价）</td><td>—</td></tr>
+<tr><td>历史结果</td><td><code>QueryModuleHistoryResult</code></td><td>同</td><td class="ok">一致</td><td>bbf1af086</td></tr>
+</table>
+
+<h3>L7 持久化字段完整性</h3>
+<table>
+<tr><th>字段</th><th>原厂是否随方案保存</th><th>我方 <code>ModuleNode</code></th><th>判定</th></tr>
+<tr><td>Id / Name / ModuleName / ModuleType</td><td>是</td><td>有</td><td class="ok">一致</td></tr>
+<tr><td>Params / BinaryParams / UiParams</td><td>是</td><td>有</td><td class="ok">一致</td></tr>
+<tr><td>Children（树）</td><td>是</td><td>有</td><td class="ok">一致</td></tr>
+<tr><td><b>Connections（端口连接）</b></td><td>是</td><td>有（组合端口展开为叶子行）</td><td class="ok">一致</td></tr>
+<tr><td>参数绑定关系</td><td>是</td><td>无</td><td class="bad">未实现</td></tr>
+<tr><td>流程运行策略 / 重入 / 结果缓存设置</td><td>是</td><td>有（<code>RunPolicy</code> 整结构 base64 + <code>ResultBufferEnable/Num</code>）</td><td class="ok">一致</td></tr>
+<tr><td>标定数据</td><td>是（<code>CalibrationData</code>）</td><td>部分（UserData）</td><td class="warn">待核对</td></tr>
+</table>
+
+<h3>L8 撤销重做</h3>
+<table>
+<tr><th>子项</th><th>原厂</th><th>我方</th><th>判定</th></tr>
+<tr><td>操作类型</td><td>模块增删/连接/参数/绑定各 <code>*UnRedoOperation</code></td><td>同名迁移</td><td class="warn">待逐项核对</td></tr>
+<tr><td>加载期间禁止入栈</td><td><code>IUnRedoService.SetIsLaziLoading</code></td><td>同</td><td class="ok">一致</td></tr>
+</table>
+
+<h3>L9 资源与缓存生命周期（横切）</h3>
+<p class="note">
+内存/缓存不是独立链路，而是贯穿 L1（加载缓存）、L3（模块释放）、L5（UI 参数缓存）、L6（结果缓存）的横切层。
+原厂把「结果缓存」放在服务端，客户端只拿快照；托管侧只保留回调环形缓冲。
+</p>
+<table>
+<tr><th>子项</th><th>原厂（证据）</th><th>我方</th><th>判定</th><th>提交</th></tr>
+<tr><td>回调环形缓冲</td><td><code>maxCallBackStoreLen=10000</code>、<code>callbackReceiveStore/SendStore</code>（<code>VmSolution.cs:1238-1240</code>）</td><td><code>SevSolution</code> 同名同值</td><td class="ok">一致</td><td>—</td></tr>
+<tr><td><b>结果缓存归属</b></td><td>服务端 <code>mVmInterfaceManager.SetModuleResultBuffer/GetModuleResultBuffer</code></td><td><code>SevModuleResultCache</code> 在客户端进程内</td><td class="bad">偏差（远程模式应只取服务端快照）</td><td>—</td></tr>
+<tr><td>结果缓存开关/数量</td><td>随方案保存</td><td><code>ModuleResultBufferNum/Enable</code> 在平台状态，未进方案</td><td class="bad">未实现（见 G4）</td><td>—</td></tr>
+<tr><td>图像/区域句柄释放</td><td>模块 <code>Dispose</code>/<code>InnerDispose</code> 内释放</td><td>同名结构存在，工具内 <code>HImage/HRegion</code> 释放需逐工具核对</td><td class="warn">待核对</td><td>—</td></tr>
+<tr><td>UI 参数缓存</td><td>随模块懒加载，切方案失效</td><td>加载前后 <code>ResetLazyBuilder</code></td><td class="ok">一致</td><td>cf2e808e3 前后</td></tr>
+<tr><td>大块二进制通道</td><td><code>IMVS_GetBinaryDataLen</code> + 分块取</td><td>明确不支持（返回 0xE0000007）</td><td class="bad">未实现</td><td>—</td></tr>
+<tr><td>撤销历史内存</td><td><code>IUnRedoService</code> 按操作类型限深</td><td>同名迁移</td><td class="warn">待核对</td><td>—</td></tr>
+</table>
+
+<h2>3 待修缺口（按链路）</h2>
+<table>
+<tr><th>#</th><th>缺口</th><th>链路</th><th>影响</th><th>状态</th></tr>
+<tr><td>G1</td><td>连接不随方案保存</td><td>L4/L7</td><td>保存后连线全丢</td><td class="ok">已修（实测 probe7 4 条）</td></tr>
+<tr><td>G2</td><td>连接不从方案还原</td><td>L4/L7</td><td>打开方案无连线</td><td class="ok">已修（加载→另存一致）</td></tr>
+<tr><td>G3</td><td>参数绑定在客户端本地</td><td>L5</td><td>绑定不进服务端、不随方案保存</td><td class="ok">已修</td></tr>
+<tr><td>G4</td><td>流程运行策略/结果缓存设置不进方案</td><td>L7</td><td>重开后设置丢失</td><td class="ok">已修</td></tr>
+<tr><td>G5</td><td>执行状态上报缺失</td><td>L6</td><td>运行中状态/单步/连续状态无来源</td><td class="ok">已修（771/772/774）</td></tr>
+<tr><td>G6</td><td>客户端 <code>ConnectionEdges</code> 本地副本</td><td>L4</td><td>与 <code>RelateIO</code> 两套真相</td><td class="ok">已修</td></tr>
+<tr><td>G7</td><td>启动参数加载分支未触发</td><td>L1</td><td>带方案启动不加载</td><td class="ok">已修（真因是保存结束上报发了 18，<code>SyncSaveSolution</code> 永久等待）</td></tr>
+<tr><td>G8</td><td>结果缓存放在客户端进程</td><td>L9/L6</td><td>复核：<code>SevModuleResultCache</code> 只被 <code>SevExecutionEngine</code> 写入，而执行只发生在服务端 <code>SevCorePlatformBackend.ExecuteProcedure</code>；客户端不执行、不写缓存，历史结果统一走 <code>QueryModuleHistoryResult</code>。原判断已过时</td><td class="ok">一致（已更正）</td></tr>
+<tr><td>G9</td><td>大块二进制通道缺失</td><td>L9</td><td>大图像/点云参数无法分块传输</td><td class="warn">有意适配：整块传输（单帧上限 64MB），未分块</td></tr>
+</table>
+
+<h2>4 已修记录（按时间倒序）</h2>
+<table>
+<tr><th>提交</th><th>内容</th><th>链路</th></tr>
+<tr><td>本轮</td><td>服务端不再按空闲回收界面长连接（<code>IdleTimeoutMs=0</code>）：此前 60 秒默认值会把编辑中的连接收掉，下一次拖动节点写参数报 10053／「已建立的连接被中止」。行为口径按原件「常驻长连接、用户停手不断开」，无原生源码级证据，按行为对照记录。</td><td>L1</td></tr>
+<tr><td>本轮</td><td>保存结束上报由 18 改 17（18 是进度），修复 <code>SyncSaveSolution</code> 永久等待导致「带方案启动不加载／界面空流程」</td><td>L1</td></tr>
+<tr><td>本轮</td><td><code>IMVS_GetAllProcessList</code> 去桩：改由 backend 回填全部流程，客户端 <code>LoadProcedures</code> 能重建流程页签</td><td>L3</td></tr>
+<tr><td>本轮</td><td>连接/订阅回到服务端：<code>ConnectModules</code>/<code>DisconnectModules</code> 与 <code>SubscribeResult</code>/<code>UnsubscribeResult</code>/<code>GetMultiModuleSubscribe</code>/<code>QueryIOBeSubscribed</code>/<code>DeleteIOBeSubscribedByParams</code> 全部转发 backend；删除客户端 <code>ConnectionEdges</code>；新增协议命令 107–113</td><td>L4/L7</td></tr>
+<tr><td>本轮</td><td>连接采集按组合端口展开到叶子（<code>ApplyPortRelation</code>），修复“端口连上了但采集为 0”；加载侧重建订阅表</td><td>L4</td></tr>
+<tr><td>本轮</td><td>方案扩展名改 <code>sev/sevx/sevw</code>，清 3 处硬编码 <code>solx</code></td><td>L1</td></tr>
+<tr><td>40cc00a44</td><td><code>StartNewInstance</code> 恢复 <code>SyncAddOneProcess</code>；清 <code>InnerDispose</code> 诊断日志；新增方法体对照工具</td><td>L3</td></tr>
+<tr><td>cf2e808e3</td><td><code>CreatNewInstance</code> 恢复 <code>CreatNewProcedure</code>；默认流程编号「流程1」</td><td>L3</td></tr>
+<tr><td>28ec5b4dc</td><td>模块根目录统一 <code>Module(sp)\x64</code>；清单 4 行路径修正；<code>CreateModuleByType</code> 加载模块包</td><td>L3</td></tr>
+<tr><td>1bc19fcf7</td><td>模块显示名以服务端为准（<code>out displayName</code>）</td><td>L3</td></tr>
+<tr><td>1af5d23bd</td><td>工具 <code>AssemblyName=&lt;模块名&gt;Cs</code>；单参构造；<code>TryCreateModule</code>；保存 16/18 上报；HALCON 部署</td><td>L3/L1</td></tr>
+</table>
+
+<h2>4.5 方法体差异收口（逐项判定）</h2>
+<p class="note">
+口径：<code>python utilities/compare_method_bodies.py --layer core|sdk --threshold …</code> 的剩余低相似度项逐条判定。
+命名差异（Vm/VM/IVm/CVm/Hik → Sev/SunEyeVision/CSev）已在脚本里归一化，不计入差异；下表都是归一化之后剩下的项。
+</p>
+<table>
+<tr><th>层</th><th>方法</th><th>相似度</th><th>判定</th><th>说明</th></tr>
+<tr><td>Core</td><td><code>GetSevException</code></td><td>0.17</td><td class="warn">有意适配</td><td>报错优先：保留原异常，不包装成新异常</td></tr>
+<tr><td>Core</td><td><code>TempSevSolution.Init</code></td><td>0.17</td><td class="warn">有意适配</td><td>原厂由原生服务端做的加密狗上报，这里补在托管侧</td></tr>
+<tr><td>Core</td><td><code>SevModule.Import</code></td><td>0.39</td><td class="warn">有意适配</td><td>单进程：导入已在对象图里就地建好节点，复用而非另建（否则同 ID 双实例、参数丢失）</td></tr>
+<tr><td>Core</td><td><code>SevModuleSet.ResetLazyBuilder</code></td><td>0.78</td><td class="ok">一致</td><td>此前含一条定位日志，已移除，恢复逐行一致</td></tr>
+<tr><td>Core</td><td><code>SevSolution.Export</code></td><td>0.80</td><td class="warn">有意适配</td><td>保存成功后清修改标记（原厂由服务端持有脏标记并清零）</td></tr>
+<tr><td>Core</td><td><code>SevSolution.Import</code></td><td>0.82</td><td class="warn">有意适配</td><td>宿主走非阻塞加载（自旋等上报会与 UI 线程互等）；SDK 模式仍用 <code>SyncLoadSolution</code></td></tr>
+<tr><td>Core</td><td><code>internalImportIndependentGroup</code></td><td>0.83</td><td class="warn">有意适配</td><td>独立组导入复用服务端已建组，避免同 ID 两个实例</td></tr>
+<tr><td>Core</td><td><code>SevModuleSet.CreateModuleToolRe</code></td><td>0.83</td><td class="warn">有意适配</td><td>流程容器不依赖原厂 <code>ProcedureModule</code> 包，由 Core 的 <code>SevProcedure</code> 承载</td></tr>
+<tr><td>Core</td><td><code>SevModule.Init</code></td><td>0.83</td><td class="warn">有意适配</td><td>先登记再初始化（初始化会回查自身），并补 <code>OnModuleCreated</code> 钩子</td></tr>
+<tr><td>SDK</td><td><code>AssemblyResolveHelper.GetRegistrykeyPath</code></td><td>缺少</td><td class="warn">有意适配</td><td>本产品不读原厂注册表，程序集按模块包目录解析</td></tr>
+<tr><td>SDK</td><td><code>CollectionManager.OpenExportDialog</code></td><td>0.08</td><td class="bad">未实现（带复选框重载）</td><td>简单重载用 WinForms 保存对话框（SDK 层不引 WPF）；带「导出模块文件」复选框的重载明确抛 <code>NotImplementedException</code>，未冒充成功</td></tr>
+<tr><td>SDK</td><td><code>IMVS_GetBindGlobalVarParam</code></td><td>0.71</td><td class="warn">有意适配</td><td>嵌入定长数组为 null 时先补齐再封送（否则 <code>StructureToPtr</code> 抛异常）</td></tr>
+<tr><td>SDK</td><td><code>ServerSDKManager</code>/<code>ImageBaseData_V2</code>/<code>CVmObjectBase_OnReportDataToVM</code></td><td>0.92–0.95</td><td class="ok">一致</td><td>事件装配与实现相同，差异为事件源类型改名</td></tr>
+</table>
+
+<h2>4.6 模块包声明差异（工具箱建节点报错的真因）</h2>
+<p class="note">
+我们的三个模块包 <code>ToolItemInfo.xml</code> 多写了 <code>&lt;customInstanceFullName&gt;</code>；
+该字段会让工具箱走「两参构造」路径（<code>CreateInstance(name, new object[]{param, Name})</code>），
+而模块只有单参构造 → 「Constructor on type … not found」。
+原厂 <code>Module(sp)\x64\Collection\ImageSourceModule\ToolItemInfo.xml</code> 只有 name/priority/displayType/toolTip/helpUrl，没有该字段。
+已从 <code>modules/Collection/ImageSource</code>、<code>modules/ImageProcessing/ImageBinarization</code>、<code>modules/Location/ContourMatch</code> 三处删除。
+</p>
+
+<h2>4.7 设备与网卡配置：按原厂实际形态收口（T19）</h2>
+<p class="note">
+原厂没有「6 个设备/网卡配置文件」。逐目录核对结果：
+<b>①</b> <code>Applications\Resources\GlobalCamera\ToolItemInfo.xml</code> 只有 <code>name=Lang_CameraSet</code> 与 <code>helpUrl</code> 两项，
+读取方是 <code>GlobalCameraDlg.xaml.cs:43</code>（<code>HelpDocumentUtil.OpenHelpDocument</code>）——它是相机管理窗的帮助入口，不是设备或网卡配置；
+<b>②</b> <code>Applications\MvCameraControl.Net.dll</code> 与 <code>Applications\3rdLib\MvCameraControl\</code>（同名 dll + XML 文档）是相机 SDK 程序集，不是配置文件；
+<b>③</b> <code>Applications\Module(sp)\x64\Global\GlobalCameraModule\</code> 是全局相机工具包（声明、算法、界面、图标），属于模块迁移，不属于配置迁移。
+任务卡里的「6 个文件」是早期粗略估计，按原厂证据不存在。
+</p>
+<p class="note">
+本批按实际证据落地：把原厂帮助声明原文放到 <code>host/SunEyeVision/resources/GlobalCamera/ToolItemInfo.xml</code>，
+并在 <code>SunEyeVision.csproj</code> 以 <code>Link=Resources\GlobalCamera\ToolItemInfo.xml</code> 同时复制到输出与发布目录。
+我方 <code>controls/SunEyeVision.Controls.Wpf/SevControls.WPF.GlobalUI/GlobalCameraDlg.xaml.cs:43</code> 读同一路径，此前缺文件导致帮助按钮无处可开。
+相机 SDK 暂不引入：原厂宿主 <code>VisionMasterMain.csproj:162</code> 引用 <code>MvCameraControl.Net</code>，但我方 v2 全树对该 SDK <b>零引用</b>（相机采集控件未用其类型），
+按 YAGNI 不为无消费者的依赖增加发布载荷；待全局相机模块真接入时随该模块一起引。
+</p>
+
+<h2>4.8 工具箱加载链对照（从 Release 模块包加载）</h2>
+<p class="note">命名差异（目录/程序集/类型/成员改名）按用户口径不计入差异；本节只列设计与实现。</p>
+<table>
+<tr><th>环节</th><th>原厂证据</th><th>我方证据</th><th>判定</th></tr>
+<tr><td>模块根目录</td><td><code>VM.AppData/AppData.cs:13</code>：<code>CurrentPath + "//Module(sp)//x64//"</code></td><td><code>framework/SunEyeVision.AppData/Sev.AppData/AppData.cs:15</code>：同一表达式</td><td class="ok">一致</td></tr>
+<tr><td>分组扫描</td><td><code>VMControls.Data/ToolBoxData.cs:263-290</code>：枚举根目录下含 <code>ToolGroup.xml</code> 的子目录；<code>Global</code> special case</td><td><code>SevControls.Data/ToolBoxData.cs:263-290</code>：同号行、同分支</td><td class="ok">一致</td></tr>
+<tr><td>条目扫描</td><td><code>ToolBoxData.cs:100/133/307</code>：在每个包目录找 <code>ToolItemInfo.xml</code>，<code>DirPath=目录全路径</code>，按 priority 排序</td><td><code>SevControls.Data/ToolBoxData.cs:100/133/307</code>：同号行、同字段</td><td class="ok">一致</td></tr>
+<tr><td>条目声明</td><td>安装包 <code>Module(sp)\x64</code> 下 161 个 <code>ToolItemInfo.xml</code>；生效的 <code>customInstanceFullName</code> 数为 <b>0</b>（3 处均被 XML 注释）</td><td><code>modules/**</code> 共 5 个包，<code>customInstanceFullName</code> 生效数 0；经 csproj <code>SunEyeVision.csproj:222-227</code> 复制到 <code>Module(sp)\x64</code></td><td class="ok">一致（数量属迁移进度，非设计差异）</td></tr>
+<tr><td>创建分支</td><td><code>VMControls.Data/ToolBoxItemData.cs:279-306</code>：有自定义入口走两参；否则装载 <code>{Info}Cs.dll</code> 取第一个模块实现，单参构造</td><td><code>SevControls.Data/ToolBoxItemData.cs:279-306</code>：同结构、同单参构造</td><td class="ok">一致</td></tr>
+<tr><td>包内依赖装载</td><td><code>ToolBoxItemData.cs:291-304</code>：在 <code>assembly2 == null</code> 分支内，先按 <code>Librarys.Config</code> 逐项装载，再装载 <code>{Info}Control.dll</code></td><td><code>AddNewItem</code> 已把 <code>LoadPackageAssemblies()</code> 移入 <code>assembly2 == null</code> 分支，位置与原厂一致</td><td class="ok">一致（本轮对齐）</td></tr>
+<tr><td>发布载荷实测</td><td>原厂 <code>Applications\Module(sp)\x64\{分类}\ToolGroup.xml</code> + <code>{包}\ToolItemInfo.xml</code></td><td>Release 下 <code>Collection/ImageProcessing/Location\ToolGroup.xml</code> + 各包 <code>ToolItemInfo.xml</code>，并含 <code>ImageSourceCs.dll</code>/<code>ImageBinarizationCs.dll</code>/<code>ContourMatchCs.dll</code></td><td class="ok">一致</td></tr>
+</table>
+<p class="note">
+结论：工具箱<b>确实从 Release 的 <code>Module(sp)\x64</code> 模块包加载</b>，扫描、排序、条目解析、装配加载、单参构造与原厂为同一设计。
+本轮把 <code>Librarys.Config</code> 的装载时机对齐到原厂位置（<code>{Info}Control</code> 未加载时才装载），至此设计实现无差异。
+工具箱拖节点报错不在这条链上：日志 <code>[SevModule::PreAddModuleTo] Add module:ImageSource</code> 证明条目已加载、程序集已装载、模块已构造，失败发生在构造之后的写界面参数环节。
+</p>
+
+<h2>4.9 工具箱建节点写界面参数链路：静态对照基线（T21）</h2>
+<p class="note">按逆向对标 §5.6 七段取证，逐段落原厂与本方源码行号。命名差异不计。</p>
+<table>
+<tr><th>段</th><th>原厂</th><th>本方</th><th>判定</th></tr>
+<tr><td>1 入口</td><td><code>VMControls.WPF.DataForUI/DecoratorBase.cs:174-310</code>：<code>AddNewItem</code> → 建装饰器 → <code>Position = position</code> → 连线</td><td><code>SevControls.WPF.DataForUI/DecoratorBase.cs:215-285</code>：同序、同赋值点</td><td class="ok">一致</td></tr>
+<tr><td>2 数据源</td><td><code>VM.Core/VmModule.cs:175-181</code>：<code>ID = moduleInfo.nNodeID</code>；<code>UserData.cs:143/155</code> 用 <code>Parent.ID</code></td><td><code>Sev.Core/SevModule.cs:189-199</code> 同字段；<code>Sev.Core/UserData.cs:143/155</code> 同参数</td><td class="ok">一致</td></tr>
+<tr><td>3 状态</td><td><code>VmModule.cs:1759-1775</code>：<code>moduleInfo=</code> → <code>InitBase</code> → <code>InitIO</code> → <code>AddModuleTo</code> → <code>CheckUIParamExist(ID,"GUID")</code> → 写 GUID</td><td><code>SevModule.cs:1781-1808</code>：同序；多出的 <code>AllModules.AddOrUpdate</code> / <code>MarkModified</code> / <code>OnModuleCreated</code> 为远程混合适配，不改变 id 与写参时机</td><td class="ok">一致（适配项已单列）</td></tr>
+<tr><td>4 列表变更</td><td><code>VmModule.cs:2328-2343</code>：<code>SyncAddOneModule</code> 返回后 <code>Init(info, set)</code></td><td><code>SevModule.cs:2390-2404</code>：同一调用结构</td><td class="ok">一致</td></tr>
+<tr><td>5 写回</td><td><code>VM.PlatformSDKCS/ModuleManager.cs:603-624</code>：<code>IMVS_SetUIParamValue(handle, nObjectID, ...)</code>；<code>UserData.cs:146-161</code> 传 <code>Parent.ID</code></td><td><code>Sev.PlatformSDKCS/ModuleManager.cs:765-786</code> 同参；<code>NativeMethods.cs:1030-1033</code> → backend <code>SetUIParam</code> → 协议 <code>SetMultiModuUiParam</code></td><td class="ok">一致（跨进程 seam 是本产品必要适配）</td></tr>
+<tr><td>6 显示</td><td><code>VmModuleBaseDecorator.decompiled.cs:118</code> 按 <code>ModuleDir\ToolItemInfo.xml</code> 取帮助；Position 由 <code>UserData["Position"]</code> 回读</td><td><code>SevModuleBaseDecorator.cs:235-261</code> 同键、同回读</td><td class="ok">一致</td></tr>
+<tr><td>7 清除与上限</td><td><code>DecoratorBase.cs:298-310</code>：异常 → <code>DeleteLastOperation</code> + break</td><td><code>DecoratorBase.cs:285-295</code> 同分支</td><td class="ok">一致</td></tr>
+</table>
+<p class="note">
+补充核对：三个 id 分配入口（<code>EngineHost.NextModuleId</code>、<code>SevPlatformHost.NextModuleId</code>、<code>SevSolution.NextModuleId</code>）最终都走 <code>SevSolution.NextModuleId</code>（<code>SevSolution.cs:138-148</code>），不存在双计数器撞号；
+主程序 <code>Startup/Program.cs:149</code> 注册 <code>RemotePlatformBackend</code>、服务端 <code>PlatformService.cs:56</code> 注册 <code>SevCorePlatformBackend</code>，无本地/远程后端分叉。
+</p>
+<p class="note">
+<b>结论：静态设计实现与原厂一致，没有找到可按证据修改的差异点。</b>
+失败属于跨进程运行期状态（写参时服务端对象图里找不到该 id），必须拿到失败 <code>moduleId</code> 与 <code>key</code> 才能定点修复；不在无证据情况下改代码。
+</p>
+
+<h2>4.10 完整链路差异汇总（本轮实机修复后）</h2>
+<table>
+<tr><th>环节</th><th>原厂证据</th><th>本方实现 / 差异处理</th><th>判定</th></tr>
+<tr><td>保存结束上报</td><td><code>CVmObjectBase.cs:769</code>：17 = 保存结束，18 = 进度</td><td>服务端改发 17，修复 <code>SyncSaveSolution</code> 永久等待</td><td class="ok">已一致</td></tr>
+<tr><td>流程列表</td><td><code>VmSolution.LoadProcedures</code> 靠 <code>IMVS_GetAllProcessList</code> 建流程节点</td><td>原返回空表的桩改为走 backend 回填</td><td class="ok">已一致</td></tr>
+<tr><td>连接 / 订阅</td><td><code>ModuleManager.cs:208</code> 订阅走服务端；<code>VmModule.LoadModuleRelateIO</code> 靠 <code>GetMultiModuleSubscribe</code> 还原</td><td>连接/订阅登记与查询全部转发服务端，删客户端 <code>ConnectionEdges</code></td><td class="ok">已一致</td></tr>
+<tr><td>长连接空闲</td><td>原厂服务端原生实现，无托管源码</td><td>空闲不回收（<code>ServiceConfig.IdleTimeoutMs=0</code>）</td><td class="warn">行为对照，无源码级证据</td></tr>
+<tr><td>模块包声明</td><td>原厂 161 个 <code>ToolItemInfo.xml</code> 中 <code>customInstanceFullName</code> 生效数为 0（3 处为注释）</td><td>删掉三个包里多写的字段，走单参构造</td><td class="ok">已一致</td></tr>
+<tr><td>相机管理帮助</td><td><code>GlobalCameraDlg.xaml.cs:43</code> 读 <code>Resources\GlobalCamera\ToolItemInfo.xml</code></td><td>按原厂字节迁移并加入发布；原厂无成组设备/网卡配置</td><td class="ok">已一致</td></tr>
+<tr><td>运行策略 / 绑定 / 结果缓存入方案</td><td>原厂随方案保存</td><td><code>RunPolicy</code>/<code>ResultBufferEnable/Num</code>/<code>ParamBindings</code> 入方案；绑定表移至服务端</td><td class="ok">已一致</td></tr>
+<tr><td>执行状态上报</td><td>原厂 771/772/774、832、805/806</td><td>逐流程发 771/772 + 774 快照；加载前 832；导出前后 805/806</td><td class="ok">已一致</td></tr>
+<tr><td>258 / 825 上报</td><td>258 的 <code>nStatus</code> 为私有字段；825 载荷含进程内指针 <code>pstModuleStatuInfoPtr</code></td><td>不伪造载荷，台账标注结构限制</td><td class="warn">有意不做</td></tr>
+<tr><td>大块二进制 / 结果缓存</td><td>原厂分块通道</td><td>整块传输（单帧 64MB）；缓存只在服务端执行进程写入</td><td class="warn">有意适配（原判断已更正）</td></tr>
+<tr><td>服务安装</td><td>原厂 SCM 服务形态</td><td><code>install</code> 补 description 与 failure 恢复动作</td><td class="ok">已一致</td></tr>
+<tr><td>工具箱加载链</td><td><code>AppData.cs:13</code> + <code>ToolBoxData.cs:263-320</code> + <code>ToolBoxItemData.cs:279-313</code></td><td>逐行对齐，含 <code>Librarys.Config</code> 装载时机；从 Release <code>Module(sp)\x64</code> 加载</td><td class="ok">已一致（4.8）</td></tr>
+<tr><td>建节点写参链（静态）</td><td><code>VmModule.cs:1759-1775/2328-2343</code>，<code>UserData.cs:143/155</code></td><td>七段逐条一致；id 统一走 <code>SevSolution.NextModuleId</code></td><td class="ok">已一致（4.9）</td></tr>
+<tr><td>服务器状态上报</td><td><code>MainWindowData.cs:898</code>（本方与原厂逐行一致）：<code>status != 0</code> 即弹「服务异常关闭」并退出</td><td>10 号上报 <code>nServerStatus</code> 由 1 改 0，修复连接后客户端自行退出</td><td class="ok">本轮实机修复</td></tr>
+<tr><td>方案根对象写参</td><td>原厂 <code>VmModule.cs:2908/3815</code> 往根对象写 <code>IsReady</code>；<code>VmSolution.ID = 70000</code></td><td><code>SevSolution.GetModule(70000)</code> 返回根对象，修复 <code>SetMultiModuUiParam</code> 报对象不存在</td><td class="ok">本轮实机修复</td></tr>
+<tr><td>显示名本地化</td><td><code>VmModule.cs:2337-2339</code>：<code>GetLang(strModuleName)</code> 随 <code>SyncAddOneModule</code> 传服务端</td><td>远程后端此前只发英文 moduleName；接口补 displayName 参数，节点显示中文</td><td class="ok">本轮实机修复</td></tr>
+<tr><td>实例编号格式</td><td>原厂实机截图 <code>0图像源1</code>；托管源码未见生成规则</td><td>我方显示 <code>2图像源</code>（前缀为 <code>DecorateSource.ID</code>，模板与原厂一致）；尾部编号规则待取证</td><td class="warn">待取证</td></tr>
+</table>
+<p class="note">
+实机验证（2026-12-04）：全量 Release 构建 0 错误；服务与程序同时启动后不再出现「服务异常关闭」；
+服务端日志 <code>[建模块] id=2 name=图像源</code>，所有 <code>SetMultiModuUiParam</code>（含 70000 的 <code>IsReady</code>）均 <code>error=0</code>。
+节点可移动、可开调试窗与端到端连线重开仍待界面验收。
+</p>
+
+<h2>4.11 原生侧命名链路取证（Ghidra 12.1.4，2026-12-04）</h2>
+<p class="note">
+目标：原厂节点名尾部编号（`0图像源1`）由谁生成。用适配版本 Ghidra 12.1.4 headless 反编译
+<code>C:\Program Files\VisionMaster4.4.0\Applications\PublicFile\x64\iMVS-6000PlatformSDK.dll</code>，
+SHA256 <code>f5129789d7cf29dcb5f1b772d58159478d1110f1380905bcd27c38ed5f072a4e</code>（715 导出）。
+</p>
+<table>
+<tr><th>地址</th><th>函数</th><th>结论</th></tr>
+<tr><td><code>0x180645950</code></td><td><code>IMVS_AddOneModule</code>（ordinal 391）</td><td>薄壳：从 handle 找到会话对象，转 <code>FUN_180663ab0</code></td></tr>
+<tr><td><code>0x180663ab0</code></td><td>建模块实际实现</td><td>把输入结构按 <code>%d-%u\t%u\t%s\t%s\t%u</code>（<code>0x180ac53d0</code>）序列化，调 <code>FUN_1806c1fc0</code> 得到唯一名称；输出 <code>strModuleName</code>/<code>strDisplayName</code> 用 <code>_snprintf_s(...,"%s")</code> 从服务端返回直接复制</td></tr>
+<tr><td><code>0x1806c1fc0</code> → <code>0x1806c2140</code></td><td>唯一名称请求</td><td>最终调用 <code>(**(code **)(param_1+0x2398))</code> —— <b>名称生成是服务端注入的虚表回调，SDK 本身不生成编号</b></td></tr>
+<tr><td><code>0x180ac51c8</code></td><td>字符串常量</td><td><code>%[^*]*%d</code>：<code>FUN_180663ab0</code> 用 <code>sscanf_s</code> 把唯一名称解析成「名称 + 数字」两段</td></tr>
+</table>
+<p class="note">
+<b>已证实</b>：SDK 侧不生成名称后缀数字，只把服务端返回的唯一名称按 <code>%[^*]*%d</code> 解析并把名称段写进 <code>IMVS_MODULE_INFO.strDisplayName</code>。
+<b>待取证</b>：真正生成「图像源1」的虚表回调实现在原生服务端（<code>Applications\ServerApp\vServerApp.exe</code>），不在该 SDK DLL 内。
+本轮不据此改我方命名——证据链还缺服务端那一段。
+</p>
+
+<h2>4.12 名称后缀规则定案（原厂实机 + 原生取证）</h2>
+<p class="note">
+原厂实机（V4.4.0 Build20250516，方案「流程1」）：打开时画布已有一个节点显示 <code>0图像源1</code>，
+底部状态栏明确写「添加模块: 流程1.图像源1」——证明<b>第一个</b>图像源节点名就是「图像源1」，
+数字是名称自带后缀，不是执行命令次数（<code>ExecuteCount</code> 在模板 :1400 另起一行带「次」字）。
+</p>
+<p class="note">
+规则定案：<code>GetLang(类型名)</code> 给基础名（语言包 <code>ImageSourceModule</code>=「图像源」），
+服务端按同名计数从 1 开始加后缀，得到「图像源1」「图像源2」…；
+流程同理（「流程1」）。SDK 侧 <code>FUN_180663ab0</code> 只透传服务端返回的唯一名称并按
+<code>%[^*]*%d</code> 拆分，不生成编号（见 4.11）。
+</p>
+<p class="note">
+我方差异：<code>EngineCommands.AddModule</code> 把 displayName 原样写入 <code>strDisplayName</code>，
+得到「图像源」无后缀；<code>SevCorePlatformBackend.UniqueDefaultName</code> 只对流程编号，
+未覆盖普通模块。修复：模块创建时按同名计数补 <code>基础名+N</code>，与原厂一致。
+</p>
+
+<h2>4.13 方案文件格式定案（.sol / .Sev 逐字节一致，2026-12-04）</h2>
+
+<p class="note">
+结论：原厂方案文件是 <b>标准 ZIP</b>（首字节 <code>50 4B 03 04</code>），内部是明文 XML 加定长二进制槽位表，
+<b>没有任何加密或私有压缩</b>。本方 <code>.Sev</code> 沿用同一物理格式，只换扩展名；读写实现已替换掉原先自创的 JSON 容器。
+</p>
+
+<h3>4.13.1 容器与条目</h3>
+<table border="1" cellspacing="0" cellpadding="4">
+<tr><th>条目</th><th>内容</th><th>处理方式</th></tr>
+<tr><td><code>SolutionFile/VmServer.xml</code></td><td>模块表、连线、订阅、流程表（明文 XML）</td><td>就地更新 4 个节点，其余原样保留</td></tr>
+<tr><td><code>SolutionFile/MoudleFrame</code></td><td>模块参数块（原厂拼写就是 Moudle）</td><td>有模板时按槽位覆盖值，长度不变</td></tr>
+<tr><td><code>SolutionFile/UiParamData/_{ID}+{类型}+{模块名}</code></td><td>界面状态（如 <code>CheckItemParamReady....true</code>）</td><td>原样写回</td></tr>
+<tr><td><code>SolutionFile/GlobalScript_0</code></td><td>全局脚本</td><td>原样写回</td></tr>
+<tr><td><code>SolutionFile/ModuleAttachments/*</code></td><td>附件（图像等）</td><td>原样写回</td></tr>
+</table>
+
+<h3>4.13.2 VmServer.xml 结构（实测样本，逐字对齐）</h3>
+<ul>
+<li>声明固定为 <code>&lt;?xml version="1.0" encoding="UTF-8" standalone="yes" ?&gt;</code>，<b>UTF-8 大写、LF 换行、4 空格缩进</b>。</li>
+<li><code>ModuleBase</code> 只列模块，<b>流程不进这里</b>（流程单独在 <code>ProcedureBase</code>）。</li>
+<li><code>ModuleCommonConnect</code> 每个模块同时有 <code>FrontModules</code> 与 <code>FollowingModules</code>。</li>
+<li><code>ModuleSubscribe</code> 一条连线生成 <b>4 条</b>：
+  <code>1 . InImage . 0 . Image</code>、<code>... InImageWidth . 0 . Width</code>、
+  <code>... InImageHeight . 0 . Height</code>、<code>... InImagePixelFormat . 0 . PixelFormat</code>；
+  第 5 段是<b>源模块 ID</b>，不是目标 ID。</li>
+<li><code>ProceduresInfo</code> 必须带空的 <code>&lt;ConnectInfo /&gt;</code> 与 <code>&lt;SubscribeInfo /&gt;</code>。</li>
+<li><code>Guid</code> 保存时沿用原值，不重新生成。</li>
+</ul>
+
+<h3>4.13.3 MoudleFrame 二进制布局</h3>
+<pre>
+00 00 00 07 | 00 00 00 07          ← 格式版本，大端（7 = 新格式；5 = 旧格式，UTF-16 名 + ParamRoot XML）
+"{模块ID}-{模块名}.mdata" + 填充    ← 模块头，占 520 字节
+参数槽 × N                          ← 每槽 1284 字节：名字在 +0，值在 +260，其余补零
+"{下一个模块ID}-...mdata" + 填充    ← 下一个模块头
+</pre>
+<p class="note">
+每个模块有<b>独立头部</b>，参数按模块顺序连续排列（实测 sample：图像源 23 项 + Blob 108 项）。
+"槽长 1284 / 头长 520 / 值偏移 260"是实测值，原厂由结构体 <code>sizeof</code> 算出，不是文件常量。
+</p>
+
+<h3>4.13.4 保存策略</h3>
+<ol>
+<li><b>有原厂模板</b>（打开过原厂文件）：<code>MoudleFrame</code> 原样复制，只按槽位覆盖参数值；<code>VmServer.xml</code> 在原文档上就地替换节点。</li>
+<li><b>无模板</b>（新建方案）：按上述结构生成。</li>
+<li>其余条目逐字节写回，保证脚本、附件、界面状态不丢。</li>
+</ol>
+
+<h3>4.13.5 验证结果（2026-12-04）</h3>
+<table border="1" cellspacing="0" cellpadding="4">
+<tr><th>场景</th><th>结果</th></tr>
+<tr><td>读原厂 sample.sol</td><td>模块 2 个、连线 1 条、流程 1 个、参数 23 + 108 项，全对</td></tr>
+<tr><td>原样另存为 .Sev</td><td><code>VmServer.xml</code> 2,541 字节<b>逐字相同</b>；<code>MoudleFrame</code> 174,540 字节<b>差异 0</b>；其余条目原样</td></tr>
+<tr><td>改 1 个参数（LowThreshold 86 → 90）后保存</td><td><code>MoudleFrame</code> 长度不变，<b>仅 2 字节变化</b>（偏移 34742-34743）；其余全部相同</td></tr>
+</table>
+
+<p class="note">
+实现位置：<code>framework/SunEyeVision.Core/Sev.Core/SevSolutionPackageCodec.cs</code>（格式读写）、
+<code>SevSolutionFileStore.cs</code>（公开签名不变，<code>WriteFile</code>/<code>ReadFile</code> 已切到 codec）、
+<code>utilities/sol-probe/</code>（读/改/存/对比验证工具）。
+</p>
+
+<p class="note">
+遗留：旧格式（版本 5，UTF-16 名 + <code>ParamRoot</code> XML）只做了版本识别，<b>未实现解析</b>；
+遇到这类文件按"不支持的格式"处理，不做静默降级。
+</p>
+
+<h2>5 验证方式（不靠人工逐点试）</h2>
+<ol>
+<li><b>方法体对照</b>：<code>python utilities/compare_method_bodies.py --layer core|sdk --threshold 0.85 --diff</code>
+    输出分档与逐行 diff；命名差异（Vm/VM/vm/Hik）已规范化，不计入差异。</li>
+<li><b>持久化往返</b>：建流程+模块+连线 → 保存 <code>.sev</code> → 校验 json 含 <code>Connections</code> → <b>加载后再另存</b>，两份 <code>Connections</code> 必须一致。
+    现成命令：<code>SunEyeVision.PlatformClient.exe makesol 127.0.0.1 6556 &lt;路径&gt;</code>、<code>roundtrip 127.0.0.1 6556 &lt;输入&gt; &lt;输出&gt;</code>。</li>
+<li><b>双进程自检</b>：<code>SunEyeVision.PlatformClient.exe selftest|backend|regression|buffer|ports</code>。</li>
+<li><b>界面验收</b>：画布节点/连线、流程页签数量与名称、无遮罩、Responding=True。</li>
+</ol>
+
+<h2>5.1 本轮统一验证结果（2026-12-04）</h2>
+<table>
+<tr><th>项目</th><th>结果</th><th>说明</th></tr>
+<tr><td>全量 Release 构建</td><td class="ok">通过</td><td>停 LogService/PlatformService/SunEyeVision 后 <code>dotnet build SunEyeVision.slnx -c Release --no-restore</code>，0 错误。</td></tr>
+<tr><td>平台客户端自检</td><td class="ok">通过</td><td>默认 selftest 与 suite/protocol/regression/negative/determinism/backend/buffer/ports/launch 共 10 套，全部 ALL PASS。</td></tr>
+<tr><td>重连与持久化往返</td><td class="ok">通过</td><td>reconnect ALL PASS；<code>open-test.sev → probe-final.sev</code> 另存 ALL PASS，流程 1、连接 4、RunPolicy 已写出；测试方案本身无绑定，ParamBindings=0 属预期。</td></tr>
+<tr><td>方法体对照</td><td class="ok">通过</td><td>Core 712 项：一致 544、≥0.95 共 147；SDK 744 项：一致 506、≥0.95 共 232；剩余项沿用 4.5 逐条判定。</td></tr>
+<tr><td>日志服务验收</td><td class="ok">通过</td><td><code>utilities/Test-LogService.ps1</code>：UDP 落盘、级别过滤、轮转、缺配置失败、端口占用失败，5 项 ALL PASS。</td></tr>
+<tr><td>看护自动部分</td><td class="ok">通过</td><td><code>utilities/Test-Watchdog.ps1</code>：单实例与启动日志 3 项 ALL PASS；托盘与菜单 4 项需人工。脚本原用中文弯引号且无 BOM，PowerShell 5.1 按 ANSI 解码导致解析失败，已改为方括号并加 UTF-8 BOM。</td></tr>
+<tr><td>运行时输出守卫</td><td class="warn">不适用（旧结构测试）</td><td>现行构建输出目录是 <code>artifacts/</code>；该脚本验证的是旧布局 <code>Release\SunEyeVision_v1.0.0\SunEyeVision</code>，依赖已归档到 <code>legacy/</code> 的工程与目标文件。按用户口径 legacy 遗留版本不纳入现行验收，脚本与目标文件恢复原状，不改 legacy。</td></tr>
+<tr><td>界面端到端（T7）</td><td class="warn">未验证</td><td>按多分支约定未自行启动界面；工具箱拖节点后写界面参数失败的定位日志已就位，仍需实机复现具体 id 后收口。</td></tr>
+</table>
+
+<h2>6 历史演进</h2>
+<p>
+本台账首次建立于 2026-12-04，合并了此前分散在对话与 <code>宿主与框架原厂对照.html</code> 中的结论。
+后续新增差异直接改本文件，勿在对话里只做口头结论。
+</p>
+
+</body>
+</html>

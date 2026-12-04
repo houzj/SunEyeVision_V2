@@ -229,6 +229,9 @@ internal static class SevExecutionEngine
 			}
 			else
 			{
+				// 输入端口属于「这次执行」：输入端口的执行次数没跟着模块走的话，
+				// SevIO.GetValue 会把上一次执行前写入的常量输入判成过期值并丢弃。
+				module.Inputs.SetExecuteCount(context.ExecuteCount);
 				module.ExecuteModule();
 				watch.Stop();
 				ReportModuleState(module, true, watch.Elapsed.TotalMilliseconds, isGroup: false, context.ExecuteCount, isSelfExecute: false, context.ProcessId);
@@ -243,6 +246,40 @@ internal static class SevExecutionEngine
 			// 原厂实测：单模块 NG 不阻断其他分支；StopWhenNG 默认关。
 			context.IsNormal = false;
 		}
+	}
+
+	/// <summary>
+	/// 执行方案内每个流程一次（原厂全局脚本 DefaultExecuteProcess 的默认行为：
+	/// Applications/GlobalScript/GlobalScript.txt「Single run, each flow execute once」）。
+	/// <paramref name="isNormal"/> 为 false 表示有流程按 NG 结束；返回 false 表示对象图里没有方案。
+	/// </summary>
+	internal static bool ExecuteSolutionOnce(out bool isNormal)
+	{
+		isNormal = true;
+		SevSolution solution = SevSolution.Instance;
+		if (solution?.Modules == null)
+		{
+			return false;
+		}
+		System.Collections.Generic.List<SevProcedure> procedures =
+			solution.Modules.OfType<SevProcedure>().ToList();
+		if (procedures.Count == 0)
+		{
+			return false;
+		}
+		foreach (SevProcedure procedure in procedures)
+		{
+			try
+			{
+				procedure.Run(bIsRespondToUI: true);
+			}
+			catch (Exception ex)
+			{
+				isNormal = false;
+				LogHelper.Error($"流程执行失败:{procedure.Name}({procedure.ID}) {ex.Message}\r\n{ex.StackTrace}");
+			}
+		}
+		return true;
 	}
 
 	/// <summary>禁用的节点连同其下游整支路一起跳过（原厂实测）。</summary>

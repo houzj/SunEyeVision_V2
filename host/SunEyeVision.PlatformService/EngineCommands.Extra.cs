@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Text.Json;
+using SunEyeVision.Controls.Interface;
 using SunEyeVision.Core;
 using SunEyeVision.PlatformProtocol;
 using SunEyeVision.PlatformSDKCS;
@@ -43,6 +44,7 @@ internal static partial class EngineCommands
 		server.Register("SetProcedureReentrant", SetProcedureReentrant);
 		server.Register("GetProcedureReentrant", GetProcedureReentrant);
 		server.Register("QuerySubContainIo", QuerySubContainIo);
+		server.Register("GetFirstLayerModule", GetFirstLayerModule);
 	}
 
 	/// <summary>批量建流程（原厂 AddProcedureList）。body{procedures:[{procedureName}]}。</summary>
@@ -395,6 +397,53 @@ internal static partial class EngineCommands
 		catch (Exception ex)
 		{
 			return Error(PlatformCommand.NotSupported, "设置间隔异常：" + ex.Message);
+		}
+	}
+
+	/// <summary>
+	/// 第一层模块列表（原厂 GetFirstLayerModule）。body{objectId}：
+	/// 返回直属子节点 id / 显示名 / 模块名 / 类型 / 所属对象。
+	/// </summary>
+	private static PlatformResponse GetFirstLayerModule(PlatformRequest request)
+	{
+		uint objectId = ReadUInt(request.Body, "objectId");
+		if (objectId == 0u)
+		{
+			return Error(PlatformCommand.ParamInvalid, "objectId 不能为空");
+		}
+		try
+		{
+			EngineHost.Initialize();
+			uint[] ids = SevPlatformHostBackend.Current.GetFirstLayerModuleIds(objectId);
+			if (ids == null)
+			{
+				return Error(PlatformCommand.NotSupported, "对象不存在：" + objectId);
+			}
+			List<object> items = new List<object>();
+			foreach (uint id in ids)
+			{
+				SevModule node = SevSolution.Instance.GetModule(id);
+				if (node == null)
+				{
+					continue;
+				}
+				items.Add(new
+				{
+					nodeId = id,
+					displayName = node.Name,
+					moduleName = node.StrModuleName,
+					moduleType = ((ISevModule)node).ModuleType,
+					processId = objectId
+				});
+			}
+			return new PlatformResponse
+			{
+				Body = JsonSerializer.SerializeToElement(new { objectId, count = items.Count, items })
+			};
+		}
+		catch (Exception ex)
+		{
+			return Error(PlatformCommand.NotSupported, "取第一层模块异常：" + ex.Message);
 		}
 	}
 

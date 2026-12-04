@@ -177,6 +177,7 @@ code{background:#f2f2f2;padding:1px 4px;border-radius:3px;font-size:13px}
 <h2>4 已修记录（按时间倒序）</h2>
 <table>
 <tr><th>提交</th><th>内容</th><th>链路</th></tr>
+<tr><td>本轮</td><td>服务端不再按空闲回收界面长连接（<code>IdleTimeoutMs=0</code>）：此前 60 秒默认值会把编辑中的连接收掉，下一次拖动节点写参数报 10053／「已建立的连接被中止」。行为口径按原件「常驻长连接、用户停手不断开」，无原生源码级证据，按行为对照记录。</td><td>L1</td></tr>
 <tr><td>本轮</td><td>保存结束上报由 18 改 17（18 是进度），修复 <code>SyncSaveSolution</code> 永久等待导致「带方案启动不加载／界面空流程」</td><td>L1</td></tr>
 <tr><td>本轮</td><td><code>IMVS_GetAllProcessList</code> 去桩：改由 backend 回填全部流程，客户端 <code>LoadProcedures</code> 能重建流程页签</td><td>L3</td></tr>
 <tr><td>本轮</td><td>连接/订阅回到服务端：<code>ConnectModules</code>/<code>DisconnectModules</code> 与 <code>SubscribeResult</code>/<code>UnsubscribeResult</code>/<code>GetMultiModuleSubscribe</code>/<code>QueryIOBeSubscribed</code>/<code>DeleteIOBeSubscribedByParams</code> 全部转发 backend；删除客户端 <code>ConnectionEdges</code>；新增协议命令 107–113</td><td>L4/L7</td></tr>

@@ -23,7 +23,14 @@ internal sealed class ServiceConfig
 
 	public int MaxConnections { get; private set; } = 32;
 
-	public int IdleTimeoutMs { get; private set; } = 60000;
+	/// <summary>
+	/// 连接空闲回收上限；0 = 不因空闲回收（服务端保持长连接）。
+	///
+	/// 原件服务端是常驻进程，界面与服务端之间是同一条长连接，用户编辑时可能几分钟不发命令，
+	/// 服务端不会因此断开。此前这里默认 60 秒，会把正常编辑状态的连接收掉，
+	/// 下一次拖动节点写参数就失败（10053）。默认值改为 0，需要时可用配置显式开启回收。
+	/// </summary>
+	public int IdleTimeoutMs { get; private set; }
 
 	public static ServiceConfig Load(string iniPath)
 	{

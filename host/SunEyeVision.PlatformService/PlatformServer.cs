@@ -108,7 +108,11 @@ internal sealed class PlatformServer : IDisposable
 	{
 		using (client)
 		{
-			client.ReceiveTimeout = _config.IdleTimeoutMs;
+			// 0 = 不因空闲回收：界面与服务端是常驻长连接（原件同样不会因为用户停手就断开）。
+			if (_config.IdleTimeoutMs > 0)
+			{
+				client.ReceiveTimeout = _config.IdleTimeoutMs;
+			}
 			using NetworkStream stream = client.GetStream();
 			RegisterSession(stream);
 			try
@@ -120,8 +124,10 @@ internal sealed class PlatformServer : IDisposable
 				{
 					payload = PlatformFraming.ReadFrame(stream);
 				}
-				catch (IOException)
+				catch (IOException ex)
 				{
+					// 空闲超时与对端关闭都走这里；留下痕迹，避免"连接莫名断了"无从定位。
+					LogHelper.Info($"[平台连接] 读端结束：{ex.Message}");
 					return;
 				}
 				if (payload == null)

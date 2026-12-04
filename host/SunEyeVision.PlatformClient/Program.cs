@@ -75,6 +75,10 @@ internal static class Program
 		{
 			return RunRoundTrip(client, args.Length > 3 ? args[3] : null, args.Length > 4 ? args[4] : null);
 		}
+		if (args.Length > 0 && args[0] == "idle")
+		{
+			return RunIdle(client, args.Length > 3 && int.TryParse(args[3], out int seconds) ? seconds : 75);
+		}
 		List<string> pushes = new List<string>();
 		client.Pushed += response => pushes.Add(response.Response ?? "<null>");
 
@@ -983,6 +987,37 @@ o-such-file.solution" });
 		Check(edges != null && edges.Count > 0, "连接边条数=" + (edges?.Count ?? -1));
 		PlatformResponse save = client.Send("SaveSolution", new { path = output }, 120000);
 		Check(save.Error == 0, "另存方案 " + output + " error=" + save.Error + " " + save.Message);
+		Console.WriteLine(_failed == 0 ? "ALL PASS" : "FAILED=" + _failed);
+		return _failed == 0 ? 0 : 2;
+	}
+
+	/// <summary>长连接空闲验证：静默指定秒数后再发命令（含拖动节点用的界面参数写入），检验空闲不会收连接。</summary>
+	private static int RunIdle(PlatformClient client, int seconds)
+	{
+		Console.WriteLine("空闲 " + seconds + " 秒后发命令…");
+		System.Threading.Thread.Sleep(seconds * 1000);
+		JsonElement body = Send(client, "GetSolutionInfo", new { });
+		Check(true, "空闲后命令成功，流程数=" + ReadInt(body, "procedureCount") + "，模块数=" + ReadInt(body, "moduleCount"));
+		// 拖动节点写的是 UserData["Position"] → SetUIParam；这里用同一命令验证空闲后写入仍可用。
+		JsonElement procedures = Send(client, "GetProceduresInfo", new { });
+		uint procedureId = 0u;
+		if (procedures.TryGetProperty("items", out JsonElement items) && items.GetArrayLength() > 0)
+		{
+			procedureId = ReadUInt(items[0], "procedureId");
+		}
+		if (procedureId == 0u)
+		{
+			Console.WriteLine("INFO 当前没有流程，跳过界面参数写入验证");
+		}
+		else
+		{
+			PlatformResponse write = client.Send("SetMultiModuUiParam", new
+			{
+				moduleId = procedureId,
+				items = new object[] { new { name = "Position", data = Convert.ToBase64String(new byte[] { 1, 2, 3, 4 }) } }
+			});
+			Check(write.Error == 0, "空闲后界面参数写入 error=" + write.Error + " " + write.Message);
+		}
 		Console.WriteLine(_failed == 0 ? "ALL PASS" : "FAILED=" + _failed);
 		return _failed == 0 ? 0 : 2;
 	}

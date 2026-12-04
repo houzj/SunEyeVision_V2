@@ -114,7 +114,11 @@ public static class PlatformCommand
 		(37, "GetContinueExecuteState"),
 		(38, "SetRunWaitTime"),
 		(39, "QueryModuleHistoryResult"),
-		(40, "GetSolutionVersion")
+		(40, "GetSolutionVersion"),
+		(41, "LoadSolution"),
+		(42, "SaveSolution"),
+		(43, "GetSolutionInfo"),
+		(44, "GetProceduresInfo")
 	};
 
 	private static readonly Dictionary<string, int> IdByName = new Dictionary<string, int>(StringComparer.Ordinal);

@@ -16,4 +16,50 @@ public static class SevSolutionInfo
 	{
 		return SevSolutionFileStore.TryReadProductVersion(path, out targetVersion, out currentVersion);
 	}
+
+	/// <summary>保存当前方案（原厂 SaveSolution 的服务端动作）。</summary>
+	public static void Save(string path)
+	{
+		SevSolution solution = SevSolution.Instance;
+		if (solution == null)
+		{
+			throw new InvalidOperationException("方案对象图不可用");
+		}
+		SevSolutionFileStore.Save(solution, path);
+	}
+
+	/// <summary>加载方案（原厂 LoadSolution 的服务端动作）。返回 false 表示容器不可读。</summary>
+	public static bool Load(string path)
+	{
+		SevSolution solution = SevSolution.Instance;
+		if (solution == null)
+		{
+			throw new InvalidOperationException("方案对象图不可用");
+		}
+		return SevSolutionFileStore.Load(solution, path);
+	}
+
+	/// <summary>方案概要：当前路径、流程数、模块数。</summary>
+	public static void GetInfo(out string path, out int procedureCount, out int moduleCount)
+	{
+		SevSolution solution = SevSolution.Instance;
+		path = solution?.SolutionPath ?? string.Empty;
+		procedureCount = 0;
+		moduleCount = 0;
+		if (solution?.AllModules == null)
+		{
+			return;
+		}
+		foreach (SevModule module in solution.AllModules.Values)
+		{
+			if (module is SevProcedure)
+			{
+				procedureCount++;
+			}
+			else
+			{
+				moduleCount++;
+			}
+		}
+	}
 }

@@ -34,6 +34,10 @@ internal static partial class EngineCommands
 		server.Register("SetContinueExecuteTimeGap", SetContinueExecuteTimeGap);
 		server.Register("DeleteModule", DeleteOneModule);
 		server.Register("UpdateProcedure", UpdateProcedure);
+		server.Register("LoadSolution", LoadSolution);
+		server.Register("SaveSolution", SaveSolution);
+		server.Register("GetSolutionInfo", GetSolutionInfo);
+		server.Register("GetProceduresInfo", GetProceduresInfo);
 	}
 
 	/// <summary>批量建流程（原厂 AddProcedureList）。body{procedures:[{procedureName}]}。</summary>
@@ -386,6 +390,121 @@ internal static partial class EngineCommands
 		catch (Exception ex)
 		{
 			return Error(PlatformCommand.NotSupported, "设置间隔异常：" + ex.Message);
+		}
+	}
+
+	/// <summary>加载方案（原厂 LoadSolution）。body{path}：容器不可读返回明确错误。</summary>
+	private static PlatformResponse LoadSolution(PlatformRequest request)
+	{
+		string path = ReadString(request.Body, "path");
+		if (string.IsNullOrWhiteSpace(path))
+		{
+			return Error(PlatformCommand.ParamInvalid, "path 不能为空");
+		}
+		try
+		{
+			EngineHost.Initialize();
+			if (!SevSolutionInfo.Load(path))
+			{
+				return Error(PlatformCommand.ParamInvalid, "方案容器不可读：" + path);
+			}
+			SevSolutionInfo.GetInfo(out string current, out int procedures, out int modules);
+			return new PlatformResponse
+			{
+				Body = JsonSerializer.SerializeToElement(new
+				{
+					path = current,
+					procedureCount = procedures,
+					moduleCount = modules
+				})
+			};
+		}
+		catch (Exception ex)
+		{
+			return Error(PlatformCommand.NotSupported, "加载方案异常：" + ex.Message);
+		}
+	}
+
+	/// <summary>保存方案（原厂 SaveSolution）。body{path}（缺省保存到当前路径）。</summary>
+	private static PlatformResponse SaveSolution(PlatformRequest request)
+	{
+		string path = ReadString(request.Body, "path");
+		try
+		{
+			EngineHost.Initialize();
+			if (string.IsNullOrWhiteSpace(path))
+			{
+				SevSolutionInfo.GetInfo(out string current, out int _, out int _);
+				path = current;
+			}
+			if (string.IsNullOrWhiteSpace(path))
+			{
+				return Error(PlatformCommand.ParamInvalid, "未给出路径且当前方案没有路径");
+			}
+			SevSolutionInfo.Save(path);
+			return new PlatformResponse
+			{
+				Body = JsonSerializer.SerializeToElement(new { path, saved = true })
+			};
+		}
+		catch (Exception ex)
+		{
+			return Error(PlatformCommand.NotSupported, "保存方案异常：" + ex.Message);
+		}
+	}
+
+	/// <summary>方案概要（原厂 GetSolutionInfo）。</summary>
+	private static PlatformResponse GetSolutionInfo(PlatformRequest request)
+	{
+		try
+		{
+			EngineHost.Initialize();
+			SevSolutionInfo.GetInfo(out string path, out int procedures, out int modules);
+			return new PlatformResponse
+			{
+				Body = JsonSerializer.SerializeToElement(new
+				{
+					path,
+					procedureCount = procedures,
+					moduleCount = modules
+				})
+			};
+		}
+		catch (Exception ex)
+		{
+			return Error(PlatformCommand.NotSupported, "取方案信息异常：" + ex.Message);
+		}
+	}
+
+	/// <summary>全部流程概要（原厂 GetProceduresInfo）：id + 名称 + 启用状态。</summary>
+	private static PlatformResponse GetProceduresInfo(PlatformRequest request)
+	{
+		try
+		{
+			EngineHost.Initialize();
+			List<object> items = new List<object>();
+			foreach (uint procedureId in SevPlatformHostBackend.Current.GetProcedureIds() ?? Array.Empty<uint>())
+			{
+				if (SevSolution.Instance.GetModule(procedureId) is not SevProcedure procedure)
+				{
+					continue;
+				}
+				items.Add(new
+				{
+					procedureId,
+					procedureName = procedure.Name,
+					enable = !procedure.IsForbidden,
+					running = procedure.IsRunning
+				});
+			}
+			return new PlatformResponse
+			{
+				Body = JsonSerializer.SerializeToElement(new { count = items.Count, items })
+			};
+		}
+		catch (Exception ex)
+		{
+			return Error(PlatformCommand.NotSupported, "取流程列表异常：" + ex.Message);
 		}
 	}
 

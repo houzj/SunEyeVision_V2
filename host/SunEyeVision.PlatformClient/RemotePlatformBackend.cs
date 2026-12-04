@@ -277,7 +277,9 @@ public sealed class RemotePlatformBackend : ISevPlatformHostBackend
 
 	public bool TryGetUIParam(uint moduleId, string key, out byte[] value)
 	{
-		throw new NotSupportedException("远程后端尚未实现：TryGetUIParam");
+		// 界面参数目前只有“写”命令；读返回 false（明确未支持），不返回空数组冒充成功。
+		value = null;
+		throw new NotSupportedException("远程后端尚未实现：TryGetUIParam（缺读取命令）");
 	}
 
 	public bool SetUIParam(uint moduleId, string key, byte[] value)
@@ -302,12 +304,23 @@ public sealed class RemotePlatformBackend : ISevPlatformHostBackend
 
 	public bool TryGetParamValue(uint moduleId, string key, out string value)
 	{
-		throw new NotSupportedException("远程后端尚未实现：TryGetParamValue");
+		PlatformResponse response = _client.Send("GetModuleParam", new { moduleId, name = key });
+		value = null;
+		if (response.Error != 0 || !response.Body.HasValue)
+		{
+			return false;
+		}
+		if (response.Body.Value.TryGetProperty("value", out JsonElement element) && element.ValueKind == JsonValueKind.String)
+		{
+			value = element.GetString();
+		}
+		return true;
 	}
 
 	public bool SetParamValue(uint moduleId, string key, string value)
 	{
-		throw new NotSupportedException("远程后端尚未实现：SetParamValue");
+		PlatformResponse response = _client.Send("SetModuleParam", new { moduleId, name = key, value });
+		return response.Error == 0;
 	}
 
 	public bool TryGetBinaryParam(uint moduleId, string key, out byte[] value)

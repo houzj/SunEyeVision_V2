@@ -130,6 +130,10 @@ internal static partial class EngineCommands
 					Body = JsonSerializer.SerializeToElement(new { moduleId = createdId, displayName = createdName })
 				};
 			}
+			// 原厂实机（V4.4.0）：第一个图像源节点名是「图像源1」，状态栏「添加模块: 流程1.图像源1」。
+			// 基础名由 GetLang(类型名) 给出，服务端按同名计数从 1 开始加后缀；SDK 只透传不生成编号
+			// （Ghidra: FUN_180663ab0，%[^*]*%d）。这里对普通模块走同一规则。
+			displayName = UniqueModuleName(SevSolution.Instance, displayName);
 			uint id = EngineHost.NextModuleId();
 			ImvsSdkDefine.IMVS_MODULE_INFO info = new ImvsSdkDefine.IMVS_MODULE_INFO
 			{
@@ -1001,5 +1005,26 @@ internal static partial class EngineCommands
 			return value;
 		}
 		return 0u;
+	}
+
+	/// <summary>
+	/// 原厂模块默认命名：基础名（GetLang 后的类型名）+ 同名序号，从 1 开始。
+	/// 依据：原厂实机「添加模块: 流程1.图像源1」；SDK 侧只透传服务端唯一名称（Ghidra 4.11）。
+	/// </summary>
+	private static string UniqueModuleName(SevSolution solution, string baseName)
+	{
+		if (string.IsNullOrEmpty(baseName))
+		{
+			return baseName;
+		}
+		for (int n = 1; n < 10000; n++)
+		{
+			string candidate = baseName + n;
+			if (!((ISevEngineGraph)solution).EnumerateModules().Any(m => string.Equals(m.Name, candidate, StringComparison.Ordinal)))
+			{
+				return candidate;
+			}
+		}
+		return baseName;
 	}
 }

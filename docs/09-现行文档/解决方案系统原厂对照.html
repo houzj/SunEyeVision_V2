@@ -325,6 +325,24 @@ SHA256 <code>f5129789d7cf29dcb5f1b772d58159478d1110f1380905bcd27c38ed5f072a4e</c
 本轮不据此改我方命名——证据链还缺服务端那一段。
 </p>
 
+<h2>4.12 名称后缀规则定案（原厂实机 + 原生取证）</h2>
+<p class="note">
+原厂实机（V4.4.0 Build20250516，方案「流程1」）：打开时画布已有一个节点显示 <code>0图像源1</code>，
+底部状态栏明确写「添加模块: 流程1.图像源1」——证明<b>第一个</b>图像源节点名就是「图像源1」，
+数字是名称自带后缀，不是执行命令次数（<code>ExecuteCount</code> 在模板 :1400 另起一行带「次」字）。
+</p>
+<p class="note">
+规则定案：<code>GetLang(类型名)</code> 给基础名（语言包 <code>ImageSourceModule</code>=「图像源」），
+服务端按同名计数从 1 开始加后缀，得到「图像源1」「图像源2」…；
+流程同理（「流程1」）。SDK 侧 <code>FUN_180663ab0</code> 只透传服务端返回的唯一名称并按
+<code>%[^*]*%d</code> 拆分，不生成编号（见 4.11）。
+</p>
+<p class="note">
+我方差异：<code>EngineCommands.AddModule</code> 把 displayName 原样写入 <code>strDisplayName</code>，
+得到「图像源」无后缀；<code>SevCorePlatformBackend.UniqueDefaultName</code> 只对流程编号，
+未覆盖普通模块。修复：模块创建时按同名计数补 <code>基础名+N</code>，与原厂一致。
+</p>
+
 <h2>5 验证方式（不靠人工逐点试）</h2>
 <ol>
 <li><b>方法体对照</b>：<code>python utilities/compare_method_bodies.py --layer core|sdk --threshold 0.85 --diff</code>

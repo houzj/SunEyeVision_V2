@@ -343,6 +343,74 @@ SHA256 <code>f5129789d7cf29dcb5f1b772d58159478d1110f1380905bcd27c38ed5f072a4e</c
 未覆盖普通模块。修复：模块创建时按同名计数补 <code>基础名+N</code>，与原厂一致。
 </p>
 
+<h2>4.13 方案文件格式定案（.sol / .Sev 逐字节一致，2026-12-04）</h2>
+
+<p class="note">
+结论：原厂方案文件是 <b>标准 ZIP</b>（首字节 <code>50 4B 03 04</code>），内部是明文 XML 加定长二进制槽位表，
+<b>没有任何加密或私有压缩</b>。本方 <code>.Sev</code> 沿用同一物理格式，只换扩展名；读写实现已替换掉原先自创的 JSON 容器。
+</p>
+
+<h3>4.13.1 容器与条目</h3>
+<table border="1" cellspacing="0" cellpadding="4">
+<tr><th>条目</th><th>内容</th><th>处理方式</th></tr>
+<tr><td><code>SolutionFile/VmServer.xml</code></td><td>模块表、连线、订阅、流程表（明文 XML）</td><td>就地更新 4 个节点，其余原样保留</td></tr>
+<tr><td><code>SolutionFile/MoudleFrame</code></td><td>模块参数块（原厂拼写就是 Moudle）</td><td>有模板时按槽位覆盖值，长度不变</td></tr>
+<tr><td><code>SolutionFile/UiParamData/_{ID}+{类型}+{模块名}</code></td><td>界面状态（如 <code>CheckItemParamReady....true</code>）</td><td>原样写回</td></tr>
+<tr><td><code>SolutionFile/GlobalScript_0</code></td><td>全局脚本</td><td>原样写回</td></tr>
+<tr><td><code>SolutionFile/ModuleAttachments/*</code></td><td>附件（图像等）</td><td>原样写回</td></tr>
+</table>
+
+<h3>4.13.2 VmServer.xml 结构（实测样本，逐字对齐）</h3>
+<ul>
+<li>声明固定为 <code>&lt;?xml version="1.0" encoding="UTF-8" standalone="yes" ?&gt;</code>，<b>UTF-8 大写、LF 换行、4 空格缩进</b>。</li>
+<li><code>ModuleBase</code> 只列模块，<b>流程不进这里</b>（流程单独在 <code>ProcedureBase</code>）。</li>
+<li><code>ModuleCommonConnect</code> 每个模块同时有 <code>FrontModules</code> 与 <code>FollowingModules</code>。</li>
+<li><code>ModuleSubscribe</code> 一条连线生成 <b>4 条</b>：
+  <code>1 . InImage . 0 . Image</code>、<code>... InImageWidth . 0 . Width</code>、
+  <code>... InImageHeight . 0 . Height</code>、<code>... InImagePixelFormat . 0 . PixelFormat</code>；
+  第 5 段是<b>源模块 ID</b>，不是目标 ID。</li>
+<li><code>ProceduresInfo</code> 必须带空的 <code>&lt;ConnectInfo /&gt;</code> 与 <code>&lt;SubscribeInfo /&gt;</code>。</li>
+<li><code>Guid</code> 保存时沿用原值，不重新生成。</li>
+</ul>
+
+<h3>4.13.3 MoudleFrame 二进制布局</h3>
+<pre>
+00 00 00 07 | 00 00 00 07          ← 格式版本，大端（7 = 新格式；5 = 旧格式，UTF-16 名 + ParamRoot XML）
+"{模块ID}-{模块名}.mdata" + 填充    ← 模块头，占 520 字节
+参数槽 × N                          ← 每槽 1284 字节：名字在 +0，值在 +260，其余补零
+"{下一个模块ID}-...mdata" + 填充    ← 下一个模块头
+</pre>
+<p class="note">
+每个模块有<b>独立头部</b>，参数按模块顺序连续排列（实测 sample：图像源 23 项 + Blob 108 项）。
+"槽长 1284 / 头长 520 / 值偏移 260"是实测值，原厂由结构体 <code>sizeof</code> 算出，不是文件常量。
+</p>
+
+<h3>4.13.4 保存策略</h3>
+<ol>
+<li><b>有原厂模板</b>（打开过原厂文件）：<code>MoudleFrame</code> 原样复制，只按槽位覆盖参数值；<code>VmServer.xml</code> 在原文档上就地替换节点。</li>
+<li><b>无模板</b>（新建方案）：按上述结构生成。</li>
+<li>其余条目逐字节写回，保证脚本、附件、界面状态不丢。</li>
+</ol>
+
+<h3>4.13.5 验证结果（2026-12-04）</h3>
+<table border="1" cellspacing="0" cellpadding="4">
+<tr><th>场景</th><th>结果</th></tr>
+<tr><td>读原厂 sample.sol</td><td>模块 2 个、连线 1 条、流程 1 个、参数 23 + 108 项，全对</td></tr>
+<tr><td>原样另存为 .Sev</td><td><code>VmServer.xml</code> 2,541 字节<b>逐字相同</b>；<code>MoudleFrame</code> 174,540 字节<b>差异 0</b>；其余条目原样</td></tr>
+<tr><td>改 1 个参数（LowThreshold 86 → 90）后保存</td><td><code>MoudleFrame</code> 长度不变，<b>仅 2 字节变化</b>（偏移 34742-34743）；其余全部相同</td></tr>
+</table>
+
+<p class="note">
+实现位置：<code>framework/SunEyeVision.Core/Sev.Core/SevSolutionPackageCodec.cs</code>（格式读写）、
+<code>SevSolutionFileStore.cs</code>（公开签名不变，<code>WriteFile</code>/<code>ReadFile</code> 已切到 codec）、
+<code>utilities/sol-probe/</code>（读/改/存/对比验证工具）。
+</p>
+
+<p class="note">
+遗留：旧格式（版本 5，UTF-16 名 + <code>ParamRoot</code> XML）只做了版本识别，<b>未实现解析</b>；
+遇到这类文件按"不支持的格式"处理，不做静默降级。
+</p>
+
 <h2>5 验证方式（不靠人工逐点试）</h2>
 <ol>
 <li><b>方法体对照</b>：<code>python utilities/compare_method_bodies.py --layer core|sdk --threshold 0.85 --diff</code>

@@ -122,7 +122,8 @@ public static class PlatformCommand
 		(45, "SetProcRunParam"),
 		(46, "GetProcRunParam"),
 		(47, "SetProcedureReentrant"),
-		(48, "GetProcedureReentrant")
+		(48, "GetProcedureReentrant"),
+		(49, "QuerySubContainIo")
 	};
 
 	private static readonly Dictionary<string, int> IdByName = new Dictionary<string, int>(StringComparer.Ordinal);

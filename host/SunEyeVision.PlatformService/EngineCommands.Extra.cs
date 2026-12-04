@@ -42,6 +42,7 @@ internal static partial class EngineCommands
 		server.Register("GetProcRunParam", GetProcRunParam);
 		server.Register("SetProcedureReentrant", SetProcedureReentrant);
 		server.Register("GetProcedureReentrant", GetProcedureReentrant);
+		server.Register("QuerySubContainIo", QuerySubContainIo);
 	}
 
 	/// <summary>批量建流程（原厂 AddProcedureList）。body{procedures:[{procedureName}]}。</summary>
@@ -395,6 +396,61 @@ internal static partial class EngineCommands
 		{
 			return Error(PlatformCommand.NotSupported, "设置间隔异常：" + ex.Message);
 		}
+	}
+
+	/// <summary>
+	/// 查询模块端口（原厂 QuerySubContainIo）。body{moduleId, ioClass}：1=输入，2=输出。
+	/// 端口来自模块声明的 Categorys，组合端口带子项。
+	/// </summary>
+	private static PlatformResponse QuerySubContainIo(PlatformRequest request)
+	{
+		uint moduleId = ReadUInt(request.Body, "moduleId");
+		uint ioClass = ReadUInt(request.Body, "ioClass");
+		if (moduleId == 0u || (ioClass != 1u && ioClass != 2u))
+		{
+			return Error(PlatformCommand.ParamInvalid, "moduleId 与 ioClass(1输入/2输出) 不能为空");
+		}
+		try
+		{
+			EngineHost.Initialize();
+			IList<SevModuleIoPort> ports = SevPlatformHostBackend.Current.GetModuleIoPorts(moduleId, (int)ioClass);
+			if (ports == null)
+			{
+				return Error(PlatformCommand.NotSupported, "模块不存在：" + moduleId);
+			}
+			return new PlatformResponse
+			{
+				Body = JsonSerializer.SerializeToElement(new
+				{
+					moduleId,
+					ioClass,
+					count = ports.Count,
+					ports = ConvertPorts(ports)
+				})
+			};
+		}
+		catch (Exception ex)
+		{
+			return Error(PlatformCommand.NotSupported, "查端口异常：" + ex.Message);
+		}
+	}
+
+	/// <summary>端口列表转可序列化结构（组合端口递归子项）。</summary>
+	private static List<object> ConvertPorts(IList<SevModuleIoPort> ports)
+	{
+		List<object> list = new List<object>();
+		foreach (SevModuleIoPort port in ports)
+		{
+			list.Add(new
+			{
+				name = port.Name,
+				typeName = port.TypeName,
+				isCombination = port.IsCombination,
+				extraData = port.ExtraData,
+				children = port.Children == null ? new List<object>() : ConvertPorts(port.Children)
+			});
+		}
+		return list;
 	}
 
 	/// <summary>设置流程 NG 停止动作（原厂 SetProcRunParam）。body{procedureId, stopAction}。</summary>

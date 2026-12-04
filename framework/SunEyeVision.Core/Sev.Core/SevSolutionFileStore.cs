@@ -28,7 +28,7 @@ namespace SunEyeVision.Core;
 ///   - 标定数据、模板图片等二进制大对象暂不写入方案文件（原厂由服务端单独管理），
 ///     需要时再按同一容器加条目，不改变 JSON 结构。
 /// </summary>
-internal static class SevSolutionFileStore
+public static class SevSolutionFileStore
 {
 	public const int SchemaVersion = 1;
 
@@ -48,7 +48,7 @@ internal static class SevSolutionFileStore
 		Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping
 	};
 
-	internal sealed class SolutionFile
+	public sealed class SolutionFile
 	{
 		public int SchemaVersion { get; set; }
 
@@ -56,6 +56,28 @@ internal static class SevSolutionFileStore
 		public string ProductVersion { get; set; }
 
 		public string SavedAt { get; set; }
+
+		/// <summary>方案名（原厂 <c>SolutionInfo/Solution@SolutionName</c>）。</summary>
+		public string SolutionName { get; set; }
+
+		/// <summary>
+		/// 打开原厂方案时缓存的 <c>MoudleFrame</c> 原始字节。保存时原样写回、只按槽位覆盖参数值，
+		/// 不重建布局——保证除了改动的参数，文件与原厂逐字节一致。
+		/// </summary>
+		public byte[] ModuleFrameTemplate { get; set; }
+
+		/// <summary>
+		/// 其余 ZIP 条目（<c>UiParamData</c>、<c>GlobalScript_0</c>、<c>ModuleAttachments</c> 等）的原始字节，
+		/// 保存时原样写回，避免丢失原厂界面状态、脚本与附件。
+		/// </summary>
+		public Dictionary<string, byte[]> ExtraEntries { get; set; } = new Dictionary<string, byte[]>();
+
+		/// <summary>
+		/// 打开原厂方案时保留的 <c>VmServer.xml</c> 原始文档。保存时就地更新
+		/// <c>ModuleBase</c> / <c>ModuleCommonConnect</c> / <c>ModuleSubscribe</c> / <c>ProceduresInfo</c>，
+		/// 未建模的节点（<c>MainInterfaceInfo</c> 等）原样保留。
+		/// </summary>
+		public System.Xml.Linq.XDocument SolutionXmlTemplate { get; set; }
 
 		public List<ModuleNode> Procedures { get; set; } = new List<ModuleNode>();
 
@@ -79,7 +101,7 @@ internal static class SevSolutionFileStore
 	}
 
 	/// <summary>一条端口连接：源模块输出端口 → 目标模块输入端口。</summary>
-	internal sealed class ConnectionNode
+	public sealed class ConnectionNode
 	{
 		public uint SrcModuleId { get; set; }
 
@@ -91,7 +113,7 @@ internal static class SevSolutionFileStore
 	}
 
 	/// <summary>一条参数绑定：绑定项结构体原始字节 + 归属键（全局变量绑定 / 模块参数绑定）。</summary>
-	internal sealed class ParamBindingNode
+	public sealed class ParamBindingNode
 	{
 		public bool GlobalVar { get; set; }
 
@@ -102,7 +124,7 @@ internal static class SevSolutionFileStore
 		public string Data { get; set; }
 	}
 
-	internal sealed class ModuleNode
+	public sealed class ModuleNode
 	{
 		public uint Id { get; set; }
 
@@ -111,6 +133,21 @@ internal static class SevSolutionFileStore
 		public string ModuleName { get; set; }
 
 		public uint ModuleType { get; set; }
+
+		/// <summary>模块唯一标识（原厂 <c>Module@Guid</c>）。保存时沿用，保证往返不换 ID。</summary>
+		public string Guid { get; set; }
+
+		/// <summary>流程屏蔽全局控制（原厂 <c>ShieldGlobalCtrl</c>，流程对象 +0xe8）。</summary>
+		public int ShieldGlobalCtrl { get; set; }
+
+		/// <summary>流程连续执行间隔毫秒（原厂 <c>ContinueExecuteTimGap</c>）。</summary>
+		public int ContinueExecuteTimeGap { get; set; } = 100;
+
+		/// <summary>出错是否停止流程（原厂 <c>StopWhenNG</c>）。</summary>
+		public bool StopWhenNg { get; set; }
+
+		/// <summary>流程运行超时（原厂 <c>RunTimeout</c>）。</summary>
+		public int RunTimeout { get; set; }
 
 		public Dictionary<string, string> Params { get; set; } = new Dictionary<string, string>();
 
@@ -198,7 +235,6 @@ internal static class SevSolutionFileStore
 
 	private static void WriteFile(SolutionFile file, string path)
 	{
-		string json = JsonSerializer.Serialize(file, JsonOptions);
 		string directory = Path.GetDirectoryName(path);
 		if (!string.IsNullOrEmpty(directory) && !Directory.Exists(directory))
 		{
@@ -210,13 +246,8 @@ internal static class SevSolutionFileStore
 		{
 			File.Delete(temp);
 		}
-		using (FileStream stream = File.Create(temp))
-		{
-			using ZipArchive archive = new ZipArchive(stream, ZipArchiveMode.Create);
-			ZipArchiveEntry entry = archive.CreateEntry(EntryName, CompressionLevel.Optimal);
-			using StreamWriter writer = new StreamWriter(entry.Open(), new UTF8Encoding(false));
-			writer.Write(json);
-		}
+		// 物理格式与原厂 .sol 一致（ZIP + VmServer.xml + MoudleFrame），只换扩展名。
+		SevSolutionPackageCodec.Write(file, temp);
 		if (File.Exists(path))
 		{
 			File.Delete(path);
@@ -507,23 +538,8 @@ internal static class SevSolutionFileStore
 			{
 				return null;
 			}
-			// 早期方案文件是明文 JSON（非 ZIP 容器），必须能读，否则旧方案直接打不开。
-			using FileStream stream = File.OpenRead(path);
-			if (stream.Length < 2 || stream.ReadByte() != 'P' || stream.ReadByte() != 'K')
-			{
-				stream.Position = 0;
-				using StreamReader plain = new StreamReader(stream, Encoding.UTF8);
-				return JsonSerializer.Deserialize<SolutionFile>(plain.ReadToEnd(), JsonOptions);
-			}
-			stream.Position = 0;
-			using ZipArchive archive = new ZipArchive(stream, ZipArchiveMode.Read);
-			ZipArchiveEntry entry = archive.GetEntry(EntryName);
-			if (entry == null)
-			{
-				return null;
-			}
-			using StreamReader reader = new StreamReader(entry.Open(), Encoding.UTF8);
-			return JsonSerializer.Deserialize<SolutionFile>(reader.ReadToEnd(), JsonOptions);
+			// 物理格式与原厂 .sol 一致（ZIP + VmServer.xml + MoudleFrame），只换扩展名。
+			return SevSolutionPackageCodec.Read(path);
 		}
 		catch (Exception)
 		{

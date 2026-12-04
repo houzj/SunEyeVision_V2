@@ -558,13 +558,19 @@ public sealed class SevCorePlatformBackend : ISevPlatformHostBackend
 		}
 		SevModuleSet target = parent as SevModuleSet ?? solution;
 		// 组走 21000 段（原厂实机组 id=21000 = NORMAL_MIN_ID_GROUP）；其余模块走 0 起的方案级单池。
-		bool isGroup = parentNodeType == 20u;
+		// 判据是模块自身是否为 IMVSGroup，不是父节点类型：parentNodeType 传的是父类型
+		// （SevModule.cs:1697 流程=1、:1702 组=20），按父类型判会方向反转——
+		// 在流程下建组落进模块池，在组下建普通节点反被当成组。
+		bool isGroup = string.Equals(moduleName, "IMVSGroup", StringComparison.Ordinal);
+		// 只有工具箱默认基础名才追加同类序号；用户显式命名/导入带回的名字原样保留。
+		string finalDisplayName = UseDefaultDisplayName(moduleName, createdDisplayName)
+			? SevSolution.NextNameIn(target, createdDisplayName)
+			: createdDisplayName;
 		ImvsSdkDefine.IMVS_MODULE_INFO info = new ImvsSdkDefine.IMVS_MODULE_INFO
 		{
 			nNodeID = isGroup ? SevSolution.NextGroupId() : SevSolution.NextModuleId(),
 			// 名称后缀按直接父容器内同类计数（原厂实机：组内两个图像源为「图像源1」「图像源2」）。
-			strDisplayName = SunEyeVision.PlatformSDKCS.StringUtil.UTF8GetFixLenBytes(
-				SevSolution.NextNameIn(target, createdDisplayName), 256),
+			strDisplayName = SunEyeVision.PlatformSDKCS.StringUtil.UTF8GetFixLenBytes(finalDisplayName, 256),
 			strModuleName = SunEyeVision.PlatformSDKCS.StringUtil.UTF8GetFixLenBytes(moduleName, 64),
 			nModuleType = isGroup ? 20u : 0u,
 			nProcessID = parentId,
@@ -581,6 +587,22 @@ public sealed class SevCorePlatformBackend : ISevPlatformHostBackend
 		return true;
 	}
 
+
+	/// <summary>
+	/// 是否为「工具箱默认基础名」——只有它才追加同类序号。
+	/// 原厂 <c>VmModule.CreateToModuleSet</c> 传的是 <c>GetLang(类型名)</c>，所以默认名
+	/// 既可能等于类型名，也可能等于本地化名；用户显式改名、导入带回的名字两者都不等，
+	/// 必须原样保留，否则改名与导入都会被追加后缀。
+	/// </summary>
+	private static bool UseDefaultDisplayName(string moduleName, string displayName)
+	{
+		if (string.IsNullOrEmpty(displayName) || string.Equals(displayName, moduleName, StringComparison.Ordinal))
+		{
+			return true;
+		}
+		string localized = SunEyeVision.Localization.AppLocalizationService.GetLang(moduleName);
+		return string.Equals(displayName, localized, StringComparison.Ordinal);
+	}
 
 	/// <summary>
 	/// 默认流程名自动编号：原厂新建空方案的第一个流程名为「流程1」，之后「流程2」…

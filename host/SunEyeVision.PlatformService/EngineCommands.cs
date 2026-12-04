@@ -121,8 +121,7 @@ internal static partial class EngineCommands
 				// 原来这里直接 CreateProcedure，绕过了编号逻辑，界面只显示「流程」。
 				if (SevPlatformHostBackend.Current == null
 					|| !SevPlatformHostBackend.Current.TryCreateModule(10999u, 1u, moduleName, displayName,
-						out uint createdId, out string createdName)
-					|| createdId == 0u)
+						out uint createdId, out string createdName))
 				{
 					return Error(PlatformCommand.ParamInvalid, "建流程失败：" + moduleName);
 				}
@@ -168,7 +167,9 @@ internal static partial class EngineCommands
 				: SevSolution.Instance.CreateModuleByType(procedureId, typeFullName, info);
 			if (module == null)
 			{
-				return Error(PlatformCommand.NotSupported, "父节点不存在或建模块失败：" + procedureId);
+				// 原厂 CTopoDataMgr::AddOneModuleImpl（.testdata/rea/moduleframe-pseudocode/
+				// 03067_180113340:424-428）在算法模块加载失败时返回 0xE0000318。
+				return Error(PlatformCommand.ModuleCreateFailed, "父节点不存在或建模块失败：" + procedureId);
 			}
 			LogHelper.Info($"[建模块] id={module.ID} name={module.Name} parent={procedureId} type={module.StrModuleName}");
 			return new PlatformResponse
@@ -202,17 +203,20 @@ internal static partial class EngineCommands
 			SevModule module = SevSolution.Instance.GetModule(moduleId);
 			if (module == null)
 			{
-				return Error(PlatformCommand.NotSupported, "模块不存在：" + moduleId);
+				return ModuleNotFound(moduleId);
 			}
 			string value = module.Params[name];
 			return new PlatformResponse
 			{
-				Body = JsonSerializer.SerializeToElement(new { name, value = value ?? string.Empty })
+				Body = JsonSerializer.SerializeToElement(new { name, value })
 			};
 		}
 		catch (Exception ex)
 		{
-			return Error(PlatformCommand.NotSupported, "取参数异常：" + ex.Message);
+			// 原厂 CUserModuleDelegate::GetInt 对参数不存在返回 0xE0000314（未找到订阅结果，
+			// 见 moduleframe-pseudocode/03161_18011e990:302），本方索引器 bThrowException:true
+			// 抛异常；按同一语义返回，不静默给空串冒充成功。
+			return Error(PlatformCommand.SubscriptionResultNotFound, "取参数失败：" + name + " " + ex.Message);
 		}
 	}
 
@@ -232,7 +236,7 @@ internal static partial class EngineCommands
 			SevModule module = SevSolution.Instance.GetModule(moduleId);
 			if (module == null)
 			{
-				return Error(PlatformCommand.NotSupported, "模块不存在：" + moduleId);
+				return ModuleNotFound(moduleId);
 			}
 			module.Params[name] = value;
 			return new PlatformResponse
@@ -329,9 +333,21 @@ internal static partial class EngineCommands
 		{
 			EngineHost.Initialize();
 			ISevPlatformHostBackend backend = SevPlatformHostBackend.Current;
+			// 原厂 CTopoDataMgr::UpdateProcedureTopology（.testdata/rea/moduleframe-pseudocode/
+			// 03027_18010b280:175-188）对流程内没有模块时打
+			// "Procedure[id=%d] contains none modules" 并返回 0xE0000304。
+			SevModule executing = SevSolution.Instance.GetModule(procedureId);
+			if (executing is not SevProcedure)
+			{
+				return ProcedureNotFound(procedureId);
+			}
+			if (executing is SevModuleSet emptySet && emptySet.Modules.Count == 0)
+			{
+				return Error(PlatformCommand.ModuleEmpty, "流程内没有模块：" + procedureId);
+			}
 			if (!backend.TryExecuteProcedure(procedureId, out bool isNormal, out uint executeCount))
 			{
-				return Error(PlatformCommand.NotSupported, "流程不存在或无法执行：" + procedureId);
+				return Error(PlatformCommand.NotSupported, "流程无法执行：" + procedureId);
 			}
 			return new PlatformResponse
 			{
@@ -353,7 +369,7 @@ internal static partial class EngineCommands
 			EngineHost.Initialize();
 			if (!SevSolution.Instance.DeleteModule(moduleId))
 			{
-				return Error(PlatformCommand.NotSupported, "模块不存在：" + moduleId);
+				return ModuleNotFound(moduleId);
 			}
 			return new PlatformResponse
 			{
@@ -376,9 +392,11 @@ internal static partial class EngineCommands
 		uint executeCount = ReadUInt(request.Body, "executeCount");
 		int index = (int)ReadUInt(request.Body, "index");
 		int requestNum = (int)ReadUInt(request.Body, "requestNum");
+		// 原厂 CModuleRstCache::QueryModuleHistoryResult 对空入参直接返回 0xE0000001
+		// （.testdata/rea/moduleframe-pseudocode/02267_1800cdd80:57-59），不按默认值兜底。
 		if (requestNum <= 0)
 		{
-			requestNum = 50;
+			return Error(PlatformCommand.ParamInvalid, "requestNum 必须大于 0");
 		}
 		try
 		{
@@ -387,7 +405,7 @@ internal static partial class EngineCommands
 			if (!backend.TryQueryModuleResults(moduleId, executeCount, index, requestNum,
 				out IList<ImvsSdkDefine.IMVS_MODULE_RESULT_INFO_LIST_EX_Data> results, out int totalNum))
 			{
-				return Error(PlatformCommand.NotSupported, "模块不存在：" + moduleId);
+				return ModuleNotFound(moduleId);
 			}
 			List<object> items = new List<object>();
 			if (results != null)
@@ -614,7 +632,13 @@ internal static partial class EngineCommands
 			EngineHost.Initialize();
 			if (SevSolution.Instance.GetModule(procedureId) is not SevProcedure)
 			{
-				return Error(PlatformCommand.NotSupported, "流程不存在：" + procedureId);
+				return ProcedureNotFound(procedureId);
+			}
+			// 原厂 CTopoDataMgr::DeleteProcedure（.testdata/rea/moduleframe-pseudocode/
+			// 03015_180108fc0:316）对正在执行的流程返回 0xE0000300（流程处于忙碌状态）。
+			if (SevSolution.IsProcedureRunning(procedureId))
+			{
+				return Error(PlatformCommand.ProcedureBusy, "流程正在执行，不能删除：" + procedureId);
 			}
 			bool deleted = SevSolution.Instance.DeleteModule(procedureId);
 			return new PlatformResponse
@@ -640,7 +664,7 @@ internal static partial class EngineCommands
 			SevModule module = SevSolution.Instance.GetModule(moduleId);
 			if (module == null)
 			{
-				return Error(PlatformCommand.NotSupported, "模块不存在：" + moduleId);
+				return ModuleNotFound(moduleId);
 			}
 			if (!string.IsNullOrEmpty(displayName))
 			{
@@ -718,7 +742,7 @@ internal static partial class EngineCommands
 					: SevSolution.Instance.CreateModuleByType(procedureId, typeFullName, info);
 				if (module == null)
 				{
-					return Error(PlatformCommand.NotSupported, "建模块失败：" + moduleName);
+					return Error(PlatformCommand.ModuleCreateFailed, "建模块失败：" + moduleName);
 				}
 				created.Add(new { moduleId = module.ID, moduleName = module.StrModuleName });
 			}
@@ -749,7 +773,7 @@ internal static partial class EngineCommands
 			SevModule module = SevSolution.Instance.GetModule(moduleId);
 			if (module == null)
 			{
-				return Error(PlatformCommand.NotSupported, "模块不存在：" + moduleId);
+				return ModuleNotFound(moduleId);
 			}
 			int applied = 0;
 			foreach (JsonElement element in items.EnumerateArray())
@@ -795,7 +819,7 @@ internal static partial class EngineCommands
 			SevIO input = ResolvePort(target.Inputs, dstPort);
 			if (input == null)
 			{
-				return Error(PlatformCommand.NotSupported, "端口不存在：" + dstPort);
+				return Error(PlatformCommand.ModuleInputNotFound, "端口不存在：" + dstPort);
 			}
 			input.RelateIO = null;
 			return new PlatformResponse
@@ -908,7 +932,7 @@ internal static partial class EngineCommands
 			}
 			if (!SevPlatformHostBackend.Current.TryExportModulesToBytes(moduleIds.ToArray(), out byte[] payload))
 			{
-				return Error(PlatformCommand.NotSupported, "导出失败：模块不存在或无可导出内容");
+				return Error(PlatformCommand.ModuleNotFound, "导出失败：模块不存在或无可导出内容");
 			}
 			return new PlatformResponse
 			{
@@ -949,7 +973,7 @@ internal static partial class EngineCommands
 			EngineHost.Initialize();
 			if (!SevSolution.Instance.ImportModules(parentId, payload, out uint importedId, out string importedName))
 			{
-				return Error(PlatformCommand.NotSupported, "导入失败：容器不可读或父节点不存在");
+				return Error(PlatformCommand.ImportDataInvalid, "导入失败：容器不可读或父节点不存在");
 			}
 			return new PlatformResponse
 			{

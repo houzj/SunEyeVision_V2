@@ -26,6 +26,9 @@ namespace SunEyeVision.Core;
 /// </summary>
 internal static class SevExecutionEngine
 {
+	/// <summary>正在执行的流程 ID（删流程前判忙碌，对齐原厂 0xE0000300）。</summary>
+	private static readonly HashSet<uint> RunningProcedures = new HashSet<uint>();
+
 	/// <summary>一次执行的共享状态（嵌套作用域共享同一个正常标记）。</summary>
 	private sealed class RunContext
 	{
@@ -76,12 +79,36 @@ internal static class SevExecutionEngine
 		// 等待由执行结束的 ReportIdle 释放）。
 		ReportBusy(processId, executeCount);
 
+		lock (RunningProcedures)
+		{
+			RunningProcedures.Add(processId);
+		}
 		Stopwatch total = Stopwatch.StartNew();
-		bool ok = ExecuteScope(set, context);
+		bool ok;
+		try
+		{
+			ok = ExecuteScope(set, context);
+		}
+		finally
+		{
+			lock (RunningProcedures)
+			{
+				RunningProcedures.Remove(processId);
+			}
+		}
 		total.Stop();
 		isNormal = context.IsNormal;
 		LogHelper.Info($"流程执行结束:{set.Name}({set.ID}) 第{executeCount}次 耗时={total.Elapsed.TotalMilliseconds:F2}ms 正常={isNormal}");
 		return ok;
+	}
+
+	/// <summary>流程是否正在执行（原厂删流程前判忙碌用，见 CTopoDataMgr::DeleteProcedure 的 0xE0000300）。</summary>
+	internal static bool IsProcedureRunning(uint processId)
+	{
+		lock (RunningProcedures)
+		{
+			return RunningProcedures.Contains(processId);
+		}
 	}
 
 	/// <summary>上报流程「忙碌」工作状态（原厂执行开始由服务端推送）。</summary>

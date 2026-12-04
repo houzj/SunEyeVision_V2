@@ -13,8 +13,9 @@ namespace SunEyeVision.PlatformService;
 /// <summary>
 /// 引擎命令处理器（第二批）：批量流程/模块、组内增删、批量连线、退订、界面参数、
 /// 全员连续执行、清空模块、连续执行间隔、更新流程。
-/// 未覆盖的 <c>AddRelatedModule</c> / <c>ResetRelatedModule</c> / <c>AddLoop</c> / <c>GetBinaryDataLen</c>
+/// 未覆盖的 <c>AddRelatedModule</c> / <c>ResetRelatedModule</c> / <c>AddLoop</c>
 /// 保持不注册——调用方收到 0xE0000007 与命令名，而不是假的成功。
+/// 这三条分别属容器关联（Group）与循环语义，按当前阶段决定暂停迁移。
 /// </summary>
 internal static partial class EngineCommands
 {
@@ -764,7 +765,7 @@ internal static partial class EngineCommands
 			{
 				SevSolutionInfo.Save(path);
 			}
-			catch (Exception saveEx)
+			catch (Exception)
 			{
 				server?.ReportPlatformInfo(17u, StructBytes(new ImvsSdkDefine.IMVS_SOLUTION_SAVE_END_INFO
 				{
@@ -773,7 +774,7 @@ internal static partial class EngineCommands
 					strSolPath = SunEyeVision.PlatformSDKCS.StringUtil.UTF8GetFixLenBytes(path, 780),
 					nReserved = new uint[4]
 				}));
-				throw saveEx;
+				throw;
 			}
 			server?.ReportPlatformInfo(17u, StructBytes(new ImvsSdkDefine.IMVS_SOLUTION_SAVE_END_INFO
 			{
@@ -853,6 +854,9 @@ internal static partial class EngineCommands
 	{
 		uint procedureId = ReadUInt(request.Body, "procedureId");
 		string name = ReadString(request.Body, "procedureName");
+		// 原厂 VM_M_UpdateProcedure 的结构体里除名字外还有 exclude 标志（param_2[0x40]），
+		// 落到流程对象的 +0xe8，对应 XML 的 ShieldGlobalCtrl。见 03355_180138800 / 03012_180108d30。
+		bool? exclude = ReadBool(request.Body, "exclude");
 		if (procedureId == 0u || string.IsNullOrWhiteSpace(name))
 		{
 			return Error(PlatformCommand.ParamInvalid, "procedureId 与 procedureName 不能为空");
@@ -862,12 +866,22 @@ internal static partial class EngineCommands
 			EngineHost.Initialize();
 			if (SevSolution.Instance.GetModule(procedureId) is not SevProcedure procedure)
 			{
-				return Error(PlatformCommand.NotSupported, "流程不存在：" + procedureId);
+				// 原厂 03012_180108d30：流程不存在返回 0xE0000316，不是「操作不支持」。
+				return ProcedureNotFound(procedureId);
 			}
 			procedure.Name = name;
+			if (exclude.HasValue)
+			{
+				procedure.IsForbidden = exclude.Value;
+			}
 			return new PlatformResponse
 			{
-				Body = JsonSerializer.SerializeToElement(new { procedureId, procedureName = procedure.Name })
+				Body = JsonSerializer.SerializeToElement(new
+				{
+					procedureId,
+					procedureName = procedure.Name,
+					exclude = procedure.IsForbidden
+				})
 			};
 		}
 		catch (Exception ex)

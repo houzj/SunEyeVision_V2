@@ -58,19 +58,25 @@ internal static class SevModuleResultCache
 	}
 
 	/// <summary>设置模块结果保留条数（原厂 SetModuleHistroyRstLimt）。</summary>
-	internal static void SetLimit(uint moduleId, int limit)
+	/// <remarks>
+	/// 对齐原厂 <c>02270_1800ce7c0</c>：只写上限字段，<b>不裁剪</b>已有结果——
+	/// 已有条目要等后续写入时按新上限淘汰。原厂对不存在的模块 ID 返回 <c>0xE0000007</c>。
+	/// </remarks>
+	/// <returns>0 成功；<c>0xE0000007</c> 表示对象图里没有该模块。</returns>
+	/// <remarks>
+	/// <b>当前未接入协议命令</b>：原厂该方法由服务端内部按上报配置调用，本方命令表暂无对应项。
+	/// 保留实现是为后续接入，不注册命令也不会被误调用。
+	/// </remarks>
+	internal static int SetLimit(uint moduleId, int limit)
 	{
 		lock (SyncRoot)
 		{
-			Limits[moduleId] = limit <= 0 ? DefaultLimit : limit;
-			if (Buckets.TryGetValue(moduleId, out List<ImvsSdkDefine.IMVS_MODULE_RESULT_INFO_LIST_EX_Data> list))
+			if (!Buckets.ContainsKey(moduleId) && !Limits.ContainsKey(moduleId))
 			{
-				int actual = Limits[moduleId];
-				while (list.Count > actual)
-				{
-					list.RemoveAt(0);
-				}
+				return unchecked((int)0xE0000007);
 			}
+			Limits[moduleId] = limit <= 0 ? DefaultLimit : limit;
+			return 0;
 		}
 	}
 

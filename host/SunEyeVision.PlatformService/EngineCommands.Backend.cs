@@ -44,6 +44,7 @@ internal static partial class EngineCommands
 		server.Register("DeleteUIParam", DeleteUIParam);
 		server.Register("ClearUIParam", ClearUIParam);
 		server.Register("GetBinaryParam", GetBinaryParam);
+		server.Register("GetBinaryDataLen", GetBinaryDataLen);
 		server.Register("SetBinaryParam", SetBinaryParam);
 		server.Register("KeepModuleLastResult", KeepModuleLastResult);
 		server.Register("AddDynamicParam", AddDynamicParam);
@@ -103,6 +104,18 @@ internal static partial class EngineCommands
 	private static PlatformResponse NotFound(string message)
 	{
 		return Error(PlatformCommand.NotSupported, message);
+	}
+
+	/// <summary>模块不存在（原厂 <c>0xE0000302</c>，见 moduleframe-pseudocode/03024_18010ad10）。</summary>
+	private static PlatformResponse ModuleNotFound(uint moduleId)
+	{
+		return Error(PlatformCommand.ModuleNotFound, "模块不存在：" + moduleId);
+	}
+
+	/// <summary>流程不存在（原厂 <c>0xE0000316</c>，见 moduleframe-pseudocode/03058_180112290:13-16）。</summary>
+	private static PlatformResponse ProcedureNotFound(uint procedureId)
+	{
+		return Error(PlatformCommand.ProcedureNotFound, "流程不存在：" + procedureId);
 	}
 
 	/// <summary>
@@ -223,7 +236,7 @@ internal static partial class EngineCommands
 		uint[] ids = Backend().GetFirstLayerModuleIds(procedureId);
 		if (ids == null)
 		{
-			return NotFound("流程不存在：" + procedureId);
+			return ProcedureNotFound(procedureId);
 		}
 		return new PlatformResponse
 		{
@@ -288,7 +301,7 @@ internal static partial class EngineCommands
 		}
 		return Backend().SetModuleInputPixels(moduleId, name, pixels)
 			? new PlatformResponse { Body = JsonSerializer.SerializeToElement(new { moduleId, name, length = pixels.Length }) }
-			: NotFound("模块不存在或图像端口像素长度不一致：" + moduleId + "/" + name);
+			: ModuleNotFound(moduleId);
 	}
 
 	/// <summary>
@@ -352,7 +365,7 @@ internal static partial class EngineCommands
 		}
 		return Backend().DeleteUIParam(moduleId, name)
 			? new PlatformResponse { Body = JsonSerializer.SerializeToElement(new { moduleId, name }) }
-			: NotFound("模块不存在：" + moduleId);
+			: ModuleNotFound(moduleId);
 	}
 
 	/// <summary>清空界面参数（SDK 入口 IMVS_ClearUIParam，原厂无 JSON 命令名字面量）。</summary>
@@ -361,7 +374,7 @@ internal static partial class EngineCommands
 		uint moduleId = ReadUInt(request.Body, "moduleId");
 		return Backend().ClearUIParams(moduleId)
 			? new PlatformResponse { Body = JsonSerializer.SerializeToElement(new { moduleId }) }
-			: NotFound("模块不存在：" + moduleId);
+			: ModuleNotFound(moduleId);
 	}
 
 	/// <summary>读模块二进制参数（SDK 入口 IMVS_GetBinaryData，原厂二进制走共享内存通道）。</summary>
@@ -375,7 +388,7 @@ internal static partial class EngineCommands
 		}
 		if (!Backend().TryGetBinaryParam(moduleId, name, out byte[] value))
 		{
-			return NotFound("模块不存在：" + moduleId);
+			return ModuleNotFound(moduleId);
 		}
 		return new PlatformResponse
 		{
@@ -386,6 +399,36 @@ internal static partial class EngineCommands
 				exists = value != null,
 				length = value?.Length ?? 0,
 				data = value == null ? null : Convert.ToBase64String(value)
+			})
+		};
+	}
+
+	/// <summary>
+	/// 读模块二进制参数长度（原厂 <c>IMVS_PF_GET_BINARY_DATA_LEN_INFO</c>：
+	/// 入参 nModuleID + strParamName，出参 nDataLength，
+	/// 见 iMVS-6000PlatformSDKDefine.h:797-804）。与 <see cref="GetBinaryParam"/> 同源，
+	/// 只回长度、不搬数据本体。取不到时回明确错误码：原厂对该情形的 nDataLength 取值未取证，
+	/// 不按 0 冒充成功。
+	/// </summary>
+	private static PlatformResponse GetBinaryDataLen(PlatformRequest request)
+	{
+		uint moduleId = ReadUInt(request.Body, "moduleId");
+		string name = ReadString(request.Body, "name");
+		if (moduleId == 0u || string.IsNullOrEmpty(name))
+		{
+			return Error(PlatformCommand.ParamInvalid, "moduleId 与 name 不能为空");
+		}
+		if (!Backend().TryGetBinaryParam(moduleId, name, out byte[] value) || value == null)
+		{
+			return ModuleNotFound(moduleId);
+		}
+		return new PlatformResponse
+		{
+			Body = JsonSerializer.SerializeToElement(new
+			{
+				moduleId,
+				name,
+				length = value.Length
 			})
 		};
 	}
@@ -402,7 +445,7 @@ internal static partial class EngineCommands
 		}
 		return Backend().SetBinaryParam(moduleId, name, value)
 			? new PlatformResponse { Body = JsonSerializer.SerializeToElement(new { moduleId, name, length = value.Length }) }
-			: NotFound("模块不存在：" + moduleId);
+			: ModuleNotFound(moduleId);
 	}
 
 	/// <summary>模块「失败时保留上次结果」（原厂 IMVS_KeepModuleLastResult）。body{moduleId,keepLast}。</summary>
@@ -416,7 +459,7 @@ internal static partial class EngineCommands
 		}
 		return Backend().TrySetKeepLastResult(moduleId, keepLast.Value)
 			? new PlatformResponse { Body = JsonSerializer.SerializeToElement(new { moduleId, keepLast = keepLast.Value }) }
-			: NotFound("模块不存在：" + moduleId);
+			: ModuleNotFound(moduleId);
 	}
 
 	/// <summary>登记动态参数（原厂 IMVS_AddDynamicParam，PF_* 原生通道，无 JSON 命令名）。</summary>
@@ -535,7 +578,7 @@ internal static partial class EngineCommands
 		}
 		return Backend().TrySetGroupIo(groupId, inputs, outputs)
 			? new PlatformResponse { Body = JsonSerializer.SerializeToElement(new { groupId, inputCount = inputs?.Length ?? 0, outputCount = outputs?.Length ?? 0 }) }
-			: NotFound("组不存在：" + groupId);
+			: ModuleNotFound(groupId);
 	}
 
 	/// <summary>登记流程的自定义 IO（原厂 IMVS_SetProcedureIO）。body{procedureId,inputNames[],outputNames[]}。</summary>
@@ -550,7 +593,7 @@ internal static partial class EngineCommands
 		}
 		return Backend().TrySetProcedureIo(procedureId, inputs, outputs)
 			? new PlatformResponse { Body = JsonSerializer.SerializeToElement(new { procedureId, inputCount = inputs?.Length ?? 0, outputCount = outputs?.Length ?? 0 }) }
-			: NotFound("流程不存在：" + procedureId);
+			: ProcedureNotFound(procedureId);
 	}
 
 	/// <summary>改模块输入端口名（原厂 IMVS_ModifyModuleSubInputName）。body{moduleId,oldName,newName}。</summary>
@@ -565,7 +608,7 @@ internal static partial class EngineCommands
 		}
 		return Backend().TryRenameModuleInput(moduleId, oldName, newName)
 			? new PlatformResponse { Body = JsonSerializer.SerializeToElement(new { moduleId, oldName, newName }) }
-			: NotFound("模块、旧端口名不存在或新名已占用：" + moduleId + "/" + oldName);
+			: ModuleNotFound(moduleId);
 	}
 
 	/// <summary>复制模块参数（原厂 BuildCopyModuleParam_V320）。body{sourceId,destId}。</summary>
@@ -575,7 +618,7 @@ internal static partial class EngineCommands
 		uint destId = ReadUInt(request.Body, "destId");
 		return Backend().TryCopyModuleParams(sourceId, destId, false)
 			? new PlatformResponse { Body = JsonSerializer.SerializeToElement(new { sourceId, destId, algorithmOnly = false }) }
-			: NotFound("源或目标模块不存在：" + sourceId + "→" + destId);
+			: ModuleNotFound(sourceId);
 	}
 
 	/// <summary>只复制算法参数（原厂 BuildCopyModuleAlgParam）。body{sourceId,destId}。</summary>
@@ -585,7 +628,7 @@ internal static partial class EngineCommands
 		uint destId = ReadUInt(request.Body, "destId");
 		return Backend().TryCopyModuleParams(sourceId, destId, true)
 			? new PlatformResponse { Body = JsonSerializer.SerializeToElement(new { sourceId, destId, algorithmOnly = true }) }
-			: NotFound("源或目标模块不存在：" + sourceId + "→" + destId);
+			: ModuleNotFound(sourceId);
 	}
 
 	/// <summary>恢复模块默认参数（原厂 BuildResetModuleAlgParam）。body{moduleId}。</summary>
@@ -594,7 +637,7 @@ internal static partial class EngineCommands
 		uint moduleId = ReadUInt(request.Body, "moduleId");
 		return Backend().TryResetModuleParams(moduleId)
 			? new PlatformResponse { Body = JsonSerializer.SerializeToElement(new { moduleId }) }
-			: NotFound("模块不存在：" + moduleId);
+			: ModuleNotFound(moduleId);
 	}
 
 	/// <summary>
@@ -633,7 +676,7 @@ internal static partial class EngineCommands
 		uint moduleId = ReadUInt(request.Body, "moduleId");
 		if (!Backend().TryGetModuleProcessId(moduleId, out uint processId))
 		{
-			return NotFound("模块不存在：" + moduleId);
+			return ModuleNotFound(moduleId);
 		}
 		return new PlatformResponse
 		{
@@ -699,7 +742,7 @@ internal static partial class EngineCommands
 			{
 				Body = JsonSerializer.SerializeToElement(new { moduleId, moduleName, moduleType, processId })
 			}
-			: NotFound("导入模块失败：父节点不存在或数据不可读");
+			: Error(PlatformCommand.ModuleCreateFailed, "导入模块失败：父节点不存在或数据不可读");
 	}
 
 	/// <summary>写组 IO 上报模式（原厂 IMVS_SetGroupIOReportMode）。body{groupId,mode}。</summary>
@@ -713,7 +756,7 @@ internal static partial class EngineCommands
 		}
 		return Backend().TrySetGroupIoReportMode(groupId, mode)
 			? new PlatformResponse { Body = JsonSerializer.SerializeToElement(new { groupId, mode }) }
-			: NotFound("组不存在：" + groupId);
+			: ModuleNotFound(groupId);
 	}
 
 	/// <summary>读组 IO 上报模式（原厂 IMVS_GetGroupIOReportMode）。body{groupId}。</summary>
@@ -726,7 +769,7 @@ internal static partial class EngineCommands
 		}
 		if (!Backend().TryGetGroupIoReportMode(groupId, out uint mode))
 		{
-			return NotFound("组不存在或无上报模式记录：" + groupId);
+			return ModuleNotFound(groupId);
 		}
 		return new PlatformResponse
 		{
@@ -745,7 +788,7 @@ internal static partial class EngineCommands
 		if (!Backend().TryGetModuleErrors(procedureId,
 			out System.Collections.Generic.IList<(uint ModuleId, int ErrorCode, string ModuleName, string DisplayName)> errors))
 		{
-			return NotFound("流程不存在：" + procedureId);
+			return ProcedureNotFound(procedureId);
 		}
 		List<object> items = new List<object>(errors.Count);
 		foreach ((uint moduleId, int errorCode, string moduleName, string displayName) in errors)
@@ -789,7 +832,7 @@ internal static partial class EngineCommands
 		}
 		return Backend().TryClearCustomOutputs(procedureId)
 			? new PlatformResponse { Body = JsonSerializer.SerializeToElement(new { procedureId }) }
-			: NotFound("流程不存在：" + procedureId);
+			: ProcedureNotFound(procedureId);
 	}
 
 	/// <summary>单模块自执行（原厂 BuildSelfExecuteOneModule）。body{moduleId}。</summary>
@@ -798,7 +841,7 @@ internal static partial class EngineCommands
 		uint moduleId = ReadUInt(request.Body, "moduleId");
 		return Backend().TryExecuteModule(moduleId)
 			? new PlatformResponse { Body = JsonSerializer.SerializeToElement(new { moduleId, executed = true }) }
-			: NotFound("模块不存在：" + moduleId);
+			: ModuleNotFound(moduleId);
 	}
 
 	/// <summary>方案自动保存开关（原厂 BuildAutoSaveSol）。body{action:"get"|"set", state}。</summary>
@@ -1098,7 +1141,7 @@ internal static partial class EngineCommands
 		}
 		return Backend().SetReportModuleResult(3, moduleId, enable.Value)
 			? new PlatformResponse { Body = JsonSerializer.SerializeToElement(new { moduleId, enable = enable.Value }) }
-			: NotFound("模块不存在：" + moduleId);
+			: ModuleNotFound(moduleId);
 	}
 
 	/// <summary>结果上报白名单（SDK 入口 IMVS_SetReportModuleResult 的白名单形态）。body{moduleIds[]}。</summary>
@@ -1139,7 +1182,7 @@ internal static partial class EngineCommands
 		}
 		return Backend().TryGetFileVersion(path, out string version)
 			? new PlatformResponse { Body = JsonSerializer.SerializeToElement(new { path, version }) }
-			: NotFound("文件不存在或不是本产品导出格式：" + path);
+			: Error(PlatformCommand.ModuleCreateFailed, "文件不存在或不是本产品导出格式：" + path);
 	}
 
 	/// <summary>对象数量上限（SDK 入口 IMVS_GetObjectLimit，原厂按授权狗给出）。</summary>

@@ -3664,7 +3664,11 @@ public class SevSolution : SevModuleSet, ISevSolution, IChildren, IZoomIndex, IS
 	{
 		if (!AllModules.TryGetValue(id, out SevModule module) || module == null)
 		{
-			return false;
+			// 原厂 CTopoDataMgr::DeleteModule（.testdata/rea/moduleframe-pseudocode/
+			// 03024_18010ad10:61-69）对不存在的模块记一条
+			// "Delete module failed, not found, id=%d" 日志，随后仍返回 0：删除是幂等的。
+			SunEyeVision.Log.LogHelper.Error($"删除模块失败：模块不存在 id={id}");
+			return true;
 		}
 		// 先递归删除子节点：删流程/组时子模块若留在索引里会变成取不到父节点的幽灵节点。
 		if (module is SevModuleSet set)
@@ -3696,6 +3700,12 @@ public class SevSolution : SevModuleSet, ISevSolution, IChildren, IZoomIndex, IS
 		}
 		MarkModified();
 		return true;
+	}
+
+	/// <summary>流程是否正在执行（删流程前判忙碌，对齐原厂 <c>0xE0000300</c>）。</summary>
+	public static bool IsProcedureRunning(uint processId)
+	{
+		return SevExecutionEngine.IsProcedureRunning(processId);
 	}
 
 	/// <summary>按 ID 取模块（服务端命令按 moduleId 定位节点）。</summary>

@@ -69,6 +69,33 @@ public static class PlatformCommand
 
 	public const int ParamInvalid = unchecked((int)0xE0000001);
 
+	/// <summary>流程处于忙碌状态（原厂 IMVS_EC_MODULE_BUSY）。</summary>
+	public const int ProcedureBusy = unchecked((int)0xE0000300);
+
+	/// <summary>模块不存在（原厂 IMVS_EC_MODULE_NOT_FOUND）。</summary>
+	public const int ModuleNotFound = unchecked((int)0xE0000302);
+
+	/// <summary>模块输入无法找到（原厂 IMVS_EC_MODULE_INPUT_NOT_FOUND）。</summary>
+	public const int ModuleInputNotFound = unchecked((int)0xE0000309);
+
+	/// <summary>导入数据格式错误（原厂 IMVS_EC_MODULE_IMPORT_DATA）。</summary>
+	public const int ImportDataInvalid = unchecked((int)0xE0000310);
+
+	/// <summary>模块数量为 0（原厂 IMVS_EC_MODULE_EMPTY）。</summary>
+	public const int ModuleEmpty = unchecked((int)0xE0000304);
+
+	/// <summary>未找到订阅结果值（原厂 IMVS_EC_MODULE_SUB_RST_NOT_FOUND）。</summary>
+	public const int SubscriptionResultNotFound = unchecked((int)0xE0000314);
+
+	/// <summary>流程不存在（原厂 IMVS_EC_MODULE_PROCEDURE_NOT_FOUND）。</summary>
+	public const int ProcedureNotFound = unchecked((int)0xE0000316);
+
+	/// <summary>创建算法模块失败（原厂 IMVS_EC_MODULE_CREATE_ALG_MODULE_FAILED）。</summary>
+	public const int ModuleCreateFailed = unchecked((int)0xE0000318);
+
+	/// <summary>循环不存在（原厂 IMVS_EC_MODULE_LOOP_NOT_FOUND）。</summary>
+	public const int LoopNotFound = unchecked((int)0xE000031A);
+
 	/// <summary>
 	/// 命令名与编号的<b>显式固定</b>对照。编号一旦发布不得改动（客户端按名+编号双校验，
 	/// 服务端按名查编号核对 nCmd）；新增命令只能追加新编号，不能复用或重排。

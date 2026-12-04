@@ -4,6 +4,7 @@ using System.IO;
 using System.Net.Sockets;
 using System.ServiceProcess;
 using System.Threading;
+using System.Threading.Tasks;
 
 namespace SunEyeVision.Utility;
 
@@ -163,7 +164,11 @@ public static class PlatformServiceLauncher
 		try
 		{
 			using TcpClient probe = new TcpClient();
-			if (!probe.ConnectAsync(host, port).Wait(timeoutMs))
+			Task connect = probe.ConnectAsync(host, port);
+			// 超时后连接任务仍可能在后台完成/失败（常以 SocketException「已中止 I/O 操作」收尾）。
+			// 不接住这个异常就会变成未观察任务异常，被全局处理器弹成「程序异常」对话框。
+			ObserveFault(connect);
+			if (!connect.Wait(timeoutMs))
 			{
 				return false;
 			}
@@ -177,5 +182,15 @@ public static class PlatformServiceLauncher
 		{
 			return false;
 		}
+	}
+
+	/// <summary>接住任务的异常标记为已观察，避免未观察任务异常弹窗（异常本身仍不吞掉业务结果）。</summary>
+	private static void ObserveFault(Task task)
+	{
+		task.ContinueWith(
+			completed => { _ = completed.Exception; },
+			CancellationToken.None,
+			TaskContinuationOptions.OnlyOnFaulted | TaskContinuationOptions.ExecuteSynchronously,
+			TaskScheduler.Default);
 	}
 }

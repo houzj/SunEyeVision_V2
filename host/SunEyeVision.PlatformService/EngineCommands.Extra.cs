@@ -300,6 +300,7 @@ internal static partial class EngineCommands
 		{
 			EngineHost.Initialize();
 			int started = 0;
+			PlatformServer server = PlatformServer.Current;
 			foreach (uint procedureId in SevPlatformHostBackend.Current.GetProcedureIds() ?? Array.Empty<uint>())
 			{
 				if (SevSolution.Instance.GetModule(procedureId) is not SevProcedure procedure)
@@ -312,6 +313,13 @@ internal static partial class EngineCommands
 				}
 				procedure.ContinuousRunEnable = true;
 				started++;
+				// 原厂 infoType 771：流程连续执行开始（客户端 ProcessManager 据此更新流程运行状态）。
+				server?.ReportPlatformInfo(771u, StructBytes(new ImvsSdkDefine.IMVS_STATUS_PROCESS_START_CONTINUOUSLY_INFO
+				{
+					nStatus = 1u,
+					nProcessID = procedureId,
+					nReserved = new uint[4]
+				}));
 			}
 			return new PlatformResponse
 			{
@@ -331,6 +339,7 @@ internal static partial class EngineCommands
 		{
 			EngineHost.Initialize();
 			int stopped = 0;
+			PlatformServer server = PlatformServer.Current;
 			foreach (uint procedureId in SevPlatformHostBackend.Current.GetProcedureIds() ?? Array.Empty<uint>())
 			{
 				if (SevSolution.Instance.GetModule(procedureId) is not SevProcedure procedure)
@@ -339,6 +348,13 @@ internal static partial class EngineCommands
 				}
 				procedure.ContinuousRunEnable = false;
 				stopped++;
+				// 原厂 infoType 772：流程连续执行停止。
+				server?.ReportPlatformInfo(772u, StructBytes(new ImvsSdkDefine.IMVS_STATUS_PROCESS_STOP_INFO
+				{
+					nProcessID = procedureId,
+					nStopAction = 0u,
+					nReserved = new uint[3]
+				}));
 			}
 			return new PlatformResponse
 			{

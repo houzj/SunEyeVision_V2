@@ -16,7 +16,7 @@
     本工具不引用任何 UI 控件或宿主，仍只依赖 Core 与 Data。
     -->
     <UseWPF>true</UseWPF>
-    <PackageDir>$(MSBuildThisFileDirectory)..\..\artifacts\Release\SunEyeVision.Host\Modules\Collection\ImageSource\</PackageDir>
+    <PackageDir>$(MSBuildThisFileDirectory)..\..\artifacts\Release\SunEyeVision\Modules\Collection\ImageSource\</PackageDir>
   </PropertyGroup>
 
   <ItemGroup>

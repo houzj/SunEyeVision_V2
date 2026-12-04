@@ -10,7 +10,7 @@
     <RootNamespace>SunEyeVision.Tool.ImageBinarization</RootNamespace>
     <Nullable>disable</Nullable>
     <ImplicitUsings>disable</ImplicitUsings>
-    <PackageDir>$(MSBuildThisFileDirectory)..\..\artifacts\Release\SunEyeVision.Host\Modules\ImageProcessing\ImageBinarization\</PackageDir>
+    <PackageDir>$(MSBuildThisFileDirectory)..\..\artifacts\Release\SunEyeVision\Modules\ImageProcessing\ImageBinarization\</PackageDir>
   </PropertyGroup>
 
   <ItemGroup>

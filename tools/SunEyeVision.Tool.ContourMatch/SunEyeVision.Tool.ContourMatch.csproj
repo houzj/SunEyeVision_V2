@@ -11,7 +11,7 @@
     <RootNamespace>SunEyeVision.Tool.ContourMatch</RootNamespace>
     <Nullable>disable</Nullable>
     <ImplicitUsings>disable</ImplicitUsings>
-    <PackageDir>$(MSBuildThisFileDirectory)..\..\artifacts\Release\SunEyeVision.Host\Modules\Location\ContourMatch\</PackageDir>
+    <PackageDir>$(MSBuildThisFileDirectory)..\..\artifacts\Release\SunEyeVision\Modules\Location\ContourMatch\</PackageDir>
   </PropertyGroup>
 
   <ItemGroup>

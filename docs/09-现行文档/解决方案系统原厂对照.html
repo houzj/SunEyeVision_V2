@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>解决方案系统原厂对照台账（现行）</title>
+<style>
+body{font-family:"Microsoft YaHei",sans-serif;max-width:1400px;margin:24px auto;padding:0 20px;line-height:1.7;color:#222}
+h1{border-bottom:3px solid #2c6cb0;padding-bottom:8px}
+h2{margin-top:32px;border-left:5px solid #2c6cb0;padding-left:10px;background:#f4f8fc}
+h3{margin-top:20px;color:#1f4e79}
+table{border-collapse:collapse;width:100%;margin:12px 0;font-size:14px}
+th,td{border:1px solid #c9d6e2;padding:6px 9px;vertical-align:top}
+th{background:#eaf2f9;text-align:left}
+code{background:#f2f2f2;padding:1px 4px;border-radius:3px;font-size:13px}
+.ok{color:#1a7f37;font-weight:600}
+.bad{color:#b42318;font-weight:600}
+.warn{color:#9a6700;font-weight:600}
+.note{background:#fffbe6;border-left:4px solid #d4a72c;padding:8px 12px;margin:12px 0}
+.done{text-decoration:line-through;color:#666}
+</style>
+</head>
+<body>
+
+<h1>解决方案系统原厂对照台账</h1>
+
+<p class="note">
+本文件是<b>唯一进度真源</b>：原厂链路 → 我方实现 → 判定 → 状态 → 提交号。<br>
+每轮排查/修复都更新这里，不依赖对话上下文。<br>
+判定口径：<b class="ok">一致</b> = 逐方法体对齐；<b class="warn">有意适配</b> = 偏离但理由成立（须写理由）；<b class="bad">偏差</b> = 应当一致但被改写；<b>未实现</b> = 原厂有、我方没有。
+</p>
+
+<h2>0 一句话结论</h2>
+<p>
+命令方向（界面→服务端）与模块包形态已按原厂对齐；<b class="bad">观察方向（服务端→界面）与持久化的连接/绑定仍是缺口</b>，
+这是“原厂方案能存、打开后却还原不完整”的根本原因。
+</p>
+
+<h2>1 原厂系统链路（八条）</h2>
+
+<table>
+<tr><th>#</th><th>链路</th><th>原厂参与组件（证据）</th><th>关键数据契约</th></tr>
+<tr><td>L1</td><td>方案文件 ↔ 对象图</td><td><code>VmSolution.Load/Import/Export</code>、<code>SolutionManager.SyncLoadSolution/SyncSaveSolution</code>、原生 <code>PlatformManager</code> 解析</td><td>受理命令 + 19/20/16/17/18 上报两段式</td></tr>
+<tr><td>L2</td><td>对象图结构</td><td><code>VmSolution(ID=70000) : VmModuleSet</code>、<code>VmProcedure</code>、<code>VmModule</code>、<code>IMVSGroup</code>、<code>VmIO/VmIOCollection</code></td><td>Solution→Procedure→Module/Group→IO</td></tr>
+<tr><td>L3</td><td>节点管理</td><td><code>CreateToModuleSet</code>→<code>SyncAddOneModule</code>、<code>CreatNewProcedure</code>→<code>SyncAddOneProcess</code>、<code>LoadModules</code>、<code>DeleteInnerModules</code>、<code>Name</code> setter</td><td>id/显示名一律服务端分配</td></tr>
+<tr><td>L4</td><td>连接管理</td><td><code>ConnectOneModule</code>/<code>DisConnectOneModule</code>、<code>VmIO.InitRelateIO</code>、<code>RelateIO</code> setter→<code>Subscribe</code>、<code>LoadConnections</code></td><td>连接落在输入的 <code>RelateIO</code></td></tr>
+<tr><td>L5</td><td>参数与绑定</td><td><code>VmModule.Params/ParamBinary/UIParams/UserData</code>、<code>Get/SetModuleParam</code>、<code>SetMultiModuUiParam</code>、<code>IMVS_*BindGlobalVarParam</code></td><td>参数四表 + 绑定关系</td></tr>
+<tr><td>L6</td><td>执行与结果</td><td><code>ExecuteOnce</code>、<code>ContinousRun*</code>、结果回调 23、<code>QueryModuleHistoryResult</code></td><td>状态/结果上报</td></tr>
+<tr><td>L7</td><td>持久化字段完整性</td><td>原生序列化（托管侧不可见）+ 对象图消费方反推</td><td>树/参数四表/连接/显示属性</td></tr>
+<tr><td>L8</td><td>撤销重做</td><td><code>IUnRedoService</code>、各 <code>*UnRedoOperation</code></td><td>操作快照与恢复</td></tr>
+</table>
+
+<h2>2 逐链路对照台账</h2>
+
+<h3>L1 方案文件 ↔ 对象图</h3>
+<table>
+<tr><th>子项</th><th>原厂</th><th>我方</th><th>判定</th><th>提交</th></tr>
+<tr><td>加载受理</td><td><code>SyncLoadSolution</code> 阻塞等 19/20</td><td>同（宿主非阻塞 + 上报驱动）</td><td class="ok">一致</td><td>—</td></tr>
+<tr><td>加载结束上报</td><td>服务端发 20</td><td>已发（含 status）</td><td class="ok">一致</td><td>e5d955f93</td></tr>
+<tr><td>保存结束上报</td><td>服务端发 16/17/18</td><td>已补 16/18</td><td class="ok">一致</td><td>1af5d23bd</td></tr>
+<tr><td>加载前关闭方案</td><td>服务端发 832（客户端 <code>nClientType!=0</code> 才重建）</td><td>已发 832（nClientType=1）</td><td class="warn">待验证客户端重建</td><td>—</td></tr>
+<tr><td>模块缓存失效</td><td>靠 <code>Instance = new</code></td><td>加载前后 <code>ResetLazyBuilder</code></td><td class="warn">有意适配（不换实例，避免 UI 引用失效）</td><td>—</td></tr>
+<tr><td>方案扩展名</td><td><code>sol/solx/solw</code></td><td><code>sev/sevx/sevw</code>（流程 <code>sep*</code>、组 <code>seg*</code>）</td><td class="warn">有意适配（命名中立）</td><td>本轮</td></tr>
+</table>
+
+<h3>L2 对象图结构</h3>
+<table>
+<tr><th>子项</th><th>原厂</th><th>我方</th><th>判定</th><th>提交</th></tr>
+<tr><td>根容器 ID</td><td><code>70000</code></td><td>同</td><td class="ok">一致</td><td>—</td></tr>
+<tr><td>对象图归属</td><td>服务端权威，客户端代理</td><td>服务端注册 backend，客户端不注册</td><td class="ok">一致</td><td>f5038c3f7</td></tr>
+<tr><td>树加载</td><td><code>LoadModules(ID, 1u)</code> → <code>GetFirstLayerModuleTree</code></td><td>同</td><td class="ok">一致</td><td>—</td></tr>
+<tr><td>树加载失败原因</td><td>—</td><td>曾用本地虚拟流程 id 拉树</td><td class="ok">已修</td><td>28ec5b4dc</td></tr>
+</table>
+
+<h3>L3 节点管理</h3>
+<table>
+<tr><th>子项</th><th>原厂</th><th>我方</th><th>判定</th><th>提交</th></tr>
+<tr><td>新建方案首个流程</td><td><code>CreatNewInstance → CreatNewProcedure → SyncAddOneProcess</code></td><td>曾改 <code>CreateProcedure</code>（本地）</td><td class="ok">已修回</td><td>cf2e808e3</td></tr>
+<tr><td>另一处建流程</td><td><code>StartNewInstance → SyncAddOneProcess</code></td><td>曾改 <code>CreateProcedure</code></td><td class="ok">已修回</td><td>40cc00a44</td></tr>
+<tr><td>模块 id</td><td>服务端 <code>SyncAddOneModule</code> 分配</td><td><code>TryCreateModule</code> 走服务端</td><td class="ok">一致</td><td>1af5d23bd</td></tr>
+<tr><td>流程 id</td><td>服务端分配</td><td><code>TryCreateModule(10999,1,…)</code></td><td class="ok">一致</td><td>1af5d23bd</td></tr>
+<tr><td>默认流程名</td><td>服务端编号「流程1」</td><td><code>UniqueDefaultName</code></td><td class="ok">一致</td><td>cf2e808e3</td></tr>
+<tr><td>模块包定位</td><td><code>&lt;模块名&gt;Cs.dll</code>，目录=<code>Module(sp)\x64</code></td><td>同（AssemblyName 已改）</td><td class="ok">一致</td><td>1af5d23bd / 28ec5b4dc</td></tr>
+<tr><td>模块实例化</td><td>单参构造 <code>(object proInfo)</code></td><td>三个工具已改单参</td><td class="ok">一致</td><td>1af5d23bd</td></tr>
+<tr><td>构造失败处理</td><td><code>throw ex.InnerException</code></td><td>报错优先（保留原异常）</td><td class="warn">有意适配</td><td>1af5d23bd</td></tr>
+<tr><td>按类型全名建模块</td><td>原生按名加载</td><td>曾不加载模块包</td><td class="ok">已修</td><td>28ec5b4dc</td></tr>
+<tr><td>遗留诊断日志</td><td>—</td><td><code>InnerDispose</code> 里 12 条</td><td class="ok">已清</td><td>40cc00a44</td></tr>
+</table>
+
+<h3>L4 连接管理</h3>
+<table>
+<tr><th>子项</th><th>原厂</th><th>我方</th><th>判定</th><th>提交</th></tr>
+<tr><td>建连接</td><td><code>input.InitRelateIO(output)</code> + <code>Subscribe</code></td><td><code>Connect</code> 命令 → <code>InitRelateIO</code></td><td class="ok">一致</td><td>—</td></tr>
+<tr><td>连接对象模型</td><td><code>VmIO.RelateIO</code></td><td><code>SevIO.RelateIO</code> 逐行一致</td><td class="ok">一致</td><td>—</td></tr>
+<tr><td><b>连接持久化（保存）</b></td><td>服务端把连接写进方案</td><td>曾完全不存</td><td class="bad">本轮补采集中</td><td>本轮</td></tr>
+<tr><td><b>连接还原（加载）</b></td><td>加载时恢复连接</td><td>曾完全不恢复</td><td class="bad">本轮补恢复中</td><td>本轮</td></tr>
+<tr><td>客户端连接副本</td><td>服务端权威 + 客户端代理</td><td>客户端 <code>ConnectionEdges</code> 本地字典</td><td class="bad">偏差（本地副本不参与持久化）</td><td>—</td></tr>
+<tr><td>连线拉取</td><td><code>LoadConnections</code> 查询服务端</td><td><code>LoadConnections</code> 存在</td><td class="warn">待核对是否读服务端</td><td>—</td></tr>
+</table>
+
+<h3>L5 参数与绑定</h3>
+<table>
+<tr><th>子项</th><th>原厂</th><th>我方</th><th>判定</th><th>提交</th></tr>
+<tr><td>参数四表</td><td><code>Params/ParamBinary/UIParams/UserData</code></td><td>同（<code>UserData</code> 走 UIParam 存储）</td><td class="ok">一致</td><td>—</td></tr>
+<tr><td>参数读写</td><td><code>Get/SetModuleParam</code> 命令</td><td>同名命令</td><td class="ok">一致</td><td>—</td></tr>
+<tr><td>参数持久化</td><td>服务端序列化</td><td><code>Params/BinaryParams/UiParams</code> 三表已存</td><td class="ok">一致</td><td>—</td></tr>
+<tr><td><b>参数绑定</b></td><td>服务端维护绑定表</td><td>客户端 <code>SetModuleParamBinding</code> 等 7 个本地实现</td><td class="bad">偏差</td><td>—</td></tr>
+<tr><td>绑定持久化</td><td>随方案保存</td><td>未进方案</td><td class="bad">未实现</td><td>—</td></tr>
+</table>
+
+<h3>L6 执行与结果</h3>
+<table>
+<tr><th>子项</th><th>原厂</th><th>我方</th><th>判定</th><th>提交</th></tr>
+<tr><td>执行命令</td><td><code>ExecuteOnce</code>/<code>ContinousRun*</code></td><td>已实现并自检通过</td><td class="ok">一致</td><td>bbf1af086</td></tr>
+<tr><td>执行状态上报</td><td>258/771/772/774</td><td>无</td><td class="bad">未实现</td><td>—</td></tr>
+<tr><td>结果上报</td><td>infoType 23</td><td>自建 <code>ReportModuleResult</code> 通道</td><td class="warn">有意适配（语义等价）</td><td>—</td></tr>
+<tr><td>历史结果</td><td><code>QueryModuleHistoryResult</code></td><td>同</td><td class="ok">一致</td><td>bbf1af086</td></tr>
+</table>
+
+<h3>L7 持久化字段完整性</h3>
+<table>
+<tr><th>字段</th><th>原厂是否随方案保存</th><th>我方 <code>ModuleNode</code></th><th>判定</th></tr>
+<tr><td>Id / Name / ModuleName / ModuleType</td><td>是</td><td>有</td><td class="ok">一致</td></tr>
+<tr><td>Params / BinaryParams / UiParams</td><td>是</td><td>有</td><td class="ok">一致</td></tr>
+<tr><td>Children（树）</td><td>是</td><td>有</td><td class="ok">一致</td></tr>
+<tr><td><b>Connections（端口连接）</b></td><td>是</td><td>本轮新增</td><td class="bad">补齐中</td></tr>
+<tr><td>参数绑定关系</td><td>是</td><td>无</td><td class="bad">未实现</td></tr>
+<tr><td>流程运行策略 / 重入 / 结果缓存设置</td><td>是</td><td>未存</td><td class="bad">未实现</td></tr>
+<tr><td>标定数据</td><td>是（<code>CalibrationData</code>）</td><td>部分（UserData）</td><td class="warn">待核对</td></tr>
+</table>
+
+<h3>L8 撤销重做</h3>
+<table>
+<tr><th>子项</th><th>原厂</th><th>我方</th><th>判定</th></tr>
+<tr><td>操作类型</td><td>模块增删/连接/参数/绑定各 <code>*UnRedoOperation</code></td><td>同名迁移</td><td class="warn">待逐项核对</td></tr>
+<tr><td>加载期间禁止入栈</td><td><code>IUnRedoService.SetIsLaziLoading</code></td><td>同</td><td class="ok">一致</td></tr>
+</table>
+
+<h2>3 待修缺口（按链路）</h2>
+<table>
+<tr><th>#</th><th>缺口</th><th>链路</th><th>影响</th><th>状态</th></tr>
+<tr><td>G1</td><td>连接不随方案保存</td><td>L4/L7</td><td>保存后连线全丢</td><td>本轮补代码，待验证</td></tr>
+<tr><td>G2</td><td>连接不从方案还原</td><td>L4/L7</td><td>打开方案无连线</td><td>本轮补代码，待验证</td></tr>
+<tr><td>G3</td><td>参数绑定在客户端本地</td><td>L5</td><td>绑定不进服务端、不随方案保存</td><td>未做</td></tr>
+<tr><td>G4</td><td>流程运行策略/结果缓存设置不进方案</td><td>L7</td><td>重开后设置丢失</td><td>未做</td></tr>
+<tr><td>G5</td><td>执行状态上报缺失</td><td>L6</td><td>运行中状态/单步/连续状态无来源</td><td>未做</td></tr>
+<tr><td>G6</td><td>客户端 <code>ConnectionEdges</code> 本地副本</td><td>L4</td><td>与 <code>RelateIO</code> 两套真相</td><td>未做</td></tr>
+<tr><td>G7</td><td>启动参数加载分支未触发</td><td>L1</td><td>带方案启动不加载</td><td>未定位</td></tr>
+</table>
+
+<h2>4 已修记录（按时间倒序）</h2>
+<table>
+<tr><th>提交</th><th>内容</th><th>链路</th></tr>
+<tr><td>本轮</td><td>方案扩展名改 <code>sev/sevx/sevw</code>，清 3 处硬编码 <code>solx</code></td><td>L1</td></tr>
+<tr><td>本轮</td><td>连接持久化：<code>ConnectionNode</code> + 采集（输入侧 <code>RelateIO</code>）+ 恢复</td><td>L4/L7</td></tr>
+<tr><td>40cc00a44</td><td><code>StartNewInstance</code> 恢复 <code>SyncAddOneProcess</code>；清 <code>InnerDispose</code> 诊断日志；新增方法体对照工具</td><td>L3</td></tr>
+<tr><td>cf2e808e3</td><td><code>CreatNewInstance</code> 恢复 <code>CreatNewProcedure</code>；默认流程编号「流程1」</td><td>L3</td></tr>
+<tr><td>28ec5b4dc</td><td>模块根目录统一 <code>Module(sp)\x64</code>；清单 4 行路径修正；<code>CreateModuleByType</code> 加载模块包</td><td>L3</td></tr>
+<tr><td>1bc19fcf7</td><td>模块显示名以服务端为准（<code>out displayName</code>）</td><td>L3</td></tr>
+<tr><td>1af5d23bd</td><td>工具 <code>AssemblyName=&lt;模块名&gt;Cs</code>；单参构造；<code>TryCreateModule</code>；保存 16/18 上报；HALCON 部署</td><td>L3/L1</td></tr>
+</table>
+
+<h2>5 验证方式（不靠人工逐点试）</h2>
+<ol>
+<li><b>方法体对照</b>：<code>python utilities/compare_method_bodies.py --layer core|sdk --threshold 0.85 --diff</code>
+    输出分档与逐行 diff；命名差异（Vm/VM/vm/Hik）已规范化，不计入差异。</li>
+<li><b>持久化往返</b>：建流程+模块+连线 → 保存 <code>.sev</code> → 校验 json 含 <code>Connections</code> → 重新加载 → 服务端日志出现「恢复连接 n/n」。</li>
+<li><b>双进程自检</b>：<code>SunEyeVision.PlatformClient.exe selftest|backend|regression|buffer|ports</code>。</li>
+<li><b>界面验收</b>：画布节点/连线、流程页签数量与名称、无遮罩、Responding=True。</li>
+</ol>
+
+<h2>6 历史演进</h2>
+<p>
+本台账首次建立于 2026-12-04，合并了此前分散在对话与 <code>宿主与框架原厂对照.html</code> 中的结论。
+后续新增差异直接改本文件，勿在对话里只做口头结论。
+</p>
+
+</body>
+</html>

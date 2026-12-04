@@ -269,7 +269,7 @@ internal static class Program
 		{
 			return;
 		}
-		// 原件带参数启动时执行 RefreshRegistry，把 .solx 关联改写为原厂 ProgID vm310，
+		// 原件带参数启动时执行 RefreshRegistry，把方案文件关联改写为原厂 ProgID，
 		// 打开一次方案文件就会篡改原厂的文件关联；本产品不接管该关联，故不写注册表。
 		Arguments = args;
 		app = new App(Arguments);

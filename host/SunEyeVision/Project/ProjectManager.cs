@@ -304,7 +304,7 @@ public class ProjectManager : NotifyPropertyChangedBase
 		string initialDirectory = ConfigurationHelper.INIGetStringValue("SaveSolRemote");
 		SunEyeVision.DirectoryBrowser.SaveFileDialog val5 = new SunEyeVision.DirectoryBrowser.SaveFileDialog
 		{
-			Filter = AppLocalizationService.GetLang("解决方案") + "|.solx",
+			Filter = AppLocalizationService.GetLang("解决方案") + "|*." + SunEyeVision.Data.AppFileExtension.Solution,
 			InitialDirectory = initialDirectory
 		};
 		if (((BaseWindow)(object)val5).ShowDialog() == true)
@@ -535,7 +535,7 @@ public class ProjectManager : NotifyPropertyChangedBase
 			string initialDirectory2 = ((initialDirectory == null) ? ConfigurationHelper.INIGetStringValue("OpenSolRemote") : initialDirectory);
 			SunEyeVision.DirectoryBrowser.OpenFileDialog val = new SunEyeVision.DirectoryBrowser.OpenFileDialog
 			{
-				Filter = "Solution Files (*.solx)|*.solx",
+				Filter = "Solution Files (*." + SunEyeVision.Data.AppFileExtension.Solution + ")|*." + SunEyeVision.Data.AppFileExtension.Solution,
 				CheckFileExists = true,
 				InitialDirectory = initialDirectory2
 			};

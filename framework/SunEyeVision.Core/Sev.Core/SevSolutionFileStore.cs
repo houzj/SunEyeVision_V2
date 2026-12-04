@@ -57,6 +57,21 @@ internal static class SevSolutionFileStore
 		public string SavedAt { get; set; }
 
 		public List<ModuleNode> Procedures { get; set; } = new List<ModuleNode>();
+
+		/// <summary>模块间的端口连接。此前只存树、不存连接，方案保存后连线全部丢失。</summary>
+		public List<ConnectionNode> Connections { get; set; } = new List<ConnectionNode>();
+	}
+
+	/// <summary>一条端口连接：源模块输出端口 → 目标模块输入端口。</summary>
+	internal sealed class ConnectionNode
+	{
+		public uint SrcModuleId { get; set; }
+
+		public string SrcPort { get; set; }
+
+		public uint DstModuleId { get; set; }
+
+		public string DstPort { get; set; }
 	}
 
 	internal sealed class ModuleNode
@@ -91,6 +106,8 @@ internal static class SevSolutionFileStore
 		{
 			file.Procedures.Add(Capture(module));
 		}
+		// 完整保存同样要带上连接：方案里的连线此前只存在内存里，保存后全部丢失。
+		file.Connections = CaptureConnections(solution.Modules);
 		WriteFile(file, path);
 	}
 
@@ -139,6 +156,7 @@ internal static class SevSolutionFileStore
 		{
 			file.Procedures.Add(Capture(module));
 		}
+		file.Connections = CaptureConnections(modules);
 		WriteFile(file, path);
 	}
 
@@ -170,6 +188,7 @@ internal static class SevSolutionFileStore
 			procedure.StrModuleName = node.ModuleName;
 			RestoreModule(procedure, node);
 		}
+		RestoreConnections(solution, file.Connections);
 		return true;
 	}
 
@@ -194,6 +213,92 @@ internal static class SevSolutionFileStore
 	private static string CurrentProductVersion()
 	{
 		return "V" + SunEyeVision.Utility.AppVersionInfo.DisplayVersion;
+	}
+
+	/// <summary>采集连接：遍历输出端口的叶子 IO，取已关联的对端端口。</summary>
+	private static List<ConnectionNode> CaptureConnections(IEnumerable<SevModule> modules)
+	{
+		List<ConnectionNode> list = new List<ConnectionNode>();
+		// 传进来的是根流程（或子集根），连接在流程下的模块上，必须递归展开。
+		foreach (SevModule module in ExpandModules(modules))
+		{
+			if (module?.Inputs == null)
+			{
+				continue;
+			}
+			int leafCount = module.Inputs.GetAllLeafIO().Count;
+			// 连接落在输入端：Connect 用 input.InitRelateIO(output) 建立，input.RelateIO 指向源端口。
+			foreach (SevIO input in module.Inputs.GetAllLeafIO())
+			{
+				SevIO source = input?.RelateIO;
+				if (source?.Root == null)
+				{
+					continue;
+				}
+				SunEyeVision.Log.LogHelper.Info($"[连接采集] {source.Root.ID}[{source.Name}] -> {module.ID}[{input.Name}] 叶子={leafCount}");
+				list.Add(new ConnectionNode
+				{
+					SrcModuleId = source.Root.ID,
+					SrcPort = source.Name,
+					DstModuleId = module.ID,
+					DstPort = input.Name
+				});
+			}
+		}
+		SunEyeVision.Log.LogHelper.Info($"[连接采集] 命中={list.Count}");
+		return list;
+	}
+
+	/// <summary>递归展开模块树（含组内子模块），用于覆盖全部连接的端点。</summary>
+	private static IEnumerable<SevModule> ExpandModules(IEnumerable<SevModule> modules)
+	{
+		if (modules == null)
+		{
+			yield break;
+		}
+		foreach (SevModule module in modules)
+		{
+			if (module == null)
+			{
+				continue;
+			}
+			yield return module;
+			if (module is SevModuleSet set && set.Modules != null)
+			{
+				foreach (SevModule child in ExpandModules(set.Modules))
+				{
+					yield return child;
+				}
+			}
+		}
+	}
+
+	/// <summary>恢复连接：按模块 id + 端口名找回端口，用 RelateIO 建立订阅（与原厂连接语义一致）。</summary>
+	private static void RestoreConnections(SevSolution solution, List<ConnectionNode> connections)
+	{
+		if (connections == null || connections.Count == 0)
+		{
+			return;
+		}
+		int restored = 0;
+		foreach (ConnectionNode connection in connections)
+		{
+			if (!solution.AllModules.TryGetValue(connection.SrcModuleId, out SevModule src)
+				|| !solution.AllModules.TryGetValue(connection.DstModuleId, out SevModule dst))
+			{
+				continue;
+			}
+			SevIO srcIo = src.Outputs?[connection.SrcPort];
+			SevIO dstIo = dst.Inputs?[connection.DstPort];
+			if (srcIo == null || dstIo == null)
+			{
+				SunEyeVision.Log.LogHelper.Error($"恢复连接失败：{connection.SrcModuleId}[{connection.SrcPort}] -> {connection.DstModuleId}[{connection.DstPort}]");
+				continue;
+			}
+			dstIo.RelateIO = srcIo;
+			restored++;
+		}
+		SunEyeVision.Log.LogHelper.Info($"恢复连接：{restored}/{connections.Count}");
 	}
 
 	/// <summary>

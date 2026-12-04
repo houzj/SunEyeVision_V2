@@ -616,7 +616,7 @@ public class ComTriggerItem : NotifyPropertyChangedBase
 		}
 		SunEyeVision.DirectoryBrowser.OpenFileDialog openFileDialog2 = new SunEyeVision.DirectoryBrowser.OpenFileDialog
 		{
-			Filter = "Solution Files (*.solx)|*.solx",
+			Filter = "Solution Files (*." + SunEyeVision.Data.AppFileExtension.Solution + ")|*." + SunEyeVision.Data.AppFileExtension.Solution,
 			CheckFileExists = true
 		};
 		if (openFileDialog2.ShowDialog() == true)

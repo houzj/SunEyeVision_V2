@@ -445,7 +445,7 @@ public class HPFeaturepatMatchDialogData : FeaturepatMatchDialogDataBase
 
 	public override BaseNode Init(XmlNode node)
 	{
-		Init(node);
+		base.Init(node);
 		if (maskForwardPaint != null)
 		{
 			otherMask2 = CompressToNormalMask(maskForwardPaint, 1);

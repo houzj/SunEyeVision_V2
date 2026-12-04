@@ -33,7 +33,8 @@ internal sealed class ContourMatchAlgorithm
 
 	/// <summary>
 	/// 还原训练时保存的模型字节（<see cref="HOperatorSet.SerializeShapeModel"/> 的输出）。
-	/// 字节按 0–255 转回 HTuple 整数序列，与原厂「模型以二进制参数保存」一致；
+	/// HALCON 的序列化产物是「序列化项句柄」，从字节还原须先按数据指针重建句柄再反序列化
+	/// （libs/halcon/net/halcondotnetxl.xml:34552-34562、38082-38096）；
 	/// 字节格式是本方 HALCON 序列化结果，不与原厂模型文件互通。
 	/// </summary>
 	public static HTuple DeserializeModel(byte[] data)
@@ -42,13 +43,28 @@ internal sealed class ContourMatchAlgorithm
 		{
 			throw new InvalidOperationException("模型数据为空，无法还原形状模板");
 		}
-		int[] values = new int[data.Length];
-		for (int i = 0; i < data.Length; i++)
+		IntPtr buffer = Marshal.AllocHGlobal(data.Length);
+		try
 		{
-			values[i] = data[i];
+			Marshal.Copy(data, 0, buffer, data.Length);
+			using HTuple pointer = new HTuple(buffer);
+			using HTuple size = new HTuple(data.Length);
+			HOperatorSet.CreateSerializedItemPtr(pointer, size, "true", out HTuple item);
+			try
+			{
+				HOperatorSet.DeserializeShapeModel(item, out HTuple modelId);
+				return modelId;
+			}
+			finally
+			{
+				HOperatorSet.ClearSerializedItem(item);
+				item.Dispose();
+			}
 		}
-		HOperatorSet.DeserializeShapeModel(new HTuple(values), out HTuple modelId);
-		return modelId;
+		finally
+		{
+			Marshal.FreeHGlobal(buffer);
+		}
 	}
 
 	/// <summary>在图像中查找单个模板，返回按分数排序的匹配结果。</summary>

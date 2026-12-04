@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><title>UI 走远程后端迁移分批计划</title>
+<style>body{font-family:"Microsoft YaHei",Segoe UI,sans-serif;max-width:1100px;margin:24px auto;padding:0 16px;line-height:1.7;color:#222}
+h1{font-size:20px;border-bottom:2px solid #333;padding-bottom:8px}h2{font-size:16px;margin-top:24px;border-left:4px solid #4a6fa5;padding-left:8px}
+table{border-collapse:collapse;width:100%;margin:10px 0;font-size:13px}th,td{border:1px solid #ccc;padding:6px 8px;vertical-align:top}
+th{background:#eef2f7;text-align:left}code{background:#f4f4f4;padding:1px 4px;border-radius:3px;font-size:12px}
+.note{background:#fff8e1;border-left:4px solid #f0ad4e;padding:8px 12px;margin:10px 0}</style></head><body>
+<h1>UI 走远程后端迁移：分批计划</h1>
+<p>目的：让界面在“平台服务可用时走远程、不可用时走进程内”，与原厂两种形态一致。本文只定分批与出口，不改界面外观与交互。</p>
+
+<h2>1 现状（本机实测）</h2>
+<table><tr><th>目录</th><th>直连 Core 的文件数</th></tr>
+<tr><td>controls\SunEyeVision.Controls.Wpf\SevControls.WPF</td><td>13</td></tr>
+<tr><td>controls\...\SevControls.WPF.GlobalUI</td><td>13</td></tr>
+<tr><td>controls\...\SevControls.WPF.DataForUI</td><td>12</td></tr>
+<tr><td>controls\SunEyeVision.Controls.Interface</td><td>10</td></tr>
+<tr><td>controls\...\SevControls.WPF.Base</td><td>9</td></tr>
+<tr><td>controls\SunEyeVision.Controls.Wpf.Release</td><td>7</td></tr>
+<tr><td>controls\SunEyeVision.FeatureMatchUI</td><td>5</td></tr>
+<tr><td>host\SunEyeVision.Host\AppMainWindow</td><td>5</td></tr>
+<tr><td>controls\SunEyeVision.XmlUi\Apps.XmlUI.ParamTab</td><td>4</td></tr>
+<tr><td>host\SunEyeVision.Host\Startup</td><td>4</td></tr>
+<tr><td>其余（ExportAlgorithm、Controls.Data、CalibGuide 等）</td><td>13</td></tr>
+<tr><th>合计</th><th>95 个文件 / 18 个目录</th></tr></table>
+<div class="note">远程后端 <code>ISevPlatformHostBackend</code> 共 85 个方法，当前只转发 7 个（执行、等待时间、组增删、界面参数）。
+因此每一批 UI 迁移前，必须先补该批所需的命令与转发，否则界面会出现“点一下抛未实现”。</div>
+
+<h2>2 分批与出口</h2>
+<table><tr><th>批</th><th>范围</th><th>前置（需补的命令/转发）</th><th>出口判据</th></tr>
+<tr><td>B1 方案与流程</td><td><code>Host\AppMainWindow</code>、<code>Host\Startup</code>、流程页签</td><td>方案加载/保存、流程列表与增删（<code>GetAllExecutableProcedure</code>、<code>Supply</code> 一类）</td><td>服务开启下能开方案、建/删流程；关服务后仍走进程内，功能不退化</td></tr>
+<tr><td>B2 模块与参数</td><td><code>SevControls.WPF</code>（参数页壳）、<code>XmlUi\ParamTab</code></td><td>模块列表/创建/删除、参数读写、端口信息</td><td>参数页可打开、可改值、可保存；80 条回归全绿</td></tr>
+<tr><td>B3 结果与渲染</td><td><code>DataForUI</code>、<code>SevControls.WPF.Base</code></td><td>结果查询与推送、图像通道</td><td>执行后结果表/历史表刷新，图像列有值</td></tr>
+<tr><td>B4 全局与特征匹配</td><td><code>GlobalUI</code>、<code>FeatureMatchUI</code>、<code>Controls.Wpf.Release</code></td><td>全局模块列表、界面参数、模板数据</td><td>全局变量面板、模板配置窗正常</td></tr>
+<tr><td>B5 收口</td><td>剩余零散文件</td><td>—</td><td>全树 grep 直连 Core 归零（或全部标注为“引擎内部使用”）</td></tr></table>
+
+<h2>3 每批的固定动作</h2>
+<ol>
+<li>先补命令 + 服务端处理器 + 客户端转发（命令名取自 <code>.rdata</code> 字面量，编号固定）；</li>
+<li>再改 UI 调用点，保持外观与交互不变；</li>
+<li>跑现有 8 套自检（80 条）不回归；</li>
+<li>服务开启 / 关闭两种模式各验一次该批面板；</li>
+<li>提交时附上该批新增命令与实测结果。</li>
+</ol>
+
+<h2>4 明确不做</h2>
+<ul>
+<li>不为了迁移改界面外观、布局或交互；</li>
+<li>不新增“本地兜底”分支——服务不可用时走进程内 backend，是同一契约的另一种实现，不是兼容层；</li>
+<li>不在本计划内改工具层（工具仍只依赖公共控件与 Runtime）。</li>
+</ul>
+
+<h2>5 风险</h2>
+<table><tr><th>风险</th><th>处置</th></tr>
+<tr><td>85 个后端方法中 78 个无对应命令</td><td>按批补齐命令，不为凑数硬套；本批用不到的保持显式未实现</td></tr>
+<tr><td>UI 对象图是“编辑期”语义（撤销/重做、脏标记）</td><td>撤销/重做仍留在客户端（原厂亦然），只把数据读写远程化</td></tr>
+<tr><td>结果推送与请求应答分帧</td><td>客户端已按 <code>response</code> 名分派，UI 侧订阅推送，不假设请求应答一一对应</td></tr>
+</table>
+</body></html>

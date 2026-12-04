@@ -2,6 +2,7 @@ using System;
 using System.Linq;
 using System.Text.Json;
 using SunEyeVision.Core;
+using SunEyeVision.Log;
 using SunEyeVision.PlatformProtocol;
 using SunEyeVision.PlatformSDKCS;
 
@@ -149,6 +150,7 @@ internal static partial class EngineCommands
 			{
 				return Error(PlatformCommand.NotSupported, "父节点不存在或建模块失败：" + procedureId);
 			}
+			LogHelper.Info($"[建模块] id={module.ID} name={module.Name} parent={procedureId} type={module.StrModuleName}");
 			return new PlatformResponse
 			{
 				Body = JsonSerializer.SerializeToElement(new

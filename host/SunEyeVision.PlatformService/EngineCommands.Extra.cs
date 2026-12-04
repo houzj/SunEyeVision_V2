@@ -253,6 +253,8 @@ internal static partial class EngineCommands
 			SevModule module = SevSolution.Instance.GetModule(moduleId);
 			if (module == null)
 			{
+				// 写界面参数的对象不在对象图里：日志带上 id 与 key，便于判断是客户端用了错的 id 还是对象被换掉。
+				LogHelper.Error($"[写界面参数] 模块不存在 id={moduleId} keys={ReadItemKeys(items)}");
 				return Error(PlatformCommand.NotSupported, "模块不存在：" + moduleId);
 			}
 			int applied = 0;
@@ -266,6 +268,7 @@ internal static partial class EngineCommands
 				}
 				if (!SevPlatformHostBackend.Current.SetUIParam(moduleId, name, Convert.FromBase64String(data)))
 				{
+					LogHelper.Error($"[写界面参数] 写入失败 id={moduleId} key={name}");
 					return Error(PlatformCommand.NotSupported, "写界面参数失败：" + name);
 				}
 				applied++;
@@ -946,6 +949,17 @@ internal static partial class EngineCommands
 		{
 			return Error(PlatformCommand.NotSupported, "订阅查询异常：" + ex.Message);
 		}
+	}
+
+	/// <summary>取出 items 里的参数名列表（仅用于失败日志）。</summary>
+	private static string ReadItemKeys(JsonElement items)
+	{
+		List<string> keys = new List<string>();
+		foreach (JsonElement element in items.EnumerateArray())
+		{
+			keys.Add(element.TryGetProperty("name", out JsonElement n) ? n.GetString() : "?");
+		}
+		return string.Join(",", keys);
 	}
 
 	/// <summary>登记模块连接边（原厂 IMVS_ConnectOneModule）。body{preModuleId,nextModuleId}</summary>

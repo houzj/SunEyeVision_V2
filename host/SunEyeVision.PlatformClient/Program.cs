@@ -79,6 +79,14 @@ internal static class Program
 		{
 			return RunIdle(client, args.Length > 3 && int.TryParse(args[3], out int seconds) ? seconds : 75);
 		}
+		if (args.Length > 0 && args[0] == "addmod")
+		{
+			return RunAddModule(client, args.Length > 3 ? args[3] : null);
+		}
+		if (args.Length > 0 && args[0] == "chk")
+		{
+			return RunCheckModules(client, args.Length > 3 ? args[3] : null);
+		}
 		List<string> pushes = new List<string>();
 		client.Pushed += response => pushes.Add(response.Response ?? "<null>");
 
@@ -1018,6 +1026,70 @@ o-such-file.solution" });
 			});
 			Check(write.Error == 0, "空闲后界面参数写入 error=" + write.Error + " " + write.Message);
 		}
+		Console.WriteLine(_failed == 0 ? "ALL PASS" : "FAILED=" + _failed);
+		return _failed == 0 ? 0 : 2;
+	}
+
+	/// <summary>
+	/// 走界面工具箱同一条命令建模块：只给 parentId/parentNodeType/moduleName，不给类型全名。
+	/// 用于区分「按模块名工厂链建」与「按类型全名建」两条路径。
+	/// </summary>
+	private static int RunAddModule(PlatformClient client, string moduleName)
+	{
+		if (string.IsNullOrWhiteSpace(moduleName))
+		{
+			Console.WriteLine("用法：addmod <host> <port> <模块名>");
+			return 2;
+		}
+		uint procedureId = ReadUInt(Send(client, "AddOneProcedure", new { procedureName = "工厂链验证" }), "procedureId");
+		PlatformResponse response = client.Send("AddModule", new
+		{
+			parentId = procedureId,
+			parentNodeType = 1u,
+			moduleName,
+			displayName = moduleName
+		});
+		Check(response.Error == 0, "AddModule(" + moduleName + ") error=" + response.Error + " " + response.Message);
+		if (response.Body.HasValue)
+		{
+			Console.WriteLine("  body=" + response.Body.Value);
+		}
+		uint newId = response.Body.HasValue ? ReadUInt(response.Body.Value, "moduleId") : 0u;
+		// 拖动节点紧接着写的第一个参数就是 Position（UserData["Position"] → SetUIParam）。
+		if (newId != 0u)
+		{
+			PlatformResponse write = client.Send("SetMultiModuUiParam", new
+			{
+				moduleId = newId,
+				items = new object[] { new { name = "Position", data = Convert.ToBase64String(new byte[] { 1, 2, 3, 4 }) } }
+			});
+			Check(write.Error == 0, "SetMultiModuUiParam(id=" + newId + ") error=" + write.Error + " " + write.Message);
+			JsonElement exists = Send(client, "CheckModuleSet", new { moduleIds = new uint[] { newId } });
+			Check(exists.GetProperty("valid").GetBoolean(), "CheckModuleSet 认为 id=" + newId + " 存在");
+		}
+		Send(client, "DeleteProcedure", new { procedureId });
+		Console.WriteLine(_failed == 0 ? "ALL PASS" : "FAILED=" + _failed);
+		return _failed == 0 ? 0 : 2;
+	}
+
+	/// <summary>按 id 检查模块是否在服务端对象图里（原厂 CheckModuleSet）。</summary>
+	private static int RunCheckModules(PlatformClient client, string idList)
+	{
+		if (string.IsNullOrWhiteSpace(idList))
+		{
+			Console.WriteLine("用法：chk <host> <port> <id,id,...>");
+			return 2;
+		}
+		List<uint> ids = new List<uint>();
+		foreach (string part in idList.Split(',', StringSplitOptions.RemoveEmptyEntries))
+		{
+			if (uint.TryParse(part.Trim(), out uint id))
+			{
+				ids.Add(id);
+			}
+		}
+		JsonElement body = Send(client, "CheckModuleSet", new { moduleIds = ids.ToArray() });
+		Console.WriteLine("CheckModuleSet(" + string.Join(",", ids) + ") => " + body);
 		Console.WriteLine(_failed == 0 ? "ALL PASS" : "FAILED=" + _failed);
 		return _failed == 0 ? 0 : 2;
 	}

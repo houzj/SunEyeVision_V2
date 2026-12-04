@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.IO.Compression;
 using System.Linq;
+using System.Runtime.InteropServices;
 using System.Text;
 using System.Text.Json;
 using SunEyeVision.Controls.Interface;
@@ -60,6 +61,18 @@ internal static class SevSolutionFileStore
 
 		/// <summary>模块间的端口连接。此前只存树、不存连接，方案保存后连线全部丢失。</summary>
 		public List<ConnectionNode> Connections { get; set; } = new List<ConnectionNode>();
+
+		/// <summary>
+		/// 流程运行策略（原厂随方案保存）。按 <c>IMVS_PROCEDURE_RUN_POLICY</c> 的原始字节存，
+		/// 避免自定义结构没覆盖到的字段在往返中丢失。
+		/// </summary>
+		public string RunPolicy { get; set; }
+
+		/// <summary>模块结果缓存开关（原厂随方案保存）。</summary>
+		public bool ResultBufferEnable { get; set; }
+
+		/// <summary>模块结果缓存数量（原厂随方案保存）。</summary>
+		public uint ResultBufferNum { get; set; }
 	}
 
 	/// <summary>一条端口连接：源模块输出端口 → 目标模块输入端口。</summary>
@@ -108,7 +121,53 @@ internal static class SevSolutionFileStore
 		}
 		// 完整保存同样要带上连接：方案里的连线此前只存在内存里，保存后全部丢失。
 		file.Connections = CaptureConnections(solution.Modules);
+		// 运行策略与结果缓存设置随方案保存（原厂由服务端序列化，这里按同一语义补上）。
+		file.RunPolicy = ToBase64(solution.ProcedureRunPolicy);
+		file.ResultBufferEnable = solution.ModuleResultBufferEnable;
+		file.ResultBufferNum = solution.ModuleResultBufferNum;
 		WriteFile(file, path);
+	}
+
+	/// <summary>结构体 → base64（用于整结构随方案保存，避免逐字段漏项）。</summary>
+	private static string ToBase64<T>(T value) where T : struct
+	{
+		int size = Marshal.SizeOf<T>();
+		IntPtr buffer = Marshal.AllocHGlobal(size);
+		try
+		{
+			Marshal.StructureToPtr(value, buffer, false);
+			byte[] bytes = new byte[size];
+			Marshal.Copy(buffer, bytes, 0, size);
+			return Convert.ToBase64String(bytes);
+		}
+		finally
+		{
+			Marshal.FreeHGlobal(buffer);
+		}
+	}
+
+	/// <summary>base64 → 结构体；内容为空或长度不符时返回 default（由调用方保持默认值）。</summary>
+	private static T FromBase64<T>(string text) where T : struct
+	{
+		if (string.IsNullOrEmpty(text))
+		{
+			return default;
+		}
+		byte[] bytes = Convert.FromBase64String(text);
+		if (bytes.Length != Marshal.SizeOf<T>())
+		{
+			return default;
+		}
+		IntPtr buffer = Marshal.AllocHGlobal(bytes.Length);
+		try
+		{
+			Marshal.Copy(bytes, 0, buffer, bytes.Length);
+			return Marshal.PtrToStructure<T>(buffer);
+		}
+		finally
+		{
+			Marshal.FreeHGlobal(buffer);
+		}
 	}
 
 	private static void WriteFile(SolutionFile file, string path)
@@ -192,6 +251,16 @@ internal static class SevSolutionFileStore
 			RestoreModule(procedure, node);
 		}
 		RestoreConnections(solution, file.Connections);
+		// 运行策略与结果缓存设置随方案还原（老文件没有这两段时保持对象默认值）。
+		if (!string.IsNullOrEmpty(file.RunPolicy))
+		{
+			solution.ProcedureRunPolicy = FromBase64<ImvsSdkDefine.IMVS_PROCEDURE_RUN_POLICY>(file.RunPolicy);
+		}
+		solution.ModuleResultBufferEnable = file.ResultBufferEnable;
+		if (file.ResultBufferNum != 0u)
+		{
+			solution.ModuleResultBufferNum = file.ResultBufferNum;
+		}
 		return true;
 	}
 

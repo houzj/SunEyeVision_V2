@@ -277,7 +277,7 @@ code{background:#f2f2f2;padding:1px 4px;border-radius:3px;font-size:13px}
 <tr><td>方法体对照</td><td class="ok">通过</td><td>Core 712 项：一致 544、≥0.95 共 147；SDK 744 项：一致 506、≥0.95 共 232；剩余项沿用 4.5 逐条判定。</td></tr>
 <tr><td>日志服务验收</td><td class="ok">通过</td><td><code>utilities/Test-LogService.ps1</code>：UDP 落盘、级别过滤、轮转、缺配置失败、端口占用失败，5 项 ALL PASS。</td></tr>
 <tr><td>看护自动部分</td><td class="ok">通过</td><td><code>utilities/Test-Watchdog.ps1</code>：单实例与启动日志 3 项 ALL PASS；托盘与菜单 4 项需人工。脚本原用中文弯引号且无 BOM，PowerShell 5.1 按 ANSI 解码导致解析失败，已改为方括号并加 UTF-8 BOM。</td></tr>
-<tr><td>运行时输出守卫</td><td class="bad">未通过</td><td>脚本引用的 <code>tests/build/*.proj</code> 在旧结构归档后已移到 <code>legacy/tests/build/</code>，路径已修正；但 <code>QuarantineStaleRuntimeHost</code> 目标调用仍失败，手工定位命令被执行环境安全策略拦截，不自造通过结论。</td></tr>
+<tr><td>运行时输出守卫</td><td class="warn">不适用（旧结构测试）</td><td>现行构建输出目录是 <code>artifacts/</code>；该脚本验证的是旧布局 <code>Release\SunEyeVision_v1.0.0\SunEyeVision</code>，依赖已归档到 <code>legacy/</code> 的工程与目标文件。按用户口径 legacy 遗留版本不纳入现行验收，脚本与目标文件恢复原状，不改 legacy。</td></tr>
 <tr><td>界面端到端（T7）</td><td class="warn">未验证</td><td>按多分支约定未自行启动界面；工具箱拖节点后写界面参数失败的定位日志已就位，仍需实机复现具体 id 后收口。</td></tr>
 </table>
 

@@ -306,6 +306,25 @@ code{background:#f2f2f2;padding:1px 4px;border-radius:3px;font-size:13px}
 节点可移动、可开调试窗与端到端连线重开仍待界面验收。
 </p>
 
+<h2>4.11 原生侧命名链路取证（Ghidra 12.1.4，2026-12-04）</h2>
+<p class="note">
+目标：原厂节点名尾部编号（`0图像源1`）由谁生成。用适配版本 Ghidra 12.1.4 headless 反编译
+<code>C:\Program Files\VisionMaster4.4.0\Applications\PublicFile\x64\iMVS-6000PlatformSDK.dll</code>，
+SHA256 <code>f5129789d7cf29dcb5f1b772d58159478d1110f1380905bcd27c38ed5f072a4e</code>（715 导出）。
+</p>
+<table>
+<tr><th>地址</th><th>函数</th><th>结论</th></tr>
+<tr><td><code>0x180645950</code></td><td><code>IMVS_AddOneModule</code>（ordinal 391）</td><td>薄壳：从 handle 找到会话对象，转 <code>FUN_180663ab0</code></td></tr>
+<tr><td><code>0x180663ab0</code></td><td>建模块实际实现</td><td>把输入结构按 <code>%d-%u\t%u\t%s\t%s\t%u</code>（<code>0x180ac53d0</code>）序列化，调 <code>FUN_1806c1fc0</code> 得到唯一名称；输出 <code>strModuleName</code>/<code>strDisplayName</code> 用 <code>_snprintf_s(...,"%s")</code> 从服务端返回直接复制</td></tr>
+<tr><td><code>0x1806c1fc0</code> → <code>0x1806c2140</code></td><td>唯一名称请求</td><td>最终调用 <code>(**(code **)(param_1+0x2398))</code> —— <b>名称生成是服务端注入的虚表回调，SDK 本身不生成编号</b></td></tr>
+<tr><td><code>0x180ac51c8</code></td><td>字符串常量</td><td><code>%[^*]*%d</code>：<code>FUN_180663ab0</code> 用 <code>sscanf_s</code> 把唯一名称解析成「名称 + 数字」两段</td></tr>
+</table>
+<p class="note">
+<b>已证实</b>：SDK 侧不生成名称后缀数字，只把服务端返回的唯一名称按 <code>%[^*]*%d</code> 解析并把名称段写进 <code>IMVS_MODULE_INFO.strDisplayName</code>。
+<b>待取证</b>：真正生成「图像源1」的虚表回调实现在原生服务端（<code>Applications\ServerApp\vServerApp.exe</code>），不在该 SDK DLL 内。
+本轮不据此改我方命名——证据链还缺服务端那一段。
+</p>
+
 <h2>5 验证方式（不靠人工逐点试）</h2>
 <ol>
 <li><b>方法体对照</b>：<code>python utilities/compare_method_bodies.py --layer core|sdk --threshold 0.85 --diff</code>

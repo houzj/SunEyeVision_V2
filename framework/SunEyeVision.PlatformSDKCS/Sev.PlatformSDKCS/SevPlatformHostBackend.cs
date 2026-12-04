@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 
 namespace SunEyeVision.PlatformSDKCS;
@@ -379,5 +379,24 @@ public static class SevPlatformHostBackend
 	{
 		get { return _current; }
 		set { _current = value; }
+	}
+
+	/// <summary>
+	/// 通知「方案加载结束」。原厂这条是服务端上报（IMVS_SOLUTION_LOAD_END_INFO）经平台消息回调
+	/// 到达客户端的；远端模式下由宿主把推送转成这一次调用，进程内模式由后端自己上报。
+	/// 客户端 SolutionManager.SyncLoadSolution 就等它解除等待。
+	/// </summary>
+	/// <summary>
+	/// 把服务端上报的一条平台消息交给客户端既有回调链（服务端 → 客户端观察通道）。
+	/// 载荷是原厂结构体的原始字节，由 CSevObjectBase 按 infoType 反序列化。
+	/// </summary>
+	public static void RaisePlatformInfo(uint infoType, byte[] payload)
+	{
+		SevPlatformHost.RaisePlatformInfo(infoType, payload);
+	}
+
+	public static void NotifySolutionLoadEnd(string path, uint status)
+	{
+		SevPlatformHost.ReportSolutionLoadEnd(path, status);
 	}
 }

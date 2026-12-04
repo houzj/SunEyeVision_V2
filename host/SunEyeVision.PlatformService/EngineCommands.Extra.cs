@@ -1,8 +1,10 @@
 using System;
+using System.Runtime.InteropServices;
 using System.Collections.Generic;
 using System.Text.Json;
 using SunEyeVision.Controls.Interface;
 using SunEyeVision.Core;
+using SunEyeVision.Log;
 using SunEyeVision.PlatformProtocol;
 using SunEyeVision.PlatformSDKCS;
 
@@ -614,11 +616,35 @@ internal static partial class EngineCommands
 		try
 		{
 			EngineHost.Initialize();
+			PlatformServer server = PlatformServer.Current;
+			// 原厂顺序：先报加载开始，加载过程中报流程/模块注册，最后报加载结束。
+			// 客户端就靠这三段建立并收尾对象图（SyncLoadSolution 等的是「结束」）。
+			server?.ReportPlatformInfo(19u, StructBytes(new ImvsSdkDefine.IMVS_SOLUTION_LOAD_BEGEIN_INFO
+			{
+				nClientType = 0u,
+				strSolPath = SunEyeVision.PlatformSDKCS.StringUtil.UTF8GetFixLenBytes(path, 780),
+				nReserved = new uint[4]
+			}));
 			if (!SevSolutionInfo.Load(path))
 			{
+				server?.ReportPlatformInfo(20u, StructBytes(new ImvsSdkDefine.IMVS_SOLUTION_LOAD_END_INFO
+				{
+					nClientType = 0u,
+					nStatus = 1u,
+					strSolPath = SunEyeVision.PlatformSDKCS.StringUtil.UTF8GetFixLenBytes(path, 780),
+					nReserved = new uint[4]
+				}));
 				return Error(PlatformCommand.ParamInvalid, "方案容器不可读：" + path);
 			}
+			ReportRegisteredObjects(server);
 			SevSolutionInfo.GetInfo(out string current, out int procedures, out int modules);
+			server?.ReportPlatformInfo(20u, StructBytes(new ImvsSdkDefine.IMVS_SOLUTION_LOAD_END_INFO
+			{
+				nClientType = 0u,
+				nStatus = 0u,
+				strSolPath = SunEyeVision.PlatformSDKCS.StringUtil.UTF8GetFixLenBytes(path, 780),
+				nReserved = new uint[4]
+			}));
 			return new PlatformResponse
 			{
 				Body = JsonSerializer.SerializeToElement(new
@@ -744,5 +770,88 @@ internal static partial class EngineCommands
 		{
 			return Error(PlatformCommand.NotSupported, "更新流程异常：" + ex.Message);
 		}
+	}
+
+	/// <summary>结构体 → 原始字节（上报载荷按原厂结构体传，客户端按同一结构体反序列化）。</summary>
+	private static byte[] StructBytes<T>(T value) where T : struct
+	{
+		int size = Marshal.SizeOf<T>();
+		IntPtr buffer = Marshal.AllocHGlobal(size);
+		try
+		{
+			Marshal.StructureToPtr(value, buffer, false);
+			byte[] bytes = new byte[size];
+			Marshal.Copy(buffer, bytes, 0, size);
+			return bytes;
+		}
+		finally
+		{
+			Marshal.FreeHGlobal(buffer);
+		}
+	}
+
+	/// <summary>
+	/// 按原厂上报顺序把加载出来的对象注册给客户端：流程（769）+ 首层模块（1，组内递归）。
+	/// 客户端据此建代理对象；对象 id 一律用服务端的，避免两侧 id 分叉。
+	/// </summary>
+	private static void ReportRegisteredObjects(PlatformServer server)
+	{
+		if (server == null)
+		{
+			return;
+		}
+		SevSolution solution = SevSolution.Instance;
+		if (solution?.Modules == null)
+		{
+			return;
+		}
+		int processCount = 0;
+		int moduleCount = 0;
+		foreach (SevModule module in solution.Modules)
+		{
+			if (module is not SevProcedure procedure)
+			{
+				continue;
+			}
+			ImvsSdkDefine.IMVS_PROCESS_INFO processInfo = new ImvsSdkDefine.IMVS_PROCESS_INFO
+			{
+				nProcID = procedure.ID,
+				strProcName = SunEyeVision.PlatformSDKCS.StringUtil.UTF8GetFixLenBytes(procedure.Name ?? string.Empty, 64),
+				nModuleType = 1u,
+				strProcGUID = new byte[256],
+				nInitErrorCode = 0,
+				nReserved = new uint[4]
+			};
+			server.ReportPlatformInfo(769u, StructBytes(processInfo));
+			processCount++;
+			moduleCount += ReportChildren(server, procedure);
+		}
+		LogHelper.Info($"[加载上报] 流程={processCount} 模块={moduleCount}");
+	}
+
+	private static int ReportChildren(PlatformServer server, SevModuleSet parent)
+	{
+		int count = 0;
+		foreach (SevModule child in parent.Modules)
+		{
+			ISevModule model = child;
+			ImvsSdkDefine.IMVS_MODULE_INFO info = new ImvsSdkDefine.IMVS_MODULE_INFO
+			{
+				nNodeID = child.ID,
+				strDisplayName = SunEyeVision.PlatformSDKCS.StringUtil.UTF8GetFixLenBytes(child.Name ?? string.Empty, 256),
+				strModuleName = SunEyeVision.PlatformSDKCS.StringUtil.UTF8GetFixLenBytes(child.StrModuleName ?? string.Empty, 64),
+				nProcessID = parent.ID,
+				nModuleType = model?.ModuleType ?? 0u,
+				strModuleGUID = new byte[256],
+				nReserved = new uint[4]
+			};
+			server.ReportPlatformInfo(1u, StructBytes(info));
+			count++;
+			if (child is SevModuleSet set)
+			{
+				count += ReportChildren(server, set);
+			}
+		}
+		return count;
 	}
 }

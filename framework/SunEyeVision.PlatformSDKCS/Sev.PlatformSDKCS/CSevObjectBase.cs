@@ -161,6 +161,15 @@ public class CSevObjectBase
 	public static event ModuleSolutionLoadEndCallBack OnModuleSolutionLoadEndCallBack;
 
 	/// <summary>
+	/// 触发「方案加载结束」回调。事件只能在声明类型内触发，SEAM 侧（加载完成后上报）
+	/// 需要通过这个入口走同一条回调链。
+	/// </summary>
+	internal static void RaiseSolutionLoadEnd(ImvsSdkDefine.IMVS_SOLUTION_LOAD_END_INFO info)
+	{
+		OnModuleSolutionLoadEndCallBack?.Invoke(info);
+	}
+
+	/// <summary>
 	/// 模块方案加载进度
 	/// </summary>
 	public static event ModuleSolutionLoadProcessCallBack OnModuleSolutionLoadProcessCallBack;

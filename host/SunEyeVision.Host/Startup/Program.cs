@@ -144,6 +144,8 @@ internal static class Program
 		try
 		{
 			SevPlatformClient client = new SevPlatformClient(host, port);
+			// 服务端 → 客户端观察通道：上报按原厂消息类型交给既有回调链（界面订阅者无需改动）。
+			client.Pushed += OnPlatformReport;
 			SevPlatformHostBackend.Current = new RemotePlatformBackend(client);
 			LogHelper.Info("平台后端：远程引擎 " + host + ":" + port);
 			return true;
@@ -157,6 +159,32 @@ internal static class Program
 				MessageBoxButton.OK,
 				MessageBoxImage.Error);
 			return false;
+		}
+	}
+
+	/// <summary>处理服务端上报：解码原厂结构体字节，转交平台回调链。</summary>
+	private static void OnPlatformReport(SunEyeVision.PlatformProtocol.PlatformResponse message)
+	{
+		try
+		{
+			if (message?.Response != "ReportPlatformInfo" || !message.Body.HasValue)
+			{
+				return;
+			}
+			System.Text.Json.JsonElement body = message.Body.Value;
+			uint infoType = body.TryGetProperty("infoType", out System.Text.Json.JsonElement type)
+				&& type.TryGetUInt32(out uint parsed) ? parsed : 0u;
+			byte[] payload = null;
+			if (body.TryGetProperty("data", out System.Text.Json.JsonElement data)
+				&& data.ValueKind == System.Text.Json.JsonValueKind.String)
+			{
+				payload = Convert.FromBase64String(data.GetString());
+			}
+			SevPlatformHostBackend.RaisePlatformInfo(infoType, payload);
+		}
+		catch (Exception ex)
+		{
+			LogHelper.Error("处理平台上报失败：" + ex.Message);
 		}
 	}
 

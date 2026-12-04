@@ -191,6 +191,83 @@ internal static class SevPlatformHost
 	/// 方案加载后重建流程注册表。原厂服务端在加载时自行维护流程管理器；
 	/// 本产品没有服务端，由对象图回填，保证重命名时能按原厂语义做重名校验。
 	/// </summary>
+	/// <summary>
+	/// 上报「方案加载结束」。原厂由服务端在加载完成后通过平台消息回调
+	/// <c>IMVS_SOLUTION_LOAD_END_INFO</c> 通知客户端；客户端 <c>SolutionManager.SyncLoadSolution</c>
+	/// 就靠它解除等待并做收尾（缺这条上报，加载线程会一直卡在 SyncWaitor 上，界面画布空着）。
+	/// 本产品在 <see cref="NativeMethods.IMVS_LoadSolution"/> 成功后统一上报一次。
+	/// </summary>
+	/// <summary>客户端注册的「平台消息回调」（原厂由 IMVS_RegisterOutputPlatformInfoCallBack 注册）。</summary>
+	private static delegateOutputCallBack _outputPlatformInfoCallBack;
+
+	/// <summary>
+	/// 保存注册的平台消息回调。原厂由原生 SDK 记住并以服务端消息回调它；
+	/// 本产品没有原生层，改由托管侧记住，服务端上报时经 <see cref="RaisePlatformInfo(uint, byte[])"/> 触发。
+	/// </summary>
+	internal static void RegisterOutputPlatformInfoCallBack(delegateOutputCallBack callback)
+	{
+		_outputPlatformInfoCallBack = callback;
+	}
+
+	/// <summary>
+	/// 触发一次平台消息（服务端 → 客户端唯一观察通道）。
+	/// 载荷按原厂结构体字节传递，由 <c>CSevObjectBase.delegateOutputCallBackFunc</c>
+	/// 按 <paramref name="infoType"/> 反序列化成对应结构再分发给既有订阅者。
+	/// </summary>
+	internal static void RaisePlatformInfo(uint infoType, byte[] payload)
+	{
+		delegateOutputCallBack callback = _outputPlatformInfoCallBack;
+		if (callback == null)
+		{
+			LogHelper.Error("平台消息无人接收（未注册回调）：infoType=" + infoType);
+			return;
+		}
+		IntPtr payloadPtr = IntPtr.Zero;
+		IntPtr shell = Marshal.AllocHGlobal(Marshal.SizeOf(typeof(ImvsSdkDefine.IMVS_OUTPUT_PLATFORM_INFO)));
+		try
+		{
+			if (payload != null && payload.Length > 0)
+			{
+				payloadPtr = Marshal.AllocHGlobal(payload.Length);
+				Marshal.Copy(payload, 0, payloadPtr, payload.Length);
+			}
+			ImvsSdkDefine.IMVS_OUTPUT_PLATFORM_INFO info = new ImvsSdkDefine.IMVS_OUTPUT_PLATFORM_INFO
+			{
+				nInfoType = infoType,
+				pData = payloadPtr,
+				nDataSize = (uint)(payload?.Length ?? 0),
+				nDataLen = (uint)(payload?.Length ?? 0),
+				nReserved = new uint[4]
+			};
+			Marshal.StructureToPtr(info, shell, false);
+			callback(shell, IntPtr.Zero);
+		}
+		catch (Exception ex)
+		{
+			LogHelper.Error("平台消息分发失败：infoType=" + infoType + " " + ex.Message);
+		}
+		finally
+		{
+			if (payloadPtr != IntPtr.Zero)
+			{
+				Marshal.FreeHGlobal(payloadPtr);
+			}
+			Marshal.FreeHGlobal(shell);
+		}
+	}
+
+	internal static void ReportSolutionLoadEnd(string path, uint status)
+	{
+		ImvsSdkDefine.IMVS_SOLUTION_LOAD_END_INFO info = new ImvsSdkDefine.IMVS_SOLUTION_LOAD_END_INFO
+		{
+			nClientType = 0u,
+			nStatus = status,
+			strSolPath = Fill(path ?? string.Empty, 780),
+			nReserved = new uint[4]
+		};
+		CSevObjectBase.RaiseSolutionLoadEnd(info);
+	}
+
 	internal static void RebuildProcessRegistry()
 	{
 		ISevPlatformHostBackend backend = SevPlatformHostBackend.Current;

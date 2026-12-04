@@ -1284,6 +1284,8 @@ public class SevSolution : SevModuleSet, ISevSolution, IChildren, IZoomIndex, IS
 		{
 			SevPlatformHostBackend.Current = new SevCorePlatformBackend();
 		}
+		// 服务端上报的对象注册事件 → 客户端建代理对象（远端模式下这是唯一的建图入口）。
+		SevPlatformReportApplier.Install();
 		_failReflashFlag = true;
 		_failFlagObject = new object();
 		SolObj = new object();
@@ -3049,6 +3051,8 @@ public class SevSolution : SevModuleSet, ISevSolution, IChildren, IZoomIndex, IS
 	/// 导入方案
 	/// </summary>
 	[Obsolete("CH: 弃用,推荐(Load(string path, string password = null)) | EN: Obsolete,recommend(Load(string path, string password = null))", false)]
+
+
 	public static void Import(string path, string password)
 	{
 		TempSevSolution.Init();
@@ -3073,6 +3077,8 @@ public class SevSolution : SevModuleSet, ISevSolution, IChildren, IZoomIndex, IS
 			throw ex2;
 		}
 	}
+
+
 
 	[Obsolete("CH: 弃用,推荐(Load(string path, string password = null))| EN: Obsolete,recommend(Load(string path, string password = null))", false)]
 	public static void Import(string path)

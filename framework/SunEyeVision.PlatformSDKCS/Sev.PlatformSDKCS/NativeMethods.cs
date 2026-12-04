@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Runtime.InteropServices;
 
 namespace SunEyeVision.PlatformSDKCS;
@@ -41,6 +41,8 @@ internal static class NativeMethods
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
 	public static int IMVS_RegisterOutputPlatformInfoCallBack(IntPtr handle, delegateOutputCallBack pOutputCallBack, IntPtr user)
 	{
+		// 原厂由原生 SDK 记住该回调，服务端上报时回调它；本产品没有原生层，改为托管侧记住。
+		SevPlatformHost.RegisterOutputPlatformInfoCallBack(pOutputCallBack);
 		return SevPlatformHost.Ok;
 	}
 

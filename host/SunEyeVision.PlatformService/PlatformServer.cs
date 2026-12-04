@@ -40,6 +40,9 @@ internal sealed class PlatformServer : IDisposable
 	/// <summary>写锁：应答与主动推送可能来自不同线程，必须串行写同一连接，否则帧交错。</summary>
 	private readonly object _writeLock = new object();
 
+	/// <summary>当前服务实例。命令处理器要主动上报（服务端 → 客户端）时经它广播。</summary>
+	internal static PlatformServer Current { get; private set; }
+
 	public PlatformServer(ServiceConfig config)
 	{
 		_config = config;
@@ -61,6 +64,7 @@ internal sealed class PlatformServer : IDisposable
 
 	public void Start()
 	{
+		Current = this;
 		_listener = new TcpListener(IPAddress.Parse(_config.ListenAddress), _config.ListenPort);
 		_listener.Start();
 		_running = true;
@@ -220,6 +224,25 @@ internal sealed class PlatformServer : IDisposable
 		}
 	}
 
+	/// <summary>
+	/// 向客户端上报一条平台消息（服务端 → 客户端的观察通道）。
+	/// infoType 用原厂 IMVS_OUTPUT_PLATFORM_INFO 的既有编号，载荷是该消息对应的原厂结构体原始字节；
+	/// 客户端按同一结构体反序列化后分发给既有订阅者，界面代码不需要改。
+	/// </summary>
+	public void ReportPlatformInfo(uint infoType, byte[] payload)
+	{
+		Broadcast(new PlatformResponse
+		{
+			Response = "ReportPlatformInfo",
+			CommandId = 0,
+			Body = JsonSerializer.SerializeToElement(new
+			{
+				infoType,
+				data = payload == null ? null : Convert.ToBase64String(payload)
+			})
+		});
+	}
+
 	/// <summary>分派：校验命令名与 nCmd 一致，未注册的命令明确返回不支持。</summary>
 	internal PlatformResponse Dispatch(PlatformRequest request)
 	{
@@ -277,6 +300,10 @@ internal sealed class PlatformServer : IDisposable
 
 	public void Dispose()
 	{
+		if (ReferenceEquals(Current, this))
+		{
+			Current = null;
+		}
 		_running = false;
 		try
 		{

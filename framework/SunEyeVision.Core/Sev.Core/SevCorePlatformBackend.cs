@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Runtime.InteropServices;
@@ -1209,6 +1209,8 @@ internal sealed class SevCorePlatformBackend : ISevPlatformHostBackend
 		{
 			// 方案路径/密码由宿主在加载回调里按原有流程写回，这里只重置修改标记。
 			SevSolution.ClearModified();
+			// 原厂由服务端在加载完成后上报 IMVS_SOLUTION_LOAD_END_INFO；进程内模式就在本进程上报。
+			SevPlatformHostBackend.NotifySolutionLoadEnd(path, 0u);
 		}
 		return flag;
 	}

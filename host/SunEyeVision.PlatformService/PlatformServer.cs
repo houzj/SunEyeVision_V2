@@ -204,6 +204,7 @@ internal sealed class PlatformServer : IDisposable
 		{
 			snapshot = _sessions.ToArray();
 		}
+		LogHelper.Info("[广播] " + (message as PlatformResponse)?.Response + " 连接数=" + snapshot.Length);
 		foreach (NetworkStream stream in snapshot)
 		{
 			try

@@ -167,6 +167,7 @@ internal static class Program
 	{
 		try
 		{
+			LogHelper.Info("[上报到达] " + (message?.Response ?? "<null>"));
 			if (message?.Response != "ReportPlatformInfo" || !message.Body.HasValue)
 			{
 				return;
@@ -180,10 +181,12 @@ internal static class Program
 			{
 				payload = Convert.FromBase64String(data.GetString());
 			}
-			// 线程边界：上报在 socket 读线程到达，对象图却挂在 WPF 绑定上。
-			// 原厂由分发线程统一切回 UI；这里照同一规矩，否则读线程改集合会与 UI 线程互锁（窗口未响应）。
+			// 线程边界（按原厂分工）：
+			//  - 加载结束（20）只置标志、解除等待，必须在本线程立即执行；
+			//    若也排到 UI 队列，UI 线程仍在等加载 → 互等（之前“卡在方案加载中”就是这个）。
+			//  - 其余消息会改对象图/绑定，必须切回 UI 线程，与原厂分发线程的规矩一致。
 			System.Windows.Threading.Dispatcher dispatcher = System.Windows.Application.Current?.Dispatcher;
-			if (dispatcher != null && !dispatcher.CheckAccess())
+			if (infoType != 20u && dispatcher != null && !dispatcher.CheckAccess())
 			{
 				dispatcher.BeginInvoke(new Action(() => SevPlatformHostBackend.RaisePlatformInfo(infoType, payload)));
 				return;

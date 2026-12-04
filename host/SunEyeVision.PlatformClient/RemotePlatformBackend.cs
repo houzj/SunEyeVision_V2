@@ -154,12 +154,23 @@ public sealed class RemotePlatformBackend : ISevPlatformHostBackend
 
 	public bool TryGetProcStopOnNg(uint processId, out uint stopAction)
 	{
-		throw new NotSupportedException("远程后端尚未实现：TryGetProcStopOnNg");
+		PlatformResponse response = _client.Send("GetProcRunParam", new { procedureId = processId });
+		stopAction = 0u;
+		if (response.Error != 0 || !response.Body.HasValue)
+		{
+			return false;
+		}
+		if (response.Body.Value.TryGetProperty("stopAction", out JsonElement value))
+		{
+			value.TryGetUInt32(out stopAction);
+		}
+		return true;
 	}
 
 	public bool TrySetProcStopOnNg(uint processId, uint stopAction)
 	{
-		throw new NotSupportedException("远程后端尚未实现：TrySetProcStopOnNg");
+		PlatformResponse response = _client.Send("SetProcRunParam", new { procedureId = processId, stopAction });
+		return response.Error == 0;
 	}
 
 	public IList<KeyValuePair<string, byte[]>> GetUiParams(uint objectId)
@@ -449,7 +460,23 @@ public sealed class RemotePlatformBackend : ISevPlatformHostBackend
 
 	public IList<KeyValuePair<uint, string>> GetProcesses()
 	{
-		throw new NotSupportedException("远程后端尚未实现：GetProcesses");
+		PlatformResponse response = _client.Send("GetProceduresInfo", new { });
+		List<KeyValuePair<uint, string>> list = new List<KeyValuePair<uint, string>>();
+		if (response.Error != 0 || !response.Body.HasValue
+			|| !response.Body.Value.TryGetProperty("items", out JsonElement items))
+		{
+			return list;
+		}
+		foreach (JsonElement item in items.EnumerateArray())
+		{
+			uint id = item.TryGetProperty("procedureId", out JsonElement idElement) && idElement.TryGetUInt32(out uint v) ? v : 0u;
+			string name = item.TryGetProperty("procedureName", out JsonElement nameElement) ? nameElement.GetString() : null;
+			if (id != 0u)
+			{
+				list.Add(new KeyValuePair<uint, string>(id, name ?? string.Empty));
+			}
+		}
+		return list;
 	}
 
 	public bool TryGetAutoSaveSolState(out uint state)
@@ -504,12 +531,29 @@ public sealed class RemotePlatformBackend : ISevPlatformHostBackend
 
 	public bool TryGetProcedureReentrant(out bool enable, out uint num)
 	{
-		throw new NotSupportedException("远程后端尚未实现：TryGetProcedureReentrant");
+		PlatformResponse response = _client.Send("GetProcedureReentrant", new { });
+		enable = false;
+		num = 0u;
+		if (response.Error != 0 || !response.Body.HasValue)
+		{
+			return false;
+		}
+		JsonElement body = response.Body.Value;
+		if (body.TryGetProperty("enable", out JsonElement e))
+		{
+			enable = e.ValueKind == JsonValueKind.True;
+		}
+		if (body.TryGetProperty("num", out JsonElement n))
+		{
+			n.TryGetUInt32(out num);
+		}
+		return true;
 	}
 
 	public bool TrySetProcedureReentrant(bool enable, uint num)
 	{
-		throw new NotSupportedException("远程后端尚未实现：TrySetProcedureReentrant");
+		PlatformResponse response = _client.Send("SetProcedureReentrant", new { enable, num });
+		return response.Error == 0;
 	}
 
 	public bool TryGetProcedureRunPolicy(out ImvsSdkDefine.IMVS_PROCEDURE_RUN_POLICY policy)

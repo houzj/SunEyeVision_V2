@@ -38,6 +38,10 @@ internal static partial class EngineCommands
 		server.Register("SaveSolution", SaveSolution);
 		server.Register("GetSolutionInfo", GetSolutionInfo);
 		server.Register("GetProceduresInfo", GetProceduresInfo);
+		server.Register("SetProcRunParam", SetProcRunParam);
+		server.Register("GetProcRunParam", GetProcRunParam);
+		server.Register("SetProcedureReentrant", SetProcedureReentrant);
+		server.Register("GetProcedureReentrant", GetProcedureReentrant);
 	}
 
 	/// <summary>批量建流程（原厂 AddProcedureList）。body{procedures:[{procedureName}]}。</summary>
@@ -390,6 +394,107 @@ internal static partial class EngineCommands
 		catch (Exception ex)
 		{
 			return Error(PlatformCommand.NotSupported, "设置间隔异常：" + ex.Message);
+		}
+	}
+
+	/// <summary>设置流程 NG 停止动作（原厂 SetProcRunParam）。body{procedureId, stopAction}。</summary>
+	private static PlatformResponse SetProcRunParam(PlatformRequest request)
+	{
+		uint procedureId = ReadUInt(request.Body, "procedureId");
+		if (procedureId == 0u)
+		{
+			return Error(PlatformCommand.ParamInvalid, "procedureId 不能为空");
+		}
+		uint stopAction = ReadUInt(request.Body, "stopAction");
+		try
+		{
+			EngineHost.Initialize();
+			if (!SevPlatformHostBackend.Current.TrySetProcStopOnNg(procedureId, stopAction))
+			{
+				return Error(PlatformCommand.NotSupported, "流程不存在：" + procedureId);
+			}
+			return new PlatformResponse
+			{
+				Body = JsonSerializer.SerializeToElement(new { procedureId, stopAction })
+			};
+		}
+		catch (Exception ex)
+		{
+			return Error(PlatformCommand.NotSupported, "设置 NG 动作异常：" + ex.Message);
+		}
+	}
+
+	/// <summary>读流程 NG 停止动作（原厂 GetProcRunParam）。body{procedureId}。</summary>
+	private static PlatformResponse GetProcRunParam(PlatformRequest request)
+	{
+		uint procedureId = ReadUInt(request.Body, "procedureId");
+		if (procedureId == 0u)
+		{
+			return Error(PlatformCommand.ParamInvalid, "procedureId 不能为空");
+		}
+		try
+		{
+			EngineHost.Initialize();
+			if (!SevPlatformHostBackend.Current.TryGetProcStopOnNg(procedureId, out uint stopAction))
+			{
+				return Error(PlatformCommand.NotSupported, "流程不存在：" + procedureId);
+			}
+			return new PlatformResponse
+			{
+				Body = JsonSerializer.SerializeToElement(new { procedureId, stopAction })
+			};
+		}
+		catch (Exception ex)
+		{
+			return Error(PlatformCommand.NotSupported, "读 NG 动作异常：" + ex.Message);
+		}
+	}
+
+	/// <summary>设置流程重入（原厂 SetProcedureReentrant）。body{enable, num}。</summary>
+	private static PlatformResponse SetProcedureReentrant(PlatformRequest request)
+	{
+		bool? enable = ReadBool(request.Body, "enable");
+		if (!enable.HasValue)
+		{
+			return Error(PlatformCommand.ParamInvalid, "enable 不能为空");
+		}
+		uint num = ReadUInt(request.Body, "num");
+		try
+		{
+			EngineHost.Initialize();
+			if (!SevPlatformHostBackend.Current.TrySetProcedureReentrant(enable.Value, num))
+			{
+				return Error(PlatformCommand.NotSupported, "设置重入失败");
+			}
+			return new PlatformResponse
+			{
+				Body = JsonSerializer.SerializeToElement(new { enable = enable.Value, num })
+			};
+		}
+		catch (Exception ex)
+		{
+			return Error(PlatformCommand.NotSupported, "设置重入异常：" + ex.Message);
+		}
+	}
+
+	/// <summary>读流程重入（原厂 GetProcedureReentrant）。</summary>
+	private static PlatformResponse GetProcedureReentrant(PlatformRequest request)
+	{
+		try
+		{
+			EngineHost.Initialize();
+			if (!SevPlatformHostBackend.Current.TryGetProcedureReentrant(out bool enable, out uint num))
+			{
+				return Error(PlatformCommand.NotSupported, "读取重入失败");
+			}
+			return new PlatformResponse
+			{
+				Body = JsonSerializer.SerializeToElement(new { enable, num })
+			};
+		}
+		catch (Exception ex)
+		{
+			return Error(PlatformCommand.NotSupported, "读重入异常：" + ex.Message);
 		}
 	}
 

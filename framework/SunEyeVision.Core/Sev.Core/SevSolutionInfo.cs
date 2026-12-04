@@ -27,7 +27,7 @@ public static class SevSolutionInfo
 		}
 		SevSolutionFileStore.Save(solution, path);
 		// 回填当前方案路径，供 GetSolutionInfo / GetSolutionPath 读取。
-		solution.SolutionPath = path;
+		solution.ModuleFilePath = path;
 	}
 
 	/// <summary>加载方案（原厂 LoadSolution 的服务端动作）。返回 false 表示容器不可读。</summary>
@@ -41,7 +41,7 @@ public static class SevSolutionInfo
 		bool loaded = SevSolutionFileStore.Load(solution, path);
 		if (loaded)
 		{
-			solution.SolutionPath = path;
+			solution.ModuleFilePath = path;
 		}
 		return loaded;
 	}

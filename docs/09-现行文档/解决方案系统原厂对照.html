@@ -190,6 +190,37 @@ code{background:#f2f2f2;padding:1px 4px;border-radius:3px;font-size:13px}
 <tr><td>1af5d23bd</td><td>工具 <code>AssemblyName=&lt;模块名&gt;Cs</code>；单参构造；<code>TryCreateModule</code>；保存 16/18 上报；HALCON 部署</td><td>L3/L1</td></tr>
 </table>
 
+<h2>4.5 方法体差异收口（逐项判定）</h2>
+<p class="note">
+口径：<code>python utilities/compare_method_bodies.py --layer core|sdk --threshold …</code> 的剩余低相似度项逐条判定。
+命名差异（Vm/VM/IVm/CVm/Hik → Sev/SunEyeVision/CSev）已在脚本里归一化，不计入差异；下表都是归一化之后剩下的项。
+</p>
+<table>
+<tr><th>层</th><th>方法</th><th>相似度</th><th>判定</th><th>说明</th></tr>
+<tr><td>Core</td><td><code>GetSevException</code></td><td>0.17</td><td class="warn">有意适配</td><td>报错优先：保留原异常，不包装成新异常</td></tr>
+<tr><td>Core</td><td><code>TempSevSolution.Init</code></td><td>0.17</td><td class="warn">有意适配</td><td>原厂由原生服务端做的加密狗上报，这里补在托管侧</td></tr>
+<tr><td>Core</td><td><code>SevModule.Import</code></td><td>0.39</td><td class="warn">有意适配</td><td>单进程：导入已在对象图里就地建好节点，复用而非另建（否则同 ID 双实例、参数丢失）</td></tr>
+<tr><td>Core</td><td><code>SevModuleSet.ResetLazyBuilder</code></td><td>0.78</td><td class="ok">一致</td><td>此前含一条定位日志，已移除，恢复逐行一致</td></tr>
+<tr><td>Core</td><td><code>SevSolution.Export</code></td><td>0.80</td><td class="warn">有意适配</td><td>保存成功后清修改标记（原厂由服务端持有脏标记并清零）</td></tr>
+<tr><td>Core</td><td><code>SevSolution.Import</code></td><td>0.82</td><td class="warn">有意适配</td><td>宿主走非阻塞加载（自旋等上报会与 UI 线程互等）；SDK 模式仍用 <code>SyncLoadSolution</code></td></tr>
+<tr><td>Core</td><td><code>internalImportIndependentGroup</code></td><td>0.83</td><td class="warn">有意适配</td><td>独立组导入复用服务端已建组，避免同 ID 两个实例</td></tr>
+<tr><td>Core</td><td><code>SevModuleSet.CreateModuleToolRe</code></td><td>0.83</td><td class="warn">有意适配</td><td>流程容器不依赖原厂 <code>ProcedureModule</code> 包，由 Core 的 <code>SevProcedure</code> 承载</td></tr>
+<tr><td>Core</td><td><code>SevModule.Init</code></td><td>0.83</td><td class="warn">有意适配</td><td>先登记再初始化（初始化会回查自身），并补 <code>OnModuleCreated</code> 钩子</td></tr>
+<tr><td>SDK</td><td><code>AssemblyResolveHelper.GetRegistrykeyPath</code></td><td>缺少</td><td class="warn">有意适配</td><td>本产品不读原厂注册表，程序集按模块包目录解析</td></tr>
+<tr><td>SDK</td><td><code>CollectionManager.OpenExportDialog</code></td><td>0.08</td><td class="bad">未实现（带复选框重载）</td><td>简单重载用 WinForms 保存对话框（SDK 层不引 WPF）；带「导出模块文件」复选框的重载明确抛 <code>NotImplementedException</code>，未冒充成功</td></tr>
+<tr><td>SDK</td><td><code>IMVS_GetBindGlobalVarParam</code></td><td>0.71</td><td class="warn">有意适配</td><td>嵌入定长数组为 null 时先补齐再封送（否则 <code>StructureToPtr</code> 抛异常）</td></tr>
+<tr><td>SDK</td><td><code>ServerSDKManager</code>/<code>ImageBaseData_V2</code>/<code>CVmObjectBase_OnReportDataToVM</code></td><td>0.92–0.95</td><td class="ok">一致</td><td>事件装配与实现相同，差异为事件源类型改名</td></tr>
+</table>
+
+<h2>4.6 模块包声明差异（工具箱建节点报错的真因）</h2>
+<p class="note">
+我们的三个模块包 <code>ToolItemInfo.xml</code> 多写了 <code>&lt;customInstanceFullName&gt;</code>；
+该字段会让工具箱走「两参构造」路径（<code>CreateInstance(name, new object[]{param, Name})</code>），
+而模块只有单参构造 → 「Constructor on type … not found」。
+原厂 <code>Module(sp)\x64\Collection\ImageSourceModule\ToolItemInfo.xml</code> 只有 name/priority/displayType/toolTip/helpUrl，没有该字段。
+已从 <code>modules/Collection/ImageSource</code>、<code>modules/ImageProcessing/ImageBinarization</code>、<code>modules/Location/ContourMatch</code> 三处删除。
+</p>
+
 <h2>5 验证方式（不靠人工逐点试）</h2>
 <ol>
 <li><b>方法体对照</b>：<code>python utilities/compare_method_bodies.py --layer core|sdk --threshold 0.85 --diff</code>

@@ -34,6 +34,8 @@ def strip_comments(text):
 
 
 def rename_tokens(text):
+    text = re.sub(r'\bCVm(\w+)', r'CSev\1', text)   # CVmObjectBase -> CSevObjectBase 等宿主基类
+    text = re.sub(r'\bIVm(\w+)', r'ISev\1', text)   # IVmModule -> ISevModule 等接口名
     text = re.sub(r'\bVm(\w+)', r'Sev\1', text)
     text = re.sub(r'\bvm(\w+)', r'sev\1', text)   # local var/param rename vmXxx -> sevXxx
     text = re.sub(r'\bVM\.', 'SunEyeVision.', text)

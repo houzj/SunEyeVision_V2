@@ -86,7 +86,24 @@ public class ActivatorWrap
 		}
 		// 不再 catch 后 throw ex.InnerException：InnerException 可能为 null（等于 throw null → NRE），
 		// 且 throw ex 会丢失原始堆栈；模块构造函数里的真实异常必须原样上抛。
-		return type.Assembly.CreateInstance(type.FullName, ignoreCase: true, BindingFlags.Default, null, args, null, null);
+		try
+		{
+			return type.Assembly.CreateInstance(type.FullName, ignoreCase: true, BindingFlags.Default, null, args, null, null);
+		}
+		catch (MissingMethodException ex)
+		{
+			// 原始消息只说"没找到构造函数"，不含实际签名，无法判断是构造签名不符还是程序集是旧版。
+			// 这里把可用构造与实参类型一起带上。
+			System.Text.StringBuilder ctors = new System.Text.StringBuilder();
+			foreach (ConstructorInfo ctor in type.GetConstructors(BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic))
+			{
+				ctors.Append(ctor.ToString()).Append(" | ");
+			}
+			string argTypes = args == null ? "null"
+				: string.Join(",", Array.ConvertAll(args, a => a == null ? "<null>" : a.GetType().FullName));
+			throw new MissingMethodException(
+				$"构造函数不匹配：{type.FullName}；实参({args?.Length ?? 0})={argTypes}；可用构造：{ctors}", ex);
+		}
 	}
 
 	public static Assembly GetAssemblyByFile(string asmFile)

@@ -284,7 +284,6 @@ public abstract class SevModuleSet : SevModule, ISevModuleSet, ISevFrameBase, IP
 	{
 		_Modules = new SevModuleCollection<SevModule>();
 		modules_IsLoaded = false;
-		SunEyeVision.Log.LogHelper.Info($"[加载还原] ResetLazyBuilder type={GetType().Name} id={ID}");
 		OnPropertyChanged("Modules");
 		OnPropertyChanged("Children");
 		isLazyVarModule = false;

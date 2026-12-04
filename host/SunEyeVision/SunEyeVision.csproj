@@ -14,6 +14,10 @@
     软件授权到期提醒线程。
   -->
   <PropertyGroup>
+    <!-- 可执行应用：输出到 artifacts/<配置>/，形成「一个应用一个目录」的发布形态 -->
+    <OutDir>$(V2ArtifactsRoot)$(MSBuildProjectName)\</OutDir>
+
+
     <OutputType>WinExe</OutputType>
     <TargetFramework>net10.0-windows</TargetFramework>
     <UseWPF>true</UseWPF>
@@ -215,7 +219,7 @@
     工具/流程包目录：Modules 是部署单位（对应原厂 Module(sp)\x64），
     当前先迁入内置的 Global/ProcedureModule（声明与图标），后续工具包按分类放入。
     -->
-    <None Include="..\..\modules\**\*" Link="Modules\%(RecursiveDir)%(Filename)%(Extension)">
+    <None Include="..\..\modules\**\*" Link="Module(sp)\x64\%(RecursiveDir)%(Filename)%(Extension)">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
       <!-- 发布包（安装目录）必须带模块声明与图标：原厂 Applications\Module(sp)d 随安装包整体发布，
            工具箱与加载器都从发布根找，不能只留在构建输出目录。 -->

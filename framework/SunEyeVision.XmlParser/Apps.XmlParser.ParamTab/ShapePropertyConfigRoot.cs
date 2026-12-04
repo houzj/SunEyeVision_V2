@@ -18,7 +18,7 @@ public class ShapePropertyConfigRoot : BaseNode
 		lock (syncObj)
 		{
 			instance = new ShapePropertyConfigRoot();
-			instance.loadXml(CurrentPathHelper.Instance.GetCurrentPath() + "\\Modules\\ShapePropertyConfig.xml");
+			instance.loadXml(CurrentPathHelper.Instance.GetCurrentPath() + "\\Module(sp)\\x64\\ShapePropertyConfig.xml");
 		}
 		return instance;
 	}

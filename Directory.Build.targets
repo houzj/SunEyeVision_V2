@@ -11,7 +11,7 @@
   -->
   <Target Name="RemoveWpfTempDirs" AfterTargets="Build" Condition="'$(DesignTimeBuild)'!='true'">
     <ItemGroup>
-      <_SevWpfTempDir Include="$(V2ArtifactsRoot)$(MSBuildProjectName)_*_wpftmp" />
+      <_SevWpfTempDir Include="$(OutDir)..\$(MSBuildProjectName)_*_wpftmp" />
     </ItemGroup>
     <RemoveDir Directories="@(_SevWpfTempDir)" ContinueOnError="true" />
   </Target>

@@ -502,6 +502,7 @@ public class ProjectManager : NotifyPropertyChangedBase
 
 	internal bool LoadSolution(string filename = null, bool isGuid = false, string solPassWord = null, string initialDirectory = null, bool isRemoteMode = false, bool isFromAppStart = false, bool isFromAppArgs = false, bool isShowSaveNotice = true)
 	{
+		LogHelper.Info($"[打开方案] 入口 path={filename} fromAppStart={isFromAppStart}");
 		//IL_0109: Unknown result type (might be due to invalid IL or missing references)
 		//IL_010e: Unknown result type (might be due to invalid IL or missing references)
 		//IL_011a: Unknown result type (might be due to invalid IL or missing references)

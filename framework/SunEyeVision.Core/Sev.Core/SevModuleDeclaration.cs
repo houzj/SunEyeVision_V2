@@ -152,7 +152,7 @@ internal static class SevModuleDeclaration
 					return _groupDefaults;
 				}
 				_groupDefaults = new Dictionary<string, string>(StringComparer.Ordinal);
-				string path = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Modules", "Group.xml");
+				string path = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Module(sp)", "x64", "Group.xml");
 				if (File.Exists(path))
 				{
 					CollectDeclaredDefaults(XDocument.Load(path).Root, _groupDefaults);

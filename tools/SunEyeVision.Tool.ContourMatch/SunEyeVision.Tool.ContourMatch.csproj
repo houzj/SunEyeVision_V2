@@ -14,7 +14,7 @@
     <Nullable>disable</Nullable>
     <ImplicitUsings>disable</ImplicitUsings>
     <!-- 跟随仓库统一输出规则 artifacts\$(Configuration)\：Debug/Release 各自独立，不互相污染 -->
-    <PackageDir>$(V2ArtifactsRoot)SunEyeVision\Modules\Location\ContourMatch\</PackageDir>
+<PackageDir>$(V2ArtifactsRoot)SunEyeVision\Module(sp)\x64\Location\ContourMatch\</PackageDir>
   </PropertyGroup>
 
   <ItemGroup>

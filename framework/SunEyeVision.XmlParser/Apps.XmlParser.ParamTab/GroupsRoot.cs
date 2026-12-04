@@ -33,7 +33,7 @@ public class GroupsRoot : BaseNode
 	private GroupsRoot()
 	{
 		BaseNode.defaultNameSpace = "SunEyeVision.XmlParser.ParamTab";
-		defaultFileName = CurrentPathHelper.Instance.GetCurrentPath() + "\\Modules\\Group.xml";
+		defaultFileName = CurrentPathHelper.Instance.GetCurrentPath() + "\\Module(sp)\\x64\\Group.xml";
 		try
 		{
 			loadXml();

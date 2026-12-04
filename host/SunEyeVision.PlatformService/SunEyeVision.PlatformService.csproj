@@ -1,6 +1,10 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
+    <!-- 可执行应用：输出到 artifacts/<配置>/，形成「一个应用一个目录」的发布形态 -->
+    <OutDir>$(V2ArtifactsRoot)$(MSBuildProjectName)\</OutDir>
+
+
     <OutputType>WinExe</OutputType>
     <TargetFramework>net10.0-windows</TargetFramework>
     <UseWPF>true</UseWPF>
@@ -70,7 +74,7 @@
   源不存在时跳过（独立构建早于宿主构建的情况），运行期由部署步骤保证。
   -->
   <PropertyGroup>
-    <HostDeployModules>$(V2ArtifactsRoot)SunEyeVision\Modules</HostDeployModules>
+    <HostDeployModules>$(V2ArtifactsRoot)SunEyeVision\Module(sp)\x64</HostDeployModules>
   </PropertyGroup>
 
   <Target Name="CopyToolModulesToModuleSp" AfterTargets="Build" Condition="Exists('$(HostDeployModules)')">

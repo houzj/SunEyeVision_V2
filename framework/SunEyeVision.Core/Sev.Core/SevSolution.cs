@@ -3480,10 +3480,21 @@ public class SevSolution : SevModuleSet, ISevSolution, IChildren, IZoomIndex, IS
 		Type type = ResolveType(typeFullName);
 		if (type == null)
 		{
+			// 模块包没被加载过（例如按类型全名直接建模块，未走 CreateModuleToolRe）。
+			// 按原厂发布契约用模块名（= 目录名）加载 <模块名>Cs.dll，再解析一次。
+			string moduleName = SunEyeVision.PlatformSDKCS.StringUtil.UTF8GetString(info.strModuleName);
+			if (!string.IsNullOrEmpty(moduleName))
+			{
+				LoadModuleDLL(moduleName);
+				type = ResolveType(typeFullName);
+			}
+		}
+		if (type == null)
+		{
 			throw new TypeLoadException("找不到工具类型：" + typeFullName);
 		}
-		// 工具模块构造函数是 (object param, string typeName = null)：反射按 1 参绑定不会自动补可选参数，
-		// 直接按 2 参构造；只提供 1 参构造的类型再退回 1 参。
+		// 工具模块按原厂契约是单参构造 (object proInfo)；此处仍先试 2 参再退回 1 参，
+		// 兼容尚未改成单参的旧工具包，不静默降级成基类空壳。
 		object instance;
 		try
 		{

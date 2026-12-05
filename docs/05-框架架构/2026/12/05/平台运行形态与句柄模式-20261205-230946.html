@@ -296,13 +296,18 @@ code{background:#f4f4f4;padding:1px 4px;border-radius:3px;font-size:13px}
 <ul>
 <li>分隔符<b>按命令而异</b>：<code>-</code>（1001/1002/1038/1046…）、<code>\t</code>（1071/1085/1086/1129…）、
 <code>*</code>（1045/1089/1093/1100…），必须逐命令按其格式串解析。</li>
-<li>同一命令码有<b>多形态</b>：<code>1016</code> 既是 <code>SM_SetParamValue</code>（<code>"%d-%u-Set*%s*%s"</code>）
-又是 <code>SM_SetParamList</code>（<code>"%d-%u-SetParamList*%s"</code>），
-靠载荷里 <code>Set</code> / <code>SetParamList</code> 这个 token 区分；
-<code>1070</code> 的 Int/Float/String 三形态共用 <code>"%d-%u-%s"</code>。</li>
+<li>同一命令码有<b>多形态</b>，且是真实的：<code>1016</code> 是带 token 的通用数据下发命令——
+<code>Set*</code>（<code>SM_SetParamValue</code>）、<code>SetParamList*</code>（<code>SM_SetParamList</code>）、
+<code>SetModuleInputData*</code>（<code>SM_SetInputImage/Pointset/Bytes</code>）；
+<code>1070</code> 是各输入类型的<b>准备</b>命令（<code>"%d-%u-%s"</code>）。
+<code>SM_SetInputImage</code> 一次调用会<b>先发 1070 再发 1016</b>
+（<code>05950_1806a0970:238</code> 与 <code>:264</code>），即两阶段投递，与「大块/共享内存」路径吻合。</li>
 <li><code>SM_SetParamList</code> 用 <code>2MB</code> 缓冲（<code>_DstBuf,0x200000</code>），
 对应分派器里「载荷 ≥ <code>0x200000</code> 走大块路径」的分支。</li>
 </ul>
+<p>当前表规模：<b>47 行 / 38 个命令码</b>（分派器共 162 个 case）。
+剩余命令的发送侧不走 <code>_snprintf_s</code>（用 <code>std::string</code> 拼接或其它 helper），
+需要按 SDK 入口逐个正向追踪，见任务 C5b。</p>
 <div class="note">
 <p>据此改变策略：<b>不再按 162 个 case 逐个倒推</b>，改为按「某个 SDK 入口需要什么」正向追踪——
 从客户端 <code>IMVS_Xxx</code> 的实现追到它发出的命令码与字段，一次只解一条所需的链。

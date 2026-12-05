@@ -1,4 +1,7 @@
 command	method	format	evidence
+1016	SM_SetInputBytes	%d-%u-SetModuleInputData*%s*%u*	05952_1806a2060_FUN_1806a2060.c:291
+1016	SM_SetInputImage	%d-%u-SetModuleInputData*%s*%u*	05950_1806a0970_FUN_1806a0970.c:264
+1016	SM_SetInputPointset	%d-%u-SetModuleInputData*%s*%u*	05951_1806a14a0_FUN_1806a14a0.c:291
 1016	SM_SetParamList	%d-%u-SetParamList*%s	05812_180668ab0_FUN_180668ab0.c:69
 1016	SM_SetParamValue	%d-%u-Set*%s*%s	05809_180667770_FUN_180667770.c:54
 1038	SM_EnableModule	%d-%u-%u-%u	05858_180677ee0_FUN_180677ee0.c:44
@@ -9,8 +12,11 @@ command	method	format	evidence
 1047	SM_BindGlobalVarParam	%d-%u-%s	05919_180695950_FUN_180695950.c:97
 1048	SM_UnBindGlobalVarParam	%d-%u-%s	05920_180695ca0_FUN_180695ca0.c:97
 1049	SM_SetDefaultParamList	%d-%u	06014_1806b7a30_FUN_1806b7a30.c:32
+1070	SM_SetInputBytes	%d-%u-%s	05952_1806a2060_FUN_1806a2060.c:265
 1070	SM_SetInputFloat	%d-%u-%s	05948_1806a02b0_FUN_1806a02b0.c:80
+1070	SM_SetInputImage	%d-%u-%s	05950_1806a0970_FUN_1806a0970.c:238
 1070	SM_SetInputInt	%d-%u-%s	05947_18069ff50_FUN_18069ff50.c:80
+1070	SM_SetInputPointset	%d-%u-%s	05951_1806a14a0_FUN_1806a14a0.c:265
 1070	SM_SetInputString	%d-%u-%s	05949_1806a0610_FUN_1806a0610.c:80
 1071	SM_DeleteUIParamValue	%d-%u\t%s\t%u	05953_1806a2c20_FUN_1806a2c20.c:51
 1072	SM_ReleaseServerShareMemory	%d-%d	05954_1806a2e80_FUN_1806a2e80.c:32
@@ -19,7 +25,9 @@ command	method	format	evidence
 1085	SM_SaveSolution	%d-%d\t%s\t%s\t%s\t%d	05805_180665c60_FUN_180665c60.c:242
 1086	SM_LoadSolution	%d-%d\t%s\t%s\t%s\t%d	05808_180666cb0_FUN_180666cb0.c:415
 1089	SendSaveCompressEndCmd	%d-%s*%s*%s*%s	05914_180694700_FUN_180694700.c:69
+1091	SM_ExportGroupModule	%d-%u\t%u\t%d\t%s\t%s\t%s\t%d	06018_1806b84c0_FUN_1806b84c0.c:208
 1093	SendExportGroupCompressEndCmd	%d-%d*%s*%s*%s	05912_180694360_FUN_180694360.c:47
+1095	SM_ExportProcess	%d-%u\t%d\t%s\t%s\t%s\t%d	05927_180697690_FUN_180697690.c:129
 1100	DeleteCustomOutputSubscribeInfo	%d-%u*%s	05997_1806af880_FUN_1806af880.c:44
 1101	SM_ClearCustomOutputInfo	%d-%u	05867_180679820_FUN_180679820.c:31
 1110	SM_SetProcedureIO	%d-%u-%s	05918_180695600_FUN_180695600.c:97
@@ -28,6 +36,7 @@ command	method	format	evidence
 1114	SendReleaseExportProcessEndCmd	%d-%d	05913_180694580_FUN_180694580.c:32
 1116	SM_SetModuleParamBinding	%d-%u-%s	05976_1806ab0b0_FUN_1806ab0b0.c:127
 1117	SM_DelModuleParamBinding	%d-%u-%s	05977_1806ab500_FUN_1806ab500.c:97
+1123	SM_QueryModuleRunningState	%d-%u-%s	05942_18069d920_FUN_18069d920.c:116
 1129	SM_AddDynamicParam	%d-%u\t%s	05983_1806ace80_FUN_1806ace80.c:53
 1130	SM_ModifyDynamicParam	%d-%u\t%s\t%s	05984_1806ad090_FUN_1806ad090.c:55
 1131	SM_DeleteDynamicParam	%d-%u\t%s	05985_1806ad2f0_FUN_1806ad2f0.c:53

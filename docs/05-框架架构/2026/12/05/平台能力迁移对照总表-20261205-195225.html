@@ -20,7 +20,7 @@ code{background:#f3f4f6;padding:1px 4px;border-radius:3px;font-size:12px}
 .legend{font-size:12px;color:#4b5563;margin:6px 0 0}
 </style></head><body>
 <h1>平台能力迁移对照总表</h1>
-<p>生成时间：2026-12-05 23:03:07　口径：与 VisionMaster 4.4.0 原厂实现逐项对照；原厂证据标注到「伪代码文件:行号」或「托管反编译文件:行号」。</p>
+<p>生成时间：2026-12-05 23:12:55　口径：与 VisionMaster 4.4.0 原厂实现逐项对照；原厂证据标注到「伪代码文件:行号」或「托管反编译文件:行号」。</p>
 <h2>缺口看板（先看这里）</h2>
 <div class="cards">
 <div class="card total"><div class="num">227</div><div class="lab">SDK 入口总数（重载合并）</div></div>
@@ -69,9 +69,9 @@ code{background:#f3f4f6;padding:1px 4px;border-radius:3px;font-size:12px}
 <tr><td><code>PlatformManager.dll</code></td><td>6222</td><td>SevCorePlatformBackend + 各 Manager</td><td>0 个函数体迁移；命令分发（02119 的 162 个 case）以直接方法调用等价实现，未逐命令对照</td><td class="bad">严重不足</td></tr>
 <tr><td><code>iMVS-6000PlatformSDK.dll</code></td><td>30083（227 个导出入口）</td><td>PlatformSDKCS/NativeMethods + SevPlatformHost + backend</td><td>全部改为托管 seam</td><td class="warn">209 实现 / 0 本次缺口 / 9 挂起 / 4 不实现 / 5 语义等价</td></tr>
 <tr><td><code>ImageSourceModule.dll</code></td><td>1049</td><td>tools/SunEyeVision.Tool.ImageSource</td><td>算法用 HALCON 对标，参数与执行走本方工具框架</td><td class="warn">部分</td></tr>
-<tr><td><code>SMQComm.dll</code></td><td>919</td><td>—</td><td>消息队列通信：单进程形态不需要（README 已列为本链路之外）</td><td class="ok">不迁移</td></tr>
-<tr><td><code>scommunication.dll</code></td><td>524</td><td>—</td><td>通信辅助：同上</td><td class="ok">不迁移</td></tr>
-<tr><td><code>ModuleProxy.dll</code></td><td>8157</td><td>—</td><td>远程模块代理：单进程形态不需要，README 已登记</td><td class="ok">不迁移</td></tr>
+<tr><td><code>SMQComm.dll</code></td><td>919</td><td>—</td><td>服务端模式（nHandleType 1/2/3）的跨进程消息队列底层，按 C4 迁移（nanomsg + TCP 形态）</td><td class="warn">待迁</td></tr>
+<tr><td><code>scommunication.dll</code></td><td>524</td><td>—</td><td>通信辅助：nanomsg / HKR MQ / PCIe 三种传输封装，同上</td><td class="warn">待迁</td></tr>
+<tr><td><code>ModuleProxy.dll</code></td><td>8157</td><td>—</td><td>服务端模式下的远程模块代理，按 C3/C5 迁移</td><td class="warn">待迁</td></tr>
 </table>
 <p class="warn">判定依据：原函数体是否在仓库里被逐行对照后迁移；「等价重写」指行为自测通过但实现是另一方设计，遇到原厂隐含约定（如结果回灌的 SetValue 单入口）就会暴露偏差。</p>
 <h2>二、平台程序集清单（按实现形态：托管可直接迁移 / 原生需 C# 化）</h2>
@@ -106,9 +106,9 @@ code{background:#f3f4f6;padding:1px 4px;border-radius:3px;font-size:12px}
 <tr><td><code>ModuleFrame.dll</code></td><td>2864KB</td><td>11033</td><td>仅 <code>CModuleRstCache</code> 11 + <code>CModuleRstDispatcher</code> 12 方法按函数体迁移，其余等价重写</td><td>模块基类、参数写入、保存/加载（01112/01108）逐函数对照、共享内存协议</td></tr>
 <tr><td><code>PlatformManager.dll</code></td><td>9046KB</td><td>6222</td><td>0 个函数体迁移；命令分发（02119 的 162 个 case）以直接方法调用等价实现</td><td>162 case 命令分发、模块表维护逐项对照</td></tr>
 <tr><td><code>iMVS-6000PlatformSDK.dll</code></td><td>13108KB</td><td>30083（228 个导出入口）</td><td>全部改为托管 seam，入口层已可控</td><td>入口背后的逐函数语义（见顶部本次缺口清单）</td></tr>
-<tr><td><code>ModuleProxy.dll</code></td><td>2355KB</td><td>8157</td><td>不迁</td><td>远程模块代理形态，单进程不需要</td></tr>
-<tr><td><code>SMQComm.dll</code></td><td>396KB</td><td>919</td><td>不迁</td><td>消息队列通信，单进程不需要</td></tr>
-<tr><td><code>scommunication.dll</code></td><td>116KB</td><td>524</td><td>不迁</td><td>通信辅助，同上</td></tr>
+<tr><td><code>ModuleProxy.dll</code></td><td>2355KB</td><td>8157</td><td>待迁</td><td>服务端模式下的远程模块代理（C3/C5）</td></tr>
+<tr><td><code>SMQComm.dll</code></td><td>396KB</td><td>919</td><td>待迁</td><td>跨进程消息队列底层（C4）</td></tr>
+<tr><td><code>scommunication.dll</code></td><td>116KB</td><td>524</td><td>待迁</td><td>nanomsg / HKR MQ / PCIe 传输封装（C4）</td></tr>
 </table>
 <p><code>Module(sp)</code> 下另有 <b>211 个原生算法 DLL</b>（各工具的算核）。它们不属平台 C# 化，按工具迁移线处理：算法用 HALCON 对标适配，参数/端口/界面按原厂声明迁移。</p>
 <h3>3. C 类：不接入（有依据）</h3>
@@ -463,7 +463,7 @@ code{background:#f3f4f6;padding:1px 4px;border-radius:3px;font-size:12px}
 
 <h2>七、方法与边界</h2>
 <table><tr><th>类别</th><th>处理</th></tr>
-<tr><td>单进程架构下不需要</td><td>SMQComm / scommunication / ModuleProxy / GateWayServer：写「不迁移依据」，不再实现</td></tr>
+<tr><td>服务端模式需要（原判有误已更正）</td><td>SMQComm / scommunication / ModuleProxy：不是「单进程不需要」，而是 nHandleType 1/2/3 服务端模式的跨进程通信与远程模块代理，按 C1-C7 迁移；GateWayServer 仍属形态外</td></tr>
 <tr><td>引擎已有能力、入口未接</td><td>补 SDK 入口 → backend → 引擎，逐项核对，不留空实现</td></tr>
 <tr><td>引擎无能力</td><td>先取原厂函数体 → 逐行对照 → 迁移，禁止先写等价实现</td></tr>
 <tr><td>禁止</td><td>空实现返回成功、填零结构、注释写「本产品无此能力」却不登记——本次问题被掩盖的直接原因</td></tr>

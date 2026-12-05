@@ -18,6 +18,11 @@
 | `PublicFile/x64/SMQComm.dll` | 消息队列通信（原生） | `7ab516a1…d361` | `SMQComm/` | 919 函数 |
 | `PublicFile/x64/scommunication.dll` | 通信辅助（原生） | `d28a9901…e6cf` | `scommunication/` | 524 选中 / 448 有函数体 |
 
+> 2026-12-05 更正：这两项此前登记为「单进程形态不需要」，与事实不符。原厂服务端形态由
+> `IMVS_CREATE_HANDLE` 的 `nHandleType` 选择（1 自起监听 / 2 连远端 / 3 Winsock+SM_Init），
+> 跨进程传输底层就是 `scommunication.dll` 里的 nanomsg / HKR MQ / PCIe 队列（地址形态 `tcp://ip:port`），
+> 因此服务端模式必须迁移，见任务 C1–C7 与 `docs/05-框架架构/2026/12/05/平台运行形态与句柄模式-20261205-230946.html`。
+
 托管层（平台 SDK、Core、WPF 控件、XmlParser）既有反编译在
 `legacy/docs/07-工具逆向/decompiled/Managed/`，本链路用到的是
 `VM.Core.Project`、`VM.PlatformSDKCS.Project`、`VMControls.WPF`、`Apps.XmlParser.Project`，均已存在。
@@ -27,7 +32,7 @@
 | 目标 | 全量位置 | 说明 |
 |---|---|---|
 | `iMVS-6000PlatformSDK.dll` | `.testdata/rea/imvs6000-pseudocode/`（30083 个 .c + `functions.tsv`） | 体积大、文件多，整目录不入库；仓库内保留索引与链路关键接口 19 个，缺哪个函数可按 `functions.tsv` 的地址回该目录取 |
-| `ModuleProxy.dll` | `.testdata/rea/moduleproxy-pseudocode/`（8157 函数） | 远程模块代理形态，本产品为单进程，不在本链路；需要时再迁入 |
+| `ModuleProxy.dll` | `.testdata/rea/moduleproxy-pseudocode/`（8157 函数） | 远程模块代理；本地模式不在链路，服务端模式按 C3/C5 迁入 |
 
 `.testdata/` 受 `.gitignore` 保护，若被清理可按本文的「复现」重建。
 

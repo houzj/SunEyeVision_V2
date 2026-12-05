@@ -336,6 +336,37 @@ code{background:#f4f4f4;padding:1px 4px;border-radius:3px;font-size:13px}
 客户端还需要从服务端拿到完整对象图（模块、连线、订阅表），那是比命令本身大得多的一条链。</p>
 </div>
 
+<h2>剩余 6 个 SDK 缺口的取证状态（2026-12-05）</h2>
+<table>
+<tr><th>入口</th><th>已取到的证据</th><th>卡在哪</th></tr>
+<tr><td><code>IMVS_SetProcRelatedWithGlobal</code></td>
+<td>命令 <b>1111</b>，格式 <code>"%d-%d\t%s"</code>（<code>05971_1806a98f0:105</code>）：命令码、一个整数、一个字符串</td>
+<td>整数是流程 ID 还是变量 ID、字符串是变量名还是路径，发送侧看不出</td></tr>
+<tr><td><code>IMVS_DeleteProcRelated</code></td>
+<td>命令 <b>1112</b>，格式 <code>"%d-%d\t%d"</code>（<code>05972_1806a9cd0:32</code>）：命令码 + 两个整数</td>
+<td>两个整数分别是哪两个标识未定</td></tr>
+<tr><td><code>IMVS_GetProcRelatedInfo</code></td><td>查询型，带出参结构；未定位其查询命令</td>
+<td>同属流程关联，需与上面两项一起定模型</td></tr>
+<tr><td><code>IMVS_RegisterResultCallBack4Object</code></td>
+<td>签名 <code>(handle, callback, user)</code>，进 <code>FUN_1806777e0(obj, callback, user)</code>（<code>05536_180652a60:42</code>）；
+普通注册 <code>IMVS_PF_RegisterResultCallBack</code> 进的是 <b>另一个</b>函数 <code>FUN_18061bd80(obj, callback, user, <b>0</b>)</code>（<code>05254_1806424b0:36</code>）</td>
+<td>两条注册路径确实不同，差异在 <code>FUN_1806777e0</code> 内部；未读该函数前不能按「等价于普通注册」处理</td></tr>
+<tr><td><code>IMVS_ExportMultiProcess</code><br><code>IMVS_ImportMultiProcess</code></td>
+<td>多流程批量导入导出，属方案批次能力</td><td>依赖批次容器格式（B4/B3 范围）</td></tr>
+</table>
+<div class="note">
+<p>两条取证通道已试过并受限：</p>
+<ul>
+<li>1111/1112 的服务端 <code>case</code> 落到通用分派 <code>1805a8000</code>，拿不到逐命令的字段解析；</li>
+<li>想从原厂托管程序集 <code>iMVS-6000PlatformSDKCS.dll</code> 反射读参数名，
+被沙箱安全策略拒绝（<em>Reflection.Assembly load APIs execute arbitrary .NET code</em>）。</li>
+</ul>
+<p>因此这 6 项<b>保持缺项</b>，不按数字猜语义。下次推进的可选路径：
+(a) 离线用 dnSpy/ILSpy 导出 <code>iMVS-6000PlatformSDKCS.dll</code> 的托管源码，直接拿到参数名；
+(b) 读 <code>FUN_1806777e0</code> 定 4Object 语义；
+(c) 由 B5 对象模型设计统一给出「流程↔全局变量关联」的数据模型，再一次性补 1111/1112/查询。</p>
+</div>
+
 <h2>后续任务</h2>
 <table>
 <tr><th>编号</th><th>内容</th><th>依赖</th></tr>

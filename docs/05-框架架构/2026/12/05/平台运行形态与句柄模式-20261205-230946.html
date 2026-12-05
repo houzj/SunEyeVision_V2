@@ -355,16 +355,21 @@ code{background:#f4f4f4;padding:1px 4px;border-radius:3px;font-size:13px}
 <td>多流程批量导入导出，属方案批次能力</td><td>依赖批次容器格式（B4/B3 范围）</td></tr>
 </table>
 <div class="note">
-<p>两条取证通道已试过并受限：</p>
+<p><b>三条取证通道的结论（2026-12-05）</b>：</p>
 <ul>
 <li>1111/1112 的服务端 <code>case</code> 落到通用分派 <code>1805a8000</code>，拿不到逐命令的字段解析；</li>
-<li>想从原厂托管程序集 <code>iMVS-6000PlatformSDKCS.dll</code> 反射读参数名，
-被沙箱安全策略拒绝（<em>Reflection.Assembly load APIs execute arbitrary .NET code</em>）。</li>
+<li>反射原厂托管程序集被沙箱策略拒绝（<em>Reflection.Assembly load APIs execute arbitrary .NET code</em>）；</li>
+<li>改用 REA 静态读托管元数据成功（<code>iMVS-6000PlatformSDKCS.dll</code>，sha256
+<code>338c4c4d…ddb0dc</code>，1394 个 TypeDef、4674 条 Param 行），但
+<b><code>ProcRelated</code> / <code>MultiProcess</code> / <code>RegisterResultCallBack4Object</code> 三个词在该程序集中一个都不存在</b>；
+<code>PublicFile/x64/VM.PlatformSDKCS.dll</code> 与 <code>Applications/GlobalScript/iMVS-6000PlatformSDKCS.dll</code> 同样没有。</li>
 </ul>
-<p>因此这 6 项<b>保持缺项</b>，不按数字猜语义。下次推进的可选路径：
-(a) 离线用 dnSpy/ILSpy 导出 <code>iMVS-6000PlatformSDKCS.dll</code> 的托管源码，直接拿到参数名；
-(b) 读 <code>FUN_1806777e0</code> 定 4Object 语义；
-(c) 由 B5 对象模型设计统一给出「流程↔全局变量关联」的数据模型，再一次性补 1111/1112/查询。</p>
+<p>即：这 6 个名字只存在于<b>原生导出表</b> <code>iMVS-6000PlatformSDK.dll</code>，
+原厂安装包里没有任何托管包装暴露它们，因此<b>参数名无从取得</b>，只能从原厂函数体反推。</p>
+<p>维持缺项判定，不按数字猜语义。后续可选路径：
+(a) 读 <code>FUN_1806777e0</code> 定 4Object 与普通注册的差异；
+(b) 读通用分派 <code>1805a8000</code> 的命令表，定位 1111/1112 的真实处理函数；
+(c) 由 B5 对象模型设计统一给出「流程↔全局变量关联」数据模型后一次性补 1111/1112/查询。</p>
 </div>
 
 <h2>后续任务</h2>

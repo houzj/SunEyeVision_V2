@@ -99,7 +99,7 @@ small{color:#666}
 <li><strong>把「单进程替代」当成了「等价实现」。</strong>没有服务端时，执行取图用「执行次数取模」补，符号上通得过编译、单图能跑，掩盖了与界面「写前一张」的约定冲突。</li>
 <li><strong>数据形状被当作细节。</strong>结果记录空数组、端口裸字符串这类「形状」问题不在行为对照表里，但读端按结构体/定长数组判定，形状一错，界面就是空白。</li>
 </ol>
-<div class="note">修正后的规则：<strong>没有证据不改码；先反编译到本地 → 逆向对照 → 中性改名 → 迁移</strong>。证据目录见 <code>legacy/docs/07-工具逆向/native/</code>（本轮已补齐 SMQComm、scommunication，并迁入 PlatformManager、ModuleFrame，iMVS 全量在 <code>.testdata</code>）。</div>
+<div class="note">修正后的规则：<strong>没有证据不改码；先反编译到本地 → 逆向对照 → 中性改名 → 迁移</strong>。证据目录见 <code>docs/07-工具逆向/native/</code>（本轮已补齐 SMQComm、scommunication，并迁入 PlatformManager、ModuleFrame，iMVS 全量在 <code>.testdata</code>）。</div>
 
 <h2>5. 迁移方案（分四阶段，均以证据行号为准）</h2>
 

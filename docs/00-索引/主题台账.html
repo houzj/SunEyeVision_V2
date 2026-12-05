@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>主题台账</title>
+<link rel="stylesheet" href="assets/doc.css">
+</head>
+<body>
+<div class="wrap">
+
+<nav class="crumbs">
+    <a href="文档索引.html">文档索引</a>
+    <a href="../09-现行文档/README.html">现行文档说明</a>
+</nav>
+
+<header class="doc-header">
+    <h1>主题台账</h1>
+    <p class="doc-meta">由 <code>docs/00-索引/生成主题台账.ps1</code> 自动生成，禁止手改<span class="sep">·</span>重建：<code>powershell -ExecutionPolicy Bypass -File "docs\00-索引\生成主题台账.ps1"</code></p>
+</header>
+
+<div class="stat-row">
+    <div class="stat-box"><span class="num">0</span><span class="label">主题</span></div>
+    <div class="stat-box"><span class="num">0</span><span class="label">已整合（有现行文档）</span></div>
+    <div class="stat-box"><span class="num">0</span><span class="label">历史文档</span></div>
+</div>
+
+<div class="search-bar">
+    <input id="q" type="search" placeholder="输入主题名、日期或文档名过滤（纯本地，不联网）">
+    <span class="result-count">显示 <b id="n">0</b> / 0</span>
+</div>
+
+<section class="card lead">
+    <h2>怎么用这张表</h2>
+    <p>查一件事「现在是什么」先在本表定位主题与现行文档；历史版本只是演进记录，不等于当前结论。</p>
+    <p><span class="t-ok">已整合</span> = 已有 <code>09-现行文档</code> 单篇权威说明；<span class="t-warn">未整合</span> = 仍只有按日期叠加的历史文档，需要顺着清单自己读。</p>
+</section>
+
+<section class="card">
+    <h2>主题总览（0）</h2>
+    <table class="idx">
+        <thead>
+            <tr><th style="width:20%">主题</th><th style="width:30%">现行文档</th><th>历史版本</th><th>最近日期</th><th>整合状态</th></tr>
+        </thead>
+        <tbody>
+        </tbody>
+    </table>
+</section>
+
+<section class="card">
+    <h2>各主题历史版本</h2>
+    <div class="notice">提示：<code>09-现行文档</code> 目录尚未创建，所有主题均处于未整合状态。</div>
+</section>
+
+<nav class="doc-nav">
+    <a class="primary" href="文档索引.html">文档索引</a>
+    <a href="../09-现行文档/README.html">现行文档说明</a>
+</nav>
+
+</div>
+<script>
+(function () {
+    var input = document.getElementById('q');
+    var counter = document.getElementById('n');
+    var rows = Array.prototype.slice.call(document.querySelectorAll('tr[data-q]'));
+    var blocks = Array.prototype.slice.call(document.querySelectorAll('[data-block]'));
+    function apply() {
+        var key = input.value.trim().toLowerCase();
+        var shown = 0;
+        for (var i = 0; i < rows.length; i++) {
+            var hit = !key || rows[i].getAttribute('data-q').indexOf(key) >= 0;
+            rows[i].style.display = hit ? '' : 'none';
+            if (hit) { shown++; }
+        }
+        for (var j = 0; j < blocks.length; j++) {
+            var inside = blocks[j].querySelectorAll('tr[data-q]');
+            var visible = 0;
+            for (var k = 0; k < inside.length; k++) {
+                if (inside[k].style.display !== 'none') { visible++; }
+            }
+            blocks[j].hidden = (visible === 0);
+        }
+        counter.textContent = shown;
+    }
+    input.addEventListener('input', apply);
+    apply();
+})();
+</script>
+</body>
+</html>

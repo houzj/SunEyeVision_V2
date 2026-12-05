@@ -77,6 +77,24 @@ code{background:#f4f4f4;padding:1px 4px;border-radius:3px;font-size:13px}
 </table>
 <p>模式 1/2/3 返回明确错误码而不是静默降成本地，是为了让“配了服务端却没连上”这件事暴露出来。</p>
 
+<h2>通信底层（2026-12-05 补充）</h2>
+<p>“服务端”没有独立进程，那 1/2 模式的跨进程通信走什么？查导出表得到：</p>
+<table>
+<tr><th>库</th><th>导出</th><th>说明</th></tr>
+<tr><td><code>PublicFile/x64/SMQComm.dll</code></td><td>18 个：<code>HKR_MQ_Init/Create/Connect/ConnectEx/Bind/Unbind/Send/Recv/RecvEx/Close/Fini/GetLastError/GetStrError/SetSocketOpt/GetSocketOpt/ReleaseMem/UpdateLogLevel</code></td><td>自家消息队列 API，形制接近 nanomsg（socket + bind/connect + send/recv）</td></tr>
+<tr><td><code>PublicFile/x64/scommunication.dll</code></td><td>351 个，C++ 类导出：<code>CHKR_CommunicationHkrmq*</code>、<code>CHKR_CommunicationNanomsg*</code>、<code>CHKR_CommunicationPCIEMq*</code></td><td>每种传输都提供 Pair / Pub / Rep / Req / Sub / Bus / Surveyor 模式，<b>与 nanomsg 的标准模式一一对应</b></td></tr>
+<tr><td><code>iMVS-6000PlatformSDK.dll</code></td><td>715 个导出，无 <code>SM_SP_*</code></td><td><code>SM_SP_ServerInit</code> 等只是日志里的函数名，不是导出 API；服务端逻辑是该 DLL 内部 <code>CServerManager</code> 的成员</td></tr>
+</table>
+<div class="note">
+<p><b>结论：跨进程传输不是私有二进制协议，而是 nanomsg（公开协议）+ TCP 传输。</b>
+<code>SM_Init</code> 里拼的地址就是 <code>tcp://ip:port</code>（<code>05789_180662c50:107</code>），
+模式 1 用 <code>GetTcpFreePort</code> 取空闲端口监听。因此“协议级一致”不需要逆向私有报文格式，
+只需要在 C# 里用 nanomsg 同款模式（REQ/REP + PUB/SUB + PAIR）并对齐 <code>CServerManager</code> 的消息体字段。</p>
+<p>待取证：消息体字段与命令码在 <code>CServerManager::ServerSetMsgCallback</code> 的回调
+<code>FUN_1806bd6c0</code>、模块数据回调 <code>FUN_1806bd770</code>、运行结果回调 <code>FUN_1806bd820</code> 里；
+引擎侧命令分发在 <code>PlatformManager/02119_180602df0_FUN_180602df0.c</code>（含 case 0x43d 保存 / 0x43e 加载）。</p>
+</div>
+
 <h2>后续任务</h2>
 <table>
 <tr><th>编号</th><th>内容</th><th>依赖</th></tr>

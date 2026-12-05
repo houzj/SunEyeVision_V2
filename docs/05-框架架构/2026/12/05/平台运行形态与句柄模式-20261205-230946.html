@@ -204,6 +204,29 @@ code{background:#f4f4f4;padding:1px 4px;border-radius:3px;font-size:13px}
 服务端侧只做交叉验证。</p>
 </div>
 
+<h2>C7 推送通道设计（2026-12-05）</h2>
+<p>原厂把两种流量分在两条 socket 上：请求-应答走 REQ/REP，服务端事件走 PUB/SUB
+（<code>scommunication.dll</code> 导出 <code>CHKR_CommunicationHkrmqReq/Rep/Pub/Sub</code>
+四套 class，<code>iMVS-6000PlatformSDK</code> 的 <code>InitServerLib</code> 分别注册
+消息 / 模块数据 / 运行结果 三个回调）。因此本方的推送不应与应答混在同一条连接上。</p>
+<table>
+<tr><th>项</th><th>决定</th><th>依据</th></tr>
+<tr><td>连接形态</td><td>客户端在注册成功后另开一条连接，登记为「订阅者」；服务端按会话保存这条写通道</td>
+<td>原厂 REQ/REP 与 PUB/SUB 分开；混流会让应答匹配依赖帧顺序</td></tr>
+<tr><td>帧格式</td><td>与请求同格式 <code>"&lt;宏号&gt;-&lt;字段&gt;..."</code>，宏号取推送段 2000–2050、5000</td>
+<td><code>ParsePubBuf</code>（<code>06044_1806be0c0</code>）已完整列出</td></tr>
+<tr><td>客户端读取</td><td>订阅连接独立读循环，按宏号分发给已注册的回调表（<code>RegisterOutputPlatformInfoCallBack</code> 那张表）</td>
+<td>原厂回调类型 <code>IMVS_OUTPUT_PlATFORM_INFO_TYPE</code> 0–13 与宏一一对应</td></tr>
+<tr><td>断线处理</td><td>订阅连接断开只影响推送，不影响请求-应答；重连后按 1001 重新注册</td>
+<td>原厂心跳地址即会话键</td></tr>
+<tr><td>字段内容</td><td><b>待取证</b>：每个宏的字段布局在各自的 <code>Parse*Info</code> 函数里，尚未逐个解码</td>
+<td>宏名已确认（见上表），字段未确认，实施前必须补</td></tr>
+</table>
+<div class="note">
+<p>C7 的实施顺序：先按上表建通道与分发骨架，再逐宏补字段；
+第一优先是 2003 工作状态（执行结束上报 <code>nWorkStatus</code> 依赖它）与 2002 模块信息（结果到达）。</p>
+</div>
+
 <h2>后续任务</h2>
 <table>
 <tr><th>编号</th><th>内容</th><th>依赖</th></tr>

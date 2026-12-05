@@ -595,6 +595,31 @@ userData 存 <code>+0x2400</code>，并把同一对值写进 <code>+0x13a80</cod
 补它要先定循环容器的执行语义、保存结构与 IO，属设计级工作量，本轮不按名字猜实现。</p>
 </div>
 
+<h2>方案容器逐段复查（B3，2026-12-06）</h2>
+<p>对照物：原厂方案样本 <code>.testdata/rea/ext-test.sol</code>（内部 5 个条目 + 1 个附件）。</p>
+<table>
+<tr><th>包内条目</th><th>原厂</th><th>本方</th><th>结论</th></tr>
+<tr><td>XML 主文件</td><td><code>SolutionFile/VmServer.xml</code>（2565 字节）</td><td>同名同位置</td><td>一致</td></tr>
+<tr><td>参数块</td><td><code>SolutionFile/MoudleFrame</code>（原厂拼写，含 <code>Moudle</code>）</td><td>同名同拼写</td><td>一致</td></tr>
+<tr><td>界面状态</td><td><code>SolutionFile/UiParamData/_{模块ID}+{类型}+{模块名}</code></td><td>同规则</td><td>一致</td></tr>
+<tr><td>全局脚本</td><td><code>SolutionFile/GlobalScript_0</code></td><td>同名</td><td>一致</td></tr>
+<tr><td>附件</td><td><code>SolutionFile/ModuleAttachments/&lt;id&gt;-&lt;时间&gt;.bmp</code></td><td>同规则</td><td>一致</td></tr>
+</table>
+<p>XML 段落与属性逐项比对：节点顺序 <code>SoftVersion / SaveInfo / SolutionInfo / MainInterfaceInfo / ModulesInfo / ProceduresInfo /
+GlobalSriptInfo / SaveImageGlobalParam</code> 与原厂一致；<code>Module</code> 的 10 个属性
+（<code>Index/Name/Type/IsSlave/ServerAddr/ModuleFile/DisplayName/EnableModule/EnableCallBack/Guid</code>）、
+<code>Procedure</code> 的 7 个属性（<code>Index/DisplayName/ShieldGlobalCtrl/ContinueExecuteTimGap/Guid/StopWhenNG/RunTimeout</code>）、
+订阅行 <code>Relation="子ID . 输入名 . 父ID . 输出名 . 索引模块 . 是否常量 . 索引 . 1"</code> 全部对齐。</p>
+<p><b>唯一有意保留的差异</b>：<code>SaveInfo/@Name</code> 写 <code>SunEyeVision.exe</code>（原厂写 <code>VisionMaster.exe</code>），
+属产品中立命名（rule-026），不改回。</p>
+<p><b>schemaVersion 未递增</b>：本轮只做增量字段（<code>MainInterfaceInfo</code> / <code>GlobalSriptInfo</code> / <code>SaveImageGlobalParam</code>），
+缺这三段的老 <code>.Sev</code> 仍可打开，不构成破坏性结构变更，故不触发 rule-022 的「结构变更必须升 schemaVersion 并提供迁移器」。
+一旦出现删除/改语义的段落变更，再升版本并补迁移器。</p>
+<div class="note">
+<p><b>未验证</b>：保存重开逐块一致、取消保存/加载回空闲、进度可查这三条验收要求运行期观察，
+本轮只做了代码与样本静态对照，未启动程序。</p>
+</div>
+
 <h2>后续任务</h2>
 <table>
 <tr><th>编号</th><th>内容</th><th>依赖</th></tr>

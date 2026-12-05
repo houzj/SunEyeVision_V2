@@ -1010,10 +1010,16 @@ P2–P4 未开始。P1 逐行读原件后发现依赖比初版清单更宽，按
 但该键从未在 XAML 声明，外部程序集（本程序集）首次出现参数对象时会取到 null；改为直接使用绑定同一个静态实例，
 模板字典合并行为不变。</p>
 
-<p><b>未落地</b>：<code>DynamicDisplayObjectConfigControl</code>（P3 页控件与模板键）、
-P2 运行参数页、P4 通信参数页、P5 参数页探针与桌面实测。
+<p><b>第三批已落地（P3 代码层完成，构建 0 警告 0 错误）</b>：<code>DynamicDisplayObjectConfigControl.xaml</code>（230 行，
+显示对象行两种模板：未关联 IO 走可编辑类型行、已关联走只读关联信息行，见 <code>ItemTemplateSelector.cs:1-24</code>）、
+同名 <code>.xaml.cs</code>、<code>ItemTemplateSelector.cs</code>，模板字典补 <code>GroupDisplayParam</code> 键
+（原件 datatemplate 第 197-199 行）。</p>
+
+<p><b>未落地</b>：P2 运行参数页（<code>GroupRunParam</code>、<code>DynamicNameValueItemOfGroup</code>、
+<code>GroupRunParamConfigData</code>、<code>DynamicRunParamConfigControl</code> 等）、P4 通信参数页、
+P5 参数页探针与桌面实测。
 P1 与 P3 的模型部分同批落地，原因是 <code>DynamicObjectManager</code> 的两个静态添加方法住在
-<code>GroupDisplayParam</code>（<code>GroupDisplayParam.cs:226-285</code>）；因此 P3 现在只剩页控件与模板键。</p>
+<code>GroupDisplayParam</code>（<code>GroupDisplayParam.cs:226-285</code>）。</p>
 
 
 <div class="note">

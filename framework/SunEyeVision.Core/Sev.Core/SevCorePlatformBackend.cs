@@ -2362,6 +2362,16 @@ public sealed class SevCorePlatformBackend : ISevPlatformHostBackend
 	}
 
 	/// <summary>
+	/// 脚本上报数据（原厂 <c>IMVS_ReportData</c>）：转给平台脚本上报回调。
+	/// 该回调是客户端可见的唯一脚本上报通道（<c>SevSolution.OnGlobalScriptReportCallBack</c>）。
+	/// </summary>
+	public bool TryReportGlobalScriptData(ImvsSdkDefine.IMVS_GLOBALSCRIPT_REPORTDATA_INFO info)
+	{
+		SevSolution.MSolutionManager_OnGlobalScriptRecvDataCallBack(info);
+		return true;
+	}
+
+	/// <summary>
 	/// 对象数量上限。原厂按授权狗给出；本产品不接狗，取内核对象图容量：
 	/// 模块上限即 SevSolution.MaxModuleCount，流程上限与 SDK 流程列表容量一致（1000）。
 	/// </summary>

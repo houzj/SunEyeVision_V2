@@ -1908,6 +1908,26 @@ internal static class SevPlatformHost
 	}
 
 	/// <summary>
+	/// 脚本上报数据（原厂 IMVS_ReportData）：把脚本产生的数据交给平台脚本上报回调链。
+	/// 原厂由脚本进程经通信层发给服务端；本产品同进程，直接转后端。
+	/// </summary>
+	internal static int ReportGlobalScriptData(IntPtr pData, uint nDataLen)
+	{
+		ISevPlatformHostBackend backend = SevPlatformHostBackend.Engine;
+		if (backend == null)
+		{
+			return Fail(Retryable);
+		}
+		ImvsSdkDefine.IMVS_GLOBALSCRIPT_REPORTDATA_INFO info = new ImvsSdkDefine.IMVS_GLOBALSCRIPT_REPORTDATA_INFO
+		{
+			pData = pData,
+			nDataLen = nDataLen,
+			nReserved = new uint[4]
+		};
+		return backend.TryReportGlobalScriptData(info) ? Ok : Fail(ParamNotExist);
+	}
+
+	/// <summary>
 	/// 上报流程空闲状态。
 	/// <paramref name="executeCount"/> 必须是本次执行的次数：渲染侧用它与模块写端口时的计数比对
 	/// （ModuleResultView 在 nWorkStatus==0 时按该计数触发缓存交换），给错会导致画面不刷新。

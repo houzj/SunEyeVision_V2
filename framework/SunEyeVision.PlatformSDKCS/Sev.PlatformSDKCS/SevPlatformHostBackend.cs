@@ -519,6 +519,12 @@ public interface ISevPlatformHostBackend
 	/// <summary>设置上报白名单：只有列表内的模块上报（原厂 IMVS_SetReportModuleResult）。</summary>
 	bool SetReportModuleWhitelist(uint[] moduleIds);
 
+	/// <summary>
+	/// 脚本上报数据（原厂 <c>IMVS_ReportData</c>）：脚本把数据交给平台，
+	/// 由平台再走脚本上报回调（<c>OnGlobalScriptReportCallBack</c>）。
+	/// </summary>
+	bool TryReportGlobalScriptData(ImvsSdkDefine.IMVS_GLOBALSCRIPT_REPORTDATA_INFO info);
+
 	/// <summary>保存方案到指定路径（原厂由服务端写私有格式，本产品写 ZIP+JSON 容器）。</summary>
 	bool TrySaveSolution(string path, string password);
 

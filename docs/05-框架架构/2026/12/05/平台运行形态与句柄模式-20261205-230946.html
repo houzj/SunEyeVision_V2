@@ -713,7 +713,7 @@ RTTI COL <code>0x24e2e8</code> → <code>.?AVCLoopNode@@</code>；表内两个�
 直接换成包写入会把绑定丢掉。本轮只把类注释改成实际格式并标注遗留，未改行为。</p>
 </div>
 
-<h2>全局变量绑定持久化：原厂存模块键值段，本方保存会丢（2026-12-06 复核）</h2>
+<h2>全局变量绑定持久化：原厂存帧尾全局段，本方保存会丢（2026-12-06 复核）</h2>
 <p>取证链（写入侧）：<code>IMVS_SetModuleParamBinding</code>（<code>05460_18064eb80</code>）→ 命令 <code>0x45c</code>（1116，
 <code>05976_1806ab0b0</code> 组包 <code>"%d-%u-%s"</code>，第三段是 <code>AssembBindModuleVarProtocol</code> 组出的绑定串）→
 服务端 <code>02119</code> 的 <code>case 0x45c</code> → <code>02202_18062b200</code> 解析模块 ID →
@@ -722,7 +722,9 @@ RTTI COL <code>0x24e2e8</code> → <code>.?AVCLoopNode@@</code>；表内两个�
 <code>"dstVar"</code> / <code>"paramName"</code> / <code>"constantValue"</code> / <code>"variableValue"</code> /
 <code>"index"</code> / <code>"variable"</code> / <code>"varName"</code> / <code>"dstModuleId"</code> /
 <code>"dstVarName"</code> 等键名已逐条从 <code>.rdata</code> 读出）。</p>
-<p><b>落盘位置（已核实，本轮修正上一版结论）</b>：绑定不是参数槽，而是模块块里<b>键值数据段</b>的一个键。
+<p><b>落盘位置（已核实）</b>：绑定不是参数槽，也不在模块块的键值段里，而是最后一个模块块之后的
+<b>帧尾全局段</b>（同一段还有 <code>ModuleParamBinding</code>、<code>RunningPolicy</code>、<code>procedure-{id}-data</code>，
+见下一节实测表）。
 <code>CControlDelegate::SaveGlobalVarBindingToMem</code>（<code>01167_1800604f0:313</code>）用
 <code>FUN_180006300(&amp;local_80,"GlobalVarBinding",0x10)</code> 造键名，值取自
 <code>CGlobalVarBindingMgr::WriteBindingInfoToMem</code>（<code>01851_18009c8c0</code>）产出的内存块，
@@ -784,8 +786,39 @@ RTTI COL <code>0x24e2e8</code> → <code>.?AVCLoopNode@@</code>；表内两个�
 四个 <code>UiParamData</code> 条目二进制往返一致；模块参数 23 / 108 个，无二进制段混入。
 <code>ext-test.sev</code>（头部 <code>00000005/00000007</code> 的老格式，帧内仅一个块、CircleFind 参数没有块头）
 仍走整体重建，这是改动前就有的行为，本次未动。</p>
-<p><b>已知限制（未修）</b>：模板不覆盖时（新增/删除过模块）仍然整体重建，原厂键值段与未建模尾部会丢。
-这条要修得先把帧内「流程段 + 自定义数据段」的完整布局摸清，属后续批次。</p>
+<p><b>已知限制（未修）</b>：模板不覆盖时现在按块重建（见下一节），但新增<b>流程</b>仍不会生成帧尾的
+<code>procedure-{id}-data</code> 段——该段内部布局尚未取证，只能原样保留旧段。</p>
+</div>
+
+<h2>帧是「模块块 + 全局尾部段」，重建只重写参数槽（2026-12-06）</h2>
+<p>按块头的内容字节数把 <code>probe-A.sol</code> 的 <code>MoudleFrame</code> 完整走了一遍：
+块尾 = 参数区起点 + 内容字节数 - 4（<code>CControlDelegate::WriteModuleData</code>，<code>01130_18004f320:169-171</code>）。</p>
+<table>
+<tr><th>区域</th><th>起点</th><th>内容</th></tr>
+<tr><td><code>0-ImageSourceModule.mdata</code></td><td>8</td><td>520 字节块头（末 8 字节 = 内容 30870 / 槽数 23）+ 23 槽 + 键值段</td></tr>
+<tr><td><code>1-IMVSBlobFindModu.mdata</code></td><td>31394</td><td>块头（内容 140016 / 槽数 108）+ 108 槽 + 键值段（至 171926）</td></tr>
+<tr><td>帧尾全局段</td><td>171926</td><td><code>GlobalVarBinding</code>、<code>ModuleParamBinding</code>（172450）、<code>RunningPolicy</code>（172968）、<code>procedure-10000-data</code>（173500），至帧尾 174540</td></tr>
+</table>
+<p>据此更正上一节的判断：<code>GlobalVarBinding</code> 等键<b>不在任何模块块的键值段里</b>，
+而是块之后的<b>全局尾部段</b>；块 1 的键值段只有 <code>DrawImageSize</code> 之类的模块自定义数据（170586 起 1340 字节）。</p>
+<p><b>重建规则（本轮修改）</b>：</p>
+<ul>
+<li>模板块集合与模型模块集合<b>完全相等</b>才走原地补丁（只改槽位值，长度不变）。</li>
+<li>多一个块（删除过模块）或少一个块（新增过模块）都走按块重建：存活模块沿用模板块头与键值段，只按模型重写参数槽并同步块头两个 DWORD；新增模块按同一 520 字节布局追加；<b>最后一个块之后的全局尾部段原样搬过去</b>。</li>
+<li>模板里一个模块块都找不到（老的单块/宽名格式）才全新生成。</li>
+</ul>
+<div class="note">
+<p><b>验证（临时控制台，只跑编解码）</b>：</p>
+<ul>
+<li>无结构变化：<code>probe-A.sol</code> 读→写后 <code>MoudleFrame</code> 174540 字节<b>逐字节相同</b>。</li>
+<li>新增一个模块：块链 0 → 1 → 999（内容 1288 / 1 槽）→ 尾部；尾部从 171926 平移到 173730，
+<code>GlobalVarBinding</code>/<code>RunningPolicy</code>/<code>procedure-10000-data</code> 全在，原模块参数仍 23 / 108。</li>
+<li>删除模块 1：块链只剩 0 → 尾部（31394），<code>1-IMVSBlobFindModu.mdata</code> 已不存在，尾部仍在。</li>
+<li>两个原厂样本逐参数往返一致，<code>UiParamData</code> 四个条目字节相同。</li>
+</ul>
+<p><b>已知限制</b>：尾部是不可解析的字节块，删模块时其中仍会留下指向该模块的旧绑定记录
+（本方以 <code>ModuleBindings</code> 条目为准，读回不受影响）；新增流程不产生新的
+<code>procedure-{id}-data</code>，要等该段布局取证后才能补齐。</p>
 </div>
 
 <h2>方案容器逐段复查（B3，2026-12-06）</h2>

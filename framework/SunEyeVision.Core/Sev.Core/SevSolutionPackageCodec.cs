@@ -466,12 +466,20 @@ public static class SevSolutionPackageCodec
 		// 图像源图片随方案走：先把图片读进内存并改写模块参数（原厂 SaveModuleData 的同一批动作），
 		// 再生成参数块，保证块里写的是文件名列表而不是本机绝对路径。
 		Dictionary<string, byte[]> attachments = CollectImageAttachments(file, out HashSet<uint> attachmentOwners);
-		// 有原厂模板且模板覆盖当前全部模块时按槽位覆盖（长度与布局不变）；
-		// 没有模板，或模板里的模块块与当前对象图不一致（旧版生成的单块文件、删除/新增过模块），
-		// 一律按原厂格式重建成「每模块一块」，否则模块自己的参数会被归到别的模块名下。
-		byte[] frame = file.ModuleFrameTemplate != null && TemplateCoversAllModules(file.ModuleFrameTemplate, file)
+	// 有原厂模板且模板覆盖当前全部模块时按槽位覆盖（长度与布局不变）；
+	// 删除/新增过模块时按块重建，保留存活模块的自定义数据段与帧尾全局段；
+	// 没有模板或模板里找不到任何模块块，才按原厂格式全新生成。
+	byte[] frame;
+	if (file.ModuleFrameTemplate == null || FindModuleBlocks(file.ModuleFrameTemplate).Count == 0)
+	{
+		frame = BuildModuleFrame(file);
+	}
+	else
+	{
+		frame = TemplateCoversAllModules(file.ModuleFrameTemplate, file)
 			? PatchModuleFrame(file.ModuleFrameTemplate, file)
-			: BuildModuleFrame(file);
+			: RebuildModuleFrame(file.ModuleFrameTemplate, file);
+	}
 		using FileStream output = new FileStream(path, FileMode.Create, FileAccess.Write);
 		using ZipArchive archive = new ZipArchive(output, ZipArchiveMode.Create);
 		WriteEntry(archive, XmlEntry, stream =>
@@ -884,10 +892,157 @@ public static class SevSolutionPackageCodec
 		return output.ToArray();
 	}
 
+	/// <summary>一个模块块在帧里的范围：块尾与自定义数据段起点。</summary>
+	private readonly struct ModuleSpan
+	{
+		public ModuleSpan(ModuleBlock block, int blockEnd, int dataStart)
+		{
+			Block = block;
+			BlockEnd = blockEnd;
+			DataStart = dataStart;
+		}
+
+		public ModuleBlock Block { get; }
+
+		/// <summary>块尾：下一个块名起点，或最后一个块时的帧尾全局段起点。</summary>
+		public int BlockEnd { get; }
+
+		/// <summary>模块自定义数据段起点；等于 <see cref="BlockEnd"/> 表示该块没有自定义数据。</summary>
+		public int DataStart { get; }
+	}
+
 	/// <summary>
-	/// 模板里的模块块是否覆盖当前对象图的全部模块。
-	/// 旧版生成的文件只有一个模块头、其余参数全挤在那一块里；这种模板继续按槽位覆盖，
-	/// 未覆盖到的模块参数会被丢弃，因此必须改走整体重建。
+	/// 按原厂块头算出块的实际范围（<c>CControlDelegate::WriteModuleData</c>，
+	/// 01130_18004f320:169-171）：块内容字节数记在块名后 512 处，蕴含
+	/// 「参数区 + 自定义数据段 + 4」，即块尾 = 参数区起点 + 内容字节数 - 4
+	/// （probe-A.sol：528 + 30870 - 4 = 31394，正是下一个块名）。
+	/// 本方旧布局（UTF-16 宽名、无计数）没有该字段，退化为下一个块名/帧尾。
+	/// </summary>
+	private static ModuleSpan ResolveModuleSpan(byte[] data, ModuleBlock block, int fallbackEnd)
+	{
+		int blockEnd = fallbackEnd;
+		if (!block.Wide && block.RegionStart >= 8 && block.RegionStart <= data.Length - 8)
+		{
+			uint content = ReadUInt32(data, block.RegionStart - 8);
+			long candidate = block.RegionStart + (long)content - 4;
+			if (content > 4 && candidate > block.RegionStart && candidate <= fallbackEnd)
+			{
+				blockEnd = (int)candidate;
+			}
+		}
+		int dataStart = blockEnd;
+		if (block.ParamCount >= 0)
+		{
+			long candidate = block.RegionStart + (long)block.ParamCount * FrameSlotSize;
+			if (candidate <= blockEnd)
+			{
+				dataStart = (int)candidate;
+			}
+		}
+		return new ModuleSpan(block, blockEnd, dataStart);
+	}
+
+	/// <summary>
+	/// 模板未覆盖全部模块（新增或删除过模块）时按块重建。
+	///
+	/// 只重写参数槽：存活模块沿用模板的块头与自定义数据段，新增模块按同一布局追加；
+	/// 最后一个块之后的<b>帧尾全局段</b>（<c>GlobalVarBinding</c>、<c>ModuleParamBinding</c>、
+	/// <c>RunningPolicy</c>、<c>procedure-{id}-data</c>；probe-A.sol 从 171926 起）原样保留。
+	/// 此前这种情形走全新生成，帧尾整段与模块自定义数据段一起丢掉。
+	/// </summary>
+	private static byte[] RebuildModuleFrame(byte[] template, SevSolutionFileStore.SolutionFile file)
+	{
+		List<ModuleBlock> blocks = FindModuleBlocks(template);
+		Dictionary<uint, ModuleSpan> spans = new Dictionary<uint, ModuleSpan>();
+		int tailStart = template.Length;
+		for (int i = 0; i < blocks.Count; i++)
+		{
+			int fallbackEnd = i + 1 < blocks.Count ? blocks[i + 1].NameOffset : template.Length;
+			ModuleSpan span = ResolveModuleSpan(template, blocks[i], fallbackEnd);
+			spans[blocks[i].ModuleId] = span;
+			if (i == blocks.Count - 1)
+			{
+				tailStart = span.BlockEnd;
+			}
+		}
+		if (tailStart < 8 || tailStart > template.Length)
+		{
+			tailStart = template.Length;
+		}
+
+		bool wide = blocks[0].Wide;
+		int headerSize = wide ? 264 : ModuleHeaderSize;
+		HashSet<uint> procedureIds = new HashSet<uint>(file.Procedures.Select(p => p.Id));
+		using MemoryStream output = new MemoryStream(template.Length + 4096);
+		output.Write(template, 0, 8);
+		foreach (SevSolutionFileStore.ModuleNode module in AllNodes(file.Procedures))
+		{
+			if (procedureIds.Contains(module.Id))
+			{
+				continue;
+			}
+			byte[] header = new byte[headerSize];
+			bool found = spans.TryGetValue(module.Id, out ModuleSpan existing);
+			if (found)
+			{
+				Array.Copy(template, existing.Block.NameOffset, header, 0, headerSize);
+			}
+			else
+			{
+				string name = module.Id + "-" + (module.ModuleName ?? module.Name ?? "Module") + ".mdata";
+				if (wide)
+				{
+					byte[] text = Encoding.Unicode.GetBytes(name);
+					Array.Copy(text, 0, header, 0, Math.Min(text.Length, headerSize - 2));
+				}
+				else
+				{
+					WriteAscii(header, 0, name, headerSize - 8);
+				}
+			}
+
+			using MemoryStream body = new MemoryStream();
+			int slots = 0;
+			if (module.Params != null)
+			{
+				foreach (KeyValuePair<string, string> pair in module.Params)
+				{
+					byte[] slot = new byte[FrameSlotSize];
+					WriteAscii(slot, 0, pair.Key, FrameValueOffset - 1);
+					// 图像源的客户端投影参数与界面命令参数不写值（与 <see cref="PatchModuleFrame"/> 同一口径）。
+					string value = IsImageSource(module)
+						&& (IsClientProjectedImageParam(pair.Key) || TransientImageParams.Contains(pair.Key))
+						? string.Empty
+						: pair.Value ?? string.Empty;
+					WriteUtf8(slot, FrameValueOffset, value, FrameSlotSize - FrameValueOffset - 1);
+					body.Write(slot, 0, slot.Length);
+					slots++;
+				}
+			}
+			int dataLength = found ? existing.BlockEnd - existing.DataStart : 0;
+			if (!wide)
+			{
+				// 块头末 8 字节：内容字节数（参数区 + 自定义数据段 + 4）与参数槽个数。
+				WriteUInt32(header, headerSize - 8, (uint)(body.Length + dataLength + 4));
+				WriteUInt32(header, headerSize - 4, (uint)slots);
+			}
+			output.Write(header, 0, header.Length);
+			body.WriteTo(output);
+			if (dataLength > 0)
+			{
+				output.Write(template, existing.DataStart, dataLength);
+			}
+		}
+		output.Write(template, tailStart, template.Length - tailStart);
+		return output.ToArray();
+	}
+
+	/// <summary>
+	/// 模板里的模块块与当前对象图的模块<b>完全一致</b>时才走原地补丁。
+	///
+	/// 少一个块（旧版单块文件、或新增过模块）要重建：补丁只覆盖已有块，新模块参数会丢失。
+	/// 多一个块（删除过模块）也要重建：补丁不删块，被删模块的块、参数与自定义数据段会留在文件里，
+	/// 重开后按 id 匹配不到模型，成为孤儿数据。
 	///
 	/// 流程节点不算：原厂不为流程写 <c>.mdata</c> 块，流程数据在帧尾的 <c>"procedure-{id}-data"</c> 段
 	/// （<c>probe-A.sol</c>：块只有 <c>0-ImageSourceModule</c> 与 <c>1-IMVSBlobFindModu</c>，
@@ -902,18 +1057,15 @@ public static class SevSolutionPackageCodec
 			ids.Add(block.ModuleId);
 		}
 		HashSet<uint> procedureIds = new HashSet<uint>(file.Procedures.Select(p => p.Id));
+		HashSet<uint> expected = new HashSet<uint>();
 		foreach (SevSolutionFileStore.ModuleNode node in AllNodes(file.Procedures))
 		{
-			if (procedureIds.Contains(node.Id))
+			if (!procedureIds.Contains(node.Id))
 			{
-				continue;
-			}
-			if (!ids.Contains(node.Id))
-			{
-				return false;
+				expected.Add(node.Id);
 			}
 		}
-		return true;
+		return ids.SetEquals(expected);
 	}
 
 	/// <summary>

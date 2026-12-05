@@ -1141,6 +1141,11 @@ P2–P4 未开始。P1 逐行读原件后发现依赖比初版清单更宽，按
 <code>Picker.xaml.cs</code>、<code>CheckBoxConfigTreeView.xaml.cs</code>、<code>Holder.cs</code> 与本方迁移件
 除命名空间/资源路径/<code>HikMessageBox→SevMessageBox</code> 外完全一致；原厂 <code>Picker.xaml</code> 在
 <code>CheckBoxConfigTreeView</code> 元素内同样只剩 <code>&lt;!--Unknown connection ID: 2--&gt;</code>，ILSpy 也无法还原这段连接。
+<b>原厂实机对照（2026-12-06，VisionMaster 4.4.0 Build20250516，agent-desktop 驱动）</b>：
+打开 <code>C:/Users/Administrator/Desktop/test.sol</code>，进入组 <code>组合模块1</code> 参数窗 → 输出设置 → 类型「多选」→ 点加号，
+原厂同样弹出「批量选择」窗（370×420，标题与布局同本方），树中列出 <code>Blob分析1</code>/<code>Blob分析2</code>；
+原厂窗口的「取消」可点击并关闭，但对节点复选框单击、箭头单击、双击行文字<b>同样没有任何反应</b>（截图逐张对比无变化）。
+因此本方的表现<b>与原厂一致</b>，不是迁移缺口；「多选」在当前 4.4.0 版本原件里即为此行为，不额外改造（改造会偏离原件）。
 桌面探针（临时加在 <code>Holder.CheckEnabled</code> 的 get/set，验证后已移除）显示：窗口打开时 getter 正常被调用
 （模块节点 <code>count=11 types=Holder</code>，叶子节点 <code>count=0</code>），但点击复选框、点展开箭头、键盘空格/右箭头
 都<b>没有触发 setter</b>，只有行选中（橙线）生效。因原件这段连接取不到，无法判定是原件本身行为还是迁移缺口，

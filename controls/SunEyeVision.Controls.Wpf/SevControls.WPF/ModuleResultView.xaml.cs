@@ -669,9 +669,6 @@ public partial class ModuleResultView : System.Windows.Controls.UserControl, INo
 					ExecuteCount = e2.ExecuteCount;
 				}
 				UpdateRender(e2.ExecuteCount);
-				// 执行结束刷新「历史结果」表：原厂由服务端回传的历史驱动，
-				// 本产品改由模块自身记录（RefreshRecordResult 内部回退到 ExecutionHistory）。
-				m_CurrentInfo?.RefreshRecordResult();
 			}
 			else if (iMVS_MODULE_WORK_STAUS.nWorkStatus == 1)
 			{

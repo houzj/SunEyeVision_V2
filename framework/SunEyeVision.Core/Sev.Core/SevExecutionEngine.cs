@@ -348,7 +348,19 @@ internal static class SevExecutionEngine
 		// 上报开关只拦「推送」，结果缓存照写（关掉上报后历史查询仍可取到本轮结果）。
 		if (SevResultReportSwitch.ShouldReport(module.ID))
 		{
-			SevResultDispatcher.EnqueueModuleResult(processId, () => module.OnModuleResultCallBack(record, executeCount));
+			// 原厂结果回灌收尾两步（VmSolution.SetValue，VmSolution.cs:4314-4324 / 4330-4338）：
+			// ① 触发模块级结果回调（ModuleResultCallBackArrived）；
+			// ② 把模块级结果投递到客户端回调线程（DequeueForCallBack → OnAsyncModuleResultCallBackArrived）。
+			// 客户端结果区订阅的是第②步的异步事件，缺了它只会更新缓存、不刷新界面。
+			SevResultDispatcher.EnqueueModuleResult(processId, () =>
+			{
+				module.OnModuleResultCallBack(record, executeCount);
+				SevSolution.Instance.EnqueueForCallBack(new Tuple<SevModule, ValueEventArgs>(module, new ValueEventArgs
+				{
+					Value = record,
+					ExecuteCount = executeCount
+				}));
+			});
 		}
 	}
 

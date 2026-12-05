@@ -278,7 +278,12 @@ public class ContourMatchModule : SevModule
 		int index = ModelCount();
 		SetParamValue(ModelNameKey + index, _pendingModelName);
 		SetBinaryParamValue(ModelDataKey + index, data);
-		SetParamValue(ModelSelectedKey + index, "0");
+		// 新建模板默认参与匹配：原厂模板项 isSelected 初值为 true
+		// （decompiled/ModuleControls/FeatureMatchCommonControl/.../ModelItem.cs:29），
+		// 对话框重载时又从 SelectedModule{index} 回读勾选态
+		// （.../FeaturepatMatchConfigPanalDataDecorate.cs:294-295），
+		// 两者一致即「模板创建完就参与匹配」；写 0 会让新模板落在未勾选态，执行报无可用模板。
+		SetParamValue(ModelSelectedKey + index, "1");
 		SetParamValue(ModelTrainedKey + index, BuildTrainedSignature());
 		_pendingModelName = null;
 		_selectedModelIndex = index;

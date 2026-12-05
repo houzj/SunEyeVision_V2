@@ -727,7 +727,18 @@ public class ProjectManager : NotifyPropertyChangedBase
 						{
 							if (!((ISevSolution)SevSolution.Instance).IsLoading)
 							{
-								SevSolution.Load(filename, passWord);
+								// 方案加载会写客户端对象图（模块集合、端口、参数树），这些对象被 WPF 绑定持有，
+								// 只能在 UI 线程改。原厂由平台服务端把加载进度回调投递到 UI 线程；
+								// 单进程下调用方可能在工作线程（实测 Thread 7），必须显式切回 UI 线程，
+								// 否则抛「调用线程无法访问此对象」，加载中断、方案打开失败。
+								if (Application.Current.Dispatcher.CheckAccess())
+								{
+									SevSolution.Load(filename, passWord);
+								}
+								else
+								{
+									Application.Current.Dispatcher.Invoke(() => SevSolution.Load(filename, passWord));
+								}
 							}
 						}
 						catch (SevCoreException sevException2)

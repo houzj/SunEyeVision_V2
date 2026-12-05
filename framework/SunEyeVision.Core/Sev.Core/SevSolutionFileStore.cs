@@ -296,27 +296,18 @@ public static class SevSolutionFileStore
 		// 订阅表随方案走：换方案时先清空，再由 RestoreConnections 重建，避免上一次次方案的订阅残留。
 		SevCorePlatformBackend.ResetResultSubscriptions();
 		SevCorePlatformBackend.ResetModuleEdges();
+		// 按原厂分工：这里只建“服务端”那一半（模块表/端口/参数/界面状态/连线）。
+		// 客户端对象图由 VmModuleSet.get_Modules → LoadModules 从同一张表建投影，
+		// 见 legacy/docs/07-工具逆向/decompiled/Managed/VM.Core.Project/VM.Core/VmModuleSet.cs。
+		// 之前在这里顺手建客户端节点，等于同一批模块建两遍，画布与 solution.Modules 会分裂成两份。
 		foreach (ModuleNode node in file.Procedures)
 		{
-			ImvsSdkDefine.IMVS_PROCESS_INFO info = new ImvsSdkDefine.IMVS_PROCESS_INFO
-			{
-				nProcID = node.Id,
-				strProcName = SunEyeVision.PlatformSDKCS.StringUtil.UTF8GetFixLenBytes(node.Name ?? string.Empty, 64),
-				nModuleType = node.ModuleType,
-				strProcGUID = new byte[256],
-				nInitErrorCode = 0,
-				nReserved = new uint[4]
-			};
-			SevEngineWorld.Instance.Add(node.Id, node.Name ?? string.Empty, "ProcedureModule", 10999u, 1u);
-			SevModule procedure = solution.AddModuleByInfo(info);
-			if (procedure == null)
-			{
-				continue;
-			}
-			procedure.StrModuleName = node.ModuleName;
-			RestoreModule(procedure, node);
+			RestoreEngineModule(node, 10999u, "ProcedureModule");
 		}
-		RestoreConnections(solution, file.Connections);
+		foreach (ConnectionNode connection in file.Connections)
+		{
+			SevEngineWorld.Instance.Connect(connection.SrcModuleId, connection.DstModuleId, null);
+		}
 		// 运行策略与结果缓存设置随方案还原（老文件没有这两段时保持对象默认值）。
 		if (!string.IsNullOrEmpty(file.RunPolicy))
 		{
@@ -341,6 +332,9 @@ public static class SevSolutionFileStore
 			});
 		}
 		SevCorePlatformBackend.RestoreParamBindings(bindings);
+		// 客户端投影不在加载里建：原厂是界面第一次访问 Modules 时由 LoadModules 从树建
+		// （VmModuleSet.get_Modules）。这里只失效缓存，让那次访问真正去建。
+		solution.ResetLazyBuilder();
 		return true;
 	}
 
@@ -585,6 +579,41 @@ public static class SevSolutionFileStore
 			}
 		}
 		return node;
+	}
+
+	/// <summary>
+	/// 把一个模块节点写进引擎侧模块表（原厂服务端在装载方案时做的事）：
+	/// 建模块、装端口声明、写运行参数/二进制参数/界面状态，并递归子节点。
+	/// </summary>
+	private static void RestoreEngineModule(ModuleNode node, uint parentId, string procedureModuleName)
+	{
+		string moduleName = node.ModuleType == ProcedureModuleType ? procedureModuleName : ModuleNameOf(node);
+		SevEngineModule engine = SevEngineWorld.Instance.Add(node.Id, node.Name ?? string.Empty,
+			moduleName, parentId, node.ModuleType);
+		if (engine == null)
+		{
+			SunEyeVision.Log.LogHelper.Error($"[引擎还原] 建模块失败 id={node.Id} name={node.Name}");
+			return;
+		}
+		string moduleDir = null;
+		SevSolution.ModulePathList?.TryGetValue(ModuleNameOf(node), out moduleDir);
+		SevEngineWorld.FillPorts(engine, moduleDir);
+		foreach (KeyValuePair<string, string> pair in node.Params)
+		{
+			engine.Parameters[pair.Key] = pair.Value;
+		}
+		foreach (KeyValuePair<string, string> pair in node.BinaryParams)
+		{
+			engine.BinaryParameters[pair.Key] = Convert.FromBase64String(pair.Value);
+		}
+		foreach (KeyValuePair<string, string> pair in node.UiParams)
+		{
+			engine.UiParameters[pair.Key] = Convert.FromBase64String(pair.Value);
+		}
+		foreach (ModuleNode child in node.Children)
+		{
+			RestoreEngineModule(child, node.Id, procedureModuleName);
+		}
 	}
 
 	private static void RestoreModule(SevModule module, ModuleNode node)

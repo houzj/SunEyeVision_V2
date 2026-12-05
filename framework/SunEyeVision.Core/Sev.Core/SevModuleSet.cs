@@ -101,16 +101,8 @@ public abstract class SevModuleSet : SevModule, ISevModuleSet, ISevFrameBase, IP
 				{
 					return _Modules;
 				}
-				// 先置标记再加载：加载过程中引擎会经 GetFirstLayerModuleTree 回查本集合的 Modules，
-				// 标记未置位会让同一次加载重入、把同一批模块建两遍（表现为集合里同 ID 出现两次，
-				// 删除只删掉一份、状态栏读到另一份未关联的副本判未就绪）。
-				// 原厂树来自服务端、不回查自身，不存在这条路径，进程内必须自己挡住重入。
-				if (_Modules == null)
-				{
-					_Modules = new SevModuleCollection<SevModule>();
-				}
-				modules_IsLoaded = true;
-				SunEyeVision.Log.LogHelper.Info($"[加载还原] Modules 懒加载 type={GetType().Name} id={ID}");
+				// 与 VmModuleSet.get_Modules 逐行一致（VM.Core/VmModuleSet.cs:92-116）：
+				// 不预置 loaded 标记、不预建集合，由 LoadModules 末尾的 `Modules = collection` 置位。
 				Ioc.Get<IUnRedoService>()?.SetIsLaziLoading(isLaziLoading: true);
 				LoadModules();
 				}

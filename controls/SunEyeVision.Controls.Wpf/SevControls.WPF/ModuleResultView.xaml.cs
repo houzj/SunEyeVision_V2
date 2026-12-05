@@ -52,6 +52,13 @@ namespace SunEyeVision.Controls.Wpf;
 /// </summary>
 public partial class ModuleResultView : System.Windows.Controls.UserControl, INotifyPropertyChanged, IModuleResultView, IOutResultView, IComponentConnector
 {
+	/// <summary>
+	/// 图像源模块的本方模块名。产品采用中性命名（原厂为 <c>ImageSourceModule</c>），
+	/// 平台侧按 <see cref="SevModule.StrModuleName"/> 匹配模块链，这里必须用本方名；
+	/// 写原厂名会让"执行前清空上一帧/下一帧图像"静默失效（连续运行时复用旧图）。
+	/// </summary>
+	private const string ImageSourceModuleName = "ImageSource";
+
 	public struct Roi
 	{
 		public bool bIsUsed;
@@ -1959,7 +1966,7 @@ public partial class ModuleResultView : System.Windows.Controls.UserControl, INo
 			return;
 		}
 		List<SevModule> list = new List<SevModule>();
-		sevProcedure.GetAllModuleByType(list, "ImageSourceModule", isCurrentLevel: true);
+		sevProcedure.GetAllModuleByType(list, ImageSourceModuleName, isCurrentLevel: true);
 		foreach (SevModule item in list)
 		{
 			try
@@ -2000,7 +2007,7 @@ public partial class ModuleResultView : System.Windows.Controls.UserControl, INo
 			return;
 		}
 		List<SevModule> list = new List<SevModule>();
-		sevProcedure.GetAllModuleByType(list, "ImageSourceModule", isCurrentLevel: true);
+		sevProcedure.GetAllModuleByType(list, ImageSourceModuleName, isCurrentLevel: true);
 		foreach (SevModule item in list)
 		{
 			try

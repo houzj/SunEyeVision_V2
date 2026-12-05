@@ -2,6 +2,8 @@ using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Diagnostics;
+using System.IO;
+using System.Net.Sockets;
 using System.Runtime.InteropServices;
 using System.Text;
 using System.Threading;
@@ -69,6 +71,28 @@ internal static class SevPlatformHost
 	/// <summary>模式 1 的进程内服务端监听（原厂 <c>CServerManager::SM_Init(mode=1)</c>）。</summary>
 	private static SevPlatformServer _server;
 
+	/// <summary>模式 2 的客户端连接（原厂 <c>nHandleType == 2</c>）。</summary>
+	private static SevPlatformClient _client;
+
+	/// <summary>
+	/// 服务端登记的客户端会话：键为客户端地址（原厂以地址识别会话，
+	/// <c>02140_18061bb30</c> 的 <c>Client [%s] heartbeat info is exist, need clear resource</c>）。
+	/// </summary>
+	private static readonly ConcurrentDictionary<string, SevPlatformClientRegistration> ServerClients =
+		new ConcurrentDictionary<string, SevPlatformClientRegistration>(StringComparer.Ordinal);
+
+	/// <summary>服务端会话登记项。</summary>
+	internal sealed class SevPlatformClientRegistration
+	{
+		internal string Address = string.Empty;
+
+		internal int ClientType;
+
+		internal int ProcessId;
+
+		internal DateTime RegisteredAt;
+	}
+
 	internal static IntPtr Handle
 	{
 		get
@@ -109,10 +133,42 @@ internal static class SevPlatformHost
 		}
 		if (handleType == 2u || handleType == 3u)
 		{
-			// 连远端服务端（原厂 FUN_1806165e0(handle, nPort, 2) + FUN_180621a30 / WSAStartup + SM_Init）；
-			// 客户端代理与 228 个入口的远端编组属 C5，尚未接入，显式拒绝而不是静默降级成本地。
-			handle = IntPtr.Zero;
-			return ImvsSdkDefine.IMVS_EC_NOT_SUPPORT;
+			// 连远端服务端（原厂 FUN_1806165e0(handle, nPort, 2) + FUN_180621a30 / WSAStartup + SM_Init）。
+			// 地址与端口取平台基本信息（原厂同样用 nIp/nPort）；连上后按 1001 注册。
+			lock (SyncRoot)
+			{
+				if (_client == null)
+				{
+					string host = IPAddrConvert.IntToString(basicInfo.nIp);
+					try
+					{
+						_client = SevPlatformClient.Connect(host, basicInfo.nPort, 5000);
+					}
+					catch (Exception ex) when (ex is SocketException || ex is TimeoutException || ex is IOException)
+					{
+						_client = null;
+						handle = IntPtr.Zero;
+						LogHelper.Error($"连接平台服务端 {host}:{basicInfo.nPort} 失败：{ex.Message}");
+						return ImvsSdkDefine.IMVS_EC_NOT_SUPPORT;
+					}
+					string clientAddress = $"{host}:{basicInfo.nPort}";
+					if (!_client.Register(clientAddress, (int)basicInfo.nClientType, out int registerCode))
+					{
+						_client.Dispose();
+						_client = null;
+						handle = IntPtr.Zero;
+						LogHelper.Error($"平台服务端注册失败，返回码 {registerCode}。");
+						return registerCode != 0 ? registerCode : ImvsSdkDefine.IMVS_EC_NOT_SUPPORT;
+					}
+				}
+				if (_handle == IntPtr.Zero)
+				{
+					_handle = (IntPtr)0x53455631;
+				}
+				handle = _handle;
+			}
+			ReportDongleInfo();
+			return Ok;
 		}
 		if (handleType == 1u)
 		{
@@ -147,11 +203,38 @@ internal static class SevPlatformHost
 		return Ok;
 	}
 
-	/// <summary>服务端监听收到的命令：C5 之前没有命令码到引擎入口的映射，统一返回「不支持」。</summary>
+	/// <summary>
+	/// 服务端监听收到的命令。
+	/// 1001 是原厂客户端注册（<c>ControlRegisterCommandDealer</c>，<c>PlatformManager/02140_18061bb30</c>）：
+	/// 载荷为 <c>'-'</c> 分隔的字段，少于 2 项回 <c>Err*&lt;0xE0000109&gt;</c>；
+	/// 登记以地址为键，同一地址重复注册先清理旧登记；成功应答以 <c>OK</c> 起头。
+	/// 其余命令码到引擎入口的映射尚未接（C5 逐项进行），统一回「不支持」。
+	/// </summary>
 	private static string HandleServerCommand(uint command, string payload)
 	{
-		// 原厂错误应答是 "Err*<错误码>"（PlatformManager/02140_18061bb30 的 "Err*%d"）。
-		return SevPlatformFrameCodec.ComposeError(ImvsSdkDefine.IMVS_EC_NOT_SUPPORT);
+		if (command != SevPlatformClient.CommandRegister)
+		{
+			return SevPlatformFrameCodec.ComposeError(ImvsSdkDefine.IMVS_EC_NOT_SUPPORT);
+		}
+		string[] fields = SevPlatformFrameCodec.SplitFields(payload, '-');
+		if (fields.Length < 2)
+		{
+			return SevPlatformFrameCodec.ComposeError(unchecked((int)0xE0000109));
+		}
+		string address = fields[0];
+		int.TryParse(fields[1], out int clientType);
+		// 原厂对同地址的旧会话先清资源再重新登记。
+		SevPlatformClientRegistration registration = new SevPlatformClientRegistration
+		{
+			Address = address,
+			ClientType = clientType,
+			ProcessId = Environment.ProcessId,
+			RegisteredAt = DateTime.Now
+		};
+		ServerClients[address] = registration;
+		// 原厂成功应答是 "%s-%s-%s-%d-%s%s-%s" 起头 "OK"，带服务端地址与进程 ID；
+		// 字段语义只确认到「地址 + 进程 ID」，其余段待 C5 逐命令核对后补齐。
+		return $"OK-{address}-{Environment.ProcessId}";
 	}
 
 	/// <summary>
@@ -196,6 +279,12 @@ internal static class SevPlatformHost
 				_server.Dispose();
 				_server = null;
 			}
+			if (_client != null)
+			{
+				_client.Dispose();
+				_client = null;
+			}
+			ServerClients.Clear();
 			_handle = IntPtr.Zero;
 			Processes.Clear();
 			ProcessShieldFlags.Clear();

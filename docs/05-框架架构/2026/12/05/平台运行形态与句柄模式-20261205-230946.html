@@ -829,7 +829,12 @@ RTTI COL <code>0x24e2e8</code> → <code>.?AVCLoopNode@@</code>；表内两个�
 <li>新增一个模块：块链 0 → 1 → 999（内容 1288 / 1 槽）→ 尾部；尾部从 171926 平移到 173730，
 <code>GlobalVarBinding</code>/<code>RunningPolicy</code>/<code>procedure-10000-data</code> 全在，原模块参数仍 23 / 108；
 <code>ext-test.sev</code> 新增模块后键值段里 8 处 <code>ParamRoot</code> 载荷全部保留。</li>
-<li>删除模块 1：块链只剩 0 → 尾部（31394），<code>1-IMVSBlobFindModu.mdata</code> 已不存在，尾部仍在。</li>
+<li>删除模块 1：块链只剩 0 → 尾部（31394），<code>1-IMVSBlobFindModu.mdata</code> 已不存在，尾部仍在；
+<code>ext-test.sev</code> 删掉 CircleFind 块后，被删块自己的 4 处 <code>ParamRoot</code> 随之消失，
+存活 ImageSource 键值段的 4 处原量保留，其余模块 22 个参数一致。</li>
+<li>重建后二次保存（开合漂移检查）：新增模块、删除模块两条路径各自「保存 → 读回 → 再保存」，
+<code>MoudleFrame</code> 两次结果<b>逐字节相同</b>（<code>probe-A</code> 176344 / 34008，
+<code>ext-test</code> 92244 / 32663），说明重建产物本身自洽、再走补丁路径不会再变。</li>
 <li>全样本扫（19 个 <code>.sol/.Sev</code>）：17 个原样保存逐字节相同且逐参数一致；仅 <code>roundtrip*.Sev</code>
 三个遗留的空文件（只有一个流程块、无参数）被归一化成 0/1 两块，内容无损失；<code>mine-as.sol</code> 是旧的单
 <code>solution.json</code> 容器，按零兼容不读。</li>

@@ -496,6 +496,40 @@ userData 存 <code>+0x2400</code>，并把同一对值写进 <code>+0x13a80</cod
 <code>VM_M_*</code> 属服务端内部导出（无 SDK 消费者），不随本口径处理。</p>
 </div>
 
+<h2>后继模块与分支执行（B5 起点取证，2026-12-06）</h2>
+<p>来源：原厂 SDK 4.4 自带的条件分支模块样例
+<code>.tools/sdk44/modules/IfBranchModuleCs/IfBranchModuleCs.decompiled.cs</code>（435 行）。</p>
+<table>
+<tr><th>事实</th><th>证据</th></tr>
+<tr><td>后继列表是<b>模块对象的公开状态</b>，不是服务端私有表</td>
+<td><code>:218</code> <code>((IVmModule)(IsParastic ? HostModule : this)).NextModules.Count</code> ——
+工具直接读模块基类的 <code>NextModules</code></td></tr>
+<tr><td>分支类工具的后继数量上限是 <b>32</b>，超限返回 false 并提示
+「分支类 连接 超限 :32」</td><td><code>:218-226</code> <code>SpModuleCheck</code></td></tr>
+<tr><td>执行时由工具发信号让服务端重读后继列表：<code>Params["NextModuleListChange"] = ""</code></td>
+<td><code>:129</code> <code>ModuleOperate</code></td></tr>
+<tr><td>复制/粘贴时用 <code>Params["NewIdList"]</code> 传重映射后的后继 ID 串
+（<code>;</code> 分隔，映射不到的写 <code>-1</code>）</td>
+<td><code>:150-177</code> <code>PasteFinish</code></td></tr>
+<tr><td>服务端侧对应的内部导出是 <code>VM_M_GetNextModuleList</code> / <code>SetNextModuleList</code>
+（含 <code>Ex</code> 变体），调用者集中在分支类模块 DLL
+（<code>IfBranchModule</code> / <code>BranchModule_STD</code> / <code>BranchStringCpmL</code> /
+<code>ModuleBaseCLR</code> / <code>ImageSourceModule</code>）</td>
+<td>二进制字符串扫描（2026-12-06）：这些名字在
+<code>ModuleProxy\x64\ModuleFrame.dll</code> 与上述模块 DLL 中出现，托管程序集里没有</td></tr>
+</table>
+<div class="note">
+<p><b>本方现状</b>：<code>SevModule</code> 已有 <code>NextModules</code> 集合（<code>SevModule.cs:133</code>），
+且随连接表持久化（<code>SevSolutionFileStore.cs:422</code>）；但<b>没有</b>
+<code>NextModuleListChange</code> / <code>NewIdList</code> 两个契约参数，也没有「分支按结果选择后继」的执行语义，
+更没有 32 条上限的执行期校验。</p>
+<p><b>为什么本轮不动代码</b>：这条链直接决定执行顺序（<code>VM_M_SetNextModuleList</code> 写的是服务端
+执行用的后继表），属于 AGENTS.md「修改工作流执行前先评估跨模块影响」的范围。
+按 B5 对象模型统一设计后再实施，先有上面这几条可追溯证据打底；
+下一步应取证服务端如何消费 <code>NextModuleListChange</code>（ModuleFrame 侧），
+而不是直接在我们的执行器里加分支判断。</p>
+</div>
+
 <h2>后续任务</h2>
 <table>
 <tr><th>编号</th><th>内容</th><th>依赖</th></tr>

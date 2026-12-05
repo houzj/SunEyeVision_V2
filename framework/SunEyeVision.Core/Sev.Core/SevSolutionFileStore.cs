@@ -220,6 +220,13 @@ public static class SevSolutionFileStore
 		};
 		foreach (SevModule module in solution.Modules)
 		{
+			// 只有流程节点进 ProcedureBase。全局变量模块（ID 13000）与流程同挂方案根集合，
+			// 按模块写会产出 <Procedure Index="13000"> + Inside，原厂 ModuleBase 里它是普通全局模块。
+			// 原厂该节点由服务端随方案创建，本方装载后由 EnsureGlobalVariableModule 补齐。
+			if (module is not SevProcedure)
+			{
+				continue;
+			}
 			file.Procedures.Add(Capture(module));
 		}
 		// 完整保存同样要带上连接：方案里的连线此前只存在内存里，保存后全部丢失。

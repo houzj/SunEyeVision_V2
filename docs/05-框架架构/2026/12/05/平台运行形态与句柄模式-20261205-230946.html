@@ -835,31 +835,40 @@ RTTI COL <code>0x24e2e8</code> → <code>.?AVCLoopNode@@</code>；表内两个�
 <code>1-IMVSBlobFindModu</code>→1、<code>10000-21000-IMVSGroup</code>→21000、
 <code>10000-3-IMVSLoopControl</code>→3 等）全过；15 个样本原样保存仍逐字节相同、逐参数一致。
 <b>证据级别</b>：循环容器（第二段=loopId）为已证实；组容器沿同一格式串与同一调用点，
-组对象 <code>+0x28/+0x2c</code> 含义未单独取证，属同格式推断——现有样本均无组，未做组方案实机验证。</p>
+组对象 <code>+0x28/+0x2c</code> 含义未单独取证，属同格式推断。2026-12-06 拿到的原厂组样本
+<code>test.sol</code> 里组<b>没有参数块</b>（见下节），因此两段式命名只对循环容器实际生效。</p>
 </div>
-<h3>组子模块的 XML 成员关系未落盘（2026-12-06 发现，待取证）</h3>
-<p>合成方案实测（流程 10000 → 组 21000 → 子模块 1）：保存再读回后<b>子模块 1 消失</b>。
-原因在三处，都在本方代码内可定位：</p>
+<h3>组子模块成员关系：原厂 GroupSonInfo（2026-12-06 取证并落地）</h3>
+<p>原厂样本 <code>C:\Users\Administrator\Desktop\test.sol</code>（VisionMaster 保存，5.6MB，
+<code>SaveInfo Name="VisionMaster.exe"</code>，流程 10000/10001，组 21000 含 8、9、21001，组 21001 含 10、11）给出完整结构：</p>
 <ul>
-<li>写：<code>BuildProcedures</code>（<code>SevSolutionPackageCodec.cs:933-938</code>）只把 <code>procedure.Children</code>
-（顶层）写成 <code>ProcedureInsideModules/Procedure/Inside</code>，组自己的 <code>Children</code> 不写；</li>
-<li>读：<code>ParseXml</code>（<code>:1711-1718</code>）只读 <code>Procedure</code> 下的第一层 <code>Inside</code>，不递归；</li>
-<li>模型侧：<code>SevSolutionFileStore.Capture</code>（<code>:768-775</code>）会递归 <code>SevModuleSet.Modules</code>，
-所以组子模块本来就在模型里，是 XML 落盘这一段丢的。</li>
+<li><b>成员关系单独成段</b>：<code>Root/GroupSonInfo/Group[@Index]/Son[@Index]</code>，位置在
+<code>GlobalSriptInfo</code> 之后、<code>SaveImageGlobalParam</code> 之前。组可以嵌套（21000 的 Son 里含 21001）。</li>
+<li><b>流程 Inside 是扁平清单</b>：<code>ProcedureInsideModules</code> 列出流程内<b>全部</b>模块，容器的子模块紧跟容器之后
+按深度优先展开——流程 10001 实测顺序为 <code>2,3,21000,8,9,21001,10,11,4,5,12,13,14,15,16</code>。</li>
+<li><b>组本身没有参数块</b>：帧里 18 个块是 <code>0..16</code> 与 <code>13000</code>，没有 <code>21000/21001</code>；
+组的 <code>UiParamData</code>（<code>_21000+20+IMVSGroup</code>，1585 字节）只有 GUID / Position / IsReady /
+<code>[ParamRoot]</code> 等界面元数据，不含组参数。</li>
+<li><b>ModuleBase 按 ID 升序</b>：实测 <code>0..16,13000,21000,21001</code>。</li>
 </ul>
-<p>帧侧不受影响：组子模块的参数块仍会写入 <code>MoudleFrame</code>（<code>AllNodes</code> 递归），
-丢的只是 XML 的「谁在谁里面」这层关系，于是重开时这些块找不到归属节点，参数随之不可见。</p>
+<p><b>本方实现</b>：<code>BuildGroupSonInfo</code>（写成员关系段）、<code>BuildProcedures</code> 的
+<code>AddInside</code>（DFS 扁平 Inside）、<code>ParseXml</code> 的 <code>GroupSonInfo</code> 解析 +
+<code>DetachChild</code>（先脱离原容器再挂进组）、<code>BuildModules</code> 按 ID 排序。
+上一轮那条「成员关系未落盘」的 Info 提示与临时说明已删除。</p>
 <div class="note">
-<p><b>本轮处置</b>：只记录不补格式。<code>SevSolutionPackageCodec.Write</code> 开头加了
-<code>ReportUnpersistedGroupMembership</code>，保存含子模块的容器时按模块 id 报一条 Info，
-让这条限制可见而不是静默丢失；不改 XML 结构、不改帧。10 个样本原样保存仍逐字节相同，Core 与宿主构建 0 错误。</p>
-<p><b>为什么不直接补</b>：原厂这层关系怎么落盘没有证据。原厂 XML 写入点在服务端
-<code>Applications/Server/PlatformManager.dll</code>（含 <code>ProcedureInsideModules</code> 字面量），
-但现有反编译集未覆盖该函数；该 DLL 里的 <code>GroupInfo</code> / <code>SonModule</code> 字面量在代码节中找不到任何
-引用（<code>lea</code> 或 64 位立即数两种形式都扫过），REA 对该二进制的分析请求连续超时，本轮无法取得写入函数。
-安装目录 11 个示例 <code>.sol</code> 里<b>没有一个含 <code>IMVSGroup</code></b>，仓内样本同样没有。</p>
-<p><b>需要一份含组的原厂方案文件</b>（在 VM 里建一个组、放两个模块进去、保存 <code>.sol</code>）：
-有了它就能同时定死组子模块的 XML 表示与组块的两段式命名。组迁移按现行范围暂停，本条先记录不实施。</p>
+<p><b>验证（临时控制台，只跑编解码）</b>：<code>test.sol</code> 读→写→读，
+组 21000 = <code>[8,9,21001]</code>、组 21001 = <code>[10,11]</code> 全部保持；
+<code>GroupSonInfo</code> 与 <code>ProcedureInsideModules</code> 两段规范化文本与原厂<b>完全一致</b>；
+<code>ModuleBase</code> 顺序变为升序（与原厂相同），仅少 <code>13000</code>——全局变量模块不在本方模型里，
+装载时由 <code>EnsureGlobalVariableModule</code> 补齐。结论 PASS。</p>
+<p><b>桌面实测（2026-12-06，agent-desktop 驱动 Release 程序）</b>：含组方案能打开，画布出现「组合模块1」，
+说明 XML 成员关系已进入模型；但<b>运行期组仍不展开</b>：<code>Module(sp)/x64</code> 下没有 IMVSGroup 模块包，
+客户端投影把组当普通模块建，保存时组子模块（图像源）及其附件丢失。属组迁移暂停范围，本轮未修，
+已如实记录为运行期缺口。</p>
+<p><b>桌面实测顺带修掉两处</b>：① 全局变量模块（13000）与流程同挂方案根集合，旧 <code>Save</code> 把它当流程写盘，
+产出 <code>&lt;Procedure Index="13000" /&gt;</code> 与对应 <code>Inside</code>——现只捕获 <code>SevProcedure</code>；
+② 引导窗口版本号绑 <code>Lang_version</code>（资源里是原厂 <code>V4.4.0</code>），改为
+<code>AppVersionInfo.DisplayVersion</code>（rule-022）。</p>
 </div>
 <div class="note">
 <p><b>验证（临时控制台，只跑编解码）</b>：</p>

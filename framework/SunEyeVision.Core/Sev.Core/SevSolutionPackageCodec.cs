@@ -620,7 +620,6 @@ public static class SevSolutionPackageCodec
 	/// <summary>把内存模型写成方案包。已有同名文件的条目会被覆盖，未涉及的条目原样保留。</summary>
 	public static void Write(SevSolutionFileStore.SolutionFile file, string path)
 	{
-		ReportUnpersistedGroupMembership(file);
 		XDocument document = BuildXml(file);
 		// 图像源图片随方案走：先把图片读进内存并改写模块参数（原厂 SaveModuleData 的同一批动作），
 		// 再生成参数块，保证块里写的是文件名列表而不是本机绝对路径。
@@ -773,6 +772,9 @@ public static class SevSolutionPackageCodec
 					new XAttribute("Name", "GlobalScript"),
 					new XAttribute("DisplayName", "GlobalScript"),
 					new XAttribute("ModuleFile", ScriptEntry.Substring(Root.Length + 1)))),
+			// 原厂节点顺序（test.sol 实测）：… / GlobalSriptInfo / GroupSonInfo / SaveImageGlobalParam。
+			// 无组时原厂不写该节点，BuildGroupSonInfo 返回 null 由 LINQ to XML 忽略。
+			BuildGroupSonInfo(file),
 			new XElement("SaveImageGlobalParam",
 				new XElement("Param", new XAttribute("Enable", "0"), new XAttribute("Path", string.Empty))));
 
@@ -807,6 +809,34 @@ public static class SevSolutionPackageCodec
 			root.Add(proceduresInfo);
 		}
 
+		// 组子模块成员关系：有组时按原厂位置替换/插入（GlobalSriptInfo 之后、SaveImageGlobalParam 之前），
+		// 组全部删除时移除该节点，避免残留指向已不存在模块的记录。
+		XElement groupSonInfo = BuildGroupSonInfo(file);
+		XElement oldGroupSonInfo = root.Element("GroupSonInfo");
+		if (groupSonInfo != null)
+		{
+			if (oldGroupSonInfo != null)
+			{
+				oldGroupSonInfo.ReplaceWith(groupSonInfo);
+			}
+			else
+			{
+				XElement anchor = root.Element("SaveImageGlobalParam");
+				if (anchor != null)
+				{
+					anchor.AddBeforeSelf(groupSonInfo);
+				}
+				else
+				{
+					root.Add(groupSonInfo);
+				}
+			}
+		}
+		else
+		{
+			oldGroupSonInfo?.Remove();
+		}
+
 		// 原厂声明是 UTF-8 大写且不带 BOM 差异，写回时保持一致。
 		template.Declaration = new XDeclaration("1.0", "UTF-8", "yes");
 		return template;
@@ -816,9 +846,12 @@ public static class SevSolutionPackageCodec
 		SevSolutionFileStore.SolutionFile file)
 	{
 		XElement baseElement = new XElement("ModuleBase");
+		// 原厂按模块 ID 升序写 ModuleBase / ModuleCommonConnect / ModuleSubscribe
+		// （test.sol 实测：0..16、13000、21000、21001 严格升序）。
+		List<SevSolutionFileStore.ModuleNode> ordered = modules.OrderBy(m => m.Id).ToList();
 		// 原厂 ModuleBase 只列模块，流程单独放 ProcedureBase。
 		HashSet<uint> procedureIds = new HashSet<uint>(file.Procedures.Select(p => p.Id));
-		foreach (SevSolutionFileStore.ModuleNode module in modules)
+		foreach (SevSolutionFileStore.ModuleNode module in ordered)
 		{
 			if (procedureIds.Contains(module.Id))
 			{
@@ -857,7 +890,7 @@ public static class SevSolutionPackageCodec
 		XElement subscribeElement = new XElement("ModuleSubscribe");
 		// 订阅表：文件带原厂订阅行就逐行照抄，没有则按连接表展开（同一份规则在装载侧复用）。
 		List<SevSolutionFileStore.SubscriptionNode> subscriptions = SevSolutionFileStore.BuildSubscriptions(file);
-		foreach (SevSolutionFileStore.ModuleNode module in modules)
+		foreach (SevSolutionFileStore.ModuleNode module in ordered)
 		{
 			if (procedureIds.Contains(module.Id))
 			{
@@ -915,36 +948,39 @@ public static class SevSolutionPackageCodec
 	}
 
 	/// <summary>
-	/// 组/容器子模块的 XML 成员关系尚未落盘，保存时把这条限制显式报出来。
-	///
-	/// 现状：<see cref="BuildProcedures"/> 只写流程顶层的 <c>Inside</c>，而组子模块挂在
-	/// <c>SevModuleSet.Modules</c>（<c>SevCorePlatformBackend.TryAddGroupSonModule</c> 会改父节点），
-	/// 读侧也只读第一层，所以这类方案保存重开后子模块会从树里消失（帧里的参数块仍在）。
-	///
-	/// 不按猜测定格式：原厂这层关系的确切 XML 表示未取证——服务端
-	/// <c>Applications/Server/PlatformManager.dll</c> 里存在 <c>GroupInfo</c> / <c>SonModule</c> 字面量，
-	/// 但对应写入函数尚未反编译成功；安装目录 11 个示例方案里没有一个含 <c>IMVSGroup</c>。
+	/// 组/容器子模块的成员关系：原厂写在 <c>Root/GroupSonInfo</c>，与流程 <c>Inside</c> 的扁平列表并存。
+	/// 实测样本 <c>test.sol</c>（原厂保存，流程 10000/10001，组 21000/21001）：
+	/// <c>&lt;GroupSonInfo&gt;&lt;Group Index="21000"&gt;&lt;Son Index="8"/&gt;…&lt;/Group&gt;</c>，
+	/// 而 <c>ProcedureInsideModules</c> 把组子模块按深度优先展开成扁平清单
+	/// （流程 10001：2,3,21000,8,9,21001,10,11,4,5,…）。
+	/// 本方模型把子模块挂在其容器的 <c>Children</c> 上，因此由这里还原成原厂结构；
+	/// 没有含子模块的容器时不写该节点（原厂无组时也没有这个段）。
 	/// </summary>
-	private static void ReportUnpersistedGroupMembership(SevSolutionFileStore.SolutionFile file)
+	private static XElement BuildGroupSonInfo(SevSolutionFileStore.SolutionFile file)
 	{
+		XElement root = new XElement("GroupSonInfo");
 		foreach (SevSolutionFileStore.ModuleNode procedure in file.Procedures)
 		{
 			foreach (SevSolutionFileStore.ModuleNode child in procedure.Children)
 			{
-				Report(child);
+				Collect(child);
 			}
 		}
+		return root.HasElements ? root : null;
 
-		static void Report(SevSolutionFileStore.ModuleNode node)
+		void Collect(SevSolutionFileStore.ModuleNode node)
 		{
 			if (node.Children.Count > 0)
 			{
-				SunEyeVision.Log.LogHelper.Info(
-					$"方案保存：模块 {node.Id}（{node.ModuleName}）含 {node.Children.Count} 个子模块，"
-					+ "其成员关系尚未按原厂格式落盘，重开该方案时这些子模块不会出现在树里。");
-				foreach (SevSolutionFileStore.ModuleNode grandChild in node.Children)
+				XElement group = new XElement("Group", new XAttribute("Index", node.Id));
+				foreach (SevSolutionFileStore.ModuleNode son in node.Children)
 				{
-					Report(grandChild);
+					group.Add(new XElement("Son", new XAttribute("Index", son.Id)));
+				}
+				root.Add(group);
+				foreach (SevSolutionFileStore.ModuleNode son in node.Children)
+				{
+					Collect(son);
 				}
 			}
 		}
@@ -969,13 +1005,24 @@ public static class SevSolutionPackageCodec
 			XElement children = new XElement("Procedure", new XAttribute("Index", procedure.Id));
 			foreach (SevSolutionFileStore.ModuleNode child in procedure.Children)
 			{
-				children.Add(new XElement("Inside", new XAttribute("Index", child.Id)));
+				AddInside(children, child);
 			}
 			insideElement.Add(children);
 		}
 
 		return new XElement("ProceduresInfo", baseElement, insideElement,
 			new XElement("ConnectInfo"), new XElement("SubscribeInfo"));
+
+		// 原厂 Inside 是流程内全部模块的扁平清单：容器（组/循环）的子模块紧跟容器之后深度优先展开，
+		// 嵌套关系由 GroupSonInfo 单独表达（test.sol 实测，见 BuildGroupSonInfo）。
+		static void AddInside(XElement parent, SevSolutionFileStore.ModuleNode node)
+		{
+			parent.Add(new XElement("Inside", new XAttribute("Index", node.Id)));
+			foreach (SevSolutionFileStore.ModuleNode son in node.Children)
+			{
+				AddInside(parent, son);
+			}
+		}
 	}
 
 	/// <summary>
@@ -1754,7 +1801,47 @@ public static class SevSolutionPackageCodec
 			}
 		}
 
+		// 组子模块成员关系：原厂写在 Root/GroupSonInfo，流程 Inside 只是扁平清单。
+		// 读到时先把子模块从流程/容器的扁平挂载里摘下来，再按 Group/Son 顺序挂进组。
+		foreach (XElement groupElement in document.Root?.Element("GroupSonInfo")?.Elements("Group")
+			?? Enumerable.Empty<XElement>())
+		{
+			uint groupId = (uint?)groupElement.Attribute("Index") ?? 0u;
+			if (!map.TryGetValue(groupId, out SevSolutionFileStore.ModuleNode group))
+			{
+				continue;
+			}
+			foreach (XElement son in groupElement.Elements("Son"))
+			{
+				uint sonId = (uint?)son.Attribute("Index") ?? 0u;
+				if (!map.TryGetValue(sonId, out SevSolutionFileStore.ModuleNode child))
+				{
+					continue;
+				}
+				DetachChild(file.Procedures, sonId);
+				group.Children.Add(child);
+			}
+		}
+
 		return file;
+	}
+
+	/// <summary>把给定节点从流程与所有容器的子列表里摘掉（组关系重挂前先脱离原容器）。</summary>
+	private static void DetachChild(IEnumerable<SevSolutionFileStore.ModuleNode> procedures, uint childId)
+	{
+		foreach (SevSolutionFileStore.ModuleNode procedure in procedures)
+		{
+			Detach(procedure);
+		}
+
+		void Detach(SevSolutionFileStore.ModuleNode parent)
+		{
+			parent.Children.RemoveAll(node => node.Id == childId);
+			foreach (SevSolutionFileStore.ModuleNode child in parent.Children)
+			{
+				Detach(child);
+			}
+		}
 	}
 
 	/// <summary>

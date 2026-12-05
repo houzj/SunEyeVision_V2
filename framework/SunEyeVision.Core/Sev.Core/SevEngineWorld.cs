@@ -101,6 +101,9 @@ internal sealed class SevEngineModule
 
 	internal bool? Ready { get; set; }
 
+	/// <summary>是否被屏蔽（原厂 IMVS_ShieldProcess 的屏蔽位）。</summary>
+	internal bool Forbidden { get; set; }
+
 	/// <summary>按输入端口集合聚合就绪（原厂 <c>ReflashReadyState</c> 的判据）。</summary>
 	internal bool InputsReady => !Inputs.Any(p => p != null && !p.Ready);
 

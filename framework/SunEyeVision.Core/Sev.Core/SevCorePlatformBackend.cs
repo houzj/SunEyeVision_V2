@@ -212,19 +212,15 @@ public sealed class SevCorePlatformBackend : ISevPlatformHostBackend
 	/// <summary>方案内全部流程 ID（原厂 IMVS_ExecuteOnce / IMVS_ContinousRunStart 的作用范围）。</summary>
 	public uint[] GetProcedureIds()
 	{
-		SevSolution solution = SevSolution.Instance;
-		if (solution?.AllModules == null)
-		{
-			return null;
-		}
 		List<uint> ids = new List<uint>();
-		foreach (SevModule module in solution.AllModules.Values)
+		foreach (SevEngineModule module in SevEngineWorld.Instance.Modules.Values)
 		{
-			if (module is SevProcedure procedure)
+			if (module.ModuleType == 1u)
 			{
-				ids.Add(procedure.ID);
+				ids.Add(module.Id);
 			}
 		}
+		ids.Sort();
 		return ids.ToArray();
 	}
 
@@ -1334,19 +1330,21 @@ public sealed class SevCorePlatformBackend : ISevPlatformHostBackend
 
 	private bool FillProcessList(IntPtr buffer, bool onlyExecutable)
 	{
-		SevSolution solution = SevSolution.Instance;
-		if (buffer == IntPtr.Zero || solution?.AllModules == null)
+		if (buffer == IntPtr.Zero)
 		{
 			return false;
 		}
-		List<SevProcedure> procedures = new List<SevProcedure>();
-		foreach (SevModule module in solution.AllModules.Values)
+		// 原厂流程表由服务端持有：新建方案时客户端还没有投影节点，从客户端取会得到空表，
+		// 导致客户端建不出流程投影（表现为新建方案后没有流程、画布空白）。
+		List<SevEngineModule> procedures = new List<SevEngineModule>();
+		foreach (SevEngineModule module in SevEngineWorld.Instance.Modules.Values)
 		{
-			if (module is SevProcedure procedure && (!onlyExecutable || !procedure.IsForbidden))
+			if (module.ModuleType == 1u && (!onlyExecutable || !module.Forbidden))
 			{
-				procedures.Add(procedure);
+				procedures.Add(module);
 			}
 		}
+		procedures.Sort((a, b) => a.Id.CompareTo(b.Id));
 		int count = Math.Min(procedures.Count, MaxProcessCount);
 		ImvsSdkDefine.IMVS_PROCESS_INFO_LIST list = new ImvsSdkDefine.IMVS_PROCESS_INFO_LIST
 		{
@@ -1356,12 +1354,12 @@ public sealed class SevCorePlatformBackend : ISevPlatformHostBackend
 		};
 		for (int i = 0; i < count; i++)
 		{
-			SevProcedure procedure = procedures[i];
+			SevEngineModule procedure = procedures[i];
 			list.astProcessInfo[i] = new ImvsSdkDefine.IMVS_PROCESS_INFO
 			{
-				nProcID = procedure.ID,
+				nProcID = procedure.Id,
 				strProcName = Utf8Fix(procedure.Name ?? string.Empty, 64),
-				nModuleType = ((ISevModule)procedure).ModuleType,
+				nModuleType = procedure.ModuleType,
 				strProcGUID = Utf8Fix(string.Empty, 256),
 				nInitErrorCode = 0,
 				nReserved = new uint[4]

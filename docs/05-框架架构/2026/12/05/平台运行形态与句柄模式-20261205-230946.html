@@ -244,6 +244,28 @@ code{background:#f4f4f4;padding:1px 4px;border-radius:3px;font-size:13px}
 客户端还原成 <code>IMVS_MODULE_WORK_STAUS</code> 走 <code>infoType 14</code>。</p>
 </div>
 
+<h2>推送宏 2002 的字段格式（已取到形状，语义未确认）</h2>
+<table>
+<tr><th>项</th><th>取值</th><th>证据</th></tr>
+<tr><td>解析函数</td><td><code>CServerManager::ParseModuleInfoRes</code>（<code>06060_1806c2b10</code>）</td>
+<td><code>ParsePubBuf</code> 的 <code>case 0x7d2</code>（<code>06044_1806be0c0:119</code>）</td></tr>
+<tr><td>格式串</td><td><code>"%u.%u.%[^.].%[^.].%u.%[^.].%u"</code>，<b>7 段、以 <code>.</code> 分隔</b></td>
+<td><code>06060_1806c2b10</code> 的 <code>sscanf_s</code>，返回不等 7 即判 <code>0xE0000108</code></td></tr>
+<tr><td>段类型</td><td>4 个 <code>%u</code> + 3 个 <code>%[^.]</code>（字符串）</td><td>同上</td></tr>
+<tr><td>承载结构</td><td><code>IMVS_MODULE_INFO</code>：回调入参标量 <code>0x264</code> = 612 字节，与本方结构体实测大小完全一致</td>
+<td><code>06060_1806c2b10</code> 的 <code>local_2a8 = 0x26400000000</code>；<code>ImvsSdkDefine.IMVS_MODULE_INFO</code></td></tr>
+<tr><td>已确认字段</td><td>含 Module ID、ModuleName、DisplayName（日志 "<code>Module registration information: Module ID:[%u]; ModuleName:[%s]; DisplayName:[%s]</code>"）</td>
+<td>同上日志常量</td></tr>
+<tr><td>字段顺序</td><td><b>未确认</b>。三个字符串缓冲分别是 256 / 68 / 284 字节，只能确定 256 的属于 DisplayName、≈64 的属于 ModuleName；其余 <code>%u</code> 落在 <code>nNodeID</code>/<code>nIsFatherLoop</code>/<code>nModuleType</code>/<code>nProcessID</code>/<code>nAlgorithmInitResult</code> 的哪一个，拼装侧未定位</td>
+<td><code>PlatformManager.dll</code> 内既无 <code>"%u.%u.%[^.]"</code> 也无 <code>"2002-"</code> 字面量，采样侧不在该 DLL</td></tr>
+</table>
+<div class="note">
+<p>停手依据：语义顺序指不出「文件:行号」，按「原厂证据先行」的补证闸门不得实施，
+因此 2002 只登记格式、不接入分派；客户端当前收到 2002 会记一次「未接入」日志并丢弃。
+补证方向：找到 2002 的拼装侧（<code>ModuleProxy</code> 或平台侧发布封装），
+以 <code>.%u.</code> 的实际参数顺序确定后，再按 <code>IMVS_MODULE_INFO</code> 还原。</p>
+</div>
+
 <h2>后续任务</h2>
 <table>
 <tr><th>编号</th><th>内容</th><th>依赖</th></tr>

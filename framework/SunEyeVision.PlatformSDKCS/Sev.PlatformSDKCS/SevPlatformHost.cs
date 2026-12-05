@@ -1945,7 +1945,22 @@ internal static class SevPlatformHost
 	}
 
 	/// <summary>连续运行默认间隔（毫秒）。原厂实测周期约 100ms，可由 IMVS_SetContinousRunInterval 覆盖。</summary>
-	internal const uint DefaultContinuousIntervalMs = 100;
+	internal static uint DefaultContinuousIntervalMs { get; private set; } = 100;
+
+	/// <summary>
+	/// 设置连续运行默认间隔（原厂 IMVS_SetContinousRunInterval 的无流程 ID 版本）。
+	/// 原厂该入口设置的是服务端全局默认值，新启动的连续运行按它取间隔；
+	/// 传 0 恢复默认（原厂对 0 不设死值，等同「用默认」）。
+	/// </summary>
+	internal static int SetDefaultContinuousInterval(uint intervalMs)
+	{
+		lock (ContinuousRuns)
+		{
+			DefaultContinuousIntervalMs = intervalMs == 0u ? 100u : intervalMs;
+		}
+		LogHelper.Info($"连续运行默认间隔设置为 {DefaultContinuousIntervalMs}ms");
+		return Ok;
+	}
 
 	private static readonly Dictionary<uint, ContinuousRunTask> ContinuousRuns = new Dictionary<uint, ContinuousRunTask>();
 

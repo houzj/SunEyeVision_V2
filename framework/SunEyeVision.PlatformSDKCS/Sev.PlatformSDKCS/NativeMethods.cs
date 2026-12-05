@@ -58,7 +58,20 @@ internal static class NativeMethods
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
 	public static int IMVS_GetPlatformDetailedInfo(IntPtr handle, IntPtr pstPlatformDetailedInfo)
 	{
-		return SevPlatformHost.Ok;
+		// 同一原生入口的指针变体（C# 侧按签名重载）：转发到结构体重载并回写，
+		// 不能像此前那样直接返回成功——调用方拿到的会是一块未回填的结构。
+		if (pstPlatformDetailedInfo == IntPtr.Zero)
+		{
+			return SevPlatformHost.ParamNotExist;
+		}
+		ImvsSdkDefine.IMVS_PLATFORM_DETAILED_INFO info =
+			Marshal.PtrToStructure<ImvsSdkDefine.IMVS_PLATFORM_DETAILED_INFO>(pstPlatformDetailedInfo);
+		int result = IMVS_GetPlatformDetailedInfo(handle, ref info);
+		if (result == SevPlatformHost.Ok)
+		{
+			Marshal.StructureToPtr(info, pstPlatformDetailedInfo, false);
+		}
+		return result;
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
@@ -181,8 +194,8 @@ internal static class NativeMethods
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
 	public static int IMVS_SetContinousRunInterval(IntPtr handle, uint millSecond)
 	{
-		// 无流程 ID 的全局版本：对本产品没有额外的全局间隔语义，保留入口并显式返回成功。
-		return SevPlatformHost.Ok;
+		// 无流程 ID 的全局版本：原厂写服务端连续运行默认间隔，新启动的连续运行按它取周期。
+		return SevPlatformHost.SetDefaultContinuousInterval(millSecond);
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
@@ -535,8 +548,12 @@ internal static class NativeMethods
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
 	public static int IMVS_ShieldModuleCbResult(IntPtr handle, uint nShiledFlag = 0u)
 	{
-		// 通知类入口：屏蔽回调结果上报，自托管无对端，直接成功。
-		return SevPlatformHost.Ok;
+		// 全局屏蔽模块结果回调：0 = 不屏蔽（恢复全部上报）、非 0 = 屏蔽（全部不上报）。
+		// 落到与 IMVS_SetReportModuleResult_V2 同一张上报开关表，只影响推送，不影响结果缓存写入。
+		ISevPlatformHostBackend backend = SevPlatformHostBackend.Engine;
+		return backend.SetReportModuleResult(nShiledFlag == 0u ? 2 : 1, 0u, nShiledFlag == 0u)
+			? SevPlatformHost.Ok
+			: SevPlatformHost.Retryable;
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
@@ -571,15 +588,56 @@ internal static class NativeMethods
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
 	public static int IMVS_MakeModulesPrepared(IntPtr handle, IntPtr pstCamPicInfoList)
 	{
-				// 原厂用于把相机图预置进模块；本产品图像源自行取图，没有这条链，空操作返回成功。
-		return SevPlatformHost.Ok;
+		// 原厂「加载后静默执行」：VmSolution.Load 在 SDK 模式且 isSilentExecute 时调
+		// SilentExecute(1)（legacy/.../Vm.Core/VmSolution.cs:2205-2207），由服务端把全部模块
+		// 跑一遍让它们进入就绪（同文件 :3295-3298 注释「在 OnExecuteAfterLoad 中需要调用，否则出错」）。
+		// nIsAllModuRun=0 表示只做相机图预置；本产品图像源自行取图、没有相机图预置对象，故不执行。
+		// 静默的含义是不向界面推送结果，因此执行期间临时关掉结果上报，结束后恢复。
+		int allModules = 0;
+		if (pstCamPicInfoList != IntPtr.Zero)
+		{
+			allModules = Marshal.PtrToStructure<ImvsSdkDefine.IMVS_CAMERA_PIC_INFO_LIST>(pstCamPicInfoList).nIsAllModuRun;
+		}
+		if (allModules == 0)
+		{
+			return SevPlatformHost.Ok;
+		}
+		return SilentExecuteAllModules();
+	}
+
+	/// <summary>静默执行全部流程：执行期间不上报结果，结束后恢复上报（异常路径同样恢复）。</summary>
+	private static int SilentExecuteAllModules()
+	{
+		ISevPlatformHostBackend backend = SevPlatformHostBackend.Engine;
+		if (backend == null)
+		{
+			return SevPlatformHost.Retryable;
+		}
+		backend.SetReportModuleResult(1, 0u, false);
+		try
+		{
+			return SevPlatformHost.ExecuteAllProcedures();
+		}
+		finally
+		{
+			backend.SetReportModuleResult(2, 0u, true);
+		}
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
 	public static int IMVS_MakeModulesPreparedBySelfRun(IntPtr handle, IntPtr pstCamPicInfoList)
 	{
-				// 同上：自执行版的相机图预置，本产品无对应链路。
-		return SevPlatformHost.Ok;
+		// 自执行版与原版走同一套「加载后静默执行」语义（原厂 PF_/非 PF_ 只是调用通道不同）。
+		int allModules = 0;
+		if (pstCamPicInfoList != IntPtr.Zero)
+		{
+			allModules = Marshal.PtrToStructure<ImvsSdkDefine.IMVS_CAMERA_PIC_INFO_LIST>(pstCamPicInfoList).nIsAllModuRun;
+		}
+		if (allModules == 0)
+		{
+			return SevPlatformHost.Ok;
+		}
+		return SilentExecuteAllModules();
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。

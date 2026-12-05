@@ -429,6 +429,35 @@ userData 存 <code>+0x2400</code>，并把同一对值写进 <code>+0x13a80</cod
 （<code>04933_180620cc0:103</code> / <code>:146</code>）——即<b>两种模块列表元素布局</b></td>
 <td><b>暂不实现</b>：要先确定两种布局与 <code>IMVS_MODULE_INFO</code>/<code>_U</code> 变体的元素大小对应关系，
 现有证据只到「同一函数、flag 不同」，不足以保证填对结构</td></tr>
+<tr><td><code>IMVS_PF_SetAllCameraCheckParam</code></td>
+<td><code>CClientManager::PF_SetAllCameraCheckParam</code>（<code>04990_180630e10</code>）：
+<code>SM_GetAllModuleList</code> 取全部模块，只对模块名为 <code>GlobalCameraModule</code> 或
+<code>CameraModule</code> 的（<code>:65</code> / <code>:70</code> 两处 <code>strcmp</code>）调
+<code>SetParamValue(id, "CheckCameraOpened", …)</code>；写入常量 <code>DAT_180aab591</code> 在
+<code>iMVS-6000PlatformSDK.dll 0xaaa391</code> 处是<b>空串</b>；申请内存失败回 <code>0xE0000002</code></td>
+<td><b>已实现</b>：<code>SevPlatformHost.SetAllCameraCheckParam</code> 走同一顺序
+（全部模块 → 按名过滤 → 写空串），入口句柄无效回 <code>0xE0000006</code></td></tr>
+<tr><td><code>IMVS_PF_FilterCallBackResult</code></td>
+<td><code>SM_FilterCallBackResult</code>（<code>05857_180677cd0</code>）：<b>不发任何命令</b>，
+只校验 <code>nModuNum ≤ IMVS_PF_MAX_MODULE_NUM</code>、<code>nDataTypeNum ≤ IMVS_PF_MAX_DATATYPE_NUM</code>
+（否则 <code>0xE0000001</code>），然后把条件整块拷进 <code>CServerManager+0x2408</code>
+（<code>memset</code> 长度 <code>0xa3e0</code> = 327×128 + 96）</td>
+<td><b>暂不实现</b>：原厂是纯本地缓存，只在后续结果推送时生效；本方结果分发（<code>SevResultDispatcher</code>）
+还没有过滤层，且 <code>IMVS_PF_FILTER_CONDITION</code> 的结构在本方托管定义里不存在（原厂也没给托管包装）。
+要接必须先定结构并落过滤语义，归 B6</td></tr>
+<tr><td><code>IMVS_PF_GetCallBackModuResStatus</code></td>
+<td><code>SM_GetModuleState</code>（<code>05859_1806780b0</code>）：命令 <b>1039</b>，报文 <code>"%d-%u"</code>
+（1039, <code>nModuleID</code>，<code>:100</code>）；应答需 ≥3 段，第 1 段 <code>"OK"</code>，第 2 段
+<code>atoi</code> 写 <code>nEnableFlag</code>、第 3 段写 <code>nCallBackFlag</code>（<code>:130-145</code>）；
+入口给 <code>nEnableFlag</code> 传的初值是 <code>1</code>（<code>05263_180642d50:44</code>）</td>
+<td><b>暂不实现</b>：要按模块回答「是否使能 + 是否已回调结果」两个状态，
+本方只有 <code>ModuleEnableFlags</code>，没有按模块的回调结果标志；补状态与
+<code>PF_GetProcessWorkStatus</code> 同批，留 B5</td></tr>
+<tr><td><code>IMVS_PF_GetCameraConnectStatus</code></td>
+<td>入口 <code>05291_1806446c0</code> 句柄无效回 <code>0xe0000006</code>，否则调 <code>FUN_1806311c0</code>；
+该函数反编译出来是<b>空函数体</b>（<code>04992_1806311c0</code> 只有 8 行）</td>
+<td><b>无证据，不动</b>。与导出侧 <code>FUN_1806985c0</code> 同一情形：Ghidra 未能还原函数体，
+先换手段（离线重反编译该地址）再定语义</td></tr>
 </table>
 
 <h2>后续任务</h2>

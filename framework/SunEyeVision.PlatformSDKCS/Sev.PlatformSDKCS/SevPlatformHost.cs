@@ -1248,6 +1248,66 @@ internal static class SevPlatformHost
 		return backend.TryFillAllModuleList(buffer) ? Ok : ParamNotExist;
 	}
 
+	/// <summary>
+	/// 给所有相机模块把 <c>CheckCameraOpened</c> 置为空串（原厂 <c>IMVS_PF_SetAllCameraCheckParam</c> →
+	/// <c>CClientManager::PF_SetAllCameraCheckParam</c>，<c>04990_180630e10</c>）：
+	/// 先 <c>SM_GetAllModuleList</c>，再只对模块名为 <c>GlobalCameraModule</c> / <c>CameraModule</c> 的
+	/// 逐个 <c>SetParamValue(id, "CheckCameraOpened", …)</c>（<c>:65-70</c> 的两处 <c>strcmp</c> 判据）。
+	/// 写入的常量 <c>DAT_180aab591</c> 解出来是空串（<c>iMVS-6000PlatformSDK.dll 0xaaa391</c>），
+	/// 即「清掉已开相机校验标记」，不是置 1。内存申请失败按原厂返回 <c>0xE0000002</c>（<c>:24-29</c>）。
+	/// </summary>
+	internal static int SetAllCameraCheckParam(IntPtr handle)
+	{
+		if (handle == IntPtr.Zero || handle != _handle)
+		{
+			return unchecked((int)0xE0000006);
+		}
+		ISevPlatformHostBackend backend = SevPlatformHostBackend.Engine;
+		int listSize = Marshal.SizeOf(typeof(ImvsSdkDefine.IMVS_MODULE_INFO_LIST));
+		int infoSize = Marshal.SizeOf(typeof(ImvsSdkDefine.IMVS_MODULE_INFO));
+		IntPtr buffer = IntPtr.Zero;
+		try
+		{
+			try
+			{
+				buffer = Marshal.AllocHGlobal(listSize);
+			}
+			catch (OutOfMemoryException)
+			{
+				return unchecked((int)0xE0000002);
+			}
+			// 原厂只申请不清零，这里清零是为了让未写满的 nNum 不会带着上一次的残留值。
+			Marshal.Copy(new byte[listSize], 0, buffer, listSize);
+			if (!backend.TryFillAllModuleList(buffer))
+			{
+				return ParamNotExist;
+			}
+			int count = Marshal.ReadInt32(buffer);
+			for (int i = 0; i < count; i++)
+			{
+				ImvsSdkDefine.IMVS_MODULE_INFO info =
+					Marshal.PtrToStructure<ImvsSdkDefine.IMVS_MODULE_INFO>(buffer + 4 + (i * infoSize));
+				string moduleName = ReadFixedName(info.strModuleName);
+				if (moduleName != "GlobalCameraModule" && moduleName != "CameraModule")
+				{
+					continue;
+				}
+				if (!backend.SetParamValue(info.nNodeID, "CheckCameraOpened", string.Empty))
+				{
+					return Retryable;
+				}
+			}
+			return Ok;
+		}
+		finally
+		{
+			if (buffer != IntPtr.Zero)
+			{
+				Marshal.FreeHGlobal(buffer);
+			}
+		}
+	}
+
 	/// <summary>按模块类型过滤的模块列表（原厂 IMVS_GetModuleListByType）。</summary>
 	internal static int GetModuleListByType(uint moduleType, IntPtr buffer)
 	{

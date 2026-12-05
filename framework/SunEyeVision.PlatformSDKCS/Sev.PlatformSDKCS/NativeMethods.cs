@@ -718,6 +718,13 @@ internal static class NativeMethods
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
+	// 原厂无入参：取全部模块，对 GlobalCameraModule / CameraModule 逐个写 CheckCameraOpened（04990_180630e10）。
+	public static int IMVS_PF_SetAllCameraCheckParam(IntPtr handle)
+	{
+		return SevPlatformHost.SetAllCameraCheckParam(handle);
+	}
+
+	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
 	public static int IMVS_CopyModuleParam(IntPtr handle, uint nSrcModuleId, uint nDstModuleId)
 	{
 				// 全部参数：运行参数 + 二进制参数 + 界面参数。

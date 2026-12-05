@@ -71,7 +71,7 @@ OVERRIDE = {
     'IMVS_PF_FilterCallBackResult': ('待核', '回调结果过滤未核对'),
     'IMVS_PF_GetProcedureShieldStatus': ('等价', '与 IMVS_GetProcedureShieldGlobalCtrl 同实现（原厂同落 FUN_180674330）'),
     'IMVS_PF_GetCameraConnectStatus': ('待核', '相机连接状态，相机链在工具层'),
-    'IMVS_PF_SetAllCameraCheckParam': ('待核', '相机校验参数，属相机链'),
+    'IMVS_PF_SetAllCameraCheckParam': ('实现', 'SevPlatformHost.SetAllCameraCheckParam：取全部模块，对 GlobalCameraModule/CameraModule 写 CheckCameraOpened=""（04990_180630e10；常量 DAT_180aab591 为空串）'),
     'IMVS_CheckPassword': ('实现', '本方无密码能力，恒定通过（与原方入口统计口径一致）'),
     'IMVS_PF_CheckPassword': ('等价', 'IMVS_CheckPassword（方案文件不带密码，恒定通过）'),
     'IMVS_PF_CtrlShieldProcess': ('等价', 'IMVS_ShieldProcess / CtrlCallBackModuResult'),

@@ -1412,7 +1412,8 @@ public sealed class SevCorePlatformBackend : ISevPlatformHostBackend
 				TypeName = port.TypeName,
 				IsCombination = !port.IsLeaf,
 				IsForce = port.IsForce,
-				IsPrefer = port.IsPrefer
+				IsPrefer = port.IsPrefer,
+				ExtraData = port.ExtraData
 			};
 			foreach (SevEnginePort child in port.Children)
 			{
@@ -1431,7 +1432,8 @@ public sealed class SevCorePlatformBackend : ISevPlatformHostBackend
 			TypeName = port.TypeName,
 			IsCombination = !port.IsLeaf,
 			IsForce = port.IsForce,
-			IsPrefer = port.IsPrefer
+			IsPrefer = port.IsPrefer,
+			ExtraData = port.ExtraData
 		};
 		foreach (SevEnginePort child in port.Children)
 		{

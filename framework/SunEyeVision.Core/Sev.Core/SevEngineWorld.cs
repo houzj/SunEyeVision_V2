@@ -23,6 +23,13 @@ internal sealed class SevEnginePort
 	/// <summary>是否优先关联（原厂 <c>IsPrefer</c>）。</summary>
 	internal bool IsPrefer { get; set; }
 
+	/// <summary>
+	/// 端口声明的扩展串（原厂 szExtraData，形如 "CanSubscribe=true;Visible=true"）。
+	/// 客户端靠它还原 CanSubscribe / AutoSubscribeByOther / Visible 等可订阅标记，
+	/// 调试窗口的「输入源」候选列表完全依赖这些标记，丢了会得到空列表。
+	/// </summary>
+	internal string ExtraData { get; set; }
+
 	/// <summary>叶子端口无子项；组合端口按子项一一配对。</summary>
 	internal List<SevEnginePort> Children { get; } = new List<SevEnginePort>();
 
@@ -265,7 +272,8 @@ internal sealed class SevEngineWorld
 				Name = item.Name,
 				TypeName = item.TypeName,
 				IsForce = item.IsForce,
-				IsPrefer = item.IsPrefer
+				IsPrefer = item.IsPrefer,
+				ExtraData = item.ExtraData
 			};
 			FillPorts(port.Children, item.Children);
 			target.Add(port);

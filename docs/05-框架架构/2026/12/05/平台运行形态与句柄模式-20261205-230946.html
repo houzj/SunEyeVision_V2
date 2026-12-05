@@ -625,7 +625,65 @@ userData 存 <code>+0x2400</code>，并把同一对值写进 <code>+0x13a80</cod
 <code>VM_M_AddLoop(procedureId, loopId)</code> 交给循环管理器 <code>FUN_180110070</code>（<code>03401_18013dbd0</code>），
 是流程内的独立容器 id 空间，<b>不是模块 DLL</b>——安装目录只有 <code>IMVSGroup</code> 模块目录、没有 <code>IMVSLoop</code>；
 组自带的 <code>EnableLoop</code>（<code>IMVSGroup.cs:29</code>）是「组内循环」开关，与这个容器不是同一件事。
-补它要先定循环容器的执行语义、保存结构与 IO，属设计级工作量，本轮不按名字猜实现。</p>
+执行语义见下节；按现行范围仍不做占位实现。</p>
+</div>
+
+<h2>循环容器执行语义取证（2026-12-06）</h2>
+<p>类身份先定：<code>ModuleFrame.dll</code> 的 <code>CLoopNode</code> vtable 在 <code>.rdata 0x228d08</code>，
+RTTI COL <code>0x24e2e8</code> → <code>.?AVCLoopNode@@</code>；表内两个虚函数
+<code>0x1800ac090</code>（析构）与 <code>0x1800ac1c0</code>（<code>CLoopNode::DoWork</code>，执行入口）。
+基类 <code>CLoopTopology</code> vtable 在 <code>0x228d20</code>（COL <code>0x24e368</code>）。</p>
+<table>
+<tr><th>语义</th><th>原厂落点</th><th>读出的规则</th></tr>
+<tr><td>执行入口</td><td><code>01967_1800ac1c0</code> <code>CLoopNode::DoWork</code></td><td>容器级虚函数槽 1，由流程执行器调用</td></tr>
+<tr><td>范围来源</td><td><code>01973_1800adb50</code> <code>CLoopNode::GetLoopRangeFromSubRecord</code></td><td>从子记录参数容器 <code>+0xf8</code> 取 <code>"StartIndex"</code>→<code>+0x160</code>、<code>"EndIndex"</code>→<code>+0x164</code>；取值失败记日志并按 0 处理</td></tr>
+<tr><td>区间口径</td><td><code>01967:199-201,438-439</code></td><td>index 从 <code>+0x160</code> 起，<b>while index &lt; +0x164</b>（右开区间）；<code>start ≥ stop</code> 时零次迭代，只把内层模块状态复位为 0（<code>01967:858-925</code>）</td></tr>
+<tr><td>轮次间隔</td><td><code>01967:435-437</code></td><td><code>+0x168</code> 毫秒，&gt;0 时每轮 <code>Sleep</code></td></tr>
+<tr><td>轮次计数</td><td><code>01967:421</code></td><td><code>+0x16c</code> 每轮 +1（日志 <code>currentIndex</code>）</td></tr>
+<tr><td>运行时参数</td><td><code>01967:226,277,328</code></td><td>每轮把 <code>StartIndex</code>／<code>EndIndex</code>／<code>LoopIndex</code> 写回自身参数容器，供内层模块绑定</td></tr>
+<tr><td>中断判据</td><td><code>01975_1800adef0</code> <code>CLoopNode::IsBreakLoop</code></td><td><code>+0x1b8</code> 中断开关；<code>+0x1b0</code> 比较类型 1 整数 / 2 浮点 / 3 字符串；<code>+0x1b4</code> 运算符 1 <code>&lt;</code> 2 <code>&gt;</code> 3 <code>==</code> 4 <code>!=</code> 5 <code>&lt;=</code> 6 <code>&gt;=</code></td></tr>
+<tr><td>内层执行</td><td><code>01967:425-431</code></td><td>每轮构造内层执行器（<code>02857_1800ffe30</code>）并调其虚函数槽 1；内层头模块列表在 <code>+0x190</code>、尾模块在 <code>+0x1a0</code></td></tr>
+<tr><td>内层标志</td><td><code>01967:394-419</code></td><td><code>+0x58</code> bit2（分支忽略）与 bit1（异常忽略）下发给内层头模块；头模块全被忽略时整轮跳过（日志 <code>all inner heads are branch ignored</code>）</td></tr>
+<tr><td>禁用</td><td><code>01967:104-110</code></td><td><code>+0x82 == 0</code> → 直接返回 4 并置 <code>+0x84 = 4</code>，不执行内层</td></tr>
+<tr><td>结束态</td><td><code>01967:946-951</code></td><td><code>+0x84</code> 置 0/1/2（由 <code>+0x58</code> 的 bit0/bit1/bit2 推导），随后记 <code>finished</code></td></tr>
+</table>
+<p><b>结论</b>：创建（<code>03041_180110070</code>）、保存（<code>01120_18004e300</code> 的 <code>%d-Loop-%d.mdata</code>）、
+执行（本轮 <code>01967</code> + <code>01973</code> + <code>01975</code>）三段证据已齐，
+但托管层 <code>VM.Core</code>／<code>VM.PlatformSDKCS</code> 对该容器零调用、驱动方是原生 UI，
+且 <code>AGENTS.md</code> 现行范围明确「循环语义修改暂停」，故台账维持<b>已挂起</b>，不做占位实现。</p>
+<div class="note">
+<p><b>未确认</b>：循环容器的<b>输入/输出端口契约</b>——目前只证实它把 <code>StartIndex</code>／<code>EndIndex</code>／<code>LoopIndex</code>
+写进自身参数容器供内层绑定，未见到端口级收发 API 调用。若将来接续该容器，这一段仍需补证。</p>
+</div>
+
+<h2>参数入口核对：原厂工具侧与编辑侧是两条不同 API（B8，2026-12-06）</h2>
+<table>
+<tr><th>层</th><th>原厂实现</th><th>本方对应</th></tr>
+<tr><td>工具/模块实现侧</td><td><code>CModuleParamBase</code>（<code>VM.PlatformSDKCS.decompiled.cs:19674</code>）：
+<code>GetParamValue</code>／<code>SetParamValue</code>／<code>GetBinaryData</code>／<code>SetBinaryData</code>
+全部转 <code>ServerSDKAPI.IMVS_*</code></td><td><code>CModuleParamBase.cs:43/52</code> 同样是 @原厂形态，但本方工具一次都没用它</td></tr>
+<tr><td>界面/编辑侧</td><td><code>VmModule.Params</code>（<code>VM.Core.decompiled.cs:10094</code>）→ <code>ModuleParam</code> 索引器
+（<code>:19624</code>），写路径带撤销登记并回调 <code>OnModuleParamChanged</code></td>
+<td><code>SevModule.Params</code>（<code>SevModule.cs:320</code>）→ <code>Core/ModuleParam.cs</code> 为原样迁移，一致</td></tr>
+<tr><td>本方自造项</td><td>无对应物</td><td><code>SevModule.TryGetParam/SetParamValue/SetRuntimeParamValue/SetBinaryParamValue/RemoveParam</code>
+（<code>SevModule.cs:4032/4047/4065/4071/4077</code>）直接读写 <code>ParamValues</code>，被工具层 60+ 处调用</td></tr>
+</table>
+<p><b>收敛方向</b>：工具侧对齐 <code>CModuleParamBase</code>（SDK seam），编辑侧对齐 <code>ModuleParam</code>，
+删掉自造的一组 protected 访问器。但改工具调用点之前必须先定两件事，否则会把缺陷放大：</p>
+<ol>
+<li><b>服务端写参是否触发模块业务处理</b>：<b>已确认会</b>。1016（<code>SM_SetParamValue</code>，格式串
+<code>%d-%u-Set*%s*%s</code>，命令表第 14 行）→ <code>02163_1806206c0</code> 解析 →
+<code>01862_1805db1c0</code> 查模块（查不到返回 <code>0xE0000302</code>）→
+<code>01884_1805dfd70</code> → <code>01877_1805de710:85-125</code> 取模块侧写入处理器
+（函数指针在 <code>+0x7d518</code>，未装载时用 <code>+0x7d510</code> 的 <code>GetProcAddress</code> 回退），
+再以 <code>(*pcVar7)(name, value, …)</code> 调用。即写参不是纯落库，由模块自己解释参数名；
+本方 <code>SevCorePlatformBackend.SetParamValue</code>（<code>:1853</code>）的 <code>NotifyParamChanged</code> 与之同向。</li>
+<li><b>写参是否置方案脏标志</b>：仍未取证。本方 <code>SetParamValue</code> 每次都 <code>SevSolution.MarkModified()</code>
+（<code>SevCorePlatformBackend.cs:1851</code>）；原厂执行期会更新 <code>CurrentImagePath</code> 这类运行态参数，
+若也置脏就会出现「跑一次就提示保存」。这一步未取证前，不能把工具写路径直接切到该 seam。</li>
+</ol>
+<div class="note">
+<p><b>未做</b>：本轮只核对形态与风险，不改代码。自造访问器仍保留，避免在证据缺口上做行为变更。</p>
 </div>
 
 <h2>方案容器逐段复查（B3，2026-12-06）</h2>

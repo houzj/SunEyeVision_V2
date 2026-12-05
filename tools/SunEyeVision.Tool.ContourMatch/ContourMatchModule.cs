@@ -196,31 +196,42 @@ public class ContourMatchModule : SevModule
 		}
 		SortResults(results, ParseInt("SortType", 2));
 
-		SevIO output = Outputs["OutputImage"];
-		PublishOutputValue(output.Children["MatchNum"], new object[] { results.Count });
+		// 输出端口按声明结构分组发布（modules/Location/ContourMatch/ContourMatch.xml Output 分类，
+		// 与原厂 IMVSContourMatchModu.xml 逐字相同）：MatchRect / Match Point / ROI 是组合端口，
+		// 其余是 Output 分类下的平级 Filter。此前按不存在的 OutputImage 组合取子项，
+		// 取到 null 后直接空引用，模块每轮执行都在发布阶段失败、结果区拿不到任何输出。
+		PublishOutputValue(Outputs["MatchNum"], new object[] { results.Count });
 		// 声明里 MatchStatus 是逐条数组（Display 用 ArrayMatch 与匹配框对齐），这里按条给“该条命中”。
 		// 分数/个数/角度限值判定尚未实现，因此它目前只表示“有命中”，不代表原厂全部判定语义。
-		PublishOutputValue(output.Children["MatchStatus"], results.ConvertAll(_ => (object)true).ToArray());
-		PublishOutputValue(output.Children["MatchBoxCenterX"], results.ConvertAll(p => (object)p.CenterX).ToArray());
-		PublishOutputValue(output.Children["MatchBoxCenterY"], results.ConvertAll(p => (object)p.CenterY).ToArray());
-		PublishOutputValue(output.Children["MatchBoxWidth"], results.ConvertAll(p => (object)p.Width).ToArray());
-		PublishOutputValue(output.Children["MatchBoxHeight"], results.ConvertAll(p => (object)p.Height).ToArray());
-		PublishOutputValue(output.Children["MatchBoxAngle"], results.ConvertAll(p => (object)p.AngleDeg).ToArray());
-		PublishOutputValue(output.Children["MatchPointX"], results.ConvertAll(p => (object)p.CenterX).ToArray());
-		PublishOutputValue(output.Children["MatchPointY"], results.ConvertAll(p => (object)p.CenterY).ToArray());
-		PublishOutputValue(output.Children["MatchScale"], results.ConvertAll(p => (object)p.Scale).ToArray());
-		PublishOutputValue(output.Children["MatchScaleX"], results.ConvertAll(p => (object)p.ScaleX).ToArray());
-		PublishOutputValue(output.Children["MatchScaleY"], results.ConvertAll(p => (object)p.ScaleY).ToArray());
-		PublishOutputValue(output.Children["MatchModelIndex"], results.ConvertAll(p => (object)p.ModelIndex).ToArray());
-		PublishOutputValue(output.Children["MatchModelName"], results.ConvertAll(p => (object)p.ModelName).ToArray());
-		PublishOutputValue(output.Children["MatchScore"], results.ConvertAll(p => (object)p.Score).ToArray());
+		PublishOutputValue(Outputs["MatchStatus"], results.ConvertAll(_ => (object)1).ToArray());
+
+		SevIO matchRect = Outputs["MatchRect"];
+		SevIO matchRectCenter = matchRect.Children["MatchRectCenter"];
+		PublishOutputValue(matchRectCenter.Children["MatchBoxCenterX"], results.ConvertAll(p => (object)p.CenterX).ToArray());
+		PublishOutputValue(matchRectCenter.Children["MatchBoxCenterY"], results.ConvertAll(p => (object)p.CenterY).ToArray());
+		PublishOutputValue(matchRect.Children["MatchBoxWidth"], results.ConvertAll(p => (object)p.Width).ToArray());
+		PublishOutputValue(matchRect.Children["MatchBoxHeight"], results.ConvertAll(p => (object)p.Height).ToArray());
+		PublishOutputValue(matchRect.Children["MatchBoxAngle"], results.ConvertAll(p => (object)p.AngleDeg).ToArray());
+
+		SevIO matchPoint = Outputs["Match Point"];
+		PublishOutputValue(matchPoint.Children["MatchPointX"], results.ConvertAll(p => (object)p.CenterX).ToArray());
+		PublishOutputValue(matchPoint.Children["MatchPointY"], results.ConvertAll(p => (object)p.CenterY).ToArray());
+
+		PublishOutputValue(Outputs["MatchScale"], results.ConvertAll(p => (object)p.Scale).ToArray());
+		PublishOutputValue(Outputs["MatchScaleX"], results.ConvertAll(p => (object)p.ScaleX).ToArray());
+		PublishOutputValue(Outputs["MatchScaleY"], results.ConvertAll(p => (object)p.ScaleY).ToArray());
+		PublishOutputValue(Outputs["MatchModelIndex"], results.ConvertAll(p => (object)p.ModelIndex).ToArray());
+		PublishOutputValue(Outputs["MatchModelName"], results.ConvertAll(p => (object)p.ModelName).ToArray());
+		PublishOutputValue(Outputs["MatchScore"], results.ConvertAll(p => (object)p.Score).ToArray());
 
 		// 检测区域回读（结果显示里的蓝色 ROI 框）：本工具的 ROI 是轴对齐矩形，角度恒为 0。
-		PublishOutputValue(output.Children["DetectCenterX"], new object[] { roiX });
-		PublishOutputValue(output.Children["DetectCenterY"], new object[] { roiY });
-		PublishOutputValue(output.Children["DetectWidth"], new object[] { roiW });
-		PublishOutputValue(output.Children["DetectHeight"], new object[] { roiH });
-		PublishOutputValue(output.Children["DetectAngle"], new object[] { 0.0 });
+		SevIO roiPort = Outputs["ROI"];
+		SevIO detectCenter = roiPort.Children["DetectRectCenterPoint"];
+		PublishOutputValue(detectCenter.Children["DetectCenterX"], new object[] { roiX });
+		PublishOutputValue(detectCenter.Children["DetectCenterY"], new object[] { roiY });
+		PublishOutputValue(roiPort.Children["DetectWidth"], new object[] { roiW });
+		PublishOutputValue(roiPort.Children["DetectHeight"], new object[] { roiH });
+		PublishOutputValue(roiPort.Children["DetectAngle"], new object[] { 0.0 });
 	}
 
 	/// <summary>汇总全部模型槽位（撤销重做用）；格式为本方格式，不与原厂模型文件互通。</summary>

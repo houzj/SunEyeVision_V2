@@ -4040,10 +4040,52 @@ public class SevModule : SevFrameTreeBase, ISevModule, ISevFrameBase, IParent, I
 		{
 			throw new InvalidOperationException($"模块 {StrModuleName ?? GetType().Name} 的输出端口为空");
 		}
+		// 原厂端口值的承载类型＝服务端结果结构字段类型（SevIO.SetValueFromServer：
+		// string → IMVS_MODULE_STRING_VALUE_EX[]、byte → IMVS_MODULE_BYTEDATA_VALUE_EX_Data[]）。
+		// 工具直接给裸 string/byte 时，按原厂类型做判定的读端取不到值——
+		// 例如 ImageListPanelBase.GetModuleSel 用 `array.GetValue(0) is IMVS_MODULE_STRING_VALUE_EX`
+		// 读 CurImagePath，判定失败会直接 return，执行期缩略图选中项不跟随。
+		values = NormalizePortValues(io, values);
 		LogHelper.Debug($"发布输出端口:{io.Name},值元素={values?.Length ?? 0},订阅者={io.ValueChangedSubscriberCount},ExecuteCount={ExecuteCount}");
 		io.ExecuteCount = ExecuteCount;
 		io.Value = values;
 		io.InvokeValueChangedEvent();
+	}
+
+	/// <summary>
+	/// 把工具发布的裸值规整为原厂端口承载类型（只处理原厂有结构体包装的两种）。
+	/// 已经是对应结构体时原样返回，重复发布不重复包装。
+	/// </summary>
+	private static object[] NormalizePortValues(SevIO io, object[] values)
+	{
+		if (values == null || values.Length == 0)
+		{
+			return values;
+		}
+		switch (io.TypeName)
+		{
+			case "string":
+				if (values[0] is ImvsSdkDefine.IMVS_MODULE_STRING_VALUE_EX)
+				{
+					return values;
+				}
+				return Array.ConvertAll(values, value => (object)new ImvsSdkDefine.IMVS_MODULE_STRING_VALUE_EX
+				{
+					strValue = value?.ToString() ?? string.Empty,
+					nReserved = new uint[4]
+				});
+			case "byte":
+				if (values[0] is ImvsSdkDefine.IMVS_MODULE_BYTEDATA_VALUE_EX_Data)
+				{
+					return values;
+				}
+				return Array.ConvertAll(values, value => (object)new ImvsSdkDefine.IMVS_MODULE_BYTEDATA_VALUE_EX_Data
+				{
+					hexValue = value as byte[] ?? Array.Empty<byte>()
+				});
+			default:
+				return values;
+		}
 	}
 
 	/// <summary>

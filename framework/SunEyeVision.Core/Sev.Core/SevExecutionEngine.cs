@@ -420,6 +420,10 @@ internal static class SevExecutionEngine
 		if (values == null || values.Length == 0)
 		{
 			item.nParamType = ToParamType(typeName);
+			// 原厂结果结构来自原生定长数组，客户端取值端（ModuleManager.GetValueFromServer）
+			// 对相应字段直接 Array.ConvertAll；给 null 会抛 ArgumentNullException，
+			// 整轮结果表的文本行全部刷不出来。空结果也必须给空数组。
+			FillEmptyValueArray(ref item, typeName);
 			return item;
 		}
 
@@ -448,8 +452,9 @@ internal static class SevExecutionEngine
 				break;
 			case "image":
 				item.nParamType = 4;
-				item.pImageValue = ToImageChunks(values, moduleId, executeCount, itemIndex);
-				if (item.pImageValue == null)
+				item.pImageValue = ToImageChunks(values, moduleId, executeCount, itemIndex)
+					?? Array.Empty<ImvsSdkDefine.IMVS_MODULE_CHUNK_VALUE_EX_Data>();
+				if (item.pImageValue.Length == 0)
 				{
 					item.nValueStatus = 0;
 					item.nValueNum = 0;
@@ -467,6 +472,36 @@ internal static class SevExecutionEngine
 				break;
 		}
 		return item;
+	}
+
+	/// <summary>
+	/// 按结果类型给空数组：客户端取值端对相应字段直接做 Array.ConvertAll，
+	/// null 会抛 ArgumentNullException，使整轮结果文本无法刷新。
+	/// </summary>
+	private static void FillEmptyValueArray(
+		ref ImvsSdkDefine.IMVS_MODULE_RESULT_INFO_EX_Data item, string typeName)
+	{
+		switch (typeName)
+		{
+			case "int":
+				item.pIntValue = Array.Empty<int>();
+				break;
+			case "float":
+				item.pFloatValue = Array.Empty<float>();
+				break;
+			case "double":
+				item.pDoubleValue = Array.Empty<double>();
+				break;
+			case "string":
+				item.pStringValue = Array.Empty<ImvsSdkDefine.IMVS_MODULE_STRING_VALUE_EX>();
+				break;
+			case "image":
+				item.pImageValue = Array.Empty<ImvsSdkDefine.IMVS_MODULE_CHUNK_VALUE_EX_Data>();
+				break;
+			case "byte":
+				item.pByteValue = Array.Empty<ImvsSdkDefine.IMVS_MODULE_BYTEDATA_VALUE_EX_Data>();
+				break;
+		}
 	}
 
 	/// <summary>
@@ -558,9 +593,14 @@ internal static class SevExecutionEngine
 			new ImvsSdkDefine.IMVS_MODULE_STRING_VALUE_EX[values.Length];
 		for (int i = 0; i < values.Length; i++)
 		{
+			object value = values.GetValue(i);
+			// 端口值已按原厂承载类型发布（string 端口是 IMVS_MODULE_STRING_VALUE_EX），
+			// 直接 ToString 会得到类型名，必须取 strValue。
 			result[i] = new ImvsSdkDefine.IMVS_MODULE_STRING_VALUE_EX
 			{
-				strValue = values.GetValue(i)?.ToString() ?? string.Empty,
+				strValue = value is ImvsSdkDefine.IMVS_MODULE_STRING_VALUE_EX s
+					? s.strValue
+					: value?.ToString() ?? string.Empty,
 				nReserved = new uint[4]
 			};
 		}
@@ -578,7 +618,9 @@ internal static class SevExecutionEngine
 			result[i] = new ImvsSdkDefine.IMVS_MODULE_BYTEDATA_VALUE_EX_Data
 			{
 				strValue = string.Empty,
-				hexValue = bytes ?? new byte[] { value == null ? (byte)0 : Convert.ToByte(value) },
+				hexValue = bytes
+					?? (value is ImvsSdkDefine.IMVS_MODULE_BYTEDATA_VALUE_EX_Data d ? d.hexValue : null)
+					?? new byte[] { value == null ? (byte)0 : Convert.ToByte(value) },
 				nReserved = new uint[4]
 			};
 		}

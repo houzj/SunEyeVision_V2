@@ -80,12 +80,12 @@ internal static class Program
 	/// 首次访问时按名装载，这里只确保日志服务（原厂 MvLogServer）伴随进程存在。
 	/// </summary>
 	/// <returns>false 表示启动条件不满足，调用方应终止启动。</returns>
-	private static bool EnsurePlatformService()
+	private static bool EnsureEngineReady()
 	{
 		try
 		{
 			// 日志服务是与主程序同生共死的伴随进程（原厂 MvLogServer），走 UDP，按进程名确保。
-			PlatformServiceLauncher.EnsureProcessRunning("SunEyeVision.LogService",
+			CompanionProcessLauncher.EnsureProcessRunning("SunEyeVision.LogService",
 				Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "..", "SunEyeVision.LogService", "SunEyeVision.LogService.exe"),
 				"run", 8000, message => LogHelper.Info(message));
 			// 访问即装配：装载失败在这里直接抛出，不留到第一次平台调用。
@@ -100,10 +100,9 @@ internal static class Program
 		}
 	}
 
-	
 	private static void StartApp(string[] args)
 	{
-		if (!EnsurePlatformService())
+		if (!EnsureEngineReady())
 		{
 			return;
 		}

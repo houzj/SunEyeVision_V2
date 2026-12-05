@@ -75,10 +75,7 @@
   <Folder Name="/Host/">
     <Project Path="host/SunEyeVision/SunEyeVision.csproj" />
     <Project Path="host/SunEyeVision.HostShell/SunEyeVision.HostShell.csproj" />
-    <!-- 平台三服务形态：协议 / 服务宿主 / 客户端 / 日志服务 / 进程看护 -->
-    <Project Path="host/SunEyeVision.PlatformProtocol/SunEyeVision.PlatformProtocol.csproj" />
-    <Project Path="host/SunEyeVision.PlatformService/SunEyeVision.PlatformService.csproj" />
-    <Project Path="host/SunEyeVision.PlatformClient/SunEyeVision.PlatformClient.csproj" />
+    <!-- 日志服务与进程看护：原厂 MvLogServer / vServerApp 形态 -->
     <Project Path="host/SunEyeVision.LogService/SunEyeVision.LogService.csproj" />
     <Project Path="host/SunEyeVision.Watchdog/SunEyeVision.Watchdog.csproj" />
   </Folder>

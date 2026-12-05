@@ -947,7 +947,8 @@ AlgorithmTabRoot.cs:1094-1106）、<code>SevIOCollection.GetAllLeafIO</code>、
 <tr><td>P5 验证</td><td>参数页探针 + 桌面实测（组与流程各一遍）</td><td>五页签齐全、输入输出加删改、保存重开幂等；日志无「声明节点类型未登记」</td></tr>
 </table>
 
-<p><b>本轮状态</b>：已落 <code>IButtonSelecter</code>、<code>CommonParam</code>（XmlParser 构建 0 警告 0 错误）。
+<p><b>本轮状态</b>：<code>IButtonSelecter</code>、<code>CommonParam</code> 先落在 <code>SunEyeVision.XmlParser</code>（当时只为打断依赖环），
+取证后已按原件归属迁入新程序集 <code>SunEyeVision.DynamicObjectConfigControl</code>，见本节末「归属程序集」。
 P2–P4 未开始。P1 逐行读原件后发现依赖比初版清单更宽，按实际依赖重拆：</p>
 <table>
 <tr><th>子批</th><th>内容</th><th>新增依赖（原件证据）</th></tr>
@@ -957,6 +958,47 @@ P2–P4 未开始。P1 逐行读原件后发现依赖比初版清单更宽，按
 <p>两子批都完成后 P1 才算闭环（Input/Output 页签既能显示也能增删改）；
 只做 P1a 时「多选」下拉项会因缺 <code>Picker</code> 不可用，届时按原厂保留该项并让窗口缺失显式报错，
 不做静默降级。</p>
+
+<p><b>归属程序集（2026-12-06 取证后定案）</b>：这批类不能放进 <code>SunEyeVision.XmlParser</code>，也不能放进
+<code>SunEyeVision.XmlUi</code>，原因是原件把「模型 + 窗口」单独装在一个面板程序集里，而本方的两个既有程序集
+都被平台机制绑死：</p>
+<ul>
+<li><code>DynamicObjectConfigControl.csproj</code>（原件，路径
+<code>docs/07-工具逆向/decompiled/ModuleControls/DynamicObjectConfigControl/DynamicObjectConfigControl.csproj</code>）：
+<code>UseWPF=True</code>，同时引用 <code>Apps.XmlParser</code>、<code>Apps.XmlUI</code>、<code>VMControls.WPF</code>；
+<code>Apps.XmlParser.ParamTab</code> 命名空间下的 <code>GroupParam</code>/<code>GroupInputParam</code> 与
+<code>Picker</code>/<code>ShowChildWin</code>/<code>DynamicIOConfigControl</code> 全在这一个程序集内。</li>
+<li><code>ParamUserControl.xaml.cs:62-69</code>：参数对象来自「非 XmlParser 程序集」时，按该程序集名加载
+<code>/{程序集名};component/DataTemplate/ParamUserControlDataTemplate.xaml</code> 并合并进全局模板字典。
+把组参数类塞进 <code>XmlParser</code> 会让这段机制不再触发（模板不加载）；塞进 <code>XmlUi</code>
+则它会去加载 XmlUi 的 <code>DataTemplate/...</code>（实际路径是 <code>Styles/...</code>），同样取不到模板。</li>
+<li><code>BaseNode.cs:457-475</code>：XML 节点名没有点时被拼成 <code>defaultNameSpace + "." + 首字母大写名</code>，
+<code>defaultNameSpace</code> 取调用方命名空间，所以节点类必须叫 <code>SunEyeVision.XmlParser.ParamTab.GroupInputParam</code>
+——命名空间不能跟着新程序集改名。</li>
+</ul>
+<p>因此新建 <code>controls/SunEyeVision.DynamicObjectConfigControl</code>（原样对应原件归属）：
+模型类保持命名空间 <code>SunEyeVision.XmlParser.ParamTab</code>，窗口放在
+<code>SunEyeVision.DynamicObjectConfigControl[.UI|.UI.Data]</code>；已加入宿主工程引用并写入
+<code>host/SunEyeVision/myLibs/Librarys.Config</code>，<code>ActivatorWrap</code> 才认得到这些节点类型。</p>
+
+<p><b>本批已落地（构建 0 错误，宿主 Release 0 错误，覆盖检查 PASS）</b>：</p>
+<table>
+<tr><th>文件</th><th>原厂证据</th><th>说明</th></tr>
+<tr><td><code>DynamicObjectConfigControl.UI.Data/PickDataBase.cs</code></td><td><code>PickDataBase.cs:8-95</code></td><td>多选数据基类；<code>GetCheckedLeafNode</code> 只收「全选且可见输出」的叶子</td></tr>
+<tr><td><code>DynamicObjectConfigControl.UI.Data/IOPickData.cs</code></td><td><code>IOPickData.cs:1-29</code></td><td>输入取前置输出树、输出取内部输出树（<code>GetFrontSevIOTree</code>/<code>GetInsideSevIOTree</code>）</td></tr>
+<tr><td><code>DynamicObjectConfigControl.UI.Data/DisplayPickData.cs</code></td><td><code>DisplayPickData.cs:1-18</code></td><td>显示对象多选（<code>GetInsideDisplayTree</code>）</td></tr>
+<tr><td><code>DynamicObjectConfigControl/Picker.xaml(.cs)</code></td><td><code>Picker.xaml:1-40</code>、<code>Picker.xaml.cs:1-41</code></td><td>批量选择窗口，复用 <code>SunEyeVision.XmlUi.ParamTab.CheckBoxConfigTreeView</code>；勾选树控件在同程序集时须用 <code>x:Name</code></td></tr>
+<tr><td><code>DynamicObjectConfigControl.UI/ShowChildWin.xaml(.cs)</code></td><td><code>ShowChildWin.xaml:1-17</code>、<code>.xaml.cs:1-12</code></td><td>只读列出 IO 的全部叶子名（<code>VmIODecorate.DisplayChildrenCommand</code> 用）</td></tr>
+<tr><td><code>DynamicObjectConfigControl.Common/CommonParam.cs</code>、<code>IButtonSelecter.cs</code></td><td><code>CommonParam.cs:6-25</code>、<code>IButtonSelecter.cs</code></td><td>参数行基类与选择器接口</td></tr>
+<tr><td><code>Apps.XmlParser.ParamTab/SetInternalObjectToParentObjectOperation.cs</code></td><td><code>SetInternalObjectToParentObjectOperation.cs:1-308</code></td><td>按目标显示对象特征重建显示对象与输出 IO；<code>CreatOutputIOByOldIO</code> 是 <code>DynamicObjectManager.SetObjectMapByIO</code> 的硬依赖</td></tr>
+</table>
+
+<p><b>本批未落地</b>：<code>DisplayObjectDecorate</code>（355 行）、<code>GroupDisplayParam</code>（314 行）、
+<code>DynamicObjectManager</code>（253 行）、<code>GroupParam</code>（414 行）、<code>GroupInputParam</code>/<code>GroupOutputParam</code>、
+<code>VmIODecorate</code>（368 行）、模板字典 <code>DataTemplate/ParamUserControlDataTemplate.xaml</code> 与
+<code>DynamicIOConfigControl</code>。其中 <code>DynamicObjectManager</code> 的两个静态添加方法住在
+<code>GroupDisplayParam</code>（原厂 <code>GroupDisplayParam.cs:226-285</code>），所以 P1 与 P3 的模型部分必须同批编译，
+不能先只做 P1。</p>
 
 
 <div class="note">

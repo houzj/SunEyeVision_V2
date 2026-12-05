@@ -1,6 +1,7 @@
 // 来源：原厂 DynamicObjectConfigControl.UI.Data/PickDataBase.cs:8-95
 //   多选窗口的数据基类：EnumEntrysA 为 Holder 树，GetCheckedLeafNode 只收「全选且可见输出」的叶子。
-//   原厂程序集 DynamicObjectConfigControl → 本方并入 SunEyeVision.XmlParser。
+//   原厂程序集 DynamicObjectConfigControl → 本方新建同名职责程序集 SunEyeVision.DynamicObjectConfigControl；
+//   命名空间沿用 SunEyeVision.XmlParser.ParamTab（与原厂 Apps.XmlParser.ParamTab 同形）。
 using System.Collections;
 using System.Collections.Generic;
 using System.ComponentModel;

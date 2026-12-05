@@ -352,7 +352,8 @@ internal static class SevExecutionEngine
 		// 上报开关只拦「推送」，结果缓存照写（关掉上报后历史查询仍可取到本轮结果）。
 		if (SevResultReportSwitch.ShouldReport(module.ID))
 		{
-			// 原厂只有一个回灌入口：VmSolution.MModuleManager_OnModuleResultCallBack(result, isCallBack: true)
+			// 原厂只有一个回灌入口：客户端的 MModuleManager_OnModuleResultCallBack(result)
+			// → VmSolution.MModuleManager_OnModuleResultCallBack(ref result, isCallBack: true)
 			// → VmSolution.SetValue（legacy/docs/07-工具逆向/decompiled/Managed/VM.Core.Project/VM.Core/VmSolution.cs:4188-4360）。
 			// SetValue 负责：① 按结果重写输出端口并推进端口执行号（:4256-4270）、
 			// ② Inputs/Outputs.SetExecuteCount + module.IsEmpty=false（:4326-4338）、
@@ -361,7 +362,7 @@ internal static class SevExecutionEngine
 			// 切换节点按执行号取值会命中「值不属于本轮」判据（SevIO.GetValue），结果区取不到值。
 			SevResultDispatcher.EnqueueModuleResult(processId, executeCount, () =>
 			{
-				SevSolution.MModuleManager_OnModuleResultCallBack(ref record, isCallBack: true);
+				SevSolution.MModuleManager_OnModuleResultCallBack(record);
 			});
 		}
 	}

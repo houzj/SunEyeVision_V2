@@ -10,7 +10,7 @@ namespace SunEyeVision.PlatformService;
 /// <summary>
 /// 后端命令族（第三批）：把 <see cref="ISevPlatformHostBackend"/> 剩余入口原样挂到协议上。
 ///
-/// 服务进程本身就是引擎宿主，<see cref="SevPlatformHostBackend.Current"/> 在服务端指向
+/// 服务进程本身就是引擎宿主，<see cref="SevPlatformHostBackend.Engine"/> 在服务端指向
 /// 托管对象图实现（<c>SevCorePlatformBackend</c>）。因此这里的处理器全部是**薄转发**：
 /// 语义只有一份（对象图里的那一份），远端与进程内调用不会出现两套行为。
 /// 后端返回 false 表示「对象图里没有这个对象 / 没有该端口」这类真实事实，
@@ -97,7 +97,7 @@ internal static partial class EngineCommands
 	private static ISevPlatformHostBackend Backend()
 	{
 		EngineHost.Initialize();
-		return SevPlatformHostBackend.Current;
+		return SevPlatformHostBackend.Engine;
 	}
 
 	/// <summary>后端事实性 false → 明确错误码（不返回假成功）。</summary>

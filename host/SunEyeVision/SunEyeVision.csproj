@@ -66,9 +66,6 @@
     <ProjectReference Include="../../tools/SunEyeVision.Tool.ContourMatch/SunEyeVision.Tool.ContourMatch.csproj" ReferenceOutputAssembly="false" Private="false" />
     <ProjectReference Include="../../framework/SunEyeVision.UnRedo/SunEyeVision.UnRedo.csproj" />
     <ProjectReference Include="../../framework/SunEyeVision.PlatformSDKCS/SunEyeVision.PlatformSDKCS.csproj" />
-    <!-- 远程引擎客户端：UseRemoteEngine=1 时把平台后端换成远程实现（宿主 → 平台服务） -->
-    <ProjectReference Include="../SunEyeVision.PlatformClient/SunEyeVision.PlatformClient.csproj" />
-    <ProjectReference Include="../SunEyeVision.PlatformProtocol/SunEyeVision.PlatformProtocol.csproj" />
     <ProjectReference Include="../../framework/SunEyeVision.Utility/SunEyeVision.Utility.csproj" />
     <ProjectReference Include="../../framework/SunEyeVision.Util/SunEyeVision.Util.csproj" />
     <ProjectReference Include="../../framework/SunEyeVision.AppData/SunEyeVision.AppData.csproj" />

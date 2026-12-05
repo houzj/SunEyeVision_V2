@@ -149,7 +149,7 @@ internal static partial class EngineCommands
 				}
 				moduleIds.Add(id);
 			}
-			ISevPlatformHostBackend backend = SevPlatformHostBackend.Current;
+			ISevPlatformHostBackend backend = SevPlatformHostBackend.Engine;
 			bool ok = isAdd
 				? backend.TryAddGroupSonModule(groupId, moduleIds.ToArray())
 				: backend.TryRemoveGroupSonModule(groupId, moduleIds.ToArray());
@@ -233,7 +233,7 @@ internal static partial class EngineCommands
 		{
 			EngineHost.Initialize();
 			// 上报模式按模块（PART）：关闭后结果仍进缓存，只是不再推给客户端。
-			bool ok = SevPlatformHostBackend.Current.SetReportModuleResult(1, moduleId, false);
+			bool ok = SevPlatformHostBackend.Engine.SetReportModuleResult(1, moduleId, false);
 			return new PlatformResponse
 			{
 				Body = JsonSerializer.SerializeToElement(new { moduleId, subscribed = false, ok })
@@ -274,7 +274,7 @@ internal static partial class EngineCommands
 				{
 					return Error(PlatformCommand.ParamInvalid, "items 中存在空 name/data");
 				}
-				if (!SevPlatformHostBackend.Current.SetUIParam(moduleId, name, Convert.FromBase64String(data)))
+				if (!SevPlatformHostBackend.Engine.SetUIParam(moduleId, name, Convert.FromBase64String(data)))
 				{
 					LogHelper.Error($"[写界面参数] 写入失败 id={moduleId} key={name}");
 					return Error(PlatformCommand.NotSupported, "写界面参数失败：" + name);
@@ -305,7 +305,7 @@ internal static partial class EngineCommands
 			EngineHost.Initialize();
 			int started = 0;
 			PlatformServer server = PlatformServer.Current;
-			foreach (uint procedureId in SevPlatformHostBackend.Current.GetProcedureIds() ?? Array.Empty<uint>())
+			foreach (uint procedureId in SevPlatformHostBackend.Engine.GetProcedureIds() ?? Array.Empty<uint>())
 			{
 				if (SevSolution.Instance.GetModule(procedureId) is not SevProcedure procedure)
 				{
@@ -348,7 +348,7 @@ internal static partial class EngineCommands
 		{
 			return;
 		}
-		uint[] ids = SevPlatformHostBackend.Current?.GetProcedureIds() ?? Array.Empty<uint>();
+		uint[] ids = SevPlatformHostBackend.Engine.GetProcedureIds() ?? Array.Empty<uint>();
 		ImvsSdkDefine.IMVS_PROC_CONTIEXECUTE_INFO_LIST list = new ImvsSdkDefine.IMVS_PROC_CONTIEXECUTE_INFO_LIST
 		{
 			nNum = (uint)Math.Min(ids.Length, 1000),
@@ -380,7 +380,7 @@ internal static partial class EngineCommands
 			EngineHost.Initialize();
 			int stopped = 0;
 			PlatformServer server = PlatformServer.Current;
-			foreach (uint procedureId in SevPlatformHostBackend.Current.GetProcedureIds() ?? Array.Empty<uint>())
+			foreach (uint procedureId in SevPlatformHostBackend.Engine.GetProcedureIds() ?? Array.Empty<uint>())
 			{
 				if (SevSolution.Instance.GetModule(procedureId) is not SevProcedure procedure)
 				{
@@ -485,7 +485,7 @@ internal static partial class EngineCommands
 		try
 		{
 			EngineHost.Initialize();
-			uint[] ids = SevPlatformHostBackend.Current.GetFirstLayerModuleIds(objectId);
+			uint[] ids = SevPlatformHostBackend.Engine.GetFirstLayerModuleIds(objectId);
 			if (ids == null)
 			{
 				return Error(PlatformCommand.NotSupported, "对象不存在：" + objectId);
@@ -533,7 +533,7 @@ internal static partial class EngineCommands
 		try
 		{
 			EngineHost.Initialize();
-			IList<SevModuleIoPort> ports = SevPlatformHostBackend.Current.GetModuleIoPorts(moduleId, (int)ioClass);
+			IList<SevModuleIoPort> ports = SevPlatformHostBackend.Engine.GetModuleIoPorts(moduleId, (int)ioClass);
 			if (ports == null)
 			{
 				return Error(PlatformCommand.NotSupported, "模块不存在：" + moduleId);
@@ -585,7 +585,7 @@ internal static partial class EngineCommands
 		try
 		{
 			EngineHost.Initialize();
-			if (!SevPlatformHostBackend.Current.TrySetProcStopOnNg(procedureId, stopAction))
+			if (!SevPlatformHostBackend.Engine.TrySetProcStopOnNg(procedureId, stopAction))
 			{
 				return Error(PlatformCommand.NotSupported, "流程不存在：" + procedureId);
 			}
@@ -611,7 +611,7 @@ internal static partial class EngineCommands
 		try
 		{
 			EngineHost.Initialize();
-			if (!SevPlatformHostBackend.Current.TryGetProcStopOnNg(procedureId, out uint stopAction))
+			if (!SevPlatformHostBackend.Engine.TryGetProcStopOnNg(procedureId, out uint stopAction))
 			{
 				return Error(PlatformCommand.NotSupported, "流程不存在：" + procedureId);
 			}
@@ -638,7 +638,7 @@ internal static partial class EngineCommands
 		try
 		{
 			EngineHost.Initialize();
-			if (!SevPlatformHostBackend.Current.TrySetProcedureReentrant(enable.Value, num))
+			if (!SevPlatformHostBackend.Engine.TrySetProcedureReentrant(enable.Value, num))
 			{
 				return Error(PlatformCommand.NotSupported, "设置重入失败");
 			}
@@ -659,7 +659,7 @@ internal static partial class EngineCommands
 		try
 		{
 			EngineHost.Initialize();
-			if (!SevPlatformHostBackend.Current.TryGetProcedureReentrant(out bool enable, out uint num))
+			if (!SevPlatformHostBackend.Engine.TryGetProcedureReentrant(out bool enable, out uint num))
 			{
 				return Error(PlatformCommand.NotSupported, "读取重入失败");
 			}
@@ -824,7 +824,7 @@ internal static partial class EngineCommands
 		{
 			EngineHost.Initialize();
 			List<object> items = new List<object>();
-			foreach (uint procedureId in SevPlatformHostBackend.Current.GetProcedureIds() ?? Array.Empty<uint>())
+			foreach (uint procedureId in SevPlatformHostBackend.Engine.GetProcedureIds() ?? Array.Empty<uint>())
 			{
 				if (SevSolution.Instance.GetModule(procedureId) is not SevProcedure procedure)
 				{
@@ -942,11 +942,7 @@ internal static partial class EngineCommands
 				Index = ReadString(request.Body, "index"),
 				IsIndexConstant = ReadUInt(request.Body, "isIndexConstant")
 			};
-			ISevPlatformHostBackend backend = SevPlatformHostBackend.Current;
-			if (backend == null)
-			{
-				return Error(PlatformCommand.NotSupported, "平台后端未注册");
-			}
+			ISevPlatformHostBackend backend = SevPlatformHostBackend.Engine;
 			if (!backend.SetResultSubscription(subscription, delete))
 			{
 				return Error(PlatformCommand.NotSupported,
@@ -990,11 +986,7 @@ internal static partial class EngineCommands
 		try
 		{
 			EngineHost.Initialize();
-			ISevPlatformHostBackend backend = SevPlatformHostBackend.Current;
-			if (backend == null)
-			{
-				return Error(PlatformCommand.NotSupported, "平台后端未注册");
-			}
+			ISevPlatformHostBackend backend = SevPlatformHostBackend.Engine;
 			IList<SevResultSubscribe> subscriptions = backend.GetResultSubscriptions(ids.ToArray());
 			if (subscriptions == null)
 			{
@@ -1040,11 +1032,7 @@ internal static partial class EngineCommands
 		try
 		{
 			EngineHost.Initialize();
-			ISevPlatformHostBackend backend = SevPlatformHostBackend.Current;
-			if (backend == null)
-			{
-				return Error(PlatformCommand.NotSupported, "平台后端未注册");
-			}
+			ISevPlatformHostBackend backend = SevPlatformHostBackend.Engine;
 			bool ok = backend.SetParamBinding(globalVar, moduleId, paramName, Convert.FromBase64String(data));
 			return new PlatformResponse
 			{
@@ -1070,11 +1058,7 @@ internal static partial class EngineCommands
 		try
 		{
 			EngineHost.Initialize();
-			ISevPlatformHostBackend backend = SevPlatformHostBackend.Current;
-			if (backend == null)
-			{
-				return Error(PlatformCommand.NotSupported, "平台后端未注册");
-			}
+			ISevPlatformHostBackend backend = SevPlatformHostBackend.Engine;
 			bool ok = backend.DeleteParamBinding(globalVar, moduleId, paramName);
 			return new PlatformResponse
 			{
@@ -1095,11 +1079,7 @@ internal static partial class EngineCommands
 		try
 		{
 			EngineHost.Initialize();
-			ISevPlatformHostBackend backend = SevPlatformHostBackend.Current;
-			if (backend == null)
-			{
-				return Error(PlatformCommand.NotSupported, "平台后端未注册");
-			}
+			ISevPlatformHostBackend backend = SevPlatformHostBackend.Engine;
 			IList<byte[]> items = backend.GetParamBindings(moduleId, globalVar);
 			if (items == null)
 			{
@@ -1151,11 +1131,7 @@ internal static partial class EngineCommands
 		try
 		{
 			EngineHost.Initialize();
-			ISevPlatformHostBackend backend = SevPlatformHostBackend.Current;
-			if (backend == null)
-			{
-				return Error(PlatformCommand.NotSupported, "平台后端未注册");
-			}
+			ISevPlatformHostBackend backend = SevPlatformHostBackend.Engine;
 			bool ok = connect
 				? backend.ConnectModules(preModuleId, nextModuleId)
 				: backend.DisconnectModules(preModuleId, nextModuleId);
@@ -1190,11 +1166,7 @@ internal static partial class EngineCommands
 		try
 		{
 			EngineHost.Initialize();
-			ISevPlatformHostBackend backend = SevPlatformHostBackend.Current;
-			if (backend == null)
-			{
-				return Error(PlatformCommand.NotSupported, "平台后端未注册");
-			}
+			ISevPlatformHostBackend backend = SevPlatformHostBackend.Engine;
 			IList<(uint PreModuleId, uint NextModuleId)> edges = backend.GetModuleConnects(ids.ToArray());
 			if (edges == null)
 			{
@@ -1224,11 +1196,7 @@ internal static partial class EngineCommands
 		try
 		{
 			EngineHost.Initialize();
-			ISevPlatformHostBackend backend = SevPlatformHostBackend.Current;
-			if (backend == null)
-			{
-				return Error(PlatformCommand.NotSupported, "平台后端未注册");
-			}
+			ISevPlatformHostBackend backend = SevPlatformHostBackend.Engine;
 			bool ok = backend.DeleteIoSubscribedByParams(moduleId, ioName);
 			return new PlatformResponse
 			{

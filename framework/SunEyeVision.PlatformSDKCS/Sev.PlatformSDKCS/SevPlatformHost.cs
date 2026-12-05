@@ -148,9 +148,8 @@ internal static class SevPlatformHost
 		// 原厂流程 id 由服务端分配：VmModule.CreateToModuleSet 里 parentNodeType=1、
 		// parentNodeID=10999 走 SyncAddOneModule，客户端拿返回的 IMVS_MODULE_INFO 建代理。
 		// 客户端本地计数会与服务端分叉，画布按本地 id 拉节点树直接返回 E000000D（对象不存在）。
-		ISevPlatformHostBackend backend = SevPlatformHostBackend.Current;
-		if (backend == null
-			|| !backend.TryCreateModule(10999u, 1u, displayName ?? string.Empty, displayName ?? string.Empty, out uint id, out string createdName))
+		ISevPlatformHostBackend backend = SevPlatformHostBackend.Engine;
+		if (!backend.TryCreateModule(10999u, 1u, displayName ?? string.Empty, displayName ?? string.Empty, out uint id, out string createdName))
 		{
 			return Retryable;
 		}
@@ -292,11 +291,7 @@ internal static class SevPlatformHost
 
 	internal static void RebuildProcessRegistry()
 	{
-		ISevPlatformHostBackend backend = SevPlatformHostBackend.Current;
-		if (backend == null)
-		{
-			return;
-		}
+		ISevPlatformHostBackend backend = SevPlatformHostBackend.Engine;
 		IList<KeyValuePair<uint, string>> processes = backend.GetProcesses();
 		lock (SyncRoot)
 		{
@@ -413,11 +408,7 @@ internal static class SevPlatformHost
 		{
 			return ParamInvalid;
 		}
-		ISevPlatformHostBackend backend = SevPlatformHostBackend.Current;
-		if (backend == null)
-		{
-			return Retryable;
-		}
+		ISevPlatformHostBackend backend = SevPlatformHostBackend.Engine;
 		for (int i = 0; i < count; i++)
 		{
 			ImvsSdkDefine.IMVS_BIND_GLOBALVAR_PARAM_INFO item = list.astBindGlobalVarList[i];
@@ -442,11 +433,7 @@ internal static class SevPlatformHost
 		{
 			return ParamInvalid;
 		}
-		ISevPlatformHostBackend backend = SevPlatformHostBackend.Current;
-		if (backend == null)
-		{
-			return Retryable;
-		}
+		ISevPlatformHostBackend backend = SevPlatformHostBackend.Engine;
 		for (int i = 0; i < count; i++)
 		{
 			ImvsSdkDefine.IMVS_UNBIND_GLOBALVAR_PARAM_INFO item = list.astBindGlobalVarList[i];
@@ -477,33 +464,30 @@ internal static class SevPlatformHost
 
 		int total = 0;
 		int copied = 0;
-		ISevPlatformHostBackend backend = SevPlatformHostBackend.Current;
-		if (backend != null)
+		ISevPlatformHostBackend backend = SevPlatformHostBackend.Engine;
+		IList<byte[]> items = backend.GetParamBindings(moduleId, true);
+		if (items == null)
 		{
-			IList<byte[]> items = backend.GetParamBindings(moduleId, true);
-			if (items == null)
-			{
-				return Retryable;
-			}
-			int start = index < 0 ? 0 : index;
-			int pageSize = queNum < 0 ? 0 : Math.Min(queNum, Capacity);
-			for (int i = 0; i < items.Count; i++)
-			{
-				if (i >= start && copied < pageSize)
-				{
-					ImvsSdkDefine.IMVS_BIND_GLOBALVAR_PARAM_INFO item =
-						BytesToStruct<ImvsSdkDefine.IMVS_BIND_GLOBALVAR_PARAM_INFO>(items[i]);
-					// 结构体里的定长数组如果被写成 null，后续封送会抛异常，这里统一补成空表。
-					buffer[copied] = item.strParamName == null ? CreateEmptyBindInfo() : item;
-					if (buffer[copied].strParamName == null)
-					{
-						buffer[copied].strParamName = new byte[128];
-					}
-					copied++;
-				}
-			}
-			total = items.Count;
+			return Retryable;
 		}
+		int start = index < 0 ? 0 : index;
+		int pageSize = queNum < 0 ? 0 : Math.Min(queNum, Capacity);
+		for (int i = 0; i < items.Count; i++)
+		{
+			if (i >= start && copied < pageSize)
+			{
+				ImvsSdkDefine.IMVS_BIND_GLOBALVAR_PARAM_INFO item =
+					BytesToStruct<ImvsSdkDefine.IMVS_BIND_GLOBALVAR_PARAM_INFO>(items[i]);
+				// 结构体里的定长数组如果被写成 null，后续封送会抛异常，这里统一补成空表。
+				buffer[copied] = item.strParamName == null ? CreateEmptyBindInfo() : item;
+				if (buffer[copied].strParamName == null)
+				{
+					buffer[copied].strParamName = new byte[128];
+				}
+				copied++;
+			}
+		}
+		total = items.Count;
 
 		output.nTotalNum = (uint)total;
 		output.nNum = (uint)copied;
@@ -554,11 +538,7 @@ internal static class SevPlatformHost
 		{
 			return ParamInvalid;
 		}
-		ISevPlatformHostBackend backend = SevPlatformHostBackend.Current;
-		if (backend == null)
-		{
-			return Retryable;
-		}
+		ISevPlatformHostBackend backend = SevPlatformHostBackend.Engine;
 		for (int i = 0; i < count; i++)
 		{
 			ImvsSdkDefine.IMVS_BIND_MODULE_PARAM_INFO item = list.astBindModuVarList[i];
@@ -583,11 +563,7 @@ internal static class SevPlatformHost
 		{
 			return ParamInvalid;
 		}
-		ISevPlatformHostBackend backend = SevPlatformHostBackend.Current;
-		if (backend == null)
-		{
-			return Retryable;
-		}
+		ISevPlatformHostBackend backend = SevPlatformHostBackend.Engine;
 		for (int i = 0; i < count; i++)
 		{
 			ImvsSdkDefine.IMVS_UNBIND_MODULE_PARAM_INFO item = list.astBindModuVarList[i];
@@ -620,11 +596,7 @@ internal static class SevPlatformHost
 		}
 		int total;
 		int copied = 0;
-		ISevPlatformHostBackend backend = SevPlatformHostBackend.Current;
-		if (backend == null)
-		{
-			return Retryable;
-		}
+		ISevPlatformHostBackend backend = SevPlatformHostBackend.Engine;
 		IList<byte[]> items = backend.GetParamBindings(moduleId, false);
 		if (items == null)
 		{
@@ -728,8 +700,8 @@ internal static class SevPlatformHost
 			return NameInvalid;
 		}
 		uint processId = 0u;
-		ISevPlatformHostBackend backend = SevPlatformHostBackend.Current;
-		bool hasProcess = backend != null && backend.TryGetModuleProcessId(moduleId, out processId);
+		ISevPlatformHostBackend backend = SevPlatformHostBackend.Engine;
+		bool hasProcess = backend.TryGetModuleProcessId(moduleId, out processId);
 		List<uint> stale = null;
 		lock (SyncRoot)
 		{
@@ -738,11 +710,6 @@ internal static class SevPlatformHost
 				if (pair.Key == moduleId || !string.Equals(pair.Value, name, StringComparison.Ordinal))
 				{
 					continue;
-				}
-				if (backend == null)
-				{
-					// 没有后端就无法判断旧名字的主人是否还在，沿用原厂口径：同名即重名。
-					return NameDuplicated;
 				}
 				// 删模块不会回调改名，旧名字会留在表里。若照旧算重名，同一个名字第二次使用
 				// （删除后重建/重新导入再改名）会永远失败，所以先确认主人是否还在对象图里。
@@ -776,8 +743,8 @@ internal static class SevPlatformHost
 	internal static int NextModuleId(out uint moduleId)
 	{
 		// 统一由对象图分配（原厂由服务端分配）；后端不可用时退到本地计数器。
-		ISevPlatformHostBackend backend = SevPlatformHostBackend.Current;
-		if (backend != null && backend.NextModuleId(out moduleId))
+		ISevPlatformHostBackend backend = SevPlatformHostBackend.Engine;
+		if (backend.NextModuleId(out moduleId))
 		{
 			return Ok;
 		}
@@ -798,9 +765,8 @@ internal static class SevPlatformHost
 		// 原厂由服务端分配模块 id 并回填 IMVS_MODULE_INFO；客户端本地编号会与服务端分叉，
 		// 导致后续按 id 拉节点树/取参数全部落空（E000000D 对象不存在）。
 		uint id = 0u;
-		ISevPlatformHostBackend backend = SevPlatformHostBackend.Current;
-		if (backend == null
-			|| !backend.TryCreateModule(input.nParentNodeID, input.nParentNodeType,
+		ISevPlatformHostBackend backend = SevPlatformHostBackend.Engine;
+		if (!backend.TryCreateModule(input.nParentNodeID, input.nParentNodeType,
 				SunEyeVision.Util.StringUtil.UTF8GetString(input.strModuleDllName),
 				SunEyeVision.Util.StringUtil.UTF8GetString(input.strDisplayName), out id, out string serverName))
 		{
@@ -849,13 +815,9 @@ internal static class SevPlatformHost
 	/// <summary>读当前方案路径与密码（原厂 IMVS_GetSolutionPath）。</summary>
 	internal static int GetSolutionPath(out string path, out string password)
 	{
-		ISevPlatformHostBackend backend = SevPlatformHostBackend.Current;
+		ISevPlatformHostBackend backend = SevPlatformHostBackend.Engine;
 		path = string.Empty;
 		password = string.Empty;
-		if (backend == null)
-		{
-			return Retryable;
-		}
 		if (!backend.TryGetSolutionPath(out string currentPath, out string currentPassword))
 		{
 			return ParamNotExist;
@@ -868,11 +830,7 @@ internal static class SevPlatformHost
 	/// <summary>保存到当前方案路径（原厂 IMVS_LightSaveSolution）。</summary>
 	internal static int LightSaveSolution()
 	{
-		ISevPlatformHostBackend backend = SevPlatformHostBackend.Current;
-		if (backend == null)
-		{
-			return Retryable;
-		}
+		ISevPlatformHostBackend backend = SevPlatformHostBackend.Engine;
 		return backend.TryLightSaveSolution() ? Ok : ParamNotExist;
 	}
 
@@ -880,11 +838,7 @@ internal static class SevPlatformHost
 	internal static int GetFileVersion(string path, out string version)
 	{
 		version = null;
-		ISevPlatformHostBackend backend = SevPlatformHostBackend.Current;
-		if (backend == null)
-		{
-			return Retryable;
-		}
+		ISevPlatformHostBackend backend = SevPlatformHostBackend.Engine;
 		if (!backend.TryGetFileVersion(path, out string value))
 		{
 			return ParamNotExist;
@@ -896,11 +850,7 @@ internal static class SevPlatformHost
 	/// <summary>全部模块列表（原厂 IMVS_GetAllModuleList）。</summary>
 	internal static int GetAllModuleList(IntPtr buffer)
 	{
-		ISevPlatformHostBackend backend = SevPlatformHostBackend.Current;
-		if (backend == null)
-		{
-			return Retryable;
-		}
+		ISevPlatformHostBackend backend = SevPlatformHostBackend.Engine;
 		if (buffer == IntPtr.Zero)
 		{
 			return ParamNotExist;
@@ -911,11 +861,7 @@ internal static class SevPlatformHost
 	/// <summary>按模块类型过滤的模块列表（原厂 IMVS_GetModuleListByType）。</summary>
 	internal static int GetModuleListByType(uint moduleType, IntPtr buffer)
 	{
-		ISevPlatformHostBackend backend = SevPlatformHostBackend.Current;
-		if (backend == null)
-		{
-			return Retryable;
-		}
+		ISevPlatformHostBackend backend = SevPlatformHostBackend.Engine;
 		if (buffer == IntPtr.Zero)
 		{
 			return ParamNotExist;
@@ -926,11 +872,7 @@ internal static class SevPlatformHost
 	/// <summary>全部流程列表（原厂 IMVS_GetAllProcessList）。客户端 <c>SevSolution.LoadProcedures</c> 靠它重建方案根节点。</summary>
 	internal static int GetAllProcessList(IntPtr buffer)
 	{
-		ISevPlatformHostBackend backend = SevPlatformHostBackend.Current;
-		if (backend == null)
-		{
-			return Retryable;
-		}
+		ISevPlatformHostBackend backend = SevPlatformHostBackend.Engine;
 		if (buffer == IntPtr.Zero)
 		{
 			return ParamNotExist;
@@ -941,11 +883,7 @@ internal static class SevPlatformHost
 	/// <summary>可执行流程列表（原厂 IMVS_GetAllExecutableProcedure）。</summary>
 	internal static int GetAllExecutableProcedure(IntPtr buffer)
 	{
-		ISevPlatformHostBackend backend = SevPlatformHostBackend.Current;
-		if (backend == null)
-		{
-			return Retryable;
-		}
+		ISevPlatformHostBackend backend = SevPlatformHostBackend.Engine;
 		if (buffer == IntPtr.Zero)
 		{
 			return ParamNotExist;
@@ -956,11 +894,7 @@ internal static class SevPlatformHost
 	/// <summary>按端口名写模块输入值（原厂 IMVS_SetInputInt / SetInputFloat / SetInputString）。</summary>
 	internal static int SetModuleInputValues(uint moduleId, string name, object[] values)
 	{
-		ISevPlatformHostBackend backend = SevPlatformHostBackend.Current;
-		if (backend == null)
-		{
-			return Retryable;
-		}
+		ISevPlatformHostBackend backend = SevPlatformHostBackend.Engine;
 		if (string.IsNullOrEmpty(name))
 		{
 			return ParamNotExist;
@@ -971,22 +905,14 @@ internal static class SevPlatformHost
 	/// <summary>界面参数是否存在；存在返回 <see cref="Ok"/>。</summary>
 	internal static int CheckUIParamExist(uint moduleId, string key)
 	{
-		ISevPlatformHostBackend backend = SevPlatformHostBackend.Current;
-		if (backend == null)
-		{
-			return Retryable;
-		}
+		ISevPlatformHostBackend backend = SevPlatformHostBackend.Engine;
 		return backend.TryGetUIParam(moduleId, key, out _) ? Ok : ParamNotExist;
 	}
 
 	/// <summary>读界面参数：成功时在非托管堆上分配字节块并写回指针，由调用方经 ReleaseDynamicMemory 释放。</summary>
 	internal static int GetUIParamValue(uint moduleId, string key, ref IntPtr pData, ref uint nDataLen)
 	{
-		ISevPlatformHostBackend backend = SevPlatformHostBackend.Current;
-		if (backend == null)
-		{
-			return Retryable;
-		}
+		ISevPlatformHostBackend backend = SevPlatformHostBackend.Engine;
 		pData = IntPtr.Zero;
 		nDataLen = 0u;
 		byte[] value;
@@ -1003,11 +929,7 @@ internal static class SevPlatformHost
 
 	internal static int SetUIParamValue(uint moduleId, string key, IntPtr pData, uint nDataLen)
 	{
-		ISevPlatformHostBackend backend = SevPlatformHostBackend.Current;
-		if (backend == null)
-		{
-			return Retryable;
-		}
+		ISevPlatformHostBackend backend = SevPlatformHostBackend.Engine;
 		byte[] value = new byte[nDataLen];
 		if (nDataLen != 0 && pData != IntPtr.Zero)
 		{
@@ -1018,11 +940,7 @@ internal static class SevPlatformHost
 
 	internal static int DeleteUIParam(uint moduleId, string key, uint nBlurDelete)
 	{
-		ISevPlatformHostBackend backend = SevPlatformHostBackend.Current;
-		if (backend == null)
-		{
-			return Retryable;
-		}
+		ISevPlatformHostBackend backend = SevPlatformHostBackend.Engine;
 		if (nBlurDelete != 0)
 		{
 			// 原厂该参数表示「模糊删除」，但当前代码库没有任何调用方使用非 0 值，
@@ -1034,11 +952,7 @@ internal static class SevPlatformHost
 
 	internal static int ClearUIParams(uint moduleId)
 	{
-		ISevPlatformHostBackend backend = SevPlatformHostBackend.Current;
-		if (backend == null)
-		{
-			return Retryable;
-		}
+		ISevPlatformHostBackend backend = SevPlatformHostBackend.Engine;
 		return backend.ClearUIParams(moduleId) ? Ok : Retryable;
 	}
 
@@ -1048,11 +962,7 @@ internal static class SevPlatformHost
 	/// </summary>
 	internal static int GetParamValue(uint moduleId, string name, uint bufferSize, IntPtr buffer)
 	{
-		ISevPlatformHostBackend backend = SevPlatformHostBackend.Current;
-		if (backend == null)
-		{
-			return Retryable;
-		}
+		ISevPlatformHostBackend backend = SevPlatformHostBackend.Engine;
 		string value;
 		if (!backend.TryGetParamValue(moduleId, name, out value) || value == null)
 		{
@@ -1070,21 +980,13 @@ internal static class SevPlatformHost
 
 	internal static int SetParamValue(uint moduleId, string name, string value)
 	{
-		ISevPlatformHostBackend backend = SevPlatformHostBackend.Current;
-		if (backend == null)
-		{
-			return Retryable;
-		}
+		ISevPlatformHostBackend backend = SevPlatformHostBackend.Engine;
 		return backend.SetParamValue(moduleId, name, value) ? Ok : Retryable;
 	}
 
 	internal static int SetBinaryParam(uint moduleId, ref ImvsSdkDefine.IMVS_SET_BINARY_DATA_INFO info)
 	{
-		ISevPlatformHostBackend backend = SevPlatformHostBackend.Current;
-		if (backend == null)
-		{
-			return Retryable;
-		}
+		ISevPlatformHostBackend backend = SevPlatformHostBackend.Engine;
 		string name = ReadFixedName(info.strName);
 		byte[] data = new byte[info.nBinaryLenth];
 		if (info.nBinaryLenth != 0 && info.pBinaryData != IntPtr.Zero)
@@ -1110,21 +1012,13 @@ internal static class SevPlatformHost
 	/// </summary>
 	internal static int ConnectModules(uint preModuleId, uint nextModuleId)
 	{
-		ISevPlatformHostBackend backend = SevPlatformHostBackend.Current;
-		if (backend == null)
-		{
-			return Retryable;
-		}
+		ISevPlatformHostBackend backend = SevPlatformHostBackend.Engine;
 		return backend.ConnectModules(preModuleId, nextModuleId) ? Ok : ParamNotExist;
 	}
 
 	internal static int DisconnectModules(uint preModuleId, uint nextModuleId)
 	{
-		ISevPlatformHostBackend backend = SevPlatformHostBackend.Current;
-		if (backend == null)
-		{
-			return Retryable;
-		}
+		ISevPlatformHostBackend backend = SevPlatformHostBackend.Engine;
 		return backend.DisconnectModules(preModuleId, nextModuleId) ? Ok : ParamNotExist;
 	}
 
@@ -1137,11 +1031,7 @@ internal static class SevPlatformHost
 	internal static int GetFirstLayerModuleConnect(uint processId, ref IntPtr connectInfoList)
 	{
 		connectInfoList = IntPtr.Zero;
-		ISevPlatformHostBackend backend = SevPlatformHostBackend.Current;
-		if (backend == null)
-		{
-			return Retryable;
-		}
+		ISevPlatformHostBackend backend = SevPlatformHostBackend.Engine;
 		uint[] ids = backend.GetFirstLayerModuleIds(processId);
 		if (ids == null)
 		{
@@ -1164,11 +1054,7 @@ internal static class SevPlatformHost
 	internal static int GetFirstLayerModuleSubscribe(uint processId, ref IntPtr subscribeInfoList)
 	{
 		subscribeInfoList = IntPtr.Zero;
-		ISevPlatformHostBackend backend = SevPlatformHostBackend.Current;
-		if (backend == null)
-		{
-			return Retryable;
-		}
+		ISevPlatformHostBackend backend = SevPlatformHostBackend.Engine;
 		uint[] ids = backend.GetFirstLayerModuleIds(processId);
 		if (ids == null)
 		{
@@ -1194,11 +1080,7 @@ internal static class SevPlatformHost
 	internal static int GetMultiModuleSubscribe(ref ImvsSdkDefine.IMVS_MODULE_ID_LIST moduleIds, ref IntPtr subscribeInfoList)
 	{
 		subscribeInfoList = IntPtr.Zero;
-		ISevPlatformHostBackend backend = SevPlatformHostBackend.Current;
-		if (backend == null)
-		{
-			return Retryable;
-		}
+		ISevPlatformHostBackend backend = SevPlatformHostBackend.Engine;
 		int count = Math.Max(moduleIds.nNum, 0);
 		if (count == 0)
 		{
@@ -1287,11 +1169,7 @@ internal static class SevPlatformHost
 			connectInfoList = IntPtr.Zero;
 			return Ok;
 		}
-		ISevPlatformHostBackend backend = SevPlatformHostBackend.Current;
-		if (backend == null)
-		{
-			return Retryable;
-		}
+		ISevPlatformHostBackend backend = SevPlatformHostBackend.Engine;
 		uint[] ids = new uint[count];
 		for (int i = 0; i < count; i++)
 		{
@@ -1375,11 +1253,7 @@ internal static class SevPlatformHost
 		{
 			return ParamNotExist;
 		}
-		ISevPlatformHostBackend backend = SevPlatformHostBackend.Current;
-		if (backend == null)
-		{
-			return Retryable;
-		}
+		ISevPlatformHostBackend backend = SevPlatformHostBackend.Engine;
 		int count = Math.Max(moduleIds.nNum, 0);
 		uint[] ids = new uint[count];
 		for (int i = 0; i < count; i++)
@@ -1396,11 +1270,7 @@ internal static class SevPlatformHost
 	internal static int GetUIParamValueByObject(uint objectId, ref IntPtr paramInfoList)
 	{
 		paramInfoList = IntPtr.Zero;
-		ISevPlatformHostBackend backend = SevPlatformHostBackend.Current;
-		if (backend == null)
-		{
-			return Retryable;
-		}
+		ISevPlatformHostBackend backend = SevPlatformHostBackend.Engine;
 		IList<KeyValuePair<string, byte[]>> values = backend.GetUiParams(objectId);
 		if (values == null)
 		{
@@ -1417,11 +1287,7 @@ internal static class SevPlatformHost
 		string paramName, bool fuzzy, ref IntPtr paramInfoList)
 	{
 		paramInfoList = IntPtr.Zero;
-		ISevPlatformHostBackend backend = SevPlatformHostBackend.Current;
-		if (backend == null)
-		{
-			return Retryable;
-		}
+		ISevPlatformHostBackend backend = SevPlatformHostBackend.Engine;
 		List<(uint ObjectId, string Name, byte[] Value)> matched = new List<(uint, string, byte[])>();
 		int count = Math.Max(moduleIds.nNum, 0);
 		for (int i = 0; i < count && i < 2064; i++)
@@ -1634,11 +1500,7 @@ internal static class SevPlatformHost
 	/// <summary>方案修改标记：本产品由宿主自身跟踪脏标记，这里返回 0（未修改）。</summary>
 	internal static int GetSolutionModifyInfo(ref uint modifyFlag)
 	{
-		ISevPlatformHostBackend backend = SevPlatformHostBackend.Current;
-		if (backend == null)
-		{
-			return Retryable;
-		}
+		ISevPlatformHostBackend backend = SevPlatformHostBackend.Engine;
 		if (!backend.TryGetSolModify(out uint state))
 		{
 			return ParamNotExist;
@@ -1650,44 +1512,28 @@ internal static class SevPlatformHost
 	/// <summary>设置方案修改标记（原厂 IMVS_SetSolModifyFlag）。</summary>
 	internal static int SetSolutionModifyFlag(uint modifyFlag)
 	{
-		ISevPlatformHostBackend backend = SevPlatformHostBackend.Current;
-		if (backend == null)
-		{
-			return Retryable;
-		}
+		ISevPlatformHostBackend backend = SevPlatformHostBackend.Engine;
 		return backend.SetSolModify(modifyFlag) ? Ok : ParamNotExist;
 	}
 
 	/// <summary>保存方案（原厂 IMVS_SaveSolution）。附加数据 pData 原厂用于扩展段，本产品不使用。</summary>
 	internal static int SaveSolution(string path, string password)
 	{
-		ISevPlatformHostBackend backend = SevPlatformHostBackend.Current;
-		if (backend == null)
-		{
-			return Retryable;
-		}
+		ISevPlatformHostBackend backend = SevPlatformHostBackend.Engine;
 		return backend.TrySaveSolution(path, password) ? Ok : ParamNotExist;
 	}
 
 	/// <summary>加载方案（原厂 IMVS_LoadSolution）。</summary>
 	internal static int LoadSolution(string path, string password)
 	{
-		ISevPlatformHostBackend backend = SevPlatformHostBackend.Current;
-		if (backend == null)
-		{
-			return Retryable;
-		}
+		ISevPlatformHostBackend backend = SevPlatformHostBackend.Engine;
 		return backend.TryLoadSolution(path, password) ? Ok : ParamNotExist;
 	}
 
 	/// <summary>读自动保存方案状态（原厂 IMVS_GetAutoSaveSolState）。</summary>
 	internal static int GetAutoSaveSolState(ref uint status)
 	{
-		ISevPlatformHostBackend backend = SevPlatformHostBackend.Current;
-		if (backend == null)
-		{
-			return Retryable;
-		}
+		ISevPlatformHostBackend backend = SevPlatformHostBackend.Engine;
 		if (!backend.TryGetAutoSaveSolState(out uint state))
 		{
 			return ParamNotExist;
@@ -1699,11 +1545,7 @@ internal static class SevPlatformHost
 	/// <summary>写自动保存方案状态（原厂 IMVS_SetAutoSaveSolState）。</summary>
 	internal static int SetAutoSaveSolState(uint status)
 	{
-		ISevPlatformHostBackend backend = SevPlatformHostBackend.Current;
-		if (backend == null)
-		{
-			return Retryable;
-		}
+		ISevPlatformHostBackend backend = SevPlatformHostBackend.Engine;
 		return backend.TrySetAutoSaveSolState(status) ? Ok : ParamNotExist;
 	}
 
@@ -1769,11 +1611,7 @@ internal static class SevPlatformHost
 	/// </summary>
 	internal static int QueryIoBeSubscribed(uint moduleId, string ioName, IntPtr pstIOSubInfoList)
 	{
-		ISevPlatformHostBackend backend = SevPlatformHostBackend.Current;
-		if (backend == null)
-		{
-			return Retryable;
-		}
+		ISevPlatformHostBackend backend = SevPlatformHostBackend.Engine;
 		IList<SevResultSubscribe> subscriptions = backend.GetResultSubscriptions(new[] { moduleId });
 		if (subscriptions == null)
 		{
@@ -1814,11 +1652,7 @@ internal static class SevPlatformHost
 		{
 			return ParamNotExist;
 		}
-		ISevPlatformHostBackend backend = SevPlatformHostBackend.Current;
-		if (backend == null)
-		{
-			return Retryable;
-		}
+		ISevPlatformHostBackend backend = SevPlatformHostBackend.Engine;
 		ImvsSdkDefine.IMVS_SUBSCRIBE_INFO info =
 			Marshal.PtrToStructure<ImvsSdkDefine.IMVS_SUBSCRIBE_INFO>(pstSubscribeInfo);
 		return backend.SetResultSubscription(ToSubscribeModel(info), false) ? Ok : ParamNotExist;
@@ -1831,11 +1665,7 @@ internal static class SevPlatformHost
 		{
 			return ParamNotExist;
 		}
-		ISevPlatformHostBackend backend = SevPlatformHostBackend.Current;
-		if (backend == null)
-		{
-			return Retryable;
-		}
+		ISevPlatformHostBackend backend = SevPlatformHostBackend.Engine;
 		ImvsSdkDefine.IMVS_SUBSCRIBE_INFO info =
 			Marshal.PtrToStructure<ImvsSdkDefine.IMVS_SUBSCRIBE_INFO>(pstSubscribeInfo);
 		return backend.SetResultSubscription(ToSubscribeModel(info), true) ? Ok : ParamNotExist;
@@ -1847,21 +1677,13 @@ internal static class SevPlatformHost
 	/// </summary>
 	internal static int DeleteIoSubscribedByParams(uint moduleId, string ioName)
 	{
-		ISevPlatformHostBackend backend = SevPlatformHostBackend.Current;
-		if (backend == null)
-		{
-			return Retryable;
-		}
+		ISevPlatformHostBackend backend = SevPlatformHostBackend.Engine;
 		return backend.DeleteIoSubscribedByParams(moduleId, ioName) ? Ok : ParamNotExist;
 	}
 
 	internal static int GetBinaryLength(uint moduleId, ref ImvsSdkDefine.IMVS_GET_BINARY_LENGTH_INFO info)
 	{
-		ISevPlatformHostBackend backend = SevPlatformHostBackend.Current;
-		if (backend == null)
-		{
-			return Retryable;
-		}
+		ISevPlatformHostBackend backend = SevPlatformHostBackend.Engine;
 		byte[] data;
 		if (!backend.TryGetBinaryParam(moduleId, ReadFixedName(info.strName), out data) || data == null)
 		{
@@ -1873,11 +1695,7 @@ internal static class SevPlatformHost
 
 	internal static int GetBinaryData(uint moduleId, ref ImvsSdkDefine.IMVS_GET_BINARY_DATA_INFO info)
 	{
-		ISevPlatformHostBackend backend = SevPlatformHostBackend.Current;
-		if (backend == null)
-		{
-			return Retryable;
-		}
+		ISevPlatformHostBackend backend = SevPlatformHostBackend.Engine;
 		byte[] data;
 		if (!backend.TryGetBinaryParam(moduleId, ReadFixedName(info.strName), out data) || data == null)
 		{
@@ -1959,7 +1777,7 @@ internal static class SevPlatformHost
 	/// </summary>
 	internal static int ExecuteProcedureAsync(uint processId)
 	{
-		if (SevPlatformHostBackend.Current == null)
+		if (SevPlatformHostBackend.Engine == null)
 		{
 			return Retryable;
 		}
@@ -1985,11 +1803,7 @@ internal static class SevPlatformHost
 
 	private static int ExecuteProcedureCore(uint processId)
 	{
-		ISevPlatformHostBackend backend = SevPlatformHostBackend.Current;
-		if (backend == null)
-		{
-			return Retryable;
-		}
+		ISevPlatformHostBackend backend = SevPlatformHostBackend.Engine;
 		ExecutionGate.Wait();
 		Stopwatch watch = Stopwatch.StartNew();
 		bool isNormal = false;
@@ -2023,11 +1837,7 @@ internal static class SevPlatformHost
 	/// <summary>执行单个模块（原厂 IMVS_SelfExecuteOneModule）。</summary>
 	internal static int ExecuteModule(uint moduleId)
 	{
-		ISevPlatformHostBackend backend = SevPlatformHostBackend.Current;
-		if (backend == null)
-		{
-			return Retryable;
-		}
+		ISevPlatformHostBackend backend = SevPlatformHostBackend.Engine;
 		if (!backend.TryExecuteModule(moduleId))
 		{
 			return ParamNotExist;
@@ -2105,7 +1915,7 @@ internal static class SevPlatformHost
 	/// </summary>
 	internal static int ContinousRunStart(uint processId, uint intervalMs)
 	{
-		if (SevPlatformHostBackend.Current == null)
+		if (SevPlatformHostBackend.Engine == null)
 		{
 			return Retryable;
 		}		lock (ContinuousRuns)
@@ -2142,11 +1952,7 @@ internal static class SevPlatformHost
 	/// <summary>方案级连续执行（原厂 IMVS_ContinousRunStart：无流程参数，覆盖全部流程）。</summary>
 	internal static int ContinousRunStartAll(uint intervalMs)
 	{
-		ISevPlatformHostBackend backend = SevPlatformHostBackend.Current;
-		if (backend == null)
-		{
-			return Retryable;
-		}
+		ISevPlatformHostBackend backend = SevPlatformHostBackend.Engine;
 		uint[] ids = backend.GetProcedureIds();
 		if (ids == null)
 		{
@@ -2166,11 +1972,7 @@ internal static class SevPlatformHost
 	/// <summary>方案级单次执行（原厂 IMVS_ExecuteOnce：覆盖全部流程，逐个同步执行）。</summary>
 	internal static int ExecuteAllProcedures()
 	{
-		ISevPlatformHostBackend backend = SevPlatformHostBackend.Current;
-		if (backend == null)
-		{
-			return Retryable;
-		}
+		ISevPlatformHostBackend backend = SevPlatformHostBackend.Engine;
 		uint[] ids = backend.GetProcedureIds();
 		if (ids == null)
 		{
@@ -2395,11 +2197,7 @@ internal static class SevPlatformHost
 	/// </summary>
 	internal static int FillModuleIOInfo(uint moduleId, int ioClass, ref IntPtr pstModuIOInfo)
 	{
-		ISevPlatformHostBackend backend = SevPlatformHostBackend.Current;
-		if (backend == null)
-		{
-			return Retryable;
-		}
+		ISevPlatformHostBackend backend = SevPlatformHostBackend.Engine;
 		IList<SevModuleIoPort> ports = backend.GetModuleIoPorts(moduleId, ioClass);
 		if (ports == null)
 		{

@@ -448,7 +448,7 @@ public static class SevSolutionFileStore
 			}
 			// 订阅表同样要随方案重建：客户端加载后靠 IMVS_GetMultiModuleSubscribe 惰性还原 RelateIO，
 			// 只设内存关联而不登记订阅，重开方案后客户端仍拿不到连线。
-			SevPlatformHostBackend.Current?.SetResultSubscription(new SevResultSubscribe
+			SevPlatformHostBackend.Engine.SetResultSubscription(new SevResultSubscribe
 			{
 				SubModuleId = connection.DstModuleId,
 				SubInput = connection.DstPort,
@@ -457,7 +457,7 @@ public static class SevSolutionFileStore
 			}, false);
 			// 模块连接边同样要重建：客户端 LoadNextAndPreModules 靠 IMVS_GetMultiModuleConnect 还原
 			// 前后序模块，画布连线就是从 <c>NextModules</c> 画出来的。
-			SevPlatformHostBackend.Current?.ConnectModules(connection.SrcModuleId, connection.DstModuleId);
+			SevPlatformHostBackend.Engine.ConnectModules(connection.SrcModuleId, connection.DstModuleId);
 			restored++;
 		}
 		SunEyeVision.Log.LogHelper.Info($"恢复连接：{restored}/{connections.Count}");

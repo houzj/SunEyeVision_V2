@@ -52,8 +52,7 @@ internal static class PlatformRuntime
 	{
 		ServiceConfig config = ServiceConfig.Load(configPath);
 		PlatformServer server = new PlatformServer(config);
-		// 服务端就是引擎宿主：注册对象图后端（客户端不注册，原厂同构）。
-		SevPlatformHostBackend.Current = new SevCorePlatformBackend();
+		// 引擎由 SevPlatformHostBackend 首次访问时按名装载，与原厂 SDK 初始化装载 PlatformManager 同构。
 		EngineCommands.Register(server);
 		// 结果主动上报：引擎产生结果 → 广播给所有已连接客户端（原厂服务端向上推送结果那一跳）。
 		SevResultPush.Handler = (moduleId, executeCount, record) =>

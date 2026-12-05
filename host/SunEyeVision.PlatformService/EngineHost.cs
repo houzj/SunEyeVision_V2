@@ -41,10 +41,6 @@ internal static class EngineHost
 			{
 				throw new InvalidOperationException("引擎初始化失败：方案对象图不可用");
 			}
-			if (SevPlatformHostBackend.Current == null)
-			{
-				throw new InvalidOperationException("引擎初始化失败：平台后端未注册");
-			}
 			_initialized = true;
 		}
 	}
@@ -52,8 +48,8 @@ internal static class EngineHost
 	/// <summary>分配模块 ID（与客户端新建节点同一来源，避免撞号）。</summary>
 	public static uint NextModuleId()
 	{
-		ISevPlatformHostBackend backend = SevPlatformHostBackend.Current;
-		if (backend == null || !backend.NextModuleId(out uint id))
+		ISevPlatformHostBackend backend = SevPlatformHostBackend.Engine;
+		if (!backend.NextModuleId(out uint id))
 		{
 			throw new InvalidOperationException("模块 ID 分配失败：平台后端不可用");
 		}

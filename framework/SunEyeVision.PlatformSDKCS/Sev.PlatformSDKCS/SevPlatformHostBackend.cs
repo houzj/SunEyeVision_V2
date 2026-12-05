@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Reflection;
 
 namespace SunEyeVision.PlatformSDKCS;
 
@@ -459,15 +460,25 @@ public interface ISevPlatformHostBackend
 	bool TrySetMaxModuleNum(uint maxModuleNum);
 }
 
-/// <summary>后端注册点。由 Core 在类型初始化时设置。</summary>
+/// <summary>
+/// 引擎装配点。唯一入口，对应原厂 <c>CServerManager::SM_SP_LoadLib</c>：
+/// 原生 SDK 初始化时按名装载 <c>&lt;SDK目录&gt;\..\..\Server\PlatformManager.dll</c>，
+/// 再用 <c>GetProcAddress</c> 取 <c>PF_M_*</c> 入口；装载失败直接返回错误码，不换路径。
+/// 托管侧没有原生边界，按同样语义在本类型首次访问时按名装载引擎程序集，装载不到直接抛，
+/// 调用方不会看到「引擎未装配」这种可重试状态。
+/// </summary>
 public static class SevPlatformHostBackend
 {
-	private static ISevPlatformHostBackend _current;
+	private static readonly ISevPlatformHostBackend _engine = LoadEngine();
 
-	public static ISevPlatformHostBackend Current
+	/// <summary>已装配的引擎实例；进程内唯一，无外部注入入口。</summary>
+	public static ISevPlatformHostBackend Engine => _engine;
+
+	private static ISevPlatformHostBackend LoadEngine()
 	{
-		get { return _current; }
-		set { _current = value; }
+		Assembly assembly = Assembly.Load("SunEyeVision.Core");
+		Type implementation = assembly.GetType("SunEyeVision.Core.SevCorePlatformBackend", throwOnError: true);
+		return (ISevPlatformHostBackend)Activator.CreateInstance(implementation);
 	}
 
 	/// <summary>

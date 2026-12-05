@@ -119,8 +119,7 @@ internal static partial class EngineCommands
 			{
 				// 统一走 backend：服务端权威分配 id，并对默认流程名自动编号（流程1、流程2…）。
 				// 原来这里直接 CreateProcedure，绕过了编号逻辑，界面只显示「流程」。
-				if (SevPlatformHostBackend.Current == null
-					|| !SevPlatformHostBackend.Current.TryCreateModule(10999u, 1u, moduleName, displayName,
+				if (!SevPlatformHostBackend.Engine.TryCreateModule(10999u, 1u, moduleName, displayName,
 						out uint createdId, out string createdName))
 				{
 					return Error(PlatformCommand.ParamInvalid, "建流程失败：" + moduleName);
@@ -283,7 +282,7 @@ internal static partial class EngineCommands
 				string declInfo;
 				try
 				{
-					ISevPlatformHostBackend be = SevPlatformHostBackend.Current;
+					ISevPlatformHostBackend be = SevPlatformHostBackend.Engine;
 					int outDecl = be?.GetModuleIoPorts(srcModuleId, 2)?.Count ?? -1;
 					int inDecl = be?.GetModuleIoPorts(dstModuleId, 1)?.Count ?? -1;
 					declInfo = "declOut=" + outDecl + ",declIn=" + inDecl;
@@ -332,7 +331,7 @@ internal static partial class EngineCommands
 		try
 		{
 			EngineHost.Initialize();
-			ISevPlatformHostBackend backend = SevPlatformHostBackend.Current;
+			ISevPlatformHostBackend backend = SevPlatformHostBackend.Engine;
 			// 原厂 CTopoDataMgr::UpdateProcedureTopology（.testdata/rea/moduleframe-pseudocode/
 			// 03027_18010b280:175-188）对流程内没有模块时打
 			// "Procedure[id=%d] contains none modules" 并返回 0xE0000304。
@@ -401,7 +400,7 @@ internal static partial class EngineCommands
 		try
 		{
 			EngineHost.Initialize();
-			ISevPlatformHostBackend backend = SevPlatformHostBackend.Current;
+			ISevPlatformHostBackend backend = SevPlatformHostBackend.Engine;
 			if (!backend.TryQueryModuleResults(moduleId, executeCount, index, requestNum,
 				out IList<ImvsSdkDefine.IMVS_MODULE_RESULT_INFO_LIST_EX_Data> results, out int totalNum))
 			{
@@ -930,7 +929,7 @@ internal static partial class EngineCommands
 				}
 				moduleIds.Add(id);
 			}
-			if (!SevPlatformHostBackend.Current.TryExportModulesToBytes(moduleIds.ToArray(), out byte[] payload))
+			if (!SevPlatformHostBackend.Engine.TryExportModulesToBytes(moduleIds.ToArray(), out byte[] payload))
 			{
 				return Error(PlatformCommand.ModuleNotFound, "导出失败：模块不存在或无可导出内容");
 			}

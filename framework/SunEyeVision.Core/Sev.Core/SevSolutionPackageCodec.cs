@@ -189,6 +189,14 @@ public static class SevSolutionPackageCodec
 			{
 				count = declared;
 			}
+			if (count == 0)
+			{
+				// ImageNumber 缺失（老文件或装载后未投影）时按连续索引兜底，避免已有路径被整体丢掉。
+				while (node.Params.ContainsKey("ImagePath" + count))
+				{
+					count++;
+				}
+			}
 			for (int i = 0; i < count; i++)
 			{
 				string path = ParamOf(node, "ImagePath" + i);

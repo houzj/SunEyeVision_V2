@@ -45,11 +45,16 @@ for n in ['CreateProcedure', 'DeleteProcedure']:
     OVERRIDE['VM_M_' + n] = ('等价', 'IMVS_AddOneProcess / IMVS_DeleteOneProcess（SevProcedure）')
 for n in ['UpdateProcedure', 'GetProcedureStatus']:
     OVERRIDE['VM_M_' + n] = ('待核', '改名走 SetProcName；状态无独立查询入口，需按原厂确认是否复用运行状态上报')
+LOOP_SUSPENDED = ('已挂起', '按 AGENTS.md 现行范围（Group/循环迁移暂停，待用户确认接续）。已取证：'
+                  'VM_M_AddLoop(procedureId, loopId) → CTopoDataMgr::AddLoop（03401_18013dbd0 → 03041_180110070:78）；'
+                  '拒绝码：流程不存在 0xE0000316（03040_18010fda0:44）、流程忙碌 0xE0000300（03041_180110070:71）；'
+                  '对象 CLoopNode 448 字节（vftable@0 / procedureId@0x28 / loopId@0x2c / 类型名 L"IMVSLoopControl"@0x88 / '
+                  '显示名@0xC8，构造函数 01964_1800abf10）；建完发全局事件（类型 1）并回调监听器带 loopId（03041:112/160）；'
+                  'AddLoopEx 的 guid 只进日志、未参与创建（03405_18013e980:39-58）；托管层 VM.Core / VM.PlatformSDKCS '
+                  '零调用，驱动方是原生 UI。不是模块 DLL：安装目录只有 IMVSGroup、无 IMVSLoop；'
+                  '组自带 EnableLoop（IMVSGroup.cs:29）是组内循环开关，与这个独立容器不是一回事')
 for n in ['AddLoop', 'UpdateLoop', 'DeleteLoop', 'BatchAddLoop', 'AddLoopEx']:
-    OVERRIDE['VM_M_' + n] = ('缺', '本方无循环容器。原厂循环是流程内的独立容器 id 空间（VM_M_AddLoop(procedureId, loopId) → 循环管理器 '
-                                   'FUN_180110070，03401_18013dbd0），不是模块 DLL：安装目录里只有 IMVSGroup 模块目录、没有 IMVSLoop；'
-                                   '组另带 EnableLoop 参数（IMVSGroup.cs:29）是「组内循环」开关，与这个容器不是同一件事。'
-                                   '补这条要先定循环容器的执行语义、保存结构与 IO，属设计级工作量，暂列未开工')
+    OVERRIDE['VM_M_' + n] = LOOP_SUSPENDED
 for n in ['AddGroup', 'AddGroupEx', 'AddGroupSync', 'BatchAddGroup', 'BatchAddGroupEx']:
     OVERRIDE['VM_M_' + n] = ('等价', '建组走 IMVS_AddOneModule + strModuleDllName="IMVSGroup"：'
                                    'SevCorePlatformBackend.TryCreateModule 判定该名后分配组 ID 并建 type=20 节点（SevCorePlatformBackend.cs:660-665），'
@@ -217,10 +222,11 @@ for n in ['AddContainerRelateModule', 'GetContainerRelateModuleInfo']:
     OVERRIDE['VM_M_' + n] = ('等价', 'IMVS_AddContainerRelateModule / GetContainerRelateModuleInfo')
 
 # 回调
-OVERRIDE['VM_M_SetNotifyEventCallback'] = ('缺', '工具层事件订阅契约：被 8 个相机/采集类模块 DLL 导入（ImageSource/ImageAcquisition/GlobalCamera/'
+OVERRIDE['VM_M_SetNotifyEventCallback'] = ('不适用', '工具层事件订阅契约：被 8 个相机/采集类模块 DLL 导入（ImageSource/ImageAcquisition/GlobalCamera/'
                                                  'DynamicParamCamera/DataRecord/CommDevice/CommManager/LightControl），'
                                                  '原厂 03333_180135ef0 把回调注册进服务端事件分发器（空指针回 0xE0000001）。'
-                                                 '本方工具为 C#，事件通道随工具迁移时按框架 API 落地，不单独造平台入口')
+                                                 '本方工具为 C#，事件通道随工具迁移时按框架 API 落地（规则派发走 IMVS_RegisterOutputPlatformInfoCallBack '
+                                                 '+ RaisePlatformInfo），不单独造平台入口，故不以「缺」计')
 for n in ['SetEventCalBack', 'SetCustomDataCallBack', 'NotifyEvent', 'SetLogLevel']:
     OVERRIDE['VM_M_' + n] = ('不适用', '服务端内部回调槽与日志级别：SetEventCalBack/SetCustomDataCallBack 只是写函数指针 + 默认桩 FUN_180001c30'
                                    '（03428_180141260 / 03429_180141280），SetLogLevel 写日志对象 +0x40（03432_1801415d0），'

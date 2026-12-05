@@ -608,8 +608,7 @@ public static class SevSolutionPackageCodec
 	internal static string ResolveRootPath(string value)
 	{
 		if (string.IsNullOrEmpty(value) || value.IndexOf(RootPathToken, StringComparison.Ordinal) < 0)
-		{
-			return value;
+		{			return value;
 		}
 		string root = AppDomain.CurrentDomain.BaseDirectory
 			.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
@@ -621,6 +620,7 @@ public static class SevSolutionPackageCodec
 	/// <summary>把内存模型写成方案包。已有同名文件的条目会被覆盖，未涉及的条目原样保留。</summary>
 	public static void Write(SevSolutionFileStore.SolutionFile file, string path)
 	{
+		ReportUnpersistedGroupMembership(file);
 		XDocument document = BuildXml(file);
 		// 图像源图片随方案走：先把图片读进内存并改写模块参数（原厂 SaveModuleData 的同一批动作），
 		// 再生成参数块，保证块里写的是文件名列表而不是本机绝对路径。
@@ -912,6 +912,42 @@ public static class SevSolutionPackageCodec
 				string.IsNullOrEmpty(subscription.Index) ? "All" : subscription.Index)
 			: subscription.Raw;
 		parent.Add(new XElement("Subscribe", new XAttribute("Relation", relation)));
+	}
+
+	/// <summary>
+	/// 组/容器子模块的 XML 成员关系尚未落盘，保存时把这条限制显式报出来。
+	///
+	/// 现状：<see cref="BuildProcedures"/> 只写流程顶层的 <c>Inside</c>，而组子模块挂在
+	/// <c>SevModuleSet.Modules</c>（<c>SevCorePlatformBackend.TryAddGroupSonModule</c> 会改父节点），
+	/// 读侧也只读第一层，所以这类方案保存重开后子模块会从树里消失（帧里的参数块仍在）。
+	///
+	/// 不按猜测定格式：原厂这层关系的确切 XML 表示未取证——服务端
+	/// <c>Applications/Server/PlatformManager.dll</c> 里存在 <c>GroupInfo</c> / <c>SonModule</c> 字面量，
+	/// 但对应写入函数尚未反编译成功；安装目录 11 个示例方案里没有一个含 <c>IMVSGroup</c>。
+	/// </summary>
+	private static void ReportUnpersistedGroupMembership(SevSolutionFileStore.SolutionFile file)
+	{
+		foreach (SevSolutionFileStore.ModuleNode procedure in file.Procedures)
+		{
+			foreach (SevSolutionFileStore.ModuleNode child in procedure.Children)
+			{
+				Report(child);
+			}
+		}
+
+		static void Report(SevSolutionFileStore.ModuleNode node)
+		{
+			if (node.Children.Count > 0)
+			{
+				SunEyeVision.Log.LogHelper.Info(
+					$"方案保存：模块 {node.Id}（{node.ModuleName}）含 {node.Children.Count} 个子模块，"
+					+ "其成员关系尚未按原厂格式落盘，重开该方案时这些子模块不会出现在树里。");
+				foreach (SevSolutionFileStore.ModuleNode grandChild in node.Children)
+				{
+					Report(grandChild);
+				}
+			}
+		}
 	}
 
 	private static XElement BuildProcedures(SevSolutionFileStore.SolutionFile file)

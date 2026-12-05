@@ -850,10 +850,14 @@ RTTI COL <code>0x24e2e8</code> → <code>.?AVCLoopNode@@</code>；表内两个�
 <p>帧侧不受影响：组子模块的参数块仍会写入 <code>MoudleFrame</code>（<code>AllNodes</code> 递归），
 丢的只是 XML 的「谁在谁里面」这层关系，于是重开时这些块找不到归属节点，参数随之不可见。</p>
 <div class="note">
+<p><b>本轮处置</b>：只记录不补格式。<code>SevSolutionPackageCodec.Write</code> 开头加了
+<code>ReportUnpersistedGroupMembership</code>，保存含子模块的容器时按模块 id 报一条 Info，
+让这条限制可见而不是静默丢失；不改 XML 结构、不改帧。10 个样本原样保存仍逐字节相同，Core 与宿主构建 0 错误。</p>
 <p><b>为什么不直接补</b>：原厂这层关系怎么落盘没有证据。原厂 XML 写入点在服务端
 <code>Applications/Server/PlatformManager.dll</code>（含 <code>ProcedureInsideModules</code> 字面量），
-但现有反编译集未覆盖该函数；安装目录 11 个示例 <code>.sol</code> 里<b>没有一个含 <code>IMVSGroup</code></b>。
-按「原厂证据先行」，不按猜测定嵌套结构。</p>
+但现有反编译集未覆盖该函数；该 DLL 里的 <code>GroupInfo</code> / <code>SonModule</code> 字面量在代码节中找不到任何
+引用（<code>lea</code> 或 64 位立即数两种形式都扫过），REA 对该二进制的分析请求连续超时，本轮无法取得写入函数。
+安装目录 11 个示例 <code>.sol</code> 里<b>没有一个含 <code>IMVSGroup</code></b>，仓内样本同样没有。</p>
 <p><b>需要一份含组的原厂方案文件</b>（在 VM 里建一个组、放两个模块进去、保存 <code>.sol</code>）：
 有了它就能同时定死组子模块的 XML 表示与组块的两段式命名。组迁移按现行范围暂停，本条先记录不实施。</p>
 </div>

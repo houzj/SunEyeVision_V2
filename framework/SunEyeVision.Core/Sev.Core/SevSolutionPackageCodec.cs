@@ -372,7 +372,7 @@ public static class SevSolutionPackageCodec
 				{
 					buffer[offset + FrameValueOffset + k] = 0;
 				}
-				WriteAscii(buffer, offset + FrameValueOffset, value ?? string.Empty,
+				WriteUtf8(buffer, offset + FrameValueOffset, value ?? string.Empty,
 					FrameSlotSize - FrameValueOffset - 1);
 			}
 			insertPositions.Add(regions[i].Start + slotCount * FrameSlotSize);
@@ -405,7 +405,7 @@ public static class SevSolutionPackageCodec
 			{
 				byte[] slot = new byte[FrameSlotSize];
 				WriteAscii(slot, 0, pair.Key, FrameValueOffset - 1);
-				WriteAscii(slot, FrameValueOffset, pair.Value ?? string.Empty, FrameSlotSize - FrameValueOffset - 1);
+				WriteUtf8(slot, FrameValueOffset, pair.Value ?? string.Empty, FrameSlotSize - FrameValueOffset - 1);
 				output.Write(slot, 0, slot.Length);
 			}
 		}
@@ -478,7 +478,7 @@ public static class SevSolutionPackageCodec
 			foreach (KeyValuePair<string, string> pair in module.Params)
 			{
 				WriteAscii(buffer, position, pair.Key, FrameValueOffset - 1);
-				WriteAscii(buffer, position + FrameValueOffset, pair.Value ?? string.Empty,
+				WriteUtf8(buffer, position + FrameValueOffset, pair.Value ?? string.Empty,
 					FrameSlotSize - FrameValueOffset - 1);
 				position += FrameSlotSize;
 			}
@@ -780,7 +780,7 @@ public static class SevSolutionPackageCodec
 				{
 					continue;
 				}
-				string value = ReadAscii(data, offset + FrameValueOffset, FrameSlotSize - FrameValueOffset - 1);
+				string value = ReadUtf8(data, offset + FrameValueOffset, FrameSlotSize - FrameValueOffset - 1);
 				owner.Params[name] = value;
 			}
 		}
@@ -832,6 +832,26 @@ public static class SevSolutionPackageCodec
 	{
 		byte[] bytes = Encoding.ASCII.GetBytes(text ?? string.Empty);
 		Array.Copy(bytes, 0, buffer, offset, Math.Min(bytes.Length, maxLength));
+	}
+
+	/// <summary>
+	/// 参数值按 UTF-8 写槽位：原厂参数值是 ASCII 路径，本产品路径含中文目录，
+	/// 用 ASCII 写会把中文替换成 '?'，重开后图像列表指向不存在的文件（缩略图全黑）。
+	/// </summary>
+	private static void WriteUtf8(byte[] buffer, int offset, string text, int maxLength)
+	{
+		byte[] bytes = Encoding.UTF8.GetBytes(text ?? string.Empty);
+		Array.Copy(bytes, 0, buffer, offset, Math.Min(bytes.Length, maxLength));
+	}
+
+	private static string ReadUtf8(byte[] buffer, int offset, int maxLength)
+	{
+		int end = offset;
+		while (end < offset + maxLength && end < buffer.Length && buffer[end] != 0)
+		{
+			end++;
+		}
+		return Encoding.UTF8.GetString(buffer, offset, end - offset);
 	}
 
 	private static string ReadAscii(byte[] buffer, int offset, int maxLength)

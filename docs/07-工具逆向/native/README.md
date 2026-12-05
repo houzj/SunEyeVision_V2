@@ -12,6 +12,8 @@
 | `…/ImageSourceModule/ImageSourceModuleControl.dll` | 参数页控件（托管 WPF） | — | 既有：`decompiled/ModuleControls/ImageSourceModuleControl/` | 完整 |
 | `Server/PlatformManager.dll` | 引擎：模块表、命令分发、结果调度（原生） | `bcfe0fa1…901b` | `PlatformManager/` | 6222 函数 |
 | `ModuleProxy/x64/ModuleFrame.dll` | 模块基类、结果分发器、模块代理（原生） | `7e3d66eb…8ccb` | `ModuleFrame/` | 11033 函数 |
+| `Module(sp)/x64/Global/GlobalVariableModule/GlobalVariableModule.dll` | 全局变量表真源（原生算法模块） | `e2997c67…6c5a` | `GlobalVariableModule/`（1876 个函数有函数体 / 全量 2095） | 2095 函数 / 831 字符串 |
+
 | `PublicFile/x64/iMVS-6000PlatformSDK.dll` | C API 层：句柄、参数、执行、结果查询（原生） | `f5129789…2a4e` | `iMVS-6000PlatformSDK/`（索引 + 19 个链路关键接口） | 全量 30083 函数见下 |
 | `PublicFile/x64/SMQComm.dll` | 消息队列通信（原生） | `7ab516a1…d361` | `SMQComm/` | 919 函数 |
 | `PublicFile/x64/scommunication.dll` | 通信辅助（原生） | `d28a9901…e6cf` | `scommunication/` | 524 选中 / 448 有函数体 |
@@ -102,3 +104,29 @@ decompile_all(output_directory="<repo>\legacy\docs\07-工具逆向\native\<目�
 `SevSolutionPackageCodec`（包读写）对应此处的文件/目录读写；
 `SevSolutionFileStore`（对象图构建）应拆成“引擎侧建表（对应 module list/procedure data/param binding）”
 与“客户端懒加载投影”，不再在文件还原里直接建客户端节点。
+
+
+## 全局变量表真源（2026-12-05 新增）
+
+`GlobalVariableModule.dll`（442,880 B，SHA256 `e2997c67316e4428211494f8dfddc95cb3a3682e010b870d67dfb231bc0c6c5a`）
+是变量表的**唯一生产者**。此前只迁了托管参数类 `GlobalVariableModuleCs.dll`，所以
+`VarCount` / `VarGroupInfo` / `GlobalValueList` 没有任何写入方，对话框读表即报「参数错误」。
+
+关键契约（文件:行号，均在 `GlobalVariableModule/functions/` 下）：
+
+| 项 | 证据 | 结论 |
+|---|---|---|
+| 元素大小 | `0x18001c5a0.c:321-352` | `*param_5 = count * 0x498`；逐条 0x498 字节拷出；缓冲不足返回 `-0x1fffffee` |
+| `VarCount` | `0x18001c5a0.c:358-375` | 十进制字符串（`"%d"`），`*param_5 = len + 1` |
+| `GlobalValueList` | `0x18001c5a0.c:309-356` | 二进制数组，每条 `0x498`，与 `Marshal.SizeOf(IMVS_VARIABLE)` 一致 |
+| `GlobalValueList-str` | `0x18001c5a0.c:377-410` | 经 `0x180030470` 生成文本（保存用，对应 `01187:634` / `01188:223`） |
+| `VarGroupInfo` | `0x18001c5a0.c:993` → `0x18004d9c0` | 独立处理器，分组信息 |
+| `AddVar` | `0x18001f8c0.c:1755-1837` | 入参即 `IMVS_VARIABLE`；名字在偏移 `0x29`（= nIndex 4 + guid 36 + bCommEnable 1）；新建条目 0x498 并追加 |
+| `DeleteVar` | `0x18001f8c0.c:1842` | `param_3` 直接是变量名（字符串参数，不是结构） |
+| `ModifyVar` | `0x18001f8c0.c:1912` → `0x18004db30` | 独立处理器，按 `IMVS_MODIFY_VAR.enumAction` 分流 |
+| `InitGroupInfo` | `0x18001f8c0.c:1702` | 初始化分组，回写各条目 `+0x339` 的分组名 |
+| 条目序列化 | `0x18002c730` | 把表内条目整理成 0x498 拷贝（含值指针填充） |
+
+平台侧已有对应挂点：`SevModule.OnParamChanged(key,value)` / `OnBinaryParamChanged(key)`
+（`SevModule.cs:3943-3968`，由 `SevCorePlatformBackend.SetParamValue/SetBinaryParam` 在落库后调用），
+等价于原厂模块的 `SetParam(name,data,len)` 分发点，无需新增接口。

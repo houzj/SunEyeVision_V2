@@ -300,6 +300,18 @@ internal static class SevPlatformHost
 				"-",
 				callBackFlag.ToString(CultureInfo.InvariantCulture));
 		}
+		if (command == SevPlatformClient.CommandCloseSolution)
+		{
+			// 1084 关闭方案（原厂 SM_CloseSolution，报文 "%d-%u" = (1084, 客户端类型)，
+			// 05815_1806698f0:34-35）：服务端丢掉当前方案对象图，成功回 "OK"。
+			ISevPlatformHostBackend closeBackend = SevPlatformHostBackend.Engine;
+			if (!closeBackend.TryCloseSolution())
+			{
+				return SevPlatformFrameCodec.ComposeError(ModuleNotSupported);
+			}
+			ClearProcessWorkStatuses();
+			return "OK";
+		}
 		if (command != SevPlatformClient.CommandRegister)
 		{
 			return SevPlatformFrameCodec.ComposeError(ImvsSdkDefine.IMVS_EC_NOT_SUPPORT);
@@ -677,6 +689,11 @@ internal static class SevPlatformHost
 		lock (SyncRoot)
 		{
 			ProcessShieldFlags.Remove(processId);
+		}
+		// 流程删除后工作状态表同步摘除，避免 1054 查到已不存在的流程留下旧值。
+		lock (ProcessWorkStatuses)
+		{
+			ProcessWorkStatuses.Remove(processId);
 		}
 		// 原厂先删记录再通知（03015:258-310）；本机发起的删除由 nClientType=0 标识，
 		// 界面处理器按 !=0 过滤，因此这条通知只服务于其他客户端。
@@ -2210,6 +2227,52 @@ internal static class SevPlatformHost
 			return unchecked((int)0xE0000006);
 		}
 		return ImvsSdkDefine.IMVS_EC_NOT_SUPPORT;
+	}
+
+	/// <summary>
+	/// 关闭方案（原厂 <c>IMVS_CloseSolution</c> → 命令 1084，报文 <c>"%d-%u"</c> =
+	/// (1084, 客户端类型)，<c>05815_1806698f0:34-35</c>；入口只有一个句柄参数。
+	/// 模式 2 投给服务端执行，模式 0/1 直接清引擎侧方案。
+	/// </summary>
+	internal static int CloseSolution(IntPtr handle)
+	{
+		if (_client != null)
+		{
+			// 远端路径先按句柄找对象，找不到回 0xE0000006（05337_180646f40 的入口校验）。
+			if (handle == IntPtr.Zero || handle != _handle)
+			{
+				return unchecked((int)0xE0000006);
+			}
+			try
+			{
+				if (!_client.CloseSolution(out int code))
+				{
+					return code != 0 ? code : Retryable;
+				}
+				return Ok;
+			}
+			catch (Exception ex) when (ex is IOException || ex is ObjectDisposedException || ex is SocketException)
+			{
+				LogHelper.Error($"远端关闭方案失败：{ex.Message}");
+				return Retryable;
+			}
+		}
+		ISevPlatformHostBackend backend = SevPlatformHostBackend.Engine;
+		if (!backend.TryCloseSolution())
+		{
+			return ModuleNotSupported;
+		}
+		ClearProcessWorkStatuses();
+		return Ok;
+	}
+
+	/// <summary>方案关闭后清空按流程的工作状态表（流程对象已随方案丢弃，不留旧值）。</summary>
+	private static void ClearProcessWorkStatuses()
+	{
+		lock (ProcessWorkStatuses)
+		{
+			ProcessWorkStatuses.Clear();
+		}
 	}
 
 	/// <summary>保存方案（原厂 IMVS_SaveSolution）。附加数据 pData 原厂用于扩展段，本产品不使用。</summary>

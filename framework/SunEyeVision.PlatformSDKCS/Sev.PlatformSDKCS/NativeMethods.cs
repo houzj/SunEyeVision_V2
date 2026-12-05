@@ -255,8 +255,8 @@ internal static class NativeMethods
 	public static int IMVS_CloseSolution(IntPtr handle)
 	{
 		// 原厂让服务端丢掉当前方案（新建/关闭方案都先走它，见 SevSolution.CreatNewInstance / CloseSolution）。
-		ISevPlatformHostBackend backend = SevPlatformHostBackend.Engine;
-		return backend.TryCloseSolution() ? SevPlatformHost.Ok : SevPlatformHost.ModuleNotSupported;
+		// 模式 2 投给远端（命令 1084），模式 0/1 清本进程引擎方案。
+		return SevPlatformHost.CloseSolution(handle);
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。

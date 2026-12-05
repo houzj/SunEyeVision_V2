@@ -1,4 +1,5 @@
 using System;
+using System.Globalization;
 using System.IO;
 using System.Net;
 using System.Net.Sockets;
@@ -54,6 +55,13 @@ internal sealed class SevPlatformClient : IDisposable
 	/// <c>05859_1806780b0:100</c> / 应答解析 <c>:130-145</c>）。
 	/// </summary>
 	internal const uint CommandGetModuleState = 1039u;
+
+	/// <summary>
+	/// 关闭方案（原厂 1084，<c>CServerManager::SM_CloseSolution</c>，报文 <c>"%d-%u"</c> =
+	/// (1084, 客户端类型)，<c>05815_1806698f0:34-35</c>；入口 <c>IMVS_CloseSolution</c>
+	/// 只有一个句柄参数，无其它字段）。
+	/// </summary>
+	internal const uint CommandCloseSolution = 1084u;
 
 	/// <summary>
 	/// 推送宏的下界。原厂请求命令码是 <c>0x3e9</c>–<c>0x48f</c>（1001–1167），
@@ -167,9 +175,25 @@ internal sealed class SevPlatformClient : IDisposable
 		if (body != null && body.StartsWith("OK", StringComparison.Ordinal))
 		{
 			RegisteredAddress = clientAddress;
+			ClientType = clientType;
 			return true;
 		}
 		return false;
+	}
+
+	/// <summary>注册时上报的客户端类型，后续命令（如 1084 关闭方案）要带同一个值。</summary>
+	internal int ClientType { get; private set; }
+
+	/// <summary>关闭方案（原厂 1084，报文 <c>"%d-%u"</c> = (1084, 客户端类型)）。</summary>
+	internal bool CloseSolution(out int errorCode)
+	{
+		errorCode = 0;
+		string body = Request(CommandCloseSolution, ClientType.ToString(CultureInfo.InvariantCulture));
+		if (SevPlatformFrameCodec.TryParseError(body, out errorCode))
+		{
+			return false;
+		}
+		return body != null && body.StartsWith("OK", StringComparison.Ordinal);
 	}
 
 	/// <summary>按原厂 1002 注销：载荷首项为客户端地址（原厂删心跳地址）。</summary>

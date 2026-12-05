@@ -45,6 +45,10 @@ internal static class NativeMethods
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
 	public static int IMVS_RegisterOutputPlatformInfoCallBack_V32(IntPtr handle, delegateOutputCallBack pOutputCallBack, IntPtr user)
 	{
+		// V32 与原版签名、回调类型完全一致，原厂差异只在内部消息版本。
+		// 此前返回成功却不登记回调：走 V32 注册的客户端会收不到任何平台输出信息
+		// （执行结束、结果到达、流程注销等），且没有任何错误可查。这里落到同一张回调表。
+		SevPlatformHost.RegisterOutputPlatformInfoCallBack(pOutputCallBack);
 		return SevPlatformHost.Ok;
 	}
 

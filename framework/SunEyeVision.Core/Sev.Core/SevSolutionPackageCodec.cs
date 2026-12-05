@@ -335,18 +335,33 @@ public static class SevSolutionPackageCodec
 			}
 		}
 
+		// 每个模块的参数区里，模板没有的槽位要在保存时补进去：
+		// 原厂由服务端按模块参数表整体写盘，新增参数（如 ImageNumber / ImagePath{i}）不会因为
+		// 模板槽位里原本没有就丢失。此前只做「已有槽位覆盖」，新参数保存后直接消失，
+		// 重开方案时图像源按 ImageNumber/ImagePath{i} 重建列表只能得到空表。
+		List<List<KeyValuePair<string, string>>> appended =
+			new List<List<KeyValuePair<string, string>>>(regions.Count);
+		// 追加位置必须落在槽位网格上（参数区起点 + 槽宽 × 已有槽数），
+		// 否则解析侧按 1284 步长扫描时读不到新槽。
+		List<int> insertPositions = new List<int>(regions.Count);
 		for (int i = 0; i < regions.Count; i++)
 		{
 			int end = i + 1 < regions.Count ? regions[i + 1].Start - ModuleHeaderSize : buffer.Length;
 			SevSolutionFileStore.ModuleNode owner = modules.FirstOrDefault(m => m.Id == regions[i].ModuleId);
-			if (owner == null)
-			{
-				continue;
-			}
+			List<KeyValuePair<string, string>> missing = new List<KeyValuePair<string, string>>();
+			appended.Add(missing);
+			int slotCount = 0;
+			HashSet<string> present = new HashSet<string>(StringComparer.Ordinal);
 			for (int offset = regions[i].Start; offset + FrameSlotSize <= end; offset += FrameSlotSize)
 			{
+				slotCount++;
 				string name = ReadAscii(buffer, offset, FrameValueOffset - 1);
-				if (string.IsNullOrEmpty(name) || !owner.Params.TryGetValue(name, out string value))
+				if (string.IsNullOrEmpty(name))
+				{
+					continue;
+				}
+				present.Add(name);
+				if (owner == null || !owner.Params.TryGetValue(name, out string value))
 				{
 					continue;
 				}
@@ -358,8 +373,42 @@ public static class SevSolutionPackageCodec
 				WriteAscii(buffer, offset + FrameValueOffset, value ?? string.Empty,
 					FrameSlotSize - FrameValueOffset - 1);
 			}
+			insertPositions.Add(regions[i].Start + slotCount * FrameSlotSize);
+			if (owner == null)
+			{
+				continue;
+			}
+			foreach (KeyValuePair<string, string> pair in owner.Params)
+			{
+				if (!present.Contains(pair.Key))
+				{
+					missing.Add(pair);
+				}
+			}
 		}
-		return buffer;
+
+		if (appended.TrueForAll(list => list.Count == 0))
+		{
+			return buffer;
+		}
+
+		// 补槽位：每个模块参数区最后一个槽位之后追加定长槽位，尾部原字节保持原位。
+		using MemoryStream output = new MemoryStream(buffer.Length + 4096);
+		int cursor = 0;
+		for (int i = 0; i < regions.Count; i++)
+		{
+			output.Write(buffer, cursor, insertPositions[i] - cursor);
+			cursor = insertPositions[i];
+			foreach (KeyValuePair<string, string> pair in appended[i])
+			{
+				byte[] slot = new byte[FrameSlotSize];
+				WriteAscii(slot, 0, pair.Key, FrameValueOffset - 1);
+				WriteAscii(slot, FrameValueOffset, pair.Value ?? string.Empty, FrameSlotSize - FrameValueOffset - 1);
+				output.Write(slot, 0, slot.Length);
+			}
+		}
+		output.Write(buffer, cursor, buffer.Length - cursor);
+		return output.ToArray();
 	}
 
 	/// <summary>

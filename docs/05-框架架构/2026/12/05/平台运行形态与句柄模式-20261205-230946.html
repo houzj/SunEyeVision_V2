@@ -475,6 +475,27 @@ userData 存 <code>+0x2400</code>，并把同一对值写进 <code>+0x13a80</cod
 <code>IMVS_QueryModuleHistoryResult(handle, id, 0, 1, …)</code> 的固定参数转发（等价）</td></tr>
 </table>
 
+<h2>SDK 缺项清零的口径（2026-12-06）</h2>
+<p>多流程批量导入导出 <code>IMVS_ExportMultiProcess</code> / <code>IMVS_ImportMultiProcess</code>
+原判为「缺」，本轮改成「不实现（形态外）」，依据是<b>消费者盘点</b>而不是难度：</p>
+<table>
+<tr><th>检查</th><th>结果</th></tr>
+<tr><td>全盘扫 <code>Applications/**/*.dll</code> 中出现的 <code>ExportMultiProcess</code> / <code>ImportMultiProcess</code></td>
+<td>只命中 <code>PublicFile\x64\iMVS-6000PlatformSDK.dll</code>（10 / 16 次，含导出表与内部
+<code>SM_*</code> 命令名）与 x86 同名文件；<b>任何托管程序集零命中</b>
+（含 <code>iMVS-6000PlatformSDKCS.dll</code>、<code>VM.PlatformSDKCS.dll</code>、GlobalScript 副本）</td></tr>
+<tr><td>SDK 台账里是否有对应托管入口</td><td>没有：这两条只作为原生导出存在，原厂没给任何 C# 包装</td></tr>
+<tr><td>本产品消费侧</td><td>纯 C#（工具/界面经 <code>PlatformSDKCS</code> 调用），没有任何调用方</td></tr>
+</table>
+<div class="note">
+<p>因此不写「返回 NotSupported 的空壳入口」——那会是为了让台账好看而新增死代码（rule-008 禁止），
+台账改为「不实现（形态外）」并保留导入命令 1115 的载荷取证（<code>05930_180699500:104</code>）：
+以后若真出现原生消费者，再按该载荷补实现。</p>
+<p>此改动后 SDK 台账<b>缺项为 0</b>（实现 223 / 等价 56 / 待核 4 / 形态外 5），覆盖守卫 PASS。
+注意：<b>缺项 0 不等于能力齐</b>——上面 4 项待核仍是「有入口但语义/结构未确认」，另有一批
+<code>VM_M_*</code> 属服务端内部导出（无 SDK 消费者），不随本口径处理。</p>
+</div>
+
 <h2>后续任务</h2>
 <table>
 <tr><th>编号</th><th>内容</th><th>依赖</th></tr>

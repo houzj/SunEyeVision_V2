@@ -225,8 +225,8 @@
 18064e400	IMVS_SetProcRelatedWithGlobal	05453_18064e400_IMVS_SetProcRelatedWithGlobal.c	0	流程关联	实现	NativeMethods.IMVS_SetProcRelatedWithGlobal	SevPlatformHost.SetProcRelatedWithGlobal：原厂 case 0x457 无处理只回 0xE0000007，本方同码（02119:8873）
 18064e510	IMVS_DeleteProcRelated	05454_18064e510_IMVS_DeleteProcRelated.c	0	流程关联	实现	NativeMethods.IMVS_DeleteProcRelated	SevPlatformHost.DeleteProcRelated：原厂服务端 case 0x458 无处理只回 0xE0000007，本方同码（02119:8873）
 18064e620	IMVS_GetProcRelatedInfo	05455_18064e620_IMVS_GetProcRelatedInfo.c	0	流程关联	实现	NativeMethods.IMVS_GetProcRelatedInfo	SevPlatformHost.GetProcRelatedInfo：原厂 case 0x459 同样回 0xE0000007（02119:13621）
-18064e730	IMVS_ExportMultiProcess	05456_18064e730_IMVS_ExportMultiProcess.c	0	模块与流程	缺		多流程批量导出：导出侧发送函数 FUN_1806985c0 反编译为空，命令码未取得；归 B4
-18064e840	IMVS_ImportMultiProcess	05457_18064e840_IMVS_ImportMultiProcess.c	0	模块与流程	缺		多流程批量导入：命令 1115 载荷已取（05930:104），但需多流程容器格式、ID 分配策略与异步进度上报，归 B4
+18064e730	IMVS_ExportMultiProcess	05456_18064e730_IMVS_ExportMultiProcess.c	0	模块与流程	不实现（形态外）		仅原生导出：全盘扫托管程序集零命中（名字只出现在 iMVS-6000PlatformSDK.dll 导出表），纯 C# 侧无消费者；导出侧发送函数 FUN_1806985c0 反编译为空
+18064e840	IMVS_ImportMultiProcess	05457_18064e840_IMVS_ImportMultiProcess.c	0	模块与流程	不实现（形态外）		仅原生导出：托管程序集零命中，纯 C# 侧无消费者；载荷已取证（1115，05930_180699500:104），多流程容器格式未取证
 18064e960	IMVS_GetPrcVersion	05458_18064e960_IMVS_GetPrcVersion.c	0	平台信息与配置	实现	NativeMethods.IMVS_GetPrcVersion	本方入口 IMVS_GetPrcVersion：实现
 18064ea70	IMVS_GetGroVersion	05459_18064ea70_IMVS_GetGroVersion.c	0	平台信息与配置	实现	NativeMethods.IMVS_GetGroVersion	本方入口 IMVS_GetGroVersion：实现
 18064eb80	IMVS_SetModuleParamBinding	05460_18064eb80_IMVS_SetModuleParamBinding.c	0	参数读写	实现	NativeMethods.IMVS_SetModuleParamBinding	本方入口 IMVS_SetModuleParamBinding：实现

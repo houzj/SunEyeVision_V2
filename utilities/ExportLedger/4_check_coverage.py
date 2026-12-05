@@ -43,6 +43,9 @@ REGISTERED_NOT_SUPPORTED = {
     'IMVS_SetFilePathFromWindows', 'IMVS_GenerateFileToWindows',
     'IMVS_StartupSevFrontendWindowOnLinux', 'IMVS_StartupVmFrontendWindowOnLinux',
     'IMVS_PF_SetImageData3D',
+    # 原厂该入口自身就是 NOT_SUPPORT 空壳（05300_180644f30:9 只有一句 return -0x1ffffff9），
+    # 本方按同码返回即为对齐，不是「能力缺失」。
+    'IMVS_SaveData',
 }
 
 CALL_RE = re.compile(r'(?:SevPlatformHost|backend|FtpClient|NativeMethods|ImvsPlatformSDK_API)\.\w+\(')
@@ -68,7 +71,8 @@ def entry_bodies(path):
 
 
 def is_not_supported(body):
-    return bool(re.search(r'return\s+\w*\.?NotSupported|return\s+[^;]*不支持', body))
+    # 兼容本仓两种写法：方法名 NotSupported，以及常量 IMVS_EC_NOT_SUPPORT。
+    return bool(re.search(r'return\s+\w*\.?NotSupported|return\s+[^;]*NOT_SUPPORT|return\s+[^;]*不支持', body))
 
 
 def main():

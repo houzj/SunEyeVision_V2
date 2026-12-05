@@ -57,7 +57,7 @@ OVERRIDE = {
     'IMVS_ImportMultiProcess': ('缺', '多流程批量导入：命令 1115 载荷已取（05930:104），但需多流程容器格式、ID 分配策略与异步进度上报，归 B4'),
     'IMVS_QueryCurrentModuleResult': ('待核', '当前结果与历史结果语义不同，需确认是否由历史第 0 条承担'),
     'IMVS_RegisterResultCallBack4Object': ('实现', 'SevPlatformHost.RegisterResultCallBack4Object：独立槽位 + 同一结构体二次回调，原厂 05853_1806777e0'),
-    'IMVS_SaveData': ('待核', '保存数据语义未核对'),
+    'IMVS_SaveData': ('不实现（形态外）', '原厂该入口本身即 NOT_SUPPORT 空壳（05300_180644f30:9），本方同码返回'),
     'IMVS_SetGlobalEncoding': ('实现', 'SevPlatformHost.SetGlobalEncoding：原厂 05540_180652da0 为纯赋值，本方保存该值'),
     'IMVS_SetServerPath': ('实现', 'SevPlatformHost.SetServerPath：原厂 05539_180652d90 存全局串，本方保存并供连接使用'),
     'IMVS_DeleteProcRelated': ('实现', 'SevPlatformHost.DeleteProcRelated：原厂服务端 case 0x458 无处理只回 0xE0000007，本方同码（02119:8873）'),

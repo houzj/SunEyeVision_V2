@@ -329,6 +329,14 @@ internal static class NativeMethods
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
+	// 原厂该入口是空壳：函数体只有一句 return -0x1ffffff9（05300_180644f30:9），即 0xE0000007，
+	// 不校验句柄也不看入参。本方按同码返回，不额外实现「保存数据」语义。
+	public static int IMVS_SaveData(IntPtr handle, IntPtr pData, uint nDataLen)
+	{
+		return ImvsSdkDefine.IMVS_EC_NOT_SUPPORT;
+	}
+
+	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
 	public static int IMVS_SaveSolution(IntPtr handle, [MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "SunEyeVision.PlatformSDKCS.UTF8Marshaler")] string strPath, string strPassWord, IntPtr pData, uint nDataLen)
 	{
 		// 原厂由服务端写私有格式；本产品由托管后端写 ZIP + solution.json（同一对象图语义）。

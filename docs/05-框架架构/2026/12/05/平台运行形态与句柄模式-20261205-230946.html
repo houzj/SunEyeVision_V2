@@ -256,14 +256,36 @@ code{background:#f4f4f4;padding:1px 4px;border-radius:3px;font-size:13px}
 <td><code>06060_1806c2b10</code> 的 <code>local_2a8 = 0x26400000000</code>；<code>ImvsSdkDefine.IMVS_MODULE_INFO</code></td></tr>
 <tr><td>已确认字段</td><td>含 Module ID、ModuleName、DisplayName（日志 "<code>Module registration information: Module ID:[%u]; ModuleName:[%s]; DisplayName:[%s]</code>"）</td>
 <td>同上日志常量</td></tr>
-<tr><td>字段顺序</td><td><b>未确认</b>。三个字符串缓冲分别是 256 / 68 / 284 字节，只能确定 256 的属于 DisplayName、≈64 的属于 ModuleName；其余 <code>%u</code> 落在 <code>nNodeID</code>/<code>nIsFatherLoop</code>/<code>nModuleType</code>/<code>nProcessID</code>/<code>nAlgorithmInitResult</code> 的哪一个，拼装侧未定位</td>
-<td><code>PlatformManager.dll</code> 内既无 <code>"%u.%u.%[^.]"</code> 也无 <code>"2002-"</code> 字面量，采样侧不在该 DLL</td></tr>
+<tr><td>解析落点（新增，2026-12-06）</td><td>写入的就是 <code>IMVS_MODULE_INFO</code>，按栈地址可逐字段对上：
+<code>local_288</code>（基址 <code>-0x288</code>）= <code>nNodeID</code>；
+<code>local_284[256]</code>（<code>-0x284</code>）= <code>strDisplayName</code>；
+<code>local_184[68]</code>（<code>-0x184</code>）= <code>strModuleName</code>（结构体 64 字节）；
+<code>local_134[284]</code>（<code>-0x134</code>）= <code>strModuleGUID</code>（结构体 256 字节）；
+<code>local_140/local_138</code>（<code>-0x140</code>..<code>-0x137</code>）落在
+<code>nAlgorithmInitResult</code>(-0x140) / <code>nProcessID</code>(-0x13C) / <code>nModuleType</code>(-0x138) 三格上。</td>
+<td>基址与偏移按 <code>IMVS_MODULE_INFO</code> 布局逐项换算（<code>nNodeID</code> 0、<code>strDisplayName</code> 4、
+<code>strModuleName</code> 260、<code>nAlgorithmInitResult</code> 328、<code>nProcessID</code> 332、
+<code>nModuleType</code> 336、<code>strModuleGUID</code> 340）；三个字符串的容量 256/64/256 与
+<code>sscanf_s</code> 的 <code>0x100</code>/<code>0x40</code>/<code>0x100</code> 三档一一对应（<code>06060_1806c2b10:50-56</code>）</td></tr>
+<tr><td>字段顺序</td><td><b>仍未确认</b>。7 段里第 3/4 段是 DisplayName、ModuleName（容量已定），
+第 6 段是 GUID；第 1/2/5/7 段的四个 <code>%u</code> 只可能落在
+<code>nNodeID</code> / <code>nAlgorithmInitResult</code> / <code>nProcessID</code> / <code>nModuleType</code> 这四格
+（<code>nIsFatherLoop</code> 的 <code>-0x144</code> 不在任何 <code>sscanf_s</code> 落点内，即该字段不随 2002 下发）</td>
+<td>四个 <code>%u</code> 的变量槽是 <code>local_288</code> 与 <code>local_140/local_138</code>，但 Ghidra 把变参槽拆散重排，
+寄存器/栈的先后无法从反编译稳定还原</td></tr>
+<tr><td>拼装侧（新增检索结论）</td><td>全盘扫 <code>Applications/**/*.dll</code>：
+<code>"%u.%u.%[^.]"</code> 只在 <code>iMVS-6000PlatformSDK.dll</code>（<code>0xad3f30</code>，即解析侧）出现一次；
+<code>"%u.%u.%s.%s.%u.%s.%u"</code>、<code>".%u.%s.%u"</code> 均<b>零命中</b>；
+<code>PlatformManager.dll</code> 只有形状不符的 <code>"%d.%d.%s.%s"</code>（<code>0x7daa00</code>）
+与 <code>"%d.%d.%s.%s.%s.%s.%s"</code>（<code>0x7e4fd3</code>）</td>
+<td>2026-12-06 二进制字符串扫描</td></tr>
 </table>
 <div class="note">
 <p>停手依据：语义顺序指不出「文件:行号」，按「原厂证据先行」的补证闸门不得实施，
-因此 2002 只登记格式、不接入分派；客户端当前收到 2002 会记一次「未接入」日志并丢弃。
-补证方向：找到 2002 的拼装侧（<code>ModuleProxy</code> 或平台侧发布封装），
-以 <code>.%u.</code> 的实际参数顺序确定后，再按 <code>IMVS_MODULE_INFO</code> 还原。</p>
+因此 2002 只登记格式、不接入分派；客户端当前收到 2002 会记一次「未接入」日志并丢弃。</p>
+<p><b>2026-12-06 更新</b>：结构落点已按栈地址完全对上（上方新增两行），但四个 <code>%u</code> 的顺序仍缺拼装侧证据；
+本轮已确认发送侧<b>不用单条格式化串</b>拼 2002（全盘零命中），下一步应改找「逐段 append」的拼装代码，
+而不是继续按格式串搜。</p>
 </div>
 
 <h2>C5 命令空间盘点（2026-12-05）</h2>
@@ -380,6 +402,34 @@ userData 存 <code>+0x2400</code>，并把同一对值写进 <code>+0x13a80</cod
 （<code>04873_180612100:22</code>），不是「命令码构造函数」；命令码始终由 <code>_snprintf_s</code> 的第一个
 <code>%d</code> 实参给出（<code>180658c50</code> 是 <code>"%u"</code> 的同伴）。</p>
 </div>
+
+<h2>待核项取证进展（2026-12-06）</h2>
+<table>
+<tr><th>入口</th><th>已取到的证据</th><th>状态</th></tr>
+<tr><td><code>IMVS_SaveData</code></td>
+<td>入口 <code>05300_180644f30</code> 的函数体<b>只有一句</b> <code>return -0x1ffffff9;</code>，
+即 <code>0xE0000007</code>，不校验句柄也不看两个入参</td>
+<td><b>已定案</b>：原厂该入口本身就是 NOT_SUPPORT 空壳，本方按同码返回；已把该名登记进覆盖守卫的
+<code>REGISTERED_NOT_SUPPORTED</code> 并注明原厂行号，避免被误判为「假成功」或「能力缺失」</td></tr>
+<tr><td><code>IMVS_PF_GetProcessWorkStatus</code></td>
+<td>入口 <code>05290_1806445d0</code> 句柄无效回 <code>0xe0000006</code>，否则落
+<code>FUN_1806310b0</code>（<code>CClientManager::PF_GetProcessWorkStatus</code>）：
+空出参回 <code>0xE0000001</code>，再调 <code>SM_GetProcessWorkStatus</code>（<code>05925_180696cc0</code>）。
+该命令为 <b>1054</b>，报文 <code>"%d-%d"</code>（<code>05925:73</code>，两个字段即命令码与流程 ID，
+<code>param_2 &gt; 0</code> 否则回 <code>0xE0000001</code>）；应答按 <code>'-'</code> 拆成 ≥2 段，
+第 1 段必须是 <code>"OK"</code>，第 2 段 <code>atoi</code> 后写入出参（<code>05925:112-119</code>）</td>
+<td><b>暂不实现</b>：原厂服务端持有「每个流程当前工作状态」，本方只有推送态的
+<code>nWorkStatus</code>（<code>SevExecutionEngine.ReportBusy/ReportIdle</code> → 客户端回调），
+没有按流程的查询表。补这张表要跨 Core 与 PlatformSDKCS 两层加状态，收益与风险不匹配，
+留待 B5 对象模型一并做</td></tr>
+<tr><td><code>IMVS_PF_GetModulesByProcessId</code><br><code>IMVS_PF_GetModulesByProcessId_U</code></td>
+<td>两者都调 <code>FUN_180620cc0(handle, nProcessID, pList, flag)</code>，<b>flag 分别为 0 与 1</b>
+（<code>05276_180643950:40</code> / <code>05277_180643a40:36</code>）。函数体内 <code>flag==0</code> 时按
+<code>iVar5*0xd2+3</code> 拷一个字符串，<code>flag!=0</code> 时按另一套循环拷更多字段
+（<code>04933_180620cc0:103</code> / <code>:146</code>）——即<b>两种模块列表元素布局</b></td>
+<td><b>暂不实现</b>：要先确定两种布局与 <code>IMVS_MODULE_INFO</code>/<code>_U</code> 变体的元素大小对应关系，
+现有证据只到「同一函数、flag 不同」，不足以保证填对结构</td></tr>
+</table>
 
 <h2>后续任务</h2>
 <table>

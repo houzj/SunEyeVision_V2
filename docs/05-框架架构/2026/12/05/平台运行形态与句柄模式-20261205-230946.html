@@ -209,7 +209,7 @@ code{background:#f4f4f4;padding:1px 4px;border-radius:3px;font-size:13px}
 <tr><th>宏</th><th>字段格式</th><th>证据</th></tr>
 <tr><td>2003 工作状态</td><td><code>"%u-%u-%f"</code>（工作状态、执行号、进度/耗时；<code>sscanf</code> 返回 2 也接受，表示第三段可缺）</td>
 <td><code>06061_1806c2eb0</code> 的 <code>sscanf_s(param_2, "%u-%u-%f")</code> 与 <code>iVar4 == 2</code> 分支</td></tr>
-<tr><td>2002 模块信息</td><td>待解码（<code>FUN_1806c2b10</code>）</td><td>宏名已确认</td></tr>
+<tr><td>2002 模块信息</td><td><code>"%u.%u.%[^.].%[^.].%u.%[^.].%u"</code>（<b>点分隔</b>）：processID、nodeID、moduleName、displayName、moduleType、GUID、algorithmInitResult（字段顺序 2026-12-06 已解，见下节）</td><td><code>06060_1806c2b10</code> 的 <code>sscanf_s</code> 实参</td></tr>
 <tr><td>其余 2004–2050、5000</td><td>待解码</td><td>宏名见 <code>ParsePubBuf</code> 表</td></tr>
 </table>
 <p>字段统一用 <code>'-'</code> 分隔、<code>sscanf</code> 逐段取值，与请求侧一致；
@@ -244,7 +244,7 @@ code{background:#f4f4f4;padding:1px 4px;border-radius:3px;font-size:13px}
 客户端还原成 <code>IMVS_MODULE_WORK_STAUS</code> 走 <code>infoType 14</code>。</p>
 </div>
 
-<h2>推送宏 2002 的字段格式（已取到形状，语义未确认）</h2>
+<h2>推送宏 2002 的字段格式（字段顺序已解，2026-12-06）</h2>
 <table>
 <tr><th>项</th><th>取值</th><th>证据</th></tr>
 <tr><td>解析函数</td><td><code>CServerManager::ParseModuleInfoRes</code>（<code>06060_1806c2b10</code>）</td>
@@ -267,25 +267,31 @@ code{background:#f4f4f4;padding:1px 4px;border-radius:3px;font-size:13px}
 <code>strModuleName</code> 260、<code>nAlgorithmInitResult</code> 328、<code>nProcessID</code> 332、
 <code>nModuleType</code> 336、<code>strModuleGUID</code> 340）；三个字符串的容量 256/64/256 与
 <code>sscanf_s</code> 的 <code>0x100</code>/<code>0x40</code>/<code>0x100</code> 三档一一对应（<code>06060_1806c2b10:50-56</code>）</td></tr>
-<tr><td>字段顺序</td><td><b>仍未确认</b>。7 段里第 3/4 段是 DisplayName、ModuleName（容量已定），
-第 6 段是 GUID；第 1/2/5/7 段的四个 <code>%u</code> 只可能落在
-<code>nNodeID</code> / <code>nAlgorithmInitResult</code> / <code>nProcessID</code> / <code>nModuleType</code> 这四格
-（<code>nIsFatherLoop</code> 的 <code>-0x144</code> 不在任何 <code>sscanf_s</code> 落点内，即该字段不随 2002 下发）</td>
-<td>四个 <code>%u</code> 的变量槽是 <code>local_288</code> 与 <code>local_140/local_138</code>，但 Ghidra 把变参槽拆散重排，
-寄存器/栈的先后无法从反编译稳定还原</td></tr>
-<tr><td>拼装侧（新增检索结论）</td><td>全盘扫 <code>Applications/**/*.dll</code>：
-<code>"%u.%u.%[^.]"</code> 只在 <code>iMVS-6000PlatformSDK.dll</code>（<code>0xad3f30</code>，即解析侧）出现一次；
-<code>"%u.%u.%s.%s.%u.%s.%u"</code>、<code>".%u.%s.%u"</code> 均<b>零命中</b>；
-<code>PlatformManager.dll</code> 只有形状不符的 <code>"%d.%d.%s.%s"</code>（<code>0x7daa00</code>）
-与 <code>"%d.%d.%s.%s.%s.%s.%s"</code>（<code>0x7e4fd3</code>）</td>
-<td>2026-12-06 二进制字符串扫描</td></tr>
+<tr><td>字段顺序（2026-12-06 已解）</td><td>7 段依次为
+<b>1 <code>nProcessID</code>、2 <code>nNodeID</code>、3 <code>strModuleName</code>（容量 0x40）、
+4 <code>strDisplayName</code>（0x100）、5 <code>nModuleType</code>、6 <code>strModuleGUID</code>（0x100）、
+7 <code>nAlgorithmInitResult</code></b>；<code>nIsFatherLoop</code> 不随 2002 下发</td>
+<td>从 <code>iMVS-6000PlatformSDK.dll</code> 的 <code>sscanf_s</code> 调用点直接读指令（函数 RVA
+<code>0x6c1f10</code>，调用点 +<code>270</code>，IAT <code>0x180a39a00</code>）：实参 <code>r8 =[rsp+0x1EC]</code>、
+<code>r9 = [rsp+0xA0]</code>，栈槽 <code>[rsp+0x20]=[rsp+0x1A4]</code>+尺寸 <code>0x40</code>、
+<code>[rsp+0x30]=[rsp+0xA4]</code>+尺寸 <code>0x100</code>、<code>[rsp+0x40]=[rsp+0x1F0]</code>、
+<code>[rsp+0x48]=[rsp+0x1F4]</code>+尺寸 <code>0x100</code>、<code>[rsp+0x58]=[rsp+0x1E8]</code>；
+结构基址 <code>rsp+0xA0</code>（memset 起于 <code>+0xA4</code>、长度 <code>0x260</code>，合计 0x264=612 字节），
+换算偏移 332 / 0 / 260 / 4 / 336 / 340 / 328，与 <code>IMVS_MODULE_INFO</code> 布局逐一吻合，
+三个字符串容量也对上 <code>0x40 / 0x100 / 0x100</code></td></tr>
+<tr><td>拼装侧</td><td>发送侧不用单条格式化串（全盘扫 <code>Applications/**/*.dll</code>：
+<code>"%u.%u.%s.%s.%u.%s.%u"</code> 等长格式串零命中），因此改由解析侧实参定序，结论不受影响</td>
+<td>2026-12-06 二进制字符串扫描 + 调用点指令</td></tr>
 </table>
 <div class="note">
-<p>停手依据：语义顺序指不出「文件:行号」，按「原厂证据先行」的补证闸门不得实施，
-因此 2002 只登记格式、不接入分派；客户端当前收到 2002 会记一次「未接入」日志并丢弃。</p>
-<p><b>2026-12-06 更新</b>：结构落点已按栈地址完全对上（上方新增两行），但四个 <code>%u</code> 的顺序仍缺拼装侧证据；
-本轮已确认发送侧<b>不用单条格式化串</b>拼 2002（全盘零命中），下一步应改找「逐段 append」的拼装代码，
-而不是继续按格式串搜。</p>
+<p><b>2026-12-06 结论</b>：字段顺序已按 <code>sscanf_s</code> 实参定死（上方表格），
+不再依赖拼装侧。客户端已接入：<code>SevPlatformHost</code> 的推送分派新增 <code>case 2002</code>，
+按上述顺序还原 <code>IMVS_MODULE_INFO</code> 并以 <b>infoType 1</b>
+（<code>IMVS_ENUM_OUTPUT_PlATFORM_INFO_MODULE</code>）走平台消息通道，
+与 <code>CSevObjectBase.delegateOutputCallBackFunc</code> 的 <code>case 1</code> → <code>ModuleManager</code>
+注册事件对接。服务端侧在 <code>AddModule</code> 成功后按同一顺序广播宏 2002（仅模式 1 有对端时）。
+解析沿用原厂 <code>%[^.]</code> 语义：逐段取到下一个 <code>.</code>，最后一段吃剩余内容，
+因此名称里含 <code>.</code> 同样会被截断（与原厂同限制）。</p>
 </div>
 
 <h2>C5 命令空间盘点（2026-12-05）</h2>

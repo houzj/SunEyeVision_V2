@@ -368,6 +368,9 @@ internal static class SevPlatformHost
 	{
 		switch (macro)
 		{
+			case 2002u:
+				RaiseModuleInfoFromPush(payload);
+				break;
 			case 2003u:
 				RaiseWorkStatusFromPush(payload);
 				break;
@@ -424,19 +427,80 @@ internal static class SevPlatformHost
 			nIsExecuteNormal = 0u,
 			nReserved = new uint[3]
 		};
-		int size = Marshal.SizeOf(typeof(ImvsSdkDefine.IMVS_MODULE_WORK_STAUS));
+		RaisePlatformInfo(14u, ToStructBytes(status));
+	}
+
+	/// <summary>
+	/// 按原厂 <c>CServerManager::ParseModuleInfoRes</c> 的
+	/// <c>"%u.%u.%[^.].%[^.].%u.%[^.].%u"</c>（<c>06060_1806c2b10:60</c>）还原模块注册信息。
+	/// 七段落点由该函数的 sscanf 实参确定（结构基址 <c>rsp+0xA0</c>，
+	/// 实参 <c>rsp+0x1EC / 0xA0 / 0x1A4 / 0xA4 / 0x1F0 / 0x1F4 / 0x1E8</c>，
+	/// 对应结构偏移 332 / 0 / 260 / 4 / 336 / 340 / 328）：
+	/// <list type="number">
+	/// <item>nProcessID</item><item>nNodeID</item><item>strModuleName（容量 0x40）</item>
+	/// <item>strDisplayName（容量 0x100）</item><item>nModuleType</item>
+	/// <item>strModuleGUID（容量 0x100）</item><item>nAlgorithmInitResult</item>
+	/// </list>
+	/// <c>nIsFatherLoop</c> 不在此报文内。原厂解析成功后以 infoType 1
+	/// （<c>IMVS_ENUM_OUTPUT_PlATFORM_INFO_MODULE</c>）回调，客户端经
+	/// <c>CSevObjectBase.delegateOutputCallBackFunc</c> case 1 转 <c>ModuleManager</c> 的注册事件。
+	/// </summary>
+	private static void RaiseModuleInfoFromPush(string payload)
+	{
+		// 原厂 %[^.] 逐段取到下一个 '.' 为止，最后一段吃剩余内容；名字里含 '.' 时同样会被截断。
+		string[] fields = new string[7];
+		string rest = payload ?? string.Empty;
+		for (int i = 0; i < 6; i++)
+		{
+			int dot = rest.IndexOf('.');
+			if (dot < 0)
+			{
+				LogHelper.Error($"模块注册推送字段不足（需要 7 项）：{payload}");
+				return;
+			}
+			fields[i] = rest.Substring(0, dot);
+			rest = rest.Substring(dot + 1);
+		}
+		fields[6] = rest;
+		if (!uint.TryParse(fields[0], NumberStyles.Integer, CultureInfo.InvariantCulture, out uint processId)
+			|| !uint.TryParse(fields[1], NumberStyles.Integer, CultureInfo.InvariantCulture, out uint nodeId)
+			|| !uint.TryParse(fields[4], NumberStyles.Integer, CultureInfo.InvariantCulture, out uint moduleType)
+			|| !uint.TryParse(fields[6], NumberStyles.Integer, CultureInfo.InvariantCulture, out uint initResult))
+		{
+			LogHelper.Error($"模块注册推送字段非法：{payload}");
+			return;
+		}
+		ImvsSdkDefine.IMVS_MODULE_INFO info = new ImvsSdkDefine.IMVS_MODULE_INFO
+		{
+			nNodeID = nodeId,
+			strDisplayName = FixedUtf8(fields[3], 256),
+			strModuleName = FixedUtf8(fields[2], 64),
+			nIsFatherLoop = 0u,
+			nAlgorithmInitResult = initResult,
+			nProcessID = processId,
+			nModuleType = moduleType,
+			strModuleGUID = FixedUtf8(fields[5], 256),
+			nReserved = new uint[4]
+		};
+		RaisePlatformInfo(1u, ToStructBytes(info));
+	}
+
+	/// <summary>把平台结构体编组成推送载荷字节（按 <see cref="Marshal.SizeOf(Type)"/> 的实际布局）。</summary>
+	private static byte[] ToStructBytes<T>(T value) where T : struct
+	{
+		int size = Marshal.SizeOf(typeof(T));
 		byte[] bytes = new byte[size];
 		IntPtr buffer = Marshal.AllocHGlobal(size);
 		try
 		{
-			Marshal.StructureToPtr(status, buffer, false);
+			Marshal.StructureToPtr(value, buffer, false);
 			Marshal.Copy(buffer, bytes, 0, size);
 		}
 		finally
 		{
 			Marshal.FreeHGlobal(buffer);
 		}
-		RaisePlatformInfo(14u, bytes);
+		return bytes;
 	}
 
 	internal static int DestroyHandle()
@@ -1236,7 +1300,30 @@ internal static class SevPlatformHost
 		info.nModuleType = 0u;
 		info.strModuleGUID = Fill(Guid.NewGuid().ToString("N"), 256);
 		info.nReserved = new uint[4];
+		// 原厂服务端把新登记的模块推给所有客户端（宏 2002 即 ParseModuleInfoRes 的输入，
+		// 见 06060_1806c2b10）。模式 1 下本进程就是服务端，登记成功即广播；
+		// 模式 0 没有对端，不产生推送。
+		if (_server != null)
+		{
+			_server.Broadcast(2002u, BuildModuleInfoPayload(info));
+		}
 		return Ok;
+	}
+
+	/// <summary>
+	/// 模块信息 → 原厂 2002 文本：<c>processID.nodeID.moduleName.displayName.moduleType.GUID.initResult</c>。
+	/// 段落顺序与 <c>ParseModuleInfoRes</c> 的 sscanf 实参一一对应（同 <see cref="RaiseModuleInfoFromPush"/>）。
+	/// </summary>
+	private static string BuildModuleInfoPayload(ImvsSdkDefine.IMVS_MODULE_INFO info)
+	{
+		return string.Join(".",
+			info.nProcessID.ToString(CultureInfo.InvariantCulture),
+			info.nNodeID.ToString(CultureInfo.InvariantCulture),
+			SunEyeVision.Util.StringUtil.UTF8GetString(info.strModuleName),
+			SunEyeVision.Util.StringUtil.UTF8GetString(info.strDisplayName),
+			info.nModuleType.ToString(CultureInfo.InvariantCulture),
+			SunEyeVision.Util.StringUtil.UTF8GetString(info.strModuleGUID),
+			info.nAlgorithmInitResult.ToString(CultureInfo.InvariantCulture));
 	}
 
 	/// <summary>界面参数不存在（原厂用该码让调用方返回 null，而不是当成错误）。</summary>

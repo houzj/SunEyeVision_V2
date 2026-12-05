@@ -864,6 +864,26 @@ GlobalSriptInfo / SaveImageGlobalParam</code> 与原厂一致；<code>Module</co
 本轮只做了代码与样本静态对照，未启动程序。</p>
 </div>
 
+<h3>图像源图片附件往返（2026-12-06 验证）</h3>
+<p>用临时控制台直接构造模型验证（不启动产品）：模块 <code>ImageSource</code> 带 <code>ImageNumber=2</code>、
+两个 <code>ImagePath{i}</code> 指向临时 <code>.bmp</code>，保存后包内出现
+<code>SolutionFile/ModuleAttachments/0-pic0.bmp</code> 与 <code>0-pic1.bmp</code>；读回的模块参数只剩
+<code>ImageNameList=0-pic0.bmp|0-pic1.bmp</code>，<code>CurrentImagePath</code> 已改成
+<code>&lt;RootPath&gt;\Applications\ImageTemp\SevImageSrcTemp\0-pic1.bmp</code>，
+<code>ImagePath0</code>/<code>ImageNumber</code> 按设计不落盘。再存一次：附件仍是 2 个、名字列表不变，没有翻倍。</p>
+
+<h3>子集导出载荷：原厂走二进制命令，内部格式仍未解（2026-12-06）</h3>
+<p>导出侧命令码已定位：<code>IMVS_GetModuleExportData</code> 的发送函数
+（<code>iMVS-6000PlatformSDK.dll</code> <code>0x69f6a0</code>）里立即数 <code>1068</code>（<code>0x42c</code>），
+导入侧 <code>05946_18069fbe0</code> 走 <code>0x42d</code>；两者都经
+<code>ServerSetBinaryData(m_fnServerSetBinaryData)</code> 传二进制，
+服务端 <code>02119</code> 的 <code>case 0x42c</code> 调 <code>02227_18062e5d0</code>，
+后者把报文头按分隔符拆成 3 段（<code>FUN_18058cf50</code>，不足 3 段报 <code>0xE0000001</code>），
+再调 <code>FUN_180658fc0</code>（<code>02724</code>）完成导出并把结果串写回。</p>
+<p><b>未解</b>：载荷内部的字节结构（模块块串还是别的容器）。因此本方
+<code>SaveSubsetToBytes</code> 仍写旧的单 <code>solution.json</code> 容器，不擅自换格式——
+它最终是 <code>IMVS_ExportMultiModuleData</code> 暴露给调用方的字节，属公开 SDK 契约。</p>
+
 <h2>C8 资源占用生产方：原厂插件 PlugMonitorResource 已完整取证并接管（2026-12-06）</h2>
 <table>
 <tr><th>项</th><th>原厂证据</th><th>本方落地</th></tr>

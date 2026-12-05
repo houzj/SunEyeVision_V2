@@ -1,0 +1,19 @@
+using System;
+
+namespace VM.CodeBuild;
+
+internal class ClassDoozer : IDoozer
+{
+	public bool HandleConditions
+	{
+		get
+		{
+			throw new NotImplementedException();
+		}
+	}
+
+	public object BuildItem(BuildItemArgs args)
+	{
+		throw new NotImplementedException();
+	}
+}

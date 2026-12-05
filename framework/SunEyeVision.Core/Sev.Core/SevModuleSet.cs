@@ -129,6 +129,21 @@ public abstract class SevModuleSet : SevModule, ISevModuleSet, ISevFrameBase, IP
 		}
 	}
 
+	/// <summary>
+	/// 加载路径专用：把集合标记为「已加载」，由方案文件还原填充子节点。
+	/// 原厂由服务端在建图前先建空表，客户端还原途中不会向引擎要树；进程内模式下若不先标记，
+	/// <see cref="Modules"/> 懒加载会回调引擎的 GetFirstLayerModuleTree，引擎再读回本集合，
+	/// 形成无限递归（表现为方案加载窗口一直不关）。
+	/// </summary>
+	internal void MarkModulesKnownEmpty()
+	{
+		if (_Modules == null)
+		{
+			_Modules = new SevModuleCollection<SevModule>();
+		}
+		modules_IsLoaded = true;
+	}
+
 	IList IChildren.Children => Modules;
 
 	IList ISevModuleSet.CommentSource => OriginCommentSource;

@@ -285,6 +285,8 @@ public static class SevSolutionFileStore
 			return false;
 		}
 		ClearGraph(solution);
+		// 模块表由本文件还原：先标记根集合为已加载，避免还原途中 Modules 懒加载回调引擎造成递归。
+		solution.MarkModulesKnownEmpty();
 		// 订阅表随方案走：换方案时先清空，再由 RestoreConnections 重建，避免上一次次方案的订阅残留。
 		SevCorePlatformBackend.ResetResultSubscriptions();
 		SevCorePlatformBackend.ResetModuleEdges();
@@ -596,6 +598,8 @@ public static class SevSolutionFileStore
 		{
 			return;
 		}
+		// 子集合同样由文件还原，先标记已加载，避免挂子节点时触发引擎回调形成递归。
+		set.MarkModulesKnownEmpty();
 		foreach (ModuleNode childNode in node.Children)
 		{
 			// 读整个方案时沿用文件里的 ID（整图替换，不会撞号）。

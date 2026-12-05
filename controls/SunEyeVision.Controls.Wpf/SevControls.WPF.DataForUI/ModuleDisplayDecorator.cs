@@ -387,11 +387,15 @@ public class ModuleDisplayDecorator : DecoratorBase, IDecorate, IDisposable
 			if (SelectedImage != null)
 			{
 				ISevModule sevModule = (SelectedImage.DisplayObject as SunEyeVision.XmlParser.Object)?.Owner as ISevModule;
-				if (!((sevModule is ISubjectModel subjectModel) ? (subjectModel.DepositModule is IImageSourceNode) : (sevModule is IImageSourceNode)))
+				bool isSourceNode = (sevModule is ISubjectModel subjectModel) ? (subjectModel.DepositModule is IImageSourceNode) : (sevModule is IImageSourceNode);
+				if (!isSourceNode)
 				{
 					sevModule = sevModule?.GetRelatedImageSourceModule();
 				}
-				if (sevModule != null && sevModule.Parent == SevModule.Parent && (SevModule == sevModule || SevModule.FrontModules.Contains(sevModule)))
+				bool sameParent = sevModule != null && SevModule != null && sevModule.Parent == SevModule.Parent;
+				bool inScope = sameParent && (SevModule == sevModule || (SevModule.FrontModules?.Contains(sevModule) ?? false));
+				SunEyeVision.Log.LogHelper.Info($"[图像源列表] display={SelectedImage.DisplayObject?.GetType().Name ?? "null"} owner={((SelectedImage.DisplayObject as SunEyeVision.XmlParser.Object)?.Owner?.GetType().Name ?? "null")} 关联模块={sevModule?.GetType().Name ?? "null"} 源节点={isSourceNode} 同父={sameParent} 在范围={inScope} 当前模块={SevModule?.GetType().Name ?? "null"} 图像项={ImageViewList?.Count ?? -1}");
+				if (inScope)
 				{
 					if (sevModule != imageAlgorithmTabRoot?.Owner)
 					{
@@ -406,6 +410,7 @@ public class ModuleDisplayDecorator : DecoratorBase, IDecorate, IDisposable
 			}
 			else
 			{
+				SunEyeVision.Log.LogHelper.Info($"[图像源列表] 选中图像为空 当前模块={SevModule?.GetType().Name ?? "null"} 图像项={ImageViewList?.Count ?? -1} 装饰源={DecorateSource?.GetType().Name ?? "null"}");
 				imageAlgorithmTabRoot = null;
 			}
 			return imageAlgorithmTabRoot;

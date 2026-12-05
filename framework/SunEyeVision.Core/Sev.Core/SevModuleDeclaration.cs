@@ -218,6 +218,8 @@ internal static class SevModuleDeclaration
 			Name = (string)item.Attribute("Name"),
 			TypeName = isCombination ? (string)item.Attribute("Style") : (string)item.Attribute("ValueType"),
 			IsCombination = isCombination,
+			IsForce = string.Equals((string)item.Attribute("IsForce"), "true", StringComparison.OrdinalIgnoreCase),
+			IsPrefer = string.Equals((string)item.Attribute("IsPrefer"), "true", StringComparison.OrdinalIgnoreCase),
 			ExtraData = BuildExtraData(item)
 		};
 		if (isCombination)

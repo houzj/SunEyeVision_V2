@@ -23,6 +23,12 @@ public sealed class SevModuleIoPort
 	/// <summary>是否为组合端口（原厂 nDataType=2；叶子端口为 1）。</summary>
 	public bool IsCombination { get; set; }
 
+	/// <summary>是否必填（原厂声明里的 <c>IsForce</c>）；必填端口没有来源时模块不就绪。</summary>
+	public bool IsForce { get; set; }
+
+	/// <summary>是否优先自动关联（原厂声明里的 <c>IsPrefer</c>）。</summary>
+	public bool IsPrefer { get; set; }
+
 	/// <summary>原厂 szExtraData 的 "键=值;键=值" 串，按 XML 属性原样写出。</summary>
 	public string ExtraData { get; set; }
 

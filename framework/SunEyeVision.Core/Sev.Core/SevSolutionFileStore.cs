@@ -285,6 +285,9 @@ public static class SevSolutionFileStore
 			return false;
 		}
 		ClearGraph(solution);
+		// 引擎侧模块表同样随方案重建：原厂换方案时服务端清空自己的模块表再按文件重建，
+		// 客户端投影再从这里取描述。
+		SevEngineWorld.Instance.Reset();
 		// 模块表由本文件还原：先标记根集合为已加载，避免还原途中 Modules 懒加载回调引擎造成递归。
 		solution.MarkModulesKnownEmpty();
 		// 订阅表随方案走：换方案时先清空，再由 RestoreConnections 重建，避免上一次次方案的订阅残留。
@@ -301,6 +304,7 @@ public static class SevSolutionFileStore
 				nInitErrorCode = 0,
 				nReserved = new uint[4]
 			};
+			SevEngineWorld.Instance.Add(node.Id, node.Name ?? string.Empty, "ProcedureModule", 10999u, 1u);
 			SevModule procedure = solution.AddModuleByInfo(info);
 			if (procedure == null)
 			{
@@ -736,6 +740,10 @@ public static class SevSolutionFileStore
 			strModuleGUID = new byte[256],
 			nReserved = new uint[4]
 		};
+		SevEngineModule engineModule = SevEngineWorld.Instance.Add(id, node.Name ?? string.Empty,
+			ModuleNameOf(node), ((SevModule)set).ID, node.ModuleType);
+		SevEngineWorld.FillPorts(engineModule, SevSolution.ModulePathList != null
+			&& SevSolution.ModulePathList.TryGetValue(ModuleNameOf(node), out string moduleDir) ? moduleDir : null);
 		SevModule child;
 		if (node.ModuleType == GroupModuleType)
 		{

@@ -3662,6 +3662,8 @@ public class SevSolution : SevModuleSet, ISevSolution, IChildren, IZoomIndex, IS
 	/// <summary>删除模块（服务端动作）：先从父集合摘除，再从对象图索引移除并释放。</summary>
 	public bool DeleteModule(uint id)
 	{
+		// 原厂删除走服务端：先由引擎侧移除模块与其连接，客户端投影随后同步摘除。
+		SevEngineWorld.Instance.Remove(id);
 		if (!AllModules.TryGetValue(id, out SevModule module) || module == null)
 		{
 			// 原厂 CTopoDataMgr::DeleteModule（.testdata/rea/moduleframe-pseudocode/

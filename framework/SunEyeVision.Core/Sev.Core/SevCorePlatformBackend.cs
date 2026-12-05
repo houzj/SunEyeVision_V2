@@ -29,12 +29,7 @@ public sealed class SevCorePlatformBackend : ISevPlatformHostBackend
 		{
 			return false;
 		}
-		SevModuleSet set = FindModuleSet(processId);
-		if (set == null)
-		{
-			return false;
-		}
-		List<ISevModule> children = ChildrenOf(set);
+		List<SevEngineModule> children = EngineChildren(processId);
 		ImvsSdkDefine.IMVS_MODULE_INFO_LIST list = new ImvsSdkDefine.IMVS_MODULE_INFO_LIST
 		{
 			nNum = (uint)children.Count,
@@ -53,19 +48,11 @@ public sealed class SevCorePlatformBackend : ISevPlatformHostBackend
 	/// <summary>全部模块（原厂 IMVS_GetAllModuleList）：流程、组、工具节点都在对象图索引里。</summary>
 	public bool TryFillAllModuleList(IntPtr buffer)
 	{
-		SevSolution solution = SevSolution.Instance;
-		if (buffer == IntPtr.Zero || solution?.AllModules == null)
+		if (buffer == IntPtr.Zero)
 		{
 			return false;
 		}
-		List<ISevModule> modules = new List<ISevModule>(solution.AllModules.Count);
-		foreach (SevModule module in solution.AllModules.Values)
-		{
-			if (module != null)
-			{
-				modules.Add(module);
-			}
-		}
+		List<SevEngineModule> modules = new List<SevEngineModule>(SevEngineWorld.Instance.Modules.Values);
 		return FillModuleInfoList(modules, buffer);
 	}
 
@@ -117,6 +104,23 @@ public sealed class SevCorePlatformBackend : ISevPlatformHostBackend
 				nEnable = enable,
 				nCallback = 0u
 			};
+		}
+		Marshal.StructureToPtr(list, buffer, false);
+		return true;
+	}
+
+	private static bool FillModuleInfoList(List<SevEngineModule> modules, IntPtr buffer)
+	{
+		ImvsSdkDefine.IMVS_MODULE_INFO_LIST list = new ImvsSdkDefine.IMVS_MODULE_INFO_LIST
+		{
+			nNum = (uint)modules.Count,
+			astModuleInfo = new ImvsSdkDefine.IMVS_MODULE_INFO[MaxNodeCount],
+			nReserved = new uint[4]
+		};
+		int count = Math.Min(modules.Count, MaxNodeCount);
+		for (int i = 0; i < count; i++)
+		{
+			list.astModuleInfo[i] = MakeModuleInfo(modules[i]);
 		}
 		Marshal.StructureToPtr(list, buffer, false);
 		return true;
@@ -196,16 +200,11 @@ public sealed class SevCorePlatformBackend : ISevPlatformHostBackend
 	/// <summary>流程的直属模块 ID 列表（原厂 IMVS_GetFirstLayerModuleConnect / Subscribe 的范围）。</summary>
 	public uint[] GetFirstLayerModuleIds(uint processId)
 	{
-		SevModuleSet set = FindModuleSet(processId);
-		if (set == null)
-		{
-			return null;
-		}
-		List<ISevModule> children = ChildrenOf(set);
+		List<SevEngineModule> children = EngineChildren(processId);
 		uint[] ids = new uint[children.Count];
 		for (int i = 0; i < children.Count; i++)
 		{
-			ids[i] = children[i].ID;
+			ids[i] = children[i].Id;
 		}
 		return ids;
 	}
@@ -521,70 +520,96 @@ public sealed class SevCorePlatformBackend : ISevPlatformHostBackend
 	{
 		moduleId = 0u;
 		createdDisplayName = string.IsNullOrEmpty(displayName) ? moduleName : displayName;
-		SevSolution solution = SevSolution.Instance;
-		if (solution?.AllModules == null || string.IsNullOrEmpty(moduleName))
+		if (string.IsNullOrEmpty(moduleName))
 		{
 			return false;
 		}
-		// parentNodeType=1 且父 id 为根标记（10999，原厂 CreateToModuleSet 传入值）：在解决方案根下建流程
+		// 原厂建模块在服务端：引擎侧持有模块对象与端口，客户端随后按描述建自己的投影节点。
+		// 这里只动引擎侧，不碰客户端对象图（SevSolution），两边因此各有各的集合。
+		SevEngineWorld world = SevEngineWorld.Instance;
 		if (parentNodeType == 1u && (parentId == 0u || parentId == 10999u))
 		{
-			ImvsSdkDefine.IMVS_PROCESS_INFO procInfo = new ImvsSdkDefine.IMVS_PROCESS_INFO
-			{
-				// 流程 ID 走 10000 段（原厂实机 pId=10001/10002），不与模块池混用。
-				nProcID = SevSolution.NextProcedureId(),
-				// 原厂服务端对默认流程自动编号：新建空方案第一个流程就是「流程1」，不是「流程」。
-				// 显式命名（如导入/命令指定名）不在此列，按传入值原样使用。
-				strProcName = SunEyeVision.PlatformSDKCS.StringUtil.UTF8GetFixLenBytes(
-					UniqueDefaultName(solution, moduleName), 64),
-				nModuleType = 1u,
-				strProcGUID = new byte[256],
-				nInitErrorCode = 0,
-				nReserved = new uint[4]
-			};
-			SevModule procedure = solution.AddModuleByInfo(procInfo);
-			if (procedure == null)
-			{
-				return false;
-			}
-			moduleId = procedure.ID;
-			createdDisplayName = procedure.Name;
+			uint procId = world.NextProcedureId();
+			string procName = UniqueEngineProcedureName(world, moduleName);
+			world.Add(procId, procName, "ProcedureModule", 10999u, 1u);
+			moduleId = procId;
+			createdDisplayName = procName;
 			return true;
 		}
-		SevModule parent = null;
-		if (parentId != 0u && !solution.AllModules.TryGetValue(parentId, out parent))
-		{
-			return false;
-		}
-		SevModuleSet target = parent as SevModuleSet ?? solution;
-		// 组走 21000 段（原厂实机组 id=21000 = NORMAL_MIN_ID_GROUP）；其余模块走 0 起的方案级单池。
-		// 判据是模块自身是否为 IMVSGroup，不是父节点类型：parentNodeType 传的是父类型
-		// （SevModule.cs:1697 流程=1、:1702 组=20），按父类型判会方向反转——
-		// 在流程下建组落进模块池，在组下建普通节点反被当成组。
 		bool isGroup = string.Equals(moduleName, "IMVSGroup", StringComparison.Ordinal);
-		// 只有工具箱默认基础名才追加同类序号；用户显式命名/导入带回的名字原样保留。
 		string finalDisplayName = UseDefaultDisplayName(moduleName, createdDisplayName)
-			? SevSolution.NextNameIn(target, createdDisplayName)
+			? NextEngineModuleName(world, parentId, createdDisplayName)
 			: createdDisplayName;
-		ImvsSdkDefine.IMVS_MODULE_INFO info = new ImvsSdkDefine.IMVS_MODULE_INFO
-		{
-			nNodeID = isGroup ? SevSolution.NextGroupId() : SevSolution.NextModuleId(),
-			// 名称后缀按直接父容器内同类计数（原厂实机：组内两个图像源为「图像源1」「图像源2」）。
-			strDisplayName = SunEyeVision.PlatformSDKCS.StringUtil.UTF8GetFixLenBytes(finalDisplayName, 256),
-			strModuleName = SunEyeVision.PlatformSDKCS.StringUtil.UTF8GetFixLenBytes(moduleName, 64),
-			nModuleType = isGroup ? 20u : 0u,
-			nProcessID = parentId,
-			strModuleGUID = new byte[256],
-			nReserved = new uint[4]
-		};
-		SevModule created = target.AddModuleByInfo(info);
-		if (created == null)
-		{
-			return false;
-		}
-		moduleId = created.ID;
-		createdDisplayName = created.Name;
+		uint id = isGroup ? world.NextGroupId() : world.NextModuleId();
+		SevEngineModule engineModule = world.Add(id, finalDisplayName, moduleName, parentId, isGroup ? 20u : 0u);
+		FillEnginePorts(engineModule, moduleName);
+		SevEngineWorld.RefreshReady(engineModule);
+		moduleId = id;
+		createdDisplayName = finalDisplayName;
 		return true;
+	}
+
+	/// <summary>把包内声明 XML 的端口声明装进引擎侧模块（原厂由模块原生化提供同一份声明）。</summary>
+	private static void FillEnginePorts(SevEngineModule module, string moduleName)
+	{
+		string dir = null;
+		SevSolution.ModulePathList?.TryGetValue(moduleName, out dir);
+		SevEngineWorld.FillPorts(module, dir);
+	}
+
+	/// <summary>流程默认名编号（引擎侧）：原厂空方案第一个流程叫「流程1」。</summary>
+	private static string UniqueEngineProcedureName(SevEngineWorld world, string name)
+	{
+		string baseName = SunEyeVision.Localization.AppLocalizationService.GetLang("Lang_Process");
+		if (string.IsNullOrEmpty(baseName) || baseName == "Lang_Process")
+		{
+			baseName = "流程";
+		}
+		if (name != "SevProcedure" && name != "VmProcedure" && name != baseName && name != "流程")
+		{
+			return name;
+		}
+		for (int n = 1; n < 10000; n++)
+		{
+			string candidate = baseName + n;
+			bool exists = false;
+			foreach (SevEngineModule module in world.Modules.Values)
+			{
+				if (module.ModuleType == 1u && string.Equals(module.Name, candidate, StringComparison.Ordinal))
+				{
+					exists = true;
+					break;
+				}
+			}
+			if (!exists)
+			{
+				return candidate;
+			}
+		}
+		return baseName;
+	}
+
+	/// <summary>同父容器内同类序号（引擎侧）：组内两个图像源为「图像源1」「图像源2」。</summary>
+	private static string NextEngineModuleName(SevEngineWorld world, uint parentId, string baseName)
+	{
+		for (int n = 1; n < 10000; n++)
+		{
+			string candidate = baseName + n;
+			bool exists = false;
+			foreach (SevEngineModule module in world.Children(parentId))
+			{
+				if (string.Equals(module.Name, candidate, StringComparison.Ordinal))
+				{
+					exists = true;
+					break;
+				}
+			}
+			if (!exists)
+			{
+				return candidate;
+			}
+		}
+		return baseName;
 	}
 
 
@@ -949,46 +974,15 @@ public sealed class SevCorePlatformBackend : ISevPlatformHostBackend
 	/// <summary>登记模块连接边（原厂 IMVS_ConnectOneModule）。</summary>
 	public bool ConnectModules(uint preModuleId, uint nextModuleId)
 	{
-		lock (ModuleEdges)
-		{
-			if (!ModuleEdges.Contains((preModuleId, nextModuleId)))
-			{
-				ModuleEdges.Add((preModuleId, nextModuleId));
-			}
-		}
-		// 原厂 IMVS_ConnectOneModule 的端口配对与就绪刷新在服务端（原生 ConnectOneModule）完成，
-		// 托管层的 AutoLinkData 只做界面辅助。进程内没有服务端，这里把服务端那一半补全：
-		// 遍历后继模块的全部输入端口（含组合端口与可选端口），按类型从前序模块输出里取对应端口
-		// 建立关联；组合端口由 SevModule.Subscribe 逐子项配对，并触发 RelateIO 刷新模块就绪。
-		SevModule pre = FindModule(preModuleId);
-		SevModule next = FindModule(nextModuleId);
-		if (pre != null && next != null)
-		{
-			foreach (SevIO input in next.Inputs)
-			{
-				if (input == null)
-				{
-					continue;
-				}
-				// 原厂 AutoLinkData 只自动关联必填或优先端口（p.IsForce || p.IsPrefer），
-				// 可选端口留给用户手动选择；按类型无差别配对会把 InputMask、字符串参数等
-				// 误连到同类型的无关输出上。
-				if (!input.IsForce && !input.IsPrefer)
-				{
-					continue;
-				}
-				if (input.RelateIO != null)
-				{
-					continue;
-				}
-				SevIO output = FindPortByType(pre.Outputs, input.TypeName);
-				if (output == null)
-				{
-					continue;
-				}
-				next.Subscribe(input, output);
-			}
-		}
+		// 原厂由服务端在 ConnectOneModule 里记录连接并按端口类型建立关联；
+		// 引擎侧世界即服务端模块表的等价物，客户端随后用 GetModuleConnects + ApplyPortRelation 还原投影端口。
+		SevEngineWorld.Instance.Connect(preModuleId, nextModuleId, null);
+		return true;
+	}
+
+	public bool DisconnectModules(uint preModuleId, uint nextModuleId)
+	{
+		SevEngineWorld.Instance.Disconnect(preModuleId, nextModuleId);
 		return true;
 	}
 
@@ -1007,15 +1001,6 @@ public sealed class SevCorePlatformBackend : ISevPlatformHostBackend
 			}
 		}
 		return null;
-	}
-
-	/// <summary>撤销模块连接边（原厂 IMVS_DisConnectOneModule）。</summary>
-	public bool DisconnectModules(uint preModuleId, uint nextModuleId)
-	{
-		lock (ModuleEdges)
-		{
-			return ModuleEdges.Remove((preModuleId, nextModuleId));
-		}
 	}
 
 	/// <summary>
@@ -1158,19 +1143,17 @@ public sealed class SevCorePlatformBackend : ISevPlatformHostBackend
 	/// <summary>查询模块连接边（原厂 IMVS_GetMultiModuleConnect）。</summary>
 	public IList<(uint PreModuleId, uint NextModuleId)> GetModuleConnects(uint[] moduleIds)
 	{
-		SevSolution solution = SevSolution.Instance;
-		if (solution?.AllModules == null || moduleIds == null)
+		if (moduleIds == null)
 		{
 			return null;
 		}
 		HashSet<uint> scope = new HashSet<uint>(moduleIds);
 		List<(uint PreModuleId, uint NextModuleId)> matched = new List<(uint, uint)>();
-		lock (ModuleEdges)
 		{
-			foreach ((uint pre, uint next) in ModuleEdges)
+			foreach ((uint pre, uint next) in SevEngineWorld.Instance.Edges)
 			{
 				if ((!scope.Contains(pre) && !scope.Contains(next))
-					|| !solution.AllModules.ContainsKey(pre) || !solution.AllModules.ContainsKey(next))
+					|| SevEngineWorld.Instance.Get(pre) == null || SevEngineWorld.Instance.Get(next) == null)
 				{
 					continue;
 				}
@@ -1393,12 +1376,7 @@ public sealed class SevCorePlatformBackend : ISevPlatformHostBackend
 		{
 			return false;
 		}
-		SevModuleSet set = FindModuleSet(objectId);
-		if (set == null)
-		{
-			return false;
-		}
-		List<ISevModule> children = ChildrenOf(set);
+		List<SevEngineModule> children = EngineChildren(objectId);
 		ImvsSdkDefine.IMVS_NODE_TREE_INFO info = new ImvsSdkDefine.IMVS_NODE_TREE_INFO
 		{
 			nChildNodeNum = children.Count,
@@ -1415,13 +1393,53 @@ public sealed class SevCorePlatformBackend : ISevPlatformHostBackend
 
 	public IList<SevModuleIoPort> GetModuleIoPorts(uint moduleId, int ioClass)
 	{
-		SevModule module = FindModule(moduleId);
+		SevEngineModule module = SevEngineWorld.Instance.Get(moduleId);
 		if (module == null)
 		{
 			return null;
 		}
-		string moduleDir = ((ISevModule)module).ModuleDir;
-		return SevModuleDeclaration.GetPorts(moduleDir, ioClass) ?? new List<SevModuleIoPort>();
+		// 引擎侧端口表就是权威声明（创建时已从包内 XML 装入），这里按类转回平台描述结构。
+		List<SevEnginePort> ports = ioClass == 1 ? module.Inputs : module.Outputs;
+		return ToIoPorts(ports);
+	}
+
+	private static IList<SevModuleIoPort> ToIoPorts(List<SevEnginePort> ports)
+	{
+		List<SevModuleIoPort> result = new List<SevModuleIoPort>(ports.Count);
+		foreach (SevEnginePort port in ports)
+		{
+			SevModuleIoPort item = new SevModuleIoPort
+			{
+				Name = port.Name,
+				TypeName = port.TypeName,
+				IsCombination = !port.IsLeaf,
+				IsForce = port.IsForce,
+				IsPrefer = port.IsPrefer
+			};
+			foreach (SevEnginePort child in port.Children)
+			{
+				item.Children.Add(ToIoPort(child));
+			}
+			result.Add(item);
+		}
+		return result;
+	}
+
+	private static SevModuleIoPort ToIoPort(SevEnginePort port)
+	{
+		SevModuleIoPort item = new SevModuleIoPort
+		{
+			Name = port.Name,
+			TypeName = port.TypeName,
+			IsCombination = !port.IsLeaf,
+			IsForce = port.IsForce,
+			IsPrefer = port.IsPrefer
+		};
+		foreach (SevEnginePort child in port.Children)
+		{
+			item.Children.Add(ToIoPort(child));
+		}
+		return item;
 	}
 
 	public bool TryGetUIParam(uint moduleId, string key, out byte[] value)
@@ -1949,6 +1967,27 @@ public sealed class SevCorePlatformBackend : ISevPlatformHostBackend
 			return module as SevModuleSet;
 		}
 		return null;
+	}
+
+	/// <summary>引擎侧直接子节点（原厂服务端按自己的模块表回答 GetFirstLayerModuleTree）。</summary>
+	private static List<SevEngineModule> EngineChildren(uint parentId)
+	{
+		return SevEngineWorld.Instance.Children(parentId);
+	}
+
+	/// <summary>引擎侧模块描述（原厂 IMVS_MODULE_INFO 由服务端模块表填充）。</summary>
+	private static ImvsSdkDefine.IMVS_MODULE_INFO MakeModuleInfo(SevEngineModule module)
+	{
+		return new ImvsSdkDefine.IMVS_MODULE_INFO
+		{
+			nNodeID = module.Id,
+			strDisplayName = Utf8Fix(module.Name, 256),
+			strModuleName = Utf8Fix(module.ModuleTypeName ?? string.Empty, 64),
+			nProcessID = module.ParentId,
+			nModuleType = module.ModuleType,
+			strModuleGUID = Utf8Fix(string.Empty, 256),
+			nReserved = new uint[4]
+		};
 	}
 
 	private static List<ISevModule> ChildrenOf(SevModuleSet set)

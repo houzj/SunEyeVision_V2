@@ -191,8 +191,10 @@ code{background:#f4f4f4;padding:1px 4px;border-radius:3px;font-size:13px}
 <td>客户端 <code>05799_180664e10</code>：日志 <code>CServerManager::SM_ExecuteOnce</code>；
 参数为空时只发 <code>"1003"</code>，非空时拼成 <code>"1003-&lt;参数&gt;"</code></td>
 <td>可选 1 项（原厂第 1 个参数），语义未确认，暂不实现业务</td></tr>
-<tr><td>1000</td><td>未确认</td>
-<td>服务端 <code>FUN_18061de60</code> 反编译失败（bad instruction data，只有 21 行）</td>
+<tr><td>1000</td><td>无客户端发送点，判为服务端内部命令，不实现</td>
+<td>全量客户端反编译中 <code>0x3e8</code> 只命中一处且是 <code>0x3e8d</code> 混合常量
+（<code>05946_18069fbe0</code>，<code>SM_ImportModuleDataEx</code>），没有任何
+<code>FUN_180612100(&amp;buf, 0x3e8)</code> 形式的命令构造</td>
 <td>—</td></tr>
 </table>
 <div class="note">

@@ -4019,6 +4019,16 @@ public class SevModule : SevFrameTreeBase, ISevModule, ISevFrameBase, IParent, I
 		SevSolution.MarkModified();
 	}
 
+	/// <summary>
+	/// 写入运行时参数：不触发 <see cref="OnParamChanged"/>，也不标记方案已修改。
+	/// 原厂服务端在执行过程中更新 <c>CurrentImagePath</c> 这类运行态参数（如图像源执行时切到下一张），
+	/// 属于运行状态而非用户编辑，不应让关闭方案时弹出保存提示。
+	/// </summary>
+	protected void SetRuntimeParamValue(string key, string value)
+	{
+		ParamValues[key] = value ?? string.Empty;
+	}
+
 	/// <summary>移除模块自有参数（字符串与二进制同键一并移除，用于模型槽位收缩）。</summary>
 	protected void RemoveParam(string key)
 	{

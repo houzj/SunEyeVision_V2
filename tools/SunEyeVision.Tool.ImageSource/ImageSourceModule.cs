@@ -32,6 +32,19 @@ public class ImageSourceModule : SevModule, IImageSourceNode
 	private string lastResultSummary = string.Empty;
 
 	/// <summary>
+	/// 当前图片在列表中的下标；-1 表示未定位。
+	/// 原厂以列表下标为当前图真源：<c>CurrentImagePath</c> 的取值按 <c>list[index]</c> 返回
+	/// （ImageSourceModule/0x180012770:975-980），写入时按路径反查下标（0x1800145f0:543-570 → 0x18000b550）。
+	/// </summary>
+	private int currentIndex = -1;
+
+	/// <summary>
+	/// 本次执行前是否收到过 <c>NextImage</c>。原厂 NextImage 已经让下标前进，
+	/// 并用模块内标志 0x25a66 抑制执行时的自动前进（0x1800145f0:335-367、0x18000d820:1116）。
+	/// </summary>
+	private bool nextImageRequested;
+
+	/// <summary>
 	/// 图像模型变化通知。原厂由 ImageSourceModuleTool 实现 <c>IImageSourceNode</c> 提供，
 	/// 显示层据此判定「这是图像源节点」并显示本地图片列表。
 	/// </summary>
@@ -104,10 +117,52 @@ public class ImageSourceModule : SevModule, IImageSourceNode
 				PublishSelectedImages();
 			}
 			break;
+		case "NextImage":
+			// 原厂 NextImage：列表下标前进一张并置「已前进」标志，执行时不再重复前进
+			// （ImageSourceModule/0x1800145f0:335-367 → 0x18000b4c0；Process 0x18000d820:1116 读标志跳过自动前进）。
+			AdvanceImageIndex();
+			nextImageRequested = true;
+			break;
+		case "CurrentImagePath":
+			// 原厂写入当前图时按路径反查下标（0x1800145f0:543-570 → 0x18000b550）。
+			SyncImageIndex(value);
+			break;
 		default:
 			// ImageNumber / ImagePath{i} / GetAllExecutePic 是回写结果，不再处理，避免自我递归。
 			break;
 		}
+	}
+
+	/// <summary>
+	/// 列表下标前进一张（越界回到 0）。原厂 <c>FUN_18000b4c0</c>：
+	/// 下标 +1，若超出元素个数则置 0（ImageSourceModule/functions/0x18000b4c0.c:15-24）。
+	/// </summary>
+	private void AdvanceImageIndex()
+	{
+		RestoreSelectedImagesFromParams();
+		if (imagePaths.Count == 0)
+		{
+			currentIndex = -1;
+			return;
+		}
+		if (currentIndex < 0 || currentIndex >= imagePaths.Count)
+		{
+			TryGetParam("CurrentImagePath", out string current);
+			SyncImageIndex(current);
+		}
+		currentIndex = currentIndex < 0 ? 0 : (currentIndex + 1) % imagePaths.Count;
+	}
+
+	/// <summary>按路径反查列表下标；找不到置 -1（原厂 0x18000b550 的同一语义）。</summary>
+	private void SyncImageIndex(string path)
+	{
+		if (string.IsNullOrEmpty(path))
+		{
+			currentIndex = -1;
+			return;
+		}
+		RestoreSelectedImagesFromParams();
+		currentIndex = imagePaths.FindIndex(p => string.Equals(p, path, StringComparison.OrdinalIgnoreCase));
 	}
 
 	/// <summary>把目录下的图像文件按扩展名加入列表（对应原件 AddRpDir 的目录导入）。</summary>
@@ -208,17 +263,34 @@ public class ImageSourceModule : SevModule, IImageSourceNode
 		// 否则「自动切换/运行全部」会退化成只用 CurrentImagePath（可能指向已失效的旧文件）。
 		RestoreSelectedImagesFromParams();
 
-		// 取图路径＝CurrentImagePath 原值，模块不自行推算下一张。
-		//
-		// 证据一（原生）：CMyAlgorithmManager::Process 两种模式都经 vtable GetParam("CurrentImagePath")
-		// 取图——ExecuteType==1 在 docs/07-工具逆向/native/ImageSourceModule/functions/0x18000d820.c:1211，
-		// ExecuteType==2 在 :1334；全程没有按执行次数或列表索引自增当前图的写入。
-		// 证据二（实机，2026-12-05，原厂 4.4.0）：13 张图、执行类型「运行全部」，
-		// 自动切换关时点第 3 张 → 执行第 3 张；自动切换开时点第 6 张 → 执行第 6 张，
-		// 计数同为 (3/13)、(6/13)，历史结果各新增一行。说明点哪张就该执行哪张。
-		// 此前用 (ExecuteCount-1)%勾选数 轮换，与两条证据都冲突，故删除。
-		string path = Params["CurrentImagePath"];
-		LogHelper.Info($"图像源执行: SourceType={sourceType}, CurrentImagePath='{path}', AutoPlay={Params["AutoPlay"]}, 勾选数={selectedImages.Count}, 执行次数={ExecuteCount}");
+		// 取图顺序照原厂 Process（ImageSourceModule/0x18000d820:1116-1130）：
+		// AutoPlay 为 True 且本次不是 NextImage 驱动时，先在列表上前进一张，再按下标取图；
+		// 当前图的取值本身就是 list[index]（0x180012770:975-980）。
+		// 这也解释了两处界面写法：AutoPlay 开时点缩略图/回到首张都写「前一张/末一张」，
+		// 由这里的前进一步补到目标图（ImageListPanelBase.cs:1321-1345、:1694-1716）。
+		bool autoPlay = TryGetParam("AutoPlay", out string autoPlayValue)
+			&& string.Equals(autoPlayValue, "True", StringComparison.OrdinalIgnoreCase);
+		if (autoPlay && !nextImageRequested)
+		{
+			AdvanceImageIndex();
+		}
+		nextImageRequested = false;
+
+		if (imagePaths.Count > 0 && (currentIndex < 0 || currentIndex >= imagePaths.Count))
+		{
+			TryGetParam("CurrentImagePath", out string storedPath);
+			SyncImageIndex(storedPath);
+		}
+		bool hasIndex = currentIndex >= 0 && currentIndex < imagePaths.Count;
+		string path = hasIndex
+			? imagePaths[currentIndex]
+			: (TryGetParam("CurrentImagePath", out string paramPath) ? paramPath : string.Empty);
+		if (hasIndex)
+		{
+			// 下标是当前图真源，投影回参数供界面选择框与保存使用；运行态写回不标脏方案。
+			SetRuntimeParamValue("CurrentImagePath", path);
+		}
+		LogHelper.Info($"图像源执行: SourceType={sourceType}, CurrentImagePath='{path}', 下标={currentIndex}/{imagePaths.Count}, AutoPlay={(autoPlay ? "True" : "False")}, 勾选数={selectedImages.Count}, 执行次数={ExecuteCount}");
 		if (string.IsNullOrWhiteSpace(path))
 		{
 			throw new InvalidOperationException("未设置本地图像路径（参数 CurrentImagePath 为空）");

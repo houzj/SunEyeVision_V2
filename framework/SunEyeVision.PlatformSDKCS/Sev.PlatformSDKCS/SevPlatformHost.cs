@@ -1848,14 +1848,88 @@ internal static class SevPlatformHost
 	internal static int SaveSolution(string path, string password)
 	{
 		ISevPlatformHostBackend backend = SevPlatformHostBackend.Engine;
-		return backend.TrySaveSolution(path, password) ? Ok : Fail(ParamNotExist);
+		SaveProgress = 0;
+		bool saved = backend.TrySaveSolution(path, password);
+		// 本方保存是同步的：返回即完成，进度直接置满（原厂由服务端回填百分比，见
+		// FUN_180668e20 的 *param_2 = atoi(...)，0 表示成功）。
+		SaveProgress = saved ? 100 : 0;
+		return saved ? Ok : Fail(ParamNotExist);
 	}
 
 	/// <summary>加载方案（原厂 IMVS_LoadSolution）。</summary>
 	internal static int LoadSolution(string path, string password)
 	{
 		ISevPlatformHostBackend backend = SevPlatformHostBackend.Engine;
-		return backend.TryLoadSolution(path, password) ? Ok : Fail(ParamNotExist);
+		LoadProgress = 0;
+		bool loaded = backend.TryLoadSolution(path, password);
+		LoadProgress = loaded ? 100 : 0;
+		return loaded ? Ok : Fail(ParamNotExist);
+	}
+
+	/// <summary>
+	/// 最近一次保存进度（百分比）。原厂由服务端按通道回填，
+	/// <c>IMVS_GetSaveProgress</c> 经 <c>FUN_180668e20</c> 把服务端字段 <c>atoi</c> 后写回调用方（<c>05813:156</c>）。
+	/// </summary>
+	internal static int SaveProgress { get; private set; }
+
+	/// <summary>最近一次加载进度（百分比），来源同上（<c>IMVS_GetLoadProgress</c> → <c>FUN_180669390</c>）。</summary>
+	internal static int LoadProgress { get; private set; }
+
+	/// <summary>
+	/// 查询保存进度。原厂 <c>IMVS_GetSaveProgress</c>（<c>05335_180646d40</c>）先按句柄查对象，
+	/// 句柄无效返回 <c>0xE0000006</c>，成功后把服务端字段 <c>atoi</c> 写回调用方。
+	/// </summary>
+	internal static int GetSaveProgress(IntPtr handle, out int progress)
+	{
+		if (handle == IntPtr.Zero)
+		{
+			progress = 0;
+			return unchecked((int)0xE0000006);
+		}
+		progress = SaveProgress;
+		return Ok;
+	}
+
+	/// <summary>查询加载进度（<c>05336_180646e40</c>），语义同 <see cref="GetSaveProgress"/>。</summary>
+	internal static int GetLoadProgress(IntPtr handle, out int progress)
+	{
+		if (handle == IntPtr.Zero)
+		{
+			progress = 0;
+			return unchecked((int)0xE0000006);
+		}
+		progress = LoadProgress;
+		return Ok;
+	}
+
+	/// <summary>
+	/// 服务端路径（原厂 <c>CClientManager::PF_SetServerPath</c> 写入的全局串，
+	/// <c>05539_180652d90:24</c> 的 <c>FUN_1805911d0(&amp;DAT_180c3e240, ...)</c>）。
+	/// 连接服务端时若未显式给出地址，按它取。
+	/// </summary>
+	internal static string ServerPath { get; private set; } = string.Empty;
+
+	/// <summary>设置服务端路径；空指针返回 <c>0xE0000001</c>（原厂断言 <c>nullptr != strServerPath</c>）。</summary>
+	internal static int SetServerPath(string serverPath)
+	{
+		if (serverPath == null)
+		{
+			return unchecked((int)0xE0000001);
+		}
+		ServerPath = serverPath;
+		return Ok;
+	}
+
+	/// <summary>
+	/// 全局编码（原厂 <c>IMVS_SetGlobalEncoding</c> 写入全局 <c>DAT_180ca0284</c>，
+	/// <c>05540_180652da0</c>；无返回值）。本方字符串统一 UTF-8，此值只做保存与查询。
+	/// </summary>
+	internal static uint GlobalEncoding { get; private set; }
+
+	/// <summary>写全局编码；原厂语义是纯赋值。</summary>
+	internal static void SetGlobalEncoding(uint encoding)
+	{
+		GlobalEncoding = encoding;
 	}
 
 	/// <summary>读自动保存方案状态（原厂 IMVS_GetAutoSaveSolState）。</summary>

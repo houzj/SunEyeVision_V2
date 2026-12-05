@@ -40,6 +40,56 @@ internal static class NativeMethods
 		return SevPlatformHost.DestroyHandle();
 	}
 
+	// 原 DllImport：销毁句柄并连带回收服务端侧资源。
+	// 原厂 CClientManager::IMVS_DestroyHandleWithServer（05537_180652b70）先校验句柄、再回收服务端对象，
+	// 句柄无效返回 0xE0000006；本产品句柄由本进程持有，回收与 IMVS_DestroyHandle 同一份状态。
+	public static int IMVS_DestroyHandleWithServer(IntPtr handle)
+	{
+		if (handle == IntPtr.Zero)
+		{
+			return unchecked((int)0xE0000006);
+		}
+		return SevPlatformHost.DestroyHandle();
+	}
+
+	// 原 DllImport：设置服务端路径（CClientManager::PF_SetServerPath，05539_180652d90）。
+	// 空指针返回 0xE0000001，空串按原厂存空。
+	public static int IMVS_SetServerPath(string strServerPath)
+	{
+		return SevPlatformHost.SetServerPath(strServerPath);
+	}
+
+	// 原 DllImport：设置全局编码（05540_180652da0，原厂返回 void，纯赋值）。
+	public static void IMVS_SetGlobalEncoding(uint nEncoding)
+	{
+		SevPlatformHost.SetGlobalEncoding(nEncoding);
+	}
+
+	// 原 DllImport：查询保存进度。原厂 IMVS_GetSaveProgress（05335_180646d40）
+	// 句柄无效返回 0xE0000006，成功把服务端字段 atoi 后写回调用方（FUN_180668e20:156）。
+	public static int IMVS_GetSaveProgress(IntPtr handle, out int nProgress)
+	{
+		return SevPlatformHost.GetSaveProgress(handle, out nProgress);
+	}
+
+	// 原 DllImport：查询加载进度（05336_180646e40 → FUN_180669390），语义同上。
+	public static int IMVS_GetLoadProgress(IntPtr handle, out int nProgress)
+	{
+		return SevPlatformHost.GetLoadProgress(handle, out nProgress);
+	}
+
+	// 原 DllImport：PF 侧保存进度（05245_180641c40），与 IMVS_GetSaveProgress 同源同义。
+	public static int IMVS_PF_GetSaveProgress(IntPtr handle, out int nProgress)
+	{
+		return SevPlatformHost.GetSaveProgress(handle, out nProgress);
+	}
+
+	// 原 DllImport：PF 侧加载进度（05248_180641f10），与 IMVS_GetLoadProgress 同源同义。
+	public static int IMVS_PF_GetLoadProgress(IntPtr handle, out int nProgress)
+	{
+		return SevPlatformHost.GetLoadProgress(handle, out nProgress);
+	}
+
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
 	public static int IMVS_RegisterOutputPlatformInfoCallBack(IntPtr handle, delegateOutputCallBack pOutputCallBack, IntPtr user)
 	{

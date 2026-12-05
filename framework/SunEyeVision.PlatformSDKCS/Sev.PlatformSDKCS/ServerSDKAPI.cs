@@ -288,6 +288,41 @@ public static class ServerSDKAPI
 		return NativeMethods.IMVS_SaveSolution(handle, strPath, strPassWord, pData, nDataLen);
 	}
 
+	public static int IMVS_GetSaveProgress(IntPtr handle, out int nProgress)
+	{
+		return NativeMethods.IMVS_GetSaveProgress(handle, out nProgress);
+	}
+
+	public static int IMVS_GetLoadProgress(IntPtr handle, out int nProgress)
+	{
+		return NativeMethods.IMVS_GetLoadProgress(handle, out nProgress);
+	}
+
+	public static int IMVS_PF_GetSaveProgress(IntPtr handle, out int nProgress)
+	{
+		return NativeMethods.IMVS_PF_GetSaveProgress(handle, out nProgress);
+	}
+
+	public static int IMVS_PF_GetLoadProgress(IntPtr handle, out int nProgress)
+	{
+		return NativeMethods.IMVS_PF_GetLoadProgress(handle, out nProgress);
+	}
+
+	public static int IMVS_SetServerPath(string strServerPath)
+	{
+		return NativeMethods.IMVS_SetServerPath(strServerPath);
+	}
+
+	public static void IMVS_SetGlobalEncoding(uint nEncoding)
+	{
+		NativeMethods.IMVS_SetGlobalEncoding(nEncoding);
+	}
+
+	public static int IMVS_DestroyHandleWithServer(IntPtr handle)
+	{
+		return NativeMethods.IMVS_DestroyHandleWithServer(handle);
+	}
+
 	public static int IMVS_CheckSolution(string strPath, ref uint pnHasPwd, ref uint pnValidFormat)
 	{
 		return NativeMethods.IMVS_CheckSolution(strPath, ref pnHasPwd, ref pnValidFormat);

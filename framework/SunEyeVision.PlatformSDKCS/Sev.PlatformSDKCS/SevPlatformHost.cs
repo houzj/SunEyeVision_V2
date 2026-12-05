@@ -104,6 +104,22 @@ internal static class SevPlatformHost
 		}
 	}
 
+	/// <summary>
+	/// 模式 1 实际监听端口（未起监听返回 0）。
+	/// 对应原厂全局服务信息里的服务端端口（模式下写 <c>+0xc96c</c>、客户端模式下读同一位置），
+	/// 同进程内可直接取用；跨进程时由部署配置的 <c>ServerSetting</c> 指定。
+	/// </summary>
+	internal static int ServerPort
+	{
+		get
+		{
+			lock (SyncRoot)
+			{
+				return _server?.Port ?? 0;
+			}
+		}
+	}
+
 	internal static int CreateHandle(out IntPtr handle)
 	{
 		return CreateHandle(out handle, default(ImvsSdkDefine.IMVS_PLATFORM_BASIC_INFO));
@@ -173,12 +189,14 @@ internal static class SevPlatformHost
 		if (handleType == 1u)
 		{
 			// 自起服务端监听（原厂模式 1：GetTcpFreePort + SM_Init，句柄 +0x90=1）。
-			// 引擎仍在本进程内，监听用于让其他客户端连进来；命令落到引擎的映射属 C5。
+			// 引擎仍在本进程内，监听用于让其他客户端连进来（C5 逐命令接）。
+			// 端口：平台基本信息给了就用它（跨进程部署时服务端与客户端共用 ServerSetting 端口），
+			// 未给则同原厂取空闲端口；同进程客户端经 ServerPort 读取（对应原厂全局服务信息 +0xc96c）。
 			lock (SyncRoot)
 			{
 				if (_server == null)
 				{
-					_server = SevPlatformServer.Start(HandleServerCommand);
+					_server = SevPlatformServer.Start(HandleServerCommand, basicInfo.nPort);
 				}
 				if (_handle == IntPtr.Zero)
 				{

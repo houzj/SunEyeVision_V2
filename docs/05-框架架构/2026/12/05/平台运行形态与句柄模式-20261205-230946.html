@@ -763,6 +763,31 @@ RTTI COL <code>0x24e2e8</code> → <code>.?AVCLoopNode@@</code>；表内两个�
 </div>
 
 
+<h2>界面参数条目是二进制块，原厂方案此前根本读不开（2026-12-06）</h2>
+<p>实测 <code>probe-A.sol</code> 的四个 <code>UiParamData</code> 条目：<code>66 55 33 22</code>（<code>"fU3\""</code>）
++ <code>u32 标志(1)</code> + <code>u32 条目数</code> + 条目 × N，每条目
+<code>u32 键长 | 键(UTF-8) | u32 值长 | 值(原始字节)</code>。以 <code>_0+0+ImageSourceModule</code>（156 字节）验算：
+12 + 28(GUID 16) + 16(IsReady 1) + 32(Position 两个 double) + 34(SourceIndexBlob分镜1) + 34(TargetIndexBlob分镜1) = 156，闭合。
+<code>ext-test.sev</code> 同形态（含 <code>DESIGNERBUFFER</code> 里 1760 字节 XAML）。</p>
+<p>本方原来只认「键 + <code>....</code> + base64 值」的旧文本形态，读到 4.4 的二进制条目会抛
+「界面参数条目格式无法解析」，而 <code>SevSolutionFileStore.ReadFile</code> 又吞掉异常返回 null ——
+表现就是「原厂方案打不开，且没有原因」。现在按首 4 字节分流：命中 <code>fU3"</code> 走二进制解析（值转 base64 存模型，
+与 <code>SevSolutionFileStore.cs:758</code> 同一口径），否则走旧文本解析；写盘统一按二进制块输出，
+值按 base64 还原成原始字节，非 base64 直接抛 <code>InvalidDataException</code>。</p>
+<p><b>覆盖判据修正</b>：模板覆盖检查原来把流程节点也算成「必须有 <code>.mdata</code> 块」，
+而原厂不为流程写块（流程数据在帧尾 <code>"procedure-{id}-data"</code>，<code>probe-A.sol</code> 实测）。
+结果任何原厂方案保存时都判定「模板不覆盖」→ 整体重建 → 模块键值段（含全局变量绑定）与未建模尾部整段丢掉。
+现在流程节点不参与覆盖要求，原厂 4.4 方案走原地补丁。</p>
+<div class="note">
+<p><b>验证（临时控制台，只跑编解码，不启动产品）</b>：<code>probe-A.sol</code> 读入后保存，除
+<code>VmServer.xml</code> 外全部条目逐字节一致——<code>MoudleFrame</code> 174540 字节完全相同（键值段零改动），
+四个 <code>UiParamData</code> 条目二进制往返一致；模块参数 23 / 108 个，无二进制段混入。
+<code>ext-test.sev</code>（头部 <code>00000005/00000007</code> 的老格式，帧内仅一个块、CircleFind 参数没有块头）
+仍走整体重建，这是改动前就有的行为，本次未动。</p>
+<p><b>已知限制（未修）</b>：模板不覆盖时（新增/删除过模块）仍然整体重建，原厂键值段与未建模尾部会丢。
+这条要修得先把帧内「流程段 + 自定义数据段」的完整布局摸清，属后续批次。</p>
+</div>
+
 <h2>方案容器逐段复查（B3，2026-12-06）</h2>
 <p>对照物：原厂方案样本 <code>.testdata/rea/ext-test.sol</code>（内部 5 个条目 + 1 个附件）。</p>
 <table>

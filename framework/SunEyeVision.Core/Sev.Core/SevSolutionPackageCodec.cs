@@ -46,6 +46,9 @@ public static class SevSolutionPackageCodec
 	/// <summary>绑定表条目内的格式标记，随格式变更递增，读到未知标记直接报错。</summary>
 	internal const string BindingsHeader = "SunEyeVision.Bindings.1";
 
+	/// <summary>原厂界面参数块的文件头（<c>probe-A.sol</c> 四个条目均为 <c>66 55 33 22</c>）。</summary>
+	private static readonly byte[] UiParamMagic = { 0x66, 0x55, 0x33, 0x22 };
+
 	internal const string AttachmentPrefix = Root + "/ModuleAttachments/";
 
 	/// <summary>图像源模块的注册名（原厂 Collection/ImageSourceModule）。</summary>
@@ -885,6 +888,11 @@ public static class SevSolutionPackageCodec
 	/// 模板里的模块块是否覆盖当前对象图的全部模块。
 	/// 旧版生成的文件只有一个模块头、其余参数全挤在那一块里；这种模板继续按槽位覆盖，
 	/// 未覆盖到的模块参数会被丢弃，因此必须改走整体重建。
+	///
+	/// 流程节点不算：原厂不为流程写 <c>.mdata</c> 块，流程数据在帧尾的 <c>"procedure-{id}-data"</c> 段
+	/// （<c>probe-A.sol</c>：块只有 <c>0-ImageSourceModule</c> 与 <c>1-IMVSBlobFindModu</c>，
+	/// 流程 10000 只有 <c>procedure-10000-data</c>）。此前把流程也算进覆盖要求，
+	/// 导致任何原厂方案保存时都走整体重建，模块键值段（含全局变量绑定）被整段丢掉。
 	/// </summary>
 	private static bool TemplateCoversAllModules(byte[] template, SevSolutionFileStore.SolutionFile file)
 	{
@@ -893,8 +901,13 @@ public static class SevSolutionPackageCodec
 		{
 			ids.Add(block.ModuleId);
 		}
+		HashSet<uint> procedureIds = new HashSet<uint>(file.Procedures.Select(p => p.Id));
 		foreach (SevSolutionFileStore.ModuleNode node in AllNodes(file.Procedures))
 		{
+			if (procedureIds.Contains(node.Id))
+			{
+				continue;
+			}
 			if (!ids.Contains(node.Id))
 			{
 				return false;
@@ -941,14 +954,55 @@ public static class SevSolutionPackageCodec
 		}
 		return buffer;
 	}
+	/// <summary>
+	/// 界面参数条目（原厂 V4.4 形态，实测 <c>probe-A.sol</c> 四个条目）：
+	/// <c>"fU3\"" | u32 标志(=1) | u32 条目数 | 条目 × N</c>，
+	/// 每条目 <c>u32 键长 | 键(UTF-8) | u32 值长 | 值(原始字节)</c>。
+	/// 例：<c>_0+0+ImageSourceModule</c> 共 156 字节 = 12 + 28(GUID) + 16(IsReady) + 32(Position, 两个 double)
+	/// + 34(SourceIndexBlob分镜1, 4 字节) + 34(TargetIndexBlob分镜1, 4 字节)，逐条累加正好闭合。
+	/// 值在模型里存 base64（<c>SevSolutionFileStore.cs:758</c> 同一口径），写盘时还原成原始字节。
+	/// </summary>
 	private static byte[] BuildUiParamData(SevSolutionFileStore.ModuleNode module)
 	{
-		StringBuilder builder = new StringBuilder();
+		using MemoryStream stream = new MemoryStream();
+		stream.Write(UiParamMagic, 0, UiParamMagic.Length);
+		WriteBigEndian(stream, 1u);
+		WriteBigEndian(stream, (uint)module.UiParams.Count);
 		foreach (KeyValuePair<string, string> pair in module.UiParams)
 		{
-			builder.Append(pair.Key).Append("....").Append(pair.Value ?? string.Empty);
+			byte[] key = Encoding.UTF8.GetBytes(pair.Key ?? string.Empty);
+			WriteBigEndian(stream, (uint)key.Length);
+			stream.Write(key, 0, key.Length);
+			byte[] value = DecodeUiParamValue(pair.Key, pair.Value);
+			WriteBigEndian(stream, (uint)value.Length);
+			stream.Write(value, 0, value.Length);
 		}
-		return Encoding.UTF8.GetBytes(builder.ToString());
+		return stream.ToArray();
+	}
+
+	private static void WriteBigEndian(Stream stream, uint value)
+	{
+		// 原厂写大端（样本里条目数 5 是 00 00 00 05）。
+		stream.WriteByte((byte)(value >> 24));
+		stream.WriteByte((byte)(value >> 16));
+		stream.WriteByte((byte)(value >> 8));
+		stream.WriteByte((byte)value);
+	}
+
+	private static byte[] DecodeUiParamValue(string key, string value)
+	{
+		if (string.IsNullOrEmpty(value))
+		{
+			return Array.Empty<byte>();
+		}
+		try
+		{
+			return Convert.FromBase64String(value);
+		}
+		catch (FormatException)
+		{
+			throw new InvalidDataException($"界面参数「{key}」的值不是 base64，无法按原厂格式写盘：{value}");
+		}
 	}
 
 	/// <summary>
@@ -1070,9 +1124,9 @@ public static class SevSolutionPackageCodec
 				continue;
 			}
 			using Stream stream = uiEntry.Open();
-			using StreamReader reader = new StreamReader(stream, Encoding.UTF8);
-			string text = reader.ReadToEnd();
-			foreach (KeyValuePair<string, string> pair in ParseUiParamData(text))
+			using MemoryStream memory = new MemoryStream();
+			stream.CopyTo(memory);
+			foreach (KeyValuePair<string, string> pair in ParseUiParamData(memory.ToArray(), path))
 			{
 				module.UiParams[pair.Key] = pair.Value;
 			}
@@ -1097,14 +1151,67 @@ public static class SevSolutionPackageCodec
 	}
 
 	/// <summary>
-	/// 解析界面参数条目。实测字节结构（111111.sev，UiParamData/_0+0+ImageSource）：
-	/// <c>GUID....&lt;base64&gt;IsReady....&lt;base64&gt;Position....&lt;base64&gt;SourceIndex轮廓匹配1....&lt;base64&gt;…</c>
-	/// 即「键 + 四个点 + 值」首尾相接，键与下一值之间没有分隔符：
-	/// <c>值</c> 是 <see cref="Convert.ToBase64String(byte[])"/> 的结果（带 = 填充），
-	/// 紧跟着下一个键。因此按 "...." 切开后，除第一段是键外，每段都是「上一个值 + 下一个键」，
-	/// 用最后一个 '=' 处切开即可还原。
+	/// 解析界面参数条目。两种形态并存，按首 4 字节分流：
+	/// <list type="bullet">
+	/// <item>原厂 V4.4 二进制块（<c>probe-A.sol</c> 实测）：见 <see cref="BuildUiParamData"/> 注释。</item>
+	/// <item>旧文本形态（历史样本 <c>111111.sev</c>）：
+	/// <c>GUID....&lt;base64&gt;IsReady....&lt;base64&gt;…</c>，即「键 + 四个点 + 值」首尾相接，
+	/// 值带 base64 填充，紧跟着下一个键；按 "...." 切开后用最后一个 '=' 处切开还原。</item>
+	/// </list>
+	/// 两种形态的模型口径一致：值是原始字节的 base64。
 	/// </summary>
-	private static List<KeyValuePair<string, string>> ParseUiParamData(string text)
+	private static List<KeyValuePair<string, string>> ParseUiParamData(byte[] data, string path)
+	{
+		if (data.Length >= 12 && data[0] == UiParamMagic[0] && data[1] == UiParamMagic[1]
+			&& data[2] == UiParamMagic[2] && data[3] == UiParamMagic[3])
+		{
+			return ParseBinaryUiParamData(data, path);
+		}
+		return ParseTextUiParamData(Encoding.UTF8.GetString(data));
+	}
+
+	private static List<KeyValuePair<string, string>> ParseBinaryUiParamData(byte[] data, string path)
+	{
+		List<KeyValuePair<string, string>> result = new List<KeyValuePair<string, string>>();
+		int offset = 4;
+		offset += 4; // 标志（样本恒为 1），不解释语义
+		uint count = ReadUInt32At(data, offset, path);
+		offset += 4;
+		for (uint i = 0; i < count; i++)
+		{
+			uint keyLength = ReadUInt32At(data, offset, path);
+			offset += 4;
+			if (offset + keyLength > data.Length)
+			{
+				throw new InvalidDataException($"界面参数条目键长越界（第 {i + 1} 条）：{path}");
+			}
+			string key = Encoding.UTF8.GetString(data, offset, (int)keyLength);
+			offset += (int)keyLength;
+			uint valueLength = ReadUInt32At(data, offset, path);
+			offset += 4;
+			if (offset + valueLength > data.Length)
+			{
+				throw new InvalidDataException($"界面参数条目值长越界（第 {i + 1} 条）：{path}");
+			}
+			string value = valueLength == 0
+				? string.Empty
+				: Convert.ToBase64String(data, offset, (int)valueLength);
+			offset += (int)valueLength;
+			result.Add(new KeyValuePair<string, string>(key, value));
+		}
+		return result;
+	}
+
+	private static uint ReadUInt32At(byte[] data, int offset, string path)
+	{
+		if (offset + 4 > data.Length)
+		{
+			throw new InvalidDataException($"界面参数条目在偏移 {offset} 处截断：{path}");
+		}
+		return ReadUInt32(data, offset);
+	}
+
+	private static List<KeyValuePair<string, string>> ParseTextUiParamData(string text)
 	{
 		List<KeyValuePair<string, string>> result = new List<KeyValuePair<string, string>>();
 		string[] parts = text.Split("....", StringSplitOptions.None);

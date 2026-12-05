@@ -66,7 +66,9 @@ public partial class ParamUserControl : ContentControl, IComponentConnector
 			{
 				UserTempConverter.ExternAssembly.Add(assembly);
 				string uriString = $"/{assembly.GetName().Name};component/DataTemplate/ParamUserControlDataTemplate.xaml";
-				(Resources["userTempConverter"] as UserTempConverter).ResourceDictionary.MergedDictionaries.Add((ResourceDictionary)Application.LoadComponent(new Uri(uriString, UriKind.Relative)));
+				// 原件从自身资源里取 x:Key="userTempConverter" 的实例；本方该键未在 XAML 声明，
+				// 直接使用绑定同一个静态实例，避免按键查找得到 null。
+				userTempConverter.ResourceDictionary.MergedDictionaries.Add((ResourceDictionary)Application.LoadComponent(new Uri(uriString, UriKind.Relative)));
 			}
 		}
 	}

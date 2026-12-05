@@ -993,12 +993,27 @@ P2–P4 未开始。P1 逐行读原件后发现依赖比初版清单更宽，按
 <tr><td><code>Apps.XmlParser.ParamTab/SetInternalObjectToParentObjectOperation.cs</code></td><td><code>SetInternalObjectToParentObjectOperation.cs:1-308</code></td><td>按目标显示对象特征重建显示对象与输出 IO；<code>CreatOutputIOByOldIO</code> 是 <code>DynamicObjectManager.SetObjectMapByIO</code> 的硬依赖</td></tr>
 </table>
 
-<p><b>本批未落地</b>：<code>DisplayObjectDecorate</code>（355 行）、<code>GroupDisplayParam</code>（314 行）、
-<code>DynamicObjectManager</code>（253 行）、<code>GroupParam</code>（414 行）、<code>GroupInputParam</code>/<code>GroupOutputParam</code>、
-<code>VmIODecorate</code>（368 行）、模板字典 <code>DataTemplate/ParamUserControlDataTemplate.xaml</code> 与
-<code>DynamicIOConfigControl</code>。其中 <code>DynamicObjectManager</code> 的两个静态添加方法住在
-<code>GroupDisplayParam</code>（原厂 <code>GroupDisplayParam.cs:226-285</code>），所以 P1 与 P3 的模型部分必须同批编译，
-不能先只做 P1。</p>
+<p><b>第二批已落地（P1 代码层完成，构建 0 警告 0 错误）</b>：</p>
+<table>
+<tr><th>文件</th><th>原厂证据</th><th>说明</th></tr>
+<tr><td><code>GroupParam.cs</code>（414 行）</td><td><code>GroupParam.cs:1-414</code></td><td>按 <code>Owner</code> 的输入/输出集合列动态 IO；加号按类型直加或多选添加；上限 1024；增删改名后回调 <code>ISevGroup/ISevProcedure.SetIoParams</code>，并触发 <code>ChangedCommandSetter</code></td></tr>
+<tr><td><code>GroupInputParam.cs</code>、<code>GroupOutputParam.cs</code>、两个 Weak 变体</td><td><code>GroupInputParam.cs:1-17</code>、<code>GroupOutputParam.cs:1-72</code>、<code>GroupInputParamWeak.cs:1-30</code>、<code>GroupOutputParamWeak.cs:1-30</code></td><td>输入取 <code>Inputs</code>、输出取 <code>Outputs</code>；输出 <code>DisplayType</code> 覆盖为 <code>GroupInputParam</code>；<code>IOModes</code> 取引擎侧 <code>GetGroupIOReportMode</code></td></tr>
+<tr><td><code>SevIODecorate.cs</code>（368 行）</td><td><code>VmIODecorate.cs:1-368</code></td><td>改名重名/非法字符校验、图像 IO 勾选即加删显示对象、累积输出开关（<code>SetGroupIOReportMode</code>）、展开子节点</td></tr>
+<tr><td><code>DynamicObjectManager.cs</code>（253 行）</td><td><code>DynamicObjectManager.cs:1-253</code></td><td>类型白名单 <code>OutputDisplayDic</code>；加/删显示对象后刷新组或流程 IO；<code>SetObjectMapByIO</code> 把特征映射到叶子 IO</td></tr>
+<tr><td><code>GroupDisplayParam.cs</code>（314 行）、<code>DisplayObjectDecorate.cs</code>（355 行）</td><td><code>GroupDisplayParam.cs:1-314</code>、<code>DisplayObjectDecorate.cs:1-355</code></td><td>显示参数页模型（列、多选、按类型直加、模板复制）+ 行装饰（改名、累积显示、删除、形状属性窗口）</td></tr>
+<tr><td><code>ShapePropertyConfig(.Win)</code></td><td><code>ShapePropertyConfig.xaml:1-9</code>、<code>ShapePropertyConfigWin.xaml:1-11</code> 等 4 个文件</td><td>形状属性页与窗口，复用 <code>SunEyeVision.XmlUi.ParamListView</code></td></tr>
+<tr><td><code>StringToVisibilityConverter.cs</code></td><td><code>StringToVisibilityConverter.cs:1-24</code></td><td>只对 <code>DynamicOutputParam</code> 显示「累积输出」列</td></tr>
+<tr><td><code>DynamicIOConfigControl.xaml(.cs)</code></td><td><code>DynamicIOConfigControl.xaml:1-140</code></td><td>输入/输出页控件：名称、类型、订阅关系、累积输出、删除与加号行</td></tr>
+<tr><td><code>DataTemplate/ParamUserControlDataTemplate.xaml</code></td><td>原件同路径字典（<code>LogicalName=datatemplate/paramusercontroldatatemplate.xaml</code>）</td><td>本程序集模板字典，当前含 <code>GroupInputParam</code>；<code>GroupDisplayParam</code>/<code>GroupRunParam</code>/<code>DynamicNameValueItemOfGroup</code>/<code>ProcedureComm_Container</code> 随 P2–P4 补入</td></tr>
+</table>
+<p><b>同期修正的既有端口缺陷</b>：<code>ParamUserControl.xaml.cs:69</code> 原来按 <code>Resources["userTempConverter"]</code> 取实例，
+但该键从未在 XAML 声明，外部程序集（本程序集）首次出现参数对象时会取到 null；改为直接使用绑定同一个静态实例，
+模板字典合并行为不变。</p>
+
+<p><b>未落地</b>：<code>DynamicDisplayObjectConfigControl</code>（P3 页控件与模板键）、
+P2 运行参数页、P4 通信参数页、P5 参数页探针与桌面实测。
+P1 与 P3 的模型部分同批落地，原因是 <code>DynamicObjectManager</code> 的两个静态添加方法住在
+<code>GroupDisplayParam</code>（<code>GroupDisplayParam.cs:226-285</code>）；因此 P3 现在只剩页控件与模板键。</p>
 
 
 <div class="note">

@@ -20,6 +20,12 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <!-- 原件 LogicalName 为大写 DataTemplate/，ParamUserControl 按该路径合并本程序集模板字典。 -->
+    <Page Remove="DataTemplate\ParamUserControlDataTemplate.xaml" />
+    <Page Include="DataTemplate\ParamUserControlDataTemplate.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="DataTemplate/ParamUserControlDataTemplate.xaml" />
+  </ItemGroup>
+
+  <ItemGroup>
     <!-- 原件第三方依赖：Mvvm 1.0.4（Mvvm.Commands.DelegateCommand），与其它迁移层一致走 NuGet。 -->
     <PackageReference Include="Mvvm" Version="1.0.4" />
     <PackageReference Include="Microsoft.Xaml.Behaviors.Wpf" Version="1.1.135" />

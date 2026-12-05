@@ -4117,6 +4117,21 @@ public class SevSolution : SevModuleSet, ISevSolution, IChildren, IZoomIndex, IS
 			}
 		}
 		LogHelper.Info("加载方案后失败状态 ------end");
+		// 原厂由服务端在加载结束时给出每个模块/流程的状态（GetMultiObjectLoadState）。
+		// 本方等价：本次加载成功则所有模块标记为已判定、非失败；每个流程按子模块聚合一次就绪
+		// （不依赖“界面是否打开过该流程”），页签 WorkState 打开即是 Ready，不再亮红点。
+		if (e.ErrorCode == 0 && Instance != null)
+		{
+			foreach (SevModule module in Instance.AllModules.Values)
+			{
+				module.isLoadFailed = false;
+				module.initLoadState = true;
+			}
+			foreach (SevProcedure procedure in Instance.Modules.OfType<SevProcedure>())
+			{
+				procedure.RefreshReadyState();
+			}
+		}
 		// 原厂：加载由服务端完成，客户端对象图是空的，这里失效缓存让下一次访问按服务端树重建。
 		// 本产品：文件还原已经把客户端对象图建好（SevSolutionFileStore.Load），再失效会让
 		// Modules 懒加载按引擎树把同一批模块再建一遍，实测「Add module:图像源1」出现 3 次、

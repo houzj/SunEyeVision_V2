@@ -8,6 +8,7 @@ using System.Runtime.InteropServices;
 using System.Text;
 using System.Text.Json;
 using SunEyeVision.Controls.Interface;
+using SunEyeVision.Log;
 using SunEyeVision.PlatformSDKCS;
 
 namespace SunEyeVision.Core;
@@ -407,6 +408,12 @@ public static class SevSolutionFileStore
 		SolutionFile file = ReadFile(path);
 		if (file == null || file.SchemaVersion != SchemaVersion)
 		{
+			// 读取失败的原因已在 ReadFile 记录；版本不符单独记一条，
+			// 否则界面只显示「打不开」，没有任何可查线索。
+			if (file != null)
+			{
+				LogHelper.Error($"方案格式版本不符：{path}，文件 {file.SchemaVersion}，本产品 {SchemaVersion}");
+			}
 			return false;
 		}
 		ClearGraph(solution);
@@ -713,17 +720,25 @@ public static class SevSolutionFileStore
 
 	private static SolutionFile ReadFile(string path)
 	{
+		if (string.IsNullOrEmpty(path) || !File.Exists(path))
+		{
+			LogHelper.Error($"方案文件不存在：{path}");
+			return null;
+		}
 		try
 		{
-			if (string.IsNullOrEmpty(path) || !File.Exists(path))
-			{
-				return null;
-			}
 			// 物理格式与原厂 .sol 一致（ZIP + VmServer.xml + MoudleFrame），只换扩展名。
 			return SevSolutionPackageCodec.Read(path);
 		}
-		catch (Exception)
+		catch (InvalidDataException ex)
 		{
+			// 格式不符时把具体条目与原因记下来：此前整体吞掉异常，界面只看到「打不开」。
+			LogHelper.Error($"方案文件格式不符：{path}：{ex.Message}");
+			return null;
+		}
+		catch (Exception ex)
+		{
+			LogHelper.Error($"方案文件读取失败：{path}：{ex.GetType().Name}: {ex.Message}");
 			return null;
 		}
 	}

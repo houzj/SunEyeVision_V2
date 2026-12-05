@@ -352,18 +352,16 @@ internal static class SevExecutionEngine
 		// 上报开关只拦「推送」，结果缓存照写（关掉上报后历史查询仍可取到本轮结果）。
 		if (SevResultReportSwitch.ShouldReport(module.ID))
 		{
-			// 原厂结果回灌收尾两步（VmSolution.SetValue，VmSolution.cs:4314-4324 / 4330-4338）：
-			// ① 触发模块级结果回调（ModuleResultCallBackArrived）；
-			// ② 把模块级结果投递到客户端回调线程（DequeueForCallBack → OnAsyncModuleResultCallBackArrived）。
-			// 客户端结果区订阅的是第②步的异步事件，缺了它只会更新缓存、不刷新界面。
+			// 原厂只有一个回灌入口：VmSolution.MModuleManager_OnModuleResultCallBack(result, isCallBack: true)
+			// → VmSolution.SetValue（legacy/docs/07-工具逆向/decompiled/Managed/VM.Core.Project/VM.Core/VmSolution.cs:4188-4360）。
+			// SetValue 负责：① 按结果重写输出端口并推进端口执行号（:4256-4270）、
+			// ② Inputs/Outputs.SetExecuteCount + module.IsEmpty=false（:4326-4338）、
+			// ③ 模块级结果回调 + 异步投递到客户端回调线程（:4314-4324 / 4330-4338）。
+			// 直接调用它而不是只补 ③：缺 ①② 时端口执行号与模块执行号不一致，
+			// 切换节点按执行号取值会命中「值不属于本轮」判据（SevIO.GetValue），结果区取不到值。
 			SevResultDispatcher.EnqueueModuleResult(processId, executeCount, () =>
 			{
-				module.OnModuleResultCallBack(record, executeCount);
-				SevSolution.Instance.EnqueueForCallBack(new Tuple<SevModule, ValueEventArgs>(module, new ValueEventArgs
-				{
-					Value = record,
-					ExecuteCount = executeCount
-				}));
+				SevSolution.MModuleManager_OnModuleResultCallBack(ref record, isCallBack: true);
 			});
 		}
 	}

@@ -139,19 +139,38 @@ for n in ['SetProcedureRunningPolicy', 'GetProcedureRunningPolicy']:
     OVERRIDE['VM_M_' + n] = ('等价', 'IMVS_SetProcedureRunPolicy / GetProcedureRunPolicy')
 for n in ['EnableReentrant', 'SetUnsupportReentrantModules', 'SetReentrantMaxTimes']:
     OVERRIDE['VM_M_' + n] = ('等价', 'IMVS_SetProcedureReentrant / GetProcedureReentrant（重入开关与上限）')
-for n in ['GetProcessorInfo', 'GetDongleSeries', 'GetFreePort', 'SetLastError', 'Initialize', 'UnInitialize',
-          'IsUploadRstEnabled', 'SetCheckRunningStatus', 'SetExcludeModuleName', 'EnableSharedMemGlobalPrefix',
-          'GetModuleMapping', 'ReportData', 'GetDefaultConfigByFile', 'GetCurrentConfigByFile',
-          'RequestChangeSol', 'NotifyIncGlobalCameraNum', 'NotifyDecGlobalCameraNum', 'GetGlobalCameraList',
-          'SetRunningControlParam', 'SetGlobalProcedureDelayTime', 'EnableForceProcess',
+for n in ['GetProcessorInfo', 'Initialize', 'UnInitialize', 'SetCheckRunningStatus', 'SetExcludeModuleName',
+          'EnableSharedMemGlobalPrefix', 'GetGlobalCameraList', 'SetRunningControlParam', 'SetGlobalProcedureDelayTime']:
+    OVERRIDE['VM_M_' + n] = ('不适用', '服务端内部配置/生命周期导出：全盘扫描后无第三方引用（只有 ModuleFrame 自身与 ModuleProxy）。'
+                                   '本方平台由宿主 + SevCorePlatformBackend 自身完成初始化与运行控制，'
+                                   '相机列表即 IMVSGroup/相机模块实例，无这层内部配置通道')
+for n in ['ConnectProcedure', 'DisConnectProcedure', 'UpdateProcedure', 'GetProcedureStatus',
+          'GetCurrentConfigOfSolution', 'QueryModuleHistoryResultEx',
+          'BatchAddModuleNode', 'ClearInputValue', 'GetInputState']:
+    OVERRIDE['VM_M_' + n] = ('不适用', '服务端内部导出：无第三方引用（只有 ModuleFrame 自身与 ModuleProxy）。'
+                                   '本方对应能力在对象模型内——流程间连接走订阅表与端口连线（SevIO.RelateIO）、'
+                                   '改名走 IMVS_SetProcName、运行状态走 GoProcessStatus 上报、节点批量创建走 IMVS_AddOneModule 循环、'
+                                   '输入值由引擎端口持有（SevIO 对象 + 订阅关系），不需要这层按名清空/查状态的编组通道')
+
+# 平台配置：工具层原生契约（保持待核，归 B6 随工具迁移逐项核）
+for n in ['GetDongleSeries', 'GetFreePort', 'SetLastError', 'IsUploadRstEnabled', 'GetModuleMapping',
+          'ReportData', 'GetDefaultConfigByFile', 'GetCurrentConfigByFile', 'RequestChangeSol',
+          'NotifyIncGlobalCameraNum', 'NotifyDecGlobalCameraNum', 'EnableForceProcess',
           'GetOwnerProcedureRunningPolicy', 'GetOwnerProcedureRunningParam']:
-    OVERRIDE['VM_M_' + n] = ('待核', '平台配置类，未逐项核对本方是否已有等价语义')
+    OVERRIDE['VM_M_' + n] = ('待核', '工具层原生契约（被工具模块 DLL 导入）：加密狗系列 / 空闲端口 / 模块映射 / 配置文件读取 / 数据上报 / '
+                                   '相机增减通知 / 强制处理开关 / 所属流程运行策略与参数。本方为 C# 工具，必须按各工具实际用法逐个对上托管 API '
+                                   '才算核完，归 B6 随工具迁移逐项落，不按名字猜等价')
 
 # 执行
 for n in ['RunProcedureOnce', 'RunProcedureOnceEx', 'RunProcedureContinuously', 'StopRunProcedure', 'RunModuleSelf']:
     OVERRIDE['VM_M_' + n] = ('等价', 'IMVS_ExecuteOnce(_V30) / ContinousRunStart(_V30) / StopExecute(_V30) / SelfExecuteOneModule')
-for n in ['TryRunProcedureOnce', 'TryRunProcedureOnceById', 'RunModuleById', 'StopOwnerProcedure', 'BatchRunModuleSelf']:
-    OVERRIDE['VM_M_' + n] = ('待核', '带触发命令/归属流程的执行变体，未核对')
+for n in ['TryRunProcedureOnce', 'TryRunProcedureOnceById', 'RunModuleById', 'StopOwnerProcedure']:
+    OVERRIDE['VM_M_' + n] = ('待核', '工具层执行契约（相机/触发类模块导入：TryRunProcedureOnce 12 个、ById 11 个、RunModuleById 1 个、'
+                                   'StopOwnerProcedure 2 个）。原厂语义：按触发命令串执行一次（日志 strTriggerCmd）、按模块 id 执行指定模块、'
+                                   '停止本模块所属流程。本方 IMVS_ExecuteOnce / StopExecute / SelfExecuteOneModule 已有执行与停止，'
+                                   '但缺「触发命令串」参数与「按 id 执行别的模块」，随触发类工具迁移时按同一语义补齐')
+OVERRIDE['VM_M_BatchRunModuleSelf'] = ('不适用', '服务端内部批量自执行（03390_18013c850：按 nModuleNum + pModuleIds 循环），'
+                                                '无第三方引用（只有 ModuleFrame 自身与 ModuleProxy）；本方批量自执行即 SelfExecuteOneModule 循环')
 
 # 模块节点
 for n in ['AddModuleNode', 'AddModuleNodeEx', 'AddModuleNodeSync', 'UpdateModuleNode', 'UpdateModuleNodeEx',
@@ -160,13 +179,27 @@ for n in ['AddModuleNode', 'AddModuleNodeEx', 'AddModuleNodeSync', 'UpdateModule
           'ResetModuleNodeAlgParam', 'GetModuleNodeInfo', 'GetModuleNodeInfoEx', 'GetInnerErrorModuleList']:
     OVERRIDE['VM_M_' + n] = ('等价', 'IMVS_AddOneModule / SetModuDisplayName / CloseOneModule / EnableModule / GetModuleState / '
                                    'CopyModuleParam / CopyModuleAlgParam / GetParamList / SetDefaultParamList / GetModuErrorInfoList')
-for n in ['BatchAddModuleNode', 'BatchAddModuleNodeEx', 'GetModuleRuntimeInfo', 'SetModuleRuntimeInfo',
-          'GetModuleId', 'GetModuleHandleById', 'GetModuleHandleByName', 'GetCreateModuleCause', 'GetModuleGuid']:
-    OVERRIDE['VM_M_' + n] = ('待核', '批量建节点 / 运行时信息 / 句柄查询未核对')
+for n in ['BatchAddModuleNode', 'BatchAddModuleNodeEx']:
+    OVERRIDE['VM_M_' + n] = ('不适用', '服务端内部批量建节点（03372_18013a700：按 0x570 字节元素数组循环建节点，入参为空或数量<1 回 0xE0000001）；'
+                                   '无第三方引用（只有 ModuleFrame 自身与 ModuleProxy）。本方批量建节点即 IMVS_AddOneModule 循环，无此编组通道')
+for n in ['GetModuleRuntimeInfo', 'SetModuleRuntimeInfo']:
+    OVERRIDE['VM_M_' + n] = ('待核', '工具层原生契约（Set 被 176 个、Get 被 10 个工具模块导入）：工具上报/读取自身运行时信息。'
+                                   '本方 C# 工具直接写 SevModule.ModuleTime / ProcessTime（SevModule.cs:422/437），随工具迁移核对应字段集')
+for n in ['GetModuleId', 'GetModuleHandleById', 'GetModuleHandleByName', 'GetModuleGuid']:
+    OVERRIDE['VM_M_' + n] = ('不适用', '工具层身份查询的原生通道（GetModuleId 被 191 个模块导入，HandleBy* 被 ShellSDK/ShellModule，'
+                                   'Guid 被 DataRecordModule）：用于让原生模块从服务端取「自己的 id / 句柄 / GUID」或按名找别的模块。'
+                                   '本方 C# 工具即模块对象本身，身份用 this.ID，按名查找走 SevSolution 索引；GUID 在 AddModule 时生成进 '
+                                   'IMVS_MODULE_INFO.strModuleGUID，不需要这层编组入口')
+for n in ['GetCreateModuleCause']:
+    OVERRIDE['VM_M_' + n] = ('待核', '工具层原生契约（被 188 个工具模块导入）：告知模块自身是因新建/复制/导入/粘贴而创建'
+                                   '（03300_180133110，出参为原因字符串）。本方对象模型目前不跟踪创建原因，'
+                                   '随工具迁移时按同一语义在节点上补该字段')
 
 # 输入状态
 for n in ['ClearInputValue', 'GetInputState']:
-    OVERRIDE['VM_M_' + n] = ('待核', '无清空输入 / 输入状态查询入口')
+    OVERRIDE['VM_M_' + n] = ('不适用', '服务端内部输入维护（03452_180143300 / 03453_180143460）：按 nId + 参数名清空/查询输入值，'
+                                   '且重入模式下一律拒绝（"Do not support this operation in reentrant mode"）；无第三方引用。'
+                                   '本方输入值由引擎端口对象与订阅关系（SevIO.RelateIO）持有，执行前就绪判定直接读端口，不需要这层按名编组')
 for n in ['SetInputString', 'SetInputInt', 'SetInputFloat', 'SetInputDouble', 'SetInputImage', 'SetInputPointset', 'SetInputBytes']:
     OVERRIDE['VM_M_' + n] = ('等价', 'IMVS_SetInputString / Int / Float / Image / Pointset / Bytes（Double 走 Float 通道）')
 

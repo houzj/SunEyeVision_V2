@@ -534,6 +534,12 @@ public static class SevSolutionPackageCodec
 				{
 					continue;
 				}
+				// 绑定条目一律按当前绑定表重生成：模型里没有绑定时不写条目，
+				// 旧的同名条目（解绑后残留）不能再原样写回，否则重开会把已删的绑定读回来。
+				if (string.Equals(extra.Key.Replace('\\', '/'), BindingsEntry, StringComparison.OrdinalIgnoreCase))
+				{
+					continue;
+				}
 				// 本次已重建附件的图像源模块，其旧附件不再原样写回（否则同一张图越存越多）。
 				if (IsAttachmentOf(extra.Key, attachmentOwners))
 				{

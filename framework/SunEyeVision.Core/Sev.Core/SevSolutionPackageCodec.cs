@@ -60,8 +60,10 @@ public static class SevSolutionPackageCodec
 	public static void Write(SevSolutionFileStore.SolutionFile file, string path)
 	{
 		XDocument document = BuildXml(file);
-		// 有原厂模板时按槽位覆盖参数值（长度与布局不变）；没有模板（新建方案）才生成。
-		byte[] frame = file.ModuleFrameTemplate != null
+		// 有原厂模板且模板覆盖当前全部模块时按槽位覆盖（长度与布局不变）；
+		// 没有模板，或模板里的模块块与当前对象图不一致（旧版生成的单块文件、删除/新增过模块），
+		// 一律按原厂格式重建成「每模块一块」，否则模块自己的参数会被归到别的模块名下。
+		byte[] frame = file.ModuleFrameTemplate != null && TemplateCoversAllModules(file.ModuleFrameTemplate, file)
 			? PatchModuleFrame(file.ModuleFrameTemplate, file)
 			: BuildModuleFrame(file);
 		using FileStream output = new FileStream(path, FileMode.Create, FileAccess.Write);
@@ -412,47 +414,73 @@ public static class SevSolutionPackageCodec
 	}
 
 	/// <summary>
-	/// 生成 <c>MoudleFrame</c>（格式 7：ASCII 名字 + 定长槽位表）。
-	/// 仅用于没有原厂模板的新建方案。
+	/// 模板里的模块块是否覆盖当前对象图的全部模块。
+	/// 旧版生成的文件只有一个模块头、其余参数全挤在那一块里；这种模板继续按槽位覆盖，
+	/// 未覆盖到的模块参数会被丢弃，因此必须改走整体重建。
+	/// </summary>
+	private static bool TemplateCoversAllModules(byte[] template, SevSolutionFileStore.SolutionFile file)
+	{
+		string ascii = Encoding.ASCII.GetString(template);
+		HashSet<uint> ids = new HashSet<uint>();
+		foreach (System.Text.RegularExpressions.Match match in
+			System.Text.RegularExpressions.Regex.Matches(ascii, @"(\d+)-[A-Za-z0-9_]+\.mdata"))
+		{
+			if (uint.TryParse(match.Groups[1].Value, out uint moduleId))
+			{
+				ids.Add(moduleId);
+			}
+		}
+		foreach (SevSolutionFileStore.ModuleNode node in AllNodes(file.Procedures))
+		{
+			if (!ids.Contains(node.Id))
+			{
+				return false;
+			}
+		}
+		return true;
+	}
+
+	/// <summary>
+	/// 生成 <c>MoudleFrame</c>（格式 7）。仅用于没有原厂模板的新建方案。
+	///
+	/// 结构按解析侧同一份定义（<see cref="ApplyModuleFrame"/>）：
+	/// <c>版本头 8 字节 | 每模块："{id}-{模块名}.mdata" 起 520 字节块 + 该模块参数槽 × N</c>。
+	/// 旧实现只写第一个模块头、把全部模块的参数写成一段连续槽位，重开时所有参数都会被
+	/// 归到第一个模块（流程节点）名下，模块自己的参数（如 ImageNumber / ImagePath{i}）全部丢失。
 	/// </summary>
 	private static byte[] BuildModuleFrame(SevSolutionFileStore.SolutionFile file)
 	{
 		List<SevSolutionFileStore.ModuleNode> modules = AllNodes(file.Procedures).ToList();
-		int slotCount = modules.Count == 0
-			? 1
-			: modules.Max(m => m.Params == null ? 0 : m.Params.Count) * Math.Max(1, modules.Count);
-		int slotBase = FrameSlotBase;
-		int total = slotBase + FrameSlotSize * Math.Max(slotCount, 1);
+		int total = 8;
+		foreach (SevSolutionFileStore.ModuleNode module in modules)
+		{
+			total += ModuleHeaderSize + (module.Params == null ? 0 : module.Params.Count) * FrameSlotSize;
+		}
+		if (total < 8 + ModuleHeaderSize)
+		{
+			total = 8 + ModuleHeaderSize;
+		}
 
 		byte[] buffer = new byte[total];
 		WriteUInt32(buffer, 0, 7u);
 		WriteUInt32(buffer, 4, 7u);
 
-		// 头部文件名（原厂写第一个模块的 mdata 名）。
-		if (modules.Count > 0)
-		{
-			string header = modules[0].Id + "-" + (modules[0].ModuleName ?? modules[0].Name ?? "Module") + ".mdata";
-			byte[] text = Encoding.ASCII.GetBytes(header);
-			Array.Copy(text, 0, buffer, 8, Math.Min(text.Length, 256));
-		}
-
-		int index = 0;
+		int position = 8;
 		foreach (SevSolutionFileStore.ModuleNode module in modules)
 		{
+			string header = module.Id + "-" + (module.ModuleName ?? module.Name ?? "Module") + ".mdata";
+			WriteAscii(buffer, position, header, ModuleHeaderSize - 1);
+			position += ModuleHeaderSize;
 			if (module.Params == null)
 			{
 				continue;
 			}
 			foreach (KeyValuePair<string, string> pair in module.Params)
 			{
-				int offset = slotBase + index * FrameSlotSize;
-				if (offset + FrameSlotSize > buffer.Length)
-				{
-					break;
-				}
-				WriteAscii(buffer, offset, pair.Key, FrameValueOffset - 1);
-				WriteAscii(buffer, offset + FrameValueOffset, pair.Value ?? string.Empty, FrameSlotSize - FrameValueOffset - 1);
-				index++;
+				WriteAscii(buffer, position, pair.Key, FrameValueOffset - 1);
+				WriteAscii(buffer, position + FrameValueOffset, pair.Value ?? string.Empty,
+					FrameSlotSize - FrameValueOffset - 1);
+				position += FrameSlotSize;
 			}
 		}
 

@@ -1116,17 +1116,24 @@ P2–P4 未开始。P1 逐行读原件后发现依赖比初版清单更宽，按
 <code>DeleteAllItems</code>。据此按本产品分层补托管承载 <code>SevProcedureCommModule</code>（Core，
 <code>SevModuleSet.CreateModuleToolRe</code> 按模块名接），并在 <code>SevPlatformHost.GetParamValue</code> 修掉
 「值为空串时不写结尾 0」的缺陷（实测空 <code>AllItemsId</code> 读回残留字节 '`'，导致 <code>int.Parse</code> 失败）。</li>
-<li><b>现状：加号已越过参数协议，但行模板绑定阶段崩溃</b>（进程级，无托管异常日志）。桌面实测记录：
-<code>AddItem=1</code> → <code>ItemMode=1</code> → <code>SelectItem=1</code> → <code>Interval=100</code> 全部按原厂命令序写入，
-<code>AllItemsId</code> 变成 <code>"1;"</code>，行对象创建完成并进入 <code>ObservableCollectionA.Add</code>；
-随后 Windows 事件日志记录 <code>Application Error</code> + <code>.NET Runtime</code>：
-<code>coreclr.dll 0xc0000005</code>、exit code <code>0x80131506</code>（运行时内部错误，典型栈溢出）。
-临时文件探针定位到：<code>ModifyDisplayIndex</code> 之后行模板开始求值，
-<code>AddressItemListA</code> getter 仅被调用 1 次（排除该 getter 自身递归），
-<code>CommDevice_SelectedChanged</code> 内 <code>GetAllAddresses</code> 返回 0 条、<code>EnumEntrysA</code> 与
-<code>CurValueA</code> 赋值均返回，崩溃发生在其后的绑定求值阶段。**该项未闭口**，下一步按行模板逐个绑定属性定位。</li>
+<li><b>加号现已可用（2026-12-06 修复并实测）</b>：命令序 <code>AddItem=1</code> → <code>ItemMode=1</code> →
+<code>SelectItem=1</code> → <code>Interval=100</code> 全部写入，<code>AllItemsId</code> 变为 <code>"1;"</code>，页面出现
+「通信1 / 时间间隔 100 / 发送对象 / 条件判断 / OK 发送 / NG 发送 / 超时发送」；再点加号出现「通信2」，两行同时显示删除按钮；
+点第二行删除图标后回到单行。</li>
+<li><b>崩溃根因与修复</b>：定位过程中出现过 <code>coreclr.dll 0xc0000005</code>、exit <code>0x80131506</code>，
+二分到 <code>Enumeration_Sub</code> 里的 <code>EnumerationAllCom.GetAllCommunicationDevices</code> →
+<code>mGlobalModuleManager.GetModuleListByType(3u)</code>。真因是<b>平台契约结构错配</b>：调用方
+<code>GlobalModuleManager.GetModuleListByType</code>（原厂同名实现一致）按 <code>IMVS_MODULE_BASIC_INFO_LIST</code>
+分配缓冲，每项 <code>IMVS_MODULE_BASIC_INFO</code> = 4+256+64+16×4 = <b>388 字节</b>；而本方后端
+<code>SevCorePlatformBackend.TryFillModuleListByType</code> 填的是 <code>IMVS_MODULE_INFO_LIST</code>，
+每项 612 字节。2064 项时按 1.26 MB 写进约 0.8 MB 缓冲，堆被踩坏，下一次编组即崩。
+修复：后端改按 <code>IMVS_MODULE_BASIC_INFO_LIST</code> 填（模块 ID / 显示名 256 / 模块名 64 / 16 个保留字），
+与 SDK 声明同构。修复后同一操作不再崩溃，且该路径全平台共用，其他按类型取模块的调用同样受益。</li>
 </ul>
-<p><b>未落地</b>：P5 剩余项（重开后参数行恢复、通信行模板绑定崩溃定位）与动态参数恢复链。
+<p><b>未落地</b>：P5 剩余项（重开后运行参数行恢复、通信行随方案保存/重开恢复）与动态参数恢复链。
+通信行当前存放在 <code>SevProcedureCommModule</code> 的参数表里，而该模块是流程的 relate module、不在
+<code>SevSolution.Modules</code> 树内，方案捕获（<code>SevSolutionFileStore.Capture</code> 只走模块树）不会写它；
+原厂该模块的落盘形态需要一份「原厂已配置通信项并保存的方案」样本才能取证，不自行设计格式。
 P1 与 P3 的模型部分同批落地，原因是 <code>DynamicObjectManager</code> 的两个静态添加方法住在
 <code>GroupDisplayParam</code>（<code>GroupDisplayParam.cs:226-285</code>）。</p>
 

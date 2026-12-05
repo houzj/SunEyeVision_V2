@@ -57,7 +57,15 @@ public sealed class SevCorePlatformBackend : ISevPlatformHostBackend
 		return FillModuleInfoList(modules, buffer);
 	}
 
-	/// <summary>按模块类型过滤（原厂 IMVS_GetModuleListByType）。</summary>
+	/// <summary>
+	/// 按模块类型过滤（原厂 IMVS_GetModuleListByType）。
+	///
+	/// 契约结构必须是 <c>IMVS_MODULE_BASIC_INFO_LIST</c>（每项 <c>IMVS_MODULE_BASIC_INFO</c>，
+	/// 4+256+64+16*4 = 388 字节），不是 <c>IMVS_MODULE_INFO_LIST</c>（每项 612 字节）：
+	/// 调用方 <c>GlobalModuleManager.GetModuleListByType</c> 按 388 字节/项分配缓冲（原厂同名实现一致），
+	/// 按 612 字节/项写回会越过缓冲约 450KB，堆被踩坏后在下一次编组时崩溃
+	/// （实测 coreclr 0xc0000005 / exit 0x80131506，通信页点加号复现）。
+	/// </summary>
 	public bool TryFillModuleListByType(uint moduleType, IntPtr buffer)
 	{
 		SevSolution solution = SevSolution.Instance;
@@ -74,7 +82,27 @@ public sealed class SevCorePlatformBackend : ISevPlatformHostBackend
 				modules.Add(module);
 			}
 		}
-		return FillModuleInfoList(modules, buffer);
+		ImvsSdkDefine.IMVS_MODULE_BASIC_INFO_LIST list = new ImvsSdkDefine.IMVS_MODULE_BASIC_INFO_LIST
+		{
+			nNum = (uint)Math.Min(modules.Count, MaxNodeCount),
+			astModuleInfo = new ImvsSdkDefine.IMVS_MODULE_BASIC_INFO[MaxNodeCount],
+			nReserved = new uint[4]
+		};
+		int count = (int)list.nNum;
+		for (int i = 0; i < count; i++)
+		{
+			ISevModule module = modules[i];
+			SevModule sevModule = (SevModule)module;
+			list.astModuleInfo[i] = new ImvsSdkDefine.IMVS_MODULE_BASIC_INFO
+			{
+				nModuleID = module.ID,
+				strDisplayName = StringUtil.UTF8GetFixLenBytes(sevModule.Name ?? string.Empty, 256),
+				strModuleName = StringUtil.UTF8GetFixLenBytes(sevModule.StrModuleName ?? string.Empty, 64),
+				nReserved = new uint[16]
+			};
+		}
+		Marshal.StructureToPtr(list, buffer, false);
+		return true;
 	}
 
 	/// <summary>按模块 ID 填启用状态（原厂 IMVS_GetMultiModuEnableState / GetMultiObjectLoadState）。</summary>

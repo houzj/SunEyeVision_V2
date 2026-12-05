@@ -1674,6 +1674,102 @@ public sealed class SevCorePlatformBackend : ISevPlatformHostBackend
 		return FindModule(moduleId) != null;
 	}
 
+	/// <summary>
+	/// 取模块全部运行参数（原厂 <c>IMVS_GetParamList</c>）：服务端参数表 = 由
+	/// <c>IMVS_SetParamValue</c> 写入过的键值，本产品对应引擎参数表（模块创建时已灌入声明默认值）。
+	/// </summary>
+	public bool TryGetModuleParams(uint moduleId, out IList<KeyValuePair<string, string>> parameters)
+	{
+		parameters = null;
+		SevModule module = FindModule(moduleId);
+		if (module == null)
+		{
+			return false;
+		}
+		// 先快照再返回：调用方（撤销/重做、配置比对）会长时间持有该列表，
+		// 不能直接暴露引擎参数表，避免后续参数写入影响已取到的快照。
+		List<KeyValuePair<string, string>> snapshot = new List<KeyValuePair<string, string>>();
+		foreach (KeyValuePair<string, string> pair in module.ParamValues)
+		{
+			snapshot.Add(pair);
+		}
+		parameters = snapshot;
+		return true;
+	}
+
+	/// <summary>
+	/// 清空模块历史结果（原厂 <c>CModuleRstCache::ClearModuleHistoryResult</c>）：
+	/// 原厂只清空记录、保留每条模块的保留上限（ModuleFrame/02269_1800ce670:51-53），
+	/// 对不在缓存树里的模块返回 <c>0xE0000007</c>（同文件:37-45），此处按模块存在性判定。
+	/// </summary>
+	public bool TryClearModuleResults(uint moduleId)
+	{
+		if (FindModule(moduleId) == null)
+		{
+			return false;
+		}
+		SevModuleResultCache.Clear(moduleId);
+		return true;
+	}
+
+	/// <summary>
+	/// 关闭方案：丢弃引擎侧方案对象图与结果缓存（原厂 <c>IMVS_CloseSolution</c> 的服务端清空动作）。
+	/// </summary>
+	/// <remarks>
+	/// 打开方案时加载器已经会 <c>SevEngineWorld.Reset</c>；关闭时此前没有对应清理，
+	/// 引擎节点与模块结果会残留到下一次打开（模块 ID 复用时可能串结果）。
+	/// <c>ClearAll</c> 同时释放图像共享内存槽与上报白名单。
+	/// </remarks>
+	public bool TryCloseSolution()
+	{
+		SevEngineWorld.Instance.Reset();
+		SevModuleResultCache.ClearAll();
+		return true;
+	}
+
+	/// <summary>
+	/// 取模块最近一次上报的运行状态（原厂 <c>IMVS_QueryModuleRunningState</c>）。
+	/// </summary>
+	/// <remarks>
+	/// 原厂由服务端保存每次上报的状态；本方等价物是 <see cref="SevModule.SetModuleState"/> 留在模块上的
+	/// <c>IsRunOK</c> 与三段耗时。状态号按原厂回读可逆映射：成功 → 0/1、失败 → 1/0、未运行过 → 3/0
+	/// （ModuleFrame 结果状态与 VmSolution.SetValue 的同一套 0/1/2/3/5 语义）。
+	/// <para>
+	/// 结果必须与入参 <b>逐个对应</b>：客户端按 <c>pstModuleStatuInfo[num]</c> 下标回填到第 num 个模块
+	/// （SevModuleSet 建投影后的状态恢复），少一项就会错位。
+	/// </para>
+	/// <para>
+	/// <c>bIsSelfRun</c> 平台侧未留存，按 0 上报；客户端读取该结构时只用状态与耗时。
+	/// </para>
+	/// </remarks>
+	public bool TryGetModuleRunningStates(uint[] moduleIds, out IList<ImvsSdkDefine.IMVS_REPORT_MODULE_STATUS_INFO> states)
+	{
+		states = null;
+		if (moduleIds == null)
+		{
+			return false;
+		}
+		List<ImvsSdkDefine.IMVS_REPORT_MODULE_STATUS_INFO> list =
+			new List<ImvsSdkDefine.IMVS_REPORT_MODULE_STATUS_INFO>(moduleIds.Length);
+		foreach (uint moduleId in moduleIds)
+		{
+			SevModule module = FindModule(moduleId);
+			bool? runOk = module?.IsRunOK;
+			list.Add(new ImvsSdkDefine.IMVS_REPORT_MODULE_STATUS_INFO
+			{
+				nModuleID = moduleId,
+				nModuProcessStatus = !runOk.HasValue ? 3u : (runOk.Value ? 0u : 1u),
+				nModuleStatus = runOk == true ? 1u : 0u,
+				fModuleTime = module?.ModuleTime ?? 0f,
+				fAlgorithmTime = module?.AlgorithmTime ?? 0f,
+				fProcessTime = module?.ProcessTime ?? 0f,
+				bIsSelfRun = 0
+			});
+		}
+		states = list;
+		return true;
+	}
+
 	public bool TryGetModuleProcessId(uint moduleId, out uint processId)
 	{
 		processId = 0u;

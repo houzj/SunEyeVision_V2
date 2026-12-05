@@ -369,6 +369,33 @@ public interface ISevPlatformHostBackend
 	/// <summary>写模块二进制参数；返回 false 表示对象图里没有该模块。</summary>
 	bool SetBinaryParam(uint moduleId, string key, byte[] value);
 
+	/// <summary>
+	/// 取模块全部运行参数（名称 + 字符串值），原厂 <c>IMVS_GetParamList</c>：
+	/// 服务端参数表就是「由 <c>IMVS_SetParamValue</c> 写入过的键值」，本方对应引擎参数表。
+	/// 返回 false 表示对象图里没有该模块。
+	/// </summary>
+	bool TryGetModuleParams(uint moduleId, out IList<KeyValuePair<string, string>> parameters);
+
+	/// <summary>
+	/// 清空模块历史结果（原厂 <c>CModuleRstCache::ClearModuleHistoryResult</c>）；
+	/// 原厂对不存在的模块返回 <c>0xE0000007</c>，故这里以模块存在性判定。
+	/// </summary>
+	bool TryClearModuleResults(uint moduleId);
+
+	/// <summary>
+	/// 取模块最近一次上报的运行状态（原厂 <c>IMVS_QueryModuleRunningState</c>）：原厂由服务端返回
+	/// 已上报的状态，本方等价物是模块上留存的 <c>IsRunOK</c> 与三段耗时（<c>SetModuleState</c> 写入）。
+	/// 结果与 <paramref name="moduleIds"/> <b>逐项一一对应</b>（客户端按下标回填状态）。
+	/// </summary>
+	bool TryGetModuleRunningStates(uint[] moduleIds, out IList<ImvsSdkDefine.IMVS_REPORT_MODULE_STATUS_INFO> states);
+
+	/// <summary>
+	/// 关闭方案时丢弃引擎侧方案对象图（原厂 <c>IMVS_CloseSolution</c> 让服务端清空方案）。
+	/// 本方等价物 = 清空引擎世界节点/连线，并释放结果缓存与图像共享内存槽；
+	/// 客户端对象图由 <c>SevSolution</c> 自身重建，不在本方法职责内。
+	/// </summary>
+	bool TryCloseSolution();
+
 	/// <summary>执行整个流程（原厂由服务端调度各模块 Process）；返回 false 表示对象图里没有该流程。</summary>
 	bool TryExecuteProcedure(uint processId, out bool isNormal, out uint executeCount);
 

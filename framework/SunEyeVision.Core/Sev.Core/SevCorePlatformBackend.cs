@@ -969,6 +969,54 @@ public sealed class SevCorePlatformBackend : ISevPlatformHostBackend
 	}
 
 	/// <summary>
+	/// 分页读流程的自定义输出订阅（原厂 <c>IMVS_GetCustomOutputSubscribeInfo</c>）。
+	/// </summary>
+	/// <remarks>
+	/// 订阅表由 <see cref="TrySetCustomOutputSubscription"/> 写入（界面「输出配置管理」设置自定义输出时登记），
+	/// 客户端按 10 项一页、以 nOutputNum 累加偏移读取（OutputconfigManger.GetOutputInfoFromServer）。
+	/// 此前返回空表，界面上已配置的自定义输出永远显示不出来。
+	/// </remarks>
+	public bool TryGetCustomOutputSubscriptions(uint processId, int index, int requestNum,
+		out IList<ImvsSdkDefine.IMVS_CUSTOM_SUBSCRIBE_VALUE> items, out int totalNum)
+	{
+		items = null;
+		totalNum = 0;
+		if (FindModule(processId) == null)
+		{
+			return false;
+		}
+		if (requestNum <= 0)
+		{
+			return true;
+		}
+		List<SevPlatformStateStore.CustomOutputSubscription> subscriptions =
+			SevPlatformStateStore.GetCustomOutputs(processId);
+		totalNum = subscriptions.Count;
+		List<ImvsSdkDefine.IMVS_CUSTOM_SUBSCRIBE_VALUE> page =
+			new List<ImvsSdkDefine.IMVS_CUSTOM_SUBSCRIBE_VALUE>();
+		int start = index < 0 ? 0 : index;
+		for (int i = start; i < subscriptions.Count && page.Count < requestNum; i++)
+		{
+			SevPlatformStateStore.CustomOutputSubscription subscription = subscriptions[i];
+			page.Add(new ImvsSdkDefine.IMVS_CUSTOM_SUBSCRIBE_VALUE
+			{
+				nOutputType = subscription.OutputType,
+				nVarType = 0,
+				chOutputName = StringUtil.UTF8GetFixLenBytes(subscription.OutputName ?? string.Empty, 128),
+				chConstantValue = new byte[256],
+				stVariableValue = new ImvsSdkDefine.IMVS_VARIABLE_PARAM_VALUE
+				{
+					nModuleId = (int)subscription.PublishModuleId,
+					chParamName = StringUtil.UTF8GetFixLenBytes(subscription.InputName ?? string.Empty, 128),
+					nReserved = new byte[64]
+				}
+			});
+		}
+		items = page;
+		return true;
+	}
+
+	/// <summary>
 	/// 结果订阅表（原厂由平台服务端维护）。键 = 订阅方模块 ID + 输入端口名。
 	/// 客户端连线时经 <c>IMVS_SubscribeResultEx</c> 登记到这里，加载方案后客户端再经
 	/// <c>IMVS_GetMultiModuleSubscribe</c> 按需取回并还原 RelateIO。

@@ -333,11 +333,48 @@ internal static class NativeMethods
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
 	public static int IMVS_GetCustomOutputSubscribeInfo(IntPtr handle, uint nProcessID, uint nIndexNum, IntPtr pstCustomSubInfoList)
 	{
-		// 自定义输出订阅：本产品未提供该特性，按 0 项回填（首字段 nNum=0），不伪造订阅数据。
-		if (pstCustomSubInfoList != IntPtr.Zero)
+		// 客户端按 10 项一页、以 nOutputNum 累加偏移读取该流程的自定义输出订阅
+		// （OutputconfigManger.GetOutputInfoFromServer），来源是平台登记的订阅表。
+		if (pstCustomSubInfoList == IntPtr.Zero)
 		{
-			Marshal.WriteInt32(pstCustomSubInfoList, 0);
+			return SevPlatformHost.ParamNotExist;
 		}
+		ISevPlatformHostBackend backend = SevPlatformHostBackend.Engine;
+		int index = nIndexNum > int.MaxValue ? int.MaxValue : (int)nIndexNum;
+		if (!backend.TryGetCustomOutputSubscriptions(nProcessID, index, 10,
+			out IList<ImvsSdkDefine.IMVS_CUSTOM_SUBSCRIBE_VALUE> items, out int totalNum))
+		{
+			return SevPlatformHost.ModuleNotSupported;
+		}
+		ImvsSdkDefine.IMVS_GET_CUSTOM_SUBSCRIBE_INFO_LIST list =
+			new ImvsSdkDefine.IMVS_GET_CUSTOM_SUBSCRIBE_INFO_LIST
+			{
+				nOutputNum = items?.Count ?? 0,
+				nTotalNum = totalNum,
+				stCustomSubInfo = new ImvsSdkDefine.IMVS_CUSTOM_SUBSCRIBE_VALUE[10],
+				nReservedEx = new int[4]
+			};
+		for (int i = 0; i < 10; i++)
+		{
+			list.stCustomSubInfo[i] = new ImvsSdkDefine.IMVS_CUSTOM_SUBSCRIBE_VALUE
+			{
+				nOutputType = 0,
+				nVarType = 0,
+				chOutputName = new byte[128],
+				chConstantValue = new byte[256],
+				stVariableValue = new ImvsSdkDefine.IMVS_VARIABLE_PARAM_VALUE
+				{
+					nModuleId = 0,
+					chParamName = new byte[128],
+					nReserved = new byte[64]
+				}
+			};
+		}
+		for (int i = 0; i < list.nOutputNum; i++)
+		{
+			list.stCustomSubInfo[i] = items[i];
+		}
+		Marshal.StructureToPtr(list, pstCustomSubInfoList, false);
 		return SevPlatformHost.Ok;
 	}
 

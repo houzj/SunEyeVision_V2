@@ -297,6 +297,15 @@ public interface ISevPlatformHostBackend
 	bool TryClearCustomOutputs(uint processId);
 
 	/// <summary>
+	/// 分页读流程的自定义输出订阅（原厂 <c>IMVS_GetCustomOutputSubscribeInfo</c>）。
+	/// <paramref name="index"/> 是条数偏移（客户端按上页 nOutputNum 累加，单页最多 10 项）；
+	/// <paramref name="totalNum"/> 是该流程全部订阅条数。
+	/// 返回 false 表示对象图里没有该流程。
+	/// </summary>
+	bool TryGetCustomOutputSubscriptions(uint processId, int index, int requestNum,
+		out IList<ImvsSdkDefine.IMVS_CUSTOM_SUBSCRIBE_VALUE> items, out int totalNum);
+
+	/// <summary>
 	/// 登记/撤销结果订阅（原厂 <c>IMVS_SubscribeResultEx</c> / <c>IMVS_UnSubscribeResultEx</c>）。
 	/// 订阅表由平台服务端维护并在服务端对象图上建立端口关联；客户端不留本地副本。
 	/// </summary>

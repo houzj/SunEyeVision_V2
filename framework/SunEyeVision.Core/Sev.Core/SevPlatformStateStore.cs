@@ -80,6 +80,23 @@ internal static class SevPlatformStateStore
 		}
 	}
 
+	/// <summary>取某流程的自定义输出订阅快照（原厂 <c>IMVS_GetCustomOutputSubscribeInfo</c>）。</summary>
+	internal static List<CustomOutputSubscription> GetCustomOutputs(uint processId)
+	{
+		lock (SyncRoot)
+		{
+			List<CustomOutputSubscription> snapshot = new List<CustomOutputSubscription>();
+			foreach (CustomOutputSubscription item in CustomOutputs)
+			{
+				if (item.ProcessId == processId)
+				{
+					snapshot.Add(item);
+				}
+			}
+			return snapshot;
+		}
+	}
+
 	internal static void SetGroupIo(uint groupId, string[] inputs, string[] outputs)
 	{
 		lock (SyncRoot)

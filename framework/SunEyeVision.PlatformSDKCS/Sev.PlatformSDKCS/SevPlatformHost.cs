@@ -66,6 +66,9 @@ internal static class SevPlatformHost
 
 	private static IntPtr _handle = IntPtr.Zero;
 
+	/// <summary>模式 1 的进程内服务端监听（原厂 <c>CServerManager::SM_Init(mode=1)</c>）。</summary>
+	private static SevPlatformServer _server;
+
 	internal static IntPtr Handle
 	{
 		get
@@ -97,16 +100,38 @@ internal static class SevPlatformHost
 	/// </summary>
 	internal static int CreateHandle(out IntPtr handle, in ImvsSdkDefine.IMVS_PLATFORM_BASIC_INFO basicInfo)
 	{
-		if (basicInfo.nHandleType != 0u)
+		uint handleType = basicInfo.nHandleType;
+		// 原厂只接受 VM 服务端类型（SM_Init：nServerType != 0 直接 0xE0000001）。
+		if (basicInfo.nServerType != 0u)
 		{
+			handle = IntPtr.Zero;
+			return unchecked((int)0xE0000001);
+		}
+		if (handleType == 2u || handleType == 3u)
+		{
+			// 连远端服务端（原厂 FUN_1806165e0(handle, nPort, 2) + FUN_180621a30 / WSAStartup + SM_Init）；
+			// 客户端代理与 228 个入口的远端编组属 C5，尚未接入，显式拒绝而不是静默降级成本地。
 			handle = IntPtr.Zero;
 			return ImvsSdkDefine.IMVS_EC_NOT_SUPPORT;
 		}
-		if (basicInfo.nServerType != 0u)
+		if (handleType == 1u)
 		{
-			// 原厂只接受 VM 服务端类型（SM_Init：nServerType != 0 直接 0xE0000001）。
-			handle = IntPtr.Zero;
-			return unchecked((int)0xE0000001);
+			// 自起服务端监听（原厂模式 1：GetTcpFreePort + SM_Init，句柄 +0x90=1）。
+			// 引擎仍在本进程内，监听用于让其他客户端连进来；命令落到引擎的映射属 C5。
+			lock (SyncRoot)
+			{
+				if (_server == null)
+				{
+					_server = SevPlatformServer.Start(HandleServerCommand);
+				}
+				if (_handle == IntPtr.Zero)
+				{
+					_handle = (IntPtr)0x53455631;
+				}
+				handle = _handle;
+			}
+			ReportDongleInfo();
+			return Ok;
 		}
 		lock (SyncRoot)
 		{
@@ -120,6 +145,13 @@ internal static class SevPlatformHost
 		// 让界面（MainWindowData.DogState/StrDogState）拿到正常状态而不是 Error。
 		ReportDongleInfo();
 		return Ok;
+	}
+
+	/// <summary>服务端监听收到的命令：C5 之前没有宏号到引擎入口的映射，统一返回「不支持」。</summary>
+	private static string HandleServerCommand(uint command, string payload)
+	{
+		// 原厂应答与请求同宏号、载荷为结果文本；错误码用十六进制文本，便于客户端统一解析。
+		return unchecked((uint)ImvsSdkDefine.IMVS_EC_NOT_SUPPORT).ToString("X8");
 	}
 
 	/// <summary>
@@ -159,6 +191,11 @@ internal static class SevPlatformHost
 	{
 		lock (SyncRoot)
 		{
+			if (_server != null)
+			{
+				_server.Dispose();
+				_server = null;
+			}
 			_handle = IntPtr.Zero;
 			Processes.Clear();
 			ProcessShieldFlags.Clear();

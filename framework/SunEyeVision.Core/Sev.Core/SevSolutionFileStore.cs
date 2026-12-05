@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.IO;
 using System.IO.Compression;
 using System.Linq;
@@ -339,6 +340,9 @@ public static class SevSolutionFileStore
 		{
 			RestoreEngineModule(node, 10999u, "ProcedureModule", isProcedure: true);
 		}
+		// 图像源：原厂方案只存附件与文件名列表，装载时物化并投影成 ImageNumber / ImagePath{i}。
+		// 必须紧跟模块表还原，客户端投影随后从同一张表取参数，否则界面读不到图片列表。
+		MaterializeImageSourceAttachments(file);
 		// 连接表：前后序模块（客户端 NextModules/PreModules 的唯一来源）。
 		foreach (ConnectionNode connection in file.Connections)
 		{
@@ -703,6 +707,149 @@ public static class SevSolutionFileStore
 		foreach (ModuleNode child in node.Children)
 		{
 			RestoreEngineModule(child, node.Id, procedureModuleName);
+		}
+	}
+
+	/// <summary>
+	/// 还原图像源的本地图片列表。
+	///
+	/// 原厂方案里图片本体在 <c>SolutionFile/ModuleAttachments</c>，模块参数只存文件名列表
+	/// （<c>ImageNameList</c> / <c>SelectedImageList</c>）；装载时由平台把附件物化成运行时文件，
+	/// 再把列表投影成客户端参数 <c>ImageNumber</c> + <c>ImagePath{i}</c>
+	/// （原厂界面 ImageListPanelBase:448/467 读的就是这一组）。
+	///
+	/// 证据：ImageSourceModule/0x180018560（读两个列表参数、按附件目录解析、文件缺失记日志跳过）、
+	/// ImageSourceModule/0x1800171a0（保存时逐张入包后写两个列表）；原厂样本 ext-test.sol 的
+	/// <c>ModuleAttachments/0106000-*.bmp</c> 与 <c>CurrentImagePath</c> 中的 <c>&lt;RootPath&gt;</c> 占位。
+	/// </summary>
+	private static void MaterializeImageSourceAttachments(SolutionFile file)
+	{
+		string tempDir = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Applications", "ImageTemp", "SevImageSrcTemp");
+		int handled = 0;
+		foreach (ModuleNode node in AllNodes(file.Procedures))
+		{
+			if (!string.Equals(node.ModuleName, SevSolutionPackageCodec.ImageSourceModuleName, StringComparison.Ordinal))
+			{
+				continue;
+			}
+			IDictionary<string, string> parameters = SevEngineWorld.Instance.Params(node.Id);
+			if (parameters == null || parameters.Count == 0)
+			{
+				continue;
+			}
+			List<string> names = SplitNames(parameters.TryGetValue("ImageNameList", out string rawNames) ? rawNames : null);
+			if (names.Count == 0)
+			{
+				// 旧格式文件：ImageNumber / ImagePath{i} 已随参数块还原，无需物化。
+				continue;
+			}
+			handled++;
+			if (!Directory.Exists(tempDir))
+			{
+				Directory.CreateDirectory(tempDir);
+			}
+			List<string> paths = new List<string>();
+			foreach (string name in names)
+			{
+				byte[] payload = FindAttachment(file, name);
+				if (payload == null)
+				{
+					SunEyeVision.Log.LogHelper.Error($"[图像源还原] 附件缺失：模块={node.Id},附件={name}");
+					continue;
+				}
+				string target = Path.Combine(tempDir, name);
+				FileInfo info = new FileInfo(target);
+				if (!info.Exists || info.Length != payload.Length)
+				{
+					File.WriteAllBytes(target, payload);
+				}
+				paths.Add(target);
+			}
+			parameters["ImageNumber"] = paths.Count.ToString(CultureInfo.InvariantCulture);
+			for (int i = 0; i < paths.Count; i++)
+			{
+				parameters["ImagePath" + i] = paths[i];
+			}
+			for (int i = paths.Count; parameters.ContainsKey("ImagePath" + i); i++)
+			{
+				parameters.Remove("ImagePath" + i);
+			}
+			// 当前图：文件里以 <RootPath> 占位保存（原厂装入时同一步替换）；还原后不存在则退回列表首张。
+			string current = parameters.TryGetValue("CurrentImagePath", out string stored)
+				? SevSolutionPackageCodec.ResolveRootPath(stored)
+				: string.Empty;
+			if (paths.Count > 0 && (string.IsNullOrEmpty(current) || !File.Exists(current)))
+			{
+				current = paths[0];
+				SunEyeVision.Log.LogHelper.Info($"[图像源还原] 模块={node.Id} 当前图缺失，退回列表首张:{Path.GetFileName(current)}");
+			}
+			if (!string.IsNullOrEmpty(current))
+			{
+				parameters["CurrentImagePath"] = current;
+			}
+			List<string> selected = SplitNames(
+				parameters.TryGetValue("SelectedImageList", out string rawSelected) ? rawSelected : null);
+			if (selected.Count > 0)
+			{
+				List<string> selectedPaths = new List<string>();
+				foreach (string name in selected)
+				{
+					int index = names.FindIndex(n => string.Equals(n, name, StringComparison.OrdinalIgnoreCase));
+					if (index >= 0 && index < paths.Count)
+					{
+						selectedPaths.Add(paths[index]);
+					}
+				}
+				parameters["GetAllExecutePic"] = string.Join("|", selectedPaths);
+			}
+			SunEyeVision.Log.LogHelper.Info($"[图像源还原] 模块={node.Id},附件={paths.Count}张,当前={Path.GetFileName(current)}");
+		}
+		if (handled > 0)
+		{
+			SunEyeVision.Log.LogHelper.Info($"[图像源还原] 共处理 {handled} 个图像源模块，临时目录={tempDir}");
+		}
+	}
+
+	private static byte[] FindAttachment(SolutionFile file, string name)
+	{
+		string key = SevSolutionPackageCodec.AttachmentPrefix + name;
+		foreach (KeyValuePair<string, byte[]> pair in file.ExtraEntries)
+		{
+			if (string.Equals(pair.Key.Replace('\\', '/'), key, StringComparison.OrdinalIgnoreCase))
+			{
+				return pair.Value;
+			}
+		}
+		return null;
+	}
+
+	private static List<string> SplitNames(string value)
+	{
+		List<string> result = new List<string>();
+		if (string.IsNullOrEmpty(value))
+		{
+			return result;
+		}
+		foreach (string item in value.Split(SevSolutionPackageCodec.ListSeparator, StringSplitOptions.RemoveEmptyEntries))
+		{
+			string name = item.Trim();
+			if (name.Length > 0)
+			{
+				result.Add(name);
+			}
+		}
+		return result;
+	}
+
+	private static IEnumerable<ModuleNode> AllNodes(IEnumerable<ModuleNode> roots)
+	{
+		foreach (ModuleNode node in roots)
+		{
+			yield return node;
+			foreach (ModuleNode child in AllNodes(node.Children))
+			{
+				yield return child;
+			}
 		}
 	}
 

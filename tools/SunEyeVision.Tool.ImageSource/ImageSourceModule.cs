@@ -175,13 +175,22 @@ public class ImageSourceModule : SevModule, IImageSourceNode
 		return true;
 	}
 
-	/// <summary>把列表写回参数（ImageNumber + ImagePath{i}），界面面板据此重建缩略图列表。</summary>
+	/// <summary>
+	/// 把列表写回参数（ImageNumber + ImagePath{i}），界面面板据此重建缩略图列表。
+	/// 这是原厂客户端投影（ImageListPanelBase:448/467 读同一组参数），方案存盘时由
+	/// SevSolutionPackageCodec 转成原厂的 ImageNameList / SelectedImageList + 包内附件。
+	/// 收缩时必须清掉多余索引，否则删除图片后重开会把已删的图按旧索引读回来。
+	/// </summary>
 	private void PublishImageList()
 	{
 		Params["ImageNumber"] = imagePaths.Count.ToString();
 		for (int i = 0; i < imagePaths.Count; i++)
 		{
 			Params["ImagePath" + i] = imagePaths[i];
+		}
+		for (int i = imagePaths.Count; TryGetParam("ImagePath" + i, out _); i++)
+		{
+			RemoveParam("ImagePath" + i);
 		}
 	}
 

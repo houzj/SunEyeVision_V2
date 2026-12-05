@@ -39,6 +39,24 @@ public static class SevSolutionPackageCodec
 
 	internal const string AttachmentPrefix = Root + "/ModuleAttachments/";
 
+	/// <summary>图像源模块的注册名（原厂 Collection/ImageSourceModule）。</summary>
+	internal const string ImageSourceModuleName = "ImageSource";
+
+	/// <summary>原厂图像列表的分隔符（<c>ImageNameList</c> / <c>SelectedImageList</c> 用 '|' 连接）。</summary>
+	internal const string ListSeparator = "|";
+
+	/// <summary>
+	/// 原厂把安装根写成占位串，装载时替换成真实根目录
+	/// （ImageSourceModule/0x180018560 里对 <c>&lt;RootPath&gt;</c> 的替换）。
+	/// </summary>
+	internal const string RootPathToken = "<RootPath>";
+
+	/// <summary>
+	/// 图像源图片的运行时物化目录（相对程序根）。原厂为 <c>Applications\ImageTemp\VM10600ImgSrcTemp</c>；
+	/// 本产品按中立命名取 <c>SevImageSrcTemp</c>，目录位置与职责相同。
+	/// </summary>
+	internal const string ImageTempRelative = "Applications\\ImageTemp\\SevImageSrcTemp";
+
 	/// <summary>产品扩展名。物理格式与原厂一致，仅扩展名区分。</summary>
 	public const string Extension = ".Sev";
 
@@ -89,12 +107,248 @@ public static class SevSolutionPackageCodec
 		return blocks;
 	}
 
+	/// <summary>判断节点是否为图像源模块（原厂按模块名分派图片附件，见 ImageSourceModule/0x1800171a0）。</summary>
+	private static bool IsImageSource(SevSolutionFileStore.ModuleNode node)
+	{
+		return string.Equals(node.ModuleName, ImageSourceModuleName, StringComparison.Ordinal);
+	}
+
+	/// <summary>
+	/// 客户端投影参数：<c>ImageNumber</c> / <c>ImagePath{i}</c> / <c>GetAllExecutePic</c>。
+	/// 原厂方案里没有这些参数（ext-test.sol 实测只有 <c>ImageNameList</c> / <c>SelectedImageList</c>），
+	/// 它们是装载后由附件重建的界面取值，写盘时必须排除，避免把绝对路径带进方案包。
+	/// </summary>
+	private static bool IsClientProjectedImageParam(string name)
+	{
+		if (string.IsNullOrEmpty(name))
+		{
+			return false;
+		}
+		if (name == "ImageNumber" || name == "GetAllExecutePic")
+		{
+			return true;
+		}
+		if (!name.StartsWith("ImagePath", StringComparison.Ordinal) || name.Length == "ImagePath".Length)
+		{
+			return false;
+		}
+		for (int i = "ImagePath".Length; i < name.Length; i++)
+		{
+			if (name[i] < '0' || name[i] > '9')
+			{
+				return false;
+			}
+		}
+		return true;
+	}
+
+	/// <summary>
+	/// 图像源图片入包，并把它在模块参数里的表示改回原厂形态。
+	///
+	/// 证据一（原厂存盘样本 ext-test.sol）：图片本体在
+	/// <c>SolutionFile/ModuleAttachments/0106000-20220225180507.bmp</c>，模块参数里只有
+	/// <c>ImageNameList</c> 与 <c>SelectedImageList</c>，没有 <c>ImageNumber</c> / <c>ImagePath{i}</c>。
+	/// 证据二（原生）：<c>CMyAlgorithmManager::SaveModuleData</c>（ImageSourceModule/0x1800171a0:168-224）
+	/// 逐张调 <c>SaveImageFileToSol</c> 把图片写进附件，再用 '|' 把名字连成两个列表参数。
+	/// 返回「附件文件名 → 字节」；<paramref name="owners"/> 是本次重建附件的模块 id，
+	/// 写包时据此丢弃这些模块的旧附件，避免同一张图在包里越存越多。
+	/// </summary>
+	private static Dictionary<string, byte[]> CollectImageAttachments(
+		SevSolutionFileStore.SolutionFile file, out HashSet<uint> owners)
+	{
+		Dictionary<string, byte[]> attachments = new Dictionary<string, byte[]>(StringComparer.OrdinalIgnoreCase);
+		owners = new HashSet<uint>();
+		foreach (SevSolutionFileStore.ModuleNode node in AllNodes(file.Procedures))
+		{
+			if (!IsImageSource(node))
+			{
+				continue;
+			}
+			owners.Add(node.Id);
+			List<string> names = new List<string>();
+			Dictionary<string, string> pathToName = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+			HashSet<string> used = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+
+			int count = 0;
+			if (int.TryParse(ParamOf(node, "ImageNumber"), NumberStyles.Integer, CultureInfo.InvariantCulture, out int declared)
+				&& declared > 0)
+			{
+				count = declared;
+			}
+			for (int i = 0; i < count; i++)
+			{
+				string path = ParamOf(node, "ImagePath" + i);
+				if (string.IsNullOrWhiteSpace(path))
+				{
+					continue;
+				}
+				string name = AttachmentNameOf(node.Id, path, used);
+				byte[] payload = ReadImageBytes(file, name, path);
+				if (payload == null)
+				{
+					SunEyeVision.Log.LogHelper.Error($"图像源图片无法入包：模块={node.Id},路径={path}");
+					continue;
+				}
+				attachments[name] = payload;
+				names.Add(name);
+				pathToName[path] = name;
+			}
+			if (names.Count == 0)
+			{
+				// 本次没有可读的本地路径：保留包里已有的附件与名字列表，不因读不到外部文件而清空。
+				foreach (string name in SplitList(ParamOf(node, "ImageNameList")))
+				{
+					byte[] payload = ReadImageBytes(file, name, null);
+					if (payload == null)
+					{
+						SunEyeVision.Log.LogHelper.Error($"图像源附件缺失：模块={node.Id},附件={name}");
+						continue;
+					}
+					attachments[name] = payload;
+					names.Add(name);
+				}
+			}
+
+			node.Params["ImageNameList"] = string.Join(ListSeparator, names);
+			List<string> selectedNames = MapSelectedNames(node, pathToName).ToList();
+			if (selectedNames.Count == 0)
+			{
+				// 运行时没有 GetAllExecutePic（装载后未重新勾选）时，保留文件里已有的勾选子集，
+				// 只剔除已不在列表中的名字。SelectedImageList 本身就是原厂的持久字段。
+				foreach (string name in SplitList(ParamOf(node, "SelectedImageList")))
+				{
+					if (names.Any(n => string.Equals(n, name, StringComparison.OrdinalIgnoreCase)))
+					{
+						selectedNames.Add(name);
+					}
+				}
+			}
+			node.Params["SelectedImageList"] = string.Join(ListSeparator, selectedNames);
+			string current = ParamOf(node, "CurrentImagePath");
+			if (!string.IsNullOrEmpty(current) && pathToName.TryGetValue(current, out string currentName))
+			{
+				node.Params["CurrentImagePath"] = RootPathToken + "\\" + ImageTempRelative + "\\" + currentName;
+			}
+			foreach (string key in node.Params.Keys.ToList())
+			{
+				if (IsClientProjectedImageParam(key))
+				{
+					node.Params.Remove(key);
+				}
+			}
+		}
+		return attachments;
+	}
+
+	/// <summary>勾选执行的图片（<c>GetAllExecutePic</c> 是绝对路径）转成附件文件名列表。</summary>
+	private static IEnumerable<string> MapSelectedNames(
+		SevSolutionFileStore.ModuleNode node, Dictionary<string, string> pathToName)
+	{
+		foreach (string path in SplitList(ParamOf(node, "GetAllExecutePic")))
+		{
+			if (pathToName.TryGetValue(path, out string name))
+			{
+				yield return name;
+			}
+		}
+	}
+
+	private static string ParamOf(SevSolutionFileStore.ModuleNode node, string key)
+	{
+		return node.Params.TryGetValue(key, out string value) ? value : string.Empty;
+	}
+
+	private static IEnumerable<string> SplitList(string value)
+	{
+		if (string.IsNullOrEmpty(value))
+		{
+			return Enumerable.Empty<string>();
+		}
+		return value.Split(ListSeparator, StringSplitOptions.RemoveEmptyEntries)
+			.Select(item => item.Trim())
+			.Where(item => item.Length > 0);
+	}
+
+	/// <summary>
+	/// 附件名沿用原厂「模块 id 作前缀」的形态（样本：<c>0106000-20220225180507.bmp</c>）。
+	/// 已在物化目录里的文件名本身带前缀，直接复用，避免二次加前缀。
+	/// </summary>
+	private static string AttachmentNameOf(uint moduleId, string path, HashSet<string> used)
+	{
+		string fileName = Path.GetFileName(path);
+		if (string.IsNullOrEmpty(fileName))
+		{
+			fileName = "Image" + used.Count.ToString(CultureInfo.InvariantCulture) + ".bmp";
+		}
+		string prefix = moduleId.ToString(CultureInfo.InvariantCulture) + "-";
+		string name = fileName.StartsWith(prefix, StringComparison.OrdinalIgnoreCase) ? fileName : prefix + fileName;
+		if (used.Contains(name))
+		{
+			string stem = Path.GetFileNameWithoutExtension(name);
+			string extension = Path.GetExtension(name);
+			name = stem + "-" + used.Count.ToString(CultureInfo.InvariantCulture) + extension;
+		}
+		return name;
+	}
+
+	/// <summary>某条目是否是本次重建附件的那批模块留下的旧附件。</summary>
+	private static bool IsAttachmentOf(string entryName, HashSet<uint> owners)
+	{
+		string name = entryName.Replace('\\', '/');
+		if (!name.StartsWith(AttachmentPrefix, StringComparison.OrdinalIgnoreCase))
+		{
+			return false;
+		}
+		string fileName = name.Substring(AttachmentPrefix.Length);
+		int dash = fileName.IndexOf('-');
+		if (dash <= 0)
+		{
+			return false;
+		}
+		return uint.TryParse(fileName.Substring(0, dash), NumberStyles.Integer, CultureInfo.InvariantCulture, out uint id)
+			&& owners.Contains(id);
+	}
+
+	private static byte[] ReadImageBytes(SevSolutionFileStore.SolutionFile file, string name, string path)	{
+		if (!string.IsNullOrEmpty(path) && File.Exists(path))
+		{
+			return File.ReadAllBytes(path);
+		}
+		string key = AttachmentPrefix + name;
+		if (file.ExtraEntries != null)
+		{
+			foreach (KeyValuePair<string, byte[]> pair in file.ExtraEntries)
+			{
+				if (string.Equals(pair.Key.Replace('\\', '/'), key, StringComparison.OrdinalIgnoreCase))
+				{
+					return pair.Value;
+				}
+			}
+		}
+		return null;
+	}
+
+	/// <summary>把 <c>&lt;RootPath&gt;</c> 占位串还原成程序根目录（原厂装入时的同一步替换）。</summary>
+	internal static string ResolveRootPath(string value)
+	{
+		if (string.IsNullOrEmpty(value) || value.IndexOf(RootPathToken, StringComparison.Ordinal) < 0)
+		{
+			return value;
+		}
+		string root = AppDomain.CurrentDomain.BaseDirectory
+			.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
+		return value.Replace(RootPathToken, root).Replace('/', Path.DirectorySeparatorChar);
+	}
+
 	#region 写
 
 	/// <summary>把内存模型写成方案包。已有同名文件的条目会被覆盖，未涉及的条目原样保留。</summary>
 	public static void Write(SevSolutionFileStore.SolutionFile file, string path)
 	{
 		XDocument document = BuildXml(file);
+		// 图像源图片随方案走：先把图片读进内存并改写模块参数（原厂 SaveModuleData 的同一批动作），
+		// 再生成参数块，保证块里写的是文件名列表而不是本机绝对路径。
+		Dictionary<string, byte[]> attachments = CollectImageAttachments(file, out HashSet<uint> attachmentOwners);
 		// 有原厂模板且模板覆盖当前全部模块时按槽位覆盖（长度与布局不变）；
 		// 没有模板，或模板里的模块块与当前对象图不一致（旧版生成的单块文件、删除/新增过模块），
 		// 一律按原厂格式重建成「每模块一块」，否则模块自己的参数会被归到别的模块名下。
@@ -150,9 +404,25 @@ public static class SevSolutionPackageCodec
 				{
 					continue;
 				}
+				// 本次已重建附件的图像源模块，其旧附件不再原样写回（否则同一张图越存越多）。
+				if (IsAttachmentOf(extra.Key, attachmentOwners))
+				{
+					continue;
+				}
 				byte[] payload = extra.Value;
 				WriteEntry(archive, extra.Key, stream => stream.Write(payload, 0, payload.Length));
 			}
+		}
+		// 图像源附件：<c>SolutionFile/ModuleAttachments/{模块id}-{文件名}</c>。
+		foreach (KeyValuePair<string, byte[]> attachment in attachments)
+		{
+			string entry = AttachmentPrefix + attachment.Key;
+			if (written.Contains(entry))
+			{
+				continue;
+			}
+			byte[] payload = attachment.Value;
+			WriteEntry(archive, entry, stream => stream.Write(payload, 0, payload.Length));
 		}
 	}
 
@@ -388,6 +658,16 @@ public static class SevSolutionPackageCodec
 					continue;
 				}
 				present.Add(name);
+				// 图像源的客户端投影参数（ImageNumber / ImagePath{i} / GetAllExecutePic）不写盘：
+				// 模板里可能还留着上一次写进去的绝对路径，这里清空值，避免方案包带本机路径。
+				if (owner != null && IsImageSource(owner) && IsClientProjectedImageParam(name))
+				{
+					for (int k = 0; k < FrameSlotSize - FrameValueOffset; k++)
+					{
+						buffer[offset + FrameValueOffset + k] = 0;
+					}
+					continue;
+				}
 				if (owner == null || !owner.Params.TryGetValue(name, out string value))
 				{
 					continue;
@@ -757,7 +1037,9 @@ public static class SevSolutionPackageCodec
 	/// </summary>
 	private static void ApplyModuleFrame(SevSolutionFileStore.SolutionFile file, byte[] data)
 	{
-		if (data.Length < 8 || data[3] != 7)
+		// 原厂文件头实测为「00 00 00 05 | 00 00 00 07」（ext-test.sol），第二个 DWORD 是布局版本；
+		// 本产品旧版写的是「00 00 00 07 | 00 00 00 07」。两种都要读，只认 data[3] 会把原厂文件挡掉。
+		if (data.Length < 8 || (data[3] != 7 && data[7] != 7))
 		{
 			return;
 		}

@@ -1803,6 +1803,9 @@ public sealed class SevCorePlatformBackend : ISevPlatformHostBackend
 		bool flag = SevSolutionFileStore.Load(solution, path);
 		if (flag)
 		{
+			// 加载成功后把当前方案路径写回：状态栏与「最近打开方案」都读这一处，
+			// 原厂由服务端在加载结束时回填（VmSolution.SolutionPath）。
+			solution.ModuleFilePath = path;
 			// 方案路径/密码由宿主在加载回调里按原有流程写回，这里只重置修改标记。
 			SevSolution.ClearModified();
 			// 原厂由服务端在加载完成后上报 IMVS_SOLUTION_LOAD_END_INFO；进程内模式就在本进程上报。

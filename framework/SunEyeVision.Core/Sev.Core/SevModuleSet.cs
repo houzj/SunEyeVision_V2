@@ -296,6 +296,20 @@ public abstract class SevModuleSet : SevModule, ISevModuleSet, ISevFrameBase, IP
 		IsReady = !Modules.Any((SevModule p) => !p.IsOnDispose && !p.IsForbidden && p.IsReady == false);
 	}
 
+	/// <summary>
+	/// 按子模块聚合本集合的就绪状态（与 RecordToUnReady 尾部同一判据）：
+	/// 无未删除子模块 → null（原厂「等待添加模块」）；否则任一可见子模块未就绪即为 false。
+	/// </summary>
+	internal void RefreshReadyState()
+	{
+		if (Enumerable.Count(Modules, (SevModule p) => !p.IsOnDispose) == 0)
+		{
+			IsReady = null;
+			return;
+		}
+		IsReady = !Modules.Any((SevModule p) => !p.IsOnDispose && !p.IsForbidden && p.IsReady == false);
+	}
+
 	internal void ResetLazyBuilder()
 	{
 		_Modules = new SevModuleCollection<SevModule>();
@@ -479,6 +493,9 @@ public abstract class SevModuleSet : SevModule, ISevModuleSet, ISevFrameBase, IP
 				}
 			}
 			Modules = sevModuleCollection;
+			// 原厂客户端在集合建好后由子模块状态聚合出流程就绪（RecordToUnReady 的尾部逻辑）。
+			// 懒加载建投影时没有“子模块状态变化”事件，需显式算一次，否则状态栏停在「等待添加模块」。
+			RefreshReadyState();
 		}
 		catch (SevCoreException ex2)
 		{

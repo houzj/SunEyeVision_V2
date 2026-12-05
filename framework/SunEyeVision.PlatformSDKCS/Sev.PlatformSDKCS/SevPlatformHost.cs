@@ -84,6 +84,13 @@ internal static class SevPlatformHost
 	private static SevPlatformClient _client;
 
 	/// <summary>
+	/// 资源占用采集（原厂服务端插件 <c>PlugMonitorResource.dll</c> 的承接者）。
+	/// 只有“服务端角色”的进程启动它——模式 0 本地引擎与模式 1 自起服务端；
+	/// 模式 2 由远端服务端产生并推送，本进程只接收。
+	/// </summary>
+	private static SevPlatformResourceMonitor _resourceMonitor;
+
+	/// <summary>
 	/// 服务端登记的客户端会话：键为客户端地址（原厂以地址识别会话，
 	/// <c>02140_18061bb30</c> 的 <c>Client [%s] heartbeat info is exist, need clear resource</c>）。
 	/// </summary>
@@ -214,6 +221,7 @@ internal static class SevPlatformHost
 				}
 				handle = _handle;
 			}
+			EnsureResourceMonitorStarted();
 			ReportDongleInfo();
 			return Ok;
 		}
@@ -225,6 +233,7 @@ internal static class SevPlatformHost
 			}
 			handle = _handle;
 		}
+		EnsureResourceMonitorStarted();
 		// 原厂由服务端推送加密狗状态；本产品不启用授权校验，句柄创建后推一次「已授权、无限制」，
 		// 让界面（MainWindowData.DogState/StrDogState）拿到正常状态而不是 Error。
 		ReportDongleInfo();
@@ -597,8 +606,49 @@ internal static class SevPlatformHost
 		return bytes;
 	}
 
+	/// <summary>
+	/// 启动资源占用采集（原厂服务端插件 <c>PlugMonitorResource.dll</c> 的 <c>InitPluginInstance</c>：
+	/// <c>LoadCfgParam</c> 读间隔 → <c>StartMonitorThread</c> 起线程）。重复调用只起一份。
+	/// </summary>
+	private static void EnsureResourceMonitorStarted()
+	{
+		lock (SyncRoot)
+		{
+			if (_resourceMonitor == null)
+			{
+				_resourceMonitor = SevPlatformResourceMonitor.Start(PublishResourceUsage);
+			}
+		}
+	}
+
+	/// <summary>
+	/// 上报一次资源占用：本进程内走平台消息通道（infoType <c>0x308</c>），
+	/// 有远端会话时按原厂报文 <c>2011-内存-CPU-磁盘</c> 广播（原厂 <c>SendResourceUsage2PlugMgr</c>
+	/// 把该文本交给插件管理器再转发给客户端）。
+	/// </summary>
+	internal static void PublishResourceUsage(int memoryUsage, int cpuUsage, int diskFreeMegabytes)
+	{
+		ImvsSdkDefine.IMVS_RESOURCE_USAGE_INFO info = new ImvsSdkDefine.IMVS_RESOURCE_USAGE_INFO
+		{
+			nMemUsage = memoryUsage,
+			nCPUUsage = cpuUsage,
+			nHardSpace = diskFreeMegabytes,
+			nNetWorkUsage = 0,
+			nReserved = new uint[3]
+		};
+		RaisePlatformInfo(776u, ToStructBytes(info));
+		SevPlatformServer server = _server;
+		if (server != null)
+		{
+			server.Broadcast(2011u, memoryUsage, cpuUsage, diskFreeMegabytes);
+		}
+	}
+
 	internal static int DestroyHandle()
 	{
+		// 原厂 StopMonitorThead：先置退出标志并等采集线程结束，再回收其它句柄资源，
+		// 避免线程在回调里访问已经清空的登记表。
+		Interlocked.Exchange(ref _resourceMonitor, null)?.Dispose();
 		lock (SyncRoot)
 		{
 			if (_server != null)

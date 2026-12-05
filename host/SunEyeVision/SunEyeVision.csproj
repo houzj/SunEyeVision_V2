@@ -249,6 +249,17 @@
     </None>
   </ItemGroup>
   <ItemGroup>
+    <!--
+    服务端配置（原厂 Applications/Server/ServerConfiguration.ini）：
+    资源占用采集按原厂键 ResourceMonitorInterval 取采样间隔（默认 5 秒、最小 1）。
+    原厂该文件在服务端目录；本产品程序集在输出根，故部署到输出根。
+    -->
+    <None Include="ServerConfiguration.ini">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+    </None>
+  </ItemGroup>
+  <ItemGroup>
     <!-- 错误码文案（原厂 Applications/ErrorCode，key 形如 0xE0000001），ErrorCodeInfo 按 BaseDirectory 读取 -->
     <None Include="ErrorCode\*.xaml" Link="ErrorCode\%(Filename)%(Extension)">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>

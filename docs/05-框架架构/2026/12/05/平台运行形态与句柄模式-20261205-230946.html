@@ -653,6 +653,55 @@ GlobalSriptInfo / SaveImageGlobalParam</code> 与原厂一致；<code>Module</co
 本轮只做了代码与样本静态对照，未启动程序。</p>
 </div>
 
+<h2>C8 资源占用生产方：原厂插件 PlugMonitorResource 已完整取证并接管（2026-12-06）</h2>
+<table>
+<tr><th>项</th><th>原厂证据</th><th>本方落地</th></tr>
+<tr><td>插件身份</td><td><code>Applications/Server/PlugMonitorResource.dll</code>，267,776 B，
+sha256 <code>711a00d34f28492815661cc40459b79c9008385fc343db4467520ff1bf0be375</code>，1238 个函数</td>
+<td>—（不引用原厂二进制）</td></tr>
+<tr><td>启停链</td><td><code>InitPluginInstance</code>：取 <code>CMonitorResourceUsage</code> 单例 →
+<code>LoadCfgParam</code>（<code>0x180022910</code>）→ <code>StartMonitorThread</code>（<code>0x180021ec0</code>，
+<code>_beginthreadex</code>，线程体 <code>0x180021ea0</code> → <code>DoMonitorRes</code>）；
+<code>StopMonitorThead</code>（<code>0x180021fc0</code>）置 <code>+0x10=1</code> 后
+<code>WaitForSingleObject</code> 等线程退出</td>
+<td><code>SevPlatformResourceMonitor</code>：后台线程 + 退出标志 + <code>Join(2000)</code>；
+建句柄时启动（仅模式 0 / 模式 1 这类“服务端角色”），<code>DestroyHandle</code> 先停线程再回收</td></tr>
+<tr><td>配置</td><td><code>0x180002e40</code> 取服务端配置目录并拼 <code>ServerConfiguration.ini</code>；
+<code>LoadCfgParam</code> 读键 <code>ResourceMonitorInterval</code>（长度 0x17）→ <code>atoi</code>，
+<code>&lt; 1</code> 夹到 1；键取不到时日志
+<code>Get config param[%s] from file fail, use default value.</code> 并置默认 <b>5</b>；
+随后日志 <code>Now resource monitor interval[%d]</code></td>
+<td>同文件同名同键：宿主输出根部署 <code>ServerConfiguration.ini</code>（<code>ResourceMonitorInterval = 5</code>）；
+解析 <code>#</code> 注释 + <code>键 = 值</code>；缺键默认 5，值非整数按 <code>atoi</code> 得 0 再夹到 1</td></tr>
+<tr><td>采样节奏</td><td><code>DoMonitorRes</code>：每轮先 <b>20 × <code>Sleep(0x32)</code></b>（=1 秒，期间检查退出标志），
+采一次三项；累计到间隔秒数后调 <code>SendResourceUsage2PlugMgr</code> 并清零计数</td>
+<td>同：50ms × 20 检查退出，逐秒采样，满间隔秒数上报一次</td></tr>
+<tr><td>报文</td><td><code>_snprintf(&amp;buf,0x7f,"%d-%d-%d-%d")</code>，调用点 <code>0x180022663</code>；
+四个实参：<code>r9d=0x7db</code>(=2011，<code>0x18002264d</code>)、栈 <code>+0x20</code>=<code>ESI</code>（内存，<code>0x180022649</code>）、
+栈 <code>+0x28</code>=<code>EBX</code>（CPU，<code>0x180022645</code>，同一寄存器在 <code>0x1800226eb</code> 日志里标为
+<code>CPU[%d]</code>）、栈 <code>+0x30</code>=<code>EDI</code>（磁盘，<code>0x180022641</code>，<code>0x1800226e7</code> 标为
+<code>DiskFreeMB[%d]</code>）。即载荷<b>只有三段</b>，第 4 段网络不存在</td>
+<td>广播宏 <code>2011</code> 载荷 <code>内存-CPU-磁盘</code>；本进程内同步走 infoType <code>776</code></td></tr>
+<tr><td>内存口径</td><td><code>GetOsMemoryUse</code>（<code>0x180025bc0</code>）：<code>GlobalMemoryStatusEx</code> →
+返回 <code>dwMemoryLoad</code>（使用<b>百分比</b>）</td><td>同：<code>GlobalMemoryStatusEx</code> + <code>dwMemoryLoad</code></td></tr>
+<tr><td>CPU 口径</td><td>内联 <code>CalcCpuUsageRate</code>：<code>GetSystemTimes</code> 前后帧求差，
+<code>total = ΔUser + ΔKernel</code>；非 Win10 用 <code>(ΔUser - ΔIdle + ΔKernel)*100/total</code>；
+Win10+ 用 <code>offset - ΔIdle*100/total</code>，<code>offset</code> 按空闲率 60/75/90/95 分档取 120/115/110/105/100；
+<code>&gt;100</code> 记 <code>CalcCpuUsageRate cpu [%u] &gt; 100</code> 并夹到 100；版本判据
+<code>SystemVersionMoreThanWin10</code>（<code>0x180022070</code>）= <code>major*100+minor &gt; 601</code></td>
+<td>同：保留两套公式与分档，版本判据一致，越界夹到 100（原厂为无符号比较，负数同样落到夹紧分支）</td></tr>
+<tr><td>磁盘口径</td><td><code>DiskOnThisProcessFreeBytes</code>（<code>0x180025ca0</code>）：
+<code>GetModuleFileNameW(NULL)</code> → 去文件名得目录 → <code>GetDiskFreeSpaceExW</code> 取可用字节 → <code>&gt;&gt; 0x14</code>（MB）</td>
+<td>同：<code>AppContext.BaseDirectory</code> 为目录，<code>GetDiskFreeSpaceExW</code> 可用字节 <code>&gt;&gt; 20</code></td></tr>
+</table>
+<div class="note">
+<p><b>由此关闭的缺口</b>：接收链（宏 2011 → infoType 776 → <code>OnResourceUsagePush</code> →
+<code>SevSolution.MemeryUsed/CPUUsed</code>）此前已通，但<b>无人产生值</b>，界面恒为 0；
+本批补上生产方后，本地模式与自起服务端模式都有真实数值，远端客户端通过 2011 推送获得。</p>
+<p><b>未验证</b>：只做了编译与部署核对（<code>ServerConfiguration.ini</code> 已随宿主输出）。采样间隔是否符合配置、
+面板数值是否随负载变化、模式 1 下 2011 广播是否到达客户端，均需实机运行确认，按用户要求测试后置。</p>
+</div>
+
 <h2>后续任务</h2>
 <table>
 <tr><th>编号</th><th>内容</th><th>依赖</th></tr>

@@ -496,6 +496,9 @@ public abstract class SevModuleSet : SevModule, ISevModuleSet, ISevFrameBase, IP
 			// 原厂客户端在集合建好后由子模块状态聚合出流程就绪（RecordToUnReady 的尾部逻辑）。
 			// 懒加载建投影时没有“子模块状态变化”事件，需显式算一次，否则状态栏停在「等待添加模块」。
 			RefreshReadyState();
+			// 投影构建会经过参数写入（SevSolution.MarkModified），但这不是用户编辑；
+			// 不清会让从引导页打开方案时误弹「是否保存已有方案?」。
+			SevSolution.ClearModified();
 		}
 		catch (SevCoreException ex2)
 		{

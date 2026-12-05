@@ -2,6 +2,7 @@ using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Diagnostics;
+using System.Globalization;
 using System.IO;
 using System.Net.Sockets;
 using System.Runtime.InteropServices;
@@ -176,6 +177,7 @@ internal static class SevPlatformHost
 						LogHelper.Error($"平台服务端注册失败，返回码 {registerCode}。");
 						return registerCode != 0 ? registerCode : ImvsSdkDefine.IMVS_EC_NOT_SUPPORT;
 					}
+					_client.PlatformOutput += OnPlatformOutput;
 				}
 				if (_handle == IntPtr.Zero)
 				{
@@ -306,6 +308,84 @@ internal static class SevPlatformHost
 		byte[] bytes = Encoding.UTF8.GetBytes(value);
 		Array.Copy(bytes, buffer, Math.Min(bytes.Length, size));
 		return buffer;
+	}
+
+	/// <summary>
+	/// 服务端推送的服务端事件宏（原厂 <c>ParsePubBuf</c> 的 2000–2050 与 5000）。
+	/// 本产品先把客户端等结果的关键路径接通：2003 工作状态 → <c>infoType 14</c>
+	/// （<c>CSevObjectBase.delegateOutputCallBackFunc</c> case 14 = <c>IMVS_MODULE_WORK_STAUS</c>）。
+	/// 其余宏暂未解码字段，按未处理登记并记日志，不伪造内容。
+	/// </summary>
+	private static void OnPlatformOutput(uint macro, string payload)
+	{
+		switch (macro)
+		{
+			case 2003u:
+				RaiseWorkStatusFromPush(payload);
+				break;
+			default:
+				LogUnhandledPushMacro(macro);
+				break;
+		}
+	}
+
+	/// <summary>已记过日志的未处理推送宏，避免连续执行时刷屏。</summary>
+	private static readonly ConcurrentDictionary<uint, bool> UnhandledPushMacros = new ConcurrentDictionary<uint, bool>();
+
+	private static void LogUnhandledPushMacro(uint macro)
+	{
+		if (UnhandledPushMacros.TryAdd(macro, true))
+		{
+			LogHelper.Error($"平台推送宏 {macro} 尚未接入（字段布局未解码），本条及后续同类推送已丢弃。");
+		}
+	}
+
+	/// <summary>
+	/// 按原厂 <c>ParseWorkStateInfo</c> 的 <c>"%u-%u-%f"</c> 还原工作状态并走平台消息通道。
+	/// 原厂解析器只填这三段，结构体其余字段保持 0，这里照此还原。
+	/// </summary>
+	private static void RaiseWorkStatusFromPush(string payload)
+	{
+		string[] fields = SevPlatformFrameCodec.SplitFields(payload, '-');
+		if (fields.Length < 2)
+		{
+			LogHelper.Error($"工作状态推送字段不足（需要 2 项，实际 {fields.Length} 项）：{payload}");
+			return;
+		}
+		if (!uint.TryParse(fields[0], NumberStyles.Integer, CultureInfo.InvariantCulture, out uint workStatus)
+			|| !uint.TryParse(fields[1], NumberStyles.Integer, CultureInfo.InvariantCulture, out uint processId))
+		{
+			LogHelper.Error($"工作状态推送字段非法：{payload}");
+			return;
+		}
+		// 第三段（流程耗时）在原厂解析中可缺省，缺省时 nIsTimeValid=0。
+		float processTime = 0f;
+		bool hasTime = fields.Length >= 3
+			&& float.TryParse(fields[2], NumberStyles.Float, CultureInfo.InvariantCulture, out processTime);
+		ImvsSdkDefine.IMVS_MODULE_WORK_STAUS status = new ImvsSdkDefine.IMVS_MODULE_WORK_STAUS
+		{
+			nWorkStatus = workStatus,
+			nProcessID = processId,
+			nIsTimeValid = hasTime ? 1u : 0u,
+			fProcessTime = hasTime ? processTime : 0f,
+			nExecuteCount = 0u,
+			strReCommand = new byte[16],
+			nIsExecuteNormal = 0u,
+			nReserved = new uint[3]
+		};
+		int size = Marshal.SizeOf(typeof(ImvsSdkDefine.IMVS_MODULE_WORK_STAUS));
+		byte[] bytes = new byte[size];
+		IntPtr buffer = Marshal.AllocHGlobal(size);
+		try
+		{
+			Marshal.StructureToPtr(status, buffer, false);
+			Marshal.Copy(buffer, bytes, 0, size);
+		}
+		finally
+		{
+			Marshal.FreeHGlobal(buffer);
+		}
+		RaisePlatformInfo(14u, bytes);
 	}
 
 	internal static int DestroyHandle()
@@ -2152,6 +2232,12 @@ internal static class SevPlatformHost
 			nReserved = new uint[3]
 		};
 		CSevObjectBase.RaiseWorkStatus(status);
+		// 原厂由服务端在同一时刻向订阅客户端推送工作状态宏 2003
+		// （CServerManager::ParseWorkStateInfo 按 "%u-%u-%f" 解析：
+		// 工作状态、流程 ID、流程耗时；<c>06061_1806c2eb0</c>）。
+		// 模式 0 没有监听（_server 为 null）时无事可做；模式 1 时广播给远端客户端。
+		SevPlatformServer server = _server;
+		server?.Broadcast(2003u, status.nWorkStatus, status.nProcessID, status.fProcessTime);
 	}
 
 	/// <summary>
@@ -2288,6 +2374,22 @@ internal static class SevPlatformHost
 	/// <summary>方案级单次执行（原厂 IMVS_ExecuteOnce：覆盖全部流程，逐个同步执行）。</summary>
 	internal static int ExecuteAllProcedures()
 	{
+		SevPlatformClient remote;
+		lock (SyncRoot)
+		{
+			remote = _client;
+		}
+		if (remote != null)
+		{
+			// 模式 2：引擎在服务端进程内，执行必须投到对端。
+			// 原厂 SM_ExecuteOnce 就是发 "1003"（无字段）由服务端执行全部流程。
+			string body = remote.Request(SevPlatformClient.CommandExecuteOnce, null);
+			if (SevPlatformFrameCodec.TryParseError(body, out int remoteCode))
+			{
+				return remoteCode;
+			}
+			return body != null && body.StartsWith("OK", StringComparison.Ordinal) ? Ok : Fail(ParamNotExist);
+		}
 		ISevPlatformHostBackend backend = SevPlatformHostBackend.Engine;
 		uint[] ids = backend.GetProcedureIds();
 		if (ids == null)

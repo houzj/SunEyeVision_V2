@@ -4,6 +4,8 @@ using System.Net;
 using System.Net.Sockets;
 using System.Text;
 using System.Threading;
+using System.Threading.Tasks;
+using SunEyeVision.Log;
 
 namespace SunEyeVision.PlatformSDKCS;
 
@@ -17,7 +19,12 @@ namespace SunEyeVision.PlatformSDKCS;
 /// 错误应答是 <c>"Err*&lt;码&gt;"</c>、成功应答以 <c>"OK"</c> 起头
 /// （<c>02140_18061bb30</c> 的 <c>"Err*%d"</c> 与 <c>"OK"</c> 常量）。
 ///
-/// 请求-应答同步：原厂 SDK 入口是同步语义，这里按同一顺序「发一帧、读一帧」。
+/// 原厂把服务端事件放在独立 PUB/SUB socket 上（<c>scommunication</c> 的 HkrmqPub/Sub 两套类，
+/// <c>CServerManager::InitServerLib</c> 注册消息 / 模块数据 / 运行结果三个回调，
+/// <c>05778_180661f10</c>），订阅回调签名是 <c>(buf, len, userData)</c>（<c>06034_1806bd6c0</c>
+/// <c>ServerMsgCallbackFuncSub</c>）。本产品用长度前缀替代 nanomsg，一条连接即可承载两类帧，
+/// 因此按宏号区间分流：请求命令码 1000–1999，推送宏 2000 起（<c>ParsePubBuf</c> 的
+/// <c>0x7d0</c>–<c>0x805</c> 与 5000 全部 ≥ 2000）。应答仍然与请求一一对应。
 /// </summary>
 internal sealed class SevPlatformClient : IDisposable
 {
@@ -34,6 +41,12 @@ internal sealed class SevPlatformClient : IDisposable
 	/// </summary>
 	internal const uint CommandExecuteOnce = 1003u;
 
+	/// <summary>
+	/// 推送宏的下界。原厂请求命令码是 <c>0x3e9</c>–<c>0x48f</c>（1001–1167），
+	/// 推送宏是 <c>0x7d0</c>（2000）起，两者区间不重叠，可据此在同一连接上分流。
+	/// </summary>
+	internal const uint PushMacroThreshold = 2000u;
+
 	private readonly TcpClient client;
 
 	private readonly NetworkStream stream;
@@ -42,15 +55,26 @@ internal sealed class SevPlatformClient : IDisposable
 
 	private readonly CancellationTokenSource shutdown = new CancellationTokenSource();
 
+	/// <summary>当前等待应答的请求。请求按 <see cref="requestGate"/> 串行，因此最多一个。</summary>
+	private TaskCompletionSource<string> pendingRequest;
+
 	private bool disposed;
 
 	/// <summary>注册时使用的客户端地址；注销与重复注册清理都按它定位（原厂以地址为会话键）。</summary>
 	internal string RegisteredAddress { get; private set; } = string.Empty;
 
+	/// <summary>
+	/// 服务端推送事件：宏号 + 载荷（已去宏号段）。
+	/// 对应原厂 <c>ServerMsgCallbackFuncSub(buf, len, userData)</c>；
+	/// 在独立读线程上触发，订阅方不要在此阻塞。
+	/// </summary>
+	internal event Action<uint, string> PlatformOutput;
+
 	private SevPlatformClient(TcpClient client)
 	{
 		this.client = client;
 		stream = client.GetStream();
+		_ = Task.Run(ReadLoopAsync);
 	}
 
 	internal static SevPlatformClient Connect(string host, int port, int timeoutMilliseconds)
@@ -90,20 +114,30 @@ internal sealed class SevPlatformClient : IDisposable
 			{
 				throw new ObjectDisposedException(nameof(SevPlatformClient));
 			}
-			string request = SevPlatformFrameCodec.Compose(command, payload);
-			byte[] frame = SevPlatformFrameCodec.Encode(request);
-			stream.Write(frame, 0, frame.Length);
-			stream.Flush();
-			string response = SevPlatformFrameCodec.ReadAsync(stream, shutdown.Token).GetAwaiter().GetResult();
-			if (response == null)
+			TaskCompletionSource<string> pending = new TaskCompletionSource<string>(TaskCreationOptions.RunContinuationsAsynchronously);
+			Volatile.Write(ref pendingRequest, pending);
+			try
 			{
-				throw new IOException("服务端在应答前关闭了连接。");
+				string request = SevPlatformFrameCodec.Compose(command, payload);
+				byte[] frame = SevPlatformFrameCodec.Encode(request);
+				stream.Write(frame, 0, frame.Length);
+				stream.Flush();
 			}
-			if (!SevPlatformFrameCodec.TryParse(response, out uint _, out string body))
+			catch
 			{
-				throw new InvalidDataException($"应答报文无法解析：{response}");
+				// 写失败：撤掉刚登记的等待项，避免下一个应答错配到它身上。
+				Interlocked.CompareExchange(ref pendingRequest, null, pending);
+				throw;
 			}
-			return body;
+			try
+			{
+				return pending.Task.GetAwaiter().GetResult();
+			}
+			catch
+			{
+				Interlocked.CompareExchange(ref pendingRequest, null, pending);
+				throw;
+			}
 		}
 	}
 
@@ -134,6 +168,70 @@ internal sealed class SevPlatformClient : IDisposable
 			return false;
 		}
 		return body != null && body.StartsWith("OK", StringComparison.Ordinal);
+	}
+
+	/// <summary>
+	/// 独立读循环：应答交给等待项，推送交给订阅者。
+	/// 连接断开时把未完成的请求置为失败，而不是让调用方无限等待。
+	/// </summary>
+	private async Task ReadLoopAsync()
+	{
+		try
+		{
+			while (!shutdown.IsCancellationRequested)
+			{
+				string frame = await SevPlatformFrameCodec.ReadAsync(stream, shutdown.Token).ConfigureAwait(false);
+				if (frame == null)
+				{
+					break;
+				}
+				if (!SevPlatformFrameCodec.TryParse(frame, out uint macro, out string body))
+				{
+					LogHelper.Error($"平台报文无法解析，已丢弃：{frame}");
+					continue;
+				}
+				if (macro >= PushMacroThreshold)
+				{
+					RaisePlatformOutput(macro, body);
+					continue;
+				}
+				TaskCompletionSource<string> pending = Interlocked.Exchange(ref pendingRequest, null);
+				pending?.TrySetResult(body);
+			}
+		}
+		catch (OperationCanceledException)
+		{
+		}
+		catch (IOException ex)
+		{
+			if (!shutdown.IsCancellationRequested)
+			{
+				LogHelper.Error($"平台连接读失败：{ex.Message}");
+			}
+		}
+		finally
+		{
+			TaskCompletionSource<string> pending = Interlocked.Exchange(ref pendingRequest, null);
+			pending?.TrySetException(new IOException("服务端在应答前关闭了连接。"));
+		}
+	}
+
+	private void RaisePlatformOutput(uint macro, string body)
+	{
+		Action<uint, string> handlers = PlatformOutput;
+		if (handlers == null)
+		{
+			return;
+		}
+		try
+		{
+			handlers(macro, body);
+		}
+		catch (Exception ex)
+		{
+			// 订阅方异常不能拖垮读循环，否则后续推送与应答全部停摆。
+			LogHelper.Error($"平台推送处理抛出异常（宏 {macro}）：{ex.Message}");
+		}
 	}
 
 	public void Dispose()

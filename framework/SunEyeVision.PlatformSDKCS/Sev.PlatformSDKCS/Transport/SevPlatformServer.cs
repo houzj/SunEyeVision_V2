@@ -1,10 +1,12 @@
 using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
+using System.IO;
 using System.Net;
 using System.Net.Sockets;
 using System.Threading;
 using System.Threading.Tasks;
+using SunEyeVision.Log;
 
 namespace SunEyeVision.PlatformSDKCS;
 
@@ -25,7 +27,7 @@ internal sealed class SevPlatformServer : IDisposable
 
 	private readonly CancellationTokenSource shutdown = new CancellationTokenSource();
 
-	private readonly ConcurrentDictionary<int, Task> sessions = new ConcurrentDictionary<int, Task>();
+	private readonly ConcurrentDictionary<int, SevPlatformSession> sessions = new ConcurrentDictionary<int, SevPlatformSession>();
 
 	private readonly SevPlatformCommandHandler handler;
 
@@ -37,6 +39,22 @@ internal sealed class SevPlatformServer : IDisposable
 	{
 		this.listener = listener;
 		this.handler = handler;
+	}
+
+	/// <summary>
+	/// 一条已连接的会话。应答与推送都写同一条连接，因此写入必须串行，
+	/// 否则两条帧的字节会交错（原厂由消息库保证单帧原子，这里用写锁给出同一保证）。
+	/// </summary>
+	private sealed class SevPlatformSession
+	{
+		internal SevPlatformSession(NetworkStream stream)
+		{
+			Stream = stream;
+		}
+
+		internal NetworkStream Stream { get; }
+
+		internal SemaphoreSlim WriteGate { get; } = new SemaphoreSlim(1, 1);
 	}
 
 	/// <summary>实际监听端口（原厂 <c>GetTcpFreePort</c> 的返回值语义）。</summary>
@@ -90,19 +108,24 @@ internal sealed class SevPlatformServer : IDisposable
 					throw;
 				}
 				int id = Interlocked.Increment(ref sessionSeed);
-				sessions[id] = ServeAsync(id, client);
+				SevPlatformSession session = new SevPlatformSession(client.GetStream())
+				{
+					// NetworkStream 在 TcpClient 释放时一并失效，这里只持有流。
+				};
+				sessions[id] = session;
+				_ = ServeAsync(id, client, session);
 			}
 		});
 	}
 
-	private async Task ServeAsync(int id, TcpClient client)
+	private async Task ServeAsync(int id, TcpClient client, SevPlatformSession session)
 	{
 		try
 		{
 			using (client)
 			{
 				client.NoDelay = true;
-				NetworkStream stream = client.GetStream();
+				NetworkStream stream = session.Stream;
 				while (!shutdown.IsCancellationRequested)
 				{
 					string request = await SevPlatformFrameCodec.ReadAsync(stream, shutdown.Token).ConfigureAwait(false);
@@ -114,15 +137,18 @@ internal sealed class SevPlatformServer : IDisposable
 					{
 						// 原厂对无法解析的报文返回 0xE0000109（ParsePubBuf 协议错），
 						// 应答文本按原厂 "Err*%d" 形态。
-						await WriteAsync(stream, SevPlatformFrameCodec.ComposeError(unchecked((int)0xE0000109))).ConfigureAwait(false);
+						await WriteAsync(session, SevPlatformFrameCodec.ComposeError(unchecked((int)0xE0000109))).ConfigureAwait(false);
 						continue;
 					}
 					string response = handler(command, payload);
-					await WriteAsync(stream, SevPlatformFrameCodec.Compose(command, response)).ConfigureAwait(false);
+					await WriteAsync(session, SevPlatformFrameCodec.Compose(command, response)).ConfigureAwait(false);
 				}
 			}
 		}
 		catch (OperationCanceledException)
+		{
+		}
+		catch (ObjectDisposedException)
 		{
 		}
 		finally
@@ -131,10 +157,50 @@ internal sealed class SevPlatformServer : IDisposable
 		}
 	}
 
-	private async Task WriteAsync(NetworkStream stream, string text)
+	private async Task WriteAsync(SevPlatformSession session, string text)
 	{
 		byte[] frame = SevPlatformFrameCodec.Encode(text);
-		await stream.WriteAsync(frame, shutdown.Token).ConfigureAwait(false);
+		await session.WriteGate.WaitAsync(shutdown.Token).ConfigureAwait(false);
+		try
+		{
+			await session.Stream.WriteAsync(frame, shutdown.Token).ConfigureAwait(false);
+		}
+		finally
+		{
+			session.WriteGate.Release();
+		}
+	}
+
+	/// <summary>
+	/// 向所有已连接会话推送一条服务端事件。原厂是 PUB socket 广播
+	/// （<c>SM_SP_ServerSetMsgCallback</c> / 模块数据 / 运行结果三个回调，
+	/// <c>05778_180661f10</c>），报文体同样是 <c>"&lt;宏号&gt;-&lt;字段&gt;..."</c>。
+	///
+	/// 单条推送写失败只丢弃该会话（对端已断或正在断开），不影响其他会话与应答通道。
+	/// </summary>
+	internal void Broadcast(uint macro, params object[] fields)
+	{
+		string payload = fields == null || fields.Length == 0
+			? null
+			: string.Join("-", Array.ConvertAll(fields, field => Convert.ToString(field, System.Globalization.CultureInfo.InvariantCulture)));
+		string text = SevPlatformFrameCodec.Compose(macro, payload);
+		foreach (KeyValuePair<int, SevPlatformSession> pair in sessions)
+		{
+			SevPlatformSession session = pair.Value;
+			_ = WritePushAsync(session, text);
+		}
+	}
+
+	private async Task WritePushAsync(SevPlatformSession session, string text)
+	{
+		try
+		{
+			await WriteAsync(session, text).ConfigureAwait(false);
+		}
+		catch (Exception ex) when (ex is IOException || ex is ObjectDisposedException || ex is OperationCanceledException || ex is SocketException)
+		{
+			LogHelper.Error($"平台推送写会话失败，丢弃该会话：{ex.Message}");
+		}
 	}
 
 	/// <summary>要求所有会话在当前请求处理完后退出。</summary>
@@ -155,14 +221,12 @@ internal sealed class SevPlatformServer : IDisposable
 		}
 		disposed = true;
 		Stop();
-		foreach (KeyValuePair<int, Task> session in sessions)
+		// 会话任务在 shutdown.Cancel 后自行退出并移除自己；这里只等正在写的帧落盘。
+		foreach (KeyValuePair<int, SevPlatformSession> pair in sessions)
 		{
-			try
+			if (pair.Value.WriteGate.Wait(TimeSpan.FromSeconds(1)))
 			{
-				session.Value.Wait(TimeSpan.FromSeconds(1));
-			}
-			catch (AggregateException)
-			{
+				pair.Value.WriteGate.Release();
 			}
 		}
 		shutdown.Dispose();

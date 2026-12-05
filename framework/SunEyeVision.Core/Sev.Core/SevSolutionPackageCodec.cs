@@ -20,6 +20,9 @@ namespace SunEyeVision.Core;
 /// <c>5</c> 为 UTF-16 名字 + <c>&lt;ParamRoot&gt;</c> XML；<c>7</c> 为 ASCII 名字 + 定长槽位表。</item>
 /// <item><c>SolutionFile/UiParamData/_{模块ID}+{类型}+{模块名}</c>：界面状态。</item>
 /// <item><c>SolutionFile/GlobalScript_0</c>、<c>SolutionFile/ModuleAttachments/*</c>：脚本与附件。</item>
+/// <item><c>SolutionFile/ModuleBindings</c>：参数绑定表。<b>本方暂用条目承载</b>，原厂把绑定写在
+/// <c>MoudleFrame</c> 模块块的键值段里（键 <c>GlobalVarBinding</c>／<c>ModuleParamBinding</c>），
+/// 其值内部布局尚未取证完，取证后再迁过去。</item>
 /// </list>
 ///
 /// 本类只负责物理读写；内存模型仍用 <c>SevSolutionFileStore</c> 的 <c>SolutionFile</c>。
@@ -36,6 +39,12 @@ public static class SevSolutionPackageCodec
 	internal const string UiParamPrefix = Root + "/UiParamData/";
 
 	internal const string ScriptEntry = Root + "/GlobalScript_0";
+
+	/// <summary>参数绑定表条目。原厂无此条目（绑定在 MoudleFrame 的键值段），此为过渡承载。</summary>
+	internal const string BindingsEntry = Root + "/ModuleBindings";
+
+	/// <summary>绑定表条目内的格式标记，随格式变更递增，读到未知标记直接报错。</summary>
+	internal const string BindingsHeader = "SunEyeVision.Bindings.1";
 
 	internal const string AttachmentPrefix = Root + "/ModuleAttachments/";
 
@@ -493,6 +502,14 @@ public static class SevSolutionPackageCodec
 			WriteEntry(archive, ScriptEntry, stream => stream.Write(scriptBytes, 0, scriptBytes.Length));
 			written.Add(ScriptEntry);
 		}
+		// 参数绑定表：模块参数 ← 全局变量／模块输出的绑定关系。原厂由服务端序列化进模块键值段，
+		// 本方暂以独立条目承载（见类注释）；没有绑定时不写条目。
+		if (file.ParamBindings != null && file.ParamBindings.Count > 0)
+		{
+			byte[] bindingsBytes = BuildBindingsData(file.ParamBindings);
+			WriteEntry(archive, BindingsEntry, stream => stream.Write(bindingsBytes, 0, bindingsBytes.Length));
+			written.Add(BindingsEntry);
+		}
 
 		foreach (SevSolutionFileStore.ModuleNode module in AllNodes(file.Procedures))
 		{
@@ -928,6 +945,65 @@ public static class SevSolutionPackageCodec
 		return Encoding.UTF8.GetBytes(builder.ToString());
 	}
 
+	/// <summary>
+	/// 绑定表序列化：首行是格式标记，其后每行
+	/// <c>{0|1 全局变量}\t{模块ID}\t{参数名}\t{绑定值 base64}</c>。
+	/// 参数名是模块侧标识符、模块 ID 是数字，字段不会被 Tab 打断。
+	/// </summary>
+	private static byte[] BuildBindingsData(IEnumerable<SevSolutionFileStore.ParamBindingNode> bindings)
+	{
+		StringBuilder builder = new StringBuilder();
+		builder.Append(BindingsHeader).Append('\n');
+		foreach (SevSolutionFileStore.ParamBindingNode node in bindings)
+		{
+			builder.Append(node.GlobalVar ? '1' : '0').Append('\t')
+				.Append(node.ModuleId.ToString(CultureInfo.InvariantCulture)).Append('\t')
+				.Append(node.ParamName ?? string.Empty).Append('\t')
+				.Append(node.Data ?? string.Empty).Append('\n');
+		}
+		return Encoding.UTF8.GetBytes(builder.ToString());
+	}
+
+	private static List<SevSolutionFileStore.ParamBindingNode> ParseBindingsData(string text, string path)
+	{
+		List<SevSolutionFileStore.ParamBindingNode> nodes = new List<SevSolutionFileStore.ParamBindingNode>();
+		if (string.IsNullOrWhiteSpace(text))
+		{
+			return nodes;
+		}
+		string[] lines = text.Replace("\r\n", "\n").Split('\n');
+		if (lines.Length == 0 || !string.Equals(lines[0], BindingsHeader, StringComparison.Ordinal))
+		{
+			throw new InvalidDataException(
+				"绑定表格式不匹配（期望首行 " + BindingsHeader + "）：" + path);
+		}
+		for (int i = 1; i < lines.Length; i++)
+		{
+			string line = lines[i];
+			if (line.Length == 0)
+			{
+				continue;
+			}
+			string[] parts = line.Split('\t');
+			if (parts.Length != 4)
+			{
+				throw new InvalidDataException("绑定表第 " + (i + 1) + " 行字段数不是 4：" + path);
+			}
+			if (!uint.TryParse(parts[1], NumberStyles.Integer, CultureInfo.InvariantCulture, out uint moduleId))
+			{
+				throw new InvalidDataException("绑定表第 " + (i + 1) + " 行模块 ID 非法：" + parts[1]);
+			}
+			nodes.Add(new SevSolutionFileStore.ParamBindingNode
+			{
+				GlobalVar = parts[0] == "1",
+				ModuleId = moduleId,
+				ParamName = parts[2],
+				Data = parts[3].Length == 0 ? null : parts[3]
+			});
+		}
+		return nodes;
+	}
+
 	#endregion
 
 	#region 读
@@ -967,6 +1043,15 @@ public static class SevSolutionPackageCodec
 			// 缓存原始字节：保存时原样写回、只改参数值，保证除改动外与原厂逐字节一致。
 			file.ModuleFrameTemplate = frameBytes;
 			ApplyModuleFrame(file, frameBytes);
+		}
+
+		// 参数绑定表（本方条目；原厂文件没有这一条，读不到即为空表）。
+		ZipArchiveEntry bindingsEntry = FindEntry(archive, BindingsEntry);
+		if (bindingsEntry != null)
+		{
+			using Stream stream = bindingsEntry.Open();
+			using StreamReader reader = new StreamReader(stream, Encoding.UTF8);
+			file.ParamBindings = ParseBindingsData(reader.ReadToEnd(), path);
 		}
 
 		// 界面参数：按条目名回填到对应模块（名字规则 _{ID}+{类型}+{模块名}）。

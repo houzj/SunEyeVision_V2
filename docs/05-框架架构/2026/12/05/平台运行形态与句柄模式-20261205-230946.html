@@ -747,14 +747,19 @@ RTTI COL <code>0x24e2e8</code> → <code>.?AVCLoopNode@@</code>；表内两个�
 头 <code>u32 所需字节数</code> + <code>u32 模块数</code>，每模块 <code>u32 模块Id</code> + <code>u32 绑定数</code>，
 每绑定 404 字节 = 名字 128 + 4 + 4 + 268 字节描述）只到这一层，268 字节描述的对象字段布局未解。</p>
 <div class="note">
-<p><b>本轮修掉的真实缺陷</b>：解析侧原来按 1284 步长硬扫到块尾，把键值段整段当参数读进模型；
+<p><b>本轮修掉的两处</b>：① 解析侧原来按 1284 步长硬扫到块尾，把键值段整段当参数读进模型；
 保存时再把这些「参数值」（二进制载荷）按 UTF-8 文本回写，等于把原厂的自定义数据（含绑定）改坏。
 现在解析按块头计数只读 N 个槽，追加参数时同步更新块头两个 DWORD（<code>SevSolutionPackageCodec.ApplyModuleFrame</code>／
-<code>PatchModuleFrame</code>），原厂键值段不再被误读或改写。</p>
-<p><b>仍未修</b>：绑定表本身还没有物理载体。本方 <code>ParamBindings</code>（<code>SevCorePlatformBackend.cs:1290/1349</code>）
-保存时收集进 <code>SolutionFile.ParamBindings</code>（<code>SevSolutionFileStore.cs:244</code>），但
-<code>SevSolutionPackageCodec</code> 从不写它，读取侧还原的是空表 —— 保存重开仍然丢绑定。
-要落地必须先把上面「268 字节描述」的字段布局定死，否则写出的块原厂读不对、本方也读不回。</p>
+<code>PatchModuleFrame</code>），原厂键值段不再被误读或改写。② 绑定表有了物理载体，保存重开不再丢绑定：
+<code>SolutionFile/ModuleBindings</code> 条目（首行 <code>SunEyeVision.Bindings.1</code>，
+其后每行 <code>全局变量标志\t模块ID\t参数名\t绑定值 base64</code>），写入/解析在
+<code>SevSolutionPackageCodec.BuildBindingsData</code>／<code>ParseBindingsData</code>。</p>
+<p><b>该载体是过渡形态</b>：原厂的绑定不在这类条目里，而是模块块的键值段；
+本条目的存在只是先把用户数据保住，等「268 字节描述」布局取证完，再改写到键 <code>GlobalVarBinding</code>／
+<code>ModuleParamBinding</code> 下并删除该条目（格式标记已带版本号，便于一次性迁移）。
+原厂文件本身没有这个条目，读出为空表，不影响打开原厂方案。</p>
+<p><b>运行期未验证</b>：绑定→保存→重开这条链本轮只做了构建验证（<code>SunEyeVision.Core</code> 与宿主 Release 0 错误），
+没有跑真实界面往返。按当前安排，运行期验证统一后置。</p>
 </div>
 
 

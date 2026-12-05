@@ -199,14 +199,24 @@ public class ImageSourceModule : SevModule, IImageSourceNode
 		// 否则「自动切换/运行全部」会退化成只用 CurrentImagePath（可能指向已失效的旧文件）。
 		RestoreSelectedImagesFromParams();
 
-		// 取图路径：有勾选集合且 AutoPlay 打开时按执行次数轮换（原件 SelectExecutePic/GetAllExecutePic 语义），
+		// 取图路径：AutoPlay 打开时按「当前图之后的那一张」推进（原件 SelectExecutePic/GetAllExecutePic 语义），
 		// 否则用当前选中图（CurrentImagePath）。
+		//
+		// 关键约定在界面侧：ImageListPanelBase.lst_SelectionChanged 点缩略图时，
+		// AutoPlay=True 会把 CurrentImagePath 写成「点击项的前一张」
+		// （decompiled/WpfControls/VMControls.WPF/ImageListPanelBase.cs:1314-1336：
+		//  flag ? list[num-1] : list[num]），随后直接 Run。
+		// 也就是说「执行时前进一张」这件事由模块承担，点击项 = 前进后的那张。
+		// 这里若按执行次数取模，就会与界面写入的前一张错位，表现为点任意缩略图都跳到别的图。
 		string path = Params["CurrentImagePath"];
 		LogHelper.Info($"图像源执行: SourceType={sourceType}, CurrentImagePath='{path}', AutoPlay={Params["AutoPlay"]}, 勾选数={selectedImages.Count}, 执行次数={ExecuteCount}");
 		if (selectedImages.Count > 0 && string.Equals(Params["AutoPlay"], "True", StringComparison.OrdinalIgnoreCase))
 		{
-			uint index = (ExecuteCount == 0 ? 0 : ExecuteCount - 1) % (uint)selectedImages.Count;
-			path = selectedImages[(int)index];
+			int current = selectedImages.IndexOf(path);
+			int next = current < 0 ? 0 : (current + 1) % selectedImages.Count;
+			path = selectedImages[next];
+			// 执行后把当前图推进到本轮实际执行的那张（原件由服务端回写同一语义，
+			// 界面按输出端口 CurImagePath 刷新缩略图选中项）。
 			Params["CurrentImagePath"] = path;
 		}
 		if (string.IsNullOrWhiteSpace(path))

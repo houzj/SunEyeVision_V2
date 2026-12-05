@@ -1317,10 +1317,33 @@ internal static class NativeMethods
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
 	public static int IMVS_ImportModuleData(IntPtr handle, ref ImvsSdkDefine.IMVS_IMPORT_MODULE_DATA_INPUT pstImportData)
 	{
-		// NA: 原厂 nDataType=1 交付的是模板/模型文件路径，由各工具自己的 ImportModelData 消费
-		// （证据：docs/07-工具逆向/decompiled/Managed/FastFeatureMatch/IMVSFastFeatureMatchModuCs/IMVSFastFeatureMatchModuTool.cs:204-241）；
-		// 本产品工具没有模型文件导入链（SevModule.ImportModel 无 override），平台侧无落点。
-		return SevPlatformHost.NotSupported;
+		// 原厂 nDataType=1 交付模板/模型文件路径，由各工具自己的 ImportModelData 消费；
+		// 框架侧只负责把数据块交给模块，格式解释在工具（未实现则返回不支持）。
+		ISevPlatformHostBackend backend = SevPlatformHostBackend.Engine;
+		if (backend == null)
+		{
+			return SevPlatformHost.Retryable;
+		}
+		int count = (int)Math.Min(pstImportData.nDataNum, 16u);
+		if (count <= 0)
+		{
+			return SevPlatformHost.ParamNotExist;
+		}
+		List<byte[]> items = new List<byte[]>(count);
+		for (int index = 0; index < count; index++)
+		{
+			ImvsSdkDefine.IMVS_PF_IMPORT_MODULE_DATA item = pstImportData.stImportModuData[index];
+			if (item.pData == IntPtr.Zero || item.nDataLen == 0u || item.nDataLen > int.MaxValue)
+			{
+				return SevPlatformHost.ParamNotExist;
+			}
+			byte[] buffer = new byte[item.nDataLen];
+			Marshal.Copy(item.pData, buffer, 0, (int)item.nDataLen);
+			items.Add(buffer);
+		}
+		return backend.TryImportModuleData(pstImportData.nModuleID, pstImportData.nDataType, items)
+			? SevPlatformHost.Ok
+			: SevPlatformHost.NotSupported;
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。

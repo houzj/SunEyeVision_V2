@@ -2426,6 +2426,27 @@ public sealed class SevCorePlatformBackend : ISevPlatformHostBackend
 	}
 
 	/// <summary>
+	/// 工具模型/模板导入（原厂 <c>IMVS_ImportModuleData</c>）。
+	/// 框架只负责按模块投递；格式解释与校验在工具的 ImportModelData，未实现即失败。
+	/// </summary>
+	public bool TryImportModuleData(uint moduleId, uint dataType, IList<byte[]> items)
+	{
+		SevModule module = FindModule(moduleId);
+		if (module == null || items == null || items.Count == 0)
+		{
+			return false;
+		}
+		foreach (byte[] item in items)
+		{
+			if (item == null || !module.ImportModelData(dataType, item))
+			{
+				return false;
+			}
+		}
+		return true;
+	}
+
+	/// <summary>
 	/// 对象数量上限。原厂按授权狗给出；本产品不接狗，取内核对象图容量：
 	/// 模块上限即 SevSolution.MaxModuleCount，流程上限与 SDK 流程列表容量一致（1000）。
 	/// </summary>

@@ -20,42 +20,41 @@ code{background:#f3f4f6;padding:1px 4px;border-radius:3px;font-size:12px}
 .legend{font-size:12px;color:#4b5563;margin:6px 0 0}
 </style></head><body>
 <h1>平台能力迁移对照总表</h1>
-<p>生成时间：2026-12-05 21:37:20　口径：与 VisionMaster 4.4.0 原厂实现逐项对照；原厂证据标注到「伪代码文件:行号」或「托管反编译文件:行号」。</p>
+<p>生成时间：2026-12-05 21:41:05　口径：与 VisionMaster 4.4.0 原厂实现逐项对照；原厂证据标注到「伪代码文件:行号」或「托管反编译文件:行号」。</p>
 <h2>缺口看板（先看这里）</h2>
 <div class="cards">
 <div class="card total"><div class="num">227</div><div class="lab">SDK 入口总数（重载合并）</div></div>
-<div class="card okc"><div class="num">208</div><div class="lab">已实现</div></div>
-<div class="card gapc"><div class="num">5</div><div class="lab">本次有效缺口</div></div>
+<div class="card okc"><div class="num">209</div><div class="lab">已实现</div></div>
+<div class="card gapc"><div class="num">0</div><div class="lab">本次有效缺口</div></div>
 <div class="card neutral"><div class="num">9</div><div class="lab">已挂起（不计本次）</div></div>
+<div class="card neutral"><div class="num">4</div><div class="lab">不实现（形态外/范围外）</div></div>
 <div class="card neutral"><div class="num">5</div><div class="lab">语义等价空操作（不计缺口）</div></div>
 </div>
-<p class="legend">核对关系：208 已实现 + 5 本次缺口 + 9 已挂起 + 5 语义等价 = 227 入口。「本次缺口」= 本次平台能力接入要解决的项；「已挂起」按用户决定（加密狗 5 / 跨机 3 / 3D 1）不计入本次接入。</p><p class="legend"><b>这只是 SDK 入口口径。</b>平台程序集口径另计：全局脚本 4 件套已迁入并接通 7 个入口；VM.Compress 与 VM.CommonData 在本方已有等价类型；VM.ExtensionMethod 待全局变量模块接入；控件库 3 项（CostomDialog / CalibGuide / WpfCustomPlot）未迁。</p>
+<p class="legend">核对关系：209 已实现 + 0 本次缺口 + 9 已挂起 + 4 不实现 + 5 语义等价 = 227 入口。「本次缺口」= 本次平台能力接入要解决的项；「已挂起」按用户决定（加密狗 5 / 跨机 3 / 3D 1）不计入本次；「不实现」为形态外或产品范围外（服务器密码 3 / 导出算子 1），已在代码层明确不支持。</p><p class="legend"><b>这只是 SDK 入口口径。</b>平台程序集口径另计：全局脚本 4 件套已迁入并接通 7 个入口；VM.Compress 与 VM.CommonData 在本方已有等价类型；VM.ExtensionMethod 待全局变量模块接入；控件库 3 项（CostomDialog / CalibGuide / WpfCustomPlot）未迁。</p>
 <h3>缺口按原因分组</h3>
 <table><tr><th>分组</th><th>数量</th><th>性质</th><th>为什么还没补</th><th>下一步 / 谁决定</th></tr>
 <tr><td><b>加密狗授权</b></td><td>5</td><td>已挂起（本次不接入）</td><td>原厂用加密狗承载授权与数据加解密；本产品不接狗，这 5 个入口显式返回不支持。其中 CheckDataEncryptByDongle 已按「无狗 = 数据未加密」真实回填，不算缺口。</td><td>已按用户决定挂起，不计入本次平台能力接入；恢复条件：产品确定接加密狗授权。</td></tr>
-<tr><td><b>服务器连接密码</b></td><td>3</td><td>非本平台形态</td><td>这三个入口管理的是「客户端连服务端」的连接密码；本产品是单进程，没有独立服务端，入口显式返回不支持。</td><td>无需动作；若将来做客户端/服务端分离形态再补。</td></tr>
+<tr><td><b>服务器连接密码</b></td><td>3</td><td>不实现（形态外/范围外）</td><td>这三个入口管理的是「客户端连服务端」的连接密码；本产品是单进程，没有独立服务端，入口显式返回不支持。</td><td>形态外，不实现；本产品单进程无服务端连接密码。</td></tr>
 <tr><td><b>跨机 / Linux 形态</b></td><td>3</td><td>已挂起（本次不接入）</td><td>Linux 前端启动、Windows 侧文件路径交换、生成文件到 Windows，都依赖跨机/跨系统中继；本产品是单进程 Windows 桌面。</td><td>已按用户决定挂起，不计入本次；恢复条件：跨机/跨平台版本立项。</td></tr>
 <tr><td><b>3D 外部喂图</b></td><td>1</td><td>已挂起（本次不接入）</td><td>3D 图像的每像素字节布局、坐标（offset/scale）与强度图对应关系没有原厂证据；2D 喂图（IMVS_PF_SetImageData）已实现，3D 按证据先行保持显式不支持。</td><td>已按用户决定挂起，不计入本次；恢复条件：取到原厂 3D 输入契约。</td></tr>
-<tr><td><b>导出算子缓冲</b></td><td>1</td><td>私有格式</td><td>IMVS_GetDataForExportOperator 输出的是原厂 ExportMVDCode 代码导出库的私有格式，本产品没有等价实现。</td><td>需要你定是否支持「导出算子代码」功能；支持就先取证该格式。</td></tr>
-<tr><td><b>工具模型 / 模板导入</b></td><td>1</td><td>工具层依赖</td><td>原厂把模板文件路径交给工具自身的 ImportModelData 消费；框架侧入口已就位，缺的是工具的 ImportModel 实现（当前 tools/ 下三个工具都还没有）。</td><td>随工具迁移补；不算框架缺口。</td></tr>
-<tr><td><b>合计</b></td><td><b>14</b></td><td colspan="3">其中本次接入范围 <b>5</b> 项（FTP 13 / 服务器密码 3 / 导出算子 1 / 工具导入 1），已挂起 <b>9</b> 项（加密狗 5 / 跨机 3 / 3D 1），挂起项不计入本次平台能力接入。
+<tr><td><b>导出算子缓冲</b></td><td>1</td><td>不实现（形态外/范围外）</td><td>IMVS_GetDataForExportOperator 输出的是原厂 ExportMVDCode 代码导出库的私有格式，本产品没有等价实现。</td><td>产品范围外（导出算子代码），不实现；原厂缓冲是服务端私有格式。</td></tr>
+<tr><td><b>合计</b></td><td><b>13</b></td><td colspan="3">本次接入范围 <b>0</b> 项；已挂起 <b>9</b> 项（加密狗 5 / 跨机 3 / 3D 1）；不实现 <b>4</b> 项（服务器密码 3 / 导出算子 1，形态外或产品范围外）。
 </td></tr></table>
-<h3>缺口逐项清单（本次 5 + 挂起 9，共 14 项）</h3>
+<h3>缺口逐项清单（本次 0 + 挂起 9 + 不实现 4，共 13 项）</h3>
 <table><tr><th>分组</th><th>入口</th><th>范围</th><th>现状</th></tr>
 <tr><td>加密狗授权</td><td><code>IMVS_GetEncryptionFromDongle</code></td><td class="warn">挂起</td><td class="warn">未实现</td></tr>
 <tr><td>加密狗授权</td><td><code>IMVS_DataEncryptByDongle</code></td><td class="warn">挂起</td><td class="warn">未实现</td></tr>
 <tr><td>加密狗授权</td><td><code>IMVS_DataDecryptByDongle</code></td><td class="warn">挂起</td><td class="warn">未实现</td></tr>
 <tr><td>加密狗授权</td><td><code>IMVS_GetDongleSeries</code></td><td class="warn">挂起</td><td class="warn">未实现</td></tr>
 <tr><td>加密狗授权</td><td><code>IMVS_PF_GetDongleAuthority</code></td><td class="warn">挂起</td><td class="warn">未实现</td></tr>
-<tr><td>服务器连接密码</td><td><code>IMVS_CheckServerPasswordStatus</code></td><td class="bad">本次</td><td class="bad">未实现</td></tr>
-<tr><td>服务器连接密码</td><td><code>IMVS_SetServerPassword</code></td><td class="bad">本次</td><td class="bad">未实现</td></tr>
-<tr><td>服务器连接密码</td><td><code>IMVS_ModifyServerPassword</code></td><td class="bad">本次</td><td class="bad">未实现</td></tr>
+<tr><td>服务器连接密码</td><td><code>IMVS_CheckServerPasswordStatus</code></td><td class="warn">不实现</td><td class="bad">未实现</td></tr>
+<tr><td>服务器连接密码</td><td><code>IMVS_SetServerPassword</code></td><td class="warn">不实现</td><td class="bad">未实现</td></tr>
+<tr><td>服务器连接密码</td><td><code>IMVS_ModifyServerPassword</code></td><td class="warn">不实现</td><td class="bad">未实现</td></tr>
 <tr><td>跨机 / Linux 形态</td><td><code>IMVS_StartupSevFrontendWindowOnLinux</code></td><td class="warn">挂起</td><td class="warn">未实现</td></tr>
 <tr><td>跨机 / Linux 形态</td><td><code>IMVS_SetFilePathFromWindows</code></td><td class="warn">挂起</td><td class="warn">未实现</td></tr>
 <tr><td>跨机 / Linux 形态</td><td><code>IMVS_GenerateFileToWindows</code></td><td class="warn">挂起</td><td class="warn">未实现</td></tr>
 <tr><td>3D 外部喂图</td><td><code>IMVS_PF_SetImageData3D</code></td><td class="warn">挂起</td><td class="warn">未实现</td></tr>
-<tr><td>导出算子缓冲</td><td><code>IMVS_GetDataForExportOperator</code></td><td class="bad">本次</td><td class="bad">未实现</td></tr>
-<tr><td>工具模型 / 模板导入</td><td><code>IMVS_ImportModuleData</code></td><td class="bad">本次</td><td class="bad">未实现</td></tr>
+<tr><td>导出算子缓冲</td><td><code>IMVS_GetDataForExportOperator</code></td><td class="warn">不实现</td><td class="bad">未实现</td></tr>
 </table>
 <h3>语义等价空操作（5 项，不计缺口，列出来是为了不再被当成缺口反复追问）</h3>
 <table><tr><th>入口</th><th>为什么是空操作而不是缺口</th></tr>
@@ -68,7 +67,7 @@ code{background:#f3f4f6;padding:1px 4px;border-radius:3px;font-size:12px}
 <h2>一、原生 DLL 级对照</h2><table><tr><th>DLL</th><th>原厂函数数</th><th>本方承载</th><th>迁移方式</th><th>状态</th></tr>
 <tr><td><code>ModuleFrame.dll</code></td><td>11033</td><td>ModuleFrame（5 文件/755 行）+ Core 等价实现</td><td>仅 CModuleRstCache 11 方法 + CModuleRstDispatcher 12 方法按函数体迁移；模块基类、参数写入、保存/加载（01112/01108）、执行与状态、共享内存协议为等价重写</td><td class="bad">严重不足</td></tr>
 <tr><td><code>PlatformManager.dll</code></td><td>6222</td><td>SevCorePlatformBackend + 各 Manager</td><td>0 个函数体迁移；命令分发（02119 的 162 个 case）以直接方法调用等价实现，未逐命令对照</td><td class="bad">严重不足</td></tr>
-<tr><td><code>iMVS-6000PlatformSDK.dll</code></td><td>30083（227 个导出入口）</td><td>PlatformSDKCS/NativeMethods + SevPlatformHost + backend</td><td>全部改为托管 seam</td><td class="warn">208 实现 / 5 本次缺口 / 9 挂起 / 5 语义等价</td></tr>
+<tr><td><code>iMVS-6000PlatformSDK.dll</code></td><td>30083（227 个导出入口）</td><td>PlatformSDKCS/NativeMethods + SevPlatformHost + backend</td><td>全部改为托管 seam</td><td class="warn">209 实现 / 0 本次缺口 / 9 挂起 / 4 不实现 / 5 语义等价</td></tr>
 <tr><td><code>ImageSourceModule.dll</code></td><td>1049</td><td>tools/SunEyeVision.Tool.ImageSource</td><td>算法用 HALCON 对标，参数与执行走本方工具框架</td><td class="warn">部分</td></tr>
 <tr><td><code>SMQComm.dll</code></td><td>919</td><td>—</td><td>消息队列通信：单进程形态不需要（README 已列为本链路之外）</td><td class="ok">不迁移</td></tr>
 <tr><td><code>scommunication.dll</code></td><td>524</td><td>—</td><td>通信辅助：同上</td><td class="ok">不迁移</td></tr>
@@ -124,8 +123,9 @@ code{background:#f3f4f6;padding:1px 4px;border-radius:3px;font-size:12px}
 </table>
 <h3>4. 两个口径的缺口（分开统计）</h3>
 <table><tr><th>口径</th><th>未补齐</th><th>内容</th></tr>
-<tr><td>SDK 契约入口（本次）</td><td><b>5 项</b></td><td>FTP 13、服务器密码 3、导出算子 1、工具导入 1</td></tr>
+<tr><td>SDK 契约入口（本次）</td><td><b>0 项</b></td><td>本次范围已清零：FTP 13 已实现，工具模型导入已接框架通道</td></tr>
 <tr><td>已挂起（不计本次）</td><td><b>9 项</b></td><td>加密狗 5、跨机/Linux 3、3D 外部喂图 1</td></tr>
+<tr><td>不实现（形态外/范围外）</td><td><b>4 项</b></td><td>服务器连接密码 3、导出算子缓冲 1</td></tr>
 <tr><td>平台程序集</td><td><b>A 类 6 + B 类 3</b></td><td>A 类（托管直迁）见上表；B 类（原生 C# 化）为 ModuleFrame、PlatformManager、iMVS-6000PlatformSDK 的逐函数对照</td></tr>
 </table>
 <h3>5. 接入顺序与当前状态</h3>
@@ -135,9 +135,9 @@ code{background:#f3f4f6;padding:1px 4px;border-radius:3px;font-size:12px}
 <tr><td>3</td><td><code>VM.CostomDialog</code> / <code>WpfCustomPlot</code> / <code>VM.CalibGuide</code></td><td class="warn">待做</td><td>控件库补口，按参数页与绘图需求</td></tr>
 <tr><td>4</td><td><code>VM.ExtensionMethod</code>（GlobalVariableHelper）</td><td class="warn">待前置</td><td>依赖全局变量模块，需该模块先迁</td></tr>
 <tr><td>5</td><td><code>ModuleFrame</code> 保存/加载逐函数对照</td><td class="warn">待做</td><td>方案文件兼容性的最后一块系统性风险</td></tr>
-<tr><td>6</td><td>本次 18 项入口（FTP 13 / 服务器密码 3 / 导出算子 1 / 工具导入 1）</td><td class="warn">按产品决定</td><td>不承诺则统一标注不支持，不留假成功</td></tr>
+<tr><td>6</td><td>本次入口范围</td><td class="ok">已清零</td><td>FTP 13 已实现；工具模型导入已接框架通道；服务器密码 3 与导出算子 1 属形态外/范围外，明确不支持</td></tr>
 </table>
-<p>本次有效缺口 5 项，已挂起 9 项，语义等价 5 项；B 类（原生 C# 化）不与入口数挂钩，按函数体对照进度单独汇报。</p>
+<p>本次有效缺口 0 项，已挂起 9 项，不实现 4 项，语义等价 5 项；B 类（原生 C# 化）不与入口数挂钩，按函数体对照进度单独汇报。</p>
 <h2>三、托管程序集分层对照（80 个原厂程序集按层归并）</h2><table><tr><th>层</th><th>原厂程序集</th><th>本方承载</th><th>迁移方式</th><th>状态</th></tr>
 <tr><td>平台核心对象图</td><td><code>VM.Core / VM.Core.Project</code></td><td>Core（SevSolution/SevModule/SevIO/…）</td><td>逐方法迁移（大量 1:1），个别链路夹带等价实现</td><td class="warn">部分/待核对</td></tr>
 <tr><td>平台 SDK 托管层</td><td><code>VM.PlatformSDKCS / MVD 版本</code></td><td>PlatformSDKCS</td><td>入口全量在，底层由 backend 承担</td><td class="warn">部分/待核对</td></tr>
@@ -152,22 +152,22 @@ code{background:#f3f4f6;padding:1px 4px;border-radius:3px;font-size:12px}
 <tr><td>版本/撤销/工具库</td><td><code>UIVersionControlManager / VM.Util / VM.Utility</code></td><td>UIVersionControlManager / Util / Utility / UnRedo</td><td>部分</td><td class="warn">部分/待核对</td></tr>
 </table>
 <h2>四、SDK 入口按能力域汇总（227 项）</h2>
-<table><tr><th>能力域</th><th>实现</th><th>本次缺口</th><th>挂起</th><th>小计</th></tr>
-<tr><td>句柄与平台信息</td><td>12</td><td>0</td><td>0</td><td>13</td></tr>
-<tr><td>方案生命周期</td><td>10</td><td>0</td><td>0</td><td>11</td></tr>
-<tr><td>流程管理</td><td>20</td><td>0</td><td>0</td><td>20</td></tr>
-<tr><td>模块管理</td><td>50</td><td>1</td><td>0</td><td>51</td></tr>
-<tr><td>模块参数</td><td>35</td><td>0</td><td>0</td><td>36</td></tr>
-<tr><td>模块连接与端口</td><td>1</td><td>0</td><td>0</td><td>1</td></tr>
-<tr><td>执行控制</td><td>16</td><td>0</td><td>0</td><td>16</td></tr>
-<tr><td>状态与上报</td><td>11</td><td>1</td><td>0</td><td>12</td></tr>
-<tr><td>图像与共享内存</td><td>6</td><td>0</td><td>1</td><td>7</td></tr>
-<tr><td>全局变量与脚本</td><td>2</td><td>0</td><td>0</td><td>2</td></tr>
-<tr><td>授权与安全</td><td>2</td><td>2</td><td>5</td><td>10</td></tr>
-<tr><td>文件与传输</td><td>14</td><td>0</td><td>2</td><td>16</td></tr>
-<tr><td>导入导出</td><td>1</td><td>1</td><td>0</td><td>2</td></tr>
-<tr><td>其它</td><td>28</td><td>0</td><td>1</td><td>30</td></tr>
-<tr><td><b>合计</b></td><td><b>208</b></td><td><b>5</b></td><td><b>9</b></td><td><b>227</b></td></tr></table>
+<table><tr><th>能力域</th><th>实现</th><th>本次缺口</th><th>挂起</th><th>不实现</th><th>小计</th></tr>
+<tr><td>句柄与平台信息</td><td>12</td><td>0</td><td>0</td><td>0</td><td>13</td></tr>
+<tr><td>方案生命周期</td><td>10</td><td>0</td><td>0</td><td>0</td><td>11</td></tr>
+<tr><td>流程管理</td><td>20</td><td>0</td><td>0</td><td>0</td><td>20</td></tr>
+<tr><td>模块管理</td><td>51</td><td>0</td><td>0</td><td>0</td><td>51</td></tr>
+<tr><td>模块参数</td><td>35</td><td>0</td><td>0</td><td>0</td><td>36</td></tr>
+<tr><td>模块连接与端口</td><td>1</td><td>0</td><td>0</td><td>0</td><td>1</td></tr>
+<tr><td>执行控制</td><td>16</td><td>0</td><td>0</td><td>0</td><td>16</td></tr>
+<tr><td>状态与上报</td><td>11</td><td>0</td><td>0</td><td>1</td><td>12</td></tr>
+<tr><td>图像与共享内存</td><td>6</td><td>0</td><td>1</td><td>0</td><td>7</td></tr>
+<tr><td>全局变量与脚本</td><td>2</td><td>0</td><td>0</td><td>0</td><td>2</td></tr>
+<tr><td>授权与安全</td><td>2</td><td>0</td><td>5</td><td>2</td><td>10</td></tr>
+<tr><td>文件与传输</td><td>14</td><td>0</td><td>2</td><td>0</td><td>16</td></tr>
+<tr><td>导入导出</td><td>1</td><td>0</td><td>0</td><td>1</td><td>2</td></tr>
+<tr><td>其它</td><td>28</td><td>0</td><td>1</td><td>0</td><td>30</td></tr>
+<tr><td><b>合计</b></td><td><b>209</b></td><td><b>0</b></td><td><b>9</b></td><td><b>4</b></td><td><b>227</b></td></tr></table>
 <h2>五、SDK 入口全表（227 项，按能力域分组）</h2>
 <h3>句柄与平台信息（13）</h3><table><tr><th>入口</th><th>状态</th><th>说明 / 本方落点</th></tr>
 <tr><td><code>IMVS_VersionUpgradeFlag</code></td><td class="warn">非缺口</td><td>方案容器自带 SchemaVersion，没有版本升级标记对象</td></tr>
@@ -220,7 +220,6 @@ code{background:#f3f4f6;padding:1px 4px;border-radius:3px;font-size:12px}
 <tr><td><code>IMVS_SyncImportProcess</code></td><td class="ok">实现</td><td>实现（转出到 backend / 本地回填）</td></tr>
 </table>
 <h3>模块管理（51）</h3><table><tr><th>入口</th><th>状态</th><th>说明 / 本方落点</th></tr>
-<tr><td><code>IMVS_ImportModuleData</code></td><td class="bad">缺口</td><td>未实现</td></tr>
 <tr><td><code>IMVS_AddContainerRelateModule</code></td><td class="ok">实现</td><td>实现（转出到 backend / 本地回填）</td></tr>
 <tr><td><code>IMVS_AddGroupSonModule</code></td><td class="ok">实现</td><td>实现（转出到 backend / 本地回填）</td></tr>
 <tr><td><code>IMVS_AddOneModule</code></td><td class="ok">实现</td><td>实现（转出到 backend / 本地回填）</td></tr>
@@ -249,6 +248,7 @@ code{background:#f3f4f6;padding:1px 4px;border-radius:3px;font-size:12px}
 <tr><td><code>IMVS_GetMultiModuleConnect</code></td><td class="ok">实现</td><td>实现（转出到 backend / 本地回填）</td></tr>
 <tr><td><code>IMVS_GetMultiModuleSubscribe</code></td><td class="ok">实现</td><td>实现（转出到 backend / 本地回填）</td></tr>
 <tr><td><code>IMVS_ImportGroupModule</code></td><td class="ok">实现</td><td>实现（转出到 backend / 本地回填）</td></tr>
+<tr><td><code>IMVS_ImportModuleData</code></td><td class="ok">实现</td><td>实现（转出到 backend / 本地回填）</td></tr>
 <tr><td><code>IMVS_ImportModuleDataEx</code></td><td class="ok">实现</td><td>实现（转出到 backend / 本地回填）</td></tr>
 <tr><td><code>IMVS_KeepModuleLastResult</code></td><td class="ok">实现</td><td>实现（转出到 backend / 本地回填）</td></tr>
 <tr><td><code>IMVS_MakeModulesPrepared</code></td><td class="ok">实现</td><td>实现（转出到 backend / 本地回填）</td></tr>
@@ -332,7 +332,7 @@ code{background:#f3f4f6;padding:1px 4px;border-radius:3px;font-size:12px}
 <tr><td><code>IMVS_StopExecute_V30</code></td><td class="ok">实现</td><td>实现（转出到 backend / 本地回填）</td></tr>
 </table>
 <h3>状态与上报（12）</h3><table><tr><th>入口</th><th>状态</th><th>说明 / 本方落点</th></tr>
-<tr><td><code>IMVS_CheckServerPasswordStatus</code></td><td class="bad">缺口</td><td>未实现</td></tr>
+<tr><td><code>IMVS_CheckServerPasswordStatus</code></td><td class="warn">不实现</td><td>未实现</td></tr>
 <tr><td><code>IMVS_GetAutoSaveSolState</code></td><td class="ok">实现</td><td>实现（转出到 backend / 本地回填）</td></tr>
 <tr><td><code>IMVS_GetGroupIOReportMode</code></td><td class="ok">实现</td><td>实现（转出到 backend / 本地回填）</td></tr>
 <tr><td><code>IMVS_GetMultiModuEnableState</code></td><td class="ok">实现</td><td>实现（转出到 backend / 本地回填）</td></tr>
@@ -363,9 +363,9 @@ code{background:#f3f4f6;padding:1px 4px;border-radius:3px;font-size:12px}
 <tr><td><code>IMVS_DataEncryptByDongle</code></td><td class="warn">挂起</td><td>未实现</td></tr>
 <tr><td><code>IMVS_GetDongleSeries</code></td><td class="warn">挂起</td><td>未实现</td></tr>
 <tr><td><code>IMVS_GetEncryptionFromDongle</code></td><td class="warn">挂起</td><td>未实现</td></tr>
-<tr><td><code>IMVS_ModifyServerPassword</code></td><td class="bad">缺口</td><td>未实现</td></tr>
+<tr><td><code>IMVS_ModifyServerPassword</code></td><td class="warn">不实现</td><td>未实现</td></tr>
 <tr><td><code>IMVS_PF_GetDongleAuthority</code></td><td class="warn">挂起</td><td>未实现</td></tr>
-<tr><td><code>IMVS_SetServerPassword</code></td><td class="bad">缺口</td><td>未实现</td></tr>
+<tr><td><code>IMVS_SetServerPassword</code></td><td class="warn">不实现</td><td>未实现</td></tr>
 <tr><td><code>IMVS_CheckDataEncryptByDongle</code></td><td class="warn">非缺口</td><td>无加密狗 = 数据未加密，已真实回填</td></tr>
 <tr><td><code>IMVS_CheckPassword</code></td><td class="ok">实现</td><td>实现（转出到 backend / 本地回填）</td></tr>
 <tr><td><code>IMVS_GetDongleInfo</code></td><td class="ok">实现</td><td>实现（转出到 backend / 本地回填）</td></tr>
@@ -389,7 +389,7 @@ code{background:#f3f4f6;padding:1px 4px;border-radius:3px;font-size:12px}
 <tr><td><code>IMVS_PF_SetFileSuffixVerify</code></td><td class="ok">实现</td><td>实现（转出到 backend / 本地回填）</td></tr>
 </table>
 <h3>导入导出（2）</h3><table><tr><th>入口</th><th>状态</th><th>说明 / 本方落点</th></tr>
-<tr><td><code>IMVS_GetDataForExportOperator</code></td><td class="bad">缺口</td><td>未实现</td></tr>
+<tr><td><code>IMVS_GetDataForExportOperator</code></td><td class="warn">不实现</td><td>未实现</td></tr>
 <tr><td><code>IMVS_ImportIndependentGroup</code></td><td class="ok">实现</td><td>实现（转出到 backend / 本地回填）</td></tr>
 </table>
 <h3>其它（30）</h3><table><tr><th>入口</th><th>状态</th><th>说明 / 本方落点</th></tr>

@@ -4228,6 +4228,17 @@ public class SevModule : SevFrameTreeBase, ISevModule, ISevFrameBase, IParent, I
 	}
 
 	/// <summary>
+	/// 导入工具模型/模板文件（原厂 <c>IMVS_ImportModuleData</c> 交给工具自身 ImportModelData 消费）。
+	/// 框架负责把数据送到模块；具体格式由工具解释。默认返回 false（工具未实现），不静默成功。
+	/// </summary>
+	/// <param name="dataType">原厂 0=二进制 1=文件路径</param>
+	/// <param name="data">数据块或路径字节（UTF-8）</param>
+	public virtual bool ImportModelData(uint dataType, byte[] data)
+	{
+		return false;
+	}
+
+	/// <summary>
 	/// 导入流程或Group时做特殊处理
 	/// </summary>
 	public virtual void ImportProcess()

@@ -552,6 +552,12 @@ public interface ISevPlatformHostBackend
 	/// <summary>脚本随方案保存（原厂 SaveSolution 命令）。</summary>
 	bool TrySaveGlobalScriptSolution(out string filePath);
 
+	/// <summary>
+	/// 工具模型/模板导入（原厂 <c>IMVS_ImportModuleData</c>）：框架把数据交给模块的 ImportModelData。
+	/// 模块未实现该钩子时返回 false（工具层缺口，不伪造成功）。
+	/// </summary>
+	bool TryImportModuleData(uint moduleId, uint dataType, IList<byte[]> items);
+
 	/// <summary>保存方案到指定路径（原厂由服务端写私有格式，本产品写 ZIP+JSON 容器）。</summary>
 	bool TrySaveSolution(string path, string password);
 

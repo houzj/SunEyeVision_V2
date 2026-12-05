@@ -678,10 +678,21 @@ RTTI COL <code>0x24e2e8</code> → <code>.?AVCLoopNode@@</code>；表内两个�
 （函数指针在 <code>+0x7d518</code>，未装载时用 <code>+0x7d510</code> 的 <code>GetProcAddress</code> 回退），
 再以 <code>(*pcVar7)(name, value, …)</code> 调用。即写参不是纯落库，由模块自己解释参数名；
 本方 <code>SevCorePlatformBackend.SetParamValue</code>（<code>:1853</code>）的 <code>NotifyParamChanged</code> 与之同向。</li>
-<li><b>写参是否置方案脏标志</b>：仍未取证。本方 <code>SetParamValue</code> 每次都 <code>SevSolution.MarkModified()</code>
-（<code>SevCorePlatformBackend.cs:1851</code>）；原厂执行期会更新 <code>CurrentImagePath</code> 这类运行态参数，
-若也置脏就会出现「跑一次就提示保存」。这一步未取证前，不能把工具写路径直接切到该 seam。</li>
+<li><b>写参是否置方案脏标志</b>：<b>已取证，结论是不会</b>。原厂脏标志是服务端字段 <code>engine+0x7fc20</code>，
+唯一写入口 <code>FUN_18062f870</code>（<code>02235_18062f870</code>，一句直接赋值），全库调用点只有 4 处：
+<code>1080</code> 客户端命令（<code>02119_180602df0</code> 的 <code>case 0x438</code> → <code>FUN_18062f870(handle, flag==1)</code>）、
+<code>01650_1805ac3c0:751</code> 置 1、<code>01714_1805b7770:720</code> 与 <code>01716_1805b9480:811</code> 置 0；
+读取只有一条链：<code>IMVS_GetSolModifyInfo</code> → <code>SolutionManager.IsSolModifyInfo</code>
+（<code>VM.PlatformSDKCS.decompiled.cs:29672</code>）→ <code>IVmSolution.IsSolutionModified</code>
+（<code>VM.Core.decompiled.cs:4532/6514</code>）。<b>1016 参数写入链的四个处理函数（<code>02163_1806206c0</code>／<code>01862_1805db1c0</code>／
+<code>01884_1805dfd70</code>／<code>01877_1805de710</code>）都不引用该 setter、也不直接写 <code>0x7fc20</code></b>，
+说明「写参数」与「置脏」在原厂是两件事，脏标记由编辑动作或显式 1080 决定。</li>
 </ol>
+<p><b>对本方的结论</b>：本方 <code>SevSolution.IsModified</code>（<code>SevSolution.cs:388</code>）语义与之一致——
+编辑类写入（<code>SetParamValue</code> 等）置脏、运行态写入（<code>SetRuntimeParamValue</code>）不置脏，
+所以「跑一次就提示保存」不会发生，无需为此改行为。结构差异是置位点分散在 23 处
+（<code>SevCorePlatformBackend</code> 与 <code>SevModule</code>），原厂只有 1 个 setter；
+运行时验证前不动这 23 处，避免把「编辑置脏」与「运行不置脏」的边界改错。</p>
 <div class="note">
 <p><b>未做</b>：本轮只核对形态与风险，不改代码。自造访问器仍保留，避免在证据缺口上做行为变更。</p>
 <p><b>B8 ③ 清点结果（具体遗留）</b>：整方案保存/读取已走原厂包格式（<code>SevSolutionFileStore.WriteFile:305</code> /
@@ -958,6 +969,11 @@ prolog 为 <code>mov rdi,rdx</code> / <code>mov ebx,r8d</code></td>
 1019 的名字在中间，按最后一个 <code>'-'</code> 定流程 ID，其余全是名字。</p>
 <p><b>未验证</b>：11 条命令的往返仍未实机跑过，<code>RemoteBusinessOperationsEnabled</code> 保持 <code>false</code>；
 服务端处理已可用，客户端动作仍留在持有方案的一侧。</p>
+<p><b>静态自洽核对（2026-12-06，替代部分运行期检查）</b>：逐条比对「客户端发送拼装 ↔ 服务端切分 ↔ 宿主入口」，
+未发现字段错位：1004 取第 2 段、1005/1006 取第 2/4 段（首段 <code>none</code> 跳过）、1018/1027 第 1 段 ID + 其余重组名字、
+1019 末段流程 ID、1010 单值、1034 两段、1038 三段（第 3 段回调标志另落 <code>SetReportModuleResult</code>）、
+1011/1012 八段 <code>" . "</code>（<code>TryParse</code> 只在首个 <code>'-'</code> 切命令码，载荷里不含宏号）。
+两处边界仍需运行期确认：1018/1027 传空名字时服务端按空串处理，1019 的模块名若本身含 <code>'-'</code> 会按末段定流程 ID。</p>
 </div>
 
 <h2>后续任务</h2>

@@ -1059,7 +1059,41 @@ P2–P4 未开始。P1 逐行读原件后发现依赖比初版清单更宽，按
 （<code>DataFilterModule/datatemplate/paramusercontroldatatemplate.xaml:9</code>），本程序集变体用内联模板、不引用该控件，
 因此未迁该控件（避免留下无消费者的副本），其两张行模板与容器模板已原样并入本字典。</p>
 
-<p><b>未落地</b>：P5 参数页探针与桌面实测。
+<p><b>P5 首轮桌面验证（2026-12-06，agent-desktop 驱动 Release 程序，未完成）</b>：</p>
+<p><b>已通过</b></p>
+<ul>
+<li>含组方案 <code>.testdata/bindcheck/group-test.Sev</code> 打开后，组 <code>21000 组合模块</code> 参数窗页签集合与
+<code>IMVSGroupAlgorithmTab.xml</code> 完全一致：输入设置 / 输出设置 / 运行参数 / 显示设置 / 循环设置（无通信设置，与原厂组一致）。</li>
+<li>输入设置页渲染「参数名称 / 类型 / 订阅关系 + 多选下拉 + 加号」，即 <code>DynamicIOConfigControl</code> 生效。</li>
+<li>运行参数页：<code>DynamicRunParamConfigControl</code> 渲染标题与「编辑」；配置窗左侧类型下拉 + 搜索 + 延迟加载参数树（展开“图像源1”列出
+像素格式/显示图像名称/SN初始值/图片缓存/拼接使能/自动切换/最后一张停止/字符触发过滤/订阅文件夹），右侧为空时点「添加分组」自动建“分组0”，
+勾选参数后生成一行（数据来源 <code>图像源.像素格式</code>、类型“枚举”、关联关系“图像源1”、上移/下移/删除/数据同步）。</li>
+<li>点「确定」后运行参数页出现“分组0 → 像素格式 = MONO8”一行（<code>DynamicNameValueItemOfGroup</code> 模板 + <code>ParamUserControl.ExternDisplayType</code> 生效）。</li>
+<li>保存方案后 <code>SolutionFile/UiParamData/_21000+20+IMVSGroup</code> 从 40 字节变为 1335 字节，含
+<code>ParamGroupNamesList</code>、<code>ParamGroupIDsList</code>、<code>RunParamGroupID_%…%</code>、<code>RunParamIndexListName</code>、
+<code>RunParamValueList_%…%</code>（内嵌该参数的 <code>Enumeration</code> XML，值 MONO8）与
+<code>RunParamPathList_%…%</code>=<code>ImageSource.PixelFormat.Pixel Format.2</code>。</li>
+<li>日志中 <code>GroupInputParam</code>/<code>GroupOutputParam</code>/<code>GroupRunParam</code>/<code>GroupDisplayParam</code>/
+<code>GroupCommunicationParam</code> 五种「声明节点类型未登记」<b>全部消失</b>（循环页的 <code>ButtonSelecter_LoopControl</code> 仍在，属暂停范围）；
+<code>UserTempConverter</code> 命中 <code>GroupRunParam</code> 与 <code>DynamicNameValueItemOfGroup</code>。</li>
+</ul>
+<p><b>本轮修掉的真实缺陷</b>：<code>NativeMethods.IMVS_GetAllDynamicParam</code>（原厂原生入口的托管 seam）填的是
+<code>IMVS_DYNAMIC_PARAM_RELATION_LIST</code>，而调用方 <code>ModuleManager.GetAllDynamicParam</code> 按
+<code>IMVS_MODULE_PARAM_LIST</code> 解，导致动态参数名解成 <code>\x08R\0\0</code> + 名字：
+第一次点「确定」时 <code>GroupRunParam.LoadNameValueItemByName</code> 找不到 <code>RunParamValueList_</code> 键，
+进而 <code>Collection</code> 只建了一半（<code>collection</code> 有值、<code>groupCollection</code> 为 null），
+<code>ConfigCommandExecute</code> 在 <code>GroupCollection.FirstOrDefault</code> 抛
+<code>ArgumentNullException(Parameter 'source')</code> 并触发“程序异常”。改成按 <code>IMVS_MODULE_PARAM_LIST</code>
+逐项写 <code>strParamName[128]</code> + 空 <code>strParamValue[512]</code> 后，同一路径不再异常。</p>
+<p><b>未通过 / 新发现（P5 未闭口）</b>：关闭程序重开同一方案后，运行参数页只剩“分组0”一个空分组，
+参数行不显示。原因不在保存：组的 UserData 与参数 XML 均已落盘；而在 <b>动态参数注册只在进程内</b>
+（<code>SevDynamicParamStore</code>），方案文件既没有写出、加载时也没有恢复「哪些名字是动态参数」，
+重开后 <code>GetAllDynamicParam</code> 返回空，<code>GroupRunParam.Collection</code> 自然为空。
+已核对原厂样本 <code>3333.sev</code> 与 <code>final.Sev</code> 的 <code>MoudleFrame</code>，其中<b>不存在</b>
+<code>RunParamValueList</code>/<code>ParamGroupNamesList</code>/<code>DynamicParam</code> 字面量，说明注册不在帧尾文本槽；
+要定「原厂把它存在哪、加载时怎么恢复」需要一份<b>原厂里已配置过运行参数的方案</b>作为样本，
+再按取证结果补恢复链，不自行设计格式。</p>
+<p><b>未落地</b>：P5 剩余项（重开后参数行恢复、输出/显示页签的增删改回归、通信页签实测）与上条恢复链。
 P1 与 P3 的模型部分同批落地，原因是 <code>DynamicObjectManager</code> 的两个静态添加方法住在
 <code>GroupDisplayParam</code>（<code>GroupDisplayParam.cs:226-285</code>）。</p>
 

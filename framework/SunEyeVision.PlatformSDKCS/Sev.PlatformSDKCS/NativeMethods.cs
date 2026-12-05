@@ -2107,7 +2107,9 @@ internal static class NativeMethods
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
 	public static int IMVS_GetAllDynamicParam(IntPtr handle, uint nObjectId, IntPtr pstParamList)
 	{
-				// 用同一张关系表承载：每项 nObjectID + strName 表示该对象的一个动态参数。
+		// 返回 IMVS_MODULE_PARAM_LIST（nParamNum + 每项 strParamName[128]/strParamValue[512]/nReserved[4]），
+		// 与调用方 ModuleManager.GetAllDynamicParam 读的字段一致；此前误填 IMVS_DYNAMIC_PARAM_RELATION_LIST，
+		// 调用方按 MODULE_PARAM_LIST 解出来的是 \x08R\0\0 + 名字，动态参数名全部损坏。
 		ISevPlatformHostBackend backend = SevPlatformHostBackend.Engine;
 		if (pstParamList == IntPtr.Zero)
 		{
@@ -2117,18 +2119,19 @@ internal static class NativeMethods
 		{
 		    return SevPlatformHost.ParamNotExist;
 		}
-		ImvsSdkDefine.IMVS_DYNAMIC_PARAM_RELATION_LIST list = new ImvsSdkDefine.IMVS_DYNAMIC_PARAM_RELATION_LIST
+		ImvsSdkDefine.IMVS_MODULE_PARAM_LIST list = new ImvsSdkDefine.IMVS_MODULE_PARAM_LIST
 		{
-		    nNum = (uint)Math.Min(names.Length, 128),
-		    stRelationList = new ImvsSdkDefine.IMVS_DYNAMIC_PARAM_RELATION[128],
+		    nParamNum = (uint)Math.Min(names.Length, 128),
+		    stModuleParamList = new ImvsSdkDefine.IMVS_MODULE_PARAM[128],
 		    nReserved = new uint[4]
 		};
-		for (int i = 0; i < list.nNum; i++)
+		for (int i = 0; i < list.nParamNum; i++)
 		{
-		    list.stRelationList[i] = new ImvsSdkDefine.IMVS_DYNAMIC_PARAM_RELATION
+		    // 动态参数的值不在登记表里（值就是模块参数本身），此处只回名字，值缓冲区留空。
+		    list.stModuleParamList[i] = new ImvsSdkDefine.IMVS_MODULE_PARAM
 		    {
-		        nObjectID = nObjectId,
-		        strName = StringUtil.UTF8GetFixLenBytes(names[i] ?? string.Empty, 128),
+		        strParamName = StringUtil.UTF8GetFixLenBytes(names[i] ?? string.Empty, 128),
+		        strParamValue = new byte[512],
 		        nReserved = new uint[4]
 		    };
 		}

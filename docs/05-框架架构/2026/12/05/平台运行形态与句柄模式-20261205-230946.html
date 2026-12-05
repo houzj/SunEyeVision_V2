@@ -1135,11 +1135,16 @@ P2–P4 未开始。P1 逐行读原件后发现依赖比初版清单更宽，按
 与上条结构原因一致。</li>
 <li><b>输出设置「多选」加号已能弹出批量选择窗（<code>Picker</code>）</b>：窗口标题「批量选择」，左侧「选择列表」树显示
 「图像源1」与展开箭头，底部「包含模块名称」勾选框 + 取消/确定；点「取消」可正常关闭。
-但本轮用坐标点击与语义 <code>check</code> 均未能勾选树节点（语义接口报 <code>AMBIGUOUS_TARGET</code>：树项无唯一名），
-节点也未被展开，因此「多选」这条加参数路径<b>尚未验证通过</b>，归入下一步：核对
-<code>CheckBoxConfigTreeView</code> 的 <code>IsExpanded</code> 绑定（当前是<em>控件级单一属性</em>，所有节点共用）
-与 <code>Holder.CheckEnabled</code> 在子项未加载时的回写行为（<code>EnumEntrysA.Count==0</code> 时 getter 只回
-<code>ParentTree==null?false:checkEnabled</code>，点击后被读回 false，表现为「点不动」）。</li>
+但本轮复验确认：<b>树节点点不上也展不开</b>。用 <code>ilspycmd</code> 把原厂
+<code>.CommonControl\DynamicObjectConfigControl.dll</code> 与 <code>myLibs\Apps.XmlUI.dll</code> 的 BAML 还原成 XAML 对照：
+<code>Picker.xaml</code>、<code>CheckBoxConfigTreeView.xaml</code>（含 <code>TreeViewItemStyle1</code> 模板）、
+<code>Picker.xaml.cs</code>、<code>CheckBoxConfigTreeView.xaml.cs</code>、<code>Holder.cs</code> 与本方迁移件
+除命名空间/资源路径/<code>HikMessageBox→SevMessageBox</code> 外完全一致；原厂 <code>Picker.xaml</code> 在
+<code>CheckBoxConfigTreeView</code> 元素内同样只剩 <code>&lt;!--Unknown connection ID: 2--&gt;</code>，ILSpy 也无法还原这段连接。
+桌面探针（临时加在 <code>Holder.CheckEnabled</code> 的 get/set，验证后已移除）显示：窗口打开时 getter 正常被调用
+（模块节点 <code>count=11 types=Holder</code>，叶子节点 <code>count=0</code>），但点击复选框、点展开箭头、键盘空格/右箭头
+都<b>没有触发 setter</b>，只有行选中（橙线）生效。因原件这段连接取不到，无法判定是原件本身行为还是迁移缺口，
+「多选」路径<b>未验证通过</b>，下一步需原厂实机打开同一「批量选择」窗取证（能否勾选/展开、点哪里生效）。</li>
 </ul>
 <p><b>未落地</b>：P5 剩余项（重开后运行参数行恢复、通信行随方案保存/重开恢复、多选树勾选）与动态参数恢复链。
 通信行当前存放在 <code>SevProcedureCommModule</code> 的参数表里，而该模块是流程的 relate module、不在

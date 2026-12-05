@@ -302,7 +302,7 @@ public static class SevSolutionFileStore
 		// 之前在这里顺手建客户端节点，等于同一批模块建两遍，画布与 solution.Modules 会分裂成两份。
 		foreach (ModuleNode node in file.Procedures)
 		{
-			RestoreEngineModule(node, 10999u, "ProcedureModule");
+			RestoreEngineModule(node, 10999u, "ProcedureModule", isProcedure: true);
 		}
 		foreach (ConnectionNode connection in file.Connections)
 		{
@@ -585,11 +585,15 @@ public static class SevSolutionFileStore
 	/// 把一个模块节点写进引擎侧模块表（原厂服务端在装载方案时做的事）：
 	/// 建模块、装端口声明、写运行参数/二进制参数/界面状态，并递归子节点。
 	/// </summary>
-	private static void RestoreEngineModule(ModuleNode node, uint parentId, string procedureModuleName)
+	private static void RestoreEngineModule(ModuleNode node, uint parentId, string procedureModuleName, bool isProcedure = false)
 	{
 		string moduleName = node.ModuleType == ProcedureModuleType ? procedureModuleName : ModuleNameOf(node);
+		// 原厂：流程是 ModuleType=1 的节点（SevSolutionFileStore 旧代码同样固定写 1）；
+		// XML 里流程节点没有 Type 字段，直接用 node.ModuleType 会得到 0，
+		// 导致流程注册表统计为 0（RebuildProcessRegistry 数量=0，界面无流程可选）。
+		uint moduleType = isProcedure ? 1u : node.ModuleType;
 		SevEngineModule engine = SevEngineWorld.Instance.Add(node.Id, node.Name ?? string.Empty,
-			moduleName, parentId, node.ModuleType);
+			moduleName, parentId, moduleType);
 		if (engine == null)
 		{
 			SunEyeVision.Log.LogHelper.Error($"[引擎还原] 建模块失败 id={node.Id} name={node.Name}");

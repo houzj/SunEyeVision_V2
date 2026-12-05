@@ -1,6 +1,7 @@
 using System;
 using System.CodeDom.Compiler;
 using System.Collections;
+using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
 using System.Reflection;
@@ -23,7 +24,8 @@ public class RemoteLoader : MarshalByRefObject
 
 	private const string OUT_ASSEMBLY_PDB_NAME = "GlobalUserScript.pdb";
 
-	private CSharpCodeProvider objCSharpCodePrivoder = new CSharpCodeProvider();
+	// CodeDom 的编译能力在 .NET 10 不可用（实测 PlatformNotSupportedException），
+	// 编译后端改用 Roslyn；输入（源码 + 引用清单）与输出（程序集 + 错误列表）契约不变。
 
 	private string ApplicationPath = AppDomain.CurrentDomain.SetupInformation.ApplicationBase;
 
@@ -61,8 +63,6 @@ public class RemoteLoader : MarshalByRefObject
 		_iProcessClass = null;
 		_objectClass = null;
 		_objAssembly = null;
-		objCSharpCodePrivoder.Dispose();
-		objCSharpCodePrivoder = null;
 	}
 
 	public override object InitializeLifetimeService()
@@ -210,62 +210,81 @@ public class RemoteLoader : MarshalByRefObject
 			{
 				File.Delete(ApplicationPath + "GlobalUserScript.pdb");
 			}
-			CompilerParameters compilerParameters = new CompilerParameters();
-			compilerParameters.GenerateExecutable = false;
-			compilerParameters.GenerateInMemory = false;
-			compilerParameters.IncludeDebugInformation = false;
-			compilerParameters.OutputAssembly = ApplicationPath + "GlobalUserScript.dll";
-			compilerParameters.WarningLevel = 4;
-			string location = typeof(HikCompileMessage).Assembly.Location;
-			if (!references.Contains(location))
+			// 引用解析：原厂清单给的是程序集路径或文件名；文件存在按路径，否则按文件名在当前运行里找。
+			List<Microsoft.CodeAnalysis.MetadataReference> metadata =
+				new List<Microsoft.CodeAnalysis.MetadataReference>();
+			HashSet<string> added = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+			string selfLocation = typeof(HikCompileMessage).Assembly.Location;
+			if (!references.Contains(selfLocation))
 			{
-				references.Add(typeof(HikCompileMessage).Assembly.Location);
+				references.Add(selfLocation);
 			}
 			foreach (object reference in references)
 			{
-				string value = (string)reference;
-				compilerParameters.ReferencedAssemblies.Add(value);
-			}
-			string text = "/lib:";
-			string text2 = ApplicationPath + "DLL";
-			string compilerOptions = compilerParameters.CompilerOptions;
-			compilerParameters.CompilerOptions = compilerOptions + " \"" + text + text2 + "\"";
-			compilerParameters.CompilerOptions += " /unsafe";
-			DateTime now = DateTime.Now;
-			CompilerResults compilerResults = null;
-			try
-			{
-				LogHelper.Debug("CompileAssemblyFromSource start");
-				compilerResults = objCSharpCodePrivoder.CompileAssemblyFromSource(compilerParameters, source);
-				LogHelper.Debug("CompileAssemblyFromSource end");
-				if (File.Exists(ApplicationPath + "GlobalUserScript.dll"))
+				string value = reference as string;
+				string resolved = ResolveReferencePath(value);
+				if (resolved != null && added.Add(resolved))
 				{
-					FileInfo fileInfo = new FileInfo(ApplicationPath + "GlobalUserScript.dll");
-					lastDateTime = fileInfo.LastWriteTime;
-				}
-				else
-				{
-					lastDateTime = DateTime.Now;
+					metadata.Add(Microsoft.CodeAnalysis.MetadataReference.CreateFromFile(resolved));
 				}
 			}
-			catch (Exception ex)
+			// 补当前运行已加载的 BCL 与平台程序集，保证脚本能 using System / 平台类型。
+			foreach (Assembly loaded in AppDomain.CurrentDomain.GetAssemblies())
 			{
-				LogHelper.Error("compile is exception:" + ex.ToString());
-				ResultInfo.Add(new HikCompileMessage("编译错误：可能未正确添加引用集", 0, 0, warning: false));
-				return false;
-			}
-			DateTime now2 = DateTime.Now;
-			bool flag = false;
-			for (int i = 0; i < compilerResults.Errors.Count; i++)
-			{
-				if (!compilerResults.Errors[i].IsWarning)
+				if (loaded.IsDynamic || string.IsNullOrEmpty(loaded.Location))
 				{
-					flag = true;
+					continue;
 				}
-				HikCompileMessage value2 = new HikCompileMessage(compilerResults.Errors[i].ErrorText, compilerResults.Errors[i].Line, compilerResults.Errors[i].Column, compilerResults.Errors[i].IsWarning);
-				ResultInfo.Add(value2);
+				if (added.Add(loaded.Location))
+				{
+					metadata.Add(Microsoft.CodeAnalysis.MetadataReference.CreateFromFile(loaded.Location));
+				}
 			}
-			if (flag)
+			string outputAssembly = ApplicationPath + "GlobalUserScript.dll";
+			Microsoft.CodeAnalysis.Emit.EmitResult emit;
+			using (FileStream peStream = new FileStream(outputAssembly, FileMode.Create, FileAccess.Write))
+			{
+				LogHelper.Debug("Roslyn compile start");
+				Microsoft.CodeAnalysis.CSharp.CSharpCompilation compilation =
+					Microsoft.CodeAnalysis.CSharp.CSharpCompilation.Create(
+						"GlobalUserScript",
+						new[] { Microsoft.CodeAnalysis.CSharp.CSharpSyntaxTree.ParseText(source ?? string.Empty) },
+						metadata,
+						new Microsoft.CodeAnalysis.CSharp.CSharpCompilationOptions(
+							Microsoft.CodeAnalysis.OutputKind.DynamicallyLinkedLibrary,
+							allowUnsafe: true));
+				emit = compilation.Emit(peStream);
+				LogHelper.Debug("Roslyn compile end");
+			}
+			if (File.Exists(outputAssembly))
+			{
+				lastDateTime = new FileInfo(outputAssembly).LastWriteTime;
+			}
+			else
+			{
+				lastDateTime = DateTime.Now;
+			}
+			bool hasError = false;
+			foreach (Microsoft.CodeAnalysis.Diagnostic diagnostic in emit.Diagnostics)
+			{
+				Microsoft.CodeAnalysis.DiagnosticSeverity severity = diagnostic.Severity;
+				if (severity == Microsoft.CodeAnalysis.DiagnosticSeverity.Hidden)
+				{
+					continue;
+				}
+				bool isWarning = severity != Microsoft.CodeAnalysis.DiagnosticSeverity.Error;
+				if (!isWarning)
+				{
+					hasError = true;
+				}
+				Microsoft.CodeAnalysis.FileLinePositionSpan span = diagnostic.Location.GetLineSpan();
+				ResultInfo.Add(new HikCompileMessage(
+					diagnostic.GetMessage(),
+					span.StartLinePosition.Line + 1,
+					span.StartLinePosition.Character + 1,
+					isWarning));
+			}
+			if (hasError || !emit.Success)
 			{
 				return false;
 			}
@@ -280,6 +299,40 @@ public class RemoteLoader : MarshalByRefObject
 			return false;
 		}
 		return true;
+	}
+
+	/// <summary>
+	/// 解析引用：绝对/相对路径且存在则直接用；否则按文件名在当前目录、模块目录与已加载程序集里找。
+	/// 找不到返回 null（该引用被跳过，缺失的类型会在编译诊断里报出来，不静默成功）。
+	/// </summary>
+	private string ResolveReferencePath(string reference)
+	{
+		if (string.IsNullOrEmpty(reference))
+		{
+			return null;
+		}
+		if (File.Exists(reference))
+		{
+			return Path.GetFullPath(reference);
+		}
+		string candidate = Path.Combine(ApplicationPath, reference);
+		if (File.Exists(candidate))
+		{
+			return candidate;
+		}
+		string fileName = Path.GetFileName(reference);
+		foreach (Assembly loaded in AppDomain.CurrentDomain.GetAssemblies())
+		{
+			if (loaded.IsDynamic || string.IsNullOrEmpty(loaded.Location))
+			{
+				continue;
+			}
+			if (string.Equals(Path.GetFileName(loaded.Location), fileName, StringComparison.OrdinalIgnoreCase))
+			{
+				return loaded.Location;
+			}
+		}
+		return null;
 	}
 
 	public bool CreateShellInstance(ref ArrayList ResultInfo)

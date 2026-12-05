@@ -20,7 +20,7 @@ code{background:#f3f4f6;padding:1px 4px;border-radius:3px;font-size:12px}
 .legend{font-size:12px;color:#4b5563;margin:6px 0 0}
 </style></head><body>
 <h1>平台能力迁移对照总表</h1>
-<p>生成时间：2026-12-05 21:53:03　口径：与 VisionMaster 4.4.0 原厂实现逐项对照；原厂证据标注到「伪代码文件:行号」或「托管反编译文件:行号」。</p>
+<p>生成时间：2026-12-05 21:55:56　口径：与 VisionMaster 4.4.0 原厂实现逐项对照；原厂证据标注到「伪代码文件:行号」或「托管反编译文件:行号」。</p>
 <h2>缺口看板（先看这里）</h2>
 <div class="cards">
 <div class="card total"><div class="num">227</div><div class="lab">SDK 入口总数（重载合并）</div></div>
@@ -455,6 +455,9 @@ code{background:#f3f4f6;padding:1px 4px;border-radius:3px;font-size:12px}
 <tr><td>全局变量闭口</td><td>全局模块可能不存在、全局变量辅助类未迁、查询只返回空表</td>
 <td>方案建立后补齐 ID=13000 的全局模块（<code>EnsureGlobalVariableModule</code>），迁入 <code>GlobalVariableHelper</code>（增删改名/读写/备注），<code>IMVS_GetAllGlobalModule</code> 返回真实模块</td>
 <td>原厂由服务端随方案创建，本产品在加载与新建两处补齐；模块包缺失直接抛错，不退化空壳</td></tr>
+<tr><td>脚本编译后端</td><td>原厂用 CodeDom（<code>CSharpCodeProvider.CompileAssemblyFromSource</code>）</td>
+<td>.NET 10 实测抛 <code>PlatformNotSupportedException</code>，改用 Roslyn（<code>Microsoft.CodeAnalysis.CSharp</code> 4.12）编译；输入（源码 + 引用清单）与输出（程序集 + 错误列表）契约不变，编译诊断按原行号/列号回填</td>
+<td>探针实测：模板脚本编译成功并产出 <code>GlobalUserScript.dll</code>（2560 字节）</td></tr>
 </table>
 
 <h2>七、方法与边界</h2>

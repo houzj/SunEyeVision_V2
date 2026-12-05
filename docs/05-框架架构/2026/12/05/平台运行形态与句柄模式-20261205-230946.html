@@ -336,40 +336,49 @@ code{background:#f4f4f4;padding:1px 4px;border-radius:3px;font-size:13px}
 客户端还需要从服务端拿到完整对象图（模块、连线、订阅表），那是比命令本身大得多的一条链。</p>
 </div>
 
-<h2>剩余 6 个 SDK 缺口的取证状态（2026-12-05）</h2>
+<h2>剩余 SDK 缺口：4 项已按证据定案，2 项归 B4（2026-12-05 补齐）</h2>
 <table>
-<tr><th>入口</th><th>已取到的证据</th><th>卡在哪</th></tr>
-<tr><td><code>IMVS_SetProcRelatedWithGlobal</code></td>
-<td>命令 <b>1111</b>，格式 <code>"%d-%d\t%s"</code>（<code>05971_1806a98f0:105</code>）：命令码、一个整数、一个字符串</td>
-<td>整数是流程 ID 还是变量 ID、字符串是变量名还是路径，发送侧看不出</td></tr>
-<tr><td><code>IMVS_DeleteProcRelated</code></td>
-<td>命令 <b>1112</b>，格式 <code>"%d-%d\t%d"</code>（<code>05972_1806a9cd0:32</code>）：命令码 + 两个整数</td>
-<td>两个整数分别是哪两个标识未定</td></tr>
-<tr><td><code>IMVS_GetProcRelatedInfo</code></td><td>查询型，带出参结构；未定位其查询命令</td>
-<td>同属流程关联，需与上面两项一起定模型</td></tr>
+<tr><th>入口</th><th>证据</th><th>结论</th></tr>
 <tr><td><code>IMVS_RegisterResultCallBack4Object</code></td>
-<td>签名 <code>(handle, callback, user)</code>，进 <code>FUN_1806777e0(obj, callback, user)</code>（<code>05536_180652a60:42</code>）；
-普通注册 <code>IMVS_PF_RegisterResultCallBack</code> 进的是 <b>另一个</b>函数 <code>FUN_18061bd80(obj, callback, user, <b>0</b>)</code>（<code>05254_1806424b0:36</code>）</td>
-<td>两条注册路径确实不同，差异在 <code>FUN_1806777e0</code> 内部；未读该函数前不能按「等价于普通注册」处理</td></tr>
+<td><code>FUN_1806777e0</code>（<code>05853_1806777e0:11-36</code>）：回调存 <code>+0x23f8</code>、
+userData 存 <code>+0x2400</code>，并把同一对值写进 <code>+0x13a80</code> 对象的 <code>+0x70/+0x78</code>；
+槽位已有回调且新回调非空时记日志 <code>m_cbOutputPlatform4ObjInfo is not NULL…</code> 并返回 <code>0xe0000007</code></td>
+<td><b>独立回调槽</b>，不是普通平台回调的别名。同一结构体二次回调：
+<code>06061_1806c2eb0:169-172</code>（工作状态）、<code>06023_1806bbfc0:153-177</code>（停止状态）。
+已按此实现，<code>0xE0000007</code> 即原厂文案 <code>IMVS_EC_NOT_SUPPORT</code>（<code>04897_180615270:589</code>）</td></tr>
+<tr><td><code>IMVS_SetProcRelatedWithGlobal</code></td>
+<td>命令 <b>1111</b>（<code>05971_1806a98f0:105</code>，<code>"%d-%d\t%s"</code>）；
+服务端 <code>case 0x457</code> / <code>case 0x458</code> 无任何处理，只置 <code>-0x1ffffff9</code>
+（<code>02119_180602df0:8873-8876</code>）</td>
+<td>原厂服务端<b>未实现</b>该命令，恒定回 <code>0xE0000007</code>。本方按同码返回，
+前置只保留句柄校验 <code>0xE0000006</code>（<code>05453_18064e400:17</code>）</td></tr>
+<tr><td><code>IMVS_DeleteProcRelated</code></td>
+<td>命令 <b>1112</b>（<code>05972_1806a9cd0:32</code>，<code>"%d-%d\t%d"</code>），服务端同上</td>
+<td>同上，已按 <code>0xE0000007</code> 实现</td></tr>
+<tr><td><code>IMVS_GetProcRelatedInfo</code></td>
+<td>命令 <b>1113</b>（<code>05973_1806a9e50:99-100</code>，<code>"%d-%d"</code>）；
+服务端 <code>case 0x459</code> 先把 <code>0xe0000007</code> 写进应答文本再置 <code>-0x1ffffff9</code>（<code>02119_180602df0:13621-13630</code>）</td>
+<td>同上，已按 <code>0xE0000007</code> 实现</td></tr>
+<tr><td><code>IMVS_PF_GetProcedureShieldStatus</code></td>
+<td><code>05283_180643f90:37</code> 与 <code>IMVS_GetProcedureShieldGlobalCtrl</code> 落到<b>同一</b>实现
+<code>FUN_180674330</code>（<code>SM_GetProcedureShieldGlobalCtrl</code>）</td>
+<td>同义入口，已转发到同一宿主方法（等价）</td></tr>
 <tr><td><code>IMVS_ExportMultiProcess</code><br><code>IMVS_ImportMultiProcess</code></td>
-<td>多流程批量导入导出，属方案批次能力</td><td>依赖批次容器格式（B4/B3 范围）</td></tr>
+<td>导入为命令 <b>1115</b>（<code>05930_180699500:104</code>，<code>"%d-%u\t%u\t%s\t%s\t%u"</code>）：
+命令码、客户端类型、<code>nIdAllocateWay</code>、路径、口令串、一个 int；路径长度 <code>≥0x105</code> 报
+<code>0xe0000209</code>，<code>nIdAllocateWay ≥ 2</code> 报 <code>0xe0000001</code>；
+拼完报文后<b>起线程异步执行</b>（<code>FUN_1806bc2a0</code>），入口立即返回 0。
+导出侧 <code>FUN_1806985c0</code> 反编译为空函数体</td>
+<td><b>实现不了就不假装</b>：导入要先有多流程容器格式、ID 分配策略与异步进度上报，
+属 B4 完整生产链；导出侧连命令码都取不到。保持缺项，归 B4</td></tr>
 </table>
 <div class="note">
-<p><b>三条取证通道的结论（2026-12-05）</b>：</p>
-<ul>
-<li>1111/1112 的服务端 <code>case</code> 落到通用分派 <code>1805a8000</code>，拿不到逐命令的字段解析；</li>
-<li>反射原厂托管程序集被沙箱策略拒绝（<em>Reflection.Assembly load APIs execute arbitrary .NET code</em>）；</li>
-<li>改用 REA 静态读托管元数据成功（<code>iMVS-6000PlatformSDKCS.dll</code>，sha256
-<code>338c4c4d…ddb0dc</code>，1394 个 TypeDef、4674 条 Param 行），但
-<b><code>ProcRelated</code> / <code>MultiProcess</code> / <code>RegisterResultCallBack4Object</code> 三个词在该程序集中一个都不存在</b>；
-<code>PublicFile/x64/VM.PlatformSDKCS.dll</code> 与 <code>Applications/GlobalScript/iMVS-6000PlatformSDKCS.dll</code> 同样没有。</li>
-</ul>
-<p>即：这 6 个名字只存在于<b>原生导出表</b> <code>iMVS-6000PlatformSDK.dll</code>，
-原厂安装包里没有任何托管包装暴露它们，因此<b>参数名无从取得</b>，只能从原厂函数体反推。</p>
-<p>维持缺项判定，不按数字猜语义。后续可选路径：
-(a) 读 <code>FUN_1806777e0</code> 定 4Object 与普通注册的差异；
-(b) 读通用分派 <code>1805a8000</code> 的命令表，定位 1111/1112 的真实处理函数；
-(c) 由 B5 对象模型设计统一给出「流程↔全局变量关联」数据模型后一次性补 1111/1112/查询。</p>
+<p><b>一处方法性更正</b>：上一版把 1111/1112 记为「服务端落到通用分派 <code>1805a8000</code>，拿不到字段解析」。
+实际是这两条 <code>case</code> 的分支体就写着 <code>return 0xE0000007</code>——不是取不到，是原厂压根没实现。
+当时的疏漏是只按「case 体执行了什么」看，没有把 case 体为空/直返当作结论本身。</p>
+<p>另：<code>FUN_180612100</code> 经全文核对是 <code>sprintf_s("%d")</code> 的整数转字符串
+（<code>04873_180612100:22</code>），不是「命令码构造函数」；命令码始终由 <code>_snprintf_s</code> 的第一个
+<code>%d</code> 实参给出（<code>180658c50</code> 是 <code>"%u"</code> 的同伴）。</p>
 </div>
 
 <h2>后续任务</h2>

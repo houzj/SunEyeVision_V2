@@ -109,6 +109,14 @@ internal static class NativeMethods
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
+	public static int IMVS_RegisterResultCallBack4Object(IntPtr handle, delegateOutputCallBack pOutputCallBack, IntPtr user)
+	{
+		// 原厂存到独立槽位 m_cbOutputPlatform4ObjInfo（05853_1806777e0），
+		// 同一结构体上报时再回调一次，不是普通平台回调的别名。
+		return SevPlatformHost.RegisterResultCallBack4Object(handle, pOutputCallBack, user);
+	}
+
+	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
 	public static int IMVS_ClearCustomOutputInfo(IntPtr handle, uint nProcessID)
 	{
 				ISevPlatformHostBackend backend = SevPlatformHostBackend.Engine;
@@ -613,6 +621,26 @@ internal static class NativeMethods
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
+	// 原厂签名 (handle, int, pstRelateGlobalIDList)；结构指针本产品不解引用（命令恒回 0xE0000007）。
+	public static int IMVS_SetProcRelatedWithGlobal(IntPtr handle, uint nProcessID, IntPtr pstRelateGlobalIDList)
+	{
+		return SevPlatformHost.SetProcRelatedWithGlobal(handle);
+	}
+
+	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
+	// 原厂签名 (handle, int, int)；报文 1112 的两个整型字段顺序即实参顺序（05972_1806a9cd0:32）。
+	public static int IMVS_DeleteProcRelated(IntPtr handle, uint nProcessID, uint nRelatedId)
+	{
+		return SevPlatformHost.DeleteProcRelated(handle);
+	}
+
+	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
+	public static int IMVS_GetProcRelatedInfo(IntPtr handle, uint nProcessID, IntPtr pstRelateGlobalIDList)
+	{
+		return SevPlatformHost.GetProcRelatedInfo(handle);
+	}
+
+	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
 	public static int IMVS_AddOneModuleWithProcId(IntPtr handle, [MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "SunEyeVision.PlatformSDKCS.UTF8Marshaler")] string strModuleName, uint nProcessID)
 	{
 				// 原厂由服务端在指定流程下新建模块并分配 ID；本产品就地建节点。
@@ -669,6 +697,14 @@ internal static class NativeMethods
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
 	public static int IMVS_GetProcedureShieldGlobalCtrl(IntPtr handle, uint nProcessID, ref uint nShiledFlag)
+	{
+		return SevPlatformHost.GetProcedureShieldGlobalCtrl(nProcessID, ref nShiledFlag);
+	}
+
+	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
+	// 原厂 PF 版与 IMVS_GetProcedureShieldGlobalCtrl 落到同一实现 FUN_180674330
+	// （SM_GetProcedureShieldGlobalCtrl，05283_180643f90:37），仅入口名不同。
+	public static int IMVS_PF_GetProcedureShieldStatus(IntPtr handle, uint nProcessID, ref uint nShiledFlag)
 	{
 		return SevPlatformHost.GetProcedureShieldGlobalCtrl(nProcessID, ref nShiledFlag);
 	}

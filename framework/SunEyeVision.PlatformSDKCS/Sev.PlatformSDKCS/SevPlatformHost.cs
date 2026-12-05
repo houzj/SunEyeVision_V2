@@ -416,6 +416,8 @@ internal static class SevPlatformHost
 			}
 			ServerClients.Clear();
 			_handle = IntPtr.Zero;
+			_outputPlatform4ObjectCallBack = null;
+			_outputPlatform4ObjectUser = IntPtr.Zero;
 			Processes.Clear();
 			ProcessShieldFlags.Clear();
 			ModuleEnableFlags.Clear();
@@ -539,6 +541,61 @@ internal static class SevPlatformHost
 	}
 
 	/// <summary>
+	/// 客户端注册的「对象结果回调」（原厂 <c>IMVS_RegisterResultCallBack4Object</c> →
+	/// <c>CServerManager::SM_RegisterResultCallBack4Object</c>，<c>05853_1806777e0</c>）。
+	/// 原厂把它放在独立槽位 <c>+0x23f8</c>（<c>m_cbOutputPlatform4ObjInfo</c>），
+	/// 与普通平台消息回调 <c>+0x23d0</c> 并存；上报时对同一结构体再回调一次，
+	/// userData 取各自的槽位（<c>06061_1806c2eb0:169-172</c> 工作状态、
+	/// <c>06023_1806bbfc0:153-177</c> 停止状态），两个订阅者互不影响。
+	/// </summary>
+	private static delegateOutputCallBack _outputPlatform4ObjectCallBack;
+
+	/// <summary>4Object 槽位登记的 userData（原厂 <c>+0x2400</c>，与普通槽位的 <c>+0x23e0</c> 分开）。</summary>
+	private static IntPtr _outputPlatform4ObjectUser;
+
+	/// <summary>
+	/// 注册对象结果回调。原厂判据（<c>05853_1806777e0:11-24</c>）：
+	/// 句柄查不到对象返回 <c>0xE0000006</c>；槽位已占用且新回调非空返回 <c>0xE0000007</c>
+	/// （<c>0xE0000007</c> 的原厂文案是 <c>IMVS_EC_NOT_SUPPORT</c>，
+	/// 见 <c>04897_180615270:589</c>），必须先传 <c>null</c> 注销才能换一个。
+	/// </summary>
+	internal static int RegisterResultCallBack4Object(IntPtr handle, delegateOutputCallBack callback, IntPtr user)
+	{
+		lock (SyncRoot)
+		{
+			if (handle == IntPtr.Zero || handle != _handle)
+			{
+				return unchecked((int)0xE0000006);
+			}
+			if (_outputPlatform4ObjectCallBack != null && callback != null)
+			{
+				return ImvsSdkDefine.IMVS_EC_NOT_SUPPORT;
+			}
+			_outputPlatform4ObjectCallBack = callback;
+			_outputPlatform4ObjectUser = callback == null ? IntPtr.Zero : user;
+			return Ok;
+		}
+	}
+
+	/// <summary>把一次平台消息补发给 4Object 槽位（原厂是同一结构体的第二次回调）。</summary>
+	private static void RaisePlatform4ObjectInfo(IntPtr shell)
+	{
+		delegateOutputCallBack callback = _outputPlatform4ObjectCallBack;
+		if (callback == null)
+		{
+			return;
+		}
+		try
+		{
+			callback(shell, _outputPlatform4ObjectUser);
+		}
+		catch (Exception ex)
+		{
+			LogHelper.Error("对象结果回调分发失败：" + ex.Message);
+		}
+	}
+
+	/// <summary>
 	/// 触发一次平台消息（服务端 → 客户端唯一观察通道）。
 	/// 载荷按原厂结构体字节传递，由 <c>CSevObjectBase.delegateOutputCallBackFunc</c>
 	/// 按 <paramref name="infoType"/> 反序列化成对应结构再分发给既有订阅者。
@@ -546,7 +603,8 @@ internal static class SevPlatformHost
 	internal static void RaisePlatformInfo(uint infoType, byte[] payload)
 	{
 		delegateOutputCallBack callback = _outputPlatformInfoCallBack;
-		if (callback == null)
+		delegateOutputCallBack callback4Object = _outputPlatform4ObjectCallBack;
+		if (callback == null && callback4Object == null)
 		{
 			LogHelper.Error("平台消息无人接收（未注册回调）：infoType=" + infoType);
 			return;
@@ -569,7 +627,11 @@ internal static class SevPlatformHost
 				nReserved = new uint[4]
 			};
 			Marshal.StructureToPtr(info, shell, false);
-			callback(shell, IntPtr.Zero);
+			if (callback != null)
+			{
+				callback(shell, IntPtr.Zero);
+			}
+			RaisePlatform4ObjectInfo(shell);
 		}
 		catch (Exception ex)
 		{
@@ -1842,6 +1904,44 @@ internal static class SevPlatformHost
 	{
 		ISevPlatformHostBackend backend = SevPlatformHostBackend.Engine;
 		return backend.SetSolModify(modifyFlag) ? Ok : ParamNotExist;
+	}
+
+	/// <summary>
+	/// 设置流程与全局变量的关联（原厂 <c>IMVS_SetProcRelatedWithGlobal</c>，<c>05453_18064e400</c>，
+	/// 报文 <c>1111-&lt;流程标识&gt;\t&lt;结构里的 id 列表&gt;</c>，<c>05971_1806a98f0:105</c>）。
+	/// 原厂服务端对该命令直接回 <c>0xE0000007</c>：<c>02119_180602df0:8873-8876</c> 的
+	/// <c>case 0x457/case 0x458</c> 无任何处理，只置 <c>-0x1ffffff9</c>；查询用的
+	/// <c>case 0x459</c>（<c>:13621</c>）同样回该码。也就是该能力在 4.4.0 服务端未实现。
+	/// 本方按同一结果返回，不另造关联表——造了反而与原件行为不一致。
+	/// </summary>
+	internal static int SetProcRelatedWithGlobal(IntPtr handle)
+	{
+		return CheckHandleOrNotSupported(handle);
+	}
+
+	/// <summary>删除流程关联（原厂 <c>IMVS_DeleteProcRelated</c>，<c>05454_18064e510</c>，报文 1112），语义同上。</summary>
+	internal static int DeleteProcRelated(IntPtr handle)
+	{
+		return CheckHandleOrNotSupported(handle);
+	}
+
+	/// <summary>查询流程关联（原厂 <c>IMVS_GetProcRelatedInfo</c>，<c>05455_18064e620</c>，报文 1113），语义同上。</summary>
+	internal static int GetProcRelatedInfo(IntPtr handle)
+	{
+		return CheckHandleOrNotSupported(handle);
+	}
+
+	/// <summary>
+	/// 三个流程关联入口的公共前置：原厂先按句柄查对象，查不到返回 <c>0xE0000006</c>
+	/// （<c>05453_18064e400:17</c> 的 <c>-0x1ffffffa</c>），查到后命令本身回 <c>0xE0000007</c>。
+	/// </summary>
+	private static int CheckHandleOrNotSupported(IntPtr handle)
+	{
+		if (handle == IntPtr.Zero || handle != _handle)
+		{
+			return unchecked((int)0xE0000006);
+		}
+		return ImvsSdkDefine.IMVS_EC_NOT_SUPPORT;
 	}
 
 	/// <summary>保存方案（原厂 IMVS_SaveSolution）。附加数据 pData 原厂用于扩展段，本产品不使用。</summary>

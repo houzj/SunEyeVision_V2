@@ -726,10 +726,18 @@ public static class SevSolutionFileStore
 		};
 		foreach (KeyValuePair<string, string> pair in module.ParamValues)
 		{
+			if (module.IsTransientParamCore(pair.Key))
+			{
+				continue;
+			}
 			node.Params[pair.Key] = pair.Value;
 		}
 		foreach (KeyValuePair<string, byte[]> pair2 in module.ParamBinary)
 		{
+			if (module.IsTransientParamCore(pair2.Key))
+			{
+				continue;
+			}
 			node.BinaryParams[pair2.Key] = Convert.ToBase64String(pair2.Value ?? Array.Empty<byte>());
 		}
 		foreach (KeyValuePair<string, byte[]> pair3 in module.UIParams)

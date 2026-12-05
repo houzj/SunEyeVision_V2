@@ -223,21 +223,65 @@ public class GlobalVariableModuleTool : SevModule, IVarModule
 			varStore.LoadFromVariableBuffer(table);
 		}
 		// 恢复态不回写变量表参数，只物化取值通道与端口，避免打开方案即被标记为已修改。
-		PublishScriptValues(markModified: false);
+		PublishVarTable(rebuildOutputs: false, markModified: false);
 		GlobalVarHelper.InitGlobalVarOutputIO(IsParastic ? HostModule : this);
 	}
 
 	/// <summary>已经物化过 <c>GlobalScipt-&lt;变量名&gt;</c> 参数的变量名，用于删除后清理同名参数。</summary>
 	private readonly HashSet<string> publishedScriptValues = new HashSet<string>(StringComparer.Ordinal);
 
-	/// <summary>把变量表回写为同名参数，并按需同步输出端口集合（原厂变量增删后重绑 IO）。</summary>
-	private void PublishVarTable(bool rebuildOutputs = true)
+	/// <summary>
+	/// 方案持久化只保留模块数据（<c>GlobalValueList-str</c>，带分组、链接、组合子项与值）。
+	/// <c>VarCount</c> / <c>VarGroupInfo</c> / <c>GlobalValueList</c> 是读取时由变量表派生的投影
+	/// （原厂 <c>0x18001c5a0.c</c> 现场计算，二进制里的 <c>stVarValue</c> 指针不跨进程），
+	/// 其余是原厂一次性命令参数与 <c>GlobalScipt-</c> 取值通道，都不应落盘。
+	/// </summary>
+	protected override bool IsTransientParam(string key)
 	{
-		SetParamValue(VarCountParam, varStore.GetVarCountText());
-		SetParamValue(VarGroupInfoParam, varStore.GetGroupInfoText());
-		SetBinaryParamValue(GlobalValueListParam, varStore.BuildVariableBuffer());
-		SetParamValue(GlobalValueListTextParam, varStore.BuildXml());
-		PublishScriptValues(markModified: true);
+		if (string.IsNullOrEmpty(key))
+		{
+			return false;
+		}
+		if (key.StartsWith(ScriptValuePrefix, StringComparison.Ordinal))
+		{
+			return true;
+		}
+		switch (key)
+		{
+		case VarCountParam:
+		case VarGroupInfoParam:
+		case GlobalValueListParam:
+		case AddVarParam:
+		case ModifyVarParam:
+		case DeleteVarParam:
+		case AddGroupParam:
+		case DeleteGroupParam:
+		case RenameGroupParam:
+		case InitGroupInfoParam:
+			return true;
+		default:
+			return false;
+		}
+	}
+
+	/// <summary>把变量表回写为同名参数，并按需同步输出端口集合（原厂变量增删后重绑 IO）。</summary>
+	private void PublishVarTable(bool rebuildOutputs = true, bool markModified = true)
+	{
+		if (markModified)
+		{
+			SetParamValue(VarCountParam, varStore.GetVarCountText());
+			SetParamValue(VarGroupInfoParam, varStore.GetGroupInfoText());
+			SetBinaryParamValue(GlobalValueListParam, varStore.BuildVariableBuffer());
+			SetParamValue(GlobalValueListTextParam, varStore.BuildXml());
+		}
+		else
+		{
+			SetRuntimeParamValue(VarCountParam, varStore.GetVarCountText());
+			SetRuntimeParamValue(VarGroupInfoParam, varStore.GetGroupInfoText());
+			SetRuntimeBinaryParamValue(GlobalValueListParam, varStore.BuildVariableBuffer());
+			SetRuntimeParamValue(GlobalValueListTextParam, varStore.BuildXml());
+		}
+		PublishScriptValues(markModified);
 		if (rebuildOutputs)
 		{
 			GlobalVarHelper.InitGlobalVarOutputIO(IsParastic ? HostModule : this);

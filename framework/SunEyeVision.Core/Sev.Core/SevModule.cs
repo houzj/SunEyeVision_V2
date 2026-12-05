@@ -3989,6 +3989,26 @@ public class SevModule : SevFrameTreeBase, ISevModule, ISevFrameBase, IParent, I
 	}
 
 	/// <summary>
+	/// 该参数键是否只承载「命令」语义、不参与方案持久化。
+	///
+	/// 原厂服务端在参数写入时就把这类参数消费成模块状态（例如全局变量模块的
+	/// <c>AddVar</c> / <c>ModifyVar</c> / <c>DeleteVar</c> / 分组命令），命令本身不落盘；
+	/// 本产品由模块在 <see cref="OnParamChanged"/> / <see cref="OnBinaryParamChanged"/> 里消费，
+	/// 若照常写盘会让方案文件带上一次性命令与无效指针。
+	/// 默认返回 false：只把参数当持久状态的模块无需实现。
+	/// </summary>
+	protected virtual bool IsTransientParam(string key)
+	{
+		return false;
+	}
+
+	/// <summary>由文件容器在写盘前询问参数是否落盘（同程序集内的入口）。</summary>
+	internal bool IsTransientParamCore(string key)
+	{
+		return IsTransientParam(key);
+	}
+
+	/// <summary>
 	/// 二进制参数是否已存在（例如 ROI 的 RoiType 由参数对象写入，首次创建时需要判断是否要写默认值）。
 	/// </summary>
 	protected bool HasBinaryParam(string key)

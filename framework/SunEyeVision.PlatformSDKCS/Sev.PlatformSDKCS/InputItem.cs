@@ -28,8 +28,7 @@ public class InputItem
 		INPUT_TYPE_ANNULUS,
 		INPUT_TYPE_CIRCLE,
 		INPUT_TYPE_FIXTURE,
-		INPUT_TYPE_IMAGE,
-		INPUT_TYPE_IMAGE3D
+		INPUT_TYPE_IMAGE
 	}
 
 	/// <summary>
@@ -445,42 +444,5 @@ public class InputItem
 	/// <summary>
 	/// 设置输入
 	/// </summary>
-	public void SetInputValue(RangeImageBaseData inputValue)
-	{
-		if (inputValue == null)
-		{
-			throw new SevCoreException(-536870911);
-		}
-		if (InputType.INPUT_TYPE_IMAGE3D != Type)
-		{
-			throw new SevCoreException(-536870129);
-		}
-		if (14 != Names.Length)
-		{
-			throw new SevCoreException(-536870129);
-		}
-		int num = 0;
-		BytesData stBytesData = default;
-		BytesData stBytesData2 = default;
-		stBytesData.pData = ExternalCallHelper.Bytes2IntPtr(inputValue.ImageData);
-		stBytesData.nDataLen = inputValue.DataLen;
-		RefModuParams.SetInputBytes(Names[0], stBytesData);
-		stBytesData2.pData = ExternalCallHelper.Bytes2IntPtr(inputValue.IntensityImageData?.ImageData ?? null);
-		stBytesData2.nDataLen = inputValue.IntensityImageData?.DataLen ?? 0;
-		RefModuParams.SetInputBytes(Names[1], stBytesData2);
-		RefModuParams.SetInputInt(Names[2], new int[1] { inputValue.IntensityImageData.Width });
-		RefModuParams.SetInputInt(Names[3], new int[1] { inputValue.IntensityImageData.Height });
-		RefModuParams.SetInputInt(Names[4], new int[1] { inputValue.IntensityImageData.Pixelformat });
-		RefModuParams.SetInputInt(Names[5], new int[1] { inputValue.Width });
-		RefModuParams.SetInputInt(Names[6], new int[1] { inputValue.Height });
-		RefModuParams.SetInputInt(Names[7], new int[1] { inputValue.Pixelformat });
-		RefModuParams.SetInputInt(Names[8], new int[1] { inputValue.Xoffset });
-		RefModuParams.SetInputInt(Names[9], new int[1] { inputValue.Yoffset });
-		RefModuParams.SetInputInt(Names[10], new int[1] { inputValue.Zoffset });
-		RefModuParams.SetInputFloat(Names[11], new float[1] { inputValue.Xscale });
-		RefModuParams.SetInputFloat(Names[12], new float[1] { inputValue.Yscale });
-		RefModuParams.SetInputFloat(Names[13], new float[1] { inputValue.Zscale });
-		ExternalCallHelper.FreeBytesIntPtr(stBytesData.pData);
-		ExternalCallHelper.FreeBytesIntPtr(stBytesData2.pData);
-	}
+	
 }

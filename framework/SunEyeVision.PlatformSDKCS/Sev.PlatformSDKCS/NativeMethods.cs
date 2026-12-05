@@ -725,6 +725,13 @@ internal static class NativeMethods
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
+	// 原厂：句柄无效 0xE0000006，流程 ID 非法 0xE0000001，成功把状态写回出参（05290_1806445d0 → 05925_180696cc0）。
+	public static int IMVS_PF_GetProcessWorkStatus(IntPtr handle, uint nProcessID, out int nWorkStatus)
+	{
+		return SevPlatformHost.GetProcessWorkStatus(handle, nProcessID, out nWorkStatus);
+	}
+
+	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
 	public static int IMVS_CopyModuleParam(IntPtr handle, uint nSrcModuleId, uint nDstModuleId)
 	{
 				// 全部参数：运行参数 + 二进制参数 + 界面参数。

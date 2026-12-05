@@ -64,7 +64,7 @@ OVERRIDE = {
     'IMVS_GetProcRelatedInfo': ('实现', 'SevPlatformHost.GetProcRelatedInfo：原厂 case 0x459 同样回 0xE0000007（02119:13621）'),
     'IMVS_SetProcRelatedWithGlobal': ('实现', 'SevPlatformHost.SetProcRelatedWithGlobal：原厂 case 0x457 无处理只回 0xE0000007，本方同码（02119:8873）'),
     'IMVS_DestroyHandleWithServer': ('实现', 'IMVS_DestroyHandleWithServer：原厂 05537_180652b70 校验句柄后回收，本方句柄同源'),
-    'IMVS_PF_GetProcessWorkStatus': ('待核', '本方有 busy/idle 回调，需确认对外查询口径'),
+    'IMVS_PF_GetProcessWorkStatus': ('实现', 'SevPlatformHost.GetProcessWorkStatus：本地读与推送同源的状态表，模式 2 走命令 1054（05290_1806445d0 / 05925_180696cc0）'),
     'IMVS_PF_GetModulesByProcessId': ('待核', '本方有 IMVS_GetModuleListInProcess，需确认是否同一能力'),
     'IMVS_PF_GetModulesByProcessId_U': ('待核', '同上（_U 变体）'),
     'IMVS_PF_GetCallBackModuResStatus': ('待核', '回调结果状态查询未核对'),

@@ -418,10 +418,10 @@ userData 存 <code>+0x2400</code>，并把同一对值写进 <code>+0x13a80</cod
 该命令为 <b>1054</b>，报文 <code>"%d-%d"</code>（<code>05925:73</code>，两个字段即命令码与流程 ID，
 <code>param_2 &gt; 0</code> 否则回 <code>0xE0000001</code>）；应答按 <code>'-'</code> 拆成 ≥2 段，
 第 1 段必须是 <code>"OK"</code>，第 2 段 <code>atoi</code> 后写入出参（<code>05925:112-119</code>）</td>
-<td><b>暂不实现</b>：原厂服务端持有「每个流程当前工作状态」，本方只有推送态的
-<code>nWorkStatus</code>（<code>SevExecutionEngine.ReportBusy/ReportIdle</code> → 客户端回调），
-没有按流程的查询表。补这张表要跨 Core 与 PlatformSDKCS 两层加状态，收益与风险不匹配，
-留待 B5 对象模型一并做</td></tr>
+<td><b>已实现</b>：<code>SevPlatformHost.ProcessWorkStatuses</code> 就是原厂服务端那份状态的对应物，
+由 <code>ExecuteProcedureCore</code> 置 1、<code>ReportIdle</code> 置 0（与推送同批写，避免查询与推送分叉）；
+模式 2 走命令 1054 向服务端查，本地模式直接读表。句柄无效 <code>0xE0000006</code>、
+流程 ID 为 0 回 <code>0xE0000001</code>。默认值 0 的语义是「从未执行过 = 空闲」</td></tr>
 <tr><td><code>IMVS_PF_GetModulesByProcessId</code><br><code>IMVS_PF_GetModulesByProcessId_U</code></td>
 <td>两者都调 <code>FUN_180620cc0(handle, nProcessID, pList, flag)</code>，<b>flag 分别为 0 与 1</b>
 （<code>05276_180643950:40</code> / <code>05277_180643a40:36</code>）。函数体内 <code>flag==0</code> 时按

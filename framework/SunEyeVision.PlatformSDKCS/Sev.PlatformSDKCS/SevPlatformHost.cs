@@ -51,6 +51,14 @@ internal static class SevPlatformHost
 	/// <summary>流程屏蔽开关（1=屏蔽、0=正常），原厂由服务端保存。</summary>
 	private static readonly Dictionary<uint, uint> ProcessShieldFlags = new Dictionary<uint, uint>();
 
+	/// <summary>
+	/// 每个流程当前的工作状态（1=执行中、0=空闲）。原厂服务端在执行入口与结束上报处维护这份状态，
+	/// 客户端 <c>IMVS_PF_GetProcessWorkStatus</c>（命令 1054，<c>05925_180696cc0</c>）查的就是它；
+	/// 本产品由 <see cref="ExecuteProcedureCore"/>（置 1）与 <see cref="ReportIdle"/>
+	/// （置 0）维护同一份表。
+	/// </summary>
+	private static readonly Dictionary<uint, uint> ProcessWorkStatuses = new Dictionary<uint, uint>();
+
 	/// <summary>模块显示名（用于重名校验与查询），原厂由服务端保存。</summary>
 	private static readonly Dictionary<uint, string> ModuleNames = new Dictionary<uint, string>();
 
@@ -252,6 +260,24 @@ internal static class SevPlatformHost
 			int executeCode = ExecuteAllProcedures();
 			return executeCode == Ok ? "OK" : SevPlatformFrameCodec.ComposeError(executeCode);
 		}
+		if (command == SevPlatformClient.CommandGetProcessWorkStatus)
+		{
+			// 1054 查询流程工作状态（原厂 SM_GetProcessWorkStatus，报文 "%d-%d"）：
+			// 应答第 1 段 "OK"、第 2 段是状态（客户端 atoi 后写出参，05925_180696cc0:112-119）。
+			string[] workFields = SevPlatformFrameCodec.SplitFields(payload, '-');
+			if (workFields.Length < 1
+				|| !uint.TryParse(workFields[0], NumberStyles.Integer, CultureInfo.InvariantCulture, out uint workProcessId)
+				|| workProcessId == 0u)
+			{
+				return SevPlatformFrameCodec.ComposeError(unchecked((int)0xE0000109));
+			}
+			uint workStatus;
+			lock (ProcessWorkStatuses)
+			{
+				workStatus = ReadProcessWorkStatus(workProcessId);
+			}
+			return "OK-" + workStatus.ToString(CultureInfo.InvariantCulture);
+		}
 		if (command != SevPlatformClient.CommandRegister)
 		{
 			return SevPlatformFrameCodec.ComposeError(ImvsSdkDefine.IMVS_EC_NOT_SUPPORT);
@@ -358,6 +384,9 @@ internal static class SevPlatformHost
 			LogHelper.Error($"工作状态推送字段非法：{payload}");
 			return;
 		}
+		// 远端推来的状态同时落表，保证模式 2 下本地查询（1054 已由服务端回答，
+		// 这条是兜底一致）与推送值不会分叉。
+		SetProcessWorkStatus(processId, workStatus);
 		// 第三段（流程耗时）在原厂解析中可缺省，缺省时 nIsTimeValid=0。
 		float processTime = 0f;
 		bool hasTime = fields.Length >= 3
@@ -419,6 +448,10 @@ internal static class SevPlatformHost
 			_outputPlatform4ObjectCallBack = null;
 			_outputPlatform4ObjectUser = IntPtr.Zero;
 			Processes.Clear();
+			lock (ProcessWorkStatuses)
+			{
+				ProcessWorkStatuses.Clear();
+			}
 			ProcessShieldFlags.Clear();
 			ModuleEnableFlags.Clear();
 			ModuleNames.Clear();
@@ -2372,6 +2405,8 @@ internal static class SevPlatformHost
 		uint executeCount = 0u;
 		try
 		{
+			// 原厂服务端在执行开始时把该流程标为工作状态 1，查询（1054）据此回答。
+			SetProcessWorkStatus(processId, 1u);
 			if (!backend.TryExecuteProcedure(processId, out isNormal, out executeCount))
 			{
 				return Fail(ParamNotExist);
@@ -2453,6 +2488,8 @@ internal static class SevPlatformHost
 	/// </summary>
 	private static void ReportIdle(uint processId, bool isNormal = true, uint executeCount = 0, float processTime = 0f)
 	{
+		// 状态表与回调同批更新：查询（1054）与推送必须看到同一个值。
+		SetProcessWorkStatus(processId, 0u);
 		ImvsSdkDefine.IMVS_MODULE_WORK_STAUS status = new ImvsSdkDefine.IMVS_MODULE_WORK_STAUS
 		{
 			nWorkStatus = 0u,
@@ -2640,6 +2677,70 @@ internal static class SevPlatformHost
 			}
 		}
 		return last;
+	}
+
+	/// <summary>更新某个流程的工作状态（1=执行中、0=空闲）。</summary>
+	private static void SetProcessWorkStatus(uint processId, uint status)
+	{
+		lock (ProcessWorkStatuses)
+		{
+			ProcessWorkStatuses[processId] = status;
+		}
+	}
+
+	/// <summary>读某个流程的工作状态（调用方需已持有 <see cref="ProcessWorkStatuses"/> 的锁）。</summary>
+	private static uint ReadProcessWorkStatus(uint processId)
+	{
+		return ProcessWorkStatuses.TryGetValue(processId, out uint status) ? status : 0u;
+	}
+
+	/// <summary>
+	/// 查询流程工作状态（原厂 <c>IMVS_PF_GetProcessWorkStatus</c>，<c>05290_1806445d0</c> →
+	/// <c>CClientManager::PF_GetProcessWorkStatus</c>）：句柄无效回 <c>0xE0000006</c>，
+	/// 流程 ID 非法回 <c>0xE0000001</c>（<c>05925_180696cc0</c> 的
+	/// <c>Assertion Failed: int(nProcessID) &gt; PROCEDURE_ID_INVALID</c>）。
+	/// 模式 2 走命令 <b>1054</b>（报文 <c>"%d-%d"</c>，应答 <c>"OK-&lt;状态&gt;"</c>）；
+	/// 本地模式直接读与推送同源的状态表。
+	/// </summary>
+	internal static int GetProcessWorkStatus(IntPtr handle, uint processId, out int workStatus)
+	{
+		workStatus = 0;
+		if (handle == IntPtr.Zero || handle != _handle)
+		{
+			return unchecked((int)0xE0000006);
+		}
+		if (processId == 0u)
+		{
+			return unchecked((int)0xE0000001);
+		}
+		SevPlatformClient remote;
+		lock (SyncRoot)
+		{
+			remote = _client;
+		}
+		if (remote != null)
+		{
+			string body = remote.Request(
+				SevPlatformClient.CommandGetProcessWorkStatus,
+				processId.ToString(CultureInfo.InvariantCulture));
+			if (SevPlatformFrameCodec.TryParseError(body, out int remoteCode))
+			{
+				return remoteCode;
+			}
+			string[] replyFields = SevPlatformFrameCodec.SplitFields(body, '-');
+			if (replyFields.Length < 2 || !replyFields[0].StartsWith("OK", StringComparison.Ordinal))
+			{
+				return unchecked((int)0xE0000109);
+			}
+			return int.TryParse(replyFields[1], NumberStyles.Integer, CultureInfo.InvariantCulture, out workStatus)
+				? Ok
+				: unchecked((int)0xE0000109);
+		}
+		lock (ProcessWorkStatuses)
+		{
+			workStatus = (int)ReadProcessWorkStatus(processId);
+		}
+		return Ok;
 	}
 
 	/// <summary>连续运行循环：固定周期（起点到起点）执行一轮并上报空闲状态。</summary>

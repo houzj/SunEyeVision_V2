@@ -956,19 +956,26 @@ public sealed class SevCorePlatformBackend : ISevPlatformHostBackend
 				ModuleEdges.Add((preModuleId, nextModuleId));
 			}
 		}
-		// 原厂 IMVS_ConnectOneModule 由服务端按端口类型建立关联并刷新模块就绪状态；
-		// 进程内没有服务端，这里就地配对（同为 IMAGE 的组合端口按子项一一关联），
-		// 否则目标模块的必填输入永远没有来源、IsReady 停在 false，
-		// 执行会被「模块参数未配置完整」拦住（只放图像源时能跑、连线后跑不了）。
+		// 原厂 IMVS_ConnectOneModule 的端口配对与就绪刷新在服务端（原生 ConnectOneModule）完成，
+		// 托管层的 AutoLinkData 只做界面辅助。进程内没有服务端，这里把服务端那一半补全：
+		// 遍历后继模块的全部输入端口（含组合端口与可选端口），按类型从前序模块输出里取对应端口
+		// 建立关联；组合端口由 SevModule.Subscribe 逐子项配对，并触发 RelateIO 刷新模块就绪。
 		SevModule pre = FindModule(preModuleId);
 		SevModule next = FindModule(nextModuleId);
 		if (pre != null && next != null)
 		{
-			SevIO src = FindPortByType(pre.Outputs, "IMAGE");
-			SevIO dst = FindPortByType(next.Inputs, "IMAGE");
-			if (src != null && dst != null)
+			foreach (SevIO input in next.Inputs)
 			{
-				next.Subscribe(dst, src);
+				if (input == null || input.RelateIO != null)
+				{
+					continue;
+				}
+				SevIO output = FindPortByType(pre.Outputs, input.TypeName);
+				if (output == null)
+				{
+					continue;
+				}
+				next.Subscribe(input, output);
 			}
 		}
 		return true;

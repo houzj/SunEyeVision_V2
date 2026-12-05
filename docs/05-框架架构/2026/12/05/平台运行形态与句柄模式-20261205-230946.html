@@ -1093,7 +1093,26 @@ P2–P4 未开始。P1 逐行读原件后发现依赖比初版清单更宽，按
 <code>RunParamValueList</code>/<code>ParamGroupNamesList</code>/<code>DynamicParam</code> 字面量，说明注册不在帧尾文本槽；
 要定「原厂把它存在哪、加载时怎么恢复」需要一份<b>原厂里已配置过运行参数的方案</b>作为样本，
 再按取证结果补恢复链，不自行设计格式。</p>
-<p><b>未落地</b>：P5 剩余项（重开后参数行恢复、输出/显示页签的增删改回归、通信页签实测）与上条恢复链。
+<p><b>P5 第二轮桌面验证（2026-12-06，输出 / 显示 / 流程通信三页）</b>：</p>
+<ul>
+<li><b>输出设置</b>：正常渲染「参数名称 / 类型 / 订阅关系 / <b>累积输出</b> + 多选 + 加号」；累积输出列按
+<code>GroupParam.IsShowAccumulatedOutput</code>（<code>Owner is ISevGroup &amp;&amp; CurrentParamName=="DynamicOutputParam"</code>）出现，与原件一致。空列表（原方案无组输出）。</li>
+<li><b>显示设置</b>：正常渲染「图像显示 / 参数名称 / 类型 / 关联关系 / <b>累积显示</b> + 多选 + 加号」，
+<code>DynamicDisplayObjectConfigControl</code> 生效；空列表（原方案无显示对象）。</li>
+<li><b>流程通信设置</b>：<code>10001 流程</code> 参数窗页签为 输入/输出/运行/显示/<b>通信配置</b>，与
+<code>ProcedureModuleAlgorithmTab.xml:70-86</code> 一致；通信页渲染「发送方式：定时发送（选中）/流程结束时发送 + 加号」，
+日志两次 <code>UserTempConverter</code> 命中 <code>GroupCommunicationParam</code>，说明桥接模板链已接通。</li>
+<li><b>加号新增通信行未成功</b>（页面无变化）：日志
+<code>[ProcedureCommDynamicIO::AddIOCommandExecute] Error in the application.</code> 堆栈为
+<code>ModuleManager.GetParamValue(…) → ProcedureCommUnitDynamicIO.get_ID() → ProcedureComm?.Params["AllItemsId"]</code>
+（<code>ProcedureCommUnitDynamicIO.cs:96</code>、<code>ProcedureCommDynamicIO.cs:298</code>）。
+根因：流程通信模块由 <code>SevModuleSet.AddOrGetProcedureCommunicaitonModule</code> 以 <code>nRelateModuleType=26</code>、
+名字 <code>ProcedureComm</code> 动态取得；本方既没有该模块的声明包（<code>modules/</code> 与部署目录均无 <code>ProcedureComm</code>），
+原厂安装目录里也搜不到含 <code>AllItemsId</code> 的 XML（UTF-8 与 UTF-16 都查过），说明它的参数表来自原生模块而非 XML 声明。
+因此加号在 <code>get_ID()</code> 读 <code>AllItemsId</code> 时抛错，被与原件同形的 <code>catch</code> 记录后页面无更新。
+未处理：不自行造 <code>ProcedureComm</code> 参数表，需按原厂原生模块口径补该模块（或取得其参数表证据）后再验。</li>
+</ul>
+<p><b>未落地</b>：P5 剩余项（重开后参数行恢复、通信行新增依赖原生 <code>ProcedureComm</code> 模块参数表）与动态参数恢复链。
 P1 与 P3 的模型部分同批落地，原因是 <code>DynamicObjectManager</code> 的两个静态添加方法住在
 <code>GroupDisplayParam</code>（<code>GroupDisplayParam.cs:226-285</code>）。</p>
 

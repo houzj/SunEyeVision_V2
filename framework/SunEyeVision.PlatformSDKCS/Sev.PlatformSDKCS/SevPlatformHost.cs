@@ -254,6 +254,13 @@ internal static class SevPlatformHost
 	}
 
 	/// <summary>
+	/// 订阅命令（1011/1012）的字段分隔符：原厂格式串
+	/// <c>"%d-%u . %s . %u . %s . %u . %u . %s . %u"</c> 用空格-点-空格分隔 8 个字段，
+	/// 命令码后则是一个 <c>'-'</c>（<c>05803_180665490:29</c>）。
+	/// </summary>
+	private static readonly string[] SubscriptionSeparator = { " . " };
+
+	/// <summary>
 	/// 服务端监听收到的命令。
 	/// 1001 是原厂客户端注册（<c>ControlRegisterCommandDealer</c>，<c>PlatformManager/02140_18061bb30</c>）：
 	/// 载荷为 <c>'-'</c> 分隔的字段，少于 2 项回 <c>Err*&lt;0xE0000109&gt;</c>；
@@ -412,6 +419,172 @@ internal static class SevPlatformHost
 						requesterClientType.ToString(CultureInfo.InvariantCulture)));
 			}
 			return "OK";
+		}
+		if (command == SevPlatformClient.CommandSetModuleDisplayName)
+		{
+			// 1018 设置模块显示名（原厂 SM_SetModuDisplayName，报文 "%d-%u-%s"，
+			// 05833_180671900:28）：名字中可能含 '-'，与 sscanf_s 的 "%d-%u-%s" 一致，
+			// 只切前两段，其余按原样拼回名字。
+			string[] nameFields = SevPlatformFrameCodec.SplitFields(payload, '-');
+			if (nameFields.Length < 2
+				|| !uint.TryParse(nameFields[0], NumberStyles.Integer, CultureInfo.InvariantCulture, out uint displayModuleId))
+			{
+				return SevPlatformFrameCodec.ComposeError(unchecked((int)0xE0000109));
+			}
+			string displayName = nameFields.Length > 2
+				? string.Join("-", nameFields, 1, nameFields.Length - 1)
+				: nameFields[1];
+			int displayCode = SetModuleDisplayName(displayModuleId, displayName);
+			return displayCode == Ok ? "OK" : SevPlatformFrameCodec.ComposeError(displayCode);
+		}
+		if (command == SevPlatformClient.CommandSetProcessName)
+		{
+			// 1027 设置流程名（原厂 SM_SetProcName，报文 "%d-%u-%s"，05832_180671690:59），
+			// 切分口径同 1018。
+			string[] processNameFields = SevPlatformFrameCodec.SplitFields(payload, '-');
+			if (processNameFields.Length < 2
+				|| !uint.TryParse(processNameFields[0], NumberStyles.Integer, CultureInfo.InvariantCulture, out uint namedProcessId))
+			{
+				return SevPlatformFrameCodec.ComposeError(unchecked((int)0xE0000109));
+			}
+			string processName = processNameFields.Length > 2
+				? string.Join("-", processNameFields, 1, processNameFields.Length - 1)
+				: processNameFields[1];
+			int processNameCode = SetProcessName(namedProcessId, processName);
+			return processNameCode == Ok ? "OK" : SevPlatformFrameCodec.ComposeError(processNameCode);
+		}
+		if (command == SevPlatformClient.CommandSetMaxModuleNum)
+		{
+			// 1010 设置模块数量上限（原厂 SM_SetMaxModuleNum，报文 "%d-%u"，
+			// 05850_180677020:18）。
+			if (!uint.TryParse(payload, NumberStyles.Integer, CultureInfo.InvariantCulture, out uint maxModuleNum))
+			{
+				return SevPlatformFrameCodec.ComposeError(unchecked((int)0xE0000109));
+			}
+			return SetMaxModuleNum(maxModuleNum) == Ok
+				? "OK"
+				: SevPlatformFrameCodec.ComposeError(Retryable);
+		}
+		if (command == SevPlatformClient.CommandEnableModule)
+		{
+			// 1038 模块启用/禁用 + 结果回调（原厂 SM_EnableModule，报文 "%d-%u-%u-%u"，
+			// 05858_180677ee0:44）。第 4 段回调标志由服务端落到与 1039 查询同一张开关表。
+			string[] enableFields = SevPlatformFrameCodec.SplitFields(payload, '-');
+			if (enableFields.Length < 3
+				|| !uint.TryParse(enableFields[0], NumberStyles.Integer, CultureInfo.InvariantCulture, out uint enabledModuleId)
+				|| !uint.TryParse(enableFields[1], NumberStyles.Integer, CultureInfo.InvariantCulture, out uint enableFlag)
+				|| !uint.TryParse(enableFields[2], NumberStyles.Integer, CultureInfo.InvariantCulture, out uint callBackFlag))
+			{
+				return SevPlatformFrameCodec.ComposeError(unchecked((int)0xE0000109));
+			}
+			int enableCode = EnableModule(enabledModuleId, enableFlag);
+			if (enableCode != Ok)
+			{
+				return SevPlatformFrameCodec.ComposeError(enableCode);
+			}
+			ISevPlatformHostBackend enableBackend = SevPlatformHostBackend.Engine;
+			enableBackend.SetReportModuleResult(3, enabledModuleId, callBackFlag != 0u);
+			return "OK";
+		}
+		if (command == SevPlatformClient.CommandShieldProcess)
+		{
+			// 1034 流程屏蔽/解屏蔽（原厂 SM_ShieldProcess，报文 "%d-%u-%u"，
+			// 05839_180673290:27）。
+			string[] shieldFields = SevPlatformFrameCodec.SplitFields(payload, '-');
+			if (shieldFields.Length < 2
+				|| !uint.TryParse(shieldFields[0], NumberStyles.Integer, CultureInfo.InvariantCulture, out uint shieldedProcessId)
+				|| !uint.TryParse(shieldFields[1], NumberStyles.Integer, CultureInfo.InvariantCulture, out uint shieldFlag))
+			{
+				return SevPlatformFrameCodec.ComposeError(unchecked((int)0xE0000109));
+			}
+			int shieldCode = ShieldProcess(shieldedProcessId, shieldFlag);
+			return shieldCode == Ok ? "OK" : SevPlatformFrameCodec.ComposeError(shieldCode);
+		}
+		if (command == SevPlatformClient.CommandCloseOneModule)
+		{
+			// 1004 关闭/删除模块（原厂 SM_CloseOneModule，报文 "%d-%s-%d"，
+			// 05793_180663f90:27）：第 2 段是常量 "none"，第 3 段才是模块 ID。
+			string[] closeFields = SevPlatformFrameCodec.SplitFields(payload, '-');
+			if (closeFields.Length < 2
+				|| !uint.TryParse(closeFields[1], NumberStyles.Integer, CultureInfo.InvariantCulture, out uint closedModuleId))
+			{
+				return SevPlatformFrameCodec.ComposeError(unchecked((int)0xE0000109));
+			}
+			int closeCode = RemoveModule(closedModuleId);
+			return closeCode == Ok ? "OK" : SevPlatformFrameCodec.ComposeError(closeCode);
+		}
+		if (command == SevPlatformClient.CommandConnectOneModule
+			|| command == SevPlatformClient.CommandDisconnectOneModule)
+		{
+			// 1005/1006 连接/断开（原厂 SM_ConnectOneModule / SM_DisConnectOneModule，
+			// 报文 "%d-%s-%u-%s-%u"，05796_180664890:20 / 05797_180664a80:20）：
+			// 两处 %s 都是常量 "none"，实参是第 2 段的模块 ID 与第 4 段的模块 ID。
+			string[] linkFields = SevPlatformFrameCodec.SplitFields(payload, '-');
+			if (linkFields.Length < 4
+				|| !uint.TryParse(linkFields[1], NumberStyles.Integer, CultureInfo.InvariantCulture, out uint preModuleId)
+				|| !uint.TryParse(linkFields[3], NumberStyles.Integer, CultureInfo.InvariantCulture, out uint nextModuleId))
+			{
+				return SevPlatformFrameCodec.ComposeError(unchecked((int)0xE0000109));
+			}
+			int linkCode = command == SevPlatformClient.CommandConnectOneModule
+				? ConnectModules(preModuleId, nextModuleId)
+				: DisconnectModules(preModuleId, nextModuleId);
+			return linkCode == Ok ? "OK" : SevPlatformFrameCodec.ComposeError(linkCode);
+		}
+		if (command == SevPlatformClient.CommandAddOneModuleWithProcId)
+		{
+			// 1019 在指定流程下新建模块（原厂 SM_AddOneModuleWithProcId，报文 "%d-%s-%u"，
+			// 05824_18066fe80:28）：模块名在中间，可能含 '-'，所以从右侧切最后一段作为流程 ID。
+			int splitAt = payload.LastIndexOf('-');
+			if (splitAt <= 0
+				|| !uint.TryParse(payload.Substring(splitAt + 1), NumberStyles.Integer, CultureInfo.InvariantCulture, out uint targetProcessId)
+				|| targetProcessId == 0u)
+			{
+				return SevPlatformFrameCodec.ComposeError(unchecked((int)0xE0000109));
+			}
+			string newModuleName = payload.Substring(0, splitAt);
+			if (newModuleName.Length == 0)
+			{
+				return SevPlatformFrameCodec.ComposeError(unchecked((int)0xE0000109));
+			}
+			return AddModuleWithProcessId(targetProcessId, newModuleName) == Ok
+				? "OK"
+				: SevPlatformFrameCodec.ComposeError(Retryable);
+		}
+		if (command == SevPlatformClient.CommandSubscribeResultEx
+			|| command == SevPlatformClient.CommandUnsubscribeResultEx)
+		{
+			// 1011/1012 订阅/撤销结果（原厂 SM_SubscribeResultEx，报文
+			// "%d-%u . %s . %u . %s . %u . %u . %s . %u"，05803_180665490:29）：
+			// 8 个字段的顺序与 IMVS_SUBSCRIBE_INFO 的成员顺序一致（构造点 0x180665681
+			// 的栈槽写入逐项吻合），字段间隔为 " . "。
+			string[] subscribeFields = payload.Split(SubscriptionSeparator, StringSplitOptions.None);
+			if (subscribeFields.Length < 8
+				|| !uint.TryParse(subscribeFields[0], NumberStyles.Integer, CultureInfo.InvariantCulture, out uint subModuleId)
+				|| !uint.TryParse(subscribeFields[2], NumberStyles.Integer, CultureInfo.InvariantCulture, out uint pubModuleId)
+				|| !uint.TryParse(subscribeFields[4], NumberStyles.Integer, CultureInfo.InvariantCulture, out uint isPubConstant)
+				|| !uint.TryParse(subscribeFields[5], NumberStyles.Integer, CultureInfo.InvariantCulture, out uint indexModuleId)
+				|| !uint.TryParse(subscribeFields[7], NumberStyles.Integer, CultureInfo.InvariantCulture, out uint isIndexConstant))
+			{
+				return SevPlatformFrameCodec.ComposeError(unchecked((int)0xE0000109));
+			}
+			ImvsSdkDefine.IMVS_SUBSCRIBE_INFO subscribeInfo = new ImvsSdkDefine.IMVS_SUBSCRIBE_INFO
+			{
+				nSubModuleID = subModuleId,
+				strSubInput = Fill(subscribeFields[1], 256),
+				nPubModuleID = pubModuleId,
+				strPubOutput = Fill(subscribeFields[3], 256),
+				nIsPubConstant = isPubConstant,
+				nIndexModuleID = indexModuleId,
+				strIndex = Fill(subscribeFields[6], 256),
+				nIsIndexConstant = isIndexConstant,
+				nReserved = new uint[4]
+			};
+			ISevPlatformHostBackend subscribeBackend = SevPlatformHostBackend.Engine;
+			bool unsubscribe = command == SevPlatformClient.CommandUnsubscribeResultEx;
+			return subscribeBackend.SetResultSubscription(ToSubscribeModel(subscribeInfo), unsubscribe)
+				? "OK"
+				: SevPlatformFrameCodec.ComposeError(ParamNotExist);
 		}
 		if (command != SevPlatformClient.CommandRegister)
 		{
@@ -941,6 +1114,32 @@ internal static class SevPlatformHost
 		{
 			return ParamNotExist;
 		}
+		SevPlatformClient remote;
+		lock (SyncRoot)
+		{
+			remote = _client;
+		}
+		if (RemoteBusinessOperationsEnabled && remote != null)
+		{
+			// 模式 2：节点由服务端对象图删除（原厂 1004），客户端不再本地删。
+			try
+			{
+				if (!remote.CloseOneModule(moduleId, out int remoteCode))
+				{
+					return remoteCode != 0 ? remoteCode : Retryable;
+				}
+				return Ok;
+			}
+			catch (Exception ex) when (ex is IOException || ex is ObjectDisposedException || ex is SocketException)
+			{
+				LogHelper.Error($"远端删除模块失败：{ex.Message}");
+				return Retryable;
+			}
+		}
+		if (remote != null)
+		{
+			LogRemoteBusinessDeferredOnce();
+		}
 		ISevPlatformHostBackend backend = SevPlatformHostBackend.Engine;
 		backend.DeleteNode(moduleId);
 		return Ok;
@@ -1132,6 +1331,32 @@ internal static class SevPlatformHost
 		if (string.IsNullOrWhiteSpace(name))
 		{
 			return NameInvalid;
+		}
+		SevPlatformClient remote;
+		lock (SyncRoot)
+		{
+			remote = _client;
+		}
+		if (RemoteBusinessOperationsEnabled && remote != null)
+		{
+			// 模式 2：流程名由服务端登记（原厂 1027），客户端不再本地改名。
+			try
+			{
+				if (!remote.SetProcessName(processId, name, out int remoteCode))
+				{
+					return remoteCode != 0 ? remoteCode : Retryable;
+				}
+				return Ok;
+			}
+			catch (Exception ex) when (ex is IOException || ex is ObjectDisposedException || ex is SocketException)
+			{
+				LogHelper.Error($"远端设置流程名失败：{ex.Message}");
+				return Retryable;
+			}
+		}
+		if (remote != null)
+		{
+			LogRemoteBusinessDeferredOnce();
 		}
 		lock (SyncRoot)
 		{
@@ -1516,6 +1741,32 @@ internal static class SevPlatformHost
 		if (string.IsNullOrWhiteSpace(name))
 		{
 			return NameInvalid;
+		}
+		SevPlatformClient remote;
+		lock (SyncRoot)
+		{
+			remote = _client;
+		}
+		if (RemoteBusinessOperationsEnabled && remote != null)
+		{
+			// 模式 2：模块显示名由服务端登记（原厂 1018），客户端不再本地改名。
+			try
+			{
+				if (!remote.SetModuleDisplayName(moduleId, name, out int remoteCode))
+				{
+					return remoteCode != 0 ? remoteCode : Retryable;
+				}
+				return Ok;
+			}
+			catch (Exception ex) when (ex is IOException || ex is ObjectDisposedException || ex is SocketException)
+			{
+				LogHelper.Error($"远端设置模块显示名失败：{ex.Message}");
+				return Retryable;
+			}
+		}
+		if (remote != null)
+		{
+			LogRemoteBusinessDeferredOnce();
 		}
 		uint processId = 0u;
 		ISevPlatformHostBackend backend = SevPlatformHostBackend.Engine;
@@ -1942,14 +2193,106 @@ internal static class SevPlatformHost
 	/// </summary>
 	internal static int ConnectModules(uint preModuleId, uint nextModuleId)
 	{
+		SevPlatformClient remote;
+		lock (SyncRoot)
+		{
+			remote = _client;
+		}
+		if (RemoteBusinessOperationsEnabled && remote != null)
+		{
+			// 模式 2：连接边由服务端拓扑维护（原厂 1005）。
+			try
+			{
+				if (!remote.ConnectOneModule(preModuleId, nextModuleId, out int remoteCode))
+				{
+					return remoteCode != 0 ? remoteCode : Retryable;
+				}
+				return Ok;
+			}
+			catch (Exception ex) when (ex is IOException || ex is ObjectDisposedException || ex is SocketException)
+			{
+				LogHelper.Error($"远端连接模块失败：{ex.Message}");
+				return Retryable;
+			}
+		}
+		if (remote != null)
+		{
+			LogRemoteBusinessDeferredOnce();
+		}
 		ISevPlatformHostBackend backend = SevPlatformHostBackend.Engine;
 		return backend.ConnectModules(preModuleId, nextModuleId) ? Ok : ParamNotExist;
 	}
 
 	internal static int DisconnectModules(uint preModuleId, uint nextModuleId)
 	{
+		SevPlatformClient remote;
+		lock (SyncRoot)
+		{
+			remote = _client;
+		}
+		if (RemoteBusinessOperationsEnabled && remote != null)
+		{
+			// 模式 2：连接边由服务端拓扑维护（原厂 1006）。
+			try
+			{
+				if (!remote.DisconnectOneModule(preModuleId, nextModuleId, out int remoteCode))
+				{
+					return remoteCode != 0 ? remoteCode : Retryable;
+				}
+				return Ok;
+			}
+			catch (Exception ex) when (ex is IOException || ex is ObjectDisposedException || ex is SocketException)
+			{
+				LogHelper.Error($"远端断开模块失败：{ex.Message}");
+				return Retryable;
+			}
+		}
+		if (remote != null)
+		{
+			LogRemoteBusinessDeferredOnce();
+		}
 		ISevPlatformHostBackend backend = SevPlatformHostBackend.Engine;
 		return backend.DisconnectModules(preModuleId, nextModuleId) ? Ok : ParamNotExist;
+	}
+
+	/// <summary>
+	/// 在指定流程下新建模块（原厂 <c>IMVS_AddOneModuleWithProcId</c> → 命令 1019，
+	/// 报文 <c>"%d-%s-%u"</c> = (1019, 模块名, 流程 ID)，<c>05824_18066fe80:28</c>）。
+	/// 原厂入口断言模块名非空、流程 ID &gt; 0；模块信息由服务端广播 2002 推给客户端。
+	/// </summary>
+	internal static int AddModuleWithProcessId(uint processId, string moduleName)
+	{
+		if (string.IsNullOrEmpty(moduleName) || processId == 0u)
+		{
+			return ParamInvalid;
+		}
+		SevPlatformClient remote;
+		lock (SyncRoot)
+		{
+			remote = _client;
+		}
+		if (RemoteBusinessOperationsEnabled && remote != null)
+		{
+			try
+			{
+				if (!remote.AddOneModuleWithProcId(moduleName, processId, out int remoteCode))
+				{
+					return remoteCode != 0 ? remoteCode : Retryable;
+				}
+				return Ok;
+			}
+			catch (Exception ex) when (ex is IOException || ex is ObjectDisposedException || ex is SocketException)
+			{
+				LogHelper.Error($"远端按流程新建模块失败：{ex.Message}");
+				return Retryable;
+			}
+		}
+		if (remote != null)
+		{
+			LogRemoteBusinessDeferredOnce();
+		}
+		ISevPlatformHostBackend backend = SevPlatformHostBackend.Engine;
+		return backend.TryAddModule(processId, moduleName, out uint _) ? Ok : ParamNotExist;
 	}
 
 	/// <summary>
@@ -2377,10 +2720,74 @@ internal static class SevPlatformHost
 	/// </summary>
 	internal static int EnableModule(uint moduleId, uint enableFlag)
 	{
+		SevPlatformClient remote;
+		lock (SyncRoot)
+		{
+			remote = _client;
+		}
+		if (RemoteBusinessOperationsEnabled && remote != null)
+		{
+			// 模式 2：启用状态登记在服务端（原厂 1038），客户端只等应答。
+			try
+			{
+				if (!remote.EnableModule(moduleId, enableFlag, out int remoteCode))
+				{
+					return remoteCode != 0 ? remoteCode : Retryable;
+				}
+				return Ok;
+			}
+			catch (Exception ex) when (ex is IOException || ex is ObjectDisposedException || ex is SocketException)
+			{
+				LogHelper.Error($"远端设置模块启用状态失败：{ex.Message}");
+				return Retryable;
+			}
+		}
+		if (remote != null)
+		{
+			LogRemoteBusinessDeferredOnce();
+		}
 		lock (ModuleEnableFlags)
 		{
 			ModuleEnableFlags[moduleId] = enableFlag;
 		}
+		return Ok;
+	}
+
+	/// <summary>
+	/// 设置模块数量上限（原厂 <c>IMVS_SetMaxModuleNum</c> → 命令 1010，报文
+	/// <c>"%d-%u"</c> = (1010, 上限)，<c>05850_180677020:18</c>）。
+	/// 原厂上限由服务端持有；本方本地也记一份，供 <c>IMVS_GetObjectLimits</c> 回填。
+	/// </summary>
+	internal static int SetMaxModuleNum(uint maxModuleNum)
+	{
+		MaxModuleCount = (int)maxModuleNum;
+		SevPlatformClient remote;
+		lock (SyncRoot)
+		{
+			remote = _client;
+		}
+		if (RemoteBusinessOperationsEnabled && remote != null)
+		{
+			try
+			{
+				if (!remote.SetMaxModuleNum(maxModuleNum, out int remoteCode))
+				{
+					return remoteCode != 0 ? remoteCode : Retryable;
+				}
+				return Ok;
+			}
+			catch (Exception ex) when (ex is IOException || ex is ObjectDisposedException || ex is SocketException)
+			{
+				LogHelper.Error($"远端设置模块上限失败：{ex.Message}");
+				return Retryable;
+			}
+		}
+		if (remote != null)
+		{
+			LogRemoteBusinessDeferredOnce();
+		}
+		ISevPlatformHostBackend backend = SevPlatformHostBackend.Engine;
+		backend.TrySetMaxModuleNum(maxModuleNum);
 		return Ok;
 	}
 
@@ -2391,6 +2798,32 @@ internal static class SevPlatformHost
 	/// </summary>
 	internal static int ShieldProcess(uint processId, uint shieldFlag)
 	{
+		SevPlatformClient remote;
+		lock (SyncRoot)
+		{
+			remote = _client;
+		}
+		if (RemoteBusinessOperationsEnabled && remote != null)
+		{
+			// 模式 2：屏蔽状态登记在服务端（原厂 1034），客户端只等应答。
+			try
+			{
+				if (!remote.ShieldProcess(processId, shieldFlag, out int remoteCode))
+				{
+					return remoteCode != 0 ? remoteCode : Retryable;
+				}
+				return Ok;
+			}
+			catch (Exception ex) when (ex is IOException || ex is ObjectDisposedException || ex is SocketException)
+			{
+				LogHelper.Error($"远端设置流程屏蔽状态失败：{ex.Message}");
+				return Retryable;
+			}
+		}
+		if (remote != null)
+		{
+			LogRemoteBusinessDeferredOnce();
+		}
 		lock (SyncRoot)
 		{
 			ProcessShieldFlags[processId] = shieldFlag;
@@ -2762,9 +3195,35 @@ internal static class SevPlatformHost
 		{
 			return ParamNotExist;
 		}
-		ISevPlatformHostBackend backend = SevPlatformHostBackend.Engine;
 		ImvsSdkDefine.IMVS_SUBSCRIBE_INFO info =
 			Marshal.PtrToStructure<ImvsSdkDefine.IMVS_SUBSCRIBE_INFO>(pstSubscribeInfo);
+		SevPlatformClient remote;
+		lock (SyncRoot)
+		{
+			remote = _client;
+		}
+		if (RemoteBusinessOperationsEnabled && remote != null)
+		{
+			// 模式 2：订阅表由服务端持有（原厂 1011）。
+			try
+			{
+				if (!remote.SubscribeResult(info, false, out int remoteCode))
+				{
+					return remoteCode != 0 ? remoteCode : Retryable;
+				}
+				return Ok;
+			}
+			catch (Exception ex) when (ex is IOException || ex is ObjectDisposedException || ex is SocketException)
+			{
+				LogHelper.Error($"远端订阅结果失败：{ex.Message}");
+				return Retryable;
+			}
+		}
+		if (remote != null)
+		{
+			LogRemoteBusinessDeferredOnce();
+		}
+		ISevPlatformHostBackend backend = SevPlatformHostBackend.Engine;
 		return backend.SetResultSubscription(ToSubscribeModel(info), false) ? Ok : ParamNotExist;
 	}
 
@@ -2775,9 +3234,35 @@ internal static class SevPlatformHost
 		{
 			return ParamNotExist;
 		}
-		ISevPlatformHostBackend backend = SevPlatformHostBackend.Engine;
 		ImvsSdkDefine.IMVS_SUBSCRIBE_INFO info =
 			Marshal.PtrToStructure<ImvsSdkDefine.IMVS_SUBSCRIBE_INFO>(pstSubscribeInfo);
+		SevPlatformClient remote;
+		lock (SyncRoot)
+		{
+			remote = _client;
+		}
+		if (RemoteBusinessOperationsEnabled && remote != null)
+		{
+			// 模式 2：订阅表由服务端持有（原厂 1012）。
+			try
+			{
+				if (!remote.SubscribeResult(info, true, out int remoteCode))
+				{
+					return remoteCode != 0 ? remoteCode : Retryable;
+				}
+				return Ok;
+			}
+			catch (Exception ex) when (ex is IOException || ex is ObjectDisposedException || ex is SocketException)
+			{
+				LogHelper.Error($"远端撤销结果订阅失败：{ex.Message}");
+				return Retryable;
+			}
+		}
+		if (remote != null)
+		{
+			LogRemoteBusinessDeferredOnce();
+		}
+		ISevPlatformHostBackend backend = SevPlatformHostBackend.Engine;
 		return backend.SetResultSubscription(ToSubscribeModel(info), true) ? Ok : ParamNotExist;
 	}
 

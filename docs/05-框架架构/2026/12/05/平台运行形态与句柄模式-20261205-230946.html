@@ -843,6 +843,58 @@ Win10+ 用 <code>offset - ΔIdle*100/total</code>，<code>offset</code> 按空�
 <code>05792_180663ab0:100-180</code> 的解析落点，实现时已逐段对齐，但仍需双实例确认。</p>
 </div>
 
+<h2>对象同步齐全：业务命令报文口径逐项解出并接线（2026-12-06）</h2>
+<p>1020/1026 之后，把服务端对象同步所需的其余命令一次补齐。格式串此前已从发送侧取出，
+本轮把每段实参落到具体寄存器/栈槽，解决了两类悬空：<b>常量占位</b>（<code>%s</code> 实际是字面量
+<code>"none"</code>）与<b>结构字段顺序</b>（1011/1012 的 8 段）。</p>
+<table>
+<tr><th>命令</th><th>取证实参（机器码落点）</th><th>最终报文</th></tr>
+<tr><td>1004 <code>SM_CloseOneModule</code></td>
+<td>构造点 <code>0x180664034</code>：<code>lea rax,[0xac53f4]</code> → 常量 <code>"none"</code>；
+<code>mov [rsp+0x28], ebx</code>，<code>ebx=edx</code> 即模块 ID</td>
+<td><code>1004-none-&lt;模块ID&gt;</code></td></tr>
+<tr><td>1005 / 1006 连接 / 断开</td>
+<td><code>0x18066498e</code> / <code>0x180664b70</code>：<code>lea rax,[0xac53f4]</code>（<code>"none"</code>）同时写入
+<code>[rsp+0x20]</code> 与 <code>[rsp+0x30]</code>；<code>[rsp+0x28]=edi</code>（前置 ID）、
+<code>[rsp+0x38]=ebx</code>（后置 ID），prolog 为 <code>mov ebx,r8d</code> / <code>mov edi,edx</code></td>
+<td><code>1005-none-&lt;前置&gt;-none-&lt;后置&gt;</code>（1006 同形）</td></tr>
+<tr><td>1019 <code>SM_AddOneModuleWithProcId</code></td>
+<td><code>0x18066ff84</code>：<code>[rsp+0x20]=rdi</code>（模块名）、<code>[rsp+0x28]=ebx</code>（流程 ID），
+prolog 为 <code>mov rdi,rdx</code> / <code>mov ebx,r8d</code></td>
+<td><code>1019-&lt;模块名&gt;-&lt;流程ID&gt;</code></td></tr>
+<tr><td>1018 / 1027 改名</td>
+<td>格式 <code>"%d-%u-%s"</code>，入口 <code>IMVS_SetModuDisplayName</code> / <code>IMVS_SetProcName</code>
+直接把模块 ID / 流程 ID 与名字转发过去（<code>05354_180648080:43</code>、<code>05353_180647f70:43</code>）；
+1027 入口还校验字符数 ≤ 16、字节数 &lt; 64</td>
+<td><code>1018-&lt;模块ID&gt;-&lt;名字&gt;</code> / <code>1027-&lt;流程ID&gt;-&lt;名字&gt;</code></td></tr>
+<tr><td>1010 / 1034</td>
+<td><code>IMVS_SetMaxModuleNum(handle, 上限)</code> → <code>"%d-%u"</code>；
+<code>IMVS_ShieldProcess(handle, 流程ID, 屏蔽标志)</code> → <code>"%d-%u-%u"</code></td>
+<td><code>1010-&lt;上限&gt;</code> / <code>1034-&lt;流程ID&gt;-&lt;屏蔽标志&gt;</code></td></tr>
+<tr><td>1038 <code>SM_EnableModule</code></td>
+<td>报文 <code>"%d-%u-%u-%u"</code>；入口 <code>IMVS_EnableModule(handle, 模块ID, 启用标志)</code>
+在 <code>05364_180648ad0:43</code> 转发为 <code>FUN_180677ee0(...,1)</code>，<b>回调标志恒为 1</b></td>
+<td><code>1038-&lt;模块ID&gt;-&lt;启用标志&gt;-1</code></td></tr>
+<tr><td>1011 / 1012 订阅 / 退订</td>
+<td>构造点 <code>0x180665681</code> 的 8 个栈槽与结构偏移逐项吻合：
+<code>+0x00 nSubModuleID</code>、<code>+0x04 strSubInput[256]</code>、<code>+0x104 nPubModuleID</code>、
+<code>+0x108 strPubOutput[256]</code>、<code>+0x208 nIsPubConstant</code>、
+<code>+0x20C nIndexModuleID</code>、<code>+0x210 strIndex[256]</code>、<code>+0x310 nIsIndexConstant</code></td>
+<td><code>1011-&lt;订阅方ID&gt; . &lt;订阅输入&gt; . &lt;发布方ID&gt; . &lt;发布输出&gt; . &lt;发布常量&gt; . &lt;索引模块ID&gt; . &lt;索引名&gt; . &lt;索引常量&gt;</code>（字段间隔是 <code>" . "</code>）</td></tr>
+</table>
+<div class="note">
+<p><b>实现落点</b>：客户端 <code>SevPlatformClient</code> 新增 11 个命令常量与 9 个发送方法；
+服务端 <code>HandleServerCommand</code> 按上述报文口径解析并调用同一套本地实现；
+宿主入口 <code>RemoveModule</code> / <code>ConnectModules</code> / <code>DisconnectModules</code> /
+<code>AddModuleWithProcessId</code> / <code>SetModuleDisplayName</code> / <code>SetProcessName</code> /
+<code>SetMaxModuleNum</code> / <code>ShieldProcess</code> / <code>EnableModule</code> /
+<code>SubscribeResult</code> / <code>UnsubscribeResult</code> 各加远端分支。</p>
+<p><b>解析口径</b>：1018/1027 的名字在尾部，按“前两段 + 其余重组”切分（等于 <code>sscanf_s "%d-%u-%s"</code>）；
+1019 的名字在中间，按最后一个 <code>'-'</code> 定流程 ID，其余全是名字。</p>
+<p><b>未验证</b>：11 条命令的往返仍未实机跑过，<code>RemoteBusinessOperationsEnabled</code> 保持 <code>false</code>；
+服务端处理已可用，客户端动作仍留在持有方案的一侧。</p>
+</div>
+
 <h2>后续任务</h2>
 <table>
 <tr><th>编号</th><th>内容</th><th>依赖</th></tr>

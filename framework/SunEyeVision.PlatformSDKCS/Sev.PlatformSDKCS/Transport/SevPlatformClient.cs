@@ -81,6 +81,82 @@ internal sealed class SevPlatformClient : IDisposable
 	internal const uint CommandDeleteOneProcess = 1026u;
 
 	/// <summary>
+	/// 设置模块显示名（原厂 1018，<c>CServerManager::SM_SetModuDisplayName</c>，
+	/// 报文 <c>"%d-%u-%s"</c> = 命令码、模块 ID、显示名；<c>05833_180671900:28</c>。
+	/// 入口校验模块 ID &lt; <c>0x80000000</c> 且名字非空。
+	/// </summary>
+	internal const uint CommandSetModuleDisplayName = 1018u;
+
+	/// <summary>
+	/// 设置流程名（原厂 1027，<c>CServerManager::SM_SetProcName</c>，
+	/// 报文 <c>"%d-%u-%s"</c> = 命令码、流程 ID、名称；<c>05832_180671690:59</c>。
+	/// 入口校验流程 ID ≥ 1、名称非空、UTF-8 字符数 ≤ 16 且字节数 &lt; 64。
+	/// </summary>
+	internal const uint CommandSetProcessName = 1027u;
+
+	/// <summary>
+	/// 设置模块数量上限（原厂 1010，<c>CServerManager::SM_SetMaxModuleNum</c>，
+	/// 报文 <c>"%d-%u"</c> = 命令码、上限；<c>05850_180677020:18</c>）。
+	/// </summary>
+	internal const uint CommandSetMaxModuleNum = 1010u;
+
+	/// <summary>
+	/// 模块启用/禁用与结果回调开关（原厂 1038，<c>CServerManager::SM_EnableModule</c>，
+	/// 报文 <c>"%d-%u-%u-%u"</c> = 命令码、模块 ID、启用标志、回调标志；
+	/// <c>05858_180677ee0:44</c>。入口 <c>IMVS_EnableModule</c> 的回调标志恒传 1
+	/// （<c>05364_180648ad0:43</c> 的 <c>FUN_180677ee0(...,1)</c>），发送失败原厂抛异常）。
+	/// </summary>
+	internal const uint CommandEnableModule = 1038u;
+
+	/// <summary>
+	/// 流程屏蔽/解屏蔽（原厂 1034，<c>CServerManager::SM_ShieldProcess</c>，
+	/// 报文 <c>"%d-%u-%u"</c> = 命令码、流程 ID、屏蔽标志；<c>05839_180673290:27</c>。
+	/// 入口校验流程 ID ≥ 1。
+	/// </summary>
+	internal const uint CommandShieldProcess = 1034u;
+
+	/// <summary>
+	/// 关闭/删除一个模块（原厂 1004，<c>CServerManager::SM_CloseOneModule</c>，
+	/// 报文 <c>"%d-%s-%d"</c>；<c>05793_180663f90:27</c> 的 <c>%s</c> 是常量
+	/// <c>"none"</c>（<c>.rdata 0xac53f4</c>）、<c>%d</c> 是模块 ID，故实报文为
+	/// <c>1004-none-&lt;模块ID&gt;</c>）。
+	/// </summary>
+	internal const uint CommandCloseOneModule = 1004u;
+
+	/// <summary>
+	/// 连接两个模块（原厂 1005，<c>CServerManager::SM_ConnectOneModule</c>，
+	/// 报文 <c>"%d-%s-%u-%s-%u"</c>；<c>05796_180664890:20</c>，两处 <c>%s</c> 均为常量
+	/// <c>"none"</c>，<c>%u</c> 依次是前置模块 ID、后置模块 ID）。
+	/// </summary>
+	internal const uint CommandConnectOneModule = 1005u;
+
+	/// <summary>
+	/// 断开两个模块（原厂 1006，<c>CServerManager::SM_DisConnectOneModule</c>，
+	/// 报文口径同 1005；<c>05797_180664a80:20</c>）。
+	/// </summary>
+	internal const uint CommandDisconnectOneModule = 1006u;
+
+	/// <summary>
+	/// 在指定流程下新建模块（原厂 1019，<c>CServerManager::SM_AddOneModuleWithProcId</c>，
+	/// 报文 <c>"%d-%s-%u"</c> = 命令码、模块名、流程 ID；<c>05824_18066fe80:28</c>，
+	/// 入口断言模块名非空、流程 ID &gt; 0。模块信息由服务端广播 2002 推给客户端）。
+	/// </summary>
+	internal const uint CommandAddOneModuleWithProcId = 1019u;
+
+	/// <summary>
+	/// 订阅结果（原厂 1011，<c>CServerManager::SM_SubscribeResultEx</c>，
+	/// 报文 <c>"%d-%u . %s . %u . %s . %u . %u . %s . %u"</c>；<c>05803_180665490:29</c>）。
+	/// 字段顺序由结构 <see cref="ImvsSdkDefine.IMVS_SUBSCRIBE_INFO"/> 与构造点
+	/// <c>0x180665681</c> 的栈槽写入逐项吻合：订阅方 ID、订阅输入名、发布方 ID、
+	/// 发布输出名、发布常量标志、索引模块 ID、索引名、索引常量标志。
+	/// 字段间分隔是 <c>" . "</c>（空格-点-空格），只有命令码后是 <c>'-'</c>。
+	/// </summary>
+	internal const uint CommandSubscribeResultEx = 1011u;
+
+	/// <summary>撤销结果订阅（原厂 1012，报文口径同 1011；<c>05804_1806659a0:29</c>）。</summary>
+	internal const uint CommandUnsubscribeResultEx = 1012u;
+
+	/// <summary>
 	/// 推送宏的下界。原厂请求命令码是 <c>0x3e9</c>–<c>0x48f</c>（1001–1167），
 	/// 推送宏是 <c>0x7d0</c>（2000）起，两者区间不重叠，可据此在同一连接上分流。
 	/// </summary>
@@ -252,6 +328,185 @@ internal sealed class SevPlatformClient : IDisposable
 		moduleName = fields[3];
 		displayName = fields[4];
 		return true;
+	}
+
+	/// <summary>
+	/// 设置模块显示名（原厂 1018）：载荷 <c>模块ID-显示名</c>。名字可能含 <c>'-'</c>，
+	/// 服务端按 <c>"%d-%u-%s"</c> 只切前两段（见 <see cref="SevPlatformHost"/> 的 1018 分支）。
+	/// </summary>
+	internal bool SetModuleDisplayName(uint moduleId, string name, out int errorCode)
+	{
+		errorCode = 0;
+		string body = Request(
+			CommandSetModuleDisplayName,
+			string.Concat(moduleId.ToString(CultureInfo.InvariantCulture), "-", name ?? string.Empty));
+		if (SevPlatformFrameCodec.TryParseError(body, out errorCode))
+		{
+			return false;
+		}
+		return body != null && body.StartsWith("OK", StringComparison.Ordinal);
+	}
+
+	/// <summary>设置流程名（原厂 1027）：载荷 <c>流程ID-名称</c>，切分口径同 1018。</summary>
+	internal bool SetProcessName(uint processId, string name, out int errorCode)
+	{
+		errorCode = 0;
+		string body = Request(
+			CommandSetProcessName,
+			string.Concat(processId.ToString(CultureInfo.InvariantCulture), "-", name ?? string.Empty));
+		if (SevPlatformFrameCodec.TryParseError(body, out errorCode))
+		{
+			return false;
+		}
+		return body != null && body.StartsWith("OK", StringComparison.Ordinal);
+	}
+
+	/// <summary>设置模块数量上限（原厂 1010）：载荷 <c>上限</c>。</summary>
+	internal bool SetMaxModuleNum(uint maxModuleNum, out int errorCode)
+	{
+		errorCode = 0;
+		string body = Request(
+			CommandSetMaxModuleNum,
+			maxModuleNum.ToString(CultureInfo.InvariantCulture));
+		if (SevPlatformFrameCodec.TryParseError(body, out errorCode))
+		{
+			return false;
+		}
+		return body != null && body.StartsWith("OK", StringComparison.Ordinal);
+	}
+
+	/// <summary>
+	/// 模块启用/禁用（原厂 1038）：载荷 <c>模块ID-启用标志-回调标志</c>。
+	/// 原厂入口 <c>IMVS_EnableModule</c> 的回调标志恒为 1，故此处不接受调用方传值。
+	/// </summary>
+	internal bool EnableModule(uint moduleId, uint enableFlag, out int errorCode)
+	{
+		errorCode = 0;
+		string body = Request(
+			CommandEnableModule,
+			string.Concat(
+				moduleId.ToString(CultureInfo.InvariantCulture),
+				"-",
+				enableFlag.ToString(CultureInfo.InvariantCulture),
+				"-1"));
+		if (SevPlatformFrameCodec.TryParseError(body, out errorCode))
+		{
+			return false;
+		}
+		return body != null && body.StartsWith("OK", StringComparison.Ordinal);
+	}
+
+	/// <summary>流程屏蔽/解屏蔽（原厂 1034）：载荷 <c>流程ID-屏蔽标志</c>。</summary>
+	internal bool ShieldProcess(uint processId, uint shieldFlag, out int errorCode)
+	{
+		errorCode = 0;
+		string body = Request(
+			CommandShieldProcess,
+			string.Concat(
+				processId.ToString(CultureInfo.InvariantCulture),
+				"-",
+				shieldFlag.ToString(CultureInfo.InvariantCulture)));
+		if (SevPlatformFrameCodec.TryParseError(body, out errorCode))
+		{
+			return false;
+		}
+		return body != null && body.StartsWith("OK", StringComparison.Ordinal);
+	}
+
+	/// <summary>
+	/// 关闭/删除模块（原厂 1004）：载荷 <c>none-模块ID</c>（<c>%s</c> 段是常量 "none"）。
+	/// </summary>
+	internal bool CloseOneModule(uint moduleId, out int errorCode)
+	{
+		errorCode = 0;
+		string body = Request(
+			CommandCloseOneModule,
+			string.Concat("none-", moduleId.ToString(CultureInfo.InvariantCulture)));
+		if (SevPlatformFrameCodec.TryParseError(body, out errorCode))
+		{
+			return false;
+		}
+		return body != null && body.StartsWith("OK", StringComparison.Ordinal);
+	}
+
+	/// <summary>
+	/// 连接两个模块（原厂 1005）：载荷 <c>none-前置ID-none-后置ID</c>，两处 <c>%s</c>
+	/// 都是常量 "none"，实参只有两个模块 ID。
+	/// </summary>
+	internal bool ConnectOneModule(uint preModuleId, uint nextModuleId, out int errorCode)
+	{
+		errorCode = 0;
+		string body = Request(
+			CommandConnectOneModule,
+			string.Concat(
+				"none-",
+				preModuleId.ToString(CultureInfo.InvariantCulture),
+				"-none-",
+				nextModuleId.ToString(CultureInfo.InvariantCulture)));
+		if (SevPlatformFrameCodec.TryParseError(body, out errorCode))
+		{
+			return false;
+		}
+		return body != null && body.StartsWith("OK", StringComparison.Ordinal);
+	}
+
+	/// <summary>断开两个模块（原厂 1006）：载荷口径同 1005。</summary>
+	internal bool DisconnectOneModule(uint preModuleId, uint nextModuleId, out int errorCode)
+	{
+		errorCode = 0;
+		string body = Request(
+			CommandDisconnectOneModule,
+			string.Concat(
+				"none-",
+				preModuleId.ToString(CultureInfo.InvariantCulture),
+				"-none-",
+				nextModuleId.ToString(CultureInfo.InvariantCulture)));
+		if (SevPlatformFrameCodec.TryParseError(body, out errorCode))
+		{
+			return false;
+		}
+		return body != null && body.StartsWith("OK", StringComparison.Ordinal);
+	}
+
+	/// <summary>在指定流程下新建模块（原厂 1019）：载荷 <c>模块名-流程ID</c>。</summary>
+	internal bool AddOneModuleWithProcId(string moduleName, uint processId, out int errorCode)
+	{
+		errorCode = 0;
+		string body = Request(
+			CommandAddOneModuleWithProcId,
+			string.Concat(moduleName ?? string.Empty, "-", processId.ToString(CultureInfo.InvariantCulture)));
+		if (SevPlatformFrameCodec.TryParseError(body, out errorCode))
+		{
+			return false;
+		}
+		return body != null && body.StartsWith("OK", StringComparison.Ordinal);
+	}
+
+	/// <summary>
+	/// 订阅/撤销结果（原厂 1011/1012）：8 个字段按 <see cref="ImvsSdkDefine.IMVS_SUBSCRIBE_INFO"/>
+	/// 的成员顺序以 <c>" . "</c> 连接，命令码后用 <c>'-'</c>。
+	/// </summary>
+	internal bool SubscribeResult(ImvsSdkDefine.IMVS_SUBSCRIBE_INFO info, bool unsubscribe, out int errorCode)
+	{
+		errorCode = 0;
+		string payload = string.Join(
+			" . ",
+			info.nSubModuleID.ToString(CultureInfo.InvariantCulture),
+			SunEyeVision.Util.StringUtil.UTF8GetString(info.strSubInput),
+			info.nPubModuleID.ToString(CultureInfo.InvariantCulture),
+			SunEyeVision.Util.StringUtil.UTF8GetString(info.strPubOutput),
+			info.nIsPubConstant.ToString(CultureInfo.InvariantCulture),
+			info.nIndexModuleID.ToString(CultureInfo.InvariantCulture),
+			SunEyeVision.Util.StringUtil.UTF8GetString(info.strIndex),
+			info.nIsIndexConstant.ToString(CultureInfo.InvariantCulture));
+		string body = Request(
+			unsubscribe ? CommandUnsubscribeResultEx : CommandSubscribeResultEx,
+			payload);
+		if (SevPlatformFrameCodec.TryParseError(body, out errorCode))
+		{
+			return false;
+		}
+		return body != null && body.StartsWith("OK", StringComparison.Ordinal);
 	}
 
 	/// <summary>按原厂 1002 注销：载荷首项为客户端地址（原厂删心跳地址）。</summary>

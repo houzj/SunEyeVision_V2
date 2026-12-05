@@ -651,11 +651,8 @@ internal static class NativeMethods
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
 	public static int IMVS_AddOneModuleWithProcId(IntPtr handle, [MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "SunEyeVision.PlatformSDKCS.UTF8Marshaler")] string strModuleName, uint nProcessID)
 	{
-				// 原厂由服务端在指定流程下新建模块并分配 ID；本产品就地建节点。
-		ISevPlatformHostBackend backend = SevPlatformHostBackend.Engine;
-		return backend.TryAddModule(nProcessID, strModuleName, out uint _)
-		    ? SevPlatformHost.Ok
-		    : SevPlatformHost.ParamNotExist;
+		// 原厂由服务端在指定流程下新建模块并分配 ID（命令 1019）。
+		return SevPlatformHost.AddModuleWithProcessId(nProcessID, strModuleName);
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
@@ -1200,13 +1197,7 @@ internal static class NativeMethods
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
 	public static int IMVS_SetMaxModuleNum(IntPtr handle, uint pnMaxModuleNum)
 	{
-		SevPlatformHost.MaxModuleCount = (int)pnMaxModuleNum;
-		ISevPlatformHostBackend backend = SevPlatformHostBackend.Engine;
-		if (backend.TrySetMaxModuleNum(pnMaxModuleNum))
-		{
-			return SevPlatformHost.Ok;
-		}
-		return SevPlatformHost.Ok;
+		return SevPlatformHost.SetMaxModuleNum(pnMaxModuleNum);
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。

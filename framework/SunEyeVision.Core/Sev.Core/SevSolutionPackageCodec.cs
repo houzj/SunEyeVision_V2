@@ -122,6 +122,30 @@ public static class SevSolutionPackageCodec
 		public int ParamCount { get; }
 	}
 
+	/// <summary>
+	/// 从块名取节点自身 ID。原厂块名三种（<c>01120_18004e300:26/34/42</c>）：
+	/// <c>"%s"</c>（类型 6 直接用原串）、<c>"%d-%d-%s.mdata"</c>（类型 &lt; 5）、
+	/// <c>"%d-%s.mdata"</c>（类型 ≥ 5）。
+	/// 两段式的前一段是**父节点/流程 ID**，后一段才是节点自身 ID——
+	/// <c>01113_18004aff0:317-318</c> 传入的实参正是 <c>*(uint*)(node+0x28)</c>（procedureId）与
+	/// <c>*(uint*)(node+0x2c)</c>（loopId，字段落点见 <c>03040_18010fda0:55-63</c>）。
+	/// 因此两段式取第二个数字段；单段式取第一段。
+	/// </summary>
+	private static bool TryParseBlockModuleId(string name, out uint moduleId)
+	{
+		moduleId = 0u;
+		string stem = name.EndsWith(".mdata", StringComparison.OrdinalIgnoreCase)
+			? name.Substring(0, name.Length - ".mdata".Length)
+			: name;
+		string[] parts = stem.Split('-');
+		if (parts.Length >= 2 && uint.TryParse(parts[1], out uint childId))
+		{
+			moduleId = childId;
+			return true;
+		}
+		return parts.Length > 0 && uint.TryParse(parts[0], out moduleId);
+	}
+
 	private static List<ModuleBlock> FindModuleBlocks(byte[] data)
 	{
 		List<ModuleBlock> blocks = new List<ModuleBlock>();
@@ -135,9 +159,9 @@ public static class SevSolutionPackageCodec
 			return blocks;
 		}
 		string ascii = Encoding.ASCII.GetString(data);
-		foreach (System.Text.RegularExpressions.Match match in System.Text.RegularExpressions.Regex.Matches(ascii, @"(\d+)(?:-\d+)?-[A-Za-z0-9_]+\.mdata"))
+		foreach (System.Text.RegularExpressions.Match match in System.Text.RegularExpressions.Regex.Matches(ascii, @"\d+(?:-\d+)?-[A-Za-z0-9_]+\.mdata"))
 		{
-			if (!uint.TryParse(match.Groups[1].Value, out uint id))
+			if (!TryParseBlockModuleId(match.Value, out uint id))
 			{
 				continue;
 			}
@@ -182,16 +206,11 @@ public static class SevSolutionPackageCodec
 			}
 			string name = Encoding.Unicode.GetString(data, start, dot - start);
 			if (!System.Text.RegularExpressions.Regex.IsMatch(
-				name, @"^(\d+)(?:-\d+)?-(?:Group-|Loop-)?[A-Za-z0-9_]+$"))
+				name, @"^\d+(?:-\d+)?-(?:Group-|Loop-)?[A-Za-z0-9_]+$"))
 			{
 				continue;
 			}
-			int digitsEnd = 0;
-			while (digitsEnd < name.Length && name[digitsEnd] >= '0' && name[digitsEnd] <= '9')
-			{
-				digitsEnd++;
-			}
-			if (uint.TryParse(name.Substring(0, digitsEnd), out uint id))
+			if (TryParseBlockModuleId(name, out uint id))
 			{
 				result.Add((start, id));
 			}

@@ -821,6 +821,22 @@ RTTI COL <code>0x24e2e8</code> → <code>.?AVCLoopNode@@</code>；表内两个�
 <p>有些参数值不是「UTF-8 文本 + 终止符 + 全零」：可能带嵌入 NUL、或占满 1024 字节无终止符（工具二进制参数）。
 按文本读回会截断，再按文本回写就把剩余字节清零（<code>ext-test.sev</code> 实测一次保存被抹掉 1521 字节）。
 现在这类槽判定为「不透明」，补丁与重建都原样拷贝原字节，不参与覆盖。</p>
+<h3>两段式块名的节点 ID：取第二段（2026-12-06 修）</h3>
+<p>原厂块名有三种格式（<code>01120_18004e300:26/34/42</code>）：
+<code>"%s"</code>（类型 6）、<code>"%d-%d-%s.mdata"</code>（类型 &lt; 5）、<code>"%d-%s.mdata"</code>（类型 ≥ 5）。
+两段式用于带父节点的节点（组/循环容器），<b>前一段是父节点/流程 ID，后一段才是节点自身 ID</b>——
+调用点 <code>01113_18004aff0:317-318</code> 传入的两个整数正是 <code>*(uint*)(node+0x28)</code>（procedureId）
+与 <code>*(uint*)(node+0x2c)</code>（loopId，字段落点见 <code>03040_18010fda0:55-63</code>）。</p>
+<p>此前解析统一取<b>第一段</b>当模块 ID，遇到 <code>10000-21000-IMVSGroup.mdata</code> 会取到流程 ID 10000：
+读参数时把组/循环容器的参数记到流程节点名下，结构变化重建时又因「10000 是流程 ID」被跳过，
+该块的键值段与参数整段丢失。现改为两段式取第二段、单段式取第一段。</p>
+<div class="note">
+<p><b>验证</b>：规则用临时控制台反射直调断言 7 例（<code>0-ImageSourceModule</code>→0、
+<code>1-IMVSBlobFindModu</code>→1、<code>10000-21000-IMVSGroup</code>→21000、
+<code>10000-3-IMVSLoopControl</code>→3 等）全过；15 个样本原样保存仍逐字节相同、逐参数一致。
+<b>证据级别</b>：循环容器（第二段=loopId）为已证实；组容器沿同一格式串与同一调用点，
+组对象 <code>+0x28/+0x2c</code> 含义未单独取证，属同格式推断——现有样本均无组，未做组方案实机验证。</p>
+</div>
 <div class="note">
 <p><b>验证（临时控制台，只跑编解码）</b>：</p>
 <ul>

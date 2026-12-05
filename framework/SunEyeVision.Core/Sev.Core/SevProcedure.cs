@@ -1378,11 +1378,11 @@ public class SevProcedure : SevModuleSet, ISevRun, ISevProcedure, ISevModuleSet,
 		}
 		LogHelper.Info("Delete Procedure:" + ID);
 
-		// 原厂 CModuleRstDispatcher::WaitProcedureFree：删除流程前等该流程的结果分发完成，
-		// 避免已投递的回调访问正在释放的模块对象（证据：ModuleFrame.dll s1-frame-rst.txt:4120）。
-		if (!SevResultDispatcher.WaitProcedureFree(ID, 3000))
+		// 原厂 CModuleRstDispatcher::WaitProcedureFree：删除流程前等该流程本次执行的结果分发完成，
+		// 避免已投递的回调访问正在释放的模块对象（ModuleFrame/02355_1800d5750:37-160 按 (流程,执行号) 等待）。
+		if (!SevResultDispatcher.WaitProcedureFree(ID, ExecuteCount, 3000))
 		{
-			LogHelper.Info($"流程 {ID} 的结果分发未在 3000ms 内完成，继续删除");
+			LogHelper.Info($"流程 {ID} 第{ExecuteCount}次执行的结果分发未在 3000ms 内完成，继续删除");
 		}
 
 		((ISevSolution)SevSolution.Instance).OnModuleActionChanged("DeleteProcedure", FullName, string.Empty);

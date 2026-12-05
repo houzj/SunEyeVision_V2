@@ -356,7 +356,7 @@ internal static class SevExecutionEngine
 			// ① 触发模块级结果回调（ModuleResultCallBackArrived）；
 			// ② 把模块级结果投递到客户端回调线程（DequeueForCallBack → OnAsyncModuleResultCallBackArrived）。
 			// 客户端结果区订阅的是第②步的异步事件，缺了它只会更新缓存、不刷新界面。
-			SevResultDispatcher.EnqueueModuleResult(processId, () =>
+			SevResultDispatcher.EnqueueModuleResult(processId, executeCount, () =>
 			{
 				module.OnModuleResultCallBack(record, executeCount);
 				SevSolution.Instance.EnqueueForCallBack(new Tuple<SevModule, ValueEventArgs>(module, new ValueEventArgs

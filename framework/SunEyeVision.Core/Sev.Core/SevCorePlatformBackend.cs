@@ -1470,8 +1470,7 @@ public sealed class SevCorePlatformBackend : ISevPlatformHostBackend
 		{
 			return false;
 		}
-		byte[] removed;
-		module.UIParams.TryRemove(key, out removed);
+		module.UIParams.Remove(key);
 		SevSolution.MarkModified();
 		return true;
 	}

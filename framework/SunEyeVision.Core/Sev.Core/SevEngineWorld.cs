@@ -99,6 +99,9 @@ internal sealed class SevEngineModule
 	/// <summary>界面参数字节（原厂 <c>IMVS_SetUIParamValueByObject</c>）。</summary>
 	internal Dictionary<string, byte[]> UiParameters { get; } = new Dictionary<string, byte[]>(StringComparer.Ordinal);
 
+	/// <summary>二进制参数（原厂 <c>IMVS_SetBinaryData</c> / <c>GetBinaryData</c>）。</summary>
+	internal Dictionary<string, byte[]> BinaryParameters { get; } = new Dictionary<string, byte[]>(StringComparer.Ordinal);
+
 	internal bool? Ready { get; set; }
 
 	/// <summary>是否被屏蔽（原厂 IMVS_ShieldProcess 的屏蔽位）。</summary>
@@ -399,6 +402,31 @@ internal sealed class SevEngineWorld
 		}
 		module.Ready = module.InputsReady;
 		return module.Ready.Value;
+	}
+
+	private static readonly Dictionary<string, string> EmptyStringTable = new Dictionary<string, string>();
+
+	private static readonly Dictionary<string, byte[]> EmptyByteTable = new Dictionary<string, byte[]>();
+
+	/// <summary>运行参数表（原厂服务端的「参数名 → 值字符串」）。</summary>
+	internal IDictionary<string, string> Params(uint id)
+	{
+		SevEngineModule module = Get(id);
+		return module == null ? EmptyStringTable : module.Parameters;
+	}
+
+	/// <summary>界面参数表（原厂服务端的 key → 字节块）。</summary>
+	internal IDictionary<string, byte[]> UiParams(uint id)
+	{
+		SevEngineModule module = Get(id);
+		return module == null ? EmptyByteTable : module.UiParameters;
+	}
+
+	/// <summary>二进制参数表。</summary>
+	internal IDictionary<string, byte[]> BinaryParams(uint id)
+	{
+		SevEngineModule module = Get(id);
+		return module == null ? EmptyByteTable : module.BinaryParameters;
 	}
 
 	internal void SetParameter(uint moduleId, string key, string value)

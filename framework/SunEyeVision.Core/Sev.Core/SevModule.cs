@@ -69,17 +69,14 @@ public class SevModule : SevFrameTreeBase, ISevModule, ISevFrameBase, IParent, I
 
 	internal Dictionary<int, SevIO> leafIOsWithoutTimeStamp = new Dictionary<int, SevIO>();
 
-	// 界面参数表：原厂由服务端为每个模块保存 key → 字节块（参数页、界面状态、GUID 等），
-	// 本产品没有服务端，改由模块自身持有；并发字典因为执行线程与 UI 线程都会读写。
-	internal readonly System.Collections.Concurrent.ConcurrentDictionary<string, byte[]> UIParams = new System.Collections.Concurrent.ConcurrentDictionary<string, byte[]>();
+	// 界面参数表 / 运行参数表 / 二进制参数表：原厂都保存在服务端模块对象上。
+	// 引擎侧（SevEngineWorld）现在是唯一数据源，客户端投影只转发，不再持有第二份，
+	// 否则后端换数据源时会出现「改了一边、另一边还是旧值」。
+	internal IDictionary<string, byte[]> UIParams => SevEngineWorld.Instance.UiParams(ID);
 
-	// 运行参数表：原厂服务端为每个模块保存「参数名 → 值字符串」（Params[key] 走 IMVS_GetParamValue），
-	// 模块创建时按包内 <模块名>Algorithm.xml 的 DefaultValue 初始化。
-	internal readonly System.Collections.Concurrent.ConcurrentDictionary<string, string> ParamValues = new System.Collections.Concurrent.ConcurrentDictionary<string, string>();
+	internal IDictionary<string, string> ParamValues => SevEngineWorld.Instance.Params(ID);
 
-	// 二进制参数表（对应 Params 的 IUserBytesData 通道，走 IMVS_SetBinaryData/GetBinaryData）：
-	// 原厂同样由服务端按键保存字节块，例如图像源的 UseModel 标记、模型数据等。
-	internal readonly System.Collections.Concurrent.ConcurrentDictionary<string, byte[]> ParamBinary = new System.Collections.Concurrent.ConcurrentDictionary<string, byte[]>();
+	internal IDictionary<string, byte[]> ParamBinary => SevEngineWorld.Instance.BinaryParams(ID);
 
 	internal Dictionary<int, SevIO> leafIOs = new Dictionary<int, SevIO>();
 

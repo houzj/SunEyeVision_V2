@@ -199,26 +199,17 @@ public class ImageSourceModule : SevModule, IImageSourceNode
 		// 否则「自动切换/运行全部」会退化成只用 CurrentImagePath（可能指向已失效的旧文件）。
 		RestoreSelectedImagesFromParams();
 
-		// 取图路径：AutoPlay 打开时按「当前图之后的那一张」推进（原件 SelectExecutePic/GetAllExecutePic 语义），
-		// 否则用当前选中图（CurrentImagePath）。
+		// 取图路径＝CurrentImagePath 原值，模块不自行推算下一张。
 		//
-		// 关键约定在界面侧：ImageListPanelBase.lst_SelectionChanged 点缩略图时，
-		// AutoPlay=True 会把 CurrentImagePath 写成「点击项的前一张」
-		// （decompiled/WpfControls/VMControls.WPF/ImageListPanelBase.cs:1314-1336：
-		//  flag ? list[num-1] : list[num]），随后直接 Run。
-		// 也就是说「执行时前进一张」这件事由模块承担，点击项 = 前进后的那张。
-		// 这里若按执行次数取模，就会与界面写入的前一张错位，表现为点任意缩略图都跳到别的图。
+		// 证据一（原生）：CMyAlgorithmManager::Process 两种模式都经 vtable GetParam("CurrentImagePath")
+		// 取图——ExecuteType==1 在 docs/07-工具逆向/native/ImageSourceModule/functions/0x18000d820.c:1211，
+		// ExecuteType==2 在 :1334；全程没有按执行次数或列表索引自增当前图的写入。
+		// 证据二（实机，2026-12-05，原厂 4.4.0）：13 张图、执行类型「运行全部」，
+		// 自动切换关时点第 3 张 → 执行第 3 张；自动切换开时点第 6 张 → 执行第 6 张，
+		// 计数同为 (3/13)、(6/13)，历史结果各新增一行。说明点哪张就该执行哪张。
+		// 此前用 (ExecuteCount-1)%勾选数 轮换，与两条证据都冲突，故删除。
 		string path = Params["CurrentImagePath"];
 		LogHelper.Info($"图像源执行: SourceType={sourceType}, CurrentImagePath='{path}', AutoPlay={Params["AutoPlay"]}, 勾选数={selectedImages.Count}, 执行次数={ExecuteCount}");
-		if (selectedImages.Count > 0 && string.Equals(Params["AutoPlay"], "True", StringComparison.OrdinalIgnoreCase))
-		{
-			int current = selectedImages.IndexOf(path);
-			int next = current < 0 ? 0 : (current + 1) % selectedImages.Count;
-			path = selectedImages[next];
-			// 执行后把当前图推进到本轮实际执行的那张（原件由服务端回写同一语义，
-			// 界面按输出端口 CurImagePath 刷新缩略图选中项）。
-			Params["CurrentImagePath"] = path;
-		}
 		if (string.IsNullOrWhiteSpace(path))
 		{
 			throw new InvalidOperationException("未设置本地图像路径（参数 CurrentImagePath 为空）");

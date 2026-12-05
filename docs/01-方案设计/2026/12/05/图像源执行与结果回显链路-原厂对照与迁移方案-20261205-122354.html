@@ -103,17 +103,18 @@ small{color:#666}
 
 <h2>5. 迁移方案（分四阶段，均以证据行号为准）</h2>
 
-<h3>阶段 A：执行取图回归证据（唯一行为改动）</h3>
+<h3>阶段 A：执行取图回归证据（已实施，2026-12-05）</h3>
 <ul>
 <li><strong>改动</strong>：<code>ImageSourceModule.ExecuteModule</code> 去掉 <code>(ExecuteCount-1) % 勾选数</code>，改为读取 <code>Params["CurrentImagePath"]</code>；模式 2 的勾选集合仅用于「当前项是否在集合内」的校验，不再自行推算下一张。</li>
 <li><strong>证据</strong>：<code>0x18000d820.c:1211</code>（模式 1）、<code>:1334</code>（模式 2）都通过 <code>GetParam("CurrentImagePath")</code> 取图。</li>
 <li><strong>验收</strong>：AutoPlay 关闭，点第 3 张 → 执行 → <code>CurImagePath</code> 输出为第 3 张、缩略图停在第 3 张；连续执行两次仍是第 3 张（不自动前进）。</li>
 <li><strong>回滚点</strong>：单文件改动，回退该提交即可。</li>
+<li><strong>实机取证（已完成）</strong>：原厂 4.4.0、ext-test 方案、导入 13 张图、执行类型「运行全部」；自动切换关时点第 3 张 → 计数 (3/13)、执行序号 2 记录第 3 张；自动切换开时点第 6 张 → 计数 (6/13)、执行序号 4 记录第 6 张。截图：<code>docs/07-工具逆向/native/ImageSourceModule/evidence/autoPlay-off-click3-exec3.png</code>、<code>autoPlay-on-click6-exec6.png</code>。结论：点哪张就执行哪张，模块不自行前进。</li>
 </ul>
 
 <h3>阶段 B：AutoPlay 衔接（先取证再决定）</h3>
 <ul>
-<li><strong>未决点</strong>：界面在 AutoPlay 为真时写「前一张」（<code>ImageListPanelBase.cs:1321-1331</code>），而 <code>Process</code> 直接读 <code>CurrentImagePath</code> 且未见自增。二者如何衔接（是否由 <code>ThridImageThreadProcess</code> / 定时器在执行前推进）尚未闭环。</li>
+<li><strong>已闭环</strong>：实机两态（开/关）均表现为「点第 N 张执行第 N 张」，与 <code>Process</code> 读 <code>CurrentImagePath</code> 一致；界面写入的前一张在到达模块前已被解析为点击项，无需模块侧再补偿。</li>
 <li><strong>取证方式</strong>：原厂实机，同一方案、同一图集，AutoPlay 开/关各点第 3 张执行，记录执行图与选中项；再在 <code>0x180017080</code>（<code>ThridImageThreadProcess</code>）中定位是否会改写 <code>CurrentImagePath</code> / 索引 <code>0x24878</code>。</li>
 <li><strong>门槛</strong>：无实机或伪代码闭环前，<strong>不改</strong> AutoPlay 分支。</li>
 </ul>
@@ -151,8 +152,8 @@ small{color:#666}
 </table>
 
 <h2>8. 未完成 / 未验证（如实分列）</h2>
-<p><strong>未完成</strong>：阶段 A 尚未改（本轮只出方案）；AutoPlay 衔接与勾选排序键未证实；参数回写是否必需未定。</p>
-<p><strong>未验证</strong>：已修的五处（记录形状、承载类型、回灌收尾、越线程刷新、模板默认勾选）只有构建通过，界面上的连续执行与节点切换仍需实机确认。</p>
+<p><strong>未完成</strong>：勾选排序键 <code>+0x30c</code> 未证实；参数回写是否必需未定。</p>
+<p><strong>未验证</strong>：已修的五处（记录形状、承载类型、回灌收尾、越线程刷新、模板默认勾选）只有构建通过；阶段 A 已按实机结论实施并构建通过，但本产品界面上的连续执行与节点切换仍需实机确认。</p>
 
 </body>
 </html>

@@ -1038,6 +1038,59 @@ public sealed class SevCorePlatformBackend : ISevPlatformHostBackend
 		}
 	}
 
+	/// <summary>取订阅表快照（子集导出用）。</summary>
+	internal static IList<SevResultSubscribe> SnapshotSubscriptions()
+	{
+		lock (ResultSubscriptions)
+		{
+			List<SevResultSubscribe> copy = new List<SevResultSubscribe>(ResultSubscriptions.Count);
+			foreach (SevResultSubscribe subscription in ResultSubscriptions.Values)
+			{
+				copy.Add(new SevResultSubscribe
+				{
+					SubModuleId = subscription.SubModuleId,
+					SubInput = subscription.SubInput,
+					PubModuleId = subscription.PubModuleId,
+					PubOutput = subscription.PubOutput,
+					IndexModuleId = subscription.IndexModuleId,
+					Index = subscription.Index,
+					IsIndexConstant = subscription.IsIndexConstant
+				});
+			}
+			return copy;
+		}
+	}
+
+	/// <summary>
+	/// 往现有订阅表追加一批订阅（导入流程/组用）。
+	/// 原厂导入的是一份流程容器，落到已有方案里是「加一段」，不是整表重载；
+	/// 因此不能走 <see cref="RestoreSubscriptions"/> 的清空重建，否则会把当前方案其它流程的订阅抹掉。
+	/// </summary>
+	internal static void AddSubscriptions(IEnumerable<SevResultSubscribe> subscriptions)
+	{
+		lock (ResultSubscriptions)
+		{
+			int total = 0;
+			int related = 0;
+			foreach (SevResultSubscribe subscription in subscriptions)
+			{
+				if (subscription == null || string.IsNullOrEmpty(subscription.SubInput))
+				{
+					continue;
+				}
+				total++;
+				ResultSubscriptions[SubscribeKey(subscription.SubModuleId, subscription.SubInput)] = subscription;
+				if (SevEngineWorld.Instance.RelatePorts(
+					subscription.PubModuleId, subscription.PubOutput,
+					subscription.SubModuleId, subscription.SubInput))
+				{
+					related++;
+				}
+			}
+			LogHelper.Info($"导入订阅表追加：{total} 条，引擎侧端口关联 {related} 条");
+		}
+	}
+
 	/// <summary>
 	/// 装载方案时按文件重建订阅表（原厂 ModuleFrame 装载在同一批里还原模块表、连接表与订阅表）。
 	/// 订阅行同时决定引擎侧端口关联，客户端 RelateIO 再从这张表惰性取回。

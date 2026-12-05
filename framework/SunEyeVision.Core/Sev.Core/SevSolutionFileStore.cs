@@ -298,6 +298,19 @@ public static class SevSolutionFileStore
 	/// </summary>
 	public static void SaveSubset(IEnumerable<SevModule> modules, string path)
 	{
+		SolutionFile file = CaptureSubset(modules);
+		WriteFile(file, path);
+	}
+
+	/// <summary>
+	/// 子集内容：与整方案保存同一套语义，只是范围限定在给定模块树。
+	/// 原厂导出流程/组走的是同一套保存调度器（<c>VM_M_ExportProcedureData</c> → 方案保存链
+	/// <c>docs/07-工具逆向/native/ModuleFrame/01112_180049430:700-760</c>：模块数据、运行策略、
+	/// 全局变量绑定、流程数据、模块参数绑定一起写），因此子集必须同时带上连接、订阅与参数绑定；
+	/// 少了其中任何一张，导入回来的流程就是「节点在、但连不起来、取不到值」的半截对象。
+	/// </summary>
+	private static SolutionFile CaptureSubset(IEnumerable<SevModule> modules)
+	{
 		SolutionFile file = new SolutionFile
 		{
 			SchemaVersion = SchemaVersion,
@@ -309,7 +322,51 @@ public static class SevSolutionFileStore
 			file.Procedures.Add(Capture(module));
 		}
 		file.Connections = CaptureConnections(modules);
-		WriteFile(file, path);
+		file.Subscriptions = CaptureSubscriptions(modules);
+		HashSet<uint> scope = new HashSet<uint>(ExpandModules(modules).Select(x => x.ID));
+		foreach (SevCorePlatformBackend.ParamBindingEntry entry in SevCorePlatformBackend.SnapshotParamBindings())
+		{
+			if (!scope.Contains(entry.ModuleId))
+			{
+				continue;
+			}
+			file.ParamBindings.Add(new ParamBindingNode
+			{
+				GlobalVar = entry.GlobalVar,
+				ModuleId = entry.ModuleId,
+				ParamName = entry.ParamName,
+				Data = entry.Item == null ? null : Convert.ToBase64String(entry.Item)
+			});
+		}
+		return file;
+	}
+
+	/// <summary>
+	/// 采集子集范围内的订阅行：订阅方在范围内即保留（发布方可能落在范围外，例如常量/触发串来源），
+	/// 与原厂「按流程容器整体打包、外部来源行原样保留」一致。
+	/// </summary>
+	private static List<SubscriptionNode> CaptureSubscriptions(IEnumerable<SevModule> modules)
+	{
+		List<SubscriptionNode> list = new List<SubscriptionNode>();
+		HashSet<uint> scope = new HashSet<uint>(ExpandModules(modules).Select(x => x.ID));
+		foreach (SevResultSubscribe subscription in SevCorePlatformBackend.SnapshotSubscriptions())
+		{
+			if (subscription == null || !scope.Contains(subscription.SubModuleId))
+			{
+				continue;
+			}
+			list.Add(new SubscriptionNode
+			{
+				SubModuleId = subscription.SubModuleId,
+				SubInput = subscription.SubInput,
+				PubModuleId = subscription.PubModuleId,
+				PubOutput = subscription.PubOutput,
+				IndexModuleId = subscription.IndexModuleId,
+				Index = subscription.Index,
+				IsIndexConstant = subscription.IsIndexConstant
+			});
+		}
+		return list;
 	}
 
 	/// <summary>读方案文件并重建对象图。文件不是本产品格式时返回 false，不修改现有对象图。</summary>
@@ -562,16 +619,7 @@ public static class SevSolutionFileStore
 	/// </summary>
 	public static byte[] SaveSubsetToBytes(IEnumerable<SevModule> modules)
 	{
-		SolutionFile file = new SolutionFile
-		{
-			SchemaVersion = SchemaVersion,
-			ProductVersion = CurrentProductVersion(),
-			SavedAt = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss")
-		};
-		foreach (SevModule module in modules)
-		{
-			file.Procedures.Add(Capture(module));
-		}
+		SolutionFile file = CaptureSubset(modules);
 		using MemoryStream stream = new MemoryStream();
 		using (ZipArchive archive = new ZipArchive(stream, ZipArchiveMode.Create, leaveOpen: true))
 		{
@@ -853,7 +901,7 @@ public static class SevSolutionFileStore
 		}
 	}
 
-	private static void RestoreModule(SevModule module, ModuleNode node)
+	private static void RestoreModule(SevModule module, ModuleNode node, List<SevModule> created, Dictionary<uint, uint> idMap)
 	{
 		foreach (KeyValuePair<string, string> pair in node.Params)
 		{
@@ -875,8 +923,10 @@ public static class SevSolutionFileStore
 		set.MarkModulesKnownEmpty();
 		foreach (ModuleNode childNode in node.Children)
 		{
-			// 读整个方案时沿用文件里的 ID（整图替换，不会撞号）。
-			AttachChild(set, childNode, childNode.Id);
+			// 导入是往现有方案里加一段，ID 必须重新分配（原厂由服务端分配，不复用文件里的 ID），
+			// 否则新节点会与现有模块撞号，连接与订阅也会指回别人的模块。
+			uint childId = childNode.ModuleType == GroupModuleType ? SevSolution.NextGroupId() : SevSolution.NextModuleId();
+			AttachChild(set, childNode, childId, created, idMap);
 		}
 	}
 
@@ -902,9 +952,12 @@ public static class SevSolutionFileStore
 			return false;
 		}
 		List<SevModule> created = new List<SevModule>();
+		// 文件里的 ID 与新建对象的 ID 必然不同（原厂由服务端重新分配），
+		// 连接/订阅/参数绑定都要按这张映射改写成新 ID，否则会指向不存在或别人的模块。
+		Dictionary<uint, uint> idMap = new Dictionary<uint, uint>();
 		foreach (ModuleNode node in file.Procedures)
 		{
-			SevModule module = ImportNode(solution, parent, node, created);
+			SevModule module = ImportNode(solution, parent, node, created, idMap);
 			if (module != null && imported == null)
 			{
 				imported = module;
@@ -914,6 +967,7 @@ public static class SevSolutionFileStore
 		{
 			return false;
 		}
+		RestoreSubsetReferences(file, idMap);
 		// 原厂导入后对被标记为「需特殊处理」的模块调用 ImportProcess()（VmSolution.ModifyImportGroup）。
 		foreach (SevModule module in created)
 		{
@@ -923,6 +977,59 @@ public static class SevSolutionFileStore
 			}
 		}
 		return true;
+	}
+
+	/// <summary>
+	/// 导入后恢复子集里的连接、订阅与参数绑定（按新 ID 映射）。
+	/// 原厂导出流程/组走方案保存链（ModuleFrame/01112:700-760 同时写模块数据、连接、订阅、绑定），
+	/// 导入侧对称恢复；此前只恢复节点树，导入回来的流程「节点在、连线与端口关联全空」。
+	/// </summary>
+	private static void RestoreSubsetReferences(SolutionFile file, Dictionary<uint, uint> idMap)
+	{
+		// 连接表：前后序模块。端点不在本次导入范围内（发布方在外部）时跳过该边。
+		foreach (ConnectionNode connection in file.Connections ?? new List<ConnectionNode>())
+		{
+			if (idMap.TryGetValue(connection.SrcModuleId, out uint src)
+				&& idMap.TryGetValue(connection.DstModuleId, out uint dst))
+			{
+				SevEngineWorld.Instance.Connect(src, dst);
+			}
+		}
+		// 订阅表：端口关联。文件里有就按文件（含外部来源行），没有则由连接表按原厂规则展开。
+		List<SevResultSubscribe> subscriptions = new List<SevResultSubscribe>();
+		foreach (SubscriptionNode node in BuildSubscriptions(file))
+		{
+			uint subModuleId = idMap.TryGetValue(node.SubModuleId, out uint sub) ? sub : 0u;
+			if (subModuleId == 0u)
+			{
+				continue;
+			}
+			uint pubModuleId = idMap.TryGetValue(node.PubModuleId, out uint pub) ? pub : node.PubModuleId;
+			uint indexModuleId = idMap.TryGetValue(node.IndexModuleId, out uint index) ? index : node.IndexModuleId;
+			subscriptions.Add(new SevResultSubscribe
+			{
+				SubModuleId = subModuleId,
+				SubInput = node.SubInput,
+				PubModuleId = pubModuleId,
+				PubOutput = node.PubOutput,
+				IndexModuleId = indexModuleId,
+				Index = node.Index,
+				IsIndexConstant = node.IsIndexConstant
+			});
+		}
+		SevCorePlatformBackend.AddSubscriptions(subscriptions);
+		// 参数绑定：全局变量绑定与模块参数绑定。只有模块在本次导入范围内才有意义。
+		foreach (ParamBindingNode node in file.ParamBindings ?? new List<ParamBindingNode>())
+		{
+			if (!idMap.TryGetValue(node.ModuleId, out uint moduleId)
+				|| string.IsNullOrEmpty(node.ParamName)
+				|| string.IsNullOrEmpty(node.Data))
+			{
+				continue;
+			}
+			SevPlatformHostBackend.Engine.SetParamBinding(
+				node.GlobalVar, moduleId, node.ParamName, Convert.FromBase64String(node.Data));
+		}
 	}
 
 	/// <summary>从文件导入（原厂导入入口的参数是文件路径）。文件不可读返回 false，由调用方给错误码。</summary>
@@ -952,7 +1059,7 @@ public static class SevSolutionFileStore
 	}
 
 	/// <summary>恢复一个顶层节点：流程作为新流程挂到方案根，其它类型挂到父节点下。</summary>
-	private static SevModule ImportNode(SevSolution solution, SevModule parent, ModuleNode node, List<SevModule> created)
+	private static SevModule ImportNode(SevSolution solution, SevModule parent, ModuleNode node, List<SevModule> created, Dictionary<uint, uint> idMap)
 	{
 		if (node == null)
 		{
@@ -979,14 +1086,15 @@ public static class SevSolutionFileStore
 				procedure.StrModuleName = node.ModuleName;
 			}
 			created.Add(procedure);
-			RestoreModule(procedure, node);
+			idMap[node.Id] = procedure.ID;
+			RestoreModule(procedure, node, created, idMap);
 			return procedure;
 		}
 		SevModuleSet target = parent as SevModuleSet ?? solution;
 		// 导入只重新分配 ID（原厂实测 6.12：复制得到新 id）；名称沿用文件里的值，
 		// 避免冲掉用户显式改名（实测证据不足以证明原厂会重算名称）。
 		uint newId = node.ModuleType == GroupModuleType ? SevSolution.NextGroupId() : SevSolution.NextModuleId();
-		return AttachChild(target, node, newId, created);
+		return AttachChild(target, node, newId, created, idMap);
 	}
 
 	private const uint ProcedureModuleType = 1u;
@@ -997,7 +1105,7 @@ public static class SevSolutionFileStore
 	/// 在父集合下建一个节点并递归恢复子树。
 	/// 组节点必须用 <see cref="IMVSGroup"/> 承载，否则子模块会丢失（组是容器，不能退化成普通模块）。
 	/// </summary>
-	private static SevModule AttachChild(SevModuleSet set, ModuleNode node, uint id, List<SevModule> created = null)
+	private static SevModule AttachChild(SevModuleSet set, ModuleNode node, uint id, List<SevModule> created = null, Dictionary<uint, uint> idMap = null)
 	{
 		ImvsSdkDefine.IMVS_MODULE_INFO info = new ImvsSdkDefine.IMVS_MODULE_INFO
 		{
@@ -1034,7 +1142,11 @@ public static class SevSolutionFileStore
 			return null;
 		}
 		created?.Add(child);
-		RestoreModule(child, node);
+		if (idMap != null)
+		{
+			idMap[node.Id] = child.ID;
+		}
+		RestoreModule(child, node, created, idMap);
 		return child;
 	}
 

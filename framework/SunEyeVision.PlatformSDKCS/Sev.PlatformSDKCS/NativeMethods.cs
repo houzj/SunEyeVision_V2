@@ -2102,8 +2102,9 @@ internal static class NativeMethods
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
 	public static int IMVS_PF_CreateHandle(ref IntPtr handle, [MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "SunEyeVision.PlatformSDKCS.UTF8Marshaler")] string strServerPath)
 	{
-				// NA: 单进程形态没有跨进程句柄（原厂 PF_* 用于跨进程/远程场景）
-		return SevPlatformHost.NotSupported;
+		// 原厂 CVmObjectBase 静态构造在 ServerSetting 为空时走这里，是本地句柄而非远程句柄；
+		// strServerPath 指定 PlatformManager.dll 所在目录，单进程形态由已装配的引擎承担，不按路径二次装载。
+		return SevPlatformHost.CreateHandle(out handle);
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
@@ -2144,8 +2145,8 @@ internal static class NativeMethods
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
 	public static int IMVS_PF_DestroyHandle(IntPtr handle)
 	{
-				// NA: 单进程形态没有跨进程句柄（原厂 PF_* 用于跨进程/远程场景）
-		return SevPlatformHost.NotSupported;
+		// 与 IMVS_DestroyHandle 同一语义：句柄由本进程持有，销毁后按流程/模块状态一并清空。
+		return SevPlatformHost.DestroyHandle();
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。

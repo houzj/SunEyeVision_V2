@@ -20,7 +20,7 @@ code{background:#f3f4f6;padding:1px 4px;border-radius:3px;font-size:12px}
 .legend{font-size:12px;color:#4b5563;margin:6px 0 0}
 </style></head><body>
 <h1>平台能力迁移对照总表</h1>
-<p>生成时间：2026-12-05 20:50:45　口径：与 VisionMaster 4.4.0 原厂实现逐项对照；原厂证据标注到「伪代码文件:行号」或「托管反编译文件:行号」。</p>
+<p>生成时间：2026-12-05 20:54:06　口径：与 VisionMaster 4.4.0 原厂实现逐项对照；原厂证据标注到「伪代码文件:行号」或「托管反编译文件:行号」。</p>
 <h2>缺口看板（先看这里）</h2>
 <div class="cards">
 <div class="card total"><div class="num">227</div><div class="lab">SDK 入口总数（重载合并）</div></div>
@@ -96,68 +96,74 @@ code{background:#f3f4f6;padding:1px 4px;border-radius:3px;font-size:12px}
 <tr><td><code>ModuleProxy.dll</code></td><td>8157</td><td>—</td><td>远程模块代理：单进程形态不需要，README 已登记</td><td class="ok">不迁移</td></tr>
 </table>
 <p class="warn">判定依据：原函数体是否在仓库里被逐行对照后迁移；「等价重写」指行为自测通过但实现是另一方设计，遇到原厂隐含约定（如结果回灌的 SetValue 单入口）就会暴露偏差。</p>
-<h2>二、平台程序集接入清单（含控件库）</h2>
-<div class="box"><p><b>平台能力包含两半</b>：非可视底座（引擎/SDK/数据/序列化/脚本/压缩）与<b>平台公共控件库</b>。控件库虽然呈现在界面，但它是平台统一交付、所有工具共用的能力，不是某个工具自带的界面，因此同样计入平台能力清单与缺口统计。</p><p>判定标准（满足即计入）：① 被多个 SDK 入口、上层功能或多个工具依赖；② 缺了只能由上层各自代偿；③ 不属于硬件/服务端/产品形态。「属产品形态」的单列，不混入缺口。</p><p>扫描口径：<code>C:\Program Files\VisionMaster4.4.0\Applications</code> 全量 1104 个 DLL，托管 558、原生 546；托管里约 250 个是各工具 Release 目录的重复副本。托管/原生按 PE 的 CLR 数据目录判定，依赖按 AssemblyRef 读取。</p></div>
-<h3>1. 非可视底座（必接，缺了上层只能代偿）</h3>
-<table><tr><th>程序集</th><th>体积</th><th>依赖（已核实）</th><th>缺了会怎样</th><th>我方现状</th></tr>
-<tr><td><b>全局脚本 4 件套</b><br><code>VM.GlobalScript.Support</code> / <code>VM.GlobalScript.Methods</code> / <code>GlobalUserScript</code> / <code>GScriptComponent</code></td><td>165KB</td><td>Support → Methods → <code>iMVS-6000PlatformSDKCS</code>（本方已有托管 seam）+ Apps.Json + VM.Utility；GScriptComponent → Support</td><td>7 个 SDK 入口空/未实现；方案里的 <code>GlobalScript_0</code> 只能原样搬运，平台内不能编译执行；脚本参数读写没有真源</td><td><code>StartGlobalScript</code> 空操作，其余 6 个显式不支持</td></tr>
-<tr><td><b><code>VM.CodeBuild</code></b></td><td>608KB</td><td>编译链（随脚本）</td><td>用户脚本只能写不能编；导出算子代码缺编译基础</td><td>未迁</td></tr>
-<tr><td><b><code>VM.Compress</code></b></td><td>196KB</td><td><b>只依赖 BCL</b>（mscorlib/System）</td><td>方案/导出数据的压缩段没有原厂实现，现在走 System.IO.Compression，格式与原厂不同</td><td>用标准库自建</td></tr>
-<tr><td><b><code>VM.CommonData</code></b></td><td>6KB</td><td><b>只依赖 BCL</b>；命名空间是 <code>Hik.VM.CommonData</code>（迁移需中立化）</td><td>平台公共数据结构缺失，各处自定结构</td><td>未迁</td></tr>
-<tr><td><b><code>VM.ExtensionMethod</code></b>（其中的 <code>GlobalVariableHelper</code>）</td><td>15KB</td><td>14 个程序集，全部是我方已迁件</td><td>全局变量的跨模块辅助计算缺位</td><td>未迁（只取数据辅助类型，UI 扩展方法归控件线）</td></tr>
+<h2>二、平台程序集清单（按实现形态：托管可直接迁移 / 原生需 C# 化）</h2>
+<div class="box"><p><b>判定方法</b>：读 PE 的 CLR 数据目录（COM descriptor）。非零 = 托管程序集，反编译即可得到 C# 源码，属于「可直接迁移」；为零 = 原生程序集，没有源码可搬，必须逆向分析函数体后手写 C#，属于「需 C# 化」。两者工作量差一个量级，不能混为一谈。</p><p>扫描口径：<code>C:\Program Files\VisionMaster4.4.0\Applications</code> 全量 1104 个 DLL，托管 558、原生 546；托管里约 250 个是各工具 Release 目录的重复副本。<code>Module(sp)</code> 下另有原生算法 DLL 211 个、托管参数页 DLL 498 个（含副本）。</p></div>
+<h3>1. A 类：托管程序集，可直接反编译迁移</h3>
+<p>这一类本身已是 IL：用 dnSpy/ILSpy 导出即为可编译的 C# 工程，接入只做三件事——去厂名（rule-026 中立化）、把 <code>iMVS-6000PlatformSDKCS</code> 引用换成本方托管 seam、第三方引用换 NuGet。不存在「逆向」环节。</p>
+<p><b>已接入（按组归并，共 8 组）</b>：</p>
+<table><tr><th>组</th><th>原厂程序集</th><th>本方落点</th></tr>
+<tr><td>平台基础数据/日志/本地化</td><td><code>Apps.BaseData</code> / <code>BaseLog</code> / <code>Data</code> / <code>ErrorCode</code> / <code>Interface</code> / <code>Localization</code> / <code>Log</code> / <code>UIHelper</code> / <code>Core</code> / <code>ColorFun</code></td><td><code>framework/SevBaseData</code>、<code>SevBaseLog</code>、<code>SevData</code>、<code>SevErrorCode</code>、<code>SevAppInterface</code>、<code>SevLocalization</code>、<code>SevLog</code>、<code>SevUIHelper</code>、<code>SevCore</code></td></tr>
+<tr><td>XML / 界面声明解析</td><td><code>Apps.XmlParser</code> / <code>Apps.XmlUI</code></td><td><code>framework/SevXmlParser</code>、<code>controls/SevXmlUi</code></td></tr>
+<tr><td>平台核心对象图</td><td><code>VM.Core</code> / <code>VM.AppData</code> / <code>VM.Xml</code> / <code>VM.Util</code> / <code>VM.Utility</code> / <code>VM.ExternalCall</code> / <code>VM.Framework.Container</code></td><td><code>framework/SevCore</code>、<code>SevAppData</code>、<code>SevXml</code>、<code>SevUtil</code>、<code>SevUtility</code>、<code>SevExternalCall</code>、<code>SevFramework.Container</code></td></tr>
+<tr><td>平台控件库</td><td><code>VM.Controls</code> / <code>VMControls.WPF</code> / <code>VMControls.WPF.Release</code> / <code>VMControls.BaseInterface</code> / <code>Data</code> / <code>Interface</code> / <code>RenderInterface</code> / <code>VMBaseControls</code> / <code>WPFBase</code> / <code>PropertyGrid</code> / <code>VM.ModuleControl</code></td><td><code>controls/SevControls</code>、<code>SevControls.Wpf</code>、<code>SevControls.Wpf.Release</code>、<code>SevControls.BaseInterface</code>、<code>SevControls.Data</code>、<code>SevControls.Interface</code>、<code>SevControls.RenderInterface</code>、<code>SevBaseControls</code>、<code>SevControls.PropertyGrid</code></td></tr>
+<tr><td>宿主界面与样式</td><td><code>Apps.PcUI</code> / <code>VM.PcUI</code> / <code>Apps.Style</code></td><td><code>controls/SevPcUi</code>、<code>SevPcUi.App</code>、<code>SevStyle</code></td></tr>
+<tr><td>辅助窗口</td><td><code>DirectoryBrowser</code> / <code>GlobalScriptUI</code> / <code>PasswordWindowUI</code></td><td><code>controls/SevDirectoryBrowser</code>、<code>SevGlobalScriptUI</code>、<code>SevPasswordWindowUI</code></td></tr>
+<tr><td>版本/撤销/用户/看门狗/补全</td><td><code>UIVersionControlManager</code> / <code>VM.UnRedo</code> / <code>VM.User</code> / <code>VM.WatchDog</code> / <code>VM.CodeCompletion</code></td><td><code>framework/SevUIVersionControlManager</code>、<code>SevUnRedo</code>、<code>SevUser</code>、<code>SevWatchDog</code>、<code>SevCodeCompletion</code></td></tr>
+<tr><td>平台 SDK 托管层</td><td><code>VM.PlatformSDKCS</code> / <code>iMVS-6000PlatformSDKCS</code></td><td><code>framework/SevPlatformSDKCS</code>（底层由 backend 承担）</td></tr>
 </table>
-<p>这一档里，<b>全局脚本 + CodeBuild 是唯一挂着 7 个 SDK 入口的平台能力</b>，也是方案文件里已有脚本条目、平台侧却空转的那块，优先级最高。</p>
-<h3>2. 平台公共控件库（计入平台能力）</h3>
-<table><tr><th>程序集</th><th>体积</th><th>层</th><th>状态</th><th>本方落点</th></tr>
-<tr><td><code>VM.Controls</code></td><td>744KB</td><td>控件与画布基类</td><td class="ok">已迁</td><td><code>controls/SevControls</code></td></tr>
-<tr><td><code>VMControls.WPF</code></td><td>2.2MB</td><td>WPF 控件与画布主体</td><td class="ok">已迁</td><td><code>controls/SevControls.Wpf</code></td></tr>
-<tr><td><code>VMControls.WPF.Release</code></td><td>186KB</td><td>WPF 控件发布变体</td><td class="ok">已迁</td><td><code>controls/SevControls.Wpf.Release</code></td></tr>
-<tr><td><code>VMControls.BaseInterface</code></td><td>6KB</td><td>控件契约</td><td class="ok">已迁</td><td><code>controls/SevControls.BaseInterface</code></td></tr>
-<tr><td><code>VMControls.Data</code></td><td>30KB</td><td>控件数据</td><td class="ok">已迁</td><td><code>controls/SevControls.Data</code></td></tr>
-<tr><td><code>VMControls.Interface</code></td><td>37KB</td><td>控件接口</td><td class="ok">已迁</td><td><code>controls/SevControls.Interface</code></td></tr>
-<tr><td><code>VMControls.RenderInterface</code></td><td>20KB</td><td>渲染契约</td><td class="ok">已迁</td><td><code>controls/SevControls.RenderInterface</code></td></tr>
-<tr><td><code>VMBaseControls</code></td><td>548KB</td><td>WPF 基础控件</td><td class="ok">已迁</td><td><code>controls/SevBaseControls</code></td></tr>
-<tr><td><code>WPFBase</code></td><td>244KB</td><td>WPF 基础</td><td class="ok">已迁</td><td><code>controls/SevBaseControls</code></td></tr>
-<tr><td><code>PropertyGrid</code></td><td>182KB</td><td>属性网格</td><td class="ok">已迁</td><td><code>controls/SevControls.PropertyGrid</code></td></tr>
-<tr><td><code>VM.ModuleControl</code></td><td>298KB</td><td>模块参数页控件基类</td><td class="ok">已迁</td><td><code>controls/SevControls</code></td></tr>
-<tr><td><code>Apps.Style</code></td><td>930KB</td><td>平台样式</td><td class="ok">已迁</td><td><code>controls/SevStyle</code></td></tr>
-<tr><td><code>Apps.PcUI</code> / <code>VM.PcUI</code></td><td>72KB / 916KB</td><td>宿主界面</td><td class="ok">已迁</td><td><code>controls/SevPcUi</code> / <code>SevPcUi.App</code></td></tr>
-<tr><td><code>Apps.XmlUI</code></td><td>1016KB</td><td>声明式界面组装</td><td class="ok">已迁</td><td><code>controls/SevXmlUi</code></td></tr>
-<tr><td><code>Apps.UIHelper</code></td><td>52KB</td><td>UI 辅助</td><td class="ok">已迁</td><td><code>framework/SevUIHelper</code></td></tr>
-<tr><td><code>DirectoryBrowser</code></td><td>196KB</td><td>目录选择控件</td><td class="ok">已迁</td><td><code>controls/SevDirectoryBrowser</code></td></tr>
-<tr><td><code>GlobalScriptUI</code></td><td>96KB</td><td>脚本编辑界面</td><td class="ok">已迁</td><td><code>controls/SevGlobalScriptUI</code></td></tr>
-<tr><td><code>PasswordWindowUI</code></td><td>38KB</td><td>密码窗口</td><td class="ok">已迁</td><td><code>controls/SevPasswordWindowUI</code></td></tr>
-<tr><td><code>VM.CostomDialog</code></td><td>182KB</td><td>通用对话框</td><td class="bad">未迁</td><td>—</td></tr>
-<tr><td><code>VM.CalibGuide</code></td><td>235KB</td><td>标定向导（UI + 流程）</td><td class="bad">未迁</td><td>标定数据字段在 Core，向导未迁</td></tr>
-<tr><td><code>WpfCustomPlot</code></td><td>90KB</td><td>曲线绘图控件</td><td class="bad">未迁</td><td>—</td></tr>
-<tr><td><code>VMControls.Winform.Release</code></td><td>112KB</td><td>WinForms 变体</td><td class="warn">不接</td><td>本产品为 WPF</td></tr>
+<p><b>未接入（14 项，逐项列出）</b>：</p>
+<table><tr><th>程序集</th><th>体积</th><th>层</th><th>必要性</th><th>说明</th></tr>
+<tr><td><code>VM.GlobalScript.Support</code></td><td>119KB</td><td>脚本宿主</td><td>必接</td><td>引用 Methods / Apps.Json / VM.Utility / Microsoft.CSharp</td></tr>
+<tr><td><code>VM.GlobalScript.Methods</code></td><td>36KB</td><td>脚本 API</td><td>必接</td><td>引用 iMVS-6000PlatformSDKCS，即脚本可调用的平台方法</td></tr>
+<tr><td><code>GlobalUserScript</code></td><td>4KB</td><td>用户脚本容器</td><td>必接</td><td>单个 UserGlobalScript 类型</td></tr>
+<tr><td><code>GScriptComponent</code></td><td>6KB</td><td>脚本组件模型</td><td>必接</td><td>引用 Support</td></tr>
+<tr><td><code>VM.CodeBuild</code></td><td>608KB</td><td>脚本/代码编译</td><td>必接</td><td>脚本编译与导出算子代码的编译基础</td></tr>
+<tr><td><code>VM.Compress</code></td><td>196KB</td><td>压缩</td><td>必接</td><td>只依赖 BCL；方案/导出压缩段</td></tr>
+<tr><td><code>VM.CommonData</code></td><td>6KB</td><td>公共数据</td><td>必接</td><td>只依赖 BCL；命名空间 Hik.VM.CommonData 需中立化</td></tr>
+<tr><td><code>VM.ExtensionMethod</code></td><td>15KB</td><td>全局变量辅助（部分）</td><td>应接</td><td>只取 GlobalVariableHelper，UI 扩展归控件线</td></tr>
+<tr><td><code>Apps.Json</code></td><td>642KB</td><td>JSON 基础</td><td>应接</td><td>脚本 Support 依赖它；本方现用 System.Text.Json</td></tr>
+<tr><td><code>ModuleBaseCLR</code></td><td>100KB</td><td>模块基类 CLR</td><td>应接</td><td>PublicFile/x64 下</td></tr>
+<tr><td><code>PCModelingToolNET</code></td><td>18KB</td><td>建模工具</td><td>待定</td><td>PublicFile/x64 下，需看用途</td></tr>
+<tr><td><code>VM.CostomDialog</code></td><td>182KB</td><td>通用对话框（控件库）</td><td>应接</td><td>控件库计平台能力</td></tr>
+<tr><td><code>VM.CalibGuide</code></td><td>235KB</td><td>标定向导（控件库）</td><td>按承诺</td><td>标定数据在 Core，向导未迁</td></tr>
+<tr><td><code>WpfCustomPlot</code></td><td>90KB</td><td>曲线绘图（控件库）</td><td>应接</td><td>控件库计平台能力</td></tr>
 </table>
-<p>控件库未迁 <b>3 项</b>：<code>VM.CostomDialog</code>（通用对话框）、<code>VM.CalibGuide</code>（标定向导）、<code>WpfCustomPlot</code>（曲线绘图）。这三项与 SDK 入口缺口分开统计，但同样计入「平台能力未补齐」。</p>
-<h3>3. 属产品形态（不计缺口）</h3>
-<p><code>Frontend.Base</code> / <code>Frontend.Controls</code> / <code>Frontend.Data</code> / <code>Frontend.Interface</code> / <code>Frontend.Resources</code> + <code>FrontendUI.Design</code> / <code>FrontendUI.WPF</code>（约 6MB）：HMI 前端设计器，属另一产品形态，当前范围不做。</p>
-<h3>4. 有明确依据不接</h3>
+<p>这 14 项的源码形态是 IL，接入不含逆向；工作量集中在去厂名、依赖替换与 UI 联调。</p>
+<h3>2. B 类：原生程序集，需逆向后 C# 化</h3>
+<p>这一类没有源码可搬：必须先反编译到伪代码、按函数体逐段对照，再手写 C#。当前只有结果子系统的 23 个方法做到了逐函数对照，其余是等价重写。</p>
+<table><tr><th>DLL</th><th>体积</th><th>函数数</th><th>本方现状</th><th>还缺什么</th></tr>
+<tr><td><code>ModuleFrame.dll</code></td><td>2864KB</td><td>11033</td><td>仅 <code>CModuleRstCache</code> 11 + <code>CModuleRstDispatcher</code> 12 方法按函数体迁移，其余等价重写</td><td>模块基类、参数写入、保存/加载（01112/01108）逐函数对照、共享内存协议</td></tr>
+<tr><td><code>PlatformManager.dll</code></td><td>9046KB</td><td>6222</td><td>0 个函数体迁移；命令分发（02119 的 162 个 case）以直接方法调用等价实现</td><td>162 case 命令分发、模块表维护逐项对照</td></tr>
+<tr><td><code>iMVS-6000PlatformSDK.dll</code></td><td>13108KB</td><td>30083（228 个导出入口）</td><td>全部改为托管 seam，入口层已可控</td><td>入口背后的逐函数语义（见顶部 34 项入口缺口）</td></tr>
+<tr><td><code>ModuleProxy.dll</code></td><td>2355KB</td><td>8157</td><td>不迁</td><td>远程模块代理形态，单进程不需要</td></tr>
+<tr><td><code>SMQComm.dll</code></td><td>396KB</td><td>919</td><td>不迁</td><td>消息队列通信，单进程不需要</td></tr>
+<tr><td><code>scommunication.dll</code></td><td>116KB</td><td>524</td><td>不迁</td><td>通信辅助，同上</td></tr>
+</table>
+<p><code>Module(sp)</code> 下另有 <b>211 个原生算法 DLL</b>（各工具的算核）。它们不属平台 C# 化，按工具迁移线处理：算法用 HALCON 对标适配，参数/端口/界面按原厂声明迁移。</p>
+<h3>3. C 类：不接入（有依据）</h3>
 <table><tr><th>项</th><th>依据</th></tr>
-<tr><td><code>Com.XmlParser</code>（37KB）</td><td>引用 <code>Hik.VM.Xml/Core/Server/PlatformSDKCS/Util</code> 等旧版程序集，是历史兼容解析器；按零兼容原则不迁</td></tr>
-<tr><td><code>GateWay</code> 15 件</td><td>服务端网关形态，单进程无对端</td></tr>
-<tr><td><code>VMControls.Winform.Release</code></td><td>WinForms 版，本产品是 WPF</td></tr>
-<tr><td><code>Module(sp)</code> 下 <code>*Cs.dll</code> / <code>*Control.dll</code></td><td>工具参数类与参数页，走工具构建链路，不属平台迁移</td></tr>
+<tr><td><code>GateWay</code> 15 件（托管）</td><td>服务端网关形态，单进程产品无对端</td></tr>
+<tr><td><code>Com.XmlParser</code>（托管）</td><td>引用 <code>Hik.VM.Xml/Core/Server/PlatformSDKCS/Util</code> 旧版程序集，是历史兼容解析器；零兼容原则不迁</td></tr>
+<tr><td><code>VMControls.Winform.Release</code>（托管）</td><td>WinForms 变体，本产品是 WPF</td></tr>
+<tr><td><code>Frontend.*</code> + <code>FrontendUI.*</code>（托管，约 6MB）</td><td>HMI 前端设计器，属另一产品形态</td></tr>
+<tr><td><code>Module(sp)</code> 下 <code>*Cs.dll</code> / <code>*Control.dll</code>（托管，约 498 个含副本）</td><td>工具参数类与参数页，走工具迁移线，不属平台</td></tr>
 <tr><td>第三方库（NPOI / SharpDX / OxyPlot / ICSharpCode / Mvvm / Newtonsoft / log4net / OpenCvSharp / Mono.Cecil / IKVM / Microsoft.* / AlphaFS）</td><td>直接引用或已替换，不算原厂能力</td></tr>
 </table>
-<h3>5. 两个口径的缺口（分开统计，不互相替代）</h3>
+<h3>4. 两个口径的缺口（分开统计）</h3>
 <table><tr><th>口径</th><th>未补齐</th><th>内容</th></tr>
-<tr><td>SDK 契约入口</td><td><b>34 项</b></td><td>见顶部缺口看板：全局脚本 7、FTP 13、加密狗 5、服务器密码 3、跨机 3、3D 1、导出算子 1、工具导入 1</td></tr>
-<tr><td>平台程序集（含控件库）</td><td><b>4 组 + 3 项</b></td><td>非可视底座：脚本 4 件套（1 组）、CodeBuild、Compress、CommonData、ExtensionMethod（部分）；控件库：CostomDialog、CalibGuide、WpfCustomPlot</td></tr>
+<tr><td>SDK 契约入口</td><td><b>34 项</b></td><td>全局脚本 7、FTP 13、加密狗 5、服务器密码 3、跨机 3、3D 1、导出算子 1、工具导入 1</td></tr>
+<tr><td>平台程序集</td><td><b>A 类 14 + B 类 3</b></td><td>A 类（托管直迁）见上表；B 类（原生 C# 化）为 ModuleFrame、PlatformManager、iMVS-6000PlatformSDK 的逐函数对照</td></tr>
 </table>
-<h3>6. 接入顺序（按依赖，不按快慢）</h3>
-<table><tr><th>顺序</th><th>项</th><th>理由</th></tr>
-<tr><td>1</td><td><code>VM.CommonData</code></td><td>最小、被多处引用，先打底</td></tr>
-<tr><td>2</td><td><code>VM.Compress</code></td><td>自包含，方案/导出的压缩基础</td></tr>
-<tr><td>3</td><td>全局脚本 4 件套 + <code>VM.CodeBuild</code></td><td>一次补齐 7 个 SDK 入口，脚本编译/运行/参数全链</td></tr>
-<tr><td>4</td><td><code>VM.ExtensionMethod</code>（GlobalVariableHelper）</td><td>全局变量跨模块辅助计算</td></tr>
-<tr><td>5</td><td><code>WpfCustomPlot</code> / <code>VM.CostomDialog</code></td><td>控件库补口，按参数页与绘图需求</td></tr>
-<tr><td>6</td><td><code>VM.CalibGuide</code></td><td>标定向导，按产品是否承诺标定</td></tr>
+<h3>5. 接入顺序（按依赖，不按快慢）</h3>
+<table><tr><th>顺序</th><th>项</th><th>形态</th><th>理由</th></tr>
+<tr><td>1</td><td><code>VM.CommonData</code></td><td>托管直迁</td><td>最小、被多处引用，先打底</td></tr>
+<tr><td>2</td><td><code>VM.Compress</code></td><td>托管直迁</td><td>自包含，方案/导出压缩基础</td></tr>
+<tr><td>3</td><td>全局脚本 4 件套 + <code>VM.CodeBuild</code>（含 <code>Apps.Json</code>）</td><td>托管直迁</td><td>一次补齐 7 个 SDK 入口，脚本编译/运行/参数全链</td></tr>
+<tr><td>4</td><td><code>VM.ExtensionMethod</code>（GlobalVariableHelper）</td><td>托管直迁</td><td>全局变量跨模块辅助计算</td></tr>
+<tr><td>5</td><td><code>WpfCustomPlot</code> / <code>VM.CostomDialog</code></td><td>托管直迁</td><td>控件库补口，按参数页与绘图需求</td></tr>
+<tr><td>6</td><td><code>ModuleFrame</code> 保存/加载逐函数对照</td><td>原生 C# 化</td><td>方案文件兼容性的最后一块系统性风险</td></tr>
 </table>
-<p>接入第 3 项后，SDK 入口缺口从 34 项降到 27 项；平台程序集口径的缺口按上表逐项消减。两个口径分别汇报，不把「入口数下降」当成「程序集已补齐」。</p>
+<p>接入第 3 项后，SDK 入口缺口从 34 项降到 27 项。B 类（原生 C# 化）不与入口数挂钩，按函数体对照进度单独汇报。</p>
 <h2>三、托管程序集分层对照（80 个原厂程序集按层归并）</h2><table><tr><th>层</th><th>原厂程序集</th><th>本方承载</th><th>迁移方式</th><th>状态</th></tr>
 <tr><td>平台核心对象图</td><td><code>VM.Core / VM.Core.Project</code></td><td>Core（SevSolution/SevModule/SevIO/…）</td><td>逐方法迁移（大量 1:1），个别链路夹带等价实现</td><td class="warn">部分/待核对</td></tr>
 <tr><td>平台 SDK 托管层</td><td><code>VM.PlatformSDKCS / MVD 版本</code></td><td>PlatformSDKCS</td><td>入口全量在，底层由 backend 承担</td><td class="warn">部分/待核对</td></tr>

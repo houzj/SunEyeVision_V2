@@ -31,8 +31,11 @@ internal static class SevResultSharedMemory
 	/// <summary>头部长度，与原厂 <c>WriteExecuteCountInSharedMemory</c> 的 0x80 一致。</summary>
 	internal const int HeaderLength = 128;
 
-	/// <summary>每个输出图保留的缓冲槽数（原厂 BufferNodeNum 默认 2）。</summary>
+	/// <summary>每个输出图默认保留的缓冲槽数（原厂 BufferNodeNum 配置默认 2）。</summary>
 	internal const int BufferNodeCount = 2;
+
+	/// <summary>按模块覆盖的缓冲槽数（原厂 <c>IMVS_PF_SetImageBufferNodeNum</c>）。</summary>
+	private static readonly Dictionary<uint, int> ModuleNodeCounts = new Dictionary<uint, int>();
 
 	private const long PageReadWrite = 0x04L;
 
@@ -56,10 +59,24 @@ internal static class SevResultSharedMemory
 		return string.Format("SevResultImg_{0}_{1}_{2}_{3}", moduleId, itemIndex, chunkIndex, slot);
 	}
 
-	/// <summary>按执行号取槽位。</summary>
-	internal static int SlotOf(uint executeCount)
+	/// <summary>设置某模块的缓冲槽数（原厂 <c>IMVS_PF_SetImageBufferNodeNum</c>；0 由调用方拒绝）。</summary>
+	internal static void SetBufferNodeCount(uint moduleId, int count)
 	{
-		return (int)(executeCount % BufferNodeCount);
+		lock (SyncRoot)
+		{
+			ModuleNodeCounts[moduleId] = count;
+		}
+	}
+
+	/// <summary>按执行号取槽位；槽数取该模块的设置值，未设置时用默认值（原厂 BufferNodeNum）。</summary>
+	internal static int SlotOf(uint moduleId, uint executeCount)
+	{
+		int count;
+		lock (SyncRoot)
+		{
+			count = ModuleNodeCounts.TryGetValue(moduleId, out int value) && value > 0 ? value : BufferNodeCount;
+		}
+		return (int)(executeCount % (uint)count);
 	}
 
 	/// <summary>
@@ -148,6 +165,7 @@ internal static class SevResultSharedMemory
 			{
 				ReleaseLocked(name);
 			}
+			ModuleNodeCounts.Remove(moduleId);
 		}
 	}
 
@@ -162,6 +180,7 @@ internal static class SevResultSharedMemory
 				MemoryHelper.CloseHandle(block.MapHandle);
 			}
 			Blocks.Clear();
+			ModuleNodeCounts.Clear();
 		}
 	}
 

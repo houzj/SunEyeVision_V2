@@ -85,7 +85,7 @@ internal static class SevExecutionEngine
 			RunningProcedures.Add(processId);
 		}
 		Stopwatch total = Stopwatch.StartNew();
-		bool ok;
+		bool ok = false;
 		try
 		{
 			ok = ExecuteScope(set, context);
@@ -96,8 +96,14 @@ internal static class SevExecutionEngine
 			{
 				RunningProcedures.Remove(processId);
 			}
+			total.Stop();
+			// 原厂服务端执行结束时推 nWorkStatus=0（空闲）：客户端据此把流程执行号推到本轮、
+			// 结束运行态并按本轮执行号做结果区渲染交换
+			// （ModuleResultView.OnPreduceResultCallBackArrived:659-672），
+			// 同步等待方据此释放等待标志（ProcessManager.GetWorkStatusCallBackInfo:630-638）。
+			// 此前只报 busy 不报 idle：界面的执行号停在上一轮，切换节点按执行号取值取不到本轮结果。
+			ReportIdle(processId, executeCount, context.IsNormal, total.Elapsed.TotalMilliseconds);
 		}
-		total.Stop();
 		isNormal = context.IsNormal;
 		LogHelper.Info($"流程执行结束:{set.Name}({set.ID}) 第{executeCount}次 耗时={total.Elapsed.TotalMilliseconds:F2}ms 正常={isNormal}");
 		return ok;
@@ -130,6 +136,37 @@ internal static class SevExecutionEngine
 		catch (Exception ex)
 		{
 			LogHelper.Error($"上报流程忙碌状态失败:{processId} {ex.Message}");
+		}
+	}
+
+	/// <summary>
+	/// 上报流程「空闲」工作状态（原厂执行结束时由服务端推送 nWorkStatus=0）。
+	/// </summary>
+	/// <remarks>
+	/// 这条回调是执行闭环的收尾：客户端把流程执行号推到本轮、记录流程耗时、结束运行态，
+	/// 并按本轮执行号触发结果区渲染交换；同步调用方（ProcessManager 的 PrecisionWait）也靠它释放标志。
+	/// 缺了它，界面停留在上一轮执行号，结果区在切换节点后按执行号取值会判「不属于本轮」而空白。
+	/// </remarks>
+	private static void ReportIdle(uint processId, uint executeCount, bool isNormal, double milliseconds)
+	{
+		try
+		{
+			SevSolution.MProcessManager_OnWorkStatusCallBack(new ImvsSdkDefine.IMVS_MODULE_WORK_STAUS
+			{
+				nWorkStatus = 0u,
+				nProcessID = processId,
+				nExecuteCount = executeCount,
+				nIsTimeValid = 1u,
+				nIsExecuteNormal = isNormal ? 1u : 0u,
+				fProcessTime = (float)milliseconds,
+				strReCommand = new byte[16],
+				nReserved = new uint[3]
+			});
+		}
+		catch (Exception ex)
+		{
+			// 回调链里有界面与等待方参与，异常不能影响执行结果，但必须留痕。
+			LogHelper.Error($"上报流程空闲状态失败:{processId} 第{executeCount}次 {ex.Message}\r\n{ex.StackTrace}");
 		}
 	}
 
@@ -527,7 +564,7 @@ internal static class SevExecutionEngine
 		ImvsSdkDefine.IMVS_MODULE_CHUNK_VALUE_EX_Data[] chunks =
 			new ImvsSdkDefine.IMVS_MODULE_CHUNK_VALUE_EX_Data[values.Length];
 		bool any = false;
-		int slot = SevResultSharedMemory.SlotOf(executeCount);
+		int slot = SevResultSharedMemory.SlotOf(moduleId, executeCount);
 		for (int i = 0; i < values.Length; i++)
 		{
 			ImvsSdkDefine.IMVS_MODULE_CHUNK_VALUE_EX_Data chunk =

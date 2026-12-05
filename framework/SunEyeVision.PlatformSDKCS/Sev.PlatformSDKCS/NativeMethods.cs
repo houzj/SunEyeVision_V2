@@ -1327,8 +1327,27 @@ internal static class NativeMethods
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
 	public static int IMVS_SetInputPointset(IntPtr handle, uint nModuleID, ref ImvsSdkDefine.IMVS_MODULE_INPUT_DATA_INFO pstPointsetInfo)
 	{
-				// NA: 点集块的每点字节布局没有证据（float 对与 double 对都是 16 字节，无法区分）
-		return SevPlatformHost.NotSupported;
+		// 点集块由 DynamicInput.SetInputPointset 生产：逐点 Marshal.StructureToPtr(MatchPoint) 后拼成字节流
+		// （DynamicInput.cs:1251-1261、DataTransf.Structure2Bytes），因此每点布局就是 MatchPoint 的托管布局，
+		// 按 16 字节（3 float + 1 int）反解回点集写进同名输入端口。
+		ISevPlatformHostBackend backend = SevPlatformHostBackend.Engine;
+		int pointSize = Marshal.SizeOf(typeof(MatchPoint));
+		if (pstPointsetInfo.nDataLen == 0u || pstPointsetInfo.pData == IntPtr.Zero
+			|| pstPointsetInfo.nDataLen % (uint)pointSize != 0)
+		{
+			return SevPlatformHost.ParamNotExist;
+		}
+		int count = (int)(pstPointsetInfo.nDataLen / (uint)pointSize);
+		object[] points = new object[count];
+		long baseAddr = pstPointsetInfo.pData.ToInt64();
+		for (int i = 0; i < count; i++)
+		{
+			points[i] = Marshal.PtrToStructure<MatchPoint>(new IntPtr(baseAddr + (long)pointSize * i));
+		}
+		string name = StringUtil.UTF8GetString(pstPointsetInfo.strParamName);
+		return backend.SetModuleInputValues(nModuleID, name, points)
+			? SevPlatformHost.Ok
+			: SevPlatformHost.ParamNotExist;
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
@@ -2210,8 +2229,15 @@ internal static class NativeMethods
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
 	public static int IMVS_PF_ExecuteOnceEX_V30(IntPtr handle, uint nProcessID, [MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "SunEyeVision.PlatformSDKCS.UTF8Marshaler")] string strCommand, ref uint pnExecuteCount)
 	{
-				// NA: 单进程形态没有跨进程句柄（原厂 PF_* 用于跨进程/远程场景）
-		return SevPlatformHost.NotSupported;
+		// 原厂服务端执行一次并回传本次执行号；strCommand 是回调匹配串，单进程没有对端消息，
+		// 只用于让调用方区分回调，不参与执行语义。
+		ISevPlatformHostBackend backend = SevPlatformHostBackend.Engine;
+		if (!backend.TryExecuteProcedure(nProcessID, out _, out uint executeCount))
+		{
+			return SevPlatformHost.ModuleNotSupported;
+		}
+		pnExecuteCount = executeCount;
+		return SevPlatformHost.Ok;
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
@@ -2238,8 +2264,12 @@ internal static class NativeMethods
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
 	public static int IMVS_PF_SetImageBufferNodeNum(IntPtr handle, uint nModuleId, uint nBufferNodeNum)
 	{
-				// NA: 单进程形态没有跨进程句柄（原厂 PF_* 用于跨进程/远程场景）
-		return SevPlatformHost.NotSupported;
+		// 原厂按模块设置图像结果缓冲槽数（BufferNodeNum，默认 2）。
+		// 本产品对应 SevResultSharedMemory 的「执行号取模槽位」，此前固定 2 槽且该入口不支持。
+		ISevPlatformHostBackend backend = SevPlatformHostBackend.Engine;
+		return backend.TrySetImageBufferNodeCount(nModuleId, nBufferNodeNum)
+			? SevPlatformHost.Ok
+			: SevPlatformHost.ModuleNotSupported;
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。

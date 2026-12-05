@@ -1727,6 +1727,17 @@ public sealed class SevCorePlatformBackend : ISevPlatformHostBackend
 		return true;
 	}
 
+	/// <summary>设置模块的图像结果缓冲槽数（原厂 <c>IMVS_PF_SetImageBufferNodeNum</c>）。</summary>
+	public bool TrySetImageBufferNodeCount(uint moduleId, uint nodeCount)
+	{
+		if (FindModule(moduleId) == null || nodeCount == 0u)
+		{
+			return false;
+		}
+		SevResultSharedMemory.SetBufferNodeCount(moduleId, (int)nodeCount);
+		return true;
+	}
+
 	/// <summary>
 	/// 取模块最近一次上报的运行状态（原厂 <c>IMVS_QueryModuleRunningState</c>）。
 	/// </summary>

@@ -396,6 +396,13 @@ public interface ISevPlatformHostBackend
 	/// </summary>
 	bool TryCloseSolution();
 
+	/// <summary>
+	/// 设置某模块的图像结果缓冲槽数（原厂 <c>IMVS_PF_SetImageBufferNodeNum</c>，
+	/// 配置项 <c>BufferNodeNum</c> 默认 2）。槽位按执行号取模轮转，决定历史结果能保留几轮图像。
+	/// 返回 false 表示模块不存在或槽数无效（0）。
+	/// </summary>
+	bool TrySetImageBufferNodeCount(uint moduleId, uint nodeCount);
+
 	/// <summary>执行整个流程（原厂由服务端调度各模块 Process）；返回 false 表示对象图里没有该流程。</summary>
 	bool TryExecuteProcedure(uint processId, out bool isNormal, out uint executeCount);
 

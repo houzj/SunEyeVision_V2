@@ -1,10 +1,15 @@
 using System;
 using System.Runtime.InteropServices;
+using System.Text;
+using System.Collections.Generic;
 
 namespace SunEyeVision.PlatformSDKCS;
 
 internal static class NativeMethods
 {
+	/// <summary>FTP 会话（原厂 IMVS_Ftp* 系列共用一个连接）。</summary>
+	private static readonly SevFtpClient FtpClient = new SevFtpClient();
+
 	private const string platformSDK_lib = ".\\iMVS-6000PlatformSDK.dll";
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
@@ -2585,22 +2590,19 @@ internal static class NativeMethods
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
 	public static bool IMVS_FtpInit(IntPtr handle, [MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "SunEyeVision.PlatformSDKCS.UTF8Marshaler")] string strHost, uint uPort, [MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "SunEyeVision.PlatformSDKCS.UTF8Marshaler")] string strLogin, [MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "SunEyeVision.PlatformSDKCS.UTF8Marshaler")] string strPassword)
 	{
-				// NA: 未接入 FTP 传输层，返回 false 表示操作未执行
-		return false;
+		return FtpClient.Connect(strHost, uPort, strLogin, strPassword);
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
 	public static bool IMVS_FtpDownloadFile(IntPtr handle, [MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "SunEyeVision.PlatformSDKCS.UTF8Marshaler")] string strLocalFile, [MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "SunEyeVision.PlatformSDKCS.UTF8Marshaler")] string strRemoteFile, bool bCover = false)
 	{
-				// NA: 未接入 FTP 传输层，返回 false 表示操作未执行
-		return false;
+		return FtpClient.DownloadFile(strLocalFile, strRemoteFile, bCover);
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
 	public static bool IMVS_FtpDownloadDir(IntPtr handle, [MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "SunEyeVision.PlatformSDKCS.UTF8Marshaler")] string strLocalDir, [MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "SunEyeVision.PlatformSDKCS.UTF8Marshaler")] string strRemoteDir, bool bCover = false)
 	{
-				// NA: 未接入 FTP 传输层，返回 false 表示操作未执行
-		return false;
+		return FtpClient.DownloadDir(strLocalDir, strRemoteDir, bCover);
 	}
 
 	/// <summary>
@@ -2610,8 +2612,7 @@ internal static class NativeMethods
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
 	public static bool IMVS_FtpUploadFile(IntPtr handle, [MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "SunEyeVision.PlatformSDKCS.UTF8Marshaler")] string strLocalFile, [MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "SunEyeVision.PlatformSDKCS.UTF8Marshaler")] string strRemoteFile, bool bCreatDir = true, bool bCover = false)
 	{
-				// NA: 未接入 FTP 传输层，返回 false 表示操作未执行
-		return false;
+		return FtpClient.UploadFile(strLocalFile, strRemoteFile, bCreatDir, bCover);
 	}
 
 	/// <summary>
@@ -2621,8 +2622,7 @@ internal static class NativeMethods
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
 	public static bool IMVS_FtpUploadDir(IntPtr handle, [MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "SunEyeVision.PlatformSDKCS.UTF8Marshaler")] string strLocalFile, [MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "SunEyeVision.PlatformSDKCS.UTF8Marshaler")] string strRemoteFile, bool bCover = false)
 	{
-				// NA: 未接入 FTP 传输层，返回 false 表示操作未执行
-		return false;
+		return FtpClient.UploadDir(strLocalFile, strRemoteFile, bCover);
 	}
 
 	/// <summary>
@@ -2632,8 +2632,7 @@ internal static class NativeMethods
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
 	public static bool IMVS_FtpCheckFileName(IntPtr handle, [MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "SunEyeVision.PlatformSDKCS.UTF8Marshaler")] string strRemoteFile)
 	{
-				// NA: 未接入 FTP 传输层，返回 false 表示操作未执行
-		return false;
+		return FtpClient.Exists(strRemoteFile);
 	}
 
 	/// <summary>
@@ -2643,8 +2642,7 @@ internal static class NativeMethods
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
 	public static bool IMVS_FtpCreateDir(IntPtr handle, [MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "SunEyeVision.PlatformSDKCS.UTF8Marshaler")] string strRemoteDir)
 	{
-				// NA: 未接入 FTP 传输层，返回 false 表示操作未执行
-		return false;
+		return FtpClient.MakeDirectory(strRemoteDir);
 	}
 
 	/// <summary>
@@ -2654,8 +2652,7 @@ internal static class NativeMethods
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
 	public static bool IMVS_FtpRemoveFile(IntPtr handle, [MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "SunEyeVision.PlatformSDKCS.UTF8Marshaler")] string strRemoteFile)
 	{
-				// NA: 未接入 FTP 传输层，返回 false 表示操作未执行
-		return false;
+		return FtpClient.DeleteFile(strRemoteFile);
 	}
 
 	/// <summary>
@@ -2665,8 +2662,7 @@ internal static class NativeMethods
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
 	public static bool IMVS_FtpRemoveDir(IntPtr handle, [MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "SunEyeVision.PlatformSDKCS.UTF8Marshaler")] string strRemoteDir)
 	{
-				// NA: 未接入 FTP 传输层，返回 false 表示操作未执行
-		return false;
+		return FtpClient.RemoveDirectory(strRemoteDir);
 	}
 
 	/// <summary>
@@ -2676,8 +2672,7 @@ internal static class NativeMethods
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
 	public static bool IMVS_FtpRename(IntPtr handle, [MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "SunEyeVision.PlatformSDKCS.UTF8Marshaler")] string strOldName, [MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "SunEyeVision.PlatformSDKCS.UTF8Marshaler")] string strNewName)
 	{
-				// NA: 未接入 FTP 传输层，返回 false 表示操作未执行
-		return false;
+		return FtpClient.Rename(strOldName, strNewName);
 	}
 
 	/// <summary>
@@ -2687,15 +2682,69 @@ internal static class NativeMethods
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
 	public static bool IMVS_FtpRemoteList(IntPtr handle, [MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "SunEyeVision.PlatformSDKCS.UTF8Marshaler")] string strRemoteDir, ref int nDataLength, IntPtr pData, bool bOnlyName = false)
 	{
-				// NA: 未接入 FTP 传输层，返回 false 表示操作未执行
-		return false;
+		if (pData == IntPtr.Zero || nDataLength <= 0)
+		{
+			return false;
+		}
+		// 原厂由内部实现按 LIST/NLST 结果回填文本；本方等价实现：bOnlyName 只给名称，
+		// 否则每行「名称|大小」。文本格式待原厂实机对照后校准。
+		string text = bOnlyName
+			? string.Join("\n", FtpClient.ListNames(strRemoteDir))
+			: FormatFtpDetails(FtpClient.ListDetails(strRemoteDir));
+		byte[] bytes = Encoding.UTF8.GetBytes(text ?? string.Empty);
+		if (bytes.Length > nDataLength)
+		{
+			// 容量不足时不截断，交由调用方扩容后重试。
+			return false;
+		}
+		Marshal.Copy(bytes, 0, pData, bytes.Length);
+		if (bytes.Length < nDataLength)
+		{
+			Marshal.WriteByte(pData, bytes.Length, 0);
+		}
+		nDataLength = bytes.Length;
+		return true;
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
 	public static bool IMVS_FtpRemoteFileList(IntPtr handle, [MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "SunEyeVision.PlatformSDKCS.UTF8Marshaler")] string strRemoteDir, IntPtr struFTPFileInfo, bool bOnlyName = false)
 	{
-				// NA: 未接入 FTP 传输层，返回 false 表示操作未执行
-		return false;
+		if (struFTPFileInfo == IntPtr.Zero)
+		{
+			return false;
+		}
+		List<ImvsSdkDefine.FTP_REMOTE_FILE_INFO> items = FtpClient.ListDetails(strRemoteDir);
+		int itemSize = Marshal.SizeOf<ImvsSdkDefine.FTP_REMOTE_FILE_INFO>();
+		IntPtr array = Marshal.AllocHGlobal(itemSize * Math.Max(items.Count, 1));
+		for (int i = 0; i < items.Count; i++)
+		{
+			Marshal.StructureToPtr(items[i], IntPtr.Add(array, i * itemSize), false);
+		}
+		// 原厂把数组指针放进列表结构；内存随平台动态内存回收（IMVS_ReleaseDynamicMemory）。
+		ImvsSdkDefine.FTP_REMOTE_FILE_LIST_INFO list = new ImvsSdkDefine.FTP_REMOTE_FILE_LIST_INFO
+		{
+			FTPFileInfos = array,
+			FileNum = items.Count
+		};
+		Marshal.StructureToPtr(list, struFTPFileInfo, false);
+		return true;
+	}
+
+	/// <summary>把 FTP 详情列表拼成「名称|大小」文本（原厂 IMVS_FtpRemoteList 非 bOnlyName 分支）。</summary>
+	private static string FormatFtpDetails(IList<ImvsSdkDefine.FTP_REMOTE_FILE_INFO> items)
+	{
+		StringBuilder builder = new StringBuilder();
+		foreach (ImvsSdkDefine.FTP_REMOTE_FILE_INFO item in items)
+		{
+			if (builder.Length > 0)
+			{
+				builder.Append('\n');
+			}
+			builder.Append(Encoding.UTF8.GetString(item.FileName ?? new byte[0]).TrimEnd('\0'));
+			builder.Append('|');
+			builder.Append(item.FileSize);
+		}
+		return builder.ToString();
 	}
 
 	/// @fn     IMVS_CheckServerPasswordStatus
@@ -2769,8 +2818,8 @@ internal static class NativeMethods
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
 	public static bool IMVS_FtpDeInit(IntPtr handle)
 	{
-				// NA: 未接入 FTP 传输层，返回 false 表示操作未执行
-		return false;
+		FtpClient.Close();
+		return true;
 	}
 
 	/// @fn    IMVS_SetFilePathFromWindows

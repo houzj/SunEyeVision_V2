@@ -222,10 +222,25 @@ code{background:#f4f4f4;padding:1px 4px;border-radius:3px;font-size:13px}
 <td><code>06061_1806c2eb0</code> 的 <code>sscanf_s(param_2, "%u-%u-%f")</code> 与 <code>iVar4 == 2</code> 分支</td></tr>
 <tr><td>2002 模块信息</td><td><code>"%u.%u.%[^.].%[^.].%u.%[^.].%u"</code>（<b>点分隔</b>）：processID、nodeID、moduleName、displayName、moduleType、GUID、algorithmInitResult（字段顺序 2026-12-06 已解，见下节）</td><td><code>06060_1806c2b10</code> 的 <code>sscanf_s</code> 实参</td></tr>
 <tr><td>2007 流程注册</td><td><code>"%u.%[^.].%u.%[^.].%d"</code>（<b>点分隔</b>）：procID、procName（0x40）、moduleType、procGUID（0x100）、initErrorCode；结构 <code>IMVS_PROCESS_INFO</code> 348 字节，回调 infoType <b>769</b>（<code>PROCEDURE_REGISTER_INFO</code>）</td><td><code>06074_1806c6b80:48</code>（<code>ParseProcedureRegister</code>）；<code>local_1a8[0]=0x301</code>、<code>local_198=0x15c…</code>；sscanf 实参：<code>r8=&amp;nProcID</code>、<code>r9=&amp;strProcName</code>+尺寸 <code>0x40</code>、<code>&amp;nModuleType</code>(+68)、<code>&amp;strProcGUID</code>(+72)+尺寸 <code>0x100</code>、<code>&amp;nInitErrorCode</code>(+328)</td></tr>
+<tr><td>2011 资源占用</td><td><code>"&lt;内存&gt;-&lt;CPU&gt;-&lt;磁盘剩余&gt;[-&lt;网络&gt;]"</code>（4 段整数，缺第 4 段时按 0），回调 infoType <b>776</b>（<code>RESOURCE_USAGE_INFO</code>）</td><td><code>06081_1806c91a0:75-104</code>（<code>ParseResourceUsageInfo</code>，分隔符 <code>DAT_180ac5120</code> 实测为 <code>"-"</code>，至少 3 段）；<code>local_78[0]=0x308</code></td></tr>
+<tr><td>2009 连续运行开始 / 2010 流程停止</td><td>2009 <code>"%u"</code>；2010 <code>"%u-%I64u-%u"</code>，但二者都不是纯解析：2009 按分支回推 infoType 1/3，2010 维护 64 位键 map 且带 3000ms 等待与超时擦索引</td><td><code>06076_1806c7ed0:61</code>、<code>06077_1806c82b0:51</code></td></tr>
 <tr><td>其余 2004–2050、5000</td><td>待解码</td><td>宏名见 <code>ParsePubBuf</code> 表</td></tr>
 </table>
 <p>字段统一用 <code>'-'</code> 分隔、<code>sscanf</code> 逐段取值，与请求侧一致；
 2003 的三段说明推送帧本身不带宏号前缀以外的包装，<code>ParsePubBuf</code> 已把宏号段剥掉后再交给 <code>Parse*Info</code>。</p>
+<div class="note">
+<p><b>2011 的生产方是独立服务端插件，尚未迁移</b>：<code>Applications/Server/PlugMonitorResource.dll</code>
+（267 KB）的字符串直接给出链路——<code>CMonitorResourceUsage::StartMonitorThread</code> /
+<code>DoMonitorRes</code> / <code>SendResourceUsage2PlugMgr</code>，发送格式就是
+<code>"%d-%d-%d-%d"</code>（<code>0x2dc48</code>），取值来自
+<code>GlobalMemoryStatusEx</code>（内存）、<code>GetSystemTimes</code>/<code>GetProcessTimes</code>+
+<code>CalcCpuUsageRate</code>（CPU）、<code>GetDiskFreeSpaceExW</code>（磁盘剩余），
+采样间隔取配置项 <code>ResourceMonitorInterval</code>（缺配置时用默认值）。</p>
+<p>本方现状：<b>没有任何生产方</b>——<code>IMVS_RESOURCE_USAGE_INFO</code> 的接收链
+（infoType 776 → <code>OnResourceUsagePush</code> → <code>SevSolution.MemeryUsed/CPUUsed</code>）是通的，
+但没人产生值，面板恒为 0。客户端侧宏 2011 已接入（解析与回调按上表），
+生产方需按该插件迁移（线程、间隔配置、三项取数公式），属独立任务，不在本轮范围。</p>
+</div>
 
 <h2>C7 推送通道设计（2026-12-05）</h2>
 <p>原厂把两种流量分在两条 socket 上：请求-应答走 REQ/REP，服务端事件走 PUB/SUB

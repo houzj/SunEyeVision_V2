@@ -386,6 +386,9 @@ internal static class SevPlatformHost
 			case 2007u:
 				RaiseProcedureRegisterFromPush(payload);
 				break;
+			case 2011u:
+				RaiseResourceUsageFromPush(payload);
+				break;
 			case 2003u:
 				RaiseWorkStatusFromPush(payload);
 				break;
@@ -523,6 +526,38 @@ internal static class SevPlatformHost
 			nReserved = new uint[4]
 		};
 		RaisePlatformInfo(769u, ToStructBytes(info));
+	}
+
+	/// <summary>
+	/// 按原厂 <c>CServerManager::ParseResourceUsageInfo</c>（<c>06081_1806c91a0</c>）还原资源占用（宏 2011）：
+	/// 用 <c>FUN_18063d6d0</c> 按分隔符 <c>DAT_180ac5120</c>（实测为 <c>"-"</c>）拆分，要求至少 3 段，
+	/// 依次 <c>atoi</c> 为 <c>nMemUsage</c> / <c>nCPUUsage</c> / <c>nHardSpace</c>
+	/// （<c>:75-98</c>）；第 4 段网络占用在原厂缺省时保持 0。
+	/// 回调 infoType <c>0x308</c> = <c>IMVS_ENUM_OUTPUT_PLATFORM_INFO_RESOURCE_USAGE_INFO</c>（<c>:104</c>）。
+	/// </summary>
+	private static void RaiseResourceUsageFromPush(string payload)
+	{
+		string[] fields = SevPlatformFrameCodec.SplitFields(payload, '-');
+		if (fields.Length < 3)
+		{
+			LogHelper.Error($"资源占用推送字段不足（需要 3 项，实际 {fields.Length} 项）：{payload}");
+			return;
+		}
+		ImvsSdkDefine.IMVS_RESOURCE_USAGE_INFO info = new ImvsSdkDefine.IMVS_RESOURCE_USAGE_INFO
+		{
+			nMemUsage = Atoi(fields[0]),
+			nCPUUsage = Atoi(fields[1]),
+			nHardSpace = Atoi(fields[2]),
+			nNetWorkUsage = fields.Length > 3 ? Atoi(fields[3]) : 0,
+			nReserved = new uint[3]
+		};
+		RaisePlatformInfo(776u, ToStructBytes(info));
+	}
+
+	/// <summary>与原厂 <c>atoi</c> 同语义：空串或非数字前缀一律得 0，不做异常或兜底提示。</summary>
+	private static int Atoi(string text)
+	{
+		return int.TryParse(text, NumberStyles.Integer, CultureInfo.InvariantCulture, out int value) ? value : 0;
 	}
 
 	/// <summary>按原厂 <c>%[^.]</c> 语义拆分点分隔字段：前 count-1 段取到下一个 <c>'.'</c>，最后一段吃剩余内容。</summary>

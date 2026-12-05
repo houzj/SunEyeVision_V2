@@ -207,6 +207,9 @@ internal static class SevExecutionEngine
 	private static void ExecuteOne(SevModule module, RunContext context, bool skipped)
 	{
 		module.ExecuteCount = context.ExecuteCount;
+		// 原厂为每个模块的每次执行新建一份结果对象（CSingleModuleRst：构造只建空容器，
+		// 字段在模块写入时才创建，见 ModuleFrame/02708_1800f4900、02743_1800f9c80）。
+		module.BeginResultExecution();
 		if (skipped)
 		{
 			// 禁用支路：不执行，也不回填 OK/NG（保留原有状态显示）。
@@ -365,15 +368,17 @@ internal static class SevExecutionEngine
 	}
 
 	/// <summary>
-	/// 构造一轮结果记录：状态 + 耗时 + 执行号 + 各输出端口的值快照。
-	/// 形状与 <see cref="SevSolution.MModuleManager_OnModuleResultCallBack"/> 消费的结构一致。
+	/// 构造一轮结果记录：状态 + 耗时 + 执行号 + 模块本轮**实际写入过**的输出字段。
+	/// 原厂结果对象按需建字段、平台不按声明补字段（ModuleFrame/02708 构造只建空容器，
+	/// 02743 NewFieldResult 写入时才建），因此这里不再遍历全部输出端口做快照：
+	/// 模块没写过的字段本轮就不存在；NG/异常轮同样只上报已写内容。
 	/// </summary>
 	private static ImvsSdkDefine.IMVS_MODULE_RESULT_INFO_LIST_EX_Data BuildResultRecord(
 		SevModule module, bool ok, float elapsed, uint executeCount, bool isSelfExecute)
 	{
 		List<ImvsSdkDefine.IMVS_MODULE_RESULT_INFO_EX_Data> items =
 			new List<ImvsSdkDefine.IMVS_MODULE_RESULT_INFO_EX_Data>();
-		foreach (SevIO io in module.Outputs)
+		foreach (SevIO io in module.ResultWrites)
 		{
 			if (io == null || !io.IsLeafNode)
 			{

@@ -4037,6 +4037,23 @@ public class SevModule : SevFrameTreeBase, ISevModule, ISevFrameBase, IParent, I
 	}
 
 	/// <summary>
+	/// 本轮执行实际写入过的输出端口，按写入顺序。
+	/// 对应原厂每次执行新建一份 <c>CSingleModuleRst</c>、字段在 <c>VM_M_SetString/SetInt/…</c> 写入时才创建
+	/// （ModuleFrame/02708_1800f4900 构造只建空容器；02743_1800f9c80 NewFieldResult 按需建字段）。
+	/// 平台不按声明补字段：模块没写就没有，NG/异常轮同样只上报已写内容。
+	/// </summary>
+	private readonly List<SevIO> executionResultWrites = new List<SevIO>();
+
+	/// <summary>执行开始：清空本轮结果写入记录（等价原厂为该次执行新建结果对象）。</summary>
+	internal void BeginResultExecution()
+	{
+		executionResultWrites.Clear();
+	}
+
+	/// <summary>本轮实际写入过的输出端口（结果上报只取这些字段）。</summary>
+	internal IReadOnlyList<SevIO> ResultWrites => executionResultWrites;
+
+	/// <summary>
 	/// 给输出端口写值并驱动显示刷新。
 	///
 	/// 显示侧是订阅 <see cref="SevIO.ValueChanged"/> 的（FeatureBase.SetOutputFilter），
@@ -4060,6 +4077,11 @@ public class SevModule : SevFrameTreeBase, ISevModule, ISevFrameBase, IParent, I
 		io.ExecuteCount = ExecuteCount;
 		io.Value = values;
 		io.InvokeValueChangedEvent();
+		// 记录本轮写过的字段：结果上报只取模块写入的字段（原厂 CSingleModuleRst 按需建字段）。
+		if (!executionResultWrites.Contains(io))
+		{
+			executionResultWrites.Add(io);
+		}
 	}
 
 	/// <summary>

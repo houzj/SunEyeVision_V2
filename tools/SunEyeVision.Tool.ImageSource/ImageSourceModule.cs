@@ -123,6 +123,12 @@ public class ImageSourceModule : SevModule, IImageSourceNode
 			AdvanceImageIndex();
 			nextImageRequested = true;
 			break;
+		case "LastImage":
+			// 原厂 LastImage 是「上一张」：下标减一、越界回末张，同样置抑制标志
+			// （0x1800145f0:378-400 → 0x18000b510:19-27，标志在 :367 同一处置 1）。
+			RetreatImageIndex();
+			nextImageRequested = true;
+			break;
 		case "CurrentImagePath":
 			// 原厂写入当前图时按路径反查下标（0x1800145f0:543-570 → 0x18000b550）。
 			SyncImageIndex(value);
@@ -151,6 +157,30 @@ public class ImageSourceModule : SevModule, IImageSourceNode
 			SyncImageIndex(current);
 		}
 		currentIndex = currentIndex < 0 ? 0 : (currentIndex + 1) % imagePaths.Count;
+	}
+
+	/// <summary>
+	/// 列表下标后退一张（小于 0 时回到末张）。原厂 <c>FUN_18000b510</c>：
+	/// 下标 -1，若小于 0 则置为元素个数 -1（ImageSourceModule/functions/0x18000b510.c:19-27）。
+	/// </summary>
+	private void RetreatImageIndex()
+	{
+		RestoreSelectedImagesFromParams();
+		if (imagePaths.Count == 0)
+		{
+			currentIndex = -1;
+			return;
+		}
+		if (currentIndex < 0 || currentIndex >= imagePaths.Count)
+		{
+			TryGetParam("CurrentImagePath", out string current);
+			SyncImageIndex(current);
+		}
+		currentIndex--;
+		if (currentIndex < 0)
+		{
+			currentIndex = imagePaths.Count - 1;
+		}
 	}
 
 	/// <summary>按路径反查列表下标；找不到置 -1（原厂 0x18000b550 的同一语义）。</summary>

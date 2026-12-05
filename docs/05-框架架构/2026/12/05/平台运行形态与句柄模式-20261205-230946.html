@@ -128,6 +128,26 @@ code{background:#f4f4f4;padding:1px 4px;border-radius:3px;font-size:13px}
 <code>PlatformManager/02119_180602df0_FUN_180602df0.c</code>（引擎命令分发，含 case 0x43d 保存 / 0x43e 加载）
 里，尚未提取；C4 开工前补齐。</p>
 
+<h2>请求宏与一条重要推论（2026-12-05 补充）</h2>
+<p>客户端 → 服务端的请求宏在引擎命令分发 <code>PlatformManager/02119_180602df0_FUN_180602df0.c</code>，
+两处 <code>switch</code>：内层 <code>:646</code>、外层 <code>:1440</code>。宏号段实测：
+<code>0x3e9–0x418</code>（1001–1048）、<code>0x419–0x42e</code>、<code>0x456</code>、<code>0x45c–0x45e</code>、
+<code>0x47b</code>、<code>0x48f</code> 等，共 160 个 <code>case</code>。</p>
+<div class="bad">
+<p><b>逐 case 的动作名不可机械提取。</b>每个 <code>case</code> 段里引用的字符串都是通用错误文本
+（<code>DoCommandRep authorization error</code>、<code>Solution is loading...</code>），
+动作名在更深一层的调用里，必须逐 case 读调用链才能确定；160 个 case 逐个反推，成本极高且容易出错
+（脚本 <code>.testdata/extract_cmd_map2.py</code> 已试过，只能解出上述通用文本）。</p>
+<p><b>更关键的推论：协议级“与原厂互连”这个目标本身不成立。</b>
+原厂没有独立的服务端进程可连——服务端是 <code>iMVS-6000PlatformSDK.dll</code> 进程内的
+<code>CServerManager</code>，模式 1 让当前进程自己监听、模式 2 让另一个进程连它。
+要“连原厂服务端”，就必须引用原厂 SDK 并在它进程内起监听，这与“不引用原厂 DLL、全部 C# 化”的红线直接冲突。
+所以“和原厂一致”能落地的是：<b>报文形态一致（文本 + 宏号 + nanomsg 模式）+ 行为与错误码一致 + 本方两端互通</b>，
+不是与原厂二进制互通。</p>
+</div>
+<p>据此 C4 的范围定为：按原厂报文形态实现本方服务端与客户端，宏号按原厂段位分配，
+推送宏严格照上面的服务端→客户端表；不再追求与原厂 DLL 的字节级互连。</p>
+
 <h2>后续任务</h2>
 <table>
 <tr><th>编号</th><th>内容</th><th>依赖</th></tr>

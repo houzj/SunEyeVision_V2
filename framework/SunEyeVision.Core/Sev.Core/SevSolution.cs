@@ -3997,6 +3997,11 @@ public class SevSolution : SevModuleSet, ISevSolution, IChildren, IZoomIndex, IS
 	/// <summary>
 	/// 方案加载开始
 	/// </summary>
+	/// <summary>
+	/// 本次加载是否由文件还原直接建好客户端对象图（单进程形态）。加载结束时据此决定是否失效缓存。
+	/// </summary>
+	internal static bool GraphRestoredFromFile { get; set; }
+
 	internal static void MSolutionManager_OnSolutionLoadBeginCallBack(ImvsSdkDefine.IMVS_SOLUTION_LOAD_BEGEIN_INFO solutionLoadBeginInfo)
 	{
 		isLoading = true;
@@ -4112,8 +4117,15 @@ public class SevSolution : SevModuleSet, ISevSolution, IChildren, IZoomIndex, IS
 			}
 		}
 		LogHelper.Info("加载方案后失败状态 ------end");
-		// 加载完成后再次失效：下一次访问 Modules 必然按服务端最新对象图重新拉取。
-		Instance?.ResetLazyBuilder();
+		// 原厂：加载由服务端完成，客户端对象图是空的，这里失效缓存让下一次访问按服务端树重建。
+		// 本产品：文件还原已经把客户端对象图建好（SevSolutionFileStore.Load），再失效会让
+		// Modules 懒加载按引擎树把同一批模块再建一遍，实测「Add module:图像源1」出现 3 次、
+		// 画布上图像源节点被后建的实例覆盖。因此只有在本次加载没有文件还原时（SDK/远程形态）才失效。
+		if (!GraphRestoredFromFile)
+		{
+			Instance?.ResetLazyBuilder();
+		}
+		GraphRestoredFromFile = false;
 		OnSolutionLoadEndCallBack?.Invoke(SolObj, e);
 		OnSolutionLoadEndEvent?.Invoke(solutionLoadEndInfo);
 	}

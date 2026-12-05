@@ -285,6 +285,9 @@ public static class SevSolutionFileStore
 			return false;
 		}
 		ClearGraph(solution);
+		// 标记本次加载由文件直接建好客户端对象图；加载结束回调据此跳过 ResetLazyBuilder，
+		// 避免 Modules 懒加载按引擎树把同一批模块再建一遍。
+		SevSolution.GraphRestoredFromFile = true;
 		// 引擎侧模块表同样随方案重建：原厂换方案时服务端清空自己的模块表再按文件重建，
 		// 客户端投影再从这里取描述。
 		SevEngineWorld.Instance.Reset();

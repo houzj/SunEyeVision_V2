@@ -463,13 +463,9 @@ public static class SevSolutionPackageCodec
 			using Stream stream = uiEntry.Open();
 			using StreamReader reader = new StreamReader(stream, Encoding.UTF8);
 			string text = reader.ReadToEnd();
-			foreach (string segment in text.Split("....", StringSplitOptions.RemoveEmptyEntries))
+			foreach (KeyValuePair<string, string> pair in ParseUiParamData(text))
 			{
-				int separator = segment.IndexOf("....", StringComparison.Ordinal);
-				if (separator > 0)
-				{
-					module.UiParams[segment.Substring(0, separator)] = segment.Substring(separator + 4);
-				}
+				module.UiParams[pair.Key] = pair.Value;
 			}
 		}
 
@@ -489,6 +485,45 @@ public static class SevSolutionPackageCodec
 		}
 
 		return file;
+	}
+
+	/// <summary>
+	/// 解析界面参数条目。实测字节结构（111111.sev，UiParamData/_0+0+ImageSource）：
+	/// <c>GUID....&lt;base64&gt;IsReady....&lt;base64&gt;Position....&lt;base64&gt;SourceIndex轮廓匹配1....&lt;base64&gt;…</c>
+	/// 即「键 + 四个点 + 值」首尾相接，键与下一值之间没有分隔符：
+	/// <c>值</c> 是 <see cref="Convert.ToBase64String(byte[])"/> 的结果（带 = 填充），
+	/// 紧跟着下一个键。因此按 "...." 切开后，除第一段是键外，每段都是「上一个值 + 下一个键」，
+	/// 用最后一个 '=' 处切开即可还原。
+	/// </summary>
+	private static List<KeyValuePair<string, string>> ParseUiParamData(string text)
+	{
+		List<KeyValuePair<string, string>> result = new List<KeyValuePair<string, string>>();
+		string[] parts = text.Split("....", StringSplitOptions.None);
+		if (parts.Length == 0)
+		{
+			return result;
+		}
+		string pendingKey = parts[0];
+		for (int i = 1; i < parts.Length; i++)
+		{
+			string chunk = parts[i];
+			int cut = chunk.LastIndexOf('=');
+			if (cut < 0)
+			{
+				// 无填充的值（字节数能被 3 整除）。键一定以非 base64 字符（中文）或已知键名开头，
+				// 这里不猜：原样作为值，后续段把键当作值会立刻在 Base64 解析处报错，暴露格式变化。
+				result.Add(new KeyValuePair<string, string>(pendingKey, chunk));
+				pendingKey = string.Empty;
+				continue;
+			}
+			result.Add(new KeyValuePair<string, string>(pendingKey, chunk.Substring(0, cut + 1)));
+			pendingKey = chunk.Substring(cut + 1);
+		}
+		if (!string.IsNullOrEmpty(pendingKey))
+		{
+			throw new InvalidDataException($"界面参数条目格式无法解析，残留键名：{pendingKey}");
+		}
+		return result;
 	}
 
 	private static SevSolutionFileStore.SolutionFile ParseXml(XDocument document)

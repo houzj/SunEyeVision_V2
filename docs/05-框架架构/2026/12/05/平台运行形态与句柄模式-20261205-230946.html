@@ -839,9 +839,28 @@ RTTI COL <code>0x24e2e8</code> → <code>.?AVCLoopNode@@</code>；表内两个�
 三个遗留的空文件（只有一个流程块、无参数）被归一化成 0/1 两块，内容无损失；<code>mine-as.sol</code> 是旧的单
 <code>solution.json</code> 容器，按零兼容不读。</li>
 </ul>
-<p><b>已知限制</b>：尾部是不可解析的字节块，删模块时其中仍会留下指向该模块的旧绑定记录
-（本方以 <code>ModuleBindings</code> 条目为准，读回不受影响）；新增流程不产生新的
-<code>procedure-{id}-data</code>，要等该段布局取证后才能补齐。</p>
+<p><b>帧尾格式已解出（2026-12-06）</b>：帧尾不是不可解析的字节块，而是<b>「全局键值记录」序列</b>，
+每条记录为 <code>名字 512 字节（ASCII、NUL 填充）+ 大端 u32 载荷长度 + 载荷字节</code>，
+没有条数头。用该规则解析 <code>probe-A.sol</code> 的 171926 起 2614 字节，五条记录逐字节精确收束到帧尾 174540：</p>
+<table>
+<tr><th>记录</th><th>长度</th><th>载荷</th></tr>
+<tr><td><code>GlobalVarBinding</code></td><td>8</td><td><code>08 00 00 00 00 00 00 00</code></td></tr>
+<tr><td><code>ModuleParamBinding</code></td><td>2</td><td><code>08 00</code></td></tr>
+<tr><td><code>RunningPolicy</code></td><td>16</td><td><code>10 00 00 00 ee cc bb aa 01 00 00 00 00 00 00 00</code></td></tr>
+<tr><td><code>procedure-10000-data</code></td><td>4</td><td><code>1a 00 22 00</code></td></tr>
+<tr><td><code>procedure-10999-data</code></td><td>4</td><td><code>1a 00 22 00</code></td></tr>
+</table>
+<p>全样本复核：12 个带尾部的方案（<code>probe-A/B</code>、<code>final/flow/full/patched</code>、<code>tpl1–7</code>）
+按同一规则全部解析到帧尾、无一条残留；<code>ext-test</code> 无帧尾（0 条）。</p>
+<div class="note">
+<p><b>为什么仍原样保留、不做清理</b>：原厂自己就留孤儿——<code>probe-A.sol</code> 的
+<code>VmServer.xml</code> 只声明了流程 10000（<code>ProceduresInfo/ProcedureBase/Procedure Index="10000"</code>），
+帧尾却存在 <code>procedure-10999-data</code>；说明原厂删除流程时也不回收对应记录。
+本方按原字节搬运与原厂行为一致；若擅自过滤，会在「原厂存过但本方 XML 没建模」的情况下丢数据。</p>
+<p><b>仍需补证</b>：帧尾写入函数尚未定位（<code>SaveModuleData</code> 只写模块块，全局段由另一处写），
+两类载荷语义未解——<code>GlobalVarBinding</code>/<code>ModuleParamBinding</code> 的绑定值内部布局
+（每绑定 404 字节、含 268 字节描述），以及 <code>procedure-{id}-data</code> 的 4 字节含义。
+因此新增流程仍不写该记录、绑定仍走 <code>ModuleBindings</code> 过渡条目。</p>
 </div>
 
 <h2>方案容器逐段复查（B3，2026-12-06）</h2>

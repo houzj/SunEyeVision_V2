@@ -2243,8 +2243,12 @@ internal static class NativeMethods
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
 	public static int IMVS_PF_CtrlCallBackModuResult(IntPtr handle, uint nModuleID, uint nCallbackStatus)
 	{
-				// NA: 单进程形态没有跨进程句柄（原厂 PF_* 用于跨进程/远程场景）
-		return SevPlatformHost.NotSupported;
+		// 与原厂非 PF 版同义：单模块结果回调开关，0 = 关闭（StopCallBackModuResult）、
+		// 非 0 = 开启（EnableCallBackModuResult，见反编译 ModuleManager.cs:1033-1051）。
+		ISevPlatformHostBackend backend = SevPlatformHostBackend.Engine;
+		return backend.SetReportModuleResult(3, nModuleID, nCallbackStatus != 0u)
+			? SevPlatformHost.Ok
+			: SevPlatformHost.ParamNotExist;
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。

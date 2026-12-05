@@ -27,6 +27,13 @@ internal sealed class SevPlatformClient : IDisposable
 	/// <summary>客户端注销命令（原厂 1002，<c>FUN_18061ca10</c> → 删心跳地址 <c>FUN_18061d830</c>）。</summary>
 	internal const uint CommandUnregister = 1002u;
 
+	/// <summary>
+	/// 执行一次（原厂 1003，客户端 <c>058</c> 侧 <c>CServerManager::SM_ExecuteOnce</c>）。
+	/// 原厂 <c>IMVS_ExecuteOnce(handle, p)</c> 的 <c>p</c> 由托管层恒传 0，
+	/// 因此实际报文只有 <c>"1003"</c>，语义是执行方案内全部流程。
+	/// </summary>
+	internal const uint CommandExecuteOnce = 1003u;
+
 	private readonly TcpClient client;
 
 	private readonly NetworkStream stream;

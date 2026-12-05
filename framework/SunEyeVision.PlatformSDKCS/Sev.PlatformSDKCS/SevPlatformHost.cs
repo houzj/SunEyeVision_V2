@@ -242,6 +242,14 @@ internal static class SevPlatformHost
 			ServerClients.TryRemove(unregisterFields[0], out _);
 			return "OK";
 		}
+		if (command == SevPlatformClient.CommandExecuteOnce)
+		{
+			// 1003 执行一次：原厂 SM_ExecuteOnce 在参数为空时即「执行方案内全部流程」，
+			// 而托管层 IMVS_ExecuteOnce(handle) 恒把第二个参数传 0（ServerSDKAPI.cs:174），
+			// 因此这里没有字段。执行结果按错误码转原厂 Err 应答。
+			int executeCode = ExecuteAllProcedures();
+			return executeCode == Ok ? "OK" : SevPlatformFrameCodec.ComposeError(executeCode);
+		}
 		if (command != SevPlatformClient.CommandRegister)
 		{
 			return SevPlatformFrameCodec.ComposeError(ImvsSdkDefine.IMVS_EC_NOT_SUPPORT);

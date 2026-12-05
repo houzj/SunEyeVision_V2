@@ -528,6 +528,13 @@ userData 存 <code>+0x2400</code>，并把同一对值写进 <code>+0x13a80</cod
 按 B5 对象模型统一设计后再实施，先有上面这几条可追溯证据打底；
 下一步应取证服务端如何消费 <code>NextModuleListChange</code>（ModuleFrame 侧），
 而不是直接在我们的执行器里加分支判断。</p>
+<p><b>本轮已查但未确认</b>：全盘扫 <code>Applications/**/*.dll</code>，
+<code>NextModuleListChange</code> 只出现在三个分支模块 DLL
+（<code>BranchModule_STD</code> / <code>BranchStringCpmL</code> / <code>IfBranchModule</code>），
+<code>NewIdList</code> 只出现在 <code>IfBranchModule</code>；
+<code>ModuleProxy</code> / <code>Server</code> / 任何托管程序集里都<b>没有同名读取点</b>。
+即：这个参数名<b>只有生产侧、没有可见的消费侧</b>，引擎是靠「任意参数变更」还是别的信号触发重读，
+现有证据无法区分。这条必须在设计分支语义前补齐，否则加进去只能照名字猜。</p>
 </div>
 
 <h2>后续任务</h2>

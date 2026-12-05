@@ -287,11 +287,26 @@ code{background:#f4f4f4;padding:1px 4px;border-radius:3px;font-size:13px}
 <code>docs/07-工具逆向/native/PlatformManager/</code> 下已有 6222 个 .c，逐一按地址核对，
 66 个处理函数<b>全部都有函数体</b>。当初判成“缺”是因为按 <code>"ClassName::Method"</code>
 字符串反查方法名时一个都没命中，把“没有名字线索”误当成“没有函数体”。</p>
-<p>因此 C5 的真实障碍不是缺反编译，而是<b>缺命名证据</b>：这些处理函数不含日志常量，
-只能靠实体动作（读了哪些字段、调了哪个引擎方法）反推。</p>
+<p>因此 C5 的真实障碍不是缺反编译，而是<b>缺命名证据</b>：这些处理函数不含日志常量。
+但命名线索在<b>客户端发送侧</b>——每个 SDK 入口都用自己的 <code>%d-</code> 格式串拼出报文，
+格式串第一个 <code>%d</code> 实参就是命令码。据此已批量解出
+<b>35 个命令码 → CServerManager 方法 → 精确格式串</b>，
+数据表见 <code>docs/07-工具逆向/native/platform-command-map.tsv</code>（38 行，含同码多形态）。</p>
+<p>已发现的协议特性：</p>
+<ul>
+<li>分隔符<b>按命令而异</b>：<code>-</code>（1001/1002/1038/1046…）、<code>\t</code>（1071/1085/1086/1129…）、
+<code>*</code>（1045/1089/1093/1100…），必须逐命令按其格式串解析。</li>
+<li>同一命令码有<b>多形态</b>：<code>1016</code> 既是 <code>SM_SetParamValue</code>（<code>"%d-%u-Set*%s*%s"</code>）
+又是 <code>SM_SetParamList</code>（<code>"%d-%u-SetParamList*%s"</code>），
+靠载荷里 <code>Set</code> / <code>SetParamList</code> 这个 token 区分；
+<code>1070</code> 的 Int/Float/String 三形态共用 <code>"%d-%u-%s"</code>。</li>
+<li><code>SM_SetParamList</code> 用 <code>2MB</code> 缓冲（<code>_DstBuf,0x200000</code>），
+对应分派器里「载荷 ≥ <code>0x200000</code> 走大块路径」的分支。</li>
+</ul>
+<div class="note">
 <p>据此改变策略：<b>不再按 162 个 case 逐个倒推</b>，改为按「某个 SDK 入口需要什么」正向追踪——
 从客户端 <code>IMVS_Xxx</code> 的实现追到它发出的命令码与字段，一次只解一条所需的链。
-第一条取 <code>IMVS_LoadSolution</code>（模式 2 下客户端打开方案的必需入口）。</p>
+第一条链 <code>IMVS_LoadSolution</code> = 命令 <b>1086</b> 已完整取证（见上节）。</p>
 </div>
 
 <h2>方案保存 / 加载的命令码与报文格式（已取到）</h2>

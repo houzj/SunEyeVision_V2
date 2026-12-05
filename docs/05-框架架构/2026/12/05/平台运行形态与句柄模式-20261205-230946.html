@@ -528,14 +528,39 @@ userData 存 <code>+0x2400</code>，并把同一对值写进 <code>+0x13a80</cod
 按 B5 对象模型统一设计后再实施，先有上面这几条可追溯证据打底；
 下一步应取证服务端如何消费 <code>NextModuleListChange</code>（ModuleFrame 侧），
 而不是直接在我们的执行器里加分支判断。</p>
-<p><b>本轮已查但未确认</b>：全盘扫 <code>Applications/**/*.dll</code>，
-<code>NextModuleListChange</code> 只出现在三个分支模块 DLL
-（<code>BranchModule_STD</code> / <code>BranchStringCpmL</code> / <code>IfBranchModule</code>），
-<code>NewIdList</code> 只出现在 <code>IfBranchModule</code>；
-<code>ModuleProxy</code> / <code>Server</code> / 任何托管程序集里都<b>没有同名读取点</b>。
-即：这个参数名<b>只有生产侧、没有可见的消费侧</b>，引擎是靠「任意参数变更」还是别的信号触发重读，
-现有证据无法区分。这条必须在设计分支语义前补齐，否则加进去只能照名字猜。</p>
+<p><b>补充取证（2026-12-06，REA 打开 <code>IfBranchModule.dll</code>）</b>：
+<code>NextModuleListChange</code> 在 <code>IfBranchModule.dll</code> 内只有 1 处字符串
+（<code>0x1800125e8</code>），唯一引用点 <code>0x18000d004</code> 位于
+<code>FUN_18000c4b0</code>（1076 条指令 / 31381 代码单元）。该处指令是
+<code>mov rdx,rbx; lea rcx,[0x1800125e8]; call …</code>——<b>把参数名作为第一实参传给一次调用</b>，
+不是 <code>strcmp</code>。即原生分支模块是「按参数名走访问器」处理这个键，
+不是自己比字符串。调用之后紧跟 <code>test eax,eax</code> 与一次
+<code>0x24480</code>（= 2064 × 72）字节的缓冲区清零，尺寸与
+<code>IMVS_MODULE_CONNECT_INFO_LIST</code> 的元素排列吻合。
+读还是写无法在这个 3 万行函数里单独判定，但<b>不影响平台侧结论</b>：后继表的权威是模块对象属性，
+参数只是把「我的后继变了」这件事交给访问器的一方。</p>
 </div>
+
+<h2>后继链复查结论：平台侧已完整，不是缺口（2026-12-06）</h2>
+<p>此前把 <code>VM_M_GetNextModuleList</code> / <code>SetNextModuleList</code>（含 <code>Ex</code>）4 项判为「缺」，
+理由写的是「本方执行顺序按连线图推导，无显式后继模块列表的读写入口」。复核后该判定<b>不成立</b>，已改为「等价」：</p>
+<table>
+<tr><th>环节</th><th>原厂（托管核心 <code>VM.Core.decompiled.cs</code>）</th><th>本方（<code>SevModule.cs</code>）</th></tr>
+<tr><td>后继表形态</td><td>模块对象属性 <code>_NextModules</code>（:10291），对外 <code>GetNextModules()</code>（:13823）</td>
+<td>属性 <code>_NextModules</code>（:133）、<code>GetNextModules</code>；同一形态</td></tr>
+<tr><td>表内容来源</td><td><code>LoadNextAndPreModules</code> 调 <code>GetMultiModuleConnect</code> 批量填充，并挂 <code>CollectionChanged</code>（:11948-11957）</td>
+<td><code>SevModule.cs:2187-2227</code>，同一函数、同一调用、同一挂接点</td></tr>
+<tr><td>变更副作用</td><td><code>NextModules_CollectionChanged</code>：增减后继 → <code>DisConnectOneModule</code>/<code>ConnectOneModule</code>、反填 <code>PreModules</code>、登记撤销、<code>ModuleOperate(null)</code>（:12266 起）</td>
+<td><code>SevModule.cs:2536-2585</code>，逐行同构</td></tr>
+<tr><td>读取落地</td><td>由服务端返回连接信息</td>
+<td><code>IMVS_GetMultiModuleConnect</code> → <code>SevCorePlatformBackend.GetModuleConnects</code>（:1416）读 <code>SevEngineWorld.Edges</code></td></tr>
+<tr><td>执行排序</td><td>服务端按后继图分波次</td>
+<td><code>SevExecutionEngine.ExecuteScope</code> 按 <code>PreModules</code> 求入度分波次（<code>PreModules</code> 与 <code>NextModules</code> 双向同步，故等价）</td></tr>
+</table>
+<p>所以这 4 个导出只是「同一张表的原生内部读写入口」，能力在本方已由对象属性 + 连接边承载。
+分支类仍有 32 条后继上限与 <code>NextModuleListChange</code> 的使用，但那属于<b>分支工具自身</b>的 <code>SpModuleCheck</code> /
+<code>ModuleOperate</code>（<code>IfBranchModuleCs.decompiled.cs:129</code>、<code>:218-226</code>），
+随分支工具迁移时一并落地，不在平台层重复实现。</p>
 
 <h2>后续任务</h2>
 <table>

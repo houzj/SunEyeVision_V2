@@ -169,7 +169,12 @@ SCALAR = ['GetString', 'GetInt', 'GetFloat', 'GetDouble', 'GetBytes', 'GetImage'
 for n in SCALAR:
     OVERRIDE['VM_M_' + n] = ('等价', 'IMVS_GetParamValue / SetParamValue / GetBinaryData / GetBinaryLength / SetBinaryData')
 for n in ['GetNextModuleList', 'GetNextModuleListEx', 'SetNextModuleList', 'SetNextModuleListEx']:
-    OVERRIDE['VM_M_' + n] = ('缺', '本方执行顺序按连线图推导，无显式后继模块列表的读写入口')
+    OVERRIDE['VM_M_' + n] = ('等价', '后继表在本方是模块对象属性 SevModule.NextModules——原厂托管核心同样以属性为权威'
+                                   '（VM.Core.decompiled.cs:10291 _NextModules / :13823 GetNextModules / '
+                                   ':11948-11957 由 GetMultiModuleConnect 填充），这两个导出只是该表的原生内部读写入口。'
+                                   '本方读取经 LoadNextAndPreModules → IMVS_GetMultiModuleConnect → '
+                                   'SevCorePlatformBackend.GetModuleConnects（SevCorePlatformBackend.cs:1416）读 SevEngineWorld.Edges；'
+                                   '写入经集合变更 → ConnectOneModule/DisConnectOneModule（SevModule.cs:2536-2585）')
 
 for n in ['BatchGetString', 'BatchGetInt', 'BatchGetFloat', 'BatchGetDouble',
           'BatchSetString', 'BatchSetInt', 'BatchSetFloat', 'BatchSetDouble']:

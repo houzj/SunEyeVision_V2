@@ -652,8 +652,17 @@ RTTI COL <code>0x24e2e8</code> → <code>.?AVCLoopNode@@</code>；表内两个�
 但托管层 <code>VM.Core</code>／<code>VM.PlatformSDKCS</code> 对该容器零调用、驱动方是原生 UI，
 且 <code>AGENTS.md</code> 现行范围明确「循环语义修改暂停」，故台账维持<b>已挂起</b>，不做占位实现。</p>
 <div class="note">
-<p><b>未确认</b>：循环容器的<b>输入/输出端口契约</b>——目前只证实它把 <code>StartIndex</code>／<code>EndIndex</code>／<code>LoopIndex</code>
-写进自身参数容器供内层绑定，未见到端口级收发 API 调用。若将来接续该容器，这一段仍需补证。</p>
+<p><b>IO 契约已确认（2026-12-06）：没有发现循环自己的端口层，对外连线完全由四张节点 id 清单表达</b>。
+结构由 <code>02998_180106f70</code> 的明细打印逐字段给出：
+<code>Loop detail: parent id=/start=/stop=/interval=</code>，随后是
+<code>inner head, number=</code>（计数 <code>[4]</code>，列表自 <code>[5]</code>）、
+<code>inner tail, number=</code>（计数 <code>[0x115]</code>，列表自 <code>[0x116]</code>）、
+<code>outer head, number=</code>（计数 <code>[0x226]</code>，列表自 <code>[0x227]</code>）、
+<code>outer tail, number=</code>（计数 <code>[0x337]</code>，列表自 <code>[0x338]</code>）。
+运行期印证：<code>01967:394-419</code> 把分支/异常忽略标志下发到<b>内层头模块</b>，
+<code>01967:592</code> 打 <code>inner tail module[%d]---&gt;successor[%d]</code>，
+即外部后继接的是<b>内层尾模块</b>；<code>03081_180117ad0:324/640</code> 在拓扑变化时清理
+<code>verbose outer head/tail node</code>。所以迁移循环容器时不必造端口层，按「首/尾模块 + 四张清单」接入。</p>
 </div>
 
 <h2>参数入口核对：原厂工具侧与编辑侧是两条不同 API（B8，2026-12-06）</h2>

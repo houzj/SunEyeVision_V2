@@ -842,17 +842,28 @@ internal static class NativeMethods
 		ISevPlatformHostBackend backend = SevPlatformHostBackend.Engine;
 		if (backend.TryExportProcess(nProcessId, strPath))
 		{
+			// 原厂导出完成后由服务端推送 806 号输出信息，客户端 Export_Procedure 在
+			// SyncWaitor.Wait 上等它置位（SevSolution.cs:1958-1960）；进程内必须由 seam 上报，
+			// 否则删除流程时的撤销导出会一直等下去，表现为「删除没有反应」。
+			CSevObjectBase.RaiseProcessExportEnd(nProcessId, strPath, 0);
 			return SevPlatformHost.Ok;
 		}
+		CSevObjectBase.RaiseProcessExportEnd(nProcessId, strPath, SevPlatformHost.Retryable);
 		return SevPlatformHost.Retryable;
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
 	public static int IMVS_SyncExportProcess(IntPtr handle, uint nProcessId, [MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "SunEyeVision.PlatformSDKCS.UTF8Marshaler")] string strPath, string strPassword)
 	{
-				// 同步导出流程文件：与 ExportProcess 同一实现（本产品导出本身是同步的）。
+		// 同步导出流程文件：与 ExportProcess 同一实现（本产品导出本身是同步的）。
 		ISevPlatformHostBackend backend = SevPlatformHostBackend.Engine;
-		return backend.TryExportProcess(nProcessId, strPath) ? SevPlatformHost.Ok : SevPlatformHost.ParamNotExist;
+		if (backend.TryExportProcess(nProcessId, strPath))
+		{
+			CSevObjectBase.RaiseProcessExportEnd(nProcessId, strPath, 0);
+			return SevPlatformHost.Ok;
+		}
+		CSevObjectBase.RaiseProcessExportEnd(nProcessId, strPath, SevPlatformHost.ParamNotExist);
+		return SevPlatformHost.ParamNotExist;
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。

@@ -399,15 +399,24 @@ internal static class NativeMethods
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
 	public static int IMVS_OpenGlobalScriptInteface(IntPtr handle)
 	{
-				// NA: 本产品未迁入全局脚本宿主，没有可打开的脚本编辑界面
-		return SevPlatformHost.NotSupported;
+		// 原厂对应脚本宿主 ShowWindow 命令；脚本界面的呈现由已迁的 ScriptUI 负责，这里只把引擎切到可编辑态。
+		ISevPlatformHostBackend backend = SevPlatformHostBackend.Engine;
+		if (backend == null)
+		{
+			return SevPlatformHost.Retryable;
+		}
+		return backend.TryOpenGlobalScript() ? SevPlatformHost.Ok : SevPlatformHost.Retryable;
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
 	public static int IMVS_ExecuteOnce4GlobalScript(IntPtr handle)
 	{
-		// NA: 全局脚本宿主未迁入本产品，无脚本对象可执行
-		return SevPlatformHost.NotSupported;
+		ISevPlatformHostBackend backend = SevPlatformHostBackend.Engine;
+		if (backend == null)
+		{
+			return SevPlatformHost.Retryable;
+		}
+		return backend.TryRunGlobalScriptOnce() ? SevPlatformHost.Ok : SevPlatformHost.Retryable;
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
@@ -419,35 +428,70 @@ internal static class NativeMethods
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
 	public static int IMVS_ContinousRunStart4GlobalScript(IntPtr handle)
 	{
-		// NA: 全局脚本宿主未迁入本产品，无法连续执行脚本
-		return SevPlatformHost.NotSupported;
+		ISevPlatformHostBackend backend = SevPlatformHostBackend.Engine;
+		if (backend == null)
+		{
+			return SevPlatformHost.Retryable;
+		}
+		return backend.TryStartGlobalScriptContinuous() ? SevPlatformHost.Ok : SevPlatformHost.Retryable;
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
 	public static int IMVS_StopExecute4GlobalScript(IntPtr handle)
 	{
-		// NA: 全局脚本宿主未迁入本产品，无运行中的脚本可停
-		return SevPlatformHost.NotSupported;
+		ISevPlatformHostBackend backend = SevPlatformHostBackend.Engine;
+		if (backend == null)
+		{
+			return SevPlatformHost.Retryable;
+		}
+		return backend.TryStopGlobalScript() ? SevPlatformHost.Ok : SevPlatformHost.Retryable;
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
 	public static int IMVS_SetParamValue4GlobalScript(IntPtr handle, [MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "SunEyeVision.PlatformSDKCS.UTF8Marshaler")] string strTransData)
 	{
-				// NA: 全局脚本宿主不存在，参数无处落地
-		return SevPlatformHost.NotSupported;
+		// 原厂对应脚本宿主 SetMsgFromUI 命令（参数透传给用户脚本）。
+		ISevPlatformHostBackend backend = SevPlatformHostBackend.Engine;
+		if (backend == null)
+		{
+			return SevPlatformHost.Retryable;
+		}
+		return backend.TrySetGlobalScriptParam(strTransData) ? SevPlatformHost.Ok : SevPlatformHost.Retryable;
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
 	public static int IMVS_GetParamValue4GlobalScript(IntPtr handle, [MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "SunEyeVision.PlatformSDKCS.UTF8Marshaler")] string strReqData, uint nTransDataSize, IntPtr strTransData)
 	{
-				// NA: 全局脚本宿主不存在，参数无处读取
-		return SevPlatformHost.NotSupported;
+		// 原厂对应脚本宿主 GetMsgToUI 命令；结果按定长 UTF-8 写回调用方缓冲。
+		if (strTransData == IntPtr.Zero || nTransDataSize == 0u)
+		{
+			return SevPlatformHost.ParamNotExist;
+		}
+		ISevPlatformHostBackend backend = SevPlatformHostBackend.Engine;
+		if (backend == null)
+		{
+			return SevPlatformHost.Retryable;
+		}
+		if (!backend.TryGetGlobalScriptParam(strReqData, out string response))
+		{
+			return SevPlatformHost.Retryable;
+		}
+		byte[] bytes = StringUtil.UTF8GetFixLenBytes(response ?? string.Empty, (int)nTransDataSize);
+		Marshal.Copy(bytes, 0, strTransData, bytes.Length);
+		return SevPlatformHost.Ok;
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
 	public static int IMVS_StartGlobalScript(IntPtr handle, uint nTransDataSize, IntPtr strTransData)
 	{
-		return SevPlatformHost.Ok;
+		// 原厂载荷是一个模式整数（CServerManager::SM_StartGlobalScript 用 "%d" 组装请求），
+		// 本产品脚本与平台同进程，固定走 DLL 形态，不需要按载荷切形态。
+		ISevPlatformHostBackend backend = SevPlatformHostBackend.Engine;
+		if (backend == null)
+		{
+			return SevPlatformHost.Retryable;
+		}
+		return backend.TryStartGlobalScript(handle) ? SevPlatformHost.Ok : SevPlatformHost.Retryable;
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。

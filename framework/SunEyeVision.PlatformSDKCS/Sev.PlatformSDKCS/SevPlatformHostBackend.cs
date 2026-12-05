@@ -525,6 +525,33 @@ public interface ISevPlatformHostBackend
 	/// </summary>
 	bool TryReportGlobalScriptData(ImvsSdkDefine.IMVS_GLOBALSCRIPT_REPORTDATA_INFO info);
 
+	/// <summary>启动脚本引擎（原厂 IMVS_StartGlobalScript）。</summary>
+	bool TryStartGlobalScript(IntPtr sdkHandle);
+
+	/// <summary>打开脚本界面（原厂 IMVS_OpenGlobalScriptInteface）。</summary>
+	bool TryOpenGlobalScript();
+
+	/// <summary>脚本执行一次（原厂 IMVS_ExecuteOnce4GlobalScript）。</summary>
+	bool TryRunGlobalScriptOnce();
+
+	/// <summary>脚本连续执行（原厂 IMVS_ContinousRunStart4GlobalScript）。</summary>
+	bool TryStartGlobalScriptContinuous();
+
+	/// <summary>停止脚本（原厂 IMVS_StopExecute4GlobalScript）。</summary>
+	bool TryStopGlobalScript();
+
+	/// <summary>下发脚本参数（原厂 IMVS_SetParamValue4GlobalScript）。</summary>
+	bool TrySetGlobalScriptParam(string data);
+
+	/// <summary>读取脚本参数（原厂 IMVS_GetParamValue4GlobalScript）。</summary>
+	bool TryGetGlobalScriptParam(string request, out string response);
+
+	/// <summary>脚本随方案加载（原厂 LoadSolution 命令）。</summary>
+	bool TryLoadGlobalScriptSolution(string filePath);
+
+	/// <summary>脚本随方案保存（原厂 SaveSolution 命令）。</summary>
+	bool TrySaveGlobalScriptSolution(out string filePath);
+
 	/// <summary>保存方案到指定路径（原厂由服务端写私有格式，本产品写 ZIP+JSON 容器）。</summary>
 	bool TrySaveSolution(string path, string password);
 

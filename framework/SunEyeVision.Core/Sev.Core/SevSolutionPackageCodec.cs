@@ -403,6 +403,14 @@ public static class SevSolutionPackageCodec
 		});
 		WriteEntry(archive, FrameEntry, stream => stream.Write(frame, 0, frame.Length));
 		HashSet<string> written = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { XmlEntry, FrameEntry };
+		// 全局脚本：原厂为 SolutionFile/GlobalScript_0，内容就是脚本 JSON 原文。
+		if (!string.IsNullOrWhiteSpace(file.ScriptData))
+		{
+			byte[] scriptBytes = Encoding.UTF8.GetBytes(file.ScriptData);
+			WriteEntry(archive, ScriptEntry, stream => stream.Write(scriptBytes, 0, scriptBytes.Length));
+			written.Add(ScriptEntry);
+		}
+
 		foreach (SevSolutionFileStore.ModuleNode module in AllNodes(file.Procedures))
 		{
 			if (module.UiParams == null || module.UiParams.Count == 0)
@@ -831,6 +839,15 @@ public static class SevSolutionPackageCodec
 		SevSolutionFileStore.SolutionFile file = ParseXml(document);
 		// 保留原始 XML：保存时就地更新已知节点，未建模的节点原样保留。
 		file.SolutionXmlTemplate = document;
+		// 全局脚本条目：原文保留，由对象图加载完成后交给脚本宿主。
+		ZipArchiveEntry scriptEntry = FindEntry(archive, ScriptEntry);
+		if (scriptEntry != null)
+		{
+			using Stream scriptStream = scriptEntry.Open();
+			using StreamReader scriptReader = new StreamReader(scriptStream, Encoding.UTF8);
+			file.ScriptData = scriptReader.ReadToEnd();
+		}
+
 		ZipArchiveEntry frameEntry = FindEntry(archive, FrameEntry);
 		if (frameEntry != null)
 		{

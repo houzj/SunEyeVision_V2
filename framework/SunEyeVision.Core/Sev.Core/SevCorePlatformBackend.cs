@@ -2371,6 +2371,60 @@ public sealed class SevCorePlatformBackend : ISevPlatformHostBackend
 		return true;
 	}
 
+	/// <summary>启动脚本引擎（原厂 IMVS_StartGlobalScript）。</summary>
+	public bool TryStartGlobalScript(IntPtr sdkHandle)
+	{
+		return SunEyeVision.GlobalScript.SevGlobalScriptHost.Start(sdkHandle) == 0;
+	}
+
+	/// <summary>打开脚本界面（原厂 IMVS_OpenGlobalScriptInteface）。</summary>
+	public bool TryOpenGlobalScript()
+	{
+		return SunEyeVision.GlobalScript.SevGlobalScriptHost.OpenInterface() == 0;
+	}
+
+	/// <summary>脚本执行一次（原厂 IMVS_ExecuteOnce4GlobalScript）。</summary>
+	public bool TryRunGlobalScriptOnce()
+	{
+		return SunEyeVision.GlobalScript.SevGlobalScriptHost.RunOnce() == 0;
+	}
+
+	/// <summary>脚本连续执行（原厂 IMVS_ContinousRunStart4GlobalScript）。</summary>
+	public bool TryStartGlobalScriptContinuous()
+	{
+		return SunEyeVision.GlobalScript.SevGlobalScriptHost.StartContinuous() == 0;
+	}
+
+	/// <summary>停止脚本（原厂 IMVS_StopExecute4GlobalScript）。</summary>
+	public bool TryStopGlobalScript()
+	{
+		return SunEyeVision.GlobalScript.SevGlobalScriptHost.Stop() == 0;
+	}
+
+	/// <summary>下发脚本参数（原厂 IMVS_SetParamValue4GlobalScript）。</summary>
+	public bool TrySetGlobalScriptParam(string data)
+	{
+		return SunEyeVision.GlobalScript.SevGlobalScriptHost.SetParams(data) == 0;
+	}
+
+	/// <summary>读取脚本参数（原厂 IMVS_GetParamValue4GlobalScript）。</summary>
+	public bool TryGetGlobalScriptParam(string request, out string response)
+	{
+		return SunEyeVision.GlobalScript.SevGlobalScriptHost.GetParams(request, out response) == 0;
+	}
+
+	/// <summary>脚本随方案加载（原厂 LoadSolution 命令）。</summary>
+	public bool TryLoadGlobalScriptSolution(string filePath)
+	{
+		return SunEyeVision.GlobalScript.SevGlobalScriptHost.LoadSolution(filePath) == 0;
+	}
+
+	/// <summary>脚本随方案保存（原厂 SaveSolution 命令）。</summary>
+	public bool TrySaveGlobalScriptSolution(out string filePath)
+	{
+		return SunEyeVision.GlobalScript.SevGlobalScriptHost.SaveSolution(out filePath) == 0;
+	}
+
 	/// <summary>
 	/// 对象数量上限。原厂按授权狗给出；本产品不接狗，取内核对象图容量：
 	/// 模块上限即 SevSolution.MaxModuleCount，流程上限与 SDK 流程列表容量一致（1000）。

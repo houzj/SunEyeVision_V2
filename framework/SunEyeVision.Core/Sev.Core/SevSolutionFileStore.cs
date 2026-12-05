@@ -95,6 +95,12 @@ public static class SevSolutionFileStore
 		public List<SubscriptionNode> Subscriptions { get; set; } = new List<SubscriptionNode>();
 
 		/// <summary>
+		/// 全局脚本数据（原厂方案条目 <c>SolutionFile/GlobalScript_0</c> 的 JSON 原文）。
+		/// 原厂格式：<c>{Version,ScriptPassword,ScriptContent,ScriptRefences}</c>；没有脚本时为空。
+		/// </summary>
+		public string ScriptData { get; set; }
+
+		/// <summary>
 		/// 流程运行策略（原厂随方案保存）。按 <c>IMVS_PROCEDURE_RUN_POLICY</c> 的原始字节存，
 		/// 避免自定义结构没覆盖到的字段在往返中丢失。
 		/// </summary>
@@ -210,6 +216,19 @@ public static class SevSolutionFileStore
 		// 完整保存同样要带上连接：方案里的连线此前只存在内存里，保存后全部丢失。
 		file.Connections = CaptureConnections(solution.Modules);
 		// 运行策略与结果缓存设置随方案保存（原厂由服务端序列化，这里按同一语义补上）。
+		// 脚本随方案保存：取脚本宿主当前脚本 JSON（单进程返回文本），没启动或没脚本时为空。
+		try
+		{
+			if (SunEyeVision.GlobalScript.SevGlobalScriptHost.SaveSolution(out string scriptText) == 0
+				&& !string.IsNullOrWhiteSpace(scriptText))
+			{
+				file.ScriptData = scriptText;
+			}
+		}
+		catch (Exception ex)
+		{
+			SunEyeVision.Log.LogHelper.Error("方案保存：读取全局脚本失败 " + ex.Message);
+		}
 		file.RunPolicy = ToBase64(solution.ProcedureRunPolicy);
 		file.ResultBufferEnable = solution.ModuleResultBufferEnable;
 		file.ResultBufferNum = solution.ModuleResultBufferNum;
@@ -445,6 +464,12 @@ public static class SevSolutionFileStore
 			});
 		}
 		SevCorePlatformBackend.RestoreParamBindings(bindings);
+		// 脚本随方案还原（原厂 LoadSolution 命令）；没有脚本条目时保持引擎当前状态。
+		if (!string.IsNullOrWhiteSpace(file.ScriptData))
+		{
+			SunEyeVision.GlobalScript.SevGlobalScriptHost.LoadSolution(file.ScriptData);
+		}
+
 		// 客户端投影不在加载里建：原厂是界面第一次访问 Modules 时由 LoadModules 从树建
 		// （VmModuleSet.get_Modules）。这里只失效缓存，让那次访问真正去建。
 		solution.ResetLazyBuilder();

@@ -75,13 +75,44 @@ public static class SevSolutionPackageCodec
 
 	/// <summary>
 	/// 找 MoudleFrame 里的模块块。两种布局并存：
-	/// 原厂布局——块名 UTF-16LE、名字在偏移 8 起、参数区在块名起点 +264（实测 ext-test.sol：272）；
-	/// 本方旧布局——块名 ASCII、块头 520。块名形态见 ModuleFrame/01120_18004e300：
-	/// "%d-%d-%s.mdata"、"%d-%s.mdata"，组/循环另有 "%d-Group-%d.mdata"、"%d-Loop-%d.mdata"。
+	/// 原厂布局——块名 ASCII、块头 520 字节（实测 probe-A.sol 两个模块块）；
+	/// 本方旧布局——块名 UTF-16LE、名字在偏移 8 起、参数区在块名起点 +264。
+	/// 块名形态见 ModuleFrame/01120_18004e300：<c>"%d-%d-%s.mdata"</c>、<c>"%d-%s.mdata"</c>，
+	/// 组/循环另有 <c>"%d-Group-%d.mdata"</c>、<c>"%d-Loop-%d.mdata"</c>。
+	///
+	/// 原厂块头最后 8 字节是两个大端 DWORD（<c>CControlDelegate::WriteModuleData</c>，01130_18004f320:169-171
+	/// 先写 `htonl(1&lt;flag)` 再写 `htonl(参数个数)`）：前一个随参数区与自定义数据段一同增长
+	/// （推断：等于「参数区字节数 + 自定义数据段字节数 + 4」，probe-A 两个块分别 0x7896 / 0x222f0 均吻合），
+	/// 后一个就是参数个数 —— 实测 ImageSourceModule 23、IMVSBlobFindModu 108，
+	/// 且 108 × 1284 正好落在自定义数据段起点 170586（该处 `00 00 00 01` = 段内块数 1）。
+	/// 本方旧布局没有这两个字段，<see cref="ModuleBlock.ParamCount"/> 记 -1，按块尾扫描。
 	/// </summary>
-	private static List<(int NameOffset, int RegionStart, uint ModuleId, bool Wide)> FindModuleBlocks(byte[] data)
+	private readonly struct ModuleBlock
 	{
-		List<(int, int, uint, bool)> blocks = new List<(int, int, uint, bool)>();
+		public ModuleBlock(int nameOffset, int regionStart, uint moduleId, bool wide, int paramCount)
+		{
+			NameOffset = nameOffset;
+			RegionStart = regionStart;
+			ModuleId = moduleId;
+			Wide = wide;
+			ParamCount = paramCount;
+		}
+
+		public int NameOffset { get; }
+
+		public int RegionStart { get; }
+
+		public uint ModuleId { get; }
+
+		public bool Wide { get; }
+
+		/// <summary>原厂块头记录的参数槽个数；本方旧布局为 -1（未知，按块尾扫描）。</summary>
+		public int ParamCount { get; }
+	}
+
+	private static List<ModuleBlock> FindModuleBlocks(byte[] data)
+	{
+		List<ModuleBlock> blocks = new List<ModuleBlock>();
 		bool wide = data.Length > 9 && data[8] >= (byte)'0' && data[8] <= (byte)'9' && data[9] == 0;
 		if (wide)
 		{
@@ -91,7 +122,7 @@ public static class SevSolutionPackageCodec
 				if (uint.TryParse(match.Groups[1].Value, out uint id))
 				{
 					int nameOffset = match.Index * 2;
-					blocks.Add((nameOffset, nameOffset + 264, id, true));
+					blocks.Add(new ModuleBlock(nameOffset, nameOffset + 264, id, true, -1));
 				}
 			}
 			return blocks;
@@ -99,12 +130,64 @@ public static class SevSolutionPackageCodec
 		string ascii = Encoding.ASCII.GetString(data);
 		foreach (System.Text.RegularExpressions.Match match in System.Text.RegularExpressions.Regex.Matches(ascii, @"(\d+)(?:-\d+)?-[A-Za-z0-9_]+\.mdata"))
 		{
-			if (uint.TryParse(match.Groups[1].Value, out uint id))
+			if (!uint.TryParse(match.Groups[1].Value, out uint id))
 			{
-				blocks.Add((match.Index, match.Index + ModuleHeaderSize, id, false));
+				continue;
 			}
+			int regionStart = match.Index + ModuleHeaderSize;
+			int count = ReadParamCount(data, regionStart);
+			blocks.Add(new ModuleBlock(match.Index, regionStart, id, false, count));
 		}
 		return blocks;
+	}
+
+	/// <summary>读原厂块头记录的参数个数；读不到（越界、为 0、超出后续可容纳槽位）时返回 -1。</summary>
+	private static int ReadParamCount(byte[] data, int regionStart)
+	{
+		if (regionStart < 4 || regionStart > data.Length)
+		{
+			return -1;
+		}
+		uint count = ReadUInt32(data, regionStart - 4);
+		if (count == 0u || count > int.MaxValue)
+		{
+			return -1;
+		}
+		long end = regionStart + (long)count * FrameSlotSize;
+		if (end >= data.Length)
+		{
+			return -1;
+		}
+		// 计数之后一格不该再是合法参数名：合法就说明这个 DWORD 不是计数（结构不同），交给按块尾扫描。
+		if (LookLikeParamName(data, (int)end))
+		{
+			return -1;
+		}
+		return (int)count;
+	}
+
+	/// <summary>该偏移处是否像一个参数名（ASCII 标识符，长度不超过槽内名字段）。</summary>
+	private static bool LookLikeParamName(byte[] data, int offset)
+	{
+		if (offset < 0 || offset >= data.Length || data[offset] == 0)
+		{
+			return false;
+		}
+		int end = offset;
+		int limit = Math.Min(offset + FrameValueOffset - 1, data.Length);
+		while (end < limit && data[end] != 0)
+		{
+			byte b = data[end];
+			bool valid = (b >= (byte)'0' && b <= (byte)'9') || (b >= (byte)'A' && b <= (byte)'Z')
+				|| (b >= (byte)'a' && b <= (byte)'z') || b == (byte)'_' || b == (byte)'['
+				|| b == (byte)']' || b == (byte)'-' || b == (byte)'.';
+			if (!valid)
+			{
+				return false;
+			}
+			end++;
+		}
+		return end > offset;
 	}
 
 	/// <summary>
@@ -674,7 +757,7 @@ public static class SevSolutionPackageCodec
 	{
 		byte[] buffer = (byte[])template.Clone();
 		List<SevSolutionFileStore.ModuleNode> modules = AllNodes(file.Procedures).ToList();
-		List<(int NameOffset, int RegionStart, uint ModuleId, bool Wide)> regions = FindModuleBlocks(buffer);
+		List<ModuleBlock> regions = FindModuleBlocks(buffer);
 
 		// 每个模块的参数区里，模板没有的槽位要在保存时补进去：
 		// 原厂由服务端按模块参数表整体写盘，新增参数（如 ImageNumber / ImagePath{i}）不会因为
@@ -691,11 +774,12 @@ public static class SevSolutionPackageCodec
 			SevSolutionFileStore.ModuleNode owner = modules.FirstOrDefault(m => m.Id == regions[i].ModuleId);
 			List<KeyValuePair<string, string>> missing = new List<KeyValuePair<string, string>>();
 			appended.Add(missing);
-			int slotCount = 0;
+			int scanned = Math.Max(0, (end - regions[i].RegionStart) / FrameSlotSize);
+			int slotCount = regions[i].ParamCount >= 0 ? Math.Min(regions[i].ParamCount, scanned) : scanned;
 			HashSet<string> present = new HashSet<string>(StringComparer.Ordinal);
-			for (int offset = regions[i].RegionStart; offset + FrameSlotSize <= end; offset += FrameSlotSize)
+			for (int slot = 0; slot < slotCount; slot++)
 			{
-				slotCount++;
+				int offset = regions[i].RegionStart + slot * FrameSlotSize;
 				string name = ReadAscii(buffer, offset, FrameValueOffset - 1);
 				if (string.IsNullOrEmpty(name))
 				{
@@ -737,6 +821,17 @@ public static class SevSolutionPackageCodec
 					missing.Add(pair);
 				}
 			}
+			// 原厂块要把块头的两个 DWORD 一起改：参数个数 + 追加个数；
+			// 前一个 DWORD 按「参数区 + 自定义数据段字节数 + 4」（两样本吻合）同步增加，
+			// 否则块头与块内容不再自洽。本方旧布局没有这两个字段，跳过。
+			if (regions[i].ParamCount >= 0 && missing.Count > 0)
+			{
+				int prefixOffset = regions[i].RegionStart - 8;
+				int countOffset = regions[i].RegionStart - 4;
+				WriteUInt32(buffer, countOffset, (uint)(slotCount + missing.Count));
+				WriteUInt32(buffer, prefixOffset,
+					ReadUInt32(buffer, prefixOffset) + (uint)(missing.Count * FrameSlotSize));
+			}
 		}
 
 		if (appended.TrueForAll(list => list.Count == 0))
@@ -771,7 +866,7 @@ public static class SevSolutionPackageCodec
 	private static bool TemplateCoversAllModules(byte[] template, SevSolutionFileStore.SolutionFile file)
 	{
 		HashSet<uint> ids = new HashSet<uint>();
-		foreach ((int NameOffset, int RegionStart, uint ModuleId, bool Wide) block in FindModuleBlocks(template))
+		foreach (ModuleBlock block in FindModuleBlocks(template))
 		{
 			ids.Add(block.ModuleId);
 		}
@@ -1085,8 +1180,12 @@ public static class SevSolutionPackageCodec
 
 	/// <summary>
 	/// 解析 <c>MoudleFrame</c>。版本 7 的结构实测为：
-	/// <c>07 00 00 00 | 07 00 00 00 | "{id}-{模块名}.mdata" | 514 字节填充 | 参数槽 × N | 下一个模块头 ...</c>
-	/// 每个模块有独立头部，头后 <see cref="FrameSlotBase"/> 处开始该模块的参数槽，槽宽 <see cref="FrameSlotSize"/>。
+	/// <c>05 00 00 00 | 07 00 00 00 | 每模块：块名... | 块头 520 字节（末 8 字节 = 两个大端 DWORD）| 参数槽 × N | 自定义数据段</c>。
+	/// 原厂块头末 8 字节依次是「块内容字节数（推断，含 +4）」与「参数槽个数」（<c>CControlDelegate::WriteModuleData</c>，
+	/// 01130_18004f320:169-171）；参数槽每格 <see cref="FrameSlotSize"/> 字节（名字 260 + 值 1024）。
+	/// 参数槽之后是模块自定义数据段（<c>u32 块数 [+ 单块时 u32] + 每块：名字 260 + 大端长度 + 载荷</c>），
+	/// 全局变量绑定就存在其中，不属于参数，不能按参数解析或回写。
+	/// 本方旧布局（块名 UTF-16LE、无计数）仍按块尾扫描。
 	/// 其他版本忽略（格式尚未取证，不猜）。
 	/// </summary>
 	private static void ApplyModuleFrame(SevSolutionFileStore.SolutionFile file, byte[] data)
@@ -1099,7 +1198,7 @@ public static class SevSolutionPackageCodec
 		}
 
 		List<SevSolutionFileStore.ModuleNode> modules = AllNodes(file.Procedures).ToList();
-		List<(int NameOffset, int RegionStart, uint ModuleId, bool Wide)> regions = FindModuleBlocks(data);
+		List<ModuleBlock> regions = FindModuleBlocks(data);
 		if (regions.Count == 0)
 		{
 			return;
@@ -1113,8 +1212,14 @@ public static class SevSolutionPackageCodec
 			{
 				continue;
 			}
-			for (int offset = regions[i].RegionStart; offset + FrameSlotSize <= end; offset += FrameSlotSize)
+			// 原厂块头记了参数个数时只读这么多个槽：槽位之后的字节是模块自定义数据段
+			// （块名 + 长度 + 二进制载荷，绑定表就在其中），按 1284 步长硬扫会把二进制当参数名和值读进来，
+			// 保存时再按文本回写，等于把原厂的自定义数据改坏。
+			int scanned = Math.Max(0, (end - regions[i].RegionStart) / FrameSlotSize);
+			int slotCount = regions[i].ParamCount >= 0 ? Math.Min(regions[i].ParamCount, scanned) : scanned;
+			for (int slot = 0; slot < slotCount; slot++)
 			{
+				int offset = regions[i].RegionStart + slot * FrameSlotSize;
 				string name = ReadAscii(data, offset, FrameValueOffset - 1);
 				if (string.IsNullOrEmpty(name))
 				{
@@ -1166,6 +1271,12 @@ public static class SevSolutionPackageCodec
 		buffer[offset + 1] = (byte)(value >> 16);
 		buffer[offset + 2] = (byte)(value >> 8);
 		buffer[offset + 3] = (byte)value;
+	}
+
+	private static uint ReadUInt32(byte[] buffer, int offset)
+	{
+		return ((uint)buffer[offset] << 24) | ((uint)buffer[offset + 1] << 16)
+			| ((uint)buffer[offset + 2] << 8) | buffer[offset + 3];
 	}
 
 	private static void WriteAscii(byte[] buffer, int offset, string text, int maxLength)

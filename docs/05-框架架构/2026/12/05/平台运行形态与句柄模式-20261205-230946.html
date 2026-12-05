@@ -713,32 +713,50 @@ RTTI COL <code>0x24e2e8</code> → <code>.?AVCLoopNode@@</code>；表内两个�
 直接换成包写入会把绑定丢掉。本轮只把类注释改成实际格式并标注遗留，未改行为。</p>
 </div>
 
-<h2>全局变量绑定持久化：原厂存模块参数，本方保存会丢（2026-12-06）</h2>
-<p>取证链：<code>IMVS_SetModuleParamBinding</code>（<code>05460_18064eb80</code>）→ 发送命令 <code>0x45c</code>（1116，
+<h2>全局变量绑定持久化：原厂存模块键值段，本方保存会丢（2026-12-06 复核）</h2>
+<p>取证链（写入侧）：<code>IMVS_SetModuleParamBinding</code>（<code>05460_18064eb80</code>）→ 命令 <code>0x45c</code>（1116，
 <code>05976_1806ab0b0</code> 组包 <code>"%d-%u-%s"</code>，第三段是 <code>AssembBindModuleVarProtocol</code> 组出的绑定串）→
 服务端 <code>02119</code> 的 <code>case 0x45c</code> → <code>02202_18062b200</code> 解析模块 ID →
-<code>01966_1805edd00</code> → <code>01877_1805de710</code>，<b>与 1016 单参数写入走同一个模块侧写入处理器</b>。
-即原厂的全局变量绑定不是独立文件段，而是<b>模块参数</b>。</p>
-<p>原件样本佐证：<code>.testdata/rea/probe-A.sol</code>（原厂保存，<code>SaveInfo Name="VisionMaster.exe"</code>，
-<code>MoudleFrame</code> 头 <code>00 00 00 07</code>）里存在两个参数名
-<code>GlobalVarBinding</code>（偏移 171926）与 <code>ModuleParamBinding</code>（偏移 172450），
-位于 Blob 模块的参数区。所以「绑定」在盘上是模块参数，保存/加载天然随参数块走。</p>
+<code>01966_1805edd00</code> → <code>01877_1805de710</code>，与 1016 单参数写入同一个模块侧写入处理器。
+绑定串本身是 JsonCpp 组出来的（<code>05886_180685550</code>：<code>"bindingList"</code> / <code>"body"</code> /
+<code>"dstVar"</code> / <code>"paramName"</code> / <code>"constantValue"</code> / <code>"variableValue"</code> /
+<code>"index"</code> / <code>"variable"</code> / <code>"varName"</code> / <code>"dstModuleId"</code> /
+<code>"dstVarName"</code> 等键名已逐条从 <code>.rdata</code> 读出）。</p>
+<p><b>落盘位置（已核实，本轮修正上一版结论）</b>：绑定不是参数槽，而是模块块里<b>键值数据段</b>的一个键。
+<code>CControlDelegate::SaveGlobalVarBindingToMem</code>（<code>01167_1800604f0:313</code>）用
+<code>FUN_180006300(&amp;local_80,"GlobalVarBinding",0x10)</code> 造键名，值取自
+<code>CGlobalVarBindingMgr::WriteBindingInfoToMem</code>（<code>01851_18009c8c0</code>）产出的内存块，
+写进模块对象的 <code>std::map&lt;string,(数据,长度)&gt;</code>（<code>01167:340-420</code> 的 lower_bound +
+<code>*(int*)(node+10)=size</code>）。读回走 <code>CControlDelegate::LoadGlobalVarBindingFromMem</code>
+（<code>01168_180060cb0</code>）→ <code>CGlobalVarBindingMgr::ReadBindingInfoFromMem</code>（<code>01852_18009cfa0</code>）。
+样本 <code>probe-A.sol</code> 里这两个键确有（<code>GlobalVarBinding</code>@171926、<code>ModuleParamBinding</code>@172450），
+值为空（长度字段 0）。</p>
+<p><b>模块块结构（本轮实测两个模块，已可写出证据行）</b>：块名之后是 520 字节块头，块头末 8 字节是两个大端 DWORD
+（<code>CControlDelegate::WriteModuleData</code>，<code>01130_18004f320:169-171</code>：先 <code>htonl(1&lt;flag)</code>
+再 <code>htonl(参数个数)</code>）：前一个 = 参数区字节数 + 键值段字节数 + 4（两样本精确吻合），后一个 = 参数槽个数。
+参数槽每格 1284（名字 260 + 值 1024，<code>fwrite(name,1,0x104)</code> + <code>fwrite(value,1,0x400)</code>，<code>:252-253</code>）。
+槽位之后是键值段：<code>u32(1)</code> + <code>u32 块数</code> + 每块「名字 260 + 大端长度 + 载荷」（<code>:430-470</code>）。</p>
+<table>
+<tr><th>模块块</th><th>块头计数</th><th>参数区</th><th>键值段</th></tr>
+<tr><td>ImageSourceModule（name@8）</td><td>23 槽；头部 DWORD 30870 = 23×1284 + 1334 + 4</td><td>528 … 30059</td><td>30060 起：<code>00 00 00 01 | 00 00 00 05</code>，5 块（DrawImageSize / RoiType / ExternRoiType / DynamicInData / DynamicOutData）止于 31394</td></tr>
+<tr><td>IMVSBlobFindModu（name@31394）</td><td>108 槽；头部 DWORD 140016 = 108×1284 + 1340 + 4</td><td>31914 … 170585</td><td>170586 起：<code>00 00 00 01 | 00 00 00 05</code>，5 块止于 171926</td></tr>
+</table>
+<p><b>仍未确认</b>：171926 之后（含 <code>GlobalVarBinding</code>／<code>ModuleParamBinding</code>／<code>RunningPolicy</code>）
+是另一个段，块头形态与值编码都还没解出——这三个键的「名字 260 + 长度 4 + 载荷」只能解释前两个，
+三级间隔 524/518/532 与长度字段 0 对不上，属未确认区。绑定块内部结构（<code>WriteBindingInfoToMem</code>：
+头 <code>u32 所需字节数</code> + <code>u32 模块数</code>，每模块 <code>u32 模块Id</code> + <code>u32 绑定数</code>，
+每绑定 404 字节 = 名字 128 + 4 + 4 + 268 字节描述）只到这一层，268 字节描述的对象字段布局未解。</p>
 <div class="note">
-<p><b>本方现状（缺陷）</b>：绑定只存在 <code>SevCorePlatformBackend.ParamBindings</code> 静态表
-（<code>SevCorePlatformBackend.cs:1290/1349</code>），保存时被收集进
-<code>SolutionFile.ParamBindings</code>（<code>SevSolutionFileStore.cs:244</code>），
-但物理写入方 <code>SevSolutionPackageCodec</code> 只写 XML（Connections/Subscriptions，<code>:567/:583</code>）、
-参数块、界面参数、脚本与附件，<b>从不写 <code>ParamBindings</code></b>。
-读取侧虽然会把 <code>file.ParamBindings</code> 还原（<code>:469-479</code>），但文件里根本没有这段 ——
-<b>绑定在保存重开后丢失</b>。</p>
-<p><b>修复缺口</b>：需要把绑定写成模块参数 <code>GlobalVarBinding</code>／<code>ModuleParamBinding</code>，
-但这两个参数的<b>值编码尚未解出</b>：现有原件样本的绑定表是空的，且该区域记录形态（相邻名字约 266 字节、
-name 后 4 字节后接值）与本方当前假定的固定 1284 槽（name 260 + 值 1024）不一致，
-说明参数块里至少还有一段紧凑记录区。补证需要一份<b>带真实全局变量绑定的原厂方案文件</b>，
-或继续反编译 <code>05886_180685550</code> 的绑定串组包格式。该函数已确认走 <b>JsonCpp</b>
-（<code>FUN_180658a60(…,"bindingList")</code>、<code>FUN_1806583e0</code> / <code>FUN_180658a70</code> 的 Json::Value 链），
-即绑定值应是 <b>JSON 文本</b>，schema 尚待逐键解出。</p>
+<p><b>本轮修掉的真实缺陷</b>：解析侧原来按 1284 步长硬扫到块尾，把键值段整段当参数读进模型；
+保存时再把这些「参数值」（二进制载荷）按 UTF-8 文本回写，等于把原厂的自定义数据（含绑定）改坏。
+现在解析按块头计数只读 N 个槽，追加参数时同步更新块头两个 DWORD（<code>SevSolutionPackageCodec.ApplyModuleFrame</code>／
+<code>PatchModuleFrame</code>），原厂键值段不再被误读或改写。</p>
+<p><b>仍未修</b>：绑定表本身还没有物理载体。本方 <code>ParamBindings</code>（<code>SevCorePlatformBackend.cs:1290/1349</code>）
+保存时收集进 <code>SolutionFile.ParamBindings</code>（<code>SevSolutionFileStore.cs:244</code>），但
+<code>SevSolutionPackageCodec</code> 从不写它，读取侧还原的是空表 —— 保存重开仍然丢绑定。
+要落地必须先把上面「268 字节描述」的字段布局定死，否则写出的块原厂读不对、本方也读不回。</p>
 </div>
+
 
 <h2>方案容器逐段复查（B3，2026-12-06）</h2>
 <p>对照物：原厂方案样本 <code>.testdata/rea/ext-test.sol</code>（内部 5 个条目 + 1 个附件）。</p>

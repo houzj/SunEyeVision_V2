@@ -79,6 +79,35 @@ internal static class SevPlatformHost
 
 	internal static int CreateHandle(out IntPtr handle)
 	{
+		return CreateHandle(out handle, default(ImvsSdkDefine.IMVS_PLATFORM_BASIC_INFO));
+	}
+
+	/// <summary>
+	/// 建句柄，按原厂 <c>IMVS_PLATFORM_BASIC_INFO.nHandleType</c> 选择运行形态。
+	///
+	/// 原厂 <c>CClientManager::CM_CreateHandle</c>（<c>.testdata/rea/imvs6000-pseudocode/04951_1806225d0</c>）
+	/// 按该字段分支：<c>0</c> 本地进程内引擎；<c>1</c> 自起服务端（<c>GetTcpFreePort</c> + <c>SM_Init</c>，
+	/// 句柄 <c>+0x90=1</c>）；<c>2</c> 连远端服务端（<c>FUN_1806165e0(handle, nPort, 2)</c> + <c>FUN_180621a30</c>）；
+	/// <c>3</c> <c>WSAStartup</c> 后走 <c>SM_Init</c>。三种服务端形态均要求 <c>nServerType==0</c>
+	/// （<c>CServerManager::SM_Init</c>，<c>05789_180662c50</c>）。
+	///
+	/// 本产品目前只接入模式 0（引擎在调用方进程内，与原厂本地模式同构）；
+	/// 服务端形态尚未接入，这里显式返回不支持，<b>不</b>静默降级成本地——
+	/// 否则配置了 <c>ServerSetting</c> 的客户端会以为自己连上了服务端。
+	/// </summary>
+	internal static int CreateHandle(out IntPtr handle, in ImvsSdkDefine.IMVS_PLATFORM_BASIC_INFO basicInfo)
+	{
+		if (basicInfo.nHandleType != 0u)
+		{
+			handle = IntPtr.Zero;
+			return ImvsSdkDefine.IMVS_EC_NOT_SUPPORT;
+		}
+		if (basicInfo.nServerType != 0u)
+		{
+			// 原厂只接受 VM 服务端类型（SM_Init：nServerType != 0 直接 0xE0000001）。
+			handle = IntPtr.Zero;
+			return unchecked((int)0xE0000001);
+		}
 		lock (SyncRoot)
 		{
 			if (_handle == IntPtr.Zero)

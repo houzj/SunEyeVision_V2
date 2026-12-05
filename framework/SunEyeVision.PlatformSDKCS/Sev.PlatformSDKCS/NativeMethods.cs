@@ -30,7 +30,8 @@ internal static class NativeMethods
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
 	public static int IMVS_CreateHandle(ref IntPtr handle, ref ImvsSdkDefine.IMVS_PLATFORM_BASIC_INFO pstPlatformBasicInfo)
 	{
-		return SevPlatformHost.CreateHandle(out handle);
+		// 原厂按 nHandleType 选运行形态（本地/自起服务端/连服务端），见 SevPlatformHost.CreateHandle。
+		return SevPlatformHost.CreateHandle(out handle, in pstPlatformBasicInfo);
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。

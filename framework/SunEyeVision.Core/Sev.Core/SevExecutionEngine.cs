@@ -389,7 +389,11 @@ internal static class SevExecutionEngine
 		return new ImvsSdkDefine.IMVS_MODULE_RESULT_INFO_LIST_EX_Data
 		{
 			nModuleID = module.ID,
-			nStatus = ok ? 0u : 1u,
+			// 原厂结果状态的「成功」是 1（循环结束用 5、循环中 2）。客户端
+			// Object.GetRecordContent 以 `nStatus != 1 && nStatus != 5` 判错误
+			// （framework/SunEyeVision.XmlParser/Apps.XmlParser/Object.cs:1054-1057），
+			// 写成 0 会让每轮成功结果都被渲染成「模块状态:0 错误码:0 错误信息:…」。
+			nStatus = ok ? 1u : 0u,
 			nExecuteCount = executeCount,
 			bIsSelfExecute = isSelfExecute ? 1u : 0u,
 			fModuleTime = elapsed,

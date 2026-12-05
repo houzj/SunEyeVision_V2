@@ -20,7 +20,7 @@ code{background:#f3f4f6;padding:1px 4px;border-radius:3px;font-size:12px}
 .legend{font-size:12px;color:#4b5563;margin:6px 0 0}
 </style></head><body>
 <h1>平台能力迁移对照总表</h1>
-<p>生成时间：2026-12-05 21:48:42　口径：与 VisionMaster 4.4.0 原厂实现逐项对照；原厂证据标注到「伪代码文件:行号」或「托管反编译文件:行号」。</p>
+<p>生成时间：2026-12-05 21:53:03　口径：与 VisionMaster 4.4.0 原厂实现逐项对照；原厂证据标注到「伪代码文件:行号」或「托管反编译文件:行号」。</p>
 <h2>缺口看板（先看这里）</h2>
 <div class="cards">
 <div class="card total"><div class="num">227</div><div class="lab">SDK 入口总数（重载合并）</div></div>
@@ -89,9 +89,8 @@ code{background:#f3f4f6;padding:1px 4px;border-radius:3px;font-size:12px}
 <tr><td>版本/撤销/用户/看门狗/补全</td><td><code>UIVersionControlManager</code> / <code>VM.UnRedo</code> / <code>VM.User</code> / <code>VM.WatchDog</code> / <code>VM.CodeCompletion</code></td><td><code>framework/SevUIVersionControlManager</code>、<code>SevUnRedo</code>、<code>SevUser</code>、<code>SevWatchDog</code>、<code>SevCodeCompletion</code></td></tr>
 <tr><td>平台 SDK 托管层</td><td><code>VM.PlatformSDKCS</code> / <code>iMVS-6000PlatformSDKCS</code></td><td><code>framework/SevPlatformSDKCS</code>（底层由 backend 承担）</td></tr>
 </table>
-<p><b>A 类仍未接入（6 项，其中 1 项前置已具备）</b>：</p>
+<p><b>A 类仍未接入（5 项）</b>：</p>
 <table><tr><th>程序集</th><th>体积</th><th>层</th><th>必要性</th><th>说明</th></tr>
-<tr><td><code>VM.ExtensionMethod</code></td><td>15KB</td><td>全局变量辅助（部分）</td><td>可接入</td><td>只取 GlobalVariableHelper；其依赖的全局变量模块已迁入</td></tr>
 <tr><td><code>ModuleBaseCLR</code></td><td>100KB</td><td>模块基类 CLR</td><td>待核</td><td>PublicFile/x64 下，用途需与模块基类迁移一起核</td></tr>
 <tr><td><code>PCModelingToolNET</code></td><td>18KB</td><td>建模工具</td><td>待核</td><td>PublicFile/x64 下，用途需核</td></tr>
 <tr><td><code>VM.CostomDialog</code></td><td>182KB</td><td>通用对话框（控件库）</td><td>应接</td><td>控件库计平台能力</td></tr>
@@ -126,7 +125,7 @@ code{background:#f3f4f6;padding:1px 4px;border-radius:3px;font-size:12px}
 <tr><td>SDK 契约入口（本次）</td><td><b>0 项</b></td><td>本次范围已清零：FTP 13 已实现，工具模型导入已接框架通道</td></tr>
 <tr><td>已挂起（不计本次）</td><td><b>9 项</b></td><td>加密狗 5、跨机/Linux 3、3D 外部喂图 1</td></tr>
 <tr><td>不实现（形态外/范围外）</td><td><b>4 项</b></td><td>服务器连接密码 3、导出算子缓冲 1</td></tr>
-<tr><td>平台程序集</td><td><b>A 类 6 + B 类 3（ExtensionMethod 前置已具备）</b></td><td>A 类（托管直迁）见上表；B 类（原生 C# 化）为 ModuleFrame、PlatformManager、iMVS-6000PlatformSDK 的逐函数对照</td></tr>
+<tr><td>平台程序集</td><td><b>A 类 5 + B 类 3</b></td><td>A 类（托管直迁）见上表；B 类（原生 C# 化）为 ModuleFrame、PlatformManager、iMVS-6000PlatformSDK 的逐函数对照</td></tr>
 </table>
 <h3>5. 接入顺序与当前状态</h3>
 <table><tr><th>顺序</th><th>项</th><th>状态</th><th>说明</th></tr>
@@ -453,6 +452,9 @@ code{background:#f3f4f6;padding:1px 4px;border-radius:3px;font-size:12px}
 <tr><td>全局变量模块</td><td>无该模块类型，<code>IMVS_GetAllGlobalModule</code> 返回空表，全局变量表挂不上</td>
 <td>迁入 <code>GlobalVariableModuleCs</code>（<code>GlobalVariableModuleTool : SevModule, IVarModule</code>，<code>IsGlobalModu=true</code>），按原厂包形态部署到 <code>Module(sp)/x64/Global/GlobalVariableModule</code>；<code>IMVS_GetAllGlobalModule</code> 返回真实全局模块</td>
 <td>原厂 597 行 1:1 迁移；工厂 <code>LoadModuleDLL</code> 按 <code>&lt;模块名&gt;Cs.dll</code> 加载，不再退化为基类空壳</td></tr>
+<tr><td>全局变量闭口</td><td>全局模块可能不存在、全局变量辅助类未迁、查询只返回空表</td>
+<td>方案建立后补齐 ID=13000 的全局模块（<code>EnsureGlobalVariableModule</code>），迁入 <code>GlobalVariableHelper</code>（增删改名/读写/备注），<code>IMVS_GetAllGlobalModule</code> 返回真实模块</td>
+<td>原厂由服务端随方案创建，本产品在加载与新建两处补齐；模块包缺失直接抛错，不退化空壳</td></tr>
 </table>
 
 <h2>七、方法与边界</h2>

@@ -1620,6 +1620,43 @@ public class SevSolution : SevModuleSet, ISevSolution, IChildren, IZoomIndex, IS
 		refreshProcessTimeThread.Start();
 	}
 
+
+	/// <summary>全局变量模块的固定 ID（原厂客户端按 ID=13000 查找，见 SevModuleExtern.GetGlobalVarModule）。</summary>
+	public const uint GlobalVariableModuleId = 13000u;
+
+	/// <summary>全局变量模块的模块类型（原厂 GlobalVariableModule.xml 的 ModuleType=5）。</summary>
+	private const uint GlobalVariableModuleType = 5u;
+
+	/// <summary>
+	/// 确保方案里有全局变量模块。
+	/// 原厂由服务端随方案创建、客户端只按 ID=13000 查找；本产品没有服务端，
+	/// 因此在方案建立后按原厂声明补齐（ID 13000 / 类型 5 / 名称 GlobalVariableModule）。
+	/// 模块包缺失或程序集名不符时直接抛错，不退化成基类空壳（否则全局变量表永远挂不上）。
+	/// </summary>
+	public void EnsureGlobalVariableModule()
+	{
+		if (Modules.Any(module => module != null && module.ID == GlobalVariableModuleId))
+		{
+			return;
+		}
+		ImvsSdkDefine.IMVS_MODULE_INFO info = new ImvsSdkDefine.IMVS_MODULE_INFO
+		{
+			nNodeID = GlobalVariableModuleId,
+			strModuleName = SunEyeVision.PlatformSDKCS.StringUtil.UTF8GetFixLenBytes("GlobalVariableModule", 64),
+			strDisplayName = SunEyeVision.PlatformSDKCS.StringUtil.UTF8GetFixLenBytes("GlobalVariableModule", 256),
+			nModuleType = GlobalVariableModuleType,
+			nProcessID = 0u,
+			strModuleGUID = new byte[256],
+			nReserved = new uint[4]
+		};
+		SevModule module = AddModuleByInfo(info);
+		if (module == null || !module.IsGlobalModu)
+		{
+			throw new SevCoreException(-536870911,
+				"全局变量模块创建失败：Module(sp)/x64/Global/GlobalVariableModule/GlobalVariableModuleCs.dll 未部署或类型不匹配");
+		}
+	}
+
 	private SevSolution()
 	{
 	}

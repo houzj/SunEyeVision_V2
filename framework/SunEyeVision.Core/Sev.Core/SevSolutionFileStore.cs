@@ -473,6 +473,8 @@ public static class SevSolutionFileStore
 		// 客户端投影不在加载里建：原厂是界面第一次访问 Modules 时由 LoadModules 从树建
 		// （VmModuleSet.get_Modules）。这里只失效缓存，让那次访问真正去建。
 		solution.ResetLazyBuilder();
+		// 全局变量模块：原厂由服务端随方案创建；本产品在对象图建好后补齐，保证全局变量表可挂载。
+		solution.EnsureGlobalVariableModule();
 		return true;
 	}
 

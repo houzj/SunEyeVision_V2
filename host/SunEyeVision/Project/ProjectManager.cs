@@ -477,6 +477,9 @@ public class ProjectManager : NotifyPropertyChangedBase
 			Path = null
 		}), displayName);
 		return true;
+		// 全局变量模块：原厂由服务端随方案创建，本产品新建后补齐（ID 13000 / 类型 5）。
+		SevSolution.Instance?.EnsureGlobalVariableModule();
+
 	}
 
 	private bool CreateNewSolWithRelease()

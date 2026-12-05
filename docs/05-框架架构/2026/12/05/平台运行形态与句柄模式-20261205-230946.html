@@ -95,6 +95,39 @@ code{background:#f4f4f4;padding:1px 4px;border-radius:3px;font-size:13px}
 引擎侧命令分发在 <code>PlatformManager/02119_180602df0_FUN_180602df0.c</code>（含 case 0x43d 保存 / 0x43e 加载）。</p>
 </div>
 
+<h2>消息格式（2026-12-05 补充）</h2>
+<p>服务端到客户端的推送由 <code>CServerManager::ParsePubBuf</code> 解析
+（<code>.testdata/rea/imvs6000-pseudocode/06044_1806be0c0_FUN_1806be0c0.c</code>）。
+报文是 <b>ASCII 文本</b>，不是私有二进制：</p>
+<pre>报文 = "&lt;十进制宏号&gt;-&lt;载荷&gt;"
+解析：memchr(buf, '-') → atoi(第一段) = 宏号；'-' 之后到长度末尾 = 载荷
+     首字符为负（"&lt; 0"）判协议错，返回 0xE0000109
+     宏 2021(0x7e5) / 2027(0x7eb) 的载荷不按普通字段拷贝（SaveCompressFileInfo / LoadDevelopFileInfo）</pre>
+<p>宏号与解析函数（服务端 → 客户端，节选自 <code>ParsePubBuf</code> 的 switch）：</p>
+<table>
+<tr><th>宏号</th><th>解析函数 / 语义</th></tr>
+<tr><td>2000 / 2001</td><td>无载荷分支</td></tr>
+<tr><td>2002 (0x7d2)</td><td><code>ParseModuleInfoRes</code> 模块信息</td></tr>
+<tr><td>2003 (0x7d3)</td><td><code>ParseWorkStateInfo</code> 工作状态</td></tr>
+<tr><td>2004 / 2005 / 2006</td><td>无参处理函数（<code>FUN_1806c65f0</code> / <code>6910</code> / <code>6a70</code>）</td></tr>
+<tr><td>2007 (0x7d7)</td><td><code>ParseProcedureRegister</code> 流程注册</td></tr>
+<tr><td>2009 (0x7d9)</td><td><code>ParseContinusRunStartInfo</code> 连续运行开始</td></tr>
+<tr><td>2010 (0x7da)</td><td><code>ParseProcessStopRunInfo</code> 流程停止</td></tr>
+<tr><td>2011 (0x7db)</td><td><code>ParseResourceUsageInfo</code> 资源占用</td></tr>
+<tr><td>2013 / 2014 / 2015</td><td><code>ParseProxyCrashInfo</code> 代理崩溃</td></tr>
+<tr><td>2016 (0x7e0)</td><td><code>ParseProxyPubAddressInfo</code> 代理发布地址</td></tr>
+<tr><td>2017 (0x7e1)</td><td><code>ParseProcedureUnregisterInfo</code> 流程注销</td></tr>
+<tr><td>2018–2023 (0x7e2–0x7e7)</td><td>保存：Begin / End / Progress / CompressFile / ShareMemory</td></tr>
+<tr><td>2024–2031 (0x7e8–0x7ef)</td><td>加载：Begin / End / Progress / DevelopFile / ModuleWarn / CurrentSolFile / ExecuteAfterLoad / VMLoadEnd</td></tr>
+<tr><td>0x7f0–0x7fb</td><td>组导出/导入：Begin / End / Progress / ShareMemory / GetUidata</td></tr>
+<tr><td>0x7fc–0x805</td><td>流程导出/导入、<code>ParseServerCloseSolInfo</code></td></tr>
+<tr><td>0x806–0x80a</td><td>多流程导出/导入：Begin / End / Progress / ShareMemory</td></tr>
+<tr><td>5000</td><td><code>ParseDataLenInfo</code> 数据长度信息</td></tr>
+</table>
+<p>客户端到服务端的请求宏在 <code>CServerManager</code> 的发送侧与
+<code>PlatformManager/02119_180602df0_FUN_180602df0.c</code>（引擎命令分发，含 case 0x43d 保存 / 0x43e 加载）
+里，尚未提取；C4 开工前补齐。</p>
+
 <h2>后续任务</h2>
 <table>
 <tr><th>编号</th><th>内容</th><th>依赖</th></tr>

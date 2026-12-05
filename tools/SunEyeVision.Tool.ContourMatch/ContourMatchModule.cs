@@ -56,7 +56,18 @@ public class ContourMatchModule : SevModule
 
 		double minScore = ParseDouble("MinScore", 0.5);
 		int maxMatches = (int)ParseDouble("MaxMatchNum", 1);
-		double maxOverlap = ParseDouble("MaxOverlap", 0.5);
+		// 原厂 MaxOverlap 是百分比（Algorithm.xml 默认 50，界面 0–100）；HALCON find_shape_model
+		// 的 MaxOverlap 要比例 0–1，直接传 50 会报 #1306（控制参数 6 非法）。这里做单位换算，
+		// 参数语义仍按原厂（界面填百分比），只在算法边界转换。
+		double maxOverlap = ParseDouble("MaxOverlap", 50) / 100.0;
+		if (maxOverlap > 1.0)
+		{
+			maxOverlap = 1.0;
+		}
+		else if (maxOverlap < 0.0)
+		{
+			maxOverlap = 0.0;
+		}
 		double angleStart = ParseDouble("AngleStart", -45);
 		double angleEnd = ParseDouble("AngleEnd", 45);
 

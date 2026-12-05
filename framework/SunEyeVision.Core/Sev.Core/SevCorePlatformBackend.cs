@@ -1113,7 +1113,8 @@ public sealed class SevCorePlatformBackend : ISevPlatformHostBackend
 			}
 			foreach (ParamBindingEntry entry in entries)
 			{
-				if (entry != null && entry.ModuleId != 0u && !string.IsNullOrEmpty(entry.ParamName))
+				// 同样不能用 ModuleId == 0 判空：模块 ID 从 0 起，0 号模块的绑定必须还原。
+				if (entry != null && !string.IsNullOrEmpty(entry.ParamName))
 				{
 					ParamBindings.Add(entry);
 				}
@@ -1278,7 +1279,9 @@ public sealed class SevCorePlatformBackend : ISevPlatformHostBackend
 	public bool SetResultSubscription(SevResultSubscribe subscription, bool delete)
 	{
 		// 订阅表归服务端所有：登记不要求客户端对象图已存在（原厂客户端对象是服务端的投影）。
-		if (subscription == null || subscription.SubModuleId == 0u || string.IsNullOrEmpty(subscription.SubInput))
+		// 不能用 SubModuleId == 0 判空：本产品模块 ID 从 0 起分配（SevEngineWorld.NextModuleId），
+		// 首个新模块就是 0；此前把 0 当非法，导致新模块自动连线时订阅失败并抛 0xE0000001「参数错误」。
+		if (subscription == null || string.IsNullOrEmpty(subscription.SubInput))
 		{
 			return false;
 		}

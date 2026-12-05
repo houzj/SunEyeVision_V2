@@ -48,9 +48,9 @@ public class ImageSourceModule : SevModule, IImageSourceNode
 	public ImageSourceModule(object param)
 		: base(param, "ImageSource")
 	{
-		// 图片列表面板一加载就会读 ImageNumber 重建列表（原件由服务端保证该参数存在），
-		// 这里在建节点时给初值，避免首次读取不到参数直接抛异常导致列表初始化失败。
-		Params["ImageNumber"] = "0";
+		// 原厂 ImageSourceModuleTool 构造只建 ImageSourceParam(ID)，不写任何参数；
+		// 参数初值由服务端（本方为引擎侧）在建模块时给出。客户端写参数会被计为用户编辑，
+		// 导致打开方案时误弹「是否保存已有方案?」，故此处不再写。
 	}
 
 	/// <summary>

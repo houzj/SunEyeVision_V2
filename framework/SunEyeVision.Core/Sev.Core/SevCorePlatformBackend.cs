@@ -539,6 +539,13 @@ public sealed class SevCorePlatformBackend : ISevPlatformHostBackend
 		uint id = isGroup ? world.NextGroupId() : world.NextModuleId();
 		SevEngineModule engineModule = world.Add(id, finalDisplayName, moduleName, parentId, isGroup ? 20u : 0u);
 		FillEnginePorts(engineModule, moduleName);
+		// 原厂服务端在建模块时给出模块自身参数的初值（客户端只读）。
+		// 图像源的图片列表数量 ImageNumber 是模块状态，原厂由服务端维护。
+		if (!isGroup && string.Equals(moduleName, "ImageSource", StringComparison.Ordinal)
+			&& engineModule != null && !engineModule.Parameters.ContainsKey("ImageNumber"))
+		{
+			engineModule.Parameters["ImageNumber"] = "0";
+		}
 		SevEngineWorld.RefreshReady(engineModule);
 		moduleId = id;
 		createdDisplayName = finalDisplayName;

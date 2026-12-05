@@ -1042,7 +1042,24 @@ P2–P4 未开始。P1 逐行读原件后发现依赖比初版清单更宽，按
 窗口关闭保护（<code>_isCloseDialog</code>）与 <code>windowShadow</code> 行为不变。差异只在承载形态（浮窗 → 窗内遮罩）。</li>
 </ul>
 
-<p><b>未落地</b>：P4 通信参数页、P5 参数页探针与桌面实测。
+<p><b>第五批已落地（P4 通信参数页代码层完成，面板程序集与宿主均 0 警告 0 错误）</b>：
+<code>ProcedureCommItemDynamicIO</code>（通信条目，来源类型限 <code>int;float;string</code>，下拉走
+<code>GetFrontAndSelfFilterTreeWithVarOperation</code>，值变更写 <code>SetFilterProcedureCommSourceOperation</code>）、
+<code>ProcedureCommUnitDynamicIO</code>（778 行：设备/地址/PLC/IO、条件与 OK/NG/超时来源、间隔、删除，全部写回流程通信模块运行参数）、
+<code>ProcedureCommDynamicIO</code>（374 行：按 <code>AllItemsId</code> 还原通信行、最多 8 行、定时/结束两种发送模式、行删除后重排序号）、
+<code>GroupCommunicationParam</code>（桥接节点，<code>BrigdgeSetter</code> 取 <code>GetCategoryProcedureCommOperation</code>，
+<code>InniterBusiness</code> 调 <code>ProcedureCommDynamicIO.InitSource</code>，并转发内容控件滚轮）。
+模板字典补 <code>TextBlockBold</code>、<code>RegularSend</code>、<code>EndSend</code>、<code>ProcedureComm_Container</code>、
+<code>GroupCommunicationParam</code> 五个键（原件字典第 10-189 行）。</p>
+
+<p><b>P4 取证修正与新发现</b>：组模块的 <code>IMVSGroupAlgorithmTab.xml</code> <b>没有</b> Communication 页签
+（只有输入/输出/运行/显示/循环），通信页签只出现在 <code>ProcedureModuleAlgorithmTab.xml:70-86</code>，
+所以本批服务的是流程参数页；组的通信页按原厂本来就不存在，不是缺口。
+原厂 <code>CommunicationParamConfigControl.xaml</code>（159 行）只在 <code>DataFilterModule</code> 变体的模板字典里被引用
+（<code>DataFilterModule/datatemplate/paramusercontroldatatemplate.xaml:9</code>），本程序集变体用内联模板、不引用该控件，
+因此未迁该控件（避免留下无消费者的副本），其两张行模板与容器模板已原样并入本字典。</p>
+
+<p><b>未落地</b>：P5 参数页探针与桌面实测。
 P1 与 P3 的模型部分同批落地，原因是 <code>DynamicObjectManager</code> 的两个静态添加方法住在
 <code>GroupDisplayParam</code>（<code>GroupDisplayParam.cs:226-285</code>）。</p>
 

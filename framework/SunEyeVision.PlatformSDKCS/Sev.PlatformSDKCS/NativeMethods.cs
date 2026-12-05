@@ -1359,6 +1359,16 @@ internal static class NativeMethods
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
+	// 原厂 IMVS_QueryCurrentModuleResult（05538_180652c80）转发到与历史结果查询同一个
+	// FUN_18069e010，实参把 nIndex 固定为 0、nRequestNum 固定为 1，其余 bNeedImage/bUseResStructMap
+	// 固定为 1、bQueryByRunCount/nRunCount 固定为 0（05970_1806a97a0:22），
+	// 即「当前结果 = 历史第 0 条，只取一条」。
+	public static int IMVS_QueryCurrentModuleResult(IntPtr handle, uint nModuleID, ref IntPtr pQueryModuResInfoList, bool bResBuffFirst)
+	{
+		return IMVS_QueryModuleHistoryResult(handle, nModuleID, 0, 1u, ref pQueryModuResInfoList, bResBuffFirst, true, true, false, 0u);
+	}
+
+	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
 	public static int IMVS_QueryModuleHistoryResult(IntPtr handle, uint nModuleID, int nIndex, uint nRequestNum, ref IntPtr pQueryModuResInfoList, bool bResBuffFirst, bool bNeedImage, bool bUseResStructMap, bool bQueryByRunCount, uint nRunCount)
 	{
 		pQueryModuResInfoList = IntPtr.Zero;

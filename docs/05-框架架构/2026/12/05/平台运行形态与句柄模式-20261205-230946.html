@@ -458,6 +458,14 @@ userData 存 <code>+0x2400</code>，并把同一对值写进 <code>+0x13a80</cod
 该函数反编译出来是<b>空函数体</b>（<code>04992_1806311c0</code> 只有 8 行）</td>
 <td><b>无证据，不动</b>。与导出侧 <code>FUN_1806985c0</code> 同一情形：Ghidra 未能还原函数体，
 先换手段（离线重反编译该地址）再定语义</td></tr>
+<tr><td><code>IMVS_QueryCurrentModuleResult</code></td>
+<td>入口 <code>05538_180652c80</code> 转发 <code>FUN_1806a97a0</code>（<code>SM_QueryCurrentModuleResult</code>），
+后者<b>没有自己的命令</b>，直接调历史结果查询的同一个函数
+<code>FUN_18069e010</code>，实参把 <code>nIndex</code> 固定 <code>0</code>、<code>nRequestNum</code> 固定 <code>1</code>，
+<code>bNeedImage</code>/<code>bUseResStructMap</code> 固定 <code>1</code>、<code>bQueryByRunCount</code>/<code>nRunCount</code> 固定 <code>0</code>
+（<code>05970_1806a97a0:22</code>）</td>
+<td><b>已定案</b>：当前结果 = 历史第 0 条、只取一条。本方已实现为
+<code>IMVS_QueryModuleHistoryResult(handle, id, 0, 1, …)</code> 的固定参数转发（等价）</td></tr>
 </table>
 
 <h2>后续任务</h2>

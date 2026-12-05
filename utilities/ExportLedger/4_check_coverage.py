@@ -48,7 +48,7 @@ REGISTERED_NOT_SUPPORTED = {
     'IMVS_SaveData',
 }
 
-CALL_RE = re.compile(r'(?:SevPlatformHost|backend|FtpClient|NativeMethods|ImvsPlatformSDK_API)\.\w+\(')
+CALL_RE = re.compile(r'(?:SevPlatformHost|backend|FtpClient|NativeMethods|ImvsPlatformSDK_API)\.\w+\(|return\s+IMVS_\w+\(')
 ACTION_RE = re.compile(r'Marshal\.|AllocHGlobal|GCHandle|StructureToPtr|PtrToStructure|\.Copy\(')
 ASSIGN_RE = re.compile(r'\b\w+\.\w+\s*=\s*[^=]')
 

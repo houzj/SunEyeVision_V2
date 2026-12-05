@@ -11,22 +11,93 @@ th{background:#eff6ff}
 code{background:#f3f4f6;padding:1px 4px;border-radius:3px;font-size:12px}
 .bad{color:#b91c1c;font-weight:600}.warn{color:#b45309;font-weight:600}.ok{color:#1b7f3b;font-weight:600}
 .box{background:#f9fafb;border-left:4px solid #2563eb;padding:10px 14px;margin:12px 0}
+.cards{display:flex;gap:12px;flex-wrap:wrap;margin:14px 0}
+.card{flex:1 1 150px;border:1px solid #d1d5db;border-radius:8px;padding:12px 14px;background:#fff}
+.card .num{font-size:30px;font-weight:700;line-height:1.2}
+.card .lab{font-size:12px;color:#6b7280}
+.card.total .num{color:#1e3a8a}.card.okc .num{color:#1b7f3b}
+.card.gapc .num{color:#b91c1c}.card.neutral .num{color:#6b7280}
+.legend{font-size:12px;color:#4b5563;margin:6px 0 0}
 </style></head><body>
 <h1>平台能力迁移对照总表</h1>
-<p>生成时间：2026-12-05 20:36:29　口径：与 VisionMaster 4.4.0 原厂实现逐项对照；原厂证据标注到「伪代码文件:行号」或「托管反编译文件:行号」。</p>
-<div class="box"><p><b>一句话结论</b>：不是漏了几个接口，而是<b>平台引擎层（ModuleFrame / PlatformManager）整体没有逐函数迁移</b>，本方用等价重写承担功能；SDK 契约层 227 个入口里 <b>190 个有实现、18 个静默空实现、19 个显式未实现</b>，空实现会返回"成功"但不回填数据，是最危险的一类。</p><p>规模对比：原生证据 57987 个函数（含通信层）；本方引擎侧 C# 约 7.1 万行（Core 32819 行/125 文件、PlatformSDKCS 37952 行/171 文件、ModuleFrame 736 行/5 文件）。逐函数迁移的只有结果子系统 23 个方法。</p></div>
+<p>生成时间：2026-12-05 20:39:42　口径：与 VisionMaster 4.4.0 原厂实现逐项对照；原厂证据标注到「伪代码文件:行号」或「托管反编译文件:行号」。</p>
+<h2>缺口看板（先看这里）</h2>
+<div class="cards">
+<div class="card total"><div class="num">227</div><div class="lab">SDK 入口总数（重载合并）</div></div>
+<div class="card okc"><div class="num">188</div><div class="lab">已实现</div></div>
+<div class="card gapc"><div class="num">34</div><div class="lab">仍有缺口</div></div>
+<div class="card neutral"><div class="num">5</div><div class="lab">语义等价空操作（不计缺口）</div></div>
+</div>
+<p class="legend">核对关系：188 已实现 + 34 缺口 + 5 语义等价 = 227 入口。缺口即「调用方拿不到能力」的项，逐个列在下面，没有归类模糊的条目。</p>
+<h3>缺口按原因分组</h3>
+<table><tr><th>分组</th><th>数量</th><th>性质</th><th>为什么还没补</th><th>下一步 / 谁决定</th></tr>
+<tr><td><b>全局脚本宿主</b></td><td>7</td><td>缺原厂证据</td><td>全局脚本宿主 DLL 不在本地取证目录（docs/07-工具逆向/native/ 只有 ModuleFrame / PlatformManager / PlatformSDKCS / ImageSourceModule 等），脚本引擎、参数读写、运行/停止的契约没有证据行，按「证据先行」不能凭推测实现。</td><td>需要立项取证（原厂方法：反编译 GlobalScript 宿主 DLL + 实机快照）。</td></tr>
+<tr><td><b>FTP 传输</b></td><td>13</td><td>产品范围待定</td><td>单机内测形态没有 FTP 服务端，13 个入口（初始化/上传下载/目录与文件操作/远端列表）都依赖网络对端；当前是空实现返回成功，属于必须消除的假成功。</td><td>需要你定：本版是否承诺 FTP 能力。不承诺就统一标注「不支持」，承诺就按原厂协议一次性补齐。</td></tr>
+<tr><td><b>加密狗授权</b></td><td>5</td><td>产品范围待定</td><td>原厂用加密狗承载授权与数据加解密；本产品不接狗，这 5 个入口显式返回不支持。其中 CheckDataEncryptByDongle 已按「无狗 = 数据未加密」真实回填，不算缺口。</td><td>需要你定授权形态（软件授权 / 加密狗）。接狗就按原厂狗接口取证后实现。</td></tr>
+<tr><td><b>服务器连接密码</b></td><td>3</td><td>非本平台形态</td><td>这三个入口管理的是「客户端连服务端」的连接密码；本产品是单进程，没有独立服务端，入口显式返回不支持。</td><td>无需动作；若将来做客户端/服务端分离形态再补。</td></tr>
+<tr><td><b>跨机 / Linux 形态</b></td><td>3</td><td>非本平台目标</td><td>Linux 前端启动、Windows 侧文件路径交换、生成文件到 Windows，都依赖跨机/跨系统中继；本产品是单进程 Windows 桌面。</td><td>无需动作；跨平台版本另立项。</td></tr>
+<tr><td><b>3D 外部喂图</b></td><td>1</td><td>缺原厂证据</td><td>3D 图像的每像素字节布局、坐标（offset/scale）与强度图对应关系没有原厂证据；2D 喂图（IMVS_PF_SetImageData）已实现，3D 按证据先行保持显式不支持。</td><td>需要取证原厂 3D 输入契约后再实现。</td></tr>
+<tr><td><b>导出算子缓冲</b></td><td>1</td><td>私有格式</td><td>IMVS_GetDataForExportOperator 输出的是原厂 ExportMVDCode 代码导出库的私有格式，本产品没有等价实现。</td><td>需要你定是否支持「导出算子代码」功能；支持就先取证该格式。</td></tr>
+<tr><td><b>工具模型 / 模板导入</b></td><td>1</td><td>工具层依赖</td><td>原厂把模板文件路径交给工具自身的 ImportModelData 消费；框架侧入口已就位，缺的是工具的 ImportModel 实现（当前 tools/ 下三个工具都还没有）。</td><td>随工具迁移补；不算框架缺口。</td></tr>
+<tr><td><b>合计</b></td><td><b>34</b></td><td colspan="3">除「工具层依赖」1 项外，其余 33 项都在框架/SDK 层；「缺原厂证据」8 项必须先取证，「产品范围待定」18 项必须由产品决定。
+</td></tr></table>
+<h3>缺口逐项清单（共 34 项）</h3>
+<table><tr><th>分组</th><th>入口</th><th>现状</th></tr>
+<tr><td>全局脚本宿主</td><td><code>IMVS_StartGlobalScript</code></td><td class="bad">占位：新建方案链上被无条件调用，暂不做事（不可误用）</td></tr>
+<tr><td>全局脚本宿主</td><td><code>IMVS_OpenGlobalScriptInteface</code></td><td class="bad">未实现：没有可打开的脚本编辑界面</td></tr>
+<tr><td>全局脚本宿主</td><td><code>IMVS_ExecuteOnce4GlobalScript</code></td><td class="bad">未实现：无脚本对象可执行</td></tr>
+<tr><td>全局脚本宿主</td><td><code>IMVS_ContinousRunStart4GlobalScript</code></td><td class="bad">未实现：同上</td></tr>
+<tr><td>全局脚本宿主</td><td><code>IMVS_StopExecute4GlobalScript</code></td><td class="bad">未实现：同上</td></tr>
+<tr><td>全局脚本宿主</td><td><code>IMVS_SetParamValue4GlobalScript</code></td><td class="bad">未实现：无脚本参数表</td></tr>
+<tr><td>全局脚本宿主</td><td><code>IMVS_GetParamValue4GlobalScript</code></td><td class="bad">未实现：同上</td></tr>
+<tr><td>FTP 传输</td><td><code>IMVS_FtpInit</code></td><td class="bad">空实现</td></tr>
+<tr><td>FTP 传输</td><td><code>IMVS_FtpDeInit</code></td><td class="bad">空实现</td></tr>
+<tr><td>FTP 传输</td><td><code>IMVS_FtpDownloadFile</code></td><td class="bad">空实现</td></tr>
+<tr><td>FTP 传输</td><td><code>IMVS_FtpDownloadDir</code></td><td class="bad">空实现</td></tr>
+<tr><td>FTP 传输</td><td><code>IMVS_FtpUploadFile</code></td><td class="bad">空实现</td></tr>
+<tr><td>FTP 传输</td><td><code>IMVS_FtpUploadDir</code></td><td class="bad">空实现</td></tr>
+<tr><td>FTP 传输</td><td><code>IMVS_FtpCheckFileName</code></td><td class="bad">空实现</td></tr>
+<tr><td>FTP 传输</td><td><code>IMVS_FtpCreateDir</code></td><td class="bad">空实现</td></tr>
+<tr><td>FTP 传输</td><td><code>IMVS_FtpRemoveFile</code></td><td class="bad">空实现</td></tr>
+<tr><td>FTP 传输</td><td><code>IMVS_FtpRemoveDir</code></td><td class="bad">空实现</td></tr>
+<tr><td>FTP 传输</td><td><code>IMVS_FtpRename</code></td><td class="bad">空实现</td></tr>
+<tr><td>FTP 传输</td><td><code>IMVS_FtpRemoteList</code></td><td class="bad">空实现</td></tr>
+<tr><td>FTP 传输</td><td><code>IMVS_FtpRemoteFileList</code></td><td class="bad">空实现</td></tr>
+<tr><td>加密狗授权</td><td><code>IMVS_GetEncryptionFromDongle</code></td><td class="bad">未实现</td></tr>
+<tr><td>加密狗授权</td><td><code>IMVS_DataEncryptByDongle</code></td><td class="bad">未实现</td></tr>
+<tr><td>加密狗授权</td><td><code>IMVS_DataDecryptByDongle</code></td><td class="bad">未实现</td></tr>
+<tr><td>加密狗授权</td><td><code>IMVS_GetDongleSeries</code></td><td class="bad">未实现</td></tr>
+<tr><td>加密狗授权</td><td><code>IMVS_PF_GetDongleAuthority</code></td><td class="bad">未实现</td></tr>
+<tr><td>服务器连接密码</td><td><code>IMVS_CheckServerPasswordStatus</code></td><td class="bad">未实现</td></tr>
+<tr><td>服务器连接密码</td><td><code>IMVS_SetServerPassword</code></td><td class="bad">未实现</td></tr>
+<tr><td>服务器连接密码</td><td><code>IMVS_ModifyServerPassword</code></td><td class="bad">未实现</td></tr>
+<tr><td>跨机 / Linux 形态</td><td><code>IMVS_StartupSevFrontendWindowOnLinux</code></td><td class="bad">未实现</td></tr>
+<tr><td>跨机 / Linux 形态</td><td><code>IMVS_SetFilePathFromWindows</code></td><td class="bad">未实现</td></tr>
+<tr><td>跨机 / Linux 形态</td><td><code>IMVS_GenerateFileToWindows</code></td><td class="bad">未实现</td></tr>
+<tr><td>3D 外部喂图</td><td><code>IMVS_PF_SetImageData3D</code></td><td class="bad">未实现</td></tr>
+<tr><td>导出算子缓冲</td><td><code>IMVS_GetDataForExportOperator</code></td><td class="bad">未实现</td></tr>
+<tr><td>工具模型 / 模板导入</td><td><code>IMVS_ImportModuleData</code></td><td class="bad">未实现</td></tr>
+</table>
+<h3>语义等价空操作（5 项，不计缺口，列出来是为了不再被当成缺口反复追问）</h3>
+<table><tr><th>入口</th><th>为什么是空操作而不是缺口</th></tr>
+<tr><td><code>IMVS_SetServerReadyEvent</code></td><td>同进程加载返回即就绪，没有独立服务端需要通知</td></tr>
+<tr><td><code>IMVS_NotifyLoadSolutionEnd</code></td><td>没有对端需要「客户端已加载完」通知</td></tr>
+<tr><td><code>IMVS_VersionUpgradeFlag</code></td><td>方案容器自带 SchemaVersion，没有版本升级标记对象</td></tr>
+<tr><td><code>IMVS_ReleaseUIParamData</code></td><td>界面参数存在模块对象上，没有跨模块临时缓存</td></tr>
+<tr><td><code>IMVS_CheckDataEncryptByDongle</code></td><td>无加密狗 = 数据未加密，已真实回填</td></tr>
+</table>
 <h2>一、原生 DLL 级对照</h2><table><tr><th>DLL</th><th>原厂函数数</th><th>本方承载</th><th>迁移方式</th><th>状态</th></tr>
-<tr><td><code>ModuleFrame.dll</code></td><td>11033</td><td>ModuleFrame（5 文件/736 行）+ Core 等价实现</td><td>仅 CModuleRstCache 11 方法 + CModuleRstDispatcher 12 方法按函数体迁移；模块基类、参数写入、保存/加载（01112/01108）、执行与状态、共享内存协议均为等价重写</td><td class="bad">严重不足</td></tr>
-<tr><td><code>PlatformManager.dll</code></td><td>6222</td><td>SevCorePlatformBackend（2165 行）+ 各 Manager</td><td>0 个函数体迁移；命令分发（02119 的 162 个 case）在本方以直接方法调用等价实现，未逐命令对照</td><td class="bad">严重不足</td></tr>
-<tr><td><code>iMVS-6000PlatformSDK.dll</code></td><td>30083（227 个导出入口）</td><td>PlatformSDKCS/NativeMethods + SevPlatformHost + backend</td><td>全部改为托管 seam</td><td class="warn">190 实现 / 18 空 / 19 未实现</td></tr>
+<tr><td><code>ModuleFrame.dll</code></td><td>11033</td><td>ModuleFrame（5 文件/755 行）+ Core 等价实现</td><td>仅 CModuleRstCache 11 方法 + CModuleRstDispatcher 12 方法按函数体迁移；模块基类、参数写入、保存/加载（01112/01108）、执行与状态、共享内存协议为等价重写</td><td class="bad">严重不足</td></tr>
+<tr><td><code>PlatformManager.dll</code></td><td>6222</td><td>SevCorePlatformBackend + 各 Manager</td><td>0 个函数体迁移；命令分发（02119 的 162 个 case）以直接方法调用等价实现，未逐命令对照</td><td class="bad">严重不足</td></tr>
+<tr><td><code>iMVS-6000PlatformSDK.dll</code></td><td>30083（227 个导出入口）</td><td>PlatformSDKCS/NativeMethods + SevPlatformHost + backend</td><td>全部改为托管 seam</td><td class="warn">188 实现 / 34 缺口 / 5 语义等价</td></tr>
 <tr><td><code>ImageSourceModule.dll</code></td><td>1049</td><td>tools/SunEyeVision.Tool.ImageSource</td><td>算法用 HALCON 对标，参数与执行走本方工具框架</td><td class="warn">部分</td></tr>
 <tr><td><code>SMQComm.dll</code></td><td>919</td><td>—</td><td>消息队列通信：单进程形态不需要（README 已列为本链路之外）</td><td class="ok">不迁移</td></tr>
 <tr><td><code>scommunication.dll</code></td><td>524</td><td>—</td><td>通信辅助：同上</td><td class="ok">不迁移</td></tr>
 <tr><td><code>ModuleProxy.dll</code></td><td>8157</td><td>—</td><td>远程模块代理：单进程形态不需要，README 已登记</td><td class="ok">不迁移</td></tr>
 </table>
-<p class="warn">判定依据：原函数体是否在仓库里被逐行对照后迁移；"等价重写"指行为自测通过但实现是另一方设计，遇到原厂隐含约定（如本次 SetValue 单入口）就会暴露偏差。</p>
+<p class="warn">判定依据：原函数体是否在仓库里被逐行对照后迁移；「等价重写」指行为自测通过但实现是另一方设计，遇到原厂隐含约定（如结果回灌的 SetValue 单入口）就会暴露偏差。</p>
 <h2>二、托管程序集分层对照（80 个原厂程序集按层归并）</h2><table><tr><th>层</th><th>原厂程序集</th><th>本方承载</th><th>迁移方式</th><th>状态</th></tr>
-<tr><td>平台核心对象图</td><td><code>VM.Core / VM.Core.Project</code></td><td>Core（SevSolution/SevModule/SevIO/…）</td><td>逐方法迁移（大量 1:1），个别链路夹带等价实现（结果回灌此前只补回调）</td><td class="warn">部分/待核对</td></tr>
+<tr><td>平台核心对象图</td><td><code>VM.Core / VM.Core.Project</code></td><td>Core（SevSolution/SevModule/SevIO/…）</td><td>逐方法迁移（大量 1:1），个别链路夹带等价实现</td><td class="warn">部分/待核对</td></tr>
 <tr><td>平台 SDK 托管层</td><td><code>VM.PlatformSDKCS / MVD 版本</code></td><td>PlatformSDKCS</td><td>入口全量在，底层由 backend 承担</td><td class="warn">部分/待核对</td></tr>
 <tr><td>显示解析</td><td><code>Apps.XmlParser</code></td><td>XmlParser</td><td>逐方法迁移（Object/Feature/Display）</td><td class="ok">逐行</td></tr>
 <tr><td>控件与画布</td><td><code>VMControls.WPF / VMControls.*</code></td><td>Controls.Wpf / BaseControls</td><td>逐文件迁移（去厂名）</td><td class="warn">部分/待核对</td></tr>
@@ -34,330 +105,316 @@ code{background:#f3f4f6;padding:1px 4px;border-radius:3px;font-size:12px}
 <tr><td>应用壳与启动</td><td><code>VMStartup / Apps.PcUI / Apps.PcUI.Full</code></td><td>host/SunEyeVision + HostShell</td><td>自建宿主</td><td class="warn">部分/待核对</td></tr>
 <tr><td>工具插件框架</td><td><code>MVDSDK.VM.* / MVDCore.Net / MVDImage.Net</code></td><td>Framework / VisionSdk / CvEngine</td><td>自建，算法层换 HALCON</td><td class="warn">部分/待核对</td></tr>
 <tr><td>网关/服务端形态</td><td><code>GateWay* / GateWayServer / GateWayCommonLib</code></td><td>—</td><td>单进程产品不需要服务端网关（待最终核对）</td><td class="warn">部分/待核对</td></tr>
-<tr><td>脚本编辑器</td><td><code>VM.CodeCompletion / GlobalScriptUI</code></td><td>CodeCompletion</td><td>部分</td><td class="warn">部分/待核对</td></tr>
-<tr><td>授权/密码/看门狗</td><td><code>VM.WatchDog / PasswordWindowUI / VM.User</code></td><td>WatchDog / User / Identity</td><td>部分</td><td class="warn">部分/待核对</td></tr>
+<tr><td>脚本编辑器</td><td><code>VM.CodeCompletion / GlobalScriptUI</code></td><td>CodeCompletion</td><td>部分；全局脚本宿主见缺口看板</td><td class="warn">部分/待核对</td></tr>
+<tr><td>授权/密码/看门狗</td><td><code>VM.WatchDog / PasswordWindowUI / VM.User</code></td><td>WatchDog / User / Identity</td><td>部分；加密狗见缺口看板</td><td class="warn">部分/待核对</td></tr>
 <tr><td>版本/撤销/工具库</td><td><code>UIVersionControlManager / VM.Util / VM.Utility</code></td><td>UIVersionControlManager / Util / Utility / UnRedo</td><td>部分</td><td class="warn">部分/待核对</td></tr>
 </table>
-<h2>三、SDK 入口全表（227 项，按能力域分组）</h2>
-<table><tr><th>能力域</th><th>实现</th><th>空实现</th><th>未实现</th><th>小计</th></tr>
-<tr><td>句柄与平台信息</td><td>12</td><td>1</td><td>0</td><td>13</td></tr>
-<tr><td>方案生命周期</td><td>10</td><td>1</td><td>0</td><td>11</td></tr>
-<tr><td>流程管理</td><td>20</td><td>0</td><td>0</td><td>20</td></tr>
-<tr><td>模块管理</td><td>50</td><td>0</td><td>1</td><td>51</td></tr>
-<tr><td>模块参数</td><td>33</td><td>1</td><td>2</td><td>36</td></tr>
-<tr><td>模块连接与端口</td><td>1</td><td>0</td><td>0</td><td>1</td></tr>
-<tr><td>执行控制</td><td>13</td><td>0</td><td>3</td><td>16</td></tr>
-<tr><td>状态与上报</td><td>11</td><td>0</td><td>1</td><td>12</td></tr>
-<tr><td>图像与共享内存</td><td>6</td><td>0</td><td>1</td><td>7</td></tr>
-<tr><td>全局变量与脚本</td><td>0</td><td>1</td><td>1</td><td>2</td></tr>
-<tr><td>授权与安全</td><td>3</td><td>0</td><td>7</td><td>10</td></tr>
-<tr><td>文件与传输</td><td>2</td><td>13</td><td>1</td><td>16</td></tr>
-<tr><td>导入导出</td><td>1</td><td>0</td><td>1</td><td>2</td></tr>
-<tr><td>其它</td><td>28</td><td>1</td><td>1</td><td>30</td></tr>
-<tr><td><b>合计</b></td><td>190</td><td>18</td><td>19</td><td>227</td></tr></table>
-<h3>句柄与平台信息（13）</h3><table><tr><th>入口</th><th>状态</th><th>说明 / 本方落点</th><th>优先级</th></tr>
-<tr><td><code>IMVS_VersionUpgradeFlag</code></td><td style="color:#b45309;font-weight:600">空实现</td><td>语义等价空操作：方案容器自带 SchemaVersion，无版本升级标记对象</td><td>—</td></tr>
-<tr><td><code>IMVS_CreateHandle</code></td><td style="color:#1b7f3b;font-weight:600">实现</td><td></td><td></td></tr>
-<tr><td><code>IMVS_DestroyHandle</code></td><td style="color:#1b7f3b;font-weight:600">实现</td><td></td><td></td></tr>
-<tr><td><code>IMVS_GetAlgorithmVersion</code></td><td style="color:#1b7f3b;font-weight:600">实现</td><td></td><td></td></tr>
-<tr><td><code>IMVS_GetBuildVersion</code></td><td style="color:#1b7f3b;font-weight:600">实现</td><td></td><td></td></tr>
-<tr><td><code>IMVS_GetCustomOutputSubscribeInfo</code></td><td style="color:#1b7f3b;font-weight:600">实现</td><td></td><td></td></tr>
-<tr><td><code>IMVS_GetLastError</code></td><td style="color:#1b7f3b;font-weight:600">实现</td><td></td><td></td></tr>
-<tr><td><code>IMVS_GetPlatformDetailedInfo</code></td><td style="color:#1b7f3b;font-weight:600">实现</td><td></td><td></td></tr>
-<tr><td><code>IMVS_GetProcessorInfo</code></td><td style="color:#1b7f3b;font-weight:600">实现</td><td></td><td></td></tr>
-<tr><td><code>IMVS_GetThirdSoftwareInfo</code></td><td style="color:#1b7f3b;font-weight:600">实现</td><td></td><td></td></tr>
-<tr><td><code>IMVS_PF_CreateHandle</code></td><td style="color:#1b7f3b;font-weight:600">实现</td><td></td><td></td></tr>
-<tr><td><code>IMVS_PF_DestroyHandle</code></td><td style="color:#1b7f3b;font-weight:600">实现</td><td></td><td></td></tr>
-<tr><td><code>IMVS_SetCustomOutputSubscribeInfo</code></td><td style="color:#1b7f3b;font-weight:600">实现</td><td></td><td></td></tr>
+<h2>三、SDK 入口按能力域汇总（227 项）</h2>
+<table><tr><th>能力域</th><th>实现</th><th>缺口</th><th>小计</th></tr>
+<tr><td>句柄与平台信息</td><td>12</td><td>0</td><td>13</td></tr>
+<tr><td>方案生命周期</td><td>10</td><td>0</td><td>11</td></tr>
+<tr><td>流程管理</td><td>20</td><td>0</td><td>20</td></tr>
+<tr><td>模块管理</td><td>50</td><td>1</td><td>51</td></tr>
+<tr><td>模块参数</td><td>33</td><td>2</td><td>36</td></tr>
+<tr><td>模块连接与端口</td><td>1</td><td>0</td><td>1</td></tr>
+<tr><td>执行控制</td><td>13</td><td>3</td><td>16</td></tr>
+<tr><td>状态与上报</td><td>11</td><td>1</td><td>12</td></tr>
+<tr><td>图像与共享内存</td><td>6</td><td>1</td><td>7</td></tr>
+<tr><td>全局变量与脚本</td><td>0</td><td>2</td><td>2</td></tr>
+<tr><td>授权与安全</td><td>2</td><td>7</td><td>10</td></tr>
+<tr><td>文件与传输</td><td>1</td><td>15</td><td>16</td></tr>
+<tr><td>导入导出</td><td>1</td><td>1</td><td>2</td></tr>
+<tr><td>其它</td><td>28</td><td>1</td><td>30</td></tr>
+<tr><td><b>合计</b></td><td><b>188</b></td><td><b>34</b></td><td><b>227</b></td></tr></table>
+<h2>四、SDK 入口全表（227 项，按能力域分组）</h2>
+<h3>句柄与平台信息（13）</h3><table><tr><th>入口</th><th>状态</th><th>说明 / 本方落点</th></tr>
+<tr><td><code>IMVS_VersionUpgradeFlag</code></td><td class="warn">非缺口</td><td>方案容器自带 SchemaVersion，没有版本升级标记对象</td></tr>
+<tr><td><code>IMVS_CreateHandle</code></td><td class="ok">实现</td><td>实现（转出到 backend / 本地回填）</td></tr>
+<tr><td><code>IMVS_DestroyHandle</code></td><td class="ok">实现</td><td>实现（转出到 backend / 本地回填）</td></tr>
+<tr><td><code>IMVS_GetAlgorithmVersion</code></td><td class="ok">实现</td><td>实现（转出到 backend / 本地回填）</td></tr>
+<tr><td><code>IMVS_GetBuildVersion</code></td><td class="ok">实现</td><td>实现（转出到 backend / 本地回填）</td></tr>
+<tr><td><code>IMVS_GetCustomOutputSubscribeInfo</code></td><td class="ok">实现</td><td>实现（转出到 backend / 本地回填）</td></tr>
+<tr><td><code>IMVS_GetLastError</code></td><td class="ok">实现</td><td>实现（转出到 backend / 本地回填）</td></tr>
+<tr><td><code>IMVS_GetPlatformDetailedInfo</code></td><td class="ok">实现</td><td>实现（转出到 backend / 本地回填）</td></tr>
+<tr><td><code>IMVS_GetProcessorInfo</code></td><td class="ok">实现</td><td>实现（转出到 backend / 本地回填）</td></tr>
+<tr><td><code>IMVS_GetThirdSoftwareInfo</code></td><td class="ok">实现</td><td>实现（转出到 backend / 本地回填）</td></tr>
+<tr><td><code>IMVS_PF_CreateHandle</code></td><td class="ok">实现</td><td>实现（转出到 backend / 本地回填）</td></tr>
+<tr><td><code>IMVS_PF_DestroyHandle</code></td><td class="ok">实现</td><td>实现（转出到 backend / 本地回填）</td></tr>
+<tr><td><code>IMVS_SetCustomOutputSubscribeInfo</code></td><td class="ok">实现</td><td>实现（转出到 backend / 本地回填）</td></tr>
 </table>
-<h3>方案生命周期（11）</h3><table><tr><th>入口</th><th>状态</th><th>说明 / 本方落点</th><th>优先级</th></tr>
-<tr><td><code>IMVS_NotifyLoadSolutionEnd</code></td><td style="color:#b45309;font-weight:600">空实现</td><td>语义等价空操作：无对端需要「客户端已加载完」通知</td><td>—</td></tr>
-<tr><td><code>IMVS_CheckSolution</code></td><td style="color:#1b7f3b;font-weight:600">实现</td><td></td><td></td></tr>
-<tr><td><code>IMVS_CloseSolution</code></td><td style="color:#1b7f3b;font-weight:600">实现</td><td></td><td></td></tr>
-<tr><td><code>IMVS_GetAutoLoadSolution</code></td><td style="color:#1b7f3b;font-weight:600">实现</td><td></td><td></td></tr>
-<tr><td><code>IMVS_GetSolutionPath</code></td><td style="color:#1b7f3b;font-weight:600">实现</td><td></td><td></td></tr>
-<tr><td><code>IMVS_GetSolutionVersion</code></td><td style="color:#1b7f3b;font-weight:600">实现</td><td></td><td></td></tr>
-<tr><td><code>IMVS_LightSaveSolution</code></td><td style="color:#1b7f3b;font-weight:600">实现</td><td></td><td></td></tr>
-<tr><td><code>IMVS_LightSaveSolutionEx</code></td><td style="color:#1b7f3b;font-weight:600">实现</td><td></td><td></td></tr>
-<tr><td><code>IMVS_LoadSolution</code></td><td style="color:#1b7f3b;font-weight:600">实现</td><td></td><td></td></tr>
-<tr><td><code>IMVS_SaveSolution</code></td><td style="color:#1b7f3b;font-weight:600">实现</td><td></td><td></td></tr>
-<tr><td><code>IMVS_SetAutoLoadSolution</code></td><td style="color:#1b7f3b;font-weight:600">实现</td><td></td><td></td></tr>
+<h3>方案生命周期（11）</h3><table><tr><th>入口</th><th>状态</th><th>说明 / 本方落点</th></tr>
+<tr><td><code>IMVS_NotifyLoadSolutionEnd</code></td><td class="warn">非缺口</td><td>没有对端需要「客户端已加载完」通知</td></tr>
+<tr><td><code>IMVS_CheckSolution</code></td><td class="ok">实现</td><td>实现（转出到 backend / 本地回填）</td></tr>
+<tr><td><code>IMVS_CloseSolution</code></td><td class="ok">实现</td><td>实现（转出到 backend / 本地回填）</td></tr>
+<tr><td><code>IMVS_GetAutoLoadSolution</code></td><td class="ok">实现</td><td>实现（转出到 backend / 本地回填）</td></tr>
+<tr><td><code>IMVS_GetSolutionPath</code></td><td class="ok">实现</td><td>实现（转出到 backend / 本地回填）</td></tr>
+<tr><td><code>IMVS_GetSolutionVersion</code></td><td class="ok">实现</td><td>实现（转出到 backend / 本地回填）</td></tr>
+<tr><td><code>IMVS_LightSaveSolution</code></td><td class="ok">实现</td><td>实现（转出到 backend / 本地回填）</td></tr>
+<tr><td><code>IMVS_LightSaveSolutionEx</code></td><td class="ok">实现</td><td>实现（转出到 backend / 本地回填）</td></tr>
+<tr><td><code>IMVS_LoadSolution</code></td><td class="ok">实现</td><td>实现（转出到 backend / 本地回填）</td></tr>
+<tr><td><code>IMVS_SaveSolution</code></td><td class="ok">实现</td><td>实现（转出到 backend / 本地回填）</td></tr>
+<tr><td><code>IMVS_SetAutoLoadSolution</code></td><td class="ok">实现</td><td>实现（转出到 backend / 本地回填）</td></tr>
 </table>
-<h3>流程管理（20）</h3><table><tr><th>入口</th><th>状态</th><th>说明 / 本方落点</th><th>优先级</th></tr>
-<tr><td><code>IMVS_AddOneProcess</code></td><td style="color:#1b7f3b;font-weight:600">实现</td><td></td><td></td></tr>
-<tr><td><code>IMVS_DeleteOneProcess</code></td><td style="color:#1b7f3b;font-weight:600">实现</td><td></td><td></td></tr>
-<tr><td><code>IMVS_ExportProcess</code></td><td style="color:#1b7f3b;font-weight:600">实现</td><td></td><td></td></tr>
-<tr><td><code>IMVS_GetAllExecutableProcedure</code></td><td style="color:#1b7f3b;font-weight:600">实现</td><td></td><td></td></tr>
-<tr><td><code>IMVS_GetAllProcedureShieldState</code></td><td style="color:#1b7f3b;font-weight:600">实现</td><td></td><td></td></tr>
-<tr><td><code>IMVS_GetAllProcessList</code></td><td style="color:#1b7f3b;font-weight:600">实现</td><td></td><td></td></tr>
-<tr><td><code>IMVS_GetModuleListInProcess</code></td><td style="color:#1b7f3b;font-weight:600">实现</td><td></td><td></td></tr>
-<tr><td><code>IMVS_GetProcedureReentrant</code></td><td style="color:#1b7f3b;font-weight:600">实现</td><td></td><td></td></tr>
-<tr><td><code>IMVS_GetProcedureRunPolicy</code></td><td style="color:#1b7f3b;font-weight:600">实现</td><td></td><td></td></tr>
-<tr><td><code>IMVS_GetProcedureShieldGlobalCtrl</code></td><td style="color:#1b7f3b;font-weight:600">实现</td><td></td><td></td></tr>
-<tr><td><code>IMVS_GetProcedureWaitTime</code></td><td style="color:#1b7f3b;font-weight:600">实现</td><td></td><td></td></tr>
-<tr><td><code>IMVS_ImportProcess</code></td><td style="color:#1b7f3b;font-weight:600">实现</td><td></td><td></td></tr>
-<tr><td><code>IMVS_PF_ImportProcess</code></td><td style="color:#1b7f3b;font-weight:600">实现</td><td></td><td></td></tr>
-<tr><td><code>IMVS_SetProcedureIO</code></td><td style="color:#1b7f3b;font-weight:600">实现</td><td></td><td></td></tr>
-<tr><td><code>IMVS_SetProcedureReentrant</code></td><td style="color:#1b7f3b;font-weight:600">实现</td><td></td><td></td></tr>
-<tr><td><code>IMVS_SetProcedureRunPolicy</code></td><td style="color:#1b7f3b;font-weight:600">实现</td><td></td><td></td></tr>
-<tr><td><code>IMVS_SetProcedureWaitTime</code></td><td style="color:#1b7f3b;font-weight:600">实现</td><td></td><td></td></tr>
-<tr><td><code>IMVS_ShieldProcess</code></td><td style="color:#1b7f3b;font-weight:600">实现</td><td></td><td></td></tr>
-<tr><td><code>IMVS_SyncExportProcess</code></td><td style="color:#1b7f3b;font-weight:600">实现</td><td></td><td></td></tr>
-<tr><td><code>IMVS_SyncImportProcess</code></td><td style="color:#1b7f3b;font-weight:600">实现</td><td></td><td></td></tr>
+<h3>流程管理（20）</h3><table><tr><th>入口</th><th>状态</th><th>说明 / 本方落点</th></tr>
+<tr><td><code>IMVS_AddOneProcess</code></td><td class="ok">实现</td><td>实现（转出到 backend / 本地回填）</td></tr>
+<tr><td><code>IMVS_DeleteOneProcess</code></td><td class="ok">实现</td><td>实现（转出到 backend / 本地回填）</td></tr>
+<tr><td><code>IMVS_ExportProcess</code></td><td class="ok">实现</td><td>实现（转出到 backend / 本地回填）</td></tr>
+<tr><td><code>IMVS_GetAllExecutableProcedure</code></td><td class="ok">实现</td><td>实现（转出到 backend / 本地回填）</td></tr>
+<tr><td><code>IMVS_GetAllProcedureShieldState</code></td><td class="ok">实现</td><td>实现（转出到 backend / 本地回填）</td></tr>
+<tr><td><code>IMVS_GetAllProcessList</code></td><td class="ok">实现</td><td>实现（转出到 backend / 本地回填）</td></tr>
+<tr><td><code>IMVS_GetModuleListInProcess</code></td><td class="ok">实现</td><td>实现（转出到 backend / 本地回填）</td></tr>
+<tr><td><code>IMVS_GetProcedureReentrant</code></td><td class="ok">实现</td><td>实现（转出到 backend / 本地回填）</td></tr>
+<tr><td><code>IMVS_GetProcedureRunPolicy</code></td><td class="ok">实现</td><td>实现（转出到 backend / 本地回填）</td></tr>
+<tr><td><code>IMVS_GetProcedureShieldGlobalCtrl</code></td><td class="ok">实现</td><td>实现（转出到 backend / 本地回填）</td></tr>
+<tr><td><code>IMVS_GetProcedureWaitTime</code></td><td class="ok">实现</td><td>实现（转出到 backend / 本地回填）</td></tr>
+<tr><td><code>IMVS_ImportProcess</code></td><td class="ok">实现</td><td>实现（转出到 backend / 本地回填）</td></tr>
+<tr><td><code>IMVS_PF_ImportProcess</code></td><td class="ok">实现</td><td>实现（转出到 backend / 本地回填）</td></tr>
+<tr><td><code>IMVS_SetProcedureIO</code></td><td class="ok">实现</td><td>实现（转出到 backend / 本地回填）</td></tr>
+<tr><td><code>IMVS_SetProcedureReentrant</code></td><td class="ok">实现</td><td>实现（转出到 backend / 本地回填）</td></tr>
+<tr><td><code>IMVS_SetProcedureRunPolicy</code></td><td class="ok">实现</td><td>实现（转出到 backend / 本地回填）</td></tr>
+<tr><td><code>IMVS_SetProcedureWaitTime</code></td><td class="ok">实现</td><td>实现（转出到 backend / 本地回填）</td></tr>
+<tr><td><code>IMVS_ShieldProcess</code></td><td class="ok">实现</td><td>实现（转出到 backend / 本地回填）</td></tr>
+<tr><td><code>IMVS_SyncExportProcess</code></td><td class="ok">实现</td><td>实现（转出到 backend / 本地回填）</td></tr>
+<tr><td><code>IMVS_SyncImportProcess</code></td><td class="ok">实现</td><td>实现（转出到 backend / 本地回填）</td></tr>
 </table>
-<h3>模块管理（51）</h3><table><tr><th>入口</th><th>状态</th><th>说明 / 本方落点</th><th>优先级</th></tr>
-<tr><td><code>IMVS_ImportModuleData</code></td><td style="color:#b91c1c;font-weight:600">未实现</td><td>未实现：工具模型/模板导入，需工具实现 ImportModel（工具层）</td><td>P1</td></tr>
-<tr><td><code>IMVS_AddContainerRelateModule</code></td><td style="color:#1b7f3b;font-weight:600">实现</td><td></td><td></td></tr>
-<tr><td><code>IMVS_AddGroupSonModule</code></td><td style="color:#1b7f3b;font-weight:600">实现</td><td></td><td></td></tr>
-<tr><td><code>IMVS_AddOneModule</code></td><td style="color:#1b7f3b;font-weight:600">实现</td><td></td><td></td></tr>
-<tr><td><code>IMVS_AddOneModuleWithProcId</code></td><td style="color:#1b7f3b;font-weight:600">实现</td><td></td><td></td></tr>
-<tr><td><code>IMVS_ClearModuleHistoryResult</code></td><td style="color:#1b7f3b;font-weight:600">实现</td><td></td><td></td></tr>
-<tr><td><code>IMVS_CloseOneModule</code></td><td style="color:#1b7f3b;font-weight:600">实现</td><td></td><td></td></tr>
-<tr><td><code>IMVS_ConnectOneModule</code></td><td style="color:#1b7f3b;font-weight:600">实现</td><td></td><td></td></tr>
-<tr><td><code>IMVS_CopyModuleAlgParam</code></td><td style="color:#1b7f3b;font-weight:600">实现</td><td></td><td></td></tr>
-<tr><td><code>IMVS_CopyModuleParam</code></td><td style="color:#1b7f3b;font-weight:600">实现</td><td></td><td></td></tr>
-<tr><td><code>IMVS_DelModuleParamBinding</code></td><td style="color:#1b7f3b;font-weight:600">实现</td><td></td><td></td></tr>
-<tr><td><code>IMVS_DeleteGroupModule</code></td><td style="color:#1b7f3b;font-weight:600">实现</td><td></td><td></td></tr>
-<tr><td><code>IMVS_DisConnectOneModule</code></td><td style="color:#1b7f3b;font-weight:600">实现</td><td></td><td></td></tr>
-<tr><td><code>IMVS_EnableModule</code></td><td style="color:#1b7f3b;font-weight:600">实现</td><td></td><td></td></tr>
-<tr><td><code>IMVS_ExportGroupModule</code></td><td style="color:#1b7f3b;font-weight:600">实现</td><td></td><td></td></tr>
-<tr><td><code>IMVS_ExportMultiModuleData</code></td><td style="color:#1b7f3b;font-weight:600">实现</td><td></td><td></td></tr>
-<tr><td><code>IMVS_GetAllGlobalModule</code></td><td style="color:#1b7f3b;font-weight:600">实现</td><td></td><td></td></tr>
-<tr><td><code>IMVS_GetAllModuleList</code></td><td style="color:#1b7f3b;font-weight:600">实现</td><td></td><td></td></tr>
-<tr><td><code>IMVS_GetContainerRelateModuleInfo</code></td><td style="color:#1b7f3b;font-weight:600">实现</td><td></td><td></td></tr>
-<tr><td><code>IMVS_GetFirstLayerModuleConnect</code></td><td style="color:#1b7f3b;font-weight:600">实现</td><td></td><td></td></tr>
-<tr><td><code>IMVS_GetFirstLayerModuleSubscribe</code></td><td style="color:#1b7f3b;font-weight:600">实现</td><td></td><td></td></tr>
-<tr><td><code>IMVS_GetFirstLayerModuleTree</code></td><td style="color:#1b7f3b;font-weight:600">实现</td><td></td><td></td></tr>
-<tr><td><code>IMVS_GetModuleExportData</code></td><td style="color:#1b7f3b;font-weight:600">实现</td><td></td><td></td></tr>
-<tr><td><code>IMVS_GetModuleListByType</code></td><td style="color:#1b7f3b;font-weight:600">实现</td><td></td><td></td></tr>
-<tr><td><code>IMVS_GetModuleParamBindingList</code></td><td style="color:#1b7f3b;font-weight:600">实现</td><td></td><td></td></tr>
-<tr><td><code>IMVS_GetModuleState</code></td><td style="color:#1b7f3b;font-weight:600">实现</td><td></td><td></td></tr>
-<tr><td><code>IMVS_GetMultiModuleConnect</code></td><td style="color:#1b7f3b;font-weight:600">实现</td><td></td><td></td></tr>
-<tr><td><code>IMVS_GetMultiModuleSubscribe</code></td><td style="color:#1b7f3b;font-weight:600">实现</td><td></td><td></td></tr>
-<tr><td><code>IMVS_ImportGroupModule</code></td><td style="color:#1b7f3b;font-weight:600">实现</td><td></td><td></td></tr>
-<tr><td><code>IMVS_ImportModuleDataEx</code></td><td style="color:#1b7f3b;font-weight:600">实现</td><td></td><td></td></tr>
-<tr><td><code>IMVS_KeepModuleLastResult</code></td><td style="color:#1b7f3b;font-weight:600">实现</td><td></td><td></td></tr>
-<tr><td><code>IMVS_MakeModulesPrepared</code></td><td style="color:#1b7f3b;font-weight:600">实现</td><td></td><td></td></tr>
-<tr><td><code>IMVS_MakeModulesPreparedBySelfRun</code></td><td style="color:#1b7f3b;font-weight:600">实现</td><td></td><td></td></tr>
-<tr><td><code>IMVS_ModifyModuleSubInputName</code></td><td style="color:#1b7f3b;font-weight:600">实现</td><td></td><td></td></tr>
-<tr><td><code>IMVS_PF_GetModuleIDByFullName</code></td><td style="color:#1b7f3b;font-weight:600">实现</td><td></td><td></td></tr>
-<tr><td><code>IMVS_PF_GetModuleResultBuffer</code></td><td style="color:#1b7f3b;font-weight:600">实现</td><td></td><td></td></tr>
-<tr><td><code>IMVS_PF_SetModuleResultBuffer</code></td><td style="color:#1b7f3b;font-weight:600">实现</td><td></td><td></td></tr>
-<tr><td><code>IMVS_QueryModuleHistoryResult</code></td><td style="color:#1b7f3b;font-weight:600">实现</td><td></td><td></td></tr>
-<tr><td><code>IMVS_QueryModuleRunningState</code></td><td style="color:#1b7f3b;font-weight:600">实现</td><td></td><td></td></tr>
-<tr><td><code>IMVS_RemoveGroupSonModule</code></td><td style="color:#1b7f3b;font-weight:600">实现</td><td></td><td></td></tr>
-<tr><td><code>IMVS_SelfExecuteOneModule</code></td><td style="color:#1b7f3b;font-weight:600">实现</td><td></td><td></td></tr>
-<tr><td><code>IMVS_SetAllReportModuleResult</code></td><td style="color:#1b7f3b;font-weight:600">实现</td><td></td><td></td></tr>
-<tr><td><code>IMVS_SetMaxModuleNum</code></td><td style="color:#1b7f3b;font-weight:600">实现</td><td></td><td></td></tr>
-<tr><td><code>IMVS_SetModuleParamBinding</code></td><td style="color:#1b7f3b;font-weight:600">实现</td><td></td><td></td></tr>
-<tr><td><code>IMVS_SetNoneReportModuleResult</code></td><td style="color:#1b7f3b;font-weight:600">实现</td><td></td><td></td></tr>
-<tr><td><code>IMVS_SetReportModuleResult</code></td><td style="color:#1b7f3b;font-weight:600">实现</td><td></td><td></td></tr>
-<tr><td><code>IMVS_SetReportModuleResult_V2</code></td><td style="color:#1b7f3b;font-weight:600">实现</td><td></td><td></td></tr>
-<tr><td><code>IMVS_ShieldModuleCbResult</code></td><td style="color:#1b7f3b;font-weight:600">实现</td><td></td><td></td></tr>
-<tr><td><code>IMVS_SyncExportGroupModule</code></td><td style="color:#1b7f3b;font-weight:600">实现</td><td></td><td></td></tr>
-<tr><td><code>IMVS_SyncImportGroupModule</code></td><td style="color:#1b7f3b;font-weight:600">实现</td><td></td><td></td></tr>
-<tr><td><code>IMVS_SyncSelfExecuteOneModule</code></td><td style="color:#1b7f3b;font-weight:600">实现</td><td></td><td></td></tr>
+<h3>模块管理（51）</h3><table><tr><th>入口</th><th>状态</th><th>说明 / 本方落点</th></tr>
+<tr><td><code>IMVS_ImportModuleData</code></td><td class="bad">缺口</td><td>未实现</td></tr>
+<tr><td><code>IMVS_AddContainerRelateModule</code></td><td class="ok">实现</td><td>实现（转出到 backend / 本地回填）</td></tr>
+<tr><td><code>IMVS_AddGroupSonModule</code></td><td class="ok">实现</td><td>实现（转出到 backend / 本地回填）</td></tr>
+<tr><td><code>IMVS_AddOneModule</code></td><td class="ok">实现</td><td>实现（转出到 backend / 本地回填）</td></tr>
+<tr><td><code>IMVS_AddOneModuleWithProcId</code></td><td class="ok">实现</td><td>实现（转出到 backend / 本地回填）</td></tr>
+<tr><td><code>IMVS_ClearModuleHistoryResult</code></td><td class="ok">实现</td><td>实现（转出到 backend / 本地回填）</td></tr>
+<tr><td><code>IMVS_CloseOneModule</code></td><td class="ok">实现</td><td>实现（转出到 backend / 本地回填）</td></tr>
+<tr><td><code>IMVS_ConnectOneModule</code></td><td class="ok">实现</td><td>实现（转出到 backend / 本地回填）</td></tr>
+<tr><td><code>IMVS_CopyModuleAlgParam</code></td><td class="ok">实现</td><td>实现（转出到 backend / 本地回填）</td></tr>
+<tr><td><code>IMVS_CopyModuleParam</code></td><td class="ok">实现</td><td>实现（转出到 backend / 本地回填）</td></tr>
+<tr><td><code>IMVS_DelModuleParamBinding</code></td><td class="ok">实现</td><td>实现（转出到 backend / 本地回填）</td></tr>
+<tr><td><code>IMVS_DeleteGroupModule</code></td><td class="ok">实现</td><td>实现（转出到 backend / 本地回填）</td></tr>
+<tr><td><code>IMVS_DisConnectOneModule</code></td><td class="ok">实现</td><td>实现（转出到 backend / 本地回填）</td></tr>
+<tr><td><code>IMVS_EnableModule</code></td><td class="ok">实现</td><td>实现（转出到 backend / 本地回填）</td></tr>
+<tr><td><code>IMVS_ExportGroupModule</code></td><td class="ok">实现</td><td>实现（转出到 backend / 本地回填）</td></tr>
+<tr><td><code>IMVS_ExportMultiModuleData</code></td><td class="ok">实现</td><td>实现（转出到 backend / 本地回填）</td></tr>
+<tr><td><code>IMVS_GetAllGlobalModule</code></td><td class="ok">实现</td><td>实现（转出到 backend / 本地回填）</td></tr>
+<tr><td><code>IMVS_GetAllModuleList</code></td><td class="ok">实现</td><td>实现（转出到 backend / 本地回填）</td></tr>
+<tr><td><code>IMVS_GetContainerRelateModuleInfo</code></td><td class="ok">实现</td><td>实现（转出到 backend / 本地回填）</td></tr>
+<tr><td><code>IMVS_GetFirstLayerModuleConnect</code></td><td class="ok">实现</td><td>实现（转出到 backend / 本地回填）</td></tr>
+<tr><td><code>IMVS_GetFirstLayerModuleSubscribe</code></td><td class="ok">实现</td><td>实现（转出到 backend / 本地回填）</td></tr>
+<tr><td><code>IMVS_GetFirstLayerModuleTree</code></td><td class="ok">实现</td><td>实现（转出到 backend / 本地回填）</td></tr>
+<tr><td><code>IMVS_GetModuleExportData</code></td><td class="ok">实现</td><td>实现（转出到 backend / 本地回填）</td></tr>
+<tr><td><code>IMVS_GetModuleListByType</code></td><td class="ok">实现</td><td>实现（转出到 backend / 本地回填）</td></tr>
+<tr><td><code>IMVS_GetModuleParamBindingList</code></td><td class="ok">实现</td><td>实现（转出到 backend / 本地回填）</td></tr>
+<tr><td><code>IMVS_GetModuleState</code></td><td class="ok">实现</td><td>实现（转出到 backend / 本地回填）</td></tr>
+<tr><td><code>IMVS_GetMultiModuleConnect</code></td><td class="ok">实现</td><td>实现（转出到 backend / 本地回填）</td></tr>
+<tr><td><code>IMVS_GetMultiModuleSubscribe</code></td><td class="ok">实现</td><td>实现（转出到 backend / 本地回填）</td></tr>
+<tr><td><code>IMVS_ImportGroupModule</code></td><td class="ok">实现</td><td>实现（转出到 backend / 本地回填）</td></tr>
+<tr><td><code>IMVS_ImportModuleDataEx</code></td><td class="ok">实现</td><td>实现（转出到 backend / 本地回填）</td></tr>
+<tr><td><code>IMVS_KeepModuleLastResult</code></td><td class="ok">实现</td><td>实现（转出到 backend / 本地回填）</td></tr>
+<tr><td><code>IMVS_MakeModulesPrepared</code></td><td class="ok">实现</td><td>实现（转出到 backend / 本地回填）</td></tr>
+<tr><td><code>IMVS_MakeModulesPreparedBySelfRun</code></td><td class="ok">实现</td><td>实现（转出到 backend / 本地回填）</td></tr>
+<tr><td><code>IMVS_ModifyModuleSubInputName</code></td><td class="ok">实现</td><td>实现（转出到 backend / 本地回填）</td></tr>
+<tr><td><code>IMVS_PF_GetModuleIDByFullName</code></td><td class="ok">实现</td><td>实现（转出到 backend / 本地回填）</td></tr>
+<tr><td><code>IMVS_PF_GetModuleResultBuffer</code></td><td class="ok">实现</td><td>实现（转出到 backend / 本地回填）</td></tr>
+<tr><td><code>IMVS_PF_SetModuleResultBuffer</code></td><td class="ok">实现</td><td>实现（转出到 backend / 本地回填）</td></tr>
+<tr><td><code>IMVS_QueryModuleHistoryResult</code></td><td class="ok">实现</td><td>实现（转出到 backend / 本地回填）</td></tr>
+<tr><td><code>IMVS_QueryModuleRunningState</code></td><td class="ok">实现</td><td>实现（转出到 backend / 本地回填）</td></tr>
+<tr><td><code>IMVS_RemoveGroupSonModule</code></td><td class="ok">实现</td><td>实现（转出到 backend / 本地回填）</td></tr>
+<tr><td><code>IMVS_SelfExecuteOneModule</code></td><td class="ok">实现</td><td>实现（转出到 backend / 本地回填）</td></tr>
+<tr><td><code>IMVS_SetAllReportModuleResult</code></td><td class="ok">实现</td><td>实现（转出到 backend / 本地回填）</td></tr>
+<tr><td><code>IMVS_SetMaxModuleNum</code></td><td class="ok">实现</td><td>实现（转出到 backend / 本地回填）</td></tr>
+<tr><td><code>IMVS_SetModuleParamBinding</code></td><td class="ok">实现</td><td>实现（转出到 backend / 本地回填）</td></tr>
+<tr><td><code>IMVS_SetNoneReportModuleResult</code></td><td class="ok">实现</td><td>实现（转出到 backend / 本地回填）</td></tr>
+<tr><td><code>IMVS_SetReportModuleResult</code></td><td class="ok">实现</td><td>实现（转出到 backend / 本地回填）</td></tr>
+<tr><td><code>IMVS_SetReportModuleResult_V2</code></td><td class="ok">实现</td><td>实现（转出到 backend / 本地回填）</td></tr>
+<tr><td><code>IMVS_ShieldModuleCbResult</code></td><td class="ok">实现</td><td>实现（转出到 backend / 本地回填）</td></tr>
+<tr><td><code>IMVS_SyncExportGroupModule</code></td><td class="ok">实现</td><td>实现（转出到 backend / 本地回填）</td></tr>
+<tr><td><code>IMVS_SyncImportGroupModule</code></td><td class="ok">实现</td><td>实现（转出到 backend / 本地回填）</td></tr>
+<tr><td><code>IMVS_SyncSelfExecuteOneModule</code></td><td class="ok">实现</td><td>实现（转出到 backend / 本地回填）</td></tr>
 </table>
-<h3>模块参数（36）</h3><table><tr><th>入口</th><th>状态</th><th>说明 / 本方落点</th><th>优先级</th></tr>
-<tr><td><code>IMVS_GetParamValue4GlobalScript</code></td><td style="color:#b91c1c;font-weight:600">未实现</td><td></td><td></td></tr>
-<tr><td><code>IMVS_SetParamValue4GlobalScript</code></td><td style="color:#b91c1c;font-weight:600">未实现</td><td></td><td></td></tr>
-<tr><td><code>IMVS_ReleaseUIParamData</code></td><td style="color:#b45309;font-weight:600">空实现</td><td>语义等价空操作：界面参数存在模块对象上，无跨模块临时缓存</td><td>—</td></tr>
-<tr><td><code>IMVS_AddDynamicParam</code></td><td style="color:#1b7f3b;font-weight:600">实现</td><td></td><td></td></tr>
-<tr><td><code>IMVS_AddDynamicParamRelation</code></td><td style="color:#1b7f3b;font-weight:600">实现</td><td></td><td></td></tr>
-<tr><td><code>IMVS_BindGlobalVarParam</code></td><td style="color:#1b7f3b;font-weight:600">实现</td><td></td><td></td></tr>
-<tr><td><code>IMVS_CheckUIParamExist</code></td><td style="color:#1b7f3b;font-weight:600">实现</td><td></td><td></td></tr>
-<tr><td><code>IMVS_DeleteAllUIParamValue</code></td><td style="color:#1b7f3b;font-weight:600">实现</td><td></td><td></td></tr>
-<tr><td><code>IMVS_DeleteDynamicParam</code></td><td style="color:#1b7f3b;font-weight:600">实现</td><td></td><td></td></tr>
-<tr><td><code>IMVS_DeleteDynamicParamRelation</code></td><td style="color:#1b7f3b;font-weight:600">实现</td><td></td><td></td></tr>
-<tr><td><code>IMVS_DeleteDynamicRelateUIParamValue</code></td><td style="color:#1b7f3b;font-weight:600">实现</td><td></td><td></td></tr>
-<tr><td><code>IMVS_DeleteIOBeSubscribedByParams</code></td><td style="color:#1b7f3b;font-weight:600">实现</td><td></td><td></td></tr>
-<tr><td><code>IMVS_DeleteUIParamValue</code></td><td style="color:#1b7f3b;font-weight:600">实现</td><td></td><td></td></tr>
-<tr><td><code>IMVS_FuzzyQueryUIParamValue</code></td><td style="color:#1b7f3b;font-weight:600">实现</td><td></td><td></td></tr>
-<tr><td><code>IMVS_GetAllDynamicParam</code></td><td style="color:#1b7f3b;font-weight:600">实现</td><td></td><td></td></tr>
-<tr><td><code>IMVS_GetBindGlobalVarParam</code></td><td style="color:#1b7f3b;font-weight:600">实现</td><td></td><td></td></tr>
-<tr><td><code>IMVS_GetDynamicBinaryParamValue</code></td><td style="color:#1b7f3b;font-weight:600">实现</td><td></td><td></td></tr>
-<tr><td><code>IMVS_GetDynamicParamRelationByKey</code></td><td style="color:#1b7f3b;font-weight:600">实现</td><td></td><td></td></tr>
-<tr><td><code>IMVS_GetDynamicRunParamValue</code></td><td style="color:#1b7f3b;font-weight:600">实现</td><td></td><td></td></tr>
-<tr><td><code>IMVS_GetDynamicUIParamValue</code></td><td style="color:#1b7f3b;font-weight:600">实现</td><td></td><td></td></tr>
-<tr><td><code>IMVS_GetParamList</code></td><td style="color:#1b7f3b;font-weight:600">实现</td><td></td><td></td></tr>
-<tr><td><code>IMVS_GetParamValue</code></td><td style="color:#1b7f3b;font-weight:600">实现</td><td></td><td></td></tr>
-<tr><td><code>IMVS_GetProcRunParam</code></td><td style="color:#1b7f3b;font-weight:600">实现</td><td></td><td></td></tr>
-<tr><td><code>IMVS_GetUIParamValueByKey</code></td><td style="color:#1b7f3b;font-weight:600">实现</td><td></td><td></td></tr>
-<tr><td><code>IMVS_GetUIParamValueByObject</code></td><td style="color:#1b7f3b;font-weight:600">实现</td><td></td><td></td></tr>
-<tr><td><code>IMVS_ModifyDynamicParam</code></td><td style="color:#1b7f3b;font-weight:600">实现</td><td></td><td></td></tr>
-<tr><td><code>IMVS_SetDefaultParamList</code></td><td style="color:#1b7f3b;font-weight:600">实现</td><td></td><td></td></tr>
-<tr><td><code>IMVS_SetDynamicBinaryParamValue</code></td><td style="color:#1b7f3b;font-weight:600">实现</td><td></td><td></td></tr>
-<tr><td><code>IMVS_SetDynamicRunParamValue</code></td><td style="color:#1b7f3b;font-weight:600">实现</td><td></td><td></td></tr>
-<tr><td><code>IMVS_SetDynamicUIParamValue</code></td><td style="color:#1b7f3b;font-weight:600">实现</td><td></td><td></td></tr>
-<tr><td><code>IMVS_SetParamList</code></td><td style="color:#1b7f3b;font-weight:600">实现</td><td></td><td></td></tr>
-<tr><td><code>IMVS_SetParamValue</code></td><td style="color:#1b7f3b;font-weight:600">实现</td><td></td><td></td></tr>
-<tr><td><code>IMVS_SetParamValueForImageSource</code></td><td style="color:#1b7f3b;font-weight:600">实现</td><td></td><td></td></tr>
-<tr><td><code>IMVS_SetProcRunParam</code></td><td style="color:#1b7f3b;font-weight:600">实现</td><td></td><td></td></tr>
-<tr><td><code>IMVS_SetUIParamValue</code></td><td style="color:#1b7f3b;font-weight:600">实现</td><td></td><td></td></tr>
-<tr><td><code>IMVS_UnBindGlobalVarParam</code></td><td style="color:#1b7f3b;font-weight:600">实现</td><td></td><td></td></tr>
+<h3>模块参数（36）</h3><table><tr><th>入口</th><th>状态</th><th>说明 / 本方落点</th></tr>
+<tr><td><code>IMVS_GetParamValue4GlobalScript</code></td><td class="bad">缺口</td><td>未实现：同上</td></tr>
+<tr><td><code>IMVS_SetParamValue4GlobalScript</code></td><td class="bad">缺口</td><td>未实现：无脚本参数表</td></tr>
+<tr><td><code>IMVS_ReleaseUIParamData</code></td><td class="warn">非缺口</td><td>界面参数存在模块对象上，没有跨模块临时缓存</td></tr>
+<tr><td><code>IMVS_AddDynamicParam</code></td><td class="ok">实现</td><td>实现（转出到 backend / 本地回填）</td></tr>
+<tr><td><code>IMVS_AddDynamicParamRelation</code></td><td class="ok">实现</td><td>实现（转出到 backend / 本地回填）</td></tr>
+<tr><td><code>IMVS_BindGlobalVarParam</code></td><td class="ok">实现</td><td>实现（转出到 backend / 本地回填）</td></tr>
+<tr><td><code>IMVS_CheckUIParamExist</code></td><td class="ok">实现</td><td>实现（转出到 backend / 本地回填）</td></tr>
+<tr><td><code>IMVS_DeleteAllUIParamValue</code></td><td class="ok">实现</td><td>实现（转出到 backend / 本地回填）</td></tr>
+<tr><td><code>IMVS_DeleteDynamicParam</code></td><td class="ok">实现</td><td>实现（转出到 backend / 本地回填）</td></tr>
+<tr><td><code>IMVS_DeleteDynamicParamRelation</code></td><td class="ok">实现</td><td>实现（转出到 backend / 本地回填）</td></tr>
+<tr><td><code>IMVS_DeleteDynamicRelateUIParamValue</code></td><td class="ok">实现</td><td>实现（转出到 backend / 本地回填）</td></tr>
+<tr><td><code>IMVS_DeleteIOBeSubscribedByParams</code></td><td class="ok">实现</td><td>实现（转出到 backend / 本地回填）</td></tr>
+<tr><td><code>IMVS_DeleteUIParamValue</code></td><td class="ok">实现</td><td>实现（转出到 backend / 本地回填）</td></tr>
+<tr><td><code>IMVS_FuzzyQueryUIParamValue</code></td><td class="ok">实现</td><td>实现（转出到 backend / 本地回填）</td></tr>
+<tr><td><code>IMVS_GetAllDynamicParam</code></td><td class="ok">实现</td><td>实现（转出到 backend / 本地回填）</td></tr>
+<tr><td><code>IMVS_GetBindGlobalVarParam</code></td><td class="ok">实现</td><td>实现（转出到 backend / 本地回填）</td></tr>
+<tr><td><code>IMVS_GetDynamicBinaryParamValue</code></td><td class="ok">实现</td><td>实现（转出到 backend / 本地回填）</td></tr>
+<tr><td><code>IMVS_GetDynamicParamRelationByKey</code></td><td class="ok">实现</td><td>实现（转出到 backend / 本地回填）</td></tr>
+<tr><td><code>IMVS_GetDynamicRunParamValue</code></td><td class="ok">实现</td><td>实现（转出到 backend / 本地回填）</td></tr>
+<tr><td><code>IMVS_GetDynamicUIParamValue</code></td><td class="ok">实现</td><td>实现（转出到 backend / 本地回填）</td></tr>
+<tr><td><code>IMVS_GetParamList</code></td><td class="ok">实现</td><td>实现（转出到 backend / 本地回填）</td></tr>
+<tr><td><code>IMVS_GetParamValue</code></td><td class="ok">实现</td><td>实现（转出到 backend / 本地回填）</td></tr>
+<tr><td><code>IMVS_GetProcRunParam</code></td><td class="ok">实现</td><td>实现（转出到 backend / 本地回填）</td></tr>
+<tr><td><code>IMVS_GetUIParamValueByKey</code></td><td class="ok">实现</td><td>实现（转出到 backend / 本地回填）</td></tr>
+<tr><td><code>IMVS_GetUIParamValueByObject</code></td><td class="ok">实现</td><td>实现（转出到 backend / 本地回填）</td></tr>
+<tr><td><code>IMVS_ModifyDynamicParam</code></td><td class="ok">实现</td><td>实现（转出到 backend / 本地回填）</td></tr>
+<tr><td><code>IMVS_SetDefaultParamList</code></td><td class="ok">实现</td><td>实现（转出到 backend / 本地回填）</td></tr>
+<tr><td><code>IMVS_SetDynamicBinaryParamValue</code></td><td class="ok">实现</td><td>实现（转出到 backend / 本地回填）</td></tr>
+<tr><td><code>IMVS_SetDynamicRunParamValue</code></td><td class="ok">实现</td><td>实现（转出到 backend / 本地回填）</td></tr>
+<tr><td><code>IMVS_SetDynamicUIParamValue</code></td><td class="ok">实现</td><td>实现（转出到 backend / 本地回填）</td></tr>
+<tr><td><code>IMVS_SetParamList</code></td><td class="ok">实现</td><td>实现（转出到 backend / 本地回填）</td></tr>
+<tr><td><code>IMVS_SetParamValue</code></td><td class="ok">实现</td><td>实现（转出到 backend / 本地回填）</td></tr>
+<tr><td><code>IMVS_SetParamValueForImageSource</code></td><td class="ok">实现</td><td>实现（转出到 backend / 本地回填）</td></tr>
+<tr><td><code>IMVS_SetProcRunParam</code></td><td class="ok">实现</td><td>实现（转出到 backend / 本地回填）</td></tr>
+<tr><td><code>IMVS_SetUIParamValue</code></td><td class="ok">实现</td><td>实现（转出到 backend / 本地回填）</td></tr>
+<tr><td><code>IMVS_UnBindGlobalVarParam</code></td><td class="ok">实现</td><td>实现（转出到 backend / 本地回填）</td></tr>
 </table>
-<h3>模块连接与端口（1）</h3><table><tr><th>入口</th><th>状态</th><th>说明 / 本方落点</th><th>优先级</th></tr>
-<tr><td><code>IMVS_SetInputPointset</code></td><td style="color:#1b7f3b;font-weight:600">实现</td><td></td><td></td></tr>
+<h3>模块连接与端口（1）</h3><table><tr><th>入口</th><th>状态</th><th>说明 / 本方落点</th></tr>
+<tr><td><code>IMVS_SetInputPointset</code></td><td class="ok">实现</td><td>实现（转出到 backend / 本地回填）</td></tr>
 </table>
-<h3>执行控制（16）</h3><table><tr><th>入口</th><th>状态</th><th>说明 / 本方落点</th><th>优先级</th></tr>
-<tr><td><code>IMVS_ContinousRunStart4GlobalScript</code></td><td style="color:#b91c1c;font-weight:600">未实现</td><td></td><td></td></tr>
-<tr><td><code>IMVS_ExecuteOnce4GlobalScript</code></td><td style="color:#b91c1c;font-weight:600">未实现</td><td></td><td></td></tr>
-<tr><td><code>IMVS_StopExecute4GlobalScript</code></td><td style="color:#b91c1c;font-weight:600">未实现</td><td></td><td></td></tr>
-<tr><td><code>IMVS_ContinousRunStart</code></td><td style="color:#1b7f3b;font-weight:600">实现</td><td></td><td></td></tr>
-<tr><td><code>IMVS_ContinousRunStart_V30</code></td><td style="color:#1b7f3b;font-weight:600">实现</td><td></td><td></td></tr>
-<tr><td><code>IMVS_CtrlCallBackModuResult</code></td><td style="color:#1b7f3b;font-weight:600">实现</td><td></td><td></td></tr>
-<tr><td><code>IMVS_ExecuteOnce</code></td><td style="color:#1b7f3b;font-weight:600">实现</td><td></td><td></td></tr>
-<tr><td><code>IMVS_ExecuteOnce_V30</code></td><td style="color:#1b7f3b;font-weight:600">实现</td><td></td><td></td></tr>
-<tr><td><code>IMVS_GetProcContinousRunInterval</code></td><td style="color:#1b7f3b;font-weight:600">实现</td><td></td><td></td></tr>
-<tr><td><code>IMVS_PF_CtrlCallBackModuResult</code></td><td style="color:#1b7f3b;font-weight:600">实现</td><td></td><td></td></tr>
-<tr><td><code>IMVS_PF_ExecuteOnceEX_V30</code></td><td style="color:#1b7f3b;font-weight:600">实现</td><td></td><td></td></tr>
-<tr><td><code>IMVS_SetContinousRunInterval</code></td><td style="color:#1b7f3b;font-weight:600">实现</td><td></td><td></td></tr>
-<tr><td><code>IMVS_SetContinousRunInterval_V30</code></td><td style="color:#1b7f3b;font-weight:600">实现</td><td></td><td></td></tr>
-<tr><td><code>IMVS_SetExecuteDelayTime</code></td><td style="color:#1b7f3b;font-weight:600">实现</td><td></td><td></td></tr>
-<tr><td><code>IMVS_StopExecute</code></td><td style="color:#1b7f3b;font-weight:600">实现</td><td></td><td></td></tr>
-<tr><td><code>IMVS_StopExecute_V30</code></td><td style="color:#1b7f3b;font-weight:600">实现</td><td></td><td></td></tr>
+<h3>执行控制（16）</h3><table><tr><th>入口</th><th>状态</th><th>说明 / 本方落点</th></tr>
+<tr><td><code>IMVS_ContinousRunStart4GlobalScript</code></td><td class="bad">缺口</td><td>未实现：同上</td></tr>
+<tr><td><code>IMVS_ExecuteOnce4GlobalScript</code></td><td class="bad">缺口</td><td>未实现：无脚本对象可执行</td></tr>
+<tr><td><code>IMVS_StopExecute4GlobalScript</code></td><td class="bad">缺口</td><td>未实现：同上</td></tr>
+<tr><td><code>IMVS_ContinousRunStart</code></td><td class="ok">实现</td><td>实现（转出到 backend / 本地回填）</td></tr>
+<tr><td><code>IMVS_ContinousRunStart_V30</code></td><td class="ok">实现</td><td>实现（转出到 backend / 本地回填）</td></tr>
+<tr><td><code>IMVS_CtrlCallBackModuResult</code></td><td class="ok">实现</td><td>实现（转出到 backend / 本地回填）</td></tr>
+<tr><td><code>IMVS_ExecuteOnce</code></td><td class="ok">实现</td><td>实现（转出到 backend / 本地回填）</td></tr>
+<tr><td><code>IMVS_ExecuteOnce_V30</code></td><td class="ok">实现</td><td>实现（转出到 backend / 本地回填）</td></tr>
+<tr><td><code>IMVS_GetProcContinousRunInterval</code></td><td class="ok">实现</td><td>实现（转出到 backend / 本地回填）</td></tr>
+<tr><td><code>IMVS_PF_CtrlCallBackModuResult</code></td><td class="ok">实现</td><td>实现（转出到 backend / 本地回填）</td></tr>
+<tr><td><code>IMVS_PF_ExecuteOnceEX_V30</code></td><td class="ok">实现</td><td>实现（转出到 backend / 本地回填）</td></tr>
+<tr><td><code>IMVS_SetContinousRunInterval</code></td><td class="ok">实现</td><td>实现（转出到 backend / 本地回填）</td></tr>
+<tr><td><code>IMVS_SetContinousRunInterval_V30</code></td><td class="ok">实现</td><td>实现（转出到 backend / 本地回填）</td></tr>
+<tr><td><code>IMVS_SetExecuteDelayTime</code></td><td class="ok">实现</td><td>实现（转出到 backend / 本地回填）</td></tr>
+<tr><td><code>IMVS_StopExecute</code></td><td class="ok">实现</td><td>实现（转出到 backend / 本地回填）</td></tr>
+<tr><td><code>IMVS_StopExecute_V30</code></td><td class="ok">实现</td><td>实现（转出到 backend / 本地回填）</td></tr>
 </table>
-<h3>状态与上报（12）</h3><table><tr><th>入口</th><th>状态</th><th>说明 / 本方落点</th><th>优先级</th></tr>
-<tr><td><code>IMVS_CheckServerPasswordStatus</code></td><td style="color:#b91c1c;font-weight:600">未实现</td><td>未实现：服务器连接密码，单机形态无服务端</td><td>—</td></tr>
-<tr><td><code>IMVS_GetAutoSaveSolState</code></td><td style="color:#1b7f3b;font-weight:600">实现</td><td></td><td></td></tr>
-<tr><td><code>IMVS_GetGroupIOReportMode</code></td><td style="color:#1b7f3b;font-weight:600">实现</td><td></td><td></td></tr>
-<tr><td><code>IMVS_GetMultiModuEnableState</code></td><td style="color:#1b7f3b;font-weight:600">实现</td><td></td><td></td></tr>
-<tr><td><code>IMVS_GetMultiObjectLoadState</code></td><td style="color:#1b7f3b;font-weight:600">实现</td><td></td><td></td></tr>
-<tr><td><code>IMVS_GetTakeoverStatus</code></td><td style="color:#1b7f3b;font-weight:600">实现</td><td></td><td></td></tr>
-<tr><td><code>IMVS_MakeServerReportDongleInfo</code></td><td style="color:#1b7f3b;font-weight:600">实现</td><td></td><td></td></tr>
-<tr><td><code>IMVS_SetAutoSaveSolState</code></td><td style="color:#1b7f3b;font-weight:600">实现</td><td></td><td></td></tr>
-<tr><td><code>IMVS_SetGroupIOReportMode</code></td><td style="color:#1b7f3b;font-weight:600">实现</td><td></td><td></td></tr>
-<tr><td><code>IMVS_SetVarReportState</code></td><td style="color:#1b7f3b;font-weight:600">实现</td><td></td><td></td></tr>
-<tr><td><code>IMVS_SubscribeResultEx</code></td><td style="color:#1b7f3b;font-weight:600">实现</td><td></td><td></td></tr>
-<tr><td><code>IMVS_UnSubscribeResultEx</code></td><td style="color:#1b7f3b;font-weight:600">实现</td><td></td><td></td></tr>
+<h3>状态与上报（12）</h3><table><tr><th>入口</th><th>状态</th><th>说明 / 本方落点</th></tr>
+<tr><td><code>IMVS_CheckServerPasswordStatus</code></td><td class="bad">缺口</td><td>未实现</td></tr>
+<tr><td><code>IMVS_GetAutoSaveSolState</code></td><td class="ok">实现</td><td>实现（转出到 backend / 本地回填）</td></tr>
+<tr><td><code>IMVS_GetGroupIOReportMode</code></td><td class="ok">实现</td><td>实现（转出到 backend / 本地回填）</td></tr>
+<tr><td><code>IMVS_GetMultiModuEnableState</code></td><td class="ok">实现</td><td>实现（转出到 backend / 本地回填）</td></tr>
+<tr><td><code>IMVS_GetMultiObjectLoadState</code></td><td class="ok">实现</td><td>实现（转出到 backend / 本地回填）</td></tr>
+<tr><td><code>IMVS_GetTakeoverStatus</code></td><td class="ok">实现</td><td>实现（转出到 backend / 本地回填）</td></tr>
+<tr><td><code>IMVS_MakeServerReportDongleInfo</code></td><td class="ok">实现</td><td>实现（转出到 backend / 本地回填）</td></tr>
+<tr><td><code>IMVS_SetAutoSaveSolState</code></td><td class="ok">实现</td><td>实现（转出到 backend / 本地回填）</td></tr>
+<tr><td><code>IMVS_SetGroupIOReportMode</code></td><td class="ok">实现</td><td>实现（转出到 backend / 本地回填）</td></tr>
+<tr><td><code>IMVS_SetVarReportState</code></td><td class="ok">实现</td><td>实现（转出到 backend / 本地回填）</td></tr>
+<tr><td><code>IMVS_SubscribeResultEx</code></td><td class="ok">实现</td><td>实现（转出到 backend / 本地回填）</td></tr>
+<tr><td><code>IMVS_UnSubscribeResultEx</code></td><td class="ok">实现</td><td>实现（转出到 backend / 本地回填）</td></tr>
 </table>
-<h3>图像与共享内存（7）</h3><table><tr><th>入口</th><th>状态</th><th>说明 / 本方落点</th><th>优先级</th></tr>
-<tr><td><code>IMVS_PF_SetImageData3D</code></td><td style="color:#b91c1c;font-weight:600">未实现</td><td>未实现：3D 喂图的每像素布局/坐标契约无原厂证据，不凭推测实现</td><td>P1</td></tr>
-<tr><td><code>IMVS_GetSaveImageModuBigFile</code></td><td style="color:#1b7f3b;font-weight:600">实现</td><td></td><td></td></tr>
-<tr><td><code>IMVS_PF_SetImageBufferNodeNum</code></td><td style="color:#1b7f3b;font-weight:600">实现</td><td></td><td></td></tr>
-<tr><td><code>IMVS_PF_SetImageData</code></td><td style="color:#1b7f3b;font-weight:600">实现</td><td></td><td></td></tr>
-<tr><td><code>IMVS_ReleaseDynamicMemory</code></td><td style="color:#1b7f3b;font-weight:600">实现</td><td></td><td></td></tr>
-<tr><td><code>IMVS_SetInputImage</code></td><td style="color:#1b7f3b;font-weight:600">实现</td><td></td><td></td></tr>
-<tr><td><code>IMVS_SetSaveImageModuBigFile</code></td><td style="color:#1b7f3b;font-weight:600">实现</td><td></td><td></td></tr>
+<h3>图像与共享内存（7）</h3><table><tr><th>入口</th><th>状态</th><th>说明 / 本方落点</th></tr>
+<tr><td><code>IMVS_PF_SetImageData3D</code></td><td class="bad">缺口</td><td>未实现</td></tr>
+<tr><td><code>IMVS_GetSaveImageModuBigFile</code></td><td class="ok">实现</td><td>实现（转出到 backend / 本地回填）</td></tr>
+<tr><td><code>IMVS_PF_SetImageBufferNodeNum</code></td><td class="ok">实现</td><td>实现（转出到 backend / 本地回填）</td></tr>
+<tr><td><code>IMVS_PF_SetImageData</code></td><td class="ok">实现</td><td>实现（转出到 backend / 本地回填）</td></tr>
+<tr><td><code>IMVS_ReleaseDynamicMemory</code></td><td class="ok">实现</td><td>实现（转出到 backend / 本地回填）</td></tr>
+<tr><td><code>IMVS_SetInputImage</code></td><td class="ok">实现</td><td>实现（转出到 backend / 本地回填）</td></tr>
+<tr><td><code>IMVS_SetSaveImageModuBigFile</code></td><td class="ok">实现</td><td>实现（转出到 backend / 本地回填）</td></tr>
 </table>
-<h3>全局变量与脚本（2）</h3><table><tr><th>入口</th><th>状态</th><th>说明 / 本方落点</th><th>优先级</th></tr>
-<tr><td><code>IMVS_OpenGlobalScriptInteface</code></td><td style="color:#b91c1c;font-weight:600">未实现</td><td>未实现：全局脚本整体缺失</td><td>P1</td></tr>
-<tr><td><code>IMVS_StartGlobalScript</code></td><td style="color:#b45309;font-weight:600">空实现</td><td>占位：全局脚本宿主未迁入；新建方案链上被无条件调用，暂不做事（不可误用）</td><td>P1</td></tr>
+<h3>全局变量与脚本（2）</h3><table><tr><th>入口</th><th>状态</th><th>说明 / 本方落点</th></tr>
+<tr><td><code>IMVS_OpenGlobalScriptInteface</code></td><td class="bad">缺口</td><td>未实现：没有可打开的脚本编辑界面</td></tr>
+<tr><td><code>IMVS_StartGlobalScript</code></td><td class="bad">缺口</td><td>占位：新建方案链上被无条件调用，暂不做事（不可误用）</td></tr>
 </table>
-<h3>授权与安全（10）</h3><table><tr><th>入口</th><th>状态</th><th>说明 / 本方落点</th><th>优先级</th></tr>
-<tr><td><code>IMVS_DataDecryptByDongle</code></td><td style="color:#b91c1c;font-weight:600">未实现</td><td></td><td></td></tr>
-<tr><td><code>IMVS_DataEncryptByDongle</code></td><td style="color:#b91c1c;font-weight:600">未实现</td><td></td><td></td></tr>
-<tr><td><code>IMVS_GetDongleSeries</code></td><td style="color:#b91c1c;font-weight:600">未实现</td><td></td><td></td></tr>
-<tr><td><code>IMVS_GetEncryptionFromDongle</code></td><td style="color:#b91c1c;font-weight:600">未实现</td><td>未实现：加密狗整组，需先定产品授权范围</td><td>P2</td></tr>
-<tr><td><code>IMVS_ModifyServerPassword</code></td><td style="color:#b91c1c;font-weight:600">未实现</td><td></td><td></td></tr>
-<tr><td><code>IMVS_PF_GetDongleAuthority</code></td><td style="color:#b91c1c;font-weight:600">未实现</td><td></td><td></td></tr>
-<tr><td><code>IMVS_SetServerPassword</code></td><td style="color:#b91c1c;font-weight:600">未实现</td><td></td><td></td></tr>
-<tr><td><code>IMVS_CheckDataEncryptByDongle</code></td><td style="color:#1b7f3b;font-weight:600">实现</td><td></td><td></td></tr>
-<tr><td><code>IMVS_CheckPassword</code></td><td style="color:#1b7f3b;font-weight:600">实现</td><td></td><td></td></tr>
-<tr><td><code>IMVS_GetDongleInfo</code></td><td style="color:#1b7f3b;font-weight:600">实现</td><td></td><td></td></tr>
+<h3>授权与安全（10）</h3><table><tr><th>入口</th><th>状态</th><th>说明 / 本方落点</th></tr>
+<tr><td><code>IMVS_DataDecryptByDongle</code></td><td class="bad">缺口</td><td>未实现</td></tr>
+<tr><td><code>IMVS_DataEncryptByDongle</code></td><td class="bad">缺口</td><td>未实现</td></tr>
+<tr><td><code>IMVS_GetDongleSeries</code></td><td class="bad">缺口</td><td>未实现</td></tr>
+<tr><td><code>IMVS_GetEncryptionFromDongle</code></td><td class="bad">缺口</td><td>未实现</td></tr>
+<tr><td><code>IMVS_ModifyServerPassword</code></td><td class="bad">缺口</td><td>未实现</td></tr>
+<tr><td><code>IMVS_PF_GetDongleAuthority</code></td><td class="bad">缺口</td><td>未实现</td></tr>
+<tr><td><code>IMVS_SetServerPassword</code></td><td class="bad">缺口</td><td>未实现</td></tr>
+<tr><td><code>IMVS_CheckDataEncryptByDongle</code></td><td class="warn">非缺口</td><td>无加密狗 = 数据未加密，已真实回填</td></tr>
+<tr><td><code>IMVS_CheckPassword</code></td><td class="ok">实现</td><td>实现（转出到 backend / 本地回填）</td></tr>
+<tr><td><code>IMVS_GetDongleInfo</code></td><td class="ok">实现</td><td>实现（转出到 backend / 本地回填）</td></tr>
 </table>
-<h3>文件与传输（16）</h3><table><tr><th>入口</th><th>状态</th><th>说明 / 本方落点</th><th>优先级</th></tr>
-<tr><td><code>IMVS_SetFilePathFromWindows</code></td><td style="color:#b91c1c;font-weight:600">未实现</td><td>未实现：跨机文件传输，单进程形态无对端</td><td>—</td></tr>
-<tr><td><code>IMVS_FtpCheckFileName</code></td><td style="color:#b45309;font-weight:600">空实现</td><td></td><td></td></tr>
-<tr><td><code>IMVS_FtpCreateDir</code></td><td style="color:#b45309;font-weight:600">空实现</td><td></td><td></td></tr>
-<tr><td><code>IMVS_FtpDeInit</code></td><td style="color:#b45309;font-weight:600">空实现</td><td></td><td></td></tr>
-<tr><td><code>IMVS_FtpDownloadDir</code></td><td style="color:#b45309;font-weight:600">空实现</td><td></td><td></td></tr>
-<tr><td><code>IMVS_FtpDownloadFile</code></td><td style="color:#b45309;font-weight:600">空实现</td><td></td><td></td></tr>
-<tr><td><code>IMVS_FtpInit</code></td><td style="color:#b45309;font-weight:600">空实现</td><td>未实现：FTP 传输整组，需先定产品范围</td><td>P2</td></tr>
-<tr><td><code>IMVS_FtpRemoteFileList</code></td><td style="color:#b45309;font-weight:600">空实现</td><td></td><td></td></tr>
-<tr><td><code>IMVS_FtpRemoteList</code></td><td style="color:#b45309;font-weight:600">空实现</td><td></td><td></td></tr>
-<tr><td><code>IMVS_FtpRemoveDir</code></td><td style="color:#b45309;font-weight:600">空实现</td><td></td><td></td></tr>
-<tr><td><code>IMVS_FtpRemoveFile</code></td><td style="color:#b45309;font-weight:600">空实现</td><td></td><td></td></tr>
-<tr><td><code>IMVS_FtpRename</code></td><td style="color:#b45309;font-weight:600">空实现</td><td></td><td></td></tr>
-<tr><td><code>IMVS_FtpUploadDir</code></td><td style="color:#b45309;font-weight:600">空实现</td><td></td><td></td></tr>
-<tr><td><code>IMVS_FtpUploadFile</code></td><td style="color:#b45309;font-weight:600">空实现</td><td></td><td></td></tr>
-<tr><td><code>IMVS_GenerateFileToWindows</code></td><td style="color:#1b7f3b;font-weight:600">实现</td><td></td><td></td></tr>
-<tr><td><code>IMVS_PF_SetFileSuffixVerify</code></td><td style="color:#1b7f3b;font-weight:600">实现</td><td></td><td></td></tr>
+<h3>文件与传输（16）</h3><table><tr><th>入口</th><th>状态</th><th>说明 / 本方落点</th></tr>
+<tr><td><code>IMVS_FtpCheckFileName</code></td><td class="bad">缺口</td><td>空实现</td></tr>
+<tr><td><code>IMVS_FtpCreateDir</code></td><td class="bad">缺口</td><td>空实现</td></tr>
+<tr><td><code>IMVS_FtpDeInit</code></td><td class="bad">缺口</td><td>空实现</td></tr>
+<tr><td><code>IMVS_FtpDownloadDir</code></td><td class="bad">缺口</td><td>空实现</td></tr>
+<tr><td><code>IMVS_FtpDownloadFile</code></td><td class="bad">缺口</td><td>空实现</td></tr>
+<tr><td><code>IMVS_FtpInit</code></td><td class="bad">缺口</td><td>空实现</td></tr>
+<tr><td><code>IMVS_FtpRemoteFileList</code></td><td class="bad">缺口</td><td>空实现</td></tr>
+<tr><td><code>IMVS_FtpRemoteList</code></td><td class="bad">缺口</td><td>空实现</td></tr>
+<tr><td><code>IMVS_FtpRemoveDir</code></td><td class="bad">缺口</td><td>空实现</td></tr>
+<tr><td><code>IMVS_FtpRemoveFile</code></td><td class="bad">缺口</td><td>空实现</td></tr>
+<tr><td><code>IMVS_FtpRename</code></td><td class="bad">缺口</td><td>空实现</td></tr>
+<tr><td><code>IMVS_FtpUploadDir</code></td><td class="bad">缺口</td><td>空实现</td></tr>
+<tr><td><code>IMVS_FtpUploadFile</code></td><td class="bad">缺口</td><td>空实现</td></tr>
+<tr><td><code>IMVS_GenerateFileToWindows</code></td><td class="bad">缺口</td><td>未实现</td></tr>
+<tr><td><code>IMVS_SetFilePathFromWindows</code></td><td class="bad">缺口</td><td>未实现</td></tr>
+<tr><td><code>IMVS_PF_SetFileSuffixVerify</code></td><td class="ok">实现</td><td>实现（转出到 backend / 本地回填）</td></tr>
 </table>
-<h3>导入导出（2）</h3><table><tr><th>入口</th><th>状态</th><th>说明 / 本方落点</th><th>优先级</th></tr>
-<tr><td><code>IMVS_GetDataForExportOperator</code></td><td style="color:#b91c1c;font-weight:600">未实现</td><td>未实现：导出算子缓冲是 ExportMVDCode 私有格式，无等价实现</td><td>P2</td></tr>
-<tr><td><code>IMVS_ImportIndependentGroup</code></td><td style="color:#1b7f3b;font-weight:600">实现</td><td></td><td></td></tr>
+<h3>导入导出（2）</h3><table><tr><th>入口</th><th>状态</th><th>说明 / 本方落点</th></tr>
+<tr><td><code>IMVS_GetDataForExportOperator</code></td><td class="bad">缺口</td><td>未实现</td></tr>
+<tr><td><code>IMVS_ImportIndependentGroup</code></td><td class="ok">实现</td><td>实现（转出到 backend / 本地回填）</td></tr>
 </table>
-<h3>其它（30）</h3><table><tr><th>入口</th><th>状态</th><th>说明 / 本方落点</th><th>优先级</th></tr>
-<tr><td><code>IMVS_StartupSevFrontendWindowOnLinux</code></td><td style="color:#b91c1c;font-weight:600">未实现</td><td>未实现：Linux 前端启动，非本平台目标</td><td>—</td></tr>
-<tr><td><code>IMVS_SetServerReadyEvent</code></td><td style="color:#b45309;font-weight:600">空实现</td><td>语义等价空操作：同进程加载返回即就绪，无独立服务端需要通知</td><td>—</td></tr>
-<tr><td><code>IMVS_ClearCustomOutputInfo</code></td><td style="color:#1b7f3b;font-weight:600">实现</td><td></td><td></td></tr>
-<tr><td><code>IMVS_GetBinaryData</code></td><td style="color:#1b7f3b;font-weight:600">实现</td><td></td><td></td></tr>
-<tr><td><code>IMVS_GetBinaryDataEx</code></td><td style="color:#1b7f3b;font-weight:600">实现</td><td></td><td></td></tr>
-<tr><td><code>IMVS_GetBinaryLength</code></td><td style="color:#1b7f3b;font-weight:600">实现</td><td></td><td></td></tr>
-<tr><td><code>IMVS_GetGlobalConfig</code></td><td style="color:#1b7f3b;font-weight:600">实现</td><td></td><td></td></tr>
-<tr><td><code>IMVS_GetGroVersion</code></td><td style="color:#1b7f3b;font-weight:600">实现</td><td></td><td></td></tr>
-<tr><td><code>IMVS_GetModuErrorInfoList</code></td><td style="color:#1b7f3b;font-weight:600">实现</td><td></td><td></td></tr>
-<tr><td><code>IMVS_GetModuInputIOInfo</code></td><td style="color:#1b7f3b;font-weight:600">实现</td><td></td><td></td></tr>
-<tr><td><code>IMVS_GetModuOutputIOInfo</code></td><td style="color:#1b7f3b;font-weight:600">实现</td><td></td><td></td></tr>
-<tr><td><code>IMVS_GetObjectLimits</code></td><td style="color:#1b7f3b;font-weight:600">实现</td><td></td><td></td></tr>
-<tr><td><code>IMVS_GetPrcVersion</code></td><td style="color:#1b7f3b;font-weight:600">实现</td><td></td><td></td></tr>
-<tr><td><code>IMVS_GetSolModifyInfo</code></td><td style="color:#1b7f3b;font-weight:600">实现</td><td></td><td></td></tr>
-<tr><td><code>IMVS_PF_GetErrorMsg</code></td><td style="color:#1b7f3b;font-weight:600">实现</td><td></td><td></td></tr>
-<tr><td><code>IMVS_QueryIOBeSubscribed</code></td><td style="color:#1b7f3b;font-weight:600">实现</td><td></td><td></td></tr>
-<tr><td><code>IMVS_RegisterOutputPlatformInfoCallBack</code></td><td style="color:#1b7f3b;font-weight:600">实现</td><td></td><td></td></tr>
-<tr><td><code>IMVS_RegisterOutputPlatformInfoCallBack_V32</code></td><td style="color:#1b7f3b;font-weight:600">实现</td><td></td><td></td></tr>
-<tr><td><code>IMVS_SetBinaryData</code></td><td style="color:#1b7f3b;font-weight:600">实现</td><td></td><td></td></tr>
-<tr><td><code>IMVS_SetGlobalConfig</code></td><td style="color:#1b7f3b;font-weight:600">实现</td><td></td><td></td></tr>
-<tr><td><code>IMVS_SetGroupIO</code></td><td style="color:#1b7f3b;font-weight:600">实现</td><td></td><td></td></tr>
-<tr><td><code>IMVS_SetInputBytes</code></td><td style="color:#1b7f3b;font-weight:600">实现</td><td></td><td></td></tr>
-<tr><td><code>IMVS_SetInputFloat</code></td><td style="color:#1b7f3b;font-weight:600">实现</td><td></td><td></td></tr>
-<tr><td><code>IMVS_SetInputInt</code></td><td style="color:#1b7f3b;font-weight:600">实现</td><td></td><td></td></tr>
-<tr><td><code>IMVS_SetInputString</code></td><td style="color:#1b7f3b;font-weight:600">实现</td><td></td><td></td></tr>
-<tr><td><code>IMVS_SetModuDisplayName</code></td><td style="color:#1b7f3b;font-weight:600">实现</td><td></td><td></td></tr>
-<tr><td><code>IMVS_SetModuInputIOInfo</code></td><td style="color:#1b7f3b;font-weight:600">实现</td><td></td><td></td></tr>
-<tr><td><code>IMVS_SetModuOutputIOInfo</code></td><td style="color:#1b7f3b;font-weight:600">实现</td><td></td><td></td></tr>
-<tr><td><code>IMVS_SetProcName</code></td><td style="color:#1b7f3b;font-weight:600">实现</td><td></td><td></td></tr>
-<tr><td><code>IMVS_SetSolModifyFlag</code></td><td style="color:#1b7f3b;font-weight:600">实现</td><td></td><td></td></tr>
+<h3>其它（30）</h3><table><tr><th>入口</th><th>状态</th><th>说明 / 本方落点</th></tr>
+<tr><td><code>IMVS_StartupSevFrontendWindowOnLinux</code></td><td class="bad">缺口</td><td>未实现</td></tr>
+<tr><td><code>IMVS_SetServerReadyEvent</code></td><td class="warn">非缺口</td><td>同进程加载返回即就绪，没有独立服务端需要通知</td></tr>
+<tr><td><code>IMVS_ClearCustomOutputInfo</code></td><td class="ok">实现</td><td>实现（转出到 backend / 本地回填）</td></tr>
+<tr><td><code>IMVS_GetBinaryData</code></td><td class="ok">实现</td><td>实现（转出到 backend / 本地回填）</td></tr>
+<tr><td><code>IMVS_GetBinaryDataEx</code></td><td class="ok">实现</td><td>实现（转出到 backend / 本地回填）</td></tr>
+<tr><td><code>IMVS_GetBinaryLength</code></td><td class="ok">实现</td><td>实现（转出到 backend / 本地回填）</td></tr>
+<tr><td><code>IMVS_GetGlobalConfig</code></td><td class="ok">实现</td><td>实现（转出到 backend / 本地回填）</td></tr>
+<tr><td><code>IMVS_GetGroVersion</code></td><td class="ok">实现</td><td>实现（转出到 backend / 本地回填）</td></tr>
+<tr><td><code>IMVS_GetModuErrorInfoList</code></td><td class="ok">实现</td><td>实现（转出到 backend / 本地回填）</td></tr>
+<tr><td><code>IMVS_GetModuInputIOInfo</code></td><td class="ok">实现</td><td>实现（转出到 backend / 本地回填）</td></tr>
+<tr><td><code>IMVS_GetModuOutputIOInfo</code></td><td class="ok">实现</td><td>实现（转出到 backend / 本地回填）</td></tr>
+<tr><td><code>IMVS_GetObjectLimits</code></td><td class="ok">实现</td><td>实现（转出到 backend / 本地回填）</td></tr>
+<tr><td><code>IMVS_GetPrcVersion</code></td><td class="ok">实现</td><td>实现（转出到 backend / 本地回填）</td></tr>
+<tr><td><code>IMVS_GetSolModifyInfo</code></td><td class="ok">实现</td><td>实现（转出到 backend / 本地回填）</td></tr>
+<tr><td><code>IMVS_PF_GetErrorMsg</code></td><td class="ok">实现</td><td>实现（转出到 backend / 本地回填）</td></tr>
+<tr><td><code>IMVS_QueryIOBeSubscribed</code></td><td class="ok">实现</td><td>实现（转出到 backend / 本地回填）</td></tr>
+<tr><td><code>IMVS_RegisterOutputPlatformInfoCallBack</code></td><td class="ok">实现</td><td>实现（转出到 backend / 本地回填）</td></tr>
+<tr><td><code>IMVS_RegisterOutputPlatformInfoCallBack_V32</code></td><td class="ok">实现</td><td>实现（转出到 backend / 本地回填）</td></tr>
+<tr><td><code>IMVS_SetBinaryData</code></td><td class="ok">实现</td><td>实现（转出到 backend / 本地回填）</td></tr>
+<tr><td><code>IMVS_SetGlobalConfig</code></td><td class="ok">实现</td><td>实现（转出到 backend / 本地回填）</td></tr>
+<tr><td><code>IMVS_SetGroupIO</code></td><td class="ok">实现</td><td>实现（转出到 backend / 本地回填）</td></tr>
+<tr><td><code>IMVS_SetInputBytes</code></td><td class="ok">实现</td><td>实现（转出到 backend / 本地回填）</td></tr>
+<tr><td><code>IMVS_SetInputFloat</code></td><td class="ok">实现</td><td>实现（转出到 backend / 本地回填）</td></tr>
+<tr><td><code>IMVS_SetInputInt</code></td><td class="ok">实现</td><td>实现（转出到 backend / 本地回填）</td></tr>
+<tr><td><code>IMVS_SetInputString</code></td><td class="ok">实现</td><td>实现（转出到 backend / 本地回填）</td></tr>
+<tr><td><code>IMVS_SetModuDisplayName</code></td><td class="ok">实现</td><td>实现（转出到 backend / 本地回填）</td></tr>
+<tr><td><code>IMVS_SetModuInputIOInfo</code></td><td class="ok">实现</td><td>实现（转出到 backend / 本地回填）</td></tr>
+<tr><td><code>IMVS_SetModuOutputIOInfo</code></td><td class="ok">实现</td><td>实现（转出到 backend / 本地回填）</td></tr>
+<tr><td><code>IMVS_SetProcName</code></td><td class="ok">实现</td><td>实现（转出到 backend / 本地回填）</td></tr>
+<tr><td><code>IMVS_SetSolModifyFlag</code></td><td class="ok">实现</td><td>实现（转出到 backend / 本地回填）</td></tr>
 </table>
-<h2>四、本轮已补齐（2026-12-05，commit 7b6f4c81e / fc3d741fd）</h2>
-<table><tr><th>能力</th><th>此前</th><th>现在</th><th>影响</th></tr>
+<h2>五、本轮已补齐（2026-12-05）</h2>
+<table><tr><th>能力</th><th>此前</th><th>现在</th><th>依据 / 影响</th></tr>
 <tr><td>执行结束状态 nWorkStatus=0</td><td>只报忙碌，不报空闲</td><td>执行收尾上报空闲 + 执行号 + 耗时 + 正常/异常</td><td>界面执行号推进到本轮、结果区按本轮执行号渲染交换、同步等待方释放标志</td></tr>
 <tr><td><code>IMVS_GetParamList</code></td><td>返回空清单</td><td>按引擎参数表回填（128 项 × 128B/512B，超容量跳过并报错）</td><td>撤销/重做参数快照、参数配置比对</td></tr>
 <tr><td><code>IMVS_ClearModuleHistoryResult</code></td><td>直接返回成功</td><td>清空该模块历史结果，模块不存在返回 0xE0000007</td><td>结果表清理真实生效</td></tr>
-<tr><td><code>IMVS_QueryModuleRunningState</code></td><td>固定空表</td><td>按模块逐个返回最近状态与耗时（与 SetModuleState 可逆）</td><td>打开模块集后状态恢复</td></tr>
-<tr><td><code>IMVS_CloseSolution</code></td><td>直接返回成功</td><td>关闭/新建时清空引擎节点与连线、释放结果缓存与图像槽</td><td>方案切换不残留旧对象与旧结果</td></tr>
+<tr><td><code>IMVS_QueryModuleRunningState</code></td><td>固定空表</td><td>按模块逐个返回最近状态与耗时</td><td>打开模块集后状态恢复</td></tr>
+<tr><td><code>IMVS_CloseSolution</code></td><td>直接返回成功</td><td>清空引擎节点与连线、释放结果缓存与图像槽</td><td>方案切换不残留旧对象与旧结果</td></tr>
 <tr><td><code>IMVS_LightSaveSolutionEx</code></td><td>直接返回成功</td><td>写回当前方案路径</td><td>全局变量改完即落盘</td></tr>
 <tr><td><code>IMVS_PF_ExecuteOnceEX_V30</code></td><td>不支持</td><td>执行流程并回传执行号</td><td>流程 Run(command) 链可用</td></tr>
 <tr><td><code>IMVS_PF_SetImageBufferNodeNum</code></td><td>不支持</td><td>每模块图像结果缓冲槽数可设（执行号取模）</td><td>历史图像保留轮数可控</td></tr>
 <tr><td><code>IMVS_SetInputPointset</code></td><td>不支持</td><td>按 MatchPoint 布局反解并写入输入端口</td><td>点集/轮廓输入通道可用</td></tr>
-<tr><td><code>IMVS_ImportProcess</code> 的导入结束回调（809）</td><td>不发送，客户端同步等待永不返回</td><td>导入完成/失败都发 809（ID + 名称 + 路径 + 错误码）</td><td>导入流程不再阻塞，<code>SevProcedure.Load</code> 可用</td></tr>
+<tr><td><code>IMVS_ImportProcess</code> 的导入结束回调（809）</td><td>不发送，客户端同步等待永不返回</td><td>导入完成/失败都发 809</td><td>导入流程不再阻塞</td></tr>
 <tr><td><code>IMVS_PF_ImportProcess</code></td><td>不支持</td><td>同步导入并回填流程 ID/显示名</td><td>PF 同步导入链可用</td></tr>
-<tr><td><code>IMVS_GetCustomOutputSubscribeInfo</code></td><td>固定按 0 项回填</td><td>读自定义输出订阅表并分页回填</td><td>输出配置管理能看到已配置的自定义输出</td></tr>
-</table>
-
-<h2>五、本轮已补齐（2026-12-05 第二批）</h2>
-<table><tr><th>项</th><th>此前</th><th>现在</th><th>依据 / 影响</th></tr>
-<tr><td>流程/组导出导入</td><td>只写节点树与连接，导入只吃节点树</td><td>子集带订阅与参数绑定；导入按新 ID 映射恢复连接、订阅、绑定</td><td>原厂导出走方案保存链（01112:700-760），导入对称恢复；导入后连线/取值不再为空</td></tr>
+<tr><td><code>IMVS_GetCustomOutputSubscribeInfo</code></td><td>固定 0 项</td><td>读自定义输出订阅表并分页回填</td><td>输出配置管理能看到已配置项</td></tr>
+<tr><td>流程/组导出导入</td><td>只写节点树与连接，导入只吃节点树</td><td>子集带订阅与参数绑定；导入按新 ID 映射恢复连接、订阅、绑定</td><td>原厂导出走方案保存链（01112:700-760）；导入后连线/取值不再为空</td></tr>
 <tr><td><code>IMVS_MakeModulesPrepared</code> / <code>_BySelfRun</code></td><td>空操作返回成功</td><td><code>nIsAllModuRun=1</code> 时静默执行全部流程（临时关上报）</td><td><code>VmSolution.cs:2205-2207</code> 加载后调 <code>SilentExecute(1)</code>；<code>:3295-3298</code> 注明不做会出错</td></tr>
-<tr><td><code>IMVS_SetContinousRunInterval</code></td><td>注释称可覆盖，实际默认值是常量</td><td>真正写全局默认间隔</td><td>连续运行启动按默认值取周期</td></tr>
+<tr><td><code>IMVS_SetContinousRunInterval</code></td><td>注释称可覆盖，实际是常量</td><td>真正写全局默认间隔</td><td>连续运行启动按默认值取周期</td></tr>
 <tr><td><code>IMVS_GetPlatformDetailedInfo(IntPtr)</code></td><td>返回成功但不回填结构</td><td>转发结构体重载并回写</td><td>调用方不再读到未初始化数据</td></tr>
 <tr><td><code>IMVS_ShieldModuleCbResult</code></td><td>空操作</td><td>落到结果上报开关表（0 恢复 / 非 0 全屏蔽）</td><td>只影响推送，不影响结果缓存</td></tr>
 <tr><td><code>IMVS_RegisterOutputPlatformInfoCallBack_V32</code></td><td>返回成功但不登记回调</td><td>落到同一张回调表</td><td>走 V32 注册的客户端不再收不到执行结束/结果到达/流程注销</td></tr>
-<tr><td><code>IMVS_PF_SetImageData</code></td><td>不支持（理由写成「PF_ 是跨进程形态」）</td><td>二进制/路径两条分支都写入模块第一个图像输入端口</td><td>外部喂图能力可用；宽高与像素块不匹配直接失败，不裁剪填充</td></tr>
+<tr><td><code>IMVS_PF_SetImageData</code></td><td>不支持</td><td>二进制/路径两条分支写入模块第一个 IMAGE 输入端口</td><td>外部喂图可用；宽高与像素块不匹配直接失败</td></tr>
 <tr><td><code>IMVS_PF_GetModuleIDByFullName</code></td><td>不支持</td><td>按「流程名.模块名」查模块 ID</td><td>该能力与进程无关，原拒绝理由不成立</td></tr>
-<tr><td><code>IMVS_PF_SetFileSuffixVerify</code></td><td>不支持</td><td>落到平台状态表并可读回</td><td>调用方能读到自己设置的后缀校验开关</td></tr>
-<tr><td><code>IMVS_GetLastError</code></td><td>恒返回空串</td><td>返回最近一次主链（执行/方案/导入导出/结果查询）失败的错误码文案</td><td>调用方可区分「无错误」与「未记录」</td></tr>
+<tr><td><code>IMVS_PF_SetFileSuffixVerify</code></td><td>不支持</td><td>落到平台状态表并可读回</td><td>调用方能读到自己设置的开关</td></tr>
+<tr><td><code>IMVS_GetLastError</code></td><td>恒返回空串</td><td>返回最近一次主链失败的错误码文案</td><td>调用方可区分「无错误」与「未记录」</td></tr>
 </table>
 
-<h2>六、必修清单（剩余）</h2>
-<table><tr><th>级别</th><th>项</th><th>为什么必须做</th><th>验收口径</th></tr>
-<tr><td>P0</td><td>ModuleFrame 保存/加载（01112/01108）逐函数对照</td><td>方案容器是自有 ZIP+JSON 布局，字段语义已对齐，二进制结构未逐字节对照</td><td>结构级对照 + 保存重开不丢参数</td></tr>
-<tr><td>P1</td><td>全局脚本宿主（6 个入口 + <code>StartGlobalScript</code>）</td><td>原厂能力整体未迁入；当前占位不做事，不可误用</td><td>按原厂脚本宿主链迁移</td></tr>
-<tr><td>P1</td><td><code>IMVS_ImportModuleData</code> 工具模型/模板导入</td><td>原厂把模板路径交给工具自身的 ImportModelData；框架侧已无缺口</td><td>工具实现 ImportModel 后再放开入口</td></tr>
-<tr><td>P2</td><td>FTP（13）、加密狗（5）、服务器密码（3）</td><td>单机内测范围外，需先定产品范围</td><td>登记"不承诺"，不留"返回成功"的假实现</td></tr>
-<tr><td>P1</td><td><code>IMVS_PF_SetImageData3D</code></td><td>3D 喂图契约无证据，按证据先行不实现</td><td>取到原厂 3D 输入契约后补齐</td></tr>
-<tr><td>P2</td><td><code>IMVS_GetDataForExportOperator</code>、FTP 12 项、加密狗 5 项</td><td>私有格式/网络/授权，需先定产品范围</td><td>登记「不承诺」，不留假成功</td></tr>
-<tr><td>—</td><td><code>SetServerReadyEvent</code>、<code>NotifyLoadSolutionEnd</code>、<code>VersionUpgradeFlag</code>、<code>ReleaseUIParamData</code></td><td>语义等价空操作（同进程无对端/无对象），已在表内逐项注明依据</td><td>不作为缺口统计</td></tr>
-</table>
-<p>空实现 18 项 = FTP 12 + <code>StartGlobalScript</code>（占位）+ 4 项语义等价空操作 + <code>CheckDataEncryptByDongle</code>（已按无加密狗回填）。</p>
-
-<h2>七、方法与边界</h2>
+<h2>六、方法与边界</h2>
 <table><tr><th>类别</th><th>处理</th></tr>
-<tr><td>单进程架构下不需要</td><td>SMQComm / scommunication / ModuleProxy / GateWayServer：先写"不迁移依据"，不再实现</td></tr>
+<tr><td>单进程架构下不需要</td><td>SMQComm / scommunication / ModuleProxy / GateWayServer：写「不迁移依据」，不再实现</td></tr>
 <tr><td>引擎已有能力、入口未接</td><td>补 SDK 入口 → backend → 引擎，逐项核对，不留空实现</td></tr>
 <tr><td>引擎无能力</td><td>先取原厂函数体 → 逐行对照 → 迁移，禁止先写等价实现</td></tr>
-<tr><td>禁止</td><td>空实现返回成功、填零结构、注释写"本产品无此能力"却不登记——本次问题被掩盖的直接原因</td></tr>
+<tr><td>禁止</td><td>空实现返回成功、填零结构、注释写「本产品无此能力」却不登记——本次问题被掩盖的直接原因</td></tr>
 </table>
-<p>未核对项：空实现/未实现中未注明落点的条目，其引擎侧能力尚未逐个确认；托管程序集为按层归并，逐类型映射需单独出表。</p>
+<p>未核对项：ModuleFrame 保存/加载（01112/01108）的二进制结构尚未逐字节对照（字段语义已对齐）；'
+托管程序集为按层归并，逐类型映射需单独出表。</p>
 </body></html>

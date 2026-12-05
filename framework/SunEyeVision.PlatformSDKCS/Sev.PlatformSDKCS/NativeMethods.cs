@@ -100,9 +100,9 @@ internal static class NativeMethods
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
 	public static int IMVS_CloseOneModule(IntPtr handle, uint nModuleId)
 	{
-		// 原厂关闭模块时由服务端释放模块资源；本产品模块是托管对象，
-		// 资源随模块从对象图移除而释放（SevModule.Dispose），这里无需额外动作。
-		return SevPlatformHost.Ok;
+		// 原厂构造命令 0x3ec 交给服务端，由 CTopoDataMgr::DeleteModule 删除节点
+		// （05793_180663f90_FUN_180663f90.c:27、03024_18010ad10_FUN_18010ad10.c）。
+		return SevPlatformHost.RemoveModule(nModuleId);
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。

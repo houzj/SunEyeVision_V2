@@ -139,6 +139,26 @@ public interface ISevPlatformHostBackend
 	bool TrySetProcStopOnNg(uint processId, uint stopAction);
 
 	/// <summary>
+	/// 流程是否在运行（删除流程/删除模块的忙碌判定）。
+	/// 原厂 <c>CTopoDataMgr::DeleteProcedure</c> 在结果分发未空闲时返回 <c>0xE0000300</c>
+	/// （docs/07-工具逆向/native/ModuleFrame/03015_180108fc0_FUN_180108fc0.c:316）。
+	/// </summary>
+	bool IsProcedureRunning(uint processId);
+
+	/// <summary>
+	/// 删除引擎侧节点（含子树、连线与订阅）。原厂服务端动作
+	/// <c>CTopoDataMgr::DeleteModule</c> / <c>DeleteProcedure</c> 的等价物；
+	/// 节点不存在时幂等返回（原厂 03024_18010ad10_FUN_18010ad10.c:61-69 只记日志）。
+	/// </summary>
+	void DeleteNode(uint moduleId);
+
+	/// <summary>
+	/// 取引擎侧节点名；节点不存在返回 false。
+	/// 原厂删除流程前先按 ID 判存在（03015_180108fc0_FUN_180108fc0.c:55-58 返回 <c>0xE0000316</c>）。
+	/// </summary>
+	bool TryGetNode(uint moduleId, out string nodeName);
+
+	/// <summary>
 	/// 取某对象的全部界面参数（原厂 <c>IMVS_GetUIParamValueByObject</c>）。
 	/// 返回 null 表示对象图里没有该对象；空列表表示该对象没有界面参数。
 	/// </summary>

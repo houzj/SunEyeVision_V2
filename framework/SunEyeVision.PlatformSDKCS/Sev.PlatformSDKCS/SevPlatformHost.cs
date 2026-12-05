@@ -167,18 +167,33 @@ internal static class SevPlatformHost
 	}
 
 	/// <summary>
-	/// 删除一个流程（原厂 <c>CiMVSWorkJob::DeleteOneProcedure</c> →
-	/// <c>FilterNodeManagerForSP::SPDeleteProcedure</c> / <c>DeleteOneProcedureMng</c>）。
+	/// 删除一个流程（原厂 <c>IMVS_DeleteOneProcess</c> → 命令 <c>0x402</c> →
+	/// <c>CTopoDataMgr::DeleteProcedure</c>）。
 	///
-	/// 原厂语义：停掉该流程的运行、删除流程管理器与输出过滤器、通知框架移除流程。
-	/// 对象图与子模块由托管层 <c>SevProcedure.Dispose</c> 负责（RemoveFromAllModules /
-	/// DeleteInnerModules / SevSolution.Modules.Remove 都在调用本方法之前完成），
-	/// 这里只清理平台侧状态：连续运行任务、流程注册表、连续间隔配置。
+	/// 原厂语义（docs/07-工具逆向/native/ModuleFrame/03015_180108fc0_FUN_180108fc0.c）：
+	/// 流程不存在 → <c>0xE0000316</c>（:58）；结果分发未空闲 → <c>0xE0000300</c>（:316）；
+	/// 随后逐个删除子模块、摘流程记录，最后才发通知（:258/:268/:300）。
+	/// 客户端对象图由托管层 <c>SevProcedure.Dispose</c> 在调用本方法前摘除，这里只做服务端拆除。
 	/// </summary>
 	internal static int RemoveProcess(uint processId)
 	{
-		// 先停连续运行（StopExecute 内部有自己的锁，不能放在 SyncRoot 里，避免锁序倒置）。
-		StopExecute(processId, 3u);
+		// 原厂 SM_DeleteOneProcess 的前置断言：nProcessID 必须大于 PROCEDURE_ID_INVALID(0)
+		// （05831_180671500_FUN_180671500.c:20-25），否则按参数不存在拒绝。
+		if (processId == 0u)
+		{
+			return ParamNotExist;
+		}
+		ISevPlatformHostBackend backend = SevPlatformHostBackend.Engine;
+		if (!backend.TryGetNode(processId, out string processName))
+		{
+			return ProcessNotExist;
+		}
+		if (backend.IsProcedureRunning(processId))
+		{
+			return ProcessBusy;
+		}
+		// 服务端拆除：子模块树、连线、订阅（原厂 DeleteProcedure 的三段遍历）。
+		backend.DeleteNode(processId);
 		lock (SyncRoot)
 		{
 			Processes.Remove(processId);
@@ -191,7 +206,28 @@ internal static class SevPlatformHost
 		{
 			ProcessShieldFlags.Remove(processId);
 		}
-		LogHelper.Info($"删除流程:流程={processId}");
+		// 原厂先删记录再通知（03015:258-310）；本机发起的删除由 nClientType=0 标识，
+		// 界面处理器按 !=0 过滤，因此这条通知只服务于其他客户端。
+		CSevObjectBase.RaiseProcedureUnRegister(processId, processName);
+		LogHelper.Info($"删除流程:流程={processId} {processName}");
+		return Ok;
+	}
+
+	/// <summary>
+	/// 关闭/删除一个模块节点（原厂 <c>IMVS_CloseOneModule</c> → 命令 <c>0x3ec</c> →
+	/// <c>CTopoDataMgr::DeleteModule</c>）：删引擎侧子树、连线与订阅。
+	/// 原厂对不存在的模块只记日志并返回 0（03024_18010ad10_FUN_18010ad10.c:61-69），这里同样幂等。
+	/// </summary>
+	internal static int RemoveModule(uint moduleId)
+	{
+		// 原厂 SM_CloseOneModule 的前置断言：int(nModuleId) > MODULE_ID_INVALID 时拒绝
+		// （05793_180663f90_FUN_180663f90.c:20-25），返回 -0x1fffffff。
+		if (moduleId > int.MaxValue)
+		{
+			return ParamNotExist;
+		}
+		ISevPlatformHostBackend backend = SevPlatformHostBackend.Engine;
+		backend.DeleteNode(moduleId);
 		return Ok;
 	}
 
@@ -684,6 +720,13 @@ internal static class SevPlatformHost
 
 	/// <summary>0xE0000316 流程不存在。</summary>
 	internal const int ProcessNotExist = unchecked((int)0xE0000316);
+
+	/// <summary>
+	/// 流程忙碌（结果分发未空闲），原厂删除流程的拒绝码
+	/// （docs/07-工具逆向/native/ModuleFrame/03015_180108fc0_FUN_180108fc0.c:316）；
+	/// 删除模块同样使用该码（03024_18010ad10_FUN_18010ad10.c:161）。
+	/// </summary>
+	internal const int ProcessBusy = unchecked((int)0xE0000300);
 
 	/// <summary>
 	/// 重命名模块（原厂 <c>CiMVSWorkJob::SetModuleDisplayName</c> →

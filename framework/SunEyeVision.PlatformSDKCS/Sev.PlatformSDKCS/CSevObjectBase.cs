@@ -179,6 +179,29 @@ public class CSevObjectBase
 	}
 
 	/// <summary>
+	/// 触发「流程注销」回调（原厂平台输出信息类型 788，
+	/// 见本文件 <c>case 788</c> 的分发处与 <c>ImvsSdkDefine.IMVS_ENUM_OUTPUT_PlATFORM_INFO_PROCEDURE_UNREGISTER_INFO</c>）。
+	/// 原厂由服务端在删完流程记录后发送（docs/07-工具逆向/native/ModuleFrame/03015_180108fc0_FUN_180108fc0.c:258-310）；
+	/// 本机发起的删除用 <c>nClientType = 0</c> 标识，界面处理器按 <c>!= 0</c> 过滤，避免重复摘除对象。
+	/// </summary>
+	internal static void RaiseProcedureUnRegister(uint processId, string processName)
+	{
+		ProcedureUnRegisterCallBack handler = OnProcedureUnRegisterCallBack;
+		if (handler == null)
+		{
+			return;
+		}
+		handler(new ImvsSdkDefine.IMVS_PROCEDURE_UNREGISTER_INFO
+		{
+			nClientType = 0u,
+			nProcessID = processId,
+			nErrorCode = 0,
+			strProcessName = StringUtil.UTF8GetFixLenBytes(processName ?? string.Empty, 64),
+			nReserved = new uint[4]
+		});
+	}
+
+	/// <summary>
 	/// 模块方案加载进度
 	/// </summary>
 	public static event ModuleSolutionLoadProcessCallBack OnModuleSolutionLoadProcessCallBack;

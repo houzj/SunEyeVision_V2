@@ -1186,6 +1186,69 @@ public sealed class SevCorePlatformBackend : ISevPlatformHostBackend
 		return matched;
 	}
 
+	/// <summary>流程是否在运行（删除流程/模块前的忙碌判定，原厂 <c>0xE0000300</c> 判据）。</summary>
+	public bool IsProcedureRunning(uint processId)
+	{
+		return SevExecutionEngine.IsProcedureRunning(processId);
+	}
+
+	/// <summary>
+	/// 删除引擎侧节点：子树、连线、订阅一并清理。
+	/// 原厂由服务端在 <c>CTopoDataMgr::DeleteModule</c> / <c>DeleteProcedure</c> 里完成
+	/// （docs/07-工具逆向/native/ModuleFrame/03024_18010ad10_FUN_18010ad10.c:126-168、
+	/// 03015_180108fc0_FUN_180108fc0.c:112-310）；节点不存在时幂等返回，只记日志。
+	/// </summary>
+	public void DeleteNode(uint moduleId)
+	{
+		List<uint> ids = new List<uint>();
+		CollectEngineSubtree(moduleId, ids);
+		if (ids.Count == 0)
+		{
+			LogHelper.Error($"删除引擎节点：模块不存在 id={moduleId}");
+			return;
+		}
+		SevEngineWorld.Instance.Remove(moduleId);
+		lock (ResultSubscriptions)
+		{
+			List<string> stale = new List<string>();
+			foreach (KeyValuePair<string, SevResultSubscribe> pair in ResultSubscriptions)
+			{
+				if (ids.Contains(pair.Value.SubModuleId) || ids.Contains(pair.Value.PubModuleId))
+				{
+					stale.Add(pair.Key);
+				}
+			}
+			foreach (string key in stale)
+			{
+				ResultSubscriptions.Remove(key);
+			}
+		}
+		LogHelper.Info($"删除引擎节点：id={moduleId}，含子树共 {ids.Count} 个，清理订阅 {ResultSubscriptions.Count} 条基线");
+	}
+
+	/// <summary>收集引擎侧子树 ID（含自身），用于删除后的订阅清理。</summary>
+	private static void CollectEngineSubtree(uint moduleId, List<uint> ids)
+	{
+		SevEngineModule module = SevEngineWorld.Instance.Get(moduleId);
+		if (module == null)
+		{
+			return;
+		}
+		ids.Add(moduleId);
+		foreach (SevEngineModule child in SevEngineWorld.Instance.Children(moduleId))
+		{
+			CollectEngineSubtree(child.Id, ids);
+		}
+	}
+
+	/// <summary>取引擎侧节点名；节点不存在返回 false（原厂删除前的存在性判定）。</summary>
+	public bool TryGetNode(uint moduleId, out string nodeName)
+	{
+		SevEngineModule module = SevEngineWorld.Instance.Get(moduleId);
+		nodeName = module?.Name ?? string.Empty;
+		return module != null;
+	}
+
 	/// <summary>登记/撤销结果订阅（原厂 IMVS_SubscribeResultEx / IMVS_UnSubscribeResultEx）。</summary>
 	public bool SetResultSubscription(SevResultSubscribe subscription, bool delete)
 	{

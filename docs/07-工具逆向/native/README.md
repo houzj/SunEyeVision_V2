@@ -79,3 +79,26 @@ decompile_all(output_directory="<repo>\legacy\docs\07-工具逆向\native\<目�
 
 唯一还缺的**不是函数体**，而是“`case 0x43d/0x43e` 里虚表槽位（`vtable+0x40/+0x48`）指向哪个类方法”的地址映射；
 目标函数体在 `PlatformManager/` 全量集合里已经存在，解析出地址后可直接按文件名找到，不需要再反编译新文件。
+
+### 原厂保存/加载实现位置与步骤（已在本底，2026-12-05 确认）
+
+实现体在 **ModuleFrame.dll**，不在 PlatformManager：
+- 保存：`ModuleFrame/01112_180049430_FUN_180049430.c`（1022 行）
+- 加载：`ModuleFrame/01108_180047a20_FUN_180047a20.c`（1009 行）
+
+保存步骤（按该文件内的日志标记行号）：
+200 [Save Solution][Async Begin] → 359 solution data directory →
+531 get module list from procedure → 629 get procedure list →
+692 Save running policy → 707 Save global var binding →
+718 Save procedure data → 729 Save module param binding → 779 [Async End]
+
+加载步骤：
+176 [Load Solution][Async Begin] → 303 目录/文件读取 →
+456 get module list from procedure → 581 Get procedure list →
+713 Load module data → 862 wait load threads →
+962 全局变量模块处理 → 995 Loading solution data used
+
+迁移映射（本方 → 应改成）：
+`SevSolutionPackageCodec`（包读写）对应此处的文件/目录读写；
+`SevSolutionFileStore`（对象图构建）应拆成“引擎侧建表（对应 module list/procedure data/param binding）”
+与“客户端懒加载投影”，不再在文件还原里直接建客户端节点。

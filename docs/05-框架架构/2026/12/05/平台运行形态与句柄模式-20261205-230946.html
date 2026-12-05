@@ -204,6 +204,17 @@ code{background:#f4f4f4;padding:1px 4px;border-radius:3px;font-size:13px}
 服务端侧只做交叉验证。</p>
 </div>
 
+<h2>推送宏字段进展（2026-12-05）</h2>
+<table>
+<tr><th>宏</th><th>字段格式</th><th>证据</th></tr>
+<tr><td>2003 工作状态</td><td><code>"%u-%u-%f"</code>（工作状态、执行号、进度/耗时；<code>sscanf</code> 返回 2 也接受，表示第三段可缺）</td>
+<td><code>06061_1806c2eb0</code> 的 <code>sscanf_s(param_2, "%u-%u-%f")</code> 与 <code>iVar4 == 2</code> 分支</td></tr>
+<tr><td>2002 模块信息</td><td>待解码（<code>FUN_1806c2b10</code>）</td><td>宏名已确认</td></tr>
+<tr><td>其余 2004–2050、5000</td><td>待解码</td><td>宏名见 <code>ParsePubBuf</code> 表</td></tr>
+</table>
+<p>字段统一用 <code>'-'</code> 分隔、<code>sscanf</code> 逐段取值，与请求侧一致；
+2003 的三段说明推送帧本身不带宏号前缀以外的包装，<code>ParsePubBuf</code> 已把宏号段剥掉后再交给 <code>Parse*Info</code>。</p>
+
 <h2>C7 推送通道设计（2026-12-05）</h2>
 <p>原厂把两种流量分在两条 socket 上：请求-应答走 REQ/REP，服务端事件走 PUB/SUB
 （<code>scommunication.dll</code> 导出 <code>CHKR_CommunicationHkrmqReq/Rep/Pub/Sub</code>

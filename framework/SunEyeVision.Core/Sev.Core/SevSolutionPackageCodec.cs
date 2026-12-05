@@ -54,6 +54,41 @@ public static class SevSolutionPackageCodec
 	/// <summary>槽内参数值的起始偏移（格式 7 实测：名字在 +0，值在 +266 附近）。</summary>
 	internal const int FrameValueOffset = 260;
 
+
+	/// <summary>
+	/// 找 MoudleFrame 里的模块块。两种布局并存：
+	/// 原厂布局——块名 UTF-16LE、名字在偏移 8 起、参数区在块名起点 +264（实测 ext-test.sol：272）；
+	/// 本方旧布局——块名 ASCII、块头 520。块名形态见 ModuleFrame/01120_18004e300：
+	/// "%d-%d-%s.mdata"、"%d-%s.mdata"，组/循环另有 "%d-Group-%d.mdata"、"%d-Loop-%d.mdata"。
+	/// </summary>
+	private static List<(int NameOffset, int RegionStart, uint ModuleId, bool Wide)> FindModuleBlocks(byte[] data)
+	{
+		List<(int, int, uint, bool)> blocks = new List<(int, int, uint, bool)>();
+		bool wide = data.Length > 9 && data[8] >= (byte)'0' && data[8] <= (byte)'9' && data[9] == 0;
+		if (wide)
+		{
+			string text = Encoding.Unicode.GetString(data);
+			foreach (System.Text.RegularExpressions.Match match in System.Text.RegularExpressions.Regex.Matches(text, @"(\d+)(?:-\d+)?-(?:Group-|Loop-)?[A-Za-z0-9_]+\.mdata"))
+			{
+				if (uint.TryParse(match.Groups[1].Value, out uint id))
+				{
+					int nameOffset = match.Index * 2;
+					blocks.Add((nameOffset, nameOffset + 264, id, true));
+				}
+			}
+			return blocks;
+		}
+		string ascii = Encoding.ASCII.GetString(data);
+		foreach (System.Text.RegularExpressions.Match match in System.Text.RegularExpressions.Regex.Matches(ascii, @"(\d+)(?:-\d+)?-[A-Za-z0-9_]+\.mdata"))
+		{
+			if (uint.TryParse(match.Groups[1].Value, out uint id))
+			{
+				blocks.Add((match.Index, match.Index + ModuleHeaderSize, id, false));
+			}
+		}
+		return blocks;
+	}
+
 	#region 写
 
 	/// <summary>把内存模型写成方案包。已有同名文件的条目会被覆盖，未涉及的条目原样保留。</summary>
@@ -325,17 +360,7 @@ public static class SevSolutionPackageCodec
 	{
 		byte[] buffer = (byte[])template.Clone();
 		List<SevSolutionFileStore.ModuleNode> modules = AllNodes(file.Procedures).ToList();
-		string ascii = Encoding.ASCII.GetString(buffer);
-
-		List<(int Start, uint ModuleId)> regions = new List<(int, uint)>();
-		foreach (System.Text.RegularExpressions.Match match in
-			System.Text.RegularExpressions.Regex.Matches(ascii, @"(\d+)-[A-Za-z0-9_]+\.mdata"))
-		{
-			if (uint.TryParse(match.Groups[1].Value, out uint moduleId))
-			{
-				regions.Add((match.Index + ModuleHeaderSize, moduleId));
-			}
-		}
+		List<(int NameOffset, int RegionStart, uint ModuleId, bool Wide)> regions = FindModuleBlocks(buffer);
 
 		// 每个模块的参数区里，模板没有的槽位要在保存时补进去：
 		// 原厂由服务端按模块参数表整体写盘，新增参数（如 ImageNumber / ImagePath{i}）不会因为
@@ -348,13 +373,13 @@ public static class SevSolutionPackageCodec
 		List<int> insertPositions = new List<int>(regions.Count);
 		for (int i = 0; i < regions.Count; i++)
 		{
-			int end = i + 1 < regions.Count ? regions[i + 1].Start - ModuleHeaderSize : buffer.Length;
+			int end = i + 1 < regions.Count ? regions[i + 1].NameOffset : buffer.Length;
 			SevSolutionFileStore.ModuleNode owner = modules.FirstOrDefault(m => m.Id == regions[i].ModuleId);
 			List<KeyValuePair<string, string>> missing = new List<KeyValuePair<string, string>>();
 			appended.Add(missing);
 			int slotCount = 0;
 			HashSet<string> present = new HashSet<string>(StringComparer.Ordinal);
-			for (int offset = regions[i].Start; offset + FrameSlotSize <= end; offset += FrameSlotSize)
+			for (int offset = regions[i].RegionStart; offset + FrameSlotSize <= end; offset += FrameSlotSize)
 			{
 				slotCount++;
 				string name = ReadAscii(buffer, offset, FrameValueOffset - 1);
@@ -375,7 +400,7 @@ public static class SevSolutionPackageCodec
 				WriteUtf8(buffer, offset + FrameValueOffset, value ?? string.Empty,
 					FrameSlotSize - FrameValueOffset - 1);
 			}
-			insertPositions.Add(regions[i].Start + slotCount * FrameSlotSize);
+			insertPositions.Add(regions[i].RegionStart + slotCount * FrameSlotSize);
 			if (owner == null)
 			{
 				continue;
@@ -420,15 +445,10 @@ public static class SevSolutionPackageCodec
 	/// </summary>
 	private static bool TemplateCoversAllModules(byte[] template, SevSolutionFileStore.SolutionFile file)
 	{
-		string ascii = Encoding.ASCII.GetString(template);
 		HashSet<uint> ids = new HashSet<uint>();
-		foreach (System.Text.RegularExpressions.Match match in
-			System.Text.RegularExpressions.Regex.Matches(ascii, @"(\d+)-[A-Za-z0-9_]+\.mdata"))
+		foreach ((int NameOffset, int RegionStart, uint ModuleId, bool Wide) block in FindModuleBlocks(template))
 		{
-			if (uint.TryParse(match.Groups[1].Value, out uint moduleId))
-			{
-				ids.Add(moduleId);
-			}
+			ids.Add(block.ModuleId);
 		}
 		foreach (SevSolutionFileStore.ModuleNode node in AllNodes(file.Procedures))
 		{
@@ -454,39 +474,30 @@ public static class SevSolutionPackageCodec
 		int total = 8;
 		foreach (SevSolutionFileStore.ModuleNode module in modules)
 		{
-			total += ModuleHeaderSize + (module.Params == null ? 0 : module.Params.Count) * FrameSlotSize;
+			total += 264 + (module.Params == null ? 0 : module.Params.Count) * FrameSlotSize;
 		}
-		if (total < 8 + ModuleHeaderSize)
-		{
-			total = 8 + ModuleHeaderSize;
-		}
+		if (total < 8 + 264) total = 8 + 264;
 
 		byte[] buffer = new byte[total];
-		WriteUInt32(buffer, 0, 7u);
+		WriteUInt32(buffer, 0, 5u);
 		WriteUInt32(buffer, 4, 7u);
-
 		int position = 8;
 		foreach (SevSolutionFileStore.ModuleNode module in modules)
 		{
 			string header = module.Id + "-" + (module.ModuleName ?? module.Name ?? "Module") + ".mdata";
-			WriteAscii(buffer, position, header, ModuleHeaderSize - 1);
-			position += ModuleHeaderSize;
-			if (module.Params == null)
-			{
-				continue;
-			}
+			byte[] wide = Encoding.Unicode.GetBytes(header);
+			Array.Copy(wide, 0, buffer, position, Math.Min(wide.Length, 262));
+			position += 264;
+			if (module.Params == null) continue;
 			foreach (KeyValuePair<string, string> pair in module.Params)
 			{
 				WriteAscii(buffer, position, pair.Key, FrameValueOffset - 1);
-				WriteUtf8(buffer, position + FrameValueOffset, pair.Value ?? string.Empty,
-					FrameSlotSize - FrameValueOffset - 1);
+				WriteUtf8(buffer, position + FrameValueOffset, pair.Value ?? string.Empty, FrameSlotSize - FrameValueOffset - 1);
 				position += FrameSlotSize;
 			}
 		}
-
 		return buffer;
 	}
-
 	private static byte[] BuildUiParamData(SevSolutionFileStore.ModuleNode module)
 	{
 		StringBuilder builder = new StringBuilder();
@@ -752,28 +763,21 @@ public static class SevSolutionPackageCodec
 		}
 
 		List<SevSolutionFileStore.ModuleNode> modules = AllNodes(file.Procedures).ToList();
-		string ascii = Encoding.ASCII.GetString(data);
-
-		// 收集每个模块的参数区起点（头位置 + 头长）。
-		List<(int Start, uint ModuleId)> regions = new List<(int, uint)>();
-		foreach (System.Text.RegularExpressions.Match match in
-			System.Text.RegularExpressions.Regex.Matches(ascii, @"(\d+)-[A-Za-z0-9_]+\.mdata"))
+		List<(int NameOffset, int RegionStart, uint ModuleId, bool Wide)> regions = FindModuleBlocks(data);
+		if (regions.Count == 0)
 		{
-			if (uint.TryParse(match.Groups[1].Value, out uint moduleId))
-			{
-				regions.Add((match.Index + ModuleHeaderSize, moduleId));
-			}
+			return;
 		}
 
 		for (int i = 0; i < regions.Count; i++)
 		{
-			int end = i + 1 < regions.Count ? regions[i + 1].Start - ModuleHeaderSize : data.Length;
+			int end = i + 1 < regions.Count ? regions[i + 1].NameOffset : data.Length;
 			SevSolutionFileStore.ModuleNode owner = modules.FirstOrDefault(m => m.Id == regions[i].ModuleId);
 			if (owner == null)
 			{
 				continue;
 			}
-			for (int offset = regions[i].Start; offset + FrameSlotSize <= end; offset += FrameSlotSize)
+			for (int offset = regions[i].RegionStart; offset + FrameSlotSize <= end; offset += FrameSlotSize)
 			{
 				string name = ReadAscii(data, offset, FrameValueOffset - 1);
 				if (string.IsNullOrEmpty(name))

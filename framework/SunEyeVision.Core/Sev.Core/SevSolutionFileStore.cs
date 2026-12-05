@@ -15,11 +15,19 @@ namespace SunEyeVision.Core;
 /// <summary>
 /// 方案文件（*.Sev）读写。
 ///
-/// 原厂方案由原生服务端以私有二进制格式写入/读出（IMVS_SaveSolution / IMVS_LoadSolution），
-/// 本产品没有服务端，改用自有可读格式承载同一份对象图语义：
+/// 物理格式与原厂 <c>.sol</c> 一致（<see cref="SevSolutionPackageCodec"/>）：ZIP 容器内
+/// <c>SolutionFile/VmServer.xml</c>（模块表/连线/订阅/流程）、<c>SolutionFile/MoudleFrame</c>（参数块）、
+/// <c>SolutionFile/UiParamData/_{id}+{类型}+{名}</c>（界面状态）、<c>SolutionFile/GlobalScript_0</c>、
+/// <c>SolutionFile/ModuleAttachments/*</c>（附件），只换扩展名。
+/// 本类只负责对象图 ↔ <see cref="SolutionFile"/> 的映射；物理读写全部委托
+/// <see cref="SevSolutionPackageCodec"/>。
 ///
-///   容器：ZIP（扩展名 *.Sev）
-///   内容：solution.json（SchemaVersion + 流程/模块树 + 运行参数 + 二进制参数 + UI 参数）
+/// <para>
+/// <b>已知遗留（B8 ③ 待清）</b>：子集导出/导入（<see cref="SaveSubsetToBytes"/>／
+/// <see cref="DeserializeFromBytes"/>）仍写成旧的 <c>solution.json</c> 单条目容器，
+/// 与整方案保存不是同一物理格式。替换前须先确认参数绑定（<c>ParamBindings</c>）在包格式里的承载位置，
+/// 否则复制/粘贴会丢全局变量绑定。
+/// </para>
 ///
 /// 说明：
 ///   - 连线信息在对象图里就是模块的 UI 参数（SourceIndex / TargetIndex / Position，见
@@ -312,8 +320,13 @@ public static class SevSolutionFileStore
 
 	/// <summary>
 	/// 子集导出：只捕获给定模块（含其子模块）写出同一容器格式。
-	/// 原件由服务端按流程/组切包；本产品没有服务端，用同一 solution.json 容器承载子集，
-	/// 导出文件可被本产品读回（不保证与原厂包互通）。
+	/// 原件由服务端按流程/组切包；本产品没有服务端，用同一容器承载子集，
+	/// 导出文件可被本产品读回。
+	/// <para>
+	/// <b>遗留</b>：<see cref="SaveSubsetToBytes"/> 目前仍写旧的 <c>solution.json</c> 单条目容器（见类注释），
+	/// 与整方案包（<see cref="SevSolutionPackageCodec"/>）不是同一物理格式，待 B8 ③ 统一。
+	/// 文件路径导出已走原厂包格式。
+	/// </para>
 	/// </summary>
 	public static void SaveSubset(IEnumerable<SevModule> modules, string path)
 	{

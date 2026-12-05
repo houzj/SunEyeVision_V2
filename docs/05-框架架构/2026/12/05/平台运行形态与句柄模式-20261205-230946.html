@@ -684,6 +684,13 @@ RTTI COL <code>0x24e2e8</code> → <code>.?AVCLoopNode@@</code>；表内两个�
 </ol>
 <div class="note">
 <p><b>未做</b>：本轮只核对形态与风险，不改代码。自造访问器仍保留，避免在证据缺口上做行为变更。</p>
+<p><b>B8 ③ 清点结果（具体遗留）</b>：整方案保存/读取已走原厂包格式（<code>SevSolutionFileStore.WriteFile:305</code> /
+<code>ReadFile:710</code> → <code>SevSolutionPackageCodec</code>），但子集导出/导入
+（<code>SaveSubsetToBytes:647</code> 写 <code>solution.json</code> 单条目、<code>DeserializeFromBytes:661</code> 读同一旧条目）
+仍是自有容器，与整方案不是同一物理格式；该路径被 <code>TryExportModulesToBytes</code> /
+<code>TryImportModuleDataEx</code>（模块导出与复制粘贴）使用。
+替换前必须先确认 <code>ParamBindings</code>（全局变量绑定）在包格式里的承载位置——现注释明确要求子集带参数绑定，
+直接换成包写入会把绑定丢掉。本轮只把类注释改成实际格式并标注遗留，未改行为。</p>
 </div>
 
 <h2>方案容器逐段复查（B3，2026-12-06）</h2>

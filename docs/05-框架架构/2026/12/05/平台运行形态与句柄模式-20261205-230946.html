@@ -1015,11 +1015,30 @@ P2–P4 未开始。P1 逐行读原件后发现依赖比初版清单更宽，按
 同名 <code>.xaml.cs</code>、<code>ItemTemplateSelector.cs</code>，模板字典补 <code>GroupDisplayParam</code> 键
 （原件 datatemplate 第 197-199 行）。</p>
 
-<p><b>未落地</b>：P2 运行参数页（<code>GroupRunParam</code>、<code>DynamicNameValueItemOfGroup</code>、
-<code>GroupRunParamConfigData</code>、<code>DynamicRunParamConfigControl</code> 等）、P4 通信参数页、
-P5 参数页探针与桌面实测。
+<p><b>未落地</b>：P2 运行参数页（见下表清单）、P4 通信参数页、P5 参数页探针与桌面实测。
 P1 与 P3 的模型部分同批落地，原因是 <code>DynamicObjectManager</code> 的两个静态添加方法住在
 <code>GroupDisplayParam</code>（<code>GroupDisplayParam.cs:226-285</code>）。</p>
+
+<p><b>P2 依赖盘点（2026-12-06 取证，未实施）</b>：运行参数页不是单独一个类，它拉进整套「运行参数配置」
+基础设施，总量约 3000 行，必须整批落地才能编译（任何一半都编译不过）：</p>
+<table>
+<tr><th>待迁项</th><th>原件行数</th><th>用途 / 前置</th></tr>
+<tr><td><code>RunParamConfigDecorate.cs</code></td><td>1030</td><td>运行参数与来源模块的关系装饰；<code>GetRelationDic</code>/<code>ClearRelationLeftFirst</code>/<code>DeleteFirstRelationConnectAfter</code>/<code>RecoverRelation</code>、静态 <code>GetPathInfo</code> 都被本页直接调用</td></tr>
+<tr><td><code>ParamConfigDataBase.cs</code></td><td>782</td><td>配置数据基类；静态 <code>GetRunParamConfigDecorateForGroup</code> 给每个组生成数据行</td></tr>
+<tr><td><code>GroupRunParam.cs</code></td><td>379</td><td>运行参数页本体：<code>Collection</code> 取 <code>GetAllDynamicParam</code> + UserData <code>ParamGroupNamesList/IDsList</code> 分组；<code>ConfigCommand</code> 开配置窗；<code>SelectedCommand</code> 走 <code>GetFirstParamRelationModule</code> + <code>IGroupRunParam.GetSupportDisplayForGroupData</code></td></tr>
+<tr><td><code>GroupRunParamConfigData.cs</code></td><td>355</td><td>配置窗数据：增删参数、组重排、<code>DeleteParam</code></td></tr>
+<tr><td><code>DynamicNameValueItemOfGroupCategory.cs</code></td><td>327</td><td>组节点（名称/ID/展开/选中）</td></tr>
+<tr><td><code>DynamicNameValueItemOfGroup.cs</code></td><td>173</td><td>参数行；<code>IsRelationEnable</code> 决定置灰；<code>GetGroupID/SetGroupID</code> 读写 <code>GroupIDPre</code></td></tr>
+<tr><td><code>GroupRunParamSelectableTypeItem.cs</code></td><td>32</td><td>可选类型项</td></tr>
+<tr><td><code>ModuleDecorate.cs</code> / <code>CommonParamDecorate.cs</code> / <code>IRunParam.cs</code> / <code>UpdateDecorateDelegate.cs</code></td><td>20 / 51 / 21 / 5</td><td>选中模块与参数的装饰、页接口与事件委托</td></tr>
+<tr><td><code>DynamicRunParamConfigControl</code> + <code>DynamicRunParamConfigPanal</code>(306) + <code>DynamicRunParamConfigWin</code> + <code>DynamicRunParamRelationModulesConfig(Win)</code></td><td>约 700</td><td>运行参数页控件、配置面板/窗口、关联模块配置</td></tr>
+</table>
+<p>已具备、不需新造（已逐个核到本方位置）：<code>IDynamicItemOfGroup</code>（<code>SunEyeVision.AppInterface</code>）、
+<code>DialogHandler</code>（<code>SunEyeVision.BaseData</code>）、<code>IResetConfig</code>、<code>IGroupRunParam</code> /
+<code>IGroupRunParamWithMultiParams</code>（<code>Controls.Interface</code>）、<code>IUnRedoService</code>、
+<code>GetFirstParamRelationModule</code>（<code>SevModuleExtern</code>）、
+<code>SevModuleSet</code> 的 <code>GroupIDPre</code>/<code>HeadValuePre</code>/<code>IndexListName</code>/<code>LoadModuleDLL</code>/<code>GetAllDynamicParam</code>。</p>
+
 
 
 <div class="note">

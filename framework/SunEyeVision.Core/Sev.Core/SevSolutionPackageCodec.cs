@@ -472,6 +472,10 @@ public static class SevSolutionPackageCodec
 			return UpdateXml(file.SolutionXmlTemplate, file);
 		}
 		IEnumerable<SevSolutionFileStore.ModuleNode> modules = AllNodes(file.Procedures).ToList();
+		// 节点顺序与新建方案的原厂 VmServer.xml 一致（ext-test.sol 实测）：
+		// SoftVersion / SaveInfo / SolutionInfo / MainInterfaceInfo / ModulesInfo /
+		// ProceduresInfo / GlobalSriptInfo / SaveImageGlobalParam。
+		// 后三段是原厂方案必写、但本方未建模的状态声明，缺失会让原厂工具读不到界面与脚本。
 		XElement root = new XElement("Root",
 			new XElement("SoftVersion",
 				new XElement("Version", new XAttribute("CurrentVersion", "V4.4.0"))),
@@ -483,8 +487,18 @@ public static class SevSolutionPackageCodec
 					new XAttribute("Name", "SunEyeVision.exe"))),
 			new XElement("SolutionInfo",
 				new XElement("Solution", new XAttribute("SolutionName", file.SolutionName ?? "Solution"))),
+			new XElement("MainInterfaceInfo",
+				new XElement("MainInterface", new XAttribute("FileName", "MainInterface"))),
 			BuildModules(modules, file),
-			BuildProcedures(file));
+			BuildProcedures(file),
+			new XElement("GlobalSriptInfo",
+				new XElement("Module",
+					new XAttribute("Index", "0"),
+					new XAttribute("Name", "GlobalScript"),
+					new XAttribute("DisplayName", "GlobalScript"),
+					new XAttribute("ModuleFile", ScriptEntry.Substring(Root.Length + 1)))),
+			new XElement("SaveImageGlobalParam",
+				new XElement("Param", new XAttribute("Enable", "0"), new XAttribute("Path", string.Empty))));
 
 		return new XDocument(new XDeclaration("1.0", "UTF-8", "yes"), root);
 	}

@@ -90,10 +90,11 @@ for n in ['SetBufferNodeNum', 'SetImageBufferNodeNum', 'SetSaveImageModuBigFile'
     OVERRIDE['VM_M_' + n] = ('等价', 'IMVS_SetBufferNodeNum / IMVS_PF_SetImageBufferNodeNum / SetSaveImageModuBigFile')
 for n in ['GetBufferNodeNum', 'ForceDeepCopyImage']:
     OVERRIDE['VM_M_' + n] = ('缺', '无读取槽数 / 强制深拷贝入口')
-for n in ['AllocateAlgMemory', 'AllocateAlgMemory64', 'ReleaseAlgMemory', 'AllocateMemoryInPool', 'ReleaseMemoryInPool',
-          'ReleaseSolSharedMemory', 'ReleaseSolSharedMemorySp', 'ReleaseGroupDataSharedMemory', 'ReleaseGroupDataSharedMemorySp',
+for n in ['AllocateAlgMemory', 'AllocateAlgMemory64', 'ReleaseAlgMemory', 'AllocateMemoryInPool', 'ReleaseMemoryInPool']:
+    OVERRIDE['VM_M_' + n] = ('不适用', '原厂进程内原生算法内存分配器（0x1801334c0：按 nSize/nAlignment 给原生模块 DLL 分配对齐缓冲，超 100000000 字节走另一分配器）；NativeMethods 无同名入口、全仓零引用。本产品算法为托管 + HALCON，缓冲由托管数组/HALCON 自有内存承担')
+for n in ['ReleaseSolSharedMemory', 'ReleaseSolSharedMemorySp', 'ReleaseGroupDataSharedMemory', 'ReleaseGroupDataSharedMemorySp',
           'ReleaseProcedureDataSharedMemory', 'ReleaseProcedureDataSharedMemorySp', 'BatchReleaseProcedureDataSharedMemory']:
-    OVERRIDE['VM_M_' + n] = ('缺', '全仓无 AlgMemory / 内存池 / 共享内存释放入口（grep 0 命中）')
+    OVERRIDE['VM_M_' + n] = ('不适用', '跨进程共享内存方案传输的释放侧（配套 Export*DataToSharedMem / ImportModuleDataFromSharedMem）；单进程形态无共享内存对象，方案走文件容器（见 B4 导出导入判定）')
 
 # 参数绑定
 for n in ['SetModuleParamBinding', 'DelModuleParamBinding', 'GetModuleParamBindingList',

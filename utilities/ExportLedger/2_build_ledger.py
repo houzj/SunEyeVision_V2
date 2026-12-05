@@ -1,0 +1,242 @@
+# -*- coding: utf-8 -*-
+"""第 2 步：逐项判定 242 个服务端导出在本方的承载状态（等价 / 部分 / 缺 / 待核）。
+
+修改判定时只改下面两处：OVERRIDE（逐项）与 FAMILY（家族归类），不要改统计逻辑。
+
+输入：.testdata/exports-all.tsv（第 1 步产出）
+输出：docs/07-工具逆向/native/exports-ledger.tsv（可跟踪的台账数据）
+运行顺序：1 → 2 → 3
+
+状态口径（每条都给落点或缺口理由，不允许空着）：
+  等价  家族落点存在且已验证对应入口
+  部分  落点存在但缺变体 / 缺少服务端消费
+  缺    全仓无对应能力（grep 证实）
+  待核  未逐项验证，实施批必须确认
+"""
+import io, os, re, collections, datetime
+
+LEDGER_OUT = 'docs/07-工具逆向/native/exports-ledger.tsv'
+
+rows = [l.rstrip('\n').split('\t') for l in io.open('.testdata/exports-all.tsv', encoding='utf-8') if l.strip()]
+
+# ---------------------------------------------------------------- 显式逐项判定
+# 名称 -> (状态, 备注)；未列出的按家族默认
+OVERRIDE = {}
+
+for n in ['SetGlobalVarInt', 'SetGlobalVarFloat', 'SetGlobalVarDouble', 'SetGlobalVarString',
+          'SetGlobalVarImageEx', 'SetGlobalVarPointset', 'SetGlobalVarBytes', 'SetGlobalVarLockStatus']:
+    OVERRIDE['VM_M_' + n] = ('部分', '客户端 SetVar*Value 已按原厂发 ModifyVar 动作参数，服务端消费缺失（变量值不落表）')
+for n in ['BatchSetGlobalVarInt', 'BatchSetGlobalVarFloat', 'BatchSetGlobalVarString']:
+    OVERRIDE['VM_M_' + n] = ('缺', '无自变量批处理入口，且变量表本身不生成')
+for n in ['GetGlobalVarInt', 'GetGlobalVarFloat', 'GetGlobalVarDouble', 'GetGlobalVarString',
+          'GetGlobalVarImageEx', 'GetGlobalVarPointset', 'GetGlobalVarBytes']:
+    OVERRIDE['VM_M_' + n] = ('部分', '可读 GlobalValueList 参数，但该表由服务端维护，本方无生成方 → 实际取不到')
+for n in ['DelGlobalVar']:
+    OVERRIDE['VM_M_' + n] = ('部分', '客户端 DeleteVar 动作参数已写，服务端消费缺失')
+
+for n in ['GetGlobalVarBindingList', 'GetAllGlobalModule']:
+    OVERRIDE['VM_M_' + n] = ('等价', 'IMVS_GetBindGlobalVarParam / IMVS_GetAllGlobalModule')
+
+# 流程 / 组 / 循环
+for n in ['CreateProcedure', 'DeleteProcedure']:
+    OVERRIDE['VM_M_' + n] = ('等价', 'IMVS_AddOneProcess / IMVS_DeleteOneProcess（SevProcedure）')
+for n in ['UpdateProcedure', 'GetProcedureStatus']:
+    OVERRIDE['VM_M_' + n] = ('待核', '改名走 SetProcName；状态无独立查询入口，需按原厂确认是否复用运行状态上报')
+for n in ['AddLoop', 'UpdateLoop', 'DeleteLoop', 'BatchAddLoop', 'AddLoopEx']:
+    OVERRIDE['VM_M_' + n] = ('缺', '本方无循环节点类型与 CRUD（grep LoopModuleType/AddLoop = 0）')
+for n in ['AddGroupEx', 'AddGroupSync', 'DeleteGroup', 'MoveIntoGroup', 'MoveOutFromGroup']:
+    OVERRIDE['VM_M_' + n] = ('等价', 'IMVS_AddGroupSonModule / RemoveGroupSonModule / DeleteGroupModule')
+for n in ['AddGroup', 'BatchAddGroup', 'BatchAddGroupEx', 'BatchMoveIntoGroup', 'BatchMoveOutFromGroup']:
+    OVERRIDE['VM_M_' + n] = ('缺', '无无后缀/批量建组入口')
+for n in ['SetGroupIO', 'SetGroupIOReportMode', 'GetGroupIOReportMode']:
+    OVERRIDE['VM_M_' + n] = ('等价', 'IMVS_SetGroupIO / SetGroupIOReportMode / GetGroupIOReportMode')
+for n in ['ConnectProcedure', 'DisConnectProcedure']:
+    OVERRIDE['VM_M_' + n] = ('待核', '本方流程间连接由订阅表与端口连线承载，无独立流程连接 API')
+
+# 方案
+for n in ['SaveSolutionToFile', 'LoadSolutionFromFile', 'CloseSolution']:
+    OVERRIDE['VM_M_' + n] = ('等价', 'IMVS_SaveSolution / LoadSolution / CloseSolution')
+for n in ['CancelSaveSolution', 'CancelLoadSolution', 'AsyncCloseSolution', 'SetLoadSolutionState', 'GetSolutionDescData']:
+    OVERRIDE['VM_M_' + n] = ('缺', '无取消/异步/加载状态/方案摘要入口')
+for n in ['GetCurrentConfigOfSolution']:
+    OVERRIDE['VM_M_' + n] = ('待核', '方案当前配置由方案对象承载，无导出为缓冲的入口')
+
+# 导出导入
+for n in ['ExportProcedureData', 'ImportProcedureData', 'ExportGroupData', 'ImportGroupData']:
+    OVERRIDE['VM_M_' + n] = ('等价', 'IMVS_ExportProcess / ImportProcess / ExportGroupModule / ImportGroupModule')
+for n in ['CancelExportProcedureData', 'CancelImportProcedureData', 'CancelExportGroupData', 'CancelImportGroupData',
+          'BatchExportProcedureData', 'BatchImportProcedureData', 'BatchCancelExportProcedureData', 'BatchCancelImportProcedureData',
+          'ExportModuleDataToSharedMem', 'ImportModuleDataFromSharedMem', 'RelaseSharedMemory']:
+    OVERRIDE['VM_M_' + n] = ('缺', '取消/批量/共享内存形态导出导入无对应入口')
+
+# 结果
+for n in ['QueryModuleHistoryResult', 'ClearModuleHistoryResult', 'QueryModuleRunningState',
+          'KeepLastResultUnchange', 'SetReportStateOfBindingVar', 'SetVarReportState',
+          'SetCustomOutput', 'GetCustomOutput', 'DelCustomOutput', 'ClearCustomOutput']:
+    OVERRIDE['VM_M_' + n] = ('等价', 'IMVS_QueryModuleHistoryResult / ClearModuleHistoryResult / QueryModuleRunningState / '
+                                   'KeepModuleLastResult / SetVarReportState / Set·Get·Del·ClearCustomOutputSubscribeInfo')
+for n in ['QueryModuleHistoryResultEx']:
+    OVERRIDE['VM_M_' + n] = ('待核', 'Ex 变体参数不同，需核对协议')
+for n in ['SelectModuleResult', 'SelectAllModuleResult', 'SelectNoneModuleResult']:
+    OVERRIDE['VM_M_' + n] = ('等价', 'IMVS_SetReportModuleResult（选中=上报白名单）/ SetReportModuleResult_All/None')
+for n in ['SetResultCallback', 'QueryModuleConfigParam', 'QueryModuleConfigParamEx']:
+    OVERRIDE['VM_M_' + n] = ('缺', '无对应入口')
+
+# 缓冲 / 内存
+for n in ['SetBufferNodeNum', 'SetImageBufferNodeNum', 'SetSaveImageModuBigFile']:
+    OVERRIDE['VM_M_' + n] = ('等价', 'IMVS_SetBufferNodeNum / IMVS_PF_SetImageBufferNodeNum / SetSaveImageModuBigFile')
+for n in ['GetBufferNodeNum', 'ForceDeepCopyImage']:
+    OVERRIDE['VM_M_' + n] = ('缺', '无读取槽数 / 强制深拷贝入口')
+for n in ['AllocateAlgMemory', 'AllocateAlgMemory64', 'ReleaseAlgMemory', 'AllocateMemoryInPool', 'ReleaseMemoryInPool',
+          'ReleaseSolSharedMemory', 'ReleaseSolSharedMemorySp', 'ReleaseGroupDataSharedMemory', 'ReleaseGroupDataSharedMemorySp',
+          'ReleaseProcedureDataSharedMemory', 'ReleaseProcedureDataSharedMemorySp', 'BatchReleaseProcedureDataSharedMemory']:
+    OVERRIDE['VM_M_' + n] = ('缺', '全仓无 AlgMemory / 内存池 / 共享内存释放入口（grep 0 命中）')
+
+# 参数绑定
+for n in ['SetModuleParamBinding', 'DelModuleParamBinding', 'GetModuleParamBindingList',
+          'BindGlobalVar', 'UnBindGlobalVar']:
+    OVERRIDE['VM_M_' + n] = ('等价', 'IMVS_SetModuleParamBinding / DelModuleParamBinding / GetModuleParamBindingList / '
+                                   'BindGlobalVarParam / UnBindGlobalVarParam')
+
+# 运行策略
+for n in ['SetProcedureRunningParam', 'GetProcedureRunningParam']:
+    OVERRIDE['VM_M_' + n] = ('等价', 'IMVS_SetProcRunParam / GetProcRunParam（停止条件）+ 连续间隔')
+for n in ['SetProcedureRunningPolicy', 'GetProcedureRunningPolicy']:
+    OVERRIDE['VM_M_' + n] = ('等价', 'IMVS_SetProcedureRunPolicy / GetProcedureRunPolicy')
+for n in ['EnableReentrant', 'SetUnsupportReentrantModules', 'SetReentrantMaxTimes']:
+    OVERRIDE['VM_M_' + n] = ('等价', 'IMVS_SetProcedureReentrant / GetProcedureReentrant（重入开关与上限）')
+for n in ['GetProcessorInfo', 'GetDongleSeries', 'GetFreePort', 'SetLastError', 'Initialize', 'UnInitialize',
+          'IsUploadRstEnabled', 'SetCheckRunningStatus', 'SetExcludeModuleName', 'EnableSharedMemGlobalPrefix',
+          'GetModuleMapping', 'ReportData', 'GetDefaultConfigByFile', 'GetCurrentConfigByFile',
+          'RequestChangeSol', 'NotifyIncGlobalCameraNum', 'NotifyDecGlobalCameraNum', 'GetGlobalCameraList',
+          'SetRunningControlParam', 'SetGlobalProcedureDelayTime', 'EnableForceProcess',
+          'GetOwnerProcedureRunningPolicy', 'GetOwnerProcedureRunningParam']:
+    OVERRIDE['VM_M_' + n] = ('待核', '平台配置类，未逐项核对本方是否已有等价语义')
+
+# 执行
+for n in ['RunProcedureOnce', 'RunProcedureOnceEx', 'RunProcedureContinuously', 'StopRunProcedure', 'RunModuleSelf']:
+    OVERRIDE['VM_M_' + n] = ('等价', 'IMVS_ExecuteOnce(_V30) / ContinousRunStart(_V30) / StopExecute(_V30) / SelfExecuteOneModule')
+for n in ['TryRunProcedureOnce', 'TryRunProcedureOnceById', 'RunModuleById', 'StopOwnerProcedure', 'BatchRunModuleSelf']:
+    OVERRIDE['VM_M_' + n] = ('待核', '带触发命令/归属流程的执行变体，未核对')
+
+# 模块节点
+for n in ['AddModuleNode', 'AddModuleNodeEx', 'AddModuleNodeSync', 'UpdateModuleNode', 'UpdateModuleNodeEx',
+          'DeleteModuleNode', 'SetModuleNodeState', 'GetModuleNodeState',
+          'CopyModuleNodeParam', 'CopyModuleNodeAlgParam', 'GetModuleParam', 'GetModuleAllParam', 'SetModuleParam',
+          'ResetModuleNodeAlgParam', 'GetModuleNodeInfo', 'GetModuleNodeInfoEx', 'GetInnerErrorModuleList']:
+    OVERRIDE['VM_M_' + n] = ('等价', 'IMVS_AddOneModule / SetModuDisplayName / CloseOneModule / EnableModule / GetModuleState / '
+                                   'CopyModuleParam / CopyModuleAlgParam / GetParamList / SetDefaultParamList / GetModuErrorInfoList')
+for n in ['BatchAddModuleNode', 'BatchAddModuleNodeEx', 'GetModuleRuntimeInfo', 'SetModuleRuntimeInfo',
+          'GetModuleId', 'GetModuleHandleById', 'GetModuleHandleByName', 'GetCreateModuleCause', 'GetModuleGuid']:
+    OVERRIDE['VM_M_' + n] = ('待核', '批量建节点 / 运行时信息 / 句柄查询未核对')
+
+# 输入状态
+for n in ['ClearInputValue', 'GetInputState']:
+    OVERRIDE['VM_M_' + n] = ('待核', '无清空输入 / 输入状态查询入口')
+for n in ['SetInputString', 'SetInputInt', 'SetInputFloat', 'SetInputDouble', 'SetInputImage', 'SetInputPointset', 'SetInputBytes']:
+    OVERRIDE['VM_M_' + n] = ('等价', 'IMVS_SetInputString / Int / Float / Image / Pointset / Bytes（Double 走 Float 通道）')
+
+# IO / 容器
+for n in ['SetProcedureIO']:
+    OVERRIDE['VM_M_' + n] = ('等价', 'IMVS_SetProcedureIO')
+for n in ['GetStaticIOShallowData', 'RelateModules', 'GetModuleContainerLink', 'GetRelateModuleInfo']:
+    OVERRIDE['VM_M_' + n] = ('缺', '无静态 IO 浅数据 / 容器关联维护入口')
+for n in ['GetModuleIOBeSubjectByModulesRunParam', 'DelModuleIOBeSubectByRunParamRelation']:
+    OVERRIDE['VM_M_' + n] = ('等价', 'IMVS_QueryIOBeSubscribed / DeleteIOBeSubscribedByParams')
+for n in ['AddContainerRelateModule', 'GetContainerRelateModuleInfo']:
+    OVERRIDE['VM_M_' + n] = ('等价', 'IMVS_AddContainerRelateModule / GetContainerRelateModuleInfo')
+
+# 回调
+for n in ['SetNotifyEventCallback', 'SetEventCalBack', 'SetCustomDataCallBack', 'NotifyEvent', 'SetLogLevel']:
+    OVERRIDE['VM_M_' + n] = ('缺', '无通知事件/自定义数据回调/日志级别入口（平台输出信息回调另有 IMVS_RegisterOutputPlatformInfoCallBack）')
+
+# 连接订阅
+for n in ['ConnectModule', 'DisConnectModule', 'SubScribe', 'UnSubScribe']:
+    OVERRIDE['VM_M_' + n] = ('等价', 'IMVS_ConnectOneModule / DisConnectOneModule / SubscribeResultEx / UnSubscribeResultEx')
+
+# 输出
+for n in ['GetOutputString', 'GetOutputInt', 'GetOutputFloat', 'GetOutputDouble', 'GetOutputImage', 'GetOutputPointset', 'GetOutputBytes']:
+    OVERRIDE['VM_M_' + n] = ('等价', '端口值：SevIO.GetValue / DynamicOutput.GetOutput*')
+
+# 参数读写
+SCALAR = ['GetString', 'GetInt', 'GetFloat', 'GetDouble', 'GetBytes', 'GetImage', 'GetImageEx', 'GetPointset',
+          'SetString', 'SetInt', 'SetFloat', 'SetDouble', 'SetBytes', 'SetImage', 'SetImageEx', 'SetPointset',
+          'SetBinayData', 'GetBinayData']
+for n in SCALAR:
+    OVERRIDE['VM_M_' + n] = ('等价', 'IMVS_GetParamValue / SetParamValue / GetBinaryData / GetBinaryLength / SetBinaryData')
+for n in ['GetNextModuleList', 'GetNextModuleListEx', 'SetNextModuleList', 'SetNextModuleListEx']:
+    OVERRIDE['VM_M_' + n] = ('缺', '本方执行顺序按连线图推导，无显式后继模块列表的读写入口')
+
+for n in ['BatchGetString', 'BatchGetInt', 'BatchGetFloat', 'BatchGetDouble',
+          'BatchSetString', 'BatchSetInt', 'BatchSetFloat', 'BatchSetDouble']:
+    OVERRIDE['VM_M_' + n] = ('缺', '无批量读写入口')
+
+# ---------------------------------------------------------------- 家族
+FAMILY = [
+    (r'^_(Set|BatchSet|Get|Del)GlobalVar', '全局变量值读写'),
+    (r'^_SetInput|^_ClearInputValue|^_GetInputState', '模块输入写入'),
+    (r'^_GetOutput', '模块输出读取'),
+    (r'^_(Get|Set)(String|Int|Float|Double|Bytes|Image|ImageEx|Pointset|BinayData)$|^_(BatchGet|BatchSet)', '模块参数读写'),
+    (r'^_(Add|Update|Delete|BatchAdd)ModuleNode|^_(Set|Get)ModuleNodeState|^_CopyModuleNode|^_(Get|Set)ModuleParam$'
+     r'|^_GetModuleAllParam$|^_ResetModuleNodeAlgParam|^_GetModuleNodeInfo|^_(Get|Set)ModuleRuntimeInfo'
+     r'|^_GetModuleId$|^_GetModuleHandle|^_GetCreateModuleCause|^_GetModuleGuid$|^_GetInnerErrorModuleList', '模块节点 CRUD 与信息'),
+    (r'^_(Connect|DisConnect)Module|^_(Un)?SubScribe$|^_GetModuleIOBeSubject|^_DelModuleIOBeSubect', '模块连接与订阅'),
+    (r'^_(Try)?RunProcedure|^_StopRunProcedure|^_RunModuleSelf|^_BatchRunModuleSelf|^_RunModuleById|^_StopOwnerProcedure'
+     r'|^_Enable(Force|Reentrant)|^_SetUnsupportReentrantModules|^_SetReentrantMaxTimes', '执行与运行控制'),
+    (r'^_(Create|Update|Delete)Procedure|^_GetProcedureStatus|^_(Add|Update|Delete|BatchAdd)Loop|^_AddLoopEx'
+     r'|^_(Add|BatchAdd|Delete)Group|^_Move(Into|OutFrom)Group|^_BatchMove|^_(Connect|DisConnect)Procedure', '流程 / 组 / 循环 CRUD'),
+    (r'^_(Save|Load|CancelSave|CancelLoad|AsyncClose|Close)Solution|^_SetLoadSolutionState|^_GetCurrentConfigOfSolution|^_GetSolutionDescData', '方案生命周期'),
+    (r'^_(Export|Import|CancelExport|CancelImport|BatchExport|BatchImport|BatchCancel|RelaseSharedMemory)', '导出 / 导入'),
+    (r'^_(QueryModuleHistoryResult|ClearModuleHistoryResult|SelectModuleResult|SelectAllModuleResult|SelectNoneModuleResult'
+     r'|SetResultCallback|SetReportStateOfBindingVar|SetVarReportState|SetCustomOutput|GetCustomOutput|DelCustomOutput'
+     r'|ClearCustomOutput|QueryModuleConfigParam)', '结果、历史与上报'),
+    (r'^_(Allocate|Release)(AlgMemory|MemoryInPool)|^_Release.*SharedMemory|^_BatchRelease', '内存池与共享内存'),
+    (r'^_(SetNotifyEventCallback|SetEventCalBack|SetCustomDataCallBack|NotifyEvent|SetLogLevel)', '回调与事件注册'),
+    (r'^_(Set|Del|Get)ModuleParamBinding|^_(Bind|UnBind)GlobalVar|^_GetGlobalVarBindingList', '参数绑定'),
+    (r'^_(Set|Get)ProcedureRunningParam|^_(Set|Get)ProcedureRunningPolicy|^_SetRunningControlParam'
+     r'|^_GetOwnerProcedureRunningParam|^_GetOwnerProcedureRunningPolicy|^_SetGlobalProcedureDelayTime'
+     r'|^_GetProcessorInfo|^_SetLastError|^_GetDongleSeries|^_GetFreePort|^_RequestChangeSol'
+     r'|^_Notify(Inc|Dec)GlobalCameraNum|^_GetGlobalCameraList|^_Initialize$|^_UnInitialize$|^_IsUploadRstEnabled'
+     r'|^_SetCheckRunningStatus|^_SetExcludeModuleName|^_EnableSharedMemGlobalPrefix|^_GetModuleMapping$|^_ReportData'
+     r'|^_GetDefaultConfigByFile|^_GetCurrentConfigByFile|^_EnableForceProcess', '平台配置与运行策略'),
+    (r'^_SetProcedureIO|^_SetGroupIO|^_GetGroupIOReportMode|^_SetGroupIOReportMode|^_GetStaticIOShallowData|^_RelateModules'
+     r'|^_GetModuleContainerLink|^_GetRelateModuleInfo|^_AddContainerRelateModule|^_GetContainerRelateModuleInfo', 'IO 声明与容器关联'),
+    (r'^_SetBufferNodeNum|^_GetBufferNodeNum|^_SetImageBufferNodeNum|^_ForceDeepCopyImage|^_KeepLastResultUnchange'
+     r'|^_QueryModuleRunningState|^_SetSaveImageModuBigFile', '结果缓冲与图像槽'),
+    (r'^_GetAllGlobalModule', '全局模块查询'),
+    (r'^_(Get|Set)NextModuleList', '后继模块（执行依赖）'),
+]
+
+
+def family_of(name):
+    core = '_' + name.split('_', 2)[2]
+    for pat, fam in FAMILY:
+        if re.match(pat, core):
+            return fam
+    return '其它'
+
+
+items = []
+for d, a, n, f, sig in rows:
+    if n.startswith('PF_M_'):
+        fam, st, note, landing = 'PF 服务协议（进程内消息）', '等价', 'EXE 形态通信未启用（保留原厂接线，实现为未启用占位）', 'IMVS_PF_* 9 项：Init/Deinit→CreateHandle/DestroyHandle；MsgDeal 同进程直调；Set/GetBinaryData→IMVS_Set/GetBinaryData；三个回调→平台回调表'
+    else:
+        fam = family_of(n)
+        st, note = OVERRIDE.get(n, ('待核', '未逐项核对'))
+        landing = ''
+    items.append((d, a, n, f, sig, fam, st, landing, note))
+
+cnt = collections.Counter(i[6] for i in items)
+print('总数', len(items), dict(cnt))
+unknown = [i[2] for i in items if i[6] == '待核']
+print('待核数量', len(unknown))
+
+io.open(LEDGER_OUT, 'w', encoding='utf-8').write(
+    '\n'.join('\t'.join([d, a, n, f, sig, fam, str(st), landing, note]) for d, a, n, f, sig, fam, st, landing, note in items))
+
+byfam = collections.defaultdict(collections.Counter)
+for it in items:
+    byfam[it[5]][it[6]] += 1
+print()
+for fam, c in sorted(byfam.items(), key=lambda x: -sum(x[1].values())):
+    print(f'{fam:26} 合计{sum(c.values()):3} 等价{c["等价"]:3} 部分{c["部分"]:3} 缺{c["缺"]:3} 待核{c["待核"]:3}')

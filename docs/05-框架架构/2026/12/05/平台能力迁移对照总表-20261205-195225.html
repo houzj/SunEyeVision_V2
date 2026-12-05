@@ -20,7 +20,7 @@ code{background:#f3f4f6;padding:1px 4px;border-radius:3px;font-size:12px}
 .legend{font-size:12px;color:#4b5563;margin:6px 0 0}
 </style></head><body>
 <h1>平台能力迁移对照总表</h1>
-<p>生成时间：2026-12-05 21:55:56　口径：与 VisionMaster 4.4.0 原厂实现逐项对照；原厂证据标注到「伪代码文件:行号」或「托管反编译文件:行号」。</p>
+<p>生成时间：2026-12-05 22:15:49　口径：与 VisionMaster 4.4.0 原厂实现逐项对照；原厂证据标注到「伪代码文件:行号」或「托管反编译文件:行号」。</p>
 <h2>缺口看板（先看这里）</h2>
 <div class="cards">
 <div class="card total"><div class="num">227</div><div class="lab">SDK 入口总数（重载合并）</div></div>
@@ -30,7 +30,7 @@ code{background:#f3f4f6;padding:1px 4px;border-radius:3px;font-size:12px}
 <div class="card neutral"><div class="num">4</div><div class="lab">不实现（形态外/范围外）</div></div>
 <div class="card neutral"><div class="num">5</div><div class="lab">语义等价空操作（不计缺口）</div></div>
 </div>
-<p class="legend">核对关系：209 已实现 + 0 本次缺口 + 9 已挂起 + 4 不实现 + 5 语义等价 = 227 入口。「本次缺口」= 本次平台能力接入要解决的项；「已挂起」按用户决定（加密狗 5 / 跨机 3 / 3D 1）不计入本次；「不实现」为形态外或产品范围外（服务器密码 3 / 导出算子 1），已在代码层明确不支持。</p><p class="legend"><b>这只是 SDK 入口口径。</b>平台程序集口径另计：全局脚本 4 件套已迁入并接通 7 个入口；VM.Compress 与 VM.CommonData 在本方已有等价类型；VM.ExtensionMethod 待全局变量模块接入；控件库 3 项（CostomDialog / CalibGuide / WpfCustomPlot）未迁。</p>
+<p class="legend">核对关系：209 已实现 + 0 本次缺口 + 9 已挂起 + 4 不实现 + 5 语义等价 = 227 入口。「本次缺口」= 本次平台能力接入要解决的项；「已挂起」按用户决定（加密狗 5 / 跨机 3 / 3D 1）不计入本次；「不实现」为形态外或产品范围外（服务器密码 3 / 导出算子 1），已在代码层明确不支持。</p><p class="legend"><b>这只是 SDK 入口口径。</b>平台程序集口径另计：全局脚本 4 件套已迁入并接通 7 个入口；VM.Compress 与 VM.CommonData 在本方已有等价类型；VM.ExtensionMethod 待全局变量模块接入；控件库 3 项（CostomDialog / CalibGuide / WpfCustomPlot）未迁。</p><p class="legend"><b>服务端导出能力另有一份逐项台账</b>：ModuleFrame 233 个 <code>VM_M_*</code> + PlatformManager 9 个 <code>PF_M_*</code> 共 242 项，每项给出地址、签名、伪代码文件、我方落点与缺口理由。可跟踪数据：<a href="../../07-工具逆向/native/exports-ledger.tsv">exports-ledger.tsv</a>；HTML 视图见同目录《服务端导出能力台账（242 项）》；生成脚本 <code>utilities/ExportLedger/</code>（1→2→3）。本页统计的是 SDK 契约入口，两者口径不同、不互相抵扣。</p>
 <h3>缺口按原因分组</h3>
 <table><tr><th>分组</th><th>数量</th><th>性质</th><th>为什么还没补</th><th>下一步 / 谁决定</th></tr>
 <tr><td><b>加密狗授权</b></td><td>5</td><td>已挂起（本次不接入）</td><td>原厂用加密狗承载授权与数据加解密；本产品不接狗，这 5 个入口显式返回不支持。其中 CheckDataEncryptByDongle 已按「无狗 = 数据未加密」真实回填，不算缺口。</td><td>已按用户决定挂起，不计入本次平台能力接入；恢复条件：产品确定接加密狗授权。</td></tr>

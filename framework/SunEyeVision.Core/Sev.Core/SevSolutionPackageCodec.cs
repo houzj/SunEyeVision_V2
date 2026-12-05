@@ -211,6 +211,7 @@ public static class SevSolutionPackageCodec
 		}
 
 		// 连线：原厂用 FollowingModules 表示后继；订阅单独放在 ModuleSubscribe。
+		// 原厂一条模块对写一条 Following / Front，重复项直接丢弃（端口对由订阅表承载）。
 		Dictionary<uint, List<uint>> following = new Dictionary<uint, List<uint>>();
 		foreach (SevSolutionFileStore.ConnectionNode connection in file.Connections)
 		{
@@ -219,11 +220,16 @@ public static class SevSolutionPackageCodec
 				list = new List<uint>();
 				following[connection.SrcModuleId] = list;
 			}
-			list.Add(connection.DstModuleId);
+			if (!list.Contains(connection.DstModuleId))
+			{
+				list.Add(connection.DstModuleId);
+			}
 		}
 
 		XElement connectElement = new XElement("ModuleCommonConnect");
 		XElement subscribeElement = new XElement("ModuleSubscribe");
+		// 订阅表：文件带原厂订阅行就逐行照抄，没有则按连接表展开（同一份规则在装载侧复用）。
+		List<SevSolutionFileStore.SubscriptionNode> subscriptions = SevSolutionFileStore.BuildSubscriptions(file);
 		foreach (SevSolutionFileStore.ModuleNode module in modules)
 		{
 			if (procedureIds.Contains(module.Id))
@@ -233,9 +239,10 @@ public static class SevSolutionPackageCodec
 			XElement moduleElement = new XElement("Module", new XAttribute("Index", module.Id));
 			// 原厂每个模块同时声明前驱与后继。
 			XElement frontElement = new XElement("FrontModules");
+			HashSet<uint> fronts = new HashSet<uint>();
 			foreach (SevSolutionFileStore.ConnectionNode connection in file.Connections)
 			{
-				if (connection.DstModuleId == module.Id)
+				if (connection.DstModuleId == module.Id && fronts.Add(connection.SrcModuleId))
 				{
 					frontElement.Add(new XElement("Front", new XAttribute("Index", connection.SrcModuleId)));
 				}
@@ -252,38 +259,32 @@ public static class SevSolutionPackageCodec
 			moduleElement.Add(followingElement);
 			connectElement.Add(moduleElement);
 
-			foreach (SevSolutionFileStore.ConnectionNode connection in file.Connections)
+			foreach (SevSolutionFileStore.SubscriptionNode subscription in subscriptions)
 			{
-				if (connection.DstModuleId != module.Id)
+				if (subscription.SubModuleId != module.Id)
 				{
 					continue;
 				}
-				// 原厂对图像通道同时订阅宽、高、像素格式，一条连线共 4 条 Subscribe
-				// （样本：1 . InImage . 0 . Image；1 . InImageWidth . 0 . ImageWidth；
-				//        1 . InImageHeight . 0 . ImageHeight；1 . InImagePixelFormat . 0 . PixelFormat）。
-				bool isImage = (connection.DstPort ?? string.Empty).IndexOf("Image", StringComparison.OrdinalIgnoreCase) >= 0;
-				string srcPort = connection.SrcPort ?? "Image";
-				AddSubscribe(subscribeElement, module.Id, connection.DstPort, connection.SrcModuleId, srcPort);
-				if (isImage)
-				{
-					// 原厂源端口名是 Width / Height / PixelFormat，不是 ImageWidth。
-					AddSubscribe(subscribeElement, module.Id, connection.DstPort + "Width", connection.SrcModuleId, "Width");
-					AddSubscribe(subscribeElement, module.Id, connection.DstPort + "Height", connection.SrcModuleId, "Height");
-					AddSubscribe(subscribeElement, module.Id, connection.DstPort + "PixelFormat", connection.SrcModuleId, "PixelFormat");
-				}
+				AddSubscribe(subscribeElement, subscription);
 			}
 		}
 
 		return new XElement("ModulesInfo", baseElement, connectElement, subscribeElement);
 	}
 
-	private static void AddSubscribe(XElement parent, uint dstModuleId, string dstPort,
-		uint srcModuleId, string srcPort)
+	private static void AddSubscribe(XElement parent, SevSolutionFileStore.SubscriptionNode subscription)
 	{
-		parent.Add(new XElement("Subscribe",
-			new XAttribute("Relation",
-				string.Format(CultureInfo.InvariantCulture, "{0} . {1} . {2} . {3} . {2} . 0 . All . 1",
-					dstModuleId, dstPort, srcModuleId, srcPort))));
+		string relation = string.IsNullOrEmpty(subscription.Raw)
+			? string.Format(CultureInfo.InvariantCulture, "{0} . {1} . {2} . {3} . {4} . {5} . {6} . 1",
+				subscription.SubModuleId,
+				subscription.SubInput ?? string.Empty,
+				subscription.PubModuleId,
+				subscription.PubOutput ?? string.Empty,
+				subscription.IndexModuleId,
+				subscription.IsIndexConstant,
+				string.IsNullOrEmpty(subscription.Index) ? "All" : subscription.Index)
+			: subscription.Raw;
+		parent.Add(new XElement("Subscribe", new XAttribute("Relation", relation)));
 	}
 
 	private static XElement BuildProcedures(SevSolutionFileStore.SolutionFile file)
@@ -559,15 +560,21 @@ public static class SevSolutionPackageCodec
 			foreach (XElement following in moduleElement.Element("FollowingModules")?.Elements("Following")
 				?? Enumerable.Empty<XElement>())
 			{
-				file.Connections.Add(new SevSolutionFileStore.ConnectionNode
-				{
-					SrcModuleId = from,
-					DstModuleId = (uint?)following.Attribute("Index") ?? 0u
-				});
+			uint to = (uint?)following.Attribute("Index") ?? 0u;
+			if (file.Connections.Any(c => c.SrcModuleId == from && c.DstModuleId == to))
+			{
+				continue;
+			}
+			file.Connections.Add(new SevSolutionFileStore.ConnectionNode
+			{
+				SrcModuleId = from,
+				DstModuleId = to
+			});
 			}
 		}
 
-		// 订阅里的端口名回填到连线上（原厂 Relation 的第 2/4 段是端口）。
+		// 订阅表逐行保留（原厂 Relation 八段），同时把端口名回填到连线上（第 2/4 段是端口）。
+		// 订阅表是客户端 RelateIO 的唯一来源，连接表只决定前后序模块；两张表必须同时还原。
 		foreach (XElement subscribe in document.Root?.Element("ModulesInfo")?.Element("ModuleSubscribe")?.Elements("Subscribe")
 			?? Enumerable.Empty<XElement>())
 		{
@@ -583,6 +590,17 @@ public static class SevSolutionPackageCodec
 			{
 				continue;
 			}
+			file.Subscriptions.Add(new SevSolutionFileStore.SubscriptionNode
+			{
+				SubModuleId = dstId,
+				SubInput = parts[1],
+				PubModuleId = srcId,
+				PubOutput = parts[3],
+				IndexModuleId = parts.Length > 4 && uint.TryParse(parts[4], out uint indexId) ? indexId : srcId,
+				IsIndexConstant = parts.Length > 5 && uint.TryParse(parts[5], out uint isIndexConstant) ? isIndexConstant : 0u,
+				Index = parts.Length > 6 ? parts[6] : "All",
+				Raw = relation
+			});
 			SevSolutionFileStore.ConnectionNode connection = file.Connections.FirstOrDefault(
 				c => c.SrcModuleId == srcId && c.DstModuleId == dstId);
 			if (connection != null)

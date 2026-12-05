@@ -311,7 +311,7 @@ internal sealed class SevEngineWorld
 		}
 	}
 
-	internal void Connect(uint preId, uint nextId, string portName)
+	internal void Connect(uint preId, uint nextId)
 	{
 		lock (_sync)
 		{
@@ -345,6 +345,32 @@ internal sealed class SevEngineWorld
 				RelatePort(input, output);
 			}
 			RefreshReady(next);
+		}
+	}
+
+	/// <summary>
+	/// 按订阅表记录的端口名精确关联（原厂订阅行本身就是叶子端口对：InImage ← Image、
+	/// InImageWidth ← Width 等）。同名多个端口时不会互相串，命不中不猜。
+	/// </summary>
+	internal bool RelatePorts(uint preId, string pubPort, uint nextId, string subPort)
+	{
+		if (string.IsNullOrEmpty(pubPort) || string.IsNullOrEmpty(subPort))
+		{
+			return false;
+		}
+		lock (_sync)
+		{
+			SevEngineModule pre = Get(preId);
+			SevEngineModule next = Get(nextId);
+			SevEnginePort input = next?.FindPort(subPort, isInput: true);
+			SevEnginePort output = pre?.FindPort(pubPort, isInput: false);
+			if (input == null || output == null)
+			{
+				return false;
+			}
+			RelatePort(input, output);
+			RefreshReady(next);
+			return input.Relate != null;
 		}
 	}
 

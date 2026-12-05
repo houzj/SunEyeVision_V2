@@ -964,16 +964,33 @@ public sealed class SevCorePlatformBackend : ISevPlatformHostBackend
 		}
 	}
 
-	/// <summary>模块连接边（原厂由平台服务端维护：前置模块 → 后继模块）。</summary>
-	private static readonly List<(uint PreModuleId, uint NextModuleId)> ModuleEdges =
-		new List<(uint PreModuleId, uint NextModuleId)>();
-
-	/// <summary>清空连接边（加载/关闭方案时调用）。</summary>
-	internal static void ResetModuleEdges()
+	/// <summary>
+	/// 装载方案时按文件重建订阅表（原厂 ModuleFrame 装载在同一批里还原模块表、连接表与订阅表）。
+	/// 订阅行同时决定引擎侧端口关联，客户端 RelateIO 再从这张表惰性取回。
+	/// </summary>
+	internal static void RestoreSubscriptions(IEnumerable<SevResultSubscribe> subscriptions)
 	{
-		lock (ModuleEdges)
+		lock (ResultSubscriptions)
 		{
-			ModuleEdges.Clear();
+			ResultSubscriptions.Clear();
+			int total = 0;
+			int related = 0;
+			foreach (SevResultSubscribe subscription in subscriptions)
+			{
+				if (subscription == null || string.IsNullOrEmpty(subscription.SubInput))
+				{
+					continue;
+				}
+				total++;
+				ResultSubscriptions[SubscribeKey(subscription.SubModuleId, subscription.SubInput)] = subscription;
+				if (SevEngineWorld.Instance.RelatePorts(
+					subscription.PubModuleId, subscription.PubOutput,
+					subscription.SubModuleId, subscription.SubInput))
+				{
+					related++;
+				}
+			}
+			LogHelper.Info($"方案订阅表重建：{total} 条，引擎侧端口关联 {related} 条");
 		}
 	}
 
@@ -982,7 +999,7 @@ public sealed class SevCorePlatformBackend : ISevPlatformHostBackend
 	{
 		// 原厂由服务端在 ConnectOneModule 里记录连接并按端口类型建立关联；
 		// 引擎侧世界即服务端模块表的等价物，客户端随后用 GetModuleConnects + ApplyPortRelation 还原投影端口。
-		SevEngineWorld.Instance.Connect(preModuleId, nextModuleId, null);
+		SevEngineWorld.Instance.Connect(preModuleId, nextModuleId);
 		return true;
 	}
 
@@ -1172,9 +1189,8 @@ public sealed class SevCorePlatformBackend : ISevPlatformHostBackend
 	/// <summary>登记/撤销结果订阅（原厂 IMVS_SubscribeResultEx / IMVS_UnSubscribeResultEx）。</summary>
 	public bool SetResultSubscription(SevResultSubscribe subscription, bool delete)
 	{
-		SevSolution solution = SevSolution.Instance;
-		if (subscription == null || solution?.AllModules == null || subscription.SubModuleId == 0u
-			|| string.IsNullOrEmpty(subscription.SubInput))
+		// 订阅表归服务端所有：登记不要求客户端对象图已存在（原厂客户端对象是服务端的投影）。
+		if (subscription == null || subscription.SubModuleId == 0u || string.IsNullOrEmpty(subscription.SubInput))
 		{
 			return false;
 		}

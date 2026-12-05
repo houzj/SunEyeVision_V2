@@ -85,6 +85,15 @@ public static class SevSolutionFileStore
 		public List<ConnectionNode> Connections { get; set; } = new List<ConnectionNode>();
 
 		/// <summary>
+		/// 端口订阅表（原厂 <c>VmServer.xml/ModulesInfo/ModuleSubscribe/Subscribe@Relation</c>）。
+		/// 原厂这份表是客户端 <c>RelateIO</c> 的唯一来源（<c>SevModule.LoadModuleRelateIO</c> 经
+		/// <c>IMVS_GetMultiModuleSubscribe</c> 取回），与连接表各司其职：连接表只喂前后序模块，
+		/// 订阅表才决定端口关联。此前只把订阅里的端口名回填到连线上、丢掉其余行，
+		/// 装载后订阅表为空，端口关联永久为空。
+		/// </summary>
+		public List<SubscriptionNode> Subscriptions { get; set; } = new List<SubscriptionNode>();
+
+		/// <summary>
 		/// 流程运行策略（原厂随方案保存）。按 <c>IMVS_PROCEDURE_RUN_POLICY</c> 的原始字节存，
 		/// 避免自定义结构没覆盖到的字段在往返中丢失。
 		/// </summary>
@@ -110,6 +119,32 @@ public static class SevSolutionFileStore
 		public uint DstModuleId { get; set; }
 
 		public string DstPort { get; set; }
+	}
+
+	/// <summary>
+	/// 一条端口订阅（原厂 <c>Subscribe@Relation</c> 的八段：
+	/// 订阅方模块 . 订阅方端口 . 发布方模块 . 发布方端口 . 索引模块 . 索引是否常量 . 索引端口 . 保留位）。
+	/// 一条图像连线在原厂文件里是四行（Image / Width / Height / PixelFormat），
+	/// 本类型逐行保留，不做合并。
+	/// </summary>
+	public sealed class SubscriptionNode
+	{
+		public uint SubModuleId { get; set; }
+
+		public string SubInput { get; set; }
+
+		public uint PubModuleId { get; set; }
+
+		public string PubOutput { get; set; }
+
+		public uint IndexModuleId { get; set; }
+
+		public uint IsIndexConstant { get; set; }
+
+		public string Index { get; set; }
+
+		/// <summary>原厂关系串原文；写回时优先按原文输出，保证未建模的部分不丢。</summary>
+		public string Raw { get; set; }
 	}
 
 	/// <summary>一条参数绑定：绑定项结构体原始字节 + 归属键（全局变量绑定 / 模块参数绑定）。</summary>
@@ -293,10 +328,10 @@ public static class SevSolutionFileStore
 		SevEngineWorld.Instance.Reset();
 		// 模块表由本文件还原：先标记根集合为已加载，避免还原途中 Modules 懒加载回调引擎造成递归。
 		solution.MarkModulesKnownEmpty();
-		// 订阅表随方案走：换方案时先清空，再由 RestoreConnections 重建，避免上一次次方案的订阅残留。
+		// 订阅表与连接边同属服务端状态：换方案时一并清空，随后由本文件一次性重建。
+		// 原厂装载（ModuleFrame）在同一批里还原模块表、连接表、订阅表，不存在“只还原其中一张”的中间状态。
 		SevCorePlatformBackend.ResetResultSubscriptions();
-		SevCorePlatformBackend.ResetModuleEdges();
-		// 按原厂分工：这里只建“服务端”那一半（模块表/端口/参数/界面状态/连线）。
+		// 按原厂分工：这里只建“服务端”那一半（模块表/端口/参数/界面状态/连线/订阅）。
 		// 客户端对象图由 VmModuleSet.get_Modules → LoadModules 从同一张表建投影，
 		// 见 legacy/docs/07-工具逆向/decompiled/Managed/VM.Core.Project/VM.Core/VmModuleSet.cs。
 		// 之前在这里顺手建客户端节点，等于同一批模块建两遍，画布与 solution.Modules 会分裂成两份。
@@ -304,10 +339,27 @@ public static class SevSolutionFileStore
 		{
 			RestoreEngineModule(node, 10999u, "ProcedureModule", isProcedure: true);
 		}
+		// 连接表：前后序模块（客户端 NextModules/PreModules 的唯一来源）。
 		foreach (ConnectionNode connection in file.Connections)
 		{
-			SevEngineWorld.Instance.Connect(connection.SrcModuleId, connection.DstModuleId, null);
+			SevEngineWorld.Instance.Connect(connection.SrcModuleId, connection.DstModuleId);
 		}
+		// 订阅表：端口关联（客户端 RelateIO 的唯一来源）。与连接表同批写入，缺一即为半张表。
+		List<SevResultSubscribe> subscriptions = new List<SevResultSubscribe>();
+		foreach (SubscriptionNode node in BuildSubscriptions(file))
+		{
+			subscriptions.Add(new SevResultSubscribe
+			{
+				SubModuleId = node.SubModuleId,
+				SubInput = node.SubInput,
+				PubModuleId = node.PubModuleId,
+				PubOutput = node.PubOutput,
+				IndexModuleId = node.IndexModuleId,
+				Index = node.Index,
+				IsIndexConstant = node.IsIndexConstant
+			});
+		}
+		SevCorePlatformBackend.RestoreSubscriptions(subscriptions);
 		// 运行策略与结果缓存设置随方案还原（老文件没有这两段时保持对象默认值）。
 		if (!string.IsNullOrEmpty(file.RunPolicy))
 		{
@@ -422,48 +474,82 @@ public static class SevSolutionFileStore
 		}
 	}
 
-	/// <summary>恢复连接：按模块 id + 端口名找回端口，用 RelateIO 建立订阅（与原厂连接语义一致）。</summary>
-	private static void RestoreConnections(SevSolution solution, List<ConnectionNode> connections)
+	/// <summary>
+	/// 取方案文件的订阅表：连接表覆盖到的模块对按原厂规则展开（一条图像连线 = 主通道 + 宽/高/像素格式），
+	/// 未被任何连线覆盖的订阅行（触发串、常量等不在模块图里的来源）逐行保留。
+	/// 这样既不会像之前那样把已展开的端口名再展开一遍（InImageWidthWidth），也不会丢掉原厂的额外订阅。
+	/// </summary>
+	internal static List<SubscriptionNode> BuildSubscriptions(SolutionFile file)
 	{
-		if (connections == null || connections.Count == 0)
-		{
-			return;
-		}
-		int restored = 0;
+		List<SubscriptionNode> list = new List<SubscriptionNode>();
+		HashSet<string> keys = new HashSet<string>(StringComparer.Ordinal);
+		List<ConnectionNode> connections = file.Connections ?? new List<ConnectionNode>();
+		HashSet<string> edgePairs = new HashSet<string>(StringComparer.Ordinal);
 		foreach (ConnectionNode connection in connections)
 		{
-			if (!solution.AllModules.TryGetValue(connection.SrcModuleId, out SevModule src)
-				|| !solution.AllModules.TryGetValue(connection.DstModuleId, out SevModule dst))
-			{
-				continue;
-			}
-			SevIO srcIo = src.Outputs?.GetLeafIO(connection.SrcPort);
-			SevIO dstIo = dst.Inputs?.GetLeafIO(connection.DstPort);
-			if (srcIo == null || dstIo == null)
-			{
-				SunEyeVision.Log.LogHelper.Error($"恢复连接失败：{connection.SrcModuleId}[{connection.SrcPort}] -> {connection.DstModuleId}[{connection.DstPort}]");
-				continue;
-			}
-			if (!SevCorePlatformBackend.ApplyPortRelation(dstIo, srcIo))
-			{
-				SunEyeVision.Log.LogHelper.Error($"恢复连接未建立：{connection.SrcModuleId}[{connection.SrcPort}] -> {connection.DstModuleId}[{connection.DstPort}]");
-				continue;
-			}
-			// 订阅表同样要随方案重建：客户端加载后靠 IMVS_GetMultiModuleSubscribe 惰性还原 RelateIO，
-			// 只设内存关联而不登记订阅，重开方案后客户端仍拿不到连线。
-			SevPlatformHostBackend.Engine.SetResultSubscription(new SevResultSubscribe
-			{
-				SubModuleId = connection.DstModuleId,
-				SubInput = connection.DstPort,
-				PubModuleId = connection.SrcModuleId,
-				PubOutput = connection.SrcPort
-			}, false);
-			// 模块连接边同样要重建：客户端 LoadNextAndPreModules 靠 IMVS_GetMultiModuleConnect 还原
-			// 前后序模块，画布连线就是从 <c>NextModules</c> 画出来的。
-			SevPlatformHostBackend.Engine.ConnectModules(connection.SrcModuleId, connection.DstModuleId);
-			restored++;
+			edgePairs.Add(EdgeKey(connection.SrcModuleId, connection.DstModuleId));
 		}
-		SunEyeVision.Log.LogHelper.Info($"恢复连接：{restored}/{connections.Count}");
+		// 原厂额外的订阅行（不属于任何连线）原样保留。
+		foreach (SubscriptionNode node in file.Subscriptions ?? new List<SubscriptionNode>())
+		{
+			if (node != null && !edgePairs.Contains(EdgeKey(node.PubModuleId, node.SubModuleId)))
+			{
+				Add(node.SubModuleId, node.SubInput, node.PubModuleId, node.PubOutput, node.Raw);
+			}
+		}
+		foreach (ConnectionNode connection in connections)
+		{
+			string srcPort = connection.SrcPort ?? "Image";
+			Add(connection.DstModuleId, connection.DstPort, connection.SrcModuleId, srcPort, null);
+			if (IsAuxiliaryPort(connection.DstPort))
+			{
+				continue;
+			}
+			if ((connection.DstPort ?? string.Empty).IndexOf("Image", StringComparison.OrdinalIgnoreCase) >= 0)
+			{
+				Add(connection.DstModuleId, connection.DstPort + "Width", connection.SrcModuleId, "Width", null);
+				Add(connection.DstModuleId, connection.DstPort + "Height", connection.SrcModuleId, "Height", null);
+				Add(connection.DstModuleId, connection.DstPort + "PixelFormat", connection.SrcModuleId, "PixelFormat", null);
+			}
+		}
+		return list;
+
+		void Add(uint subModuleId, string subInput, uint pubModuleId, string pubOutput, string raw)
+		{
+			if (string.IsNullOrEmpty(subInput) || string.IsNullOrEmpty(pubOutput))
+			{
+				return;
+			}
+			string key = subModuleId + "|" + subInput + "|" + pubModuleId + "|" + pubOutput;
+			if (!keys.Add(key))
+			{
+				return;
+			}
+			list.Add(new SubscriptionNode
+			{
+				SubModuleId = subModuleId,
+				SubInput = subInput,
+				PubModuleId = pubModuleId,
+				PubOutput = pubOutput,
+				IndexModuleId = pubModuleId,
+				Index = "All",
+				Raw = raw
+			});
+		}
+	}
+
+	/// <summary>图像通道的辅助端口名（宽/高/像素格式）；这些端口不再派生新一轮辅助订阅。</summary>
+	private static bool IsAuxiliaryPort(string portName)
+	{
+		return !string.IsNullOrEmpty(portName)
+			&& (portName.EndsWith("Width", StringComparison.Ordinal)
+				|| portName.EndsWith("Height", StringComparison.Ordinal)
+				|| portName.EndsWith("PixelFormat", StringComparison.Ordinal));
+	}
+
+	private static string EdgeKey(uint srcModuleId, uint dstModuleId)
+	{
+		return srcModuleId.ToString() + ">" + dstModuleId;
 	}
 
 	/// <summary>

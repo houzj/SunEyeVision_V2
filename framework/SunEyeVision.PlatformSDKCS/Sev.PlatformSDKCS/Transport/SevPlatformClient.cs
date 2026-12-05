@@ -49,6 +49,13 @@ internal sealed class SevPlatformClient : IDisposable
 	internal const uint CommandGetProcessWorkStatus = 1054u;
 
 	/// <summary>
+	/// 查询模块状态（原厂 1039，<c>CServerManager::SM_GetModuleState</c>，报文 <c>"%d-%u"</c> =
+	/// (1039, 模块 ID)，应答第 1 段 <c>"OK"</c>、第 2 段 <c>nEnableFlag</c>、第 3 段 <c>nCallBackFlag</c>，
+	/// <c>05859_1806780b0:100</c> / 应答解析 <c>:130-145</c>）。
+	/// </summary>
+	internal const uint CommandGetModuleState = 1039u;
+
+	/// <summary>
 	/// 推送宏的下界。原厂请求命令码是 <c>0x3e9</c>–<c>0x48f</c>（1001–1167），
 	/// 推送宏是 <c>0x7d0</c>（2000）起，两者区间不重叠，可据此在同一连接上分流。
 	/// </summary>

@@ -732,6 +732,13 @@ internal static class NativeMethods
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
+	// 原厂把 nEnableFlag 初值传 1、并回写 nCallBackFlag（05263_180642d50:44 → 05859_1806780b0）。
+	public static int IMVS_PF_GetCallBackModuResStatus(IntPtr handle, uint nModuleID, out int nCallBackFlag)
+	{
+		return SevPlatformHost.GetCallBackModuResStatus(handle, nModuleID, out nCallBackFlag);
+	}
+
+	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
 	public static int IMVS_CopyModuleParam(IntPtr handle, uint nSrcModuleId, uint nDstModuleId)
 	{
 				// 全部参数：运行参数 + 二进制参数 + 界面参数。

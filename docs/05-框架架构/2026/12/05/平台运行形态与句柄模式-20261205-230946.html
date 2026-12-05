@@ -423,12 +423,18 @@ userData 存 <code>+0x2400</code>，并把同一对值写进 <code>+0x13a80</cod
 模式 2 走命令 1054 向服务端查，本地模式直接读表。句柄无效 <code>0xE0000006</code>、
 流程 ID 为 0 回 <code>0xE0000001</code>。默认值 0 的语义是「从未执行过 = 空闲」</td></tr>
 <tr><td><code>IMVS_PF_GetModulesByProcessId</code><br><code>IMVS_PF_GetModulesByProcessId_U</code></td>
-<td>两者都调 <code>FUN_180620cc0(handle, nProcessID, pList, flag)</code>，<b>flag 分别为 0 与 1</b>
-（<code>05276_180643950:40</code> / <code>05277_180643a40:36</code>）。函数体内 <code>flag==0</code> 时按
-<code>iVar5*0xd2+3</code> 拷一个字符串，<code>flag!=0</code> 时按另一套循环拷更多字段
-（<code>04933_180620cc0:103</code> / <code>:146</code>）——即<b>两种模块列表元素布局</b></td>
-<td><b>暂不实现</b>：要先确定两种布局与 <code>IMVS_MODULE_INFO</code>/<code>_U</code> 变体的元素大小对应关系，
-现有证据只到「同一函数、flag 不同」，不足以保证填对结构</td></tr>
+<td>两者都调 <code>FUN_180620cc0(obj, nProcessID, pOut, flag)</code>，<b>flag 分别为 0 与 1</b>
+（<code>05276_180643950:40</code> / <code>05277_180643a40:36</code>）。
+关键在同一函数内部（<code>04933_180620cc0</code>）：
+①取数用的是 <b>与 <code>IMVS_GetModuleListInProcess</code> 同一个</b> <code>FUN_1806706f0</code>
+（<code>:62</code>），中间表按 <code>0x99</code> dwords = <b>612 字节</b>步长，即标准
+<code>IMVS_MODULE_INFO</code>；
+②差别只在<b>输出转换</b>：flag=0 时按 <code>0xd2</code> dwords = <b>840 字节</b>步长写出，
+并在 <code>i*0xd2+3</code> 处多拷一个字符串（<code>:103-118</code>）；flag≠0 走另一套字段拷贝（<code>:120-160</code>）。
+③输出缓冲尺寸 <code>memset(param_3,0,0x1a7494)</code>（约 1.73MB），中间表 <code>0x134654</code>（约 1.26MB）</td>
+<td><b>暂不实现</b>：取数链已经明确，卡点是<b>调用方那个 840 字节的输出结构</b>
+（本方 <code>ImvsSdkDefine</code> 里没有对应定义，原厂也没给托管包装）。
+下一步应重建该结构布局再实现，而不是继续找查询命令</td></tr>
 <tr><td><code>IMVS_PF_SetAllCameraCheckParam</code></td>
 <td><code>CClientManager::PF_SetAllCameraCheckParam</code>（<code>04990_180630e10</code>）：
 <code>SM_GetAllModuleList</code> 取全部模块，只对模块名为 <code>GlobalCameraModule</code> 或
@@ -450,9 +456,10 @@ userData 存 <code>+0x2400</code>，并把同一对值写进 <code>+0x13a80</cod
 （1039, <code>nModuleID</code>，<code>:100</code>）；应答需 ≥3 段，第 1 段 <code>"OK"</code>，第 2 段
 <code>atoi</code> 写 <code>nEnableFlag</code>、第 3 段写 <code>nCallBackFlag</code>（<code>:130-145</code>）；
 入口给 <code>nEnableFlag</code> 传的初值是 <code>1</code>（<code>05263_180642d50:44</code>）</td>
-<td><b>暂不实现</b>：要按模块回答「是否使能 + 是否已回调结果」两个状态，
-本方只有 <code>ModuleEnableFlags</code>，没有按模块的回调结果标志；补状态与
-<code>PF_GetProcessWorkStatus</code> 同批，留 B5</td></tr>
+<td><b>已实现</b>：<code>nCallBackFlag</code> 落到本方已有的结果上报开关
+（<code>SevResultReportSwitch.ShouldReport</code>，与 <code>IMVS_SetReportModuleResult</code> 同一份），
+为此给后端补了 <code>IsReportModuleResultEnabled</code> 读取口；
+模式 2 走命令 1039 取应答第 3 段，本地模式直接读开关。只暴露第三段（原厂本入口也只回写它）</td></tr>
 <tr><td><code>IMVS_PF_GetCameraConnectStatus</code></td>
 <td>入口 <code>05291_1806446c0</code> 句柄无效回 <code>0xe0000006</code>，否则调 <code>FUN_1806311c0</code>；
 该函数反编译出来是<b>空函数体</b>（<code>04992_1806311c0</code> 只有 8 行）</td>

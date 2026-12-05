@@ -520,6 +520,13 @@ public interface ISevPlatformHostBackend
 	bool SetReportModuleWhitelist(uint[] moduleIds);
 
 	/// <summary>
+	/// 查询某模块当前是否上报结果（原厂 <c>IMVS_PF_GetCallBackModuResStatus</c> 的
+	/// <c>nCallBackFlag</c> 出参；服务端由 <c>SM_GetModuleState</c> 命令 1039 回答，
+	/// <c>05859_1806780b0:130-145</c>）。与 <see cref="SetReportModuleResult"/> 是同一份开关的读写两面。
+	/// </summary>
+	bool IsReportModuleResultEnabled(uint moduleId);
+
+	/// <summary>
 	/// 脚本上报数据（原厂 <c>IMVS_ReportData</c>）：脚本把数据交给平台，
 	/// 由平台再走脚本上报回调（<c>OnGlobalScriptReportCallBack</c>）。
 	/// </summary>

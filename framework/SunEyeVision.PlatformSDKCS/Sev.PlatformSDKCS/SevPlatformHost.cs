@@ -278,6 +278,28 @@ internal static class SevPlatformHost
 			}
 			return "OK-" + workStatus.ToString(CultureInfo.InvariantCulture);
 		}
+		if (command == SevPlatformClient.CommandGetModuleState)
+		{
+			// 1039 查询模块状态（原厂 SM_GetModuleState，报文 "%d-%u"）：应答三段，
+			// 第 1 段 "OK"、第 2 段 nEnableFlag、第 3 段 nCallBackFlag（05859_1806780b0:130-145）。
+			ISevPlatformHostBackend backend = SevPlatformHostBackend.Engine;
+			uint moduleId;
+			if (!uint.TryParse(payload, NumberStyles.Integer, CultureInfo.InvariantCulture, out moduleId))
+			{
+				return SevPlatformFrameCodec.ComposeError(unchecked((int)0xE0000109));
+			}
+			uint enableFlag;
+			lock (ModuleEnableFlags)
+			{
+				enableFlag = ModuleEnableFlags.TryGetValue(moduleId, out uint flag) ? flag : 0u;
+			}
+			uint callBackFlag = backend.IsReportModuleResultEnabled(moduleId) ? 1u : 0u;
+			return string.Concat(
+				"OK-",
+				enableFlag.ToString(CultureInfo.InvariantCulture),
+				"-",
+				callBackFlag.ToString(CultureInfo.InvariantCulture));
+		}
 		if (command != SevPlatformClient.CommandRegister)
 		{
 			return SevPlatformFrameCodec.ComposeError(ImvsSdkDefine.IMVS_EC_NOT_SUPPORT);
@@ -2743,11 +2765,52 @@ internal static class SevPlatformHost
 		return Ok;
 	}
 
+	/// <summary>
+	/// 查询模块状态里的「回调结果标志」（原厂 <c>IMVS_PF_GetCallBackModuResStatus</c>，
+	/// <c>05263_180642d50</c> → <c>SM_GetModuleState</c>，<c>05859_1806780b0</c>）：
+	/// 入口句柄无效回 <c>0xE0000006</c>；内部应答三段（<c>OK</c> / <c>nEnableFlag</c> / <c>nCallBackFlag</c>，
+	/// <c>:130-145</c>），本入口只暴露第三段。模式 2 走命令 <b>1039</b>，本地模式读与
+	/// <c>IMVS_SetReportModuleResult</c> 同一份开关（<see cref="ISevPlatformHostBackend.IsReportModuleResultEnabled"/>）。
+	/// </summary>
+	internal static int GetCallBackModuResStatus(IntPtr handle, uint moduleId, out int callBackFlag)
+	{
+		callBackFlag = 0;
+		if (handle == IntPtr.Zero || handle != _handle)
+		{
+			return unchecked((int)0xE0000006);
+		}
+		SevPlatformClient remote;
+		lock (SyncRoot)
+		{
+			remote = _client;
+		}
+		if (remote != null)
+		{
+			string body = remote.Request(
+				SevPlatformClient.CommandGetModuleState,
+				moduleId.ToString(CultureInfo.InvariantCulture));
+			if (SevPlatformFrameCodec.TryParseError(body, out int remoteCode))
+			{
+				return remoteCode;
+			}
+			string[] replyFields = SevPlatformFrameCodec.SplitFields(body, '-');
+			if (replyFields.Length < 3 || !replyFields[0].StartsWith("OK", StringComparison.Ordinal))
+			{
+				return unchecked((int)0xE0000109);
+			}
+			return int.TryParse(replyFields[2], NumberStyles.Integer, CultureInfo.InvariantCulture, out callBackFlag)
+				? Ok
+				: unchecked((int)0xE0000109);
+		}
+		ISevPlatformHostBackend backend = SevPlatformHostBackend.Engine;
+		callBackFlag = backend.IsReportModuleResultEnabled(moduleId) ? 1 : 0;
+		return Ok;
+	}
+
 	/// <summary>连续运行循环：固定周期（起点到起点）执行一轮并上报空闲状态。</summary>
 	private static void ContinuousLoop(uint processId, ContinuousRunTask run)
 	{
-		CancellationToken token = run.Cancellation.Token;
-		while (!token.IsCancellationRequested)
+		CancellationToken token = run.Cancellation.Token;		while (!token.IsCancellationRequested)
 		{
 			Stopwatch watch = Stopwatch.StartNew();
 			// 与单次投递共用执行闸与状态上报（原厂连续执行同样由方案线程串行消费）。

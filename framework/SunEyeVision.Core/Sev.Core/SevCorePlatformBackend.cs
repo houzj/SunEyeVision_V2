@@ -2362,6 +2362,15 @@ public sealed class SevCorePlatformBackend : ISevPlatformHostBackend
 	}
 
 	/// <summary>
+	/// 查询某模块当前是否上报结果（原厂 PF_GetCallBackModuResStatus 的 nCallBackFlag，
+	/// 服务端 SM_GetModuleState 命令 1039 回答）。与上面的 Set 走同一份开关。
+	/// </summary>
+	public bool IsReportModuleResultEnabled(uint moduleId)
+	{
+		return SevResultReportSwitch.ShouldReport(moduleId);
+	}
+
+	/// <summary>
 	/// 脚本上报数据（原厂 <c>IMVS_ReportData</c>）：转给平台脚本上报回调。
 	/// 该回调是客户端可见的唯一脚本上报通道（<c>SevSolution.OnGlobalScriptReportCallBack</c>）。
 	/// </summary>

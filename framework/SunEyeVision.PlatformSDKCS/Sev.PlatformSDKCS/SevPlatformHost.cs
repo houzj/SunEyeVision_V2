@@ -2151,9 +2151,14 @@ internal static class SevPlatformHost
 		}
 		byte[] bytes = Encoding.UTF8.GetBytes(value);
 		int copy = Math.Min(bytes.Length, (int)bufferSize - 1);
-		if (copy > 0 && buffer != IntPtr.Zero)
+		if (buffer != IntPtr.Zero && bufferSize > 0)
 		{
-			Marshal.Copy(bytes, 0, buffer, copy);
+			if (copy > 0)
+			{
+				Marshal.Copy(bytes, 0, buffer, copy);
+			}
+			// 空串也必须写结尾 0：调用方按 C 字符串读取缓冲，不写终止符会把未初始化字节当值
+			// （实测空 AllItemsId 读回残留 '`'，通信页新增行时 int.Parse 失败）。
 			Marshal.WriteByte(buffer, copy, 0);
 		}
 		return Ok;

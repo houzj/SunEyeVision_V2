@@ -819,6 +819,12 @@ public abstract class SevModuleSet : SevModule, ISevModuleSet, ISevFrameBase, IP
 			{
 				return ActivatorWrap.CreateInstance("SunEyeVision.Core.SevProcedure", new object[1] { proInfo }) as SevModule;
 			}
+			// 流程通信模块在原厂是原生 ProcedureComm.dll（Global\ProcedureComm），参数由模块自己应答，
+			// 不在 XML 声明里（见 SevProcedureCommModule 的取证注释）；本产品用托管类承载同一协议。
+			if (moduleName == "ProcedureComm" && proInfo is ImvsSdkDefine.IMVS_MODULE_INFO commInfo)
+			{
+				return new SevProcedureCommModule(commInfo);
+			}
 			return ActivatorWrap.CreateInstance("SunEyeVision.Core.SevModule", new object[2] { proInfo, moduleName }) as SevModule;
 		}
 		Type type = assembly.GetTypes().FirstOrDefault((Type p) => typeof(SevModule).IsAssignableFrom(p));

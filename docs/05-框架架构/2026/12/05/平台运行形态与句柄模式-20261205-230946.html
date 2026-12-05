@@ -1102,17 +1102,31 @@ P2–P4 未开始。P1 逐行读原件后发现依赖比初版清单更宽，按
 <li><b>流程通信设置</b>：<code>10001 流程</code> 参数窗页签为 输入/输出/运行/显示/<b>通信配置</b>，与
 <code>ProcedureModuleAlgorithmTab.xml:70-86</code> 一致；通信页渲染「发送方式：定时发送（选中）/流程结束时发送 + 加号」，
 日志两次 <code>UserTempConverter</code> 命中 <code>GroupCommunicationParam</code>，说明桥接模板链已接通。</li>
-<li><b>加号新增通信行未成功</b>（页面无变化）：日志
-<code>[ProcedureCommDynamicIO::AddIOCommandExecute] Error in the application.</code> 堆栈为
-<code>ModuleManager.GetParamValue(…) → ProcedureCommUnitDynamicIO.get_ID() → ProcedureComm?.Params["AllItemsId"]</code>
-（<code>ProcedureCommUnitDynamicIO.cs:96</code>、<code>ProcedureCommDynamicIO.cs:298</code>）。
-根因：流程通信模块由 <code>SevModuleSet.AddOrGetProcedureCommunicaitonModule</code> 以 <code>nRelateModuleType=26</code>、
-名字 <code>ProcedureComm</code> 动态取得；本方既没有该模块的声明包（<code>modules/</code> 与部署目录均无 <code>ProcedureComm</code>），
-原厂安装目录里也搜不到含 <code>AllItemsId</code> 的 XML（UTF-8 与 UTF-16 都查过），说明它的参数表来自原生模块而非 XML 声明。
-因此加号在 <code>get_ID()</code> 读 <code>AllItemsId</code> 时抛错，被与原件同形的 <code>catch</code> 记录后页面无更新。
-未处理：不自行造 <code>ProcedureComm</code> 参数表，需按原厂原生模块口径补该模块（或取得其参数表证据）后再验。</li>
+<li><b>加号新增通信行（2026-12-06 补证后重测）</b>：原厂该模块是原生实现，声明包里没有参数表——
+<code>Module(sp)\x64\Global\ProcedureComm</code> 下 <code>ProcedureComm.xml</code> 只有
+<code>Base/Input/Output/TransmitInfo</code> 四组（1 006 字节），<code>ProcedureCommAlgorithm.xml</code> 为空
+<code>&lt;AlgorithmParamList/&gt;</code>，<code>ProcedureCommAlgorithmTab.xml</code> 为空 <code>&lt;Tabs/&gt;</code>。
+参数由模块自己按名字应答，REA 反编译 <code>ProcedureComm.dll</code>（sha256 <code>f58e27de…</code>，Ghidra 12.1.4，
+789 函数）得到读取分发函数 <code>FUN_1800144b0</code>：
+<code>GetTimerItems</code>（挑模式 1 的项输出 (id, 间隔)）、<code>AllItemsId</code>（每项「id + ';'」，分隔符 ';' 位于
+<code>0x18001d1dc</code>，末尾带分号，对应 <code>ProcedureCommDynamicIO.cs:110</code> 的 <code>TrimEnd(';').Split(';')</code>）、
+<code>ItemMode</code> / <code>Interval</code> / <code>TargetDevice</code> / <code>IODeviceID</code> / <code>AddressIndex</code> /
+<code>ControllerOK</code> / <code>ControllerNG</code> / <code>ControllerTimeout</code>（读当前选中项字段）；
+命令入口 <code>FUN_180014e10</code> 识别 <code>AddItem</code> / <code>DeleteItem</code> / <code>SelectItem</code> /
+<code>DeleteAllItems</code>。据此按本产品分层补托管承载 <code>SevProcedureCommModule</code>（Core，
+<code>SevModuleSet.CreateModuleToolRe</code> 按模块名接），并在 <code>SevPlatformHost.GetParamValue</code> 修掉
+「值为空串时不写结尾 0」的缺陷（实测空 <code>AllItemsId</code> 读回残留字节 '`'，导致 <code>int.Parse</code> 失败）。</li>
+<li><b>现状：加号已越过参数协议，但行模板绑定阶段崩溃</b>（进程级，无托管异常日志）。桌面实测记录：
+<code>AddItem=1</code> → <code>ItemMode=1</code> → <code>SelectItem=1</code> → <code>Interval=100</code> 全部按原厂命令序写入，
+<code>AllItemsId</code> 变成 <code>"1;"</code>，行对象创建完成并进入 <code>ObservableCollectionA.Add</code>；
+随后 Windows 事件日志记录 <code>Application Error</code> + <code>.NET Runtime</code>：
+<code>coreclr.dll 0xc0000005</code>、exit code <code>0x80131506</code>（运行时内部错误，典型栈溢出）。
+临时文件探针定位到：<code>ModifyDisplayIndex</code> 之后行模板开始求值，
+<code>AddressItemListA</code> getter 仅被调用 1 次（排除该 getter 自身递归），
+<code>CommDevice_SelectedChanged</code> 内 <code>GetAllAddresses</code> 返回 0 条、<code>EnumEntrysA</code> 与
+<code>CurValueA</code> 赋值均返回，崩溃发生在其后的绑定求值阶段。**该项未闭口**，下一步按行模板逐个绑定属性定位。</li>
 </ul>
-<p><b>未落地</b>：P5 剩余项（重开后参数行恢复、通信行新增依赖原生 <code>ProcedureComm</code> 模块参数表）与动态参数恢复链。
+<p><b>未落地</b>：P5 剩余项（重开后参数行恢复、通信行模板绑定崩溃定位）与动态参数恢复链。
 P1 与 P3 的模型部分同批落地，原因是 <code>DynamicObjectManager</code> 的两个静态添加方法住在
 <code>GroupDisplayParam</code>（<code>GroupDisplayParam.cs:226-285</code>）。</p>
 

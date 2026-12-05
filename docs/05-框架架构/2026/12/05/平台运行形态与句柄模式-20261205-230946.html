@@ -702,6 +702,42 @@ Win10+ 用 <code>offset - ΔIdle*100/total</code>，<code>offset</code> 按空�
 面板数值是否随负载变化、模式 1 下 2011 广播是否到达客户端，均需实机运行确认，按用户要求测试后置。</p>
 </div>
 
+<h2>2017 流程注销接收侧已接入，并查清模式 2 的真实前置：对象同步（2026-12-06）</h2>
+<table>
+<tr><th>项</th><th>证据</th><th>结论</th></tr>
+<tr><td>2017 报文</td><td><code>CServerManager::ParseProcedureUnregisterInfo</code>（<code>06091_1806d05b0</code>）：
+<code>FUN_18063d6d0(param_2, DAT_180ab4910, …)</code>，分隔符实测 <code>"*"</code>；少于 4 段回 <code>0xE0000007</code>；
+第 1/2/4 段 <code>atoi</code>、第 3 段按 <code>%s</code> 写 64 字节</td>
+<td>载荷 <code>流程ID*错误码*流程名*客户端类型</code></td></tr>
+<tr><td>2017 结构</td><td>解析侧落点：<code>+0=第4段</code>、<code>+4=第1段</code>、<code>+8=第2段</code>、<code>+12=名字(64)</code>，
+<code>memset 0x58</code> 加尾部保留共 92 字节；回调 <code>infoType 0x314</code>；
+与本方 <code>ImvsSdkDefine.IMVS_PROCEDURE_UNREGISTER_INFO</code>（<code>nClientType/nProcessID/nErrorCode/strProcessName[64]/nReserved[4]</code>，
+<code>Marshal.SizeOf</code> = 92）逐字段吻合</td>
+<td>已按该顺序还原并走 infoType <code>788</code></td></tr>
+<tr><td>2017 生产侧</td><td>载荷里的 <code>nClientType</code> 是<b>发起删除的客户端类型</b>；
+本方 <code>SevSolution.cs:4349</code> 的消费判据是 <code>nClientType != 0</code> 才摘对象（0 表示本机已删、跳过）</td>
+<td><b>暂不广播</b>：当前没有远端删除命令，无法归因发起方；<code>HandleServerCommand</code> 也还没拿到会话身份。
+硬发 0 会被对端跳过，发任意非 0 是编造契约</td></tr>
+</table>
+<div class="note">
+<p><b>由此暴露的模式 2 真实前置：对象同步。</b>原厂客户端没有独立对象图——模块增删、连线、参数、订阅全部落在服务端；
+本产品客户端目前仍在自己进程内建方案、改参数，服务端只有一份空方案。因此：</p>
+<ul>
+<li><b>1085/1086 已解出字段但不可接</b>：<code>SM_SaveSolution</code>（<code>05805_180665c60:238-247</code>）
+报文 <code>"%d-%d\t%s\t%s\t%s\t%d"</code> = 命令码、<code>clientType(+0x1ac)</code>、
+<b>客户端缓存的当前方案路径(<code>param_1+0x1c0</code>)</b>、传入路径、密码、一个 0/1 标志；
+<code>SM_LoadSolution</code>（<code>05808_180666cb0:410-419</code>）为命令码、<code>clientType</code>、路径、密码、
+<code>FUN_1806e4000</code> 生成的串、<code>(uint)param_5</code>。把保存/加载投到服务端，只会存/取那份空方案。</li>
+<li><b>对象同步不在这 38 条命令里</b>：<code>SM_AddOneModule</code>（<code>05792_180663ab0:83</code>）的请求是
+<code>"%d-%u\t%u\t%s\t%s\t%u"</code>，第一个 <code>%d</code> 取自入参结构 <code>*param_2</code> 而<b>不是常量</b>，
+说明增删模块走的是另一套由调用方携带命令码的通道；该通道的命令集与字段尚未取证。</li>
+<li><b>已知不一致（必须先定）</b>：模式 2 下 <code>ExecuteAllProcedures</code> 已按 1003 投到服务端，
+但服务端没有客户端正在编辑的方案，实际执行的是空方案。在对象同步落地前，这条要么改回本地执行、
+要么显式返回不支持；不能保留“看起来执行成功”的假成功。</li>
+</ul>
+<p>因此后续不再逐条补业务命令码，先把“对象同步通道”的取证与设计做完，再一次性接通方案打开/保存/执行。</p>
+</div>
+
 <h2>后续任务</h2>
 <table>
 <tr><th>编号</th><th>内容</th><th>依赖</th></tr>

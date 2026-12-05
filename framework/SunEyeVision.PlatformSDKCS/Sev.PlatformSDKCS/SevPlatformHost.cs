@@ -398,6 +398,9 @@ internal static class SevPlatformHost
 			case 2011u:
 				RaiseResourceUsageFromPush(payload);
 				break;
+			case 2017u:
+				RaiseProcedureUnregisterFromPush(payload);
+				break;
 			case 2003u:
 				RaiseWorkStatusFromPush(payload);
 				break;
@@ -561,6 +564,34 @@ internal static class SevPlatformHost
 			nReserved = new uint[3]
 		};
 		RaisePlatformInfo(776u, ToStructBytes(info));
+	}
+
+	/// <summary>
+	/// 按原厂 <c>CServerManager::ParseProcedureUnregisterInfo</c>（<c>06091_1806d05b0</c>）还原流程注销（宏 2017）：
+	/// 用 <c>FUN_18063d6d0</c> 按分隔符 <c>DAT_180ab4910</c>（实测为 <c>"*"</c>）拆分，要求至少 4 段
+	/// （不足时回 <c>0xE0000007</c>）；第 1/2/4 段 <c>atoi</c>、第 3 段按 <c>%s</c> 写 64 字节名字。
+	/// 落到 <see cref="ImvsSdkDefine.IMVS_PROCEDURE_UNREGISTER_INFO"/> 的偏移是
+	/// <c>+0=nClientType(第 4 段)</c>、<c>+4=nProcessID(第 1 段)</c>、<c>+8=nErrorCode(第 2 段)</c>、
+	/// <c>+12=strProcessName(第 3 段)</c>，结构 92 字节与解析侧 <c>memset 0x58</c>+字段一致；
+	/// 回调 infoType <c>0x314</c> = <c>IMVS_ENUM_OUTPUT_PlATFORM_INFO_PROCEDURE_UNREGISTER_INFO</c>。
+	/// </summary>
+	private static void RaiseProcedureUnregisterFromPush(string payload)
+	{
+		string[] fields = SevPlatformFrameCodec.SplitFields(payload, '*');
+		if (fields.Length < 4)
+		{
+			LogHelper.Error($"流程注销推送字段不足（需要 4 项，实际 {fields.Length} 项）：{payload}");
+			return;
+		}
+		ImvsSdkDefine.IMVS_PROCEDURE_UNREGISTER_INFO info = new ImvsSdkDefine.IMVS_PROCEDURE_UNREGISTER_INFO
+		{
+			nClientType = (uint)Atoi(fields[3]),
+			nProcessID = (uint)Atoi(fields[0]),
+			nErrorCode = Atoi(fields[1]),
+			strProcessName = FixedUtf8(fields[2], 64),
+			nReserved = new uint[4]
+		};
+		RaisePlatformInfo(788u, ToStructBytes(info));
 	}
 
 	/// <summary>与原厂 <c>atoi</c> 同语义：空串或非数字前缀一律得 0，不做异常或兜底提示。</summary>

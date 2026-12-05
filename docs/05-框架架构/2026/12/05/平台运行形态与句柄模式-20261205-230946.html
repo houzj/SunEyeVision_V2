@@ -176,6 +176,32 @@ code{background:#f4f4f4;padding:1px 4px;border-radius:3px;font-size:13px}
 命令码 → 引擎动作的映射（1000 / 1001 / …）从 1001 注册开始逐个接，属 C5。</p>
 </div>
 
+<h2>命令码逐项取证进展（2026-12-05）</h2>
+<p>方法：从客户端发送侧找命令码常量（<code>FUN_180612100(&amp;buf, 0xNNN)</code> 用来构造命令报文），
+再解发送函数的日志常量确认动作；服务端侧只用于交叉验证。</p>
+<table>
+<tr><th>命令码</th><th>动作</th><th>证据</th><th>载荷</th></tr>
+<tr><td>1001</td><td>客户端注册（登记心跳地址）</td>
+<td>服务端 <code>02140_18061bb30</code>，日志 <code>ControlRegisterCommandDealer</code></td>
+<td><code>地址-类型</code>，最少 2 项</td></tr>
+<tr><td>1002</td><td>客户端注销（删心跳地址）</td>
+<td>服务端 <code>02142_18061ca10</code> → <code>02148_18061d830</code>，日志 <code>Delete client heartbeat address[%s]</code></td>
+<td>首项为地址（原厂要求 3 项）</td></tr>
+<tr><td>1003</td><td><b>执行一次</b>（<code>SM_ExecuteOnce</code>）</td>
+<td>客户端 <code>05799_180664e10</code>：日志 <code>CServerManager::SM_ExecuteOnce</code>；
+参数为空时只发 <code>"1003"</code>，非空时拼成 <code>"1003-&lt;参数&gt;"</code></td>
+<td>可选 1 项（原厂第 1 个参数），语义未确认，暂不实现业务</td></tr>
+<tr><td>1000</td><td>未确认</td>
+<td>服务端 <code>FUN_18061de60</code> 反编译失败（bad instruction data，只有 21 行）</td>
+<td>—</td></tr>
+</table>
+<div class="note">
+<p><b>1003 的更正过程</b>：先按服务端 <code>case 0x3eb</code> 看到“取对象调虚函数”，误以为是“打开方案”；
+从客户端发送侧拿到日志 <code>CServerManager::SM_ExecuteOnce</code> 才确定是执行一次。
+这说明<b>客户端发送侧是更可靠的命令码证据源</b>，后续命令优先从发送侧取证，
+服务端侧只做交叉验证。</p>
+</div>
+
 <h2>后续任务</h2>
 <table>
 <tr><th>编号</th><th>内容</th><th>依赖</th></tr>

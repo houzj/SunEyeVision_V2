@@ -371,6 +371,9 @@ internal static class SevPlatformHost
 			case 2002u:
 				RaiseModuleInfoFromPush(payload);
 				break;
+			case 2007u:
+				RaiseProcedureRegisterFromPush(payload);
+				break;
 			case 2003u:
 				RaiseWorkStatusFromPush(payload);
 				break;
@@ -448,20 +451,11 @@ internal static class SevPlatformHost
 	private static void RaiseModuleInfoFromPush(string payload)
 	{
 		// 原厂 %[^.] 逐段取到下一个 '.' 为止，最后一段吃剩余内容；名字里含 '.' 时同样会被截断。
-		string[] fields = new string[7];
-		string rest = payload ?? string.Empty;
-		for (int i = 0; i < 6; i++)
+		if (!TrySplitDotFields(payload, 7, out string[] fields))
 		{
-			int dot = rest.IndexOf('.');
-			if (dot < 0)
-			{
-				LogHelper.Error($"模块注册推送字段不足（需要 7 项）：{payload}");
-				return;
-			}
-			fields[i] = rest.Substring(0, dot);
-			rest = rest.Substring(dot + 1);
+			LogHelper.Error($"模块注册推送字段不足（需要 7 项）：{payload}");
+			return;
 		}
-		fields[6] = rest;
 		if (!uint.TryParse(fields[0], NumberStyles.Integer, CultureInfo.InvariantCulture, out uint processId)
 			|| !uint.TryParse(fields[1], NumberStyles.Integer, CultureInfo.InvariantCulture, out uint nodeId)
 			|| !uint.TryParse(fields[4], NumberStyles.Integer, CultureInfo.InvariantCulture, out uint moduleType)
@@ -483,6 +477,59 @@ internal static class SevPlatformHost
 			nReserved = new uint[4]
 		};
 		RaisePlatformInfo(1u, ToStructBytes(info));
+	}
+
+	/// <summary>
+	/// 按原厂 <c>CServerManager::ParseProcedureRegister</c> 的
+	/// <c>"%u.%[^.].%u.%[^.].%d"</c>（<c>06074_1806c6b80:48</c>）还原流程注册信息（宏 2007）。
+	/// 五段依次为 <c>nProcID</c>、<c>strProcName</c>（容量 0x40）、<c>nModuleType</c>、
+	/// <c>strProcGUID</c>（容量 0x100）、<c>nInitErrorCode</c>；
+	/// 结构 <c>IMVS_PROCESS_INFO</c> 大小 0x15c = 348，与回调入参标量一致（同函数 <c>local_198 = 0x15c…</c>）。
+	/// 回调 infoType = 0x301 = <c>IMVS_ENUM_OUTPUT_PLATFORM_INFO_PROCEDURE_REGISTER_INFO</c>。
+	/// </summary>
+	private static void RaiseProcedureRegisterFromPush(string payload)
+	{
+		if (!TrySplitDotFields(payload, 5, out string[] fields))
+		{
+			LogHelper.Error($"流程注册推送字段不足（需要 5 项）：{payload}");
+			return;
+		}
+		if (!uint.TryParse(fields[0], NumberStyles.Integer, CultureInfo.InvariantCulture, out uint procId)
+			|| !uint.TryParse(fields[2], NumberStyles.Integer, CultureInfo.InvariantCulture, out uint moduleType)
+			|| !int.TryParse(fields[4], NumberStyles.Integer, CultureInfo.InvariantCulture, out int initErrorCode))
+		{
+			LogHelper.Error($"流程注册推送字段非法：{payload}");
+			return;
+		}
+		ImvsSdkDefine.IMVS_PROCESS_INFO info = new ImvsSdkDefine.IMVS_PROCESS_INFO
+		{
+			nProcID = procId,
+			strProcName = FixedUtf8(fields[1], 64),
+			nModuleType = moduleType,
+			strProcGUID = FixedUtf8(fields[3], 256),
+			nInitErrorCode = initErrorCode,
+			nReserved = new uint[4]
+		};
+		RaisePlatformInfo(769u, ToStructBytes(info));
+	}
+
+	/// <summary>按原厂 <c>%[^.]</c> 语义拆分点分隔字段：前 count-1 段取到下一个 <c>'.'</c>，最后一段吃剩余内容。</summary>
+	private static bool TrySplitDotFields(string text, int count, out string[] fields)
+	{
+		fields = new string[count];
+		string rest = text ?? string.Empty;
+		for (int i = 0; i < count - 1; i++)
+		{
+			int dot = rest.IndexOf('.');
+			if (dot < 0)
+			{
+				return false;
+			}
+			fields[i] = rest.Substring(0, dot);
+			rest = rest.Substring(dot + 1);
+		}
+		fields[count - 1] = rest;
+		return true;
 	}
 
 	/// <summary>把平台结构体编组成推送载荷字节（按 <see cref="Marshal.SizeOf(Type)"/> 的实际布局）。</summary>
@@ -569,7 +616,26 @@ internal static class SevPlatformHost
 		processInfo.strProcGUID = Fill(Guid.NewGuid().ToString("N"), 256);
 		processInfo.nInitErrorCode = 0;
 		processInfo.nReserved = new uint[4];
+		// 原厂服务端在流程登记后推送宏 2007（06074_1806c6b80 的输入），模式 1 有对端时广播。
+		if (_server != null)
+		{
+			_server.Broadcast(2007u, BuildProcedureRegisterPayload(processInfo));
+		}
 		return Ok;
+	}
+
+	/// <summary>
+	/// 流程信息 → 原厂 2007 文本：<c>procID.procName.moduleType.procGUID.initErrorCode</c>。
+	/// 段落顺序与 <c>ParseProcedureRegister</c> 的 sscanf 实参一一对应（同 <see cref="RaiseProcedureRegisterFromPush"/>）。
+	/// </summary>
+	private static string BuildProcedureRegisterPayload(ImvsSdkDefine.IMVS_PROCESS_INFO info)
+	{
+		return string.Join(".",
+			info.nProcID.ToString(CultureInfo.InvariantCulture),
+			SunEyeVision.Util.StringUtil.UTF8GetString(info.strProcName),
+			info.nModuleType.ToString(CultureInfo.InvariantCulture),
+			SunEyeVision.Util.StringUtil.UTF8GetString(info.strProcGUID),
+			info.nInitErrorCode.ToString(CultureInfo.InvariantCulture));
 	}
 
 	/// <summary>

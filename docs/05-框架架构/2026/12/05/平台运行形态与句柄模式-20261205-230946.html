@@ -210,6 +210,7 @@ code{background:#f4f4f4;padding:1px 4px;border-radius:3px;font-size:13px}
 <tr><td>2003 工作状态</td><td><code>"%u-%u-%f"</code>（工作状态、执行号、进度/耗时；<code>sscanf</code> 返回 2 也接受，表示第三段可缺）</td>
 <td><code>06061_1806c2eb0</code> 的 <code>sscanf_s(param_2, "%u-%u-%f")</code> 与 <code>iVar4 == 2</code> 分支</td></tr>
 <tr><td>2002 模块信息</td><td><code>"%u.%u.%[^.].%[^.].%u.%[^.].%u"</code>（<b>点分隔</b>）：processID、nodeID、moduleName、displayName、moduleType、GUID、algorithmInitResult（字段顺序 2026-12-06 已解，见下节）</td><td><code>06060_1806c2b10</code> 的 <code>sscanf_s</code> 实参</td></tr>
+<tr><td>2007 流程注册</td><td><code>"%u.%[^.].%u.%[^.].%d"</code>（<b>点分隔</b>）：procID、procName（0x40）、moduleType、procGUID（0x100）、initErrorCode；结构 <code>IMVS_PROCESS_INFO</code> 348 字节，回调 infoType <b>769</b>（<code>PROCEDURE_REGISTER_INFO</code>）</td><td><code>06074_1806c6b80:48</code>（<code>ParseProcedureRegister</code>）；<code>local_1a8[0]=0x301</code>、<code>local_198=0x15c…</code>；sscanf 实参：<code>r8=&amp;nProcID</code>、<code>r9=&amp;strProcName</code>+尺寸 <code>0x40</code>、<code>&amp;nModuleType</code>(+68)、<code>&amp;strProcGUID</code>(+72)+尺寸 <code>0x100</code>、<code>&amp;nInitErrorCode</code>(+328)</td></tr>
 <tr><td>其余 2004–2050、5000</td><td>待解码</td><td>宏名见 <code>ParsePubBuf</code> 表</td></tr>
 </table>
 <p>字段统一用 <code>'-'</code> 分隔、<code>sscanf</code> 逐段取值，与请求侧一致；

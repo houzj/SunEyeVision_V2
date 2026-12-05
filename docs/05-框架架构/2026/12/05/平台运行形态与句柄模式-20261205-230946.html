@@ -562,6 +562,28 @@ userData 存 <code>+0x2400</code>，并把同一对值写进 <code>+0x13a80</cod
 <code>ModuleOperate</code>（<code>IfBranchModuleCs.decompiled.cs:129</code>、<code>:218-226</code>），
 随分支工具迁移时一并落地，不在平台层重复实现。</p>
 
+<h2>「缺」的判定口径收紧：先问有没有第二个消费者（2026-12-06）</h2>
+<p>上一版的台账把「本方没有同名入口」一律记成「缺」，结果把<b>服务端自身内部导出</b>和
+<b>产品能力缺口</b>混在一起。本轮按「引用方盘点」重新分口径，判定只看一件事：
+<b>除 ModuleFrame 自身与 ModuleProxy 之外，还有谁引用这个导出的名字</b>。</p>
+<table>
+<tr><th>引用方</th><th>结论</th><th>实例</th></tr>
+<tr><td>只有 <code>ModuleFrame.dll</code>（自身）与 <code>ModuleProxy.dll</code>（跨进程代理）</td>
+<td><b>不适用</b>：服务端内部实现细节，单进程形态没有对端；本方对应的能力要么在对象模型里、要么随工具迁移</td>
+<td><code>VM_M_CancelExportProcedureData</code>、<code>SetLoadSolutionState</code>、<code>SetEventCalBack</code>、<code>RelaseSharedMemory</code> 等</td></tr>
+<tr><td>另有<b>工具模块 DLL</b> 引用（如相机/采集/算法模块）</td><td>属<b>工具层原生契约</b>，随工具迁移落地，不计平台缺口</td>
+<td><code>VM_M_GetBufferNodeNum</code>（56 个模块 DLL 导入）、<code>VM_M_SetNotifyEventCallback</code>（8 个相机/采集模块）、<code>VM_M_GetModuleContainerLink</code>（ShellSDK / PyShellModule）</td></tr>
+<tr><td>另有<b>托管程序集</b>引用</td><td>真实平台缺口，必须补</td><td>本轮未出现新增项</td></tr>
+</table>
+<p>本轮据此把 <b>28 项</b>从「缺」改为「不适用」（方案异步/取消 5、导出导入取消·共享内存·批量 11、
+IO 静态浅数据与容器关联 4、批量参数读写 8），每项都写清了引用方与为什么本方没有对端。台账变化：
+缺 <b>52 → 20</b>、不适用 15 → 43、等价 129 → 133（后继 4 项）。</p>
+<div class="note">
+<p><b>剩余 20 项「缺」都落在真实功能面上</b>，不是形态问题：循环 CRUD 5 项（<code>AddLoop/UpdateLoop/DeleteLoop/BatchAddLoop/AddLoopEx</code>）、
+组创建与批量移动 5 项、回调与事件注册 5 项、结果回调与配置查询 3 项、图像槽读取与强制深拷贝 2 项。
+其中组/循环按现行范围（Group 迁移暂停）保持未开工，回调类归 B6，槽数与深拷贝归 B5。</p>
+</div>
+
 <h2>后续任务</h2>
 <table>
 <tr><th>编号</th><th>内容</th><th>依赖</th></tr>

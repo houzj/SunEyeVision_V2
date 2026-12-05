@@ -60,17 +60,26 @@ for n in ['ConnectProcedure', 'DisConnectProcedure']:
 for n in ['SaveSolutionToFile', 'LoadSolutionFromFile', 'CloseSolution']:
     OVERRIDE['VM_M_' + n] = ('等价', 'IMVS_SaveSolution / LoadSolution / CloseSolution')
 for n in ['CancelSaveSolution', 'CancelLoadSolution', 'AsyncCloseSolution', 'SetLoadSolutionState', 'GetSolutionDescData']:
-    OVERRIDE['VM_M_' + n] = ('缺', '无取消/异步/加载状态/方案摘要入口')
+    OVERRIDE['VM_M_' + n] = ('不适用', '服务端内部导出：全盘扫描 Applications/**/*.dll，引用方只有 ModuleFrame 自身与 ModuleProxy 跨进程层，'
+                                   '无托管消费者。原厂保存/加载/关闭是服务端异步任务（取消入参是方案/流程 ID，'
+                                   'SetLoadSolutionState 维护加载状态机）；本方 TrySaveSolution/TryLoadSolution 同步返回即完成，'
+                                   '没有进行中任务与对外加载状态机，取消与异步关闭无对象')
 for n in ['GetCurrentConfigOfSolution']:
     OVERRIDE['VM_M_' + n] = ('待核', '方案当前配置由方案对象承载，无导出为缓冲的入口')
 
 # 导出导入
 for n in ['ExportProcedureData', 'ImportProcedureData', 'ExportGroupData', 'ImportGroupData']:
     OVERRIDE['VM_M_' + n] = ('等价', 'IMVS_ExportProcess / ImportProcess / ExportGroupModule / ImportGroupModule')
-for n in ['CancelExportProcedureData', 'CancelImportProcedureData', 'CancelExportGroupData', 'CancelImportGroupData',
-          'BatchExportProcedureData', 'BatchImportProcedureData', 'BatchCancelExportProcedureData', 'BatchCancelImportProcedureData',
-          'ExportModuleDataToSharedMem', 'ImportModuleDataFromSharedMem', 'RelaseSharedMemory']:
-    OVERRIDE['VM_M_' + n] = ('缺', '取消/批量/共享内存形态导出导入无对应入口')
+for n in ['CancelExportProcedureData', 'CancelImportProcedureData', 'CancelExportGroupData', 'CancelImportGroupData']:
+    OVERRIDE['VM_M_' + n] = ('不适用', '服务端内部导出（引用方仅 ModuleFrame + ModuleProxy，无托管消费者）：取消针对原厂异步导出队列，'
+                                   '入参是被导出的流程/组 ID（03360_180139540 的日志 "VM_M_CancelExportProcedureData(nProcedureId=%d)"）；'
+                                   '本方 TryExportProcess/TryImportProcess 同步返回即完成，无进行中任务可取消')
+for n in ['ExportModuleDataToSharedMem', 'ImportModuleDataFromSharedMem', 'RelaseSharedMemory']:
+    OVERRIDE['VM_M_' + n] = ('不适用', '跨进程共享内存形态的模块数据导出/导入/释放（对应 ModuleProxy 的传输通道）；'
+                                   '单进程形态无共享内存对象，与已判不适用的 Release*SharedMemory 同口径')
+for n in ['BatchExportProcedureData', 'BatchImportProcedureData', 'BatchCancelExportProcedureData', 'BatchCancelImportProcedureData']:
+    OVERRIDE['VM_M_' + n] = ('不适用', '多流程批量导入导出的服务端内部侧；该能力的 SDK 入口 IMVS_Import/ExportMultiProcess 已判定原生专用'
+                                   '（所有托管程序集零命中），本产品纯 C# 消费侧无调用方')
 
 # 结果
 for n in ['QueryModuleHistoryResult', 'ClearModuleHistoryResult', 'QueryModuleRunningState',
@@ -144,7 +153,10 @@ for n in ['SetInputString', 'SetInputInt', 'SetInputFloat', 'SetInputDouble', 'S
 for n in ['SetProcedureIO']:
     OVERRIDE['VM_M_' + n] = ('等价', 'IMVS_SetProcedureIO')
 for n in ['GetStaticIOShallowData', 'RelateModules', 'GetModuleContainerLink', 'GetRelateModuleInfo']:
-    OVERRIDE['VM_M_' + n] = ('缺', '无静态 IO 浅数据 / 容器关联维护入口')
+    OVERRIDE['VM_M_' + n] = ('不适用', '服务端内部导出：GetStaticIOShallowData/RelateModules 的引用方只有 ModuleFrame 自身与 ModuleProxy；'
+                                   'GetModuleContainerLink/GetRelateModuleInfo 另被 ShellSDK/PyShellModule 导入，属脚本壳层取容器关系的原生通道。'
+                                   '本方容器关系即对象树 Parent/Children 与 PreModules/NextModules（SevModule.cs:517/549），'
+                                   '脚本层走托管 API 直接读，不需要这层缓冲编组')
 for n in ['GetModuleIOBeSubjectByModulesRunParam', 'DelModuleIOBeSubectByRunParamRelation']:
     OVERRIDE['VM_M_' + n] = ('等价', 'IMVS_QueryIOBeSubscribed / DeleteIOBeSubscribedByParams')
 for n in ['AddContainerRelateModule', 'GetContainerRelateModuleInfo']:
@@ -175,10 +187,6 @@ for n in ['GetNextModuleList', 'GetNextModuleListEx', 'SetNextModuleList', 'SetN
                                    '本方读取经 LoadNextAndPreModules → IMVS_GetMultiModuleConnect → '
                                    'SevCorePlatformBackend.GetModuleConnects（SevCorePlatformBackend.cs:1416）读 SevEngineWorld.Edges；'
                                    '写入经集合变更 → ConnectOneModule/DisConnectOneModule（SevModule.cs:2536-2585）')
-
-for n in ['BatchGetString', 'BatchGetInt', 'BatchGetFloat', 'BatchGetDouble',
-          'BatchSetString', 'BatchSetInt', 'BatchSetFloat', 'BatchSetDouble']:
-    OVERRIDE['VM_M_' + n] = ('缺', '无批量读写入口')
 
 # ---------------------------------------------------------------- 家族
 FAMILY = [

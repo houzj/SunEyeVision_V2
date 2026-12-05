@@ -63,3 +63,19 @@ decompile_all(output_directory="<repo>\legacy\docs\07-工具逆向\native\<目�
 3. 逐行对照，产出「一致 / 未实现 / 不一致+原因」清单；
 4. 需要时先改中性名，再迁移；
 5. 没有第 2 步，不做第 4 步。
+
+## 保存 / 加载 / 关闭方案：证据覆盖（2026-12-05 核对）
+
+| 需要的东西 | 本地是否有 | 位置 |
+|---|---|---|
+| 引擎命令分发（含 case 0x43d 保存 / 0x43e 加载） | 有，全量函数体 | `PlatformManager/02119_180602df0_FUN_180602df0.c`（10667 / 10962 行） |
+| PlatformManager 其余全部函数 | 有，6222 个函数体 | `PlatformManager/` |
+| ModuleFrame 全部函数（模块基类、结果分发） | 有，11033 个函数体 | `ModuleFrame/` |
+| SDK 侧保存/加载入口与内部构造 | 有 | `iMVS-6000PlatformSDK/05327_…SaveSolution.c`、`05329_…LoadSolution.c`、`05805_180665c60…`、`05808_180666cb0…`、`05807_1806668e0…` |
+| 加载命令码 | 有 | `05808_180666cb0_FUN_180666cb0.c:418`（`local_968 = 0x43e`） |
+| 客户端保存/加载回调 | 有 | `legacy/docs/07-工具逆向/decompiled/Managed/VM.Core.Project/VM.Core/VmSolution.cs:3464-3572` |
+| 客户端模块懒加载 | 有 | 同目录 `VmModuleSet.cs`（`get_Modules` / `LoadModules`） |
+| SDK 其余函数 | **全量在本地但未入库** | `.testdata/rea/imvs6000-pseudocode/`（30083 个 .c + `functions.tsv`） |
+
+唯一还缺的**不是函数体**，而是“`case 0x43d/0x43e` 里虚表槽位（`vtable+0x40/+0x48`）指向哪个类方法”的地址映射；
+目标函数体在 `PlatformManager/` 全量集合里已经存在，解析出地址后可直接按文件名找到，不需要再反编译新文件。

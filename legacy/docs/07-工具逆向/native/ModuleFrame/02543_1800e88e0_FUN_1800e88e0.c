@@ -1,0 +1,42 @@
+
+/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
+
+undefined * FUN_1800e88e0(void)
+
+{
+  _DAT_1802b4160 = CReentrantObjMgr::vftable;
+  DAT_1802b4168 = 0;
+  _DAT_1802b4170 = 0;
+  DAT_1802b4168 = FUN_18003c820();
+  DAT_1802b4178 = 0;
+  _DAT_1802b4180 = 0;
+  DAT_1802b4178 = FUN_18003c820();
+  DAT_1802b4188 = 0;
+  _DAT_1802b4190 = 0;
+  DAT_1802b4188 = FUN_18003c820();
+  DAT_1802b4198 = 0;
+  _DAT_1802b41a0 = 0;
+  DAT_1802b4198 = FUN_18003c820();
+  DAT_1802b41a8 = 0;
+  _DAT_1802b41b0 = 0;
+  DAT_1802b41a8 = FUN_18003c820();
+  DAT_1802b41b8 = 0;
+  _DAT_1802b41c0 = 0;
+  DAT_1802b41b8 = FUN_18003c820();
+  DAT_1802b41c8 = 0;
+  _DAT_1802b41d0 = 0;
+  DAT_1802b41c8 = FUN_18003c820();
+  FUN_1800fdcb0(&DAT_1802b41d8);
+  _DAT_1802b4218 = 5;
+  DAT_1802b4220 = 0;
+  _DAT_1802b4228 = 0;
+  DAT_1802b4220 = FUN_180020380(&DAT_1802b4220);
+  if ((DAT_1802b2888 & 1) == 0) {
+    DAT_1802b2888 = DAT_1802b2888 | 1;
+    FUN_180108350();
+    atexit(thunk_FUN_180108610);
+  }
+  FUN_180113260(&DAT_1802b2890,&DAT_1802b4160);
+  return &DAT_1802b4160;
+}
+

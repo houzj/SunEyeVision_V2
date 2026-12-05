@@ -1,0 +1,51 @@
+
+void FUN_18070e4e0(longlong param_1,longlong param_2)
+
+{
+  undefined1 uVar1;
+  int iVar2;
+  longlong lVar3;
+  ulonglong uVar4;
+  undefined8 uVar5;
+  ulonglong uVar6;
+  
+  if (param_2 == param_1) {
+    FUN_1806ef600(&UNK_18076dfe0,0x2c86);
+  }
+  iVar2 = *(int *)(param_2 + 0x38);
+  if (iVar2 != 0) {
+    lVar3 = *(longlong *)(param_2 + 0x40);
+    uVar5 = FUN_1806f55c0(param_1 + 0x30,iVar2);
+    FUN_1807060a0(param_1 + 0x30,uVar5,lVar3 + 8,iVar2,
+                  **(int **)(param_1 + 0x40) - *(int *)(param_1 + 0x38));
+    *(int *)(param_1 + 0x38) = *(int *)(param_1 + 0x38) + iVar2;
+    if (**(int **)(param_1 + 0x40) < *(int *)(param_1 + 0x38)) {
+      **(int **)(param_1 + 0x40) = *(int *)(param_1 + 0x38);
+    }
+  }
+  if (*(char *)(param_2 + 0x28) != '\0') {
+    if ((*(byte *)(param_2 + 0x28) & 1) != 0) {
+      uVar1 = *(undefined1 *)(param_2 + 0x48);
+      *(uint *)(param_1 + 0x28) = *(uint *)(param_1 + 0x28) | 1;
+      *(undefined1 *)(param_1 + 0x48) = uVar1;
+    }
+    if ((*(uint *)(param_2 + 0x28) >> 1 & 1) != 0) {
+      uVar1 = *(undefined1 *)(param_2 + 0x49);
+      *(uint *)(param_1 + 0x28) = *(uint *)(param_1 + 0x28) | 2;
+      *(undefined1 *)(param_1 + 0x49) = uVar1;
+    }
+  }
+  FUN_1807319d0(param_1 + 8,param_2 + 8);
+  if ((*(byte *)(param_2 + 0x20) & 1) != 0) {
+    uVar4 = *(ulonglong *)(param_2 + 0x20);
+    if ((*(byte *)(param_1 + 0x20) & 1) == 0) {
+      uVar6 = FUN_180571530();
+    }
+    else {
+      uVar6 = *(ulonglong *)(param_1 + 0x20) & 0xfffffffffffffffe;
+    }
+    FUN_1806f6d10(uVar6,uVar4 & 0xfffffffffffffffe);
+  }
+  return;
+}
+

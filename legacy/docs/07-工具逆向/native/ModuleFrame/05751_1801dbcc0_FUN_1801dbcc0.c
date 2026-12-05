@@ -1,0 +1,19 @@
+
+undefined8 * FUN_1801dbcc0(longlong param_1)
+
+{
+  undefined8 *puVar1;
+  
+  if (param_1 != 0) {
+    puVar1 = (undefined8 *)FUN_1801dbec0(param_1,0);
+    return puVar1;
+  }
+  puVar1 = operator_new(0x10);
+  if (puVar1 != (undefined8 *)0x0) {
+    *puVar1 = 0;
+    puVar1[1] = 0;
+    return puVar1;
+  }
+  return (undefined8 *)0x0;
+}
+

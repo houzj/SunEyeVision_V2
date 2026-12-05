@@ -1,0 +1,18 @@
+
+undefined1 FUN_1801b3190(longlong param_1,undefined8 param_2,undefined8 param_3,undefined8 param_4)
+
+{
+  longlong *plVar1;
+  longlong lVar2;
+  undefined1 uVar3;
+  undefined1 local_18 [16];
+  
+  plVar1 = (longlong *)FUN_1801b31e0(param_1 + 8,local_18,param_2);
+  lVar2 = *plVar1;
+  if (lVar2 == 0) {
+    return 0;
+  }
+  uVar3 = FUN_1801a47e0(param_3,lVar2,plVar1[1] & 0xffffffff,param_4,lVar2);
+  return uVar3;
+}
+

@@ -1,0 +1,94 @@
+
+/* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
+
+undefined4
+FUN_18012ae80(undefined8 param_1,int *param_2,char *param_3,undefined4 param_4,longlong param_5,
+             undefined4 *param_6)
+
+{
+  int iVar1;
+  char cVar2;
+  undefined4 uVar3;
+  undefined8 uVar4;
+  undefined4 uVar5;
+  longlong lVar6;
+  undefined1 auStack_98 [32];
+  longlong local_78;
+  undefined4 *local_70;
+  undefined4 local_68 [2];
+  undefined8 local_60;
+  undefined1 local_58;
+  undefined7 uStack_57;
+  undefined8 local_48;
+  ulonglong local_40;
+  ulonglong local_38;
+  
+  local_60 = 0xfffffffffffffffe;
+  local_38 = DAT_1802a6230 ^ (ulonglong)auStack_98;
+  if (param_2 == (int *)0x0) {
+    cVar2 = FUN_18001dbc0(4);
+    if (cVar2 != '\0') {
+      uVar4 = FUN_18001db50();
+      local_78 = CONCAT44(local_78._4_4_,0xd6e);
+      FUN_180015b40(uVar4,4,"[%s@%d] Param value is null","CUserModuleDelegate::GetOutputFloat");
+    }
+    uVar3 = 0xe0000001;
+  }
+  else {
+    if ((DAT_1802b3ac8 & 1) == 0) {
+      DAT_1802b3ac8 = DAT_1802b3ac8 | 1;
+      FUN_1800b5450();
+      atexit((_func_5014 *)&LAB_180202e80);
+    }
+    iVar1 = *param_2;
+    if ((DAT_1802b3ac8 & 1) == 0) {
+      DAT_1802b3ac8 = DAT_1802b3ac8 | 1;
+      FUN_1800b5450();
+      atexit((_func_5014 *)&LAB_180202e80);
+    }
+    uVar4 = *(undefined8 *)(param_2 + 4);
+    if (iVar1 == -1) {
+      cVar2 = FUN_18001dbc0(4);
+      if (cVar2 != '\0') {
+        uVar4 = FUN_18001db50();
+        local_78 = CONCAT44(local_78._4_4_,0xd76);
+        FUN_180015b40(uVar4,4,"[%s@%d] Invalid module handle, can not find any module from it",
+                      "CUserModuleDelegate::GetOutputFloat");
+      }
+      uVar3 = 0xe0000006;
+    }
+    else {
+      lVar6 = 0;
+      uVar5 = 0;
+      local_68[0] = 0;
+      local_40 = 0xf;
+      local_48 = 0;
+      local_58 = 0;
+      if (*param_3 != '\0') {
+        lVar6 = -1;
+        do {
+          lVar6 = lVar6 + 1;
+        } while (param_3[lVar6] != '\0');
+      }
+      FUN_180006300(&local_58,param_3,lVar6);
+      uVar4 = FUN_18008e7e0(uVar4);
+      if (param_5 == 0) {
+        uVar3 = 0xe0000001;
+      }
+      else {
+        local_70 = local_68;
+        local_78 = param_5;
+        uVar3 = FUN_1800caab0(uVar4,iVar1,&local_58,param_4);
+        uVar5 = local_68[0];
+      }
+      if (0xf < local_40) {
+        operator_delete((void *)CONCAT71(uStack_57,local_58));
+      }
+      if (param_6 != (undefined4 *)0x0) {
+        *param_6 = uVar5;
+      }
+    }
+  }
+  return uVar3;
+}
+

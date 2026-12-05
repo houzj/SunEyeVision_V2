@@ -1,0 +1,8 @@
+
+void FUN_18075183a(void)
+
+{
+  uRam0000000180879578 = uRam0000000180879578 & 0xfffffffe;
+  return;
+}
+

@@ -1,0 +1,65 @@
+# 原生证据总表：图像源控件 → 执行 → 结果回显 链路
+
+本目录存放「图像源控件、工作流执行、结果回灌与结果区显示」这条链路上，
+**原厂实现侧**的本地反编译产物。规则：没有这里的证据，不改对标代码。
+
+## 链路 DLL 清单与状态
+
+| DLL | 角色 | SHA256 | 反编译位置 | 规模 |
+|---|---|---|---|---|
+| `Module(sp)/x64/Collection/ImageSourceModule/ImageSourceModule.dll` | 图像源算法与参数命令（原生） | `f88a4550…c6c8` | `ImageSourceModule/` | 1049 函数 / 860 有函数体 |
+| `…/ImageSourceModule/ImageSourceModuleCs.dll` | 图像源托管参数类、模型序列化 | `1f7c52ab…a35c` | `ImageSourceModule/managed/` | 845 行 |
+| `…/ImageSourceModule/ImageSourceModuleControl.dll` | 参数页控件（托管 WPF） | — | 既有：`decompiled/ModuleControls/ImageSourceModuleControl/` | 完整 |
+| `Server/PlatformManager.dll` | 引擎：模块表、命令分发、结果调度（原生） | `bcfe0fa1…901b` | `PlatformManager/` | 6222 函数 |
+| `ModuleProxy/x64/ModuleFrame.dll` | 模块基类、结果分发器、模块代理（原生） | `7e3d66eb…8ccb` | `ModuleFrame/` | 11033 函数 |
+| `PublicFile/x64/iMVS-6000PlatformSDK.dll` | C API 层：句柄、参数、执行、结果查询（原生） | `f5129789…2a4e` | `iMVS-6000PlatformSDK/`（索引 + 19 个链路关键接口） | 全量 30083 函数见下 |
+| `PublicFile/x64/SMQComm.dll` | 消息队列通信（原生） | `7ab516a1…d361` | `SMQComm/` | 919 函数 |
+| `PublicFile/x64/scommunication.dll` | 通信辅助（原生） | `d28a9901…e6cf` | `scommunication/` | 524 选中 / 448 有函数体 |
+
+托管层（平台 SDK、Core、WPF 控件、XmlParser）既有反编译在
+`legacy/docs/07-工具逆向/decompiled/Managed/`，本链路用到的是
+`VM.Core.Project`、`VM.PlatformSDKCS.Project`、`VMControls.WPF`、`Apps.XmlParser.Project`，均已存在。
+
+## 未入库但已在本地
+
+| 目标 | 全量位置 | 说明 |
+|---|---|---|
+| `iMVS-6000PlatformSDK.dll` | `.testdata/rea/imvs6000-pseudocode/`（30083 个 .c + `functions.tsv`） | 体积大、文件多，整目录不入库；仓库内保留索引与链路关键接口 19 个，缺哪个函数可按 `functions.tsv` 的地址回该目录取 |
+| `ModuleProxy.dll` | `.testdata/rea/moduleproxy-pseudocode/`（8157 函数） | 远程模块代理形态，本产品为单进程，不在本链路；需要时再迁入 |
+
+`.testdata/` 受 `.gitignore` 保护，若被清理可按本文的「复现」重建。
+
+## 已定位的实现级证据（后续对照起点）
+
+| 主题 | 证据 |
+|---|---|
+| 勾选集合增删 | `PlatformManager/…`、`ImageSourceModule/functions/0x1800145f0.c:787`（`SelectExecutePic`）、`:847`（`CancelExecutePic`）、`:849`（`DelAllExecutePic`） |
+| 执行取图分模式 | `ImageSourceModule/functions/0x18000d820.c:1096/1187`（`ExecuteType==1` 直接取 `CurrentImagePath`）、`:1132/1307`（`ExecuteType==2` 走执行列表与索引 `this+0x24878`） |
+| 参数命令接收 | `ImageSourceModule/functions/0x1800145f0.c`（`CMyAlgorithmManager::SetParam`） |
+| 参数读取 | `ImageSourceModule/functions/0x180012770.c`（`CMyAlgorithmManager::GetParam`，`AutoPlay` 落 `this+0xa4`） |
+| 界面调用约定 | `decompiled/WpfControls/VMControls.WPF/ImageListPanelBase.cs:1314-1336 / 1611-1625 / 1640-1655 / 1685-1730` |
+
+## 复现与分批（大文件按批跑）
+
+```powershell
+# 每个函数的反编译时限（秒）；大批量时调大
+$env:REA_GHIDRA_DECOMPILE_TIMEOUT_SECONDS = "1800"
+```
+
+```text
+# 首次：单批限制数量
+decompile_all(output_directory="<repo>\legacy\docs\07-工具逆向\native\<目标>", layout="address", limit=300)
+# 续跑：目录与首次一致，resume:true 跳过已完成
+decompile_all(output_directory="<repo>\legacy\docs\07-工具逆向\native\<目标>", layout="address", limit=300, resume=true)
+```
+
+客户端请求超时不等于反编译失败：先查 `decompile-index.json` 里 `written` 计数，
+未完成的用 `resume` 继续。
+
+## 工作顺序（本项目长期规则）
+
+1. 先确认该行为在原厂由哪个 DLL / 函数承担；
+2. 反编译到本地（本目录），记录 SHA256 与地址；
+3. 逐行对照，产出「一致 / 未实现 / 不一致+原因」清单；
+4. 需要时先改中性名，再迁移；
+5. 没有第 2 步，不做第 4 步。

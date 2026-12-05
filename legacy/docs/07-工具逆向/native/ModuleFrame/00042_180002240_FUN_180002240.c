@@ -1,0 +1,36 @@
+
+void FUN_180002240(void)
+
+{
+  FUN_1800019a0(&DAT_1802b2008,FUN_180001eb0);
+  if (DAT_1802b1fb8 == 0) {
+    FUN_1800024b0();
+  }
+  FUN_18016a8c0(DAT_1802b2018,DAT_1802b1fb8);
+  if (DAT_1802b2050 == 0) {
+    FUN_1800024b0();
+  }
+  FUN_18016a8c0(DAT_1802b1fd8,DAT_1802b2050);
+  if (DAT_1802b2060 == 0) {
+    FUN_1800024b0();
+  }
+  FUN_18016a8c0(DAT_1802b2000,DAT_1802b2060);
+  if (DAT_1802b1fc0 == 0) {
+    FUN_1800024b0();
+  }
+  FUN_18016a8c0(DAT_1802b1fd0,DAT_1802b1fc0);
+  if (DAT_1802b2048 == 0) {
+    FUN_1800024b0();
+  }
+  FUN_18016a8c0(DAT_1802b1ff8,DAT_1802b2048);
+  if (DAT_1802b1fc8 == 0) {
+    FUN_1800024b0();
+  }
+  FUN_18016a8c0(DAT_1802b1fe0,DAT_1802b1fc8);
+  if (DAT_1802b2058 == 0) {
+    FUN_1800024b0();
+  }
+  FUN_18016a8c0(DAT_1802b2010,DAT_1802b2058);
+  return;
+}
+

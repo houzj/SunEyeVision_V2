@@ -1,0 +1,17 @@
+
+/* WARNING: This is an inlined function */
+/* Library Function - Single Match
+    __security_check_cookie
+   
+   Libraries: Visual Studio 2012 Debug, Visual Studio 2012 Release */
+
+void __cdecl __security_check_cookie(uintptr_t _StackCookie)
+
+{
+  if ((_StackCookie == DAT_1802a6230) && ((short)(_StackCookie >> 0x30) == 0)) {
+    return;
+  }
+                    /* WARNING: Subroutine does not return */
+  __report_gsfailure(_StackCookie);
+}
+

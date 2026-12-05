@@ -1,0 +1,126 @@
+
+void FUN_180719ed0(void)
+
+{
+  longlong lVar1;
+  undefined8 uVar2;
+  undefined8 in_R9;
+  undefined8 uVar3;
+  undefined *puStack_20;
+  code *pcStack_18;
+  undefined1 uStack_10;
+  
+  FUN_1805712f0(0x18085cf28,FUN_180719490);
+  if (lRam000000018085cea8 == 0) {
+    FUN_180718c90();
+  }
+  FUN_1806bc150(uRam000000018085cf58,lRam000000018085cea8);
+  if (lRam000000018085cf50 == 0) {
+    FUN_180718c90();
+  }
+  FUN_1806bc150(uRam000000018085cf68,lRam000000018085cf50);
+  if (lRam000000018085cf18 == 0) {
+    FUN_180718c90();
+  }
+  FUN_1806bc150(uRam000000018085cf78,lRam000000018085cf18);
+  if (lRam000000018085d128 == 0) {
+    FUN_180718c90();
+  }
+  FUN_1806bc150(uRam000000018085cf88,lRam000000018085d128);
+  if (lRam000000018085ceb8 == 0) {
+    FUN_180718c90();
+  }
+  FUN_1806bc150(uRam000000018085cfa0,lRam000000018085ceb8);
+  if (lRam000000018085d120 == 0) {
+    FUN_180718c90();
+  }
+  FUN_1806bc150(uRam000000018085cfb0,lRam000000018085d120);
+  if (lRam000000018085cec0 == 0) {
+    FUN_180718c90();
+  }
+  FUN_1806bc150(uRam000000018085cfd0,lRam000000018085cec0);
+  if (lRam000000018085ced8 == 0) {
+    FUN_180718c90();
+  }
+  FUN_1806bc150(uRam000000018085cfe0,lRam000000018085ced8);
+  if (lRam000000018085cef8 == 0) {
+    FUN_180718c90();
+  }
+  FUN_1806bc150(uRam000000018085cff0,lRam000000018085cef8);
+  if (lRam000000018085cf20 == 0) {
+    FUN_180718c90();
+  }
+  FUN_1806bc150(uRam000000018085d000,lRam000000018085cf20);
+  if (lRam000000018085cf40 == 0) {
+    FUN_180718c90();
+  }
+  FUN_1806bc150(uRam000000018085d010,lRam000000018085cf40);
+  if (lRam000000018085cef0 == 0) {
+    FUN_180718c90();
+  }
+  FUN_1806bc150(uRam000000018085d020,lRam000000018085cef0);
+  if (lRam000000018085cf10 == 0) {
+    FUN_180718c90();
+  }
+  FUN_1806bc150(uRam000000018085d038,lRam000000018085cf10);
+  if (lRam000000018085cf90 == 0) {
+    FUN_180718c90();
+  }
+  FUN_1806bc150(uRam000000018085d048,lRam000000018085cf90);
+  if (lRam000000018085ced0 == 0) {
+    FUN_180718c90();
+  }
+  FUN_1806bc150(uRam000000018085d068,lRam000000018085ced0);
+  if (lRam000000018085cee0 == 0) {
+    FUN_180718c90();
+  }
+  FUN_1806bc150(uRam000000018085d078,lRam000000018085cee0);
+  if (lRam000000018085cf08 == 0) {
+    FUN_180718c90();
+  }
+  FUN_1806bc150(uRam000000018085d088,lRam000000018085cf08);
+  if (lRam000000018085cf30 == 0) {
+    FUN_180718c90();
+  }
+  FUN_1806bc150(uRam000000018085d098,lRam000000018085cf30);
+  if (lRam000000018085d118 == 0) {
+    FUN_180718c90();
+  }
+  FUN_1806bc150(uRam000000018085d0a8,lRam000000018085d118);
+  if (lRam000000018085cee8 == 0) {
+    FUN_180718c90();
+  }
+  FUN_1806bc150(uRam000000018085d0b8,lRam000000018085cee8);
+  if (lRam000000018085ceb0 == 0) {
+    FUN_180718c90();
+  }
+  FUN_1806bc150(uRam000000018085d0c8,lRam000000018085ceb0);
+  if (lRam000000018085cf38 == 0) {
+    FUN_180718c90();
+  }
+  FUN_1806bc150(uRam000000018085d0d8,lRam000000018085cf38);
+  if (lRam000000018085cf00 == 0) {
+    FUN_180718c90();
+  }
+  FUN_1806bc150(uRam000000018085d0e8,lRam000000018085cf00);
+  if (lRam000000018085cec8 == 0) {
+    FUN_180718c90();
+  }
+  FUN_1806bc150(uRam000000018085d0f8,lRam000000018085cec8);
+  if (lRam000000018085cf48 == 0) {
+    FUN_180718c90();
+  }
+  uVar2 = uRam000000018085d108;
+  lVar1 = lRam000000018085cf48;
+  uVar3 = 0xfffffffffffffffe;
+  if (lRam000000018085ccd8 != 2) {
+    puStack_20 = &UNK_180761e68;
+    pcStack_18 = FUN_1806bbf70;
+    uStack_10 = 0;
+    FUN_1806c0250(0x18085ccd8,&puStack_20);
+    func_0x0001806e5570(&puStack_20);
+  }
+  FUN_1806bcb80(uRam000000018085ccd0,uVar2,lVar1,in_R9,uVar3);
+  return;
+}
+

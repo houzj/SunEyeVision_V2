@@ -2,9 +2,11 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Text;
+using System.Runtime.InteropServices;
 using HalconDotNet;
 using SunEyeVision.Core;
 using SunEyeVision.Data;
+using SunEyeVision.PlatformSDKCS;
 
 namespace SunEyeVision.Tool.ContourMatch;
 
@@ -153,10 +155,7 @@ public class ContourMatchModule : SevModule
 		// ROI：优先用输入端口，缺省则整幅图（仅用于结果里的检测框，不参与匹配）。
 		// 原厂模块每轮先写检测区域这类已确定的结果，再写匹配类结果；NG 轮同样保留已写字段，
 		// 平台不补字段（ModuleFrame/02708 构造只建空容器、02743 写入才建字段）。
-		double roiX = ParseInputDouble("InputROI", "roicenterx", image.Width / 2.0);
-		double roiY = ParseInputDouble("InputROI", "roicentery", image.Height / 2.0);
-		double roiW = ParseInputDouble("InputROI", "roiwidth", 0);
-		double roiH = ParseInputDouble("InputROI", "roiheight", 0);
+		ResolveRoi((uint)image.Width, (uint)image.Height, out double roiX, out double roiY, out double roiW, out double roiH);
 		PublishRoiOutput(roiX, roiY, roiW, roiH);
 
 		try
@@ -242,6 +241,87 @@ public class ContourMatchModule : SevModule
 		PublishOutputValue(Outputs["MatchModelIndex"], results.ConvertAll(p => (object)p.ModelIndex).ToArray());
 		PublishOutputValue(Outputs["MatchModelName"], results.ConvertAll(p => (object)p.ModelName).ToArray());
 		PublishOutputValue(Outputs["MatchScore"], results.ConvertAll(p => (object)p.Score).ToArray());
+	}
+
+	/// <summary>
+	/// 解析检测区域（像素坐标）。
+	///
+	/// 原厂检测区域来自参数页写入的 <c>RoiType</c> 二进制（归一化 <see cref="RoiBox"/>），
+	/// 未绘制时创建期写的是全屏类型；<c>InputROI</c> 仅在已连接上游时覆盖参数 ROI。
+	/// 任何情况下宽高必须大于 0：未绘制 ROI 时检测区域就是整幅图。
+	/// </summary>
+	private void ResolveRoi(uint imageWidth, uint imageHeight,
+		out double centerX, out double centerY, out double width, out double height)
+	{
+		centerX = imageWidth / 2.0;
+		centerY = imageHeight / 2.0;
+		width = imageWidth;
+		height = imageHeight;
+
+		SevIO inputRoi = Inputs["InputROI"];
+		if (inputRoi?.RelateIO != null)
+		{
+			double inputWidth = ParseInputDouble("InputROI", "roiwidth", width);
+			double inputHeight = ParseInputDouble("InputROI", "roiheight", height);
+			if (inputWidth > 0 && inputHeight > 0)
+			{
+				centerX = ParseInputDouble("InputROI", "roicenterx", centerX);
+				centerY = ParseInputDouble("InputROI", "roicentery", centerY);
+				width = inputWidth;
+				height = inputHeight;
+			}
+			return;
+		}
+
+		if (TryReadDrawBox(imageWidth, imageHeight, out RectBox box))
+		{
+			centerX = box.CenterPoint.X;
+			centerY = box.CenterPoint.Y;
+			width = box.BoxWidth;
+			height = box.BoxHeight;
+		}
+	}
+
+	/// <summary>
+	/// 读取参数页绘制的矩形 ROI。原厂 ROI 二进制布局即 RoiBox 结构本身
+	/// （<c>[bRoiType][bVersion][fCenterX][fCenterY][fWidth][fHeight][fAngle]</c>，归一化），
+	/// 这里按图像尺寸还原成像素。
+	/// </summary>
+	private bool TryReadDrawBox(uint imageWidth, uint imageHeight, out RectBox box)
+	{
+		box = null;
+		if (!TryGetBinaryParam("RoiType", out byte[] data) || data == null
+			|| data.Length < Marshal.SizeOf(typeof(RoiBox))
+			|| data[0] != (byte)RoiType.ROI_TYPE_BOX)
+		{
+			return false;
+		}
+		RoiBox raw = ToStructure<RoiBox>(data);
+		if (raw.fWidth <= 0 || raw.fHeight <= 0)
+		{
+			return false;
+		}
+		box = new RectBox
+		{
+			CenterPoint = new PointF { X = raw.fCenterX * imageWidth, Y = raw.fCenterY * imageHeight },
+			BoxWidth = raw.fWidth * imageWidth,
+			BoxHeight = raw.fHeight * imageHeight,
+			Angle = raw.fAngle
+		};
+		return true;
+	}
+
+	private static T ToStructure<T>(byte[] data) where T : struct
+	{
+		GCHandle handle = GCHandle.Alloc(data, GCHandleType.Pinned);
+		try
+		{
+			return Marshal.PtrToStructure<T>(handle.AddrOfPinnedObject());
+		}
+		finally
+		{
+			handle.Free();
+		}
 	}
 
 	/// <summary>

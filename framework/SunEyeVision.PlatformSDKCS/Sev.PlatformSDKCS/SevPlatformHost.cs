@@ -230,6 +230,18 @@ internal static class SevPlatformHost
 	/// </summary>
 	private static string HandleServerCommand(uint command, string payload)
 	{
+		if (command == SevPlatformClient.CommandUnregister)
+		{
+			// 1002 注销：删客户端心跳地址（原厂 FUN_18061ca10 → FUN_18061d830，
+			// 日志 "Delete client heartbeat address[%s]"）；第 1 项即地址。
+			string[] unregisterFields = SevPlatformFrameCodec.SplitFields(payload, '-');
+			if (unregisterFields.Length < 1 || string.IsNullOrEmpty(unregisterFields[0]))
+			{
+				return SevPlatformFrameCodec.ComposeError(unchecked((int)0xE0000109));
+			}
+			ServerClients.TryRemove(unregisterFields[0], out _);
+			return "OK";
+		}
 		if (command != SevPlatformClient.CommandRegister)
 		{
 			return SevPlatformFrameCodec.ComposeError(ImvsSdkDefine.IMVS_EC_NOT_SUPPORT);
@@ -299,6 +311,18 @@ internal static class SevPlatformHost
 			}
 			if (_client != null)
 			{
+				// 原厂注销删心跳地址（1002）；连不上时服务端会按超时清理，这里不让失败阻断关闭。
+				try
+				{
+					if (!string.IsNullOrEmpty(_client.RegisteredAddress))
+					{
+						_client.Unregister(_client.RegisteredAddress, out _);
+					}
+				}
+				catch (Exception ex) when (ex is IOException || ex is ObjectDisposedException || ex is InvalidDataException)
+				{
+					LogHelper.Error($"平台服务端注销失败：{ex.Message}");
+				}
 				_client.Dispose();
 				_client = null;
 			}

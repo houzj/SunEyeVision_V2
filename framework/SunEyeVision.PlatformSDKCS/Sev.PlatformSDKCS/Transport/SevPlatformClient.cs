@@ -24,6 +24,9 @@ internal sealed class SevPlatformClient : IDisposable
 	/// <summary>客户端注册命令（原厂 1001，<c>ControlRegisterCommandDealer</c>）。</summary>
 	internal const uint CommandRegister = 1001u;
 
+	/// <summary>客户端注销命令（原厂 1002，<c>FUN_18061ca10</c> → 删心跳地址 <c>FUN_18061d830</c>）。</summary>
+	internal const uint CommandUnregister = 1002u;
+
 	private readonly TcpClient client;
 
 	private readonly NetworkStream stream;
@@ -33,6 +36,9 @@ internal sealed class SevPlatformClient : IDisposable
 	private readonly CancellationTokenSource shutdown = new CancellationTokenSource();
 
 	private bool disposed;
+
+	/// <summary>注册时使用的客户端地址；注销与重复注册清理都按它定位（原厂以地址为会话键）。</summary>
+	internal string RegisteredAddress { get; private set; } = string.Empty;
 
 	private SevPlatformClient(TcpClient client)
 	{
@@ -99,6 +105,23 @@ internal sealed class SevPlatformClient : IDisposable
 	{
 		errorCode = 0;
 		string body = Request(CommandRegister, $"{clientAddress}-{clientType}");
+		if (SevPlatformFrameCodec.TryParseError(body, out errorCode))
+		{
+			return false;
+		}
+		if (body != null && body.StartsWith("OK", StringComparison.Ordinal))
+		{
+			RegisteredAddress = clientAddress;
+			return true;
+		}
+		return false;
+	}
+
+	/// <summary>按原厂 1002 注销：载荷首项为客户端地址（原厂删心跳地址）。</summary>
+	internal bool Unregister(string clientAddress, out int errorCode)
+	{
+		errorCode = 0;
+		string body = Request(CommandUnregister, clientAddress);
 		if (SevPlatformFrameCodec.TryParseError(body, out errorCode))
 		{
 			return false;

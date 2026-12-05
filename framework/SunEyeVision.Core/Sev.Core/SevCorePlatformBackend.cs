@@ -956,7 +956,40 @@ public sealed class SevCorePlatformBackend : ISevPlatformHostBackend
 				ModuleEdges.Add((preModuleId, nextModuleId));
 			}
 		}
+		// 原厂 IMVS_ConnectOneModule 由服务端按端口类型建立关联并刷新模块就绪状态；
+		// 进程内没有服务端，这里就地配对（同为 IMAGE 的组合端口按子项一一关联），
+		// 否则目标模块的必填输入永远没有来源、IsReady 停在 false，
+		// 执行会被「模块参数未配置完整」拦住（只放图像源时能跑、连线后跑不了）。
+		SevModule pre = FindModule(preModuleId);
+		SevModule next = FindModule(nextModuleId);
+		if (pre != null && next != null)
+		{
+			SevIO src = FindPortByType(pre.Outputs, "IMAGE");
+			SevIO dst = FindPortByType(next.Inputs, "IMAGE");
+			if (src != null && dst != null)
+			{
+				next.Subscribe(dst, src);
+				next.ReFlashReadyState();
+			}
+		}
 		return true;
+	}
+
+	/// <summary>在端口集合里找第一个指定类型的端口（组合端口取 Style，叶子端口取 ValueType）。</summary>
+	private static SevIO FindPortByType(System.Collections.IEnumerable ports, string typeName)
+	{
+		if (ports == null)
+		{
+			return null;
+		}
+		foreach (object item in ports)
+		{
+			if (item is SevIO io && string.Equals(io.TypeName, typeName, StringComparison.Ordinal))
+			{
+				return io;
+			}
+		}
+		return null;
 	}
 
 	/// <summary>撤销模块连接边（原厂 IMVS_DisConnectOneModule）。</summary>

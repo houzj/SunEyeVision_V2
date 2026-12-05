@@ -962,12 +962,8 @@ public sealed class SevCorePlatformBackend : ISevPlatformHostBackend
 		// 建立关联；组合端口由 SevModule.Subscribe 逐子项配对，并触发 RelateIO 刷新模块就绪。
 		SevModule pre = FindModule(preModuleId);
 		SevModule next = FindModule(nextModuleId);
-		SunEyeVision.Log.LogHelper.Info($"[连线配对] {preModuleId}->{nextModuleId} 找到pre={pre != null} next={next != null}");
 		if (pre != null && next != null)
 		{
-			int inputCount = next.Inputs?.Count ?? -1;
-			int outputCount = pre.Outputs?.Count ?? -1;
-			SunEyeVision.Log.LogHelper.Info($"[连线配对] next.Inputs={inputCount} pre.Outputs={outputCount}");
 			foreach (SevIO input in next.Inputs)
 			{
 				if (input == null)
@@ -981,16 +977,17 @@ public sealed class SevCorePlatformBackend : ISevPlatformHostBackend
 				{
 					continue;
 				}
+				if (input.RelateIO != null)
+				{
+					continue;
+				}
 				SevIO output = FindPortByType(pre.Outputs, input.TypeName);
-				SunEyeVision.Log.LogHelper.Info($"[连线配对] 输入={input.Name} 类型={input.TypeName} 必填={input.IsForce} 叶子={input.IsLeafNode} 已关联={input.RelateIO != null} 匹配输出={(output == null ? "无" : output.Name)}");
-				if (input.RelateIO != null || output == null)
+				if (output == null)
 				{
 					continue;
 				}
 				next.Subscribe(input, output);
-				SunEyeVision.Log.LogHelper.Info($"[连线配对] 关联后 输入={input.Name} RelateIO={(input.RelateIO == null ? "null" : input.RelateIO.Name)}");
 			}
-			SunEyeVision.Log.LogHelper.Info($"[连线配对] 完成 next.IsReady={next.IsReady}");
 		}
 		return true;
 	}

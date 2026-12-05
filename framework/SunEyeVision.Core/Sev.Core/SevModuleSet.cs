@@ -686,12 +686,14 @@ public abstract class SevModuleSet : SevModule, ISevModuleSet, ISevFrameBase, IP
 
 	internal SevModule AddModuleByInfo(ImvsSdkDefine.IMVS_MODULE_INFO proInfo)
 	{
-		SevModule module = CreatModuleByInfo(proInfo);
+		// 先取集合快照，再创建实例。原厂前提是「集合已加载过」才创建模块（打开方案/建流程时
+		// Modules 已经加载）；本方新建流程后 Modules 仍是未加载状态，若沿用「先创建后取集合」，
+		// Modules.ToList() 会在实例建好之后触发 LoadModules，而 LoadModules 只复用
+		// _preGenerateModules 里的实例、对普通创建会再造一个同 ID 实例：
+		// 新建实例进集合，先前的实例留在 AllModules 索引里，一个节点分裂成两份
+		// （删除删掉索引里那份、状态栏读到集合里那份未关联的副本判未就绪）。
 		List<SevModule> list = Modules.ToList();
-		// 原厂按「名字 + ID」判重，前提是两处名字都已稳定。本方节点创建早期名字可能还是空串
-		// （strDisplayName 尚未回填），条件漏判会把同一 ID 加进集合两次，出现同 ID 两个实例：
-		// 删除只删掉一份、状态栏读到另一份未关联的副本判未就绪。ID 在原厂契约里唯一
-		// （AllModules 是按 ID 的字典，同 ID 只留一个），这里按 ID 判重。
+		SevModule module = CreatModuleByInfo(proInfo);
 		SevModule sevModule = list.FirstOrDefault((SevModule x) => x.ID == module.ID);
 		if (sevModule == null)
 		{

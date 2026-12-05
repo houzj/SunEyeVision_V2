@@ -14,7 +14,38 @@ namespace SunEyeVision.Tool.GlobalVariableModule;
 
 public class GlobalVariableModuleTool : SevModule, IVarModule
 {
+	private const string VarCountParam = "VarCount";
+
+	private const string VarGroupInfoParam = "VarGroupInfo";
+
+	private const string GlobalValueListParam = "GlobalValueList";
+
+	private const string GlobalValueListTextParam = "GlobalValueList-str";
+
+	private const string AddVarParam = "AddVar";
+
+	private const string ModifyVarParam = "ModifyVar";
+
+	private const string DeleteVarParam = "DeleteVar";
+
+	private const string AddGroupParam = "AddGroup";
+
+	private const string DeleteGroupParam = "DeleteGroup";
+
+	private const string RenameGroupParam = "ReNameGroup";
+
+	private const string InitGroupInfoParam = "InitGroupInfo";
+
+	private const string ScriptValuePrefix = "GlobalScipt-";
+
 	private VariableManager varManager = null;
+
+	/// <summary>
+	/// 变量表真源：原厂由 <c>GlobalVariableModule.dll</c> 的 <c>CVariableModuBase</c> 持有，
+	/// 对外经 <c>VarCount</c> / <c>GlobalValueList</c> / <c>GlobalValueList-str</c> / <c>VarGroupInfo</c>
+	/// 四个参数暴露；本产品没有原生模块，改由本对象持有并回写同名参数。
+	/// </summary>
+	private readonly GlobalVariableStore varStore = new GlobalVariableStore();
 
 	private uint VarValueReportUseCount = 0u;
 
@@ -82,6 +113,191 @@ public class GlobalVariableModuleTool : SevModule, IVarModule
 	{
 		base.InitGlobalIo();
 		GlobalVarHelper.InitGlobalVarOutputIO(IsParastic ? HostModule : this);
+	}
+
+	/// <summary>
+	/// 模块创建完成：先给四个变量表参数写入初始值，再按（空）表建立输出端口。
+	/// 原厂这四个参数由原生模块对象在构造时建立，读取端（<c>VariableManager.GetAllVar</c>）
+	/// 与回写端（<c>InitGlobalVarOutputIO</c>）都直接取数，缺一个就整表读不到。
+	/// </summary>
+	protected override void OnModuleCreated()
+	{
+		base.OnModuleCreated();
+		// 此时模块尚未登记到 SevSolution.AllModules，按表建端口的读取会落空；
+		// 创建期表必为空，无需同步端口，只把四个参数写成初始值。
+		PublishVarTable(rebuildOutputs: false);
+	}
+
+	/// <summary>
+	/// 字符串命令参数的业务含义。原厂由 <c>GlobalVariableModule.dll</c> 的
+	/// <c>CVariableModuBase::SetParam</c> 解释（<c>0x18001f8c0.c</c>），本产品在此落地：
+	/// 变量增删改、分组增删改、默认分组、以及 <c>GlobalScipt-&lt;变量名&gt;</c> 赋值。
+	/// </summary>
+	protected override void OnParamChanged(string key, string value)
+	{
+		base.OnParamChanged(key, value);
+		if (string.IsNullOrEmpty(key))
+		{
+			return;
+		}
+		int result;
+		switch (key)
+		{
+		case DeleteVarParam:
+			result = varStore.DeleteVariable(value);
+			break;
+		case AddGroupParam:
+			result = varStore.AddGroup(value);
+			break;
+		case DeleteGroupParam:
+			result = varStore.DeleteGroup(value);
+			break;
+		case RenameGroupParam:
+			result = varStore.RenameGroup(value);
+			break;
+		case InitGroupInfoParam:
+			result = varStore.InitGroupInfo(value);
+			break;
+		case VarGroupInfoParam:
+			result = varStore.SetGroupInfo(value);
+			break;
+		default:
+			if (key.StartsWith(ScriptValuePrefix, StringComparison.Ordinal))
+			{
+				result = varStore.SetValueFromText(key.Substring(ScriptValuePrefix.Length), value);
+				break;
+			}
+			return;
+		}
+		PublishVarTable();
+		ThrowIfVarOperationFailed(result);
+	}
+
+	/// <summary>
+	/// 二进制命令参数的业务含义：<c>AddVar</c>（完整 <c>IMVS_VARIABLE</c>）与
+	/// <c>ModifyVar</c>（<c>IMVS_MODIFY_VAR</c>）对应原厂同名动作（<c>0x18001f8c0.c:1755/1919</c>）。
+	/// </summary>
+	protected override void OnBinaryParamChanged(string key)
+	{
+		base.OnBinaryParamChanged(key);
+		if (string.IsNullOrEmpty(key))
+		{
+			return;
+		}
+		if (key.StartsWith(ScriptValuePrefix, StringComparison.Ordinal))
+		{
+			// 超过 256 字节的变量值由客户端走二进制写入（GlobalVariableModuleTool.SetGlobalVar），
+			// 载荷是补零的 UTF-8 文本；与原厂字符串通道同一语义。
+			byte[] textPayload = TryGetBinaryParam(key, out byte[] scriptValue) ? scriptValue : null;
+			string text = StringUtil.UTF8GetString(textPayload ?? Array.Empty<byte>()).TrimEnd('\0');
+			int scriptResult = varStore.SetValueFromText(key.Substring(ScriptValuePrefix.Length), text);
+			PublishVarTable();
+			ThrowIfVarOperationFailed(scriptResult);
+			return;
+		}
+		if (key != AddVarParam && key != ModifyVarParam)
+		{
+			return;
+		}
+		if (!TryGetBinaryParam(key, out byte[] payload))
+		{
+			throw new SevCoreException(ImvsSdkDefine.IMVS_EC_PARAM);
+		}
+		int result = key == AddVarParam ? varStore.AddVariable(payload) : varStore.ModifyVariable(payload);
+		PublishVarTable();
+		ThrowIfVarOperationFailed(result);
+	}
+
+	/// <summary>
+	/// 方案参数恢复后重建变量表：优先用 <c>GlobalValueList-str</c>（带分组、链接、组合子项），
+	/// 文本缺失时退回 <c>GlobalValueList</c> 二进制清单。
+	/// 只重建内部表并补端口，不回写参数（参数已是文件里的值，回写会把打开方案误标为已修改）。
+	/// </summary>
+	protected override void OnParamsRestored()
+	{
+		base.OnParamsRestored();
+		string xml = TryGetParam(GlobalValueListTextParam, out string text) ? text : null;
+		bool restored = varStore.LoadFromXml(xml);
+		if (!restored && TryGetBinaryParam(GlobalValueListParam, out byte[] table))
+		{
+			varStore.LoadFromVariableBuffer(table);
+		}
+		// 恢复态不回写变量表参数，只物化取值通道与端口，避免打开方案即被标记为已修改。
+		PublishScriptValues(markModified: false);
+		GlobalVarHelper.InitGlobalVarOutputIO(IsParastic ? HostModule : this);
+	}
+
+	/// <summary>已经物化过 <c>GlobalScipt-&lt;变量名&gt;</c> 参数的变量名，用于删除后清理同名参数。</summary>
+	private readonly HashSet<string> publishedScriptValues = new HashSet<string>(StringComparer.Ordinal);
+
+	/// <summary>把变量表回写为同名参数，并按需同步输出端口集合（原厂变量增删后重绑 IO）。</summary>
+	private void PublishVarTable(bool rebuildOutputs = true)
+	{
+		SetParamValue(VarCountParam, varStore.GetVarCountText());
+		SetParamValue(VarGroupInfoParam, varStore.GetGroupInfoText());
+		SetBinaryParamValue(GlobalValueListParam, varStore.BuildVariableBuffer());
+		SetParamValue(GlobalValueListTextParam, varStore.BuildXml());
+		PublishScriptValues(markModified: true);
+		if (rebuildOutputs)
+		{
+			GlobalVarHelper.InitGlobalVarOutputIO(IsParastic ? HostModule : this);
+		}
+	}
+
+	/// <summary>
+	/// 把每个变量的当前值物化为 <c>GlobalScipt-&lt;变量名&gt;</c> 参数。
+	/// 原厂由模块在 <c>GetParam</c> 里按需取值（<c>0x18001c5a0.c</c> 的 <c>GlobalScipt-</c> 分支），
+	/// 本产品后端是参数表而非原生计算，因此在变量表变化时写入同名参数，
+	/// 保证 <c>SetGlobalVar/GetGlobalVar</c>（≤256 字节走字符串、超出走二进制）两条通道都能取到。
+	/// </summary>
+	private void PublishScriptValues(bool markModified)
+	{
+		IReadOnlyDictionary<string, string> values = varStore.GetValueTexts();
+		foreach (KeyValuePair<string, string> pair in values)
+		{
+			string key = ScriptValuePrefix + pair.Key;
+			if (markModified)
+			{
+				SetParamValue(key, pair.Value);
+				SetBinaryParamValue(key, Encoding.UTF8.GetBytes(pair.Value));
+			}
+			else
+			{
+				SetRuntimeParamValue(key, pair.Value);
+				SetRuntimeBinaryParamValue(key, Encoding.UTF8.GetBytes(pair.Value));
+			}
+		}
+		List<string> stale = new List<string>();
+		foreach (string name in publishedScriptValues)
+		{
+			if (!values.ContainsKey(name))
+			{
+				stale.Add(name);
+			}
+		}
+		foreach (string name in stale)
+		{
+			RemoveParam(ScriptValuePrefix + name);
+			publishedScriptValues.Remove(name);
+		}
+		foreach (string name in values.Keys)
+		{
+			publishedScriptValues.Add(name);
+		}
+	}
+
+	private static void ThrowIfVarOperationFailed(int result)
+	{
+		if (result != 0)
+		{
+			throw new SevCoreException(result);
+		}
+	}
+
+	public override void Dispose()
+	{
+		varStore.Dispose();
+		base.Dispose();
 	}
 
 	protected override void ReloadModuleData()

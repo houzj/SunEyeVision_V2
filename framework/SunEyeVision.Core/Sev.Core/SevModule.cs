@@ -3971,6 +3971,24 @@ public class SevModule : SevFrameTreeBase, ISevModule, ISevFrameBase, IParent, I
 	}
 
 	/// <summary>
+	/// 方案参数恢复完成回调。
+	///
+	/// 原厂由服务端反序列化模块状态并同步模块内部数据（例如全局变量模块的变量表，
+	/// 其真源是模块对象内的 <c>map&lt;name, IMVS_VARIABLE&gt;</c>，方案参数只是它的对外投影）。
+	/// 本产品由文件容器直接写参数表，需要在恢复后由模块据此重建内部状态。
+	/// 默认不做任何事：只把参数表当唯一状态的模块无需实现。
+	/// </summary>
+	protected virtual void OnParamsRestored()
+	{
+	}
+
+	/// <summary>由文件容器在参数恢复完成后调用 <see cref="OnParamsRestored"/>（同程序集内的入口）。</summary>
+	internal void NotifyParamsRestored()
+	{
+		OnParamsRestored();
+	}
+
+	/// <summary>
 	/// 二进制参数是否已存在（例如 ROI 的 RoiType 由参数对象写入，首次创建时需要判断是否要写默认值）。
 	/// </summary>
 	protected bool HasBinaryParam(string key)
@@ -4027,6 +4045,12 @@ public class SevModule : SevFrameTreeBase, ISevModule, ISevFrameBase, IParent, I
 	protected void SetRuntimeParamValue(string key, string value)
 	{
 		ParamValues[key] = value ?? string.Empty;
+	}
+
+	/// <summary>写入运行时二进制参数：不触发回调，也不标记方案已修改（与 <see cref="SetRuntimeParamValue"/> 配对）。</summary>
+	protected void SetRuntimeBinaryParamValue(string key, byte[] value)
+	{
+		ParamBinary[key] = value ?? Array.Empty<byte>();
 	}
 
 	/// <summary>移除模块自有参数（字符串与二进制同键一并移除，用于模型槽位收缩）。</summary>

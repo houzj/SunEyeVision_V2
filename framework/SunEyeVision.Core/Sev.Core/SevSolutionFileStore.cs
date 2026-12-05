@@ -942,6 +942,8 @@ public static class SevSolutionFileStore
 		{
 			module.UIParams[pair3.Key] = Convert.FromBase64String(pair3.Value);
 		}
+		// 参数是方案文件里的投影，模块内部状态（如全局变量表）需据此重建。
+		module.NotifyParamsRestored();
 		if (module is not SevModuleSet set)
 		{
 			return;

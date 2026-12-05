@@ -24,15 +24,18 @@ rows = [l.rstrip('\n').split('\t') for l in io.open('.testdata/exports-all.tsv',
 OVERRIDE = {}
 
 for n in ['SetGlobalVarInt', 'SetGlobalVarFloat', 'SetGlobalVarDouble', 'SetGlobalVarString',
-          'SetGlobalVarImageEx', 'SetGlobalVarPointset', 'SetGlobalVarBytes', 'SetGlobalVarLockStatus']:
-    OVERRIDE['VM_M_' + n] = ('部分', '客户端 SetVar*Value 已按原厂发 ModifyVar 动作参数，服务端消费缺失（变量值不落表）')
+          'SetGlobalVarImageEx', 'SetGlobalVarPointset', 'SetGlobalVarBytes']:
+    OVERRIDE['VM_M_' + n] = ('等价', '变量表真源已落地：GlobalVariableModuleTool.OnParamChanged/OnBinaryParamChanged → GlobalVariableStore（对应原生 CVariableModuBase::SetParam，0x18001f8c0.c:1755-2600）；客户端经 GlobalScipt-<名>/ModifyVar 参数写入，值进表并回写 GlobalValueList')
+OVERRIDE['VM_M_SetGlobalVarLockStatus'] = ('等价', '原厂用于跨进程写入互斥（0x18002b5b0.c:56/165 首尾加解锁）；本产品单进程串行执行，无跨进程写入对象，锁定状态常开')
 for n in ['BatchSetGlobalVarInt', 'BatchSetGlobalVarFloat', 'BatchSetGlobalVarString']:
-    OVERRIDE['VM_M_' + n] = ('缺', '无自变量批处理入口，且变量表本身不生成')
+    OVERRIDE['VM_M_' + n] = ('不适用', '原生内核 CUserModuleDelegate 内部批量写入通道（0x180131940 起），SDK 未暴露且全仓无托管消费者（BatchGet/BatchSet 在 framework/host/tools grep 为 0）；变量表本身已由 GlobalVariableStore 生产')
 for n in ['GetGlobalVarInt', 'GetGlobalVarFloat', 'GetGlobalVarDouble', 'GetGlobalVarString',
           'GetGlobalVarImageEx', 'GetGlobalVarPointset', 'GetGlobalVarBytes']:
-    OVERRIDE['VM_M_' + n] = ('部分', '可读 GlobalValueList 参数，但该表由服务端维护，本方无生成方 → 实际取不到')
-for n in ['DelGlobalVar']:
-    OVERRIDE['VM_M_' + n] = ('部分', '客户端 DeleteVar 动作参数已写，服务端消费缺失')
+    OVERRIDE['VM_M_' + n] = ('等价', 'GlobalVariableStore.PublishScriptValues 把每个变量物化为 GlobalScipt-<变量名> 字符串/二进制参数，客户端 GetParamValue/GetBinaryData 直接取到（对应原生 GetParam 的 GlobalScipt- 分支，0x18001c5a0.c:973-1030）')
+OVERRIDE['VM_M_DelGlobalVar'] = ('等价', 'DeleteVar 字符串参数 → GlobalVariableStore.DeleteVariable（对应 0x18001f8c0.c:1842-1912：删除后大于被删索引的变量索引减一）')
+for n in ['BatchGetString', 'BatchGetInt', 'BatchGetFloat', 'BatchGetDouble',
+          'BatchSetString', 'BatchSetInt', 'BatchSetFloat', 'BatchSetDouble']:
+    OVERRIDE['VM_M_' + n] = ('不适用', '原生内核 CUserModuleDelegate 内部按订阅记录批量读写模块参数（0x18011e0c0 / 0x1801233c0），SDK 未暴露且全仓无托管消费者（grep BatchGet/BatchSet 为 0）')
 
 for n in ['GetGlobalVarBindingList', 'GetAllGlobalModule']:
     OVERRIDE['VM_M_' + n] = ('等价', 'IMVS_GetBindGlobalVarParam / IMVS_GetAllGlobalModule')

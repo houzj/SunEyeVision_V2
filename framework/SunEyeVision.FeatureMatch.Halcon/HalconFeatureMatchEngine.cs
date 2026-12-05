@@ -180,6 +180,21 @@ public sealed class HalconFeatureMatchEngine : IFeatureMatchModelEngine
 				rect.Angle * Math.PI / 180.0, w / 2.0, h / 2.0);
 			return region;
 		}
+		// 界面侧的矩形 ROI（如覆盖 ROI SevCoverRoiParameter）走 IRectROI，成员与 IRectangle 相同。
+		// 原厂由平台把界面 ROI 转成算法侧的 ROI 结构再交给算法；这里直接按接口取几何量。
+		if (item is SunEyeVision.Controls.RenderInterface.IRectROI rectRoi)
+		{
+			Point center = Align(rectRoi.CenterPoint, width, height);
+			double w = AlignLength(rectRoi.Width, width, height);
+			double h = AlignLength(rectRoi.Height, width, height);
+			if (w <= 0 || h <= 0)
+			{
+				return null;
+			}
+			HOperatorSet.GenRectangle2(out HObject region, center.Y, center.X,
+				rectRoi.Angle * Math.PI / 180.0, w / 2.0, h / 2.0);
+			return region;
+		}
 		if (item is IPolygon polygon && polygon.Points != null && polygon.Points.Count >= 3)
 		{
 			double[] rows = new double[polygon.Points.Count];

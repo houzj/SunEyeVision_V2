@@ -2244,7 +2244,6 @@ public class SevSolution : SevModuleSet, ISevSolution, IChildren, IZoomIndex, IS
 		}
 		string sevModuleName = "";
 		ISevProcedure sevProcedure2;
-		ISevModule unreadyModule = null;
 		if ((sevProcedure2 = source.FirstOrDefault((SevProcedure x) =>
 		{
 			ISevModule sevModule;
@@ -2253,20 +2252,11 @@ public class SevSolution : SevModuleSet, ISevSolution, IChildren, IZoomIndex, IS
 				select p).FirstOrDefault((ISevModule p) => (!p.IsReady) ?? false)) != null)
 			{
 				sevModuleName = sevModule.ID + " " + sevModule.Name;
-				unreadyModule = sevModule;
 				return true;
 			}
 			return false;
 		})) != null)
 		{
-			// 诊断：校验命中时打印就绪来源（IsReady 值、原始 UserData 字节、每个输入端口的必填与就绪）。
-			if (unreadyModule != null)
-			{
-				byte[] rawReady = unreadyModule.UserData["IsReady"];
-				string inputs = string.Join(";", unreadyModule.Inputs.Cast<SevIO>()
-					.Select(io => io.Name + ":force=" + io.IsForce + ":ready=" + io.IsReady));
-				SunEyeVision.Log.LogHelper.Error($"[执行前校验] {sevProcedure2.Name}:{unreadyModule.ID} {unreadyModule.Name} IsReady={unreadyModule.IsReady} raw={(rawReady == null ? "null" : rawReady[0].ToString())} 输入=[{inputs}]");
-			}
 			message = sevProcedure2.Name + ":" + sevModuleName + " " + AppLocalizationService.GetLang("Param not Complete");
 			return false;
 		}

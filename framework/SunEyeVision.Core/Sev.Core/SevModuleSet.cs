@@ -272,12 +272,6 @@ public abstract class SevModuleSet : SevModule, ISevModuleSet, ISevFrameBase, IP
 	{
 		initUnReadyModuleNames();
 		bool? isReady = node.IsReady;
-		// 诊断：记录被判定未就绪的模块身份。名称为空会让 UnReadyModuleName 变成空串，
-		// 进而 UnReadyModuleID 解析成 0，状态栏显示「0  模块参数未配置完整」。
-		if (isReady == false && !node.IsOnDispose && !node.IsForbidden)
-		{
-			SunEyeVision.Log.LogHelper.Error($"[就绪记录] {GetType().Name}:{ID} 模块 id={node.ID} name='{node.Name}' 类型={node.StrModuleName} IsReady={node.IsReady}");
-		}
 		if (!isReady.HasValue || isReady == true || node.IsOnDispose || node.IsForbidden)
 		{
 			if (UnReadyModuleNames.Contains(node.Name))

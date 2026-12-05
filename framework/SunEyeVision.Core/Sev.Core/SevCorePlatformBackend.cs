@@ -969,7 +969,6 @@ public sealed class SevCorePlatformBackend : ISevPlatformHostBackend
 			if (src != null && dst != null)
 			{
 				next.Subscribe(dst, src);
-				next.ReFlashReadyState();
 			}
 		}
 		return true;

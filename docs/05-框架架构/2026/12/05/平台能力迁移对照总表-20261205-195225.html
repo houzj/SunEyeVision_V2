@@ -13,12 +13,12 @@ code{background:#f3f4f6;padding:1px 4px;border-radius:3px;font-size:12px}
 .box{background:#f9fafb;border-left:4px solid #2563eb;padding:10px 14px;margin:12px 0}
 </style></head><body>
 <h1>平台能力迁移对照总表</h1>
-<p>生成时间：2026-12-05 20:09:25　口径：与 VisionMaster 4.4.0 原厂实现逐项对照；原厂证据标注到「伪代码文件:行号」或「托管反编译文件:行号」。</p>
-<div class="box"><p><b>一句话结论</b>：不是漏了几个接口，而是<b>平台引擎层（ModuleFrame / PlatformManager）整体没有逐函数迁移</b>，本方用等价重写承担功能；SDK 契约层 227 个入口里 <b>171 个有实现、32 个静默空实现、24 个显式未实现</b>，空实现会返回"成功"但不回填数据，是最危险的一类。</p><p>规模对比：原生证据 57987 个函数（含通信层）；本方引擎侧 C# 约 7.1 万行（Core 32819 行/125 文件、PlatformSDKCS 37952 行/171 文件、ModuleFrame 736 行/5 文件）。逐函数迁移的只有结果子系统 23 个方法。</p></div>
+<p>生成时间：2026-12-05 20:14:24　口径：与 VisionMaster 4.4.0 原厂实现逐项对照；原厂证据标注到「伪代码文件:行号」或「托管反编译文件:行号」。</p>
+<div class="box"><p><b>一句话结论</b>：不是漏了几个接口，而是<b>平台引擎层（ModuleFrame / PlatformManager）整体没有逐函数迁移</b>，本方用等价重写承担功能；SDK 契约层 227 个入口里 <b>172 个有实现、32 个静默空实现、23 个显式未实现</b>，空实现会返回"成功"但不回填数据，是最危险的一类。</p><p>规模对比：原生证据 57987 个函数（含通信层）；本方引擎侧 C# 约 7.1 万行（Core 32819 行/125 文件、PlatformSDKCS 37952 行/171 文件、ModuleFrame 736 行/5 文件）。逐函数迁移的只有结果子系统 23 个方法。</p></div>
 <h2>一、原生 DLL 级对照</h2><table><tr><th>DLL</th><th>原厂函数数</th><th>本方承载</th><th>迁移方式</th><th>状态</th></tr>
 <tr><td><code>ModuleFrame.dll</code></td><td>11033</td><td>ModuleFrame（5 文件/736 行）+ Core 等价实现</td><td>仅 CModuleRstCache 11 方法 + CModuleRstDispatcher 12 方法按函数体迁移；模块基类、参数写入、保存/加载（01112/01108）、执行与状态、共享内存协议均为等价重写</td><td class="bad">严重不足</td></tr>
 <tr><td><code>PlatformManager.dll</code></td><td>6222</td><td>SevCorePlatformBackend（2165 行）+ 各 Manager</td><td>0 个函数体迁移；命令分发（02119 的 162 个 case）在本方以直接方法调用等价实现，未逐命令对照</td><td class="bad">严重不足</td></tr>
-<tr><td><code>iMVS-6000PlatformSDK.dll</code></td><td>30083（227 个导出入口）</td><td>PlatformSDKCS/NativeMethods + SevPlatformHost + backend</td><td>全部改为托管 seam</td><td class="warn">171 实现 / 32 空 / 24 未实现</td></tr>
+<tr><td><code>iMVS-6000PlatformSDK.dll</code></td><td>30083（227 个导出入口）</td><td>PlatformSDKCS/NativeMethods + SevPlatformHost + backend</td><td>全部改为托管 seam</td><td class="warn">172 实现 / 32 空 / 23 未实现</td></tr>
 <tr><td><code>ImageSourceModule.dll</code></td><td>1049</td><td>tools/SunEyeVision.Tool.ImageSource</td><td>算法用 HALCON 对标，参数与执行走本方工具框架</td><td class="warn">部分</td></tr>
 <tr><td><code>SMQComm.dll</code></td><td>919</td><td>—</td><td>消息队列通信：单进程形态不需要（README 已列为本链路之外）</td><td class="ok">不迁移</td></tr>
 <tr><td><code>scommunication.dll</code></td><td>524</td><td>—</td><td>通信辅助：同上</td><td class="ok">不迁移</td></tr>
@@ -42,7 +42,7 @@ code{background:#f3f4f6;padding:1px 4px;border-radius:3px;font-size:12px}
 <table><tr><th>能力域</th><th>实现</th><th>空实现</th><th>未实现</th><th>小计</th></tr>
 <tr><td>句柄与平台信息</td><td>7</td><td>6</td><td>0</td><td>13</td></tr>
 <tr><td>方案生命周期</td><td>9</td><td>2</td><td>0</td><td>11</td></tr>
-<tr><td>流程管理</td><td>19</td><td>0</td><td>1</td><td>20</td></tr>
+<tr><td>流程管理</td><td>20</td><td>0</td><td>0</td><td>20</td></tr>
 <tr><td>模块管理</td><td>45</td><td>4</td><td>2</td><td>51</td></tr>
 <tr><td>模块参数</td><td>33</td><td>1</td><td>2</td><td>36</td></tr>
 <tr><td>模块连接与端口</td><td>1</td><td>0</td><td>0</td><td>1</td></tr>
@@ -54,7 +54,7 @@ code{background:#f3f4f6;padding:1px 4px;border-radius:3px;font-size:12px}
 <tr><td>文件与传输</td><td>0</td><td>13</td><td>3</td><td>16</td></tr>
 <tr><td>导入导出</td><td>1</td><td>0</td><td>1</td><td>2</td></tr>
 <tr><td>其它</td><td>27</td><td>2</td><td>1</td><td>30</td></tr>
-<tr><td><b>合计</b></td><td>171</td><td>32</td><td>24</td><td>227</td></tr></table>
+<tr><td><b>合计</b></td><td>172</td><td>32</td><td>23</td><td>227</td></tr></table>
 <h3>句柄与平台信息（13）</h3><table><tr><th>入口</th><th>状态</th><th>说明 / 本方落点</th><th>优先级</th></tr>
 <tr><td><code>IMVS_GetAlgorithmVersion</code></td><td style="color:#b45309;font-weight:600">空实现</td><td></td><td></td></tr>
 <tr><td><code>IMVS_GetCustomOutputSubscribeInfo</code></td><td style="color:#b45309;font-weight:600">空实现</td><td></td><td></td></tr>
@@ -84,7 +84,6 @@ code{background:#f3f4f6;padding:1px 4px;border-radius:3px;font-size:12px}
 <tr><td><code>IMVS_SaveSolution</code></td><td style="color:#1b7f3b;font-weight:600">实现</td><td></td><td></td></tr>
 </table>
 <h3>流程管理（20）</h3><table><tr><th>入口</th><th>状态</th><th>说明 / 本方落点</th><th>优先级</th></tr>
-<tr><td><code>IMVS_PF_ImportProcess</code></td><td style="color:#b91c1c;font-weight:600">未实现</td><td></td><td></td></tr>
 <tr><td><code>IMVS_AddOneProcess</code></td><td style="color:#1b7f3b;font-weight:600">实现</td><td></td><td></td></tr>
 <tr><td><code>IMVS_DeleteOneProcess</code></td><td style="color:#1b7f3b;font-weight:600">实现</td><td></td><td></td></tr>
 <tr><td><code>IMVS_ExportProcess</code></td><td style="color:#1b7f3b;font-weight:600">实现</td><td></td><td></td></tr>
@@ -97,6 +96,7 @@ code{background:#f3f4f6;padding:1px 4px;border-radius:3px;font-size:12px}
 <tr><td><code>IMVS_GetProcedureShieldGlobalCtrl</code></td><td style="color:#1b7f3b;font-weight:600">实现</td><td></td><td></td></tr>
 <tr><td><code>IMVS_GetProcedureWaitTime</code></td><td style="color:#1b7f3b;font-weight:600">实现</td><td></td><td></td></tr>
 <tr><td><code>IMVS_ImportProcess</code></td><td style="color:#1b7f3b;font-weight:600">实现</td><td></td><td></td></tr>
+<tr><td><code>IMVS_PF_ImportProcess</code></td><td style="color:#1b7f3b;font-weight:600">实现</td><td></td><td></td></tr>
 <tr><td><code>IMVS_SetProcedureIO</code></td><td style="color:#1b7f3b;font-weight:600">实现</td><td></td><td></td></tr>
 <tr><td><code>IMVS_SetProcedureReentrant</code></td><td style="color:#1b7f3b;font-weight:600">实现</td><td></td><td></td></tr>
 <tr><td><code>IMVS_SetProcedureRunPolicy</code></td><td style="color:#1b7f3b;font-weight:600">实现</td><td></td><td></td></tr>
@@ -321,11 +321,13 @@ code{background:#f3f4f6;padding:1px 4px;border-radius:3px;font-size:12px}
 <tr><td><code>IMVS_PF_ExecuteOnceEX_V30</code></td><td>不支持</td><td>执行流程并回传执行号</td><td>流程 Run(command) 链可用</td></tr>
 <tr><td><code>IMVS_PF_SetImageBufferNodeNum</code></td><td>不支持</td><td>每模块图像结果缓冲槽数可设（执行号取模）</td><td>历史图像保留轮数可控</td></tr>
 <tr><td><code>IMVS_SetInputPointset</code></td><td>不支持</td><td>按 MatchPoint 布局反解并写入输入端口</td><td>点集/轮廓输入通道可用</td></tr>
+<tr><td><code>IMVS_ImportProcess</code> 的导入结束回调（809）</td><td>不发送，客户端同步等待永不返回</td><td>导入完成/失败都发 809（ID + 名称 + 路径 + 错误码）</td><td>导入流程不再阻塞，<code>SevProcedure.Load</code> 可用</td></tr>
+<tr><td><code>IMVS_PF_ImportProcess</code></td><td>不支持</td><td>同步导入并回填流程 ID/显示名</td><td>PF 同步导入链可用</td></tr>
 </table>
 
 <h2>五、必修清单（剩余）</h2>
 <table><tr><th>级别</th><th>项</th><th>为什么必须做</th><th>验收口径</th></tr>
-<tr><td>P0</td><td><code>IMVS_ImportModuleData</code> 模块导入</td><td>导出已实现、导入缺失，复制粘贴与跨方案复用断链</td><td>导出模块 → 新方案导入 → 节点与参数一致</td></tr>
+<tr><td>P1（工具层）</td><td><code>IMVS_ImportModuleData</code> 工具模型/模板导入</td><td>原厂把模板文件路径交给工具自身的 ImportModelData 消费；本方工具尚未实现 ImportModel（属工具层，框架已无可补）</td><td>工具实现 ImportModel 后再放开入口</td></tr>
 <tr><td>P0</td><td>ModuleFrame 保存/加载（01112/01108）逐函数对照</td><td><code>SevSolutionPackageCodec/FileStore</code> 是自建设计，方案兼容性风险最高</td><td>结构级对照 + 保存重开不丢参数</td></tr>
 <tr><td>P1</td><td><code>IMVS_MakeModulesPrepared</code> / <code>_BySelfRun</code></td><td>相机图预置与单模块准备链未建，现在空操作返回成功</td><td>按原厂准备链迁移后再放开</td></tr>
 <tr><td>P1</td><td>全局脚本（6 个入口）、<code>IMVS_StartGlobalScript</code></td><td>原厂能力整体未做</td><td>按原厂脚本宿主链迁移</td></tr>

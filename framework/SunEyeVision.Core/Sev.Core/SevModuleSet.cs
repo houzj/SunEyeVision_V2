@@ -660,6 +660,16 @@ public abstract class SevModuleSet : SevModule, ISevModuleSet, ISevFrameBase, IP
 	internal static SevModule CreatModuleByInfo(ImvsSdkDefine.IMVS_MODULE_INFO proInfo)
 	{
 		string text = SunEyeVision.PlatformSDKCS.StringUtil.UTF8GetString(proInfo.strModuleName);
+		// 组是客户端容器：原厂由 IMVSGroupCs.dll 提供 IMVSGroup 类型，本方该类型在 Core 里
+		// （IMVSGroup.cs），安装包不部署同名程序集。缺了它 CreateModuleToolRe 会回退成普通
+		// SevModule，组的子模块就永远不展开（保存时组为空、子模块与附件丢失，2026-12-06 桌面实测）。
+		// 与 SevSolution.AddModuleByInfo 的类型 20 分支保持同一口径。
+		if (proInfo.nModuleType == 20u)
+		{
+			SevModule group = new IMVSGroup(proInfo);
+			group.StrModuleName = text;
+			return group;
+		}
 		SevModule sevModule = CreateModuleToolRe(text, proInfo);
 		sevModule.StrModuleName = text;
 		return sevModule;

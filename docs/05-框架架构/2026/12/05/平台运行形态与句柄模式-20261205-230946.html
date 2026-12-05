@@ -861,10 +861,16 @@ RTTI COL <code>0x24e2e8</code> → <code>.?AVCLoopNode@@</code>；表内两个�
 <code>GroupSonInfo</code> 与 <code>ProcedureInsideModules</code> 两段规范化文本与原厂<b>完全一致</b>；
 <code>ModuleBase</code> 顺序变为升序（与原厂相同），仅少 <code>13000</code>——全局变量模块不在本方模型里，
 装载时由 <code>EnsureGlobalVariableModule</code> 补齐。结论 PASS。</p>
-<p><b>桌面实测（2026-12-06，agent-desktop 驱动 Release 程序）</b>：含组方案能打开，画布出现「组合模块1」，
-说明 XML 成员关系已进入模型；但<b>运行期组仍不展开</b>：<code>Module(sp)/x64</code> 下没有 IMVSGroup 模块包，
-客户端投影把组当普通模块建，保存时组子模块（图像源）及其附件丢失。属组迁移暂停范围，本轮未修，
-已如实记录为运行期缺口。</p>
+<p><b>桌面实测（2026-12-06，agent-desktop 驱动 Release 程序）</b>：含组方案能打开，画布出现「组合模块1」；
+保存后文件里组 21000 仍含子模块 2，12 张图片附件全在，`ProcedureInsideModules` 为
+<code>21000,2</code>、`GroupSonInfo` 为 <code>Group 21000 → Son 2</code>；再次打开→再保存结果不变（幂等）。</p>
+<p><b>本轮修掉的运行期根因</b>：投影工厂 <code>SevModuleSet.CreatModuleByInfo(IMVS_MODULE_INFO)</code>
+没有类型 20 分支，缺 <code>IMVSGroupCs.dll</code> 时按普通模块回退（<code>SevModule</code>），
+组的 <code>Modules</code> 永远不会去要子节点——实测保存时组为空、子模块与附件整段丢失。
+现按 <code>SevSolution.AddModuleByInfo</code> 同一口径补类型 20 分支（直接 <code>new IMVSGroup(info)</code>），
+保存时 <code>Capture</code> 访问组集合即触发 <code>LoadModules(20)</code>，从引擎表取回子模块
+（日志 06:03:51：LoadModules → <code>Add module:图像源1</code> → Capture）。
+组在画布上的「展开/进入组视图」交互仍属组迁移范围，本轮未做，不影响数据完整性。</p>
 <p><b>桌面实测顺带修掉两处</b>：① 全局变量模块（13000）与流程同挂方案根集合，旧 <code>Save</code> 把它当流程写盘，
 产出 <code>&lt;Procedure Index="13000" /&gt;</code> 与对应 <code>Inside</code>——现只捕获 <code>SevProcedure</code>；
 ② 引导窗口版本号绑 <code>Lang_version</code>（资源里是原厂 <code>V4.4.0</code>），改为

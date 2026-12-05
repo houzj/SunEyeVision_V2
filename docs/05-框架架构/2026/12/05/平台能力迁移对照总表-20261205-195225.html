@@ -20,7 +20,7 @@ code{background:#f3f4f6;padding:1px 4px;border-radius:3px;font-size:12px}
 .legend{font-size:12px;color:#4b5563;margin:6px 0 0}
 </style></head><body>
 <h1>平台能力迁移对照总表</h1>
-<p>生成时间：2026-12-05 20:44:07　口径：与 VisionMaster 4.4.0 原厂实现逐项对照；原厂证据标注到「伪代码文件:行号」或「托管反编译文件:行号」。</p>
+<p>生成时间：2026-12-05 20:46:26　口径：与 VisionMaster 4.4.0 原厂实现逐项对照；原厂证据标注到「伪代码文件:行号」或「托管反编译文件:行号」。</p>
 <h2>缺口看板（先看这里）</h2>
 <div class="cards">
 <div class="card total"><div class="num">227</div><div class="lab">SDK 入口总数（重载合并）</div></div>
@@ -96,7 +96,44 @@ code{background:#f3f4f6;padding:1px 4px;border-radius:3px;font-size:12px}
 <tr><td><code>ModuleProxy.dll</code></td><td>8157</td><td>—</td><td>远程模块代理：单进程形态不需要，README 已登记</td><td class="ok">不迁移</td></tr>
 </table>
 <p class="warn">判定依据：原函数体是否在仓库里被逐行对照后迁移；「等价重写」指行为自测通过但实现是另一方设计，遇到原厂隐含约定（如结果回灌的 SetValue 单入口）就会暴露偏差。</p>
-<h2>二、托管程序集分层对照（80 个原厂程序集按层归并）</h2><table><tr><th>层</th><th>原厂程序集</th><th>本方承载</th><th>迁移方式</th><th>状态</th></tr>
+<h2>二、原厂 Applications 托管 DLL 接入清单（按必要性，不按迁移难度）</h2>
+<div class="box"><p><b>判定标准</b>：一项是否「平台基础能力」，看三条——① 被多个 SDK 入口或上层功能依赖；② 缺了只能由上层各自代偿；③ 不属于硬件/服务端/产品形态。满足三条即为「必接」，与反编译难易、体积大小无关。</p><p>扫描口径：<code>C:\Program Files\VisionMaster4.4.0\Applications</code> 全量 1104 个 DLL，其中托管 558、原生 546；托管里约 250 个是各工具 Release 目录的重复副本。托管/原生按 PE 的 CLR 数据目录判定，依赖按 AssemblyRef 读取。</p></div>
+<h3>1. 平台底座必备（缺了上层只能代偿）</h3>
+<table><tr><th>程序集</th><th>体积</th><th>依赖（已核实）</th><th>缺了会怎样</th><th>我方现状</th></tr>
+<tr><td><b>全局脚本 4 件套</b><br><code>VM.GlobalScript.Support</code> / <code>VM.GlobalScript.Methods</code> / <code>GlobalUserScript</code> / <code>GScriptComponent</code></td><td>165KB</td><td>Support → Methods → <code>iMVS-6000PlatformSDKCS</code>（本方已有托管 seam）+ Apps.Json + VM.Utility；GScriptComponent → Support</td><td>7 个 SDK 入口空/未实现；方案里的 <code>GlobalScript_0</code> 只能原样搬运，平台内不能编译执行；脚本参数读写没有真源</td><td><code>StartGlobalScript</code> 空操作，其余 6 个显式不支持</td></tr>
+<tr><td><b><code>VM.CodeBuild</code></b></td><td>608KB</td><td>编译链（随脚本）</td><td>用户脚本只能写不能编；导出算子代码缺编译基础</td><td>未迁</td></tr>
+<tr><td><b><code>VM.Compress</code></b></td><td>196KB</td><td><b>只依赖 BCL</b>（mscorlib/System）</td><td>方案/导出数据的压缩段没有原厂实现，现在走 System.IO.Compression，格式与原厂不同</td><td>用标准库自建</td></tr>
+<tr><td><b><code>VM.CommonData</code></b></td><td>6KB</td><td><b>只依赖 BCL</b>；命名空间是 <code>Hik.VM.CommonData</code>（迁移需中立化）</td><td>平台公共数据结构缺失，各处自定结构</td><td>未迁</td></tr>
+</table>
+<p>这四项里，<b>全局脚本 + CodeBuild 是唯一挂着 7 个 SDK 入口的平台能力</b>，也是方案文件里已有脚本条目、平台侧却空转的那块，优先级最高。</p>
+<h3>2. 平台基础能力（按产品功能承诺决定）</h3>
+<table><tr><th>程序集</th><th>体积</th><th>依赖（已核实）</th><th>判断</th></tr>
+<tr><td><b><code>VM.ExtensionMethod</code></b></td><td>15KB</td><td>14 个程序集，全部是我方已迁件；含 <code>ExtensionMethod</code> + <b><code>GlobalVariableHelper</code></b></td><td>我方无 <code>GlobalVariableHelper</code>，全局变量的跨模块辅助计算缺位 → <b>应接</b></td></tr>
+<tr><td><b><code>VM.CalibGuide</code></b></td><td>235KB</td><td>VM.Core / XmlParser / Controls.WPF / PlatformSDKCS / Util 等，均已迁</td><td>标定数据字段在 Core 里，但向导流程没有 → 产品承诺标定则 <b>必接</b></td></tr>
+<tr><td><b><code>VM.CostomDialog</code></b></td><td>182KB</td><td>只依赖 WPF</td><td>通用对话框基础件 → <b>应接</b>，可与参数页需求同步</td></tr>
+</table>
+<h3>3. 属产品形态，不是平台底座</h3>
+<p><code>Frontend.Base</code> / <code>Frontend.Controls</code> / <code>Frontend.Data</code> / <code>Frontend.Interface</code> / <code>Frontend.Resources</code> + <code>FrontendUI.Design</code> / <code>FrontendUI.WPF</code>（约 6MB）：HMI 前端设计器，属另一产品形态，当前范围不做。</p>
+<h3>4. 有明确依据不接</h3>
+<table><tr><th>项</th><th>依据</th></tr>
+<tr><td><code>Com.XmlParser</code>（37KB）</td><td>引用 <code>Hik.VM.Xml/Core/Server/PlatformSDKCS/Util</code> 等旧版程序集，是历史兼容解析器；按零兼容原则不迁</td></tr>
+<tr><td><code>GateWay</code> 15 件</td><td>服务端网关形态，单进程无对端</td></tr>
+<tr><td><code>VMControls.Winform.Release</code></td><td>WinForms 版，本产品是 WPF</td></tr>
+<tr><td><code>Module(sp)</code> 下 <code>*Cs.dll</code> / <code>*Control.dll</code></td><td>工具参数类与参数页，走工具构建链路，不属平台迁移</td></tr>
+<tr><td>第三方库（NPOI / SharpDX / OxyPlot / ICSharpCode / Mvvm / Newtonsoft / log4net / OpenCvSharp / Mono.Cecil / IKVM / Microsoft.* / AlphaFS）</td><td>直接引用或已替换，不算原厂能力</td></tr>
+</table>
+<h3>5. 已覆盖，不需要接</h3>
+<p><code>PropertyGrid</code> → <code>controls/SevControls.PropertyGrid</code>；<code>VM.ModuleControl</code> → <code>controls/SevControls</code>；<code>WPFBase</code> → <code>controls/SevBaseControls</code>；<code>Apps.*</code>、<code>VM.Core/Controls/PcUI/UnRedo/User/WatchDog/Util/Utility/Xml/AppData/Framework.Container/ExternalCall</code> 均有同名项目。</p>
+<h3>6. 接入顺序（按依赖，不按快慢）与缺口收敛</h3>
+<table><tr><th>顺序</th><th>项</th><th>理由</th></tr>
+<tr><td>1</td><td><code>VM.CommonData</code></td><td>最小、被多处引用，先打底</td></tr>
+<tr><td>2</td><td><code>VM.Compress</code></td><td>自包含，方案/导出的压缩基础</td></tr>
+<tr><td>3</td><td>全局脚本 4 件套 + <code>VM.CodeBuild</code></td><td>一次补齐 7 个 SDK 入口，脚本编译/运行/参数全链</td></tr>
+<tr><td>4</td><td><code>VM.ExtensionMethod</code></td><td>重点是 <code>GlobalVariableHelper</code></td></tr>
+<tr><td>5</td><td><code>VM.CalibGuide</code> / <code>VM.CostomDialog</code></td><td>按产品功能承诺</td></tr>
+</table>
+<p>接入第 1–3 项后，<b>缺口从 34 项收敛到 27 项</b>（FTP 13、加密狗 5、服务器密码 3、跨机 3、3D 1、导出算子 1、工具导入 1）。</p>
+<h2>三、托管程序集分层对照（80 个原厂程序集按层归并）</h2><table><tr><th>层</th><th>原厂程序集</th><th>本方承载</th><th>迁移方式</th><th>状态</th></tr>
 <tr><td>平台核心对象图</td><td><code>VM.Core / VM.Core.Project</code></td><td>Core（SevSolution/SevModule/SevIO/…）</td><td>逐方法迁移（大量 1:1），个别链路夹带等价实现</td><td class="warn">部分/待核对</td></tr>
 <tr><td>平台 SDK 托管层</td><td><code>VM.PlatformSDKCS / MVD 版本</code></td><td>PlatformSDKCS</td><td>入口全量在，底层由 backend 承担</td><td class="warn">部分/待核对</td></tr>
 <tr><td>显示解析</td><td><code>Apps.XmlParser</code></td><td>XmlParser</td><td>逐方法迁移（Object/Feature/Display）</td><td class="ok">逐行</td></tr>
@@ -109,7 +146,7 @@ code{background:#f3f4f6;padding:1px 4px;border-radius:3px;font-size:12px}
 <tr><td>授权/密码/看门狗</td><td><code>VM.WatchDog / PasswordWindowUI / VM.User</code></td><td>WatchDog / User / Identity</td><td>部分；加密狗见缺口看板</td><td class="warn">部分/待核对</td></tr>
 <tr><td>版本/撤销/工具库</td><td><code>UIVersionControlManager / VM.Util / VM.Utility</code></td><td>UIVersionControlManager / Util / Utility / UnRedo</td><td>部分</td><td class="warn">部分/待核对</td></tr>
 </table>
-<h2>三、SDK 入口按能力域汇总（227 项）</h2>
+<h2>四、SDK 入口按能力域汇总（227 项）</h2>
 <table><tr><th>能力域</th><th>实现</th><th>缺口</th><th>小计</th></tr>
 <tr><td>句柄与平台信息</td><td>12</td><td>0</td><td>13</td></tr>
 <tr><td>方案生命周期</td><td>10</td><td>0</td><td>11</td></tr>
@@ -126,7 +163,7 @@ code{background:#f3f4f6;padding:1px 4px;border-radius:3px;font-size:12px}
 <tr><td>导入导出</td><td>1</td><td>1</td><td>2</td></tr>
 <tr><td>其它</td><td>28</td><td>1</td><td>30</td></tr>
 <tr><td><b>合计</b></td><td><b>188</b></td><td><b>34</b></td><td><b>227</b></td></tr></table>
-<h2>四、SDK 入口全表（227 项，按能力域分组）</h2>
+<h2>五、SDK 入口全表（227 项，按能力域分组）</h2>
 <h3>句柄与平台信息（13）</h3><table><tr><th>入口</th><th>状态</th><th>说明 / 本方落点</th></tr>
 <tr><td><code>IMVS_VersionUpgradeFlag</code></td><td class="warn">非缺口</td><td>方案容器自带 SchemaVersion，没有版本升级标记对象</td></tr>
 <tr><td><code>IMVS_CreateHandle</code></td><td class="ok">实现</td><td>实现（转出到 backend / 本地回填）</td></tr>
@@ -382,7 +419,7 @@ code{background:#f3f4f6;padding:1px 4px;border-radius:3px;font-size:12px}
 <tr><td><code>IMVS_SetProcName</code></td><td class="ok">实现</td><td>实现（转出到 backend / 本地回填）</td></tr>
 <tr><td><code>IMVS_SetSolModifyFlag</code></td><td class="ok">实现</td><td>实现（转出到 backend / 本地回填）</td></tr>
 </table>
-<h2>五、本轮已补齐（2026-12-05）</h2>
+<h2>六、本轮已补齐（2026-12-05）</h2>
 <table><tr><th>能力</th><th>此前</th><th>现在</th><th>依据 / 影响</th></tr>
 <tr><td>执行结束状态 nWorkStatus=0</td><td>只报忙碌，不报空闲</td><td>执行收尾上报空闲 + 执行号 + 耗时 + 正常/异常</td><td>界面执行号推进到本轮、结果区按本轮执行号渲染交换、同步等待方释放标志</td></tr>
 <tr><td><code>IMVS_GetParamList</code></td><td>返回空清单</td><td>按引擎参数表回填（128 项 × 128B/512B，超容量跳过并报错）</td><td>撤销/重做参数快照、参数配置比对</td></tr>
@@ -408,7 +445,7 @@ code{background:#f3f4f6;padding:1px 4px;border-radius:3px;font-size:12px}
 <tr><td><code>IMVS_GetLastError</code></td><td>恒返回空串</td><td>返回最近一次主链失败的错误码文案</td><td>调用方可区分「无错误」与「未记录」</td></tr>
 </table>
 
-<h2>六、方法与边界</h2>
+<h2>七、方法与边界</h2>
 <table><tr><th>类别</th><th>处理</th></tr>
 <tr><td>单进程架构下不需要</td><td>SMQComm / scommunication / ModuleProxy / GateWayServer：写「不迁移依据」，不再实现</td></tr>
 <tr><td>引擎已有能力、入口未接</td><td>补 SDK 入口 → backend → 引擎，逐项核对，不留空实现</td></tr>

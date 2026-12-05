@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>平台运行形态与句柄模式（2026-12-05）</title>
+<style>
+body{font-family:"Microsoft YaHei",Segoe UI,sans-serif;max-width:1100px;margin:32px auto;padding:0 20px;line-height:1.7;color:#222}
+h1{font-size:24px;border-bottom:2px solid #444;padding-bottom:8px}
+h2{font-size:19px;margin-top:32px;color:#1a4f8b}
+h3{font-size:16px;margin-top:22px}
+table{border-collapse:collapse;width:100%;margin:12px 0;font-size:14px}
+th,td{border:1px solid #bbb;padding:7px 9px;vertical-align:top;text-align:left}
+th{background:#f0f3f7}
+code{background:#f4f4f4;padding:1px 4px;border-radius:3px;font-size:13px}
+.note{background:#fff8e1;border-left:4px solid #d4a017;padding:10px 14px;margin:14px 0}
+.bad{background:#fdecea;border-left:4px solid #c62828;padding:10px 14px;margin:14px 0}
+</style>
+</head>
+<body>
+<h1>平台运行形态与句柄模式</h1>
+<p>创建时间：2026-12-05 23:09　｜　主题：原厂“服务端”到底是什么、本方缺哪一段</p>
+
+<h2>一句话结论</h2>
+<p>原厂<strong>没有独立的服务端可执行文件</strong>。所谓“服务端”是同一个 SDK 句柄的
+<code>nHandleType</code> 模式：数值 1 让当前进程自己当服务端（监听一个 TCP 端口），
+数值 2/3 让当前进程去连接那个服务端。安装目录只有
+<code>Applications/Server/PlatformManager.dll</code>，全目录搜不到
+<code>*PlatformService*.exe</code>。因此“和原厂一致”要做的是补齐 1/2/3 三种句柄模式，
+而不是另起一个服务端产品。</p>
+
+<h2>证据</h2>
+<table>
+<tr><th>结论</th><th>证据</th><th>位置</th></tr>
+<tr><td>句柄模式字段是 <code>IMVS_PLATFORM_BASIC_INFO.nHandleType</code>（字节偏移 0x64）</td>
+<td>伪代码按 <code>param_2[0x19]</code> 分支，结构内按字段顺序推算 nHandleType 位于 0x64</td>
+<td><code>.testdata/rea/imvs6000-pseudocode/04951_1806225d0_FUN_1806225d0.c:38,47-48</code>；
+<code>framework/SunEyeVision.PlatformSDKCS/Sev.PlatformSDKCS/ImvsSdkDefine.cs:346-385</code></td></tr>
+<tr><td>模式 1：自起服务端——分配空闲 TCP 端口后初始化，并把句柄 <code>+0x90</code> 置 1</td>
+<td><code>GetTcpFreePort</code>（<code>FUN_18063dcf0</code>）→ <code>SM_Init</code>，随后 <code>*(param_1+0x90)=1</code></td>
+<td><code>04951_...:48-112</code></td></tr>
+<tr><td>模式 2：连远端服务端——用平台信息里的端口建立连接</td>
+<td><code>FUN_1806165e0(param_1, sVar8, 2)</code> 后 <code>FUN_180621a30(param_1, param_2)</code></td>
+<td><code>04951_...:114-136</code></td></tr>
+<tr><td>模式 3：<code>WSAStartup</code> 后走 <code>SM_Init</code></td>
+<td><code>WSAStartup(0x202,...)</code> + <code>FUN_180662c50(...,0,0)</code></td>
+<td><code>04951_...:138-147</code></td></tr>
+<tr><td>其余（0）：本地进程内引擎</td>
+<td>直接 <code>SM_SP_InitGLobalScript</code> + <code>FUN_180662c50(...,0,param_3)</code></td>
+<td><code>04951_...:149-165</code></td></tr>
+<tr><td><code>CServerManager::SM_Init</code> 是所有模式共用的初始化，另要求 <code>nServerType==0</code>，并把 <code>nHandleType</code> 写进服务管理器 <code>+0x340</code></td>
+<td>伪代码读 <code>param_2[0x18]</code> 非 0 抛 <code>0xE0000001</code>；<code>*(param_1+0x340)=param_2[0x19]</code></td>
+<td><code>.testdata/rea/imvs6000-pseudocode/05789_180662c50_FUN_180662c50.c:88-105</code></td></tr>
+<tr><td>托管客户端本来就会按配置选模式</td>
+<td><code>ServerSetting</code> 存在时走 <code>IMVS_CreateHandle</code>，<code>StartServerByExe=1</code> 设 1、否则 0；脚本通信场景设 2</td>
+<td><code>CSevObjectBase.cs:530-548</code>；<code>framework/SunEyeVision.GlobalScript/Methods/PlatformSdkFunction.cs:108-110</code></td></tr>
+<tr><td>当前宿主配置走模式 0</td>
+<td><code>StartServerByExe=0</code>、<code>ServerSetting=127.0.0.1:6556</code></td>
+<td><code>artifacts/Release/SunEyeVision/SunEyeVision.dll.config:24,39</code></td></tr>
+</table>
+
+<h2>更正一条旧结论</h2>
+<div class="bad">
+<p>提交 <code>1f0fbb249</code> 的说明写“原厂任何模式下引擎都在调用方进程内，因此不需要服务端形态”。
+前半句成立：引擎<strong>确实</strong>在调用方进程内加载 <code>PlatformManager.dll</code>；
+但后半句不成立——模式 1/2 是“某个调用方进程当服务端、其他调用方进程连它”，
+引擎位置不变，<strong>通信与句柄归属变了</strong>。据此删除远程实现，属于把“引擎位置”误当成“运行形态”。
+</p>
+</div>
+
+<h2>本方现状</h2>
+<table>
+<tr><th>模式</th><th>原厂语义</th><th>本方状态</th></tr>
+<tr><td>0（或 PF 入口）</td><td>本地进程内引擎</td><td>已实现，宿主按此启动</td></tr>
+<tr><td>1</td><td>本进程起服务端监听</td><td><b>未实现</b>，<code>IMVS_CreateHandle</code> 返回 <code>IMVS_EC_NOT_SUPPORT</code></td></tr>
+<tr><td>2</td><td>连远端服务端</td><td><b>未实现</b>，同上</td></tr>
+<tr><td>3</td><td>Winsock 初始化后 SM_Init</td><td><b>未实现</b>，同上</td></tr>
+</table>
+<p>模式 1/2/3 返回明确错误码而不是静默降成本地，是为了让“配了服务端却没连上”这件事暴露出来。</p>
+
+<h2>后续任务</h2>
+<table>
+<tr><th>编号</th><th>内容</th><th>依赖</th></tr>
+<tr><td>C1</td><td>取证服务端监听建立（<code>FUN_1806165e0</code> / <code>GetTcpFreePort</code>）与 SMQComm/scommunication 消息头、命令码、共享内存布局</td><td>—</td></tr>
+<tr><td>C2</td><td><code>CreateHandle</code> 按 <code>nHandleType</code> 分支（已完成，1/2/3 显式报未接入）</td><td>—</td></tr>
+<tr><td>C3</td><td>服务端宿主承载引擎、会话与订阅</td><td>C1、C2</td></tr>
+<tr><td>C4</td><td>传输层（TCP + 消息编解码 + 共享内存）</td><td>C1</td></tr>
+<tr><td>C5</td><td>客户端远程后端与句柄路由</td><td>C3、C4</td></tr>
+<tr><td>C6</td><td>模式 1 自起服务端与生命周期、模式 3 路径</td><td>C1、C3、C5</td></tr>
+<tr><td>C7</td><td>服务端到客户端的回调与结果推送（0-13 类型）</td><td>C4、C5</td></tr>
+</table>
+
+<h2>风险</h2>
+<ul>
+<li>原厂消息契约的取证成本最高：<code>SMQComm.dll</code> 919 函数、<code>scommunication.dll</code> 524 函数；
+若消息头/命令码逐条对齐，工作量远大于业务逻辑本身。</li>
+<li>C3/C5 会把现有 <code>SevCorePlatformBackend</code> 一分为二（服务端侧 + 客户端代理），
+需要保持 228 个 SDK 入口的签名与错误码不变。</li>
+<li>模式 1 的单实例、端口分配与回收必须按原厂 <code>GetTcpFreePort</code> 语义，不能自造端口规则。</li>
+</ul>
+</body>
+</html>

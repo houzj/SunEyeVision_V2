@@ -962,21 +962,35 @@ public sealed class SevCorePlatformBackend : ISevPlatformHostBackend
 		// 建立关联；组合端口由 SevModule.Subscribe 逐子项配对，并触发 RelateIO 刷新模块就绪。
 		SevModule pre = FindModule(preModuleId);
 		SevModule next = FindModule(nextModuleId);
+		SunEyeVision.Log.LogHelper.Info($"[连线配对] {preModuleId}->{nextModuleId} 找到pre={pre != null} next={next != null}");
 		if (pre != null && next != null)
 		{
+			int inputCount = next.Inputs?.Count ?? -1;
+			int outputCount = pre.Outputs?.Count ?? -1;
+			SunEyeVision.Log.LogHelper.Info($"[连线配对] next.Inputs={inputCount} pre.Outputs={outputCount}");
 			foreach (SevIO input in next.Inputs)
 			{
-				if (input == null || input.RelateIO != null)
+				if (input == null)
+				{
+					continue;
+				}
+				// 原厂 AutoLinkData 只自动关联必填或优先端口（p.IsForce || p.IsPrefer），
+				// 可选端口留给用户手动选择；按类型无差别配对会把 InputMask、字符串参数等
+				// 误连到同类型的无关输出上。
+				if (!input.IsForce && !input.IsPrefer)
 				{
 					continue;
 				}
 				SevIO output = FindPortByType(pre.Outputs, input.TypeName);
-				if (output == null)
+				SunEyeVision.Log.LogHelper.Info($"[连线配对] 输入={input.Name} 类型={input.TypeName} 必填={input.IsForce} 叶子={input.IsLeafNode} 已关联={input.RelateIO != null} 匹配输出={(output == null ? "无" : output.Name)}");
+				if (input.RelateIO != null || output == null)
 				{
 					continue;
 				}
 				next.Subscribe(input, output);
+				SunEyeVision.Log.LogHelper.Info($"[连线配对] 关联后 输入={input.Name} RelateIO={(input.RelateIO == null ? "null" : input.RelateIO.Name)}");
 			}
+			SunEyeVision.Log.LogHelper.Info($"[连线配对] 完成 next.IsReady={next.IsReady}");
 		}
 		return true;
 	}

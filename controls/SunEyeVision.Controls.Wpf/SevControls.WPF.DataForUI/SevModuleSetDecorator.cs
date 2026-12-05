@@ -121,6 +121,16 @@ public class SevModuleSetDecorator : SevModuleBaseDecorator, IZoomIndex
 			}
 			if (!(DecorateSource as ISevModule).IsReady.Value)
 			{
+				System.Text.StringBuilder detail = new System.Text.StringBuilder();
+				if (DecorateSource is SunEyeVision.Core.SevModuleSet set)
+				{
+					foreach (SunEyeVision.Core.SevModule m in set.Modules)
+					{
+						detail.Append(m.ID).Append(':').Append(m.Name).Append(" IsReady=").Append(m.IsReady)
+							.Append(" 禁用=").Append(m.IsForbidden).Append("; ");
+					}
+				}
+				SunEyeVision.Log.LogHelper.Error($"[状态栏判定] 流程IsReady={((ISevModule)DecorateSource).IsReady} UnReadyID={(DecorateSource as ISevModuleSet).UnReadyModuleID} UnReadyName='{(DecorateSource as ISevModuleSet).UnReadyModuleName}' 子模块: {detail}");
 				_WorkStateInfo = (DecorateSource as ISevModuleSet).UnReadyModuleID + " " + (DecorateSource as ISevModuleSet).UnReadyModuleName + " " + AppLocalizationService.GetLang("Param not Complete");
 				return _WorkStateInfo;
 			}

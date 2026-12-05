@@ -2244,6 +2244,7 @@ public class SevSolution : SevModuleSet, ISevSolution, IChildren, IZoomIndex, IS
 		}
 		string sevModuleName = "";
 		ISevProcedure sevProcedure2;
+		ISevModule unreadyModule = null;
 		if ((sevProcedure2 = source.FirstOrDefault((SevProcedure x) =>
 		{
 			ISevModule sevModule;
@@ -2252,11 +2253,28 @@ public class SevSolution : SevModuleSet, ISevSolution, IChildren, IZoomIndex, IS
 				select p).FirstOrDefault((ISevModule p) => (!p.IsReady) ?? false)) != null)
 			{
 				sevModuleName = sevModule.ID + " " + sevModule.Name;
+				unreadyModule = sevModule;
 				return true;
 			}
 			return false;
 		})) != null)
 		{
+			if (unreadyModule != null)
+			{
+				System.Text.StringBuilder detail = new System.Text.StringBuilder();
+				foreach (SevIO io in unreadyModule.Inputs)
+				{
+					if (io == null)
+					{
+						continue;
+					}
+					detail.Append(io.Name).Append('[').Append(io.TypeName).Append("] 必填=").Append(io.IsForce)
+						.Append(" 叶子=").Append(io.IsLeafNode).Append(" 就绪=").Append(io.IsReady)
+						.Append(" RelateIO=").Append(io.RelateIO == null ? "null" : io.RelateIO.Name).Append("; ");
+				}
+				byte[] raw = unreadyModule.UserData["IsReady"];
+				SunEyeVision.Log.LogHelper.Error($"[执行前校验] {unreadyModule.ID} {unreadyModule.Name} IsReady={unreadyModule.IsReady} raw={(raw == null ? "null" : raw[0].ToString())} 输入: {detail}");
+			}
 			message = sevProcedure2.Name + ":" + sevModuleName + " " + AppLocalizationService.GetLang("Param not Complete");
 			return false;
 		}

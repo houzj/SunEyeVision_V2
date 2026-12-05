@@ -101,6 +101,15 @@ public abstract class SevModuleSet : SevModule, ISevModuleSet, ISevFrameBase, IP
 				{
 					return _Modules;
 				}
+				// 先置标记再加载：加载过程中引擎会经 GetFirstLayerModuleTree 回查本集合的 Modules，
+				// 标记未置位会让同一次加载重入、把同一批模块建两遍（表现为集合里同 ID 出现两次，
+				// 删除只删掉一份、状态栏读到另一份未关联的副本判未就绪）。
+				// 原厂树来自服务端、不回查自身，不存在这条路径，进程内必须自己挡住重入。
+				if (_Modules == null)
+				{
+					_Modules = new SevModuleCollection<SevModule>();
+				}
+				modules_IsLoaded = true;
 				SunEyeVision.Log.LogHelper.Info($"[加载还原] Modules 懒加载 type={GetType().Name} id={ID}");
 				Ioc.Get<IUnRedoService>()?.SetIsLaziLoading(isLaziLoading: true);
 				LoadModules();
@@ -647,7 +656,8 @@ public abstract class SevModuleSet : SevModule, ISevModuleSet, ISevFrameBase, IP
 	internal SevProcedure AddModuleByInfo(ImvsSdkDefine.IMVS_PROCESS_INFO proInfo, object calibData = null)
 	{
 		List<SevModule> source = Modules.ToList();
-		SevModule sevModule = source.FirstOrDefault((SevModule x) => x.Name == SunEyeVision.Util.StringUtil.UTF8GetString(proInfo.strProcName) && x.ID == proInfo.nProcID);
+		// 同 AddModuleByInfo(IMVS_MODULE_INFO)：ID 在原厂契约里唯一，按 ID 判重。
+		SevModule sevModule = source.FirstOrDefault((SevModule x) => x.ID == proInfo.nProcID);
 		if (sevModule != null)
 		{
 			return sevModule as SevProcedure;
@@ -678,7 +688,11 @@ public abstract class SevModuleSet : SevModule, ISevModuleSet, ISevFrameBase, IP
 	{
 		SevModule module = CreatModuleByInfo(proInfo);
 		List<SevModule> list = Modules.ToList();
-		SevModule sevModule = list.FirstOrDefault((SevModule x) => x.Name == module.Name && x.ID == module.ID);
+		// 原厂按「名字 + ID」判重，前提是两处名字都已稳定。本方节点创建早期名字可能还是空串
+		// （strDisplayName 尚未回填），条件漏判会把同一 ID 加进集合两次，出现同 ID 两个实例：
+		// 删除只删掉一份、状态栏读到另一份未关联的副本判未就绪。ID 在原厂契约里唯一
+		// （AllModules 是按 ID 的字典，同 ID 只留一个），这里按 ID 判重。
+		SevModule sevModule = list.FirstOrDefault((SevModule x) => x.ID == module.ID);
 		if (sevModule == null)
 		{
 			list.Add(module);

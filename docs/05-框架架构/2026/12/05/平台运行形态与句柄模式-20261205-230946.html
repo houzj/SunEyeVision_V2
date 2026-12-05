@@ -871,6 +871,15 @@ RTTI COL <code>0x24e2e8</code> → <code>.?AVCLoopNode@@</code>；表内两个�
 保存时 <code>Capture</code> 访问组集合即触发 <code>LoadModules(20)</code>，从引擎表取回子模块
 （日志 06:03:51：LoadModules → <code>Add module:图像源1</code> → Capture）。
 组在画布上的「展开/进入组视图」交互仍属组迁移范围，本轮未做，不影响数据完整性。</p>
+<p><b>声明包</b>：原厂组模块目录的 <code>IMVSGroup.xml</code> / <code>IMVSGroupAlgorithm.xml</code> /
+<code>IMVSGroupAlgorithmTab.xml</code> / <code>IMVSGroupCs.xml</code> / <code>IMVSGroupDisplay.xml</code> /
+<code>IMVSGroupImageEnable.png</code> / <code>ToolItemInfo.xml</code>（<code>displayType=GROUP</code>）
+已按原厂数据契约放入 <code>modules/Logic/IMVSGroup/</code>，随宿主部署到
+<code>Module(sp)/x64/Logic/IMVSGroup/</code>（不含原厂 DLL）。部署后「端口/参数默认值声明不存在」
+不再出现；但 AlgorithmTab 里的 <code>GroupInputParam</code> / <code>GroupOutputParam</code> /
+<code>GroupRunParam</code> / <code>GroupDisplayParam</code> / <code>GroupCommunicationParam</code>
+五种节点类型本方 XmlParser 未登记（日志「声明节点类型未登记，已跳过」），组参数页仍为空，
+属组迁移范围。</p>
 <p><b>桌面实测顺带修掉两处</b>：① 全局变量模块（13000）与流程同挂方案根集合，旧 <code>Save</code> 把它当流程写盘，
 产出 <code>&lt;Procedure Index="13000" /&gt;</code> 与对应 <code>Inside</code>——现只捕获 <code>SevProcedure</code>；
 ② 引导窗口版本号绑 <code>Lang_version</code>（资源里是原厂 <code>V4.4.0</code>），改为

@@ -713,6 +713,31 @@ RTTI COL <code>0x24e2e8</code> → <code>.?AVCLoopNode@@</code>；表内两个�
 直接换成包写入会把绑定丢掉。本轮只把类注释改成实际格式并标注遗留，未改行为。</p>
 </div>
 
+<h2>全局变量绑定持久化：原厂存模块参数，本方保存会丢（2026-12-06）</h2>
+<p>取证链：<code>IMVS_SetModuleParamBinding</code>（<code>05460_18064eb80</code>）→ 发送命令 <code>0x45c</code>（1116，
+<code>05976_1806ab0b0</code> 组包 <code>"%d-%u-%s"</code>，第三段是 <code>AssembBindModuleVarProtocol</code> 组出的绑定串）→
+服务端 <code>02119</code> 的 <code>case 0x45c</code> → <code>02202_18062b200</code> 解析模块 ID →
+<code>01966_1805edd00</code> → <code>01877_1805de710</code>，<b>与 1016 单参数写入走同一个模块侧写入处理器</b>。
+即原厂的全局变量绑定不是独立文件段，而是<b>模块参数</b>。</p>
+<p>原件样本佐证：<code>.testdata/rea/probe-A.sol</code>（原厂保存，<code>SaveInfo Name="VisionMaster.exe"</code>，
+<code>MoudleFrame</code> 头 <code>00 00 00 07</code>）里存在两个参数名
+<code>GlobalVarBinding</code>（偏移 171926）与 <code>ModuleParamBinding</code>（偏移 172450），
+位于 Blob 模块的参数区。所以「绑定」在盘上是模块参数，保存/加载天然随参数块走。</p>
+<div class="note">
+<p><b>本方现状（缺陷）</b>：绑定只存在 <code>SevCorePlatformBackend.ParamBindings</code> 静态表
+（<code>SevCorePlatformBackend.cs:1290/1349</code>），保存时被收集进
+<code>SolutionFile.ParamBindings</code>（<code>SevSolutionFileStore.cs:244</code>），
+但物理写入方 <code>SevSolutionPackageCodec</code> 只写 XML（Connections/Subscriptions，<code>:567/:583</code>）、
+参数块、界面参数、脚本与附件，<b>从不写 <code>ParamBindings</code></b>。
+读取侧虽然会把 <code>file.ParamBindings</code> 还原（<code>:469-479</code>），但文件里根本没有这段 ——
+<b>绑定在保存重开后丢失</b>。</p>
+<p><b>修复缺口</b>：需要把绑定写成模块参数 <code>GlobalVarBinding</code>／<code>ModuleParamBinding</code>，
+但这两个参数的<b>值编码尚未解出</b>：现有原件样本的绑定表是空的，且该区域记录形态（相邻名字约 266 字节、
+name 后 4 字节后接值）与本方当前假定的固定 1284 槽（name 260 + 值 1024）不一致，
+说明参数块里至少还有一段紧凑记录区。补证需要一份<b>带真实全局变量绑定的原厂方案文件</b>，
+或继续反编译 <code>05886_180685550</code> 的绑定串组包格式。</p>
+</div>
+
 <h2>方案容器逐段复查（B3，2026-12-06）</h2>
 <p>对照物：原厂方案样本 <code>.testdata/rea/ext-test.sol</code>（内部 5 个条目 + 1 个附件）。</p>
 <table>

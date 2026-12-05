@@ -233,6 +233,22 @@
     </None>
   </ItemGroup>
   <ItemGroup>
+    <!--
+    全局脚本默认模板与用户脚本目录：脚本宿主按 AppBaseDirectory 读取
+    （GlobalScript.txt 是默认模板，GlobalUserScript/UserGlobalScript.cs 是脚本编辑器的读写文件）。
+    原厂这两个文件在 Applications/GlobalScript 下；本产品程序集在输出根，故部署到输出根。
+    -->
+    <None Include="GlobalScript\GlobalScript.txt" Link="GlobalScript.txt">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+    </None>
+    <Compile Remove="GlobalScript\**\*.cs" />
+    <None Include="GlobalScript\GlobalUserScript\**\*" Link="GlobalUserScript\%(RecursiveDir)%(Filename)%(Extension)">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+    </None>
+  </ItemGroup>
+  <ItemGroup>
     <!-- 错误码文案（原厂 Applications/ErrorCode，key 形如 0xE0000001），ErrorCodeInfo 按 BaseDirectory 读取 -->
     <None Include="ErrorCode\*.xaml" Link="ErrorCode\%(Filename)%(Extension)">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>

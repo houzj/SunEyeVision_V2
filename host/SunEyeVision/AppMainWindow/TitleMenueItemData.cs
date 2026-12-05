@@ -1241,10 +1241,9 @@ public class TitleMenueItemData : ItemData
 			}
 			if (globalVarModule == null)
 			{
-				string path = CurrentPathHelper.Instance.GetCurrentPath() + "module(sp)\\x64\\Global\\GlobalVariableModule\\GlobalVariableModuleCs.dll";
-				Assembly assembly = Assembly.LoadFile(path);
-				Type type = assembly.GetTypes().FirstOrDefault((Type p) => typeof(ISevModule).IsAssignableFrom(p));
-				Activator.CreateInstance(type, SevSolution.Instance);
+				// 原厂由服务端随方案创建；这里原是 Assembly.LoadFile 模块包再反射实例化，
+				// 本产品模块已由方案补齐创建，重复 LoadFile 同一程序集会冲突，改为走同一补齐入口。
+				SevSolution.Instance.EnsureGlobalVariableModule();
 				globalVarModule = SevModuleExtern.GetGlobalVarModule();
 			}
 			if (globalVarModule != null)

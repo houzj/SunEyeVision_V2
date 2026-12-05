@@ -293,13 +293,16 @@ public sealed class SevCorePlatformBackend : ISevPlatformHostBackend
 	/// <summary>某对象的全部界面参数（原厂 IMVS_GetUIParamValueByObject）。</summary>
 	public IList<KeyValuePair<string, byte[]>> GetUiParams(uint objectId)
 	{
-		SevSolution solution = SevSolution.Instance;
-		if (solution?.AllModules == null || !solution.AllModules.TryGetValue(objectId, out SevModule module) || module == null)
+		// 原厂这是服务端按对象 ID 查自己的界面参数表（IMVS_FuzzyQueryUIParamValue 的服务端实现）。
+		// 本方等价物是引擎世界的 UiParameters；不能走客户端 AllModules——界面投影是懒加载建的，
+		// LoadConnections 查询时客户端索引可能还没有该模块，会返回空、连线建不出来。
+		SevEngineModule engine = SevEngineWorld.Instance.Get(objectId);
+		if (engine == null)
 		{
 			return null;
 		}
 		List<KeyValuePair<string, byte[]>> list = new List<KeyValuePair<string, byte[]>>();
-		foreach (KeyValuePair<string, byte[]> pair in module.UIParams)
+		foreach (KeyValuePair<string, byte[]> pair in engine.UiParameters)
 		{
 			list.Add(pair);
 		}

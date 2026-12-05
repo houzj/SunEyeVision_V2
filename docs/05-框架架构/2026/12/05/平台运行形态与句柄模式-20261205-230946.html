@@ -837,6 +837,26 @@ RTTI COL <code>0x24e2e8</code> → <code>.?AVCLoopNode@@</code>；表内两个�
 <b>证据级别</b>：循环容器（第二段=loopId）为已证实；组容器沿同一格式串与同一调用点，
 组对象 <code>+0x28/+0x2c</code> 含义未单独取证，属同格式推断——现有样本均无组，未做组方案实机验证。</p>
 </div>
+<h3>组子模块的 XML 成员关系未落盘（2026-12-06 发现，待取证）</h3>
+<p>合成方案实测（流程 10000 → 组 21000 → 子模块 1）：保存再读回后<b>子模块 1 消失</b>。
+原因在三处，都在本方代码内可定位：</p>
+<ul>
+<li>写：<code>BuildProcedures</code>（<code>SevSolutionPackageCodec.cs:933-938</code>）只把 <code>procedure.Children</code>
+（顶层）写成 <code>ProcedureInsideModules/Procedure/Inside</code>，组自己的 <code>Children</code> 不写；</li>
+<li>读：<code>ParseXml</code>（<code>:1711-1718</code>）只读 <code>Procedure</code> 下的第一层 <code>Inside</code>，不递归；</li>
+<li>模型侧：<code>SevSolutionFileStore.Capture</code>（<code>:768-775</code>）会递归 <code>SevModuleSet.Modules</code>，
+所以组子模块本来就在模型里，是 XML 落盘这一段丢的。</li>
+</ul>
+<p>帧侧不受影响：组子模块的参数块仍会写入 <code>MoudleFrame</code>（<code>AllNodes</code> 递归），
+丢的只是 XML 的「谁在谁里面」这层关系，于是重开时这些块找不到归属节点，参数随之不可见。</p>
+<div class="note">
+<p><b>为什么不直接补</b>：原厂这层关系怎么落盘没有证据。原厂 XML 写入点在服务端
+<code>Applications/Server/PlatformManager.dll</code>（含 <code>ProcedureInsideModules</code> 字面量），
+但现有反编译集未覆盖该函数；安装目录 11 个示例 <code>.sol</code> 里<b>没有一个含 <code>IMVSGroup</code></b>。
+按「原厂证据先行」，不按猜测定嵌套结构。</p>
+<p><b>需要一份含组的原厂方案文件</b>（在 VM 里建一个组、放两个模块进去、保存 <code>.sol</code>）：
+有了它就能同时定死组子模块的 XML 表示与组块的两段式命名。组迁移按现行范围暂停，本条先记录不实施。</p>
+</div>
 <div class="note">
 <p><b>验证（临时控制台，只跑编解码）</b>：</p>
 <ul>

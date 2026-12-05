@@ -64,6 +64,23 @@ internal sealed class SevPlatformClient : IDisposable
 	internal const uint CommandCloseSolution = 1084u;
 
 	/// <summary>
+	/// 新增一个模块（原厂 1020，<c>CServerManager::SM_AddOneModule</c>，
+	/// 报文 <c>"%d-%u\t%u\t%s\t%s\t%u"</c> = 命令码、父节点类型、父节点 ID、模块 DLL 名、显示名、等待毫秒；
+	/// 实参落点见 <c>05792_180663ab0:83</c> 的调用点 <c>0x180663bf7</c>。
+	/// 应答按 <c>\t</c> 拆分，首段 <c>OK</c>，其后依次回填 <c>nNodeID</c>、<c>nModuleType</c>、
+	/// <c>strModuleName</c>、<c>strDisplayName</c>（解析侧 <c>05792_180663ab0:100-180</c>）。
+	/// </summary>
+	internal const uint CommandAddOneModule = 1020u;
+
+	/// <summary>
+	/// 删除一个流程（原厂 1026，<c>CServerManager::SM_DeleteOneProcess</c>，报文 <c>"%d-%u-%d"</c> =
+	/// 命令码、流程 ID、发起方客户端类型；实参落点见 <c>05831_180671500:28</c> 前的
+	/// <c>r9d=0x402</c>、<c>[rsp+0x20]=EBX</c>(流程 ID)、<c>[rsp+0x28]=[rdi+0x1ac]</c>(客户端类型)）。
+	/// 服务端删完记录后按该客户端类型广播 2017，客户端据 <c>nClientType != 0</c> 摘除对象。
+	/// </summary>
+	internal const uint CommandDeleteOneProcess = 1026u;
+
+	/// <summary>
 	/// 推送宏的下界。原厂请求命令码是 <c>0x3e9</c>–<c>0x48f</c>（1001–1167），
 	/// 推送宏是 <c>0x7d0</c>（2000）起，两者区间不重叠，可据此在同一连接上分流。
 	/// </summary>
@@ -196,11 +213,69 @@ internal sealed class SevPlatformClient : IDisposable
 		return body != null && body.StartsWith("OK", StringComparison.Ordinal);
 	}
 
+	/// <summary>
+	/// 新增模块（原厂 1020）：载荷 <c>父节点类型\t父节点ID\t模块DLL名\t显示名\t等待毫秒</c>；
+	/// 应答 <c>OK\t节点ID\t模块类型\t模块名\t显示名</c>，按原厂解析逐段回填 <c>IMVS_MODULE_INFO</c>。
+	/// </summary>
+	internal bool AddOneModule(ImvsSdkDefine.IMVS_SYNC_ADD_ONE_MODULE_INFO input,
+		out uint nodeId, out uint moduleType, out string moduleName, out string displayName, out int errorCode)
+	{
+		nodeId = 0u;
+		moduleType = 0u;
+		moduleName = string.Empty;
+		displayName = string.Empty;
+		errorCode = 0;
+		string payload = string.Join(
+			"\t",
+			input.nParentNodeType.ToString(CultureInfo.InvariantCulture),
+			input.nParentNodeID.ToString(CultureInfo.InvariantCulture),
+			SunEyeVision.Util.StringUtil.UTF8GetString(input.strModuleDllName),
+			SunEyeVision.Util.StringUtil.UTF8GetString(input.strDisplayName),
+			input.nWaitTime.ToString(CultureInfo.InvariantCulture));
+		string body = Request(CommandAddOneModule, payload);
+		if (SevPlatformFrameCodec.TryParseError(body, out errorCode))
+		{
+			return false;
+		}
+		string[] fields = SevPlatformFrameCodec.SplitFields(body, '\t');
+		if (fields.Length < 5 || !fields[0].StartsWith("OK", StringComparison.Ordinal))
+		{
+			errorCode = unchecked((int)0xE0000109);
+			return false;
+		}
+		if (!uint.TryParse(fields[1], NumberStyles.Integer, CultureInfo.InvariantCulture, out nodeId)
+			|| !uint.TryParse(fields[2], NumberStyles.Integer, CultureInfo.InvariantCulture, out moduleType))
+		{
+			errorCode = unchecked((int)0xE0000109);
+			return false;
+		}
+		moduleName = fields[3];
+		displayName = fields[4];
+		return true;
+	}
+
 	/// <summary>按原厂 1002 注销：载荷首项为客户端地址（原厂删心跳地址）。</summary>
 	internal bool Unregister(string clientAddress, out int errorCode)
 	{
 		errorCode = 0;
 		string body = Request(CommandUnregister, clientAddress);
+		if (SevPlatformFrameCodec.TryParseError(body, out errorCode))
+		{
+			return false;
+		}
+		return body != null && body.StartsWith("OK", StringComparison.Ordinal);
+	}
+
+	/// <summary>删除流程（原厂 1026）：载荷 <c>流程ID-客户端类型</c>，服务端删完广播 2017。</summary>
+	internal bool DeleteOneProcess(uint processId, out int errorCode)
+	{
+		errorCode = 0;
+		string body = Request(
+			CommandDeleteOneProcess,
+			string.Concat(
+				processId.ToString(CultureInfo.InvariantCulture),
+				"-",
+				ClientType.ToString(CultureInfo.InvariantCulture)));
 		if (SevPlatformFrameCodec.TryParseError(body, out errorCode))
 		{
 			return false;

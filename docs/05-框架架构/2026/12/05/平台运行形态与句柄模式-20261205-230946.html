@@ -812,6 +812,37 @@ Win10+ 用 <code>offset - ΔIdle*100/total</code>，<code>offset</code> 按空�
 在第一条命令端到端验证通过前保持 <code>false</code>。</p>
 </div>
 
+<h2>模式 2 对象同步前两条命令已端到端接通（1020 建模块 / 1026 删流程，2026-12-06）</h2>
+<table>
+<tr><th>命令</th><th>请求报文（原厂）</th><th>应答/推送</th><th>本方落点</th></tr>
+<tr><td>1020 <code>SM_AddOneModule</code></td>
+<td><code>"%d-%u\t%u\t%s\t%s\t%u"</code> = 命令码、父节点类型、父节点 ID、模块 DLL 名、显示名、等待毫秒
+（调用点 <code>0x180663bf7</code> 实参逐段核对，见上节）</td>
+<td>应答按 <code>\t</code> 拆、首段 <code>OK</code>，其后 <code>nNodeID</code>、<code>nModuleType</code>、
+模块名、显示名（解析落点 <code>+0 / +0x150 / +0x104 / +4</code>，与
+<code>IMVS_MODULE_INFO</code> 的 <code>nNodeID / nModuleType / strModuleName / strDisplayName</code> 完全对应）；
+服务器建完广播 <code>2002</code></td>
+<td>服务端 <code>HandleServerCommand</code> 接 1020：建模块 → 广播 2002 → 按上述四段应答；
+客户端 <code>SevPlatformClient.AddOneModule</code>；宿主 <code>AddModule</code> 远端分支回填 <code>IMVS_MODULE_INFO</code></td></tr>
+<tr><td>1026 <code>SM_DeleteOneProcess</code></td>
+<td><code>"%d-%u-%d"</code> = 命令码、流程 ID、<b>发起方客户端类型</b>
+（<code>05831_180671500:28</code> 前：<code>r9d=0x402</code>、<code>[rsp+0x20]=EBX</code>、
+<code>[rsp+0x28]=[rdi+0x1ac]</code>）</td>
+<td>服务端删记录后广播 <code>2017</code>，载荷 <code>流程ID*错误码*名称*客户端类型</code>；
+客户端以 <code>nClientType != 0</code> 摘除（<code>SevSolution.cs:4349</code>）</td>
+<td>服务端接 1026：<code>RemoveProcess</code> → 按发起方类型广播 2017；
+客户端 <code>DeleteOneProcess</code>；宿主 <code>RemoveProcess</code> 远端分支</td></tr>
+</table>
+<div class="note">
+<p><b>2017 的归因缺口由此关闭</b>：此前“没有远端删除命令、无法知道发起方类型”而不广播；
+现在 1026 载荷自带发起方 <code>clientType</code>，服务端按它广播，正是原厂的判据来源。</p>
+<p><b>两条命令都受 <code>RemoteBusinessOperationsEnabled</code> 闸门控制</b>，当前仍为 <code>false</code>：
+客户端会把动作留在本地、并提示一次；服务端侧命令处理已可用（任何远端客户端连上即生效）。
+开关在对象同步全套（增删/连接/改名/订阅）落地并跑通双实例后统一打开。</p>
+<p><b>未验证</b>：两条命令的往返、2002/2017 推送对客户端代理的影响均未实机跑过；应答四段形状来自
+<code>05792_180663ab0:100-180</code> 的解析落点，实现时已逐段对齐，但仍需双实例确认。</p>
+</div>
+
 <h2>后续任务</h2>
 <table>
 <tr><th>编号</th><th>内容</th><th>依赖</th></tr>

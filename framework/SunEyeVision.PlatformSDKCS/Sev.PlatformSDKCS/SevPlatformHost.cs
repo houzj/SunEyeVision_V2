@@ -334,6 +334,85 @@ internal static class SevPlatformHost
 			ClearProcessWorkStatuses();
 			return "OK";
 		}
+		if (command == SevPlatformClient.CommandAddOneModule)
+		{
+			// 1020 新增模块（原厂 SM_AddOneModule，报文 "%d-%u\t%u\t%s\t%s\t%u" =
+			// 命令码、父节点类型、父节点 ID、模块 DLL 名、显示名、等待毫秒；05792_180663ab0:83）。
+			// 应答按 '\t' 拆分，首段 OK，其后 nNodeID、nModuleType、模块名、显示名
+			// （解析侧 05792_180663ab0:100-180 的落点 +0 / +0x150 / +0x104 / +4）。
+			string[] addFields = SevPlatformFrameCodec.SplitFields(payload, '\t');
+			if (addFields.Length < 4
+				|| !uint.TryParse(addFields[0], NumberStyles.Integer, CultureInfo.InvariantCulture, out uint parentType)
+				|| !uint.TryParse(addFields[1], NumberStyles.Integer, CultureInfo.InvariantCulture, out uint parentNodeId))
+			{
+				return SevPlatformFrameCodec.ComposeError(unchecked((int)0xE0000109));
+			}
+			ISevPlatformHostBackend addBackend = SevPlatformHostBackend.Engine;
+			if (!addBackend.TryCreateModule(parentNodeId, parentType, addFields[2], addFields[3],
+					out uint addedId, out string addedName))
+			{
+				return SevPlatformFrameCodec.ComposeError(Retryable);
+			}
+			string addedDisplayName = string.IsNullOrEmpty(addedName) ? addFields[3] : addedName;
+			ImvsSdkDefine.IMVS_MODULE_INFO addedInfo = new ImvsSdkDefine.IMVS_MODULE_INFO
+			{
+				nNodeID = addedId,
+				strDisplayName = Fill(addedDisplayName, 256),
+				strModuleName = Fill(addFields[2], 64),
+				nIsFatherLoop = 0u,
+				nAlgorithmInitResult = 0u,
+				// 父节点是流程时可直接确定所属流程；父节点是组时由上层按 Parent 链解析（同本地路径）。
+				nProcessID = parentType == 1u ? parentNodeId : 0u,
+				nModuleType = 0u,
+				strModuleGUID = Fill(Guid.NewGuid().ToString("N"), 256),
+				nReserved = new uint[4]
+			};
+			SevPlatformServer server = _server;
+			if (server != null)
+			{
+				server.Broadcast(2002u, BuildModuleInfoPayload(addedInfo));
+			}
+			return string.Join(
+				"\t",
+				"OK",
+				addedId.ToString(CultureInfo.InvariantCulture),
+				addedInfo.nModuleType.ToString(CultureInfo.InvariantCulture),
+				addFields[2],
+				addedDisplayName);
+		}
+		if (command == SevPlatformClient.CommandDeleteOneProcess)
+		{
+			// 1026 删除流程（原厂 SM_DeleteOneProcess，报文 "%d-%u-%d" = 命令码、流程 ID、客户端类型）。
+			// 删完按该客户端类型广播 2017（载荷 流程ID*错误码*名称*客户端类型），
+			// 客户端以 nClientType != 0 为摘除判据（SevSolution.cs:4349）。
+			string[] deleteFields = SevPlatformFrameCodec.SplitFields(payload, '-');
+			if (deleteFields.Length < 2
+				|| !uint.TryParse(deleteFields[0], NumberStyles.Integer, CultureInfo.InvariantCulture, out uint deletedProcessId)
+				|| !int.TryParse(deleteFields[1], NumberStyles.Integer, CultureInfo.InvariantCulture, out int requesterClientType))
+			{
+				return SevPlatformFrameCodec.ComposeError(unchecked((int)0xE0000109));
+			}
+			ISevPlatformHostBackend deleteBackend = SevPlatformHostBackend.Engine;
+			deleteBackend.TryGetNode(deletedProcessId, out string deletedProcessName);
+			int deleteCode = RemoveProcess(deletedProcessId);
+			if (deleteCode != Ok)
+			{
+				return SevPlatformFrameCodec.ComposeError(deleteCode);
+			}
+			SevPlatformServer deleteServer = _server;
+			if (deleteServer != null)
+			{
+				deleteServer.Broadcast(
+					2017u,
+					string.Concat(
+						deletedProcessId.ToString(CultureInfo.InvariantCulture),
+						"*0*",
+						deletedProcessName ?? string.Empty,
+						"*",
+						requesterClientType.ToString(CultureInfo.InvariantCulture)));
+			}
+			return "OK";
+		}
 		if (command != SevPlatformClient.CommandRegister)
 		{
 			return SevPlatformFrameCodec.ComposeError(ImvsSdkDefine.IMVS_EC_NOT_SUPPORT);
@@ -795,6 +874,24 @@ internal static class SevPlatformHost
 		if (processId == 0u)
 		{
 			return ParamNotExist;
+		}
+		SevPlatformClient remote;
+		lock (SyncRoot)
+		{
+			remote = _client;
+		}
+		if (RemoteBusinessOperationsEnabled && remote != null)
+		{
+			// 模式 2：删除由服务端执行，本机对象由服务端广播的 2017 摘除（与原厂同序）。
+			if (!remote.DeleteOneProcess(processId, out int remoteCode))
+			{
+				return remoteCode != 0 ? remoteCode : Retryable;
+			}
+			return Ok;
+		}
+		if (remote != null)
+		{
+			LogRemoteBusinessDeferredOnce();
 		}
 		ISevPlatformHostBackend backend = SevPlatformHostBackend.Engine;
 		if (!backend.TryGetNode(processId, out string processName))
@@ -1483,6 +1580,35 @@ internal static class SevPlatformHost
 	/// </summary>
 	internal static int AddModule(ref ImvsSdkDefine.IMVS_SYNC_ADD_ONE_MODULE_INFO input, ref ImvsSdkDefine.IMVS_MODULE_INFO info)
 	{
+		SevPlatformClient remote;
+		lock (SyncRoot)
+		{
+			remote = _client;
+		}
+		if (RemoteBusinessOperationsEnabled && remote != null)
+		{
+			// 模式 2：模块由服务端创建并分配 id（原厂 1020），客户端只回填服务端给的信息，
+			// 对象由图由服务端广播的 2002 推送给客户端代理登记（同原厂 CSevObjectBase 的注册链）。
+			if (!remote.AddOneModule(input, out uint remoteNodeId, out uint remoteModuleType,
+					out string remoteName, out string remoteDisplayName, out int remoteCode))
+			{
+				return remoteCode != 0 ? remoteCode : Retryable;
+			}
+			info.nNodeID = remoteNodeId;
+			info.strDisplayName = Fill(remoteDisplayName, 256);
+			info.strModuleName = Fill(remoteName, 64);
+			info.nIsFatherLoop = 0u;
+			info.nAlgorithmInitResult = 0u;
+			info.nProcessID = input.nParentNodeType == 1u ? input.nParentNodeID : 0u;
+			info.nModuleType = remoteModuleType;
+			info.strModuleGUID = Fill(Guid.NewGuid().ToString("N"), 256);
+			info.nReserved = new uint[4];
+			return Ok;
+		}
+		if (remote != null)
+		{
+			LogRemoteBusinessDeferredOnce();
+		}
 		// 原厂由服务端分配模块 id 并回填 IMVS_MODULE_INFO；客户端本地编号会与服务端分叉，
 		// 导致后续按 id 拉节点树/取参数全部落空（E000000D 对象不存在）。
 		uint id = 0u;

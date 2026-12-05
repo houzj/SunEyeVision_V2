@@ -558,6 +558,11 @@ public interface ISevPlatformHostBackend
 	/// </summary>
 	bool TryImportModuleData(uint moduleId, uint dataType, IList<byte[]> items);
 
+	/// <summary>
+	/// 填充全部全局模块（原厂 <c>IMVS_GetAllGlobalModule</c>）：对象图里 <c>IsGlobalModu</c> 为真的模块。
+	/// </summary>
+	bool TryFillGlobalModuleList(IntPtr buffer);
+
 	/// <summary>保存方案到指定路径（原厂由服务端写私有格式，本产品写 ZIP+JSON 容器）。</summary>
 	bool TrySaveSolution(string path, string password);
 

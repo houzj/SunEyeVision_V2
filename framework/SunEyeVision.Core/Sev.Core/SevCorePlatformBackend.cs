@@ -2447,6 +2447,63 @@ public sealed class SevCorePlatformBackend : ISevPlatformHostBackend
 	}
 
 	/// <summary>
+	/// 填充全部全局模块（原厂 <c>IMVS_GetAllGlobalModule</c>）。
+	/// 判定与模块自身一致：<c>IsGlobalModu</c>（全局变量模块 override 为 true）。
+	/// </summary>
+	public bool TryFillGlobalModuleList(IntPtr buffer)
+	{
+		if (buffer == IntPtr.Zero)
+		{
+			return false;
+		}
+		SevSolution solution = SevSolution.Instance;
+		List<SevModule> globals = new List<SevModule>();
+		if (solution?.AllModules != null)
+		{
+			foreach (SevModule module in solution.AllModules.Values)
+			{
+				if (module != null && module.IsGlobalModu)
+				{
+					globals.Add(module);
+					if (globals.Count >= MaxNodeCount)
+					{
+						break;
+					}
+				}
+			}
+		}
+		ImvsSdkDefine.IMVS_MODULE_INFO_LIST list = new ImvsSdkDefine.IMVS_MODULE_INFO_LIST
+		{
+			nNum = (uint)globals.Count,
+			astModuleInfo = new ImvsSdkDefine.IMVS_MODULE_INFO[MaxNodeCount],
+			nReserved = new uint[4]
+		};
+		for (int i = 0; i < list.astModuleInfo.Length; i++)
+		{
+			list.astModuleInfo[i].strDisplayName = new byte[256];
+			list.astModuleInfo[i].strModuleName = new byte[64];
+			list.astModuleInfo[i].strModuleGUID = new byte[256];
+			list.astModuleInfo[i].nReserved = new uint[4];
+		}
+		for (int i = 0; i < globals.Count; i++)
+		{
+			SevModule module = globals[i];
+			list.astModuleInfo[i] = new ImvsSdkDefine.IMVS_MODULE_INFO
+			{
+				nNodeID = module.ID,
+				strDisplayName = SunEyeVision.PlatformSDKCS.StringUtil.UTF8GetFixLenBytes(module.Name ?? string.Empty, 256),
+				strModuleName = SunEyeVision.PlatformSDKCS.StringUtil.UTF8GetFixLenBytes(module.StrModuleName ?? string.Empty, 64),
+				nModuleType = ((ISevModule)module).ModuleType,
+				nProcessID = module.Parent is SevModule parent ? parent.ID : 0u,
+				strModuleGUID = new byte[256],
+				nReserved = new uint[4]
+			};
+		}
+		Marshal.StructureToPtr(list, buffer, false);
+		return true;
+	}
+
+	/// <summary>
 	/// 对象数量上限。原厂按授权狗给出；本产品不接狗，取内核对象图容量：
 	/// 模块上限即 SevSolution.MaxModuleCount，流程上限与 SDK 流程列表容量一致（1000）。
 	/// </summary>

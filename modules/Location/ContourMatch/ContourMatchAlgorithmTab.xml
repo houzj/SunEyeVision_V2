@@ -102,8 +102,8 @@
               <DisplayName>Min Match Score</DisplayName>
               <AccessMode>RW</AccessMode>
               <AlgorithmIndex>0x0301</AlgorithmIndex>
-              <CurValue>0.8</CurValue>
-              <DefaultValue>0.8</DefaultValue>
+              <CurValue>0.5</CurValue>
+              <DefaultValue>0.5</DefaultValue>
               <MinValue>0</MinValue>
               <MaxValue>1.0</MaxValue>
               <IncValue>0.01</IncValue>
@@ -120,24 +120,36 @@
               <IncValue>0x1</IncValue>
             </Integer>
             <Enumeration Name="Polarity">
-              <Description>Match Polarity (ignore or not) of Feature Matching</Description>
+              <Description>Match metric of shape model (HALCON metric)</Description>
               <DisplayName>Match Polarity</DisplayName>
               <AccessMode>RW</AccessMode>
               <AlgorithmIndex>0x0303</AlgorithmIndex>
               <CurValue>0x1</CurValue>
               <DefaultValue>0x1</DefaultValue>
               <EnumEntrys>
-                <EnumEntry Name="No">
-                  <Description>Ignored</Description>
-                  <DisplayName>Ignored</DisplayName>
+                <EnumEntry Name="IgnoreGlobal">
+                  <Description>ignore_global_polarity</Description>
+                  <DisplayName>Ignore Global Polarity</DisplayName>
                   <IsImplemented>0x1</IsImplemented>
                   <Value>0x0</Value>
                 </EnumEntry>
-                <EnumEntry Name="Yes">
-                  <Description>Considered</Description>
-                  <DisplayName>Considered</DisplayName>
+                <EnumEntry Name="UsePolarity">
+                  <Description>use_polarity</Description>
+                  <DisplayName>Use Polarity</DisplayName>
                   <IsImplemented>0x1</IsImplemented>
                   <Value>0x1</Value>
+                </EnumEntry>
+                <EnumEntry Name="IgnoreLocal">
+                  <Description>ignore_local_polarity</Description>
+                  <DisplayName>Ignore Local Polarity</DisplayName>
+                  <IsImplemented>0x1</IsImplemented>
+                  <Value>0x2</Value>
+                </EnumEntry>
+                <EnumEntry Name="IgnoreColor">
+                  <Description>ignore_color_polarity</Description>
+                  <DisplayName>Ignore Color Polarity</DisplayName>
+                  <IsImplemented>0x1</IsImplemented>
+                  <Value>0x3</Value>
                 </EnumEntry>
               </EnumEntrys>
             </Enumeration>
@@ -212,10 +224,6 @@
                     </Setter>
                     <Setter>
                       <TargetName>RangScaleY</TargetName>
-                      <OperationName>VisibleOperation</OperationName>
-                    </Setter>
-					<Setter>
-                      <TargetName>RangSkewX</TargetName>
                       <OperationName>VisibleOperation</OperationName>
                     </Setter>
                   </Setters>
@@ -329,42 +337,6 @@
                 </Float>
               </Floats>
             </FloatBettween>
-            
-			<IntegerBettween Name="RangSkewX">
-			  <CustomVisible>False</CustomVisible>
-              <Description>RangSkewX</Description>
-              <DisplayName>RangSkewX</DisplayName>
-              <AccessMode>RW</AccessMode>
-              <AlgorithmIndex>0x10F16</AlgorithmIndex>
-              <DefaultValue>0</DefaultValue>
-              <MinValue>-45</MinValue>
-              <MaxValue>45</MaxValue>
-              <IncValue>0x1</IncValue>
-              <Integers>
-                <Integer Name="SkewXStart">
-                  <Description>SkewXStart</Description>
-                  <DisplayName>SkewXStart</DisplayName>
-                  <AccessMode>RW</AccessMode>
-                  <AlgorithmIndex>0x10F16</AlgorithmIndex>
-                  <CurValue>0</CurValue>
-                  <DefaultValue>0</DefaultValue>
-                  <MinValue>-45</MinValue>
-                  <MaxValue>45</MaxValue>
-                  <IncValue>0x1</IncValue>
-                </Integer>
-                <Integer Name="SkewXEnd">
-                  <Description>SkewXEnd</Description>
-                  <DisplayName>SkewXEnd</DisplayName>
-                  <AccessMode>RW</AccessMode>
-                  <AlgorithmIndex>0x10F17</AlgorithmIndex>
-                  <CurValue>0</CurValue>
-                  <DefaultValue>0</DefaultValue>
-                  <MinValue>-45</MinValue>
-                  <MaxValue>45</MaxValue>
-                  <IncValue>0x1</IncValue>
-                </Integer>
-              </Integers>
-            </IntegerBettween>
 			
 			
 			<Expand>
@@ -390,26 +362,118 @@
                       <TargetName>OutLineEnable</TargetName>
                       <OperationName>HiddenOperation</OperationName>
                     </Setter>
-					<Setter>
+                    <Setter>
                       <TargetName>OutLinePointEnable</TargetName>
                       <OperationName>HiddenOperation</OperationName>
                     </Setter>
                     <Setter>
-                      <TargetName>MatchThresholdFlag</TargetName>
+                      <TargetName>AngleStep</TargetName>
                       <OperationName>HiddenOperation</OperationName>
                     </Setter>
                     <Setter>
-                      <TargetName>MatchExtentRate</TargetName>
+                      <TargetName>ScaleXStep</TargetName>
                       <OperationName>HiddenOperation</OperationName>
                     </Setter>
                     <Setter>
-                      <TargetName>SpotterFlag</TargetName>
+                      <TargetName>ScaleYStep</TargetName>
+                      <OperationName>HiddenOperation</OperationName>
+                    </Setter>
+                    <Setter>
+                      <TargetName>Optimization</TargetName>
+                      <OperationName>HiddenOperation</OperationName>
+                    </Setter>
+                    <Setter>
+                      <TargetName>MinContrast</TargetName>
                       <OperationName>HiddenOperation</OperationName>
                     </Setter>
                   </Setters>
                 </Trigger>
               </Triggers>
             </Expand>
+            <Float Name="AngleStep">
+              <Description>建模角度步长（度），0 表示按 HALCON auto 自动选择</Description>
+              <DisplayName>AngleStep</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <AlgorithmIndex>0x0320</AlgorithmIndex>
+              <CurValue>0</CurValue>
+              <DefaultValue>0</DefaultValue>
+              <MinValue>0</MinValue>
+              <MaxValue>10</MaxValue>
+              <IncValue>0.5</IncValue>
+            </Float>
+            <Float Name="ScaleXStep">
+              <Description>行方向缩放步长，单位 %（1 表示 1%），0 表示按 HALCON auto 自动选择</Description>
+              <DisplayName>ScaleXStep</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <AlgorithmIndex>0x0321</AlgorithmIndex>
+              <CurValue>0</CurValue>
+              <DefaultValue>0</DefaultValue>
+              <MinValue>0</MinValue>
+              <MaxValue>10</MaxValue>
+              <IncValue>0.1</IncValue>
+            </Float>
+            <Float Name="ScaleYStep">
+              <Description>列方向缩放步长，单位 %（1 表示 1%），0 表示按 HALCON auto 自动选择</Description>
+              <DisplayName>ScaleYStep</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <AlgorithmIndex>0x0322</AlgorithmIndex>
+              <CurValue>0</CurValue>
+              <DefaultValue>0</DefaultValue>
+              <MinValue>0</MinValue>
+              <MaxValue>10</MaxValue>
+              <IncValue>0.1</IncValue>
+            </Float>
+            <Enumeration Name="Optimization">
+              <Description>模板优化档（HALCON optimization）</Description>
+              <DisplayName>Optimization</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <AlgorithmIndex>0x0323</AlgorithmIndex>
+              <CurValue>0x0</CurValue>
+              <DefaultValue>0x0</DefaultValue>
+              <EnumEntrys>
+                <EnumEntry Name="Auto">
+                  <Description>自动（HALCON auto）</Description>
+                  <DisplayName>Optimization_Auto</DisplayName>
+                  <IsImplemented>0x1</IsImplemented>
+                  <Value>0x0</Value>
+                </EnumEntry>
+                <EnumEntry Name="None">
+                  <Description>不优化</Description>
+                  <DisplayName>Optimization_None</DisplayName>
+                  <IsImplemented>0x1</IsImplemented>
+                  <Value>0x1</Value>
+                </EnumEntry>
+                <EnumEntry Name="Low">
+                  <Description>点减少-低</Description>
+                  <DisplayName>Optimization_Low</DisplayName>
+                  <IsImplemented>0x1</IsImplemented>
+                  <Value>0x2</Value>
+                </EnumEntry>
+                <EnumEntry Name="Medium">
+                  <Description>点减少-中</Description>
+                  <DisplayName>Optimization_Medium</DisplayName>
+                  <IsImplemented>0x1</IsImplemented>
+                  <Value>0x3</Value>
+                </EnumEntry>
+                <EnumEntry Name="High">
+                  <Description>点减少-高</Description>
+                  <DisplayName>Optimization_High</DisplayName>
+                  <IsImplemented>0x1</IsImplemented>
+                  <Value>0x4</Value>
+                </EnumEntry>
+              </EnumEntrys>
+            </Enumeration>
+            <Integer Name="MinContrast">
+              <Description>搜索图最小对比度，0 表示按 HALCON auto 自动选择</Description>
+              <DisplayName>MinContrast</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <AlgorithmIndex>0x0324</AlgorithmIndex>
+              <CurValue>0x0</CurValue>
+              <DefaultValue>0x0</DefaultValue>
+              <MinValue>0x0</MinValue>
+              <MaxValue>0xFF</MaxValue>
+              <IncValue>0x1</IncValue>
+            </Integer>
             <Integer Name="MaxOverlap">
               <Description>Max Coverage of Feature Matching</Description>
               <DisplayName>Overlap Threshold</DisplayName>
@@ -421,6 +485,56 @@
               <MaxValue>0x64</MaxValue>
               <IncValue>0x1</IncValue>
             </Integer>
+            <Enumeration Name="SubPixel">
+              <Description>Subpixel accuracy of the found instances (HALCON subPixel)</Description>
+              <DisplayName>SubPixel</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <AlgorithmIndex>0x0310</AlgorithmIndex>
+              <CurValue>0x2</CurValue>
+              <DefaultValue>0x2</DefaultValue>
+              <EnumEntrys>
+                <EnumEntry Name="None">
+                  <Description>No subpixel accuracy</Description>
+                  <DisplayName>None</DisplayName>
+                  <IsImplemented>0x1</IsImplemented>
+                  <Value>0x0</Value>
+                </EnumEntry>
+                <EnumEntry Name="Interpolation">
+                  <Description>Interpolation</Description>
+                  <DisplayName>Interpolation</DisplayName>
+                  <IsImplemented>0x1</IsImplemented>
+                  <Value>0x1</Value>
+                </EnumEntry>
+                <EnumEntry Name="LeastSquares">
+                  <Description>Least squares adjustment</Description>
+                  <DisplayName>Least Squares</DisplayName>
+                  <IsImplemented>0x1</IsImplemented>
+                  <Value>0x2</Value>
+                </EnumEntry>
+              </EnumEntrys>
+            </Enumeration>
+            <Integer Name="FindLevels">
+              <Description>Number of pyramid levels used in the matching (HALCON numLevels, 0 = all levels of the model)</Description>
+              <DisplayName>Search Pyramid Levels</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <AlgorithmIndex>0x0311</AlgorithmIndex>
+              <CurValue>0x0</CurValue>
+              <DefaultValue>0x0</DefaultValue>
+              <MinValue>0x0</MinValue>
+              <MaxValue>0xA</MaxValue>
+              <IncValue>0x1</IncValue>
+            </Integer>
+            <Float Name="Greediness">
+              <Description>Greediness of the search heuristic (0: safe but slow; 1: fast but matches may be missed)</Description>
+              <DisplayName>Greediness</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <AlgorithmIndex>0x0312</AlgorithmIndex>
+              <CurValue>0.9</CurValue>
+              <DefaultValue>0.9</DefaultValue>
+              <MinValue>0</MinValue>
+              <MaxValue>1.0</MaxValue>
+              <IncValue>0.01</IncValue>
+            </Float>
 			<Enumeration Name="SortType">
               <Description>Sort Type of Feature Matching</Description>
               <DisplayName>RunParam_Sort</DisplayName>
@@ -467,85 +581,6 @@
                 </EnumEntry>
               </EnumEntrys>
             </Enumeration>
-            <Enumeration Name="MatchThresholdFlag">
-              <Description>Accept Threshold Type of Feature Matching</Description>
-              <DisplayName>ThresholdType</DisplayName>
-              <AccessMode>RW</AccessMode>
-              <AlgorithmIndex>0x050B</AlgorithmIndex>
-              <CurValue>0x0</CurValue>
-              <DefaultValue>0x0</DefaultValue>
-              <Triggers>
-                <MultiTrigger>
-                  <Conditions>
-                    <Condition>
-                      <Property>CurValue</Property>
-                      <Value>2</Value>
-                    </Condition>
-                    <Condition>
-                      <Property>CustomVisible</Property>
-                      <Value>True</Value>
-                    </Condition>
-                  </Conditions>
-                  <Setters>
-                    <Setter>
-                      <TargetName>MatchThresholdHigh</TargetName>
-                      <OperationName>VisibleOperation</OperationName>
-                    </Setter>
-                  </Setters>
-                </MultiTrigger>
-              </Triggers>
-              <EnumEntrys>
-                <EnumEntry Name="Auto">
-                  <Description>Auto-Threshold</Description>
-                  <DisplayName>Auto Threshold</DisplayName>
-                  <IsImplemented>0x1</IsImplemented>
-                  <Value>0x0</Value>
-                </EnumEntry>
-                <EnumEntry Name="Model">
-                  <Description>Model Threshold</Description>
-                  <DisplayName>Model Threshold</DisplayName>
-                  <IsImplemented>0x1</IsImplemented>
-                  <Value>0x1</Value>
-                </EnumEntry>
-                <EnumEntry Name="Manual">
-                  <Description>Manual Threshold</Description>
-                  <DisplayName>Manual Threshold</DisplayName>
-                  <IsImplemented>0x1</IsImplemented>
-                  <Value>0x2</Value>
-                </EnumEntry>
-              </EnumEntrys>
-            </Enumeration>
-            <Integer Name="MatchThresholdHigh">
-              <Description>EdgeThreshold</Description>
-              <DisplayName>EdgeThreshold</DisplayName>
-              <CustomVisible>False</CustomVisible>
-              <AccessMode>RW</AccessMode>
-              <AlgorithmIndex>0x050C</AlgorithmIndex>
-              <CurValue>40</CurValue>
-              <DefaultValue>40</DefaultValue>
-              <MinValue>1</MinValue>
-              <MaxValue>255</MaxValue>
-              <IncValue>1</IncValue>
-            </Integer>
-            <Boolean Name="SpotterFlag">
-              <AlgorithmIndex>0</AlgorithmIndex>
-              <CurValue>False</CurValue>
-              <DefaultValue>False</DefaultValue>
-              <Description>Mottle Considered</Description>
-              <DisplayName>Mottle Considered</DisplayName>
-              <AccessMode>RW</AccessMode>
-            </Boolean>
-            <Integer Name="MatchExtentRate">
-              <Description>Extension Threshold</Description>
-              <DisplayName>Extension Threshold</DisplayName>
-              <AccessMode>RW</AccessMode>
-              <AlgorithmIndex>0x0306</AlgorithmIndex>
-              <CurValue>0</CurValue>
-              <DefaultValue>0</DefaultValue>
-              <MinValue>0x0</MinValue>
-              <MaxValue>90</MaxValue>
-              <IncValue>0x1</IncValue>
-            </Integer>
             <Integer Name="TimeOut">
               <Description>Timeout Control Of Feature Matching</Description>
               <DisplayName>RunParam_Overtime Control</DisplayName>

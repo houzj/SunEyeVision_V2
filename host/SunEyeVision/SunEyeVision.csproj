@@ -265,6 +265,15 @@
     <MakeDir Directories="$(OutDir)Module(sp)\x64" />
   </Target>
   <!--
+  HALCON 原生库部署源校验：上方 None 通配符在目录缺失时匹配 0 个文件且不报错，
+  产物会静默缺少 halconxl.dll，直到算法执行时才抛「Unable to load DLL 'halconxl'」。
+  该目录被 .gitignore 忽略（365 MB 级二进制），新克隆必须先行部署；缺失即构建失败。
+  -->
+  <Target Name="EnsureHalconRuntimeDeployed" BeforeTargets="Build">
+    <Error Text="HALCON 原生库部署源缺失：$(MSBuildProjectDirectory)\..\..\libs\halcon\runtime\x64-win64\halconxl.dll。请先部署 libs/halcon/runtime/x64-win64/*.dll 后再构建（host csproj:212 的通配符在目录缺失时会静默部署 0 个文件）。"
+           Condition="!Exists('$(MSBuildProjectDirectory)\..\..\libs\halcon\runtime\x64-win64\halconxl.dll')" />
+  </Target>
+  <!--
   撤销/重做服务按原厂布局从 myLibs\ 动态装载（app.config: UnRedoServiceImplement），
   工程引用保证编出来，构建后把 dll 复制进 myLibs，否则 App.cs 会记录
   「撤销重做服务实现不存在」，工具栏撤销/重做与撤销记录都不可用。

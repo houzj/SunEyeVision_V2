@@ -875,7 +875,6 @@
                                 <RowDefinition Height="*" />
                                 <RowDefinition Height="*" />
                                 <RowDefinition Height="*" />
-                                <RowDefinition Height="*" />
                               </Grid.RowDefinitions>
                               <TextBlock Grid.Row="0" Grid.Column="0" FontFamily="Microsoft YaHei" Foreground="#666666" VerticalAlignment="Center" FontSize="12" Text="{DynamicResource PyramidScaleFlag}" ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}" />
                               <TextBlock Grid.Row="1" Grid.Column="0" FontFamily="Microsoft YaHei" Foreground="#666666" VerticalAlignment="Center" FontSize="12" Text="{DynamicResource PyramidScaleLevel}" ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}" />
@@ -884,7 +883,6 @@
                               <TextBlock Grid.Row="4" Grid.Column="0" FontFamily="Microsoft YaHei" Foreground="#666666" VerticalAlignment="Center" FontSize="12" Text="{DynamicResource EdgeThreshold}" ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}" />
                               <TextBlock Grid.Row="5" Grid.Column="0" FontFamily="Microsoft YaHei" Foreground="#666666" VerticalAlignment="Center" FontSize="12" Text="{DynamicResource ChainFlag}" ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}" />
                               <TextBlock Grid.Row="6" Grid.Column="0" FontFamily="Microsoft YaHei" Foreground="#666666" VerticalAlignment="Center" FontSize="12" Text="{DynamicResource MinChainLen}" ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}" />
-                              <TextBlock Grid.Row="7" Grid.Column="0" FontFamily="Microsoft YaHei" Foreground="#666666" VerticalAlignment="Center" FontSize="12" Text="{DynamicResource MaskModelFlag}" ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}" />
                               <ComboBox Name="ComboBoxPyramidScaleFlag" Grid.Row="0" Grid.Column="1" Width="100" Margin="0,0,10,0" Style="{StaticResource ComboxStyleNormal}" SelectedIndex="{Binding PyramidScaleFlag, Mode=TwoWay}" ToolTip="{Binding Path=Text, RelativeSource={RelativeSource Self}}">
                                 <ComboBoxItem Content="{DynamicResource Mannual}" />
                                 <ComboBoxItem Content="{DynamicResource RunParam_Auto}" />
@@ -901,10 +899,6 @@
                                 <ComboBoxItem Content="{DynamicResource RunParam_Auto}" />
                               </ComboBox>
                               <pcuicontrol:SliderArrange Grid.Row="6" Grid.Column="1" Width="100" Margin="0,0,10,0" SliderTickFrequency="1" Minimum="2" Maximum="1000" StartValue="{Binding MinChainLen, Mode=TwoWay}" IsEnabled="{Binding ElementName=ComboBoxChainFlag, Path=SelectedIndex, Converter={x:Static contourUI:PyramidModeToEnableCvt.Cvt}}" />
-                              <ComboBox Grid.Row="7" Grid.Column="1" Width="100" Margin="0,0,10,0" Style="{StaticResource ComboxStyleNormal}" SelectedIndex="{Binding MaskModelFlag, Mode=TwoWay}" ToolTip="{Binding Path=Text, RelativeSource={RelativeSource Self}}">
-                                <ComboBoxItem Content="{Lang:LangResource 全轮廓}" />
-                                <ComboBoxItem Content="{Lang:LangResource 外轮廓}" />
-                              </ComboBox>
                             </Grid>
                           </ScrollViewer>
                         </GroupBox>

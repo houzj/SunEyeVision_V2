@@ -129,20 +129,36 @@
 		<DefaultValue>False</DefaultValue>
 	</ParamItem>
 	<ParamItem>
-		<Name>MatchThresholdFlag</Name>
+		<Name>SubPixel</Name>
+		<DefaultValue>2</DefaultValue>
+	</ParamItem>
+	<ParamItem>
+		<Name>FindLevels</Name>
 		<DefaultValue>0</DefaultValue>
 	</ParamItem>
 	<ParamItem>
-		<Name>MatchThresholdHigh</Name>
-		<DefaultValue>40</DefaultValue>
+		<Name>Greediness</Name>
+		<DefaultValue>0.9</DefaultValue>
 	</ParamItem>
 	<ParamItem>
-		<Name>MatchExtentRate</Name>
+		<Name>AngleStep</Name>
 		<DefaultValue>0</DefaultValue>
 	</ParamItem>
 	<ParamItem>
-		<Name>SpotterFlag</Name>
-		<DefaultValue>False</DefaultValue>
+		<Name>ScaleXStep</Name>
+		<DefaultValue>0</DefaultValue>
+	</ParamItem>
+	<ParamItem>
+		<Name>ScaleYStep</Name>
+		<DefaultValue>0</DefaultValue>
+	</ParamItem>
+	<ParamItem>
+		<Name>Optimization</Name>
+		<DefaultValue>0</DefaultValue>
+	</ParamItem>
+	<ParamItem>
+		<Name>MinContrast</Name>
+		<DefaultValue>0</DefaultValue>
 	</ParamItem>
 	<ParamItem>
 		<Name>ScaleXStart</Name>
@@ -215,13 +231,5 @@
 	<ParamItem>
 		<Name>OKWhenNumIsZero</Name>
 		<DefaultValue>False</DefaultValue>
-	</ParamItem>
-	<ParamItem>
-		<Name>SkewXStart</Name>
-		<DefaultValue>0</DefaultValue>
-	</ParamItem>
-	<ParamItem>
-		<Name>SkewXEnd</Name>
-		<DefaultValue>0</DefaultValue>
 	</ParamItem>
 </AlgorithmParamList>

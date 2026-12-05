@@ -878,13 +878,87 @@ RTTI COL <code>0x24e2e8</code> → <code>.?AVCLoopNode@@</code>；表内两个�
 <code>Module(sp)/x64/Logic/IMVSGroup/</code>（不含原厂 DLL）。部署后「端口/参数默认值声明不存在」
 不再出现；但 AlgorithmTab 里的 <code>GroupInputParam</code> / <code>GroupOutputParam</code> /
 <code>GroupRunParam</code> / <code>GroupDisplayParam</code> / <code>GroupCommunicationParam</code>
-五种节点类型本方 XmlParser 未登记（日志「声明节点类型未登记，已跳过」），组参数页仍为空，
-属组迁移范围。</p>
+五种节点类型本方 XmlParser 未登记（日志「声明节点类型未登记，已跳过」），组参数页仍为空。
+2026-12-06 用户确认「原厂怎么做就怎么做」，该层按原厂迁移，取证与设计见下节。</p>
 <p><b>桌面实测顺带修掉两处</b>：① 全局变量模块（13000）与流程同挂方案根集合，旧 <code>Save</code> 把它当流程写盘，
 产出 <code>&lt;Procedure Index="13000" /&gt;</code> 与对应 <code>Inside</code>——现只捕获 <code>SevProcedure</code>；
 ② 引导窗口版本号绑 <code>Lang_version</code>（资源里是原厂 <code>V4.4.0</code>），改为
 <code>AppVersionInfo.DisplayVersion</code>（rule-022）。</p>
 </div>
+
+<h3>组/流程参数页：五类节点与依赖闭包（2026-12-06 取证，按原厂迁移）</h3>
+<p>组模块与流程模块的 <code>AlgorithmTab.xml</code> 使用<b>同一套</b>五个节点：本方模块包里
+<code>modules/Logic/IMVSGroup/IMVSGroupAlgorithmTab.xml</code> 与
+<code>modules/Global/ProcedureModule/ProcedureModuleAlgorithmTab.xml</code> 逐项同构
+（页签 Input / Output / Run / Display / Communication，节点名与 <code>ChangedCommandSetter</code> 一致），
+即原厂这套节点由组与流程共用，迁移一次同时点亮两处参数页。</p>
+
+<p><b>证据（原件文件:行号）</b></p>
+<table>
+<tr><th>项</th><th>原厂实现</th><th>证据</th></tr>
+<tr><td>输入参数节点</td><td><code>GroupInputParam : GroupParam</code>；<code>DefaultStartName="in"</code>、<code>CurrentParamName="DynamicInputParam"</code>、<code>TargetVmIOs=Owner.Inputs</code></td><td>decompiled/ModuleControls/DynamicObjectConfigControl/Apps.XmlParser.ParamTab/GroupInputParam.cs:6-15</td></tr>
+<tr><td>输出参数节点</td><td><code>GroupOutputParam : GroupParam</code>；<b><code>DisplayType</code> 覆盖为 <code>"GroupInputParam"</code></b>（复用输入模板）；<code>CurrentParamName="DynamicOutputParam"</code>；<code>IOModes</code> 由 <code>GetGroupIOReportMode</code> 回读</td><td>同上 GroupOutputParam.cs:18,22-70</td></tr>
+<tr><td>Weak 变体</td><td><code>GroupInputParamWeak</code> / <code>GroupOutputParamWeak</code> 只改 <code>InputOutputTypes</code>（全部 Leaf 类型 + IMAGE），<code>DisplayType</code> 仍指 <code>GroupInputParam</code></td><td>GroupInputParamWeak.cs:9-25、GroupOutputParamWeak.cs:7-24</td></tr>
+<tr><td>基类</td><td><code>GroupParam : CommonParam, IChildren, IUpdateGroupItems</code>；<code>ItemsA</code> 由 <code>TargetVmIOs</code> 的 <code>DynamicVmIO</code> 生成 <code>VmIODecorate</code>；上限 1024；<code>AddCommand</code> 支持「多选」走 <code>IOPickData</code>+<code>Picker</code>、单选走 <code>LeafIOTypeEnum</code>/<code>CombinationIOTypeEnum</code>；名字 <code>FixName</code> 截 32 字符、<code>GetUniqueName</code> 冲突加序号；添加后调 <code>SetIoParams</code></td><td>DynamicObjectConfigControl/GroupParam.cs:23,47-53,112-118,187-350,352-396,415-425</td></tr>
+<tr><td>基类基类</td><td><code>CommonParam : NameValueItem</code>，<code>InniterBusiness</code> 遍历 <code>CommonItems.OfType&lt;IButtonSelecter&gt;</code> 初始化选择器</td><td>DynamicObjectConfigControl/CommonParam.cs:6-25</td></tr>
+<tr><td>IO 行装饰</td><td><code>VmIODecorate : NotifyPropertyChangedBase, IDecorate, IButtonSelecter</code>；<code>Name</code> 改名走 <code>CommonNameCheck</code>、删除走 <code>DeleteCommand</code>（<code>RemoveSelf</code> + 列表移除 + <code>SetIoParams</code>）、<code>IsShowAccumulatedOutput</code> 仅组输出为真</td><td>DynamicObjectConfigControl/VmIODecorate.cs:21,204,251-360</td></tr>
+<tr><td>多选窗口数据</td><td><code>PickDataBase</code>：<code>EnumEntrysA</code> + <code>GetCheckedLeafNode</code>（叶子全选才算，<code>IsFullConfig</code> 递归）+ <code>IsNeedIncludeModuleName</code>；<code>IOPickData.Init</code> 输入取 <code>GetFrontVmIOTree</code>、输出取 <code>GetInsideVmIOTree</code>，类型白名单 7 种</td><td>DynamicObjectConfigControl.UI.Data/PickDataBase.cs:8-95、IOPickData.cs:6-28</td></tr>
+<tr><td>多选窗口</td><td><code>Picker</code>：确认时取 <code>CheckedLeafNodeList</code> + <code>IsNeedIncludeModuleName</code>；未确认关闭且已勾选时弹「是否放弃已勾选信息直接退出？」</td><td>DynamicObjectConfigControl/Picker.xaml.cs:16,20-46</td></tr>
+<tr><td>输入/输出页控件</td><td><code>DynamicIOConfigControl</code>：表头 参数名/类型/订阅关系/累积输出；行模板 <code>InputVar</code>（名称可改、类型只读、<code>FilterSelecter</code>、删除按钮、<code>IsEditState=false</code> 隐藏删除）；底部 <code>ComboBox(InputOutputTypes)</code> + 加号按钮绑定 <code>AddCommand</code>，非编辑态隐藏</td><td>DynamicObjectConfigControl/DynamicIOConfigControl.xaml（149 行）</td></tr>
+<tr><td>模板键</td><td><code>GroupInputParam</code> → <code>DynamicIOConfigControl</code>；<code>GroupDisplayParam</code> → <code>DynamicDisplayObjectConfigControl</code>；<code>GroupRunParam</code> → <code>DynamicRunParamConfigControl</code>；<code>DynamicNameValueItemOfGroup</code> → 内嵌 <code>ParamUserControl</code>（<code>ExternDisplayType=IGroupRunParam.DisplayForGroupType</code>），<code>IsRelationEnable=false</code> 时置灰并画红删除线、提示 <code>Incorrelation</code></td><td>DynamicObjectConfigControl/datatemplate/paramusercontroldatatemplate.xaml:194-236</td></tr>
+</table>
+
+<p><b>本方归口（由解析机制反推，不是自选）</b>：<code>BaseNode.LoadNodeListE</code> 把无点的 XML 名拼成
+<code>defaultNameSpace + "." + 首字母大写名</code>（BaseNode.cs:457-475），<code>defaultNameSpace</code> 取调用方命名空间，
+即 <code>AlgorithmTabRoot</code>（<code>SunEyeVision.XmlParser.ParamTab</code>）。因此
+<b>五个节点类必须位于 <code>SunEyeVision.XmlParser.ParamTab</code> 命名空间</b>，且程序集须在
+<code>myLibs/Librarys.Config</code> 类型表内（现有清单已含 <code>SunEyeVision.XmlParser.dll</code> 与
+<code>SunEyeVision.XmlUi.dll</code>，见 <code>artifacts/Release/SunEyeVision/myLibs/Librarys.Config</code>）。
+因其被节点类继承/直接 new，<code>GroupParam</code>/<code>CommonParam</code>/<code>VmIODecorate</code>/
+<code>PickDataBase</code>/<code>IOPickData</code>/<code>Picker</code> 也放 <code>SunEyeVision.XmlParser</code>
+（<code>XmlUi → XmlParser</code> 单向引用，反向放 XmlUi 会成环）；WPF 控件
+<code>DynamicIOConfigControl</code> 等与模板键放 <code>SunEyeVision.XmlUi</code>，与原厂「控件在界面程序集」一致。
+原厂独立程序集 <code>DynamicObjectConfigControl</code> 本方不新设，物理归口不同、命名空间与原厂一致。</p>
+
+<p><b>已具备、不重复造</b>：<code>NameValueItem</code>（含 <code>DisplayType</code> 虚属性，
+XmlParser/Apps.XmlParser.ParamTab/NameValueItem.cs:315）、<code>ButtonSelecter</code>、<code>Holder</code>、
+<code>EnumEntry</code>、<code>GetFrontSevIOTree</code>/<code>GetInsideSevIOTree</code>（SevModuleExtern.cs）、
+<code>DynamicIOContainer&lt;T&gt;</code>（Add/Remove/命名/上限 32 的现成实现）、
+<code>AlgorithmTabRoot.UpdatDynamicIO</code>（按 <code>CurrentParamName</code> 清 <code>ItemsA</code> 缓存，
+AlgorithmTabRoot.cs:1094-1106）、<code>SevIOCollection.GetAllLeafIO</code>、
+<code>IMVSGroup.ISevGroup.SetIoParams</code>（<code>SetGroupIO</code>，IMVSGroup.cs:199-220）、
+<code>SevModule.Done_IOData</code>（动态 IO 变更后的刷新与 <code>SetIoParams</code>，SevModule.cs:6010-6025）、
+<code>SevModuleExtern.GetParamRoot</code>（AlgorithmTabRoot 装配，SevModuleExtern.cs:29-36）。</p>
+
+<p><b>本方缺口</b>：上述五类节点、<code>GroupParam</code>、<code>CommonParam</code>、<code>VmIODecorate</code>、
+<code>PickDataBase</code>、<code>IOPickData</code>、<code>Picker</code>、<code>IButtonSelecter</code>、
+<code>DynamicIOConfigControl</code> 及模板键 <code>GroupInputParam</code>。另有一处历史偏离需清理：
+<code>SevGroupOutputParam</code>（XmlParser/Apps.XmlParser.ParamTab/SevGroupOutputParam.cs）无任何模块 XML 引用，
+其模板键 <code>SevGroupOutputParam</code>（XmlUi/styles/paramusercontroldatatemplate.xaml:1161）也无消费者；
+原厂输出节点 <code>DisplayType</code> 就是 <code>GroupInputParam</code>，应删除该孤儿类与模板键，按原厂复用输入模板。</p>
+
+<p><b>分批实施与验收（每批构建闭环，页面可操作再进下一批）</b></p>
+<table>
+<tr><th>批次</th><th>内容</th><th>验收</th></tr>
+<tr><td>P1 输入/输出</td><td><code>IButtonSelecter</code>、<code>CommonParam</code>、<code>GroupParam</code>、<code>GroupInputParam</code>、<code>GroupOutputParam</code>、Weak 两变体、<code>VmIODecorate</code>、<code>PickDataBase</code>、<code>IOPickData</code>、<code>Picker</code>、<code>DynamicIOConfigControl</code>、模板键 <code>GroupInputParam</code>；删除孤儿 <code>SevGroupOutputParam</code></td><td>组与流程参数页出现 Input/Output 两页签；下拉选类型 + 加号能加参数、参数名可改、删除生效；保存后 <code>DynamicInputParam/DynamicOutputParam</code> 落盘、重开保持</td></tr>
+<tr><td>P2 运行参数</td><td><code>GroupRunParam</code>、<code>DynamicNameValueItemOfGroup</code>、<code>DynamicNameValueItemOfGroupCategory</code>、<code>GroupRunParamConfigData</code>、<code>GroupRunParamSelectableTypeItem</code>、<code>DynamicRunParamConfigControl</code>、模板键 <code>GroupRunParam</code>/<code>DynamicNameValueItemOfGroup</code></td><td>Run 页签列出子模块参数并按 <code>ParamGroupNamesList/IDsList</code> 分组；配置对话框可改选择项</td></tr>
+<tr><td>P3 显示参数</td><td><code>GroupDisplayParam</code>、<code>DisplayObjectDecorate</code>、<code>DynamicDisplayObjectConfigControl</code>、模板键 <code>GroupDisplayParam</code></td><td>Display 页签可加显示对象、改名称/颜色/线型，改动回写 <code>DynamicDisplayParam</code></td></tr>
+<tr><td>P4 通信参数</td><td><code>GroupCommunicationParam</code>、<code>ProcedureCommDynamicIO/Item/Unit</code>、模板键 <code>ProcedureComm_Container</code>、<code>BrigdgeSetter(GetCategoryProcedureCommOperation)</code> 接线</td><td>Communication 页签按原厂加载通信项；<code>BindableObject</code> 桥接能解析到对象</td></tr>
+<tr><td>P5 验证</td><td>参数页探针 + 桌面实测（组与流程各一遍）</td><td>五页签齐全、输入输出加删改、保存重开幂等；日志无「声明节点类型未登记」</td></tr>
+</table>
+
+<p><b>本轮状态</b>：已落 <code>IButtonSelecter</code>、<code>CommonParam</code>（XmlParser 构建 0 警告 0 错误）。
+P2–P4 未开始。P1 逐行读原件后发现依赖比初版清单更宽，按实际依赖重拆：</p>
+<table>
+<tr><th>子批</th><th>内容</th><th>新增依赖（原件证据）</th></tr>
+<tr><td>P1a 模型与控件</td><td><code>DynamicObjectManager</code>（<code>OutputDisplayDic</code>/<code>AddDisplayObject</code>/<code>RemoveDisplayObject</code>/<code>SetObjectMapByIO</code>，253 行）、<code>GroupParam</code>、五个节点类与 Weak 变体、<code>VmIODecorate</code>、<code>DynamicIOConfigControl</code>、模板键 <code>GroupInputParam</code></td><td><code>VmIODecorate.cs:105-133</code> 的 <code>IsShowDisplayCheckBox</code>/<code>IsDisplayForImage</code> 直接调 <code>DynamicObjectManager</code>（原厂在 <code>DynamicObjectConfigControl.Common</code>）；<code>:146-150</code> 的 <code>FilterSelecter</code> 走 <code>SevIO.GetButtonSelecter</code>（本方已在 <code>SevModuleExtern.cs</code> 具备）</td></tr>
+<tr><td>P1b 选择窗口</td><td><code>PickDataBase</code>、<code>IOPickData</code>、<code>Picker</code>（XAML 50 行 + 确认/放弃提示）、<code>ShowChildWin</code>（<code>VmIODecorate.cs:362-367</code> 的 <code>DisplayChildrenCommand</code>）</td><td><code>IOPickData.cs:20-28</code> 输入取 <code>GetFrontVmIOTree</code>、输出取 <code>GetInsideVmIOTree</code>；<code>PickDataBase.cs:8-95</code> 依赖 <code>Holder</code> 的 <code>HolderTarget</code>/<code>EnumEntrysA</code>/<code>OutputEnabled</code></td></tr>
+</table>
+<p>两子批都完成后 P1 才算闭环（Input/Output 页签既能显示也能增删改）；
+只做 P1a 时「多选」下拉项会因缺 <code>Picker</code> 不可用，届时按原厂保留该项并让窗口缺失显式报错，
+不做静默降级。</p>
+
+
 <div class="note">
 <p><b>验证（临时控制台，只跑编解码）</b>：</p>
 <ul>

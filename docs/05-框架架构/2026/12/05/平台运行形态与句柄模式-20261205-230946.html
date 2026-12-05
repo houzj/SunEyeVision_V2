@@ -738,6 +738,50 @@ Win10+ 用 <code>offset - ΔIdle*100/total</code>，<code>offset</code> 按空�
 <p>因此后续不再逐条补业务命令码，先把“对象同步通道”的取证与设计做完，再一次性接通方案打开/保存/执行。</p>
 </div>
 
+<h2>模式 2 业务闸门与对象同步命令集（2026-12-06）</h2>
+<div class="note">
+<p><b>业务闸门</b>：对象同步通道落地前，业务动作（执行一次 1003、关闭方案 1084、查询 1054/1039）一律留在持有方案的一侧，
+由 <code>SevPlatformHost.RemoteBusinessOperationsEnabled = false</code> 统一控制，并在首次走本地时记一次说明。
+此前“投到服务端执行空方案却回 OK”的假成功已消除；命令码处理分支保留，对象同步落地后打开开关即可。</p>
+</div>
+<table>
+<tr><th>命令</th><th>方法</th><th>报文</th><th>证据</th></tr>
+<tr><td>1004</td><td><code>SM_CloseOneModule</code></td><td><code>"%d-%s-%d"</code></td><td><code>05793_180663f90:27</code></td></tr>
+<tr><td>1005</td><td><code>SM_ConnectOneModule</code></td><td><code>"%d-%s-%u-%s-%u"</code></td><td><code>05796_180664890:20</code></td></tr>
+<tr><td>1006</td><td><code>SM_DisConnectOneModule</code></td><td><code>"%d-%s-%u-%s-%u"</code></td><td><code>05797_180664a80:20</code></td></tr>
+<tr><td>1018</td><td><code>SM_SetModuDisplayName</code></td><td><code>"%d-%u-%s"</code></td><td><code>05833_180671900:28</code></td></tr>
+<tr><td>1019</td><td><code>SM_AddOneModuleWithProcId</code></td><td><code>"%d-%s-%u"</code></td><td><code>05824_18066fe80:28</code></td></tr>
+<tr><td>1020</td><td><code>SM_AddOneModule</code></td><td><code>"%d-%u\t%u\t%s\t%s\t%u"</code>
+（命令码、父节点类型、父节点 ID、模块 DLL 名、显示名、等待毫秒）</td>
+<td><code>05792_180663ab0:83</code>；调用点 <code>0x180663bf7</code> 的 <code>r9d=0x3fc</code>(=1020)、
+<code>[rsp+0x20]=[rbx]</code>(nParentNodeType)、<code>[rsp+0x28]=[rbx+4]</code>(nParentNodeID)、
+<code>[rsp+0x30]=rbx+8</code>(strModuleDllName)、<code>[rsp+0x38]=rbx+0x48</code>(strDisplayName)、
+<code>[rsp+0x40]=[rbx+0x148]</code>(nWaitTime)，与 <code>IMVS_SYNC_ADD_ONE_MODULE_INFO</code> 偏移完全一致</td></tr>
+<tr><td>1026</td><td><code>SM_DeleteOneProcess</code></td><td><code>"%d-%u-%d"</code></td><td><code>05831_180671500:28</code></td></tr>
+<tr><td>1027</td><td><code>SM_SetProcName</code></td><td><code>"%d-%u-%s"</code></td><td><code>05832_180671690:59</code></td></tr>
+<tr><td>1031 / 1032 / 1033</td><td><code>SM_ContinousRunStart_V30</code> / <code>SM_StopExecute_V30</code> /
+<code>SM_SetContinousRunInterval_V30</code></td><td><code>"%d-%u"</code> / <code>"%d-%u-%u"</code> / <code>"%d-%u-%u"</code></td>
+<td><code>05826_180670230:28</code> / <code>05827_1806703b0:28</code> / <code>05828_180670550:28</code></td></tr>
+<tr><td>1034</td><td><code>SM_ShieldProcess</code></td><td><code>"%d-%u-%u"</code></td><td><code>05839_180673290:27</code></td></tr>
+<tr><td>1055</td><td><code>SM_SetProcRunParam</code> / <code>SM_SetProcedureWaitTime</code></td>
+<td><code>"%d-%u-%d-%u"</code> / <code>"%d-%u-%u-%u"</code></td>
+<td><code>05847_180676390:28</code> / <code>05979_1806abe60:28</code>（同码两形态）</td></tr>
+<tr><td>1008 / 1009 / 1010</td><td><code>SM_StopExecute</code> / <code>SM_SetContinousRunInterval</code> / <code>SM_SetMaxModuleNum</code></td>
+<td><code>"%d-%u"</code> ×3</td><td><code>05801_180665210:18</code> / <code>05802_180665350:19</code> / <code>05850_180677020:18</code></td></tr>
+<tr><td>1011 / 1012</td><td><code>SM_SubscribeResultEx</code> / <code>SM_UnSubscribeResultEx</code></td>
+<td><code>"%d-%u . %s . %u . %s . %u . %u . %s . %u"</code></td><td><code>05803_180665490:29</code> / <code>05804_1806659a0:29</code></td></tr>
+<tr><td>1107</td><td><code>SM_SetAutoSaveSolState</code></td><td><code>"%d-%u"</code></td><td><code>05967_1806a8cd0:18</code></td></tr>
+</table>
+<div class="note">
+<p><b>提取方法修正</b>：此前按“局部变量常量 + <code>_snprintf_s</code>”只能拿到 38 条，漏掉这类写法——
+命令码被直接装进 <code>r9d</code> 作为变参（如 <code>sprintf_s(buf,0xc800,"%d-%s-%u-%s-%u",<b>0x3ed</b>,…)</code>），
+或在 <code>FUN_1806ef020</code>（<code>_vsnprintf_s</code> 包装）调用点前用 <code>41 B9 imm32</code> 装载。
+按这两种形态重扫后，命令表从 47 行 / 38 码扩到 <b>68 行 / 57 码</b>，对象同步的增删/连接/订阅命令已全部定位
+（<code>docs/07-工具逆向/native/platform-command-map.tsv</code>）。</p>
+<p><b>下一步</b>：按 1020 这条已完整解出的命令做第一个远端对象写操作模板——客户端把 <code>IMVS_AddOneModule</code>
+投成 <code>1020</code>，服务端建模块后回填 <code>nNodeID</code>；跑通后再按同一形态铺 1004/1005/1006/1018/1019/1026/1027。</p>
+</div>
+
 <h2>后续任务</h2>
 <table>
 <tr><th>编号</th><th>内容</th><th>依赖</th></tr>

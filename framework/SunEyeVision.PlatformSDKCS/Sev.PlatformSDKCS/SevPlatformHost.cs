@@ -91,6 +91,19 @@ internal static class SevPlatformHost
 	private static SevPlatformResourceMonitor _resourceMonitor;
 
 	/// <summary>
+	/// 远端业务命令开关。
+	///
+	/// 原厂客户端没有独立对象图：模块、连线、参数、订阅都落在服务端，客户端只是代理。
+	/// 本产品客户端目前仍在本地建方案、改参数，服务端只有一份空方案；因此<b>对象同步通道落地前</b>，
+	/// 业务动作必须留在持有方案的一侧——否则就是“服务端执行空方案却回 OK”的假成功
+	/// （取证与后续计划见 C9 与 <c>docs/05-框架架构/2026/12/05/平台运行形态与句柄模式-20261205-230946.html</c>）。
+	/// </summary>
+	private static readonly bool RemoteBusinessOperationsEnabled = false;
+
+	/// <summary>已提示过“远端业务动作仍走本地”，避免连续执行时刷屏。</summary>
+	private static int _remoteBusinessDeferredLogged;
+
+	/// <summary>
 	/// 服务端登记的客户端会话：键为客户端地址（原厂以地址识别会话，
 	/// <c>02140_18061bb30</c> 的 <c>Client [%s] heartbeat info is exist, need clear resource</c>）。
 	/// </summary>
@@ -2348,11 +2361,17 @@ internal static class SevPlatformHost
 	/// <summary>
 	/// 关闭方案（原厂 <c>IMVS_CloseSolution</c> → 命令 1084，报文 <c>"%d-%u"</c> =
 	/// (1084, 客户端类型)，<c>05815_1806698f0:34-35</c>；入口只有一个句柄参数。
-	/// 模式 2 投给服务端执行，模式 0/1 直接清引擎侧方案。
+	/// 对象同步通道未接入前，业务动作留在持有方案的一侧（同 <see cref="RemoteBusinessOperationsEnabled"/>），
+	/// 因此这里清的是本进程引擎的方案。
 	/// </summary>
 	internal static int CloseSolution(IntPtr handle)
 	{
-		if (_client != null)
+		SevPlatformClient remote;
+		lock (SyncRoot)
+		{
+			remote = _client;
+		}
+		if (RemoteBusinessOperationsEnabled && remote != null)
 		{
 			// 远端路径先按句柄找对象，找不到回 0xE0000006（05337_180646f40 的入口校验）。
 			if (handle == IntPtr.Zero || handle != _handle)
@@ -2361,7 +2380,7 @@ internal static class SevPlatformHost
 			}
 			try
 			{
-				if (!_client.CloseSolution(out int code))
+				if (!remote.CloseSolution(out int code))
 				{
 					return code != 0 ? code : Retryable;
 				}
@@ -2373,6 +2392,10 @@ internal static class SevPlatformHost
 				return Retryable;
 			}
 		}
+		if (remote != null)
+		{
+			LogRemoteBusinessDeferredOnce();
+		}
 		ISevPlatformHostBackend backend = SevPlatformHostBackend.Engine;
 		if (!backend.TryCloseSolution())
 		{
@@ -2380,6 +2403,18 @@ internal static class SevPlatformHost
 		}
 		ClearProcessWorkStatuses();
 		return Ok;
+	}
+
+	/// <summary>
+	/// 模式 2 已连上服务端、但对象同步通道未接入时，业务动作仍走本地。
+	/// 记一次说明，避免连续执行时刷屏（同 <see cref="RemoteBusinessOperationsEnabled"/> 的依据）。
+	/// </summary>
+	private static void LogRemoteBusinessDeferredOnce()
+	{
+		if (Interlocked.Exchange(ref _remoteBusinessDeferredLogged, 1) == 0)
+		{
+			LogHelper.Info("已连接平台服务端，但对象同步通道尚未接入：业务动作按原厂语义应在持有方案的一侧执行，本次走本地。");
+		}
 	}
 
 	/// <summary>方案关闭后清空按流程的工作状态表（流程对象已随方案丢弃，不留旧值）。</summary>
@@ -3004,7 +3039,7 @@ internal static class SevPlatformHost
 		{
 			remote = _client;
 		}
-		if (remote != null)
+		if (RemoteBusinessOperationsEnabled && remote != null)
 		{
 			// 模式 2：引擎在服务端进程内，执行必须投到对端。
 			// 原厂 SM_ExecuteOnce 就是发 "1003"（无字段）由服务端执行全部流程。
@@ -3014,6 +3049,10 @@ internal static class SevPlatformHost
 				return remoteCode;
 			}
 			return body != null && body.StartsWith("OK", StringComparison.Ordinal) ? Ok : Fail(ParamNotExist);
+		}
+		if (remote != null)
+		{
+			LogRemoteBusinessDeferredOnce();
 		}
 		ISevPlatformHostBackend backend = SevPlatformHostBackend.Engine;
 		uint[] ids = backend.GetProcedureIds();
@@ -3072,7 +3111,7 @@ internal static class SevPlatformHost
 		{
 			remote = _client;
 		}
-		if (remote != null)
+		if (RemoteBusinessOperationsEnabled && remote != null)
 		{
 			string body = remote.Request(
 				SevPlatformClient.CommandGetProcessWorkStatus,
@@ -3089,6 +3128,10 @@ internal static class SevPlatformHost
 			return int.TryParse(replyFields[1], NumberStyles.Integer, CultureInfo.InvariantCulture, out workStatus)
 				? Ok
 				: unchecked((int)0xE0000109);
+		}
+		if (remote != null)
+		{
+			LogRemoteBusinessDeferredOnce();
 		}
 		lock (ProcessWorkStatuses)
 		{
@@ -3116,7 +3159,7 @@ internal static class SevPlatformHost
 		{
 			remote = _client;
 		}
-		if (remote != null)
+		if (RemoteBusinessOperationsEnabled && remote != null)
 		{
 			string body = remote.Request(
 				SevPlatformClient.CommandGetModuleState,
@@ -3135,6 +3178,10 @@ internal static class SevPlatformHost
 				: unchecked((int)0xE0000109);
 		}
 		ISevPlatformHostBackend backend = SevPlatformHostBackend.Engine;
+		if (remote != null)
+		{
+			LogRemoteBusinessDeferredOnce();
+		}
 		callBackFlag = backend.IsReportModuleResultEnabled(moduleId) ? 1 : 0;
 		return Ok;
 	}
@@ -3142,7 +3189,8 @@ internal static class SevPlatformHost
 	/// <summary>连续运行循环：固定周期（起点到起点）执行一轮并上报空闲状态。</summary>
 	private static void ContinuousLoop(uint processId, ContinuousRunTask run)
 	{
-		CancellationToken token = run.Cancellation.Token;		while (!token.IsCancellationRequested)
+		CancellationToken token = run.Cancellation.Token;
+		while (!token.IsCancellationRequested)
 		{
 			Stopwatch watch = Stopwatch.StartNew();
 			// 与单次投递共用执行闸与状态上报（原厂连续执行同样由方案线程串行消费）。

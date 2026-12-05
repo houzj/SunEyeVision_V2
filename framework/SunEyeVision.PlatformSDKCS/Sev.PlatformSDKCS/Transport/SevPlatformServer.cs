@@ -112,8 +112,9 @@ internal sealed class SevPlatformServer : IDisposable
 					}
 					if (!SevPlatformFrameCodec.TryParse(request, out uint command, out string payload))
 					{
-						// 原厂对无法解析的报文返回 0xE0000109（ParsePubBuf 协议错）。
-						await WriteAsync(stream, SevPlatformFrameCodec.Compose(0u, "E0000109")).ConfigureAwait(false);
+						// 原厂对无法解析的报文返回 0xE0000109（ParsePubBuf 协议错），
+						// 应答文本按原厂 "Err*%d" 形态。
+						await WriteAsync(stream, SevPlatformFrameCodec.ComposeError(unchecked((int)0xE0000109))).ConfigureAwait(false);
 						continue;
 					}
 					string response = handler(command, payload);

@@ -108,4 +108,36 @@ internal static class SevPlatformFrameCodec
 	{
 		return payload == null ? command.ToString() : $"{command}-{payload}";
 	}
+
+	/// <summary>
+	/// 按分隔符拆字段。原厂不同命令用不同分隔符：
+	/// 命令码与推送字段用 <c>'-'</c>（<c>strtok_s(buf,"-")</c>），
+	/// 错误应答用 <c>'*'</c>（<c>_snprintf(param_3, n, "Err*%d", 0xe0000109)</c>，
+	/// 见 <c>PlatformManager/02140_18061bb30</c> 的 <c>UNK_1807d7c04</c>）。
+	/// </summary>
+	internal static string[] SplitFields(string text, char separator)
+	{
+		if (string.IsNullOrEmpty(text))
+		{
+			return Array.Empty<string>();
+		}
+		return text.Split(separator);
+	}
+
+	/// <summary>原厂错误应答文本：<c>"Err*&lt;错误码&gt;"</c>（<c>_snprintf(...,"Err*%d",code)</c>）。</summary>
+	internal static string ComposeError(int code)
+	{
+		return $"Err*{code}";
+	}
+
+	/// <summary>解析错误应答；成功返回 true 并给出错误码。</summary>
+	internal static bool TryParseError(string text, out int code)
+	{
+		code = 0;
+		if (string.IsNullOrEmpty(text) || !text.StartsWith("Err*", StringComparison.Ordinal))
+		{
+			return false;
+		}
+		return int.TryParse(text.Substring(4), out code);
+	}
 }

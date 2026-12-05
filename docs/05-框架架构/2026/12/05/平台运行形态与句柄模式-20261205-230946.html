@@ -148,6 +148,34 @@ code{background:#f4f4f4;padding:1px 4px;border-radius:3px;font-size:13px}
 <p>据此 C4 的范围定为：按原厂报文形态实现本方服务端与客户端，宏号按原厂段位分配，
 推送宏严格照上面的服务端→客户端表；不再追求与原厂 DLL 的字节级互连。</p>
 
+<h2>请求报文与首个命令的载荷（2026-12-05 补充）</h2>
+<p>客户端 → 服务端同样是文本，<b><code>'-'</code> 是字段分隔符</b>，不是「头/体」分隔：</p>
+<pre>报文 = "&lt;命令码&gt;-&lt;字段1&gt;-&lt;字段2&gt;..."
+命令码 = 第一段 atoi
+证据：02119_180602df0 的 FUN_18058ce70(param_2, param_3, "-", ...) → atoi(第一段)
+      param_3 &lt; 0x200000（2MB）走文本路径；否则走 FUN_180602d20（大块/共享内存路径）
+错误应答 = "Err*&lt;错误码&gt;"
+证据：02140_18061bb30 的 _snprintf(param_3, n, "Err*%d", 0xe0000109)，
+      格式串 UNK_1807d7c04 = "Err*%d"（已解出），即字段分隔符换成 '*'</pre>
+<p><b>命令 1001 = 客户端注册</b>（<code>PlatformManager/02140_18061bb30</code>，
+日志 <code>ControlRegisterCommandDealer</code>）：</p>
+<table>
+<tr><th>载荷项</th><th>偏移（vector&lt;string&gt;，元素 32 字节）</th><th>语义（据解析代码）</th></tr>
+<tr><td>size 校验</td><td>—</td><td>少于 2 项回 <code>Err*%d</code> 且码为 <code>0xE0000109</code></td></tr>
+<tr><td>第 1 项</td><td><code>+0x00</code></td><td>客户端地址（字符串，写入 0x3f 缓冲）</td></tr>
+<tr><td>第 2 项</td><td><code>+0x40</code></td><td><code>atoi</code> 取值（类型/端口）</td></tr>
+<tr><td>第 3 项</td><td><code>+0x60</code></td><td>字符串（写入 0x7f 缓冲）</td></tr>
+<tr><td>第 4 项</td><td><code>+0x80</code></td><td><code>atoi</code> 取值</td></tr>
+</table>
+<p>注册处理还会做「重复注册则清理旧资源」「登记 proxy 发布地址」两件事
+（日志 <code>Client [%s] heartbeat info is exist, need clear resource</code>、
+<code>proxy PubAddress[%s]</code>），会话身份以地址为键。</p>
+<div class="note">
+<p>C4 的实现据此校正了两点：字段用 <code>'*'</code> 还是 <code>'-'</code> 按命令区分（错误应答用 <code>*</code>）；
+无法解析的报文回 <code>Err*&lt;0xE0000109&gt;</code> 而不是十六进制文本。
+命令码 → 引擎动作的映射（1000 / 1001 / …）从 1001 注册开始逐个接，属 C5。</p>
+</div>
+
 <h2>后续任务</h2>
 <table>
 <tr><th>编号</th><th>内容</th><th>依赖</th></tr>

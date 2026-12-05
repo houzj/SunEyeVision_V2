@@ -147,11 +147,11 @@ internal static class SevPlatformHost
 		return Ok;
 	}
 
-	/// <summary>服务端监听收到的命令：C5 之前没有宏号到引擎入口的映射，统一返回「不支持」。</summary>
+	/// <summary>服务端监听收到的命令：C5 之前没有命令码到引擎入口的映射，统一返回「不支持」。</summary>
 	private static string HandleServerCommand(uint command, string payload)
 	{
-		// 原厂应答与请求同宏号、载荷为结果文本；错误码用十六进制文本，便于客户端统一解析。
-		return unchecked((uint)ImvsSdkDefine.IMVS_EC_NOT_SUPPORT).ToString("X8");
+		// 原厂错误应答是 "Err*<错误码>"（PlatformManager/02140_18061bb30 的 "Err*%d"）。
+		return SevPlatformFrameCodec.ComposeError(ImvsSdkDefine.IMVS_EC_NOT_SUPPORT);
 	}
 
 	/// <summary>

@@ -4,7 +4,7 @@ using System.Threading;
 using SunEyeVision.Log;
 using SunEyeVision.PlatformSDKCS;
 
-namespace SunEyeVision.Core;
+namespace SunEyeVision.ModuleFrame;
 
 /// <summary>
 /// 结果分发器（服务端等价物）。

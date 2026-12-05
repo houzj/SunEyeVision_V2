@@ -6,6 +6,7 @@ using SunEyeVision.Controls.Interface;
 using SunEyeVision.Log;
 using SunEyeVision.PlatformSDKCS;
 using SunEyeVision.Utility;
+using SunEyeVision.ModuleFrame;
 
 namespace SunEyeVision.Core;
 

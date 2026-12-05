@@ -24,6 +24,7 @@ using SunEyeVision.PlatformSDKCS;
 using SunEyeVision.Utility;
 using SunEyeVision.Utility.SingleInstance;
 using SunEyeVision.Controls.Interface;
+using SunEyeVision.ModuleFrame;
 
 namespace SunEyeVision.Core;
 

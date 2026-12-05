@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 
-namespace SunEyeVision.Core;
+namespace SunEyeVision.ModuleFrame;
 
 /// <summary>
 /// 模块结果上报开关（原厂 <c>CModuleRstDispatcher</c> 侧的推送闸门）。

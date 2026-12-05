@@ -12,6 +12,7 @@ using SunEyeVision.Util.FileUtils;
 using SunEyeVision.ExternalCall.Common;
 using SunEyeVision.PlatformSDKCS;
 using SunEyeVision.Controls.Interface;
+using SunEyeVision.ModuleFrame;
 
 namespace SunEyeVision.Core;
 

@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using SunEyeVision.PlatformSDKCS;
 
-namespace SunEyeVision.Core;
+namespace SunEyeVision.ModuleFrame;
 
 /// <summary>
 /// 模块结果缓存（服务端等价物）。

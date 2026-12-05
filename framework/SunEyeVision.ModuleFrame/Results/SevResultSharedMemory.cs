@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Runtime.InteropServices;
 using SunEyeVision.PlatformSDKCS;
 
-namespace SunEyeVision.Core;
+namespace SunEyeVision.ModuleFrame;
 
 /// <summary>
 /// 结果大对象（图像）的命名共享内存写方。

@@ -782,6 +782,36 @@ Win10+ 用 <code>offset - ΔIdle*100/total</code>，<code>offset</code> 按空�
 投成 <code>1020</code>，服务端建模块后回填 <code>nNodeID</code>；跑通后再按同一形态铺 1004/1005/1006/1018/1019/1026/1027。</p>
 </div>
 
+<h2>模式 2 对象模型拆分设计（2026-12-06，只出设计未改代码）</h2>
+<table>
+<tr><th>候选</th><th>做法</th><th>判断</th></tr>
+<tr><td>A. 客户端代理（原厂形态）</td><td>客户端不再本地持有引擎方案；<code>IMVS_*</code> 写操作全部投成命令，
+读操作与对象状态由服务端推送（已接 2002/2007/2017/2011/2003）填充本地代理缓存</td>
+<td><b>选 A</b>。原厂客户端本来就是代理（<code>CSevObjectBase</code> + <code>ModuleManager</code> 已随托管源码迁入），
+差异最小，且不需要新语义</td></tr>
+<tr><td>B. 双引擎同步</td><td>两端各持一份对象图，另做双向同步</td><td>否。原厂没有这层，等于自造一致性协议，
+冲突/回滚/延迟都要自己定义</td></tr>
+<tr><td>C. 只做单进程</td><td>删掉模式 1/2</td><td>否。与“和原厂一致”冲突；且传输层已落地，删了要重来</td></tr>
+</table>
+<div class="note">
+<p><b>拆分点</b>：<code>SevCorePlatformBackend.Engine</code> 现在同时承担“权威对象图 + 执行 + 结果”，
+模式 2 下要把权威侧留在服务端进程，客户端只保留代理缓存（模块信息、连接表、订阅表、流程信息）。
+接口不动（<code>ISevPlatformHostBackend</code>），新增一个远端实现：
+每个方法按已取到的命令码投递，应答回填出参；读方法优先读推送缓存，必要时发查询命令。</p>
+<p><b>首批配对（命令 → 推送）</b>：<code>1020/1019</code> 建模块 → 服务端建完广播 <code>2002</code>；
+<code>1004/1026</code> 删模块/删流程 → 广播 <code>2002</code>/<code>2017</code>；
+<code>1005/1006</code> 连接/断开 → 需确认服务端是否有对应推送（<code>0x7f?/连接表</code> 段尚未解码）；
+<code>1011/1012</code> 订阅/退订 → 结果走 <code>2002</code> 系列；
+<code>1027/1018</code> 改名 → <code>2002</code> 回带新名字。</p>
+<p><b>先做的第一条</b>：<code>1020</code>。客户端 <code>IMVS_AddOneModule</code> 改走命令，服务端建模块后按
+<code>SM_AddOneModule</code> 的应答解析（<code>05792_180663ab0:100-180</code>：应答按
+<code>DAT_180ac531c</code> 拆分、首段须为 <code>OK</code>、至少 5 段，逐段回填 <code>IMVS_MODULE_INFO</code>）回填；
+跑通后再按同上形态铺其余命令。</p>
+<p><b>风险（须评估后再动）</b>：这条链触及工作流执行、方案持久化与撤销历史，
+按 AGENTS.md「修改工作流执行前先评估跨模块影响」执行；开关 <code>RemoteBusinessOperationsEnabled</code>
+在第一条命令端到端验证通过前保持 <code>false</code>。</p>
+</div>
+
 <h2>后续任务</h2>
 <table>
 <tr><th>编号</th><th>内容</th><th>依赖</th></tr>

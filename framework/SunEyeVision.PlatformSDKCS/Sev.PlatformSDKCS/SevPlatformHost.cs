@@ -1563,14 +1563,14 @@ internal static class SevPlatformHost
 	internal static int SaveSolution(string path, string password)
 	{
 		ISevPlatformHostBackend backend = SevPlatformHostBackend.Engine;
-		return backend.TrySaveSolution(path, password) ? Ok : ParamNotExist;
+		return backend.TrySaveSolution(path, password) ? Ok : Fail(ParamNotExist);
 	}
 
 	/// <summary>加载方案（原厂 IMVS_LoadSolution）。</summary>
 	internal static int LoadSolution(string path, string password)
 	{
 		ISevPlatformHostBackend backend = SevPlatformHostBackend.Engine;
-		return backend.TryLoadSolution(path, password) ? Ok : ParamNotExist;
+		return backend.TryLoadSolution(path, password) ? Ok : Fail(ParamNotExist);
 	}
 
 	/// <summary>读自动保存方案状态（原厂 IMVS_GetAutoSaveSolState）。</summary>
@@ -1855,7 +1855,7 @@ internal static class SevPlatformHost
 		{
 			if (!backend.TryExecuteProcedure(processId, out isNormal, out executeCount))
 			{
-				return ParamNotExist;
+				return Fail(ParamNotExist);
 			}
 			return Ok;
 		}
@@ -1864,7 +1864,7 @@ internal static class SevPlatformHost
 			// 执行期异常按「流程 NG」上报，不让异常逃逸到调用栈——否则等待方永远收不到完成状态。
 			isNormal = false;
 			LogHelper.Error($"流程执行异常:流程={processId} {ex.Message}\r\n{ex.StackTrace}");
-			return Retryable;
+			return Fail(Retryable);
 		}
 		finally
 		{
@@ -1883,7 +1883,7 @@ internal static class SevPlatformHost
 		ISevPlatformHostBackend backend = SevPlatformHostBackend.Engine;
 		if (!backend.TryExecuteModule(moduleId))
 		{
-			return ParamNotExist;
+			return Fail(ParamNotExist);
 		}
 		return Ok;
 	}
@@ -1948,6 +1948,39 @@ internal static class SevPlatformHost
 	internal static uint DefaultContinuousIntervalMs { get; private set; } = 100;
 
 	/// <summary>
+	/// 最近一次主链失败的错误码（原厂 <c>IMVS_GetLastError</c> 的数据来源）。
+	/// 记录范围限定在执行/方案/导入导出/结果查询四条主链：这些链的失败返回统一经 <see cref="Fail"/>。
+	/// 其余入口的错误由各自的返回码表达，不写入这里（避免把一次无关失败当成全局状态）。
+	/// </summary>
+	internal static int LastErrorCode { get; private set; }
+
+	/// <summary>记录主链错误并原样返回错误码（调用方照常判断返回值）。</summary>
+	internal static int Fail(int errorCode)
+	{
+		if (errorCode != Ok)
+		{
+			LastErrorCode = errorCode;
+		}
+		return errorCode;
+	}
+
+	/// <summary>清空最近错误（原厂在成功调用后不再返回上一次错误）。</summary>
+	internal static void ClearLastError()
+	{
+		LastErrorCode = Ok;
+	}
+
+	/// <summary>最近错误的文案；没有错误时返回空串。</summary>
+	internal static string GetLastErrorText()
+	{
+		if (LastErrorCode == Ok)
+		{
+			return string.Empty;
+		}
+		return SunEyeVision.ErrorCode.ErrorCodeInfo.GetErrorInfo(LastErrorCode) ?? string.Empty;
+	}
+
+	/// <summary>
 	/// 设置连续运行默认间隔（原厂 IMVS_SetContinousRunInterval 的无流程 ID 版本）。
 	/// 原厂该入口设置的是服务端全局默认值，新启动的连续运行按它取间隔；
 	/// 传 0 恢复默认（原厂对 0 不设死值，等同「用默认」）。
@@ -1975,7 +2008,7 @@ internal static class SevPlatformHost
 	{
 		if (SevPlatformHostBackend.Engine == null)
 		{
-			return Retryable;
+			return Fail(Retryable);
 		}		lock (ContinuousRuns)
 		{
 			uint interval = intervalMs;
@@ -2014,7 +2047,7 @@ internal static class SevPlatformHost
 		uint[] ids = backend.GetProcedureIds();
 		if (ids == null)
 		{
-			return ParamNotExist;
+			return Fail(ParamNotExist);
 		}
 		foreach (uint id in ids)
 		{
@@ -2034,7 +2067,7 @@ internal static class SevPlatformHost
 		uint[] ids = backend.GetProcedureIds();
 		if (ids == null)
 		{
-			return ParamNotExist;
+			return Fail(ParamNotExist);
 		}
 		int last = Ok;
 		foreach (uint id in ids)

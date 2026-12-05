@@ -118,6 +118,27 @@ public interface ISevPlatformHostBackend
 	bool SetModuleInputPixels(uint moduleId, string name, byte[] pixels);
 
 	/// <summary>
+	/// 用完整图像数据替换模块的第一个图像输入端口（原厂 <c>IMVS_PF_SetImageData</c> 的二进制分支）。
+	/// 与 <see cref="SetModuleInputPixels"/> 的区别：这里带宽高与像素格式，可以换一张尺寸不同的图。
+	/// <paramref name="protocolCode"/> 是端口协议码（17301505=Mono8、35127316=RGB），不是 PF 结构的 1/2。
+	/// </summary>
+	bool SetModuleInputImage(uint moduleId, int width, int height, uint protocolCode, byte[] pixels);
+
+	/// <summary>
+	/// 按图像文件替换模块的第一个图像输入端口（原厂 <c>IMVS_PF_SetImageData</c> 的路径分支）。
+	/// </summary>
+	bool SetModuleInputImageFromFile(uint moduleId, string path);
+
+	/// <summary>
+	/// 按全名取模块 ID（原厂 <c>IMVS_PF_GetModuleIDByFullName</c>）。
+	/// 全名口径为「流程显示名.模块显示名」（独立组取组名.模块名）。
+	/// </summary>
+	bool TryGetModuleIdByFullName(string fullName, bool independentGroup, out uint moduleId);
+
+	/// <summary>文件后缀校验开关（原厂 <c>IMVS_PF_SetFileSuffixVerify</c>）；开关随平台状态保留。</summary>
+	bool TrySetFileSuffixVerify(bool enable, out bool current);
+
+	/// <summary>
 	/// 取流程的直属模块 ID 列表（原厂 <c>IMVS_GetFirstLayerModuleConnect</c> /
 	/// <c>IMVS_GetFirstLayerModuleSubscribe</c> 的输入范围）。返回 null 表示没有该流程。
 	/// </summary>

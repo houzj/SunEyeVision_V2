@@ -13,12 +13,12 @@ code{background:#f3f4f6;padding:1px 4px;border-radius:3px;font-size:12px}
 .box{background:#f9fafb;border-left:4px solid #2563eb;padding:10px 14px;margin:12px 0}
 </style></head><body>
 <h1>平台能力迁移对照总表</h1>
-<p>生成时间：2026-12-05 20:27:55　口径：与 VisionMaster 4.4.0 原厂实现逐项对照；原厂证据标注到「伪代码文件:行号」或「托管反编译文件:行号」。</p>
-<div class="box"><p><b>一句话结论</b>：不是漏了几个接口，而是<b>平台引擎层（ModuleFrame / PlatformManager）整体没有逐函数迁移</b>，本方用等价重写承担功能；SDK 契约层 227 个入口里 <b>179 个有实现、25 个静默空实现、23 个显式未实现</b>，空实现会返回"成功"但不回填数据，是最危险的一类。</p><p>规模对比：原生证据 57987 个函数（含通信层）；本方引擎侧 C# 约 7.1 万行（Core 32819 行/125 文件、PlatformSDKCS 37952 行/171 文件、ModuleFrame 736 行/5 文件）。逐函数迁移的只有结果子系统 23 个方法。</p></div>
+<p>生成时间：2026-12-05 20:36:29　口径：与 VisionMaster 4.4.0 原厂实现逐项对照；原厂证据标注到「伪代码文件:行号」或「托管反编译文件:行号」。</p>
+<div class="box"><p><b>一句话结论</b>：不是漏了几个接口，而是<b>平台引擎层（ModuleFrame / PlatformManager）整体没有逐函数迁移</b>，本方用等价重写承担功能；SDK 契约层 227 个入口里 <b>190 个有实现、18 个静默空实现、19 个显式未实现</b>，空实现会返回"成功"但不回填数据，是最危险的一类。</p><p>规模对比：原生证据 57987 个函数（含通信层）；本方引擎侧 C# 约 7.1 万行（Core 32819 行/125 文件、PlatformSDKCS 37952 行/171 文件、ModuleFrame 736 行/5 文件）。逐函数迁移的只有结果子系统 23 个方法。</p></div>
 <h2>一、原生 DLL 级对照</h2><table><tr><th>DLL</th><th>原厂函数数</th><th>本方承载</th><th>迁移方式</th><th>状态</th></tr>
 <tr><td><code>ModuleFrame.dll</code></td><td>11033</td><td>ModuleFrame（5 文件/736 行）+ Core 等价实现</td><td>仅 CModuleRstCache 11 方法 + CModuleRstDispatcher 12 方法按函数体迁移；模块基类、参数写入、保存/加载（01112/01108）、执行与状态、共享内存协议均为等价重写</td><td class="bad">严重不足</td></tr>
 <tr><td><code>PlatformManager.dll</code></td><td>6222</td><td>SevCorePlatformBackend（2165 行）+ 各 Manager</td><td>0 个函数体迁移；命令分发（02119 的 162 个 case）在本方以直接方法调用等价实现，未逐命令对照</td><td class="bad">严重不足</td></tr>
-<tr><td><code>iMVS-6000PlatformSDK.dll</code></td><td>30083（227 个导出入口）</td><td>PlatformSDKCS/NativeMethods + SevPlatformHost + backend</td><td>全部改为托管 seam</td><td class="warn">179 实现 / 25 空 / 23 未实现</td></tr>
+<tr><td><code>iMVS-6000PlatformSDK.dll</code></td><td>30083（227 个导出入口）</td><td>PlatformSDKCS/NativeMethods + SevPlatformHost + backend</td><td>全部改为托管 seam</td><td class="warn">190 实现 / 18 空 / 19 未实现</td></tr>
 <tr><td><code>ImageSourceModule.dll</code></td><td>1049</td><td>tools/SunEyeVision.Tool.ImageSource</td><td>算法用 HALCON 对标，参数与执行走本方工具框架</td><td class="warn">部分</td></tr>
 <tr><td><code>SMQComm.dll</code></td><td>919</td><td>—</td><td>消息队列通信：单进程形态不需要（README 已列为本链路之外）</td><td class="ok">不迁移</td></tr>
 <tr><td><code>scommunication.dll</code></td><td>524</td><td>—</td><td>通信辅助：同上</td><td class="ok">不迁移</td></tr>
@@ -40,39 +40,38 @@ code{background:#f3f4f6;padding:1px 4px;border-radius:3px;font-size:12px}
 </table>
 <h2>三、SDK 入口全表（227 项，按能力域分组）</h2>
 <table><tr><th>能力域</th><th>实现</th><th>空实现</th><th>未实现</th><th>小计</th></tr>
-<tr><td>句柄与平台信息</td><td>8</td><td>5</td><td>0</td><td>13</td></tr>
-<tr><td>方案生命周期</td><td>9</td><td>2</td><td>0</td><td>11</td></tr>
+<tr><td>句柄与平台信息</td><td>12</td><td>1</td><td>0</td><td>13</td></tr>
+<tr><td>方案生命周期</td><td>10</td><td>1</td><td>0</td><td>11</td></tr>
 <tr><td>流程管理</td><td>20</td><td>0</td><td>0</td><td>20</td></tr>
-<tr><td>模块管理</td><td>49</td><td>0</td><td>2</td><td>51</td></tr>
+<tr><td>模块管理</td><td>50</td><td>0</td><td>1</td><td>51</td></tr>
 <tr><td>模块参数</td><td>33</td><td>1</td><td>2</td><td>36</td></tr>
 <tr><td>模块连接与端口</td><td>1</td><td>0</td><td>0</td><td>1</td></tr>
 <tr><td>执行控制</td><td>13</td><td>0</td><td>3</td><td>16</td></tr>
 <tr><td>状态与上报</td><td>11</td><td>0</td><td>1</td><td>12</td></tr>
-<tr><td>图像与共享内存</td><td>5</td><td>0</td><td>2</td><td>7</td></tr>
+<tr><td>图像与共享内存</td><td>6</td><td>0</td><td>1</td><td>7</td></tr>
 <tr><td>全局变量与脚本</td><td>0</td><td>1</td><td>1</td><td>2</td></tr>
-<tr><td>授权与安全</td><td>1</td><td>2</td><td>7</td><td>10</td></tr>
-<tr><td>文件与传输</td><td>0</td><td>13</td><td>3</td><td>16</td></tr>
+<tr><td>授权与安全</td><td>3</td><td>0</td><td>7</td><td>10</td></tr>
+<tr><td>文件与传输</td><td>2</td><td>13</td><td>1</td><td>16</td></tr>
 <tr><td>导入导出</td><td>1</td><td>0</td><td>1</td><td>2</td></tr>
 <tr><td>其它</td><td>28</td><td>1</td><td>1</td><td>30</td></tr>
-<tr><td><b>合计</b></td><td>179</td><td>25</td><td>23</td><td>227</td></tr></table>
+<tr><td><b>合计</b></td><td>190</td><td>18</td><td>19</td><td>227</td></tr></table>
 <h3>句柄与平台信息（13）</h3><table><tr><th>入口</th><th>状态</th><th>说明 / 本方落点</th><th>优先级</th></tr>
-<tr><td><code>IMVS_GetAlgorithmVersion</code></td><td style="color:#b45309;font-weight:600">空实现</td><td></td><td></td></tr>
-<tr><td><code>IMVS_GetLastError</code></td><td style="color:#b45309;font-weight:600">空实现</td><td>入口未接：本产品错误经日志/回调呈现，未维护最近错误串</td><td>P2</td></tr>
-<tr><td><code>IMVS_GetProcessorInfo</code></td><td style="color:#b45309;font-weight:600">空实现</td><td></td><td></td></tr>
-<tr><td><code>IMVS_GetThirdSoftwareInfo</code></td><td style="color:#b45309;font-weight:600">空实现</td><td></td><td></td></tr>
-<tr><td><code>IMVS_VersionUpgradeFlag</code></td><td style="color:#b45309;font-weight:600">空实现</td><td></td><td></td></tr>
+<tr><td><code>IMVS_VersionUpgradeFlag</code></td><td style="color:#b45309;font-weight:600">空实现</td><td>语义等价空操作：方案容器自带 SchemaVersion，无版本升级标记对象</td><td>—</td></tr>
 <tr><td><code>IMVS_CreateHandle</code></td><td style="color:#1b7f3b;font-weight:600">实现</td><td></td><td></td></tr>
 <tr><td><code>IMVS_DestroyHandle</code></td><td style="color:#1b7f3b;font-weight:600">实现</td><td></td><td></td></tr>
+<tr><td><code>IMVS_GetAlgorithmVersion</code></td><td style="color:#1b7f3b;font-weight:600">实现</td><td></td><td></td></tr>
 <tr><td><code>IMVS_GetBuildVersion</code></td><td style="color:#1b7f3b;font-weight:600">实现</td><td></td><td></td></tr>
 <tr><td><code>IMVS_GetCustomOutputSubscribeInfo</code></td><td style="color:#1b7f3b;font-weight:600">实现</td><td></td><td></td></tr>
+<tr><td><code>IMVS_GetLastError</code></td><td style="color:#1b7f3b;font-weight:600">实现</td><td></td><td></td></tr>
 <tr><td><code>IMVS_GetPlatformDetailedInfo</code></td><td style="color:#1b7f3b;font-weight:600">实现</td><td></td><td></td></tr>
+<tr><td><code>IMVS_GetProcessorInfo</code></td><td style="color:#1b7f3b;font-weight:600">实现</td><td></td><td></td></tr>
+<tr><td><code>IMVS_GetThirdSoftwareInfo</code></td><td style="color:#1b7f3b;font-weight:600">实现</td><td></td><td></td></tr>
 <tr><td><code>IMVS_PF_CreateHandle</code></td><td style="color:#1b7f3b;font-weight:600">实现</td><td></td><td></td></tr>
 <tr><td><code>IMVS_PF_DestroyHandle</code></td><td style="color:#1b7f3b;font-weight:600">实现</td><td></td><td></td></tr>
 <tr><td><code>IMVS_SetCustomOutputSubscribeInfo</code></td><td style="color:#1b7f3b;font-weight:600">实现</td><td></td><td></td></tr>
 </table>
 <h3>方案生命周期（11）</h3><table><tr><th>入口</th><th>状态</th><th>说明 / 本方落点</th><th>优先级</th></tr>
-<tr><td><code>IMVS_NotifyLoadSolutionEnd</code></td><td style="color:#b45309;font-weight:600">空实现</td><td>通知类：同进程加载返回即完成，无对端需要通知</td><td>P2</td></tr>
-<tr><td><code>IMVS_SetAutoLoadSolution</code></td><td style="color:#b45309;font-weight:600">空实现</td><td></td><td></td></tr>
+<tr><td><code>IMVS_NotifyLoadSolutionEnd</code></td><td style="color:#b45309;font-weight:600">空实现</td><td>语义等价空操作：无对端需要「客户端已加载完」通知</td><td>—</td></tr>
 <tr><td><code>IMVS_CheckSolution</code></td><td style="color:#1b7f3b;font-weight:600">实现</td><td></td><td></td></tr>
 <tr><td><code>IMVS_CloseSolution</code></td><td style="color:#1b7f3b;font-weight:600">实现</td><td></td><td></td></tr>
 <tr><td><code>IMVS_GetAutoLoadSolution</code></td><td style="color:#1b7f3b;font-weight:600">实现</td><td></td><td></td></tr>
@@ -82,6 +81,7 @@ code{background:#f3f4f6;padding:1px 4px;border-radius:3px;font-size:12px}
 <tr><td><code>IMVS_LightSaveSolutionEx</code></td><td style="color:#1b7f3b;font-weight:600">实现</td><td></td><td></td></tr>
 <tr><td><code>IMVS_LoadSolution</code></td><td style="color:#1b7f3b;font-weight:600">实现</td><td></td><td></td></tr>
 <tr><td><code>IMVS_SaveSolution</code></td><td style="color:#1b7f3b;font-weight:600">实现</td><td></td><td></td></tr>
+<tr><td><code>IMVS_SetAutoLoadSolution</code></td><td style="color:#1b7f3b;font-weight:600">实现</td><td></td><td></td></tr>
 </table>
 <h3>流程管理（20）</h3><table><tr><th>入口</th><th>状态</th><th>说明 / 本方落点</th><th>优先级</th></tr>
 <tr><td><code>IMVS_AddOneProcess</code></td><td style="color:#1b7f3b;font-weight:600">实现</td><td></td><td></td></tr>
@@ -107,7 +107,6 @@ code{background:#f3f4f6;padding:1px 4px;border-radius:3px;font-size:12px}
 </table>
 <h3>模块管理（51）</h3><table><tr><th>入口</th><th>状态</th><th>说明 / 本方落点</th><th>优先级</th></tr>
 <tr><td><code>IMVS_ImportModuleData</code></td><td style="color:#b91c1c;font-weight:600">未实现</td><td>未实现：工具模型/模板导入，需工具实现 ImportModel（工具层）</td><td>P1</td></tr>
-<tr><td><code>IMVS_PF_GetModuleIDByFullName</code></td><td style="color:#b91c1c;font-weight:600">未实现</td><td></td><td></td></tr>
 <tr><td><code>IMVS_AddContainerRelateModule</code></td><td style="color:#1b7f3b;font-weight:600">实现</td><td></td><td></td></tr>
 <tr><td><code>IMVS_AddGroupSonModule</code></td><td style="color:#1b7f3b;font-weight:600">实现</td><td></td><td></td></tr>
 <tr><td><code>IMVS_AddOneModule</code></td><td style="color:#1b7f3b;font-weight:600">实现</td><td></td><td></td></tr>
@@ -141,6 +140,7 @@ code{background:#f3f4f6;padding:1px 4px;border-radius:3px;font-size:12px}
 <tr><td><code>IMVS_MakeModulesPrepared</code></td><td style="color:#1b7f3b;font-weight:600">实现</td><td></td><td></td></tr>
 <tr><td><code>IMVS_MakeModulesPreparedBySelfRun</code></td><td style="color:#1b7f3b;font-weight:600">实现</td><td></td><td></td></tr>
 <tr><td><code>IMVS_ModifyModuleSubInputName</code></td><td style="color:#1b7f3b;font-weight:600">实现</td><td></td><td></td></tr>
+<tr><td><code>IMVS_PF_GetModuleIDByFullName</code></td><td style="color:#1b7f3b;font-weight:600">实现</td><td></td><td></td></tr>
 <tr><td><code>IMVS_PF_GetModuleResultBuffer</code></td><td style="color:#1b7f3b;font-weight:600">实现</td><td></td><td></td></tr>
 <tr><td><code>IMVS_PF_SetModuleResultBuffer</code></td><td style="color:#1b7f3b;font-weight:600">实现</td><td></td><td></td></tr>
 <tr><td><code>IMVS_QueryModuleHistoryResult</code></td><td style="color:#1b7f3b;font-weight:600">实现</td><td></td><td></td></tr>
@@ -161,7 +161,7 @@ code{background:#f3f4f6;padding:1px 4px;border-radius:3px;font-size:12px}
 <h3>模块参数（36）</h3><table><tr><th>入口</th><th>状态</th><th>说明 / 本方落点</th><th>优先级</th></tr>
 <tr><td><code>IMVS_GetParamValue4GlobalScript</code></td><td style="color:#b91c1c;font-weight:600">未实现</td><td></td><td></td></tr>
 <tr><td><code>IMVS_SetParamValue4GlobalScript</code></td><td style="color:#b91c1c;font-weight:600">未实现</td><td></td><td></td></tr>
-<tr><td><code>IMVS_ReleaseUIParamData</code></td><td style="color:#b45309;font-weight:600">空实现</td><td></td><td></td></tr>
+<tr><td><code>IMVS_ReleaseUIParamData</code></td><td style="color:#b45309;font-weight:600">空实现</td><td>语义等价空操作：界面参数存在模块对象上，无跨模块临时缓存</td><td>—</td></tr>
 <tr><td><code>IMVS_AddDynamicParam</code></td><td style="color:#1b7f3b;font-weight:600">实现</td><td></td><td></td></tr>
 <tr><td><code>IMVS_AddDynamicParamRelation</code></td><td style="color:#1b7f3b;font-weight:600">实现</td><td></td><td></td></tr>
 <tr><td><code>IMVS_BindGlobalVarParam</code></td><td style="color:#1b7f3b;font-weight:600">实现</td><td></td><td></td></tr>
@@ -218,7 +218,7 @@ code{background:#f3f4f6;padding:1px 4px;border-radius:3px;font-size:12px}
 <tr><td><code>IMVS_StopExecute_V30</code></td><td style="color:#1b7f3b;font-weight:600">实现</td><td></td><td></td></tr>
 </table>
 <h3>状态与上报（12）</h3><table><tr><th>入口</th><th>状态</th><th>说明 / 本方落点</th><th>优先级</th></tr>
-<tr><td><code>IMVS_CheckServerPasswordStatus</code></td><td style="color:#b91c1c;font-weight:600">未实现</td><td></td><td></td></tr>
+<tr><td><code>IMVS_CheckServerPasswordStatus</code></td><td style="color:#b91c1c;font-weight:600">未实现</td><td>未实现：服务器连接密码，单机形态无服务端</td><td>—</td></tr>
 <tr><td><code>IMVS_GetAutoSaveSolState</code></td><td style="color:#1b7f3b;font-weight:600">实现</td><td></td><td></td></tr>
 <tr><td><code>IMVS_GetGroupIOReportMode</code></td><td style="color:#1b7f3b;font-weight:600">实现</td><td></td><td></td></tr>
 <tr><td><code>IMVS_GetMultiModuEnableState</code></td><td style="color:#1b7f3b;font-weight:600">实现</td><td></td><td></td></tr>
@@ -232,34 +232,32 @@ code{background:#f3f4f6;padding:1px 4px;border-radius:3px;font-size:12px}
 <tr><td><code>IMVS_UnSubscribeResultEx</code></td><td style="color:#1b7f3b;font-weight:600">实现</td><td></td><td></td></tr>
 </table>
 <h3>图像与共享内存（7）</h3><table><tr><th>入口</th><th>状态</th><th>说明 / 本方落点</th><th>优先级</th></tr>
-<tr><td><code>IMVS_PF_SetImageData</code></td><td style="color:#b91c1c;font-weight:600">未实现</td><td></td><td></td></tr>
-<tr><td><code>IMVS_PF_SetImageData3D</code></td><td style="color:#b91c1c;font-weight:600">未实现</td><td></td><td></td></tr>
+<tr><td><code>IMVS_PF_SetImageData3D</code></td><td style="color:#b91c1c;font-weight:600">未实现</td><td>未实现：3D 喂图的每像素布局/坐标契约无原厂证据，不凭推测实现</td><td>P1</td></tr>
 <tr><td><code>IMVS_GetSaveImageModuBigFile</code></td><td style="color:#1b7f3b;font-weight:600">实现</td><td></td><td></td></tr>
 <tr><td><code>IMVS_PF_SetImageBufferNodeNum</code></td><td style="color:#1b7f3b;font-weight:600">实现</td><td></td><td></td></tr>
+<tr><td><code>IMVS_PF_SetImageData</code></td><td style="color:#1b7f3b;font-weight:600">实现</td><td></td><td></td></tr>
 <tr><td><code>IMVS_ReleaseDynamicMemory</code></td><td style="color:#1b7f3b;font-weight:600">实现</td><td></td><td></td></tr>
 <tr><td><code>IMVS_SetInputImage</code></td><td style="color:#1b7f3b;font-weight:600">实现</td><td></td><td></td></tr>
 <tr><td><code>IMVS_SetSaveImageModuBigFile</code></td><td style="color:#1b7f3b;font-weight:600">实现</td><td></td><td></td></tr>
 </table>
 <h3>全局变量与脚本（2）</h3><table><tr><th>入口</th><th>状态</th><th>说明 / 本方落点</th><th>优先级</th></tr>
 <tr><td><code>IMVS_OpenGlobalScriptInteface</code></td><td style="color:#b91c1c;font-weight:600">未实现</td><td>未实现：全局脚本整体缺失</td><td>P1</td></tr>
-<tr><td><code>IMVS_StartGlobalScript</code></td><td style="color:#b45309;font-weight:600">空实现</td><td>占位：全局脚本宿主未迁入，调用方在新建方案链上无条件调用，暂保持不做事（不可误用）</td><td>P1</td></tr>
+<tr><td><code>IMVS_StartGlobalScript</code></td><td style="color:#b45309;font-weight:600">空实现</td><td>占位：全局脚本宿主未迁入；新建方案链上被无条件调用，暂不做事（不可误用）</td><td>P1</td></tr>
 </table>
 <h3>授权与安全（10）</h3><table><tr><th>入口</th><th>状态</th><th>说明 / 本方落点</th><th>优先级</th></tr>
 <tr><td><code>IMVS_DataDecryptByDongle</code></td><td style="color:#b91c1c;font-weight:600">未实现</td><td></td><td></td></tr>
 <tr><td><code>IMVS_DataEncryptByDongle</code></td><td style="color:#b91c1c;font-weight:600">未实现</td><td></td><td></td></tr>
 <tr><td><code>IMVS_GetDongleSeries</code></td><td style="color:#b91c1c;font-weight:600">未实现</td><td></td><td></td></tr>
-<tr><td><code>IMVS_GetEncryptionFromDongle</code></td><td style="color:#b91c1c;font-weight:600">未实现</td><td></td><td></td></tr>
+<tr><td><code>IMVS_GetEncryptionFromDongle</code></td><td style="color:#b91c1c;font-weight:600">未实现</td><td>未实现：加密狗整组，需先定产品授权范围</td><td>P2</td></tr>
 <tr><td><code>IMVS_ModifyServerPassword</code></td><td style="color:#b91c1c;font-weight:600">未实现</td><td></td><td></td></tr>
 <tr><td><code>IMVS_PF_GetDongleAuthority</code></td><td style="color:#b91c1c;font-weight:600">未实现</td><td></td><td></td></tr>
 <tr><td><code>IMVS_SetServerPassword</code></td><td style="color:#b91c1c;font-weight:600">未实现</td><td></td><td></td></tr>
-<tr><td><code>IMVS_CheckDataEncryptByDongle</code></td><td style="color:#b45309;font-weight:600">空实现</td><td></td><td></td></tr>
-<tr><td><code>IMVS_CheckPassword</code></td><td style="color:#b45309;font-weight:600">空实现</td><td>恒定通过：本产品方案文件不带密码（无密码能力，非假成功）</td><td>P2</td></tr>
+<tr><td><code>IMVS_CheckDataEncryptByDongle</code></td><td style="color:#1b7f3b;font-weight:600">实现</td><td></td><td></td></tr>
+<tr><td><code>IMVS_CheckPassword</code></td><td style="color:#1b7f3b;font-weight:600">实现</td><td></td><td></td></tr>
 <tr><td><code>IMVS_GetDongleInfo</code></td><td style="color:#1b7f3b;font-weight:600">实现</td><td></td><td></td></tr>
 </table>
 <h3>文件与传输（16）</h3><table><tr><th>入口</th><th>状态</th><th>说明 / 本方落点</th><th>优先级</th></tr>
-<tr><td><code>IMVS_GenerateFileToWindows</code></td><td style="color:#b91c1c;font-weight:600">未实现</td><td></td><td></td></tr>
-<tr><td><code>IMVS_PF_SetFileSuffixVerify</code></td><td style="color:#b91c1c;font-weight:600">未实现</td><td></td><td></td></tr>
-<tr><td><code>IMVS_SetFilePathFromWindows</code></td><td style="color:#b91c1c;font-weight:600">未实现</td><td></td><td></td></tr>
+<tr><td><code>IMVS_SetFilePathFromWindows</code></td><td style="color:#b91c1c;font-weight:600">未实现</td><td>未实现：跨机文件传输，单进程形态无对端</td><td>—</td></tr>
 <tr><td><code>IMVS_FtpCheckFileName</code></td><td style="color:#b45309;font-weight:600">空实现</td><td></td><td></td></tr>
 <tr><td><code>IMVS_FtpCreateDir</code></td><td style="color:#b45309;font-weight:600">空实现</td><td></td><td></td></tr>
 <tr><td><code>IMVS_FtpDeInit</code></td><td style="color:#b45309;font-weight:600">空实现</td><td></td><td></td></tr>
@@ -273,14 +271,16 @@ code{background:#f3f4f6;padding:1px 4px;border-radius:3px;font-size:12px}
 <tr><td><code>IMVS_FtpRename</code></td><td style="color:#b45309;font-weight:600">空实现</td><td></td><td></td></tr>
 <tr><td><code>IMVS_FtpUploadDir</code></td><td style="color:#b45309;font-weight:600">空实现</td><td></td><td></td></tr>
 <tr><td><code>IMVS_FtpUploadFile</code></td><td style="color:#b45309;font-weight:600">空实现</td><td></td><td></td></tr>
+<tr><td><code>IMVS_GenerateFileToWindows</code></td><td style="color:#1b7f3b;font-weight:600">实现</td><td></td><td></td></tr>
+<tr><td><code>IMVS_PF_SetFileSuffixVerify</code></td><td style="color:#1b7f3b;font-weight:600">实现</td><td></td><td></td></tr>
 </table>
 <h3>导入导出（2）</h3><table><tr><th>入口</th><th>状态</th><th>说明 / 本方落点</th><th>优先级</th></tr>
-<tr><td><code>IMVS_GetDataForExportOperator</code></td><td style="color:#b91c1c;font-weight:600">未实现</td><td>未实现：导出算子缓冲格式无等价</td><td>P2</td></tr>
+<tr><td><code>IMVS_GetDataForExportOperator</code></td><td style="color:#b91c1c;font-weight:600">未实现</td><td>未实现：导出算子缓冲是 ExportMVDCode 私有格式，无等价实现</td><td>P2</td></tr>
 <tr><td><code>IMVS_ImportIndependentGroup</code></td><td style="color:#1b7f3b;font-weight:600">实现</td><td></td><td></td></tr>
 </table>
 <h3>其它（30）</h3><table><tr><th>入口</th><th>状态</th><th>说明 / 本方落点</th><th>优先级</th></tr>
-<tr><td><code>IMVS_StartupSevFrontendWindowOnLinux</code></td><td style="color:#b91c1c;font-weight:600">未实现</td><td></td><td></td></tr>
-<tr><td><code>IMVS_SetServerReadyEvent</code></td><td style="color:#b45309;font-weight:600">空实现</td><td></td><td></td></tr>
+<tr><td><code>IMVS_StartupSevFrontendWindowOnLinux</code></td><td style="color:#b91c1c;font-weight:600">未实现</td><td>未实现：Linux 前端启动，非本平台目标</td><td>—</td></tr>
+<tr><td><code>IMVS_SetServerReadyEvent</code></td><td style="color:#b45309;font-weight:600">空实现</td><td>语义等价空操作：同进程加载返回即就绪，无独立服务端需要通知</td><td>—</td></tr>
 <tr><td><code>IMVS_ClearCustomOutputInfo</code></td><td style="color:#1b7f3b;font-weight:600">实现</td><td></td><td></td></tr>
 <tr><td><code>IMVS_GetBinaryData</code></td><td style="color:#1b7f3b;font-weight:600">实现</td><td></td><td></td></tr>
 <tr><td><code>IMVS_GetBinaryDataEx</code></td><td style="color:#1b7f3b;font-weight:600">实现</td><td></td><td></td></tr>
@@ -334,6 +334,10 @@ code{background:#f3f4f6;padding:1px 4px;border-radius:3px;font-size:12px}
 <tr><td><code>IMVS_GetPlatformDetailedInfo(IntPtr)</code></td><td>返回成功但不回填结构</td><td>转发结构体重载并回写</td><td>调用方不再读到未初始化数据</td></tr>
 <tr><td><code>IMVS_ShieldModuleCbResult</code></td><td>空操作</td><td>落到结果上报开关表（0 恢复 / 非 0 全屏蔽）</td><td>只影响推送，不影响结果缓存</td></tr>
 <tr><td><code>IMVS_RegisterOutputPlatformInfoCallBack_V32</code></td><td>返回成功但不登记回调</td><td>落到同一张回调表</td><td>走 V32 注册的客户端不再收不到执行结束/结果到达/流程注销</td></tr>
+<tr><td><code>IMVS_PF_SetImageData</code></td><td>不支持（理由写成「PF_ 是跨进程形态」）</td><td>二进制/路径两条分支都写入模块第一个图像输入端口</td><td>外部喂图能力可用；宽高与像素块不匹配直接失败，不裁剪填充</td></tr>
+<tr><td><code>IMVS_PF_GetModuleIDByFullName</code></td><td>不支持</td><td>按「流程名.模块名」查模块 ID</td><td>该能力与进程无关，原拒绝理由不成立</td></tr>
+<tr><td><code>IMVS_PF_SetFileSuffixVerify</code></td><td>不支持</td><td>落到平台状态表并可读回</td><td>调用方能读到自己设置的后缀校验开关</td></tr>
+<tr><td><code>IMVS_GetLastError</code></td><td>恒返回空串</td><td>返回最近一次主链（执行/方案/导入导出/结果查询）失败的错误码文案</td><td>调用方可区分「无错误」与「未记录」</td></tr>
 </table>
 
 <h2>六、必修清单（剩余）</h2>
@@ -342,8 +346,11 @@ code{background:#f3f4f6;padding:1px 4px;border-radius:3px;font-size:12px}
 <tr><td>P1</td><td>全局脚本宿主（6 个入口 + <code>StartGlobalScript</code>）</td><td>原厂能力整体未迁入；当前占位不做事，不可误用</td><td>按原厂脚本宿主链迁移</td></tr>
 <tr><td>P1</td><td><code>IMVS_ImportModuleData</code> 工具模型/模板导入</td><td>原厂把模板路径交给工具自身的 ImportModelData；框架侧已无缺口</td><td>工具实现 ImportModel 后再放开入口</td></tr>
 <tr><td>P2</td><td>FTP（13）、加密狗（5）、服务器密码（3）</td><td>单机内测范围外，需先定产品范围</td><td>登记"不承诺"，不留"返回成功"的假实现</td></tr>
-<tr><td>P2</td><td><code>IMVS_GetLastError</code>、<code>GetThirdSoftwareInfo</code> 等信息类</td><td>当前无消费方</td><td>有消费方时再按原厂语义补</td></tr>
+<tr><td>P1</td><td><code>IMVS_PF_SetImageData3D</code></td><td>3D 喂图契约无证据，按证据先行不实现</td><td>取到原厂 3D 输入契约后补齐</td></tr>
+<tr><td>P2</td><td><code>IMVS_GetDataForExportOperator</code>、FTP 12 项、加密狗 5 项</td><td>私有格式/网络/授权，需先定产品范围</td><td>登记「不承诺」，不留假成功</td></tr>
+<tr><td>—</td><td><code>SetServerReadyEvent</code>、<code>NotifyLoadSolutionEnd</code>、<code>VersionUpgradeFlag</code>、<code>ReleaseUIParamData</code></td><td>语义等价空操作（同进程无对端/无对象），已在表内逐项注明依据</td><td>不作为缺口统计</td></tr>
 </table>
+<p>空实现 18 项 = FTP 12 + <code>StartGlobalScript</code>（占位）+ 4 项语义等价空操作 + <code>CheckDataEncryptByDongle</code>（已按无加密狗回填）。</p>
 
 <h2>七、方法与边界</h2>
 <table><tr><th>类别</th><th>处理</th></tr>

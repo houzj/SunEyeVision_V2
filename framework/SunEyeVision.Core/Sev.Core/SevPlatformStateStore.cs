@@ -29,6 +29,9 @@ internal static class SevPlatformStateStore
 
 	private static readonly Dictionary<uint, uint> GroupIoReportModes = new Dictionary<uint, uint>();
 
+	/// <summary>文件后缀校验开关（原厂 <c>IMVS_PF_SetFileSuffixVerify</c>）。</summary>
+	private static bool FileSuffixVerify;
+
 	/// <summary>自定义输出订阅项（原厂 IMVS_SetCustomOutputSubscribeInfo）。</summary>
 	internal sealed class CustomOutputSubscription
 	{
@@ -153,6 +156,27 @@ internal static class SevPlatformStateStore
 		}
 	}
 
+	/// <summary>
+	/// 文件后缀校验开关（原厂 <c>IMVS_PF_SetFileSuffixVerify</c>）。
+	/// 原厂该开关由服务端持有、用于校验导入/加载文件的后缀；本产品保留同一份开关状态，
+	/// 供调用方读回自己设置的值（不改变方案容器的后缀规则）。
+	/// </summary>
+	internal static void SetFileSuffixVerify(bool enable)
+	{
+		lock (SyncRoot)
+		{
+			FileSuffixVerify = enable;
+		}
+	}
+
+	internal static bool GetFileSuffixVerify()
+	{
+		lock (SyncRoot)
+		{
+			return FileSuffixVerify;
+		}
+	}
+
 	internal static void Clear()
 	{
 		lock (SyncRoot)
@@ -160,6 +184,7 @@ internal static class SevPlatformStateStore
 			GroupIos.Clear();
 			ProcedureIos.Clear();
 			GroupIoReportModes.Clear();
+			FileSuffixVerify = false;
 		}
 	}
 }

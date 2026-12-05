@@ -230,8 +230,9 @@ internal static class NativeMethods
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
 	public static string IMVS_GetLastError()
 	{
-		// NA: 本产品错误通过回调与日志呈现，不维护全局「最后错误」缓存，返回空串而不是编一个错误
-		return string.Empty;
+		// 返回最近一次主链失败的错误码文案（执行/方案/导入导出/结果查询），无错误时为空串。
+		// 此前恒定返回空串，调用方无法区分「没有错误」与「错误没被记录」。
+		return SevPlatformHost.GetLastErrorText();
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
@@ -2372,8 +2373,38 @@ internal static class NativeMethods
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
 	public static int IMVS_PF_SetImageData(IntPtr handle, IntPtr pInputImageInfo)
 	{
-				// NA: 单进程形态没有跨进程句柄（原厂 PF_* 用于跨进程/远程场景）
-		return SevPlatformHost.NotSupported;
+		// 原厂 PF 结构自带宽高与像素格式，含义是「喂一张图给该模块的图像输入」；
+		// 本产品按模块第一个 IMAGE 输入端口写入，二进制与路径两条分支都落到同一能力。
+		if (pInputImageInfo == IntPtr.Zero)
+		{
+			return SevPlatformHost.ParamNotExist;
+		}
+		ISevPlatformHostBackend backend = SevPlatformHostBackend.Engine;
+		if (backend == null)
+		{
+			return SevPlatformHost.Retryable;
+		}
+		ImvsSdkDefine.IMVS_PF_INPUT_IMAGE_INFO info =
+			Marshal.PtrToStructure<ImvsSdkDefine.IMVS_PF_INPUT_IMAGE_INFO>(pInputImageInfo);
+		bool ok;
+		if (info.nDataType == 1)
+		{
+			ok = backend.SetModuleInputImageFromFile(info.nModuleID, info.strImagePath);
+		}
+		else
+		{
+			ImvsSdkDefine.IMVS_PF_IMAGE_DATA_INFO data = info.stImageDataInfo;
+			if (data.pImgData == IntPtr.Zero || data.iImgDataLen <= 0 || data.iWidth <= 0 || data.iHeight <= 0)
+			{
+				return SevPlatformHost.ParamNotExist;
+			}
+			byte[] pixels = new byte[data.iImgDataLen];
+			Marshal.Copy(data.pImgData, pixels, 0, data.iImgDataLen);
+			// 结构里的格式是 1=Mono8 / 2=RGB，端口协议码见 ImageData.GetPixelFormatByProtocol。
+			uint protocolCode = data.iImgFormat == 2 ? 35127316u : 17301505u;
+			ok = backend.SetModuleInputImage(info.nModuleID, data.iWidth, data.iHeight, protocolCode, pixels);
+		}
+		return ok ? SevPlatformHost.Ok : SevPlatformHost.ParamNotExist;
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
@@ -2456,15 +2487,33 @@ internal static class NativeMethods
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
 	public static int IMVS_PF_SetFileSuffixVerify(IntPtr handle, bool bVerifyEnable)
 	{
-				// NA: 单进程形态没有跨进程句柄（原厂 PF_* 用于跨进程/远程场景）
-		return SevPlatformHost.NotSupported;
+		// 文件后缀校验开关：原厂由服务端持有并供调用方读回；本产品落在平台状态表。
+		ISevPlatformHostBackend backend = SevPlatformHostBackend.Engine;
+		if (backend == null)
+		{
+			return SevPlatformHost.Retryable;
+		}
+		return backend.TrySetFileSuffixVerify(bVerifyEnable, out bool _)
+			? SevPlatformHost.Ok
+			: SevPlatformHost.Retryable;
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
 	public static int IMVS_PF_GetModuleIDByFullName(IntPtr handle, [MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "SunEyeVision.PlatformSDKCS.UTF8Marshaler")] string strFullName, bool bIsIndependentGro, ref uint nModuleId)
 	{
-				// NA: 单进程形态没有跨进程句柄（原厂 PF_* 用于跨进程/远程场景）
-		return SevPlatformHost.NotSupported;
+		// 按「流程名.模块名」取模块 ID。此前按「PF_ 是跨进程形态」整条拒绝，
+		// 但这条能力本身与进程无关（只是按名字查本方案模块表）。
+		ISevPlatformHostBackend backend = SevPlatformHostBackend.Engine;
+		if (backend == null)
+		{
+			return SevPlatformHost.Retryable;
+		}
+		if (!backend.TryGetModuleIdByFullName(strFullName, bIsIndependentGro, out uint moduleId))
+		{
+			return SevPlatformHost.ParamNotExist;
+		}
+		nModuleId = moduleId;
+		return SevPlatformHost.Ok;
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
@@ -2484,7 +2533,8 @@ internal static class NativeMethods
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
 	public static int IMVS_PF_SetImageData3D(IntPtr handle, IntPtr pInputImageInfo)
 	{
-				// NA: 单进程形态没有跨进程句柄（原厂 PF_* 用于跨进程/远程场景）
+		// 3D 喂图的数据契约（每像素字节布局、坐标与强度图对应关系）手上没有原厂证据，
+		// 按证据先行原则不凭推测实现，明确返回不支持让调用方走错误分支。
 		return SevPlatformHost.NotSupported;
 	}
 

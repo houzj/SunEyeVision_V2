@@ -198,6 +198,127 @@ public sealed class SevCorePlatformBackend : ISevPlatformHostBackend
 		return false;
 	}
 
+	/// <summary>
+	/// 用完整图像数据替换模块的第一个图像输入端口（原厂 <c>IMVS_PF_SetImageData</c> 的二进制分支）。
+	/// 原厂 PF 结构只给模块 ID、宽高、格式与像素块，没有端口名，含义是「喂给该模块的图像输入」；
+	/// 因此按类型取第一个 IMAGE 输入端口，不像 <see cref="SetModuleInputPixels"/> 那样要求端口名。
+	/// </summary>
+	public bool SetModuleInputImage(uint moduleId, int width, int height, uint protocolCode, byte[] pixels)
+	{
+		if (width <= 0 || height <= 0 || pixels == null || pixels.Length == 0)
+		{
+			return false;
+		}
+		SevIO io = FindImageInput(moduleId);
+		if (io == null)
+		{
+			return false;
+		}
+		// 协议码见 ImageData.GetPixelFormatByProtocol：17301505=Mono8、35127316/35127329=RGB。
+		string format = (protocolCode == 35127316u || protocolCode == 35127329u) ? "rgb24" : "gray8";
+		if (pixels.Length != width * height * (format == "rgb24" ? 3 : 1))
+		{
+			// 宽高与像素块对不上时直接失败，不裁剪、不填充（rule-008 报错优先）。
+			return false;
+		}
+		io.Value = new SunEyeVision.Data.ImageData[]
+		{
+			new SunEyeVision.Data.ImageData(width, height, pixels, format)
+		};
+		return true;
+	}
+
+	/// <summary>按图像文件替换模块的第一个图像输入端口（原厂 <c>IMVS_PF_SetImageData</c> 的路径分支）。</summary>
+	public bool SetModuleInputImageFromFile(uint moduleId, string path)
+	{
+		if (string.IsNullOrEmpty(path) || !System.IO.File.Exists(path))
+		{
+			return false;
+		}
+		SunEyeVision.Data.ImageData image = SunEyeVision.Data.ImageData.GetImageDataFromFile(path);
+		if (image?.ImageBuffer == null || image.Width <= 0 || image.Height <= 0)
+		{
+			return false;
+		}
+		return SetModuleInputImage(moduleId, image.Width, image.Height, image.DetailedPixelFormat, image.ImageBuffer);
+	}
+
+	/// <summary>取模块的第一个 IMAGE 输入端口（顶层端口，不是可枚举的叶子）。</summary>
+	private static SevIO FindImageInput(uint moduleId)
+	{
+		SevModule module = FindModule(moduleId);
+		if (module?.Inputs == null)
+		{
+			return null;
+		}
+		foreach (SevIO io in module.Inputs)
+		{
+			if (io != null && string.Equals(io.TypeName, "IMAGE", StringComparison.Ordinal))
+			{
+				return io;
+			}
+		}
+		return null;
+	}
+
+	/// <summary>
+	/// 按全名取模块 ID（原厂 <c>IMVS_PF_GetModuleIDByFullName</c>）。
+	/// 全名口径：流程显示名.模块显示名；独立组按组名.模块名。找不到返回 false。
+	/// </summary>
+	public bool TryGetModuleIdByFullName(string fullName, bool independentGroup, out uint moduleId)
+	{
+		moduleId = 0u;
+		SevSolution solution = SevSolution.Instance;
+		if (solution?.AllModules == null || string.IsNullOrEmpty(fullName))
+		{
+			return false;
+		}
+		foreach (SevModule module in solution.AllModules.Values)
+		{
+			if (module == null || string.Equals(module.StrModuleName, "ProcedureModule", StringComparison.Ordinal))
+			{
+				continue;
+			}
+			string name = string.IsNullOrEmpty(module.StrModuleName) ? module.Name : module.StrModuleName;
+			if (string.IsNullOrEmpty(name))
+			{
+				continue;
+			}
+			if (independentGroup)
+			{
+				// 独立组的全名不带流程前缀，只有「组名.模块名」。
+				if (string.Equals(name, fullName, StringComparison.Ordinal))
+				{
+					moduleId = module.ID;
+					return true;
+				}
+				continue;
+			}
+			SevModule parent = module.Parent as SevModule;
+			string parentName = parent == null
+				? null
+				: (string.IsNullOrEmpty(parent.StrModuleName) ? parent.Name : parent.StrModuleName);
+			if (string.IsNullOrEmpty(parentName))
+			{
+				continue;
+			}
+			if (string.Equals(parentName + "." + name, fullName, StringComparison.Ordinal))
+			{
+				moduleId = module.ID;
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/// <summary>文件后缀校验开关（原厂 <c>IMVS_PF_SetFileSuffixVerify</c>）。</summary>
+	public bool TrySetFileSuffixVerify(bool enable, out bool current)
+	{
+		SevPlatformStateStore.SetFileSuffixVerify(enable);
+		current = SevPlatformStateStore.GetFileSuffixVerify();
+		return true;
+	}
+
 	/// <summary>流程的直属模块 ID 列表（原厂 IMVS_GetFirstLayerModuleConnect / Subscribe 的范围）。</summary>
 	public uint[] GetFirstLayerModuleIds(uint processId)
 	{

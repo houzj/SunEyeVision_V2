@@ -402,10 +402,6 @@ public class SevSolution : SevModuleSet, ISevSolution, IChildren, IZoomIndex, IS
 		{
 			instance.IsModified = false;
 		}
-		// 脏标记的唯一判定走服务端接口（IsSolModifyInfo → SolutionManager）。
-		// 加载过程中建模块/写参数会把它置脏，只清实例字段会让“打开方案”误弹
-		// 「是否保存已有方案?」（实测：未做任何编辑，从引导页打开也弹）。
-		SevPlatformHostBackend.Engine?.SetSolModify(0u);
 	}
 
 	#region ISevEngineGraph —— 引擎侧访问契约（显式实现，不改变原公开面）

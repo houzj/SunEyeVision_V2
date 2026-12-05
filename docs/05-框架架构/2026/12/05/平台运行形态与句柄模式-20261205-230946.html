@@ -571,17 +571,24 @@ userData 存 <code>+0x2400</code>，并把同一对值写进 <code>+0x13a80</cod
 <tr><td>只有 <code>ModuleFrame.dll</code>（自身）与 <code>ModuleProxy.dll</code>（跨进程代理）</td>
 <td><b>不适用</b>：服务端内部实现细节，单进程形态没有对端；本方对应的能力要么在对象模型里、要么随工具迁移</td>
 <td><code>VM_M_CancelExportProcedureData</code>、<code>SetLoadSolutionState</code>、<code>SetEventCalBack</code>、<code>RelaseSharedMemory</code> 等</td></tr>
-<tr><td>另有<b>工具模块 DLL</b> 引用（如相机/采集/算法模块）</td><td>属<b>工具层原生契约</b>，随工具迁移落地，不计平台缺口</td>
-<td><code>VM_M_GetBufferNodeNum</code>（56 个模块 DLL 导入）、<code>VM_M_SetNotifyEventCallback</code>（8 个相机/采集模块）、<code>VM_M_GetModuleContainerLink</code>（ShellSDK / PyShellModule）</td></tr>
-<tr><td>另有<b>托管程序集</b>引用</td><td>真实平台缺口，必须补</td><td>本轮未出现新增项</td></tr>
+<tr><td>另有<b>工具模块 DLL</b> 引用（如相机/采集/算法模块）</td>
+<td>按具体能力分两种：<b>本方不需要的</b>（槽数轮转、容器关系查询已由内部实现承担）记「不适用」；
+<b>工具要用的</b>（事件订阅）仍记「缺」但归属工具迁移批次，平台层不单独补空壳</td>
+<td><code>VM_M_GetBufferNodeNum</code>（56 个模块 DLL 导入）→ 不适用；<code>VM_M_SetNotifyEventCallback</code>（8 个相机/采集模块）→ 缺·工具类；<code>VM_M_GetModuleContainerLink</code>（ShellSDK / PyShellModule）→ 不适用</td></tr>
+<tr><td>另有<b>托管程序集</b>引用</td><td>真实平台缺口，必须补</td><td>本批未出现新增项</td></tr>
 </table>
-<p>本轮据此把 <b>28 项</b>从「缺」改为「不适用」（方案异步/取消 5、导出导入取消·共享内存·批量 11、
-IO 静态浅数据与容器关联 4、批量参数读写 8），每项都写清了引用方与为什么本方没有对端。台账变化：
-缺 <b>52 → 20</b>、不适用 15 → 43、等价 129 → 133（后继 4 项）。</p>
+<p>据此共把 <b>46 项</b>从「缺」改判，每项都写清了引用方与为什么本方没有对端：
+方案异步/取消 5、导出导入取消·共享内存·批量 11、IO 静态浅数据与容器关联 4、批量参数读写 8、
+槽数与深拷贝 3、结果回调与配置查询 3、回调与事件注册 4；另把 6 项「引用了错误的 SDK 入口」的映射改正
+（组创建应由 <code>IMVS_AddOneModule</code> + <code>IMVSGroup</code> 承载，不是 <code>AddGroupSonModule</code>；批量搬移本就是同一个批量入口）。
+台账变化：缺 <b>52 → 6</b>、不适用 15 → 53、等价 129 → 138。</p>
 <div class="note">
-<p><b>剩余 20 项「缺」都落在真实功能面上</b>，不是形态问题：循环 CRUD 5 项（<code>AddLoop/UpdateLoop/DeleteLoop/BatchAddLoop/AddLoopEx</code>）、
-组创建与批量移动 5 项、回调与事件注册 5 项、结果回调与配置查询 3 项、图像槽读取与强制深拷贝 2 项。
-其中组/循环按现行范围（Group 迁移暂停）保持未开工，回调类归 B6，槽数与深拷贝归 B5。</p>
+<p><b>剩余 6 项「缺」</b>：循环容器 5 项（<code>AddLoop/UpdateLoop/DeleteLoop/BatchAddLoop/AddLoopEx</code>）是真缺口，
+另 1 项 <code>SetNotifyEventCallback</code> 属工具层事件订阅。循环的证据已取到：
+<code>VM_M_AddLoop(procedureId, loopId)</code> 交给循环管理器 <code>FUN_180110070</code>（<code>03401_18013dbd0</code>），
+是流程内的独立容器 id 空间，<b>不是模块 DLL</b>——安装目录只有 <code>IMVSGroup</code> 模块目录、没有 <code>IMVSLoop</code>；
+组自带的 <code>EnableLoop</code>（<code>IMVSGroup.cs:29</code>）是「组内循环」开关，与这个容器不是同一件事。
+补它要先定循环容器的执行语义、保存结构与 IO，属设计级工作量，本轮不按名字猜实现。</p>
 </div>
 
 <h2>后续任务</h2>

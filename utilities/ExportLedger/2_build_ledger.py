@@ -46,11 +46,19 @@ for n in ['CreateProcedure', 'DeleteProcedure']:
 for n in ['UpdateProcedure', 'GetProcedureStatus']:
     OVERRIDE['VM_M_' + n] = ('待核', '改名走 SetProcName；状态无独立查询入口，需按原厂确认是否复用运行状态上报')
 for n in ['AddLoop', 'UpdateLoop', 'DeleteLoop', 'BatchAddLoop', 'AddLoopEx']:
-    OVERRIDE['VM_M_' + n] = ('缺', '本方无循环节点类型与 CRUD（grep LoopModuleType/AddLoop = 0）')
-for n in ['AddGroupEx', 'AddGroupSync', 'DeleteGroup', 'MoveIntoGroup', 'MoveOutFromGroup']:
-    OVERRIDE['VM_M_' + n] = ('等价', 'IMVS_AddGroupSonModule / RemoveGroupSonModule / DeleteGroupModule')
-for n in ['AddGroup', 'BatchAddGroup', 'BatchAddGroupEx', 'BatchMoveIntoGroup', 'BatchMoveOutFromGroup']:
-    OVERRIDE['VM_M_' + n] = ('缺', '无无后缀/批量建组入口')
+    OVERRIDE['VM_M_' + n] = ('缺', '本方无循环容器。原厂循环是流程内的独立容器 id 空间（VM_M_AddLoop(procedureId, loopId) → 循环管理器 '
+                                   'FUN_180110070，03401_18013dbd0），不是模块 DLL：安装目录里只有 IMVSGroup 模块目录、没有 IMVSLoop；'
+                                   '组另带 EnableLoop 参数（IMVSGroup.cs:29）是「组内循环」开关，与这个容器不是同一件事。'
+                                   '补这条要先定循环容器的执行语义、保存结构与 IO，属设计级工作量，暂列未开工')
+for n in ['AddGroup', 'AddGroupEx', 'AddGroupSync', 'BatchAddGroup', 'BatchAddGroupEx']:
+    OVERRIDE['VM_M_' + n] = ('等价', '建组走 IMVS_AddOneModule + strModuleDllName="IMVSGroup"：'
+                                   'SevCorePlatformBackend.TryCreateModule 判定该名后分配组 ID 并建 type=20 节点（SevCorePlatformBackend.cs:660-665），'
+                                   '批量为逐节点调用（同原厂 BatchAddGroup 只是循环，03412_18013f460 → AddGroupEx）')
+for n in ['MoveIntoGroup', 'MoveOutFromGroup', 'BatchMoveIntoGroup', 'BatchMoveOutFromGroup']:
+    OVERRIDE['VM_M_' + n] = ('等价', 'IMVS_AddGroupSonModule / IMVS_RemoveGroupSonModule：载荷 IMVS_GROUP_MODULE_INFO 带 nSonModuNum + anModuleId[]，'
+                                   '本身就是批量搬移（NativeMethods.cs:897）；原厂无后缀/批量变体是同一动作的单条与批量两个入口')
+for n in ['DeleteGroup']:
+    OVERRIDE['VM_M_' + n] = ('等价', 'IMVS_DeleteGroupModule')
 for n in ['SetGroupIO', 'SetGroupIOReportMode', 'GetGroupIOReportMode']:
     OVERRIDE['VM_M_' + n] = ('等价', 'IMVS_SetGroupIO / SetGroupIOReportMode / GetGroupIOReportMode')
 for n in ['ConnectProcedure', 'DisConnectProcedure']:
@@ -91,14 +99,27 @@ for n in ['QueryModuleHistoryResultEx']:
     OVERRIDE['VM_M_' + n] = ('待核', 'Ex 变体参数不同，需核对协议')
 for n in ['SelectModuleResult', 'SelectAllModuleResult', 'SelectNoneModuleResult']:
     OVERRIDE['VM_M_' + n] = ('等价', 'IMVS_SetReportModuleResult（选中=上报白名单）/ SetReportModuleResult_All/None')
-for n in ['SetResultCallback', 'QueryModuleConfigParam', 'QueryModuleConfigParamEx']:
-    OVERRIDE['VM_M_' + n] = ('缺', '无对应入口')
+for n in ['SetResultCallback']:
+    OVERRIDE['VM_M_' + n] = ('不适用', '服务端内部结果回调槽（DAT_1802b2188 + 默认桩 FUN_180001c30，03423_1801409f0 只是指针赋值），'
+                                   '引用方只有 ModuleFrame 自身与 ModuleProxy；本方结果分发走 SevResultDispatcher 与 SDK 回调注册表，'
+                                   '没有这层内部回调槽')
+for n in ['QueryModuleConfigParam', 'QueryModuleConfigParamEx']:
+    OVERRIDE['VM_M_' + n] = ('不适用', '服务端内部按模块名查配置（Ex 返回模块类型，非 Ex 把「名字+类型」写进 0x44 缓冲，'
+                                   '03430_1801412a0 / 03431_180141340 日志 "moduleName=%s, displayName=%s, type=%d"）；'
+                                   '引用方只有 ModuleFrame 自身与 ModuleProxy。本方直接持有模块对象与类型，不需要按名字回查的编组通道')
 
 # 缓冲 / 内存
-for n in ['SetBufferNodeNum', 'SetImageBufferNodeNum', 'SetSaveImageModuBigFile']:
-    OVERRIDE['VM_M_' + n] = ('等价', 'IMVS_SetBufferNodeNum / IMVS_PF_SetImageBufferNodeNum / SetSaveImageModuBigFile')
-for n in ['GetBufferNodeNum', 'ForceDeepCopyImage']:
-    OVERRIDE['VM_M_' + n] = ('缺', '无读取槽数 / 强制深拷贝入口')
+for n in ['SetImageBufferNodeNum', 'SetSaveImageModuBigFile']:
+    OVERRIDE['VM_M_' + n] = ('等价', 'IMVS_PF_SetImageBufferNodeNum（按模块覆盖，SevResultSharedMemory.SetBufferNodeCount）/ IMVS_SetSaveImageModuBigFile')
+OVERRIDE['VM_M_SetBufferNodeNum'] = ('不适用', '全局默认槽数的写入方：引用方只有 ModuleFrame 自身与 ModuleProxy（服务端启动时按 ModuleProxyConfiguration.ini 的 '
+                                             'BufferNodeNum 写入，03483_180147090 只是 DAT_1802a6688 = param_1）；SDK 无同名入口（只有按模块的 IMVS_PF_SetImageBufferNodeNum）。'
+                                             '本方默认槽数取同源同值 2（SevResultSharedMemory.BufferNodeCount），按模块覆盖已实现，不需要运行时全局写入口')
+OVERRIDE['VM_M_GetBufferNodeNum'] = ('不适用', '原生工具读取全局槽数的通道（56 个工具 DLL 导入，03484_180147170 仅读 DAT_1802a6688）。'
+                                             '本方槽轮转由结果缓存内部完成（SevResultSharedMemory.SlotOf：默认 2 槽 + 按模块覆盖），'
+                                             'C# 工具不读这个全局值，随工具迁移时按框架 API 取即可')
+OVERRIDE['VM_M_ForceDeepCopyImage'] = ('不适用', '全局开关（DAT_1802b229c）：控制共享内存写图像时是否强制复制字节，'
+                                                '未强制时可在图像未变时复用上一轮缓冲。引用方只有 ModuleFrame 自身与 ModuleProxy，读取点在写方内部。'
+                                                '本方写方固定按执行号写槽并带执行号校验（SevResultSharedMemory.TryWrite），等价于始终强制复制，没有「引用复用」分支')
 for n in ['AllocateAlgMemory', 'AllocateAlgMemory64', 'ReleaseAlgMemory', 'AllocateMemoryInPool', 'ReleaseMemoryInPool']:
     OVERRIDE['VM_M_' + n] = ('不适用', '原厂进程内原生算法内存分配器（0x1801334c0：按 nSize/nAlignment 给原生模块 DLL 分配对齐缓冲，超 100000000 字节走另一分配器）；NativeMethods 无同名入口、全仓零引用。本产品算法为托管 + HALCON，缓冲由托管数组/HALCON 自有内存承担')
 for n in ['ReleaseSolSharedMemory', 'ReleaseSolSharedMemorySp', 'ReleaseGroupDataSharedMemory', 'ReleaseGroupDataSharedMemorySp',
@@ -163,8 +184,15 @@ for n in ['AddContainerRelateModule', 'GetContainerRelateModuleInfo']:
     OVERRIDE['VM_M_' + n] = ('等价', 'IMVS_AddContainerRelateModule / GetContainerRelateModuleInfo')
 
 # 回调
-for n in ['SetNotifyEventCallback', 'SetEventCalBack', 'SetCustomDataCallBack', 'NotifyEvent', 'SetLogLevel']:
-    OVERRIDE['VM_M_' + n] = ('缺', '无通知事件/自定义数据回调/日志级别入口（平台输出信息回调另有 IMVS_RegisterOutputPlatformInfoCallBack）')
+OVERRIDE['VM_M_SetNotifyEventCallback'] = ('缺', '工具层事件订阅契约：被 8 个相机/采集类模块 DLL 导入（ImageSource/ImageAcquisition/GlobalCamera/'
+                                                 'DynamicParamCamera/DataRecord/CommDevice/CommManager/LightControl），'
+                                                 '原厂 03333_180135ef0 把回调注册进服务端事件分发器（空指针回 0xE0000001）。'
+                                                 '本方工具为 C#，事件通道随工具迁移时按框架 API 落地，不单独造平台入口')
+for n in ['SetEventCalBack', 'SetCustomDataCallBack', 'NotifyEvent', 'SetLogLevel']:
+    OVERRIDE['VM_M_' + n] = ('不适用', '服务端内部回调槽与日志级别：SetEventCalBack/SetCustomDataCallBack 只是写函数指针 + 默认桩 FUN_180001c30'
+                                   '（03428_180141260 / 03429_180141280），SetLogLevel 写日志对象 +0x40（03432_1801415d0），'
+                                   'NotifyEvent 是内部事件触发（03444_180142850）；四者引用方都只有 ModuleFrame 自身与 ModuleProxy。'
+                                   '本方平台输出走 IMVS_RegisterOutputPlatformInfoCallBack + RaisePlatformInfo，日志级别由 SunEyeVision.Log 统一管理')
 
 # 连接订阅
 for n in ['ConnectModule', 'DisConnectModule', 'SubScribe', 'UnSubScribe']:

@@ -393,8 +393,18 @@ public class ModuleDisplayDecorator : DecoratorBase, IDecorate, IDisposable
 					sevModule = sevModule?.GetRelatedImageSourceModule();
 				}
 				bool sameParent = sevModule != null && SevModule != null && sevModule.Parent == SevModule.Parent;
-				bool inScope = sameParent && (SevModule == sevModule || (SevModule.FrontModules?.Contains(sevModule) ?? false));
-				SunEyeVision.Log.LogHelper.Info($"[图像源列表] display={SelectedImage.DisplayObject?.GetType().Name ?? "null"} owner={((SelectedImage.DisplayObject as SunEyeVision.XmlParser.Object)?.Owner?.GetType().Name ?? "null")} 关联模块={sevModule?.GetType().Name ?? "null"} 源节点={isSourceNode} 同父={sameParent} 在范围={inScope} 当前模块={SevModule?.GetType().Name ?? "null"} 图像项={ImageViewList?.Count ?? -1}");
+				// 原厂按引用相等判定（VmModule == vmModule）；本方实测同一节点会出现两个实例，
+				// 引用比较恒 false 导致本地图片列表永不显示。按模块身份（ID + 类型名）比较，
+				// 语义仍是"同一个模块"，实例分裂本身另行告警暴露。
+				bool sameModule = sameParent
+					&& SevModule.ID == sevModule.ID
+					&& string.Equals(SevModule.ModuleTypeName, sevModule.ModuleTypeName, StringComparison.Ordinal);
+				bool inScope = sameParent && (sameModule || (SevModule.FrontModules?.Contains(sevModule) ?? false));
+				if (sameParent && !sameModule)
+				{
+					SunEyeVision.Log.LogHelper.Error($"[图像源列表] 模块实例不一致：当前 id={SevModule.ID} 关联 id={sevModule.ID} 类型={sevModule.ModuleTypeName}");
+				}
+				SunEyeVision.Log.LogHelper.Info($"[图像源列表] display={SelectedImage.DisplayObject?.GetType().Name ?? "null"} owner={((SelectedImage.DisplayObject as SunEyeVision.XmlParser.Object)?.Owner?.GetType().Name ?? "null")} 关联模块={sevModule?.GetType().Name ?? "null"} 源节点={isSourceNode} 同父={sameParent} 同模块={sameModule} 在范围={inScope} 当前模块={SevModule?.GetType().Name ?? "null"} 图像项={ImageViewList?.Count ?? -1}");
 				if (inScope)
 				{
 					if (sevModule != imageAlgorithmTabRoot?.Owner)

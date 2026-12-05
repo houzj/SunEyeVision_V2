@@ -1854,13 +1854,13 @@ public class SevModule : SevFrameTreeBase, ISevModule, ISevFrameBase, IParent, I
 	/// <summary>
 	/// 按包内 &lt;模块名&gt;Algorithm.xml 的 DefaultValue 初始化参数表。
 	/// 原件由服务端在创建模块时把默认值写进参数表，本产品没有服务端，改在模块初始化时填写。
+	/// 这里不能因为「参数表已有若干项」就整体跳过：建模块时服务端会先写入模块状态参数
+	/// （如 ImageNumber），一旦提前返回，ImageSourceType 等默认值就永远缺失，
+	/// 读取处（ModuleDisplayDecorator.set_SelectedImage）会抛「参数不存在」并静默隐藏本地图片列表。
+	/// 逐项 TryAdd 本身幂等，已有值不会被覆盖，因此无需整体跳过。
 	/// </summary>
 	private void ApplyDefaultParams(string moduleName)
 	{
-		if (ParamValues.Count != 0)
-		{
-			return;
-		}
 		string moduleDir = ((ISevModule)this).ModuleDir;
 		if (string.IsNullOrEmpty(moduleDir))
 		{

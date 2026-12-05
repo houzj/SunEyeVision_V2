@@ -542,6 +542,31 @@ public sealed class SevCorePlatformBackend : ISevPlatformHostBackend
 		uint id = isGroup ? world.NextGroupId() : world.NextModuleId();
 		SevEngineModule engineModule = world.Add(id, finalDisplayName, moduleName, parentId, isGroup ? 20u : 0u);
 		FillEnginePorts(engineModule, moduleName);
+		// 原厂服务端在建模块时按包内声明把参数初值写进参数表：
+		// <模块名>Algorithm.xml 的 ParamItem/DefaultValue，以及 AlgorithmTab/Group.xml 里连带声明的公共参数。
+		// 客户端构造不写参数（原厂 ImageSourceModuleTool 也不写），参数读取一律回到这里。
+		if (!isGroup && engineModule != null)
+		{
+			string moduleDir = null;
+			if (SevSolution.ModulePathList != null)
+			{
+				SevSolution.ModulePathList.TryGetValue(moduleName, out moduleDir);
+			}
+			foreach (KeyValuePair<string, string> pair in SevModuleDeclaration.GetDefaultParams(moduleDir, moduleName))
+			{
+				if (!engineModule.Parameters.ContainsKey(pair.Key))
+				{
+					engineModule.Parameters[pair.Key] = pair.Value;
+				}
+			}
+			foreach (KeyValuePair<string, string> pair in SevModuleDeclaration.GetDeclaredDefaults(moduleDir, moduleName))
+			{
+				if (!engineModule.Parameters.ContainsKey(pair.Key))
+				{
+					engineModule.Parameters[pair.Key] = pair.Value;
+				}
+			}
+		}
 		// 原厂服务端在建模块时给出模块自身参数的初值（客户端只读）。
 		// 图像源的图片列表数量 ImageNumber 是模块状态，原厂由服务端维护。
 		if (!isGroup && string.Equals(moduleName, "ImageSource", StringComparison.Ordinal)

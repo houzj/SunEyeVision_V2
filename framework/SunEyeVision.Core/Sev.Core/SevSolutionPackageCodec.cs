@@ -107,6 +107,20 @@ public static class SevSolutionPackageCodec
 		return blocks;
 	}
 
+	/// <summary>
+	/// 图像源的界面命令参数（点按钮时写一次、由模块立即消费）。原厂方案包内不含这些名字
+	/// （ext-test.sol 实测 0 处），它们是客户端即时动作，写盘只会把最后一次的绝对路径带进方案。
+	/// </summary>
+	private static readonly HashSet<string> TransientImageParams = new HashSet<string>(StringComparer.Ordinal)
+	{
+		"AddImage",
+		"AddRpDir",
+		"DeleteImage",
+		"ClearImage",
+		"SelectExecutePic",
+		"CancelExecutePic"
+	};
+
 	/// <summary>判断节点是否为图像源模块（原厂按模块名分派图片附件，见 ImageSourceModule/0x1800171a0）。</summary>
 	private static bool IsImageSource(SevSolutionFileStore.ModuleNode node)
 	{
@@ -231,7 +245,7 @@ public static class SevSolutionPackageCodec
 			}
 			foreach (string key in node.Params.Keys.ToList())
 			{
-				if (IsClientProjectedImageParam(key))
+				if (IsClientProjectedImageParam(key) || TransientImageParams.Contains(key))
 				{
 					node.Params.Remove(key);
 				}
@@ -658,9 +672,10 @@ public static class SevSolutionPackageCodec
 					continue;
 				}
 				present.Add(name);
-				// 图像源的客户端投影参数（ImageNumber / ImagePath{i} / GetAllExecutePic）不写盘：
-				// 模板里可能还留着上一次写进去的绝对路径，这里清空值，避免方案包带本机路径。
-				if (owner != null && IsImageSource(owner) && IsClientProjectedImageParam(name))
+				// 图像源的客户端投影参数（ImageNumber / ImagePath{i} / GetAllExecutePic）与界面命令参数
+				// 都不写盘：模板里可能还留着上一次写进去的绝对路径，这里清空值，避免方案包带本机路径。
+				if (owner != null && IsImageSource(owner)
+					&& (IsClientProjectedImageParam(name) || TransientImageParams.Contains(name)))
 				{
 					for (int k = 0; k < FrameSlotSize - FrameValueOffset; k++)
 					{

@@ -870,11 +870,14 @@ internal static class NativeMethods
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
 	public static int IMVS_ImportProcess(IntPtr handle, [MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "SunEyeVision.PlatformSDKCS.UTF8Marshaler")] string strPath, string strPassword, uint nIsIgnoreGlobal, uint nIdAllocateWay)
 	{
-				// 全局模块来自当前方案（nIsIgnoreGlobal 由导入实现按方案既有全局模块处理），这里只做流程自身的展开。
+		// 全局模块来自当前方案（nIsIgnoreGlobal 由导入实现按方案既有全局模块处理），这里只做流程自身的展开。
 		ISevPlatformHostBackend backend = SevPlatformHostBackend.Engine;
-		return backend.TryImportProcess(strPath, out uint _, out string _)
-		    ? SevPlatformHost.Ok
-		    : SevPlatformHost.ParamNotExist;
+		bool ok = backend.TryImportProcess(strPath, out uint processId, out string processName);
+		// 原厂服务端导入完成后发 809 导入结束；客户端 SyncImportProcess 在 SyncWaitor 上等它置位并回填
+		// 新流程 ID/名称，缺这一条导入流程会永久阻塞（ProcessManager.cs:212-240）。
+		CSevObjectBase.RaiseProcessImportEnd(processId, processName, strPath,
+			ok ? 0 : SevPlatformHost.ParamNotExist);
+		return ok ? SevPlatformHost.Ok : SevPlatformHost.ParamNotExist;
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
@@ -2254,8 +2257,17 @@ internal static class NativeMethods
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
 	public static int IMVS_PF_ImportProcess(IntPtr handle, [MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "SunEyeVision.PlatformSDKCS.UTF8Marshaler")] string strImportPath, string strPassword, bool bOverrideGlobal, uint nIdAllocateWay, ref ImvsSdkDefine.IMVS_SYNC_IMPORT_PROCESS_INFO pstProcessInfo)
 	{
-				// NA: 单进程形态没有跨进程句柄（原厂 PF_* 用于跨进程/远程场景）
-		return SevPlatformHost.NotSupported;
+		// 同步导入流程：建流程节点与子树并回填 ID/显示名（客户端按 nProcID 在对象图里找新流程，
+		// 见 SevProcedure.Load）。密码与全局覆盖位由导入实现按当前方案处理，单进程下无服务端分支。
+		ISevPlatformHostBackend backend = SevPlatformHostBackend.Engine;
+		if (!backend.TryImportProcess(strImportPath, out uint processId, out string processName))
+		{
+			return SevPlatformHost.ParamNotExist;
+		}
+		pstProcessInfo.nProcID = processId;
+		pstProcessInfo.strProcName = StringUtil.UTF8GetFixLenBytes(processName ?? string.Empty, 64);
+		pstProcessInfo.nReserved = new uint[4];
+		return SevPlatformHost.Ok;
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。

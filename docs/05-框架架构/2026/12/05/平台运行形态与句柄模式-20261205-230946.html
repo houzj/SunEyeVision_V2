@@ -1129,8 +1129,19 @@ P2–P4 未开始。P1 逐行读原件后发现依赖比初版清单更宽，按
 每项 612 字节。2064 项时按 1.26 MB 写进约 0.8 MB 缓冲，堆被踩坏，下一次编组即崩。
 修复：后端改按 <code>IMVS_MODULE_BASIC_INFO_LIST</code> 填（模块 ID / 显示名 256 / 模块名 64 / 16 个保留字），
 与 SDK 声明同构。修复后同一操作不再崩溃，且该路径全平台共用，其他按类型取模块的调用同样受益。</li>
+<li><b>保存实测（2026-12-06）</b>：主窗口工具栏第一个图标即「保存」（<code>205,60</code> 窗口坐标），
+保存后 <code>SystemLog.log</code> 记录「保存方案，路径：…group-test.Sev」。解包保存结果（18 个条目）逐文件扫描
+<code>AllItemsId</code> / <code>TargetDevice</code> / <code>ControllerOK</code> 均无命中，证实通信行没有写入方案，
+与上条结构原因一致。</li>
+<li><b>输出设置「多选」加号已能弹出批量选择窗（<code>Picker</code>）</b>：窗口标题「批量选择」，左侧「选择列表」树显示
+「图像源1」与展开箭头，底部「包含模块名称」勾选框 + 取消/确定；点「取消」可正常关闭。
+但本轮用坐标点击与语义 <code>check</code> 均未能勾选树节点（语义接口报 <code>AMBIGUOUS_TARGET</code>：树项无唯一名），
+节点也未被展开，因此「多选」这条加参数路径<b>尚未验证通过</b>，归入下一步：核对
+<code>CheckBoxConfigTreeView</code> 的 <code>IsExpanded</code> 绑定（当前是<em>控件级单一属性</em>，所有节点共用）
+与 <code>Holder.CheckEnabled</code> 在子项未加载时的回写行为（<code>EnumEntrysA.Count==0</code> 时 getter 只回
+<code>ParentTree==null?false:checkEnabled</code>，点击后被读回 false，表现为「点不动」）。</li>
 </ul>
-<p><b>未落地</b>：P5 剩余项（重开后运行参数行恢复、通信行随方案保存/重开恢复）与动态参数恢复链。
+<p><b>未落地</b>：P5 剩余项（重开后运行参数行恢复、通信行随方案保存/重开恢复、多选树勾选）与动态参数恢复链。
 通信行当前存放在 <code>SevProcedureCommModule</code> 的参数表里，而该模块是流程的 relate module、不在
 <code>SevSolution.Modules</code> 树内，方案捕获（<code>SevSolutionFileStore.Capture</code> 只走模块树）不会写它；
 原厂该模块的落盘形态需要一份「原厂已配置通信项并保存的方案」样本才能取证，不自行设计格式。

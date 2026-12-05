@@ -807,14 +807,32 @@ RTTI COL <code>0x24e2e8</code> → <code>.?AVCLoopNode@@</code>；表内两个�
 <li>多一个块（删除过模块）或少一个块（新增过模块）都走按块重建：存活模块沿用模板块头与键值段，只按模型重写参数槽并同步块头两个 DWORD；新增模块按同一 520 字节布局追加；<b>最后一个块之后的全局尾部段原样搬过去</b>。</li>
 <li>模板里一个模块块都找不到（老的单块/宽名格式）才全新生成。</li>
 </ul>
+<h3>无参数计数的宽名块：靠网格判定参数区终点</h3>
+<p>V4.4 的块头带参数个数（<code>+516</code>），更早的宽名块（UTF-16 块名、块头 264 字节）没有这个字段。
+按 1284 步长一路扫到块尾会把<b>键值段</b>读成参数：<code>ext-test.sev</code> 的 ImageSource 块实际只有 22 个参数，
+<code>272 + 22×1284 = 28520</code> 正好是键值段头 <code>00 00 00 01 | 00 00 00 06</code>（6 个图片名/XML 载荷）；
+再往后读出来的全是 <code>ueType="string"…</code> 这类 XML 片段。现在改为「网格上第一个不像参数名的位置即参数区终点」，
+把这一段留给键值段原样保留。</p>
+<p>另外，块名落点并不保证 2 字节对齐（前一块键值段字节数可能是奇数）：<code>ext-test.sev</code> 第二个块
+<code>1-IMVSCircleFindModu.mdata</code> 在 32704。此前把整段按 UTF-16 解码再跑正则，会从这个偶数起点整体错位、
+只认出第一个块，保存时第二个块被当作不存在而丢弃（约 45KB）。现改为在字节流里定位 <code>".mdata"</code>
+的 UTF-16 编码再向前回溯块名，任意奇偶落点都能认出。</p>
+<h3>不透明槽原样保留</h3>
+<p>有些参数值不是「UTF-8 文本 + 终止符 + 全零」：可能带嵌入 NUL、或占满 1024 字节无终止符（工具二进制参数）。
+按文本读回会截断，再按文本回写就把剩余字节清零（<code>ext-test.sev</code> 实测一次保存被抹掉 1521 字节）。
+现在这类槽判定为「不透明」，补丁与重建都原样拷贝原字节，不参与覆盖。</p>
 <div class="note">
 <p><b>验证（临时控制台，只跑编解码）</b>：</p>
 <ul>
-<li>无结构变化：<code>probe-A.sol</code> 读→写后 <code>MoudleFrame</code> 174540 字节<b>逐字节相同</b>。</li>
+<li>无结构变化：<code>probe-A.sol</code> 读→写后 <code>MoudleFrame</code> 174540 字节<b>逐字节相同</b>；
+<code>ext-test.sev</code>（宽名、无计数、22 槽 + 键值段）90696 字节同样逐字节相同。</li>
 <li>新增一个模块：块链 0 → 1 → 999（内容 1288 / 1 槽）→ 尾部；尾部从 171926 平移到 173730，
-<code>GlobalVarBinding</code>/<code>RunningPolicy</code>/<code>procedure-10000-data</code> 全在，原模块参数仍 23 / 108。</li>
+<code>GlobalVarBinding</code>/<code>RunningPolicy</code>/<code>procedure-10000-data</code> 全在，原模块参数仍 23 / 108；
+<code>ext-test.sev</code> 新增模块后键值段里 8 处 <code>ParamRoot</code> 载荷全部保留。</li>
 <li>删除模块 1：块链只剩 0 → 尾部（31394），<code>1-IMVSBlobFindModu.mdata</code> 已不存在，尾部仍在。</li>
-<li>两个原厂样本逐参数往返一致，<code>UiParamData</code> 四个条目字节相同。</li>
+<li>全样本扫（19 个 <code>.sol/.Sev</code>）：17 个原样保存逐字节相同且逐参数一致；仅 <code>roundtrip*.Sev</code>
+三个遗留的空文件（只有一个流程块、无参数）被归一化成 0/1 两块，内容无损失；<code>mine-as.sol</code> 是旧的单
+<code>solution.json</code> 容器，按零兼容不读。</li>
 </ul>
 <p><b>已知限制</b>：尾部是不可解析的字节块，删模块时其中仍会留下指向该模块的旧绑定记录
 （本方以 <code>ModuleBindings</code> 条目为准，读回不受影响）；新增流程不产生新的

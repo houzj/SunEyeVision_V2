@@ -128,14 +128,9 @@ public static class SevSolutionPackageCodec
 		bool wide = data.Length > 9 && data[8] >= (byte)'0' && data[8] <= (byte)'9' && data[9] == 0;
 		if (wide)
 		{
-			string text = Encoding.Unicode.GetString(data);
-			foreach (System.Text.RegularExpressions.Match match in System.Text.RegularExpressions.Regex.Matches(text, @"(\d+)(?:-\d+)?-(?:Group-|Loop-)?[A-Za-z0-9_]+\.mdata"))
+			foreach ((int NameOffset, uint ModuleId) name in FindWideBlockNames(data))
 			{
-				if (uint.TryParse(match.Groups[1].Value, out uint id))
-				{
-					int nameOffset = match.Index * 2;
-					blocks.Add(new ModuleBlock(nameOffset, nameOffset + 264, id, true, -1));
-				}
+				blocks.Add(new ModuleBlock(name.NameOffset, name.NameOffset + 264, name.ModuleId, true, -1));
 			}
 			return blocks;
 		}
@@ -151,6 +146,82 @@ public static class SevSolutionPackageCodec
 			blocks.Add(new ModuleBlock(match.Index, regionStart, id, false, count));
 		}
 		return blocks;
+	}
+
+	/// <summary>
+	/// 宽名（UTF-16LE）块的块名位置。
+	///
+	/// 不能把整段缓冲区按 UTF-16 解码后跑正则：块的自定义数据段长度可能是奇数，
+	/// 后面的块名就落在奇数字节上，整段解码从偶数起点开始会全体错位、漏掉这些块
+	/// （<c>ext-test.sev</c>：第二个块 <c>1-IMVSCircleFindModu.mdata</c> 在 32704，
+	/// 整段解码只认出第一个块，保存时约 45KB 数据被判为「没有块」而丢弃）。
+	/// 这里直接在字节流里找 <c>".mdata"</c> 的 UTF-16 编码，再按 2 字节步长向前回溯块名。
+	/// </summary>
+	private static List<(int NameOffset, uint ModuleId)> FindWideBlockNames(byte[] data)
+	{
+		List<(int, uint)> result = new List<(int, uint)>();
+		byte[] marker = Encoding.Unicode.GetBytes(".mdata");
+		int from = 0;
+		while (true)
+		{
+			int dot = IndexOfBytes(data, marker, from);
+			if (dot < 0)
+			{
+				break;
+			}
+			from = dot + 1;
+			int start = dot - 2;
+			while (start >= 0 && data[start] != 0 && IsBlockNameChar((char)data[start]))
+			{
+				start -= 2;
+			}
+			start += 2;
+			if (dot <= start)
+			{
+				continue;
+			}
+			string name = Encoding.Unicode.GetString(data, start, dot - start);
+			if (!System.Text.RegularExpressions.Regex.IsMatch(
+				name, @"^(\d+)(?:-\d+)?-(?:Group-|Loop-)?[A-Za-z0-9_]+$"))
+			{
+				continue;
+			}
+			int digitsEnd = 0;
+			while (digitsEnd < name.Length && name[digitsEnd] >= '0' && name[digitsEnd] <= '9')
+			{
+				digitsEnd++;
+			}
+			if (uint.TryParse(name.Substring(0, digitsEnd), out uint id))
+			{
+				result.Add((start, id));
+			}
+		}
+		return result;
+	}
+
+	private static bool IsBlockNameChar(char value)
+	{
+		return (value >= '0' && value <= '9') || (value >= 'A' && value <= 'Z')
+			|| (value >= 'a' && value <= 'z') || value == '_' || value == '-';
+	}
+
+	/// <summary>字节流里找子串，返回起点；找不到返回 -1。</summary>
+	private static int IndexOfBytes(byte[] data, byte[] marker, int from)
+	{
+		int limit = data.Length - marker.Length;
+		for (int i = Math.Max(0, from); i <= limit; i++)
+		{
+			int j = 0;
+			while (j < marker.Length && data[i + j] == marker[j])
+			{
+				j++;
+			}
+			if (j == marker.Length)
+			{
+				return i;
+			}
+		}
+		return -1;
 	}
 
 	/// <summary>读原厂块头记录的参数个数；读不到（越界、为 0、超出后续可容纳槽位）时返回 -1。</summary>
@@ -177,6 +248,75 @@ public static class SevSolutionPackageCodec
 		}
 		return (int)count;
 	}
+
+	/// <summary>
+	/// 无参数计数的块（宽名旧布局）按槽位网格数出真正的参数个数：
+	/// 网格上第一个不像参数名的位置就是参数区终点，其后是模块键值段。
+	/// <c>ext-test.sev</c> 的 ImageSource 块有 22 个参数，272 + 22×1284 = 28520，
+	/// 正是键值段头 <c>00 00 00 01 | 00 00 00 06</c>；不设上限会一路读进键值段，
+	/// 把图片名、XML 载荷当成参数读出来，保存时再按文本回写就把它们改坏。
+	/// </summary>
+	private static int FindParamSlotCount(byte[] data, int regionStart, int maxSlots)
+	{
+		int count = 0;
+		while (count < maxSlots)
+		{
+			int offset = regionStart + count * FrameSlotSize;
+			if (offset + FrameSlotSize > data.Length || !LookLikeParamName(data, offset))
+			{
+				break;
+			}
+			count++;
+		}
+		return count;
+	}
+
+	/// <summary>
+	/// 槽值是否为「纯 UTF-8 文本」：值区第一个 NUL 之前是合法 UTF-8，之后必须全零。
+	/// 占满 1024 字节（无终止符）或终止符后仍有数据，说明这一格承载二进制/多段数据，
+	/// 按文本重写会丢字节（ext-test.sev 实测一次保存被抹掉 1521 字节），调用方应原样保留。
+	/// </summary>
+	private static bool IsPlainTextSlot(byte[] data, int offset)
+	{
+		int valueStart = offset + FrameValueOffset;
+		int valueLength = FrameSlotSize - FrameValueOffset;
+		if (valueStart < 0 || valueStart + valueLength > data.Length)
+		{
+			return false;
+		}
+		int end = -1;
+		for (int i = 0; i < valueLength; i++)
+		{
+			if (data[valueStart + i] == 0)
+			{
+				end = i;
+				break;
+			}
+		}
+		if (end < 0)
+		{
+			return false;
+		}
+		for (int i = end + 1; i < valueLength; i++)
+		{
+			if (data[valueStart + i] != 0)
+			{
+				return false;
+			}
+		}
+		try
+		{
+			StrictUtf8.GetString(data, valueStart, end);
+		}
+		catch (DecoderFallbackException)
+		{
+			return false;
+		}
+		return true;
+	}
+
+	/// <summary>严格 UTF-8 解码器（非法序列抛异常，用于判定槽值是否可安全按文本处理）。</summary>
+	private static readonly UTF8Encoding StrictUtf8 = new UTF8Encoding(false, true);
 
 	/// <summary>该偏移处是否像一个参数名（ASCII 标识符，长度不超过槽内名字段）。</summary>
 	private static bool LookLikeParamName(byte[] data, int offset)
@@ -809,7 +949,9 @@ public static class SevSolutionPackageCodec
 			List<KeyValuePair<string, string>> missing = new List<KeyValuePair<string, string>>();
 			appended.Add(missing);
 			int scanned = Math.Max(0, (end - regions[i].RegionStart) / FrameSlotSize);
-			int slotCount = regions[i].ParamCount >= 0 ? Math.Min(regions[i].ParamCount, scanned) : scanned;
+			int slotCount = regions[i].ParamCount >= 0
+				? Math.Min(regions[i].ParamCount, scanned)
+				: FindParamSlotCount(buffer, regions[i].RegionStart, scanned);
 			HashSet<string> present = new HashSet<string>(StringComparer.Ordinal);
 			for (int slot = 0; slot < slotCount; slot++)
 			{
@@ -820,6 +962,14 @@ public static class SevSolutionPackageCodec
 					continue;
 				}
 				present.Add(name);
+				// 值不是「UTF-8 文本 + 终止符 + 全零」的槽属于不透明数据（原厂把二进制/多段数据
+				// 放在 1024 字节值区里，可能带嵌入 NUL 或占满整槽）。本方按文本读回时会被截断，
+				// 再按文本回写就会把剩余字节清零——ext-test.sev 实测一次保存被抹掉 1521 字节。
+				// 这类槽一律原样保留，不参与覆盖。
+				if (!IsPlainTextSlot(buffer, offset))
+				{
+					continue;
+				}
 				// 图像源的客户端投影参数（ImageNumber / ImagePath{i} / GetAllExecutePic）与界面命令参数
 				// 都不写盘：模板里可能还留着上一次写进去的绝对路径，这里清空值，避免方案包带本机路径。
 				if (owner != null && IsImageSource(owner)
@@ -931,13 +1081,13 @@ public static class SevSolutionPackageCodec
 			}
 		}
 		int dataStart = blockEnd;
-		if (block.ParamCount >= 0)
+		int maxSlots = Math.Max(0, (blockEnd - block.RegionStart) / FrameSlotSize);
+		int parameterSlots = block.ParamCount >= 0
+			? block.ParamCount
+			: FindParamSlotCount(data, block.RegionStart, maxSlots);
+		if (parameterSlots >= 0 && parameterSlots <= maxSlots)
 		{
-			long candidate = block.RegionStart + (long)block.ParamCount * FrameSlotSize;
-			if (candidate <= blockEnd)
-			{
-				dataStart = (int)candidate;
-			}
+			dataStart = block.RegionStart + parameterSlots * FrameSlotSize;
 		}
 		return new ModuleSpan(block, blockEnd, dataStart);
 	}
@@ -983,9 +1133,26 @@ public static class SevSolutionPackageCodec
 			}
 			byte[] header = new byte[headerSize];
 			bool found = spans.TryGetValue(module.Id, out ModuleSpan existing);
+			// 模板里该模块原来各槽位的偏移：不透明槽（二进制/多段值）按名字找到后原样拷贝，
+			// 避免重建时被按文本重写而丢字节。
+			Dictionary<string, int> originalSlots = null;
 			if (found)
 			{
 				Array.Copy(template, existing.Block.NameOffset, header, 0, headerSize);
+				int originalCount = existing.Block.ParamCount >= 0
+					? existing.Block.ParamCount
+					: FindParamSlotCount(template, existing.Block.RegionStart,
+						Math.Max(0, (existing.DataStart - existing.Block.RegionStart) / FrameSlotSize));
+				originalSlots = new Dictionary<string, int>(StringComparer.Ordinal);
+				for (int slotIndex = 0; slotIndex < originalCount; slotIndex++)
+				{
+					int offset = existing.Block.RegionStart + slotIndex * FrameSlotSize;
+					string slotName = ReadAscii(template, offset, FrameValueOffset - 1);
+					if (!string.IsNullOrEmpty(slotName))
+					{
+						originalSlots[slotName] = offset;
+					}
+				}
 			}
 			else
 			{
@@ -1007,6 +1174,13 @@ public static class SevSolutionPackageCodec
 			{
 				foreach (KeyValuePair<string, string> pair in module.Params)
 				{
+					if (originalSlots != null && originalSlots.TryGetValue(pair.Key, out int originalOffset)
+						&& !IsPlainTextSlot(template, originalOffset))
+					{
+						body.Write(template, originalOffset, FrameSlotSize);
+						slots++;
+						continue;
+					}
 					byte[] slot = new byte[FrameSlotSize];
 					WriteAscii(slot, 0, pair.Key, FrameValueOffset - 1);
 					// 图像源的客户端投影参数与界面命令参数不写值（与 <see cref="PatchModuleFrame"/> 同一口径）。
@@ -1566,7 +1740,9 @@ public static class SevSolutionPackageCodec
 			// （块名 + 长度 + 二进制载荷，绑定表就在其中），按 1284 步长硬扫会把二进制当参数名和值读进来，
 			// 保存时再按文本回写，等于把原厂的自定义数据改坏。
 			int scanned = Math.Max(0, (end - regions[i].RegionStart) / FrameSlotSize);
-			int slotCount = regions[i].ParamCount >= 0 ? Math.Min(regions[i].ParamCount, scanned) : scanned;
+			int slotCount = regions[i].ParamCount >= 0
+				? Math.Min(regions[i].ParamCount, scanned)
+				: FindParamSlotCount(data, regions[i].RegionStart, scanned);
 			for (int slot = 0; slot < slotCount; slot++)
 			{
 				int offset = regions[i].RegionStart + slot * FrameSlotSize;

@@ -970,7 +970,7 @@ public sealed class SevCorePlatformBackend : ISevPlatformHostBackend
 	/// （03192_180125510.c:59-225）→ CControlDelegate::SetModuleParam 逐项写入
 	/// （01076_180042760.c:62-105），只覆盖算法参数。
 	/// 本方单进程后端按模块 Algorithm.xml 的 DefaultValue 逐项写回 ParamValues，
-	/// 并对实际变化的键调用 NotifyParamChanged；不 clear 整表，
+	/// 并对每个键调用 NotifyParamChanged；不 clear 整表，
 	/// 避免丢失 ImageNumber 等运行状态，也不清 ParamBinary / UIParams。
 	/// </summary>
 	public bool TryResetModuleParams(uint moduleId)
@@ -989,10 +989,6 @@ public sealed class SevCorePlatformBackend : ISevPlatformHostBackend
 		}
 		foreach (KeyValuePair<string, string> pair in SevModuleDeclaration.GetDefaultParams(moduleDir, moduleName))
 		{
-			if (module.ParamValues.TryGetValue(pair.Key, out string oldValue) && string.Equals(oldValue, pair.Value, StringComparison.Ordinal))
-			{
-				continue;
-			}
 			module.ParamValues[pair.Key] = pair.Value;
 			module.NotifyParamChanged(pair.Key, pair.Value);
 		}

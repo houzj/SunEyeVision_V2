@@ -166,6 +166,13 @@ internal sealed class SevPlatformClient : IDisposable
 	/// 原厂订阅表查询（SM_GetMultiModuleSubscribe 05957_1806a49f0）命令号经通用发送内层未取证，
 	/// 暂用我方协议号（rule-023 登记）。模式 2 客户端 LoadModuleRelateIO 建立端口关联依赖本查询。
 	/// </summary>
+	/// <summary>单模块自执行：<b>原厂 1013</b>（SM_SelfExecuteOneModule，字节扫描取证）。
+	/// 参数页/缩略图触发的单模块执行走本命令；服务端同步执行完应答。</summary>
+	internal const uint CommandSelfExecuteModule = 1013u;
+
+	/// <summary>单流程执行 V30：<b>原厂 1030</b>（SM_ExecuteOnce_V30）。载荷流程 ID。</summary>
+	internal const uint CommandExecuteOnceV30 = 1030u;
+
 	internal const uint CommandGetSubscriptions = 1075u;
 
 	/// <summary>查询流程列表（<b>我方协议号 1035</b>）：应答 <c>OK-&lt;base64(id:name;…)&gt;</c>。

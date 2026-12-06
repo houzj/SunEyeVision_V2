@@ -668,6 +668,26 @@ internal static class SevPlatformHost
 				: ContinousRunStart(startProcessId, startInterval);
 			return startCode == Ok ? "OK" : SevPlatformFrameCodec.ComposeError(startCode);
 		}
+		if (command == SevPlatformClient.CommandExecuteOnceV30)
+		{
+			// 1030 单流程执行（原厂 SM_ExecuteOnce_V30）：载荷流程 ID，同步执行完应答。
+			if (!uint.TryParse(payload?.Trim(), NumberStyles.Integer, CultureInfo.InvariantCulture, out uint v30ExecuteId))
+			{
+				return SevPlatformFrameCodec.ComposeError(unchecked((int)0xE0000109));
+			}
+			int v30ExecuteCode = ExecuteProcedure(v30ExecuteId);
+			return v30ExecuteCode == Ok ? "OK" : SevPlatformFrameCodec.ComposeError(v30ExecuteCode);
+		}
+		if (command == SevPlatformClient.CommandSelfExecuteModule)
+		{
+			// 1013 单模块自执行（原厂 SM_SelfExecuteOneModule）：载荷模块 ID，同步执行完应答。
+			if (!uint.TryParse(payload?.Trim(), NumberStyles.Integer, CultureInfo.InvariantCulture, out uint selfModuleId))
+			{
+				return SevPlatformFrameCodec.ComposeError(unchecked((int)0xE0000109));
+			}
+			int selfCode = ExecuteModule(selfModuleId);
+			return selfCode == Ok ? "OK" : SevPlatformFrameCodec.ComposeError(selfCode);
+		}
 		if (command == SevPlatformClient.CommandStartContinuousRunV30)
 		{
 			// 1031 单流程连续运行（原厂 SM_ContinousRunStart_V30）：载荷流程 ID。
@@ -4598,10 +4618,9 @@ internal static class SevPlatformHost
 		}
 		if (RemoteBusinessOperationsEnabled && remote != null)
 		{
-			// 模式 2（全链路对照 P0 域 1）：单流程执行投 1003 + 流程 ID
-			//（原厂 ExecuteOnce_V30 的组消息投递语义；服务端 case 1003 按载荷分单流程/全流程）。
+			// 模式 2（P0 域 1）：单流程执行投原厂 1030（SM_ExecuteOnce_V30，字节扫描取证）。
 			string body = remote.Request(
-				SevPlatformClient.CommandExecuteOnce,
+				SevPlatformClient.CommandExecuteOnceV30,
 				processId.ToString(CultureInfo.InvariantCulture));
 			if (SevPlatformFrameCodec.TryParseError(body, out int remoteCode))
 			{
@@ -4690,6 +4709,23 @@ internal static class SevPlatformHost
 	/// <summary>执行单个模块（原厂 IMVS_SelfExecuteOneModule）。</summary>
 	internal static int ExecuteModule(uint moduleId)
 	{
+		SevPlatformClient remote;
+		lock (SyncRoot)
+		{
+			remote = _client;
+		}
+		if (RemoteBusinessOperationsEnabled && remote != null)
+		{
+			// 模式 2（P0 域 1）：单模块自执行投原厂 1013（SM_SelfExecuteOneModule），服务端同步执行完应答。
+			string body = remote.Request(
+				SevPlatformClient.CommandSelfExecuteModule,
+				moduleId.ToString(CultureInfo.InvariantCulture));
+			if (SevPlatformFrameCodec.TryParseError(body, out int remoteCode))
+			{
+				return remoteCode;
+			}
+			return body != null && body.StartsWith("OK", StringComparison.Ordinal) ? Ok : Fail(ParamNotExist);
+		}
 		LogLocalFallback("ExecuteModule");
 		ISevPlatformHostBackend backend = SevPlatformHostBackend.Engine;
 		if (!backend.TryExecuteModule(moduleId))

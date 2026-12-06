@@ -314,7 +314,13 @@ public class ModuleManager
 			SevCoreException ex2 = new SevCoreException(-536870905);
 			throw ex2;
 		}
-		if (nModuleId < 2064)
+		if (SevPlatformHost.RemoteBusinessMode)
+		{
+			// 模式 2：自执行经 1013 同步往返（服务端执行完才应答），完成标志由服务端推送的
+			// 模块级状态承载，本地 mModuSelfExecuteFlag 不会置位——跳过 PrecisionWait 防 UI 卡死
+			// （两进程实测：缩略图点击触发自执行后界面永久等待）。
+		}
+		else if (nModuleId < 2064)
 		{
 			num = nModuleId;
 			SyncWaitor.PrecisionWait(ref mModuSelfExecuteFlag[num], bIsRespondToUI);
@@ -322,22 +328,22 @@ public class ModuleManager
 		if (nModuleId >= 10000 && nModuleId <= 10999)
 		{
 			num = nModuleId - 10000;
-			SyncWaitor.PrecisionWait(ref mProcSelfExecuteFlag[num], bIsRespondToUI);
+			if (!SevPlatformHost.RemoteBusinessMode) SyncWaitor.PrecisionWait(ref mProcSelfExecuteFlag[num], bIsRespondToUI);
 		}
 		if (nModuleId >= 21000 && nModuleId <= 21999)
 		{
 			num = nModuleId - 21000;
-			SyncWaitor.PrecisionWait(ref mComGroupSelfExecuteFlag[num], bIsRespondToUI);
+			if (!SevPlatformHost.RemoteBusinessMode) SyncWaitor.PrecisionWait(ref mComGroupSelfExecuteFlag[num], bIsRespondToUI);
 		}
 		if (nModuleId >= 101000 && nModuleId <= 105999)
 		{
 			num = nModuleId - 101000;
-			SyncWaitor.PrecisionWait(ref mSinGroupSelfExecuteFlag[num], bIsRespondToUI);
+			if (!SevPlatformHost.RemoteBusinessMode) SyncWaitor.PrecisionWait(ref mSinGroupSelfExecuteFlag[num], bIsRespondToUI);
 		}
 		if (nModuleId >= 110000 && nModuleId <= 119999)
 		{
 			num = nModuleId - 110000;
-			SyncWaitor.PrecisionWait(ref mSinModuleSelfExecuteFlag[num], bIsRespondToUI);
+			if (!SevPlatformHost.RemoteBusinessMode) SyncWaitor.PrecisionWait(ref mSinModuleSelfExecuteFlag[num], bIsRespondToUI);
 		}
 	}
 

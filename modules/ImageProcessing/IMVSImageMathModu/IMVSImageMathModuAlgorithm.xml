@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<AlgorithmParamList>
+	<ParamItem>
+		<Name>ArithmeticType</Name>
+		<DefaultValue>1</DefaultValue>
+	</ParamItem>
+	<ParamItem>
+		<Name>ImageWeight1</Name>
+		<DefaultValue>1</DefaultValue>
+	</ParamItem>
+	<ParamItem>
+		<Name>ImageOffset1</Name>
+		<DefaultValue>0</DefaultValue>
+	</ParamItem>
+	<ParamItem>
+		<Name>ImageWeight2</Name>
+		<DefaultValue>1</DefaultValue>
+	</ParamItem>
+	<ParamItem>
+		<Name>ImageOffset2</Name>
+		<DefaultValue>0</DefaultValue>
+	</ParamItem>	
+	<ParamItem>
+		<Name>ImageK1</Name>
+		<DefaultValue>1</DefaultValue>
+	</ParamItem>
+	<ParamItem>
+		<Name>ImageK2</Name>
+		<DefaultValue>1</DefaultValue>
+	</ParamItem>
+	<ParamItem>
+		<Name>ImageC</Name>
+		<DefaultValue>0</DefaultValue>
+	</ParamItem>	
+</AlgorithmParamList>

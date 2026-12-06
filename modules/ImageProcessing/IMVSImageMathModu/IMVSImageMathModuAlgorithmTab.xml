@@ -1,0 +1,616 @@
+<?xml version="1.0" encoding="utf-8"?>
+<AlgorithmTabRoot>
+  <Tabs>
+    <Tab Name="Tab_Basic Params">
+      <Categorys>
+        <Category Name="Tab_Image Input" CanTriggerRun = "TRUE">
+          <Items>
+            <EnumerationG Name="ImageSource1">
+              <Description>Input Source 1</Description>
+              <DisplayName>Input Source 1</DisplayName>
+              <AccessMode>RO</AccessMode>
+              <Triggers>
+                <Trigger>
+                  <Property>CurValue</Property>
+                  <Setters>
+                    <Setter>
+                      <OperationName>SetCombinationSourceOperation</OperationName>
+                      <OperationParams>InputImage1</OperationParams>
+                    </Setter>
+                  </Setters>
+                </Trigger>
+              </Triggers>
+              <Initers>
+                <Setter>
+                  <TargetName>EnumEntrys</TargetName>
+                  <OperationName>GetFrontParamItemsOperation</OperationName>
+                  <OperationParams>IMAGE</OperationParams>
+                </Setter>
+                <Setter>
+                  <TargetName>CurValue</TargetName>
+                  <OperationName>GetSelectedCombinationOperation</OperationName>
+                  <OperationParams>InputImage1</OperationParams>
+                </Setter>
+              </Initers>
+            </EnumerationG>
+            <EnumerationG Name="ImageSource2">
+              <Description>Input Source 2</Description>
+              <DisplayName>Input Source 2</DisplayName>
+              <AccessMode>RO</AccessMode>
+              <Triggers>
+                <Trigger>
+                  <Property>CurValue</Property>
+                  <Setters>
+                    <Setter>
+                      <OperationName>SetCombinationSourceOperation</OperationName>
+                      <OperationParams>InputImage2</OperationParams>
+                    </Setter>
+                  </Setters>
+                </Trigger>
+              </Triggers>
+              <Initers>
+                <Setter>
+                  <TargetName>EnumEntrys</TargetName>
+                  <OperationName>GetFrontParamItemsOperation</OperationName>
+                  <OperationParams>IMAGE</OperationParams>
+                </Setter>
+                <Setter>
+                  <TargetName>CurValue</TargetName>
+                  <OperationName>GetSelectedCombinationOperation</OperationName>
+                  <OperationParams>InputImage2</OperationParams>
+                </Setter>
+              </Initers>
+            </EnumerationG>
+            <Expand>
+              <CurValue>False</CurValue>
+              <Triggers>
+			   <Trigger>
+                  <Property>CurValue</Property>
+                  <Value>False</Value>
+                  <Setters>
+                    <Setter>
+                      <TargetName>ImageWeight1</TargetName>
+                      <OperationName>HiddenOperation</OperationName>
+                    </Setter>
+					<Setter>
+                      <TargetName>ImageOffset1</TargetName>
+                      <OperationName>HiddenOperation</OperationName>
+                    </Setter>
+					<Setter>
+                      <TargetName>ImageWeight2</TargetName>
+                      <OperationName>HiddenOperation</OperationName>
+                    </Setter>
+					<Setter>
+                      <TargetName>ImageOffset2</TargetName>
+                      <OperationName>HiddenOperation</OperationName>
+                    </Setter>
+                  </Setters>
+                </Trigger>
+              </Triggers>
+            </Expand>
+		   <Float Name="ImageWeight1">
+              <Description>Image K1</Description>
+              <DisplayName>Image K1</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <AlgorithmIndex>0x0507</AlgorithmIndex>
+              <CurValue>1</CurValue>
+              <DefaultValue>1</DefaultValue>
+              <MinValue>0</MinValue>
+              <MaxValue>255</MaxValue>
+              <IncValue>0.01</IncValue>
+            </Float>
+            <Float Name="ImageOffset1">
+              <Description>Image Offset 1</Description>
+              <DisplayName>Image Offset 1</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <AlgorithmIndex>0x0507</AlgorithmIndex>
+              <CurValue>0</CurValue>
+              <DefaultValue>0</DefaultValue>
+              <MinValue>-255</MinValue>
+              <MaxValue>255</MaxValue>
+              <IncValue>0.01</IncValue>
+            </Float>
+            <Float Name="ImageWeight2">
+              <Description>Image K2</Description>
+              <DisplayName>Image K2</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <AlgorithmIndex>0x0507</AlgorithmIndex>
+              <CurValue>1</CurValue>
+              <DefaultValue>1</DefaultValue>
+              <MinValue>0</MinValue>
+              <MaxValue>255</MaxValue>
+              <IncValue>0.01</IncValue>
+            </Float>
+            <Float Name="ImageOffset2">
+              <Description>Image Offset 2</Description>
+              <DisplayName>Image Offset 2</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <AlgorithmIndex>0x0507</AlgorithmIndex>
+              <CurValue>0</CurValue>
+              <DefaultValue>0</DefaultValue>
+              <MinValue>-255</MinValue>
+              <MaxValue>255</MaxValue>
+              <IncValue>0.01</IncValue>
+            </Float>
+		 </Items>
+        </Category>
+        <Category Name="Tab_ROI Area" CanTriggerRun = "TRUE">
+          <Items>
+            <GroupLinkItem Name="RoiSelectGroup">
+              <LinkName>RoiSelectGroup</LinkName>
+            </GroupLinkItem>
+            <ROISelecter Name="RoiType">
+              <Description>Shape</Description>
+              <DisplayName>Shape</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <CustomVisible>False</CustomVisible>
+              <FullScreenEnable>True</FullScreenEnable>
+              <SelectType>Single</SelectType>
+              <!-- <ROISelection>Box</ROISelection> -->
+			  <ROISelection>UroBox</ROISelection><!-- 不支持旋转、不显示角度 -->
+            </ROISelecter>
+            <GroupLinkItem Name="InheritWayGroup">
+              <LinkName>InheritWayGroup</LinkName>
+            </GroupLinkItem>
+            <GroupLinkItem Name="AssistGroup">
+              <LinkName>AssistGroup</LinkName>
+            </GroupLinkItem>
+          </Items>
+        </Category>
+        <Category Name="Tab_Image Math" CanTriggerRun = "TRUE">
+          <Items>
+            <Enumeration Name="ArithmeticType">
+              <Description>Image Arithmetic Types</Description>
+              <DisplayName>Tab_Calc Type</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <AlgorithmIndex>0x70601</AlgorithmIndex>
+              <CurValue>0x1</CurValue>
+              <DefaultValue>0x1</DefaultValue>
+              <EnumEntrys>
+                <EnumEntry Name="Add">
+                  <Description>Add operation between two images</Description>
+                  <DisplayName>RunParam_Addition</DisplayName>
+                  <IsImplemented>0x1</IsImplemented>
+                  <Value>0x1</Value>
+                </EnumEntry>
+                <EnumEntry Name="Sub">
+                  <Description>Subtraction operation between two images</Description>
+                  <DisplayName>RunParam_Substraction</DisplayName>
+                  <IsImplemented>0x1</IsImplemented>
+                  <Value>0x2</Value>
+                </EnumEntry>
+                <EnumEntry Name="AbsDiff">
+                  <Description>Absolute Difference operation between two images</Description>
+                  <DisplayName>RunParam_Absolute Difference</DisplayName>
+                  <IsImplemented>0x1</IsImplemented>
+                  <Value>0x3</Value>
+                </EnumEntry>
+                <EnumEntry Name="Max">
+                  <Description>Max value between two images</Description>
+                  <DisplayName>RunParam_Max Value</DisplayName>
+                  <IsImplemented>0x1</IsImplemented>
+                  <Value>0x4</Value>
+                </EnumEntry>
+                <EnumEntry Name="Min">
+                  <Description>Min value between two images</Description>
+                  <DisplayName>RunParam_Min Value</DisplayName>
+                  <IsImplemented>0x1</IsImplemented>
+                  <Value>0x5</Value>
+                </EnumEntry>
+                <EnumEntry Name="Average">
+                  <Description>Mean operation between two images</Description>
+                  <DisplayName>RunParam_Mean Value</DisplayName>
+                  <IsImplemented>0x1</IsImplemented>
+                  <Value>0x6</Value>
+                </EnumEntry>
+                <EnumEntry Name="And">
+                  <Description>AND operation between two images</Description>
+                  <DisplayName>RunParam_AND_Image</DisplayName>
+                  <IsImplemented>0x1</IsImplemented>
+                  <Value>0x7</Value>
+                </EnumEntry>
+                <EnumEntry Name="Or">
+                  <Description>OR operation between two images</Description>
+                  <DisplayName>RunParam_OR_Image</DisplayName>
+                  <IsImplemented>0x1</IsImplemented>
+                  <Value>0x8</Value>
+                </EnumEntry>
+                <EnumEntry Name="Xor">
+                  <Description>XOR operation between two images</Description>
+                  <DisplayName>RunParam_XOR</DisplayName>
+                  <IsImplemented>0x1</IsImplemented>
+                  <Value>0x9</Value>
+                </EnumEntry>
+                <EnumEntry Name="BiImgLinear">
+                  <Description>k1 Multiply Image1 add k2 Multiply Image2 add c operation</Description>
+                  <DisplayName>RunParam_(k1*I1+k2*I2+c)</DisplayName>
+                  <IsImplemented>0x1</IsImplemented>
+                  <Value>0xA</Value>
+                </EnumEntry>
+                <EnumEntry Name="SingleImgLinear">
+                  <Description>k1 Multiply Image1 add c operation</Description>
+                  <DisplayName>RunParam_(k1*I1+c)</DisplayName>
+                  <IsImplemented>0x1</IsImplemented>
+                  <Value>0xB</Value>
+                </EnumEntry>
+                <EnumEntry Name="ADDC">
+                  <Description>RunParam_I1+C</Description>
+                  <DisplayName>RunParam_I1+C</DisplayName>
+                  <IsImplemented>0x1</IsImplemented>
+                  <Value>0xC</Value>
+                </EnumEntry>
+                <EnumEntry Name="SUBC">
+                  <Description>RunParam_I1-C</Description>
+                  <DisplayName>RunParam_I1-C</DisplayName>
+                  <IsImplemented>0x1</IsImplemented>
+                  <Value>0xD</Value>
+                </EnumEntry>
+                <EnumEntry Name="CSUB">
+                  <Description>RunParam_C-I1</Description>
+                  <DisplayName>RunParam_C-I1</DisplayName>
+                  <IsImplemented>0x1</IsImplemented>
+                  <Value>0xE</Value>
+                </EnumEntry>
+                <EnumEntry Name="MUL">
+                  <Description>RunParam_Image1_multiply_Image2</Description>
+                  <DisplayName>RunParam_Image1_multiply_Image2</DisplayName>
+                  <IsImplemented>0x1</IsImplemented>
+                  <Value>0xF</Value>
+                </EnumEntry>
+                <EnumEntry Name="DIV">
+                  <Description>RunParam_Image1_divide_Image2</Description>
+                  <DisplayName>RunParam_Image1_divide_Image2</DisplayName>
+                  <IsImplemented>0x1</IsImplemented>
+                  <Value>0x10</Value>
+                </EnumEntry>
+                <EnumEntry Name="DIVC">
+                  <Description>RunParam_I1/C</Description>
+                  <DisplayName>RunParam_I1/C</DisplayName>
+                  <IsImplemented>0x1</IsImplemented>
+                  <Value>0x11</Value>
+                </EnumEntry>
+                <EnumEntry Name="CDIV">
+                  <Description>RunParam_C/I1</Description>
+                  <DisplayName>RunParam_C/I1</DisplayName>
+                  <IsImplemented>0x1</IsImplemented>
+                  <Value>0x12</Value>
+                </EnumEntry>
+                <EnumEntry Name="ANDC">
+                  <Description>RunParam_Image1 and C</Description>
+                  <DisplayName>RunParam_Image1 and C</DisplayName>
+                  <IsImplemented>0x1</IsImplemented>
+                  <Value>0x13</Value>
+                </EnumEntry>
+                <EnumEntry Name="ORC">
+                  <Description>RunParam_Image1 or C</Description>
+                  <DisplayName>RunParam_Image1 or C</DisplayName>
+                  <IsImplemented>0x1</IsImplemented>
+                  <Value>0x14</Value>
+                </EnumEntry>
+                <EnumEntry Name="XORC">
+                  <Description>RunParam_Image1 XOR C</Description>
+                  <DisplayName>RunParam_Image1 XOR C</DisplayName>
+                  <IsImplemented>0x1</IsImplemented>
+                  <Value>0x15</Value>
+                </EnumEntry>
+                <EnumEntry Name="MAXC">
+                  <Description>RunParam_Image and constant maxima</Description>
+                  <DisplayName>RunParam_Image and constant maxima</DisplayName>
+                  <IsImplemented>0x1</IsImplemented>
+                  <Value>0x16</Value>
+                </EnumEntry>
+                <EnumEntry Name="MINC">
+                  <Description>RunParam_Image and constant minima</Description>
+                  <DisplayName>RunParam_Image and constant minima</DisplayName>
+                  <IsImplemented>0x1</IsImplemented>
+                  <Value>0x17</Value>
+                </EnumEntry>
+                <EnumEntry Name="AVGC">
+                  <Description>RunParam_Image and constant mean</Description>
+                  <DisplayName>RunParam_Image and constant mean</DisplayName>
+                  <IsImplemented>0x1</IsImplemented>
+                  <Value>0x18</Value>
+                </EnumEntry>
+                <EnumEntry Name="ABS_DIFFC">
+                  <Description>Absolute difference of image and constant operation</Description>
+                  <DisplayName>RunParam_Image1 subtract C absolute</DisplayName>
+                  <IsImplemented>0x1</IsImplemented>
+                  <Value>0x19</Value>
+                </EnumEntry>
+                <EnumEntry Name="ANDNOT">
+                  <Description>RunParam_Two images and non</Description>
+                  <DisplayName>RunParam_Two images and non</DisplayName>
+                  <IsImplemented>0x1</IsImplemented>
+                  <Value>0x1A</Value>
+                </EnumEntry>
+                <EnumEntry Name="ORNOT">
+                  <Description>RunParam_Two images or not</Description>
+                  <DisplayName>RunParam_Two images or not</DisplayName>
+                  <IsImplemented>0x1</IsImplemented>
+                  <Value>0x1B</Value>
+                </EnumEntry>
+                <EnumEntry Name="ANDNOTC">
+                  <Description>RunParam_not Image1 and C</Description>
+                  <DisplayName>RunParam_not Image1 and C</DisplayName>
+                  <IsImplemented>0x1</IsImplemented>
+                  <Value>0x1C</Value>
+                </EnumEntry>
+                <EnumEntry Name="ORNOTC">
+                  <Description>RunParam_not Image1 or C</Description>
+                  <DisplayName>RunParam_not Image1 or C</DisplayName>
+                  <IsImplemented>0x1</IsImplemented>
+                  <Value>0x1D</Value>
+                </EnumEntry>
+                <EnumEntry Name="SUB_GREATER_EQ_BIN">
+                  <Description>RunParam_SUB_GREATER_EQ_BIN</Description>
+                  <DisplayName>RunParam_SUB_GREATER_EQ_BIN</DisplayName>
+                  <IsImplemented>0x1</IsImplemented>
+                  <Value>0x1E</Value>
+                </EnumEntry>
+                <EnumEntry Name="SUB_LESS_EQ_BIN">
+                  <Description>RunParam_SUB_LESS_EQ_BIN</Description>
+                  <DisplayName>RunParam_SUB_LESS_EQ_BIN</DisplayName>
+                  <IsImplemented>0x1</IsImplemented>
+                  <Value>0x1F</Value>
+                </EnumEntry>
+              </EnumEntrys>
+              <Triggers>
+                <Trigger>
+                  <Property>CurValue</Property>
+                  <Value>0xA</Value>
+                  <Setters>
+                    <Setter>
+                      <TargetName>ImageK1</TargetName>
+                      <OperationName>VisibleOperation</OperationName>
+                    </Setter>
+                  </Setters>
+                </Trigger>
+                <Trigger>
+                  <Property>CurValue</Property>
+                  <Value>0xA</Value>
+                  <Setters>
+                    <Setter>
+                      <TargetName>ImageK2</TargetName>
+                      <OperationName>VisibleOperation</OperationName>
+                    </Setter>
+                  </Setters>
+                </Trigger>
+                <Trigger>
+                  <Property>CurValue</Property>
+                  <Value>0xB</Value>
+                  <Setters>
+                    <Setter>
+                      <TargetName>ImageK1</TargetName>
+                      <OperationName>VisibleOperation</OperationName>
+                    </Setter>
+                  </Setters>
+                </Trigger>
+                <Trigger>
+                  <Property>CurValue</Property>
+                  <Value>0xA</Value>
+                  <Setters>
+                    <Setter>
+                      <TargetName>ImageC</TargetName>
+                      <OperationName>VisibleOperation</OperationName>
+                    </Setter>
+                  </Setters>
+                </Trigger>
+                <Trigger>
+                  <Property>CurValue</Property>
+                  <Value>0xB</Value>
+                  <Setters>
+                    <Setter>
+                      <TargetName>ImageC</TargetName>
+                      <OperationName>VisibleOperation</OperationName>
+                    </Setter>
+                  </Setters>
+                </Trigger>
+                <Trigger>
+                  <Property>CurValue</Property>
+                  <Value>0xC</Value>
+                  <Setters>
+                    <Setter>
+                      <TargetName>ImageC</TargetName>
+                      <OperationName>VisibleOperation</OperationName>
+                    </Setter>
+                  </Setters>
+                </Trigger>
+                <Trigger>
+                  <Property>CurValue</Property>
+                  <Value>0xD</Value>
+                  <Setters>
+                    <Setter>
+                      <TargetName>ImageC</TargetName>
+                      <OperationName>VisibleOperation</OperationName>
+                    </Setter>
+                  </Setters>
+                </Trigger>
+                <Trigger>
+                  <Property>CurValue</Property>
+                  <Value>0xE</Value>
+                  <Setters>
+                    <Setter>
+                      <TargetName>ImageC</TargetName>
+                      <OperationName>VisibleOperation</OperationName>
+                    </Setter>
+                  </Setters>
+                </Trigger>
+                <Trigger>
+                  <Property>CurValue</Property>
+                  <Value>0x11</Value>
+                  <Setters>
+                    <Setter>
+                      <TargetName>ImageC</TargetName>
+                      <OperationName>VisibleOperation</OperationName>
+                    </Setter>
+                  </Setters>
+                </Trigger>
+                <Trigger>
+                  <Property>CurValue</Property>
+                  <Value>0x12</Value>
+                  <Setters>
+                    <Setter>
+                      <TargetName>ImageC</TargetName>
+                      <OperationName>VisibleOperation</OperationName>
+                    </Setter>
+                  </Setters>
+                </Trigger>
+                <Trigger>
+                  <Property>CurValue</Property>
+                  <Value>0x13</Value>
+                  <Setters>
+                    <Setter>
+                      <TargetName>ImageC</TargetName>
+                      <OperationName>VisibleOperation</OperationName>
+                    </Setter>
+                  </Setters>
+                </Trigger>
+                <Trigger>
+                  <Property>CurValue</Property>
+                  <Value>0x14</Value>
+                  <Setters>
+                    <Setter>
+                      <TargetName>ImageC</TargetName>
+                      <OperationName>VisibleOperation</OperationName>
+                    </Setter>
+                  </Setters>
+                </Trigger>
+                <Trigger>
+                  <Property>CurValue</Property>
+                  <Value>0x15</Value>
+                  <Setters>
+                    <Setter>
+                      <TargetName>ImageC</TargetName>
+                      <OperationName>VisibleOperation</OperationName>
+                    </Setter>
+                  </Setters>
+                </Trigger>
+                <Trigger>
+                  <Property>CurValue</Property>
+                  <Value>0x16</Value>
+                  <Setters>
+                    <Setter>
+                      <TargetName>ImageC</TargetName>
+                      <OperationName>VisibleOperation</OperationName>
+                    </Setter>
+                  </Setters>
+                </Trigger>
+                <Trigger>
+                  <Property>CurValue</Property>
+                  <Value>0x17</Value>
+                  <Setters>
+                    <Setter>
+                      <TargetName>ImageC</TargetName>
+                      <OperationName>VisibleOperation</OperationName>
+                    </Setter>
+                  </Setters>
+                </Trigger>
+                <Trigger>
+                  <Property>CurValue</Property>
+                  <Value>0x18</Value>
+                  <Setters>
+                    <Setter>
+                      <TargetName>ImageC</TargetName>
+                      <OperationName>VisibleOperation</OperationName>
+                    </Setter>
+                  </Setters>
+                </Trigger>
+                <Trigger>
+                  <Property>CurValue</Property>
+                  <Value>0x19</Value>
+                  <Setters>
+                    <Setter>
+                      <TargetName>ImageC</TargetName>
+                      <OperationName>VisibleOperation</OperationName>
+                    </Setter>
+                  </Setters>
+                </Trigger>
+                <Trigger>
+                  <Property>CurValue</Property>
+                  <Value>0x1C</Value>
+                  <Setters>
+                    <Setter>
+                      <TargetName>ImageC</TargetName>
+                      <OperationName>VisibleOperation</OperationName>
+                    </Setter>
+                  </Setters>
+                </Trigger>
+                <Trigger>
+                  <Property>CurValue</Property>
+                  <Value>0x1D</Value>
+                  <Setters>
+                    <Setter>
+                      <TargetName>ImageC</TargetName>
+                      <OperationName>VisibleOperation</OperationName>
+                    </Setter>
+                  </Setters>
+                </Trigger>
+                <Trigger>
+                  <Property>CurValue</Property>
+                  <Value>0x1E</Value>
+                  <Setters>
+                    <Setter>
+                      <TargetName>ImageC</TargetName>
+                      <OperationName>VisibleOperation</OperationName>
+                    </Setter>
+                  </Setters>
+                </Trigger>
+                <Trigger>
+                  <Property>CurValue</Property>
+                  <Value>0x1F</Value>
+                  <Setters>
+                    <Setter>
+                      <TargetName>ImageC</TargetName>
+                      <OperationName>VisibleOperation</OperationName>
+                    </Setter>
+                  </Setters>
+                </Trigger>
+              </Triggers>
+            </Enumeration>
+            <Float Name="ImageK1">
+              <Description>ImageK 1</Description>
+              <DisplayName>ImageK 1</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <AlgorithmIndex>0x0507</AlgorithmIndex>
+              <CurValue>1</CurValue>
+              <DefaultValue>1</DefaultValue>
+              <MinValue>0</MinValue>
+              <MaxValue>255</MaxValue>
+              <IncValue>0.01</IncValue>
+              <CustomVisible>False</CustomVisible>
+            </Float>
+            <Float Name="ImageK2">
+              <Description>ImageK 2</Description>
+              <DisplayName>ImageK 2</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <AlgorithmIndex>0x0507</AlgorithmIndex>
+              <CurValue>1</CurValue>
+              <DefaultValue>1</DefaultValue>
+              <MinValue>0</MinValue>
+              <MaxValue>255</MaxValue>
+              <IncValue>0.01</IncValue>
+              <CustomVisible>False</CustomVisible>
+            </Float>
+            <Float Name="ImageC">
+              <Description>Image Offset</Description>
+              <DisplayName>Image Offset</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <AlgorithmIndex>0x0507</AlgorithmIndex>
+              <CurValue>0</CurValue>
+              <DefaultValue>0</DefaultValue>
+              <MinValue>-255</MinValue>
+              <MaxValue>255</MaxValue>
+              <IncValue>0.01</IncValue>
+              <CustomVisible>False</CustomVisible>
+            </Float>
+          </Items>
+        </Category>
+      </Categorys>
+    </Tab>
+  </Tabs>
+  <BottomExcuteButtons>
+    <GroupLinkItem Name="BottomCommandGroup">
+      <LinkName>BottomCommandGroup</LinkName>
+    </GroupLinkItem>
+  </BottomExcuteButtons>
+</AlgorithmTabRoot>

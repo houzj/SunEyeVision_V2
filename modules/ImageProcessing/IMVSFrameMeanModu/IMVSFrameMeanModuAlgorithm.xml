@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<AlgorithmParamList>
+<!-- 	<ParamItem>
+		<Name>RoiType</Name>
+		<DefaultValue>0 Box 0.5 0.5 1.0 1.0 0.0 SectorRing 0.5 0.5 0.1 0.3 0.0 0.0</DefaultValue>
+	</ParamItem> -->
+	<ParamItem>
+		<Name>ProcStep</Name>
+		<DefaultValue>1</DefaultValue>
+	</ParamItem>
+</AlgorithmParamList>

@@ -156,6 +156,16 @@ internal sealed class SevEngineWorld
 
 	private readonly Dictionary<uint, SevEngineModule> _modules = new Dictionary<uint, SevEngineModule>();
 
+	/// <summary>正在构造的模块 ID（构造期参数表还没有归属模块，先挂在这里）。</summary>
+	private readonly HashSet<uint> _constructing = new HashSet<uint>();
+
+	/// <summary>构造期界面参数/二进制参数暂存（模块登记进引擎表时并入）。</summary>
+	private readonly Dictionary<uint, Dictionary<string, byte[]>> _pendingUiParams =
+		new Dictionary<uint, Dictionary<string, byte[]>>();
+
+	private readonly Dictionary<uint, Dictionary<string, byte[]>> _pendingBinaryParams =
+		new Dictionary<uint, Dictionary<string, byte[]>>();
+
 	private readonly List<(uint Pre, uint Next)> _edges = new List<(uint, uint)>();
 
 	private uint _nextModuleId;
@@ -241,7 +251,49 @@ internal sealed class SevEngineWorld
 				ModuleType = moduleType
 			};
 			_modules[id] = module;
+			// 构造期写入的参数并入模块表（模块构造可能早于登记，也可能晚于登记）。
+			if (_pendingUiParams.TryGetValue(id, out Dictionary<string, byte[]> pendingUi))
+			{
+				foreach (KeyValuePair<string, byte[]> pair in pendingUi)
+				{
+					module.UiParameters[pair.Key] = pair.Value;
+				}
+				_pendingUiParams.Remove(id);
+			}
+			if (_pendingBinaryParams.TryGetValue(id, out Dictionary<string, byte[]> pendingBinary))
+			{
+				foreach (KeyValuePair<string, byte[]> pair in pendingBinary)
+				{
+					module.BinaryParameters[pair.Key] = pair.Value;
+				}
+				_pendingBinaryParams.Remove(id);
+			}
 			return module;
+		}
+	}
+
+	/// <summary>标记模块进入构造期：此时参数表还没有归属模块，写入按 ID 暂存。</summary>
+	internal void BeginConstruct(uint id)
+	{
+		lock (_sync)
+		{
+			_constructing.Add(id);
+		}
+	}
+
+	internal void EndConstruct(uint id)
+	{
+		lock (_sync)
+		{
+			_constructing.Remove(id);
+		}
+	}
+
+	internal bool IsConstructing(uint id)
+	{
+		lock (_sync)
+		{
+			return _constructing.Contains(id);
 		}
 	}
 
@@ -453,14 +505,39 @@ internal sealed class SevEngineWorld
 	internal IDictionary<string, byte[]> UiParams(uint id)
 	{
 		SevEngineModule module = Get(id);
-		return module == null ? EmptyByteTable : module.UiParameters;
+		if (module != null)
+		{
+			return module.UiParameters;
+		}
+		lock (_sync)
+		{
+			return PendingTable(_pendingUiParams, id);
+		}
 	}
 
 	/// <summary>二进制参数表。</summary>
 	internal IDictionary<string, byte[]> BinaryParams(uint id)
 	{
 		SevEngineModule module = Get(id);
-		return module == null ? EmptyByteTable : module.BinaryParameters;
+		if (module != null)
+		{
+			return module.BinaryParameters;
+		}
+		lock (_sync)
+		{
+			return PendingTable(_pendingBinaryParams, id);
+		}
+	}
+
+	private static Dictionary<string, byte[]> PendingTable(
+		Dictionary<uint, Dictionary<string, byte[]>> tables, uint id)
+	{
+		if (!tables.TryGetValue(id, out Dictionary<string, byte[]> values))
+		{
+			values = new Dictionary<string, byte[]>();
+			tables[id] = values;
+		}
+		return values;
 	}
 
 	internal void SetParameter(uint moduleId, string key, string value)

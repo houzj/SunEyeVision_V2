@@ -140,7 +140,17 @@ internal sealed class SevPlatformServer : IDisposable
 						await WriteAsync(session, SevPlatformFrameCodec.ComposeError(unchecked((int)0xE0000109))).ConfigureAwait(false);
 						continue;
 					}
-					string response = handler(command, payload);
+					string response;
+					try
+					{
+						response = handler(command, payload);
+					}
+					catch (Exception ex)
+					{
+						// 命令处理异常不能拖垮会话（原会话异常会让应答永远不返回、客户端只见连接关闭）。
+						LogHelper.Error($"[平台服务端] 命令 {command} 处理异常：{ex}");
+						response = SevPlatformFrameCodec.ComposeError(unchecked((int)0xE0000109));
+					}
 					await WriteAsync(session, SevPlatformFrameCodec.Compose(command, response)).ConfigureAwait(false);
 				}
 			}

@@ -396,14 +396,15 @@ internal static class NativeMethods
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
 	public static int IMVS_LoadSolution(IntPtr handle, [MarshalAs(UnmanagedType.CustomMarshaler, MarshalType = "SunEyeVision.PlatformSDKCS.UTF8Marshaler")] string strPath, string strPassWord, bool bCheckSolFlag, bool bReportSilenceRunFlag)
 	{
-		ISevPlatformHostBackend backend = SevPlatformHostBackend.Engine;
-		if (backend.TryLoadSolution(strPath, strPassWord))
+		// 两进程形态下服务端是执行真源：加载必须先投服务端（宿主入口的 1086 远端分支），
+		// 客户端随后按同一文件建本地投影。统一走宿主入口，避免同名逻辑两处并存。
+		int code = SevPlatformHost.LoadSolution(strPath, strPassWord);
+		if (code == SevPlatformHost.Ok)
 		{
 			// 原厂由服务端在加载时建立流程管理器；这里按对象图重建平台侧流程注册表。
 			SevPlatformHost.RebuildProcessRegistry();
-			return SevPlatformHost.Ok;
 		}
-		return SevPlatformHost.Retryable;
+		return code;
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。

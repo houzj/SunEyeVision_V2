@@ -2513,10 +2513,12 @@ public class SevSolution : SevModuleSet, ISevSolution, IChildren, IZoomIndex, IS
 			TempSevSolution.Init();
 			CheckSol(path, password);
 			Import(path, password);
-			// 模式 2（UI 客户端）：方案文件由客户端解析建图（本地投影），服务端是空方案；
-			// Load 完成后按本地对象图把镜像同步到服务端（T11b 切片 2，SevSolutionMirror），
-			// 否则执行 1003 时服务端执行空方案却回 OK（假成功）。
-			SevSolutionMirror.MirrorToRemote(Instance);
+			// 模式 2（UI 客户端）：IMVS_LoadSolution 已先让服务端按同一文件建图（原厂 SM_LoadSolution 0x43e），
+			// 客户端此时建的只是投影，不能再镜像一次，否则同一节点在服务端登记两次。
+			if (!ServerSDKAPI.IsRemoteBusinessMode)
+			{
+				SevSolutionMirror.MirrorToRemote(Instance);
+			}
 			if (CSevObjectBase.GetIsSDKMode())
 			{
 				if (isSilentExecute)

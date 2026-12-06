@@ -470,6 +470,12 @@ public abstract class SevModuleSet : SevModule, ISevModuleSet, ISevFrameBase, IP
 				{
 					string text = proInfo.nNodeID + " " + SunEyeVision.Util.StringUtil.UTF8GetString(proInfo.strDisplayName) + ", " + ex.Message;
 					text = text + "\r\n" + ex.StackTrace;
+					// 反射建模块抛的是 TargetInvocationException，真实原因在 InnerException，逐层落日志。
+					for (Exception inner = ex.InnerException; inner != null; inner = inner.InnerException)
+					{
+						text = text + "\r\n  --> " + inner.GetType().FullName + ": " + inner.Message
+							+ "\r\n" + inner.StackTrace;
+					}
 					LogHelper.Error("Create module error: " + text);
 				}
 			}
@@ -809,6 +815,22 @@ public abstract class SevModuleSet : SevModule, ISevModuleSet, ISevFrameBase, IP
 	}
 
 	private static SevModule CreateModuleToolRe(string moduleName, object proInfo)
+	{
+		// 模块 ctor 会写默认界面参数/二进制参数，此时节点还没进方案对象图；
+		// 标记构造期，让服务端参数表按 ID 暂存，模块登记时并入。
+		uint constructId = proInfo is ImvsSdkDefine.IMVS_MODULE_INFO constructInfo ? constructInfo.nNodeID : 0u;
+		SevEngineWorld.Instance.BeginConstruct(constructId);
+		try
+		{
+			return CreateModuleToolReCore(moduleName, proInfo);
+		}
+		finally
+		{
+			SevEngineWorld.Instance.EndConstruct(constructId);
+		}
+	}
+
+	private static SevModule CreateModuleToolReCore(string moduleName, object proInfo)
 	{
 		Assembly assembly = LoadModuleDLL(moduleName);
 		if (assembly == null)

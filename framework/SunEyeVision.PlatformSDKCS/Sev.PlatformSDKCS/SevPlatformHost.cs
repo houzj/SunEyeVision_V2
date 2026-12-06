@@ -586,6 +586,26 @@ internal static class SevPlatformHost
 			string subBody = string.Concat(subCount.ToString(CultureInfo.InvariantCulture), subText.ToString());
 			return "OK-" + Convert.ToBase64String(Encoding.UTF8.GetBytes(subBody));
 		}
+		if (command == SevPlatformClient.CommandLoadSolution)
+		{
+			// 1086 加载方案（原厂 SM_LoadSolution，命令码 0x43e = 1086，
+			// 05808_180666cb0:415-419 同保存的 "%d-%d\t%s\t%s\t%s\t%d"）。本方载荷取「路径 \t 密码」。
+			// 服务端装载后重建流程注册表并清掉上一方案的运行状态；客户端随后按同一文件建本地投影。
+			string[] loadFields = SevPlatformFrameCodec.SplitFields(payload, '\t');
+			if (loadFields.Length < 1 || string.IsNullOrEmpty(loadFields[0]))
+			{
+				return SevPlatformFrameCodec.ComposeError(unchecked((int)0xE0000109));
+			}
+			string loadPassword = loadFields.Length > 1 ? loadFields[1] : string.Empty;
+			ISevPlatformHostBackend loadBackend = SevPlatformHostBackend.Engine;
+			if (!loadBackend.TryLoadSolution(loadFields[0], loadPassword))
+			{
+				return SevPlatformFrameCodec.ComposeError(ParamNotExist);
+			}
+			ClearProcessWorkStatuses();
+			RebuildProcessRegistry();
+			return "OK";
+		}
 		if (command == SevPlatformClient.CommandSaveSolution)
 		{
 			// 1085 保存方案（原厂 SM_SaveSolution，命令码 0x43d = 1085，
@@ -936,11 +956,8 @@ internal static class SevPlatformHost
 			{
 				return SevPlatformFrameCodec.ComposeError(unchecked((int)0xE0000109));
 			}
-			// op=4 允许空键（按对象取全部）；op=5 的键段本身含分隔符（id串/参数名/模糊标志），
-			// 需把第 2 段起的字段合并回来。
-			string uiKey = uiOp == 5
-				? string.Join("", System.Linq.Enumerable.Skip(uiFields, 1))
-				: (uiFields.Length > 1 ? uiFields[1] : string.Empty);
+			// op=4 允许空键（按对象取全部）；op=5 的载荷格式独立，见 case 5 的整段解析。
+			string uiKey = uiFields.Length > 1 ? uiFields[1] : string.Empty;
 			ISevPlatformHostBackend uiBackend = SevPlatformHostBackend.Engine;
 			switch (uiOp)
 			{
@@ -980,7 +997,8 @@ internal static class SevPlatformHost
 				}
 				case 5:
 				{
-					string[] fuzzyParts = uiKey.Split('');
+					// op=5 的载荷整体是「id,id,… <0x1f> 参数名 <0x1f> 模糊标志」，首段不是单个模块 ID，按整段解析。
+					string[] fuzzyParts = payload.Split((char)0x1f);
 					if (fuzzyParts.Length < 3)
 					{
 						return SevPlatformFrameCodec.ComposeError(unchecked((int)0xE0000109));
@@ -4754,7 +4772,34 @@ internal static class SevPlatformHost
 	/// <summary>加载方案（原厂 IMVS_LoadSolution）。</summary>
 	internal static int LoadSolution(string path, string password)
 	{
-		LogLocalFallback("LoadSolution");
+		SevPlatformClient remote;
+		lock (SyncRoot)
+		{
+			remote = _client;
+		}
+		if (RemoteBusinessOperationsEnabled && remote != null)
+		{
+			// 模式 2（原厂 1086）：服务端先按同一文件建图。客户端随后建的投影里，
+			// 模块构造会写默认参数（1059/3026），服务端必须已有该模块。
+			try
+			{
+				if (!remote.TryLoadSolution(path, password, out int remoteCode))
+				{
+					LoadProgress = 0;
+					return remoteCode != 0 ? remoteCode : Fail(ParamNotExist);
+				}
+			}
+			catch (Exception ex) when (ex is IOException || ex is ObjectDisposedException || ex is SocketException)
+			{
+				LogHelper.Error($"远端加载方案失败：{ex.Message}");
+				LoadProgress = 0;
+				return Retryable;
+			}
+		}
+		else if (remote != null)
+		{
+			LogRemoteBusinessDeferredOnce();
+		}
 		ISevPlatformHostBackend backend = SevPlatformHostBackend.Engine;
 		LoadProgress = 0;
 		bool loaded = backend.TryLoadSolution(path, password);

@@ -64,6 +64,13 @@ internal sealed class SevPlatformClient : IDisposable
 	/// </summary>
 	internal const uint CommandCloseSolution = 1084u;
 	internal const uint CommandSaveSolution = 1085u;
+
+	/// <summary>
+	/// 加载方案（原厂 <c>SM_LoadSolution</c>）：命令码 <c>0x43e</c> = 1086，
+	/// 报文 <c>"%d-%d\t%s\t%s\t%s\t%d"</c>（<c>05808_180666cb0:415-419</c>）。
+	/// 服务端按同一文件重建自己的对象图与引擎表，客户端随后只建本地投影。
+	/// </summary>
+	internal const uint CommandLoadSolution = 1086u;
 	internal const uint CommandBindGlobalVarParam = 1047u;
 	internal const uint CommandUnbindGlobalVarParam = 1048u;
 	internal const uint CommandSetModuleParamBinding = 1116u;
@@ -719,6 +726,22 @@ internal sealed class SevPlatformClient : IDisposable
 	{
 		errorCode = 0;
 		string body = Request(CommandSaveSolution,
+			string.Concat(path ?? string.Empty, "\t", password ?? string.Empty));
+		if (SevPlatformFrameCodec.TryParseError(body, out errorCode))
+		{
+			return false;
+		}
+		return body != null && body.StartsWith("OK", StringComparison.Ordinal);
+	}
+
+	/// <summary>
+	/// 加载方案（原厂 <c>SM_LoadSolution</c> 0x43e = 1086，<c>05808_180666cb0:415-419</c>）。
+	/// 载荷「路径 \t 密码」；服务端按同一文件重建自己的对象图与引擎表，应答 OK 表示已装载。
+	/// </summary>
+	internal bool TryLoadSolution(string path, string password, out int errorCode)
+	{
+		errorCode = 0;
+		string body = Request(CommandLoadSolution,
 			string.Concat(path ?? string.Empty, "\t", password ?? string.Empty));
 		if (SevPlatformFrameCodec.TryParseError(body, out errorCode))
 		{

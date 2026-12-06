@@ -1933,24 +1933,33 @@ public sealed class SevCorePlatformBackend : ISevPlatformHostBackend
 	public bool TryGetUIParam(uint moduleId, string key, out byte[] value)
 	{
 		value = null;
-		SevModule module = FindModule(moduleId);
-		if (module == null)
+		if (!ModuleParamTableExists(moduleId))
 		{
 			return false;
 		}
-		return module.UIParams.TryGetValue(key, out value);
+		return SevEngineWorld.Instance.UiParams(moduleId).TryGetValue(key, out value);
 	}
 
 	public bool SetUIParam(uint moduleId, string key, byte[] value)
 	{
-		SevModule module = FindModule(moduleId);
-		if (module == null)
+		if (!ModuleParamTableExists(moduleId))
 		{
 			return false;
 		}
-		module.UIParams[key] = value;
+		SevEngineWorld.Instance.UiParams(moduleId)[key] = value;
 		SevSolution.MarkModified();
 		return true;
+	}
+
+	/// <summary>
+	/// 参数表可写判定：模块已登记引擎表、已进方案对象图，或正处于构造期。
+	/// 构造期（模块 ctor 写默认参数）服务端还没有该节点，参数按 ID 暂存在引擎表，登记时并入。
+	/// </summary>
+	private static bool ModuleParamTableExists(uint moduleId)
+	{
+		return SevEngineWorld.Instance.Get(moduleId) != null
+			|| SevSolution.Instance?.AllModules?.ContainsKey(moduleId) == true
+			|| SevEngineWorld.Instance.IsConstructing(moduleId);
 	}
 
 	public bool DeleteUIParam(uint moduleId, string key)
@@ -2006,26 +2015,23 @@ public sealed class SevCorePlatformBackend : ISevPlatformHostBackend
 	public bool TryGetBinaryParam(uint moduleId, string key, out byte[] value)
 	{
 		value = null;
-		SevModule module = FindModule(moduleId);
-		if (module == null)
+		if (!ModuleParamTableExists(moduleId))
 		{
 			return false;
 		}
-		bool found = module.ParamBinary.TryGetValue(key, out value);
-		return found;
+		return SevEngineWorld.Instance.BinaryParams(moduleId).TryGetValue(key, out value);
 	}
 
 	public bool SetBinaryParam(uint moduleId, string key, byte[] value)
 	{
-		SevModule module = FindModule(moduleId);
-		if (module == null)
+		if (!ModuleParamTableExists(moduleId))
 		{
 			return false;
 		}
-		module.ParamBinary[key] = value;
+		SevEngineWorld.Instance.BinaryParams(moduleId)[key] = value;
 		SevSolution.MarkModified();
 		// 落库后通知模块：原厂由服务端解释二进制写入的业务含义（匹配类的模型增删改命令都走二进制参数）。
-		module.NotifyBinaryParamChanged(key);
+		FindModule(moduleId)?.NotifyBinaryParamChanged(key);
 		return true;
 	}
 

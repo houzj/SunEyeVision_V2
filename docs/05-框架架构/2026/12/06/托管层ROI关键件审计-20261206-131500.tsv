@@ -1,0 +1,7 @@
+﻿file	original_file	ours_lines	original_lines	rename_only_status	status_detail
+framework/SunEyeVision.XmlParser/Apps.XmlParser.ParamTab/ROISelecter.cs	legacy/docs/07-工具逆向/decompiled/Managed/Apps.XmlParser.Project/Apps.XmlParser.ParamTab/ROISelecter.cs	2614	2614	是	仅命名空间/类型名中立化（SunEyeVision*、SevCoreException、ISevModule等），业务分支一致
+framework/SunEyeVision.XmlParser/Apps.XmlParser.ParamTab/RoiParamExtern.cs	legacy/docs/07-工具逆向/decompiled/Managed/Apps.XmlParser.Project/Apps.XmlParser.ParamTab/RoiParamExtern.cs	209	209	是	仅命名空间与控件接口名中立化；ROI二进制写入字段与顺序一致
+framework/SunEyeVision.XmlParser/Apps.XmlParser.ParamTab/ROILineCaliper.cs	legacy/docs/07-工具逆向/decompiled/Managed/Apps.XmlParser.Project/Apps.XmlParser.ParamTab/ROILineCaliper.cs	39	39	是	仅命名空间中立化；GetIROI换算公式一致
+framework/SunEyeVision.PlatformSDKCS/Sev.PlatformSDKCS/RoiLineCaliper.cs	legacy/docs/07-工具逆向/decompiled/Managed/VM.PlatformSDKCS.Project/VM.PlatformSDKCS/RoiLineCaliper.cs	19	19	是	仅命名空间中立化；Pack=1、bRoiType/bVersion/8字段/1个int一致
+controls/SunEyeVision.XmlUi/Apps.XmlUI.ParamTabControl/RoiSelectControl.xaml	legacy/docs/07-工具逆向/decompiled/Managed/Apps.XmlUI/Apps.XmlUI.ParamTabControl/RoiSelectControl.xaml	157	157	是	命名空间/程序集引用中立化与Behaviors包替换；控件结构一致
+controls/SunEyeVision.XmlUi/Apps.XmlUI.ParamTabControl/RoiSelecterCombine.xaml	legacy/docs/07-工具逆向/decompiled/Managed/Apps.XmlUI/Apps.XmlUI.ParamTabControl/RoiSelecterCombine.xaml	315	315	是	命名空间/程序集引用中立化与Behaviors包替换；控件结构一致

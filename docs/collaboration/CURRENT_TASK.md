@@ -91,6 +91,6 @@
 - **人工验收**：删除旧节点、重新拖入；确认默认直线卡尺、参数页默认值、不绘制执行显示检测区域、保存重开正常；不把上述记作已通过。
 - **T2 证据索引**：`docs/07-工具逆向/native/default-param-roi-chain.tsv` 已固化默认参数与 ROI 链分片证据；`native/README.md` 增加大文件反编译硬约束。
 - **T4 起步审计**：`docs/05-框架架构/2026/12/06/托管层ROI关键件审计-20261206-131500.tsv` 记录 6 件 ROI 关键迁移件，当前均为命名中立化差异，业务逻辑一致。
-- **T5 缺口**：仓库内暂无 `IMVS_SetDefaultParamList` 本地伪代码；`.testdata/rea/imvs6000-pseudocode` 当前不存在，REA 首次打开 13MB SDK 超时。按分片规则不重复撞同一调用，后续用 `resume`/`summary` 分页补证。
+- **T5 进展**：已在旧主工作区定位并固化 `IMVS_SetDefaultParamList` / `SM_SetDefaultParamList` 伪代码到仓库；补证服务端 `VM_M_ResetModuleNodeAlgParam → GetDefaultAlgConfigFromXmlFile → SetModuleParam` 链。`TryResetModuleParams` 已按证据收窄为只清算法参数覆盖层，保留 `ParamBinary` / `UIParams`。Core Release 构建通过。
 
 

@@ -90,7 +90,7 @@
 - **未实现**：位置修正（Fixture*）、屏蔽区（`InputBlindPolygonString`/`ExternRoiType` 非空）连接即抛异常；不做静默降级。
 - **人工验收**：删除旧节点、重新拖入；确认默认直线卡尺、参数页默认值、不绘制执行显示检测区域、保存重开正常；不把上述记作已通过。
 - **T2 证据索引**：`docs/07-工具逆向/native/default-param-roi-chain.tsv` 已固化默认参数与 ROI 链分片证据；`native/README.md` 增加大文件反编译硬约束。
-- **T4 起步审计**：`docs/05-框架架构/2026/12/06/托管层ROI关键件审计-20261206-131500.tsv` 已记录 25 件 ROI/参数页关键迁移件；20 件为命名中立化或局部逐行一致，`RoiManager` / `NativeMethods.IMVS_SetDefaultParamList` / `SevModule` 登记为本方 seam 或扩展。已覆盖默认算法参数链：`ResetParam → ModuleManager.SetDefaultParamList → ServerSDKAPI → NativeMethods → TryResetModuleParams`。
-- **T5 进展**：已在旧主工作区定位并固化 `IMVS_SetDefaultParamList` / `SM_SetDefaultParamList` 伪代码到仓库；补证服务端 `VM_M_ResetModuleNodeAlgParam → GetDefaultAlgConfigFromXmlFile → SetModuleParam` 链。`TryResetModuleParams` 已按 Algorithm.xml 默认值逐项写回 ParamValues，并对每个键 `NotifyParamChanged`；保留 `ParamBinary` / `UIParams` 与运行状态。还补证 XML 解析链与 256 项上限。Core Release 构建通过。
+- **T4 起步审计**：`docs/05-框架架构/2026/12/06/托管层ROI关键件审计-20261206-131500.tsv` 已记录 32 件 ROI/参数页/绑定链关键迁移件；28 件为命名中立化或局部逐行一致，`RoiManager` / `NativeMethods.IMVS_SetDefaultParamList` / `SevModule` 登记为本方 seam 或扩展。已覆盖默认算法参数链 `ResetParam → ModuleManager.SetDefaultParamList → ServerSDKAPI → NativeMethods → TryResetModuleParams`，以及订阅绑定链 `BindingObj / Get·SetModuleParamBindOperation / NameValueItem / SubParamRoot / SevParamSubManager`。
+- **T5 进展**：已在旧主工作区定位并固化 `IMVS_SetDefaultParamList` / `SM_SetDefaultParamList` 伪代码到仓库；补证服务端 `VM_M_ResetModuleNodeAlgParam → GetDefaultAlgConfigFromXmlFile → SetModuleParam` 链。`TryResetModuleParams` 已按 Algorithm.xml 默认值逐项写回 ParamValues，并对每个键 `NotifyParamChanged`；保留 `ParamBinary` / `UIParams` 与运行状态。还补证 XML 解析链与 256 项上限；已核对 `SetModuleParam` 单项失败语义（记日志继续、返回最后错误码），本方单进程无逐项失败模式，异常按 rule-008 向上传播。Core Release 构建通过。
 
 

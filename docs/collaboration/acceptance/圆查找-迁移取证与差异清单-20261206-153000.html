@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>圆查找 CircleFind 迁移取证与差异清单（2026-12-06）</title>
+<style>
+body{font-family:"Microsoft YaHei",sans-serif;max-width:1080px;margin:24px auto;padding:0 16px;line-height:1.6;color:#222}
+h1{font-size:1.5em;border-bottom:2px solid #444;padding-bottom:6px}
+h2{font-size:1.2em;margin-top:28px;border-left:4px solid #2b6cb0;padding-left:8px}
+table{border-collapse:collapse;width:100%;margin:10px 0;font-size:.92em}
+th,td{border:1px solid #bbb;padding:5px 8px;text-align:left;vertical-align:top}
+th{background:#f0f3f7}
+code{background:#f3f4f6;padding:1px 4px;border-radius:3px;font-size:.95em}
+.warn{color:#b7791f}
+.ok{color:#2f855a}
+.bad{color:#c53030}
+</style>
+</head>
+<body>
+<h1>圆查找 CircleFind 迁移取证与差异清单（2026-12-06）</h1>
+<p>本批为 T8 工具层批量迁移首批（1/3–5）：圆查找，原厂 <code>Location/IMVSCircleFindModu</code>（IMVSCircleFindModu.dll 223,744 B 原生 + IMVSCircleFindModuCs.dll 16,896 B 托管）。</p>
+
+<h2>1 证据清单（原件 → 文件:行号）</h2>
+<table>
+<tr><th>项</th><th>原件证据</th><th>本方落点</th></tr>
+<tr><td>模块声明包</td><td>原厂包 5 XML + 3 图标 + ToolItemInfo.xml（priority 8、helpUrl GUID-775E02DE-…）</td><td><code>modules/Location/CircleFind/</code>，令牌改名 IMVSCircleFindModu→CircleFind，包内已验证无禁用令牌残留</td></tr>
+<tr><td>端口声明</td><td><code>IMVSCircleFindModu.xml</code>：Input=InputImage(IMAGE)/InputROI(ROIBOX)/InputROIAnnulus(ROIANNULUS)/Position Correction Info(FIXTURE)/InputBlindPolygonString；Output=ModuRunTime/ModuStatus/OutputCircle/OutputCircleAnnulus/FitError/CircleCoutourPoint/EdgePointStatus/EdgePointNum/ROI/ROIAnnulus/CaliperBox/DetectCaliperBox/OutputAnnulus/BlindPolygon/BlindPolygonString/Output Position Correction Info</td><td>逐字迁移（仅令牌改名）；端口与 <code>CircleFindModule.PublishResult</code> 一一对应</td></tr>
+<tr><td>参数默认值</td><td><code>IMVSCircleFindModuAlgorithm.xml</code>：FindMode=1、EdgePolarity=3、EdgeThresh=15、EdgeWidth=2、RadNum=30、RejectNum=0、RejectDist=5、ProLength=5、InitType=2、FitFun=2、CCDSampleScale=8、CCDCircleThresh=10；MinRadius/MaxRadius 两项<strong>被注释掉</strong>（未声明默认值）</td><td>逐字迁移；<code>ReadOptions</code> 按「声明缺失 = 特性未启用」处理 MinRadius/MaxRadius（<code>TryGetParam</code> 判存在）</td></tr>
+<tr><td>ROI 选择器</td><td><code>IMVSCircleFindModuAlgorithmTab.xml:14-21</code>：<c>FullScreenEnable=True</c>、<c>SelectType=Single</c>、<c>ROISelection=Box CircleCaliper SectorCaliper</c></td><td>创建默认 ROI 走 <code>RoiManager.SetDefaultRoi()</code>（roiType 含 Full → 写 <c>[1][0]</c> 全屏头，参数页显示全屏选中）</td></tr>
+<tr><td>参数对象</td><td><code>CircleFindParam.cs:615</code>：<code>new CircleFindRoiManager(this,"RoiType","Full Box CircleCaliper SectorCaliper")</code>；30 个 ParamItem（原厂代码侧仅限位声明，值来自服务端参数表）</td><td><code>CircleFindParam : CModuleParamBase</code>：<code>new RoiManager(this,"RoiType","Full Box CircleCaliper SectorCaliper")</code> + <code>EnsureEmptyExternRoi</code>（同 LineFind）</td></tr>
+<tr><td>结果对象</td><td><code>CircleFindResult.cs</code>：ModuStatus/OutputCircle/OutputCircleAnnulus/FitError/CircleCoutourPoint/EdgePointStatus/EdgePointNum/ROI/ROIAnnulus/CaliperBox/DetectCaliperBox/OutputAnnulus/BlindPolygon*</td><td><code>CircleFindOutcome</code>（像素坐标）；发布映射逐端口对照</td></tr>
+<tr><td>模块类型解析</td><td>原厂按 {模块名}Cs 程序集内 <code>VmModule</code> 派生类 + 单参构造反射（本方 <code>SevModuleSet.cs:855-856</code> 同构）</td><td><code>AssemblyName=CircleFindCs</code>、<code>CircleFindModule(object)</code></td></tr>
+</table>
+
+<h2>2 用户决定（2026-12-06，登记为长期口径）</h2>
+<p><strong>算法差异导致的参数差异按算法库适配</strong>：本方使用原厂框架能力（端口/生命周期/ROI/参数页结构/结果显示形态），算法统一 HALCON；算法层参数语义不强求与原厂自研算法逐值一致。据此：</p>
+<ul>
+<li>参数<strong>名、默认值、取值范围、参数页布局</strong>保持原厂声明（框架契约）；</li>
+<li>算法层对参数的<strong>消费语义</strong>按 HALCON 算子适配（如 EdgeThresh→<c>measure_pos</c> 阈值、EdgeWidth→高斯 sigma、ProLength→卡尺切向宽），不做原厂自研算法的逆向；</li>
+<li>原厂声明中与 HALCON 无对应的能力（初定位子算法细节、亚像素插值口径）按语义等价重建并在 §4 登记未确认项。</li>
+</ul>
+
+<h2>3 算法实现（HALCON 适配）</h2>
+<table>
+<tr><th>链路</th><th>实现</th><th>状态</th></tr>
+<tr><td>圆形卡尺 ROI（type 6）</td><td>归一化→像素搜索带（半径/带宽按图宽还原，<span class="warn">口径未确认</span>）→ RadNum 个卡尺沿中径等分 (i+0.5)/N → <code>gen_measure_rectangle2</code>+<code>measure_pos</code> → 极性/边缘类型挑选 → 剔除（距离/点数，最多 3 轮）→ <code>fit_circle_contour_xld</code>（algebraic/geometric/ahuber/atukey）→ 判据</td><td class="ok">主链闭环</td></tr>
+<tr><td>弧形卡尺 ROI（type 10）</td><td>三点弧（起终点+半径）解圆心（nClockWise 选侧、nLargeArc 选弧）→ 同上</td><td class="ok">主链闭环</td></tr>
+<tr><td>全屏/矩形 ROI（Full/Box）</td><td>初定位：按 CCDSampleScale 下采样 → <code>edges_sub_pix</code>(canny) → 圆形度筛选 → 半径/区域约束 → 以候选圆组默认搜索带（带宽 = max(12, R×0.2)）→ 精定位主链。CCDCircleThresh [1,1000] 映射 Canny 高阈值 [40,4]（<span class="warn">重建语义，未确认</span>）</td><td class="warn">语义重建，待实机对照</td></tr>
+<tr><td>环形继承端口</td><td>InputROIAnnulus 五字段（像素）直组搜索带；InputROI 矩形→初定位</td><td class="ok">已实现</td></tr>
+<tr><td>未迁移输入</td><td>Fixture*（位置修正）、InputBlindPolygonString/ExternRoiType 非空——连接即抛异常，不静默降级（同 LineFind 口径）</td><td class="ok">防误用</td></tr>
+</table>
+<p>HALCON 算子签名核对：<code>fit_circle_contour_xld</code>（halcondotnetxl.xml:31738，HOperatorSet 重载 7 入 6 出：<code>(contour, algorithm, maxNumPoints, maxClosureDist, clippingEndPoints, iterations, clippingFactor, out row, out column, out radius, out startPhi, out endPhi, out pointOrder)</code>）。</p>
+
+<h2>4 未确认项（登记，不阻塞本批）</h2>
+<table>
+<tr><th>#</th><th>项</th><th>影响</th><th>处置</th></tr>
+<tr><td>1</td><td>圆形卡尺半径/带宽归一化除数（图宽 or 图高 or min(W,H)）</td><td>异尺寸图像下卡尺位置偏差</td><td>实机对照校正（创建 CircleCaliper ROI 读保存值反推）</td></tr>
+<tr><td>2</td><td>初定位检测子算法与 CCDCircleThresh 映射</td><td>全屏/矩形自动找圆的命中率与候选选择</td><td>实机对照；必要时按用户要求调整策略</td></tr>
+<tr><td>3</td><td>ModuStatus 0/1 方向</td><td>结果状态显示方向</td><td>同 LineFind 口径（0=失败、1=通过，GetStatus() != 0），待实机确认</td></tr>
+<tr><td>4</td><td>亚像素插值、边缘挑选顺序、剔除轮次细节</td><td>同象限边缘的选择差异</td><td>同 LineFind §10.3 口径，登记待实机对照</td></tr>
+</table>
+
+<h2>5 验收</h2>
+<table>
+<tr><td>构建</td><td><code>dotnet build tools/SunEyeVision.Tool.CircleFind/SunEyeVision.Tool.CircleFind.csproj -c Release</code>：0 错误；19 条警告全部为离线 NU1900 + 既有 GlobalScript SYSLIB0037，无本工具代码警告</td></tr>
+<tr><td>部署</td><td><code>artifacts/Release/SunEyeVision/Module(sp)/x64/Location/CircleFind/</code>：CircleFindCs.dll + 9 个声明文件齐备；slnx 登记待菜单/工具栏线（同 LineFind）</td></tr>
+<tr><td>人工验收</td><td>①新建圆查找节点：参数页形状区显示全屏选中、运行参数默认值与原厂一致；②绘制圆形卡尺执行：输出圆心/半径/拟合误差/轮廓点/卡尺框；③不绘制（全屏）执行：初定位找圆并输出；④保存重开参数保持。<strong>未验证项不得记作通过。</strong></td></tr>
+</table>
+</body>
+</html>

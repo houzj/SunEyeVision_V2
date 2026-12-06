@@ -34,7 +34,7 @@ internal static class Program
 			{
 				return RunServer(port);
 			}
-			return RunClient(port);
+			return RunClient(port, args);
 		}
 		catch (Exception ex)
 		{
@@ -67,19 +67,20 @@ internal static class Program
 			return 2;
 		}
 		Log($"server listening on {port}");
-		// 预建流程：给客户端的模块/连线类命令一个已有父节点。
-		ImvsSdkDefine.IMVS_PROCESS_INFO processInfo = DefaultProcessInfo();
-		int code = ServerSDKAPI.IMVS_AddOneProcess(IntPtr.Zero, "流程1", ref processInfo);
-		Check("server IMVS_AddOneProcess(流程1)", code);
-		Log($"server process id={processInfo.nProcID} name={ReadFixed(processInfo.strProcName)}");
+		// 流程由客户端 1020 建（服务端对象图同步登记），这里不再预建空流程：
+		// 空流程会让「执行方案内全部流程」在 CheckBeforeRun 处直接失败，掩盖真正的对象图问题。
 
 		// 自适应等待：等客户端写出完成标记（harness-client.log 含 roundtrip done）再打印服务端对象图。
+		// 只认本次启动之后写入的日志，避免上一轮遗留的标记让服务端提前退出。
 		string clientLog = System.IO.Path.Combine(
 			AppContext.BaseDirectory, "harness-client.log");
+		DateTime waitStart = DateTime.Now;
 		Log("server waiting for client roundtrip...");
 		for (int waited = 0; waited < 120_000; waited += 2000)
 		{
-			if (System.IO.File.Exists(clientLog) && ReadShared(clientLog).Contains("roundtrip done"))
+			if (System.IO.File.Exists(clientLog)
+				&& System.IO.File.GetLastWriteTime(clientLog) >= waitStart
+				&& ReadShared(clientLog).Contains("roundtrip done"))
 			{
 				break;
 			}
@@ -126,7 +127,7 @@ internal static class Program
 	}
 
 	/// <summary>客户端：模式 2 连接后按模式 2 命令序列往返。</summary>
-	private static int RunClient(int port)
+	private static int RunClient(int port, string[] args)
 	{
 		Log($"config: RemoteBusiness={SunEyeVision.Utility.ConfigurationHelper.GetConfig("RemoteBusiness")} " +
 			$"ServerSetting={SunEyeVision.Utility.ConfigurationHelper.GetConfig("ServerSetting")} " +
@@ -189,14 +190,17 @@ internal static class Program
 		// 1005 连线。
 		Check("1005 IMVS_ConnectOneModule", ServerSDKAPI.IMVS_ConnectOneModule(handle, imageModuleId, binModuleId));
 
-		// 1011/1012 订阅与撤销（图像源输出 → 二值化输入）。
+		// 1011 订阅（图像源输出 → 二值化输入）。订阅在服务端同时建立端口数据流，
+		// 因此保持到 1003 执行之后才撤销（原厂连接与订阅共同决定输入可用性）。
 		ImvsSdkDefine.IMVS_SUBSCRIBE_INFO subscribe = DefaultSubscribe(imageModuleId, binModuleId);
 		IntPtr subscribePtr = Marshal.AllocHGlobal(Marshal.SizeOf(typeof(ImvsSdkDefine.IMVS_SUBSCRIBE_INFO)));
+		// 图像源给一张测试图，否则 1003 会在取图处失败、掩盖对象图问题。
+		Check("图像源参数 AddImage", ServerSDKAPI.IMVS_SetParamValueForImageSource(
+			handle, imageModuleId, "AddImage", GetTestImage(args)));
 		try
 		{
 			Marshal.StructureToPtr(subscribe, subscribePtr, false);
 			Check("1011 IMVS_SubscribeResultEx", ServerSDKAPI.IMVS_SubscribeResultEx(handle, subscribePtr));
-			Check("1012 IMVS_UnSubscribeResultEx", ServerSDKAPI.IMVS_UnSubscribeResultEx(handle, subscribePtr));
 		}
 		finally
 		{
@@ -216,6 +220,18 @@ internal static class Program
 		// 1003 执行一次（服务端执行全部流程；完成后的工作状态经服务端 2003 推送回客户端，
 		// 1054 无公共入口（原件 ServerSDKAPI 同样没有），由推送间接验证）。
 		Check("1003 IMVS_ExecuteOnce", ServerSDKAPI.IMVS_ExecuteOnce(handle));
+
+		// 1012 执行后撤销订阅（撤销后端口关联清空，同原厂）。
+		IntPtr unsubPtr = Marshal.AllocHGlobal(Marshal.SizeOf(typeof(ImvsSdkDefine.IMVS_SUBSCRIBE_INFO)));
+		try
+		{
+			Marshal.StructureToPtr(subscribe, unsubPtr, false);
+			Check("1012 IMVS_UnSubscribeResultEx", ServerSDKAPI.IMVS_UnSubscribeResultEx(handle, unsubPtr));
+		}
+		finally
+		{
+			Marshal.FreeHGlobal(unsubPtr);
+		}
 
 		// 1034 屏蔽/解除。
 		Check("1034 IMVS_ShieldProcess(0)", ServerSDKAPI.IMVS_ShieldProcess(handle, processId, 0u));
@@ -279,6 +295,10 @@ internal static class Program
 		};
 	}
 
+	/// <summary>
+	/// 订阅画像：输入端口与输出端口都按原厂口径填「叶子端口名」（<c>VmIO.cs:1138-1149</c>
+	/// 用 <c>GetLeafIO(strPubOutput)</c> 直接按叶子名定位，不写组合端口路径）。
+	/// </summary>
 	private static ImvsSdkDefine.IMVS_SUBSCRIBE_INFO DefaultSubscribe(uint pubId, uint subId)
 	{
 		return new ImvsSdkDefine.IMVS_SUBSCRIBE_INFO
@@ -286,13 +306,76 @@ internal static class Program
 			nSubModuleID = subId,
 			strSubInput = Fill("InImage", 256),
 			nPubModuleID = pubId,
-			strPubOutput = Fill("ImageData.Image", 256),
+			strPubOutput = Fill("Image", 256),
 			nIsPubConstant = 0u,
 			nIndexModuleID = 0u,
 			strIndex = new byte[256],
 			nIsIndexConstant = 0u,
 			nReserved = new uint[4]
 		};
+	}
+
+	/// <summary>
+	/// 测试图：优先用 --image 指定的文件；否则在临时目录生成 640×480 24 位 BMP（白底 + 中央黑矩形），
+	/// 供图像源取图、二值化阈值分割使用。
+	/// </summary>
+	private static string GetTestImage(string[] args)
+	{
+		string given = GetArg(args, "--image");
+		if (!string.IsNullOrEmpty(given))
+		{
+			return given;
+		}
+		const int width = 640;
+		const int height = 480;
+		string path = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "SunEyeVision.RoundtripHarness.bmp");
+		if (System.IO.File.Exists(path))
+		{
+			return path;
+		}
+		int rowBytes = width * 3;
+		int imageSize = rowBytes * height;
+		byte[] buffer = new byte[54 + imageSize];
+		buffer[0] = (byte)'B';
+		buffer[1] = (byte)'M';
+		WriteInt32(buffer, 2, buffer.Length);
+		WriteInt32(buffer, 10, 54);
+		WriteInt32(buffer, 14, 40);
+		WriteInt32(buffer, 18, width);
+		WriteInt32(buffer, 22, height);
+		WriteInt16(buffer, 26, 1);
+		WriteInt16(buffer, 28, 24);
+		WriteInt32(buffer, 34, imageSize);
+		WriteInt32(buffer, 38, 2835);
+		WriteInt32(buffer, 42, 2835);
+		for (int y = 0; y < height; y++)
+		{
+			// BMP 像素数据自下而上存储。
+			int offset = 54 + (height - 1 - y) * rowBytes;
+			for (int x = 0; x < width; x++)
+			{
+				byte value = x >= 160 && x < 480 && y >= 120 && y < 360 ? (byte)0 : (byte)255;
+				buffer[offset + x * 3] = value;
+				buffer[offset + x * 3 + 1] = value;
+				buffer[offset + x * 3 + 2] = value;
+			}
+		}
+		System.IO.File.WriteAllBytes(path, buffer);
+		return path;
+	}
+
+	private static void WriteInt32(byte[] buffer, int offset, int value)
+	{
+		buffer[offset] = (byte)value;
+		buffer[offset + 1] = (byte)(value >> 8);
+		buffer[offset + 2] = (byte)(value >> 16);
+		buffer[offset + 3] = (byte)(value >> 24);
+	}
+
+	private static void WriteInt16(byte[] buffer, int offset, int value)
+	{
+		buffer[offset] = (byte)value;
+		buffer[offset + 1] = (byte)(value >> 8);
 	}
 
 	private static byte[] Fill(string value, int size)

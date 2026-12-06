@@ -334,6 +334,43 @@ internal static class SevPlatformHost
 				"-",
 				callBackFlag.ToString(CultureInfo.InvariantCulture));
 		}
+		if (command == SevPlatformClient.CommandSetParamValue)
+		{
+			// 1016 模块参数读写（原厂 SM_SetParamValue / SM_GetParamValue 共用命令码）：
+			// 写 "%d-%u-Set*%s*%s"（05809_180667770:58）、读 "%d-%u-Get*%s*%u"（05810_1806679c0:134）。
+			// 名字与值内部可能含 '-'（路径、表达式），故只在命令码与模块 ID 之间切第一刀。
+			int paramDash = payload.IndexOf('-');
+			if (paramDash <= 0
+				|| !uint.TryParse(payload.Substring(0, paramDash), NumberStyles.Integer,
+					CultureInfo.InvariantCulture, out uint paramModuleId))
+			{
+				return SevPlatformFrameCodec.ComposeError(unchecked((int)0xE0000109));
+			}
+			string paramTail = payload.Substring(paramDash + 1);
+			bool isWrite = paramTail.StartsWith("Set*", StringComparison.Ordinal);
+			bool isRead = paramTail.StartsWith("Get*", StringComparison.Ordinal);
+			if (!isWrite && !isRead)
+			{
+				return SevPlatformFrameCodec.ComposeError(unchecked((int)0xE0000109));
+			}
+			// Set 段：名字*值；Get 段：名字*缓冲长度（长度由调用方给出，服务端不需按它分配）。
+			string[] paramFields = paramTail.Substring(4).Split('*');
+			if (paramFields.Length < 2 || string.IsNullOrEmpty(paramFields[0]))
+			{
+				return SevPlatformFrameCodec.ComposeError(unchecked((int)0xE0000109));
+			}
+			ISevPlatformHostBackend paramBackend = SevPlatformHostBackend.Engine;
+			if (isWrite)
+			{
+				return paramBackend.SetParamValue(paramModuleId, paramFields[0], paramFields[1])
+					? "OK"
+					: SevPlatformFrameCodec.ComposeError(ParamNotExist);
+			}
+			return paramBackend.TryGetParamValue(paramModuleId, paramFields[0], out string paramValue)
+				&& paramValue != null
+				? "OK" + paramValue
+				: SevPlatformFrameCodec.ComposeError(ParamNotExist);
+		}
 		if (command == SevPlatformClient.CommandCloseSolution)
 		{
 			// 1084 关闭方案（原厂 SM_CloseSolution，报文 "%d-%u" = (1084, 客户端类型)，
@@ -360,7 +397,9 @@ internal static class SevPlatformHost
 				return SevPlatformFrameCodec.ComposeError(unchecked((int)0xE0000109));
 			}
 			ISevPlatformHostBackend addBackend = SevPlatformHostBackend.Engine;
-			if (!addBackend.TryCreateModule(parentNodeId, parentType, addFields[2], addFields[3],
+			// 服务端对象图：原厂服务端持有模块实例与端口并据此执行，客户端只是投影。
+			// 远端命令必须走 Server 变体，否则服务端只有引擎侧表、执行时按流程查不到模块（0xE0000001）。
+			if (!addBackend.TryCreateServerModule(parentNodeId, parentType, addFields[2], addFields[3],
 					out uint addedId, out string addedName))
 			{
 				return SevPlatformFrameCodec.ComposeError(Retryable);
@@ -552,7 +591,8 @@ internal static class SevPlatformHost
 			{
 				return SevPlatformFrameCodec.ComposeError(unchecked((int)0xE0000109));
 			}
-			return AddModuleWithProcessId(targetProcessId, newModuleName) == Ok
+			// 服务端对象图：1019 在服务端建模块实例并在服务端方案对象图登记，供服务端执行使用。
+			return SevPlatformHostBackend.Engine.TryAddServerModule(targetProcessId, newModuleName, out uint _)
 				? "OK"
 				: SevPlatformFrameCodec.ComposeError(Retryable);
 		}
@@ -2148,13 +2188,41 @@ internal static class SevPlatformHost
 	/// </summary>
 	internal static int GetParamValue(uint moduleId, string name, uint bufferSize, IntPtr buffer)
 	{
+		SevPlatformClient remote;
+		lock (SyncRoot)
+		{
+			remote = _client;
+		}
+		if (RemoteBusinessOperationsEnabled && remote != null)
+		{
+			// 模式 2：参数表在服务端，读值经 1016 Get 往返（原厂 SM_GetParamValue）。
+			try
+			{
+				if (!remote.TryGetParamValue(moduleId, name, bufferSize, out string remoteValue, out int remoteCode))
+				{
+					return remoteCode != 0 ? remoteCode : ParamNotExist;
+				}
+				return CopyOut(remoteValue, bufferSize, buffer);
+			}
+			catch (Exception ex) when (ex is IOException || ex is ObjectDisposedException || ex is SocketException)
+			{
+				LogHelper.Error($"远端读参数失败：{ex.Message}");
+				return Retryable;
+			}
+		}
 		ISevPlatformHostBackend backend = SevPlatformHostBackend.Engine;
 		string value;
 		if (!backend.TryGetParamValue(moduleId, name, out value) || value == null)
 		{
 			return ParamNotExist;
 		}
-		byte[] bytes = Encoding.UTF8.GetBytes(value);
+		return CopyOut(value, bufferSize, buffer);
+	}
+
+	/// <summary>把参数值以 UTF8 写入调用方缓冲（不足补 0，超长截断）。</summary>
+	private static int CopyOut(string value, uint bufferSize, IntPtr buffer)
+	{
+		byte[] bytes = Encoding.UTF8.GetBytes(value ?? string.Empty);
 		int copy = Math.Min(bytes.Length, (int)bufferSize - 1);
 		if (buffer != IntPtr.Zero && bufferSize > 0)
 		{
@@ -2171,6 +2239,29 @@ internal static class SevPlatformHost
 
 	internal static int SetParamValue(uint moduleId, string name, string value)
 	{
+		SevPlatformClient remote;
+		lock (SyncRoot)
+		{
+			remote = _client;
+		}
+		if (RemoteBusinessOperationsEnabled && remote != null)
+		{
+			// 模式 2：参数表与服务端模块实例在服务端，写值经 1016 Set 往返（原厂 SM_SetParamValue），
+			// 由服务端解释业务含义（如图像源 AddImage 回写图片列表）。
+			try
+			{
+				if (remote.SetParamValue(moduleId, name, value, out int remoteCode))
+				{
+					return Ok;
+				}
+				return remoteCode != 0 ? remoteCode : Retryable;
+			}
+			catch (Exception ex) when (ex is IOException || ex is ObjectDisposedException || ex is SocketException)
+			{
+				LogHelper.Error($"远端写参数失败：{ex.Message}");
+				return Retryable;
+			}
+		}
 		ISevPlatformHostBackend backend = SevPlatformHostBackend.Engine;
 		return backend.SetParamValue(moduleId, name, value) ? Ok : Retryable;
 	}

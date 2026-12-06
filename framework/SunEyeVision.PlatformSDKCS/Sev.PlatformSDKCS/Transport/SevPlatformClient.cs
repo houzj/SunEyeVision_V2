@@ -95,6 +95,15 @@ internal sealed class SevPlatformClient : IDisposable
 	internal const uint CommandSetProcessName = 1027u;
 
 	/// <summary>
+	/// 模块参数读写（原厂 1016，<c>CServerManager::SM_SetParamValue</c> 与
+	/// <c>SM_GetParamValue</c> 共用命令码）。写报文 <c>"%d-%u-Set*%s*%s"</c>、
+	/// 读报文 <c>"%d-%u-Get*%s*%u"</c>；首参 <c>0x3f8</c> 即 1016
+	/// （<c>05809_180667770:58</c>、<c>05810_1806679c0:134</c>），
+	/// 服务端分派 <c>PlatformManager/02119_180602df0:3723 case 0x3f8</c>。
+	/// </summary>
+	internal const uint CommandSetParamValue = 1016u;
+
+	/// <summary>
 	/// 设置模块数量上限（原厂 1010，<c>CServerManager::SM_SetMaxModuleNum</c>，
 	/// 报文 <c>"%d-%u"</c> = 命令码、上限；<c>05850_180677020:18</c>）。
 	/// </summary>
@@ -361,6 +370,50 @@ internal sealed class SevPlatformClient : IDisposable
 			return false;
 		}
 		return body != null && body.StartsWith("OK", StringComparison.Ordinal);
+	}
+
+	/// <summary>写模块运行参数（原厂 1016 Set）：载荷 <c>模块ID-Set*名字*值</c>。</summary>
+	internal bool SetParamValue(uint moduleId, string name, string value, out int errorCode)
+	{
+		errorCode = 0;
+		string body = Request(
+			CommandSetParamValue,
+			string.Concat(
+				moduleId.ToString(CultureInfo.InvariantCulture),
+				"-Set*",
+				name,
+				"*",
+				value ?? string.Empty));
+		if (SevPlatformFrameCodec.TryParseError(body, out errorCode))
+		{
+			return false;
+		}
+		return body != null && body.StartsWith("OK", StringComparison.Ordinal);
+	}
+
+	/// <summary>读模块运行参数（原厂 1016 Get）：载荷 <c>模块ID-Get*名字*缓冲长度</c>，应答 <c>OK&lt;值&gt;</c>。</summary>
+	internal bool TryGetParamValue(uint moduleId, string name, uint bufferSize, out string value, out int errorCode)
+	{
+		errorCode = 0;
+		value = null;
+		string body = Request(
+			CommandSetParamValue,
+			string.Concat(
+				moduleId.ToString(CultureInfo.InvariantCulture),
+				"-Get*",
+				name,
+				"*",
+				bufferSize.ToString(CultureInfo.InvariantCulture)));
+		if (SevPlatformFrameCodec.TryParseError(body, out errorCode))
+		{
+			return false;
+		}
+		if (body == null || !body.StartsWith("OK", StringComparison.Ordinal))
+		{
+			return false;
+		}
+		value = body.Length > 2 ? body.Substring(2) : string.Empty;
+		return true;
 	}
 
 	/// <summary>设置模块数量上限（原厂 1010）：载荷 <c>上限</c>。</summary>

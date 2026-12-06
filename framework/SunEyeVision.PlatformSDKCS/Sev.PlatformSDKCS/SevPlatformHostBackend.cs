@@ -259,6 +259,23 @@ public interface ISevPlatformHostBackend
 	bool TryCreateModule(uint parentId, uint parentNodeType, string moduleName, string displayName, out uint moduleId, out string createdDisplayName);
 
 	/// <summary>
+	/// 服务端命令分支的 <c>IMVS_AddOneModule</c>：与 <see cref="TryCreateModule"/> 创建同一模块，
+	/// 并在服务端方案对象图（<c>SevSolution</c>）登记同一 ID。
+	/// <para>
+	/// 原厂服务端持有完整对象图（模块实例、端口、连接、订阅）并据此执行；客户端对象图只是投影。
+	/// 本方 <see cref="TryCreateModule"/> 只建引擎侧模块表，留给客户端自行投影——模式 0/1 成立，
+	/// 但模式 2 的服务端没有投影来源，执行时按流程查不到模块（<c>0xE0000001</c>）。
+	/// 故远端命令分支改走本入口；本地模式仍走 <see cref="TryCreateModule"/>，避免重复建对象。
+	/// </para>
+	/// </summary>
+	bool TryCreateServerModule(uint parentId, uint parentNodeType, string moduleName, string displayName, out uint moduleId, out string createdDisplayName);
+
+	/// <summary>
+	/// 服务端命令分支的 <c>IMVS_AddOneModuleWithProcId</c>（1019）：引擎侧建表并在服务端方案对象图登记。
+	/// </summary>
+	bool TryAddServerModule(uint processId, string moduleName, out uint moduleId);
+
+	/// <summary>
 	/// 把一组模块序列化成与方案文件同格式的字节流（原厂 <c>IMVS_ExportMultiModuleData</c> /
 	/// <c>IMVS_GetModuleExportData</c>）。返回 false 表示模块不存在或没有可导出内容。
 	/// </summary>

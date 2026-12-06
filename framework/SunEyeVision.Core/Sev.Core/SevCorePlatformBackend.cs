@@ -740,6 +740,84 @@ public sealed class SevCorePlatformBackend : ISevPlatformHostBackend
 		return true;
 	}
 
+	/// <summary>
+	/// 服务端命令分支的 <c>IMVS_AddOneModule</c>：引擎侧建表后，在服务端方案对象图登记同一 ID。
+	/// 原厂服务端持有完整对象图（模块实例、端口、连接、订阅）并据此执行，客户端对象图只是投影；
+	/// 本方 <see cref="TryCreateModule"/> 只建引擎侧表，本地模式由客户端自行投影，远端模式没有投影来源。
+	/// </summary>
+	public bool TryCreateServerModule(uint parentId, uint parentNodeType, string moduleName, string displayName,
+		out uint moduleId, out string createdDisplayName)
+	{
+		if (!TryCreateModule(parentId, parentNodeType, moduleName, displayName, out moduleId, out createdDisplayName))
+		{
+			return false;
+		}
+		ProjectModuleToServerSolution(moduleId, parentId, parentNodeType, moduleName, createdDisplayName);
+		return true;
+	}
+
+	/// <summary>服务端命令 1019（<c>IMVS_AddOneModuleWithProcId</c>）：引擎侧建表 + 服务端方案对象图登记同一 ID。</summary>
+	public bool TryAddServerModule(uint processId, string moduleName, out uint moduleId)
+	{
+		moduleId = 0u;
+		if (string.IsNullOrEmpty(moduleName))
+		{
+			return false;
+		}
+		if (!TryCreateModule(processId, 1u, moduleName, moduleName, out uint id, out string createdName))
+		{
+			return false;
+		}
+		ProjectModuleToServerSolution(id, processId, 1u, moduleName, createdName);
+		moduleId = id;
+		return true;
+	}
+
+	/// <summary>
+	/// 把引擎侧节点投影到服务端方案对象图：流程走 <see cref="SevSolution.CreateProcedure(ImvsSdkDefine.IMVS_PROCESS_INFO, object)"/>，
+	/// 模块走 <see cref="SevSolution.CreateModule(uint, ImvsSdkDefine.IMVS_MODULE_INFO)"/>。
+	/// 两者都按给定 ID 建对象、不再向平台申请新 ID，保证两图同 ID；同 ID 已存在时直接复用，不重建。
+	/// </summary>
+	private static void ProjectModuleToServerSolution(uint moduleId, uint parentId, uint parentNodeType,
+		string moduleName, string displayName)
+	{
+		SevSolution solution = SevSolution.Instance;
+		if (solution == null || solution.GetModule(moduleId) != null)
+		{
+			return;
+		}
+		bool isProcedure = parentNodeType == 1u && (parentId == 0u || parentId == 10999u);
+		if (isProcedure)
+		{
+			ImvsSdkDefine.IMVS_PROCESS_INFO processInfo = new ImvsSdkDefine.IMVS_PROCESS_INFO
+			{
+				nProcID = moduleId,
+				strProcName = SunEyeVision.PlatformSDKCS.StringUtil.UTF8GetFixLenBytes(
+					string.IsNullOrEmpty(displayName) ? "ProcedureModule" : displayName, 64),
+				nModuleType = 1u,
+				strProcGUID = new byte[256],
+				nInitErrorCode = 0,
+				nReserved = new uint[4]
+			};
+			SevProcedure procedure = solution.CreateProcedure(processInfo);
+			LogHelper.Info($"[平台服务端] 对象图登记流程 id={moduleId} name={displayName} -> {(procedure == null ? "null" : "OK")}");
+			return;
+		}
+		ImvsSdkDefine.IMVS_MODULE_INFO moduleInfo = new ImvsSdkDefine.IMVS_MODULE_INFO
+		{
+			nNodeID = moduleId,
+			strModuleName = SunEyeVision.PlatformSDKCS.StringUtil.UTF8GetFixLenBytes(moduleName, 64),
+			strDisplayName = SunEyeVision.PlatformSDKCS.StringUtil.UTF8GetFixLenBytes(
+				string.IsNullOrEmpty(displayName) ? moduleName : displayName, 256),
+			nModuleType = string.Equals(moduleName, "IMVSGroup", StringComparison.Ordinal) ? 20u : 0u,
+			nProcessID = parentNodeType == 1u ? parentId : 0u,
+			strModuleGUID = new byte[256],
+			nReserved = new uint[4]
+		};
+		SevModule created = solution.CreateModule(parentId, moduleInfo);
+		LogHelper.Info($"[平台服务端] 对象图登记模块 id={moduleId} name={moduleName} parent={parentId} -> {(created == null ? "null" : created.GetType().Name)}");
+	}
+
 	/// <summary>把包内声明 XML 的端口声明装进引擎侧模块（原厂由模块原生化提供同一份声明）。</summary>
 	private static void FillEnginePorts(SevEngineModule module, string moduleName)
 	{
@@ -1900,6 +1978,7 @@ public sealed class SevCorePlatformBackend : ISevPlatformHostBackend
 		SevModule module = FindModule(moduleId);
 		if (module == null)
 		{
+			LogHelper.Error($"设置参数：对象图里找不到模块 id={moduleId}，参数={key}");
 			return false;
 		}
 		module.ParamValues[key] = value;

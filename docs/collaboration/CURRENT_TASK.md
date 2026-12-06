@@ -87,7 +87,7 @@
 | T3 | 直线查找默认 ROI 公式 | ✅ 已关闭（`550c9b55b`） | linefind-fresh.sol 实测公式对齐；异尺寸 fWidth 待验（§19） |
 | T4 | 托管层逐类型审计 | ✅ 已完成（`a65cfa07f`） | 三组目录 78 行审计表；XmlUI 2 件功能缺口登记待迁 |
 | T5 | 原生服务默认参数链迁 C# | ✅ 已完成（`04e65bca5`/`5ccd0ca16`） | 全链伪代码行号级核对 |
-| T6 | 服务端/通信形态迁 C# | 🔄 进行中（**模式 2 两进程往返首次贯通**：16 条命令 15 条 OK——1010/1020×3/1018/1005/1011/1012/1038/1039（状态值从服务端读回）/1034/1004/1026/1084；`RemoteBusiness` 开关配置化；GetModuleState 补远端分支；命令级观测日志。**1003 阻塞**：服务端 1020/1019 只建引擎世界未建 SevSolution 对象图，服务端执行查不到流程 → 0xE0000001；下一批主项 = 服务端对象图构建。证据见 `comm-commands.tsv` 末 3 行） | 两进程往返测试台 tests/SunEyeVision.PlatformRoundtripHarness |
+| T6 | 服务端/通信形态迁 C# | 🔄 进行中（**模式 2 两进程往返 16/16 全部 OK，服务端执行正常=True**：1010/1020×3/1018/1005/1011/1038/1039/1003/1012/1034/1004/1026/1084 全通过，1003 由服务端 `ExecuteProcedure` 真实跑通 ImageSource→Binarization。本轮落地：①服务端对象图（1020/1019 用 `SevSolution.CreateProcedure/CreateModule` 按同 ID 建流程/模块，本地 mode-0 路径未动）；②1016 参数读写命令（Set/Get，证据 case 0x3f8）；③订阅端口名按原厂叶子名口径。剩余：界面参数命令（WriteString-%d#%d 等）、二进制参数命令、删除侧对象镜像、C1/C3/C5–C7 其余形态） | 两进程往返测试台 tests/SunEyeVision.PlatformRoundtripHarness（failures=0） |
 | T7 | 宿主 UI（菜单补齐 + 前端设计器） | ⏳ 待开始 | WpfDesign 3rdLib 三件套 + 菜单能力核对 |
 | T8a | 工具批量——已接入 8 工具复核 | ✅ 已完成（复核清单 `工具接入复核清单-20261206-170000.html`：8 构建 0 错误、部署齐备、slnx 缺口 4 件登记） | 构建/部署/声明包对照 |
 | T8b | 工具批量——中点线/椭圆/峰值查找迁移 | ⏸ 挂起（MedianLineFind 代码已完成并入复核；EllipseFind/PeakFind 反编译源已备 `artifacts/tmp/decomp-*`） | 每工具五件套闭环 + 差异清单 |

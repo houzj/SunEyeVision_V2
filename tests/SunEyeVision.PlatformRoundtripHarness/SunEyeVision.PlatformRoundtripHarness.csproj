@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+  平台两进程往返验证台（T6）：单 exe 双角色。
+    server 角色：模式 1 自起服务端（引擎在本进程，监听让客户端接入）；
+    client 角色：模式 2 连服务端（RemoteBusiness=1 时业务命令投到对端）。
+    从 artifacts\Release\SunEyeVision\ 目录运行（模块声明扫描按 AppContext.BaseDirectory 找 Module(sp)）。
+    不进 SunEyeVision.slnx（发布规则归菜单线管理），按项目独立构建与部署。
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <RootNamespace>SunEyeVision.PlatformRoundtripHarness</RootNamespace>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <AssemblyName>SunEyeVision.PlatformRoundtripHarness</AssemblyName>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\framework\SunEyeVision.PlatformSDKCS\SunEyeVision.PlatformSDKCS.csproj" />
+    <ProjectReference Include="..\..\framework\SunEyeVision.Core\SunEyeVision.Core.csproj" />
+    <ProjectReference Include="..\..\contracts\SunEyeVision.Contracts\SunEyeVision.Contracts.csproj" />
+    <ProjectReference Include="..\..\framework\SunEyeVision.Data\SunEyeVision.Data.csproj" />
+  </ItemGroup>
+</Project>

@@ -94,11 +94,15 @@ internal static class SevPlatformHost
 	/// 远端业务命令开关。
 	///
 	/// 原厂客户端没有独立对象图：模块、连线、参数、订阅都落在服务端，客户端只是代理。
-	/// 本产品客户端目前仍在本地建方案、改参数，服务端只有一份空方案；因此<b>对象同步通道落地前</b>，
-	/// 业务动作必须留在持有方案的一侧——否则就是“服务端执行空方案却回 OK”的假成功
+	/// 本产品客户端目前仍在本地建方案、改参数，服务端只有一份空方案；因此<b>对象同步通道落地前</b>,
+	/// 业务动作必须留在持有方案的一侧——否则就是"服务端执行空方案却回 OK"的假成功
 	/// （取证与后续计划见 C9 与 <c>docs/05-框架架构/2026/12/05/平台运行形态与句柄模式-20261205-230946.html</c>）。
+	///
+	/// 配置项 <c>RemoteBusiness="1"</c> 显式开启（模式 2 两进程往返验证与远程部署用）；
+	/// 未配置即 false，业务动作留在本地并记日志——与原厂"客户端只是代理"的形态一致由部署决定。
 	/// </summary>
-	private static readonly bool RemoteBusinessOperationsEnabled = false;
+	private static readonly bool RemoteBusinessOperationsEnabled =
+		SunEyeVision.Utility.ConfigurationHelper.GetConfig("RemoteBusiness") == "1";
 
 	/// <summary>已提示过“远端业务动作仍走本地”，避免连续执行时刷屏。</summary>
 	private static int _remoteBusinessDeferredLogged;
@@ -269,6 +273,7 @@ internal static class SevPlatformHost
 	/// </summary>
 	private static string HandleServerCommand(uint command, string payload)
 	{
+		LogHelper.Info($"[平台服务端] 收到命令 {command}，载荷长度={payload?.Length ?? 0}");
 		if (command == SevPlatformClient.CommandUnregister)
 		{
 			// 1002 注销：删客户端心跳地址（原厂 FUN_18061ca10 → FUN_18061d830，
@@ -2711,6 +2716,44 @@ internal static class SevPlatformHost
 	/// <summary>查询模块状态：本产品模块在进程内常驻且已加载，统一返回 1（正常）。</summary>
 	internal static int GetModuleState(uint moduleId, ref uint moduleState)
 	{
+		SevPlatformClient remote;
+		lock (SyncRoot)
+		{
+			remote = _client;
+		}
+		if (RemoteBusinessOperationsEnabled && remote != null)
+		{
+			// 模式 2：启用/回调标志在服务端（原厂 1039 报文 "%d-%u"，应答三段
+			// OK/nEnableFlag/nCallBackFlag，05859_1806780b0:130-145）；本入口只暴露第一段。
+			try
+			{
+				string body = remote.Request(
+					SevPlatformClient.CommandGetModuleState,
+					moduleId.ToString(CultureInfo.InvariantCulture));
+				if (SevPlatformFrameCodec.TryParseError(body, out int remoteCode))
+				{
+					return remoteCode;
+				}
+				string[] stateFields = SevPlatformFrameCodec.SplitFields(body, '-');
+				if (stateFields.Length < 2 || !stateFields[0].StartsWith("OK", StringComparison.Ordinal))
+				{
+					return unchecked((int)0xE0000109);
+				}
+				moduleState = uint.TryParse(stateFields[1], NumberStyles.Integer, CultureInfo.InvariantCulture, out uint enableFlag)
+					? enableFlag
+					: 0u;
+				return Ok;
+			}
+			catch (Exception ex) when (ex is IOException || ex is ObjectDisposedException || ex is SocketException)
+			{
+				LogHelper.Error($"远端查询模块状态失败：{ex.Message}");
+				return Retryable;
+			}
+		}
+		if (remote != null)
+		{
+			LogRemoteBusinessDeferredOnce();
+		}
 		lock (ModuleEnableFlags)
 		{
 			moduleState = ModuleEnableFlags.TryGetValue(moduleId, out uint flag) ? flag : 1u;

@@ -246,7 +246,9 @@ internal sealed class SevPlatformClient : IDisposable
 			}
 			try
 			{
-				return pending.Task.GetAwaiter().GetResult();
+				string response = pending.Task.GetAwaiter().GetResult();
+				SunEyeVision.Log.LogHelper.Info($"[平台客户端] 命令 {command} 已应答，响应长度={response?.Length ?? 0}");
+				return response;
 			}
 			catch
 			{

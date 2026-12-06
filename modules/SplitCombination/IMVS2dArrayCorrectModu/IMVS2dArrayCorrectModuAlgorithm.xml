@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<AlgorithmParamList>
+	<ParamItem>
+		<Name>ArrayRowsNum</Name>
+		<DefaultValue>6</DefaultValue>
+	</ParamItem>
+	<ParamItem>
+		<Name>ArrayColsNum</Name>
+		<DefaultValue>12</DefaultValue>
+	</ParamItem>
+</AlgorithmParamList>

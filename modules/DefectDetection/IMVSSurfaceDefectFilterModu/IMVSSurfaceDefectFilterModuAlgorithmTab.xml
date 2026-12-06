@@ -1,0 +1,356 @@
+<?xml version="1.0" encoding="utf-8"?>
+<AlgorithmTabRoot>
+  <Tabs>
+    <Tab Name="Tab_Basic Params">
+      <Categorys>
+		<GroupLinkItem Name="ImageSourceGroup">
+          <LinkName>ImageSourceGroup</LinkName>
+        </GroupLinkItem>
+        <Category Name="Tab_ROI Area" CanTriggerRun = "TRUE">
+          <Items>
+            <GroupLinkItem Name="InputMaskImageGroup">
+              <LinkName>InputMaskImageGroup</LinkName>
+            </GroupLinkItem>
+            <GroupLinkItem Name="RoiSelectGroup">
+              <LinkName>RoiSelectGroup</LinkName>
+            </GroupLinkItem>
+            <!--多ROI的xml配置-->
+            <ROISelecter Name="RoiType">
+              <Description>Shape</Description>
+              <DisplayName>Shape</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <CustomVisible>False</CustomVisible>
+              <!--是否全屏True/False-->
+              <FullScreenEnable>True</FullScreenEnable>
+              <SelectType>Mul</SelectType>
+              <!--ROI的可选类型（根据实际情况选择）-->
+              <ROISelection>Box Polygon</ROISelection>
+              <RoiMaxNum>16</RoiMaxNum>
+            </ROISelecter>
+            <GroupLinkItem Name="InheritWayGroup">
+              <LinkName>InheritWayGroup</LinkName>
+            </GroupLinkItem>
+            <GroupLinkItem Name="ExternROITypeGroup">
+              <LinkName>ExternROITypeGroup</LinkName>
+            </GroupLinkItem>
+            <GroupLinkItem Name="AssistGroup">
+              <LinkName>AssistGroup</LinkName>
+            </GroupLinkItem>
+          </Items>
+        </Category>
+		
+      </Categorys>
+    </Tab>
+    <Tab Name="Tab_Run Params">
+      <Categorys>
+        <Category Name="Tab_Run Params" CanTriggerRun = "TRUE">
+          <Items>
+            <!-- <Integer Name="method" NameSpace="Standard">
+                            <Description>RunParam_Method</Description>
+                            <DisplayName>RunParam_Method</DisplayName>
+                            <AccessMode>RW</AccessMode>
+                            <MinValue>0</MinValue>
+                            <MaxValue>1</MaxValue>
+                            <CurValue>1</CurValue>
+                            <IncValue>1</IncValue>
+                        </Integer> -->
+			<Enumeration Name="FilterMode" NameSpace="Standard">
+				<Description>FilterMode</Description>
+				<DisplayName>FilterMode</DisplayName>
+				<Visibility>Beginner</Visibility>
+				<AccessMode>RW</AccessMode>
+				<AlgorithmIndex>0x000F</AlgorithmIndex>
+				<CurValue>0x1</CurValue>
+				<DefaultValue>0x1</DefaultValue>
+				<CustomVisible>True</CustomVisible>
+				<EnumEntrys>
+					<EnumEntry Name="Precision" NameSpace="Standard">
+					  <Description>High Precision</Description>
+					  <DisplayName>High Precision</DisplayName>
+					  <IsImplemented>0x1</IsImplemented>
+					  <Value>0x1</Value>
+					</EnumEntry>
+					<EnumEntry Name="Fast" NameSpace="Standard">
+					  <Description>Fast</Description>
+					  <DisplayName>Fast</DisplayName>
+					  <IsImplemented>0x1</IsImplemented>
+					  <Value>0x2</Value>
+					</EnumEntry>
+				</EnumEntrys>
+<!-- 				<Triggers>
+                <Trigger>
+                  <Property>CurValue</Property>
+                  <Value>2</Value>
+                  <Setters>
+                    <Setter>
+                      <TargetName>kerWidth</TargetName>
+                      <OperationName>HiddenOperation</OperationName>
+                    </Setter>
+                    <Setter>
+                      <TargetName>kerHeight</TargetName>
+                      <OperationName>HiddenOperation</OperationName>
+                    </Setter>
+                    <Setter>
+                      <TargetName>kerNum</TargetName>
+                      <OperationName>HiddenOperation</OperationName>
+                    </Setter>
+                    <Setter>
+                      <TargetName>sigma</TargetName>
+                      <OperationName>HiddenOperation</OperationName>
+                    </Setter>
+                    <Setter>
+                      <TargetName>offset</TargetName>
+                      <OperationName>HiddenOperation</OperationName>
+                    </Setter>
+                    <Setter>
+                      <TargetName>Weight0</TargetName>
+                      <OperationName>HiddenOperation</OperationName>
+                    </Setter>
+                    <Setter>
+                      <TargetName>Weight1</TargetName>
+                      <OperationName>HiddenOperation</OperationName>
+                    </Setter>
+                    <Setter>
+                      <TargetName>Weight2</TargetName>
+                      <OperationName>HiddenOperation</OperationName>
+                    </Setter>
+                    <Setter>
+                      <TargetName>Weight3</TargetName>
+                      <OperationName>HiddenOperation</OperationName>
+                    </Setter>
+                    <Setter>
+                      <TargetName>Weight4</TargetName>
+                      <OperationName>HiddenOperation</OperationName>
+                    </Setter>
+                    <Setter>
+                      <TargetName>Weight5</TargetName>
+                      <OperationName>HiddenOperation</OperationName>
+                    </Setter>
+                  </Setters>
+                </Trigger>   
+              </Triggers> -->
+			</Enumeration>
+            <Integer Name="kerWidth">
+              <Description>Filter Kernel Width</Description>
+              <DisplayName>Filter Kernel Width</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <MinValue>3</MinValue>
+              <MaxValue>51</MaxValue>
+              <CurValue>7</CurValue>
+              <IncValue>1</IncValue>
+              <SubscribeVisible>False</SubscribeVisible>
+            </Integer>
+            <Integer Name="kerHeight">
+              <Description>Filter Kernel Height</Description>
+              <DisplayName>Filter Kernel Height</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <MinValue>3</MinValue>
+              <MaxValue>51</MaxValue>
+              <CurValue>7</CurValue>
+              <IncValue>1</IncValue>
+              <SubscribeVisible>False</SubscribeVisible>
+            </Integer>
+            <Integer Name="kerNum">
+              <Description>RunParam_KerNum</Description>
+              <DisplayName>RunParam_KerNum</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <MinValue>1</MinValue>
+              <MaxValue>180</MaxValue>
+              <CurValue>6</CurValue>
+              <IncValue>1</IncValue>
+              <SubscribeVisible>False</SubscribeVisible>
+            </Integer>
+            <Integer Name="sigma">
+              <Description>LumStd</Description>
+              <DisplayName>LumStd</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <MinValue>10</MinValue>
+              <MaxValue>500</MaxValue>
+              <CurValue>150</CurValue>
+              <IncValue>1</IncValue>
+              <SubscribeVisible>False</SubscribeVisible>
+            </Integer>
+            <!--                         <Integer Name="lambd" NameSpace="Standard">
+                            <Description>波长</Description>
+                            <DisplayName>波长</DisplayName>
+                            <AccessMode>RW</AccessMode>
+                            <MinValue>0</MinValue>
+                            <MaxValue>100</MaxValue>
+                            <CurValue>80</CurValue>
+                            <IncValue>1</IncValue>
+                        </Integer> -->
+            <Integer Name="offset">
+              <Description>RunParam_Offset</Description>
+              <DisplayName>RunParam_Offset</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <MinValue>0</MinValue>
+              <MaxValue>100000</MaxValue>
+              <CurValue>0</CurValue>
+              <IncValue>1</IncValue>
+              <SubscribeVisible>False</SubscribeVisible>
+            </Integer>
+            <!-- <Integer Name="respondThre" NameSpace="Standard">
+                            <Description>RunParam_RespondThre</Description>
+                            <DisplayName>RunParam_RespondThre</DisplayName>
+                            <AccessMode>RW</AccessMode>
+                            <MinValue>0</MinValue>
+                            <MaxValue>255</MaxValue>
+                            <CurValue>30</CurValue>
+                            <IncValue>1</IncValue>
+                        </Integer>
+                        <Integer Name="window" NameSpace="Standard">
+                            <Description>设置窗口大小</Description>
+                            <DisplayName>设置窗口大小</DisplayName>
+                            <AccessMode>RW</AccessMode>
+                            <MinValue>1</MinValue>
+                            <MaxValue>100</MaxValue>
+                            <CurValue>10</CurValue>
+                            <IncValue>1</IncValue>
+                        </Integer>
+                        <Integer Name="step" NameSpace="Standard">
+                            <Description>RunParam_Step</Description>
+                            <DisplayName>RunParam_Step</DisplayName>
+                            <AccessMode>RW</AccessMode>
+                            <MinValue>1</MinValue>
+                            <MaxValue>100</MaxValue>
+                            <CurValue>7</CurValue>
+                            <IncValue>1</IncValue>
+                        </Integer>
+                        <Integer Name="dist" NameSpace="Standard">
+                            <Description>Dist</Description>
+                            <DisplayName>Dist</DisplayName>
+                            <AccessMode>RW</AccessMode>
+                            <MinValue>1</MinValue>
+                            <MaxValue>100</MaxValue>
+                            <CurValue>7</CurValue>
+                            <IncValue>1</IncValue>
+                        </Integer>
+                        <Integer Name="threH" NameSpace="Standard">
+                            <Description>RunParam_ThreH</Description>
+                            <DisplayName>RunParam_ThreH</DisplayName>
+                            <AccessMode>RW</AccessMode>
+                            <MinValue>0</MinValue>
+                            <MaxValue>255</MaxValue>
+                            <CurValue>30</CurValue>
+                            <IncValue>1</IncValue>
+                        </Integer>
+                        <Integer Name="threV" NameSpace="Standard">
+                            <Description>RunParam_ThreV</Description>
+                            <DisplayName>RunParam_ThreV</DisplayName>
+                            <AccessMode>RW</AccessMode>
+                            <MinValue>0</MinValue>
+                            <MaxValue>255</MaxValue>
+                            <CurValue>8</CurValue>
+                            <IncValue>1</IncValue>
+                        </Integer> -->
+            <Float Name="Weight0">
+              <Description>RunParam_Weight0</Description>
+              <DisplayName>RunParam_Weight0</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <CurValue>5.0</CurValue>
+              <DefaultValue>5.0</DefaultValue>
+              <MinValue>-10.0</MinValue>
+              <MaxValue>10.0</MaxValue>
+              <IncValue>0.01</IncValue>
+              <SubscribeVisible>False</SubscribeVisible>
+            </Float>
+            <Float Name="Weight1">
+              <Description>RunParam_Weight30</Description>
+              <DisplayName>RunParam_Weight30</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <CurValue>5.0</CurValue>
+              <DefaultValue>5.0</DefaultValue>
+              <MinValue>-10.0</MinValue>
+              <MaxValue>10.0</MaxValue>
+              <IncValue>0.01</IncValue>
+              <SubscribeVisible>False</SubscribeVisible>
+            </Float>
+            <Float Name="Weight2">
+              <Description>RunParam_Weight60</Description>
+              <DisplayName>RunParam_Weight60</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <CurValue>5.0</CurValue>
+              <DefaultValue>5.0</DefaultValue>
+              <MinValue>-10.0</MinValue>
+              <MaxValue>10.0</MaxValue>
+              <IncValue>0.01</IncValue>
+              <SubscribeVisible>False</SubscribeVisible>
+            </Float>
+            <Float Name="Weight3">
+              <Description>RunParam_Weight90</Description>
+              <DisplayName>RunParam_Weight90</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <CurValue>5.0</CurValue>
+              <DefaultValue>5.0</DefaultValue>
+              <MinValue>-10.0</MinValue>
+              <MaxValue>10.0</MaxValue>
+              <IncValue>0.01</IncValue>
+              <SubscribeVisible>False</SubscribeVisible>
+            </Float>
+            <Float Name="Weight4">
+              <Description>RunParam_Weight120</Description>
+              <DisplayName>RunParam_Weight120</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <CurValue>5.0</CurValue>
+              <DefaultValue>5.0</DefaultValue>
+              <MinValue>-10.0</MinValue>
+              <MaxValue>10.0</MaxValue>
+              <IncValue>0.01</IncValue>
+              <SubscribeVisible>False</SubscribeVisible>
+            </Float>
+            <Float Name="Weight5">
+              <Description>RunParam_Weight150</Description>
+              <DisplayName>RunParam_Weight150</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <CurValue>5.0</CurValue>
+              <DefaultValue>5.0</DefaultValue>
+              <MinValue>-10.0</MinValue>
+              <MaxValue>10.0</MaxValue>
+              <IncValue>0.01</IncValue>
+              <SubscribeVisible>False</SubscribeVisible>
+            </Float>
+          </Items>
+        </Category>
+      </Categorys>
+    </Tab>
+    <Tab Name="ResultShow">
+      <Categorys>
+        <Category Name="Tab_Image Display">
+          <Items>
+            <ImageViewConfig Name="CheckZone">
+              <Description>ROI</Description>
+              <DisplayName>ROI</DisplayName>
+              <AccessMode>O</AccessMode>
+              <BrigdgeSetter>
+                <TargetName>BridgeObj</TargetName>
+                <OperationName>GetDisplayObjectOperation</OperationName>
+                <OperationParams>ROI</OperationParams>
+              </BrigdgeSetter>
+            </ImageViewConfig>
+			<ImageViewConfig Name="BlindZone">
+              <Description>ExternROI</Description>
+              <DisplayName>ExternROI</DisplayName>
+              <PanVisible>True</PanVisible>
+              <AccessMode>O</AccessMode>
+              <BrigdgeSetter>
+                <TargetName>BridgeObj</TargetName>
+                <OperationName>GetDisplayObjectOperation</OperationName>
+                <OperationParams>ExternROI</OperationParams>
+              </BrigdgeSetter>
+            </ImageViewConfig>
+          </Items>
+        </Category>
+      </Categorys>
+    </Tab>
+  </Tabs>
+  <BottomExcuteButtonsLeft>
+    <Button_ResetAlgoParams Name="Button_ResetAlgoParams">
+      <AccessMode>O</AccessMode>
+    </Button_ResetAlgoParams>
+  </BottomExcuteButtonsLeft>
+  <BottomExcuteButtons>
+    <GroupLinkItem Name="BottomCommandGroup">
+      <LinkName>BottomCommandGroup</LinkName>
+    </GroupLinkItem>
+  </BottomExcuteButtons>
+</AlgorithmTabRoot>

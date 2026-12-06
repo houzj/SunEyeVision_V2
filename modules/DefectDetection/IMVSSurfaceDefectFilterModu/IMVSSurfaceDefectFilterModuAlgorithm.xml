@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<AlgorithmParamList>
+    <!-- <ParamItem>
+        <Name>method</Name>
+        <DefaultValue>1</DefaultValue>
+    </ParamItem> -->
+    <ParamItem>
+        <Name>kerWidth</Name>
+        <DefaultValue>7</DefaultValue>
+    </ParamItem>
+    <ParamItem>
+        <Name>kerHeight</Name>
+        <DefaultValue>7</DefaultValue>
+    </ParamItem>
+    <ParamItem>
+        <Name>kerNum</Name>
+        <DefaultValue>6</DefaultValue>
+    </ParamItem>
+    <ParamItem>
+        <Name>sigma</Name>
+        <DefaultValue>150</DefaultValue>
+    </ParamItem>
+    <!-- <ParamItem>
+        <Name>lambd</Name>
+        <DefaultValue>80</DefaultValue>
+    </ParamItem> -->
+    <ParamItem>
+        <Name>offset</Name>
+        <DefaultValue>0</DefaultValue>
+    </ParamItem>
+    <!-- <ParamItem>
+        <Name>respondThre</Name>
+        <DefaultValue>30</DefaultValue>
+    </ParamItem>
+    <ParamItem>
+        <Name>window</Name>
+        <DefaultValue>10</DefaultValue>
+    </ParamItem>
+    <ParamItem>
+        <Name>step</Name>
+        <DefaultValue>7</DefaultValue>
+    </ParamItem>
+    <ParamItem>
+        <Name>dist</Name>
+        <DefaultValue>7</DefaultValue>
+    </ParamItem>
+    <ParamItem>
+        <Name>threH</Name>
+        <DefaultValue>30</DefaultValue>
+    </ParamItem>
+    <ParamItem>
+        <Name>threV</Name>
+        <DefaultValue>8</DefaultValue>
+    </ParamItem> -->
+	<ParamItem>
+        <Name>Weight0</Name>
+        <DefaultValue>5</DefaultValue>
+    </ParamItem>
+	<ParamItem>
+        <Name>Weight1</Name>
+        <DefaultValue>5</DefaultValue>
+    </ParamItem>
+	<ParamItem>
+        <Name>Weight2</Name>
+        <DefaultValue>5</DefaultValue>
+    </ParamItem>
+	<ParamItem>
+        <Name>Weight3</Name>
+        <DefaultValue>5</DefaultValue>
+    </ParamItem>
+	<ParamItem>
+        <Name>Weight4</Name>
+        <DefaultValue>5</DefaultValue>
+    </ParamItem>
+	<ParamItem>
+        <Name>Weight5</Name>
+        <DefaultValue>5</DefaultValue>
+    </ParamItem>
+	<ParamItem>
+        <Name>FilterMode</Name>
+        <DefaultValue>1</DefaultValue>
+    </ParamItem>
+	
+</AlgorithmParamList>

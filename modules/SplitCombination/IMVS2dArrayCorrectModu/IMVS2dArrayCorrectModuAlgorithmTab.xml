@@ -1,0 +1,193 @@
+<?xml version="1.0" encoding="utf-8"?>
+<AlgorithmTabRoot>
+  <Tabs>
+    <Tab Name="Tab_Basic Params">
+      <Categorys>
+        <Category Name="Tab_Input Params">
+          <Items>
+            <ButtonSelecter Name="Region">
+              <Description>Region</Description>
+              <DisplayName>Region</DisplayName>
+              <AccessMode>O</AccessMode>
+              <CustomVisible>True</CustomVisible>
+              <DropOpenSetter>
+                <TargetName>EnumEntrys</TargetName>
+                <OperationName>GetFrontCombinationTreeOperation</OperationName>
+                <OperationParams>ROIBOX</OperationParams>
+              </DropOpenSetter>
+              <Triggers>
+                <Trigger>
+                  <Property>CurValue</Property>
+                  <Setters>
+                    <Setter>
+                      <OperationName>SetCombinationSourceOperation</OperationName>
+                      <OperationParams>InputBox</OperationParams>
+                    </Setter>
+                  </Setters>
+                </Trigger>
+              </Triggers>
+              <Initers>
+                <Setter>
+                  <TargetName>CurValue</TargetName>
+                  <OperationName>GetSelectedCombinationOperation</OperationName>
+                  <OperationParams>InputBox</OperationParams>
+                </Setter>
+              </Initers>
+            </ButtonSelecter>
+            <!-- 		  <ButtonSelecter Name="MatchScore">
+			<Description>RunParam_matchscore</Description>
+			<DisplayName>RunParam_matchscore</DisplayName>
+			<Visibility>Beginner</Visibility>
+			<AccessMode>O</AccessMode>
+			<CustomVisible>True</CustomVisible>
+			<DropOpenSetter>
+				<TargetName>EnumEntrys</TargetName>
+				<OperationName>GetFrontFilterTreeOperation</OperationName>
+				<OperationParams>float</OperationParams>
+			</DropOpenSetter>
+			<Triggers>
+				<Trigger>
+					<Property>CurValue</Property>
+					<Setters>
+						<Setter>
+							<OperationName>SetFilterSourceOperation</OperationName>
+							<OperationParams>MatchSore</OperationParams>
+						</Setter>
+					</Setters>
+				</Trigger>
+			</Triggers>
+			<Initers>
+				<Setter>
+					<TargetName>CurValue</TargetName>
+					<OperationName>GetSelectedFilterOperation</OperationName>
+					<OperationParams>MatchSore</OperationParams>
+				</Setter>
+			</Initers>
+		</ButtonSelecter> -->
+            <!-- <ButtonSelecter Name="MatchNum">
+			<Description>MatchNum</Description>
+			<DisplayName>MatchNum</DisplayName>
+			<Visibility>Beginner</Visibility>
+			<AccessMode>O</AccessMode>
+			<CustomVisible>True</CustomVisible>
+			<DropOpenSetter>
+				<TargetName>EnumEntrys</TargetName>
+				<OperationName>GetFrontFilterTreeOperation</OperationName>
+				<OperationParams>int</OperationParams>
+			</DropOpenSetter>
+			<Triggers>
+				<Trigger>
+					<Property>CurValue</Property>
+					<Setters>
+						<Setter>
+							<OperationName>SetFilterSourceOperation</OperationName>
+							<OperationParams>MatchNum</OperationParams>
+						</Setter>
+					</Setters>
+				</Trigger>
+			</Triggers>
+			<Initers>
+				<Setter>
+					<TargetName>CurValue</TargetName>
+					<OperationName>GetSelectedFilterOperation</OperationName>
+					<OperationParams>MatchNum</OperationParams>
+				</Setter>
+			</Initers>
+		</ButtonSelecter> -->
+          </Items>
+        </Category>
+      </Categorys>
+    </Tab>
+    <Tab Name="Tab_Run Params">
+      <Categorys>
+        <Category Name="Tab_Run Params" CanTriggerRun = "TRUE">
+          <Items>
+            <Integer Name="ArrayRowsNum">
+              <Description>RunParam_Array rows</Description>
+              <DisplayName>RunParam_Array rows</DisplayName>
+              <AccessMode>Rw</AccessMode>
+              <CurValue>0x06</CurValue>
+              <DefaultValue>0x06</DefaultValue>
+              <MinValue>0x1</MinValue>
+              <MaxValue>0x64</MaxValue>
+              <IncValue>0x1</IncValue>
+            </Integer>
+            <Integer Name="ArrayColsNum">
+              <Description>RunParam_Array clos</Description>
+              <DisplayName>RunParam_Array clos</DisplayName>
+              <AccessMode>Rw</AccessMode>
+              <CurValue>0x0c</CurValue>
+              <DefaultValue>0x0c</DefaultValue>
+              <MinValue>0x1</MinValue>
+              <MaxValue>0x64</MaxValue>
+              <IncValue>0x1</IncValue>
+            </Integer>
+            <!--  <Float Name="MinScore" NameSpace="Standard">
+              <Description>Min Matching Score of Isolated Point</Description>
+              <DisplayName>Min Match Score</DisplayName>
+              <Visibility>Beginner</Visibility>
+              <AccessMode>RW</AccessMode>
+              <CurValue>0.9</CurValue>
+              <DefaultValue>0.9</DefaultValue>
+              <MinValue>0.1</MinValue>
+              <MaxValue>1.0</MaxValue>
+              <IncValue>0.01</IncValue>
+            </Float> -->
+          </Items>
+        </Category>
+      </Categorys>
+    </Tab>
+    <Tab Name="ResultShow">
+      <Categorys>
+        <Category Name="Tab_Image Display">
+          <Items>
+            <ImageViewConfig Name="FixResult">
+              <Description>FixRect</Description>
+              <DisplayName>FixRect</DisplayName>
+              <AccessMode>O</AccessMode>
+              <BrigdgeSetter>
+                <TargetName>BridgeObj</TargetName>
+                <OperationName>GetDisplayObjectOperation</OperationName>
+                <OperationParams>FixBox Result</OperationParams>
+              </BrigdgeSetter>
+            </ImageViewConfig>
+            <ImageViewConfig Name="MinRowResult">
+              <Description>Min_Row Result</Description>
+              <DisplayName>Min_Row Result</DisplayName>
+              <AccessMode>O</AccessMode>
+              <BrigdgeSetter>
+                <TargetName>BridgeObj</TargetName>
+                <OperationName>GetDisplayObjectOperation</OperationName>
+                <OperationParams>RowBox Result</OperationParams>
+              </BrigdgeSetter>
+            </ImageViewConfig>
+            <ImageViewConfig Name="ResutlText">
+              <Description>Text</Description>
+              <DisplayName>RunParam_Text</DisplayName>
+              <AccessMode>O</AccessMode>
+              <PanVisible>False</PanVisible>
+              <BrigdgeSetter>
+                <TargetName>BridgeObj</TargetName>
+                <OperationName>GetDisplayObjectOperation</OperationName>
+                <OperationParams>Show Text</OperationParams>
+              </BrigdgeSetter>
+            </ImageViewConfig>
+          </Items>
+        </Category>
+        <GroupLinkItem Name="TextDisplayGroup">
+          <LinkName>TextDisplayGroup</LinkName>
+        </GroupLinkItem>
+      </Categorys>
+    </Tab>
+  </Tabs>
+  <BottomExcuteButtonsLeft>
+    <Button_ResetAlgoParams Name="Button_ResetAlgoParams">
+      <AccessMode>O</AccessMode>
+    </Button_ResetAlgoParams>
+  </BottomExcuteButtonsLeft>
+  <BottomExcuteButtons>
+    <GroupLinkItem Name="BottomCommandGroup">
+      <LinkName>BottomCommandGroup</LinkName>
+    </GroupLinkItem>
+  </BottomExcuteButtons>
+</AlgorithmTabRoot>

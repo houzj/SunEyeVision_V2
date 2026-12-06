@@ -1,0 +1,178 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8">
+<title>菜单栏/工具栏逆向迁移与接缝清理计划（2026-12-06）</title>
+<style>
+body{font-family:"Microsoft YaHei",Segoe UI,sans-serif;margin:24px;color:#1f2937;line-height:1.7}
+h1{font-size:24px;border-bottom:3px solid #2563eb;padding-bottom:8px}
+h2{font-size:19px;margin-top:34px;color:#1e3a8a}
+h3{font-size:15px;margin-top:22px}
+table{border-collapse:collapse;width:100%;margin:10px 0 18px;font-size:12.5px}
+th,td{border:1px solid #d1d5db;padding:6px 8px;vertical-align:top;text-align:left}
+th{background:#eff6ff}
+code{background:#f3f4f6;padding:1px 4px;border-radius:3px;font-size:11.5px}
+.ok{color:#1b7f3b;font-weight:600}.warn{color:#b45309;font-weight:600}
+.bad{color:#b91c1c;font-weight:600}.neutral{color:#6b7280;font-weight:600}
+.box{background:#f9fafb;border-left:4px solid #2563eb;padding:10px 14px;margin:12px 0}
+.cards{display:flex;gap:12px;flex-wrap:wrap;margin:14px 0}
+.card{border:1px solid #d1d5db;border-radius:8px;padding:10px 16px;min-width:118px;background:#fff}
+.card .num{font-size:22px;font-weight:700}.card .lab{font-size:12px;color:#4b5563}
+</style></head><body>
+<h1>菜单栏 / 工具栏逆向迁移与接缝清理计划</h1>
+<p>生成时间：2026-12-06 11:25　基线：<code>c9c4aee0f</code>（main / refactor / parallel 与远端一致）　口径：原厂是唯一基准。</p>
+
+<div class="box">
+<p><b>结论先说</b>：菜单栏与工具栏本体已经是原厂 1:1 迁移（定义文件只差一处中立改名，处理器方法集 1:1，79 个方法里 72 个相似度 ≥0.5）。
+真正没做完的只有 <b>3 个入口背后的子系统</b>，加上 <b>2 项文件格式接缝</b>受证据阻塞；本轮先修掉的 <code>CloseGlobalScriptWindow</code> 空实现已提交 <code>c9c4aee0f</code>。</p>
+</div>
+
+<div class="cards">
+<div class="card"><div class="num">3</div><div class="lab">待迁子系统</div></div>
+<div class="card"><div class="num">16 / 17 / 558</div><div class="lab">三类数（查找表 / 标定 / 设计器）</div></div>
+<div class="card"><div class="num">2</div><div class="lab">证据阻塞接缝</div></div>
+<div class="card"><div class="num ok">1</div><div class="lab">本轮已修缺陷</div></div>
+</div>
+
+<h2>一、改前 → 改后 → 依据</h2>
+
+<h3>改前（用户看到什么）</h3>
+<p>菜单和工具栏长得和原厂一样，但点「标定引导」「前端界面设计」「模块参数工具」只弹出「尚未接入 v2，功能不可用」；窗口的关闭按钮对全局脚本窗口无效。</p>
+
+<h3>改后（用户应该看到什么）</h3>
+<p>这三个入口直接打开原厂同名窗口（查找表工具、标定引导类型选择、前端 HMI 设计器），能查参数、能走标定向导、能编辑前端界面；关掉全局脚本窗口后再次打开仍复用同一实例与事件。所有窗口行为、图标、文案与原厂一致，只换命名。</p>
+
+<h3>依据</h3>
+<table>
+<tr><th>依据类型</th><th>具体出处</th></tr>
+<tr><td>原厂菜单定义</td><td><code>C:\Program Files\VisionMaster4.4.0\Applications\Resources\MenuItems.xml</code>（418 行）</td></tr>
+<tr><td>原厂菜单处理器</td><td><code>legacy/docs/07-工具逆向/decompiled/HostShell/ExeEntry/VisionMaster.AppMainWindow/TitleMenueItemData.cs</code></td></tr>
+<tr><td>原厂程序集</td><td><code>myLibs\ModuleParamTool.exe</code>（52 KB）、<code>myLibs\VM.CalibGuide.dll</code>（240 KB）、<code>myLibs\FrontendUI.Design.dll</code>（2.98 MB）</td></tr>
+<tr><td>原厂资源清单</td><td><code>ilspycmd --list-resources</code> 实测（见第四节各批）</td></tr>
+</table>
+
+<h2>二、调研记录（本轮实测）</h2>
+
+<h3>2.1 菜单/工具栏定义：只差一处中立改名</h3>
+<table>
+<tr><th>对比项</th><th>我方</th><th>原厂</th><th>差异</th></tr>
+<tr><td>有效行数</td><td>419</td><td>418</td><td>多 1 行注释</td></tr>
+<tr><td>菜单项 / 工具栏项</td><td>45 / 15</td><td>45 / 15</td><td>无</td></tr>
+<tr><td>命令名</td><td><code>SevSet</code></td><td><code>VMSet</code></td><td>命名中立化，须与代码方法名一致（反射按名调用）</td></tr>
+</table>
+
+<h3>2.2 处理器方法集：1:1</h3>
+<table>
+<tr><th>项</th><th>结果</th></tr>
+<tr><td>方法数</td><td>我方 84 / 原厂 83</td></tr>
+<tr><td>我方独有</td><td><code>TryGetHelpLink</code>（帮助地址读取 + 空值提示的辅助）</td></tr>
+<tr><td>仅改名</td><td><code>ReStartVM→ReStartSev</code>、<code>VMSet→SevSet</code>、<code>*VmSolution_*→*SevSolution_*</code></td></tr>
+<tr><td>逐方法相似度</td><td>79 个同名方法中 72 个 ≥0.5；多数 ≥0.9</td></tr>
+</table>
+
+<h3>2.3 实质差异 7 处（已定性）</h3>
+<table>
+<tr><th>方法</th><th>差异</th><th>性质</th><th>处置</th></tr>
+<tr><td><code>CreateCalibGuide</code></td><td>占位提示</td><td>依赖未迁</td><td>批 M2</td></tr>
+<tr><td><code>EditFrontendUI</code></td><td>占位提示</td><td>依赖未迁</td><td>批 M3</td></tr>
+<tr><td><code>OpenModuleParamTool</code></td><td>占位提示</td><td>依赖未迁</td><td>批 M1</td></tr>
+<tr><td><code>HelpDoc</code> / <code>OnlineHelpDoc</code> / <code>MoreInfo</code> / <code>OpenVClub</code></td><td>地址从 <code>app.config</code> 读，空则提示未实现</td><td>产品决定（不指向原厂站点）</td><td>保持，配置就绪即生效</td></tr>
+<tr><td><code>CloseGlobalScriptWindow</code></td><td>空实现 + 陈旧注释</td><td><b>缺陷</b></td><td class="ok">已修（<code>c9c4aee0f</code>，按原厂 <code>Hide()</code>）</td></tr>
+<tr><td><code>GlobalVariable</code></td><td>创建走 <code>EnsureGlobalVariableModule</code></td><td>平台化（原厂反射 Cs DLL）</td><td>保持</td></tr>
+<tr><td><code>ExcuteMethodByName</code></td><td>原厂静默吞异常，我方加日志</td><td>规则要求（禁止静默）</td><td>保持</td></tr>
+</table>
+
+<h3>2.4 平台能力接入：没有发现该走平台而自造</h3>
+<table>
+<tr><th>类别</th><th>使用点</th><th>判断</th></tr>
+<tr><td>平台门面（<code>ServerSDKManager</code> / <code>ServerSDKAPI</code>）</td><td>5 处</td><td>合法</td></tr>
+<tr><td>客户端模型（<code>SevSolution.Instance.Modules</code> 按 ID 11000/14000/14200）</td><td>21 处</td><td>合法：原厂同样用 <code>VmSolution.Instance</code></td></tr>
+<tr><td>直接文件 / 配置 / 进程</td><td>6 处（<code>File.Exists</code>、<code>ConfigurationHelper</code>、<code>Process.Start</code> 打开 URL）</td><td>合法：菜单自身职责</td></tr>
+</table>
+
+<h2>三、差距清单</h2>
+<table>
+<tr><th>#</th><th>差距</th><th>当前实现</th><th>目标</th><th>依赖</th></tr>
+<tr><td>G1</td><td>查找表工具</td><td><code>OpenModuleParamTool</code> 占位提示</td><td>原厂 <code>ModuleParamTool.MainWindow</code> 1:1</td><td>无（可立即做）</td></tr>
+<tr><td>G2</td><td>标定引导</td><td><code>CreateCalibGuide</code> 占位提示</td><td>原厂 <code>VM.CalibGuide.TypeSelectWindow</code> + 4 页向导</td><td>无（可做，中等）</td></tr>
+<tr><td>G3</td><td>前端设计器</td><td><code>EditFrontendUI</code> 占位提示</td><td>原厂 <code>FrontendUI.Design.EditFrontendWindow</code></td><td>需评审第三方 <code>ICSharpCode.WpfDesign</code></td></tr>
+<tr><td>G4</td><td>子集导出/导入容器</td><td>旧 <code>solution.json</code> 单条目</td><td>与原厂包格式一致</td><td>证据：<code>IMVS_ExportMultiModuleData</code> 载荷内部形态</td></tr>
+<tr><td>G5</td><td>绑定表落盘位置</td><td><code>SolutionFile/ModuleBindings</code> 过渡条目</td><td>帧尾 <code>GlobalVarBinding</code> / <code>ModuleParamBinding</code></td><td>证据：每条 404 字节字段布局</td></tr>
+<tr><td>G6</td><td>全局变量创建入口命名</td><td>两个名字一个实现（<code>Ensure</code> + <code>GetOrCreate</code> 委托）</td><td>只留 <code>EnsureGlobalVariableModule</code></td><td>无（小改，调用点 2 处）</td></tr>
+</table>
+
+<h2>四、迁移方案（三批）</h2>
+
+<h3>批 M1　查找表工具 <code>ModuleParamTool</code></h3>
+<table>
+<tr><th>项</th><th>内容</th></tr>
+<tr><td>原厂构成</td><td>16 个类：<code>App</code>、<code>MainWindow</code>、<code>MainWindowData</code>、<code>Module</code>、<code>ModuleParam</code>、<code>Procedure</code>、<code>VmModuleTreeNode</code>、<code>VmIoTreeNode</code>、<code>XmlSerializerManager</code>、<code>RelationXmlData</code>、<code>RelationItem</code>、<code>CommonData</code>、<code>TreeViewDeepthConverter</code>、<code>NotifyPropertyChanged</code>、<code>Class1</code>；资源 1 个 BAML（<code>mainwindow.baml</code>）</td></tr>
+<tr><td>本方目标结构</td><td><code>controls/SunEyeVision.ModuleParamTool/</code>（同名工程，类型改名 <code>ModuleParamTool.*</code> → <code>SunEyeVision.ModuleParamTool.*</code>）；XAML 由 BAML 还原后按中立命名落盘</td></tr>
+<tr><td>接线</td><td><code>ExternTitleMenueItemData.OpenModuleParamTool</code> 由占位改为 <code>new SunEyeVision.ModuleParamTool.MainWindow(Info)</code> + 原厂同样的 Owner/ShowDialog</td></tr>
+<tr><td>数据来源</td><td>工具读当前方案的工具/参数树（原厂读 <code>RelationXml</code>），改用平台入口 <code>IMVS_GetParamList</code> / 客户端模型；不新造持久化</td></tr>
+<tr><td>验收</td><td>菜单打开窗口 → 树里列出方案工具与参数 → 改名/查看与原厂一致；关闭再开不重复注册；<code>host Release 0 错误</code></td></tr>
+</table>
+
+<h3>批 M2　标定引导 <code>VM.CalibGuide</code></h3>
+<table>
+<tr><th>项</th><th>内容</th></tr>
+<tr><td>原厂构成</td><td>17 个类 + 转换器：<code>TypeSelectWindow</code>、<code>GuidePage</code>、<code>GuideButton</code>、<code>CalibrationModule</code>、<code>CalibrationMethod</code>、<code>CommunicationConfiguration</code>、<code>ImageSource</code>、<code>ResultsView</code>、<code>SignalResults</code>、<code>AddModuleButton</code>、4 个 Converter；资源 6 个 BAML + 17 张 PNG</td></tr>
+<tr><td>已有可复用</td><td><code>controls/SunEyeVision.Controls.Wpf/SevControls.WPF.CalibGuide/</code> 的 <code>CalibHelper</code>、<code>CalibrationGuideData</code>、<code>IGuidePage</code>（原厂控件层对应件，已迁）</td></tr>
+<tr><td>本方目标结构</td><td>新建 <code>controls/SunEyeVision.CalibGuide/</code>；类型改名 <code>VM.CalibGuide.*</code> → <code>SunEyeVision.CalibGuide.*</code>；6 个 BAML 还原为 XAML，17 张 PNG 按语义重命名（原名是百分号编码的中文）</td></tr>
+<tr><td>接线</td><td><code>CreateCalibGuide</code> 由占位改为 <code>TypeSelectWindow</code> 的 ShowDialog，Owner = 主窗口（原厂 <code>TitleMenueItemData.cs</code> 同一写法）</td></tr>
+<tr><td>依赖</td><td>标定方法需要相机采集与平台标定数据；先按原厂页签骨架 + 静态标定页跑通，动态/映射标定按原厂页签逐个接</td></tr>
+<tr><td>验收</td><td>菜单打开类型选择窗 → 选任一类型进入向导 → 页签/按钮/文案与原厂一致 → 关闭返回；<code>host Release 0 错误</code></td></tr>
+</table>
+
+<h3>批 M3　前端设计器 <code>FrontendUI.Design</code>（需单独立项）</h3>
+<table>
+<tr><th>项</th><th>内容</th></tr>
+<tr><td>原厂构成</td><td><b>558 个类</b>、2.98 MB；核心是 <code>EditFrontendWindow</code>，并依赖第三方 <code>ICSharpCode.WpfDesign.Designer</code>（设计画布）与 <code>PropertyGridHelpers</code>（属性网格）</td></tr>
+<tr><td>为什么单列</td><td>这不是"一个窗口"，是一套嵌入式 WPF 设计器：设计面、撤销栈、属性网格、拖拽扩展、序列化。工作量与三个工具包不是一个量级</td></tr>
+<tr><td>开工前必须确认</td><td>第三方 <code>ICSharpCode.WpfDesign</code> 的引入方式（NuGet 还是源码）、许可证、与 .NET 10 的兼容性；<code>PropertyGridHelpers</code> 是否原厂自研</td></tr>
+<tr><td>验收</td><td>菜单打开设计器 → 能加载前端布局 → 拖控件/改属性 → 保存后方案重开布局保持（按原厂行为逐项比对）</td></tr>
+</table>
+
+<h2>五、资源设计与命名归口</h2>
+<table>
+<tr><th>项</th><th>规则</th><th>示例</th></tr>
+<tr><td>目录</td><td>一个子系统一个工程目录，放 <code>controls/</code></td><td><code>controls/SunEyeVision.ModuleParamTool/</code>、<code>controls/SunEyeVision.CalibGuide/</code></td></tr>
+<tr><td>命名空间 / 类型</td><td><code>VM.*</code> / <code>ModuleParamTool.*</code> → <code>SunEyeVision.*</code></td><td><code>VM.CalibGuide.TypeSelectWindow</code> → <code>SunEyeVision.CalibGuide.TypeSelectWindow</code></td></tr>
+<tr><td>图标资源</td><td>原厂文件名含百分号编码中文，按语义改英文键；不改图案</td><td><code>btn_映射标定_normal.png</code> → <code>CalibMappingNormal.png</code></td></tr>
+<tr><td>XAML</td><td>由 BAML 还原为 XAML，<code>LogicalName</code> 与原厂同路径小写</td><td><code>typeselectwindow.baml</code> → <code>TypeSelectWindow.xaml</code>（<code>LogicalName=typeselectwindow.xaml</code>）</td></tr>
+<tr><td>文案</td><td>沿用语言键，不写死中文</td><td><code>Lang_CalibGuide...</code></td></tr>
+<tr><td>产品令牌</td><td>不得出现 <code>VM</code>/<code>Hik</code>/<code>VisionMaster</code>（rule-026）；证据注释例外</td><td>工程名、类型名、资源键全部中立</td></tr>
+</table>
+
+<h2>六、接缝清理计划</h2>
+<table>
+<tr><th>#</th><th>项</th><th>现状</th><th>动作</th><th>前置</th></tr>
+<tr><td>S1</td><td>G4 子集导出容器</td><td><code>SaveSubsetToBytes</code> / <code>DeserializeFromBytes</code> 写旧 <code>solution.json</code></td><td>取证后换成与原厂一致的容器；载荷字节不动</td><td>反编译 <code>IMVS_ExportMultiModuleData</code> 载荷（<code>05930_180699500</code> 一带）</td></tr>
+<tr><td>S2</td><td>G5 绑定表落盘</td><td><code>SolutionFile/ModuleBindings</code> 过渡条目</td><td>迁到帧尾 <code>GlobalVarBinding</code> / <code>ModuleParamBinding</code></td><td>取一条含真实绑定的原厂样本，解每条 404 字节 = 名字128 + 4 + 4 + 268</td></tr>
+<tr><td>S3</td><td>G6 全局变量入口命名</td><td><code>GetOrCreateGlobalVariableModule</code> 仅委托 <code>Ensure</code></td><td>删除旧名，调用点（<code>ToolControl.xaml.cs</code>）改用 <code>Ensure</code> + <code>SevModuleExtern.GetGlobalVarModule()</code></td><td>无</td></tr>
+<tr><td>S4</td><td>占位入口</td><td>3 个 <code>SevMessageBox.Show("尚未接入")</code></td><td>随 M1/M2/M3 逐个替换；未迁完前保留显式提示，不静默</td><td>对应批次</td></tr>
+<tr><td>S5</td><td>服务端 21 项「待核」</td><td>工具层原生契约（<code>VM_M_*</code>）</td><td>随工具线 A/B 的工具迁移逐项销账，不在本计划内</td><td>工具线批次</td></tr>
+</table>
+
+<h2>七、批次与验收矩阵</h2>
+<table>
+<tr><th>批</th><th>范围</th><th>构建</th><th>脚本守卫</th><th>实机</th><th>状态</th></tr>
+<tr><td>已完成</td><td><code>CloseGlobalScriptWindow</code> 修复</td><td><code>host Release 0 错误</code></td><td>—</td><td>打开/关闭全局脚本窗口再开仍可用</td><td class="ok">已完成 <code>c9c4aee0f</code></td></tr>
+<tr><td>M1</td><td>查找表工具 + 菜单接线</td><td>0 错误</td><td><code>4/5/6</code> 三脚本通过</td><td>菜单打开、树可展开、参数可查</td><td class="neutral">未开始</td></tr>
+<tr><td>M2</td><td>标定引导 + 菜单接线</td><td>0 错误</td><td>同上</td><td>类型选择 → 向导页 → 关闭</td><td class="neutral">未开始</td></tr>
+<tr><td>M3</td><td>前端设计器</td><td>0 错误</td><td>同上</td><td>加载布局 / 拖控件 / 保存重开</td><td class="neutral">待立项评审</td></tr>
+<tr><td>S1/S2</td><td>文件格式接缝</td><td>0 错误</td><td>逐字节往返比对</td><td>导出→导入→参数与连线一致</td><td class="warn">阻塞（证据）</td></tr>
+<tr><td>S3</td><td>全局变量入口命名</td><td>0 错误</td><td><code>5_check_consumers</code></td><td>打开全局变量对话框</td><td class="neutral">未开始</td></tr>
+</table>
+
+<h2>八、风险与边界</h2>
+<table>
+<tr><th>风险</th><th>影响</th><th>应对</th></tr>
+<tr><td>M3 第三方设计器依赖</td><td>可能引入 <code>ICSharpCode.WpfDesign</code> 整套 + 许可证问题</td><td>先做依赖与许可评审，再决定是否迁；不自行实现简化设计器</td></tr>
+<tr><td>M2 标定方法依赖相机采集</td><td>无相机时向导页可能走不通</td><td>按原厂页签骨架先通静态标定，动态/映射按页签逐个接；无相机路径照原厂提示</td></tr>
+<tr><td>资源还原失真</td><td>BAML → XAML 可能丢失模板连接（原厂 <code>Unknown connection ID</code> 先例）</td><td>还原后与原厂 BAML 逐元素比对；连不上的地方标注，不自行补画</td></tr>
+<tr><td>命名中立化波及</td><td>类型/资源键改名后反射与序列化可能失配</td><td>按 rule-026 全树检查；方案文件里只存数据契约，不存类型名</td></tr>
+<tr><td>三线并行改共享层</td><td>冲突</td><td>共享层只有菜单线改；工具线提需求，由本线批量实现</td></tr>
+</table>
+
+<div class="box">
+<p><b>执行顺序</b>：M1（最小、无外部依赖）→ M2（中等，已有控件层基础）→ S3（顺手小改）→ S1/S2（等证据）→ M3（单独立项）。每批按第七节矩阵验收，未跑实机的批不标完成。</p>
+</div>
+</body></html>

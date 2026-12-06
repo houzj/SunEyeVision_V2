@@ -125,3 +125,19 @@
 - **T8 第二批（2026-12-06）**：像素统计 `PixelCountVA` 已迁移（原厂 `Measurement/IMVSPixelCountModuVA`；同名无 VA 包原厂隐藏不迁）——声明包 + `PixelCountVACs.dll` 运行链（矩形/环/扇形区域、阈值范围逐条统计、0/255 掩膜输出、数量/比率判据）；**参数页控件首次随工具迁移**：`PixelModuRangeConfigList/Item` 入 XmlParser、`RangeConfigListPanel` 入 XmlUi、数据模板注册，阈值范围列表可增删（上限 32）。XmlParser/XmlUi/PixelCountVA 三工程 Release 0 错误。差异清单：`docs/collaboration/acceptance/像素统计-迁移取证与差异清单-20261206-163000.html`。未确认项 4 条（0 范围行为/扇形类型码/彩色口径/ProgressMask）。slnx 登记待菜单线。
 
 
+
+## 八、图形渲染差异取证（2026-12-06 晚，用户场景：选节点→开调试窗→关→切换节点→运行→渲染差异大）
+
+能力归属层（已逐行 diff 对照原厂 legacy/docs/07-工具逆向/decompiled/WpfControls/VMControls.WPF/）：
+
+| 层 | 文件 | 判定 |
+|---|---|---|
+| 调试窗口 | ModuleResultView.xaml.cs（255 行差异）/ .xaml（22 行） | 全部为机械改名，逻辑同构 |
+| 渲染控件 | ImageView.xaml.cs | 0 差异 |
+| 关窗/切换/运行刷新 | Unloaded、DoSourceChanged、ActiveUpdateShapes、结果表 SelectionChanged | 行号级对应，同构 |
+| 发布结构 | LineFindModule.PublishResult 端口树 vs 原厂 IMVSLineFindModu.xml | 结构一致 |
+| 模块名匹配 | 原厂 "ImageSourceModule" vs 我方 "ImageSource" | 各自内部一致，等价 |
+
+结论：渲染管线（第 1/2 层 UI）同构，渲染输入 = 显示对象 `GetValue(执行次数)` 的结果缓存内容 = **工具层（第 4 层）执行后发布的形状数据**。差异指向工具执行结果的数据内容/口径/时序（已登记候选：圆查找 4 条未确认项）。
+
+待办：实机对照（agent-desktop 驱动我方与原厂 VM 4.4 同图同序列），锁定具体工具的哪个端口形状差异后，反编译该原生模块 dll 的结果构造函数逐项对齐。

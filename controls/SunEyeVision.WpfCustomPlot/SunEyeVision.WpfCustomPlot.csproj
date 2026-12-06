@@ -1,0 +1,29 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+  绘图控件库（曲线/几何点绘制）。
+  原厂程序集：WpfCustomPlot.dll（myLibs\WpfCustomPlot.dll，sha256 见提交记录）
+    来源：ilspycmd 反编译自上述程序集（42 类 / 91 KB），逐类迁移，未改行为。
+    命名中立化：命名空间 WpfCustomPlot.* → SunEyeVision.WpfCustomPlot.*；类型名（WCustomPlotControl、
+    WCP*、PlotPoint 系列）保持原样。
+    依赖：仅 BCL / WPF；原厂 Properties/Resources、Settings 两辅助类未被任何类型引用，未迁。
+  用途：ModuleParamTool（查找表工具）的绘图面板，M0 批次迁入。
+  -->
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <AssemblyName>SunEyeVision.WpfCustomPlot</AssemblyName>
+    <RootNamespace>SunEyeVision.WpfCustomPlot</RootNamespace>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <NoWarn>$(NoWarn);$(SevPortedNoWarn);NU1701</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- 原件 LogicalName 为小写路径（BAML 资源名），保持同一路径以便按名加载。 -->
+    <Page Remove="WpfCustomPlot\MainWindow.xaml" />
+    <Page Remove="WpfCustomPlot\WCustomPlotControl.xaml" />
+    <Page Include="WpfCustomPlot\MainWindow.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="mainwindow.xaml" />
+    <Page Include="WpfCustomPlot\WCustomPlotControl.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="wcustomplotcontrol.xaml" />
+  </ItemGroup>
+</Project>

@@ -653,6 +653,19 @@ internal static class SevPlatformHost
 			int stopCode = StopExecuteAll(3000u);
 			return stopCode == Ok ? "OK" : SevPlatformFrameCodec.ComposeError(stopCode);
 		}
+		if (command == SevPlatformClient.CommandGetSubscriptions)
+		{
+			// 1033 订阅表快照（我方协议号）：载荷模块 ID 逗号串，应答 OK-<base64 订阅项序列化>。
+			// 客户端 LoadModuleRelateIO 经此建立端口 RelateIO（缺本 case 时应答 ParamNotExist，
+			// 端口关联全部为空 → 必填端口未就绪 → 模块构造 ReFlashReadyState 抛异常弹框）。
+			uint[] subIds = ParseIdCsv(payload);
+			IList<SevResultSubscribe> subSnapshot = SevPlatformHostBackend.Engine.GetResultSubscriptions(subIds);
+			if (subSnapshot == null)
+			{
+				return SevPlatformFrameCodec.ComposeError(Retryable);
+			}
+			return "OK-" + SerializeSubscriptions(subSnapshot);
+		}
 		if (command == SevPlatformClient.CommandGetProcessList)
 		{
 			// 1035 流程列表（我方协议号，全链路对照 P0 域 2，登记缺证）：应答 base64(id:name;…)。

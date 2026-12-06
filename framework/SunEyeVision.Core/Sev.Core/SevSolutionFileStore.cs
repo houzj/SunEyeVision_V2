@@ -815,6 +815,10 @@ public static class SevSolutionFileStore
 		}
 		// 模块自有结构（原厂块内自定义数据段）：全局变量表走 V440VarData（属性式 XML）。
 		node.VarDataXml = module.ExportCustomData();
+		if (module.ID == SevSolution.GlobalVariableModuleId && string.IsNullOrEmpty(node.VarDataXml))
+		{
+			SunEyeVision.Log.LogHelper.Error($"[方案保存] 全局变量模块未导出变量表：类型={module.GetType().FullName}");
+		}
 		if (module is SevModuleSet set)
 		{
 			foreach (SevModule child in set.Modules)

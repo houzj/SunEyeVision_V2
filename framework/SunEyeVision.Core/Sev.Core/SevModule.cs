@@ -304,6 +304,24 @@ public class SevModule : SevFrameTreeBase, ISevModule, ISevFrameBase, IParent, I
 		}
 		set
 		{
+			// 【运行状态诊断·临时】两进程下新建节点即红条定位：记录赋值与调用方（原厂新建节点无条，
+			// 我方若被置 false 则状态条走 NG 色）。
+			if (value.HasValue)
+			{
+				try
+				{
+					System.Diagnostics.StackTrace stack = new System.Diagnostics.StackTrace(1, false);
+					System.Diagnostics.StackFrame[] frames = stack.GetFrames();
+					string caller = frames != null && frames.Length > 0
+						? $"{frames[0].GetMethod()?.DeclaringType?.Name}.{frames[0].GetMethod()?.Name}"
+						: "?";
+					SunEyeVision.Log.LogHelper.Info($"[运行状态诊断] 模块={Name} id={ID} IsRunOK={value} 调用方={caller}");
+				}
+				catch (Exception ex)
+				{
+					SunEyeVision.Log.LogHelper.Error("运行状态诊断失败:" + ex.Message);
+				}
+			}
 			this.SetProperty(ref isRunOK, value, "IsRunOK");
 		}
 	}

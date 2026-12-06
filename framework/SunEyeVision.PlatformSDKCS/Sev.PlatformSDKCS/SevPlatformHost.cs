@@ -411,7 +411,10 @@ internal static class SevPlatformHost
 			uint enableFlag;
 			lock (ModuleEnableFlags)
 			{
-				enableFlag = ModuleEnableFlags.TryGetValue(moduleId, out uint flag) ? flag : 0u;
+				// 未登记的模块按「默认启用」应答（与本地体 GetModuleState 同口径、与原厂新建模块
+				// 默认可执行的语义一致）。曾默认 0（禁用）→ 客户端 isForbidden=true → 新建节点
+				// 红条并连锁 IsLoadFailed=true（两进程实测 2026-12-07）。
+				enableFlag = ModuleEnableFlags.TryGetValue(moduleId, out uint flag) ? flag : 1u;
 			}
 			uint callBackFlag = backend.IsReportModuleResultEnabled(moduleId) ? 1u : 0u;
 			return string.Concat(

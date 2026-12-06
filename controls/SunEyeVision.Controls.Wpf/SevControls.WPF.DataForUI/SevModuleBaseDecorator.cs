@@ -267,7 +267,22 @@ public class SevModuleBaseDecorator : DecoratorBase
 	{
 		get
 		{
-			return (SevModule == null) ? new bool?(false) : SevModule.IsLoadFailed;
+			bool? value = (SevModule == null) ? new bool?(false) : SevModule.IsLoadFailed;
+			// 【节点状态诊断·临时】两进程下新建节点红条（StateFlag NG 色）定位：
+			// 模板绑定链 RunState←IsRunOK、IsModuleFailed←IsLoadFailed；此处记录加载失败判定值。
+			if (value != false && SevModule != null)
+			{
+				try
+				{
+					SunEyeVision.Log.LogHelper.Info(
+						$"[节点状态诊断] 模块={SevModule.Name} id={SevModule.ID} IsLoadFailed={value} Forbidden={SevModule.IsForbidden}");
+				}
+				catch (Exception ex)
+				{
+					SunEyeVision.Log.LogHelper.Error("节点状态诊断失败:" + ex.Message);
+				}
+			}
+			return value;
 		}
 		set
 		{

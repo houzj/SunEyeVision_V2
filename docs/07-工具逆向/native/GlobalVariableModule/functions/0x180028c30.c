@@ -1,0 +1,129 @@
+// rea decompile_all
+// name: FUN_180028c30
+// address: 0x180028c30
+// body: available
+// range: 0x180028c30-0x180028ed4 inclusive
+// non_contiguous: false
+// provider: Ghidra 12.1.4 (ghidra)
+// analysis_profile: 64922283ade10fadf28df5d1689f74f28ec027c5180b774a9d26635c0e69c554
+// limitations: The session serves operations only after Ghidra reports default auto-analysis complete; incomplete analysis does not expose partial results.; The imported Program and temporary project are ephemeral and deleted on close. Annotation operations edit session database metadata; original executable bytes are never written.; Cancelling an active Ghidra request terminates its ephemeral database and discards session annotations. The selected target remains open; the next provider query imports the original artifact again.; Default-space addresses use lowercase 0x-prefixed hexadecimal; other address spaces use <percent-encoded-space>:0x<hex>.; Windows Ghidra P0 accepts native x86, x86-64, ARMNT (Thumb-2) and ARM64 PE applications and DLLs, and explicitly selected raw 6502 images; managed, hostile, sensitive, and mutable-path targets are unsupported.; The Windows bridge uses authenticated IPv4 loopback because Node path-based IPC does not expose Java AF_UNIX sockets; the endpoint file contains no bearer token.; Windows sessions require the matching packaged Windows x64 native addon, local NTFS targets and runtimes, and Windows 10 or later. Native handles enforce path admission, private DACLs, and Job Object ownership automatically.; The Ghidra Program references PDB GlobalVariableModule.pdb (GUID fca5b30c-743b-46d4-9682-a17540169f7d, age (hex) 2, signature unknown, version RSDS); Ghidra reports load state unknown. Original names and types may be missing; an empty name search does not prove a procedure is absent. Use list_procedures and address-based analysis to inspect recovered functions. REA does not admit a caller-selected PDB companion.; Pseudocode is Ghidra decompiler output, not original source and not text-equivalent to Hopper output.; External functions and functions without an analyzable body return null; other decompiler failures remain explicit.
+// pseudocode: provider-specific; not original source
+
+
+int FUN_180028c30(longlong param_1,char *param_2,byte *param_3,float *param_4,int param_5)
+
+{
+  byte bVar1;
+  undefined1 uVar2;
+  uint uVar3;
+  byte *pbVar4;
+  longlong lVar5;
+  int local_14;
+  
+  if (((param_2 == (char *)0x0) || (param_2 == (char *)0x0)) || (param_4 == (float *)0x0)) {
+    local_14 = -0x1fffffff;
+  }
+  else {
+    local_14 = 0;
+    uVar2 = VM_M_SetGlobalVarLockStatus
+                      (*(undefined4 *)(param_1 + 0x48),*(undefined4 *)(param_1 + 0x48),1);
+    pbVar4 = param_3;
+    do {
+      bVar1 = *pbVar4;
+      if (bVar1 != pbVar4[(longlong)&DAT_180057a8c - (longlong)param_3]) {
+        uVar3 = -(uint)(bVar1 < pbVar4[(longlong)&DAT_180057a8c - (longlong)param_3]) | 1;
+        goto LAB_180028cb6;
+      }
+      pbVar4 = pbVar4 + 1;
+    } while (bVar1 != 0);
+    uVar3 = 0;
+LAB_180028cb6:
+    if (uVar3 == 0) {
+      local_14 = FUN_1800295b0(param_1,param_2,(longlong)param_4,param_5,uVar2,'\0');
+    }
+    else {
+      pbVar4 = param_3;
+      do {
+        bVar1 = *pbVar4;
+        if (bVar1 != pbVar4[(longlong)"float" - (longlong)param_3]) {
+          uVar3 = -(uint)(bVar1 < pbVar4[(longlong)"float" - (longlong)param_3]) | 1;
+          goto LAB_180028d11;
+        }
+        pbVar4 = pbVar4 + 1;
+      } while (bVar1 != 0);
+      uVar3 = 0;
+LAB_180028d11:
+      if (uVar3 == 0) {
+        local_14 = FUN_180029eb0(param_1,param_2,param_4,param_5,uVar2,'\0');
+      }
+      else {
+        pbVar4 = param_3;
+        do {
+          bVar1 = *pbVar4;
+          if (bVar1 != pbVar4[(longlong)"string" - (longlong)param_3]) {
+            uVar3 = -(uint)(bVar1 < pbVar4[(longlong)"string" - (longlong)param_3]) | 1;
+            goto LAB_180028d6c;
+          }
+          pbVar4 = pbVar4 + 1;
+        } while (bVar1 != 0);
+        uVar3 = 0;
+LAB_180028d6c:
+        if (uVar3 == 0) {
+          local_14 = FUN_18002a7b0(param_1,param_2,(longlong)param_4,param_5,uVar2,'\0');
+        }
+        else {
+          pbVar4 = param_3;
+          do {
+            bVar1 = *pbVar4;
+            if (bVar1 != pbVar4[(longlong)&DAT_1800588a0 - (longlong)param_3]) {
+              uVar3 = -(uint)(bVar1 < pbVar4[(longlong)&DAT_1800588a0 - (longlong)param_3]) | 1;
+              goto LAB_180028dc7;
+            }
+            pbVar4 = pbVar4 + 1;
+          } while (bVar1 != 0);
+          uVar3 = 0;
+LAB_180028dc7:
+          if (uVar3 == 0) {
+            local_14 = FUN_18002b270(param_1,(longlong)param_2,(longlong)param_4,param_5,uVar2);
+          }
+          else {
+            pbVar4 = param_3;
+            do {
+              bVar1 = *pbVar4;
+              if (bVar1 != pbVar4[(longlong)"image" - (longlong)param_3]) {
+                uVar3 = -(uint)(bVar1 < pbVar4[(longlong)"image" - (longlong)param_3]) | 1;
+                goto LAB_180028e22;
+              }
+              pbVar4 = pbVar4 + 1;
+            } while (bVar1 != 0);
+            uVar3 = 0;
+LAB_180028e22:
+            if (uVar3 == 0) {
+              local_14 = FUN_18002b2e0(param_1,param_2,param_4,param_5,0);
+            }
+            else {
+              lVar5 = (longlong)"pointset" - (longlong)param_3;
+              do {
+                bVar1 = *param_3;
+                if (bVar1 != param_3[lVar5]) {
+                  uVar3 = -(uint)(bVar1 < param_3[lVar5]) | 1;
+                  goto LAB_180028e7d;
+                }
+                param_3 = param_3 + 1;
+              } while (bVar1 != 0);
+              uVar3 = 0;
+LAB_180028e7d:
+              if (uVar3 == 0) {
+                local_14 = FUN_18002b530(param_1,(longlong)param_2,(longlong)param_4,param_5,0,uVar2
+                                        );
+              }
+            }
+          }
+        }
+      }
+    }
+    VM_M_SetGlobalVarLockStatus(*(undefined4 *)(param_1 + 0x48),*(undefined4 *)(param_1 + 0x48),0);
+  }
+  return local_14;
+}
+

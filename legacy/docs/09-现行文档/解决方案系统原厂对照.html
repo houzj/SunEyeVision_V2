@@ -411,6 +411,115 @@ SHA256 <code>f5129789d7cf29dcb5f1b772d58159478d1110f1380905bcd27c38ed5f072a4e</c
 遇到这类文件按"不支持的格式"处理，不做静默降级。
 </p>
 
+<h2>4.14 平台层装配边界（引擎实例化位置与「可注入后端」自造项，2026-12-05）</h2>
+
+<p class="note">
+本节起因：把 <code>UseRemoteEngine</code> 改成 0 后程序启动卡住、主窗口不出现、日志停在
+<code>初始化完成---线程前---waitone后</code>。表象是"同进程模式跑不起来"，实际是该分支没有装配引擎，
+所有平台入口第一句 <code>if (SevPlatformHostBackend.Current == null) return Retryable;</code> 把
+"缺少引擎"伪装成了"稍后重试"。本节记录原厂同一条链的真实边界，用于判定哪些是迁移、哪些是自造。
+</p>
+
+<h3>4.14.1 原厂链路四层（证据）</h3>
+<table border="1" cellspacing="0" cellpadding="4">
+<tr><th>层</th><th>原厂实现</th><th>证据</th></tr>
+<tr>
+<td>托管门面</td>
+<td><code>ServerSDKAPI</code> 全静态类，每个方法唯一一行 <code>return NativeMethods.IMVS_xxx(...)</code>，无状态、无分支</td>
+<td><code>legacy/docs/07-工具逆向/decompiled/Managed/VM.PlatformSDKCS.Project/VM.PlatformSDKCS/ServerSDKAPI.cs</code>（2,042 行）</td>
+</tr>
+<tr>
+<td>托管声明</td>
+<td><code>NativeMethods</code> 全部 <code>[DllImport(".\\iMVS-6000PlatformSDK.dll")]</code>；头文件 <code>iMVS-6000PlatformSDKC.h</code> 共 87 个 <code>IMVS_PF_*</code> 声明</td>
+<td>同目录 <code>NativeMethods.cs</code>（775 行）；<code>.testdata/rea/sdkgen/decls-all.txt</code></td>
+</tr>
+<tr>
+<td>原生 SDK 初始化</td>
+<td><code>CServerManager::SM_SP_LoadLib</code>：拼 <code>&lt;SDK目录&gt;\..\..\Server\PlatformManager.dll</code> →
+<code>LoadLibraryW</code> → <code>GetProcAddress</code> 取 <b>8 个</b> <code>PF_M_*</code>
+（<code>Init/Deinit/SetMsgCallback/SetRunResultCallback/SetReportModuleDataCallback/MsgDeal/GetBinaryData/SetBinaryData/SetGlobalscriptCallback</code>），
+指针存进自身 <code>+0x2368</code>（模块）与 <code>+0x2370..0x23c0</code>（函数表）。
+<b>注意</b>：该函数被 <code>CClientManager::CM_CreateHandle</code> 调用（伪代码
+<code>04951_1806225d0_FUN_1806225d0.c</code>），即带地址的 <code>IMVS_CreateHandle</code>
+<b>同样在本进程加载 PlatformManager.dll</b>。原厂的"远程"指模块/代理部署在别处，不是引擎搬去别的进程。</td>
+<td><code>iMVS-6000PlatformSDK.dll</code> sha256 <code>f5129789d7cf29dcb5f1b772d58159478d1110f1380905bcd27c38ed5f072a4e</code>；
+伪代码 <code>.testdata/rea/imvs6000-pseudocode/05776_180661670_FUN_180661670.c</code>（335 行，字符串 <code>"PlatformManager.dll"</code> 在 <code>05776</code> 内）</td>
+</tr>
+<tr>
+<td>引擎导出</td>
+<td><code>PlatformManager.dll</code> 仅 <b>9 个</b>导出，全部 <code>PF_M_*</code>，无 <code>IMVS_*</code>、无模块级函数</td>
+<td>sha256 <code>bcfe0fa1b7d8be900596aac683a305bfaa449074bb6e2f0de8ad1e3ee28b901b</code>（9,263,104 字节），导出表 9 项 complete</td>
+</tr>
+<tr>
+<td>引擎分发</td>
+<td><code>PF_M_MsgDeal(handle, ?, buf, len, ?)</code>：<code>len &lt; 0x200</code> 直接报错 <code>0xe0000012</code>，
+否则转 <code>FUN_180602df0</code>；后者含 <b>162 个 case</b>，命令码自 <code>0x3e9</code>(1001) 连续分配。
+即：<b>87 个对外能力全部汇成 1 个消息入口</b>，按命令码分发。</td>
+<td><code>.testdata/rea/platformmanager-pseudocode/02971_1806a0250_PF_M_MsgDeal.c</code>；
+<code>02119_180602df0_FUN_180602df0.c</code>（15,969 行）</td>
+</tr>
+</table>
+
+<h3>4.14.2 逐项对照</h3>
+<table border="1" cellspacing="0" cellpadding="4">
+<tr><th>项</th><th>原厂</th><th>本方改动前</th><th>判定</th></tr>
+<tr>
+<td>引擎实例化位置</td>
+<td>SDK 初始化内 <code>LoadLibrary</code> 写死，唯一入口，失败即错误码</td>
+<td><code>Program.cs</code> 手工 <code>SevPlatformHostBackend.Current = new ...</code>；进程内分支漏写 → <code>Current</code> 为 null</td>
+<td class="warn">不一致（自造注入点）；已按原厂改为 <code>SevPlatformHostBackend</code> 内部按名装载，无外部注入</td>
+</tr>
+<tr>
+<td>引擎边界宽度</td>
+<td>9 个 <code>PF_M_*</code>，能力走 <code>PF_M_MsgDeal</code> 单一消息入口</td>
+<td><code>ISevPlatformHostBackend</code> <b>91 个方法</b>直调，另有一个 1,510 行 <code>RemotePlatformBackend</code> 逐条包 RPC</td>
+<td class="warn">不一致（自造，待迁）：原厂 9 条线，本方 91 条线，这是"接线与原厂不一致"的量化来源</td>
+</tr>
+<tr>
+<td>远程/本地</td>
+<td><b>有二分，但分的是句柄类型，不是引擎进程归属</b>：<code>CVmObjectBase</code> 静态构造读
+<code>ServerSetting</code>；有值 → <code>IMVS_CreateHandle(handle, {ip,port,nHandleType,nClientType})</code>，
+为空 → <code>IMVS_PF_CreateHandle(handle[, ServerPath])</code>。<code>StartServerByExe</code> 只决定
+<code>nHandleType</code>（0/1），<code>ClientType=2</code> 决定 <code>nClientType</code>。
+两条路都在本进程 <code>LoadLibrary ..\..\Server\PlatformManager.dll</code>。
+原厂出厂配置：<code>ServerSetting=127.0.0.1:5556</code>、<code>StartServerByExe=0</code>、<code>IsOpenNativeMode=False</code>。</td>
+<td><code>UseRemoteEngine</code> 自造开关（原厂没有这个名字），默认远程；远程时引擎搬到
+<code>SunEyeVision.PlatformService</code> 进程里，由 <code>RemotePlatformBackend</code> 逐条 RPC</td>
+<td class="warn">不一致（自造）：<b>把"模块/代理在远端"实现成了"引擎在远端"</b>。
+原厂任何模式下引擎都在调用方进程内，远程只是句柄的地址与类型不同</td>
+</tr>
+<tr>
+<td>判据与装配位置</td>
+<td>判据 <code>ServerSetting</code> 有无；位置在 <code>CVmObjectBase</code> 静态构造（SDK 内部），
+宿主无权干预；配置非法（地址不是 <code>ip:port</code>）直接抛 <code>"SDK: Address is invalid."</code></td>
+<td>判据 <code>UseRemoteEngine</code>；位置在 <code>Program.cs</code>（宿主编排层）</td>
+<td class="warn">不一致（自造）：判据换了、位置外移了</td>
+</tr>
+<tr>
+<td>引擎缺失时的行为</td>
+<td>不可能出现：<code>NativeMethods</code> 是 <code>static extern</code></td>
+<td>91 处 <code>if (backend == null) return Retryable</code>，把装配错误伪装成运行期等待</td>
+<td class="warn">不一致（自造）：违反 fail-fast，已删除</td>
+</tr>
+</table>
+
+<h3>4.14.3 结论</h3>
+<ul>
+<li><b>已证实</b>：原厂"装配"只发生一次、位置在 SDK 初始化内部、目标固定为本地
+<code>..\..\Server\PlatformManager.dll</code>，不存在由宿主注入的实现替换点。本方改成静态注册即属自造。</li>
+<li><b>已证实</b>：原厂托管层（<code>VM.PlatformSDKCS</code>）没有任何后端接口或注册表；
+<code>ServerSDKAPI</code> → <code>NativeMethods</code> 之间只有转调。<b>唯一的装配决策在
+<code>CVmObjectBase</code> 静态构造</b>（<code>CVmObjectBase.cs:402-470</code>），按 <code>ServerSetting</code> 选句柄类型。</li>
+<li><b>已证实</b>：<b>原厂的"远程"不改变引擎进程归属</b>。带地址的 <code>IMVS_CreateHandle</code> 经
+<code>CClientManager::CM_CreateHandle</code> 同样调用 <code>SM_SP_LoadLib</code> 加载本地
+<code>PlatformManager.dll</code>。本方把引擎整体搬到 <code>PlatformService</code> 进程，是前提改变，不是迁移。</li>
+<li><b>已证实</b>：引擎的能力入口只有一个消息函数，98 个 <code>IMVS_PF_*</code> 级能力经命令码分发；
+本方 91 个方法直调是与原厂的实质性结构差异。</li>
+<li><b>推断（待补证）</b>：<code>IMVS_PLATFORM_BASIC_INFO.nIp/nPort</code> 在引擎内部指向模块代理
+（<code>ProxyPath = ../ModuleProxy/x64/ModuleProxy</code>）还是别的部署单元，
+需取 <code>PlatformManager</code> 侧对 <code>nHandleType</code> 的分支确认，再决定本方要不要复现这一层。</li>
+</ul>
+
 <h2>5 验证方式（不靠人工逐点试）</h2>
 <ol>
 <li><b>方法体对照</b>：<code>python utilities/compare_method_bodies.py --layer core|sdk --threshold 0.85 --diff</code>

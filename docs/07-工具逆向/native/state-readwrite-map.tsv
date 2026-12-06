@@ -1,0 +1,26 @@
+容器	成员	读写	调用点数	首个调用点	人工判定
+SevPlatformStateStore	SetCustomOutputSubscription	写	1	framework/SunEyeVision.Core/Sev.Core/SevCorePlatformBackend.cs:1109	待判定
+SevPlatformStateStore	ClearCustomOutputs	写	1	framework/SunEyeVision.Core/Sev.Core/SevCorePlatformBackend.cs:1116	待判定
+SevPlatformStateStore	GetCustomOutputs	读	1	framework/SunEyeVision.Core/Sev.Core/SevCorePlatformBackend.cs:1142	待判定
+SevPlatformStateStore	SetGroupIo	写	1	framework/SunEyeVision.Core/Sev.Core/SevCorePlatformBackend.cs:531	待判定
+SevPlatformStateStore	TryGetGroupIo	读	0		待判定
+SevPlatformStateStore	SetProcedureIo	写	1	framework/SunEyeVision.Core/Sev.Core/SevCorePlatformBackend.cs:979	待判定
+SevPlatformStateStore	TryGetProcedureIo	读	0		待判定
+SevPlatformStateStore	SetGroupIoReportMode	写	1	framework/SunEyeVision.Core/Sev.Core/SevCorePlatformBackend.cs:1012	待判定
+SevPlatformStateStore	TryGetGroupIoReportMode	读	1	framework/SunEyeVision.Core/Sev.Core/SevCorePlatformBackend.cs:1019	待判定
+SevPlatformStateStore	SetFileSuffixVerify	写	1	framework/SunEyeVision.Core/Sev.Core/SevCorePlatformBackend.cs:345	待判定
+SevPlatformStateStore	GetFileSuffixVerify	读	1	framework/SunEyeVision.Core/Sev.Core/SevCorePlatformBackend.cs:346	待判定
+SevPlatformStateStore	Clear	写	0		待判定
+SevDynamicParamStore	Add	写	2	framework/SunEyeVision.Core/Sev.Core/SevCorePlatformBackend.cs:477	待判定
+SevDynamicParamStore	Modify	其它	1	framework/SunEyeVision.Core/Sev.Core/SevCorePlatformBackend.cs:483	待判定
+SevDynamicParamStore	Delete	写	1	framework/SunEyeVision.Core/Sev.Core/SevCorePlatformBackend.cs:489	待判定
+SevDynamicParamStore	GetAll	读	1	framework/SunEyeVision.Core/Sev.Core/SevCorePlatformBackend.cs:495	待判定
+SevDynamicParamStore	AddRelation	写	2	framework/SunEyeVision.Core/Sev.Core/SevCorePlatformBackend.cs:502	待判定
+SevDynamicParamStore	DeleteRelation	写	1	framework/SunEyeVision.Core/Sev.Core/SevCorePlatformBackend.cs:508	待判定
+SevDynamicParamStore	GetRelations	读	1	framework/SunEyeVision.Core/Sev.Core/SevCorePlatformBackend.cs:514	待判定
+SevDynamicParamStore	Snapshot	其它	1	framework/SunEyeVision.Core/Sev.Core/SevSolutionPackageCodec.cs:1871	待判定
+SevDynamicParamStore	Clear	写	1	framework/SunEyeVision.Core/Sev.Core/SevSolutionFileStore.cs:417	待判定
+SevEngineWorld	FillPorts	其它	3	framework/SunEyeVision.Core/Sev.Core/SevCorePlatformBackend.cs:738	待判定
+SevEngineWorld	RelatePort	其它	0		待判定
+SevEngineWorld	ClearRelate	写	0		待判定
+SevEngineWorld	RefreshReady	其它	1	framework/SunEyeVision.Core/Sev.Core/SevCorePlatformBackend.cs:727	待判定

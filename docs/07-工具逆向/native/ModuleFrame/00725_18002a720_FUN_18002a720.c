@@ -1,0 +1,9 @@
+
+void FUN_18002a720(longlong param_1)
+
+{
+  *(longlong *)(param_1 + 0x28) =
+       (*(longlong *)(param_1 + 0x60) - *(longlong *)(param_1 + 0x58) >> 1) * 2 + 6;
+  return;
+}
+

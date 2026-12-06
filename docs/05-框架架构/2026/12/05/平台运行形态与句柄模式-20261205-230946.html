@@ -1,0 +1,1558 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>平台运行形态与句柄模式（2026-12-05）</title>
+<style>
+body{font-family:"Microsoft YaHei",Segoe UI,sans-serif;max-width:1100px;margin:32px auto;padding:0 20px;line-height:1.7;color:#222}
+h1{font-size:24px;border-bottom:2px solid #444;padding-bottom:8px}
+h2{font-size:19px;margin-top:32px;color:#1a4f8b}
+h3{font-size:16px;margin-top:22px}
+table{border-collapse:collapse;width:100%;margin:12px 0;font-size:14px}
+th,td{border:1px solid #bbb;padding:7px 9px;vertical-align:top;text-align:left}
+th{background:#f0f3f7}
+code{background:#f4f4f4;padding:1px 4px;border-radius:3px;font-size:13px}
+.note{background:#fff8e1;border-left:4px solid #d4a017;padding:10px 14px;margin:14px 0}
+.bad{background:#fdecea;border-left:4px solid #c62828;padding:10px 14px;margin:14px 0}
+</style>
+</head>
+<body>
+<h1>平台运行形态与句柄模式</h1>
+<p>创建时间：2026-12-05 23:09　｜　主题：原厂“服务端”到底是什么、本方缺哪一段</p>
+
+<h2>一句话结论</h2>
+<p>原厂<strong>没有独立的服务端可执行文件</strong>。所谓“服务端”是同一个 SDK 句柄的
+<code>nHandleType</code> 模式：数值 1 让当前进程自己当服务端（监听一个 TCP 端口），
+数值 2/3 让当前进程去连接那个服务端。安装目录只有
+<code>Applications/Server/PlatformManager.dll</code>，全目录搜不到
+<code>*PlatformService*.exe</code>。因此“和原厂一致”要做的是补齐 1/2/3 三种句柄模式，
+而不是另起一个服务端产品。</p>
+
+<h2>证据</h2>
+<table>
+<tr><th>结论</th><th>证据</th><th>位置</th></tr>
+<tr><td>句柄模式字段是 <code>IMVS_PLATFORM_BASIC_INFO.nHandleType</code>（字节偏移 0x64）</td>
+<td>伪代码按 <code>param_2[0x19]</code> 分支，结构内按字段顺序推算 nHandleType 位于 0x64</td>
+<td><code>.testdata/rea/imvs6000-pseudocode/04951_1806225d0_FUN_1806225d0.c:38,47-48</code>；
+<code>framework/SunEyeVision.PlatformSDKCS/Sev.PlatformSDKCS/ImvsSdkDefine.cs:346-385</code></td></tr>
+<tr><td>模式 1：自起服务端——分配空闲 TCP 端口后初始化，并把句柄 <code>+0x90</code> 置 1</td>
+<td><code>GetTcpFreePort</code>（<code>FUN_18063dcf0</code>）→ <code>SM_Init</code>，随后 <code>*(param_1+0x90)=1</code></td>
+<td><code>04951_...:48-112</code></td></tr>
+<tr><td>模式 2：连远端服务端——用平台信息里的端口建立连接</td>
+<td><code>FUN_1806165e0(param_1, sVar8, 2)</code> 后 <code>FUN_180621a30(param_1, param_2)</code></td>
+<td><code>04951_...:114-136</code></td></tr>
+<tr><td>模式 3：<code>WSAStartup</code> 后走 <code>SM_Init</code></td>
+<td><code>WSAStartup(0x202,...)</code> + <code>FUN_180662c50(...,0,0)</code></td>
+<td><code>04951_...:138-147</code></td></tr>
+<tr><td>其余（0）：本地进程内引擎</td>
+<td>直接 <code>SM_SP_InitGLobalScript</code> + <code>FUN_180662c50(...,0,param_3)</code></td>
+<td><code>04951_...:149-165</code></td></tr>
+<tr><td><code>CServerManager::SM_Init</code> 是所有模式共用的初始化，另要求 <code>nServerType==0</code>，并把 <code>nHandleType</code> 写进服务管理器 <code>+0x340</code></td>
+<td>伪代码读 <code>param_2[0x18]</code> 非 0 抛 <code>0xE0000001</code>；<code>*(param_1+0x340)=param_2[0x19]</code></td>
+<td><code>.testdata/rea/imvs6000-pseudocode/05789_180662c50_FUN_180662c50.c:88-105</code></td></tr>
+<tr><td>托管客户端本来就会按配置选模式</td>
+<td><code>ServerSetting</code> 存在时走 <code>IMVS_CreateHandle</code>，<code>StartServerByExe=1</code> 设 1、否则 0；脚本通信场景设 2</td>
+<td><code>CSevObjectBase.cs:530-548</code>；<code>framework/SunEyeVision.GlobalScript/Methods/PlatformSdkFunction.cs:108-110</code></td></tr>
+<tr><td>当前宿主配置走模式 0</td>
+<td><code>StartServerByExe=0</code>、<code>ServerSetting=127.0.0.1:6556</code></td>
+<td><code>artifacts/Release/SunEyeVision/SunEyeVision.dll.config:24,39</code></td></tr>
+</table>
+
+<h2>更正一条旧结论</h2>
+<div class="bad">
+<p>提交 <code>1f0fbb249</code> 的说明写“原厂任何模式下引擎都在调用方进程内，因此不需要服务端形态”。
+前半句成立：引擎<strong>确实</strong>在调用方进程内加载 <code>PlatformManager.dll</code>；
+但后半句不成立——模式 1/2 是“某个调用方进程当服务端、其他调用方进程连它”，
+引擎位置不变，<strong>通信与句柄归属变了</strong>。据此删除远程实现，属于把“引擎位置”误当成“运行形态”。
+</p>
+</div>
+
+<h2>本方现状</h2>
+<table>
+<tr><th>模式</th><th>原厂语义</th><th>本方状态</th></tr>
+<tr><td>0（或 PF 入口）</td><td>本地进程内引擎</td><td>已实现，宿主按此启动</td></tr>
+<tr><td>1</td><td>本进程起服务端监听</td><td><b>未实现</b>，<code>IMVS_CreateHandle</code> 返回 <code>IMVS_EC_NOT_SUPPORT</code></td></tr>
+<tr><td>2</td><td>连远端服务端</td><td><b>未实现</b>，同上</td></tr>
+<tr><td>3</td><td>Winsock 初始化后 SM_Init</td><td><b>未实现</b>，同上</td></tr>
+</table>
+<p>模式 1/2/3 返回明确错误码而不是静默降成本地，是为了让“配了服务端却没连上”这件事暴露出来。</p>
+
+<h2>通信底层（2026-12-05 补充）</h2>
+<p>“服务端”没有独立进程，那 1/2 模式的跨进程通信走什么？查导出表得到：</p>
+<table>
+<tr><th>库</th><th>导出</th><th>说明</th></tr>
+<tr><td><code>PublicFile/x64/SMQComm.dll</code></td><td>18 个：<code>HKR_MQ_Init/Create/Connect/ConnectEx/Bind/Unbind/Send/Recv/RecvEx/Close/Fini/GetLastError/GetStrError/SetSocketOpt/GetSocketOpt/ReleaseMem/UpdateLogLevel</code></td><td>自家消息队列 API，形制接近 nanomsg（socket + bind/connect + send/recv）</td></tr>
+<tr><td><code>PublicFile/x64/scommunication.dll</code></td><td>351 个，C++ 类导出：<code>CHKR_CommunicationHkrmq*</code>、<code>CHKR_CommunicationNanomsg*</code>、<code>CHKR_CommunicationPCIEMq*</code></td><td>每种传输都提供 Pair / Pub / Rep / Req / Sub / Bus / Surveyor 模式，<b>与 nanomsg 的标准模式一一对应</b></td></tr>
+<tr><td><code>iMVS-6000PlatformSDK.dll</code></td><td>715 个导出，无 <code>SM_SP_*</code></td><td><code>SM_SP_ServerInit</code> 等只是日志里的函数名，不是导出 API；服务端逻辑是该 DLL 内部 <code>CServerManager</code> 的成员</td></tr>
+</table>
+<div class="note">
+<p><b>结论：跨进程传输不是私有二进制协议，而是 nanomsg（公开协议）+ TCP 传输。</b>
+<code>SM_Init</code> 里拼的地址就是 <code>tcp://ip:port</code>（<code>05789_180662c50:107</code>），
+模式 1 用 <code>GetTcpFreePort</code> 取空闲端口监听。因此“协议级一致”不需要逆向私有报文格式，
+只需要在 C# 里用 nanomsg 同款模式（REQ/REP + PUB/SUB + PAIR）并对齐 <code>CServerManager</code> 的消息体字段。</p>
+<p>待取证：消息体字段与命令码在 <code>CServerManager::ServerSetMsgCallback</code> 的回调
+<code>FUN_1806bd6c0</code>、模块数据回调 <code>FUN_1806bd770</code>、运行结果回调 <code>FUN_1806bd820</code> 里；
+引擎侧命令分发在 <code>PlatformManager/02119_180602df0_FUN_180602df0.c</code>（含 case 0x43d 保存 / 0x43e 加载）。</p>
+</div>
+
+<h2>消息格式（2026-12-05 补充）</h2>
+<p>服务端到客户端的推送由 <code>CServerManager::ParsePubBuf</code> 解析
+（<code>.testdata/rea/imvs6000-pseudocode/06044_1806be0c0_FUN_1806be0c0.c</code>）。
+报文是 <b>ASCII 文本</b>，不是私有二进制：</p>
+<pre>报文 = "&lt;十进制宏号&gt;-&lt;载荷&gt;"
+解析：memchr(buf, '-') → atoi(第一段) = 宏号；'-' 之后到长度末尾 = 载荷
+     首字符为负（"&lt; 0"）判协议错，返回 0xE0000109
+     宏 2021(0x7e5) / 2027(0x7eb) 的载荷不按普通字段拷贝（SaveCompressFileInfo / LoadDevelopFileInfo）</pre>
+<p>宏号与解析函数（服务端 → 客户端，节选自 <code>ParsePubBuf</code> 的 switch）：</p>
+<table>
+<tr><th>宏号</th><th>解析函数 / 语义</th></tr>
+<tr><td>2000 / 2001</td><td>无载荷分支</td></tr>
+<tr><td>2002 (0x7d2)</td><td><code>ParseModuleInfoRes</code> 模块信息</td></tr>
+<tr><td>2003 (0x7d3)</td><td><code>ParseWorkStateInfo</code> 工作状态</td></tr>
+<tr><td>2004 / 2005 / 2006</td><td>无参处理函数（<code>FUN_1806c65f0</code> / <code>6910</code> / <code>6a70</code>）</td></tr>
+<tr><td>2007 (0x7d7)</td><td><code>ParseProcedureRegister</code> 流程注册</td></tr>
+<tr><td>2009 (0x7d9)</td><td><code>ParseContinusRunStartInfo</code> 连续运行开始</td></tr>
+<tr><td>2010 (0x7da)</td><td><code>ParseProcessStopRunInfo</code> 流程停止</td></tr>
+<tr><td>2011 (0x7db)</td><td><code>ParseResourceUsageInfo</code> 资源占用</td></tr>
+<tr><td>2013 / 2014 / 2015</td><td><code>ParseProxyCrashInfo</code> 代理崩溃</td></tr>
+<tr><td>2016 (0x7e0)</td><td><code>ParseProxyPubAddressInfo</code> 代理发布地址</td></tr>
+<tr><td>2017 (0x7e1)</td><td><code>ParseProcedureUnregisterInfo</code> 流程注销</td></tr>
+<tr><td>2018–2023 (0x7e2–0x7e7)</td><td>保存：Begin / End / Progress / CompressFile / ShareMemory</td></tr>
+<tr><td>2024–2031 (0x7e8–0x7ef)</td><td>加载：Begin / End / Progress / DevelopFile / ModuleWarn / CurrentSolFile / ExecuteAfterLoad / VMLoadEnd</td></tr>
+<tr><td>0x7f0–0x7fb</td><td>组导出/导入：Begin / End / Progress / ShareMemory / GetUidata</td></tr>
+<tr><td>0x7fc–0x805</td><td>流程导出/导入、<code>ParseServerCloseSolInfo</code></td></tr>
+<tr><td>0x806–0x80a</td><td>多流程导出/导入：Begin / End / Progress / ShareMemory</td></tr>
+<tr><td>5000</td><td><code>ParseDataLenInfo</code> 数据长度信息</td></tr>
+</table>
+<p>客户端到服务端的请求宏在 <code>CServerManager</code> 的发送侧与
+<code>PlatformManager/02119_180602df0_FUN_180602df0.c</code>（引擎命令分发，含 case 0x43d 保存 / 0x43e 加载）
+里，尚未提取；C4 开工前补齐。</p>
+
+<h2>请求宏与一条重要推论（2026-12-05 补充）</h2>
+<p>客户端 → 服务端的请求宏在引擎命令分发 <code>PlatformManager/02119_180602df0_FUN_180602df0.c</code>，
+两处 <code>switch</code>：内层 <code>:646</code>、外层 <code>:1440</code>。宏号段实测：
+<code>0x3e9–0x418</code>（1001–1048）、<code>0x419–0x42e</code>、<code>0x456</code>、<code>0x45c–0x45e</code>、
+<code>0x47b</code>、<code>0x48f</code> 等，共 160 个 <code>case</code>。</p>
+<div class="bad">
+<p><b>逐 case 的动作名不可机械提取。</b>每个 <code>case</code> 段里引用的字符串都是通用错误文本
+（<code>DoCommandRep authorization error</code>、<code>Solution is loading...</code>），
+动作名在更深一层的调用里，必须逐 case 读调用链才能确定；160 个 case 逐个反推，成本极高且容易出错
+（脚本 <code>.testdata/extract_cmd_map2.py</code> 已试过，只能解出上述通用文本）。</p>
+<p><b>更关键的推论：协议级“与原厂互连”这个目标本身不成立。</b>
+原厂没有独立的服务端进程可连——服务端是 <code>iMVS-6000PlatformSDK.dll</code> 进程内的
+<code>CServerManager</code>，模式 1 让当前进程自己监听、模式 2 让另一个进程连它。
+要“连原厂服务端”，就必须引用原厂 SDK 并在它进程内起监听，这与“不引用原厂 DLL、全部 C# 化”的红线直接冲突。
+所以“和原厂一致”能落地的是：<b>报文形态一致（文本 + 宏号 + nanomsg 模式）+ 行为与错误码一致 + 本方两端互通</b>，
+不是与原厂二进制互通。</p>
+</div>
+<p>据此 C4 的范围定为：按原厂报文形态实现本方服务端与客户端，宏号按原厂段位分配，
+推送宏严格照上面的服务端→客户端表；不再追求与原厂 DLL 的字节级互连。</p>
+
+<h2>请求报文与首个命令的载荷（2026-12-05 补充）</h2>
+<p>客户端 → 服务端同样是文本，<b><code>'-'</code> 是字段分隔符</b>，不是「头/体」分隔：</p>
+<pre>报文 = "&lt;命令码&gt;-&lt;字段1&gt;-&lt;字段2&gt;..."
+命令码 = 第一段 atoi
+证据：02119_180602df0 的 FUN_18058ce70(param_2, param_3, "-", ...) → atoi(第一段)
+      param_3 &lt; 0x200000（2MB）走文本路径；否则走 FUN_180602d20（大块/共享内存路径）
+错误应答 = "Err*&lt;错误码&gt;"
+证据：02140_18061bb30 的 _snprintf(param_3, n, "Err*%d", 0xe0000109)，
+      格式串 UNK_1807d7c04 = "Err*%d"（已解出），即字段分隔符换成 '*'</pre>
+<p><b>命令 1001 = 客户端注册</b>（<code>PlatformManager/02140_18061bb30</code>，
+日志 <code>ControlRegisterCommandDealer</code>）：</p>
+<table>
+<tr><th>载荷项</th><th>偏移（vector&lt;string&gt;，元素 32 字节）</th><th>语义（据解析代码）</th></tr>
+<tr><td>size 校验</td><td>—</td><td>少于 2 项回 <code>Err*%d</code> 且码为 <code>0xE0000109</code></td></tr>
+<tr><td>第 1 项</td><td><code>+0x00</code></td><td>客户端地址（字符串，写入 0x3f 缓冲）</td></tr>
+<tr><td>第 2 项</td><td><code>+0x40</code></td><td><code>atoi</code> 取值（类型/端口）</td></tr>
+<tr><td>第 3 项</td><td><code>+0x60</code></td><td>字符串（写入 0x7f 缓冲）</td></tr>
+<tr><td>第 4 项</td><td><code>+0x80</code></td><td><code>atoi</code> 取值</td></tr>
+</table>
+<p>注册处理还会做「重复注册则清理旧资源」「登记 proxy 发布地址」两件事
+（日志 <code>Client [%s] heartbeat info is exist, need clear resource</code>、
+<code>proxy PubAddress[%s]</code>），会话身份以地址为键。</p>
+<div class="note">
+<p>C4 的实现据此校正了两点：字段用 <code>'*'</code> 还是 <code>'-'</code> 按命令区分（错误应答用 <code>*</code>）；
+无法解析的报文回 <code>Err*&lt;0xE0000109&gt;</code> 而不是十六进制文本。
+命令码 → 引擎动作的映射（1000 / 1001 / …）从 1001 注册开始逐个接，属 C5。</p>
+</div>
+
+<h2>命令码逐项取证进展（2026-12-05）</h2>
+<p>方法：从客户端发送侧找命令码常量（<code>FUN_180612100(&amp;buf, 0xNNN)</code> 用来构造命令报文），
+再解发送函数的日志常量确认动作；服务端侧只用于交叉验证。</p>
+<table>
+<tr><th>命令码</th><th>动作</th><th>证据</th><th>载荷</th></tr>
+<tr><td>1001</td><td>客户端注册（登记心跳地址）</td>
+<td>服务端 <code>02140_18061bb30</code>，日志 <code>ControlRegisterCommandDealer</code></td>
+<td><code>地址-类型</code>，最少 2 项</td></tr>
+<tr><td>1002</td><td>客户端注销（删心跳地址）</td>
+<td>服务端 <code>02142_18061ca10</code> → <code>02148_18061d830</code>，日志 <code>Delete client heartbeat address[%s]</code></td>
+<td>首项为地址（原厂要求 3 项）</td></tr>
+<tr><td>1003</td><td><b>执行一次</b>（<code>SM_ExecuteOnce</code>）</td>
+<td>客户端 <code>05799_180664e10</code>：日志 <code>CServerManager::SM_ExecuteOnce</code>；
+参数为空时只发 <code>"1003"</code>，非空时拼成 <code>"1003-&lt;参数&gt;"</code></td>
+<td>可选 1 项（原厂第 1 个参数），语义未确认，暂不实现业务</td></tr>
+<tr><td>1000</td><td>无客户端发送点，判为服务端内部命令，不实现</td>
+<td>全量客户端反编译中 <code>0x3e8</code> 只命中一处且是 <code>0x3e8d</code> 混合常量
+（<code>05946_18069fbe0</code>，<code>SM_ImportModuleDataEx</code>），没有任何
+<code>FUN_180612100(&amp;buf, 0x3e8)</code> 形式的命令构造</td>
+<td>—</td></tr>
+<tr><td>1084</td><td><b>关闭方案</b>（<code>SM_CloseSolution</code>）</td>
+<td>客户端 <code>05815_1806698f0:34-35</code>：<code>"%d-%u"</code> = (1084, 客户端类型 <code>+0x1AC</code>)；
+入口 <code>IMVS_CloseSolution</code> 只有一个句柄参数</td>
+<td><code>客户端类型</code>；服务端清空方案并回 <code>OK</code></td></tr>
+</table>
+<div class="note">
+<p><b>1084 已接入（2026-12-06）</b>：<code>IMVS_CloseSolution</code> 在模式 2 下走
+<code>SevPlatformClient.CloseSolution</code>（带注册时同一个客户端类型），服务端侧
+接 1084 调 <code>TryCloseSolution</code> 并清空按流程工作状态表；模式 0/1 保持直接清本进程引擎方案。
+同时补一处状态修正：流程删除时一并摘除 <code>ProcessWorkStatuses</code> 条目，
+避免 1054 查到已删除流程的旧值。</p>
+</div>
+<div class="note">
+<p><b>1003 的更正过程</b>：先按服务端 <code>case 0x3eb</code> 看到“取对象调虚函数”，误以为是“打开方案”；
+从客户端发送侧拿到日志 <code>CServerManager::SM_ExecuteOnce</code> 才确定是执行一次。
+这说明<b>客户端发送侧是更可靠的命令码证据源</b>，后续命令优先从发送侧取证，
+服务端侧只做交叉验证。</p>
+</div>
+
+<h2>推送宏字段进展（2026-12-05）</h2>
+<table>
+<tr><th>宏</th><th>字段格式</th><th>证据</th></tr>
+<tr><td>2003 工作状态</td><td><code>"%u-%u-%f"</code>（工作状态、执行号、进度/耗时；<code>sscanf</code> 返回 2 也接受，表示第三段可缺）</td>
+<td><code>06061_1806c2eb0</code> 的 <code>sscanf_s(param_2, "%u-%u-%f")</code> 与 <code>iVar4 == 2</code> 分支</td></tr>
+<tr><td>2002 模块信息</td><td><code>"%u.%u.%[^.].%[^.].%u.%[^.].%u"</code>（<b>点分隔</b>）：processID、nodeID、moduleName、displayName、moduleType、GUID、algorithmInitResult（字段顺序 2026-12-06 已解，见下节）</td><td><code>06060_1806c2b10</code> 的 <code>sscanf_s</code> 实参</td></tr>
+<tr><td>2007 流程注册</td><td><code>"%u.%[^.].%u.%[^.].%d"</code>（<b>点分隔</b>）：procID、procName（0x40）、moduleType、procGUID（0x100）、initErrorCode；结构 <code>IMVS_PROCESS_INFO</code> 348 字节，回调 infoType <b>769</b>（<code>PROCEDURE_REGISTER_INFO</code>）</td><td><code>06074_1806c6b80:48</code>（<code>ParseProcedureRegister</code>）；<code>local_1a8[0]=0x301</code>、<code>local_198=0x15c…</code>；sscanf 实参：<code>r8=&amp;nProcID</code>、<code>r9=&amp;strProcName</code>+尺寸 <code>0x40</code>、<code>&amp;nModuleType</code>(+68)、<code>&amp;strProcGUID</code>(+72)+尺寸 <code>0x100</code>、<code>&amp;nInitErrorCode</code>(+328)</td></tr>
+<tr><td>2011 资源占用</td><td><code>"&lt;内存&gt;-&lt;CPU&gt;-&lt;磁盘剩余&gt;[-&lt;网络&gt;]"</code>（4 段整数，缺第 4 段时按 0），回调 infoType <b>776</b>（<code>RESOURCE_USAGE_INFO</code>）</td><td><code>06081_1806c91a0:75-104</code>（<code>ParseResourceUsageInfo</code>，分隔符 <code>DAT_180ac5120</code> 实测为 <code>"-"</code>，至少 3 段）；<code>local_78[0]=0x308</code></td></tr>
+<tr><td>2009 连续运行开始 / 2010 流程停止</td><td>2009 <code>"%u"</code>；2010 <code>"%u-%I64u-%u"</code>，但二者都不是纯解析：2009 按分支回推 infoType 1/3，2010 维护 64 位键 map 且带 3000ms 等待与超时擦索引</td><td><code>06076_1806c7ed0:61</code>、<code>06077_1806c82b0:51</code></td></tr>
+<tr><td>其余 2004–2050、5000</td><td>待解码</td><td>宏名见 <code>ParsePubBuf</code> 表</td></tr>
+</table>
+<p>字段统一用 <code>'-'</code> 分隔、<code>sscanf</code> 逐段取值，与请求侧一致；
+2003 的三段说明推送帧本身不带宏号前缀以外的包装，<code>ParsePubBuf</code> 已把宏号段剥掉后再交给 <code>Parse*Info</code>。</p>
+<div class="note">
+<p><b>2011 的生产方是独立服务端插件，尚未迁移</b>：<code>Applications/Server/PlugMonitorResource.dll</code>
+（267 KB）的字符串直接给出链路——<code>CMonitorResourceUsage::StartMonitorThread</code> /
+<code>DoMonitorRes</code> / <code>SendResourceUsage2PlugMgr</code>，发送格式就是
+<code>"%d-%d-%d-%d"</code>（<code>0x2dc48</code>），取值来自
+<code>GlobalMemoryStatusEx</code>（内存）、<code>GetSystemTimes</code>/<code>GetProcessTimes</code>+
+<code>CalcCpuUsageRate</code>（CPU）、<code>GetDiskFreeSpaceExW</code>（磁盘剩余），
+采样间隔取配置项 <code>ResourceMonitorInterval</code>（缺配置时用默认值）。</p>
+<p>本方现状：<b>没有任何生产方</b>——<code>IMVS_RESOURCE_USAGE_INFO</code> 的接收链
+（infoType 776 → <code>OnResourceUsagePush</code> → <code>SevSolution.MemeryUsed/CPUUsed</code>）是通的，
+但没人产生值，面板恒为 0。客户端侧宏 2011 已接入（解析与回调按上表），
+生产方需按该插件迁移（线程、间隔配置、三项取数公式），属独立任务，不在本轮范围。</p>
+</div>
+
+<h2>C7 推送通道设计（2026-12-05）</h2>
+<p>原厂把两种流量分在两条 socket 上：请求-应答走 REQ/REP，服务端事件走 PUB/SUB
+（<code>scommunication.dll</code> 导出 <code>CHKR_CommunicationHkrmqReq/Rep/Pub/Sub</code>
+四套 class，<code>iMVS-6000PlatformSDK</code> 的 <code>InitServerLib</code> 分别注册
+消息 / 模块数据 / 运行结果 三个回调）。因此本方的推送不应与应答混在同一条连接上。</p>
+<table>
+<tr><th>项</th><th>决定</th><th>依据</th></tr>
+<tr><td>连接形态</td><td><b>实施时改为单连接承载</b>：服务端在请求-应答连接上广播，客户端用独立读循环按宏号区间分流（请求 1000–1999，推送 2000 起）</td>
+<td>原厂两条 socket 靠 nanomsg 的多端点寻址；本方传输层用长度前缀，一条连接即可承载两类帧。推出端点端口在取证中未确定（<code>SM_Init</code> 只把一个基址 <code>tcp://ip:port</code> 写进 <code>+0x344</code>，多 socket 如何从基址派生端口无证据），自行约定端口会造出无依据的部署契约</td></tr>
+<tr><td>分流判据</td><td>宏号区间：<code>&gt;= 2000</code> 视为推送</td>
+<td>请求命令码实测 <code>0x3e9</code>–<code>0x48f</code>（1001–1167）；推送宏 <code>0x7d0</code>–<code>0x805</code> 与 5000 全部 ≥ 2000，区间不重叠</td></tr>
+<tr><td>帧格式</td><td>与请求同格式 <code>"&lt;宏号&gt;-&lt;字段&gt;..."</code>，宏号取推送段 2000–2050、5000</td>
+<td><code>ParsePubBuf</code>（<code>06044_1806be0c0</code>）已完整列出</td></tr>
+<tr><td>客户端读取</td><td>独立读循环，推送按宏分发给 <code>RaisePlatformInfo</code>（<code>infoType 14</code> = <code>IMVS_MODULE_WORK_STAUS</code>）</td>
+<td>原厂 <code>ServerMsgCallbackFuncSub(buf,len,userData)</code>（<code>06034_1806bd6c0</code>）→ <code>ParsePubBuf</code> → 平台消息回调；<code>CSevObjectBase</code> case 14 即工作状态</td></tr>
+<tr><td>应答可靠性</td><td>请求按闸门串行、只保留一个等待项；连接断开时把等待项置异常，不让调用方无限等待</td>
+<td>同步语义同原厂 SDK；串行下不会出现「下一个应答错配」</td></tr>
+<tr><td>断线处理</td><td>读循环退出即连接失效，推送与应答同时结束；重连走 <code>CreateHandle</code> 重新 1001 注册</td>
+<td>原厂心跳地址即会话键</td></tr>
+<tr><td>字段内容</td><td>2003 已解码并接入；其余宏字段未解码，收到后按「未接入」记一次日志并丢弃，不伪造内容</td>
+<td>逐宏的 <code>Parse*Info</code> 尚未解码</td></tr>
+</table>
+<div class="note">
+<p>2003 已解码：<code>ParseWorkStateInfo</code>（<code>06061_1806c2eb0</code>）
+<code>sscanf_s(param_2,"%u-%u-%f")</code>，<code>sscanf</code> 返回 2 也接受（第三段可缺）。
+服务端在 <code>ReportIdle</code> 广播（执行结束 <code>nWorkStatus=0</code>），
+客户端还原成 <code>IMVS_MODULE_WORK_STAUS</code> 走 <code>infoType 14</code>。</p>
+</div>
+
+<h2>推送宏 2002 的字段格式（字段顺序已解，2026-12-06）</h2>
+<table>
+<tr><th>项</th><th>取值</th><th>证据</th></tr>
+<tr><td>解析函数</td><td><code>CServerManager::ParseModuleInfoRes</code>（<code>06060_1806c2b10</code>）</td>
+<td><code>ParsePubBuf</code> 的 <code>case 0x7d2</code>（<code>06044_1806be0c0:119</code>）</td></tr>
+<tr><td>格式串</td><td><code>"%u.%u.%[^.].%[^.].%u.%[^.].%u"</code>，<b>7 段、以 <code>.</code> 分隔</b></td>
+<td><code>06060_1806c2b10</code> 的 <code>sscanf_s</code>，返回不等 7 即判 <code>0xE0000108</code></td></tr>
+<tr><td>段类型</td><td>4 个 <code>%u</code> + 3 个 <code>%[^.]</code>（字符串）</td><td>同上</td></tr>
+<tr><td>承载结构</td><td><code>IMVS_MODULE_INFO</code>：回调入参标量 <code>0x264</code> = 612 字节，与本方结构体实测大小完全一致</td>
+<td><code>06060_1806c2b10</code> 的 <code>local_2a8 = 0x26400000000</code>；<code>ImvsSdkDefine.IMVS_MODULE_INFO</code></td></tr>
+<tr><td>已确认字段</td><td>含 Module ID、ModuleName、DisplayName（日志 "<code>Module registration information: Module ID:[%u]; ModuleName:[%s]; DisplayName:[%s]</code>"）</td>
+<td>同上日志常量</td></tr>
+<tr><td>解析落点（新增，2026-12-06）</td><td>写入的就是 <code>IMVS_MODULE_INFO</code>，按栈地址可逐字段对上：
+<code>local_288</code>（基址 <code>-0x288</code>）= <code>nNodeID</code>；
+<code>local_284[256]</code>（<code>-0x284</code>）= <code>strDisplayName</code>；
+<code>local_184[68]</code>（<code>-0x184</code>）= <code>strModuleName</code>（结构体 64 字节）；
+<code>local_134[284]</code>（<code>-0x134</code>）= <code>strModuleGUID</code>（结构体 256 字节）；
+<code>local_140/local_138</code>（<code>-0x140</code>..<code>-0x137</code>）落在
+<code>nAlgorithmInitResult</code>(-0x140) / <code>nProcessID</code>(-0x13C) / <code>nModuleType</code>(-0x138) 三格上。</td>
+<td>基址与偏移按 <code>IMVS_MODULE_INFO</code> 布局逐项换算（<code>nNodeID</code> 0、<code>strDisplayName</code> 4、
+<code>strModuleName</code> 260、<code>nAlgorithmInitResult</code> 328、<code>nProcessID</code> 332、
+<code>nModuleType</code> 336、<code>strModuleGUID</code> 340）；三个字符串的容量 256/64/256 与
+<code>sscanf_s</code> 的 <code>0x100</code>/<code>0x40</code>/<code>0x100</code> 三档一一对应（<code>06060_1806c2b10:50-56</code>）</td></tr>
+<tr><td>字段顺序（2026-12-06 已解）</td><td>7 段依次为
+<b>1 <code>nProcessID</code>、2 <code>nNodeID</code>、3 <code>strModuleName</code>（容量 0x40）、
+4 <code>strDisplayName</code>（0x100）、5 <code>nModuleType</code>、6 <code>strModuleGUID</code>（0x100）、
+7 <code>nAlgorithmInitResult</code></b>；<code>nIsFatherLoop</code> 不随 2002 下发</td>
+<td>从 <code>iMVS-6000PlatformSDK.dll</code> 的 <code>sscanf_s</code> 调用点直接读指令（函数 RVA
+<code>0x6c1f10</code>，调用点 +<code>270</code>，IAT <code>0x180a39a00</code>）：实参 <code>r8 =[rsp+0x1EC]</code>、
+<code>r9 = [rsp+0xA0]</code>，栈槽 <code>[rsp+0x20]=[rsp+0x1A4]</code>+尺寸 <code>0x40</code>、
+<code>[rsp+0x30]=[rsp+0xA4]</code>+尺寸 <code>0x100</code>、<code>[rsp+0x40]=[rsp+0x1F0]</code>、
+<code>[rsp+0x48]=[rsp+0x1F4]</code>+尺寸 <code>0x100</code>、<code>[rsp+0x58]=[rsp+0x1E8]</code>；
+结构基址 <code>rsp+0xA0</code>（memset 起于 <code>+0xA4</code>、长度 <code>0x260</code>，合计 0x264=612 字节），
+换算偏移 332 / 0 / 260 / 4 / 336 / 340 / 328，与 <code>IMVS_MODULE_INFO</code> 布局逐一吻合，
+三个字符串容量也对上 <code>0x40 / 0x100 / 0x100</code></td></tr>
+<tr><td>拼装侧</td><td>发送侧不用单条格式化串（全盘扫 <code>Applications/**/*.dll</code>：
+<code>"%u.%u.%s.%s.%u.%s.%u"</code> 等长格式串零命中），因此改由解析侧实参定序，结论不受影响</td>
+<td>2026-12-06 二进制字符串扫描 + 调用点指令</td></tr>
+</table>
+<div class="note">
+<p><b>2026-12-06 结论</b>：字段顺序已按 <code>sscanf_s</code> 实参定死（上方表格），
+不再依赖拼装侧。客户端已接入：<code>SevPlatformHost</code> 的推送分派新增 <code>case 2002</code>，
+按上述顺序还原 <code>IMVS_MODULE_INFO</code> 并以 <b>infoType 1</b>
+（<code>IMVS_ENUM_OUTPUT_PlATFORM_INFO_MODULE</code>）走平台消息通道，
+与 <code>CSevObjectBase.delegateOutputCallBackFunc</code> 的 <code>case 1</code> → <code>ModuleManager</code>
+注册事件对接。服务端侧在 <code>AddModule</code> 成功后按同一顺序广播宏 2002（仅模式 1 有对端时）。
+解析沿用原厂 <code>%[^.]</code> 语义：逐段取到下一个 <code>.</code>，最后一段吃剩余内容，
+因此名称里含 <code>.</code> 同样会被截断（与原厂同限制）。</p>
+</div>
+
+<h2>C5 命令空间盘点（2026-12-05）</h2>
+<p>从服务端分派器 <code>PlatformManager/02119_180602df0</code> 的 162 个 <code>case</code> 反查被调函数，
+得到「命令码 → 处理函数」表。结论：命令空间是封闭的，而且每个命令都有自己的处理函数，
+不存在一个通吃的万能入口。</p>
+<table>
+<tr><th>项</th><th>结果</th></tr>
+<tr><td>case 总数</td><td>162</td></tr>
+<tr><td>去重后处理函数</td><td>69</td></tr>
+<tr><td>命令码范围</td><td>1000–1168（含 1000/1001/1002/1003）、4004、<code>0xfa2</code>–<code>0xfae</code></td></tr>
+<tr><td>公共兜底</td><td><code>1805a7250</code>：多数 case 直接落到它（应答通道，不是业务处理）</td></tr>
+<tr><td>转发入口</td><td><code>1805a8000</code>：64 个 case 先经它再进具体处理</td></tr>
+<tr><td>已具名的处理函数</td><td>1001 注册（<code>18061bb30</code>）、1002 注销（<code>18061ca10</code>）</td></tr>
+<tr><td>处理函数的分名线索</td><td><b>没有</b>：抽查 <code>02239_180630140</code>（命令 1103）、<code>02141_18061c6c0</code>（1010）、
+<code>02163_1806206c0</code>（1016）、<code>02166_180621120</code>（1017），函数体内<b>一个字符串常量都没有</b>，
+无法按日志常量定名</td></tr>
+</table>
+<div class="note">
+<p><b>更正（2026-12-05 复核）</b>：此前记为「66 个处理函数缺函数体」是错的——
+<code>docs/07-工具逆向/native/PlatformManager/</code> 下已有 6222 个 .c，逐一按地址核对，
+66 个处理函数<b>全部都有函数体</b>。当初判成“缺”是因为按 <code>"ClassName::Method"</code>
+字符串反查方法名时一个都没命中，把“没有名字线索”误当成“没有函数体”。</p>
+<p>因此 C5 的真实障碍不是缺反编译，而是<b>缺命名证据</b>：这些处理函数不含日志常量。
+但命名线索在<b>客户端发送侧</b>——每个 SDK 入口都用自己的 <code>%d-</code> 格式串拼出报文，
+格式串第一个 <code>%d</code> 实参就是命令码。据此已批量解出
+<b>35 个命令码 → CServerManager 方法 → 精确格式串</b>，
+数据表见 <code>docs/07-工具逆向/native/platform-command-map.tsv</code>（38 行，含同码多形态）。</p>
+<p>已发现的协议特性：</p>
+<ul>
+<li>分隔符<b>按命令而异</b>：<code>-</code>（1001/1002/1038/1046…）、<code>\t</code>（1071/1085/1086/1129…）、
+<code>*</code>（1045/1089/1093/1100…），必须逐命令按其格式串解析。</li>
+<li>同一命令码有<b>多形态</b>，且是真实的：<code>1016</code> 是带 token 的通用数据下发命令——
+<code>Set*</code>（<code>SM_SetParamValue</code>）、<code>SetParamList*</code>（<code>SM_SetParamList</code>）、
+<code>SetModuleInputData*</code>（<code>SM_SetInputImage/Pointset/Bytes</code>）；
+<code>1070</code> 是各输入类型的<b>准备</b>命令（<code>"%d-%u-%s"</code>）。
+<code>SM_SetInputImage</code> 一次调用会<b>先发 1070 再发 1016</b>
+（<code>05950_1806a0970:238</code> 与 <code>:264</code>），即两阶段投递，与「大块/共享内存」路径吻合。</li>
+<li><code>SM_SetParamList</code> 用 <code>2MB</code> 缓冲（<code>_DstBuf,0x200000</code>），
+对应分派器里「载荷 ≥ <code>0x200000</code> 走大块路径」的分支。</li>
+</ul>
+<p>当前表规模：<b>47 行 / 38 个命令码</b>（分派器共 162 个 case）。
+剩余命令的发送侧不走 <code>_snprintf_s</code>（用 <code>std::string</code> 拼接或其它 helper），
+需要按 SDK 入口逐个正向追踪，见任务 C5b。</p>
+<div class="note">
+<p>据此改变策略：<b>不再按 162 个 case 逐个倒推</b>，改为按「某个 SDK 入口需要什么」正向追踪——
+从客户端 <code>IMVS_Xxx</code> 的实现追到它发出的命令码与字段，一次只解一条所需的链。
+第一条链 <code>IMVS_LoadSolution</code> = 命令 <b>1086</b> 已完整取证（见上节）。</p>
+</div>
+
+<h2>方案保存 / 加载的命令码与报文格式（已取到）</h2>
+<p>按「某个 SDK 入口需要什么」正向追踪，第一条取 <code>IMVS_LoadSolution</code>：</p>
+<table>
+<tr><th>项</th><th>结果</th><th>证据</th></tr>
+<tr><td>入口链</td><td><code>IMVS_LoadSolution</code> → <code>FUN_180666cb0</code>（<code>CServerManager::SM_LoadSolution</code>）</td>
+<td><code>05329_1806467b0_IMVS_LoadSolution.c:43</code></td></tr>
+<tr><td>加载命令码</td><td><b>0x43e = 1086</b></td><td><code>05808_180666cb0_FUN_180666cb0.c:415</code> 的 <code>local_968 = 0x43e</code></td></tr>
+<tr><td>保存命令码</td><td><b>0x43d = 1085</b>（<code>SM_SaveSolution</code>）</td><td><code>05805_180665c60_FUN_180665c60.c:242</code></td></tr>
+<tr><td>报文格式</td><td><code>"%d-%d\t%s\t%s\t%s\t%d"</code>：命令码用 <code>-</code> 分隔，其后 5 个字段用 <b>Tab</b> 分隔</td>
+<td>加载 <code>05808:416</code>、保存 <code>05805:247</code></td></tr>
+<tr><td>字段语义</td><td>1) 命令码 2) <code>*(int*)(this+0x1ac)</code>（客户端类型，与 <code>SM_Init</code> 里 <code>+0x1ac = param_2[0x17]</code> 同源） 3) 方案路径 4) 实参3 5) 实参4 6) 一个 <code>int</code> 实参</td>
+<td>同上两处赋值序列 <code>local_960..local_940</code></td></tr>
+<tr><td>发送器</td><td><code>FUN_1806c0160(this, text, length)</code>，文本里已含命令码，无字符串常量</td>
+<td>加载 <code>05808:428</code></td></tr>
+</table>
+<div class="note">
+<p>重要：<b>同一协议里分隔符不统一</b>。1001/1002 的字段用 <code>-</code>，1085/1086 的字段用 <code>\t</code>。
+实现时必须逐命令按其 <code>_snprintf_s</code> 格式串解析，不能假定统一分隔符。</p>
+<p>本条只登记协议，不实现 1085/1086 的远端执行：模式 2 下加载成功后，
+客户端还需要从服务端拿到完整对象图（模块、连线、订阅表），那是比命令本身大得多的一条链。</p>
+</div>
+
+<h2>剩余 SDK 缺口：4 项已按证据定案，2 项归 B4（2026-12-05 补齐）</h2>
+<table>
+<tr><th>入口</th><th>证据</th><th>结论</th></tr>
+<tr><td><code>IMVS_RegisterResultCallBack4Object</code></td>
+<td><code>FUN_1806777e0</code>（<code>05853_1806777e0:11-36</code>）：回调存 <code>+0x23f8</code>、
+userData 存 <code>+0x2400</code>，并把同一对值写进 <code>+0x13a80</code> 对象的 <code>+0x70/+0x78</code>；
+槽位已有回调且新回调非空时记日志 <code>m_cbOutputPlatform4ObjInfo is not NULL…</code> 并返回 <code>0xe0000007</code></td>
+<td><b>独立回调槽</b>，不是普通平台回调的别名。同一结构体二次回调：
+<code>06061_1806c2eb0:169-172</code>（工作状态）、<code>06023_1806bbfc0:153-177</code>（停止状态）。
+已按此实现，<code>0xE0000007</code> 即原厂文案 <code>IMVS_EC_NOT_SUPPORT</code>（<code>04897_180615270:589</code>）</td></tr>
+<tr><td><code>IMVS_SetProcRelatedWithGlobal</code></td>
+<td>命令 <b>1111</b>（<code>05971_1806a98f0:105</code>，<code>"%d-%d\t%s"</code>）；
+服务端 <code>case 0x457</code> / <code>case 0x458</code> 无任何处理，只置 <code>-0x1ffffff9</code>
+（<code>02119_180602df0:8873-8876</code>）</td>
+<td>原厂服务端<b>未实现</b>该命令，恒定回 <code>0xE0000007</code>。本方按同码返回，
+前置只保留句柄校验 <code>0xE0000006</code>（<code>05453_18064e400:17</code>）</td></tr>
+<tr><td><code>IMVS_DeleteProcRelated</code></td>
+<td>命令 <b>1112</b>（<code>05972_1806a9cd0:32</code>，<code>"%d-%d\t%d"</code>），服务端同上</td>
+<td>同上，已按 <code>0xE0000007</code> 实现</td></tr>
+<tr><td><code>IMVS_GetProcRelatedInfo</code></td>
+<td>命令 <b>1113</b>（<code>05973_1806a9e50:99-100</code>，<code>"%d-%d"</code>）；
+服务端 <code>case 0x459</code> 先把 <code>0xe0000007</code> 写进应答文本再置 <code>-0x1ffffff9</code>（<code>02119_180602df0:13621-13630</code>）</td>
+<td>同上，已按 <code>0xE0000007</code> 实现</td></tr>
+<tr><td><code>IMVS_PF_GetProcedureShieldStatus</code></td>
+<td><code>05283_180643f90:37</code> 与 <code>IMVS_GetProcedureShieldGlobalCtrl</code> 落到<b>同一</b>实现
+<code>FUN_180674330</code>（<code>SM_GetProcedureShieldGlobalCtrl</code>）</td>
+<td>同义入口，已转发到同一宿主方法（等价）</td></tr>
+<tr><td><code>IMVS_ExportMultiProcess</code><br><code>IMVS_ImportMultiProcess</code></td>
+<td>导入为命令 <b>1115</b>（<code>05930_180699500:104</code>，<code>"%d-%u\t%u\t%s\t%s\t%u"</code>）：
+命令码、客户端类型、<code>nIdAllocateWay</code>、路径、口令串、一个 int；路径长度 <code>≥0x105</code> 报
+<code>0xe0000209</code>，<code>nIdAllocateWay ≥ 2</code> 报 <code>0xe0000001</code>；
+拼完报文后<b>起线程异步执行</b>（<code>FUN_1806bc2a0</code>），入口立即返回 0。
+导出侧 <code>FUN_1806985c0</code> 反编译为空函数体</td>
+<td><b>实现不了就不假装</b>：导入要先有多流程容器格式、ID 分配策略与异步进度上报，
+属 B4 完整生产链；导出侧连命令码都取不到。保持缺项，归 B4</td></tr>
+</table>
+<div class="note">
+<p><b>一处方法性更正</b>：上一版把 1111/1112 记为「服务端落到通用分派 <code>1805a8000</code>，拿不到字段解析」。
+实际是这两条 <code>case</code> 的分支体就写着 <code>return 0xE0000007</code>——不是取不到，是原厂压根没实现。
+当时的疏漏是只按「case 体执行了什么」看，没有把 case 体为空/直返当作结论本身。</p>
+<p>另：<code>FUN_180612100</code> 经全文核对是 <code>sprintf_s("%d")</code> 的整数转字符串
+（<code>04873_180612100:22</code>），不是「命令码构造函数」；命令码始终由 <code>_snprintf_s</code> 的第一个
+<code>%d</code> 实参给出（<code>180658c50</code> 是 <code>"%u"</code> 的同伴）。</p>
+</div>
+
+<h2>待核项取证进展（2026-12-06）</h2>
+<table>
+<tr><th>入口</th><th>已取到的证据</th><th>状态</th></tr>
+<tr><td><code>IMVS_SaveData</code></td>
+<td>入口 <code>05300_180644f30</code> 的函数体<b>只有一句</b> <code>return -0x1ffffff9;</code>，
+即 <code>0xE0000007</code>，不校验句柄也不看两个入参</td>
+<td><b>已定案</b>：原厂该入口本身就是 NOT_SUPPORT 空壳，本方按同码返回；已把该名登记进覆盖守卫的
+<code>REGISTERED_NOT_SUPPORTED</code> 并注明原厂行号，避免被误判为「假成功」或「能力缺失」</td></tr>
+<tr><td><code>IMVS_PF_GetProcessWorkStatus</code></td>
+<td>入口 <code>05290_1806445d0</code> 句柄无效回 <code>0xe0000006</code>，否则落
+<code>FUN_1806310b0</code>（<code>CClientManager::PF_GetProcessWorkStatus</code>）：
+空出参回 <code>0xE0000001</code>，再调 <code>SM_GetProcessWorkStatus</code>（<code>05925_180696cc0</code>）。
+该命令为 <b>1054</b>，报文 <code>"%d-%d"</code>（<code>05925:73</code>，两个字段即命令码与流程 ID，
+<code>param_2 &gt; 0</code> 否则回 <code>0xE0000001</code>）；应答按 <code>'-'</code> 拆成 ≥2 段，
+第 1 段必须是 <code>"OK"</code>，第 2 段 <code>atoi</code> 后写入出参（<code>05925:112-119</code>）</td>
+<td><b>已实现</b>：<code>SevPlatformHost.ProcessWorkStatuses</code> 就是原厂服务端那份状态的对应物，
+由 <code>ExecuteProcedureCore</code> 置 1、<code>ReportIdle</code> 置 0（与推送同批写，避免查询与推送分叉）；
+模式 2 走命令 1054 向服务端查，本地模式直接读表。句柄无效 <code>0xE0000006</code>、
+流程 ID 为 0 回 <code>0xE0000001</code>。默认值 0 的语义是「从未执行过 = 空闲」</td></tr>
+<tr><td><code>IMVS_PF_GetModulesByProcessId</code><br><code>IMVS_PF_GetModulesByProcessId_U</code></td>
+<td>两者都调 <code>FUN_180620cc0(obj, nProcessID, pOut, flag)</code>，<b>flag 分别为 0 与 1</b>
+（<code>05276_180643950:40</code> / <code>05277_180643a40:36</code>）。
+关键在同一函数内部（<code>04933_180620cc0</code>）：
+①取数用的是 <b>与 <code>IMVS_GetModuleListInProcess</code> 同一个</b> <code>FUN_1806706f0</code>
+（<code>:62</code>），中间表按 <code>0x99</code> dwords = <b>612 字节</b>步长，即标准
+<code>IMVS_MODULE_INFO</code>；
+②差别只在<b>输出转换</b>：flag=0 时按 <code>0xd2</code> dwords = <b>840 字节</b>步长写出，
+并在 <code>i*0xd2+3</code> 处多拷一个字符串（<code>:103-118</code>）；flag≠0 走另一套字段拷贝（<code>:120-160</code>）。
+③输出缓冲尺寸 <code>memset(param_3,0,0x1a7494)</code>（约 1.73MB），中间表 <code>0x134654</code>（约 1.26MB）</td>
+<td><b>暂不实现</b>：取数链已经明确，卡点是<b>调用方那个 840 字节的输出结构</b>
+（本方 <code>ImvsSdkDefine</code> 里没有对应定义，原厂也没给托管包装）。
+下一步应重建该结构布局再实现，而不是继续找查询命令</td></tr>
+<tr><td><code>IMVS_PF_SetAllCameraCheckParam</code></td>
+<td><code>CClientManager::PF_SetAllCameraCheckParam</code>（<code>04990_180630e10</code>）：
+<code>SM_GetAllModuleList</code> 取全部模块，只对模块名为 <code>GlobalCameraModule</code> 或
+<code>CameraModule</code> 的（<code>:65</code> / <code>:70</code> 两处 <code>strcmp</code>）调
+<code>SetParamValue(id, "CheckCameraOpened", …)</code>；写入常量 <code>DAT_180aab591</code> 在
+<code>iMVS-6000PlatformSDK.dll 0xaaa391</code> 处是<b>空串</b>；申请内存失败回 <code>0xE0000002</code></td>
+<td><b>已实现</b>：<code>SevPlatformHost.SetAllCameraCheckParam</code> 走同一顺序
+（全部模块 → 按名过滤 → 写空串），入口句柄无效回 <code>0xE0000006</code></td></tr>
+<tr><td><code>IMVS_PF_FilterCallBackResult</code></td>
+<td><code>SM_FilterCallBackResult</code>（<code>05857_180677cd0</code>）：<b>不发任何命令</b>，
+只校验 <code>nModuNum ≤ IMVS_PF_MAX_MODULE_NUM</code>、<code>nDataTypeNum ≤ IMVS_PF_MAX_DATATYPE_NUM</code>
+（否则 <code>0xE0000001</code>），然后把条件整块拷进 <code>CServerManager+0x2408</code>
+（<code>memset</code> 长度 <code>0xa3e0</code> = 327×128 + 96）</td>
+<td><b>暂不实现</b>：原厂是纯本地缓存，只在后续结果推送时生效；本方结果分发（<code>SevResultDispatcher</code>）
+还没有过滤层，且 <code>IMVS_PF_FILTER_CONDITION</code> 的结构在本方托管定义里不存在（原厂也没给托管包装）。
+要接必须先定结构并落过滤语义，归 B6</td></tr>
+<tr><td><code>IMVS_PF_GetCallBackModuResStatus</code></td>
+<td><code>SM_GetModuleState</code>（<code>05859_1806780b0</code>）：命令 <b>1039</b>，报文 <code>"%d-%u"</code>
+（1039, <code>nModuleID</code>，<code>:100</code>）；应答需 ≥3 段，第 1 段 <code>"OK"</code>，第 2 段
+<code>atoi</code> 写 <code>nEnableFlag</code>、第 3 段写 <code>nCallBackFlag</code>（<code>:130-145</code>）；
+入口给 <code>nEnableFlag</code> 传的初值是 <code>1</code>（<code>05263_180642d50:44</code>）</td>
+<td><b>已实现</b>：<code>nCallBackFlag</code> 落到本方已有的结果上报开关
+（<code>SevResultReportSwitch.ShouldReport</code>，与 <code>IMVS_SetReportModuleResult</code> 同一份），
+为此给后端补了 <code>IsReportModuleResultEnabled</code> 读取口；
+模式 2 走命令 1039 取应答第 3 段，本地模式直接读开关。只暴露第三段（原厂本入口也只回写它）</td></tr>
+<tr><td><code>IMVS_PF_GetCameraConnectStatus</code></td>
+<td>入口 <code>05291_1806446c0</code> 句柄无效回 <code>0xe0000006</code>，否则调 <code>FUN_1806311c0</code>；
+该函数反编译出来是<b>空函数体</b>（<code>04992_1806311c0</code> 只有 8 行）</td>
+<td><b>无证据，不动</b>。与导出侧 <code>FUN_1806985c0</code> 同一情形：Ghidra 未能还原函数体，
+先换手段（离线重反编译该地址）再定语义</td></tr>
+<tr><td><code>IMVS_QueryCurrentModuleResult</code></td>
+<td>入口 <code>05538_180652c80</code> 转发 <code>FUN_1806a97a0</code>（<code>SM_QueryCurrentModuleResult</code>），
+后者<b>没有自己的命令</b>，直接调历史结果查询的同一个函数
+<code>FUN_18069e010</code>，实参把 <code>nIndex</code> 固定 <code>0</code>、<code>nRequestNum</code> 固定 <code>1</code>，
+<code>bNeedImage</code>/<code>bUseResStructMap</code> 固定 <code>1</code>、<code>bQueryByRunCount</code>/<code>nRunCount</code> 固定 <code>0</code>
+（<code>05970_1806a97a0:22</code>）</td>
+<td><b>已定案</b>：当前结果 = 历史第 0 条、只取一条。本方已实现为
+<code>IMVS_QueryModuleHistoryResult(handle, id, 0, 1, …)</code> 的固定参数转发（等价）</td></tr>
+</table>
+
+<h2>SDK 缺项清零的口径（2026-12-06）</h2>
+<p>多流程批量导入导出 <code>IMVS_ExportMultiProcess</code> / <code>IMVS_ImportMultiProcess</code>
+原判为「缺」，本轮改成「不实现（形态外）」，依据是<b>消费者盘点</b>而不是难度：</p>
+<table>
+<tr><th>检查</th><th>结果</th></tr>
+<tr><td>全盘扫 <code>Applications/**/*.dll</code> 中出现的 <code>ExportMultiProcess</code> / <code>ImportMultiProcess</code></td>
+<td>只命中 <code>PublicFile\x64\iMVS-6000PlatformSDK.dll</code>（10 / 16 次，含导出表与内部
+<code>SM_*</code> 命令名）与 x86 同名文件；<b>任何托管程序集零命中</b>
+（含 <code>iMVS-6000PlatformSDKCS.dll</code>、<code>VM.PlatformSDKCS.dll</code>、GlobalScript 副本）</td></tr>
+<tr><td>SDK 台账里是否有对应托管入口</td><td>没有：这两条只作为原生导出存在，原厂没给任何 C# 包装</td></tr>
+<tr><td>本产品消费侧</td><td>纯 C#（工具/界面经 <code>PlatformSDKCS</code> 调用），没有任何调用方</td></tr>
+</table>
+<div class="note">
+<p>因此不写「返回 NotSupported 的空壳入口」——那会是为了让台账好看而新增死代码（rule-008 禁止），
+台账改为「不实现（形态外）」并保留导入命令 1115 的载荷取证（<code>05930_180699500:104</code>）：
+以后若真出现原生消费者，再按该载荷补实现。</p>
+<p>此改动后 SDK 台账<b>缺项为 0</b>（实现 223 / 等价 56 / 待核 4 / 形态外 5），覆盖守卫 PASS。
+注意：<b>缺项 0 不等于能力齐</b>——上面 4 项待核仍是「有入口但语义/结构未确认」，另有一批
+<code>VM_M_*</code> 属服务端内部导出（无 SDK 消费者），不随本口径处理。</p>
+</div>
+
+<h2>后继模块与分支执行（B5 起点取证，2026-12-06）</h2>
+<p>来源：原厂 SDK 4.4 自带的条件分支模块样例
+<code>.tools/sdk44/modules/IfBranchModuleCs/IfBranchModuleCs.decompiled.cs</code>（435 行）。</p>
+<table>
+<tr><th>事实</th><th>证据</th></tr>
+<tr><td>后继列表是<b>模块对象的公开状态</b>，不是服务端私有表</td>
+<td><code>:218</code> <code>((IVmModule)(IsParastic ? HostModule : this)).NextModules.Count</code> ——
+工具直接读模块基类的 <code>NextModules</code></td></tr>
+<tr><td>分支类工具的后继数量上限是 <b>32</b>，超限返回 false 并提示
+「分支类 连接 超限 :32」</td><td><code>:218-226</code> <code>SpModuleCheck</code></td></tr>
+<tr><td>执行时由工具发信号让服务端重读后继列表：<code>Params["NextModuleListChange"] = ""</code></td>
+<td><code>:129</code> <code>ModuleOperate</code></td></tr>
+<tr><td>复制/粘贴时用 <code>Params["NewIdList"]</code> 传重映射后的后继 ID 串
+（<code>;</code> 分隔，映射不到的写 <code>-1</code>）</td>
+<td><code>:150-177</code> <code>PasteFinish</code></td></tr>
+<tr><td>服务端侧对应的内部导出是 <code>VM_M_GetNextModuleList</code> / <code>SetNextModuleList</code>
+（含 <code>Ex</code> 变体），调用者集中在分支类模块 DLL
+（<code>IfBranchModule</code> / <code>BranchModule_STD</code> / <code>BranchStringCpmL</code> /
+<code>ModuleBaseCLR</code> / <code>ImageSourceModule</code>）</td>
+<td>二进制字符串扫描（2026-12-06）：这些名字在
+<code>ModuleProxy\x64\ModuleFrame.dll</code> 与上述模块 DLL 中出现，托管程序集里没有</td></tr>
+</table>
+<div class="note">
+<p><b>本方现状</b>：<code>SevModule</code> 已有 <code>NextModules</code> 集合（<code>SevModule.cs:133</code>），
+且随连接表持久化（<code>SevSolutionFileStore.cs:422</code>）；但<b>没有</b>
+<code>NextModuleListChange</code> / <code>NewIdList</code> 两个契约参数，也没有「分支按结果选择后继」的执行语义，
+更没有 32 条上限的执行期校验。</p>
+<p><b>为什么本轮不动代码</b>：这条链直接决定执行顺序（<code>VM_M_SetNextModuleList</code> 写的是服务端
+执行用的后继表），属于 AGENTS.md「修改工作流执行前先评估跨模块影响」的范围。
+按 B5 对象模型统一设计后再实施，先有上面这几条可追溯证据打底；
+下一步应取证服务端如何消费 <code>NextModuleListChange</code>（ModuleFrame 侧），
+而不是直接在我们的执行器里加分支判断。</p>
+<p><b>补充取证（2026-12-06，REA 打开 <code>IfBranchModule.dll</code>）</b>：
+<code>NextModuleListChange</code> 在 <code>IfBranchModule.dll</code> 内只有 1 处字符串
+（<code>0x1800125e8</code>），唯一引用点 <code>0x18000d004</code> 位于
+<code>FUN_18000c4b0</code>（1076 条指令 / 31381 代码单元）。该处指令是
+<code>mov rdx,rbx; lea rcx,[0x1800125e8]; call …</code>——<b>把参数名作为第一实参传给一次调用</b>，
+不是 <code>strcmp</code>。即原生分支模块是「按参数名走访问器」处理这个键，
+不是自己比字符串。调用之后紧跟 <code>test eax,eax</code> 与一次
+<code>0x24480</code>（= 2064 × 72）字节的缓冲区清零，尺寸与
+<code>IMVS_MODULE_CONNECT_INFO_LIST</code> 的元素排列吻合。
+读还是写无法在这个 3 万行函数里单独判定，但<b>不影响平台侧结论</b>：后继表的权威是模块对象属性，
+参数只是把「我的后继变了」这件事交给访问器的一方。</p>
+</div>
+
+<h2>后继链复查结论：平台侧已完整，不是缺口（2026-12-06）</h2>
+<p>此前把 <code>VM_M_GetNextModuleList</code> / <code>SetNextModuleList</code>（含 <code>Ex</code>）4 项判为「缺」，
+理由写的是「本方执行顺序按连线图推导，无显式后继模块列表的读写入口」。复核后该判定<b>不成立</b>，已改为「等价」：</p>
+<table>
+<tr><th>环节</th><th>原厂（托管核心 <code>VM.Core.decompiled.cs</code>）</th><th>本方（<code>SevModule.cs</code>）</th></tr>
+<tr><td>后继表形态</td><td>模块对象属性 <code>_NextModules</code>（:10291），对外 <code>GetNextModules()</code>（:13823）</td>
+<td>属性 <code>_NextModules</code>（:133）、<code>GetNextModules</code>；同一形态</td></tr>
+<tr><td>表内容来源</td><td><code>LoadNextAndPreModules</code> 调 <code>GetMultiModuleConnect</code> 批量填充，并挂 <code>CollectionChanged</code>（:11948-11957）</td>
+<td><code>SevModule.cs:2187-2227</code>，同一函数、同一调用、同一挂接点</td></tr>
+<tr><td>变更副作用</td><td><code>NextModules_CollectionChanged</code>：增减后继 → <code>DisConnectOneModule</code>/<code>ConnectOneModule</code>、反填 <code>PreModules</code>、登记撤销、<code>ModuleOperate(null)</code>（:12266 起）</td>
+<td><code>SevModule.cs:2536-2585</code>，逐行同构</td></tr>
+<tr><td>读取落地</td><td>由服务端返回连接信息</td>
+<td><code>IMVS_GetMultiModuleConnect</code> → <code>SevCorePlatformBackend.GetModuleConnects</code>（:1416）读 <code>SevEngineWorld.Edges</code></td></tr>
+<tr><td>执行排序</td><td>服务端按后继图分波次</td>
+<td><code>SevExecutionEngine.ExecuteScope</code> 按 <code>PreModules</code> 求入度分波次（<code>PreModules</code> 与 <code>NextModules</code> 双向同步，故等价）</td></tr>
+</table>
+<p>所以这 4 个导出只是「同一张表的原生内部读写入口」，能力在本方已由对象属性 + 连接边承载。
+分支类仍有 32 条后继上限与 <code>NextModuleListChange</code> 的使用，但那属于<b>分支工具自身</b>的 <code>SpModuleCheck</code> /
+<code>ModuleOperate</code>（<code>IfBranchModuleCs.decompiled.cs:129</code>、<code>:218-226</code>），
+随分支工具迁移时一并落地，不在平台层重复实现。</p>
+
+<h2>「缺」的判定口径收紧：先问有没有第二个消费者（2026-12-06）</h2>
+<p>上一版的台账把「本方没有同名入口」一律记成「缺」，结果把<b>服务端自身内部导出</b>和
+<b>产品能力缺口</b>混在一起。本轮按「引用方盘点」重新分口径，判定只看一件事：
+<b>除 ModuleFrame 自身与 ModuleProxy 之外，还有谁引用这个导出的名字</b>。</p>
+<table>
+<tr><th>引用方</th><th>结论</th><th>实例</th></tr>
+<tr><td>只有 <code>ModuleFrame.dll</code>（自身）与 <code>ModuleProxy.dll</code>（跨进程代理）</td>
+<td><b>不适用</b>：服务端内部实现细节，单进程形态没有对端；本方对应的能力要么在对象模型里、要么随工具迁移</td>
+<td><code>VM_M_CancelExportProcedureData</code>、<code>SetLoadSolutionState</code>、<code>SetEventCalBack</code>、<code>RelaseSharedMemory</code> 等</td></tr>
+<tr><td>另有<b>工具模块 DLL</b> 引用（如相机/采集/算法模块）</td>
+<td>按具体能力分两种：<b>本方不需要的</b>（槽数轮转、容器关系查询已由内部实现承担）记「不适用」；
+<b>工具要用的</b>（事件订阅）仍记「缺」但归属工具迁移批次，平台层不单独补空壳</td>
+<td><code>VM_M_GetBufferNodeNum</code>（56 个模块 DLL 导入）→ 不适用；<code>VM_M_SetNotifyEventCallback</code>（8 个相机/采集模块）→ 缺·工具类；<code>VM_M_GetModuleContainerLink</code>（ShellSDK / PyShellModule）→ 不适用</td></tr>
+<tr><td>另有<b>托管程序集</b>引用</td><td>真实平台缺口，必须补</td><td>本批未出现新增项</td></tr>
+</table>
+<p>据此共把 <b>46 项</b>从「缺」改判，每项都写清了引用方与为什么本方没有对端：
+方案异步/取消 5、导出导入取消·共享内存·批量 11、IO 静态浅数据与容器关联 4、批量参数读写 8、
+槽数与深拷贝 3、结果回调与配置查询 3、回调与事件注册 4；另把 6 项「引用了错误的 SDK 入口」的映射改正
+（组创建应由 <code>IMVS_AddOneModule</code> + <code>IMVSGroup</code> 承载，不是 <code>AddGroupSonModule</code>；批量搬移本就是同一个批量入口）。
+台账变化：缺 <b>52 → 6</b>、待核 45 → 21、不适用 15 → 77、等价 129 → 137。</p>
+<p>余下 <b>21 项「待核」全部是工具层原生契约</b>（被工具模块 DLL 导入、本产品要换成 C# 工具才用得上）：
+配置文件读取、模块映射、数据上报、加密狗系列、空闲端口、模块运行时信息（Set 被 176 个模块导入）、
+创建原因（188 个）、所属流程运行策略与参数、触发命令执行与按 id 执行等。
+它们不按名字判等价——必须等对应工具迁移时按其真实用法逐项对到托管 API，归 B6。</p>
+<div class="note">
+<p><b>剩余 6 项「缺」</b>：循环容器 5 项（<code>AddLoop/UpdateLoop/DeleteLoop/BatchAddLoop/AddLoopEx</code>）是真缺口，
+另 1 项 <code>SetNotifyEventCallback</code> 属工具层事件订阅。循环的证据已取到：
+<code>VM_M_AddLoop(procedureId, loopId)</code> 交给循环管理器 <code>FUN_180110070</code>（<code>03401_18013dbd0</code>），
+是流程内的独立容器 id 空间，<b>不是模块 DLL</b>——安装目录只有 <code>IMVSGroup</code> 模块目录、没有 <code>IMVSLoop</code>；
+组自带的 <code>EnableLoop</code>（<code>IMVSGroup.cs:29</code>）是「组内循环」开关，与这个容器不是同一件事。
+执行语义见下节；按现行范围仍不做占位实现。</p>
+</div>
+
+<h2>循环容器执行语义取证（2026-12-06）</h2>
+<p>类身份先定：<code>ModuleFrame.dll</code> 的 <code>CLoopNode</code> vtable 在 <code>.rdata 0x228d08</code>，
+RTTI COL <code>0x24e2e8</code> → <code>.?AVCLoopNode@@</code>；表内两个虚函数
+<code>0x1800ac090</code>（析构）与 <code>0x1800ac1c0</code>（<code>CLoopNode::DoWork</code>，执行入口）。
+基类 <code>CLoopTopology</code> vtable 在 <code>0x228d20</code>（COL <code>0x24e368</code>）。</p>
+<table>
+<tr><th>语义</th><th>原厂落点</th><th>读出的规则</th></tr>
+<tr><td>执行入口</td><td><code>01967_1800ac1c0</code> <code>CLoopNode::DoWork</code></td><td>容器级虚函数槽 1，由流程执行器调用</td></tr>
+<tr><td>范围来源</td><td><code>01973_1800adb50</code> <code>CLoopNode::GetLoopRangeFromSubRecord</code></td><td>从子记录参数容器 <code>+0xf8</code> 取 <code>"StartIndex"</code>→<code>+0x160</code>、<code>"EndIndex"</code>→<code>+0x164</code>；取值失败记日志并按 0 处理</td></tr>
+<tr><td>区间口径</td><td><code>01967:199-201,438-439</code></td><td>index 从 <code>+0x160</code> 起，<b>while index &lt; +0x164</b>（右开区间）；<code>start ≥ stop</code> 时零次迭代，只把内层模块状态复位为 0（<code>01967:858-925</code>）</td></tr>
+<tr><td>轮次间隔</td><td><code>01967:435-437</code></td><td><code>+0x168</code> 毫秒，&gt;0 时每轮 <code>Sleep</code></td></tr>
+<tr><td>轮次计数</td><td><code>01967:421</code></td><td><code>+0x16c</code> 每轮 +1（日志 <code>currentIndex</code>）</td></tr>
+<tr><td>运行时参数</td><td><code>01967:226,277,328</code></td><td>每轮把 <code>StartIndex</code>／<code>EndIndex</code>／<code>LoopIndex</code> 写回自身参数容器，供内层模块绑定</td></tr>
+<tr><td>中断判据</td><td><code>01975_1800adef0</code> <code>CLoopNode::IsBreakLoop</code></td><td><code>+0x1b8</code> 中断开关；<code>+0x1b0</code> 比较类型 1 整数 / 2 浮点 / 3 字符串；<code>+0x1b4</code> 运算符 1 <code>&lt;</code> 2 <code>&gt;</code> 3 <code>==</code> 4 <code>!=</code> 5 <code>&lt;=</code> 6 <code>&gt;=</code></td></tr>
+<tr><td>内层执行</td><td><code>01967:425-431</code></td><td>每轮构造内层执行器（<code>02857_1800ffe30</code>）并调其虚函数槽 1；内层头模块列表在 <code>+0x190</code>、尾模块在 <code>+0x1a0</code></td></tr>
+<tr><td>内层标志</td><td><code>01967:394-419</code></td><td><code>+0x58</code> bit2（分支忽略）与 bit1（异常忽略）下发给内层头模块；头模块全被忽略时整轮跳过（日志 <code>all inner heads are branch ignored</code>）</td></tr>
+<tr><td>禁用</td><td><code>01967:104-110</code></td><td><code>+0x82 == 0</code> → 直接返回 4 并置 <code>+0x84 = 4</code>，不执行内层</td></tr>
+<tr><td>结束态</td><td><code>01967:946-951</code></td><td><code>+0x84</code> 置 0/1/2（由 <code>+0x58</code> 的 bit0/bit1/bit2 推导），随后记 <code>finished</code></td></tr>
+</table>
+<p><b>结论</b>：创建（<code>03041_180110070</code>）、保存（<code>01120_18004e300</code> 的 <code>%d-Loop-%d.mdata</code>）、
+执行（本轮 <code>01967</code> + <code>01973</code> + <code>01975</code>）三段证据已齐，
+但托管层 <code>VM.Core</code>／<code>VM.PlatformSDKCS</code> 对该容器零调用、驱动方是原生 UI，
+且 <code>AGENTS.md</code> 现行范围明确「循环语义修改暂停」，故台账维持<b>已挂起</b>，不做占位实现。</p>
+<div class="note">
+<p><b>IO 契约已确认（2026-12-06）：没有发现循环自己的端口层，对外连线完全由四张节点 id 清单表达</b>。
+结构由 <code>02998_180106f70</code> 的明细打印逐字段给出：
+<code>Loop detail: parent id=/start=/stop=/interval=</code>，随后是
+<code>inner head, number=</code>（计数 <code>[4]</code>，列表自 <code>[5]</code>）、
+<code>inner tail, number=</code>（计数 <code>[0x115]</code>，列表自 <code>[0x116]</code>）、
+<code>outer head, number=</code>（计数 <code>[0x226]</code>，列表自 <code>[0x227]</code>）、
+<code>outer tail, number=</code>（计数 <code>[0x337]</code>，列表自 <code>[0x338]</code>）。
+运行期印证：<code>01967:394-419</code> 把分支/异常忽略标志下发到<b>内层头模块</b>，
+<code>01967:592</code> 打 <code>inner tail module[%d]---&gt;successor[%d]</code>，
+即外部后继接的是<b>内层尾模块</b>；<code>03081_180117ad0:324/640</code> 在拓扑变化时清理
+<code>verbose outer head/tail node</code>。所以迁移循环容器时不必造端口层，按「首/尾模块 + 四张清单」接入。</p>
+</div>
+
+<h2>参数入口核对：原厂工具侧与编辑侧是两条不同 API（B8，2026-12-06）</h2>
+<table>
+<tr><th>层</th><th>原厂实现</th><th>本方对应</th></tr>
+<tr><td>工具/模块实现侧</td><td><code>CModuleParamBase</code>（<code>VM.PlatformSDKCS.decompiled.cs:19674</code>）：
+<code>GetParamValue</code>／<code>SetParamValue</code>／<code>GetBinaryData</code>／<code>SetBinaryData</code>
+全部转 <code>ServerSDKAPI.IMVS_*</code></td><td><code>CModuleParamBase.cs:43/52</code> 同样是 @原厂形态，但本方工具一次都没用它</td></tr>
+<tr><td>界面/编辑侧</td><td><code>VmModule.Params</code>（<code>VM.Core.decompiled.cs:10094</code>）→ <code>ModuleParam</code> 索引器
+（<code>:19624</code>），写路径带撤销登记并回调 <code>OnModuleParamChanged</code></td>
+<td><code>SevModule.Params</code>（<code>SevModule.cs:320</code>）→ <code>Core/ModuleParam.cs</code> 为原样迁移，一致</td></tr>
+<tr><td>本方自造项</td><td>无对应物</td><td><code>SevModule.TryGetParam/SetParamValue/SetRuntimeParamValue/SetBinaryParamValue/RemoveParam</code>
+（<code>SevModule.cs:4032/4047/4065/4071/4077</code>）直接读写 <code>ParamValues</code>，被工具层 60+ 处调用</td></tr>
+</table>
+<p><b>收敛方向</b>：工具侧对齐 <code>CModuleParamBase</code>（SDK seam），编辑侧对齐 <code>ModuleParam</code>，
+删掉自造的一组 protected 访问器。但改工具调用点之前必须先定两件事，否则会把缺陷放大：</p>
+<ol>
+<li><b>服务端写参是否触发模块业务处理</b>：<b>已确认会</b>。1016（<code>SM_SetParamValue</code>，格式串
+<code>%d-%u-Set*%s*%s</code>，命令表第 14 行）→ <code>02163_1806206c0</code> 解析 →
+<code>01862_1805db1c0</code> 查模块（查不到返回 <code>0xE0000302</code>）→
+<code>01884_1805dfd70</code> → <code>01877_1805de710:85-125</code> 取模块侧写入处理器
+（函数指针在 <code>+0x7d518</code>，未装载时用 <code>+0x7d510</code> 的 <code>GetProcAddress</code> 回退），
+再以 <code>(*pcVar7)(name, value, …)</code> 调用。即写参不是纯落库，由模块自己解释参数名；
+本方 <code>SevCorePlatformBackend.SetParamValue</code>（<code>:1853</code>）的 <code>NotifyParamChanged</code> 与之同向。</li>
+<li><b>写参是否置方案脏标志</b>：<b>已取证，结论是不会</b>。原厂脏标志是服务端字段 <code>engine+0x7fc20</code>，
+唯一写入口 <code>FUN_18062f870</code>（<code>02235_18062f870</code>，一句直接赋值），全库调用点只有 4 处：
+<code>1080</code> 客户端命令（<code>02119_180602df0</code> 的 <code>case 0x438</code> → <code>FUN_18062f870(handle, flag==1)</code>）、
+<code>01650_1805ac3c0:751</code> 置 1、<code>01714_1805b7770:720</code> 与 <code>01716_1805b9480:811</code> 置 0；
+读取只有一条链：<code>IMVS_GetSolModifyInfo</code> → <code>SolutionManager.IsSolModifyInfo</code>
+（<code>VM.PlatformSDKCS.decompiled.cs:29672</code>）→ <code>IVmSolution.IsSolutionModified</code>
+（<code>VM.Core.decompiled.cs:4532/6514</code>）。<b>1016 参数写入链的四个处理函数（<code>02163_1806206c0</code>／<code>01862_1805db1c0</code>／
+<code>01884_1805dfd70</code>／<code>01877_1805de710</code>）都不引用该 setter、也不直接写 <code>0x7fc20</code></b>，
+说明「写参数」与「置脏」在原厂是两件事，脏标记由编辑动作或显式 1080 决定。</li>
+</ol>
+<p><b>对本方的结论</b>：本方 <code>SevSolution.IsModified</code>（<code>SevSolution.cs:388</code>）语义与之一致——
+编辑类写入（<code>SetParamValue</code> 等）置脏、运行态写入（<code>SetRuntimeParamValue</code>）不置脏，
+所以「跑一次就提示保存」不会发生，无需为此改行为。结构差异是置位点分散在 23 处
+（<code>SevCorePlatformBackend</code> 与 <code>SevModule</code>），原厂只有 1 个 setter；
+运行时验证前不动这 23 处，避免把「编辑置脏」与「运行不置脏」的边界改错。</p>
+<div class="note">
+<p><b>未做</b>：本轮只核对形态与风险，不改代码。自造访问器仍保留，避免在证据缺口上做行为变更。</p>
+<p><b>B8 ③ 清点结果（具体遗留）</b>：整方案保存/读取已走原厂包格式（<code>SevSolutionFileStore.WriteFile:305</code> /
+<code>ReadFile:710</code> → <code>SevSolutionPackageCodec</code>），但子集导出/导入
+（<code>SaveSubsetToBytes:647</code> 写 <code>solution.json</code> 单条目、<code>DeserializeFromBytes:661</code> 读同一旧条目）
+仍是自有容器，与整方案不是同一物理格式；该路径被 <code>TryExportModulesToBytes</code> /
+<code>TryImportModuleDataEx</code>（模块导出与复制粘贴）使用。
+替换前必须先确认 <code>ParamBindings</code>（全局变量绑定）在包格式里的承载位置——现注释明确要求子集带参数绑定，
+直接换成包写入会把绑定丢掉。本轮只把类注释改成实际格式并标注遗留，未改行为。</p>
+</div>
+
+<h2>全局变量绑定持久化：原厂存帧尾全局段，本方保存会丢（2026-12-06 复核）</h2>
+<p>取证链（写入侧）：<code>IMVS_SetModuleParamBinding</code>（<code>05460_18064eb80</code>）→ 命令 <code>0x45c</code>（1116，
+<code>05976_1806ab0b0</code> 组包 <code>"%d-%u-%s"</code>，第三段是 <code>AssembBindModuleVarProtocol</code> 组出的绑定串）→
+服务端 <code>02119</code> 的 <code>case 0x45c</code> → <code>02202_18062b200</code> 解析模块 ID →
+<code>01966_1805edd00</code> → <code>01877_1805de710</code>，与 1016 单参数写入同一个模块侧写入处理器。
+绑定串本身是 JsonCpp 组出来的（<code>05886_180685550</code>：<code>"bindingList"</code> / <code>"body"</code> /
+<code>"dstVar"</code> / <code>"paramName"</code> / <code>"constantValue"</code> / <code>"variableValue"</code> /
+<code>"index"</code> / <code>"variable"</code> / <code>"varName"</code> / <code>"dstModuleId"</code> /
+<code>"dstVarName"</code> 等键名已逐条从 <code>.rdata</code> 读出）。</p>
+<p><b>落盘位置（已核实）</b>：绑定不是参数槽，也不在模块块的键值段里，而是最后一个模块块之后的
+<b>帧尾全局段</b>（同一段还有 <code>ModuleParamBinding</code>、<code>RunningPolicy</code>、<code>procedure-{id}-data</code>，
+见下一节实测表）。
+<code>CControlDelegate::SaveGlobalVarBindingToMem</code>（<code>01167_1800604f0:313</code>）用
+<code>FUN_180006300(&amp;local_80,"GlobalVarBinding",0x10)</code> 造键名，值取自
+<code>CGlobalVarBindingMgr::WriteBindingInfoToMem</code>（<code>01851_18009c8c0</code>）产出的内存块，
+写进模块对象的 <code>std::map&lt;string,(数据,长度)&gt;</code>（<code>01167:340-420</code> 的 lower_bound +
+<code>*(int*)(node+10)=size</code>）。读回走 <code>CControlDelegate::LoadGlobalVarBindingFromMem</code>
+（<code>01168_180060cb0</code>）→ <code>CGlobalVarBindingMgr::ReadBindingInfoFromMem</code>（<code>01852_18009cfa0</code>）。
+样本 <code>probe-A.sol</code> 里这两个键确有（<code>GlobalVarBinding</code>@171926、<code>ModuleParamBinding</code>@172450），
+值为空（长度字段 0）。</p>
+<p><b>模块块结构（本轮实测两个模块，已可写出证据行）</b>：块名之后是 520 字节块头，块头末 8 字节是两个大端 DWORD
+（<code>CControlDelegate::WriteModuleData</code>，<code>01130_18004f320:169-171</code>：先 <code>htonl(1&lt;flag)</code>
+再 <code>htonl(参数个数)</code>）：前一个 = 参数区字节数 + 键值段字节数 + 4（两样本精确吻合），后一个 = 参数槽个数。
+参数槽每格 1284（名字 260 + 值 1024，<code>fwrite(name,1,0x104)</code> + <code>fwrite(value,1,0x400)</code>，<code>:252-253</code>）。
+槽位之后是键值段：<code>u32(1)</code> + <code>u32 块数</code> + 每块「名字 260 + 大端长度 + 载荷」（<code>:430-470</code>）。</p>
+<table>
+<tr><th>模块块</th><th>块头计数</th><th>参数区</th><th>键值段</th></tr>
+<tr><td>ImageSourceModule（name@8）</td><td>23 槽；头部 DWORD 30870 = 23×1284 + 1334 + 4</td><td>528 … 30059</td><td>30060 起：<code>00 00 00 01 | 00 00 00 05</code>，5 块（DrawImageSize / RoiType / ExternRoiType / DynamicInData / DynamicOutData）止于 31394</td></tr>
+<tr><td>IMVSBlobFindModu（name@31394）</td><td>108 槽；头部 DWORD 140016 = 108×1284 + 1340 + 4</td><td>31914 … 170585</td><td>170586 起：<code>00 00 00 01 | 00 00 00 05</code>，5 块止于 171926</td></tr>
+</table>
+<p><b>仍未确认</b>：171926 之后（含 <code>GlobalVarBinding</code>／<code>ModuleParamBinding</code>／<code>RunningPolicy</code>）
+是另一个段，块头形态与值编码都还没解出——这三个键的「名字 260 + 长度 4 + 载荷」只能解释前两个，
+三级间隔 524/518/532 与长度字段 0 对不上，属未确认区。绑定块内部结构（<code>WriteBindingInfoToMem</code>：
+头 <code>u32 所需字节数</code> + <code>u32 模块数</code>，每模块 <code>u32 模块Id</code> + <code>u32 绑定数</code>，
+每绑定 404 字节 = 名字 128 + 4 + 4 + 268 字节描述）只到这一层，268 字节描述的对象字段布局未解。</p>
+<div class="note">
+<p><b>本轮修掉的两处</b>：① 解析侧原来按 1284 步长硬扫到块尾，把键值段整段当参数读进模型；
+保存时再把这些「参数值」（二进制载荷）按 UTF-8 文本回写，等于把原厂的自定义数据（含绑定）改坏。
+现在解析按块头计数只读 N 个槽，追加参数时同步更新块头两个 DWORD（<code>SevSolutionPackageCodec.ApplyModuleFrame</code>／
+<code>PatchModuleFrame</code>），原厂键值段不再被误读或改写。② 绑定表有了物理载体，保存重开不再丢绑定：
+<code>SolutionFile/ModuleBindings</code> 条目（首行 <code>SunEyeVision.Bindings.1</code>，
+其后每行 <code>全局变量标志\t模块ID\t参数名\t绑定值 base64</code>），写入/解析在
+<code>SevSolutionPackageCodec.BuildBindingsData</code>／<code>ParseBindingsData</code>。</p>
+<p><b>该载体是过渡形态</b>：原厂的绑定不在这类条目里，而是模块块的键值段；
+本条目的存在只是先把用户数据保住，等「268 字节描述」布局取证完，再改写到键 <code>GlobalVarBinding</code>／
+<code>ModuleParamBinding</code> 下并删除该条目（格式标记已带版本号，便于一次性迁移）。
+原厂文件本身没有这个条目，读出为空表，不影响打开原厂方案。</p>
+<p><b>运行期未验证</b>：绑定→保存→重开这条链本轮只做了构建验证（<code>SunEyeVision.Core</code> 与宿主 Release 0 错误），
+没有跑真实界面往返。按当前安排，运行期验证统一后置。</p>
+</div>
+
+
+<h2>界面参数条目是二进制块，原厂方案此前根本读不开（2026-12-06）</h2>
+<p>实测 <code>probe-A.sol</code> 的四个 <code>UiParamData</code> 条目：<code>66 55 33 22</code>（<code>"fU3\""</code>）
++ <code>u32 标志(1)</code> + <code>u32 条目数</code> + 条目 × N，每条目
+<code>u32 键长 | 键(UTF-8) | u32 值长 | 值(原始字节)</code>。以 <code>_0+0+ImageSourceModule</code>（156 字节）验算：
+12 + 28(GUID 16) + 16(IsReady 1) + 32(Position 两个 double) + 34(SourceIndexBlob分镜1) + 34(TargetIndexBlob分镜1) = 156，闭合。
+<code>ext-test.sev</code> 同形态（含 <code>DESIGNERBUFFER</code> 里 1760 字节 XAML）。</p>
+<p>本方原来只认「键 + <code>....</code> + base64 值」的旧文本形态，读到 4.4 的二进制条目会抛
+「界面参数条目格式无法解析」，而 <code>SevSolutionFileStore.ReadFile</code> 又吞掉异常返回 null ——
+表现就是「原厂方案打不开，且没有原因」。现在按首 4 字节分流：命中 <code>fU3"</code> 走二进制解析（值转 base64 存模型，
+与 <code>SevSolutionFileStore.cs:758</code> 同一口径），否则走旧文本解析；写盘统一按二进制块输出，
+值按 base64 还原成原始字节，非 base64 直接抛 <code>InvalidDataException</code>。</p>
+<p><b>覆盖判据修正</b>：模板覆盖检查原来把流程节点也算成「必须有 <code>.mdata</code> 块」，
+而原厂不为流程写块（流程数据在帧尾 <code>"procedure-{id}-data"</code>，<code>probe-A.sol</code> 实测）。
+结果任何原厂方案保存时都判定「模板不覆盖」→ 整体重建 → 模块键值段（含全局变量绑定）与未建模尾部整段丢掉。
+现在流程节点不参与覆盖要求，原厂 4.4 方案走原地补丁。</p>
+<div class="note">
+<p><b>验证（临时控制台，只跑编解码，不启动产品）</b>：<code>probe-A.sol</code> 读入后保存，除
+<code>VmServer.xml</code> 外全部条目逐字节一致——<code>MoudleFrame</code> 174540 字节完全相同（键值段零改动），
+四个 <code>UiParamData</code> 条目二进制往返一致；模块参数 23 / 108 个，无二进制段混入。
+<code>ext-test.sev</code>（头部 <code>00000005/00000007</code> 的老格式，帧内仅一个块、CircleFind 参数没有块头）
+仍走整体重建，这是改动前就有的行为，本次未动。</p>
+<p><b>已知限制（未修）</b>：模板不覆盖时现在按块重建（见下一节），但新增<b>流程</b>仍不会生成帧尾的
+<code>procedure-{id}-data</code> 段——该段内部布局尚未取证，只能原样保留旧段。</p>
+</div>
+
+<h2>帧是「模块块 + 全局尾部段」，重建只重写参数槽（2026-12-06）</h2>
+<p>按块头的内容字节数把 <code>probe-A.sol</code> 的 <code>MoudleFrame</code> 完整走了一遍：
+块尾 = 参数区起点 + 内容字节数 - 4（<code>CControlDelegate::WriteModuleData</code>，<code>01130_18004f320:169-171</code>）。</p>
+<table>
+<tr><th>区域</th><th>起点</th><th>内容</th></tr>
+<tr><td><code>0-ImageSourceModule.mdata</code></td><td>8</td><td>520 字节块头（末 8 字节 = 内容 30870 / 槽数 23）+ 23 槽 + 键值段</td></tr>
+<tr><td><code>1-IMVSBlobFindModu.mdata</code></td><td>31394</td><td>块头（内容 140016 / 槽数 108）+ 108 槽 + 键值段（至 171926）</td></tr>
+<tr><td>帧尾全局段</td><td>171926</td><td><code>GlobalVarBinding</code>、<code>ModuleParamBinding</code>（172450）、<code>RunningPolicy</code>（172968）、<code>procedure-10000-data</code>（173500），至帧尾 174540</td></tr>
+</table>
+<p>据此更正上一节的判断：<code>GlobalVarBinding</code> 等键<b>不在任何模块块的键值段里</b>，
+而是块之后的<b>全局尾部段</b>；块 1 的键值段只有 <code>DrawImageSize</code> 之类的模块自定义数据（170586 起 1340 字节）。</p>
+<p><b>重建规则（本轮修改）</b>：</p>
+<ul>
+<li>模板块集合与模型模块集合<b>完全相等</b>才走原地补丁（只改槽位值，长度不变）。</li>
+<li>多一个块（删除过模块）或少一个块（新增过模块）都走按块重建：存活模块沿用模板块头与键值段，只按模型重写参数槽并同步块头两个 DWORD；新增模块按同一 520 字节布局追加；<b>最后一个块之后的全局尾部段原样搬过去</b>。</li>
+<li>模板里一个模块块都找不到（老的单块/宽名格式）才全新生成。</li>
+</ul>
+<h3>无参数计数的宽名块：靠网格判定参数区终点</h3>
+<p>V4.4 的块头带参数个数（<code>+516</code>），更早的宽名块（UTF-16 块名、块头 264 字节）没有这个字段。
+按 1284 步长一路扫到块尾会把<b>键值段</b>读成参数：<code>ext-test.sev</code> 的 ImageSource 块实际只有 22 个参数，
+<code>272 + 22×1284 = 28520</code> 正好是键值段头 <code>00 00 00 01 | 00 00 00 06</code>（6 个图片名/XML 载荷）；
+再往后读出来的全是 <code>ueType="string"…</code> 这类 XML 片段。现在改为「网格上第一个不像参数名的位置即参数区终点」，
+把这一段留给键值段原样保留。</p>
+<p>另外，块名落点并不保证 2 字节对齐（前一块键值段字节数可能是奇数）：<code>ext-test.sev</code> 第二个块
+<code>1-IMVSCircleFindModu.mdata</code> 在 32704。此前把整段按 UTF-16 解码再跑正则，会从这个偶数起点整体错位、
+只认出第一个块，保存时第二个块被当作不存在而丢弃（约 45KB）。现改为在字节流里定位 <code>".mdata"</code>
+的 UTF-16 编码再向前回溯块名，任意奇偶落点都能认出。</p>
+<h3>不透明槽原样保留</h3>
+<p>有些参数值不是「UTF-8 文本 + 终止符 + 全零」：可能带嵌入 NUL、或占满 1024 字节无终止符（工具二进制参数）。
+按文本读回会截断，再按文本回写就把剩余字节清零（<code>ext-test.sev</code> 实测一次保存被抹掉 1521 字节）。
+现在这类槽判定为「不透明」，补丁与重建都原样拷贝原字节，不参与覆盖。</p>
+<h3>两段式块名的节点 ID：取第二段（2026-12-06 修）</h3>
+<p>原厂块名有三种格式（<code>01120_18004e300:26/34/42</code>）：
+<code>"%s"</code>（类型 6）、<code>"%d-%d-%s.mdata"</code>（类型 &lt; 5）、<code>"%d-%s.mdata"</code>（类型 ≥ 5）。
+两段式用于带父节点的节点（组/循环容器），<b>前一段是父节点/流程 ID，后一段才是节点自身 ID</b>——
+调用点 <code>01113_18004aff0:317-318</code> 传入的两个整数正是 <code>*(uint*)(node+0x28)</code>（procedureId）
+与 <code>*(uint*)(node+0x2c)</code>（loopId，字段落点见 <code>03040_18010fda0:55-63</code>）。</p>
+<p>此前解析统一取<b>第一段</b>当模块 ID，遇到 <code>10000-21000-IMVSGroup.mdata</code> 会取到流程 ID 10000：
+读参数时把组/循环容器的参数记到流程节点名下，结构变化重建时又因「10000 是流程 ID」被跳过，
+该块的键值段与参数整段丢失。现改为两段式取第二段、单段式取第一段。</p>
+<div class="note">
+<p><b>验证</b>：规则用临时控制台反射直调断言 7 例（<code>0-ImageSourceModule</code>→0、
+<code>1-IMVSBlobFindModu</code>→1、<code>10000-21000-IMVSGroup</code>→21000、
+<code>10000-3-IMVSLoopControl</code>→3 等）全过；15 个样本原样保存仍逐字节相同、逐参数一致。
+<b>证据级别</b>：循环容器（第二段=loopId）为已证实；组容器沿同一格式串与同一调用点，
+组对象 <code>+0x28/+0x2c</code> 含义未单独取证，属同格式推断。2026-12-06 拿到的原厂组样本
+<code>test.sol</code> 里组<b>没有参数块</b>（见下节），因此两段式命名只对循环容器实际生效。</p>
+</div>
+<h3>组子模块成员关系：原厂 GroupSonInfo（2026-12-06 取证并落地）</h3>
+<p>原厂样本 <code>C:\Users\Administrator\Desktop\test.sol</code>（VisionMaster 保存，5.6MB，
+<code>SaveInfo Name="VisionMaster.exe"</code>，流程 10000/10001，组 21000 含 8、9、21001，组 21001 含 10、11）给出完整结构：</p>
+<ul>
+<li><b>成员关系单独成段</b>：<code>Root/GroupSonInfo/Group[@Index]/Son[@Index]</code>，位置在
+<code>GlobalSriptInfo</code> 之后、<code>SaveImageGlobalParam</code> 之前。组可以嵌套（21000 的 Son 里含 21001）。</li>
+<li><b>流程 Inside 是扁平清单</b>：<code>ProcedureInsideModules</code> 列出流程内<b>全部</b>模块，容器的子模块紧跟容器之后
+按深度优先展开——流程 10001 实测顺序为 <code>2,3,21000,8,9,21001,10,11,4,5,12,13,14,15,16</code>。</li>
+<li><b>组本身没有参数块</b>：帧里 18 个块是 <code>0..16</code> 与 <code>13000</code>，没有 <code>21000/21001</code>；
+组的 <code>UiParamData</code>（<code>_21000+20+IMVSGroup</code>，1585 字节）只有 GUID / Position / IsReady /
+<code>[ParamRoot]</code> 等界面元数据，不含组参数。</li>
+<li><b>ModuleBase 按 ID 升序</b>：实测 <code>0..16,13000,21000,21001</code>。</li>
+</ul>
+<p><b>本方实现</b>：<code>BuildGroupSonInfo</code>（写成员关系段）、<code>BuildProcedures</code> 的
+<code>AddInside</code>（DFS 扁平 Inside）、<code>ParseXml</code> 的 <code>GroupSonInfo</code> 解析 +
+<code>DetachChild</code>（先脱离原容器再挂进组）、<code>BuildModules</code> 按 ID 排序。
+上一轮那条「成员关系未落盘」的 Info 提示与临时说明已删除。</p>
+<div class="note">
+<p><b>验证（临时控制台，只跑编解码）</b>：<code>test.sol</code> 读→写→读，
+组 21000 = <code>[8,9,21001]</code>、组 21001 = <code>[10,11]</code> 全部保持；
+<code>GroupSonInfo</code> 与 <code>ProcedureInsideModules</code> 两段规范化文本与原厂<b>完全一致</b>；
+<code>ModuleBase</code> 顺序变为升序（与原厂相同），仅少 <code>13000</code>——全局变量模块不在本方模型里，
+装载时由 <code>EnsureGlobalVariableModule</code> 补齐。结论 PASS。</p>
+<p><b>桌面实测（2026-12-06，agent-desktop 驱动 Release 程序）</b>：含组方案能打开，画布出现「组合模块1」；
+保存后文件里组 21000 仍含子模块 2，12 张图片附件全在，`ProcedureInsideModules` 为
+<code>21000,2</code>、`GroupSonInfo` 为 <code>Group 21000 → Son 2</code>；再次打开→再保存结果不变（幂等）。</p>
+<p><b>本轮修掉的运行期根因</b>：投影工厂 <code>SevModuleSet.CreatModuleByInfo(IMVS_MODULE_INFO)</code>
+没有类型 20 分支，缺 <code>IMVSGroupCs.dll</code> 时按普通模块回退（<code>SevModule</code>），
+组的 <code>Modules</code> 永远不会去要子节点——实测保存时组为空、子模块与附件整段丢失。
+现按 <code>SevSolution.AddModuleByInfo</code> 同一口径补类型 20 分支（直接 <code>new IMVSGroup(info)</code>），
+保存时 <code>Capture</code> 访问组集合即触发 <code>LoadModules(20)</code>，从引擎表取回子模块
+（日志 06:03:51：LoadModules → <code>Add module:图像源1</code> → Capture）。
+组在画布上的「展开/进入组视图」交互仍属组迁移范围，本轮未做，不影响数据完整性。</p>
+<p><b>声明包</b>：原厂组模块目录的 <code>IMVSGroup.xml</code> / <code>IMVSGroupAlgorithm.xml</code> /
+<code>IMVSGroupAlgorithmTab.xml</code> / <code>IMVSGroupCs.xml</code> / <code>IMVSGroupDisplay.xml</code> /
+<code>IMVSGroupImageEnable.png</code> / <code>ToolItemInfo.xml</code>（<code>displayType=GROUP</code>）
+已按原厂数据契约放入 <code>modules/Logic/IMVSGroup/</code>，随宿主部署到
+<code>Module(sp)/x64/Logic/IMVSGroup/</code>（不含原厂 DLL）。部署后「端口/参数默认值声明不存在」
+不再出现；但 AlgorithmTab 里的 <code>GroupInputParam</code> / <code>GroupOutputParam</code> /
+<code>GroupRunParam</code> / <code>GroupDisplayParam</code> / <code>GroupCommunicationParam</code>
+五种节点类型本方 XmlParser 未登记（日志「声明节点类型未登记，已跳过」），组参数页仍为空。
+2026-12-06 用户确认「原厂怎么做就怎么做」，该层按原厂迁移，取证与设计见下节。</p>
+<p><b>桌面实测顺带修掉两处</b>：① 全局变量模块（13000）与流程同挂方案根集合，旧 <code>Save</code> 把它当流程写盘，
+产出 <code>&lt;Procedure Index="13000" /&gt;</code> 与对应 <code>Inside</code>——现只捕获 <code>SevProcedure</code>；
+② 引导窗口版本号绑 <code>Lang_version</code>（资源里是原厂 <code>V4.4.0</code>），改为
+<code>AppVersionInfo.DisplayVersion</code>（rule-022）。</p>
+</div>
+
+<h3>组/流程参数页：五类节点与依赖闭包（2026-12-06 取证，按原厂迁移）</h3>
+<p>组模块与流程模块的 <code>AlgorithmTab.xml</code> 使用<b>同一套</b>五个节点：本方模块包里
+<code>modules/Logic/IMVSGroup/IMVSGroupAlgorithmTab.xml</code> 与
+<code>modules/Global/ProcedureModule/ProcedureModuleAlgorithmTab.xml</code> 逐项同构
+（页签 Input / Output / Run / Display / Communication，节点名与 <code>ChangedCommandSetter</code> 一致），
+即原厂这套节点由组与流程共用，迁移一次同时点亮两处参数页。</p>
+
+<p><b>证据（原件文件:行号）</b></p>
+<table>
+<tr><th>项</th><th>原厂实现</th><th>证据</th></tr>
+<tr><td>输入参数节点</td><td><code>GroupInputParam : GroupParam</code>；<code>DefaultStartName="in"</code>、<code>CurrentParamName="DynamicInputParam"</code>、<code>TargetVmIOs=Owner.Inputs</code></td><td>decompiled/ModuleControls/DynamicObjectConfigControl/Apps.XmlParser.ParamTab/GroupInputParam.cs:6-15</td></tr>
+<tr><td>输出参数节点</td><td><code>GroupOutputParam : GroupParam</code>；<b><code>DisplayType</code> 覆盖为 <code>"GroupInputParam"</code></b>（复用输入模板）；<code>CurrentParamName="DynamicOutputParam"</code>；<code>IOModes</code> 由 <code>GetGroupIOReportMode</code> 回读</td><td>同上 GroupOutputParam.cs:18,22-70</td></tr>
+<tr><td>Weak 变体</td><td><code>GroupInputParamWeak</code> / <code>GroupOutputParamWeak</code> 只改 <code>InputOutputTypes</code>（全部 Leaf 类型 + IMAGE），<code>DisplayType</code> 仍指 <code>GroupInputParam</code></td><td>GroupInputParamWeak.cs:9-25、GroupOutputParamWeak.cs:7-24</td></tr>
+<tr><td>基类</td><td><code>GroupParam : CommonParam, IChildren, IUpdateGroupItems</code>；<code>ItemsA</code> 由 <code>TargetVmIOs</code> 的 <code>DynamicVmIO</code> 生成 <code>VmIODecorate</code>；上限 1024；<code>AddCommand</code> 支持「多选」走 <code>IOPickData</code>+<code>Picker</code>、单选走 <code>LeafIOTypeEnum</code>/<code>CombinationIOTypeEnum</code>；名字 <code>FixName</code> 截 32 字符、<code>GetUniqueName</code> 冲突加序号；添加后调 <code>SetIoParams</code></td><td>DynamicObjectConfigControl/GroupParam.cs:23,47-53,112-118,187-350,352-396,415-425</td></tr>
+<tr><td>基类基类</td><td><code>CommonParam : NameValueItem</code>，<code>InniterBusiness</code> 遍历 <code>CommonItems.OfType&lt;IButtonSelecter&gt;</code> 初始化选择器</td><td>DynamicObjectConfigControl/CommonParam.cs:6-25</td></tr>
+<tr><td>IO 行装饰</td><td><code>VmIODecorate : NotifyPropertyChangedBase, IDecorate, IButtonSelecter</code>；<code>Name</code> 改名走 <code>CommonNameCheck</code>、删除走 <code>DeleteCommand</code>（<code>RemoveSelf</code> + 列表移除 + <code>SetIoParams</code>）、<code>IsShowAccumulatedOutput</code> 仅组输出为真</td><td>DynamicObjectConfigControl/VmIODecorate.cs:21,204,251-360</td></tr>
+<tr><td>多选窗口数据</td><td><code>PickDataBase</code>：<code>EnumEntrysA</code> + <code>GetCheckedLeafNode</code>（叶子全选才算，<code>IsFullConfig</code> 递归）+ <code>IsNeedIncludeModuleName</code>；<code>IOPickData.Init</code> 输入取 <code>GetFrontVmIOTree</code>、输出取 <code>GetInsideVmIOTree</code>，类型白名单 7 种</td><td>DynamicObjectConfigControl.UI.Data/PickDataBase.cs:8-95、IOPickData.cs:6-28</td></tr>
+<tr><td>多选窗口</td><td><code>Picker</code>：确认时取 <code>CheckedLeafNodeList</code> + <code>IsNeedIncludeModuleName</code>；未确认关闭且已勾选时弹「是否放弃已勾选信息直接退出？」</td><td>DynamicObjectConfigControl/Picker.xaml.cs:16,20-46</td></tr>
+<tr><td>输入/输出页控件</td><td><code>DynamicIOConfigControl</code>：表头 参数名/类型/订阅关系/累积输出；行模板 <code>InputVar</code>（名称可改、类型只读、<code>FilterSelecter</code>、删除按钮、<code>IsEditState=false</code> 隐藏删除）；底部 <code>ComboBox(InputOutputTypes)</code> + 加号按钮绑定 <code>AddCommand</code>，非编辑态隐藏</td><td>DynamicObjectConfigControl/DynamicIOConfigControl.xaml（149 行）</td></tr>
+<tr><td>模板键</td><td><code>GroupInputParam</code> → <code>DynamicIOConfigControl</code>；<code>GroupDisplayParam</code> → <code>DynamicDisplayObjectConfigControl</code>；<code>GroupRunParam</code> → <code>DynamicRunParamConfigControl</code>；<code>DynamicNameValueItemOfGroup</code> → 内嵌 <code>ParamUserControl</code>（<code>ExternDisplayType=IGroupRunParam.DisplayForGroupType</code>），<code>IsRelationEnable=false</code> 时置灰并画红删除线、提示 <code>Incorrelation</code></td><td>DynamicObjectConfigControl/datatemplate/paramusercontroldatatemplate.xaml:194-236</td></tr>
+</table>
+
+<p><b>本方归口（由解析机制反推，不是自选）</b>：<code>BaseNode.LoadNodeListE</code> 把无点的 XML 名拼成
+<code>defaultNameSpace + "." + 首字母大写名</code>（BaseNode.cs:457-475），<code>defaultNameSpace</code> 取调用方命名空间，
+即 <code>AlgorithmTabRoot</code>（<code>SunEyeVision.XmlParser.ParamTab</code>）。因此
+<b>五个节点类必须位于 <code>SunEyeVision.XmlParser.ParamTab</code> 命名空间</b>，且程序集须在
+<code>myLibs/Librarys.Config</code> 类型表内（现有清单已含 <code>SunEyeVision.XmlParser.dll</code> 与
+<code>SunEyeVision.XmlUi.dll</code>，见 <code>artifacts/Release/SunEyeVision/myLibs/Librarys.Config</code>）。
+因其被节点类继承/直接 new，<code>GroupParam</code>/<code>CommonParam</code>/<code>VmIODecorate</code>/
+<code>PickDataBase</code>/<code>IOPickData</code>/<code>Picker</code> 也放 <code>SunEyeVision.XmlParser</code>
+（<code>XmlUi → XmlParser</code> 单向引用，反向放 XmlUi 会成环）；WPF 控件
+<code>DynamicIOConfigControl</code> 等与模板键放 <code>SunEyeVision.XmlUi</code>，与原厂「控件在界面程序集」一致。
+原厂独立程序集 <code>DynamicObjectConfigControl</code> 本方不新设，物理归口不同、命名空间与原厂一致。</p>
+
+<p><b>已具备、不重复造</b>：<code>NameValueItem</code>（含 <code>DisplayType</code> 虚属性，
+XmlParser/Apps.XmlParser.ParamTab/NameValueItem.cs:315）、<code>ButtonSelecter</code>、<code>Holder</code>、
+<code>EnumEntry</code>、<code>GetFrontSevIOTree</code>/<code>GetInsideSevIOTree</code>（SevModuleExtern.cs）、
+<code>DynamicIOContainer&lt;T&gt;</code>（Add/Remove/命名/上限 32 的现成实现）、
+<code>AlgorithmTabRoot.UpdatDynamicIO</code>（按 <code>CurrentParamName</code> 清 <code>ItemsA</code> 缓存，
+AlgorithmTabRoot.cs:1094-1106）、<code>SevIOCollection.GetAllLeafIO</code>、
+<code>IMVSGroup.ISevGroup.SetIoParams</code>（<code>SetGroupIO</code>，IMVSGroup.cs:199-220）、
+<code>SevModule.Done_IOData</code>（动态 IO 变更后的刷新与 <code>SetIoParams</code>，SevModule.cs:6010-6025）、
+<code>SevModuleExtern.GetParamRoot</code>（AlgorithmTabRoot 装配，SevModuleExtern.cs:29-36）。</p>
+
+<p><b>本方缺口</b>：上述五类节点、<code>GroupParam</code>、<code>CommonParam</code>、<code>VmIODecorate</code>、
+<code>PickDataBase</code>、<code>IOPickData</code>、<code>Picker</code>、<code>IButtonSelecter</code>、
+<code>DynamicIOConfigControl</code> 及模板键 <code>GroupInputParam</code>。另有一处历史偏离需清理：
+<code>SevGroupOutputParam</code>（XmlParser/Apps.XmlParser.ParamTab/SevGroupOutputParam.cs）无任何模块 XML 引用，
+其模板键 <code>SevGroupOutputParam</code>（XmlUi/styles/paramusercontroldatatemplate.xaml:1161）也无消费者；
+原厂输出节点 <code>DisplayType</code> 就是 <code>GroupInputParam</code>，应删除该孤儿类与模板键，按原厂复用输入模板。</p>
+
+<p><b>分批实施与验收（每批构建闭环，页面可操作再进下一批）</b></p>
+<table>
+<tr><th>批次</th><th>内容</th><th>验收</th></tr>
+<tr><td>P1 输入/输出</td><td><code>IButtonSelecter</code>、<code>CommonParam</code>、<code>GroupParam</code>、<code>GroupInputParam</code>、<code>GroupOutputParam</code>、Weak 两变体、<code>VmIODecorate</code>、<code>PickDataBase</code>、<code>IOPickData</code>、<code>Picker</code>、<code>DynamicIOConfigControl</code>、模板键 <code>GroupInputParam</code>；删除孤儿 <code>SevGroupOutputParam</code></td><td>组与流程参数页出现 Input/Output 两页签；下拉选类型 + 加号能加参数、参数名可改、删除生效；保存后 <code>DynamicInputParam/DynamicOutputParam</code> 落盘、重开保持</td></tr>
+<tr><td>P2 运行参数</td><td><code>GroupRunParam</code>、<code>DynamicNameValueItemOfGroup</code>、<code>DynamicNameValueItemOfGroupCategory</code>、<code>GroupRunParamConfigData</code>、<code>GroupRunParamSelectableTypeItem</code>、<code>DynamicRunParamConfigControl</code>、模板键 <code>GroupRunParam</code>/<code>DynamicNameValueItemOfGroup</code></td><td>Run 页签列出子模块参数并按 <code>ParamGroupNamesList/IDsList</code> 分组；配置对话框可改选择项</td></tr>
+<tr><td>P3 显示参数</td><td><code>GroupDisplayParam</code>、<code>DisplayObjectDecorate</code>、<code>DynamicDisplayObjectConfigControl</code>、模板键 <code>GroupDisplayParam</code></td><td>Display 页签可加显示对象、改名称/颜色/线型，改动回写 <code>DynamicDisplayParam</code></td></tr>
+<tr><td>P4 通信参数</td><td><code>GroupCommunicationParam</code>、<code>ProcedureCommDynamicIO/Item/Unit</code>、模板键 <code>ProcedureComm_Container</code>、<code>BrigdgeSetter(GetCategoryProcedureCommOperation)</code> 接线</td><td>Communication 页签按原厂加载通信项；<code>BindableObject</code> 桥接能解析到对象</td></tr>
+<tr><td>P5 验证</td><td>参数页探针 + 桌面实测（组与流程各一遍）</td><td>五页签齐全、输入输出加删改、保存重开幂等；日志无「声明节点类型未登记」</td></tr>
+</table>
+
+<p><b>本轮状态</b>：<code>IButtonSelecter</code>、<code>CommonParam</code> 先落在 <code>SunEyeVision.XmlParser</code>（当时只为打断依赖环），
+取证后已按原件归属迁入新程序集 <code>SunEyeVision.DynamicObjectConfigControl</code>，见本节末「归属程序集」。
+P2–P4 未开始。P1 逐行读原件后发现依赖比初版清单更宽，按实际依赖重拆：</p>
+<table>
+<tr><th>子批</th><th>内容</th><th>新增依赖（原件证据）</th></tr>
+<tr><td>P1a 模型与控件</td><td><code>DynamicObjectManager</code>（<code>OutputDisplayDic</code>/<code>AddDisplayObject</code>/<code>RemoveDisplayObject</code>/<code>SetObjectMapByIO</code>，253 行）、<code>GroupParam</code>、五个节点类与 Weak 变体、<code>VmIODecorate</code>、<code>DynamicIOConfigControl</code>、模板键 <code>GroupInputParam</code></td><td><code>VmIODecorate.cs:105-133</code> 的 <code>IsShowDisplayCheckBox</code>/<code>IsDisplayForImage</code> 直接调 <code>DynamicObjectManager</code>（原厂在 <code>DynamicObjectConfigControl.Common</code>）；<code>:146-150</code> 的 <code>FilterSelecter</code> 走 <code>SevIO.GetButtonSelecter</code>（本方已在 <code>SevModuleExtern.cs</code> 具备）</td></tr>
+<tr><td>P1b 选择窗口</td><td><code>PickDataBase</code>、<code>IOPickData</code>、<code>Picker</code>（XAML 50 行 + 确认/放弃提示）、<code>ShowChildWin</code>（<code>VmIODecorate.cs:362-367</code> 的 <code>DisplayChildrenCommand</code>）</td><td><code>IOPickData.cs:20-28</code> 输入取 <code>GetFrontVmIOTree</code>、输出取 <code>GetInsideVmIOTree</code>；<code>PickDataBase.cs:8-95</code> 依赖 <code>Holder</code> 的 <code>HolderTarget</code>/<code>EnumEntrysA</code>/<code>OutputEnabled</code></td></tr>
+</table>
+<p>两子批都完成后 P1 才算闭环（Input/Output 页签既能显示也能增删改）；
+只做 P1a 时「多选」下拉项会因缺 <code>Picker</code> 不可用，届时按原厂保留该项并让窗口缺失显式报错，
+不做静默降级。</p>
+
+<p><b>归属程序集（2026-12-06 取证后定案）</b>：这批类不能放进 <code>SunEyeVision.XmlParser</code>，也不能放进
+<code>SunEyeVision.XmlUi</code>，原因是原件把「模型 + 窗口」单独装在一个面板程序集里，而本方的两个既有程序集
+都被平台机制绑死：</p>
+<ul>
+<li><code>DynamicObjectConfigControl.csproj</code>（原件，路径
+<code>docs/07-工具逆向/decompiled/ModuleControls/DynamicObjectConfigControl/DynamicObjectConfigControl.csproj</code>）：
+<code>UseWPF=True</code>，同时引用 <code>Apps.XmlParser</code>、<code>Apps.XmlUI</code>、<code>VMControls.WPF</code>；
+<code>Apps.XmlParser.ParamTab</code> 命名空间下的 <code>GroupParam</code>/<code>GroupInputParam</code> 与
+<code>Picker</code>/<code>ShowChildWin</code>/<code>DynamicIOConfigControl</code> 全在这一个程序集内。</li>
+<li><code>ParamUserControl.xaml.cs:62-69</code>：参数对象来自「非 XmlParser 程序集」时，按该程序集名加载
+<code>/{程序集名};component/DataTemplate/ParamUserControlDataTemplate.xaml</code> 并合并进全局模板字典。
+把组参数类塞进 <code>XmlParser</code> 会让这段机制不再触发（模板不加载）；塞进 <code>XmlUi</code>
+则它会去加载 XmlUi 的 <code>DataTemplate/...</code>（实际路径是 <code>Styles/...</code>），同样取不到模板。</li>
+<li><code>BaseNode.cs:457-475</code>：XML 节点名没有点时被拼成 <code>defaultNameSpace + "." + 首字母大写名</code>，
+<code>defaultNameSpace</code> 取调用方命名空间，所以节点类必须叫 <code>SunEyeVision.XmlParser.ParamTab.GroupInputParam</code>
+——命名空间不能跟着新程序集改名。</li>
+</ul>
+<p>因此新建 <code>controls/SunEyeVision.DynamicObjectConfigControl</code>（原样对应原件归属）：
+模型类保持命名空间 <code>SunEyeVision.XmlParser.ParamTab</code>，窗口放在
+<code>SunEyeVision.DynamicObjectConfigControl[.UI|.UI.Data]</code>；已加入宿主工程引用并写入
+<code>host/SunEyeVision/myLibs/Librarys.Config</code>，<code>ActivatorWrap</code> 才认得到这些节点类型。</p>
+
+<p><b>本批已落地（构建 0 错误，宿主 Release 0 错误，覆盖检查 PASS）</b>：</p>
+<table>
+<tr><th>文件</th><th>原厂证据</th><th>说明</th></tr>
+<tr><td><code>DynamicObjectConfigControl.UI.Data/PickDataBase.cs</code></td><td><code>PickDataBase.cs:8-95</code></td><td>多选数据基类；<code>GetCheckedLeafNode</code> 只收「全选且可见输出」的叶子</td></tr>
+<tr><td><code>DynamicObjectConfigControl.UI.Data/IOPickData.cs</code></td><td><code>IOPickData.cs:1-29</code></td><td>输入取前置输出树、输出取内部输出树（<code>GetFrontSevIOTree</code>/<code>GetInsideSevIOTree</code>）</td></tr>
+<tr><td><code>DynamicObjectConfigControl.UI.Data/DisplayPickData.cs</code></td><td><code>DisplayPickData.cs:1-18</code></td><td>显示对象多选（<code>GetInsideDisplayTree</code>）</td></tr>
+<tr><td><code>DynamicObjectConfigControl/Picker.xaml(.cs)</code></td><td><code>Picker.xaml:1-40</code>、<code>Picker.xaml.cs:1-41</code></td><td>批量选择窗口，复用 <code>SunEyeVision.XmlUi.ParamTab.CheckBoxConfigTreeView</code>；勾选树控件在同程序集时须用 <code>x:Name</code></td></tr>
+<tr><td><code>DynamicObjectConfigControl.UI/ShowChildWin.xaml(.cs)</code></td><td><code>ShowChildWin.xaml:1-17</code>、<code>.xaml.cs:1-12</code></td><td>只读列出 IO 的全部叶子名（<code>VmIODecorate.DisplayChildrenCommand</code> 用）</td></tr>
+<tr><td><code>DynamicObjectConfigControl.Common/CommonParam.cs</code>、<code>IButtonSelecter.cs</code></td><td><code>CommonParam.cs:6-25</code>、<code>IButtonSelecter.cs</code></td><td>参数行基类与选择器接口</td></tr>
+<tr><td><code>Apps.XmlParser.ParamTab/SetInternalObjectToParentObjectOperation.cs</code></td><td><code>SetInternalObjectToParentObjectOperation.cs:1-308</code></td><td>按目标显示对象特征重建显示对象与输出 IO；<code>CreatOutputIOByOldIO</code> 是 <code>DynamicObjectManager.SetObjectMapByIO</code> 的硬依赖</td></tr>
+</table>
+
+<p><b>第二批已落地（P1 代码层完成，构建 0 警告 0 错误）</b>：</p>
+<table>
+<tr><th>文件</th><th>原厂证据</th><th>说明</th></tr>
+<tr><td><code>GroupParam.cs</code>（414 行）</td><td><code>GroupParam.cs:1-414</code></td><td>按 <code>Owner</code> 的输入/输出集合列动态 IO；加号按类型直加或多选添加；上限 1024；增删改名后回调 <code>ISevGroup/ISevProcedure.SetIoParams</code>，并触发 <code>ChangedCommandSetter</code></td></tr>
+<tr><td><code>GroupInputParam.cs</code>、<code>GroupOutputParam.cs</code>、两个 Weak 变体</td><td><code>GroupInputParam.cs:1-17</code>、<code>GroupOutputParam.cs:1-72</code>、<code>GroupInputParamWeak.cs:1-30</code>、<code>GroupOutputParamWeak.cs:1-30</code></td><td>输入取 <code>Inputs</code>、输出取 <code>Outputs</code>；输出 <code>DisplayType</code> 覆盖为 <code>GroupInputParam</code>；<code>IOModes</code> 取引擎侧 <code>GetGroupIOReportMode</code></td></tr>
+<tr><td><code>SevIODecorate.cs</code>（368 行）</td><td><code>VmIODecorate.cs:1-368</code></td><td>改名重名/非法字符校验、图像 IO 勾选即加删显示对象、累积输出开关（<code>SetGroupIOReportMode</code>）、展开子节点</td></tr>
+<tr><td><code>DynamicObjectManager.cs</code>（253 行）</td><td><code>DynamicObjectManager.cs:1-253</code></td><td>类型白名单 <code>OutputDisplayDic</code>；加/删显示对象后刷新组或流程 IO；<code>SetObjectMapByIO</code> 把特征映射到叶子 IO</td></tr>
+<tr><td><code>GroupDisplayParam.cs</code>（314 行）、<code>DisplayObjectDecorate.cs</code>（355 行）</td><td><code>GroupDisplayParam.cs:1-314</code>、<code>DisplayObjectDecorate.cs:1-355</code></td><td>显示参数页模型（列、多选、按类型直加、模板复制）+ 行装饰（改名、累积显示、删除、形状属性窗口）</td></tr>
+<tr><td><code>ShapePropertyConfig(.Win)</code></td><td><code>ShapePropertyConfig.xaml:1-9</code>、<code>ShapePropertyConfigWin.xaml:1-11</code> 等 4 个文件</td><td>形状属性页与窗口，复用 <code>SunEyeVision.XmlUi.ParamListView</code></td></tr>
+<tr><td><code>StringToVisibilityConverter.cs</code></td><td><code>StringToVisibilityConverter.cs:1-24</code></td><td>只对 <code>DynamicOutputParam</code> 显示「累积输出」列</td></tr>
+<tr><td><code>DynamicIOConfigControl.xaml(.cs)</code></td><td><code>DynamicIOConfigControl.xaml:1-140</code></td><td>输入/输出页控件：名称、类型、订阅关系、累积输出、删除与加号行</td></tr>
+<tr><td><code>DataTemplate/ParamUserControlDataTemplate.xaml</code></td><td>原件同路径字典（<code>LogicalName=datatemplate/paramusercontroldatatemplate.xaml</code>）</td><td>本程序集模板字典，当前含 <code>GroupInputParam</code>；<code>GroupDisplayParam</code>/<code>GroupRunParam</code>/<code>DynamicNameValueItemOfGroup</code>/<code>ProcedureComm_Container</code> 随 P2–P4 补入</td></tr>
+</table>
+<p><b>同期修正的既有端口缺陷</b>：<code>ParamUserControl.xaml.cs:69</code> 原来按 <code>Resources["userTempConverter"]</code> 取实例，
+但该键从未在 XAML 声明，外部程序集（本程序集）首次出现参数对象时会取到 null；改为直接使用绑定同一个静态实例，
+模板字典合并行为不变。</p>
+
+<p><b>第三批已落地（P3 代码层完成，构建 0 警告 0 错误）</b>：<code>DynamicDisplayObjectConfigControl.xaml</code>（230 行，
+显示对象行两种模板：未关联 IO 走可编辑类型行、已关联走只读关联信息行，见 <code>ItemTemplateSelector.cs:1-24</code>）、
+同名 <code>.xaml.cs</code>、<code>ItemTemplateSelector.cs</code>，模板字典补 <code>GroupDisplayParam</code> 键
+（原件 datatemplate 第 197-199 行）。</p>
+
+<p><b>第四批已落地（P2 运行参数页代码层完成，面板程序集与宿主均 0 警告 0 错误）</b>：
+模型层 <code>IRunParam</code>、<code>IRelateControl</code>、<code>IParamList</code>、<code>UpdateDecorateDelegate</code>、
+<code>CommonParamDecorate</code>、<code>ModuleDecorate</code>、<code>GroupHolder</code>、<code>ParamTypeList</code>、
+<code>GroupRunParamSelectableTypeItem</code>、<code>ModulesPickData</code>、<code>RunParamPickData</code>、
+<code>RunParamPickDataExtern</code>、<code>ExpendHolder</code>、<code>DynamicNameValueItemOfGroupCategory</code>、
+<code>DynamicNameValueItemOfGroup</code>、<code>RunParamConfigDecorate</code>、<code>ParamConfigDataBase</code>、
+<code>GroupRunParam</code>、<code>GroupRunParamConfigData</code>；
+界面层 <code>DynamicRunParamConfigControl.xaml(.cs)</code>（Run 页签）、<code>DynamicRunParamConfigPanal.xaml(.cs)</code>（配置窗内容，306 行）、
+<code>DynamicRunParamConfigWin.xaml(.cs)</code>、<code>DynamicRunParamRelationModulesConfig.xaml(.cs)</code>、
+<code>DynamicRunParamRelationModulesConfigWin.xaml(.cs)</code>，模板字典补 <code>GroupRunParam</code> 与
+<code>DynamicNameValueItemOfGroup</code> 两个键（原件 datatemplate 第 200-218 行，含 <code>IsRelationEnable=false</code> 时置灰 + 红线 + 提示）。</p>
+
+<p><b>P2 的两处未迁分支（如实记录，不静默替代）</b>：</p>
+<ul>
+<li><b><code>GlobalParamConfigItem</code>（437 行）未迁</b>：原厂 <code>ParamConfigDataBase</code> 有四处以它为条件的判断
+（<code>AddGroupCommandExecute</code> 的组 ID、<code>AddParam</code> 的组 ID 写入位置、<code>GetCustomName</code> 的重名范围、
+<code>DeleteParamCommandExecute</code> 的勾选树来源），<code>DynamicNameValueItemOfGroupCategory.SelectCommandExecute</code>
+还有一处。该类实现 <code>IRunParam</code> 且持有 <code>IGlobalData</code>，属于「全局变量参数页」链，
+本方尚无 <code>IGlobalData</code> 与全局变量参数页基础。本次只迁组/流程可达面，上述五处判断按「仅
+<code>GroupRunParamConfigData</code> 分支」落地并保留原注释说明；全局变量参数页具备基础后再补该类与分支。</li>
+<li><b><code>ProgressDialog</code> 无原件源码证据</b>：原厂 <code>DynamicRunParamConfigWin</code> 用
+<code>VM.ModuleControl.ProgressDialog</code> 浮窗 + <code>windowShadow</code> 遮罩实现 <code>IRelateControl</code>，
+该浮窗不在可用的反编译材料里。本方用本产品同源的 <code>SunEyeVision.PcUi.App.Controls.ProgressMask</code>
+（原厂 <code>Apps.PcUI.Controls/ProgressMask</code> 同名控件已迁）承担同一合同：显示消息、设置进度、关闭；
+窗口关闭保护（<code>_isCloseDialog</code>）与 <code>windowShadow</code> 行为不变。差异只在承载形态（浮窗 → 窗内遮罩）。</li>
+</ul>
+
+<p><b>第五批已落地（P4 通信参数页代码层完成，面板程序集与宿主均 0 警告 0 错误）</b>：
+<code>ProcedureCommItemDynamicIO</code>（通信条目，来源类型限 <code>int;float;string</code>，下拉走
+<code>GetFrontAndSelfFilterTreeWithVarOperation</code>，值变更写 <code>SetFilterProcedureCommSourceOperation</code>）、
+<code>ProcedureCommUnitDynamicIO</code>（778 行：设备/地址/PLC/IO、条件与 OK/NG/超时来源、间隔、删除，全部写回流程通信模块运行参数）、
+<code>ProcedureCommDynamicIO</code>（374 行：按 <code>AllItemsId</code> 还原通信行、最多 8 行、定时/结束两种发送模式、行删除后重排序号）、
+<code>GroupCommunicationParam</code>（桥接节点，<code>BrigdgeSetter</code> 取 <code>GetCategoryProcedureCommOperation</code>，
+<code>InniterBusiness</code> 调 <code>ProcedureCommDynamicIO.InitSource</code>，并转发内容控件滚轮）。
+模板字典补 <code>TextBlockBold</code>、<code>RegularSend</code>、<code>EndSend</code>、<code>ProcedureComm_Container</code>、
+<code>GroupCommunicationParam</code> 五个键（原件字典第 10-189 行）。</p>
+
+<p><b>P4 取证修正与新发现</b>：组模块的 <code>IMVSGroupAlgorithmTab.xml</code> <b>没有</b> Communication 页签
+（只有输入/输出/运行/显示/循环），通信页签只出现在 <code>ProcedureModuleAlgorithmTab.xml:70-86</code>，
+所以本批服务的是流程参数页；组的通信页按原厂本来就不存在，不是缺口。
+原厂 <code>CommunicationParamConfigControl.xaml</code>（159 行）只在 <code>DataFilterModule</code> 变体的模板字典里被引用
+（<code>DataFilterModule/datatemplate/paramusercontroldatatemplate.xaml:9</code>），本程序集变体用内联模板、不引用该控件，
+因此未迁该控件（避免留下无消费者的副本），其两张行模板与容器模板已原样并入本字典。</p>
+
+<p><b>P5 首轮桌面验证（2026-12-06，agent-desktop 驱动 Release 程序，未完成）</b>：</p>
+<p><b>已通过</b></p>
+<ul>
+<li>含组方案 <code>.testdata/bindcheck/group-test.Sev</code> 打开后，组 <code>21000 组合模块</code> 参数窗页签集合与
+<code>IMVSGroupAlgorithmTab.xml</code> 完全一致：输入设置 / 输出设置 / 运行参数 / 显示设置 / 循环设置（无通信设置，与原厂组一致）。</li>
+<li>输入设置页渲染「参数名称 / 类型 / 订阅关系 + 多选下拉 + 加号」，即 <code>DynamicIOConfigControl</code> 生效。</li>
+<li>运行参数页：<code>DynamicRunParamConfigControl</code> 渲染标题与「编辑」；配置窗左侧类型下拉 + 搜索 + 延迟加载参数树（展开“图像源1”列出
+像素格式/显示图像名称/SN初始值/图片缓存/拼接使能/自动切换/最后一张停止/字符触发过滤/订阅文件夹），右侧为空时点「添加分组」自动建“分组0”，
+勾选参数后生成一行（数据来源 <code>图像源.像素格式</code>、类型“枚举”、关联关系“图像源1”、上移/下移/删除/数据同步）。</li>
+<li>点「确定」后运行参数页出现“分组0 → 像素格式 = MONO8”一行（<code>DynamicNameValueItemOfGroup</code> 模板 + <code>ParamUserControl.ExternDisplayType</code> 生效）。</li>
+<li>保存方案后 <code>SolutionFile/UiParamData/_21000+20+IMVSGroup</code> 从 40 字节变为 1335 字节，含
+<code>ParamGroupNamesList</code>、<code>ParamGroupIDsList</code>、<code>RunParamGroupID_%…%</code>、<code>RunParamIndexListName</code>、
+<code>RunParamValueList_%…%</code>（内嵌该参数的 <code>Enumeration</code> XML，值 MONO8）与
+<code>RunParamPathList_%…%</code>=<code>ImageSource.PixelFormat.Pixel Format.2</code>。</li>
+<li>日志中 <code>GroupInputParam</code>/<code>GroupOutputParam</code>/<code>GroupRunParam</code>/<code>GroupDisplayParam</code>/
+<code>GroupCommunicationParam</code> 五种「声明节点类型未登记」<b>全部消失</b>（循环页的 <code>ButtonSelecter_LoopControl</code> 仍在，属暂停范围）；
+<code>UserTempConverter</code> 命中 <code>GroupRunParam</code> 与 <code>DynamicNameValueItemOfGroup</code>。</li>
+</ul>
+<p><b>本轮修掉的真实缺陷</b>：<code>NativeMethods.IMVS_GetAllDynamicParam</code>（原厂原生入口的托管 seam）填的是
+<code>IMVS_DYNAMIC_PARAM_RELATION_LIST</code>，而调用方 <code>ModuleManager.GetAllDynamicParam</code> 按
+<code>IMVS_MODULE_PARAM_LIST</code> 解，导致动态参数名解成 <code>\x08R\0\0</code> + 名字：
+第一次点「确定」时 <code>GroupRunParam.LoadNameValueItemByName</code> 找不到 <code>RunParamValueList_</code> 键，
+进而 <code>Collection</code> 只建了一半（<code>collection</code> 有值、<code>groupCollection</code> 为 null），
+<code>ConfigCommandExecute</code> 在 <code>GroupCollection.FirstOrDefault</code> 抛
+<code>ArgumentNullException(Parameter 'source')</code> 并触发“程序异常”。改成按 <code>IMVS_MODULE_PARAM_LIST</code>
+逐项写 <code>strParamName[128]</code> + 空 <code>strParamValue[512]</code> 后，同一路径不再异常。</p>
+<p><b>未通过 / 新发现（P5 未闭口）</b>：关闭程序重开同一方案后，运行参数页只剩“分组0”一个空分组，
+参数行不显示。原因不在保存：组的 UserData 与参数 XML 均已落盘；而在 <b>动态参数注册只在进程内</b>
+（<code>SevDynamicParamStore</code>），方案文件既没有写出、加载时也没有恢复「哪些名字是动态参数」，
+重开后 <code>GetAllDynamicParam</code> 返回空，<code>GroupRunParam.Collection</code> 自然为空。
+已核对原厂样本 <code>3333.sev</code> 与 <code>final.Sev</code> 的 <code>MoudleFrame</code>，其中<b>不存在</b>
+<code>RunParamValueList</code>/<code>ParamGroupNamesList</code>/<code>DynamicParam</code> 字面量，说明注册不在帧尾文本槽；
+要定「原厂把它存在哪、加载时怎么恢复」需要一份<b>原厂里已配置过运行参数的方案</b>作为样本，
+再按取证结果补恢复链，不自行设计格式。</p>
+<p><b>P5 第二轮桌面验证（2026-12-06，输出 / 显示 / 流程通信三页）</b>：</p>
+<ul>
+<li><b>输出设置</b>：正常渲染「参数名称 / 类型 / 订阅关系 / <b>累积输出</b> + 多选 + 加号」；累积输出列按
+<code>GroupParam.IsShowAccumulatedOutput</code>（<code>Owner is ISevGroup &amp;&amp; CurrentParamName=="DynamicOutputParam"</code>）出现，与原件一致。空列表（原方案无组输出）。</li>
+<li><b>显示设置</b>：正常渲染「图像显示 / 参数名称 / 类型 / 关联关系 / <b>累积显示</b> + 多选 + 加号」，
+<code>DynamicDisplayObjectConfigControl</code> 生效；空列表（原方案无显示对象）。</li>
+<li><b>流程通信设置</b>：<code>10001 流程</code> 参数窗页签为 输入/输出/运行/显示/<b>通信配置</b>，与
+<code>ProcedureModuleAlgorithmTab.xml:70-86</code> 一致；通信页渲染「发送方式：定时发送（选中）/流程结束时发送 + 加号」，
+日志两次 <code>UserTempConverter</code> 命中 <code>GroupCommunicationParam</code>，说明桥接模板链已接通。</li>
+<li><b>加号新增通信行（2026-12-06 补证后重测）</b>：原厂该模块是原生实现，声明包里没有参数表——
+<code>Module(sp)\x64\Global\ProcedureComm</code> 下 <code>ProcedureComm.xml</code> 只有
+<code>Base/Input/Output/TransmitInfo</code> 四组（1 006 字节），<code>ProcedureCommAlgorithm.xml</code> 为空
+<code>&lt;AlgorithmParamList/&gt;</code>，<code>ProcedureCommAlgorithmTab.xml</code> 为空 <code>&lt;Tabs/&gt;</code>。
+参数由模块自己按名字应答，REA 反编译 <code>ProcedureComm.dll</code>（sha256 <code>f58e27de…</code>，Ghidra 12.1.4，
+789 函数）得到读取分发函数 <code>FUN_1800144b0</code>：
+<code>GetTimerItems</code>（挑模式 1 的项输出 (id, 间隔)）、<code>AllItemsId</code>（每项「id + ';'」，分隔符 ';' 位于
+<code>0x18001d1dc</code>，末尾带分号，对应 <code>ProcedureCommDynamicIO.cs:110</code> 的 <code>TrimEnd(';').Split(';')</code>）、
+<code>ItemMode</code> / <code>Interval</code> / <code>TargetDevice</code> / <code>IODeviceID</code> / <code>AddressIndex</code> /
+<code>ControllerOK</code> / <code>ControllerNG</code> / <code>ControllerTimeout</code>（读当前选中项字段）；
+命令入口 <code>FUN_180014e10</code> 识别 <code>AddItem</code> / <code>DeleteItem</code> / <code>SelectItem</code> /
+<code>DeleteAllItems</code>。据此按本产品分层补托管承载 <code>SevProcedureCommModule</code>（Core，
+<code>SevModuleSet.CreateModuleToolRe</code> 按模块名接），并在 <code>SevPlatformHost.GetParamValue</code> 修掉
+「值为空串时不写结尾 0」的缺陷（实测空 <code>AllItemsId</code> 读回残留字节 '`'，导致 <code>int.Parse</code> 失败）。</li>
+<li><b>加号现已可用（2026-12-06 修复并实测）</b>：命令序 <code>AddItem=1</code> → <code>ItemMode=1</code> →
+<code>SelectItem=1</code> → <code>Interval=100</code> 全部写入，<code>AllItemsId</code> 变为 <code>"1;"</code>，页面出现
+「通信1 / 时间间隔 100 / 发送对象 / 条件判断 / OK 发送 / NG 发送 / 超时发送」；再点加号出现「通信2」，两行同时显示删除按钮；
+点第二行删除图标后回到单行。</li>
+<li><b>崩溃根因与修复</b>：定位过程中出现过 <code>coreclr.dll 0xc0000005</code>、exit <code>0x80131506</code>，
+二分到 <code>Enumeration_Sub</code> 里的 <code>EnumerationAllCom.GetAllCommunicationDevices</code> →
+<code>mGlobalModuleManager.GetModuleListByType(3u)</code>。真因是<b>平台契约结构错配</b>：调用方
+<code>GlobalModuleManager.GetModuleListByType</code>（原厂同名实现一致）按 <code>IMVS_MODULE_BASIC_INFO_LIST</code>
+分配缓冲，每项 <code>IMVS_MODULE_BASIC_INFO</code> = 4+256+64+16×4 = <b>388 字节</b>；而本方后端
+<code>SevCorePlatformBackend.TryFillModuleListByType</code> 填的是 <code>IMVS_MODULE_INFO_LIST</code>，
+每项 612 字节。2064 项时按 1.26 MB 写进约 0.8 MB 缓冲，堆被踩坏，下一次编组即崩。
+修复：后端改按 <code>IMVS_MODULE_BASIC_INFO_LIST</code> 填（模块 ID / 显示名 256 / 模块名 64 / 16 个保留字），
+与 SDK 声明同构。修复后同一操作不再崩溃，且该路径全平台共用，其他按类型取模块的调用同样受益。</li>
+<li><b>保存实测（2026-12-06）</b>：主窗口工具栏第一个图标即「保存」（<code>205,60</code> 窗口坐标），
+保存后 <code>SystemLog.log</code> 记录「保存方案，路径：…group-test.Sev」。解包保存结果（18 个条目）逐文件扫描
+<code>AllItemsId</code> / <code>TargetDevice</code> / <code>ControllerOK</code> 均无命中，证实通信行没有写入方案，
+与上条结构原因一致。</li>
+<li><b>输出设置「多选」加号已能弹出批量选择窗（<code>Picker</code>）</b>：窗口标题「批量选择」，左侧「选择列表」树显示
+「图像源1」与展开箭头，底部「包含模块名称」勾选框 + 取消/确定；点「取消」可正常关闭。
+但本轮复验确认：<b>树节点点不上也展不开</b>。用 <code>ilspycmd</code> 把原厂
+<code>.CommonControl\DynamicObjectConfigControl.dll</code> 与 <code>myLibs\Apps.XmlUI.dll</code> 的 BAML 还原成 XAML 对照：
+<code>Picker.xaml</code>、<code>CheckBoxConfigTreeView.xaml</code>（含 <code>TreeViewItemStyle1</code> 模板）、
+<code>Picker.xaml.cs</code>、<code>CheckBoxConfigTreeView.xaml.cs</code>、<code>Holder.cs</code> 与本方迁移件
+除命名空间/资源路径/<code>HikMessageBox→SevMessageBox</code> 外完全一致；原厂 <code>Picker.xaml</code> 在
+<code>CheckBoxConfigTreeView</code> 元素内同样只剩 <code>&lt;!--Unknown connection ID: 2--&gt;</code>，ILSpy 也无法还原这段连接。
+<b>原厂实机对照（2026-12-06，VisionMaster 4.4.0 Build20250516，agent-desktop 驱动）</b>：
+打开 <code>C:/Users/Administrator/Desktop/test.sol</code>，进入组 <code>组合模块1</code> 参数窗 → 输出设置 → 类型「多选」→ 点加号，
+原厂同样弹出「批量选择」窗（370×420，标题与布局同本方），树中列出 <code>Blob分析1</code>/<code>Blob分析2</code>；
+原厂窗口的「取消」可点击并关闭，但对节点复选框单击、箭头单击、双击行文字<b>同样没有任何反应</b>（截图逐张对比无变化）。
+因此本方的表现<b>与原厂一致</b>，不是迁移缺口；「多选」在当前 4.4.0 版本原件里即为此行为，不额外改造（改造会偏离原件）。
+桌面探针（临时加在 <code>Holder.CheckEnabled</code> 的 get/set，验证后已移除）显示：窗口打开时 getter 正常被调用
+（模块节点 <code>count=11 types=Holder</code>，叶子节点 <code>count=0</code>），但点击复选框、点展开箭头、键盘空格/右箭头
+都<b>没有触发 setter</b>，只有行选中（橙线）生效。因原件这段连接取不到，无法判定是原件本身行为还是迁移缺口，
+「多选」路径<b>未验证通过</b>，下一步需原厂实机打开同一「批量选择」窗取证（能否勾选/展开、点哪里生效）。</li>
+</ul>
+<p><b>原厂运行参数配置实机观察（2026-12-06，同一 VM 实例，仅打开不保存）</b>：组 <code>21000 组合模块</code> →
+运行参数 → 编辑，配置窗与本方同构；<code>Blob分析1</code> 可展开（列出 输出掩膜/ROI区域类型/形状/屏蔽区/阈值方式/极性/低阈值/查找个数…），
+勾选「输出掩膜」后右侧自动建「分组0」并生成一行（数据来源 <code>Blob分析.输出掩膜</code>、类型「开关」、关联 <code>Blob分析1</code>），
+点确定后运行参数页显示「分组0 → 输出掩膜」及开关。说明原厂 <code>CheckBoxConfigTreeView</code> 在该配置窗可正常展开/勾选，
+与本方一致；「批量选择」窗的不可勾选是该窗自身行为，不是控件缺陷。
+本轮只做了交互观察，<b>未保存</b>（文件菜单/Alt+F 无法通过自动化打开，且 <code>Desktop/test.sol</code> 是用户样本，不覆盖），
+VM 已不保存关闭，用户样本未被修改。要取得 #68 的落盘样本，需在原厂里「另存为」到 <code>.testdata/</code> 下一份副本。</p>
+<p><b>动态参数登记落盘（2026-12-06，原厂样本 vm-comm2.sol 取证并实施）</b>：原厂把「谁有哪些动态参数、来源是哪个模块参数」
+写进 <code>VmServer.xml</code> 的 <code>Root/DynamicParamInfo</code>，实测结构为
+<code>&lt;Object Index="21000"&gt;&lt;DynamicParam ParamName="%输出掩膜%"&gt;&lt;Module Index="8" ParamName="OutputMaskImage" /&gt;</code>，
+位置在 <code>ContainerRelateModules</code> 与 <code>SaveImageGlobalParam</code> 之间；模块帧里搜不到这些键，说明参数值仍在
+模块参数/UiParamData，登记信息只在这一段。
+实施：<code>SevDynamicParamStore.Snapshot()</code> 提供落盘快照；<code>SevSolutionPackageCodec</code> 新增
+<code>BuildDynamicParamInfo</code>（写入/替换该段）与 <code>RestoreDynamicParamInfo</code>（读入后重建登记与来源关系）；
+<code>SevSolutionFileStore.Load</code> 在读文件前清空登记，保证换方案时不残留。
+验证：用本方程序打开原厂样本并保存，<code>VmServer.xml</code> 中该段按原结构写回（<code>Object 21000 / %输出掩膜% / Module 8 OutputMaskImage</code>）；
+原厂样本已从备份还原，未被改写。重开后参数页的界面级复验（切到流程2→组参数→运行参数页看行）未完成，下一次补。</p>
+<p><b>未落地</b>：P5 剩余项（重开后运行参数行恢复、通信行随方案保存/重开恢复、多选树勾选）与动态参数恢复链。
+通信行当前存放在 <code>SevProcedureCommModule</code> 的参数表里，而该模块是流程的 relate module、不在
+<code>SevSolution.Modules</code> 树内，方案捕获（<code>SevSolutionFileStore.Capture</code> 只走模块树）不会写它；
+原厂该模块的落盘形态需要一份「原厂已配置通信项并保存的方案」样本才能取证，不自行设计格式。
+P1 与 P3 的模型部分同批落地，原因是 <code>DynamicObjectManager</code> 的两个静态添加方法住在
+<code>GroupDisplayParam</code>（<code>GroupDisplayParam.cs:226-285</code>）。</p>
+
+<p><b>P2 依赖盘点（2026-12-06 取证，已按此整批实施）</b>：运行参数页不是单独一个类，它拉进整套「运行参数配置」
+基础设施，必须整批落地才能编译（任何一半都编译不过）：</p>
+<table>
+<tr><th>待迁项</th><th>原件行数</th><th>用途 / 前置</th></tr>
+<tr><td><code>RunParamConfigDecorate.cs</code></td><td>524（反编译文件实测；另有 DataFilterModule 同名 506 行副本，非本页所用）</td><td>运行参数与来源模块的关系装饰；<code>GetRelationDic</code>/<code>ClearRelationLeftFirst</code>/<code>DeleteFirstRelationConnectAfter</code>/<code>RecoverRelation</code>、静态 <code>GetPathInfo</code> 都被本页直接调用</td></tr>
+<tr><td><code>ParamConfigDataBase.cs</code></td><td>782</td><td>配置数据基类；静态 <code>GetRunParamConfigDecorateForGroup</code> 给每个组生成数据行</td></tr>
+<tr><td><code>GroupRunParam.cs</code></td><td>379</td><td>运行参数页本体：<code>Collection</code> 取 <code>GetAllDynamicParam</code> + UserData <code>ParamGroupNamesList/IDsList</code> 分组；<code>ConfigCommand</code> 开配置窗；<code>SelectedCommand</code> 走 <code>GetFirstParamRelationModule</code> + <code>IGroupRunParam.GetSupportDisplayForGroupData</code></td></tr>
+<tr><td><code>GroupRunParamConfigData.cs</code></td><td>355</td><td>配置窗数据：增删参数、组重排、<code>DeleteParam</code></td></tr>
+<tr><td><code>DynamicNameValueItemOfGroupCategory.cs</code></td><td>327</td><td>组节点（名称/ID/展开/选中）</td></tr>
+<tr><td><code>DynamicNameValueItemOfGroup.cs</code></td><td>173</td><td>参数行；<code>IsRelationEnable</code> 决定置灰；<code>GetGroupID/SetGroupID</code> 读写 <code>GroupIDPre</code></td></tr>
+<tr><td><code>GroupRunParamSelectableTypeItem.cs</code></td><td>32</td><td>可选类型项</td></tr>
+<tr><td><code>ModuleDecorate.cs</code> / <code>CommonParamDecorate.cs</code> / <code>IRunParam.cs</code> / <code>UpdateDecorateDelegate.cs</code></td><td>20 / 51 / 21 / 5</td><td>选中模块与参数的装饰、页接口与事件委托</td></tr>
+<tr><td><code>DynamicRunParamConfigControl</code> + <code>DynamicRunParamConfigPanal</code>(306) + <code>DynamicRunParamConfigWin</code> + <code>DynamicRunParamRelationModulesConfig(Win)</code></td><td>约 700</td><td>运行参数页控件、配置面板/窗口、关联模块配置</td></tr>
+<tr><td><code>RunParamPickData.cs</code> / <code>RunParamPickDataExtern.cs</code></td><td>36 / 80</td><td>参数树数据源与 3 参数子树扩展（搜索词 + 已存在路径）；框架侧同名 2 参数版本保持不动</td></tr>
+<tr><td><code>ExpendHolder.cs</code> / <code>ModulesPickData.cs</code></td><td>135 / 37</td><td>模块节点懒加载与勾选回填；关联模块多选数据源</td></tr>
+<tr><td><code>ParamTypeList.cs</code> / <code>GroupHolder.cs</code> / <code>IParamList.cs</code> / <code>IRelateControl.cs</code></td><td>60 / 24 / 8 / 10</td><td>类型大类清单、模块节点、参数路径清单、进度对话接缝</td></tr>
+</table>
+<p>已具备、不需新造（已逐个核到本方位置）：<code>IDynamicItemOfGroup</code>（<code>SunEyeVision.AppInterface</code>）、
+<code>DialogHandler</code>（<code>SunEyeVision.BaseData</code>）、<code>IResetConfig</code>、<code>IGroupRunParam</code> /
+<code>IGroupRunParamWithMultiParams</code>（<code>Controls.Interface</code>）、<code>IUnRedoService</code>、
+<code>GetFirstParamRelationModule</code>（<code>SevModuleExtern</code>）、
+<code>SevModuleSet</code> 的 <code>GroupIDPre</code>/<code>HeadValuePre</code>/<code>IndexListName</code>/<code>LoadModuleDLL</code>/<code>GetAllDynamicParam</code>。</p>
+
+
+
+<div class="note">
+<p><b>验证（临时控制台，只跑编解码）</b>：</p>
+<ul>
+<li>无结构变化：<code>probe-A.sol</code> 读→写后 <code>MoudleFrame</code> 174540 字节<b>逐字节相同</b>；
+<code>ext-test.sev</code>（宽名、无计数、22 槽 + 键值段）90696 字节同样逐字节相同。</li>
+<li>新增一个模块：块链 0 → 1 → 999（内容 1288 / 1 槽）→ 尾部；尾部从 171926 平移到 173730，
+<code>GlobalVarBinding</code>/<code>RunningPolicy</code>/<code>procedure-10000-data</code> 全在，原模块参数仍 23 / 108；
+<code>ext-test.sev</code> 新增模块后键值段里 8 处 <code>ParamRoot</code> 载荷全部保留。</li>
+<li>删除模块 1：块链只剩 0 → 尾部（31394），<code>1-IMVSBlobFindModu.mdata</code> 已不存在，尾部仍在；
+<code>ext-test.sev</code> 删掉 CircleFind 块后，被删块自己的 4 处 <code>ParamRoot</code> 随之消失，
+存活 ImageSource 键值段的 4 处原量保留，其余模块 22 个参数一致。</li>
+<li>重建后二次保存（开合漂移检查）：新增模块、删除模块两条路径各自「保存 → 读回 → 再保存」，
+<code>MoudleFrame</code> 两次结果<b>逐字节相同</b>（<code>probe-A</code> 176344 / 34008，
+<code>ext-test</code> 92244 / 32663），说明重建产物本身自洽、再走补丁路径不会再变。</li>
+<li>全样本扫（19 个 <code>.sol/.Sev</code>）：17 个原样保存逐字节相同且逐参数一致；仅 <code>roundtrip*.Sev</code>
+三个遗留的空文件（只有一个流程块、无参数）被归一化成 0/1 两块，内容无损失；<code>mine-as.sol</code> 是旧的单
+<code>solution.json</code> 容器，按零兼容不读。</li>
+</ul>
+<p><b>帧尾格式已解出（2026-12-06）</b>：帧尾不是不可解析的字节块，而是<b>「全局键值记录」序列</b>，
+每条记录为 <code>名字 512 字节（ASCII、NUL 填充）+ 大端 u32 载荷长度 + 载荷字节</code>，
+没有条数头。用该规则解析 <code>probe-A.sol</code> 的 171926 起 2614 字节，五条记录逐字节精确收束到帧尾 174540：</p>
+<table>
+<tr><th>记录</th><th>长度</th><th>载荷</th></tr>
+<tr><td><code>GlobalVarBinding</code></td><td>8</td><td><code>08 00 00 00 00 00 00 00</code></td></tr>
+<tr><td><code>ModuleParamBinding</code></td><td>2</td><td><code>08 00</code></td></tr>
+<tr><td><code>RunningPolicy</code></td><td>16</td><td><code>10 00 00 00 ee cc bb aa 01 00 00 00 00 00 00 00</code></td></tr>
+<tr><td><code>procedure-10000-data</code></td><td>4</td><td><code>1a 00 22 00</code></td></tr>
+<tr><td><code>procedure-10999-data</code></td><td>4</td><td><code>1a 00 22 00</code></td></tr>
+</table>
+<p>全样本复核：12 个带尾部的方案（<code>probe-A/B</code>、<code>final/flow/full/patched</code>、<code>tpl1–7</code>）
+按同一规则全部解析到帧尾、无一条残留；<code>ext-test</code> 无帧尾（0 条）。</p>
+<div class="note">
+<p><b>为什么仍原样保留、不做清理</b>：原厂自己就留孤儿——<code>probe-A.sol</code> 的
+<code>VmServer.xml</code> 只声明了流程 10000（<code>ProceduresInfo/ProcedureBase/Procedure Index="10000"</code>），
+帧尾却存在 <code>procedure-10999-data</code>；说明原厂删除流程时也不回收对应记录。
+本方按原字节搬运与原厂行为一致；若擅自过滤，会在「原厂存过但本方 XML 没建模」的情况下丢数据。</p>
+<p><b>仍需补证</b>：帧尾写入函数尚未定位（<code>SaveModuleData</code> 只写模块块，全局段由另一处写），
+两类载荷语义未解——<code>GlobalVarBinding</code>/<code>ModuleParamBinding</code> 的绑定值内部布局
+（每绑定 404 字节、含 268 字节描述），以及 <code>procedure-{id}-data</code> 的 4 字节含义。
+因此新增流程仍不写该记录、绑定仍走 <code>ModuleBindings</code> 过渡条目。</p>
+</div>
+
+<h2>方案容器逐段复查（B3，2026-12-06）</h2>
+<p>对照物：原厂方案样本 <code>.testdata/rea/ext-test.sol</code>（内部 5 个条目 + 1 个附件）。</p>
+<table>
+<tr><th>包内条目</th><th>原厂</th><th>本方</th><th>结论</th></tr>
+<tr><td>XML 主文件</td><td><code>SolutionFile/VmServer.xml</code>（2565 字节）</td><td>同名同位置</td><td>一致</td></tr>
+<tr><td>参数块</td><td><code>SolutionFile/MoudleFrame</code>（原厂拼写，含 <code>Moudle</code>）</td><td>同名同拼写</td><td>一致</td></tr>
+<tr><td>界面状态</td><td><code>SolutionFile/UiParamData/_{模块ID}+{类型}+{模块名}</code></td><td>同规则</td><td>一致</td></tr>
+<tr><td>全局脚本</td><td><code>SolutionFile/GlobalScript_0</code></td><td>同名</td><td>一致</td></tr>
+<tr><td>附件</td><td><code>SolutionFile/ModuleAttachments/&lt;id&gt;-&lt;时间&gt;.bmp</code></td><td>同规则</td><td>一致</td></tr>
+</table>
+<p>XML 段落与属性逐项比对：节点顺序 <code>SoftVersion / SaveInfo / SolutionInfo / MainInterfaceInfo / ModulesInfo / ProceduresInfo /
+GlobalSriptInfo / SaveImageGlobalParam</code> 与原厂一致；<code>Module</code> 的 10 个属性
+（<code>Index/Name/Type/IsSlave/ServerAddr/ModuleFile/DisplayName/EnableModule/EnableCallBack/Guid</code>）、
+<code>Procedure</code> 的 7 个属性（<code>Index/DisplayName/ShieldGlobalCtrl/ContinueExecuteTimGap/Guid/StopWhenNG/RunTimeout</code>）、
+订阅行 <code>Relation="子ID . 输入名 . 父ID . 输出名 . 索引模块 . 是否常量 . 索引 . 1"</code> 全部对齐。</p>
+<p><b>唯一有意保留的差异</b>：<code>SaveInfo/@Name</code> 写 <code>SunEyeVision.exe</code>（原厂写 <code>VisionMaster.exe</code>），
+属产品中立命名（rule-026），不改回。</p>
+<p><b>schemaVersion 未递增</b>：本轮只做增量字段（<code>MainInterfaceInfo</code> / <code>GlobalSriptInfo</code> / <code>SaveImageGlobalParam</code>），
+缺这三段的老 <code>.Sev</code> 仍可打开，不构成破坏性结构变更，故不触发 rule-022 的「结构变更必须升 schemaVersion 并提供迁移器」。
+一旦出现删除/改语义的段落变更，再升版本并补迁移器。</p>
+<div class="note">
+<p><b>未验证</b>：保存重开逐块一致、取消保存/加载回空闲、进度可查这三条验收要求运行期观察，
+本轮只做了代码与样本静态对照，未启动程序。</p>
+</div>
+
+<h3>图像源图片附件往返（2026-12-06 验证）</h3>
+<p>用临时控制台直接构造模型验证（不启动产品）：模块 <code>ImageSource</code> 带 <code>ImageNumber=2</code>、
+两个 <code>ImagePath{i}</code> 指向临时 <code>.bmp</code>，保存后包内出现
+<code>SolutionFile/ModuleAttachments/0-pic0.bmp</code> 与 <code>0-pic1.bmp</code>；读回的模块参数只剩
+<code>ImageNameList=0-pic0.bmp|0-pic1.bmp</code>，<code>CurrentImagePath</code> 已改成
+<code>&lt;RootPath&gt;\Applications\ImageTemp\SevImageSrcTemp\0-pic1.bmp</code>，
+<code>ImagePath0</code>/<code>ImageNumber</code> 按设计不落盘。再存一次：附件仍是 2 个、名字列表不变，没有翻倍。</p>
+
+<h3>子集导出载荷：原厂走二进制命令，内部格式仍未解（2026-12-06）</h3>
+<p>导出侧命令码已定位：<code>IMVS_GetModuleExportData</code> 的发送函数
+（<code>iMVS-6000PlatformSDK.dll</code> <code>0x69f6a0</code>）里立即数 <code>1068</code>（<code>0x42c</code>），
+导入侧 <code>05946_18069fbe0</code> 走 <code>0x42d</code>；两者都经
+<code>ServerSetBinaryData(m_fnServerSetBinaryData)</code> 传二进制，
+服务端 <code>02119</code> 的 <code>case 0x42c</code> 调 <code>02227_18062e5d0</code>，
+后者把报文头按分隔符拆成 3 段（<code>FUN_18058cf50</code>，不足 3 段报 <code>0xE0000001</code>），
+再调 <code>FUN_180658fc0</code>（<code>02724</code>）完成导出并把结果串写回。</p>
+<p><b>未解</b>：载荷内部的字节结构（模块块串还是别的容器）。因此本方
+<code>SaveSubsetToBytes</code> 仍写旧的单 <code>solution.json</code> 容器，不擅自换格式——
+它最终是 <code>IMVS_ExportMultiModuleData</code> 暴露给调用方的字节，属公开 SDK 契约。</p>
+
+<h2>C8 资源占用生产方：原厂插件 PlugMonitorResource 已完整取证并接管（2026-12-06）</h2>
+<table>
+<tr><th>项</th><th>原厂证据</th><th>本方落地</th></tr>
+<tr><td>插件身份</td><td><code>Applications/Server/PlugMonitorResource.dll</code>，267,776 B，
+sha256 <code>711a00d34f28492815661cc40459b79c9008385fc343db4467520ff1bf0be375</code>，1238 个函数</td>
+<td>—（不引用原厂二进制）</td></tr>
+<tr><td>启停链</td><td><code>InitPluginInstance</code>：取 <code>CMonitorResourceUsage</code> 单例 →
+<code>LoadCfgParam</code>（<code>0x180022910</code>）→ <code>StartMonitorThread</code>（<code>0x180021ec0</code>，
+<code>_beginthreadex</code>，线程体 <code>0x180021ea0</code> → <code>DoMonitorRes</code>）；
+<code>StopMonitorThead</code>（<code>0x180021fc0</code>）置 <code>+0x10=1</code> 后
+<code>WaitForSingleObject</code> 等线程退出</td>
+<td><code>SevPlatformResourceMonitor</code>：后台线程 + 退出标志 + <code>Join(2000)</code>；
+建句柄时启动（仅模式 0 / 模式 1 这类“服务端角色”），<code>DestroyHandle</code> 先停线程再回收</td></tr>
+<tr><td>配置</td><td><code>0x180002e40</code> 取服务端配置目录并拼 <code>ServerConfiguration.ini</code>；
+<code>LoadCfgParam</code> 读键 <code>ResourceMonitorInterval</code>（长度 0x17）→ <code>atoi</code>，
+<code>&lt; 1</code> 夹到 1；键取不到时日志
+<code>Get config param[%s] from file fail, use default value.</code> 并置默认 <b>5</b>；
+随后日志 <code>Now resource monitor interval[%d]</code></td>
+<td>同文件同名同键：宿主输出根部署 <code>ServerConfiguration.ini</code>（<code>ResourceMonitorInterval = 5</code>）；
+解析 <code>#</code> 注释 + <code>键 = 值</code>；缺键默认 5，值非整数按 <code>atoi</code> 得 0 再夹到 1</td></tr>
+<tr><td>采样节奏</td><td><code>DoMonitorRes</code>：每轮先 <b>20 × <code>Sleep(0x32)</code></b>（=1 秒，期间检查退出标志），
+采一次三项；累计到间隔秒数后调 <code>SendResourceUsage2PlugMgr</code> 并清零计数</td>
+<td>同：50ms × 20 检查退出，逐秒采样，满间隔秒数上报一次</td></tr>
+<tr><td>报文</td><td><code>_snprintf(&amp;buf,0x7f,"%d-%d-%d-%d")</code>，调用点 <code>0x180022663</code>；
+四个实参：<code>r9d=0x7db</code>(=2011，<code>0x18002264d</code>)、栈 <code>+0x20</code>=<code>ESI</code>（内存，<code>0x180022649</code>）、
+栈 <code>+0x28</code>=<code>EBX</code>（CPU，<code>0x180022645</code>，同一寄存器在 <code>0x1800226eb</code> 日志里标为
+<code>CPU[%d]</code>）、栈 <code>+0x30</code>=<code>EDI</code>（磁盘，<code>0x180022641</code>，<code>0x1800226e7</code> 标为
+<code>DiskFreeMB[%d]</code>）。即载荷<b>只有三段</b>，第 4 段网络不存在</td>
+<td>广播宏 <code>2011</code> 载荷 <code>内存-CPU-磁盘</code>；本进程内同步走 infoType <code>776</code></td></tr>
+<tr><td>内存口径</td><td><code>GetOsMemoryUse</code>（<code>0x180025bc0</code>）：<code>GlobalMemoryStatusEx</code> →
+返回 <code>dwMemoryLoad</code>（使用<b>百分比</b>）</td><td>同：<code>GlobalMemoryStatusEx</code> + <code>dwMemoryLoad</code></td></tr>
+<tr><td>CPU 口径</td><td>内联 <code>CalcCpuUsageRate</code>：<code>GetSystemTimes</code> 前后帧求差，
+<code>total = ΔUser + ΔKernel</code>；非 Win10 用 <code>(ΔUser - ΔIdle + ΔKernel)*100/total</code>；
+Win10+ 用 <code>offset - ΔIdle*100/total</code>，<code>offset</code> 按空闲率 60/75/90/95 分档取 120/115/110/105/100；
+<code>&gt;100</code> 记 <code>CalcCpuUsageRate cpu [%u] &gt; 100</code> 并夹到 100；版本判据
+<code>SystemVersionMoreThanWin10</code>（<code>0x180022070</code>）= <code>major*100+minor &gt; 601</code></td>
+<td>同：保留两套公式与分档，版本判据一致，越界夹到 100（原厂为无符号比较，负数同样落到夹紧分支）</td></tr>
+<tr><td>磁盘口径</td><td><code>DiskOnThisProcessFreeBytes</code>（<code>0x180025ca0</code>）：
+<code>GetModuleFileNameW(NULL)</code> → 去文件名得目录 → <code>GetDiskFreeSpaceExW</code> 取可用字节 → <code>&gt;&gt; 0x14</code>（MB）</td>
+<td>同：<code>AppContext.BaseDirectory</code> 为目录，<code>GetDiskFreeSpaceExW</code> 可用字节 <code>&gt;&gt; 20</code></td></tr>
+</table>
+<div class="note">
+<p><b>由此关闭的缺口</b>：接收链（宏 2011 → infoType 776 → <code>OnResourceUsagePush</code> →
+<code>SevSolution.MemeryUsed/CPUUsed</code>）此前已通，但<b>无人产生值</b>，界面恒为 0；
+本批补上生产方后，本地模式与自起服务端模式都有真实数值，远端客户端通过 2011 推送获得。</p>
+<p><b>未验证</b>：只做了编译与部署核对（<code>ServerConfiguration.ini</code> 已随宿主输出）。采样间隔是否符合配置、
+面板数值是否随负载变化、模式 1 下 2011 广播是否到达客户端，均需实机运行确认，按用户要求测试后置。</p>
+</div>
+
+<h2>2017 流程注销接收侧已接入，并查清模式 2 的真实前置：对象同步（2026-12-06）</h2>
+<table>
+<tr><th>项</th><th>证据</th><th>结论</th></tr>
+<tr><td>2017 报文</td><td><code>CServerManager::ParseProcedureUnregisterInfo</code>（<code>06091_1806d05b0</code>）：
+<code>FUN_18063d6d0(param_2, DAT_180ab4910, …)</code>，分隔符实测 <code>"*"</code>；少于 4 段回 <code>0xE0000007</code>；
+第 1/2/4 段 <code>atoi</code>、第 3 段按 <code>%s</code> 写 64 字节</td>
+<td>载荷 <code>流程ID*错误码*流程名*客户端类型</code></td></tr>
+<tr><td>2017 结构</td><td>解析侧落点：<code>+0=第4段</code>、<code>+4=第1段</code>、<code>+8=第2段</code>、<code>+12=名字(64)</code>，
+<code>memset 0x58</code> 加尾部保留共 92 字节；回调 <code>infoType 0x314</code>；
+与本方 <code>ImvsSdkDefine.IMVS_PROCEDURE_UNREGISTER_INFO</code>（<code>nClientType/nProcessID/nErrorCode/strProcessName[64]/nReserved[4]</code>，
+<code>Marshal.SizeOf</code> = 92）逐字段吻合</td>
+<td>已按该顺序还原并走 infoType <code>788</code></td></tr>
+<tr><td>2017 生产侧</td><td>载荷里的 <code>nClientType</code> 是<b>发起删除的客户端类型</b>；
+本方 <code>SevSolution.cs:4349</code> 的消费判据是 <code>nClientType != 0</code> 才摘对象（0 表示本机已删、跳过）</td>
+<td><b>暂不广播</b>：当前没有远端删除命令，无法归因发起方；<code>HandleServerCommand</code> 也还没拿到会话身份。
+硬发 0 会被对端跳过，发任意非 0 是编造契约</td></tr>
+</table>
+<div class="note">
+<p><b>由此暴露的模式 2 真实前置：对象同步。</b>原厂客户端没有独立对象图——模块增删、连线、参数、订阅全部落在服务端；
+本产品客户端目前仍在自己进程内建方案、改参数，服务端只有一份空方案。因此：</p>
+<ul>
+<li><b>1085/1086 已解出字段但不可接</b>：<code>SM_SaveSolution</code>（<code>05805_180665c60:238-247</code>）
+报文 <code>"%d-%d\t%s\t%s\t%s\t%d"</code> = 命令码、<code>clientType(+0x1ac)</code>、
+<b>客户端缓存的当前方案路径(<code>param_1+0x1c0</code>)</b>、传入路径、密码、一个 0/1 标志；
+<code>SM_LoadSolution</code>（<code>05808_180666cb0:410-419</code>）为命令码、<code>clientType</code>、路径、密码、
+<code>FUN_1806e4000</code> 生成的串、<code>(uint)param_5</code>。把保存/加载投到服务端，只会存/取那份空方案。</li>
+<li><b>对象同步不在这 38 条命令里</b>：<code>SM_AddOneModule</code>（<code>05792_180663ab0:83</code>）的请求是
+<code>"%d-%u\t%u\t%s\t%s\t%u"</code>，第一个 <code>%d</code> 取自入参结构 <code>*param_2</code> 而<b>不是常量</b>，
+说明增删模块走的是另一套由调用方携带命令码的通道；该通道的命令集与字段尚未取证。</li>
+<li><b>已知不一致（必须先定）</b>：模式 2 下 <code>ExecuteAllProcedures</code> 已按 1003 投到服务端，
+但服务端没有客户端正在编辑的方案，实际执行的是空方案。在对象同步落地前，这条要么改回本地执行、
+要么显式返回不支持；不能保留“看起来执行成功”的假成功。</li>
+</ul>
+<p>因此后续不再逐条补业务命令码，先把“对象同步通道”的取证与设计做完，再一次性接通方案打开/保存/执行。</p>
+</div>
+
+<h2>模式 2 业务闸门与对象同步命令集（2026-12-06）</h2>
+<div class="note">
+<p><b>业务闸门</b>：对象同步通道落地前，业务动作（执行一次 1003、关闭方案 1084、查询 1054/1039）一律留在持有方案的一侧，
+由 <code>SevPlatformHost.RemoteBusinessOperationsEnabled = false</code> 统一控制，并在首次走本地时记一次说明。
+此前“投到服务端执行空方案却回 OK”的假成功已消除；命令码处理分支保留，对象同步落地后打开开关即可。</p>
+</div>
+<table>
+<tr><th>命令</th><th>方法</th><th>报文</th><th>证据</th></tr>
+<tr><td>1004</td><td><code>SM_CloseOneModule</code></td><td><code>"%d-%s-%d"</code></td><td><code>05793_180663f90:27</code></td></tr>
+<tr><td>1005</td><td><code>SM_ConnectOneModule</code></td><td><code>"%d-%s-%u-%s-%u"</code></td><td><code>05796_180664890:20</code></td></tr>
+<tr><td>1006</td><td><code>SM_DisConnectOneModule</code></td><td><code>"%d-%s-%u-%s-%u"</code></td><td><code>05797_180664a80:20</code></td></tr>
+<tr><td>1018</td><td><code>SM_SetModuDisplayName</code></td><td><code>"%d-%u-%s"</code></td><td><code>05833_180671900:28</code></td></tr>
+<tr><td>1019</td><td><code>SM_AddOneModuleWithProcId</code></td><td><code>"%d-%s-%u"</code></td><td><code>05824_18066fe80:28</code></td></tr>
+<tr><td>1020</td><td><code>SM_AddOneModule</code></td><td><code>"%d-%u\t%u\t%s\t%s\t%u"</code>
+（命令码、父节点类型、父节点 ID、模块 DLL 名、显示名、等待毫秒）</td>
+<td><code>05792_180663ab0:83</code>；调用点 <code>0x180663bf7</code> 的 <code>r9d=0x3fc</code>(=1020)、
+<code>[rsp+0x20]=[rbx]</code>(nParentNodeType)、<code>[rsp+0x28]=[rbx+4]</code>(nParentNodeID)、
+<code>[rsp+0x30]=rbx+8</code>(strModuleDllName)、<code>[rsp+0x38]=rbx+0x48</code>(strDisplayName)、
+<code>[rsp+0x40]=[rbx+0x148]</code>(nWaitTime)，与 <code>IMVS_SYNC_ADD_ONE_MODULE_INFO</code> 偏移完全一致</td></tr>
+<tr><td>1026</td><td><code>SM_DeleteOneProcess</code></td><td><code>"%d-%u-%d"</code></td><td><code>05831_180671500:28</code></td></tr>
+<tr><td>1027</td><td><code>SM_SetProcName</code></td><td><code>"%d-%u-%s"</code></td><td><code>05832_180671690:59</code></td></tr>
+<tr><td>1031 / 1032 / 1033</td><td><code>SM_ContinousRunStart_V30</code> / <code>SM_StopExecute_V30</code> /
+<code>SM_SetContinousRunInterval_V30</code></td><td><code>"%d-%u"</code> / <code>"%d-%u-%u"</code> / <code>"%d-%u-%u"</code></td>
+<td><code>05826_180670230:28</code> / <code>05827_1806703b0:28</code> / <code>05828_180670550:28</code></td></tr>
+<tr><td>1034</td><td><code>SM_ShieldProcess</code></td><td><code>"%d-%u-%u"</code></td><td><code>05839_180673290:27</code></td></tr>
+<tr><td>1055</td><td><code>SM_SetProcRunParam</code> / <code>SM_SetProcedureWaitTime</code></td>
+<td><code>"%d-%u-%d-%u"</code> / <code>"%d-%u-%u-%u"</code></td>
+<td><code>05847_180676390:28</code> / <code>05979_1806abe60:28</code>（同码两形态）</td></tr>
+<tr><td>1008 / 1009 / 1010</td><td><code>SM_StopExecute</code> / <code>SM_SetContinousRunInterval</code> / <code>SM_SetMaxModuleNum</code></td>
+<td><code>"%d-%u"</code> ×3</td><td><code>05801_180665210:18</code> / <code>05802_180665350:19</code> / <code>05850_180677020:18</code></td></tr>
+<tr><td>1011 / 1012</td><td><code>SM_SubscribeResultEx</code> / <code>SM_UnSubscribeResultEx</code></td>
+<td><code>"%d-%u . %s . %u . %s . %u . %u . %s . %u"</code></td><td><code>05803_180665490:29</code> / <code>05804_1806659a0:29</code></td></tr>
+<tr><td>1107</td><td><code>SM_SetAutoSaveSolState</code></td><td><code>"%d-%u"</code></td><td><code>05967_1806a8cd0:18</code></td></tr>
+</table>
+<div class="note">
+<p><b>提取方法修正</b>：此前按“局部变量常量 + <code>_snprintf_s</code>”只能拿到 38 条，漏掉这类写法——
+命令码被直接装进 <code>r9d</code> 作为变参（如 <code>sprintf_s(buf,0xc800,"%d-%s-%u-%s-%u",<b>0x3ed</b>,…)</code>），
+或在 <code>FUN_1806ef020</code>（<code>_vsnprintf_s</code> 包装）调用点前用 <code>41 B9 imm32</code> 装载。
+按这两种形态重扫后，命令表从 47 行 / 38 码扩到 <b>68 行 / 57 码</b>，对象同步的增删/连接/订阅命令已全部定位
+（<code>docs/07-工具逆向/native/platform-command-map.tsv</code>）。</p>
+<p><b>下一步</b>：按 1020 这条已完整解出的命令做第一个远端对象写操作模板——客户端把 <code>IMVS_AddOneModule</code>
+投成 <code>1020</code>，服务端建模块后回填 <code>nNodeID</code>；跑通后再按同一形态铺 1004/1005/1006/1018/1019/1026/1027。</p>
+</div>
+
+<h2>模式 2 对象模型拆分设计（2026-12-06，只出设计未改代码）</h2>
+<table>
+<tr><th>候选</th><th>做法</th><th>判断</th></tr>
+<tr><td>A. 客户端代理（原厂形态）</td><td>客户端不再本地持有引擎方案；<code>IMVS_*</code> 写操作全部投成命令，
+读操作与对象状态由服务端推送（已接 2002/2007/2017/2011/2003）填充本地代理缓存</td>
+<td><b>选 A</b>。原厂客户端本来就是代理（<code>CSevObjectBase</code> + <code>ModuleManager</code> 已随托管源码迁入），
+差异最小，且不需要新语义</td></tr>
+<tr><td>B. 双引擎同步</td><td>两端各持一份对象图，另做双向同步</td><td>否。原厂没有这层，等于自造一致性协议，
+冲突/回滚/延迟都要自己定义</td></tr>
+<tr><td>C. 只做单进程</td><td>删掉模式 1/2</td><td>否。与“和原厂一致”冲突；且传输层已落地，删了要重来</td></tr>
+</table>
+<div class="note">
+<p><b>拆分点</b>：<code>SevCorePlatformBackend.Engine</code> 现在同时承担“权威对象图 + 执行 + 结果”，
+模式 2 下要把权威侧留在服务端进程，客户端只保留代理缓存（模块信息、连接表、订阅表、流程信息）。
+接口不动（<code>ISevPlatformHostBackend</code>），新增一个远端实现：
+每个方法按已取到的命令码投递，应答回填出参；读方法优先读推送缓存，必要时发查询命令。</p>
+<p><b>首批配对（命令 → 推送）</b>：<code>1020/1019</code> 建模块 → 服务端建完广播 <code>2002</code>；
+<code>1004/1026</code> 删模块/删流程 → 广播 <code>2002</code>/<code>2017</code>；
+<code>1005/1006</code> 连接/断开 → 需确认服务端是否有对应推送（<code>0x7f?/连接表</code> 段尚未解码）；
+<code>1011/1012</code> 订阅/退订 → 结果走 <code>2002</code> 系列；
+<code>1027/1018</code> 改名 → <code>2002</code> 回带新名字。</p>
+<p><b>先做的第一条</b>：<code>1020</code>。客户端 <code>IMVS_AddOneModule</code> 改走命令，服务端建模块后按
+<code>SM_AddOneModule</code> 的应答解析（<code>05792_180663ab0:100-180</code>：应答按
+<code>DAT_180ac531c</code> 拆分、首段须为 <code>OK</code>、至少 5 段，逐段回填 <code>IMVS_MODULE_INFO</code>）回填；
+跑通后再按同上形态铺其余命令。</p>
+<p><b>风险（须评估后再动）</b>：这条链触及工作流执行、方案持久化与撤销历史，
+按 AGENTS.md「修改工作流执行前先评估跨模块影响」执行；开关 <code>RemoteBusinessOperationsEnabled</code>
+在第一条命令端到端验证通过前保持 <code>false</code>。</p>
+</div>
+
+<h2>模式 2 对象同步前两条命令已端到端接通（1020 建模块 / 1026 删流程，2026-12-06）</h2>
+<table>
+<tr><th>命令</th><th>请求报文（原厂）</th><th>应答/推送</th><th>本方落点</th></tr>
+<tr><td>1020 <code>SM_AddOneModule</code></td>
+<td><code>"%d-%u\t%u\t%s\t%s\t%u"</code> = 命令码、父节点类型、父节点 ID、模块 DLL 名、显示名、等待毫秒
+（调用点 <code>0x180663bf7</code> 实参逐段核对，见上节）</td>
+<td>应答按 <code>\t</code> 拆、首段 <code>OK</code>，其后 <code>nNodeID</code>、<code>nModuleType</code>、
+模块名、显示名（解析落点 <code>+0 / +0x150 / +0x104 / +4</code>，与
+<code>IMVS_MODULE_INFO</code> 的 <code>nNodeID / nModuleType / strModuleName / strDisplayName</code> 完全对应）；
+服务器建完广播 <code>2002</code></td>
+<td>服务端 <code>HandleServerCommand</code> 接 1020：建模块 → 广播 2002 → 按上述四段应答；
+客户端 <code>SevPlatformClient.AddOneModule</code>；宿主 <code>AddModule</code> 远端分支回填 <code>IMVS_MODULE_INFO</code></td></tr>
+<tr><td>1026 <code>SM_DeleteOneProcess</code></td>
+<td><code>"%d-%u-%d"</code> = 命令码、流程 ID、<b>发起方客户端类型</b>
+（<code>05831_180671500:28</code> 前：<code>r9d=0x402</code>、<code>[rsp+0x20]=EBX</code>、
+<code>[rsp+0x28]=[rdi+0x1ac]</code>）</td>
+<td>服务端删记录后广播 <code>2017</code>，载荷 <code>流程ID*错误码*名称*客户端类型</code>；
+客户端以 <code>nClientType != 0</code> 摘除（<code>SevSolution.cs:4349</code>）</td>
+<td>服务端接 1026：<code>RemoveProcess</code> → 按发起方类型广播 2017；
+客户端 <code>DeleteOneProcess</code>；宿主 <code>RemoveProcess</code> 远端分支</td></tr>
+</table>
+<div class="note">
+<p><b>2017 的归因缺口由此关闭</b>：此前“没有远端删除命令、无法知道发起方类型”而不广播；
+现在 1026 载荷自带发起方 <code>clientType</code>，服务端按它广播，正是原厂的判据来源。</p>
+<p><b>两条命令都受 <code>RemoteBusinessOperationsEnabled</code> 闸门控制</b>，当前仍为 <code>false</code>：
+客户端会把动作留在本地、并提示一次；服务端侧命令处理已可用（任何远端客户端连上即生效）。
+开关在对象同步全套（增删/连接/改名/订阅）落地并跑通双实例后统一打开。</p>
+<p><b>未验证</b>：两条命令的往返、2002/2017 推送对客户端代理的影响均未实机跑过；应答四段形状来自
+<code>05792_180663ab0:100-180</code> 的解析落点，实现时已逐段对齐，但仍需双实例确认。</p>
+</div>
+
+<h2>对象同步齐全：业务命令报文口径逐项解出并接线（2026-12-06）</h2>
+<p>1020/1026 之后，把服务端对象同步所需的其余命令一次补齐。格式串此前已从发送侧取出，
+本轮把每段实参落到具体寄存器/栈槽，解决了两类悬空：<b>常量占位</b>（<code>%s</code> 实际是字面量
+<code>"none"</code>）与<b>结构字段顺序</b>（1011/1012 的 8 段）。</p>
+<table>
+<tr><th>命令</th><th>取证实参（机器码落点）</th><th>最终报文</th></tr>
+<tr><td>1004 <code>SM_CloseOneModule</code></td>
+<td>构造点 <code>0x180664034</code>：<code>lea rax,[0xac53f4]</code> → 常量 <code>"none"</code>；
+<code>mov [rsp+0x28], ebx</code>，<code>ebx=edx</code> 即模块 ID</td>
+<td><code>1004-none-&lt;模块ID&gt;</code></td></tr>
+<tr><td>1005 / 1006 连接 / 断开</td>
+<td><code>0x18066498e</code> / <code>0x180664b70</code>：<code>lea rax,[0xac53f4]</code>（<code>"none"</code>）同时写入
+<code>[rsp+0x20]</code> 与 <code>[rsp+0x30]</code>；<code>[rsp+0x28]=edi</code>（前置 ID）、
+<code>[rsp+0x38]=ebx</code>（后置 ID），prolog 为 <code>mov ebx,r8d</code> / <code>mov edi,edx</code></td>
+<td><code>1005-none-&lt;前置&gt;-none-&lt;后置&gt;</code>（1006 同形）</td></tr>
+<tr><td>1019 <code>SM_AddOneModuleWithProcId</code></td>
+<td><code>0x18066ff84</code>：<code>[rsp+0x20]=rdi</code>（模块名）、<code>[rsp+0x28]=ebx</code>（流程 ID），
+prolog 为 <code>mov rdi,rdx</code> / <code>mov ebx,r8d</code></td>
+<td><code>1019-&lt;模块名&gt;-&lt;流程ID&gt;</code></td></tr>
+<tr><td>1018 / 1027 改名</td>
+<td>格式 <code>"%d-%u-%s"</code>，入口 <code>IMVS_SetModuDisplayName</code> / <code>IMVS_SetProcName</code>
+直接把模块 ID / 流程 ID 与名字转发过去（<code>05354_180648080:43</code>、<code>05353_180647f70:43</code>）；
+1027 入口还校验字符数 ≤ 16、字节数 &lt; 64</td>
+<td><code>1018-&lt;模块ID&gt;-&lt;名字&gt;</code> / <code>1027-&lt;流程ID&gt;-&lt;名字&gt;</code></td></tr>
+<tr><td>1010 / 1034</td>
+<td><code>IMVS_SetMaxModuleNum(handle, 上限)</code> → <code>"%d-%u"</code>；
+<code>IMVS_ShieldProcess(handle, 流程ID, 屏蔽标志)</code> → <code>"%d-%u-%u"</code></td>
+<td><code>1010-&lt;上限&gt;</code> / <code>1034-&lt;流程ID&gt;-&lt;屏蔽标志&gt;</code></td></tr>
+<tr><td>1038 <code>SM_EnableModule</code></td>
+<td>报文 <code>"%d-%u-%u-%u"</code>；入口 <code>IMVS_EnableModule(handle, 模块ID, 启用标志)</code>
+在 <code>05364_180648ad0:43</code> 转发为 <code>FUN_180677ee0(...,1)</code>，<b>回调标志恒为 1</b></td>
+<td><code>1038-&lt;模块ID&gt;-&lt;启用标志&gt;-1</code></td></tr>
+<tr><td>1011 / 1012 订阅 / 退订</td>
+<td>构造点 <code>0x180665681</code> 的 8 个栈槽与结构偏移逐项吻合：
+<code>+0x00 nSubModuleID</code>、<code>+0x04 strSubInput[256]</code>、<code>+0x104 nPubModuleID</code>、
+<code>+0x108 strPubOutput[256]</code>、<code>+0x208 nIsPubConstant</code>、
+<code>+0x20C nIndexModuleID</code>、<code>+0x210 strIndex[256]</code>、<code>+0x310 nIsIndexConstant</code></td>
+<td><code>1011-&lt;订阅方ID&gt; . &lt;订阅输入&gt; . &lt;发布方ID&gt; . &lt;发布输出&gt; . &lt;发布常量&gt; . &lt;索引模块ID&gt; . &lt;索引名&gt; . &lt;索引常量&gt;</code>（字段间隔是 <code>" . "</code>）</td></tr>
+</table>
+<div class="note">
+<p><b>实现落点</b>：客户端 <code>SevPlatformClient</code> 新增 11 个命令常量与 9 个发送方法；
+服务端 <code>HandleServerCommand</code> 按上述报文口径解析并调用同一套本地实现；
+宿主入口 <code>RemoveModule</code> / <code>ConnectModules</code> / <code>DisconnectModules</code> /
+<code>AddModuleWithProcessId</code> / <code>SetModuleDisplayName</code> / <code>SetProcessName</code> /
+<code>SetMaxModuleNum</code> / <code>ShieldProcess</code> / <code>EnableModule</code> /
+<code>SubscribeResult</code> / <code>UnsubscribeResult</code> 各加远端分支。</p>
+<p><b>解析口径</b>：1018/1027 的名字在尾部，按“前两段 + 其余重组”切分（等于 <code>sscanf_s "%d-%u-%s"</code>）；
+1019 的名字在中间，按最后一个 <code>'-'</code> 定流程 ID，其余全是名字。</p>
+<p><b>未验证</b>：11 条命令的往返仍未实机跑过，<code>RemoteBusinessOperationsEnabled</code> 保持 <code>false</code>；
+服务端处理已可用，客户端动作仍留在持有方案的一侧。</p>
+<p><b>静态自洽核对（2026-12-06，替代部分运行期检查）</b>：逐条比对「客户端发送拼装 ↔ 服务端切分 ↔ 宿主入口」，
+未发现字段错位：1004 取第 2 段、1005/1006 取第 2/4 段（首段 <code>none</code> 跳过）、1018/1027 第 1 段 ID + 其余重组名字、
+1019 末段流程 ID、1010 单值、1034 两段、1038 三段（第 3 段回调标志另落 <code>SetReportModuleResult</code>）、
+1011/1012 八段 <code>" . "</code>（<code>TryParse</code> 只在首个 <code>'-'</code> 切命令码，载荷里不含宏号）。
+两处边界仍需运行期确认：1018/1027 传空名字时服务端按空串处理，1019 的模块名若本身含 <code>'-'</code> 会按末段定流程 ID。</p>
+</div>
+
+<h2>后续任务</h2>
+<table>
+<tr><th>编号</th><th>内容</th><th>依赖</th></tr>
+<tr><td>C1</td><td>取证服务端监听建立（<code>FUN_1806165e0</code> / <code>GetTcpFreePort</code>）与 SMQComm/scommunication 消息头、命令码、共享内存布局</td><td>—</td></tr>
+<tr><td>C2</td><td><code>CreateHandle</code> 按 <code>nHandleType</code> 分支（已完成，1/2/3 显式报未接入）</td><td>—</td></tr>
+<tr><td>C3</td><td>服务端宿主承载引擎、会话与订阅</td><td>C1、C2</td></tr>
+<tr><td>C4</td><td>传输层（TCP + 消息编解码 + 共享内存）</td><td>C1</td></tr>
+<tr><td>C5</td><td>客户端远程后端与句柄路由</td><td>C3、C4</td></tr>
+<tr><td>C6</td><td>模式 1 自起服务端与生命周期、模式 3 路径</td><td>C1、C3、C5</td></tr>
+<tr><td>C7</td><td>服务端到客户端的回调与结果推送（0-13 类型）</td><td>C4、C5</td></tr>
+</table>
+
+<h2>风险</h2>
+<ul>
+<li>原厂消息契约的取证成本最高：<code>SMQComm.dll</code> 919 函数、<code>scommunication.dll</code> 524 函数；
+若消息头/命令码逐条对齐，工作量远大于业务逻辑本身。</li>
+<li>C3/C5 会把现有 <code>SevCorePlatformBackend</code> 一分为二（服务端侧 + 客户端代理），
+需要保持 228 个 SDK 入口的签名与错误码不变。</li>
+<li>模式 1 的单实例、端口分配与回收必须按原厂 <code>GetTcpFreePort</code> 语义，不能自造端口规则。</li>
+</ul>
+</body>
+</html>

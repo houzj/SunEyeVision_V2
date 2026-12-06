@@ -1,0 +1,73 @@
+
+undefined8 * FUN_1800270f0(undefined8 *param_1)
+
+{
+  param_1[2] = 0;
+  param_1[3] = 0;
+  param_1[4] = 0;
+  param_1[7] = 0;
+  param_1[8] = 0;
+  param_1[9] = 0;
+  *param_1 = YExcel::BOF::vftable;
+  *(undefined2 *)(param_1 + 1) = 0x809;
+  param_1[5] = 0x10;
+  param_1[6] = 0x14;
+  param_1[0xe] = 0;
+  param_1[0xf] = 0;
+  param_1[0x10] = 0;
+  param_1[0x13] = 0;
+  param_1[0x14] = 0;
+  param_1[0x15] = 0;
+  param_1[0xc] = YExcel::Workbook::Window1::vftable;
+  *(undefined4 *)(param_1 + 0x16) = 0x780078;
+  *(undefined4 *)((longlong)param_1 + 0xb4) = 0x24543b1f;
+  *(undefined4 *)(param_1 + 0x17) = 0x38;
+  *(undefined4 *)((longlong)param_1 + 0xbc) = 0x10000;
+  *(undefined2 *)(param_1 + 0x18) = 600;
+  *(undefined2 *)(param_1 + 0xd) = 0x3d;
+  param_1[0x11] = 0x12;
+  param_1[0x12] = 0x16;
+  param_1[0x19] = 0;
+  param_1[0x1a] = 0;
+  param_1[0x1b] = 0;
+  param_1[0x1c] = 0;
+  param_1[0x1d] = 0;
+  param_1[0x1e] = 0;
+  param_1[0x1f] = 0;
+  param_1[0x20] = 0;
+  param_1[0x21] = 0;
+  param_1[0x22] = 0;
+  param_1[0x23] = 0;
+  param_1[0x24] = 0;
+  param_1[0x27] = 0;
+  param_1[0x28] = 0;
+  param_1[0x29] = 0;
+  param_1[0x2c] = 0;
+  param_1[0x2d] = 0;
+  param_1[0x2e] = 0;
+  param_1[0x25] = YExcel::Workbook::SharedStringTable::vftable;
+  param_1[0x2f] = 0;
+  param_1[0x30] = 0;
+  param_1[0x31] = 0;
+  param_1[0x32] = 0;
+  *(undefined2 *)(param_1 + 0x26) = 0xfc;
+  param_1[0x2a] = 8;
+  param_1[0x2b] = 0xc;
+  FUN_180029240(param_1 + 0x33);
+  param_1[0x49] = 0;
+  param_1[0x4a] = 0;
+  param_1[0x4b] = 0;
+  param_1[0x4e] = 0;
+  param_1[0x4f] = 0;
+  param_1[0x50] = 0;
+  param_1[0x47] = YExcel::YEOF::vftable;
+  *(undefined2 *)(param_1 + 0x48) = 10;
+  param_1[0x4c] = 0;
+  param_1[0x4d] = 4;
+  *(undefined4 *)(param_1 + 10) = 0x50600;
+  *(undefined4 *)((longlong)param_1 + 0x54) = 0x7cd19a0;
+  *(undefined4 *)(param_1 + 0xb) = 0xc0c9;
+  *(undefined4 *)((longlong)param_1 + 0x5c) = 0x306;
+  return param_1;
+}
+

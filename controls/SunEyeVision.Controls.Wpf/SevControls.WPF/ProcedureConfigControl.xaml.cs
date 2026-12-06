@@ -763,8 +763,6 @@ public partial class ProcedureConfigControl : ServiceProvideControl, INotifyProp
 			if (ROIPartUI is ModuleResultView moduleResultView2)
 			{
 				moduleResultView2.Tag = curTabControlBase;
-				// 原厂参数页在“模块输入图像”上画 ROI：先切到输入图，再刷新 ROI 可见性。
-				moduleResultView2.EnsureInputImageSelected();
 				moduleResultView2.SetRoiVisible();
 			}
 			DecoratorSelectedItem = data;

@@ -69,17 +69,14 @@ public class SevModule : SevFrameTreeBase, ISevModule, ISevFrameBase, IParent, I
 
 	internal Dictionary<int, SevIO> leafIOsWithoutTimeStamp = new Dictionary<int, SevIO>();
 
-	// 界面参数表：原厂由服务端为每个模块保存 key → 字节块（参数页、界面状态、GUID 等），
-	// 本产品没有服务端，改由模块自身持有；并发字典因为执行线程与 UI 线程都会读写。
-	internal readonly System.Collections.Concurrent.ConcurrentDictionary<string, byte[]> UIParams = new System.Collections.Concurrent.ConcurrentDictionary<string, byte[]>();
+	// 界面参数表 / 运行参数表 / 二进制参数表：原厂都保存在服务端模块对象上。
+	// 引擎侧（SevEngineWorld）现在是唯一数据源，客户端投影只转发，不再持有第二份，
+	// 否则后端换数据源时会出现「改了一边、另一边还是旧值」。
+	internal IDictionary<string, byte[]> UIParams => SevEngineWorld.Instance.UiParams(ID);
 
-	// 运行参数表：原厂服务端为每个模块保存「参数名 → 值字符串」（Params[key] 走 IMVS_GetParamValue），
-	// 模块创建时按包内 <模块名>Algorithm.xml 的 DefaultValue 初始化。
-	internal readonly System.Collections.Concurrent.ConcurrentDictionary<string, string> ParamValues = new System.Collections.Concurrent.ConcurrentDictionary<string, string>();
+	internal IDictionary<string, string> ParamValues => SevEngineWorld.Instance.Params(ID);
 
-	// 二进制参数表（对应 Params 的 IUserBytesData 通道，走 IMVS_SetBinaryData/GetBinaryData）：
-	// 原厂同样由服务端按键保存字节块，例如图像源的 UseModel 标记、模型数据等。
-	internal readonly System.Collections.Concurrent.ConcurrentDictionary<string, byte[]> ParamBinary = new System.Collections.Concurrent.ConcurrentDictionary<string, byte[]>();
+	internal IDictionary<string, byte[]> ParamBinary => SevEngineWorld.Instance.BinaryParams(ID);
 
 	internal Dictionary<int, SevIO> leafIOs = new Dictionary<int, SevIO>();
 
@@ -1857,13 +1854,13 @@ public class SevModule : SevFrameTreeBase, ISevModule, ISevFrameBase, IParent, I
 	/// <summary>
 	/// 按包内 &lt;模块名&gt;Algorithm.xml 的 DefaultValue 初始化参数表。
 	/// 原件由服务端在创建模块时把默认值写进参数表，本产品没有服务端，改在模块初始化时填写。
+	/// 这里不能因为「参数表已有若干项」就整体跳过：建模块时服务端会先写入模块状态参数
+	/// （如 ImageNumber），一旦提前返回，ImageSourceType 等默认值就永远缺失，
+	/// 读取处（ModuleDisplayDecorator.set_SelectedImage）会抛「参数不存在」并静默隐藏本地图片列表。
+	/// 逐项 TryAdd 本身幂等，已有值不会被覆盖，因此无需整体跳过。
 	/// </summary>
 	private void ApplyDefaultParams(string moduleName)
 	{
-		if (ParamValues.Count != 0)
-		{
-			return;
-		}
 		string moduleDir = ((ISevModule)this).ModuleDir;
 		if (string.IsNullOrEmpty(moduleDir))
 		{
@@ -3894,31 +3891,6 @@ public class SevModule : SevFrameTreeBase, ISevModule, ISevFrameBase, IParent, I
 		throw new NotSupportedException($"模块 {StrModuleName ?? GetType().Name} 未实现执行入口");
 	}
 
-	/// <summary>模块执行历史（按执行先后）。上限与原厂记录表一致（500 条）。</summary>
-	private readonly System.Collections.Generic.List<SevExecutionRecord> executionHistory = new System.Collections.Generic.List<SevExecutionRecord>();
-
-	/// <summary>执行历史快照（供历史结果表读取）。</summary>
-	public IReadOnlyList<SevExecutionRecord> ExecutionHistory => executionHistory;
-
-	/// <summary>
-	/// 本次执行的结果摘要，用于「历史结果」表的「模块数据」列。
-	/// 原厂该列由服务端回传的结果结构拼出，本产品由模块自己给出；默认返回空串。
-	/// </summary>
-	protected virtual string BuildResultSummary()
-	{
-		return string.Empty;
-	}
-
-	/// <summary>执行结束后由执行器调用：按当前执行次数记录一条历史。</summary>
-	internal void RecordExecution()
-	{
-		executionHistory.Add(new SevExecutionRecord(ExecuteCount, DateTime.Now, BuildResultSummary()));
-		if (executionHistory.Count > 500)
-		{
-			executionHistory.RemoveAt(0);
-		}
-	}
-
 	/// <summary>
 	/// 由框架填写的输出端口（模块状态、模块耗时等每个模块都有的框架级输出）。
 	/// 端口不存在时忽略：不同工具声明的端口集合不同，框架级输出属于「有则填」。
@@ -3974,6 +3946,44 @@ public class SevModule : SevFrameTreeBase, ISevModule, ISevFrameBase, IParent, I
 	}
 
 	/// <summary>
+	/// 方案参数恢复完成回调。
+	///
+	/// 原厂由服务端反序列化模块状态并同步模块内部数据（例如全局变量模块的变量表，
+	/// 其真源是模块对象内的 <c>map&lt;name, IMVS_VARIABLE&gt;</c>，方案参数只是它的对外投影）。
+	/// 本产品由文件容器直接写参数表，需要在恢复后由模块据此重建内部状态。
+	/// 默认不做任何事：只把参数表当唯一状态的模块无需实现。
+	/// </summary>
+	protected virtual void OnParamsRestored()
+	{
+	}
+
+	/// <summary>由文件容器在参数恢复完成后调用 <see cref="OnParamsRestored"/>（同程序集内的入口）。</summary>
+	internal void NotifyParamsRestored()
+	{
+		OnParamsRestored();
+	}
+
+	/// <summary>
+	/// 该参数键是否只承载「命令」语义、不参与方案持久化。
+	///
+	/// 原厂服务端在参数写入时就把这类参数消费成模块状态（例如全局变量模块的
+	/// <c>AddVar</c> / <c>ModifyVar</c> / <c>DeleteVar</c> / 分组命令），命令本身不落盘；
+	/// 本产品由模块在 <see cref="OnParamChanged"/> / <see cref="OnBinaryParamChanged"/> 里消费，
+	/// 若照常写盘会让方案文件带上一次性命令与无效指针。
+	/// 默认返回 false：只把参数当持久状态的模块无需实现。
+	/// </summary>
+	protected virtual bool IsTransientParam(string key)
+	{
+		return false;
+	}
+
+	/// <summary>由文件容器在写盘前询问参数是否落盘（同程序集内的入口）。</summary>
+	internal bool IsTransientParamCore(string key)
+	{
+		return IsTransientParam(key);
+	}
+
+	/// <summary>
 	/// 二进制参数是否已存在（例如 ROI 的 RoiType 由参数对象写入，首次创建时需要判断是否要写默认值）。
 	/// </summary>
 	protected bool HasBinaryParam(string key)
@@ -4022,12 +4032,45 @@ public class SevModule : SevFrameTreeBase, ISevModule, ISevFrameBase, IParent, I
 		SevSolution.MarkModified();
 	}
 
+	/// <summary>
+	/// 写入运行时参数：不触发 <see cref="OnParamChanged"/>，也不标记方案已修改。
+	/// 原厂服务端在执行过程中更新 <c>CurrentImagePath</c> 这类运行态参数（如图像源执行时切到下一张），
+	/// 属于运行状态而非用户编辑，不应让关闭方案时弹出保存提示。
+	/// </summary>
+	protected void SetRuntimeParamValue(string key, string value)
+	{
+		ParamValues[key] = value ?? string.Empty;
+	}
+
+	/// <summary>写入运行时二进制参数：不触发回调，也不标记方案已修改（与 <see cref="SetRuntimeParamValue"/> 配对）。</summary>
+	protected void SetRuntimeBinaryParamValue(string key, byte[] value)
+	{
+		ParamBinary[key] = value ?? Array.Empty<byte>();
+	}
+
 	/// <summary>移除模块自有参数（字符串与二进制同键一并移除，用于模型槽位收缩）。</summary>
 	protected void RemoveParam(string key)
 	{
-		ParamValues.TryRemove(key, out _);
-		ParamBinary.TryRemove(key, out _);
+		ParamValues.Remove(key);
+		ParamBinary.Remove(key);
 	}
+
+	/// <summary>
+	/// 本轮执行实际写入过的输出端口，按写入顺序。
+	/// 对应原厂每次执行新建一份 <c>CSingleModuleRst</c>、字段在 <c>VM_M_SetString/SetInt/…</c> 写入时才创建
+	/// （ModuleFrame/02708_1800f4900 构造只建空容器；02743_1800f9c80 NewFieldResult 按需建字段）。
+	/// 平台不按声明补字段：模块没写就没有，NG/异常轮同样只上报已写内容。
+	/// </summary>
+	private readonly List<SevIO> executionResultWrites = new List<SevIO>();
+
+	/// <summary>执行开始：清空本轮结果写入记录（等价原厂为该次执行新建结果对象）。</summary>
+	internal void BeginResultExecution()
+	{
+		executionResultWrites.Clear();
+	}
+
+	/// <summary>本轮实际写入过的输出端口（结果上报只取这些字段）。</summary>
+	internal IReadOnlyList<SevIO> ResultWrites => executionResultWrites;
 
 	/// <summary>
 	/// 给输出端口写值并驱动显示刷新。
@@ -4043,10 +4086,57 @@ public class SevModule : SevFrameTreeBase, ISevModule, ISevFrameBase, IParent, I
 		{
 			throw new InvalidOperationException($"模块 {StrModuleName ?? GetType().Name} 的输出端口为空");
 		}
+		// 原厂端口值的承载类型＝服务端结果结构字段类型（SevIO.SetValueFromServer：
+		// string → IMVS_MODULE_STRING_VALUE_EX[]、byte → IMVS_MODULE_BYTEDATA_VALUE_EX_Data[]）。
+		// 工具直接给裸 string/byte 时，按原厂类型做判定的读端取不到值——
+		// 例如 ImageListPanelBase.GetModuleSel 用 `array.GetValue(0) is IMVS_MODULE_STRING_VALUE_EX`
+		// 读 CurImagePath，判定失败会直接 return，执行期缩略图选中项不跟随。
+		values = NormalizePortValues(io, values);
 		LogHelper.Debug($"发布输出端口:{io.Name},值元素={values?.Length ?? 0},订阅者={io.ValueChangedSubscriberCount},ExecuteCount={ExecuteCount}");
 		io.ExecuteCount = ExecuteCount;
 		io.Value = values;
 		io.InvokeValueChangedEvent();
+		// 记录本轮写过的字段：结果上报只取模块写入的字段（原厂 CSingleModuleRst 按需建字段）。
+		if (!executionResultWrites.Contains(io))
+		{
+			executionResultWrites.Add(io);
+		}
+	}
+
+	/// <summary>
+	/// 把工具发布的裸值规整为原厂端口承载类型（只处理原厂有结构体包装的两种）。
+	/// 已经是对应结构体时原样返回，重复发布不重复包装。
+	/// </summary>
+	private static object[] NormalizePortValues(SevIO io, object[] values)
+	{
+		if (values == null || values.Length == 0)
+		{
+			return values;
+		}
+		switch (io.TypeName)
+		{
+			case "string":
+				if (values[0] is ImvsSdkDefine.IMVS_MODULE_STRING_VALUE_EX)
+				{
+					return values;
+				}
+				return Array.ConvertAll(values, value => (object)new ImvsSdkDefine.IMVS_MODULE_STRING_VALUE_EX
+				{
+					strValue = value?.ToString() ?? string.Empty,
+					nReserved = new uint[4]
+				});
+			case "byte":
+				if (values[0] is ImvsSdkDefine.IMVS_MODULE_BYTEDATA_VALUE_EX_Data)
+				{
+					return values;
+				}
+				return Array.ConvertAll(values, value => (object)new ImvsSdkDefine.IMVS_MODULE_BYTEDATA_VALUE_EX_Data
+				{
+					hexValue = value as byte[] ?? Array.Empty<byte>()
+				});
+			default:
+				return values;
+		}
 	}
 
 	/// <summary>
@@ -4154,6 +4244,17 @@ public class SevModule : SevFrameTreeBase, ISevModule, ISevFrameBase, IParent, I
 	/// <param name="model"></param>
 	public virtual void ImportModel(object model)
 	{
+	}
+
+	/// <summary>
+	/// 导入工具模型/模板文件（原厂 <c>IMVS_ImportModuleData</c> 交给工具自身 ImportModelData 消费）。
+	/// 框架负责把数据送到模块；具体格式由工具解释。默认返回 false（工具未实现），不静默成功。
+	/// </summary>
+	/// <param name="dataType">原厂 0=二进制 1=文件路径</param>
+	/// <param name="data">数据块或路径字节（UTF-8）</param>
+	public virtual bool ImportModelData(uint dataType, byte[] data)
+	{
+		return false;
 	}
 
 	/// <summary>

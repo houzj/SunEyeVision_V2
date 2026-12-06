@@ -1,0 +1,24 @@
+
+void FUN_18059eef0(longlong *param_1)
+
+{
+  longlong *plVar1;
+  longlong *plVar2;
+  
+  plVar1 = (longlong *)*param_1;
+  plVar2 = (longlong *)*plVar1;
+  *plVar1 = (longlong)plVar1;
+  *(longlong *)(*param_1 + 8) = *param_1;
+  param_1[1] = 0;
+  if (plVar2 != (longlong *)*param_1) {
+    do {
+      plVar2 = (longlong *)*plVar2;
+      __3_YAXPEAX_Z();
+    } while (plVar2 != (longlong *)*param_1);
+  }
+                    /* WARNING: Could not recover jumptable at 0x00018059ef3e. Too many branches */
+                    /* WARNING: Treating indirect jump as call */
+  __3_YAXPEAX_Z(*param_1);
+  return;
+}
+

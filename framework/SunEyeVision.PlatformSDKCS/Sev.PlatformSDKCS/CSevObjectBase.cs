@@ -179,6 +179,77 @@ public class CSevObjectBase
 	}
 
 	/// <summary>
+	/// 触发「流程导出结束」回调（平台输出信息类型 806，见 <c>case 806</c>）。
+	/// 原厂由服务端在导出完成后发送；客户端 <c>Export_Procedure</c> 在 <c>SyncWaitor.Wait</c>
+	/// 上等这个回调置位（<c>SevSolution.cs:1958-1960</c>），进程内模式必须由 seam 自己上报，
+	/// 否则删除流程时的撤销导出会永久阻塞。
+	/// </summary>
+	internal static void RaiseProcessExportEnd(uint processId, string path, int errorCode)
+	{
+		ProcessExportEndCallBack handler = OnProcessExportEndCallBack;
+		if (handler == null)
+		{
+			return;
+		}
+		handler(new ImvsSdkDefine.IMVS_EXPORT_PROCESS_END_INFO
+		{
+			nProcessId = processId,
+			nClientType = 0u,
+			strProcPath = StringUtil.UTF8GetFixLenBytes(path ?? string.Empty, 780),
+			nErrorCode = errorCode,
+			nReserved = new uint[4]
+		});
+	}
+
+	/// <summary>
+	/// 触发「流程导入结束」回调（平台输出信息类型 809，见本文件 <c>case 809</c>）。
+	/// 原厂由服务端在导入完成后发送；客户端 <c>SyncImportProcess</c> 在 <c>SyncWaitor.Wait</c>
+	/// 上等这个回调置位并回填 <c>mImportProcInfo</c>（ProcessManager.cs:176-189、212-240），
+	/// 进程内模式必须由 seam 自己上报，否则导入流程会永久阻塞。
+	/// </summary>
+	internal static void RaiseProcessImportEnd(uint processId, string processName, string procPath, int errorCode)
+	{
+		ProcessImportEndCallBack handler = OnProcessImportEndCallBack;
+		if (handler == null)
+		{
+			return;
+		}
+		handler(new ImvsSdkDefine.IMVS_IMPORT_PROCESS_END_INFO
+		{
+			nIgnoreGlobalModu = 0u,
+			nProcessId = processId,
+			strProcessName = StringUtil.UTF8GetFixLenBytes(processName ?? string.Empty, 64),
+			nClientType = 0u,
+			strProcPath = StringUtil.UTF8GetFixLenBytes(procPath ?? string.Empty, 780),
+			nErrorCode = errorCode,
+			nReserved = new uint[4]
+		});
+	}
+
+	/// <summary>
+	/// 触发「流程注销」回调（原厂平台输出信息类型 788，
+	/// 见本文件 <c>case 788</c> 的分发处与 <c>ImvsSdkDefine.IMVS_ENUM_OUTPUT_PlATFORM_INFO_PROCEDURE_UNREGISTER_INFO</c>）。
+	/// 原厂由服务端在删完流程记录后发送（docs/07-工具逆向/native/ModuleFrame/03015_180108fc0_FUN_180108fc0.c:258-310）；
+	/// 本机发起的删除用 <c>nClientType = 0</c> 标识，界面处理器按 <c>!= 0</c> 过滤，避免重复摘除对象。
+	/// </summary>
+	internal static void RaiseProcedureUnRegister(uint processId, string processName)
+	{
+		ProcedureUnRegisterCallBack handler = OnProcedureUnRegisterCallBack;
+		if (handler == null)
+		{
+			return;
+		}
+		handler(new ImvsSdkDefine.IMVS_PROCEDURE_UNREGISTER_INFO
+		{
+			nClientType = 0u,
+			nProcessID = processId,
+			nErrorCode = 0,
+			strProcessName = StringUtil.UTF8GetFixLenBytes(processName ?? string.Empty, 64),
+			nReserved = new uint[4]
+		});
+	}
+
+	/// <summary>
 	/// 模块方案加载进度
 	/// </summary>
 	public static event ModuleSolutionLoadProcessCallBack OnModuleSolutionLoadProcessCallBack;

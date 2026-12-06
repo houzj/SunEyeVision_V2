@@ -31,6 +31,8 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\SunEyeVision.ModuleFrame\SunEyeVision.ModuleFrame.csproj" />
+    <ProjectReference Include="../SunEyeVision.GlobalScript/SunEyeVision.GlobalScript.csproj" />
     <ProjectReference Include="../SunEyeVision.PlatformSDKCS/SunEyeVision.PlatformSDKCS.csproj" />
     <ProjectReference Include="../SunEyeVision.Identity/SunEyeVision.Identity.csproj" />
     <ProjectReference Include="../SunEyeVision.Util/SunEyeVision.Util.csproj" />

@@ -22,8 +22,6 @@ using SunEyeVision.Frontend.Base;
 using SunEyeVision.Controls;
 using SunEyeVision.Core;
 using SunEyeVision.PlatformSDKCS;
-using SunEyeVision.PlatformClient;
-using SevPlatformClient = SunEyeVision.PlatformClient.PlatformClient;
 using SunEyeVision.User;
 using SunEyeVision.Utility;
 using SunEyeVision.Utility.SingleInstance;
@@ -76,196 +74,35 @@ internal static class Program
 	}
 
 	/// <summary>
-	/// 启动时按原厂 <c>StartServerByExe</c> 语义确保平台服务可用，并按 <c>UseRemoteEngine</c>
-	/// 决定引擎归属：1（默认，原厂语义）= 界面端没有引擎，全部平台调用走远程服务；0 = 调试用进程内引擎。
-	/// 请求远程但服务不可达时直接拒绝启动（报错优先，不静默退回进程内另跑一份引擎）。
+	/// 启动时装配平台引擎。原厂 <c>CServerManager::SM_SP_LoadLib</c> 在 SDK 初始化时按名装载
+	/// <c>&lt;SDK目录&gt;\..\..\Server\PlatformManager.dll</c>，不读远程开关、不依赖独立服务进程，
+	/// 装载失败直接返回错误码。托管侧同一语义：引擎由 <see cref="SevPlatformHostBackend.Engine"/>
+	/// 首次访问时按名装载，这里只确保日志服务（原厂 MvLogServer）伴随进程存在。
 	/// </summary>
 	/// <returns>false 表示启动条件不满足，调用方应终止启动。</returns>
-	private static bool EnsurePlatformService()
+	private static bool EnsureEngineReady()
 	{
-		string host = "127.0.0.1";
-		int port = 6556;
-		bool ready = false;
 		try
 		{
-			string mode = ConfigurationHelper.GetConfig("StartServerByExe");
-			string address = ConfigurationHelper.GetConfig("ServerSetting");
-			if (string.IsNullOrWhiteSpace(address))
-			{
-				address = "127.0.0.1:6556";
-			}
-			string[] parts = address.Split(':');
-			host = parts.Length == 2 ? parts[0] : "127.0.0.1";
-			port = parts.Length == 2 && int.TryParse(parts[1], out int parsedPort) ? parsedPort : 6556;
-			string serviceExe = Path.Combine(AppDomain.CurrentDomain.BaseDirectory,
-				"..", "SunEyeVision.PlatformService", "SunEyeVision.PlatformService.exe");
 			// 日志服务是与主程序同生共死的伴随进程（原厂 MvLogServer），走 UDP，按进程名确保。
-			PlatformServiceLauncher.EnsureProcessRunning("SunEyeVision.LogService",
+			CompanionProcessLauncher.EnsureProcessRunning("SunEyeVision.LogService",
 				Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "..", "SunEyeVision.LogService", "SunEyeVision.LogService.exe"),
 				"run", 8000, message => LogHelper.Info(message));
-
-			ready = PlatformServiceLauncher.EnsureRunning(host, port,
-				mode == "1" ? PlatformServiceLauncher.ModeSpawnExe : PlatformServiceLauncher.ModeSystemService,
-				"SunEyeVisionServer", serviceExe, 15000, message => LogHelper.Info(message));
-			if (!ready)
-			{
-				// 系统服务未注册（开发机/免安装场景）：按原厂后台进程形态拉起，
-				// 任务管理器「后台进程」里能看到它，与 vServerApp 对齐。
-				ready = PlatformServiceLauncher.EnsureProcessRunning("SunEyeVision.PlatformService",
-					serviceExe, "run", 15000, message => LogHelper.Info(message))
-					&& PlatformServiceLauncher.WaitPort(host, port, 15000, message => LogHelper.Info(message));
-			}
-		}
-		catch (Exception ex)
-		{
-			LogHelper.Error("确保平台服务可用时异常：" + ex.Message);
-		}
-
-		string remote = ConfigurationHelper.GetConfig("UseRemoteEngine");
-		if (string.Equals(remote, "0", StringComparison.Ordinal))
-		{
-			LogHelper.Info(ready
-				? "平台后端：进程内引擎（UseRemoteEngine=0，服务仍在运行：" + host + ":" + port + "）"
-				: "平台后端：进程内引擎（UseRemoteEngine=0），平台服务不可用：" + host + ":" + port);
-			return true;
-		}
-		if (!ready)
-		{
-			LogHelper.Error("平台服务不可达，且未允许进程内回退（UseRemoteEngine=" + (remote ?? "<空，按远程>") + "）：" + host + ":" + port);
-			System.Windows.MessageBox.Show(
-				"平台服务不可达：" + host + ":" + port + "\r\n\r\n"
-				+ "本产品按原厂形态由服务端承载引擎，界面端不能单独运行。\r\n"
-				+ "请确认 " + "SunEyeVisionServer" + " 服务已注册并运行，或把配置 UseRemoteEngine 改为 0（仅调试用进程内引擎）。",
-				"平台服务不可达",
-				MessageBoxButton.OK,
-				MessageBoxImage.Error);
-			return false;
-		}
-		try
-		{
-			SevPlatformClient client = new SevPlatformClient(host, port);
-			// 服务端 → 客户端观察通道：上报按原厂消息类型交给既有回调链（界面订阅者无需改动）。
-			client.Pushed += OnPlatformReport;
-			SevPlatformHostBackend.Current = new RemotePlatformBackend(client);
-			LogHelper.Info("平台后端：远程引擎 " + host + ":" + port);
+			// 访问即装配：装载失败在这里直接抛出，不留到第一次平台调用。
+			_ = SevPlatformHostBackend.Engine;
+			LogHelper.Info("平台引擎：进程内（对应原厂 SDK 初始化装载 PlatformManager）");
 			return true;
 		}
 		catch (Exception ex)
 		{
-			LogHelper.Error("连接平台服务失败：" + host + ":" + port + " " + ex.Message);
-			System.Windows.MessageBox.Show(
-				"连接平台服务失败：" + host + ":" + port + "\r\n" + ex.Message,
-				"平台服务连接失败",
-				MessageBoxButton.OK,
-				MessageBoxImage.Error);
+			LogHelper.Error("启动平台引擎时异常：" + ex.Message);
 			return false;
-		}
-	}
-
-	/// <summary>
-	/// 处理服务端上报：只解码并入队，立刻返回读取线程。
-	/// </summary>
-	/// <remarks>
-	/// 必须在这里断开：上报的处理链里有原厂写法的同步 marshal，例如
-	/// <c>MainWindowData.SevSolution_LoadBegin → TitleMenueItemData.ResetResource → Dispatcher.Invoke</c>。
-	/// 若在读取线程上直接跑处理链，读取线程会被卡在 UI 线程上；而 UI 线程此刻往往正同步等一条
-	/// 平台命令的应答（<c>PlatformClient.Send</c>），应答又只能由这个读取线程读出来 → 环形死等，
-	/// 表现为窗口「无响应」。因此读取线程只入队，业务处理交给专用分发线程串行执行。
-	/// </remarks>
-	private static void OnPlatformReport(SunEyeVision.PlatformProtocol.PlatformResponse message)
-	{
-		try
-		{
-			if (message?.Response != "ReportPlatformInfo" || !message.Body.HasValue)
-			{
-				return;
-			}
-			System.Text.Json.JsonElement body = message.Body.Value;
-			uint infoType = body.TryGetProperty("infoType", out System.Text.Json.JsonElement type)
-				&& type.TryGetUInt32(out uint parsed) ? parsed : 0u;
-			byte[] payload = null;
-			if (body.TryGetProperty("data", out System.Text.Json.JsonElement data)
-				&& data.ValueKind == System.Text.Json.JsonValueKind.String)
-			{
-				payload = Convert.FromBase64String(data.GetString());
-			}
-			EnqueuePlatformReport(infoType, payload);
-		}
-		catch (Exception ex)
-		{
-			LogHelper.Error("处理平台上报失败：" + ex.Message);
-		}
-	}
-
-	/// <summary>平台上报队列：读取线程只入队，业务处理在分发线程串行执行。</summary>
-	private static readonly System.Collections.Concurrent.BlockingCollection<Action> _reportQueue =
-		new System.Collections.Concurrent.BlockingCollection<Action>();
-
-	private static readonly object _reportPumpLock = new object();
-
-	private static bool _reportPumpStarted;
-
-	/// <summary>
-	/// 把一条上报放入分发队列，立即返回（读取线程不能被业务处理阻塞）。
-	/// 分发线程再把整条处理链投到 UI 线程执行：上报会改对象图集合，而对象图已绑定到界面，
-	/// WPF 只允许在 Dispatcher 线程改 SourceCollection（否则抛 CollectionView 跨线程异常，
-	/// 整条上报分发失败，加载结束就送不到订阅者、遮罩不消失）。
-	/// </summary>
-	private static void EnqueuePlatformReport(uint infoType, byte[] payload)
-	{
-		EnsureReportPump();
-		_reportQueue.Add(() =>
-		{
-			System.Windows.Threading.Dispatcher dispatcher = System.Windows.Application.Current?.Dispatcher;
-			if (dispatcher == null || dispatcher.CheckAccess())
-			{
-				SevPlatformHostBackend.RaisePlatformInfo(infoType, payload);
-				return;
-			}
-			dispatcher.Invoke(new Action(() => SevPlatformHostBackend.RaisePlatformInfo(infoType, payload)));
-		});
-	}
-
-	private static void EnsureReportPump()
-	{
-		lock (_reportPumpLock)
-		{
-			if (_reportPumpStarted)
-			{
-				return;
-			}
-			Thread pump = new Thread(ReportPumpLoop)
-			{
-				IsBackground = true,
-				Name = "SevPlatformReportPump"
-			};
-			pump.Start();
-			_reportPumpStarted = true;
-		}
-	}
-
-	/// <summary>
-	/// 分发线程主循环：串行执行上报处理链。
-	/// 处理链内部按原厂写法自行 marshal 到 UI 线程，因此这里阻塞是安全的——它不影响应答通道。
-	/// </summary>
-	private static void ReportPumpLoop()
-	{
-		foreach (Action work in _reportQueue.GetConsumingEnumerable())
-		{
-			try
-			{
-				work();
-			}
-			catch (Exception ex)
-			{
-				LogHelper.Error("平台上报处理失败：" + ex.Message);
-			}
 		}
 	}
 
 	private static void StartApp(string[] args)
 	{
-		if (!EnsurePlatformService())
+		if (!EnsureEngineReady())
 		{
 			return;
 		}

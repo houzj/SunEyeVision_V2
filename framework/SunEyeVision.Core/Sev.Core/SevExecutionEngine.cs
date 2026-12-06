@@ -7,6 +7,7 @@ using SunEyeVision.Controls.Interface;
 using SunEyeVision.Data;
 using SunEyeVision.Log;
 using SunEyeVision.PlatformSDKCS;
+using SunEyeVision.ModuleFrame;
 
 namespace SunEyeVision.Core;
 
@@ -84,7 +85,7 @@ internal static class SevExecutionEngine
 			RunningProcedures.Add(processId);
 		}
 		Stopwatch total = Stopwatch.StartNew();
-		bool ok;
+		bool ok = false;
 		try
 		{
 			ok = ExecuteScope(set, context);
@@ -95,8 +96,14 @@ internal static class SevExecutionEngine
 			{
 				RunningProcedures.Remove(processId);
 			}
+			total.Stop();
+			// 原厂服务端执行结束时推 nWorkStatus=0（空闲）：客户端据此把流程执行号推到本轮、
+			// 结束运行态并按本轮执行号做结果区渲染交换
+			// （ModuleResultView.OnPreduceResultCallBackArrived:659-672），
+			// 同步等待方据此释放等待标志（ProcessManager.GetWorkStatusCallBackInfo:630-638）。
+			// 此前只报 busy 不报 idle：界面的执行号停在上一轮，切换节点按执行号取值取不到本轮结果。
+			ReportIdle(processId, executeCount, context.IsNormal, total.Elapsed.TotalMilliseconds);
 		}
-		total.Stop();
 		isNormal = context.IsNormal;
 		LogHelper.Info($"流程执行结束:{set.Name}({set.ID}) 第{executeCount}次 耗时={total.Elapsed.TotalMilliseconds:F2}ms 正常={isNormal}");
 		return ok;
@@ -129,6 +136,37 @@ internal static class SevExecutionEngine
 		catch (Exception ex)
 		{
 			LogHelper.Error($"上报流程忙碌状态失败:{processId} {ex.Message}");
+		}
+	}
+
+	/// <summary>
+	/// 上报流程「空闲」工作状态（原厂执行结束时由服务端推送 nWorkStatus=0）。
+	/// </summary>
+	/// <remarks>
+	/// 这条回调是执行闭环的收尾：客户端把流程执行号推到本轮、记录流程耗时、结束运行态，
+	/// 并按本轮执行号触发结果区渲染交换；同步调用方（ProcessManager 的 PrecisionWait）也靠它释放标志。
+	/// 缺了它，界面停留在上一轮执行号，结果区在切换节点后按执行号取值会判「不属于本轮」而空白。
+	/// </remarks>
+	private static void ReportIdle(uint processId, uint executeCount, bool isNormal, double milliseconds)
+	{
+		try
+		{
+			SevSolution.MProcessManager_OnWorkStatusCallBack(new ImvsSdkDefine.IMVS_MODULE_WORK_STAUS
+			{
+				nWorkStatus = 0u,
+				nProcessID = processId,
+				nExecuteCount = executeCount,
+				nIsTimeValid = 1u,
+				nIsExecuteNormal = isNormal ? 1u : 0u,
+				fProcessTime = (float)milliseconds,
+				strReCommand = new byte[16],
+				nReserved = new uint[3]
+			});
+		}
+		catch (Exception ex)
+		{
+			// 回调链里有界面与等待方参与，异常不能影响执行结果，但必须留痕。
+			LogHelper.Error($"上报流程空闲状态失败:{processId} 第{executeCount}次 {ex.Message}\r\n{ex.StackTrace}");
 		}
 	}
 
@@ -207,6 +245,9 @@ internal static class SevExecutionEngine
 	private static void ExecuteOne(SevModule module, RunContext context, bool skipped)
 	{
 		module.ExecuteCount = context.ExecuteCount;
+		// 原厂为每个模块的每次执行新建一份结果对象（CSingleModuleRst：构造只建空容器，
+		// 字段在模块写入时才创建，见 ModuleFrame/02708_1800f4900、02743_1800f9c80）。
+		module.BeginResultExecution();
 		if (skipped)
 		{
 			// 禁用支路：不执行，也不回填 OK/NG（保留原有状态显示）。
@@ -236,7 +277,6 @@ internal static class SevExecutionEngine
 				watch.Stop();
 				ReportModuleState(module, true, watch.Elapsed.TotalMilliseconds, isGroup: false, context.ExecuteCount, isSelfExecute: false, context.ProcessId);
 			}
-			module.RecordExecution();
 		}
 		catch (Exception ex)
 		{
@@ -348,22 +388,33 @@ internal static class SevExecutionEngine
 		// 上报开关只拦「推送」，结果缓存照写（关掉上报后历史查询仍可取到本轮结果）。
 		if (SevResultReportSwitch.ShouldReport(module.ID))
 		{
-			// 服务端（进程外宿主）订阅此通知后编码推送；进程内客户端仍走下面的既有回调。
-		SevResultDispatcher.NotifyResultProduced(module, record, executeCount);
-		SevResultDispatcher.EnqueueModuleResult(processId, () => module.OnModuleResultCallBack(record, executeCount));
+			// 原厂只有一个回灌入口：客户端的 MModuleManager_OnModuleResultCallBack(result)
+			// → VmSolution.MModuleManager_OnModuleResultCallBack(ref result, isCallBack: true)
+			// → VmSolution.SetValue（legacy/docs/07-工具逆向/decompiled/Managed/VM.Core.Project/VM.Core/VmSolution.cs:4188-4360）。
+			// SetValue 负责：① 按结果重写输出端口并推进端口执行号（:4256-4270）、
+			// ② Inputs/Outputs.SetExecuteCount + module.IsEmpty=false（:4326-4338）、
+			// ③ 模块级结果回调 + 异步投递到客户端回调线程（:4314-4324 / 4330-4338）。
+			// 直接调用它而不是只补 ③：缺 ①② 时端口执行号与模块执行号不一致，
+			// 切换节点按执行号取值会命中「值不属于本轮」判据（SevIO.GetValue），结果区取不到值。
+			SevResultDispatcher.EnqueueModuleResult(processId, executeCount, () =>
+			{
+				SevSolution.MModuleManager_OnModuleResultCallBack(record);
+			});
 		}
 	}
 
 	/// <summary>
-	/// 构造一轮结果记录：状态 + 耗时 + 执行号 + 各输出端口的值快照。
-	/// 形状与 <see cref="SevSolution.MModuleManager_OnModuleResultCallBack"/> 消费的结构一致。
+	/// 构造一轮结果记录：状态 + 耗时 + 执行号 + 模块本轮**实际写入过**的输出字段。
+	/// 原厂结果对象按需建字段、平台不按声明补字段（ModuleFrame/02708 构造只建空容器，
+	/// 02743 NewFieldResult 写入时才建），因此这里不再遍历全部输出端口做快照：
+	/// 模块没写过的字段本轮就不存在；NG/异常轮同样只上报已写内容。
 	/// </summary>
 	private static ImvsSdkDefine.IMVS_MODULE_RESULT_INFO_LIST_EX_Data BuildResultRecord(
 		SevModule module, bool ok, float elapsed, uint executeCount, bool isSelfExecute)
 	{
 		List<ImvsSdkDefine.IMVS_MODULE_RESULT_INFO_EX_Data> items =
 			new List<ImvsSdkDefine.IMVS_MODULE_RESULT_INFO_EX_Data>();
-		foreach (SevIO io in module.Outputs)
+		foreach (SevIO io in module.ResultWrites)
 		{
 			if (io == null || !io.IsLeafNode)
 			{
@@ -379,7 +430,11 @@ internal static class SevExecutionEngine
 		return new ImvsSdkDefine.IMVS_MODULE_RESULT_INFO_LIST_EX_Data
 		{
 			nModuleID = module.ID,
-			nStatus = ok ? 0u : 1u,
+			// 原厂结果状态的「成功」是 1（循环结束用 5、循环中 2）。客户端
+			// Object.GetRecordContent 以 `nStatus != 1 && nStatus != 5` 判错误
+			// （framework/SunEyeVision.XmlParser/Apps.XmlParser/Object.cs:1054-1057），
+			// 写成 0 会让每轮成功结果都被渲染成「模块状态:0 错误码:0 错误信息:…」。
+			nStatus = ok ? 1u : 0u,
 			nExecuteCount = executeCount,
 			bIsSelfExecute = isSelfExecute ? 1u : 0u,
 			fModuleTime = elapsed,
@@ -410,6 +465,10 @@ internal static class SevExecutionEngine
 		if (values == null || values.Length == 0)
 		{
 			item.nParamType = ToParamType(typeName);
+			// 原厂结果结构来自原生定长数组，客户端取值端（ModuleManager.GetValueFromServer）
+			// 对相应字段直接 Array.ConvertAll；给 null 会抛 ArgumentNullException，
+			// 整轮结果表的文本行全部刷不出来。空结果也必须给空数组。
+			FillEmptyValueArray(ref item, typeName);
 			return item;
 		}
 
@@ -438,8 +497,9 @@ internal static class SevExecutionEngine
 				break;
 			case "image":
 				item.nParamType = 4;
-				item.pImageValue = ToImageChunks(values, moduleId, executeCount, itemIndex);
-				if (item.pImageValue == null)
+				item.pImageValue = ToImageChunks(values, moduleId, executeCount, itemIndex)
+					?? Array.Empty<ImvsSdkDefine.IMVS_MODULE_CHUNK_VALUE_EX_Data>();
+				if (item.pImageValue.Length == 0)
 				{
 					item.nValueStatus = 0;
 					item.nValueNum = 0;
@@ -460,6 +520,36 @@ internal static class SevExecutionEngine
 	}
 
 	/// <summary>
+	/// 按结果类型给空数组：客户端取值端对相应字段直接做 Array.ConvertAll，
+	/// null 会抛 ArgumentNullException，使整轮结果文本无法刷新。
+	/// </summary>
+	private static void FillEmptyValueArray(
+		ref ImvsSdkDefine.IMVS_MODULE_RESULT_INFO_EX_Data item, string typeName)
+	{
+		switch (typeName)
+		{
+			case "int":
+				item.pIntValue = Array.Empty<int>();
+				break;
+			case "float":
+				item.pFloatValue = Array.Empty<float>();
+				break;
+			case "double":
+				item.pDoubleValue = Array.Empty<double>();
+				break;
+			case "string":
+				item.pStringValue = Array.Empty<ImvsSdkDefine.IMVS_MODULE_STRING_VALUE_EX>();
+				break;
+			case "image":
+				item.pImageValue = Array.Empty<ImvsSdkDefine.IMVS_MODULE_CHUNK_VALUE_EX_Data>();
+				break;
+			case "byte":
+				item.pByteValue = Array.Empty<ImvsSdkDefine.IMVS_MODULE_BYTEDATA_VALUE_EX_Data>();
+				break;
+		}
+	}
+
+	/// <summary>
 	/// 图像端口值 → 原厂 chunk 项。
 	/// 每张图对应一项 <c>IMVS_MODULE_CHUNK_VALUE_EX</c>：像素字节写入命名共享内存，
 	/// 项内同时携带共享内存名与映射指针（原厂 <c>nUseRealData=2</c>）。
@@ -473,7 +563,7 @@ internal static class SevExecutionEngine
 		ImvsSdkDefine.IMVS_MODULE_CHUNK_VALUE_EX_Data[] chunks =
 			new ImvsSdkDefine.IMVS_MODULE_CHUNK_VALUE_EX_Data[values.Length];
 		bool any = false;
-		int slot = SevResultSharedMemory.SlotOf(executeCount);
+		int slot = SevResultSharedMemory.SlotOf(moduleId, executeCount);
 		for (int i = 0; i < values.Length; i++)
 		{
 			ImvsSdkDefine.IMVS_MODULE_CHUNK_VALUE_EX_Data chunk =
@@ -548,9 +638,14 @@ internal static class SevExecutionEngine
 			new ImvsSdkDefine.IMVS_MODULE_STRING_VALUE_EX[values.Length];
 		for (int i = 0; i < values.Length; i++)
 		{
+			object value = values.GetValue(i);
+			// 端口值已按原厂承载类型发布（string 端口是 IMVS_MODULE_STRING_VALUE_EX），
+			// 直接 ToString 会得到类型名，必须取 strValue。
 			result[i] = new ImvsSdkDefine.IMVS_MODULE_STRING_VALUE_EX
 			{
-				strValue = values.GetValue(i)?.ToString() ?? string.Empty,
+				strValue = value is ImvsSdkDefine.IMVS_MODULE_STRING_VALUE_EX s
+					? s.strValue
+					: value?.ToString() ?? string.Empty,
 				nReserved = new uint[4]
 			};
 		}
@@ -568,7 +663,9 @@ internal static class SevExecutionEngine
 			result[i] = new ImvsSdkDefine.IMVS_MODULE_BYTEDATA_VALUE_EX_Data
 			{
 				strValue = string.Empty,
-				hexValue = bytes ?? new byte[] { value == null ? (byte)0 : Convert.ToByte(value) },
+				hexValue = bytes
+					?? (value is ImvsSdkDefine.IMVS_MODULE_BYTEDATA_VALUE_EX_Data d ? d.hexValue : null)
+					?? new byte[] { value == null ? (byte)0 : Convert.ToByte(value) },
 				nReserved = new uint[4]
 			};
 		}
@@ -602,7 +699,6 @@ internal static class SevExecutionEngine
 			watch.Stop();
 			// bIsSelfExecute = 1：UI 只有拿到这个标记才做渲染缓存交换（原厂语义）。
 			ReportModuleState(module, true, watch.Elapsed.TotalMilliseconds, isGroup: false, executeCount, isSelfExecute: true, module.Root?.ID ?? 0u);
-			module.RecordExecution();
 			return true;
 		}
 		catch (Exception ex)

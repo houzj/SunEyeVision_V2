@@ -1,0 +1,14 @@
+
+undefined8 FUN_18003bba0(undefined8 param_1,int *param_2)
+
+{
+  if (param_2 == (int *)0x0) {
+    return 0xe0000001;
+  }
+  memset(param_2,0,0x58484);
+  sprintf_s((char *)(param_2 + 1),0x104,"%s");
+  sprintf_s((char *)(param_2 + 0x42),0x400,"%d");
+  *param_2 = *param_2 + 1;
+  return 0;
+}
+

@@ -1,0 +1,86 @@
+
+undefined8 *
+FUN_1806c5d50(longlong *param_1,undefined8 *param_2,char param_3,ulonglong *param_4,
+             undefined1 param_5)
+
+{
+  char cVar1;
+  undefined8 *puVar2;
+  undefined8 *puVar3;
+  undefined8 *puVar4;
+  bool bVar5;
+  undefined8 *puVar6;
+  undefined1 auStackX_8 [8];
+  
+  puVar3 = (undefined8 *)*param_1;
+  bVar5 = true;
+  puVar6 = puVar3;
+  if (*(char *)((longlong)puVar3[1] + 0x19) == '\0') {
+    puVar4 = (undefined8 *)puVar3[1];
+    do {
+      puVar6 = puVar4;
+      if (param_3 == '\0') {
+        bVar5 = *param_4 < (ulonglong)puVar6[4];
+      }
+      else {
+        bVar5 = *param_4 <= (ulonglong)puVar6[4];
+      }
+      if (bVar5 == false) {
+        puVar4 = (undefined8 *)puVar6[2];
+      }
+      else {
+        puVar4 = (undefined8 *)*puVar6;
+      }
+    } while (*(char *)((longlong)puVar4 + 0x19) == '\0');
+  }
+  puVar4 = puVar6;
+  if (bVar5 != false) {
+    if (puVar6 == (undefined8 *)*puVar3) {
+      puVar3 = (undefined8 *)
+               FUN_1806c4740(param_1,auStackX_8,1,puVar6,param_4,param_5,0xfffffffffffffffe);
+      *param_2 = *puVar3;
+      *(undefined1 *)(param_2 + 1) = 1;
+      return param_2;
+    }
+    if (*(char *)((longlong)puVar6 + 0x19) == '\0') {
+      puVar4 = (undefined8 *)*puVar6;
+      if (*(char *)((longlong)puVar4 + 0x19) == '\0') {
+        cVar1 = *(char *)((longlong)puVar4[2] + 0x19);
+        puVar3 = (undefined8 *)puVar4[2];
+        while (cVar1 == '\0') {
+          cVar1 = *(char *)((longlong)puVar3[2] + 0x19);
+          puVar4 = puVar3;
+          puVar3 = (undefined8 *)puVar3[2];
+        }
+      }
+      else {
+        cVar1 = *(char *)((longlong)puVar6[1] + 0x19);
+        puVar3 = (undefined8 *)puVar6[1];
+        puVar4 = puVar6;
+        while ((puVar2 = puVar3, cVar1 == '\0' && (puVar4 == (undefined8 *)*puVar2))) {
+          cVar1 = *(char *)((longlong)puVar2[1] + 0x19);
+          puVar3 = (undefined8 *)puVar2[1];
+          puVar4 = puVar2;
+        }
+        if (*(char *)((longlong)puVar4 + 0x19) == '\0') {
+          puVar4 = puVar2;
+        }
+      }
+    }
+    else {
+      puVar4 = (undefined8 *)puVar6[2];
+    }
+  }
+  if ((ulonglong)puVar4[4] < *param_4) {
+    puVar3 = (undefined8 *)
+             FUN_1806c4740(param_1,auStackX_8,bVar5,puVar6,param_4,param_5,0xfffffffffffffffe);
+    *param_2 = *puVar3;
+    *(undefined1 *)(param_2 + 1) = 1;
+  }
+  else {
+    *param_2 = puVar4;
+    *(undefined1 *)(param_2 + 1) = 0;
+  }
+  return param_2;
+}
+

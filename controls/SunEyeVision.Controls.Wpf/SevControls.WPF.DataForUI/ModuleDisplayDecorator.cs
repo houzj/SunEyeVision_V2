@@ -391,7 +391,14 @@ public class ModuleDisplayDecorator : DecoratorBase, IDecorate, IDisposable
 				{
 					sevModule = sevModule?.GetRelatedImageSourceModule();
 				}
-				if (sevModule != null && sevModule.Parent == SevModule.Parent && (SevModule == sevModule || SevModule.FrontModules.Contains(sevModule)))
+				// 原厂按引用相等判定（VmModule == vmModule）。本方同一图像源节点在装饰器侧与参数侧
+				// 会出现两个实例，引用比较恒 false 导致本地图片列表永不显示；改按模块身份
+				// （ID + 模块类型名）判定，语义仍是「同一个模块」。实例分裂本身单独修，不靠这里兜。
+				bool sameParent = sevModule != null && SevModule != null && sevModule.Parent == SevModule.Parent;
+				bool sameModule = sameParent
+					&& SevModule.ID == sevModule.ID
+					&& string.Equals(SevModule.ModuleTypeName, sevModule.ModuleTypeName, StringComparison.Ordinal);
+				if (sameParent && (sameModule || (SevModule.FrontModules?.Contains(sevModule) ?? false)))
 				{
 					if (sevModule != imageAlgorithmTabRoot?.Owner)
 					{

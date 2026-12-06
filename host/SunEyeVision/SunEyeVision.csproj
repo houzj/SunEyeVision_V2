@@ -66,9 +66,6 @@
     <ProjectReference Include="../../tools/SunEyeVision.Tool.ContourMatch/SunEyeVision.Tool.ContourMatch.csproj" ReferenceOutputAssembly="false" Private="false" />
     <ProjectReference Include="../../framework/SunEyeVision.UnRedo/SunEyeVision.UnRedo.csproj" />
     <ProjectReference Include="../../framework/SunEyeVision.PlatformSDKCS/SunEyeVision.PlatformSDKCS.csproj" />
-    <!-- 远程引擎客户端：UseRemoteEngine=1 时把平台后端换成远程实现（宿主 → 平台服务） -->
-    <ProjectReference Include="../SunEyeVision.PlatformClient/SunEyeVision.PlatformClient.csproj" />
-    <ProjectReference Include="../SunEyeVision.PlatformProtocol/SunEyeVision.PlatformProtocol.csproj" />
     <ProjectReference Include="../../framework/SunEyeVision.Utility/SunEyeVision.Utility.csproj" />
     <ProjectReference Include="../../framework/SunEyeVision.Util/SunEyeVision.Util.csproj" />
     <ProjectReference Include="../../framework/SunEyeVision.AppData/SunEyeVision.AppData.csproj" />
@@ -90,6 +87,7 @@
     <ProjectReference Include="../../controls/SunEyeVision.PcUi/SunEyeVision.PcUi.csproj" />
     <ProjectReference Include="../../controls/SunEyeVision.PcUi.App/SunEyeVision.PcUi.App.csproj" />
     <ProjectReference Include="../../controls/SunEyeVision.XmlUi/SunEyeVision.XmlUi.csproj" />
+    <ProjectReference Include="../../controls/SunEyeVision.DynamicObjectConfigControl/SunEyeVision.DynamicObjectConfigControl.csproj" />
     <ProjectReference Include="../../framework/SunEyeVision.XmlParser/SunEyeVision.XmlParser.csproj" />
     <ProjectReference Include="../../controls/SunEyeVision.PasswordWindowUI/SunEyeVision.PasswordWindowUI.csproj" />
     <ProjectReference Include="../../controls/SunEyeVision.DirectoryBrowser/SunEyeVision.DirectoryBrowser.csproj" />
@@ -232,6 +230,33 @@
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
       <!-- 发布包（安装目录）必须带模块声明与图标：原厂 Applications\Module(sp)d 随安装包整体发布，
            工具箱与加载器都从发布根找，不能只留在构建输出目录。 -->
+      <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+    </None>
+  </ItemGroup>
+  <ItemGroup>
+    <!--
+    全局脚本默认模板与用户脚本目录：脚本宿主按 AppBaseDirectory 读取
+    （GlobalScript.txt 是默认模板，GlobalUserScript/UserGlobalScript.cs 是脚本编辑器的读写文件）。
+    原厂这两个文件在 Applications/GlobalScript 下；本产品程序集在输出根，故部署到输出根。
+    -->
+    <None Include="GlobalScript\GlobalScript.txt" Link="GlobalScript.txt">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+    </None>
+    <Compile Remove="GlobalScript\**\*.cs" />
+    <None Include="GlobalScript\GlobalUserScript\**\*" Link="GlobalUserScript\%(RecursiveDir)%(Filename)%(Extension)">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+    </None>
+  </ItemGroup>
+  <ItemGroup>
+    <!--
+    服务端配置（原厂 Applications/Server/ServerConfiguration.ini）：
+    资源占用采集按原厂键 ResourceMonitorInterval 取采样间隔（默认 5 秒、最小 1）。
+    原厂该文件在服务端目录；本产品程序集在输出根，故部署到输出根。
+    -->
+    <None Include="ServerConfiguration.ini">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
       <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
     </None>
   </ItemGroup>

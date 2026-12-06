@@ -1,0 +1,37 @@
+// rea decompile_all
+// name: FID_conflict:_Inside
+// address: 0x180008070
+// body: available
+// range: 0x180008070-0x1800080b8 inclusive
+// range: 0x1800080bb-0x1800080c1 inclusive
+// non_contiguous: true
+// provider: Ghidra 12.1.4 (ghidra)
+// analysis_profile: 64922283ade10fadf28df5d1689f74f28ec027c5180b774a9d26635c0e69c554
+// limitations: The session serves operations only after Ghidra reports default auto-analysis complete; incomplete analysis does not expose partial results.; The imported Program and temporary project are ephemeral and deleted on close. Annotation operations edit session database metadata; original executable bytes are never written.; Cancelling an active Ghidra request terminates its ephemeral database and discards session annotations. The selected target remains open; the next provider query imports the original artifact again.; Default-space addresses use lowercase 0x-prefixed hexadecimal; other address spaces use <percent-encoded-space>:0x<hex>.; Windows Ghidra P0 accepts native x86, x86-64, ARMNT (Thumb-2) and ARM64 PE applications and DLLs, and explicitly selected raw 6502 images; managed, hostile, sensitive, and mutable-path targets are unsupported.; The Windows bridge uses authenticated IPv4 loopback because Node path-based IPC does not expose Java AF_UNIX sockets; the endpoint file contains no bearer token.; Windows sessions require the matching packaged Windows x64 native addon, local NTFS targets and runtimes, and Windows 10 or later. Native handles enforce path admission, private DACLs, and Job Object ownership automatically.; The Ghidra Program references PDB GlobalVariableModule.pdb (GUID fca5b30c-743b-46d4-9682-a17540169f7d, age (hex) 2, signature unknown, version RSDS); Ghidra reports load state unknown. Original names and types may be missing; an empty name search does not prove a procedure is absent. Use list_procedures and address-based analysis to inspect recovered functions. REA does not admit a caller-selected PDB companion.; Pseudocode is Ghidra decompiler output, not original source and not text-equivalent to Hopper output.; External functions and functions without an analyzable body return null; other decompiler failures remain explicit.
+// pseudocode: provider-specific; not original source
+
+
+/* Library Function - Multiple Matches With Different Base Names
+    public: bool __cdecl std::basic_string<unsigned short,struct std::char_traits<unsigned
+   short>,class std::allocator<unsigned short> >::_Inside(unsigned short const * __ptr64) __ptr64
+    public: bool __cdecl std::basic_string<wchar_t,struct std::char_traits<wchar_t>,class
+   std::allocator<wchar_t> >::_Inside(wchar_t const * __ptr64) __ptr64
+   
+   Library: Visual Studio 2012 Release */
+
+ulonglong FID_conflict__Inside(undefined8 *param_1,undefined8 *param_2)
+
+{
+  undefined8 *in_RAX;
+  undefined8 *puVar1;
+  
+  if ((param_2 != (undefined8 *)0x0) && (in_RAX = Myptr(param_1), in_RAX <= param_2)) {
+    puVar1 = Myptr(param_1);
+    in_RAX = (undefined8 *)((longlong)puVar1 + param_1[2] * 2);
+    if (param_2 < in_RAX) {
+      return CONCAT71((int7)((ulonglong)in_RAX >> 8),1);
+    }
+  }
+  return (ulonglong)in_RAX & 0xffffffffffffff00;
+}
+

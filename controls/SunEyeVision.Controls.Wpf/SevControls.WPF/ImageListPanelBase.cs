@@ -957,7 +957,10 @@ public class ImageListPanelBase : UserControl, INotifyPropertyChanged
 			{
 				if (File.Exists(text))
 				{
-					if (GetSevModule()?.ModuleTypeName == "ImageSourceModule")
+					// 原厂按模块名 "ImageSourceModule" 判定是否过滤成图片；本方模块名迁为
+					// "ImageSource"，写死名字会失配，导致目录里的标定/配置文件也被列进缩略图，
+					// 点中后按图片解码直接报错。改按接口判定，与模块名无关。
+					if (GetSevModule() is SunEyeVision.Controls.Interface.IImageSourceNode)
 					{
 						if (Path.GetExtension(text).ToUpper() != ".JPG" && Path.GetExtension(text).ToUpper() != ".JPEG" && Path.GetExtension(text).ToUpper() != ".BMP" && Path.GetExtension(text).ToUpper() != ".PNG" && Path.GetExtension(text).ToUpper() != ".TIF" && Path.GetExtension(text).ToUpper() != ".TIFF")
 						{

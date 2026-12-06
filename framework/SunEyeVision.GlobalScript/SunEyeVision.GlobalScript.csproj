@@ -1,0 +1,35 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+  全局脚本宿主（原厂 VM.GlobalScript.Support / Methods / GlobalUserScript / GScriptComponent）。
+  来源：C:\Program Files\VisionMaster4.4.0\Applications\GlobalScript\
+    反编译源见 docs/07-工具逆向/decompiled/Managed/VM.GlobalScript.Project/
+  命名空间：VM.GlobalScript.* / VMGlobalScript / GScriptComponent → SunEyeVision.GlobalScript.*
+  依赖改名：Apps.Json→Newtonsoft.Json、iMVS_6000PlatformSDKCS→SunEyeVision.PlatformSDKCS、VM.Utility→SunEyeVision.Utility
+  原生依赖：原厂 PlatformSDKApi 用 P/Invoke 调 iMVS-6000PlatformSDK.dll，本产品改为调本方托管 seam；
+            ZMQ/hkr 通信类按原厂保留结构，EXE 形态接入前另行取证。
+  -->
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <UseWindowsForms>true</UseWindowsForms>
+    <AssemblyName>SunEyeVision.GlobalScript</AssemblyName>
+    <RootNamespace>SunEyeVision.GlobalScript</RootNamespace>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <NoWarn>$(NoWarn);$(SevPortedNoWarn)</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Newtonsoft.Json" Version="13.0.3" />
+    <PackageReference Include="System.CodeDom" Version="11.0.0" />
+    <PackageReference Include="Microsoft.CodeAnalysis.CSharp" Version="4.12.0" />
+    <PackageReference Include="System.Configuration.ConfigurationManager" Version="11.0.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../SunEyeVision.BaseLog/SunEyeVision.BaseLog.csproj" />
+    <ProjectReference Include="../SunEyeVision.Utility/SunEyeVision.Utility.csproj" />
+    <ProjectReference Include="../SunEyeVision.PlatformSDKCS/SunEyeVision.PlatformSDKCS.csproj" />
+  </ItemGroup>
+</Project>

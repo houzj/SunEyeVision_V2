@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <AssemblyName>VM.GlobalScript.Methods</AssemblyName>
+    <GenerateAssemblyInfo>False</GenerateAssemblyInfo>
+    <TargetFramework>net461</TargetFramework>
+    <PlatformTarget>x64</PlatformTarget>
+  </PropertyGroup>
+  <PropertyGroup>
+    <LangVersion>14.0</LangVersion>
+    <AllowUnsafeBlocks>True</AllowUnsafeBlocks>
+    <CheckForOverflowUnderflow>False</CheckForOverflowUnderflow>
+  </PropertyGroup>
+  <PropertyGroup />
+  <ItemGroup />
+  <ItemGroup>
+    <Reference Include="iMVS-6000PlatformSDKCS">
+      <HintPath>C:\Program Files\VisionMaster4.4.0\Applications\GlobalScript\iMVS-6000PlatformSDKCS.dll</HintPath>
+    </Reference>
+    <Reference Include="Apps.BaseLog" />
+    <Reference Include="System.Core" />
+  </ItemGroup>
+</Project>

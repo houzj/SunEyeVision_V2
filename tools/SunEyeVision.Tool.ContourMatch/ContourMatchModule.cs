@@ -2,9 +2,11 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Text;
+using System.Runtime.InteropServices;
 using HalconDotNet;
 using SunEyeVision.Core;
 using SunEyeVision.Data;
+using SunEyeVision.PlatformSDKCS;
 
 namespace SunEyeVision.Tool.ContourMatch;
 
@@ -150,77 +152,192 @@ public class ContourMatchModule : SevModule
 			throw new InvalidOperationException("轮廓匹配未取到输入图像（InputImage.InImage）");
 		}
 
-		List<SelectedModel> models = CollectSelectedModels();
-		bool matchAll = ParseBool("UseMatchAllMode", false);
-		int polarity = ParseInt("Polarity", 1);
-		ContourMatchSearch search = BuildSearch(matchAll);
-		if (matchAll)
-		{
-			foreach (SelectedModel model in models)
-			{
-				ValidateTrainedRange(model, search, polarity);
-			}
-			if (models.Count > 1)
-			{
-				EnsureSameTrainedRange(models);
-			}
-		}
-		else
-		{
-			// 关闭「全部模板参与」时只有第一个勾选模板参与匹配，其余模板不参与，也不做校验。
-			ValidateTrainedRange(models[0], search, polarity);
-		}
+		// ROI：优先用输入端口，缺省则整幅图（仅用于结果里的检测框，不参与匹配）。
+		// 原厂模块每轮先写检测区域这类已确定的结果，再写匹配类结果；NG 轮同样保留已写字段，
+		// 平台不补字段（ModuleFrame/02708 构造只建空容器、02743 写入才建字段）。
+		ResolveRoi((uint)image.Width, (uint)image.Height, out double roiX, out double roiY, out double roiW, out double roiH);
+		PublishRoiOutput(roiX, roiY, roiW, roiH);
 
-		// ROI：优先用输入端口，缺省则整幅图（仅用于结果里的检测框，不参与匹配）
-		double roiX = ParseInputDouble("InputROI", "roicenterx", image.Width / 2.0);
-		double roiY = ParseInputDouble("InputROI", "roicentery", image.Height / 2.0);
-		double roiW = ParseInputDouble("InputROI", "roiwidth", 0);
-		double roiH = ParseInputDouble("InputROI", "roiheight", 0);
-
-		HObject halconImage = ContourMatchAlgorithm.ToHImage(image);
-		List<ContourMatchResult> results;
 		try
 		{
-			results = matchAll
-				? MatchAllModels(halconImage, models, search)
-				: MatchFirstModel(halconImage, models[0], search);
+			List<SelectedModel> models = CollectSelectedModels();
+			bool matchAll = ParseBool("UseMatchAllMode", false);
+			int polarity = ParseInt("Polarity", 1);
+			ContourMatchSearch search = BuildSearch(matchAll);
+			if (matchAll)
+			{
+				foreach (SelectedModel model in models)
+				{
+					ValidateTrainedRange(model, search, polarity);
+				}
+				if (models.Count > 1)
+				{
+					EnsureSameTrainedRange(models);
+				}
+			}
+			else
+			{
+				// 关闭「全部模板参与」时只有第一个勾选模板参与匹配，其余模板不参与，也不做校验。
+				ValidateTrainedRange(models[0], search, polarity);
+			}
+
+			HObject halconImage = ContourMatchAlgorithm.ToHImage(image);
+			List<ContourMatchResult> results;
+			try
+			{
+				results = matchAll
+					? MatchAllModels(halconImage, models, search)
+					: MatchFirstModel(halconImage, models[0], search);
+			}
+			finally
+			{
+				halconImage.Dispose();
+			}
+
+			if (results.Count > search.MaxMatches)
+			{
+				results.RemoveRange(search.MaxMatches, results.Count - search.MaxMatches);
+			}
+			SortResults(results, ParseInt("SortType", 2));
+
+			PublishMatchResults(results);
+		}
+		catch
+		{
+			// 原厂 NG 轮仍把声明的结果字段写全：失败时匹配类结果按空集合写入，
+			// 检测区域已在上面写入，因此结果区仍有 ROI、状态为 NG。
+			PublishMatchResults(new List<ContourMatchResult>());
+			throw;
+		}
+	}
+
+	/// <summary>
+	/// 按声明结构发布匹配类结果（空集合表示本轮无命中或匹配失败）。
+	/// 输出端口分组与原厂 IMVSContourMatchModu.xml 逐字相同：MatchRect / Match Point 是组合端口，
+	/// 其余是 Output 分类下的平级 Filter。
+	/// </summary>
+	private void PublishMatchResults(List<ContourMatchResult> results)
+	{
+		PublishOutputValue(Outputs["MatchNum"], new object[] { results.Count });
+		// 声明里 MatchStatus 是逐条数组（Display 用 ArrayMatch 与匹配框对齐），这里按条给“该条命中”。
+		// 分数/个数/角度限值判定尚未实现，因此它目前只表示“有命中”，不代表原厂全部判定语义。
+		PublishOutputValue(Outputs["MatchStatus"], results.ConvertAll(_ => (object)1).ToArray());
+
+		SevIO matchRect = Outputs["MatchRect"];
+		SevIO matchRectCenter = matchRect.Children["MatchRectCenter"];
+		PublishOutputValue(matchRectCenter.Children["MatchBoxCenterX"], results.ConvertAll(p => (object)p.CenterX).ToArray());
+		PublishOutputValue(matchRectCenter.Children["MatchBoxCenterY"], results.ConvertAll(p => (object)p.CenterY).ToArray());
+		PublishOutputValue(matchRect.Children["MatchBoxWidth"], results.ConvertAll(p => (object)p.Width).ToArray());
+		PublishOutputValue(matchRect.Children["MatchBoxHeight"], results.ConvertAll(p => (object)p.Height).ToArray());
+		PublishOutputValue(matchRect.Children["MatchBoxAngle"], results.ConvertAll(p => (object)p.AngleDeg).ToArray());
+
+		SevIO matchPoint = Outputs["Match Point"];
+		PublishOutputValue(matchPoint.Children["MatchPointX"], results.ConvertAll(p => (object)p.CenterX).ToArray());
+		PublishOutputValue(matchPoint.Children["MatchPointY"], results.ConvertAll(p => (object)p.CenterY).ToArray());
+
+		PublishOutputValue(Outputs["MatchScale"], results.ConvertAll(p => (object)p.Scale).ToArray());
+		PublishOutputValue(Outputs["MatchScaleX"], results.ConvertAll(p => (object)p.ScaleX).ToArray());
+		PublishOutputValue(Outputs["MatchScaleY"], results.ConvertAll(p => (object)p.ScaleY).ToArray());
+		PublishOutputValue(Outputs["MatchModelIndex"], results.ConvertAll(p => (object)p.ModelIndex).ToArray());
+		PublishOutputValue(Outputs["MatchModelName"], results.ConvertAll(p => (object)p.ModelName).ToArray());
+		PublishOutputValue(Outputs["MatchScore"], results.ConvertAll(p => (object)p.Score).ToArray());
+	}
+
+	/// <summary>
+	/// 解析检测区域（像素坐标）。
+	///
+	/// 原厂检测区域来自参数页写入的 <c>RoiType</c> 二进制（归一化 <see cref="RoiBox"/>），
+	/// 未绘制时创建期写的是全屏类型；<c>InputROI</c> 仅在已连接上游时覆盖参数 ROI。
+	/// 任何情况下宽高必须大于 0：未绘制 ROI 时检测区域就是整幅图。
+	/// </summary>
+	private void ResolveRoi(uint imageWidth, uint imageHeight,
+		out double centerX, out double centerY, out double width, out double height)
+	{
+		centerX = imageWidth / 2.0;
+		centerY = imageHeight / 2.0;
+		width = imageWidth;
+		height = imageHeight;
+
+		SevIO inputRoi = Inputs["InputROI"];
+		if (inputRoi?.RelateIO != null)
+		{
+			double inputWidth = ParseInputDouble("InputROI", "roiwidth", width);
+			double inputHeight = ParseInputDouble("InputROI", "roiheight", height);
+			if (inputWidth > 0 && inputHeight > 0)
+			{
+				centerX = ParseInputDouble("InputROI", "roicenterx", centerX);
+				centerY = ParseInputDouble("InputROI", "roicentery", centerY);
+				width = inputWidth;
+				height = inputHeight;
+			}
+			return;
+		}
+
+		if (TryReadDrawBox(imageWidth, imageHeight, out RectBox box))
+		{
+			centerX = box.CenterPoint.X;
+			centerY = box.CenterPoint.Y;
+			width = box.BoxWidth;
+			height = box.BoxHeight;
+		}
+	}
+
+	/// <summary>
+	/// 读取参数页绘制的矩形 ROI。原厂 ROI 二进制布局即 RoiBox 结构本身
+	/// （<c>[bRoiType][bVersion][fCenterX][fCenterY][fWidth][fHeight][fAngle]</c>，归一化），
+	/// 这里按图像尺寸还原成像素。
+	/// </summary>
+	private bool TryReadDrawBox(uint imageWidth, uint imageHeight, out RectBox box)
+	{
+		box = null;
+		if (!TryGetBinaryParam("RoiType", out byte[] data) || data == null
+			|| data.Length < Marshal.SizeOf(typeof(RoiBox))
+			|| data[0] != (byte)RoiType.ROI_TYPE_BOX)
+		{
+			return false;
+		}
+		RoiBox raw = ToStructure<RoiBox>(data);
+		if (raw.fWidth <= 0 || raw.fHeight <= 0)
+		{
+			return false;
+		}
+		box = new RectBox
+		{
+			CenterPoint = new PointF { X = raw.fCenterX * imageWidth, Y = raw.fCenterY * imageHeight },
+			BoxWidth = raw.fWidth * imageWidth,
+			BoxHeight = raw.fHeight * imageHeight,
+			Angle = raw.fAngle
+		};
+		return true;
+	}
+
+	private static T ToStructure<T>(byte[] data) where T : struct
+	{
+		GCHandle handle = GCHandle.Alloc(data, GCHandleType.Pinned);
+		try
+		{
+			return Marshal.PtrToStructure<T>(handle.AddrOfPinnedObject());
 		}
 		finally
 		{
-			halconImage.Dispose();
+			handle.Free();
 		}
+	}
 
-		if (results.Count > search.MaxMatches)
-		{
-			results.RemoveRange(search.MaxMatches, results.Count - search.MaxMatches);
-		}
-		SortResults(results, ParseInt("SortType", 2));
-
-		SevIO output = Outputs["OutputImage"];
-		PublishOutputValue(output.Children["MatchNum"], new object[] { results.Count });
-		// 声明里 MatchStatus 是逐条数组（Display 用 ArrayMatch 与匹配框对齐），这里按条给“该条命中”。
-		// 分数/个数/角度限值判定尚未实现，因此它目前只表示“有命中”，不代表原厂全部判定语义。
-		PublishOutputValue(output.Children["MatchStatus"], results.ConvertAll(_ => (object)true).ToArray());
-		PublishOutputValue(output.Children["MatchBoxCenterX"], results.ConvertAll(p => (object)p.CenterX).ToArray());
-		PublishOutputValue(output.Children["MatchBoxCenterY"], results.ConvertAll(p => (object)p.CenterY).ToArray());
-		PublishOutputValue(output.Children["MatchBoxWidth"], results.ConvertAll(p => (object)p.Width).ToArray());
-		PublishOutputValue(output.Children["MatchBoxHeight"], results.ConvertAll(p => (object)p.Height).ToArray());
-		PublishOutputValue(output.Children["MatchBoxAngle"], results.ConvertAll(p => (object)p.AngleDeg).ToArray());
-		PublishOutputValue(output.Children["MatchPointX"], results.ConvertAll(p => (object)p.CenterX).ToArray());
-		PublishOutputValue(output.Children["MatchPointY"], results.ConvertAll(p => (object)p.CenterY).ToArray());
-		PublishOutputValue(output.Children["MatchScale"], results.ConvertAll(p => (object)p.Scale).ToArray());
-		PublishOutputValue(output.Children["MatchScaleX"], results.ConvertAll(p => (object)p.ScaleX).ToArray());
-		PublishOutputValue(output.Children["MatchScaleY"], results.ConvertAll(p => (object)p.ScaleY).ToArray());
-		PublishOutputValue(output.Children["MatchModelIndex"], results.ConvertAll(p => (object)p.ModelIndex).ToArray());
-		PublishOutputValue(output.Children["MatchModelName"], results.ConvertAll(p => (object)p.ModelName).ToArray());
-		PublishOutputValue(output.Children["MatchScore"], results.ConvertAll(p => (object)p.Score).ToArray());
-
-		// 检测区域回读（结果显示里的蓝色 ROI 框）：本工具的 ROI 是轴对齐矩形，角度恒为 0。
-		PublishOutputValue(output.Children["DetectCenterX"], new object[] { roiX });
-		PublishOutputValue(output.Children["DetectCenterY"], new object[] { roiY });
-		PublishOutputValue(output.Children["DetectWidth"], new object[] { roiW });
-		PublishOutputValue(output.Children["DetectHeight"], new object[] { roiH });
-		PublishOutputValue(output.Children["DetectAngle"], new object[] { 0.0 });
+	/// <summary>
+	/// 发布检测区域（ROI）结果。原厂服务端每轮都写这段结果（状态 NG 只影响显示颜色），
+	/// 因此独立成方法并在匹配之前调用：模板未训练导致执行失败时也能画出检测区域。
+	/// </summary>
+	private void PublishRoiOutput(double roiX, double roiY, double roiW, double roiH)
+	{
+		// 检测区域回读：本工具的 ROI 是轴对齐矩形，角度恒为 0。
+		SevIO roiPort = Outputs["ROI"];
+		SevIO detectCenter = roiPort.Children["DetectRectCenterPoint"];
+		PublishOutputValue(detectCenter.Children["DetectCenterX"], new object[] { roiX });
+		PublishOutputValue(detectCenter.Children["DetectCenterY"], new object[] { roiY });
+		PublishOutputValue(roiPort.Children["DetectWidth"], new object[] { roiW });
+		PublishOutputValue(roiPort.Children["DetectHeight"], new object[] { roiH });
+		PublishOutputValue(roiPort.Children["DetectAngle"], new object[] { 0.0 });
 	}
 
 	/// <summary>汇总全部模型槽位（撤销重做用）；格式为本方格式，不与原厂模型文件互通。</summary>
@@ -278,7 +395,12 @@ public class ContourMatchModule : SevModule
 		int index = ModelCount();
 		SetParamValue(ModelNameKey + index, _pendingModelName);
 		SetBinaryParamValue(ModelDataKey + index, data);
-		SetParamValue(ModelSelectedKey + index, "0");
+		// 新建模板默认参与匹配：原厂模板项 isSelected 初值为 true
+		// （decompiled/ModuleControls/FeatureMatchCommonControl/.../ModelItem.cs:29），
+		// 对话框重载时又从 SelectedModule{index} 回读勾选态
+		// （.../FeaturepatMatchConfigPanalDataDecorate.cs:294-295），
+		// 两者一致即「模板创建完就参与匹配」；写 0 会让新模板落在未勾选态，执行报无可用模板。
+		SetParamValue(ModelSelectedKey + index, "1");
 		SetParamValue(ModelTrainedKey + index, BuildTrainedSignature());
 		_pendingModelName = null;
 		_selectedModelIndex = index;

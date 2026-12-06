@@ -66,6 +66,9 @@ public partial class GuideWindow : BaseWindow, IComponentConnector
 	public GuideWindow()
 	{
 		InitializeComponent();
+		// 界面版本号只认统一入口（rule-022）：原先绑 Lang_version，资源里是原厂的 "V4.4.0"，
+		// 与产品真源不一致，且属硬编码版本字面量。
+		titleVersion.Text = "V" + AppVersionInfo.DisplayVersion;
 		Loaded += GuideWindow_Loaded;
 		var appData = AppDataFactory.Instance();
 		if (appData.IsUseCustomName)

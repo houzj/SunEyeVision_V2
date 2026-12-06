@@ -1,0 +1,22 @@
+
+longlong FUN_1806a6e10(longlong *param_1,longlong param_2)
+
+{
+  int iVar1;
+  longlong lVar2;
+  longlong lVar3;
+  longlong lStackX_8;
+  
+  lVar2 = FUN_1805b2d70();
+  if (lVar2 != *param_1) {
+    iVar1 = FUN_1805b2b90(param_2,lVar2 + 0x20);
+    if (-1 < iVar1) {
+      return lVar2 + 0x40;
+    }
+  }
+  lStackX_8 = param_2;
+  lVar3 = FUN_1806a8550(param_1);
+  FUN_1806a85b0(param_1,&lStackX_8,lVar2,lVar3 + 0x20,lVar3);
+  return lStackX_8 + 0x40;
+}
+

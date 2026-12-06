@@ -84,7 +84,7 @@
 - 工程 `tools/SunEyeVision.Tool.LineFind/`（`LineFindCs.dll`），参数读取走 `Params`，结果走 `PublishOutputValue`，ROI 解析 `RoiLineCaliper`，算法 HALCON 卡尺 + `fit_line_contour_xld`。
 - 宿主 `Release` 构建 0 错误；部署在 `artifacts/Release/SunEyeVision/Module(sp)/x64/Location/LineFind/`。
 - 证据与差异清单：`docs/collaboration/acceptance/直线查找-原厂取证与开工预检-20261206-112100.html`。
-- **默认 ROI 基线**：参数 ROI 名按原厂为 `LineCaliper`；创建后无保存值时由 `RoiManager.SetDefaultRoi()` 写入实机 1280×960 默认线卡尺，供 UI 显示与执行；任意图像尺寸公式仍待原生服务链取证（验收 §19）。
+- **默认 ROI 基线**：参数 ROI 名按原厂为 `LineCaliper`；创建后无保存值时由 `RoiManager.SetDefaultRoi()` 写入创建默认线卡尺。**公式已定（2026-12-06 下午决定性取证）**：原厂全新方案+全新节点不绘制即保存（`linefind-fresh.sol`）内 `RoiType` 二进制实测 `fStartX=0.25/fStartY=0.5/fEndX=0.75/fEndY=0.5/fWidth=0.00390625(=5/1280)/fHeight=0.15/fAngle=0/nNum=20`——水平线 (0.25W,0.5H)→(0.75W,0.5H)，宽 5px 归一化、高 0.15、数量 20；本方 `WriteDefaultLineCaliperRoi` 已对齐，PlatformSDKCS Release 0 警告 0 错误。用户此前提供的 293.36 系数值经实机对照（vm-comm2.sol）重新定性为手工绘制值。fWidth 异尺寸按 5px/图宽推断，待异尺寸方案验证（验收 §19）。
 - **T1 构建**：`PlatformSDKCS` 0 警告 0 错误；`LineFind` 0 错误，1 条既有 `GlobalScript` SYSLIB0037 警告（与本工具无关）。
 - **待菜单/工具栏线**：`SunEyeVision.slnx` 增加 `tools/SunEyeVision.Tool.LineFind/SunEyeVision.Tool.LineFind.csproj`；可选补框架 ROI 读取/线卡尺默认写入入口（证据文档 §13 G1–G3）。
 - **未实现**：位置修正（Fixture*）、屏蔽区（`InputBlindPolygonString`/`ExternRoiType` 非空）连接即抛异常；不做静默降级。

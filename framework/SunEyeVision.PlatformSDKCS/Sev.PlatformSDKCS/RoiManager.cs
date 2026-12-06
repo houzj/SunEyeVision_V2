@@ -92,8 +92,9 @@ public class RoiManager
 	/// 注意：参数页选择器遇到全屏头 [1][0] 直接返回、不生成任何 ROI 条目
 	/// （ROISelecter.cs:2373-2375），工具没有可见的「全屏」按钮时界面就什么都不显示，
 	/// 所以卡尺类工具不能写 [1][0]。
-	/// 原生 <c>ResetDefaultRoi</c> 已取证为全屏 ROI（IMVSLineFindModu.dll:0x180014ef0）；
-	/// 本方 UI 默认线卡尺与该底层语义的对应关系仍待原生服务链补证。
+	/// 创建默认语义已由原厂实机取证直接支撑：全新方案+全新直线查找节点不绘制即保存，
+	/// 方案内即含 34 字节 LineCaliper ROI 二进制（linefind-fresh.sol 实测，见
+	/// WriteDefaultLineCaliperRoi 注释）；本方 SetDefaultRoi 等价复现该默认。
 	/// </summary>
 	public void SetDefaultRoi()
 	{
@@ -113,20 +114,24 @@ public class RoiManager
 
 	/// <summary>
 	/// 默认直线卡尺条目（字节 [5][版本][RoiLineCaliper 32 字节]）。
-	/// 几何取原厂实机「ROI参数」面板的默认值（新建直线查找未做任何操作，图像 1280×960）：
-	/// 起点X 293.36、起点Y 258.85、终点X 832.96、终点Y 258.85、卡尺数量 20、卡尺高 77.09、卡尺宽 5.00。
-	/// 这里按该图像尺寸换成归一化值存储（参数页显示时再乘当前图像宽高还原）。
+	/// 几何来自原厂实机取证（linefind-fresh.sol：全新方案+全新直线查找节点不绘制即保存，
+	/// MoudleFrame 内 RoiType 二进制 34 字节实测）：
+	/// fStartX=0.25、fStartY=0.5、fEndX=0.75、fEndY=0.5、fWidth=0.00390625、
+	/// fHeight=0.15、fAngle=0、nNum=20。
+	/// 起点/终点是图像尺寸比例（0.25W,0.5H)→(0.75W,0.5H) 水平线；
+	/// fWidth 0.00390625 = 5px/1280 归一化（异尺寸图像下按 5px/图宽 推断，待异尺寸方案验证）；
+	/// fHeight=0.15 与 nNum=20 为固定默认值。
 	/// </summary>
 	private void WriteDefaultLineCaliperRoi()
 	{
 		RoiLineCaliper structure = default;
 		structure.bRoiType = (byte)RoiType.ROI_TYPE_LINECALIPER;
-		structure.fStartX = 0.2291875f;
-		structure.fStartY = 0.2696354f;
-		structure.fEndX = 0.65075f;
-		structure.fEndY = 0.2696354f;
+		structure.fStartX = 0.25f;
+		structure.fStartY = 0.5f;
+		structure.fEndX = 0.75f;
+		structure.fEndY = 0.5f;
 		structure.fWidth = 0.00390625f;
-		structure.fHeight = 0.08030208f;
+		structure.fHeight = 0.15f;
 		structure.fAngle = 0f;
 		structure.nNum = 20;
 		int size = Marshal.SizeOf(structure);

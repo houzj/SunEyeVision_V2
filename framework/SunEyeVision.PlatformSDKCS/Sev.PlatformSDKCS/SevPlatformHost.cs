@@ -5525,6 +5525,16 @@ internal static class SevPlatformHost
 		// （CServerManager::ParseWorkStateInfo 按 "%u-%u-%f" 解析：
 		// 工作状态、流程 ID、流程耗时；<c>06061_1806c2eb0</c>）。
 		// 模式 0 没有监听（_server 为 null）时无事可做；模式 1 时广播给远端客户端。
+		BroadcastWorkStatus(status);
+	}
+
+	/// <summary>
+	/// 服务端向订阅客户端广播工作状态宏 2003（忙碌/空闲同一通道，原厂
+	/// <c>CServerManager::ParseWorkStateInfo</c>，<c>06061_1806c2eb0</c>）。
+	/// 客户端没有监听时为空操作。
+	/// </summary>
+	internal static void BroadcastWorkStatus(ImvsSdkDefine.IMVS_MODULE_WORK_STAUS status)
+	{
 		SevPlatformServer server = _server;
 		server?.Broadcast(2003u, status.nWorkStatus, status.nProcessID, status.fProcessTime, status.nExecuteCount);
 	}

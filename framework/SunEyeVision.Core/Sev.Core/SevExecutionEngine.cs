@@ -121,22 +121,27 @@ internal static class SevExecutionEngine
 	/// <summary>上报流程「忙碌」工作状态（原厂执行开始由服务端推送）。</summary>
 	private static void ReportBusy(uint processId, uint executeCount)
 	{
+		ImvsSdkDefine.IMVS_MODULE_WORK_STAUS status = new ImvsSdkDefine.IMVS_MODULE_WORK_STAUS
+		{
+			nWorkStatus = 1u,
+			nProcessID = processId,
+			nExecuteCount = executeCount,
+			nIsExecuteNormal = 1u,
+			strReCommand = new byte[16],
+			nReserved = new uint[3]
+		};
 		try
 		{
-			SevSolution.MProcessManager_OnWorkStatusCallBack(new ImvsSdkDefine.IMVS_MODULE_WORK_STAUS
-			{
-				nWorkStatus = 1u,
-				nProcessID = processId,
-				nExecuteCount = executeCount,
-				nIsExecuteNormal = 1u,
-				strReCommand = new byte[16],
-				nReserved = new uint[3]
-			});
+			SevSolution.MProcessManager_OnWorkStatusCallBack(status);
 		}
 		catch (Exception ex)
 		{
 			LogHelper.Error($"上报流程忙碌状态失败:{processId} {ex.Message}");
 		}
+		// 两进程：原厂服务端在执行开始同样推工作状态 2003（nWorkStatus=1，客户端
+		// ModuleResultView 的忙碌分支据此把本视图执行号推到本轮，VmModuleResultView 同源）。
+		// 只在本进程回调不推送时，客户端停在旧执行号，空闲 2003 到达就会被判「不应该进这个分支」。
+		SevPlatformHostBackend.NotifyWorkStatus(status);
 	}
 
 	/// <summary>

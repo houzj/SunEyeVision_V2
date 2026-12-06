@@ -653,6 +653,15 @@ public static class SevPlatformHostBackend
 	/// </summary>
 	public static bool HostsPlatformServer => SevPlatformHost.ServerPort != 0;
 
+	/// <summary>
+	/// 服务端把流程工作状态推给订阅客户端（原厂工作状态宏 2003，忙碌 1/空闲 0 同一通道，
+	/// <c>06061_1806c2eb0</c>）。本进程没有监听时为空操作。
+	/// </summary>
+	public static void NotifyWorkStatus(ImvsSdkDefine.IMVS_MODULE_WORK_STAUS status)
+	{
+		SevPlatformHost.BroadcastWorkStatus(status);
+	}
+
 	private static ISevPlatformHostBackend LoadEngine()
 	{
 		Assembly assembly = Assembly.Load("SunEyeVision.Core");

@@ -673,7 +673,9 @@ public class TitleMenueItemData : ItemData
 
 	public void CloseGlobalScriptWindow()
 	{
-		// 原件隐藏 GlobalScriptUI 全局脚本编辑器窗口；该程序集未接入 v2，所以不存在可隐藏的窗口。
+		// 原厂此处仅隐藏窗口、不销毁（TitleMenueItemData.cs:662-668），
+		// 再打开时复用同一实例与其事件订阅。
+		globalScriptWindow?.Hide();
 	}
 
 	private void Softwarepage_NotifySolutionPathChanged()

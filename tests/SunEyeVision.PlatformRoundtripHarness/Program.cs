@@ -236,8 +236,19 @@ internal static class Program
 		// 1034 屏蔽/解除。
 		Check("1034 IMVS_ShieldProcess(0)", ServerSDKAPI.IMVS_ShieldProcess(handle, processId, 0u));
 
-		// 1004 删模块 + 1026 删流程 + 1084 关方案。
+		// 1004 删模块 + 镜像删除验证 + 1026 删流程 + 1084 关方案。
 		Check("1004 IMVS_CloseOneModule", ServerSDKAPI.IMVS_CloseOneModule(handle, binModuleId));
+		// 镜像删除验证（T10d）：服务端对象图必须与引擎侧对称删除（SevCorePlatformBackend.DeleteNode
+		// 同步 SevSolution.DeleteModule）。若对象图残留，重建同名模块会命中旧节点。
+		ImvsSdkDefine.IMVS_MODULE_INFO rebuiltInfo = DefaultModuleInfo();
+		int rebuildCode = ServerSDKAPI.IMVS_AddOneModule(handle, ref binInput, ref rebuiltInfo);
+		Check("1020 IMVS_AddOneModule(ImageBinarization 重建·镜像删除验证)", rebuildCode);
+		if (rebuildCode == 0)
+		{
+			uint rebuiltId = rebuiltInfo.nNodeID;
+			Log($"client rebuilt bin module id={rebuiltId} (原 id={binModuleId})");
+			Check("1004 IMVS_CloseOneModule(重建后删除)", ServerSDKAPI.IMVS_CloseOneModule(handle, rebuiltId));
+		}
 		Check("1026 IMVS_DeleteOneProcess", ServerSDKAPI.IMVS_DeleteOneProcess(handle, processId));
 		Check("1084 IMVS_CloseSolution", ServerSDKAPI.IMVS_CloseSolution(handle));
 

@@ -1590,6 +1590,12 @@ public sealed class SevCorePlatformBackend : ISevPlatformHostBackend
 			return;
 		}
 		SevEngineWorld.Instance.Remove(moduleId);
+		// 服务端对象图镜像删除（T10d 删除侧）：TryAddServerModule/ProjectModuleToServerSolution
+		// 在服务端方案对象图登记了同 ID 节点（本文件 ProjectModuleToServerSolution），删除必须对称，
+		// 否则两进程形态下服务端执行时仍按对象图查到已删模块（执行链按 SevSolution 定位模块）。
+		// SevSolution.DeleteModule（SevSolution.cs:3710）幂等：模块不存在记日志返回 true；
+		// 删流程/组时递归摘子节点，与引擎侧 CollectEngineSubtree 的子树口径一致。
+		SevSolution.Instance?.DeleteModule(moduleId);
 		lock (ResultSubscriptions)
 		{
 			List<string> stale = new List<string>();

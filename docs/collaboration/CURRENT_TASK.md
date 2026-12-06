@@ -18,12 +18,14 @@
 | 二进制参数长度 | `IMVS_GetBinaryLength` 接远端（原件 `05821` 直接下发 0xbd3 = 3027） | 往返台：`3027 长度一致 len=22` |
 | 方案保存 | 客户端 `SaveSolution` 投服务端 1085（`05805:0x43d`），服务端用自己的对象图落盘 | 往返台：落盘含 3 个界面参数块，failures=0 |
 | 方案加载 | **不需要独立远端命令**：客户端本地加载时经 `SevSolutionMirror` 用 1020/1019 把对象图镜像到服务端，服务端按分配的新 ID 建对象并回写（实机日志：加载后「对象图登记流程 id=10001 -> OK」）。按原件 `SM_LoadSolution`(1086) 另加远端分支会造成重复登记，已回退 | 实机加载已保存方案：画布出现节点、状态栏「模块配置完成」 |
+| 参数绑定族（写） | 1047/1048/1116/1117 接远端（`05819/05920/05976/05977`，`"%d-%u-%s"`）；载荷「模块ID \t 参数名 [\t base64(绑定项)]」 | 服务端探针：四条均 OK、空参数名回 `0xE0000001`；绑定后保存含 `ModuleBindings`，解绑后消失 |
 
 未闭口（按影响排序，下一批）：
 
-1. 剩余无远端分支接口（实地日志触达）：`FillMultiObjectLoadState`、`GetProcedureShieldGlobalCtrl`、`SetExecuteDelayTime`、`GetAutoLoadSolution`、`GetModuleParamBindingList`；绑定族 `1047/1048/1116/1117` 命令号已取证、实现待做（`%s` 段语义待补证）。
-2. 往返台无法覆盖「重开」：测试台没有产品宿主的 `ModulePathList`，`EnsureGlobalVariableModule` 在 `CreateModuleToolRe` 抛 `TypeLoadException`，属测试环境限制；重开+执行需实机验证。
-3. 命令行带方案路径启动时会出现 `E000000D 正在加载方案` 提示框（加载与自启加载重入），属既有问题，不影响加载结果。
+1. 绑定族**读**接口缺命令号：`GetBindGlobalVarParam`、`GetModuleParamBindingList`（全景表标「待取证」）。绑定对话框只能写不能列，需先取证再实现。
+2. 剩余无远端分支接口（实地日志触达）：`FillMultiObjectLoadState`、`GetProcedureShieldGlobalCtrl`、`SetExecuteDelayTime`、`GetAutoLoadSolution`（命令号未取证，目前静默给默认值、不报错）。
+3. 往返台无法覆盖「重开」：测试台没有产品宿主的 `ModulePathList`，`EnsureGlobalVariableModule` 在 `CreateModuleToolRe` 抛 `TypeLoadException`，属测试环境限制；重开+执行需实机验证。绑定族也暂未进往返台（公开接口在 `nNum<128` 时缺省项数组为 null，封送会抛，需要补夹具）。
+4. 命令行带方案路径启动时会出现 `E000000D 正在加载方案` 提示框（加载与自启加载重入），属既有问题，不影响加载结果。
 
 回归入口：`tests/SunEyeVision.PlatformRoundtripHarness`（`--role server --port 5556` + `--role client`），当前 28 项 failures=0。
 

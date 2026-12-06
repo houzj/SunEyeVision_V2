@@ -330,7 +330,12 @@ public class TitleMenueItemData : ItemData
 		}
 	}
 
-	protected void ExcuteMethodByName(string methodName, bool showError = true)
+	/// <summary>
+	/// 按方法名执行标题栏命令。原厂捕获全部异常后静默（<c>TitleMenueItemData.cs:330-341</c>），
+	/// 这里保留同一控制流，只把异常写进日志——不弹窗、不吞成静默成功，
+	/// 也避免加载期初始化失败时打断启动。
+	/// </summary>
+	protected void ExcuteMethodByName(string methodName)
 	{
 		Type type = GetType();
 		try
@@ -340,23 +345,8 @@ public class TitleMenueItemData : ItemData
 		}
 		catch (Exception ex)
 		{
-			// 原件此处静默吞异常，标题栏命令失败时表现为「点了没反应」且无从排查：
-			// 保留日志（方法名 + 真实异常类型），并在 showError 时把失败显示给用户，
-			// 避免未实现的命令被静默当成执行成功。加载期初始化调用传 showError:false。
 			Exception real = (ex is TargetInvocationException && ex.InnerException != null) ? ex.InnerException : ex;
 			LogHelper.Error($"标题栏命令执行失败: {methodName} -> {real.GetType().Name}: {real.Message}\r\n{real.StackTrace}");
-			if (!showError)
-			{
-				return;
-			}
-			if (real is SevCoreException sevException)
-			{
-				ShowMessage.ShowSevExceptionMessage(sevException);
-			}
-			else
-			{
-				SevMessageBox.Show(real.Message, MessageIcons.Error);
-			}
 		}
 	}
 

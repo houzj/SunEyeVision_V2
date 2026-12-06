@@ -1,0 +1,12 @@
+﻿chain	source_id	source_path:line	address	behavior	current_status	next_action
+SDK默认参数	iMVS_SetDefaultParamList	docs/07-工具逆向/native/iMVS-6000PlatformSDK/functions.tsv:5392	0x18064a420	SDK导出IMVS_SetDefaultParamList，恢复模块默认参数清单	本方NativeMethods.cs:886为托管seam，落点SevCorePlatformBackend.cs:966 TryResetModuleParams；行为是清用户覆盖层，默认值来自模块XML	T5：按原生伪代码逐段核对清覆盖范围、二进制参数、事件回灌和错误码
+SDK默认参数	VM_M_AddModuleNode族	docs/05-框架架构/2026/12/06/服务端与SDK导出能力台账-554项-20261206-095038.html（VM_M_AddModuleNode 0x180139760等）	0x180139760	模块创建族在服务端链路里引用SetDefaultParamList	台账已登记为等价；T5需核对创建后是否统一调用默认参数恢复	T5：对AddModuleNode/UpdateModuleNode/ResetModuleNodeAlgParam逐函数比对
+ModuleFrame ROI序列化	CGenSolutionDesc::WriteROIXml	docs/07-工具逆向/native/ModuleFrame/01639_180088290_FUN_180088290.c:734-735	0x180088290	写RoiType节点	证据已定位；本方ROISelecter已逐行迁移	T5：按该函数核对RoiType/ROI xml结构
+ModuleFrame ROI序列化	CGenSolutionDesc::WriteROIXml	docs/07-工具逆向/native/ModuleFrame/01639_180088290_FUN_180088290.c:880-887	0x180088290	先读DrawImageSize，再读RoiType	本方ROISelecter.cs维护DrawImageSize与RoiType	T5：核对读取顺序、错误码和空值分支
+ModuleFrame ROI序列化	CGenSolutionDesc::WriteROIXml	docs/07-工具逆向/native/ModuleFrame/01639_180088290_FUN_180088290.c:908	0x180088290	错误日志标记CGenSolutionDesc::WriteROIXml	本方暂未记录同名日志	T5：确认是否需要错误码回显
+ModuleFrame ROI序列化	CGenSolutionDesc::WriteROIXml	docs/07-工具逆向/native/ModuleFrame/01639_180088290_FUN_180088290.c:923-942	0x180088290	读ExternRoiType并解析	本方工具侧EnsureEmptyExternRoi；框架无统一入口	T5：统一屏蔽区读写入口
+ModuleFrame ROI序列化	CGenSolutionDesc::WriteROIXml	docs/07-工具逆向/native/ModuleFrame/01639_180088290_FUN_180088290.c:1044-1076	0x180088290	写LineCaliper的StartX/StartY/EndX/EndY/Width/Height/Angle/Num	本方RoiLineCaliper字段一致	T5：核对Num的字段名与顺序
+ModuleFrame ROI类型名映射	ROI type name switch	docs/07-工具逆向/native/ModuleFrame/01644_18008bd00_FUN_18008bd00.c:15-53	0x18008bd00	1=image, 2=box, 3=annulus, 4=polygon, 5=linecaliper, 6=circlecaliper, 10=sectorcaliper, 11=matrixcircle, 0x80=multiple	本方RoiType枚举需继续对照	T5：逐类型核对名称与枚举值
+ModuleFrame ROI二进制解析	AnalyzeMultipleROIMsg解析链	docs/07-工具逆向/native/ModuleFrame/01649_18008c540_FUN_18008c540.c:141-378	0x18008c540	多ROI二进制解析；type5为2字节头+0x20字节载荷，总长0x22；type1为2字节头无载荷	本方RoiLineCaliper为34字节Pack=1结构	T5：核对多ROI上限0x3f与各类型payload长度
+ModuleFrame ROI二进制解析	ExternRoiType解析	docs/07-工具逆向/native/ModuleFrame/01650_18008cec0_FUN_18008cec0.c:31-112	0x18008cec0	type=4头，每项点数上限0x20，最多0x08项	本方屏蔽区解析尚无统一框架入口	T5：迁到框架统一ROI/屏蔽区入口
+ModuleFrame循环默认参数	CTopoDataMgr::InitLoopDefaultParam	docs/07-工具逆向/native/ModuleFrame/03080_1801175c0_FUN_1801175c0.c:108-229	0x1801175c0	读取循环默认参数并逐项SetParam，失败记错误码	本方循环语义按用户决定暂停	T5：循环恢复启用前再迁移

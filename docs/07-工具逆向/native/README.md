@@ -63,6 +63,30 @@ decompile_all(output_directory="<repo>\legacy\docs\07-工具逆向\native\<目�
 客户端请求超时不等于反编译失败：先查 `decompile-index.json` 里 `written` 计数，
 未完成的用 `resume` 继续。
 
+## 默认参数与 ROI 链取证索引（T2）
+
+本节用于把「模块创建 → 默认参数 → 默认 ROI → 保存重开」这条链的可复用证据固定下来；
+专项分片索引见 `default-param-roi-chain.tsv`。
+
+| 链 | 原生证据 | 本方落点 / 差距 |
+|---|---|---|
+| SDK 默认参数 | `iMVS-6000PlatformSDK/functions.tsv:5392` → `IMVS_SetDefaultParamList` @ `0x18064a420`；`sdk-ledger.tsv:162` | `NativeMethods.cs:886` 已是托管 seam；`SevCorePlatformBackend.cs:966` 的 `TryResetModuleParams` 清用户覆盖层；T5 需按原生伪代码核对覆盖范围与错误码 |
+| 模块创建族 | `VM_M_AddModuleNode` @ `0x180139760` 等导出台账 | 创建后是否统一调用默认参数恢复需 T5 逐函数核对 |
+| ROI XML 序列化 | `ModuleFrame/01639_180088290_FUN_180088290.c:734-735 / 880-887 / 908 / 923-942 / 1044-1076`，错误标记 `CGenSolutionDesc::WriteROIXml` | `ROISelecter.cs` 已逐行迁移；屏蔽区仍缺统一框架入口 |
+| ROI 类型名映射 | `ModuleFrame/01644_18008bd00_FUN_18008bd00.c:15-53`：`5 → linecaliper` 等 | `RoiType` 枚举需按此逐值核对 |
+| ROI 二进制解析 | `ModuleFrame/01649_18008c540_FUN_18008c540.c:141-378`：type 5 = 2 字节头 + 0x20 载荷；type 1 = 2 字节头无载荷 | `RoiLineCaliper` 为 34 字节 `Pack=1`，可复用；多 ROI 上限 `0x3f` 待迁移 |
+| 屏蔽区解析 | `ModuleFrame/01650_18008cec0_FUN_18008cec0.c:31-112` | 框架统一读写入口缺失（LineFind 验收 §13 G3） |
+| 循环默认参数 | `ModuleFrame/03080_1801175c0_FUN_1801175c0.c:108-229`，`CTopoDataMgr::InitLoopDefaultParam` | 按用户决定暂停；恢复循环语义前不得作为 T5 前置 |
+
+## 大文件反编译硬约束（T2 起）
+
+1. **先查本地，再开 REA**：先用 `functions.tsv`、`sdk-ledger.tsv`、`exports-ledger.tsv`、已有 `.c` 文件定位；找不到才反编译。
+2. **原生大 DLL 分片**：`decompile_all` 必须带 `output_directory`、固定 `layout`，用 `name` / `namespace` / `address_start` + `address_end` / `limit` 选工作集；同一目录同一时刻只允许一个任务。
+3. **超时不是失败**：查 `decompile-index.json` 的 `written` 计数后用 `resume=true` 续跑；不换目录重跑。
+4. **超大函数先摘要**：`analyze_function(detail="summary")` 取 body ranges，再用 `inspect_analysis_view` 分页读正文；`procedure_assembly` 只用于调用约定/指针运算不清的场景。
+5. **证据必须落盘**：DLL SHA256 + 函数地址 + 伪代码文件:行号；REA 会话关闭后证据不算存在。
+6. **托管大程序集分页**：`inspect_managed_artifact(detail="summary")` 定身份，`inspect_managed_members` 用 `type_names` 收窄，避免整包读入。
+
 ## 工作顺序（本项目长期规则）
 
 1. 先确认该行为在原厂由哪个 DLL / 函数承担；

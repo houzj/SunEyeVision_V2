@@ -2958,7 +2958,7 @@ public sealed class SevCorePlatformBackend : ISevPlatformHostBackend
 					items.Add(ToResultItemData(item));
 				}
 			}
-			SevSolution.MModuleManager_OnModuleResultCallBack(
+			ImvsSdkDefine.IMVS_MODULE_RESULT_INFO_LIST_EX_Data record =
 				new ImvsSdkDefine.IMVS_MODULE_RESULT_INFO_LIST_EX_Data
 				{
 					nModuleID = module.ModuleId,
@@ -2971,7 +2971,12 @@ public sealed class SevCorePlatformBackend : ISevPlatformHostBackend
 					pInfo = items.ToArray(),
 					nResultNum = items.Count,
 					dtEndTime = DateTime.Now
-				});
+				};
+			// 客户端本进程的结果缓存就是「历史结果」查询的来源：原厂 IMVS_QueryModuleHistoryResult
+			// 是同进程直接取 CModuleRstCache，不另发远端命令（05425_18064c790:15-45）。
+			// 两进程下客户端不执行算法，缓存只能由服务端回传的这批结果写入。
+			SevModuleResultCache.Add(module.ModuleId, record);
+			SevSolution.MModuleManager_OnModuleResultCallBack(record);
 			// 节点状态条绑的是模块 IsRunOK，原厂由客户端查模块状态（IMVS_GetModuleState）写入；
 			// 结果结构里的 nStatus 就是同一个模块状态（1 = 成功），两进程下按它写回，
 			// 与单进程时服务端 SetModuleState 的结果一致。

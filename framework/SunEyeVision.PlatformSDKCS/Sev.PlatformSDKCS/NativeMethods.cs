@@ -109,6 +109,15 @@ internal static class NativeMethods
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
+	public static int IMVS_RegisterOutputPlatformResultCallBack(IntPtr handle, delegateOutputCallBack pOutputCallBack, IntPtr user)
+	{
+		// 原厂 IMVS_PF_RegisterResultCallBack 走 FUN_18061bd80，与平台消息回调（FUN_180663360）
+		// 是两个不同槽位（05254 / 05311 取证），这里落到独立槽位，不能覆盖平台消息回调。
+		SevPlatformHost.RegisterOutputPlatformResultCallBack(pOutputCallBack);
+		return SevPlatformHost.Ok;
+	}
+
+	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
 	public static int IMVS_RegisterResultCallBack4Object(IntPtr handle, delegateOutputCallBack pOutputCallBack, IntPtr user)
 	{
 		// 原厂存到独立槽位 m_cbOutputPlatform4ObjInfo（05853_1806777e0），

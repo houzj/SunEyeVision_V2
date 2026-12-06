@@ -61,6 +61,31 @@ internal static class SevModuleResultCache
 	/// 表尾那条若与本轮执行号相同则跳过第一段批量淘汰，只删一条为新记录腾位
 	/// （原厂 bVar20 判据，ModuleFrame/02264_1800cd350:156-197）——避免同轮结果被自身清空。
 	/// </remarks>
+	/// <summary>
+	/// 取某个执行号的所有模块结果（两进程下发往客户端的结果列表来源）。
+	/// 同一执行号下每个模块至多一条：<see cref="Add"/> 压表头，表头即最新一轮。
+	/// </summary>
+	internal static List<ImvsSdkDefine.IMVS_MODULE_RESULT_INFO_LIST_EX_Data> QueryByExecuteCount(uint executeCount)
+	{
+		List<ImvsSdkDefine.IMVS_MODULE_RESULT_INFO_LIST_EX_Data> result =
+			new List<ImvsSdkDefine.IMVS_MODULE_RESULT_INFO_LIST_EX_Data>();
+		lock (SyncRoot)
+		{
+			foreach (ModuleBucket bucket in Buckets.Values)
+			{
+				foreach (ImvsSdkDefine.IMVS_MODULE_RESULT_INFO_LIST_EX_Data record in bucket.Records)
+				{
+					if (record.nExecuteCount == executeCount)
+					{
+						result.Add(record);
+						break;
+					}
+				}
+			}
+		}
+		return result;
+	}
+
 	internal static void Add(uint moduleId, ImvsSdkDefine.IMVS_MODULE_RESULT_INFO_LIST_EX_Data record)
 	{
 		lock (SyncRoot)

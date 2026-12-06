@@ -2792,4 +2792,224 @@ public sealed class SevCorePlatformBackend : ISevPlatformHostBackend
 		Array.Copy(bytes, buffer, Math.Min(bytes.Length, size - 1));
 		return buffer;
 	}
+
+	/// <summary>
+	/// 收集某个执行号下的模块结果（服务端回传客户端用）。
+	/// 记录来自结果缓存（原厂 <c>CModuleRstCache</c>），字段与原厂结果结构一一对应；
+	/// 图像项只带共享内存名与长度，不带像素。
+	/// </summary>
+	public SevPlatformResultPayload BuildExecutionResult(uint processId, uint executeCount, bool isNormal)
+	{
+		List<ImvsSdkDefine.IMVS_MODULE_RESULT_INFO_LIST_EX_Data> records =
+			SevModuleResultCache.QueryByExecuteCount(executeCount);
+		if (records.Count == 0)
+		{
+			return null;
+		}
+		SevSolution solution = SevSolution.Instance;
+		SevPlatformResultPayload payload = new SevPlatformResultPayload
+		{
+			ProcessId = processId,
+			ExecuteCount = executeCount,
+			Normal = isNormal
+		};
+		foreach (ImvsSdkDefine.IMVS_MODULE_RESULT_INFO_LIST_EX_Data record in records)
+		{
+			if (solution?.AllModules != null
+				&& solution.AllModules.TryGetValue(record.nModuleID, out SevModule module)
+				&& module?.Root != null
+				&& module.Root.ID != processId)
+			{
+				continue;
+			}
+			payload.Modules.Add(ToModuleResultPayload(record));
+		}
+		return payload.Modules.Count == 0 ? null : payload;
+	}
+
+	private static SevPlatformModuleResultPayload ToModuleResultPayload(
+		ImvsSdkDefine.IMVS_MODULE_RESULT_INFO_LIST_EX_Data record)
+	{
+		SevPlatformModuleResultPayload module = new SevPlatformModuleResultPayload
+		{
+			ModuleId = record.nModuleID,
+			Status = record.nStatus,
+			ErrorCode = record.nErrorCode,
+			ExecuteCount = record.nExecuteCount,
+			IsSelfExecute = record.bIsSelfExecute,
+			ModuleTime = record.fModuleTime,
+			AlgorithmTime = record.fAlgorithmTime
+		};
+		ImvsSdkDefine.IMVS_MODULE_RESULT_INFO_EX_Data[] items = record.pInfo;
+		if (items == null)
+		{
+			return module;
+		}
+		foreach (ImvsSdkDefine.IMVS_MODULE_RESULT_INFO_EX_Data item in items)
+		{
+			SevPlatformResultItemPayload payload = new SevPlatformResultItemPayload
+			{
+				Name = item.strParamName,
+				Type = item.nParamType,
+				ValueStatus = item.nValueStatus,
+				ValueNum = item.nValueNum
+			};
+			switch (item.nParamType)
+			{
+				case 1:
+					payload.Ints = item.pIntValue;
+					break;
+				case 2:
+					payload.Floats = item.pFloatValue;
+					break;
+				case 7:
+					payload.Doubles = item.pDoubleValue;
+					break;
+				case 3:
+					payload.Strings = item.pStringValue == null
+						? Array.Empty<string>()
+						: Array.ConvertAll(item.pStringValue, value => value.strValue);
+					break;
+				case 6:
+					payload.Bytes = item.pByteValue == null
+						? Array.Empty<byte[]>()
+						: Array.ConvertAll(item.pByteValue, value => value.hexValue ?? Array.Empty<byte>());
+					break;
+				case 4:
+				case 5:
+					ImvsSdkDefine.IMVS_MODULE_CHUNK_VALUE_EX_Data[] chunks =
+						item.nParamType == 4 ? item.pImageValue : item.pChunkValue;
+					if (chunks != null && chunks.Length > 0)
+					{
+						payload.Chunks = new List<SevPlatformChunkPayload>(chunks.Length);
+						foreach (ImvsSdkDefine.IMVS_MODULE_CHUNK_VALUE_EX_Data chunk in chunks)
+						{
+							payload.Chunks.Add(new SevPlatformChunkPayload
+							{
+								Name = chunk.MemoryAddress,
+								Length = (uint)chunk.DataLength,
+								UseRealData = chunk.MemoryType
+							});
+						}
+					}
+					break;
+			}
+			module.Items.Add(payload);
+		}
+		return module;
+	}
+
+	/// <summary>
+	/// 把服务端回传的模块结果按原厂回灌入口交回本地对象图。
+	/// 图像项按共享内存名还原（<c>nUseRealData = 2</c>），像素由客户端按名读取，
+	/// 与单进程时服务端写、客户端读共享内存是同一条路径。
+	/// </summary>
+	public void ApplyExecutionResult(SevPlatformResultPayload payload)
+	{
+		if (payload?.Modules == null)
+		{
+			return;
+		}
+		foreach (SevPlatformModuleResultPayload module in payload.Modules)
+		{
+			List<ImvsSdkDefine.IMVS_MODULE_RESULT_INFO_EX_Data> items =
+				new List<ImvsSdkDefine.IMVS_MODULE_RESULT_INFO_EX_Data>(module.Items?.Count ?? 0);
+			if (module.Items != null)
+			{
+				foreach (SevPlatformResultItemPayload item in module.Items)
+				{
+					items.Add(ToResultItemData(item));
+				}
+			}
+			SevSolution.MModuleManager_OnModuleResultCallBack(
+				new ImvsSdkDefine.IMVS_MODULE_RESULT_INFO_LIST_EX_Data
+				{
+					nModuleID = module.ModuleId,
+					nStatus = module.Status,
+					nErrorCode = module.ErrorCode,
+					nExecuteCount = module.ExecuteCount,
+					bIsSelfExecute = module.IsSelfExecute,
+					fModuleTime = module.ModuleTime,
+					fAlgorithmTime = module.AlgorithmTime,
+					pInfo = items.ToArray(),
+					nResultNum = items.Count,
+					dtEndTime = DateTime.Now
+				});
+			// 节点状态条绑的是模块 IsRunOK，原厂由客户端查模块状态（IMVS_GetModuleState）写入；
+			// 结果结构里的 nStatus 就是同一个模块状态（1 = 成功），两进程下按它写回，
+			// 与单进程时服务端 SetModuleState 的结果一致。
+			if (SevSolution.Instance?.AllModules != null
+				&& SevSolution.Instance.AllModules.TryGetValue(module.ModuleId, out SevModule target)
+				&& target != null)
+			{
+				target.IsRunOK = module.Status == 1u;
+			}
+		}
+	}
+
+	private static ImvsSdkDefine.IMVS_MODULE_RESULT_INFO_EX_Data ToResultItemData(
+		SevPlatformResultItemPayload item)
+	{
+		ImvsSdkDefine.IMVS_MODULE_RESULT_INFO_EX_Data data =
+			new ImvsSdkDefine.IMVS_MODULE_RESULT_INFO_EX_Data
+			{
+				strParamName = item.Name,
+				nParamType = item.Type,
+				nValueStatus = item.ValueStatus,
+				nValueNum = item.ValueNum,
+				nReserved = new uint[4]
+			};
+		switch (item.Type)
+		{
+			case 1:
+				data.pIntValue = item.Ints ?? Array.Empty<int>();
+				break;
+			case 2:
+				data.pFloatValue = item.Floats ?? Array.Empty<float>();
+				break;
+			case 7:
+				data.pDoubleValue = item.Doubles ?? Array.Empty<double>();
+				break;
+			case 3:
+				data.pStringValue = item.Strings == null
+					? Array.Empty<ImvsSdkDefine.IMVS_MODULE_STRING_VALUE_EX>()
+					: Array.ConvertAll(item.Strings, value => new ImvsSdkDefine.IMVS_MODULE_STRING_VALUE_EX
+					{
+						strValue = value ?? string.Empty,
+						nReserved = new uint[4]
+					});
+				break;
+			case 6:
+				data.pByteValue = item.Bytes == null
+					? Array.Empty<ImvsSdkDefine.IMVS_MODULE_BYTEDATA_VALUE_EX_Data>()
+					: Array.ConvertAll(item.Bytes, value => new ImvsSdkDefine.IMVS_MODULE_BYTEDATA_VALUE_EX_Data
+					{
+						hexValue = value ?? Array.Empty<byte>()
+					});
+				break;
+			case 4:
+			case 5:
+				int count = item.Chunks?.Count ?? 0;
+				ImvsSdkDefine.IMVS_MODULE_CHUNK_VALUE_EX_Data[] chunks =
+					new ImvsSdkDefine.IMVS_MODULE_CHUNK_VALUE_EX_Data[count];
+				for (int i = 0; i < count; i++)
+				{
+					chunks[i] = new ImvsSdkDefine.IMVS_MODULE_CHUNK_VALUE_EX_Data();
+					if (!string.IsNullOrEmpty(item.Chunks[i].Name))
+					{
+						chunks[i].SetSharedMemoryReference(item.Chunks[i].Name, IntPtr.Zero, (int)item.Chunks[i].Length);
+					}
+				}
+				if (item.Type == 4)
+				{
+					data.pImageValue = chunks;
+				}
+				else
+				{
+					data.pChunkValue = chunks;
+				}
+				break;
+		}
+		return data;
+	}
 }

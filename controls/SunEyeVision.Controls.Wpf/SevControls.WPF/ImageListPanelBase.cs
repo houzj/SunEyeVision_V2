@@ -1358,10 +1358,12 @@ public class ImageListPanelBase : UserControl, INotifyPropertyChanged
 		catch (SevCoreException ex)
 		{
 			string errorInfo = ErrorCodeInfo.GetErrorInfo(ex.errorCode);
+			SunEyeVision.Log.LogHelper.Error($"缩略图执行失败：错误码={ex.errorCode} 文案={errorInfo}");
 			SevMessageBox.Show(errorInfo, MessageIcons.Error);
 		}
-		catch (Exception)
+		catch (Exception ex)
 		{
+			SunEyeVision.Log.LogHelper.Error($"缩略图执行异常：{ex.GetType().Name} {ex.Message}");
 		}
 	}
 

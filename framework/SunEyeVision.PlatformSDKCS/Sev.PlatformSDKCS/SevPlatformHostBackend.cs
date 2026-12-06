@@ -617,6 +617,19 @@ public interface ISevPlatformHostBackend
 
 	/// <summary>写模块数量上限。</summary>
 	bool TrySetMaxModuleNum(uint maxModuleNum);
+
+	/// <summary>
+	/// 收集某个执行号下的模块结果（供服务端回传客户端）。
+	/// 返回 null 表示本地没有这轮结果，调用方不推送、不伪造。
+	/// </summary>
+	SevPlatformResultPayload BuildExecutionResult(uint processId, uint executeCount, bool isNormal);
+
+	/// <summary>
+	/// 把服务端回传的模块结果按原厂回灌入口交给本地对象图
+	/// （<c>MModuleManager_OnModuleResultCallBack</c>），驱动端口值与显示刷新。
+	/// 图像项按共享内存名读取，不复制像素。
+	/// </summary>
+	void ApplyExecutionResult(SevPlatformResultPayload payload);
 }
 
 /// <summary>

@@ -985,6 +985,9 @@ public class ImvsSdkDefine
 
 		internal int Size;
 
+		/// <summary>数据长度（原厂 <c>nLen</c>）；共享内存形态下用于校验，读端仍以共享内存头为准。</summary>
+		public int DataLength => Size;
+
 		public string MemoryAddress;
 
 		internal IntPtr MemoryPtr;

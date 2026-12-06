@@ -1133,6 +1133,9 @@ internal static class SevPlatformHost
 			case 2003u:
 				RaiseWorkStatusFromPush(payload);
 				break;
+			case 2065u:
+				ApplyExecutionResultFromPush(payload);
+				break;
 			default:
 				LogUnhandledPushMacro(macro);
 				break;
@@ -1148,6 +1151,18 @@ internal static class SevPlatformHost
 		{
 			LogHelper.Error($"平台推送宏 {macro} 尚未接入（字段布局未解码），本条及后续同类推送已丢弃。");
 		}
+	}
+
+	/// <summary>
+	/// 服务端回传的模块结果（原厂 <c>0x811</c> 方案运行结束的模块结果列表，
+	/// 客户端回调 <c>infoType 23</c> 后走 <c>MModuleManager_OnModuleResultCallBack</c>）。
+	/// 载荷非法时异常向上抛给读循环的统一处理（记日志后继续，不吞）。
+	/// </summary>
+	private static void ApplyExecutionResultFromPush(string payload)
+	{
+		SevPlatformResultPayload result = SevPlatformResultPayload.Deserialize(payload);
+		LogHelper.Info($"[平台客户端] 收到模块结果：流程={result?.ProcessId} 执行号={result?.ExecuteCount} 模块数={result?.Modules?.Count ?? 0}");
+		SevPlatformHostBackend.Engine?.ApplyExecutionResult(result);
 	}
 
 	/// <summary>
@@ -1175,13 +1190,21 @@ internal static class SevPlatformHost
 		float processTime = 0f;
 		bool hasTime = fields.Length >= 3
 			&& float.TryParse(fields[2], NumberStyles.Float, CultureInfo.InvariantCulture, out processTime);
+		// 第 4 段是本方补传的执行号：原厂结构 IMVS_MODULE_WORK_STAUS 有 nExecuteCount，
+		// 但推送格式只带三段；两进程下结果渲染按执行号交换，缺它会永远按 0 取图。
+		// 原厂解析只读前三段，多余一段不影响其对端。
+		uint executeCount = 0u;
+		if (fields.Length >= 4)
+		{
+			uint.TryParse(fields[3], NumberStyles.Integer, CultureInfo.InvariantCulture, out executeCount);
+		}
 		ImvsSdkDefine.IMVS_MODULE_WORK_STAUS status = new ImvsSdkDefine.IMVS_MODULE_WORK_STAUS
 		{
 			nWorkStatus = workStatus,
 			nProcessID = processId,
 			nIsTimeValid = hasTime ? 1u : 0u,
 			fProcessTime = hasTime ? processTime : 0f,
-			nExecuteCount = 0u,
+			nExecuteCount = executeCount,
 			strReCommand = new byte[16],
 			nIsExecuteNormal = 0u,
 			nReserved = new uint[3]
@@ -1658,6 +1681,22 @@ internal static class SevPlatformHost
 	/// </summary>
 	/// <summary>客户端注册的「平台消息回调」（原厂由 IMVS_RegisterOutputPlatformInfoCallBack 注册）。</summary>
 	private static delegateOutputCallBack _outputPlatformInfoCallBack;
+
+	/// <summary>
+	/// PF 层结果回调（原厂 <c>IMVS_PF_RegisterResultCallBack</c> → <c>FUN_18061bd80</c>，
+	/// 与 <c>IMVS_RegisterOutputPlatformInfoCallBack</c> 的 <c>FUN_180663360</c> 是两个不同槽位：
+	/// <c>05254_1806424b0_IMVS_PF_RegisterResultCallBack.c</c> 与
+	/// <c>05311_180645740_IMVS_RegisterOutputPlatformInfoCallBack.c</c>）。
+	/// 脚本宿主注册 PF 回调时只能落到本槽位，不能覆盖平台消息回调，
+	/// 否则工作状态（infoType 14）等平台消息会全部丢失。
+	/// </summary>
+	private static delegateOutputCallBack _outputPlatformResultCallBack;
+
+	/// <summary>保存 PF 层结果回调（独立槽位，不覆盖 <see cref="_outputPlatformInfoCallBack"/>）。</summary>
+	internal static void RegisterOutputPlatformResultCallBack(delegateOutputCallBack callback)
+	{
+		_outputPlatformResultCallBack = callback;
+	}
 
 	/// <summary>
 	/// 保存注册的平台消息回调。原厂由原生 SDK 记住并以服务端消息回调它；
@@ -4700,6 +4739,10 @@ internal static class SevPlatformHost
 			watch.Stop();
 			// 先释放执行闸，再上报状态：上报走回调链，万一回调抛异常也不能把闸锁死。
 			ExecutionGate.Release();
+			// 原厂服务端在方案运行结束时把模块结果列回传给客户端（0x811 → infoType 23）。
+			// 两进程下客户端不执行算法，这是它拿到端口值与图像共享内存名的唯一通道。
+			// 先推结果再推工作状态：客户端收到工作状态就按执行号交换显示缓冲，结果必须已经在。
+			BroadcastExecutionResult(processId, executeCount, isNormal);
 			// 原厂契约：一次执行结束必须推一次 nWorkStatus=0；这是 ProcessManager.SyncExecuteOnce
 			// 唯一释放等待（mProcessRunFlag）的通道，无论成功/失败/异常都不能漏。
 			ReportIdle(processId, isNormal, executeCount, (float)watch.Elapsed.TotalMilliseconds);
@@ -4802,7 +4845,28 @@ internal static class SevPlatformHost
 		// 工作状态、流程 ID、流程耗时；<c>06061_1806c2eb0</c>）。
 		// 模式 0 没有监听（_server 为 null）时无事可做；模式 1 时广播给远端客户端。
 		SevPlatformServer server = _server;
-		server?.Broadcast(2003u, status.nWorkStatus, status.nProcessID, status.fProcessTime);
+		server?.Broadcast(2003u, status.nWorkStatus, status.nProcessID, status.fProcessTime, status.nExecuteCount);
+	}
+
+	/// <summary>
+	/// 服务端把本轮模块结果回传客户端（原厂 <c>0x811</c> → 客户端 <c>infoType 23</c>）。
+	/// 图像项只带共享内存名与长度，客户端按名读取，不复制像素。
+	/// 客户端进程没有监听（<c>_server</c> 为 null）时直接跳过。
+	/// </summary>
+	private static void BroadcastExecutionResult(uint processId, uint executeCount, bool isNormal)
+	{
+		SevPlatformServer server = _server;
+		if (server == null)
+		{
+			return;
+		}
+		SevPlatformResultPayload payload = SevPlatformHostBackend.Engine?.BuildExecutionResult(processId, executeCount, isNormal);
+		if (payload == null)
+		{
+			return;
+		}
+		LogHelper.Info($"[平台服务端] 回传模块结果：流程={processId} 执行号={executeCount} 模块数={payload.Modules.Count}");
+		server.Broadcast(2065u, payload.Serialize());
 	}
 
 	/// <summary>

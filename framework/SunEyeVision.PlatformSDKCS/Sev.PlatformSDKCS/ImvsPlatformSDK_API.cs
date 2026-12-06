@@ -15,7 +15,9 @@ public static class ImvsPlatformSDK_API
 	/// <summary>注册平台输出信息回调（原厂 IMVS_PF_RegisterResultCallBack_P）。</summary>
 	public static int IMVS_PF_RegisterResultCallBack_P_CS(IntPtr handle, delegateOutputCallBack pOutputCallBack, IntPtr pUser)
 	{
-		return NativeMethods.IMVS_RegisterOutputPlatformInfoCallBack(handle, pOutputCallBack, pUser);
+		// 原厂这条是 PF 层结果回调（FUN_18061bd80），与平台消息回调（FUN_180663360）
+		// 分属不同槽位（05254 / 05311 取证）；落到独立槽位，不得覆盖平台消息回调。
+		return NativeMethods.IMVS_RegisterOutputPlatformResultCallBack(handle, pOutputCallBack, pUser);
 	}
 
 	/// <summary>V32 回调的托管包装：委托类型不同，需保持引用避免被回收。</summary>

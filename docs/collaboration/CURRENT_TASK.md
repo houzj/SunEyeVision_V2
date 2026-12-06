@@ -349,3 +349,20 @@ Feature 推送链（WeakEventManager→IO_ValueChanged→FeatureNotifyValueChang
 
 **验收**：原厂同构操作序列（建流程/拖工具/连线/改参数/运行/看结果/删节点/保存）全链
 两进程跑通，结果表 1 行、float 精度、两层卡尺重合；往返测试台扩展覆盖全部新命令。
+
+### T11a 形态修正（2026-12-07，原厂服务端证据链闭合）
+
+- `vServerApp.exe`（.NET，309KB）只是**托盘守护**：崩溃 dump（DbgHelper）、监视 Windows 服务
+  `VisionMasterServer` 状态（ServerConfiguration.ini:ServiceName）、看门狗（KeepAliveTargetPid）、
+  唤起主界面——**不含引擎**（vServerApp.decompiled.cs:360-440、539-560）。
+- **引擎服务 = Windows 服务 `VisionMasterServer`（C++ PlatformManager.dll）**，
+  位于 Applications/Server/（PlatformManager/SMQComm/PCIEMQComm/PlugAuthorization）。
+- **ServerConfiguration.ini**（服务配置真源）：ServiceName、**ClientRepAddress=tcp://127.0.0.1:5556**
+  （服务端监听）、**PortPoolMin/Max=10000 起**（端口池，REA 见到的 11000 等由此派生）、
+  ManageProcedureMaxCount=64、MemoryUseThreshold、PublicFilePath。
+- **T11a 落地形态**：宿主形态学原厂（Windows 服务 + ServerConfiguration 等价 ini + 可选托盘守护），
+  引擎内核为我方 C#（SevSolution/SevExecutionEngine/工具 Runtime），对外协议与原厂一致
+  （TCP 监听 + 命令分发，T6 SevPlatformServer 已建）。
+- **端口/地址区分（用户强调）**：我方默认监听端口与端口池与原厂错开
+  （默认 15556 / 端口池 15000 起，配置化可改），服务名 SunEyeVisionServer，
+  保证与原厂同机共存互不冲突（rule-026 端口中立延伸）。

@@ -2642,10 +2642,15 @@ internal static class SevPlatformHost
 		}
 		if (RemoteBusinessOperationsEnabled && remote != null)
 		{
-			// 模式 2（1037 op=0）：存在性由服务端回答。
-			return remote.UiParam(0, moduleId, key, null, out _, out int remoteCode)
+			// 模式 2：同 GetUIParamValue——按对象取全部后本地判断键存在（原厂 1145 亦走按对象族）。
+			if (!remote.UiParam(0, moduleId, key, null, out string remoteAll, out int remoteCode))
+			{
+				return remoteCode != 0 ? remoteCode : ParamNotExist;
+			}
+			return DeserializeUiParamPairs(remoteAll)
+				.Any(pair => string.Equals(pair.Key, key, StringComparison.Ordinal))
 				? Ok
-				: (remoteCode != 0 ? remoteCode : ParamNotExist);
+				: ParamNotExist;
 		}
 		LogLocalFallback("CheckUIParamExist");
 		ISevPlatformHostBackend backend = SevPlatformHostBackend.Engine;
@@ -2665,12 +2670,19 @@ internal static class SevPlatformHost
 		byte[] value;
 		if (RemoteBusinessOperationsEnabled && remote != null)
 		{
-			// 模式 2（全链路对照 P0 域 3）：界面参数表在服务端（1037 op=1）。
-			if (!remote.UiParam(1, moduleId, key, null, out string remoteBase64, out int remoteCode))
+			// 模式 2（P0 域 3）：原厂 1060 单键读服务端空实现（02119 case 0x424 回操作不支持），
+			// 真实读走 1061 按对象取全部 → 客户端按键取值。
+			if (!remote.UiParam(1, moduleId, key, null, out string remoteAll, out int remoteCode))
 			{
 				return remoteCode != 0 ? remoteCode : ParamNotExist;
 			}
-			value = string.IsNullOrEmpty(remoteBase64) ? Array.Empty<byte>() : Convert.FromBase64String(remoteBase64);
+			List<KeyValuePair<string, byte[]>> pairs = DeserializeUiParamPairs(remoteAll);
+			KeyValuePair<string, byte[]> hit = pairs.FirstOrDefault(pair => string.Equals(pair.Key, key, StringComparison.Ordinal));
+			if (hit.Key == null)
+			{
+				return ParamNotExist;
+			}
+			value = hit.Value ?? Array.Empty<byte>();
 		}
 		else
 		{

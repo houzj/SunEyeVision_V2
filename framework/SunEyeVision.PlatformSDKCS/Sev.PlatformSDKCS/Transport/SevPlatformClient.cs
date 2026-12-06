@@ -345,6 +345,11 @@ internal sealed class SevPlatformClient : IDisposable
 			{
 				string response = pending.Task.GetAwaiter().GetResult();
 				SunEyeVision.Log.LogHelper.Info($"[平台客户端] 命令 {command} 已应答，响应长度={response?.Length ?? 0}");
+				// 【应答诊断·临时】界面参数单键读(1060)返回异常时看原文（UserData「操作不支持」定位）。
+				if (command == CommandGetUiParamValue)
+				{
+					SunEyeVision.Log.LogHelper.Info($"[应答诊断] 1060 载荷={payload} 应答原文={response}");
+				}
 				return response;
 			}
 			catch
@@ -709,10 +714,12 @@ internal sealed class SevPlatformClient : IDisposable
 	{
 		errorCode = 0;
 		base64Result = null;
+		// 原厂空实现证据（02119 case 0x423/0x424）：1059/1060 服务端直接回 -0x1ffffff9（操作不支持），
+		// 单键 UI 参数读实际走 1061（按对象取全部）——op 0/1 统一投 1061 后在客户端取键。
 		uint uiCommand = op switch
 		{
-			0 => CommandCheckUiParamExist,
-			1 => CommandGetUiParamValue,
+			0 => CommandGetUiParamValueByObject,
+			1 => CommandGetUiParamValueByObject,
 			2 => CommandSetUiParamValue,
 			3 => CommandDeleteUiParamValue,
 			4 => CommandGetUiParamValueByObject,
@@ -732,7 +739,7 @@ internal sealed class SevPlatformClient : IDisposable
 		{
 			return false;
 		}
-		if (op == 1)
+		if (op == 0 || op == 1 || op == 4)
 		{
 			base64Result = body.Length > 3 ? body.Substring(3) : string.Empty;
 		}

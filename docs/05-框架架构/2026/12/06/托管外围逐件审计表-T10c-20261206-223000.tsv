@@ -50,7 +50,7 @@
 49	SunEyeVision.CvEngine	mil.dll(Halcon 替代)	3/261	—	架构决策	HALCON 替代 Matrox
 50	SunEyeVision.Algorithm.Skeleton	—	2/96	—	本方算法
 51	SunEyeVision.Contracts	—	4/54	—	本方合同
-52	host/SunEyeVision.HostShell	legacy HostShell(VMStartup)	35/3916	78/15545	宿主壳差异	原厂壳含菜单/工具栏/布局逻辑；我方自研壳，缺项属菜单/工具栏线收口范围（menuitems.xml 422 行对标进行中）
+52	host/SunEyeVision + SunEyeVision.HostShell（合并 ExeEntry+Main 两件）	legacy HostShell(ExeEntry 26 文件 + Main 72 文件)	62/13256	74 唯一文件名/15545 行	结构一致·功能未完整	【2026-12-06 修正（原写"我方自研壳·宿主壳差异"为误判）】宿主壳照原厂结构迁移，文件名一一对应（74 中 65 已迁，csproj 头注释登记来源）。未迁 9 件分四类：①相机族 3 件 DeviceUtil/DeviceInfo/ModifyIpWindow 依赖 MvCamCtrl.NET（MV_CC_CreateDevice_NET 实锤），缺基础按占位规则不编译；②ModeSelectionWindow 与 AccessModuleManager 依赖已齐（前者零相机引用，后者仅 Apps.Localization/Frontend.Base/VM.Controls/VM.Core），属 csproj 登记过宽与迁移遗漏，可直接补；③EncryptAPI/AlgorithmVersion 小件未核到阻塞；④通信封装 6 件（Libzmq/ZmqCommand/HkrMQCommand/BaseZmqCommand/ZmqResult/OnZmqReceived）为原厂 nanomsg+TCP 底层，我方改单连接长度前缀+文本帧（报文形态/行为/错误码对齐，T10d 往返 21 OK 验证），属有据替代且界面无感。结论：壳的设计与原厂一致，缺的是功能实现，不是"换了一套壳"
 53	host/SunEyeVision	—	27/9340	—	本方宿主	进程入口/服务装配
 54	tools/SunEyeVision.Tool.* ×8	Module(sp) 工具包	—	—	逐工具批次	T8 节奏，8/161 已迁
 55	SunEyeVision.WpfDesign 三件套	原厂 3rdLib ICSharpCode 定制版	392/39742	—	已完成	65a6af48b；保留 ICSharpCode 命名空间（第三方例外）

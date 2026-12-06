@@ -274,3 +274,17 @@ Feature 推送链（WeakEventManager→IO_ValueChanged→FeatureNotifyValueChang
 | 4 | 保存方案 → 重开 → 检查 ROI/参数/连线 | 全量还原，无参数丢失 |
 | 5 | 参数页 ROI 编辑（绘制/切换类型/屏蔽区） | 绘制生效、类型切换正确、屏蔽区不静默失败 |
 | 6 | 两进程形态（可选）：服务端起 5556 → 客户端连接 → 建流程/模块 → 写读二进制参数 → 执行 | 与单进程行为一致（harness 21 OK 已覆盖命令层） |
+
+### 审计口径修正（2026-12-06，用户复核后）
+
+此前 T10c 审计表第 52 行与结论中的「宿主壳差异 / 我方自研壳」定性为**误判**，已更正：
+
+- 事实：宿主壳照原厂结构迁移——原厂 HostShell 74 个唯一文件名，我方 65 个，目录/命名一一对应
+  （`AccessManager`/`AppMainWindow`/`Project`/`Startup` 均对上），csproj 头注释登记来源。
+  此前按「HostShell 35/3916 单算 vs 原厂 78/15545」得出规模差，未把 ExeEntry 对应的
+  `host/SunEyeVision`（27 文件）合并，也未逐文件名比对——是口径错误，不是设计差异。
+- 未迁 9 件的真实性质四类：①相机族 3 件缺基础（`MvCamCtrl.NET`）；②`ModeSelectionWindow`
+  零相机引用、`AccessModuleManager` 依赖全是已迁件——登记过宽/迁移遗漏，**可直接补**；
+  ③`EncryptAPI`/`AlgorithmVersion` 小件未核到阻塞；④通信封装 6 件为 nanomsg+TCP→单连接
+  长度前缀的有据替代（界面无感，T10d 21 OK）。
+- **修正后结论：宿主壳设计与原厂一致，缺的是功能实现，不是「换了一套壳」。**

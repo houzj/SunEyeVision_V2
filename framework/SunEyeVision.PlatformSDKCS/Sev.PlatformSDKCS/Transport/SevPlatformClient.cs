@@ -63,6 +63,10 @@ internal sealed class SevPlatformClient : IDisposable
 	/// </summary>
 	internal const uint CommandCloseSolution = 1084u;
 	internal const uint CommandSaveSolution = 1085u;
+	internal const uint CommandBindGlobalVarParam = 1047u;
+	internal const uint CommandUnbindGlobalVarParam = 1048u;
+	internal const uint CommandSetModuleParamBinding = 1116u;
+	internal const uint CommandDelModuleParamBinding = 1117u;
 
 	/// <summary>
 	/// 新增一个模块（原厂 1020，<c>CServerManager::SM_AddOneModule</c>，
@@ -689,6 +693,47 @@ internal sealed class SevPlatformClient : IDisposable
 		errorCode = 0;
 		string body = Request(CommandSaveSolution,
 			string.Concat(path ?? string.Empty, "\t", password ?? string.Empty));
+		if (SevPlatformFrameCodec.TryParseError(body, out errorCode))
+		{
+			return false;
+		}
+		return body != null && body.StartsWith("OK", StringComparison.Ordinal);
+	}
+
+	/// <summary>
+	/// 写参数绑定（原厂 <c>SM_BindGlobalVarParam</c> 0x417 = 1047 / <c>SM_SetModuleParamBinding</c> 0x45c = 1116，
+	/// 报文原型 <c>"%d-%u-%s"</c>，见 <c>05919_180695950:100-106</c> / <c>05976_1806ab0b0:127-128</c>）。
+	/// 本方载荷「模块ID \t 参数名 \t base64(绑定项结构体)」，绑定项结构按现有本地实现原样过界。
+	/// </summary>
+	internal bool TrySetParamBinding(bool globalVar, uint moduleId, string paramName, byte[] item, out int errorCode)
+	{
+		errorCode = 0;
+		string body = Request(
+			globalVar ? CommandBindGlobalVarParam : CommandSetModuleParamBinding,
+			string.Concat(
+				moduleId.ToString(CultureInfo.InvariantCulture),
+				"\t",
+				paramName ?? string.Empty,
+				"\t",
+				item == null || item.Length == 0 ? string.Empty : Convert.ToBase64String(item)));
+		if (SevPlatformFrameCodec.TryParseError(body, out errorCode))
+		{
+			return false;
+		}
+		return body != null && body.StartsWith("OK", StringComparison.Ordinal);
+	}
+
+	/// <summary>
+	/// 删参数绑定（原厂 <c>SM_UnBindGlobalVarParam</c> 0x418 = 1048 / <c>SM_DelModuleParamBinding</c> 0x45d = 1117，
+	/// 报文原型 <c>"%d-%u-%s"</c>，见 <c>05920_180695ca0:97-98</c> / <c>05977_1806ab500:97-98</c>）。
+	/// 本方载荷「模块ID \t 参数名」。
+	/// </summary>
+	internal bool TryDeleteParamBinding(bool globalVar, uint moduleId, string paramName, out int errorCode)
+	{
+		errorCode = 0;
+		string body = Request(
+			globalVar ? CommandUnbindGlobalVarParam : CommandDelModuleParamBinding,
+			string.Concat(moduleId.ToString(CultureInfo.InvariantCulture), "\t", paramName ?? string.Empty));
 		if (SevPlatformFrameCodec.TryParseError(body, out errorCode))
 		{
 			return false;

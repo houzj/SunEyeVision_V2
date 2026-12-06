@@ -478,6 +478,49 @@ internal static class SevPlatformHost
 				? "OK" + paramValue
 				: SevPlatformFrameCodec.ComposeError(ParamNotExist);
 		}
+		if (command == SevPlatformClient.CommandBindGlobalVarParam
+			|| command == SevPlatformClient.CommandUnbindGlobalVarParam
+			|| command == SevPlatformClient.CommandSetModuleParamBinding
+			|| command == SevPlatformClient.CommandDelModuleParamBinding)
+		{
+			// 参数绑定族（原厂独立命令号）：1047 绑全局变量 / 1048 解绑全局变量 /
+			// 1116 绑模块参数 / 1117 解绑模块参数（05919:0x417、05920:0x418、05976:0x45c、05977:0x45d）。
+			// 载荷「模块ID \t 参数名 [\t base64(绑定项)]」；绑定项结构按本地实现原样过界。
+			bool bindGlobal = command == SevPlatformClient.CommandBindGlobalVarParam;
+			bool unbindGlobal = command == SevPlatformClient.CommandUnbindGlobalVarParam;
+			bool isGlobalVar = bindGlobal || unbindGlobal;
+			bool isWriteOp = bindGlobal || command == SevPlatformClient.CommandSetModuleParamBinding;
+			string[] bindFields = SevPlatformFrameCodec.SplitFields(payload, '\t');
+			if (bindFields.Length < 2
+				|| !uint.TryParse(bindFields[0], NumberStyles.Integer, CultureInfo.InvariantCulture, out uint bindModuleId)
+				|| string.IsNullOrEmpty(bindFields[1]))
+			{
+				return SevPlatformFrameCodec.ComposeError(ParamInvalid);
+			}
+			ISevPlatformHostBackend bindBackend = SevPlatformHostBackend.Engine;
+			if (isWriteOp)
+			{
+				byte[] bindItem = Array.Empty<byte>();
+				if (bindFields.Length > 2 && bindFields[2].Length > 0)
+				{
+					bindItem = new byte[bindFields[2].Length];
+					if (!Convert.TryFromBase64String(bindFields[2], bindItem, out int writtenBytes))
+					{
+						return SevPlatformFrameCodec.ComposeError(unchecked((int)0xE0000001));
+					}
+					if (writtenBytes < bindItem.Length)
+					{
+						Array.Resize(ref bindItem, writtenBytes);
+					}
+				}
+				return bindBackend.SetParamBinding(isGlobalVar, bindModuleId, bindFields[1], bindItem)
+					? "OK"
+					: SevPlatformFrameCodec.ComposeError(ParamInvalid);
+			}
+			// 解绑不存在的绑定视为成功（与本地实现同口径）。
+			bindBackend.DeleteParamBinding(isGlobalVar, bindModuleId, bindFields[1]);
+			return "OK";
+		}
 		if (command == SevPlatformClient.CommandSaveSolution)
 		{
 			// 1085 保存方案（原厂 SM_SaveSolution，命令码 0x43d = 1085，
@@ -1995,11 +2038,37 @@ internal static class SevPlatformHost
 	/// <summary>绑定全局变量（原厂 IMVS_BindGlobalVarParam）。绑定表在平台服务端。</summary>
 	internal static int BindGlobalVarParam(ref ImvsSdkDefine.IMVS_BIND_GLOBALVAR_PARAM_INFO_LIST list)
 	{
-		LogLocalFallback("BindGlobalVarParam");
 		int count = (int)list.nNum;
 		if (count < 0 || list.astBindGlobalVarList == null || count > list.astBindGlobalVarList.Length)
 		{
 			return ParamInvalid;
+		}
+		SevPlatformClient remote;
+		lock (SyncRoot)
+		{
+			remote = _client;
+		}
+		if (RemoteBusinessOperationsEnabled && remote != null)
+		{
+			// 模式 2（原厂 1047）：绑定表在服务端，逐项投递；任一项失败即返回，与原厂按项校验同口径。
+			for (int i = 0; i < count; i++)
+			{
+				ImvsSdkDefine.IMVS_BIND_GLOBALVAR_PARAM_INFO item = list.astBindGlobalVarList[i];
+				string paramName = ReadFixedUtf8(item.strParamName);
+				if (string.IsNullOrEmpty(paramName))
+				{
+					return ParamInvalid;
+				}
+				if (!remote.TrySetParamBinding(true, item.nModuleId, paramName, StructToBytes(item), out int remoteCode))
+				{
+					return remoteCode != 0 ? remoteCode : ParamInvalid;
+				}
+			}
+			return Ok;
+		}
+		if (remote != null)
+		{
+			LogRemoteBusinessDeferredOnce();
 		}
 		ISevPlatformHostBackend backend = SevPlatformHostBackend.Engine;
 		for (int i = 0; i < count; i++)
@@ -2021,11 +2090,37 @@ internal static class SevPlatformHost
 	/// <summary>解绑全局变量（原厂 IMVS_UnBindGlobalVarParam）。解绑不存在的绑定视为成功。</summary>
 	internal static int UnBindGlobalVarParam(ref ImvsSdkDefine.IMVS_UNBIND_GLOBALVAR_PARAM_INFO_LIST list)
 	{
-		LogLocalFallback("UnBindGlobalVarParam");
 		int count = (int)list.nNum;
 		if (count < 0 || list.astBindGlobalVarList == null || count > list.astBindGlobalVarList.Length)
 		{
 			return ParamInvalid;
+		}
+		SevPlatformClient remote;
+		lock (SyncRoot)
+		{
+			remote = _client;
+		}
+		if (RemoteBusinessOperationsEnabled && remote != null)
+		{
+			// 模式 2（原厂 1048）：解绑不存在的绑定视为成功，不因服务端返回失败中断。
+			for (int i = 0; i < count; i++)
+			{
+				string paramName = ReadFixedUtf8(list.astBindGlobalVarList[i].strParamName);
+				if (string.IsNullOrEmpty(paramName))
+				{
+					continue;
+				}
+				if (!remote.TryDeleteParamBinding(true, list.astBindGlobalVarList[i].nModuleId, paramName, out int remoteCode)
+					&& remoteCode != 0)
+				{
+					return remoteCode;
+				}
+			}
+			return Ok;
+		}
+		if (remote != null)
+		{
+			LogRemoteBusinessDeferredOnce();
 		}
 		ISevPlatformHostBackend backend = SevPlatformHostBackend.Engine;
 		for (int i = 0; i < count; i++)
@@ -2121,7 +2216,6 @@ internal static class SevPlatformHost
 	/// <summary>绑定模块运行参数（原厂 IMVS_SetModuleParamBinding）。绑定表在平台服务端；同一「模块 + 参数名」按覆盖。</summary>
 	internal static int SetModuleParamBinding(IntPtr pstModuParamInfo)
 	{
-		LogLocalFallback("SetModuleParamBinding");
 		if (pstModuParamInfo == IntPtr.Zero)
 		{
 			return ParamInvalid;
@@ -2133,6 +2227,33 @@ internal static class SevPlatformHost
 		if (count < 0 || list.astBindModuVarList == null || count > list.astBindModuVarList.Length)
 		{
 			return ParamInvalid;
+		}
+		SevPlatformClient remote;
+		lock (SyncRoot)
+		{
+			remote = _client;
+		}
+		if (RemoteBusinessOperationsEnabled && remote != null)
+		{
+			// 模式 2（原厂 1116）：绑定项结构原样过界，服务端按同一字段解释。
+			for (int i = 0; i < count; i++)
+			{
+				ImvsSdkDefine.IMVS_BIND_MODULE_PARAM_INFO item = list.astBindModuVarList[i];
+				string paramName = ReadFixedUtf8(item.strParamName);
+				if (string.IsNullOrEmpty(paramName))
+				{
+					return ParamInvalid;
+				}
+				if (!remote.TrySetParamBinding(false, item.nModuleId, paramName, StructToBytes(CloneBindInfo(item)), out int remoteCode))
+				{
+					return remoteCode != 0 ? remoteCode : ParamInvalid;
+				}
+			}
+			return Ok;
+		}
+		if (remote != null)
+		{
+			LogRemoteBusinessDeferredOnce();
 		}
 		ISevPlatformHostBackend backend = SevPlatformHostBackend.Engine;
 		for (int i = 0; i < count; i++)
@@ -2154,11 +2275,37 @@ internal static class SevPlatformHost
 	/// <summary>解绑模块运行参数（原厂 IMVS_DelModuleParamBinding）。解绑不存在的绑定视为成功。</summary>
 	internal static int DelModuleParamBinding(ref ImvsSdkDefine.IMVS_UNBIND_MODULE_PARAM_INFO_LIST list)
 	{
-		LogLocalFallback("DelModuleParamBinding");
 		int count = (int)list.nNum;
 		if (count < 0 || list.astBindModuVarList == null || count > list.astBindModuVarList.Length)
 		{
 			return ParamInvalid;
+		}
+		SevPlatformClient remote;
+		lock (SyncRoot)
+		{
+			remote = _client;
+		}
+		if (RemoteBusinessOperationsEnabled && remote != null)
+		{
+			// 模式 2（原厂 1117）。
+			for (int i = 0; i < count; i++)
+			{
+				string paramName = ReadFixedUtf8(list.astBindModuVarList[i].strParamName);
+				if (string.IsNullOrEmpty(paramName))
+				{
+					continue;
+				}
+				if (!remote.TryDeleteParamBinding(false, list.astBindModuVarList[i].nModuleId, paramName, out int remoteCode)
+					&& remoteCode != 0)
+				{
+					return remoteCode;
+				}
+			}
+			return Ok;
+		}
+		if (remote != null)
+		{
+			LogRemoteBusinessDeferredOnce();
 		}
 		ISevPlatformHostBackend backend = SevPlatformHostBackend.Engine;
 		for (int i = 0; i < count; i++)

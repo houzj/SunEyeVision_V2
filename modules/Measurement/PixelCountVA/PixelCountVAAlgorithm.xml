@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<AlgorithmParamList>
+	<ParamItem>
+		<Name>RatioLimitHigh</Name>
+		<DefaultValue>1</DefaultValue>
+	</ParamItem>
+	<ParamItem>
+		<Name>CountLimitHigh</Name>
+		<DefaultValue>999999999</DefaultValue>
+	</ParamItem>
+	<ParamItem>
+		<Name>RatioLimitLow</Name>
+		<DefaultValue>0</DefaultValue>
+	</ParamItem>
+	<ParamItem>
+		<Name>CountLimitLow</Name>
+		<DefaultValue>0</DefaultValue>
+	</ParamItem>
+	<ParamItem>
+		<Name>CountLimitEnable</Name>
+		<DefaultValue>False</DefaultValue>
+	</ParamItem>
+	<ParamItem>
+		<Name>RatioLimitEnable</Name>
+		<DefaultValue>False</DefaultValue>
+	</ParamItem>
+	</AlgorithmParamList>

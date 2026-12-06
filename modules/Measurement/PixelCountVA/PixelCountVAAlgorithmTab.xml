@@ -1,0 +1,268 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<AlgorithmTabRoot>
+  <Tabs>
+    <Tab Name="Tab_Basic Params">
+      <Categorys>
+        <GroupLinkItem Name="ImageSourceGroup">
+          <LinkName>ImageSourceGroup</LinkName>
+        </GroupLinkItem>
+        <Category Name="Tab_ROI Area" CanTriggerRun = "True">
+          <Items>
+		  <GroupLinkItem Name="OutputMaskImageGroup">
+              <LinkName>OutputMaskImageGroup</LinkName>
+            </GroupLinkItem>
+            <GroupLinkItem Name="InputMaskImageGroup">
+              <LinkName>InputMaskImageGroup</LinkName>
+            </GroupLinkItem>
+            <GroupLinkItem Name="RoiSelectGroup">
+              <LinkName>RoiSelectGroup</LinkName>
+            </GroupLinkItem>
+            <ROISelecter Name="RoiType">
+			  <Description>Shape</Description>
+			  <DisplayName>Shape</DisplayName>
+			  <Visibility>Beginner</Visibility>
+			  <AccessMode>RW</AccessMode>
+			  <CustomVisible>False</CustomVisible>
+			  <!--是否全屏True/False-->
+			  <FullScreenEnable>True</FullScreenEnable>
+			  <SelectType>Single</SelectType>
+			  <!--ROI的可选类型（根据实际情况选择）-->
+			  <ROISelection>Box SectorRing Sector</ROISelection>
+			</ROISelecter>	
+            <GroupLinkItem Name="InheritWayGroup">
+              <LinkName>InheritWayGroup2</LinkName>
+            </GroupLinkItem>
+            <GroupLinkItem Name="AssistGroup">
+              <LinkName>AssistGroup</LinkName>
+            </GroupLinkItem>
+          </Items>
+        </Category>
+      </Categorys>
+    </Tab>
+    <Tab Name="Tab_Run Params">
+	  <TabType>1</TabType>
+      <Categorys>
+        <Category Name="Tab_Run Params" CanTriggerRun = "True">
+          <Items>
+			<PixelModuRangeConfigList Name="PixelModuRangeConfigList">
+			    <AccessMode>O</AccessMode>
+			</PixelModuRangeConfigList>
+          </Items>
+        </Category>
+      </Categorys>
+    </Tab>
+    <Tab Name="ResultShow">
+      <Categorys>
+        <Category Name="Tab_Check Result">
+          <Items>
+            <Boolean Name="CountLimitEnable" NameSpace="Standard">
+              <AlgorithmIndex>0</AlgorithmIndex>
+              <CurValue>False</CurValue>
+              <DefaultValue>False</DefaultValue>
+              <Description>Quantity Check</Description>
+              <DisplayName>Quantity Check</DisplayName>
+              <Visibility>Beginner</Visibility>
+              <AccessMode>RW</AccessMode>
+              <Triggers>
+                <Trigger>
+                  <Property>CurValue</Property>
+                  <Value>False</Value>
+                  <Setters>
+                    <Setter>
+                      <TargetName>RangCountLimit</TargetName>
+                      <OperationName>HiddenOperation</OperationName>
+                    </Setter>
+                  </Setters>
+                </Trigger>
+              </Triggers>
+            </Boolean>
+            <IntegerBettween Name="RangCountLimit" NameSpace="Standard">
+              <Description>Quantity Range</Description>
+              <DisplayName>Quantity Range</DisplayName>
+              <Visibility>Beginner</Visibility>
+              <AccessMode>RW</AccessMode>
+              <AlgorithmIndex>0x000</AlgorithmIndex>
+              <DefaultValue>1</DefaultValue>
+              <MinValue>0</MinValue>
+              <MaxValue>999999999</MaxValue>
+              <IncValue>1</IncValue>
+              <Integers>
+                <Integer Name="CountLimitLow" NameSpace="Standard">
+                  <Description>Quantity Lower Limit</Description>
+                  <DisplayName>RunParam_Quantity Lower Limit</DisplayName>
+                  <Visibility>Beginner</Visibility>
+                  <AccessMode>RW</AccessMode>
+                  <AlgorithmIndex>0x0</AlgorithmIndex>
+                  <CurValue>0</CurValue>
+                  <DefaultValue>0</DefaultValue>
+                  <MinValue>0</MinValue>
+                  <MaxValue>999999999</MaxValue>
+                  <IncValue>1</IncValue>
+                </Integer>
+                <Integer Name="CountLimitHigh" NameSpace="Standard">
+                  <Description>Quantity Upper Limit</Description>
+                  <DisplayName>RunParam_Quantity Upper Limit</DisplayName>
+                  <Visibility>Beginner</Visibility>
+                  <AccessMode>RW</AccessMode>
+                  <AlgorithmIndex>0x0</AlgorithmIndex>
+                  <CurValue>999999999</CurValue>
+                  <DefaultValue>999999999</DefaultValue>
+                  <MinValue>0</MinValue>
+                  <MaxValue>999999999</MaxValue>
+                  <IncValue>1</IncValue>
+                </Integer>
+              </Integers>
+            </IntegerBettween>
+            <Boolean Name="RatioLimitEnable" NameSpace="Standard">
+              <AlgorithmIndex>0</AlgorithmIndex>
+              <CurValue>False</CurValue>
+              <DefaultValue>False</DefaultValue>
+              <Description>Ratio Check</Description>
+              <DisplayName>Ratio Check</DisplayName>
+              <Visibility>Beginner</Visibility>
+              <AccessMode>RW</AccessMode>
+              <Triggers>
+                <Trigger>
+                  <Property>CurValue</Property>
+                  <Value>False</Value>
+                  <Setters>
+                    <Setter>
+                      <TargetName>RangRatioLimit</TargetName>
+                      <OperationName>HiddenOperation</OperationName>
+                    </Setter>
+                  </Setters>
+                </Trigger>
+              </Triggers>
+            </Boolean>
+            <FloatBettween Name="RangRatioLimit" NameSpace="Standard">
+              <Description>Ratio Range</Description>
+              <DisplayName>RunParam_Ratio Range</DisplayName>
+              <Visibility>Beginner</Visibility>
+              <AccessMode>RW</AccessMode>
+              <AlgorithmIndex>0x000</AlgorithmIndex>
+              <DefaultValue>1</DefaultValue>
+              <MinValue>0</MinValue>
+              <MaxValue>1</MaxValue>
+              <IncValue>0.01</IncValue>
+              <Floats>
+                <Float Name="RatioLimitLow" NameSpace="Standard">
+                  <Description>Ratio Lower Limit</Description>
+                  <DisplayName>RunParam_Ratio Lower Limit</DisplayName>
+                  <Visibility>Beginner</Visibility>
+                  <AccessMode>RW</AccessMode>
+                  <AlgorithmIndex>0x0</AlgorithmIndex>
+                  <CurValue>0</CurValue>
+                  <DefaultValue>0</DefaultValue>
+                  <MinValue>0</MinValue>
+                  <MaxValue>1</MaxValue>
+                  <IncValue>0.01</IncValue>
+                </Float>
+                <Float Name="RatioLimitHigh" NameSpace="Standard">
+                  <Description>Ratio Upper Limit</Description>
+                  <DisplayName>RunParam_Ratio Upper Limit</DisplayName>
+                  <Visibility>Beginner</Visibility>
+                  <AccessMode>RW</AccessMode>
+                  <AlgorithmIndex>0x0</AlgorithmIndex>
+                  <CurValue>1</CurValue>
+                  <DefaultValue>1</DefaultValue>
+                  <MinValue>0</MinValue>
+                  <MaxValue>1</MaxValue>
+                  <IncValue>0.01</IncValue>
+                </Float>
+              </Floats>
+            </FloatBettween>
+          </Items>
+        </Category>
+        <Category Name="Tab_Image Display">
+          <Items>
+            <ImageViewConfig Name="CheckZone">
+              <Description>ROI</Description>
+              <DisplayName>ROI</DisplayName>
+              <Visibility>Beginner</Visibility>
+              <AccessMode>O</AccessMode>
+              <BrigdgeSetter>
+                <TargetName>BridgeObj</TargetName>
+                <OperationName>GetDisplayObjectOperation</OperationName>
+                <OperationParams>ROI</OperationParams>
+              </BrigdgeSetter>
+            </ImageViewConfig>
+            <ImageViewConfig Name="FixtureInitPoint">
+              <Description>Fixtured Point</Description>
+              <DisplayName>RunParam_Fixtured Point</DisplayName>
+              <Visibility>Beginner</Visibility>
+              <AccessMode>O</AccessMode>
+              <CustomVisible>False</CustomVisible>
+              <BrigdgeSetter>
+                <TargetName>BridgeObj</TargetName>
+                <OperationName>GetDisplayObjectOperation</OperationName>
+                <OperationParams>Fixtured Point</OperationParams>
+              </BrigdgeSetter>
+              <Triggers>
+                <Trigger>
+                  <Property>CustomVisible</Property>
+                  <!--<Value>False</Value>-->
+                  <Setters>
+                    <Setter>
+                      <OperationName>SetDisplayObjectPropertyOperation</OperationName>
+                      <OperationParams>Fixtured Point;IsDisplay</OperationParams>
+                    </Setter>
+                  </Setters>
+                </Trigger>
+              </Triggers>
+            </ImageViewConfig>
+            <ImageViewConfig Name="FixtureRunPoint">
+              <Description>Unfixtured Point</Description>
+              <DisplayName>RunParam_Unfixtured Point</DisplayName>
+              <Visibility>Beginner</Visibility>
+              <AccessMode>O</AccessMode>
+              <CustomVisible>False</CustomVisible>
+              <BrigdgeSetter>
+                <TargetName>BridgeObj</TargetName>
+                <OperationName>GetDisplayObjectOperation</OperationName>
+                <OperationParams>Unfixtured Point</OperationParams>
+              </BrigdgeSetter>
+              <Triggers>
+                <Trigger>
+                  <Property>CustomVisible</Property>
+                  <!--<Value>False</Value>-->
+                  <Setters>
+                    <Setter>
+                      <OperationName>SetDisplayObjectPropertyOperation</OperationName>
+                      <OperationParams>Unfixtured Point;IsDisplay</OperationParams>
+                    </Setter>
+                  </Setters>
+                </Trigger>
+              </Triggers>
+            </ImageViewConfig>
+            <ImageViewConfig Name="ResutlText">
+              <Description>Text</Description>
+              <DisplayName>RunParam_Text</DisplayName>
+              <Visibility>Beginner</Visibility>
+              <AccessMode>O</AccessMode>
+              <PanVisible>False</PanVisible>
+              <BrigdgeSetter>
+                <TargetName>BridgeObj</TargetName>
+                <OperationName>GetDisplayObjectOperation</OperationName>
+                <OperationParams>Show Text</OperationParams>
+              </BrigdgeSetter>
+            </ImageViewConfig>
+          </Items>
+        </Category>
+        <GroupLinkItem Name="TextDisplayGroup">
+          <LinkName>TextDisplayGroup</LinkName>
+        </GroupLinkItem>
+      </Categorys>
+    </Tab>
+  </Tabs>
+  <BottomExcuteButtonsLeft>
+	<Button_ResetAlgoParams Name="Button_ResetAlgoParams">
+	  <Visibility>Beginner</Visibility>
+	  <AccessMode>O</AccessMode>
+	</Button_ResetAlgoParams>
+  </BottomExcuteButtonsLeft>
+  <BottomExcuteButtons>
+    <GroupLinkItem Name="BottomCommandGroup">
+      <LinkName>BottomCommandGroup</LinkName>
+    </GroupLinkItem>
+  </BottomExcuteButtons>
+</AlgorithmTabRoot>

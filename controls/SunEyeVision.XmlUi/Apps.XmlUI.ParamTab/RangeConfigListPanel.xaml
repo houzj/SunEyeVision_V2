@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 像素统计阈值范围配置面板（原厂 IMVSPixelCountModuVAControl/UI/RangeConfigListPanel.xaml 迁移）。
+     样式与转换器换用本方程序集；原厂 ProgressMask 加载遮罩未迁，省略（登记差异清单）。 -->
+<Control x:Class="SunEyeVision.XmlUi.ParamTab.RangeConfigListPanel" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" xmlns:d="http://schemas.microsoft.com/expression/blend/2008" xmlns:local="clr-namespace:SunEyeVision.XmlUi.ParamTab" xmlns:Lang="clr-namespace:SunEyeVision.Localization;assembly=SunEyeVision.Localization">
+  <Control.Resources>
+    <local:BoolToVisibilityConverter x:Key="bool2VisibilityConverter" />
+  </Control.Resources>
+  <Control.Template>
+    <ControlTemplate>
+      <Grid Background="#f2f3f5" Focusable="True" MouseDown="Grid_MouseDown">
+        <Grid Margin="10" VerticalAlignment="Top">
+          <Grid.RowDefinitions>
+            <RowDefinition Height="32" />
+            <RowDefinition Height="auto" />
+            <RowDefinition Height="auto" />
+          </Grid.RowDefinitions>
+          <TextBlock VerticalAlignment="Center" Margin="5,0,0,0" Text="{DynamicResource Threshold Range}" FontWeight="Bold" FontSize="14" FontFamily="Microsoft YaHei" Foreground="{DynamicResource Col_ModuleConfig_Title_Foreground}" />
+          <ItemsControl Name="itemControl" Grid.Row="1" MaxHeight="233" Style="{StaticResource ScrollItemsControlStyle}" ItemsSource="{Binding ConfigList, IsAsync=True}" ItemTemplate="{Binding ItemTemplate, RelativeSource={RelativeSource Mode=TemplatedParent}}" />
+          <StackPanel Grid.Row="2" Orientation="Horizontal">
+            <Button Margin="7,6,0,0" Style="{StaticResource BaseImage_ButtonStyle}" HorizontalAlignment="Left" Command="{Binding AddCommand}">
+              <Image Stretch="None" Source="/SunEyeVision.Style;component/resources/add_normal.png" />
+              <FrameworkElement.Tag>
+                <Image Stretch="None" Source="/SunEyeVision.Style;component/resources/add_click.png" />
+              </FrameworkElement.Tag>
+            </Button>
+            <Button Margin="4,4,0,0" Grid.Column="1" Style="{StaticResource BaseImage_ButtonStyle}" Visibility="{Binding DelEnable, Converter={StaticResource bool2VisibilityConverter}}" Command="{Binding DeleteCommand}">
+              <Image Stretch="None" Source="/SunEyeVision.Style;component/resources/delete_normal.png" />
+              <FrameworkElement.Tag>
+                <Image Stretch="None" Source="/SunEyeVision.Style;component/resources/delete_click.png" />
+              </FrameworkElement.Tag>
+            </Button>
+          </StackPanel>
+        </Grid>
+      </Grid>
+    </ControlTemplate>
+  </Control.Template>
+</Control>

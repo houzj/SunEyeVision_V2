@@ -3992,4 +3992,16 @@
       </localParamTab:LeftRightControl.RightContent>
     </localParamTab:LeftRightControl>
   </DataTemplate>
+  <DataTemplate x:Key="PixelModuRangeConfigList">
+    <!-- 像素统计阈值范围配置（原厂 IMVSPixelCountModuVAControl datatemplate 同名迁移） -->
+    <localParamTab:RangeConfigListPanel>
+      <localParamTab:RangeConfigListPanel.ItemTemplate>
+        <DataTemplate>
+          <Grid Margin="10,0">
+            <ContentControl ContentTemplate="{StaticResource IntegerBettween}" Content="{Binding}" />
+          </Grid>
+        </DataTemplate>
+      </localParamTab:RangeConfigListPanel.ItemTemplate>
+    </localParamTab:RangeConfigListPanel>
+  </DataTemplate>
 </ResourceDictionary>

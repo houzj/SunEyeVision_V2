@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>像素统计 PixelCountVA 迁移取证与差异清单（2026-12-06）</title>
+<style>
+body{font-family:"Microsoft YaHei",sans-serif;max-width:1080px;margin:24px auto;padding:0 16px;line-height:1.6;color:#222}
+h1{font-size:1.5em;border-bottom:2px solid #444;padding-bottom:6px}
+h2{font-size:1.2em;margin-top:28px;border-left:4px solid #2b6cb0;padding-left:8px}
+table{border-collapse:collapse;width:100%;margin:10px 0;font-size:.92em}
+th,td{border:1px solid #bbb;padding:5px 8px;text-align:left;vertical-align:top}
+th{background:#f0f3f7}
+code{background:#f3f4f6;padding:1px 4px;border-radius:3px;font-size:.95em}
+.warn{color:#b7791f}
+.ok{color:#2f855a}
+</style>
+</head>
+<body>
+<h1>像素统计 PixelCountVA 迁移取证与差异清单（2026-12-06）</h1>
+<p>T8 第二批（2/3–5）：像素统计，原厂 <code>Measurement/IMVSPixelCountModuVA</code>（原生 211,968 B + Cs 11,264 B + Control 18,432 B）。同名无 VA 的 <code>IMVSPixelCountModu</code> 原厂 ToolItemInfo 标记 <code>isVisible=false</code>（工具箱隐藏），按原厂口径不迁。</p>
+
+<h2>1 证据清单（原件 → 文件:行号）</h2>
+<table>
+<tr><th>项</th><th>原件证据</th><th>本方落点</th></tr>
+<tr><td>声明包</td><td>原厂 5 XML + 3 图标；ToolItemInfo priority 9、<code>GUID-60D8AD05-…</code></td><td><code>modules/Measurement/PixelCountVA/</code>，令牌改名 IMVSPixelCountModuVA→PixelCountVA</td></tr>
+<tr><td>ROI 选择器</td><td><code>IMVSPixelCountModuVAAlgorithmTab.xml:27-30</code>：<c>FullScreenEnable=True</c>、<c>ROISelection=Box SectorRing Sector</c></td><td>创建默认走 <code>RoiManager.SetDefaultRoi()</code>（roiType 含 Full → <c>[1][0]</c> 全屏头）</td></tr>
+<tr><td>参数</td><td><code>IMVSPixelCountModuVAAlgorithm.xml</code>：CountLimit/CountLimitLow/High、RatioLimit/RatioLimitLow/High 共 6 项默认值；阈值范围条目（Threshold_nums/min_Threshold_i/max_Threshold_i）由参数页控件写入、Algorithm.xml 不声明</td><td>逐字迁移；阈值条目经 <code>TryGetParam</code> 读取，缺失即报错（见 §4#1）</td></tr>
+<tr><td>端口</td><td><code>IMVSPixelCountModuVA.xml</code>：Input=InputImage/InputROI(ROIBOX)/InputROIAnnulus/Position Correction Info(FIXTURE)/InputMask(IMAGE)；Output=ModuRunTime/ModuStatus/Count(int数组)/Ratio(float数组)/ROI/ROIAnnulus/OutputMask(IMAGE)/Output Position Correction Info(隐藏)</td><td>逐字迁移；<code>PixelCountModule.PublishResult</code> 一一对应</td></tr>
+<tr><td>参数对象</td><td><code>PixelCountVAParam.cs:170</code>：<code>new PixelCountVARoiManager(this,"RoiType","Full Box SectorRing Sector")</code></td><td><code>PixelCountParam : CModuleParamBase</code> 同构 + <code>EnsureEmptyExternRoi</code></td></tr>
+<tr><td>参数页控件</td><td><code>PixelModuRangeConfigList.cs</code>（218 行，NameValueItem+IDynamicChild）、<code>PixelModuRangeConfigItem.cs</code>（IntegerBettween 派生）、<code>RangeConfigListPanel.xaml/.cs</code>、<code>datatemplate\paramusercontroldatemplate.xaml</code> 的 DataTemplate 注册</td><td>控件类入 <code>framework/SunEyeVision.XmlParser</code>；面板入 <code>controls/SunEyeVision.XmlUi</code>；模板注册进 <code>SunEyeVision.XmlUi/Styles/ParamUserControlDataTemplate.xaml</code>。均逐行迁移，仅 HikMessageBox→SevMessageBox、VmException→SevCoreException、命名空间中立化</td></tr>
+</table>
+
+<h2>2 算法实现（HALCON 适配；参数语义按算法库适配口径不变）</h2>
+<table>
+<tr><th>链路</th><th>实现</th><th>状态</th></tr>
+<tr><td>检测区域</td><td>矩形 <code>gen_rectangle2</code>；环 = 外圆−内圆（<code>gen_circle</code>+<code>difference</code>，HALCON 无 gen_annulus 包装）；扇形环 = 环∩扇形（<code>gen_circle_sector</code>+<code>intersection</code>）；扇形 ROI（type 10）三点弧解圆心（与圆查找同几何）</td><td class="ok">闭环</td></tr>
+<tr><td>统计</td><td>每阈值范围条目：<code>threshold</code> → ∩检测区域 → <code>area_center</code> 计数；Ratio = 命中数/区域面积；掩膜 = 各条目命中并集 → <code>region_to_bin</code> 0/255 图</td><td class="ok">闭环</td></tr>
+<tr><td>判据</td><td>CountLimit/RatioLimit 逐条目判断 → ModuStatus 1/0</td><td class="ok">闭环</td></tr>
+<tr><td>不支持输入</td><td>Fixture*、InputMask、InputBlindPolygonString、ExternRoiType 非空——连接即抛异常（同 LineFind 口径）</td><td class="ok">防误用</td></tr>
+<tr><td>非 MONO8 图像</td><td>直接报错（原厂多通道阈值口径未取证）</td><td class="warn">登记未迁</td></tr>
+</table>
+<p>HALCON 算子核对：<code>gen_rectangle2</code>/<code>gen_circle</code>/<code>gen_circle_sector</code>/<code>difference</code>/<code>intersection</code>/<code>area_center</code>/<code>threshold</code>/<code>region_to_bin</code>/<code>get_image_pointer1</code>（halcondotnetxl.xml 签名核对；无 gen_annulus/copy_region 包装，环用圆差、克隆用 Union2 自并实现）。</p>
+
+<h2>3 未确认项（登记，不阻塞本批）</h2>
+<table>
+<tr><th>#</th><th>项</th><th>影响</th><th>处置</th></tr>
+<tr><td>1</td><td>新建节点 0 条阈值范围时原厂行为（空统计 vs 首条默认）</td><td>未配置范围时本方报错提示添加，不产出空统计</td><td>实机对照原厂新建节点默认行为后校正</td></tr>
+<tr><td>2</td><td>原厂「Sector」ROI 的二进制类型码与数据布局</td><td>扇形 ROI 反解析口径</td><td>实机绘制扇形后读保存值取证</td></tr>
+<tr><td>3</td><td>彩色图像多通道阈值口径（DynamicParams 按通道生成）</td><td>彩色图统计</td><td>登记未迁，报错防误用</td></tr>
+<tr><td>4</td><td>原厂面板 ProgressMask 加载遮罩</td><td>仅视觉细节</td><td>省略（差异清单）</td></tr>
+</table>
+
+<h2>4 验收</h2>
+<table>
+<tr><td>构建</td><td>XmlParser / XmlUi / PixelCountVA 三工程 Release 全部 0 错误；无本方代码警告（仅离线 NU1900 + 既有 SYSLIB0037）</td></tr>
+<tr><td>部署</td><td><code>artifacts/Release/SunEyeVision/Module(sp)/x64/Measurement/PixelCountVA/</code>：PixelCountVACs.dll + 声明文件齐备；slnx 登记待菜单/工具栏线</td></tr>
+<tr><td>人工验收</td><td>①新建像素统计节点：形状区全屏选中；②运行参数页出现「阈值范围」配置列表，可添加/删除条目（上限 32）；③配置 1 条范围后执行：Count/Ratio 数值正确（对照图像直方图）；④勾选数量/比率判据验证 ModuStatus 翻转；⑤输出掩膜可订阅显示；⑥保存重开参数保持。<strong>未验证项不得记作通过。</strong></td></tr>
+</table>
+</body>
+</html>

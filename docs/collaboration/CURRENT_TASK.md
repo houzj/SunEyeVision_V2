@@ -88,14 +88,16 @@
 | T4 | 托管层逐类型审计 | ✅ 已完成（`a65cfa07f`） | 三组目录 78 行审计表；XmlUI 2 件功能缺口登记待迁 |
 | T5 | 原生服务默认参数链迁 C# | ✅ 已完成（`04e65bca5`/`5ccd0ca16`） | 全链伪代码行号级核对 |
 | T6 | 服务端/通信形态迁 C# | 🔄 进行中（**模式 2 两进程往返 16/16 全部 OK，服务端执行正常=True**：1010/1020×3/1018/1005/1011/1038/1039/1003/1012/1034/1004/1026/1084 全通过，1003 由服务端 `ExecuteProcedure` 真实跑通 ImageSource→Binarization。本轮落地：①服务端对象图（1020/1019 用 `SevSolution.CreateProcedure/CreateModule` 按同 ID 建流程/模块，本地 mode-0 路径未动）；②1016 参数读写命令（Set/Get，证据 case 0x3f8）；③订阅端口名按原厂叶子名口径。剩余：界面参数命令（WriteString-%d#%d 等）、二进制参数命令、删除侧对象镜像、C1/C3/C5–C7 其余形态） | 两进程往返测试台 tests/SunEyeVision.PlatformRoundtripHarness（failures=0） |
-| T7 | 宿主 UI（菜单补齐 + 前端设计器） | 🔄 进行中（**WpfDesign 三件套已接入源码**：`controls/SunEyeVision.WpfDesign.XamlDom`（48 cs）、`.WpfDesign`（100 cs）、`.WpfDesign.Designer`（244 cs + 43 XAML + 43 图片）保留第三方命名空间 `ICSharpCode.*`，产品耦合点改为 `SunEyeVision.Controls`/`SunEyeVision.Localization`，删除反编译产生的重复 `_CreateDelegate`；Designer Release **0 错误**（仅离线 NU1900 警告），已登记 slnx。原件身份：WpfDesign `A5DAD8B4…8B31`、XamlDom `BF7C4EAE…BA42`、Designer `DC017724…CB8E`。**剩余**：`FrontendUI.WPF`（127 cs + 53 XAML）与 `FrontendUI.Design`（558 类）接入、`EditFrontendUI` 入口接线、最近方案子菜单 `getrecentlysolution` 注册） | 三工程 Release 0 错误；`EditFrontendUI` 入口实测 |
-| T8a | 工具批量——已接入 8 工具复核 | ✅ 已完成（复核清单 `工具接入复核清单-20261206-170000.html`：8 构建 0 错误、部署齐备、slnx 缺口 4 件登记） | 构建/部署/声明包对照 |
+| T7 | 宿主 UI（菜单补齐 + 前端设计器） | ⏸ 挂起（用户 2026-12-06 决定：前端设计器往后放，优先保主界面流程/节点/工具架构能力。已落地：WpfDesign 三件套 Release 0 错误已登记 slnx；`SunEyeVision.PropertyGrid`（96 类 + 24 XAML，原厂 HandyControl 定制分叉）Release 0 错误已登记 slnx；`SunEyeVision.FrontendUI.Wpf`（129 类 + 53 XAML）源码已机械改名并提交但**编译挂起**——缺 `FrontendUI.Design`（原件 `Resource` ≡ `FrontendUI.Design.Common.CommonResource` 已取证，方法与嵌套枚举逐一对应）与 CodeCreateBuilder→VM.CodeBuild 导出链（入口显式提示不静默）。恢复顺序：迁 FrontendUI.Design → 挂回 FrontendUI.Wpf → `EditFrontendUI` 接线 → 最近方案子菜单 `getrecentlysolution`） | 恢复时：Design/Wpf 两工程 Release 0 错误 + `EditFrontendUI` 入口实测 |
+| T8a | 工具批量——已接入 8 工具复核 | ✅ 已完成（复核清单 `工具接入复核清单-20261206-170000.html`：8 构建 0 错误、部署齐备；slnx 缺口 4 件已销账：LineFind/CircleFind/PixelCountVA/MedianLineFind + GlobalVariableModule 已登记 slnx，5 工程 Release 0 错误 `3001039bf`） | 构建/部署/声明包对照 |
 | T8b | 工具批量——中点线/椭圆/峰值查找迁移 | ⏸ 挂起（MedianLineFind 代码已完成并入复核；EllipseFind/PeakFind 反编译源已备 `artifacts/tmp/decomp-*`） | 每工具五件套闭环 + 差异清单 |
 | T8c | 工具批量——矩形查找/卡尺/Blob 查找 | ⏸ 挂起（Caliper 43KB/Blob 45KB 参数源件已定位） | 同上 |
 | T8d | 工具批量——其余 ~150 包 | ⏸ 挂起 | 同上 |
 | T9 | 集成验收与文档收口 | ⏳ 待开始 | 三类守卫脚本 + 准入全量构建 + 终态表 |
 
 **优先级调整（用户 2026-12-06）**：主线改为**原厂框架服务迁移**（T6 为当前主线）；工具只是验收和测试载体，当前工具测试完成后再分配工具迁移（T8b/c/d 挂起）。
+
+**优先级再调整（用户 2026-12-06 晚）**：前端设计器（运行界面设计，T7 剩余）**往后放**；先完成主界面「流程/节点/工具」相关架构能力，保证工具可以并行开发。当前推进顺序：T8a 缺口销账（slnx 登记）→ 三守卫 + 全量 Release 基线 → T6 剩余通信形态 → T9 收口。
 
 **统一验收约定（用户 2026-12-06）**：批次间不再逐批等人工验收，任务全部完成后统一验收。
 

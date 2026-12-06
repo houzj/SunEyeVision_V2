@@ -78,6 +78,14 @@ decompile_all(output_directory="<repo>\legacy\docs\07-工具逆向\native\<目�
 | 屏蔽区解析 | `ModuleFrame/01650_18008cec0_FUN_18008cec0.c:31-112` | 框架统一读写入口缺失（LineFind 验收 §13 G3） |
 | 循环默认参数 | `ModuleFrame/03080_1801175c0_FUN_1801175c0.c:108-229`，`CTopoDataMgr::InitLoopDefaultParam` | 按用户决定暂停；恢复循环语义前不得作为 T5 前置 |
 
+## 通信形态与命令映射取证索引（T6）
+
+专项分片索引见 `comm-commands.tsv`（命令号映射、PF_CreateHandle 端口语义、语料库盘点）。要点：
+
+- `SM_SetDefaultParamList` 命令号 `0x419`：SDK 侧 `06014_1806b7a30.c:32-40` 构造 `"%d-%u"` 消息；服务端 `PlatformManager/02119_180602df0.c:7901 case 0x419` 三重守卫后委派。
+- `CClientManager::PF_CreateHandle` @ `0x1806165e0`（`04899_1806165e0.c`）：回环 `127.0.0.1`、默认端口 `0x15B4`(5556)、`nHandleType=2` 从平台管理器 `+0xc96c` 取端口。
+- 语料库：SMQComm 全量 919 已入库；scommunication 448/524（缺 76 待 REA 分页补）；ModuleProxy 8154 与 Ghidra→C# 机械转写语料在 `.testdata/rea/`（转写语料仅作检索，不作迁移落点）。
+
 ## 大文件反编译硬约束（T2 起）
 
 1. **先查本地，再开 REA**：先用 `functions.tsv`、`sdk-ledger.tsv`、`exports-ledger.tsv`、已有 `.c` 文件定位；找不到才反编译。

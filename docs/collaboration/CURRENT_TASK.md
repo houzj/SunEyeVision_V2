@@ -20,13 +20,15 @@
 | 方案加载 | **不需要独立远端命令**：客户端本地加载时经 `SevSolutionMirror` 用 1020/1019 把对象图镜像到服务端，服务端按分配的新 ID 建对象并回写（实机日志：加载后「对象图登记流程 id=10001 -> OK」）。按原件 `SM_LoadSolution`(1086) 另加远端分支会造成重复登记，已回退 | 实机加载已保存方案：画布出现节点、状态栏「模块配置完成」 |
 | 参数绑定族（写） | 1047/1048/1116/1117 接远端（`05819/05920/05976/05977`，`"%d-%u-%s"`）；载荷「模块ID \t 参数名 [\t base64(绑定项)]」 | 服务端探针：四条均 OK、空参数名回 `0xE0000001`；绑定后保存含 `ModuleBindings`，解绑后消失 |
 | 屏蔽状态读取 | 1037 `SM_GetProcedureShieldGlobalCtrl`(0x40d) / 1104 `SM_GetAllProcedureShieldState`(0x450) 接远端；开关写在服务端，客户端原先只读本地永远为 0 | 服务端探针：初始 0 → 1034 置 1 后两条均读 1 → 清零后读 0 |
+| 模块状态批量 | 1142 `SM_GetMultiObjectLoadState`（权威表）接远端；原先前端本地读镜像图，使能标记不可信 | 服务端探针：`1142-0,1` → `0,1,0;1,1,0;` |
 
 未闭口（按影响排序，下一批）：
 
-1. 仍缺命令号：`GetBindGlobalVarParam`、`GetModuleParamBindingList`、`QueryIOBeSubscribed`（语料里只有 `Catch_All` 桩）、`SetExecuteDelayTime`、`FillMultiObjectLoadState`（`06157` 是多命令混装函数，需逐分支认）。
-2. 静默本地回退（未接远端、只给默认值）：`SetExecuteDelayTime`、`GetAutoLoadSolution`、`FillMultiObjectLoadState`。
-3. 往返台无法覆盖「重开」：测试台没有产品宿主的 `ModulePathList`，`EnsureGlobalVariableModule` 在 `CreateModuleToolRe` 抛 `TypeLoadException`，属测试环境限制；绑定族与屏蔽族暂未进往返台（公开接口在 `nNum<128` 时缺省项数组为 null，封送会抛，需要补夹具）。
-4. 命令行带方案路径启动时会出现 `E000000D 正在加载方案` 提示框（加载与自启加载重入），属既有问题，不影响加载结果。
+1. 仍缺命令号：`GetBindGlobalVarParam`、`GetModuleParamBindingList`、`QueryIOBeSubscribed`（语料只有 `Catch_All` 桩）。
+2. `SetExecuteDelayTime`：原件走 `SM_SetVarReportState`(0xc43=3139) 的子协议 `ParseSetExecuteDelayTimeProtocol`，且本方无任何消费者读取该值 → 暂不实现，实现时需先解子协议。
+3. `GetAutoLoadSolution`：本产品口径固定"不自动加载"，是有意的占位实现，不接远端。
+4. 往返台无法覆盖「重开」：测试台没有产品宿主的 `ModulePathList`，`EnsureGlobalVariableModule` 在 `CreateModuleToolRe` 抛 `TypeLoadException`，属测试环境限制；绑定族/屏蔽族/状态族暂未进往返台（公开接口在 `nNum<128` 时缺省项数组为 null，封送会抛，需补夹具）。
+5. 命令行带方案路径启动时会出现 `E000000D 正在加载方案` 提示框（加载与自启加载重入），属既有问题，不影响加载结果。
 
 回归入口：`tests/SunEyeVision.PlatformRoundtripHarness`（`--role server --port 5556` + `--role client`），当前 28 项 failures=0。
 

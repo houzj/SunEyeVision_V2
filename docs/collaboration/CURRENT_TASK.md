@@ -191,3 +191,12 @@ Feature 推送链（WeakEventManager→IO_ValueChanged→FeatureNotifyValueChang
   保留不静默；待补证后接工具算法。
 - 01639（CGenSolutionDesc::WriteROIXml 的 XML 侧）与 01644 字符串映射暂不迁：我方方案为
   JSON 格式，XML 侧无当前消费者，随原厂 .sol 互操作需求另批（YAGNI 登记）。
+
+### T10 批次进展（2026-12-06 深夜）
+
+| 批 | 状态 | 证据/提交 |
+|---|---|---|
+| T10a ModuleFrame ROI 统一入口 | ✅ 完成 | `45bf50a90`+`887c09c72`；SevRoiCodec（01649/01650/01648 行号级）；5 工具改接；G3 闭口；屏蔽区算法消费待原厂模块 native 反编译补证 |
+| T10b image/chunk 结果结构族 | ✅ 完成 | `78076b14d`；证据链闭环（int/float/double 原厂裸数组；image 直写契约固化 + 未知类型报错优先）；往返 17 OK/failures=0 |
+| T10c 托管外围逐件审计 | ✅ 完成 | `c9a434d65`；58 行审计表覆盖 74 工程，无新增「借名字没迁实质」件 |
+| T10d 通信尾巴 | 🔄 进行中 | **删除侧镜像已落地**（`72f8df92b`：DeleteNode 同步 SevSolution.DeleteModule；往返 19 OK/failures=0，服务端日志实锤对象图登记→对称删除）。**1017 界面参数**：命令号/服务端分派（02119:3773）/处理函数（02166）/客户端日志格式串已取证，缺帧 payload 定位字段证据——REA 对 iMVS-6000PlatformSDK.dll（13MB）分析后台进行中，FUN_1806318f0（PF_SetBinaryData 客户端侧）伪代码待拉取落盘。**二进制参数 05820/05822/05823**：依赖 C4 共享内存通道，维持登记 |

@@ -34,7 +34,7 @@
 2. `SetExecuteDelayTime`：原件走 `SM_SetVarReportState`(0xc43=3139) 的子协议 `ParseSetExecuteDelayTimeProtocol`，且本方无任何消费者读取该值 → 暂不实现，实现时需先解子协议。
 4. `GetAutoLoadSolution`：本产品口径固定"不自动加载"，是有意的占位实现，不接远端。
 5. 往返台无法覆盖「重开」：测试台没有产品宿主的 `ModulePathList`，`EnsureGlobalVariableModule` 在 `CreateModuleToolRe` 抛 `TypeLoadException`，属测试环境限制；屏蔽族/状态族暂未进往返台，绑定族与订阅查询已进（已补空槽位夹具）。
-6. 命令行带方案路径启动时会出现 `E000000D 正在加载方案` 提示框（加载与自启加载重入），属既有问题，不影响加载结果。
+6. 命令行带方案路径启动时会出现 `E000000D 正在加载方案` 提示框（加载与自启加载重入），属既有问题，不影响加载结果。**2026-12-07 补测**：加载期间两端各记一次 `GetFirstLayerModuleTree error: 集合=流程2(10001) 类型=SevProcedure 已加载=True 装载中=False 错误码=E000000D`（`E000000D` = `SevPlatformHost.Retryable`，语义「上游暂时给不出结果」）；此时集合已标记加载完成，不是装载重入，但随后界面/执行/结果均正常，属可自愈的时序告警，尚未定位发起方。
 
 回归入口：`tests/SunEyeVision.PlatformRoundtripHarness`（`--role server --port 5556` + `--role client`），当前 28 项 failures=0。
 

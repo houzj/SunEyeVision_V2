@@ -510,7 +510,11 @@ public abstract class SevModuleSet : SevModule, ISevModuleSet, ISevFrameBase, IP
 		{
 			string text2 = AppLocalizationService.GetLang("errCode:") + $"{ex2.errorCode:X}" + "\r\n";
 			text2 = text2 + AppLocalizationService.GetLang("errInfo:") + ErrorCodeInfo.GetErrorInfo(ex2.errorCode);
-			LogHelper.Error("GetFirstLayerModuleTree error: " + text2);
+			// 带上集合身份与加载标志：这条错误多是「装载途中再次进入 LoadModules」，
+			// 没有集合名/ID 时无法判断是哪层容器、哪个入口触发的递归。
+			LogHelper.Error(
+				$"GetFirstLayerModuleTree error: 集合={Name}({ID}) 类型={GetType().Name}"
+				+ $" 已加载={modules_IsLoaded} 装载中={SevSolution.IsLoading} " + text2);
 		}
 	}
 

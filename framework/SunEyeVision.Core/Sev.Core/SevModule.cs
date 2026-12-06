@@ -4712,8 +4712,10 @@ public class SevModule : SevFrameTreeBase, ISevModule, ISevFrameBase, IParent, I
 		ImvsSdkDefine.IMVS_MODULE_SUBSCRIBE_INFO_LIST iMVS_MODULE_SUBSCRIBE_INFO_LIST;
 		if ((iMVS_MODULE_SUBSCRIBE_INFO_LIST = multiModuleSubscribe) == null)
 		{
+			LogHelper.Debug($"端口关联装配:{Name}({ID}) 订阅查询返回 null");
 			return;
 		}
+		LogHelper.Debug($"端口关联装配:{Name}({ID}) 订阅行={iMVS_MODULE_SUBSCRIBE_INFO_LIST.nNum}");
 		ImvsSdkDefine.IMVS_SUBSCRIBE_INFO[] array = iMVS_MODULE_SUBSCRIBE_INFO_LIST.pstSubscribeInfo();
 		for (int i = 0; i < iMVS_MODULE_SUBSCRIBE_INFO_LIST.nNum; i++)
 		{
@@ -4726,6 +4728,7 @@ public class SevModule : SevFrameTreeBase, ISevModule, ISevFrameBase, IParent, I
 			SevIO leafIO = GetLeafIO(text);
 			if (leafIO == null)
 			{
+				LogHelper.Debug($"端口关联装配:{Name}({ID}) 输入端口未找到={text}");
 				continue;
 			}
 			IEnumerable<SevModule> subscribleModules = GetSubscribleModules(leafIO.IsOutput);
@@ -4793,6 +4796,12 @@ public class SevModule : SevFrameTreeBase, ISevModule, ISevFrameBase, IParent, I
 			if (leafIO.RelateIO != null)
 			{
 				continue;
+			}
+			if (sevIO == null)
+			{
+				LogHelper.Debug(
+					$"端口关联装配:{Name}({ID}) 端口={text} 发布模块={subScribeInfo.nPubModuleID}"
+					+ $" 未找到发布模块或发布端口={text2}");
 			}
 			leafIO.InitRelateIO(sevIO);
 			if (string.IsNullOrEmpty(text3) || !(text3 != "All"))

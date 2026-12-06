@@ -844,6 +844,7 @@ public class SevIO : SevFrameTreeBase, IDisposable, ISevIO, ISevFrameBase, IPare
 		if (!Root.relateIO_IsLoaded)
 		{
 			Root.relateIO_IsLoaded = true;
+			LogHelper.Debug($"端口关联懒加载:{Root?.Name}({Root?.ID}) 由端口={Name}");
 			Root.LoadModuleRelateIO();
 		}
 	}
@@ -981,6 +982,9 @@ public class SevIO : SevFrameTreeBase, IDisposable, ISevIO, ISevFrameBase, IPare
 	{
 		if (excuteCount != uint.MaxValue && excuteCount != ExecuteCount && excuteCount != RelateIO?.ExecuteCount && !(RelateIO is SevConstantIO))
 		{
+			LogHelper.Debug(
+				$"端口取值被计数拒绝:{Root?.Name}.{Name} 请求轮={excuteCount} 端口轮={ExecuteCount}"
+				+ $" 上游={(_relateIO == null ? "null" : _relateIO.Name)} 上游轮={(_relateIO == null ? "无" : _relateIO.ExecuteCount.ToString())}");
 			Value = null;
 			return null;
 		}

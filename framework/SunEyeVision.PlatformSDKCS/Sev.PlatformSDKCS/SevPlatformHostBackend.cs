@@ -646,6 +646,13 @@ public static class SevPlatformHostBackend
 	/// <summary>已装配的引擎实例；进程内唯一，无外部注入入口。</summary>
 	public static ISevPlatformHostBackend Engine => _engine;
 
+	/// <summary>
+	/// 本进程是否在托管平台服务端监听（两进程形态的服务端进程）。
+	/// 原厂分工：端口结果回灌由客户端做，服务端只把结果回传给客户端；
+	/// 服务端若把结果再回灌自己的端口，图像链接口会被 chunk 结构覆盖，下游模块取不到 ImageData。
+	/// </summary>
+	public static bool HostsPlatformServer => SevPlatformHost.ServerPort != 0;
+
 	private static ISevPlatformHostBackend LoadEngine()
 	{
 		Assembly assembly = Assembly.Load("SunEyeVision.Core");

@@ -24,13 +24,16 @@
 | 模块状态批量 | 1142 `SM_GetMultiObjectLoadState`（权威表）接远端；原先前端本地读镜像图，使能标记不可信 | 服务端探针：`1142-0,1` → `0,1,0;1,1,0;` |
 | 参数绑定族（读） | 1050 `SM_GetBindGlobalVarParam`(0x41a/协议0xc0e)、1118 `SM_GetModuleParamBindingList`(0x45e/0xc33) 接远端；命令号由客户端 DLL 字节扫描得到（`180695ff0`/`1806ab850` 协议组装处立即数，格式串 `"%d-%d-%s"`），语料里只有 `Catch_All` 桩 | 往返台：`1116 写入 → 1118 读回 total=1 first=Exposure → 1117 解绑`；`1050` 空表 total=0 正常 |
 | IO 订阅查询 | 1146 `SM_QueryIOBeSubscribed`(0x47a/协议0xc3c) 接远端，报文 `"%d-%u-%s"`（`1806a6f60`） | 往返台：`1011 订阅 → 1146 读回 sub=1 input=InImage pub=0 output=Image` |
+| 服务端结果回灌 | 服务端执行**不再**把自己的结果回灌端口（原厂回灌只在客户端 `VmSolution.MModuleManager_OnModuleResultCallBack → SetValue`，`VmSolution.cs:4188-4360`；服务端只回传 2065）。此前服务端回灌会用结果载荷里的 chunk 结构覆盖模块刚发布的 `ImageData`，下游模块取到 chunk，判「未取到输入图像」 | 实机 `3333.sev`：服务端 `轮廓匹配1.InImage` 取到 `SunEyeVision.Data.ImageData`；客户端选中图像源后大图显示 1280×960、缩略图 12 张（3/12 选中）、图像源节点绿、流程耗时 64.83ms |
 
 未闭口（按影响排序，下一批）：
 
-1. `SetExecuteDelayTime`：原件走 `SM_SetVarReportState`(0xc43=3139) 的子协议 `ParseSetExecuteDelayTimeProtocol`，且本方无任何消费者读取该值 → 暂不实现，实现时需先解子协议。
-2. `GetAutoLoadSolution`：本产品口径固定"不自动加载"，是有意的占位实现，不接远端。
-3. 往返台无法覆盖「重开」：测试台没有产品宿主的 `ModulePathList`，`EnsureGlobalVariableModule` 在 `CreateModuleToolRe` 抛 `TypeLoadException`，属测试环境限制；屏蔽族/状态族暂未进往返台，绑定族与订阅查询已进（已补空槽位夹具）。
-4. 命令行带方案路径启动时会出现 `E000000D 正在加载方案` 提示框（加载与自启加载重入），属既有问题，不影响加载结果。
+1. 轮廓匹配模型数据未物化：原厂方案把模型放在界面条目 `SolModelFile_{i}_BasicData/CurImageData/PointsData`（`3333.sev` 实测：`_0+0+ContourMatch` 1.68MB，键 `GUID/IsReady/Position/SolModelFile_0_*`），模块执行读二进制参数 `CandidateData{i}`（原厂 `IMVSContourMatchModuCs.decompiled.cs:109`）。当前装载只把界面参数写进引擎表，没有把模型转成 `CandidateData{i}`，执行报「模板「新建模板1」没有模型数据」；**单进程同样复现**，不是两进程特有。需先取证原厂由谁在装载后做这一步（原厂模块 wrapper 只有 GetModel/ImportModel 两处读 `SolModelFile_*`，`decompiled.cs:115/158/194`），再决定物化位置。
+2. 两进程历史结果表为空：`ModuleDisplayDecorator.UpdateHistoryResult` 走 `QueryModuleHistoryResult`（`ModuleDisplayDecorator.cs:907`），该命令未接远端，客户端查本地缓存为空。
+3. `SetExecuteDelayTime`：原件走 `SM_SetVarReportState`(0xc43=3139) 的子协议 `ParseSetExecuteDelayTimeProtocol`，且本方无任何消费者读取该值 → 暂不实现，实现时需先解子协议。
+4. `GetAutoLoadSolution`：本产品口径固定"不自动加载"，是有意的占位实现，不接远端。
+5. 往返台无法覆盖「重开」：测试台没有产品宿主的 `ModulePathList`，`EnsureGlobalVariableModule` 在 `CreateModuleToolRe` 抛 `TypeLoadException`，属测试环境限制；屏蔽族/状态族暂未进往返台，绑定族与订阅查询已进（已补空槽位夹具）。
+6. 命令行带方案路径启动时会出现 `E000000D 正在加载方案` 提示框（加载与自启加载重入），属既有问题，不影响加载结果。
 
 回归入口：`tests/SunEyeVision.PlatformRoundtripHarness`（`--role server --port 5556` + `--role client`），当前 28 项 failures=0。
 

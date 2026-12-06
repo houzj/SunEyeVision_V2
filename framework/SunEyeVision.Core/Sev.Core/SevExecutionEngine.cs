@@ -392,7 +392,11 @@ internal static class SevExecutionEngine
 		// 原厂由 CModuleRstDispatcher 在独立分发线程回调（DispatchModuleRst），
 		// 不在执行线程上直接回调，避免 UI 缓存交换与下一轮执行互相阻塞。
 		// 上报开关只拦「推送」，结果缓存照写（关掉上报后历史查询仍可取到本轮结果）。
-		if (SevResultReportSwitch.ShouldReport(module.ID))
+		// 两进程形态下结果回灌归客户端：原厂客户端是服务端的投影，
+		// MModuleManager_OnModuleResultCallBack → SetValue 只在客户端执行（VmSolution.cs:4188-4360），
+		// 服务端只负责把结果回传（2065）。服务端若也回灌，端口上的 ImageData 会被结果载荷里的
+		// chunk 结构覆盖，下游模块经 SevIO.GetValue 取到 chunk 而不是 ImageData，判「未取到输入图像」。
+		if (SevResultReportSwitch.ShouldReport(module.ID) && !SevPlatformHostBackend.HostsPlatformServer)
 		{
 			// 原厂只有一个回灌入口：客户端的 MModuleManager_OnModuleResultCallBack(result)
 			// → VmSolution.MModuleManager_OnModuleResultCallBack(ref result, isCallBack: true)

@@ -1707,6 +1707,7 @@ public sealed class SevCorePlatformBackend : ISevPlatformHostBackend
 				}
 				matched.Add(item);
 			}
+			LogHelper.Debug($"[订阅查询] 请求模块={string.Join(",", moduleIds)} 订阅表={ResultSubscriptions.Count} 命中={matched.Count} 已知模块={solution.AllModules.Count}");
 		}
 		return matched;
 	}

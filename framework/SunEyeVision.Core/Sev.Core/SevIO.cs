@@ -357,6 +357,12 @@ public class SevIO : SevFrameTreeBase, IDisposable, ISevIO, ISevFrameBase, IPare
 				{
 					_valueList.Add(_value);
 				}
+				// 原厂 isNull 语义（VmSolution.cs:4262-4278）：执行号变化先清空并置 true，
+				// 结果回调把值写入该 IO 后才置 false（:4278 dictionary2[hashCode].isNull = false）。
+				// 本产品由模块发布直写端口（无服务端结果回调），等价置位点就是这里：
+				// 有值 → false，清空 → true。缺这一步时 GetValueCount 因 isNull 短路恒返回 0，
+				// 显示层「取数=0」导致先运行后选中节点时结果表/图形空白。
+				isNull = value == null;
 			}
 		}
 	}
@@ -1233,6 +1239,8 @@ public class SevIO : SevFrameTreeBase, IDisposable, ISevIO, ISevFrameBase, IPare
 			SetValue(struResultInfo.pDoubleValue);
 			break;
 		}
+		// 原厂结果回调写入该 IO 后置 isNull=false（VmSolution.cs:4278），本方法即该回调的等价入口。
+		isNull = false;
 	}
 
 	/// <summary>

@@ -663,6 +663,24 @@ internal sealed class SevPlatformClient : IDisposable
 		return true;
 	}
 
+	/// <summary>界面参数自定义载荷（我方 1037 op=5 等）：payload 由调用方按 1037 契约拼装。</summary>
+	internal bool UiParamRaw(int op, string payload, out string base64Result, out int errorCode)
+	{
+		errorCode = 0;
+		base64Result = null;
+		string body = Request(CommandUiParam, op.ToString(CultureInfo.InvariantCulture) + "" + payload);
+		if (SevPlatformFrameCodec.TryParseError(body, out errorCode))
+		{
+			return false;
+		}
+		if (body == null || !body.StartsWith("OK", StringComparison.Ordinal))
+		{
+			return false;
+		}
+		base64Result = body.Length > 3 ? body.Substring(3) : string.Empty;
+		return true;
+	}
+
 	/// <summary>界面参数操作（我方 1037）：op 0=检查 1=读 2=写 3=删。</summary>
 	internal bool UiParam(int op, uint moduleId, string key, string base64Value, out string base64Result, out int errorCode)
 	{

@@ -3877,6 +3877,28 @@ public class SevModule : SevFrameTreeBase, ISevModule, ISevFrameBase, IParent, I
 	public virtual void ReFlashReadyState()
 	{
 		IsReady = Inputs.IsReady;
+		// 【就绪诊断·临时】两进程下节点红框定位：记录判定结果与未就绪端口（含 IsForce 与 RelateIO 状态），
+		// 对照单进程（RemoteBusiness 未开）同一模块的判定差异。
+		if (IsReady == false)
+		{
+			try
+			{
+				System.Collections.Generic.List<string> unReady = new System.Collections.Generic.List<string>();
+				foreach (SevIO io in Inputs)
+				{
+					if (io != null && !io.IsReady)
+					{
+						unReady.Add($"{io.Name}(IsForce={io.IsForce},Relate={(io.RelateIO != null)},HasValue={io.Value != null})");
+					}
+				}
+				SunEyeVision.Log.LogHelper.Info(
+					$"[就绪诊断] 模块={Name} id={ID} 未就绪={IsReady == false} 端口={string.Join("; ", unReady)}");
+			}
+			catch (Exception ex)
+			{
+				SunEyeVision.Log.LogHelper.Error("就绪诊断失败:" + ex.Message);
+			}
+		}
 	}
 
 	/// <summary>

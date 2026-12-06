@@ -713,15 +713,18 @@ internal static class SevPlatformHost
 		if (command == SevPlatformClient.CommandUiParam)
 		{
 			// 1037 界面参数读写删（我方协议号，P0 域 3）：op\x1f模块ID\x1f键[\x1fbase64]。
-			string[] uiFields = payload.Split('\u001f');
+			string[] uiFields = payload.Split('');
 			if (uiFields.Length < 3
 				|| !int.TryParse(uiFields[0], NumberStyles.Integer, CultureInfo.InvariantCulture, out int uiOp)
-				|| !uint.TryParse(uiFields[1], NumberStyles.Integer, CultureInfo.InvariantCulture, out uint uiModuleId)
-				|| uiFields[2].Length == 0)
+				|| !uint.TryParse(uiFields[1], NumberStyles.Integer, CultureInfo.InvariantCulture, out uint uiModuleId))
 			{
 				return SevPlatformFrameCodec.ComposeError(unchecked((int)0xE0000109));
 			}
-			string uiKey = uiFields[2];
+			// op=4 允许空键（按对象取全部）；op=5 的键段本身含  分隔（id串 / 参数名 / 模糊标志），
+			// 需把第 3 段起的字段合并回来。
+			string uiKey = uiOp == 5
+				? string.Join("", System.Linq.Enumerable.Skip(uiFields, 2))
+				: uiFields[2];
 			ISevPlatformHostBackend uiBackend = SevPlatformHostBackend.Engine;
 			switch (uiOp)
 			{
@@ -3251,10 +3254,28 @@ internal static class SevPlatformHost
 	/// </summary>
 	internal static int GetUIParamValueByObject(uint objectId, ref IntPtr paramInfoList)
 	{
-		LogLocalFallback("GetUIParamValueByObject");
 		paramInfoList = IntPtr.Zero;
-		ISevPlatformHostBackend backend = SevPlatformHostBackend.Engine;
-		IList<KeyValuePair<string, byte[]>> values = backend.GetUiParams(objectId);
+		SevPlatformClient remote;
+		lock (SyncRoot)
+		{
+			remote = _client;
+		}
+		IList<KeyValuePair<string, byte[]>> values;
+		if (RemoteBusinessOperationsEnabled && remote != null)
+		{
+			// 模式 2（全链路对照 P0 域 3，参数页批量读）：1037 op=4，应答 OK-<base64 键值对序列化>。
+			if (!remote.UiParam(4, objectId, string.Empty, null, out string remoteBase64, out int remoteCode))
+			{
+				return remoteCode != 0 ? remoteCode : ParamNotExist;
+			}
+			values = DeserializeUiParamPairs(remoteBase64);
+		}
+		else
+		{
+			LogLocalFallback("GetUIParamValueByObject");
+			ISevPlatformHostBackend backend = SevPlatformHostBackend.Engine;
+			values = backend.GetUiParams(objectId);
+		}
 		if (values == null)
 		{
 			return ParamNotExist;
@@ -3269,11 +3290,44 @@ internal static class SevPlatformHost
 	internal static int FuzzyQueryUIParamValue(ref ImvsSdkDefine.IMVS_MODULE_ID_LIST moduleIds,
 		string paramName, bool fuzzy, ref IntPtr paramInfoList)
 	{
-		LogLocalFallback("FuzzyQueryUIParamValue");
 		paramInfoList = IntPtr.Zero;
+		int count = Math.Max(moduleIds.nNum, 0);
+		SevPlatformClient remote;
+		lock (SyncRoot)
+		{
+			remote = _client;
+		}
+		if (RemoteBusinessOperationsEnabled && remote != null)
+		{
+			// 模式 2（参数页批量查询）：1037 op=5，载荷「id,id,…参数名模糊标志」，应答键值对序列化。
+			List<string> idTexts = new List<string>(count);
+			for (int i = 0; i < count && i < 2064; i++)
+			{
+				idTexts.Add(moduleIds.anModuleId[i].ToString(CultureInfo.InvariantCulture));
+			}
+			string fuzzyPayload = string.Join(",", idTexts)
+				+ "" + (paramName ?? string.Empty)
+				+ "" + (fuzzy ? "1" : "0");
+			if (!remote.UiParamRaw(5, fuzzyPayload, out string remoteBase64, out int remoteCode))
+			{
+				return remoteCode != 0 ? remoteCode : ParamNotExist;
+			}
+			List<(uint ObjectId, string Name, byte[] Value)> matchedRemote = new List<(uint, string, byte[])>();
+			foreach (KeyValuePair<string, byte[]> pair in DeserializeUiParamPairs(remoteBase64))
+			{
+				// 键格式「模块ID:参数名」，与 PackFuzzyUiParamList 的入参口径一致。
+				int sep = pair.Key.IndexOf(':');
+				if (sep > 0
+					&& uint.TryParse(pair.Key.Substring(0, sep), NumberStyles.Integer, CultureInfo.InvariantCulture, out uint ownerId))
+				{
+					matchedRemote.Add((ownerId, pair.Key.Substring(sep + 1), pair.Value));
+				}
+			}
+			return PackFuzzyUiParamList(matchedRemote, ref paramInfoList);
+		}
+		LogLocalFallback("FuzzyQueryUIParamValue");
 		ISevPlatformHostBackend backend = SevPlatformHostBackend.Engine;
 		List<(uint ObjectId, string Name, byte[] Value)> matched = new List<(uint, string, byte[])>();
-		int count = Math.Max(moduleIds.nNum, 0);
 		for (int i = 0; i < count && i < 2064; i++)
 		{
 			uint moduleId = moduleIds.anModuleId[i];
@@ -3294,6 +3348,56 @@ internal static class SevPlatformHost
 			}
 		}
 		return PackFuzzyUiParamList(matched, ref paramInfoList);
+	}
+
+	/// <summary>界面参数键值对序列化（1037 op=4/5 应答）：每项「键base64值」、项间 、整体 base64。</summary>
+	internal static string SerializeUiParamPairs(IEnumerable<KeyValuePair<string, byte[]>> values)
+	{
+		StringBuilder text = new StringBuilder();
+		foreach (KeyValuePair<string, byte[]> pair in values)
+		{
+			if (text.Length > 0)
+			{
+				text.Append('');
+			}
+			text.Append(pair.Key);
+			text.Append('');
+			text.Append(Convert.ToBase64String(pair.Value ?? Array.Empty<byte>()));
+		}
+		return Convert.ToBase64String(Encoding.UTF8.GetBytes(text.ToString()));
+	}
+
+	/// <summary>界面参数键值对序列化的逆操作。</summary>
+	internal static List<KeyValuePair<string, byte[]>> DeserializeUiParamPairs(string base64)
+	{
+		List<KeyValuePair<string, byte[]>> result = new List<KeyValuePair<string, byte[]>>();
+		if (string.IsNullOrEmpty(base64))
+		{
+			return result;
+		}
+		string text = Encoding.UTF8.GetString(Convert.FromBase64String(base64));
+		foreach (string item in text.Split(''))
+		{
+			if (item.Length == 0)
+			{
+				continue;
+			}
+			int sep = item.IndexOf('');
+			if (sep < 0)
+			{
+				continue;
+			}
+			string key = item.Substring(0, sep);
+			string valueText = item.Substring(sep + 1);
+			result.Add(new KeyValuePair<string, byte[]>(key,
+				valueEncodingSafe(valueText)));
+		}
+		return result;
+	}
+
+	private static byte[] valueEncodingSafe(string base64Value)
+	{
+		return string.IsNullOrEmpty(base64Value) ? Array.Empty<byte>() : Convert.FromBase64String(base64Value);
 	}
 
 	/// <summary>

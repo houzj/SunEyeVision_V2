@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+  前端设计器数据层（原厂 myLibs\Frontend.Data.dll，28 KB）。
+    来源：ilspycmd 反编译自上述程序集，逐类迁移，未改行为。
+    命名中立化：Frontend.Data.* → SunEyeVision.Frontend.Data.*；
+    VisionMaster.ModuleParam.* → SunEyeVision.ModuleParam.*（rule-026 禁用厂商名）；
+    Hik.Xml → SunEyeVision.Xml；VM.Utility → SunEyeVision.Utility。
+  -->
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <OutputType>Library</OutputType>
+    <AssemblyName>SunEyeVision.Frontend.Data</AssemblyName>
+    <RootNamespace>SunEyeVision.Frontend.Data</RootNamespace>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <NoWarn>$(NoWarn);$(SevPortedNoWarn)</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../SunEyeVision.Frontend.Interface/SunEyeVision.Frontend.Interface.csproj" />
+    <ProjectReference Include="../SunEyeVision.Xml/SunEyeVision.Xml.csproj" />
+    <ProjectReference Include="../SunEyeVision.Utility/SunEyeVision.Utility.csproj" />
+  </ItemGroup>
+</Project>

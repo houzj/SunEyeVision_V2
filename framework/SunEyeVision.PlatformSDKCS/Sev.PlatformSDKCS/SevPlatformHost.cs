@@ -658,10 +658,21 @@ internal static class SevPlatformHost
 		}
 		if (command == SevPlatformClient.CommandGetSubscriptions)
 		{
-			// 1033 订阅表快照（我方协议号）：载荷模块 ID 逗号串，应答 OK-<base64 订阅项序列化>。
+			// 1033 订阅表快照（我方协议号）：载荷模块 ID 逗号串（"p:<流程ID>" = 首层模块），
+			// 应答 OK-<base64 订阅项序列化>。
 			// 客户端 LoadModuleRelateIO 经此建立端口 RelateIO（缺本 case 时应答 ParamNotExist，
 			// 端口关联全部为空 → 必填端口未就绪 → 模块构造 ReFlashReadyState 抛异常弹框）。
-			uint[] subIds = ParseIdCsv(payload);
+			uint[] subIds;
+			string trimmedSub = payload?.Trim() ?? string.Empty;
+			if (trimmedSub.StartsWith("p:", StringComparison.Ordinal)
+				&& uint.TryParse(trimmedSub.Substring(2), NumberStyles.Integer, CultureInfo.InvariantCulture, out uint subProcessId))
+			{
+				subIds = SevPlatformHostBackend.Engine.GetFirstLayerModuleIds(subProcessId) ?? Array.Empty<uint>();
+			}
+			else
+			{
+				subIds = ParseIdCsv(payload);
+			}
 			IList<SevResultSubscribe> subSnapshot = SevPlatformHostBackend.Engine.GetResultSubscriptions(subIds);
 			if (subSnapshot == null)
 			{
@@ -692,8 +703,19 @@ internal static class SevPlatformHost
 		}
 		if (command == SevPlatformClient.CommandGetModuleConnects)
 		{
-			// 1036 模块连线（我方协议号，P0 域 2）：载荷模块 ID 逗号串，应答 base64(pre:next;…)。
-			uint[] connectIds = ParseIdCsv(payload);
+			// 1036 模块连线（我方协议号，P0 域 2）：载荷模块 ID 逗号串，应答 base64(pre:next;…)；
+			// 载荷 "p:<流程ID>" = 该流程首层模块的连线（原厂 GetFirstLayerModuleConnect 语义）。
+			uint[] connectIds;
+			string trimmedConnect = payload?.Trim() ?? string.Empty;
+			if (trimmedConnect.StartsWith("p:", StringComparison.Ordinal)
+				&& uint.TryParse(trimmedConnect.Substring(2), NumberStyles.Integer, CultureInfo.InvariantCulture, out uint firstLayerProcessId))
+			{
+				connectIds = SevPlatformHostBackend.Engine.GetFirstLayerModuleIds(firstLayerProcessId) ?? Array.Empty<uint>();
+			}
+			else
+			{
+				connectIds = ParseIdCsv(payload);
+			}
 			IList<(uint PreModuleId, uint NextModuleId)> connectEdges =
 				SevPlatformHostBackend.Engine.GetModuleConnects(connectIds);
 			if (connectEdges == null)
@@ -2890,8 +2912,25 @@ internal static class SevPlatformHost
 	/// <summary>流程第一层模块的连接信息（原厂 IMVS_GetFirstLayerModuleConnect）。</summary>
 	internal static int GetFirstLayerModuleConnect(uint processId, ref IntPtr connectInfoList)
 	{
-		LogLocalFallback("GetFirstLayerModuleConnect");
 		connectInfoList = IntPtr.Zero;
+		SevPlatformClient remote;
+		lock (SyncRoot)
+		{
+			remote = _client;
+		}
+		if (RemoteBusinessOperationsEnabled && remote != null)
+		{
+			// 模式 2（P0 域 2）：首层 id 由服务端解析——1036 载荷 "p:<流程ID>"。
+			if (!remote.TryGetModuleConnects(
+					"p:" + processId.ToString(CultureInfo.InvariantCulture),
+					out string edgeBase64, out int remoteCode))
+			{
+				return remoteCode != 0 ? remoteCode : Retryable;
+			}
+			FillConnectsFromRemote(edgeBase64, out connectInfoList);
+			return Ok;
+		}
+		LogLocalFallback("GetFirstLayerModuleConnect");
 		ISevPlatformHostBackend backend = SevPlatformHostBackend.Engine;
 		uint[] ids = backend.GetFirstLayerModuleIds(processId);
 		if (ids == null)
@@ -2911,11 +2950,37 @@ internal static class SevPlatformHost
 		return GetMultiModuleConnect(ref moduleIds, ref connectInfoList);
 	}
 
+
+	/// <summary>流程第一层模块的连线（原厂 IMVS_GetFirstLayerModuleConnect）。</summary>
 	/// <summary>流程第一层模块的订阅信息（原厂 IMVS_GetFirstLayerModuleSubscribe）。</summary>
 	internal static int GetFirstLayerModuleSubscribe(uint processId, ref IntPtr subscribeInfoList)
 	{
-		LogLocalFallback("GetFirstLayerModuleSubscribe");
 		subscribeInfoList = IntPtr.Zero;
+		SevPlatformClient remote;
+		lock (SyncRoot)
+		{
+			remote = _client;
+		}
+		if (RemoteBusinessOperationsEnabled && remote != null)
+		{
+			// 模式 2（P0 域 2）：首层订阅由服务端按流程解析——1033 载荷 "p:<流程ID>"。
+			string body = remote.Request(
+				SevPlatformClient.CommandGetSubscriptions,
+				"p:" + processId.ToString(CultureInfo.InvariantCulture));
+			if (SevPlatformFrameCodec.TryParseError(body, out int remoteCode))
+			{
+				return remoteCode;
+			}
+			if (body == null || !body.StartsWith("OK", StringComparison.Ordinal))
+			{
+				return Fail(Retryable);
+			}
+			string base64 = body.Length > 3 ? body.Substring(3) : string.Empty;
+			IList<SevResultSubscribe> remoteSubs = DeserializeSubscriptions(base64);
+			MarshalSubscribeList(remoteSubs, ref subscribeInfoList);
+			return Ok;
+		}
+		LogLocalFallback("GetFirstLayerModuleSubscribe");
 		ISevPlatformHostBackend backend = SevPlatformHostBackend.Engine;
 		uint[] ids = backend.GetFirstLayerModuleIds(processId);
 		if (ids == null)
@@ -3141,21 +3206,7 @@ internal static class SevPlatformHost
 			{
 				return remoteCode != 0 ? remoteCode : Retryable;
 			}
-			string edgeText = string.IsNullOrEmpty(edgeBase64)
-				? string.Empty
-				: Encoding.UTF8.GetString(Convert.FromBase64String(edgeBase64));
-			List<(uint PreModuleId, uint NextModuleId)> remoteEdges = new List<(uint PreModuleId, uint NextModuleId)>();
-			foreach (string item in edgeText.Split(';', StringSplitOptions.RemoveEmptyEntries))
-			{
-				string[] pair = item.Split(':');
-				if (pair.Length == 2
-					&& uint.TryParse(pair[0], NumberStyles.Integer, CultureInfo.InvariantCulture, out uint preId)
-					&& uint.TryParse(pair[1], NumberStyles.Integer, CultureInfo.InvariantCulture, out uint nextId))
-				{
-					remoteEdges.Add((preId, nextId));
-				}
-			}
-			edges = remoteEdges;
+			edges = ParseConnectsFromRemote(edgeBase64);
 		}
 		else
 		{
@@ -3841,6 +3892,94 @@ internal static class SevPlatformHost
 	private static void LogRemoteBusinessDeferredOnce()
 	{
 		LogLocalFallback("LogRemoteBusinessDeferredOnce调用点");
+	}
+
+
+	/// <summary>1036 应答解析（base64 "pre:next;…"）。</summary>
+	private static List<(uint PreModuleId, uint NextModuleId)> ParseConnectsFromRemote(string edgeBase64)
+	{
+		string edgeText = string.IsNullOrEmpty(edgeBase64)
+			? string.Empty
+			: Encoding.UTF8.GetString(Convert.FromBase64String(edgeBase64));
+		List<(uint PreModuleId, uint NextModuleId)> edges = new List<(uint PreModuleId, uint NextModuleId)>();
+		foreach (string item in edgeText.Split(';', StringSplitOptions.RemoveEmptyEntries))
+		{
+			string[] pair = item.Split(':');
+			if (pair.Length == 2
+				&& uint.TryParse(pair[0], NumberStyles.Integer, CultureInfo.InvariantCulture, out uint preId)
+				&& uint.TryParse(pair[1], NumberStyles.Integer, CultureInfo.InvariantCulture, out uint nextId))
+			{
+				edges.Add((preId, nextId));
+			}
+		}
+		return edges;
+	}
+
+	/// <summary>
+	/// 首层连线查询（GetFirstLayerModuleConnect 模式 2）：把 1036 应答按原厂
+	/// IMVS_MODULE_CONNECT_INFO 数组（定长 2064 内嵌）打包，与 GetMultiModuleConnect 本地体同口径。
+	/// </summary>
+	private static void FillConnectsFromRemote(string edgeBase64, out IntPtr connectInfoList)
+	{
+		List<(uint PreModuleId, uint NextModuleId)> edges = ParseConnectsFromRemote(edgeBase64);
+		List<uint> ids = new List<uint>();
+		foreach ((uint pre, uint next) in edges)
+		{
+			if (!ids.Contains(pre))
+			{
+				ids.Add(pre);
+			}
+			if (!ids.Contains(next))
+			{
+				ids.Add(next);
+			}
+		}
+		int count = ids.Count;
+		int itemSize = Marshal.SizeOf<ImvsSdkDefine.IMVS_MODULE_CONNECT_INFO>();
+		IntPtr items = count == 0 ? IntPtr.Zero : Marshal.AllocHGlobal(itemSize * count);
+		for (int i = 0; i < count; i++)
+		{
+			uint id = ids[i];
+			List<uint> nextList = new List<uint>();
+			List<uint> preList = new List<uint>();
+			foreach ((uint pre, uint next) in edges)
+			{
+				if (pre == id && !nextList.Contains(next))
+				{
+					nextList.Add(next);
+				}
+				if (next == id && !preList.Contains(pre))
+				{
+					preList.Add(pre);
+				}
+			}
+			ImvsSdkDefine.IMVS_MODULE_CONNECT_INFO info = new ImvsSdkDefine.IMVS_MODULE_CONNECT_INFO
+			{
+				nModuleId = (int)id,
+				nNextModuNum = nextList.Count,
+				anNextModuleId = new uint[2064],
+				nPreModuNum = preList.Count,
+				anPreModuleId = new uint[2064]
+			};
+			for (int n2 = 0; n2 < nextList.Count && n2 < 2064; n2++)
+			{
+				info.anNextModuleId[n2] = nextList[n2];
+			}
+			for (int p2 = 0; p2 < preList.Count && p2 < 2064; p2++)
+			{
+				info.anPreModuleId[p2] = preList[p2];
+			}
+			Marshal.StructureToPtr(info, IntPtr.Add(items, i * itemSize), false);
+		}
+		ConnectInfoListHeader header = new ConnectInfoListHeader
+		{
+			nNum = count,
+			pModuleConnectInfo = items,
+			nReserved = new uint[4]
+		};
+		IntPtr headerPtr = Marshal.AllocHGlobal(Marshal.SizeOf<ConnectInfoListHeader>());
+		Marshal.StructureToPtr(header, headerPtr, false);
+		connectInfoList = headerPtr;
 	}
 
 	/// <summary>取节点名（对象图查询失败返回 null，由调用方决定如何呈现）。</summary>

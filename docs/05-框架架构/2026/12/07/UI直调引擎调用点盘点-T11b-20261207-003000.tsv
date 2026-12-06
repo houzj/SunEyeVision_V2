@@ -1,0 +1,17 @@
+# UI直调引擎调用点盘点（T11b 工作底册，Explore 代理产出，2026-12-07）
+# 结构结论：引擎四大内部类型（SevExecutionEngine/SevEngineWorld/SevModuleResultCache/SevResultDispatcher）
+#   在 UI 层零直调（全部 internal，InternalsVisibleTo 只开放给 Core）；
+#   直调面收敛为公开类型：SevSolution(Instance+静态)、SevModule/SevProcedure 公开成员、SevIO 公开成员。
+#   合计约 275 处：host 9 文件（约 95 处）+ controls 41 文件（约 180 处）。
+#   执行/发布/ParamBinary 直写在 UI 层为 0（全部经 SevSolution.Instance.Run 等入口）。
+# 功能域	调用点约数	已有命令可复用	需新增	需原厂取证	代表调用点
+A方案文件	~60	1084关方案	Load/SaveAs/Import/Export/LoadProcedure/LoadGroup/新建+进度事件推送	原厂方案加载保存命令号	ProjectManager.cs:739,743(SevSolution.Load);:185,215,320,433,632(Export/SaveAs);:1063(Import);App.cs:339(Dispose);ToolControl.xaml.cs:725,863,946,1008;CalibGuide TypeSelectWindow:76-144(LoadProcedure);DecoratorBase.cs:203,369,430;SevProcedureConfigControl:64-116(事件回调订阅)
+B执行控制	~15	1003执行(含CheckBeforeRun)	连续运行/静默执行/自执行开关	连续触发命令号	TitleMenueItemData.cs:1493(Run);:1529(ContinuousRunEnable);MainWindowData.cs:504(SilentExecute);ToolControl:761;SevProcedureDecorator:503;IsContinuousSelfExecute×4
+C节点对象图	~120	1019建模块/1020建流程/1004删模块/1026删流程/1018改名/1010上限	全局模块动态创建(11000/14000/14200)+Parent装配、全局变量端口增删、Modules.Clear/Remove镜像同步、EnsureGlobalVariableModule	全局模块命令号	Modules枚举~30处;GetModuleByID~10处;索引器Instance[fullname]~12处;动态创建8处;DeleteSelf 2处;GlobalVariableDialog端口增删
+D参数读写	~25	1016参数/3026-3027二进制/1011-1012订阅	ParamExpression表达式取值(或本地投影缓存)	—	ModuleParamTool MainWindow:62-299,542(ParamExpression内存表达式,协议化最大技术风险);ComprehensiveConfigManager:32;显示参数[Display]读取(显示消费)
+E结果订阅显示	~15	1011-1012订阅/1039状态	方案级PropertyChanged/OnReportModuleData推送	—	ImageListPanelBase:360-372(OnReportModuleData订阅);MainWindowData:485,717(PropertyChanged)
+F全局通讯触发	~45	1010/1039(枚举)	触发绑定/通讯配置/光源/相机配置命令	触发执行命令号	GlobalCommunication/GlobalTriggerConfig/GlobalCameraManager/LightSourceManager/ComTriggerItem 等 12 文件
+G句柄杂项	~20	1054(部分)	BaseHandle查询、加载选项注入(IsIgnoreGlobalModule/IsClearLastExecuteResult)	PF_CreateHandle句柄语义(comm-commands.tsv:3 已登记)	BaseHandle 17处(RealTimeAcqControl/ParamsConfig*/RenderControl/ToolControl 等);Program.cs:225-228(状态注入)
+# 边缘登记：FrontendUI.Wpf 经 VmSolution.Instance 中介（挂起件，随 T7 恢复时处理）；撤销重做经 XmlParser 中介无直调。
+# 三簇集中：Tools 控件簇/GlobalUI 宿主簇/Release 控件簇（C 域最大）。
+# 回归基线：往返测试台 21 命令 OK（comm-commands.tsv:8）。

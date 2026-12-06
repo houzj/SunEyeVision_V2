@@ -1,0 +1,74 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<ParamRoot>
+  <Categorys>
+    <Category Name="Base">
+      <Items>
+        <String Name="ServerRepAddress">
+          <CurValue>tcp://127.0.0.1:5555</CurValue>
+        </String>
+        <String Name="ModuleName">
+          <CurValue>IMVSEllipseFitModu</CurValue>
+        </String>
+        <Bool Name="IsLoalModule">
+          <CurValue>0</CurValue>
+        </Bool>
+        <Integer Name="ModuleViewMode">
+          <CurValue>1</CurValue>
+        </Integer>
+        <String Name="ModuleDisplayName">
+          <CurValue>IMVSEllipseFitModu</CurValue>
+        </String>
+        <String Name="ModuleHelp">
+          <CurValue>Reserve</CurValue>
+        </String>
+        <String Name="IsSaveTabXml">
+          <CurValue>False</CurValue>
+        </String>
+      </Items>
+    </Category>
+    <Category Name="Input">
+      <Items>
+        <Combination Name="InputFittingPoint" Style="POINT">
+          <Filters>
+            <Filter Name="PointX" ValueType="float" IsForce="true"></Filter>
+            <Filter Name="PointY" ValueType="float" IsForce="true"></Filter>
+          </Filters>
+        </Combination>
+      </Items>
+    </Category>
+    <Category Name="Output">
+      <Items>
+        <Filter Name="ModuRunTime" ValueType="float" IsForce="true" IsArray="false"></Filter>
+        <Filter Name="ModuStatus" ValueType="int" IsForce="true"></Filter>
+
+		<Combination Name="OutputEllipse" Style="ELLIPSE">
+          <Filters>
+			<Combination Name="Center Point" Style="POINT">
+              <Filters>
+                <Filter Name="OutputEllipseCenterX" ValueType="float" IsForce="true"></Filter>
+                <Filter Name="OutputEllipseCenterY" ValueType="float" IsForce="true"></Filter>
+              </Filters>
+            </Combination>
+            <Filter Name="OutputEllipseMajorRadius" ValueType="float" IsForce="true"></Filter>
+            <Filter Name="OutputEllipseMinorRadius" ValueType="float" IsForce="true"></Filter>
+            <Filter Name="OutputEllipseAngle" ValueType="float" IsForce="true"></Filter>
+          </Filters>
+        </Combination>
+        
+        <Combination Name="OutputFittingPoint" Style="POINT" IsArray="true">
+          <Filters>
+            <Filter Name="FitPointX" ValueType="float" IsForce="true"></Filter>
+            <Filter Name="FitPointY" ValueType="float" IsForce="true"></Filter>
+          </Filters>
+        </Combination>
+        <Filter Name="FitScore" ValueType="float" IsForce="true"></Filter>
+        <Filter Name="FitStatus" ValueType="int" IsForce="true"></Filter>
+        <Filter Name="FitPointNum" ValueType="int" IsForce="false"></Filter>
+		<Filter Name="FitUsedPoint" ValueType="int" IsForce="false" IsArray="true"></Filter>
+		<Filter Name="FitUsedPointNum" ValueType="int" IsForce="false" IsArray="false"></Filter>
+
+	  </Items>
+    </Category>
+    <Category Name="TransmitInfo"></Category>
+  </Categorys>
+</ParamRoot>

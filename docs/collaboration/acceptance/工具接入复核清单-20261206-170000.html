@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>已接入工具复核清单（T8a，2026-12-06）</title>
+<style>
+body{font-family:"Microsoft YaHei",sans-serif;max-width:1080px;margin:24px auto;padding:0 16px;line-height:1.6;color:#222}
+h1{font-size:1.5em;border-bottom:2px solid #444;padding-bottom:6px}
+table{border-collapse:collapse;width:100%;margin:10px 0;font-size:.92em}
+th,td{border:1px solid #bbb;padding:5px 8px;text-align:left;vertical-align:top}
+th{background:#f0f3f7}
+.ok{color:#2f855a}.warn{color:#b7791f}
+code{background:#f3f4f6;padding:1px 4px;border-radius:3px;font-size:.95em}
+</style>
+</head>
+<body>
+<h1>已接入工具复核清单（T8a，2026-12-06）</h1>
+<p>范围：v2 已接入的 8 个工具。复核项 = Release 构建 / 部署产物完整性（Cs.dll + 声明 XML + Librarys.Config）/ slnx 登记 / 人工实机测试状态。</p>
+
+<table>
+<tr><th>工具</th><th>原厂包</th><th>构建（Release）</th><th>部署</th><th>slnx</th><th>实机测试</th></tr>
+<tr><td>图像源 ImageSource</td><td>Collection/ImageSourceModule</td><td class="ok">0 错误</td><td class="ok">齐备</td><td class="ok">已登记</td><td>已验收（运行基线）</td></tr>
+<tr><td>轮廓匹配 ContourMatch</td><td>Location/IMVSContourMatchModu</td><td class="ok">0 错误</td><td class="ok">齐备</td><td class="ok">已登记</td><td>已验收</td></tr>
+<tr><td>二值化 ImageBinarization</td><td>ImageProcessing</td><td class="ok">0 错误</td><td class="ok">齐备</td><td class="ok">已登记</td><td>已验收</td></tr>
+<tr><td>全局变量 GlobalVariableModule</td><td>Global/GlobalVariableModule</td><td class="ok">0 错误</td><td class="ok">齐备（源包本就无 Librarys.Config，声明 6 XML 含 Cs.xml 文档）</td><td>未登记</td><td class="warn">部分（变量链路已实测）</td></tr>
+<tr><td>直线查找 LineFind</td><td>Location/IMVSLineFindModu</td><td class="ok">0 错误</td><td class="ok">齐备</td><td class="warn">待菜单线登记</td><td class="warn">待人工（默认 ROI 公式版）</td></tr>
+<tr><td>圆查找 CircleFind</td><td>Location/IMVSCircleFindModu</td><td class="ok">0 错误</td><td class="ok">齐备</td><td class="warn">待菜单线登记</td><td class="warn">待人工（用户已试，效果"还可以"，4 条未确认项挂起）</td></tr>
+<tr><td>像素统计 PixelCountVA</td><td>Measurement/IMVSPixelCountModuVA</td><td class="ok">0 错误</td><td class="ok">齐备</td><td class="warn">待菜单线登记</td><td class="warn">待人工</td></tr>
+<tr><td>中线查找 MedianLineFind</td><td>Location/IMVSMedianLineFindModu</td><td class="ok">0 错误（补 restore 后）</td><td class="ok">齐备（本轮补部署声明）</td><td class="warn">待菜单线登记</td><td class="warn">待人工（未测）</td></tr>
+</table>
+
+<h2>结论</h2>
+<ul>
+<li>8 个工具构建全部 0 错误；两处 `--no-restore` 报 NETSDK1004 均为 obj 缺 restore，非代码错误（GlobalVariableModule、MedianLineFind 补 restore 后 0 错误）。</li>
+<li>部署产物除 MedianLineFind（本轮补齐）外均已齐备；GlobalVariableModule 无 Librarys.Config 为源包原状，非缺陷。</li>
+<li>slnx 登记缺口 4 件（LineFind/CircleFind/PixelCountVA/MedianLineFind）——按分工属菜单/工具栏线，已在任务表登记待办；不影响运行时目录扫描发现。</li>
+<li>**优先级调整（用户 2026-12-06）**：主线改为原厂框架服务迁移（T6）；工具只作验收测试载体，T8b/c/d 在当前工具测试完成后再分配。</li>
+</ul>
+</body>
+</html>

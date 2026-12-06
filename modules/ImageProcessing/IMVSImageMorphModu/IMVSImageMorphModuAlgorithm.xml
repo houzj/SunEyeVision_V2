@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<AlgorithmParamList>
+	<ParamItem>
+		<Name>KernelWidth</Name>
+		<DefaultValue>3</DefaultValue>
+	</ParamItem>
+	<ParamItem>
+		<Name>MorphType</Name>
+		<DefaultValue>1</DefaultValue>
+	</ParamItem>
+	<ParamItem>
+		<Name>MorphIterNum</Name>
+		<DefaultValue>1</DefaultValue>
+	</ParamItem>
+	<ParamItem>
+		<Name>KernelHeight</Name>
+		<DefaultValue>3</DefaultValue>
+	</ParamItem>
+	<ParamItem>
+		<Name>MorphShape</Name>
+		<DefaultValue>0</DefaultValue>
+	</ParamItem>
+	</AlgorithmParamList>

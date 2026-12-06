@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<AlgorithmParamList>
+	<ParamItem>
+		<Name>Scale</Name>
+		<DefaultValue>1</DefaultValue>
+	</ParamItem>
+	<ParamItem>
+		<Name>Aspect</Name>
+		<DefaultValue>1</DefaultValue>
+	</ParamItem>
+	<!-- <ParamItem>
+		<Name>LockOutputImageSize</Name>
+		<DefaultValue>False</DefaultValue>
+	</ParamItem>
+	<ParamItem>
+		<Name>WidthValue</Name>
+		<DefaultValue>100</DefaultValue>
+	</ParamItem>
+	<ParamItem>
+		<Name>HeightValue</Name>
+		<DefaultValue>100</DefaultValue>
+	</ParamItem> -->
+	</AlgorithmParamList>

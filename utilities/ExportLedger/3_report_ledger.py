@@ -50,12 +50,15 @@ _srv_ok = sum(1 for i in items if i[6] == '等价')
 _srv_mid = sum(1 for i in items if i[6] == '部分')
 _srv_gap = sum(1 for i in items if i[6] == '缺')
 _srv_todo = sum(1 for i in items if i[6] == '待核')
+_srv_na = sum(1 for i in items if i[6] == '不适用')
+_srv_hold = sum(1 for i in items if i[6] == '已挂起')
 TOTAL_ALL = _srv_total + len(sdk)
 OK_ALL = _srv_ok + sdk_cnt['实现'] + sdk_cnt['等价']
-MID_ALL = _srv_mid + sdk_cnt['语义等价（空操作）'] + sdk_cnt['不适用']
+# 中间态：两层都要算，否则卡片合计与总数差出 83 项（服务端 78 不适用 + 5 挂起）
+MID_ALL = _srv_mid + _srv_na + sdk_cnt['语义等价（空操作）'] + sdk_cnt['不适用']
 GAP_ALL = _srv_gap + sdk_cnt['缺']
 TODO_ALL = _srv_todo + sdk_cnt['待核']
-SDK_HOLD = sdk_cnt['已挂起'] + sdk_cnt['不实现（形态外）']
+SDK_HOLD = _srv_hold + sdk_cnt['已挂起'] + sdk_cnt['不实现（形态外）']
 SRV_TOTAL = _srv_total
 SDK_TOTAL = len(sdk)
 SDK_IN_REPO = sdk_in_repo
@@ -91,6 +94,64 @@ fams = collections.defaultdict(list)
 for it in items:
     fams[it[5]].append(it)
 fam_order = sorted(fams, key=lambda f: -len(fams[f]))
+
+# ---------------------------------------------------------------- 批次进展（人工维护，每次批次状态变化改这里）
+# 口径：批次来自任务板 B0–B8（框架层严格迁移）/ C1–C9（服务端模式与会话）。
+# 状态只用三种：「已完成」「部分完成」「进行中」「未开始」，与任务板一致；
+# 说明列写证据（提交号或文档），不写「大致完成」这类话。
+BATCHES = [
+    ('B0', '覆盖守卫与基线', '242 服务端导出 + 312 SDK 导出的台账、守卫脚本、基线样本',
+     '已完成', '36；4_check_coverage.py 245 入口 缺 0 / 待核 0'),
+    ('B1', '参数与值真源（27 项）', '模块参数/界面参数/二进制参数读写的唯一真源',
+     '已完成', '37'),
+    ('B2', '内存与缓冲（12 项）', '句柄、结果缓冲、图像缓冲槽位生命周期',
+     '已完成', '38'),
+    ('B3', '方案容器（01112/01108）', '整方案读写按原厂包格式（ZIP + VmServer.xml + MoudleFrame）',
+     '已完成', '39；19 个样本原样保存逐字节相同'),
+    ('B4', '服务端内部导入导出（15 项）', 'VM_M_* 导入导出入口',
+     '已完成', '40'),
+    ('B5', '对象模型：后继/组/槽数/深拷贝', '后继列表、组、槽数、深拷贝已闭口，余循环容器',
+     '部分完成', '41；循环容器按用户决定暂停'),
+    ('B6', '回调与平台配置（27 项）', '输出信息回调、运行策略、平台配置',
+     '已完成', '42'),
+    ('B7', 'SDK 契约收口（23 项）', 'SDK 入口与结构体契约对齐',
+     '已完成', '43'),
+    ('B8', '框架层减薄与终态验收', '结果真源、绑定持久化、包读写、帧尾格式、组子模块成员关系',
+     '部分完成', '44；①–⑦ 已落，⑧ 组子模块 XML 表示缺原厂含组样本，现为 Info 提示'),
+    ('C1', '服务端模式与报文契约取证', '模式 1/2、报文宏号、命令表',
+     '已完成', '45；C2 为 CreateHandle 分支（46）'),
+    ('C3', '服务端宿主进程承载引擎与会话', '服务端进程内承载引擎对象图',
+     '已完成', '47'),
+    ('C4', '跨进程传输层', 'SMQComm / scommunication 的 C# 化',
+     '已完成', '48'),
+    ('C5', '客户端远程后端、句柄路由与模块代理', '远程后端与代理；含 C5a 66 个命令体、C5b 命令码表',
+     '已完成', '49；52；53'),
+    ('C6', '模式 1 自起服务端与生命周期', '单机自起服务端的启停',
+     '已完成', '50'),
+    ('C7', '服务端到客户端的回调与结果推送', '回调与结果回传',
+     '已完成', '51'),
+    ('C8', '资源占用生产方', 'PlugMonitorResource',
+     '已完成', '54'),
+    ('C9', '模式 2 对象同步命令', '11 条命令已接线（1004/1005/1006/1010/1011/1012/1018/1019/1027/1034/1038）',
+     '进行中', '55；代码已接完，两进程真实往返未跑，RemoteBusinessOperationsEnabled 保持 false'),
+]
+BATCH_DONE = sum(1 for b in BATCHES if b[3] == '已完成')
+BATCH_PART = sum(1 for b in BATCHES if b[3] in ('部分完成', '进行中'))
+BATCH_TODO = len(BATCHES) - BATCH_DONE - BATCH_PART
+
+# 2026-12-06 本轮落地（按提交号，未提交的标「工作区」）
+SESSION_CHANGES = [
+    ('29873231d', '动态参数登记按原厂 DynamicParamInfo 落盘与恢复',
+     'VmServer.xml Root/DynamicParamInfo；原厂样本往返该段原结构写回'),
+    ('b52319c18', '流程通信模块 ProcedureComm 由托管类承载',
+     'SevProcedureCommModule 按 REA 反编译协议应答 AllItemsId / ItemMode / Interval 等读键'),
+    ('691376f32', '修 TryFillModuleListByType 契约错配',
+     '按 IMVS_MODULE_BASIC_INFO_LIST 388 字节/项填，消除 coreclr 0xc0000005'),
+    ('7b75bda07', '修 IMVS_GetAllDynamicParam 结构体误填',
+     '改按 IMVS_MODULE_PARAM_LIST，消除 ArgumentNullException'),
+    ('工作区', '工具箱「逻辑工具」分类与拖入建模块',
+     'modules/Logic/ToolGroup.xml + 分类图标按原厂补齐；ToolBoxItemData.AddNewItem 在包内无 {Info}Cs.dll 时改走 Core 建模块链，消除空引用'),
+]
 
 now = datetime.datetime.now()
 ts = now.strftime('%Y%m%d-%H%M%S')
@@ -153,6 +214,51 @@ code{{background:#f3f4f6;padding:1px 4px;border-radius:3px;font-size:11.5px}}
 ''')
 
 # 家族汇总
+parts.append('<h2>〇、批次进展（平台层到底做到哪了）</h2>')
+parts.append('<div class="cards">'
+             f'<div class="card"><div class="num ok">{BATCH_DONE}</div><div class="lab">批次已完成</div></div>'
+             f'<div class="card"><div class="num warn">{BATCH_PART}</div><div class="lab">部分完成 / 进行中</div></div>'
+             f'<div class="card"><div class="num neutral">{BATCH_TODO}</div><div class="lab">未开始</div></div>'
+             '</div>')
+parts.append('<table><tr><th>批</th><th>名称</th><th>范围</th><th>状态</th><th>证据 / 阻塞</th></tr>')
+for b in BATCHES:
+    cls = 'ok' if b[3] == '已完成' else ('warn' if b[3] in ('部分完成', '进行中') else 'neutral')
+    parts.append(f'<tr><td>{esc(b[0])}</td><td>{esc(b[1])}</td><td>{esc(b[2])}</td>'
+                 f'<td class="{cls}">{esc(b[3])}</td><td>{esc(b[4])}</td></tr>')
+parts.append('</table>')
+
+parts.append('<h3>本轮落地（2026-12-06）</h3>')
+parts.append('<table><tr><th>提交</th><th>做了什么</th><th>落点 / 影响</th></tr>')
+for c in SESSION_CHANGES:
+    parts.append(f'<tr><td><code>{esc(c[0])}</code></td><td>{esc(c[1])}</td><td>{esc(c[2])}</td></tr>')
+parts.append('</table>')
+
+parts.append('<h3>平台层「代码能闭、现在闭不了」清单</h3>')
+parts.append('<table><tr><th>项</th><th>性质</th><th>为什么闭不了 / 下一步</th></tr>'
+             '<tr><td>流程通信项落盘（重开方案通信行消失）</td><td>代码</td>'
+             '<td>原厂落盘形态已取证（<code>Samples\\C#\\ApplicationDemo\\OCRDemoCs\\OCRDemoEnglish.sol</code>：'
+             '<code>VmServer.xml</code> 的 <code>ContainerRelateModules</code> + <code>MoudleFrame</code> 的'
+             ' <code>26000-ProcedureComm.mdata</code>）；按该形态实施中</td></tr>'
+             '<tr><td>子集导出/导入仍写旧 <code>solution.json</code> 容器</td><td>代码，受证据限制</td>'
+             '<td>SDK 载荷内部形态未取证，属公开字节契约，不擅自改</td></tr>'
+             '<tr><td>组子模块 XML 成员关系</td><td>证据</td>'
+             '<td>需原厂「含组且子模块存活的 .sol」样本；现保存时按模块 id 报 Info 提示</td></tr>'
+             '<tr><td>GlobalVarBinding / ModuleParamBinding 载荷字段布局</td><td>证据</td>'
+             '<td>已知每条 404 字节 = 名字 128 + 4 + 4 + 268，内部字段未取证</td></tr>'
+             '<tr><td>procedure-{id}-data 的 4 字节含义</td><td>证据</td><td>未检出消费者，仍原样搬运</td></tr>'
+             '<tr><td>模式 2 十一条命令的两进程往返</td><td>验证</td><td>代码已接完，等双实例窗口；开关保持 false</td></tr>'
+             '<tr><td>循环容器</td><td>暂停</td><td>按用户决定暂停循环语义修改</td></tr>'
+             '</table>')
+
+parts.append('<h3>口径说明：哪些「待核」不算平台层缺口</h3>')
+parts.append('<div class="box"><p>服务端台账里 %d 项「待核」全部是<b>工具层原生契约</b>'
+             '（<code>VM_M_*</code> 被工具模块 DLL 导入：执行一条流程 / 模块运行信息 / 创建原因 / '
+             '所属流程运行策略等），随各工具迁移时按该工具实际用法销账，<b>不计入平台层缺口</b>。</p>'
+             '<p>平台层（<code>iMVS-6000PlatformSDK</code> 312 项）当前：<span class="ok">实现 %d / 等价 %d / 缺 0 / 待核 0</span>，'
+             '挂起 %d（加密狗 5 + 跨机·Linux 3）与不实现 %d（形态外）均已在台账登记理由。'
+             '</p></div>' % (cnt['待核'], sdk_cnt['实现'], sdk_cnt['等价'], sdk_cnt['已挂起'],
+                             sdk_cnt['不实现（形态外）']))
+
 parts.append('<h2>一、服务端导出按家族汇总（242 项）</h2>')
 parts.append('<table><tr><th>家族</th><th>合计</th><th>等价</th><th>部分</th><th>缺</th><th>待核</th><th>我方落点</th></tr>')
 for f in fam_order:
@@ -243,15 +349,23 @@ for f in sdk_order:
                      % (esc(n), esc(a), status_class(st), st, esc(nt), esc(p), mark))
     parts.append('</table>')
 
-parts.append('''<h2>八、实施顺序（按依赖，不按数量）</h2>
-<table><tr><th>批</th><th>范围</th><th>为什么这个顺序</th><th>验收口径</th></tr>
-<tr><td>1</td><td>全局变量值读写（20）</td><td>它是参数绑定、脚本共享变量、结果上报的共同底座；当前界面报「参数错误」的根因就在这里</td><td>GlobalValueList / VarCount 由服务端侧生成；对话框能列出变量并增删；保存重开变量还在</td></tr>
-<tr><td>2</td><td>内存池与共享内存（12）</td><td>句柄与内存生命周期，错误会表现为随机崩溃或句柄耗尽，必须先补</td><td>分配/释放成对；方案关闭后无残留</td></tr>
-<tr><td>3</td><td>导出 / 导入 + 方案生命周期缺项（16）</td><td>取消/批量/共享内存形态与方案往返一致性</td><td>导出→导入→参数与连线一致；取消后状态回到空闲</td></tr>
-<tr><td>4</td><td>流程 / 组 / 循环（14）</td><td>循环节点类型缺失，属功能缺口</td><td>建循环→执行→删除；批量建组</td></tr>
-<tr><td>5</td><td>回调、结果缺项、后继模块（12）</td><td>事件与执行顺序，影响联动与自动化</td><td>事件能收到；后继列表可读写</td></tr>
-<tr><td>6</td><td>SDK 缺 13 项：加载/保存进度 4、流程关联 3、多流程导入导出 2、按对象结果回调 1、全局编码 1、服务端路径与句柄 2</td><td>进度与关联查询影响外部集成；其余为单进程形态边界</td><td>进度可查（0–100）；关联信息可读写；多流程导入导出往返一致</td></tr>
-<tr><td>7</td><td>服务端 45 项 + SDK 10 项「待核」</td><td>先确认是否有等价语义，再决定补或登记不实现</td><td>每项给出「已等价（落点）」或「不实现（理由）」</td></tr>
+parts.append('''<h2>八、剩余工作与顺序（按依赖，不按数量）</h2>
+<table><tr><th>顺序</th><th>剩余项</th><th>性质</th><th>为什么排在这里</th><th>验收口径</th></tr>
+<tr><td>1</td><td>流程通信项落盘（重开方案通信行还原）</td><td>代码</td>
+<td>原厂落盘形态已取证（OCRDemoEnglish.sol 的 <code>ContainerRelateModules</code> 与 <code>26000-ProcedureComm.mdata</code>），是当前唯一无外部依赖的代码缺口</td>
+<td>配置通信项→保存→重开，行与字段都在</td></tr>
+<tr><td>2</td><td>子集导出/导入容器</td><td>代码，受证据限制</td>
+<td>受 SDK 字节载荷契约限制，先做容器替换不动载荷</td>
+<td>导出→导入往返参数与连线一致</td></tr>
+<tr><td>3</td><td>模式 2 十一条命令两进程往返</td><td>验证</td>
+<td>代码已接完，只差双实例窗口；开关验证前保持 false</td>
+<td>建节点→画布出现→连接/改名/使能→执行有结果→删除后消失</td></tr>
+<tr><td>4</td><td>组子模块 XML 成员关系、绑定载荷布局、procedure-data 4 字节</td><td>证据</td>
+<td>缺原厂样本/字段布局，不按猜测补格式</td>
+<td>取得样本后按原件写回并逐字节比对</td></tr>
+<tr><td>5</td><td>循环容器</td><td>暂停</td>
+<td>按用户决定暂停循环语义修改</td>
+<td>用户恢复后再排期</td></tr>
 </table>
 <p class="neutral">说明：本台账只判定「原厂导出 ↔ 本方能力」，不判定界面表现。界面问题按各自链路单独跟踪。
 镜像源 <code>ImageSourceModule.dll</code>（1049 函数）属工具算法层，按 HALCON 对标迁移，不在本台账；
@@ -259,7 +373,7 @@ parts.append('''<h2>八、实施顺序（按依赖，不按数量）</h2>
 </body></html>''')
 
 
-outdir = 'docs/05-框架架构/2026/12/05'
+outdir = os.path.join('docs/05-框架架构', now.strftime('%Y'), now.strftime('%m'), now.strftime('%d'))
 os.makedirs(outdir, exist_ok=True)
 path = os.path.join(outdir, '服务端与SDK导出能力台账-%d项-%s.html' % (TOTAL_ALL, ts))
 io.open(path, 'w', encoding='utf-8').write('\n'.join(parts))

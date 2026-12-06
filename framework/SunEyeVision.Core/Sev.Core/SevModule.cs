@@ -3891,31 +3891,6 @@ public class SevModule : SevFrameTreeBase, ISevModule, ISevFrameBase, IParent, I
 		throw new NotSupportedException($"模块 {StrModuleName ?? GetType().Name} 未实现执行入口");
 	}
 
-	/// <summary>模块执行历史（按执行先后）。上限与原厂记录表一致（500 条）。</summary>
-	private readonly System.Collections.Generic.List<SevExecutionRecord> executionHistory = new System.Collections.Generic.List<SevExecutionRecord>();
-
-	/// <summary>执行历史快照（供历史结果表读取）。</summary>
-	public IReadOnlyList<SevExecutionRecord> ExecutionHistory => executionHistory;
-
-	/// <summary>
-	/// 本次执行的结果摘要，用于「历史结果」表的「模块数据」列。
-	/// 原厂该列由服务端回传的结果结构拼出，本产品由模块自己给出；默认返回空串。
-	/// </summary>
-	protected virtual string BuildResultSummary()
-	{
-		return string.Empty;
-	}
-
-	/// <summary>执行结束后由执行器调用：按当前执行次数记录一条历史。</summary>
-	internal void RecordExecution()
-	{
-		executionHistory.Add(new SevExecutionRecord(ExecuteCount, DateTime.Now, BuildResultSummary()));
-		if (executionHistory.Count > 500)
-		{
-			executionHistory.RemoveAt(0);
-		}
-	}
-
 	/// <summary>
 	/// 由框架填写的输出端口（模块状态、模块耗时等每个模块都有的框架级输出）。
 	/// 端口不存在时忽略：不同工具声明的端口集合不同，框架级输出属于「有则填」。

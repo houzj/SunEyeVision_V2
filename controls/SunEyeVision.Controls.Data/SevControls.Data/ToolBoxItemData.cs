@@ -299,6 +299,18 @@ public class ToolBoxItemData : ItemData, IToolBoxData
 				ActivatorWrap.LoadAssembly($"{DirPath}\\{Info}Control.dll");
 			}
 		}
+		// 原厂由包内 {Info}Cs.dll 提供 ISEvModule 实现类（原件 AddNewItem 的最后两行）。
+		// 本产品的工具包只部署声明 XML，模块类统一在框架层：由容器提供的建模块入口创建
+		// （ISevModuleSet.AddModuleByName，走 IMVS_SyncAddOneModule 分配 ID 并挂到父容器）。
+		// 此前在控件层反射 Core 类型，包内没有 {Info}Cs.dll 时直接空引用，工具箱拖入对所有工具都失败。
+		if (assembly == null)
+		{
+			if (param is ISevModuleSet moduleSet)
+			{
+				return moduleSet.AddModuleByName(Info);
+			}
+			throw new InvalidOperationException($"工具「{Info}」的父容器不支持建模块：{param?.GetType().FullName ?? "null"}");
+		}
 		Type type = assembly.GetTypes().FirstOrDefault((Type p) => typeof(ISevModule).IsAssignableFrom(p));
 		return ActivatorWrap.CreateInstance(type, new object[1] { param });
 	}

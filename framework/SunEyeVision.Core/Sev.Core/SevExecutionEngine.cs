@@ -277,7 +277,6 @@ internal static class SevExecutionEngine
 				watch.Stop();
 				ReportModuleState(module, true, watch.Elapsed.TotalMilliseconds, isGroup: false, context.ExecuteCount, isSelfExecute: false, context.ProcessId);
 			}
-			module.RecordExecution();
 		}
 		catch (Exception ex)
 		{
@@ -700,7 +699,6 @@ internal static class SevExecutionEngine
 			watch.Stop();
 			// bIsSelfExecute = 1：UI 只有拿到这个标记才做渲染缓存交换（原厂语义）。
 			ReportModuleState(module, true, watch.Elapsed.TotalMilliseconds, isGroup: false, executeCount, isSelfExecute: true, module.Root?.ID ?? 0u);
-			module.RecordExecution();
 			return true;
 		}
 		catch (Exception ex)

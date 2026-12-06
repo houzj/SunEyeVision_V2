@@ -20,7 +20,7 @@ code{background:#f3f4f6;padding:1px 4px;border-radius:3px;font-size:12px}
 .legend{font-size:12px;color:#4b5563;margin:6px 0 0}
 </style></head><body>
 <h1>平台能力迁移对照总表</h1>
-<p>生成时间：2026-12-05 23:12:55　口径：与 VisionMaster 4.4.0 原厂实现逐项对照；原厂证据标注到「伪代码文件:行号」或「托管反编译文件:行号」。</p>
+<p>生成时间：2026-12-05 23:12:55　最近更新：2026-12-06（新增第六章续，平台入口覆盖 245 项 缺 0 / 待核 0）　口径：与 VisionMaster 4.4.0 原厂实现逐项对照；原厂证据标注到「伪代码文件:行号」或「托管反编译文件:行号」。</p>
 <h2>缺口看板（先看这里）</h2>
 <div class="cards">
 <div class="card total"><div class="num">227</div><div class="lab">SDK 入口总数（重载合并）</div></div>
@@ -459,6 +459,17 @@ code{background:#f3f4f6;padding:1px 4px;border-radius:3px;font-size:12px}
 <tr><td>脚本编译后端</td><td>原厂用 CodeDom（<code>CSharpCodeProvider.CompileAssemblyFromSource</code>）</td>
 <td>.NET 10 实测抛 <code>PlatformNotSupportedException</code>，改用 Roslyn（<code>Microsoft.CodeAnalysis.CSharp</code> 4.12）编译；输入（源码 + 引用清单）与输出（程序集 + 错误列表）契约不变，编译诊断按原行号/列号回填</td>
 <td>探针实测：模板脚本编译成功并产出 <code>GlobalUserScript.dll</code>（2560 字节）</td></tr>
+</table>
+
+<h2>六（续）、本轮已补齐（2026-12-06）</h2>
+<table><tr><th>能力</th><th>此前</th><th>现在</th><th>依据 / 影响</th></tr>
+<tr><td>动态参数登记落盘 / 恢复</td><td>登记只在内存，保存后丢失</td><td>按原厂 <code>VmServer.xml</code> 的 <code>Root/DynamicParamInfo</code> 写入与还原（<code>&lt;Object Index="21000"&gt;&lt;DynamicParam ParamName="%输出掩膜%"&gt;&lt;Module Index="8" ParamName="OutputMaskImage"/&gt;</code>）</td><td><code>29873231d</code>；原厂样本往返该段按原结构写回</td></tr>
+<tr><td>流程通信模块 <code>ProcedureComm</code></td><td>无参数表，参数页读到「参数不存在」抛错</td><td>托管类 <code>SevProcedureCommModule</code> 按原厂原生协议应答 <code>AllItemsId</code> / <code>ItemMode</code> / <code>Interval</code> / <code>TargetDevice</code> / <code>IODeviceID</code> / <code>AddressIndex</code> / <code>ControllerOK·NG·Timeout</code> 与 <code>AddItem/DeleteItem/SelectItem/DeleteAllItems</code> 命令</td><td><code>b52319c18</code>；REA 反编译 <code>ProcedureComm.dll</code> FUN_1800144b0 / FUN_180014e10</td></tr>
+<tr><td><code>IMVS_GetModuleListByType</code> 契约错配</td><td>按 612 字节/项写入 388 字节/项缓冲，堆破坏致 <code>coreclr 0xc0000005</code></td><td>按 <code>IMVS_MODULE_BASIC_INFO_LIST</code> 388 字节/项填写</td><td><code>691376f32</code>；通信页「发送对象」下拉不再崩</td></tr>
+<tr><td><code>IMVS_GetAllDynamicParam</code></td><td>误填 <code>IMVS_DYNAMIC_PARAM_RELATION_LIST</code>，名字被解成乱码后抛 <code>ArgumentNullException</code></td><td>改按 <code>IMVS_MODULE_PARAM_LIST</code></td><td><code>7b75bda07</code></td></tr>
+<tr><td>模式 2 对象同步十一条命令</td><td>只接通建模块/删模块等少数命令</td><td>1004/1005/1006/1010/1011/1012/1018/1019/1027/1034/1038 全部接线，报文口径落到机器码实参</td><td><code>cd1e2d971</code>；两进程真实往返未跑，<code>RemoteBusinessOperationsEnabled</code> 保持 false</td></tr>
+<tr><td>工具箱「逻辑工具」分类与拖入建模块</td><td>分类目录缺 <code>ToolGroup.xml</code> 与分类图标，整类不显示；拖入时按 <code>{Info}Cs.dll</code> 取类型，包内无该程序集即空引用（所有工具都受影响）</td><td>按原厂补 <code>modules/Logic/ToolGroup.xml</code>（<code>LogicTools / 13</code>）与两张分类图标；<code>AddNewItem</code> 在包内无 Cs 程序集时改走 Core 建模块链（组用 <code>IMVSGroup</code>，其余用 <code>SevModule(父容器, 模块名)</code>）</td><td>工作区；实机拖入生成 <code>流程1.组合模块1</code> 与组内 图像源/轮廓匹配，无空引用</td></tr>
+<tr><td>平台入口覆盖台账</td><td>—</td><td><code>4_check_coverage.py</code>：245 入口 / 缺 0 / 待核 0 / 部分 0 / 实现 223 / 等价 56，PASS</td><td>脚本实测（2026-12-06）</td></tr>
 </table>
 
 <h2>七、方法与边界</h2>

@@ -28,9 +28,6 @@ public class ImageSourceModule : SevModule, IImageSourceNode
 	/// <summary>勾选执行（画面列表里打勾）的图片，顺序即勾选顺序。</summary>
 	private readonly System.Collections.Generic.List<string> selectedImages = new System.Collections.Generic.List<string>();
 
-	/// <summary>最近一次执行的结果摘要（历史结果表的「模块数据」列）。</summary>
-	private string lastResultSummary = string.Empty;
-
 	/// <summary>
 	/// 当前图片在列表中的下标；-1 表示未定位。
 	/// 原厂以列表下标为当前图真源：<c>CurrentImagePath</c> 的取值按 <c>list[index]</c> 返回
@@ -364,13 +361,5 @@ public class ImageSourceModule : SevModule, IImageSourceNode
 		PublishOutputValue(Outputs["LostPacketCount"], new object[] { 0 });
 		PublishOutputValue(Outputs["GetCameraFailCount"], new object[] { 0 });
 		PublishOutputValue(Outputs["SNCode"], new object[] { 0 });
-
-		lastResultSummary = $"{image.Width}x{image.Height} {Path.GetFileName(path)}";
-	}
-
-	/// <inheritdoc/>
-	protected override string BuildResultSummary()
-	{
-		return lastResultSummary;
 	}
 }

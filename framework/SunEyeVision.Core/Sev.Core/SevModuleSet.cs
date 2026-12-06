@@ -1588,6 +1588,24 @@ public abstract class SevModuleSet : SevModule, ISevModuleSet, ISevFrameBase, IP
 	}
 
 	/// <summary>
+	/// 按模块名在本容器下创建模块（清理台账 #3：原先由控件层反射 Core 类型完成）。
+	/// 与加载时 <see cref="CreatModuleByInfo(ImvsSdkDefine.IMVS_MODULE_INFO)"/> 同一口径：
+	/// 组由 <see cref="IMVSGroup"/> 承载，其余由通用 <see cref="SevModule"/> 承载；
+	/// 构造函数接收父容器，经 <c>CreateToModuleSet</c> → <c>IMVS_SyncAddOneModule</c> 由平台分配 ID。
+	/// </summary>
+	ISevModule ISevModuleSet.AddModuleByName(string moduleName)
+	{
+		if (string.IsNullOrEmpty(moduleName))
+		{
+			throw new ArgumentException("模块名不能为空", nameof(moduleName));
+		}
+		SevModule created = string.Equals(moduleName, "IMVSGroup", StringComparison.Ordinal)
+			? new IMVSGroup(this)
+			: new SevModule(this, moduleName);
+		return created;
+	}
+
+	/// <summary>
 	/// 获取局部变量模块
 	/// </summary>
 	/// <returns></returns>

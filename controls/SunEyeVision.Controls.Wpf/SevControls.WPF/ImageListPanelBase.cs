@@ -36,6 +36,13 @@ public class ImageListPanelBase : UserControl, INotifyPropertyChanged
 {
 	private const double ImageItemWidth = 76.0;
 
+	/// <summary>
+	/// 模块的 <c>CurImagePath</c> 输出端口。两进程下工作状态 0 早于结果推送，
+	/// 那一刻 <see cref="DoRefreshLocalImage"/> 读到的还是上一轮路径，图片名与缩略图选中项会落后一轮；
+	/// 订阅端口值变化，在本轮路径真正到达后再按同一份值刷新一次。
+	/// </summary>
+	private SevIO curImagePathIO;
+
 	private int curScrollOffset = 0;
 
 	private double curActualWidth = 0.0;
@@ -1367,6 +1374,39 @@ public class ImageListPanelBase : UserControl, INotifyPropertyChanged
 		}
 	}
 
+	/// <summary>
+	/// <c>CurImagePath</c> 端口值更新：把参数值（图片名来源）与缩略图选中项一起刷到本轮真实路径。
+	/// 只走这条轻量路径，不做整表刷新——整表刷新会重建 ImageViewList 并清空大图数据源。
+	/// </summary>
+	private void OnCurImagePathValueChanged(object sender, EventArgs e)
+	{
+		if (Dispatcher == null || Dispatcher.HasShutdownStarted)
+		{
+			return;
+		}
+		Dispatcher.BeginInvoke(new Action(delegate
+		{
+			try
+			{
+				if (GetRoot()?.FindBaseNodeByName("CurrentImagePath") is ButtonSelecter_ImageList selector)
+				{
+					object obj = ((GetSevModule() as SevModule)?["CurImagePath.Value"] as Array)?.GetValue(0);
+					if (obj is ImvsSdkDefine.IMVS_MODULE_STRING_VALUE_EX stringValue
+						&& !string.IsNullOrEmpty(stringValue.strValue)
+						&& selector.CurValueA != stringValue.strValue)
+					{
+						selector.CurValueA = stringValue.strValue;
+					}
+				}
+				GetModuleSel();
+			}
+			catch (Exception ex)
+			{
+				LogHelper.Error("图像刷新错误OnCurImagePathValueChanged():" + ex.Message);
+			}
+		}));
+	}
+
 	public void OnPreduceResultCallBackArrived(object sender, EventArgs e)
 	{
 		if (!(e is ValueEventArgs { Value: var value }) || !(value is ImvsSdkDefine.IMVS_MODULE_WORK_STAUS { nWorkStatus: 0u, nExecuteCount: >0u }))
@@ -1526,6 +1566,11 @@ public class ImageListPanelBase : UserControl, INotifyPropertyChanged
 				WeakEventManager<ISevProcedure, EventArgs>.RemoveHandler(sevModule.Root as ISevProcedure, "OnWorkEndStatusCallBack", OnPreduceResultCallBackArrived);
 			}
 			WeakEventManager<IImageSourceNode, EventArgs>.RemoveHandler(sevModule2 as IImageSourceNode, "ModelChanged", InterfaceUpdateImageList);
+			if (curImagePathIO != null)
+			{
+				WeakEventManager<ISevIO, EventArgs>.RemoveHandler(curImagePathIO, "ValueChanged", OnCurImagePathValueChanged);
+				curImagePathIO = null;
+			}
 			ChangeShadowDataSource(null);
 			if (IsSubscribeFolderMode is NameValueItem nameValueItem)
 			{
@@ -1545,6 +1590,14 @@ public class ImageListPanelBase : UserControl, INotifyPropertyChanged
 				WeakEventManager<ISevProcedure, EventArgs>.AddHandler(sevModule2.Root as ISevProcedure, "OnWorkEndStatusCallBack", OnPreduceResultCallBackArrived);
 			}
 			WeakEventManager<IImageSourceNode, EventArgs>.AddHandler(sevModule2 as IImageSourceNode, "ModelChanged", InterfaceUpdateImageList);
+			if (sevModule2 is SevModule sevSourceModule)
+			{
+				curImagePathIO = sevSourceModule.Outputs.GetIO("CurImagePath");
+				if (curImagePathIO != null)
+				{
+					WeakEventManager<ISevIO, EventArgs>.AddHandler(curImagePathIO, "ValueChanged", OnCurImagePathValueChanged);
+				}
+			}
 			ISevModuleSet sevModuleSet = sevModule2.Root;
 			if (sevModuleSet != null)
 			{

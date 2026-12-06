@@ -1,0 +1,59 @@
+﻿编号	我方工程	原厂对应	我方(cs/行)	原厂(cs/行)	判定	备注
+1	SunEyeVision.Controls	Managed/VM.Controls.Full + legacy Controls	289/29012	289/29036	一致	差异为机械改名与本方诊断；8 个 Sev*Decorator 为本方画布架构件（另行登记）
+2	SunEyeVision.Controls.Wpf	legacy WpfControls	213/47275	215/47462	一致	-2=AssemblyInfo→ThemeInfo + VMDataVisibleConverter 改名未映射；无功能缺失
+3	SunEyeVision.Controls.Wpf.Release	legacy WpfControls.Release	15/2622	53/7401	挂起缺口	缺 VMControls.WPF.Release.Front 族 38 文件；已核对 CommandButton 与 FrontendUI.WPF.Controls 孪生一致——随 T7a（前端设计器挂起）恢复，非独立缺口
+4	SunEyeVision.XmlParser	Managed/Apps.XmlParser.Project	374/52488	366/49902	一致	我方多 8 文件/2586 行 = 本方扩展（工具参数页控件 PixelModuRangeConfigList 等，T8 批次登记）
+5	SunEyeVision.XmlUi	Managed/Apps.XmlUI	130/11555	130/11744	一致	T4 审计：119 件改名/伪影 + 2 件 .NET10 适配 + 2 件导出算法功能缺口（ExportAlgorithmUtil/Window，-196 行）
+6	SunEyeVision.Framework.Container	Managed/VM.Framework.Container.Project	258/17527	259/17548	一致	-1=AssemblyInfo；行差 21 为改名
+7	SunEyeVision.BaseLog	Managed/Apps.BaseLog.Project	235/21469	236/21486	一致	-1=AssemblyInfo
+8	SunEyeVision.Data	Managed/Apps.Data.Full	125/9162	126/9031	一致	-1=AssemblyInfo；行差 +131 为本方诊断
+9	SunEyeVision.PlatformSDKCS	Managed/VM.PlatformSDKCS.Project（+MVDSDK 变体）	181/51654	158/32959	一致(主变体)	MVDSDK.VM.PlatformSDKCS.Project(152/17200) 为 MVDSDK 变体，我方合并承载；ROI/参数链已 T4 行号级审计
+10	SunEyeVision.Util	Managed/VM.Util.Project	114/12735	115/12761	一致	-1=AssemblyInfo
+11	SunEyeVision.Utility	Managed/VM.Utility.Project	82/7092	81/7056	一致	+1=本方扩展
+12	SunEyeVision.Core	Managed/VM.Core.Project + VM.Core	126/35470	126/25275	一致+本方扩展	文件数一致；行差 +8305 = 本方架构件（SevEngineWorld/SevExecutionEngine/SevPlatformHost 后端等，T4 审计已列 13 件）；创建链反编译覆盖 114 数据类
+13	SunEyeVision.Controls.RenderInterface	Managed/VMControls.RenderInterface.Project	101/962	102/979	一致	-1=AssemblyInfo
+14	SunEyeVision.Controls.Interface	Managed/VMControls.Interface.Project	89/1453	90/1478	一致	-1=AssemblyInfo
+15	SunEyeVision.BaseControls	legacy BaseControls	133/19672	133/19688	一致	行差 -16 为改名/诊断
+16	SunEyeVision.PcUi	legacy PcUi	160/39010	162/39251	一致	-2=AssemblyInfo→ThemeInfo + Hik* 控件改名（SevCheckBox/SevHistogram/SevHistogramSingle/SevTextBox）
+17	SunEyeVision.PcUi.App	Managed/Apps.PcUI.Full	21/1884	21/1895	一致	-1=AssemblyInfo
+18	SunEyeVision.CostomDialog	Managed/VM.CostomDialog.Project	173/10393	174/10410	一致	-1=AssemblyInfo
+19	SunEyeVision.UIHelper	Managed/Apps.UIHelper.Project	44/2408	45/2428	一致	-1=AssemblyInfo
+20	SunEyeVision.AppInterface	Managed/Apps.Interface.Project	42/378	43/395	一致	-1=AssemblyInfo
+21	SunEyeVision.CodeCompletion	Managed/VM.CodeCompletion.Project	16/2053	17/2070	一致	-1=AssemblyInfo
+22	SunEyeVision.WatchDog + Watchdog	Managed/VM.WatchDog.Project	18/898	16/559	一致+本方扩展	两个工程合计覆盖；+2 文件为本方
+23	SunEyeVision.Xml	Managed/MVDSDK.VM.Xml.Project	18/2457	18/2203	一致	行差 +254 为本方扩展
+24	SunEyeVision.BaseData	Managed/Apps.BaseData.Project	22/2136	22/2148	一致	行差 -12 为改名
+25	SunEyeVision.GlobalScriptUI	Managed/GlobalScriptUI	19/2192	20/2216	一致	-1=AssemblyInfo
+26	SunEyeVision.DirectoryBrowser	Managed/DirectoryBrowser.Project	10/1764	13/1845	一致	-3=AssemblyInfo + Resources.cs/Settings.cs（IDE 生成件，无 .resx 依赖，不需要迁移）
+27	SunEyeVision.GateWay.Control	Managed/GateWay.Control.Project	288/28570	288/28594	一致	行差 -24 为改名
+28	SunEyeVision.GateWay.Util	Managed/GateWay.Util.Project	122/13886	124/14187	一致	-2=AssemblyInfo+合并
+29	SunEyeVision.GateWay.Xml	Managed/GateWay.Xml.Project	113/12906	114/12956	一致	-1=AssemblyInfo
+30	SunEyeVision.GateWay.Data	Managed/GateWay.Data.Project	54/3088	55/3107	一致	-1=AssemblyInfo
+31	SunEyeVision.GateWay.FrameworkData	Managed/GateWayFrameworkData.Project	56/12572	57/12589	一致	-1=AssemblyInfo
+32	SunEyeVision.GateWay.FrameworkMain	Managed/GateWayFrameworkMain	22/1547	23/1588	一致	-1=AssemblyInfo
+33	SunEyeVision.GateWay.Interface	Managed/GatwWay.Interface.Project	31/250	32/267	一致	-1=AssemblyInfo（原厂目录名拼写 GatwWay 按原件保留证据）
+34	SunEyeVision.GateWay.Base.Xml	Managed/GateWay.Base.Xml.Project	16/2247	17/2262	一致	-1=AssemblyInfo
+35	SunEyeVision.Util(压缩)	Managed/VM.Compress.Project	1/CompressUtil	94/16013	等价替代	原厂=SharpZipLib 第三方整包内嵌 + 1 件压缩辅助；我方按第三方 NuGet SharpZipLib 1.4.2 直接引用（第三方原名例外），辅助件并入 CompressUtil
+36	SunEyeVision.ExternalCall	Managed/VM.ExternalCall.Project	1/480	52/2031	功能域缺口	我方仅 Common 部分（PtrToStructure 等 480 行）；ImageProcess/MvbOCR/PatCreate 三子域未迁——消费者（OCR/PatCreate 工具、导出算法）未迁，随对应工具批次
+37	SunEyeVision.Style	legacy AppsStyle	0(纯XAML)	1/17	一致	原厂仅 1 件代码文件（17 行）
+38	SunEyeVision.ColorTheme	legacy ColorFun	2/142	3/159	一致	-1=AssemblyInfo
+39	SunEyeVision.PasswordWindowUI	Managed（原厂 PasswordWindowUI）	3/516	3	一致
+40	SunEyeVision.AppData	Managed	2/277	2	一致
+41	SunEyeVision.ErrorCode	Managed	1/92	1	一致
+42	SunEyeVision.Identity	—	1/176	—	本方架构件	方案身份合同，无原厂对应
+43	SunEyeVision.Log / LogService	—	6/697	—	本方架构件	rule-003 日志系统
+44	SunEyeVision.VersionControl / UIVersionControlManager	—	5/192	—	本方架构件
+45	SunEyeVision.Localization	Managed/Apps.Localization.Project（csproj 头声明）	7/638	—	一致(声明链)	来源已定位（工程头注释）；文件数为本方资源承载口径
+46	SunEyeVision.User	myLibs/VM.User.dll（csproj 头声明，原件直接接入）	3/341	—	一致(声明链)	来源已定位
+47	SunEyeVision.VisionSdk	Managed/MVDCore.Net.Project(60/3370) + MVDImage.Net(13/2798)	71/6193	73/6168	一致	60+13=73 vs 我方 71，差 2=AssemblyInfo 类；MVD SDK 托管包装层
+48	SunEyeVision.FeatureMatchUI	VM.ModuleControl + FeatureMatchCommonControl 公共部分聚合	40/6353	—	一致(声明链)	多程序集聚合件，csproj 头声明来源
+49	SunEyeVision.CvEngine	mil.dll(Halcon 替代)	3/261	—	架构决策	HALCON 替代 Matrox
+50	SunEyeVision.Algorithm.Skeleton	—	2/96	—	本方算法
+51	SunEyeVision.Contracts	—	4/54	—	本方合同
+52	host/SunEyeVision.HostShell	legacy HostShell(VMStartup)	35/3916	78/15545	宿主壳差异	原厂壳含菜单/工具栏/布局逻辑；我方自研壳，缺项属菜单/工具栏线收口范围（menuitems.xml 422 行对标进行中）
+53	host/SunEyeVision	—	27/9340	—	本方宿主	进程入口/服务装配
+54	tools/SunEyeVision.Tool.* ×8	Module(sp) 工具包	—	—	逐工具批次	T8 节奏，8/161 已迁
+55	SunEyeVision.WpfDesign 三件套	原厂 3rdLib ICSharpCode 定制版	392/39742	—	已完成	65a6af48b；保留 ICSharpCode 命名空间（第三方例外）
+56	SunEyeVision.PropertyGrid	原厂 PropertyGrid.dll	95/5997	96	一致	3001039bf；HandyControl 定制分叉
+57	SunEyeVision.FrontendUI.Wpf	原厂 FrontendUI.WPF.dll	129/—	129	挂起	3001039bf 源码入库，编译待 Design 迁移（T7a）
+58	SunEyeVision.Frontend.* 6 件	原厂 Frontend 系	—	—	已完成	Interface/Data/DesignerModifyDataSource/Resources/Controls/CommonData

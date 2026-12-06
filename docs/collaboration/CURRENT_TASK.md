@@ -178,3 +178,16 @@ Feature 推送链（WeakEventManager→IO_ValueChanged→FeatureNotifyValueChang
 | 多 ROI 上限 | README:77 | 上限 `0x3f` |
 
 实施设计（落在 `framework/SunEyeVision.ModuleFrame`）：`SevRoiTypeMap`（01644 表）→ `SevRoiXmlCodec`（01639 读写）→ `SevRoiBinaryCodec`（01649 布局/默认值/错误码）→ `SevBlindAreaCodec`（01650）；消费点（RoiManager/ROISelecter/工具 ROIXml 处）统一改接，不停留双路径。
+
+### T10a 实施完成（2026-12-06，`45bf50a90`）
+
+- `PlatformSDKCS/SevRoiCodec`：01649/01650/01648 行号级证据的多条流式编解码 + 屏蔽区编解码；
+  `RoiType` 枚举补 MATRIXCIRCLE/MULTIPLE（01644）。
+- `RoiManager` 补读方向统一入口（TryReadRoiBinary/GetRoiEntries/TryGetRoiEntry/GetBlindAreas）。
+- 5 工具私有 ToStructure 副本删除，统一改调 SevRoiCodec（消双路径）。
+- 验证：PlatformSDKCS + 5 工具 Release 0 错误；三守卫 PASS（exit 0）。**G3（框架统一 ROI 读写入口）闭口**。
+- 登记缺口：屏蔽区在算法内的消费语义（region difference 等）依赖原厂模块 native dll
+  （IMVSLineFindModu/IMVSCircleFindModu）反编译——证据树未覆盖，`NotSupportedException`
+  保留不静默；待补证后接工具算法。
+- 01639（CGenSolutionDesc::WriteROIXml 的 XML 侧）与 01644 字符串映射暂不迁：我方方案为
+  JSON 格式，XML 侧无当前消费者，随原厂 .sol 互操作需求另批（YAGNI 登记）。

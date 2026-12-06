@@ -89,6 +89,7 @@
     <ProjectReference Include="../../controls/SunEyeVision.XmlUi/SunEyeVision.XmlUi.csproj" />
     <ProjectReference Include="../../controls/SunEyeVision.DynamicObjectConfigControl/SunEyeVision.DynamicObjectConfigControl.csproj" />
     <ProjectReference Include="../../controls/SunEyeVision.ModuleParamTool/SunEyeVision.ModuleParamTool.csproj" />
+    <ProjectReference Include="../../controls/SunEyeVision.CalibGuide/SunEyeVision.CalibGuide.csproj" />
     <ProjectReference Include="../../framework/SunEyeVision.XmlParser/SunEyeVision.XmlParser.csproj" />
     <ProjectReference Include="../../controls/SunEyeVision.PasswordWindowUI/SunEyeVision.PasswordWindowUI.csproj" />
     <ProjectReference Include="../../controls/SunEyeVision.DirectoryBrowser/SunEyeVision.DirectoryBrowser.csproj" />

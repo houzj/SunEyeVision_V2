@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <ResourceDictionary.MergedDictionaries>
+    <ResourceDictionary Source="/SunEyeVision.Frontend.Resources;component/ColorResources/ColorStyle.xaml" />
+    <ResourceDictionary Source="/SunEyeVision.Frontend.Resources;component/ColorResources/MainWin_TitleBarAreaColor.xaml" />
+    <ResourceDictionary Source="/SunEyeVision.Frontend.Resources;component/ColorResources/MainWin_RenderingAreaColor.xaml" />
+    <ResourceDictionary Source="/SunEyeVision.Frontend.Resources;component/ColorResources/MainWin_BottomBarAreaColor.xaml" />
+    <ResourceDictionary Source="/SunEyeVision.Frontend.Resources;component/ColorResources/MainWin_ProjectPageAreaColor.xaml" />
+    <ResourceDictionary Source="/SunEyeVision.Frontend.Resources;component/ColorResources/DesignerUIColor.xaml" />
+  </ResourceDictionary.MergedDictionaries>
+</ResourceDictionary>

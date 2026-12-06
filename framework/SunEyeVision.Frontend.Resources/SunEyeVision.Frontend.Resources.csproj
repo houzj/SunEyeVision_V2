@@ -1,0 +1,1909 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+  前端设计器资源包（原厂 myLibs\Frontend.Resources.dll，1.7 MB / 943 个资源条目）。
+    来源：ilspycmd 反编译自上述程序集，资源未改内容。
+    内容：imageresources/ 928 张图标位图（png/bmp/cur/ico）、colorresources/ 9 个颜色样式 BAML、
+          themes/generic.xaml、根级 5 张树形图标（EmbeddedResource）。
+    LogicalName 与原厂资源名逐条一致，调用方按 /SunEyeVision.Frontend.Resources;component/<原路径> 引用；
+    资源包内 6 处自引用已同步改名为 SunEyeVision.Frontend.Resources。
+  -->
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <OutputType>Library</OutputType>
+    <AssemblyName>SunEyeVision.Frontend.Resources</AssemblyName>
+    <RootNamespace></RootNamespace>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <NoWarn>$(NoWarn);$(SevPortedNoWarn)</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <None Remove="Frontend.Resources.collapse.png" />
+    <None Remove="Frontend.Resources.Collapsed.png" />
+    <None Remove="Frontend.Resources.data.png" />
+    <None Remove="Frontend.Resources.expand_frontend.png" />
+    <None Remove="Frontend.Resources.folder.png" />
+    <EmbeddedResource Include="Frontend.Resources.collapse.png" LogicalName="Frontend.Resources.collapse.png" />
+    <EmbeddedResource Include="Frontend.Resources.Collapsed.png" LogicalName="Frontend.Resources.Collapsed.png" />
+    <EmbeddedResource Include="Frontend.Resources.data.png" LogicalName="Frontend.Resources.data.png" />
+    <EmbeddedResource Include="Frontend.Resources.expand_frontend.png" LogicalName="Frontend.Resources.expand_frontend.png" />
+    <EmbeddedResource Include="Frontend.Resources.folder.png" LogicalName="Frontend.Resources.folder.png" />
+    <Page Remove="colorresources\colorstyle.xaml" />
+    <Page Remove="colorresources\common.xaml" />
+    <Page Remove="colorresources\commonbrush.xaml" />
+    <Page Remove="colorresources\controlbasic.xaml" />
+    <Page Remove="colorresources\designeruicolor.xaml" />
+    <Page Remove="colorresources\mainwin_bottombarareacolor.xaml" />
+    <Page Remove="colorresources\mainwin_projectpageareacolor.xaml" />
+    <Page Remove="colorresources\mainwin_renderingareacolor.xaml" />
+    <Page Remove="colorresources\mainwin_titlebarareacolor.xaml" />
+    <Page Remove="themes\generic.xaml" />
+    <Page Include="colorresources\colorstyle.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="colorresources/colorstyle.xaml" />
+    <Page Include="colorresources\common.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="colorresources/common.xaml" />
+    <Page Include="colorresources\commonbrush.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="colorresources/commonbrush.xaml" />
+    <Page Include="colorresources\controlbasic.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="colorresources/controlbasic.xaml" />
+    <Page Include="colorresources\designeruicolor.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="colorresources/designeruicolor.xaml" />
+    <Page Include="colorresources\mainwin_bottombarareacolor.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="colorresources/mainwin_bottombarareacolor.xaml" />
+    <Page Include="colorresources\mainwin_projectpageareacolor.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="colorresources/mainwin_projectpageareacolor.xaml" />
+    <Page Include="colorresources\mainwin_renderingareacolor.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="colorresources/mainwin_renderingareacolor.xaml" />
+    <Page Include="colorresources\mainwin_titlebarareacolor.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="colorresources/mainwin_titlebarareacolor.xaml" />
+    <Page Include="themes\generic.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="themes/generic.xaml" />
+    <Resource Remove="imageresources\11.png" />
+    <Resource Remove="imageresources\1l.png" />
+    <Resource Remove="imageresources\1u.png" />
+    <Resource Remove="imageresources\1比1_click.png" />
+    <Resource Remove="imageresources\1比1_normal.png" />
+    <Resource Remove="imageresources\2l1.png" />
+    <Resource Remove="imageresources\2l2.png" />
+    <Resource Remove="imageresources\2u1.png" />
+    <Resource Remove="imageresources\2u2.png" />
+    <Resource Remove="imageresources\4l.png" />
+    <Resource Remove="imageresources\4u.png" />
+    <Resource Remove="imageresources\6l1.png" />
+    <Resource Remove="imageresources\6l2.png" />
+    <Resource Remove="imageresources\6u1.png" />
+    <Resource Remove="imageresources\6u2.png" />
+    <Resource Remove="imageresources\account_pswd.ico" />
+    <Resource Remove="imageresources\account_user.ico" />
+    <Resource Remove="imageresources\add_application.png" />
+    <Resource Remove="imageresources\add_click.png" />
+    <Resource Remove="imageresources\add_click_big.png" />
+    <Resource Remove="imageresources\add_disable.png" />
+    <Resource Remove="imageresources\add_normal.png" />
+    <Resource Remove="imageresources\add_normal_big.png" />
+    <Resource Remove="imageresources\admin_normal.png" />
+    <Resource Remove="imageresources\arrow.png" />
+    <Resource Remove="imageresources\arrow_close.png" />
+    <Resource Remove="imageresources\arrow_down.png" />
+    <Resource Remove="imageresources\arrow_left.png" />
+    <Resource Remove="imageresources\arrow_open.png" />
+    <Resource Remove="imageresources\arrow_right.png" />
+    <Resource Remove="imageresources\arrow_right_frontend.png" />
+    <Resource Remove="imageresources\ask.png" />
+    <Resource Remove="imageresources\ayers-alignment-vertspacemakeequal.png" />
+    <Resource Remove="imageresources\back_click.png" />
+    <Resource Remove="imageresources\back_normal.png" />
+    <Resource Remove="imageresources\bg_painting_focus.png" />
+    <Resource Remove="imageresources\btnbg_click.png" />
+    <Resource Remove="imageresources\btnbg_hover.png" />
+    <Resource Remove="imageresources\btn_高级参数_downarrow.png" />
+    <Resource Remove="imageresources\btn_高级参数_uparrow.png" />
+    <Resource Remove="imageresources\canvas.png" />
+    <Resource Remove="imageresources\change_click.png" />
+    <Resource Remove="imageresources\change_normal.png" />
+    <Resource Remove="imageresources\chartdata.png" />
+    <Resource Remove="imageresources\check-box_off.png" />
+    <Resource Remove="imageresources\check-box_on.png" />
+    <Resource Remove="imageresources\check2-box_off.png" />
+    <Resource Remove="imageresources\check2-box_on.png" />
+    <Resource Remove="imageresources\checkbox.png" />
+    <Resource Remove="imageresources\checked.png" />
+    <Resource Remove="imageresources\checked1.png" />
+    <Resource Remove="imageresources\checked_dis.png" />
+    <Resource Remove="imageresources\checked_enabled.png" />
+    <Resource Remove="imageresources\chexiao.png" />
+    <Resource Remove="imageresources\chexiao_hover.png" />
+    <Resource Remove="imageresources\class.png" />
+    <Resource Remove="imageresources\close.png" />
+    <Resource Remove="imageresources\close_btn.png" />
+    <Resource Remove="imageresources\close_dis.png" />
+    <Resource Remove="imageresources\colorchart.png" />
+    <Resource Remove="imageresources\combobox_time_click.png" />
+    <Resource Remove="imageresources\combobox_time_normal.png" />
+    <Resource Remove="imageresources\combo_ic_bottom_click.png" />
+    <Resource Remove="imageresources\combo_ic_bottom_normal.png" />
+    <Resource Remove="imageresources\combo_ic_top_click.png" />
+    <Resource Remove="imageresources\combo_ic_top_normal.png" />
+    <Resource Remove="imageresources\combo_ic_triangle_click.png" />
+    <Resource Remove="imageresources\combo_ic_triangle_normal.png" />
+    <Resource Remove="imageresources\combo_ic_triangle__normal.png" />
+    <Resource Remove="imageresources\combo_ic_关联_click.png" />
+    <Resource Remove="imageresources\combo_ic_关联_hover.png" />
+    <Resource Remove="imageresources\combo_ic_关联_normal.png" />
+    <Resource Remove="imageresources\combo_list_ic_downarrow.png" />
+    <Resource Remove="imageresources\combo_list_ic_rightarrow.png" />
+    <Resource Remove="imageresources\config.png" />
+    <Resource Remove="imageresources\config_hover.png" />
+    <Resource Remove="imageresources\copy.png" />
+    <Resource Remove="imageresources\copy_click.png" />
+    <Resource Remove="imageresources\default.png" />
+    <Resource Remove="imageresources\deletetab_click.png" />
+    <Resource Remove="imageresources\deletetab_normal.png" />
+    <Resource Remove="imageresources\delete_click.png" />
+    <Resource Remove="imageresources\delete_disable.png" />
+    <Resource Remove="imageresources\delete_normal.png" />
+    <Resource Remove="imageresources\delete_orange.png" />
+    <Resource Remove="imageresources\disable.png" />
+    <Resource Remove="imageresources\down_click.png" />
+    <Resource Remove="imageresources\down_normal.png" />
+    <Resource Remove="imageresources\drop-down-box_normal.png" />
+    <Resource Remove="imageresources\dropdwon_click.png" />
+    <Resource Remove="imageresources\dropdwon_normal.png" />
+    <Resource Remove="imageresources\edit-bold.png" />
+    <Resource Remove="imageresources\edit-color.png" />
+    <Resource Remove="imageresources\edit-italic.png" />
+    <Resource Remove="imageresources\edit-strike.png" />
+    <Resource Remove="imageresources\edit-underline.png" />
+    <Resource Remove="imageresources\edit.png" />
+    <Resource Remove="imageresources\edit_click.png" />
+    <Resource Remove="imageresources\edit_disable.png" />
+    <Resource Remove="imageresources\edit_normal.png" />
+    <Resource Remove="imageresources\edit_normal2.png" />
+    <Resource Remove="imageresources\empty.png" />
+    <Resource Remove="imageresources\error.png" />
+    <Resource Remove="imageresources\expand.png" />
+    <Resource Remove="imageresources\fine-tuning-box_up_disable.png" />
+    <Resource Remove="imageresources\fine-tuning-box_up_focus.png" />
+    <Resource Remove="imageresources\fine-tuning-box_up_normal.png" />
+    <Resource Remove="imageresources\fold.png" />
+    <Resource Remove="imageresources\fresh.png" />
+    <Resource Remove="imageresources\fresh_hover.png" />
+    <Resource Remove="imageresources\full-screen_click.png" />
+    <Resource Remove="imageresources\full-screen_normal.png" />
+    <Resource Remove="imageresources\fullscreen.png" />
+    <Resource Remove="imageresources\gray_down.png" />
+    <Resource Remove="imageresources\gray_down_dis.png" />
+    <Resource Remove="imageresources\gray_down_sel.png" />
+    <Resource Remove="imageresources\gray_search.png" />
+    <Resource Remove="imageresources\gray_search_click.png" />
+    <Resource Remove="imageresources\gray_search_hover.png" />
+    <Resource Remove="imageresources\gray_triangle.png" />
+    <Resource Remove="imageresources\gray_triangle_sel.png" />
+    <Resource Remove="imageresources\gray_up.png" />
+    <Resource Remove="imageresources\gray_up_dis.png" />
+    <Resource Remove="imageresources\gray_up_sel.png" />
+    <Resource Remove="imageresources\grid.png" />
+    <Resource Remove="imageresources\gridbrushimg.png" />
+    <Resource Remove="imageresources\group2.png" />
+    <Resource Remove="imageresources\icons.16x16.copyicon.png" />
+    <Resource Remove="imageresources\icons.16x16.cuticon.png" />
+    <Resource Remove="imageresources\icons.16x16.deleteicon.png" />
+    <Resource Remove="imageresources\icons.16x16.gridsnap.png" />
+    <Resource Remove="imageresources\icons.16x16.guidesnap.png" />
+    <Resource Remove="imageresources\icons.16x16.pasteicon.png" />
+    <Resource Remove="imageresources\icons.16x16.properties.categorized.png" />
+    <Resource Remove="imageresources\icons.16x16.properties.events.png" />
+    <Resource Remove="imageresources\icons.16x16.properties.properties.png" />
+    <Resource Remove="imageresources\icons.16x16.properties.sortalphabet.png" />
+    <Resource Remove="imageresources\icons.16x16.redoicon.png" />
+    <Resource Remove="imageresources\icons.16x16.undoicon.png" />
+    <Resource Remove="imageresources\icons.16x16.wpfoutline.eye.png" />
+    <Resource Remove="imageresources\icons.16x16.wpfoutline.eyeclose.png" />
+    <Resource Remove="imageresources\icons.32x32.emptyprojecticon.png" />
+    <Resource Remove="imageresources\icon_edit_click.png" />
+    <Resource Remove="imageresources\icon_edit_disable.png" />
+    <Resource Remove="imageresources\icon_edit_normal.png" />
+    <Resource Remove="imageresources\icon_nav_close_normal.png" />
+    <Resource Remove="imageresources\icon_nav_maximize_normal.png" />
+    <Resource Remove="imageresources\icon_nav_min_normal.png" />
+    <Resource Remove="imageresources\icon_nav_reduce_normal.png" />
+    <Resource Remove="imageresources\icon_process.png" />
+    <Resource Remove="imageresources\icon_slider_orange.png" />
+    <Resource Remove="imageresources\icon_slider_white.png" />
+    <Resource Remove="imageresources\icon_state_abnormal.png" />
+    <Resource Remove="imageresources\icon_state_normal.png" />
+    <Resource Remove="imageresources\icon_time_arrow2_left_hover.png" />
+    <Resource Remove="imageresources\icon_time_arrow2_left_normal.png" />
+    <Resource Remove="imageresources\icon_time_arrow2_right_hover.png" />
+    <Resource Remove="imageresources\icon_time_arrow2_right_normal.png" />
+    <Resource Remove="imageresources\icon_time_arrow_left_hover.png" />
+    <Resource Remove="imageresources\icon_time_arrow_left_normal.png" />
+    <Resource Remove="imageresources\icon_time_arrow_right_hover.png" />
+    <Resource Remove="imageresources\icon_time_arrow_right_normal.png" />
+    <Resource Remove="imageresources\ic_add-list2_click.png" />
+    <Resource Remove="imageresources\ic_add-list2_disable.png" />
+    <Resource Remove="imageresources\ic_add-list2_normal.png" />
+    <Resource Remove="imageresources\ic_add-list_click.png" />
+    <Resource Remove="imageresources\ic_add-list_disable.png" />
+    <Resource Remove="imageresources\ic_add-list_normal.png" />
+    <Resource Remove="imageresources\ic_add_click.png" />
+    <Resource Remove="imageresources\ic_add_clickx.png" />
+    <Resource Remove="imageresources\ic_add_disable.png" />
+    <Resource Remove="imageresources\ic_add_disablex.png" />
+    <Resource Remove="imageresources\ic_add_folder.png" />
+    <Resource Remove="imageresources\ic_add_folder_click.png" />
+    <Resource Remove="imageresources\ic_add_folder_disable.png" />
+    <Resource Remove="imageresources\ic_add_list_click.png" />
+    <Resource Remove="imageresources\ic_add_list_disable.png" />
+    <Resource Remove="imageresources\ic_add_list_normal.png" />
+    <Resource Remove="imageresources\ic_add_normal.png" />
+    <Resource Remove="imageresources\ic_add_normalx.png" />
+    <Resource Remove="imageresources\ic_add_normal_ex.png" />
+    <Resource Remove="imageresources\ic_backspace.png" />
+    <Resource Remove="imageresources\ic_btn_delete_click.png" />
+    <Resource Remove="imageresources\ic_btn_delete_disable.png" />
+    <Resource Remove="imageresources\ic_btn_delete_normal.png" />
+    <Resource Remove="imageresources\ic_btn_edit_click.png" />
+    <Resource Remove="imageresources\ic_btn_edit_disable.png" />
+    <Resource Remove="imageresources\ic_btn_edit_normal.png" />
+    <Resource Remove="imageresources\ic_btn_export_click.png" />
+    <Resource Remove="imageresources\ic_btn_export_disable.png" />
+    <Resource Remove="imageresources\ic_btn_export_normal.png" />
+    <Resource Remove="imageresources\ic_btn_pdtadd_click.png" />
+    <Resource Remove="imageresources\ic_btn_pdtadd_disable.png" />
+    <Resource Remove="imageresources\ic_btn_pdtadd_normal.png" />
+    <Resource Remove="imageresources\ic_btn_toolbar_add_disable.png" />
+    <Resource Remove="imageresources\ic_btn_toolbar_add_normal.png" />
+    <Resource Remove="imageresources\ic_btn_toolbar_add_select.png" />
+    <Resource Remove="imageresources\ic_btn_toolbar_delete_disable.png" />
+    <Resource Remove="imageresources\ic_btn_toolbar_delete_normal.png" />
+    <Resource Remove="imageresources\ic_btn_toolbar_delete_select.png" />
+    <Resource Remove="imageresources\ic_btn_从头执行_select.png" />
+    <Resource Remove="imageresources\ic_btn_通信置入_click.png" />
+    <Resource Remove="imageresources\ic_btn_通信置入_normal.png" />
+    <Resource Remove="imageresources\ic_calc_click.png" />
+    <Resource Remove="imageresources\ic_calc_hover.png" />
+    <Resource Remove="imageresources\ic_calc_normal.png" />
+    <Resource Remove="imageresources\ic_camera-settings_click.png" />
+    <Resource Remove="imageresources\ic_camera-settings_disable.png" />
+    <Resource Remove="imageresources\ic_camera-settings_normal.png" />
+    <Resource Remove="imageresources\ic_camera_save_click.png" />
+    <Resource Remove="imageresources\ic_camera_save_disable.png" />
+    <Resource Remove="imageresources\ic_camera_save_normal.png" />
+    <Resource Remove="imageresources\ic_character-filter_click.png" />
+    <Resource Remove="imageresources\ic_character-filter_disable.png" />
+    <Resource Remove="imageresources\ic_character-filter_normal.png" />
+    <Resource Remove="imageresources\ic_check_box_off.png" />
+    <Resource Remove="imageresources\ic_check_box_on.png" />
+    <Resource Remove="imageresources\ic_circulation_click.png" />
+    <Resource Remove="imageresources\ic_circulation_normal.png" />
+    <Resource Remove="imageresources\ic_circulation_n_click.png" />
+    <Resource Remove="imageresources\ic_circulation_n_normal.png" />
+    <Resource Remove="imageresources\ic_communication_delete_click.png" />
+    <Resource Remove="imageresources\ic_communication_delete_normal.png" />
+    <Resource Remove="imageresources\ic_communication_down_click.png" />
+    <Resource Remove="imageresources\ic_communication_down_disable.png" />
+    <Resource Remove="imageresources\ic_communication_down_normal.png" />
+    <Resource Remove="imageresources\ic_communication_up_click.png" />
+    <Resource Remove="imageresources\ic_communication_up_disable.png" />
+    <Resource Remove="imageresources\ic_communication_up_normal.png" />
+    <Resource Remove="imageresources\ic_dark_delete_click.png" />
+    <Resource Remove="imageresources\ic_dark_delete_disable.png" />
+    <Resource Remove="imageresources\ic_dark_delete_normal.png" />
+    <Resource Remove="imageresources\ic_dark_down_click.png" />
+    <Resource Remove="imageresources\ic_dark_down_disable.png" />
+    <Resource Remove="imageresources\ic_dark_down_normal.png" />
+    <Resource Remove="imageresources\ic_dark_edit_click.png" />
+    <Resource Remove="imageresources\ic_dark_edit_disable.png" />
+    <Resource Remove="imageresources\ic_dark_edit_normal.png" />
+    <Resource Remove="imageresources\ic_dark_search_normal.png" />
+    <Resource Remove="imageresources\ic_dark_top_click.png" />
+    <Resource Remove="imageresources\ic_dark_top_disable.png" />
+    <Resource Remove="imageresources\ic_dark_top_normal.png" />
+    <Resource Remove="imageresources\ic_dark_up_click.png" />
+    <Resource Remove="imageresources\ic_dark_up_disable.png" />
+    <Resource Remove="imageresources\ic_dark_up_normal.png" />
+    <Resource Remove="imageresources\ic_dark_var_click.png" />
+    <Resource Remove="imageresources\ic_dark_var_normal.png" />
+    <Resource Remove="imageresources\ic_delete_click.png" />
+    <Resource Remove="imageresources\ic_delete_clickx.png" />
+    <Resource Remove="imageresources\ic_delete_click_frontend.png" />
+    <Resource Remove="imageresources\ic_delete_disable.png" />
+    <Resource Remove="imageresources\ic_delete_disablex.png" />
+    <Resource Remove="imageresources\ic_delete_hover.png" />
+    <Resource Remove="imageresources\ic_delete_normal.png" />
+    <Resource Remove="imageresources\ic_delete_normalx.png" />
+    <Resource Remove="imageresources\ic_delete_normal_frontend.png" />
+    <Resource Remove="imageresources\ic_del_x_click.png" />
+    <Resource Remove="imageresources\ic_del_x_disable.png" />
+    <Resource Remove="imageresources\ic_del_x_normal.png" />
+    <Resource Remove="imageresources\ic_derive_click.png" />
+    <Resource Remove="imageresources\ic_derive_disable.png" />
+    <Resource Remove="imageresources\ic_derive_normal.png" />
+    <Resource Remove="imageresources\ic_dispaly_click.png" />
+    <Resource Remove="imageresources\ic_dispaly_disable.png" />
+    <Resource Remove="imageresources\ic_dispaly_normal.png" />
+    <Resource Remove="imageresources\ic_edit_click.png" />
+    <Resource Remove="imageresources\ic_edit_disable.png" />
+    <Resource Remove="imageresources\ic_edit_list_click.png" />
+    <Resource Remove="imageresources\ic_edit_list_disable.png" />
+    <Resource Remove="imageresources\ic_edit_list_normal.png" />
+    <Resource Remove="imageresources\ic_edit_normal.png" />
+    <Resource Remove="imageresources\ic_edit_x_click.png" />
+    <Resource Remove="imageresources\ic_edit_x_disable.png" />
+    <Resource Remove="imageresources\ic_edit_x_normal.png" />
+    <Resource Remove="imageresources\ic_empty2_click.png" />
+    <Resource Remove="imageresources\ic_empty2_disable.png" />
+    <Resource Remove="imageresources\ic_empty2_normal.png" />
+    <Resource Remove="imageresources\ic_empty_click.png" />
+    <Resource Remove="imageresources\ic_empty_disable.png" />
+    <Resource Remove="imageresources\ic_empty_normal.png" />
+    <Resource Remove="imageresources\ic_execute-to-ng_click.png" />
+    <Resource Remove="imageresources\ic_execute-to-ng_disable.png" />
+    <Resource Remove="imageresources\ic_execute-to-ng_normal.png" />
+    <Resource Remove="imageresources\ic_execute_hover.png" />
+    <Resource Remove="imageresources\ic_file-export_click.png" />
+    <Resource Remove="imageresources\ic_file-export_disable.png" />
+    <Resource Remove="imageresources\ic_file-export_normal.png" />
+    <Resource Remove="imageresources\ic_fold_click.png" />
+    <Resource Remove="imageresources\ic_fold_disable.png" />
+    <Resource Remove="imageresources\ic_fold_normal.png" />
+    <Resource Remove="imageresources\ic_four_focus.png" />
+    <Resource Remove="imageresources\ic_four_normal.png" />
+    <Resource Remove="imageresources\ic_hardware_click.png" />
+    <Resource Remove="imageresources\ic_hardware_normal.png" />
+    <Resource Remove="imageresources\ic_help_click.png" />
+    <Resource Remove="imageresources\ic_help_disable.png" />
+    <Resource Remove="imageresources\ic_help_normal.png" />
+    <Resource Remove="imageresources\ic_item_add_disable.png" />
+    <Resource Remove="imageresources\ic_item_add_focus.png" />
+    <Resource Remove="imageresources\ic_item_add_hover.png" />
+    <Resource Remove="imageresources\ic_item_add_normal.png" />
+    <Resource Remove="imageresources\ic_item_more_disable.png" />
+    <Resource Remove="imageresources\ic_item_more_focus.png" />
+    <Resource Remove="imageresources\ic_item_more_hover.png" />
+    <Resource Remove="imageresources\ic_item_more_normal.png" />
+    <Resource Remove="imageresources\ic_light-off_click.png" />
+    <Resource Remove="imageresources\ic_light-off_disable.png" />
+    <Resource Remove="imageresources\ic_light-off_normal.png" />
+    <Resource Remove="imageresources\ic_light-open_click.png" />
+    <Resource Remove="imageresources\ic_light-open_disable.png" />
+    <Resource Remove="imageresources\ic_light-open_normal.png" />
+    <Resource Remove="imageresources\ic_link1_click.png" />
+    <Resource Remove="imageresources\ic_link1_disable.png" />
+    <Resource Remove="imageresources\ic_link1_normal.png" />
+    <Resource Remove="imageresources\ic_link_click.png" />
+    <Resource Remove="imageresources\ic_link_hover.png" />
+    <Resource Remove="imageresources\ic_link_normal.png" />
+    <Resource Remove="imageresources\ic_loading.png" />
+    <Resource Remove="imageresources\ic_log_delete_click.png" />
+    <Resource Remove="imageresources\ic_log_delete_disable.png" />
+    <Resource Remove="imageresources\ic_log_delete_normal.png" />
+    <Resource Remove="imageresources\ic_loop-execution_hover.png" />
+    <Resource Remove="imageresources\ic_menu_pack-up_click.png" />
+    <Resource Remove="imageresources\ic_menu_pack-up_disable.png" />
+    <Resource Remove="imageresources\ic_menu_pack-up_normal.png" />
+    <Resource Remove="imageresources\ic_menu_unfold_click.png" />
+    <Resource Remove="imageresources\ic_menu_unfold_disable.png" />
+    <Resource Remove="imageresources\ic_menu_unfold_normal.png" />
+    <Resource Remove="imageresources\ic_more--option_click.png" />
+    <Resource Remove="imageresources\ic_more--option_disable.png" />
+    <Resource Remove="imageresources\ic_more--option_nor.png" />
+    <Resource Remove="imageresources\ic_more2_focus.png" />
+    <Resource Remove="imageresources\ic_more2_normal.png" />
+    <Resource Remove="imageresources\ic_more_focus.png" />
+    <Resource Remove="imageresources\ic_more_normal.png" />
+    <Resource Remove="imageresources\ic_new-application.png" />
+    <Resource Remove="imageresources\ic_new-application_click.png" />
+    <Resource Remove="imageresources\ic_new-application_hover.png" />
+    <Resource Remove="imageresources\ic_new-detection-item_focus.png" />
+    <Resource Remove="imageresources\ic_new-detection-item_normal.png" />
+    <Resource Remove="imageresources\ic_one_focus.png" />
+    <Resource Remove="imageresources\ic_one_normal.png" />
+    <Resource Remove="imageresources\ic_operate_more_click.png" />
+    <Resource Remove="imageresources\ic_operate_more_disable.png" />
+    <Resource Remove="imageresources\ic_operate_more_normal.png" />
+    <Resource Remove="imageresources\ic_page-down_normal.png" />
+    <Resource Remove="imageresources\ic_page-up_click.png" />
+    <Resource Remove="imageresources\ic_page-up_disable.png" />
+    <Resource Remove="imageresources\ic_pagedown_click.png" />
+    <Resource Remove="imageresources\ic_pagedown_disable.png" />
+    <Resource Remove="imageresources\ic_pagedown_normal.png" />
+    <Resource Remove="imageresources\ic_pageup_click.png" />
+    <Resource Remove="imageresources\ic_pageup_disable.png" />
+    <Resource Remove="imageresources\ic_pageup_normal.png" />
+    <Resource Remove="imageresources\ic_parameter_disable.png" />
+    <Resource Remove="imageresources\ic_parameter_normal.png" />
+    <Resource Remove="imageresources\ic_parameter_select.png" />
+    <Resource Remove="imageresources\ic_product-solution_disable.png" />
+    <Resource Remove="imageresources\ic_product-solution_focus.png" />
+    <Resource Remove="imageresources\ic_product-solution_normal.png" />
+    <Resource Remove="imageresources\ic_product-solution_select.png" />
+    <Resource Remove="imageresources\ic_refresh_click.png" />
+    <Resource Remove="imageresources\ic_refresh_disable.png" />
+    <Resource Remove="imageresources\ic_refresh_gray_normal.png" />
+    <Resource Remove="imageresources\ic_refresh_normal.png" />
+    <Resource Remove="imageresources\ic_remove_click.png" />
+    <Resource Remove="imageresources\ic_remove_disable.png" />
+    <Resource Remove="imageresources\ic_remove_normal.png" />
+    <Resource Remove="imageresources\ic_rendering_disable.png" />
+    <Resource Remove="imageresources\ic_rendering_focus.png" />
+    <Resource Remove="imageresources\ic_rendering_normal.png" />
+    <Resource Remove="imageresources\ic_rendering_select.png" />
+    <Resource Remove="imageresources\ic_save-the-rendering_normal.png" />
+    <Resource Remove="imageresources\ic_save_click.png" />
+    <Resource Remove="imageresources\ic_save_normal.png" />
+    <Resource Remove="imageresources\ic_screen_focus.png" />
+    <Resource Remove="imageresources\ic_screen_normal.png" />
+    <Resource Remove="imageresources\ic_search_hover.png" />
+    <Resource Remove="imageresources\ic_search_normal.png" />
+    <Resource Remove="imageresources\ic_see_grey_normal.png" />
+    <Resource Remove="imageresources\ic_see_sel.png" />
+    <Resource Remove="imageresources\ic_senddata_click.png" />
+    <Resource Remove="imageresources\ic_senddata_disable.png" />
+    <Resource Remove="imageresources\ic_senddata_normal.png" />
+    <Resource Remove="imageresources\ic_set_click.png" />
+    <Resource Remove="imageresources\ic_set_disable.png" />
+    <Resource Remove="imageresources\ic_set_normal.png" />
+    <Resource Remove="imageresources\ic_set_w_click.png" />
+    <Resource Remove="imageresources\ic_set_w_disable.png" />
+    <Resource Remove="imageresources\ic_set_w_normal.png" />
+    <Resource Remove="imageresources\ic_six2_focus.png" />
+    <Resource Remove="imageresources\ic_six2_normal.png" />
+    <Resource Remove="imageresources\ic_six_focus.png" />
+    <Resource Remove="imageresources\ic_six_normal.png" />
+    <Resource Remove="imageresources\ic_spinbox_down_gray_click.png" />
+    <Resource Remove="imageresources\ic_spinbox_down_gray_disable.png" />
+    <Resource Remove="imageresources\ic_spinbox_down_gray_normal.png" />
+    <Resource Remove="imageresources\ic_spinbox_down_gray_normal备份.png" />
+    <Resource Remove="imageresources\ic_spinbox_right_gray_normal.png" />
+    <Resource Remove="imageresources\ic_spinbox_right_gray_normal备份.png" />
+    <Resource Remove="imageresources\ic_steps-to-implement.png" />
+    <Resource Remove="imageresources\ic_stopgrab_hover.png" />
+    <Resource Remove="imageresources\ic_tab_delete_click.png" />
+    <Resource Remove="imageresources\ic_tab_delete_normal.png" />
+    <Resource Remove="imageresources\ic_tab页.png" />
+    <Resource Remove="imageresources\ic_time.png" />
+    <Resource Remove="imageresources\ic_toast_fail_l.png" />
+    <Resource Remove="imageresources\ic_toast_success_l.png" />
+    <Resource Remove="imageresources\ic_toolbar_crosshelperline_disable.png" />
+    <Resource Remove="imageresources\ic_toolbar_crosshelperline_focus.png" />
+    <Resource Remove="imageresources\ic_toolbar_crosshelperline_normal.png" />
+    <Resource Remove="imageresources\ic_toolbar_empty_disable.png" />
+    <Resource Remove="imageresources\ic_toolbar_empty_focus.png" />
+    <Resource Remove="imageresources\ic_toolbar_empty_normal.png" />
+    <Resource Remove="imageresources\ic_toolbar_empty_sad_click.png" />
+    <Resource Remove="imageresources\ic_toolbar_empty_sad_disable.png" />
+    <Resource Remove="imageresources\ic_toolbar_empty_sad_normal.png" />
+    <Resource Remove="imageresources\ic_toolbar_hide_disable.png" />
+    <Resource Remove="imageresources\ic_toolbar_hide_focus.png" />
+    <Resource Remove="imageresources\ic_toolbar_hide_normal.png" />
+    <Resource Remove="imageresources\ic_toolbar_ranging_hover.png" />
+    <Resource Remove="imageresources\ic_toolbar_ranging_normal.png" />
+    <Resource Remove="imageresources\ic_toolbar_see_disable.png" />
+    <Resource Remove="imageresources\ic_toolbar_see_focus.png" />
+    <Resource Remove="imageresources\ic_toolbar_see_normal.png" />
+    <Resource Remove="imageresources\ic_topbar_ascend-layer_click.png" />
+    <Resource Remove="imageresources\ic_topbar_ascend-layer_disable.png" />
+    <Resource Remove="imageresources\ic_topbar_ascend-layer_normal.png" />
+    <Resource Remove="imageresources\ic_topbar_before-layer_click.png" />
+    <Resource Remove="imageresources\ic_topbar_before-layer_normal.png" />
+    <Resource Remove="imageresources\ic_topbar_camera-layout_click.png" />
+    <Resource Remove="imageresources\ic_topbar_camera-layout_disable.png" />
+    <Resource Remove="imageresources\ic_topbar_camera-layout_normal.png" />
+    <Resource Remove="imageresources\ic_topbar_centered2_click.png" />
+    <Resource Remove="imageresources\ic_topbar_centered2_disable.png" />
+    <Resource Remove="imageresources\ic_topbar_centered2_normal.png" />
+    <Resource Remove="imageresources\ic_topbar_centered_click.png" />
+    <Resource Remove="imageresources\ic_topbar_centered_disable.png" />
+    <Resource Remove="imageresources\ic_topbar_centered_normal.png" />
+    <Resource Remove="imageresources\ic_topbar_communication-layout_click.png" />
+    <Resource Remove="imageresources\ic_topbar_communication-layout_disable.png" />
+    <Resource Remove="imageresources\ic_topbar_communication-layout_normal.png" />
+    <Resource Remove="imageresources\ic_topbar_craft_click.png" />
+    <Resource Remove="imageresources\ic_topbar_craft_disable.png" />
+    <Resource Remove="imageresources\ic_topbar_craft_normal.png" />
+    <Resource Remove="imageresources\ic_topbar_custom_click.png" />
+    <Resource Remove="imageresources\ic_topbar_custom_disable.png" />
+    <Resource Remove="imageresources\ic_topbar_custom_normal.png" />
+    <Resource Remove="imageresources\ic_topbar_data_click.png" />
+    <Resource Remove="imageresources\ic_topbar_data_disable.png" />
+    <Resource Remove="imageresources\ic_topbar_data_normal.png" />
+    <Resource Remove="imageresources\ic_topbar_empty-layer_click.png" />
+    <Resource Remove="imageresources\ic_topbar_empty-layer_disable.png" />
+    <Resource Remove="imageresources\ic_topbar_empty-layer_normal.png" />
+    <Resource Remove="imageresources\ic_topbar_execute_click.png" />
+    <Resource Remove="imageresources\ic_topbar_execute_disable.png" />
+    <Resource Remove="imageresources\ic_topbar_execute_normal.png" />
+    <Resource Remove="imageresources\ic_topbar_floor-layer_click.png" />
+    <Resource Remove="imageresources\ic_topbar_floor-layer_disable.png" />
+    <Resource Remove="imageresources\ic_topbar_floor-layer_normal.png" />
+    <Resource Remove="imageresources\ic_topbar_folder_dis.png" />
+    <Resource Remove="imageresources\ic_topbar_folder_disable.png" />
+    <Resource Remove="imageresources\ic_topbar_folder_disable_ng.png" />
+    <Resource Remove="imageresources\ic_topbar_folder_disable_ok.png" />
+    <Resource Remove="imageresources\ic_topbar_folder_nor.png" />
+    <Resource Remove="imageresources\ic_topbar_folder_normal.png" />
+    <Resource Remove="imageresources\ic_topbar_folder_normal_ng.png" />
+    <Resource Remove="imageresources\ic_topbar_folder_normal_ok.png" />
+    <Resource Remove="imageresources\ic_topbar_folder_sel.png" />
+    <Resource Remove="imageresources\ic_topbar_framechange_disable.png" />
+    <Resource Remove="imageresources\ic_topbar_framechange_normal.png" />
+    <Resource Remove="imageresources\ic_topbar_fronted-down_click.png" />
+    <Resource Remove="imageresources\ic_topbar_fronted-down_disable.png" />
+    <Resource Remove="imageresources\ic_topbar_fronted-down_normal.png" />
+    <Resource Remove="imageresources\ic_topbar_fronted-left_click.png" />
+    <Resource Remove="imageresources\ic_topbar_fronted-left_disable.png" />
+    <Resource Remove="imageresources\ic_topbar_fronted-left_normal.png" />
+    <Resource Remove="imageresources\ic_topbar_fronted-level_click.png" />
+    <Resource Remove="imageresources\ic_topbar_fronted-level_disable.png" />
+    <Resource Remove="imageresources\ic_topbar_fronted-level_normal.png" />
+    <Resource Remove="imageresources\ic_topbar_fronted-right_click.png" />
+    <Resource Remove="imageresources\ic_topbar_fronted-right_disable.png" />
+    <Resource Remove="imageresources\ic_topbar_fronted-right_normal.png" />
+    <Resource Remove="imageresources\ic_topbar_fronted-up_click.png" />
+    <Resource Remove="imageresources\ic_topbar_fronted-up_disable.png" />
+    <Resource Remove="imageresources\ic_topbar_fronted-up_normal.png" />
+    <Resource Remove="imageresources\ic_topbar_fronted-vertical_click.png" />
+    <Resource Remove="imageresources\ic_topbar_fronted-vertical_disable.png" />
+    <Resource Remove="imageresources\ic_topbar_fronted-vertical_normal.png" />
+    <Resource Remove="imageresources\ic_topbar_gather_click.png" />
+    <Resource Remove="imageresources\ic_topbar_gather_disable.png" />
+    <Resource Remove="imageresources\ic_topbar_gather_normal.png" />
+    <Resource Remove="imageresources\ic_topbar_hardware_click.png" />
+    <Resource Remove="imageresources\ic_topbar_hardware_disable.png" />
+    <Resource Remove="imageresources\ic_topbar_hardware_normal.png" />
+    <Resource Remove="imageresources\ic_topbar_heart-layout_click.png" />
+    <Resource Remove="imageresources\ic_topbar_heart-layout_disable.png" />
+    <Resource Remove="imageresources\ic_topbar_heart-layout_normal.png" />
+    <Resource Remove="imageresources\ic_topbar_help_click.png" />
+    <Resource Remove="imageresources\ic_topbar_help_disable.png" />
+    <Resource Remove="imageresources\ic_topbar_help_normal.png" />
+    <Resource Remove="imageresources\ic_topbar_interface_click.png" />
+    <Resource Remove="imageresources\ic_topbar_interface_disable.png" />
+    <Resource Remove="imageresources\ic_topbar_interface_normal.png" />
+    <Resource Remove="imageresources\ic_topbar_light-layout_click.png" />
+    <Resource Remove="imageresources\ic_topbar_light-layout_disable.png" />
+    <Resource Remove="imageresources\ic_topbar_light-layout_normal.png" />
+    <Resource Remove="imageresources\ic_topbar_log-layout_click.png" />
+    <Resource Remove="imageresources\ic_topbar_log-layout_disable.png" />
+    <Resource Remove="imageresources\ic_topbar_log-layout_normal.png" />
+    <Resource Remove="imageresources\ic_topbar_loop-execution_click.png" />
+    <Resource Remove="imageresources\ic_topbar_loop-execution_disable.png" />
+    <Resource Remove="imageresources\ic_topbar_loop-execution_normal.png" />
+    <Resource Remove="imageresources\ic_topbar_message_click.png" />
+    <Resource Remove="imageresources\ic_topbar_message_disable.png" />
+    <Resource Remove="imageresources\ic_topbar_message_normal.png" />
+    <Resource Remove="imageresources\ic_topbar_ng_click.png" />
+    <Resource Remove="imageresources\ic_topbar_ng_disable.png" />
+    <Resource Remove="imageresources\ic_topbar_ng_normal.png" />
+    <Resource Remove="imageresources\ic_topbar_ok_click.png" />
+    <Resource Remove="imageresources\ic_topbar_ok_disable.png" />
+    <Resource Remove="imageresources\ic_topbar_ok_normal.png" />
+    <Resource Remove="imageresources\ic_topbar_pic-layout_click.png" />
+    <Resource Remove="imageresources\ic_topbar_pic-layout_disable.png" />
+    <Resource Remove="imageresources\ic_topbar_pic-layout_normal.png" />
+    <Resource Remove="imageresources\ic_topbar_play_click.png" />
+    <Resource Remove="imageresources\ic_topbar_play_disable.png" />
+    <Resource Remove="imageresources\ic_topbar_play_normal.png" />
+    <Resource Remove="imageresources\ic_topbar_point_click.png" />
+    <Resource Remove="imageresources\ic_topbar_point_disable.png" />
+    <Resource Remove="imageresources\ic_topbar_point_normal.png" />
+    <Resource Remove="imageresources\ic_topbar_redo_disable.png" />
+    <Resource Remove="imageresources\ic_topbar_redo_normal.png" />
+    <Resource Remove="imageresources\ic_topbar_run_click.png" />
+    <Resource Remove="imageresources\ic_topbar_run_disable.png" />
+    <Resource Remove="imageresources\ic_topbar_run_normal.png" />
+    <Resource Remove="imageresources\ic_topbar_save_click.png" />
+    <Resource Remove="imageresources\ic_topbar_save_disable.png" />
+    <Resource Remove="imageresources\ic_topbar_save_normal.png" />
+    <Resource Remove="imageresources\ic_topbar_see_disable.png" />
+    <Resource Remove="imageresources\ic_topbar_see_normal.png" />
+    <Resource Remove="imageresources\ic_topbar_software_click.png" />
+    <Resource Remove="imageresources\ic_topbar_software_disable.png" />
+    <Resource Remove="imageresources\ic_topbar_software_normal.png" />
+    <Resource Remove="imageresources\ic_topbar_stopgrab_click.png" />
+    <Resource Remove="imageresources\ic_topbar_stopgrab_disable.png" />
+    <Resource Remove="imageresources\ic_topbar_stopgrab_normal.png" />
+    <Resource Remove="imageresources\ic_topbar_stop_click.png" />
+    <Resource Remove="imageresources\ic_topbar_stop_disable.png" />
+    <Resource Remove="imageresources\ic_topbar_stop_normal.png" />
+    <Resource Remove="imageresources\ic_topbar_suspend_click.png" />
+    <Resource Remove="imageresources\ic_topbar_suspend_disable.png" />
+    <Resource Remove="imageresources\ic_topbar_suspend_normal.png" />
+    <Resource Remove="imageresources\ic_topbar_system-layout_click.png" />
+    <Resource Remove="imageresources\ic_topbar_system-layout_disable.png" />
+    <Resource Remove="imageresources\ic_topbar_system-layout_normal.png" />
+    <Resource Remove="imageresources\ic_topbar_to-load_click.png" />
+    <Resource Remove="imageresources\ic_topbar_to-load_disable.png" />
+    <Resource Remove="imageresources\ic_topbar_to-load_normal.png" />
+    <Resource Remove="imageresources\ic_topbar_top-layer_click.png" />
+    <Resource Remove="imageresources\ic_topbar_top-layer_disable.png" />
+    <Resource Remove="imageresources\ic_topbar_top-layer_normal.png" />
+    <Resource Remove="imageresources\ic_topbar_undo_disable.png" />
+    <Resource Remove="imageresources\ic_topbar_undo_normal.png" />
+    <Resource Remove="imageresources\ic_topbar_versions_click.png" />
+    <Resource Remove="imageresources\ic_topbar_versions_disable.png" />
+    <Resource Remove="imageresources\ic_topbar_versions_normal.png" />
+    <Resource Remove="imageresources\ic_topbar_vision_click.png" />
+    <Resource Remove="imageresources\ic_topbar_vision_disable.png" />
+    <Resource Remove="imageresources\ic_topbar_vision_normal.png" />
+    <Resource Remove="imageresources\ic_topbar_vm-see_normal.png" />
+    <Resource Remove="imageresources\ic_topbar_vm-update_click.png" />
+    <Resource Remove="imageresources\ic_topbar_vm-update_disable.png" />
+    <Resource Remove="imageresources\ic_topbar_vm-update_normal.png" />
+    <Resource Remove="imageresources\ic_topbar_withdraw_click.png" />
+    <Resource Remove="imageresources\ic_topbar_withdraw_disable.png" />
+    <Resource Remove="imageresources\ic_topbar_withdraw_normal.png" />
+    <Resource Remove="imageresources\ic_topbar_work_click.png" />
+    <Resource Remove="imageresources\ic_topbar_work_disable.png" />
+    <Resource Remove="imageresources\ic_topbar_work_normal.png" />
+    <Resource Remove="imageresources\ic_topbar_w_execute_click.png" />
+    <Resource Remove="imageresources\ic_topbar_w_execute_disable.png" />
+    <Resource Remove="imageresources\ic_topbar_w_execute_normal.png" />
+    <Resource Remove="imageresources\ic_topbar_w_loop-execution_click.png" />
+    <Resource Remove="imageresources\ic_topbar_w_loop-execution_disable.png" />
+    <Resource Remove="imageresources\ic_topbar_w_loop-execution_normal.png" />
+    <Resource Remove="imageresources\ic_topbar_w_stopgrab_click.png" />
+    <Resource Remove="imageresources\ic_topbar_w_stopgrab_disable.png" />
+    <Resource Remove="imageresources\ic_topbar_w_stopgrab_normal.png" />
+    <Resource Remove="imageresources\ic_triggering_disable.png" />
+    <Resource Remove="imageresources\ic_triggering_focus.png" />
+    <Resource Remove="imageresources\ic_triggering_normal.png" />
+    <Resource Remove="imageresources\ic_two2_disable.png" />
+    <Resource Remove="imageresources\ic_two2_focus.png" />
+    <Resource Remove="imageresources\ic_two2_normal.png" />
+    <Resource Remove="imageresources\ic_two_focus.png" />
+    <Resource Remove="imageresources\ic_two_normal.png" />
+    <Resource Remove="imageresources\ic_usersetting_click.png" />
+    <Resource Remove="imageresources\ic_usersetting_normal.png" />
+    <Resource Remove="imageresources\ic_view-the-rendering_normal.png" />
+    <Resource Remove="imageresources\ic_view_add_normal.png" />
+    <Resource Remove="imageresources\ic_vm-result_click.png" />
+    <Resource Remove="imageresources\ic_vm-result_disable.png" />
+    <Resource Remove="imageresources\ic_vm-result_normal.png" />
+    <Resource Remove="imageresources\ic_vm_click.png" />
+    <Resource Remove="imageresources\ic_vm_disable.png" />
+    <Resource Remove="imageresources\ic_vm_normal.png" />
+    <Resource Remove="imageresources\ic_w_light-open_click.png" />
+    <Resource Remove="imageresources\ic_w_light-open_disable.png" />
+    <Resource Remove="imageresources\ic_w_light-open_normal.png" />
+    <Resource Remove="imageresources\ic_yes_x_click.png" />
+    <Resource Remove="imageresources\ic_yes_x_disable.png" />
+    <Resource Remove="imageresources\ic_yes_x_normal.png" />
+    <Resource Remove="imageresources\ic_上一层_click.png" />
+    <Resource Remove="imageresources\ic_上一层_normal.png" />
+    <Resource Remove="imageresources\ic_下一层_click.png" />
+    <Resource Remove="imageresources\ic_下一层_normal.png" />
+    <Resource Remove="imageresources\ic_中心定位_click.png" />
+    <Resource Remove="imageresources\ic_中心定位_disable.png" />
+    <Resource Remove="imageresources\ic_中心定位_normal.png" />
+    <Resource Remove="imageresources\ic_保存_click.png" />
+    <Resource Remove="imageresources\ic_保存_normal.png" />
+    <Resource Remove="imageresources\ic_右对齐.png" />
+    <Resource Remove="imageresources\ic_右对齐_click.png" />
+    <Resource Remove="imageresources\ic_垂直居中.png" />
+    <Resource Remove="imageresources\ic_垂直居中_click.png" />
+    <Resource Remove="imageresources\ic_垂直居中对齐.png" />
+    <Resource Remove="imageresources\ic_垂直居中对齐_click.png" />
+    <Resource Remove="imageresources\ic_子界面.png" />
+    <Resource Remove="imageresources\ic_对齐方式_click.png" />
+    <Resource Remove="imageresources\ic_对齐方式_normal.png" />
+    <Resource Remove="imageresources\ic_导出2_click.png" />
+    <Resource Remove="imageresources\ic_导出2_disable.png" />
+    <Resource Remove="imageresources\ic_导出2_normal.png" />
+    <Resource Remove="imageresources\ic_左对齐.png" />
+    <Resource Remove="imageresources\ic_左对齐_click.png" />
+    <Resource Remove="imageresources\ic_已标定.png" />
+    <Resource Remove="imageresources\ic_底层_click.png" />
+    <Resource Remove="imageresources\ic_底层_normal.png" />
+    <Resource Remove="imageresources\ic_底部对齐.png" />
+    <Resource Remove="imageresources\ic_底部对齐_click.png" />
+    <Resource Remove="imageresources\ic_开关控制.png" />
+    <Resource Remove="imageresources\ic_数据中心_disable.png" />
+    <Resource Remove="imageresources\ic_数据中心_focus.png" />
+    <Resource Remove="imageresources\ic_数据中心_normal.png" />
+    <Resource Remove="imageresources\ic_文件.png" />
+    <Resource Remove="imageresources\ic_文件_click.png" />
+    <Resource Remove="imageresources\ic_文件路径_click.png" />
+    <Resource Remove="imageresources\ic_文件路径_hover.png" />
+    <Resource Remove="imageresources\ic_文件路径_normal.png" />
+    <Resource Remove="imageresources\ic_新子流程_disable.png" />
+    <Resource Remove="imageresources\ic_新子流程_focus.png" />
+    <Resource Remove="imageresources\ic_新子流程_normal.png" />
+    <Resource Remove="imageresources\ic_标定_click.png" />
+    <Resource Remove="imageresources\ic_标定_normal.png" />
+    <Resource Remove="imageresources\ic_校验维护_click.png" />
+    <Resource Remove="imageresources\ic_校验维护_normal.png" />
+    <Resource Remove="imageresources\ic_水平居中.png" />
+    <Resource Remove="imageresources\ic_水平居中_click.png" />
+    <Resource Remove="imageresources\ic_水平居中对齐.png" />
+    <Resource Remove="imageresources\ic_水平居中对齐_click.png" />
+    <Resource Remove="imageresources\ic_清空图片_click.png" />
+    <Resource Remove="imageresources\ic_清空图片_disable.png" />
+    <Resource Remove="imageresources\ic_清空图片_normal.png" />
+    <Resource Remove="imageresources\ic_箭头_click.png" />
+    <Resource Remove="imageresources\ic_箭头_disable.png" />
+    <Resource Remove="imageresources\ic_箭头_normal.png" />
+    <Resource Remove="imageresources\ic_绘制圆_click.png" />
+    <Resource Remove="imageresources\ic_绘制圆_disable.png" />
+    <Resource Remove="imageresources\ic_绘制圆_normal.png" />
+    <Resource Remove="imageresources\ic_绘制坐标_click.png" />
+    <Resource Remove="imageresources\ic_绘制坐标_disable.png" />
+    <Resource Remove="imageresources\ic_绘制坐标_normal.png" />
+    <Resource Remove="imageresources\ic_绘制矩形_click.png" />
+    <Resource Remove="imageresources\ic_绘制矩形_disable.png" />
+    <Resource Remove="imageresources\ic_绘制矩形_normal.png" />
+    <Resource Remove="imageresources\ic_缺陷检测_click.png" />
+    <Resource Remove="imageresources\ic_缺陷检测_normal.png" />
+    <Resource Remove="imageresources\ic_路径查询_hover.png" />
+    <Resource Remove="imageresources\ic_路径查询_normal.png" />
+    <Resource Remove="imageresources\ic_辅助线_click.png" />
+    <Resource Remove="imageresources\ic_辅助线_disable.png" />
+    <Resource Remove="imageresources\ic_辅助线_normal.png" />
+    <Resource Remove="imageresources\ic_输入框.png" />
+    <Resource Remove="imageresources\ic_间距检测_click.png" />
+    <Resource Remove="imageresources\ic_间距检测_normal.png" />
+    <Resource Remove="imageresources\ic_顶层_click.png" />
+    <Resource Remove="imageresources\ic_顶层_normal.png" />
+    <Resource Remove="imageresources\ic_顶部对齐.png" />
+    <Resource Remove="imageresources\ic_顶部对齐_click.png" />
+    <Resource Remove="imageresources\imagebg.bmp" />
+    <Resource Remove="imageresources\image_addparameter.png" />
+    <Resource Remove="imageresources\image_openfile.png" />
+    <Resource Remove="imageresources\initimage.png" />
+    <Resource Remove="imageresources\inputbox_combo_ic_triangle_focus.png" />
+    <Resource Remove="imageresources\inputbox_ic_triangle_top_click.png" />
+    <Resource Remove="imageresources\inputbox_ic_triangle_top_normal.png" />
+    <Resource Remove="imageresources\label_h_click.png" />
+    <Resource Remove="imageresources\label_h_normal.png" />
+    <Resource Remove="imageresources\label_p_click.png" />
+    <Resource Remove="imageresources\label_p_normal.png" />
+    <Resource Remove="imageresources\label_t_click.png" />
+    <Resource Remove="imageresources\label_t_normal.png" />
+    <Resource Remove="imageresources\layers-alignment-bottom.png" />
+    <Resource Remove="imageresources\layers-alignment-center.png" />
+    <Resource Remove="imageresources\layers-alignment-horizspacemakeequal.png" />
+    <Resource Remove="imageresources\layers-alignment-left.png" />
+    <Resource Remove="imageresources\layers-alignment-middle.png" />
+    <Resource Remove="imageresources\layers-alignment-right.png" />
+    <Resource Remove="imageresources\layers-alignment.png" />
+    <Resource Remove="imageresources\layers-arrange-back.png" />
+    <Resource Remove="imageresources\layers-arrange.png" />
+    <Resource Remove="imageresources\layers-stack-arrange-back.png" />
+    <Resource Remove="imageresources\layers-stack-arrange.png" />
+    <Resource Remove="imageresources\leftarrow_hover.png" />
+    <Resource Remove="imageresources\leftarrow_normal.png" />
+    <Resource Remove="imageresources\license.txt" />
+    <Resource Remove="imageresources\little_base_click.png" />
+    <Resource Remove="imageresources\little_base_hover.png" />
+    <Resource Remove="imageresources\lock.png" />
+    <Resource Remove="imageresources\locked.png" />
+    <Resource Remove="imageresources\lock_click.png" />
+    <Resource Remove="imageresources\lock_normal.png" />
+    <Resource Remove="imageresources\logo.ico" />
+    <Resource Remove="imageresources\logout_click.png" />
+    <Resource Remove="imageresources\logo_hik.png" />
+    <Resource Remove="imageresources\logo_vision.png" />
+    <Resource Remove="imageresources\magnifying_click.png" />
+    <Resource Remove="imageresources\magnifying_normal.png" />
+    <Resource Remove="imageresources\max.png" />
+    <Resource Remove="imageresources\max_dis.png" />
+    <Resource Remove="imageresources\measure_click.png" />
+    <Resource Remove="imageresources\measure_normal.png" />
+    <Resource Remove="imageresources\menu_arrow.png" />
+    <Resource Remove="imageresources\menu_normal.png" />
+    <Resource Remove="imageresources\menu_tick.png" />
+    <Resource Remove="imageresources\microup.png" />
+    <Resource Remove="imageresources\microup_click.png" />
+    <Resource Remove="imageresources\min.png" />
+    <Resource Remove="imageresources\min_dis.png" />
+    <Resource Remove="imageresources\modal_fold_normal.png" />
+    <Resource Remove="imageresources\modal_右箭头_normal.png" />
+    <Resource Remove="imageresources\more_click.png" />
+    <Resource Remove="imageresources\more_normal.png" />
+    <Resource Remove="imageresources\msg_close_click.png" />
+    <Resource Remove="imageresources\msg_close_normal.png" />
+    <Resource Remove="imageresources\new_click.png" />
+    <Resource Remove="imageresources\new_disable.png" />
+    <Resource Remove="imageresources\new_normal.png" />
+    <Resource Remove="imageresources\new_x_click.png" />
+    <Resource Remove="imageresources\new_x_disable.png" />
+    <Resource Remove="imageresources\new_x_normal.png" />
+    <Resource Remove="imageresources\no-camera-big.png" />
+    <Resource Remove="imageresources\not-see_normal.png" />
+    <Resource Remove="imageresources\not-_see_click.png" />
+    <Resource Remove="imageresources\notextrender.png" />
+    <Resource Remove="imageresources\notextrenderhover.png" />
+    <Resource Remove="imageresources\off.png" />
+    <Resource Remove="imageresources\ok.png" />
+    <Resource Remove="imageresources\ok和ng.png" />
+    <Resource Remove="imageresources\on.png" />
+    <Resource Remove="imageresources\operation_icon.png" />
+    <Resource Remove="imageresources\orientation_down.png" />
+    <Resource Remove="imageresources\orientation_left.png" />
+    <Resource Remove="imageresources\orientation_right.png" />
+    <Resource Remove="imageresources\orientation_up.png" />
+    <Resource Remove="imageresources\paint-can-color.png" />
+    <Resource Remove="imageresources\pantoolcursor.cur" />
+    <Resource Remove="imageresources\pantoolcursormousedown.cur" />
+    <Resource Remove="imageresources\pic.png" />
+    <Resource Remove="imageresources\pic_empty.png" />
+    <Resource Remove="imageresources\pic_picture.png" />
+    <Resource Remove="imageresources\preview_click.png" />
+    <Resource Remove="imageresources\preview_normal.png" />
+    <Resource Remove="imageresources\radiobtn_off_disable.png" />
+    <Resource Remove="imageresources\reduce_click.png" />
+    <Resource Remove="imageresources\reduce_normal.png" />
+    <Resource Remove="imageresources\reload_disable.png" />
+    <Resource Remove="imageresources\reload_normal.png" />
+    <Resource Remove="imageresources\remove_click.png" />
+    <Resource Remove="imageresources\remove_normal.png" />
+    <Resource Remove="imageresources\resize.png" />
+    <Resource Remove="imageresources\resize_hover.png" />
+    <Resource Remove="imageresources\result_pack-up_normal.png" />
+    <Resource Remove="imageresources\right.png" />
+    <Resource Remove="imageresources\rightarrow_hover.png" />
+    <Resource Remove="imageresources\rightarrow_normal.png" />
+    <Resource Remove="imageresources\rotate.cur" />
+    <Resource Remove="imageresources\searchicon.png" />
+    <Resource Remove="imageresources\see_click.png" />
+    <Resource Remove="imageresources\see_normal.png" />
+    <Resource Remove="imageresources\switch_off.png" />
+    <Resource Remove="imageresources\switch_off_disable.png" />
+    <Resource Remove="imageresources\switch_on.png" />
+    <Resource Remove="imageresources\switch_on_disable.png" />
+    <Resource Remove="imageresources\swith_off.png" />
+    <Resource Remove="imageresources\swith_off_dark.png" />
+    <Resource Remove="imageresources\swith_off_disable.png" />
+    <Resource Remove="imageresources\swith_off_white.png" />
+    <Resource Remove="imageresources\swith_on.png" />
+    <Resource Remove="imageresources\swith_on_dark.png" />
+    <Resource Remove="imageresources\swith_on_disable.png" />
+    <Resource Remove="imageresources\swith_on_silverorange.png" />
+    <Resource Remove="imageresources\tabbar_ic_refresh_click.png" />
+    <Resource Remove="imageresources\tabbar_ic_refresh_normal.png" />
+    <Resource Remove="imageresources\tabbar_ic_remove_click.png" />
+    <Resource Remove="imageresources\tabbar_ic_remove_disable.png" />
+    <Resource Remove="imageresources\tabbar_ic_remove_normal.png" />
+    <Resource Remove="imageresources\tag.png" />
+    <Resource Remove="imageresources\textrender.png" />
+    <Resource Remove="imageresources\textrenderhover.png" />
+    <Resource Remove="imageresources\toolbarrunrepeat_disable.png" />
+    <Resource Remove="imageresources\toolbarrunrepeat_normal.png" />
+    <Resource Remove="imageresources\toolbarsave_disable.png" />
+    <Resource Remove="imageresources\toolbarsave_normal.png" />
+    <Resource Remove="imageresources\toolbarstart_disable.png" />
+    <Resource Remove="imageresources\toolbarstart_normal.png" />
+    <Resource Remove="imageresources\toolbarstop_disable.png" />
+    <Resource Remove="imageresources\toolbarstop_n.png" />
+    <Resource Remove="imageresources\toolbartriangleopen_click.png" />
+    <Resource Remove="imageresources\toolbartriangleopen_normal.png" />
+    <Resource Remove="imageresources\toolbartrianglepackup_click.png" />
+    <Resource Remove="imageresources\toolbartrianglepackup_normal.png" />
+    <Resource Remove="imageresources\toolbar_universal5.png" />
+    <Resource Remove="imageresources\toolbar_universal5_disable.png" />
+    <Resource Remove="imageresources\toolgroupcali_f.png" />
+    <Resource Remove="imageresources\toolgroupcali_n.png" />
+    <Resource Remove="imageresources\tool_right_ic_1比1_click.png" />
+    <Resource Remove="imageresources\tool_right_ic_1比1_hover.png" />
+    <Resource Remove="imageresources\tool_right_ic_full-screen_click.png" />
+    <Resource Remove="imageresources\tool_right_ic_full-screen_hover.png" />
+    <Resource Remove="imageresources\triangle_close_focus.png" />
+    <Resource Remove="imageresources\triangle_close_normal.png" />
+    <Resource Remove="imageresources\triangle_open_focus.png" />
+    <Resource Remove="imageresources\triangle_open_normal.png" />
+    <Resource Remove="imageresources\turnleft.png" />
+    <Resource Remove="imageresources\turnleftend.png" />
+    <Resource Remove="imageresources\turnright.png" />
+    <Resource Remove="imageresources\turnrightend.png" />
+    <Resource Remove="imageresources\u1076_selected.png" />
+    <Resource Remove="imageresources\u1096.png" />
+    <Resource Remove="imageresources\u166.png" />
+    <Resource Remove="imageresources\u752.png" />
+    <Resource Remove="imageresources\unchecked.png" />
+    <Resource Remove="imageresources\unchecked1.png" />
+    <Resource Remove="imageresources\unchecked_dis.png" />
+    <Resource Remove="imageresources\unchecked_disable.png" />
+    <Resource Remove="imageresources\unchecked_hov.png" />
+    <Resource Remove="imageresources\unchecked_nor.png" />
+    <Resource Remove="imageresources\unlock.png" />
+    <Resource Remove="imageresources\unlock_click.png" />
+    <Resource Remove="imageresources\unlock_hover.png" />
+    <Resource Remove="imageresources\unlock_normal.png" />
+    <Resource Remove="imageresources\up_click.png" />
+    <Resource Remove="imageresources\up_normal.png" />
+    <Resource Remove="imageresources\user.png" />
+    <Resource Remove="imageresources\user_u.png" />
+    <Resource Remove="imageresources\using.png" />
+    <Resource Remove="imageresources\using_blue.png" />
+    <Resource Remove="imageresources\view-original-image-_normal.png" />
+    <Resource Remove="imageresources\waring.png" />
+    <Resource Remove="imageresources\welcome.png" />
+    <Resource Remove="imageresources\windowauz.png" />
+    <Resource Remove="imageresources\windowbg_click.png" />
+    <Resource Remove="imageresources\windowbg_hover.png" />
+    <Resource Remove="imageresources\windowclose.png" />
+    <Resource Remove="imageresources\windowmin.png" />
+    <Resource Remove="imageresources\windowshift_ic_maximize.png" />
+    <Resource Remove="imageresources\windowshift_ic_minimize.png" />
+    <Resource Remove="imageresources\windowshift_ic_normal.png" />
+    <Resource Remove="imageresources\window_help.png" />
+    <Resource Remove="imageresources\window_more_x_click.png" />
+    <Resource Remove="imageresources\window_more_x_disable.png" />
+    <Resource Remove="imageresources\window_more_x_normal.png" />
+    <Resource Remove="imageresources\window_open_disable.png" />
+    <Resource Remove="imageresources\window_open_focus.png" />
+    <Resource Remove="imageresources\window_open_hover.png" />
+    <Resource Remove="imageresources\window_open_normal.png" />
+    <Resource Remove="imageresources\win_close_hov.png" />
+    <Resource Remove="imageresources\win_close_sel.png" />
+    <Resource Remove="imageresources\win_max_hov.png" />
+    <Resource Remove="imageresources\win_max_sel.png" />
+    <Resource Remove="imageresources\win_min_hov.png" />
+    <Resource Remove="imageresources\win_min_sel.png" />
+    <Resource Remove="imageresources\wrap-option.png" />
+    <Resource Remove="imageresources\zoomin.png" />
+    <Resource Remove="imageresources\zoominfrontend.png" />
+    <Resource Remove="imageresources\zoomin_1.png" />
+    <Resource Remove="imageresources\zoomout.png" />
+    <Resource Remove="imageresources\zoomoutfrontend.png" />
+    <Resource Remove="imageresources\zoomout_1.png" />
+    <Resource Remove="imageresources\关联性.png" />
+    <Resource Remove="imageresources\图像.png" />
+    <Resource Remove="imageresources\图像运行_图片.png" />
+    <Resource Remove="imageresources\图片.png" />
+    <Resource Remove="imageresources\多行文本框.png" />
+    <Resource Remove="imageresources\容器通用.png" />
+    <Resource Remove="imageresources\按钮.png" />
+    <Resource Remove="imageresources\控件通用.png" />
+    <Resource Remove="imageresources\数据通用.png" />
+    <Resource Remove="imageresources\文本框.png" />
+    <Resource Remove="imageresources\滑块_click.png" />
+    <Resource Remove="imageresources\滑块_normal.png" />
+    <Resource Remove="imageresources\点击效果.png" />
+    <Resource Remove="imageresources\生产统计.png" />
+    <Resource Remove="imageresources\界面编辑器.png" />
+    <Resource Remove="imageresources\登录信息.png" />
+    <Resource Remove="imageresources\矩形.png" />
+    <Resource Remove="imageresources\线图.png" />
+    <Resource Remove="imageresources\线图阵列.png" />
+    <Resource Remove="imageresources\组件通用.png" />
+    <Resource Remove="imageresources\组合框.png" />
+    <Resource Remove="imageresources\缺省图片.png" />
+    <Resource Remove="imageresources\自动生成_click.png" />
+    <Resource Remove="imageresources\自动生成_normal.png" />
+    <Resource Remove="imageresources\表格.png" />
+    <Resource Remove="imageresources\运行控制.png" />
+    <Resource Remove="imageresources\运行控制_停止运行.png" />
+    <Resource Remove="imageresources\运行控制_多次运行.png" />
+    <Resource Remove="imageresources\运行控制单次_运行.png" />
+    <Resource Remove="imageresources\运行状态.png" />
+    <Resource Remove="imageresources\运行状态_图标.png" />
+    <Resource Remove="imageresources\适配分辨率_normal.png" />
+    <Resource Remove="imageresources\适配分辨率_点击.png" />
+    <Resource Remove="imageresources\配置_空状态.png" />
+    <Resource Remove="imageresources\饼图.png" />
+    <Resource Remove="imageresources\鼠标双向箭头.png" />
+    <Resource Remove="imageresources\鼠标旋转箭头.png" />
+    <Resource Include="imageresources\11.png" LogicalName="imageresources/11.png" />
+    <Resource Include="imageresources\1l.png" LogicalName="imageresources/1l.png" />
+    <Resource Include="imageresources\1u.png" LogicalName="imageresources/1u.png" />
+    <Resource Include="imageresources\1比1_click.png" LogicalName="imageresources/1比1_click.png" />
+    <Resource Include="imageresources\1比1_normal.png" LogicalName="imageresources/1比1_normal.png" />
+    <Resource Include="imageresources\2l1.png" LogicalName="imageresources/2l1.png" />
+    <Resource Include="imageresources\2l2.png" LogicalName="imageresources/2l2.png" />
+    <Resource Include="imageresources\2u1.png" LogicalName="imageresources/2u1.png" />
+    <Resource Include="imageresources\2u2.png" LogicalName="imageresources/2u2.png" />
+    <Resource Include="imageresources\4l.png" LogicalName="imageresources/4l.png" />
+    <Resource Include="imageresources\4u.png" LogicalName="imageresources/4u.png" />
+    <Resource Include="imageresources\6l1.png" LogicalName="imageresources/6l1.png" />
+    <Resource Include="imageresources\6l2.png" LogicalName="imageresources/6l2.png" />
+    <Resource Include="imageresources\6u1.png" LogicalName="imageresources/6u1.png" />
+    <Resource Include="imageresources\6u2.png" LogicalName="imageresources/6u2.png" />
+    <Resource Include="imageresources\account_pswd.ico" LogicalName="imageresources/account_pswd.ico" />
+    <Resource Include="imageresources\account_user.ico" LogicalName="imageresources/account_user.ico" />
+    <Resource Include="imageresources\add_application.png" LogicalName="imageresources/add_application.png" />
+    <Resource Include="imageresources\add_click.png" LogicalName="imageresources/add_click.png" />
+    <Resource Include="imageresources\add_click_big.png" LogicalName="imageresources/add_click_big.png" />
+    <Resource Include="imageresources\add_disable.png" LogicalName="imageresources/add_disable.png" />
+    <Resource Include="imageresources\add_normal.png" LogicalName="imageresources/add_normal.png" />
+    <Resource Include="imageresources\add_normal_big.png" LogicalName="imageresources/add_normal_big.png" />
+    <Resource Include="imageresources\admin_normal.png" LogicalName="imageresources/admin_normal.png" />
+    <Resource Include="imageresources\arrow.png" LogicalName="imageresources/arrow.png" />
+    <Resource Include="imageresources\arrow_close.png" LogicalName="imageresources/arrow_close.png" />
+    <Resource Include="imageresources\arrow_down.png" LogicalName="imageresources/arrow_down.png" />
+    <Resource Include="imageresources\arrow_left.png" LogicalName="imageresources/arrow_left.png" />
+    <Resource Include="imageresources\arrow_open.png" LogicalName="imageresources/arrow_open.png" />
+    <Resource Include="imageresources\arrow_right.png" LogicalName="imageresources/arrow_right.png" />
+    <Resource Include="imageresources\arrow_right_frontend.png" LogicalName="imageresources/arrow_right_frontend.png" />
+    <Resource Include="imageresources\ask.png" LogicalName="imageresources/ask.png" />
+    <Resource Include="imageresources\ayers-alignment-vertspacemakeequal.png" LogicalName="imageresources/ayers-alignment-vertspacemakeequal.png" />
+    <Resource Include="imageresources\back_click.png" LogicalName="imageresources/back_click.png" />
+    <Resource Include="imageresources\back_normal.png" LogicalName="imageresources/back_normal.png" />
+    <Resource Include="imageresources\bg_painting_focus.png" LogicalName="imageresources/bg_painting_focus.png" />
+    <Resource Include="imageresources\btnbg_click.png" LogicalName="imageresources/btnbg_click.png" />
+    <Resource Include="imageresources\btnbg_hover.png" LogicalName="imageresources/btnbg_hover.png" />
+    <Resource Include="imageresources\btn_高级参数_downarrow.png" LogicalName="imageresources/btn_高级参数_downarrow.png" />
+    <Resource Include="imageresources\btn_高级参数_uparrow.png" LogicalName="imageresources/btn_高级参数_uparrow.png" />
+    <Resource Include="imageresources\canvas.png" LogicalName="imageresources/canvas.png" />
+    <Resource Include="imageresources\change_click.png" LogicalName="imageresources/change_click.png" />
+    <Resource Include="imageresources\change_normal.png" LogicalName="imageresources/change_normal.png" />
+    <Resource Include="imageresources\chartdata.png" LogicalName="imageresources/chartdata.png" />
+    <Resource Include="imageresources\check-box_off.png" LogicalName="imageresources/check-box_off.png" />
+    <Resource Include="imageresources\check-box_on.png" LogicalName="imageresources/check-box_on.png" />
+    <Resource Include="imageresources\check2-box_off.png" LogicalName="imageresources/check2-box_off.png" />
+    <Resource Include="imageresources\check2-box_on.png" LogicalName="imageresources/check2-box_on.png" />
+    <Resource Include="imageresources\checkbox.png" LogicalName="imageresources/checkbox.png" />
+    <Resource Include="imageresources\checked.png" LogicalName="imageresources/checked.png" />
+    <Resource Include="imageresources\checked1.png" LogicalName="imageresources/checked1.png" />
+    <Resource Include="imageresources\checked_dis.png" LogicalName="imageresources/checked_dis.png" />
+    <Resource Include="imageresources\checked_enabled.png" LogicalName="imageresources/checked_enabled.png" />
+    <Resource Include="imageresources\chexiao.png" LogicalName="imageresources/chexiao.png" />
+    <Resource Include="imageresources\chexiao_hover.png" LogicalName="imageresources/chexiao_hover.png" />
+    <Resource Include="imageresources\class.png" LogicalName="imageresources/class.png" />
+    <Resource Include="imageresources\close.png" LogicalName="imageresources/close.png" />
+    <Resource Include="imageresources\close_btn.png" LogicalName="imageresources/close_btn.png" />
+    <Resource Include="imageresources\close_dis.png" LogicalName="imageresources/close_dis.png" />
+    <Resource Include="imageresources\colorchart.png" LogicalName="imageresources/colorchart.png" />
+    <Resource Include="imageresources\combobox_time_click.png" LogicalName="imageresources/combobox_time_click.png" />
+    <Resource Include="imageresources\combobox_time_normal.png" LogicalName="imageresources/combobox_time_normal.png" />
+    <Resource Include="imageresources\combo_ic_bottom_click.png" LogicalName="imageresources/combo_ic_bottom_click.png" />
+    <Resource Include="imageresources\combo_ic_bottom_normal.png" LogicalName="imageresources/combo_ic_bottom_normal.png" />
+    <Resource Include="imageresources\combo_ic_top_click.png" LogicalName="imageresources/combo_ic_top_click.png" />
+    <Resource Include="imageresources\combo_ic_top_normal.png" LogicalName="imageresources/combo_ic_top_normal.png" />
+    <Resource Include="imageresources\combo_ic_triangle_click.png" LogicalName="imageresources/combo_ic_triangle_click.png" />
+    <Resource Include="imageresources\combo_ic_triangle_normal.png" LogicalName="imageresources/combo_ic_triangle_normal.png" />
+    <Resource Include="imageresources\combo_ic_triangle__normal.png" LogicalName="imageresources/combo_ic_triangle__normal.png" />
+    <Resource Include="imageresources\combo_ic_关联_click.png" LogicalName="imageresources/combo_ic_关联_click.png" />
+    <Resource Include="imageresources\combo_ic_关联_hover.png" LogicalName="imageresources/combo_ic_关联_hover.png" />
+    <Resource Include="imageresources\combo_ic_关联_normal.png" LogicalName="imageresources/combo_ic_关联_normal.png" />
+    <Resource Include="imageresources\combo_list_ic_downarrow.png" LogicalName="imageresources/combo_list_ic_downarrow.png" />
+    <Resource Include="imageresources\combo_list_ic_rightarrow.png" LogicalName="imageresources/combo_list_ic_rightarrow.png" />
+    <Resource Include="imageresources\config.png" LogicalName="imageresources/config.png" />
+    <Resource Include="imageresources\config_hover.png" LogicalName="imageresources/config_hover.png" />
+    <Resource Include="imageresources\copy.png" LogicalName="imageresources/copy.png" />
+    <Resource Include="imageresources\copy_click.png" LogicalName="imageresources/copy_click.png" />
+    <Resource Include="imageresources\default.png" LogicalName="imageresources/default.png" />
+    <Resource Include="imageresources\deletetab_click.png" LogicalName="imageresources/deletetab_click.png" />
+    <Resource Include="imageresources\deletetab_normal.png" LogicalName="imageresources/deletetab_normal.png" />
+    <Resource Include="imageresources\delete_click.png" LogicalName="imageresources/delete_click.png" />
+    <Resource Include="imageresources\delete_disable.png" LogicalName="imageresources/delete_disable.png" />
+    <Resource Include="imageresources\delete_normal.png" LogicalName="imageresources/delete_normal.png" />
+    <Resource Include="imageresources\delete_orange.png" LogicalName="imageresources/delete_orange.png" />
+    <Resource Include="imageresources\disable.png" LogicalName="imageresources/disable.png" />
+    <Resource Include="imageresources\down_click.png" LogicalName="imageresources/down_click.png" />
+    <Resource Include="imageresources\down_normal.png" LogicalName="imageresources/down_normal.png" />
+    <Resource Include="imageresources\drop-down-box_normal.png" LogicalName="imageresources/drop-down box_normal.png" />
+    <Resource Include="imageresources\dropdwon_click.png" LogicalName="imageresources/dropdwon_click.png" />
+    <Resource Include="imageresources\dropdwon_normal.png" LogicalName="imageresources/dropdwon_normal.png" />
+    <Resource Include="imageresources\edit-bold.png" LogicalName="imageresources/edit-bold.png" />
+    <Resource Include="imageresources\edit-color.png" LogicalName="imageresources/edit-color.png" />
+    <Resource Include="imageresources\edit-italic.png" LogicalName="imageresources/edit-italic.png" />
+    <Resource Include="imageresources\edit-strike.png" LogicalName="imageresources/edit-strike.png" />
+    <Resource Include="imageresources\edit-underline.png" LogicalName="imageresources/edit-underline.png" />
+    <Resource Include="imageresources\edit.png" LogicalName="imageresources/edit.png" />
+    <Resource Include="imageresources\edit_click.png" LogicalName="imageresources/edit_click.png" />
+    <Resource Include="imageresources\edit_disable.png" LogicalName="imageresources/edit_disable.png" />
+    <Resource Include="imageresources\edit_normal.png" LogicalName="imageresources/edit_normal.png" />
+    <Resource Include="imageresources\edit_normal2.png" LogicalName="imageresources/edit_normal2.png" />
+    <Resource Include="imageresources\empty.png" LogicalName="imageresources/empty.png" />
+    <Resource Include="imageresources\error.png" LogicalName="imageresources/error.png" />
+    <Resource Include="imageresources\expand.png" LogicalName="imageresources/expand.png" />
+    <Resource Include="imageresources\fine-tuning-box_up_disable.png" LogicalName="imageresources/fine-tuning box_up_disable.png" />
+    <Resource Include="imageresources\fine-tuning-box_up_focus.png" LogicalName="imageresources/fine-tuning box_up_focus.png" />
+    <Resource Include="imageresources\fine-tuning-box_up_normal.png" LogicalName="imageresources/fine-tuning box_up_normal.png" />
+    <Resource Include="imageresources\fold.png" LogicalName="imageresources/fold.png" />
+    <Resource Include="imageresources\fresh.png" LogicalName="imageresources/fresh.png" />
+    <Resource Include="imageresources\fresh_hover.png" LogicalName="imageresources/fresh_hover.png" />
+    <Resource Include="imageresources\full-screen_click.png" LogicalName="imageresources/full-screen_click.png" />
+    <Resource Include="imageresources\full-screen_normal.png" LogicalName="imageresources/full-screen_normal.png" />
+    <Resource Include="imageresources\fullscreen.png" LogicalName="imageresources/fullscreen.png" />
+    <Resource Include="imageresources\gray_down.png" LogicalName="imageresources/gray_down.png" />
+    <Resource Include="imageresources\gray_down_dis.png" LogicalName="imageresources/gray_down_dis.png" />
+    <Resource Include="imageresources\gray_down_sel.png" LogicalName="imageresources/gray_down_sel.png" />
+    <Resource Include="imageresources\gray_search.png" LogicalName="imageresources/gray_search.png" />
+    <Resource Include="imageresources\gray_search_click.png" LogicalName="imageresources/gray_search_click.png" />
+    <Resource Include="imageresources\gray_search_hover.png" LogicalName="imageresources/gray_search_hover.png" />
+    <Resource Include="imageresources\gray_triangle.png" LogicalName="imageresources/gray_triangle.png" />
+    <Resource Include="imageresources\gray_triangle_sel.png" LogicalName="imageresources/gray_triangle_sel.png" />
+    <Resource Include="imageresources\gray_up.png" LogicalName="imageresources/gray_up.png" />
+    <Resource Include="imageresources\gray_up_dis.png" LogicalName="imageresources/gray_up_dis.png" />
+    <Resource Include="imageresources\gray_up_sel.png" LogicalName="imageresources/gray_up_sel.png" />
+    <Resource Include="imageresources\grid.png" LogicalName="imageresources/grid.png" />
+    <Resource Include="imageresources\gridbrushimg.png" LogicalName="imageresources/gridbrushimg.png" />
+    <Resource Include="imageresources\group2.png" LogicalName="imageresources/group2.png" />
+    <Resource Include="imageresources\icons.16x16.copyicon.png" LogicalName="imageresources/icons.16x16.copyicon.png" />
+    <Resource Include="imageresources\icons.16x16.cuticon.png" LogicalName="imageresources/icons.16x16.cuticon.png" />
+    <Resource Include="imageresources\icons.16x16.deleteicon.png" LogicalName="imageresources/icons.16x16.deleteicon.png" />
+    <Resource Include="imageresources\icons.16x16.gridsnap.png" LogicalName="imageresources/icons.16x16.gridsnap.png" />
+    <Resource Include="imageresources\icons.16x16.guidesnap.png" LogicalName="imageresources/icons.16x16.guidesnap.png" />
+    <Resource Include="imageresources\icons.16x16.pasteicon.png" LogicalName="imageresources/icons.16x16.pasteicon.png" />
+    <Resource Include="imageresources\icons.16x16.properties.categorized.png" LogicalName="imageresources/icons.16x16.properties.categorized.png" />
+    <Resource Include="imageresources\icons.16x16.properties.events.png" LogicalName="imageresources/icons.16x16.properties.events.png" />
+    <Resource Include="imageresources\icons.16x16.properties.properties.png" LogicalName="imageresources/icons.16x16.properties.properties.png" />
+    <Resource Include="imageresources\icons.16x16.properties.sortalphabet.png" LogicalName="imageresources/icons.16x16.properties.sortalphabet.png" />
+    <Resource Include="imageresources\icons.16x16.redoicon.png" LogicalName="imageresources/icons.16x16.redoicon.png" />
+    <Resource Include="imageresources\icons.16x16.undoicon.png" LogicalName="imageresources/icons.16x16.undoicon.png" />
+    <Resource Include="imageresources\icons.16x16.wpfoutline.eye.png" LogicalName="imageresources/icons.16x16.wpfoutline.eye.png" />
+    <Resource Include="imageresources\icons.16x16.wpfoutline.eyeclose.png" LogicalName="imageresources/icons.16x16.wpfoutline.eyeclose.png" />
+    <Resource Include="imageresources\icons.32x32.emptyprojecticon.png" LogicalName="imageresources/icons.32x32.emptyprojecticon.png" />
+    <Resource Include="imageresources\icon_edit_click.png" LogicalName="imageresources/icon_edit_click.png" />
+    <Resource Include="imageresources\icon_edit_disable.png" LogicalName="imageresources/icon_edit_disable.png" />
+    <Resource Include="imageresources\icon_edit_normal.png" LogicalName="imageresources/icon_edit_normal.png" />
+    <Resource Include="imageresources\icon_nav_close_normal.png" LogicalName="imageresources/icon_nav_close_normal.png" />
+    <Resource Include="imageresources\icon_nav_maximize_normal.png" LogicalName="imageresources/icon_nav_maximize_normal.png" />
+    <Resource Include="imageresources\icon_nav_min_normal.png" LogicalName="imageresources/icon_nav_min_normal.png" />
+    <Resource Include="imageresources\icon_nav_reduce_normal.png" LogicalName="imageresources/icon_nav_reduce_normal.png" />
+    <Resource Include="imageresources\icon_process.png" LogicalName="imageresources/icon_process.png" />
+    <Resource Include="imageresources\icon_slider_orange.png" LogicalName="imageresources/icon_slider_orange.png" />
+    <Resource Include="imageresources\icon_slider_white.png" LogicalName="imageresources/icon_slider_white.png" />
+    <Resource Include="imageresources\icon_state_abnormal.png" LogicalName="imageresources/icon_state_abnormal.png" />
+    <Resource Include="imageresources\icon_state_normal.png" LogicalName="imageresources/icon_state_normal.png" />
+    <Resource Include="imageresources\icon_time_arrow2_left_hover.png" LogicalName="imageresources/icon_time_arrow2_left_hover.png" />
+    <Resource Include="imageresources\icon_time_arrow2_left_normal.png" LogicalName="imageresources/icon_time_arrow2_left_normal.png" />
+    <Resource Include="imageresources\icon_time_arrow2_right_hover.png" LogicalName="imageresources/icon_time_arrow2_right_hover.png" />
+    <Resource Include="imageresources\icon_time_arrow2_right_normal.png" LogicalName="imageresources/icon_time_arrow2_right_normal.png" />
+    <Resource Include="imageresources\icon_time_arrow_left_hover.png" LogicalName="imageresources/icon_time_arrow_left_hover.png" />
+    <Resource Include="imageresources\icon_time_arrow_left_normal.png" LogicalName="imageresources/icon_time_arrow_left_normal.png" />
+    <Resource Include="imageresources\icon_time_arrow_right_hover.png" LogicalName="imageresources/icon_time_arrow_right_hover.png" />
+    <Resource Include="imageresources\icon_time_arrow_right_normal.png" LogicalName="imageresources/icon_time_arrow_right_normal.png" />
+    <Resource Include="imageresources\ic_add-list2_click.png" LogicalName="imageresources/ic_add list2_click.png" />
+    <Resource Include="imageresources\ic_add-list2_disable.png" LogicalName="imageresources/ic_add list2_disable.png" />
+    <Resource Include="imageresources\ic_add-list2_normal.png" LogicalName="imageresources/ic_add list2_normal.png" />
+    <Resource Include="imageresources\ic_add-list_click.png" LogicalName="imageresources/ic_add list_click.png" />
+    <Resource Include="imageresources\ic_add-list_disable.png" LogicalName="imageresources/ic_add list_disable.png" />
+    <Resource Include="imageresources\ic_add-list_normal.png" LogicalName="imageresources/ic_add list_normal.png" />
+    <Resource Include="imageresources\ic_add_click.png" LogicalName="imageresources/ic_add_click.png" />
+    <Resource Include="imageresources\ic_add_clickx.png" LogicalName="imageresources/ic_add_clickx.png" />
+    <Resource Include="imageresources\ic_add_disable.png" LogicalName="imageresources/ic_add_disable.png" />
+    <Resource Include="imageresources\ic_add_disablex.png" LogicalName="imageresources/ic_add_disablex.png" />
+    <Resource Include="imageresources\ic_add_folder.png" LogicalName="imageresources/ic_add_folder.png" />
+    <Resource Include="imageresources\ic_add_folder_click.png" LogicalName="imageresources/ic_add_folder_click.png" />
+    <Resource Include="imageresources\ic_add_folder_disable.png" LogicalName="imageresources/ic_add_folder_disable.png" />
+    <Resource Include="imageresources\ic_add_list_click.png" LogicalName="imageresources/ic_add_list_click.png" />
+    <Resource Include="imageresources\ic_add_list_disable.png" LogicalName="imageresources/ic_add_list_disable.png" />
+    <Resource Include="imageresources\ic_add_list_normal.png" LogicalName="imageresources/ic_add_list_normal.png" />
+    <Resource Include="imageresources\ic_add_normal.png" LogicalName="imageresources/ic_add_normal.png" />
+    <Resource Include="imageresources\ic_add_normalx.png" LogicalName="imageresources/ic_add_normalx.png" />
+    <Resource Include="imageresources\ic_add_normal_ex.png" LogicalName="imageresources/ic_add_normal_ex.png" />
+    <Resource Include="imageresources\ic_backspace.png" LogicalName="imageresources/ic_backspace.png" />
+    <Resource Include="imageresources\ic_btn_delete_click.png" LogicalName="imageresources/ic_btn_delete_click.png" />
+    <Resource Include="imageresources\ic_btn_delete_disable.png" LogicalName="imageresources/ic_btn_delete_disable.png" />
+    <Resource Include="imageresources\ic_btn_delete_normal.png" LogicalName="imageresources/ic_btn_delete_normal.png" />
+    <Resource Include="imageresources\ic_btn_edit_click.png" LogicalName="imageresources/ic_btn_edit_click.png" />
+    <Resource Include="imageresources\ic_btn_edit_disable.png" LogicalName="imageresources/ic_btn_edit_disable.png" />
+    <Resource Include="imageresources\ic_btn_edit_normal.png" LogicalName="imageresources/ic_btn_edit_normal.png" />
+    <Resource Include="imageresources\ic_btn_export_click.png" LogicalName="imageresources/ic_btn_export_click.png" />
+    <Resource Include="imageresources\ic_btn_export_disable.png" LogicalName="imageresources/ic_btn_export_disable.png" />
+    <Resource Include="imageresources\ic_btn_export_normal.png" LogicalName="imageresources/ic_btn_export_normal.png" />
+    <Resource Include="imageresources\ic_btn_pdtadd_click.png" LogicalName="imageresources/ic_btn_pdtadd_click.png" />
+    <Resource Include="imageresources\ic_btn_pdtadd_disable.png" LogicalName="imageresources/ic_btn_pdtadd_disable.png" />
+    <Resource Include="imageresources\ic_btn_pdtadd_normal.png" LogicalName="imageresources/ic_btn_pdtadd_normal.png" />
+    <Resource Include="imageresources\ic_btn_toolbar_add_disable.png" LogicalName="imageresources/ic_btn_toolbar_add_disable.png" />
+    <Resource Include="imageresources\ic_btn_toolbar_add_normal.png" LogicalName="imageresources/ic_btn_toolbar_add_normal.png" />
+    <Resource Include="imageresources\ic_btn_toolbar_add_select.png" LogicalName="imageresources/ic_btn_toolbar_add_select.png" />
+    <Resource Include="imageresources\ic_btn_toolbar_delete_disable.png" LogicalName="imageresources/ic_btn_toolbar_delete_disable.png" />
+    <Resource Include="imageresources\ic_btn_toolbar_delete_normal.png" LogicalName="imageresources/ic_btn_toolbar_delete_normal.png" />
+    <Resource Include="imageresources\ic_btn_toolbar_delete_select.png" LogicalName="imageresources/ic_btn_toolbar_delete_select.png" />
+    <Resource Include="imageresources\ic_btn_从头执行_select.png" LogicalName="imageresources/ic_btn_从头执行_select.png" />
+    <Resource Include="imageresources\ic_btn_通信置入_click.png" LogicalName="imageresources/ic_btn_通信置入_click.png" />
+    <Resource Include="imageresources\ic_btn_通信置入_normal.png" LogicalName="imageresources/ic_btn_通信置入_normal.png" />
+    <Resource Include="imageresources\ic_calc_click.png" LogicalName="imageresources/ic_calc_click.png" />
+    <Resource Include="imageresources\ic_calc_hover.png" LogicalName="imageresources/ic_calc_hover.png" />
+    <Resource Include="imageresources\ic_calc_normal.png" LogicalName="imageresources/ic_calc_normal.png" />
+    <Resource Include="imageresources\ic_camera-settings_click.png" LogicalName="imageresources/ic_camera settings_click.png" />
+    <Resource Include="imageresources\ic_camera-settings_disable.png" LogicalName="imageresources/ic_camera settings_disable.png" />
+    <Resource Include="imageresources\ic_camera-settings_normal.png" LogicalName="imageresources/ic_camera settings_normal.png" />
+    <Resource Include="imageresources\ic_camera_save_click.png" LogicalName="imageresources/ic_camera_save_click.png" />
+    <Resource Include="imageresources\ic_camera_save_disable.png" LogicalName="imageresources/ic_camera_save_disable.png" />
+    <Resource Include="imageresources\ic_camera_save_normal.png" LogicalName="imageresources/ic_camera_save_normal.png" />
+    <Resource Include="imageresources\ic_character-filter_click.png" LogicalName="imageresources/ic_character filter_click.png" />
+    <Resource Include="imageresources\ic_character-filter_disable.png" LogicalName="imageresources/ic_character filter_disable.png" />
+    <Resource Include="imageresources\ic_character-filter_normal.png" LogicalName="imageresources/ic_character filter_normal.png" />
+    <Resource Include="imageresources\ic_check_box_off.png" LogicalName="imageresources/ic_check_box_off.png" />
+    <Resource Include="imageresources\ic_check_box_on.png" LogicalName="imageresources/ic_check_box_on.png" />
+    <Resource Include="imageresources\ic_circulation_click.png" LogicalName="imageresources/ic_circulation_click.png" />
+    <Resource Include="imageresources\ic_circulation_normal.png" LogicalName="imageresources/ic_circulation_normal.png" />
+    <Resource Include="imageresources\ic_circulation_n_click.png" LogicalName="imageresources/ic_circulation_n_click.png" />
+    <Resource Include="imageresources\ic_circulation_n_normal.png" LogicalName="imageresources/ic_circulation_n_normal.png" />
+    <Resource Include="imageresources\ic_communication_delete_click.png" LogicalName="imageresources/ic_communication_delete_click.png" />
+    <Resource Include="imageresources\ic_communication_delete_normal.png" LogicalName="imageresources/ic_communication_delete_normal.png" />
+    <Resource Include="imageresources\ic_communication_down_click.png" LogicalName="imageresources/ic_communication_down_click.png" />
+    <Resource Include="imageresources\ic_communication_down_disable.png" LogicalName="imageresources/ic_communication_down_disable.png" />
+    <Resource Include="imageresources\ic_communication_down_normal.png" LogicalName="imageresources/ic_communication_down_normal.png" />
+    <Resource Include="imageresources\ic_communication_up_click.png" LogicalName="imageresources/ic_communication_up_click.png" />
+    <Resource Include="imageresources\ic_communication_up_disable.png" LogicalName="imageresources/ic_communication_up_disable.png" />
+    <Resource Include="imageresources\ic_communication_up_normal.png" LogicalName="imageresources/ic_communication_up_normal.png" />
+    <Resource Include="imageresources\ic_dark_delete_click.png" LogicalName="imageresources/ic_dark_delete_click.png" />
+    <Resource Include="imageresources\ic_dark_delete_disable.png" LogicalName="imageresources/ic_dark_delete_disable.png" />
+    <Resource Include="imageresources\ic_dark_delete_normal.png" LogicalName="imageresources/ic_dark_delete_normal.png" />
+    <Resource Include="imageresources\ic_dark_down_click.png" LogicalName="imageresources/ic_dark_down_click.png" />
+    <Resource Include="imageresources\ic_dark_down_disable.png" LogicalName="imageresources/ic_dark_down_disable.png" />
+    <Resource Include="imageresources\ic_dark_down_normal.png" LogicalName="imageresources/ic_dark_down_normal.png" />
+    <Resource Include="imageresources\ic_dark_edit_click.png" LogicalName="imageresources/ic_dark_edit_click.png" />
+    <Resource Include="imageresources\ic_dark_edit_disable.png" LogicalName="imageresources/ic_dark_edit_disable.png" />
+    <Resource Include="imageresources\ic_dark_edit_normal.png" LogicalName="imageresources/ic_dark_edit_normal.png" />
+    <Resource Include="imageresources\ic_dark_search_normal.png" LogicalName="imageresources/ic_dark_search_normal.png" />
+    <Resource Include="imageresources\ic_dark_top_click.png" LogicalName="imageresources/ic_dark_top_click.png" />
+    <Resource Include="imageresources\ic_dark_top_disable.png" LogicalName="imageresources/ic_dark_top_disable.png" />
+    <Resource Include="imageresources\ic_dark_top_normal.png" LogicalName="imageresources/ic_dark_top_normal.png" />
+    <Resource Include="imageresources\ic_dark_up_click.png" LogicalName="imageresources/ic_dark_up_click.png" />
+    <Resource Include="imageresources\ic_dark_up_disable.png" LogicalName="imageresources/ic_dark_up_disable.png" />
+    <Resource Include="imageresources\ic_dark_up_normal.png" LogicalName="imageresources/ic_dark_up_normal.png" />
+    <Resource Include="imageresources\ic_dark_var_click.png" LogicalName="imageresources/ic_dark_var_click.png" />
+    <Resource Include="imageresources\ic_dark_var_normal.png" LogicalName="imageresources/ic_dark_var_normal.png" />
+    <Resource Include="imageresources\ic_delete_click.png" LogicalName="imageresources/ic_delete_click.png" />
+    <Resource Include="imageresources\ic_delete_clickx.png" LogicalName="imageresources/ic_delete_clickx.png" />
+    <Resource Include="imageresources\ic_delete_click_frontend.png" LogicalName="imageresources/ic_delete_click_frontend.png" />
+    <Resource Include="imageresources\ic_delete_disable.png" LogicalName="imageresources/ic_delete_disable.png" />
+    <Resource Include="imageresources\ic_delete_disablex.png" LogicalName="imageresources/ic_delete_disablex.png" />
+    <Resource Include="imageresources\ic_delete_hover.png" LogicalName="imageresources/ic_delete_hover.png" />
+    <Resource Include="imageresources\ic_delete_normal.png" LogicalName="imageresources/ic_delete_normal.png" />
+    <Resource Include="imageresources\ic_delete_normalx.png" LogicalName="imageresources/ic_delete_normalx.png" />
+    <Resource Include="imageresources\ic_delete_normal_frontend.png" LogicalName="imageresources/ic_delete_normal_frontend.png" />
+    <Resource Include="imageresources\ic_del_x_click.png" LogicalName="imageresources/ic_del_x_click.png" />
+    <Resource Include="imageresources\ic_del_x_disable.png" LogicalName="imageresources/ic_del_x_disable.png" />
+    <Resource Include="imageresources\ic_del_x_normal.png" LogicalName="imageresources/ic_del_x_normal.png" />
+    <Resource Include="imageresources\ic_derive_click.png" LogicalName="imageresources/ic_derive_click.png" />
+    <Resource Include="imageresources\ic_derive_disable.png" LogicalName="imageresources/ic_derive_disable.png" />
+    <Resource Include="imageresources\ic_derive_normal.png" LogicalName="imageresources/ic_derive_normal.png" />
+    <Resource Include="imageresources\ic_dispaly_click.png" LogicalName="imageresources/ic_dispaly_click.png" />
+    <Resource Include="imageresources\ic_dispaly_disable.png" LogicalName="imageresources/ic_dispaly_disable.png" />
+    <Resource Include="imageresources\ic_dispaly_normal.png" LogicalName="imageresources/ic_dispaly_normal.png" />
+    <Resource Include="imageresources\ic_edit_click.png" LogicalName="imageresources/ic_edit_click.png" />
+    <Resource Include="imageresources\ic_edit_disable.png" LogicalName="imageresources/ic_edit_disable.png" />
+    <Resource Include="imageresources\ic_edit_list_click.png" LogicalName="imageresources/ic_edit_list_click.png" />
+    <Resource Include="imageresources\ic_edit_list_disable.png" LogicalName="imageresources/ic_edit_list_disable.png" />
+    <Resource Include="imageresources\ic_edit_list_normal.png" LogicalName="imageresources/ic_edit_list_normal.png" />
+    <Resource Include="imageresources\ic_edit_normal.png" LogicalName="imageresources/ic_edit_normal.png" />
+    <Resource Include="imageresources\ic_edit_x_click.png" LogicalName="imageresources/ic_edit_x_click.png" />
+    <Resource Include="imageresources\ic_edit_x_disable.png" LogicalName="imageresources/ic_edit_x_disable.png" />
+    <Resource Include="imageresources\ic_edit_x_normal.png" LogicalName="imageresources/ic_edit_x_normal.png" />
+    <Resource Include="imageresources\ic_empty2_click.png" LogicalName="imageresources/ic_empty2_click.png" />
+    <Resource Include="imageresources\ic_empty2_disable.png" LogicalName="imageresources/ic_empty2_disable.png" />
+    <Resource Include="imageresources\ic_empty2_normal.png" LogicalName="imageresources/ic_empty2_normal.png" />
+    <Resource Include="imageresources\ic_empty_click.png" LogicalName="imageresources/ic_empty_click.png" />
+    <Resource Include="imageresources\ic_empty_disable.png" LogicalName="imageresources/ic_empty_disable.png" />
+    <Resource Include="imageresources\ic_empty_normal.png" LogicalName="imageresources/ic_empty_normal.png" />
+    <Resource Include="imageresources\ic_execute-to-ng_click.png" LogicalName="imageresources/ic_execute to ng_click.png" />
+    <Resource Include="imageresources\ic_execute-to-ng_disable.png" LogicalName="imageresources/ic_execute to ng_disable.png" />
+    <Resource Include="imageresources\ic_execute-to-ng_normal.png" LogicalName="imageresources/ic_execute to ng_normal.png" />
+    <Resource Include="imageresources\ic_execute_hover.png" LogicalName="imageresources/ic_execute_hover.png" />
+    <Resource Include="imageresources\ic_file-export_click.png" LogicalName="imageresources/ic_file export_click.png" />
+    <Resource Include="imageresources\ic_file-export_disable.png" LogicalName="imageresources/ic_file export_disable.png" />
+    <Resource Include="imageresources\ic_file-export_normal.png" LogicalName="imageresources/ic_file export_normal.png" />
+    <Resource Include="imageresources\ic_fold_click.png" LogicalName="imageresources/ic_fold_click.png" />
+    <Resource Include="imageresources\ic_fold_disable.png" LogicalName="imageresources/ic_fold_disable.png" />
+    <Resource Include="imageresources\ic_fold_normal.png" LogicalName="imageresources/ic_fold_normal.png" />
+    <Resource Include="imageresources\ic_four_focus.png" LogicalName="imageresources/ic_four_focus.png" />
+    <Resource Include="imageresources\ic_four_normal.png" LogicalName="imageresources/ic_four_normal.png" />
+    <Resource Include="imageresources\ic_hardware_click.png" LogicalName="imageresources/ic_hardware_click.png" />
+    <Resource Include="imageresources\ic_hardware_normal.png" LogicalName="imageresources/ic_hardware_normal.png" />
+    <Resource Include="imageresources\ic_help_click.png" LogicalName="imageresources/ic_help_click.png" />
+    <Resource Include="imageresources\ic_help_disable.png" LogicalName="imageresources/ic_help_disable.png" />
+    <Resource Include="imageresources\ic_help_normal.png" LogicalName="imageresources/ic_help_normal.png" />
+    <Resource Include="imageresources\ic_item_add_disable.png" LogicalName="imageresources/ic_item_add_disable.png" />
+    <Resource Include="imageresources\ic_item_add_focus.png" LogicalName="imageresources/ic_item_add_focus.png" />
+    <Resource Include="imageresources\ic_item_add_hover.png" LogicalName="imageresources/ic_item_add_hover.png" />
+    <Resource Include="imageresources\ic_item_add_normal.png" LogicalName="imageresources/ic_item_add_normal.png" />
+    <Resource Include="imageresources\ic_item_more_disable.png" LogicalName="imageresources/ic_item_more_disable.png" />
+    <Resource Include="imageresources\ic_item_more_focus.png" LogicalName="imageresources/ic_item_more_focus.png" />
+    <Resource Include="imageresources\ic_item_more_hover.png" LogicalName="imageresources/ic_item_more_hover.png" />
+    <Resource Include="imageresources\ic_item_more_normal.png" LogicalName="imageresources/ic_item_more_normal.png" />
+    <Resource Include="imageresources\ic_light-off_click.png" LogicalName="imageresources/ic_light off_click.png" />
+    <Resource Include="imageresources\ic_light-off_disable.png" LogicalName="imageresources/ic_light off_disable.png" />
+    <Resource Include="imageresources\ic_light-off_normal.png" LogicalName="imageresources/ic_light off_normal.png" />
+    <Resource Include="imageresources\ic_light-open_click.png" LogicalName="imageresources/ic_light open_click.png" />
+    <Resource Include="imageresources\ic_light-open_disable.png" LogicalName="imageresources/ic_light open_disable.png" />
+    <Resource Include="imageresources\ic_light-open_normal.png" LogicalName="imageresources/ic_light open_normal.png" />
+    <Resource Include="imageresources\ic_link1_click.png" LogicalName="imageresources/ic_link1_click.png" />
+    <Resource Include="imageresources\ic_link1_disable.png" LogicalName="imageresources/ic_link1_disable.png" />
+    <Resource Include="imageresources\ic_link1_normal.png" LogicalName="imageresources/ic_link1_normal.png" />
+    <Resource Include="imageresources\ic_link_click.png" LogicalName="imageresources/ic_link_click.png" />
+    <Resource Include="imageresources\ic_link_hover.png" LogicalName="imageresources/ic_link_hover.png" />
+    <Resource Include="imageresources\ic_link_normal.png" LogicalName="imageresources/ic_link_normal.png" />
+    <Resource Include="imageresources\ic_loading.png" LogicalName="imageresources/ic_loading.png" />
+    <Resource Include="imageresources\ic_log_delete_click.png" LogicalName="imageresources/ic_log_delete_click.png" />
+    <Resource Include="imageresources\ic_log_delete_disable.png" LogicalName="imageresources/ic_log_delete_disable.png" />
+    <Resource Include="imageresources\ic_log_delete_normal.png" LogicalName="imageresources/ic_log_delete_normal.png" />
+    <Resource Include="imageresources\ic_loop-execution_hover.png" LogicalName="imageresources/ic_loop execution_hover.png" />
+    <Resource Include="imageresources\ic_menu_pack-up_click.png" LogicalName="imageresources/ic_menu_pack up_click.png" />
+    <Resource Include="imageresources\ic_menu_pack-up_disable.png" LogicalName="imageresources/ic_menu_pack up_disable.png" />
+    <Resource Include="imageresources\ic_menu_pack-up_normal.png" LogicalName="imageresources/ic_menu_pack up_normal.png" />
+    <Resource Include="imageresources\ic_menu_unfold_click.png" LogicalName="imageresources/ic_menu_unfold_click.png" />
+    <Resource Include="imageresources\ic_menu_unfold_disable.png" LogicalName="imageresources/ic_menu_unfold_disable.png" />
+    <Resource Include="imageresources\ic_menu_unfold_normal.png" LogicalName="imageresources/ic_menu_unfold_normal.png" />
+    <Resource Include="imageresources\ic_more--option_click.png" LogicalName="imageresources/ic_more  option_click.png" />
+    <Resource Include="imageresources\ic_more--option_disable.png" LogicalName="imageresources/ic_more  option_disable.png" />
+    <Resource Include="imageresources\ic_more--option_nor.png" LogicalName="imageresources/ic_more  option_nor.png" />
+    <Resource Include="imageresources\ic_more2_focus.png" LogicalName="imageresources/ic_more2_focus.png" />
+    <Resource Include="imageresources\ic_more2_normal.png" LogicalName="imageresources/ic_more2_normal.png" />
+    <Resource Include="imageresources\ic_more_focus.png" LogicalName="imageresources/ic_more_focus.png" />
+    <Resource Include="imageresources\ic_more_normal.png" LogicalName="imageresources/ic_more_normal.png" />
+    <Resource Include="imageresources\ic_new-application.png" LogicalName="imageresources/ic_new-application.png" />
+    <Resource Include="imageresources\ic_new-application_click.png" LogicalName="imageresources/ic_new-application_click.png" />
+    <Resource Include="imageresources\ic_new-application_hover.png" LogicalName="imageresources/ic_new-application_hover.png" />
+    <Resource Include="imageresources\ic_new-detection-item_focus.png" LogicalName="imageresources/ic_new-detection-item_focus.png" />
+    <Resource Include="imageresources\ic_new-detection-item_normal.png" LogicalName="imageresources/ic_new-detection-item_normal.png" />
+    <Resource Include="imageresources\ic_one_focus.png" LogicalName="imageresources/ic_one_focus.png" />
+    <Resource Include="imageresources\ic_one_normal.png" LogicalName="imageresources/ic_one_normal.png" />
+    <Resource Include="imageresources\ic_operate_more_click.png" LogicalName="imageresources/ic_operate_more_click.png" />
+    <Resource Include="imageresources\ic_operate_more_disable.png" LogicalName="imageresources/ic_operate_more_disable.png" />
+    <Resource Include="imageresources\ic_operate_more_normal.png" LogicalName="imageresources/ic_operate_more_normal.png" />
+    <Resource Include="imageresources\ic_page-down_normal.png" LogicalName="imageresources/ic_page down_normal.png" />
+    <Resource Include="imageresources\ic_page-up_click.png" LogicalName="imageresources/ic_page up_click.png" />
+    <Resource Include="imageresources\ic_page-up_disable.png" LogicalName="imageresources/ic_page up_disable.png" />
+    <Resource Include="imageresources\ic_pagedown_click.png" LogicalName="imageresources/ic_pagedown_click.png" />
+    <Resource Include="imageresources\ic_pagedown_disable.png" LogicalName="imageresources/ic_pagedown_disable.png" />
+    <Resource Include="imageresources\ic_pagedown_normal.png" LogicalName="imageresources/ic_pagedown_normal.png" />
+    <Resource Include="imageresources\ic_pageup_click.png" LogicalName="imageresources/ic_pageup_click.png" />
+    <Resource Include="imageresources\ic_pageup_disable.png" LogicalName="imageresources/ic_pageup_disable.png" />
+    <Resource Include="imageresources\ic_pageup_normal.png" LogicalName="imageresources/ic_pageup_normal.png" />
+    <Resource Include="imageresources\ic_parameter_disable.png" LogicalName="imageresources/ic_parameter_disable.png" />
+    <Resource Include="imageresources\ic_parameter_normal.png" LogicalName="imageresources/ic_parameter_normal.png" />
+    <Resource Include="imageresources\ic_parameter_select.png" LogicalName="imageresources/ic_parameter_select.png" />
+    <Resource Include="imageresources\ic_product-solution_disable.png" LogicalName="imageresources/ic_product solution_disable.png" />
+    <Resource Include="imageresources\ic_product-solution_focus.png" LogicalName="imageresources/ic_product solution_focus.png" />
+    <Resource Include="imageresources\ic_product-solution_normal.png" LogicalName="imageresources/ic_product solution_normal.png" />
+    <Resource Include="imageresources\ic_product-solution_select.png" LogicalName="imageresources/ic_product solution_select.png" />
+    <Resource Include="imageresources\ic_refresh_click.png" LogicalName="imageresources/ic_refresh_click.png" />
+    <Resource Include="imageresources\ic_refresh_disable.png" LogicalName="imageresources/ic_refresh_disable.png" />
+    <Resource Include="imageresources\ic_refresh_gray_normal.png" LogicalName="imageresources/ic_refresh_gray_normal.png" />
+    <Resource Include="imageresources\ic_refresh_normal.png" LogicalName="imageresources/ic_refresh_normal.png" />
+    <Resource Include="imageresources\ic_remove_click.png" LogicalName="imageresources/ic_remove_click.png" />
+    <Resource Include="imageresources\ic_remove_disable.png" LogicalName="imageresources/ic_remove_disable.png" />
+    <Resource Include="imageresources\ic_remove_normal.png" LogicalName="imageresources/ic_remove_normal.png" />
+    <Resource Include="imageresources\ic_rendering_disable.png" LogicalName="imageresources/ic_rendering_disable.png" />
+    <Resource Include="imageresources\ic_rendering_focus.png" LogicalName="imageresources/ic_rendering_focus.png" />
+    <Resource Include="imageresources\ic_rendering_normal.png" LogicalName="imageresources/ic_rendering_normal.png" />
+    <Resource Include="imageresources\ic_rendering_select.png" LogicalName="imageresources/ic_rendering_select.png" />
+    <Resource Include="imageresources\ic_save-the-rendering_normal.png" LogicalName="imageresources/ic_save the rendering_normal.png" />
+    <Resource Include="imageresources\ic_save_click.png" LogicalName="imageresources/ic_save_click.png" />
+    <Resource Include="imageresources\ic_save_normal.png" LogicalName="imageresources/ic_save_normal.png" />
+    <Resource Include="imageresources\ic_screen_focus.png" LogicalName="imageresources/ic_screen_focus.png" />
+    <Resource Include="imageresources\ic_screen_normal.png" LogicalName="imageresources/ic_screen_normal.png" />
+    <Resource Include="imageresources\ic_search_hover.png" LogicalName="imageresources/ic_search_hover.png" />
+    <Resource Include="imageresources\ic_search_normal.png" LogicalName="imageresources/ic_search_normal.png" />
+    <Resource Include="imageresources\ic_see_grey_normal.png" LogicalName="imageresources/ic_see_grey_normal.png" />
+    <Resource Include="imageresources\ic_see_sel.png" LogicalName="imageresources/ic_see_sel.png" />
+    <Resource Include="imageresources\ic_senddata_click.png" LogicalName="imageresources/ic_senddata_click.png" />
+    <Resource Include="imageresources\ic_senddata_disable.png" LogicalName="imageresources/ic_senddata_disable.png" />
+    <Resource Include="imageresources\ic_senddata_normal.png" LogicalName="imageresources/ic_senddata_normal.png" />
+    <Resource Include="imageresources\ic_set_click.png" LogicalName="imageresources/ic_set_click.png" />
+    <Resource Include="imageresources\ic_set_disable.png" LogicalName="imageresources/ic_set_disable.png" />
+    <Resource Include="imageresources\ic_set_normal.png" LogicalName="imageresources/ic_set_normal.png" />
+    <Resource Include="imageresources\ic_set_w_click.png" LogicalName="imageresources/ic_set_w_click.png" />
+    <Resource Include="imageresources\ic_set_w_disable.png" LogicalName="imageresources/ic_set_w_disable.png" />
+    <Resource Include="imageresources\ic_set_w_normal.png" LogicalName="imageresources/ic_set_w_normal.png" />
+    <Resource Include="imageresources\ic_six2_focus.png" LogicalName="imageresources/ic_six2_focus.png" />
+    <Resource Include="imageresources\ic_six2_normal.png" LogicalName="imageresources/ic_six2_normal.png" />
+    <Resource Include="imageresources\ic_six_focus.png" LogicalName="imageresources/ic_six_focus.png" />
+    <Resource Include="imageresources\ic_six_normal.png" LogicalName="imageresources/ic_six_normal.png" />
+    <Resource Include="imageresources\ic_spinbox_down_gray_click.png" LogicalName="imageresources/ic_spinbox_down_gray_click.png" />
+    <Resource Include="imageresources\ic_spinbox_down_gray_disable.png" LogicalName="imageresources/ic_spinbox_down_gray_disable.png" />
+    <Resource Include="imageresources\ic_spinbox_down_gray_normal.png" LogicalName="imageresources/ic_spinbox_down_gray_normal.png" />
+    <Resource Include="imageresources\ic_spinbox_down_gray_normal备份.png" LogicalName="imageresources/ic_spinbox_down_gray_normal备份.png" />
+    <Resource Include="imageresources\ic_spinbox_right_gray_normal.png" LogicalName="imageresources/ic_spinbox_right_gray_normal.png" />
+    <Resource Include="imageresources\ic_spinbox_right_gray_normal备份.png" LogicalName="imageresources/ic_spinbox_right_gray_normal备份.png" />
+    <Resource Include="imageresources\ic_steps-to-implement.png" LogicalName="imageresources/ic_steps to implement.png" />
+    <Resource Include="imageresources\ic_stopgrab_hover.png" LogicalName="imageresources/ic_stopgrab_hover.png" />
+    <Resource Include="imageresources\ic_tab_delete_click.png" LogicalName="imageresources/ic_tab_delete_click.png" />
+    <Resource Include="imageresources\ic_tab_delete_normal.png" LogicalName="imageresources/ic_tab_delete_normal.png" />
+    <Resource Include="imageresources\ic_tab页.png" LogicalName="imageresources/ic_tab页.png" />
+    <Resource Include="imageresources\ic_time.png" LogicalName="imageresources/ic_time.png" />
+    <Resource Include="imageresources\ic_toast_fail_l.png" LogicalName="imageresources/ic_toast_fail_l.png" />
+    <Resource Include="imageresources\ic_toast_success_l.png" LogicalName="imageresources/ic_toast_success_l.png" />
+    <Resource Include="imageresources\ic_toolbar_crosshelperline_disable.png" LogicalName="imageresources/ic_toolbar_crosshelperline_disable.png" />
+    <Resource Include="imageresources\ic_toolbar_crosshelperline_focus.png" LogicalName="imageresources/ic_toolbar_crosshelperline_focus.png" />
+    <Resource Include="imageresources\ic_toolbar_crosshelperline_normal.png" LogicalName="imageresources/ic_toolbar_crosshelperline_normal.png" />
+    <Resource Include="imageresources\ic_toolbar_empty_disable.png" LogicalName="imageresources/ic_toolbar_empty_disable.png" />
+    <Resource Include="imageresources\ic_toolbar_empty_focus.png" LogicalName="imageresources/ic_toolbar_empty_focus.png" />
+    <Resource Include="imageresources\ic_toolbar_empty_normal.png" LogicalName="imageresources/ic_toolbar_empty_normal.png" />
+    <Resource Include="imageresources\ic_toolbar_empty_sad_click.png" LogicalName="imageresources/ic_toolbar_empty_sad_click.png" />
+    <Resource Include="imageresources\ic_toolbar_empty_sad_disable.png" LogicalName="imageresources/ic_toolbar_empty_sad_disable.png" />
+    <Resource Include="imageresources\ic_toolbar_empty_sad_normal.png" LogicalName="imageresources/ic_toolbar_empty_sad_normal.png" />
+    <Resource Include="imageresources\ic_toolbar_hide_disable.png" LogicalName="imageresources/ic_toolbar_hide_disable.png" />
+    <Resource Include="imageresources\ic_toolbar_hide_focus.png" LogicalName="imageresources/ic_toolbar_hide_focus.png" />
+    <Resource Include="imageresources\ic_toolbar_hide_normal.png" LogicalName="imageresources/ic_toolbar_hide_normal.png" />
+    <Resource Include="imageresources\ic_toolbar_ranging_hover.png" LogicalName="imageresources/ic_toolbar_ranging_hover.png" />
+    <Resource Include="imageresources\ic_toolbar_ranging_normal.png" LogicalName="imageresources/ic_toolbar_ranging_normal.png" />
+    <Resource Include="imageresources\ic_toolbar_see_disable.png" LogicalName="imageresources/ic_toolbar_see_disable.png" />
+    <Resource Include="imageresources\ic_toolbar_see_focus.png" LogicalName="imageresources/ic_toolbar_see_focus.png" />
+    <Resource Include="imageresources\ic_toolbar_see_normal.png" LogicalName="imageresources/ic_toolbar_see_normal.png" />
+    <Resource Include="imageresources\ic_topbar_ascend-layer_click.png" LogicalName="imageresources/ic_topbar_ascend-layer_click.png" />
+    <Resource Include="imageresources\ic_topbar_ascend-layer_disable.png" LogicalName="imageresources/ic_topbar_ascend-layer_disable.png" />
+    <Resource Include="imageresources\ic_topbar_ascend-layer_normal.png" LogicalName="imageresources/ic_topbar_ascend-layer_normal.png" />
+    <Resource Include="imageresources\ic_topbar_before-layer_click.png" LogicalName="imageresources/ic_topbar_before-layer_click.png" />
+    <Resource Include="imageresources\ic_topbar_before-layer_normal.png" LogicalName="imageresources/ic_topbar_before-layer_normal.png" />
+    <Resource Include="imageresources\ic_topbar_camera-layout_click.png" LogicalName="imageresources/ic_topbar_camera layout_click.png" />
+    <Resource Include="imageresources\ic_topbar_camera-layout_disable.png" LogicalName="imageresources/ic_topbar_camera layout_disable.png" />
+    <Resource Include="imageresources\ic_topbar_camera-layout_normal.png" LogicalName="imageresources/ic_topbar_camera layout_normal.png" />
+    <Resource Include="imageresources\ic_topbar_centered2_click.png" LogicalName="imageresources/ic_topbar_centered2_click.png" />
+    <Resource Include="imageresources\ic_topbar_centered2_disable.png" LogicalName="imageresources/ic_topbar_centered2_disable.png" />
+    <Resource Include="imageresources\ic_topbar_centered2_normal.png" LogicalName="imageresources/ic_topbar_centered2_normal.png" />
+    <Resource Include="imageresources\ic_topbar_centered_click.png" LogicalName="imageresources/ic_topbar_centered_click.png" />
+    <Resource Include="imageresources\ic_topbar_centered_disable.png" LogicalName="imageresources/ic_topbar_centered_disable.png" />
+    <Resource Include="imageresources\ic_topbar_centered_normal.png" LogicalName="imageresources/ic_topbar_centered_normal.png" />
+    <Resource Include="imageresources\ic_topbar_communication-layout_click.png" LogicalName="imageresources/ic_topbar_communication layout_click.png" />
+    <Resource Include="imageresources\ic_topbar_communication-layout_disable.png" LogicalName="imageresources/ic_topbar_communication layout_disable.png" />
+    <Resource Include="imageresources\ic_topbar_communication-layout_normal.png" LogicalName="imageresources/ic_topbar_communication layout_normal.png" />
+    <Resource Include="imageresources\ic_topbar_craft_click.png" LogicalName="imageresources/ic_topbar_craft_click.png" />
+    <Resource Include="imageresources\ic_topbar_craft_disable.png" LogicalName="imageresources/ic_topbar_craft_disable.png" />
+    <Resource Include="imageresources\ic_topbar_craft_normal.png" LogicalName="imageresources/ic_topbar_craft_normal.png" />
+    <Resource Include="imageresources\ic_topbar_custom_click.png" LogicalName="imageresources/ic_topbar_custom_click.png" />
+    <Resource Include="imageresources\ic_topbar_custom_disable.png" LogicalName="imageresources/ic_topbar_custom_disable.png" />
+    <Resource Include="imageresources\ic_topbar_custom_normal.png" LogicalName="imageresources/ic_topbar_custom_normal.png" />
+    <Resource Include="imageresources\ic_topbar_data_click.png" LogicalName="imageresources/ic_topbar_data_click.png" />
+    <Resource Include="imageresources\ic_topbar_data_disable.png" LogicalName="imageresources/ic_topbar_data_disable.png" />
+    <Resource Include="imageresources\ic_topbar_data_normal.png" LogicalName="imageresources/ic_topbar_data_normal.png" />
+    <Resource Include="imageresources\ic_topbar_empty-layer_click.png" LogicalName="imageresources/ic_topbar_empty-layer_click.png" />
+    <Resource Include="imageresources\ic_topbar_empty-layer_disable.png" LogicalName="imageresources/ic_topbar_empty-layer_disable.png" />
+    <Resource Include="imageresources\ic_topbar_empty-layer_normal.png" LogicalName="imageresources/ic_topbar_empty-layer_normal.png" />
+    <Resource Include="imageresources\ic_topbar_execute_click.png" LogicalName="imageresources/ic_topbar_execute_click.png" />
+    <Resource Include="imageresources\ic_topbar_execute_disable.png" LogicalName="imageresources/ic_topbar_execute_disable.png" />
+    <Resource Include="imageresources\ic_topbar_execute_normal.png" LogicalName="imageresources/ic_topbar_execute_normal.png" />
+    <Resource Include="imageresources\ic_topbar_floor-layer_click.png" LogicalName="imageresources/ic_topbar_floor-layer_click.png" />
+    <Resource Include="imageresources\ic_topbar_floor-layer_disable.png" LogicalName="imageresources/ic_topbar_floor-layer_disable.png" />
+    <Resource Include="imageresources\ic_topbar_floor-layer_normal.png" LogicalName="imageresources/ic_topbar_floor-layer_normal.png" />
+    <Resource Include="imageresources\ic_topbar_folder_dis.png" LogicalName="imageresources/ic_topbar_folder_dis.png" />
+    <Resource Include="imageresources\ic_topbar_folder_disable.png" LogicalName="imageresources/ic_topbar_folder_disable.png" />
+    <Resource Include="imageresources\ic_topbar_folder_disable_ng.png" LogicalName="imageresources/ic_topbar_folder_disable_ng.png" />
+    <Resource Include="imageresources\ic_topbar_folder_disable_ok.png" LogicalName="imageresources/ic_topbar_folder_disable_ok.png" />
+    <Resource Include="imageresources\ic_topbar_folder_nor.png" LogicalName="imageresources/ic_topbar_folder_nor.png" />
+    <Resource Include="imageresources\ic_topbar_folder_normal.png" LogicalName="imageresources/ic_topbar_folder_normal.png" />
+    <Resource Include="imageresources\ic_topbar_folder_normal_ng.png" LogicalName="imageresources/ic_topbar_folder_normal_ng.png" />
+    <Resource Include="imageresources\ic_topbar_folder_normal_ok.png" LogicalName="imageresources/ic_topbar_folder_normal_ok.png" />
+    <Resource Include="imageresources\ic_topbar_folder_sel.png" LogicalName="imageresources/ic_topbar_folder_sel.png" />
+    <Resource Include="imageresources\ic_topbar_framechange_disable.png" LogicalName="imageresources/ic_topbar_framechange_disable.png" />
+    <Resource Include="imageresources\ic_topbar_framechange_normal.png" LogicalName="imageresources/ic_topbar_framechange_normal.png" />
+    <Resource Include="imageresources\ic_topbar_fronted-down_click.png" LogicalName="imageresources/ic_topbar_fronted-down_click.png" />
+    <Resource Include="imageresources\ic_topbar_fronted-down_disable.png" LogicalName="imageresources/ic_topbar_fronted-down_disable.png" />
+    <Resource Include="imageresources\ic_topbar_fronted-down_normal.png" LogicalName="imageresources/ic_topbar_fronted-down_normal.png" />
+    <Resource Include="imageresources\ic_topbar_fronted-left_click.png" LogicalName="imageresources/ic_topbar_fronted-left_click.png" />
+    <Resource Include="imageresources\ic_topbar_fronted-left_disable.png" LogicalName="imageresources/ic_topbar_fronted-left_disable.png" />
+    <Resource Include="imageresources\ic_topbar_fronted-left_normal.png" LogicalName="imageresources/ic_topbar_fronted-left_normal.png" />
+    <Resource Include="imageresources\ic_topbar_fronted-level_click.png" LogicalName="imageresources/ic_topbar_fronted-level_click.png" />
+    <Resource Include="imageresources\ic_topbar_fronted-level_disable.png" LogicalName="imageresources/ic_topbar_fronted-level_disable.png" />
+    <Resource Include="imageresources\ic_topbar_fronted-level_normal.png" LogicalName="imageresources/ic_topbar_fronted-level_normal.png" />
+    <Resource Include="imageresources\ic_topbar_fronted-right_click.png" LogicalName="imageresources/ic_topbar_fronted-right_click.png" />
+    <Resource Include="imageresources\ic_topbar_fronted-right_disable.png" LogicalName="imageresources/ic_topbar_fronted-right_disable.png" />
+    <Resource Include="imageresources\ic_topbar_fronted-right_normal.png" LogicalName="imageresources/ic_topbar_fronted-right_normal.png" />
+    <Resource Include="imageresources\ic_topbar_fronted-up_click.png" LogicalName="imageresources/ic_topbar_fronted-up_click.png" />
+    <Resource Include="imageresources\ic_topbar_fronted-up_disable.png" LogicalName="imageresources/ic_topbar_fronted-up_disable.png" />
+    <Resource Include="imageresources\ic_topbar_fronted-up_normal.png" LogicalName="imageresources/ic_topbar_fronted-up_normal.png" />
+    <Resource Include="imageresources\ic_topbar_fronted-vertical_click.png" LogicalName="imageresources/ic_topbar_fronted-vertical_click.png" />
+    <Resource Include="imageresources\ic_topbar_fronted-vertical_disable.png" LogicalName="imageresources/ic_topbar_fronted-vertical_disable.png" />
+    <Resource Include="imageresources\ic_topbar_fronted-vertical_normal.png" LogicalName="imageresources/ic_topbar_fronted-vertical_normal.png" />
+    <Resource Include="imageresources\ic_topbar_gather_click.png" LogicalName="imageresources/ic_topbar_gather_click.png" />
+    <Resource Include="imageresources\ic_topbar_gather_disable.png" LogicalName="imageresources/ic_topbar_gather_disable.png" />
+    <Resource Include="imageresources\ic_topbar_gather_normal.png" LogicalName="imageresources/ic_topbar_gather_normal.png" />
+    <Resource Include="imageresources\ic_topbar_hardware_click.png" LogicalName="imageresources/ic_topbar_hardware_click.png" />
+    <Resource Include="imageresources\ic_topbar_hardware_disable.png" LogicalName="imageresources/ic_topbar_hardware_disable.png" />
+    <Resource Include="imageresources\ic_topbar_hardware_normal.png" LogicalName="imageresources/ic_topbar_hardware_normal.png" />
+    <Resource Include="imageresources\ic_topbar_heart-layout_click.png" LogicalName="imageresources/ic_topbar_heart layout_click.png" />
+    <Resource Include="imageresources\ic_topbar_heart-layout_disable.png" LogicalName="imageresources/ic_topbar_heart layout_disable.png" />
+    <Resource Include="imageresources\ic_topbar_heart-layout_normal.png" LogicalName="imageresources/ic_topbar_heart layout_normal.png" />
+    <Resource Include="imageresources\ic_topbar_help_click.png" LogicalName="imageresources/ic_topbar_help_click.png" />
+    <Resource Include="imageresources\ic_topbar_help_disable.png" LogicalName="imageresources/ic_topbar_help_disable.png" />
+    <Resource Include="imageresources\ic_topbar_help_normal.png" LogicalName="imageresources/ic_topbar_help_normal.png" />
+    <Resource Include="imageresources\ic_topbar_interface_click.png" LogicalName="imageresources/ic_topbar_interface_click.png" />
+    <Resource Include="imageresources\ic_topbar_interface_disable.png" LogicalName="imageresources/ic_topbar_interface_disable.png" />
+    <Resource Include="imageresources\ic_topbar_interface_normal.png" LogicalName="imageresources/ic_topbar_interface_normal.png" />
+    <Resource Include="imageresources\ic_topbar_light-layout_click.png" LogicalName="imageresources/ic_topbar_light layout_click.png" />
+    <Resource Include="imageresources\ic_topbar_light-layout_disable.png" LogicalName="imageresources/ic_topbar_light layout_disable.png" />
+    <Resource Include="imageresources\ic_topbar_light-layout_normal.png" LogicalName="imageresources/ic_topbar_light layout_normal.png" />
+    <Resource Include="imageresources\ic_topbar_log-layout_click.png" LogicalName="imageresources/ic_topbar_log layout_click.png" />
+    <Resource Include="imageresources\ic_topbar_log-layout_disable.png" LogicalName="imageresources/ic_topbar_log layout_disable.png" />
+    <Resource Include="imageresources\ic_topbar_log-layout_normal.png" LogicalName="imageresources/ic_topbar_log layout_normal.png" />
+    <Resource Include="imageresources\ic_topbar_loop-execution_click.png" LogicalName="imageresources/ic_topbar_loop execution_click.png" />
+    <Resource Include="imageresources\ic_topbar_loop-execution_disable.png" LogicalName="imageresources/ic_topbar_loop execution_disable.png" />
+    <Resource Include="imageresources\ic_topbar_loop-execution_normal.png" LogicalName="imageresources/ic_topbar_loop execution_normal.png" />
+    <Resource Include="imageresources\ic_topbar_message_click.png" LogicalName="imageresources/ic_topbar_message_click.png" />
+    <Resource Include="imageresources\ic_topbar_message_disable.png" LogicalName="imageresources/ic_topbar_message_disable.png" />
+    <Resource Include="imageresources\ic_topbar_message_normal.png" LogicalName="imageresources/ic_topbar_message_normal.png" />
+    <Resource Include="imageresources\ic_topbar_ng_click.png" LogicalName="imageresources/ic_topbar_ng_click.png" />
+    <Resource Include="imageresources\ic_topbar_ng_disable.png" LogicalName="imageresources/ic_topbar_ng_disable.png" />
+    <Resource Include="imageresources\ic_topbar_ng_normal.png" LogicalName="imageresources/ic_topbar_ng_normal.png" />
+    <Resource Include="imageresources\ic_topbar_ok_click.png" LogicalName="imageresources/ic_topbar_ok_click.png" />
+    <Resource Include="imageresources\ic_topbar_ok_disable.png" LogicalName="imageresources/ic_topbar_ok_disable.png" />
+    <Resource Include="imageresources\ic_topbar_ok_normal.png" LogicalName="imageresources/ic_topbar_ok_normal.png" />
+    <Resource Include="imageresources\ic_topbar_pic-layout_click.png" LogicalName="imageresources/ic_topbar_pic layout_click.png" />
+    <Resource Include="imageresources\ic_topbar_pic-layout_disable.png" LogicalName="imageresources/ic_topbar_pic layout_disable.png" />
+    <Resource Include="imageresources\ic_topbar_pic-layout_normal.png" LogicalName="imageresources/ic_topbar_pic layout_normal.png" />
+    <Resource Include="imageresources\ic_topbar_play_click.png" LogicalName="imageresources/ic_topbar_play_click.png" />
+    <Resource Include="imageresources\ic_topbar_play_disable.png" LogicalName="imageresources/ic_topbar_play_disable.png" />
+    <Resource Include="imageresources\ic_topbar_play_normal.png" LogicalName="imageresources/ic_topbar_play_normal.png" />
+    <Resource Include="imageresources\ic_topbar_point_click.png" LogicalName="imageresources/ic_topbar_point_click.png" />
+    <Resource Include="imageresources\ic_topbar_point_disable.png" LogicalName="imageresources/ic_topbar_point_disable.png" />
+    <Resource Include="imageresources\ic_topbar_point_normal.png" LogicalName="imageresources/ic_topbar_point_normal.png" />
+    <Resource Include="imageresources\ic_topbar_redo_disable.png" LogicalName="imageresources/ic_topbar_redo_disable.png" />
+    <Resource Include="imageresources\ic_topbar_redo_normal.png" LogicalName="imageresources/ic_topbar_redo_normal.png" />
+    <Resource Include="imageresources\ic_topbar_run_click.png" LogicalName="imageresources/ic_topbar_run_click.png" />
+    <Resource Include="imageresources\ic_topbar_run_disable.png" LogicalName="imageresources/ic_topbar_run_disable.png" />
+    <Resource Include="imageresources\ic_topbar_run_normal.png" LogicalName="imageresources/ic_topbar_run_normal.png" />
+    <Resource Include="imageresources\ic_topbar_save_click.png" LogicalName="imageresources/ic_topbar_save_click.png" />
+    <Resource Include="imageresources\ic_topbar_save_disable.png" LogicalName="imageresources/ic_topbar_save_disable.png" />
+    <Resource Include="imageresources\ic_topbar_save_normal.png" LogicalName="imageresources/ic_topbar_save_normal.png" />
+    <Resource Include="imageresources\ic_topbar_see_disable.png" LogicalName="imageresources/ic_topbar_see_disable.png" />
+    <Resource Include="imageresources\ic_topbar_see_normal.png" LogicalName="imageresources/ic_topbar_see_normal.png" />
+    <Resource Include="imageresources\ic_topbar_software_click.png" LogicalName="imageresources/ic_topbar_software_click.png" />
+    <Resource Include="imageresources\ic_topbar_software_disable.png" LogicalName="imageresources/ic_topbar_software_disable.png" />
+    <Resource Include="imageresources\ic_topbar_software_normal.png" LogicalName="imageresources/ic_topbar_software_normal.png" />
+    <Resource Include="imageresources\ic_topbar_stopgrab_click.png" LogicalName="imageresources/ic_topbar_stopgrab_click.png" />
+    <Resource Include="imageresources\ic_topbar_stopgrab_disable.png" LogicalName="imageresources/ic_topbar_stopgrab_disable.png" />
+    <Resource Include="imageresources\ic_topbar_stopgrab_normal.png" LogicalName="imageresources/ic_topbar_stopgrab_normal.png" />
+    <Resource Include="imageresources\ic_topbar_stop_click.png" LogicalName="imageresources/ic_topbar_stop_click.png" />
+    <Resource Include="imageresources\ic_topbar_stop_disable.png" LogicalName="imageresources/ic_topbar_stop_disable.png" />
+    <Resource Include="imageresources\ic_topbar_stop_normal.png" LogicalName="imageresources/ic_topbar_stop_normal.png" />
+    <Resource Include="imageresources\ic_topbar_suspend_click.png" LogicalName="imageresources/ic_topbar_suspend_click.png" />
+    <Resource Include="imageresources\ic_topbar_suspend_disable.png" LogicalName="imageresources/ic_topbar_suspend_disable.png" />
+    <Resource Include="imageresources\ic_topbar_suspend_normal.png" LogicalName="imageresources/ic_topbar_suspend_normal.png" />
+    <Resource Include="imageresources\ic_topbar_system-layout_click.png" LogicalName="imageresources/ic_topbar_system layout_click.png" />
+    <Resource Include="imageresources\ic_topbar_system-layout_disable.png" LogicalName="imageresources/ic_topbar_system layout_disable.png" />
+    <Resource Include="imageresources\ic_topbar_system-layout_normal.png" LogicalName="imageresources/ic_topbar_system layout_normal.png" />
+    <Resource Include="imageresources\ic_topbar_to-load_click.png" LogicalName="imageresources/ic_topbar_to load_click.png" />
+    <Resource Include="imageresources\ic_topbar_to-load_disable.png" LogicalName="imageresources/ic_topbar_to load_disable.png" />
+    <Resource Include="imageresources\ic_topbar_to-load_normal.png" LogicalName="imageresources/ic_topbar_to load_normal.png" />
+    <Resource Include="imageresources\ic_topbar_top-layer_click.png" LogicalName="imageresources/ic_topbar_top-layer_click.png" />
+    <Resource Include="imageresources\ic_topbar_top-layer_disable.png" LogicalName="imageresources/ic_topbar_top-layer_disable.png" />
+    <Resource Include="imageresources\ic_topbar_top-layer_normal.png" LogicalName="imageresources/ic_topbar_top-layer_normal.png" />
+    <Resource Include="imageresources\ic_topbar_undo_disable.png" LogicalName="imageresources/ic_topbar_undo_disable.png" />
+    <Resource Include="imageresources\ic_topbar_undo_normal.png" LogicalName="imageresources/ic_topbar_undo_normal.png" />
+    <Resource Include="imageresources\ic_topbar_versions_click.png" LogicalName="imageresources/ic_topbar_versions_click.png" />
+    <Resource Include="imageresources\ic_topbar_versions_disable.png" LogicalName="imageresources/ic_topbar_versions_disable.png" />
+    <Resource Include="imageresources\ic_topbar_versions_normal.png" LogicalName="imageresources/ic_topbar_versions_normal.png" />
+    <Resource Include="imageresources\ic_topbar_vision_click.png" LogicalName="imageresources/ic_topbar_vision_click.png" />
+    <Resource Include="imageresources\ic_topbar_vision_disable.png" LogicalName="imageresources/ic_topbar_vision_disable.png" />
+    <Resource Include="imageresources\ic_topbar_vision_normal.png" LogicalName="imageresources/ic_topbar_vision_normal.png" />
+    <Resource Include="imageresources\ic_topbar_vm-see_normal.png" LogicalName="imageresources/ic_topbar_vm-see_normal.png" />
+    <Resource Include="imageresources\ic_topbar_vm-update_click.png" LogicalName="imageresources/ic_topbar_vm-update_click.png" />
+    <Resource Include="imageresources\ic_topbar_vm-update_disable.png" LogicalName="imageresources/ic_topbar_vm-update_disable.png" />
+    <Resource Include="imageresources\ic_topbar_vm-update_normal.png" LogicalName="imageresources/ic_topbar_vm-update_normal.png" />
+    <Resource Include="imageresources\ic_topbar_withdraw_click.png" LogicalName="imageresources/ic_topbar_withdraw_click.png" />
+    <Resource Include="imageresources\ic_topbar_withdraw_disable.png" LogicalName="imageresources/ic_topbar_withdraw_disable.png" />
+    <Resource Include="imageresources\ic_topbar_withdraw_normal.png" LogicalName="imageresources/ic_topbar_withdraw_normal.png" />
+    <Resource Include="imageresources\ic_topbar_work_click.png" LogicalName="imageresources/ic_topbar_work_click.png" />
+    <Resource Include="imageresources\ic_topbar_work_disable.png" LogicalName="imageresources/ic_topbar_work_disable.png" />
+    <Resource Include="imageresources\ic_topbar_work_normal.png" LogicalName="imageresources/ic_topbar_work_normal.png" />
+    <Resource Include="imageresources\ic_topbar_w_execute_click.png" LogicalName="imageresources/ic_topbar_w_execute_click.png" />
+    <Resource Include="imageresources\ic_topbar_w_execute_disable.png" LogicalName="imageresources/ic_topbar_w_execute_disable.png" />
+    <Resource Include="imageresources\ic_topbar_w_execute_normal.png" LogicalName="imageresources/ic_topbar_w_execute_normal.png" />
+    <Resource Include="imageresources\ic_topbar_w_loop-execution_click.png" LogicalName="imageresources/ic_topbar_w_loop execution_click.png" />
+    <Resource Include="imageresources\ic_topbar_w_loop-execution_disable.png" LogicalName="imageresources/ic_topbar_w_loop execution_disable.png" />
+    <Resource Include="imageresources\ic_topbar_w_loop-execution_normal.png" LogicalName="imageresources/ic_topbar_w_loop execution_normal.png" />
+    <Resource Include="imageresources\ic_topbar_w_stopgrab_click.png" LogicalName="imageresources/ic_topbar_w_stopgrab_click.png" />
+    <Resource Include="imageresources\ic_topbar_w_stopgrab_disable.png" LogicalName="imageresources/ic_topbar_w_stopgrab_disable.png" />
+    <Resource Include="imageresources\ic_topbar_w_stopgrab_normal.png" LogicalName="imageresources/ic_topbar_w_stopgrab_normal.png" />
+    <Resource Include="imageresources\ic_triggering_disable.png" LogicalName="imageresources/ic_triggering_disable.png" />
+    <Resource Include="imageresources\ic_triggering_focus.png" LogicalName="imageresources/ic_triggering_focus.png" />
+    <Resource Include="imageresources\ic_triggering_normal.png" LogicalName="imageresources/ic_triggering_normal.png" />
+    <Resource Include="imageresources\ic_two2_disable.png" LogicalName="imageresources/ic_two2_disable.png" />
+    <Resource Include="imageresources\ic_two2_focus.png" LogicalName="imageresources/ic_two2_focus.png" />
+    <Resource Include="imageresources\ic_two2_normal.png" LogicalName="imageresources/ic_two2_normal.png" />
+    <Resource Include="imageresources\ic_two_focus.png" LogicalName="imageresources/ic_two_focus.png" />
+    <Resource Include="imageresources\ic_two_normal.png" LogicalName="imageresources/ic_two_normal.png" />
+    <Resource Include="imageresources\ic_usersetting_click.png" LogicalName="imageresources/ic_usersetting_click.png" />
+    <Resource Include="imageresources\ic_usersetting_normal.png" LogicalName="imageresources/ic_usersetting_normal.png" />
+    <Resource Include="imageresources\ic_view-the-rendering_normal.png" LogicalName="imageresources/ic_view the rendering_normal.png" />
+    <Resource Include="imageresources\ic_view_add_normal.png" LogicalName="imageresources/ic_view_add_normal.png" />
+    <Resource Include="imageresources\ic_vm-result_click.png" LogicalName="imageresources/ic_vm result_click.png" />
+    <Resource Include="imageresources\ic_vm-result_disable.png" LogicalName="imageresources/ic_vm result_disable.png" />
+    <Resource Include="imageresources\ic_vm-result_normal.png" LogicalName="imageresources/ic_vm result_normal.png" />
+    <Resource Include="imageresources\ic_vm_click.png" LogicalName="imageresources/ic_vm_click.png" />
+    <Resource Include="imageresources\ic_vm_disable.png" LogicalName="imageresources/ic_vm_disable.png" />
+    <Resource Include="imageresources\ic_vm_normal.png" LogicalName="imageresources/ic_vm_normal.png" />
+    <Resource Include="imageresources\ic_w_light-open_click.png" LogicalName="imageresources/ic_w_light open_click.png" />
+    <Resource Include="imageresources\ic_w_light-open_disable.png" LogicalName="imageresources/ic_w_light open_disable.png" />
+    <Resource Include="imageresources\ic_w_light-open_normal.png" LogicalName="imageresources/ic_w_light open_normal.png" />
+    <Resource Include="imageresources\ic_yes_x_click.png" LogicalName="imageresources/ic_yes_x_click.png" />
+    <Resource Include="imageresources\ic_yes_x_disable.png" LogicalName="imageresources/ic_yes_x_disable.png" />
+    <Resource Include="imageresources\ic_yes_x_normal.png" LogicalName="imageresources/ic_yes_x_normal.png" />
+    <Resource Include="imageresources\ic_上一层_click.png" LogicalName="imageresources/ic_上一层_click.png" />
+    <Resource Include="imageresources\ic_上一层_normal.png" LogicalName="imageresources/ic_上一层_normal.png" />
+    <Resource Include="imageresources\ic_下一层_click.png" LogicalName="imageresources/ic_下一层_click.png" />
+    <Resource Include="imageresources\ic_下一层_normal.png" LogicalName="imageresources/ic_下一层_normal.png" />
+    <Resource Include="imageresources\ic_中心定位_click.png" LogicalName="imageresources/ic_中心定位_click.png" />
+    <Resource Include="imageresources\ic_中心定位_disable.png" LogicalName="imageresources/ic_中心定位_disable.png" />
+    <Resource Include="imageresources\ic_中心定位_normal.png" LogicalName="imageresources/ic_中心定位_normal.png" />
+    <Resource Include="imageresources\ic_保存_click.png" LogicalName="imageresources/ic_保存_click.png" />
+    <Resource Include="imageresources\ic_保存_normal.png" LogicalName="imageresources/ic_保存_normal.png" />
+    <Resource Include="imageresources\ic_右对齐.png" LogicalName="imageresources/ic_右对齐.png" />
+    <Resource Include="imageresources\ic_右对齐_click.png" LogicalName="imageresources/ic_右对齐_click.png" />
+    <Resource Include="imageresources\ic_垂直居中.png" LogicalName="imageresources/ic_垂直居中.png" />
+    <Resource Include="imageresources\ic_垂直居中_click.png" LogicalName="imageresources/ic_垂直居中_click.png" />
+    <Resource Include="imageresources\ic_垂直居中对齐.png" LogicalName="imageresources/ic_垂直居中对齐.png" />
+    <Resource Include="imageresources\ic_垂直居中对齐_click.png" LogicalName="imageresources/ic_垂直居中对齐_click.png" />
+    <Resource Include="imageresources\ic_子界面.png" LogicalName="imageresources/ic_子界面.png" />
+    <Resource Include="imageresources\ic_对齐方式_click.png" LogicalName="imageresources/ic_对齐方式_click.png" />
+    <Resource Include="imageresources\ic_对齐方式_normal.png" LogicalName="imageresources/ic_对齐方式_normal.png" />
+    <Resource Include="imageresources\ic_导出2_click.png" LogicalName="imageresources/ic_导出2_click.png" />
+    <Resource Include="imageresources\ic_导出2_disable.png" LogicalName="imageresources/ic_导出2_disable.png" />
+    <Resource Include="imageresources\ic_导出2_normal.png" LogicalName="imageresources/ic_导出2_normal.png" />
+    <Resource Include="imageresources\ic_左对齐.png" LogicalName="imageresources/ic_左对齐.png" />
+    <Resource Include="imageresources\ic_左对齐_click.png" LogicalName="imageresources/ic_左对齐_click.png" />
+    <Resource Include="imageresources\ic_已标定.png" LogicalName="imageresources/ic_已标定.png" />
+    <Resource Include="imageresources\ic_底层_click.png" LogicalName="imageresources/ic_底层_click.png" />
+    <Resource Include="imageresources\ic_底层_normal.png" LogicalName="imageresources/ic_底层_normal.png" />
+    <Resource Include="imageresources\ic_底部对齐.png" LogicalName="imageresources/ic_底部对齐.png" />
+    <Resource Include="imageresources\ic_底部对齐_click.png" LogicalName="imageresources/ic_底部对齐_click.png" />
+    <Resource Include="imageresources\ic_开关控制.png" LogicalName="imageresources/ic_开关控制.png" />
+    <Resource Include="imageresources\ic_数据中心_disable.png" LogicalName="imageresources/ic_数据中心_disable.png" />
+    <Resource Include="imageresources\ic_数据中心_focus.png" LogicalName="imageresources/ic_数据中心_focus.png" />
+    <Resource Include="imageresources\ic_数据中心_normal.png" LogicalName="imageresources/ic_数据中心_normal.png" />
+    <Resource Include="imageresources\ic_文件.png" LogicalName="imageresources/ic_文件.png" />
+    <Resource Include="imageresources\ic_文件_click.png" LogicalName="imageresources/ic_文件_click.png" />
+    <Resource Include="imageresources\ic_文件路径_click.png" LogicalName="imageresources/ic_文件路径_click.png" />
+    <Resource Include="imageresources\ic_文件路径_hover.png" LogicalName="imageresources/ic_文件路径_hover.png" />
+    <Resource Include="imageresources\ic_文件路径_normal.png" LogicalName="imageresources/ic_文件路径_normal.png" />
+    <Resource Include="imageresources\ic_新子流程_disable.png" LogicalName="imageresources/ic_新子流程_disable.png" />
+    <Resource Include="imageresources\ic_新子流程_focus.png" LogicalName="imageresources/ic_新子流程_focus.png" />
+    <Resource Include="imageresources\ic_新子流程_normal.png" LogicalName="imageresources/ic_新子流程_normal.png" />
+    <Resource Include="imageresources\ic_标定_click.png" LogicalName="imageresources/ic_标定_click.png" />
+    <Resource Include="imageresources\ic_标定_normal.png" LogicalName="imageresources/ic_标定_normal.png" />
+    <Resource Include="imageresources\ic_校验维护_click.png" LogicalName="imageresources/ic_校验维护_click.png" />
+    <Resource Include="imageresources\ic_校验维护_normal.png" LogicalName="imageresources/ic_校验维护_normal.png" />
+    <Resource Include="imageresources\ic_水平居中.png" LogicalName="imageresources/ic_水平居中.png" />
+    <Resource Include="imageresources\ic_水平居中_click.png" LogicalName="imageresources/ic_水平居中_click.png" />
+    <Resource Include="imageresources\ic_水平居中对齐.png" LogicalName="imageresources/ic_水平居中对齐.png" />
+    <Resource Include="imageresources\ic_水平居中对齐_click.png" LogicalName="imageresources/ic_水平居中对齐_click.png" />
+    <Resource Include="imageresources\ic_清空图片_click.png" LogicalName="imageresources/ic_清空图片_click.png" />
+    <Resource Include="imageresources\ic_清空图片_disable.png" LogicalName="imageresources/ic_清空图片_disable.png" />
+    <Resource Include="imageresources\ic_清空图片_normal.png" LogicalName="imageresources/ic_清空图片_normal.png" />
+    <Resource Include="imageresources\ic_箭头_click.png" LogicalName="imageresources/ic_箭头_click.png" />
+    <Resource Include="imageresources\ic_箭头_disable.png" LogicalName="imageresources/ic_箭头_disable.png" />
+    <Resource Include="imageresources\ic_箭头_normal.png" LogicalName="imageresources/ic_箭头_normal.png" />
+    <Resource Include="imageresources\ic_绘制圆_click.png" LogicalName="imageresources/ic_绘制圆_click.png" />
+    <Resource Include="imageresources\ic_绘制圆_disable.png" LogicalName="imageresources/ic_绘制圆_disable.png" />
+    <Resource Include="imageresources\ic_绘制圆_normal.png" LogicalName="imageresources/ic_绘制圆_normal.png" />
+    <Resource Include="imageresources\ic_绘制坐标_click.png" LogicalName="imageresources/ic_绘制坐标_click.png" />
+    <Resource Include="imageresources\ic_绘制坐标_disable.png" LogicalName="imageresources/ic_绘制坐标_disable.png" />
+    <Resource Include="imageresources\ic_绘制坐标_normal.png" LogicalName="imageresources/ic_绘制坐标_normal.png" />
+    <Resource Include="imageresources\ic_绘制矩形_click.png" LogicalName="imageresources/ic_绘制矩形_click.png" />
+    <Resource Include="imageresources\ic_绘制矩形_disable.png" LogicalName="imageresources/ic_绘制矩形_disable.png" />
+    <Resource Include="imageresources\ic_绘制矩形_normal.png" LogicalName="imageresources/ic_绘制矩形_normal.png" />
+    <Resource Include="imageresources\ic_缺陷检测_click.png" LogicalName="imageresources/ic_缺陷检测_click.png" />
+    <Resource Include="imageresources\ic_缺陷检测_normal.png" LogicalName="imageresources/ic_缺陷检测_normal.png" />
+    <Resource Include="imageresources\ic_路径查询_hover.png" LogicalName="imageresources/ic_路径查询_hover.png" />
+    <Resource Include="imageresources\ic_路径查询_normal.png" LogicalName="imageresources/ic_路径查询_normal.png" />
+    <Resource Include="imageresources\ic_辅助线_click.png" LogicalName="imageresources/ic_辅助线_click.png" />
+    <Resource Include="imageresources\ic_辅助线_disable.png" LogicalName="imageresources/ic_辅助线_disable.png" />
+    <Resource Include="imageresources\ic_辅助线_normal.png" LogicalName="imageresources/ic_辅助线_normal.png" />
+    <Resource Include="imageresources\ic_输入框.png" LogicalName="imageresources/ic_输入框.png" />
+    <Resource Include="imageresources\ic_间距检测_click.png" LogicalName="imageresources/ic_间距检测_click.png" />
+    <Resource Include="imageresources\ic_间距检测_normal.png" LogicalName="imageresources/ic_间距检测_normal.png" />
+    <Resource Include="imageresources\ic_顶层_click.png" LogicalName="imageresources/ic_顶层_click.png" />
+    <Resource Include="imageresources\ic_顶层_normal.png" LogicalName="imageresources/ic_顶层_normal.png" />
+    <Resource Include="imageresources\ic_顶部对齐.png" LogicalName="imageresources/ic_顶部对齐.png" />
+    <Resource Include="imageresources\ic_顶部对齐_click.png" LogicalName="imageresources/ic_顶部对齐_click.png" />
+    <Resource Include="imageresources\imagebg.bmp" LogicalName="imageresources/imagebg.bmp" />
+    <Resource Include="imageresources\image_addparameter.png" LogicalName="imageresources/image_addparameter.png" />
+    <Resource Include="imageresources\image_openfile.png" LogicalName="imageresources/image_openfile.png" />
+    <Resource Include="imageresources\initimage.png" LogicalName="imageresources/initimage.png" />
+    <Resource Include="imageresources\inputbox_combo_ic_triangle_focus.png" LogicalName="imageresources/inputbox_combo_ic_triangle_focus.png" />
+    <Resource Include="imageresources\inputbox_ic_triangle_top_click.png" LogicalName="imageresources/inputbox_ic_triangle_top_click.png" />
+    <Resource Include="imageresources\inputbox_ic_triangle_top_normal.png" LogicalName="imageresources/inputbox_ic_triangle_top_normal.png" />
+    <Resource Include="imageresources\label_h_click.png" LogicalName="imageresources/label_h_click.png" />
+    <Resource Include="imageresources\label_h_normal.png" LogicalName="imageresources/label_h_normal.png" />
+    <Resource Include="imageresources\label_p_click.png" LogicalName="imageresources/label_p_click.png" />
+    <Resource Include="imageresources\label_p_normal.png" LogicalName="imageresources/label_p_normal.png" />
+    <Resource Include="imageresources\label_t_click.png" LogicalName="imageresources/label_t_click.png" />
+    <Resource Include="imageresources\label_t_normal.png" LogicalName="imageresources/label_t_normal.png" />
+    <Resource Include="imageresources\layers-alignment-bottom.png" LogicalName="imageresources/layers-alignment-bottom.png" />
+    <Resource Include="imageresources\layers-alignment-center.png" LogicalName="imageresources/layers-alignment-center.png" />
+    <Resource Include="imageresources\layers-alignment-horizspacemakeequal.png" LogicalName="imageresources/layers-alignment-horizspacemakeequal.png" />
+    <Resource Include="imageresources\layers-alignment-left.png" LogicalName="imageresources/layers-alignment-left.png" />
+    <Resource Include="imageresources\layers-alignment-middle.png" LogicalName="imageresources/layers-alignment-middle.png" />
+    <Resource Include="imageresources\layers-alignment-right.png" LogicalName="imageresources/layers-alignment-right.png" />
+    <Resource Include="imageresources\layers-alignment.png" LogicalName="imageresources/layers-alignment.png" />
+    <Resource Include="imageresources\layers-arrange-back.png" LogicalName="imageresources/layers-arrange-back.png" />
+    <Resource Include="imageresources\layers-arrange.png" LogicalName="imageresources/layers-arrange.png" />
+    <Resource Include="imageresources\layers-stack-arrange-back.png" LogicalName="imageresources/layers-stack-arrange-back.png" />
+    <Resource Include="imageresources\layers-stack-arrange.png" LogicalName="imageresources/layers-stack-arrange.png" />
+    <Resource Include="imageresources\leftarrow_hover.png" LogicalName="imageresources/leftarrow_hover.png" />
+    <Resource Include="imageresources\leftarrow_normal.png" LogicalName="imageresources/leftarrow_normal.png" />
+    <Resource Include="imageresources\license.txt" LogicalName="imageresources/license.txt" />
+    <Resource Include="imageresources\little_base_click.png" LogicalName="imageresources/little_base_click.png" />
+    <Resource Include="imageresources\little_base_hover.png" LogicalName="imageresources/little_base_hover.png" />
+    <Resource Include="imageresources\lock.png" LogicalName="imageresources/lock.png" />
+    <Resource Include="imageresources\locked.png" LogicalName="imageresources/locked.png" />
+    <Resource Include="imageresources\lock_click.png" LogicalName="imageresources/lock_click.png" />
+    <Resource Include="imageresources\lock_normal.png" LogicalName="imageresources/lock_normal.png" />
+    <Resource Include="imageresources\logo.ico" LogicalName="imageresources/logo.ico" />
+    <Resource Include="imageresources\logout_click.png" LogicalName="imageresources/logout_click.png" />
+    <Resource Include="imageresources\logo_hik.png" LogicalName="imageresources/logo_hik.png" />
+    <Resource Include="imageresources\logo_vision.png" LogicalName="imageresources/logo_vision.png" />
+    <Resource Include="imageresources\magnifying_click.png" LogicalName="imageresources/magnifying_click.png" />
+    <Resource Include="imageresources\magnifying_normal.png" LogicalName="imageresources/magnifying_normal.png" />
+    <Resource Include="imageresources\max.png" LogicalName="imageresources/max.png" />
+    <Resource Include="imageresources\max_dis.png" LogicalName="imageresources/max_dis.png" />
+    <Resource Include="imageresources\measure_click.png" LogicalName="imageresources/measure_click.png" />
+    <Resource Include="imageresources\measure_normal.png" LogicalName="imageresources/measure_normal.png" />
+    <Resource Include="imageresources\menu_arrow.png" LogicalName="imageresources/menu_arrow.png" />
+    <Resource Include="imageresources\menu_normal.png" LogicalName="imageresources/menu_normal.png" />
+    <Resource Include="imageresources\menu_tick.png" LogicalName="imageresources/menu_tick.png" />
+    <Resource Include="imageresources\microup.png" LogicalName="imageresources/microup.png" />
+    <Resource Include="imageresources\microup_click.png" LogicalName="imageresources/microup_click.png" />
+    <Resource Include="imageresources\min.png" LogicalName="imageresources/min.png" />
+    <Resource Include="imageresources\min_dis.png" LogicalName="imageresources/min_dis.png" />
+    <Resource Include="imageresources\modal_fold_normal.png" LogicalName="imageresources/modal_fold_normal.png" />
+    <Resource Include="imageresources\modal_右箭头_normal.png" LogicalName="imageresources/modal_右箭头_normal.png" />
+    <Resource Include="imageresources\more_click.png" LogicalName="imageresources/more_click.png" />
+    <Resource Include="imageresources\more_normal.png" LogicalName="imageresources/more_normal.png" />
+    <Resource Include="imageresources\msg_close_click.png" LogicalName="imageresources/msg_close_click.png" />
+    <Resource Include="imageresources\msg_close_normal.png" LogicalName="imageresources/msg_close_normal.png" />
+    <Resource Include="imageresources\new_click.png" LogicalName="imageresources/new_click.png" />
+    <Resource Include="imageresources\new_disable.png" LogicalName="imageresources/new_disable.png" />
+    <Resource Include="imageresources\new_normal.png" LogicalName="imageresources/new_normal.png" />
+    <Resource Include="imageresources\new_x_click.png" LogicalName="imageresources/new_x_click.png" />
+    <Resource Include="imageresources\new_x_disable.png" LogicalName="imageresources/new_x_disable.png" />
+    <Resource Include="imageresources\new_x_normal.png" LogicalName="imageresources/new_x_normal.png" />
+    <Resource Include="imageresources\no-camera-big.png" LogicalName="imageresources/no-camera-big.png" />
+    <Resource Include="imageresources\not-see_normal.png" LogicalName="imageresources/not-see_normal.png" />
+    <Resource Include="imageresources\not-_see_click.png" LogicalName="imageresources/not-_see_click.png" />
+    <Resource Include="imageresources\notextrender.png" LogicalName="imageresources/notextrender.png" />
+    <Resource Include="imageresources\notextrenderhover.png" LogicalName="imageresources/notextrenderhover.png" />
+    <Resource Include="imageresources\off.png" LogicalName="imageresources/off.png" />
+    <Resource Include="imageresources\ok.png" LogicalName="imageresources/ok.png" />
+    <Resource Include="imageresources\ok和ng.png" LogicalName="imageresources/ok和ng.png" />
+    <Resource Include="imageresources\on.png" LogicalName="imageresources/on.png" />
+    <Resource Include="imageresources\operation_icon.png" LogicalName="imageresources/operation_icon.png" />
+    <Resource Include="imageresources\orientation_down.png" LogicalName="imageresources/orientation_down.png" />
+    <Resource Include="imageresources\orientation_left.png" LogicalName="imageresources/orientation_left.png" />
+    <Resource Include="imageresources\orientation_right.png" LogicalName="imageresources/orientation_right.png" />
+    <Resource Include="imageresources\orientation_up.png" LogicalName="imageresources/orientation_up.png" />
+    <Resource Include="imageresources\paint-can-color.png" LogicalName="imageresources/paint-can-color.png" />
+    <Resource Include="imageresources\pantoolcursor.cur" LogicalName="imageresources/pantoolcursor.cur" />
+    <Resource Include="imageresources\pantoolcursormousedown.cur" LogicalName="imageresources/pantoolcursormousedown.cur" />
+    <Resource Include="imageresources\pic.png" LogicalName="imageresources/pic.png" />
+    <Resource Include="imageresources\pic_empty.png" LogicalName="imageresources/pic_empty.png" />
+    <Resource Include="imageresources\pic_picture.png" LogicalName="imageresources/pic_picture.png" />
+    <Resource Include="imageresources\preview_click.png" LogicalName="imageresources/preview_click.png" />
+    <Resource Include="imageresources\preview_normal.png" LogicalName="imageresources/preview_normal.png" />
+    <Resource Include="imageresources\radiobtn_off_disable.png" LogicalName="imageresources/radiobtn_off_disable.png" />
+    <Resource Include="imageresources\reduce_click.png" LogicalName="imageresources/reduce_click.png" />
+    <Resource Include="imageresources\reduce_normal.png" LogicalName="imageresources/reduce_normal.png" />
+    <Resource Include="imageresources\reload_disable.png" LogicalName="imageresources/reload_disable.png" />
+    <Resource Include="imageresources\reload_normal.png" LogicalName="imageresources/reload_normal.png" />
+    <Resource Include="imageresources\remove_click.png" LogicalName="imageresources/remove_click.png" />
+    <Resource Include="imageresources\remove_normal.png" LogicalName="imageresources/remove_normal.png" />
+    <Resource Include="imageresources\resize.png" LogicalName="imageresources/resize.png" />
+    <Resource Include="imageresources\resize_hover.png" LogicalName="imageresources/resize_hover.png" />
+    <Resource Include="imageresources\result_pack-up_normal.png" LogicalName="imageresources/result_pack up_normal.png" />
+    <Resource Include="imageresources\right.png" LogicalName="imageresources/right.png" />
+    <Resource Include="imageresources\rightarrow_hover.png" LogicalName="imageresources/rightarrow_hover.png" />
+    <Resource Include="imageresources\rightarrow_normal.png" LogicalName="imageresources/rightarrow_normal.png" />
+    <Resource Include="imageresources\rotate.cur" LogicalName="imageresources/rotate.cur" />
+    <Resource Include="imageresources\searchicon.png" LogicalName="imageresources/searchicon.png" />
+    <Resource Include="imageresources\see_click.png" LogicalName="imageresources/see_click.png" />
+    <Resource Include="imageresources\see_normal.png" LogicalName="imageresources/see_normal.png" />
+    <Resource Include="imageresources\switch_off.png" LogicalName="imageresources/switch_off.png" />
+    <Resource Include="imageresources\switch_off_disable.png" LogicalName="imageresources/switch_off_disable.png" />
+    <Resource Include="imageresources\switch_on.png" LogicalName="imageresources/switch_on.png" />
+    <Resource Include="imageresources\switch_on_disable.png" LogicalName="imageresources/switch_on_disable.png" />
+    <Resource Include="imageresources\swith_off.png" LogicalName="imageresources/swith_off.png" />
+    <Resource Include="imageresources\swith_off_dark.png" LogicalName="imageresources/swith_off_dark.png" />
+    <Resource Include="imageresources\swith_off_disable.png" LogicalName="imageresources/swith_off_disable.png" />
+    <Resource Include="imageresources\swith_off_white.png" LogicalName="imageresources/swith_off_white.png" />
+    <Resource Include="imageresources\swith_on.png" LogicalName="imageresources/swith_on.png" />
+    <Resource Include="imageresources\swith_on_dark.png" LogicalName="imageresources/swith_on_dark.png" />
+    <Resource Include="imageresources\swith_on_disable.png" LogicalName="imageresources/swith_on_disable.png" />
+    <Resource Include="imageresources\swith_on_silverorange.png" LogicalName="imageresources/swith_on_silverorange.png" />
+    <Resource Include="imageresources\tabbar_ic_refresh_click.png" LogicalName="imageresources/tabbar_ic_refresh_click.png" />
+    <Resource Include="imageresources\tabbar_ic_refresh_normal.png" LogicalName="imageresources/tabbar_ic_refresh_normal.png" />
+    <Resource Include="imageresources\tabbar_ic_remove_click.png" LogicalName="imageresources/tabbar_ic_remove_click.png" />
+    <Resource Include="imageresources\tabbar_ic_remove_disable.png" LogicalName="imageresources/tabbar_ic_remove_disable.png" />
+    <Resource Include="imageresources\tabbar_ic_remove_normal.png" LogicalName="imageresources/tabbar_ic_remove_normal.png" />
+    <Resource Include="imageresources\tag.png" LogicalName="imageresources/tag.png" />
+    <Resource Include="imageresources\textrender.png" LogicalName="imageresources/textrender.png" />
+    <Resource Include="imageresources\textrenderhover.png" LogicalName="imageresources/textrenderhover.png" />
+    <Resource Include="imageresources\toolbarrunrepeat_disable.png" LogicalName="imageresources/toolbarrunrepeat_disable.png" />
+    <Resource Include="imageresources\toolbarrunrepeat_normal.png" LogicalName="imageresources/toolbarrunrepeat_normal.png" />
+    <Resource Include="imageresources\toolbarsave_disable.png" LogicalName="imageresources/toolbarsave_disable.png" />
+    <Resource Include="imageresources\toolbarsave_normal.png" LogicalName="imageresources/toolbarsave_normal.png" />
+    <Resource Include="imageresources\toolbarstart_disable.png" LogicalName="imageresources/toolbarstart_disable.png" />
+    <Resource Include="imageresources\toolbarstart_normal.png" LogicalName="imageresources/toolbarstart_normal.png" />
+    <Resource Include="imageresources\toolbarstop_disable.png" LogicalName="imageresources/toolbarstop_disable.png" />
+    <Resource Include="imageresources\toolbarstop_n.png" LogicalName="imageresources/toolbarstop_n.png" />
+    <Resource Include="imageresources\toolbartriangleopen_click.png" LogicalName="imageresources/toolbartriangleopen_click.png" />
+    <Resource Include="imageresources\toolbartriangleopen_normal.png" LogicalName="imageresources/toolbartriangleopen_normal.png" />
+    <Resource Include="imageresources\toolbartrianglepackup_click.png" LogicalName="imageresources/toolbartrianglepackup_click.png" />
+    <Resource Include="imageresources\toolbartrianglepackup_normal.png" LogicalName="imageresources/toolbartrianglepackup_normal.png" />
+    <Resource Include="imageresources\toolbar_universal5.png" LogicalName="imageresources/toolbar_universal5.png" />
+    <Resource Include="imageresources\toolbar_universal5_disable.png" LogicalName="imageresources/toolbar_universal5_disable.png" />
+    <Resource Include="imageresources\toolgroupcali_f.png" LogicalName="imageresources/toolgroupcali_f.png" />
+    <Resource Include="imageresources\toolgroupcali_n.png" LogicalName="imageresources/toolgroupcali_n.png" />
+    <Resource Include="imageresources\tool_right_ic_1比1_click.png" LogicalName="imageresources/tool_right_ic_1比1_click.png" />
+    <Resource Include="imageresources\tool_right_ic_1比1_hover.png" LogicalName="imageresources/tool_right_ic_1比1_hover.png" />
+    <Resource Include="imageresources\tool_right_ic_full-screen_click.png" LogicalName="imageresources/tool_right_ic_full-screen_click.png" />
+    <Resource Include="imageresources\tool_right_ic_full-screen_hover.png" LogicalName="imageresources/tool_right_ic_full-screen_hover.png" />
+    <Resource Include="imageresources\triangle_close_focus.png" LogicalName="imageresources/triangle_close_focus.png" />
+    <Resource Include="imageresources\triangle_close_normal.png" LogicalName="imageresources/triangle_close_normal.png" />
+    <Resource Include="imageresources\triangle_open_focus.png" LogicalName="imageresources/triangle_open_focus.png" />
+    <Resource Include="imageresources\triangle_open_normal.png" LogicalName="imageresources/triangle_open_normal.png" />
+    <Resource Include="imageresources\turnleft.png" LogicalName="imageresources/turnleft.png" />
+    <Resource Include="imageresources\turnleftend.png" LogicalName="imageresources/turnleftend.png" />
+    <Resource Include="imageresources\turnright.png" LogicalName="imageresources/turnright.png" />
+    <Resource Include="imageresources\turnrightend.png" LogicalName="imageresources/turnrightend.png" />
+    <Resource Include="imageresources\u1076_selected.png" LogicalName="imageresources/u1076_selected.png" />
+    <Resource Include="imageresources\u1096.png" LogicalName="imageresources/u1096.png" />
+    <Resource Include="imageresources\u166.png" LogicalName="imageresources/u166.png" />
+    <Resource Include="imageresources\u752.png" LogicalName="imageresources/u752.png" />
+    <Resource Include="imageresources\unchecked.png" LogicalName="imageresources/unchecked.png" />
+    <Resource Include="imageresources\unchecked1.png" LogicalName="imageresources/unchecked1.png" />
+    <Resource Include="imageresources\unchecked_dis.png" LogicalName="imageresources/unchecked_dis.png" />
+    <Resource Include="imageresources\unchecked_disable.png" LogicalName="imageresources/unchecked_disable.png" />
+    <Resource Include="imageresources\unchecked_hov.png" LogicalName="imageresources/unchecked_hov.png" />
+    <Resource Include="imageresources\unchecked_nor.png" LogicalName="imageresources/unchecked_nor.png" />
+    <Resource Include="imageresources\unlock.png" LogicalName="imageresources/unlock.png" />
+    <Resource Include="imageresources\unlock_click.png" LogicalName="imageresources/unlock_click.png" />
+    <Resource Include="imageresources\unlock_hover.png" LogicalName="imageresources/unlock_hover.png" />
+    <Resource Include="imageresources\unlock_normal.png" LogicalName="imageresources/unlock_normal.png" />
+    <Resource Include="imageresources\up_click.png" LogicalName="imageresources/up_click.png" />
+    <Resource Include="imageresources\up_normal.png" LogicalName="imageresources/up_normal.png" />
+    <Resource Include="imageresources\user.png" LogicalName="imageresources/user.png" />
+    <Resource Include="imageresources\user_u.png" LogicalName="imageresources/user_u.png" />
+    <Resource Include="imageresources\using.png" LogicalName="imageresources/using.png" />
+    <Resource Include="imageresources\using_blue.png" LogicalName="imageresources/using_blue.png" />
+    <Resource Include="imageresources\view-original-image-_normal.png" LogicalName="imageresources/view original image _normal.png" />
+    <Resource Include="imageresources\waring.png" LogicalName="imageresources/waring.png" />
+    <Resource Include="imageresources\welcome.png" LogicalName="imageresources/welcome.png" />
+    <Resource Include="imageresources\windowauz.png" LogicalName="imageresources/windowauz.png" />
+    <Resource Include="imageresources\windowbg_click.png" LogicalName="imageresources/windowbg_click.png" />
+    <Resource Include="imageresources\windowbg_hover.png" LogicalName="imageresources/windowbg_hover.png" />
+    <Resource Include="imageresources\windowclose.png" LogicalName="imageresources/windowclose.png" />
+    <Resource Include="imageresources\windowmin.png" LogicalName="imageresources/windowmin.png" />
+    <Resource Include="imageresources\windowshift_ic_maximize.png" LogicalName="imageresources/windowshift_ic_maximize.png" />
+    <Resource Include="imageresources\windowshift_ic_minimize.png" LogicalName="imageresources/windowshift_ic_minimize.png" />
+    <Resource Include="imageresources\windowshift_ic_normal.png" LogicalName="imageresources/windowshift_ic_normal.png" />
+    <Resource Include="imageresources\window_help.png" LogicalName="imageresources/window_help.png" />
+    <Resource Include="imageresources\window_more_x_click.png" LogicalName="imageresources/window_more_x_click.png" />
+    <Resource Include="imageresources\window_more_x_disable.png" LogicalName="imageresources/window_more_x_disable.png" />
+    <Resource Include="imageresources\window_more_x_normal.png" LogicalName="imageresources/window_more_x_normal.png" />
+    <Resource Include="imageresources\window_open_disable.png" LogicalName="imageresources/window_open_disable.png" />
+    <Resource Include="imageresources\window_open_focus.png" LogicalName="imageresources/window_open_focus.png" />
+    <Resource Include="imageresources\window_open_hover.png" LogicalName="imageresources/window_open_hover.png" />
+    <Resource Include="imageresources\window_open_normal.png" LogicalName="imageresources/window_open_normal.png" />
+    <Resource Include="imageresources\win_close_hov.png" LogicalName="imageresources/win_close_hov.png" />
+    <Resource Include="imageresources\win_close_sel.png" LogicalName="imageresources/win_close_sel.png" />
+    <Resource Include="imageresources\win_max_hov.png" LogicalName="imageresources/win_max_hov.png" />
+    <Resource Include="imageresources\win_max_sel.png" LogicalName="imageresources/win_max_sel.png" />
+    <Resource Include="imageresources\win_min_hov.png" LogicalName="imageresources/win_min_hov.png" />
+    <Resource Include="imageresources\win_min_sel.png" LogicalName="imageresources/win_min_sel.png" />
+    <Resource Include="imageresources\wrap-option.png" LogicalName="imageresources/wrap-option.png" />
+    <Resource Include="imageresources\zoomin.png" LogicalName="imageresources/zoomin.png" />
+    <Resource Include="imageresources\zoominfrontend.png" LogicalName="imageresources/zoominfrontend.png" />
+    <Resource Include="imageresources\zoomin_1.png" LogicalName="imageresources/zoomin_1.png" />
+    <Resource Include="imageresources\zoomout.png" LogicalName="imageresources/zoomout.png" />
+    <Resource Include="imageresources\zoomoutfrontend.png" LogicalName="imageresources/zoomoutfrontend.png" />
+    <Resource Include="imageresources\zoomout_1.png" LogicalName="imageresources/zoomout_1.png" />
+    <Resource Include="imageresources\关联性.png" LogicalName="imageresources/关联性.png" />
+    <Resource Include="imageresources\图像.png" LogicalName="imageresources/图像.png" />
+    <Resource Include="imageresources\图像运行_图片.png" LogicalName="imageresources/图像运行_图片.png" />
+    <Resource Include="imageresources\图片.png" LogicalName="imageresources/图片.png" />
+    <Resource Include="imageresources\多行文本框.png" LogicalName="imageresources/多行文本框.png" />
+    <Resource Include="imageresources\容器通用.png" LogicalName="imageresources/容器通用.png" />
+    <Resource Include="imageresources\按钮.png" LogicalName="imageresources/按钮.png" />
+    <Resource Include="imageresources\控件通用.png" LogicalName="imageresources/控件通用.png" />
+    <Resource Include="imageresources\数据通用.png" LogicalName="imageresources/数据通用.png" />
+    <Resource Include="imageresources\文本框.png" LogicalName="imageresources/文本框.png" />
+    <Resource Include="imageresources\滑块_click.png" LogicalName="imageresources/滑块_click.png" />
+    <Resource Include="imageresources\滑块_normal.png" LogicalName="imageresources/滑块_normal.png" />
+    <Resource Include="imageresources\点击效果.png" LogicalName="imageresources/点击效果.png" />
+    <Resource Include="imageresources\生产统计.png" LogicalName="imageresources/生产统计.png" />
+    <Resource Include="imageresources\界面编辑器.png" LogicalName="imageresources/界面编辑器.png" />
+    <Resource Include="imageresources\登录信息.png" LogicalName="imageresources/登录信息.png" />
+    <Resource Include="imageresources\矩形.png" LogicalName="imageresources/矩形.png" />
+    <Resource Include="imageresources\线图.png" LogicalName="imageresources/线图.png" />
+    <Resource Include="imageresources\线图阵列.png" LogicalName="imageresources/线图阵列.png" />
+    <Resource Include="imageresources\组件通用.png" LogicalName="imageresources/组件通用.png" />
+    <Resource Include="imageresources\组合框.png" LogicalName="imageresources/组合框.png" />
+    <Resource Include="imageresources\缺省图片.png" LogicalName="imageresources/缺省图片.png" />
+    <Resource Include="imageresources\自动生成_click.png" LogicalName="imageresources/自动生成_click.png" />
+    <Resource Include="imageresources\自动生成_normal.png" LogicalName="imageresources/自动生成_normal.png" />
+    <Resource Include="imageresources\表格.png" LogicalName="imageresources/表格.png" />
+    <Resource Include="imageresources\运行控制.png" LogicalName="imageresources/运行控制.png" />
+    <Resource Include="imageresources\运行控制_停止运行.png" LogicalName="imageresources/运行控制_停止运行.png" />
+    <Resource Include="imageresources\运行控制_多次运行.png" LogicalName="imageresources/运行控制_多次运行.png" />
+    <Resource Include="imageresources\运行控制单次_运行.png" LogicalName="imageresources/运行控制单次_运行.png" />
+    <Resource Include="imageresources\运行状态.png" LogicalName="imageresources/运行状态.png" />
+    <Resource Include="imageresources\运行状态_图标.png" LogicalName="imageresources/运行状态_图标.png" />
+    <Resource Include="imageresources\适配分辨率_normal.png" LogicalName="imageresources/适配分辨率_normal.png" />
+    <Resource Include="imageresources\适配分辨率_点击.png" LogicalName="imageresources/适配分辨率_点击.png" />
+    <Resource Include="imageresources\配置_空状态.png" LogicalName="imageresources/配置_空状态.png" />
+    <Resource Include="imageresources\饼图.png" LogicalName="imageresources/饼图.png" />
+    <Resource Include="imageresources\鼠标双向箭头.png" LogicalName="imageresources/鼠标双向箭头.png" />
+    <Resource Include="imageresources\鼠标旋转箭头.png" LogicalName="imageresources/鼠标旋转箭头.png" />
+  </ItemGroup>
+</Project>

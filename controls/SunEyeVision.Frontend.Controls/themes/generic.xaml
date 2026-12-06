@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <ResourceDictionary.MergedDictionaries>
+    <ResourceDictionary Source="/SunEyeVision.Frontend.Resources;component/ColorResources/ColorStyle.xaml" />
+    <ResourceDictionary Source="/SunEyeVision.Frontend.Controls;component/UtilityStyles/RangeSelection/RangeSelection.xaml" />
+    <ResourceDictionary Source="/SunEyeVision.Frontend.Controls;component/UtilityStyles/TurnPage/TurnPage.xaml" />
+    <ResourceDictionary Source="/SunEyeVision.Frontend.Controls;component/UtilityStyles/DatePickerEx/DatePickerEx.xaml" />
+    <ResourceDictionary Source="/SunEyeVision.Frontend.Controls;component/UtilityStyles/NoUnloadedWhenSwitchTab/NoUnloadedWhenSwitchTab.xaml" />
+    <ResourceDictionary Source="/SunEyeVision.Frontend.Controls;component/UtilityStyles/BaseWindow/BaseWindow.xaml" />
+    <ResourceDictionary Source="/SunEyeVision.Frontend.Controls;component/UtilityStyles/FwContextMenu/FwContextMenu.xaml" />
+    <ResourceDictionary Source="/SunEyeVision.Frontend.Controls;component/UtilityStyles/FwScrollViewer/FwScrollViewer.xaml" />
+    <ResourceDictionary Source="/SunEyeVision.Frontend.Controls;component/UtilityStyles/IconMenuItem/IconMenuItem.xaml" />
+    <ResourceDictionary Source="/SunEyeVision.Frontend.Controls;component/UtilityStyles/ScrollBarStyle/RecScrollBarStyle.xaml" />
+    <ResourceDictionary Source="/SunEyeVision.Frontend.Controls;component/UtilityStyles/FWButtonStyle/FWButton.xaml" />
+    <ResourceDictionary Source="/SunEyeVision.Frontend.Controls;component/UtilityStyles/FWButtonStyle/FW_Normal_Button_Style.xaml" />
+    <ResourceDictionary Source="/SunEyeVision.Frontend.Controls;component/UtilityStyles/FWButtonStyle/FW_Normal_Button_Style_Ex.xaml" />
+    <ResourceDictionary Source="/SunEyeVision.Frontend.Controls;component/UtilityStyles/FWToggleButtonStyle/FWToggleButton.xaml" />
+    <ResourceDictionary Source="/SunEyeVision.Frontend.Controls;component/UtilityStyles/FWToggleButtonStyle/FW_Normal_ToggleButton_Style.xaml" />
+    <ResourceDictionary Source="/SunEyeVision.Frontend.Controls;component/UtilityStyles/FWToggleButtonStyle/FW_Normal_ToggleButton_Style_Ex.xaml" />
+    <ResourceDictionary Source="/SunEyeVision.Frontend.Controls;component/UtilityStyles/FWRadioButtonStyle/FWRadioButton.xaml" />
+    <ResourceDictionary Source="/SunEyeVision.Frontend.Controls;component/UtilityStyles/FWRadioButtonStyle/FW_Normal_RadioButton_Style.xaml" />
+    <ResourceDictionary Source="/SunEyeVision.Frontend.Controls;component/UtilityStyles/FWRadioButtonStyle/FW_Normal_RadioButton_Style_Ex.xaml" />
+    <ResourceDictionary Source="/SunEyeVision.Frontend.Controls;component/UtilityStyles/DragedListBox/DragedListBox.xaml" />
+    <ResourceDictionary Source="/SunEyeVision.Frontend.Controls;component/UtilityStyles/ComboBoxStyle/Main_ComboBox_Style.xaml" />
+    <ResourceDictionary Source="/SunEyeVision.Frontend.Controls;component/UtilityStyles/NumericControl/Main_NumericControl_Style.xaml" />
+    <ResourceDictionary Source="/SunEyeVision.Frontend.Controls;component/UtilityStyles/TextBlockStyle/Main_TextBlock_Style.xaml" />
+    <ResourceDictionary Source="/SunEyeVision.Frontend.Controls;component/UtilityStyles/TextBoxStyle/Main_TextBox_Style.xaml" />
+  </ResourceDictionary.MergedDictionaries>
+</ResourceDictionary>

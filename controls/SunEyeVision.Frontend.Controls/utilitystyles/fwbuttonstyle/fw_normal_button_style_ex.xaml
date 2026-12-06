@@ -1,0 +1,424 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:FWControls="clr-namespace:SunEyeVision.Frontend.Controls">
+  <ResourceDictionary.MergedDictionaries>
+    <ResourceDictionary Source="/SunEyeVision.Frontend.Controls;component/UtilityStyles/FWButtonStyle/FW_Normal_Button_Style.xaml" />
+  </ResourceDictionary.MergedDictionaries>
+  <SolidColorBrush x:Key="FW_00FFFFFF" Color="#00FFFFFF" />
+  <Style x:Key="FW_TransparentBackGround_Button_Style" TargetType="{x:Type FWControls:FWButton}" BasedOn="{StaticResource FW_Normal_Button_Style}">
+    <Setter Property="Background" Value="{StaticResource FW_00FFFFFF}" />
+  </Style>
+  <SolidColorBrush x:Key="FW_FFCACACA" Color="#FFCACACA" />
+  <Style x:Key="FW_WhiteForground_Button_Style" TargetType="{x:Type FWControls:FWButton}" BasedOn="{StaticResource FW_TransparentBackGround_Button_Style}">
+    <Setter Property="Foreground" Value="{StaticResource FW_FFCACACA}" />
+  </Style>
+  <SolidColorBrush x:Key="FW_FFE4E5E7" Color="#FFE4E5E7" />
+  <Style x:Key="FW_LightGrayBackground_Button_Style" TargetType="{x:Type FWControls:FWButton}" BasedOn="{StaticResource FW_Normal_Button_Style}">
+    <Setter Property="Background" Value="{StaticResource FW_FFE4E5E7}" />
+  </Style>
+  <SolidColorBrush x:Key="FW_FFF2F2F2" Color="#FFF2F2F2" />
+  <SolidColorBrush x:Key="FW_10F76900" Color="#10F76900" />
+  <SolidColorBrush x:Key="FW_FFCCCCCC" Color="#FFCCCCCC" />
+  <Style x:Key="FW_ShowBottomLine_Button_Style" TargetType="{x:Type FWControls:FWButton}" BasedOn="{StaticResource FW_Normal_Button_Style}">
+    <Setter Property="FWControls:FWButton.IsShowBaseLine" Value="True" />
+    <Setter Property="Background" Value="{StaticResource FW_FFF2F2F2}" />
+    <Setter Property="FWControls:FWButton.HoverBackground" Value="{StaticResource FW_FFF76900}" />
+    <Setter Property="BorderBrush" Value="{StaticResource FW_FFF76900}" />
+    <Setter Property="FWControls:FWButton.BaseLineBrush" Value="{StaticResource FW_FFF76900}" />
+    <Setter Property="Foreground" Value="{StaticResource FW_FF666666}" />
+    <Setter Property="FWControls:FWButton.HoverForeground" Value="{StaticResource FW_FFFFFFFF}" />
+  </Style>
+  <SolidColorBrush x:Key="FW_FF5B5E63" Color="#FF5B5E63" />
+  <SolidColorBrush x:Key="FW_FF808080" Color="#FF808080" />
+  <SolidColorBrush x:Key="FW_FFE6E6E6" Color="#FFE6E6E6" />
+  <SolidColorBrush x:Key="FW_FF333333" Color="#FF333333" />
+  <Style x:Key="FW_NormalGrayBackgroundConfigure_Button_Style" TargetType="{x:Type FWControls:FWButton}">
+    <Setter Property="Padding" Value="1" />
+    <Setter Property="Margin" Value="0 5 30 5" />
+    <Setter Property="Height" Value="28" />
+    <Setter Property="Width" Value="68" />
+    <Setter Property="FontSize" Value="14" />
+    <Setter Property="FontFamily" Value="Microsoft YaHei" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="FWControls:FWButton.CustomCornerRadius" Value="2" />
+    <Setter Property="Background" Value="{StaticResource FW_FF5B5E63}" />
+    <Setter Property="FWControls:FWButton.HoverBackground" Value="{StaticResource FW_FF808080}" />
+    <Setter Property="FWControls:FWButton.PressedBackground" Value="{StaticResource FW_FF808080}" />
+    <Setter Property="FWControls:FWButton.DisabledBackground" Value="{StaticResource FW_80D6D5D4}" />
+    <Setter Property="Foreground" Value="{StaticResource FW_FFE6E6E6}" />
+    <Setter Property="FWControls:FWButton.HoverForeground" Value="{StaticResource FW_FFFFFFFF}" />
+    <Setter Property="FWControls:FWButton.PressedForeground" Value="{StaticResource FW_FFFFFFFF}" />
+    <Setter Property="FWControls:FWButton.DisabledForeground" Value="{StaticResource FW_80666666}" />
+    <Setter Property="BorderBrush" Value="{StaticResource FW_FF333333}" />
+    <Setter Property="FWControls:FWButton.DisabledBorderBrush" Value="{StaticResource FW_80B6B4B4}" />
+  </Style>
+  <Style x:Key="FW_IconButtonBase_Button_Style" TargetType="{x:Type FWControls:FWButton}">
+    <Setter Property="Padding" Value="0" />
+    <Setter Property="FWControls:FWButton.IconSize" Value="34" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="Background" Value="#00FFFFFF" />
+    <Setter Property="BorderBrush" Value="#00FFFFFF" />
+  </Style>
+  <Style x:Key="FW_RestoreInitialProportion_Button_Style" TargetType="{x:Type FWControls:FWButton}" BasedOn="{StaticResource FW_IconButtonBase_Button_Style}">
+    <Setter Property="FWControls:FWButton.NormalIconPath" Value="pack://application:,,,/SunEyeVision.Frontend.Resources;component/ImageResources/11.png" />
+    <Setter Property="FWControls:FWButton.DisabledIconPath" Value="pack://application:,,,/SunEyeVision.Frontend.Resources;component/ImageResources/11.png" />
+    <Setter Property="FWControls:FWButton.PressedIconPath" Value="pack://application:,,,/SunEyeVision.Frontend.Resources;component/ImageResources/tool_right_ic_1比1_click.png" />
+  </Style>
+  <Style x:Key="FW_ShowFullScreen_Button_Style" TargetType="{x:Type FWControls:FWButton}" BasedOn="{StaticResource FW_IconButtonBase_Button_Style}">
+    <Setter Property="FWControls:FWButton.NormalIconPath" Value="pack://application:,,,/SunEyeVision.Frontend.Resources;component/ImageResources/FullScreen.png" />
+    <Setter Property="FWControls:FWButton.DisabledIconPath" Value="pack://application:,,,/SunEyeVision.Frontend.Resources;component/ImageResources/FullScreen.png" />
+    <Setter Property="FWControls:FWButton.PressedIconPath" Value="pack://application:,,,/SunEyeVision.Frontend.Resources;component/ImageResources/tool_right_ic_full-screen_click.png" />
+  </Style>
+  <Style x:Key="FW_CalibInfoPopup_Button_Style" TargetType="{x:Type FWControls:FWButton}" BasedOn="{StaticResource FW_IconButtonBase_Button_Style}">
+    <Setter Property="FWControls:FWButton.IconSize" Value="25" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="FWControls:FWButton.CustomCornerRadius" Value="2" />
+    <Setter Property="FWControls:FWButton.NormalIconPath" Value="pack://application:,,,/SunEyeVision.Frontend.Resources;component/ImageResources/toolGroupCali_N.png" />
+    <Setter Property="FWControls:FWButton.PressedIconPath" Value="pack://application:,,,/SunEyeVision.Frontend.Resources;component/ImageResources/toolGroupCali_F.png" />
+  </Style>
+  <Style x:Key="FW_OpenUpFolder_Button_Style" TargetType="{x:Type FWControls:FWButton}" BasedOn="{StaticResource FW_IconButtonBase_Button_Style}">
+    <Setter Property="FWControls:FWButton.IconSize" Value="28" />
+    <Setter Property="FWControls:FWButton.NormalIconPath" Value="pack://application:,,,/SunEyeVision.Frontend.Resources;component/ImageResources/ic_文件路径_normal.png" />
+    <Setter Property="FWControls:FWButton.PressedIconPath" Value="pack://application:,,,/SunEyeVision.Frontend.Resources;component/ImageResources/ic_文件路径_hover.png" />
+  </Style>
+  <Style x:Key="FW_OpenOKFolder_Button_Style" TargetType="{x:Type FWControls:FWButton}" BasedOn="{StaticResource FW_IconButtonBase_Button_Style}">
+    <Setter Property="FWControls:FWButton.IconSize" Value="36" />
+    <Setter Property="FWControls:FWButton.NormalIconPath" Value="pack://application:,,,/SunEyeVision.Frontend.Resources;component/ImageResources/ic_topbar_OK_normal.png" />
+    <Setter Property="FWControls:FWButton.PressedIconPath" Value="pack://application:,,,/SunEyeVision.Frontend.Resources;component/ImageResources/ic_topbar_OK_click.png" />
+    <Setter Property="FWControls:FWButton.DisabledIconPath" Value="pack://application:,,,/SunEyeVision.Frontend.Resources;component/ImageResources/ic_topbar_OK_disable.png" />
+  </Style>
+  <Style x:Key="FW_OpenNGFolder_Button_Style" TargetType="{x:Type FWControls:FWButton}" BasedOn="{StaticResource FW_IconButtonBase_Button_Style}">
+    <Setter Property="FWControls:FWButton.IconSize" Value="36" />
+    <Setter Property="FWControls:FWButton.NormalIconPath" Value="pack://application:,,,/SunEyeVision.Frontend.Resources;component/ImageResources/ic_topbar_NG_normal.png" />
+    <Setter Property="FWControls:FWButton.PressedIconPath" Value="pack://application:,,,/SunEyeVision.Frontend.Resources;component/ImageResources/ic_topbar_NG_click.png" />
+    <Setter Property="FWControls:FWButton.DisabledIconPath" Value="pack://application:,,,/SunEyeVision.Frontend.Resources;component/ImageResources/ic_topbar_NG_disable.png" />
+  </Style>
+  <Style x:Key="FW_PathSearchIcon_Button_Style" TargetType="{x:Type FWControls:FWButton}" BasedOn="{StaticResource FW_IconButtonBase_Button_Style}">
+    <Setter Property="FWControls:FWButton.IconSize" Value="Auto" />
+    <Setter Property="FWControls:FWButton.NormalIconPath" Value="pack://application:,,,/SunEyeVision.Frontend.Resources;component/ImageResources/ic_路径查询_normal.png" />
+    <Setter Property="FWControls:FWButton.PressedIconPath" Value="pack://application:,,,/SunEyeVision.Frontend.Resources;component/ImageResources/ic_路径查询_hover.png" />
+  </Style>
+  <Style x:Key="FW_AddAppOrOpItem_Button_Style" TargetType="{x:Type FWControls:FWButton}" BasedOn="{StaticResource FW_IconButtonBase_Button_Style}">
+    <Setter Property="FWControls:FWButton.IconSize" Value="28" />
+    <Setter Property="FWControls:FWButton.HoverIconPath" Value="pack://application:,,,/SunEyeVision.Frontend.Resources;component/ImageResources/ic_item_add_hover.png" />
+    <Setter Property="FWControls:FWButton.NormalIconPath" Value="pack://application:,,,/SunEyeVision.Frontend.Resources;component/ImageResources/ic_item_add_normal.png" />
+    <Setter Property="FWControls:FWButton.PressedIconPath" Value="pack://application:,,,/SunEyeVision.Frontend.Resources;component/ImageResources/ic_item_add_focus.png" />
+  </Style>
+  <Style x:Key="FW_RoundGrayAddIcon_Button_Style" TargetType="{x:Type FWControls:FWButton}" BasedOn="{StaticResource FW_IconButtonBase_Button_Style}">
+    <Setter Property="FWControls:FWButton.IconSize" Value="Auto" />
+    <Setter Property="FWControls:FWButton.HoverIconPath" Value="pack://application:,,,/SunEyeVision.Frontend.Resources;component/ImageResources/ic_btn_toolbar_add_select.png" />
+    <Setter Property="FWControls:FWButton.NormalIconPath" Value="pack://application:,,,/SunEyeVision.Frontend.Resources;component/ImageResources/ic_btn_toolbar_add_normal.png" />
+    <Setter Property="FWControls:FWButton.PressedIconPath" Value="pack://application:,,,/SunEyeVision.Frontend.Resources;component/ImageResources/ic_btn_toolbar_add_select.png" />
+    <Setter Property="FWControls:FWButton.DisabledIconPath" Value="pack://application:,,,/SunEyeVision.Frontend.Resources;component/ImageResources/ic_btn_toolbar_add_disable.png" />
+  </Style>
+  <Style x:Key="FW_SquarePlusIcon_Button_Style" TargetType="{x:Type FWControls:FWButton}" BasedOn="{StaticResource FW_IconButtonBase_Button_Style}">
+    <Setter Property="FrameworkElement.Cursor" Value="Hand" />
+    <Setter Property="FWControls:FWButton.IconSize" Value="20" />
+    <Setter Property="FWControls:FWButton.HoverIconPath" Value="pack://application:,,,/SunEyeVision.Frontend.Resources;component/ImageResources/add_click.png" />
+    <Setter Property="FWControls:FWButton.NormalIconPath" Value="pack://application:,,,/SunEyeVision.Frontend.Resources;component/ImageResources/add_normal.png" />
+    <Setter Property="FWControls:FWButton.PressedIconPath" Value="pack://application:,,,/SunEyeVision.Frontend.Resources;component/ImageResources/add_click.png" />
+    <Setter Property="FWControls:FWButton.DisabledIconPath" Value="pack://application:,,,/SunEyeVision.Frontend.Resources;component/ImageResources/add_disable.png" />
+  </Style>
+  <Style x:Key="FW_EditForMeasurement_Button_Style" TargetType="{x:Type FWControls:FWButton}" BasedOn="{StaticResource FW_IconButtonBase_Button_Style}">
+    <Setter Property="FrameworkElement.Cursor" Value="Hand" />
+    <Setter Property="FWControls:FWButton.IconSize" Value="Auto" />
+    <Setter Property="FWControls:FWButton.HoverIconPath" Value="pack://application:,,,/SunEyeVision.Frontend.Resources;component/ImageResources/measure_click.png" />
+    <Setter Property="FWControls:FWButton.NormalIconPath" Value="pack://application:,,,/SunEyeVision.Frontend.Resources;component/ImageResources/measure_normal.png" />
+    <Setter Property="FWControls:FWButton.PressedIconPath" Value="pack://application:,,,/SunEyeVision.Frontend.Resources;component/ImageResources/measure_click.png" />
+  </Style>
+  <Style x:Key="FW_CommonlyUsedEdit_Button_Style" TargetType="{x:Type FWControls:FWButton}" BasedOn="{StaticResource FW_IconButtonBase_Button_Style}">
+    <Setter Property="FrameworkElement.Cursor" Value="Hand" />
+    <Setter Property="FWControls:FWButton.IconSize" Value="Auto" />
+    <Setter Property="HorizontalContentAlignment" Value="Center" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+    <Setter Property="FWControls:FWButton.HoverIconPath" Value="pack://application:,,,/SunEyeVision.Frontend.Resources;component/ImageResources/edit_click.png" />
+    <Setter Property="FWControls:FWButton.NormalIconPath" Value="pack://application:,,,/SunEyeVision.Frontend.Resources;component/ImageResources/edit_normal.png" />
+    <Setter Property="FWControls:FWButton.PressedIconPath" Value="pack://application:,,,/SunEyeVision.Frontend.Resources;component/ImageResources/edit_click.png" />
+    <Setter Property="FWControls:FWButton.DisabledIconPath" Value="pack://application:,,,/SunEyeVision.Frontend.Resources;component/ImageResources/edit_disable.png" />
+  </Style>
+  <Style x:Key="FW_LighrGreyEdit_Button_Style" TargetType="{x:Type FWControls:FWButton}" BasedOn="{StaticResource FW_IconButtonBase_Button_Style}">
+    <Setter Property="FrameworkElement.Cursor" Value="Hand" />
+    <Setter Property="FWControls:FWButton.IconSize" Value="25" />
+    <Setter Property="FWControls:FWButton.HoverIconPath" Value="pack://application:,,,/SunEyeVision.Frontend.Resources;component/ImageResources/edit_click.png" />
+    <Setter Property="FWControls:FWButton.NormalIconPath" Value="pack://application:,,,/SunEyeVision.Frontend.Resources;component/ImageResources/edit_normal2.png" />
+    <Setter Property="FWControls:FWButton.PressedIconPath" Value="pack://application:,,,/SunEyeVision.Frontend.Resources;component/ImageResources/edit_click.png" />
+    <Setter Property="FWControls:FWButton.DisabledIconPath" Value="pack://application:,,,/SunEyeVision.Frontend.Resources;component/ImageResources/edit_disable.png" />
+  </Style>
+  <Style x:Key="FW_DataViewSwitcher_Button_Style" TargetType="{x:Type FWControls:FWButton}" BasedOn="{StaticResource FW_IconButtonBase_Button_Style}">
+    <Setter Property="FrameworkElement.Cursor" Value="Hand" />
+    <Setter Property="FWControls:FWButton.IconSize" Value="Auto" />
+    <Setter Property="FWControls:FWButton.NormalIconPath" Value="pack://application:,,,/SunEyeVision.Frontend.Resources;component/ImageResources/change_normal.png" />
+    <Setter Property="FWControls:FWButton.PressedIconPath" Value="pack://application:,,,/SunEyeVision.Frontend.Resources;component/ImageResources/change_click.png" />
+  </Style>
+  <Style x:Key="FW_GenerateDefaultTextDesign_Button_Style" TargetType="{x:Type FWControls:FWButton}" BasedOn="{StaticResource FW_IconButtonBase_Button_Style}">
+    <Setter Property="FrameworkElement.Cursor" Value="Hand" />
+    <Setter Property="FWControls:FWButton.IconSize" Value="Auto" />
+    <Setter Property="FWControls:FWButton.NormalIconPath" Value="pack://application:,,,/SunEyeVision.Frontend.Resources;component/ImageResources/ic_file export_normal.png" />
+    <Setter Property="FWControls:FWButton.PressedIconPath" Value="pack://application:,,,/SunEyeVision.Frontend.Resources;component/ImageResources/ic_file export_click.png" />
+    <Setter Property="FWControls:FWButton.DisabledIconPath" Value="pack://application:,,,/SunEyeVision.Frontend.Resources;component/ImageResources/ic_file export_disable.png" />
+  </Style>
+  <Style x:Key="FW_RefreshEmptyRunProtocolData_Button_Style" TargetType="{x:Type FWControls:FWButton}" BasedOn="{StaticResource FW_IconButtonBase_Button_Style}">
+    <Setter Property="Padding" Value="7" />
+    <Setter Property="FrameworkElement.Cursor" Value="Hand" />
+    <Setter Property="FWControls:FWButton.IconSize" Value="Auto" />
+    <Setter Property="FWControls:FWButton.NormalIconPath" Value="pack://application:,,,/SunEyeVision.Frontend.Resources;component/ImageResources/自动生成_normal.png" />
+    <Setter Property="FWControls:FWButton.PressedIconPath" Value="pack://application:,,,/SunEyeVision.Frontend.Resources;component/ImageResources/自动生成_click.png" />
+  </Style>
+  <Style x:Key="FW_LightGraySquarePlusIcon_Button_Style" TargetType="{x:Type FWControls:FWButton}" BasedOn="{StaticResource FW_IconButtonBase_Button_Style}">
+    <Setter Property="FrameworkElement.Cursor" Value="Hand" />
+    <Setter Property="FWControls:FWButton.IconSize" Value="Auto" />
+    <Setter Property="FWControls:FWButton.HoverIconPath" Value="pack://application:,,,/SunEyeVision.Frontend.Resources;component/ImageResources/ic_add list2_click.png" />
+    <Setter Property="FWControls:FWButton.NormalIconPath" Value="pack://application:,,,/SunEyeVision.Frontend.Resources;component/ImageResources/ic_add list2_normal.png" />
+    <Setter Property="FWControls:FWButton.PressedIconPath" Value="pack://application:,,,/SunEyeVision.Frontend.Resources;component/ImageResources/ic_add list2_click.png" />
+    <Setter Property="FWControls:FWButton.DisabledIconPath" Value="pack://application:,,,/SunEyeVision.Frontend.Resources;component/ImageResources/ic_add list2_disable.png" />
+  </Style>
+  <Style x:Key="FW_NormalGraySquarePlusIcon_Button_Style" TargetType="{x:Type FWControls:FWButton}" BasedOn="{StaticResource FW_IconButtonBase_Button_Style}">
+    <Setter Property="FrameworkElement.Cursor" Value="Hand" />
+    <Setter Property="FWControls:FWButton.IconSize" Value="Auto" />
+    <Setter Property="FWControls:FWButton.HoverIconPath" Value="pack://application:,,,/SunEyeVision.Frontend.Resources;component/ImageResources/ic_view_add_click.png" />
+    <Setter Property="FWControls:FWButton.NormalIconPath" Value="pack://application:,,,/SunEyeVision.Frontend.Resources;component/ImageResources/ic_view_add_normal.png" />
+    <Setter Property="FWControls:FWButton.PressedIconPath" Value="pack://application:,,,/SunEyeVision.Frontend.Resources;component/ImageResources/ic_view_add_click.png" />
+  </Style>
+  <Style x:Key="FW_PlusWithoutSquareIcon_Button_Style" TargetType="{x:Type FWControls:FWButton}" BasedOn="{StaticResource FW_IconButtonBase_Button_Style}">
+    <Setter Property="FrameworkElement.Cursor" Value="Hand" />
+    <Setter Property="FWControls:FWButton.IconSize" Value="Auto" />
+    <Setter Property="FWControls:FWButton.HoverIconPath" Value="pack://application:,,,/SunEyeVision.Frontend.Resources;component/ImageResources/ic_add_list_click.png" />
+    <Setter Property="FWControls:FWButton.NormalIconPath" Value="pack://application:,,,/SunEyeVision.Frontend.Resources;component/ImageResources/ic_add_list_normal.png" />
+    <Setter Property="FWControls:FWButton.PressedIconPath" Value="pack://application:,,,/SunEyeVision.Frontend.Resources;component/ImageResources/ic_add_list_click.png" />
+  </Style>
+  <Style x:Key="FW_FolderGrayAddIcon_Button_Style" TargetType="{x:Type FWControls:FWButton}" BasedOn="{StaticResource FW_IconButtonBase_Button_Style}">
+    <Setter Property="FWControls:FWButton.IconSize" Value="Auto" />
+    <Setter Property="FWControls:FWButton.HoverIconPath" Value="pack://application:,,,/SunEyeVision.Frontend.Resources;component/ImageResources/ic_topbar_folder_sel.png" />
+    <Setter Property="FWControls:FWButton.NormalIconPath" Value="pack://application:,,,/SunEyeVision.Frontend.Resources;component/ImageResources/ic_topbar_folder_nor.png" />
+    <Setter Property="FWControls:FWButton.PressedIconPath" Value="pack://application:,,,/SunEyeVision.Frontend.Resources;component/ImageResources/ic_topbar_folder_sel.png" />
+    <Setter Property="FWControls:FWButton.DisabledIconPath" Value="pack://application:,,,/SunEyeVision.Frontend.Resources;component/ImageResources/ic_topbar_folder_dis.png" />
+  </Style>
+  <Style x:Key="FW_DustbinDarkGrayDeleteIcon_Button_Style" TargetType="{x:Type FWControls:FWButton}" BasedOn="{StaticResource FW_IconButtonBase_Button_Style}">
+    <Setter Property="FWControls:FWButton.IconSize" Value="Auto" />
+    <Setter Property="FWControls:FWButton.HoverIconPath" Value="pack://application:,,,/SunEyeVision.Frontend.Resources;component/ImageResources/ic_btn_toolbar_delete_select.png" />
+    <Setter Property="FWControls:FWButton.NormalIconPath" Value="pack://application:,,,/SunEyeVision.Frontend.Resources;component/ImageResources/ic_btn_toolbar_delete_normal.png" />
+    <Setter Property="FWControls:FWButton.PressedIconPath" Value="pack://application:,,,/SunEyeVision.Frontend.Resources;component/ImageResources/ic_btn_toolbar_delete_select.png" />
+    <Setter Property="FWControls:FWButton.DisabledIconPath" Value="pack://application:,,,/SunEyeVision.Frontend.Resources;component/ImageResources/ic_btn_toolbar_delete_disable.png" />
+  </Style>
+  <Style x:Key="FW_DustbinLightGrayDeleteIcon_Button_Style" TargetType="{x:Type FWControls:FWButton}" BasedOn="{StaticResource FW_IconButtonBase_Button_Style}">
+    <Setter Property="FrameworkElement.Cursor" Value="Hand" />
+    <Setter Property="FWControls:FWButton.IconSize" Value="24" />
+    <Setter Property="FWControls:FWButton.NormalIconPath" Value="pack://application:,,,/SunEyeVision.Frontend.Resources;component/ImageResources/ic_toolbar_empty_normal.png" />
+    <Setter Property="FWControls:FWButton.PressedIconPath" Value="pack://application:,,,/SunEyeVision.Frontend.Resources;component/ImageResources/ic_toolbar_empty_focus.png" />
+    <Setter Property="FWControls:FWButton.DisabledIconPath" Value="pack://application:,,,/SunEyeVision.Frontend.Resources;component/ImageResources/ic_toolbar_empty_disable.png" />
+  </Style>
+  <Style x:Key="FW_DustbinMediumGrayDeleteIcon_Button_Style" TargetType="{x:Type FWControls:FWButton}" BasedOn="{StaticResource FW_IconButtonBase_Button_Style}">
+    <Setter Property="FrameworkElement.Cursor" Value="Hand" />
+    <Setter Property="FWControls:FWButton.IconSize" Value="28" />
+    <Setter Property="FWControls:FWButton.NormalIconPath" Value="pack://application:,,,/SunEyeVision.Frontend.Resources;component/ImageResources/ic_log_delete_normal.png" />
+    <Setter Property="FWControls:FWButton.PressedIconPath" Value="pack://application:,,,/SunEyeVision.Frontend.Resources;component/ImageResources/ic_log_delete_click.png" />
+    <Setter Property="FWControls:FWButton.DisabledIconPath" Value="pack://application:,,,/SunEyeVision.Frontend.Resources;component/ImageResources/ic_log_delete_disable.png" />
+  </Style>
+  <SolidColorBrush x:Key="FW_FFE7E7E8" Color="#FFE7E7E8" />
+  <SolidColorBrush x:Key="FW_FFCFCFD0" Color="#FFCFCFD0" />
+  <Style x:Key="FW_ProductDustbinDeleteIcon_Button_Style" TargetType="{x:Type FWControls:FWButton}" BasedOn="{StaticResource FW_IconButtonBase_Button_Style}">
+    <Setter Property="FrameworkElement.Cursor" Value="Hand" />
+    <Setter Property="FWControls:FWButton.IconSize" Value="Auto" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="FWControls:FWButton.CustomCornerRadius" Value="2" />
+    <Setter Property="Background" Value="{StaticResource FW_FFE7E7E8}" />
+    <Setter Property="FWControls:FWButton.HoverBackground" Value="{StaticResource FW_FFF76900}" />
+    <Setter Property="FWControls:FWButton.PressedBackground" Value="{StaticResource FW_FFF76900}" />
+    <Setter Property="FWControls:FWButton.HoverForeground" Value="{StaticResource FW_FFFFFFFF}" />
+    <Setter Property="FWControls:FWButton.PressedForeground" Value="{StaticResource FW_FFFFFFFF}" />
+    <Setter Property="BorderBrush" Value="{StaticResource FW_FFCFCFD0}" />
+    <Setter Property="FWControls:FWButton.NormalIconPath" Value="pack://application:,,,/SunEyeVision.Frontend.Resources;component/ImageResources/ic_btn_delete_normal.png" />
+    <Setter Property="FWControls:FWButton.PressedIconPath" Value="pack://application:,,,/SunEyeVision.Frontend.Resources;component/ImageResources/ic_btn_delete_click.png" />
+    <Setter Property="FWControls:FWButton.DisabledIconPath" Value="pack://application:,,,/SunEyeVision.Frontend.Resources;component/ImageResources/ic_btn_delete_disable.png" />
+  </Style>
+  <Style x:Key="FW_ProductExportIcon_Button_Style" TargetType="{x:Type FWControls:FWButton}" BasedOn="{StaticResource FW_IconButtonBase_Button_Style}">
+    <Setter Property="FrameworkElement.Cursor" Value="Hand" />
+    <Setter Property="FWControls:FWButton.IconSize" Value="Auto" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="FWControls:FWButton.CustomCornerRadius" Value="2" />
+    <Setter Property="Background" Value="{StaticResource FW_FFE7E7E8}" />
+    <Setter Property="FWControls:FWButton.HoverBackground" Value="{StaticResource FW_FFF76900}" />
+    <Setter Property="FWControls:FWButton.PressedBackground" Value="{StaticResource FW_FFF76900}" />
+    <Setter Property="FWControls:FWButton.HoverForeground" Value="{StaticResource FW_FFFFFFFF}" />
+    <Setter Property="FWControls:FWButton.PressedForeground" Value="{StaticResource FW_FFFFFFFF}" />
+    <Setter Property="BorderBrush" Value="{StaticResource FW_FFCFCFD0}" />
+    <Setter Property="FWControls:FWButton.NormalIconPath" Value="pack://application:,,,/SunEyeVision.Frontend.Resources;component/ImageResources/ic_btn_export_normal.png" />
+    <Setter Property="FWControls:FWButton.PressedIconPath" Value="pack://application:,,,/SunEyeVision.Frontend.Resources;component/ImageResources/ic_btn_export_click.png" />
+    <Setter Property="FWControls:FWButton.DisabledIconPath" Value="pack://application:,,,/SunEyeVision.Frontend.Resources;component/ImageResources/ic_btn_export_disable.png" />
+  </Style>
+  <Style x:Key="FW_RoundGrayDeleteIcon_Button_Style" TargetType="{x:Type FWControls:FWButton}" BasedOn="{StaticResource FW_IconButtonBase_Button_Style}">
+    <Setter Property="FrameworkElement.Cursor" Value="Hand" />
+    <Setter Property="FWControls:FWButton.IconSize" Value="Auto" />
+    <Setter Property="FWControls:FWButton.NormalIconPath" Value="pack://application:,,,/SunEyeVision.Frontend.Resources;component/ImageResources/ic_delete_normal.png" />
+    <Setter Property="FWControls:FWButton.PressedIconPath" Value="pack://application:,,,/SunEyeVision.Frontend.Resources;component/ImageResources/ic_delete_click.png" />
+    <Setter Property="FWControls:FWButton.DisabledIconPath" Value="pack://application:,,,/SunEyeVision.Frontend.Resources;component/ImageResources/ic_delete_disable.png" />
+  </Style>
+  <Style x:Key="FW_ExecutedOnce_Button_Style" TargetType="{x:Type FWControls:FWButton}" BasedOn="{StaticResource FW_IconButtonBase_Button_Style}">
+    <Setter Property="FWControls:FWButton.IconSize" Value="Auto" />
+    <Setter Property="FWControls:FWButton.HoverIconPath" Value="pack://application:,,,/SunEyeVision.Frontend.Resources;component/ImageResources/ic_topbar_execute_click.png" />
+    <Setter Property="FWControls:FWButton.NormalIconPath" Value="pack://application:,,,/SunEyeVision.Frontend.Resources;component/ImageResources/ic_topbar_execute_normal.png" />
+    <Setter Property="FWControls:FWButton.PressedIconPath" Value="pack://application:,,,/SunEyeVision.Frontend.Resources;component/ImageResources/ic_topbar_execute_disable.png" />
+    <Setter Property="FWControls:FWButton.DisabledIconPath" Value="pack://application:,,,/SunEyeVision.Frontend.Resources;component/ImageResources/ic_topbar_execute_disable.png" />
+    <Style.Triggers>
+      <Trigger Property="UIElement.IsMouseOver" Value="True">
+        <Setter Property="FrameworkElement.Cursor" Value="Hand" />
+      </Trigger>
+    </Style.Triggers>
+  </Style>
+  <Style x:Key="FW_RunContinuously_Button_Style" TargetType="{x:Type FWControls:FWButton}" BasedOn="{StaticResource FW_IconButtonBase_Button_Style}">
+    <Setter Property="FWControls:FWButton.IconSize" Value="Auto" />
+    <Setter Property="FWControls:FWButton.HoverIconPath" Value="pack://application:,,,/SunEyeVision.Frontend.Resources;component/ImageResources/ic_topbar_loop execution_click.png" />
+    <Setter Property="FWControls:FWButton.NormalIconPath" Value="pack://application:,,,/SunEyeVision.Frontend.Resources;component/ImageResources/ic_topbar_loop execution_normal.png" />
+    <Setter Property="FWControls:FWButton.PressedIconPath" Value="pack://application:,,,/SunEyeVision.Frontend.Resources;component/ImageResources/ic_topbar_loop execution_disable.png" />
+    <Setter Property="FWControls:FWButton.DisabledIconPath" Value="pack://application:,,,/SunEyeVision.Frontend.Resources;component/ImageResources/ic_topbar_loop execution_disable.png" />
+    <Style.Triggers>
+      <Trigger Property="UIElement.IsMouseOver" Value="True">
+        <Setter Property="FrameworkElement.Cursor" Value="Hand" />
+      </Trigger>
+    </Style.Triggers>
+  </Style>
+  <Style x:Key="FW_StopRunning_Button_Style" TargetType="{x:Type FWControls:FWButton}" BasedOn="{StaticResource FW_IconButtonBase_Button_Style}">
+    <Setter Property="FWControls:FWButton.IconSize" Value="Auto" />
+    <Setter Property="FWControls:FWButton.HoverIconPath" Value="pack://application:,,,/SunEyeVision.Frontend.Resources;component/ImageResources/ic_topbar_StopGrab_click.png" />
+    <Setter Property="FWControls:FWButton.NormalIconPath" Value="pack://application:,,,/SunEyeVision.Frontend.Resources;component/ImageResources/ic_topbar_StopGrab_normal.png" />
+    <Setter Property="FWControls:FWButton.PressedIconPath" Value="pack://application:,,,/SunEyeVision.Frontend.Resources;component/ImageResources/ic_topbar_StopGrab_disable.png" />
+    <Setter Property="FWControls:FWButton.DisabledIconPath" Value="pack://application:,,,/SunEyeVision.Frontend.Resources;component/ImageResources/ic_topbar_StopGrab_disable.png" />
+    <Style.Triggers>
+      <Trigger Property="UIElement.IsMouseOver" Value="True">
+        <Setter Property="FrameworkElement.Cursor" Value="Hand" />
+      </Trigger>
+    </Style.Triggers>
+  </Style>
+  <Style x:Key="FW_MoveItemUpLightGrayIcon_Button_Style" TargetType="{x:Type FWControls:FWButton}" BasedOn="{StaticResource FW_IconButtonBase_Button_Style}">
+    <Setter Property="FWControls:FWButton.IconSize" Value="Auto" />
+    <Setter Property="FWControls:FWButton.NormalIconPath" Value="pack://application:,,,/SunEyeVision.Frontend.Resources;component/ImageResources/ic_communication_up_normal.png" />
+    <Setter Property="FWControls:FWButton.PressedIconPath" Value="pack://application:,,,/SunEyeVision.Frontend.Resources;component/ImageResources/ic_communication_up_click.png" />
+    <Setter Property="FWControls:FWButton.DisabledIconPath" Value="pack://application:,,,/SunEyeVision.Frontend.Resources;component/ImageResources/ic_communication_up_disable.png" />
+  </Style>
+  <Style x:Key="FW_MoveItemUpNormalGrayIcon_Button_Style" TargetType="{x:Type FWControls:FWButton}" BasedOn="{StaticResource FW_IconButtonBase_Button_Style}">
+    <Setter Property="Width" Value="28" />
+    <Setter Property="Height" Value="28" />
+    <Setter Property="FrameworkElement.Cursor" Value="Hand" />
+    <Setter Property="HorizontalAlignment" Value="Center" />
+    <Setter Property="FWControls:FWButton.HoverBackground" Value="{StaticResource FW_FFF76900}" />
+    <Setter Property="FWControls:FWButton.PressedBackground" Value="{StaticResource FW_FFF76900}" />
+    <Setter Property="FWControls:FWButton.HoverBorderBrush" Value="{StaticResource FW_FFF76900}" />
+    <Setter Property="FWControls:FWButton.PressedBorderBrush" Value="{StaticResource FW_FFF76900}" />
+    <Setter Property="FWControls:FWButton.NormalIconPath" Value="pack://application:,,,/SunEyeVision.Frontend.Resources;component/ImageResources/ic_dark_up_normal.png" />
+    <Setter Property="FWControls:FWButton.PressedIconPath" Value="pack://application:,,,/SunEyeVision.Frontend.Resources;component/ImageResources/ic_dark_up_click.png" />
+  </Style>
+  <Style x:Key="FW_MoveItemUpWithTopLineGrayIcon_Button_Style" TargetType="{x:Type FWControls:FWButton}" BasedOn="{StaticResource FW_IconButtonBase_Button_Style}">
+    <Setter Property="Width" Value="28" />
+    <Setter Property="Height" Value="28" />
+    <Setter Property="FrameworkElement.Cursor" Value="Hand" />
+    <Setter Property="HorizontalAlignment" Value="Center" />
+    <Setter Property="FWControls:FWButton.HoverBackground" Value="{StaticResource FW_FFF76900}" />
+    <Setter Property="FWControls:FWButton.PressedBackground" Value="{StaticResource FW_FFF76900}" />
+    <Setter Property="FWControls:FWButton.HoverBorderBrush" Value="{StaticResource FW_FFF76900}" />
+    <Setter Property="FWControls:FWButton.PressedBorderBrush" Value="{StaticResource FW_FFF76900}" />
+    <Setter Property="FWControls:FWButton.NormalIconPath" Value="pack://application:,,,/SunEyeVision.Frontend.Resources;component/ImageResources/ic_dark_top_normal.png" />
+    <Setter Property="FWControls:FWButton.PressedIconPath" Value="pack://application:,,,/SunEyeVision.Frontend.Resources;component/ImageResources/ic_dark_top_click.png" />
+  </Style>
+  <Style x:Key="FW_MoveItemDownLightGrayIcon_Button_Style" TargetType="{x:Type FWControls:FWButton}" BasedOn="{StaticResource FW_IconButtonBase_Button_Style}">
+    <Setter Property="FWControls:FWButton.IconSize" Value="Auto" />
+    <Setter Property="FWControls:FWButton.NormalIconPath" Value="pack://application:,,,/SunEyeVision.Frontend.Resources;component/ImageResources/ic_communication_down_normal.png" />
+    <Setter Property="FWControls:FWButton.PressedIconPath" Value="pack://application:,,,/SunEyeVision.Frontend.Resources;component/ImageResources/ic_communication_down_click.png" />
+    <Setter Property="FWControls:FWButton.DisabledIconPath" Value="pack://application:,,,/SunEyeVision.Frontend.Resources;component/ImageResources/ic_communication_down_disable.png" />
+  </Style>
+  <Style x:Key="FW_MoveItemDownNormalGrayIcon_Button_Style" TargetType="{x:Type FWControls:FWButton}" BasedOn="{StaticResource FW_IconButtonBase_Button_Style}">
+    <Setter Property="Width" Value="28" />
+    <Setter Property="Height" Value="28" />
+    <Setter Property="FrameworkElement.Cursor" Value="Hand" />
+    <Setter Property="HorizontalAlignment" Value="Center" />
+    <Setter Property="FWControls:FWButton.HoverBackground" Value="{StaticResource FW_FFF76900}" />
+    <Setter Property="FWControls:FWButton.PressedBackground" Value="{StaticResource FW_FFF76900}" />
+    <Setter Property="FWControls:FWButton.HoverBorderBrush" Value="{StaticResource FW_FFF76900}" />
+    <Setter Property="FWControls:FWButton.PressedBorderBrush" Value="{StaticResource FW_FFF76900}" />
+    <Setter Property="FWControls:FWButton.NormalIconPath" Value="pack://application:,,,/SunEyeVision.Frontend.Resources;component/ImageResources/ic_dark_down_normal.png" />
+    <Setter Property="FWControls:FWButton.PressedIconPath" Value="pack://application:,,,/SunEyeVision.Frontend.Resources;component/ImageResources/ic_dark_down_click.png" />
+  </Style>
+  <Style x:Key="FW_ItemEditNormalGrayIcon_Button_Style" TargetType="{x:Type FWControls:FWButton}" BasedOn="{StaticResource FW_IconButtonBase_Button_Style}">
+    <Setter Property="Width" Value="28" />
+    <Setter Property="Height" Value="28" />
+    <Setter Property="FrameworkElement.Cursor" Value="Hand" />
+    <Setter Property="HorizontalAlignment" Value="Center" />
+    <Setter Property="FWControls:FWButton.HoverBackground" Value="{StaticResource FW_FFF76900}" />
+    <Setter Property="FWControls:FWButton.PressedBackground" Value="{StaticResource FW_FFF76900}" />
+    <Setter Property="FWControls:FWButton.HoverBorderBrush" Value="{StaticResource FW_FFF76900}" />
+    <Setter Property="FWControls:FWButton.PressedBorderBrush" Value="{StaticResource FW_FFF76900}" />
+    <Setter Property="FWControls:FWButton.NormalIconPath" Value="pack://application:,,,/SunEyeVision.Frontend.Resources;component/ImageResources/ic_dark_edit_normal.png" />
+    <Setter Property="FWControls:FWButton.PressedIconPath" Value="pack://application:,,,/SunEyeVision.Frontend.Resources;component/ImageResources/ic_dark_edit_click.png" />
+    <Setter Property="FWControls:FWButton.DisabledIconPath" Value="pack://application:,,,/SunEyeVision.Frontend.Resources;component/ImageResources/ic_dark_edit_disable.png" />
+  </Style>
+  <Style x:Key="DarkEditBtnStyle" TargetType="{x:Type Button}">
+    <Setter Property="FrameworkElement.Cursor" Value="Hand" />
+    <Setter Property="Height" Value="28" />
+    <Setter Property="Width" Value="28" />
+    <Setter Property="HorizontalContentAlignment" Value="Center" />
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="{x:Type Button}">
+          <Border Name="Bd" BorderThickness="1" BorderBrush="#C6C6C7" CornerRadius="1" Background="{TemplateBinding Control.Background}">
+            <Image Name="icon" Grid.Column="0" Stretch="None" Source="pack://application:,,,/SunEyeVision.Frontend.Resources;component/ImageResources/ic_dark_edit_normal.png" />
+          </Border>
+          <ControlTemplate.Triggers>
+            <Trigger Property="UIElement.IsMouseOver" Value="True">
+              <Setter TargetName="icon" Property="Image.Source" Value="pack://application:,,,/SunEyeVision.Frontend.Resources;component/ImageResources/ic_dark_edit_click.png" />
+              <Setter TargetName="Bd" Property="Border.Background" Value="#F76900" />
+              <Setter TargetName="Bd" Property="Border.BorderBrush" Value="#F76900" />
+            </Trigger>
+            <Trigger Property="IsEnabled" Value="False">
+              <Setter TargetName="icon" Property="Image.Source" Value="pack://application:,,,/SunEyeVision.Frontend.Resources;component/ImageResources/ic_dark_edit_disable.png" />
+            </Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+  <SolidColorBrush x:Key="FW_FF1F0E01" Color="#FF1F0E01" />
+  <SolidColorBrush x:Key="FW_FF45464A" Color="#FF45464A" />
+  <SolidColorBrush x:Key="FW_FF525255" Color="#FF525255" />
+  <Style x:Key="FW_WindowTopRightBase_Button_Style" TargetType="{x:Type FWControls:FWButton}">
+    <Setter Property="Padding" Value="0" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="FWControls:FWButton.CustomCornerRadius" Value="1" />
+    <Setter Property="BorderBrush" Value="{StaticResource FW_00FFFFFF}" />
+    <Setter Property="FWControls:FWButton.HoverBorderBrush" Value="{StaticResource FW_FF1F0E01}" />
+    <Setter Property="FWControls:FWButton.PressedBorderBrush" Value="{StaticResource FW_FF1F0E01}" />
+    <Setter Property="FWControls:FWButton.DisabledBorderBrush" Value="{StaticResource FW_00FFFFFF}" />
+    <Setter Property="Background" Value="{StaticResource FW_00FFFFFF}" />
+    <Setter Property="FWControls:FWButton.HoverBackground" Value="{StaticResource FW_FF525255}" />
+    <Setter Property="FWControls:FWButton.PressedBackground" Value="{StaticResource FW_FF45464A}" />
+    <Setter Property="FWControls:FWButton.DisabledBackground" Value="{StaticResource FW_00FFFFFF}" />
+  </Style>
+  <Style x:Key="FW_WindowMinimize_Button_Style" TargetType="{x:Type FWControls:FWButton}" BasedOn="{StaticResource FW_WindowTopRightBase_Button_Style}">
+    <Setter Property="FWControls:FWButton.IconSize" Value="28" />
+    <Setter Property="FWControls:FWButton.NormalIconPath" Value="pack://application:,,,/SunEyeVision.Frontend.Resources;component/ImageResources/windowMin.png" />
+  </Style>
+  <Style x:Key="FW_WindowMaximize_Button_Style" TargetType="{x:Type FWControls:FWButton}" BasedOn="{StaticResource FW_WindowTopRightBase_Button_Style}">
+    <Setter Property="FWControls:FWButton.IconSize" Value="28" />
+    <Style.Triggers>
+      <DataTrigger Value="Normal" Binding="{Binding WindowState, RelativeSource={RelativeSource FindAncestor, AncestorType={x:Type Window}}}">
+        <Setter Property="FrameworkElement.ToolTip" Value="{DynamicResource 最大化}" />
+        <Setter Property="FWControls:FWButton.NormalIconPath" Value="pack://application:,,,/SunEyeVision.Frontend.Resources;component/ImageResources/windowshift_ic_maximize.png" />
+      </DataTrigger>
+      <DataTrigger Value="Maximized" Binding="{Binding WindowState, RelativeSource={RelativeSource FindAncestor, AncestorType={x:Type Window}}}">
+        <Setter Property="FrameworkElement.ToolTip" Value="{DynamicResource 向下还原}" />
+        <Setter Property="FWControls:FWButton.NormalIconPath" Value="pack://application:,,,/SunEyeVision.Frontend.Resources;component/ImageResources/windowshift_ic_normal.png" />
+      </DataTrigger>
+    </Style.Triggers>
+  </Style>
+  <Style x:Key="FW_WindowClose_Button_Style" TargetType="{x:Type FWControls:FWButton}" BasedOn="{StaticResource FW_WindowTopRightBase_Button_Style}">
+    <Setter Property="FWControls:FWButton.IconSize" Value="28" />
+    <Setter Property="FWControls:FWButton.NormalIconPath" Value="pack://application:,,,/SunEyeVision.Frontend.Resources;component/ImageResources/windowClose.png" />
+  </Style>
+  <SolidColorBrush x:Key="FW_FF6F6F6F" Color="#FF6F6F6F" />
+  <Style x:Key="FW_WindowHelp_Button_Style" TargetType="{x:Type FWControls:FWButton}" BasedOn="{StaticResource FW_WindowTopRightBase_Button_Style}">
+    <Setter Property="Width" Value="30" />
+    <Setter Property="Height" Value="28" />
+    <Setter Property="FWControls:FWButton.IconSize" Value="20" />
+    <Setter Property="FWControls:FWButton.CustomCornerRadius" Value="2" />
+    <Setter Property="FWControls:FWButton.HoverBackground" Value="{StaticResource FW_FF6F6F6F}" />
+    <Setter Property="FWControls:FWButton.PressedBackground" Value="{StaticResource FW_FF6F6F6F}" />
+    <Setter Property="FWControls:FWButton.NormalIconPath" Value="pack://application:,,,/SunEyeVision.Frontend.Resources;component/ImageResources/Window_Help.png" />
+  </Style>
+</ResourceDictionary>

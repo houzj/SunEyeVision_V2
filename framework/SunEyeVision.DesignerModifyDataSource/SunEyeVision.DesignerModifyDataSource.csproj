@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+  设计器数据源反射层（原厂 myLibs\DesignerModifyDataSource.dll，36 KB）。
+    来源：ilspycmd 反编译自上述程序集，逐类迁移，未改行为。
+    命名中立化：DesignerModifyDataSource.* → SunEyeVision.DesignerModifyDataSource.*；
+    Apps.Localization → SunEyeVision.Localization；Hik.Util → SunEyeVision.Util；Hik.Xml → SunEyeVision.Xml。
+    该程序集向前端设计器（FrontendUI.Design）提供控件/属性/方法的反射描述与 EVBL 数据管理。
+  -->
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <OutputType>Library</OutputType>
+    <AssemblyName>SunEyeVision.DesignerModifyDataSource</AssemblyName>
+    <RootNamespace>SunEyeVision.DesignerModifyDataSource</RootNamespace>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <NoWarn>$(NoWarn);$(SevPortedNoWarn)</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../SunEyeVision.Frontend.Interface/SunEyeVision.Frontend.Interface.csproj" />
+    <ProjectReference Include="../SunEyeVision.Localization/SunEyeVision.Localization.csproj" />
+    <ProjectReference Include="../SunEyeVision.Util/SunEyeVision.Util.csproj" />
+    <ProjectReference Include="../SunEyeVision.Xml/SunEyeVision.Xml.csproj" />
+  </ItemGroup>
+</Project>

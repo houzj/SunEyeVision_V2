@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:local="clr-namespace:SunEyeVision.Frontend.Controls">
+  <ResourceDictionary.MergedDictionaries>
+    <ResourceDictionary Source="/SunEyeVision.Frontend.Resources;component/Themes/Generic.xaml" />
+  </ResourceDictionary.MergedDictionaries>
+  <SolidColorBrush x:Key="NumericControl_Normal_Border" Color="#FFCCCCCD" Opacity="1" />
+  <SolidColorBrush x:Key="NumericControl_Normal_Background" Color="#FFFCFCFC" Opacity="1" />
+  <SolidColorBrush x:Key="NumericControl_Normal_Foreground" Color="#FF808080" Opacity="1" />
+  <SolidColorBrush x:Key="NumericControl_Click_Border" Color="#F76900" Opacity="1" />
+  <Style x:Key="Main_NumericControl_Style" TargetType="{x:Type local:NumericControl}">
+    <Setter Property="local:NumericControl.TBackground" Value="{StaticResource NumericControl_Normal_Background}" />
+    <Setter Property="local:NumericControl.TBorderBrush" Value="{StaticResource NumericControl_Normal_Border}" />
+    <Setter Property="Foreground" Value="{StaticResource NumericControl_Normal_Foreground}" />
+    <Setter Property="FontSize" Value="14" />
+    <Setter Property="FontFamily" Value="Microsoft YaHei" />
+    <Style.Triggers>
+      <Trigger Property="local:NumericControl.IsReadOnly" Value="True">
+        <Setter Property="UIElement.Opacity" Value="0.5" />
+      </Trigger>
+    </Style.Triggers>
+  </Style>
+</ResourceDictionary>

@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:FWControls="clr-namespace:SunEyeVision.Frontend.Controls">
+  <SolidColorBrush x:Key="FW_FFD6D5D4" Color="#FFD6D5D4" />
+  <SolidColorBrush x:Key="FW_FFF76900" Color="#FFF76900" />
+  <SolidColorBrush x:Key="FW_80D6D5D4" Color="#80D6D5D4" />
+  <SolidColorBrush x:Key="FW_FFB6B4B4" Color="#FFB6B4B4" />
+  <SolidColorBrush x:Key="FW_80B6B4B4" Color="#80B6B4B4" />
+  <SolidColorBrush x:Key="FW_FFFFFFFF" Color="#FFFFFFFF" />
+  <SolidColorBrush x:Key="FW_80666666" Color="#80666666" />
+  <SolidColorBrush x:Key="FW_FF666666" Color="#FF666666" />
+  <Style x:Key="FW_Normal_Button_Style" TargetType="{x:Type FWControls:FWButton}">
+    <Setter Property="FontSize" Value="12" />
+    <Setter Property="FWControls:FWButton.CustomCornerRadius" Value="2" />
+    <Setter Property="Background" Value="{StaticResource FW_FFD6D5D4}" />
+    <Setter Property="FWControls:FWButton.HoverBackground" Value="{StaticResource FW_FFF76900}" />
+    <Setter Property="FWControls:FWButton.PressedBackground" Value="{StaticResource FW_FFF76900}" />
+    <Setter Property="FWControls:FWButton.DisabledBackground" Value="{StaticResource FW_80D6D5D4}" />
+    <Setter Property="BorderBrush" Value="{StaticResource FW_FFB6B4B4}" />
+    <Setter Property="FWControls:FWButton.HoverBorderBrush" Value="{StaticResource FW_FFF76900}" />
+    <Setter Property="FWControls:FWButton.PressedBorderBrush" Value="{StaticResource FW_FFF76900}" />
+    <Setter Property="FWControls:FWButton.DisabledBorderBrush" Value="{StaticResource FW_80B6B4B4}" />
+    <Setter Property="Foreground" Value="{StaticResource FW_FF666666}" />
+    <Setter Property="FWControls:FWButton.HoverForeground" Value="{StaticResource FW_FFFFFFFF}" />
+    <Setter Property="FWControls:FWButton.PressedForeground" Value="{StaticResource FW_FFFFFFFF}" />
+    <Setter Property="FWControls:FWButton.DisabledForeground" Value="{StaticResource FW_80666666}" />
+  </Style>
+</ResourceDictionary>

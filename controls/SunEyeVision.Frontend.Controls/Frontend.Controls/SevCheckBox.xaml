@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<UserControl x:Class="SunEyeVision.Frontend.Controls.SevCheckBox" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" xmlns:d="http://schemas.microsoft.com/expression/blend/2008" xmlns:local="clr-namespace:SunEyeVision.Frontend.Controls" MouseLeftButtonDown="MouseLeftButtonClick">
+  <Grid Name="mainGrid" Cursor="Hand">
+    <Grid.ColumnDefinitions>
+      <ColumnDefinition Width="48" />
+      <ColumnDefinition Width="auto" />
+    </Grid.ColumnDefinitions>
+    <TextBlock Name="txtName" Grid.Column="1" Height="AUTO" VerticalAlignment="Center" Margin="5,5,0,5" Text="{Binding LblText, ElementName=us}" />
+  </Grid>
+</UserControl>

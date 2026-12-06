@@ -606,8 +606,8 @@ public partial class ToolControl : UserControl, IDisposable, IComponentConnector
 		{
 			// 原厂由 module(sp)\x64\Global\GlobalVariableModule\GlobalVariableModuleCs.dll 创建 ID 13000 的全局变量模块
 			// （本方法原实现 OpenGlobalModule("...GlobalVariableModuleCs.dll", 13000, ...) 即该入口）；
-			// 本产品不带该插件包，改由 Core 的同一创建入口提供内置实现，窗口只负责组装。
-			SevModule module = SevSolution.Instance.GetOrCreateGlobalVariableModule();
+			// 本产品不带该插件包，创建入口收敛到 Core 的 EnsureGlobalVariableModule（加载/工程/窗口同一实现）。
+			SevModule module = SevSolution.Instance.EnsureGlobalVariableModule();
 			GlobalVariableDialog globalVariableDialog = new GlobalVariableDialog
 			{
 				DecorateSource = module

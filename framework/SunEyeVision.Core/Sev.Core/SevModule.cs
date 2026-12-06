@@ -4120,8 +4120,16 @@ public class SevModule : SevFrameTreeBase, ISevModule, ISevFrameBase, IParent, I
 	}
 
 	/// <summary>
-	/// 把工具发布的裸值规整为原厂端口承载类型（只处理原厂有结构体包装的两种）。
-	/// 已经是对应结构体时原样返回，重复发布不重复包装。
+	/// 把工具发布的裸值规整为原厂端口承载类型。
+	/// 原厂口径（SevIO.SetValueFromServer 的 nParamType 1-7）：
+	/// int/float/double = 裸数组（pIntValue/pFloatValue/pDoubleValue），无需包装；
+	/// string/byte = 结构体包装；image/chunk = IMVS_MODULE_CHUNK_VALUE_EX_Data[]（共享内存形态）。
+	/// 图像端口的直写契约：本产品工具直接发布 ImageData（单进程形态，无共享内存），
+	/// 消费侧 Object.FillImageValue/FillPcdNormalImageValue 对 chunk 结构与 ImageData 双分支判定
+	/// （Object.cs:402/448/475/501）；执行计数校验字段（NeedCheckExecuteCount）只影响
+	/// 文件/共享内存路径的旧值防护（Byte2ImageSource.GetImageBufferByFileNameDirectly:261-265），
+	/// 直写内存 Buffer 路径不消费该字段，故 ImageData 原样放行。
+	/// 发布既非 ImageData 也非 chunk 结构的值视为开发期错误，直接报错（不静默放行）。
 	/// </summary>
 	private static object[] NormalizePortValues(SevIO io, object[] values)
 	{
@@ -4150,6 +4158,15 @@ public class SevModule : SevFrameTreeBase, ISevModule, ISevFrameBase, IParent, I
 				{
 					hexValue = value as byte[] ?? Array.Empty<byte>()
 				});
+			case "image":
+			case "chunk":
+				if (values[0] is ImageData or ImvsSdkDefine.IMVS_MODULE_CHUNK_VALUE_EX_Data)
+				{
+					return values;
+				}
+				throw new InvalidOperationException(
+					$"端口 {io.Name}（{io.TypeName}）发布了不支持的值类型 {values[0]?.GetType().Name}："
+					+ "image/chunk 端口只接受 ImageData（直写契约）或 IMVS_MODULE_CHUNK_VALUE_EX_Data（原厂形态）。");
 			default:
 				return values;
 		}

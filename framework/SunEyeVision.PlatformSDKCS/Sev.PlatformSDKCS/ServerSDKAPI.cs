@@ -358,6 +358,20 @@ public static class ServerSDKAPI
 		return NativeMethods.IMVS_AddOneModuleWithProcId(handle, strModuleName, nProcessId);
 	}
 
+	/// <summary>
+	/// 模式 2（RemoteBusiness=1）判定与最近一次服务端分配节点 ID 的公开访问面：
+	/// 方案镜像同步器（Core/SevSolutionMirror，T11b 切片 2）在 Core 程序集侧，
+	/// SevPlatformHost 为 internal，经此转出。
+	/// </summary>
+	public static bool IsRemoteBusinessMode => SevPlatformHost.RemoteBusinessMode;
+
+	public static bool HasRemoteClient => SevPlatformHost.RemoteClient != null;
+
+	public static uint ConsumeLastCreatedNodeId() => SevPlatformHost.ConsumeLastCreatedNodeId();
+
+	/// <summary>可重试错误码（原厂 SDK 层通用失败码，SevPlatformHost.Retryable 的公开面）。</summary>
+	public static int RetryableCode => SevPlatformHost.Retryable;
+
 	public static int IMVS_AddOneProcess(IntPtr handle, string strDisplayName, ref ImvsSdkDefine.IMVS_PROCESS_INFO stPrcInfo)
 	{
 		return NativeMethods.IMVS_AddOneProcess(handle, strDisplayName, ref stPrcInfo);

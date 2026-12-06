@@ -107,6 +107,17 @@ internal static class SevPlatformHost
 	/// <summary>模式 2 判定的公开面：其他 seam 方法（NativeMethods 等）做远端分支用。</summary>
 	internal static bool RemoteBusinessMode => RemoteBusinessOperationsEnabled;
 
+	/// <summary>最近一次「服务端分配节点 ID」的回填槽（1019 建模块，T11b 方案镜像读取）。</summary>
+	internal static uint LastCreatedNodeId { get; private set; }
+
+	/// <summary>读取并清空最近一次服务端分配的节点 ID。</summary>
+	internal static uint ConsumeLastCreatedNodeId()
+	{
+		uint id = LastCreatedNodeId;
+		LastCreatedNodeId = 0u;
+		return id;
+	}
+
 	/// <summary>当前客户端连接（模式 2 下由 EnsureClientConnection 建立并持有）。</summary>
 	internal static SevPlatformClient RemoteClient
 	{
@@ -662,8 +673,12 @@ internal static class SevPlatformHost
 				return SevPlatformFrameCodec.ComposeError(unchecked((int)0xE0000109));
 			}
 			// 服务端对象图：1019 在服务端建模块实例并在服务端方案对象图登记，供服务端执行使用。
-			return SevPlatformHostBackend.Engine.TryAddServerModule(targetProcessId, newModuleName, out uint _)
-				? "OK"
+			// 应答 "OK-<节点ID>"：客户端（模式 2 投影/方案镜像）必须拿服务端分配的 ID 建代理并回写
+			// 本地对象 ID，否则后续按 ID 的操作（参数/连线/删除）在服务端查无此节点。
+			// 1020 应答本就带完整 IMVS_MODULE_INFO（nNodeID 在首段），1019 对齐该语义。
+			// （原厂 1019 应答形态待取证确认；我方帧协议自洽即可，两端同代码库同改。）
+			return SevPlatformHostBackend.Engine.TryAddServerModule(targetProcessId, newModuleName, out uint newModuleId)
+				? "OK-" + newModuleId.ToString(CultureInfo.InvariantCulture)
 				: SevPlatformFrameCodec.ComposeError(Retryable);
 		}
 		if (command == SevPlatformClient.CommandSubscribeResultEx
@@ -2473,10 +2488,11 @@ internal static class SevPlatformHost
 		{
 			try
 			{
-				if (!remote.AddOneModuleWithProcId(moduleName, processId, out int remoteCode))
+				if (!remote.AddOneModuleWithProcId(moduleName, processId, out uint remoteNodeId, out int remoteCode))
 				{
 					return remoteCode != 0 ? remoteCode : Retryable;
 				}
+				LastCreatedNodeId = remoteNodeId;
 				return Ok;
 			}
 			catch (Exception ex) when (ex is IOException || ex is ObjectDisposedException || ex is SocketException)

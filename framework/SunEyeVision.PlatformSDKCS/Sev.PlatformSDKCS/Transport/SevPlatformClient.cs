@@ -617,7 +617,14 @@ internal sealed class SevPlatformClient : IDisposable
 	/// <summary>在指定流程下新建模块（原厂 1019）：载荷 <c>模块名-流程ID</c>。</summary>
 	internal bool AddOneModuleWithProcId(string moduleName, uint processId, out int errorCode)
 	{
+		return AddOneModuleWithProcId(moduleName, processId, out _, out errorCode);
+	}
+
+	/// <summary>按流程新建模块并取回服务端分配的节点 ID（应答 <c>OK-&lt;id&gt;</c>，T11b 方案镜像用）。</summary>
+	internal bool AddOneModuleWithProcId(string moduleName, uint processId, out uint remoteNodeId, out int errorCode)
+	{
 		errorCode = 0;
+		remoteNodeId = 0u;
 		string body = Request(
 			CommandAddOneModuleWithProcId,
 			string.Concat(moduleName ?? string.Empty, "-", processId.ToString(CultureInfo.InvariantCulture)));
@@ -625,7 +632,16 @@ internal sealed class SevPlatformClient : IDisposable
 		{
 			return false;
 		}
-		return body != null && body.StartsWith("OK", StringComparison.Ordinal);
+		if (body == null || !body.StartsWith("OK", StringComparison.Ordinal))
+		{
+			return false;
+		}
+		string idSegment = body.Length > 3 ? body.Substring(3) : string.Empty;
+		if (idSegment.Length > 0)
+		{
+			uint.TryParse(idSegment, NumberStyles.Integer, CultureInfo.InvariantCulture, out remoteNodeId);
+		}
+		return true;
 	}
 
 	/// <summary>

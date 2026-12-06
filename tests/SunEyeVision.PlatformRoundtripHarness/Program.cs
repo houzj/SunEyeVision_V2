@@ -29,6 +29,10 @@ internal static class Program
 	private static int Main(string[] args)
 	{
 		string role = GetArg(args, "--role") ?? "client";
+		// 双角色共用一份程序集但模式组合不同（server=mode 1 自起监听、client=mode 2 连远端），
+		// 按角色在首次 ConfigurationManager 读取前切配置文件（APP_CONFIG_FILE）。
+		AppDomain.CurrentDomain.SetData("APP_CONFIG_FILE",
+			System.IO.Path.Combine(AppContext.BaseDirectory, $"harness-{role}.config"));
 		_roleName = role;
 		int port = int.TryParse(GetArg(args, "--port"), NumberStyles.Integer, CultureInfo.InvariantCulture, out int parsedPort) ? parsedPort : 5556;
 		Log($"role={role} port={port}");

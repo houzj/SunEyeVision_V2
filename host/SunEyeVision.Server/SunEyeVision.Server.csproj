@@ -13,7 +13,9 @@
     工具模块声明（modules/）与工具程序集按 AppContext.BaseDirectory 扫描，因此 exe 不独立建目录。
   -->
   <PropertyGroup>
-    <OutputType>Exe</OutputType>
+    <!-- 后台进程形态（原厂 vServerApp/VisionMasterServer 服务为无窗口后台进程，用户实机对照 2026-12-07）：
+         WinExe 不分配控制台（任务管理器无 conhost 伴生），日志走 LogHelper 文件。 -->
+    <OutputType>WinExe</OutputType>
     <TargetFramework>net10.0-windows</TargetFramework>
     <RootNamespace>SunEyeVision.Server</RootNamespace>
     <Nullable>disable</Nullable>

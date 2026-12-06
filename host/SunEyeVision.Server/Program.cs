@@ -69,29 +69,11 @@ internal static class Program
 		}
 	}
 
-	/// <summary>长驻：Ctrl+C（CancelKeyPress）或控制台输入 exit 优雅关停。
-	/// 服务进程不自带超时退出（与往返测试台不同——那是验证用例，等客户端标记即退）。</summary>
+	/// <summary>长驻：后台进程无控制台（WinExe），等待进程被外部结束（任务管理器/服务壳 Stop）。
+	/// 服务壳接入后改由 ServiceBase.Stop / 事件句柄触发优雅关停（登记）。</summary>
 	private static void WaitForShutdown()
 	{
-		using ManualResetEvent shutdown = new ManualResetEvent(false);
-		Console.CancelKeyPress += (sender, e) =>
-		{
-			e.Cancel = true;
-			shutdown.Set();
-		};
-		LogHelper.Info("[Server] 服务运行中：Ctrl+C 或输入 exit 关停");
-		Task.Factory.StartNew(() =>
-		{
-			while (true)
-			{
-				string line = Console.ReadLine();
-				if (line != null && line.Trim().Equals("exit", StringComparison.OrdinalIgnoreCase))
-				{
-					shutdown.Set();
-					break;
-				}
-			}
-		}, TaskCreationOptions.LongRunning);
-		shutdown.WaitOne();
+		LogHelper.Info("[Server] 服务运行中：结束进程即退出（服务壳接入后支持优雅关停）");
+		Thread.Sleep(Timeout.Infinite);
 	}
 }

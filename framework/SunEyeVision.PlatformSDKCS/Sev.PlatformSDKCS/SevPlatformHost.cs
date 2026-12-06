@@ -717,8 +717,7 @@ internal static class SevPlatformHost
 			{
 				return SevPlatformFrameCodec.ComposeError(ParamNotExist);
 			}
-			ISevPlatformHostBackend readBinaryBackend = SevPlatformHostBackend.Engine;
-			if (!readBinaryBackend.TryGetBinaryParam(readBinaryModuleId, readBinaryFields[1], out byte[] readBinaryValue)
+			if (!TryReadBinaryValue(readBinaryModuleId, readBinaryFields[1], out byte[] readBinaryValue)
 				|| readBinaryValue == null)
 			{
 				return SevPlatformFrameCodec.ComposeError(ParamNotExist);
@@ -3658,8 +3657,7 @@ internal static class SevPlatformHost
 			{
 				LogRemoteBusinessDeferredOnce();
 			}
-			ISevPlatformHostBackend backend = SevPlatformHostBackend.Engine;
-			if (!backend.TryGetBinaryParam(moduleId, binaryName, out data) || data == null)
+			if (!TryReadBinaryValue(moduleId, binaryName, out data) || data == null)
 			{
 				return ParamNotExist;
 			}
@@ -3675,6 +3673,32 @@ internal static class SevPlatformHost
 		}
 		info.nBinaryLength = (uint)data.Length;
 		return Ok;
+	}
+
+	/// <summary>
+	/// 读取二进制值（服务端本地体，3027 case 与 <see cref="GetBinaryData"/> 共用）：
+	/// 模块动态 IO 定义（原厂协议）DynamicInData/DynamicOutData 不落参数表，由服务端按
+	/// 模块端口声明动态组装 XML（原厂 AssembModuIOInfoProtocol 05907_180692220 同语义；
+	/// 客户端 CM_GetModuInputIOInfo 04966_180626770 消费）；其余键查模块参数表。
+	/// </summary>
+	private static bool TryReadBinaryValue(uint moduleId, string binaryName, out byte[] data)
+	{
+		data = null;
+		if (string.Equals(binaryName, SevPlatformClient.DynamicInDataParamName, StringComparison.Ordinal)
+			|| string.Equals(binaryName, SevPlatformClient.DynamicOutDataParamName, StringComparison.Ordinal))
+		{
+			int ioClass = binaryName == SevPlatformClient.DynamicInDataParamName ? 1 : 2;
+			ISevPlatformHostBackend dynamicBackend = SevPlatformHostBackend.Engine;
+			IList<SevModuleIoPort> dynamicPorts = dynamicBackend?.GetModuleIoPorts(moduleId, ioClass);
+			if (dynamicPorts == null)
+			{
+				return false;
+			}
+			data = SevModuleIoPortCodec.Serialize(dynamicPorts, ioClass);
+			return true;
+		}
+		ISevPlatformHostBackend backend = SevPlatformHostBackend.Engine;
+		return backend != null && backend.TryGetBinaryParam(moduleId, binaryName, out data) && data != null;
 	}
 
 	private static string ReadFixedName(byte[] buffer)
@@ -4373,7 +4397,42 @@ internal static class SevPlatformHost
 	internal static int FillModuleIOInfo(uint moduleId, int ioClass, ref IntPtr pstModuIOInfo)
 	{
 		ISevPlatformHostBackend backend = SevPlatformHostBackend.Engine;
-		IList<SevModuleIoPort> ports = backend.GetModuleIoPorts(moduleId, ioClass);
+		if (backend == null)
+		{
+			return Retryable;
+		}
+		// 模式 2（UI 客户端）：模块在服务端，IO 定义按原厂协议取——
+		// CM_GetModuInputIOInfo（04966_180626770）= 3027 GetBinaryData + "DynamicInData"，
+		// 输出侧 04967_180626c60 = 3027 + "DynamicOutData"；应答 XML 解析回端口树后本地打包。
+		SevPlatformClient remote;
+		lock (SyncRoot)
+		{
+			remote = _client;
+		}
+		IList<SevModuleIoPort> ports;
+		if (RemoteBusinessOperationsEnabled && remote != null)
+		{
+			string dynamicParamName = ioClass == 1
+				? SevPlatformClient.DynamicInDataParamName
+				: SevPlatformClient.DynamicOutDataParamName;
+			if (!remote.TryGetBinaryData(moduleId, dynamicParamName, out byte[] xml, out int remoteCode))
+			{
+				return remoteCode != 0 ? remoteCode : Retryable;
+			}
+			try
+			{
+				ports = SevModuleIoPortCodec.Deserialize(xml);
+			}
+			catch (InvalidCastException ex)
+			{
+				LogHelper.Error($"模块动态 IO 定义解析失败：模块={moduleId} {ex.Message}");
+				return Retryable;
+			}
+		}
+		else
+		{
+			ports = backend.GetModuleIoPorts(moduleId, ioClass);
+		}
 		if (ports == null)
 		{
 			return Retryable;

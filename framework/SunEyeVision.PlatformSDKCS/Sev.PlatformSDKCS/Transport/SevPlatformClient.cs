@@ -160,6 +160,17 @@ internal sealed class SevPlatformClient : IDisposable
 	internal const uint CommandStopContinuousRun = 1031u;
 
 	/// <summary>
+	/// 模块动态 IO 定义的参数名（原厂证据：客户端 <c>CM_GetModuInputIOInfo</c>
+	/// 04966_180626770 = 0xbd3(3027) + 参数名 <c>"DynamicInData"</c>；
+	/// <c>CM_GetModuOutputIOInfo</c> 04967_180626c60 = 0xbd3 + <c>"DynamicOutData"</c>；
+	/// 服务端 <c>SM_SetModuInputIOInfo</c> 05982_1806aca70 经 <c>AssembModuIOInfoProtocol</c>
+	/// （05907_180692220）把 IO 列表组装为 XML（ParamRoot/Categorys/Category/Items 元素结构）存入。
+	/// 端口项属性名静态取证未恢复（tinyxml Attribute 常量丢失），我方两端同代码库自洽，实机抓包后对齐。
+	/// </summary>
+	internal const string DynamicInDataParamName = "DynamicInData";
+	internal const string DynamicOutDataParamName = "DynamicOutData";
+
+	/// <summary>
 	/// 关闭/删除一个模块（原厂 1004，<c>CServerManager::SM_CloseOneModule</c>，
 	/// 报文 <c>"%d-%s-%d"</c>；<c>05793_180663f90:27</c> 的 <c>%s</c> 是常量
 	/// <c>"none"</c>（<c>.rdata 0xac53f4</c>）、<c>%d</c> 是模块 ID，故实报文为

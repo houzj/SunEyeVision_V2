@@ -190,9 +190,10 @@ internal sealed class SevPlatformClient : IDisposable
 	/// <summary>界面参数模糊查询：<b>原厂 1062</b>（SM_FuzzyQueryUIParamValue）。</summary>
 	internal const uint CommandFuzzyQueryUiParamValue = 1062u;
 
-	/// <summary>界面参数单键读取（原厂 SM_GetUIParamValue 未提取到独立立即数；
-	/// 暂沿用按对象命令承载，登记待补证）。</summary>
-	internal const uint CommandGetUiParamValue = 1061u;
+	/// <summary>界面参数单键读取：<b>原厂 1060</b>（SM_GetUIParamValue 的立即数未提取到，
+	/// 由 UI 参数族四连号 1059 写/1060 读/1061 按对象/1062 模糊 的序位推断；登记待实机抓包确认）。
+	/// 曾误与按对象命令(1061)共用 → 单键读返回全量序列化 → 流程校准数据解析失败(XmlParse)。</summary>
+	internal const uint CommandGetUiParamValue = 1060u;
 
 	/// <summary>
 	/// 模块动态 IO 定义的参数名（原厂证据：客户端 <c>CM_GetModuInputIOInfo</c>

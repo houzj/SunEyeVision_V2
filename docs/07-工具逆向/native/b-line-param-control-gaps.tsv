@@ -46,8 +46,8 @@ Logic	FormatModule	Format
 Logic	GraphicsSetModule	GroupDisplayParamForGraphicsSet
 Logic	IfBranchModule	ButtonSelecter_IfBranch
 Logic	IfModule	ButtonSelecter_RangeConF,Enumeration_IfModule
-Logic	IMVSGroup	ButtonSelecter_LoopControl,GroupDisplayParam,GroupInputParam,GroupOutputParam,GroupRunParam
-Logic	PointSetMODU_STD	AddButton_PointSet,PointSet
+Logic	IMVSGroup	ButtonSelecter_LoopControl
+Logic	PointSetMODU_STD	AddButton_PointSet
 Logic	PyShellModule	ButtonSelecter_PyShell
 Logic	SaveTextModule	AddButton_SaveText,SaveTextItem
 Logic	ShellModule	ButtonSelecter_Shell
@@ -84,6 +84,6 @@ Global	ImageCollectModu
 Global	LightControl	
 Global	LocalVariableModule	
 Global	ProcedureComm	
-Global	ProcedureModule	GroupCommunicationParam,GroupDisplayParam,GroupInputParam,GroupOutputParam,GroupRunParam
+Global	ProcedureModule	
 Global	SCGlobalCameraModule	
 Global	SolutionModule	GlobalRunParam

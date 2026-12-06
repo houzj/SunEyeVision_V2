@@ -175,6 +175,12 @@ public partial class ModuleResultView : System.Windows.Controls.UserControl, INo
 	/// </summary>
 	private bool isRendering = false;
 
+	/// <summary>
+	/// 工作状态先于结果到达时（两进程），该执行号的数据还没到、渲染不出来；
+	/// 记下执行号，等这轮结果写进渲染缓存后再补一次渲染。
+	/// </summary>
+	private uint pendingRenderExecuteCount;
+
 	private bool needActiveUpdateShapes = false;
 
 	private bool isDecoratorRebuilding;
@@ -491,6 +497,16 @@ public partial class ModuleResultView : System.Windows.Controls.UserControl, INo
 				}
 			}
 			m_CurrentInfo?.RenderDataCenter.SetDataToStore(sender, e);
+			// 两进程：结果推送晚于「工作状态 0」，状态触发的渲染拿不到本轮数据（首轮空白、之后落后一轮）。
+			// 那一次渲染会把执行号记到 pendingRenderExecuteCount，这里等本轮结果到齐后补一次。
+			if (!isclose && m_CurrentInfo != null && pendingRenderExecuteCount != 0
+				&& e2.ExecuteCount == pendingRenderExecuteCount
+				&& !isRendering && !m_CurrentInfo.RenderDataCenter.IsBusy)
+			{
+				uint pendingCount = pendingRenderExecuteCount;
+				pendingRenderExecuteCount = 0u;
+				UpdateRender(pendingCount);
+			}
 		}
 		else if (e != null && !isclose)
 		{
@@ -759,6 +775,8 @@ public partial class ModuleResultView : System.Windows.Controls.UserControl, INo
 						}
 						if (!hasRendered)
 						{
+							// 本轮没有可渲染数据：记下执行号，等结果推送到达后由 P_ValueChanged 补一次渲染。
+							pendingRenderExecuteCount = executeCount;
 							m_CurrentInfo.RenderDataCenter.ClearDisplayStore();
 						}
 						Dispatcher.BeginInvoke((BeginInvokeDelegate)(() =>

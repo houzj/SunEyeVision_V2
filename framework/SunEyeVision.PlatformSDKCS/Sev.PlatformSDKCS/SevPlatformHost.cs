@@ -948,6 +948,32 @@ internal static class SevPlatformHost
 					return SevPlatformFrameCodec.ComposeError(unchecked((int)0xE0000109));
 			}
 		}
+		if (command == SevPlatformClient.CommandGetAllProcedureShieldState)
+		{
+			// 1104 读全方案屏蔽状态（原厂 SM_GetAllProcedureShieldState，0x450，
+			// 报文 "%d" 只带命令码，05844_180674840:70-71）。应答 "OK-<0|1>"。
+			uint allShieldFlag = 0u;
+			int allShieldCode = GetAllProcedureShieldState(ref allShieldFlag);
+			return allShieldCode == Ok
+				? "OK-" + allShieldFlag.ToString(CultureInfo.InvariantCulture)
+				: SevPlatformFrameCodec.ComposeError(allShieldCode);
+		}
+		if (command == SevPlatformClient.CommandGetProcedureShieldGlobalCtrl)
+		{
+			// 1037 读流程屏蔽全局控制标记（原厂 SM_GetProcedureShieldGlobalCtrl，0x40d，
+			// 报文 "%d-%u" = 命令码 + 流程 ID，05843_180674330:70-72）。应答 "OK-<标记>"。
+			string[] shieldReadFields = SevPlatformFrameCodec.SplitFields(payload, '-');
+			if (shieldReadFields.Length < 1
+				|| !uint.TryParse(shieldReadFields[0], NumberStyles.Integer, CultureInfo.InvariantCulture, out uint shieldReadProcessId))
+			{
+				return SevPlatformFrameCodec.ComposeError(unchecked((int)0xE0000109));
+			}
+			uint shieldReadFlag = 0u;
+			int shieldReadCode = GetProcedureShieldGlobalCtrl(shieldReadProcessId, ref shieldReadFlag);
+			return shieldReadCode == Ok
+				? "OK-" + shieldReadFlag.ToString(CultureInfo.InvariantCulture)
+				: SevPlatformFrameCodec.ComposeError(shieldReadCode);
+		}
 		if (command == SevPlatformClient.CommandShieldProcess)
 		{
 			// 1034 流程屏蔽/解屏蔽（原厂 SM_ShieldProcess，报文 "%d-%u-%u"，
@@ -4069,7 +4095,30 @@ internal static class SevPlatformHost
 	/// <summary>读单个流程的屏蔽状态（原厂 IMVS_GetProcedureShieldGlobalCtrl）。</summary>
 	internal static int GetProcedureShieldGlobalCtrl(uint processId, ref uint shieldFlag)
 	{
-		LogLocalFallback("GetProcedureShieldGlobalCtrl");
+		SevPlatformClient remote;
+		lock (SyncRoot)
+		{
+			remote = _client;
+		}
+		if (RemoteBusinessOperationsEnabled && remote != null)
+		{
+			// 模式 2（原厂 1037）：屏蔽标记写在服务端，客户端本地表不会更新，必须回服务端读。
+			try
+			{
+				return remote.TryGetProcedureShieldGlobalCtrl(processId, out shieldFlag, out int remoteCode)
+					? Ok
+					: (remoteCode != 0 ? remoteCode : Retryable);
+			}
+			catch (Exception ex) when (ex is IOException || ex is ObjectDisposedException || ex is SocketException)
+			{
+				LogHelper.Error($"远端读屏蔽标记失败：{ex.Message}");
+				return Retryable;
+			}
+		}
+		if (remote != null)
+		{
+			LogRemoteBusinessDeferredOnce();
+		}
 		lock (SyncRoot)
 		{
 			shieldFlag = ProcessShieldFlags.TryGetValue(processId, out uint flag) ? flag : 0u;
@@ -4080,7 +4129,30 @@ internal static class SevPlatformHost
 	/// <summary>读全方案是否有被屏蔽的流程（原厂 IMVS_GetAllProcedureShieldState）。</summary>
 	internal static int GetAllProcedureShieldState(ref uint shieldFlag)
 	{
-		LogLocalFallback("GetAllProcedureShieldState");
+		SevPlatformClient remote;
+		lock (SyncRoot)
+		{
+			remote = _client;
+		}
+		if (RemoteBusinessOperationsEnabled && remote != null)
+		{
+			// 模式 2（原厂 1104）：屏蔽标记在服务端。
+			try
+			{
+				return remote.TryGetAllProcedureShieldState(out shieldFlag, out int remoteCode)
+					? Ok
+					: (remoteCode != 0 ? remoteCode : Retryable);
+			}
+			catch (Exception ex) when (ex is IOException || ex is ObjectDisposedException || ex is SocketException)
+			{
+				LogHelper.Error($"远端读全方案屏蔽状态失败：{ex.Message}");
+				return Retryable;
+			}
+		}
+		if (remote != null)
+		{
+			LogRemoteBusinessDeferredOnce();
+		}
 		lock (SyncRoot)
 		{
 			uint value = 0u;

@@ -152,6 +152,8 @@ internal sealed class SevPlatformClient : IDisposable
 	/// 入口校验流程 ID ≥ 1。
 	/// </summary>
 	internal const uint CommandShieldProcess = 1034u;
+	internal const uint CommandGetProcedureShieldGlobalCtrl = 1037u;
+	internal const uint CommandGetAllProcedureShieldState = 1104u;
 
 	/// <summary>启动连续运行（方案级）：<b>原厂 1007</b>（SM_ContinousRunStart，字节扫描取证，
 	/// 与 1003/1038/1039/1011 等既有取证交叉吻合）。载荷：间隔毫秒（可空=默认周期）。</summary>
@@ -739,6 +741,50 @@ internal sealed class SevPlatformClient : IDisposable
 			return false;
 		}
 		return body != null && body.StartsWith("OK", StringComparison.Ordinal);
+	}
+
+	/// <summary>
+	/// 读流程「屏蔽全局控制」标记（原厂 <c>SM_GetProcedureShieldGlobalCtrl</c> 0x40d = 1037，
+	/// 报文 <c>"%d-%u"</c> = 命令码 + 流程 ID，见 <c>05843_180674330:70-72</c>）。
+	/// 应答 <c>OK-&lt;标记&gt;</c>。
+	/// </summary>
+	internal bool TryGetProcedureShieldGlobalCtrl(uint processId, out uint shieldFlag, out int errorCode)
+	{
+		errorCode = 0;
+		shieldFlag = 0u;
+		string body = Request(CommandGetProcedureShieldGlobalCtrl,
+			processId.ToString(CultureInfo.InvariantCulture));
+		if (SevPlatformFrameCodec.TryParseError(body, out errorCode))
+		{
+			return false;
+		}
+		if (body == null || !body.StartsWith("OK", StringComparison.Ordinal))
+		{
+			return false;
+		}
+		string value = body.Length > 3 ? body.Substring(3) : "0";
+		return uint.TryParse(value, NumberStyles.Integer, CultureInfo.InvariantCulture, out shieldFlag);
+	}
+
+	/// <summary>
+	/// 读全方案是否有流程被屏蔽（原厂 <c>SM_GetAllProcedureShieldState</c> 0x450 = 1104，
+	/// 报文 <c>"%d"</c> 只带命令码，见 <c>05844_180674840:70-71</c>）。应答 <c>OK-&lt;标记&gt;</c>。
+	/// </summary>
+	internal bool TryGetAllProcedureShieldState(out uint shieldFlag, out int errorCode)
+	{
+		errorCode = 0;
+		shieldFlag = 0u;
+		string body = Request(CommandGetAllProcedureShieldState, null);
+		if (SevPlatformFrameCodec.TryParseError(body, out errorCode))
+		{
+			return false;
+		}
+		if (body == null || !body.StartsWith("OK", StringComparison.Ordinal))
+		{
+			return false;
+		}
+		string value = body.Length > 3 ? body.Substring(3) : "0";
+		return uint.TryParse(value, NumberStyles.Integer, CultureInfo.InvariantCulture, out shieldFlag);
 	}
 
 	/// <summary>查询模块连线（我方 1036）：载荷模块 ID 逗号串，应答 base64(pre:next;…)。</summary>

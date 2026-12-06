@@ -200,3 +200,19 @@ Feature 推送链（WeakEventManager→IO_ValueChanged→FeatureNotifyValueChang
 | T10b image/chunk 结果结构族 | ✅ 完成 | `78076b14d`；证据链闭环（int/float/double 原厂裸数组；image 直写契约固化 + 未知类型报错优先）；往返 17 OK/failures=0 |
 | T10c 托管外围逐件审计 | ✅ 完成 | `c9a434d65`；58 行审计表覆盖 74 工程，无新增「借名字没迁实质」件 |
 | T10d 通信尾巴 | 🔄 进行中 | **删除侧镜像已落地**（`72f8df92b`：DeleteNode 同步 SevSolution.DeleteModule；往返 19 OK/failures=0，服务端日志实锤对象图登记→对称删除）。**1017 界面参数**：命令号/服务端分派（02119:3773）/处理函数（02166）/客户端日志格式串已取证，缺帧 payload 定位字段证据——REA 对 iMVS-6000PlatformSDK.dll（13MB）分析后台进行中，FUN_1806318f0（PF_SetBinaryData 客户端侧）伪代码待拉取落盘。**二进制参数 05820/05822/05823**：依赖 C4 共享内存通道，维持登记 |
+
+### T10d 定性修正（2026-12-06 深夜，用户指出原生层已全部 C# 化）
+
+**原生层对外入口已全部 C# 承接**：NativeMethods 245 入口 / 缺 0 / 待核 0（223 实现 + 56 等价），
+守卫 4_check_coverage PASS。不存在「原生层未迁」的能力缺口；GdiPlus 嗅探等内部函数不属于对外入口。
+
+**T10d 剩余两件的真实定位 = 两进程远程形态专用报文，单进程形态不需要**：
+
+| 项 | 实测语义（本轮取证，`.testdata/rea/imvs6000-pseudocode/04994_1806318f0`） |
+|---|---|
+| 二进制参数写入 | `CClientManager::PF_SetBinaryData`（04994）→ 类型码 1=WriteString/2=WriteInt/3=WriteFloat/4=WriteBytes，非法类型 0xE0000001；命令名 `Write<类型>-<id>#<len>` 写入 `IMVS_SET_BINARY_DATA_INFO.strName`，数据指针/长度走 +0x100/+0x108 → `CServerManager::SM_SetBinaryData`（FUN_18066f150:10ec）→ **TCP 命令 0xbd2(3026)**，payload `"%u\t%s"`（模块ID\t参数名签名），前置断言模块 ID < 0x80000000（-0x1fffffff）→ 服务端 `PF_M_SetBinaryData`（02972:56）分派 0xbd2 → FUN_1805f62e0 |
+| 删除侧镜像 | ✅ 已落地（72f8df92b） |
+
+结论：单进程形态（当前产品形态）功能链完整；0xbd2/2 进制参数报文属两进程形态完整性，
+**不阻塞单进程产品与工具并行开发**。是否投入两进程形态按用户决定；如投入，证据已齐，
+剩余仅 FUN_1805f62e0（227 行）内部语义与共享内存（C4）通道。

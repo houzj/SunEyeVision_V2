@@ -91,6 +91,14 @@ public static class SevSolutionFileStore
 
 		public List<ModuleNode> Procedures { get; set; } = new List<ModuleNode>();
 
+		/// <summary>
+		/// 方案级模块（不挂在任何流程下，如全局变量模块 ID 13000）。
+		/// 原厂把它们写在 <c>ModulesInfo/ModuleBase</c> 里与普通模块并列
+		/// （<c>vm-full.sol</c> 实测：<c>Index="13000" Name="GlobalVariableModule" Type="5"</c>），
+		/// 不进 <c>ProcedureBase</c>。
+		/// </summary>
+		public List<ModuleNode> GlobalModules { get; set; } = new List<ModuleNode>();
+
 		/// <summary>模块间的端口连接。此前只存树、不存连接，方案保存后连线全部丢失。</summary>
 		public List<ConnectionNode> Connections { get; set; } = new List<ConnectionNode>();
 
@@ -220,14 +228,17 @@ public static class SevSolutionFileStore
 		};
 		foreach (SevModule module in solution.Modules)
 		{
-			// 只有流程节点进 ProcedureBase。全局变量模块（ID 13000）与流程同挂方案根集合，
-			// 按模块写会产出 <Procedure Index="13000"> + Inside，原厂 ModuleBase 里它是普通全局模块。
-			// 原厂该节点由服务端随方案创建，本方装载后由 EnsureGlobalVariableModule 补齐。
-			if (module is not SevProcedure)
+			if (module is SevProcedure)
 			{
+				file.Procedures.Add(Capture(module));
 				continue;
 			}
-			file.Procedures.Add(Capture(module));
+			// 方案级模块（全局变量 13000）：原厂写在 ModuleBase 里与普通模块并列
+			// （vm-full.sol 实测），不进 ProcedureBase，也不当流程处理。
+			if (module.ID == SevSolution.GlobalVariableModuleId)
+			{
+				file.GlobalModules.Add(Capture(module));
+			}
 		}
 		// 完整保存同样要带上连接：方案里的连线此前只存在内存里，保存后全部丢失。
 		file.Connections = CaptureConnections(solution.Modules);
@@ -446,6 +457,18 @@ public static class SevSolutionFileStore
 		{
 			RestoreEngineModule(node, 10999u, "ProcedureModule", isProcedure: true);
 		}
+		// 方案级模块（全局变量 13000）：原厂由服务端在装载 ModuleBase 时建（vm-full.sol 实测该节点
+		// 与普通模块并列），客户端节点随后由 LoadModules → LoadGlobleModules 从
+		// IMVS_GetAllGlobalModule 取回。这里只还原服务端侧（模块 + 端口 + 帧块参数）。
+		foreach (ModuleNode node in file.GlobalModules ?? new List<ModuleNode>())
+		{
+			if (node.Id == 0u)
+			{
+				continue;
+			}
+			RestoreEngineModule(node, 0u, "GlobalVariableModule");
+		}
+
 		// 图像源：原厂方案只存附件与文件名列表，装载时物化并投影成 ImageNumber / ImagePath{i}。
 		// 必须紧跟模块表还原，客户端投影随后从同一张表取参数，否则界面读不到图片列表。
 		MaterializeImageSourceAttachments(file);
@@ -847,7 +870,7 @@ public static class SevSolutionFileStore
 	{
 		string tempDir = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Applications", "ImageTemp", "SevImageSrcTemp");
 		int handled = 0;
-		foreach (ModuleNode node in AllNodes(file.Procedures))
+		foreach (ModuleNode node in AllNodes(file))
 		{
 			if (!string.Equals(node.ModuleName, SevSolutionPackageCodec.ImageSourceModuleName, StringComparison.Ordinal))
 			{
@@ -972,6 +995,12 @@ public static class SevSolutionFileStore
 				yield return child;
 			}
 		}
+	}
+
+	/// <summary>流程树 + 方案级模块（全局变量 13000 等）的全部节点。</summary>
+	internal static IEnumerable<ModuleNode> AllNodes(SolutionFile file)
+	{
+		return AllNodes(file).Concat(file.GlobalModules ?? Enumerable.Empty<ModuleNode>());
 	}
 
 	private static void RestoreModule(SevModule module, ModuleNode node, List<SevModule> created, Dictionary<uint, uint> idMap)

@@ -426,7 +426,7 @@ public static class SevSolutionPackageCodec
 	{
 		Dictionary<string, byte[]> attachments = new Dictionary<string, byte[]>(StringComparer.OrdinalIgnoreCase);
 		owners = new HashSet<uint>();
-		foreach (SevSolutionFileStore.ModuleNode node in AllNodes(file.Procedures))
+		foreach (SevSolutionFileStore.ModuleNode node in AllNodes(file))
 		{
 			if (!IsImageSource(node))
 			{
@@ -680,7 +680,7 @@ public static class SevSolutionPackageCodec
 			written.Add(BindingsEntry);
 		}
 
-		foreach (SevSolutionFileStore.ModuleNode module in AllNodes(file.Procedures))
+		foreach (SevSolutionFileStore.ModuleNode module in AllNodes(file))
 		{
 			if (module.UiParams == null || module.UiParams.Count == 0)
 			{
@@ -746,7 +746,7 @@ public static class SevSolutionPackageCodec
 		{
 			return UpdateXml(file.SolutionXmlTemplate, file);
 		}
-		IEnumerable<SevSolutionFileStore.ModuleNode> modules = AllNodes(file.Procedures).ToList();
+		IEnumerable<SevSolutionFileStore.ModuleNode> modules = AllNodes(file).ToList();
 		// 节点顺序与新建方案的原厂 VmServer.xml 一致（ext-test.sol 实测）：
 		// SoftVersion / SaveInfo / SolutionInfo / MainInterfaceInfo / ModulesInfo /
 		// ProceduresInfo / GlobalSriptInfo / SaveImageGlobalParam。
@@ -787,7 +787,7 @@ public static class SevSolutionPackageCodec
 	private static XDocument UpdateXml(XDocument template, SevSolutionFileStore.SolutionFile file)
 	{
 		XElement root = template.Root;
-		List<SevSolutionFileStore.ModuleNode> modules = AllNodes(file.Procedures).ToList();
+		List<SevSolutionFileStore.ModuleNode> modules = AllNodes(file).ToList();
 
 		XElement modulesInfo = BuildModules(modules, file);
 		XElement oldModulesInfo = root.Element("ModulesInfo");
@@ -1062,7 +1062,7 @@ public static class SevSolutionPackageCodec
 	private static byte[] PatchModuleFrame(byte[] template, SevSolutionFileStore.SolutionFile file)
 	{
 		byte[] buffer = (byte[])template.Clone();
-		List<SevSolutionFileStore.ModuleNode> modules = AllNodes(file.Procedures).ToList();
+		List<SevSolutionFileStore.ModuleNode> modules = AllNodes(file).ToList();
 		List<ModuleBlock> regions = FindModuleBlocks(buffer);
 
 		// 每个模块的参数区里，模板没有的槽位要在保存时补进去：
@@ -1257,7 +1257,7 @@ public static class SevSolutionPackageCodec
 		HashSet<uint> procedureIds = new HashSet<uint>(file.Procedures.Select(p => p.Id));
 		using MemoryStream output = new MemoryStream(template.Length + 4096);
 		output.Write(template, 0, 8);
-		foreach (SevSolutionFileStore.ModuleNode module in AllNodes(file.Procedures))
+		foreach (SevSolutionFileStore.ModuleNode module in AllNodes(file))
 		{
 			if (procedureIds.Contains(module.Id))
 			{
@@ -1364,7 +1364,7 @@ public static class SevSolutionPackageCodec
 		}
 		HashSet<uint> procedureIds = new HashSet<uint>(file.Procedures.Select(p => p.Id));
 		HashSet<uint> expected = new HashSet<uint>();
-		foreach (SevSolutionFileStore.ModuleNode node in AllNodes(file.Procedures))
+		foreach (SevSolutionFileStore.ModuleNode node in AllNodes(file))
 		{
 			if (!procedureIds.Contains(node.Id))
 			{
@@ -1384,7 +1384,7 @@ public static class SevSolutionPackageCodec
 	/// </summary>
 	private static byte[] BuildModuleFrame(SevSolutionFileStore.SolutionFile file)
 	{
-		List<SevSolutionFileStore.ModuleNode> modules = AllNodes(file.Procedures).ToList();
+		List<SevSolutionFileStore.ModuleNode> modules = AllNodes(file).ToList();
 		int total = 8;
 		foreach (SevSolutionFileStore.ModuleNode module in modules)
 		{
@@ -1573,7 +1573,7 @@ public static class SevSolutionPackageCodec
 		}
 
 		// 界面参数：按条目名回填到对应模块（名字规则 _{ID}+{类型}+{模块名}）。
-		foreach (SevSolutionFileStore.ModuleNode module in AllNodes(file.Procedures))
+		foreach (SevSolutionFileStore.ModuleNode module in AllNodes(file))
 		{
 			string uiName = UiParamPrefix + UiParamEntryName(module);
 			ZipArchiveEntry uiEntry = FindEntry(archive, uiName);
@@ -1853,6 +1853,15 @@ public static class SevSolutionPackageCodec
 			}
 		}
 
+		// 方案级模块（全局变量 13000）：原厂写在 ModuleBase 里与普通模块并列
+		// （vm-full.sol 实测：Index="13000" Name="GlobalVariableModule" Type="5"），不在 ProcedureBase/Inside 内。
+		// 单收进 GlobalModules：Load 用它还服务端侧，ApplyModuleFrame 用它按块名填参数。
+		if (map.TryGetValue(SevSolution.GlobalVariableModuleId, out SevSolutionFileStore.ModuleNode globalNode)
+			&& !file.Procedures.Any(p => p.Id == globalNode.Id))
+		{
+			file.GlobalModules.Add(globalNode);
+		}
+
 		// 动态参数登记：原厂方案里只保存「谁有哪些动态参数、来源是哪」，
 		// 参数值本身仍在模块参数/UiParamData 里；这里按登记重建，重开参数页才有行。
 		RestoreDynamicParamInfo(document);
@@ -1965,7 +1974,7 @@ public static class SevSolutionPackageCodec
 			return;
 		}
 
-		List<SevSolutionFileStore.ModuleNode> modules = AllNodes(file.Procedures).ToList();
+		List<SevSolutionFileStore.ModuleNode> modules = AllNodes(file).ToList();
 		List<ModuleBlock> regions = FindModuleBlocks(data);
 		if (regions.Count == 0)
 		{
@@ -2016,6 +2025,13 @@ public static class SevSolutionPackageCodec
 				yield return child;
 			}
 		}
+	}
+
+	/// <summary>流程树 + 方案级模块（全局变量 13000 等）的全部节点。</summary>
+	private static IEnumerable<SevSolutionFileStore.ModuleNode> AllNodes(SevSolutionFileStore.SolutionFile file)
+	{
+		return AllNodes(file.Procedures)
+			.Concat(file.GlobalModules ?? Enumerable.Empty<SevSolutionFileStore.ModuleNode>());
 	}
 
 	private static string UiParamEntryName(SevSolutionFileStore.ModuleNode module)

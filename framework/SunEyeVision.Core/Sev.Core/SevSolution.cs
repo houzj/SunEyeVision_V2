@@ -1635,22 +1635,35 @@ public class SevSolution : SevModuleSet, ISevSolution, IChildren, IZoomIndex, IS
 	/// </summary>
 	public SevModule EnsureGlobalVariableModule()
 	{
+		// 原厂链条：服务端对象图持有全局变量模块（装载 ModuleBase 时建、新建方案时由插件建），
+		// 客户端节点由 LoadModules → LoadGlobleModules（IMVS_GetAllGlobalModule）建。
+		// 这里不再用客户端 AddModuleByInfo 造节点——那会绕过 GetGlobleModules 通道，
+		// 并在 Modules 懒加载期间回读 AllModules 形成递归（StackOverflowException）。
+		// 服务端侧缺失（新建方案尚无全局模块）：按原厂声明补建引擎模块与端口声明。
+		// 客户端节点由 Modules 懒加载里的 LoadModules → LoadGlobleModules 从服务端表建；
+		// 这里绝不能再以 Modules 属性为参数调 LoadGlobleModules —— 懒加载进行中回读该属性会递归。
 		SevModule exist = Modules.FirstOrDefault(module => module != null && module.ID == GlobalVariableModuleId);
 		if (exist != null)
 		{
 			return exist;
 		}
-		ImvsSdkDefine.IMVS_MODULE_INFO info = new ImvsSdkDefine.IMVS_MODULE_INFO
+		SevEngineWorld world = SevEngineWorld.Instance;
+		if (world.Get(GlobalVariableModuleId) == null)
 		{
-			nNodeID = GlobalVariableModuleId,
-			strModuleName = SunEyeVision.PlatformSDKCS.StringUtil.UTF8GetFixLenBytes("GlobalVariableModule", 64),
-			strDisplayName = SunEyeVision.PlatformSDKCS.StringUtil.UTF8GetFixLenBytes("GlobalVariableModule", 256),
-			nModuleType = GlobalVariableModuleType,
-			nProcessID = 0u,
-			strModuleGUID = new byte[256],
-			nReserved = new uint[4]
-		};
-		SevModule module = AddModuleByInfo(info);
+			SevEngineModule engineModule = world.Add(GlobalVariableModuleId, "GlobalVariableModule",
+				"GlobalVariableModule", 0u, GlobalVariableModuleType);
+			string moduleDir = null;
+			ModulePathList?.TryGetValue("GlobalVariableModule", out moduleDir);
+			SevEngineWorld.FillPorts(engineModule, moduleDir);
+		}
+		// 懒加载已完成（上面访问过 Modules）：用局部集合走原厂通道，再并入 Modules。
+		SevModuleCollection<SevModule> globals = new SevModuleCollection<SevModule>();
+		LoadGlobleModules(globals, coverGlobalmodu: false);
+		foreach (SevModule item in globals)
+		{
+			Modules.Add(item);
+		}
+		SevModule module = Modules.FirstOrDefault(p => p != null && p.ID == GlobalVariableModuleId);
 		if (module == null || !module.IsGlobalModu)
 		{
 			throw new SevCoreException(-536870911,

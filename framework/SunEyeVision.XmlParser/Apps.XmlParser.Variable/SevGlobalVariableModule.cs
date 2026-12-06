@@ -1212,108 +1212,114 @@ public sealed class SevGlobalVariableModule : SevModule, IVarModule, ISevVarRepo
 		}
 	}
 
-	private static NotSupportedException Unsupported(string member, string reason)
-	{
-		return new NotSupportedException($"全局变量模块尚未支持 {member}：{reason}");
-	}
+	// 复杂类型变量的存取全部由 VariableManager 承担：该类按原厂实现逐类型维护变量表与子 IO
+	// （VariableManager.cs:1921-3562，SetVarByteValue/SetVarImageValue/SetVarPointValue/
+	// SetVarBox/SetVarAnnulus/SetVarEllipse/SetVarLine/SetVarRect/SetVarFixture/SetVarPolygon
+	// 与对应的 GetVar*Array/GetVarImageData）。本类只做 IVarModule 接口转发，不另立存储。
+	private VariableManager Vars => new VariableManager(this);
 
 	void IVarModule.SetVarByte(string varName, ByteArrayData stBytesData)
 	{
-		throw Unsupported(nameof(IVarModule.SetVarByte), "字节量变量的值存储尚未实现");
+		byte[] data = stBytesData.pData;
+		if (data != null && stBytesData.nDataLen > 0 && stBytesData.nDataLen < data.Length)
+		{
+			Array.Resize(ref data, (int)stBytesData.nDataLen);
+		}
+		Vars.SetVarByteValue(varName, data);
 	}
 
 	void IVarModule.SetVarImage(string varName, ImageBaseData stImageData)
 	{
-		throw Unsupported(nameof(IVarModule.SetVarImage), "图像变量需要图像内存管理，尚未接入");
+		Vars.SetVarImageValue(varName, stImageData);
 	}
 
 	void IVarModule.SetVarPoint(string varName, List<SunEyeVision.PlatformSDKCS.PointF> pointList)
 	{
-		throw Unsupported(nameof(IVarModule.SetVarPoint), "点集变量的值存储尚未实现");
+		Vars.SetVarPointValue(varName, pointList);
 	}
 
 	void IVarModule.SetVarBox(string varName, List<RectBox> stRoiBox)
 	{
-		throw Unsupported(nameof(IVarModule.SetVarBox), "矩形框变量的值存储尚未实现");
+		Vars.SetVarBox(varName, stRoiBox);
 	}
 
 	void IVarModule.SetVarAnnulus(string varName, List<Annulus> stAnnulus)
 	{
-		throw Unsupported(nameof(IVarModule.SetVarAnnulus), "圆环变量的值存储尚未实现");
+		Vars.SetVarAnnulus(varName, stAnnulus);
 	}
 
 	void IVarModule.SetVarEllipse(string varName, List<Ellipse> stEllipse)
 	{
-		throw Unsupported(nameof(IVarModule.SetVarEllipse), "椭圆变量的值存储尚未实现");
+		Vars.SetVarEllipse(varName, stEllipse);
 	}
 
 	void IVarModule.SetVarLine(string varName, List<Line> stLine)
 	{
-		throw Unsupported(nameof(IVarModule.SetVarLine), "直线变量的值存储尚未实现");
+		Vars.SetVarLine(varName, stLine);
 	}
 
 	void IVarModule.SetVarRect(string varName, List<RectF> stRectF)
 	{
-		throw Unsupported(nameof(IVarModule.SetVarRect), "矩形变量的值存储尚未实现");
+		Vars.SetVarRect(varName, stRectF);
 	}
 
 	void IVarModule.SetVarFixture(string varName, List<Fixture> stFixture)
 	{
-		throw Unsupported(nameof(IVarModule.SetVarFixture), "位置修正变量的值存储尚未实现");
+		Vars.SetVarFixture(varName, stFixture);
 	}
 
 	void IVarModule.SetVarPolygon(string varName, List<Polygon> stPolygon)
 	{
-		throw Unsupported(nameof(IVarModule.SetVarPolygon), "多边形变量的值存储尚未实现");
+		Vars.SetVarPolygon(varName, stPolygon);
 	}
 
 	ByteArrayData IVarModule.GetVarByte(string varName)
 	{
-		throw Unsupported(nameof(IVarModule.GetVarByte), "字节量变量的值存储尚未实现");
+		return Vars.GetVarByteStringValue(varName);
 	}
 
 	ImageBaseData IVarModule.GetVarImage(string varName)
 	{
-		throw Unsupported(nameof(IVarModule.GetVarImage), "图像变量需要图像内存管理，尚未接入");
+		return Vars.GetVarImageData(varName);
 	}
 
 	List<SunEyeVision.PlatformSDKCS.PointF> IVarModule.GetVarPoint(string varName)
 	{
-		throw Unsupported(nameof(IVarModule.GetVarPoint), "点集变量的值存储尚未实现");
+		return Vars.GetVarPointArray(varName);
 	}
 
 	List<Line> IVarModule.GetVarLine(string varName)
 	{
-		throw Unsupported(nameof(IVarModule.GetVarLine), "直线变量的值存储尚未实现");
+		return Vars.GetVarLineArray(varName);
 	}
 
 	List<Ellipse> IVarModule.GetVarEllipse(string varName)
 	{
-		throw Unsupported(nameof(IVarModule.GetVarEllipse), "椭圆变量的值存储尚未实现");
+		return Vars.GetVarEllipseArray(varName);
 	}
 
 	List<RectBox> IVarModule.GetVarBox(string varName)
 	{
-		throw Unsupported(nameof(IVarModule.GetVarBox), "矩形框变量的值存储尚未实现");
+		return Vars.GetVarRectBoxArray(varName);
 	}
 
 	List<RectF> IVarModule.GetVarRect(string varName)
 	{
-		throw Unsupported(nameof(IVarModule.GetVarRect), "矩形变量的值存储尚未实现");
+		return Vars.GetVarRectFArray(varName);
 	}
 
 	List<Annulus> IVarModule.GetVarAnnulus(string varName)
 	{
-		throw Unsupported(nameof(IVarModule.GetVarAnnulus), "圆环变量的值存储尚未实现");
+		return Vars.GetVarAnnulusArray(varName);
 	}
 
 	List<Fixture> IVarModule.GetVarFixture(string varName)
 	{
-		throw Unsupported(nameof(IVarModule.GetVarFixture), "位置修正变量的值存储尚未实现");
+		return Vars.GetVarFixtureArray(varName);
 	}
 
 	List<Polygon> IVarModule.GetVarPolygon(string varName)
 	{
-		throw Unsupported(nameof(IVarModule.GetVarPolygon), "多边形变量的值存储尚未实现");
+		return Vars.GetVarPolygonArray(varName);
 	}
 }

@@ -141,3 +141,18 @@
 结论：渲染管线（第 1/2 层 UI）同构，渲染输入 = 显示对象 `GetValue(执行次数)` 的结果缓存内容 = **工具层（第 4 层）执行后发布的形状数据**。差异指向工具执行结果的数据内容/口径/时序（已登记候选：圆查找 4 条未确认项）。
 
 待办：实机对照（agent-desktop 驱动我方与原厂 VM 4.4 同图同序列），锁定具体工具的哪个端口形状差异后，反编译该原生模块 dll 的结果构造函数逐项对齐。
+
+### 八（续）：差异根因层定位（2026-12-06 深挖）
+
+数据模型层同构再证：XmlParser `Object.cs` 与原厂 163 行差异全为改名 + 1 条我方诊断日志；
+Feature 推送链（WeakEventManager→IO_ValueChanged→FeatureNotifyValueChanged→ValueStore）同构。
+
+**唯一结构分叉 = 结果成型链（用户盘点的第 2/3 层"建了名字没迁实质"落点）**：
+
+- 原厂：原生模块结果 → 服务端组装为 `IMVS_MODULE_*_VALUE_EX` 结构族（图像走 chunk/共享内存）→ SDK 送达客户端 Feature → ValueStore；
+- 我方：工具 HALCON 直接发布裸值（double[]/ImageData），`NormalizePortValues`（SevModule.cs:4117）只包装 string/byte 两种结构，image/chunk/int/float/list 未包装；
+- 证据：Object.cs `FillImageValue` 只认 `IMVS_MODULE_CHUNK_VALUE_EX_Data`，我方靠 `obj is ImageData` 兜底分支（带"图像值未命中"诊断日志，我方自留）；`SunEyeVision.ModuleFrame` 仅 4 个上报接缝类，无 RoiType/WriteROIXml/AnalyzeMultipleROIMsg 实质。
+
+影响面：期望原厂结果结构的组装分支（图像 chunk、PixelInfo、位置修正、多值列表）在裸值下判定失败 → 渲染缺项/降级；用户序列（关调试窗→切换节点→运行）重新订阅 + 执行计数错位时裸值路径更易取空。
+
+治本方向（对齐第 3 层）：取证 ModuleFrame.dll 结果打包函数族 → 在 PublishOutputValue/NormalizePortValues 按端口 TypeName 补全原厂结构族包装（或确立 ImageData 直写约定并同步消费点全部判定），一次成片，不逐点打补丁。

@@ -85,6 +85,8 @@ decompile_all(output_directory="<repo>\legacy\docs\07-工具逆向\native\<目�
 - `SM_SetDefaultParamList` 命令号 `0x419`：SDK 侧 `06014_1806b7a30.c:32-40` 构造 `"%d-%u"` 消息；服务端 `PlatformManager/02119_180602df0.c:7901 case 0x419` 三重守卫后委派。
 - `CClientManager::PF_CreateHandle` @ `0x1806165e0`（`04899_1806165e0.c`）：回环 `127.0.0.1`、默认端口 `0x15B4`(5556)、`nHandleType=2` 从平台管理器 `+0xc96c` 取端口。
 - 语料库：SMQComm 全量 919 已入库；scommunication 448/524（缺 76 待 REA 分页补）；ModuleProxy 8154 与 Ghidra→C# 机械转写语料在 `.testdata/rea/`（转写语料仅作检索，不作迁移落点）。
+- **模式 2 两进程往返实测（2026-12-06）**：16 条命令 15 条 OK（`tests/SunEyeVision.PlatformRoundtripHarness`），剩余 1003 执行返回 `0xE0000001`：远端 1020/1019 只建 `SevEngineWorld`，服务端执行引擎 `SevExecutionEngine.ExecuteProcedure:51-64` 只查 `SevSolution.AllModules`，两图不同步。
+- **下一批（服务端对象图构建）设计**：`HandleServerCommand` 的 1020/1019/1005/1011 分支在引擎侧创建后，同步建服务端 `SevSolution` 侧对象（流程 SevProcedure / 模块 SevModule / 连线 / 订阅），**两图同 id**（两侧 id 池都是 0..9999 取最小空位，见 `SevSolution.NextModuleId:160-166` 与 `SevEngineWorld.NextModuleId:174-188`）。只改远端命令分支，不动 mode-0 本地路径（用户正在实测 mode-0，避免回归）。完成后重跑测试台验证 1003→OK、两图一致。
 
 ## 大文件反编译硬约束（T2 起）
 

@@ -323,6 +323,7 @@ public class ModuleDisplayDecorator : DecoratorBase, IDecorate, IDisposable
 		}
 		set
 		{
+			LogHelper.Info($"[缩略图诊断] set_SelectedImage 进入 当前={selectedImage?.DisplayName ?? "null"} 新值={value?.DisplayName ?? "null"}");
 			if (selectedImage == value)
 			{
 				return;
@@ -1168,6 +1169,7 @@ public class ModuleDisplayDecorator : DecoratorBase, IDecorate, IDisposable
 		LogHelper.Info("模块" + sevModule.Name + "装饰器数据初始化开始");
 		renderDataCenter.Init();
 		ModuleParams = SevSolution.Instance[(sevModule as ISevFullPath).FullPath + ".[Display]"] as ParamRoot;
+		LogHelper.Info($"[缩略图诊断] Init 模块={sevModule.Name} FullPath={(sevModule as ISevFullPath)?.FullPath} 显示根={(ModuleParams != null)}");
 		WeakEventManager<ObservableCollection<SevModule>, NotifyCollectionChangedEventArgs>.RemoveHandler(sevModule.PreModules as ObservableCollection<SevModule>, "CollectionChanged", OnPreModulesChanged);
 		WeakEventManager<ObservableCollection<SevModule>, NotifyCollectionChangedEventArgs>.AddHandler(sevModule.PreModules as ObservableCollection<SevModule>, "CollectionChanged", OnPreModulesChanged);
 		if ((sevModule is ISevModuleSet || sevModule.IsDynamicModu) && ModuleParams != null)
@@ -1424,6 +1426,7 @@ public class ModuleDisplayDecorator : DecoratorBase, IDecorate, IDisposable
 			};
 			ImageViewList.Add(item);
 		});
+		LogHelper.Info($"[缩略图诊断] RefreshImageList 模块={SevModule?.Name} 候选图数={ImageViewList.Count}");
 		if (ImageViewList.Count > 0)
 		{
 			try
@@ -1431,8 +1434,11 @@ public class ModuleDisplayDecorator : DecoratorBase, IDecorate, IDisposable
 				isNeedRecordCheckImages = false;
 				RecoveryCheckedImages();
 			}
-			catch
+			catch (Exception ex)
 			{
+				// 原件此处是空 catch：恢复勾选图失败会让首次选中图静默丢失，缩略图列表随之不显示，
+				// 排查时看不出原因。改为记录异常（行为不变，只补可观测性）。
+				LogHelper.Error($"[缩略图诊断] RecoveryCheckedImages 异常：{ex.GetType().Name} {ex.Message}");
 			}
 			finally
 			{

@@ -35,12 +35,13 @@
 未闭口（按影响排序，下一批）：
 
 1. 轮廓匹配模型数据未物化：原厂方案把模型放在界面条目 `SolModelFile_{i}_BasicData/CurImageData/PointsData`（`3333.sev` 实测：`_0+0+ContourMatch` 1.68MB，键 `GUID/IsReady/Position/SolModelFile_0_*`），模块执行读二进制参数 `CandidateData{i}`（原厂 `IMVSContourMatchModuCs.decompiled.cs:109`）。当前装载只把界面参数写进引擎表，没有把模型转成 `CandidateData{i}`，执行报「模板「新建模板1」没有模型数据」；**单进程同样复现**，不是两进程特有。已确认 `3333.sev` 的 `MoudleFrame` 里轮廓匹配块（名 `0-ContourMatch.mdata`，UTF-16 名在 46760、参数槽起点 47024）只有 88 个参数槽且到文件尾，没有自定义数据段；`ModuleAttachments` 里也没有 `.mdata` 附件，即该文件本身不含模型字节。**2026-12-07 补充取证**：`SolModelFile_0_PointsData` 解码后 32544 字节 = 2034 × 16 字节记录（每记录 float x、float y 各 4 字节 + 8 字节保留，x/y 落在 1280×960 内），`PointsNums` 文本为 `2034`，`BasicData` 是 `HPPyramidFeaturepatMatchDialogData` XML（`_pyramidScaleLevel=5`、`_edgeThreshold=15`、`_PyramidScaleMode=1`、`_RoughPyramidScale=3`、`_FinePyramidScale=3`、`_HighThreshold=20`、`_minChainLen=4` 等，即 HALCON `create_shape_model` 参数面）；原厂 `MVDContourPatMatch.Net` 的模型 XML 声明 `UserInterfaceData/SDKDataNameFormat=SolModelFile_%u_%s`（`MVDContourPatMatch.Net.decompiled.cs:3020` 附近），说明原生模块执行时按该命名直接消费这三项界面数据，`CandidateData` 只用于 GetModel/ImportModel。结论：这不是平台装载缺口，而是 **ContourMatch 工具执行期缺少「由 PointsData + BasicData 重建 HALCON 形状模型」这条原厂路径**，属工具线；平台侧 `UserData` 已能透读到这三项（服务端从引擎界面参数表取），工具侧补算法即可，不在本线改。
-2. `SetExecuteDelayTime`：原件走 `SM_SetVarReportState`(0xc43=3139) 的子协议 `ParseSetExecuteDelayTimeProtocol`，且本方无任何消费者读取该值 → 暂不实现，实现时需先解子协议。
+2. `SetExecuteDelayTime`：原件走 `SM_SetVarReportState`(0xc43=3139) 的子协议 `ParseSetExecuteDelayTimeProtocol`，且本方无任何消费者读取该值 → 暂不实现，实现时需先解子协议。实机日志里它是剩余本地回退之一（`[本地回退] SetExecuteDelayTime`），只有 setter、没有 reader，写进服务端也不会产生行为差异。
+3. `GetAllModuleList`：判为**本地合法**（客户端投影对象图完整，执行结果按 id 回灌一直对得上）。原厂应答是 2064 项定长结构，远端化每次约 1.2MB、加载后单会话触发 15 次，远端化反而更慢；若后续出现「客户端投影缺模块」再改为远端。
 4. `GetAutoLoadSolution`：本产品口径固定"不自动加载"，是有意的占位实现，不接远端。
 5. 往返台无法覆盖「重开」：测试台没有产品宿主的 `ModulePathList`，`EnsureGlobalVariableModule` 在 `CreateModuleToolRe` 抛 `TypeLoadException`，属测试环境限制；屏蔽族/状态族暂未进往返台，绑定族与订阅查询已进（已补空槽位夹具）。
 6. 命令行带方案路径启动时曾出现 `E000000D` 提示框：已定位为方案根对象 `IsReady` 写入被拒（见上表「加载期 E000000D」），本轮修复后两端日志 0 次命中。首层连线/订阅已改回原厂 1064/1065（见上表）；`1063 SM_GetFirstLayerModuleTree` 仍由客户端本机对象图回答（报文 `"%d-%u-%u"` 已取证 `05934_18069a980:83-85`，应答体是 0x134644 字节的节点树结构，本轮不改为远端）。
 
-回归入口：`tests/SunEyeVision.PlatformRoundtripHarness`（`--role server --port 5556` + `--role client`），当前 28 项 failures=0。
+回归入口：`tests/SunEyeVision.PlatformRoundtripHarness`（`--role server --port 5556` + `--role client`），当前 42 项断言、failures=0。
 
 ## 一、分工总表
 

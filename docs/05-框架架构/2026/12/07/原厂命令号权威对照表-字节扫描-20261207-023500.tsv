@@ -11,7 +11,7 @@
 1011	SM_SubscribeResultEx	订阅	已实现
 1012	SM_UnSubscribeResultEx	撤销订阅	已实现
 1014	SM_GetSaveProgress / SM_GetLoadProgress	保存/加载进度	待实现
-1015	SM_GetAllModuleList	全模块列表	待实现
+1015	SM_GetAllModuleList	全模块列表	本地合法(客户端投影；应答为2064项定长结构，远端化每次约1.2MB)
 1016	SM_GetParamValue / SM_SetParamValue / SM_SetParamList	参数读写	已实现
 1019	SM_AddOneModuleWithProcId	流程内建模块	已实现
 1020	SM_AddOneModule	建模块	已实现

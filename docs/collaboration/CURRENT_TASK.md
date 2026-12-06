@@ -1,0 +1,46 @@
+# 当前任务与三线分工（2026-12-06）
+
+> 统一基线：`7c379e8a4`（main / refactor/layer-restructure / feature/parallel-dev 与远端全部一致）
+> 原则：**原厂是唯一基准**；平台能力已收口，工具线只消费平台，不自造接缝。
+
+## 一、分工总表
+
+| 线 | 分支 / 工作区 | 负责范围 | 不碰的文件 |
+|---|---|---|---|
+| 菜单/工具栏线（本对话） | `main` + `D:/MyWork/SunEyeVision_V2-dev-refactor`（集成时用） | 菜单栏、工具栏、标题栏、设置窗口弹页、三个未迁子系统、共享层、集成验收 | `tools/**`、`modules/**` 里的工具实现（除菜单接线所需的最小改动） |
+| 工具线 A | `refactor/layer-restructure`（`D:/MyWork/SunEyeVision_V2-dev-refactor`） | 定位/测量/标定/计算/识别类工具 | 菜单/工具栏文件、共享层 Core/公共控件 |
+| 工具线 B | `feature/parallel-dev`（`D:/MyWork/SunEyeVision_V2-dev-parallel`） | 图像处理/检测/逻辑/颜色/生成/拆分/全局类工具 | 同上 |
+
+共享层（`framework/**`、`controls/SunEyeVision.Controls.Wpf/**` 公共控件、`host/SunEyeVision/SunEyeVision.csproj`、`SunEyeVision.slnx`、`Directory.Build.*`）**只有菜单/工具栏线改**；工具线需要新能力时提清单，由本线批量实现并回归，避免三线同时改 Core 产生冲突。
+
+## 二、工具线分派（按原厂分类，共 161 包，已迁 8 包，剩 153）
+
+| 线 | 原厂分类 | 剩余包数 |
+|---|---|---|
+| A | Location 26 + Measurement 11 + Calibration 10 + Calculation 11 + Recognition 4 + Collection 4 + Communication 5 + DeepLearning 2 | 73 |
+| B | ImageProcessing 20 + DefectDetection 13 + Logic 19 + ColorProcessing 6 + ImageGeneration 4 + SplitCombination 6 + Global 12 | 80 |
+
+单工具交付口径（平台已提供，工具只需声明 + 实现）：
+
+1. `modules/<分类>/<工具>/`：`ToolItemInfo.xml`、`<工具>.xml`、`<工具>Algorithm.xml`、`<工具>AlgorithmTab.xml`、`<工具>Display.xml`、图标；
+2. `tools/SunEyeVision.Tool.<工具>/`：模块类（`ExecuteModule` 读输入端口 → 算 → `PublishOutputValue`）、参数页（`Parameter` 模板驱动）；
+3. 参数读写走 `ParamValues`（= 引擎参数表），结果发布走 `PublishOutputValue`，连接/订阅/执行/保存都走平台入口，不自造状态；
+4. 算法用 HALCON，不复制原厂 DLL。
+
+工具线不再重复造：模块创建、参数存取、结果缓存、方案持久化、IO/订阅、图像槽位。这些已在平台层，`5_check_consumers.py` 会挡住绕过（锚 A 失败即退出码 1）。
+
+## 三、菜单/工具栏线的工作顺序
+
+1. **菜单自身能力补齐**（不依赖子系统）：最近方案子菜单 `GetRecentlySolutions` 未注册、工具栏图标/启用条件逐项与原厂 `menuitems.xml`（422 行）核对；本项先做。
+2. **查找表工具 `ModuleParamTool.exe`（52 KB）**：菜单 `OpenModuleParamTool` 目前是占位，按原厂窗口 1:1 迁，接线后去掉占位提示。
+3. **标定引导 `VM.CalibGuide.dll`（240 KB）**：菜单 `CreateCalibGuide`；已有 `controls/.../SevControls.WPF.CalibGuide`（`CalibHelper`/`CalibrationGuideData`/`IGuidePage`）作基础，补类型选择与向导页。
+4. **前端设计器 `FrontendUI.Design.dll`（2.98 MB）**：菜单 `EditFrontendUI`，量级最大，放最后。
+
+三个入口在迁完前保留显式占位提示，不得静默成功。
+
+## 四、合并与验收节奏
+
+- 工具线：每批（同分类 3–5 个工具）自测通过、`host Release 0 错误` 后合并到 `main`；合并前先 `git merge main` 追平基线。
+- 菜单/工具栏线：负责 `4_check_coverage.py`、`5_check_consumers.py`、`6_map_state.py` 三个守卫通过，以及合并后的集成构建。
+- 三方合并冲突口径：**取更接近原厂的实现**；两边都是原厂等价实现时保留功能并集，共享层以本线为准。
+- 台账：`docs/05-框架架构/2026/12/06/服务端与SDK导出能力台账-554项-20261206-095038.html`（批次进展）、`消费侧自造接缝清理台账-20261206-100138.html`（接缝）、`docs/07-工具逆向/native/consumer-matrix.tsv`（消费方矩阵）。

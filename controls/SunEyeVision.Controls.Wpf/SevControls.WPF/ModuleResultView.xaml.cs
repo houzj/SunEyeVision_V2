@@ -740,7 +740,9 @@ public partial class ModuleResultView : System.Windows.Controls.UserControl, INo
 						if (!hasRendered && m_CurrentInfo.SelectedImage?.DisplayObject is SunEyeVision.XmlParser.Object obj)
 						{
 							image = obj.GetValue(uint.MaxValue) as ImageData;
-							if (image != m_CurrentInfo.ImageDataSource)
+							// 取不到本轮图像时不能把 ImageDataSource 置空（会立刻白屏），
+							// 保留上一张，等本轮结果到达后由 P_ValueChanged 的补渲染换图。
+							if (image != null && image != m_CurrentInfo.ImageDataSource)
 							{
 								isRendering = true;
 								Dispatcher.Invoke(() =>
@@ -763,7 +765,6 @@ public partial class ModuleResultView : System.Windows.Controls.UserControl, INo
 										hasRendered = true;
 									}
 								}, DispatcherPriority.Background);
-								LogHelper.Info("Current image is null.ExecuteCount = " + executeCount);
 							}
 						}
 						if (!hasRendered && m_CurrentInfo.IsDoubleImageMode && m_CurrentInfo.RenderDataCenter.TryGetImage("SelectedInputImage", out var imageIn) && imageIn != m_CurrentInfo.ImageDataSourceIn)
@@ -775,6 +776,7 @@ public partial class ModuleResultView : System.Windows.Controls.UserControl, INo
 						}
 						if (!hasRendered)
 						{
+							LogHelper.Debug($"本轮无图可渲染，等待结果到齐补渲染：执行号={executeCount}");
 							// 本轮没有可渲染数据：记下执行号，等结果推送到达后由 P_ValueChanged 补一次渲染。
 							pendingRenderExecuteCount = executeCount;
 							m_CurrentInfo.RenderDataCenter.ClearDisplayStore();

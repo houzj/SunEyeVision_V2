@@ -1,0 +1,582 @@
+using System;
+using System.Globalization;
+using System.Runtime.InteropServices;
+using System.Windows.Media;
+using SunEyeVision.Core;
+using SunEyeVision.Data;
+using SunEyeVision.PlatformSDKCS;
+
+namespace SunEyeVision.Tool.ImageNormalize;
+
+/// <summary>
+/// 图像归一化模块（原厂 ImageProcessing/IMVSImageNormlizeModu）。
+///
+/// 端口与参数声明沿用原厂包（IMVSImageNormlizeModu.xml / ...Algorithm.xml / ...AlgorithmTab.xml / ...Display.xml）。
+/// 执行链：输入图像 → 直方图均衡化 / 直方图归一化 / 均值标准差归一化 → 输出图像 + 输出掩膜 + 检测区域。
+/// 参数键与原生模块一致：NormlizeType / MeanVal / StdVal / LeftClipPercent / RightClipPercent /
+/// DstLeftPos / DstRightPos（IMVSImageNormlizeModuAlgorithm.xml）。
+/// 未迁移输入（输入掩膜、屏蔽多边形、位置修正）连接即报错，不静默忽略。
+/// ModuStatus / ModuRunTime 由执行引擎统一上报（SevExecutionEngine.ReportModuleState），模块不重复发布。
+/// </summary>
+public class ImageNormalizeModule : SevModule
+{
+	private const uint Mono8PixelFormat = 17301505u;
+
+	private const byte RoiTypeFull = 1;
+
+	private const byte RoiTypeBox = 2;
+
+	private const byte RoiTypeAnnulus = 3;
+
+	private const byte RoiTypePolygon = 4;
+
+	// 原厂模块契约：构造只接收 proInfo 单参（CreateModuleToolRe 用 new object[1]{proInfo} 反射创建）。
+	public ImageNormalizeModule(object param)
+		: base(param, "IMVSImageNormlizeModu")
+	{
+	}
+
+	public override void ExecuteModule()
+	{
+		EnsureUnsupportedInputsAbsent();
+
+		ImageData image = Inputs["InImage"]?.GetValue(ExecuteCount, 0) as ImageData;
+		if (image?.ImageBuffer == null)
+		{
+			throw new InvalidOperationException("图像归一化未取到输入图像（InputImage.InImage）");
+		}
+
+		NormalizeOptions options = new NormalizeOptions
+		{
+			NormlizeType = ReadInt("NormlizeType"),
+			MeanVal = ReadDouble("MeanVal"),
+			StdVal = ReadDouble("StdVal"),
+			LeftClipPercent = ReadDouble("LeftClipPercent"),
+			RightClipPercent = ReadDouble("RightClipPercent"),
+			DstLeftPos = ReadDouble("DstLeftPos"),
+			DstRightPos = ReadDouble("DstRightPos")
+		};
+
+		RoiInfo roi = ReadRoi(image);
+
+		ImageData output = ImageNormalizeAlgorithm.Run(image, options);
+		ImageData mask = RoiMask.Build(image.Width, image.Height, roi);
+
+		PublishImage("OutputImage", "OutImage", output);
+		PublishImage("OutputMask", "OutMask", mask);
+		PublishDetectRoi(roi);
+	}
+
+	private void EnsureUnsupportedInputsAbsent()
+	{
+		if (IsConnected("InMask"))
+		{
+			throw new NotSupportedException("图像归一化输入掩膜（InputMask）尚未迁移");
+		}
+		string blind = Inputs["InputBlindPolygonString"]?.GetValue(ExecuteCount, 0) as string;
+		if (!string.IsNullOrWhiteSpace(blind))
+		{
+			throw new NotSupportedException("图像归一化屏蔽多边形尚未迁移（InputBlindPolygonString）");
+		}
+		if (IsConnected("FixtureInitPointX") || IsConnected("FixtureRunPointX"))
+		{
+			throw new NotSupportedException("图像归一化位置修正（夹具）尚未迁移（Fixture* 输入）");
+		}
+	}
+
+	private RoiInfo ReadRoi(ImageData image)
+	{
+		if (IsConnected("roicenterx") || IsConnected("roiwidth") || IsConnected("roiheight"))
+		{
+			return RoiInfo.FromBox(new RoiBox
+			{
+				bRoiType = RoiTypeBox,
+				fCenterX = (float)(ReadInputDouble("roicenterx") / image.Width),
+				fCenterY = (float)(ReadInputDouble("roicentery") / image.Height),
+				fWidth = (float)(ReadInputDouble("roiwidth") / image.Width),
+				fHeight = (float)(ReadInputDouble("roiheight") / image.Height),
+				fAngle = (float)ReadInputDouble("roiangle")
+			});
+		}
+		if (IsConnected("roiAnnulusCenterX") || IsConnected("roiAnnulusOuterRadius"))
+		{
+			return RoiInfo.FromAnnulusPort(
+				ReadInputDouble("roiAnnulusCenterX"),
+				ReadInputDouble("roiAnnulusCenterY"),
+				ReadInputDouble("roiAnnulusInnerRadius"),
+				ReadInputDouble("roiAnnulusOuterRadius"),
+				ReadInputDouble("roiAnnulusStartAngle"),
+				ReadInputDouble("roiAnnulusAngleExtend"),
+				image.Width,
+				image.Height);
+		}
+		if (TryGetBinaryParam("RoiType", out byte[] data) && data != null && data.Length >= 2)
+		{
+			if (data[0] == RoiTypeFull)
+			{
+				return RoiInfo.FullFrame();
+			}
+			if (data[0] == RoiTypeBox && data.Length >= Marshal.SizeOf(typeof(RoiBox)))
+			{
+				return RoiInfo.FromBox(ToStructure<RoiBox>(data));
+			}
+			if (data[0] == RoiTypeAnnulus && data.Length >= Marshal.SizeOf(typeof(RoiAnnulus)))
+			{
+				return RoiInfo.FromAnnulus(ToStructure<RoiAnnulus>(data));
+			}
+			if (data[0] == RoiTypePolygon)
+			{
+				return RoiInfo.FromPolygon(data);
+			}
+			throw new NotSupportedException($"图像归一化 ROI 类型 {data[0]} 尚未迁移（支持 全图/矩形/扇环/多边形）");
+		}
+		return RoiInfo.FullFrame();
+	}
+
+	private void PublishImage(string portName, string childName, ImageData image)
+	{
+		SevIO port = Outputs[portName];
+		if (port == null)
+		{
+			throw new InvalidOperationException($"图像归一化缺少输出端口 {portName}");
+		}
+		PublishOutputValue(port.Children[childName], new object[] { image });
+		PublishOutputValue(port.Children[childName + "Width"], new object[] { image.Width });
+		PublishOutputValue(port.Children[childName + "Height"], new object[] { image.Height });
+		PublishOutputValue(port.Children[childName + "PixelFormat"], new object[] { Mono8PixelFormat });
+	}
+
+	private void PublishDetectRoi(RoiInfo roi)
+	{
+		SevIO port = Outputs["ROI"];
+		if (port == null)
+		{
+			throw new InvalidOperationException("图像归一化缺少输出端口 ROI");
+		}
+		PublishOutputValue(port.Children["DetectCenterX"], new object[] { (float)roi.BoxCenterX });
+		PublishOutputValue(port.Children["DetectCenterY"], new object[] { (float)roi.BoxCenterY });
+		PublishOutputValue(port.Children["DetectWidth"], new object[] { (float)roi.BoxWidth });
+		PublishOutputValue(port.Children["DetectHeight"], new object[] { (float)roi.BoxHeight });
+		PublishOutputValue(port.Children["DetectAngle"], new object[] { (float)roi.BoxAngle });
+
+		SevIO annulus = Outputs["DetectAnnulus"];
+		if (annulus == null || !roi.HasAnnulus)
+		{
+			return;
+		}
+		PublishOutputValue(annulus.Children["DetectAnnulusCenterX"], new object[] { (float)roi.AnnulusCenterX });
+		PublishOutputValue(annulus.Children["DetectAnnulusCenterY"], new object[] { (float)roi.AnnulusCenterY });
+		PublishOutputValue(annulus.Children["DetectAnnulusInnerRadius"], new object[] { (float)roi.AnnulusInnerRadius });
+		PublishOutputValue(annulus.Children["DetectAnnulusOuterRadius"], new object[] { (float)roi.AnnulusOuterRadius });
+		PublishOutputValue(annulus.Children["DetectAnnulusStartAngle"], new object[] { (float)roi.AnnulusStartAngle });
+		PublishOutputValue(annulus.Children["DetectAnnulusAngleExtend"], new object[] { (float)roi.AnnulusAngleExtend });
+	}
+
+	private bool IsConnected(string portName)
+	{
+		return Inputs[portName]?.RelateIO != null;
+	}
+
+	private double ReadInputDouble(string portName)
+	{
+		object value = Inputs[portName]?.GetValue(ExecuteCount, 0);
+		if (value == null)
+		{
+			throw new InvalidOperationException($"图像归一化 ROI 输入 {portName} 已连接但本次执行无值");
+		}
+		return Convert.ToDouble(value, CultureInfo.InvariantCulture);
+	}
+
+	private static T ToStructure<T>(byte[] data) where T : struct
+	{
+		GCHandle handle = GCHandle.Alloc(data, GCHandleType.Pinned);
+		try
+		{
+			return Marshal.PtrToStructure<T>(handle.AddrOfPinnedObject());
+		}
+		finally
+		{
+			handle.Free();
+		}
+	}
+
+	private double ReadDouble(string key)
+	{
+		string text = Params[key];
+		if (string.IsNullOrWhiteSpace(text))
+		{
+			throw new InvalidOperationException($"图像归一化缺少参数 {key}（检查 IMVSImageNormlizeModuAlgorithm.xml 声明）");
+		}
+		return double.Parse(text, CultureInfo.InvariantCulture);
+	}
+
+	private int ReadInt(string key)
+	{
+		return (int)Math.Round(ReadDouble(key));
+	}
+}
+
+/// <summary>
+/// 归一化 ROI 快照（归一化坐标为原厂二进制口径：中心按图宽/高、半径按图宽）。
+/// 检测区域端口按像素口径输出：矩形取 ROI 外接矩形，扇环另发 DetectAnnulus。
+/// </summary>
+internal sealed class RoiInfo
+{
+	public byte Type;
+
+	public double CenterXNorm;
+
+	public double CenterYNorm;
+
+	public double WidthNorm;
+
+	public double HeightNorm;
+
+	public double AngleDeg;
+
+	public double InnerRadiusNorm;
+
+	public double OuterRadiusNorm;
+
+	public double StartAngleDeg;
+
+	public double AngleExtendDeg;
+
+	public double[] PolygonXNorm;
+
+	public double[] PolygonYNorm;
+
+	// 像素口径顶点（Resolve 填充，归一化数据保持不变，避免重复换算）。
+	public double[] PolygonX;
+
+	public double[] PolygonY;
+
+	public bool HasAnnulus => Type == 3;
+
+	// 由像素尺寸在发布阶段填充。
+	public double BoxCenterX;
+
+	public double BoxCenterY;
+
+	public double BoxWidth;
+
+	public double BoxHeight;
+
+	public double BoxAngle;
+
+	public double AnnulusCenterX;
+
+	public double AnnulusCenterY;
+
+	public double AnnulusInnerRadius;
+
+	public double AnnulusOuterRadius;
+
+	public double AnnulusStartAngle;
+
+	public double AnnulusAngleExtend;
+
+	public static RoiInfo FullFrame()
+	{
+		return new RoiInfo
+		{
+			Type = 1,
+			CenterXNorm = 0.5,
+			CenterYNorm = 0.5,
+			WidthNorm = 1,
+			HeightNorm = 1
+		};
+	}
+
+	public static RoiInfo FromBox(RoiBox box)
+	{
+		return new RoiInfo
+		{
+			Type = 2,
+			CenterXNorm = box.fCenterX,
+			CenterYNorm = box.fCenterY,
+			WidthNorm = box.fWidth,
+			HeightNorm = box.fHeight,
+			AngleDeg = box.fAngle
+		};
+	}
+
+	public static RoiInfo FromAnnulus(RoiAnnulus annulus)
+	{
+		// 原厂扇环两种版本（ROISectorRing.GetIROI）：bVersion==1 为 OverSector，fEndAngle 存“角度范围”；
+		// 其余为 SectorRing，fEndAngle 存终点角度。起点与终点相等时表示整圆（GetIROI 的 StartAngle == EndAngle 分支）。
+		double start = annulus.fStartAngle;
+		double extend = annulus.bVersion == 1
+			? Math.Abs(annulus.fEndAngle)
+			: annulus.fEndAngle - annulus.fStartAngle;
+		if (Math.Abs(extend) < 1e-4)
+		{
+			extend = 360.0;
+		}
+		return new RoiInfo
+		{
+			Type = 3,
+			CenterXNorm = annulus.stCenterPoint.fX,
+			CenterYNorm = annulus.stCenterPoint.fY,
+			InnerRadiusNorm = annulus.fInnerRadius,
+			OuterRadiusNorm = annulus.fOuterRadius,
+			StartAngleDeg = start,
+			AngleExtendDeg = extend
+		};
+	}
+
+	/// <summary>扇环 ROI 由端口连接输入时（端口直接给起点角度与角度范围，给的是像素半径）。</summary>
+	public static RoiInfo FromAnnulusPort(double centerX, double centerY, double innerRadius, double outerRadius, double startAngle, double angleExtend, int imageWidth, int imageHeight)
+	{
+		return new RoiInfo
+		{
+			Type = 3,
+			CenterXNorm = centerX / imageWidth,
+			CenterYNorm = centerY / imageHeight,
+			InnerRadiusNorm = innerRadius / imageWidth,
+			OuterRadiusNorm = outerRadius / imageWidth,
+			StartAngleDeg = startAngle,
+			AngleExtendDeg = angleExtend
+		};
+	}
+
+	/// <summary>RoiPolygon 二进制：bRoiType / bVersion / uint nVertexNum / n × (float x, float y)。</summary>
+	public static RoiInfo FromPolygon(byte[] data)
+	{
+		if (data.Length < 6)
+		{
+			throw new InvalidOperationException($"图像归一化多边形 ROI 数据长度 {data.Length} 不足以容纳顶点数");
+		}
+		uint count = BitConverter.ToUInt32(data, 2);
+		if (count == 0 || data.Length < 6 + count * 8)
+		{
+			throw new InvalidOperationException($"图像归一化多边形 ROI 顶点数 {count} 与数据长度 {data.Length} 不符");
+		}
+		double[] xs = new double[count];
+		double[] ys = new double[count];
+		for (int i = 0; i < count; i++)
+		{
+			xs[i] = BitConverter.ToSingle(data, 6 + i * 8);
+			ys[i] = BitConverter.ToSingle(data, 6 + i * 8 + 4);
+		}
+		return new RoiInfo
+		{
+			Type = 4,
+			PolygonXNorm = xs,
+			PolygonYNorm = ys
+		};
+	}
+
+	/// <summary>把归一化 ROI 换算为像素数据与检测区域端口值（掩膜计算与端口发布共用同一几何）。</summary>
+	public void Resolve(int imageWidth, int imageHeight)
+	{
+		switch (Type)
+		{
+			case 2:
+				BoxCenterX = CenterXNorm * imageWidth;
+				BoxCenterY = CenterYNorm * imageHeight;
+				BoxWidth = WidthNorm * imageWidth;
+				BoxHeight = HeightNorm * imageHeight;
+				BoxAngle = AngleDeg;
+				break;
+			case 3:
+				AnnulusCenterX = CenterXNorm * imageWidth;
+				AnnulusCenterY = CenterYNorm * imageHeight;
+				AnnulusInnerRadius = InnerRadiusNorm * imageWidth;
+				AnnulusOuterRadius = OuterRadiusNorm * imageWidth;
+				AnnulusStartAngle = StartAngleDeg;
+				AnnulusAngleExtend = AngleExtendDeg;
+				BoxCenterX = AnnulusCenterX;
+				BoxCenterY = AnnulusCenterY;
+				BoxWidth = 2 * AnnulusOuterRadius;
+				BoxHeight = 2 * AnnulusOuterRadius;
+				BoxAngle = 0;
+				break;
+			case 4:
+				ResolvePolygon(imageWidth, imageHeight);
+				break;
+			default:
+				BoxCenterX = imageWidth / 2.0;
+				BoxCenterY = imageHeight / 2.0;
+				BoxWidth = imageWidth;
+				BoxHeight = imageHeight;
+				break;
+		}
+	}
+
+	private void ResolvePolygon(int imageWidth, int imageHeight)
+	{
+		double minX = double.MaxValue;
+		double minY = double.MaxValue;
+		double maxX = double.MinValue;
+		double maxY = double.MinValue;
+		PolygonX = new double[PolygonXNorm.Length];
+		PolygonY = new double[PolygonYNorm.Length];
+		for (int i = 0; i < PolygonXNorm.Length; i++)
+		{
+			double x = PolygonXNorm[i] * imageWidth;
+			double y = PolygonYNorm[i] * imageHeight;
+			PolygonX[i] = x;
+			PolygonY[i] = y;
+			minX = Math.Min(minX, x);
+			maxX = Math.Max(maxX, x);
+			minY = Math.Min(minY, y);
+			maxY = Math.Max(maxY, y);
+		}
+		BoxCenterX = (minX + maxX) / 2.0;
+		BoxCenterY = (minY + maxY) / 2.0;
+		BoxWidth = maxX - minX;
+		BoxHeight = maxY - minY;
+		BoxAngle = 0;
+	}
+}
+
+/// <summary>ROI 掩膜：区域内 255、区域外 0（原厂“根据检测区域计算出的二值掩膜”）。</summary>
+internal static class RoiMask
+{
+	public static ImageData Build(int width, int height, RoiInfo roi)
+	{
+		roi.Resolve(width, height);
+		byte[] buffer = new byte[width * height];
+		Fill(buffer, width, height, roi);
+		return new ImageData
+		{
+			Width = width,
+			Height = height,
+			ImageBuffer = buffer,
+			Size = buffer.Length,
+			PixelFormat = PixelFormats.Gray8,
+			DetailedPixelFormat = 17301505u
+		};
+	}
+
+	public static void Fill(byte[] buffer, int width, int height, RoiInfo roi)
+	{
+		switch (roi.Type)
+		{
+			case 2:
+				FillBox(buffer, width, height, roi.BoxCenterX, roi.BoxCenterY, roi.BoxWidth, roi.BoxHeight, roi.BoxAngle);
+				break;
+			case 3:
+				FillAnnulus(buffer, width, height, roi);
+				break;
+			case 4:
+				FillPolygon(buffer, width, height, roi);
+				break;
+			default:
+				for (int i = 0; i < buffer.Length; i++)
+				{
+					buffer[i] = 255;
+				}
+				break;
+		}
+	}
+
+	private static void FillBox(byte[] buffer, int width, int height, double centerX, double centerY, double boxWidth, double boxHeight, double angleDeg)
+	{
+		double radians = angleDeg * Math.PI / 180.0;
+		double cos = Math.Cos(radians);
+		double sin = Math.Sin(radians);
+		double halfW = boxWidth / 2.0;
+		double halfH = boxHeight / 2.0;
+		for (int y = 0; y < height; y++)
+		{
+			double dy = y + 0.5 - centerY;
+			int row = y * width;
+			for (int x = 0; x < width; x++)
+			{
+				double dx = x + 0.5 - centerX;
+				double u = cos * dx + sin * dy;
+				double v = -sin * dx + cos * dy;
+				if (Math.Abs(u) <= halfW && Math.Abs(v) <= halfH)
+				{
+					buffer[row + x] = 255;
+				}
+			}
+		}
+	}
+
+	private static void FillAnnulus(byte[] buffer, int width, int height, RoiInfo roi)
+	{
+		double inner = roi.AnnulusInnerRadius;
+		double outer = roi.AnnulusOuterRadius;
+		double start = roi.AnnulusStartAngle;
+		double extend = roi.AnnulusAngleExtend;
+		bool fullRing = Math.Abs(extend) >= 359.999;
+		for (int y = 0; y < height; y++)
+		{
+			double dy = y + 0.5 - roi.AnnulusCenterY;
+			int row = y * width;
+			for (int x = 0; x < width; x++)
+			{
+				double dx = x + 0.5 - roi.AnnulusCenterX;
+				double radius = Math.Sqrt(dx * dx + dy * dy);
+				if (radius < inner || radius > outer)
+				{
+					continue;
+				}
+				if (!fullRing)
+				{
+					// 图像坐标 y 向下：数学角 theta 对应视觉逆时针；这里按数学角判定扇环范围。
+					double theta = Math.Atan2(-dy, dx) * 180.0 / Math.PI;
+					double delta = NormalizeDegrees(theta - start);
+					if (extend >= 0)
+					{
+						if (delta > extend)
+						{
+							continue;
+						}
+					}
+					else if (delta < 360.0 + extend)
+					{
+						continue;
+					}
+				}
+				buffer[row + x] = 255;
+			}
+		}
+	}
+
+	private static void FillPolygon(byte[] buffer, int width, int height, RoiInfo roi)
+	{
+		double[] xs = roi.PolygonX;
+		double[] ys = roi.PolygonY;
+		int count = xs.Length;
+		for (int y = 0; y < height; y++)
+		{
+			double py = y + 0.5;
+			int row = y * width;
+			for (int x = 0; x < width; x++)
+			{
+				if (ContainsPoint(xs, ys, count, x + 0.5, py))
+				{
+					buffer[row + x] = 255;
+				}
+			}
+		}
+	}
+
+	private static bool ContainsPoint(double[] xs, double[] ys, int count, double px, double py)
+	{
+		bool inside = false;
+		for (int i = 0, j = count - 1; i < count; j = i++)
+		{
+			bool intersects = ys[i] > py != ys[j] > py;
+			if (intersects)
+			{
+				double xCross = (xs[j] - xs[i]) * (py - ys[i]) / (ys[j] - ys[i]) + xs[i];
+				if (px < xCross)
+				{
+					inside = !inside;
+				}
+			}
+		}
+		return inside;
+	}
+
+	private static double NormalizeDegrees(double degrees)
+	{
+		double value = degrees % 360.0;
+		return value < 0 ? value + 360.0 : value;
+	}
+}

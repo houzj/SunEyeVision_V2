@@ -1,0 +1,161 @@
+using System;
+using System.Globalization;
+using System.Runtime.InteropServices;
+using SunEyeVision.Core;
+using SunEyeVision.Data;
+using SunEyeVision.PlatformSDKCS;
+
+namespace SunEyeVision.Tool.PolarUnwarp;
+
+/// <summary>
+/// 圆环展开模块（原厂 ImageProcessing/IMVSPolarUnwarpModu）。
+///
+/// 端口与参数声明沿用原厂包（IMVSPolarUnwarpModu.xml / ...Algorithm.xml / ...AlgorithmTab.xml / ...Display.xml）。
+/// 执行链：输入图像 + 扇环 ROI → 极坐标展开为矩形 → 输出图像 + 检测区域 + 检测圆弧。
+/// 参数键与原生模块一致：Interpolation / AngleDirType / RadiusDirType（IMVSPolarUnwarpModuAlgorithm.xml）。
+/// 未迁移输入（位置修正）连接即报错；未绘制扇环 ROI 或 ROI 类型不符时明确报错，不静默展开。
+/// ModuStatus / ModuRunTime 由执行引擎统一上报（SevExecutionEngine.ReportModuleState），模块不重复发布。
+/// </summary>
+public class PolarUnwarpModule : SevModule
+{
+	private const uint Mono8PixelFormat = 17301505u;
+
+	private const byte RoiTypeAnnulus = 3;
+
+	// 原厂模块契约：构造只接收 proInfo 单参（CreateModuleToolRe 用 new object[1]{proInfo} 反射创建）。
+	public PolarUnwarpModule(object param)
+		: base(param, "IMVSPolarUnwarpModu")
+	{
+	}
+
+	public override void ExecuteModule()
+	{
+		if (IsConnected("FixtureInitPointX") || IsConnected("FixtureRunPointX"))
+		{
+			throw new NotSupportedException("圆环展开位置修正（夹具）尚未迁移（Fixture* 输入）");
+		}
+
+		ImageData image = Inputs["InImage"]?.GetValue(ExecuteCount, 0) as ImageData;
+		if (image?.ImageBuffer == null)
+		{
+			throw new InvalidOperationException("圆环展开未取到输入图像（InputImage.InImage）");
+		}
+
+		PolarOptions options = new PolarOptions
+		{
+			Interpolation = ReadInt("Interpolation"),
+			AngleDirType = ReadInt("AngleDirType"),
+			RadiusDirType = ReadInt("RadiusDirType")
+		};
+		ReadAnnulusRoi(image, options);
+
+		ImageData output = PolarUnwarpAlgorithm.Run(image, options);
+
+		PublishImage(output);
+		PublishDetectRoi(options);
+		PublishDetectAnnulus(options);
+	}
+
+	/// <summary>
+	/// 读扇环 ROI。二进制口径见 RoiAnnulus / RoiManager.SetDrawRoi：
+	/// 中心与内/外半径按图宽（中心 Y 按图高）归一化，角度为度。
+	/// SectorRing 的 fEndAngle 是终点角度；OverSector（bVersion==1）的 fEndAngle 是角度范围；
+	/// 起点与终点相等表示整圆（ROISectorRing.GetIROI）。
+	/// </summary>
+	private void ReadAnnulusRoi(ImageData image, PolarOptions options)
+	{
+		if (!TryGetBinaryParam("RoiType", out byte[] data) || data == null || data.Length < Marshal.SizeOf(typeof(RoiAnnulus)))
+		{
+			throw new InvalidOperationException("圆环展开未取到扇环 ROI（参数 RoiType），请在参数页绘制扇环 ROI");
+		}
+		RoiAnnulus roi = ToStructure<RoiAnnulus>(data);
+		if (roi.bRoiType != RoiTypeAnnulus)
+		{
+			throw new NotSupportedException($"圆环展开 ROI 类型 {roi.bRoiType} 不受支持（该模块只接受扇环 ROI）");
+		}
+		options.CenterX = roi.stCenterPoint.fX * image.Width;
+		options.CenterY = roi.stCenterPoint.fY * image.Height;
+		options.InnerRadius = roi.fInnerRadius * image.Width;
+		options.OuterRadius = roi.fOuterRadius * image.Width;
+		options.StartAngleDeg = roi.fStartAngle;
+		double extend = roi.bVersion == 1
+			? Math.Abs(roi.fEndAngle)
+			: roi.fEndAngle - roi.fStartAngle;
+		options.AngleExtendDeg = Math.Abs(extend) < 1e-4 ? 360.0 : extend;
+	}
+
+	private void PublishImage(ImageData image)
+	{
+		SevIO port = Outputs["OutputImage"];
+		if (port == null)
+		{
+			throw new InvalidOperationException("圆环展开缺少输出端口 OutputImage");
+		}
+		PublishOutputValue(port.Children["OutImage"], new object[] { image });
+		PublishOutputValue(port.Children["OutImageWidth"], new object[] { image.Width });
+		PublishOutputValue(port.Children["OutImageHeight"], new object[] { image.Height });
+		PublishOutputValue(port.Children["OutImagePixelFormat"], new object[] { Mono8PixelFormat });
+	}
+
+	private void PublishDetectRoi(PolarOptions options)
+	{
+		SevIO port = Outputs["ROI"];
+		if (port == null)
+		{
+			throw new InvalidOperationException("圆环展开缺少输出端口 ROI");
+		}
+		PublishOutputValue(port.Children["DetectCenterX"], new object[] { (float)options.CenterX });
+		PublishOutputValue(port.Children["DetectCenterY"], new object[] { (float)options.CenterY });
+		PublishOutputValue(port.Children["DetectWidth"], new object[] { (float)(2 * options.OuterRadius) });
+		PublishOutputValue(port.Children["DetectHeight"], new object[] { (float)(2 * options.OuterRadius) });
+		PublishOutputValue(port.Children["DetectAngle"], new object[] { 0f });
+	}
+
+	private void PublishDetectAnnulus(PolarOptions options)
+	{
+		SevIO port = Outputs["DetectAnnulus"];
+		if (port == null)
+		{
+			throw new InvalidOperationException("圆环展开缺少输出端口 DetectAnnulus");
+		}
+		PublishOutputValue(port.Children["DetectAnnulusCenterX"], new object[] { (float)options.CenterX });
+		PublishOutputValue(port.Children["DetectAnnulusCenterY"], new object[] { (float)options.CenterY });
+		PublishOutputValue(port.Children["DetectAnnulusInnerRadius"], new object[] { (float)options.InnerRadius });
+		PublishOutputValue(port.Children["DetectAnnulusOuterRadius"], new object[] { (float)options.OuterRadius });
+		PublishOutputValue(port.Children["DetectAnnulusStartAngle"], new object[] { (float)options.StartAngleDeg });
+		PublishOutputValue(port.Children["DetectAnnulusAngleExtend"], new object[] { (float)options.AngleExtendDeg });
+	}
+
+	private bool IsConnected(string portName)
+	{
+		return Inputs[portName]?.RelateIO != null;
+	}
+
+	private static T ToStructure<T>(byte[] data) where T : struct
+	{
+		GCHandle handle = GCHandle.Alloc(data, GCHandleType.Pinned);
+		try
+		{
+			return Marshal.PtrToStructure<T>(handle.AddrOfPinnedObject());
+		}
+		finally
+		{
+			handle.Free();
+		}
+	}
+
+	private double ReadDouble(string key)
+	{
+		string text = Params[key];
+		if (string.IsNullOrWhiteSpace(text))
+		{
+			throw new InvalidOperationException($"圆环展开缺少参数 {key}（检查 IMVSPolarUnwarpModuAlgorithm.xml 声明）");
+		}
+		return double.Parse(text, CultureInfo.InvariantCulture);
+	}
+
+	private int ReadInt(string key)
+	{
+		return (int)Math.Round(ReadDouble(key));
+	}
+}

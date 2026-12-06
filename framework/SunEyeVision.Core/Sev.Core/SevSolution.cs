@@ -1633,11 +1633,12 @@ public class SevSolution : SevModuleSet, ISevSolution, IChildren, IZoomIndex, IS
 	/// 因此在方案建立后按原厂声明补齐（ID 13000 / 类型 5 / 名称 GlobalVariableModule）。
 	/// 模块包缺失或程序集名不符时直接抛错，不退化成基类空壳（否则全局变量表永远挂不上）。
 	/// </summary>
-	public void EnsureGlobalVariableModule()
+	public SevModule EnsureGlobalVariableModule()
 	{
-		if (Modules.Any(module => module != null && module.ID == GlobalVariableModuleId))
+		SevModule exist = Modules.FirstOrDefault(module => module != null && module.ID == GlobalVariableModuleId);
+		if (exist != null)
 		{
-			return;
+			return exist;
 		}
 		ImvsSdkDefine.IMVS_MODULE_INFO info = new ImvsSdkDefine.IMVS_MODULE_INFO
 		{
@@ -1655,6 +1656,7 @@ public class SevSolution : SevModuleSet, ISevSolution, IChildren, IZoomIndex, IS
 			throw new SevCoreException(-536870911,
 				"全局变量模块创建失败：Module(sp)/x64/Global/GlobalVariableModule/GlobalVariableModuleCs.dll 未部署或类型不匹配");
 		}
+		return module;
 	}
 
 	private SevSolution()
@@ -2428,14 +2430,8 @@ public class SevSolution : SevModuleSet, ISevSolution, IChildren, IZoomIndex, IS
 	/// <summary>
 	/// 取方案级全局变量模块（ID 13000）；不存在时创建并挂到方案下。
 	///
-	/// 创建只有一处：<see cref="EnsureGlobalVariableModule"/>（加载与工程路径共用）。
-	/// 本方法只是「取」的便利入口，供窗口侧使用，避免第二条创建路径。
+	/// 创建只有一处：<see cref="EnsureGlobalVariableModule"/>（加载、工程与窗口路径共用）。
 	/// </summary>
-	public SevModule GetOrCreateGlobalVariableModule()
-	{
-		EnsureGlobalVariableModule();
-		return Modules.FirstOrDefault((SevModule p) => p.ID == GlobalVariableModuleId);
-	}
 
 	private void DisplayProgress(string message)
 	{

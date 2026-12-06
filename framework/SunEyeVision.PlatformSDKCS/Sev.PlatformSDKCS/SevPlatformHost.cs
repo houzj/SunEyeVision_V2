@@ -937,11 +937,44 @@ internal static class SevPlatformHost
 			}
 			return "OK-" + Convert.ToBase64String(Encoding.UTF8.GetBytes(edgeText.ToString()));
 		}
+		if (command == SevPlatformClient.CommandFuzzyQueryUiParamValue)
+		{
+			// 1062 模糊查询（原厂 SM_FuzzyQueryUIParamValue）：载荷「id,id,… <0x1f> 参数名 <0x1f> 模糊标志」，
+			// 首段是模块 ID 列表而非单个 ID，不能走下面按单 ID 的校验与 op 分派。
+			string[] fuzzyParts = payload.Split((char)0x1f);
+			if (fuzzyParts.Length < 3)
+			{
+				return SevPlatformFrameCodec.ComposeError(unchecked((int)0xE0000109));
+			}
+			string fuzzyName = fuzzyParts[1];
+			bool fuzzyMode = fuzzyParts[2] == "1";
+			List<KeyValuePair<string, byte[]>> fuzzyHits = new List<KeyValuePair<string, byte[]>>();
+			ISevPlatformHostBackend fuzzyBackend = SevPlatformHostBackend.Engine;
+			foreach (uint fuzzyModuleId in ParseIdCsv(fuzzyParts[0]))
+			{
+				IList<KeyValuePair<string, byte[]>> moduleValues = fuzzyBackend.GetUiParams(fuzzyModuleId);
+				if (moduleValues == null)
+				{
+					continue;
+				}
+				foreach (KeyValuePair<string, byte[]> pair in moduleValues)
+				{
+					bool hit = fuzzyMode
+						? pair.Key.IndexOf(fuzzyName, StringComparison.OrdinalIgnoreCase) >= 0
+						: string.Equals(pair.Key, fuzzyName, StringComparison.OrdinalIgnoreCase);
+					if (hit)
+					{
+						fuzzyHits.Add(new KeyValuePair<string, byte[]>(
+							fuzzyModuleId.ToString(CultureInfo.InvariantCulture) + ":" + pair.Key, pair.Value));
+					}
+				}
+			}
+			return "OK-" + SerializeUiParamPairs(fuzzyHits);
+		}
 		if (command == SevPlatformClient.CommandCheckUiParamExist
 			|| command == SevPlatformClient.CommandSetUiParamValue
 			|| command == SevPlatformClient.CommandDeleteUiParamValue
-			|| command == SevPlatformClient.CommandGetUiParamValueByObject
-			|| command == SevPlatformClient.CommandFuzzyQueryUiParamValue)
+			|| command == SevPlatformClient.CommandGetUiParamValueByObject)
 		{
 			// 界面参数族（原厂独立命令号，字节扫描取证）：1145 存在检查 / 1059 写 / 1071 删 /
 			// 1061 按对象取全部 / 1062 模糊查询。载荷「模块ID键[base64]」。
@@ -949,14 +982,14 @@ internal static class SevPlatformHost
 				: command == SevPlatformClient.CommandSetUiParamValue ? 2
 				: command == SevPlatformClient.CommandDeleteUiParamValue ? 3
 				: command == SevPlatformClient.CommandGetUiParamValueByObject ? 4
-				: 5;
+				: -1;
 			string[] uiFields = payload.Split('');
 			if (uiFields.Length < 2
 				|| !uint.TryParse(uiFields[0], NumberStyles.Integer, CultureInfo.InvariantCulture, out uint uiModuleId))
 			{
 				return SevPlatformFrameCodec.ComposeError(unchecked((int)0xE0000109));
 			}
-			// op=4 允许空键（按对象取全部）；op=5 的载荷格式独立，见 case 5 的整段解析。
+			// op=4 允许空键（按对象取全部）；1062 模糊查询的载荷格式独立，已在上面单独处理。
 			string uiKey = uiFields.Length > 1 ? uiFields[1] : string.Empty;
 			ISevPlatformHostBackend uiBackend = SevPlatformHostBackend.Engine;
 			switch (uiOp)
@@ -994,38 +1027,6 @@ internal static class SevPlatformHost
 						return SevPlatformFrameCodec.ComposeError(ParamNotExist);
 					}
 					return "OK-" + SerializeUiParamPairs(allValues);
-				}
-				case 5:
-				{
-					// op=5 的载荷整体是「id,id,… <0x1f> 参数名 <0x1f> 模糊标志」，首段不是单个模块 ID，按整段解析。
-					string[] fuzzyParts = payload.Split((char)0x1f);
-					if (fuzzyParts.Length < 3)
-					{
-						return SevPlatformFrameCodec.ComposeError(unchecked((int)0xE0000109));
-					}
-					string fuzzyName = fuzzyParts[1];
-					bool fuzzyMode = fuzzyParts[2] == "1";
-					List<KeyValuePair<string, byte[]>> fuzzyHits = new List<KeyValuePair<string, byte[]>>();
-					foreach (uint fuzzyModuleId in ParseIdCsv(fuzzyParts[0]))
-					{
-						IList<KeyValuePair<string, byte[]>> moduleValues = uiBackend.GetUiParams(fuzzyModuleId);
-						if (moduleValues == null)
-						{
-							continue;
-						}
-						foreach (KeyValuePair<string, byte[]> pair in moduleValues)
-						{
-							bool hit = fuzzyMode
-								? pair.Key.IndexOf(fuzzyName, StringComparison.OrdinalIgnoreCase) >= 0
-								: string.Equals(pair.Key, fuzzyName, StringComparison.OrdinalIgnoreCase);
-							if (hit)
-							{
-								fuzzyHits.Add(new KeyValuePair<string, byte[]>(
-									fuzzyModuleId.ToString(CultureInfo.InvariantCulture) + ":" + pair.Key, pair.Value));
-							}
-						}
-					}
-					return "OK-" + SerializeUiParamPairs(fuzzyHits);
 				}
 				default:
 					return SevPlatformFrameCodec.ComposeError(unchecked((int)0xE0000109));
@@ -3760,7 +3761,6 @@ internal static class SevPlatformHost
 
 	internal static int GetMultiModuleConnect(ref ImvsSdkDefine.IMVS_MODULE_ID_LIST moduleIds, ref IntPtr connectInfoList)
 	{
-		LogLocalFallback("GetMultiModuleConnect");
 		int count = Math.Max(moduleIds.nNum, 0);
 		if (count == 0)
 		{

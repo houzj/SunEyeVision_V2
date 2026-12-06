@@ -1431,7 +1431,7 @@ public static class SevSolutionPackageCodec
 			byte[] key = Encoding.UTF8.GetBytes(pair.Key ?? string.Empty);
 			WriteBigEndian(stream, (uint)key.Length);
 			stream.Write(key, 0, key.Length);
-			byte[] value = DecodeUiParamValue(pair.Key, pair.Value);
+			byte[] value = DecodeUiParamValue(pair.Value);
 			WriteBigEndian(stream, (uint)value.Length);
 			stream.Write(value, 0, value.Length);
 		}
@@ -1447,20 +1447,10 @@ public static class SevSolutionPackageCodec
 		stream.WriteByte((byte)value);
 	}
 
-	private static byte[] DecodeUiParamValue(string key, string value)
+	private static byte[] DecodeUiParamValue(string value)
 	{
-		if (string.IsNullOrEmpty(value))
-		{
-			return Array.Empty<byte>();
-		}
-		try
-		{
-			return Convert.FromBase64String(value);
-		}
-		catch (FormatException)
-		{
-			throw new InvalidDataException($"界面参数「{key}」的值不是 base64，无法按原厂格式写盘：{value}");
-		}
+		// 与装载侧同口径：二进制型值写 base64，字符串型值写明文（原厂 3333.sev 实测）。
+		return SevSolutionFileStore.DecodeParamBytes(value);
 	}
 
 	/// <summary>

@@ -793,6 +793,30 @@ public static class SevSolutionFileStore
 	}
 
 	/// <summary>
+	/// 参数值解码。原厂界面参数文本条目里两种表示并存：二进制型写 base64，字符串型直接写明文
+	/// （证据：原厂方案 <c>3333.sev</c> 的 <c>UiParamData/_2+0+ImageSource</c> 中
+	/// <c>SourceIndex</c> 的值就是明文「轮廓匹配1」，而 <c>GUID</c>/<c>Position</c> 是 base64）。
+	/// 所以不能一律按 base64 解：能解则用解出的字节，否则按 UTF-8 原文存。
+	/// 已知限制：恰好是 4 倍数且全为 base64 字符的明文会被当成 base64（原厂靠参数类型区分，
+	/// 我方没有该类型表，只能按内容判断）。
+	/// </summary>
+	internal static byte[] DecodeParamBytes(string value)
+	{
+		if (string.IsNullOrEmpty(value))
+		{
+			return Array.Empty<byte>();
+		}
+		try
+		{
+			return Convert.FromBase64String(value);
+		}
+		catch (FormatException)
+		{
+			return Encoding.UTF8.GetBytes(value);
+		}
+	}
+
+	/// <summary>
 	/// 把一个模块节点写进引擎侧模块表（原厂服务端在装载方案时做的事）：
 	/// 建模块、装端口声明、写运行参数/二进制参数/界面状态，并递归子节点。
 	/// </summary>
@@ -819,11 +843,11 @@ public static class SevSolutionFileStore
 		}
 		foreach (KeyValuePair<string, string> pair in node.BinaryParams)
 		{
-			engine.BinaryParameters[pair.Key] = Convert.FromBase64String(pair.Value);
+			engine.BinaryParameters[pair.Key] = DecodeParamBytes(pair.Value);
 		}
 		foreach (KeyValuePair<string, string> pair in node.UiParams)
 		{
-			engine.UiParameters[pair.Key] = Convert.FromBase64String(pair.Value);
+			engine.UiParameters[pair.Key] = DecodeParamBytes(pair.Value);
 		}
 		foreach (ModuleNode child in node.Children)
 		{

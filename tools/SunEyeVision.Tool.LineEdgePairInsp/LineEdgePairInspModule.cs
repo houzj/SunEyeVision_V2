@@ -1,0 +1,416 @@
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using SunEyeVision.Core;
+using SunEyeVision.Data;
+using SunEyeVision.PlatformSDKCS;
+
+namespace SunEyeVision.Tool.LineEdgePairInsp;
+
+/// <summary>
+/// 直线对缺陷检测模块（原厂 DefectDetection/IMVSLineEdgePairInspModu）。
+///
+/// 端口与参数声明沿用原厂包（IMVSLineEdgePairInspModu.xml / ...Algorithm.xml / ...AlgorithmTab.xml / ...Display.xml）。
+/// 执行链：输入图像 + 轨迹（标准输入的两条直线或矩形 ROI）→ N 个卡尺各取一对边缘 → 拟合两条边缘直线 →
+/// 宽度与「宽度合格范围」比较 → 连续超差/缺失卡尺聚合成缺陷框，并汇总宽度统计。
+/// 参数键与原生模块一致：StandardInput / FindMode / Edge0Polarity / Edge1Polarity / EdgeStrength /
+/// CaliperWidth / RoughMinDis / RoughMaxDis / SizeEnable / RoughMinSize / AreaEnable / RoughMinArea /
+/// CaliperHeight / IdeaWidth / HalfKernelSize / CaliperDistTraj / AngleTol / LineCaliperNum /
+/// FitRejectNum / FitRejectDist / TrackDistTol。
+/// 未迁移输入（屏蔽多边形、位置修正）连接即报错，不静默忽略。
+/// ModuStatus / ModuRunTime 由执行引擎统一上报（SevExecutionEngine.ReportModuleState），模块不重复发布。
+/// </summary>
+public class LineEdgePairInspModule : SevModule
+{
+	// 原厂模块契约：构造只接收 proInfo 单参（CreateModuleToolRe 用 new object[1]{proInfo} 反射创建）。
+	public LineEdgePairInspModule(object param)
+		: base(param, "IMVSLineEdgePairInspModu")
+	{
+	}
+
+	public override void ExecuteModule()
+	{
+		EnsureUnsupportedInputsAbsent();
+
+		ImageData image = Inputs["InImage"]?.GetValue(ExecuteCount, 0) as ImageData;
+		if (image?.ImageBuffer == null)
+		{
+			throw new InvalidOperationException("直线对缺陷检测未取到输入图像（InputImage.InImage）");
+		}
+
+		bool standardInput = ReadBool("StandardInput");
+		LineSegment? line1 = null;
+		LineSegment? line2 = null;
+		RoiBox? roi = null;
+		if (standardInput)
+		{
+			line1 = ReadInputLine("Line1PointStartX", "Line1PointStartY", "Line1PointEndX", "Line1PointEndY");
+			line2 = ReadInputLine("Line2PointStartX", "Line2PointStartY", "Line2PointEndX", "Line2PointEndY");
+		}
+		else
+		{
+			roi = ReadRoi();
+		}
+
+		LineEdgePairInspOptions options = new LineEdgePairInspOptions
+		{
+			FindMode = ReadInt("FindMode"),
+			Edge0Polarity = ReadInt("Edge0Polarity"),
+			Edge1Polarity = ReadInt("Edge1Polarity"),
+			HalfKernelSize = ReadInt("HalfKernelSize"),
+			EdgeStrength = ReadInt("EdgeStrength"),
+			CaliperHeight = ReadInt("CaliperHeight"),
+			CaliperWidth = ReadInt("CaliperWidth"),
+			IdeaWidth = ReadInt("IdeaWidth"),
+			RoughMinDis = ReadInt("RoughMinDis"),
+			RoughMaxDis = ReadInt("RoughMaxDis"),
+			SizeEnable = ReadBool("SizeEnable"),
+			RoughMinSize = ReadInt("RoughMinSize"),
+			AreaEnable = ReadBool("AreaEnable"),
+			RoughMinArea = ReadInt("RoughMinArea"),
+			CaliperNum = ReadInt("LineCaliperNum"),
+			FitRejectNum = ReadInt("FitRejectNum"),
+			FitRejectDist = ReadInt("FitRejectDist"),
+			AngleTol = ReadInt("AngleTol"),
+			TrackDistTol = ReadInt("TrackDistTol")
+		};
+
+		LineEdgePairInspResultData result = LineEdgePairInspAlgorithm.Run(image, line1, line2, roi, options);
+		Publish(result);
+	}
+
+	private void EnsureUnsupportedInputsAbsent()
+	{
+		if (IsConnected("FixtureInitPointX") || IsConnected("FixtureRunPointX"))
+		{
+			throw new NotSupportedException("直线对缺陷检测位置修正（夹具）尚未迁移（Fixture* 输入）");
+		}
+		string blind = Inputs["InputBlindPolygonString"]?.GetValue(ExecuteCount, 0) as string;
+		if (!string.IsNullOrWhiteSpace(blind))
+		{
+			throw new NotSupportedException("直线对缺陷检测屏蔽多边形尚未迁移（InputBlindPolygonString）");
+		}
+	}
+
+	private void Publish(LineEdgePairInspResultData result)
+	{
+		PublishInt("FlawNum", result.Flaws.Count);
+		PublishInts("FlawNums", new[] { result.Flaws.Count });
+
+		SevIO flawRect = Require("FlawRect");
+		PublishArray(flawRect.Children["FlawCenterX"], Select(result.Flaws, run => run.CenterX));
+		PublishArray(flawRect.Children["FlawCenterY"], Select(result.Flaws, run => run.CenterY));
+		PublishArray(flawRect.Children["FlawWidth"], Select(result.Flaws, run => run.Width));
+		PublishArray(flawRect.Children["FlawHeight"], Select(result.Flaws, run => run.Height));
+		PublishArray(flawRect.Children["FlawAngle"], Select(result.Flaws, run => run.AngleDeg));
+
+		PublishInts("FlawRectIndex", Range(result.Flaws.Count));
+		PublishFloats("DefectSize", Doubles(result.Flaws, run => run.Length));
+		PublishFloats("DefectArea", Doubles(result.Flaws, run => run.Area));
+		PublishInts("CaliperStart", SelectInt(result.Flaws, run => run.CaliperStart));
+		PublishInts("CaliperEnd", SelectInt(result.Flaws, run => run.CaliperEnd));
+		PublishInts("DefectType", SelectInt(result.Flaws, run => run.DefectType));
+
+		PublishRoi("DetectROIs", result.DetectRoi, true);
+		PublishRoi("ROI", result.DetectRoi, false);
+
+		PublishEdgePoints("Edge0Point", result, true);
+		PublishEdgePoints("Edge1Point", result, false);
+
+		SevIO caliperPoint = Require("Caliper Point");
+		PublishArray(caliperPoint.Children["CalipIdeaPointX"], Select(result.Calipers, caliper => caliper.CenterX));
+		PublishArray(caliperPoint.Children["CalipIdeaPointY"], Select(result.Calipers, caliper => caliper.CenterY));
+		PublishInts("CalipIdeaPointStatus", Ones(result.Calipers.Count));
+		PublishInt("CalipIdeaPointNum", result.Calipers.Count);
+		PublishInts("CalipIdeaPointNums", new[] { result.Calipers.Count });
+
+		SevIO standardLine = Require("StandardLine");
+		PublishArray(standardLine.Children["StandardLinePointStartX"], new object[] { (float)result.StandardLine.StartX });
+		PublishArray(standardLine.Children["StandardLinePointStartY"], new object[] { (float)result.StandardLine.StartY });
+		PublishArray(standardLine.Children["StandardLinePointEndX"], new object[] { (float)result.StandardLine.EndX });
+		PublishArray(standardLine.Children["StandardLinePointEndY"], new object[] { (float)result.StandardLine.EndY });
+		PublishFloat("StandardLineAngle", result.StandardLine.AngleDeg);
+
+		PublishStatistics(result.Statistics);
+
+		SevIO blindPolygon = Require("BlindPolygon");
+		PublishArray(blindPolygon.Children["BlindPolygonPointNum"], Array.Empty<object>());
+		SevIO blindPoints = blindPolygon.Children["BlindPolygonPoints"];
+		PublishArray(blindPoints.Children["BlindPolygonPointsX"], Array.Empty<object>());
+		PublishArray(blindPoints.Children["BlindPolygonPointsY"], Array.Empty<object>());
+		PublishArray(Require("BlindPolygonString"), Array.Empty<object>());
+	}
+
+	private void PublishEdgePoints(string parent, LineEdgePairInspResultData result, bool first)
+	{
+		SevIO port = Require(parent);
+		double[] xs = new double[result.Pairs.Count];
+		double[] ys = new double[result.Pairs.Count];
+		for (int index = 0; index < result.Pairs.Count; index++)
+		{
+			PairHit pair = result.Pairs[index];
+			bool has = first ? pair.Has0 : pair.Has1;
+			xs[index] = has ? (first ? pair.X0 : pair.X1) : result.Calipers[index].CenterX;
+			ys[index] = has ? (first ? pair.Y0 : pair.Y1) : result.Calipers[index].CenterY;
+		}
+		string prefix = first ? "Edge0Point" : "Edge1Point";
+		PublishArray(port.Children[prefix + "X"], xs);
+		PublishArray(port.Children[prefix + "Y"], ys);
+		PublishInts(prefix + "Status", first ? result.Edge0Status : result.Edge1Status);
+		PublishInt(prefix + "Num", result.Pairs.Count);
+		PublishInts(prefix + "Nums", new[] { result.Pairs.Count });
+	}
+
+	private void PublishRoi(string parent, RoiBox roi, bool arrayChildren)
+	{
+		SevIO port = Require(parent);
+		object[] centerX = arrayChildren ? (object[])new object[] { (float)roi.CenterX } : new object[] { (float)roi.CenterX };
+		object[] centerY = new object[] { (float)roi.CenterY };
+		object[] width = new object[] { (float)roi.Width };
+		object[] height = new object[] { (float)roi.Height };
+		object[] angle = new object[] { (float)roi.AngleDeg };
+		if (arrayChildren)
+		{
+			PublishArray(port.Children["DetectROIsCenterX"], centerX);
+			PublishArray(port.Children["DetectROIsCenterY"], centerY);
+			PublishArray(port.Children["DetectROIsWidth"], width);
+			PublishArray(port.Children["DetectROIsHeight"], height);
+			PublishArray(port.Children["DetectROIsAngle"], angle);
+			return;
+		}
+		PublishArray(port.Children["DetectCenterX"], centerX);
+		PublishArray(port.Children["DetectCenterY"], centerY);
+		PublishArray(port.Children["DetectWidth"], width);
+		PublishArray(port.Children["DetectHeight"], height);
+		PublishArray(port.Children["DetectAngle"], angle);
+	}
+
+	private void PublishStatistics(WidthStatistics statistics)
+	{
+		SevIO arrayPort = Require("DefectGeneralInfos");
+		PublishArray(arrayPort.Children["MinWidths"], new object[] { (float)statistics.MinWidth });
+		PublishArray(arrayPort.Children["MaxWidths"], new object[] { (float)statistics.MaxWidth });
+		PublishArray(arrayPort.Children["AverageWidths"], new object[] { (float)statistics.AverageWidth });
+		PublishArray(arrayPort.Children["ApproximateAreas"], new object[] { (float)statistics.ApproximateArea });
+		PublishExtreme(arrayPort, "Min", statistics.MinHit, statistics.MinStatus, true);
+		PublishExtreme(arrayPort, "Max", statistics.MaxHit, statistics.MaxStatus, true);
+
+		SevIO port = Require("DefectGeneralInfo");
+		PublishArray(port.Children["MinWidth"], new object[] { (float)statistics.MinWidth });
+		PublishArray(port.Children["MaxWidth"], new object[] { (float)statistics.MaxWidth });
+		PublishArray(port.Children["AverageWidth"], new object[] { (float)statistics.AverageWidth });
+		PublishArray(port.Children["ApproximateArea"], new object[] { (float)statistics.ApproximateArea });
+		PublishExtreme(port, "Min", statistics.MinHit, statistics.MinStatus, false);
+		PublishExtreme(port, "Max", statistics.MaxHit, statistics.MaxStatus, false);
+	}
+
+	private void PublishExtreme(SevIO port, string prefix, PairHit hit, int status, bool array)
+	{
+		double x0 = hit?.X0 ?? 0;
+		double y0 = hit?.Y0 ?? 0;
+		double x1 = hit?.X1 ?? 0;
+		double y1 = hit?.Y1 ?? 0;
+		double score = hit == null ? 0 : (Math.Abs(hit.A0) + Math.Abs(hit.A1)) / 2d;
+		double distance = hit?.Width ?? 0;
+		SevIO point0 = port.Children[prefix + "EdgePoint0" + (array ? "s" : string.Empty)];
+		SevIO point1 = port.Children[prefix + "EdgePoint1" + (array ? "s" : string.Empty)];
+		PublishArray(point0.Children[prefix + "EdgePoint0" + (array ? "s" : string.Empty) + "X"], new object[] { (float)x0 });
+		PublishArray(point0.Children[prefix + "EdgePoint0" + (array ? "s" : string.Empty) + "Y"], new object[] { (float)y0 });
+		PublishArray(point1.Children[prefix + "EdgePoint1" + (array ? "s" : string.Empty) + "X"], new object[] { (float)x1 });
+		PublishArray(point1.Children[prefix + "EdgePoint1" + (array ? "s" : string.Empty) + "Y"], new object[] { (float)y1 });
+		PublishArray(port.Children[prefix + "EdgePolarity0" + (array ? "s" : string.Empty)], new object[] { hit?.Polarity0 ?? 0 });
+		PublishArray(port.Children[prefix + "EdgePolarity1" + (array ? "s" : string.Empty)], new object[] { hit?.Polarity1 ?? 0 });
+		PublishArray(port.Children[prefix + "EdgeScore" + (array ? "s" : string.Empty)], new object[] { (float)score });
+		PublishArray(port.Children[prefix + "EdgeDistance" + (array ? "s" : string.Empty)], new object[] { (float)distance });
+		PublishArray(port.Children[prefix + "EdgeStatus" + (array ? "s" : string.Empty)], new object[] { status });
+	}
+
+	private LineSegment ReadInputLine(string startXName, string startYName, string endXName, string endYName)
+	{
+		return new LineSegment(ReadInputDouble(startXName), ReadInputDouble(startYName),
+			ReadInputDouble(endXName), ReadInputDouble(endYName));
+	}
+
+	private RoiBox? ReadRoi()
+	{
+		if (!IsConnected("roiwidth"))
+		{
+			return null;
+		}
+		double angle = IsConnected("roiangle") ? ReadInputDouble("roiangle") : 0d;
+		return new RoiBox(ReadInputDouble("roicenterx"), ReadInputDouble("roicentery"),
+			ReadInputDouble("roiwidth"), ReadInputDouble("roiheight"), angle);
+	}
+
+	private static double[] Doubles(List<DefectRun> runs, Func<DefectRun, double> selector)
+	{
+		double[] payload = new double[runs.Count];
+		for (int index = 0; index < runs.Count; index++)
+		{
+			payload[index] = selector(runs[index]);
+		}
+		return payload;
+	}
+
+	private static object[] Select(List<DefectRun> runs, Func<DefectRun, double> selector)
+	{
+		object[] payload = new object[runs.Count];
+		for (int index = 0; index < runs.Count; index++)
+		{
+			payload[index] = (float)selector(runs[index]);
+		}
+		return payload;
+	}
+
+	private static int[] SelectInt(List<DefectRun> runs, Func<DefectRun, int> selector)
+	{
+		int[] payload = new int[runs.Count];
+		for (int index = 0; index < runs.Count; index++)
+		{
+			payload[index] = selector(runs[index]);
+		}
+		return payload;
+	}
+
+	private static object[] Select(List<CaliperPlacement> calipers, Func<CaliperPlacement, double> selector)
+	{
+		object[] payload = new object[calipers.Count];
+		for (int index = 0; index < calipers.Count; index++)
+		{
+			payload[index] = (float)selector(calipers[index]);
+		}
+		return payload;
+	}
+
+	private static int[] Range(int count)
+	{
+		int[] values = new int[count];
+		for (int index = 0; index < count; index++)
+		{
+			values[index] = index;
+		}
+		return values;
+	}
+
+	private static int[] Ones(int count)
+	{
+		int[] values = new int[count];
+		for (int index = 0; index < count; index++)
+		{
+			values[index] = 1;
+		}
+		return values;
+	}
+
+	private void PublishInt(string portName, int value)
+	{
+		PublishArray(Require(portName), new object[] { value });
+	}
+
+	private void PublishFloat(string portName, double value)
+	{
+		PublishArray(Require(portName), new object[] { (float)value });
+	}
+
+	private void PublishInts(string portName, IReadOnlyList<int> values)
+	{
+		object[] payload = new object[values.Count];
+		for (int index = 0; index < values.Count; index++)
+		{
+			payload[index] = values[index];
+		}
+		PublishArray(Require(portName), payload);
+	}
+
+	private void PublishFloats(string portName, IEnumerable<double> values)
+	{
+		List<object> buffer = new List<object>();
+		foreach (double value in values)
+		{
+			buffer.Add((float)value);
+		}
+		PublishArray(Require(portName), buffer.ToArray());
+	}
+
+	private void PublishArray(SevIO port, System.Collections.IEnumerable payload)
+	{
+		if (port == null)
+		{
+			throw new InvalidOperationException("直线对缺陷检测输出端口缺失（检查 IMVSLineEdgePairInspModu.xml 声明）");
+		}
+		object[] values = payload as object[];
+		if (values == null)
+		{
+			List<object> buffer = new List<object>();
+			foreach (object value in payload)
+			{
+				buffer.Add(value);
+			}
+			values = buffer.ToArray();
+		}
+		PublishOutputValue(port, values);
+	}
+
+	private SevIO Require(string portName)
+	{
+		return Outputs[portName] ?? throw new InvalidOperationException(
+			$"直线对缺陷检测缺少输出端口 {portName}（检查 IMVSLineEdgePairInspModu.xml 声明）");
+	}
+
+	private bool IsConnected(string portName)
+	{
+		return Inputs[portName]?.RelateIO != null;
+	}
+
+	private double ReadInputDouble(string portName)
+	{
+		object value = Inputs[portName]?.GetValue(ExecuteCount, 0);
+		if (value == null)
+		{
+			throw new InvalidOperationException($"直线对缺陷检测输入 {portName} 已连接但本次执行无值");
+		}
+		return Convert.ToDouble(value, CultureInfo.InvariantCulture);
+	}
+
+	private double ReadDouble(string key)
+	{
+		string text = Params[key];
+		if (string.IsNullOrWhiteSpace(text))
+		{
+			throw new InvalidOperationException($"直线对缺陷检测缺少参数 {key}（检查 IMVSLineEdgePairInspModuAlgorithm.xml 声明）");
+		}
+		if (!double.TryParse(text, NumberStyles.Float, CultureInfo.InvariantCulture, out double value))
+		{
+			throw new InvalidOperationException($"直线对缺陷检测参数 {key} 取值无法解析：{text}");
+		}
+		return value;
+	}
+
+	private int ReadInt(string key)
+	{
+		return (int)Math.Round(ReadDouble(key), MidpointRounding.AwayFromZero);
+	}
+
+	private bool ReadBool(string key)
+	{
+		string text = Params[key];
+		if (string.IsNullOrWhiteSpace(text))
+		{
+			throw new InvalidOperationException($"直线对缺陷检测缺少参数 {key}（检查 IMVSLineEdgePairInspModuAlgorithm.xml 声明）");
+		}
+		text = text.Trim();
+		if (bool.TryParse(text, out bool value))
+		{
+			return value;
+		}
+		if (text == "1")
+		{
+			return true;
+		}
+		if (text == "0")
+		{
+			return false;
+		}
+		throw new InvalidOperationException($"直线对缺陷检测参数 {key} 不是布尔值：{text}");
+	}
+}

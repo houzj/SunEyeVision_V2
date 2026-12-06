@@ -1,6 +1,6 @@
 # 当前任务与三线分工（2026-12-06）
 
-> 统一基线：`7c379e8a4`（main / refactor/layer-restructure / feature/parallel-dev 与远端全部一致）
+> 统一基线：`204b6692e`（main / refactor/layer-restructure / feature/parallel-dev 与远端全部一致）
 > 原则：**原厂是唯一基准**；平台能力已收口，工具线只消费平台，不自造接缝。
 
 ## 一、分工总表
@@ -44,3 +44,31 @@
 - 菜单/工具栏线：负责 `4_check_coverage.py`、`5_check_consumers.py`、`6_map_state.py` 三个守卫通过，以及合并后的集成构建。
 - 三方合并冲突口径：**取更接近原厂的实现**；两边都是原厂等价实现时保留功能并集，共享层以本线为准。
 - 台账：`docs/05-框架架构/2026/12/06/服务端与SDK导出能力台账-554项-20261206-095038.html`（批次进展）、`消费侧自造接缝清理台账-20261206-100138.html`（接缝）、`docs/07-工具逆向/native/consumer-matrix.tsv`（消费方矩阵）。
+
+## 五、基线现状（截至 `204b6692e`）
+
+已闭口（代码 + 构建验证）：
+
+- 平台 SDK 入口：`245 项 / 缺 0 / 待核 0 / 部分 0 / 实现 223 / 等价 56`，`4_check_coverage.py` PASS。
+- 服务端导出台账：242 项无「缺」；21 项「待核」全部是工具层原生契约（`VM_M_*`），随工具迁移销账。
+- 消费侧自造接缝批 1–3：执行历史删除；工具箱建模块改走 `ISevModuleSet.AddModuleByName`；静态存储判定不合并（`state-readwrite-map.tsv`）。
+- 多分支合流：并行分支的全局变量/相机/通信模块分支与 `ProcedureComm` 并存；二进制参数钩子按主分支单参收敛；全局变量创建收敛到 `EnsureGlobalVariableModule`。
+- 三个守卫脚本：`4_check_coverage.py`、`5_check_consumers.py`（锚 A 内部符号 / 锚 B 家族调用点）、`6_map_state.py`。
+
+未闭口：
+
+| 项 | 状态 |
+|---|---|
+| 菜单三个入口（标定引导 / 查找表工具 / 前端设计器） | 占位提示，依赖子系统未迁 |
+| 子集导出/导入仍写旧 `solution.json` 容器 | 证据阻塞（SDK 载荷内部形态） |
+| 绑定表仍用 `SolutionFile/ModuleBindings` 条目 | 证据阻塞（每条 404 字节字段布局） |
+| 模式 2 对象同步 11 条命令两进程往返 | 代码已接完，验证未跑；`RemoteBusinessOperationsEnabled` 保持 false |
+| 循环容器 | 按用户决定暂停 |
+| `GetOrCreateGlobalVariableModule` 名字仍留并行分支痕迹 | 已委托 `Ensure`，仅名字待收 |
+
+## 六、分工外的约束
+
+- 三个工具入口迁移前保留显式占位，不得静默成功；迁移按原厂窗口 1:1，不做简化版。
+- 工具线不复制原厂 DLL；算法用 HALCON。
+- 提交信息用中文 Conventional Commits，经 UTF-8 文件 `git commit -F` 提交。
+

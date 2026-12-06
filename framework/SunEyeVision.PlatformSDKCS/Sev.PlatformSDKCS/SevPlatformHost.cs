@@ -5418,13 +5418,15 @@ internal static class SevPlatformHost
 			watch.Stop();
 			// 先释放执行闸，再上报状态：上报走回调链，万一回调抛异常也不能把闸锁死。
 			ExecutionGate.Release();
-			// 原厂服务端在方案运行结束时把模块结果列回传给客户端（0x811 → infoType 23）。
-			// 两进程下客户端不执行算法，这是它拿到端口值与图像共享内存名的唯一通道。
-			// 先推结果再推工作状态：客户端收到工作状态就按执行号交换显示缓冲，结果必须已经在。
-			BroadcastExecutionResult(processId, executeCount, isNormal);
 			// 原厂契约：一次执行结束必须推一次 nWorkStatus=0；这是 ProcessManager.SyncExecuteOnce
 			// 唯一释放等待（mProcessRunFlag）的通道，无论成功/失败/异常都不能漏。
+			// 必须先推工作状态再推结果：客户端 OnWorkStatusCallBack 在 nWorkStatus=0 时推进
+			// ExecuteCount 并触发渲染，之后的模块结果回调才能用同号匹配到并出图；
+			// 反过来先推结果会命中「不应该进这个分支.args.ExecuteCount=1, ExecuteCount=0」。
 			ReportIdle(processId, isNormal, executeCount, (float)watch.Elapsed.TotalMilliseconds);
+			// 原厂服务端在方案运行结束时把模块结果列回传给客户端（0x811 → infoType 23）。
+			// 两进程下客户端不执行算法，这是它拿到端口值与图像共享内存名的唯一通道。
+			BroadcastExecutionResult(processId, executeCount, isNormal);
 		}
 	}
 

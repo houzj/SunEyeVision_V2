@@ -1968,6 +1968,8 @@ public static class SevSolutionPackageCodec
 			SevSolutionFileStore.ModuleNode owner = modules.FirstOrDefault(m => m.Id == regions[i].ModuleId);
 			if (owner == null)
 			{
+				SunEyeVision.Log.LogHelper.Error(
+					$"[方案参数] 块 {regions[i].ModuleId} 在流程树里找不到对应模块（块位于 {regions[i].NameOffset}）");
 				continue;
 			}
 			// 原厂块头记了参数个数时只读这么多个槽：槽位之后的字节是模块自定义数据段
@@ -1988,6 +1990,9 @@ public static class SevSolutionPackageCodec
 				string value = ReadUtf8(data, offset + FrameValueOffset, FrameSlotSize - FrameValueOffset - 1);
 				owner.Params[name] = value;
 			}
+			SunEyeVision.Log.LogHelper.Info(
+				$"[方案参数] 块={regions[i].ModuleId} 模块={owner.Name} 起点={regions[i].RegionStart} " +
+				$"可扫槽={scanned} 实读槽={slotCount} 参数数={owner.Params.Count}");
 		}
 	}
 

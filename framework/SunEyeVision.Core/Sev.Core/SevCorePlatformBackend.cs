@@ -1989,26 +1989,30 @@ public sealed class SevCorePlatformBackend : ISevPlatformHostBackend
 	public bool TryGetParamValue(uint moduleId, string key, out string value)
 	{
 		value = null;
-		SevModule module = FindModule(moduleId);
-		if (module == null)
+		// 与界面参数/二进制参数同源：参数表挂在引擎世界（按对象 ID）。
+		// 服务端不建方案对象图，只按文件还原引擎表；查对象图会一律返回「参数不存在」，
+		// 参数页与界面显示（如 ImageSourceType）随之全空。
+		SevEngineModule engine = SevEngineWorld.Instance.Get(moduleId);
+		if (engine == null)
 		{
 			return false;
 		}
-		return module.ParamValues.TryGetValue(key, out value);
+		return engine.Parameters.TryGetValue(key, out value);
 	}
 
 	public bool SetParamValue(uint moduleId, string key, string value)
 	{
-		SevModule module = FindModule(moduleId);
-		if (module == null)
+		SevEngineModule engine = SevEngineWorld.Instance.Get(moduleId);
+		if (engine == null)
 		{
-			LogHelper.Error($"设置参数：对象图里找不到模块 id={moduleId}，参数={key}");
+			LogHelper.Error($"设置参数：引擎表里找不到模块 id={moduleId}，参数={key}");
 			return false;
 		}
-		module.ParamValues[key] = value;
+		engine.Parameters[key] = value;
 		SevSolution.MarkModified();
-		// 落库后通知模块：原厂由服务端解释参数写入的业务含义（如图像源 AddImage 回写图片列表）。
-		module.NotifyParamChanged(key, value);
+		// 业务钩子仍交给对象图里的模块实例（如图像源 AddImage 回写图片列表）。
+		// 两进程下服务端只有引擎表、没有模块实例，这里为 null 属已知边界，不伪造实例。
+		FindModule(moduleId)?.NotifyParamChanged(key, value);
 		return true;
 	}
 

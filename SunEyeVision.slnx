@@ -83,6 +83,7 @@
 
   <Folder Name="/Host/">
     <Project Path="host/SunEyeVision/SunEyeVision.csproj" />
+    <Project Path="host/SunEyeVision.Server/SunEyeVision.Server.csproj" />
     <Project Path="host/SunEyeVision.HostShell/SunEyeVision.HostShell.csproj" />
     <!-- 日志服务与进程看护：原厂 MvLogServer / vServerApp 形态 -->
     <Project Path="host/SunEyeVision.LogService/SunEyeVision.LogService.csproj" />

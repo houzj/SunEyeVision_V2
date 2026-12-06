@@ -1,0 +1,36 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+  平台服务端进程（原厂 Applications/Server/VisionMasterServer Windows 服务的等价物，路线 C/T11a）：
+    原厂形态：C++ PlatformManager.dll 服务监听 tcp://127.0.0.1:5556（ServerConfiguration.ini 为配置真源），
+    vServerApp.exe（.NET）只是托盘守护（崩溃 dump/服务状态监视/看门狗），不含引擎。
+    本产品：引擎内核为我方 C#（SevSolution/SevExecutionEngine/工具 Runtime，经 PlatformSDKCS 后端承接），
+    宿主形态对齐原厂（服务进程 + SunEyeVisionServer.ini 配置真源 + 控制台长驻，Windows 服务注册壳与
+    托盘守护为后续可选件，不阻塞）。
+    对外协议与原厂一致（SevPlatformServer 监听 + 命令分发，T6/T10d 已验证 21+ 命令）。
+    端口/地址与原厂区分（rule-026 中立延伸，用户 2026-12-07 强调）：默认监听 15556、端口池 15000 起，
+    均在 SunEyeVisionServer.ini 配置，保证与原厂（5556/10000 起）同机共存互不冲突。
+    与主程序 SunEyeVision.exe 共用同一应用目录部署（同原厂 Server 目录共享 myLibs 形态）：
+    工具模块声明（modules/）与工具程序集按 AppContext.BaseDirectory 扫描，因此 exe 不独立建目录。
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <RootNamespace>SunEyeVision.Server</RootNamespace>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <AssemblyName>SunEyeVision.Server</AssemblyName>
+    <!-- 与主程序 SunEyeVision.exe 共用应用目录（工具声明/程序集扫描按 BaseDirectory） -->
+    <OutDir>$(V2ArtifactsRoot)SunEyeVision\</OutDir>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\framework\SunEyeVision.PlatformSDKCS\SunEyeVision.PlatformSDKCS.csproj" />
+    <ProjectReference Include="..\..\framework\SunEyeVision.Core\SunEyeVision.Core.csproj" />
+    <ProjectReference Include="..\..\contracts\SunEyeVision.Contracts\SunEyeVision.Contracts.csproj" />
+    <ProjectReference Include="..\..\framework\SunEyeVision.Data\SunEyeVision.Data.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="SunEyeVisionServer.ini" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

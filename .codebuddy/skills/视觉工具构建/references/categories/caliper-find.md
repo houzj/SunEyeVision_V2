@@ -1,7 +1,8 @@
 # 卡尺查找类分类卡（Location·卡尺/几何查找）
 
-> 状态：**未开始**
+> 状态：**进行中**（直线查找已出构建+静态验证，待实机；其余同类未开始）
 > 代表工具：直线查找 `IMVSLineFindModu`（AlgorithmTab 624 行 / Algorithm 102 行 / Display 183 行）
+> 直线查找证据与差异清单：`docs/collaboration/acceptance/直线查找-原厂取证与开工预检-20261206-112100.html`
 
 ## 1 证据
 
@@ -41,7 +42,16 @@ C:\Program Files\VisionMaster4.4.0\Applications\Module(sp)\x64\Location\IMVSLine
 
 ## 6 待回填（实施后补）
 
-- [ ] 卡尺参数真实清单（宽度/长度/数量/极性/阈值）与默认值
-- [ ] 卡尺口径（半长 vs 全长）在原厂 UI 与算法里的实际用法
-- [ ] 直线拟合算子选择与"点集筛选"规则
+- [x] 卡尺参数真实清单（宽度/长度/数量/极性/阈值）与默认值：`RayNum`、`RegionWidth`(Projection Width)、`KernelSize`、`EdgeStrength`、`EdgePolarity`、`FindMode`，见证据文档 §3
+- [x] 卡尺口径：ROI `RoiLineCaliper` 归一化起点/终点 + `fWidth/fHeight`；卡尺框按 `i/(N+1)` 等分；`phi = -(angle+90°)`（实测 HALCON measure 方向）
+- [x] 直线拟合算子选择：`fit_line_contour_xld`，`algebraic/geometric/huber/tukey`；剔除按垂距 `RejectDist` + 条数 `RejectNum`，最多 3 轮
 - [ ] 圆/椭圆变体的差异项（只改拟合与参数，不改页签结构）
+
+## 7 直线查找实施要点（2026-12-06，可复用到同类）
+
+1. **ROI 只有直线卡尺**：`RoiType` 二进制首字节 5；首字节 1（整幅图）要报“请先绘制”，不能当整图跑。
+2. **默认 ROI 写入**：`RoiManager.SetDrawRoi()` 只在允许 IMAGE 时写整幅图，参数对象要带 `"Full"`；原厂构造串只有 `"LineCaliper"`（`LineFindParam.cs:517`）。
+3. **读取 ROI 没有框架 API**：本分支与 main 的 `RoiManager` 只有写入入口，工具侧解析 `RoiType` 二进制（`ImageBinarization`/`ContourMatch` 同做法）。
+4. **测量方向口径**：`gen_measure_rectangle2` 的 `phi` 取 `-(角度+90°)`、`length1`=搜索长度一半、`length2`=横向半宽，否则非水平线会镜像。
+5. **语言键**：工具 `name` 必须等于 `<name>Cs.dll` 前缀（`ToolBoxItemData.cs:285`），显示名另补三语键，不能靠原厂 `IMVS*Modu` 键项。
+6. **未迁移输入**：Fixture*、屏蔽区连接即抛异常；`ExternRoiType` 默认 `[0][0]` 视为空。

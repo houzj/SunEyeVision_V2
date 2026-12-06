@@ -1552,6 +1552,7 @@
   <sys:String x:Key="IMVSColorMeasureModu">顏色測量</sys:String>
   <sys:String x:Key="IMVSColorTransformModu">顏色轉換</sys:String>
   <sys:String x:Key="IMVSLineFindModu">直線查找</sys:String>
+  <sys:String x:Key="LineFind">直線查找</sys:String>
   <sys:String x:Key="IMVSFastFeatureMatchModu">快速匹配</sys:String>
   <sys:String x:Key="IMVSFrameMeanModu">幀平均</sys:String>
   <sys:String x:Key="IMVSHistToolModu">直方圖工具</sys:String>

@@ -1574,6 +1574,7 @@
   <sys:String x:Key="IMVSColorMeasureModu">Color Measurement</sys:String>
   <sys:String x:Key="IMVSColorTransformModu">Color Transformation</sys:String>
   <sys:String x:Key="IMVSLineFindModu">Line Search</sys:String>
+  <sys:String x:Key="LineFind">Line Search</sys:String>
   <sys:String x:Key="IMVSFastFeatureMatchModu">Fast Match</sys:String>
   <sys:String x:Key="IMVSFrameMeanModu">Frame Mean</sys:String>
   <sys:String x:Key="IMVSHistToolModu">Histogram</sys:String>

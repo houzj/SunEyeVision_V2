@@ -60,7 +60,7 @@ Core
 | 字符串参数 | `SevModule.Params` → `ModuleParam` 索引器（`ModuleParam.cs:20`） | 已实现 |
 | 参数默认值注入 | `SevModuleDeclaration.GetDefaultParams`（`:32`）/ `GetDeclaredDefaults`（`:81`） | 已实现（Algorithm.xml + AlgorithmTab/Group.xml） |
 | 二进制参数 | `CModuleParamBase.SetBinaryData/GetBinaryData`（`:88` / `:61`）；模块侧 `HasBinaryParam`（`:3943`）/ `SetBinaryParamDefault`（`:3952`） | 已实现 |
-| ROI 管理 | 写入：`SetDrawRoi*` / `SetInheritRoi` / `SetInheritBlind` / `SetMaskImage`；读取：`GetRoiType` / `TryGetDrawBox` / `TryGetDrawAnnulus` / `TryGetDrawPolygon`（`RoiManager.cs`） | 读写均有；绘制 ROI 按归一化坐标存储，读取时必须传当前图像宽高；优先级约定：输入端口（继承）> 参数页绘制 > 整幅图 |
+| ROI 管理 | 写入：`SetDrawRoi*` / `SetInheritRoi` / `SetInheritBlind` / `SetMaskImage`（`RoiManager.cs`）。**读取没有框架 API**：工具侧 `TryGetBinaryParam("RoiType")` 后按 `RoiBox`/`RoiLineCaliper` 结构解析（归一化坐标 × 当前图像宽高）；优先级约定：输入端口（继承）> 参数页绘制 > 整幅图 | 读写不对称：写入已实现，读取由工具侧解析（`ImageBinarizationModule.cs:190`、`ContourMatchModule.cs:293`、`LineFindModule.cs`）；`SetDrawRoi()` 仅在允许 IMAGE 时可用 |
 | 参数绑定/订阅 | `SevParamSubManager`（`:12`；`SetModuleParamBinding` `:35`、`GetModuleParamBinding` `:76`、`DelModuleParamBinding` `:165`） | 已实现（参数页"继承/绑定"用） |
 | 全局变量绑定 | `GlobalModuleManager`（`GlobalModuleManager.cs:8`；`BindGlobalVarParam` `:32`） | **部分缺口**（底层入口未全实现） |
 

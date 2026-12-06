@@ -72,3 +72,15 @@
 - 工具线不复制原厂 DLL；算法用 HALCON。
 - 提交信息用中文 Conventional Commits，经 UTF-8 文件 `git commit -F` 提交。
 
+## 七、工具线 A 进展（2026-12-06）
+
+直线查找 `LineFind` 已完成 S1–S7（构建 + 静态验证，待人工实机）：
+
+- 声明包 `modules/Location/LineFind/`（5 XML + `Librarys.Config` + 3 图标，端口/参数/参数页/显示全量沿用原厂）。
+- 工程 `tools/SunEyeVision.Tool.LineFind/`（`LineFindCs.dll`），参数读取走 `Params`，结果走 `PublishOutputValue`，ROI 解析 `RoiLineCaliper`，算法 HALCON 卡尺 + `fit_line_contour_xld`。
+- 宿主 `Release` 构建 0 错误；部署在 `artifacts/Release/SunEyeVision/Module(sp)/x64/Location/LineFind/`。
+- 证据与差异清单：`docs/collaboration/acceptance/直线查找-原厂取证与开工预检-20261206-112100.html`。
+- **待菜单/工具栏线**：`SunEyeVision.slnx` 增加 `tools/SunEyeVision.Tool.LineFind/SunEyeVision.Tool.LineFind.csproj`；可选补框架 ROI 读取/线卡尺默认写入入口（证据文档 §13 G1–G3）。
+- **未实现**：位置修正（Fixture*）、屏蔽区（`InputBlindPolygonString`/`ExternRoiType` 非空）连接即抛异常；不做静默降级。
+
+

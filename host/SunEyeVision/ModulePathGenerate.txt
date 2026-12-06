@@ -192,3 +192,4 @@ IMVSMultiLabelFilterModu # Module(sp)\x64\SplitCombination\IMVSMultiLabelFilterM
 ImageSource # Module(sp)\x64\Collection\ImageSource # IMAGE
 ContourMatch # Module(sp)\x64\Location\ContourMatch # NORMAL
 ImageBinarization # Module(sp)\x64\ImageProcessing\ImageBinarization # NORMAL
+LineFind # Module(sp)\x64\Location\LineFind # NORMAL

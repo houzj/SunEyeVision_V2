@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>直线查找（LineFind）原厂取证与开工预检</title>
+<style>
+  body { font-family: "Microsoft YaHei", "Segoe UI", sans-serif; max-width: 1180px; margin: 32px auto; padding: 0 20px; line-height: 1.65; color: #1f2328; }
+  h1 { font-size: 26px; border-bottom: 3px solid #2f6fba; padding-bottom: 10px; }
+  h2 { font-size: 20px; margin-top: 34px; border-left: 5px solid #2f6fba; padding-left: 10px; background: #f4f7fb; }
+  h3 { font-size: 16px; margin-top: 22px; }
+  table { border-collapse: collapse; width: 100%; margin: 12px 0; font-size: 13.5px; }
+  th, td { border: 1px solid #cfd6de; padding: 5px 8px; text-align: left; vertical-align: top; }
+  th { background: #eaf1f9; font-weight: 600; }
+  tr:nth-child(even) td { background: #fafbfc; }
+  code { background: #f0f2f4; padding: 1px 4px; border-radius: 3px; font-family: Consolas, monospace; font-size: 12.5px; }
+  .ok { color: #1a7f37; font-weight: 600; }
+  .warn { color: #b36b00; font-weight: 600; }
+  .bad { color: #c62828; font-weight: 600; }
+  .meta { color: #57606a; font-size: 13px; }
+  blockquote { border-left: 4px solid #d0d7de; margin: 12px 0; padding: 6px 14px; color: #4b5563; background: #f9fafb; }
+</style>
+</head>
+<body>
+<h1>直线查找（LineFind）原厂取证与开工预检</h1>
+<p class="meta">
+  工具线 A · S1（取证）+ S1.5/S2.5（L0 预检）合并记录 ·
+  创建：2026-12-06 11:21:00 ·
+  分支：<code>refactor/layer-restructure</code> ·
+  基线：<code>d0ad7341c</code>
+</p>
+
+<h2>0 一句话结论</h2>
+<blockquote>
+原厂 <code>Location\IMVSLineFindModu</code> 的静态证据齐全：24 个生效参数（另有 1 个被注释的 <code>FindOrient</code>）、
+Input 4 组 + Output 14 组端口、13 个显示对象、3 页签参数页；参数类构造、ROI 管理器类型与结果类字段类型均可从反编译源定位。
+<b>本工具可以开工</b>，无阻断性证据缺口；算法精度基准与卡尺内部语义属原生 dll，按 <code>unconfirmed</code> 登记。
+</blockquote>
+
+<h2>1 证据来源</h2>
+<h3>1.1 原厂静态包（唯一取证入口）</h3>
+<p>目录：<code>C:\Program Files\VisionMaster4.4.0\Applications\Module(sp)\x64\Location\IMVSLineFindModu\</code>（文件日期 2025-04-29 / 2025-05-16）</p>
+<table>
+<tr><th>文件</th><th>用途</th><th>本次使用</th></tr>
+<tr><td><code>IMVSLineFindModuAlgorithm.xml</code>（103 行）</td><td>参数名 + 默认值</td><td>24 项全量抄录（§3）</td></tr>
+<tr><td><code>IMVSLineFindModu.xml</code>（192 行）</td><td>端口声明</td><td>Base / Input / Output 全量抄录（§4）</td></tr>
+<tr><td><code>IMVSLineFindModuDisplay.xml</code>（184 行）</td><td>结果呈现与 Mapping</td><td>13 个对象全量抄录（§5）</td></tr>
+<tr><td><code>IMVSLineFindModuAlgorithmTab.xml</code>（625 行）</td><td>参数页结构、控件、联动</td><td>3 页签与控件全量登记（§6）</td></tr>
+<tr><td><code>ToolItemInfo.xml</code></td><td>工具箱条目</td><td><code>priority=11</code>（第 4 行）、<code>helpUrl=GUID-0D7A8AEC-9900-4AEE-84F6-BEE9AA78B187</code>（第 6 行）</td></tr>
+<tr><td><code>IMVSLineFindModuCs.dll</code></td><td>参数类 / 结果类</td><td>反编译源见 §7、§8</td></tr>
+<tr><td><code>IMVSLineFindModu.dll</code></td><td>原生算法</td><td>仅用于理解步骤，<span class="bad">不作为发布依赖</span></td></tr>
+<tr><td><code>IMVSLineFindModuImageEnable.png</code> / <code>_NormalLogo.png</code> / <code>_StateLogo.png</code></td><td>图标</td><td>按本方命名复制（S2）</td></tr>
+</table>
+<p><b>原厂包内没有</b> <code>Librarys.Config</code>、<code>App.ini</code>、<code>*Control.dll</code>（对照：同目录 <code>IMVSContourMatchModu</code> 三者都有）。<br>
+因此对话早前记录的「<code>Librarys.Config</code> 实际不存在」成立；本方 <code>Librarys.Config</code> 属本框架装载要求（<code>&lt;工具&gt;Cs.dll</code>），不是原厂证据。</p>
+
+<h3>1.2 反编译源（本仓，旧证据层）</h3>
+<table>
+<tr><th>文件</th><th>行数</th><th>关键位置</th></tr>
+<tr><td><code>legacy/docs/07-工具逆向/decompiled/Managed/LineFind/IMVSLineFindModuCs/LineFindParam.cs</code></td><td>543</td><td>枚举 13–84；构造函数 513–542</td></tr>
+<tr><td><code>legacy/docs/07-工具逆向/decompiled/Managed/LineFind/IMVSLineFindModuCs/LineFindResult.cs</code></td><td>105</td><td>字段 17–82；构造函数 88–104</td></tr>
+<tr><td><code>legacy/docs/07-工具逆向/decompiled/Managed/LineFind/IMVSLineFindModuCs/LineFindRoiManager.cs</code></td><td>46</td><td>构造函数 42–45；<code>SetInheritRoi</code> 19；<code>SetInheritBlind</code> 27</td></tr>
+<tr><td><code>legacy/docs/07-工具逆向/decompiled/Managed/LineFind/IMVSLineFindModuCs/IMVSLineFindModuTool.cs</code></td><td>64</td><td>类 11；构造函数 40–55；<code>Run()</code> 60–63</td></tr>
+</table>
+
+<h3>1.3 语言包（本方，核对显示名）</h3>
+<p><code>host/SunEyeVision/Lang/zh-cn.xaml</code> / <code>zh-tw.xaml</code> / <code>en-us.xaml</code>，结论见 §9。</p>
+
+<h2>2 命名映射（rule-026 中立化）</h2>
+<table>
+<tr><th>维度</th><th>原厂</th><th>本方</th></tr>
+<tr><td>模块目录</td><td><code>IMVSLineFindModu</code></td><td><code>LineFind</code></td></tr>
+<tr><td>声明文件</td><td><code>IMVSLineFindModuAlgorithm.xml</code> 等</td><td><code>LineFindAlgorithm.xml</code> 等</td></tr>
+<tr><td>程序集</td><td><code>IMVSLineFindModuCs.dll</code></td><td><code>LineFindCs.dll</code>（AssemblyName=<code>LineFindCs</code>）</td></tr>
+<tr><td>模块类</td><td><code>IMVSLineFindModuTool</code></td><td><code>LineFindModule</code></td></tr>
+<tr><td><code>ModuleName</code> 值 / <code>ModuleDisplayName</code></td><td><code>IMVSLineFindModu</code></td><td><code>LineFind</code>（文案键 <code>IMVSLineFindModu</code> 已存在，直接沿用）</td></tr>
+<tr><td>参数名 / 端口名 / <code>Mapping</code></td><td colspan="2"><b>一律保持原厂字符串</b>（数据契约，翻译即读不到）</td></tr>
+</table>
+
+<h2>3 参数清单（Algorithm.xml，24 项生效）</h2>
+<table>
+<tr><th>#</th><th>参数名</th><th>默认值</th><th>原生行号</th><th>参数页控件（Tab 行号）</th><th>参数页显示名</th><th>范围 / 备注</th></tr>
+<tr><td>1</td><td><code>AngleLimitEnable</code></td><td>False</td><td>4–6</td><td>Boolean（380）</td><td>Angle Check</td><td>勾选后启用角度判断</td></tr>
+<tr><td>2</td><td><code>RegionWidth</code></td><td>5</td><td>7–10</td><td>Integer（206）</td><td>Projection Width</td><td>1–100，受 <code>Expand</code> 折叠控制</td></tr>
+<tr><td>3</td><td><code>EdgePolarity</code></td><td>3</td><td>11–14</td><td>Enumeration（74）</td><td>EdgePolarity</td><td>1 黑到白 / 2 白到黑 / 3 任意</td></tr>
+<tr><td>—</td><td><code>FindOrient</code></td><td>1</td><td><span class="warn">15–18（整段注释，未生效）</span></td><td>—</td><td>—</td><td><b>不得</b>建参数、不得进参数页</td></tr>
+<tr><td>4</td><td><code>RejectDist</code></td><td>5</td><td>19–22</td><td>Integer（195）</td><td>Distance to remove</td><td>1–1000，受 <code>Expand</code> 控制</td></tr>
+<tr><td>5</td><td><code>FindMode</code></td><td>1</td><td>23–26</td><td>Enumeration（40）</td><td>Edge Type</td><td>1 最强 / 2 第一条 / 3 最后一条 / 4 接近中线</td></tr>
+<tr><td>6</td><td><code>AngleLimitHigh</code></td><td>180</td><td>27–30</td><td>Float（421，在 <code>RangAngleLimit</code> 内）</td><td>Angle Upper Limit</td><td>−180–180，步长 0.1</td></tr>
+<tr><td>7</td><td><code>FitFun</code></td><td>2</td><td>31–34</td><td>Enumeration（239）</td><td>RunParam_Fit Mode</td><td>1 LS / 2 Huber / 3 Tukey，受 <code>Expand</code> 控制</td></tr>
+<tr><td>8</td><td><code>RejectNum</code></td><td>0</td><td>35–38</td><td>Integer（153）</td><td>Number of Points to remove</td><td>0–998</td></tr>
+<tr><td>9</td><td><code>EdgeStrength</code></td><td>15</td><td>39–42</td><td>Integer（102）</td><td>EdgeThreshold</td><td>1–255</td></tr>
+<tr><td>10</td><td><code>AngleLimitLow</code></td><td>-180</td><td>43–46</td><td>Float（410，在 <code>RangAngleLimit</code> 内）</td><td>Angle Lowe Limit</td><td>−180–180，步长 0.1</td></tr>
+<tr><td>11</td><td><code>KernelSize</code></td><td>2</td><td>47–50</td><td>Integer（113）</td><td>KernelSize</td><td>1–50</td></tr>
+<tr><td>12</td><td><code>InitType</code></td><td>2</td><td>51–54</td><td>Enumeration（217）</td><td>RunParam_Initial Fit</td><td>1 ALS 全局 / 2 LLS 局部，受 <code>Expand</code> 控制</td></tr>
+<tr><td>13</td><td><code>RayNum</code></td><td>20</td><td>55–58</td><td>Integer_CircleFind（124）</td><td>Caliper Number</td><td>2–1000；<code>ROIBindingPath=CaliperNum</code>（134）</td></tr>
+<tr><td>14</td><td><code>FitPointsLimitEnable</code></td><td>False</td><td>59–62</td><td>Boolean（326）</td><td>Fit Points Check</td><td>联动 <code>RangFitPointsLimit</code></td></tr>
+<tr><td>15</td><td><code>FitPointsLimitLow</code></td><td>2</td><td>63–66</td><td>Integer（356，在 <code>RangFitPointsLimit</code> 内）</td><td>Fit Points Lower Limit</td><td>2–99999</td></tr>
+<tr><td>16</td><td><code>FitPointsLimitHigh</code></td><td>200</td><td>67–70</td><td>Integer（367）</td><td><span class="warn">Fit Error Upper Limit</span></td><td>2–99999；<b>原厂显示名即如此</b>（疑似文案错配，照抄不改）</td></tr>
+<tr><td>17</td><td><code>ScoreLimitEnable</code></td><td>False</td><td>71–74</td><td>Boolean（434）</td><td>Fit Error Check</td><td>联动 <code>RangScoreLimit</code></td></tr>
+<tr><td>18</td><td><code>ScoreLimitLow</code></td><td>0</td><td>75–78</td><td>Float（464）</td><td>Fit Error Lower Limit</td><td>0–9999，步长 0.1</td></tr>
+<tr><td>19</td><td><code>ScoreLimitHigh</code></td><td>9999</td><td>79–82</td><td>Float（474）</td><td>Fit Error Upper Limit</td><td>0–9999，步长 0.1</td></tr>
+<tr><td>20</td><td><code>RevertFindOrient</code></td><td>False</td><td>83–86</td><td>Boolean（137）</td><td>RevertFindOrient</td><td>—</td></tr>
+<tr><td>21</td><td><code>AngleNormalization</code></td><td>False</td><td>87–90</td><td>Boolean（145）</td><td>AngleNormalization</td><td>—</td></tr>
+<tr><td>22</td><td><code>LineAngleEnable</code></td><td>False</td><td>91–94</td><td>Boolean（267）</td><td>LineAngleEnable</td><td>受 <code>Expand</code> 控制；联动 ExpectAngle / RotateTolerance</td></tr>
+<tr><td>23</td><td><code>ExpectAngle</code></td><td>0</td><td>95–98</td><td>Float（292）</td><td>ExpectAngle</td><td>−180–180</td></tr>
+<tr><td>24</td><td><code>RotateTolerance</code></td><td>180</td><td>99–102</td><td>Float（305）</td><td>RotateTolerance</td><td>—</td></tr>
+</table>
+<p class="meta">参数页行号均指 <code>IMVSLineFindModuAlgorithmTab.xml</code>；原生行号指 <code>IMVSLineFindModuAlgorithm.xml</code>。</p>
+
+<h2>4 端口清单（IMVSLineFindModu.xml）</h2>
+<h3>4.1 Base（4–28）</h3>
+<p><code>ServerRepAddress</code>(6)、<code>ModuleName</code>(9)、<code>IsLoalModule</code>(12)、<code>ModuleViewMode</code>(15)、<code>ModuleDisplayName</code>(18)、<code>ModuleHelp</code>(21)、<code>IsSaveTabXml</code>(24)。均为框架基础字段，按原厂默认值照抄。</p>
+
+<h3>4.2 Input（29–75）</h3>
+<table>
+<tr><th>端口（行号）</th><th>Style</th><th>子项</th></tr>
+<tr><td><code>InputImage</code>(31)</td><td>IMAGE</td><td><code>InImage</code>(33,image,force)、<code>InImageWidth</code>(34,int,force)、<code>InImageHeight</code>(35,int,force)、<code>InImagePixelFormat</code>(36,int,force)</td></tr>
+<tr><td><code>InputROI</code>(39)</td><td>ROIBOX</td><td><code>ROI CenterPoint</code>(41,POINT: <code>roicenterx</code>/<code>roicentery</code>)、<code>roiwidth</code>(47)、<code>roiheight</code>(48)、<code>roiangle</code>(49)</td></tr>
+<tr><td><code>Position Correction Info</code>(52)</td><td>FIXTURE</td><td><code>Fixtured Point</code>(54: <code>FixtureInitPointX/Y</code>)、<code>FixtureInitAngle</code>(60)、<code>FixtureInitScaleX/Y</code>(61/62)、<code>Unfixtured Point</code>(63: <code>FixtureRunPointX/Y</code>)、<code>FixtureRunAngle</code>(69)、<code>FixtureRunScaleX/Y</code>(70/71)</td></tr>
+<tr><td><code>InputBlindPolygonString</code>(74)</td><td>string</td><td>屏蔽区字符串（非 force）</td></tr>
+</table>
+
+<h3>4.3 Output（77–188）</h3>
+<table>
+<tr><th>端口（行号）</th><th>类型 / Style</th><th>子项（行号）</th></tr>
+<tr><td><code>ModuRunTime</code>(79)</td><td>float，force</td><td>—</td></tr>
+<tr><td><code>ModuStatus</code>(80)</td><td>int，force</td><td>—</td></tr>
+<tr><td><code>OutputLine</code>(81)</td><td>LINE</td><td><code>LineStartPoint</code>(83: X 85 / Y 86)、<code>LineEndPoint</code>(89: X 91 / Y 92)</td></tr>
+<tr><td><code>Midpoint</code>(97)</td><td>POINT，<b>AccessMode=RW</b></td><td><code>PointMidX</code>(99)、<code>PointMidY</code>(101)（均 IsShow=true、RW）</td></tr>
+<tr><td><code>LineAngle</code>(105)</td><td>float，force</td><td>—</td></tr>
+<tr><td><code>LineFitError</code>(106)</td><td>float，force</td><td>—</td></tr>
+<tr><td><code>Linear Contour Point</code>(107)</td><td>POINT，IsArray</td><td><code>EdgePointX</code>(109)、<code>EdgePointY</code>(110)（AutoSubscribe=false）</td></tr>
+<tr><td><code>EdgePointNum</code>(113)</td><td>int</td><td>—（AutoSubscribe=false）</td></tr>
+<tr><td><code>EdgePointStatus</code>(114)</td><td>int，IsArray</td><td>—（AutoSubscribe=false）</td></tr>
+<tr><td><code>ROI</code>(115)</td><td>ROIBOX</td><td><code>DetectRectCenterPoint</code>(117: <code>DetectCenterX</code> 119 / <code>DetectCenterY</code> 120)、<code>DetectWidth</code>(123)、<code>DetectHeight</code>(124)、<code>DetectAngle</code>(125)</td></tr>
+<tr><td><code>CaliperBox</code>(128)</td><td>ROIBOX，IsArray</td><td><code>CaliperCenterPoint</code>(130: X 132 / Y 133)、<code>CaliperWidth</code>(136)、<code>CaliperHeight</code>(137)、<code>CaliperAngle</code>(138)</td></tr>
+<tr><td><code>DetectCaliperBox</code>(141)</td><td>ROIBOX，IsArray</td><td><code>DetectCaliperCenterPoint</code>(143: X 145 / Y 146)、<code>DetectCaliperWidth</code>(149)、<code>DetectCaliperHeight</code>(150)、<code>DetectCaliperAngle</code>(151)</td></tr>
+<tr><td><code>BlindPolygon</code>(154)</td><td>ROIPOLYGON，IsArray</td><td><code>BlindPolygonPointNum</code>(156)、<code>BlindPolygonPoints</code>(157: X 159 / Y 160，均 IsArray)</td></tr>
+<tr><td><code>BlindPolygonString</code>(165)</td><td>string，IsArray</td><td>—</td></tr>
+<tr><td><code>Output Position Correction Info</code>(166)</td><td>FIXTURE，<b>Visible=false</b></td><td>整组 Visible=false：<code>OutputFixtureInitPointX/Y</code>(170/171)、<code>OutputFixtureInitAngle</code>(174)、<code>OutputFixtureInitScaleX/Y</code>(175/176)、<code>OutputFixtureRunPointX/Y</code>(179/180)、<code>OutputFixtureRunAngle</code>(183)、<code>OutputFixtureRunScaleX/Y</code>(184/185)</td></tr>
+<tr><td><code>TransmitInfo</code>(190)</td><td>空 Category</td><td>—</td></tr>
+</table>
+
+<h2>5 显示对象与 Mapping（Display.xml，13 个对象）</h2>
+<table>
+<tr><th>对象（行号）</th><th>Type</th><th>可见</th><th>Feature → Mapping</th></tr>
+<tr><td><code>InputImage</code>(6)</td><td>image</td><td>true</td><td>Image→<code>InImage</code>(8)；Height→<code>InImageHeight</code>(10)；Width→<code>InImageWidth</code>(12)；PixelFormat→<code>InImagePixelFormat</code>(14)（<b>输入映射</b>）</td></tr>
+<tr><td><code>Line Result</code>(18)</td><td>line</td><td>true</td><td>StartLineX→<code>LineStartPointX</code>(20)；StartLineY→<code>LineStartPointY</code>(22)；EndLineX→<code>LineEndPointX</code>(24)；EndLineY→<code>LineEndPointY</code>(26)；Tips→逗号列表(28)；Status→<code>ModuStatus</code>(30)</td></tr>
+<tr><td><code>Through Line</code>(34)</td><td>line</td><td><b>false</b></td><td>同 Line Result 四坐标(36–42)；Tips 被注释(44)；Status→<code>ModuStatus</code>(46)；<code>IsThroughLine=true</code> Mapping=<code>NULL</code>(48)</td></tr>
+<tr><td><code>Contour Point</code>(52)</td><td>point</td><td>true</td><td>CenterX→<code>EdgePointX</code>(54)、CenterY→<code>EdgePointY</code>(56)（ArrayMatch）；Tips(58) ArrayMatch；Status→<code>EdgePointStatus</code>(60) ArrayMatch；Num→<code>EdgePointNum</code>(62)</td></tr>
+<tr><td><code>CaliperBox</code>(66)</td><td>rect</td><td>true</td><td>CenterX/Y→<code>CaliperCenterX/Y</code>(68/70)；Width/Height→<code>CaliperWidth/Height</code>(72/74)；Angle→<code>CaliperAngle</code>(76)；Status→<code>ModuStatus</code>(78)（均 ArrayMatch）</td></tr>
+<tr><td><code>DetectCaliperBox</code>(82)</td><td>rect</td><td>true</td><td>→<code>DetectCaliperCenterX/Y</code>(84/86)、<code>DetectCaliperWidth/Height</code>(88/90)、<code>DetectCaliperAngle</code>(92)、<code>ModuStatus</code>(94)</td></tr>
+<tr><td><code>ROI</code>(98)</td><td>rect</td><td>true</td><td>CenterX/Y→<code>DetectCenterX/Y</code>(100/102)；Width/Height→<code>DetectWidth/Height</code>(104/106)；Angle→<code>DetectAngle</code>(108)；Tips(110)；Status→<code>ModuStatus</code>(112)</td></tr>
+<tr><td><code>Fixtured Point</code>(116)</td><td>point</td><td>true</td><td>CenterX/Y→<code>OutputFixtureInitPointX/Y</code>(118/120)；Tips(122)；Status Mapping=NULL(124)</td></tr>
+<tr><td><code>Unfixtured Point</code>(128)</td><td>point</td><td>true</td><td>CenterX/Y→<code>OutputFixtureRunPointX/Y</code>(130/132)；Tips(134)；Status NULL(136)</td></tr>
+<tr><td><code>Show Text</code>(140)</td><td>text</td><td>true</td><td>PositionX/Y→<code>PointMidX/PointMidY</code>(142/144)；FontSize NULL(146)；Angle NULL(148)；Content=<code>{ModuleDisplayName}</code>(150)；Status→<code>ModuStatus</code>(152)</td></tr>
+<tr><td><code>Data Record</code>(156)</td><td>datarecord</td><td>true</td><td>Content 逗号列表→<code>ModuStatus,LineStartPointX,LineStartPointY,LineEndPointX,LineEndPointY,LineAngle,LineFitError</code>(158)；Num NULL(160)</td></tr>
+<tr><td><code>Result List</code>(164)</td><td>datalist</td><td>true</td><td>Colume 列表文字(166)；Num NULL(168)</td></tr>
+<tr><td><code>ExternROI</code>(172)</td><td>polygon</td><td>true</td><td>PointNum→<code>BlindPolygonPointNum</code>(174)；PointX/YArray→<code>BlindPolygonPointsX/Y</code>(175/176)；FillColor NULL(177)；Status→<code>ModuStatus</code>(178)</td></tr>
+</table>
+<p class="meta">L2 口径：单值 Mapping 必须是输出叶子名；<b>排除</b> <code>InputImage</code> 的 4 个输入映射；<code>Tips</code>/<code>Data Record.Content</code> 是逗号列表，不做单值校验。</p>
+
+<h2>6 参数页结构（AlgorithmTab.xml，3 页签）</h2>
+<h3>6.1 <code>Tab_Basic Params</code>（4–35）</h3>
+<ul>
+<li><code>GroupLinkItem ImageSourceGroup</code>(6–8)</li>
+<li><code>Category Tab_ROI Area</code>(9, CanTriggerRun=TRUE) 内含：<code>RoiSelectGroup</code>(11–13)、<code>ROISelecter RoiType</code>(14–22, DisplayName=<code>Shape</code>, <code>SelectType=Single</code>, <code>ROISelection=LineCaliper</code>)、<code>InheritWayGroup</code>(23–25)、<code>ExternROITypeGroup</code>(26–28)、<code>AssistGroup</code>(29–31)</li>
+</ul>
+
+<h3>6.2 <code>Tab_Run Params</code>（36–321）</h3>
+<ul>
+<li><code>Enumeration FindMode</code>(40)：Best=1(50–54, 文案 RunParam_Max)、First=2(56–60)、Last=3(62–66, RunParam_Last)、Mid=4(68–72, RunParam_Close To Mid)</li>
+<li><code>Enumeration EdgePolarity</code>(74)：BlackToWhite=1(84–88, Dark to Light)、WhiteToBlack=2(90–94)、Both=3(96–100, RunParam_Both)</li>
+<li><code>Integer EdgeStrength</code>(102–112)：1–255；<code>Integer KernelSize</code>(113–123)：1–50</li>
+<li><code>Integer_CircleFind RayNum</code>(124–136)：2–1000，<code>ROIBindingPath=CaliperNum</code>(134)，<code>SubscribeVisible=False</code>(135)</li>
+<li><code>Boolean RevertFindOrient</code>(137)、<code>Boolean AngleNormalization</code>(145)、<code>Integer RejectNum</code>(153)：0–998</li>
+<li><code>Expand</code>(164–194)：<code>CurValue=False</code> 时对 <code>RejectDist</code>/<code>RegionWidth</code>/<code>InitType</code>/<code>FitFun</code>/<code>LineAngleEnable</code> 施加 <code>HiddenOperation</code>（Setter 见 175–191）</li>
+<li><code>Integer RejectDist</code>(195)：1–1000；<code>Integer RegionWidth</code>(206)：1–100；<code>Enumeration InitType</code>(217)：ALS=1/LLS=2；<code>Enumeration FitFun</code>(239)：LS=1/Huber=2/Tukey=3</li>
+<li><code>Boolean LineAngleEnable</code>(267)：勾选后使能 <code>ExpectAngle</code>(292, −180–180) 与 <code>RotateTolerance</code>(305)</li>
+</ul>
+
+<h3>6.3 <code>ResultShow</code>（322–623）</h3>
+<ul>
+<li><code>Category Tab_Check Result</code>(324, SubscribeVisible=False)：<code>Boolean FitPointsLimitEnable</code>(326)+<code>IntegerBettween RangFitPointsLimit</code>(346–379, 范围 2–99999)、<code>Boolean AngleLimitEnable</code>(380)+<code>FloatBettween RangAngleLimit</code>(400–433, −180–180 步长 0.1)、<code>Boolean ScoreLimitEnable</code>(434)+<code>FloatBettween RangScoreLimit</code>(453–485, 0–9999 步长 0.1，<code>CustomVisible=False</code>)</li>
+<li><code>Category Tab_Image Display</code>(488)：9 个 <code>ImageViewConfig</code> —— <code>LineFiled</code>(490)、<code>ThroughLine</code>(500)、<code>OutlinePoint</code>(510)、<code>CheckZone</code>(520)、<code>CaliperBox</code>(530)、<code>DetectCaliperBox</code>(540)、<code>FixtureInitPoint</code>(550)、<code>FixtureRunPoint</code>(573)、<code>BlindZone</code>(596)</li>
+<li><code>GroupLinkItem TextDisplayGroup</code>(609–611)、<code>Button_ResetAlgoParams</code>(616–618)、<code>GroupLinkItem BottomCommandGroup</code>(621–623)</li>
+</ul>
+
+<h2>7 参数类与 ROI 管理器（LineFindParam.cs）</h2>
+<ul>
+<li>枚举：<code>FindModeEnum</code> Best=1/First=2/Last=3/Mid=4（13–31）；<code>EdgePolarityEnum</code> BlackToWhite=1/WhiteToBlack=2/Both=3（36–50）；<code>InitTypeEnum</code> ALS=1/LLS=2（55–65）；<code>FitFunEnum</code> LS=1/Huber=2/Tukey=3（70–84）。</li>
+<li>构造函数（513–542）：
+  <ul>
+  <li><code>inputImage = new InputItem(this, INPUT_TYPE_IMAGE, {"InImage","InImageWidth","InImageHeight","InImagePixelFormat"})</code>（516）</li>
+  <li><code>ModuRoiManager = new LineFindRoiManager(this, "RoiType", "LineCaliper")</code>（517）→ ROI 参数名 <code>RoiType</code>，ROI 类型 <code>LineCaliper</code></li>
+  <li>参数 <code>ParamItem</code> 注册 518–541，名称与 Algorithm.xml 完全一致；数值型还带 (Max, Min)：<code>EdgeStrength(255,1)</code>、<code>KernelSize(50,1)</code>、<code>RayNum(1000,2)</code>、<code>ExpectAngle(180,−180)</code>、<code>RejectNum(998)</code>、<code>RejectDist(1000,1)</code>、<code>RegionWidth(100,1)</code>、<code>FitPointsLimitLow/High(99999,2)</code>、<code>AngleLimitLow/High(180,−180)</code>、<code>ScoreLimitLow/High(9999)</code></li>
+  </ul>
+</li>
+<li><code>LineFindRoiManager</code>（LineFindRoiManager.cs 42–45）只包装框架 <code>RoiManager</code>：<code>RoiRectangle</code> setter → <code>SetInheritRoi</code>（15–21），<code>BlindPolygonString</code> setter → <code>SetInheritBlind</code>（23–29）。</li>
+</ul>
+
+<h2>8 结果类字段（LineFindResult.cs）</h2>
+<table>
+<tr><th>字段（行号）</th><th>类型</th><th>说明</th></tr>
+<tr><td><code>ModuStatus</code>(17)</td><td>int</td><td>模块状态</td></tr>
+<tr><td><code>OutputLine</code>(22)</td><td><code>Line</code></td><td>输出直线（起终点）</td></tr>
+<tr><td><code>Midpoint</code>(27)</td><td><code>PointF</code></td><td>中点</td></tr>
+<tr><td><code>LineAngle</code>(32)</td><td>float</td><td>直线角度</td></tr>
+<tr><td><code>LineFitError</code>(37)</td><td>float</td><td>拟合误差</td></tr>
+<tr><td><code>LinearContourPoint</code>(42)</td><td><code>List&lt;PointF&gt;</code></td><td>轮廓点</td></tr>
+<tr><td><code>EdgePointNum</code>(47)</td><td>int</td><td>边缘点个数</td></tr>
+<tr><td><code>EdgePointStatus</code>(52)</td><td><code>List&lt;int&gt;</code></td><td>轮廓点状态</td></tr>
+<tr><td><code>ROI</code>(57)</td><td><code>RectBox</code></td><td>检测区域</td></tr>
+<tr><td><code>CaliperBox</code>(62)</td><td><code>List&lt;RectBox&gt;</code></td><td>卡尺框</td></tr>
+<tr><td><code>DetectCaliperBox</code>(67)</td><td><code>List&lt;RectBox&gt;</code></td><td>卡尺检测区</td></tr>
+<tr><td><code>BlindPolygonPointNum</code>(72)</td><td><code>List&lt;int&gt;</code></td><td>屏蔽区多边形点数</td></tr>
+<tr><td><code>BlindPolygonPoints</code>(77)</td><td><code>List&lt;PointF&gt;</code></td><td>屏蔽区多边形点集</td></tr>
+<tr><td><code>BlindPolygonString</code>(82)</td><td><code>List&lt;string&gt;</code></td><td>屏蔽区字符串</td></tr>
+</table>
+<p>工具类 <code>IMVSLineFindModuTool</code>：构造函数 <code>()</code> / <code>(object param)</code> / <code>(ISubjectModel)</code>（40–55）；<code>Run()</code> 仅调用 <code>SyncSelfRun(ID)</code>（60–63），<b>托管层无算法体</b> —— 算法在原生 <code>IMVSLineFindModu.dll</code>，本方需自行用 HALCON 实现（S5）。</p>
+
+<h2>9 语言键核对（三语）</h2>
+<table>
+<tr><th>键</th><th>zh-cn（行号）</th><th>en-us（行号）</th><th>结论</th></tr>
+<tr><td><code>IMVSLineFindModu</code></td><td>直线查找（1554）</td><td>Line Search（1576）</td><td class="ok">三语均存在，直接作文案键</td></tr>
+<tr><td><code>RunParam_Initial Fit</code></td><td>初始拟合（5928）</td><td>Initial Fit（5824）</td><td class="ok">存在</td></tr>
+<tr><td><code>RunParam_Fit Mode</code></td><td>拟合方式（1427）</td><td>Fit Mode（1449）</td><td class="ok">存在</td></tr>
+<tr><td><code>EdgePolarity</code> / <code>EdgeThreshold</code></td><td>7078 / 636</td><td>6965 / 645</td><td class="ok">存在</td></tr>
+<tr><td><code>Caliper Number</code> / <code>Projection Width</code></td><td>3009 / 3010</td><td>3021 / 3022</td><td class="ok">存在</td></tr>
+<tr><td><code>Number of Points to remove</code> / <code>Distance to remove</code></td><td>3011 / 3012</td><td>3023 / 3024</td><td class="ok">存在</td></tr>
+<tr><td><code>Fit Points Check/Range</code>、<code>Angle Check</code>、<code>Fit Error Check/Range</code></td><td>3181/3182、2898、3177/3178</td><td>3193/3194、2916、3189/3190</td><td class="ok">存在</td></tr>
+<tr><td><code>RevertFindOrient</code> / <code>AngleNormalization</code> / <code>LineAngleEnable</code> / <code>ExpectAngle</code> / <code>RotateTolerance</code></td><td>9247 / 9248 / 10774 / 10777 / 10776</td><td>9087 / 9088 / 10583 / 10586 / 10585</td><td class="ok">存在</td></tr>
+<tr><td><code>Shape</code></td><td>形状（2689）</td><td>Shape（2706）</td><td class="ok">存在</td></tr>
+<tr><td>裸键 <code>LineFind</code></td><td>—</td><td>—</td><td class="bad">不存在；不得新增，统一用 <code>IMVSLineFindModu</code></td></tr>
+</table>
+
+<h2>10 结论三分（已证实 / 推断 / 未确认）</h2>
+<h3>10.1 已证实（可直接落地）</h3>
+<ul>
+<li>24 个生效参数名、默认值、参数页控件类型、显示名、范围、行号（§3）。</li>
+<li>1 个被注释参数 <code>FindOrient</code>（Algorithm.xml 15–18），不建参数、不进界面。</li>
+<li>Input 4 组 / Output 14 组端口名、层级、IsForce、AccessMode、IsArray、Visible（§4）。</li>
+<li>13 个显示对象及其 Feature→Mapping（§5）。</li>
+<li>3 页签结构、9 个 <code>ImageViewConfig</code>、3 个区间控件、<code>Expand</code> 折叠集合（§6）。</li>
+<li>ROI 管理器名 <code>RoiType</code> + ROI 类型 <code>LineCaliper</code>（LineFindParam.cs:517）。</li>
+<li>结果 14 个字段的名称与类型（LineFindResult.cs:17–82）。</li>
+<li>工具显示名键 <code>IMVSLineFindModu</code> 三语齐全（§9）。</li>
+</ul>
+
+<h3>10.2 推断（有依据但未逐位验证）</h3>
+<ul>
+<li><code>Midpoint</code> 的 <code>AccessMode=RW</code>（工具映射 97–103）表明原厂允许下游反写中点；本方是否支持输出端口回写，需在 S4 用框架现有 <code>AccessMode</code> 行为核对。</li>
+<li><code>EdgePointStatus</code> 的取值语义（0/1 或其他）无原厂说明；只能按“状态位，0 为未命中”近似，S5 需在结果发布时保持数组长度与 <code>LinearContourPoint</code> 一致。</li>
+<li><code>FitPointsLimitHigh</code> 参数页显示名写作 “Fit Error Upper Limit”（367–373），与 <code>ScoreLimit*</code> 撞名；判断为原厂文案错配，先照抄。</li>
+</ul>
+
+<h3>10.3 未确认（unconfirmed，不得宣称同构）</h3>
+<table>
+<tr><th>项</th><th>缺失内容</th><th>本方处理</th><th>影响面</th></tr>
+<tr><td>卡尺内部算法</td><td>原生 <code>IMVSLineFindModu.dll</code> 的投影/边缘提取细节（一维投影核、亚像素插值、极值挑选顺序）</td><td>S5 用 HALCON 卡尺 + 拟合近似实现</td><td>边缘定位亚像素精度、<code>EdgePointStatus</code> 判定可能不一致</td></tr>
+<tr><td>拟合方式数值细节</td><td>Huber/Tukey 的阈值常数未公开</td><td>按 HALCON <code>fit_line_contour_xld</code> 的 <code>'huber'/'tukey'</code> 算法</td><td>拟合误差数值可能有偏差</td></tr>
+<tr><td><code>EdgePointStatus</code> 值域</td><td>无任何静态/文档说明</td><td>按 0/1 布尔语义</td><td>下游若按状态统计会受影响</td></tr>
+<tr><td>角度归一化口径</td><td><code>AngleNormalization</code> 的归一区间（0–180 / −90–90 / 0–360）</td><td>先按 0–180 处理并在界面保持开关</td><td><code>LineAngle</code> 数值区间</td></tr>
+</table>
+
+<h2>11 L0 开工预检（S1.5 / S2.5）</h2>
+<p>依据：<code>08-pitfalls.md</code> A 段、<code>06-acceptance.md</code> L0、<code>07-framework-capabilities.md</code>。</p>
+<table>
+<tr><th>#</th><th>检查项</th><th>本工具结论</th></tr>
+<tr><td>A1</td><td>只出现在界面声明的参数必须建出来</td><td class="ok">已实测：AlgorithmTab 控件名 24 个与 Algorithm.xml 参数名 24 个<b>完全一致</b>（脚本比对，差集为空）。三个区间容器 <code>RangFitPointsLimit</code>/<code>RangAngleLimit</code>/<code>RangScoreLimit</code> 不注册参数，其子参数均已进 Algorithm.xml（与 <code>ContourMatch</code> 的 <code>RangAngle</code> 同构）；<code>RoiType</code> 为二进制 ROI 参数，不走 Algorithm.xml。无 A1 风险。</td></tr>
+<tr><td>A2</td><td>屏蔽区 ROI 需写 <code>ExternRoiType</code> 空头</td><td class="ok">适用：本工具有 <code>InputBlindPolygonString</code> 与 <code>BlindPolygon</code> 输出，S4 需 <code>EnsureEmptyExternRoi</code> 同类处理。</td></tr>
+<tr><td>A3</td><td>参数名必须与 Algorithm.xml 一致</td><td class="ok">已全量比对（§3），24 个名字逐一对应。</td></tr>
+<tr><td>A4</td><td><code>Display.Mapping</code> 必须是输出叶子名</td><td class="ok">已全量导出（§5），除输入映射/逗号列表外均命中 Output 叶子。</td></tr>
+<tr><td>A5</td><td><code>ToolItemInfo.xml</code> 与声明包必须进 <code>Modules/&lt;分类&gt;/&lt;工具&gt;/</code></td><td class="ok">S2 落 <code>modules/Location/LineFind/ToolItemInfo.xml</code>，priority 取原厂 11。</td></tr>
+<tr><td>A6</td><td>实例化类型与构造函数签名</td><td class="warn">原厂 <code>ToolItemInfo.xml</code> 无 <code>customInstanceFullName</code>；本方 <code>ContourMatch</code> 同样不带。S3 按框架默认规则（按 <code>&lt;工具&gt;</code> 名解析）核对，构造函数保持 <code>(object, string)</code>。</td></tr>
+<tr><td>A7</td><td>端口名与子项名逐层一致</td><td class="ok">§4 已按层级抄录；<code>ROI CenterPoint</code> 带空格、<code>Linear Contour Point</code>/<code>Position Correction Info</code>/<code>Output Position Correction Info</code> 带空格，必须原样保留。</td></tr>
+<tr><td>A8</td><td>绘制 ROI 执行侧取不到</td><td class="warn">能力表（<code>07-framework-capabilities.md</code> §2.3）写的 <code>RoiManager.GetRoiType/TryGetDrawBox/TryGetDrawAnnulus/TryGetDrawPolygon</code> <b>在本分支与 main 均不存在</b>（<code>RoiManager.cs</code> 只有写入入口）。现有两个工具的实际做法是：在工具里 <code>TryGetBinaryParam("RoiType")</code> 后按 <code>RoiBox</code> 结构解析（<code>ImageBinarizationModule.cs:190</code>、<code>ContourMatchModule.cs:293</code>）。本工具按同一既有做法解析 <code>RoiLineCaliper</code>（<code>fStartX/fStartY/fEndX/fEndY/fWidth/fHeight/fAngle/nNum</code>，归一化），首字节 = 1 视为整幅图。</td></tr>
+<tr><td>A9</td><td><code>LinkName</code> 必须在 <code>modules/Group.xml</code> 有同名分组</td><td class="ok">7 个分组全部存在：<code>ImageSourceGroup</code>(5)、<code>RoiSelectGroup</code>(42)、<code>AssistGroup</code>(243)、<code>InheritWayGroup</code>(981)、<code>ExternROITypeGroup</code>(2489)、<code>TextDisplayGroup</code>(2767)、<code>BottomCommandGroup</code>(2938)。</td></tr>
+<tr><td>A10</td><td>分类根目录 <code>ToolGroup.xml</code></td><td class="ok"><code>modules/Location/ToolGroup.xml</code> 已存在。</td></tr>
+<tr><td>A11</td><td><code>ModulePathGenerate.txt</code> 登记</td><td class="ok">已在 <code>host/SunEyeVision/ModulePathGenerate.txt</code> 末尾登记 <code>LineFind # Module(sp)\x64\Location\LineFind # NORMAL</code>（与 <code>ContourMatch</code>/<code>ImageBinarization</code> 同格式）。</td></tr>
+<tr><td>A12</td><td>工具名撞语言键</td><td class="ok"><code>LineFind</code> 裸键不存在（§9），但 <code>ModuleName</code> 用 <code>LineFind</code> 而工具箱文案靠 <code>IMVSLineFindModu</code>；与 <code>ContourMatch</code> 同构即可。</td></tr>
+<tr><td>L0-2</td><td>框架能力是否齐全</td><td class="ok"><code>ROISelecter</code>、<code>Integer_CircleFind</code>（绑定 <code>ROISourceData.CurROIData.CaliperNum</code>，<code>SevLineCaliperRoiParameter</code>/<code>LineCaliperROIModel</code> 均有该属性）、<code>IntegerBettween</code>、<code>FloatBettween</code>、<code>ImageViewConfig</code>、<code>Button_ResetAlgoParams</code>、<code>GroupLinkItem</code>、<code>Expand</code> 均有现成行类；<code>RoiType.ROI_TYPE_LINECALIPER=5</code> 在 <code>RoiManager</code> 白名单内。缺口见 §13。</td></tr>
+<tr><td>L0-3</td><td>声明包六件齐全、命名一致</td><td class="ok">S2 产出 6 XML + 3 图标；<code>Librarys.Config</code> 按本方装载要求补（原厂无，§1.1）。</td></tr>
+<tr><td>L0-6</td><td>不引原厂二进制 / WPF / 宿主</td><td class="ok">csproj 只引 Core / Contracts / Data + <code>halcondotnetxl</code>(Private=false)。</td></tr>
+<tr><td>L0-7</td><td>未实现部分抛异常</td><td class="ok">S4/S5 未覆盖的端口或参数一律抛异常，不做空实现。</td></tr>
+</table>
+
+<h2>12 下一步（S2 起）</h2>
+<ol>
+<li>S2：<code>modules/Location/LineFind/</code> 六件 + 3 图标 + <code>Librarys.Config</code>，按 §3–§6 逐项落地。</li>
+<li>S3：<code>tools/SunEyeVision.Tool.LineFind/</code>（AssemblyName <code>LineFindCs</code>），登记 slnx 与 <code>ModulePathGenerate.txt</code> 清单。</li>
+<li>S4：参数类 + 端口读写 + ROI 管理器（<code>RoiType</code>/<code>LineCaliper</code>）。</li>
+<li>S5：HALCON 卡尺 + 直线拟合，产出 <code>OutputLine/Midpoint/LineAngle/LineFitError/LinearContourPoint/EdgePointStatus/CaliperBox/DetectCaliperBox</code>。</li>
+<li>S6：单工具 Release 构建 + L2 六项；S7：差异清单 + 分类卡回填 + 交人工验收。</li>
+</ol>
+<h2>13 框架缺口与文档偏差（交菜单/工具栏线）</h2>
+<table>
+<tr><th>#</th><th>缺口</th><th>证据</th><th>本工具临时做法</th><th>建议归属</th></tr>
+<tr><td>G1</td><td><code>RoiManager</code> 没有 ROI 读取入口</td><td><code>RoiManager.cs</code> 仅 <code>SetDrawRoi/SetInheritRoi/SetInheritBlind/SetMaskImage</code>（main 与 <code>refactor/layer-restructure</code> 一致）；全仓无 <code>TryGetDrawBox</code>/<code>GetRoiType</code></td><td>工具侧 <code>TryGetBinaryParam("RoiType")</code> 解析 <code>RoiLineCaliper</code>（与 <code>ImageBinarizationModule.cs:190</code>、<code>ContourMatchModule.cs:293</code> 同一既有做法）</td><td>菜单线补统一读取入口后，两个既有工具与本工具一并改调用</td></tr>
+<tr><td>G2</td><td>线卡尺没有默认 ROI 写入入口</td><td><code>RoiManager.SetDrawRoi()</code> 只在允许 IMAGE 时写整幅图（<code>RoiManager.cs:78</code>），否则抛 <code>-536869612</code>；无 <code>RoiLineCaliper</code> 重载</td><td>参数对象构造传 <code>"Full LineCaliper"</code>（原厂 <code>LineFindParam.cs:517</code> 只有 <code>"LineCaliper"</code>；<code>"Full"</code> 是为满足本方创建钩子，与 <code>ContourMatchParam.cs:25</code> 的 <code>"Full Box Polygon"</code> 同做法），首字节=1 视为整幅图</td><td>菜单线补 <code>SetDrawRoi(RoiLineCaliper,…)</code> 后去掉 <code>"Full"</code> 偏差</td></tr>
+<tr><td>G3</td><td>屏蔽区二进制无读写入口</td><td><code>ExternRoiType</code> 头 <code>[类型][条目数]</code> 由工具自行写空值（<code>ContourMatchParam.cs:33</code>）；<code>InputBlindPolygonString</code> 无框架解析</td><td>S4/S5 按同一二进制口径解析/写默认；原厂 <code>BlindPolygonString</code> 的字符串格式需在 S4 补一笔取证（原生 dll 内）</td><td>菜单线统一 ROI/屏蔽区二进制入口</td></tr>
+<tr><td>G4</td><td>技能文档与实际代码不一致</td><td><code>07-framework-capabilities.md</code> §2.3 声称 <code>RoiManager</code> 有 <code>GetRoiType/TryGetDrawBox/TryGetDrawAnnulus/TryGetDrawPolygon</code>；<code>02-declaration.md</code> §6 称 <code>customInstanceFullName</code> 必填且构造为 <code>(object,string)</code>，实际 <code>ContourMatch</code> 不写该字段、构造为 <code>(object)</code>（<code>ContourMatchModule.cs:52</code>，<code>ToolBoxItemData.cs:281-315</code> 两条分支）</td><td>S7 收口时按代码事实回填两张表，避免下个工具重复判断</td><td>本线（<code>.codebuddy/skills</code> 归本线可改）</td></tr>
+</table>
+
+<h2>14 S2 落地记录（声明包）</h2>
+<table>
+<tr><th>文件</th><th>来源</th><th>改名/差异</th></tr>
+<tr><td><code>modules/Location/LineFind/LineFind.xml</code></td><td>原厂 <code>IMVSLineFindModu.xml</code></td><td>仅 <code>ModuleName</code>/<code>ModuleDisplayName</code> 改 <code>LineFind</code>；端口名全部保持原厂</td></tr>
+<tr><td><code>LineFindAlgorithm.xml</code></td><td>原厂同名 Algorithm.xml</td><td>原样（无模块名）</td></tr>
+<tr><td><code>LineFindAlgorithmTab.xml</code></td><td>原厂同名 AlgorithmTab.xml</td><td>原样（页签/分组/控件全保留）</td></tr>
+<tr><td><code>LineFindDisplay.xml</code></td><td>原厂同名 Display.xml</td><td>原样（13 对象、Mapping 全保留）</td></tr>
+<tr><td><code>ToolItemInfo.xml</code></td><td>原厂同名文件</td><td><code>name</code>=<code>LineFind</code>、<code>priority</code>=11、<code>helpUrl</code> 保留原厂 GUID；不写 <code>customInstanceFullName</code>（与 <code>ContourMatch</code> 一致，走 <code>{Info}Cs</code> 反射分支）</td></tr>
+<tr><td><code>Librarys.Config</code></td><td>本方装载要求（原厂包无此文件）</td><td><code>LineFindCs.dll</code> + <code>halcondotnetxl.dll</code></td></tr>
+<tr><td>三图标</td><td>原厂 PNG</td><td><code>LineFind_NormalLogo.png</code>/<code>LineFind_StateLogo.png</code>/<code>LineFindImageEnable.png</code></td></tr>
+<tr><td>语言键</td><td>本方 Lang 三语</td><td>新增 <code>x:Key="LineFind"</code> → 直线查找 / 直線查找 / Line Search（原厂只有 <code>IMVSLineFindModu</code> 键）</td></tr>
+<tr><td>模块路径登记</td><td><code>host/SunEyeVision/ModulePathGenerate.txt</code></td><td>末尾追加 <code>LineFind # Module(sp)\x64\Location\LineFind # NORMAL</code></td></tr>
+</table>
+<p>静态校验结果：AlgorithmTab 控件名 24 = Algorithm.xml 参数名 24（差集空）；Display 的 Mapping 全部命中 Output 叶子，仅 <code>InputImage</code> 的 4 项指向 Input（符合原厂）；输出端口叶子 43、输入叶子 20。</p>
+
+<h2>15 S4/S5 实施记录与验证</h2>
+<table>
+<tr><th>项</th><th>落点</th><th>验证</th></tr>
+<tr><td>参数对象</td><td><code>LineFindParam.cs</code>：<code>RoiManager("RoiType", "Full LineCaliper")</code> + <code>EnsureEmptyExternRoi</code></td><td>与 <code>ContourMatchParam</code>/<code>ImageBinarizationParam</code> 同构；构建通过</td></tr>
+<tr><td>参数读写</td><td><code>LineFindModule.ReadOptions</code> 读 <code>Params</code> 24 项，缺键直接抛异常</td><td>脚本核对：代码读取 24 项 = Algorithm.xml 24 项，双向差集为空</td></tr>
+<tr><td>端口读写</td><td><code>InputImage.InImage</code> 取图；<code>InputROI</code> 继承优先；输出全部走 <code>PublishOutputValue</code></td><td>脚本核对：代码内 37 个端口/子项字面量全部命中 <code>LineFind.xml</code> 的 Name</td></tr>
+<tr><td>ROI 读取</td><td>工具侧解析 <code>RoiType</code> 二进制为 <code>RoiLineCaliper</code>（首字节 5）；首字节 1（整幅图）报“请先绘制”；其他类型报不支持</td><td>类型值对照 <code>RoiType.cs:12</code>（LINECALIPER=5）</td></tr>
+<tr><td>算法</td><td><code>LineFindAlgorithm.cs</code>：卡尺等分（i/(N+1)）→ <code>gen_measure_rectangle2</code>+<code>measure_pos</code> → 极性/边缘类型挑选 → 剔除（距离/点数，最多 3 轮）→ <code>fit_line_contour_xld</code>（algebraic/geometric/huber/tukey）→ 4 项判据</td><td>单工具构建 0 错误；算子签名对照 <code>halcondotnetxl.xml</code>（31754/37574/37606 行）</td></tr>
+<tr><td>结果发布</td><td>14 个结果字段对应的全部输出叶子：直线、中点、角度、拟合误差、轮廓点/状态/数量、ROI、两组卡尺框、屏蔽区空数组</td><td>Display 映射 ⊆ 输出叶子（43 个输出叶子）</td></tr>
+<tr><td>未迁移输入</td><td>Fixture* 与 <code>InputBlindPolygonString</code> 连接即抛 <code>NotSupportedException</code>；<code>ExternRoiType</code> 非空同理</td><td>与 <code>ImageBinarizationModule.EnsureUnsupportedInputsAbsent</code> 同一口径，不静默忽略</td></tr>
+<tr><td>部署</td><td>工具 <code>LineFindCs.dll</code> 与 5 XML + <code>Librarys.Config</code> + 3 图标落在 <code>artifacts/Release/SunEyeVision/Module(sp)/x64/Location/LineFind/</code></td><td>宿主 Release 构建 0 错误（28 条既有警告均在 FeatureMatchUI 等无关工程）；目录仅 10 个文件，无框架 dll 污染</td></tr>
+<tr><td>语言键</td><td><code>LineFind</code> 三语键已补</td><td><code>zh-cn</code>/<code>zh-tw</code>/<code>en-us</code> 各 1 条</td></tr>
+</table>
+<p class="warn">未做：未启动程序做 L3 实机（用户统一安排）；算法数值未与原生逐值比对。</p>
+
+<h2>16 差异清单（原厂 vs 本方）</h2>
+<table>
+<tr><th>维度</th><th>原厂</th><th>本方</th><th>处理</th></tr>
+<tr><td>参数</td><td>24 项（<code>FindOrient</code> 注释不生效）</td><td>24 项，名称/默认值/范围一致</td><td>同</td></tr>
+<tr><td>端口</td><td>Input 4 组 + Output 14 组</td><td>同（未增删）</td><td>同</td></tr>
+<tr><td>参数页</td><td>3 页签 + 7 公共分组 + 9 个 ImageViewConfig</td><td>声明包原样复制</td><td>同</td></tr>
+<tr><td>结果</td><td>13 个显示对象、Mapping 全保留</td><td>同</td><td>同</td></tr>
+<tr><td>算法</td><td>原生 IPP 卡尺 + 拟合，参数语义如上</td><td>HALCON measure + fit 等价重建</td><td><span class="bad">近似</span>；亚像素/挑选顺序/阈值未逐值对齐（<code>unconfirmed</code>）</td></tr>
+<tr><td>投影宽度</td><td><code>RegionWidth</code> 参与原生投影；具体口径未公开</td><td>作为 HALCON measure 的横向半宽 <code>length2 = RegionWidth/2</code></td><td><span class="warn">推断</span>：需实机比对卡尺框宽与边缘稳定性</td></tr>
+<tr><td>轮廓点/状态</td><td><code>LinearContourPoint</code> + <code>EdgePointStatus</code> 逐点</td><td>发布全部找到的点；状态 1=参与拟合、0=被剔除</td><td><span class="warn">推断</span>：原厂状态值域无证据</td></tr>
+<tr><td>位置修正</td><td>Fixture* 输入 + 输出位置修正信息</td><td>连接即报错，未迁移</td><td><span class="bad">未实现</span>（依赖框架位置修正能力）</td></tr>
+<tr><td>屏蔽区</td><td><code>InputBlindPolygonString</code> + <code>ExternRoiType</code>，输出 BlindPolygon*</td><td>非空即报错；空时输出空数组</td><td><span class="bad">未实现</span>（原厂二进制/字符串格式无静态证据）</td></tr>
+<tr><td>角度归一化</td><td>开关存在，归一区间未公开</td><td>≤−90° +180；&gt;90° −180</td><td><span class="warn">推断</span></td></tr>
+<tr><td>ModuStatus</td><td>原生赋值，0/1 方向无静态证据</td><td>0=通过、1=判据不通过</td><td><span class="warn">推断</span></td></tr>
+</table>
+
+<h2>17 待菜单/工具栏线执行</h2>
+<ol>
+<li><code>SunEyeVision.slnx</code> 增加：<code>&lt;Project Path="tools/SunEyeVision.Tool.LineFind/SunEyeVision.Tool.LineFind.csproj" /&gt;</code>（现登记 3 个工具，第 55–57 行之后）。</li>
+<li>框架侧补 §13 的 G1/G2/G3 统一 ROI/屏蔽区入口（可选，补后本工具改调用）。</li>
+<li>完整 Release 集成构建（<code>SunEyeVision.slnx</code>）时确认 LineFind 参与。</li>
+</ol>
+
+</body>
+</html>

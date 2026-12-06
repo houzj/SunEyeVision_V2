@@ -143,8 +143,7 @@
 
 规则：
 
-1. `customInstanceFullName` 必须指向**实际类型全名**，且该类型构造函数签名是 `(object param, string typeName)`——
-   框架用 `ActivatorWrap.CreateInstance(fullName, new object[2]{param, Name})`（`ToolBoxItemData.cs:286`）。
+1. `customInstanceFullName` 可省略：省略时框架按 `{Info}Cs` 程序集找第一个 `ISevModule` 类型，用 **单参构造** `(object param)` 创建（`ToolBoxItemData.cs:281-315`）；写了该字段则用 `(object param, string typeName)` 两参构造。当前三个已迁移工具都走省略分支，构造函数写 `(object param)`，不要加可选参数。
 2. `name` 与目录名、`ModuleName` 参数值保持一致。
 3. 分类归属由**父目录名**决定（`modules/Location/ContourMatch/` → 工具箱 Location 分类）。
 

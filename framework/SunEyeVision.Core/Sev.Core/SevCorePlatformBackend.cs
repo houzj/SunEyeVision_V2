@@ -964,11 +964,13 @@ public sealed class SevCorePlatformBackend : ISevPlatformHostBackend
 	}
 
 	/// <summary>
-	/// 恢复模块默认参数（原厂 IMVS_SetDefaultParamList）。
+	/// 恢复模块算法参数（原厂 IMVS_SetDefaultParamList）。
 	/// 原厂 SDK 侧只发命令（IMVS_SetDefaultParamList.c:12-53）；服务端链路为
-	/// CUserModuleDelegate::GetDefaultAlgConfigFromXmlFile 从 XML 组装默认清单
-	/// （03192_180125510.c:59-225），再由 CControlDelegate::SetModuleParam 逐项写入
-	/// （01076_180042760.c:62-105）。本方单进程后端等价为清用户覆盖层后按模块 XML 读取默认值。
+	/// VM_M_ResetModuleNodeAlgParam → CUserModuleDelegate::GetDefaultAlgConfigFromXmlFile
+	/// （03192_180125510.c:59-225）→ CControlDelegate::SetModuleParam 逐项写入
+	/// （01076_180042760.c:62-105），只覆盖算法参数。
+	/// 本方单进程后端等价为清 ParamValues 后按模块 XML 读取默认值；
+	/// 不清 ParamBinary / UIParams，避免把 ROI、屏蔽区等二进制和界面状态一并重置。
 	/// </summary>
 	public bool TryResetModuleParams(uint moduleId)
 	{
@@ -979,8 +981,6 @@ public sealed class SevCorePlatformBackend : ISevPlatformHostBackend
 		}
 		// 不能调 SevModule.ResetParam()：它的实现正是回调本 seam，直接调用会递归。
 		module.ParamValues.Clear();
-		module.ParamBinary.Clear();
-		module.UIParams.Clear();
 		SevSolution.MarkModified();
 		return true;
 	}

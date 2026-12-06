@@ -228,12 +228,7 @@ internal static class NativeMethods
 	public static int IMVS_ContinousRunStart(IntPtr handle)
 	{
 		// 方案级连续执行：覆盖全部流程，间隔取流程已配置值或默认 100ms。
-		// 模式 2（T11b B 域）：连续运行由服务端驱动，投 1030（原厂命令号缺证，见 Client 常量注释）。
-		int remoteCode = SevPlatformHost.RemoteStartContinuousRun();
-		if (remoteCode != SevPlatformHost.Ok && SevPlatformHost.RemoteBusinessMode)
-		{
-			return remoteCode;
-		}
+		// 模式 2 由宿主内部投 1007 交给服务端驱动，客户端不再起本地循环（见 ContinousRunStartAll）。
 		return SevPlatformHost.ContinousRunStartAll(0u);
 	}
 

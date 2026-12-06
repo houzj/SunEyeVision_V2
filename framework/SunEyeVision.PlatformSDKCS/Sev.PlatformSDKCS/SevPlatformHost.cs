@@ -858,6 +858,31 @@ internal static class SevPlatformHost
 			int stopCode = StopExecuteAll(3000u);
 			return stopCode == Ok ? "OK" : SevPlatformFrameCodec.ComposeError(stopCode);
 		}
+		if (command == SevPlatformClient.CommandSetContinuousRunInterval)
+		{
+			// 1009 方案级连续运行间隔（原厂 SM_SetContinousRunInterval，0x3f1，报文 "%d-%u"；
+			// 05802_180665350:19）。载荷只剩间隔毫秒（命令号已由帧解析剥掉）。
+			if (!uint.TryParse(payload?.Trim(), NumberStyles.Integer, CultureInfo.InvariantCulture, out uint defaultInterval))
+			{
+				return SevPlatformFrameCodec.ComposeError(unchecked((int)0xE0000109));
+			}
+			int intervalCode = SetDefaultContinuousInterval(defaultInterval);
+			return intervalCode == Ok ? "OK" : SevPlatformFrameCodec.ComposeError(intervalCode);
+		}
+		if (command == SevPlatformClient.CommandSetContinuousRunIntervalV30)
+		{
+			// 1033 单流程连续运行间隔（原厂 SM_SetContinousRunInterval_V30，0x409，报文 "%d-%u-%u"；
+			// 05828_180670550:28）。载荷 = 流程 ID-间隔毫秒。
+			string[] intervalFields = (payload ?? string.Empty).Split('-');
+			if (intervalFields.Length < 2
+				|| !uint.TryParse(intervalFields[0], NumberStyles.Integer, CultureInfo.InvariantCulture, out uint intervalProcessId)
+				|| !uint.TryParse(intervalFields[1], NumberStyles.Integer, CultureInfo.InvariantCulture, out uint processInterval))
+			{
+				return SevPlatformFrameCodec.ComposeError(unchecked((int)0xE0000109));
+			}
+			int processIntervalCode = SetContinuousInterval(intervalProcessId, processInterval);
+			return processIntervalCode == Ok ? "OK" : SevPlatformFrameCodec.ComposeError(processIntervalCode);
+		}
 		if (command == SevPlatformClient.CommandGetSubscriptions)
 		{
 			// 1075 批量订阅（原厂 SM_GetMultiModuleSubscribe）：载荷模块 ID 逗号串，应答 OK-<base64 订阅项>。
@@ -5707,9 +5732,32 @@ internal static class SevPlatformHost
 	/// </summary>
 	internal static int SetDefaultContinuousInterval(uint intervalMs)
 	{
+		uint interval = intervalMs == 0u ? 100u : intervalMs;
+		SevPlatformClient remote;
+		lock (SyncRoot)
+		{
+			remote = _client;
+		}
+		if (RemoteBusinessOperationsEnabled && remote != null)
+		{
+			// 模式 2：连续运行由服务端驱动，间隔必须落在服务端（原厂 1009，报文 "%d-%u"）。
+			// 本地镜像保留一份，供设置页经 GetProcContinousRunInterval 读回。
+			try
+			{
+				if (!remote.SetContinuousRunInterval(interval, out int remoteCode))
+				{
+					return remoteCode != 0 ? remoteCode : Retryable;
+				}
+			}
+			catch (Exception ex) when (ex is IOException || ex is ObjectDisposedException || ex is SocketException)
+			{
+				LogHelper.Error($"远端设置连续运行间隔失败：{ex.Message}");
+				return Retryable;
+			}
+		}
 		lock (ContinuousRuns)
 		{
-			DefaultContinuousIntervalMs = intervalMs == 0u ? 100u : intervalMs;
+			DefaultContinuousIntervalMs = interval;
 		}
 		LogHelper.Info($"连续运行默认间隔设置为 {DefaultContinuousIntervalMs}ms");
 		return Ok;
@@ -5742,6 +5790,7 @@ internal static class SevPlatformHost
 				interval = DefaultContinuousIntervalMs;
 			}
 			ContinuousIntervals[processId] = interval;
+			LogHelper.Info($"连续运行开始:流程={processId} 间隔={interval}ms");
 			if (ContinuousRuns.TryGetValue(processId, out ContinuousRunTask existing))
 			{
 				lock (existing.Gate)
@@ -5757,14 +5806,23 @@ internal static class SevPlatformHost
 			ContinuousRuns.Add(processId, run);
 			run.Loop = Task.Factory.StartNew(() => ContinuousLoop(processId, run), TaskCreationOptions.LongRunning);
 		}
-		LogHelper.Info($"连续运行开始:流程={processId}");
 		return Ok;
 	}
 
 	/// <summary>方案级连续执行（原厂 IMVS_ContinousRunStart：无流程参数，覆盖全部流程）。</summary>
 	internal static int ContinousRunStartAll(uint intervalMs)
 	{
-		LogLocalFallback("ContinousRunStartAll");
+		SevPlatformClient remote;
+		lock (SyncRoot)
+		{
+			remote = _client;
+		}
+		if (RemoteBusinessOperationsEnabled && remote != null)
+		{
+			// 模式 2：连续运行由服务端驱动（原厂 1007 无参）。客户端**不能再起本地循环**——
+			// 本地循环调 ExecuteProcedureCore，在客户端没有模块对象图，等于两端各跑一遍。
+			return RemoteStartContinuousRun();
+		}
 		ISevPlatformHostBackend backend = SevPlatformHostBackend.Engine;
 		uint[] ids = backend.GetProcedureIds();
 		if (ids == null)
@@ -6028,8 +6086,28 @@ internal static class SevPlatformHost
 	/// <summary>设置连续运行间隔（原厂 IMVS_SetContinousRunInterval_V30）。</summary>
 	internal static int SetContinuousInterval(uint processId, uint intervalMs)
 	{
-		LogLocalFallback("SetContinuousInterval");
 		uint interval = intervalMs == 0u ? DefaultContinuousIntervalMs : intervalMs;
+		SevPlatformClient remote;
+		lock (SyncRoot)
+		{
+			remote = _client;
+		}
+		if (RemoteBusinessOperationsEnabled && remote != null)
+		{
+			// 模式 2：连跑的循环在服务端，间隔必须写服务端（原厂 1033，报文 "%d-%u-%u"）。
+			try
+			{
+				if (!remote.SetContinuousRunIntervalV30(processId, interval, out int remoteCode))
+				{
+					return remoteCode != 0 ? remoteCode : Retryable;
+				}
+			}
+			catch (Exception ex) when (ex is IOException || ex is ObjectDisposedException || ex is SocketException)
+			{
+				LogHelper.Error($"远端设置流程连续运行间隔失败：{ex.Message}");
+				return Retryable;
+			}
+		}
 		lock (ContinuousRuns)
 		{
 			ContinuousIntervals[processId] = interval;

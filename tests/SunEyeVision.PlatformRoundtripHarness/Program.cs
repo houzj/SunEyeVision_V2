@@ -333,6 +333,12 @@ internal static class Program
 			Log($"  moduleState(enable)={moduleState}");
 		}
 
+		// 1009/1033 连续运行间隔（原厂 SM_SetContinousRunInterval 0x3f1 / _V30 0x409）：
+		// 模式 2 下循环在服务端，间隔必须落到服务端，否则连跑按默认 100ms 走。
+		Check("1009 IMVS_SetContinousRunInterval(远端)", ServerSDKAPI.IMVS_SetContinousRunInterval(handle, 250u));
+		Check("1033 IMVS_SetContinousRunInterval_V30(远端)",
+			ServerSDKAPI.IMVS_SetContinousRunInterval_V30(handle, processId, 250u));
+
 		// 1030/1031 连续运行启动/停止（T11b B 域，我方协议号）：启动后立即停止，
 		// 验证服务端 ContinuousRunTask 起停链路（不等待执行轮次，roundtrip 只验命令往返）。
 		Check("1030 IMVS_ContinousRunStart(远端)", ServerSDKAPI.IMVS_ContinousRunStart(handle));

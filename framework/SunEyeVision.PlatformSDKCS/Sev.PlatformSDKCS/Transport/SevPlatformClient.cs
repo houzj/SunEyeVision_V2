@@ -189,6 +189,18 @@ internal sealed class SevPlatformClient : IDisposable
 	internal const uint CommandStopContinuousRunV30 = 1032u;
 
 	/// <summary>
+	/// 方案级连续运行间隔：<b>原厂 1009</b>（SM_SetContinousRunInterval，
+	/// `05802_180665350:19` 立即数 0x3f1，报文 `"%d-%u"` = 命令码、间隔毫秒）。
+	/// </summary>
+	internal const uint CommandSetContinuousRunInterval = 1009u;
+
+	/// <summary>
+	/// 单流程连续运行间隔：<b>原厂 1033</b>（SM_SetContinousRunInterval_V30，
+	/// `05828_180670550:28` 立即数 0x409，报文 `"%d-%u-%u"` = 命令码、流程 ID、间隔毫秒）。
+	/// </summary>
+	internal const uint CommandSetContinuousRunIntervalV30 = 1033u;
+
+	/// <summary>
 	/// 批量订阅查询：<b>原厂 1075</b>（SM_GetMultiModuleSubscribe）。载荷 = 模块 ID 逗号串；应答 <c>OK-&lt;base64&gt;</c>。
 	/// 模式 2 客户端 LoadModuleRelateIO 建立端口关联依赖本查询；首层范围走 <see cref="CommandGetFirstLayerModuleSubscribe"/>。
 	/// </summary>
@@ -704,6 +716,34 @@ internal sealed class SevPlatformClient : IDisposable
 			? string.Empty
 			: intervalMs.ToString(CultureInfo.InvariantCulture);
 		string body = Request(CommandStartContinuousRun, payload);
+		if (SevPlatformFrameCodec.TryParseError(body, out errorCode))
+		{
+			return false;
+		}
+		return body != null && body.StartsWith("OK", StringComparison.Ordinal);
+	}
+
+	/// <summary>方案级连续运行间隔（原厂 1009）：载荷 = 间隔毫秒。</summary>
+	internal bool SetContinuousRunInterval(uint intervalMs, out int errorCode)
+	{
+		errorCode = 0;
+		string body = Request(CommandSetContinuousRunInterval, intervalMs.ToString(CultureInfo.InvariantCulture));
+		if (SevPlatformFrameCodec.TryParseError(body, out errorCode))
+		{
+			return false;
+		}
+		return body != null && body.StartsWith("OK", StringComparison.Ordinal);
+	}
+
+	/// <summary>单流程连续运行间隔（原厂 1033）：载荷 = 流程 ID-间隔毫秒。</summary>
+	internal bool SetContinuousRunIntervalV30(uint processId, uint intervalMs, out int errorCode)
+	{
+		errorCode = 0;
+		string payload = string.Concat(
+			processId.ToString(CultureInfo.InvariantCulture),
+			"-",
+			intervalMs.ToString(CultureInfo.InvariantCulture));
+		string body = Request(CommandSetContinuousRunIntervalV30, payload);
 		if (SevPlatformFrameCodec.TryParseError(body, out errorCode))
 		{
 			return false;

@@ -7,6 +7,7 @@
 1006	SM_DisConnectOneModule	断线	已实现
 1007	SM_ContinousRunStart	连续运行(方案级)	本轮对齐
 1008	SM_StopExecute	停止(方案级)	本轮对齐
+1009	SM_SetContinousRunInterval	连跑间隔(方案级)	本轮对齐(1009，报文"%d-%u"；05802:19)
 1011	SM_SubscribeResultEx	订阅	已实现
 1012	SM_UnSubscribeResultEx	撤销订阅	已实现
 1014	SM_GetSaveProgress / SM_GetLoadProgress	保存/加载进度	待实现
@@ -21,6 +22,7 @@
 1029	SM_GetModuleListInProcess	流程内模块	待实现
 1031	SM_ContinousRunStart_V30	连续运行(单流程)	本轮对齐
 1032	SM_StopExecute_V30	停止(单流程)	本轮对齐
+1033	SM_SetContinousRunInterval_V30	连跑间隔(单流程)	本轮对齐(1033，报文"%d-%u-%u"；05828:28)
 1034	SM_ShieldProcess	流程屏蔽	已实现
 1035	SM_GetModuleListByType	按类型模块列表	待实现
 1036	SM_GetProcContinousRunInterval	连续运行间隔	待实现

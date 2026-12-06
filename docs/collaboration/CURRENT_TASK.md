@@ -366,3 +366,19 @@ Feature 推送链（WeakEventManager→IO_ValueChanged→FeatureNotifyValueChang
 - **端口/地址区分（用户强调）**：我方默认监听端口与端口池与原厂错开
   （默认 15556 / 端口池 15000 起，配置化可改），服务名 SunEyeVisionServer，
   保证与原厂同机共存互不冲突（rule-026 端口中立延伸）。
+
+### T11 实施进展（2026-12-07 凌晨）
+
+| 切片 | 内容 | 提交 | 验证 |
+|---|---|---|---|
+| 单进程收口 | 卡尺排布 (i+1)/(N+1)、结果累积覆盖、删除清缓存、isNull 归位（4 处真修复 + 清理诊断日志） | 8f55cc052 | 全量 0 错误 |
+| T11a 服务端进程化 | host/SunEyeVision.Server（ini 键同构原厂 ServerConfiguration.ini；端口 15556/池 15000 与原厂区分）；装配链=引擎静态构造→mode 1 监听→长驻→DestroyHandleWithServer | e32989f20 | 产品服务端往返 22 OK/failures=0；ExecuteProcedure 207ms 真实执行 |
+| T11b 切片 1 | CSevObjectBase 模式判定（RemoteBusiness=1+StartServerByExe=0→mode 2 连服务端）；UI 全局 Run 主链（ExecuteOnce4GlobalScript）远端分支投 1003 | 44f4b3a66 | 构建 0 错误 |
+| T11b 切片 2 | SevSolutionMirror 方案镜像同步（1020/1019/1005/1016/3026 全复用 + 本地 ID 回写服务端 ID）；1019 应答补 OK-<节点ID>；模式组合语义修正（1=自起/2=连服务端/0=本地）；测试台按角色拆配置 | 23ac6c780 | 往返 22 OK/failures=0；全量 0 错误 |
+
+登记缺口（rule-023 停手不猜）：原厂 LoadSolution/SaveSolution/连续运行命令号未取得
+（SM_LoadSolution 05xxx sprintf 命令号被反编译优化丢失、PF 侧经间接调用）；镜像同步
+路线（同机部署）行为目标与原厂一致，不受阻塞。含组方案镜像第一版显式不支持。
+
+下一步：UI 客户端模式实测（app.config 配 RemoteBusiness=1 + 服务端 15556 → 建流程/拖工具/
+连线/改参数/执行/结果回推全链）→ 按盘点域推进 B/E/F/G → D 域 ParamExpression。

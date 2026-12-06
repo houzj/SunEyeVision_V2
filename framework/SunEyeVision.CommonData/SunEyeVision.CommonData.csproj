@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+  公共数据基类（原厂 myLibs\VM.CommonData.dll，5.6 KB / 1 类）。
+    来源：ilspycmd 反编译自上述程序集，逐类迁移未改行为。
+    命名中立化：VM.CommonData.* → SunEyeVision.CommonData.*。
+  -->
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <OutputType>Library</OutputType>
+    <AssemblyName>SunEyeVision.CommonData</AssemblyName>
+    <RootNamespace>SunEyeVision.CommonData</RootNamespace>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <NoWarn>$(NoWarn);$(SevPortedNoWarn)</NoWarn>
+  </PropertyGroup>
+</Project>

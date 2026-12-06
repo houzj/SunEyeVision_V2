@@ -1,0 +1,690 @@
+<?xml version="1.0" encoding="utf-8"?>
+<AlgorithmTabRoot>
+  <Tabs>
+    <Tab Name="Tab_Basic Params">
+      <Categorys>
+        <Category Name="Tab_Input Params" CanTriggerRun = "TRUE">
+          <Items>
+            <RadioSelecter Name="InheritWay">
+              <Description>Inheritance Mode</Description>
+              <DisplayName></DisplayName>
+              <AccessMode>O</AccessMode>
+              <CurValue>0</CurValue>
+              <DefaultValue>0</DefaultValue>
+              <CustomVisible>true</CustomVisible>
+              <EnumEntrys>
+                <EnumEntry>
+                  <DisplayName>RunParam_By Region</DisplayName>
+                  <Value>0x0</Value>
+                </EnumEntry>
+                <EnumEntry>
+                  <DisplayName>RunParam_By Parameter</DisplayName>
+                  <Value>0x1</Value>
+                </EnumEntry>
+              </EnumEntrys>
+              <Triggers>
+                <MultiTrigger>
+                  <Conditions>
+                    <Condition>
+                      <Property>CurValue</Property>
+                      <Value>0</Value>
+                    </Condition>
+                    <Condition>
+                      <Property>CustomVisible</Property>
+                      <Value>True</Value>
+                    </Condition>
+                  </Conditions>
+                  <Setters>
+                    <Setter>
+                      <TargetName>RunParam_Region</TargetName>
+                      <OperationName>VisibleOperation</OperationName>
+                    </Setter>
+                    <Setter>
+                      <TargetName>RunParam_Region</TargetName>
+                      <OperationName>DoInitOperaion</OperationName>
+                    </Setter>
+                  </Setters>
+                </MultiTrigger>
+                <MultiTrigger>
+                  <Conditions>
+                    <Condition>
+                      <Property>CurValue</Property>
+                      <Value>1</Value>
+                    </Condition>
+                    <Condition>
+                      <Property>CustomVisible</Property>
+                      <Value>True</Value>
+                    </Condition>
+                  </Conditions>
+                  <Setters>
+                    <Setter>
+                      <TargetName>ROIWidth</TargetName>
+                      <OperationName>VisibleOperation</OperationName>
+                    </Setter>
+                    <Setter>
+                      <TargetName>ROIHeight</TargetName>
+                      <OperationName>VisibleOperation</OperationName>
+                    </Setter>
+                    <Setter>
+                      <TargetName>ROICenterX</TargetName>
+                      <OperationName>VisibleOperation</OperationName>
+                    </Setter>
+                    <Setter>
+                      <TargetName>ROICenterY</TargetName>
+                      <OperationName>VisibleOperation</OperationName>
+                    </Setter>
+                    <Setter>
+                      <TargetName>ROIAngle</TargetName>
+                      <OperationName>VisibleOperation</OperationName>
+                    </Setter>
+                    <Setter>
+                      <TargetName>ROIWidth</TargetName>
+                      <OperationName>DoInitOperaion</OperationName>
+                    </Setter>
+                    <Setter>
+                      <TargetName>ROIHeight</TargetName>
+                      <OperationName>DoInitOperaion</OperationName>
+                    </Setter>
+                    <Setter>
+                      <TargetName>ROICenterX</TargetName>
+                      <OperationName>DoInitOperaion</OperationName>
+                    </Setter>
+                    <Setter>
+                      <TargetName>ROICenterY</TargetName>
+                      <OperationName>DoInitOperaion</OperationName>
+                    </Setter>
+                    <Setter>
+                      <TargetName>ROIAngle</TargetName>
+                      <OperationName>DoInitOperaion</OperationName>
+                    </Setter>
+                  </Setters>
+                </MultiTrigger>
+              </Triggers>
+            </RadioSelecter>
+            <ButtonSelecter Name="RunParam_Region">
+              <Description>Region</Description>
+              <DisplayName>Region</DisplayName>
+              <AccessMode>O</AccessMode>
+              <CustomVisible>False</CustomVisible>
+              <DropOpenSetter>
+                <TargetName>EnumEntrys</TargetName>
+                <OperationName>GetFrontCombinationTreeOperation</OperationName>
+                <OperationParams>ROIBOX</OperationParams>
+              </DropOpenSetter>
+              <Triggers>
+                <Trigger>
+                  <Property>CurValue</Property>
+                  <Setters>
+                    <Setter>
+                      <OperationName>SetCombinationSourceOperation</OperationName>
+                      <OperationParams>InputBOX</OperationParams>
+                    </Setter>
+                  </Setters>
+                </Trigger>
+              </Triggers>
+              <Initers>
+                <Setter>
+                  <TargetName>CurValue</TargetName>
+                  <OperationName>GetSelectedCombinationOperation</OperationName>
+                  <OperationParams>InputBOX</OperationParams>
+                </Setter>
+              </Initers>
+            </ButtonSelecter>
+            <ButtonSelecter Name="ROICenterX">
+              <Description>roicenterx</Description>
+              <DisplayName>roicenterx</DisplayName>
+              <AccessMode>O</AccessMode>
+              <CustomVisible>False</CustomVisible>
+              <DropOpenSetter>
+                <TargetName>EnumEntrys</TargetName>
+                <OperationName>GetFrontFilterTreeOperation</OperationName>
+                <OperationParams>float</OperationParams>
+              </DropOpenSetter>
+              <Triggers>
+                <Trigger>
+                  <Property>CurValue</Property>
+                  <Setters>
+                    <Setter>
+                      <OperationName>SetFilterSourceOperation</OperationName>
+                      <OperationParams>roicenterx</OperationParams>
+                    </Setter>
+                  </Setters>
+                </Trigger>
+              </Triggers>
+              <Initers>
+                <Setter>
+                  <TargetName>CurValue</TargetName>
+                  <OperationName>GetSelectedFilterOperation</OperationName>
+                  <OperationParams>roicenterx</OperationParams>
+                </Setter>
+              </Initers>
+            </ButtonSelecter>
+            <ButtonSelecter Name="ROICenterY">
+              <Description>roicentery</Description>
+              <DisplayName>roicentery</DisplayName>
+              <AccessMode>O</AccessMode>
+              <CustomVisible>False</CustomVisible>
+              <DropOpenSetter>
+                <TargetName>EnumEntrys</TargetName>
+                <OperationName>GetFrontFilterTreeOperation</OperationName>
+                <OperationParams>float</OperationParams>
+              </DropOpenSetter>
+              <Triggers>
+                <Trigger>
+                  <Property>CurValue</Property>
+                  <Setters>
+                    <Setter>
+                      <OperationName>SetFilterSourceOperation</OperationName>
+                      <OperationParams>roicentery</OperationParams>
+                    </Setter>
+                  </Setters>
+                </Trigger>
+              </Triggers>
+              <Initers>
+                <Setter>
+                  <TargetName>CurValue</TargetName>
+                  <OperationName>GetSelectedFilterOperation</OperationName>
+                  <OperationParams>roicentery</OperationParams>
+                </Setter>
+              </Initers>
+            </ButtonSelecter>
+            <ButtonSelecter Name="ROIWidth">
+              <Description>roiwidth</Description>
+              <DisplayName>roiwidth</DisplayName>
+              <AccessMode>O</AccessMode>
+              <CustomVisible>False</CustomVisible>
+              <DropOpenSetter>
+                <TargetName>EnumEntrys</TargetName>
+                <OperationName>GetFrontFilterTreeOperation</OperationName>
+                <OperationParams>float</OperationParams>
+              </DropOpenSetter>
+              <Triggers>
+                <Trigger>
+                  <Property>CurValue</Property>
+                  <Setters>
+                    <Setter>
+                      <OperationName>SetFilterSourceOperation</OperationName>
+                      <OperationParams>roiwidth</OperationParams>
+                    </Setter>
+                  </Setters>
+                </Trigger>
+              </Triggers>
+              <Initers>
+                <Setter>
+                  <TargetName>CurValue</TargetName>
+                  <OperationName>GetSelectedFilterOperation</OperationName>
+                  <OperationParams>roiwidth</OperationParams>
+                </Setter>
+              </Initers>
+            </ButtonSelecter>
+            <ButtonSelecter Name="ROIHeight">
+              <Description>roiheight</Description>
+              <DisplayName>roiheight</DisplayName>
+              <AccessMode>O</AccessMode>
+              <CustomVisible>False</CustomVisible>
+              <DropOpenSetter>
+                <TargetName>EnumEntrys</TargetName>
+                <OperationName>GetFrontFilterTreeOperation</OperationName>
+                <OperationParams>float</OperationParams>
+              </DropOpenSetter>
+              <Triggers>
+                <Trigger>
+                  <Property>CurValue</Property>
+                  <Setters>
+                    <Setter>
+                      <OperationName>SetFilterSourceOperation</OperationName>
+                      <OperationParams>roiheight</OperationParams>
+                    </Setter>
+                  </Setters>
+                </Trigger>
+              </Triggers>
+              <Initers>
+                <Setter>
+                  <TargetName>CurValue</TargetName>
+                  <OperationName>GetSelectedFilterOperation</OperationName>
+                  <OperationParams>roiheight</OperationParams>
+                </Setter>
+              </Initers>
+            </ButtonSelecter>
+            <ButtonSelecter Name="ROIAngle">
+              <Description>roiangle</Description>
+              <DisplayName>roiangle</DisplayName>
+              <AccessMode>O</AccessMode>
+              <CustomVisible>False</CustomVisible>
+              <DropOpenSetter>
+                <TargetName>EnumEntrys</TargetName>
+                <OperationName>GetFrontFilterTreeOperation</OperationName>
+                <OperationParams>float</OperationParams>
+              </DropOpenSetter>
+              <Triggers>
+                <Trigger>
+                  <Property>CurValue</Property>
+                  <Setters>
+                    <Setter>
+                      <OperationName>SetFilterSourceOperation</OperationName>
+                      <OperationParams>roiangle</OperationParams>
+                    </Setter>
+                  </Setters>
+                </Trigger>
+              </Triggers>
+              <Initers>
+                <Setter>
+                  <TargetName>CurValue</TargetName>
+                  <OperationName>GetSelectedFilterOperation</OperationName>
+                  <OperationParams>roiangle</OperationParams>
+                </Setter>
+              </Initers>
+            </ButtonSelecter>
+			<!--Box Label 当按缺陷类别融合以及按缺陷优先级融合时展示并使能-->
+            <ButtonSelecter Name="BoxLabel">
+              <Description>MergeBoxLabel</Description>
+              <DisplayName>MergeBoxLabel</DisplayName>
+              <AccessMode>O</AccessMode>
+              <CustomVisible>False</CustomVisible>
+              <DropOpenSetter>
+                <TargetName>EnumEntrys</TargetName>
+                <OperationName>GetFrontFilterTreeOperation</OperationName>
+                <OperationParams>string</OperationParams>
+              </DropOpenSetter>
+              <Triggers>
+                <Trigger>
+                  <Property>CurValue</Property>
+                  <Setters>
+                    <Setter>
+                      <OperationName>SetFilterSourceOperation</OperationName>
+                      <OperationParams>BoxLabel</OperationParams>
+                    </Setter>
+                  </Setters>
+                </Trigger>
+              </Triggers>
+              <Initers>
+                <Setter>
+                  <TargetName>CurValue</TargetName>
+                  <OperationName>GetSelectedFilterOperation</OperationName>
+                  <OperationParams>BoxLabel</OperationParams>
+                </Setter>
+              </Initers>
+            </ButtonSelecter>
+            <!-- 		  <ButtonSelecter Name="MatchScore">
+			<Description>RunParam_matchscore</Description>
+			<DisplayName>RunParam_matchscore</DisplayName>
+			<Visibility>Beginner</Visibility>
+			<AccessMode>O</AccessMode>
+			<CustomVisible>True</CustomVisible>
+			<DropOpenSetter>
+				<TargetName>EnumEntrys</TargetName>
+				<OperationName>GetFrontFilterTreeOperation</OperationName>
+				<OperationParams>float</OperationParams>
+			</DropOpenSetter>
+			<Triggers>
+				<Trigger>
+					<Property>CurValue</Property>
+					<Setters>
+						<Setter>
+							<OperationName>SetFilterSourceOperation</OperationName>
+							<OperationParams>MatchSore</OperationParams>
+						</Setter>
+					</Setters>
+				</Trigger>
+			</Triggers>
+			<Initers>
+				<Setter>
+					<TargetName>CurValue</TargetName>
+					<OperationName>GetSelectedFilterOperation</OperationName>
+					<OperationParams>MatchSore</OperationParams>
+				</Setter>
+			</Initers>
+		</ButtonSelecter> -->
+            <!-- <ButtonSelecter Name="MatchNum">
+			<Description>MatchNum</Description>
+			<DisplayName>MatchNum</DisplayName>
+			<Visibility>Beginner</Visibility>
+			<AccessMode>O</AccessMode>
+			<CustomVisible>True</CustomVisible>
+			<DropOpenSetter>
+				<TargetName>EnumEntrys</TargetName>
+				<OperationName>GetFrontFilterTreeOperation</OperationName>
+				<OperationParams>int</OperationParams>
+			</DropOpenSetter>
+			<Triggers>
+				<Trigger>
+					<Property>CurValue</Property>
+					<Setters>
+						<Setter>
+							<OperationName>SetFilterSourceOperation</OperationName>
+							<OperationParams>MatchNum</OperationParams>
+						</Setter>
+					</Setters>
+				</Trigger>
+			</Triggers>
+			<Initers>
+				<Setter>
+					<TargetName>CurValue</TargetName>
+					<OperationName>GetSelectedFilterOperation</OperationName>
+					<OperationParams>MatchNum</OperationParams>
+				</Setter>
+			</Initers>
+		</ButtonSelecter> -->
+          </Items>
+        </Category>
+      </Categorys>
+    </Tab>
+    <Tab Name="Tab_Run Params">
+      <Categorys>
+        <Category Name="Tab_Run Params" CanTriggerRun = "TRUE">
+          <Items>
+            <Enumeration Name="MergeMethod" NameSpace="Standard">
+              <Description>Merging Criterion</Description>
+              <DisplayName>Merging Criterion</DisplayName>
+              <Visibility>Beginner</Visibility>
+              <AccessMode>RW</AccessMode>
+              <AlgorithmIndex>0x70E02</AlgorithmIndex>
+              <CurValue>0x1</CurValue>
+              <DefaultValue>0x1</DefaultValue>
+              <EnumEntrys>
+                <EnumEntry Name="Overlap" NameSpace="Standard">
+                  <Description>OverlapRate</Description>
+                  <DisplayName>OverlapRate</DisplayName>
+                  <IsImplemented>0x1</IsImplemented>
+                  <Value>0x1</Value>
+                </EnumEntry>
+                <EnumEntry Name="Distance" NameSpace="Standard">
+                  <Description>Distance between Box Centers</Description>
+                  <DisplayName>Distance between Box Centers</DisplayName>
+                  <IsImplemented>0x1</IsImplemented>
+                  <Value>0x2</Value>
+                </EnumEntry>
+              </EnumEntrys>
+              <Triggers>
+                <Trigger>
+                  <Property>CurValue</Property>
+                  <Value>0x1</Value>
+                  <Setters>
+                    <Setter>
+                      <TargetName>OverlapThresh</TargetName>
+                      <OperationName>VisibleOperation</OperationName>
+                    </Setter>
+                  </Setters>
+                </Trigger>
+                <Trigger>
+                  <Property>CurValue</Property>
+                  <Value>0x2</Value>
+                  <Setters>
+                    <Setter>
+                      <TargetName>DxThresh</TargetName>
+                      <OperationName>VisibleOperation</OperationName>
+                    </Setter>
+                    <Setter>
+                      <TargetName>DyThresh</TargetName>
+                      <OperationName>VisibleOperation</OperationName>
+                    </Setter>
+                  </Setters>
+                </Trigger>
+              </Triggers>
+            </Enumeration>
+            <Integer Name="OverlapThresh">
+              <Description>OverlapRate</Description>
+              <DisplayName>OverlapRate</DisplayName>
+              <AccessMode>Rw</AccessMode>
+              <CurValue>0x32</CurValue>
+              <DefaultValue>0x32</DefaultValue>
+              <MinValue>0x1</MinValue>
+              <MaxValue>0x64</MaxValue>
+              <IncValue>0x1</IncValue>
+              <CustomVisible>False</CustomVisible>
+            </Integer>
+            <Float Name="DxThresh" NameSpace="Standard">
+              <Description>X distance between box centers</Description>
+              <DisplayName>X Distance</DisplayName>
+              <Visibility>Beginner</Visibility>
+              <AccessMode>RW</AccessMode>
+              <AlgorithmIndex>0x70E03</AlgorithmIndex>
+              <CurValue>5</CurValue>
+              <DefaultValue>5</DefaultValue>
+              <MinValue>0</MinValue>
+              <MaxValue>99999.9</MaxValue>
+              <IncValue>0.1</IncValue>
+              <CustomVisible>False</CustomVisible>
+            </Float>
+            <Float Name="DyThresh" NameSpace="Standard">
+              <Description>Y distance between box centers</Description>
+              <DisplayName>Y Distance</DisplayName>
+              <Visibility>Beginner</Visibility>
+              <AccessMode>RW</AccessMode>
+              <AlgorithmIndex>0x70E04</AlgorithmIndex>
+              <CurValue>5</CurValue>
+              <DefaultValue>5</DefaultValue>
+              <MinValue>0</MinValue>
+              <MaxValue>99999.9</MaxValue>
+              <IncValue>0.1</IncValue>
+              <CustomVisible>False</CustomVisible>
+            </Float>
+          </Items>
+        </Category>
+        <Category Name="Box Merge Type" CanTriggerRun = "TRUE">
+          <Items>
+            <!--Box融合类型-->
+            <Enumeration Name="BoxMergeType">
+              <Description>Box Merge Type</Description>
+              <DisplayName>Box Merge Type</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <!--<AlgorithmIndex>0x0009</AlgorithmIndex>-->
+              <CurValue>0x3</CurValue>
+              <DefaultValue>0x3</DefaultValue>
+              <Triggers>
+                <Trigger>
+                  <!--按缺陷优先级融合（需输入box_label及flaw_priority）-->
+                  <Property>CurValue</Property>
+                  <Value>0x1</Value>
+                  <Setters>
+                    <Setter>
+                      <TargetName>FlawPriority</TargetName>
+                      <OperationName>VisibleOperation</OperationName>
+                    </Setter>
+                    <Setter>
+                      <TargetName>SplitChar</TargetName>
+                      <OperationName>VisibleOperation</OperationName>
+                    </Setter>
+                    <Setter>
+                      <TargetName>BoxLabel</TargetName>
+                      <OperationName>VisibleOperation</OperationName>
+                    </Setter>
+                    <Setter>
+                      <TargetName>PrioritySortType</TargetName>
+                      <OperationName>VisibleOperation</OperationName>
+                    </Setter>
+                  </Setters>
+                </Trigger>
+                <Trigger>
+                  <!--按缺陷类别融合（需输入box_label，不需要输入flaw_priority）-->
+                  <Property>CurValue</Property>
+                  <Value>0x2</Value>
+                  <Setters>
+                    <Setter>
+                      <TargetName>BoxLabel</TargetName>
+                      <OperationName>VisibleOperation</OperationName>
+                    </Setter>
+                  </Setters>
+                </Trigger>
+                <Trigger>
+                  <!--无缺陷类别融合（需输入box_label，不需要输入flaw_priority）-->
+                  <Property>CurValue</Property>
+                  <Value>0x3</Value>
+                  <Setters>
+                    <!-- <Setter>
+                      <TargetName>ContrastEnable</TargetName>
+                      <OperationName>VisibleOperation</OperationName>
+                    </Setter> -->
+					<Setter>
+                      <TargetName>BoxLabel</TargetName>
+                      <OperationName>VisibleOperation</OperationName>
+                    </Setter>
+                  </Setters>
+                </Trigger>
+              </Triggers>
+              <EnumEntrys>
+                <EnumEntry Name="MergeTypeFlawPriority">
+                  <Description>Merge Type Flaw Priority</Description>
+                  <DisplayName>Merge Type Flaw Priority</DisplayName>
+                  <IsImplemented>0x1</IsImplemented>
+                  <Value>0x1</Value>
+                </EnumEntry>
+                <EnumEntry Name="MergeTypeBoxLabel">
+                  <Description>Merge Type Box Label</Description>
+                  <DisplayName>Merge Type Box Label</DisplayName>
+                  <IsImplemented>0x1</IsImplemented>
+                  <Value>0x2</Value>
+                </EnumEntry>
+                <EnumEntry Name="MergeTypeNoBoxLabel">
+                  <Description>Merge Type No Box Label</Description>
+                  <DisplayName>Merge Type No Box Label</DisplayName>
+                  <IsImplemented>0x1</IsImplemented>
+                  <Value>0x3</Value>
+                </EnumEntry>
+              </EnumEntrys>
+            </Enumeration>
+            <!--缺陷优先级 仅当按缺陷优先级融合时展示并使能-->
+            <ButtonSelecter Name="FlawPriority">
+              <Description>Flaw Priority</Description>
+              <DisplayName>Flaw Priority</DisplayName>
+              <AccessMode>O</AccessMode>
+              <CustomVisible>False</CustomVisible>
+              <DropOpenSetter>
+                <TargetName>EnumEntrys</TargetName>
+                <OperationName>GetFrontFilterTreeOperation</OperationName>
+                <OperationParams>string</OperationParams>
+              </DropOpenSetter>
+              <Triggers>
+                <Trigger>
+                  <Property>CurValue</Property>
+                  <Setters>
+                    <Setter>
+                      <OperationName>SetFilterSourceOperation</OperationName>
+                      <OperationParams>FlawPriority</OperationParams>
+                    </Setter>
+                  </Setters>
+                </Trigger>
+              </Triggers>
+              <Initers>
+                <Setter>
+                  <TargetName>CurValue</TargetName>
+                  <OperationName>GetSelectedFilterOperation</OperationName>
+                  <OperationParams>FlawPriority</OperationParams>
+                </Setter>
+              </Initers>
+            </ButtonSelecter>
+            <!--缺陷字典分隔符-->
+            <Enumeration Name="SplitChar">
+              <Description>Split Char</Description>
+              <DisplayName>RunParam_Split Char</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <CustomVisible>False</CustomVisible>
+              <!--<AlgorithmIndex>0x0810</AlgorithmIndex>-->
+              <CurValue>0x1</CurValue>
+              <DefaultValue>0x1</DefaultValue>
+              <EnumEntrys>
+                <EnumEntry Name="Dot">
+                  <Description>,</Description>
+                  <DisplayName>,</DisplayName>
+                  <IsImplemented>0x1</IsImplemented>
+                  <Value>0x1</Value>
+                </EnumEntry>
+                <EnumEntry Name="Colon">
+                  <Description>:</Description>
+                  <DisplayName>:</DisplayName>
+                  <IsImplemented>0x1</IsImplemented>
+                  <Value>0x2</Value>
+                </EnumEntry>
+                <EnumEntry Name="Semicolon">
+                  <Description>;</Description>
+                  <DisplayName>;</DisplayName>
+                  <IsImplemented>0x1</IsImplemented>
+                  <Value>0x3</Value>
+                </EnumEntry>
+                <EnumEntry Name="Underline">
+                  <Description>_</Description>
+                  <DisplayName>_</DisplayName>
+                  <IsImplemented>0x1</IsImplemented>
+                  <Value>0x4</Value>
+                </EnumEntry>
+              </EnumEntrys>
+            </Enumeration>
+            <!--Box Label 当按缺陷类别融合以及按缺陷优先级融合时展示并使能-->
+            <!-- <ButtonSelecter Name="BoxLabel">
+              <Description>MergeBoxLabel</Description>
+              <DisplayName>MergeBoxLabel</DisplayName>
+              <AccessMode>O</AccessMode>
+              <CustomVisible>False</CustomVisible>
+              <DropOpenSetter>
+                <TargetName>EnumEntrys</TargetName>
+                <OperationName>GetFrontFilterTreeOperation</OperationName>
+                <OperationParams>string</OperationParams>
+              </DropOpenSetter>
+              <Triggers>
+                <Trigger>
+                  <Property>CurValue</Property>
+                  <Setters>
+                    <Setter>
+                      <OperationName>SetFilterSourceOperation</OperationName>
+                      <OperationParams>BoxLabel</OperationParams>
+                    </Setter>
+                  </Setters>
+                </Trigger>
+              </Triggers>
+              <Initers>
+                <Setter>
+                  <TargetName>CurValue</TargetName>
+                  <OperationName>GetSelectedFilterOperation</OperationName>
+                  <OperationParams>BoxLabel</OperationParams>
+                </Setter>
+              </Initers>
+            </ButtonSelecter> -->
+            <!--优先级排序类型-->
+            <Enumeration Name="PrioritySortType">
+              <Description>Priority Sort Type</Description>
+              <DisplayName>RunParam_Priority Sort Type</DisplayName>
+              <AccessMode>RW</AccessMode>
+              <CustomVisible>False</CustomVisible>
+              <!--<AlgorithmIndex>0x0009</AlgorithmIndex>-->
+              <CurValue>0x2</CurValue>
+              <DefaultValue>0x2</DefaultValue>
+              <EnumEntrys>
+                <!--降序-->
+                <EnumEntry Name="PrioritySortDescend">
+                  <Description>Grade Down</Description>
+                  <DisplayName>Grade Down</DisplayName>
+                  <IsImplemented>0x1</IsImplemented>
+                  <Value>0x1</Value>
+                </EnumEntry>
+                <!--升序-->
+                <EnumEntry Name="PrioritySortAscend">
+                  <Description>Grade Up</Description>
+                  <DisplayName>Grade Up</DisplayName>
+                  <IsImplemented>0x1</IsImplemented>
+                  <Value>0x2</Value>
+                </EnumEntry>
+              </EnumEntrys>
+            </Enumeration>
+          </Items>
+        </Category>
+      </Categorys>
+    </Tab>
+    <Tab Name="ResultShow">
+      <Categorys>
+        <GroupLinkItem Name="TextDisplayGroup">
+          <LinkName>TextDisplayGroup</LinkName>
+        </GroupLinkItem>
+      </Categorys>
+    </Tab>
+  </Tabs>
+  <BottomExcuteButtonsLeft>
+    <Button_ResetAlgoParams Name="Button_ResetAlgoParams">
+      <AccessMode>O</AccessMode>
+    </Button_ResetAlgoParams>
+  </BottomExcuteButtonsLeft>
+  <BottomExcuteButtons>
+    <GroupLinkItem Name="BottomCommandGroup">
+      <LinkName>BottomCommandGroup</LinkName>
+    </GroupLinkItem>
+  </BottomExcuteButtons>
+</AlgorithmTabRoot>

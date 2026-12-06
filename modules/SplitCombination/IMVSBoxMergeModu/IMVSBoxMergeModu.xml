@@ -1,0 +1,73 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<ParamRoot>
+  <Categorys>
+    <Category Name="Base">
+      <Items>
+        <String Name="ServerRepAddress">
+          <CurValue>tcp://127.0.0.1:5555</CurValue>
+        </String>
+        <String Name="ModuleName">
+          <CurValue>IMVSBoxMergeModu</CurValue>
+        </String>
+        <Bool Name="IsLoalModule">
+          <CurValue>0</CurValue>
+        </Bool>
+        <Integer Name="ModuleViewMode">
+          <CurValue>1</CurValue>
+        </Integer>
+        <String Name="ModuleDisplayName">
+          <CurValue>IMVSBoxMergeModu</CurValue>
+        </String>
+        <String Name="ModuleHelp">
+          <CurValue>Reserve</CurValue>
+        </String>
+        <String Name="IsSaveTabXml">
+          <CurValue>False</CurValue>
+        </String>
+      </Items>
+    </Category>
+    <Category Name="Input">
+      <Items>
+        <Combination Name="InputBOX" Style="ROIBOX">
+          <Filters>
+            <Combination Name="ROI CenterPoint" Style="POINT">
+              <Filters>
+                <Filter Name="roicenterx" ValueType="float" IsForce="true"></Filter>
+                <Filter Name="roicentery" ValueType="float" IsForce="true"></Filter>
+              </Filters>
+            </Combination>
+            <Filter Name="roiwidth" ValueType="float" IsForce="true"></Filter>
+            <Filter Name="roiheight" ValueType="float" IsForce="true"></Filter>
+            <Filter Name="roiangle" ValueType="float" IsForce="true"></Filter>
+          </Filters>
+        </Combination>
+        <!--Box标签-->
+        <Filter Name="BoxLabel" ValueType="string" IsForce="false"></Filter>
+        <!--缺陷优先级-->
+        <Filter Name="FlawPriority" ValueType="string" IsForce="false"></Filter>
+      </Items>
+    </Category>
+    <Category Name="Output">
+      <Items>
+        <Filter Name="ModuRunTime" ValueType="float" IsForce="true" IsArray="false"></Filter>
+        <Filter Name="ModuStatus" ValueType="int" IsForce="true"></Filter>
+        <Filter Name="MergeBoxNum" ValueType="int" IsForce="true"></Filter>
+        <Filter Name="MergeBoxLabel" ValueType="string" IsForce="true" IsArray="true"></Filter>
+        <Combination Name="MergeBox" Style="ROIBOX" IsArray="true">
+          <Filters>
+            <Combination Name="MergeBoxCenter" Style="POINT">
+              <Filters>
+                <Filter Name="MergeBoxCenterX" ValueType="float" IsForce="true"></Filter>
+                <Filter Name="MergeBoxCenterY" ValueType="float" IsForce="true"></Filter>
+              </Filters>
+            </Combination>
+            <Filter Name="MergeBoxWidth" ValueType="float" IsForce="true"></Filter>
+            <Filter Name="MergeBoxHeight" ValueType="float" IsForce="true"></Filter>
+            <Filter Name="MergeBoxAngle" ValueType="float" IsForce="true"></Filter>
+          </Filters>
+        </Combination>
+      </Items>
+    </Category>
+    <Category Name="TransmitInfo"></Category>
+  </Categorys>
+</ParamRoot>

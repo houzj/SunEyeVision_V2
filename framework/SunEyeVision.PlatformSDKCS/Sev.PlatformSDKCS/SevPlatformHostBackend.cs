@@ -225,8 +225,9 @@ public interface ISevPlatformHostBackend
 	bool TryCopyModuleParams(uint sourceId, uint destId, bool algorithmOnly);
 
 	/// <summary>
-	/// 恢复模块默认参数（原厂 <c>IMVS_SetDefaultParamList</c>）。
-	/// 只清掉用户覆盖层（运行/二进制/界面参数表），默认值仍由模块自身 XML 声明提供。
+	/// 恢复模块算法参数（原厂 <c>IMVS_SetDefaultParamList</c>）。
+	/// 按模块 Algorithm.xml 默认值逐项写回运行参数并通知模块；
+	/// 不清二进制/界面参数表，避免重置 ROI、屏蔽区等状态。
 	/// </summary>
 	bool TryResetModuleParams(uint moduleId);
 

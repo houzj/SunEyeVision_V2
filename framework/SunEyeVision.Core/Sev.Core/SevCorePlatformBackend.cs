@@ -1955,11 +1955,15 @@ public sealed class SevCorePlatformBackend : ISevPlatformHostBackend
 	/// <summary>
 	/// 参数表可写判定：模块已登记引擎表、已进方案对象图，或正处于构造期。
 	/// 构造期（模块 ctor 写默认参数）服务端还没有该节点，参数按 ID 暂存在引擎表，登记时并入。
+	/// 对象图判定走 <see cref="SevSolution.GetModule"/>：它把方案根对象（原厂 <c>VmSolution.ID</c> = 70000）
+	/// 也算在内。流程刷新就绪状态时经 <c>SevModuleSet.RecordToUnReady</c> 往根对象写 `IsReady`
+	/// （与 <c>VmModule.cs:2908/3815</c> 同一路径），此前只查 <c>AllModules</c>，根对象不在表里，
+	/// 写入被判拒绝并回 <c>0xE000000D</c>，把 <c>LoadModules</c> 的收尾整段打断。
 	/// </summary>
 	private static bool ModuleParamTableExists(uint moduleId)
 	{
 		return SevEngineWorld.Instance.Get(moduleId) != null
-			|| SevSolution.Instance?.AllModules?.ContainsKey(moduleId) == true
+			|| SevSolution.Instance?.GetModule(moduleId) != null
 			|| SevEngineWorld.Instance.IsConstructing(moduleId);
 	}
 

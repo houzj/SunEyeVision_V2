@@ -27,6 +27,7 @@
 | 服务端结果回灌 | 服务端执行**不再**把自己的结果回灌端口（原厂回灌只在客户端 `VmSolution.MModuleManager_OnModuleResultCallBack → SetValue`，`VmSolution.cs:4188-4360`；服务端只回传 2065）。此前服务端回灌会用结果载荷里的 chunk 结构覆盖模块刚发布的 `ImageData`，下游模块取到 chunk，判「未取到输入图像」 | 实机 `3333.sev`：服务端 `轮廓匹配1.InImage` 取到 `SunEyeVision.Data.ImageData`；客户端选中图像源后大图显示 1280×960、缩略图 12 张（3/12 选中）、图像源节点绿、流程耗时 64.83ms |
 | 历史结果查询 | 客户端收到 2065 后把结果一并写进本进程 `SevModuleResultCache`——原厂 `IMVS_QueryModuleHistoryResult` 是同进程直接取 `CModuleRstCache`（`05425_18064c790:15-45`），不发远端命令；两进程下客户端缓存只能由回传结果写入，此前为空 | 实机 `3333.sev`：选中图像源后历史结果表 2 行（执行序号 1、时间、模块数据「帧号:1 丢帧数:0 丢包数:0 失败数:0」「读取图像:图像宽度:1280 图像高度:960」） |
 | 忙碌状态推送 | 执行开始也向客户端推工作状态 2003（nWorkStatus=1），与空闲同通道（原厂 `CServerManager::ParseWorkStateInfo`，`06061_1806c2eb0`）。此前只在本进程回调，客户端视图执行号停在旧值，空闲到达时判「不应该进这个分支」并跳过一次渲染交换 | 实机 `3333.sev`：客户端日志先收 `空闲状态为1`（06:28:06.988）再收 `空闲状态为0`（06:28:07.059），`不应该进这个分支` 告警消失；出图、缩略图 12 张、历史结果 2 行仍正常 |
+| 加载期 `E000000D` | 根因是**方案根对象**的 `IsReady` 写入被拒：`SevModuleSet.RefreshReadyState → RecordToUnReady` 把就绪状态写到集合自身，流程的父集合正是方案根对象（原厂 `VmSolution.ID` = 70000，见 `SevSolution.GetModule` 注释引 `VmModule.cs:2908/3815`），而服务端参数表可写判定只查 `AllModules`（根对象不在表里）→ 回 `0xE000000D`，`LoadModules` 的收尾（`ClearModified` 等）整段中断。改为按对象图判定（`SevSolution.GetModule`，含根对象）。同时把 catch 文案从误导性的 `GetFirstLayerModuleTree error` 改为 `LoadModules 失败` 并附堆栈 | 实机 `3333.sev` 两进程：两端 `LoadModules 失败` / `E000000D` 命中 **0 次**（改前两端各 1 次）；执行仍出图 1280×960、缩略图 3/12、历史结果 2 行、流程 69.19ms |
 
 未闭口（按影响排序，下一批）：
 
@@ -34,7 +35,7 @@
 2. `SetExecuteDelayTime`：原件走 `SM_SetVarReportState`(0xc43=3139) 的子协议 `ParseSetExecuteDelayTimeProtocol`，且本方无任何消费者读取该值 → 暂不实现，实现时需先解子协议。
 4. `GetAutoLoadSolution`：本产品口径固定"不自动加载"，是有意的占位实现，不接远端。
 5. 往返台无法覆盖「重开」：测试台没有产品宿主的 `ModulePathList`，`EnsureGlobalVariableModule` 在 `CreateModuleToolRe` 抛 `TypeLoadException`，属测试环境限制；屏蔽族/状态族暂未进往返台，绑定族与订阅查询已进（已补空槽位夹具）。
-6. 命令行带方案路径启动时会出现 `E000000D 正在加载方案` 提示框（加载与自启加载重入），属既有问题，不影响加载结果。**2026-12-07 补测**：加载期间两端各记一次 `GetFirstLayerModuleTree error: 集合=流程2(10001) 类型=SevProcedure 已加载=True 装载中=False 错误码=E000000D`（`E000000D` = `SevPlatformHost.Retryable`，语义「上游暂时给不出结果」）；此时集合已标记加载完成，不是装载重入，但随后界面/执行/结果均正常，属可自愈的时序告警，尚未定位发起方。
+6. 命令行带方案路径启动时曾出现 `E000000D` 提示框：已定位为方案根对象 `IsReady` 写入被拒（见上表「加载期 E000000D」），本轮修复后两端日志 0 次命中，提示框不再出现。首层树命令号（1063/1064/1065）仍按「借用 1074/1075 + `p:<流程ID>`」实现，原厂为 `"%d-%u-%u"`（`05934:83-85` / `05935:93-95` / `05936:80-82`，0x427/0x428/0x429），待后续对齐。
 
 回归入口：`tests/SunEyeVision.PlatformRoundtripHarness`（`--role server --port 5556` + `--role client`），当前 28 项 failures=0。
 

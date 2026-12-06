@@ -2415,10 +2415,36 @@ public sealed class SevCorePlatformBackend : ISevPlatformHostBackend
 			solution.ModuleFilePath = path;
 			// 方案路径/密码由宿主在加载回调里按原有流程写回，这里只重置修改标记。
 			SevSolution.ClearModified();
+			// 服务端没有界面去触发模块懒加载（客户端靠界面第一次访问 Modules），
+			// 而执行链遍历的是模块实例、不是数据表。原厂服务端加载方案即装载各模块程序集，
+			// 这里照同一口径主动建，否则执行只走空图（实测耗时 1.4ms、无结果缓存）。
+			BuildModuleInstancesForExecution(solution);
 			// 原厂由服务端在加载完成后上报 IMVS_SOLUTION_LOAD_END_INFO；进程内模式就在本进程上报。
 			SevPlatformHostBackend.NotifySolutionLoadEnd(path, 0u);
 		}
 		return flag;
+	}
+
+	/// <summary>
+	/// 服务端加载后建模块实例（原厂服务端装载 Module(sp)/x64 下的模块程序集）。
+	/// 与客户端同源：都走 SevModuleSet.LoadModules 从引擎树建投影，只是触发时机不同——
+	/// 客户端由界面首次访问 Modules 触发，服务端在这里主动触发。
+	/// </summary>
+	private static void BuildModuleInstancesForExecution(SevSolution solution)
+	{
+		SevModuleCollection<SevModule> procedures = solution.Modules;
+		if (procedures == null)
+		{
+			return;
+		}
+		foreach (SevModule procedure in procedures.ToList())
+		{
+			if (procedure is SevModuleSet set)
+			{
+				// 访问 Modules 即触发该流程的 LoadModules（模块 DLL 反射实例化）。
+				_ = set.Modules;
+			}
+		}
 	}
 
 	/// <summary>方案校验：容器可读即视为有效；本产品方案文件不带密码。</summary>

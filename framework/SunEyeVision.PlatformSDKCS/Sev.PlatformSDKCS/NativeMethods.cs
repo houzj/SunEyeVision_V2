@@ -483,6 +483,16 @@ internal static class NativeMethods
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
 	public static int IMVS_ExecuteOnce4GlobalScript(IntPtr handle)
 	{
+		// UI 全局 Run 主链（SevSolution.Run → GlobalScriptStartRunOnce → 本入口）。
+		// 模式 2（RemoteBusiness=1）：引擎在服务端进程，执行投 1003 到对端
+		//（原厂 SM_ExecuteOnce 无字段 = 执行方案内全部流程，SevPlatformHost.ExecuteAllProcedures
+		// 已含远端分支与本地体）。本产品的全局脚本 RunOnce 本地体同样覆盖全部流程，
+		// 与 1003 服务端语义一致；执行完成由服务端 2003 工作状态宏回推（OnPlatformOutput 已接）。
+		SevPlatformClient remote = SevPlatformHost.RemoteClient;
+		if (SevPlatformHost.RemoteBusinessMode && remote != null)
+		{
+			return SevPlatformHost.ExecuteAllProcedures();
+		}
 		ISevPlatformHostBackend backend = SevPlatformHostBackend.Engine;
 		if (backend == null)
 		{

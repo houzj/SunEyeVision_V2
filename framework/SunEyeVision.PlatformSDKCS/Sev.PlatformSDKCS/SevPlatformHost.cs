@@ -104,6 +104,21 @@ internal static class SevPlatformHost
 	private static readonly bool RemoteBusinessOperationsEnabled =
 		SunEyeVision.Utility.ConfigurationHelper.GetConfig("RemoteBusiness") == "1";
 
+	/// <summary>模式 2 判定的公开面：其他 seam 方法（NativeMethods 等）做远端分支用。</summary>
+	internal static bool RemoteBusinessMode => RemoteBusinessOperationsEnabled;
+
+	/// <summary>当前客户端连接（模式 2 下由 EnsureClientConnection 建立并持有）。</summary>
+	internal static SevPlatformClient RemoteClient
+	{
+		get
+		{
+			lock (SyncRoot)
+			{
+				return _client;
+			}
+		}
+	}
+
 	/// <summary>已提示过“远端业务动作仍走本地”，避免连续执行时刷屏。</summary>
 	private static int _remoteBusinessDeferredLogged;
 

@@ -543,6 +543,15 @@ public class CSevObjectBase
 				{
 					pstPlatformBasicInfo.nHandleType = 1u;
 				}
+				// 模式 2 客户端（T11b）：RemoteBusiness=1 + StartServerByExe=0 时连接已部署的服务端进程
+				//（原厂 StartServerByExe=0 注释即「默认系统服务」= 连已存在的服务端；原厂 native CM_CreateHandle
+				// 04951_1806225d0:110-140 的 mode 2 分支 FUN_1806165e0 连接 + FUN_180621a30 注册同语义，
+				// 原厂由 native 内部判定，本产品显式化为配置组合）。RemoteBusiness=0（默认）保持 mode 0 本地引擎，
+				// 单进程形态不受影响。
+				else if (ConfigurationHelper.GetConfig("RemoteBusiness") == "1")
+				{
+					pstPlatformBasicInfo.nHandleType = 2u;
+				}
 				else
 				{
 					pstPlatformBasicInfo.nHandleType = 0u;

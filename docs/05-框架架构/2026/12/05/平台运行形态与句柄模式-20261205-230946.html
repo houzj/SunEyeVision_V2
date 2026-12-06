@@ -1158,6 +1158,16 @@ P2–P4 未开始。P1 逐行读原件后发现依赖比初版清单更宽，按
 与本方一致；「批量选择」窗的不可勾选是该窗自身行为，不是控件缺陷。
 本轮只做了交互观察，<b>未保存</b>（文件菜单/Alt+F 无法通过自动化打开，且 <code>Desktop/test.sol</code> 是用户样本，不覆盖），
 VM 已不保存关闭，用户样本未被修改。要取得 #68 的落盘样本，需在原厂里「另存为」到 <code>.testdata/</code> 下一份副本。</p>
+<p><b>动态参数登记落盘（2026-12-06，原厂样本 vm-comm2.sol 取证并实施）</b>：原厂把「谁有哪些动态参数、来源是哪个模块参数」
+写进 <code>VmServer.xml</code> 的 <code>Root/DynamicParamInfo</code>，实测结构为
+<code>&lt;Object Index="21000"&gt;&lt;DynamicParam ParamName="%输出掩膜%"&gt;&lt;Module Index="8" ParamName="OutputMaskImage" /&gt;</code>，
+位置在 <code>ContainerRelateModules</code> 与 <code>SaveImageGlobalParam</code> 之间；模块帧里搜不到这些键，说明参数值仍在
+模块参数/UiParamData，登记信息只在这一段。
+实施：<code>SevDynamicParamStore.Snapshot()</code> 提供落盘快照；<code>SevSolutionPackageCodec</code> 新增
+<code>BuildDynamicParamInfo</code>（写入/替换该段）与 <code>RestoreDynamicParamInfo</code>（读入后重建登记与来源关系）；
+<code>SevSolutionFileStore.Load</code> 在读文件前清空登记，保证换方案时不残留。
+验证：用本方程序打开原厂样本并保存，<code>VmServer.xml</code> 中该段按原结构写回（<code>Object 21000 / %输出掩膜% / Module 8 OutputMaskImage</code>）；
+原厂样本已从备份还原，未被改写。重开后参数页的界面级复验（切到流程2→组参数→运行参数页看行）未完成，下一次补。</p>
 <p><b>未落地</b>：P5 剩余项（重开后运行参数行恢复、通信行随方案保存/重开恢复、多选树勾选）与动态参数恢复链。
 通信行当前存放在 <code>SevProcedureCommModule</code> 的参数表里，而该模块是流程的 relate module、不在
 <code>SevSolution.Modules</code> 树内，方案捕获（<code>SevSolutionFileStore.Capture</code> 只走模块树）不会写它；

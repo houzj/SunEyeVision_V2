@@ -775,6 +775,8 @@ public static class SevSolutionPackageCodec
 			// 原厂节点顺序（test.sol 实测）：… / GlobalSriptInfo / GroupSonInfo / SaveImageGlobalParam。
 			// 无组时原厂不写该节点，BuildGroupSonInfo 返回 null 由 LINQ to XML 忽略。
 			BuildGroupSonInfo(file),
+			// 原厂位置（vm-comm2.sol 实测）：DynamicParamInfo 在 ContainerRelateModules/SaveImageGlobalParam 之前。
+			BuildDynamicParamInfo(),
 			new XElement("SaveImageGlobalParam",
 				new XElement("Param", new XAttribute("Enable", "0"), new XAttribute("Path", string.Empty))));
 
@@ -807,6 +809,34 @@ public static class SevSolutionPackageCodec
 		else
 		{
 			root.Add(proceduresInfo);
+		}
+
+		// 动态参数登记：原厂写在 Root/DynamicParamInfo（vm-comm2.sol 实测），
+		// 记录「对象 → 动态参数名 → 来源模块参数」。重开时据此重新登记，参数行才能恢复。
+		XElement dynamicParamInfo = BuildDynamicParamInfo();
+		XElement oldDynamicParamInfo = root.Element("DynamicParamInfo");
+		if (dynamicParamInfo != null)
+		{
+			if (oldDynamicParamInfo != null)
+			{
+				oldDynamicParamInfo.ReplaceWith(dynamicParamInfo);
+			}
+			else
+			{
+				XElement anchorElement = (XElement)root.Element("ContainerRelateModules") ?? root.Element("SaveImageGlobalParam");
+				if (anchorElement != null)
+				{
+					anchorElement.AddBeforeSelf(dynamicParamInfo);
+				}
+				else
+				{
+					root.Add(dynamicParamInfo);
+				}
+			}
+		}
+		else
+		{
+			oldDynamicParamInfo?.Remove();
 		}
 
 		// 组子模块成员关系：有组时按原厂位置替换/插入（GlobalSriptInfo 之后、SaveImageGlobalParam 之前），
@@ -1823,10 +1853,82 @@ public static class SevSolutionPackageCodec
 			}
 		}
 
+		// 动态参数登记：原厂方案里只保存「谁有哪些动态参数、来源是哪」，
+		// 参数值本身仍在模块参数/UiParamData 里；这里按登记重建，重开参数页才有行。
+		RestoreDynamicParamInfo(document);
+
 		return file;
 	}
 
 	/// <summary>把给定节点从流程与所有容器的子列表里摘掉（组关系重挂前先脱离原容器）。</summary>
+	/// <summary>
+	/// 写 &lt;c&gt;Root/DynamicParamInfo&lt;/c&gt;：原厂结构见 vm-comm2.sol 实测，
+	/// <c>&lt;Object Index="组/流程ID"&gt;&lt;DynamicParam ParamName="%参数名%"&gt;&lt;Module Index="来源模块ID" ParamName="来源参数"&gt;</c>。
+	/// 无登记时返回 null（调用方删除旧节点），不写空节点。
+	/// </summary>
+	private static XElement BuildDynamicParamInfo()
+	{
+		IDictionary<uint, IDictionary<string, IList<KeyValuePair<uint, string>>>> snapshot = SevDynamicParamStore.Snapshot();
+		if (snapshot.Count == 0)
+		{
+			return null;
+		}
+		XElement info = new XElement("DynamicParamInfo");
+		foreach (KeyValuePair<uint, IDictionary<string, IList<KeyValuePair<uint, string>>>> objectPair in snapshot.OrderBy(p => p.Key))
+		{
+			XElement objectElement = new XElement("Object", new XAttribute("Index", objectPair.Key));
+			foreach (KeyValuePair<string, IList<KeyValuePair<uint, string>>> paramPair in objectPair.Value.OrderBy(p => p.Key, StringComparer.Ordinal))
+			{
+				XElement paramElement = new XElement("DynamicParam", new XAttribute("ParamName", paramPair.Key));
+				foreach (KeyValuePair<uint, string> source in paramPair.Value)
+				{
+					paramElement.Add(new XElement("Module",
+						new XAttribute("Index", source.Key),
+						new XAttribute("ParamName", source.Value)));
+				}
+				objectElement.Add(paramElement);
+			}
+			info.Add(objectElement);
+		}
+		return info;
+	}
+
+	/// <summary>按 &lt;c&gt;Root/DynamicParamInfo&lt;/c&gt; 重建动态参数登记与来源关系（原厂服务端的对象模型在此产品对应进程内登记表）。</summary>
+	private static void RestoreDynamicParamInfo(XDocument document)
+	{
+		XElement info = document.Root?.Element("DynamicParamInfo");
+		if (info == null)
+		{
+			return;
+		}
+		foreach (XElement objectElement in info.Elements("Object"))
+		{
+			uint objectId = (uint?)objectElement.Attribute("Index") ?? 0u;
+			if (objectId == 0)
+			{
+				continue;
+			}
+			foreach (XElement paramElement in objectElement.Elements("DynamicParam"))
+			{
+				string paramName = (string)paramElement.Attribute("ParamName");
+				if (string.IsNullOrEmpty(paramName))
+				{
+					continue;
+				}
+				SevDynamicParamStore.Add(objectId, paramName);
+				foreach (XElement moduleElement in paramElement.Elements("Module"))
+				{
+					uint sourceId = (uint?)moduleElement.Attribute("Index") ?? 0u;
+					string sourceName = (string)moduleElement.Attribute("ParamName");
+					if (sourceId != 0 && !string.IsNullOrEmpty(sourceName))
+					{
+						SevDynamicParamStore.AddRelation(objectId, paramName, sourceId, sourceName);
+					}
+				}
+			}
+		}
+	}
+
 	private static void DetachChild(IEnumerable<SevSolutionFileStore.ModuleNode> procedures, uint childId)
 	{
 		foreach (SevSolutionFileStore.ModuleNode procedure in procedures)

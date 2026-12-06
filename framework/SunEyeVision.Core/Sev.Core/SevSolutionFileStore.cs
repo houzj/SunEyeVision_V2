@@ -412,6 +412,9 @@ public static class SevSolutionFileStore
 	/// <summary>读方案文件并重建对象图。文件不是本产品格式时返回 false，不修改现有对象图。</summary>
 	public static bool Load(SevSolution solution, string path)
 	{
+		// 动态参数登记随方案重建（原厂在服务端对象模型里，换方案即换表）：
+		// 必须在读文件前清空，ReadFile 里再按 DynamicParamInfo 重建。
+		SevDynamicParamStore.Clear();
 		SolutionFile file = ReadFile(path);
 		if (file == null || file.SchemaVersion != SchemaVersion)
 		{

@@ -1207,6 +1207,7 @@ internal static class SevPlatformHost
 	/// </summary>
 	internal static int AddProcess(string displayName, ref ImvsSdkDefine.IMVS_PROCESS_INFO processInfo)
 	{
+		LogLocalFallback("AddProcess");
 		// 原厂流程 id 由服务端分配：VmModule.CreateToModuleSet 里 parentNodeType=1、
 		// parentNodeID=10999 走 SyncAddOneModule，客户端拿返回的 IMVS_MODULE_INFO 建代理。
 		// 客户端本地计数会与服务端分叉，画布按本地 id 拉节点树直接返回 E000000D（对象不存在）。
@@ -1655,6 +1656,7 @@ internal static class SevPlatformHost
 	/// <summary>绑定全局变量（原厂 IMVS_BindGlobalVarParam）。绑定表在平台服务端。</summary>
 	internal static int BindGlobalVarParam(ref ImvsSdkDefine.IMVS_BIND_GLOBALVAR_PARAM_INFO_LIST list)
 	{
+		LogLocalFallback("BindGlobalVarParam");
 		int count = (int)list.nNum;
 		if (count < 0 || list.astBindGlobalVarList == null || count > list.astBindGlobalVarList.Length)
 		{
@@ -1680,6 +1682,7 @@ internal static class SevPlatformHost
 	/// <summary>解绑全局变量（原厂 IMVS_UnBindGlobalVarParam）。解绑不存在的绑定视为成功。</summary>
 	internal static int UnBindGlobalVarParam(ref ImvsSdkDefine.IMVS_UNBIND_GLOBALVAR_PARAM_INFO_LIST list)
 	{
+		LogLocalFallback("UnBindGlobalVarParam");
 		int count = (int)list.nNum;
 		if (count < 0 || list.astBindGlobalVarList == null || count > list.astBindGlobalVarList.Length)
 		{
@@ -1706,6 +1709,7 @@ internal static class SevPlatformHost
 	/// </summary>
 	internal static int GetBindGlobalVarParam(uint moduleId, int index, int queNum, ref ImvsSdkDefine.IMVS_GET_BIND_GLOBALVAR_PARAM_INFO_LIST output)
 	{
+		LogLocalFallback("GetBindGlobalVarParam");
 		const int Capacity = 128;
 		ImvsSdkDefine.IMVS_BIND_GLOBALVAR_PARAM_INFO[] buffer =
 			new ImvsSdkDefine.IMVS_BIND_GLOBALVAR_PARAM_INFO[Capacity];
@@ -1778,6 +1782,7 @@ internal static class SevPlatformHost
 	/// <summary>绑定模块运行参数（原厂 IMVS_SetModuleParamBinding）。绑定表在平台服务端；同一「模块 + 参数名」按覆盖。</summary>
 	internal static int SetModuleParamBinding(IntPtr pstModuParamInfo)
 	{
+		LogLocalFallback("SetModuleParamBinding");
 		if (pstModuParamInfo == IntPtr.Zero)
 		{
 			return ParamInvalid;
@@ -1810,6 +1815,7 @@ internal static class SevPlatformHost
 	/// <summary>解绑模块运行参数（原厂 IMVS_DelModuleParamBinding）。解绑不存在的绑定视为成功。</summary>
 	internal static int DelModuleParamBinding(ref ImvsSdkDefine.IMVS_UNBIND_MODULE_PARAM_INFO_LIST list)
 	{
+		LogLocalFallback("DelModuleParamBinding");
 		int count = (int)list.nNum;
 		if (count < 0 || list.astBindModuVarList == null || count > list.astBindModuVarList.Length)
 		{
@@ -1836,6 +1842,7 @@ internal static class SevPlatformHost
 	/// </summary>
 	internal static int GetModuleParamBindingList(uint moduleId, int index, int queNum, IntPtr pOutput)
 	{
+		LogLocalFallback("GetModuleParamBindingList");
 		if (pOutput == IntPtr.Zero)
 		{
 			return ParamInvalid;
@@ -2187,6 +2194,7 @@ internal static class SevPlatformHost
 	/// <summary>全部模块列表（原厂 IMVS_GetAllModuleList）。</summary>
 	internal static int GetAllModuleList(IntPtr buffer)
 	{
+		LogLocalFallback("GetAllModuleList");
 		ISevPlatformHostBackend backend = SevPlatformHostBackend.Engine;
 		if (buffer == IntPtr.Zero)
 		{
@@ -2205,6 +2213,7 @@ internal static class SevPlatformHost
 	/// </summary>
 	internal static int SetAllCameraCheckParam(IntPtr handle)
 	{
+		LogLocalFallback("SetAllCameraCheckParam");
 		if (handle == IntPtr.Zero || handle != _handle)
 		{
 			return unchecked((int)0xE0000006);
@@ -2258,6 +2267,7 @@ internal static class SevPlatformHost
 	/// <summary>按模块类型过滤的模块列表（原厂 IMVS_GetModuleListByType）。</summary>
 	internal static int GetModuleListByType(uint moduleType, IntPtr buffer)
 	{
+		LogLocalFallback("GetModuleListByType");
 		ISevPlatformHostBackend backend = SevPlatformHostBackend.Engine;
 		if (buffer == IntPtr.Zero)
 		{
@@ -2269,6 +2279,7 @@ internal static class SevPlatformHost
 	/// <summary>全部流程列表（原厂 IMVS_GetAllProcessList）。客户端 <c>SevSolution.LoadProcedures</c> 靠它重建方案根节点。</summary>
 	internal static int GetAllProcessList(IntPtr buffer)
 	{
+		LogLocalFallback("GetAllProcessList");
 		ISevPlatformHostBackend backend = SevPlatformHostBackend.Engine;
 		if (buffer == IntPtr.Zero)
 		{
@@ -2280,6 +2291,7 @@ internal static class SevPlatformHost
 	/// <summary>可执行流程列表（原厂 IMVS_GetAllExecutableProcedure）。</summary>
 	internal static int GetAllExecutableProcedure(IntPtr buffer)
 	{
+		LogLocalFallback("GetAllExecutableProcedure");
 		ISevPlatformHostBackend backend = SevPlatformHostBackend.Engine;
 		if (buffer == IntPtr.Zero)
 		{
@@ -2291,6 +2303,7 @@ internal static class SevPlatformHost
 	/// <summary>按端口名写模块输入值（原厂 IMVS_SetInputInt / SetInputFloat / SetInputString）。</summary>
 	internal static int SetModuleInputValues(uint moduleId, string name, object[] values)
 	{
+		LogLocalFallback("SetModuleInputValues");
 		ISevPlatformHostBackend backend = SevPlatformHostBackend.Engine;
 		if (string.IsNullOrEmpty(name))
 		{
@@ -2302,6 +2315,7 @@ internal static class SevPlatformHost
 	/// <summary>界面参数是否存在；存在返回 <see cref="Ok"/>。</summary>
 	internal static int CheckUIParamExist(uint moduleId, string key)
 	{
+		LogLocalFallback("CheckUIParamExist");
 		ISevPlatformHostBackend backend = SevPlatformHostBackend.Engine;
 		return backend.TryGetUIParam(moduleId, key, out _) ? Ok : ParamNotExist;
 	}
@@ -2309,6 +2323,7 @@ internal static class SevPlatformHost
 	/// <summary>读界面参数：成功时在非托管堆上分配字节块并写回指针，由调用方经 ReleaseDynamicMemory 释放。</summary>
 	internal static int GetUIParamValue(uint moduleId, string key, ref IntPtr pData, ref uint nDataLen)
 	{
+		LogLocalFallback("GetUIParamValue");
 		ISevPlatformHostBackend backend = SevPlatformHostBackend.Engine;
 		pData = IntPtr.Zero;
 		nDataLen = 0u;
@@ -2326,6 +2341,7 @@ internal static class SevPlatformHost
 
 	internal static int SetUIParamValue(uint moduleId, string key, IntPtr pData, uint nDataLen)
 	{
+		LogLocalFallback("SetUIParamValue");
 		ISevPlatformHostBackend backend = SevPlatformHostBackend.Engine;
 		byte[] value = new byte[nDataLen];
 		if (nDataLen != 0 && pData != IntPtr.Zero)
@@ -2337,6 +2353,7 @@ internal static class SevPlatformHost
 
 	internal static int DeleteUIParam(uint moduleId, string key, uint nBlurDelete)
 	{
+		LogLocalFallback("DeleteUIParam");
 		ISevPlatformHostBackend backend = SevPlatformHostBackend.Engine;
 		if (nBlurDelete != 0)
 		{
@@ -2349,6 +2366,7 @@ internal static class SevPlatformHost
 
 	internal static int ClearUIParams(uint moduleId)
 	{
+		LogLocalFallback("ClearUIParams");
 		ISevPlatformHostBackend backend = SevPlatformHostBackend.Engine;
 		return backend.ClearUIParams(moduleId) ? Ok : Retryable;
 	}
@@ -2603,6 +2621,7 @@ internal static class SevPlatformHost
 	/// <summary>流程第一层模块的连接信息（原厂 IMVS_GetFirstLayerModuleConnect）。</summary>
 	internal static int GetFirstLayerModuleConnect(uint processId, ref IntPtr connectInfoList)
 	{
+		LogLocalFallback("GetFirstLayerModuleConnect");
 		connectInfoList = IntPtr.Zero;
 		ISevPlatformHostBackend backend = SevPlatformHostBackend.Engine;
 		uint[] ids = backend.GetFirstLayerModuleIds(processId);
@@ -2626,6 +2645,7 @@ internal static class SevPlatformHost
 	/// <summary>流程第一层模块的订阅信息（原厂 IMVS_GetFirstLayerModuleSubscribe）。</summary>
 	internal static int GetFirstLayerModuleSubscribe(uint processId, ref IntPtr subscribeInfoList)
 	{
+		LogLocalFallback("GetFirstLayerModuleSubscribe");
 		subscribeInfoList = IntPtr.Zero;
 		ISevPlatformHostBackend backend = SevPlatformHostBackend.Engine;
 		uint[] ids = backend.GetFirstLayerModuleIds(processId);
@@ -2653,7 +2673,6 @@ internal static class SevPlatformHost
 	internal static int GetMultiModuleSubscribe(ref ImvsSdkDefine.IMVS_MODULE_ID_LIST moduleIds, ref IntPtr subscribeInfoList)
 	{
 		subscribeInfoList = IntPtr.Zero;
-		ISevPlatformHostBackend backend = SevPlatformHostBackend.Engine;
 		int count = Math.Max(moduleIds.nNum, 0);
 		if (count == 0)
 		{
@@ -2664,13 +2683,104 @@ internal static class SevPlatformHost
 		{
 			ids[i] = moduleIds.anModuleId[i];
 		}
-		IList<SevResultSubscribe> subscriptions = backend.GetResultSubscriptions(ids);
+		SevPlatformClient remote;
+		lock (SyncRoot)
+		{
+			remote = _client;
+		}
+		IList<SevResultSubscribe> subscriptions;
+		if (RemoteBusinessOperationsEnabled && remote != null)
+		{
+			// 模式 2（T11b）：订阅表由服务端持有——客户端 LoadModuleRelateIO 建立端口关联
+			// 依赖本查询；查本地空表会让全部必填端口 RelateIO 为 null，节点全部「未就绪」红框。
+			// 载荷 = 模块 ID 逗号串；应答 OK-<base64>（订阅项序列化，格式见 SerializeSubscriptions）。
+			string idPayload = string.Join(",", ids.Select(id => id.ToString(CultureInfo.InvariantCulture)));
+			string body = remote.Request(SevPlatformClient.CommandGetSubscriptions, idPayload);
+			if (SevPlatformFrameCodec.TryParseError(body, out int remoteCode))
+			{
+				return remoteCode;
+			}
+			if (body == null || !body.StartsWith("OK", StringComparison.Ordinal))
+			{
+				return Fail(Retryable);
+			}
+			string base64 = body.Length > 3 ? body.Substring(3) : string.Empty;
+			subscriptions = DeserializeSubscriptions(base64);
+		}
+		else
+		{
+			ISevPlatformHostBackend backend = SevPlatformHostBackend.Engine;
+			subscriptions = backend.GetResultSubscriptions(ids);
+		}
 		if (subscriptions == null)
 		{
 			return Retryable;
 		}
 		MarshalSubscribeList(subscriptions, ref subscribeInfoList);
 		return Ok;
+	}
+
+	/// <summary>订阅项序列化（1033 应答载荷）：每项 8 段以  分隔，项间 ，整体 base64。</summary>
+	internal static string SerializeSubscriptions(IList<SevResultSubscribe> subscriptions)
+	{
+		StringBuilder text = new StringBuilder();
+		foreach (SevResultSubscribe subscription in subscriptions)
+		{
+			if (text.Length > 0)
+			{
+				text.Append('');
+			}
+			text.Append(string.Join("",
+				subscription.SubModuleId.ToString(CultureInfo.InvariantCulture),
+				subscription.SubInput ?? string.Empty,
+				subscription.PubModuleId.ToString(CultureInfo.InvariantCulture),
+				subscription.PubOutput ?? string.Empty,
+				subscription.IsPubConstant.ToString(CultureInfo.InvariantCulture),
+				subscription.IndexModuleId.ToString(CultureInfo.InvariantCulture),
+				subscription.Index ?? string.Empty,
+				subscription.IsIndexConstant.ToString(CultureInfo.InvariantCulture)));
+		}
+		return Convert.ToBase64String(Encoding.UTF8.GetBytes(text.ToString()));
+	}
+
+	/// <summary>订阅项序列化的逆操作（模式 2 客户端侧）。</summary>
+	internal static List<SevResultSubscribe> DeserializeSubscriptions(string base64)
+	{
+		List<SevResultSubscribe> result = new List<SevResultSubscribe>();
+		if (string.IsNullOrEmpty(base64))
+		{
+			return result;
+		}
+		string text = Encoding.UTF8.GetString(Convert.FromBase64String(base64));
+		foreach (string item in text.Split(''))
+		{
+			if (item.Length == 0)
+			{
+				continue;
+			}
+			string[] f = item.Split('');
+			if (f.Length < 8
+				|| !uint.TryParse(f[0], NumberStyles.Integer, CultureInfo.InvariantCulture, out uint subModuleId)
+				|| !uint.TryParse(f[2], NumberStyles.Integer, CultureInfo.InvariantCulture, out uint pubModuleId)
+				|| !uint.TryParse(f[4], NumberStyles.Integer, CultureInfo.InvariantCulture, out uint isPubConstant)
+				|| !uint.TryParse(f[5], NumberStyles.Integer, CultureInfo.InvariantCulture, out uint indexModuleId)
+				|| !uint.TryParse(f[7], NumberStyles.Integer, CultureInfo.InvariantCulture, out uint isIndexConstant))
+			{
+				throw new InvalidDataException($"订阅表应答字段不符：{item}");
+			}
+			result.Add(new SevResultSubscribe
+			{
+				SubModuleId = subModuleId,
+				SubInput = f[1],
+				PubModuleId = pubModuleId,
+				PubOutput = f[3],
+				IsPubConstant = isPubConstant,
+				IndexModuleId = indexModuleId,
+				Index = f[6],
+				IsIndexConstant = isIndexConstant
+			});
+		}
+		return result;
 	}
 
 	/// <summary>把订阅列表按原厂 <c>IMVS_MODULE_SUBSCRIBE_INFO_LIST_Ex</c> 布局写入非托管内存（调用方负责释放）。</summary>
@@ -2736,6 +2846,7 @@ internal static class SevPlatformHost
 
 	internal static int GetMultiModuleConnect(ref ImvsSdkDefine.IMVS_MODULE_ID_LIST moduleIds, ref IntPtr connectInfoList)
 	{
+		LogLocalFallback("GetMultiModuleConnect");
 		int count = Math.Max(moduleIds.nNum, 0);
 		if (count == 0)
 		{
@@ -2822,6 +2933,7 @@ internal static class SevPlatformHost
 	/// </summary>
 	internal static int FillMultiObjectLoadState(ref ImvsSdkDefine.IMVS_MODULE_ID_LIST moduleIds, IntPtr pstModuStateInfo)
 	{
+		LogLocalFallback("FillMultiObjectLoadState");
 		if (pstModuStateInfo == IntPtr.Zero)
 		{
 			return ParamNotExist;
@@ -2842,6 +2954,7 @@ internal static class SevPlatformHost
 	/// </summary>
 	internal static int GetUIParamValueByObject(uint objectId, ref IntPtr paramInfoList)
 	{
+		LogLocalFallback("GetUIParamValueByObject");
 		paramInfoList = IntPtr.Zero;
 		ISevPlatformHostBackend backend = SevPlatformHostBackend.Engine;
 		IList<KeyValuePair<string, byte[]>> values = backend.GetUiParams(objectId);
@@ -2859,6 +2972,7 @@ internal static class SevPlatformHost
 	internal static int FuzzyQueryUIParamValue(ref ImvsSdkDefine.IMVS_MODULE_ID_LIST moduleIds,
 		string paramName, bool fuzzy, ref IntPtr paramInfoList)
 	{
+		LogLocalFallback("FuzzyQueryUIParamValue");
 		paramInfoList = IntPtr.Zero;
 		ISevPlatformHostBackend backend = SevPlatformHostBackend.Engine;
 		List<(uint ObjectId, string Name, byte[] Value)> matched = new List<(uint, string, byte[])>();
@@ -2999,6 +3113,7 @@ internal static class SevPlatformHost
 
 	internal static int SetExecuteDelayTime(uint delayTime)
 	{
+		LogLocalFallback("SetExecuteDelayTime");
 		ExecuteDelayTime = delayTime;
 		return Ok;
 	}
@@ -3172,6 +3287,7 @@ internal static class SevPlatformHost
 	/// <summary>读单个流程的屏蔽状态（原厂 IMVS_GetProcedureShieldGlobalCtrl）。</summary>
 	internal static int GetProcedureShieldGlobalCtrl(uint processId, ref uint shieldFlag)
 	{
+		LogLocalFallback("GetProcedureShieldGlobalCtrl");
 		lock (SyncRoot)
 		{
 			shieldFlag = ProcessShieldFlags.TryGetValue(processId, out uint flag) ? flag : 0u;
@@ -3182,6 +3298,7 @@ internal static class SevPlatformHost
 	/// <summary>读全方案是否有被屏蔽的流程（原厂 IMVS_GetAllProcedureShieldState）。</summary>
 	internal static int GetAllProcedureShieldState(ref uint shieldFlag)
 	{
+		LogLocalFallback("GetAllProcedureShieldState");
 		lock (SyncRoot)
 		{
 			uint value = 0u;
@@ -3201,6 +3318,7 @@ internal static class SevPlatformHost
 	/// <summary>方案修改标记：本产品由宿主自身跟踪脏标记，这里返回 0（未修改）。</summary>
 	internal static int GetSolutionModifyInfo(ref uint modifyFlag)
 	{
+		LogLocalFallback("GetSolutionModifyInfo");
 		ISevPlatformHostBackend backend = SevPlatformHostBackend.Engine;
 		if (!backend.TryGetSolModify(out uint state))
 		{
@@ -3213,6 +3331,7 @@ internal static class SevPlatformHost
 	/// <summary>设置方案修改标记（原厂 IMVS_SetSolModifyFlag）。</summary>
 	internal static int SetSolutionModifyFlag(uint modifyFlag)
 	{
+		LogLocalFallback("SetSolutionModifyFlag");
 		ISevPlatformHostBackend backend = SevPlatformHostBackend.Engine;
 		return backend.SetSolModify(modifyFlag) ? Ok : ParamNotExist;
 	}
@@ -3227,18 +3346,21 @@ internal static class SevPlatformHost
 	/// </summary>
 	internal static int SetProcRelatedWithGlobal(IntPtr handle)
 	{
+		LogLocalFallback("SetProcRelatedWithGlobal");
 		return CheckHandleOrNotSupported(handle);
 	}
 
 	/// <summary>删除流程关联（原厂 <c>IMVS_DeleteProcRelated</c>，<c>05454_18064e510</c>，报文 1112），语义同上。</summary>
 	internal static int DeleteProcRelated(IntPtr handle)
 	{
+		LogLocalFallback("DeleteProcRelated");
 		return CheckHandleOrNotSupported(handle);
 	}
 
 	/// <summary>查询流程关联（原厂 <c>IMVS_GetProcRelatedInfo</c>，<c>05455_18064e620</c>，报文 1113），语义同上。</summary>
 	internal static int GetProcRelatedInfo(IntPtr handle)
 	{
+		LogLocalFallback("GetProcRelatedInfo");
 		return CheckHandleOrNotSupported(handle);
 	}
 
@@ -3308,11 +3430,34 @@ internal static class SevPlatformHost
 	/// </summary>
 	private static void LogRemoteBusinessDeferredOnce()
 	{
-		if (Interlocked.Exchange(ref _remoteBusinessDeferredLogged, 1) == 0)
+		LogLocalFallback("LogRemoteBusinessDeferredOnce调用点");
+	}
+
+	/// <summary>
+	/// 本地回退记录（全链路对照分析用，用户 2026-12-07 指示）：模式 2 已连服务端时，
+	/// 业务入口落本地即记录——实机操作一遍后，日志完整列出「应远端化而未远端化」的全部触达点。
+	/// 同方法按次计数，首次记详情，避免刷屏同时不丢信息。
+	/// </summary>
+	private static void LogLocalFallback(string method, string detail = null)
+	{
+		SevPlatformClient remote;
+		lock (SyncRoot)
 		{
-			LogHelper.Info("已连接平台服务端，但对象同步通道尚未接入：业务动作按原厂语义应在持有方案的一侧执行，本次走本地。");
+			remote = _client;
+		}
+		if (!RemoteBusinessOperationsEnabled || remote == null)
+		{
+			return;
+		}
+		int count = LocalFallbackCounts.AddOrUpdate(method, 1, (_, c) => c + 1);
+		if (count == 1)
+		{
+			LogHelper.Info($"[本地回退] {method}（首次）{(!string.IsNullOrEmpty(detail) ? " " + detail : "")}");
 		}
 	}
+
+	private static readonly ConcurrentDictionary<string, int> LocalFallbackCounts =
+		new ConcurrentDictionary<string, int>(StringComparer.Ordinal);
 
 	/// <summary>方案关闭后清空按流程的工作状态表（流程对象已随方案丢弃，不留旧值）。</summary>
 	private static void ClearProcessWorkStatuses()
@@ -3326,6 +3471,7 @@ internal static class SevPlatformHost
 	/// <summary>保存方案（原厂 IMVS_SaveSolution）。附加数据 pData 原厂用于扩展段，本产品不使用。</summary>
 	internal static int SaveSolution(string path, string password)
 	{
+		LogLocalFallback("SaveSolution");
 		ISevPlatformHostBackend backend = SevPlatformHostBackend.Engine;
 		SaveProgress = 0;
 		bool saved = backend.TrySaveSolution(path, password);
@@ -3338,6 +3484,7 @@ internal static class SevPlatformHost
 	/// <summary>加载方案（原厂 IMVS_LoadSolution）。</summary>
 	internal static int LoadSolution(string path, string password)
 	{
+		LogLocalFallback("LoadSolution");
 		ISevPlatformHostBackend backend = SevPlatformHostBackend.Engine;
 		LoadProgress = 0;
 		bool loaded = backend.TryLoadSolution(path, password);
@@ -3360,6 +3507,7 @@ internal static class SevPlatformHost
 	/// </summary>
 	internal static int GetSaveProgress(IntPtr handle, out int progress)
 	{
+		LogLocalFallback("GetSaveProgress");
 		if (handle == IntPtr.Zero)
 		{
 			progress = 0;
@@ -3372,6 +3520,7 @@ internal static class SevPlatformHost
 	/// <summary>查询加载进度（<c>05336_180646e40</c>），语义同 <see cref="GetSaveProgress"/>。</summary>
 	internal static int GetLoadProgress(IntPtr handle, out int progress)
 	{
+		LogLocalFallback("GetLoadProgress");
 		if (handle == IntPtr.Zero)
 		{
 			progress = 0;
@@ -3414,6 +3563,7 @@ internal static class SevPlatformHost
 	/// <summary>读自动保存方案状态（原厂 IMVS_GetAutoSaveSolState）。</summary>
 	internal static int GetAutoSaveSolState(ref uint status)
 	{
+		LogLocalFallback("GetAutoSaveSolState");
 		ISevPlatformHostBackend backend = SevPlatformHostBackend.Engine;
 		if (!backend.TryGetAutoSaveSolState(out uint state))
 		{
@@ -3426,6 +3576,7 @@ internal static class SevPlatformHost
 	/// <summary>写自动保存方案状态（原厂 IMVS_SetAutoSaveSolState）。</summary>
 	internal static int SetAutoSaveSolState(uint status)
 	{
+		LogLocalFallback("SetAutoSaveSolState");
 		ISevPlatformHostBackend backend = SevPlatformHostBackend.Engine;
 		return backend.TrySetAutoSaveSolState(status) ? Ok : ParamNotExist;
 	}
@@ -3464,6 +3615,7 @@ internal static class SevPlatformHost
 	/// </summary>
 	internal static int SetModuleIoInfo(uint moduleId, int ioClass, IntPtr pstModuInfo)
 	{
+		LogLocalFallback("SetModuleIoInfo");
 		if (pstModuInfo == IntPtr.Zero)
 		{
 			return ParamNotExist;
@@ -3492,6 +3644,7 @@ internal static class SevPlatformHost
 	/// </summary>
 	internal static int QueryIoBeSubscribed(uint moduleId, string ioName, IntPtr pstIOSubInfoList)
 	{
+		LogLocalFallback("QueryIoBeSubscribed");
 		ISevPlatformHostBackend backend = SevPlatformHostBackend.Engine;
 		IList<SevResultSubscribe> subscriptions = backend.GetResultSubscriptions(new[] { moduleId });
 		if (subscriptions == null)
@@ -3610,12 +3763,14 @@ internal static class SevPlatformHost
 	/// </summary>
 	internal static int DeleteIoSubscribedByParams(uint moduleId, string ioName)
 	{
+		LogLocalFallback("DeleteIoSubscribedByParams");
 		ISevPlatformHostBackend backend = SevPlatformHostBackend.Engine;
 		return backend.DeleteIoSubscribedByParams(moduleId, ioName) ? Ok : ParamNotExist;
 	}
 
 	internal static int GetBinaryLength(uint moduleId, ref ImvsSdkDefine.IMVS_GET_BINARY_LENGTH_INFO info)
 	{
+		LogLocalFallback("GetBinaryLength");
 		ISevPlatformHostBackend backend = SevPlatformHostBackend.Engine;
 		byte[] data;
 		if (!backend.TryGetBinaryParam(moduleId, ReadFixedName(info.strName), out data) || data == null)
@@ -3764,6 +3919,7 @@ internal static class SevPlatformHost
 	/// </summary>
 	internal static int ExecuteProcedureAsync(uint processId)
 	{
+		LogLocalFallback("ExecuteProcedureAsync");
 		if (SevPlatformHostBackend.Engine == null)
 		{
 			return Retryable;
@@ -3779,6 +3935,7 @@ internal static class SevPlatformHost
 	/// </summary>
 	internal static int ExecuteProcedure(uint processId)
 	{
+		LogLocalFallback("ExecuteProcedure");
 		return ExecuteProcedureCore(processId);
 	}
 
@@ -3826,6 +3983,7 @@ internal static class SevPlatformHost
 	/// <summary>执行单个模块（原厂 IMVS_SelfExecuteOneModule）。</summary>
 	internal static int ExecuteModule(uint moduleId)
 	{
+		LogLocalFallback("ExecuteModule");
 		ISevPlatformHostBackend backend = SevPlatformHostBackend.Engine;
 		if (!backend.TryExecuteModule(moduleId))
 		{
@@ -3859,6 +4017,7 @@ internal static class SevPlatformHost
 	/// </summary>
 	internal static int ReportGlobalScriptData(IntPtr pData, uint nDataLen)
 	{
+		LogLocalFallback("ReportGlobalScriptData");
 		ISevPlatformHostBackend backend = SevPlatformHostBackend.Engine;
 		if (backend == null)
 		{
@@ -3980,6 +4139,7 @@ internal static class SevPlatformHost
 	/// </summary>
 	internal static int ContinousRunStart(uint processId, uint intervalMs)
 	{
+		LogLocalFallback("ContinousRunStart");
 		if (SevPlatformHostBackend.Engine == null)
 		{
 			return Fail(Retryable);
@@ -4017,6 +4177,7 @@ internal static class SevPlatformHost
 	/// <summary>方案级连续执行（原厂 IMVS_ContinousRunStart：无流程参数，覆盖全部流程）。</summary>
 	internal static int ContinousRunStartAll(uint intervalMs)
 	{
+		LogLocalFallback("ContinousRunStartAll");
 		ISevPlatformHostBackend backend = SevPlatformHostBackend.Engine;
 		uint[] ids = backend.GetProcedureIds();
 		if (ids == null)
@@ -4229,6 +4390,7 @@ internal static class SevPlatformHost
 	/// </summary>
 	internal static int StopExecute(uint processId, uint waitTime)
 	{
+		LogLocalFallback("StopExecute");
 		ContinuousRunTask run;
 		lock (ContinuousRuns)
 		{
@@ -4262,6 +4424,7 @@ internal static class SevPlatformHost
 	/// <summary>停止全部连续运行（原厂 IMVS_StopExecute 无流程 ID 版本）。</summary>
 	internal static int StopExecuteAll(uint waitTime)
 	{
+		LogLocalFallback("StopExecuteAll");
 		uint[] processIds;
 		lock (ContinuousRuns)
 		{
@@ -4278,6 +4441,7 @@ internal static class SevPlatformHost
 	/// <summary>设置连续运行间隔（原厂 IMVS_SetContinousRunInterval_V30）。</summary>
 	internal static int SetContinuousInterval(uint processId, uint intervalMs)
 	{
+		LogLocalFallback("SetContinuousInterval");
 		uint interval = intervalMs == 0u ? DefaultContinuousIntervalMs : intervalMs;
 		lock (ContinuousRuns)
 		{
@@ -4296,6 +4460,7 @@ internal static class SevPlatformHost
 	/// <summary>读取连续运行间隔（原厂 IMVS_GetProcContinousRunInterval）。</summary>
 	internal static int GetContinuousInterval(uint processId, ref uint intervalMs)
 	{
+		LogLocalFallback("GetContinuousInterval");
 		lock (ContinuousRuns)
 		{
 			if (ContinuousRuns.TryGetValue(processId, out ContinuousRunTask run))
@@ -4364,6 +4529,7 @@ internal static class SevPlatformHost
 	/// <summary>本产品不启用「平台侧自动加载上次方案」，固定返回不自动加载。</summary>
 	internal static int GetAutoLoadSolution(ref ImvsSdkDefine.IMVS_AUTO_LOAD_SOLUTION_INFO info)
 	{
+		LogLocalFallback("GetAutoLoadSolution");
 		info.nIfAutoLoad = 0u;
 		info.strSolutionPath = Fill(string.Empty, 780);
 		info.strPassWord = Fill(string.Empty, 32);

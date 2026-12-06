@@ -1,0 +1,74 @@
+﻿# 两进程全链路对照矩阵（T11b 全链路对照分析，用户 2026-12-07 指示）
+
+对照口径：原厂两进程形态下「客户端所有操作都经协议到服务端，客户端只是投影」；
+我方 SevPlatformHost 的 109 个业务方法逐一盘点远端覆盖，产出三类清单。
+本表是模式 2（RemoteBusiness=1）缺陷的系统源头清单——逐点打补丁改为按此矩阵成片修复。
+
+## 覆盖统计
+
+| 类别 | 数量 | 说明 |
+|---|---|---|
+| 已有远端分支 | 27 | 模式 2 下正确投服务端 |
+| **静默落本地** | **82** | 模式 2 下无感知走本地——每条都是潜在缺陷源 |
+
+## 已远端化 27 项（建/删/参数/订阅/二进制/执行全部流程）
+
+CreateHandle(mode2)、RemoveProcess、RemoveModule、SetProcessName、SetModuleDisplayName、
+AddModule(1020)、GetParamValue、SetParamValue、SetBinaryParam、ConnectModules、DisconnectModules、
+AddModuleWithProcessId(1019)、GetModuleState、EnableModule、SetMaxModuleNum、ShieldProcess、
+CloseSolution、SubscribeResult、UnsubscribeResult、GetBinaryData、ExecuteAllProcedures(1003)、
+GetMultiModuleSubscribe(1033 本轮)、FillModuleIOInfo(3027 DynamicData 本轮)、
+ContinousRunStart/Stop 系列(1030/1031 本轮)、IMVS_ExecuteOnce4GlobalScript(1003 本轮)
+
+## 静默落本地 82 项——按功能域修复策略
+
+### 域 1：执行控制（统一测试 P0，直接影响运行）
+ExecuteProcedure、ExecuteProcedureAsync、ExecuteModule（单流程/单模块执行——1003 无参全流程已通，
+单流程需原厂命令号或我方扩展）、ContinousRunStart/All、StopExecute/All、SetContinuousInterval、
+GetContinuousInterval、SetExecuteDelayTime
+→ 策略：连续运行 1030/1031 已接两个入口；其余入口统一接 1030/1031 语义
+
+### 域 2：模块/节点树查询（统一测试 P0，画布显示依赖）
+GetAllModuleList、GetModuleListByType、GetAllProcessList、GetAllExecutableProcedure、
+GetFirstLayerModuleConnect、GetFirstLayerModuleSubscribe、GetMultiModuleConnect、
+FillMultiObjectLoadState、NextModuleId、AddProcess、SetModuleIoInfo
+→ 策略：投查询命令，服务端按 backend 对象图回填（同 GetAllModuleList 的既有服务端打包逻辑）
+
+### 域 3：参数/IO 读写（统一测试 P0，参数页依赖）
+SetModuleInputValues、CheckUIParamExist、GetUIParamValue、SetUIParamValue、DeleteUIParam、
+ClearUIParams、GetUIParamValueByObject、FuzzyQueryUIParamValue、GetBinaryLength、SetModuleIoInfo(写)
+→ 策略：1016/3026/3027 已通字串与二进制参数；UIParam 族与 InputValues 投对应命令
+
+### 域 4：订阅/绑定（统一测试 P1）
+GetFirstLayerModuleSubscribe、QueryIoBeSubscribed、DeleteIoSubscribedByParams、
+SetModuleParamBinding、DelModuleParamBinding、GetModuleParamBindingList、
+BindGlobalVarParam、UnBindGlobalVarParam、GetBindGlobalVarParam、
+SetProcRelatedWithGlobal、DeleteProcRelated、GetProcRelatedInfo
+→ 策略：订阅表 1033 已接（本轮）；绑定族投查询/写入命令（服务端绑定表）
+
+### 域 5：方案文件（统一测试 P1）
+SaveSolution、LightSaveSolution、GetSaveProgress、GetLoadProgress、GetAutoLoadSolution、
+GetAutoSaveSolState、SetAutoSaveSolState、GetSolutionModifyInfo、SetSolutionModifyFlag、
+GetSolutionPath（本地文件/标志，部分天然本地）
+→ 策略：Load 已由镜像同步覆盖；Save 走客户端本地写文件（同机文件系统）+ 服务端无动作；
+   进度/自动保存配置项按需命令化或本地保留（登记）
+
+### 域 6：天然本地合法（不修，登记依据）
+ReportDongleInfo、GetDongleInfo、GetPlatformDetailedInfo、FillVersionInfo、GetFileVersion、
+GetTakeoverStatus、SetServerPath、SetGlobalEncoding、ClearLastError、GetLastErrorText、
+Fail、ReleaseDynamicMemory、ConsumeLastCreatedNodeId、CreateHandle(本地形态)、
+RegisterOutputPlatformInfoCallBack、RegisterResultCallBack4Object、ReportSolutionLoadEnd、
+ReportSolutionSaveEnd、RebuildProcessRegistry、PublishResourceUsage、DestroyHandle、
+ReportGlobalScriptData(客户端数据上报)、SetServerPath、FixedUtf8
+
+## 日志确认机制（本轮落地）
+
+LogLocalFallback(method)：模式 2 已连服务端时，53 个高危落本地点每次调用记录
+`[本地回退] 方法名`（首次详情+按次计数）——用户实机操作一遍后，日志完整列出
+「实际触发的未远端化入口」，按实际触发清单成片修复，避免修无消费者的死代码。
+
+## 实施顺序
+
+1. 用户实机重测（拖工具/连线/运行/参数页/保存）→ 收集 [本地回退] 日志
+2. 按日志触达清单分域成片修复（P0 域 1/2/3 先行）
+3. 每域修复配测试台用例；原厂命令号缺证的域按 1030/1031/1033 口径我方协议号+登记

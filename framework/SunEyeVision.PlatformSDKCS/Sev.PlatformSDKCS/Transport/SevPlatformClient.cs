@@ -160,6 +160,13 @@ internal sealed class SevPlatformClient : IDisposable
 	internal const uint CommandStopContinuousRun = 1031u;
 
 	/// <summary>
+	/// 查询订阅表快照（<b>我方协议号 1033</b>）。载荷 = 模块 ID 逗号串；应答 <c>OK-&lt;base64&gt;</c>。
+	/// 原厂订阅表查询（SM_GetMultiModuleSubscribe 05957_1806a49f0）命令号经通用发送内层未取证，
+	/// 暂用我方协议号（rule-023 登记）。模式 2 客户端 LoadModuleRelateIO 建立端口关联依赖本查询。
+	/// </summary>
+	internal const uint CommandGetSubscriptions = 1033u;
+
+	/// <summary>
 	/// 模块动态 IO 定义的参数名（原厂证据：客户端 <c>CM_GetModuInputIOInfo</c>
 	/// 04966_180626770 = 0xbd3(3027) + 参数名 <c>"DynamicInData"</c>；
 	/// <c>CM_GetModuOutputIOInfo</c> 04967_180626c60 = 0xbd3 + <c>"DynamicOutData"</c>；

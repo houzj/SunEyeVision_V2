@@ -1,0 +1,59 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<ParamRoot>
+  <Categorys>
+    <Category Name="Base">
+      <Items>
+        <String Name="ServerRepAddress">
+          <CurValue>tcp://127.0.0.1:5555</CurValue>
+        </String>
+        <String Name="ModuleName">
+          <CurValue>IMVSMultiLabelFilterModu</CurValue>
+        </String>
+        <Bool Name="IsLoalModule">
+          <CurValue>0</CurValue>
+        </Bool>
+        <Integer Name="ModuleViewMode">
+          <CurValue>1</CurValue>
+        </Integer>
+        <String Name="ModuleDisplayName">
+          <CurValue>IMVSMultiLabelFilterModu</CurValue>
+        </String>
+        <String Name="ModuleHelp">
+          <CurValue>Reserve</CurValue>
+        </String>
+        <String Name="IsSaveTabXml">
+          <CurValue>False</CurValue>
+        </String>
+      </Items>
+    </Category>
+    <Category Name="Input">
+      <Items>
+        <Filter Name="ClassIndex" ValueType="int" IsForce="false" isShow="true" IsArray="true" />
+        <Filter Name="ClassNum" ValueType="int" IsForce="false" isShow="true" IsArray="true" />
+        <Combination Name="InputImage" Style="IMAGE">
+          <Filters>
+            <Filter Name="InImage" ValueType="image" IsForce="true" isShow="true" />
+            <Filter Name="InImageWidth" ValueType="int" IsForce="true" isShow="true" />
+            <Filter Name="InImageHeight" ValueType="int" IsForce="true" isShow="true" />
+            <Filter Name="InImagePixelFormat" ValueType="int" IsForce="true" isShow="true" />
+          </Filters>
+        </Combination>
+      </Items>
+    </Category>
+    <Category Name="Output">
+      <Items>
+        <Filter Name="ModuRunTime" ValueType="float" IsForce="true" IsArray="false"></Filter>
+        <Filter Name="ModuStatus" StructName="ModuStatus" ValueType="int" IsForce="true" isShow="true" />
+        <Combination Name="OutputImage" Style="IMAGE">
+          <Filters>
+            <Filter Name="OutImage" ValueType="image" IsForce="true" isShow="true" />
+            <Filter Name="OutImageWidth" ValueType="int" IsForce="true" isShow="true" />
+            <Filter Name="OutImageHeight" ValueType="int" IsForce="true" isShow="true" />
+            <Filter Name="OutImagePixelFormat" ValueType="int" IsForce="true" isShow="true" />
+          </Filters>
+        </Combination>
+      </Items>
+    </Category>
+    <Category Name="TransmitInfo" />
+  </Categorys>
+</ParamRoot>

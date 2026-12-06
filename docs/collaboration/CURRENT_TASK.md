@@ -288,3 +288,17 @@ Feature 推送链（WeakEventManager→IO_ValueChanged→FeatureNotifyValueChang
   ③`EncryptAPI`/`AlgorithmVersion` 小件未核到阻塞；④通信封装 6 件为 nanomsg+TCP→单连接
   长度前缀的有据替代（界面无感，T10d 21 OK）。
 - **修正后结论：宿主壳设计与原厂一致，缺的是功能实现，不是「换了一套壳」。**
+
+### 切换节点调试窗数据源对照（2026-12-06，用户截图复核）
+
+现象：选中「1直线查找1」时调试窗显示「图像源1.输出图像」，结果表列为直线查找结果（序号/起点X/Y/终点X/Y/角度/拟合误差）。
+
+| 项 | 原厂 | 我方 | 判定 |
+|---|---|---|---|
+| 图像候选来源 | 同流程内「前置模块的输出图像」+「本模块输入图像」，`OutputMask` 排最后（`ModuleDisplayDecorator.cs:1377-1378`） | 同（`SevModuleDisplayDecorator/ModuleDisplayDecorator.cs` 同源，diff 差异为改名+本方诊断日志） | 一致 |
+| 显示名格式 | `Owner.Name + "." + GetLang(输出名)` → 「图像源1.输出图像」（`:1388-1392`） | 同（`:1420`） | 一致 |
+| 选中图像所属模块非图像源时 | 沿 `GetRelatedImageSourceModule()` 回溯到上游图像源（`:371-372`） | 同（`:392`） | 一致 |
+| 「同一模块」判据 | **引用相等**：`VMModule == vmModule`（`:387`） | **身份判等**：ID + 模块类型名（`:394-400`），注释写明因本方同一图像源在装饰器侧与参数侧实例分裂、引用比较恒 false | 语义等价，实现偏离；根源（实例分裂）未修，已注释登记 |
+| 结果表列 | 当前模块结果（`ModuleResultView` Decorator 数据源） | 同 | 一致 |
+
+结论：截图现象**符合原厂逻辑**——图像来自上游图像源输出、结果来自当前选中模块，不是切换 bug。

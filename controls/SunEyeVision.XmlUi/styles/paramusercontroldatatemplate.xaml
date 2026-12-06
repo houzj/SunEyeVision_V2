@@ -258,20 +258,7 @@
         <ColumnDefinition Width="*" />
         <ColumnDefinition Width="32" />
       </Grid.ColumnDefinitions>
-      <Border Grid.ColumnSpan="2" CornerRadius="2">
-        <FrameworkElement.Style>
-          <Style TargetType="{x:Type Border}">
-            <Setter Property="BorderThickness" Value="0" />
-            <Setter Property="BorderBrush" Value="#00FFFFFF" />
-            <Style.Triggers>
-              <DataTrigger Value="True" Binding="{Binding IsSelectedSubscribeParam}">
-                <Setter Property="BorderThickness" Value="3" />
-                <Setter Property="BorderBrush" Value="{DynamicResource Col_Theme_Mouse}" />
-              </DataTrigger>
-            </Style.Triggers>
-          </Style>
-        </FrameworkElement.Style>
-      </Border>
+      <Border Grid.ColumnSpan="2" CornerRadius="2" BorderThickness="0" BorderBrush="#00FFFFFF" />
       <PControl:PopupButton Name="et" Grid.Column="0" HorizontalOffsetVal="0" Style="{x:Null}" IsPopupOpen="{Binding IsTextDropDownOpen, Mode=TwoWay}">
         <PControl:PopupButton.ButtonStyle>
           <Style TargetType="{x:Type ToggleButton}">

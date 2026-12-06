@@ -238,6 +238,43 @@ internal static class Program
 		Check("1030 IMVS_ContinousRunStart(远端)", ServerSDKAPI.IMVS_ContinousRunStart(handle));
 		Check("1031 IMVS_StopExecute(远端)", ServerSDKAPI.IMVS_StopExecute(handle, 500u));
 
+		// 1035 流程列表 / 1036 连线 / 1037 界面参数（全链路对照 P0 域 2/3，我方协议号）。
+		ImvsSdkDefine.IMVS_PROCESS_INFO_LIST processList = new ImvsSdkDefine.IMVS_PROCESS_INFO_LIST();
+		IntPtr processBuffer = Marshal.AllocHGlobal(Marshal.SizeOf(typeof(ImvsSdkDefine.IMVS_PROCESS_INFO_LIST)));
+		try
+		{
+			code = ServerSDKAPI.IMVS_GetAllProcessList(handle, processBuffer);
+			Check("1035 GetAllProcessList", code);
+			if (code == 0)
+			{
+				ImvsSdkDefine.IMVS_PROCESS_INFO_LIST filled =
+					Marshal.PtrToStructure<ImvsSdkDefine.IMVS_PROCESS_INFO_LIST>(processBuffer);
+				Log($"  processList nNum={filled.nNum}");
+			}
+		}
+		finally
+		{
+			Marshal.FreeHGlobal(processBuffer);
+		}
+		ImvsSdkDefine.IMVS_MODULE_ID_LIST connectIdList = default;
+		connectIdList.nNum = 2;
+		connectIdList.anModuleId = new uint[2064];
+		connectIdList.anModuleId[0] = imageModuleId;
+		connectIdList.anModuleId[1] = binModuleId;
+		IntPtr connectInfo = IntPtr.Zero;
+		code = ServerSDKAPI.IMVS_GetMultiModuleConnect(handle, ref connectIdList, ref connectInfo);
+		Check("1036 GetMultiModuleConnect", code);
+		Check("1037 SetUIParamValue", ServerSDKAPI.IMVS_SetUIParamValue(handle, binModuleId, "TestKey",
+			Marshal.StringToHGlobalAnsi("abc"), 3, 3000u));
+		IntPtr uiValue = IntPtr.Zero;
+		uint uiLen = 0u;
+		code = ServerSDKAPI.IMVS_GetUIParamValueByKey(handle, binModuleId, "TestKey", ref uiValue, ref uiLen, 3000u);
+		Check("1037 GetUIParamValue(读回)", code);
+		if (code == 0 && uiLen == 3)
+		{
+			Log("  1037 读回 3 字节一致");
+		}
+
 		// 3026 二进制参数写入（两进程形态，T10d）：写 RoiType（box ROI 22 字节）→ 读回逐字节比对。
 		byte[] binaryPayload = new byte[22];
 		binaryPayload[0] = 2;

@@ -166,6 +166,18 @@ internal sealed class SevPlatformClient : IDisposable
 	/// </summary>
 	internal const uint CommandGetSubscriptions = 1033u;
 
+	/// <summary>查询流程列表（<b>我方协议号 1035</b>）：应答 <c>OK-&lt;base64(id:name;…)&gt;</c>。
+	/// 原厂流程表查询命令号未取得（SM_GetAllProcessList 经通用发送内层），登记。</summary>
+	internal const uint CommandGetProcessList = 1035u;
+
+	/// <summary>查询模块连线（<b>我方协议号 1036</b>）：载荷模块 ID 逗号串，应答 <c>OK-&lt;base64(pre:next;…)&gt;</c>。</summary>
+	internal const uint CommandGetModuleConnects = 1036u;
+
+	/// <summary>界面参数读写删（<b>我方协议号 1037</b>）：载荷
+	/// <c>op\x1f模块ID\x1f键[\x1fbase64值]</c>，op：0=存在检查 1=读 2=写 3=删。
+	/// 应答：op1 为 <c>OK-&lt;base64&gt;</c>，其余 <c>OK</c>/错误码。</summary>
+	internal const uint CommandUiParam = 1037u;
+
 	/// <summary>
 	/// 模块动态 IO 定义的参数名（原厂证据：客户端 <c>CM_GetModuInputIOInfo</c>
 	/// 04966_180626770 = 0xbd3(3027) + 参数名 <c>"DynamicInData"</c>；
@@ -613,6 +625,70 @@ internal sealed class SevPlatformClient : IDisposable
 			return false;
 		}
 		return body != null && body.StartsWith("OK", StringComparison.Ordinal);
+	}
+
+	/// <summary>查询流程列表（我方 1035）：应答 base64(id:name;…)。</summary>
+	internal bool TryGetProcessList(out string base64Payload, out int errorCode)
+	{
+		errorCode = 0;
+		base64Payload = null;
+		string body = Request(CommandGetProcessList, null);
+		if (SevPlatformFrameCodec.TryParseError(body, out errorCode))
+		{
+			return false;
+		}
+		if (body == null || !body.StartsWith("OK", StringComparison.Ordinal))
+		{
+			return false;
+		}
+		base64Payload = body.Length > 3 ? body.Substring(3) : string.Empty;
+		return true;
+	}
+
+	/// <summary>查询模块连线（我方 1036）：载荷模块 ID 逗号串，应答 base64(pre:next;…)。</summary>
+	internal bool TryGetModuleConnects(string idPayload, out string base64Payload, out int errorCode)
+	{
+		errorCode = 0;
+		base64Payload = null;
+		string body = Request(CommandGetModuleConnects, idPayload);
+		if (SevPlatformFrameCodec.TryParseError(body, out errorCode))
+		{
+			return false;
+		}
+		if (body == null || !body.StartsWith("OK", StringComparison.Ordinal))
+		{
+			return false;
+		}
+		base64Payload = body.Length > 3 ? body.Substring(3) : string.Empty;
+		return true;
+	}
+
+	/// <summary>界面参数操作（我方 1037）：op 0=检查 1=读 2=写 3=删。</summary>
+	internal bool UiParam(int op, uint moduleId, string key, string base64Value, out string base64Result, out int errorCode)
+	{
+		errorCode = 0;
+		base64Result = null;
+		string payload = string.Concat(
+			op.ToString(CultureInfo.InvariantCulture),
+			"\u001f",
+			moduleId.ToString(CultureInfo.InvariantCulture),
+			"\u001f",
+			key ?? string.Empty,
+			op == 2 ? "\u001f" + (base64Value ?? string.Empty) : string.Empty);
+		string body = Request(CommandUiParam, payload);
+		if (SevPlatformFrameCodec.TryParseError(body, out errorCode))
+		{
+			return false;
+		}
+		if (body == null || !body.StartsWith("OK", StringComparison.Ordinal))
+		{
+			return false;
+		}
+		if (op == 1)
+		{
+			base64Result = body.Length > 3 ? body.Substring(3) : string.Empty;
+		}
+		return true;
 	}
 
 	/// <summary>

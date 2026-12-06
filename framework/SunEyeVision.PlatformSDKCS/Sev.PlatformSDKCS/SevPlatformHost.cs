@@ -367,6 +367,16 @@ internal static class SevPlatformHost
 			// 1003 执行一次：原厂 SM_ExecuteOnce 在参数为空时即「执行方案内全部流程」，
 			// 而托管层 IMVS_ExecuteOnce(handle) 恒把第二个参数传 0（ServerSDKAPI.cs:174），
 			// 因此这里没有字段。执行结果按错误码转原厂 Err 应答。
+			// 扩展（我方协议，全链路对照 P0 域 1）：载荷带流程 ID = 单流程执行
+			//（ExecuteOnce_V30 语义；原厂该形态命令号未取证，复用 1003 + 载荷区分）。
+			string executePayload = payload?.Trim();
+			if (!string.IsNullOrEmpty(executePayload)
+				&& uint.TryParse(executePayload, NumberStyles.Integer, CultureInfo.InvariantCulture, out uint executeProcessId)
+				&& executeProcessId != 0u)
+			{
+				int singleCode = ExecuteProcedure(executeProcessId);
+				return singleCode == Ok ? "OK" : SevPlatformFrameCodec.ComposeError(singleCode);
+			}
 			int executeCode = ExecuteAllProcedures();
 			return executeCode == Ok ? "OK" : SevPlatformFrameCodec.ComposeError(executeCode);
 		}
@@ -643,6 +653,94 @@ internal static class SevPlatformHost
 			int stopCode = StopExecuteAll(3000u);
 			return stopCode == Ok ? "OK" : SevPlatformFrameCodec.ComposeError(stopCode);
 		}
+		if (command == SevPlatformClient.CommandGetProcessList)
+		{
+			// 1035 流程列表（我方协议号，全链路对照 P0 域 2，登记缺证）：应答 base64(id:name;…)。
+			uint[] processIds = SevPlatformHostBackend.Engine.GetProcedureIds();
+			if (processIds == null)
+			{
+				return SevPlatformFrameCodec.ComposeError(Retryable);
+			}
+			StringBuilder processText = new StringBuilder();
+			foreach (uint processId in processIds)
+			{
+				if (processText.Length > 0)
+				{
+					processText.Append(';');
+				}
+				processText.Append(processId.ToString(CultureInfo.InvariantCulture));
+				processText.Append(':');
+				processText.Append(TryGetNodeName(processId) ?? string.Empty);
+			}
+			return "OK-" + Convert.ToBase64String(Encoding.UTF8.GetBytes(processText.ToString()));
+		}
+		if (command == SevPlatformClient.CommandGetModuleConnects)
+		{
+			// 1036 模块连线（我方协议号，P0 域 2）：载荷模块 ID 逗号串，应答 base64(pre:next;…)。
+			uint[] connectIds = ParseIdCsv(payload);
+			IList<(uint PreModuleId, uint NextModuleId)> connectEdges =
+				SevPlatformHostBackend.Engine.GetModuleConnects(connectIds);
+			if (connectEdges == null)
+			{
+				return SevPlatformFrameCodec.ComposeError(Retryable);
+			}
+			StringBuilder edgeText = new StringBuilder();
+			foreach ((uint preId, uint nextId) in connectEdges)
+			{
+				if (edgeText.Length > 0)
+				{
+					edgeText.Append(';');
+				}
+				edgeText.Append(preId.ToString(CultureInfo.InvariantCulture));
+				edgeText.Append(':');
+				edgeText.Append(nextId.ToString(CultureInfo.InvariantCulture));
+			}
+			return "OK-" + Convert.ToBase64String(Encoding.UTF8.GetBytes(edgeText.ToString()));
+		}
+		if (command == SevPlatformClient.CommandUiParam)
+		{
+			// 1037 界面参数读写删（我方协议号，P0 域 3）：op\x1f模块ID\x1f键[\x1fbase64]。
+			string[] uiFields = payload.Split('\u001f');
+			if (uiFields.Length < 3
+				|| !int.TryParse(uiFields[0], NumberStyles.Integer, CultureInfo.InvariantCulture, out int uiOp)
+				|| !uint.TryParse(uiFields[1], NumberStyles.Integer, CultureInfo.InvariantCulture, out uint uiModuleId)
+				|| uiFields[2].Length == 0)
+			{
+				return SevPlatformFrameCodec.ComposeError(unchecked((int)0xE0000109));
+			}
+			string uiKey = uiFields[2];
+			ISevPlatformHostBackend uiBackend = SevPlatformHostBackend.Engine;
+			switch (uiOp)
+			{
+				case 0:
+					return uiBackend.TryGetUIParam(uiModuleId, uiKey, out _)
+						? "OK"
+						: SevPlatformFrameCodec.ComposeError(ParamNotExist);
+				case 1:
+				{
+					if (!uiBackend.TryGetUIParam(uiModuleId, uiKey, out byte[] uiValue) || uiValue == null)
+					{
+						return SevPlatformFrameCodec.ComposeError(ParamNotExist);
+					}
+					return "OK-" + Convert.ToBase64String(uiValue);
+				}
+				case 2:
+				{
+					byte[] uiWrite = uiFields.Length > 3 && uiFields[3].Length > 0
+						? Convert.FromBase64String(uiFields[3])
+						: Array.Empty<byte>();
+					return uiBackend.SetUIParam(uiModuleId, uiKey, uiWrite)
+						? "OK"
+						: SevPlatformFrameCodec.ComposeError(Retryable);
+				}
+				case 3:
+					return uiBackend.DeleteUIParam(uiModuleId, uiKey)
+						? "OK"
+						: SevPlatformFrameCodec.ComposeError(Retryable);
+				default:
+					return SevPlatformFrameCodec.ComposeError(unchecked((int)0xE0000109));
+			}
+		}
 		if (command == SevPlatformClient.CommandShieldProcess)
 		{
 			// 1034 流程屏蔽/解屏蔽（原厂 SM_ShieldProcess，报文 "%d-%u-%u"，
@@ -722,6 +820,8 @@ internal static class SevPlatformHost
 			{
 				return SevPlatformFrameCodec.ComposeError(ParamNotExist);
 			}
+			// 3027 应答保持原格式 "OK"+base64（无连字符）：客户端 TryGetBinaryData 按 Substring(2) 解析，
+			// 3026/1019 等用 "OK-<值>" 的形态不适用于本命令（改格式会破坏既有解析）。
 			return "OK" + Convert.ToBase64String(readBinaryValue);
 		}
 		if (command == SevPlatformClient.CommandConnectOneModule
@@ -1207,6 +1307,42 @@ internal static class SevPlatformHost
 	/// </summary>
 	internal static int AddProcess(string displayName, ref ImvsSdkDefine.IMVS_PROCESS_INFO processInfo)
 	{
+		SevPlatformClient remote;
+		lock (SyncRoot)
+		{
+			remote = _client;
+		}
+		if (RemoteBusinessOperationsEnabled && remote != null)
+		{
+			// 模式 2（全链路对照 P0）：流程由服务端建——复用 1020（parentNodeID=10999，同原厂
+			// CreateToModuleSet 的流程建法），服务端分配 ID 后回填 IMVS_PROCESS_INFO。
+			ImvsSdkDefine.IMVS_SYNC_ADD_ONE_MODULE_INFO input = new ImvsSdkDefine.IMVS_SYNC_ADD_ONE_MODULE_INFO
+			{
+				nParentNodeType = 1u,
+				nParentNodeID = 10999u,
+				strModuleDllName = Fill(displayName ?? string.Empty, 64),
+				strDisplayName = Fill(displayName ?? string.Empty, 256),
+				nWaitTime = 5000u
+			};
+			ImvsSdkDefine.IMVS_MODULE_INFO createdInfo = default;
+			int addCode = AddModule(ref input, ref createdInfo);
+			if (addCode != 0)
+			{
+				return addCode;
+			}
+			string createdDisplay = ReadFixedName(createdInfo.strDisplayName);
+			string finalRemoteName = string.IsNullOrEmpty(createdDisplay) ? displayName : createdDisplay;
+			lock (SyncRoot)
+			{
+				Processes[createdInfo.nNodeID] = finalRemoteName ?? string.Empty;
+			}
+			processInfo.nProcID = createdInfo.nNodeID;
+			processInfo.strProcName = Fill(finalRemoteName, 64);
+			processInfo.strProcGUID = Fill(Guid.NewGuid().ToString("N"), 256);
+			processInfo.nInitErrorCode = 0;
+			processInfo.nReserved = new uint[4];
+			return Ok;
+		}
 		LogLocalFallback("AddProcess");
 		// 原厂流程 id 由服务端分配：VmModule.CreateToModuleSet 里 parentNodeType=1、
 		// parentNodeID=10999 走 SyncAddOneModule，客户端拿返回的 IMVS_MODULE_INFO 建代理。
@@ -2279,13 +2415,69 @@ internal static class SevPlatformHost
 	/// <summary>全部流程列表（原厂 IMVS_GetAllProcessList）。客户端 <c>SevSolution.LoadProcedures</c> 靠它重建方案根节点。</summary>
 	internal static int GetAllProcessList(IntPtr buffer)
 	{
-		LogLocalFallback("GetAllProcessList");
-		ISevPlatformHostBackend backend = SevPlatformHostBackend.Engine;
 		if (buffer == IntPtr.Zero)
 		{
 			return ParamNotExist;
 		}
+		SevPlatformClient remote;
+		lock (SyncRoot)
+		{
+			remote = _client;
+		}
+		if (RemoteBusinessOperationsEnabled && remote != null)
+		{
+			// 模式 2（全链路对照 P0 域 2）：流程表由服务端持有（1035）。
+			if (!remote.TryGetProcessList(out string processBase64, out int remoteCode))
+			{
+				return remoteCode != 0 ? remoteCode : Retryable;
+			}
+			FillProcessListFromRemote(processBase64, buffer);
+			return Ok;
+		}
+		LogLocalFallback("GetAllProcessList");
+		ISevPlatformHostBackend backend = SevPlatformHostBackend.Engine;
 		return backend.TryFillProcessList(buffer) ? Ok : ParamNotExist;
+	}
+
+	/// <summary>把 1035 应答（base64(id:name;…)）打包进 IMVS_PROCESS_INFO_LIST 缓冲（客户端侧）。</summary>
+	private static void FillProcessListFromRemote(string base64Payload, IntPtr buffer)
+	{
+		string text = string.IsNullOrEmpty(base64Payload)
+			? string.Empty
+			: Encoding.UTF8.GetString(Convert.FromBase64String(base64Payload));
+		List<(uint Id, string Name)> entries = new List<(uint Id, string Name)>();
+		foreach (string item in text.Split(';', StringSplitOptions.RemoveEmptyEntries))
+		{
+			int colon = item.IndexOf(':');
+			if (colon <= 0)
+			{
+				continue;
+			}
+			if (uint.TryParse(item.Substring(0, colon), NumberStyles.Integer, CultureInfo.InvariantCulture, out uint id))
+			{
+				entries.Add((id, item.Substring(colon + 1)));
+			}
+		}
+		int max = 1000; // 原厂流程上限（SevCorePlatformBackend.MaxProcessCount 同值；缓冲按此上限分配）
+		ImvsSdkDefine.IMVS_PROCESS_INFO_LIST list = new ImvsSdkDefine.IMVS_PROCESS_INFO_LIST
+		{
+			nNum = (uint)Math.Min(entries.Count, max),
+			astProcessInfo = new ImvsSdkDefine.IMVS_PROCESS_INFO[max],
+			nReserved = new uint[4]
+		};
+		for (int i = 0; i < list.nNum; i++)
+		{
+			list.astProcessInfo[i] = new ImvsSdkDefine.IMVS_PROCESS_INFO
+			{
+				nProcID = entries[i].Id,
+				strProcName = Fill(entries[i].Name, 64),
+				nModuleType = 1u,
+				strProcGUID = Fill(string.Empty, 256),
+				nInitErrorCode = 0,
+				nReserved = new uint[4]
+			};
+		}
+		Marshal.StructureToPtr(list, buffer, false);
 	}
 
 	/// <summary>可执行流程列表（原厂 IMVS_GetAllExecutableProcedure）。</summary>
@@ -2315,6 +2507,18 @@ internal static class SevPlatformHost
 	/// <summary>界面参数是否存在；存在返回 <see cref="Ok"/>。</summary>
 	internal static int CheckUIParamExist(uint moduleId, string key)
 	{
+		SevPlatformClient remote;
+		lock (SyncRoot)
+		{
+			remote = _client;
+		}
+		if (RemoteBusinessOperationsEnabled && remote != null)
+		{
+			// 模式 2（1037 op=0）：存在性由服务端回答。
+			return remote.UiParam(0, moduleId, key, null, out _, out int remoteCode)
+				? Ok
+				: (remoteCode != 0 ? remoteCode : ParamNotExist);
+		}
 		LogLocalFallback("CheckUIParamExist");
 		ISevPlatformHostBackend backend = SevPlatformHostBackend.Engine;
 		return backend.TryGetUIParam(moduleId, key, out _) ? Ok : ParamNotExist;
@@ -2323,17 +2527,37 @@ internal static class SevPlatformHost
 	/// <summary>读界面参数：成功时在非托管堆上分配字节块并写回指针，由调用方经 ReleaseDynamicMemory 释放。</summary>
 	internal static int GetUIParamValue(uint moduleId, string key, ref IntPtr pData, ref uint nDataLen)
 	{
-		LogLocalFallback("GetUIParamValue");
-		ISevPlatformHostBackend backend = SevPlatformHostBackend.Engine;
 		pData = IntPtr.Zero;
 		nDataLen = 0u;
-		byte[] value;
-		if (!backend.TryGetUIParam(moduleId, key, out value) || value == null)
+		SevPlatformClient remote;
+		lock (SyncRoot)
 		{
-			return ParamNotExist;
+			remote = _client;
 		}
-		IntPtr buffer = Marshal.AllocHGlobal(value.Length);
-		Marshal.Copy(value, 0, buffer, value.Length);
+		byte[] value;
+		if (RemoteBusinessOperationsEnabled && remote != null)
+		{
+			// 模式 2（全链路对照 P0 域 3）：界面参数表在服务端（1037 op=1）。
+			if (!remote.UiParam(1, moduleId, key, null, out string remoteBase64, out int remoteCode))
+			{
+				return remoteCode != 0 ? remoteCode : ParamNotExist;
+			}
+			value = string.IsNullOrEmpty(remoteBase64) ? Array.Empty<byte>() : Convert.FromBase64String(remoteBase64);
+		}
+		else
+		{
+			LogLocalFallback("GetUIParamValue");
+			ISevPlatformHostBackend backend = SevPlatformHostBackend.Engine;
+			if (!backend.TryGetUIParam(moduleId, key, out value) || value == null)
+			{
+				return ParamNotExist;
+			}
+		}
+		IntPtr buffer = Marshal.AllocHGlobal(value.Length == 0 ? 1 : value.Length);
+		if (value.Length > 0)
+		{
+			Marshal.Copy(value, 0, buffer, value.Length);
+		}
 		pData = buffer;
 		nDataLen = (uint)value.Length;
 		return Ok;
@@ -2341,26 +2565,52 @@ internal static class SevPlatformHost
 
 	internal static int SetUIParamValue(uint moduleId, string key, IntPtr pData, uint nDataLen)
 	{
-		LogLocalFallback("SetUIParamValue");
-		ISevPlatformHostBackend backend = SevPlatformHostBackend.Engine;
 		byte[] value = new byte[nDataLen];
 		if (nDataLen != 0 && pData != IntPtr.Zero)
 		{
 			Marshal.Copy(pData, value, 0, (int)nDataLen);
 		}
+		SevPlatformClient remote;
+		lock (SyncRoot)
+		{
+			remote = _client;
+		}
+		if (RemoteBusinessOperationsEnabled && remote != null)
+		{
+			// 模式 2（全链路对照 P0 域 3）：界面参数写入服务端（1037 op=2）。
+			if (!remote.UiParam(2, moduleId, key, Convert.ToBase64String(value), out _, out int remoteCode))
+			{
+				return remoteCode != 0 ? remoteCode : Retryable;
+			}
+			return Ok;
+		}
+		LogLocalFallback("SetUIParamValue");
+		ISevPlatformHostBackend backend = SevPlatformHostBackend.Engine;
 		return backend.SetUIParam(moduleId, key, value) ? Ok : Retryable;
 	}
 
 	internal static int DeleteUIParam(uint moduleId, string key, uint nBlurDelete)
 	{
-		LogLocalFallback("DeleteUIParam");
-		ISevPlatformHostBackend backend = SevPlatformHostBackend.Engine;
 		if (nBlurDelete != 0)
 		{
 			// 原厂该参数表示「模糊删除」，但当前代码库没有任何调用方使用非 0 值，
 			// 也没有可核对的原厂行为证据；按报错优先处理，不猜匹配规则。
 			throw new NotSupportedException("界面参数模糊删除尚未实现（缺少原厂证据）");
 		}
+		SevPlatformClient remote;
+		lock (SyncRoot)
+		{
+			remote = _client;
+		}
+		if (RemoteBusinessOperationsEnabled && remote != null)
+		{
+			// 模式 2（1037 op=3）。
+			return remote.UiParam(3, moduleId, key, null, out _, out int remoteCode)
+				? Ok
+				: (remoteCode != 0 ? remoteCode : Retryable);
+		}
+		LogLocalFallback("DeleteUIParam");
+		ISevPlatformHostBackend backend = SevPlatformHostBackend.Engine;
 		return backend.DeleteUIParam(moduleId, key) ? Ok : Retryable;
 	}
 
@@ -2853,13 +3103,47 @@ internal static class SevPlatformHost
 			connectInfoList = IntPtr.Zero;
 			return Ok;
 		}
-		ISevPlatformHostBackend backend = SevPlatformHostBackend.Engine;
 		uint[] ids = new uint[count];
 		for (int i = 0; i < count; i++)
 		{
 			ids[i] = moduleIds.anModuleId[i];
 		}
-		IList<(uint PreModuleId, uint NextModuleId)> edges = backend.GetModuleConnects(ids);
+		SevPlatformClient remote;
+		lock (SyncRoot)
+		{
+			remote = _client;
+		}
+		IList<(uint PreModuleId, uint NextModuleId)> edges;
+		if (RemoteBusinessOperationsEnabled && remote != null)
+		{
+			// 模式 2（全链路对照 P0 域 2）：连线表在服务端（1036）。
+			string idPayload = string.Join(",", ids.Select(id => id.ToString(CultureInfo.InvariantCulture)));
+			if (!remote.TryGetModuleConnects(idPayload, out string edgeBase64, out int remoteCode))
+			{
+				return remoteCode != 0 ? remoteCode : Retryable;
+			}
+			string edgeText = string.IsNullOrEmpty(edgeBase64)
+				? string.Empty
+				: Encoding.UTF8.GetString(Convert.FromBase64String(edgeBase64));
+			List<(uint PreModuleId, uint NextModuleId)> remoteEdges = new List<(uint PreModuleId, uint NextModuleId)>();
+			foreach (string item in edgeText.Split(';', StringSplitOptions.RemoveEmptyEntries))
+			{
+				string[] pair = item.Split(':');
+				if (pair.Length == 2
+					&& uint.TryParse(pair[0], NumberStyles.Integer, CultureInfo.InvariantCulture, out uint preId)
+					&& uint.TryParse(pair[1], NumberStyles.Integer, CultureInfo.InvariantCulture, out uint nextId))
+				{
+					remoteEdges.Add((preId, nextId));
+				}
+			}
+			edges = remoteEdges;
+		}
+		else
+		{
+			LogLocalFallback("GetMultiModuleConnect");
+			ISevPlatformHostBackend backend = SevPlatformHostBackend.Engine;
+			edges = backend.GetModuleConnects(ids);
+		}
 		if (edges == null)
 		{
 			return Retryable;
@@ -3265,6 +3549,12 @@ internal static class SevPlatformHost
 				{
 					return remoteCode != 0 ? remoteCode : Retryable;
 				}
+				// 本地缓存同步（全链路对照 P1）：GetProcedureShieldGlobalCtrl/GetAllProcedureShieldState
+				// 读的是客户端 ProcessShieldFlags 缓存，写入成功后必须同步，否则读回旧状态。
+				lock (SyncRoot)
+				{
+					ProcessShieldFlags[processId] = shieldFlag;
+				}
 				return Ok;
 			}
 			catch (Exception ex) when (ex is IOException || ex is ObjectDisposedException || ex is SocketException)
@@ -3433,8 +3723,32 @@ internal static class SevPlatformHost
 		LogLocalFallback("LogRemoteBusinessDeferredOnce调用点");
 	}
 
-	/// <summary>
-	/// 本地回退记录（全链路对照分析用，用户 2026-12-07 指示）：模式 2 已连服务端时，
+	/// <summary>取节点名（对象图查询失败返回 null，由调用方决定如何呈现）。</summary>
+	private static string TryGetNodeName(uint nodeId)
+	{
+		ISevPlatformHostBackend backend = SevPlatformHostBackend.Engine;
+		return backend != null && backend.TryGetNode(nodeId, out string name) ? name : null;
+	}
+
+	/// <summary>解析逗号分隔的 ID 串（空串返回空数组）。</summary>
+	private static uint[] ParseIdCsv(string payload)
+	{
+		if (string.IsNullOrWhiteSpace(payload))
+		{
+			return Array.Empty<uint>();
+		}
+		List<uint> ids = new List<uint>();
+		foreach (string part in payload.Split(','))
+		{
+			if (uint.TryParse(part.Trim(), NumberStyles.Integer, CultureInfo.InvariantCulture, out uint id))
+			{
+				ids.Add(id);
+			}
+		}
+		return ids.ToArray();
+	}
+
+	/// <summary>本地回退记录（全链路对照分析用，用户 2026-12-07 指示）：模式 2 已连服务端时，
 	/// 业务入口落本地即记录——实机操作一遍后，日志完整列出「应远端化而未远端化」的全部触达点。
 	/// 同方法按次计数，首次记详情，避免刷屏同时不丢信息。
 	/// </summary>
@@ -3919,6 +4233,24 @@ internal static class SevPlatformHost
 	/// </summary>
 	internal static int ExecuteProcedureAsync(uint processId)
 	{
+		SevPlatformClient remote;
+		lock (SyncRoot)
+		{
+			remote = _client;
+		}
+		if (RemoteBusinessOperationsEnabled && remote != null)
+		{
+			// 模式 2（全链路对照 P0 域 1）：单流程执行投 1003 + 流程 ID
+			//（原厂 ExecuteOnce_V30 的组消息投递语义；服务端 case 1003 按载荷分单流程/全流程）。
+			string body = remote.Request(
+				SevPlatformClient.CommandExecuteOnce,
+				processId.ToString(CultureInfo.InvariantCulture));
+			if (SevPlatformFrameCodec.TryParseError(body, out int remoteCode))
+			{
+				return remoteCode;
+			}
+			return body != null && body.StartsWith("OK", StringComparison.Ordinal) ? Ok : Fail(Retryable);
+		}
 		LogLocalFallback("ExecuteProcedureAsync");
 		if (SevPlatformHostBackend.Engine == null)
 		{
@@ -3935,6 +4267,23 @@ internal static class SevPlatformHost
 	/// </summary>
 	internal static int ExecuteProcedure(uint processId)
 	{
+		SevPlatformClient remote;
+		lock (SyncRoot)
+		{
+			remote = _client;
+		}
+		if (RemoteBusinessOperationsEnabled && remote != null)
+		{
+			// 模式 2：同 ExecuteProcedureAsync 的远端投递（服务端执行完才应答，天然同步）。
+			string body = remote.Request(
+				SevPlatformClient.CommandExecuteOnce,
+				processId.ToString(CultureInfo.InvariantCulture));
+			if (SevPlatformFrameCodec.TryParseError(body, out int remoteCode))
+			{
+				return remoteCode;
+			}
+			return body != null && body.StartsWith("OK", StringComparison.Ordinal) ? Ok : Fail(Retryable);
+		}
 		LogLocalFallback("ExecuteProcedure");
 		return ExecuteProcedureCore(processId);
 	}

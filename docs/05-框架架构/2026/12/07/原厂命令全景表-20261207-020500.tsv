@@ -1,0 +1,284 @@
+类型	名称	命令号	证据文件	可信度	我方状态
+SM	SM_AddContainerRelateModule		21200_1809fa7fc_Catch_All_1809fa7fc.c	待取证	命令号待取证
+SM	SM_AddDynamicParam	1129	05983_1806ace80_FUN_1806ace80.c	机械提取	待实现
+SM	SM_AddDynamicParamRelation	1133	06149_1806ddfe0_FUN_1806ddfe0.c	机械提取	待实现
+SM	SM_AddGroupSonModule		20930_1809f86d8_Catch_All_1809f86d8.c	待取证	命令号待取证
+SM	SM_AddOneModule		05792_180663ab0_FUN_180663ab0.c	待取证	命令号待取证
+SM	SM_AddOneModuleWithProcId		05824_18066fe80_FUN_18066fe80.c	待取证	命令号待取证
+SM	SM_AddOneProcess		05830_180671080_FUN_180671080.c	待取证	命令号待取证
+SM	SM_BindGlobalVarParam	1047	05919_180695950_FUN_180695950.c	机械提取	待实现
+SM	SM_CheckDataEncryptByDongle		05509_1806512d0_IMVS_CheckDataEncryptByDongle.c	待取证	命令号待取证
+SM	SM_CheckPassword		05775_1806614a0_FUN_1806614a0.c	待取证	命令号待取证
+SM	SM_CheckSolution		05774_180661290_FUN_180661290.c	待取证	命令号待取证
+SM	SM_CheckUIParamExist		06153_1806df3f0_FUN_1806df3f0.c	待取证	命令号待取证
+SM	SM_ClearCustomOutputInfo	1101	05867_180679820_FUN_180679820.c	机械提取	待实现
+SM	SM_CloseOneModule		05793_180663f90_FUN_180663f90.c	待取证	命令号待取证
+SM	SM_CloseSolution	1084	05815_1806698f0_FUN_1806698f0.c	机械提取	已实现(1084)
+SM	SM_ConnectOneModule		05796_180664890_FUN_180664890.c	待取证	命令号待取证
+SM	SM_ContinousRunStart		05800_1806650f0_FUN_1806650f0.c	待取证	命令号待取证
+SM	SM_ContinousRunStart4GlobalScript		05863_180678b40_FUN_180678b40.c	待取证	命令号待取证
+SM	SM_ContinousRunStart_V30		05826_180670230_FUN_180670230.c	待取证	命令号待取证
+SM	SM_CopyModuleAlgParam	1045	06013_1806b78a0_FUN_1806b78a0.c	机械提取	待实现
+SM	SM_CopyModuleParam	1040	05860_1806786b0_FUN_1806786b0.c	机械提取	待实现
+SM	SM_DataDecryptByDongle		05512_180651570_IMVS_DataDecryptByDongle.c	待取证	命令号待取证
+SM	SM_DataEncryptByDongle		05511_180651480_IMVS_DataEncryptByDongle.c	待取证	命令号待取证
+SM	SM_DelModuleParamBinding	1117	05977_1806ab500_FUN_1806ab500.c	机械提取	待实现
+SM	SM_DeleteAllUIParamValue	1079	05961_1806a6af0_FUN_1806a6af0.c	机械提取	待实现
+SM	SM_DeleteDynamicParam	1131	05985_1806ad2f0_FUN_1806ad2f0.c	机械提取	待实现
+SM	SM_DeleteDynamicParamRelation	1135	06152_1806df0d0_FUN_1806df0d0.c	机械提取	待实现
+SM	SM_DeleteDynamicRelateUIParamValue	1143	05993_1806aee90_FUN_1806aee90.c	机械提取	待实现
+SM	SM_DeleteGroupModule		20934_1809f87c0_Catch_All_1809f87c0.c	待取证	命令号待取证
+SM	SM_DeleteIOBeSubscribedByParams		05964_1806a8080_FUN_1806a8080.c	待取证	命令号待取证
+SM	SM_DeleteOneProcess		05831_180671500_FUN_180671500.c	待取证	命令号待取证
+SM	SM_DeleteProcRelated	1112	05972_1806a9cd0_FUN_1806a9cd0.c	机械提取	待实现
+SM	SM_DeleteUIParamValue	1071	05953_1806a2c20_FUN_1806a2c20.c	机械提取	待实现
+SM	SM_DisConnectOneModule		05797_180664a80_FUN_180664a80.c	待取证	命令号待取证
+SM	SM_EnableModule	1038	05858_180677ee0_FUN_180677ee0.c	机械提取	已实现(1038)
+SM	SM_ExecuteOnce		05799_180664e10_FUN_180664e10.c	待取证	命令号待取证
+SM	SM_ExecuteOnce4GlobalScript		05862_1806789c0_FUN_1806789c0.c	待取证	命令号待取证
+SM	SM_ExecuteOnceEX_V30		05926_180697150_FUN_180697150.c	待取证	命令号待取证
+SM	SM_ExecuteOnceOneModule		05798_180664c70_FUN_180664c70.c	待取证	命令号待取证
+SM	SM_ExecuteOnce_V30		05825_180670060_FUN_180670060.c	待取证	命令号待取证
+SM	SM_ExportGroupModule	1091	06018_1806b84c0_FUN_1806b84c0.c	机械提取	待实现
+SM	SM_ExportModuleData		05819_18066ee20_FUN_18066ee20.c	待取证	命令号待取证
+SM	SM_ExportMultiModuleData		20759_1809f67bc_Catch_All_1809f67bc.c	待取证	命令号待取证
+SM	SM_ExportMultiProcess		20666_1809f58b4_Catch_All_1809f58b4.c	待取证	命令号待取证
+SM	SM_ExportProcess	1095	05927_180697690_FUN_180697690.c	机械提取	待实现
+SM	SM_FilterCallBackResult		05857_180677cd0_FUN_180677cd0.c	待取证	命令号待取证
+SM	SM_FuzzyQueryUIParamValue		05960_1806a6280_FUN_1806a6280.c	待取证	命令号待取证
+SM	SM_GenerateFileToWindows		06147_1806dcfe0_FUN_1806dcfe0.c	待取证	命令号待取证
+SM	SM_GetAllDynamicParam		05986_1806ad500_FUN_1806ad500.c	待取证	命令号待取证
+SM	SM_GetAllExecutableProcedure		06136_1806da700_FUN_1806da700.c	待取证	命令号待取证
+SM	SM_GetAllGlobalModule		05958_1806a5610_FUN_1806a5610.c	待取证	命令号待取证
+SM	SM_GetAllModuleList		05816_180669a70_FUN_180669a70.c	待取证	命令号待取证
+SM	SM_GetAllProcedureShieldState		05844_180674840_FUN_180674840.c	待取证	命令号待取证
+SM	SM_GetAllProcessList		05834_180671ae0_FUN_180671ae0.c	待取证	命令号待取证
+SM	SM_GetAutoLoadSolution		05837_180672b70_FUN_180672b70.c	待取证	命令号待取证
+SM	SM_GetAutoSaveSolState		05966_1806a8800_FUN_1806a8800.c	待取证	命令号待取证
+SM	SM_GetBinaryData		05822_18066f6b0_FUN_18066f6b0.c	待取证	命令号待取证
+SM	SM_GetBinaryDataEx		05823_18066f9d0_FUN_18066f9d0.c	待取证	命令号待取证
+SM	SM_GetBinaryLength		05821_18066f3c0_FUN_18066f3c0.c	待取证	命令号待取证
+SM	SM_GetBindGlobalVarParam		20636_1809f54a4_Catch_All_1809f54a4.c	待取证	命令号待取证
+SM	SM_GetBuildVersion		05308_180645470_IMVS_GetBuildVersion.c	待取证	命令号待取证
+SM	SM_GetContainerRelateModuleInfo		21202_1809fa86c_Catch_All_1809fa86c.c	待取证	命令号待取证
+SM	SM_GetCustomOutputSubscribeInfo		05866_180679300_FUN_180679300.c	待取证	命令号待取证
+SM	SM_GetDataForExportOperator		05944_18069f360_FUN_18069f360.c	待取证	命令号待取证
+SM	SM_GetDongleSeries		06175_1806e6be0_FUN_1806e6be0.c	待取证	命令号待取证
+SM	SM_GetDynamicBinaryParamValue		05990_1806ae640_FUN_1806ae640.c	待取证	命令号待取证
+SM	SM_GetDynamicParamRelationByKey		06150_1806de320_FUN_1806de320.c	待取证	命令号待取证
+SM	SM_GetDynamicParamRelationNumByKey		06151_1806debc0_FUN_1806debc0.c	待取证	命令号待取证
+SM	SM_GetDynamicRunParamValue		05988_1806addb0_FUN_1806addb0.c	待取证	命令号待取证
+SM	SM_GetDynamicUIParamValue		05992_1806aebd0_FUN_1806aebd0.c	待取证	命令号待取证
+SM	SM_GetEncryptData		06179_1806e9210_FUN_1806e9210.c	待取证	命令号待取证
+SM	SM_GetEncryptionFromDongle		05510_1806513a0_IMVS_GetEncryptionFromDongle.c	待取证	命令号待取证
+SM	SM_GetFirstLayerModuleConnect		05935_18069b100_FUN_18069b100.c	待取证	命令号待取证
+SM	SM_GetFirstLayerModuleSubscribe		05936_18069bce0_FUN_18069bce0.c	待取证	命令号待取证
+SM	SM_GetFirstLayerModuleTree		05934_18069a980_FUN_18069a980.c	待取证	命令号待取证
+SM	SM_GetGlobalConfig		21325_1809fb138_Catch_All_1809fb138.c	待取证	命令号待取证
+SM	SM_GetGroVersion		05975_1806aacf0_FUN_1806aacf0.c	待取证	命令号待取证
+SM	SM_GetGroupIOReportMode		21232_1809fab94_Catch_All_1809fab94.c	待取证	命令号待取证
+SM	SM_GetLoadProgress		05814_180669390_FUN_180669390.c	待取证	命令号待取证
+SM	SM_GetModuErrorInfoList		06176_1806e6f00_FUN_1806e6f00.c	待取证	命令号待取证
+SM	SM_GetModuleExportData		05945_18069f6a0_FUN_18069f6a0.c	待取证	命令号待取证
+SM	SM_GetModuleIDByFullName		05849_180676a50_FUN_180676a50.c	待取证	命令号待取证
+SM	SM_GetModuleListByType		05840_180673420_FUN_180673420.c	待取证	命令号待取证
+SM	SM_GetModuleListInProcess		05829_1806706f0_FUN_1806706f0.c	待取证	命令号待取证
+SM	SM_GetModuleParamBindingList		20830_1809f7384_Catch_All_1809f7384.c	待取证	命令号待取证
+SM	SM_GetModuleResultBuffer		05999_1806afb80_FUN_1806afb80.c	待取证	命令号待取证
+SM	SM_GetModuleState		05859_1806780b0_FUN_1806780b0.c	待取证	命令号待取证
+SM	SM_GetMultiModuEnableState		05845_180674d00_FUN_180674d00.c	待取证	命令号待取证
+SM	SM_GetMultiModuleConnect		05956_1806a3b40_FUN_1806a3b40.c	待取证	命令号待取证
+SM	SM_GetMultiModuleSubscribe		05957_1806a49f0_FUN_1806a49f0.c	待取证	命令号待取证
+SM	SM_GetMultiObjectLoadState		05846_180675850_FUN_180675850.c	待取证	命令号待取证
+SM	SM_GetObjectLimits		05851_180677160_FUN_180677160.c	待取证	命令号待取证
+SM	SM_GetOneModuleInfo		05817_18066a260_FUN_18066a260.c	待取证	命令号待取证
+SM	SM_GetParamList		05811_180668540_FUN_180668540.c	待取证	命令号待取证
+SM	SM_GetParamValue		05810_1806679c0_FUN_1806679c0.c	待取证	命令号待取证
+SM	SM_GetParamValue4GlobalScript	1024	06002_1806aff60_FUN_1806aff60.c	机械提取	待实现
+SM	SM_GetPlatformDetailedInfo		05791_1806634d0_FUN_1806634d0.c	待取证	命令号待取证
+SM	SM_GetPrcVersion		05974_1806aa930_FUN_1806aa930.c	待取证	命令号待取证
+SM	SM_GetProcContinousRunInterval		05841_180673d40_FUN_180673d40.c	待取证	命令号待取证
+SM	SM_GetProcRelatedInfo		05973_1806a9e50_FUN_1806a9e50.c	待取证	命令号待取证
+SM	SM_GetProcRunParam		05848_180676530_FUN_180676530.c	待取证	命令号待取证
+SM	SM_GetProcedureReentrant		20919_1809f8498_Catch_All_1809f8498.c	待取证	命令号待取证
+SM	SM_GetProcedureRunPolicy		06007_1806b5e70_FUN_1806b5e70.c	待取证	命令号待取证
+SM	SM_GetProcedureShieldGlobalCtrl		05843_180674330_FUN_180674330.c	待取证	命令号待取证
+SM	SM_GetProcedureWaitTime		05980_1806ac000_FUN_1806ac000.c	待取证	命令号待取证
+SM	SM_GetProcessWorkStatus		05925_180696cc0_FUN_180696cc0.c	待取证	命令号待取证
+SM	SM_GetProcessorInfo		06012_1806b73e0_FUN_1806b73e0.c	待取证	命令号待取证
+SM	SM_GetSaveImageModuBigFile		06159_1806e1b10_FUN_1806e1b10.c	待取证	命令号待取证
+SM	SM_GetSaveProgress		05813_180668e20_FUN_180668e20.c	待取证	命令号待取证
+SM	SM_GetSolModifyInfo		05959_1806a5dd0_FUN_1806a5dd0.c	待取证	命令号待取证
+SM	SM_GetSolutionPath		06011_1806b6db0_FUN_1806b6db0.c	待取证	命令号待取证
+SM	SM_GetSolutionVersion		05807_1806668e0_FUN_1806668e0.c	待取证	命令号待取证
+SM	SM_GetTakeoverStatus		05835_1806724b0_FUN_1806724b0.c	待取证	命令号待取证
+SM	SM_GetTempPath		05916_180694d70_FUN_180694d70.c	待取证	命令号待取证
+SM	SM_GetThirdSoftwareInfo		05969_1806a8f30_FUN_1806a8f30.c	待取证	命令号待取证
+SM	SM_GetUIParamValueByKey		05932_180699c60_FUN_180699c60.c	待取证	命令号待取证
+SM	SM_GetUIParamValueByObject		05933_18069a110_FUN_18069a110.c	待取证	命令号待取证
+SM	SM_ImportGroupModule		06019_1806b8ac0_FUN_1806b8ac0.c	待取证	命令号待取证
+SM	SM_ImportModuleData		19998_1809f1b80_Catch_All_1809f1b80.c	待取证	命令号待取证
+SM	SM_ImportModuleDataEx		05946_18069fbe0_FUN_18069fbe0.c	待取证	命令号待取证
+SM	SM_ImportMultiProcess		05930_180699500_FUN_180699500.c	待取证	命令号待取证
+SM	SM_ImportProcess		05928_180697b70_FUN_180697b70.c	待取证	命令号待取证
+SM	SM_Init		05789_180662c50_FUN_180662c50.c	待取证	命令号待取证
+SM	SM_InitProcedureReentrant		06010_1806b6d10_FUN_1806b6d10.c	待取证	命令号待取证
+SM	SM_KeepModuleLastResult		20718_1809f60bc_Catch_All_1809f60bc.c	待取证	命令号待取证
+SM	SM_LightSaveSolution	3027	05922_180696600_FUN_180696600.c	机械提取	已实现(3027)
+SM	SM_LightSaveSolutionEx		05968_1806a8e10_FUN_1806a8e10.c	待取证	命令号待取证
+SM	SM_LoadSolution	1086	05808_180666cb0_FUN_180666cb0.c	机械提取	待实现
+SM	SM_MakeModulesPrepared		20881_1809f7b3c_Catch_All_1809f7b3c.c	待取证	命令号待取证
+SM	SM_MakeModulesPreparedBySelfRun		20907_1809f7fe0_Catch_All_1809f7fe0.c	待取证	命令号待取证
+SM	SM_MakeServerReportDongleInfo		06148_1806ddac0_FUN_1806ddac0.c	待取证	命令号待取证
+SM	SM_ModifyDynamicParam	1130	05984_1806ad090_FUN_1806ad090.c	机械提取	待实现
+SM	SM_ModifyModuleSubInputName	1154	06137_1806dac20_FUN_1806dac20.c	机械提取	待实现
+SM	SM_ModuSetImageBufferNodeNum		20836_1809f7488_Catch_All_1809f7488.c	待取证	命令号待取证
+SM	SM_NotifyLoadSolutionEnd		05923_1806969f0_FUN_1806969f0.c	待取证	命令号待取证
+SM	SM_OpenGlobalScriptInteface		05861_180678840_FUN_180678840.c	待取证	命令号待取证
+SM	SM_QueryCurrentModuleResult		05970_1806a97a0_FUN_1806a97a0.c	待取证	命令号待取证
+SM	SM_QueryIOBeSubscribed		20799_1809f6de4_Catch_All_1809f6de4.c	待取证	命令号待取证
+SM	SM_QueryModuleHistoryResult		05943_18069e010_FUN_18069e010.c	待取证	命令号待取证
+SM	SM_QueryModuleRunningState	1123	05942_18069d920_FUN_18069d920.c	机械提取	待实现
+SM	SM_RegisterOutputPlatformInfoCallBack		05790_180663360_FUN_180663360.c	待取证	命令号待取证
+SM	SM_RegisterOutputPlatformInfoCallBack_V32		05856_180677b70_FUN_180677b70.c	待取证	命令号待取证
+SM	SM_RegisterResultCallBack4Object		05853_1806777e0_FUN_1806777e0.c	待取证	命令号待取证
+SM	SM_RegisterResultSDKCallBack		05852_180677680_FUN_180677680.c	待取证	命令号待取证
+SM	SM_RegisterResultSDKCallBack_V30		05854_180677900_FUN_180677900.c	待取证	命令号待取证
+SM	SM_RegisterResultSDKCallBack_V32		05855_180677a60_FUN_180677a60.c	待取证	命令号待取证
+SM	SM_ReleaseDynamicMemory		05994_1806af150_FUN_1806af150.c	待取证	命令号待取证
+SM	SM_ReleaseServerShareMemory	1072	05954_1806a2e80_FUN_1806a2e80.c	机械提取	待实现
+SM	SM_ReleaseUIParamData		04959_1806251e0_FUN_1806251e0.c	待取证	命令号待取证
+SM	SM_RemoveGroupSonModule		20933_1809f8758_Catch_All_1809f8758.c	待取证	命令号待取证
+SM	SM_SP_InitGLobalScript		06038_1806bd9f0_FUN_1806bd9f0.c	待取证	命令号待取证
+SM	SM_SP_LoadLib		05776_180661670_FUN_180661670.c	待取证	命令号待取证
+SM	SM_SP_ServerDeInit		05782_1806626b0_FUN_1806626b0.c	待取证	命令号待取证
+SM	SM_SP_ServerGetBinaryData		05788_180662bc0_FUN_180662bc0.c	待取证	命令号待取证
+SM	SM_SP_ServerInit		05781_1806625d0_FUN_1806625d0.c	待取证	命令号待取证
+SM	SM_SP_ServerMsgDeal		05787_180662b30_FUN_180662b30.c	待取证	命令号待取证
+SM	SM_SP_ServerSetBinaryData		05820_18066f150_FUN_18066f150.c	待取证	命令号待取证
+SM	SM_SP_ServerSetGlobalScriptCallback		05786_180662a50_FUN_180662a50.c	待取证	命令号待取证
+SM	SM_SP_ServerSetModuleDataCallback		05785_180662960_FUN_180662960.c	待取证	命令号待取证
+SM	SM_SP_ServerSetMsgCallback		05783_180662780_FUN_180662780.c	待取证	命令号待取证
+SM	SM_SP_ServerSetRunResCallback		05784_180662870_FUN_180662870.c	待取证	命令号待取证
+SM	SM_SP_UnloadLib		05777_180661dc0_FUN_180661dc0.c	待取证	命令号待取证
+SM	SM_SaveSolution	1085	05805_180665c60_FUN_180665c60.c	机械提取	待实现
+SM	SM_SelfExecuteMultModule		05795_1806642c0_FUN_1806642c0.c	待取证	命令号待取证
+SM	SM_SelfExecuteOneModule		05794_180664120_FUN_180664120.c	待取证	命令号待取证
+SM	SM_SetAllReportModuleResult		05939_18069cd20_FUN_18069cd20.c	待取证	命令号待取证
+SM	SM_SetAutoLoadSolution		05836_180672980_FUN_180672980.c	待取证	命令号待取证
+SM	SM_SetAutoSaveSolState		05967_1806a8cd0_FUN_1806a8cd0.c	待取证	命令号待取证
+SM	SM_SetBinaryData		05820_18066f150_FUN_18066f150.c	待取证	命令号待取证
+SM	SM_SetContinousRunInterval		05802_180665350_FUN_180665350.c	待取证	命令号待取证
+SM	SM_SetContinousRunInterval_V30		05828_180670550_FUN_180670550.c	待取证	命令号待取证
+SM	SM_SetCustomOutputSubscribeInfo		05865_180678e40_FUN_180678e40.c	待取证	命令号待取证
+SM	SM_SetDefaultParamList	1049	06014_1806b7a30_FUN_1806b7a30.c	机械提取	待实现
+SM	SM_SetDynamicBinaryParamValue		05989_1806ae370_FUN_1806ae370.c	待取证	命令号待取证
+SM	SM_SetDynamicRunParamValue	1136	05987_1806adb40_FUN_1806adb40.c	机械提取	待实现
+SM	SM_SetDynamicUIParamValue		05991_1806ae900_FUN_1806ae900.c	待取证	命令号待取证
+SM	SM_SetExecuteDelayTime		21198_1809fa78c_Catch_All_1809fa78c.c	待取证	命令号待取证
+SM	SM_SetFilePathFromWindows		06146_1806dc330_FUN_1806dc330.c	待取证	命令号待取证
+SM	SM_SetFileSuffixVerify		06000_1806afd10_FUN_1806afd10.c	待取证	命令号待取证
+SM	SM_SetGlobalConfig		21310_1809fb034_Catch_All_1809fb034.c	待取证	命令号待取证
+SM	SM_SetGroupIO	1046	05917_1806952b0_FUN_1806952b0.c	机械提取	待实现
+SM	SM_SetGroupIOReportMode	1167	06160_1806e2040_FUN_1806e2040.c	机械提取	待实现
+SM	SM_SetInputBytes	1016,1070	05952_1806a2060_FUN_1806a2060.c	机械提取	已实现(1016)
+SM	SM_SetInputFloat	1070	05948_1806a02b0_FUN_1806a02b0.c	机械提取	待实现
+SM	SM_SetInputImage	1016,1070	05950_1806a0970_FUN_1806a0970.c	机械提取	已实现(1016)
+SM	SM_SetInputInt	1070	05947_18069ff50_FUN_18069ff50.c	机械提取	待实现
+SM	SM_SetInputPointset	1016,1070	05951_1806a14a0_FUN_1806a14a0.c	机械提取	已实现(1016)
+SM	SM_SetInputString	1070	05949_1806a0610_FUN_1806a0610.c	机械提取	待实现
+SM	SM_SetMaxModuleNum		05850_180677020_FUN_180677020.c	待取证	命令号待取证
+SM	SM_SetModuDisplayName		05833_180671900_FUN_180671900.c	待取证	命令号待取证
+SM	SM_SetModuInputIOInfo		05982_1806aca70_FUN_1806aca70.c	待取证	命令号待取证
+SM	SM_SetModuOutputIOInfo		05996_1806af4c0_FUN_1806af4c0.c	待取证	命令号待取证
+SM	SM_SetModuleParamBinding	1116	05976_1806ab0b0_FUN_1806ab0b0.c	机械提取	待实现
+SM	SM_SetModuleResultBuffer		05998_1806afa90_FUN_1806afa90.c	待取证	命令号待取证
+SM	SM_SetNoneReportModuleResult		05940_18069cea0_FUN_18069cea0.c	待取证	命令号待取证
+SM	SM_SetParamList	1016	05812_180668ab0_FUN_180668ab0.c	机械提取	已实现(1016)
+SM	SM_SetParamValue	1016	05809_180667770_FUN_180667770.c	机械提取	已实现(1016)
+SM	SM_SetParamValue4GlobalScript		06001_1806afde0_FUN_1806afde0.c	待取证	命令号待取证
+SM	SM_SetProcName		05832_180671690_FUN_180671690.c	待取证	命令号待取证
+SM	SM_SetProcRelatedWithGlobal	1111	05971_1806a98f0_FUN_1806a98f0.c	机械提取	待实现
+SM	SM_SetProcRunParam		05847_180676390_FUN_180676390.c	待取证	命令号待取证
+SM	SM_SetProcedureIO	1110	05918_180695600_FUN_180695600.c	机械提取	待实现
+SM	SM_SetProcedureReentrant		20916_1809f8418_Catch_All_1809f8418.c	待取证	命令号待取证
+SM	SM_SetProcedureRunPolicy	1041	06006_1806b5b80_FUN_1806b5b80.c	机械提取	待实现
+SM	SM_SetProcedureWaitTime		05979_1806abe60_FUN_1806abe60.c	待取证	命令号待取证
+SM	SM_SetReportModuleResult		05937_18069c6a0_FUN_18069c6a0.c	待取证	命令号待取证
+SM	SM_SetReportModuleResult_V2		05938_18069ca80_FUN_18069ca80.c	待取证	命令号待取证
+SM	SM_SetSaveImageModuBigFile		06158_1806e1750_FUN_1806e1750.c	待取证	命令号待取证
+SM	SM_SetServerReadyEvent		05924_180696b60_FUN_180696b60.c	待取证	命令号待取证
+SM	SM_SetSolModifyFlag		05962_1806a6c80_FUN_1806a6c80.c	待取证	命令号待取证
+SM	SM_SetTakeoverType		05838_1806731f0_FUN_1806731f0.c	待取证	命令号待取证
+SM	SM_SetUIParamValue		05931_1806999b0_FUN_1806999b0.c	待取证	命令号待取证
+SM	SM_SetVarReportState		06157_1806e0850_FUN_1806e0850.c	待取证	命令号待取证
+SM	SM_ShieldModuleCbResult		05842_180674250_FUN_180674250.c	待取证	命令号待取证
+SM	SM_ShieldProcess		05839_180673290_FUN_180673290.c	待取证	命令号待取证
+SM	SM_StartGlobalScript		06003_1806b0320_FUN_1806b0320.c	待取证	命令号待取证
+SM	SM_StopExecute		05801_180665210_FUN_180665210.c	待取证	命令号待取证
+SM	SM_StopExecute4GlobalScript		05864_180678cc0_FUN_180678cc0.c	待取证	命令号待取证
+SM	SM_StopExecute_V30		05827_1806703b0_FUN_1806703b0.c	待取证	命令号待取证
+SM	SM_SubscribeResultEx		05803_180665490_FUN_180665490.c	待取证	命令号待取证
+SM	SM_UnBindGlobalVarParam	1048	05920_180695ca0_FUN_180695ca0.c	机械提取	待实现
+SM	SM_UnSubscribeResultEx		05804_1806659a0_FUN_1806659a0.c	待取证	命令号待取证
+SM	SM_VersionUpgradeFlag		05995_1806af3e0_FUN_1806af3e0.c	待取证	命令号待取证
+PF	PF_AttachFrontedWnd		04923_18061ea90_FUN_18061ea90.c	待取证	命令号待取证
+PF	PF_AttachMultiFrontedWnd		04975_180628280_FUN_180628280.c	待取证	命令号待取证
+PF	PF_CheckPassword		04913_18061b020_FUN_18061b020.c	待取证	命令号待取证
+PF	PF_CloseSolution		04912_18061ae00_FUN_18061ae00.c	待取证	命令号待取证
+PF	PF_CloseVisionMaster		04895_180614ba0_FUN_180614ba0.c	待取证	命令号待取证
+PF	PF_ContinousExecute		04920_18061e740_FUN_18061e740.c	待取证	命令号待取证
+PF	PF_ContinousExecute_V30		04935_180621370_FUN_180621370.c	待取证	命令号待取证
+PF	PF_CreateHandle		04899_1806165e0_FUN_1806165e0.c	待取证	命令号待取证
+PF	PF_CtrlCallBackModuResult		04972_180627f00_FUN_180627f00.c	待取证	命令号待取证
+PF	PF_CtrlShieldProcess		04974_1806281e0_FUN_1806281e0.c	待取证	命令号待取证
+PF	PF_DeleteOneProcess		04999_180633420_FUN_180633420.c	待取证	命令号待取证
+PF	PF_DestroyHandle		04900_180616b10_FUN_180616b10.c	待取证	命令号待取证
+PF	PF_ExecuteOnce		04919_18061e500_FUN_18061e500.c	待取证	命令号待取证
+PF	PF_ExecuteOnceEX_V30		04993_1806316b0_FUN_1806316b0.c	待取证	命令号待取证
+PF	PF_ExecuteOnce_V30		04934_180621140_FUN_180621140.c	待取证	命令号待取证
+PF	PF_ExportProcess		04997_180632450_FUN_180632450.c	待取证	命令号待取证
+PF	PF_GetAllModuleList		04914_18061b690_FUN_18061b690.c	待取证	命令号待取证
+PF	PF_GetAllProcessList		04932_1806208c0_FUN_1806208c0.c	待取证	命令号待取证
+PF	PF_GetBinaryData		04996_180632220_FUN_180632220.c	待取证	命令号待取证
+PF	PF_GetBinaryDataLength		04995_180632000_FUN_180632000.c	待取证	命令号待取证
+PF	PF_GetBuildVersion		04898_180616520_FUN_180616520.c	待取证	命令号待取证
+PF	PF_GetCameraConnectStatus		18877_1809ed5ec_Catch_All_1809ed5ec.c	待取证	命令号待取证
+PF	PF_GetDongleAuthority		04901_180616cd0_FUN_180616cd0.c	待取证	命令号待取证
+PF	PF_GetErrorMsg		04897_180615270_FUN_180615270.c	待取证	命令号待取证
+PF	PF_GetLoadProgress		04910_180619e10_FUN_180619e10.c	待取证	命令号待取证
+PF	PF_GetModuleIDByFullName		05000_180633530_FUN_180633530.c	待取证	命令号待取证
+PF	PF_GetModulesByProcessId		04933_180620cc0_FUN_180620cc0.c	待取证	命令号待取证
+PF	PF_GetOneModuleInfo		04915_18061bb10_FUN_18061bb10.c	待取证	命令号待取证
+PF	PF_GetParamList		04904_180617390_FUN_180617390.c	待取证	命令号待取证
+PF	PF_GetParamValue		04903_180617120_FUN_180617120.c	待取证	命令号待取证
+PF	PF_GetProcessWorkStatus		04991_1806310b0_FUN_1806310b0.c	待取证	命令号待取证
+PF	PF_GetSaveProgress		04908_180618fc0_FUN_180618fc0.c	待取证	命令号待取证
+PF	PF_GetSolutionVersion		04931_18061fb70_FUN_18061fb70.c	待取证	命令号待取证
+PF	PF_GetVisionMasterShowStatus		04969_180627270_FUN_180627270.c	待取证	命令号待取证
+PF	PF_ImportModuleData		04918_18061be60_FUN_18061be60.c	待取证	命令号待取证
+PF	PF_ImportProcess		04998_180632b40_FUN_180632b40.c	待取证	命令号待取证
+PF	PF_JudgeParamLimit		04979_18062b960_FUN_18062b960.c	待取证	命令号待取证
+PF	PF_LoadLibraryServer		04989_180630d20_FUN_180630d20.c	待取证	命令号待取证
+PF	PF_LoadSolution		04909_1806191f0_FUN_1806191f0.c	待取证	命令号待取证
+PF	PF_MakeModulesPrepared		04970_180627600_FUN_180627600.c	待取证	命令号待取证
+PF	PF_PrintLog		04949_1806224d0_FUN_1806224d0.c	待取证	命令号待取证
+PF	PF_SaveSolution		04907_1806182b0_FUN_1806182b0.c	待取证	命令号待取证
+PF	PF_ScreenFrontedWnd		04977_1806298c0_FUN_1806298c0.c	待取证	命令号待取证
+PF	PF_SetAllCameraCheckParam		04990_180630e10_FUN_180630e10.c	待取证	命令号待取证
+PF	PF_SetBinaryData		04994_1806318f0_FUN_1806318f0.c	待取证	命令号待取证
+PF	PF_SetContinousExecuteInterval		04922_18061e940_FUN_18061e940.c	待取证	命令号待取证
+PF	PF_SetContinousExecuteInterval_V30		04937_180621580_FUN_180621580.c	待取证	命令号待取证
+PF	PF_SetImageData		04978_18062a660_FUN_18062a660.c	待取证	命令号待取证
+PF	PF_SetParamList		04905_180617870_FUN_180617870.c	待取证	命令号待取证
+PF	PF_SetParamList_L		04906_180617da0_FUN_180617da0.c	待取证	命令号待取证
+PF	PF_SetParamValue		04902_180616df0_FUN_180616df0.c	待取证	命令号待取证
+PF	PF_SetServerPath		04938_1806216e0_FUN_1806216e0.c	待取证	命令号待取证
+PF	PF_ShowModuleInterface		05229_180640e60_IMVS_PF_ShowModuleInterface.c	待取证	命令号待取证
+PF	PF_ShowVisionMaster		04896_180614f90_FUN_180614f90.c	待取证	命令号待取证
+PF	PF_StartVisionMaster		04894_180613910_FUN_180613910.c	待取证	命令号待取证
+PF	PF_StopExecute		04921_18061e840_FUN_18061e840.c	待取证	命令号待取证
+PF	PF_StopExecute_V30		04936_180621470_FUN_180621470.c	待取证	命令号待取证
+PF	PF_SyncLoadSolution	3036	04911_18061a040_FUN_18061a040.c	机械提取	待实现
+PF	PF_UnAttachFrontedWnd		04924_18061f150_FUN_18061f150.c	待取证	命令号待取证
+PF	PF_UnAttachMultiFrontedWnd		04976_180629660_FUN_180629660.c	待取证	命令号待取证

@@ -478,6 +478,22 @@ internal static class SevPlatformHost
 				? "OK" + paramValue
 				: SevPlatformFrameCodec.ComposeError(ParamNotExist);
 		}
+		if (command == SevPlatformClient.CommandSaveSolution)
+		{
+			// 1085 保存方案（原厂 SM_SaveSolution，命令码 0x43d = 1085，
+			// 05805_180665c60:242-247 组装 "%d-%d\t%s\t%s\t%s\t%d"）。
+			// 服务端持有完整对象图（参数、界面参数、连线），由它落盘；本方载荷取「路径 \t 密码」两段。
+			string[] saveFields = SevPlatformFrameCodec.SplitFields(payload, '\t');
+			if (saveFields.Length < 1 || string.IsNullOrEmpty(saveFields[0]))
+			{
+				return SevPlatformFrameCodec.ComposeError(unchecked((int)0xE0000109));
+			}
+			string savePassword = saveFields.Length > 1 ? saveFields[1] : string.Empty;
+			ISevPlatformHostBackend saveBackend = SevPlatformHostBackend.Engine;
+			return saveBackend.TrySaveSolution(saveFields[0], savePassword)
+				? "OK"
+				: SevPlatformFrameCodec.ComposeError(ParamNotExist);
+		}
 		if (command == SevPlatformClient.CommandCloseSolution)
 		{
 			// 1084 关闭方案（原厂 SM_CloseSolution，报文 "%d-%u" = (1084, 客户端类型)，
@@ -4202,7 +4218,39 @@ internal static class SevPlatformHost
 	/// <summary>保存方案（原厂 IMVS_SaveSolution）。附加数据 pData 原厂用于扩展段，本产品不使用。</summary>
 	internal static int SaveSolution(string path, string password)
 	{
-		LogLocalFallback("SaveSolution");
+		SevPlatformClient remote;
+		lock (SyncRoot)
+		{
+			remote = _client;
+		}
+		if (RemoteBusinessOperationsEnabled && remote != null)
+		{
+			// 模式 2：方案对象图在服务端（参数、界面参数、连线都只在服务端完整），
+			// 客户端本地保存会写出空参数表，必须由服务端落盘（原厂 SM_SaveSolution 0x43d = 1085）。
+			try
+			{
+				if (!remote.TrySaveSolution(path, password, out int remoteCode))
+				{
+					SaveProgress = 0;
+					return remoteCode != 0 ? remoteCode : Fail(ParamNotExist);
+				}
+			}
+			catch (Exception ex) when (ex is IOException || ex is ObjectDisposedException || ex is SocketException)
+			{
+				LogHelper.Error($"远端保存方案失败：{ex.Message}");
+				SaveProgress = 0;
+				return Retryable;
+			}
+			SaveProgress = 100;
+			// 原厂保存结束由服务端通知调用方（SM_NotifySaveSolutionEnd）；本方请求-应答同步返回即完成，
+			// 这里补发同一通知，释放 SyncSaveSolution 的等待，不额外新造事件。
+			SevPlatformHostBackend.NotifySolutionSaveEnd(path, 0u);
+			return Ok;
+		}
+		if (remote != null)
+		{
+			LogRemoteBusinessDeferredOnce();
+		}
 		ISevPlatformHostBackend backend = SevPlatformHostBackend.Engine;
 		SaveProgress = 0;
 		bool saved = backend.TrySaveSolution(path, password);

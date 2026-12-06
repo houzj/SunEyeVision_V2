@@ -62,6 +62,7 @@ internal sealed class SevPlatformClient : IDisposable
 	/// 只有一个句柄参数，无其它字段）。
 	/// </summary>
 	internal const uint CommandCloseSolution = 1084u;
+	internal const uint CommandSaveSolution = 1085u;
 
 	/// <summary>
 	/// 新增一个模块（原厂 1020，<c>CServerManager::SM_AddOneModule</c>，
@@ -677,6 +678,22 @@ internal sealed class SevPlatformClient : IDisposable
 		}
 		base64Payload = body.Length > 3 ? body.Substring(3) : string.Empty;
 		return true;
+	}
+
+	/// <summary>
+	/// 保存方案（原厂 <c>SM_SaveSolution</c> 0x43d = 1085，<c>05805_180665c60:242-247</c>）。
+	/// 载荷「路径 \t 密码」；服务端按自己的对象图写文件，应答 OK 表示已落盘。
+	/// </summary>
+	internal bool TrySaveSolution(string path, string password, out int errorCode)
+	{
+		errorCode = 0;
+		string body = Request(CommandSaveSolution,
+			string.Concat(path ?? string.Empty, "\t", password ?? string.Empty));
+		if (SevPlatformFrameCodec.TryParseError(body, out errorCode))
+		{
+			return false;
+		}
+		return body != null && body.StartsWith("OK", StringComparison.Ordinal);
 	}
 
 	/// <summary>查询模块连线（我方 1036）：载荷模块 ID 逗号串，应答 base64(pre:next;…)。</summary>

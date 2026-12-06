@@ -345,6 +345,52 @@ internal static class Program
 			Marshal.FreeHGlobal(getBinPtr);
 		}
 
+		// 1085 保存方案（远端）：对象图在服务端，客户端本地保存会写出空参数表。
+		// 断言落盘包里有模块块与界面参数块：mode 2 下只有服务端保存才带这两样
+		// （客户端本地保存的图没有模块参数，实测量产 1196 字节、零 UiParamData 条目）。
+		string savePath = System.IO.Path.Combine(AppContext.BaseDirectory, "harness-roundtrip.sev");
+		if (System.IO.File.Exists(savePath))
+		{
+			System.IO.File.Delete(savePath);
+		}
+		Check("1085 IMVS_SaveSolution(远端)", ServerSDKAPI.IMVS_SaveSolution(handle, savePath, string.Empty, IntPtr.Zero, 0u));
+		if (System.IO.File.Exists(savePath))
+		{
+			bool hasXml = false;
+			bool hasFrame = false;
+			int uiParamEntries = 0;
+			using (System.IO.Compression.ZipArchive archive =
+				System.IO.Compression.ZipFile.OpenRead(savePath))
+			{
+				foreach (System.IO.Compression.ZipArchiveEntry entry in archive.Entries)
+				{
+					if (entry.FullName.EndsWith("VmServer.xml", StringComparison.Ordinal) && entry.Length > 0)
+					{
+						hasXml = true;
+					}
+					if (entry.FullName.EndsWith("MoudleFrame", StringComparison.Ordinal) && entry.Length > 0)
+					{
+						hasFrame = true;
+					}
+					if (entry.FullName.IndexOf("UiParamData/", StringComparison.Ordinal) >= 0 && entry.Length > 0)
+					{
+						uiParamEntries++;
+					}
+				}
+			}
+			bool ok = hasXml && hasFrame && uiParamEntries >= 2;
+			Log($"{(ok ? "OK  " : "FAIL")} 1085 落盘 xml={hasXml} frame={hasFrame} 界面参数条目={uiParamEntries} 大小={new System.IO.FileInfo(savePath).Length}");
+			if (!ok)
+			{
+				_failures++;
+			}
+		}
+		else
+		{
+			Log("FAIL 1085 未生成方案文件");
+			_failures++;
+		}
+
 		// 1003 执行一次（服务端执行全部流程；完成后的工作状态经服务端 2003 推送回客户端，
 		// 1054 无公共入口（原件 ServerSDKAPI 同样没有），由推送间接验证）。
 		Check("1003 IMVS_ExecuteOnce", ServerSDKAPI.IMVS_ExecuteOnce(handle));

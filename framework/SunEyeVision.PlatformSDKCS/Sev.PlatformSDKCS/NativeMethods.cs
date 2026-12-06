@@ -163,6 +163,11 @@ internal static class NativeMethods
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
 	public static int IMVS_StopExecute(IntPtr handle, uint nWaitTime)
 	{
+		// 模式 2：停止投 1031 到服务端（T11b B 域）。
+		if (SevPlatformHost.RemoteBusinessMode)
+		{
+			return SevPlatformHost.RemoteStopContinuousRun();
+		}
 		return SevPlatformHost.StopExecuteAll(nWaitTime);
 	}
 
@@ -209,6 +214,12 @@ internal static class NativeMethods
 	public static int IMVS_ContinousRunStart(IntPtr handle)
 	{
 		// 方案级连续执行：覆盖全部流程，间隔取流程已配置值或默认 100ms。
+		// 模式 2（T11b B 域）：连续运行由服务端驱动，投 1030（原厂命令号缺证，见 Client 常量注释）。
+		int remoteCode = SevPlatformHost.RemoteStartContinuousRun();
+		if (remoteCode != SevPlatformHost.Ok && SevPlatformHost.RemoteBusinessMode)
+		{
+			return remoteCode;
+		}
 		return SevPlatformHost.ContinousRunStartAll(0u);
 	}
 
@@ -248,6 +259,11 @@ internal static class NativeMethods
 	{
 		// 间隔由 IMVS_SetContinousRunInterval_V30 单独设置（设置页 SliderArrange 下发），
 		// 这里传 0 表示「沿用已配置的间隔」，不能用默认值覆盖用户设置。
+		// 模式 2：投 1030 单流程形态（载荷「流程ID-间隔」）。
+		if (SevPlatformHost.RemoteBusinessMode)
+		{
+			return SevPlatformHost.RemoteStartContinuousRunForProcess(nProcessID);
+		}
 		return SevPlatformHost.ContinousRunStart(nProcessID, 0u);
 	}
 
@@ -510,6 +526,12 @@ internal static class NativeMethods
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
 	public static int IMVS_ContinousRunStart4GlobalScript(IntPtr handle)
 	{
+		// UI 全局连续运行主链（SevSolution.ContinuousRunEnable setter → ProcessManager → 本入口）。
+		// 模式 2：连续运行由服务端驱动（1030），本地不再起 ContinuousRunTask。
+		if (SevPlatformHost.RemoteBusinessMode)
+		{
+			return SevPlatformHost.RemoteStartContinuousRun();
+		}
 		ISevPlatformHostBackend backend = SevPlatformHostBackend.Engine;
 		if (backend == null)
 		{
@@ -521,6 +543,11 @@ internal static class NativeMethods
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
 	public static int IMVS_StopExecute4GlobalScript(IntPtr handle)
 	{
+		// 模式 2：停止投 1031 到服务端（与服务端 2003 工作状态回推同链）。
+		if (SevPlatformHost.RemoteBusinessMode)
+		{
+			return SevPlatformHost.RemoteStopContinuousRun();
+		}
 		ISevPlatformHostBackend backend = SevPlatformHostBackend.Engine;
 		if (backend == null)
 		{

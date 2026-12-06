@@ -149,6 +149,17 @@ internal sealed class SevPlatformClient : IDisposable
 	internal const uint CommandShieldProcess = 1034u;
 
 	/// <summary>
+	/// 启动连续运行（<b>我方协议号 1030</b>）。原厂 SM_ContinousRunStart（05800_1806650f0）
+	/// 的 sprintf 命令号参数被反编译优化丢失、02119 分派表无 Continous 语义 case，
+	/// 原厂命令号未取得（rule-023 登记缺证）；统一测试阶段暂用我方协议号，
+	/// 原厂补证后改对齐。载荷：间隔毫秒（可空 = 服务端默认周期，原厂实测约 100ms）。
+	/// </summary>
+	internal const uint CommandStartContinuousRun = 1030u;
+
+	/// <summary>停止全部连续运行（<b>我方协议号 1031</b>，同上登记缺证）。载荷为空。</summary>
+	internal const uint CommandStopContinuousRun = 1031u;
+
+	/// <summary>
 	/// 关闭/删除一个模块（原厂 1004，<c>CServerManager::SM_CloseOneModule</c>，
 	/// 报文 <c>"%d-%s-%d"</c>；<c>05793_180663f90:27</c> 的 <c>%s</c> 是常量
 	/// <c>"none"</c>（<c>.rdata 0xac53f4</c>）、<c>%d</c> 是模块 ID，故实报文为
@@ -552,6 +563,33 @@ internal sealed class SevPlatformClient : IDisposable
 				processId.ToString(CultureInfo.InvariantCulture),
 				"-",
 				shieldFlag.ToString(CultureInfo.InvariantCulture)));
+		if (SevPlatformFrameCodec.TryParseError(body, out errorCode))
+		{
+			return false;
+		}
+		return body != null && body.StartsWith("OK", StringComparison.Ordinal);
+	}
+
+	/// <summary>启动连续运行（我方 1030）：载荷为间隔毫秒，可空。</summary>
+	internal bool StartContinuousRun(uint intervalMs, out int errorCode)
+	{
+		errorCode = 0;
+		string payload = intervalMs == 0u
+			? string.Empty
+			: intervalMs.ToString(CultureInfo.InvariantCulture);
+		string body = Request(CommandStartContinuousRun, payload);
+		if (SevPlatformFrameCodec.TryParseError(body, out errorCode))
+		{
+			return false;
+		}
+		return body != null && body.StartsWith("OK", StringComparison.Ordinal);
+	}
+
+	/// <summary>停止全部连续运行（我方 1031）：载荷为空。</summary>
+	internal bool StopContinuousRun(out int errorCode)
+	{
+		errorCode = 0;
+		string body = Request(CommandStopContinuousRun, null);
 		if (SevPlatformFrameCodec.TryParseError(body, out errorCode))
 		{
 			return false;

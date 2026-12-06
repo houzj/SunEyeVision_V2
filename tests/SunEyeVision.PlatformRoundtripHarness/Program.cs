@@ -233,6 +233,11 @@ internal static class Program
 			Log($"  moduleState(enable)={moduleState}");
 		}
 
+		// 1030/1031 连续运行启动/停止（T11b B 域，我方协议号）：启动后立即停止，
+		// 验证服务端 ContinuousRunTask 起停链路（不等待执行轮次，roundtrip 只验命令往返）。
+		Check("1030 IMVS_ContinousRunStart(远端)", ServerSDKAPI.IMVS_ContinousRunStart(handle));
+		Check("1031 IMVS_StopExecute(远端)", ServerSDKAPI.IMVS_StopExecute(handle, 500u));
+
 		// 3026 二进制参数写入（两进程形态，T10d）：写 RoiType（box ROI 22 字节）→ 读回逐字节比对。
 		byte[] binaryPayload = new byte[22];
 		binaryPayload[0] = 2;

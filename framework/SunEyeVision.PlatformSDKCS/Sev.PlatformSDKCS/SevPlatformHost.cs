@@ -118,6 +118,56 @@ internal static class SevPlatformHost
 		return id;
 	}
 
+	/// <summary>模式 2 下把「启动连续运行」投到服务端（1030，T11b B 域）。返回 0 表示成功。</summary>
+	internal static int RemoteStartContinuousRun()
+	{
+		SevPlatformClient remote = RemoteClient;
+		if (!RemoteBusinessMode || remote == null)
+		{
+			return Ok;
+		}
+		string body = remote.Request(SevPlatformClient.CommandStartContinuousRun, null);
+		if (SevPlatformFrameCodec.TryParseError(body, out int remoteCode))
+		{
+			return remoteCode;
+		}
+		return body != null && body.StartsWith("OK", StringComparison.Ordinal) ? Ok : Fail(Retryable);
+	}
+
+	/// <summary>模式 2 下把「停止全部连续运行」投到服务端（1031，T11b B 域）。返回 0 表示成功。</summary>
+	internal static int RemoteStopContinuousRun()
+	{
+		SevPlatformClient remote = RemoteClient;
+		if (!RemoteBusinessMode || remote == null)
+		{
+			return Ok;
+		}
+		string body = remote.Request(SevPlatformClient.CommandStopContinuousRun, null);
+		if (SevPlatformFrameCodec.TryParseError(body, out int remoteCode))
+		{
+			return remoteCode;
+		}
+		return body != null && body.StartsWith("OK", StringComparison.Ordinal) ? Ok : Fail(Retryable);
+	}
+
+	/// <summary>模式 2 下按流程投「启动连续运行」（1030 单流程形态，V30 语义）。</summary>
+	internal static int RemoteStartContinuousRunForProcess(uint processId)
+	{
+		SevPlatformClient remote = RemoteClient;
+		if (!RemoteBusinessMode || remote == null)
+		{
+			return Ok;
+		}
+		string body = remote.Request(
+			SevPlatformClient.CommandStartContinuousRun,
+			processId.ToString(CultureInfo.InvariantCulture) + "-0");
+		if (SevPlatformFrameCodec.TryParseError(body, out int remoteCode))
+		{
+			return remoteCode;
+		}
+		return body != null && body.StartsWith("OK", StringComparison.Ordinal) ? Ok : Fail(Retryable);
+	}
+
 	/// <summary>当前客户端连接（模式 2 下由 EnsureClientConnection 建立并持有）。</summary>
 	internal static SevPlatformClient RemoteClient
 	{
@@ -555,6 +605,43 @@ internal static class SevPlatformHost
 			ISevPlatformHostBackend enableBackend = SevPlatformHostBackend.Engine;
 			enableBackend.SetReportModuleResult(3, enabledModuleId, callBackFlag != 0u);
 			return "OK";
+		}
+		if (command == SevPlatformClient.CommandStartContinuousRun)
+		{
+			// 1030 启动连续运行（我方协议号，原厂命令号缺证见 CommandStartContinuousRun 注释）：
+			// 载荷「[流程ID-]间隔毫秒」——无流程 ID 段 = 方案级全部流程；带 = 单流程（V30 语义）。
+			// 可空 = 服务端默认周期。
+			uint startInterval = 0u;
+			uint startProcessId = 0u;
+			if (!string.IsNullOrWhiteSpace(payload))
+			{
+				string[] startFields = payload.Split('-');
+				if (startFields.Length == 2
+					&& uint.TryParse(startFields[0], NumberStyles.Integer, CultureInfo.InvariantCulture, out startProcessId)
+					&& uint.TryParse(startFields[1], NumberStyles.Integer, CultureInfo.InvariantCulture, out startInterval))
+				{
+					// 单流程形态。
+				}
+				else if (startFields.Length == 1)
+				{
+					uint.TryParse(startFields[0], NumberStyles.Integer, CultureInfo.InvariantCulture, out startInterval);
+					startProcessId = 0u;
+				}
+				else
+				{
+					return SevPlatformFrameCodec.ComposeError(unchecked((int)0xE0000109));
+				}
+			}
+			int startCode = startProcessId == 0u
+				? ContinousRunStartAll(startInterval)
+				: ContinousRunStart(startProcessId, startInterval);
+			return startCode == Ok ? "OK" : SevPlatformFrameCodec.ComposeError(startCode);
+		}
+		if (command == SevPlatformClient.CommandStopContinuousRun)
+		{
+			// 1031 停止全部连续运行（我方协议号）：载荷为空。
+			int stopCode = StopExecuteAll(3000u);
+			return stopCode == Ok ? "OK" : SevPlatformFrameCodec.ComposeError(stopCode);
 		}
 		if (command == SevPlatformClient.CommandShieldProcess)
 		{

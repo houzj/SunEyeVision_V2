@@ -156,3 +156,17 @@ Feature 推送链（WeakEventManager→IO_ValueChanged→FeatureNotifyValueChang
 影响面：期望原厂结果结构的组装分支（图像 chunk、PixelInfo、位置修正、多值列表）在裸值下判定失败 → 渲染缺项/降级；用户序列（关调试窗→切换节点→运行）重新订阅 + 执行计数错位时裸值路径更易取空。
 
 治本方向（对齐第 3 层）：取证 ModuleFrame.dll 结果打包函数族 → 在 PublishOutputValue/NormalizePortValues 按端口 TypeName 补全原厂结构族包装（或确立 ImageData 直写约定并同步消费点全部判定），一次成片，不逐点打补丁。
+
+## 九、完整迁移批次（用户 2026-12-06：全部补迁，统一测试）
+
+### T10a 取证（ModuleFrame ROI 统一入口，本地证据树，无需 REA）
+
+| 能力 | 证据 | 要点 |
+|---|---|---|
+| RoiType 映射 | `ModuleFrame/01644_18008bd00:17-53` | 1=image、2=box、3=annulus、4=polygon、5=linecaliper、6=circlecaliper、10=sectorcaliper、11=matrixcircle、0x80=multiple；default 不写 |
+| ROI XML 写出 | `ModuleFrame/01639_180088290:700-1076` | tinyxml2 建 `<RoiType>` 元素 + 0x200 标志位 + 节点链表（链归并 FUN_180103050） |
+| ROI 二进制解析 | `ModuleFrame/01649_18008c540:141-378` | 每项 1B type + 1B 标志 + 载荷：box 载荷 0x14、annulus 0x18、linecaliper 0x20；image 无载荷走默认值组；错误码 `0xE0000514` |
+| 屏蔽区解析 | `ModuleFrame/01650_18008cec0:31-112` | 每项 `\x04` + 2B + 4B count(≤0x20) + count×8B 坐标；最多 7 项 |
+| 多 ROI 上限 | README:77 | 上限 `0x3f` |
+
+实施设计（落在 `framework/SunEyeVision.ModuleFrame`）：`SevRoiTypeMap`（01644 表）→ `SevRoiXmlCodec`（01639 读写）→ `SevRoiBinaryCodec`（01649 布局/默认值/错误码）→ `SevBlindAreaCodec`（01650）；消费点（RoiManager/ROISelecter/工具 ROIXml 处）统一改接，不停留双路径。

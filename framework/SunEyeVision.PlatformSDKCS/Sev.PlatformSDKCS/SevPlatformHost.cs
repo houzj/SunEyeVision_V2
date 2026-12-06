@@ -150,6 +150,24 @@ internal static class SevPlatformHost
 		return body != null && body.StartsWith("OK", StringComparison.Ordinal) ? Ok : Fail(Retryable);
 	}
 
+	/// <summary>模式 2 下按流程投「停止连续运行」（原厂 1032 = SM_StopExecute_V30）。</summary>
+	internal static int RemoteStopContinuousRunForProcess(uint processId)
+	{
+		SevPlatformClient remote = RemoteClient;
+		if (!RemoteBusinessMode || remote == null)
+		{
+			return Ok;
+		}
+		string body = remote.Request(
+			SevPlatformClient.CommandStopContinuousRunV30,
+			processId.ToString(CultureInfo.InvariantCulture));
+		if (SevPlatformFrameCodec.TryParseError(body, out int remoteCode))
+		{
+			return remoteCode;
+		}
+		return body != null && body.StartsWith("OK", StringComparison.Ordinal) ? Ok : Fail(Retryable);
+	}
+
 	/// <summary>模式 2 下按流程投「启动连续运行」（1030 单流程形态，V30 语义）。</summary>
 	internal static int RemoteStartContinuousRunForProcess(uint processId)
 	{
@@ -159,8 +177,8 @@ internal static class SevPlatformHost
 			return Ok;
 		}
 		string body = remote.Request(
-			SevPlatformClient.CommandStartContinuousRun,
-			processId.ToString(CultureInfo.InvariantCulture) + "-0");
+			SevPlatformClient.CommandStartContinuousRunV30,
+			processId.ToString(CultureInfo.InvariantCulture));
 		if (SevPlatformFrameCodec.TryParseError(body, out int remoteCode))
 		{
 			return remoteCode;
@@ -650,6 +668,26 @@ internal static class SevPlatformHost
 				: ContinousRunStart(startProcessId, startInterval);
 			return startCode == Ok ? "OK" : SevPlatformFrameCodec.ComposeError(startCode);
 		}
+		if (command == SevPlatformClient.CommandStartContinuousRunV30)
+		{
+			// 1031 单流程连续运行（原厂 SM_ContinousRunStart_V30）：载荷流程 ID。
+			if (!uint.TryParse(payload?.Trim(), NumberStyles.Integer, CultureInfo.InvariantCulture, out uint v30ProcessId))
+			{
+				return SevPlatformFrameCodec.ComposeError(unchecked((int)0xE0000109));
+			}
+			int v30StartCode = ContinousRunStart(v30ProcessId, 0u);
+			return v30StartCode == Ok ? "OK" : SevPlatformFrameCodec.ComposeError(v30StartCode);
+		}
+		if (command == SevPlatformClient.CommandStopContinuousRunV30)
+		{
+			// 1032 单流程停止（原厂 SM_StopExecute_V30）：载荷流程 ID。
+			if (!uint.TryParse(payload?.Trim(), NumberStyles.Integer, CultureInfo.InvariantCulture, out uint v30StopId))
+			{
+				return SevPlatformFrameCodec.ComposeError(unchecked((int)0xE0000109));
+			}
+			int v30StopCode = StopExecute(v30StopId, 3000u);
+			return v30StopCode == Ok ? "OK" : SevPlatformFrameCodec.ComposeError(v30StopCode);
+		}
 		if (command == SevPlatformClient.CommandStopContinuousRun)
 		{
 			// 1031 停止全部连续运行（我方协议号）：载荷为空。
@@ -735,21 +773,30 @@ internal static class SevPlatformHost
 			}
 			return "OK-" + Convert.ToBase64String(Encoding.UTF8.GetBytes(edgeText.ToString()));
 		}
-		if (command == SevPlatformClient.CommandUiParam)
+		if (command == SevPlatformClient.CommandCheckUiParamExist
+			|| command == SevPlatformClient.CommandSetUiParamValue
+			|| command == SevPlatformClient.CommandDeleteUiParamValue
+			|| command == SevPlatformClient.CommandGetUiParamValueByObject
+			|| command == SevPlatformClient.CommandFuzzyQueryUiParamValue)
 		{
-			// 1037 界面参数读写删（我方协议号，P0 域 3）：op\x1f模块ID\x1f键[\x1fbase64]。
+			// 界面参数族（原厂独立命令号，字节扫描取证）：1145 存在检查 / 1059 写 / 1071 删 /
+			// 1061 按对象取全部 / 1062 模糊查询。载荷「模块ID键[base64]」。
+			int uiOp = command == SevPlatformClient.CommandCheckUiParamExist ? 0
+				: command == SevPlatformClient.CommandSetUiParamValue ? 2
+				: command == SevPlatformClient.CommandDeleteUiParamValue ? 3
+				: command == SevPlatformClient.CommandGetUiParamValueByObject ? 4
+				: 5;
 			string[] uiFields = payload.Split('');
-			if (uiFields.Length < 3
-				|| !int.TryParse(uiFields[0], NumberStyles.Integer, CultureInfo.InvariantCulture, out int uiOp)
-				|| !uint.TryParse(uiFields[1], NumberStyles.Integer, CultureInfo.InvariantCulture, out uint uiModuleId))
+			if (uiFields.Length < 2
+				|| !uint.TryParse(uiFields[0], NumberStyles.Integer, CultureInfo.InvariantCulture, out uint uiModuleId))
 			{
 				return SevPlatformFrameCodec.ComposeError(unchecked((int)0xE0000109));
 			}
-			// op=4 允许空键（按对象取全部）；op=5 的键段本身含  分隔（id串 / 参数名 / 模糊标志），
-			// 需把第 3 段起的字段合并回来。
+			// op=4 允许空键（按对象取全部）；op=5 的键段本身含分隔符（id串/参数名/模糊标志），
+			// 需把第 2 段起的字段合并回来。
 			string uiKey = uiOp == 5
-				? string.Join("", System.Linq.Enumerable.Skip(uiFields, 2))
-				: uiFields[2];
+				? string.Join("", System.Linq.Enumerable.Skip(uiFields, 1))
+				: (uiFields.Length > 1 ? uiFields[1] : string.Empty);
 			ISevPlatformHostBackend uiBackend = SevPlatformHostBackend.Engine;
 			switch (uiOp)
 			{
@@ -759,16 +806,16 @@ internal static class SevPlatformHost
 						: SevPlatformFrameCodec.ComposeError(ParamNotExist);
 				case 1:
 				{
-					if (!uiBackend.TryGetUIParam(uiModuleId, uiKey, out byte[] uiValue) || uiValue == null)
+					if (!uiBackend.TryGetUIParam(uiModuleId, uiKey, out byte[] uiReadValue) || uiReadValue == null)
 					{
 						return SevPlatformFrameCodec.ComposeError(ParamNotExist);
 					}
-					return "OK-" + Convert.ToBase64String(uiValue);
+					return "OK-" + Convert.ToBase64String(uiReadValue);
 				}
 				case 2:
 				{
-					byte[] uiWrite = uiFields.Length > 3 && uiFields[3].Length > 0
-						? Convert.FromBase64String(uiFields[3])
+					byte[] uiWrite = uiFields.Length > 2 && uiFields[2].Length > 0
+						? Convert.FromBase64String(uiFields[2])
 						: Array.Empty<byte>();
 					return uiBackend.SetUIParam(uiModuleId, uiKey, uiWrite)
 						? "OK"
@@ -778,6 +825,46 @@ internal static class SevPlatformHost
 					return uiBackend.DeleteUIParam(uiModuleId, uiKey)
 						? "OK"
 						: SevPlatformFrameCodec.ComposeError(Retryable);
+				case 4:
+				{
+					IList<KeyValuePair<string, byte[]>> allValues = uiBackend.GetUiParams(uiModuleId);
+					if (allValues == null)
+					{
+						return SevPlatformFrameCodec.ComposeError(ParamNotExist);
+					}
+					return "OK-" + SerializeUiParamPairs(allValues);
+				}
+				case 5:
+				{
+					string[] fuzzyParts = uiKey.Split('');
+					if (fuzzyParts.Length < 3)
+					{
+						return SevPlatformFrameCodec.ComposeError(unchecked((int)0xE0000109));
+					}
+					string fuzzyName = fuzzyParts[1];
+					bool fuzzyMode = fuzzyParts[2] == "1";
+					List<KeyValuePair<string, byte[]>> fuzzyHits = new List<KeyValuePair<string, byte[]>>();
+					foreach (uint fuzzyModuleId in ParseIdCsv(fuzzyParts[0]))
+					{
+						IList<KeyValuePair<string, byte[]>> moduleValues = uiBackend.GetUiParams(fuzzyModuleId);
+						if (moduleValues == null)
+						{
+							continue;
+						}
+						foreach (KeyValuePair<string, byte[]> pair in moduleValues)
+						{
+							bool hit = fuzzyMode
+								? pair.Key.IndexOf(fuzzyName, StringComparison.OrdinalIgnoreCase) >= 0
+								: string.Equals(pair.Key, fuzzyName, StringComparison.OrdinalIgnoreCase);
+							if (hit)
+							{
+								fuzzyHits.Add(new KeyValuePair<string, byte[]>(
+									fuzzyModuleId.ToString(CultureInfo.InvariantCulture) + ":" + pair.Key, pair.Value));
+							}
+						}
+					}
+					return "OK-" + SerializeUiParamPairs(fuzzyHits);
+				}
 				default:
 					return SevPlatformFrameCodec.ComposeError(unchecked((int)0xE0000109));
 			}

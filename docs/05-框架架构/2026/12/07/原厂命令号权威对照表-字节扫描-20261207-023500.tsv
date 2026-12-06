@@ -1,0 +1,93 @@
+﻿命令号	原厂命令族	语义	我方状态
+1001	SM_Register	注册	已实现
+1002	SM_Init/注销	初始化/注销	已实现
+1003	SM_ExecuteOnce	执行全部流程	已实现
+1004	SM_CloseOneModule	删模块	已实现
+1005	SM_ConnectOneModule	连线	已实现
+1006	SM_DisConnectOneModule	断线	已实现
+1007	SM_ContinousRunStart	连续运行(方案级)	本轮对齐
+1008	SM_StopExecute	停止(方案级)	本轮对齐
+1011	SM_SubscribeResultEx	订阅	已实现
+1012	SM_UnSubscribeResultEx	撤销订阅	已实现
+1014	SM_GetSaveProgress / SM_GetLoadProgress	保存/加载进度	待实现
+1015	SM_GetAllModuleList	全模块列表	待实现
+1016	SM_GetParamValue / SM_SetParamValue / SM_SetParamList	参数读写	已实现
+1019	SM_AddOneModuleWithProcId	流程内建模块	已实现
+1020	SM_AddOneModule	建模块	已实现
+1021	SM_GetTakeoverStatus	接管状态	待实现
+1025	SM_AddOneProcess	建流程	待对齐(我方暂用1020)
+1026	SM_DeleteOneProcess	删流程	已实现
+1028	SM_GetAllProcessList	流程列表	本轮对齐
+1029	SM_GetModuleListInProcess	流程内模块	待实现
+1031	SM_ContinousRunStart_V30	连续运行(单流程)	本轮对齐
+1032	SM_StopExecute_V30	停止(单流程)	本轮对齐
+1034	SM_ShieldProcess	流程屏蔽	已实现
+1035	SM_GetModuleListByType	按类型模块列表	待实现
+1036	SM_GetProcContinousRunInterval	连续运行间隔	待实现
+1037	SM_GetProcedureShieldGlobalCtrl	屏蔽全局控制	待实现
+1038	SM_EnableModule	启用/禁用	已实现
+1039	SM_GetModuleState	模块状态	已实现
+1040	SM_CopyModuleParam	复制参数	待实现
+1041	SM_SetProcedureRunPolicy	运行策略	待实现
+1042	SM_GetProcedureRunPolicy	运行策略	待实现
+1043	SM_MakeModulesPrepared	模块预备	待实现
+1045	SM_CopyModuleAlgParam	复制算法参数	待实现
+1046	SM_SetGroupIO	组IO	待实现
+1047	SM_BindGlobalVarParam	绑定全局变量	待实现
+1048	SM_UnBindGlobalVarParam	解绑全局变量	待实现
+1049	SM_SetDefaultParamList	默认参数列表	已实现
+1054	SM_GetProcessWorkStatus	流程工作状态	已实现
+1056	SM_GetProcRunParam / WaitTime	运行参数	待实现
+1058	SM_GetObjectLimits	对象上限	待实现
+1059	SM_SetUIParamValue	界面参数写	本轮对齐
+1061	SM_GetUIParamValueByObject	界面参数按对象	本轮对齐
+1062	SM_FuzzyQueryUIParamValue	界面参数模糊查	本轮对齐
+1063	SM_GetFirstLayerModuleTree	首层模块树	待实现
+1064	SM_GetFirstLayerModuleConnect	首层连线	待对齐(我方暂用1074 p:)
+1065	SM_GetFirstLayerModuleSubscribe	首层订阅	待对齐(我方暂用1075 p:)
+1070	SM_SetInputInt/Float/String/Bytes/Image/Pointset	写输入值	待实现
+1071	SM_DeleteUIParamValue	界面参数删	本轮对齐
+1074	SM_GetMultiModuleConnect	批量连线	本轮对齐
+1075	SM_GetMultiModuleSubscribe	批量订阅	本轮对齐
+1076	SM_GetAllGlobalModule	全局模块	待实现
+1078	SM_GetSolModifyInfo	方案修改信息	待实现
+1079	SM_DeleteAllUIParamValue	清空界面参数	待实现
+1080	SM_SetSolModifyFlag	方案修改标志	待实现
+1084	SM_CloseSolution	关方案	已实现
+1085	SM_SaveSolution	保存方案	待实现(客户端本地保存)
+1086	SM_LoadSolution	加载方案	镜像同步覆盖
+1087	SM_GetSolutionPath	方案路径	本地合法
+1088	SM_GetProcessorInfo	处理器信息	待实现
+1090	SM_GetTempPath	临时路径	本地合法
+1091	SM_ExportGroupModule	导出组	待实现
+1092	SM_ImportGroupModule	导入组	待实现
+1095	SM_ExportProcess	导出流程	待实现
+1097	SM_ImportProcess	导入流程	待实现
+1099	SM_GetCustomOutputSubscribeInfo	自定义输出订阅	待实现
+1101	SM_ClearCustomOutputInfo	清自定义输出	待实现
+1104	SM_GetAllProcedureShieldState	全屏蔽状态	待实现
+1106	SM_GetAutoSaveSolState	自动保存状态	本地合法
+1109	SM_GetThirdSoftwareInfo	第三方信息	待实现
+1110	SM_SetProcedureIO	流程IO	待实现
+1111	SM_SetProcRelatedWithGlobal	流程关联全局	待实现
+1112	SM_DeleteProcRelated	删除关联	待实现
+1113	SM_GetProcRelatedInfo	关联信息	待实现
+1115	SM_ImportMultiProcess	批量导入流程	待实现
+1116	SM_SetModuleParamBinding	参数绑定写	待实现
+1117	SM_DelModuleParamBinding	参数绑定删	待实现
+1123	SM_QueryModuleRunningState	运行状态查询	待实现(本地判定可用)
+1128	SM_SelfExecuteMultModule	多模块自执行	待实现
+1129-1135	SM_DynamicParam 族	动态参数	待实现
+1137-1143	SM_DynamicValue/Relate 族	动态值	待实现
+1142	SM_GetMultiObjectLoadState	加载状态批量	待实现(本地判定可用)
+1144	SM_GetOneModuleInfo	单模块信息	待实现
+1145	SM_CheckUIParamExist	界面参数存在	本轮对齐
+1147	SM_DeleteIOBeSubscribedByParams	删订阅	待实现
+1154	SM_ModifyModuleSubInputName	改输入名	待实现
+1160	SM_GetDongleSeries	加密狗	本地合法
+1161	SM_SetVarReportState	变量上报状态	待实现
+1164	SM_RegisterOutputPlatformInfoCallBack / SM_GetSaveImageModuBigFile	回调注册/大图	待实现
+1167	SM_SetGroupIOReportMode	组IO上报模式	待实现
+3026	SM_SetBinaryData	二进制参数写	已实现
+3027	SM_GetBinaryData / DynamicInData	二进制参数读/IO定义	已实现
+4002-4010	服务端 lPush 族	服务端内部推送	不涉及

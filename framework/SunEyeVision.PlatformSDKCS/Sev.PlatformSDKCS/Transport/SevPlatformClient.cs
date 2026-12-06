@@ -148,35 +148,51 @@ internal sealed class SevPlatformClient : IDisposable
 	/// </summary>
 	internal const uint CommandShieldProcess = 1034u;
 
-	/// <summary>
-	/// 启动连续运行（<b>我方协议号 1030</b>）。原厂 SM_ContinousRunStart（05800_1806650f0）
-	/// 的 sprintf 命令号参数被反编译优化丢失、02119 分派表无 Continous 语义 case，
-	/// 原厂命令号未取得（rule-023 登记缺证）；统一测试阶段暂用我方协议号，
-	/// 原厂补证后改对齐。载荷：间隔毫秒（可空 = 服务端默认周期，原厂实测约 100ms）。
-	/// </summary>
-	internal const uint CommandStartContinuousRun = 1030u;
+	/// <summary>启动连续运行（方案级）：<b>原厂 1007</b>（SM_ContinousRunStart，字节扫描取证，
+	/// 与 1003/1038/1039/1011 等既有取证交叉吻合）。载荷：间隔毫秒（可空=默认周期）。</summary>
+	internal const uint CommandStartContinuousRun = 1007u;
 
-	/// <summary>停止全部连续运行（<b>我方协议号 1031</b>，同上登记缺证）。载荷为空。</summary>
-	internal const uint CommandStopContinuousRun = 1031u;
+	/// <summary>启动连续运行（单流程 V30）：<b>原厂 1031</b>（SM_ContinousRunStart_V30）。</summary>
+	internal const uint CommandStartContinuousRunV30 = 1031u;
+
+	/// <summary>停止全部连续运行：<b>原厂 1008</b>（SM_StopExecute）。载荷为空。</summary>
+	internal const uint CommandStopContinuousRun = 1008u;
+
+	/// <summary>停止单流程连续运行（V30）：<b>原厂 1032</b>（SM_StopExecute_V30）。</summary>
+	internal const uint CommandStopContinuousRunV30 = 1032u;
 
 	/// <summary>
 	/// 查询订阅表快照（<b>我方协议号 1033</b>）。载荷 = 模块 ID 逗号串；应答 <c>OK-&lt;base64&gt;</c>。
 	/// 原厂订阅表查询（SM_GetMultiModuleSubscribe 05957_1806a49f0）命令号经通用发送内层未取证，
 	/// 暂用我方协议号（rule-023 登记）。模式 2 客户端 LoadModuleRelateIO 建立端口关联依赖本查询。
 	/// </summary>
-	internal const uint CommandGetSubscriptions = 1033u;
+	internal const uint CommandGetSubscriptions = 1075u;
 
 	/// <summary>查询流程列表（<b>我方协议号 1035</b>）：应答 <c>OK-&lt;base64(id:name;…)&gt;</c>。
 	/// 原厂流程表查询命令号未取得（SM_GetAllProcessList 经通用发送内层），登记。</summary>
-	internal const uint CommandGetProcessList = 1035u;
+	internal const uint CommandGetProcessList = 1028u;
 
 	/// <summary>查询模块连线（<b>我方协议号 1036</b>）：载荷模块 ID 逗号串，应答 <c>OK-&lt;base64(pre:next;…)&gt;</c>。</summary>
-	internal const uint CommandGetModuleConnects = 1036u;
+	internal const uint CommandGetModuleConnects = 1074u;
 
-	/// <summary>界面参数读写删（<b>我方协议号 1037</b>）：载荷
-	/// <c>op\x1f模块ID\x1f键[\x1fbase64值]</c>，op：0=存在检查 1=读 2=写 3=删。
-	/// 应答：op1 为 <c>OK-&lt;base64&gt;</c>，其余 <c>OK</c>/错误码。</summary>
-	internal const uint CommandUiParam = 1037u;
+	/// <summary>界面参数存在检查：<b>原厂 1145</b>（SM_CheckUIParamExist）。</summary>
+	internal const uint CommandCheckUiParamExist = 1145u;
+
+	/// <summary>界面参数写入：<b>原厂 1059</b>（SM_SetUIParamValue）。</summary>
+	internal const uint CommandSetUiParamValue = 1059u;
+
+	/// <summary>界面参数删除：<b>原厂 1071</b>（SM_DeleteUIParamValue）。</summary>
+	internal const uint CommandDeleteUiParamValue = 1071u;
+
+	/// <summary>界面参数按对象取全部：<b>原厂 1061</b>（SM_GetUIParamValueByObject）。</summary>
+	internal const uint CommandGetUiParamValueByObject = 1061u;
+
+	/// <summary>界面参数模糊查询：<b>原厂 1062</b>（SM_FuzzyQueryUIParamValue）。</summary>
+	internal const uint CommandFuzzyQueryUiParamValue = 1062u;
+
+	/// <summary>界面参数单键读取（原厂 SM_GetUIParamValue 未提取到独立立即数；
+	/// 暂沿用按对象命令承载，登记待补证）。</summary>
+	internal const uint CommandGetUiParamValue = 1061u;
 
 	/// <summary>
 	/// 模块动态 IO 定义的参数名（原厂证据：客户端 <c>CM_GetModuInputIOInfo</c>
@@ -668,7 +684,13 @@ internal sealed class SevPlatformClient : IDisposable
 	{
 		errorCode = 0;
 		base64Result = null;
-		string body = Request(CommandUiParam, op.ToString(CultureInfo.InvariantCulture) + "" + payload);
+		uint rawCommand = op switch
+		{
+			4 => CommandGetUiParamValueByObject,
+			5 => CommandFuzzyQueryUiParamValue,
+			_ => CommandCheckUiParamExist
+		};
+		string body = Request(rawCommand, payload);
 		if (SevPlatformFrameCodec.TryParseError(body, out errorCode))
 		{
 			return false;
@@ -686,14 +708,21 @@ internal sealed class SevPlatformClient : IDisposable
 	{
 		errorCode = 0;
 		base64Result = null;
+		uint uiCommand = op switch
+		{
+			0 => CommandCheckUiParamExist,
+			1 => CommandGetUiParamValue,
+			2 => CommandSetUiParamValue,
+			3 => CommandDeleteUiParamValue,
+			4 => CommandGetUiParamValueByObject,
+			_ => CommandFuzzyQueryUiParamValue
+		};
 		string payload = string.Concat(
-			op.ToString(CultureInfo.InvariantCulture),
-			"\u001f",
 			moduleId.ToString(CultureInfo.InvariantCulture),
-			"\u001f",
+			"",
 			key ?? string.Empty,
-			op == 2 ? "\u001f" + (base64Value ?? string.Empty) : string.Empty);
-		string body = Request(CommandUiParam, payload);
+			op == 2 ? "" + (base64Value ?? string.Empty) : string.Empty);
+		string body = Request(uiCommand, payload);
 		if (SevPlatformFrameCodec.TryParseError(body, out errorCode))
 		{
 			return false;

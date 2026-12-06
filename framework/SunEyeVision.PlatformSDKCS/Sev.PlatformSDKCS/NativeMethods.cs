@@ -157,13 +157,18 @@ internal static class NativeMethods
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
 	public static int IMVS_StopExecute_V30(IntPtr handle, uint nProcessID, uint nWaitTime)
 	{
+		// 模式 2：单流程停止投 1032（原厂 SM_StopExecute_V30，字节扫描取证）。
+		if (SevPlatformHost.RemoteBusinessMode)
+		{
+			return SevPlatformHost.RemoteStopContinuousRunForProcess(nProcessID);
+		}
 		return SevPlatformHost.StopExecute(nProcessID, nWaitTime);
 	}
 
 	// 原 DllImport(".\\iMVS-6000PlatformSDK.dll")：原厂原生入口，本产品不链接原厂原生库，收敛为托管 seam。
 	public static int IMVS_StopExecute(IntPtr handle, uint nWaitTime)
 	{
-		// 模式 2：停止投 1031 到服务端（T11b B 域）。
+		// 模式 2：停止投 1008（原厂 SM_StopExecute）到服务端。
 		if (SevPlatformHost.RemoteBusinessMode)
 		{
 			return SevPlatformHost.RemoteStopContinuousRun();
@@ -259,7 +264,7 @@ internal static class NativeMethods
 	{
 		// 间隔由 IMVS_SetContinousRunInterval_V30 单独设置（设置页 SliderArrange 下发），
 		// 这里传 0 表示「沿用已配置的间隔」，不能用默认值覆盖用户设置。
-		// 模式 2：投 1030 单流程形态（载荷「流程ID-间隔」）。
+		// 模式 2：投 1031（原厂 SM_ContinousRunStart_V30）单流程形态。
 		if (SevPlatformHost.RemoteBusinessMode)
 		{
 			return SevPlatformHost.RemoteStartContinuousRunForProcess(nProcessID);
